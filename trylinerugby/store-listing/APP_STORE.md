@@ -170,9 +170,11 @@ Without Super Fan (attach `tryline.full` only):
 ```text
 Tryline Rugby Sevens is a rugby sevens game. The whole game runs from files inside the app and plays offline; it downloads no code.
 
-Unlock: Full Game (tryline.full) is a non-consumable in-app purchase. Career, Championship and International modes, Create Team, Professional and International difficulty, and the Legends sides (won with medals, played with the Full Game) show a lock, and open an Unlock card. Restore Purchases is in the Grown-Ups panel: Settings, at the bottom of the home screen, then Grown-Ups.
+Unlock: Full Game (tryline.full) is a non-consumable in-app purchase. Career, Championship and International modes, Create Team, Professional and International difficulty, and the Legends sides (won with medals, played with the Full Game) show a lock, and open an Unlock card. To restore a purchase, open Team and Settings on the home screen, select the Game tab, then Grown-Ups and Restore Purchases.
 
 Grown-up check: purchases, Restore Purchases and the privacy and support links first ask a multiplication written out in words, always with a three-figure answer (for example "What is seventeen times six?", 102). Tap the three figures; the answer is checked as the third goes in. Two wrong answers in a row make it wait before the next try.
+
+On first launch you can tap Skip on every step. Choosing Mini hides Contact Games. Leaving Minis shows Leave Minis? with Change and Keep Minis and needs no grown-up check.
 
 No accounts, ads or analytics. Player profiles and saves stay on the device. The results host logs IP addresses for security.
 ```
@@ -183,7 +185,7 @@ With Super Fan (attach `tryline.full` and the agreed club's `tryline.fan.<club>`
 ```text
 Tryline Rugby Sevens is a rugby sevens game. The whole game runs from files inside the app and plays offline; it downloads no code.
 
-Unlocks: Full Game (tryline.full) and Super Fan for a partner club (tryline.fan.<club>) are non-consumable in-app purchases. Locked modes show an Unlock card. Restore Purchases is in the Grown-Ups panel: Settings, at the bottom of the home screen, then Grown-Ups.
+Unlocks: Full Game (tryline.full) and Super Fan for a partner club (tryline.fan.<club>) are non-consumable in-app purchases. Locked modes show an Unlock card. To restore a purchase, open Team and Settings on the home screen, select the Game tab, then Grown-Ups and Restore Purchases.
 
 Grown-up check: purchases, Restore Purchases, the privacy and support links and Add Your Team first ask a multiplication written out in words, always with a three-figure answer (for example "What is seventeen times six?", 102). Tap the three figures; the answer is checked as the third goes in. Two wrong answers in a row make it wait before the next try.
 
@@ -192,6 +194,8 @@ Add Your Team (part of Super Fan: at the top of the home screen, and on the team
 Supporters' Wall (Super Fan only: the Super Fan tile in the Locker, and the Grown-Ups panel): after the grown-up check, a grown-up who confirms they are 18 or over can type a first name and a town or initial, and Continue opens their own email app with a request to us written out. The app sends nothing and keeps no name. We check each request by hand before the name goes on our Super Fan web page, and take a name off whenever asked.
 
 Super Fan is an ordinary purchase of an unlock. Before purchase the game states the share of what we receive for each Super Fan unlock that goes to the partner club (50% of Apple's proceeds); Sign Check Ltd pays that share to the club under a written agreement.
+
+On first launch you can tap Skip on every step. Choosing Mini hides Contact Games. Leaving Minis shows Leave Minis? with Change and Keep Minis and needs no grown-up check.
 
 No accounts, ads or analytics. Player profiles and saves stay on the device. The results host logs IP addresses for security.
 ```

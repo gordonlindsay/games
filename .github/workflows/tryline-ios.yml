@@ -101,7 +101,7 @@ jobs:
         with:
           name: iphone-gameplay-screenshots
           path: trylinerugby/store-listing/screenshots/ios-6.9/*.png
-          retention-days: 7
+          retention-days: 90
 
   gameplay:
     runs-on: ubuntu-24.04
