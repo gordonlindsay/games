@@ -76,6 +76,7 @@ The owner's answers this follows (8 November 2026): **Sign Check Ltd** is the se
 
 ## 6. Submit to the App Store
 
+- [ ] **Check the results feed against the latest fixture week.** On 7 December the weekly job rejected changing team names, an inconsistent league table and missing clubs. The last accepted file was dated 16 November. Reconcile the source data and re-run validation before promoting this feature. [Refresh log](https://github.com/gordonlindsay/games/actions/runs/47930795627).
 - [ ] **Live results rights.** Keep live results in the release candidate. Before submitting, record permission for commercial display from the relevant rights holders for the feed and the bundled national ratings, including any attribution. See APP_STORE.md, Content Rights.
 
 - [ ] **Skill Games wording** (the ten games from the Training Ground, 2026-11-09): a qualified rugby coach reads every tip after a run, every Watch How caption, the coach line ("Learn Real Tackling With a Club Coach. Not One to Try at Home.") and the For Grown-Ups panel against the sources in the game's README (Skill Games, Sources, per game), and a legal review of the same words, before the first store release. Nothing in them has been checked by either yet.

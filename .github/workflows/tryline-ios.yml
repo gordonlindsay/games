@@ -51,19 +51,30 @@ jobs:
           plutil -lint "$bundle/PrivacyInfo.xcprivacy"
           test -f "$bundle/Assets.car"
       - name: Launch the game on an iPhone simulator
+        id: launch
         run: |
           simulator=$(xcrun simctl list devices available -j | jq -er \
             '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.isAvailable and (.name | endswith("Pro Max")))] | last.udid')
           xcrun simctl boot "$simulator"
+          xcrun swiftc scripts/check-first-launch.swift -o "$RUNNER_TEMP/check-first-launch"
           xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App \
             -configuration Debug -destination "id=$simulator" \
             -derivedDataPath "$RUNNER_TEMP/tryline-sim" CODE_SIGNING_ALLOWED=NO build
           xcrun simctl bootstatus "$simulator" -b
           xcrun simctl install "$simulator" "$RUNNER_TEMP/tryline-sim/Build/Products/Debug-iphonesimulator/App.app"
           xcrun simctl launch "$simulator" ai.signcheck.tryline
-          sleep 8
-          xcrun simctl io "$simulator" screenshot "$RUNNER_TEMP/tryline-first-launch.png"
+          snapshot="$RUNNER_TEMP/tryline-first-launch.png"
+          for attempt in {1..12}; do
+            sleep 5
+            xcrun simctl io "$simulator" screenshot "$snapshot"
+            if "$RUNNER_TEMP/check-first-launch" "$snapshot"; then exit 0; fi
+          done
+          echo "The first-launch age group choices did not appear."
+          xcrun simctl spawn "$simulator" log show --last 2m --style compact \
+            --predicate 'process == "App" and (messageType == error or messageType == fault)' | tail -50
+          exit 1
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.launch.outcome != 'skipped' }}
         with:
           name: iphone-first-launch
           path: ${{ runner.temp }}/tryline-first-launch.png

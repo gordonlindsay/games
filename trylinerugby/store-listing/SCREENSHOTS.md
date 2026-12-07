@@ -1,8 +1,8 @@
 # Screenshots
 
-Captured from the current build (the game as on 8 November 2026, the store-launch base) with headless Chromium through Playwright, by `node tools/listing-shots.mjs`. Every file is a real moment of the game, staged through the game's own test hooks; nothing is drawn over it. `node tools/listing.mjs` checks every file is present at its exact size, as RGB with no alpha channel (App Store Connect refuses transparency).
+The iPhone archive workflow regenerates eight landscape screenshots from the current game using Playwright. In the candidate’s GitHub Actions run, download the `iphone-gameplay-screenshots` artifact. The PNGs use the game’s own renderer and controls at 2868 × 1320. The separate `iphone-first-launch` artifact is captured by the iPhone simulator.
 
-> **These need a re-shoot.** The owner's Mac session is reworking the look (the 2.5D camera, Blender-rendered players, the character builder) and the drill tutorials. Once that lands, run `node tools/listing-shots.mjs` again on the merged build, look at every file, and upload the new set. The staging in the tool drives the game through `window.__tryline`; if a moment fails to come up after the rework ("the scene never came up"), its stage function in the tool is the place to adjust.
+The checked-in screenshot sets date from November. Use the current candidate’s images for App Store Connect and review the framing on an iPhone before upload. Google Play artwork can be refreshed in phase two.
 
 ## Sets
 
@@ -17,7 +17,7 @@ App Store Connect scales the 6.9-inch set down for smaller iPhones, so one iPhon
 
 ## Moments, in Store Order
 
-The first two or three are what most people see in search, so they are play, not menus. The free modes come first. The shots are of the app as a new player gets it, with nothing bought, so the home shows the locks on Championship, Career and Hard, and the one paid screen, Career, comes last with a caption that says it is the Full Game's (guideline 2.3.2: screenshots must make clear what needs an extra purchase).
+The first two or three are what most people see in search, so they are play, not menus. The free modes come first. The shots are of the app as a new player gets it, with nothing bought, so the app shows the locks on Championship, Career, Professional and International, and the one paid screen, Career, comes last with a caption that says it is the Full Game's (guideline 2.3.2: screenshots must make clear what needs an extra purchase).
 
 | File | Moment | What it shows | Caption idea (if captions are added later) |
 |---|---|---|---|
@@ -27,7 +27,7 @@ The first two or three are what most people see in search, so they are play, not
 | `04-goal.png` | Goal Kick | A conversion: wind, the aim arrow, the meter filling | Kick for the Posts |
 | `05-drill.png` | Skill Games | The Tackling drill's side-on close-up: Position, Height, Timing, Power, Squeeze | Learn to Tackle |
 | `06-teams.png` | Team Picker | Quick Match's Pick Your Team: International, National and Local, Men, Women and Minis, My Team first, and the Local clubs' kits and ratings | Pick Your Team |
-| `07-home.png` | Home | The home screen as a new player sees it: the wordmark and My Team's box (Farnham's shirt, its stars, the games played and the last five, Change, Add Your Team and the Locker) on the left, the five boxes on the right (Play big, then Match, Career, Skill Games and Settings), and the lock on Career | Free to Play, Unlock the Full Game |
+| `07-home.png` | Home | The home screen for a player without the Full Game, with My Team, Game, Career, Skill Games, and Team and Settings | Free to Play, Unlock the Full Game |
 | `08-career.png` | Career (Full Game) | A player's card and his first year at his club, with the Full Game owned | Full Game: Club Seasons and Call-Ups |
 
 Google Play takes at most 8 per type; the App Store takes up to 10. Upload them in this order.
