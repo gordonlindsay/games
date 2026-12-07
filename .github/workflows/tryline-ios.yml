@@ -8,6 +8,7 @@ on:
       - 'app/scripts/**'
       - 'app/package*.json'
       - 'app/capacitor.config.json'
+      - 'trylinerugby/tools/listing-shots.mjs'
       - '.github/workflows/tryline-ios.yml'
   workflow_dispatch:
 
@@ -49,3 +50,44 @@ jobs:
           cmp ../trylinerugby/index.html "$bundle/public/index.html"
           plutil -lint "$bundle/PrivacyInfo.xcprivacy"
           test -f "$bundle/Assets.car"
+      - name: Launch the game on an iPhone simulator
+        run: |
+          simulator=$(xcrun simctl list devices available -j | jq -er \
+            '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.isAvailable and (.name | endswith("Pro Max")))] | last.udid')
+          xcrun simctl boot "$simulator"
+          xcodebuild -quiet -project ios/App/App.xcodeproj -scheme App \
+            -configuration Debug -destination "id=$simulator" \
+            -derivedDataPath "$RUNNER_TEMP/tryline-sim" CODE_SIGNING_ALLOWED=NO build
+          xcrun simctl bootstatus "$simulator" -b
+          xcrun simctl install "$simulator" "$RUNNER_TEMP/tryline-sim/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$simulator" ai.signcheck.tryline
+          sleep 8
+          xcrun simctl io "$simulator" screenshot "$RUNNER_TEMP/tryline-first-launch.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone-first-launch
+          path: ${{ runner.temp }}/tryline-first-launch.png
+          retention-days: 7
+
+  listing-screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the screenshot renderer
+        run: |
+          npm install --prefix "$RUNNER_TEMP/shots" --no-audit --no-fund playwright@1.59.1
+          "$RUNNER_TEMP/shots/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Capture and check the current iPhone-size gameplay images
+        working-directory: trylinerugby
+        run: |
+          NODE_PATH="$RUNNER_TEMP/shots/node_modules" node tools/listing-shots.mjs --only ios-6.9
+          node tools/listing.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone-gameplay-screenshots
+          path: trylinerugby/store-listing/screenshots/ios-6.9/*.png
+          retention-days: 7
