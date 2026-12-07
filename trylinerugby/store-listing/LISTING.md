@@ -27,6 +27,13 @@ The owner's choice (20 characters). Check the name is free in App Store Connect 
 
 <!-- copy:apple.subtitle -->
 ```text
+Play as your rugby club
+```
+
+For a build with an agreed club partnership:
+
+<!-- copy:apple.subtitle.fan -->
+```text
 Play as and support your club
 ```
 
@@ -36,10 +43,10 @@ The owner's wording (29 characters), 9 November 2026: "play as and support your 
 
 <!-- copy:apple.promo -->
 ```text
-Play as your club. Support your club. For the love of the game. Free: Quick Match, every Skill Game and the Kids level. Unlock Championship and Career.
+Take your club onto the pitch. Play Quick Match and ten Skill Games for free, or unlock Career and Championship with a single purchase.
 ```
 
-Opens with the owner's line. 157 characters.
+Use this promotional text for the first release while the club partnership is pending.
 
 ### Keywords (100 bytes, commas, no spaces)
 
@@ -77,14 +84,14 @@ Full Game (a one-off unlock, no subscription)
 - Hard level
 
 The Teams
-Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and every rating is made up.
+Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and the game uses its own ratings. Recent real results can affect form.
 
 Arcade Moments
 On Fire: string three good moments together and your side lights up for a few seconds. A dominant tackle lands as a Big Hit. A drawn Quick Match goes to a Golden Try, sudden-death extra time.
 
 For Parents
 - No ads, no tracking, no accounts and no chat
-- Nothing about you or your child is collected
+- Your player profile, team and career stay on your device
 - A grown-up check before any purchase or link out of the game
 - The Kids level, a step below Easy
 - Plays offline; only buying an unlock needs a connection
@@ -112,14 +119,14 @@ Super Fan
 For supporters of a partner club. Everything in Full Game, and Add Your Team, which brings your club and its league into the game from your club's web page or a tournament link. Your club's colours go on the home screen with your Super Fan badge, a gold Super Fan trophy goes in your Locker, and your club comes first in Career and Championship. A stated share of what we receive for every Super Fan unlock goes to the club, and the game shows that share before you buy.
 
 The Teams
-Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and every rating is made up.
+Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and the game uses its own ratings. Recent real results can affect form.
 
 Arcade Moments
 On Fire: string three good moments together and your side lights up for a few seconds. A dominant tackle lands as a Big Hit. A drawn Quick Match goes to a Golden Try, sudden-death extra time.
 
 For Parents
 - No ads, no tracking, no accounts and no chat
-- Nothing about you or your child is collected
+- Your player profile, team and career stay on your device
 - A grown-up check before any purchase or link out of the game
 - The Kids level, a step below Easy
 - Plays offline; only Add Your Team and buying an unlock need a connection
@@ -172,14 +179,14 @@ Super Fan
 For supporters of a partner club. Everything in Full Game, and Add Your Team, which brings your club and its league into the game from your club's web page or a tournament link. Your club's colours go on the home screen with your Super Fan badge, a gold Super Fan trophy goes in your Locker, and your club comes first in Career and Championship. A stated share of what we receive for every Super Fan unlock goes to the club, and the game shows that share before you buy.
 
 The Teams
-Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and every rating is made up.
+Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and the game uses its own ratings. Recent real results can affect form.
 
 Arcade Moments
 On Fire: string three good moments together and your side lights up for a few seconds. A dominant tackle lands as a Big Hit. A drawn Quick Match goes to a Golden Try, sudden-death extra time.
 
 For Parents
 - No ads, no tracking, no accounts and no chat
-- Nothing about you or your child is collected
+- Your player profile, team and career stay on your device
 - A grown-up check before any purchase or link out of the game
 - A Kids level made for 6 to 10 year olds
 - Plays offline; only Add Your Team and buying an unlock need a connection

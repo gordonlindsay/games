@@ -1,6 +1,7 @@
 // The store listing pack and the game's web pages: store-listing/*.md, privacy.html, support.html, superfan.html, pages.css.
 // node tools/listing.mjs            check them (part of tools/check.mjs). Exits 1 on any failure.
 // node tools/listing.mjs --write    regenerate privacy.html from PRIVACY.md, then check
+// node tools/listing.mjs --launch-ios   check remaining iPhone release answers for the current club offer
 // node tools/listing.mjs --launch   also fail while any [OWNER: ...] placeholder is left (run before submitting to the stores)
 // What it checks: every file is there; the three pages link each other, load nothing from outside and carry no script; no em
 // or en dash anywhere in the pack; the listing copy keeps to each store's length limits and avoids the banned words and the other
@@ -77,7 +78,7 @@ export function privacyHtml(md) {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b130e">
 <title>Privacy · ${esc(title)}</title>
-<meta name="description" content="What ${esc(PAGE_TITLE)} keeps on your device. It collects nothing about you or your child.">
+<meta name="description" content="What ${esc(PAGE_TITLE)} keeps on your device. How online results, purchases and support work.">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="pages.css">
@@ -115,7 +116,7 @@ export const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes
 export const shareLine = (name, share) => `Supports ${name}: ${share}${SHARE_WORDS}`;
 // The owner's wording (2026-11-09: "play as and support your club", "career, championship, international modes").
 export const OWNER_COPY = {
-  'apple.subtitle':'Play as and support your club',
+  'apple.subtitle.fan':'Play as and support your club',
   'apple.iap.full.description':'Career, Championship and International modes',
   'google.iap.full.description':'Play as and support your club: Career, Championship and International modes, Create Team, the Hard level and the Legends sides. A one-off unlock.',
 };
@@ -254,8 +255,8 @@ if (fs.existsSync(at('privacy.html'))) ok(read('privacy.html') === privacyHtml(r
   for (const k of ['apple.description.fan', 'apple.review.fan']) { const b = blocks.find(x => x.key === k); if (b) ok(/\bSuper Fan\b/.test(b.text) && /\bAdd Your Team\b/.test(b.text) && !/\bImport (?:Club|Data)\b/.test(b.text), `${b.file}: ${k} sells Super Fan and Add Your Team, by the game's name for it`); }
   {
     const fc = fanClubs(), agreed = !!(fc && fc.clubs && fc.clubs.some(c => c.agreed === true));
-    console.log(agreed ? 'A partner club is agreed in FAN_CLUBS: submit with apple.description.fan and apple.review.fan, and attach its tryline.fan product with tryline.full'
-      : 'No partner club is agreed in FAN_CLUBS: submit with apple.description and apple.review (no Super Fan), and attach tryline.full alone');
+    console.log(agreed ? 'A partner club is agreed in FAN_CLUBS: submit with apple.subtitle.fan, apple.description.fan and apple.review.fan, and attach its tryline.fan product with tryline.full'
+      : 'No partner club is agreed in FAN_CLUBS: submit with apple.subtitle, apple.description and apple.review (no Super Fan), and attach tryline.full alone');
   }
   const kw = blocks.find(b => b.key === 'apple.keywords');
   if (kw) {
@@ -281,6 +282,7 @@ if (fs.existsSync(at('privacy.html'))) ok(read('privacy.html') === privacyHtml(r
   const rows = [...live.matchAll(/<tr data-club="([a-z0-9]+)" data-product="([^"]+)" data-share="([0-9.]*)"><td>([^<]+)<\/td>([\s\S]*?)<\/tr>/g)]
     .map(m => ({ key:m[1], product:m[2], share:m[3], name:visible(m[4]).trim(), cells:visible(m[4] + ' ' + m[5]) }));
   const text = visible(html);
+  const clubCopy = visible(live.replace(/<p class="foot">[^<]*Registered office:[^<]*<\/p>/, ''));
   ok((live.match(/<tr data-club=/g) || []).length === rows.length, 'every club row on superfan.html is in the checked shape');
   for (const r of rows) {
     ok(r.product === 'tryline.fan.' + r.key, `superfan.html: ${r.key} sells as tryline.fan.${r.key}`);
@@ -301,7 +303,7 @@ if (fs.existsSync(at('privacy.html'))) ok(read('privacy.html') === privacyHtml(r
         ok(r.name === c.name, `superfan.html names ${c.name} as FAN_CLUBS does`);
       } else {
         ok(!r, `superfan.html has no row for ${c.name}: FAN_CLUBS does not mark it agreed (agreed:true once the club confirms its share in writing)`);
-        ok(!text.includes(c.name) && !new RegExp('\\b' + short.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(text), `superfan.html does not name ${c.name} before it has agreed in writing`);
+        ok(!text.includes(c.name) && !new RegExp('\\b' + short.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(clubCopy), `superfan.html does not name ${c.name} before it has agreed in writing`);
       }
     }
     ok(rows.every(r => fc.clubs.some(c => c.key === r.key)), 'superfan.html lists no club that FAN_CLUBS does not have');
@@ -324,7 +326,8 @@ for (const f of fs.readdirSync(at('src')).filter(f => f.endsWith('.js'))) {
     const b = blocks.filter(x => x.key === k);
     ok(b.length === 1 && b[0].text === want && [...want].length <= limitOf(k), `${k} is the owner's "${want}" (${[...want].length} of ${limitOf(k)})`);
   }
-  ok(read('store-listing/APP_STORE.md').includes(`| Subtitle | ${OWNER_COPY['apple.subtitle']} |`) && read('store-listing/LISTING.md').includes(`The subtitle (${OWNER_COPY['apple.subtitle']})`), 'APP_STORE.md\'s table and LISTING.md\'s notes quote the same subtitle');
+  const launchSubtitle = blocks.find(b => b.key === 'apple.subtitle')?.text;
+  ok(!!launchSubtitle && read('store-listing/APP_STORE.md').includes(`| Subtitle | ${launchSubtitle} |`), 'the App Store table uses the subtitle for a release without a club partnership');
   for (const f of ['store-listing/APP_STORE.md', 'store-listing/SUPER_FAN.md', 'store/README.md', 'superfan.html', 'support.html']) ok(read(f).includes(FULL_GAME_WORDS), `${f} names the Full Game's modes as the store copy does (${FULL_GAME_WORDS})`);
   const all = [...OWN, 'store/README.md'].filter(f => fs.existsSync(at(f)) && !f.startsWith('tools/')).map(f => read(f)).join('\n');
   ok(!/Championship, Career, Create Team/.test(all), 'the old order (Championship, Career, Create Team) is gone everywhere');
@@ -348,7 +351,7 @@ for (const f of fs.readdirSync(at('src')).filter(f => f.endsWith('.js'))) {
   ok(names.every(n => n.length >= 2 && n.length <= 40 && !/@|\d{3}|https?:/i.test(n)), `every name on a wall is a short name, never an email, a number or a link (${names.length})`);
   ok(lists.length || /No names yet\./.test(wall), 'empty to start: No names yet.');
   const md = read('PRIVACY.md');
-  ok(/Requests to join the wall arrive by email\. SignCheck Ltd checks each one by hand and keeps only the name and the club, to publish them/.test(md) && /email support@signcheck\.ai at any time and we will remove it/.test(md) && /We never list a child/.test(md), 'PRIVACY.md: requests arrive by email, SignCheck Ltd keeps only the name and the club to publish them, removal on request, never a child');
+  ok(/Requests to join the wall arrive by email\. Sign Check Ltd checks each one by hand and keeps only the name and the club, to publish them/.test(md) && /email support@signcheck\.ai at any time and we will remove it/.test(md) && /We never list a child/.test(md), 'PRIVACY.md: requests arrive by email, Sign Check Ltd keeps only the name and the club to publish them, removal on request, never a child');
   // the names are published by committing them to superfan.html in a public repository: taking one off the page leaves it in the
   // repository's history, and every page that promises removal says so plainly (the owner decides before the first name goes up)
   const history = /The page is published from a public code repository on GitHub, so its earlier versions, with any name that was on them, can still be read in that repository's history after a name comes off the page\./;
@@ -399,11 +402,15 @@ for (const size of LISTING_SIZES) {
 // 10. what the owner still has to fill in
 {
   const fc = fanClubs(), agreed = !!(fc && fc.clubs && fc.clubs.some(c => c.agreed === true));   // with no club agreed, the Super Fan copy's placeholders wait
-  const left = OWN.filter(f => fs.existsSync(at(f)) && !f.startsWith('tools/')).flatMap(f => {
+  const iosLaunch = flags.has('--launch-ios');
+  const launchFiles = iosLaunch
+    ? [...LISTING_PAGES.map(p => p.file), 'PRIVACY.md', 'store-listing/APP_STORE.md', 'store-listing/LISTING.md', 'store-listing/LAUNCH_CHECKLIST.md', ...(agreed ? ['store-listing/SUPER_FAN.md'] : [])]
+    : OWN;
+  const left = launchFiles.filter(f => fs.existsSync(at(f)) && !f.startsWith('tools/')).flatMap(f => {
     const md = read(f), skip = agreed ? [] : fanRanges(md);
     return [...md.matchAll(/\[OWNER:[^\]]*\]/g)].filter(m => !skip.some(([a, b]) => m.index >= a && m.index < b)).map(m => `${f}: ${m[0]}`);
   });
-  if (flags.has('--launch')) ok(!left.length, `no owner placeholders left${left.length ? ':\n  ' + left.join('\n  ') : ''}`);
+  if (iosLaunch || flags.has('--launch')) ok(!left.length, `no owner placeholders left${left.length ? ':\n  ' + left.join('\n  ') : ''}`);
   else console.log(`${left.length} owner placeholders to fill before launch (node tools/listing.mjs --launch lists them)`);
 }
 

@@ -338,6 +338,10 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   owns = ['tryline.full']; let went = 0;
   S.gate('career', () => went++); S.restoreAsk(); pass(); await tick();
   ok(S.has('career') && $('m-store').hidden && went === 1, 'restored from Career\'s Unlock card: it closes and opens Career');
+  app(); FARNHAM.agreed = false; owns = ['tryline.fan.farnham']; S.setStarted(false);
+  D.goHome(); await tick();
+  ok(called('getProducts')[0][1].productIdentifiers.join() === 'tryline.full', 'the launch build requests only the on-sale Full Game product');
+  ok(S.bought().includes('tryline.fan.farnham'), 'a previously purchased club unlock survives its removal from sale');
   // the start, in the app: listen, read back silently, fetch prices
   app(); FARNHAM.agreed = true; owns = ['tryline.full']; S.setStarted(false);
   D.goHome(); await tick();
@@ -575,7 +579,7 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   const apple = block('store-listing/APP_STORE.md', 'apple.iap.full.description'), google = block('store-listing/GOOGLE_PLAY.md', 'google.iap.full.description');
   ok(apple === 'Career, Championship and International modes' && [...apple].length === 44, `the Full Game's App Store description: Career, Championship and International modes (${[...apple].length} of 45)`);
   ok(google === 'Play as and support your club: Career, Championship and International modes, Create Team, the Hard level and the Legends sides. A one-off unlock.', 'the Full Game\'s Google Play description, as the owner gave it');
-  ok(block('store-listing/LISTING.md', 'apple.subtitle') === 'Play as and support your club', 'the App Store subtitle: Play as and support your club');
+  ok(block('store-listing/LISTING.md', 'apple.subtitle.fan') === 'Play as and support your club', 'the App Store subtitle: Play as and support your club');
   const items = S.LINE.full.split(' · '), at = items.map(w => google.indexOf(w));
   ok(items.join() === 'Career,Championship,International,Create Team,Hard,Legends' && at.every((i, n) => i >= 0 && (n === 0 || i > at[n - 1])) && ['Career', 'Championship', 'International'].every((w, n, a) => apple.indexOf(w) >= 0 && (n === 0 || apple.indexOf(w) > apple.indexOf(a[n - 1]))),
     `the Unlock card lists the Full Game as the store copy does, in its order (${S.LINE.full})`);

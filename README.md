@@ -10,7 +10,7 @@ Gordon's games, one folder each, served by GitHub Pages from `main`.
 
 The front page, https://gordonlindsay.github.io/games/, lists them all.
 
-`app/` is not a game: it wraps Try Line Rugby as the iPhone and iPad app, Tryline Rugby Sevens, with Android to follow
+`app/` is not a game: it wraps Try Line Rugby as the iPhone app, Tryline Rugby Sevens, with Android to follow
 in phase 2 (see `app/README.md`).
 
 Each game came from its own repo (`gordonlindsay/farnhamfighters`, `weddingcrashers`, `trylinerugby`), brought in

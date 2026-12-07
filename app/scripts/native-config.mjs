@@ -9,7 +9,7 @@
 //   - no status bar from launch (UIStatusBarHidden). UIViewControllerBasedStatusBarAppearance stays YES, as the StatusBar
 //     plugin needs.
 //   - ITSAppUsesNonExemptEncryption NO: the only encryption is the system's own HTTPS, so each upload skips the question.
-//   - PrivacyInfo.xcprivacy (native/): no tracking, no data collected, and UserDefaults read and written for the app's own
+//   - PrivacyInfo.xcprivacy (native/): the results host's security logging, no tracking, and UserDefaults read and written for the app's own
 //     data (reason CA92.1), which is how Preferences keeps the save's copy. Added to the App target's resources.
 // Android (android/app/src/main/AndroidManifest.xml), phase 2:
 //   - landscape either way up (sensorLandscape) for the game's activity.

@@ -1,8 +1,8 @@
 # Privacy: Tryline Rugby Sevens
 
-Tryline Rugby Sevens is made to be safe for children. It collects nothing about you or your child. Nobody, including us, receives your name, your email, where you are or how you play from the game. The one thing that can reach us is an email a grown-up chooses to send (see Supporters' Wall).
+Your rugby profile, scores and saved games stay on your device. The game has no account, ads or analytics. When the game checks for rugby results, its host records the internet address used for the request. A grown-up can also choose to email us.
 
-Last updated 11 November 2026. This covers the app from the App Store, the Android app once it is on Google Play, and the game on the web.
+Last updated 7 December 2026. This covers the app from the App Store, the Android app once it is on Google Play, and the game on the web.
 
 ## What the game keeps
 
@@ -18,7 +18,7 @@ Settings, the teams you make, your championship, your Trophy Cabinet, your caree
 
 ## Purchases
 
-The app is free to download. Full Game and Super Fan are one-off unlocks, bought through the App Store (or Google Play, for the Android app). Apple or Google takes the payment under its own privacy policy: the game never sees your name, email, card or store account. The game keeps only a note of which unlocks you have, on the device. Restore Purchases asks the App Store or Google Play for them again.
+The app is free to download. Full Game is a one-off unlock. Super Fan is only offered for clubs that have agreed to take part. Purchases go through the App Store (or Google Play, for the Android app). Apple or Google takes the payment under its own privacy policy: the game never sees your name, email, card or store account. The game keeps only a note of which unlocks you have, on the device. Restore Purchases asks the App Store or Google Play for them again.
 
 Every purchase, and Restore Purchases, starts with the grown-up check. If your child's account needs your approval to buy (Ask to Buy on Apple, purchase approvals in Google Family Link), that still applies.
 
@@ -30,7 +30,7 @@ Super Fan supports a partner club: before you buy, the game states the share of 
 
 A grown-up with Super Fan, aged 18 or over, can ask to have a name shown on their club's Supporters' Wall, on our Super Fan page. In the app, Join the Supporters' Wall comes after the grown-up check and a question that you are 18 or over. You type the name as you want it shown (a first name and a town, or a first name and an initial), and Continue opens your own email app with the request written out to support@signcheck.ai. The game sends nothing itself, and it keeps nothing you typed: the field is emptied when the card closes.
 
-Requests to join the wall arrive by email. SignCheck Ltd checks each one by hand and keeps only the name and the club, to publish them on the Super Fan page; once the name is up, or we decide not to list it, we delete the email. We never list a child, or anything but a first name with a town or an initial. To have a name taken off, email support@signcheck.ai at any time and we will remove it from the page. The page is published from a public code repository on GitHub, so its earlier versions, with any name that was on them, can still be read in that repository's history after a name comes off the page.
+Requests to join the wall arrive by email. Sign Check Ltd checks each one by hand and keeps only the name and the club, to publish them on the Super Fan page; once the name is up, or we decide not to list it, we delete the email. We never list a child, or anything but a first name with a town or an initial. To have a name taken off, email support@signcheck.ai at any time and we will remove it from the page. The page is published from a public code repository on GitHub, so its earlier versions, with any name that was on them, can still be read in that repository's history after a name comes off the page.
 
 ## Going online
 
@@ -38,7 +38,7 @@ Once loaded, the game plays offline. When it is online it fetches only its own f
 
 The web version also reads one small file, `ratings.json`, when it starts and is online. It holds the national teams' ratings. It comes only from the game's own site, and nothing about the player is sent with the request. Offline, the game uses the last copy kept on the device and sends nothing. If it is missing or looks wrong, the game uses the ratings it already carries. The game never contacts a rankings service or any other third party for ratings.
 
-The web version and the app also read one file of real results, `results.json`, when they start and are online. It holds each club's and country's latest result, its league place and the week's Form. It comes only from the game's own site (in the app, by that site's address, gordonlindsay.github.io), and nothing about the player is sent with the request: no cookies, no account, no device details. That site sees the request and your device's internet address, as any website you visit does. Offline, the game uses the last copy kept on the device and sends nothing. If it is missing or looks wrong, the game shows no results. The game never contacts Pitchero, Wikipedia, World Rugby or any other third party for results.
+The web version and the app also read one file of real results, `results.json`, when they start and are online. It holds each club's and country's latest result, its league place and the week's Form. It comes only from the game's own site (in the app, by that site's address, gordonlindsay.github.io), and nothing about the player is sent with the request: no cookies, no account, no device details. GitHub Pages records and stores the IP address used to request the file for security. We do not send your game profile or scores with it. GitHub also logs IP addresses when you visit the game's web pages. Offline, the game uses the last copy kept on the device and sends nothing. If it is missing or looks wrong, the game shows no results. The game never contacts Pitchero, Wikipedia, World Rugby or any other third party for results.
 
 Its two typefaces come with the game, on the web and in the app. It never loads fonts from Google Fonts or any other site.
 
@@ -56,8 +56,8 @@ Anything that leaves the game or costs money first asks a grown-up to answer a m
 
 ## Your information
 
-The game holds nothing about you anywhere but on your own device (and in your phone's own backup), so there is nothing for us to show you, correct or delete. To remove everything it keeps, delete the app or clear the site's data in your browser. The one exception is a name on a Supporters' Wall, which you asked us to show: email support@signcheck.ai to see or change it, or to take it off the page (earlier versions of the page stay readable, as Supporters' Wall says).
+Your player profile and game progress stay on your device and in any backup you choose to make. GitHub handles the security logs described above. To remove everything it keeps, delete the app or clear the site's data in your browser. The one exception is a name on a Supporters' Wall, which you asked us to show: email support@signcheck.ai to see or change it, or to take it off the page (earlier versions of the page stay readable, as Supporters' Wall says).
 
 ## Contact
 
-Tryline Rugby Sevens is made by SignCheck Ltd, a company registered in England and Wales, company number [OWNER: company number]. Registered office: [OWNER: registered office address]. Questions about privacy: support@signcheck.ai.
+Tryline Rugby Sevens is made by Sign Check Ltd, a company registered in England and Wales, company number 17349625. Registered office: 6 Aveley Lane, Farnham, United Kingdom, GU9 8PN. Questions about privacy: support@signcheck.ai.
