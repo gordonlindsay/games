@@ -118,7 +118,7 @@ export const shareLine = (name, share) => `Supports ${name}: ${share}${SHARE_WOR
 export const OWNER_COPY = {
   'apple.subtitle.fan':'Play as and support your club',
   'apple.iap.full.description':'Career, Championship and International modes',
-  'google.iap.full.description':'Play as and support your club: Career, Championship and International modes, Create Team, the Hard level and the Legends sides. A one-off unlock.',
+  'google.iap.full.description':'Play as and support your club: Career, Championship and International modes, Create Team, the Professional and International levels and the Legends sides. A one-off unlock.',
 };
 export const FULL_GAME_WORDS = 'Career, Championship and International modes';   // how every page and document names the Full Game's modes
 const SHARE_OF_PRICE = /(?:%|\bshare)\s+of\s+(?:each|every)\s+Super Fan unlock/i;

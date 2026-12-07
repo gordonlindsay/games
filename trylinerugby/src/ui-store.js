@@ -14,7 +14,7 @@
      with the request written out (storeWallMail, src/store.js). The game sends nothing and keeps no name.
    ========================================================= */
 const STORE_NAMES = { champ:'Championship', career:'Career', create:'Create Team', hard:'Professional and International', import:'Add Your Team', legends:'Legends' };
-const STORE_LINE = { full:'Career · Championship · International · Create Team · Hard · Legends', fan:'Full Game · Add Your Team · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
+const STORE_LINE = { full:'Career · Championship · International · Create Team · Professional and International · Legends', fan:'Full Game · Add Your Team · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
 const STORE_MSG = {
   pending:'Waiting for a grown-up to approve it.',
   failed:'The purchase did not go through.',
@@ -22,8 +22,8 @@ const STORE_MSG = {
   restored:'Purchases restored.',
   none:'No purchases to restore.',
   same:'Purchases are up to date.',
-  kids:'Kids level is back to the start.',
-  easy:'Difficulty is now Easy.',
+  kids:'Minis level is back to the start.',
+  easy:'Difficulty is now Juniors.',
 };
 let storeUi = { mode:'grown', feature:null, then:null, busy:false, msg:'', token:0, back:null };
 

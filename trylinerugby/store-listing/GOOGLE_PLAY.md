@@ -138,7 +138,7 @@ Full Game
 
 <!-- copy:google.iap.full.description -->
 ```text
-Play as and support your club: Career, Championship and International modes, Create Team, the Hard level and the Legends sides. A one-off unlock.
+Play as and support your club: Career, Championship and International modes, Create Team, the Professional and International levels and the Legends sides. A one-off unlock.
 ```
 
 The owner's wording (145 of 200), 9 November 2026.

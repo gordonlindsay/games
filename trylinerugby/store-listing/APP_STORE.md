@@ -28,11 +28,11 @@ And his further answers the same day: the store name **Tryline Rugby Sevens** wi
 
 **Seller.** The App Store shows the seller and developer from the account the app is made in, not from a field here: Sign Check Ltd's Apple Developer account (an organisation membership), so the store page reads **Sign Check Ltd**. The name under the icon on the home screen is the native project's (`appName`, Xcode's display name), and only about 12 characters show there, so "Tryline" or "Tryline Rugby" fits where the full store name would be cut.
 
-**Guideline 2.3.8.** Apple: 'Use of terms like "For Kids" and "For Children" in app metadata is reserved in the App Store for the Kids Category.' This app is in Games, Sports, not the Kids Category. So the name, subtitle, promotional text, description, keywords, screenshot captions and in-app purchase names may name the **Kids level** as a level, but never say who the app is for by age ("for kids", "for 6 to 10 year olds"). `node tools/listing.mjs` fails Apple copy that does. The one open question is the keyword `kids` (LISTING.md). The same guideline asks that the app name and icon be similar: the game's own title still reads Try Line Rugby (index.html and the Try Line wordmark), close to the store name, though the owner may want the two to match.
+**Guideline 2.3.8.** Apple: 'Use of terms like "For Kids" and "For Children" in app metadata is reserved in the App Store for the Kids Category.' This app is in Games, Sports, not the Kids Category. So the name, subtitle, promotional text, description, keywords, screenshot captions and in-app purchase names may name the **Minis level** as a level, but never say who the app is for by age ("for kids", "for 6 to 10 year olds"). `node tools/listing.mjs` fails Apple copy that does. The one open question is the keyword `kids` (LISTING.md). The same guideline asks that the app name and icon be similar: the game's own title still reads Try Line Rugby (index.html and the Try Line wordmark), close to the store name, though the owner may want the two to match.
 
 ### Category
 
-The owner chose Sports. In App Store Connect a game's primary category is **Games**, and Sports is a subcategory of Games: that is how the App Store lists rugby, football and cricket games, and it puts the app in the Sports games charts and searches. Choosing the non-game **Sports** category as the primary one is meant for scores, news and fitness apps, and App Review can move a game out of it. So: primary **Games**, subcategories **Sports** and **Family**, and **Sports** again as the secondary category. Family is optional; it suits a game with a Kids level, without being Apple's Kids category (that is set under Age Categories, not here).
+The owner chose Sports. In App Store Connect a game's primary category is **Games**, and Sports is a subcategory of Games: that is how the App Store lists rugby, football and cricket games, and it puts the app in the Sports games charts and searches. Choosing the non-game **Sports** category as the primary one is meant for scores, news and fitness apps, and App Review can move a game out of it. So: primary **Games**, subcategories **Sports** and **Family**, and **Sports** again as the secondary category. Family is optional; it suits a game with a Minis level, without being Apple's Kids category (that is set under Age Categories, not here).
 
 ## Age Rating: 4+
 
@@ -124,7 +124,7 @@ All are **Non-Consumable**. Create them under Monetisation, In-App Purchases, be
 
 | Product ID | Reference name | Price | Notes |
 |---|---|---|---|
-| `tryline.full` | Full Game | £1.99 | Career, Championship and International modes, Create Team, Hard and the Legends sides. |
+| `tryline.full` | Full Game | £1.99 | Career, Championship and International modes, Create Team, Professional and International difficulty, and the Legends sides. |
 | `tryline.fan.farnham` | Super Fan Farnham RUFC | £3.99 | Full Game, Add Your Team, the club's colours on the home with the Super Fan badge, and a Super Fan trophy. Farnham RUFC's share is 50%, to be confirmed in writing by the club before launch (LAUNCH_CHECKLIST.md). On sale in the game only once its share is set and `agreed:true` is on its FAN_CLUBS entry, in the build submitted. |
 | `tryline.fan.<club>` | Super Fan (club name) | £3.99 | One per partner club, same shape. There is no generic `tryline.fan`. |
 
@@ -142,7 +142,7 @@ Full Game
 Career, Championship and International modes
 ```
 
-The owner's wording (44 of 45), 9 November 2026: "play as and support your club" and "career, championship, international modes". Create Team, Hard and the Legends sides are in the Full Game too; they are named on the Unlock card in the game, where there is room (Career · Championship · International · Create Team · Hard · Legends).
+The owner's wording (44 of 45), 9 November 2026: "play as and support your club" and "career, championship, international modes". Create Team, Professional and International difficulty, and the Legends sides are in the Full Game too; they are named on the Unlock card in the game, where there is room (Career · Championship · International · Create Team · Professional and International · Legends).
 
 <!-- copy:apple.iap.fan.name -->
 ```text
@@ -170,7 +170,7 @@ Without Super Fan (attach `tryline.full` only):
 ```text
 Tryline Rugby Sevens is a rugby sevens game. The whole game runs from files inside the app and plays offline; it downloads no code.
 
-Unlock: Full Game (tryline.full) is a non-consumable in-app purchase. Career, Championship and International modes, Create Team, Hard and the Legends sides (won with medals, played with the Full Game) show a lock, and open an Unlock card. Restore Purchases is in the Grown-Ups panel: Settings, at the bottom of the home screen, then Grown-Ups.
+Unlock: Full Game (tryline.full) is a non-consumable in-app purchase. Career, Championship and International modes, Create Team, Professional and International difficulty, and the Legends sides (won with medals, played with the Full Game) show a lock, and open an Unlock card. Restore Purchases is in the Grown-Ups panel: Settings, at the bottom of the home screen, then Grown-Ups.
 
 Grown-up check: purchases, Restore Purchases and the privacy and support links first ask a multiplication written out in words, always with a three-figure answer (for example "What is seventeen times six?", 102). Tap the three figures; the answer is checked as the third goes in. Two wrong answers in a row make it wait before the next try.
 
