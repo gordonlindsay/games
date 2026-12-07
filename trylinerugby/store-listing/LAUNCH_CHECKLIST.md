@@ -76,6 +76,8 @@ The owner's answers this follows (8 November 2026): **Sign Check Ltd** is the se
 
 ## 6. Submit to the App Store
 
+- [ ] **Live results rights.** Keep live results in the release candidate. Before submitting, record permission for commercial display from the relevant rights holders for the feed and the bundled national ratings, including any attribution. See APP_STORE.md, Content Rights.
+
 - [ ] **Skill Games wording** (the ten games from the Training Ground, 2026-11-09): a qualified rugby coach reads every tip after a run, every Watch How caption, the coach line ("Learn Real Tackling With a Club Coach. Not One to Try at Home.") and the For Grown-Ups panel against the sources in the game's README (Skill Games, Sources, per game), and a legal review of the same words, before the first store release. Nothing in them has been checked by either yet.
 - [ ] Release set to **Manually release this version**, so the owner picks the day.
 - [ ] Attach the in-app purchases to the version and add the review notes from APP_STORE.md, the version that matches the build (section 4): without Super Fan, `tryline.full` alone and no Import; with Super Fan, both products and the partner club's page as the link for Import. Submit for review. A first review often takes a day or two.
