@@ -2678,18 +2678,19 @@ function shoulderMan(c, maxR) {                            // the open-shoulder 
 function pickReceiver(c, pref, maxR = 22) {                 // maxR: an offload reaches only CONTACT.off.range. Space first, then distance, as bestReceiver; a neutral stick takes the free shoulder man
   const neutral = !(pref < -0.3 || pref > 0.3);
   if (neutral) { const h = shoulderMan(c, maxR); if (h) return h; }
-  const d = dirOf(c.team); let best = null, bs = -1e9;
+  const d = dirOf(c.team), want = pref < -0.3 ? -1 : pref > 0.3 ? 1 : 0;
+  const legal = [];
   for (const q of M.players) {
     if (q.team !== c.team || q === c || q.down > 0 || q.bind) continue;
     if (practice && gapSpent(q)) continue;                 // Create a Gap: the man who passed to you is never the next pass (training.js)
     const dx = (q.x-c.x)*d; if (dx > 0.5) continue;
     const dy = q.y-c.y, dd = hyp(dx,dy);
     if (dd > maxR || dd < 1.5) continue;
-    let s = pressure(q) - dd*0.12;                         // metres clear, then how far: the same weighing bestReceiver uses
-    if (pref < -0.3 && dy > 0) s -= 30;                    // past a small tilt the stick overrides
-    if (pref > 0.3 && dy < 0) s -= 30;
-    if (s > bs) { bs = s; best = q; }
+    legal.push({ q, dy, s:pressure(q) - dd*0.12 });        // metres clear, then how far: the same weighing bestReceiver uses
   }
+  const side = want ? legal.filter(o => o.dy*want > 0) : legal;   // past a small tilt, the requested side wins outright; the other side only when nobody legal is on it
+  let best = null, bs = -1e9;
+  for (const o of (side.length ? side : legal)) if (o.s > bs) { bs = o.s; best = o.q; }
   return best;
 }
 function pickLong(c, pref, skip) {                          // the next man out, on the stick's side or the side with more support, within LONG.range and not forward
