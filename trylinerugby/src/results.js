@@ -146,7 +146,8 @@ function realDelta(t) {
    (since 1.9.3 it puts a part sum the same way, for Counties 5's 41 and 42, and a Counties 5 side's own part point carries through
    rateOf into the sum here, so its Form moves it by exactly the boost, 42 plus 1 a sum of 6.75). The engine
    reads abilities as given (abilityOf, the match's M.nat; a career player's are fractional already), so the half plays as a half, and the
-   card shows +1 on one ability and +0.5 on the other. A side at 5 everywhere has nowhere for it, and plays as it is. */
+   card shows +1 on one ability and +0.5 on the other. The fixture says the step (they play a step up this week) so a +1.5 reads as a
+   change of level; the points still play, because capping them would drop the half the owner asked to keep. A side at 5 everywhere has nowhere for it, and plays as it is. */
 function realSide(t) {
   const d = t && typeof t === 'object' ? realDelta(t) : 0;
   if (!d) return t;

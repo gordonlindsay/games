@@ -316,7 +316,9 @@ const DIFF = [
   { scrumCpu:0.74, lineSigma:0.10, lineContest:0.72, cpuSpeed:1.00, cpuTackle:0.64, myTackle:0.48, cpuIntercept:0.17, turnover:0.00 },
   { scrumCpu:0.83, lineSigma:0.06, lineContest:0.80, cpuSpeed:1.04, cpuTackle:0.72, myTackle:0.42, cpuIntercept:0.25, turnover:0.03 },
 ];
-const INTERNATIONAL_DIFF = { ...DIFF[2], scrumCpu:0.88, lineSigma:0.045, lineContest:0.88, cpuSpeed:1.06, cpuTackle:0.76, cpuIntercept:0.29 };
+/* International is its own row, not a button on Hard. Hard's levers, then harder on every contest the CPU plays. The player's own
+   tackle stays Hard's. Its win rate was not remeasured: treat the row as the contest, not as a result. */
+const INTERNATIONAL_DIFF = { scrumCpu:0.88, lineSigma:0.045, lineContest:0.88, cpuSpeed:1.06, cpuTackle:0.76, myTackle:0.42, cpuIntercept:0.29, turnover:0.05 };
 /* The first EARLY.games one-player matches on Normal only. A player who has not learned to turn and chase leaves one
    defender running the wrong way, so two levers move and nothing else: the other side runs at Easy's pace, and your
    teammates tackle a little more surely than on Easy (one of them is still being pulled out of the tackle). Easy and
@@ -1522,7 +1524,8 @@ function realDelta(t) {
    (since 1.9.3 it puts a part sum the same way, for Counties 5's 41 and 42, and a Counties 5 side's own part point carries through
    rateOf into the sum here, so its Form moves it by exactly the boost, 42 plus 1 a sum of 6.75). The engine
    reads abilities as given (abilityOf, the match's M.nat; a career player's are fractional already), so the half plays as a half, and the
-   card shows +1 on one ability and +0.5 on the other. A side at 5 everywhere has nowhere for it, and plays as it is. */
+   card shows +1 on one ability and +0.5 on the other. The fixture says the step (they play a step up this week) so a +1.5 reads as a
+   change of level; the points still play, because capping them would drop the half the owner asked to keep. A side at 5 everywhere has nowhere for it, and plays as it is. */
 function realSide(t) {
   const d = t && typeof t === 'object' ? realDelta(t) : 0;
   if (!d) return t;
@@ -1603,7 +1606,7 @@ const STORE = 'tryline.v1';
    coach: Coach Tips on the home row, on for a new game. tips: the coach lines this device has already heard (COACH_IDS), each once. */
 const TUT_IDS = ['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop', 'maul'];   // appended only: a save's list is kept in this order
 const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend', 'pass', 'tag', 'back'];   // drillSeen: the drills whose Watch How has played on this device, each opened with it once (drill-demo.js)
-const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint'];   // fleeting moments first, then the ones that stay available
+const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
 const COACH_LINE = {
   offload: 'Tap Pass \u2014 offload!',
   step: 'Flick across \u2014 side step',
@@ -1612,6 +1615,7 @@ const COACH_LINE = {
   kick: 'Hold it, let go in the gold',
   pass: 'Tap Pass to move it',
   sprint: 'Hold Sprint for a burst',
+  ruck: 'Steer him to the ball. The referee decides the rest',
 };
 const HOME_LAST = ['champ', 'career'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last)
 const PICK_KEY = /^[A-Za-z0-9-]{1,24}$/, PICK_GROUP = /^[a-z0-9.-]{1,24}$/;   // a team's key (keyOf: a code, a made team's, a My League side's) and a ladder group's (pickLadder)
@@ -2270,7 +2274,7 @@ function newMatch(u, c, opts) {
     rules:RULES[opts.rules] || RULES.normal,           // the rule set this match plays (src/data.js): Normal unless the caller names another
     kids:!!opts.kids && di === 0 && !auto && !two && !opts.demo,   // the Kids level's levers (kids.js): asked for, on Easy, one player only; never AI v AI, the demo or two player
   };
-  if (M.kids) { M.kidsR = kidsTune(opts.kidsR).r; M.kidsDone = false; }   // its rating sets the levers before anything reads them: the start (0) unless the caller says (startMatch passes settings.kidsR)
+  if (M.kids) { M.kidsR = kidsTune(opts.kidsR).r; M.kidsDone = false; const hi = humans[0] ? 0 : humans[1] ? 1 : -1; if (hi >= 0) kidsDerby(hi ? n1 : n0, hi ? n0 : n1); }   // its rating sets the levers before anything reads them: the start (0) unless the caller says (startMatch passes settings.kidsR). A local mismatch at the ceiling plays the contest at Juniors' terms
   /* A Kids half lasts the half chosen on a real clock (the owner, 2026-11-09: "2 Real Minutes"). The match runs at MATCH_PACE.kids, so
      the half is that share of the chosen half in simulated seconds (2 minutes: 90), and the clock on the scorebug reads real time
      (fmtClock), 2:00 at the hooter. The Golden Try is half of it (periodLen). Only where the Kids pace runs (matchPace): a drill keeps
@@ -2330,6 +2334,37 @@ function ruckPicker(team, s, m) {                         // RUCKPICK: the neare
 function ruckBox(team, x, y) {                             // RUCKPICK's box behind the ball: along (metres past the ruck line) at most -ahead, aside within wide of the mark and never over the touchline
   const d = dirOf(team);
   return { d, x, y, a0:-Infinity, a1:-RUCKPICK.ahead, y0:Math.max(y - RUCKPICK.wide, RUCKPICK.touch), y1:Math.min(y + RUCKPICK.wide, 70 - RUCKPICK.touch) };
+}
+function ruckSpot(B, j) {                                  // the stick's place inside the box: forward on the front edge, back as deep as `deep`, sideways across. Never past the ruck line
+  const push = j.x*B.d, depth = push > 0.05 ? RUCKPICK.ahead : clamp(RUCKPICK.ahead + Math.max(0, -push)*(RUCKPICK.deep - RUCKPICK.ahead), RUCKPICK.ahead, RUCKPICK.deep);
+  return { x:B.x + B.d*-depth, y:clamp(B.y + j.y*RUCKPICK.wide, B.y0, B.y1) };
+}
+function ruckSet(s) {                                      // on the pick-up spot, slowed, and square to the attack
+  const p = s.picker; if (!p || p.down > 0) return false;
+  const spot = playFrom(s.team, s.x, s.y, 'ruck'), d = dirOf(s.team);
+  return hyp(p.x - spot.x, p.y - spot.y) <= RUCK.place.near && hyp(p.vx, p.vy) < RUCK.place.still && p.fx*d > RUCK.place.face;
+}
+function ruckPlace(s, dt) {                                // in front of the ball the ruck lasts longer, up to place.front; set and square it ends sooner, up to place.cut, and never under place.floor
+  if (!s || s.kind !== 'ruck' || !s.picker || !isHuman(s.team)) return;
+  const p = s.picker, d = dirOf(s.team);
+  if ((p.x - s.x)*d > 0.15) {
+    s.square = false;
+    const room = RUCK.place.front - (s.fronted || 0);
+    if (room > 0) { const add = Math.min(room, dt); s.t += add; s.fronted = (s.fronted || 0) + add; }
+    return;
+  }
+  if (!ruckSet(s)) { s.square = false; return; }
+  s.square = true;
+  if (s.t <= RUCK.place.floor) return;
+  const room = RUCK.place.cut - (s.cut || 0);
+  if (room <= 0) return;
+  const cut = Math.min(room, dt, s.t - RUCK.place.floor);
+  if (cut > 0) { s.t -= cut; s.cut = (s.cut || 0) + cut; }
+}
+function ruckJob() {                                       // the box and the pick-up spot, for a human ruck: drawn under the men
+  if (!M || M.phase !== 'set' || !M.set || M.set.kind !== 'ruck' || !isHuman(M.set.team)) return null;
+  const s = M.set, B = ruckBox(s.team, s.x, s.y), ax = a => B.x + B.d*a, back = -RUCKPICK.deep, front = B.a1;
+  return { box:[[ax(back), B.y0], [ax(back), B.y1], [ax(front), B.y1], [ax(front), B.y0]], spot:playFrom(s.team, s.x, s.y, 'ruck'), picker:s.picker };
 }
 function ruckBoxNear(p, B) {                               // the box's nearest point to him, and how far out of it he is (0 inside). The box has no back edge (a0), bar the picker's choice
   const a = (p.x - B.x)*B.d, a2 = clamp(a, B.a0, B.a1), y2 = clamp(p.y, B.y0, B.y1);
@@ -2634,18 +2669,26 @@ function passOk(c, q, maxR) {
   const dd = dist(c, q);
   return dd >= 1.5 && dd <= maxR;
 }
-function pickReceiver(c, pref, maxR = 22) {                 // maxR: an offload reaches only CONTACT.off.range
-  const d = dirOf(c.team); let best = null, bs = 1e9;
+function shoulderMan(c, maxR) {                            // the open-shoulder runner, when he can take a pass and a defender is not on him
+  const A = [];
+  for (const p of M.players) if (p.team === c.team && p !== c && p.down <= 0 && !p.bind) A.push(p);
+  const pod = holdShoulder(A, c.x, c.y, dirOf(c.team), c.team), h = pod && pod.holder;
+  return h && passOk(c, h, maxR) && pressure(h) >= SUPPORT.mark ? h : null;
+}
+function pickReceiver(c, pref, maxR = 22) {                 // maxR: an offload reaches only CONTACT.off.range. Space first, then distance, as bestReceiver; a neutral stick takes the free shoulder man
+  const neutral = !(pref < -0.3 || pref > 0.3);
+  if (neutral) { const h = shoulderMan(c, maxR); if (h) return h; }
+  const d = dirOf(c.team); let best = null, bs = -1e9;
   for (const q of M.players) {
     if (q.team !== c.team || q === c || q.down > 0 || q.bind) continue;
     if (practice && gapSpent(q)) continue;                 // Create a Gap: the man who passed to you is never the next pass (training.js)
     const dx = (q.x-c.x)*d; if (dx > 0.5) continue;
     const dy = q.y-c.y, dd = hyp(dx,dy);
     if (dd > maxR || dd < 1.5) continue;
-    let s = dd;
-    if (pref < -0.3 && dy > 0) s += 30;
-    if (pref > 0.3 && dy < 0) s += 30;
-    if (s < bs) { bs = s; best = q; }
+    let s = pressure(q) - dd*0.12;                         // metres clear, then how far: the same weighing bestReceiver uses
+    if (pref < -0.3 && dy > 0) s -= 30;                    // past a small tilt the stick overrides
+    if (pref > 0.3 && dy < 0) s -= 30;
+    if (s > bs) { bs = s; best = q; }
   }
   return best;
 }
@@ -2685,6 +2728,8 @@ function shownPass(c) {                                   // the ring and the pa
     : p && p.mode === 'hold' && p.t >= LONG.arm && aim.far ? { to:aim.far, skip:aim.near, gold:true, charge }
     : { to:aim.near, skip:null, gold:false, charge };      // a short hold still tracks the ring
   out.marked = !!(out.to && pressure(out.to) < SUPPORT.mark);   // white when he is free, tinted when a defender is on him
+  out.free = shoulderMan(c, 22);                           // the free shoulder man keeps the word, including when he is the target
+  if (out.free && out.free === out.to && out.marked) out.free = null;   // Marked wins on the man the ball is going to
   return out;
 }
 function bestReceiver(p) {
@@ -3023,10 +3068,12 @@ function tackle(c, q, o) {
 function wrongFoot(team, x, y) {                           // the side that lost the ball, near it, is caught on the wrong side: slow and unable to tackle for a moment
   for (const p of M.players) if (p.team !== team && hyp(p.x - x, p.y - y) < RUCK.wf.r) { p.tcd = Math.max(p.tcd, RUCK.wf.t); p.wf = RUCK.wf.t; st('wfMen'); }
 }
-function resolveRuck(s) {                                  // the ruck is automatic: a flat penalty roll, then a flat turnover roll
+function resolveRuck(s) {                                  // the ruck is automatic: a flat penalty roll, then a flat turnover roll. Set and square, that roll is place.share of itself; the referee still decides
   const att = s.team, def = 1-att;
   if (rnd() < RUCK.pen) { restart('ruckPenalty', rnd() < 0.55 ? def : att, s.x, s.y); return; }
-  const pT = s.dom ? s.domP : RUCK.flatBase + (powerOf(def) - powerOf(att))*0.02 + (cpuSide(def) ? diffOf(def).turnover : -diffOf(def).turnover);   // the level's turnover edge for a CPU defence, against a human one
+  if (!s.square && ruckSet(s)) s.square = true;
+  let pT = s.dom ? s.domP : RUCK.flatBase + (powerOf(def) - powerOf(att))*0.02 + (cpuSide(def) ? diffOf(def).turnover : -diffOf(def).turnover);   // the level's turnover edge for a CPU defence, against a human one
+  if (s.square) pT *= RUCK.place.share;
   if (rnd() < clamp(pT, 0.03, s.dom ? 0.40 : 0.18)) {
     M.stats.turnovers++; st('toRuck'); say('Turnover', 'small', callCol(def)); heat(def, 'turnover');
     releaseTo(def, s.x, s.y, 'turnover');
@@ -4269,16 +4316,18 @@ const DOM_TURN = [0.25, 0.35], DOM_RUCK = 1.6, LINE_SPEED = 2.5;
 /* Contact, the ruck and Sprint. Every lever is here, one line each, so the harness can override them:
    CONTACT='{"bind":0.3}' SPRINT='{"mul":[1.25,1.25,1.2]}' node tools/bot.mjs tries values without an edit. Arrays are by level (Easy, Normal, Hard). */
 const CONTACT = { bind:0.25, side:1.10, contact:[0.58,0.42,0.42], dive:[0.66,0.50], ankle:0.55, diveDown:0.75, brokenDown:0.5, stumble:[0.15,0.9], slide:[0.5,0.95], downR:0.95, second:{ r:1.3, toDom:0.35, softToWrap:0.35 }, dom:{ base:0.14, pow:0.04, front:0.03, dive:0.08, sprint:0.10, cpu:[-0.03,0,0.03] }, soft:{ base:0.22, behind:0.25, fast:0.08, pow:0.04 }, fend:{ pow:1, margin:0.35 }, trip:{ p:0.4, t:0.5, mul:0.5 }, jolt:{ dom:0.09, wrap:0.02, soft:0.01, fwd:0.55 }, off:{ soft:0.85, wrap:0.70, range:9, cpu:0.10, hold:0.5, knock:0.55 } };
-const RUCK = { t:{ quick:0.7, normal:1.0, slow:1.5 }, quickLead:0.3, attHead:0.35, gate:3.5, retire:0.6, flatBase:0.11, pen:0.045, wf:{ r:3, t:0.7, mul:0.5 } };
+const RUCK = { t:{ quick:0.7, normal:1.0, slow:1.5 }, quickLead:0.3, attHead:0.35, gate:3.5, retire:0.6, flatBase:0.11, pen:0.045, wf:{ r:3, t:0.7, mul:0.5 },
+  place:{ front:0.45, cut:0.5, floor:0.25, near:0.8, still:1.2, face:0.7, share:0.55 } };   // a picker still in front lengthens the ruck, up to front seconds; set and square on the mark shortens it, up to cut, and the turnover roll is share of itself. The flat roll stays
 /* The ruck picker (1.10.1): a human side's ruck moves the ring to the man who will pick the ball up, and the stick places him while the
    ruck is down. He is the nearest free man at or behind the ruck line who can reach its base (the box below, no deeper than `deep` m
    behind the line) at full pace (`acc`, braking first from any pace away from it, on the route he runs) with `spare` s to go before
    the ball comes out; failing that, the nearest behind it who can with the ball held for him (`wait`); failing that, whoever of all
    gets there soonest. The box is behind the ball: from `ahead` m behind the ruck line back, within `wide` m either side of the mark,
-   and `touch` m in from either touchline. Inside it the stick moves him and he slides along its edge; outside it (by more than `in` m)
-   he runs into it at full pace whatever the stick says, held or let go, aimed `inset` m inside its edge, through his own standing
-   team-mates, and round the men on the ground (out past `round` m aside, aimed `inset` m beyond it, no more than `front` m in
-   front) when he starts in front of the ball beside the ruck. An opponent's shove never moves him, in the box or on his way in (`shield`: the opponent steps round
+   and `touch` m in from either touchline. Inside it the stick moves him and he slides along its edge. Outside it (by more than `in` m)
+   the stick still places him, on a spot inside the box: forward on its front edge, back as deep as `deep`, sideways across. A thumb
+   let go runs him onto the ball as before. In front of the men on the ground (within `round` m aside) he still goes round them
+   (out past `round` m aside, aimed `inset` m beyond it, no more than `front` m in front) rather than through the gap, then the stick's
+   spot once he is level. An opponent's shove never moves him, in the box or on his way in (`shield`: the opponent steps round
    him). When the ruck's time is up and he is still outside, the ball waits at the base for him (released on the step he gets in)
    for `wait` s at most, or `waitLast` s when nobody else is at or behind the ruck line; the defence holds its ruck line and the
    tackler stays down meanwhile. A man a shove has just nudged out, within `put` and not running in, is not waited on: he takes it
@@ -4848,14 +4897,16 @@ function goldenScored() { if (M.golden) M.hooter = true; }   // any score in ext
      match (every try lit it): the call stopped being one.
    - Your carrier, against the CPU only (its own carriers are as they were): `pace` times his top speed with the ball; the CPU's tackle
      on him holds `hold` of the times it did (tackleChance, an AI tackler, in open play and in a close-up's fallback); a Side Step's
-     tackle odds `step` times MOVES.step.odds; a Dummy bought `bite` more often (Easy's 0.9).
+     tackle odds `step` times MOVES.step.odds; a Dummy bought `bite` more often (Easy's 0.9). Those four are off (1, 1, 1, 0): Juniors
+     is the Line Break and On Fire. The cover's lag stays, so a break still feels like one. The 85% row in README.md was measured with
+     lag at 0 as well, and was not re-run with it left on.
    Measured with a casual adult (tools/bot.mjs, PROFILE=casual) and the children (tools/kidbots.mjs): README.md, Easy. */
 const EDGE = {
   on:true,
-  pace:1.03,                  // your carrier's top speed with the ball
-  hold:0.92,                  // the CPU's tackle on your carrier holds this share of the times it did
-  step:0.85,                  // a Side Step's tackle odds: MOVES.step.odds (0.65) times this
-  bite:0.06,                  // a Dummy is bought this much more often (Easy 0.9)
+  pace:1,                     // your carrier's top speed with the ball: off, so Juniors is the Line Break and On Fire
+  hold:1,                     // the CPU's tackle on your carrier holds this share of the times it did
+  step:1,                     // a Side Step's tackle odds: MOVES.step.odds (0.65) times this
+  bite:0,                     // a Dummy is bought this much more often (Easy 0.9); 0 leaves that as it is
   lag:0.3,                    // seconds after a Line Break the CPU's cover holds its line before it reacts
   fire:{ need:2, secs:15, pts:{ hit:1, turnover:1, try:1, line:1 } },   // On Fire: two good moments unanswered, a try one of them, light it for 15 match seconds (ARCADE.fire: 3 points, a try two, for 12)
   brk:{ lane:15, cone:1, clear:3, fwd:2.5, line:5, stop:110 },   // the Line Break: metres across beside him and the window's widening a metre ahead, metres clear of every man, m/s forward, metres out, the hit-stop in ms
@@ -5294,7 +5345,7 @@ function updateLoose(dt) {
 /* One runner is held on the open shoulder, still behind the ball. The rest of the line stays on the flat shelf.
    The open shoulder is the side the nearest defender up on the ball is not on; head-on, it is the side with more
    room to touch. He slides wider, then a little deeper, while a defender is inside SUPPORT.clear — never forward,
-   and never outside the Key Pass box. The stick still picks the man; the ring only shows whether that man is free. */
+   and never outside the Key Pass box. A neutral stick picks that man when he is free; past a small tilt the stick still overrides, and the ring names him Free or Marked. */
 function supportSlots(fx, fy, d, n, depth, skipNear) {
   const out = [];
   for (const k of [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8,9,-9]) {
@@ -5769,7 +5820,16 @@ function moveAll(dt) {
     if (ua[p.team] && ringed(p)) {
       const inp = inputOf(p.team);
       const B = RUCKPICK.on && M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker === p ? ruckBox(M.set.team, M.set.x, M.set.y) : null;
-      if (B) { const q = ruckRoute(p, B); if (q.out > RUCKPICK.in) { seek(p, q.x, q.y, maxSpeed(p), RUCKPICK.acc, dt, true); continue; } }   // RUCKPICK: out of the box (he started wide or ahead, or was pushed), he runs into it at full pace whatever the stick says, held or let go, round the ruck when he is in front of it
+      if (B) {                                         // RUCKPICK: outside the box the stick places a spot inside it; let go, or still in front of the bodies, he runs the round route
+        const q = ruckRoute(p, B);
+        if (q.out > RUCKPICK.in) {
+          const j = inp.world(), a = (p.x - B.x)*B.d, front = a > 0 && Math.abs(p.y - B.y) < RUCKPICK.round;
+          if (j.mag < 1e-6 || front) { seek(p, q.x, q.y, maxSpeed(p), RUCKPICK.acc, dt, true); continue; }
+          const spot = ruckSpot(B, j);
+          seek(p, spot.x, spot.y, maxSpeed(p), RUCKPICK.acc, dt, true);
+          continue;
+        }
+      }
       if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker === p && inp.world().mag < 1e-6) {
         const t = T.get(p);                                     // the stick let go: he still runs onto the ball, as he did before the ring moved
         if (t) { seek(p, t.x, t.y, t.s, t.a || 13, dt, t.pursue); continue; }
@@ -5857,6 +5917,7 @@ function matchUpdate(dt) {
     else if (b.state === 'loose') updateLoose(dt);
     if (M.phase === 'play' && M.hooter && !M.demo && M.clock > periodLen() + 45) endHalf();
   } else if (M.phase === 'set') {
+    ruckPlace(M.set, dt);                              // a picker in front lengthens it; set and square on the mark shortens it
     M.set.t -= dt;
     if (M.set.t <= 0 && !ruckWait(M.set, dt)) { const s = M.set; M.set = null; M.phase = 'play'; s.then(s); }   // RUCKPICK: a human side's ball waits at the base for its picker
   } else if (M.phase === 'goal') updateGoal(dt);
@@ -9892,6 +9953,20 @@ function bvNoSign(x, y, R, a) {
   ctx.beginPath(); ctx.moveTo(x - R*0.7, y - R*0.7); ctx.lineTo(x + R*0.7, y + R*0.7); ctx.stroke();
   ctx.globalAlpha = a0;
 }
+function bvRuckBox(cam) {                                 // the same box and pick-up spot, in the behind view
+  const job = ruckJob();
+  if (!job) return;
+  const pts = job.box.map(([x, y]) => pr(cam, x, y, 0));
+  if (pts.some(p => !p)) return;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(244,241,232,.8)'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+  ctx.beginPath(); ctx.moveTo(pts[0].sx, pts[0].sy);
+  for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+  ctx.closePath(); ctx.stroke();
+  const sp = pr(cam, job.spot.x, job.spot.y, 0);
+  if (sp) { ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(sp.sx - 7, sp.sy); ctx.lineTo(sp.sx + 7, sp.sy); ctx.moveTo(sp.sx, sp.sy - 7); ctx.lineTo(sp.sx, sp.sy + 7); ctx.stroke(); }
+  ctx.restore();
+}
 function renderBehind(dt) {
   const drill = !!practice, cam = BV.cam = drill ? dvCamera(dt) : bvFollow(dt), b = M.ball;   // the Training Ground has its own camera and field (render-drill.js), and the men and cues below
   BV.bakes = 0;
@@ -9901,7 +9976,7 @@ function renderBehind(dt) {
   BV.fade = !demo ? 1 : artReady() || ART.state === 'off' ? (RM ? 1 : Math.min(1, BV.fade + dt/BV_DEMO_IN)) : 0;   // loading: no men yet, so never a flash of the code-drawn ones. No art at all: they fade in the same way
   if (drill && dvCovered()) { if (artReady()) artPrepare(cam); drillDrawScreen(); return; }
   const dd = drill ? DV_DRAW[practice.id] : null;
-  if (drill) { dvGround(cam); if (dd && dd.ground && !M.cut) dd.ground(cam); if (dd && dd.spots) dd.spots(cam); } else drawPitchBehind(cam);
+  if (drill) { dvGround(cam); if (dd && dd.ground && !M.cut) dd.ground(cam); if (dd && dd.spots) dd.spots(cam); } else { drawPitchBehind(cam); bvRuckBox(cam); }
   const ctrls = [0, 1].map(t => (isHuman(t) ? ctrlOf(t) : null));
   const plain = !drill && !demo && !M.cut;
   BV.edges.length = 0;
@@ -9940,9 +10015,12 @@ function renderBehind(dt) {
       else groundRing(cam, shown.to.x, shown.to.y, BV_RING*1.6, shown.marked ? SUPPORT.tint : 'rgba(244,241,232,.95)', shown.marked ? 2.5 : 2, [4, 3]);
       if (shown.gold && shown.marked) groundRing(cam, shown.to.x, shown.to.y, BV_RING*1.15, SUPPORT.tint, 2);
       if (shown.marked) targetCue(shown.to, 'Marked', '#f1eee4');
+      else if (shown.free === shown.to) targetCue(shown.to, 'Free', '#f1eee4');
       bvChevron(cam, shown.to, shown.gold ? ringCol(t) : 'rgba(244,241,232,.95)');
     }
+    if (shown.free && shown.free !== shown.to) targetCue(shown.free, 'Free', '#f1eee4');
   }
+  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Your pick-up', ringCol(M.set.team));
   for (const t of [0, 1]) {                                  // switch target
     const ctrl = ctrls[t];
     if (!(ctrl && M.phase === 'play' && !ourBall(t))) continue;
@@ -10437,6 +10515,19 @@ function dvKickField(cam, g, hz, W, H, tilt) {              // the goal-kick clo
   groundLine(cam, g.x - 0.25, g.y, g.x + 0.25, g.y, false); groundLine(cam, g.x, g.y - 0.25, g.x, g.y + 0.25, false);   // the mark
 }
 function dvTee(cam, g) { const q = pr(cam, g.x, g.y, 0); if (q && q.z >= 0.8) dvPropAt('tee', q.sx, q.sy, q.k*1.5); }
+function drawRuckBox() {                                  // the box and the pick-up spot, on the grass, for a human ruck
+  const job = ruckJob();
+  if (!job) return;
+  const lw = Math.max(0.16, 1.6/V.s);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(244,241,232,.8)'; ctx.lineWidth = lw; ctx.setLineDash([0.9, 0.55]);
+  ctx.beginPath(); ctx.moveTo(job.box[0][0], job.box[0][1]);
+  for (let i = 1; i < 4; i++) ctx.lineTo(job.box[i][0], job.box[i][1]);
+  ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+  const sp = job.spot; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(sp.x - 0.8, sp.y); ctx.lineTo(sp.x + 0.8, sp.y); ctx.moveTo(sp.x, sp.y - 0.8); ctx.lineTo(sp.x, sp.y + 0.8); ctx.stroke();
+  ctx.restore();
+}
 function render(dt) {
   if (!M) return;
   const d = V.dpr;
@@ -10462,6 +10553,7 @@ function render(dt) {
 
   ctx.setTransform(d*s, 0, 0, d*s, d*(V.W/2 - s*camX), d*(V.H/2 - s*camY));
   drawPitch();
+  drawRuckBox();
 
   ctx.setTransform(d, 0, 0, d, 0, 0);
   const r = Math.max(8, 0.95*s);
@@ -10476,7 +10568,7 @@ function render(dt) {
   for (const p of order) drawPlayer(p, r);
   if (M.career && !M.cut) careerMark(r);                   // a career match: your player's ring and the star on his back, or an arrow to him
   if (M.arcade) traitMarks(r);                             // a match you play: a gold star on each star player's shoulder (src/traits.js)
-  // A short cue only where a decision matters; free pass targets keep just their ring.
+  // A short cue only where a decision matters. A free shoulder man is named Free, and it stays when he is the target. Marked wins if a defender is on the man the ball is going to.
   // Suppress edge cues rather than detach a label from an off-screen player or cover the scorebug.
   const targetCue = (q, text, colour) => {
     const [x, y] = toS(q.x, q.y), cy = y - r*1.6 - 13;
@@ -10508,8 +10600,11 @@ function render(dt) {
       else ringAt(shown.to, shown.marked ? SUPPORT.tint : 'rgba(244,241,232,.95)', shown.marked ? 2.5 : 2, r*1.6, [4, 3]);
       if (shown.gold && shown.marked) ringAt(shown.to, SUPPORT.tint, 2, r*1.15, []);
       if (shown.marked) targetCue(shown.to, 'Marked', '#f1eee4');
+      else if (shown.free === shown.to) targetCue(shown.to, 'Free', '#f1eee4');
     }
+    if (shown.free && shown.free !== shown.to) targetCue(shown.free, 'Free', '#f1eee4');
   }
+  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Your pick-up', ringCol(M.set.team));
   // switch target, for a human without the ball: the dashed ring is the man Switch would take, drawn before the press
   for (const t of [0, 1]) {
     const ctrl = ctrls[t];
@@ -12265,6 +12360,7 @@ function coachCut() {                                     // a duel or a place k
 }
 function coachPick() {
   const due = [];
+  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && isHuman(M.set.team)) due.push('ruck');   // once: coachTick still waits for a clear banner, and tipSeen keeps it to the first ruck
   if (M.phase === 'cut' && M.cut) { const id = coachCut(); if (id) due.push(id); }
   else if (M.phase === 'play' && !M.cut) for (const t of [0, 1]) if (isHuman(t)) due.push(...coachOpen(t));
   for (const id of COACH_IDS) if (due.includes(id) && !tipSeen(id)) return id;
@@ -13531,11 +13627,12 @@ function pickTag(s, t) {                                   // Stronger Side (the
   return '';
 }
 /* This week's Form on a side's card (src/results.js): a chip after My Team or Stronger Side, and on each bar the point gained in yellow or
-   lost in coral, its number beside the ability's name (+1.5 shows as +1 on one bar and +0.5 on another, as realSide plays it). The side as the category plays it (a club's Women or Minis side has none). The
+   lost in coral, its number beside the ability's name (+1.5 shows as +1 on one bar and +0.5 on another, as realSide plays it). The fixture adds the step. The side as the category plays it (a club's Women or Minis side has none). The
    overall, the stars, the star traits and Stronger Side stay on the side as it is. */
 /* The championship hub's next fixture: a side's name, with this week's Form under it when its next match will have one (the saved side
    as it is kept, which is what startMatch boosts). Without one, the name exactly as before. */
-const realHub = t => { const d = realDelta(t); return d ? `<span class="fx-nm"><span>${esc(t.name)}</span>${realChip(d)}</span>` : `<span>${esc(t.name)}</span>`; };
+const realStep = d => (d >= 1 ? 'they play a step up this week' : d <= -1 ? 'they play a step down this week' : '');
+const realHub = t => { const d = realDelta(t); return d ? `<span class="fx-nm"><span>${esc(t.name)}</span>${realChip(d)}${realStep(d) ? `<span class="fx-step">${esc(realStep(d))}</span>` : ''}</span>` : `<span>${esc(t.name)}</span>`; };
 const realChip = (d, at = '') => (d ? `<span class="gap form ${d > 0 ? 'up' : 'down'}${at}"><span aria-hidden="true">${esc(realForm(d))}</span><span class="sr">${esc(realFormSaid(d))}</span></span>` : '');
 function realCard(t, cat) {
   const side = !t || t.act ? null : cat ? catTeam(t, cat) : t, d = side ? realDelta(side) : 0;
@@ -16007,18 +16104,18 @@ $('im-paste').addEventListener('click', async () => {
    as a Kids match starts (newMatch). The aids in KIDS outside the scale hold all the way up: the aim set at a goal kick, any press
    acting in a close-up, the ring finding your best defender, and the chase when the stick is let go. After each completed one-player
    Kids match kidsAdapt moves r by the result (KIDS_ADAPT) and saves it as settings.kidsR. Nothing on screen ever shows it. */
-const KIDS_SCALE = {       // [start, ceiling]. The start is the Kids level as it was before the scale; the ceiling is 80% of the way from there to Easy, but for the passing pace (flight, grace: below)
-  diff:{ cpuSpeed:[0.92, 0.96], cpuTackle:[0.45, 0.54], cpuIntercept:[0.05, 0.09], turnover:[-0.05, -0.035], scrumCpu:[0.45, 0.57], lineSigma:[0.28, 0.21], lineContest:[0.35, 0.51] },   // the other side (Easy: 0.97, 0.56, 0.10, -0.03, 0.60, 0.19, 0.55): slower, weaker in the tackle, less often intercepting or turning the ball over, soft at scrum and lineout
-  tackle:[0.10, 0.02],     // your ringed man's own tackles (his contact tackle and his dive) are this much surer (Easy 0)
-  hands:[0.1, 0.82],       // your side's catches knock on this share as often (Easy 1)
-  jolt:[0.15, 0.83],       // your carrier in a tackle has the ball jolted loose this share as often (Easy 1)
+const KIDS_SCALE = {       // [start, ceiling]. The start is the Kids level as it was before the scale; the ceiling is 85% of the way from there to Easy, but for the passing pace (flight, grace: below) and the offload, which stays at the top of Easy's range
+  diff:{ cpuSpeed:[0.92, 0.9625], cpuTackle:[0.45, 0.5435], cpuIntercept:[0.05, 0.0925], turnover:[-0.05, -0.033], scrumCpu:[0.45, 0.5775], lineSigma:[0.28, 0.2035], lineContest:[0.35, 0.52] },   // the other side (Easy: 0.97, 0.56, 0.10, -0.03, 0.60, 0.19, 0.55): slower, weaker in the tackle, less often intercepting or turning the ball over, soft at scrum and lineout
+  tackle:[0.10, 0.015],    // your ringed man's own tackles (his contact tackle and his dive) are this much surer (Easy 0)
+  hands:[0.1, 0.865],      // your side's catches knock on this share as often (Easy 1)
+  jolt:[0.15, 0.8725],     // your carrier in a tackle has the ball jolted loose this share as often (Easy 1)
   offload:[0.95, 0.85],    // an offload you press gets away this often (Easy 70 to 85%)
-  passErr:[0.4, 0.88],     // your passes stray this share as far (Easy 1)
-  duelWin:[0.20, 0.04],    // the gold ring stays open this much longer, in seconds (Easy 0)
-  save:[1, 0.2],           // a close-up you get wrong (early, late or the wrong way) still comes off this often (Easy 0); one in the gold is a Perfect
-  kick:{ band:[2, 1.2], bandMax:[0.34, 0.26], fill:[1.6, 1.12], rush:[0.65, 0.93] },   // goal kicks (Easy 1, 0.24, 1, 1): the gold band this much wider (at most bandMax), the meter this much slower; drop-goal chargers at this share of their pace
-  scrum:[0.25, 0.05],      // your pack's own shove (Easy 0)
-  reach:[0.12, 0.03],      // your lineout jumper's reach, in metres (Easy 0)
+  passErr:[0.4, 0.91],     // your passes stray this share as far (Easy 1)
+  duelWin:[0.20, 0.03],    // the gold ring stays open this much longer, in seconds (Easy 0)
+  save:[1, 0.15],          // a close-up you get wrong (early, late or the wrong way) still comes off this often (Easy 0); one in the gold is a Perfect
+  kick:{ band:[2, 1.15], bandMax:[0.34, 0.255], fill:[1.6, 1.09], rush:[0.65, 0.9475] },   // goal kicks (Easy 1, 0.24, 1, 1): the gold band this much wider (at most bandMax), the meter this much slower; drop-goal chargers at this share of their pace
+  scrum:[0.25, 0.0375],    // your pack's own shove (Easy 0)
+  reach:[0.12, 0.018],     // your lineout jumper's reach, in metres (Easy 0)
   /* How long a pass hangs (PASS_FLIGHT, src/passing.js), both sides' passes, and your catcher's moment before an AI man can commit. A child
      starting out keeps PR #14's calm passing (PASS_FLIGHT's Kids); the ceiling is the old pace, the one the calibration was measured at
      (the owner, 2026-11-09: "Keep Kids at Most Easy"). PR #14's passing all the way up took the settled 7 to 8 year old from 81% won by 2.7
@@ -16044,6 +16141,11 @@ function kidsTune(r) {                                     // KIDS at rating r (
   return KIDS;
 }
 kidsTune(0);
+function kidsDerby(us, them) {                             // a local mismatch at the ceiling plays the CPU's contest at Juniors' terms. Nations stay on the scale, and a child below the ceiling keeps it, so a six-year-old is not made harder than Juniors
+  if (!(KIDS.r >= 0.9) || !us || !them || isNation(us) || isNation(them) || !outmatched(them, us)) return false;
+  for (const k of Object.keys(KIDS.diff)) if (k in DIFF[0]) KIDS.diff[k] = DIFF[0][k];
+  return true;
+}
 /* After a completed one-player Kids match (kidsAdapt, from finishMatch: never practice, AI v AI, the demo or two player, never a
    match left early, never a My Player career match, career-pro.js), r takes one fixed step by the result in the child's side's points and tries (KIDS_ADAPT): a win by more than
    KIDS_ADAPT.big tries raises it, any other win (one on a kick included) nudges it up, a draw eases it a little, a loss lowers it, and
@@ -20201,7 +20303,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     openJoin, renderJoin, seatDev, legendHtml, seatKey, swapPlayers, useKeyboard, navLog, navLayer, twoSel:() => twoSel, series:() => series, startTwo, openTeams, renderTeams, renderHub, pickTeam, pickMode:() => pickMode, showBreak, breakKind:() => breakKind, navOnly:() => navOnly, navOwner, cueOf, cutCues, DUEL_LOCK, TWO, SCRUM_LEVEL, LINE_LEVEL, SCRUM_DOM, SCRUM_HEAD, SCRUM_TIE, scrumAhead, scrumBar, scrumShown, goHome, exitMatch, setDesk, isDesk, CONFIRM,
     DUEL_SLOW, TDUEL, cutRate, CUT_IN, hintFor, hintShown:() => hintShown, hintOpen:() => HO, hintsOn, setHints, syncHints, hintDev, chipHtml, keycapsFor, renderHintSwitches, tutCards, tutHtml, tutStart, tutAdvance, tutPlay, tut:() => (M ? M.tut : null), tutSeen, tutMark, tutReset, tutMoment, tutSeatOf, TUT_IDS, OPEN_HINTS, placeStick, platesFloor, safeInsets, stickRest, tagBox, nearestAct, releaseTouch, phoneUpright, coachTick, coachClear, coachLast:() => coachLast, COACH_IDS, COACH_LINE },
   contact:{ matchMild, CONTACT, RUCK, RUCKPICK, startSet, playFrom, SPRINT, commitTackle, resolveContact, contactStep, releaseBind, joinTackle, tackle, resolveRuck, tackleChecks, userTackle, canDive, canOffload, offload, looseInContact, collide, moveAll, wrongFoot, tackleChance,
-    maxSpeed, sprintLevel, sprintable, sprintPress, sprintPick, sprintOn, sprintTick, bestChaser, cpuSprintWant, cleanThrough, ahead, gapAhead, offloadTarget, switchTarget, switchUseful, switchPlayer, computeTargets, commitPoint, COVER, drawPos, tag, isHuman, ctrlOf, levelOf,
+    maxSpeed, sprintLevel, sprintable, sprintPress, sprintPick, sprintOn, sprintTick, bestChaser, cpuSprintWant, cleanThrough, ahead, gapAhead, offloadTarget, switchTarget, switchUseful, switchPlayer, computeTargets, commitPoint, COVER, drawPos, tag, isHuman, ctrlOf, levelOf, ruckSpot, ruckSet, ruckPlace, ruckJob,
     LONG, pickReceiver, pickLong, passAim, shownPass, passOrBlock, doPass, blockSpec, RUNON, PASS_FLIGHT, SUPPORT, openShoulder, shoulderPoint, holdShoulder, runOn, leadPass, runOnTarget, passPace, passSpeed, handleUser, userStep,
     MOVES, gestureStep, sideStep, dummyPass, pressure },
   kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
@@ -20211,7 +20313,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   real:{ RESULTS, SITE:RESULTS_SITE, KEPT:RESULTS_KEPT, clean:resultsClean, entry:realEntry, news:realNews, delta:realDelta, side:realSide, base:realBase, open:realOpen, today:realToday, london:londonDate, day:realDay, add:realAdd, form:realForm, said:realFormSaid, line:realLine, opp:realOpp,
     sync:resultsSync, fetch:resultsFetch, boot:resultsBoot, now:() => realNow, waiting:() => realWaiting, set:(table, now) => { RESULTS.now = now || null; realWaiting = null; realNow = table == null ? null : resultsClean(table, realClock(), null); return realNow; } },
   yourTeam:{ teamList:() => teamList, IMPORT_POOL, poolTeams, openBuilder, finishBuilder:() => $('bd-save').click(), delTeam:() => $('bd-del').click(), commitImport:importCommit, importUi:() => importUi, careerDraft:() => careerDraft },
-  teams:{ overallOf, NATIONS, NAT_MEN, NAT_WOMEN, SIX_NATIONS, natList, natGroup, catTeam, isNation, listName, CLUBS, FRANCE, AUSTRALIA, SOUTH_AFRICA, ENGLAND, ENGLAND_TWO, CELTIC, SCOTLAND, NEW_ZEALAND, JAPAN, COUNTIES, NATIONAL, TEAM_TIERS, TEAM_LISTS, TEAM_CATS, POOL_OLD, poolKey, catOf, catSide, teamPool, poolTier, poolTeams, catPick, ALL_TEAMS, POOLS, BUDGET, KIT_COLOURS, EARLY, rateOf, outmatched, awayKit, colorDist, cleanTeam, cleanSide, cleanChamp, sidesMeet, allNations, codeFor, autoCode, showCol, shuffle, restore, newChamp, standings, honours, simMatch,
+  teams:{ overallOf, NATIONS, NAT_MEN, NAT_WOMEN, SIX_NATIONS, natList, natGroup, catTeam, isNation, listName, CLUBS, FRANCE, AUSTRALIA, SOUTH_AFRICA, ENGLAND, ENGLAND_TWO, CELTIC, SCOTLAND, NEW_ZEALAND, JAPAN, COUNTIES, NATIONAL, TEAM_TIERS, TEAM_LISTS, TEAM_CATS, POOL_OLD, poolKey, catOf, catSide, teamPool, poolTier, poolTeams, catPick, ALL_TEAMS, POOLS, BUDGET, KIT_COLOURS, EARLY, DIFF, INTERNATIONAL_DIFF, rateOf, outmatched, awayKit, colorDist, cleanTeam, cleanSide, cleanChamp, sidesMeet, allNations, codeFor, autoCode, showCol, shuffle, restore, newChamp, standings, honours, simMatch,
     recordChampResult, chaseLine, fixtureStake, chaseTitle, champNote, renderHub, renderHome, champ:() => champ, custom:() => custom, setChamp:c => { champ = c; }, load, save },
   comp:{ COMP_LEAGUES, CLUB_LEVEL, CLUB_COUNTY, COUNTY_CUPS, COUNTY_CUP_NAMES, levelOf:compLevelOf, ownLevel:compOwnLevel, countyOf:compCountyOf, cupFor:compCupFor, rivals:compCupRivals, local:compLocal },
   kits:{ KITS, KIT_DESIGNS, KIT_DESIGN_NAMES, KIT_ASYM, KIT_TRIM_HALF, designOf:kitDesignOf, thirdOf:kitThirdOf, edgeOf:kitEdgeOf, paint:kitPaint, css:kitCss, accent:kitAccent, flash:kitFlash, painted:kitPainted, sleeve:kitSleeve, paintBox:kitPaintBox, clean:kitClean, jersey, awayKit, kitOf, fig, figFB, paintMan, frame:artDesignFrame, edgeFrame:artEdgeFrame, geom:artDesignGeom, palette:artPaletteOf, blit:artBlit, scratch:artScratch, sprite:artSprite, body:artBody, asym:artAsym, cell:artCell, lookOf, preview:artPreview, ART:() => ART, M:() => M, setCtx:g => { const k = ctx; ctx = g; return k; } },   // kit designs and a third colour (src/kit-design.js; tools/kits.mjs)
@@ -20226,7 +20328,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   traits:{ TRAITS, TRAIT, teamStars, teamTraitNames, careerTraitIds, arm:traitsArm, on:traitOn, call:traitCall, marks:traitMarks, kicker:traitKicker, band:traitBand, hash:traitHash, chips:careerTraitChips, doKick, penChoice, catchBall, updateBallAir, goalKick, steer },
   importer:{ levelFrom:importLevelFrom, level:importLevel, top:importTop, levelStep:importLevelStep, url:importUrl, parse:importParse, read:importRead, fetch:importRequest, fetchWith:importFetch, service:importService, cleanWeb:importClean, body:importBody, nav:importNav, SERVICE:IMPORT_SERVICE, WEB:IMPORT_WEB, serviceUrl:() => importServiceUrl, setService:u => { importServiceUrl = typeof u === 'string' && u ? u : IMPORT_SERVICE; }, doc:importDoc, fit:importFit, focusEl:importFocusEl, ABILITIES, name:importName, personal:importPersonal, short:importShort, same:importSame, sides:importSides, save:importSave, clean:cleanImportLeague, others:importOthers, teams:importTeams, shown:importShown, open:importOpen, go:importGo, run:importRun, alt:importAlt, render:importRender, state:() => importUi, league:() => importLeague, setLeague:v => { importLeague = v; }, http:importHttp, gate:importGate, setGate:f => { importGateHook = f; }, POOL:IMPORT_POOL, MAX_REQUESTS:IMPORT_MAX_REQUESTS, MAX_SIDES:IMPORT_MAX_SIDES, UA:IMPORT_UA, SOURCES:IMPORT_SOURCES, MSG:IMPORT_MSG },
   drills:{ DV, DV_VIEW, dvOn, dvTurn, dvCovered, dvCamera, PACE:DRILL_PACE, rate:drillRate, DEMO, demoStart, demoSkip, demoStop, demoLast:() => demoLast, DRILL_IDS, DRILLS:PRACTICE_DRILLS, KIT:DRILL_KIT, start:practiceStart, state:() => practice, result:practiceResult, starsOf:drillStarsOf, RUN:DRILL_RUN, EGG:DRILL_EGG, CIRCLE:DRILL_CIRCLE, CONES:DRILL_CONES, TACKLE:DRILL_TACKLE, KICKS:DRILL_KICKS, DRIVE:DRILL_DRIVE, ROUNDS:DRILL_ROUNDS, GAP:DRILL_GAP, DEFEND:DRILL_DEFEND, gapMark, gapRestage, defendRestage, TAG:DRILL_TAG, BACK:DRILL_BACK, COACH:PRACTICE_COACH, barred:practiceBarred, nextId:practiceNextId, groups:practiceGroups, tackleVerdict, tackleWhy:TACKLE_WHY, backVerdict, tagCanPull, tagLevel, tagLevers, drillName, drillMark, drillCanPull, practiceYoung, circleStartE, circleChestBox, driveGaugeBox, circleLap, circleRadius, circleRunAt, circleSpot, eggThrow, eggRing, tackleMeterBox, tackleRunScale, labels:drillLabels, hudSync:drillHudSync, icons:DRILL_ICONS },
-  kids:{ KIDS, KIDS_SCALE, KIDS_ADAPT, KIDS_EASY, ready:kidsReady, tune:kidsTune, step:kidsStep, next:kidsNext, adapt:kidsAdapt, KIDS_WORDS, KIDS_GATE, KIDS_ASKS, kidsLevel, segIndex:kidsSegIndex, segSet:kidsSegSet, parentGate, minis:{ ask:minisAsk, open:() => minisCard, close:minisClose, on:minisOn }, gate:() => kidsGate, type:kidsGateType, del:kidsGateDelete, close:kidsGateClose, rest:() => kidsGateRest, wake:kidsGateWake, GATE_KEY:KIDS_GATE_KEY, relaunch:() => { kidsGateMiss = 0; kidsGateRests = 0; kidsGateRest = null; kidsGateLoad(); }, strike:kidsStrike, diffOf, catchBall, steerAim, startScrum, startLineout, kidsSwitch, kidsChase },
+  kids:{ KIDS, KIDS_SCALE, KIDS_ADAPT, KIDS_EASY, ready:kidsReady, tune:kidsTune, derby:kidsDerby, step:kidsStep, next:kidsNext, adapt:kidsAdapt, KIDS_WORDS, KIDS_GATE, KIDS_ASKS, kidsLevel, segIndex:kidsSegIndex, segSet:kidsSegSet, parentGate, minis:{ ask:minisAsk, open:() => minisCard, close:minisClose, on:minisOn }, gate:() => kidsGate, type:kidsGateType, del:kidsGateDelete, close:kidsGateClose, rest:() => kidsGateRest, wake:kidsGateWake, GATE_KEY:KIDS_GATE_KEY, relaunch:() => { kidsGateMiss = 0; kidsGateRests = 0; kidsGateRest = null; kidsGateLoad(); }, strike:kidsStrike, diffOf, catchBall, steerAim, startScrum, startLineout, kidsSwitch, kidsChase },
   native:{ on:nativeOn, plugin:nativePlugin, call:nativeCall, boot:nativeBoot, start:nativeStart, webOnly:nativeWebOnly, bars:nativeBars, saved:nativeSaved, mirror:nativeMirror, late:nativeLate, putBack:nativePutBack, isSave:nativeIsSave, buzz:nativeBuzz, back:nativeBack, state:() => nativeApp },
   store:{ has:storeHas, fan:storeFan, fanClub:storeFanClub, gate:storeGate, live:storeLive, native:storeNative, tier:storeTier, setNative:v => { storeNativeHook = v; }, setTier:v => { storeTierHook = v; }, setBackend:b => { storeUse = b; }, backend:storeBackend, stub:storeStub, api:storeApi, plugin:storePlugin, valid:storeValid, offers:storeOffers, offered:storeOffered, grant:storeGrant, clean:cleanStore, bought:() => storeBought, setBought:v => { storeBought = v; }, prices:() => storePrices, setPrices:v => { storePrices = v; }, setAsked:v => { storeAsked = !!v; }, unpriced:storeUnpriced, revoke:storeRevoke, keep:storeKeep, why:storeWhy, start:storeStart, started:() => storeStarted, setStarted:v => { storeStarted = v; }, first:storeFirst, homeTeam:storeHomeTeam, homePool:storeHomePool, teamOf:storeTeamOf, shareLine:storeShareLine, ids:storeIds, render:storeRender, teamsRender:storeTeamsRender, mark:storeMark, refresh:storeRefresh, open:storeOpen, close:storeClose, ui:() => storeUi, cardRender:storeCardRender, buyAsk:storeBuyAsk, buy:storeBuy, restoreAsk:storeRestoreAsk, restore:storeRestore, leave:storeLeave, openUrl:storeOpenUrl, appLink:storeAppLink, fanOwned:storeFanOwned, crest:storeCrest, shield:storeShield, theme:storeTheme, contrast:storeContrast, wallName:storeWallName, wallMail:storeWallMail, wallAsk:storeWallAsk, wallStep:storeWallStep, wallGo:storeWallGo, wallClose:storeWallClose, wall:() => storeWallUi, MAIL:STORE_MAIL, FAN_CLUBS, FULL:STORE_FULL, FULL_HAS:STORE_FULL_HAS, FAN_HAS:STORE_FAN_HAS, LINKS:STORE_LINKS, WEB_TIER:STORE_WEB_TIER, MSG:STORE_MSG, NAMES:STORE_NAMES, LINE:STORE_LINE },
   locker:{ heard:lockerHeard, FEATS:LOCKER_FEATS, TIERS:LOCKER_TIERS, MEDALS:LOCKER_MEDALS, EVENTS:LOCKER_EVENTS, BALLS:LOCKER_BALLS, BOOTS:LOCKER_BOOTS, RAINBOW:LOCKER_RAINBOW, LEGENDS, state:() => locker, set:v => { locker = v; }, fresh:lockerFresh, clean:cleanLocker, saved:lockerSaved, tier:lockerTier, tiers:lockerTiers, count:lockerCount, next:lockerNext, golds:lockerGolds, has:lockerHas, source:lockerSource, legends:lockerLegends, event:lockerEvent, match:lockerMatch, drill:lockerDrill, flush:lockerFlush, dirty:() => lockerDirty, tally:lockerTally, half:lockerHalf, counts:lockerCounts, side:lockerSide, news:lockerNews, isNew:lockerNew, seen:lockerSeen, markSeen:lockerMarkSeen, pick:lockerPick, ball:lockerBall, boots:lockerBoots, ballFill:lockerBallFill, feet:lockerFeet, open:lockerOpen, render:renderLocker, setTab:lockerSetTab, tab:() => lockerTab, home:lockerHome, card:lockerCard, swatch:lockerSwatch, kit:kitOf, finishMatch, showBreak, fanAward:lockerFanAward, fanDrop:lockerFanDrop, fanHeld:lockerFanHeld, fanClubs:lockerFanClubs, fanHtml:lockerFanHtml, fanCabinet:lockerFanCabinet, cup:lockerCup },

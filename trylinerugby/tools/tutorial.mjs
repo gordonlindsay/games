@@ -191,7 +191,7 @@ done('D memory and seats');
 begin('coach');
 {
   const X = T.teams, line = id => D.COACH_LINE[id];
-  ok(D.COACH_IDS.join() === 'offload,step,tackle,duel,kick,pass,sprint' && /coach:true, tips:\[\]/.test(html), 'Coach Tips starts on, and the lines are the seven moments');
+  ok(D.COACH_IDS.join() === 'offload,step,tackle,duel,kick,pass,sprint,ruck' && D.COACH_LINE.ruck === 'Steer him to the ball. The referee decides the rest' && /coach:true, tips:\[\]/.test(html), 'Coach Tips starts on, and the lines are the eight moments, the ruck one included');
   const seg = [...document.querySelectorAll('.seg[data-key]')].find(g => g.dataset.key === 'hints');
   ok(!!seg && seg.children.length === 2, 'Match Help controls coach tips and hints together');
   seg.children[1].click(); ok(settings().coach === false && settings().hints === false, 'Off disables both types of help');
