@@ -75,7 +75,9 @@
  },
  "variants": {
   "2026–27_Champ_Rugby": {
-   "Cadly": "Caldy"
+   "Cadly": "Caldy",
+   "Amphilll": "Ampthill",
+   "Doncaster": "Doncaster Knights"
   },
   "2026–27_National_League_1": {
    "Bishops Stortford": "Bishop's Stortford",
@@ -90,10 +92,14 @@
   },
   "2026–27_National_League_2_West": {
    "Bourneville": "Bournville",
-   "Taunton": "Taunton Titans"
+   "Taunton": "Taunton Titans",
+   "Lougborough University": "Loughborough Students",
+   "Taunton Titan": "Taunton Titans"
   }
  },
- "pitchero": { "NUI": "University of Nottingham XV" },
+ "pitchero": {
+  "NUI": "University of Nottingham XV"
+ },
  "sites": {
   "OHB": "oldhaberdashersrfc/134366",
   "OST": "oldstreetonians",

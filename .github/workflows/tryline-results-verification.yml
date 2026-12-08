@@ -1,0 +1,56 @@
+name: Verify Tryline results repair
+on:
+  push:
+    branches: ['codex/tryline-results-repair']
+    paths:
+      - 'trylinerugby/tools/results/**'
+      - 'trylinerugby/tools/results.mjs'
+      - '.github/workflows/tryline-results-verification.yml'
+permissions:
+  contents: write
+concurrency:
+  group: tryline-results-repair
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: trylinerugby
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the bulletin reader
+        run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+      - run: node tools/results.mjs
+      - name: Check the Essex bulletin before the full refresh
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { Fetcher } from './tools/results/fetch.mjs';
+          import { readEssex, league } from './tools/results/rfu-london.mjs';
+          import { ukDate } from './tools/results/lib.mjs';
+          import { gameTeams } from './tools/results/teams.mjs';
+          const map = JSON.parse(fs.readFileSync('docs/results-clubs.json'));
+          const clubs = Object.entries(map.clubs).filter(([,c]) => c.league === league).map(([id,c]) => [id,c.team]);
+          const fetcher = new Fetcher({dir:process.env.RUNNER_TEMP+'/tryline-results',log:console.log});
+          const report = await readEssex(fetcher, clubs, (_,team) => clubs.find(([,n]) => n === team)?.[0] || null, {}, ukDate(Date.now()), gameTeams().ids.clubs);
+          console.log(report.day, Object.keys(report.entries).length, 'mapped Essex clubs with a confirmed result');
+          if (!Object.keys(report.entries).length) throw Error('No Essex results in the bulletins');
+          JS
+      - name: Gather and validate the feed
+        run: node tools/results/update.mjs --cache "$RUNNER_TEMP/tryline-results" --summary "$RUNNER_TEMP/results-summary.md"
+      - name: Show the feed report
+        if: always()
+        run: test ! -f "$RUNNER_TEMP/results-summary.md" || cat "$RUNNER_TEMP/results-summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Stage verified data on the repair branch
+        run: |
+          git add results.json tools/results/last-tables.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh the validated club and international results'
+          git push origin HEAD:refs/heads/codex/tryline-results-repair

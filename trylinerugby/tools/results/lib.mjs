@@ -35,7 +35,7 @@ export function normName(s) {
   return words.join(' ');
 }
 /* A source's team name, cleaned for showing: no bonus-point marks, single spaces, at most 40 characters. */
-export const cleanName = s => String(s || '').replace(/\(\s*\d+\s*BP\s*\)/gi, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+export const cleanName = s => String(s || '').replace(/\(\s*\d+\s*BP\s*[)}]/gi, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 
 /* ---------- Pitchero: everything is in the page's __NEXT_DATA__ ---------- */
 export function nextData(html) {
@@ -129,7 +129,7 @@ export function wikiDay(s) {
   return realDay(d) ? d : null;
 }
 const wikiText = wt => unescapeHtml(String(wt || '')).replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\{\{[^}]*\}\}/g, ' ').replace(/<[^>]*>/g, ' ').replace(/'''?/g, '');
-const bpOf = s => { const m = String(s).match(/\((\d)\s*BP\)/i); return m ? +m[1] : 0; };
+const bpOf = s => { const m = String(s).match(/\((\d)\s*BP\s*[)}]/i); return m ? +m[1] : 0; };
 /* Every Rugbybox on a page: [{ date, home, away, hs, as, hbp, abp, off, round }]. hs and as are null for a match with no score yet. */
 export function wikiMatches(html) {
   const out = [];
@@ -275,7 +275,7 @@ export function entryProblems(e, kind, known, today) {
     if (e.until > addDays(e.date, WINDOW_MAX)) p.push(`until ${e.until} more than ${WINDOW_MAX} days after ${e.date}`);
     if ('next' in e && (!realDay(e.next) || e.next <= e.date || (e.why !== 'none' && e.until >= e.next))) p.push(`next ${e.next}`);
   }
-  if (!['pitchero', 'wikipedia', 'worldrugby'].includes(e.src)) p.push(`src ${e.src}`);
+  if (!['pitchero', 'wikipedia', 'worldrugby', 'rfu-london'].includes(e.src)) p.push(`src ${e.src}`);
   return p;
 }
 /* The whole file. ids: { clubs:Set, men:Set, women:Set }. Returns problems, each naming its entry. */

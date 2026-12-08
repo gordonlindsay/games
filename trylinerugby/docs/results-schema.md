@@ -70,7 +70,7 @@ Every entry has all of the **always** fields. The others are present only when k
 | `why` | yes | string | `win`, `big`, `higher`, `loss`, `draw` or `none`. For the tools and the README; never shown. |
 | `from`, `until` | yes | string | The boost's window, inclusive UK dates. `from` is the day after `date`. `until` is at least `from`, at most `date` + 7 days, and before `next` when `next` is known. With no `next`, the job writes `date` + 6 (a Saturday's result runs Sunday to Friday). |
 | `next` | no | string | The side's next fixture date (UK date), when the source lists one that is not postponed or cancelled. After `date`. |
-| `src` | yes | string | `pitchero`, `wikipedia` or `worldrugby`. Never shown. |
+| `src` | yes | string | `pitchero`, `wikipedia`, `worldrugby` or `rfu-london`. Never shown. |
 
 Everything shown goes through `esc()`.
 
