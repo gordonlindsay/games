@@ -34,7 +34,8 @@ const relevant = m => JSON.stringify({ players:m.players.map(p => [p.x,p.y,p.vx,
   }
   ok(relevant(m) === before && rndCalls() === draws, 'render cues change neither match state nor random stream');
   opp[0].x = 100;
-  ok(!paint().some(a => a[0] === 'Marked'), 'free receiver gets no permanent text');
+  const free = paint();
+  ok(!free.some(a => a[0] === 'Marked') && free.filter(a => a[0] === 'Free').length === 1, 'the free shoulder man is named Free, and it stays while he is the target');
   // A long pass changes the selected target; the warning must follow it, never its skipped man.
   Object.assign(own[2], { x:52, y:48 }); Object.assign(opp[0], { x:53, y:48 });
   T.input.jy = 1; S.side(0).pass = { mode:'hold', t:C.LONG.arm + 0.02 };

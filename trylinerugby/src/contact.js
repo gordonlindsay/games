@@ -241,10 +241,12 @@ function tackle(c, q, o) {
 function wrongFoot(team, x, y) {                           // the side that lost the ball, near it, is caught on the wrong side: slow and unable to tackle for a moment
   for (const p of M.players) if (p.team !== team && hyp(p.x - x, p.y - y) < RUCK.wf.r) { p.tcd = Math.max(p.tcd, RUCK.wf.t); p.wf = RUCK.wf.t; st('wfMen'); }
 }
-function resolveRuck(s) {                                  // the ruck is automatic: a flat penalty roll, then a flat turnover roll
+function resolveRuck(s) {                                  // the ruck is automatic: a flat penalty roll, then a flat turnover roll. Set and square, that roll is place.share of itself; the referee still decides
   const att = s.team, def = 1-att;
   if (rnd() < RUCK.pen) { restart('ruckPenalty', rnd() < 0.55 ? def : att, s.x, s.y); return; }
-  const pT = s.dom ? s.domP : RUCK.flatBase + (powerOf(def) - powerOf(att))*0.02 + (cpuSide(def) ? diffOf(def).turnover : -diffOf(def).turnover);   // the level's turnover edge for a CPU defence, against a human one
+  if (!s.square && ruckSet(s)) s.square = true;
+  let pT = s.dom ? s.domP : RUCK.flatBase + (powerOf(def) - powerOf(att))*0.02 + (cpuSide(def) ? diffOf(def).turnover : -diffOf(def).turnover);   // the level's turnover edge for a CPU defence, against a human one
+  if (s.square) pT *= RUCK.place.share;
   if (rnd() < clamp(pT, 0.03, s.dom ? 0.40 : 0.18)) {
     M.stats.turnovers++; st('toRuck'); say('Turnover', 'small', callCol(def)); heat(def, 'turnover');
     releaseTo(def, s.x, s.y, 'turnover');

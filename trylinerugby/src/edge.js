@@ -24,14 +24,16 @@
      match (every try lit it): the call stopped being one.
    - Your carrier, against the CPU only (its own carriers are as they were): `pace` times his top speed with the ball; the CPU's tackle
      on him holds `hold` of the times it did (tackleChance, an AI tackler, in open play and in a close-up's fallback); a Side Step's
-     tackle odds `step` times MOVES.step.odds; a Dummy bought `bite` more often (Easy's 0.9).
+     tackle odds `step` times MOVES.step.odds; a Dummy bought `bite` more often (Easy's 0.9). Those four are off (1, 1, 1, 0): Juniors
+     is the Line Break and On Fire. The cover's lag stays, so a break still feels like one. The 85% row in README.md was measured with
+     lag at 0 as well, and was not re-run with it left on.
    Measured with a casual adult (tools/bot.mjs, PROFILE=casual) and the children (tools/kidbots.mjs): README.md, Easy. */
 const EDGE = {
   on:true,
-  pace:1.03,                  // your carrier's top speed with the ball
-  hold:0.92,                  // the CPU's tackle on your carrier holds this share of the times it did
-  step:0.85,                  // a Side Step's tackle odds: MOVES.step.odds (0.65) times this
-  bite:0.06,                  // a Dummy is bought this much more often (Easy 0.9)
+  pace:1,                     // your carrier's top speed with the ball: off, so Juniors is the Line Break and On Fire
+  hold:1,                     // the CPU's tackle on your carrier holds this share of the times it did
+  step:1,                     // a Side Step's tackle odds: MOVES.step.odds (0.65) times this
+  bite:0,                     // a Dummy is bought this much more often (Easy 0.9); 0 leaves that as it is
   lag:0.3,                    // seconds after a Line Break the CPU's cover holds its line before it reacts
   fire:{ need:2, secs:15, pts:{ hit:1, turnover:1, try:1, line:1 } },   // On Fire: two good moments unanswered, a try one of them, light it for 15 match seconds (ARCADE.fire: 3 points, a try two, for 12)
   brk:{ lane:15, cone:1, clear:3, fwd:2.5, line:5, stop:110 },   // the Line Break: metres across beside him and the window's widening a metre ahead, metres clear of every man, m/s forward, metres out, the hit-stop in ms

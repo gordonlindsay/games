@@ -1845,6 +1845,7 @@ summary::-webkit-details-marker{display:none}
 .fx-nm{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 .fx-team.r .fx-nm{align-items:flex-end}
 .fx-team .fx-nm .gap.form{overflow-wrap:normal}
+.fx-step{font-size:12px;font-weight:700;line-height:1.25;max-width:16em}
 @media (orientation:landscape) and (max-width:619px){ .pk-st .lbl em{display:none} }   /* 568 wide: the bars' own +1 goes (the card's Form chip says it), so Kicking and Stamina keep apart */
 /* A side's card holds its name block at the top and its bars at the foot, so a Form chip that wraps under the stars (My Team and Form +2)
    never puts its name and bars out of line with the other card's; Stronger Side and a Legend's traits drifted the same way before. Make

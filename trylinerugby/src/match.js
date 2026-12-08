@@ -107,7 +107,7 @@ function newMatch(u, c, opts) {
     rules:RULES[opts.rules] || RULES.normal,           // the rule set this match plays (src/data.js): Normal unless the caller names another
     kids:!!opts.kids && di === 0 && !auto && !two && !opts.demo,   // the Kids level's levers (kids.js): asked for, on Easy, one player only; never AI v AI, the demo or two player
   };
-  if (M.kids) { M.kidsR = kidsTune(opts.kidsR).r; M.kidsDone = false; }   // its rating sets the levers before anything reads them: the start (0) unless the caller says (startMatch passes settings.kidsR)
+  if (M.kids) { M.kidsR = kidsTune(opts.kidsR).r; M.kidsDone = false; const hi = humans[0] ? 0 : humans[1] ? 1 : -1; if (hi >= 0) kidsDerby(hi ? n1 : n0, hi ? n0 : n1); }   // its rating sets the levers before anything reads them: the start (0) unless the caller says (startMatch passes settings.kidsR). A local mismatch at the ceiling plays the contest at Juniors' terms
   /* A Kids half lasts the half chosen on a real clock (the owner, 2026-11-09: "2 Real Minutes"). The match runs at MATCH_PACE.kids, so
      the half is that share of the chosen half in simulated seconds (2 minutes: 90), and the clock on the scorebug reads real time
      (fmtClock), 2:00 at the hooter. The Golden Try is half of it (periodLen). Only where the Kids pace runs (matchPace): a drill keeps
@@ -167,6 +167,37 @@ function ruckPicker(team, s, m) {                         // RUCKPICK: the neare
 function ruckBox(team, x, y) {                             // RUCKPICK's box behind the ball: along (metres past the ruck line) at most -ahead, aside within wide of the mark and never over the touchline
   const d = dirOf(team);
   return { d, x, y, a0:-Infinity, a1:-RUCKPICK.ahead, y0:Math.max(y - RUCKPICK.wide, RUCKPICK.touch), y1:Math.min(y + RUCKPICK.wide, 70 - RUCKPICK.touch) };
+}
+function ruckSpot(B, j) {                                  // the stick's place inside the box: forward on the front edge, back as deep as `deep`, sideways across. Never past the ruck line
+  const push = j.x*B.d, depth = push > 0.05 ? RUCKPICK.ahead : clamp(RUCKPICK.ahead + Math.max(0, -push)*(RUCKPICK.deep - RUCKPICK.ahead), RUCKPICK.ahead, RUCKPICK.deep);
+  return { x:B.x + B.d*-depth, y:clamp(B.y + j.y*RUCKPICK.wide, B.y0, B.y1) };
+}
+function ruckSet(s) {                                      // on the pick-up spot, slowed, and square to the attack
+  const p = s.picker; if (!p || p.down > 0) return false;
+  const spot = playFrom(s.team, s.x, s.y, 'ruck'), d = dirOf(s.team);
+  return hyp(p.x - spot.x, p.y - spot.y) <= RUCK.place.near && hyp(p.vx, p.vy) < RUCK.place.still && p.fx*d > RUCK.place.face;
+}
+function ruckPlace(s, dt) {                                // in front of the ball the ruck lasts longer, up to place.front; set and square it ends sooner, up to place.cut, and never under place.floor
+  if (!s || s.kind !== 'ruck' || !s.picker || !isHuman(s.team)) return;
+  const p = s.picker, d = dirOf(s.team);
+  if ((p.x - s.x)*d > 0.15) {
+    s.square = false;
+    const room = RUCK.place.front - (s.fronted || 0);
+    if (room > 0) { const add = Math.min(room, dt); s.t += add; s.fronted = (s.fronted || 0) + add; }
+    return;
+  }
+  if (!ruckSet(s)) { s.square = false; return; }
+  s.square = true;
+  if (s.t <= RUCK.place.floor) return;
+  const room = RUCK.place.cut - (s.cut || 0);
+  if (room <= 0) return;
+  const cut = Math.min(room, dt, s.t - RUCK.place.floor);
+  if (cut > 0) { s.t -= cut; s.cut = (s.cut || 0) + cut; }
+}
+function ruckJob() {                                       // the box and the pick-up spot, for a human ruck: drawn under the men
+  if (!M || M.phase !== 'set' || !M.set || M.set.kind !== 'ruck' || !isHuman(M.set.team)) return null;
+  const s = M.set, B = ruckBox(s.team, s.x, s.y), ax = a => B.x + B.d*a, back = -RUCKPICK.deep, front = B.a1;
+  return { box:[[ax(back), B.y0], [ax(back), B.y1], [ax(front), B.y1], [ax(front), B.y0]], spot:playFrom(s.team, s.x, s.y, 'ruck'), picker:s.picker };
 }
 function ruckBoxNear(p, B) {                               // the box's nearest point to him, and how far out of it he is (0 inside). The box has no back edge (a0), bar the picker's choice
   const a = (p.x - B.x)*B.d, a2 = clamp(a, B.a0, B.a1), y2 = clamp(p.y, B.y0, B.y1);

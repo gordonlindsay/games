@@ -313,6 +313,7 @@ const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FA
   R.set(FILE(), '2026-11-17'); X.newChamp(FAR(), HUB()); D.renderHub();
   const hub = $('hub-next').innerHTML;
   ok(/<span class="fx-nm"><span>Farnham<\/span><span class="gap form up">/.test(hub) && /<span class="fx-nm"><span>Wimbledon<\/span><span class="gap form down">/.test(hub), 'the hub: Farnham with Form +1, v, Wimbledon with Form −1');
+  ok(/fx-step">they play a step up this week/.test(hub) && /fx-step">they play a step down this week/.test(hub), 'the fixture says the step: they play a step up this week, and a step down');
   R.set(null); D.renderHub(); ok(/<span class="fx-team">[^]*?<span>Farnham<\/span><\/span>/.test($('hub-next').innerHTML) && !/fx-nm/.test($('hub-next').innerHTML), 'with no file: the fixture as it was');
   X.setChamp(null); S.pick = [null, null]; D.goHome();
 }

@@ -388,5 +388,23 @@ guard(() => {
 });
 done('7 open shoulder');
 
+// 8. a tilted stick stays on its side even when that side is crowded; a neutral stick still takes the free shoulder man
+begin('stick side');
+guard(() => {
+  fresh({ h:3, humans:[true, false] });
+  const own = M().players.filter(p => p.team === 0), opp = M().players.filter(p => p.team === 1);
+  const c = own[0], asked = own[1], open = own[2];
+  for (const p of M().players) Object.assign(p, { x:p.team ? 110 : 8, y:5, down:0, bind:null, vx:0, vy:0 });
+  Object.assign(c, { x:60, y:35 }); Object.assign(asked, { x:59, y:15 }); Object.assign(open, { x:59, y:55 });
+  Object.assign(opp[0], { x:59, y:16, down:0 });
+  Object.assign(M().ball, { state:'held', carrier:c, x:60, y:35, f:null });
+  ok(C.pickReceiver(c, -1) === asked, 'a stick fully to -y takes the man on that side even when defenders are on him');
+  ok(C.pickReceiver(c, 1) === open, 'a stick fully to +y takes the man on that side');
+  ok(C.pickReceiver(c, 0) === open, 'a neutral stick still takes the free shoulder man');
+  asked.down = 1;
+  ok(C.pickReceiver(c, -1) === open, 'with nobody legal on the requested side, the stick falls back');
+});
+done('8 stick side');
+
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

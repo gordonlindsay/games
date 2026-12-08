@@ -2,7 +2,7 @@
 /* One runner is held on the open shoulder, still behind the ball. The rest of the line stays on the flat shelf.
    The open shoulder is the side the nearest defender up on the ball is not on; head-on, it is the side with more
    room to touch. He slides wider, then a little deeper, while a defender is inside SUPPORT.clear — never forward,
-   and never outside the Key Pass box. The stick still picks the man; the ring only shows whether that man is free. */
+   and never outside the Key Pass box. A neutral stick picks that man when he is free; past a small tilt the stick still overrides, and the ring names him Free or Marked. */
 function supportSlots(fx, fy, d, n, depth, skipNear) {
   const out = [];
   for (const k of [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8,9,-9]) {
@@ -477,7 +477,16 @@ function moveAll(dt) {
     if (ua[p.team] && ringed(p)) {
       const inp = inputOf(p.team);
       const B = RUCKPICK.on && M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker === p ? ruckBox(M.set.team, M.set.x, M.set.y) : null;
-      if (B) { const q = ruckRoute(p, B); if (q.out > RUCKPICK.in) { seek(p, q.x, q.y, maxSpeed(p), RUCKPICK.acc, dt, true); continue; } }   // RUCKPICK: out of the box (he started wide or ahead, or was pushed), he runs into it at full pace whatever the stick says, held or let go, round the ruck when he is in front of it
+      if (B) {                                         // RUCKPICK: outside the box the stick places a spot inside it; let go, or still in front of the bodies, he runs the round route
+        const q = ruckRoute(p, B);
+        if (q.out > RUCKPICK.in) {
+          const j = inp.world(), a = (p.x - B.x)*B.d, front = a > 0 && Math.abs(p.y - B.y) < RUCKPICK.round;
+          if (j.mag < 1e-6 || front) { seek(p, q.x, q.y, maxSpeed(p), RUCKPICK.acc, dt, true); continue; }
+          const spot = ruckSpot(B, j);
+          seek(p, spot.x, spot.y, maxSpeed(p), RUCKPICK.acc, dt, true);
+          continue;
+        }
+      }
       if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker === p && inp.world().mag < 1e-6) {
         const t = T.get(p);                                     // the stick let go: he still runs onto the ball, as he did before the ring moved
         if (t) { seek(p, t.x, t.y, t.s, t.a || 13, dt, t.pursue); continue; }
@@ -565,6 +574,7 @@ function matchUpdate(dt) {
     else if (b.state === 'loose') updateLoose(dt);
     if (M.phase === 'play' && M.hooter && !M.demo && M.clock > periodLen() + 45) endHalf();
   } else if (M.phase === 'set') {
+    ruckPlace(M.set, dt);                              // a picker in front lengthens it; set and square on the mark shortens it
     M.set.t -= dt;
     if (M.set.t <= 0 && !ruckWait(M.set, dt)) { const s = M.set; M.set = null; M.phase = 'play'; s.then(s); }   // RUCKPICK: a human side's ball waits at the base for its picker
   } else if (M.phase === 'goal') updateGoal(dt);

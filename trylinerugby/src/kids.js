@@ -16,18 +16,18 @@
    as a Kids match starts (newMatch). The aids in KIDS outside the scale hold all the way up: the aim set at a goal kick, any press
    acting in a close-up, the ring finding your best defender, and the chase when the stick is let go. After each completed one-player
    Kids match kidsAdapt moves r by the result (KIDS_ADAPT) and saves it as settings.kidsR. Nothing on screen ever shows it. */
-const KIDS_SCALE = {       // [start, ceiling]. The start is the Kids level as it was before the scale; the ceiling is 80% of the way from there to Easy, but for the passing pace (flight, grace: below)
-  diff:{ cpuSpeed:[0.92, 0.96], cpuTackle:[0.45, 0.54], cpuIntercept:[0.05, 0.09], turnover:[-0.05, -0.035], scrumCpu:[0.45, 0.57], lineSigma:[0.28, 0.21], lineContest:[0.35, 0.51] },   // the other side (Easy: 0.97, 0.56, 0.10, -0.03, 0.60, 0.19, 0.55): slower, weaker in the tackle, less often intercepting or turning the ball over, soft at scrum and lineout
-  tackle:[0.10, 0.02],     // your ringed man's own tackles (his contact tackle and his dive) are this much surer (Easy 0)
-  hands:[0.1, 0.82],       // your side's catches knock on this share as often (Easy 1)
-  jolt:[0.15, 0.83],       // your carrier in a tackle has the ball jolted loose this share as often (Easy 1)
+const KIDS_SCALE = {       // [start, ceiling]. The start is the Kids level as it was before the scale; the ceiling is 85% of the way from there to Easy, but for the passing pace (flight, grace: below) and the offload, which stays at the top of Easy's range
+  diff:{ cpuSpeed:[0.92, 0.9625], cpuTackle:[0.45, 0.5435], cpuIntercept:[0.05, 0.0925], turnover:[-0.05, -0.033], scrumCpu:[0.45, 0.5775], lineSigma:[0.28, 0.2035], lineContest:[0.35, 0.52] },   // the other side (Easy: 0.97, 0.56, 0.10, -0.03, 0.60, 0.19, 0.55): slower, weaker in the tackle, less often intercepting or turning the ball over, soft at scrum and lineout
+  tackle:[0.10, 0.015],    // your ringed man's own tackles (his contact tackle and his dive) are this much surer (Easy 0)
+  hands:[0.1, 0.865],      // your side's catches knock on this share as often (Easy 1)
+  jolt:[0.15, 0.8725],     // your carrier in a tackle has the ball jolted loose this share as often (Easy 1)
   offload:[0.95, 0.85],    // an offload you press gets away this often (Easy 70 to 85%)
-  passErr:[0.4, 0.88],     // your passes stray this share as far (Easy 1)
-  duelWin:[0.20, 0.04],    // the gold ring stays open this much longer, in seconds (Easy 0)
-  save:[1, 0.2],           // a close-up you get wrong (early, late or the wrong way) still comes off this often (Easy 0); one in the gold is a Perfect
-  kick:{ band:[2, 1.2], bandMax:[0.34, 0.26], fill:[1.6, 1.12], rush:[0.65, 0.93] },   // goal kicks (Easy 1, 0.24, 1, 1): the gold band this much wider (at most bandMax), the meter this much slower; drop-goal chargers at this share of their pace
-  scrum:[0.25, 0.05],      // your pack's own shove (Easy 0)
-  reach:[0.12, 0.03],      // your lineout jumper's reach, in metres (Easy 0)
+  passErr:[0.4, 0.91],     // your passes stray this share as far (Easy 1)
+  duelWin:[0.20, 0.03],    // the gold ring stays open this much longer, in seconds (Easy 0)
+  save:[1, 0.15],          // a close-up you get wrong (early, late or the wrong way) still comes off this often (Easy 0); one in the gold is a Perfect
+  kick:{ band:[2, 1.15], bandMax:[0.34, 0.255], fill:[1.6, 1.09], rush:[0.65, 0.9475] },   // goal kicks (Easy 1, 0.24, 1, 1): the gold band this much wider (at most bandMax), the meter this much slower; drop-goal chargers at this share of their pace
+  scrum:[0.25, 0.0375],    // your pack's own shove (Easy 0)
+  reach:[0.12, 0.018],     // your lineout jumper's reach, in metres (Easy 0)
   /* How long a pass hangs (PASS_FLIGHT, src/passing.js), both sides' passes, and your catcher's moment before an AI man can commit. A child
      starting out keeps PR #14's calm passing (PASS_FLIGHT's Kids); the ceiling is the old pace, the one the calibration was measured at
      (the owner, 2026-11-09: "Keep Kids at Most Easy"). PR #14's passing all the way up took the settled 7 to 8 year old from 81% won by 2.7
@@ -53,6 +53,11 @@ function kidsTune(r) {                                     // KIDS at rating r (
   return KIDS;
 }
 kidsTune(0);
+function kidsDerby(us, them) {                             // a local mismatch at the ceiling plays the CPU's contest at Juniors' terms. Nations stay on the scale, and a child below the ceiling keeps it, so a six-year-old is not made harder than Juniors
+  if (!(KIDS.r >= 0.9) || !us || !them || isNation(us) || isNation(them) || !outmatched(them, us)) return false;
+  for (const k of Object.keys(KIDS.diff)) if (k in DIFF[0]) KIDS.diff[k] = DIFF[0][k];
+  return true;
+}
 /* After a completed one-player Kids match (kidsAdapt, from finishMatch: never practice, AI v AI, the demo or two player, never a
    match left early, never a My Player career match, career-pro.js), r takes one fixed step by the result in the child's side's points and tries (KIDS_ADAPT): a win by more than
    KIDS_ADAPT.big tries raises it, any other win (one on a kick included) nudges it up, a draw eases it a little, a loss lowers it, and
