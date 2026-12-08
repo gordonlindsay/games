@@ -2,20 +2,21 @@
 import { execFileSync } from 'node:child_process';
 import { addDays, daysBetween, entryOf, entryProblems, realDay, runProblems, seasonOf } from './lib.mjs';
 
-const index = 'https://rfulondon.com/node/13';
 export const league = 'Counties 1 Essex';
 
-export function bulletinLinks(html, today) {
-  const links = new Map();
-  for (const match of html.matchAll(/href\s*=\s*["']([^"']+)["']/gi)) {
-    let url;
-    try { url = new URL(match[1], index); } catch { continue; }
-    const date = /^\/res(\d{2})\/lon(\d{2})(\d{2})(\d{2})\.pdf$/i.exec(url.pathname);
-    if (url.origin !== new URL(index).origin || !date) continue;
-    const day = '20' + date[4] + '-' + date[3] + '-' + date[2];
-    if (realDay(day) && day <= today && seasonOf(day) === seasonOf(today)) links.set(day, url.origin + url.pathname);
+// The division archives each Saturday's report under the season it belongs to.
+// Holiday weekends can have no report. Only an actual 404 moves us back a week.
+export function bulletinDates(today) {
+  const season = seasonOf(today), year = season.slice(2,4);
+  const saturday = addDays(today, -((new Date(today + 'T12:00:00Z').getUTCDay() + 1) % 7));
+  const dates = [];
+  for (let ago = 0; ago < 42; ago += 7) {
+    const day = addDays(saturday, -ago);
+    if (seasonOf(day) !== season) break;
+    const file = day.slice(8) + day.slice(5,7) + day.slice(2,4);
+    dates.push([day, 'https://rfulondon.com/res' + year + '/lon' + file + '.pdf']);
   }
-  return [...links].sort(([a], [b]) => b.localeCompare(a)).slice(0, 2);
+  return dates;
 }
 
 export function parseBulletin(text, day) {
@@ -80,16 +81,15 @@ export function bulletinEntries(current, previous, clubs, idOf, held, today, kno
 }
 
 export async function readEssex(fetcher, clubs, idOf, held, today, known) {
-  const listing = await fetcher.get(index);
-  if (listing.status !== 200) throw new Error('RFU results index answered ' + listing.status);
-  const links = bulletinLinks(listing.body, today);
-  if (!links.length) throw new Error('No dated RFU results bulletin this season');
   const reports = [];
-  for (const [day,url] of links) {
+  for (const [day,url] of bulletinDates(today)) {
     const response = await fetcher.get(url);
+    if (response.status === 404) continue;
     if (response.status !== 200 || !Buffer.isBuffer(response.body) || response.body.subarray(0,5).toString() !== '%PDF-') throw new Error('Invalid RFU bulletin for ' + day);
     const text = execFileSync('pdftotext', ['-layout','-','-'], { input:response.body, timeout:20000, maxBuffer:4*1024*1024, encoding:'utf8' });
     reports.push(parseBulletin(text, day));
+    if (reports.length === 2) break;
   }
+  if (!reports.length) throw new Error('No published RFU Essex bulletin in the last six weeks');
   return { entries:bulletinEntries(reports[0], reports[1], clubs, idOf, held, today, known), day:reports[0].day };
 }
