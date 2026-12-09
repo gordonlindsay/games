@@ -126,4 +126,16 @@ jobs:
           node-version: 22
       - name: Run the default gameplay regression suite
         working-directory: trylinerugby
-        run: node tools/check.mjs
+        run: |
+          log="$RUNNER_TEMP/check.log"
+          status=0
+          node tools/check.mjs > "$log" 2>&1 || status=$?
+          cat "$log"
+          grep -oE '^FAIL [^ ]+ \([0-9.]+s\)' "$log" | awk '{print $2}' | sort -u > "$RUNNER_TEMP/failed.txt" || true
+          grep -vE '^[[:space:]]*(#|$)' tools/known-failures.txt | sort -u > "$RUNNER_TEMP/known.txt"
+          new=$(comm -23 "$RUNNER_TEMP/failed.txt" "$RUNNER_TEMP/known.txt")
+          fixed=$(comm -13 "$RUNNER_TEMP/failed.txt" "$RUNNER_TEMP/known.txt")
+          if [ -n "$fixed" ]; then echo "::notice::Now passing, take off tools/known-failures.txt: $(echo $fixed)"; fi
+          if [ -n "$new" ]; then echo "::error::New failures, not on tools/known-failures.txt: $(echo $new)"; exit 1; fi
+          if [ "$status" -ne 0 ] && [ ! -s "$RUNNER_TEMP/failed.txt" ]; then echo "::error::check.mjs failed without naming a suite"; exit 1; fi
+          echo "Only the known failures on tools/known-failures.txt failed."

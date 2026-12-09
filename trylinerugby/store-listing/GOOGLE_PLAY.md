@@ -4,7 +4,7 @@
 
 What to enter in Play Console for Tryline Rugby Sevens, and why. Written on 8 November 2026. Google's help pages could not be read from the session that wrote this (support.google.com was outside its network), so every answer here is from the game's behaviour and Google's policies as generally published: read each question as it stands on the day, and check the answer still fits. **[OWNER: ...]** marks what the owner fills in or decides.
 
-The owner's decisions this follows (2026-11-08): the target audience **includes children under 13**, so Google Play's **Families policy applies**, and the app is designed for it; a free download with one-off unlocks, no subscriptions and no ads; the developer is **SignCheck Ltd**, so the Play developer account is an **organisation** account in the company's name; the app id is `ai.signcheck.tryline`, as on the App Store.
+The owner's decisions this follows (2026-11-08): the target audience **includes children under 13**, so Google Play's **Families policy applies**, and the app is designed for it; a free download with one-off unlocks, no subscriptions and no ads; the developer is **Sign Check Ltd**, so the Play developer account is an **organisation** account in the company's name; the app id is `ai.signcheck.tryline`, as on the App Store.
 
 ## Store Settings
 
@@ -37,7 +37,7 @@ Copy is in LISTING.md (app name, short description, full description). Graphics:
 
 | Question | Answer | Why |
 |---|---|---|
-| Target age groups | 6 to 8, 9 to 12, 13 to 15, 16 to 17, 18 and over | The Kids level is made for 6 to 10 year olds, and the rest of the game is for anyone. **Not** "5 and under": the game asks for reading (the hints, the cues) and the controls are not made for that age. Ticking any group under 13 puts the app under the Families policy, which is the owner's decision. |
+| Target age groups | 6 to 8, 9 to 12, 13 to 15, 16 to 17, 18 and over | The Minis level is for the Mini age group (up to 11), and the rest of the game is for anyone. **Not** "5 and under": the game asks for reading (the hints, the cues) and the controls are not made for that age. Ticking any group under 13 puts the app under the Families policy, which is the owner's decision. |
 | Could the store listing unintentionally appeal to children? | Not asked once a children's age group is ticked | The app does target children. |
 | Appeals to children (where asked) | Yes | |
 
@@ -157,7 +157,7 @@ A Google Play merchant account (Monetise setup) and a payments profile must be i
 
 ## Testing Before Production
 
-See LAUNCH_CHECKLIST.md. In short: an **internal test** track first (up to 100 testers by email, live in minutes), then production. SignCheck Ltd's account is an organisation account, so the rule that a personal account made after November 2023 must run a closed test with at least 12 testers for 14 days before production does not apply. If Play Console asks for one anyway when the account is made, follow what it says: Google has changed these rules before.
+See LAUNCH_CHECKLIST.md. In short: an **internal test** track first (up to 100 testers by email, live in minutes), then production. Sign Check Ltd's account is an organisation account, so the rule that a personal account made after November 2023 must run a closed test with at least 12 testers for 14 days before production does not apply. If Play Console asks for one anyway when the account is made, follow what it says: Google has changed these rules before.
 
 ## Release
 

@@ -10,7 +10,7 @@
 
    The Supporters' Wall (storeWallMail): a Super Fan's grown-up, 18 or over, can ask to be named on the club's Super Fan page. The game
    builds an email for the grown-up's own mail app to send (a mailto: link, after the grown-up check); it sends nothing itself and keeps
-   no name. SignCheck Ltd checks each request by hand and lists it on superfan.html.
+   no name. Sign Check Ltd checks each request by hand and lists it on superfan.html.
 
    Where it applies (storeHas):
    - The Try Line app: by purchases.

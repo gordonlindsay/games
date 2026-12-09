@@ -181,7 +181,7 @@ For Parents
 - No ads, no tracking, no accounts and no chat
 - Your player profile, team and career stay on your device
 - A grown-up check before any purchase or link out of the game
-- A Minis level made for 6 to 10 year olds
+- A Minis level for players aged 11 and under
 - Plays offline; only Add Your Team and buying an unlock need a connection
 ```
 

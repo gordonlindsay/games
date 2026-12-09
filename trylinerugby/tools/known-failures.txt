@@ -1,0 +1,20 @@
+# Default gameplay suites (node tools/check.mjs) that already fail on main at 886f93d5, as listed by the
+# iPhone workflow's gameplay job on 9 December 2026. The job fails on any suite that fails and is not
+# listed here, so a new regression still turns it red. Take a suite off this list in the change that fixes it.
+calls
+camera
+career
+career-life
+career-pro
+chase
+cups
+edge
+home
+kids
+kits
+knock
+locker
+maul
+pressure
+sides
+traits

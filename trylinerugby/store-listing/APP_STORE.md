@@ -1,6 +1,6 @@
 # App Store Connect: Answers
 
-What to enter in App Store Connect for Tryline Rugby Sevens, and why each answer is right for this game. Written on 8 November 2026 against the game at the store-launch branches; Apple changes its forms, so read each question as it stands on the day and check the answer still fits. Where the owner has to decide or fill something in, it says **owner action**.
+What to enter in App Store Connect for Tryline Rugby Sevens, and why each answer is right for this game. Written on 8 November 2026 against the game at the store-launch branches; Apple changes its forms, so read each question as it stands on the day and check the answer still fits. Where the owner has to decide or fill something in, there is an OWNER placeholder in square brackets (`node tools/listing.mjs --launch` lists them).
 
 The owner's decisions this follows (2026-11-08): the Sports category, **not** Apple's Kids category; an age rating of 4+; a free download with one-off unlocks, no subscriptions and no ads; the kids-safe behaviour kept anyway (no ads, no tracking, no third-party analytics, the grown-up check in front of purchases and anything that leaves the app).
 
@@ -144,7 +144,7 @@ Full Game
 Career, Championship and International modes
 ```
 
-The owner's wording (44 of 45), 9 November 2026: "play as and support your club" and "career, championship, international modes". Create Team, Professional and International difficulty, and the Legends sides are in the Full Game too; they are named on the Unlock card in the game, where there is room (Career · Championship · International · Create Team · Professional and International · Legends).
+The owner's wording (44 of 45), 9 November 2026: "play as and support your club" and "career, championship, international modes". Create Team, Professional and International difficulty, and the Legends sides are in the Full Game too; they are named on the Unlock card in the game, where there is room (Career · Championship · International · Create Team · Professional and International Levels · Legends).
 
 <!-- copy:apple.iap.fan.name -->
 ```text

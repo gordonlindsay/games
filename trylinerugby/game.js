@@ -1910,7 +1910,7 @@ function coachMark(id) { if (!tipSeen(id)) { settings.tips.push(id); save(); } }
 
    The Supporters' Wall (storeWallMail): a Super Fan's grown-up, 18 or over, can ask to be named on the club's Super Fan page. The game
    builds an email for the grown-up's own mail app to send (a mailto: link, after the grown-up check); it sends nothing itself and keeps
-   no name. SignCheck Ltd checks each request by hand and lists it on superfan.html.
+   no name. Sign Check Ltd checks each request by hand and lists it on superfan.html.
 
    Where it applies (storeHas):
    - The Try Line app: by purchases.
@@ -16421,7 +16421,7 @@ window.addEventListener('keydown', e => {                  // while the card is 
      with the request written out (storeWallMail, src/store.js). The game sends nothing and keeps no name.
    ========================================================= */
 const STORE_NAMES = { champ:'Championship', career:'Career', create:'Create Team', hard:'Professional and International', import:'Add Your Team', legends:'Legends' };
-const STORE_LINE = { full:'Career · Championship · International · Create Team · Professional and International · Legends', fan:'Full Game · Add Your Team · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
+const STORE_LINE = { full:'Career · Championship · International · Create Team · Professional and International Levels · Legends', fan:'Full Game · Add Your Team · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
 const STORE_MSG = {
   pending:'Waiting for a grown-up to approve it.',
   failed:'The purchase did not go through.',

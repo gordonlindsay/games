@@ -4,7 +4,7 @@
 
 ## What Super Fan Is
 
-A one-off unlock in the app, one product per partner club (`tryline.fan.<club>`, for example `tryline.fan.farnham`). It includes everything in Full Game (Career, Championship and International modes, Create Team, Hard, the Legends sides) and Add Your Team (the import of a club and its league), and marks the player as a Super Fan of that club: the home screen in the club's kit colours, with a plain shield in those colours and the club's name on the Super Fan badge (the club's crest only where the club has given it, below), a gold Super Fan trophy for the club in the Locker and the Trophy Cabinet, and the club offered first in Career and Championship. A grown-up who has it can also ask to be named on the club's Supporters' Wall (below). SignCheck Ltd, the seller, shares part of each sale with the club.
+A one-off unlock in the app, one product per partner club (`tryline.fan.<club>`, for example `tryline.fan.farnham`). It includes everything in Full Game (Career, Championship and International modes, Create Team, Hard, the Legends sides) and Add Your Team (the import of a club and its league), and marks the player as a Super Fan of that club: the home screen in the club's kit colours, with a plain shield in those colours and the club's name on the Super Fan badge (the club's crest only where the club has given it, below), a gold Super Fan trophy for the club in the Locker and the Trophy Cabinet, and the club offered first in Career and Championship. A grown-up who has it can also ask to be named on the club's Supporters' Wall (below). Sign Check Ltd, the seller, shares part of each sale with the club.
 
 The owner's decisions (8 November 2026): Super Fan costs **£3.99** (Full Game stays £1.99); each club's share is **50% of what Apple pays us** for its unlocks, after Apple's commission and VAT; the first partner is **Farnham RUFC** (`tryline.fan.farnham`), whose 50% is **to be confirmed in writing with the club before launch**.
 
@@ -16,7 +16,7 @@ The partner clubs live in one list in the game, `FAN_CLUBS = [{ key, name, produ
   - Apple's guideline 3.2.2 lets only approved non-profits raise money inside an app, and only outside in-app purchase. An unlock sold as a fundraiser would be rejected, or worse, approved and then pulled.
   - Telling buyers that money "goes to" a cause is regulated when the cause is a charity (see "If the Club Is a Charity").
 - **Say what the club gets, and what it is a share of**, in the same words everywhere: "Supports Farnham RUFC: 50% of what we receive for every Super Fan unlock goes to the club." The game shows that line on the unlock card before the grown-up check; superfan.html shows it for each agreed club.
-- **Why "of what we receive".** The owner chose a share of what the store pays (8 November 2026). "50% of every Super Fan unlock" would read to most people as half the price, about £2.00 of £3.99, when the club's 50% of what Apple pays is about £1.41 (see the worked example). The store keeps its commission and the VAT first, so the words have to say so. It also matches the reports exactly, and SignCheck Ltd can never pay out more than came in.
+- **Why "of what we receive".** The owner chose a share of what the store pays (8 November 2026). "50% of every Super Fan unlock" would read to most people as half the price, about £2.00 of £3.99, when the club's 50% of what Apple pays is about £1.41 (see the worked example). The store keeps its commission and the VAT first, so the words have to say so. It also matches the reports exactly, and Sign Check Ltd can never pay out more than came in.
 - **The game's words are the store work's** (`storeShareLine` in src/store.js). When this was written it still said "% of every Super Fan unlock goes to the club"; it has to say "% of what we receive for every Super Fan unlock goes to the club", and `node tools/listing.mjs` fails until the game and superfan.html use the same words.
 
 ## What the Club Gets
@@ -40,7 +40,7 @@ The partner clubs live in one list in the game, `FAN_CLUBS = [{ key, name, produ
 A Super Fan's grown-up can ask to be named on the club's wall on superfan.html (the owner's idea, 9 November 2026: "depending on age, approve name, their choice"). It is opt-in, adults only, and the game itself collects nothing:
 
 - In the app (the Super Fan tile in the Locker, or the Grown-Ups panel), Join the Supporters' Wall comes after the grown-up check, then asks Are you 18 or over? and How Your Name Appears (a first name and a town, or a first name and an initial). Continue opens the grown-up's own email app with the request written out to support@signcheck.ai: the name as typed, the club, and that they are 18 or over, agree to be listed and can ask to be removed at any time. The game sends nothing and keeps no name.
-- SignCheck Ltd checks each request by hand (LAUNCH_CHECKLIST.md has the steps) and adds the name under the club on superfan.html. It keeps only the name and the club, to publish them, deletes the email once done, and takes a name off the page whenever asked. superfan.html is in a public repository, so a name taken off stays in its history; privacy.html and superfan.html say so, and LAUNCH_CHECKLIST.md has the owner's decision on where the names live before the first goes up.
+- Sign Check Ltd checks each request by hand (LAUNCH_CHECKLIST.md has the steps) and adds the name under the club on superfan.html. It keeps only the name and the club, to publish them, deletes the email once done, and takes a name off the page whenever asked. superfan.html is in a public repository, so a name taken off stays in its history; privacy.html and superfan.html say so, and LAUNCH_CHECKLIST.md has the owner's decision on where the names live before the first goes up.
 - It is part of what a supporter gets, never a donation or charity, and it is shown only for a club that has agreed in writing.
 
 ## How Each Club's Sales Are Counted
@@ -68,13 +68,13 @@ Each club has its own product id, so the stores' own reports separate the clubs 
 
 The sales numbers are made up to show the arithmetic; the real proceeds for each price are shown in App Store Connect (and in Play Console, in phase 2).
 
-Super Fan at £3.99 in the UK, with the owner's 50%. The price includes VAT at 20%, so the price before VAT is £3.325. With Apple's 15% commission for small developers (the App Store Small Business Program, which SignCheck Ltd must be in), SignCheck Ltd receives about £2.83 for each unlock; at the standard 30%, about £2.33.
+Super Fan at £3.99 in the UK, with the owner's 50%. The price includes VAT at 20%, so the price before VAT is £3.325. With Apple's 15% commission for small developers (the App Store Small Business Program, which Sign Check Ltd must be in), Sign Check Ltd receives about £2.83 for each unlock; at the standard 30%, about £2.33.
 
 | | Share of the price paid (not chosen) | **Share of what we receive (the owner's choice)** |
 |---|---|---|
 | Stated share | 50% | 50% |
 | Club gets per unlock, at 15% commission | about £2.00 | about £1.41 |
-| SignCheck Ltd keeps per unlock, at 15% | about £0.83 | about £1.41 |
+| Sign Check Ltd keeps per unlock, at 15% | about £0.83 | about £1.41 |
 | Club gets per unlock, at 30% commission | about £2.00 | about £1.16 |
 | 40 unlocks in a quarter, 2 refunded (net 38), at 15% | £75.81 | about £53.70 |
 
@@ -90,19 +90,19 @@ The stores pay the owner first: Apple roughly a month after the end of each of i
 | **Quarterly** (chosen by the owner, 2026-11-08) | Four statements a year; sums worth a bank transfer; refunds mostly settled | The club waits up to four months |
 | Twice a year or yearly, with a minimum (for example £25, carried forward below it) | Least work | Long waits; fits a club with few sales |
 
-Each payment comes with a one-page statement: the period, units sold and refunded on each store, what each store paid for them, the share, and the amount. Keep the reports and statements with the business records (HMRC generally expects a company's records to be kept for six years: check with SignCheck Ltd's accountant).
+Each payment comes with a one-page statement: the period, units sold and refunded on each store, what each store paid for them, the share, and the amount. Keep the reports and statements with the business records (HMRC generally expects a company's records to be kept for six years: check with Sign Check Ltd's accountant).
 
 ## What to Put in Writing
 
 A short agreement with each club, signed before its share is set in the game and before superfan.html lists it. It should cover:
 
-1. **Who**: SignCheck Ltd and the club, with the club's legal name, its status (unincorporated members' club, company, community amateur sports club, registered charity) and who can sign for it.
-2. **What**: Super Fan for that club, the product id, what it unlocks, and that it is sold through the App Store and Google Play at prices SignCheck Ltd sets (£3.99 at launch).
-3. **The share**: 50% of what the store pays SignCheck Ltd for that club's unlocks, after the store's commission and VAT (see "How It Is Worded"), net of refunds and chargebacks, counted from the stores' financial reports. For Farnham RUFC this is the line to have confirmed in writing before launch.
+1. **Who**: Sign Check Ltd and the club, with the club's legal name, its status (unincorporated members' club, company, community amateur sports club, registered charity) and who can sign for it.
+2. **What**: Super Fan for that club, the product id, what it unlocks, and that it is sold through the App Store and Google Play at prices Sign Check Ltd sets (£3.99 at launch).
+3. **The share**: 50% of what the store pays Sign Check Ltd for that club's unlocks, after the store's commission and VAT (see "How It Is Worded"), net of refunds and chargebacks, counted from the stores' financial reports. For Farnham RUFC this is the line to have confirmed in writing before launch.
 4. **Payment**: how often, any minimum, the statement, the currency, the bank account, and how long after the store pays.
 5. **Permission to use the club's name and kit colours**, where (the game, the store pages, superfan.html), and that the club can ask for changes. If the club wants its crest in the game, it supplies the file with its written permission to show it there; it can withdraw it, and the next update shows the plain shield again.
 6. **The wording** both sides use about the partnership, word for word, and that it is never called a donation or a charity.
-7. **No personal data**: the owner has none to share and will not collect any; the club gets sales counts only. The Supporters' Wall's names are published by SignCheck Ltd on superfan.html, with each person's agreement, and nothing more from a request (no email address) goes to the club.
+7. **No personal data**: the owner has none to share and will not collect any; the club gets sales counts only. The Supporters' Wall's names are published by Sign Check Ltd on superfan.html, with each person's agreement, and nothing more from a request (no email address) goes to the club.
 8. **Changing the share**: only by agreement, with notice, taking effect from a date. The share is shown in the app, so a change needs an app update; until a player updates, an older copy shows the old figure. Sales are paid at the share the buyer was shown. Raising a share is simple; lowering one needs care.
 9. **Ending it**: notice on either side; the offer comes off sale in the next update; anyone who bought keeps their unlock and their badge; a final statement and payment for sales up to the end, and refunds after it netted off.
 10. **Tax**: each side handles its own. Whether the club's receipts are trading income, and whether VAT applies to anything the club does in return (promotion, say), is for the club's own adviser.

@@ -360,7 +360,7 @@ const html = read('index.html');
   const lock = JSON.parse(fs.readFileSync(path.join(appDir, 'package-lock.json'), 'utf8'));
   ok(JSON.stringify(lock.packages[''].dependencies) === JSON.stringify(pkg.dependencies) && JSON.stringify(lock.packages[''].devDependencies) === JSON.stringify(pkg.devDependencies), 'package-lock.json matches package.json');
   const cfg = JSON.parse(fs.readFileSync(path.join(appDir, 'capacitor.config.json'), 'utf8'));
-  ok(cfg.appId === 'ai.signcheck.tryline' && cfg.appName === 'Tryline Rugby' && cfg.webDir === 'www', `capacitor.config.json: SignCheck Ltd's app id ai.signcheck.tryline, Tryline Rugby, www (${cfg.appId}, ${cfg.appName})`);
+  ok(cfg.appId === 'ai.signcheck.tryline' && cfg.appName === 'Tryline Rugby' && cfg.webDir === 'www', `capacitor.config.json: Sign Check Ltd's app id ai.signcheck.tryline, Tryline Rugby, www (${cfg.appId}, ${cfg.appName})`);
   ok(cfg.backgroundColor === read('styles.css').match(/--night:(#[0-9a-f]{6})/)[1], 'the web view\'s background is the game\'s night ground, so nothing flashes white');
   ok(cfg.plugins.CapacitorHttp.enabled === false, 'fetch and XMLHttpRequest stay the web view\'s own; Import calls CapacitorHttp directly');
   ok(/(^|\n)www\/(\n|$)/.test(fs.readFileSync(path.join(appDir, '.gitignore'), 'utf8')) && /node_modules\//.test(fs.readFileSync(path.join(appDir, '.gitignore'), 'utf8')), 'app/www and node_modules are never committed');
