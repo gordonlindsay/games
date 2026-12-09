@@ -411,6 +411,7 @@ const html = read('index.html');
   const privacy = fs.readFileSync(path.join(appDir, 'native/PrivacyInfo.xcprivacy'), 'utf8');
   ok(/<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(privacy) && /NSPrivacyAccessedAPICategoryUserDefaults[\s\S]*CA92\.1/.test(privacy), 'iOS declares on-device preferences and has tracking disabled');
   ok(privacy.includes('NSPrivacyCollectedDataTypeOtherDataTypes') && privacy.includes('NSPrivacyCollectedDataTypePurposeAppFunctionality'), 'the app declares the results host security log');
+  ok(/<key>NSPrivacyCollectedDataTypeLinked<\/key>\s*<false\/>/.test(privacy) && !/<key>NSPrivacyCollectedDataTypeLinked<\/key>\s*<true\/>/.test(privacy), 'the results host security log is declared not linked to the player (no account, name or device ID goes with the request)');
   const ios = path.join(appDir, 'ios/App');
   ok(fs.readFileSync(path.join(ios, 'App/PrivacyInfo.xcprivacy'), 'utf8') === privacy, 'the App target contains the current privacy manifest');
   const project = fs.readFileSync(path.join(ios, 'App.xcodeproj/project.pbxproj'), 'utf8');

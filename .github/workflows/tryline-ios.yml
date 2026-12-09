@@ -8,9 +8,17 @@ on:
       - 'app/scripts/**'
       - 'app/package*.json'
       - 'app/capacitor.config.json'
-      - 'trylinerugby/tools/listing-shots.mjs'
-      - 'trylinerugby/tools/first-match.mjs'
-      - 'trylinerugby/src/profile.js'
+      # The game the app carries (shellAssets in trylinerugby/tools/build.mjs), its sources and the checks these jobs run
+      - 'trylinerugby/index.html'
+      - 'trylinerugby/game.js'
+      - 'trylinerugby/*.css'
+      - 'trylinerugby/manifest.webmanifest'
+      - 'trylinerugby/icons/**'
+      - 'trylinerugby/assets/**'
+      - 'trylinerugby/fonts/**'
+      - 'trylinerugby/src/**'
+      - 'trylinerugby/tools/**'
+      - 'trylinerugby/store-listing/**'
       - '.github/workflows/tryline-ios.yml'
   workflow_dispatch:
 
