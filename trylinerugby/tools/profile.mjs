@@ -103,6 +103,25 @@ const club = id => X.ALL_TEAMS.find(t => t.id === id);
   fresh(); F.open(); F.answer('mini'); D.goHome(); ok(F.run() === null && shown() === 's-home' && !st.kids && st.cat === 'men', 'goHome during the setup (the app\'s late copy put back) ends it with nothing set');
 }
 
+// First launch can go straight from age selection to an ordinary one-player match.
+for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',false,0], ['adult','men',false,1], [null,'men',false,1]]) {
+  fresh(); F.open();
+  ok($('su-quick').hidden, 'Quick Match appears after the age question');
+  if (age) F.answer(age); else F.skip();
+  ok(!$('su-quick').hidden, 'Quick Match is available before gender or club selection');
+  const played = st.played;
+  $('su-quick').click(); $('su-quick').click();
+  ok(!F.run() && !$('hud').hidden && !T.M.demo && !T.M.two && !T.M.champ && !T.M.cup
+    && T.M.side[0].human && !T.M.side[1].human && st.played === played+1, 'a double tap starts one playable fixture');
+  ok(st.cat === cat && st.kids === kids && st.diff === diff && new Set(T.M.nat.map(t => t.id)).size === 2
+    && T.M.nat.every(t => !X.isNation(t) && !t.legend), 'the fixture uses free club sides and the age group’s level');
+  const profile = saved().profile || NONE;
+  ok(profile.age === age && profile.gender === null && profile.look === null && !st.myClub,
+    'only the chosen age is saved. Club, gender and appearance can be set later');
+  D.exitMatch(); X.load();
+  ok(shown() === 's-home' && !F.first() && !F.run() && F.get().age === age, 'leaving and restoring the save returns the player to Home');
+}
+
 // 3. The steps: Age Group, Gender, Club (the team screen in its one-side mode), Your Look; each with Skip and Back, Not Now on the first.
 {
   fresh(); F.open();
@@ -467,7 +486,9 @@ const club = id => X.ALL_TEAMS.find(t => t.id === id);
   ok(/The game asks an age group \(Mini, Junior or Adult\) and a gender, each one skippable, to set its level and side, and keeps them on this device\. Mini turns on the Kids level and Minis\./.test(html) && !/asks only an age group/.test(html) && !/never asks for an age/.test(html), 'For Grown-Ups says what it asks (an age group and a gender), that each can be skipped, what Mini turns on, and that it stays on the device');
   const md = fs.readFileSync(new URL('../PRIVACY.md', import.meta.url), 'utf8'), store = fs.readFileSync(new URL('../store-listing/APP_STORE.md', import.meta.url), 'utf8'), readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   ok(/age group/i.test(md) && /gender/i.test(md) && /look/i.test(md) && /age group/i.test(store) && /gender/i.test(store) && /## Profile/.test(readme) && /node tools\/profile\.mjs/.test(readme), 'PRIVACY.md and the App Store notes say an age group, a gender and a look are kept on the device; README has its section');
-  const says = t => /Mini turns on the Kids level and Minis, which hide Contact Games\. Leaving them asks no grown-up check \(the owner, 2026-11-14: "remove the calculation for anybody - the game isn't violent so i am ok with switching back"\); a Mini is asked Leave Minis\? first/.test(t) && !/only the grown-up check leaves the Kids level/.test(t) && !/nothing is shut off/i.test(t) && !/Not Now are on every step/.test(t) && /Skip on every step/.test(t);
+  const says = t => /hides? Contact Games/.test(t) && /no grown-up check/.test(t) && /Leave Minis\?/.test(t) &&
+    /Change/.test(t) && /Keep Minis/.test(t) && /Skip on every step/.test(t) &&
+    !/only the grown-up check leaves the Kids level|nothing is shut off|Not Now are on every step/i.test(t);
   ok(says(store) && says(readme), 'the App Review note and README say what Mini shuts off (Contact Games), that leaving it asks no grown-up check but a Mini is asked Leave Minis? first, and Skip, not Not Now, on every step (section 5 pins the behaviour: T.drills.barred)');
   const checks = fs.readFileSync(new URL('./check.mjs', import.meta.url), 'utf8'), howto = fs.readFileSync(new URL('./CHECKS.md', import.meta.url), 'utf8');
   ok(/'profile'/.test(checks) && /tools\/profile\.mjs/.test(howto), 'in the default gate and in CHECKS.md');

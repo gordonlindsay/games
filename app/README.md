@@ -15,35 +15,21 @@ kept for then, and the iPhone path never needs them.
 | `scripts/native-config.mjs` | Sets landscape, no status bar, export compliance and the privacy manifest in the native projects |
 | `scripts/make-assets.mjs` | Draws `assets/` from `trylinerugby/icons/icon.svg` (run again only if the icon changes) |
 | `assets/` | Icon and launch screen sources for `npm run assets` |
-| `native/PrivacyInfo.xcprivacy` | Apple's privacy manifest: no tracking, no data collected |
+| `native/PrivacyInfo.xcprivacy` | App privacy manifest for the results host and local Preferences |
 
-`www/`, `node_modules/` and signing keys are never committed. The `ios/` folder does not exist until step 3, and `android/`
-not until phase 2.
+`www/`, `node_modules/` and signing keys are never committed. The iPhone Xcode project is in `ios/`. The Android project is generated in phase 2.
 
 ## Before the first build
 
 **Settled**
 
-- **Seller: SignCheck Ltd.** The app is published by SignCheck Ltd, which already has an Apple Developer account:
-  sign with that existing team (step 4), and App Store Connect shows SignCheck Ltd as the seller.
+- **Seller: Sign Check Ltd.** The app is published by Sign Check Ltd, which already has an Apple Developer account:
+  sign with that existing team (step 4), and App Store Connect shows Sign Check Ltd as the seller.
 - **App id: `ai.signcheck.tryline`** (signcheck.ai reversed), in `capacitor.config.json`. It is the Bundle ID in Xcode
   and App Store Connect (and the Play Console's package name in phase 2), and it cannot change once the app is published.
 - **Store name: Tryline Rugby Sevens.** The listing's own field in App Store Connect; the name under the icon is below.
 
-**Decisions for the owner**
-
-- **iPhone only** for the first version (the owner's choice, 2026-11-08): `scripts/native-config.mjs` sets the App target to iPhone, so App Store Connect asks for no iPad screenshots. iPad comes later, once the layout scales up.
-  To ship iPhone only, set Xcode's Supported Destinations to iPhone (step 4).
-- **Name under the icon.** `Tryline Rugby`, the app's name in `capacitor.config.json`, may be cut short under the
-  icon on some iPhones (`Tryline Rug...`). `Tryline` alone always fits. To use it, change Display Name in Xcode
-  (step 4), and in phase 2 `app_name` in `android/app/src/main/res/values/strings.xml`. The store listing keeps
-  Tryline Rugby Sevens.
-- **In-app purchase plugin.** `@capgo/native-purchases` 8.9.6 is in `package.json` and the lockfile (StoreKit 2 and Play
-  Billing only, no third-party service; the reasons are in `trylinerugby/store/README.md`). Turn on the **In-App Purchase**
-  capability in Xcode (section 4).
-
-**Accounts (owner only):** SignCheck Ltd's existing Apple Developer Program membership. A Google Play Console
-developer account is needed only for phase 2.
+The first release targets iPhone in landscape. The icon reads **Tryline Rugby**. The Xcode project uses the Sign Check Ltd team `WX6JV5W54X`, automatic signing and In-App Purchase. The launch build sells the non-consumable `tryline.full` at the proposed UK price of £1.99. The club products stay off sale until a partnership is agreed in writing.
 
 ## 1. Install the tools on the Mac (once)
 
@@ -65,28 +51,21 @@ npm ci
 anonymous usage data about the build tools to Capacitor's makers. It is about your Mac, never the players; answer
 No, or run `npx cap telemetry off`.
 
-## 3. Create the native projects (once)
+## 3. Prepare the iPhone project
 
 ```sh
-npm run www
-npx cap add ios
-npm run native-config
-npm run assets
-npx cap sync
+npm run sync:ios
 ```
 
-- `npm run www` copies the game into `www/`. It refuses if `game.js` is stale: run `node tools/build.mjs` in
-  `trylinerugby/` first.
-- `npx cap add ios` uses Swift Package Manager, so CocoaPods is not needed.
-- `npm run native-config` makes the project landscape only, either way up, and hides the status bar from launch,
-  answers Apple's export compliance question (the only encryption is the system's HTTPS), and adds the privacy
-  manifest to the iOS app. In phase 2 it also sets Android's landscape, turns off Android's cloud backup (so deleting
-  the app removes the save, as the privacy note says) and removes the advertising ID permission should a library ever add
-  it. It prints what it set, skips a platform not added yet, and running it again changes nothing. If it says the Xcode project did not match, drag `ios/App/App/PrivacyInfo.xcprivacy` into the
-  App group in Xcode with the App target ticked.
-- `npm run assets` makes every iPhone and iPad icon and launch screen size from `assets/`.
+This builds the web directory and syncs the pinned Capacitor packages into the checked-in Xcode project. Swift Package Manager resolves the iOS dependencies when Xcode opens the project. If the icon or splash changes, update the sources in `assets/` and run `npm run assets`. Run `npm run native-config` after changing the privacy manifest.
 
-Commit the new `ios/` folder. Its own `.gitignore` keeps the copied game out.
+To check a Release archive without an Apple login, run this from `app/` on a Mac with Xcode 26 or later and the iOS 26 SDK or later:
+
+```sh
+xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath /tmp/Tryline.xcarchive \
+  CODE_SIGNING_ALLOWED=NO archive
+```
 
 ## 4. iPhone: run, then TestFlight
 
@@ -96,11 +75,8 @@ npx cap open ios
 
 In Xcode, select the **App** project, then the **App** target:
 
-1. **Signing & Capabilities:** tick Automatically manage signing and choose SignCheck Ltd's team (the existing Apple
-   Developer account). Check the Bundle Identifier reads `ai.signcheck.tryline`. Press **+ Capability** and add
-   **In-App Purchase**.
-2. **General:** set Display Name if you chose a shorter one, and Supported Destinations if you chose iPhone only.
-   Version `1.0`, Build `1`.
+1. **Signing & Capabilities** should show the Sign Check Ltd team, bundle ID `ai.signcheck.tryline`, automatic signing and In-App Purchase.
+2. **General** should show iPhone, Version 1.0 and Build 1 for the first upload. Check App Store Connect for any previously uploaded builds before selecting a build number.
 3. Plug in an iPhone, pick it as the run destination, and press Run. The first time, the phone asks for Developer
    Mode: turn it on in Settings, Privacy & Security, Developer Mode, and let it restart.
 4. Check on the phone: it opens sideways, with no status bar; a tackle buzzes; Install Game and Update Game never show;
@@ -108,7 +84,7 @@ In Xcode, select the **App** project, then the **App** target:
 
 To upload a build:
 
-1. In App Store Connect, signed in to SignCheck Ltd's account, create the app (My Apps, +, New App): name Tryline
+1. In App Store Connect, signed in to Sign Check Ltd's account, create the app (My Apps, +, New App): name Tryline
    Rugby Sevens, Bundle ID `ai.signcheck.tryline` (Xcode registers it the first time it signs the app for a phone).
    The answers for the listing, age rating and privacy are in `trylinerugby/store-listing/`.
 2. In Xcode, set the run destination to **Any iOS Device (arm64)**, then Product, Archive.
@@ -148,10 +124,10 @@ Console answers (target audience, Families policy, Data safety) are in `tryliner
 
 ```sh
 cd games && git pull
-cd app && npm ci && npm run sync
+cd app && npm ci && npm run sync:ios
 ```
 
-`npm run sync` copies the current game into `www/` and into the native projects. Then raise the build number and
+`npm run sync:ios` copies the current game into `www/` and into the iPhone project. Then raise the build number and
 upload as in step 4 (and step 5 once Android is out).
 
 ## What the app does differently

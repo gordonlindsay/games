@@ -1910,7 +1910,7 @@ function coachMark(id) { if (!tipSeen(id)) { settings.tips.push(id); save(); } }
 
    The Supporters' Wall (storeWallMail): a Super Fan's grown-up, 18 or over, can ask to be named on the club's Super Fan page. The game
    builds an email for the grown-up's own mail app to send (a mailto: link, after the grown-up check); it sends nothing itself and keeps
-   no name. SignCheck Ltd checks each request by hand and lists it on superfan.html.
+   no name. Sign Check Ltd checks each request by hand and lists it on superfan.html.
 
    Where it applies (storeHas):
    - The Try Line app: by purchases.
@@ -2079,7 +2079,7 @@ function storeKeep() {
    restorePurchases, getPurchases, acknowledgePurchase and the transactionUpdated event. Each answer is checked here before
    anything is unlocked. */
 const storePlugin = () => { try { const C = window.Capacitor, P = C && C.Plugins && C.Plugins.NativePurchases; return P && typeof P.purchaseProduct === 'function' ? P : null; } catch (e) { return null; } };
-const storeIds = () => [STORE_FULL, ...FAN_CLUBS.map(c => c.product)];
+const storeIds = () => [STORE_FULL, ...FAN_CLUBS.filter(c => storeShareOk(c) && storeTeamOf(c)).map(c => c.product)];
 /* A transaction counts when it is for a product of ours, Google's state is Purchased (1, not 0 Pending) and Apple has not revoked it. */
 const storeOurs = t => !!t && typeof t === 'object' && typeof t.productIdentifier === 'string' && STORE_ID.test(t.productIdentifier);
 const storeValid = t => storeOurs(t) && (t.purchaseState == null || String(t.purchaseState) === '1') && !t.revocationDate;
@@ -2094,8 +2094,9 @@ function storeWhy(e) {
 const storeBackend = {
   async products() {
     const P = storePlugin(); if (!P) return [];
-    const r = await P.getProducts({ productIdentifiers:storeIds(), productType:'inapp' });
-    return ((r && r.products) || []).filter(p => p && storeIds().includes(p.identifier)).map(p => ({ id:p.identifier, price:typeof p.priceString === 'string' ? p.priceString.slice(0, 16) : '' }));
+    const productIdentifiers = storeIds();
+    const r = await P.getProducts({ productIdentifiers, productType:'inapp' });
+    return ((r && r.products) || []).filter(p => p && productIdentifiers.includes(p.identifier)).map(p => ({ id:p.identifier, price:typeof p.priceString === 'string' ? p.priceString.slice(0, 16) : '' }));
   },
   async owned() {                          // what this Apple ID or Google account owns now, with no sign-in asked for
     const P = storePlugin(); if (!P) return [];
@@ -16420,7 +16421,7 @@ window.addEventListener('keydown', e => {                  // while the card is 
      with the request written out (storeWallMail, src/store.js). The game sends nothing and keeps no name.
    ========================================================= */
 const STORE_NAMES = { champ:'Championship', career:'Career', create:'Create Team', hard:'Professional and International', import:'Add Your Team', legends:'Legends' };
-const STORE_LINE = { full:'Career · Championship · International · Create Team · Hard · Legends', fan:'Full Game · Add Your Team · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
+const STORE_LINE = { full:'Career · Championship · International · Create Team · Professional and International Levels · Legends', fan:'Full Game · Add Your Team · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
 const STORE_MSG = {
   pending:'Waiting for a grown-up to approve it.',
   failed:'The purchase did not go through.',
@@ -16428,8 +16429,8 @@ const STORE_MSG = {
   restored:'Purchases restored.',
   none:'No purchases to restore.',
   same:'Purchases are up to date.',
-  kids:'Kids level is back to the start.',
-  easy:'Difficulty is now Easy.',
+  kids:'Minis level is back to the start.',
+  easy:'Difficulty is now Juniors.',
 };
 let storeUi = { mode:'grown', feature:null, then:null, busy:false, msg:'', token:0, back:null };
 
@@ -18817,7 +18818,7 @@ const DEMO_PILOT = {
    at the end: Age Group, Gender, Difficulty (1.10: Kids | Easy | Normal | Hard, the age group's level marked), Club (the team screen in its
    one-side mode, pickMode 'setup': the whole ladder, My Clubs and Favourites, clubs only, opened on its Filter at the top with nothing
    chosen, or on a team link's club: 1.10) and Your Look (New Player's builder: src/ui-career.js, lookFor 'setup'). Nothing is set until it
-   ends, so a step skipped, or every step, keeps the game's own defaults, and a Club skipped is no club (1.10). Everyone else, and anyone later, reaches the same answers on My
+   ends or the player takes Play a Quick Match after the age step. On the full setup route, a step skipped, or every step, keeps the game's own defaults, and a Club skipped is no club (1.10). Everyone else, and anyone later, reaches the same answers on My
    Profile, from Change on Team and Settings' Team tab (My Team's row): the age group and gender as rows, Change Look, and My Team's Change,
    its old job, one press on.
 
@@ -19017,6 +19018,7 @@ function profileStep(i, focus) {
   $('su-opts').classList.toggle('su-lvl', st.id === 'level');   // the levels: four quarters, chalk balls
   $('su-step').innerHTML = profileDots(R.step);
   $('su-title').textContent = st.title;
+  $('su-quick').hidden = st.id !== 'gender';
   $('su-back').disabled = !R.step;                       // nothing before the first step: its slot kept empty (the title stands where it does on every step), and Skip the one way on
   $('su-opts').innerHTML = opts.map(o => `<button class="btn su-opt" data-v="${o.id}" aria-pressed="${o.id === now}" style="--k:${o.k}"><span class="su-pic">${profilePic(st.id, o)}</span><span class="su-word">${esc(o.name)}</span>${o.line ? `<span class="su-line">${esc(o.line)}</span>` : ''}</button>`).join('');
   for (const b of $('su-opts').querySelectorAll('[data-v]')) { b.addEventListener('click', () => profileAnswer(b.dataset.v)); if (['hard', 'international'].includes(b.dataset.v) && typeof storeMark === 'function') storeMark(b, 'hard'); }   // Hard: the game's lock on the free tier
@@ -19078,6 +19080,29 @@ function profileSetupEnd(withLook) {
   if (R.age || R.gender) profileSet(R.age, R.gender, { level:lvl, then:() => goHome() });
   else { if (lvl != null) kidsSegSet(lvl); profile.age = profile.gender = null; save(); goHome(); }
 }
+function profileQuickMatch() {
+  const setup = profileRun;
+  if (!setup || setup.step !== profileAt('gender')) return;
+
+  function kickOff() {
+    if (profileRun !== setup) return;
+    // A club link selects a side for this fixture only. My Team stays available to choose later.
+    const weybridge = CLUBS.find(team => team.id === 'WEY');
+    const cobham = CLUBS.find(team => team.id === 'COB');
+    const linkedClub = setup.link;
+    const home = linkedClub && !linkedClub.legend && !isNation(linkedClub) ? linkedClub : weybridge;
+    const away = keyOf(home) === keyOf(cobham) ? weybridge : cobham;
+    profileRun = null;
+    startMatch(catTeam(home, settings.cat), catTeam(away, settings.cat), false);
+  }
+
+  if (setup.age) {
+    profileSet(setup.age, null, { then:accepted => { if (accepted) kickOff(); } });
+  } else {
+    kickOff();
+  }
+}
+$('su-quick').addEventListener('click', profileQuickMatch);
 $('su-back').addEventListener('click', profileBack);
 $('su-skip').addEventListener('click', profileSkip);
 

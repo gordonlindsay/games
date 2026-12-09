@@ -162,7 +162,7 @@ const flHeads = () => FL().cols.map(c => c.head).join();
 // 4. The setup's Difficulty step: third of five, the age group's level marked, Hard locked on the free tier, Leave Minis? for a Mini
 {
   fresh();
-  ok(json(F.STEPS.map(s => s.id)) === json(['age', 'gender', 'level', 'club', 'look']) && F.STEPS[2].title === 'Difficulty' && json(F.LEVELS.map(l => l.name)) === json(['Kids', 'Easy', 'Normal', 'Hard']) && json(F.LEVELS.map(l => l.n)) === json([1, 2, 3, 4]), 'five steps, Difficulty third: Kids | Easy | Normal | Hard, one to four balls');
+  ok(json(F.STEPS.map(s => s.id)) === json(['age', 'gender', 'level', 'club', 'look']) && F.STEPS[2].title === 'Difficulty' && json(F.LEVELS.map(l => l.name)) === json(['Minis', 'Juniors', 'Adults', 'Professional', 'International']) && json(F.LEVELS.map(l => l.n)) === json([1, 2, 3, 4, 5]), 'the third setup step shows all five named difficulty levels');
   for (const [age, want] of [['mini', 'kids'], ['junior', 'easy'], ['adult', 'normal'], [null, 'normal']]) ok(F.suggest(age) === want, `${age || 'no age group'}: ${want} suggested`);
   F.open(); F.answer('junior'); F.answer('female');
   ok(F.STEPS[F.run().step].id === 'level' && F.run().level === null && $('su-title').textContent === 'Difficulty' && /aria-label="3 of 5"/.test($('su-step').innerHTML), 'a Junior: the Difficulty step, 3 of 5, nothing picked yet (Easy marked: measured in the browser part)');

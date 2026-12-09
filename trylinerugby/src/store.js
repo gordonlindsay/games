@@ -10,7 +10,7 @@
 
    The Supporters' Wall (storeWallMail): a Super Fan's grown-up, 18 or over, can ask to be named on the club's Super Fan page. The game
    builds an email for the grown-up's own mail app to send (a mailto: link, after the grown-up check); it sends nothing itself and keeps
-   no name. SignCheck Ltd checks each request by hand and lists it on superfan.html.
+   no name. Sign Check Ltd checks each request by hand and lists it on superfan.html.
 
    Where it applies (storeHas):
    - The Try Line app: by purchases.
@@ -179,7 +179,7 @@ function storeKeep() {
    restorePurchases, getPurchases, acknowledgePurchase and the transactionUpdated event. Each answer is checked here before
    anything is unlocked. */
 const storePlugin = () => { try { const C = window.Capacitor, P = C && C.Plugins && C.Plugins.NativePurchases; return P && typeof P.purchaseProduct === 'function' ? P : null; } catch (e) { return null; } };
-const storeIds = () => [STORE_FULL, ...FAN_CLUBS.map(c => c.product)];
+const storeIds = () => [STORE_FULL, ...FAN_CLUBS.filter(c => storeShareOk(c) && storeTeamOf(c)).map(c => c.product)];
 /* A transaction counts when it is for a product of ours, Google's state is Purchased (1, not 0 Pending) and Apple has not revoked it. */
 const storeOurs = t => !!t && typeof t === 'object' && typeof t.productIdentifier === 'string' && STORE_ID.test(t.productIdentifier);
 const storeValid = t => storeOurs(t) && (t.purchaseState == null || String(t.purchaseState) === '1') && !t.revocationDate;
@@ -194,8 +194,9 @@ function storeWhy(e) {
 const storeBackend = {
   async products() {
     const P = storePlugin(); if (!P) return [];
-    const r = await P.getProducts({ productIdentifiers:storeIds(), productType:'inapp' });
-    return ((r && r.products) || []).filter(p => p && storeIds().includes(p.identifier)).map(p => ({ id:p.identifier, price:typeof p.priceString === 'string' ? p.priceString.slice(0, 16) : '' }));
+    const productIdentifiers = storeIds();
+    const r = await P.getProducts({ productIdentifiers, productType:'inapp' });
+    return ((r && r.products) || []).filter(p => p && productIdentifiers.includes(p.identifier)).map(p => ({ id:p.identifier, price:typeof p.priceString === 'string' ? p.priceString.slice(0, 16) : '' }));
   },
   async owned() {                          // what this Apple ID or Google account owns now, with no sign-in asked for
     const P = storePlugin(); if (!P) return [];

@@ -10,7 +10,7 @@ How it is written, and why:
 - No price. The stores show the price in each country next to the listing, and a price in the text goes out of date or wrong abroad.
 - Each store's copy names only that store's things (no "Android" on the App Store, no "iPhone" on Google Play).
 - Super Fan is never a donation or charity. It says what the club gets, and what the share is of: a stated share of what we receive for each unlock (50% for Farnham RUFC, the owner's decision of 8 November 2026), never "of every unlock", which reads as a share of the price.
-- Apple's copy names the **Kids level** as a level and never says who the app is for by age: guideline 2.3.8 reserves "For Kids" and "For Children" in metadata for Apple's Kids Category, and this app is in Sports. `node tools/listing.mjs` fails Apple copy with "for kids", "for children" or an age range.
+- Apple's copy names the **Minis level** as a level and never says who the app is for by age: guideline 2.3.8 reserves "For Kids" and "For Children" in metadata for Apple's Kids Category, and this app is in Sports. `node tools/listing.mjs` fails Apple copy with "for kids", "for children" or an age range.
 
 ## App Store
 
@@ -36,10 +36,10 @@ The owner's wording (29 characters), 9 November 2026: "play as and support your 
 
 <!-- copy:apple.promo -->
 ```text
-Play as your club. Support your club. For the love of the game. Free: Quick Match, every Skill Game and the Kids level. Unlock Championship and Career.
+Play as your club. Support your club. For the love of the game. Free: Quick Match, every Skill Game and the Minis level. Unlock Championship and Career.
 ```
 
-Opens with the owner's line. 157 characters.
+Opens with the owner's line. 152 characters.
 
 ### Keywords (100 bytes, commas, no spaces)
 
@@ -52,7 +52,7 @@ tackle,try,career,arcade,sport,minis,junior,7s,scrum,lineout,training,league,off
 
 97 of 100 bytes. The first seven are the owner's list (rugby, sevens, kids, tackle, try, club, career, arcade, sport, minis, junior) less `rugby` and `sevens`, which are in the name, `club`, which is in the subtitle, and `kids` (dropped, below): a repeat earns nothing. The rest are generic words that fill the space; cut any of them freely.
 
-**`kids` dropped (2026-11-08).** Keywords are not shown on the store page, but App Review reads them, and guideline 2.3.8 reserves "For Kids" and "For Children" in metadata for the Kids Category. In a Sports listing a bare `kids` is the one keyword a reviewer could read as aiming the app at children outside the Kids Category, so it is left out; the description still says honestly that there is a Kids level.
+**`kids` dropped (2026-11-08).** Keywords are not shown on the store page, but App Review reads them, and guideline 2.3.8 reserves "For Kids" and "For Children" in metadata for the Kids Category. In a Sports listing a bare `kids` is the one keyword a reviewer could read as aiming the app at children outside the Kids Category, so it is left out; the description still says honestly that there is a Minis level.
 
 ### Description (4,000 characters)
 
@@ -65,7 +65,7 @@ Two versions, for the two ways the first version can go out (LAUNCH_CHECKLIST.md
 Tryline Rugby Sevens is rugby sevens for your phone. Seven a side on a full pitch, seen from above, with one stick and three buttons: Pass, Kick and Sprint. Tackles, rucks, scrums, lineouts and goal kicks are all in. The big moments cut to a close-up with a clear cue, so a new player knows what to press and when.
 
 Free to Play
-- Quick Match against the computer, on Kids, Easy or Normal
+- Quick Match against the computer, on Minis, Juniors or Adults
 - Skill Games: ten short games, from Tag Chase and Bouncy Egg to Tackling and Kicking, each scored out of three stars
 - How to Play, with control hints you can switch off
 
@@ -74,19 +74,19 @@ Full Game (a one-off unlock, no subscription)
 - Championship: your team and five others over five rounds, with a league table and bonus points
 - International: play as your country against the other nations, in a championship of six, a world cup and a tour
 - Create Team: up to four teams of your own, with your kit, short name and abilities
-- Hard level
+- Professional and International difficulty levels
 
 The Teams
-Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and every rating is made up.
+Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and the game uses its own ratings. Recent real results can affect form.
 
 Arcade Moments
 On Fire: string three good moments together and your side lights up for a few seconds. A dominant tackle lands as a Big Hit. A drawn Quick Match goes to a Golden Try, sudden-death extra time.
 
 For Parents
 - No ads, no tracking, no accounts and no chat
-- Nothing about you or your child is collected
+- Your player profile, team and career stay on your device
 - A grown-up check before any purchase or link out of the game
-- The Kids level, a step below Easy
+- The Minis level adapts as you play
 - Plays offline; only buying an unlock needs a connection
 ```
 
@@ -97,7 +97,7 @@ For Parents
 Tryline Rugby Sevens is rugby sevens for your phone. Seven a side on a full pitch, seen from above, with one stick and three buttons: Pass, Kick and Sprint. Tackles, rucks, scrums, lineouts and goal kicks are all in. The big moments cut to a close-up with a clear cue, so a new player knows what to press and when.
 
 Free to Play
-- Quick Match against the computer, on Kids, Easy or Normal
+- Quick Match against the computer, on Minis, Juniors or Adults
 - Skill Games: ten short games, from Tag Chase and Bouncy Egg to Tackling and Kicking, each scored out of three stars
 - How to Play, with control hints you can switch off
 
@@ -106,22 +106,22 @@ Full Game (a one-off unlock, no subscription)
 - Championship: your team and five others over five rounds, with a league table and bonus points
 - International: play as your country against the other nations, in a championship of six, a world cup and a tour
 - Create Team: up to four teams of your own, with your kit, short name and abilities
-- Hard level
+- Professional and International difficulty levels
 
 Super Fan
 For supporters of a partner club. Everything in Full Game, and Add Your Team, which brings your club and its league into the game from your club's web page or a tournament link. Your club's colours go on the home screen with your Super Fan badge, a gold Super Fan trophy goes in your Locker, and your club comes first in Career and Championship. A stated share of what we receive for every Super Fan unlock goes to the club, and the game shows that share before you buy.
 
 The Teams
-Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and every rating is made up.
+Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and the game uses its own ratings. Recent real results can affect form.
 
 Arcade Moments
 On Fire: string three good moments together and your side lights up for a few seconds. A dominant tackle lands as a Big Hit. A drawn Quick Match goes to a Golden Try, sudden-death extra time.
 
 For Parents
 - No ads, no tracking, no accounts and no chat
-- Nothing about you or your child is collected
+- Your player profile, team and career stay on your device
 - A grown-up check before any purchase or link out of the game
-- The Kids level, a step below Easy
+- The Minis level adapts as you play
 - Plays offline; only Add Your Team and buying an unlock need a connection
 ```
 
@@ -134,7 +134,7 @@ The first version of Tryline Rugby Sevens.
 
 ## Google Play (Phase 2)
 
-Google Play comes after the App Store launch (the owner, 8 November 2026: iPhone first). The copy is kept ready. Play's target audience includes under-13s (GOOGLE_PLAY.md), so stating the Kids level's ages is accurate there, and Apple's 2.3.8 does not apply to it.
+Google Play comes after the App Store launch (the owner, 8 November 2026: iPhone first). The copy is kept ready. Play's target audience includes under-13s (GOOGLE_PLAY.md), so stating the Minis level's ages is accurate there, and Apple's 2.3.8 does not apply to it.
 
 ### App Name (30 characters)
 
@@ -157,7 +157,7 @@ Rugby sevens with one stick and three buttons. No ads, no tracking, no chat.
 Tryline Rugby Sevens is rugby sevens for your phone and tablet. Seven a side on a full pitch, seen from above, with one stick and three buttons: Pass, Kick and Sprint. Tackles, rucks, scrums, lineouts and goal kicks are all in. The big moments cut to a close-up with a clear cue, so a new player knows what to press and when.
 
 Free to Play
-- Quick Match against the computer, on Kids, Easy or Normal
+- Quick Match against the computer, on Minis, Juniors or Adults
 - Skill Games: ten short games, from Tag Chase and Bouncy Egg to Tackling and Kicking, each scored out of three stars
 - How to Play, with control hints you can switch off
 
@@ -166,22 +166,22 @@ Full Game (a one-off unlock, no subscription)
 - Championship: your team and five others over five rounds, with a league table and bonus points
 - International: play as your country against the other nations, in a championship of six, a world cup and a tour
 - Create Team: up to four teams of your own, with your kit, short name and abilities
-- Hard level
+- Professional and International difficulty levels
 
 Super Fan
 For supporters of a partner club. Everything in Full Game, and Add Your Team, which brings your club and its league into the game from your club's web page or a tournament link. Your club's colours go on the home screen with your Super Fan badge, a gold Super Fan trophy goes in your Locker, and your club comes first in Career and Championship. A stated share of what we receive for every Super Fan unlock goes to the club, and the game shows that share before you buy.
 
 The Teams
-Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and every rating is made up.
+Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and the game uses its own ratings. Recent real results can affect form.
 
 Arcade Moments
 On Fire: string three good moments together and your side lights up for a few seconds. A dominant tackle lands as a Big Hit. A drawn Quick Match goes to a Golden Try, sudden-death extra time.
 
 For Parents
 - No ads, no tracking, no accounts and no chat
-- Nothing about you or your child is collected
+- Your player profile, team and career stay on your device
 - A grown-up check before any purchase or link out of the game
-- A Kids level made for 6 to 10 year olds
+- A Minis level for players aged 11 and under
 - Plays offline; only Add Your Team and buying an unlock need a connection
 ```
 

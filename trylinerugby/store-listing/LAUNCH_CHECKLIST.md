@@ -2,31 +2,31 @@
 
 Everything here needs the owner himself: his company's accounts, its money, his signature or his decision. Nothing in it can be done from the code. Roughly in order; start the first three sections first.
 
-The owner's answers this follows (8 November 2026): **SignCheck Ltd** is the seller, through its existing Apple Developer account; the bundle id is **`ai.signcheck.tryline`**; **iPhone first**, so the App Store only at launch and Google Play in phase 2; the store name **Tryline Rugby Sevens**; Full Game £1.99 and Super Fan £3.99; **50% of what Apple pays us** for each Super Fan unlock goes to the club; support at **support@signcheck.ai**.
+The owner's answers this follows (8 November 2026): **Sign Check Ltd** is the seller, through its existing Apple Developer account; the bundle id is **`ai.signcheck.tryline`**; **iPhone first**, so the App Store only at launch and Google Play in phase 2; the store name **Tryline Rugby Sevens**; Full Game £1.99 and Super Fan £3.99; **50% of what Apple pays us** for each Super Fan unlock goes to the club; support at **support@signcheck.ai**.
 
 > Not legal, tax or financial advice. Fees and rules below are as generally published in late 2026; check each on the day.
 
 ## 1. Accounts
 
-- [ ] **Apple Developer Program**: use SignCheck Ltd's existing organisation membership. Check it is current (it renews yearly) and that whoever uploads has the Account Holder, Admin or App Manager role. The App Store then shows SignCheck Ltd as the seller.
+- [ ] **Apple Developer Program**: use Sign Check Ltd's existing organisation membership. Check it is current (it renews yearly) and that whoever uploads has the Account Holder, Admin or App Manager role. The App Store then shows Sign Check Ltd as the seller.
 - [ ] **Bundle id** `ai.signcheck.tryline`: register it under Certificates, Identifiers and Profiles with the In-App Purchase capability. Check the native project says the same (`appId` in `app/capacitor.config.json`, and the bundle identifier in Xcode) before the first upload: it can never change after, and the native scaffold was first made with the placeholder `com.gordonlindsay.tryline`.
 - [ ] **Store name**: check "Tryline Rugby Sevens" is free (App Store Connect says when the app record is made). LISTING.md has a fallback.
-- [ ] **Google Play developer account (phase 2)**: an organisation account for SignCheck Ltd in Play Console. One-off fee (US$25), identity verification, and the company's D-U-N-S number (the same kind Apple's organisation enrolment asks for). An organisation account does not have the personal account's 12-tester closed test.
+- [ ] **Google Play developer account (phase 2)**: an organisation account for Sign Check Ltd in Play Console. One-off fee (US$25), identity verification, and the company's D-U-N-S number (the same kind Apple's organisation enrolment asks for). An organisation account does not have the personal account's 12-tester closed test.
 
 ## 2. Money, Tax and the Paid Apps Agreement
 
-- [ ] **Apple, Agreements, Tax and Banking** (App Store Connect, Business): check SignCheck Ltd's **Paid Apps agreement** is active, or have the Account Holder accept it. In-app purchases do not work, even in testing, until it is.
-- [ ] Apple: SignCheck Ltd's **bank account** (pounds, a UK account) and **tax forms**: a company files the US **W-8BEN-E** (not the W-8BEN, which is for individuals), which claims the treaty rate on US sales. Fill any other form App Store Connect asks for.
-- [ ] Apple: apply for the **App Store Small Business Program** (15% commission instead of 30% on up to US$1 million a year), if SignCheck Ltd is not in it already. It is not automatic, and the club's 50% is worked out from what Apple pays, so it moves with the commission.
-- [ ] **EU trader status** (the Digital Services Act): SignCheck Ltd selling to the EU is a trader, and a trader's **address, phone and email are shown on the EU store pages**. Either declare, with the company's business contact details, or leave the EU out of the countries at first.
-- [ ] **Tax**: talk to SignCheck Ltd's accountant about the app income and about the Super Fan payments to clubs. Apple handles the VAT on sales to buyers in the UK and EU.
+- [ ] **Apple, Agreements, Tax and Banking** (App Store Connect, Business): check Sign Check Ltd's **Paid Apps agreement** is active, or have the Account Holder accept it. In-app purchases do not work, even in testing, until it is.
+- [ ] Apple: Sign Check Ltd's **bank account** (pounds, a UK account) and **tax forms**: a company files the US **W-8BEN-E** (not the W-8BEN, which is for individuals), which claims the treaty rate on US sales. Fill any other form App Store Connect asks for.
+- [ ] Apple: apply for the **App Store Small Business Program** (15% commission instead of 30% on up to US$1 million a year), if Sign Check Ltd is not in it already. It is not automatic, and the club's 50% is worked out from what Apple pays, so it moves with the commission.
+- [ ] **EU trader status** (the Digital Services Act): Sign Check Ltd selling to the EU is a trader, and a trader's **address, phone and email are shown on the EU store pages**. Either declare, with the company's business contact details, or leave the EU out of the countries at first.
+- [ ] **Tax**: talk to Sign Check Ltd's accountant about the app income and about the Super Fan payments to clubs. Apple handles the VAT on sales to buyers in the UK and EU.
 - [ ] Google (phase 2): the **payments profile** and **merchant account** in Play Console (Monetise setup), with the company's bank account and tax information.
 
 ## 3. Web Addresses and Contact
 
-- [ ] **The company's details on the three pages.** privacy.html (from PRIVACY.md), support.html and superfan.html end with SignCheck Ltd's company number and registered office, which a UK company must show on its websites (the Company, LLP and Business (Names and Trading Disclosures) Regulations 2015, reg 25) and which the CMA expects a game business to give up front. Fill in both **[OWNER: ...]** placeholders before the pages go live (they are public once the work is merged). Also check the registered name: signcheck.ai's own terms and privacy pages give it as **Sign Check Ltd** (Gordon, 2026-10-21), with a space, while this pack says SignCheck Ltd throughout. If the registered name is Sign Check Ltd, use it on the pages, in the copyright line and in the review notes too.
+- [x] **Company details on the public pages.** The support, privacy and Super Fan pages use the registered company name, number and office. [Companies House](https://find-and-update.company-information.service.gov.uk/company/17349625).
 - [ ] Check **support@signcheck.ai** is a mailbox someone reads. The App Store, the support page, the Super Fan page and the privacy policy all publish it.
-- [ ] Fill every remaining **[OWNER: ...]** placeholder (the App Review contact, the Cartoon or Fantasy Violence answer, how often the club is paid, and the rest). Then `node tools/listing.mjs --write` (privacy.html is made from PRIVACY.md) and `node tools/listing.mjs --launch`, which fails while any placeholder is left.
+- [ ] Run `node tools/listing.mjs --launch-ios` for this release. Resolve rights for the clubs and results feed, and enter the private App Review contact directly in App Store Connect. The separate `--launch` check also covers Google Play.
 - [ ] Merge the launch work so privacy.html, support.html and superfan.html are live on GitHub Pages, and open each on a phone. These addresses go into App Store Connect:
   - https://gordonlindsay.github.io/games/trylinerugby/privacy.html
   - https://gordonlindsay.github.io/games/trylinerugby/support.html
@@ -47,7 +47,7 @@ The owner's answers this follows (8 November 2026): **SignCheck Ltd** is the sel
   - Check it says the sender is 18 or over and agrees to be listed, and is for a club that has agreed in writing (its row on superfan.html).
   - Check the name: a first name with a town or an initial, nothing more (no surname, address, email or phone), nothing rude, and nothing that reads as a child's name. If in doubt, leave it out; there is no need to reply to explain.
   - Add it to the club's list on superfan.html (`<ul class="wall" data-club="KEY">`, the comment there has the shape), in the next change to the page; `node tools/listing.mjs` checks the list belongs to an agreed club. Merge, so GitHub Pages publishes it.
-  - Delete the email once the name is up or turned down: SignCheck Ltd keeps only the name and the club, as privacy.html says.
+  - Delete the email once the name is up or turned down: Sign Check Ltd keeps only the name and the club, as privacy.html says.
   - A request to be taken off: remove the name in the next change, at once, and reply to say it is off the page, and that earlier versions of the page stay in the public repository's history, as privacy.html says.
 - [ ] **App Store Connect app record**: New App, iOS, Tryline Rugby Sevens, English (U.K.), bundle id `ai.signcheck.tryline`, SKU `TRYLINE1`. Then fill App Information, Age Rating, App Privacy and Pricing from APP_STORE.md.
 - [ ] **In-app purchases** (App Store): `tryline.full` at £1.99, and `tryline.fan.farnham` at £3.99 once Farnham RUFC has confirmed. Exact ids, non-consumable.
@@ -58,7 +58,7 @@ The owner's answers this follows (8 November 2026): **SignCheck Ltd** is the sel
 
 ## 5. Build and Test on Apple (TestFlight)
 
-- [ ] On the Mac: build the app in Xcode from the native project (its README has the steps), set the signing team to SignCheck Ltd, and check the bundle identifier is `ai.signcheck.tryline` and `ITSAppUsesNonExemptEncryption` is `NO` in Info.plist.
+- [ ] On the Mac: build the app in Xcode from the native project (its README has the steps), set the signing team to Sign Check Ltd, and check the bundle identifier is `ai.signcheck.tryline` and `ITSAppUsesNonExemptEncryption` is `NO` in Info.plist.
 - [ ] Archive and upload to App Store Connect. Wait for processing.
 - [ ] **Internal testing** in TestFlight (up to 100 people on the team, no review). Test on a real iPhone:
   - [ ] Every mode, offline (aeroplane mode).
@@ -75,6 +75,9 @@ The owner's answers this follows (8 November 2026): **SignCheck Ltd** is the sel
 - [ ] **External testing** (friends, a club's parents) needs a short Beta App Review first; optional.
 
 ## 6. Submit to the App Store
+
+- [ ] **Check the results feed against the latest fixture week.** On 7 December the weekly job rejected changing team names, an inconsistent league table and missing clubs. The last accepted file was dated 16 November. Reconcile the source data and re-run validation before promoting this feature. [Refresh log](https://github.com/gordonlindsay/games/actions/runs/47930795627).
+- [ ] **Live results rights.** Keep live results in the release candidate. Before submitting, record permission for commercial display from the relevant rights holders for the feed and the bundled national ratings, including any attribution. See APP_STORE.md, Content Rights.
 
 - [ ] **Skill Games wording** (the ten games from the Training Ground, 2026-11-09): a qualified rugby coach reads every tip after a run, every Watch How caption, the coach line ("Learn Real Tackling With a Club Coach. Not One to Try at Home.") and the For Grown-Ups panel against the sources in the game's README (Skill Games, Sources, per game), and a legal review of the same words, before the first store release. Nothing in them has been checked by either yet.
 - [ ] Release set to **Manually release this version**, so the owner picks the day.
@@ -102,15 +105,15 @@ Answer in App Store Connect's Resolution Center: calmly, specifically, with what
 - **4.2 Minimum Functionality ("a repackaged website" or "not enough native functionality").** The arguments, all true of this app:
   - It is a **game**, not a website: it runs entirely from files inside the app and plays fully offline in aeroplane mode. Nothing is loaded from a website; the web version exists, but the app does not depend on it.
   - It uses the device natively: **StoreKit** in-app purchases with Restore Purchases, **haptics** through the Taptic Engine, **native storage** that survives the web view's storage being cleared, **native HTTP** for Import, the landscape lock and the safe areas (and game controllers, once tested in the app).
-  - It is a complete game with depth: open play with tackling, rucks, scrums, lineouts and goal kicks; a five-round championship; a career of club seasons, with transfers and call-ups; ten Skill Games; a Kids level with its own easing; a team builder.
+  - It is a complete game with depth: open play with tackling, rucks, scrums, lineouts and goal kicks; a five-round championship; a career of club seasons, with transfers and call-ups; ten Skill Games; a Minis level with its own easing; a team builder.
   - Offer the reviewer a 30-second screen recording of a match, a drill and a purchase if asked.
   - What not to do: argue that other web-view apps were approved.
 - **2.5.2 (downloads or runs code it did not ship with).** The app must not use the service worker or update itself from the web (the native work turns both off in the app). If cited, confirm that every file is in the app bundle.
 - **3.1.1 (in-app purchase).** Every unlock in the app is bought through Apple's in-app purchase, and Restore Purchases is in the Grown-Ups panel. The web version's Get the App button is on the web only, never in the app.
-- **3.2.2 (charitable donations).** If the reviewer reads Super Fan as fundraising: it is the purchase of an unlock (Full Game plus Import and the Super Fan badge), sold through in-app purchase; SignCheck Ltd pays the club a stated share of what Apple pays for those sales (50%) under a commercial agreement. The app never asks for a donation. Offer to show the agreement.
-- **2.3.8 ("For Kids" and "For Children" are reserved for the Kids Category).** The app is in Games, Sports, by choice, not the Kids Category. The copy names the Kids level as a difficulty level, never who the app is for by age; `node tools/listing.mjs` fails Apple copy that does. If the reviewer cites the `kids` keyword (LISTING.md), drop it and resubmit; keywords change only with a new version.
+- **3.2.2 (charitable donations).** If the reviewer reads Super Fan as fundraising: it is the purchase of an unlock (Full Game plus Import and the Super Fan badge), sold through in-app purchase; Sign Check Ltd pays the club a stated share of what Apple pays for those sales (50%) under a commercial agreement. The app never asks for a donation. Offer to show the agreement.
+- **2.3.8 ("For Kids" and "For Children" are reserved for the Kids Category).** The app is in Games, Sports, by choice, not the Kids Category. The copy names the Minis level as a difficulty level, never who the app is for by age; `node tools/listing.mjs` fails Apple copy that does. If the reviewer cites the `kids` keyword (LISTING.md), drop it and resubmit; keywords change only with a new version.
 - **2.3.6 (age rating).** If the reviewer thinks the rating is too low, the likely answer is Cartoon or Fantasy Violence (the Big Hit): APP_STORE.md quotes Apple's definition and the reasons each way. Change the answer if the reviewer's reading is fair; the rating then moves to 9+.
-- **5.1.1 (privacy).** The privacy policy is linked in App Store Connect and inside the app (Grown-Ups panel). The label is Data Not Collected; APP_STORE.md has the reasoning for each kind of data.
+- **5.1.1 (privacy).** The privacy policy is linked in App Store Connect and inside the app (Grown-Ups panel). The results host retains an IP address for security. Check the archive's privacy report and the disclosure in APP_STORE.md.
 - **5.2 (intellectual property).** If a club or a union complains about a name: professional sides go by city, with no crests; local clubs by name and colours. Be ready to rename one in an update. A club's written permission (SUPER_FAN.md) answers it for partners.
 - **2.1 (app completeness) or 2.3 (accurate metadata).** Usually an in-app purchase that would not load in review (is the Paid Apps agreement active? are the products attached to the version?) or a description that claims something the reviewer cannot find. Fix and resubmit.
 

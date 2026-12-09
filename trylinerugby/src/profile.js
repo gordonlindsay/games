@@ -9,7 +9,7 @@
    at the end: Age Group, Gender, Difficulty (1.10: Kids | Easy | Normal | Hard, the age group's level marked), Club (the team screen in its
    one-side mode, pickMode 'setup': the whole ladder, My Clubs and Favourites, clubs only, opened on its Filter at the top with nothing
    chosen, or on a team link's club: 1.10) and Your Look (New Player's builder: src/ui-career.js, lookFor 'setup'). Nothing is set until it
-   ends, so a step skipped, or every step, keeps the game's own defaults, and a Club skipped is no club (1.10). Everyone else, and anyone later, reaches the same answers on My
+   ends or the player takes Play a Quick Match after the age step. On the full setup route, a step skipped, or every step, keeps the game's own defaults, and a Club skipped is no club (1.10). Everyone else, and anyone later, reaches the same answers on My
    Profile, from Change on Team and Settings' Team tab (My Team's row): the age group and gender as rows, Change Look, and My Team's Change,
    its old job, one press on.
 
@@ -209,6 +209,7 @@ function profileStep(i, focus) {
   $('su-opts').classList.toggle('su-lvl', st.id === 'level');   // the levels: four quarters, chalk balls
   $('su-step').innerHTML = profileDots(R.step);
   $('su-title').textContent = st.title;
+  $('su-quick').hidden = st.id !== 'gender';
   $('su-back').disabled = !R.step;                       // nothing before the first step: its slot kept empty (the title stands where it does on every step), and Skip the one way on
   $('su-opts').innerHTML = opts.map(o => `<button class="btn su-opt" data-v="${o.id}" aria-pressed="${o.id === now}" style="--k:${o.k}"><span class="su-pic">${profilePic(st.id, o)}</span><span class="su-word">${esc(o.name)}</span>${o.line ? `<span class="su-line">${esc(o.line)}</span>` : ''}</button>`).join('');
   for (const b of $('su-opts').querySelectorAll('[data-v]')) { b.addEventListener('click', () => profileAnswer(b.dataset.v)); if (['hard', 'international'].includes(b.dataset.v) && typeof storeMark === 'function') storeMark(b, 'hard'); }   // Hard: the game's lock on the free tier
@@ -270,6 +271,29 @@ function profileSetupEnd(withLook) {
   if (R.age || R.gender) profileSet(R.age, R.gender, { level:lvl, then:() => goHome() });
   else { if (lvl != null) kidsSegSet(lvl); profile.age = profile.gender = null; save(); goHome(); }
 }
+function profileQuickMatch() {
+  const setup = profileRun;
+  if (!setup || setup.step !== profileAt('gender')) return;
+
+  function kickOff() {
+    if (profileRun !== setup) return;
+    // A club link selects a side for this fixture only. My Team stays available to choose later.
+    const weybridge = CLUBS.find(team => team.id === 'WEY');
+    const cobham = CLUBS.find(team => team.id === 'COB');
+    const linkedClub = setup.link;
+    const home = linkedClub && !linkedClub.legend && !isNation(linkedClub) ? linkedClub : weybridge;
+    const away = keyOf(home) === keyOf(cobham) ? weybridge : cobham;
+    profileRun = null;
+    startMatch(catTeam(home, settings.cat), catTeam(away, settings.cat), false);
+  }
+
+  if (setup.age) {
+    profileSet(setup.age, null, { then:accepted => { if (accepted) kickOff(); } });
+  } else {
+    kickOff();
+  }
+}
+$('su-quick').addEventListener('click', profileQuickMatch);
 $('su-back').addEventListener('click', profileBack);
 $('su-skip').addEventListener('click', profileSkip);
 

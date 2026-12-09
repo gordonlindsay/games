@@ -14,8 +14,9 @@
     "make-assets": "node scripts/make-assets.mjs",
     "assets": "capacitor-assets generate --ios",
     "assets-android": "capacitor-assets generate --android",
-    "ios": "npm run sync && cap open ios",
-    "android": "npm run sync && cap open android"
+    "ios": "npm run sync:ios && cap open ios",
+    "android": "npm run sync && cap open android",
+    "sync:ios": "npm run www && cap sync ios"
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",

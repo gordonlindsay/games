@@ -1,11 +1,11 @@
 # Store Listing Pack
 
-Everything for putting the game in the App Store as **Tryline Rugby Sevens** (sold by SignCheck Ltd), and later on Google Play, that is not code. iPhone first: the App Store at launch, Google Play in phase 2 (the owner, 8 November 2026). Drafted 8 November 2026 for the owner to check and finish, with his answers of that day applied; **[OWNER: ...]** marks every place he needs to fill in or decide (`node tools/listing.mjs --launch` lists them).
+Everything for putting the game in the App Store as **Tryline Rugby Sevens** (sold by Sign Check Ltd), and later on Google Play, that is not code. iPhone first: the App Store at launch, Google Play in phase 2 (the owner, 8 November 2026). Drafted 8 November 2026 for the owner to check and finish, with his answers of that day applied; an OWNER placeholder in square brackets marks every place he needs to fill in or decide (`node tools/listing.mjs --launch` lists them).
 
 | File | What it is |
 |---|---|
 | [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) | The owner-only steps, in order: accounts, tax and banking, agreements, products, TestFlight and Play testing, submission, and what to do about a rejection. Start here. |
-| [APP_STORE.md](APP_STORE.md) | App Store Connect: category, the age rating questionnaire (4+), the privacy label (Data Not Collected), export compliance, content rights, the in-app purchases and the review notes, each with its reason. |
+| [APP_STORE.md](APP_STORE.md) | App Store Connect: category, the age rating questionnaire (4+), the privacy disclosure for the hosted results feed, export compliance, content rights, the in-app purchases and the review notes, each with its reason. |
 | [GOOGLE_PLAY.md](GOOGLE_PLAY.md) | Phase 2. Play Console: target audience and the Families policy, Data Safety, the IARC content rating, the in-app products. |
 | [LISTING.md](LISTING.md) | Draft store copy: names, subtitle, promotional text, descriptions, keywords. |
 | [SUPER_FAN.md](SUPER_FAN.md) | The club partnership outline: what a club gets, how its sales are counted, payment, and what to put in writing. Not legal advice. |
