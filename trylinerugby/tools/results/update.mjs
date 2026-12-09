@@ -18,6 +18,7 @@ import path from 'node:path';
 import { Fetcher, GAP_MS, GIVE_UP } from './fetch.mjs';
 import { gameTeams, GAME_ROOT } from './teams.mjs';
 import * as L from './lib.mjs';
+import { league as essexLeague, readEssex } from './rfu-london.mjs';
 
 const args = process.argv.slice(2);
 const has = k => args.includes(k);
@@ -44,7 +45,7 @@ export function wikiLeague(name, html, variants, clubsHere, idOf, today) {
   const notes = [], entries = {};
   const table = L.wikiTable(html), teams = table.map(t => t.name);
   const fix = n => variants[n] || n;
-  const all = L.wikiMatches(html).map(m => ({ ...m, home:fix(m.home), away:fix(m.away) })).filter(m => m.date && !/standings|winner|loser|tbc|tbd/i.test(m.home + m.away));
+  const all = L.wikiMatches(html).map(m => ({ ...m, home:fix(m.home), away:fix(m.away) })).filter(m => m.date && (m.home || m.away || m.hs != null) && !/standings|winner|loser|tbc|tbd/i.test(m.home + m.away));
   const odd = [...new Set(all.flatMap(m => [m.home, m.away]))].filter(n => !teams.includes(n));
   if (teams.length < 8 || odd.length) return { entries, notes:[`${name}: refused, ${teams.length < 8 ? 'no table' : 'names its table does not hold: ' + odd.join(', ')}`], refused:true };
   const played = all.filter(m => m.hs != null && m.date <= today);
@@ -240,9 +241,9 @@ async function main() {
   const leagues = Object.entries(map.leagues), clubsIn = name => Object.entries(map.clubs).filter(([, c]) => c.league === name).map(([id, c]) => [id, c.team]);
   const names = new Map(Object.entries(map.clubs).map(([id, c]) => [`${c.league}|${c.team}`, id]));
   const idOf = (league, team) => names.get(`${league}|${team}`) || null;
-  const pitch = leagues.filter(([, l]) => l.src === 'pitchero');
+  const pitch = leagues.filter(([name, l]) => l.src === 'pitchero' && name !== essexLeague);
   const siteCount = pitch.reduce((s, [, l]) => s + Object.keys(l.sites || {}).length, 0);
-  const planned = { 'en.wikipedia.org':leagues.length - pitch.length, 'www.pitchero.com':pitch.length + siteCount, 'api.wr-rims-prod.pulselive.com':12 };
+  const planned = { 'en.wikipedia.org':leagues.filter(([, l]) => l.src === 'wikipedia').length, 'rfulondon.com':3, 'www.pitchero.com':pitch.length + siteCount, 'api.wr-rims-prod.pulselive.com':12 };
   const est = Object.values(planned).reduce((s, n) => s + n, 0)*(GAP_MS + 1500)/60000;
   say(`Plan: ${Object.entries(planned).map(([h, n]) => `${n} from ${h}`).join(', ')}; at most about ${Math.ceil(est)} minutes, one request at a time, less what the cache holds.`);
 
@@ -256,6 +257,16 @@ async function main() {
     Object.assign(out.clubs, got.entries); notes.push(...got.notes);
     if (got.refused) problems.push(...got.notes.filter(n => n.includes('refused')));
     howMany[name] = Object.keys(got.entries).length;
+  }
+  // The club-maintained Essex standings have missed whole rounds. The division's dated
+  // bulletins give all twelve teams, the scores and the pre-match table for a Form boost.
+  if (map.leagues[essexLeague]) {
+    try {
+      const report = await readEssex(F, clubsIn(essexLeague), idOf, prev?.clubs, today, G.ids.clubs);
+      Object.assign(out.clubs, report.entries);
+      howMany[essexLeague] = Object.keys(report.entries).length;
+      say(essexLeague + ': RFU bulletin dated ' + report.day);
+    } catch (error) { problems.push(essexLeague + ': ' + error.message); }
   }
   /* Pitchero */
   const baseline = opt('--baseline'), fromBaseline = [];

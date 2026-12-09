@@ -16,7 +16,7 @@ import { UA } from './lib.mjs';
 export const GAP_MS = 5500;
 export const GIVE_UP = 3;            // different pages failing in a row (each after its retries) before a host is given up for the run
 export const MAX_HOPS = 3;           // redirects followed for one page
-const HOSTS = new Set(['www.pitchero.com', 'pitchero.com', 'en.wikipedia.org', 'api.wr-rims-prod.pulselive.com']);
+const HOSTS = new Set(['www.pitchero.com', 'pitchero.com', 'en.wikipedia.org', 'api.wr-rims-prod.pulselive.com', 'rfulondon.com']);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 /* The cache key: host and path with every other character turned into "_"; a query adds "__" and 12 hex digits of its hash. The layout of
@@ -72,13 +72,13 @@ export class Fetcher {
       const meta = JSON.parse(fs.readFileSync(path.join(base, key + '.meta'), 'utf8'));
       if (!anyAge && !(Date.now() - Date.parse(meta.fetched) < this.maxAge)) return null;
       if (meta.status !== 200) return { status:meta.status, body:null, fetched:meta.fetched, from:base };
-      const body = fs.readFileSync(path.join(base, key + '.html'), 'utf8');
+      const body = key.endsWith('.pdf') ? fs.readFileSync(path.join(base, key)) : fs.readFileSync(path.join(base, key + '.html'), 'utf8');
       return { status:200, body, fetched:meta.fetched, from:base };
     } catch (e) { return null; }
   }
   write(key, url, status, body) {
     const fetched = new Date().toISOString();
-    if (status === 200) fs.writeFileSync(path.join(this.dir, key + '.html'), body);
+    if (status === 200) fs.writeFileSync(path.join(this.dir, key.endsWith('.pdf') ? key : key + '.html'), body);
     fs.writeFileSync(path.join(this.dir, key + '.meta'), JSON.stringify({ url, status, fetched }) + '\n');
     return fetched;
   }
@@ -93,8 +93,9 @@ export class Fetcher {
     await this.pace(host);
     this.requests++;
     try {
-      const res = await fetch(url, { headers:{ 'User-Agent':UA, Accept:url.includes('pulselive') ? 'application/json' : 'text/html,application/json' }, redirect:'manual', signal:AbortSignal.timeout(60000) });
-      const body = res.status === 200 ? await res.text() : '';
+      const pdf = host === 'rfulondon.com' && new URL(url).pathname.endsWith('.pdf');
+      const res = await fetch(url, { headers:{ 'User-Agent':UA, Accept:pdf ? 'application/pdf' : url.includes('pulselive') ? 'application/json' : 'text/html,application/json' }, redirect:'manual', signal:AbortSignal.timeout(60000) });
+      const body = res.status === 200 ? (pdf ? Buffer.from(await res.arrayBuffer()) : await res.text()) : '';
       return { status:res.status, body, location:res.headers.get('location') };
     } catch (e) {
       return { status:0, body:'', error:(e.cause && e.cause.code) || e.message };

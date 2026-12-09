@@ -28,6 +28,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install the RFU bulletin reader
+        run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
       - name: Gather the week's results (writes nothing unless every check passes)
         run: node tools/results/update.mjs --cache "$RUNNER_TEMP/results-cache" --summary "$RUNNER_TEMP/summary.md"
       - name: The run's summary, refused or not
