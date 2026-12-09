@@ -134,7 +134,7 @@ $('pz-resume').addEventListener('click', resume);
 $('pz-quit').addEventListener('click', () => {
   if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = (isDesk() ? 'Press Again to ' : 'Tap Again to ') + (practice ? 'Leave' : 'Quit'); return; }
   if (confirmSoon()) return;
-  if (practice) practiceChoose(); else exitMatch();       // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit)
+  if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });
 function pageHidden() { releaseAll(); pause(); }           // an app switch, the Home swipe, a call or the lock: nothing held can stick, as on a blur (an iPhone may never send the thumb's lift, and a home-screen app may send no blur)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pageHidden(); });
@@ -162,7 +162,7 @@ const HOME_STEPS = {                                         // each step: its t
   drills:{ title:'Skill Games', back:'Back to Menu', from:'b-drills' },
   settings:{ title:'Team and Settings', back:'Back to Menu', from:'b-set' },
 };
-const HOME_STEP_IDS = { match:/^b-(gcont|quick|comps)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
+const HOME_STEP_IDS = { match:/^b-(gcont|quick|comps)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$|b-duel$)/, settings:/^(b-grown|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
 const HOME_TAB_IDS = /^(b-my|b-import|b-locker|b-cabinet)$/;   // Team and Settings' Team tab's buttons by id (the rest of the step is its Game tab)
 let homeStep = null;                                         // the step on show (a HOME_STEPS key), or null for the four tiles
 let homeTab = 'game';                                        // Team and Settings' tab on show: 'team' (My Team's box opens it) or 'game' (the tile opens it)
@@ -208,6 +208,7 @@ function homeStepDraw() {
   for (const [b, tab] of [[$('ts-tab-team'), 'team'], [$('ts-tab-game'), 'game']]) { const on = tab === homeTab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
   if (st) { $('hs-title').textContent = st.title; $('hs-back').textContent = st.back; }
   $('hs-back').hidden = k === 'drills' && !$('pr-grownups').hidden;
+  $('b-duel').hidden = k !== 'drills' || !$('pr-grownups').hidden;   // Skills Duel: Skill Games' own, at its top right, put away with Back while For Grown-Ups is open (src/duel.js)
   const tools = $('app-tools'), at = $(k ? 'hs-head' : 'home-mark');   // Offline Ready, Install Game and Updating: beside the wordmark, or at a step's top right, so they show wherever the home is
   if (at && typeof at.appendChild === 'function' && tools.parentNode && tools.parentNode !== at) at.appendChild(tools);
 }
@@ -291,8 +292,8 @@ $('b-comps').addEventListener('click', () => { ac(); homeOpen('champ'); });   //
 $('b-drills').addEventListener('click', () => { ac(); homeOpen('drills'); });
 $('b-set').addEventListener('click', () => { ac(); homeOpen('settings', null, 'game'); });   // the tile: the Game tab, the settings one press away as before
 $('hs-back').addEventListener('click', () => homeBack());
-$('pr-grown').addEventListener('click', () => { $('hs-back').hidden = true; });          // For Grown-Ups: its own Back to Skill Games (practice.js)
-$('pr-grown-back').addEventListener('click', () => { $('hs-back').hidden = false; });
+$('pr-grown').addEventListener('click', () => { $('hs-back').hidden = true; $('b-duel').hidden = true; });          // For Grown-Ups: its own Back to Skill Games (practice.js)
+$('pr-grown-back').addEventListener('click', () => { $('hs-back').hidden = false; $('b-duel').hidden = false; });
 $('ts-tab-team').addEventListener('click', () => { ac(); homeTabPick('team'); });
 $('ts-tab-game').addEventListener('click', () => { ac(); homeTabPick('game'); });
 /* My Team's box: one button, to Team and Settings' Team tab (a press or Enter or Space on it, its role a button's). With no club it is not a
@@ -320,7 +321,7 @@ function homeNavPick(from, dx, dy, cands) {
   const main = $('home-main'), side = $('home-side'), r = el => el.getBoundingClientRect(), mid = (el, k) => { const q = r(el); return k === 'x' ? q.left + q.width/2 : q.top + q.height/2; };
   if (homeStep) {
     const back = $('hs-back'), p = homePanel(homeStep), inside = cands.filter(el => p.contains(el)), top = Math.min(...inside.map(el => r(el).top));
-    const tabs = homeStep === 'settings' ? [$('ts-tab-team'), $('ts-tab-game')].filter(el => cands.includes(el)) : [], head = [back, ...tabs].filter(el => cands.includes(el));
+    const tabs = homeStep === 'settings' ? [$('ts-tab-team'), $('ts-tab-game')].filter(el => cands.includes(el)) : homeStep === 'drills' ? [$('b-duel')].filter(el => cands.includes(el)) : [], head = [back, ...tabs].filter(el => cands.includes(el));   // Skill Games: Back and Skills Duel along its top
     if (head.includes(from) && dx && !dy) { const i = head.indexOf(from) + dx; return head[i] || null; }   // along the top bar: Back, Team, Game
     if (head.includes(from) && !dx && dy > 0) {                     // Down from the top bar: the step's first row, never past it
       const row = inside.filter(el => r(el).top - top < 4).sort((a, b) => Math.abs(mid(a, 'x') - mid(from, 'x')) - Math.abs(mid(b, 'x') - mid(from, 'x')));
@@ -328,6 +329,7 @@ function homeNavPick(from, dx, dy, cands) {
     }
     if (head.includes(from) && !dx && dy < 0) return null;
     if (!head.includes(from) && !dx && dy < 0 && inside.includes(from) && r(from).top - top < 4) {   // Up from the step's first row: Back, or the tab on show
+      if (homeStep === 'drills' && head.length > 1) return head.slice().sort((a, b) => Math.abs(mid(a, 'x') - mid(from, 'x')) - Math.abs(mid(b, 'x') - mid(from, 'x')))[0];   // Skill Games: Back or Skills Duel, whichever is nearer across
       const tab = tabs.find(el => el.getAttribute('aria-selected') === 'true');
       return tab || (cands.includes(back) ? back : null);
     }

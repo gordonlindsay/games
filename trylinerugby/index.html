@@ -84,6 +84,7 @@
       <div class="hs-head" id="hs-head">
         <button class="btn hs-back" id="hs-back" data-back>Back to Menu</button>
         <h2 class="hs-title" id="hs-title">Game</h2>
+        <button class="btn hs-duel" id="b-duel" hidden><span class="dc-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="9" cy="10" r="4"/><path d="M3 33v-8a6 6 0 0 1 12 0v8"/><circle cx="31" cy="10" r="4"/><path d="M25 33v-8a6 6 0 0 1 12 0v8"/><ellipse class="acc" cx="20" cy="21" rx="4" ry="2.6"/></svg></span><span class="dc-name">Skills Duel</span></button>
         <div class="seg ts-tabs" id="ts-tabs" role="tablist" aria-label="Team and Settings" hidden><button role="tab" id="ts-tab-team" data-tab="team" aria-selected="false" aria-controls="ts-team">Team</button><button role="tab" id="ts-tab-game" data-tab="game" aria-selected="true" aria-controls="hp-settings">Game</button></div>
       </div>
       <div class="hs-panel hp-match" id="hp-match" data-step="match" hidden>
@@ -539,6 +540,31 @@
     <div class="head"><div><p class="eyebrow">Championship</p><h2 class="title">Trophy Cabinet</h2></div></div>
     <div class="cabinet home-cabinet" id="home-history"></div>
     <button class="btn" id="cab-back" data-back>Back to Team</button>
+  </div>
+</section>
+<section class="screen" id="s-duel" hidden>
+  <div class="du">
+    <div class="su-head du-head"><button class="btn su-back" id="du-back" data-back>Back to Skill Games</button><div class="su-name"><p class="eyebrow" id="du-eyebrow">Skill Games</p><h2 class="title" id="du-title">Skills Duel</h2></div></div>
+    <div class="du-set" id="du-set">
+      <div class="du-names">
+        <label class="field"><span class="lbl">Player 1</span><input class="inp" id="du-n0" maxlength="12" placeholder="Player 1" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+        <label class="field"><span class="lbl">Player 2</span><input class="inp" id="du-n1" maxlength="12" placeholder="Player 2" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+      </div>
+      <div class="field"><span class="lbl" id="du-len-l">Games</span><div class="seg" role="group" aria-labelledby="du-len-l"><button id="du-l3" aria-pressed="true">Best of 3</button><button id="du-l5" aria-pressed="false">Best of 5</button></div></div>
+      <p class="du-note" id="du-note"></p>
+      <button class="btn primary du-go" id="du-go">Start Duel</button>
+    </div>
+    <div class="du-pass" id="du-pass" hidden>
+      <p class="du-score" id="du-score"></p>
+      <p class="du-last" id="du-last" hidden></p>
+      <p class="du-game"><span class="dc-icon" id="du-icon" aria-hidden="true"></span><span id="du-game"></span></p>
+      <p class="du-who" id="du-who"></p>
+      <button class="btn primary du-start" id="du-start">Tap to Start</button>
+    </div>
+    <div class="du-end" id="du-end" hidden>
+      <div class="du-table" id="du-table"></div>
+      <div class="row2 du-row"><button class="btn primary" id="du-again">Rematch</button><button class="btn" id="du-done" data-back>Back to Skill Games</button></div>
+    </div>
   </div>
 </section>
 <section class="screen" id="s-locker" hidden>

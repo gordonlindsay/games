@@ -97,6 +97,7 @@ function eggReady(E) {                                     // the ball back in t
   drillHold(E.tw);
 }
 function eggThrow(E) {
+  sduelDeal('throw' + E.n);                                 // a Skills Duel: this throw's draws are the other player's too (src/duel.js); nothing outside one
   const b = M.ball, me = E.me, tw = E.tw, K = DRILL_EGG, u = Math.min(1, E.n/(K.throws - 2)), wild = 0.6 + 1.6*u;
   const kinds = ['bounce', 'flat', 'high'];
   let kind = rnd() < K.bounce ? 'bounce' : rnd() < 0.5 ? 'flat' : 'high';   // mostly a Bounce Pass: a Flat Pass or a High Ball is the surprise
@@ -253,6 +254,7 @@ function circleSteps(T, dt, hold) {                       // the steps a flight 
   return n;
 }
 function circlePlan(C) {                                   // the round's five CPU passes, a grade and a hold each, as it starts: the ball's lap is the one the one fixed hold made, step for step
+  sduelDeal('round' + C.round);                             // a Skills Duel: the round's passes are the other player's too (src/duel.js)
   const K = DRILL_CIRCLE, n = K.n, k = C.round - 1, dt = STEP*drillRate(), men = C.men;
   const fly = (i, g) => { const a = men[i], b = circleSpot((i + 1) % n, C.R); return circleSteps(Math.max(0.12, hyp(b.x - a.x, b.y - a.y)/(g ? circleSpeed(g) : K.cpuPass)), dt); };
   const first = fly(0, 'Good');                            // your own pass to the first man (circleGo)
@@ -527,6 +529,7 @@ function tackleVerdict(T) {                                // the rep in a word 
   return T.good ? { word:'Great Tackle', why:'' } : bad ? { word:bad.word, why:TACKLE_WHY[bad.word] || '' } : { word:'Try Again', why:'' };
 }
 function tackleRep(K) {                                    // the next runner, jogging down a lane a few metres off yours
+  sduelDeal('rep' + (practice.tackle.rep + 1));             // a Skills Duel: the rep's runner is the other player's too (src/duel.js)
   const T = practice.tackle, side = rnd() < 0.5 ? -1 : 1, lane = K.at[1] + side*(K.lane[0] + rnd()*(K.lane[1] - K.lane[0]));
   T.rep++; T.lane = lane; T.stage = 'approach'; T.t = 0; T.marks = {}; T.fail = null; T.d = K.side; T.h = K.aim0; T.charge = 0; T.wasDown = false; T.sq = 0; T.down = 0; T.lungeT = 0; T.drift = rnd() < 0.5 ? -1 : 1; T.safe = -T.drift; T.pick = null;
   drillPlace(T.me, K.at[0], K.at[1], 1, 0);
@@ -797,6 +800,7 @@ function tackleChips(T) {                                  // the five elements,
    arrow has to allow for it: an unaimed run loses about a star. Stars by kicks made. */
 const DRILL_KICKS = { spots:[[100, 35, 0], [95, 27, 16], [92, 44, 19], [88, 24, 21], [85, 48, 22]], stars:[2, 3, 5] };
 function kickNext(K) {
+  sduelDeal('kick' + K.i);                                  // a Skills Duel: the kick's wind is the other player's too (src/duel.js)
   const [x, y, mph] = DRILL_KICKS.spots[K.i];
   M.wind = { ...M.wind, mph, a:(rnd() < 0.5 ? 1 : -1)*Math.PI/2 };   // always across the kick, so the arrow has to allow for it: a wind along the line would leave a kick needing no aim
   goalKick(0, x, y, 'conversion');
@@ -840,6 +844,7 @@ function driveShape(c, dt, eff) {                          // the Driving drill'
 }
 function driveGaugeBox(W, H) { const h = Math.max(100, H*0.34), w = h*0.62; return { x:W - w - 18, y:Math.max(72, H*0.2), w, h }; }   // top right, under Pause and above Push, clear of the packs, the scrum's hint card and the touch stick
 function driveNext(D) {
+  sduelDeal('scrum' + D.i);                                 // a Skills Duel: the scrum plays from the other player's draws too (src/duel.js)
   startScrum({ team:0, x:DRILL_DRIVE.at[0], y:DRILL_DRIVE.at[1] });
   if (M.cut && M.cut.kind === 'scrum') M.cut.base[1] *= DRILL_DRIVE.cpu[D.i];   // the other pack's strength for this scrum
 }
@@ -959,6 +964,7 @@ const DRILL_DEFEND = { limit:18, rounds:[
   { label:'Two Cover Defenders', run:[49, 33], support:[52, 40], beaten:[57, 33], cover:[[38, 25], [37, 42]], pace:2 },
 ] };
 function defendRestage(n) {
+  sduelDeal('round' + n);                                   // a Skills Duel: the round plays from the other player's draws too, a round played again included (src/duel.js)
   const D = practice.defend, r = DRILL_DEFEND.rounds[n - 1], run = D.cpu[0], sup = r.support ? D.cpu[1] : null, beaten = D.own[0], covers = D.own.slice(1, 1 + r.cover.length);
   M.players = [beaten, ...covers, run, ...(sup ? [sup] : [])];
   drillPlace(run, r.run[0], r.run[1]); if (sup) drillPlace(sup, r.support[0], r.support[1]);
@@ -1018,6 +1024,7 @@ const DRILL_GAP = { draw:6.5, lane:6, depth:2.5, trail:5, ahead:11, x:83, hold:7
   rounds:[{ att:2, rush:0.9, limit:22, label:'2 on 1' }, { att:3, rush:0.9, limit:24, label:'3 on 2' }, { att:4, rush:0.9, limit:26, label:'4 on 3' },
     { att:4, rush:1.15, pace:2, hold:7, limit:26, label:'4 on 3, Quicker' }, { att:5, rush:0.95, limit:30, label:'5 on 4' }] };
 function gapRestage(n) {
+  sduelDeal('round' + n);                                   // a Skills Duel: the round plays from the other player's draws too, a round played again included (src/duel.js)
   const G = practice.gap, K = DRILL_GAP, r = K.rounds[n - 1], y0 = 35 + (r.att - 1)*K.lane/2;   // the carrier nearest the camera, the line out up the screen
   G.lanes = G.own.slice(0, r.att); G.marks = G.cpu.slice(0, r.att - 1); G.y = G.lanes.map((p, k) => y0 - k*K.lane);
   M.players = G.lanes.concat(G.marks);
@@ -1123,7 +1130,8 @@ function tagLevers(mode, lv) {                             // a rep's levers: at
 }
 function tagRep(K) {
   const T = practice.tag, me = T.me, them = T.them;
-  T.rep++; T.stage = 'play'; T.t = 0; T.grab = 0; T.whiff = 0; T.lunge = null; T.rest = 0; T.dodged = false; T.stepT = 0; T.lost = null; T.lat = 0;
+  T.rep++; sduelDeal('rep' + T.rep);                       // a Skills Duel: the rep's start is the other player's too (src/duel.js)
+  T.stage = 'play'; T.t = 0; T.grab = 0; T.whiff = 0; T.lunge = null; T.rest = 0; T.dodged = false; T.stepT = 0; T.lost = null; T.lat = 0;
   T.lv = tagLevel(T.rep); T.Q = tagLevers(tagMode(T), T.lv);   // the rep's level and levers, set as it starts
   if (tagMode(T) === 'keep') {
     const Q = K.keep;
@@ -1229,7 +1237,8 @@ const BACK_WHY = {
 };
 function backRep() {
   const T = practice.back;
-  T.rep++; T.stage = 'run'; T.t = 0; T.d = DRILL_BACK.from; T.marks = {}; T.good = false; T.tapped = false; T.pick = null; T.placed = null;
+  T.rep++; sduelDeal('rep' + T.rep);                       // a Skills Duel: the rep's sides are the other player's too (src/duel.js)
+  T.stage = 'run'; T.t = 0; T.d = DRILL_BACK.from; T.marks = {}; T.good = false; T.tapped = false; T.pick = null; T.placed = null;
   T.safe = rnd() < 0.5 ? -1 : 1; T.team = rnd() < 0.5 ? -1 : 1;
   inputOf(0).aPressed = false;
 }

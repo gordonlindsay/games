@@ -411,7 +411,10 @@ const MATCH_PACE = { match:0.88, kids:0.75 };
 
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b) => v < a ? a : v > b ? b : v;
-const rnd = Math.random;
+/* rnd is every draw the game makes. It is Math.random, except during a Skills Duel's turn, which swaps in a seeded stream so both players get
+   the same throws, runners and wind (src/duel.js: sduelDeal), and puts this back as the turn ends. Everything else draws exactly as before. */
+const RND_BASE = Math.random;
+let rnd = RND_BASE;
 const hyp = Math.hypot;
 const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
 const dist = (a,b) => hyp(a.x-b.x, a.y-b.y);

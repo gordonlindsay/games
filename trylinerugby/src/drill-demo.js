@@ -26,7 +26,7 @@ function demoStart() {
 }
 function demoMark() {                                      // this device has seen this drill's demo. save() stands down in a drill, so the snapshot, the settings it puts back, is what is written
   const p = practice, s = p.settings;
-  if (s.drillSeen.includes(p.id)) return;
+  if (p.sduel || s.drillSeen.includes(p.id)) return;        // a Skills Duel writes nothing (src/duel.js)
   s.drillSeen = DRILL_IDS.filter(d => d === p.id || s.drillSeen.includes(d));
   saveWith(s);
 }

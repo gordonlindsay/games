@@ -413,7 +413,10 @@ const MATCH_PACE = { match:0.88, kids:0.75 };
 
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b) => v < a ? a : v > b ? b : v;
-const rnd = Math.random;
+/* rnd is every draw the game makes. It is Math.random, except during a Skills Duel's turn, which swaps in a seeded stream so both players get
+   the same throws, runners and wind (src/duel.js: sduelDeal), and puts this back as the turn ends. Everything else draws exactly as before. */
+const RND_BASE = Math.random;
+let rnd = RND_BASE;
 const hyp = Math.hypot;
 const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
 const dist = (a,b) => hyp(a.x-b.x, a.y-b.y);
@@ -1620,7 +1623,7 @@ const COACH_LINE = {
 const HOME_LAST = ['champ', 'career'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last)
 const PICK_KEY = /^[A-Za-z0-9-]{1,24}$/, PICK_GROUP = /^[a-z0-9.-]{1,24}$/;   // a team's key (keyOf: a code, a made team's, a My League side's) and a ladder group's (pickLadder)
 const PICK_RECENT = 3, PICK_FAV = 12;   // Recent: a side's last three picks; Favourites: twelve at most, the oldest dropped
-let settings = { half:0, diff:1, international:false, sound:true, duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[] };   // pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
+let settings = { half:0, diff:1, international:false, sound:true, duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[], sduel:null };   // sduel: the last Skills Duel's two names and its length, { names:[a, b], len:3|5 }, or null (src/duel.js); pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
 let champ = null, custom = [], champHistory = [], seasonSerial = 0;
 let career = null;   // the player career (src/career.js): its own seasons, never the championship's
 let cup = null, cupTurn = 0;   // Championship mode's cup under way (src/cups.js), and how many Home Nations Tours it has started, for the host in turn; saved only once there is one
@@ -1802,6 +1805,12 @@ function cleanSettings(g) {
   if (Array.isArray(g.pick) && g.pick.length === 2) settings.pick = g.pick.map(p => (p && typeof p === 'object' && !Array.isArray(p) && key(p.id) && TEAM_CATS.some(c => c.id === p.cat) && (p.g == null || (typeof p.g === 'string' && PICK_GROUP.test(p.g))) ? { id:p.id, cat:p.cat, g:p.g || null } : null));
   if (Array.isArray(g.recent) && g.recent.length === 2) settings.recent = g.recent.map(r => (Array.isArray(r) ? [...new Set(r.filter(key))].slice(0, PICK_RECENT) : []));
   if (Array.isArray(g.fav)) settings.fav = [...new Set(g.fav.filter(key))].slice(0, PICK_FAV);
+  /* The last Skills Duel's two names and length (src/duel.js), so a rematch tomorrow starts where it was. Nothing else of a duel is kept. A
+     name is cleaned as it was typed (duelName); one that cleans to nothing, or a length that is not 3 or 5, drops the whole entry. */
+  if (g.sduel && typeof g.sduel === 'object' && Array.isArray(g.sduel.names) && g.sduel.names.length === 2 && (g.sduel.len === 3 || g.sduel.len === 5)) {
+    const names = g.sduel.names.map(n => (typeof n === 'string' ? sduelName(n) : ''));
+    if (names.every(Boolean)) settings.sduel = { names, len:g.sduel.len };
+  }
 }
 /* The games played as My Team (the home's box, src/ui-menus.js). For each side that has been My Team, by its key ('c:' and a club's code or
    key, 'm:' and a team you made's key, 'n:' and a nation's code): won, drawn and lost (played is their sum) and the last five results, oldest
@@ -12517,7 +12526,7 @@ $('pz-resume').addEventListener('click', resume);
 $('pz-quit').addEventListener('click', () => {
   if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = (isDesk() ? 'Press Again to ' : 'Tap Again to ') + (practice ? 'Leave' : 'Quit'); return; }
   if (confirmSoon()) return;
-  if (practice) practiceChoose(); else exitMatch();       // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit)
+  if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });
 function pageHidden() { releaseAll(); pause(); }           // an app switch, the Home swipe, a call or the lock: nothing held can stick, as on a blur (an iPhone may never send the thumb's lift, and a home-screen app may send no blur)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pageHidden(); });
@@ -12545,7 +12554,7 @@ const HOME_STEPS = {                                         // each step: its t
   drills:{ title:'Skill Games', back:'Back to Menu', from:'b-drills' },
   settings:{ title:'Team and Settings', back:'Back to Menu', from:'b-set' },
 };
-const HOME_STEP_IDS = { match:/^b-(gcont|quick|comps)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
+const HOME_STEP_IDS = { match:/^b-(gcont|quick|comps)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$|b-duel$)/, settings:/^(b-grown|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
 const HOME_TAB_IDS = /^(b-my|b-import|b-locker|b-cabinet)$/;   // Team and Settings' Team tab's buttons by id (the rest of the step is its Game tab)
 let homeStep = null;                                         // the step on show (a HOME_STEPS key), or null for the four tiles
 let homeTab = 'game';                                        // Team and Settings' tab on show: 'team' (My Team's box opens it) or 'game' (the tile opens it)
@@ -12591,6 +12600,7 @@ function homeStepDraw() {
   for (const [b, tab] of [[$('ts-tab-team'), 'team'], [$('ts-tab-game'), 'game']]) { const on = tab === homeTab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
   if (st) { $('hs-title').textContent = st.title; $('hs-back').textContent = st.back; }
   $('hs-back').hidden = k === 'drills' && !$('pr-grownups').hidden;
+  $('b-duel').hidden = k !== 'drills' || !$('pr-grownups').hidden;   // Skills Duel: Skill Games' own, at its top right, put away with Back while For Grown-Ups is open (src/duel.js)
   const tools = $('app-tools'), at = $(k ? 'hs-head' : 'home-mark');   // Offline Ready, Install Game and Updating: beside the wordmark, or at a step's top right, so they show wherever the home is
   if (at && typeof at.appendChild === 'function' && tools.parentNode && tools.parentNode !== at) at.appendChild(tools);
 }
@@ -12674,8 +12684,8 @@ $('b-comps').addEventListener('click', () => { ac(); homeOpen('champ'); });   //
 $('b-drills').addEventListener('click', () => { ac(); homeOpen('drills'); });
 $('b-set').addEventListener('click', () => { ac(); homeOpen('settings', null, 'game'); });   // the tile: the Game tab, the settings one press away as before
 $('hs-back').addEventListener('click', () => homeBack());
-$('pr-grown').addEventListener('click', () => { $('hs-back').hidden = true; });          // For Grown-Ups: its own Back to Skill Games (practice.js)
-$('pr-grown-back').addEventListener('click', () => { $('hs-back').hidden = false; });
+$('pr-grown').addEventListener('click', () => { $('hs-back').hidden = true; $('b-duel').hidden = true; });          // For Grown-Ups: its own Back to Skill Games (practice.js)
+$('pr-grown-back').addEventListener('click', () => { $('hs-back').hidden = false; $('b-duel').hidden = false; });
 $('ts-tab-team').addEventListener('click', () => { ac(); homeTabPick('team'); });
 $('ts-tab-game').addEventListener('click', () => { ac(); homeTabPick('game'); });
 /* My Team's box: one button, to Team and Settings' Team tab (a press or Enter or Space on it, its role a button's). With no club it is not a
@@ -12703,7 +12713,7 @@ function homeNavPick(from, dx, dy, cands) {
   const main = $('home-main'), side = $('home-side'), r = el => el.getBoundingClientRect(), mid = (el, k) => { const q = r(el); return k === 'x' ? q.left + q.width/2 : q.top + q.height/2; };
   if (homeStep) {
     const back = $('hs-back'), p = homePanel(homeStep), inside = cands.filter(el => p.contains(el)), top = Math.min(...inside.map(el => r(el).top));
-    const tabs = homeStep === 'settings' ? [$('ts-tab-team'), $('ts-tab-game')].filter(el => cands.includes(el)) : [], head = [back, ...tabs].filter(el => cands.includes(el));
+    const tabs = homeStep === 'settings' ? [$('ts-tab-team'), $('ts-tab-game')].filter(el => cands.includes(el)) : homeStep === 'drills' ? [$('b-duel')].filter(el => cands.includes(el)) : [], head = [back, ...tabs].filter(el => cands.includes(el));   // Skill Games: Back and Skills Duel along its top
     if (head.includes(from) && dx && !dy) { const i = head.indexOf(from) + dx; return head[i] || null; }   // along the top bar: Back, Team, Game
     if (head.includes(from) && !dx && dy > 0) {                     // Down from the top bar: the step's first row, never past it
       const row = inside.filter(el => r(el).top - top < 4).sort((a, b) => Math.abs(mid(a, 'x') - mid(from, 'x')) - Math.abs(mid(b, 'x') - mid(from, 'x')));
@@ -12711,6 +12721,7 @@ function homeNavPick(from, dx, dy, cands) {
     }
     if (head.includes(from) && !dx && dy < 0) return null;
     if (!head.includes(from) && !dx && dy < 0 && inside.includes(from) && r(from).top - top < 4) {   // Up from the step's first row: Back, or the tab on show
+      if (homeStep === 'drills' && head.length > 1) return head.slice().sort((a, b) => Math.abs(mid(a, 'x') - mid(from, 'x')) - Math.abs(mid(b, 'x') - mid(from, 'x')))[0];   // Skill Games: Back or Skills Duel, whichever is nearer across
       const tab = tabs.find(el => el.getAttribute('aria-selected') === 'true');
       return tab || (cands.includes(back) ? back : null);
     }
@@ -16867,6 +16878,7 @@ function eggReady(E) {                                     // the ball back in t
   drillHold(E.tw);
 }
 function eggThrow(E) {
+  sduelDeal('throw' + E.n);                                 // a Skills Duel: this throw's draws are the other player's too (src/duel.js); nothing outside one
   const b = M.ball, me = E.me, tw = E.tw, K = DRILL_EGG, u = Math.min(1, E.n/(K.throws - 2)), wild = 0.6 + 1.6*u;
   const kinds = ['bounce', 'flat', 'high'];
   let kind = rnd() < K.bounce ? 'bounce' : rnd() < 0.5 ? 'flat' : 'high';   // mostly a Bounce Pass: a Flat Pass or a High Ball is the surprise
@@ -17023,6 +17035,7 @@ function circleSteps(T, dt, hold) {                       // the steps a flight 
   return n;
 }
 function circlePlan(C) {                                   // the round's five CPU passes, a grade and a hold each, as it starts: the ball's lap is the one the one fixed hold made, step for step
+  sduelDeal('round' + C.round);                             // a Skills Duel: the round's passes are the other player's too (src/duel.js)
   const K = DRILL_CIRCLE, n = K.n, k = C.round - 1, dt = STEP*drillRate(), men = C.men;
   const fly = (i, g) => { const a = men[i], b = circleSpot((i + 1) % n, C.R); return circleSteps(Math.max(0.12, hyp(b.x - a.x, b.y - a.y)/(g ? circleSpeed(g) : K.cpuPass)), dt); };
   const first = fly(0, 'Good');                            // your own pass to the first man (circleGo)
@@ -17297,6 +17310,7 @@ function tackleVerdict(T) {                                // the rep in a word 
   return T.good ? { word:'Great Tackle', why:'' } : bad ? { word:bad.word, why:TACKLE_WHY[bad.word] || '' } : { word:'Try Again', why:'' };
 }
 function tackleRep(K) {                                    // the next runner, jogging down a lane a few metres off yours
+  sduelDeal('rep' + (practice.tackle.rep + 1));             // a Skills Duel: the rep's runner is the other player's too (src/duel.js)
   const T = practice.tackle, side = rnd() < 0.5 ? -1 : 1, lane = K.at[1] + side*(K.lane[0] + rnd()*(K.lane[1] - K.lane[0]));
   T.rep++; T.lane = lane; T.stage = 'approach'; T.t = 0; T.marks = {}; T.fail = null; T.d = K.side; T.h = K.aim0; T.charge = 0; T.wasDown = false; T.sq = 0; T.down = 0; T.lungeT = 0; T.drift = rnd() < 0.5 ? -1 : 1; T.safe = -T.drift; T.pick = null;
   drillPlace(T.me, K.at[0], K.at[1], 1, 0);
@@ -17567,6 +17581,7 @@ function tackleChips(T) {                                  // the five elements,
    arrow has to allow for it: an unaimed run loses about a star. Stars by kicks made. */
 const DRILL_KICKS = { spots:[[100, 35, 0], [95, 27, 16], [92, 44, 19], [88, 24, 21], [85, 48, 22]], stars:[2, 3, 5] };
 function kickNext(K) {
+  sduelDeal('kick' + K.i);                                  // a Skills Duel: the kick's wind is the other player's too (src/duel.js)
   const [x, y, mph] = DRILL_KICKS.spots[K.i];
   M.wind = { ...M.wind, mph, a:(rnd() < 0.5 ? 1 : -1)*Math.PI/2 };   // always across the kick, so the arrow has to allow for it: a wind along the line would leave a kick needing no aim
   goalKick(0, x, y, 'conversion');
@@ -17610,6 +17625,7 @@ function driveShape(c, dt, eff) {                          // the Driving drill'
 }
 function driveGaugeBox(W, H) { const h = Math.max(100, H*0.34), w = h*0.62; return { x:W - w - 18, y:Math.max(72, H*0.2), w, h }; }   // top right, under Pause and above Push, clear of the packs, the scrum's hint card and the touch stick
 function driveNext(D) {
+  sduelDeal('scrum' + D.i);                                 // a Skills Duel: the scrum plays from the other player's draws too (src/duel.js)
   startScrum({ team:0, x:DRILL_DRIVE.at[0], y:DRILL_DRIVE.at[1] });
   if (M.cut && M.cut.kind === 'scrum') M.cut.base[1] *= DRILL_DRIVE.cpu[D.i];   // the other pack's strength for this scrum
 }
@@ -17729,6 +17745,7 @@ const DRILL_DEFEND = { limit:18, rounds:[
   { label:'Two Cover Defenders', run:[49, 33], support:[52, 40], beaten:[57, 33], cover:[[38, 25], [37, 42]], pace:2 },
 ] };
 function defendRestage(n) {
+  sduelDeal('round' + n);                                   // a Skills Duel: the round plays from the other player's draws too, a round played again included (src/duel.js)
   const D = practice.defend, r = DRILL_DEFEND.rounds[n - 1], run = D.cpu[0], sup = r.support ? D.cpu[1] : null, beaten = D.own[0], covers = D.own.slice(1, 1 + r.cover.length);
   M.players = [beaten, ...covers, run, ...(sup ? [sup] : [])];
   drillPlace(run, r.run[0], r.run[1]); if (sup) drillPlace(sup, r.support[0], r.support[1]);
@@ -17788,6 +17805,7 @@ const DRILL_GAP = { draw:6.5, lane:6, depth:2.5, trail:5, ahead:11, x:83, hold:7
   rounds:[{ att:2, rush:0.9, limit:22, label:'2 on 1' }, { att:3, rush:0.9, limit:24, label:'3 on 2' }, { att:4, rush:0.9, limit:26, label:'4 on 3' },
     { att:4, rush:1.15, pace:2, hold:7, limit:26, label:'4 on 3, Quicker' }, { att:5, rush:0.95, limit:30, label:'5 on 4' }] };
 function gapRestage(n) {
+  sduelDeal('round' + n);                                   // a Skills Duel: the round plays from the other player's draws too, a round played again included (src/duel.js)
   const G = practice.gap, K = DRILL_GAP, r = K.rounds[n - 1], y0 = 35 + (r.att - 1)*K.lane/2;   // the carrier nearest the camera, the line out up the screen
   G.lanes = G.own.slice(0, r.att); G.marks = G.cpu.slice(0, r.att - 1); G.y = G.lanes.map((p, k) => y0 - k*K.lane);
   M.players = G.lanes.concat(G.marks);
@@ -17893,7 +17911,8 @@ function tagLevers(mode, lv) {                             // a rep's levers: at
 }
 function tagRep(K) {
   const T = practice.tag, me = T.me, them = T.them;
-  T.rep++; T.stage = 'play'; T.t = 0; T.grab = 0; T.whiff = 0; T.lunge = null; T.rest = 0; T.dodged = false; T.stepT = 0; T.lost = null; T.lat = 0;
+  T.rep++; sduelDeal('rep' + T.rep);                       // a Skills Duel: the rep's start is the other player's too (src/duel.js)
+  T.stage = 'play'; T.t = 0; T.grab = 0; T.whiff = 0; T.lunge = null; T.rest = 0; T.dodged = false; T.stepT = 0; T.lost = null; T.lat = 0;
   T.lv = tagLevel(T.rep); T.Q = tagLevers(tagMode(T), T.lv);   // the rep's level and levers, set as it starts
   if (tagMode(T) === 'keep') {
     const Q = K.keep;
@@ -17999,7 +18018,8 @@ const BACK_WHY = {
 };
 function backRep() {
   const T = practice.back;
-  T.rep++; T.stage = 'run'; T.t = 0; T.d = DRILL_BACK.from; T.marks = {}; T.good = false; T.tapped = false; T.pick = null; T.placed = null;
+  T.rep++; sduelDeal('rep' + T.rep);                       // a Skills Duel: the rep's sides are the other player's too (src/duel.js)
+  T.stage = 'run'; T.t = 0; T.d = DRILL_BACK.from; T.marks = {}; T.good = false; T.tapped = false; T.pick = null; T.placed = null;
   T.safe = rnd() < 0.5 ? -1 : 1; T.team = rnd() < 0.5 ? -1 : 1;
   inputOf(0).aPressed = false;
 }
@@ -18188,6 +18208,10 @@ function drillStarsHtml(n) { let s = ''; for (let i = 0; i < 3; i++) s += `<i cl
    Career, or leaveLabel; Back or Escape on the card; Pause then Back to Career) restores the settings exactly as leaving does,
    shows the home screen, then calls onDone({ id, stars, success, skill, role? }) once. It reports the best finished run of the visit, so
    Try Again never costs what was won; a visit with no finished run reports quit: true and 0 stars.
+   A Skills Duel's turn (src/duel.js) is a caller's drill with opts.sduel ({ seed, role, eyebrow }): its draws come from the duel's seed
+   (sduelDeal), Pass Around the Circle plays the role drawn, there is no Watch How by itself, no Try Again and no Next Game, the result card's
+   one way on is Continue, and leaving before the end is Leave Duel, pressed twice. It writes nothing: no stars to the Locker, no drillSeen.
+   onDone hears the run's result with sduel: { stars, line, v } (sduelResult) added.
    ========================================================= */
 const PRACTICE_DRILLS = [                                   // tag and handling first; contact marks the games under Contact Games (U9 and Up), which the youngest never reach (practiceBarred), and adult the one an Adult's only
   { id:'tag', name:'Tag Chase', objective:'Keep Your Tags, Pull Theirs', limit:70 },
@@ -18235,6 +18259,7 @@ function practiceInstructions(id) {
 function practiceRestore() {
   if (!practice) return;
   if (practice.demo) demoClean();
+  sduelUndeal();                                            // a Skills Duel's turn draws from its own seed: the game's own draws again from here (src/duel.js)
   const snapshot = practice.settings;
   for (const key of Object.keys(settings)) delete settings[key];
   Object.assign(settings, snapshot);
@@ -18252,12 +18277,14 @@ const practiceBest = (a, b) => (!a ? b : !b ? a : b.stars >= a.stars ? b : a);  
 function practiceHandBack() {                              // a caller's drill ends: settings back as leaving puts them, the home screen up, then its onDone, once, with the visit's best finished run
   const p = practice, fn = p.opts.onDone;
   const res = p.best || practiceResult(p);
+  if (p.sduel && p.sduelRes && !res.quit) res.sduel = p.sduelRes;   // a Skills Duel's turn: its stars, its line and the measure that breaks a tie (src/duel.js)
   p.opts = null;
   practiceRestore(); exitMatch();
   fn(res);
 }
 function practiceLeave() { if (practice && practice.opts) { practiceHandBack(); return; } practiceRestore(); exitMatch(); }
-function practiceChoose() {                                // Back to Skill Games: the home, on Skill Games where every drill is picked, the drill just played in focus
+function practiceChoose(sure) {                            // Back to Skill Games: the home, on Skill Games where every drill is picked, the drill just played in focus. sure: the pause card asked already
+  if (practice && practice.sduel && !practice.done && !sure && !practiceLeaveArmed()) return;   // Leave Duel on the ready card, or Back: asked once more, so a stray press never ends a duel
   if (practice && practice.opts) { practiceHandBack(); return; }
   const id = practice && practice.id;
   practiceRestore();
@@ -18274,8 +18301,10 @@ function practiceStart(id, opts, noDemo) {                 // noDemo: Watch How 
   const kit = DRILL_KIT[id];
   const keep = opts && typeof opts.onDone === 'function' ? opts : null;
   practiceRestore(); releaseAll(); setTwo(false); lockLandscape(); ac();
-  const firstTime = !settings.drillSeen.includes(id) && !noDemo;   // Watch How plays the first time this device opens the drill, until it has really been seen (demoMark)
-  practice = { ...drill, tagOnly, ...(tagOnly && drill.tagCue ? { cue:drill.tagCue } : {}), opts:keep, best:null, settings:JSON.parse(JSON.stringify(settings)), elapsed:0, done:false, switched:false, completedPass:false, stars:0, won:false, space:false, cam:null, cueKey:'', role:null };
+  const turn = keep && keep.sduel ? keep.sduel : null;       // a Skills Duel's turn (src/duel.js)
+  const firstTime = !settings.drillSeen.includes(id) && !noDemo && !turn;   // Watch How plays the first time this device opens the drill, until it has really been seen (demoMark); never by itself in a duel, where it is a press away
+  practice = { ...drill, tagOnly, ...(tagOnly && drill.tagCue ? { cue:drill.tagCue } : {}), opts:keep, sduel:turn, best:null, settings:JSON.parse(JSON.stringify(settings)), elapsed:0, done:false, switched:false, completedPass:false, stars:0, won:false, space:false, cam:null, cueKey:'', role:null };
+  sduelDeal('setup');                                       // a duel's turn: the pitch, the sides and the first draws from its seed, the same for both players (src/duel.js)
   // Existing hints remain available; first-time tutorial cards and coach memory belong to normal matches.
   settings.tut = TUT_IDS.slice(); settings.coach = false;
   // Every game plays on Easy, its two sides at DRILL_SUMS whatever their clubs are rated. At Kids, Kicking (and Driving, which the Kids
@@ -18287,6 +18316,8 @@ function practiceStart(id, opts, noDemo) {                 // noDemo: Watch How 
   M.practice = id; M.phase = 'play'; M.set = null; M.cut = null; M.goal = null; M.kit = DV_KITS;
   const own = M.players.filter(p => p.team === 0), cpu = M.players.filter(p => p.team === 1);
   kit.setup(own, cpu);
+  const roles = drill.roles && !(turn && turn.role);         // Pass Around the Circle: Runner | Passer is the start, unless a duel drew the role
+  if (drill.roles && !roles) kit.role(turn.role);
   if (practice.cam) { M.cam.x = practice.cam.x; M.cam.y = practice.cam.y; }
   mode = 'match'; showScreen(null);
   $('hud').hidden = true; $('controls').hidden = false; $('b-pause').hidden = false;   // a drill shows its own bar, not the scorebug
@@ -18299,24 +18330,26 @@ function practiceStart(id, opts, noDemo) {                 // noDemo: Watch How 
   $('pr-icon').innerHTML = drillIconSvg(id);
   $('pr-result').textContent = drill.name; $('pr-feedback').textContent = practiceInstructions(id);
   $('pr-stars').hidden = true; $('pr-tip').hidden = true; $('pr-coach').hidden = !(drill.contact || (drill.tackles && !tagOnly));
-  $('pr-roles').hidden = !drill.roles; $('pr-retry').hidden = !!drill.roles;
-  $('pr-watch').hidden = false; $('pr-go').classList.toggle('one', !!drill.roles);
+  $('pr-roles').hidden = !roles; $('pr-retry').hidden = roles;
+  $('pr-watch').hidden = false; $('pr-go').classList.toggle('one', roles);
+  if (turn) $('pr-feedback').textContent = (drill.roles ? 'You Are the ' + (turn.role === 'passer' ? 'Passer' : 'Runner') + '. ' : '') + practiceInstructions(id);
   $('pr-retry').textContent = 'Play'; $('pr-next').hidden = true;
   practiceLeaveLabel();
   $('m-practice').hidden = false; $('controls').hidden = true; $('b-pause').hidden = true;
-  const first = drill.roles ? $('pr-runner') : $('pr-retry');
+  const first = roles ? $('pr-runner') : $('pr-retry');
   if (first.focus) first.focus();
   if (firstTime) demoStart();
 }
-const practiceBackText = () => (practice.opts ? (practice.opts.leaveLabel || 'Back to Career') : 'Back to Skill Games');   // the card's leave button and the pause card's
+const practiceBackText = () => (practice.sduel && practice.done ? 'Continue' : practice.opts ? (practice.opts.leaveLabel || 'Back to Career') : 'Back to Skill Games');   // the card's leave button and the pause card's; a duel's finished turn goes on to the next player
 function practiceLeaveLabel() {                            // Back to Skill Games on its own row, or beside Next Game; a caller's drill goes Back to Career unless it names its own
-  $('pr-eyebrow').textContent = practice.opts ? 'Training' : 'Skill Games';   // the place it came from: the home's Skill Games, or a caller's training (the career's Train)
-  $('pr-select').textContent = practiceBackText();
+  $('pr-eyebrow').textContent = practice.sduel ? practice.sduel.eyebrow : practice.opts ? 'Training' : 'Skill Games';   // the place it came from: the home's Skill Games, or a caller's training (the career's Train); a duel's turn, whose turn and which game
+  $('pr-select').textContent = practiceBackText(); practiceArmed = 0;
+  $('pr-select').classList.toggle('primary', !!(practice.sduel && practice.done));   // a duel's Continue: the one way on, so the yellow one
   $('pr-row').classList.toggle('one', !!$('pr-next').hidden);
 }
 function practiceGo() {                                    // the ready card's Start: the drill runs
   practice.ready = false; M.paused = false; releaseAll();
-  demoMark();                                              // started by hand: no demo on its next open
+  if (!practice.sduel) demoMark();                          // started by hand: no demo on its next open (a duel writes nothing)
   for (const inp of inputs) inp.aPressed = inp.bPressed = inp.cPressed = false;
   $('m-practice').hidden = true; $('controls').hidden = false; $('b-pause').hidden = false;
   $('practice-cue').hidden = !(practice.id === 'defend' || practice.id === 'pass');
@@ -18327,9 +18360,10 @@ function practiceFinish(won, feedback, stars) {
   if (practice.demo) { demoEnd(!!won); return; }           // Watch How records nothing: no stars, no best, no card
   stars = stars == null ? (won ? 3 : 0) : clamp(Math.round(stars), 0, 3);
   practice.ready = false; practice.done = true; practice.won = !!won; practice.stars = stars; M.paused = true;
-  lockerDrill(practice.id, stars);                         // three stars: Star Pupil (src/locker.js), saved when the drill is left
+  if (practice.sduel) practice.sduelRes = sduelResult(feedback, stars);   // a Skills Duel's turn: kept for the duel, and nothing for the Locker (src/duel.js)
+  else lockerDrill(practice.id, stars);                    // three stars: Star Pupil (src/locker.js), saved when the drill is left
   if (practice.opts) practice.best = practiceBest(practice.best, practiceResult(practice));   // taken now, while the run (its role included) is as shown
-  $('pr-retry').textContent = 'Try Again'; $('pr-retry').hidden = false; $('pr-roles').hidden = true;
+  $('pr-retry').textContent = 'Try Again'; $('pr-retry').hidden = !!practice.sduel; $('pr-roles').hidden = true;   // one go each in a duel
   $('pr-watch').hidden = true; $('pr-go').classList.add('one');
   $('pr-next').hidden = !!practice.opts;                   // a caller picks the next drill itself
   practiceLeaveLabel();
@@ -18340,7 +18374,8 @@ function practiceFinish(won, feedback, stars) {
   $('m-practice').hidden = false; $('practice-cue').hidden = true; $('drill-hud').hidden = true;
   $('controls').hidden = true; $('b-pause').hidden = true;
   releaseAll(); setFocus(null);
-  if ($('pr-retry').focus) $('pr-retry').focus();
+  const go = practice.sduel ? $('pr-select') : $('pr-retry');
+  if (go.focus) go.focus();
 }
 function practiceTick(dt) {
   if (!practice || practice.done || !M || M.paused) return;
@@ -18370,7 +18405,15 @@ $('pr-watch').addEventListener('click', () => { if (practice && practice.ready) 
 $('pr-next').addEventListener('click', () => practiceStart(practiceNextId(practice.id), practice.opts));
 $('pr-grown').addEventListener('click', () => { $('pr-games').hidden = true; $('pr-grownups').hidden = false; setFocus(null); const b = $('pr-grown-back'); if (b.focus) b.focus({ preventScroll:true }); $('pr-grownups').scrollTop = 0; });   // opens at its top (it scrolls inside the panel), with Back to Skill Games a key press away
 $('pr-grown-back').addEventListener('click', () => { $('pr-games').hidden = false; $('pr-grownups').hidden = true; setFocus(null); const b = $('pr-grown'); if (b.focus) b.focus(); });
-$('pr-select').addEventListener('click', practiceChoose);
+$('pr-select').addEventListener('click', () => practiceChoose());
+/* Leave Duel, before a duel's turn is done: the first press asks again (Tap Again to Leave), and the second counts once CONFIRM.gap has
+   passed, as the pause card's Leave does (src/ui-menus.js). practiceArmed: when it was asked, 0 for not. */
+let practiceArmed = 0;
+function practiceLeaveArmed() {
+  if (practiceArmed && !confirmSoon()) { practiceArmed = 0; return true; }
+  if (!practiceArmed) { practiceArmed = 1; confirmArm(); $('pr-select').textContent = (isDesk() ? 'Press Again to ' : 'Tap Again to ') + 'Leave'; }
+  return false;
+}
 /* =========================================================
    The Locker's screens: the home button, the Locker (Medals | Ball | Boots | Legends) and the full-time card's medal rows.
    Pictures and colours first: each feat has an icon, each medal a bronze, silver or gold pip, each ball and pair of boots is
@@ -18534,7 +18577,7 @@ function demoStart() {
 }
 function demoMark() {                                      // this device has seen this drill's demo. save() stands down in a drill, so the snapshot, the settings it puts back, is what is written
   const p = practice, s = p.settings;
-  if (s.drillSeen.includes(p.id)) return;
+  if (p.sduel || s.drillSeen.includes(p.id)) return;        // a Skills Duel writes nothing (src/duel.js)
   s.drillSeen = DRILL_IDS.filter(d => d === p.id || s.drillSeen.includes(d));
   saveWith(s);
 }
@@ -18807,6 +18850,210 @@ const DEMO_PILOT = {
     D.tap('a');
   },
 };
+/* =========================================================
+   Skills Duel (the owner, 2026-12-09, in place of the controllers' 2 Players he took off the home on 2026-11-09 as it "doesn't work for
+   mobile"): two players on one phone, turn about, in the Skill Games. Free on every tier: no storeGate, no lock.
+   - Way in: Skills Duel at the top right of the home's Skill Games step (b-duel). Its screen (s-duel) has three views: the setup (two
+     names, Player 1 and Player 2 unless typed, and Best of 3 | Best of 5), the pass screen before every turn (Pass to Alex, Tap to
+     Start), and the result card (each game's two scores and its winner, Rematch, Back to Skill Games).
+   - The games are drawn at random from the ones Skill Games shows this player (practiceBarred: no Contact Games for the youngest, no
+     Driving for a Junior), with no repeat in a duel. Pass Around the Circle's role is drawn with it, so both play the same one.
+   - Each game is played by both players on the same seed (duelDeal): the pitch, the sides and every draw the drill makes at the start
+     of each throw, rep, kick, scrum or round (training.js) come from it, so the throws, the runners, the lanes and the wind are the
+     same for both, whatever the other did. What a player does still moves the rest, as in any game (a tackle that lands, a hop off the
+     ball). Both play at the Difficulty the game is set to. Who goes first swaps each game, so neither always knows the score to beat.
+   - A game is won on its own result: stars first, then the game's own measure (duelResult: the time, the rounds, the points), and a true
+     tie is half a point each. Best of 3 or 5 ends once one player cannot be caught; level after all of them, one more random game decides.
+     A decider that is a true tie too leaves the duel shared.
+   - Kept apart: a duel's turn is a caller's drill (practiceStart's opts.duel), so it writes no stars, no Locker, no drillSeen, no career and
+     nothing of My Team. The one thing saved is settings.duel, the last two names and the length, as Start Duel is pressed.
+   ========================================================= */
+const SDUEL = { lens:[3, 5], nameMax:12, names:['Player 1', 'Player 2'] };
+let sduel = null;                                           // the duel under way: { names, len, games:[{ id, role, seed, first, res:[a, b], win }], g, turn, view }
+let sduelLen = 3;                                           // the setup's Best of
+/* A name as typed: letters, digits, an apostrophe, a hyphen and single spaces, twelve characters at most. Empty means the default. */
+function sduelName(v) { return Array.from(String(v == null ? '' : v).normalize('NFC').replace(/[^\p{L}\p{N}' -]/gu, '').replace(/\s+/g, ' ').trim()).slice(0, SDUEL.nameMax).join('').trim(); }
+/* ---------- the seed ---------- */
+function sduelStream(seed) {                                // mulberry32: one stream a seed, as the tools' SEED runs draw
+  let s = seed >>> 0;
+  return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; };
+}
+function sduelHash(seed, key) {                             // a game's seed and a moment's name ('setup', 'throw3', 'rep2') to that moment's own seed
+  let h = (seed ^ 0x811C9DC5) >>> 0;
+  for (const ch of String(key)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  return h;
+}
+/* A moment of a drill starts: in a duel's turn every draw from here comes from that moment's seed, so it plays out the same for both
+   players however the moments before it went. Outside a duel it does nothing, and the game draws exactly as before. */
+let sduelTap = null;                                       // the tools' window on a turn's draws (tools/duel.mjs): { moment:[draws] }, or null
+function sduelDeal(key) {
+  if (!practice || !practice.sduel) return;
+  const s = sduelStream(sduelHash(practice.sduel.seed, practice.id + ':' + key)), tap = sduelTap;
+  rnd = tap ? () => { const v = s(); (tap[key] = tap[key] || []).push(v); return v; } : s;
+}
+function sduelUndeal() { rnd = RND_BASE; }
+/* ---------- the draw and the score ---------- */
+const sduelPool = () => PRACTICE_DRILLS.filter(d => !practiceBarred(d.id)).map(d => d.id);   // the games Skill Games shows this player
+function sduelDraw(used, r = RND_BASE) {                    // a game not yet played in this duel, at random, with its role and its seed; null with none left
+  const left = sduelPool().filter(id => !used.includes(id));
+  if (!left.length) return null;
+  const id = left[Math.floor(r()*left.length)], d = PRACTICE_DRILLS.find(x => x.id === id);
+  return { id, role:d.roles ? (r() < 0.5 ? 'runner' : 'passer') : null, seed:Math.floor(r()*4294967296) >>> 0, res:[null, null], win:null };
+}
+/* The measure a game is won on after its stars, as a number where more is better, read off the run as it finished. */
+function sduelMeasure(p) {
+  const id = p.id;
+  if (id === 'egg') return p.egg.score;                    // points: a catch on the run scores double
+  if (id === 'circle') return p.circle.survived || 0;      // rounds
+  if (id === 'cones') return p.stars > 0 ? -Math.round(conesTime(p.cones)*10) : -1e9;   // the time to the tenth shown, quicker better; out of time, the least
+  if (id === 'pass') return p.gap.R.won;
+  if (id === 'defend') return p.defend.R.won;
+  if (id === 'kick') return p.kick.made;
+  if (id === 'tackle') return p.tackle.made;
+  if (id === 'scrum') return p.drive.won;
+  if (id === 'tag') return p.tag.won;
+  if (id === 'back') return p.back.made;
+  return 0;
+}
+function sduelResult(line, stars) {                         // a finished turn as the duel keeps it (practiceFinish)
+  const p = practice;
+  return { stars, line:p.id === 'egg' ? line + ', ' + p.egg.score + ' Points' : line, v:sduelMeasure(p) };
+}
+function sduelBeat(a, b) {                                  // 0: the first wins, 1: the second, -1: a true tie
+  if (a.stars !== b.stars) return a.stars > b.stars ? 0 : 1;
+  if (a.v !== b.v) return a.v > b.v ? 0 : 1;
+  return -1;
+}
+function sduelPoints(D) {                                   // a game won is a point, a tie half each
+  const pts = [0, 0];
+  for (const g of D.games) if (g.win != null) { if (g.win < 0) { pts[0] += 0.5; pts[1] += 0.5; } else pts[g.win]++; }
+  return pts;
+}
+/* After a game: 'next' for another of the Best of, 'decider' for one more because it is level, or 'over'. */
+function sduelState(D) {
+  const played = D.games.filter(g => g.win != null).length, pts = sduelPoints(D), lead = Math.abs(pts[0] - pts[1]);
+  if (played < D.len) return lead > D.len - played ? 'over' : 'next';   // Best of: over once the one behind cannot catch up
+  if (lead || played > D.len) return 'over';              // a decider that is a true tie too: the duel is shared
+  return 'decider';                                        // level after all of them: one more
+}
+const sduelWinner = D => { const p = sduelPoints(D); return p[0] > p[1] ? 0 : p[1] > p[0] ? 1 : -1; };
+const sduelHalf = n => (n % 1 ? (n > 1 ? Math.floor(n) : '') + '½' : String(n));   // 1.5 as 1½
+const sduelScoreLine = D => { const p = sduelPoints(D); return D.names[0] + ' ' + sduelHalf(p[0]) + ' – ' + sduelHalf(p[1]) + ' ' + D.names[1]; };
+const sduelGameName = g => { const d = PRACTICE_DRILLS.find(x => x.id === g.id); return d.name + (g.role ? (g.role === 'passer' ? ', Passer' : ', Runner') : ''); };
+const sduelGameLabel = (D, i) => (i < D.len ? 'Game ' + (i + 1) + ' of ' + D.len : 'Decider');
+const sduelWho = (D, g, turn) => (g.first + turn) % 2;      // the player taking this turn of game g: the first of the game, then the other
+/* ---------- the flow ---------- */
+function sduelOpen() {                                      // Skills Duel on Skill Games: the setup, with the last duel's names and length
+  ac();
+  const last = settings.sduel;
+  sduel = null; sduelLen = last ? last.len : 3;
+  for (const i of [0, 1]) $('du-n' + i).value = last && last.names[i] !== SDUEL.names[i] ? last.names[i] : '';
+  sduelView('set');
+}
+function sduelBegin() {                                     // Start Duel: the names and length kept, and the first game drawn
+  const names = [0, 1].map(i => sduelName($('du-n' + i).value) || SDUEL.names[i]);
+  if (names[0] === names[1]) names[1] = names[1] + ' 2';   // two of a name: the second told apart
+  settings.sduel = { names, len:sduelLen }; save();          // the one thing a duel saves
+  sduelFresh(names, sduelLen);
+}
+function sduelFresh(names, len) {                           // a new duel: the first game drawn, its first turn waiting on the pass screen
+  sduel = { names, len, games:[], g:0, turn:0, view:'pass' };
+  sduelAdd(sduel);
+  sduelView('pass');
+}
+function sduelAdd(D) {                                      // the next game drawn; who goes first swaps each game
+  const g = sduelDraw(D.games.map(x => x.id));
+  if (!g) return false;
+  g.first = D.games.length % 2; D.games.push(g); D.g = D.games.length - 1; D.turn = 0;
+  return true;
+}
+function sduelTurn() {                                      // Tap to Start: this turn's game, on its ready card
+  const D = sduel; if (!D) return;
+  const g = D.games[D.g], who = sduelWho(D, g, D.turn);
+  practiceStart(g.id, { onDone:sduelTurnDone, leaveLabel:'Leave Duel', sduel:{ seed:g.seed, role:g.role, eyebrow:D.names[who] + ' · ' + sduelGameLabel(D, D.g) } });
+}
+function sduelTurnDone(res) {                               // a turn over: on to the other player, the next game, or the result
+  const D = sduel; if (!D) return;
+  if (res.quit || !res.sduel) { sduelLeave(); return; }      // Leave Duel, mid-turn
+  const g = D.games[D.g], who = sduelWho(D, g, D.turn);
+  g.res[who] = res.sduel;
+  if (D.turn === 0) { D.turn = 1; sduelView('pass'); return; }
+  g.win = sduelBeat(g.res[0], g.res[1]);
+  const st = sduelState(D);
+  if (st !== 'over' && sduelAdd(D)) { sduelView('pass'); return; }
+  D.view = 'end'; sduelView('end');
+}
+function sduelLeave() {                                     // Leave Duel or Back to Skill Games: the duel gone, Skill Games with Skills Duel in focus
+  sduel = null;
+  homeShow('drills', $('b-duel'));
+}
+function sduelRematch() { if (sduel) sduelFresh(sduel.names, sduel.len); }   // the same names and length, a new draw
+/* ---------- the screen ---------- */
+function sduelView(v) {
+  if (sduel) sduel.view = v;
+  const D = sduel, set = v === 'set', pass = v === 'pass', end = v === 'end';
+  $('du-set').hidden = !set; $('du-pass').hidden = !pass; $('du-end').hidden = !end;
+  $('du-back').hidden = end; $('du-back').textContent = set ? 'Back to Skill Games' : 'Leave Duel'; sduelArmed = 0;
+  if (set) {
+    $('du-eyebrow').textContent = 'Skill Games'; $('du-title').textContent = 'Skills Duel';
+    for (const n of SDUEL.lens) $('du-l' + n).setAttribute('aria-pressed', String(n === sduelLen));
+    $('du-note').textContent = 'One phone, passed between you. The games are drawn at random, and you both play the same version of each, at ' + ['Kids', 'Easy', 'Normal', 'Hard'][kidsSegIndex()] + '.';
+  }
+  if (pass) {
+    const g = D.games[D.g], who = sduelWho(D, g, D.turn), prev = D.g > 0 ? D.games[D.g - 1] : null;
+    $('du-eyebrow').textContent = sduelGameLabel(D, D.g); $('du-title').textContent = 'Skills Duel';
+    $('du-score').textContent = sduelScoreLine(D);
+    $('du-last').textContent = D.turn === 1 ? D.names[sduelWho(D, g, 0)] + ' Scored ' + sduelStars(g.res[sduelWho(D, g, 0)]) : prev ? sduelGameName(prev) + ': ' + sduelOutcome(D, prev) : '';
+    $('du-last').hidden = !$('du-last').textContent;
+    $('du-icon').innerHTML = drillIconSvg(g.id); $('du-game').textContent = sduelGameName(g);
+    $('du-who').textContent = 'Pass the Phone to ' + D.names[who];
+    $('du-start').textContent = D.names[who] + ': Tap to Start';
+  }
+  if (end) {
+    const w = sduelWinner(D);
+    $('du-eyebrow').textContent = 'Skills Duel · ' + sduelScoreLine(D);
+    $('du-title').textContent = w < 0 ? 'Shared Duel' : D.names[w] + ' Wins';
+    $('du-table').innerHTML = sduelTable(D);
+  }
+  showScreen('s-duel');
+  const f = DEFAULT_FOCUS['s-duel']();                    // never a name field: no phone keyboard comes up until a field is tapped
+  if (f && f.focus) f.focus({ preventScroll:true });
+}
+const sduelStars = r => r.stars + (r.stars === 1 ? ' Star, ' : ' Stars, ') + r.line;
+function sduelOutcome(D, g) { return g.win < 0 ? 'Shared' : D.names[g.win] + ' Won'; }
+function sduelTable(D) {                                    // the result card: a row a game, each player's stars and line, the winner's cell lit
+  const cell = (g, i) => { const r = g.res[i], cls = 'du-c' + (g.win === i ? ' win' : g.win < 0 ? ' tie' : '');
+    return `<span class="${cls}"><span class="du-st" role="img" aria-label="${r.stars + (r.stars === 1 ? ' Star' : ' Stars')}">${drillStarsHtml(r.stars)}</span><span class="du-ln">${esc(r.line)}</span></span>`; };
+  let h = `<span class="du-h">Game</span><span class="du-h">${esc(D.names[0])}</span><span class="du-h">${esc(D.names[1])}</span><span class="du-h">Winner</span>`;
+  D.games.forEach((g, i) => { if (g.win == null) return; h += `<span class="du-g">${i < D.len ? '' : '<b>Decider</b> '}${esc(sduelGameName(g))}</span>${cell(g, 0)}${cell(g, 1)}<span class="du-w">${esc(g.win < 0 ? 'Shared' : D.names[g.win])}</span>`; });
+  return h;
+}
+/* Leave Duel on the pass screen: the first press asks again, as the drill card's does (practiceLeaveArmed). */
+let sduelArmed = 0;
+function sduelBack() {
+  if (!sduel) { sduelLeave(); return; }
+  if (sduelArmed && !confirmSoon()) { sduelLeave(); return; }
+  if (!sduelArmed) { sduelArmed = 1; confirmArm(); $('du-back').textContent = (isDesk() ? 'Press Again to ' : 'Tap Again to ') + 'Leave'; }
+}
+DEFAULT_FOCUS['s-duel'] = () => (sduel && sduel.view === 'pass' ? $('du-start') : sduel && sduel.view === 'end' ? $('du-again') : $('du-go'));
+$('b-duel').addEventListener('click', sduelOpen);
+$('du-back').addEventListener('click', sduelBack);
+$('du-go').addEventListener('click', sduelBegin);
+$('du-start').addEventListener('click', sduelTurn);
+$('du-again').addEventListener('click', sduelRematch);
+$('du-done').addEventListener('click', sduelLeave);
+for (const n of SDUEL.lens) $('du-l' + n).addEventListener('click', () => { sduelLen = n; for (const k of SDUEL.lens) $('du-l' + k).setAttribute('aria-pressed', String(k === n)); });
+for (const i of [0, 1]) $('du-n' + i).addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.blur) e.target.blur(); });
+/* Escape is Back, as on the Skill Games step it came from: the one Back in view (Back to Skill Games on the setup and the result card,
+   Leave Duel on the pass screen, asking once more). In a name field it leaves the field first. */
+const sduelCovered = () => ['m-gate', 'm-minis', 'm-pause'].some(id => $(id).hidden === false) || [...document.querySelectorAll('.modal')].some(m => m.hidden === false);   // a card over it (the grown-up check, the store's) keeps its own Escape
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || $('s-duel').hidden !== false || sduelCovered()) return;
+  if (e.preventDefault) e.preventDefault();
+  const a = document.activeElement;
+  if (a && /^du-n[01]$/.test(a.id || '')) { if (a.blur) a.blur(); return; }
+  ($('du-end').hidden ? $('du-back') : $('du-done')).click();
+});
 /* =========================================================
    The profile: who is playing (the owner, 2026-11-11: "Profile setup for a new user? Allows them to create the avatar, gender
    (male/female/na), club and set age group (mini, junior, adult)"). Three answers and a look, kept on this device only, in the save's
@@ -20353,6 +20600,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   careerLife:{ LIFE:CAREER_LIFE, KEYS:CAREER_LIFE_KEYS, COL:CAREER_LIFE_COL, DILEMMAS:CAREER_DILEMMAS, PLANS:CAREER_DILEMMA_PLANS, fresh:careerLifeNew, clean:careerLifeClean, spirit:careerSpirit, morale:careerMorale, energy:careerEnergy, tired:careerLifeTired, plan:careerDilemmaPlan, dilemma:careerDilemma, key:careerDilemmaKey, choose:careerLifeChoose, pick:careerLifePick, train:careerLifeTrain, round:careerLifeRound, arm:careerLifeArm, hands:careerLifeHands, pass:careerLifePass, support:careerLifeSupport, chip:careerLifeChip, barsHtml:careerLifeBarsHtml, dilemmaHtml:careerDilemmaHtml, render:careerLifeRender, hash:careerLifeHash },
   traits:{ TRAITS, TRAIT, teamStars, teamTraitNames, careerTraitIds, arm:traitsArm, on:traitOn, call:traitCall, marks:traitMarks, kicker:traitKicker, band:traitBand, hash:traitHash, chips:careerTraitChips, doKick, penChoice, catchBall, updateBallAir, goalKick, steer },
   importer:{ levelFrom:importLevelFrom, level:importLevel, top:importTop, levelStep:importLevelStep, url:importUrl, parse:importParse, read:importRead, fetch:importRequest, fetchWith:importFetch, service:importService, cleanWeb:importClean, body:importBody, nav:importNav, SERVICE:IMPORT_SERVICE, WEB:IMPORT_WEB, serviceUrl:() => importServiceUrl, setService:u => { importServiceUrl = typeof u === 'string' && u ? u : IMPORT_SERVICE; }, doc:importDoc, fit:importFit, focusEl:importFocusEl, ABILITIES, name:importName, personal:importPersonal, short:importShort, same:importSame, sides:importSides, save:importSave, clean:cleanImportLeague, others:importOthers, teams:importTeams, shown:importShown, open:importOpen, go:importGo, run:importRun, alt:importAlt, render:importRender, state:() => importUi, league:() => importLeague, setLeague:v => { importLeague = v; }, http:importHttp, gate:importGate, setGate:f => { importGateHook = f; }, POOL:IMPORT_POOL, MAX_REQUESTS:IMPORT_MAX_REQUESTS, MAX_SIDES:IMPORT_MAX_SIDES, UA:IMPORT_UA, SOURCES:IMPORT_SOURCES, MSG:IMPORT_MSG },
+  sduel:{ SDUEL, state:() => sduel, open:sduelOpen, begin:sduelBegin, fresh:sduelFresh, turn:sduelTurn, leave:sduelLeave, rematch:sduelRematch, back:sduelBack, view:sduelView, pool:sduelPool, draw:sduelDraw, beat:sduelBeat, points:sduelPoints, state2:sduelState, winner:sduelWinner, who:sduelWho, name:sduelName, stream:sduelStream, hash:sduelHash, deal:sduelDeal, measure:sduelMeasure, half:sduelHalf, rnd:() => rnd, RND_BASE, len:() => sduelLen, tap:v => { sduelTap = v; } },   // the Skills Duel (src/duel.js)
   drills:{ DV, DV_VIEW, dvOn, dvTurn, dvCovered, dvCamera, PACE:DRILL_PACE, rate:drillRate, DEMO, demoStart, demoSkip, demoStop, demoLast:() => demoLast, DRILL_IDS, DRILLS:PRACTICE_DRILLS, KIT:DRILL_KIT, start:practiceStart, state:() => practice, result:practiceResult, starsOf:drillStarsOf, RUN:DRILL_RUN, EGG:DRILL_EGG, CIRCLE:DRILL_CIRCLE, CONES:DRILL_CONES, TACKLE:DRILL_TACKLE, KICKS:DRILL_KICKS, DRIVE:DRILL_DRIVE, ROUNDS:DRILL_ROUNDS, GAP:DRILL_GAP, DEFEND:DRILL_DEFEND, gapMark, gapRestage, defendRestage, TAG:DRILL_TAG, BACK:DRILL_BACK, COACH:PRACTICE_COACH, barred:practiceBarred, nextId:practiceNextId, groups:practiceGroups, tackleVerdict, tackleWhy:TACKLE_WHY, backVerdict, tagCanPull, tagLevel, tagLevers, drillName, drillMark, drillCanPull, practiceYoung, circleStartE, circleChestBox, driveGaugeBox, circleLap, circleRadius, circleRunAt, circleSpot, eggThrow, eggRing, tackleMeterBox, tackleRunScale, labels:drillLabels, hudSync:drillHudSync, icons:DRILL_ICONS },
   kids:{ KIDS, KIDS_SCALE, KIDS_ADAPT, KIDS_EASY, ready:kidsReady, tune:kidsTune, derby:kidsDerby, step:kidsStep, next:kidsNext, adapt:kidsAdapt, KIDS_WORDS, KIDS_GATE, KIDS_ASKS, kidsLevel, segIndex:kidsSegIndex, segSet:kidsSegSet, parentGate, minis:{ ask:minisAsk, open:() => minisCard, close:minisClose, on:minisOn }, gate:() => kidsGate, type:kidsGateType, del:kidsGateDelete, close:kidsGateClose, rest:() => kidsGateRest, wake:kidsGateWake, GATE_KEY:KIDS_GATE_KEY, relaunch:() => { kidsGateMiss = 0; kidsGateRests = 0; kidsGateRest = null; kidsGateLoad(); }, strike:kidsStrike, diffOf, catchBall, steerAim, startScrum, startLineout, kidsSwitch, kidsChase },
   native:{ on:nativeOn, plugin:nativePlugin, call:nativeCall, boot:nativeBoot, start:nativeStart, webOnly:nativeWebOnly, bars:nativeBars, saved:nativeSaved, mirror:nativeMirror, late:nativeLate, putBack:nativePutBack, isSave:nativeIsSave, buzz:nativeBuzz, back:nativeBack, state:() => nativeApp },
