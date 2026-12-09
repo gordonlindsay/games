@@ -1,4 +1,4 @@
-// Skills Duel (src/duel.js): the draw (random, no repeats, the youngest's games only), the same seed for both players of a game and the
+// Skills Duel (src/duel.js): its two ways in (Play's third tile, and a Skill Games card's 1 Player | 2 Players), the draw (random, no repeats, the youngest's games only), the same seed for both players of a game and the
 // same throws, runners, lanes and wind whatever either did, every game played twice the same way gives the same result, the scoring and
 // its tiebreaks, the decider, the flow through the pass screen and the result card, Leave Duel, nothing written but the two names and the
 // length, and free on every tier.
@@ -50,9 +50,11 @@ function turn(id, seed, bot, role = null) {
 const same = (a, ...others) => { let n = 0; for (const b of others) for (const k of Object.keys(a).filter(x => x in b)) { if (a[k] !== b[k]) return false; n++; } return n > 0; };   // every moment two players both reached drew the same, and there was one
 
 // ---- 1. the contract: the way in, the screen, the code's own rules
-ok(/<div class="hs-head" id="hs-head">[\s\S]*?<button class="btn hs-duel" id="b-duel" hidden>[\s\S]*?<span class="dc-name">Skills Duel<\/span><\/button>/.test(html), 'Skills Duel is a button in the home step\'s top bar, hidden until Skill Games shows it');
+ok(/<div class="hs-panel hp-match" id="hp-match" data-step="match" hidden>[\s\S]*?id="b-quick"[\s\S]*?id="b-comps"[\s\S]*?<button class="btn bx" id="b-duel">[\s\S]*?<span class="bx-name">Skills Duel<\/span><\/span><\/button>\s*<\/div>/.test(html) && !/hs-duel/.test(html), 'Skills Duel is Play\'s third tile, after Quick Match and Competitions, and no longer in Skill Games\' top bar');
+ok(/<span class="bx-name">Play<\/span>/.test(html) && /<h2 class="hs-title" id="hs-title">Play<\/h2>/.test(html), 'the home\'s Game is Play (the owner, 2026-12-09)');
+ok(/<div class="modal" id="m-players" hidden>[\s\S]*?<h3 id="mp-q">[\s\S]*?<button class="btn primary" id="mp-one">1 Player<\/button><button class="btn" id="mp-two">2 Players<\/button><\/div>\s*<button class="btn" id="mp-back" data-back>Back to Skill Games<\/button>/.test(html), 'a Skill Games card\'s question: 1 Player | 2 Players, and Back to Skill Games');
 ok(['du-back', 'du-n0', 'du-n1', 'du-l3', 'du-l5', 'du-go', 'du-start', 'du-again', 'du-done'].every(id => html.includes(`id="${id}"`)) && /<section class="screen" id="s-duel" hidden>/.test(html), 'its screen has the setup, the pass screen and the result card');
-ok(/id="du-l3" aria-pressed="true">Best of 3<\/button><button id="du-l5" aria-pressed="false">Best of 5</.test(html) && /placeholder="Player 1"/.test(html) && /placeholder="Player 2"/.test(html) && /id="du-go">Start Duel</.test(html) && /id="du-again">Rematch</.test(html) && /id="du-done" data-back>Back to Skill Games</.test(html), 'the setup: Player 1 and Player 2, Best of 3 | Best of 5, Start Duel; the result card: Rematch and Back to Skill Games');
+ok(/id="du-l3" aria-pressed="true">Best of 3<\/button><button id="du-l5" aria-pressed="false">Best of 5</.test(html) && /placeholder="Player 1"/.test(html) && /placeholder="Player 2"/.test(html) && /id="du-go">Start Duel</.test(html) && /id="du-again">Rematch</.test(html) && /id="du-done" data-back>Back to Play</.test(html), 'the setup: Player 1 and Player 2, Best of 3 | Best of 5, Start Duel; the result card: Rematch and Back to Play');
 const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 ok(!/\bstore(Gate|Has|Mark|Live)\b/.test(code), 'free: src/duel.js asks the store nothing');
 ok(!/\b(save|saveWith|lockerDrill|lockerFlush|careerTrain)\(/.test(src.replace(/settings\.sduel = \{ names, len:sduelLen \}; save\(\);/, '')), 'the one save in src/duel.js is Start Duel\'s, of the names and the length');
@@ -138,7 +140,7 @@ function play(plan) {                                       // every turn until 
     $('du-start').click();
     const st = P.state();
     ok(st && st.ready && !st.demo && st.sduel && st.sduel.seed === g.seed && st.id === g.id, 'Tap to Start opens the drawn game on its ready card, on the game\'s seed, with no Watch How by itself');
-    ok($('pr-eyebrow').textContent === name + ' · ' + (Dd.g < Dd.len ? 'Game ' + (Dd.g + 1) + ' of ' + Dd.len : 'Decider') && $('pr-select').textContent === 'Leave Duel', 'its card says whose turn and which game, and its way out is Leave Duel');
+    ok($('pr-eyebrow').textContent === name + ' · ' + (Dd.one ? '2 Players' : Dd.g < Dd.len ? 'Game ' + (Dd.g + 1) + ' of ' + Dd.len : 'Decider') && $('pr-select').textContent === 'Leave Duel', 'its card says whose turn and which game, and its way out is Leave Duel');
     $('pr-retry').click();
     const stars = plan(Dd.g, who); P.finish(stars > 0, 'Line ' + stars, stars);
     ok($('pr-retry').hidden && $('pr-next').hidden && $('pr-select').textContent === 'Continue' && $('pr-select').classList.contains('primary'), 'the result card: no Try Again, no Next Game, one way on, Continue');
@@ -147,11 +149,10 @@ function play(plan) {                                       // every turn until 
   }
   return log;
 }
-D.goHome(); T.home.open('drills');
-ok(!$('b-duel').hidden && T.home.step() === 'drills', 'Skill Games shows Skills Duel');
-$('pr-grown').click(); ok($('b-duel').hidden, 'For Grown-Ups puts it away with Back'); $('pr-grown-back').click(); ok(!$('b-duel').hidden, 'and Back to Skill Games brings it back');
+D.goHome(); T.home.open('match');
+ok(T.home.step() === 'match' && $('hs-title').textContent === 'Play' && $('hs-back').textContent === 'Back to Menu', 'Play\'s step, titled Play');
 $('b-duel').click();
-ok(!$('du-set').hidden && $('du-pass').hidden && $('du-end').hidden && $('du-back').textContent === 'Back to Skill Games' && $('du-n0').value === '' && S.len() === 3, 'Skills Duel opens its setup: Player 1, Player 2, Best of 3');
+ok(!$('du-set').hidden && $('du-pass').hidden && $('du-end').hidden && $('du-back').textContent === 'Back to Play' && $('du-eyebrow').textContent === 'Play' && $('du-title').textContent === 'Skills Duel' && !$('du-len').hidden && $('du-go').textContent === 'Start Duel' && $('du-n0').value === '' && S.len() === 3, 'Skills Duel opens its setup: Player 1, Player 2, Best of 3');
 ok(/at Normal\.$/.test($('du-note').textContent), 'the setup says the Difficulty both play at (' + $('du-note').textContent + ')');
 $('du-n0').value = 'Sam'; $('du-n1').value = '  Alex ';
 $('du-go').click();
@@ -178,37 +179,71 @@ ok(S.state().view === 'end' && S.state().games.length === 2 && $('du-title').tex
 // Leave Duel: on the pass screen and the ready card it asks twice; the pause card's Leave asks itself
 $('du-again').click();
 $('du-back').click(); ok(S.state() && /Again to Leave$/.test($('du-back').textContent), 'Leave Duel on the pass screen asks again');
-$('du-back').click(); ok(!S.state() && T.home.step() === 'drills', 'and the second press goes back to Skill Games, the duel gone');
-// Escape is Back: the setup's Back to Skill Games, Leave Duel on the pass screen (twice), the result card's Back to Skill Games, none under a card
+$('du-back').click(); ok(!S.state() && T.home.step() === 'match', 'and the second press goes back to Play, the duel gone');
+// Escape is Back: the setup's Back to Play, Leave Duel on the pass screen (twice), the result card's Back to Play, none under a card
 // (the harness's showScreen leaves s-duel alone, so each step shows it by hand; leaving shows the home)
 const esc = () => H.fireDoc('keydown', { key:'Escape', preventDefault(){} });
 const duelUp = () => { $('s-duel').hidden = false; $('s-home').hidden = true; };
-$('b-duel').click(); duelUp(); esc(); ok($('s-home').hidden === false && !S.state(), 'Escape on the setup is Back to Skill Games');
+$('b-duel').click(); duelUp(); esc(); ok($('s-home').hidden === false && !S.state(), 'Escape on the setup is Back to Play');
 $('b-duel').click(); $('du-go').click(); duelUp();
 esc(); ok(S.state() && $('s-home').hidden && /Again to Leave$/.test($('du-back').textContent), 'Escape on the pass screen asks Leave Duel again');
 esc(); ok(!S.state() && $('s-home').hidden === false, 'and a second Escape leaves the duel');
 $('b-duel').click(); duelUp(); $('m-pause').hidden = false; esc(); ok($('s-home').hidden, 'a card over it keeps Escape for itself'); $('m-pause').hidden = true;
-$('s-duel').hidden = true; D.goHome(); T.home.open('drills');
-D.goHome(); T.home.open('drills'); $('b-duel').click();
+$('s-duel').hidden = true; D.goHome(); T.home.open('match');
+D.goHome(); T.home.open('match'); $('b-duel').click();
 ok($('du-n0').value === 'Sam' && $('du-n1').value === 'Alex', 'the setup opens on the last duel\'s names');
 $('du-n0').value = ''; $('du-n1').value = ''; $('du-l5').click(); $('du-go').click();
 ok(S.state().names.join() === 'Player 1,Player 2' && S.state().len === 5, 'no names typed: Player 1 and Player 2; Best of 5 as picked');
 $('du-start').click();
 $('pr-select').click(); ok(P.state() && /Again to Leave$/.test($('pr-select').textContent), 'Leave Duel on the ready card asks again');
-T.navBack(0); ok(!P.state() && !S.state() && T.home.step() === 'drills', 'and Back a second time leaves the duel for Skill Games');
+T.navBack(0); ok(!P.state() && !S.state() && T.home.step() === 'match', 'and Back a second time leaves the duel for Play');
 $('b-duel').click(); $('du-go').click(); $('du-start').click(); $('pr-retry').click(); T.update(T.STEP);
 D.pause && D.pause(); if (!$('m-pause').hidden || P.state().ready === false) { $('pz-quit').click(); $('pz-quit').click(); }
 ok(!P.state() && !S.state(), 'Pause, then the pause card\'s Leave Duel (pressed twice there), leaves the duel too');
 ok(S.rnd() === S.RND_BASE, 'and the game draws its own again');
 
+// ---- 5b. Skill Games: a card asks 1 Player | 2 Players; 2 Players is a duel of that one game, one turn each (the owner, 2026-12-09)
+{
+  D.goHome(); T.home.open('drills'); const w0 = writes.length, lenWas = set.sduel ? set.sduel.len : 3;
+  $('pr-tag').click();
+  ok($('m-players').hidden === false && $('mp-q').textContent === 'Tag Chase' && !P.state() && !S.state(), 'Tag Chase\'s card asks first: Tag Chase, 1 Player | 2 Players, nothing started');
+  $('mp-back').click(); ok($('m-players').hidden && !P.state() && T.home.step() === 'drills', 'Back to Skill Games shuts it, nothing started');
+  $('pr-tag').click(); H.fireDoc('keydown', { key:'Escape', preventDefault(){} }); ok($('m-players').hidden === false, '(the card\'s own Escape is on the window, not the duel\'s)');
+  $('mp-back').click();
+  $('pr-tag').click(); $('mp-one').click();
+  ok($('m-players').hidden && P.state() && P.state().id === 'tag' && !P.state().sduel && !S.state(), '1 Player: Tag Chase as ever, no duel');
+  P.choose(); ok(!P.state() && T.home.step() === 'drills', 'and its Back to Skill Games as ever');
+  D.CONFIRM.gap = 500; $('pr-kick').click(); $('mp-one').click(); ok($('m-players').hidden === false && !P.state(), 'a double tap on a card opens the card, never the game too'); D.CONFIRM.gap = 0; $('mp-back').click();
+  $('pr-kick').click(); $('mp-two').click();
+  ok($('m-players').hidden && !S.state() && !$('du-set').hidden && $('du-len').hidden && $('du-eyebrow').textContent === '2 Players' && $('du-title').textContent === 'Kicking' && $('du-go').textContent === 'Start' && $('du-back').textContent === 'Back to Skill Games' && /One go each at the same version of Kicking, at Normal\.$/.test($('du-note').textContent), '2 Players: the setup for Kicking alone, no Best of, Start, Back to Skill Games');
+  $('du-n0').value = 'Sam'; $('du-n1').value = 'Alex'; $('du-go').click();
+  const O = S.state();
+  ok(O && O.one === 'kick' && O.games.length === 1 && O.games[0].id === 'kick' && $('du-eyebrow').textContent === '2 Players' && $('du-title').textContent === 'Kicking' && $('du-score').hidden && $('du-start').textContent === 'Sam: Tap to Start', 'Start: Kicking on its seed, Sam first, no score line');
+  ok(writes.length === w0 + 1 && JSON.stringify(JSON.parse(writes[writes.length - 1][1]).settings.sduel) === JSON.stringify({ names:['Sam', 'Alex'], len:lenWas }), 'it saves the names and keeps the last Best of (' + lenWas + ')');
+  const log = play((gi, who) => (who === 0 ? 1 : 2));
+  ok(log.length === 2 && log.every(l => l[0] === 'kick') && S.state().view === 'end' && $('du-title').textContent === 'Alex Wins' && $('du-eyebrow').textContent === '2 Players · Kicking' && $('du-done').textContent === 'Back to Skill Games', 'one turn each, then the result card: Alex Wins, 2 Players · Kicking, Back to Skill Games');
+  const seed1 = S.state().games[0].seed;
+  $('du-again').click(); ok(S.state().one === 'kick' && S.state().games.length === 1 && S.state().games[0].id === 'kick' && S.state().games[0].seed !== seed1 && S.state().view === 'pass', 'Rematch: Kicking again, on a new seed');
+  play(() => 2); ok($('du-title').textContent === 'A Tie' && S.state().games.length === 1, 'the same stars and the same measure: A Tie, and no decider');
+  $('du-done').click(); ok(!S.state() && T.home.step() === 'drills' && $('s-home').hidden === false, 'Back to Skill Games: the duel gone, Skill Games again');
+  $('pr-circle').click(); $('mp-two').click(); $('du-go').click(); ok(S.state().games[0].id === 'circle' && ['runner', 'passer'].includes(S.state().games[0].role), 'Pass Around the Circle\'s 2 Players: a role drawn, the same for both');
+  $('du-back').click(); $('du-back').click(); ok(!S.state() && T.home.step() === 'drills', 'Leave Duel there goes back to Skill Games');
+  // the youngest: a barred card asks nothing, as it started nothing before
+  const kidsWas = set.kids, diffWas = set.diff; set.kids = true; set.diff = 0;
+  $('pr-tackle').click(); ok($('m-players').hidden !== false && !P.state(), 'a game Skill Games bars this player asks nothing and starts nothing');
+  set.kids = kidsWas; set.diff = diffWas;
+  T.home.open('match'); $('b-duel').click(); ok(!$('du-len').hidden && $('du-title').textContent === 'Skills Duel' && $('du-back').textContent === 'Back to Play', 'Play\'s Skills Duel after it: Best of shown again, Back to Play');
+  $('du-back').click();
+}
+
 // ---- 6. free on every tier
 for (const [name, setUp] of [['the free tier', () => T.store.setTier('free')], ['the Full Game', () => T.store.setTier('full')]]) {
-  setUp(); D.goHome(); T.home.open('drills');
+  setUp(); D.goHome(); T.home.open('match');
   ok(!$('b-duel').classList.contains('locked') && !$('b-duel').hidden, name + ': Skills Duel shows with no lock');
   $('b-duel').click(); $('du-go').click();
   play(() => 1);
   ok(S.state() && S.state().view === 'end', name + ': a whole duel plays to its result card');
-  $('m-pause').hidden = true; duelUp(); esc(); ok(!S.state() && $('s-home').hidden === false, name + ': Escape on the result card is Back to Skill Games'); $('s-duel').hidden = true;
+  $('m-pause').hidden = true; duelUp(); esc(); ok(!S.state() && $('s-home').hidden === false, name + ': Escape on the result card is Back to Play'); $('s-duel').hidden = true;
 }
 T.store.setTier(null);
 

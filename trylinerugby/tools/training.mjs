@@ -526,7 +526,7 @@ P.choose(); ok(!$('pr-contact').hidden, 'at other levels the picker shows the gr
   const dup = Object.keys(seen).filter(k => seen[k] > 1);
   ok(!dup.length, 'no id on the page is used twice (' + dup.join() + ')');
   P.choose(); $('pr-home').click(); ok(!$('s-home').hidden && !P.state(), 'Back to Menu goes home, and starts nothing');
-  P.choose(); $('pr-back').click(); ok(P.state() && P.state().id === 'back' && $('s-home').hidden, 'the Ball Back card starts Ball Back, and does not go home'); P.leave();
+  P.choose(); $('pr-back').click(); $('mp-one').click(); ok(P.state() && P.state().id === 'back' && $('s-home').hidden, 'the Ball Back card, then 1 Player (src/duel.js), starts Ball Back, and does not go home'); P.leave();
 }
 
 /* ---------- the grown-ups' panel ---------- */

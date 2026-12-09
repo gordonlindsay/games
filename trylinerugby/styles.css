@@ -1925,12 +1925,14 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
    size it is measured against (cqi), so the longest word fits its card at every width. Before container units, the old viewport size. */
 .su-opts.su-lvl .btn.su-opt{container-type:inline-size}
 .su-lvl .su-word{font-size:clamp(13px,2.5vw,30px);font-size:min(30px,16cqi);white-space:nowrap}
-/* Skills Duel (src/duel.js): its button at the top right of Skill Games, and its screen: the setup, the pass screen and the result card,
-   each fitting 844x390, 667x375 and 568x320 with no scroll, every button 44px tall or more */
-.btn.hs-duel{width:auto;flex:none;margin-left:auto;min-height:44px;padding:3px 14px 3px 8px;display:flex;flex-direction:row;align-items:center;gap:8px;border-color:var(--flood)}
-.btn.hs-duel .dc-icon{width:32px;height:32px}
-.btn.hs-duel .dc-name{white-space:nowrap}
-.hs-head:has(#b-duel:not([hidden])) .app-tools{margin-left:0}   /* Offline Ready and the rest after it, at the right */
+/* Skills Duel (src/duel.js): its tile in Play, third beside Quick Match and Competitions (the owner, 2026-12-09), and its screen: the setup,
+   the pass screen and the result card, each fitting 844x390, 667x375 and 568x320 with no scroll, every button 44px tall or more. Three
+   tiles across: each name sized to its tile (cqi), so Competitions fits a third of 568 wide. */
+.hp-match{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hp-match .btn.bx{container-type:inline-size}
+.hp-match .bx-name{font-size:min(46px,15cqi)}
+.btn.bx > svg.bx-duel{stroke-width:2.6}
+.btn.bx > svg.bx-duel .acc{fill:var(--flood);stroke:none}
 .du{flex:1 0 auto;width:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:12px;min-height:0}
 .du-set,.du-pass,.du-end{flex:1 1 auto;display:flex;flex-direction:column;justify-content:safe center;gap:12px;min-height:0}
 .du-names{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -1981,5 +1983,4 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .du-w{font-size:12px}
   .du-pass,.du-end{padding:8px 12px}
   .du-st i{width:12px;height:12px}
-  .btn.hs-duel .dc-icon{width:26px;height:26px}
 }

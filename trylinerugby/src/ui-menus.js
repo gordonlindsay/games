@@ -150,19 +150,19 @@ else if (uprightPhone.addListener) uprightPhone.addListener(onOrientation);
    change to Game", and of My Team's buttons, "Put those within settings ... Maybe change settings to game settings and team management").
    Game carries a one-line note, Quick Match, or what a press there picks up while a championship or a cup is saved (Continue · Round 3 v
    Wimbledon); Career carries its own while a career is saved. My Team's box is one button, to Team and Settings' Team tab; with no club it
-   is My Team and Pick Your Club and nothing else. Game, Competitions, Skill Games and Team and Settings each open a step in the home's place
+   is My Team and Pick Your Club and nothing else. Play (Game until 2026-12-09), Competitions, Skill Games and Team and Settings each open a step in the home's place
    (HOME_STEPS), Back at its top left; Team and Settings has two tabs, Team | Game, in its top bar in place of the title. The focus and a
-   controller's first press land on Game, and the arrow keys move between the tiles as a controller's ring does. Two Player has no button
+   controller's first press land on Play, and the arrow keys move between the tiles as a controller's ring does. Two Player has no button
    here (the owner: "take out 2 player from the menu. doesn't work for mobile"): openJoin is its way in, kept with the mode. */
 const BOOL = { sound:1, hints:1, coach:1 };
 $('ver').textContent = 'Version ' + GAME_VERSION;              // small, at the foot of Team and Settings' Game tab (data.js)
 const HOME_STEPS = {                                         // each step: its title, its Back's words, the box it opened from, and the step Back goes to
-  match:{ title:'Game', back:'Back to Menu', from:'b-match' },
-  champ:{ title:'Competitions', back:'Back to Game', from:'b-comps', up:'match' },
+  match:{ title:'Play', back:'Back to Menu', from:'b-match' },   // the owner, 2026-12-09: "Game should be "play"" (the tile, its step and Competitions' Back; Team and Settings' Game tab is another thing and keeps its name)
+  champ:{ title:'Competitions', back:'Back to Play', from:'b-comps', up:'match' },
   drills:{ title:'Skill Games', back:'Back to Menu', from:'b-drills' },
   settings:{ title:'Team and Settings', back:'Back to Menu', from:'b-set' },
 };
-const HOME_STEP_IDS = { match:/^b-(gcont|quick|comps)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$|b-duel$)/, settings:/^(b-grown|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
+const HOME_STEP_IDS = { match:/^b-(gcont|quick|comps|duel)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
 const HOME_TAB_IDS = /^(b-my|b-import|b-locker|b-cabinet)$/;   // Team and Settings' Team tab's buttons by id (the rest of the step is its Game tab)
 let homeStep = null;                                         // the step on show (a HOME_STEPS key), or null for the four tiles
 let homeTab = 'game';                                        // Team and Settings' tab on show: 'team' (My Team's box opens it) or 'game' (the tile opens it)
@@ -208,7 +208,6 @@ function homeStepDraw() {
   for (const [b, tab] of [[$('ts-tab-team'), 'team'], [$('ts-tab-game'), 'game']]) { const on = tab === homeTab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
   if (st) { $('hs-title').textContent = st.title; $('hs-back').textContent = st.back; }
   $('hs-back').hidden = k === 'drills' && !$('pr-grownups').hidden;
-  $('b-duel').hidden = k !== 'drills' || !$('pr-grownups').hidden;   // Skills Duel: Skill Games' own, at its top right, put away with Back while For Grown-Ups is open (src/duel.js)
   const tools = $('app-tools'), at = $(k ? 'hs-head' : 'home-mark');   // Offline Ready, Install Game and Updating: beside the wordmark, or at a step's top right, so they show wherever the home is
   if (at && typeof at.appendChild === 'function' && tools.parentNode && tools.parentNode !== at) at.appendChild(tools);
 }
@@ -225,7 +224,7 @@ const homeLive = b => !!b && !b.hidden && !b.disabled && !(b.closest && b.closes
 function homeFirst() {
   if (!homeStep) return $('b-match');
   const p = homePanel(homeStep), all = sel => (p && p.querySelectorAll ? [...p.querySelectorAll(sel)] : []);
-  if (homeStep === 'match' && homeLive($('b-gcont'))) return $('b-gcont');   // Game: Continue Championship on top while one is saved
+  if (homeStep === 'match' && homeLive($('b-gcont'))) return $('b-gcont');   // Play: Continue Championship on top while one is saved
   return (homeStep === 'champ' ? all('.btn').find(homeLive) : null)   // Competitions: Continue Championship, or the tier's first competition, before the tiers
     || all('.btn, .seg button').find(homeLive) || $('hs-back');
 }
@@ -273,7 +272,7 @@ function homeTabPick(tab) {
   homeTab = tab; renderHome(); homeFit();
   homeFocus(b, ring);
 }
-/* Back: Competitions to Game, any other step to the four tiles, the focus on what opened it (Team and Settings' Team tab: My Team's box). */
+/* Back: Competitions to Play, any other step to the four tiles, the focus on what opened it (Team and Settings' Team tab: My Team's box). */
 function homeBack() {
   const st = HOME_STEPS[homeStep]; if (!st) return;
   if (st.up) { homeOpen(st.up, $(st.from)); return; }
@@ -283,8 +282,8 @@ function homeBack() {
 }
 /* The home on a step (Competitions, after New Championship or a cup put away), or on the four tiles. */
 function homeShow(k, focus) { goHome(focus); if (HOME_STEPS[k] && homeStep !== k) homeOpen(k, focus); }
-/* Game: its step, Quick Match | Competitions. While a championship or a cup is saved (Game's note says Continue), Continue Championship
-   on top of it, across the row, as Competitions has it (champHome), and the focus on it: picking it up is one press from the step Game
+/* Play: its step, Quick Match | Competitions | Skills Duel (src/duel.js). While a championship or a cup is saved (Play's note says Continue), Continue Championship
+   on top of it, across the row, as Competitions has it (champHome), and the focus on it: picking it up is one press from the step Play
    opens, and Quick Match is still there. */
 $('b-match').addEventListener('click', () => { ac(); homeOpen('match'); });
 $('b-gcont').addEventListener('click', () => $('b-champ').click());   // Competitions' own Continue: its lock, the cup's or the championship's hub
@@ -292,8 +291,8 @@ $('b-comps').addEventListener('click', () => { ac(); homeOpen('champ'); });   //
 $('b-drills').addEventListener('click', () => { ac(); homeOpen('drills'); });
 $('b-set').addEventListener('click', () => { ac(); homeOpen('settings', null, 'game'); });   // the tile: the Game tab, the settings one press away as before
 $('hs-back').addEventListener('click', () => homeBack());
-$('pr-grown').addEventListener('click', () => { $('hs-back').hidden = true; $('b-duel').hidden = true; });          // For Grown-Ups: its own Back to Skill Games (practice.js)
-$('pr-grown-back').addEventListener('click', () => { $('hs-back').hidden = false; $('b-duel').hidden = false; });
+$('pr-grown').addEventListener('click', () => { $('hs-back').hidden = true; });          // For Grown-Ups: its own Back to Skill Games (practice.js)
+$('pr-grown-back').addEventListener('click', () => { $('hs-back').hidden = false; });
 $('ts-tab-team').addEventListener('click', () => { ac(); homeTabPick('team'); });
 $('ts-tab-game').addEventListener('click', () => { ac(); homeTabPick('game'); });
 /* My Team's box: one button, to Team and Settings' Team tab (a press or Enter or Space on it, its role a button's). With no club it is not a
@@ -321,7 +320,7 @@ function homeNavPick(from, dx, dy, cands) {
   const main = $('home-main'), side = $('home-side'), r = el => el.getBoundingClientRect(), mid = (el, k) => { const q = r(el); return k === 'x' ? q.left + q.width/2 : q.top + q.height/2; };
   if (homeStep) {
     const back = $('hs-back'), p = homePanel(homeStep), inside = cands.filter(el => p.contains(el)), top = Math.min(...inside.map(el => r(el).top));
-    const tabs = homeStep === 'settings' ? [$('ts-tab-team'), $('ts-tab-game')].filter(el => cands.includes(el)) : homeStep === 'drills' ? [$('b-duel')].filter(el => cands.includes(el)) : [], head = [back, ...tabs].filter(el => cands.includes(el));   // Skill Games: Back and Skills Duel along its top
+    const tabs = homeStep === 'settings' ? [$('ts-tab-team'), $('ts-tab-game')].filter(el => cands.includes(el)) : [], head = [back, ...tabs].filter(el => cands.includes(el));
     if (head.includes(from) && dx && !dy) { const i = head.indexOf(from) + dx; return head[i] || null; }   // along the top bar: Back, Team, Game
     if (head.includes(from) && !dx && dy > 0) {                     // Down from the top bar: the step's first row, never past it
       const row = inside.filter(el => r(el).top - top < 4).sort((a, b) => Math.abs(mid(a, 'x') - mid(from, 'x')) - Math.abs(mid(b, 'x') - mid(from, 'x')));
@@ -329,7 +328,6 @@ function homeNavPick(from, dx, dy, cands) {
     }
     if (head.includes(from) && !dx && dy < 0) return null;
     if (!head.includes(from) && !dx && dy < 0 && inside.includes(from) && r(from).top - top < 4) {   // Up from the step's first row: Back, or the tab on show
-      if (homeStep === 'drills' && head.length > 1) return head.slice().sort((a, b) => Math.abs(mid(a, 'x') - mid(from, 'x')) - Math.abs(mid(b, 'x') - mid(from, 'x')))[0];   // Skill Games: Back or Skills Duel, whichever is nearer across
       const tab = tabs.find(el => el.getAttribute('aria-selected') === 'true');
       return tab || (cands.includes(back) ? back : null);
     }
@@ -345,7 +343,7 @@ function homeNavPick(from, dx, dy, cands) {
     }
     if (homeStep === 'settings' && homeTab === 'team' && dx && !dy && inside.includes(from)) return null;   // the Team tab's rows: one control a row
     if (homeStep === 'match' && from === $('b-gcont') && !dx && dy > 0 && cands.includes($('b-quick'))) return $('b-quick');   // Game's Continue across the top: Down on Quick Match, the first half, at any width
-    if (homeStep === 'match' && (from === $('b-quick') || from === $('b-comps')) && !dx && dy < 0 && cands.includes($('b-gcont'))) return $('b-gcont');   // and Up from either half on it, never past it to Back
+    if (homeStep === 'match' && (from === $('b-quick') || from === $('b-comps') || from === $('b-duel')) && !dx && dy < 0 && cands.includes($('b-gcont'))) return $('b-gcont');   // and Up from any of the three on it, never past it to Back
     return undefined;
   }
   if (side.contains(from) && dy && !dx) return null;               // My Team's column holds one button: Up and Down go nowhere
@@ -437,7 +435,7 @@ function homeNoteSet(el, fix, plain) {
 function homeGame() {
   const ch = !!cup || !!(champ && champ.teams && champ.teams[champ.user]), n = $('game-note');
   homeNoteSet(n, ch ? homeContinueLine('champ').split(' · ').slice(1).join(' · ') : null, 'Quick Match');
-  homeSay($('b-match'), 'Label', 'Game, ' + n.textContent);
+  homeSay($('b-match'), 'Label', 'Play, ' + n.textContent);
 }
 
 /* My Team: your club and your country, picked on the team screen (openTeams('my')) and kept as settings.myClub and myNat. A club is any side

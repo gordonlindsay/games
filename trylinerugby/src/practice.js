@@ -187,7 +187,7 @@ function practiceTick(dt) {
   }
   if (practice && !practice.done) drillHudSync();
 }
-for (const d of PRACTICE_DRILLS) { $('pr-' + d.id).addEventListener('click', () => practiceStart(d.id)); $('pi-' + d.id).innerHTML = drillIconSvg(d.id); }
+for (const d of PRACTICE_DRILLS) { $('pr-' + d.id).addEventListener('click', () => sduelAsk(d.id)); $('pi-' + d.id).innerHTML = drillIconSvg(d.id); }   // a card asks 1 Player | 2 Players first (src/duel.js)
 $('pr-retry').addEventListener('click', () => {
   if (!practice) return;
   if (!practice.ready) { const best = practice.best; practiceStart(practice.id, practice.opts); if (practice && practice.opts) practice.best = best; return; }   // a caller keeps the best run so far
