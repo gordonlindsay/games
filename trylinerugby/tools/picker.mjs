@@ -646,6 +646,97 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   D.goHome(); fresh();
 }
 
+// 7f. The free tier's teams (the owner, 2026-12-09; storeTeamFree, src/store.js): Quick Match plays your own club, the other clubs in its
+// league and the category's twelve nations, on both sides; with no club, the Premiership. Every other side keeps its lock and opens the
+// Unlock card (All Teams), as a Legend does. Changing My Team is free and moves the league. Paid tiers and the web on 'full' as before.
+{
+  const keys = () => [...S.freeKeys()].sort().join(), ids = l => X.ALL_TEAMS.filter(t => t.league === l).map(t => t.id).sort().join();
+  const free = (id, cat = 'men') => S.teamFree(by(id), cat), card = s => $('t-side' + s).innerHTML;   // the stub DOM keeps markup as text: the lock's mark on the card (storeMark draws it, tools/picker.mjs's browser part sees it)
+  const onTeam = (s, id) => { const L = view(s).ladder, gi = L.findIndex(g => !['fav', 'recent'].includes(g.hemi) && g.teams.some(t => t.id === id)); P.group(s, gi - view(s).gi); P.step(s, view(s).group.teams.findIndex(t => t.id === id) - view(s).i); return shown(s); };
+  const lockedCard = s => /<button class="team pk-pick" data-act="pick" data-teams="1"/.test(card(s));
+  const unlockAll = () => S.ui().mode === 'unlock' && S.ui().feature === 'teams' && !$('m-store').hidden && $('st-title').textContent === 'All Teams';
+  const RSC = by('FAR').league;
+  // the free set
+  fresh(); S.setTier('free'); S.setBought([]);
+  ok(S.FULL_HAS.includes('teams') && !S.has('teams') && S.FREE_LEAGUE === 'English Premiership', 'All Teams is in the Full Game; the free tier has it not');
+  ok(keys() === ids(RSC) && free('FAR') && free('WIM') && free('WRA'), `Farnham's: Farnham and every club of ${RSC} (${S.freeKeys().size})`);
+  ok(X.natList('men').every(t => S.teamFree(t, 'men')) && X.natList('women').every(t => S.teamFree(t, 'women')), 'the twelve nations of each category');
+  ok(!free('BTH') && !free('TLS') && !free('DUB') && !free('GUI') && !free('AYR'), 'every other club is not: Bath, Toulouse, Dublin, Guildford (Surrey, another league), Ayr');
+  st.myClub = null; S.setBought([]);
+  ok(D.settings().myClub === null && keys() === ids('English Premiership') && free('BTH') && !free('FAR'), 'no club picked: England\'s Premiership stands in, and Farnham is not free');
+  st.myClub = 'BTH';
+  ok(keys() === ids('English Premiership') && free('BTH') && free('NTH') && !free('FAR'), 'Bath as My Team: Bath and the Premiership');
+  st.myClub = 'AYR';
+  ok(keys() === X.TEAM_LISTS.find(l => l.key === 'sco').teams.filter(t => !t.league).map(t => t.id).sort().join() && free('AYR') && free('MLR') && !free('EDI'), 'a club with no league line (Ayr): the sides of its list and country with none either (Scotland\'s Premiership), not the URC\'s Edinburgh');
+  st.myClub = 'QUI';
+  ok(keys() === 'QUI' && free('QUI'), 'Quins, the one side of Surrey with no line: itself, so My Team\'s club is never locked');
+  X.custom().push(X.cleanTeam({ name:'Herons', key:'myhe' }, 0)); st.myClub = 'myhe';
+  const he = X.custom()[0];
+  ok(S.teamFree(he, 'men') && keys() === ['myhe', ...ids('English Premiership').split(',')].sort().join(), 'a team you made as My Team: itself, and the Premiership (it has no league)');
+  st.myClub = 'FAR';
+  ok(!S.teamFree(he, 'men'), 'a made team that is not My Team: locked, as Create Team is');
+  X.custom().length = 0;
+  T.importer.setLeague({ teams:[{ key:'lg-BRN', id:'BRN', name:'Bourne', kit:'#112233', trim:'#445566', pace:3, power:3, handling:3, kicking:3, stamina:3 }, { key:'lg-ALV', id:'ALV', name:'Aldervale', kit:'#223344', trim:'#556677', pace:3, power:3, handling:3, kicking:3, stamina:3 }] });
+  st.myClub = 'lg-BRN';
+  ok(keys() === 'lg-ALV,lg-BRN', 'a club of My League (imported) as My Team: My League');
+  T.importer.setLeague(null); st.myClub = 'FAR';
+  ok(['FAR', 'BTH', 'TLS'].every(id => free(id, 'minis')), 'Minis: every side, as before (minis rugby has no leagues)');
+  // the team screen: both sides
+  D.openTeams('quick');
+  ok(shown(0).id === 'FAR' && !lockedCard(0) && !/data-teams/.test(card(0)) && shown(1).league === RSC && !lockedCard(1), `Quick Match opens on Farnham and a rival (${shown(1).name}), neither locked`);
+  onTeam(0, 'BTH');
+  ok(shown(0).id === 'BTH' && lockedCard(0) && $('t-go').classList.contains('locked') && P.primary() === 'Pick Bath', 'Your Team on Bath: the lock on its card and on Pick Bath');
+  ok(P.paid(shown(0)) && !P.paid(by('FAR')) && !P.paid(by('ENG')), 'pickPaid: Bath, not Farnham or England');
+  P.go();
+  ok(unlockAll() && !P.state().sides[0].set && shown(0).id === 'BTH' && S.offers('teams').length === 0, 'its Pick: the Unlock card, All Teams, the side on Bath and not set (the web: Get the App, nothing sold)');
+  S.close(); onTeam(0, 'FAR'); P.set(0);
+  ok(P.state().sides[0].set && P.state().on === 1, 'Farnham set; on to the Opponent');
+  onTeam(1, 'TLS');
+  ok(shown(1).id === 'TLS' && lockedCard(1) && $('t-go').classList.contains('locked'), 'the Opponent on Toulouse: locked too');
+  ok(P.set(1) === false && unlockAll() && !P.state().sides[1].set, 'and the Opponent\'s Pick opens the Unlock card');
+  S.close(); onTeam(1, 'ENG');
+  ok(!lockedCard(1) && P.set(1) && P.ready() && !$('t-go').classList.contains('locked'), 'England, a nation: free, set, Kick Off unlocked');
+  onTeam(1, 'WIM'); P.set(1);
+  ok(P.ready() && !$('t-go').classList.contains('locked'), 'Wimbledon, in Farnham\'s league: free');
+  // the Filter: the same lock on its rows, and the same gate
+  P.filter(1, 'bath', { dev:'touch' });
+  const hit = P.filterState().hits.find(h => h.t.id === 'BTH');
+  ok(!!hit && /data-teams="1"/.test($('fl-res').innerHTML), 'the Filter\'s matches: Bath\'s row carries the lock\'s mark');
+  P.filterPick(hit.gi, hit.i);
+  ok(unlockAll() && shown(1).id === 'BTH' && !P.state().sides[1].set, 'picked from the Filter: the Unlock card, not set');
+  S.close();
+  // a last pick now locked: shown, locked, not set; never an error
+  D.goHome(); fresh(); S.setTier('free');
+  st.pick = [{ id:'BTH', cat:'men', g:'eng.premiership' }, { id:'FAR', cat:'men', g:'sur' }];
+  let threw = null; try { D.openTeams('quick'); } catch (e) { threw = e; }
+  ok(!threw && shown(0).id === 'BTH' && !P.state().sides[0].set && lockedCard(0) && P.state().sides[1].set && !P.ready(), 'a last pick now locked (Bath): shown on its card with the lock, not set, no error');
+  P.state().sides[0].set = true; D.renderTeams();
+  ok(P.ready() && $('t-go').classList.contains('locked') && P.kickOff() === false && unlockAll() && !(T.M && !T.M.demo && T.M.nat[0].id === 'BTH'), 'Kick Off itself, both sides set, asks for All Teams first, never the match');
+  S.close();
+  // changing My Team is free and moves the league with it
+  D.openTeams('my'); onTeam(0, 'BTH');
+  ok(shown(0).id === 'BTH' && !/data-teams/.test(card(0)), 'My Team\'s picker: Bath carries no lock');
+  P.go();
+  ok($('m-store').hidden && st.myClub === 'BTH', `picking Bath as My Team: no Unlock card, the club changed (${st.myClub})`);
+  D.goHome(); st.pick = [null, null]; D.openTeams('quick');
+  ok(shown(0).id === 'BTH' && !lockedCard(0) && free('NTH') && !free('FAR'), 'Quick Match now: Bath free, the Premiership with it, Farnham locked');
+  st.myClub = 'FAR'; D.goHome(); D.openTeams('quick');
+  ok(shown(0).id === 'FAR' && !lockedCard(0) && !free('BTH'), 'and back to Farnham: Farnham\'s league again');
+  // 2 Players is not limited
+  D.goHome(); D.openJoin(); D.openTeams('two'); onTeam(0, 'BTH');
+  ok(shown(0).id === 'BTH' && !/data-teams/.test(card(0)), '2 Players: Bath with no lock');
+  D.setTwo(false); D.goHome();
+  // paid tiers and the web as shipped: no change
+  for (const [what, set] of [['the web on full', () => { S.setTier(null); }], ['the app with the Full Game', () => { S.setTier(null); S.setNative(true); S.setBought(['tryline.full']); }], ['the app with a Super Fan unlock', () => { S.setNative(true); S.setBought(['tryline.fan.farnham']); }]]) {
+    fresh(); set(); D.openTeams('quick'); onTeam(0, 'BTH'); onTeam(1, 'TLS');
+    ok(S.has('teams') && free('TLS') && ![0, 1].some(s => /data-teams/.test(card(s))) && P.set(0) && P.set(1) && P.ready() && !$('t-go').classList.contains('locked'), `${what}: every side free, no lock anywhere, Bath v Toulouse set`);
+    D.goHome(); S.setNative(null); S.setBought([]);
+  }
+  S.setNative(true); S.setBought([]);
+  ok(S.offers('teams').map(o => o.id).join() === 'tryline.full', 'the app with nothing bought: All Teams offers the Full Game, nothing else');
+  S.setNative(null); S.setTier(null); fresh();
+}
+
 // 8. Nothing drawn at random; GAME_VERSION
 {
   fresh();
@@ -904,6 +995,52 @@ async function browserChecks() {
             return { bad, n };
           });
           ok(fit.bad.length === 0 && fit.n > 700, `${at}: every state fits with no scroll, both sides, the V, the primary and Back in view, every target 44px or more, no name or bar label cut; the Filter in every state of every mode (each column's every row, its marks on arrival for every group, the matches) in view with no page scroll, no label cut, every target 44px, the stars whole; the icon in the top bar of every mode, on nothing (${fit.n} states${fit.bad.length ? ': ' + fit.bad.slice(0, 6).join('; ') : ''})`);
+          // the free tier's teams (2026-12-09): every Quick Match side on both cards and in the Filter's matches, locked where it is not
+          // free; the screen still fits, every target 44px, and the lock clear of the name, the stars, every badge (My Team, Stronger
+          // Side, Form) and the shirt's overall
+          const free = await page.evaluate(() => {
+            const T = window.__tryline, P = T.picker, $ = id => document.getElementById(id), scr = $('s-teams'), bad = [];
+            const lockOf = el => { const a = getComputedStyle(el, '::after'); if (a.content === 'none' || a.position !== 'absolute') return null; const r = el.getBoundingClientRect(), w = parseFloat(a.width), h = parseFloat(a.height), top = r.top + parseFloat(a.top), right = r.right - parseFloat(a.right); return { left:right - w, right, top, bottom:top + h }; };
+            const box = el => { const g = document.createRange(); g.selectNodeContents(el); return [...g.getClientRects()].filter(q => q.width > 0); };
+            const on = (l, q) => Math.min(l.right, q.right) - Math.max(l.left, q.left) > 0.5 && Math.min(l.bottom, q.bottom) - Math.max(l.top, q.top) > 0.5;
+            const clear = (what, el, parts) => { const a = getComputedStyle(el, '::after'); if (a.content !== 'none' && a.position !== 'absolute') { if (a.display === 'none' || parseFloat(a.width) < 8 || el.scrollWidth > el.clientWidth + 0.5) bad.push(`${what}: the lock in the row's flow, hidden or pushing it wide`); return; }   // a wide column's row: the lock a flex item after the stars, never on them
+              const l = lockOf(el); if (!l) { bad.push(`${what}: locked but no lock drawn`); return; } for (const p of el.querySelectorAll(parts)) for (const q of p.matches('.ovr, .jw, .gap, .rstars') ? [p.getBoundingClientRect()] : box(p)) if (on(l, q)) { bad.push(`${what}: the lock on ${p.className || p.tagName} (${p.textContent.trim().slice(0, 24)})`); break; } };
+            let n = 0, locked = 0, open = 0;
+            T.store.setTier('free'); T.store.setBought([]); T.debug.settings().cat = 'men'; T.debug.settings().pick = [null, null];
+            T.locker.set(T.locker.fresh()); T.teams.custom().length = 0; T.importer.setLeague(null);
+            for (const club of ['FAR', null]) {
+              T.debug.settings().myClub = club; T.debug.openTeams('quick');
+              const G = P.view(0).ladder.length;
+              for (let g = 0; g < G; g++) {
+                const k = P.view(0).group.teams.length;
+                for (let i = 0; i < k; i++) {
+                  document.getAnimations().forEach(a => a.finish());
+                  if (scr.scrollHeight > scr.clientHeight + 0.5) bad.push(`free ${club} ${P.view(0).group.key} ${i}: scrolls`);
+                  for (const b of scr.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (r.width && !b.closest('[hidden]') && (r.height < 43.5 || r.width < 43.5)) bad.push(`free ${club} ${P.view(0).group.key} ${i}: ${b.textContent.trim() || b.className} under 44px`); }
+                  for (const s of [0, 1]) {
+                    const c = $('t-side' + s).querySelector('.pk-pick'), t = P.view(s).team, paid = P.paid(t);
+                    if (t.act) continue;   // Create Team and Add Your Team: their own locks (create, import)
+                    if (!!c.dataset.teams !== paid || c.classList.contains('locked') !== (paid || (!!t.legend && !T.store.has('legends')))) bad.push(`free ${club} ${t.name}: the lock's mark ${c.dataset.teams} against ${paid}`);
+                    if (paid) { locked++; clear(`free ${club} side ${s} ${t.name}`, c, '.tname, .pk-rate > *, .ovr'); } else open++;
+                  }
+                  n++; P.step(0, 1); P.step(1, 1);
+                }
+                P.group(0, 1); P.group(1, 1);
+              }
+            }
+            T.debug.settings().myClub = 'FAR'; T.debug.openTeams('quick');
+            for (const q of ['ba', 'a', 'Premiership', 'sale']) {
+              P.filter(0, q, { dev:'touch' });
+              for (const r of document.querySelectorAll('#fl-res .fl-t[data-teams]')) { if (!r.classList.contains('locked')) bad.push(`search ${q}: ${r.textContent} marked but not locked`); clear(`search ${q} ${r.textContent.trim().slice(0, 20)}`, r, '.fl-nm b, .fl-nm small, .fl-st, .jw'); locked++; }
+              P.filterShut();
+            }
+            P.filter(0, '', { dev:'touch' }); P.filterSel(0, 0); P.filterSel(1, 0); P.filterSel(2, 1);
+            for (const r of document.querySelectorAll('#fl-cols .fl-t[data-teams]')) { clear(`columns ${r.textContent.trim().slice(0, 20)}`, r, '.fl-nm b, .fl-st, .jw'); locked++; }
+            P.filterShut();
+            T.store.setTier(null); T.debug.goHome();
+            return { bad, n, locked, open };
+          });
+          ok(free.bad.length === 0 && free.n > 300 && free.locked > 300 && free.open > 50, `${at}: the free tier's teams: ${free.n} Quick Match states with Farnham and with no club, ${free.locked} sides and Filter rows locked and ${free.open} free, no scroll, every target 44px, every lock clear of the name, stars, badges and overall${free.bad.length ? ': ' + free.bad.slice(0, 6).join('; ') : ''}`);
           // the areas' names at this size, each place's form as measured (the owner, 2026-11-14; PICK_HEMI): a card where two sides share
           // the screen, Northern Hemi where its whole line fits on one line, else the area left off (.off: England · Local on the opening
           // screen), and only there; every card's line one line, so the head keeps its 44px and both sides' names stay level (the brief's
