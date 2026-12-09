@@ -39,7 +39,7 @@ The owner's wording (29 characters), 9 November 2026: "play as and support your 
 Play as your club. Support your club. For the love of the game. Free: Quick Match, every Skill Game and the Minis level. Unlock Championship and Career.
 ```
 
-Opens with the owner's line. 158 characters.
+Opens with the owner's line. 152 characters.
 
 ### Keywords (100 bytes, commas, no spaces)
 
