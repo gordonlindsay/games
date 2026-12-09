@@ -103,6 +103,25 @@ const club = id => X.ALL_TEAMS.find(t => t.id === id);
   fresh(); F.open(); F.answer('mini'); D.goHome(); ok(F.run() === null && shown() === 's-home' && !st.kids && st.cat === 'men', 'goHome during the setup (the app\'s late copy put back) ends it with nothing set');
 }
 
+// First launch can go straight from age selection to an ordinary one-player match.
+for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',false,0], ['adult','men',false,1], [null,'men',false,1]]) {
+  fresh(); F.open();
+  ok($('su-quick').hidden, 'Quick Match appears after the age question');
+  if (age) F.answer(age); else F.skip();
+  ok(!$('su-quick').hidden, 'Quick Match is available before gender or club selection');
+  const played = st.played;
+  $('su-quick').click(); $('su-quick').click();
+  ok(!F.run() && !$('hud').hidden && !T.M.demo && !T.M.two && !T.M.champ && !T.M.cup
+    && T.M.side[0].human && !T.M.side[1].human && st.played === played+1, 'a double tap starts one playable fixture');
+  ok(st.cat === cat && st.kids === kids && st.diff === diff && new Set(T.M.nat.map(t => t.id)).size === 2
+    && T.M.nat.every(t => !X.isNation(t) && !t.legend), 'the fixture uses free club sides and the age group’s level');
+  const profile = saved().profile || NONE;
+  ok(profile.age === age && profile.gender === null && profile.look === null && !st.myClub,
+    'only the chosen age is saved. Club, gender and appearance can be set later');
+  D.exitMatch(); X.load();
+  ok(shown() === 's-home' && !F.first() && !F.run() && F.get().age === age, 'leaving and restoring the save returns the player to Home');
+}
+
 // 3. The steps: Age Group, Gender, Club (the team screen in its one-side mode), Your Look; each with Skip and Back, Not Now on the first.
 {
   fresh(); F.open();

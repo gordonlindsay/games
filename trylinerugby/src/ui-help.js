@@ -264,6 +264,7 @@ function coachCut() {                                     // a duel or a place k
 }
 function coachPick() {
   const due = [];
+  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && isHuman(M.set.team)) due.push('ruck');   // once: coachTick still waits for a clear banner, and tipSeen keeps it to the first ruck
   if (M.phase === 'cut' && M.cut) { const id = coachCut(); if (id) due.push(id); }
   else if (M.phase === 'play' && !M.cut) for (const t of [0, 1]) if (isHuman(t)) due.push(...coachOpen(t));
   for (const id of COACH_IDS) if (due.includes(id) && !tipSeen(id)) return id;

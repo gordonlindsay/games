@@ -1,3 +1,16 @@
+function drawRuckBox() {                                  // the box and the pick-up spot, on the grass, for a human ruck
+  const job = ruckJob();
+  if (!job) return;
+  const lw = Math.max(0.16, 1.6/V.s);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(244,241,232,.8)'; ctx.lineWidth = lw; ctx.setLineDash([0.9, 0.55]);
+  ctx.beginPath(); ctx.moveTo(job.box[0][0], job.box[0][1]);
+  for (let i = 1; i < 4; i++) ctx.lineTo(job.box[i][0], job.box[i][1]);
+  ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+  const sp = job.spot; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(sp.x - 0.8, sp.y); ctx.lineTo(sp.x + 0.8, sp.y); ctx.moveTo(sp.x, sp.y - 0.8); ctx.lineTo(sp.x, sp.y + 0.8); ctx.stroke();
+  ctx.restore();
+}
 function render(dt) {
   if (!M) return;
   const d = V.dpr;
@@ -23,6 +36,7 @@ function render(dt) {
 
   ctx.setTransform(d*s, 0, 0, d*s, d*(V.W/2 - s*camX), d*(V.H/2 - s*camY));
   drawPitch();
+  drawRuckBox();
 
   ctx.setTransform(d, 0, 0, d, 0, 0);
   const r = Math.max(8, 0.95*s);
@@ -37,7 +51,7 @@ function render(dt) {
   for (const p of order) drawPlayer(p, r);
   if (M.career && !M.cut) careerMark(r);                   // a career match: your player's ring and the star on his back, or an arrow to him
   if (M.arcade) traitMarks(r);                             // a match you play: a gold star on each star player's shoulder (src/traits.js)
-  // A short cue only where a decision matters; free pass targets keep just their ring.
+  // A short cue only where a decision matters. A free shoulder man is named Free, and it stays when he is the target. Marked wins if a defender is on the man the ball is going to.
   // Suppress edge cues rather than detach a label from an off-screen player or cover the scorebug.
   const targetCue = (q, text, colour) => {
     const [x, y] = toS(q.x, q.y), cy = y - r*1.6 - 13;
@@ -69,8 +83,11 @@ function render(dt) {
       else ringAt(shown.to, shown.marked ? SUPPORT.tint : 'rgba(244,241,232,.95)', shown.marked ? 2.5 : 2, r*1.6, [4, 3]);
       if (shown.gold && shown.marked) ringAt(shown.to, SUPPORT.tint, 2, r*1.15, []);
       if (shown.marked) targetCue(shown.to, 'Marked', '#f1eee4');
+      else if (shown.free === shown.to) targetCue(shown.to, 'Free', '#f1eee4');
     }
+    if (shown.free && shown.free !== shown.to) targetCue(shown.free, 'Free', '#f1eee4');
   }
+  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Your pick-up', ringCol(M.set.team));
   // switch target, for a human without the ball: the dashed ring is the man Switch would take, drawn before the press
   for (const t of [0, 1]) {
     const ctrl = ctrls[t];

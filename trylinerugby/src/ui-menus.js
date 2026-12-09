@@ -1246,11 +1246,12 @@ function pickTag(s, t) {                                   // Stronger Side (the
   return '';
 }
 /* This week's Form on a side's card (src/results.js): a chip after My Team or Stronger Side, and on each bar the point gained in yellow or
-   lost in coral, its number beside the ability's name (+1.5 shows as +1 on one bar and +0.5 on another, as realSide plays it). The side as the category plays it (a club's Women or Minis side has none). The
+   lost in coral, its number beside the ability's name (+1.5 shows as +1 on one bar and +0.5 on another, as realSide plays it). The fixture adds the step. The side as the category plays it (a club's Women or Minis side has none). The
    overall, the stars, the star traits and Stronger Side stay on the side as it is. */
 /* The championship hub's next fixture: a side's name, with this week's Form under it when its next match will have one (the saved side
    as it is kept, which is what startMatch boosts). Without one, the name exactly as before. */
-const realHub = t => { const d = realDelta(t); return d ? `<span class="fx-nm"><span>${esc(t.name)}</span>${realChip(d)}</span>` : `<span>${esc(t.name)}</span>`; };
+const realStep = d => (d >= 1 ? 'they play a step up this week' : d <= -1 ? 'they play a step down this week' : '');
+const realHub = t => { const d = realDelta(t); return d ? `<span class="fx-nm"><span>${esc(t.name)}</span>${realChip(d)}${realStep(d) ? `<span class="fx-step">${esc(realStep(d))}</span>` : ''}</span>` : `<span>${esc(t.name)}</span>`; };
 const realChip = (d, at = '') => (d ? `<span class="gap form ${d > 0 ? 'up' : 'down'}${at}"><span aria-hidden="true">${esc(realForm(d))}</span><span class="sr">${esc(realFormSaid(d))}</span></span>` : '');
 function realCard(t, cat) {
   const side = !t || t.act ? null : cat ? catTeam(t, cat) : t, d = side ? realDelta(side) : 0;

@@ -367,6 +367,22 @@ begin('ruck control');
   const RP = C.RUCKPICK, RP0 = snap(RP);
   ok(RP.on === true && RP.ahead === 0.5 && RP.wide === 5 && RP.touch === 0.5 && RP.deep === 4 && RP.put === 0.35, `RUCKPICK ships on, ${RP.ahead}m back from the ruck line, ${RP.wide}m either side of the mark and ${RP.touch}m in from touch, the base ${RP.deep}m deep, a push undone up to ${RP.put}m`);
   ok(RP.wait === 1 && RP.waitLast === 3 && RP.round === 2.4 && RP.front === 2 && RP.inset === 0.15, `and the ball held for him at most ${RP.wait}s (${RP.waitLast}s when nobody else is behind the ball), round the ruck ${RP.round}m aside, aimed ${RP.inset}m inside the box`);
+  {
+    fresh(1); noJolt(); RUCK.pen = 0; M().diff.turnover = -1;
+    const kk = bind(FRONT, 'ai', 'wrap'), m2 = kk.own[1]; park(kk, m2);
+    ok(toRuck() && M().set.picker === m2, 'a picker on the mark can be the one who takes it');
+    const s = M().set, spot = C.playFrom(s.team, s.x, s.y, 'ruck'), d2 = dirOf(s.team);
+    m2.x = spot.x; m2.y = spot.y; m2.vx = m2.vy = 0; m2.fx = d2; m2.fy = 0;
+    const t0 = s.t; inp.jx = inp.jy = 0; T.update(STEP);
+    ok(s.square && t0 - s.t > STEP + 1e-4, `set and square shortens the ruck (${(t0 - s.t).toFixed(3)}s in a ${STEP}s step)`);
+    m2.x = s.x + d2*2; m2.vx = m2.vy = 0; s.square = false; s.fronted = 0;
+    const t1 = s.t; T.update(STEP);
+    ok((s.fronted || 0) > 0 && t1 - s.t < STEP * 0.5, `still in front of the ball, the ruck lengthens (${(t1 - s.t).toFixed(3)}s in a ${STEP}s step)`);
+    ok(C.ruckJob() && C.ruckJob().box.length === 4 && C.ruckJob().spot, 'the box and the pick-up spot are there to draw');
+    const text = []; globalThis.__ctxSpy = (name, args) => { if (name === 'fillText') text.push(args[0]); };
+    T.debug.view(844, 390); T.debug.render(0); globalThis.__ctxSpy = null;
+    ok(text.includes('Your pick-up'), 'Your pick-up stays on the picker for this ruck');
+  }
   const STRIDE = 0.25;   // the most a man moves in one step, a normal stride (maxSpeed*STEP, about 0.15m) and a little: a release that moves the carrier further is a jump
   // { past, aside, lastAside, timeAside, jump, maxPast, maxAside, passes, carrier, ring, waited } for the stick held at `stick` (forward unless
   // said) through the ruck, or null when no try stuck. timeAside: how far aside he was as the ruck's own time ran out; ring: the ring on him after
@@ -393,7 +409,7 @@ begin('ruck control');
   ok(h4 && h4.past <= -RP.ahead + 1e-9 && h4.aside <= RP.wide + 1e-9, `and it comes out at the base: ${h4 ? h4.past.toFixed(2) : '-'}m past the ruck line (at most -${RP.ahead}), ${h4 ? h4.aside.toFixed(2) : '-'}m aside (at most ${RP.wide})`);
   ok(h4 && h4.maxPast <= 0 && h4.maxAside <= RP.wide + 1e-9, `and never past the ruck line or wider than ${RP.wide}m while it is down (furthest ${h4 ? h4.maxPast.toFixed(2) : '-'}m past, ${h4 ? h4.maxAside.toFixed(2) : '-'}m aside)`);
   ok(h4 && h4.jump <= STRIDE, `and the release moves him a stride at most, never a jump (${h4 ? h4.jump.toFixed(2) : '-'}m)`);
-  // a picker standing outside the box runs into it whatever the stick says, and is inside before the ball comes out: the release never
+  // a picker standing outside the box runs to the stick's spot inside it, and is inside before the ball comes out: the release never
   // carries him there (1.10.1's first cut only cut the stick's outward pace, so he stood still out wide and the release jumped him in)
   const h6 = held(6.5, RUCK.t.normal);
   ok(h6 && h6.carrier && h6.lastAside <= RP.wide + 1e-9 && h6.past <= -RP.ahead + 1e-9 && h6.aside <= RP.wide + 1e-9 && h6.passes === 0, `a picker standing 6.5m wide, stick forward: he slides in to the box before the ball comes out (${h6 ? h6.lastAside.toFixed(2) : '-'}m aside the step before) and takes it ${h6 ? h6.aside.toFixed(2) : '-'}m aside, ${h6 ? h6.past.toFixed(2) : '-'}m past the line`);
@@ -1043,7 +1059,7 @@ begin('offload');
   ok((M().stats.offAtt || 0) === att0 + 1 && !M().contact, 'and the press offloads to him: the label and the press agree');
   k = bind({ ...FRONT, ctrl:'c' }, 'ai', 'wrap'); up5 = k.own[1]; const down6 = k.own[2];
   up5.x = k.c.x - 3; up5.y = k.c.y - 4; down6.x = k.c.x - 3; down6.y = k.c.y + 5.2;
-  inp.jy = 1; ok(C.offloadTarget(k) === down6, 'with both in range the stick picks the side'); inp.jy = -1; ok(C.offloadTarget(k) === up5, 'either way'); inp.jy = 0; ok(C.offloadTarget(k) === up5, 'and the nearest with the stick centred');
+  inp.jy = 1; ok(C.offloadTarget(k) === down6, 'with both in range the stick picks the side'); inp.jy = -1; ok(C.offloadTarget(k) === up5, 'either way'); inp.jy = 0; ok(C.offloadTarget(k) === down6, 'and the free shoulder man with the stick centred');
   k = bind({ ...FRONT, ctrl:'c' }, 'ai', 'wrap'); down13 = k.own[2]; down13.x = k.c.x - 5; down13.y = k.c.y + 12;
   inp.jy = 1; T.debug.updateHud();
   ok(!C.offloadTarget(k) && $('la').textContent === 'Pass' && $('btnA').classList.contains('idle'), 'with the only man on the stick\'s side 13m away and nobody else in range, A reads Pass and is dim');

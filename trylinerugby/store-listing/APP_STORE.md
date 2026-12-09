@@ -174,7 +174,7 @@ Unlock: Full Game (tryline.full) is a non-consumable in-app purchase. Career, Ch
 
 Grown-up check: purchases, Restore Purchases and the privacy and support links first ask a multiplication written out in words, always with a three-figure answer (for example "What is seventeen times six?", 102). Tap the three figures; the answer is checked as the third goes in. Two wrong answers in a row make it wait before the next try.
 
-On first launch you can tap Skip on every step. Choosing Mini hides Contact Games. Leaving Minis shows Leave Minis? with Change and Keep Minis and needs no grown-up check.
+On first launch, choose an age group and tap Play a Quick Match to play immediately. To customise your player, continue through setup. You can tap Skip on every step. Choosing Mini hides Contact Games. Leaving Minis shows Leave Minis? with Change and Keep Minis and needs no grown-up check.
 
 No accounts, ads or analytics. Player profiles and saves stay on the device. The results host logs IP addresses for security.
 ```
@@ -195,7 +195,7 @@ Supporters' Wall (Super Fan only: the Super Fan tile in the Locker, and the Grow
 
 Super Fan is an ordinary purchase of an unlock. Before purchase the game states the share of what we receive for each Super Fan unlock that goes to the partner club (50% of Apple's proceeds); Sign Check Ltd pays that share to the club under a written agreement.
 
-On first launch you can tap Skip on every step. Choosing Mini hides Contact Games. Leaving Minis shows Leave Minis? with Change and Keep Minis and needs no grown-up check.
+On first launch, choose an age group and tap Play a Quick Match to play immediately. To customise your player, continue through setup. You can tap Skip on every step. Choosing Mini hides Contact Games. Leaving Minis shows Leave Minis? with Change and Keep Minis and needs no grown-up check.
 
 No accounts, ads or analytics. Player profiles and saves stay on the device. The results host logs IP addresses for security.
 ```

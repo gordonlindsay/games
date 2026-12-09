@@ -605,13 +605,20 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
   ok(mono, 'every lever moves one way only, from its start to its ceiling, as r rises');
   K.tune(-1); const lo = levers.every(([k, v]) => at(k) === v[0]); K.tune(2); const hi = levers.every(([k, v]) => at(k) === v[1]); K.tune(NaN);
   ok(lo && hi && levers.every(([k, v]) => at(k) === v[0]), 'r below 0 is the start, above 1 the ceiling, and not a number the start');
-  // the ceiling is still easier than Easy, lever for lever: about 80% of the way from the start
+  // the ceiling is still easier than Easy, lever for lever: 85% of the way from the start
   const easy = { 'diff.cpuSpeed':0.97, 'diff.cpuTackle':0.56, 'diff.cpuIntercept':0.10, 'diff.turnover':-0.03, 'diff.scrumCpu':0.60, 'diff.lineSigma':0.19, 'diff.lineContest':0.55,
     tackle:0, hands:1, jolt:1, passErr:1, duelWin:0, save:0, 'kick.band':1, 'kick.bandMax':KK.KICK.bandMax, 'kick.fill':1, 'kick.rush':1, scrum:0, reach:0 };
   play(false); const dE = K.diffOf(1);
   ok(Object.keys(easy).filter(k => k.startsWith('diff.')).every(k => dE[k.slice(5)] === easy[k]), 'Easy\'s own levers are as this table has them');
   const way = Object.entries(easy).map(([k, e]) => { const v = SCALE[k.split('.')[0]], [a, b] = Array.isArray(v) ? v : v[k.split('.')[1]]; return [k, (b - a)/(e - a)]; });
   ok(way.every(([, f]) => f > 0.7 && f < 0.9), `each ceiling is 70 to 90% of the way from the start to Easy, never at Easy (${way.map(([k, f]) => k + ' ' + f.toFixed(2)).join(', ')})`);
+  K.tune(1);
+  const far = X.CLUBS.find(t => t.id === 'FAR'), has = X.CLUBS.find(t => t.id === 'HAS'), eng = X.NATIONS[0];
+  ok(!K.derby(eng, X.NATIONS[3]) && K.KIDS.diff.cpuSpeed === SCALE.diff.cpuSpeed[1], 'an even international stays on the scale');
+  ok(X.outmatched(has, far) && K.derby(far, has) && K.KIDS.diff.cpuSpeed === easy['diff.cpuSpeed'], 'a local mismatch at the ceiling plays the contest at Juniors, and not past it');
+  K.tune(0.75); ok(!K.derby(far, has) && K.KIDS.diff.cpuSpeed < easy['diff.cpuSpeed'], 'below the ceiling the same derby keeps the scale, so a six-year-old is not made harder');
+  const I = X.INTERNATIONAL_DIFF, H = X.DIFF[2];
+  ok(Object.keys(H).every(k => I[k] != null) && I.cpuSpeed > H.cpuSpeed && I.cpuTackle > H.cpuTackle && I.cpuIntercept > H.cpuIntercept && I.turnover > H.turnover && I.scrumCpu > H.scrumCpu && I.lineContest > H.lineContest && I.lineSigma < H.lineSigma && I.myTackle === H.myTackle, 'International is its own row, harder than Professional on every CPU contest, the player\'s tackle unchanged');
   ok(SCALE.offload[1] >= 0.85 && SCALE.offload[1] < SCALE.offload[0], `an offload you press gets away ${100*SCALE.offload[1]}% at the ceiling, the top of Easy's 70 to 85%`);
   // the passing pace (the owner, 2026-11-09: "Keep Kids at Most Easy"): a child starting out keeps PR #14's calm passing, and the ceiling is the old
   // pace, the one the calibration was measured at (tools/kidbots.mjs, README.md). The two pass Easy's on the way up; the ceiling as a whole is still easier

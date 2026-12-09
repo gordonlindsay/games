@@ -456,6 +456,20 @@ function bvNoSign(x, y, R, a) {
   ctx.beginPath(); ctx.moveTo(x - R*0.7, y - R*0.7); ctx.lineTo(x + R*0.7, y + R*0.7); ctx.stroke();
   ctx.globalAlpha = a0;
 }
+function bvRuckBox(cam) {                                 // the same box and pick-up spot, in the behind view
+  const job = ruckJob();
+  if (!job) return;
+  const pts = job.box.map(([x, y]) => pr(cam, x, y, 0));
+  if (pts.some(p => !p)) return;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(244,241,232,.8)'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+  ctx.beginPath(); ctx.moveTo(pts[0].sx, pts[0].sy);
+  for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+  ctx.closePath(); ctx.stroke();
+  const sp = pr(cam, job.spot.x, job.spot.y, 0);
+  if (sp) { ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(sp.sx - 7, sp.sy); ctx.lineTo(sp.sx + 7, sp.sy); ctx.moveTo(sp.sx, sp.sy - 7); ctx.lineTo(sp.sx, sp.sy + 7); ctx.stroke(); }
+  ctx.restore();
+}
 function renderBehind(dt) {
   const drill = !!practice, cam = BV.cam = drill ? dvCamera(dt) : bvFollow(dt), b = M.ball;   // the Training Ground has its own camera and field (render-drill.js), and the men and cues below
   BV.bakes = 0;
@@ -465,7 +479,7 @@ function renderBehind(dt) {
   BV.fade = !demo ? 1 : artReady() || ART.state === 'off' ? (RM ? 1 : Math.min(1, BV.fade + dt/BV_DEMO_IN)) : 0;   // loading: no men yet, so never a flash of the code-drawn ones. No art at all: they fade in the same way
   if (drill && dvCovered()) { if (artReady()) artPrepare(cam); drillDrawScreen(); return; }
   const dd = drill ? DV_DRAW[practice.id] : null;
-  if (drill) { dvGround(cam); if (dd && dd.ground && !M.cut) dd.ground(cam); if (dd && dd.spots) dd.spots(cam); } else drawPitchBehind(cam);
+  if (drill) { dvGround(cam); if (dd && dd.ground && !M.cut) dd.ground(cam); if (dd && dd.spots) dd.spots(cam); } else { drawPitchBehind(cam); bvRuckBox(cam); }
   const ctrls = [0, 1].map(t => (isHuman(t) ? ctrlOf(t) : null));
   const plain = !drill && !demo && !M.cut;
   BV.edges.length = 0;
@@ -504,9 +518,12 @@ function renderBehind(dt) {
       else groundRing(cam, shown.to.x, shown.to.y, BV_RING*1.6, shown.marked ? SUPPORT.tint : 'rgba(244,241,232,.95)', shown.marked ? 2.5 : 2, [4, 3]);
       if (shown.gold && shown.marked) groundRing(cam, shown.to.x, shown.to.y, BV_RING*1.15, SUPPORT.tint, 2);
       if (shown.marked) targetCue(shown.to, 'Marked', '#f1eee4');
+      else if (shown.free === shown.to) targetCue(shown.to, 'Free', '#f1eee4');
       bvChevron(cam, shown.to, shown.gold ? ringCol(t) : 'rgba(244,241,232,.95)');
     }
+    if (shown.free && shown.free !== shown.to) targetCue(shown.free, 'Free', '#f1eee4');
   }
+  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Your pick-up', ringCol(M.set.team));
   for (const t of [0, 1]) {                                  // switch target
     const ctrl = ctrls[t];
     if (!(ctrl && M.phase === 'play' && !ourBall(t))) continue;

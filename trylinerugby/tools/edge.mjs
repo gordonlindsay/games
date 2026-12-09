@@ -140,7 +140,7 @@ done('1 who');
 begin('2 levers');
 {
   const V = E.EDGE;
-  ok(json([V.pace, V.hold, V.step, V.bite, V.lag, V.fire, V.brk]) === json([1.03, 0.92, 0.85, 0.06, 0.3, { need:2, secs:15, pts:{ hit:1, turnover:1, try:1, line:1 } }, { lane:15, cone:1, clear:3, fwd:2.5, line:5, stop:110 }]),
+  ok(json([V.pace, V.hold, V.step, V.bite, V.lag, V.fire, V.brk]) === json([1, 1, 1, 0, 0.3, { need:2, secs:15, pts:{ hit:1, turnover:1, try:1, line:1 } }, { lane:15, cone:1, clear:3, fwd:2.5, line:5, stop:110 }]),
     `the table as README.md gives it (${json(V)})`);
   ok(Object.keys(LB).every(k => LB[k] === V.brk[k]) && Object.keys(LB).length === 5, `tools/bot.mjs watches the Line Break by the same rule (${json(LB)})`);
   const scene = (o = {}) => { T.newMatch(X.CLUBS[0], X.CLUBS[0], { halfLen:600, headless:true, humans:[true, false], duels:'off', diff:0, arcade:true, ...o }); M().phase = 'play'; M().set = null; return M(); };

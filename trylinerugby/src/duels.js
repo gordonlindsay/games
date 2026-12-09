@@ -25,16 +25,18 @@ const DOM_TURN = [0.25, 0.35], DOM_RUCK = 1.6, LINE_SPEED = 2.5;
 /* Contact, the ruck and Sprint. Every lever is here, one line each, so the harness can override them:
    CONTACT='{"bind":0.3}' SPRINT='{"mul":[1.25,1.25,1.2]}' node tools/bot.mjs tries values without an edit. Arrays are by level (Easy, Normal, Hard). */
 const CONTACT = { bind:0.25, side:1.10, contact:[0.58,0.42,0.42], dive:[0.66,0.50], ankle:0.55, diveDown:0.75, brokenDown:0.5, stumble:[0.15,0.9], slide:[0.5,0.95], downR:0.95, second:{ r:1.3, toDom:0.35, softToWrap:0.35 }, dom:{ base:0.14, pow:0.04, front:0.03, dive:0.08, sprint:0.10, cpu:[-0.03,0,0.03] }, soft:{ base:0.22, behind:0.25, fast:0.08, pow:0.04 }, fend:{ pow:1, margin:0.35 }, trip:{ p:0.4, t:0.5, mul:0.5 }, jolt:{ dom:0.09, wrap:0.02, soft:0.01, fwd:0.55 }, off:{ soft:0.85, wrap:0.70, range:9, cpu:0.10, hold:0.5, knock:0.55 } };
-const RUCK = { t:{ quick:0.7, normal:1.0, slow:1.5 }, quickLead:0.3, attHead:0.35, gate:3.5, retire:0.6, flatBase:0.11, pen:0.045, wf:{ r:3, t:0.7, mul:0.5 } };
+const RUCK = { t:{ quick:0.7, normal:1.0, slow:1.5 }, quickLead:0.3, attHead:0.35, gate:3.5, retire:0.6, flatBase:0.11, pen:0.045, wf:{ r:3, t:0.7, mul:0.5 },
+  place:{ front:0.45, cut:0.5, floor:0.25, near:0.8, still:1.2, face:0.7, share:0.55 } };   // a picker still in front lengthens the ruck, up to front seconds; set and square on the mark shortens it, up to cut, and the turnover roll is share of itself. The flat roll stays
 /* The ruck picker (1.10.1): a human side's ruck moves the ring to the man who will pick the ball up, and the stick places him while the
    ruck is down. He is the nearest free man at or behind the ruck line who can reach its base (the box below, no deeper than `deep` m
    behind the line) at full pace (`acc`, braking first from any pace away from it, on the route he runs) with `spare` s to go before
    the ball comes out; failing that, the nearest behind it who can with the ball held for him (`wait`); failing that, whoever of all
    gets there soonest. The box is behind the ball: from `ahead` m behind the ruck line back, within `wide` m either side of the mark,
-   and `touch` m in from either touchline. Inside it the stick moves him and he slides along its edge; outside it (by more than `in` m)
-   he runs into it at full pace whatever the stick says, held or let go, aimed `inset` m inside its edge, through his own standing
-   team-mates, and round the men on the ground (out past `round` m aside, aimed `inset` m beyond it, no more than `front` m in
-   front) when he starts in front of the ball beside the ruck. An opponent's shove never moves him, in the box or on his way in (`shield`: the opponent steps round
+   and `touch` m in from either touchline. Inside it the stick moves him and he slides along its edge. Outside it (by more than `in` m)
+   the stick still places him, on a spot inside the box: forward on its front edge, back as deep as `deep`, sideways across. A thumb
+   let go runs him onto the ball as before. In front of the men on the ground (within `round` m aside) he still goes round them
+   (out past `round` m aside, aimed `inset` m beyond it, no more than `front` m in front) rather than through the gap, then the stick's
+   spot once he is level. An opponent's shove never moves him, in the box or on his way in (`shield`: the opponent steps round
    him). When the ruck's time is up and he is still outside, the ball waits at the base for him (released on the step he gets in)
    for `wait` s at most, or `waitLast` s when nobody else is at or behind the ruck line; the defence holds its ruck line and the
    tackler stays down meanwhile. A man a shove has just nudged out, within `put` and not running in, is not waited on: he takes it
