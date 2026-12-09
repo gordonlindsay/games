@@ -680,7 +680,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   st.myClub = 'lg-BRN';
   ok(keys() === 'lg-ALV,lg-BRN', 'a club of My League (imported) as My Team: My League');
   T.importer.setLeague(null); st.myClub = 'FAR';
-  ok(['FAR', 'BTH', 'TLS'].every(id => free(id, 'minis')), 'Minis: every side, as before (minis rugby has no leagues)');
+  ok(['FAR', 'BTH', 'TLS'].every(id => free(id, 'minis')), 'Minis: every side, unlimited (the owner, 2026-12-09: "keep minis unlimited for now")');
   // the team screen: both sides
   D.openTeams('quick');
   ok(shown(0).id === 'FAR' && !lockedCard(0) && !/data-teams/.test(card(0)) && shown(1).league === RSC && !lockedCard(1), `Quick Match opens on Farnham and a rival (${shown(1).name}), neither locked`);
@@ -724,7 +724,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   ok(shown(0).id === 'FAR' && !lockedCard(0) && !free('BTH'), 'and back to Farnham: Farnham\'s league again');
   // 2 Players is not limited
   D.goHome(); D.openJoin(); D.openTeams('two'); onTeam(0, 'BTH');
-  ok(shown(0).id === 'BTH' && !/data-teams/.test(card(0)), '2 Players: Bath with no lock');
+  ok(shown(0).id === 'BTH' && !/data-teams/.test(card(0)), '2 Players: Bath with no lock (unlimited while 2 Players is off the menu)');
   D.setTwo(false); D.goHome();
   // paid tiers and the web as shipped: no change
   for (const [what, set] of [['the web on full', () => { S.setTier(null); }], ['the app with the Full Game', () => { S.setTier(null); S.setNative(true); S.setBought(['tryline.full']); }], ['the app with a Super Fan unlock', () => { S.setNative(true); S.setBought(['tryline.fan.farnham']); }]]) {

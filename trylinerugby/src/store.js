@@ -105,8 +105,9 @@ function storeHas(f) {
    - "Your club's league" is the clubs sharing its league line (t.league: Farnham's Regional 1 South Central). A club with no line
      (Scotland's, New Zealand's, Japan's, Melbourne and Adelaide, Quins) has the sides of its own list from its country that have none
      either; a club of My League (imported) has My League; a team you made has no league, so the Premiership stands in.
-   - Minis are as they were, every side free: minis rugby has no leagues to go by (left to the owner: tools/store.mjs section 15).
-   - Legends keep their own lock ('legends'), and only Quick Match is limited (2 Players, My Team and the setup's Club are not). */
+   - Minis stay unlimited, every side free (the owner, 2026-12-09: "keep minis unlimited for now"; minis rugby has no leagues to go by).
+   - Legends keep their own lock ('legends'), and only Quick Match is limited: My Team and the setup's Club never are, and 2 Players is
+     unlimited while it is off the menu (since 2026-11-09; not yet the owner's ruling). tools/picker.mjs section 7f checks all of it. */
 const STORE_FREE_LEAGUE = 'English Premiership';
 let storeFreeAt = '', storeFreeImp = null, storeFreeSet = null;   // the free clubs' keys, kept until My Team's club or My League changes
 function storeFreeKeys() {
