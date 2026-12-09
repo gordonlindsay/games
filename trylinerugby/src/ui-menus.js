@@ -430,7 +430,7 @@ function homeNoteSet(el, fix, plain) {
   if (el.style) el.style.fontSize = '';
   el.hidden = !fix && !plain;
 }
-/* Game's tile: Quick Match, or Continue · Round 3 v Wimbledon while a championship or a cup is saved (a press then opens Game's step with
+/* Play's tile: Quick Match, or Continue · Round 3 v Wimbledon while a championship or a cup is saved (a press then opens Play's step with
    Continue Championship on top: champHome), read out with the tile's name. */
 function homeGame() {
   const ch = !!cup || !!(champ && champ.teams && champ.teams[champ.user]), n = $('game-note');
@@ -731,7 +731,7 @@ function champHome() {
     homeNote(note, champNote(champ), champ.teams[champ.user].name);
   } else { $('b-champ').textContent = 'Continue Championship'; note.hidden = true; }
   storeMark($('b-champ'), 'champ');
-  $('b-gcont').hidden = !saved; $('b-gcont').textContent = $('b-champ').textContent; storeMark($('b-gcont'), 'champ'); $('hp-match').classList.toggle('go', saved);   // Game's step: the same Continue on top
+  $('b-gcont').hidden = !saved; $('b-gcont').textContent = $('b-champ').textContent; storeMark($('b-gcont'), 'champ'); $('hp-match').classList.toggle('go', saved);   // Play's step: the same Continue on top
   $('hc-fresh').textContent = 'New Championship'; freshArmed = false;
   if (homeTier == null) homeTier = poolTier(myPool() || 'sur');
   for (const b of $('hc-tier').querySelectorAll('[data-tier]')) b.setAttribute('aria-pressed', String(+b.dataset.tier === homeTier));
@@ -894,6 +894,8 @@ const PICK_HEMI_SHORT = { north:'Northern Hemi', south:'Southern Hemi' };
 const pickHemiHtml = h => { const n = PICK_HEMI[h] || '', s = PICK_HEMI_SHORT[h]; return s && n.startsWith(s) && n.length > s.length ? `${esc(s)}<span class="hx">${esc(n.slice(s.length))}</span>` : esc(n); };
 const PICK_MAKE = { act:'create', name:'Create Team' }, PICK_ADD = { act:'import', name:'Add Your Team' };   // My Clubs' two ways in, an entry each, gated as ever (storeGate)
 const pickKey = t => (!t ? '' : t.act ? '+' + t.act : keyOf(t));
+/* A side Quick Match does not play on this tier (storeTeamFree, src/store.js): shown with the lock, and its Pick opens the Unlock card (All Teams). */
+const pickPaid = t => pickMode === 'quick' && typeof storeTeamFree === 'function' && !storeTeamFree(t, pickCat());
 const motionOn = () => { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const natName = id => (NATIONS.find(n => n.id === id) || { name:String(id) }).name;
 const pickSlug = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -1027,7 +1029,7 @@ function pickOpen(s) {
   const at = (team, list) => { if (!team) { st.top = true; return; } st.k = keyOf(team); st.g = list || null; };
   if (!pickOne()) {
     const p = settings.pick[s], t = p && pickFind(p.id, cat);
-    if (t) { st.k = p.id; st.g = p.g; st.set = pickMode === 'quick' && (!t.legend || storeHas('legends')); st.touched = true; return; }   // 2 Players: each player sets his own again (A), as at a rematch's Change Teams; a Legend is set again only while the Full Game is had (a purchase taken back leaves it shown, locked)
+    if (t) { st.k = p.id; st.g = p.g; st.set = pickMode === 'quick' && (!t.legend || storeHas('legends')) && !pickPaid(t); st.touched = true; return; }   // 2 Players: each player sets his own again (A), as at a rematch's Change Teams; a Legend, or a side outside the free tier's (pickPaid), is set again only while the Full Game is had (a purchase taken back, or My Team's club changed, leaves it shown, locked)
     if (s === 0) { const c = myClubTeam(); at(c, c && c.custom ? 'mine.made' : null); if (c) st.list = myPool(); if (pickMode !== 'quick') st.top = false; }   // 2 Players: Player 1 opens on the ladder's first side with no club, as Player 2 does
     return;
   }
@@ -1134,6 +1136,7 @@ function pickSet(s) {
   const v = pickView[s], t = v && v.team; if (!t) return false;
   if (t.act) { pickAct(s, t.act); return false; }
   if (t.legend && !storeGate('legends', () => pickSet(s))) return false;
+  if (pickPaid(t) && !storeGate('teams', () => pickSet(s))) return false;   // a side outside the free tier's (src/store.js): the Unlock card, All Teams
   if (pickOne()) { pickTeam(t); return true; }
   pick.sides[s].set = true; pick.sides[s].touched = true;
   pick.on = s === 0 && !pick.sides[1].set ? 1 : s === 1 && !pick.sides[0].set ? 0 : s;
@@ -1175,6 +1178,7 @@ function pickKickOff() {
   if (!pickReady()) return false;
   const [a, b] = [pickView[0].team, pickView[1].team], cat = settings.cat;
   if ((a.legend || b.legend) && !storeGate('legends', pickKickOff)) return false;   // a Legend kept from before a purchase was taken back: the Unlock card, never the match
+  if ((pickPaid(a) || pickPaid(b)) && !storeGate('teams', pickKickOff)) return false;   // likewise a side outside the free tier's
   for (const s of [0, 1]) {
     const k = keyOf(pickView[s].team);
     settings.pick[s] = { id:k, cat, g:pickView[s].group.key };
@@ -1270,7 +1274,7 @@ function pickPanel(s) {
   if (!real) card = `<button class="team pk-pick pk-make" data-act="pick" data-make="${t.act}"><span class="plus${t.act === 'import' ? ' link' : ''}" aria-hidden="true">${t.act === 'import' ? '' : '+'}</span><span class="tname">${esc(t.name)}</span></button>`;
   else {
     const stars = teamTraitNames(t), re = t.league ? realNews(t, 'men') : null, line = re && re.league ? re.league : pickHomeLine(t, cat), rc = realCard(t, cat);   // a club's league this season from results.json while its result is fresh: clubs have moved
-    card = `<button class="team pk-pick" data-act="pick"${t.legend ? ' data-legend="1"' : ''} aria-pressed="${st.set}">${jerseyRated(t, 'big')}<span class="tid"><span class="tname">${esc(listName(t))}</span><span class="pk-rate">${ratedStars(t)}${pickTag(s, t)}${realChip(rc.d)}</span>${line ? `<span class="pk-league${line === g.name && !rc.d ? ' dup' : ''}">${rc.d ? realChip(rc.d, ' pk-lf') + `<span class="pk-lt">${esc(line)}</span>` : esc(line)}</span>` : rc.d ? `<span class="pk-league pk-lfo">${realChip(rc.d, ' pk-lf')}</span>` : ''}${stars.length ? `<span class="tstars" aria-label="Star Traits: ${esc(stars.join(', '))}" data-names="${esc(stars.join('|'))}">${pickTraitsHtml(stars)}</span>` : ''}</span></button>`
+    card = `<button class="team pk-pick" data-act="pick"${t.legend ? ' data-legend="1"' : pickPaid(t) ? ' data-teams="1"' : ''} aria-pressed="${st.set}">${jerseyRated(t, 'big')}<span class="tid"><span class="tname">${esc(listName(t))}</span><span class="pk-rate">${ratedStars(t)}${pickTag(s, t)}${realChip(rc.d)}</span>${line ? `<span class="pk-league${line === g.name && !rc.d ? ' dup' : ''}">${rc.d ? realChip(rc.d, ' pk-lf') + `<span class="pk-lt">${esc(line)}</span>` : esc(line)}</span>` : rc.d ? `<span class="pk-league pk-lfo">${realChip(rc.d, ' pk-lf')}</span>` : ''}${stars.length ? `<span class="tstars" aria-label="Star Traits: ${esc(stars.join(', '))}" data-names="${esc(stars.join('|'))}">${pickTraitsHtml(stars)}</span>` : ''}</span></button>`
       + `<span class="pk-stats">${ABILITIES.map(([k, l]) => { const a = abilityOf(t, k), b = rc.d ? abilityOf(rc.side, k) : a, dv = Math.round((b - a)*10)/10, pip = v => String(Math.round(v*10)/10);   // the real change, to a tenth: +1.5 is +1 on one ability and +0.5 on the next (realSide)
           if (!dv) return `<span class="pk-st"><span class="lbl">${l}</span><span class="pk-bar" role="img" aria-label="${l} ${Math.round(a*100)/100} of 5"><i style="--v:${(a/5).toFixed(2)}"></i></span></span>`;   // a part point (Counties 5's 41 and 42: PART_SUM) shown and said as it is, Pace 1.75 of 5
           const up = dv > 0, mark = `<em class="pk-${up ? 'up' : 'down'}" aria-hidden="true">${up ? '+' : '\u2212'}${pip(Math.abs(dv))}</em>`;   // the week's point, beside the name: +1, +0.5 or −1
@@ -1515,13 +1519,14 @@ function flRowHtml(L, c, n, i, on) {
 function flTeamHtml(s, t, attrs, path) {                    // a team's row: its shirt, its name (and where it lives, in the matches), My Team where the card says it, its stars
   if (t.act) return `<button class="fl-r fl-t" ${attrs} data-make="${t.act}"><span class="fl-plus${t.act === 'import' ? ' link' : ''}" aria-hidden="true">${t.act === 'import' ? '' : '+'}</span><span class="fl-nm"><b>${esc(t.name)}</b></span></button>`;
   const tag = pickTag(s, t), mine = tag.includes('gap mine') ? tag : '';   // My Team, or Your Club: never Stronger Side, which is the card's to say
-  return `<button class="fl-r fl-t" ${attrs}${t.legend ? ' data-legend="1"' : ''}>${jersey(t)}<span class="fl-nm"><b>${esc(listName(t))}</b>${path ? `<small>${esc(path)}</small>` : ''}${mine}</span><span class="fl-st">${ratedStars(t)}</span></button>`;   // the tag under the name, so the name keeps the row's width
+  return `<button class="fl-r fl-t" ${attrs}${t.legend ? ' data-legend="1"' : pickPaid(t) ? ' data-teams="1"' : ''}>${jersey(t)}<span class="fl-nm"><b>${esc(listName(t))}</b>${path ? `<small>${esc(path)}</small>` : ''}${mine}</span><span class="fl-st">${ratedStars(t)}</span></button>`;   // the tag under the name, so the name keeps the row's width
 }
-function flLocks(box) {                                      // the padlocks the card would show: Create Team, Add Your Team, the Legends (src/ui-store.js)
+function flLocks(box) {                                      // the padlocks the card would show: Create Team, Add Your Team, the Legends, a side outside the free tier's (src/ui-store.js)
   if (typeof storeMark !== 'function' || !box.querySelectorAll) return;
   for (const b of box.querySelectorAll('[data-make="create"]')) storeMark(b, 'create');
   for (const b of box.querySelectorAll('[data-make="import"]')) storeMark(b, 'import');
   for (const b of box.querySelectorAll('[data-legend]')) storeMark(b, 'legends');
+  for (const b of box.querySelectorAll('[data-teams]')) storeMark(b, 'teams');
 }
 const flCentre = (l, row) => { if (l) l.scrollTop = !row || row.offsetTop + row.offsetHeight <= l.clientHeight ? 0 : Math.max(0, row.offsetTop - (l.clientHeight - row.offsetHeight)/2); };   // a column scrolled to show its mark: from its top where the mark is in view there, else with the mark in the middle
 /* The Filter drawn: the matches while there is text, else the columns. from: the first column whose rows changed; those before it keep

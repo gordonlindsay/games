@@ -1438,6 +1438,7 @@ body.dev-pad #hp-settings button:focus-visible:not(.padfocus),#hp-settings:has(.
 .team.locked{position:relative}
 .team.locked::after{position:absolute;top:10px;right:10px;margin:0;width:13px;height:17px}
 .team.locked:not(.pk-make) .tname{margin-right:26px}   /* a locked Legends side: its name's box stops short of the lock (a margin, not padding, so fitNames sees a name that would run under it); 26px, the lock's 10px inset and 13px width and 3px clear (1.8.1: 16px let a name fitted to its box run under it, as the card's chevrons made New Zealand 1987 fit at 667) */
+.team.locked:not(.pk-make) .pk-rate{margin-right:26px}   /* and its stars' line (Stronger Side, My Team, Form): where the name is fitted small (568x320) that line rises level with the lock, which sat on Stronger Side (2026-12-09, a side outside the free tier's) */
 .lk-leg.locked{position:relative}
 .lk-leg.locked::after{position:absolute;top:6px;left:6px;margin:0;width:11px;height:14px;color:var(--chalk)}   /* top left: the jersey's overall badge sits on its right */
 /* the Trophy Cabinet, its own screen now; a World Cup's Pools, a plain button; no disclosure triangle on any summary */

@@ -26,7 +26,7 @@
    ========================================================= */
 const STORE_WEB_TIER = 'full';             // the web build: 'full' now, 'free' at launch (trylinerugby/store/README.md)
 const STORE_FULL = 'tryline.full';         // Full Game, £1.99; Super Fan, £3.99 (prices live in App Store Connect and Play Console)
-const STORE_FULL_HAS = ['champ', 'career', 'create', 'hard', 'legends'];   // legends: a Legends side unlocked in the Locker is played with the Full Game (src/locker.js); won on any tier
+const STORE_FULL_HAS = ['champ', 'career', 'create', 'hard', 'legends', 'teams'];   // legends: a Legends side unlocked in the Locker is played with the Full Game (src/locker.js); won on any tier. teams: every side in Quick Match (storeTeamFree)
 const STORE_FAN_HAS = [...STORE_FULL_HAS, 'import'];   // Super Fan: everything in the Full Game, and Import
 /* Partner clubs. key names the product (tryline.fan.<key>), so Apple's and Google's sales reports count each club's unlocks with
    nothing collected by us. name is how the game names the club; team is its side in data.js, for the badge's kit and the side
@@ -97,6 +97,43 @@ function storeHas(f) {
   if (storeAnyFan()) return true;
   return f !== 'import' && storeBought.includes(STORE_FULL);
 }
+/* ---------- the free tier's teams (the owner, 2026-12-09) ----------
+   Quick Match on the free tier plays, on both sides: your own club (My Team's, myClubTeam), every other club in its league, and the
+   category's twelve nations. With no club picked, England's top league (the Premiership) stands in for your club's. Everything else
+   shows the game's lock and opens the Unlock card (All Teams), as a Legends side does; the Full Game, a Super Fan unlock and the web on
+   'full' play every side. Changing My Team is free and moves the league with it, so your own club is never locked.
+   - "Your club's league" is the clubs sharing its league line (t.league: Farnham's Regional 1 South Central). A club with no line
+     (Scotland's, New Zealand's, Japan's, Melbourne and Adelaide, Quins) has the sides of its own list from its country that have none
+     either; a club of My League (imported) has My League; a team you made has no league, so the Premiership stands in.
+   - Minis stay unlimited, every side free (the owner, 2026-12-09: "keep minis unlimited for now"; minis rugby has no leagues to go by).
+   - Legends keep their own lock ('legends'), and only Quick Match is limited: My Team and the setup's Club never are, and 2 Players is
+     unlimited while it is off the menu (since 2026-11-09; not yet the owner's ruling). tools/picker.mjs section 7f checks all of it. */
+const STORE_FREE_LEAGUE = 'English Premiership';
+let storeFreeAt = '', storeFreeImp = null, storeFreeSet = null;   // the free clubs' keys, kept until My Team's club or My League changes
+function storeFreeKeys() {
+  const c = typeof myClubTeam === 'function' ? myClubTeam() : null, imp = typeof importLeague !== 'undefined' && importLeague ? importLeague.teams : null;
+  const at = c ? keyOf(c) + (c.custom ? '+' : '') : '';
+  if (storeFreeSet && at === storeFreeAt && imp === storeFreeImp) return storeFreeSet;
+  const out = new Set(c ? [keyOf(c)] : []);
+  if (c && imp && imp.includes(c)) for (const t of imp) out.add(keyOf(t));   // My League's club: My League
+  else if (c && !c.custom && !c.league) {                  // no league line: its list's other sides from its country with none
+    const l = listHomeOf(c), home = l && pickHome(l.key, c);
+    for (const t of l ? l.teams : []) if (!t.league && pickHome(l.key, t) === home) out.add(keyOf(t));
+  } else {
+    const lg = (c && !c.custom && c.league) || STORE_FREE_LEAGUE;
+    for (const l of TEAM_LISTS) if (l.tier > 0) for (const t of l.teams) if (t.league === lg) out.add(keyOf(t));
+  }
+  storeFreeAt = at; storeFreeImp = imp; storeFreeSet = out;
+  return out;
+}
+/* A side Quick Match plays on this tier: true for every side with All Teams, a nation, a Minis side, a Legend (its own lock) and an
+   entry (Create Team, Add Your Team); else only the free clubs. */
+function storeTeamFree(t, cat) {
+  if (!t || t.act || t.legend || storeHas('teams')) return true;
+  if ((cat || t.cat) === 'minis' || isNation(t)) return true;
+  return storeFreeKeys().has(keyOf(t));
+}
+
 /* A club is on sale only with a share and the club's written agreement to it (agreed:true). */
 const storeShareOk = c => c.agreed === true && typeof c.share === 'number' && Number.isFinite(c.share) && c.share > 0 && c.share <= 100;
 /* The share is of what we receive (the proceeds, after the store's commission), never of the price. tools/listing.mjs holds
