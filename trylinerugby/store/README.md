@@ -11,15 +11,16 @@ Grown-Ups panel). `node tools/store.mjs` checks them, and runs in `node tools/ch
 
 | Tier | Product id | What it unlocks | Price |
 |---|---|---|---|
-| Free | none | Quick Match, Skill Games (all drills), Kids, Easy, Normal, How to Play, 2 Players (no home button since 2026-11-09), the Locker (its medals, balls, boots and Legends won), My Team | free |
-| Full Game | `tryline.full` | Career, Championship and International modes, Create Team (and Edit), Hard, playing the Legends sides (`legends`) | £1.99 |
+| Free | none | Quick Match (your club, the other clubs in its league and the nations; the Premiership with no club picked; every side on Minis), Skill Games (all drills), Kids, Easy, Normal, How to Play, 2 Players (no home button since 2026-11-09), the Locker (its medals, balls, boots and Legends won), My Team | free |
+| Full Game | `tryline.full` | Career, Championship and International modes, Create Team (and Edit), Hard, playing the Legends sides (`legends`), every team in Quick Match (`teams`, All Teams) | £1.99 |
 | Super Fan of a partner club | `tryline.fan.<key>`, one per club (`tryline.fan.farnham` first) | Everything in the Full Game, Add Your Team (the import), the home in the club's kit colours with the Super Fan badge (a plain shield in those colours and the club's name), a gold Super Fan trophy for the club, the club offered first in Career and Championship, and the Supporters' Wall (below) | £3.99 |
 
 The store copy says the same (the owner's wording, 9 November 2026): the App Store subtitle **Play as and support your club** (29 of
 30), the Full Game's App Store description **Career, Championship and International modes** (44 of 45), and its Google Play
-description **Play as and support your club: Career, Championship and International modes, Create Team, the Hard level and the
-Legends sides. A one-off unlock.** (145 of 200). The Unlock card lists the Full Game in the same order: Career · Championship ·
-International · Create Team · Hard · Legends.
+description **Play as and support your club: Career, Championship and International modes, Create Team, the Professional and
+International levels, the Legends sides and all teams. A one-off unlock.** (183 of 200; all teams added 2026-12-09). The Unlock card
+lists the Full Game in the same order: Career · Championship · International · Create Team · Professional and International Levels ·
+Legends · All Teams.
 
 All of them are **non-consumable** in-app purchases. There is no generic `tryline.fan`: every Super Fan product belongs to one
 club, so Apple's and Google's sales reports count each club's unlocks with nothing collected by the game.

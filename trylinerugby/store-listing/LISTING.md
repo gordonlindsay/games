@@ -65,7 +65,7 @@ Two versions, for the two ways the first version can go out (LAUNCH_CHECKLIST.md
 Tryline Rugby Sevens is rugby sevens for your phone. Seven a side on a full pitch, seen from above, with one stick and three buttons: Pass, Kick and Sprint. Tackles, rucks, scrums, lineouts and goal kicks are all in. The big moments cut to a close-up with a clear cue, so a new player knows what to press and when.
 
 Free to Play
-- Quick Match against the computer, on Minis, Juniors or Adults
+- Quick Match against the computer, on Minis, Juniors or Adults, with your club, the other clubs in its league and the national sides
 - Skill Games: ten short games, from Tag Chase and Bouncy Egg to Tackling and Kicking, each scored out of three stars
 - How to Play, with control hints you can switch off
 
@@ -75,6 +75,7 @@ Full Game (a one-off unlock, no subscription)
 - International: play as your country against the other nations, in a championship of six, a world cup and a tour
 - Create Team: up to four teams of your own, with your kit, short name and abilities
 - Professional and International difficulty levels
+- All Teams: every club in the game in Quick Match, on both sides
 
 The Teams
 Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and the game uses its own ratings. Recent real results can affect form.
@@ -97,7 +98,7 @@ For Parents
 Tryline Rugby Sevens is rugby sevens for your phone. Seven a side on a full pitch, seen from above, with one stick and three buttons: Pass, Kick and Sprint. Tackles, rucks, scrums, lineouts and goal kicks are all in. The big moments cut to a close-up with a clear cue, so a new player knows what to press and when.
 
 Free to Play
-- Quick Match against the computer, on Minis, Juniors or Adults
+- Quick Match against the computer, on Minis, Juniors or Adults, with your club, the other clubs in its league and the national sides
 - Skill Games: ten short games, from Tag Chase and Bouncy Egg to Tackling and Kicking, each scored out of three stars
 - How to Play, with control hints you can switch off
 
@@ -107,6 +108,7 @@ Full Game (a one-off unlock, no subscription)
 - International: play as your country against the other nations, in a championship of six, a world cup and a tour
 - Create Team: up to four teams of your own, with your kit, short name and abilities
 - Professional and International difficulty levels
+- All Teams: every club in the game in Quick Match, on both sides
 
 Super Fan
 For supporters of a partner club. Everything in Full Game, and Add Your Team, which brings your club and its league into the game from your club's web page or a tournament link. Your club's colours go on the home screen with your Super Fan badge, a gold Super Fan trophy goes in your Locker, and your club comes first in Career and Championship. A stated share of what we receive for every Super Fan unlock goes to the club, and the game shows that share before you buy.
@@ -157,7 +159,7 @@ Rugby sevens with one stick and three buttons. No ads, no tracking, no chat.
 Tryline Rugby Sevens is rugby sevens for your phone and tablet. Seven a side on a full pitch, seen from above, with one stick and three buttons: Pass, Kick and Sprint. Tackles, rucks, scrums, lineouts and goal kicks are all in. The big moments cut to a close-up with a clear cue, so a new player knows what to press and when.
 
 Free to Play
-- Quick Match against the computer, on Minis, Juniors or Adults
+- Quick Match against the computer, on Minis, Juniors or Adults, with your club, the other clubs in its league and the national sides
 - Skill Games: ten short games, from Tag Chase and Bouncy Egg to Tackling and Kicking, each scored out of three stars
 - How to Play, with control hints you can switch off
 
@@ -167,6 +169,7 @@ Full Game (a one-off unlock, no subscription)
 - International: play as your country against the other nations, in a championship of six, a world cup and a tour
 - Create Team: up to four teams of your own, with your kit, short name and abilities
 - Professional and International difficulty levels
+- All Teams: every club in the game in Quick Match, on both sides
 
 Super Fan
 For supporters of a partner club. Everything in Full Game, and Add Your Team, which brings your club and its league into the game from your club's web page or a tournament link. Your club's colours go on the home screen with your Super Fan badge, a gold Super Fan trophy goes in your Locker, and your club comes first in Career and Championship. A stated share of what we receive for every Super Fan unlock goes to the club, and the game shows that share before you buy.

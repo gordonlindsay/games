@@ -126,7 +126,7 @@ All are **Non-Consumable**. Create them under Monetisation, In-App Purchases, be
 
 | Product ID | Reference name | Price | Notes |
 |---|---|---|---|
-| `tryline.full` | Full Game | £1.99 | Career, Championship and International modes, Create Team, Professional and International difficulty, and the Legends sides. |
+| `tryline.full` | Full Game | £1.99 | Career, Championship and International modes, Create Team, Professional and International difficulty, the Legends sides, and every team in Quick Match. |
 | `tryline.fan.farnham` | Super Fan Farnham RUFC | £3.99 | Full Game, Add Your Team, the club's colours on the home with the Super Fan badge, and a Super Fan trophy. Farnham RUFC's share is 50%, to be confirmed in writing by the club before launch (LAUNCH_CHECKLIST.md). On sale in the game only once its share is set and `agreed:true` is on its FAN_CLUBS entry, in the build submitted. |
 | `tryline.fan.<club>` | Super Fan (club name) | £3.99 | One per partner club, same shape. There is no generic `tryline.fan`. |
 
@@ -144,7 +144,7 @@ Full Game
 Career, Championship and International modes
 ```
 
-The owner's wording (44 of 45), 9 November 2026: "play as and support your club" and "career, championship, international modes". Create Team, Professional and International difficulty, and the Legends sides are in the Full Game too; they are named on the Unlock card in the game, where there is room (Career · Championship · International · Create Team · Professional and International Levels · Legends).
+The owner's wording (44 of 45), 9 November 2026: "play as and support your club" and "career, championship, international modes". Create Team, Professional and International difficulty, the Legends sides and every team in Quick Match (All Teams, 2026-12-09) are in the Full Game too; they are named on the Unlock card in the game, where there is room (Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams).
 
 <!-- copy:apple.iap.fan.name -->
 ```text
@@ -172,7 +172,7 @@ Without Super Fan (attach `tryline.full` only):
 ```text
 Tryline Rugby Sevens is a rugby sevens game. The whole game runs from files inside the app and plays offline; it downloads no code.
 
-Unlock: Full Game (tryline.full) is a non-consumable in-app purchase. Career, Championship and International modes, Create Team, Professional and International difficulty, and the Legends sides (won with medals, played with the Full Game) show a lock, and open an Unlock card. To restore a purchase, open Team and Settings on the home screen, select the Game tab, then Grown-Ups and Restore Purchases.
+Unlock: Full Game (tryline.full) is a non-consumable in-app purchase. Career, Championship and International modes, Create Team, Professional and International difficulty, the Legends sides (won with medals, played with the Full Game), and in Quick Match every team outside your club's league and the national sides show a lock, and open an Unlock card. To restore a purchase, open Team and Settings on the home screen, select the Game tab, then Grown-Ups and Restore Purchases.
 
 Grown-up check: purchases, Restore Purchases and the privacy and support links first ask a multiplication written out in words, always with a three-figure answer (for example "What is seventeen times six?", 102). Tap the three figures; the answer is checked as the third goes in. Two wrong answers in a row make it wait before the next try.
 

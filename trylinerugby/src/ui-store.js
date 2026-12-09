@@ -2,7 +2,7 @@
    Store screens: the locks, the Unlock card and the Grown-Ups panel (one card, #m-store), the Super Fan badge in My Team's box,
    and the links that leave the game. The rules are in src/store.js.
    - A locked control (Championship and its competitions, Career, Create Team and Edit, Hard, Add Your Team on the home and the team screen, a Legends
-     side the Locker has unlocked) keeps its place and its label, with a small
+     side the Locker has unlocked, a side outside the free tier's in Quick Match) keeps its place and its label, with a small
      lock (.locked), and opens the Unlock card instead. A championship or career under way keeps its note: it is saved, only locked.
    - Every purchase, Restore Purchases, Get the App, Privacy and Support goes through the grown-up check (parentGate, src/kids.js)
      first; Reset Kids Level and Move Up to Easy, switches of the game's own, do not (the owner, 2026-11-14). The card hides while the check is up, as the import card does, so the two never stack.
@@ -13,8 +13,9 @@
      Grown-Ups panel. The grown-up check, then Are you 18 or over? and How Your Name Appears; Continue opens the grown-up's own mail app
      with the request written out (storeWallMail, src/store.js). The game sends nothing and keeps no name.
    ========================================================= */
-const STORE_NAMES = { champ:'Championship', career:'Career', create:'Create Team', hard:'Professional and International', import:'Add Your Team', legends:'Legends' };
-const STORE_LINE = { full:'Career · Championship · International · Create Team · Professional and International Levels · Legends', fan:'Full Game · Add Your Team · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
+const STORE_NAMES = { champ:'Championship', career:'Career', create:'Create Team', hard:'Professional and International', import:'Add Your Team', legends:'Legends', teams:'All Teams' };
+const STORE_LINE = { full:'Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams', fan:'Full Game · Add Your Team · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
+const storeLineFull = () => STORE_LINE.full.split(' · ').map(x => (x.split(' ').length <= 2 ? x.split(' ').join('\u00a0') : x)).join(' · ');   // a short item kept on one line (All Teams, never All at a line's end)
 const STORE_MSG = {
   pending:'Waiting for a grown-up to approve it.',
   failed:'The purchase did not go through.',
@@ -131,8 +132,10 @@ function storeTeamsRender() {
   for (const b of scr.querySelectorAll('[data-make="create"], [data-act="edit"]')) storeMark(b, 'create');
   for (const b of scr.querySelectorAll('[data-make="import"]')) storeMark(b, 'import');
   for (const b of scr.querySelectorAll('[data-legend]')) storeMark(b, 'legends');   // unlocked by Gold medals on any tier, played with the Full Game
-  const v = pickView[pick.on], ready = typeof pickReady === 'function' && pickReady(), t = ready ? [pickView[0].team, pickView[1].team].find(x => x.legend) : v && v.team;   // Kick Off: locked while either side is a Legend and the Full Game is not had
-  const f = !t ? null : t.act === 'create' ? 'create' : t.act === 'import' ? 'import' : t.legend ? 'legends' : null, go = $('t-go');
+  for (const b of scr.querySelectorAll('[data-teams]')) storeMark(b, 'teams');   // a side outside the free tier's in Quick Match (storeTeamFree, src/store.js)
+  const v = pickView[pick.on], ready = typeof pickReady === 'function' && pickReady(), both = ready ? [pickView[0].team, pickView[1].team] : [];
+  const t = ready ? both.find(x => x.legend) || both.find(x => pickPaid(x)) : v && v.team;   // Kick Off: locked while either side is a Legend, or outside the free tier's, and the Full Game is not had
+  const f = !t ? null : t.act === 'create' ? 'create' : t.act === 'import' ? 'import' : t.legend ? 'legends' : pickPaid(t) ? 'teams' : null, go = $('t-go');
   if (f) storeMark(go, f);
   else if (go.classList.contains('locked')) { go.classList.remove('locked'); if (typeof go.removeAttribute === 'function') go.removeAttribute('aria-describedby'); }
 }
@@ -180,7 +183,7 @@ function storeCardFocus() {
 /* The Super Fan's line wraps only between its items on a narrow phone, never inside one (no lone Badge). */
 function storeOfferHtml(o, busy) {
   const price = storePrices[o.id] ? ' · ' + esc(storePrices[o.id]) : '', dis = busy ? ' disabled' : '';
-  if (o.kind === 'full') return `<button class="btn primary st-buy" data-buy="${o.id}"${dis}>Full Game${price}<small class="hsub">${STORE_LINE.full}</small></button>`;
+  if (o.kind === 'full') return `<button class="btn primary st-buy" data-buy="${o.id}"${dis}>Full Game${price}<small class="hsub">${storeLineFull()}</small></button>`;
   const c = o.club, t = storeTeamOf(c);
   return `<div class="st-fanbuy"><button class="btn st-buy" data-buy="${o.id}"${dis}>${jersey(t)}<span class="st-nm">Super Fan · ${esc(c.name)}${price}<small class="hsub">${STORE_LINE.fan.split(' · ').map(x => x.split(' ').join('\u00a0')).join(' · ')}</small></span></button><p class="st-share">${esc(storeShareLine(c))}</p></div>`;
 }
@@ -198,7 +201,7 @@ function storeCardRender() {
   for (const b of $('st-have').querySelectorAll('[data-wall]')) { b.disabled = u.busy; b.addEventListener('click', () => storeWallAsk(b.dataset.wall)); }
   const link = storeAppLink();
   $('st-offers').innerHTML = app ? storeOffers(grown ? null : u.feature).map(o => storeOfferHtml(o, u.busy)).join('')
-    : link ? `<button class="btn primary" id="st-app">Get the App${u.feature === 'import' ? '' : `<small class="hsub">${STORE_LINE.full}</small>`}</button>` : '';   // Add Your Team is the Super Fan's, not the Full Game's
+    : link ? `<button class="btn primary" id="st-app">Get the App${u.feature === 'import' ? '' : `<small class="hsub">${storeLineFull()}</small>`}</button>` : '';   // Add Your Team is the Super Fan's, not the Full Game's
   for (const b of $('st-offers').querySelectorAll('[data-buy]')) b.addEventListener('click', () => storeBuyAsk(b.dataset.buy));
   const ga = $('st-offers').querySelector ? $('st-offers').querySelector('#st-app') : null;
   if (ga) ga.addEventListener('click', () => storeLeave(link));

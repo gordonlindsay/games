@@ -17,7 +17,7 @@ globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memo
 const saved = () => JSON.parse(memory['tryline.v1']);
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const html = read('index.html'), src = read('src/store.js'), ui = read('src/ui-store.js'), menus = read('src/ui-menus.js'), css = read('styles.css');
-const FEATURES = ['champ', 'career', 'create', 'hard', 'import', 'legends'], PAID = ['champ', 'career', 'create', 'hard', 'legends'];
+const FEATURES = ['champ', 'career', 'create', 'hard', 'import', 'legends', 'teams'], PAID = ['champ', 'career', 'create', 'hard', 'legends', 'teams'];
 const opened = [];
 globalThis.open = (...a) => { opened.push(a); return null; };
 const pass = () => { const g = K.gate(); if (!g) return false; for (const d of g.answer) K.type(d); return true; };   // a grown-up answers the check
@@ -190,7 +190,7 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   // Get the App: once the links are in, through the grown-up check, the store for the device
   S.LINKS.ios = 'https://apps.apple.com/app/id1';
   S.open({ mode:'unlock', feature:'champ' });
-  ok(/id="st-app">Get the App<small class="hsub">Career · Championship · International · Create Team · Professional and International Levels · Legends<\/small>/.test($('st-offers').innerHTML), 'Get the App, with what the Full Game holds, in the store\'s order (Career, Championship and International modes, Create Team, Hard, the Legends sides)');
+  ok(/id="st-app">Get the App<small class="hsub">Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams<\/small>/.test($('st-offers').innerHTML.replace(/&nbsp;|\u00a0/g, ' ')) && /All(?:&nbsp;|\u00a0)Teams/.test($('st-offers').innerHTML), 'Get the App, with what the Full Game holds, in the store\'s order (Career, Championship and International modes, Create Team, Hard, the Legends sides, all teams)');
   ok(S.appLink() === S.LINKS.ios, 'the App Store from a computer or an iPhone');
   android();
   ok(S.appLink() === null, 'an Android phone gets no App Store link (it stays on the full tier, above)');
@@ -578,10 +578,10 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   const block = (file, key) => { const m = read(file).match(new RegExp('<!--\\s*copy:' + key.replace(/\./g, '\\.') + '\\s*-->\\s*\\n```[a-z]*\\n([\\s\\S]*?)\\n```')); return m ? m[1] : ''; };
   const apple = block('store-listing/APP_STORE.md', 'apple.iap.full.description'), google = block('store-listing/GOOGLE_PLAY.md', 'google.iap.full.description');
   ok(apple === 'Career, Championship and International modes' && [...apple].length === 44, `the Full Game's App Store description: Career, Championship and International modes (${[...apple].length} of 45)`);
-  ok(google === 'Play as and support your club: Career, Championship and International modes, Create Team, the Professional and International levels and the Legends sides. A one-off unlock.', 'the Full Game\'s Google Play description, as the owner gave it');
+  ok(google === 'Play as and support your club: Career, Championship and International modes, Create Team, the Professional and International levels, the Legends sides and all teams. A one-off unlock.' && [...google].length <= 200, `the Full Game's Google Play description, as the owner gave it, with all teams (2026-12-09; ${[...google].length} of 200)`);
   ok(block('store-listing/LISTING.md', 'apple.subtitle') === 'Play as and support your club', 'the App Store subtitle: Play as and support your club');
   const items = S.LINE.full.split(' · '), at = items.map(w => google.toLowerCase().indexOf(w.toLowerCase()));
-  ok(items.join() === 'Career,Championship,International,Create Team,Professional and International Levels,Legends' && at.every((i, n) => i >= 0 && (n === 0 || i > at[n - 1])) && ['Career', 'Championship', 'International'].every((w, n, a) => apple.indexOf(w) >= 0 && (n === 0 || apple.indexOf(w) > apple.indexOf(a[n - 1]))),
+  ok(items.join() === 'Career,Championship,International,Create Team,Professional and International Levels,Legends,All Teams' && at.every((i, n) => i >= 0 && (n === 0 || i > at[n - 1])) && ['Career', 'Championship', 'International'].every((w, n, a) => apple.indexOf(w) >= 0 && (n === 0 || apple.indexOf(w) > apple.indexOf(a[n - 1]))),
     `the Unlock card lists the Full Game as the store copy does, in its order (${S.LINE.full})`);
   const SMALL = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'on', 'to', 'in', 'for', 'as', 'at', 'by']);
   const title = t => t.split(/[ ·]+/).filter(Boolean).every((w, i) => (i > 0 && SMALL.has(w)) || /^[A-Z0-9£]/.test(w));
