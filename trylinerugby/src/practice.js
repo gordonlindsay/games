@@ -5,6 +5,10 @@
    Career, or leaveLabel; Back or Escape on the card; Pause then Back to Career) restores the settings exactly as leaving does,
    shows the home screen, then calls onDone({ id, stars, success, skill, role? }) once. It reports the best finished run of the visit, so
    Try Again never costs what was won; a visit with no finished run reports quit: true and 0 stars.
+   A Skills Duel's turn (src/duel.js) is a caller's drill with opts.sduel ({ seed, role, eyebrow }): its draws come from the duel's seed
+   (sduelDeal), Pass Around the Circle plays the role drawn, there is no Watch How by itself, no Try Again and no Next Game, the result card's
+   one way on is Continue, and leaving before the end is Leave Duel, pressed twice. It writes nothing: no stars to the Locker, no drillSeen.
+   onDone hears the run's result with sduel: { stars, line, v } (sduelResult) added.
    ========================================================= */
 const PRACTICE_DRILLS = [                                   // tag and handling first; contact marks the games under Contact Games (U9 and Up), which the youngest never reach (practiceBarred), and adult the one an Adult's only
   { id:'tag', name:'Tag Chase', objective:'Keep Your Tags, Pull Theirs', limit:70 },
@@ -52,6 +56,7 @@ function practiceInstructions(id) {
 function practiceRestore() {
   if (!practice) return;
   if (practice.demo) demoClean();
+  sduelUndeal();                                            // a Skills Duel's turn draws from its own seed: the game's own draws again from here (src/duel.js)
   const snapshot = practice.settings;
   for (const key of Object.keys(settings)) delete settings[key];
   Object.assign(settings, snapshot);
@@ -69,12 +74,14 @@ const practiceBest = (a, b) => (!a ? b : !b ? a : b.stars >= a.stars ? b : a);  
 function practiceHandBack() {                              // a caller's drill ends: settings back as leaving puts them, the home screen up, then its onDone, once, with the visit's best finished run
   const p = practice, fn = p.opts.onDone;
   const res = p.best || practiceResult(p);
+  if (p.sduel && p.sduelRes && !res.quit) res.sduel = p.sduelRes;   // a Skills Duel's turn: its stars, its line and the measure that breaks a tie (src/duel.js)
   p.opts = null;
   practiceRestore(); exitMatch();
   fn(res);
 }
 function practiceLeave() { if (practice && practice.opts) { practiceHandBack(); return; } practiceRestore(); exitMatch(); }
-function practiceChoose() {                                // Back to Skill Games: the home, on Skill Games where every drill is picked, the drill just played in focus
+function practiceChoose(sure) {                            // Back to Skill Games: the home, on Skill Games where every drill is picked, the drill just played in focus. sure: the pause card asked already
+  if (practice && practice.sduel && !practice.done && !sure && !practiceLeaveArmed()) return;   // Leave Duel on the ready card, or Back: asked once more, so a stray press never ends a duel
   if (practice && practice.opts) { practiceHandBack(); return; }
   const id = practice && practice.id;
   practiceRestore();
@@ -91,8 +98,10 @@ function practiceStart(id, opts, noDemo) {                 // noDemo: Watch How 
   const kit = DRILL_KIT[id];
   const keep = opts && typeof opts.onDone === 'function' ? opts : null;
   practiceRestore(); releaseAll(); setTwo(false); lockLandscape(); ac();
-  const firstTime = !settings.drillSeen.includes(id) && !noDemo;   // Watch How plays the first time this device opens the drill, until it has really been seen (demoMark)
-  practice = { ...drill, tagOnly, ...(tagOnly && drill.tagCue ? { cue:drill.tagCue } : {}), opts:keep, best:null, settings:JSON.parse(JSON.stringify(settings)), elapsed:0, done:false, switched:false, completedPass:false, stars:0, won:false, space:false, cam:null, cueKey:'', role:null };
+  const turn = keep && keep.sduel ? keep.sduel : null;       // a Skills Duel's turn (src/duel.js)
+  const firstTime = !settings.drillSeen.includes(id) && !noDemo && !turn;   // Watch How plays the first time this device opens the drill, until it has really been seen (demoMark); never by itself in a duel, where it is a press away
+  practice = { ...drill, tagOnly, ...(tagOnly && drill.tagCue ? { cue:drill.tagCue } : {}), opts:keep, sduel:turn, best:null, settings:JSON.parse(JSON.stringify(settings)), elapsed:0, done:false, switched:false, completedPass:false, stars:0, won:false, space:false, cam:null, cueKey:'', role:null };
+  sduelDeal('setup');                                       // a duel's turn: the pitch, the sides and the first draws from its seed, the same for both players (src/duel.js)
   // Existing hints remain available; first-time tutorial cards and coach memory belong to normal matches.
   settings.tut = TUT_IDS.slice(); settings.coach = false;
   // Every game plays on Easy, its two sides at DRILL_SUMS whatever their clubs are rated. At Kids, Kicking (and Driving, which the Kids
@@ -104,6 +113,8 @@ function practiceStart(id, opts, noDemo) {                 // noDemo: Watch How 
   M.practice = id; M.phase = 'play'; M.set = null; M.cut = null; M.goal = null; M.kit = DV_KITS;
   const own = M.players.filter(p => p.team === 0), cpu = M.players.filter(p => p.team === 1);
   kit.setup(own, cpu);
+  const roles = drill.roles && !(turn && turn.role);         // Pass Around the Circle: Runner | Passer is the start, unless a duel drew the role
+  if (drill.roles && !roles) kit.role(turn.role);
   if (practice.cam) { M.cam.x = practice.cam.x; M.cam.y = practice.cam.y; }
   mode = 'match'; showScreen(null);
   $('hud').hidden = true; $('controls').hidden = false; $('b-pause').hidden = false;   // a drill shows its own bar, not the scorebug
@@ -116,24 +127,26 @@ function practiceStart(id, opts, noDemo) {                 // noDemo: Watch How 
   $('pr-icon').innerHTML = drillIconSvg(id);
   $('pr-result').textContent = drill.name; $('pr-feedback').textContent = practiceInstructions(id);
   $('pr-stars').hidden = true; $('pr-tip').hidden = true; $('pr-coach').hidden = !(drill.contact || (drill.tackles && !tagOnly));
-  $('pr-roles').hidden = !drill.roles; $('pr-retry').hidden = !!drill.roles;
-  $('pr-watch').hidden = false; $('pr-go').classList.toggle('one', !!drill.roles);
+  $('pr-roles').hidden = !roles; $('pr-retry').hidden = roles;
+  $('pr-watch').hidden = false; $('pr-go').classList.toggle('one', roles);
+  if (turn) $('pr-feedback').textContent = (drill.roles ? 'You Are the ' + (turn.role === 'passer' ? 'Passer' : 'Runner') + '. ' : '') + practiceInstructions(id);
   $('pr-retry').textContent = 'Play'; $('pr-next').hidden = true;
   practiceLeaveLabel();
   $('m-practice').hidden = false; $('controls').hidden = true; $('b-pause').hidden = true;
-  const first = drill.roles ? $('pr-runner') : $('pr-retry');
+  const first = roles ? $('pr-runner') : $('pr-retry');
   if (first.focus) first.focus();
   if (firstTime) demoStart();
 }
-const practiceBackText = () => (practice.opts ? (practice.opts.leaveLabel || 'Back to Career') : 'Back to Skill Games');   // the card's leave button and the pause card's
+const practiceBackText = () => (practice.sduel && practice.done ? 'Continue' : practice.opts ? (practice.opts.leaveLabel || 'Back to Career') : 'Back to Skill Games');   // the card's leave button and the pause card's; a duel's finished turn goes on to the next player
 function practiceLeaveLabel() {                            // Back to Skill Games on its own row, or beside Next Game; a caller's drill goes Back to Career unless it names its own
-  $('pr-eyebrow').textContent = practice.opts ? 'Training' : 'Skill Games';   // the place it came from: the home's Skill Games, or a caller's training (the career's Train)
-  $('pr-select').textContent = practiceBackText();
+  $('pr-eyebrow').textContent = practice.sduel ? practice.sduel.eyebrow : practice.opts ? 'Training' : 'Skill Games';   // the place it came from: the home's Skill Games, or a caller's training (the career's Train); a duel's turn, whose turn and which game
+  $('pr-select').textContent = practiceBackText(); practiceArmed = 0;
+  $('pr-select').classList.toggle('primary', !!(practice.sduel && practice.done));   // a duel's Continue: the one way on, so the yellow one
   $('pr-row').classList.toggle('one', !!$('pr-next').hidden);
 }
 function practiceGo() {                                    // the ready card's Start: the drill runs
   practice.ready = false; M.paused = false; releaseAll();
-  demoMark();                                              // started by hand: no demo on its next open
+  if (!practice.sduel) demoMark();                          // started by hand: no demo on its next open (a duel writes nothing)
   for (const inp of inputs) inp.aPressed = inp.bPressed = inp.cPressed = false;
   $('m-practice').hidden = true; $('controls').hidden = false; $('b-pause').hidden = false;
   $('practice-cue').hidden = !(practice.id === 'defend' || practice.id === 'pass');
@@ -144,9 +157,10 @@ function practiceFinish(won, feedback, stars) {
   if (practice.demo) { demoEnd(!!won); return; }           // Watch How records nothing: no stars, no best, no card
   stars = stars == null ? (won ? 3 : 0) : clamp(Math.round(stars), 0, 3);
   practice.ready = false; practice.done = true; practice.won = !!won; practice.stars = stars; M.paused = true;
-  lockerDrill(practice.id, stars);                         // three stars: Star Pupil (src/locker.js), saved when the drill is left
+  if (practice.sduel) practice.sduelRes = sduelResult(feedback, stars);   // a Skills Duel's turn: kept for the duel, and nothing for the Locker (src/duel.js)
+  else lockerDrill(practice.id, stars);                    // three stars: Star Pupil (src/locker.js), saved when the drill is left
   if (practice.opts) practice.best = practiceBest(practice.best, practiceResult(practice));   // taken now, while the run (its role included) is as shown
-  $('pr-retry').textContent = 'Try Again'; $('pr-retry').hidden = false; $('pr-roles').hidden = true;
+  $('pr-retry').textContent = 'Try Again'; $('pr-retry').hidden = !!practice.sduel; $('pr-roles').hidden = true;   // one go each in a duel
   $('pr-watch').hidden = true; $('pr-go').classList.add('one');
   $('pr-next').hidden = !!practice.opts;                   // a caller picks the next drill itself
   practiceLeaveLabel();
@@ -157,7 +171,8 @@ function practiceFinish(won, feedback, stars) {
   $('m-practice').hidden = false; $('practice-cue').hidden = true; $('drill-hud').hidden = true;
   $('controls').hidden = true; $('b-pause').hidden = true;
   releaseAll(); setFocus(null);
-  if ($('pr-retry').focus) $('pr-retry').focus();
+  const go = practice.sduel ? $('pr-select') : $('pr-retry');
+  if (go.focus) go.focus();
 }
 function practiceTick(dt) {
   if (!practice || practice.done || !M || M.paused) return;
@@ -172,7 +187,7 @@ function practiceTick(dt) {
   }
   if (practice && !practice.done) drillHudSync();
 }
-for (const d of PRACTICE_DRILLS) { $('pr-' + d.id).addEventListener('click', () => practiceStart(d.id)); $('pi-' + d.id).innerHTML = drillIconSvg(d.id); }
+for (const d of PRACTICE_DRILLS) { $('pr-' + d.id).addEventListener('click', () => sduelAsk(d.id)); $('pi-' + d.id).innerHTML = drillIconSvg(d.id); }   // a card asks 1 Player | 2 Players first (src/duel.js)
 $('pr-retry').addEventListener('click', () => {
   if (!practice) return;
   if (!practice.ready) { const best = practice.best; practiceStart(practice.id, practice.opts); if (practice && practice.opts) practice.best = best; return; }   // a caller keeps the best run so far
@@ -187,4 +202,12 @@ $('pr-watch').addEventListener('click', () => { if (practice && practice.ready) 
 $('pr-next').addEventListener('click', () => practiceStart(practiceNextId(practice.id), practice.opts));
 $('pr-grown').addEventListener('click', () => { $('pr-games').hidden = true; $('pr-grownups').hidden = false; setFocus(null); const b = $('pr-grown-back'); if (b.focus) b.focus({ preventScroll:true }); $('pr-grownups').scrollTop = 0; });   // opens at its top (it scrolls inside the panel), with Back to Skill Games a key press away
 $('pr-grown-back').addEventListener('click', () => { $('pr-games').hidden = false; $('pr-grownups').hidden = true; setFocus(null); const b = $('pr-grown'); if (b.focus) b.focus(); });
-$('pr-select').addEventListener('click', practiceChoose);
+$('pr-select').addEventListener('click', () => practiceChoose());
+/* Leave Duel, before a duel's turn is done: the first press asks again (Tap Again to Leave), and the second counts once CONFIRM.gap has
+   passed, as the pause card's Leave does (src/ui-menus.js). practiceArmed: when it was asked, 0 for not. */
+let practiceArmed = 0;
+function practiceLeaveArmed() {
+  if (practiceArmed && !confirmSoon()) { practiceArmed = 0; return true; }
+  if (!practiceArmed) { practiceArmed = 1; confirmArm(); $('pr-select').textContent = (isDesk() ? 'Press Again to ' : 'Tap Again to ') + 'Leave'; }
+  return false;
+}

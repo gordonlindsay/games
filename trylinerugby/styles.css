@@ -1926,3 +1926,62 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
    size it is measured against (cqi), so the longest word fits its card at every width. Before container units, the old viewport size. */
 .su-opts.su-lvl .btn.su-opt{container-type:inline-size}
 .su-lvl .su-word{font-size:clamp(13px,2.5vw,30px);font-size:min(30px,16cqi);white-space:nowrap}
+/* Skills Duel (src/duel.js): its tile in Play, third beside Quick Match and Competitions (the owner, 2026-12-09), and its screen: the setup,
+   the pass screen and the result card, each fitting 844x390, 667x375 and 568x320 with no scroll, every button 44px tall or more. Three
+   tiles across: each name sized to its tile (cqi), so Competitions fits a third of 568 wide. */
+.hp-match{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hp-match .btn.bx{container-type:inline-size}
+.hp-match .bx-name{font-size:min(46px,15cqi)}
+.btn.bx > svg.bx-duel{stroke-width:2.6}
+.btn.bx > svg.bx-duel .acc{fill:var(--flood);stroke:none}
+.du{flex:1 0 auto;width:100%;max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:12px;min-height:0}
+.du-set,.du-pass,.du-end{flex:1 1 auto;display:flex;flex-direction:column;justify-content:safe center;gap:12px;min-height:0}
+.du-names{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.du-note{margin:0;font-size:14px;line-height:1.3;color:var(--chalk-dim)}
+.btn.du-go,.btn.du-start{min-height:56px;font-size:20px}
+.du-pass{align-items:center;text-align:center}
+.du-pass p{margin:0}
+.du-score{font:900 26px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.du-last{font-size:14px;color:var(--chalk-dim)}
+.du-game{display:flex;align-items:center;justify-content:center;gap:10px;font:900 30px/1 var(--display);text-transform:uppercase;color:var(--flood)}
+.du-game .dc-icon{width:40px;height:40px}
+.du-who{font-size:18px;font-weight:700}
+.du-pass .btn.du-start{width:min(460px,100%)}
+.du-pass,.du-end{flex:0 1 auto;margin:auto 0;padding:14px 18px;border:1.5px solid var(--rule-hi);border-radius:10px;background:rgba(16,27,20,.94)}   /* a card over the menus' demo */
+.du-table{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.6fr);gap:4px 10px;align-items:center;min-height:0}
+.du-w{font-weight:700;font-size:14px;line-height:1.1;color:var(--flood);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.du-h{font:700 12px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--chalk-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.du-g{font-weight:700;font-size:15px;line-height:1.15;min-width:0}
+.du-g b{color:var(--flood);font-weight:700}
+.du-c{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 8px;border:1.5px solid var(--rule);border-radius:6px;font-size:13px;line-height:1.1}
+.du-c.win{border-color:var(--flood);background:rgba(255,207,61,.12)}
+.du-c.tie{border-style:dashed}
+.du-st{display:flex;gap:1px;flex:none}
+.du-st i{display:block;width:15px;height:15px}
+.du-st svg{display:block;width:100%;height:100%;fill:rgba(241,238,228,.10);stroke:var(--chalk-dim);stroke-width:1.4;stroke-linejoin:round}
+.du-st i.on svg{fill:var(--flood);stroke:var(--flood)}
+.du-ln{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (orientation:landscape) and (max-height:420px){
+  .du,.du-set,.du-pass,.du-end{gap:8px}
+  .du-head h2.title{font-size:28px}
+  .btn.du-go,.btn.du-start{min-height:50px;font-size:18px}
+  .du-game{font-size:26px}
+  .du-c{padding:2px 6px}
+  .du-pass,.du-end{padding:10px 14px}
+}
+@media (orientation:landscape) and (max-height:350px){
+  .du,.du-set,.du-pass,.du-end{gap:6px}
+  .du-head h2.title{font-size:24px}
+  .du-note{font-size:13px;line-height:1.2}
+  .btn.du-go,.btn.du-start{min-height:46px;font-size:17px}
+  .du-score{font-size:22px}
+  .du-game{font-size:22px}
+  .du-game .dc-icon{width:32px;height:32px}
+  .du-who{font-size:16px}
+  .du-table{gap:3px 8px}
+  .du-g{font-size:13px}
+  .du-c{font-size:12px}
+  .du-w{font-size:12px}
+  .du-pass,.du-end{padding:8px 12px}
+  .du-st i{width:12px;height:12px}
+}
