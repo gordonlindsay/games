@@ -11,7 +11,7 @@ And his further answers the same day: the store name **Tryline Rugby Sevens** wi
 | Field | Answer | Why |
 |---|---|---|
 | Name | Tryline Rugby Sevens | The owner's choice (20 of 30). LISTING.md has a fallback if the name is taken. |
-| Subtitle | Play as your rugby club | Use the partner subtitle from LISTING.md once a club participates. |
+| Subtitle | Play as and support your club | The owner's wording (29 of 30), 9 November 2026. |
 | Primary language | English (U.K.) | The copy is UK English. |
 | Bundle ID | `ai.signcheck.tryline` | The iPhone project uses the same Apple team as SignCheck and has a separate bundle ID and app record. |
 | SKU | TRYLINE1 | Internal only, never shown. Any unique text works. |
@@ -95,6 +95,8 @@ The iPhone app requests the public results file from GitHub Pages when it opens 
 For the release candidate the app privacy manifest declares Other Data Types for App Functionality (hosting security), with tracking off. It treats the retained network address as linked until the host's de-identification practice can be confirmed. Review this classification against the final archive and mirror the confirmed answers in App Store Connect. Apple classifies an IP address according to its use. The answers for an address used for advertising, location or analytics would differ. [Apple's privacy guidance](https://developer.apple.com/app-store/app-privacy-details/) and [GitHub Pages data collection](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection).
 
 The optional age group, gender, player name, teams, save and entitlements stay on the device. Apple processes payments through StoreKit. The game sends no receipts to a developer server. The fonts and artwork ship in the app. There are no advertising or analytics SDKs.
+
+**The age group and App Review.** The first launch asks for an age group (Mini, Junior or Adult). It is three self-declared bands that set the difficulty and the team category, not a birthday, and it never leaves the device. Every step can be skipped. A reviewer may still ask why the game asks; say so in the review notes. **[OWNER: check Apple's age-assurance guidance (the Declared Age Range API) on the day, and confirm the Age Assurance answer above; no store setting has been changed for this.]**
 
 This first version offers only Full Game. Revisit the disclosure before enabling the Super Fan import or Supporters' Wall, which add visits to club sites and optional email requests from adults.
 

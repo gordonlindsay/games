@@ -116,7 +116,7 @@ export const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes
 export const shareLine = (name, share) => `Supports ${name}: ${share}${SHARE_WORDS}`;
 // The owner's wording (2026-11-09: "play as and support your club", "career, championship, international modes").
 export const OWNER_COPY = {
-  'apple.subtitle.fan':'Play as and support your club',
+  'apple.subtitle':'Play as and support your club',
   'apple.iap.full.description':'Career, Championship and International modes',
   'google.iap.full.description':'Play as and support your club: Career, Championship and International modes, Create Team, the Professional and International levels and the Legends sides. A one-off unlock.',
 };
@@ -255,8 +255,8 @@ if (fs.existsSync(at('privacy.html'))) ok(read('privacy.html') === privacyHtml(r
   for (const k of ['apple.description.fan', 'apple.review.fan']) { const b = blocks.find(x => x.key === k); if (b) ok(/\bSuper Fan\b/.test(b.text) && /\bAdd Your Team\b/.test(b.text) && !/\bImport (?:Club|Data)\b/.test(b.text), `${b.file}: ${k} sells Super Fan and Add Your Team, by the game's name for it`); }
   {
     const fc = fanClubs(), agreed = !!(fc && fc.clubs && fc.clubs.some(c => c.agreed === true));
-    console.log(agreed ? 'A partner club is agreed in FAN_CLUBS: submit with apple.subtitle.fan, apple.description.fan and apple.review.fan, and attach its tryline.fan product with tryline.full'
-      : 'No partner club is agreed in FAN_CLUBS: submit with apple.subtitle, apple.description and apple.review (no Super Fan), and attach tryline.full alone');
+    console.log(agreed ? 'A partner club is agreed in FAN_CLUBS: submit with apple.description.fan and apple.review.fan, and attach its tryline.fan product with tryline.full'
+      : 'No partner club is agreed in FAN_CLUBS: submit with apple.description and apple.review (no Super Fan), and attach tryline.full alone');
   }
   const kw = blocks.find(b => b.key === 'apple.keywords');
   if (kw) {
@@ -326,8 +326,7 @@ for (const f of fs.readdirSync(at('src')).filter(f => f.endsWith('.js'))) {
     const b = blocks.filter(x => x.key === k);
     ok(b.length === 1 && b[0].text === want && [...want].length <= limitOf(k), `${k} is the owner's "${want}" (${[...want].length} of ${limitOf(k)})`);
   }
-  const launchSubtitle = blocks.find(b => b.key === 'apple.subtitle')?.text;
-  ok(!!launchSubtitle && read('store-listing/APP_STORE.md').includes(`| Subtitle | ${launchSubtitle} |`), 'the App Store table uses the subtitle for a release without a club partnership');
+  ok(read('store-listing/APP_STORE.md').includes(`| Subtitle | ${OWNER_COPY['apple.subtitle']} |`) && read('store-listing/LISTING.md').includes(`The subtitle (${OWNER_COPY['apple.subtitle']})`), 'APP_STORE.md\'s table and LISTING.md\'s notes quote the same subtitle');
   for (const f of ['store-listing/APP_STORE.md', 'store-listing/SUPER_FAN.md', 'store/README.md', 'superfan.html', 'support.html']) ok(read(f).includes(FULL_GAME_WORDS), `${f} names the Full Game's modes as the store copy does (${FULL_GAME_WORDS})`);
   const all = [...OWN, 'store/README.md'].filter(f => fs.existsSync(at(f)) && !f.startsWith('tools/')).map(f => read(f)).join('\n');
   ok(!/Championship, Career, Create Team/.test(all), 'the old order (Championship, Career, Create Team) is gone everywhere');

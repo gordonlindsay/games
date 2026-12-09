@@ -27,13 +27,6 @@ The owner's choice (20 characters). Check the name is free in App Store Connect 
 
 <!-- copy:apple.subtitle -->
 ```text
-Play as your rugby club
-```
-
-For a build with an agreed club partnership:
-
-<!-- copy:apple.subtitle.fan -->
-```text
 Play as and support your club
 ```
 
@@ -43,10 +36,10 @@ The owner's wording (29 characters), 9 November 2026: "play as and support your 
 
 <!-- copy:apple.promo -->
 ```text
-Take your club onto the pitch. Play Quick Match and ten Skill Games for free, or unlock Career and Championship with a single purchase.
+Play as your club. Support your club. For the love of the game. Free: Quick Match, every Skill Game and the Minis level. Unlock Championship and Career.
 ```
 
-Use this promotional text for the first release while the club partnership is pending.
+Opens with the owner's line. 158 characters.
 
 ### Keywords (100 bytes, commas, no spaces)
 
@@ -195,7 +188,7 @@ For Parents
 ## Before Publishing
 
 - Add a partner club's name to the descriptions only once its share is set in the game and the agreement is signed (see SUPER_FAN.md). Until then "a partner club" is accurate.
-- Use the launch subtitle and promotional text until a partner club joins. The alternate subtitle in this file is the owner's wording for the partnership.
+- The subtitle (Play as and support your club) and the promotional text's opening line (Support your club) are the owner's, and stay with either description. Without Super Fan they read as playing as your club; if the owner would rather they waited for Super Fan, "Your club. Your career." (23) is his earlier subtitle.
 - Google Play's full description (phase 2) still has its Super Fan paragraph: when the Play listing is made, the same rule applies, so drop it there too unless a club is agreed in that build.
 - Controllers: the game supports them on the web. If they work in the app on a real iPhone, iPad and Android phone, "Works with game controllers" can be added, and Apple's game controller badge set in App Store Connect. Not claimed until tested.
 - Re-read the whole description against the build being submitted: anything the reviewer cannot find in the app is a guideline 2.3.1 rejection.

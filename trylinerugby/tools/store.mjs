@@ -579,7 +579,7 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   const apple = block('store-listing/APP_STORE.md', 'apple.iap.full.description'), google = block('store-listing/GOOGLE_PLAY.md', 'google.iap.full.description');
   ok(apple === 'Career, Championship and International modes' && [...apple].length === 44, `the Full Game's App Store description: Career, Championship and International modes (${[...apple].length} of 45)`);
   ok(google === 'Play as and support your club: Career, Championship and International modes, Create Team, the Professional and International levels and the Legends sides. A one-off unlock.', 'the Full Game\'s Google Play description, as the owner gave it');
-  ok(block('store-listing/LISTING.md', 'apple.subtitle.fan') === 'Play as and support your club', 'the App Store subtitle: Play as and support your club');
+  ok(block('store-listing/LISTING.md', 'apple.subtitle') === 'Play as and support your club', 'the App Store subtitle: Play as and support your club');
   const items = S.LINE.full.split(' · '), at = items.map(w => google.indexOf(w));
   ok(items.join() === 'Career,Championship,International,Create Team,Professional and International,Legends' && at.every((i, n) => i >= 0 && (n === 0 || i > at[n - 1])) && ['Career', 'Championship', 'International'].every((w, n, a) => apple.indexOf(w) >= 0 && (n === 0 || apple.indexOf(w) > apple.indexOf(a[n - 1]))),
     `the Unlock card lists the Full Game as the store copy does, in its order (${S.LINE.full})`);
