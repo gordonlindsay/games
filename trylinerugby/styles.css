@@ -1614,6 +1614,36 @@ summary::-webkit-details-marker{display:none}
   #m-wall .row2 .btn{min-height:44px}
 }
 
+/* Name Your Squad (ui-menus.js, src/names.js): one shirt at a time over Create Team. The seven shirts in the team's kit, the number and role,
+   Surname and Nickname side by side, Next Shirt | Done. With the phone's keyboard up (.kb, squadKb) the card takes what the keyboard
+   leaves: the shirts and the device note set aside, the fields, the role and the buttons in view. */
+#m-squad .card{margin:auto;width:min(560px,100%);gap:12px;padding:16px 18px}
+#m-squad h3{font-size:clamp(24px,5vw,32px)}
+.sq-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.sq-local{margin:0;color:var(--chalk-dim);font-size:12px;line-height:1.3;text-align:right}
+.sq-shirts{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.sq-shirt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 0;border:1.5px solid var(--rule-hi);border-radius:6px;background:var(--night);color:var(--chalk);font:800 13px/1 var(--body)}
+.sq-shirt .jersey{width:26px;height:26px}
+.sq-shirt[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1px var(--flood)}
+.sq-shirt.named::after{content:'';position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--flood)}   /* a named shirt */
+.sq-role{margin:0;font:800 15px/1.2 var(--body)}
+.sq-names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#m-squad .stat-note{margin:0}
+#m-squad .row2 .btn{min-height:46px}
+#m-squad.kb{place-items:start center;padding-top:var(--vvt,0px);padding-bottom:0}
+#m-squad.kb .card{max-height:var(--vvh,100vh);gap:8px;padding:10px 14px;overflow:auto}
+#m-squad.kb .sq-shirts,#m-squad.kb .sq-local,#m-squad.kb .sq-head{display:none}
+#m-squad.kb .row2 .btn{min-height:44px}
+@media (orientation:landscape) and (max-height:420px){
+  #m-squad .card{gap:8px;padding:12px 16px}
+  .sq-shirt{min-height:46px}
+  #m-squad .row2 .btn{min-height:44px}
+}
+/* a named man's name under his moment's word: TRY, then SMITH (say's who, ui-match.js). Read out as "Try: Smith" */
+#banner .msg .who{display:block;margin-top:4px;font-size:.62em;letter-spacing:.04em}
+#banner .msg.big .who{margin-top:0;font-size:clamp(28px,7vw,52px);line-height:1.05}
+.bd-squad .bd-level-now{font-weight:700}
+
 /* ===== PR #14: rating stars and a made team's level ===== */
 /* A side's or a level's stars (starsHtml, ratedStars, ui-menus.js): drawn shapes, never under 12px a star, so a half star reads on a phone. Named
    rstars, not tstars: tstars is the star traits' line on a team card (src/traits.js). On the levels, and beside every team's overall badge. */

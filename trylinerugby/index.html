@@ -165,7 +165,7 @@
         <button class="btn" id="b-grown" hidden>Grown-Ups</button>
         <div class="set set-half"><span class="lbl">Half Length</span><div class="seg" data-key="half"><button>2 Min</button><button>4 Min</button><button>6 Min</button></div></div>
         <div class="set set-cam" id="set-cam"><span class="lbl">Camera</span><div class="seg" data-key="cam"><button>Top</button><button>Low</button><button>Mid</button><button>High</button></div></div>
-        <p class="ver" id="ver">Version 1.10.1</p>
+        <p class="ver" id="ver">Version 1.11</p>
       </div>
     </div>
   </div>
@@ -206,6 +206,8 @@
           <label class="field"><span class="lbl">Name</span><input class="inp" id="bd-name" maxlength="16" placeholder="My Team" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
           <label class="field"><span class="lbl">Short Name</span><input class="inp" id="bd-code" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></label>
         </div>
+        <p class="stat-note" id="bd-name-note" role="status" hidden></p>
+        <div class="field bd-squad"><span class="lbl">Squad</span><span class="bd-level-now"><span id="bd-squad-n">No Names Yet</span><button class="btn" id="bd-squad">Name Your Squad</button></span></div>
         <div class="field"><span class="bd-dhead"><span class="lbl" id="bd-design-lbl">Design</span><span id="bd-dname"></span></span><div class="seg bd-design" id="bd-design" role="group" aria-labelledby="bd-design-lbl"></div></div>
         <div class="field"><span class="lbl">Shirt</span><div class="swatches" id="bd-kit"></div></div>
         <div class="field"><span class="lbl">Trim</span><div class="swatches" id="bd-trim"></div></div>
@@ -219,6 +221,20 @@
     <div class="row2" id="bd-row"><button class="btn" id="bd-level-keep" hidden>Keep This Level</button><button class="btn" id="bd-back" data-back>Back to Teams</button><button class="btn warn" id="bd-del">Delete Team</button></div>
   </div>
 </section>
+
+<div class="modal" id="m-squad" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="sq-eyebrow sq-title">
+    <div class="sq-head"><div><p class="eyebrow" id="sq-eyebrow">Name Your Squad</p><h3 id="sq-title">My Team</h3></div><p class="sq-local">Names stay on this device.</p></div>
+    <div class="sq-shirts" id="sq-shirts" role="group" aria-label="Shirts"></div>
+    <p class="sq-role" id="sq-role">No. 1 · Forward</p>
+    <div class="sq-names">
+      <label class="field"><span class="lbl">Surname</span><input class="inp" id="sq-s" maxlength="12" placeholder="Surname" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></label>
+      <label class="field"><span class="lbl">Nickname</span><input class="inp" id="sq-k" maxlength="10" placeholder="Optional" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></label>
+    </div>
+    <p class="stat-note" id="sq-note" role="status" hidden></p>
+    <div class="row2"><button class="btn" id="sq-next">Next Shirt</button><button class="btn primary" id="sq-done" data-back>Done</button></div>
+  </div>
+</div>
 
 <div class="modal" id="m-import" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="im-eyebrow im-title">
@@ -303,7 +319,7 @@
         <div class="field"><span class="lbl">Play as</span><div class="seg" id="cn-mode"><button>Whole Team</button><button>My Player</button></div></div>
       </div>
       <div class="cr-form">
-        <label class="field"><span class="lbl">First Name</span><input class="inp" id="cn-name" maxlength="12" placeholder="Optional" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+        <label class="field"><span class="lbl">First Name</span><input class="inp" id="cn-name" maxlength="12" placeholder="Optional" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label><p class="stat-note" id="cn-note" role="status" hidden></p>
         <div class="field"><span class="lbl">Position</span><div class="seg" id="cn-pos"><button>Forward</button><button>Back</button></div></div>
         <div class="field"><span class="lbl">Shirt Number</span><div class="seg" id="cn-num"></div></div>
         <button class="btn primary" id="cn-go">Start Career</button>
@@ -559,7 +575,7 @@
         <label class="field"><span class="lbl">Player 2</span><input class="inp" id="du-n1" maxlength="12" placeholder="Player 2" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
       </div>
       <div class="field" id="du-len"><span class="lbl" id="du-len-l">Games</span><div class="seg" role="group" aria-labelledby="du-len-l"><button id="du-l3" aria-pressed="true">Best of 3</button><button id="du-l5" aria-pressed="false">Best of 5</button></div></div>
-      <p class="du-note" id="du-note"></p>
+      <p class="du-note" id="du-note" role="status"></p>
       <button class="btn primary du-go" id="du-go">Start Duel</button>
     </div>
     <div class="du-pass" id="du-pass" hidden>

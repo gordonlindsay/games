@@ -16,7 +16,7 @@ function showScreen(id) {
   if (id !== 's-home') { const a = document.activeElement; if (a && typeof a.blur === 'function') a.blur(); }   // a focused menu button must not fire on Enter once it is hidden
 }
 function clearBanner() { clearTimeout(bannerTimer); const el = document.getElementById('banner'); if (el) el.innerHTML = ''; }
-function say(text, size, team, grade, low) {
+function say(text, size, team, grade, low, who) {   // who: the named man's name under the word (Name Your Squad, src/names.js), or nothing
   if (!M || M.demo || M.headless) return;
   sayNote(text, size, team);                                // On Fire waits for this one if it was lit in this step (src/calls.js)
   const el = $('banner');
@@ -29,6 +29,7 @@ function say(text, size, team, grade, low) {
   m.style.setProperty('--k', k);
   if (grade) { const g = document.createElement('span'); g.className = 'grade'; g.textContent = grade; m.appendChild(g); }
   m.appendChild(document.createTextNode(text));
+  if (who) { const sr = document.createElement('span'), n = document.createElement('span'); sr.className = 'sr'; sr.textContent = ': '; n.className = 'who'; n.textContent = who; m.appendChild(sr); m.appendChild(n); }   // read out as "Try: Smith", seen as TRY over SMITH
   el.appendChild(m);
   clearTimeout(bannerTimer);
   const ms = size === 'big' ? 1700 : size === 'coach' ? 1600 : size === 'small' ? 900 : 1300;

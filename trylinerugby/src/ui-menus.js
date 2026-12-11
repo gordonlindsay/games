@@ -2097,17 +2097,18 @@ function buildBuilder() {
   $('bd-third').innerHTML = `<button class="sw none" data-c="">None</button>` + sw();   // named by what it says, so a voice can tap it; the row's label names the group
   for (const b of $('bd-third').querySelectorAll('.sw')) b.addEventListener('click', () => { if (b.dataset.c) draft.third = b.dataset.c; else delete draft.third; renderBuilder(); });
   $('bd-name').addEventListener('input', () => {
-    draft.name = $('bd-name').value;
+    draft.name = $('bd-name').value; builderNote('');
     if (!codeTouched) $('bd-code').value = autoCode(draft.name.trim() || 'My Team', editing && editing.key);
     renderBuilder();
   });
   $('bd-code').addEventListener('input', () => {
-    codeTouched = true;
+    codeTouched = true; builderNote('');
     const v = $('bd-code').value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
     if ($('bd-code').value !== v) $('bd-code').value = v;
   });
   for (const id of ['bd-name', 'bd-code']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   $('bd-save').addEventListener('click', () => {
+    if (!builderNamesOk()) return;                          // a name or short name the check turns away stays on the screen, with why (src/names.js)
     const t = { ...draft, name:$('bd-name').value, id:codeFor($('bd-code').value, $('bd-name').value) };
     if (editing) {
       const i = custom.findIndex(c => c.key === editing.key);
@@ -2134,6 +2135,8 @@ function openBuilder(t) {
   if (!storeGate('create', () => openBuilder(t))) return;   // Create Team is in the Full Game (src/store.js)
   editing = t;
   draft = t ? { ...t } : { name:'', kit:'#2050b0', trim:'#f2efe6', ...Object.fromEntries(ABILITIES.map(([k]) => [k, 1])) };
+  if (t && Array.isArray(t.names)) draft.names = t.names.map(e => e && { ...e });   // its own copy, so Back to Teams leaves the saved names as they were
+  builderNote('');
   codeTouched = !!t;
   $('bd-name').value = draft.name;
   $('bd-code').value = t ? t.id : autoCode('My Team');
@@ -2144,6 +2147,8 @@ function openBuilder(t) {
 }
 function renderBuilder() {
   $('bd-title').textContent = draft.name.trim() || 'My Team';
+  const named = squadCount(draft.names);
+  $('bd-squad-n').textContent = named ? `${named} of ${SQUAD_SIZE} Named` : 'No Names Yet';
   const dsg = kitDesignOf(draft);
   $('bd-jersey').innerHTML = jersey(dsg === 'plain' ? { ...draft, third:undefined } : draft);   // Plain keeps no third (kitClean), so a third left from another design shows no edge
   if (draft.third && (draft.third === draft.kit || draft.third === draft.trim)) delete draft.third;   // a third colour is never the shirt's or the trim's: changing either onto it clears it
@@ -2180,6 +2185,95 @@ function renderBuilder() {
   }
 }
 buildBuilder();
+
+/* Create Team's name check (src/names.js): the team's name and short name, as Save Team is pressed. The note says why and the field
+   takes the focus; nothing is saved until both pass. A short name filled in for you never needs it (autoCode skips one the check turns away). */
+function builderNote(text) { $('bd-name-note').textContent = text; $('bd-name-note').hidden = !text; }
+function builderNamesOk() {
+  const bad = !nameOk($('bd-name').value) ? $('bd-name') : !nameOk($('bd-code').value, 'code') ? $('bd-code') : null;
+  if (!bad) return true;
+  builderNote(NAME_SAY);
+  if (bad.focus) bad.focus();
+  return false;
+}
+
+/* Name Your Squad (1.11, the owner, 2026-12-11; src/names.js): a card over Create Team, one shirt at a time so it fits a phone sideways
+   with its keyboard up. The seven shirts in the team's own kit along the top, the shirt's number and role, then Surname and Nickname.
+   What is typed goes into the draft as it is typed, so Save Team keeps it and Back to Teams throws it away with the rest. A name the
+   check turns away is never kept: the note says so, and the card stays on that shirt until it is changed or cleared. Done (or Back,
+   Escape, a controller's B) closes the card alone, never Create Team. */
+let squadAt = 0;
+const squadOpenNow = () => !$('m-squad').hidden;
+function squadNames() { if (!Array.isArray(draft.names)) draft.names = Array(SQUAD_SIZE).fill(null); return draft.names; }
+function squadOpen() {
+  if (!draft) return;
+  const names = Array.isArray(draft.names) ? draft.names : [];
+  squadAt = Math.max(0, Array.from({ length:SQUAD_SIZE }, (_, i) => names[i]).findIndex(e => !e));
+  $('sq-title').textContent = draft.name.trim() || 'My Team';
+  $('m-squad').hidden = false;
+  squadShow(true);
+}
+function squadShow(focus) {
+  const e = (Array.isArray(draft.names) && draft.names[squadAt]) || {};
+  $('sq-s').value = e.s || ''; $('sq-k').value = e.k || '';
+  squadNote('');
+  squadRender();
+  setFocus(null);
+  if (focus && lastDev !== 'pad' && fieldMayFocus() && $('sq-s').focus) $('sq-s').focus();   // on a phone no keyboard springs up until a field is tapped
+}
+function squadRender() {
+  const names = Array.isArray(draft.names) ? draft.names : [];
+  $('sq-shirts').innerHTML = Array.from({ length:SQUAD_SIZE }, (_, i) => {
+    const e = names[i], who = e ? e.k || e.s : '';
+    return `<button class="sq-shirt${e ? ' named' : ''}" data-n="${i}" aria-pressed="${i === squadAt}" aria-label="No. ${i + 1}, ${SQUAD_ROLES[i]}${who ? ', ' + esc(who) : ''}">${jersey(draft)}<b>${i + 1}</b></button>`;
+  }).join('');
+  for (const b of $('sq-shirts').querySelectorAll('[data-n]')) b.addEventListener('click', () => squadGo(+b.dataset.n));
+  $('sq-role').textContent = `No. ${squadAt + 1} · ${SQUAD_ROLES[squadAt]}`;
+  $('sq-next').textContent = squadAt === SQUAD_SIZE - 1 ? 'First Shirt' : 'Next Shirt';
+}
+function squadNote(text) { $('sq-note').textContent = text; $('sq-note').hidden = !text; }
+/* What is typed for this shirt, kept if the check lets it be: true when the card may move on. */
+function squadKeep() {
+  const s = $('sq-s').value, k = $('sq-k').value, bad = !nameOk(s) ? $('sq-s') : !nameOk(k) ? $('sq-k') : null;
+  if (bad) { squadNote(NAME_SAY); return false; }
+  squadNames()[squadAt] = squadEntry({ s, k });
+  if (!draft.names.some(Boolean)) delete draft.names;      // none named: no field, as a team never named
+  squadNote('');
+  return true;
+}
+function squadGo(i) {
+  if (!squadKeep()) { const f = !nameOk($('sq-s').value) ? $('sq-s') : $('sq-k'); if (f.focus) f.focus(); return; }
+  squadAt = (i + SQUAD_SIZE) % SQUAD_SIZE;
+  squadShow(document.activeElement === $('sq-s') || document.activeElement === $('sq-k'));
+}
+function squadClose() {
+  if (!squadKeep()) { const f = !nameOk($('sq-s').value) ? $('sq-s') : $('sq-k'); if (f.focus) f.focus(); return; }
+  $('m-squad').hidden = true; $('m-squad').classList.remove('kb');
+  setFocus(null);
+  renderBuilder();
+  if (lastDev !== 'pad' && $('bd-squad').focus) $('bd-squad').focus();
+}
+/* The phone's keyboard: while a field has the focus the card takes what the keyboard leaves (visualViewport), the shirts and the note
+   about the device set aside, so the field, the role and Next Shirt stay in view (as the Filter does, pickFilterKb). */
+function squadKb() {
+  const vv = window.visualViewport, h = vv ? vv.height : 0, f = document.activeElement;
+  const on = squadOpenNow() && !!vv && (f === $('sq-s') || f === $('sq-k')) && h > 0 && h < innerHeight - 40;
+  $('m-squad').classList.toggle('kb', on);
+  if (on && $('m-squad').style && $('m-squad').style.setProperty) { $('m-squad').style.setProperty('--vvh', Math.round(h) + 'px'); $('m-squad').style.setProperty('--vvt', Math.round(vv.offsetTop || 0) + 'px'); }
+}
+$('m-squad').hidden = true;                                 // shut until Name Your Squad opens it (the test harness's stand-in elements start open)
+$('bd-squad').addEventListener('click', squadOpen);
+$('sq-next').addEventListener('click', () => squadGo(squadAt + 1));
+$('sq-done').addEventListener('click', squadClose);
+for (const id of ['sq-s', 'sq-k']) {
+  $(id).addEventListener('input', () => { if (!$('sq-note').hidden) squadNote(''); });
+  $(id).addEventListener('focus', squadKb);
+  $(id).addEventListener('blur', () => setTimeout(squadKb, 0));
+}
+$('sq-s').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if ($('sq-k').focus) $('sq-k').focus(); } });
+$('sq-k').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (squadAt === SQUAD_SIZE - 1) squadClose(); else squadGo(squadAt + 1); } });
+if (typeof window !== 'undefined' && window.visualViewport && window.visualViewport.addEventListener) { window.visualViewport.addEventListener('resize', squadKb); window.visualViewport.addEventListener('scroll', squadKb); }
+DEFAULT_FOCUS['m-squad'] = () => $('sq-next');
 
 /* hub */
 /* Saved progression uses counted scores for every fixture; detailed counters belong only to played matches. */
