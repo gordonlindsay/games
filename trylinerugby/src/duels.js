@@ -46,7 +46,10 @@ const RUCK = { t:{ quick:0.7, normal:1.0, slow:1.5 }, quickLead:0.3, attHead:0.3
    the ball never jumps a man across the pitch. A thumb still pushing forward from the run used to drive him 4 to 11m through the
    gap the defence leaves, and the ball appeared on him there. CPU sides never have a picker, a wait or a shield.
    RUCKPICK='{"on":false}' is 8fb3bc0 (1.10) draw for draw. */
-const RUCKPICK = { on:true, ahead:0.5, wide:5, touch:0.5, deep:4, in:0.02, acc:20, spare:0.1, put:0.35, wait:1.0, waitLast:3.0, round:2.4, front:2.0, inset:0.15, shield:true };
+const RUCKPICK = { on:true, ahead:0.5, wide:[5,4,3], touch:0.5, deep:4, in:0.02, acc:20, spare:0.1, put:0.35, wait:[1.0,0.6,0.3], waitLast:[3.0,2.0,1.0], round:2.4, front:2.0, inset:0.15, shield:true };
+// wide, wait and waitLast tighten with the human side's level (Easy, Normal, Hard), so Easy is the 1.10.1 pick-up and Normal and Hard give less room and less
+// time (11 Dec 2026). A number in place of an array, as the harness may pass, is used at every level
+const rpk = (k, t) => { const v = RUCKPICK[k]; return Array.isArray(v) ? v[levelOf(t)] : v; };
 const SPRINT = { mul:[1.25,1.25,1.20], mulBall:[1.06,1.06,1.05], secs:2.0, ballDrain:1.5, refill:[7,10,10], floor:0.2, fade:0.3, pick:4, cpu:{ chase:[0.1,0.12,0.2], chaseLast:[0,0,0], carry:[0,0.05,0.3], carryLast:[0,0,0], lane:15, min:2.5, max:12, space:6, keep:2.5, think:0.25 } };
 const INSTANT = [0.85, 0.70, 0.55];
 // Key Pass: how often the defender drifts onto the runner (Dummy is right) and, when he doesn't, how often he fakes a drift first
