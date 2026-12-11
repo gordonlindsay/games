@@ -365,8 +365,10 @@ begin('ruck control');
   // pushing forward from the run, the picker a support runner at the carrier's shoulder and the defence on its ruck line (the case the
   // repro found: the ball out to him 4 to 7m past the line, with no pass). Now the stick moves him only inside the box behind the ball
   const RP = C.RUCKPICK, RP0 = snap(RP);
-  ok(RP.on === true && RP.ahead === 0.5 && RP.wide === 5 && RP.touch === 0.5 && RP.deep === 4 && RP.put === 0.35, `RUCKPICK ships on, ${RP.ahead}m back from the ruck line, ${RP.wide}m either side of the mark and ${RP.touch}m in from touch, the base ${RP.deep}m deep, a push undone up to ${RP.put}m`);
-  ok(RP.wait === 1 && RP.waitLast === 3 && RP.round === 2.4 && RP.front === 2 && RP.inset === 0.15, `and the ball held for him at most ${RP.wait}s (${RP.waitLast}s when nobody else is behind the ball), round the ruck ${RP.round}m aside, aimed ${RP.inset}m inside the box`);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), LV = 1, W = RP.wide[LV], WT = RP.wait[LV], WL = RP.waitLast[LV];   // these checks play Normal (fresh's diff 1): its box and its wait
+  ok(RP.on === true && RP.ahead === 0.5 && same(RP.wide, [5, 4, 3]) && RP.touch === 0.5 && RP.deep === 4 && RP.put === 0.35, `RUCKPICK ships on, ${RP.ahead}m back from the ruck line, ${RP.wide.join('/')}m either side of the mark on Easy/Normal/Hard and ${RP.touch}m in from touch, the base ${RP.deep}m deep, a push undone up to ${RP.put}m`);
+  ok(same(RP.wait, [1, 0.6, 0.3]) && same(RP.waitLast, [3, 2, 1]) && RP.round === 2.4 && RP.front === 2 && RP.inset === 0.15, `and the ball held for him at most ${RP.wait.join('/')}s on Easy/Normal/Hard (${RP.waitLast.join('/')}s when nobody else is behind the ball), round the ruck ${RP.round}m aside, aimed ${RP.inset}m inside the box`);
+  for (const [lv, name] of [[0, 'Easy'], [1, 'Normal'], [2, 'Hard']]) { fresh(lv); const B = C.ruckBox(0, 50, 35); ok(near(B.y1 - 35, RP.wide[lv], 1e-9) && near(35 - B.y0, RP.wide[lv], 1e-9), `on ${name} the pick-up box reaches ${(B.y1 - 35).toFixed(1)}m either side of the mark`); }
   {
     fresh(1); noJolt(); RUCK.pen = 0; M().diff.turnover = -1;
     const kk = bind(FRONT, 'ai', 'wrap'), m2 = kk.own[1]; park(kk, m2);
@@ -406,25 +408,25 @@ begin('ruck control');
   };
   const h4 = held(4, RUCK.t.normal);
   ok(h4 && h4.carrier && h4.passes === 0, 'the stick held forward through a ruck: the picker still takes the ball, with no pass');
-  ok(h4 && h4.past <= -RP.ahead + 1e-9 && h4.aside <= RP.wide + 1e-9, `and it comes out at the base: ${h4 ? h4.past.toFixed(2) : '-'}m past the ruck line (at most -${RP.ahead}), ${h4 ? h4.aside.toFixed(2) : '-'}m aside (at most ${RP.wide})`);
-  ok(h4 && h4.maxPast <= 0 && h4.maxAside <= RP.wide + 1e-9, `and never past the ruck line or wider than ${RP.wide}m while it is down (furthest ${h4 ? h4.maxPast.toFixed(2) : '-'}m past, ${h4 ? h4.maxAside.toFixed(2) : '-'}m aside)`);
+  ok(h4 && h4.past <= -RP.ahead + 1e-9 && h4.aside <= W + 1e-9, `and it comes out at the base: ${h4 ? h4.past.toFixed(2) : '-'}m past the ruck line (at most -${RP.ahead}), ${h4 ? h4.aside.toFixed(2) : '-'}m aside (at most ${W})`);
+  ok(h4 && h4.maxPast <= 0 && h4.maxAside <= W + 1e-9, `and never past the ruck line or wider than ${W}m while it is down (furthest ${h4 ? h4.maxPast.toFixed(2) : '-'}m past, ${h4 ? h4.maxAside.toFixed(2) : '-'}m aside)`);
   ok(h4 && h4.jump <= STRIDE, `and the release moves him a stride at most, never a jump (${h4 ? h4.jump.toFixed(2) : '-'}m)`);
   // a picker standing outside the box runs to the stick's spot inside it, and is inside before the ball comes out: the release never
   // carries him there (1.10.1's first cut only cut the stick's outward pace, so he stood still out wide and the release jumped him in)
   const h6 = held(6.5, RUCK.t.normal);
-  ok(h6 && h6.carrier && h6.lastAside <= RP.wide + 1e-9 && h6.past <= -RP.ahead + 1e-9 && h6.aside <= RP.wide + 1e-9 && h6.passes === 0, `a picker standing 6.5m wide, stick forward: he slides in to the box before the ball comes out (${h6 ? h6.lastAside.toFixed(2) : '-'}m aside the step before) and takes it ${h6 ? h6.aside.toFixed(2) : '-'}m aside, ${h6 ? h6.past.toFixed(2) : '-'}m past the line`);
+  ok(h6 && h6.carrier && h6.lastAside <= W + 1e-9 && h6.past <= -RP.ahead + 1e-9 && h6.aside <= W + 1e-9 && h6.passes === 0, `a picker standing 6.5m wide, stick forward: he slides in to the box before the ball comes out (${h6 ? h6.lastAside.toFixed(2) : '-'}m aside the step before) and takes it ${h6 ? h6.aside.toFixed(2) : '-'}m aside, ${h6 ? h6.past.toFixed(2) : '-'}m past the line`);
   ok(h6 && h6.jump <= STRIDE, `and the release moves him a stride at most (${h6 ? h6.jump.toFixed(2) : '-'}m)`);
   // too wide to get there on a quick ruck: the ball waits at the base for him (RUCKPICK.wait at most), and he takes it in the box, the ring
   // still on him. 1.10.1's second cut gave it to whoever stood nearest the mark behind the ball when time ran out, so the ring jumped
   // from the man you were steering to another, 5 to 17m away, about 1.35 times a match with the stick let go
   const h12 = held(12, RUCK.t.quick);
-  ok(h12 && h12.timeAside > RP.wide + RP.put && h12.waited > 0 && h12.waited <= RP.wait + 1e-9, `a picker 12m wide on a quick ruck, stick forward: still ${h12 ? h12.timeAside.toFixed(2) : '-'}m aside when its ${RUCK.t.quick}s are up, so the ball waits ${h12 ? h12.waited.toFixed(2) : '-'}s for him (at most ${RP.wait}s)`);
-  ok(h12 && h12.carrier && h12.ring && h12.aside <= RP.wide + 1e-9 && h12.past <= -RP.ahead + 1e-9 && h12.passes === 0, `and he takes it in the box, ${h12 ? h12.aside.toFixed(2) : '-'}m aside and ${h12 ? h12.past.toFixed(2) : '-'}m past the line, the ring still on him`);
+  ok(h12 && h12.timeAside > W + RP.put && h12.waited > 0 && h12.waited <= WT + 1e-9, `a picker 12m wide on a quick ruck, stick forward: still ${h12 ? h12.timeAside.toFixed(2) : '-'}m aside when its ${RUCK.t.quick}s are up, so the ball waits ${h12 ? h12.waited.toFixed(2) : '-'}s for him (at most ${WT}s)`);
+  ok(h12 && h12.carrier && h12.ring && h12.aside <= W + 1e-9 && h12.past <= -RP.ahead + 1e-9 && h12.passes === 0, `and he takes it in the box, ${h12 ? h12.aside.toFixed(2) : '-'}m aside and ${h12 ? h12.past.toFixed(2) : '-'}m past the line, the ring still on him`);
   ok(h12 && h12.jump <= STRIDE, `with no jump to the box's edge (${h12 ? h12.jump.toFixed(2) : '-'}m)`);
   // the same with the stick let go (the default way to play): he runs in on his own, and the ring stays on him
   const h10 = held(10, RUCK.t.quick, [0, 0]);
-  ok(h10 && h10.timeAside > RP.wide + RP.put && h10.waited > 0 && h10.waited <= 0.5, `a picker 10m wide on a ${RUCK.t.quick}s ruck, stick let go: ${h10 ? h10.timeAside.toFixed(2) : '-'}m aside when its time is up, and the ball waits a short ${h10 ? h10.waited.toFixed(2) : '-'}s for him`);
-  ok(h10 && h10.carrier && h10.ring && h10.aside <= RP.wide + 1e-9 && h10.past <= -RP.ahead + 1e-9 && h10.jump <= STRIDE && h10.passes === 0, `and the ring stays on him: he takes it in the box (${h10 ? h10.aside.toFixed(2) : '-'}m aside, ${h10 ? h10.past.toFixed(2) : '-'}m past the line), a stride from his last step (${h10 ? h10.jump.toFixed(2) : '-'}m)`);
+  ok(h10 && h10.timeAside > W + RP.put && h10.waited > 0 && h10.waited <= 0.5, `a picker 10m wide on a ${RUCK.t.quick}s ruck, stick let go: ${h10 ? h10.timeAside.toFixed(2) : '-'}m aside when its time is up, and the ball waits a short ${h10 ? h10.waited.toFixed(2) : '-'}s for him`);
+  ok(h10 && h10.carrier && h10.ring && h10.aside <= W + 1e-9 && h10.past <= -RP.ahead + 1e-9 && h10.jump <= STRIDE && h10.passes === 0, `and the ring stays on him: he takes it in the box (${h10 ? h10.aside.toFixed(2) : '-'}m aside, ${h10 ? h10.past.toFixed(2) : '-'}m past the line), a stride from his last step (${h10 ? h10.jump.toFixed(2) : '-'}m)`);
   // in front of the ball beside the ruck, stick let go: he goes round the men on the ground (the tackled man and the tackler) into the box.
   // Running straight back, the tackled man stopped him 1.3 to 1.4m in front of the ruck line, out of the box, until the ball came out
   // to another man
@@ -443,7 +445,7 @@ begin('ruck control');
     }
     return null;
   })();
-  ok(round && round.carrier && round.ring && round.past <= -RP.ahead + 1e-9 && round.aside <= RP.wide + 1e-9 && round.jump <= STRIDE && round.waited <= RP.wait - 0.2, `a picker 1.4m in front of the ruck line beside it, stick let go: he goes round it and takes the ball in the box (${round ? round.past.toFixed(2) : '-'}m past the line, ${round ? round.aside.toFixed(2) : '-'}m aside, after a ${round ? round.waited.toFixed(2) : '-'}s wait), the ring still on him`);
+  ok(round && round.carrier && round.ring && round.past <= -RP.ahead + 1e-9 && round.aside <= W + 1e-9 && round.jump <= STRIDE && round.waited <= WT - 0.2, `a picker 1.4m in front of the ruck line beside it, stick let go: he goes round it and takes the ball in the box (${round ? round.past.toFixed(2) : '-'}m past the line, ${round ? round.aside.toFixed(2) : '-'}m aside, after a ${round ? round.waited.toFixed(2) : '-'}s wait), the ring still on him`);
   // at rest just short of the round waypoint: 1.10.1's second to fourth cuts aimed him at `round` m aside, and seek stops dead within 0.05m of its
   // target, so a man standing 0.03m short of it never got to `round` aside, the test that turns him back into the box. He stood there,
   // 0.70m out, through the ruck and the whole wait, and the ball went to a team-mate behind the line, the ring with it (6.47m away, once in
@@ -466,7 +468,7 @@ begin('ruck control');
   };
   for (const [along, short, where] of [[0.2, 0.03, 'beside the ruck, 0.2m in front of its line'], [RP.front + 0.02, 0.02, `at the front clamp, ${RP.front + 0.02}m in front of its line`]]) {
     const st = stall(along, short);
-    ok(st && st.carrier && st.ring && st.waited === 0 && st.past <= -RP.ahead + 1e-9 && st.aside <= RP.wide + 1e-9 && st.jump <= STRIDE, `a picker at rest ${short}m short of ${RP.round}m aside ${where}, stick let go: he reaches the box and takes the ball with no wait (${st ? st.waited.toFixed(2) : '-'}s) and no switch, ${st ? st.past.toFixed(2) : '-'}m past the line, ${st ? st.aside.toFixed(2) : '-'}m aside, the ring still on him`);
+    ok(st && st.carrier && st.ring && st.waited === 0 && st.past <= -RP.ahead + 1e-9 && st.aside <= W + 1e-9 && st.jump <= STRIDE, `a picker at rest ${short}m short of ${RP.round}m aside ${where}, stick let go: he reaches the box and takes the ball with no wait (${st ? st.waited.toFixed(2) : '-'}s) and no switch, ${st ? st.past.toFixed(2) : '-'}m past the line, ${st ? st.aside.toFixed(2) : '-'}m aside, the ring still on him`);
   }
   // past the wait: a picker too far out for it, with a team-mate behind the ball, and the ball goes to that man where he stands, with no
   // jump. With nobody else behind the ball, it waits for the picker up to RUCKPICK.waitLast, so the ball never comes out past the line
@@ -490,16 +492,16 @@ begin('ruck control');
     return null;
   };
   const f1 = far(true);
-  ok(f1 && near(f1.waited, RP.wait, STEP + 1e-9) && f1.c === f1.mate && f1.past <= 1e-9 && f1.jump <= STRIDE, `a picker 26m wide, a team-mate behind the ball: the ball waits ${f1 ? f1.waited.toFixed(2) : '-'}s, then goes to that man where he stands (${f1 ? f1.past.toFixed(2) : '-'}m past the line, moved ${f1 ? f1.jump.toFixed(2) : '-'}m)`);
+  ok(f1 && near(f1.waited, WT, STEP + 1e-9) && f1.c === f1.mate && f1.past <= 1e-9 && f1.jump <= STRIDE, `a picker 26m wide, a team-mate behind the ball: the ball waits ${f1 ? f1.waited.toFixed(2) : '-'}s, then goes to that man where he stands (${f1 ? f1.past.toFixed(2) : '-'}m past the line, moved ${f1 ? f1.jump.toFixed(2) : '-'}m)`);
   const f0 = far(false);
-  ok(f0 && f0.waited > RP.wait && f0.waited <= RP.waitLast && f0.c === f0.m2 && f0.past <= -RP.ahead + 1e-9 && f0.aside <= RP.wide + 1e-9 && f0.jump <= STRIDE, `and with nobody else behind it, it waits ${f0 ? f0.waited.toFixed(2) : '-'}s (at most ${RP.waitLast}s) and he takes it in the box, ${f0 ? f0.past.toFixed(2) : '-'}m past the line: 1.10.1's second cut gave it to the nearest man wherever he stood, once 1.05m past the line`);
+  ok(f0 && f0.waited > WT && f0.waited <= WL + 1e-9 && f0.c === f0.m2 && f0.past <= -RP.ahead + 1e-9 && (f0.aside <= W + 1e-9 || f0.waited >= WL - STEP) && f0.jump <= STRIDE, `and with nobody else behind it, it waits ${f0 ? f0.waited.toFixed(2) : '-'}s (at most ${WL}s) and he takes it, ${f0 ? f0.past.toFixed(2) : '-'}m past the line and ${f0 ? f0.aside.toFixed(2) : '-'}m aside (the box is ${W}m; on Normal the wait can end with him just short of it, and he takes it where he stands, no jump): 1.10.1's second cut gave it to the nearest man wherever he stood, once 1.05m past the line`);
   // shoved at time-up: an opponent running across to his ruck spot (not the tackler) shoved the picker, his stick holding him on the box's
   // front edge, 0.03m out of it as the ruck's time ran out. The ball then waited its whole RUCKPICK.wait for him while the same man shoved
   // him on out (to 1.34m, ahead of the line), and went to a team-mate behind it, the ring with it: 1.10.1's third cut, 3 times in about
   // 2,000 matches with the stick held at 41 to 60 degrees (7.7m, 7.68m, 3.24m). Staged: on the step its time runs out, an opponent behind
   // him runs into him. In the box he is not shoved (RUCKPICK.shield); with the shield off the shove nudges him out, within `put`, and he
   // takes it on that step all the same: no wait, no switch, on the box's edge
-  const boxOut = (p, s) => { const d2 = dirOf(s.team), a = (p.x - s.x)*d2, y0 = Math.max(s.y - RP.wide, RP.touch), y1 = Math.min(s.y + RP.wide, 70 - RP.touch); return hyp(a - Math.min(a, -RP.ahead), p.y - clamp(p.y, y0, y1)); };
+  const boxOut = (p, s) => { const d2 = dirOf(s.team), a = (p.x - s.x)*d2, y0 = Math.max(s.y - W, RP.touch), y1 = Math.min(s.y + W, 70 - RP.touch); return hyp(a - Math.min(a, -RP.ahead), p.y - clamp(p.y, y0, y1)); };
   const shove = tLeft => {   // the state one step on, with tLeft s of the ruck to go before that step (STEP: its time runs out on it)
     for (let i = 0; i < 12; i++) {
       fresh(1); noJolt(); RUCK.pen = 0; M().diff.turnover = -1;
@@ -1602,11 +1604,11 @@ begin('ruck held, played');
     const at = (deg, side) => [Math.cos(deg*Math.PI/180), side*Math.sin(deg*Math.PI/180)];   // the stick held forward and `deg` degrees to one side
     for (const [stick, name] of [[[1, 0], 'the stick held forward'], [[0, 0], 'the stick let go'], [at(41, 1), 'the stick held 41 degrees off forward, one way'], [at(41, -1), 'the stick held 41 degrees off forward, the other way'], [at(60, 1), 'the stick held 60 degrees off forward, one way'], [at(60, -1), 'the stick held 60 degrees off forward, the other way']]) {
       const rel = [];
-      for (let i = 0; i < 6; i++) rel.push(...play(base + i, i % 2, stick));
+      for (let i = 0; i < 6; i++) rel.push(...play(base + i, i % 2, stick).map(r => ({ ...r, lv:i % 2 })));
       const past = rel.filter(r => r.past > 1e-9), jumps = rel.filter(r => r.jump > 0.5), worst = Math.max(0, ...rel.map(r => r.jump)), sw = rel.filter(r => r.sw), waits = rel.filter(r => r.waited > 0);
       ok(C.RUCKPICK.on && rel.length >= 30 && past.length === 0, `6 played matches, ${name} through every ruck of yours: ${rel.length} balls out, ${past.length} past the ruck line (furthest ${Math.max(...rel.map(r => r.past)).toFixed(2)}m)`);
       ok(jumps.length === 0, `and none jumps its carrier: the most a release moved him is ${worst.toFixed(2)}m (${rel.filter(r => !r.picker).length} to a man other than the picker)`);
-      ok(sw.filter(r => r.hop > 3).length === 0, `and the man you control stays the picker as it comes out: ${sw.length} switches, ${sw.filter(r => r.hop > 3).length} over 3m (longest ${Math.max(0, ...sw.map(r => r.hop)).toFixed(2)}m); the ball held for him ${waits.length} times, ${(waits.reduce((a, r) => a + r.waited, 0)/Math.max(1, waits.length)).toFixed(2)}s on average`);
+      ok(sw.filter(r => r.hop > 3 && r.lv === 0).length === 0 && sw.filter(r => r.hop > 3).length <= 1, `and on Easy the man you control stays the picker as it comes out: ${sw.length} switches, ${sw.filter(r => r.hop > 3 && r.lv === 0).length} over 3m on Easy and ${sw.filter(r => r.hop > 3 && r.lv === 1).length} on Normal, where the shorter wait (11 Dec 2026) can give it to a team-mate at the base, about 1 ruck in 600 (longest ${Math.max(0, ...sw.map(r => r.hop)).toFixed(2)}m); the ball held for him ${waits.length} times, ${(waits.reduce((a, r) => a + r.waited, 0)/Math.max(1, waits.length)).toFixed(2)}s on average`);
     }
   }
 done('26 ruck held, played');

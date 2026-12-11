@@ -162,15 +162,16 @@ function ruckPicker(team, s, m) {                         // RUCKPICK: the neare
   const d = dirOf(team), free = M.players.filter(p => p.team === team && p.down <= 0 && !p.bind), B = { ...ruckBox(team, s.x, s.y), a0:-RUCKPICK.deep };
   const reach = new Map(free.map(p => [p, ruckReach(p, B)])), behind = free.filter(p => (p.x - s.x)*d <= 0);
   const by = lim => nearestOf(behind.filter(p => reach.get(p) <= lim), m.x, m.y);
-  return by(s.t - RUCKPICK.spare) || by(s.t + RUCKPICK.wait - RUCKPICK.spare) || free.reduce((a, p) => (!a || reach.get(p) < reach.get(a) ? p : a), null);
+  return by(s.t - RUCKPICK.spare) || by(s.t + rpk('wait', team) - RUCKPICK.spare) || free.reduce((a, p) => (!a || reach.get(p) < reach.get(a) ? p : a), null);
 }
 function ruckBox(team, x, y) {                             // RUCKPICK's box behind the ball: along (metres past the ruck line) at most -ahead, aside within wide of the mark and never over the touchline
   const d = dirOf(team);
-  return { d, x, y, a0:-Infinity, a1:-RUCKPICK.ahead, y0:Math.max(y - RUCKPICK.wide, RUCKPICK.touch), y1:Math.min(y + RUCKPICK.wide, 70 - RUCKPICK.touch) };
+  const w = rpk('wide', team);                             // narrower on Normal and Hard
+  return { d, x, y, w, a0:-Infinity, a1:-RUCKPICK.ahead, y0:Math.max(y - w, RUCKPICK.touch), y1:Math.min(y + w, 70 - RUCKPICK.touch) };
 }
 function ruckSpot(B, j) {                                  // the stick's place inside the box: forward on the front edge, back as deep as `deep`, sideways across. Never past the ruck line
   const push = j.x*B.d, depth = push > 0.05 ? RUCKPICK.ahead : clamp(RUCKPICK.ahead + Math.max(0, -push)*(RUCKPICK.deep - RUCKPICK.ahead), RUCKPICK.ahead, RUCKPICK.deep);
-  return { x:B.x + B.d*-depth, y:clamp(B.y + j.y*RUCKPICK.wide, B.y0, B.y1) };
+  return { x:B.x + B.d*-depth, y:clamp(B.y + j.y*B.w, B.y0, B.y1) };
 }
 function ruckSet(s) {                                      // on the pick-up spot, slowed, and square to the attack
   const p = s.picker; if (!p || p.down > 0) return false;
@@ -236,7 +237,7 @@ function ruckWait(s, dt) {                                 // RUCKPICK: the ball
   if (e.out <= RUCKPICK.in) return false;
   if (e.out <= RUCKPICK.put && s.from && e.out >= ruckBoxNear(s.from, B).out && hyp(e.x - s.from.x, e.y - s.from.y) <= RUCKPICK.put) return false;   // a shove nudged him out: near enough that releaseTo puts him back on its edge (ruckBoxPut, the same `put` test), and this step took him no nearer, so he is not running in (a man who is gets in on his own a step or two later, with no put). Not waited on, as the shove went on pushing him out while the ball was held for him. His step and the put together move him `put` at most
   const w = s.waited || 0;
-  if (w >= RUCKPICK.wait - 1e-9 && (w >= RUCKPICK.waitLast - 1e-9 || ruckBehind(s.team, s.x, s.y, playFrom(s.team, s.x, s.y, 'ruck'), p))) return false;
+  if (w >= rpk('wait', s.team) - 1e-9 && (w >= rpk('waitLast', s.team) - 1e-9 || ruckBehind(s.team, s.x, s.y, playFrom(s.team, s.x, s.y, 'ruck'), p))) return false;
   s.waited = (s.waited || 0) + dt;
   const q = s.tackler;                                     // his clocks stand still while it waits, so he is still down and retiring when it comes out, as the ruck had him
   if (q) for (const k of ['down', 'tcd', 'offside']) if (q[k] > 0) q[k] += dt;

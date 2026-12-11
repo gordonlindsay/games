@@ -1319,14 +1319,17 @@ The ladder would have gone backwards at County, so that is what moved, and only 
   timed on the run he will actually make); failing that, the nearest behind it who can with the ball held for him
   (below); failing that, whoever of all gets there soonest, who can be a man ahead of the ball. While the ruck is down
   the stick moves him only inside a box behind the ball: from 0.5m behind the ruck line back, within 5m either side of
-  the mark and 0.5m in from touch, sliding along its edge (`RUCKPICK` in `src/duels.js`). A man outside the box, one
+  the mark on Easy (4m on Normal, 3m on Hard) and 0.5m in from touch, sliding along its edge (`RUCKPICK` in `src/duels.js`). A man outside the box, one
   who stood wide or ahead, or was pushed out, runs into it at full pace whatever the stick says, held or let go,
   through his own team-mates, and round the tackled man and the tackler when he starts in front of the ball beside the
   ruck (running straight back, they held him up 1.3m in front of the line), aimed a little past the 2.4m aside where he
   turns in, so he never pulls up just short of it. No opponent's shove moves him while the
   ruck is down, in the box or on his way in: a man running across to his own ruck spot steps round him. If the ruck's
   time is up and he is still outside, the ball waits at the base for him and comes out on the step he gets in: 1s at
-  most, or 3s when nobody else is behind the ball to take it. The defence holds its ruck line and the tackler stays
+  most on Easy (0.6s on Normal, 0.3s on Hard), or 3s (2s, 1s) when nobody else is behind the ball to take it. Normal
+  and Hard were tightened on 11 December 2026 (the owner, on build 3: the pick-up "seems like it's pretty generous"; Easy and
+  Kids keep the 1.10.1 box and wait). With the shorter wait, a picker who has not got in can lose the ball to a team-mate at
+  the base, and the ring goes with it: about once in 600 rucks on Normal and Hard in 40 casual-bot matches a level, never on Easy. The defence holds its ruck line and the tackler stays
   down meanwhile, and a CPU side never waits. A man a shove has nudged just outside (0.35m or less) and who is not
   running in is not waited on: he takes it at once, put back on the box's edge. If he is still further out after the
   wait, he is not moved at all, and the nearest free man to the mark at or behind the ruck line takes it where he
