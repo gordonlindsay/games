@@ -135,7 +135,7 @@ function newMatch(u, c, opts) {
   M.side[0].ctrl = M.players[3]; if (humans[1]) M.side[1].ctrl = M.players[10];
   traitsArm();                                             // the star traits, in a match you play only (src/traits.js)
   for (const inp of inputs) inp.gest = null;               // the open-play gesture history starts clean
-  M.tut = null; hintReset(); coachUntil = 0;               // the hints cards start hidden, the open-play hints unshown, and a coach line from the last match does not hold the next one
+  M.tut = null; hintReset(); coachUntil = 0; nameKick = null;               // the hints cards start hidden, the open-play hints unshown, and a coach line from the last match does not hold the next one
   restart('halfStart', M.firstKick);
 }
 
@@ -411,7 +411,7 @@ function catchBall(p, kind) {
   traitCaught(p, r, k);
   p.fromKick = kind === 'kick';
   if (kind === 'pass' && isHuman(p.team)) p.grace = M.kids ? KIDS.grace : PASS_FLIGHT.grace[levelOf(p.team)];   // a moment to see the catch before an AI man can commit (Kids: its rating's, kidsTune)
-  if (kind === 'intercept') { M.stats.intercepts++; say('Intercepted', 'small', callCol(p.team)); heat(p.team, 'turnover'); callWon(p); possCall(p, 'Intercepted', true); }   // in the winner's colour, and called over him (src/calls.js)
+  if (kind === 'intercept') { M.stats.intercepts++; say('Intercepted', 'small', callCol(p.team), null, false, (typeof squadName === 'function' ? squadName(p) : '')); heat(p.team, 'turnover'); callWon(p); possCall(p, 'Intercepted', true); }   // in the winner's colour, and called over him (src/calls.js)
   else if (kind === 'pass' && f && f.call) possCall(p, f.call, false);   // an offload a teammate the computer runs made to the ring's man: Offload
 }
 function knockOn(p, why) {                                 // why: 'catch' (the default), 'contact' (jolted loose) or 'offload'

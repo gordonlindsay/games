@@ -91,13 +91,15 @@ function cleanTeam(t, i) {
   for (const k of hasStamina ? keys : ['stamina', ...keys.filter(x => x !== 'stamina')]) { const v = clamp(Math.round(abilityOf(t, k) || 1), 1, 5); const spend = Math.min(v - 1, left); got[k] = 1 + spend; left -= spend; }
   for (const k of keys) team[k] = got[k];
   if (teamLevelOf(t)) team.level = teamLevelOf(t).id;            // no level is no field, so an old team reads and saves as it did; a level that has gone saves as the one it reads as (LEVEL_WAS)
+  const names = typeof squadClean === 'function' ? squadClean(t.names) : null;   // Name Your Squad (1.11, src/names.js): only once a shirt is named, so a team without names saves as it did
+  if (names) team.names = names;
   return team;
 }
 /* The short name filled in for you skips codes already on the scoreboard elsewhere: Farnham Minis is FAN, not FAR. */
 function autoCode(name, own) {
   const L = String(name || '').toUpperCase().replace(/[^A-Z]/g, '') || 'MYTEAM';
   const used = new Set([...ALL_TEAMS, ...custom.filter(t => t.key !== own)].map(t => t.id));
-  for (let j = 1; j < L.length; j++) for (let k = j + 1; k < L.length; k++) { const c = L[0] + L[j] + L[k]; if (!used.has(c)) return c; }
+  for (let j = 1; j < L.length; j++) for (let k = j + 1; k < L.length; k++) { const c = L[0] + L[j] + L[k]; if (!used.has(c) && (typeof nameOk !== 'function' || nameOk(c, 'code'))) return c; }   // never one the name check turns away (src/names.js)
   return codeFor('', L);
 }
 function codeFor(s, name) { const l = v => String(v || '').toUpperCase().replace(/[^A-Z]/g, ''); return (l(s) + l(name) + 'XXX').slice(0, 3); }

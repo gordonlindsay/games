@@ -73,7 +73,7 @@ Full Game (a one-off unlock, no subscription)
 - Career: one player at any club, season by season, with transfers, call-ups and training between matches
 - Championship: your team and five others over five rounds, with a league table and bonus points
 - International: play as your country against the other nations, in a championship of six, a world cup and a tour
-- Create Team: up to four teams of your own, with your kit, short name and abilities
+- Create Team: up to four teams of your own, with your kit, short name, abilities and your players' names
 - Professional and International difficulty levels
 - All Teams: every club in the game in Quick Match, on both sides
 
@@ -85,7 +85,7 @@ On Fire: string three good moments together and your side lights up for a few se
 
 For Parents
 - No ads, no tracking, no accounts and no chat
-- Your player profile, team and career stay on your device
+- Your player profile, teams, players' names and career stay on your device
 - A grown-up check before any purchase or link out of the game
 - The Minis level adapts as you play
 - Plays offline; only buying an unlock needs a connection
@@ -106,7 +106,7 @@ Full Game (a one-off unlock, no subscription)
 - Career: one player at any club, season by season, with transfers, call-ups and training between matches
 - Championship: your team and five others over five rounds, with a league table and bonus points
 - International: play as your country against the other nations, in a championship of six, a world cup and a tour
-- Create Team: up to four teams of your own, with your kit, short name and abilities
+- Create Team: up to four teams of your own, with your kit, short name, abilities and your players' names
 - Professional and International difficulty levels
 - All Teams: every club in the game in Quick Match, on both sides
 
@@ -121,7 +121,7 @@ On Fire: string three good moments together and your side lights up for a few se
 
 For Parents
 - No ads, no tracking, no accounts and no chat
-- Your player profile, team and career stay on your device
+- Your player profile, teams, players' names and career stay on your device
 - A grown-up check before any purchase or link out of the game
 - The Minis level adapts as you play
 - Plays offline; only Add Your Team and buying an unlock need a connection
@@ -167,7 +167,7 @@ Full Game (a one-off unlock, no subscription)
 - Career: one player at any club, season by season, with transfers, call-ups and training between matches
 - Championship: your team and five others over five rounds, with a league table and bonus points
 - International: play as your country against the other nations, in a championship of six, a world cup and a tour
-- Create Team: up to four teams of your own, with your kit, short name and abilities
+- Create Team: up to four teams of your own, with your kit, short name, abilities and your players' names
 - Professional and International difficulty levels
 - All Teams: every club in the game in Quick Match, on both sides
 
@@ -182,7 +182,7 @@ On Fire: string three good moments together and your side lights up for a few se
 
 For Parents
 - No ads, no tracking, no accounts and no chat
-- Your player profile, team and career stay on your device
+- Your player profile, teams, players' names and career stay on your device
 - A grown-up check before any purchase or link out of the game
 - A Minis level for players aged 11 and under
 - Plays offline; only Add Your Team and buying an unlock need a connection

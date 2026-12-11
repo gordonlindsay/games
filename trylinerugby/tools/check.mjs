@@ -34,6 +34,7 @@ const jobs = [
   ['kits', ['tools/kits.mjs']],                           // kit designs and a third colour: the data, kitPaint, the icons, the close-ups, the clash rule, the saves, no draw, the Top camera plain, KITS off as 02b9700 (its browser part, the sprite bake and Create Team's rows, runs where Playwright is installed)
   ['results', ['tools/results.mjs']],
   ['duel', ['tools/duel.mjs']],                             // the Skills Duel: the draw (random, no repeats, the youngest's games only), the same seed and draws for both players, scoring and tiebreaks, the decider, nothing written, free on every tier                       // real results, the weekly job's side: the parsers against saved pages, the owner's boost rules and window, the validator, the refusals, robots.txt, the mapping against the game, results.json, the PR-only workflow (no network)
+  ['names', ['tools/names.mjs']],                           // Name Your Squad and the name check (1.11): every listed word and its disguises turned away, real names and every side let through, the save, the card, the banners, no draw moved, nothing sent
 ];
 if (flags.has('--full')) {
   for (const name of ['contact', 'duels', 'goalkicks', 'moves', 'passing', 'teams', 'setpieces', 'browser']) jobs.push([name, [`tools/${name}.mjs`]]);

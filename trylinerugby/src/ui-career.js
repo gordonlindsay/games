@@ -101,7 +101,7 @@ function careerNewOpen() {
   const home = myPool() || 'sur', pool = poolTier(home) > 0 ? home : 'sur';
   const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men';   // the profile's gender (src/profile.js): Women for Female, Not Say following the category; Men otherwise, as ever
   careerDraft = { club:myClubTeam(), league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
-  $('cn-name').value = '';
+  $('cn-name').value = ''; $('cn-note').hidden = true;
   renderCareerNew(); careerShow('s-career-new');
 }
 /* The picks change in place, so a controller's ring stays on the button it pressed; the numbers are redrawn only for a new position. */
@@ -131,9 +131,12 @@ function careerCatPick(i) { careerDraft.cat = i === 1 ? 'women' : 'men'; careerD
 function careerModePick(i) { careerDraft.proMode = i === 1; renderCareerNew(); }   // Play as Whole Team (0) or My Player (1): Pro Mode (career-pro.js)
 [...$('cn-mode').children].forEach((b, i) => b.addEventListener('click', () => careerModePick(i)));
 $('cn-name').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('cn-name').addEventListener('input', () => { $('cn-note').hidden = true; });
 function careerNewGo() {                            // Start Career: the player as picked, his look included; with no club yet, the club first (Pick Your Club)
   const d = careerDraft;
   if (!d.club) { careerClubOpen(); return false; }
+  if (!nameOk($('cn-name').value)) { $('cn-note').textContent = NAME_SAY; $('cn-note').hidden = false; if ($('cn-name').focus) $('cn-name').focus(); return false; }   // the name check (src/names.js)
+  $('cn-note').hidden = true;
   if (!careerStart({ name:$('cn-name').value, pos:d.pos, num:d.num, club:d.club, league:d.league, cat:d.cat, proMode:d.proMode, look:d.look })) return false;
   careerOpen();
   return true;

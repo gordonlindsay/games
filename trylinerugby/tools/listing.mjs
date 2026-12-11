@@ -27,7 +27,7 @@ const flags = new Set(process.argv.slice(2));
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } if (process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
 
-export const LISTING_DOCS = ['README.md', 'APP_STORE.md', 'GOOGLE_PLAY.md', 'LISTING.md', 'SUPER_FAN.md', 'SCREENSHOTS.md', 'LAUNCH_CHECKLIST.md'].map(f => 'store-listing/' + f);
+export const LISTING_DOCS = ['README.md', 'APP_STORE.md', 'GOOGLE_PLAY.md', 'LISTING.md', 'SUPER_FAN.md', 'SCREENSHOTS.md', 'LAUNCH_CHECKLIST.md', 'MONETISATION.md'].map(f => 'store-listing/' + f);
 export const LISTING_PAGES = [
   { file:'privacy.html', label:'Privacy' },
   { file:'support.html', label:'Support' },

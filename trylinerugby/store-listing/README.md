@@ -9,6 +9,7 @@ Everything for putting the game in the App Store as **Tryline Rugby Sevens** (so
 | [GOOGLE_PLAY.md](GOOGLE_PLAY.md) | Phase 2. Play Console: target audience and the Families policy, Data Safety, the IARC content rating, the in-app products. |
 | [LISTING.md](LISTING.md) | Draft store copy: names, subtitle, promotional text, descriptions, keywords. |
 | [SUPER_FAN.md](SUPER_FAN.md) | The club partnership outline: what a club gets, how its sales are counted, payment, and what to put in writing. Not legal advice. |
+| [MONETISATION.md](MONETISATION.md) | How the game makes money: the free tier and the one-off unlocks, why there are no ads (with the figures), the launch order and the owner's open calls. |
 | [SCREENSHOTS.md](SCREENSHOTS.md) | The screenshot sets, their sizes and order, and how to re-shoot. |
 | `screenshots/` | The current build at the stores' sizes, and Google Play's feature graphic. |
 | `feature-graphic.html` | The page the feature graphic is rendered from. |
