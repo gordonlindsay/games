@@ -10072,7 +10072,7 @@ function renderBehind(dt) {
     }
     if (shown.free && shown.free !== shown.to) targetCue(shown.free, 'Free', '#f1eee4');
   }
-  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Your pick-up', ringCol(M.set.team));
+  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Pick Up', ringCol(M.set.team));
   for (const t of [0, 1]) {                                  // switch target
     const ctrl = ctrls[t];
     if (!(ctrl && M.phase === 'play' && !ourBall(t))) continue;
@@ -10656,7 +10656,7 @@ function render(dt) {
     }
     if (shown.free && shown.free !== shown.to) targetCue(shown.free, 'Free', '#f1eee4');
   }
-  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Your pick-up', ringCol(M.set.team));
+  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Pick Up', ringCol(M.set.team));
   // switch target, for a human without the ball: the dashed ring is the man Switch would take, drawn before the press
   for (const t of [0, 1]) {
     const ctrl = ctrls[t];
