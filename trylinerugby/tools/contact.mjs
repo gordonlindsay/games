@@ -383,7 +383,7 @@ begin('ruck control');
     ok(C.ruckJob() && C.ruckJob().box.length === 4 && C.ruckJob().spot, 'the box and the pick-up spot are there to draw');
     const text = []; globalThis.__ctxSpy = (name, args) => { if (name === 'fillText') text.push(args[0]); };
     T.debug.view(844, 390); T.debug.render(0); globalThis.__ctxSpy = null;
-    ok(text.includes('Your pick-up'), 'Your pick-up stays on the picker for this ruck');
+    ok(text.includes('Pick Up') && !text.includes('Your pick-up'), 'Pick Up stays on the picker for this ruck');
   }
   const STRIDE = 0.25;   // the most a man moves in one step, a normal stride (maxSpeed*STEP, about 0.15m) and a little: a release that moves the carrier further is a jump
   // { past, aside, lastAside, timeAside, jump, maxPast, maxAside, passes, carrier, ring, waited } for the stick held at `stick` (forward unless
