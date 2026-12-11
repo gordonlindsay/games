@@ -106,6 +106,8 @@ function sduelOpen(one) {                                   // the setup, with t
   sduelView('set');
 }
 function sduelBegin() {                                     // Start Duel: the names and length kept, and the first game drawn
+  const bad = [0, 1].find(i => !nameOk($('du-n' + i).value));   // the name check (src/names.js): the note says why, and nothing starts
+  if (bad != null) { $('du-note').textContent = NAME_SAY; if ($('du-n' + bad).focus) $('du-n' + bad).focus(); return; }
   const names = [0, 1].map(i => sduelName($('du-n' + i).value) || SDUEL.names[i]);
   if (names[0] === names[1]) names[1] = names[1] + ' 2';   // two of a name: the second told apart
   settings.sduel = { names, len:sduelLen }; save();          // the one thing a duel saves (2 Players on one game keeps the last Best of)

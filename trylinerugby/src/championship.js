@@ -23,7 +23,7 @@ function simMatch(c, h, a) {                              // pace, power, handli
 /* Six teams: yours and five others. The championship keeps its own copy, so editing a team later can't change one under way.
    The five are whoever was passed in (a random draw, at the team screen). You play the weakest of them first and the
    strongest last: circle position 0 stays put and meets position 5, then the new position 5, each round. */
-const champSide = ({ league, place, w, d, l, pf, pa, level, ...side }) => ({ ...side });   // the league line is read from the list, never saved; nor is a made team's level, which only the builder reads
+const champSide = ({ league, place, w, d, l, pf, pa, level, names, ...side }) => ({ ...side });   // the league line is read from the list, never saved; nor is a made team's level, which only the builder reads, nor its players' names (src/names.js), which a match reads from the team itself
 function newChamp(user, others) {
   if (practice) return;
   retainCompletedSeason(champ);

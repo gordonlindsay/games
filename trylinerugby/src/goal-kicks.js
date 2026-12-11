@@ -38,7 +38,7 @@ function scoreTry(p) {
   goldenScored();
   placeBall(clamp(p.x,0,120), clamp(p.y,0,70));
   p.vx *= 0.3; p.vy *= 0.3;
-  say(M.golden ? 'Golden Try' : 'Try', 'big', team); sfx('whistle'); sfx('roar'); buzz(60);
+  say(M.golden ? 'Golden Try' : 'Try', 'big', team, null, false, (typeof squadName === 'function' ? squadName(p) : '')); sfx('whistle'); sfx('roar'); buzz(60);
   startSet({ kind:'try', team, x:p.x, y:clamp(p.y,1,69), t:1.9, then:s => M.golden ? endHalf() : conversion(s.team, s.y) });   // a Golden Try needs no conversion
 }
 function conversion(team, y) {
@@ -227,7 +227,7 @@ function scoreGoal(g) {                                    // the verdict moment
     if (M.career) careerDeed('goals', g.kicker);            // a career match: a goal kicked by your player
     goldenScored();
   }
-  say(verdictOf(g), '', ok ? team : null, g.grade, M.cut && M.cut.kind === 'goal' && verdictLow(g));
+  say(verdictOf(g), '', ok ? team : null, g.grade, M.cut && M.cut.kind === 'goal' && verdictLow(g), ok ? (typeof squadName === 'function' ? squadName(g.kicker) : '') : '');   // a goal names its kicker, a miss nobody
   if (g.res === 'post' || g.res === 'postIn' || g.res === 'bar' || g.res === 'barIn') { sfx('post'); buzz(40); }
   sfx(ok ? 'cheer' : 'groan');
   if (ok && kind === 'drop') sfx('roar');
@@ -311,7 +311,7 @@ function goalLabels(c) {
 }
 function dropGoal(team, quiet) {                           // quiet: the close-up has already shown the verdict and added the points
   lockerTally('drops', team);                              // every drop goal, the open-play kind too, for the Locker (a plain counter, src/locker.js)
-  if (!quiet) { M.score[team] += M.rules.points.dropGoal; say('Drop Goal', 'big', team); sfx('roar'); goldenScored(); }
+  if (!quiet) { M.score[team] += M.rules.points.dropGoal; say('Drop Goal', 'big', team, null, false, nameKick && nameKick.team === team && M.players.includes(nameKick) ? (typeof squadName === 'function' ? squadName(nameKick) : '') : ''); sfx('roar'); goldenScored(); }
   placeBall(M.ball.x, M.ball.y);
   startSet({ kind:'score', team, x:M.ball.x, y:M.ball.y, t:quiet ? 0.6 : 1.6, then:() => restart('afterScore', 1-team) });
 }
@@ -488,6 +488,7 @@ function looseOffWood(g) {                                 // a post or bar miss
 }
 // a struck drop flying on in the top-down view, t0 seconds in: the closed form drives the ball, and x1/y1 is where it comes down, so chasers go there
 function launchG3d(g, kk, t0) {
+  nameKick = kk;                                           // the drop goal's kicker, for its banner's name (src/names.js)
   const b = M.ball, team = g.team, d = dirOf(team), X = g.X, w0 = toWorld(team, g.x, g.y), w1 = toWorld(team, X.x, X.y);
   const onside = new Set();
   for (const p of M.players) if (p.team === team && (p.x - w0.x)*d <= 0.5) onside.add(p);

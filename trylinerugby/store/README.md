@@ -12,7 +12,7 @@ Grown-Ups panel). `node tools/store.mjs` checks them, and runs in `node tools/ch
 | Tier | Product id | What it unlocks | Price |
 |---|---|---|---|
 | Free | none | Quick Match (your club, the other clubs in its league and the nations; the Premiership with no club picked; every side on Minis), Skill Games (all drills), Kids, Easy, Normal, How to Play, 2 Players (no home button since 2026-11-09), the Locker (its medals, balls, boots and Legends won), My Team | free |
-| Full Game | `tryline.full` | Career, Championship and International modes, Create Team (and Edit), Hard, playing the Legends sides (`legends`), every team in Quick Match (`teams`, All Teams) | £1.99 |
+| Full Game | `tryline.full` | Career, Championship and International modes, Create Team (and Edit, and Name Your Squad), Hard, playing the Legends sides (`legends`), every team in Quick Match (`teams`, All Teams) | £1.99 |
 | Super Fan of a partner club | `tryline.fan.<key>`, one per club (`tryline.fan.farnham` first) | Everything in the Full Game, Add Your Team (the import), the home in the club's kit colours with the Super Fan badge (a plain shield in those colours and the club's name), a gold Super Fan trophy for the club, the club offered first in Career and Championship, and the Supporters' Wall (below) | £3.99 |
 
 The store copy says the same (the owner's wording, 9 November 2026): the App Store subtitle **Play as and support your club** (29 of

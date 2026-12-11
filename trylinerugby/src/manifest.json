@@ -4,6 +4,7 @@
   "kit-design.js",
   "ratings.js",
   "results.js",
+  "names.js",
   "persistence.js",
   "store.js",
   "match.js",

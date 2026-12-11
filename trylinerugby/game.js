@@ -5,7 +5,7 @@ let practice = null;
 /* The game's own version, small at the foot of Settings and on window.__tryline (the owner, 2026-11-11: "bump GAME_VERSION to 1.2", on
    top of main's 1.1 from PR #17, which showed it after the home's tagline; the tidied home has no tagline, so Settings is its one place).
    The app's store version (app/package.json, 1.0.0) is the app's, and apart from this. */
-const GAME_VERSION = '1.10.1';
+const GAME_VERSION = '1.11';
 
 /* =========================================================
    Data
@@ -1593,6 +1593,98 @@ function resultsBoot() {
 }
 if (RESULTS.on && RESULTS.table) realNow = resultsClean(RESULTS.table, realClock(), null);   // the tools' table (RESULTS='{"table":...}')
 /* =========================================================
+   Name Your Squad and the name check (1.11, the owner, 2026-12-11).
+   - A made team (Create Team, Full Game) can give each of its seven shirts a surname and an optional nickname: names:[7 slots], each
+     null or { s, k }, saved on the team only once one is set (cleanTeam), so a team without names saves as it always did. In a match a
+     named man is named on his moment's banner (Try, then his name; the nickname wins) and on his plate. Names never leave the device:
+     no request, no import, no export, nothing in a championship's copy of the team (champSide).
+   - nameOk is a light check on what is typed: a team's name and short name, a squad's names, the career first name and the duel names.
+     It is run only where a name is typed, never on a save as it loads, so an old save and an imported club are as they were.
+     The list is short (strong swearing, sexual slang that is not also a common name, slurs, hate words), kept ROT13 so none of it is
+     plain in the source or in game.js. A stem is matched from the start of a word with a short ending (so Hancock, Scunthorpe and
+     Yamashita are fine); a word in EXACT only as itself or its plural (so Dick (never listed), Cockburn and Cumming are fine). Each letter may be
+     repeated, and digits and symbols typed for letters are read as those letters, so a disguise is caught.
+   ========================================================= */
+const SQUAD_SIZE = 7, SQUAD_SURNAME = 12, SQUAD_NICK = 10;
+const SQUAD_ROLES = ['Forward', 'Forward', 'Forward', 'Scrum-Half', 'Fly-Half', 'Centre', 'Wing'];   // shirts 1 to 7 (traits.js)
+const NAME_SAY = "Let's try a different name.";
+/* A name as kept: letters in any script, an apostrophe, a hyphen and single spaces, max characters at most (careerName's rule). */
+function nameText(v, max) { return Array.from(String(v == null ? '' : v).normalize('NFC').replace(/[^\p{L}' -]/gu, '').replace(/\s+/g, ' ').trim()).slice(0, max).join('').trim(); }
+
+/* ---------- the check ---------- */
+const NAME_ROT = s => s.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 97 + 13) % 26 + 97));
+const NAME_LIST = {
+  stem:'shpx shx spx fuvg phag jnax gjng ovgpu onfgneq obyybpx cvff fyhg juber qvyqb avttre avttn cnxv puvax ergneq fcnfgvp fcnm snttbg sntbg anmv encr encvfg cbea gbffre wvmm',
+  exact:'nefr nefrubyr nff nffubyr nffjvcr oryyraq ohyyfuvg pbpx pbpxfhpxre qvpxurnq xabournq xaboraq zbgureshpxre fuvgr gvgf gvggl obbof cravf intvan cevpx snt cbbs cbbsgre genaal ubzb pbba tbbx fcvp xvxr jbt enturnq gbjryurnq cvxrl tlccb abapr uvgyre xxx wvunqv pyhatr zvatr ohzubyr phz funt',
+  code:'shx shp spx sxa pag xag xxx snt avt ate gjg jax nff qvx pbx phz gvg wvm fug cvf cff amv ecr',
+};
+const NAME_ALLOW = new Set(['twatt']);   // real surnames the patterns would otherwise catch (tools/names.mjs proves each is caught without it)
+const NAME_ENDS = '(?:s|es|er|ers|ed|ing|in|y|ey|ie|ies|head|heads|face|hole|holes|bag|wit|wad|stick)';
+const NAME_LEET = { '0':'o', '1':'i', '3':'e', '4':'a', '5':'s', '7':'t', '@':'a', '$':'s', '!':'i', '|':'i' };
+const nameRun = w => [...w].map(c => c + '+').join('');   // each letter repeated: fuuuck is caught, and Bobby is not booby
+let nameRules = null;
+function nameRulesOf() {
+  if (nameRules) return nameRules;
+  const words = k => NAME_LIST[k].split(' ').map(NAME_ROT);
+  nameRules = {
+    stem:words('stem').map(w => new RegExp('^' + nameRun(w) + NAME_ENDS + '?$')),
+    exact:words('exact').map(w => new RegExp('^' + nameRun(w) + '(?:s|es)?$')),
+    code:new Set(words('code')),
+  };
+  return nameRules;
+}
+/* The words of what was typed, as the check reads them: accents off, lower case, digits and symbols read as letters, split on anything
+   else. Three or more single letters in a row (f.u.c.k, s h i t) are read as one word too. */
+function nameWords(raw) {
+  const base = String(raw == null ? '' : raw).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase(), out = [];
+  // read twice: every symbol as a letter (Sh!t), and symbols as gaps with digits still letters (a word then a ! or two)
+  for (const s of [base.replace(/[0-9@$!|]/g, c => NAME_LEET[c]), base.replace(/[0-9]/g, c => NAME_LEET[c] || c)]) {
+    const words = s.split(/[^a-z]+/).filter(Boolean);
+    out.push(...words);
+    for (let i = 0; i < words.length;) {
+      let j = i; while (j < words.length && words[j].length === 1) j++;
+      if (j - i >= 3) out.push(words.slice(i, j).join(''));
+      i = j > i ? j : i + 1;
+    }
+  }
+  return [...new Set(out)];
+}
+const nameBad = w => !NAME_ALLOW.has(w) && (nameRulesOf().stem.some(r => r.test(w)) || nameRulesOf().exact.some(r => r.test(w)));
+/* true when what was typed may be kept. kind 'code': a three-letter short name, which is also held against the short list. */
+function nameOk(raw, kind) {
+  if (nameWords(raw).some(nameBad)) return false;
+  if (kind === 'code') { const c = String(raw == null ? '' : raw).toLowerCase().replace(/[^a-z]/g, ''); if (nameRulesOf().code.has(c)) return false; }
+  return true;
+}
+
+/* ---------- the squad ---------- */
+/* One shirt as kept: { s } and/or { k }, each cleaned, or null. Run as a save loads, so it cleans but never checks the words. */
+function squadEntry(e) {
+  if (!e || typeof e !== 'object') return null;
+  const s = nameText(e.s, SQUAD_SURNAME), k = nameText(e.k, SQUAD_NICK);
+  return s || k ? Object.assign(s ? { s } : {}, k ? { k } : {}) : null;
+}
+/* A team's names: seven slots, or null when none is set (so no field is saved). */
+function squadClean(v) {
+  if (!Array.isArray(v)) return null;
+  const out = Array.from({ length:SQUAD_SIZE }, (_, i) => squadEntry(v[i]));
+  return out.some(Boolean) ? out : null;
+}
+const squadCount = names => (Array.isArray(names) ? names.filter(Boolean).length : 0);
+/* The name a man goes by this match: his nickname, else his surname, or '' for nobody. Only a made team's men, only where the Full Game
+   is unlocked (names are kept, not shown, after a refund), never the career's own player, never AI v AI, the demo, a drill or a tool's
+   headless match. Read live from custom by the team's key, which every copy a match plays keeps. */
+function squadName(p) {
+  if (!p || typeof M === 'undefined' || !M || M.demo || M.auto || M.headless || (typeof practice !== 'undefined' && practice)) return '';
+  if (M.career && p === M.careerP) return '';
+  if (typeof storeHas === 'function' && !storeHas('create')) return '';
+  const side = M.nat && M.nat[p.team], key = side && side.key;
+  if (!key || !Number.isInteger(p.n) || p.n < 1 || p.n > SQUAD_SIZE) return '';
+  const team = custom.find(t => t.key === key), e = team && Array.isArray(team.names) ? team.names[p.n - 1] : null;
+  return e ? e.k || e.s || '' : '';
+}
+let nameKick = null;   // the last man to kick from open play, for a drop goal's name (set where the kick leaves the boot, reset in newMatch)
+/* =========================================================
    Persistence. One browser key holds the settings, the teams
    you make, and the championship: its six sides, the fixtures,
    the results and the round. A match in progress is not stored.
@@ -1685,13 +1777,15 @@ function cleanTeam(t, i) {
   for (const k of hasStamina ? keys : ['stamina', ...keys.filter(x => x !== 'stamina')]) { const v = clamp(Math.round(abilityOf(t, k) || 1), 1, 5); const spend = Math.min(v - 1, left); got[k] = 1 + spend; left -= spend; }
   for (const k of keys) team[k] = got[k];
   if (teamLevelOf(t)) team.level = teamLevelOf(t).id;            // no level is no field, so an old team reads and saves as it did; a level that has gone saves as the one it reads as (LEVEL_WAS)
+  const names = typeof squadClean === 'function' ? squadClean(t.names) : null;   // Name Your Squad (1.11, src/names.js): only once a shirt is named, so a team without names saves as it did
+  if (names) team.names = names;
   return team;
 }
 /* The short name filled in for you skips codes already on the scoreboard elsewhere: Farnham Minis is FAN, not FAR. */
 function autoCode(name, own) {
   const L = String(name || '').toUpperCase().replace(/[^A-Z]/g, '') || 'MYTEAM';
   const used = new Set([...ALL_TEAMS, ...custom.filter(t => t.key !== own)].map(t => t.id));
-  for (let j = 1; j < L.length; j++) for (let k = j + 1; k < L.length; k++) { const c = L[0] + L[j] + L[k]; if (!used.has(c)) return c; }
+  for (let j = 1; j < L.length; j++) for (let k = j + 1; k < L.length; k++) { const c = L[0] + L[j] + L[k]; if (!used.has(c) && (typeof nameOk !== 'function' || nameOk(c, 'code'))) return c; }   // never one the name check turns away (src/names.js)
   return codeFor('', L);
 }
 function codeFor(s, name) { const l = v => String(v || '').toUpperCase().replace(/[^A-Z]/g, ''); return (l(s) + l(name) + 'XXX').slice(0, 3); }
@@ -2349,7 +2443,7 @@ function newMatch(u, c, opts) {
   M.side[0].ctrl = M.players[3]; if (humans[1]) M.side[1].ctrl = M.players[10];
   traitsArm();                                             // the star traits, in a match you play only (src/traits.js)
   for (const inp of inputs) inp.gest = null;               // the open-play gesture history starts clean
-  M.tut = null; hintReset(); coachUntil = 0;               // the hints cards start hidden, the open-play hints unshown, and a coach line from the last match does not hold the next one
+  M.tut = null; hintReset(); coachUntil = 0; nameKick = null;               // the hints cards start hidden, the open-play hints unshown, and a coach line from the last match does not hold the next one
   restart('halfStart', M.firstKick);
 }
 
@@ -2625,7 +2719,7 @@ function catchBall(p, kind) {
   traitCaught(p, r, k);
   p.fromKick = kind === 'kick';
   if (kind === 'pass' && isHuman(p.team)) p.grace = M.kids ? KIDS.grace : PASS_FLIGHT.grace[levelOf(p.team)];   // a moment to see the catch before an AI man can commit (Kids: its rating's, kidsTune)
-  if (kind === 'intercept') { M.stats.intercepts++; say('Intercepted', 'small', callCol(p.team)); heat(p.team, 'turnover'); callWon(p); possCall(p, 'Intercepted', true); }   // in the winner's colour, and called over him (src/calls.js)
+  if (kind === 'intercept') { M.stats.intercepts++; say('Intercepted', 'small', callCol(p.team), null, false, (typeof squadName === 'function' ? squadName(p) : '')); heat(p.team, 'turnover'); callWon(p); possCall(p, 'Intercepted', true); }   // in the winner's colour, and called over him (src/calls.js)
   else if (kind === 'pass' && f && f.call) possCall(p, f.call, false);   // an offload a teammate the computer runs made to the ring's man: Offload
 }
 function knockOn(p, why) {                                 // why: 'catch' (the default), 'contact' (jolted loose) or 'offload'
@@ -2864,6 +2958,7 @@ function doKick(c, power, lat) {
   c.hold = 0;
   M.stats.kicks++;
   kickBall(c.team, c.x, c.y, tx, ty, 0.8 + len/28, 2.5 + len*0.26, 'kick');
+  nameKick = c;                                            // a kick through the posts in open play is his drop goal (src/names.js)
   traitKick(c);                                            // a Long Boot's kick runs on where it lands (src/traits.js)
   sfx('kick');
 }
@@ -3041,7 +3136,7 @@ function resolveContact(k) {                               // the end of the bin
     } else { impact(c.x, c.y); sfx('hit'); buzz(45); if (k.hit) traitCall(q, 'crunch', c.x, c.y);   // a Big Hit his Crunch made
     if (M.arcade) {                                          // arcade: the whole screen knows. Yours freezes and shakes hard; one on your carrier shakes too
       heat(q.team, 'hit');
-      if (ringed(q)) { say('Big Hit', 'big hit', q.team); hitStop(ARCADE.hit.stop, ARCADE.hit.shake); }
+      if (ringed(q)) { say('Big Hit', 'big hit', q.team, null, false, (typeof squadName === 'function' ? squadName(q) : '')); hitStop(ARCADE.hit.stop, ARCADE.hit.shake); }
       else if (ringed(c) && !RM && interactive()) M.shake = M.shakeT = ARCADE.hit.hitShake;
     } else if (ringed(q)) { tag('Big Hit', c.x, c.y); hitStop(70); } }
   }
@@ -3398,7 +3493,7 @@ function scoreTry(p) {
   goldenScored();
   placeBall(clamp(p.x,0,120), clamp(p.y,0,70));
   p.vx *= 0.3; p.vy *= 0.3;
-  say(M.golden ? 'Golden Try' : 'Try', 'big', team); sfx('whistle'); sfx('roar'); buzz(60);
+  say(M.golden ? 'Golden Try' : 'Try', 'big', team, null, false, (typeof squadName === 'function' ? squadName(p) : '')); sfx('whistle'); sfx('roar'); buzz(60);
   startSet({ kind:'try', team, x:p.x, y:clamp(p.y,1,69), t:1.9, then:s => M.golden ? endHalf() : conversion(s.team, s.y) });   // a Golden Try needs no conversion
 }
 function conversion(team, y) {
@@ -3587,7 +3682,7 @@ function scoreGoal(g) {                                    // the verdict moment
     if (M.career) careerDeed('goals', g.kicker);            // a career match: a goal kicked by your player
     goldenScored();
   }
-  say(verdictOf(g), '', ok ? team : null, g.grade, M.cut && M.cut.kind === 'goal' && verdictLow(g));
+  say(verdictOf(g), '', ok ? team : null, g.grade, M.cut && M.cut.kind === 'goal' && verdictLow(g), ok ? (typeof squadName === 'function' ? squadName(g.kicker) : '') : '');   // a goal names its kicker, a miss nobody
   if (g.res === 'post' || g.res === 'postIn' || g.res === 'bar' || g.res === 'barIn') { sfx('post'); buzz(40); }
   sfx(ok ? 'cheer' : 'groan');
   if (ok && kind === 'drop') sfx('roar');
@@ -3671,7 +3766,7 @@ function goalLabels(c) {
 }
 function dropGoal(team, quiet) {                           // quiet: the close-up has already shown the verdict and added the points
   lockerTally('drops', team);                              // every drop goal, the open-play kind too, for the Locker (a plain counter, src/locker.js)
-  if (!quiet) { M.score[team] += M.rules.points.dropGoal; say('Drop Goal', 'big', team); sfx('roar'); goldenScored(); }
+  if (!quiet) { M.score[team] += M.rules.points.dropGoal; say('Drop Goal', 'big', team, null, false, nameKick && nameKick.team === team && M.players.includes(nameKick) ? (typeof squadName === 'function' ? squadName(nameKick) : '') : ''); sfx('roar'); goldenScored(); }
   placeBall(M.ball.x, M.ball.y);
   startSet({ kind:'score', team, x:M.ball.x, y:M.ball.y, t:quiet ? 0.6 : 1.6, then:() => restart('afterScore', 1-team) });
 }
@@ -3848,6 +3943,7 @@ function looseOffWood(g) {                                 // a post or bar miss
 }
 // a struck drop flying on in the top-down view, t0 seconds in: the closed form drives the ball, and x1/y1 is where it comes down, so chasers go there
 function launchG3d(g, kk, t0) {
+  nameKick = kk;                                           // the drop goal's kicker, for its banner's name (src/names.js)
   const b = M.ball, team = g.team, d = dirOf(team), X = g.X, w0 = toWorld(team, g.x, g.y), w1 = toWorld(team, X.x, X.y);
   const onside = new Set();
   for (const p of M.players) if (p.team === team && (p.x - w0.x)*d <= 0.5) onside.add(p);
@@ -4989,7 +5085,7 @@ function edgeLine(c) {
   if (callLate(c)) return false;                           // he has just won it: Turnover or Intercepted is this moment's call, and the Line Break waits (src/calls.js)
   L.fired = true; L.at = M.dclock;
   st('lineBreak' + c.team);
-  if (!fireFold(c.team, 'Line Break')) say('Line Break', 'small', c.team);   // On Fire's banner up already: the call goes over it (src/calls.js)
+  if (!fireFold(c.team, 'Line Break')) say('Line Break', 'small', c.team, null, false, (typeof squadName === 'function' ? squadName(c) : ''));   // On Fire's banner up already: the call goes over it (src/calls.js)
   sfx('whoosh'); sfx('cheer'); buzz(30, c.team);
   if (!matchMild()) hitStop(K.stop, 0);                    // the youngest: the call and the sound, no slow-motion
   heat(c.team, 'line', 'Line Break');                      // lighting On Fire, its banner carries the call
@@ -5124,7 +5220,8 @@ function possCall(p, word, turned) {                        // p has the ball, b
   if (!callsLv('call') || !p || practice || M.auto || M.demo) return false;
   const t = p.team;
   if (!isHuman(t) || ctrlOf(t) !== p || M.ball.state !== 'held' || M.ball.carrier !== p) return false;   // only where the ring is on him: the CPU's carrier, and Pro Mode's teammates, get none
-  tag(word, p.x, p.y, { k:M.two ? ringCol(t) : callInk(t), call:true, p, n:M.stepN }); st('call_' + word.replace(' ', '') + t);   // Two Player: his seat's gold or pink, as his ring and seat mark are
+  const who = typeof squadName === 'function' ? squadName(p) : '';   // the named man's name on his plate (Name Your Squad, src/names.js)
+  tag(word, p.x, p.y, Object.assign({ k:M.two ? ringCol(t) : callInk(t), call:true, p, n:M.stepN }, who ? { who } : null)); st('call_' + word.replace(' ', '') + t);   // Two Player: his seat's gold or pink, as his ring and seat mark are
   if (callsLv('flash') > 0) M.flash = { p, t, at:0 };
   sfx('gather');
   if (turned && callsLv('beat') > 0 && !matchMild()) hitStop(callsLv('beat'), 0);   // the youngest: no hold
@@ -6021,7 +6118,7 @@ function simMatch(c, h, a) {                              // pace, power, handli
 /* Six teams: yours and five others. The championship keeps its own copy, so editing a team later can't change one under way.
    The five are whoever was passed in (a random draw, at the team screen). You play the weakest of them first and the
    strongest last: circle position 0 stays put and meets position 5, then the new position 5, each round. */
-const champSide = ({ league, place, w, d, l, pf, pa, level, ...side }) => ({ ...side });   // the league line is read from the list, never saved; nor is a made team's level, which only the builder reads
+const champSide = ({ league, place, w, d, l, pf, pa, level, names, ...side }) => ({ ...side });   // the league line is read from the list, never saved; nor is a made team's level, which only the builder reads, nor its players' names (src/names.js), which a match reads from the team itself
 function newChamp(user, others) {
   if (practice) return;
   retainCompletedSeason(champ);
@@ -8067,7 +8164,7 @@ function drawCalls(dt, at) {
     if (!pt) { t.hid = (t.hid || 0) + dt; if (t.hid > hold) t.t += dt; continue; }      // off the frame: its clock waits for him, for so long
     t.t += dt;
     if (!on) { on = true; ctx.save(); ctx.font = `800 17px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; }
-    const u = clamp(t.t/L, 0, 1), a = clamp((L - t.t)/0.25, 0, 1), text = t.text.toUpperCase(), lift = RM ? 0 : CALL_RISE*u;
+    const u = clamp(t.t/L, 0, 1), a = clamp((L - t.t)/0.25, 0, 1), text = (t.who ? t.text + ': ' + t.who : t.text).toUpperCase(), lift = RM ? 0 : CALL_RISE*u;
     const m = ctx.measureText(text), w = ((m && m.width) || text.length*8.5) + 22, h = CALL_H;
     if (!t.place) t.place = callPlace(t, pt, w, edge, at);                                // once: it never jumps
     const c = callSpot(t.place, pt, w, lift, edge), x = c.x, y = c.y;
@@ -11968,7 +12065,7 @@ function showScreen(id) {
   if (id !== 's-home') { const a = document.activeElement; if (a && typeof a.blur === 'function') a.blur(); }   // a focused menu button must not fire on Enter once it is hidden
 }
 function clearBanner() { clearTimeout(bannerTimer); const el = document.getElementById('banner'); if (el) el.innerHTML = ''; }
-function say(text, size, team, grade, low) {
+function say(text, size, team, grade, low, who) {   // who: the named man's name under the word (Name Your Squad, src/names.js), or nothing
   if (!M || M.demo || M.headless) return;
   sayNote(text, size, team);                                // On Fire waits for this one if it was lit in this step (src/calls.js)
   const el = $('banner');
@@ -11981,6 +12078,7 @@ function say(text, size, team, grade, low) {
   m.style.setProperty('--k', k);
   if (grade) { const g = document.createElement('span'); g.className = 'grade'; g.textContent = grade; m.appendChild(g); }
   m.appendChild(document.createTextNode(text));
+  if (who) { const sr = document.createElement('span'), n = document.createElement('span'); sr.className = 'sr'; sr.textContent = ': '; n.className = 'who'; n.textContent = who; m.appendChild(sr); m.appendChild(n); }   // read out as "Try: Smith", seen as TRY over SMITH
   el.appendChild(m);
   clearTimeout(bannerTimer);
   const ms = size === 'big' ? 1700 : size === 'coach' ? 1600 : size === 'small' ? 900 : 1300;
@@ -14530,17 +14628,18 @@ function buildBuilder() {
   $('bd-third').innerHTML = `<button class="sw none" data-c="">None</button>` + sw();   // named by what it says, so a voice can tap it; the row's label names the group
   for (const b of $('bd-third').querySelectorAll('.sw')) b.addEventListener('click', () => { if (b.dataset.c) draft.third = b.dataset.c; else delete draft.third; renderBuilder(); });
   $('bd-name').addEventListener('input', () => {
-    draft.name = $('bd-name').value;
+    draft.name = $('bd-name').value; builderNote('');
     if (!codeTouched) $('bd-code').value = autoCode(draft.name.trim() || 'My Team', editing && editing.key);
     renderBuilder();
   });
   $('bd-code').addEventListener('input', () => {
-    codeTouched = true;
+    codeTouched = true; builderNote('');
     const v = $('bd-code').value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
     if ($('bd-code').value !== v) $('bd-code').value = v;
   });
   for (const id of ['bd-name', 'bd-code']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   $('bd-save').addEventListener('click', () => {
+    if (!builderNamesOk()) return;                          // a name or short name the check turns away stays on the screen, with why (src/names.js)
     const t = { ...draft, name:$('bd-name').value, id:codeFor($('bd-code').value, $('bd-name').value) };
     if (editing) {
       const i = custom.findIndex(c => c.key === editing.key);
@@ -14567,6 +14666,8 @@ function openBuilder(t) {
   if (!storeGate('create', () => openBuilder(t))) return;   // Create Team is in the Full Game (src/store.js)
   editing = t;
   draft = t ? { ...t } : { name:'', kit:'#2050b0', trim:'#f2efe6', ...Object.fromEntries(ABILITIES.map(([k]) => [k, 1])) };
+  if (t && Array.isArray(t.names)) draft.names = t.names.map(e => e && { ...e });   // its own copy, so Back to Teams leaves the saved names as they were
+  builderNote('');
   codeTouched = !!t;
   $('bd-name').value = draft.name;
   $('bd-code').value = t ? t.id : autoCode('My Team');
@@ -14577,6 +14678,8 @@ function openBuilder(t) {
 }
 function renderBuilder() {
   $('bd-title').textContent = draft.name.trim() || 'My Team';
+  const named = squadCount(draft.names);
+  $('bd-squad-n').textContent = named ? `${named} of ${SQUAD_SIZE} Named` : 'No Names Yet';
   const dsg = kitDesignOf(draft);
   $('bd-jersey').innerHTML = jersey(dsg === 'plain' ? { ...draft, third:undefined } : draft);   // Plain keeps no third (kitClean), so a third left from another design shows no edge
   if (draft.third && (draft.third === draft.kit || draft.third === draft.trim)) delete draft.third;   // a third colour is never the shirt's or the trim's: changing either onto it clears it
@@ -14613,6 +14716,95 @@ function renderBuilder() {
   }
 }
 buildBuilder();
+
+/* Create Team's name check (src/names.js): the team's name and short name, as Save Team is pressed. The note says why and the field
+   takes the focus; nothing is saved until both pass. A short name filled in for you never needs it (autoCode skips one the check turns away). */
+function builderNote(text) { $('bd-name-note').textContent = text; $('bd-name-note').hidden = !text; }
+function builderNamesOk() {
+  const bad = !nameOk($('bd-name').value) ? $('bd-name') : !nameOk($('bd-code').value, 'code') ? $('bd-code') : null;
+  if (!bad) return true;
+  builderNote(NAME_SAY);
+  if (bad.focus) bad.focus();
+  return false;
+}
+
+/* Name Your Squad (1.11, the owner, 2026-12-11; src/names.js): a card over Create Team, one shirt at a time so it fits a phone sideways
+   with its keyboard up. The seven shirts in the team's own kit along the top, the shirt's number and role, then Surname and Nickname.
+   What is typed goes into the draft as it is typed, so Save Team keeps it and Back to Teams throws it away with the rest. A name the
+   check turns away is never kept: the note says so, and the card stays on that shirt until it is changed or cleared. Done (or Back,
+   Escape, a controller's B) closes the card alone, never Create Team. */
+let squadAt = 0;
+const squadOpenNow = () => !$('m-squad').hidden;
+function squadNames() { if (!Array.isArray(draft.names)) draft.names = Array(SQUAD_SIZE).fill(null); return draft.names; }
+function squadOpen() {
+  if (!draft) return;
+  const names = Array.isArray(draft.names) ? draft.names : [];
+  squadAt = Math.max(0, Array.from({ length:SQUAD_SIZE }, (_, i) => names[i]).findIndex(e => !e));
+  $('sq-title').textContent = draft.name.trim() || 'My Team';
+  $('m-squad').hidden = false;
+  squadShow(true);
+}
+function squadShow(focus) {
+  const e = (Array.isArray(draft.names) && draft.names[squadAt]) || {};
+  $('sq-s').value = e.s || ''; $('sq-k').value = e.k || '';
+  squadNote('');
+  squadRender();
+  setFocus(null);
+  if (focus && lastDev !== 'pad' && fieldMayFocus() && $('sq-s').focus) $('sq-s').focus();   // on a phone no keyboard springs up until a field is tapped
+}
+function squadRender() {
+  const names = Array.isArray(draft.names) ? draft.names : [];
+  $('sq-shirts').innerHTML = Array.from({ length:SQUAD_SIZE }, (_, i) => {
+    const e = names[i], who = e ? e.k || e.s : '';
+    return `<button class="sq-shirt${e ? ' named' : ''}" data-n="${i}" aria-pressed="${i === squadAt}" aria-label="No. ${i + 1}, ${SQUAD_ROLES[i]}${who ? ', ' + esc(who) : ''}">${jersey(draft)}<b>${i + 1}</b></button>`;
+  }).join('');
+  for (const b of $('sq-shirts').querySelectorAll('[data-n]')) b.addEventListener('click', () => squadGo(+b.dataset.n));
+  $('sq-role').textContent = `No. ${squadAt + 1} · ${SQUAD_ROLES[squadAt]}`;
+  $('sq-next').textContent = squadAt === SQUAD_SIZE - 1 ? 'First Shirt' : 'Next Shirt';
+}
+function squadNote(text) { $('sq-note').textContent = text; $('sq-note').hidden = !text; }
+/* What is typed for this shirt, kept if the check lets it be: true when the card may move on. */
+function squadKeep() {
+  const s = $('sq-s').value, k = $('sq-k').value, bad = !nameOk(s) ? $('sq-s') : !nameOk(k) ? $('sq-k') : null;
+  if (bad) { squadNote(NAME_SAY); return false; }
+  squadNames()[squadAt] = squadEntry({ s, k });
+  if (!draft.names.some(Boolean)) delete draft.names;      // none named: no field, as a team never named
+  squadNote('');
+  return true;
+}
+function squadGo(i) {
+  if (!squadKeep()) { const f = !nameOk($('sq-s').value) ? $('sq-s') : $('sq-k'); if (f.focus) f.focus(); return; }
+  squadAt = (i + SQUAD_SIZE) % SQUAD_SIZE;
+  squadShow(document.activeElement === $('sq-s') || document.activeElement === $('sq-k'));
+}
+function squadClose() {
+  if (!squadKeep()) { const f = !nameOk($('sq-s').value) ? $('sq-s') : $('sq-k'); if (f.focus) f.focus(); return; }
+  $('m-squad').hidden = true; $('m-squad').classList.remove('kb');
+  setFocus(null);
+  renderBuilder();
+  if (lastDev !== 'pad' && $('bd-squad').focus) $('bd-squad').focus();
+}
+/* The phone's keyboard: while a field has the focus the card takes what the keyboard leaves (visualViewport), the shirts and the note
+   about the device set aside, so the field, the role and Next Shirt stay in view (as the Filter does, pickFilterKb). */
+function squadKb() {
+  const vv = window.visualViewport, h = vv ? vv.height : 0, f = document.activeElement;
+  const on = squadOpenNow() && !!vv && (f === $('sq-s') || f === $('sq-k')) && h > 0 && h < innerHeight - 40;
+  $('m-squad').classList.toggle('kb', on);
+  if (on && $('m-squad').style && $('m-squad').style.setProperty) { $('m-squad').style.setProperty('--vvh', Math.round(h) + 'px'); $('m-squad').style.setProperty('--vvt', Math.round(vv.offsetTop || 0) + 'px'); }
+}
+$('m-squad').hidden = true;                                 // shut until Name Your Squad opens it (the test harness's stand-in elements start open)
+$('bd-squad').addEventListener('click', squadOpen);
+$('sq-next').addEventListener('click', () => squadGo(squadAt + 1));
+$('sq-done').addEventListener('click', squadClose);
+for (const id of ['sq-s', 'sq-k']) {
+  $(id).addEventListener('input', () => { if (!$('sq-note').hidden) squadNote(''); });
+  $(id).addEventListener('focus', squadKb);
+  $(id).addEventListener('blur', () => setTimeout(squadKb, 0));
+}
+$('sq-s').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if ($('sq-k').focus) $('sq-k').focus(); } });
+$('sq-k').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (squadAt === SQUAD_SIZE - 1) squadClose(); else squadGo(squadAt + 1); } });
+if (typeof window !== 'undefined' && window.visualViewport && window.visualViewport.addEventListener) { window.visualViewport.addEventListener('resize', squadKb); window.visualViewport.addEventListener('scroll', squadKb); }
+DEFAULT_FOCUS['m-squad'] = () => $('sq-next');
 
 /* hub */
 /* Saved progression uses counted scores for every fixture; detailed counters belong only to played matches. */
@@ -19005,6 +19197,8 @@ function sduelOpen(one) {                                   // the setup, with t
   sduelView('set');
 }
 function sduelBegin() {                                     // Start Duel: the names and length kept, and the first game drawn
+  const bad = [0, 1].find(i => !nameOk($('du-n' + i).value));   // the name check (src/names.js): the note says why, and nothing starts
+  if (bad != null) { $('du-note').textContent = NAME_SAY; if ($('du-n' + bad).focus) $('du-n' + bad).focus(); return; }
   const names = [0, 1].map(i => sduelName($('du-n' + i).value) || SDUEL.names[i]);
   if (names[0] === names[1]) names[1] = names[1] + ' 2';   // two of a name: the second told apart
   settings.sduel = { names, len:sduelLen }; save();          // the one thing a duel saves (2 Players on one game keeps the last Best of)
@@ -19673,7 +19867,7 @@ function careerNewOpen() {
   const home = myPool() || 'sur', pool = poolTier(home) > 0 ? home : 'sur';
   const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men';   // the profile's gender (src/profile.js): Women for Female, Not Say following the category; Men otherwise, as ever
   careerDraft = { club:myClubTeam(), league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
-  $('cn-name').value = '';
+  $('cn-name').value = ''; $('cn-note').hidden = true;
   renderCareerNew(); careerShow('s-career-new');
 }
 /* The picks change in place, so a controller's ring stays on the button it pressed; the numbers are redrawn only for a new position. */
@@ -19703,9 +19897,12 @@ function careerCatPick(i) { careerDraft.cat = i === 1 ? 'women' : 'men'; careerD
 function careerModePick(i) { careerDraft.proMode = i === 1; renderCareerNew(); }   // Play as Whole Team (0) or My Player (1): Pro Mode (career-pro.js)
 [...$('cn-mode').children].forEach((b, i) => b.addEventListener('click', () => careerModePick(i)));
 $('cn-name').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('cn-name').addEventListener('input', () => { $('cn-note').hidden = true; });
 function careerNewGo() {                            // Start Career: the player as picked, his look included; with no club yet, the club first (Pick Your Club)
   const d = careerDraft;
   if (!d.club) { careerClubOpen(); return false; }
+  if (!nameOk($('cn-name').value)) { $('cn-note').textContent = NAME_SAY; $('cn-note').hidden = false; if ($('cn-name').focus) $('cn-name').focus(); return false; }   // the name check (src/names.js)
+  $('cn-note').hidden = true;
   if (!careerStart({ name:$('cn-name').value, pos:d.pos, num:d.num, club:d.club, league:d.league, cat:d.cat, proMode:d.proMode, look:d.look })) return false;
   careerOpen();
   return true;
@@ -20686,6 +20883,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   ratings:{ BUNDLED:RATINGS_BUNDLED, CLUB_RATED, starsOfOverall, starsOf, starsWords, starsHtml, TEAM_LEVELS, teamLevelOf, teamBudget, abilitiesFor, sumOfOverall, sumOfRated, PART_SUM, clean:ratingsClean, sync:ratingsSync, fetch:ratingsFetch, boot:ratingsBoot, line:ratingsLine, now:() => ratingsNow, waiting:() => ratingsWaiting, reset:() => { ratingsNow = RATINGS_BUNDLED; ratingsWaiting = null; } },
   real:{ RESULTS, SITE:RESULTS_SITE, KEPT:RESULTS_KEPT, clean:resultsClean, entry:realEntry, news:realNews, delta:realDelta, side:realSide, base:realBase, open:realOpen, today:realToday, london:londonDate, day:realDay, add:realAdd, form:realForm, said:realFormSaid, line:realLine, opp:realOpp,
     sync:resultsSync, fetch:resultsFetch, boot:resultsBoot, now:() => realNow, waiting:() => realWaiting, set:(table, now) => { RESULTS.now = now || null; realWaiting = null; realNow = table == null ? null : resultsClean(table, realClock(), null); return realNow; } },
+  names:{ LIST:NAME_LIST, ROT:NAME_ROT, ALLOW:NAME_ALLOW, SAY:NAME_SAY, SIZE:SQUAD_SIZE, ROLES:SQUAD_ROLES, ok:nameOk, words:nameWords, text:nameText, entry:squadEntry, clean:squadClean, count:squadCount, name:squadName, kick:() => nameKick, champSide, open:squadOpen, go:squadGo, close:squadClose, at:() => squadAt, keep:squadKeep, builderOk:builderNamesOk, careerGo:careerNewGo, autoCode, setKick:p => { nameKick = p; } },   // Name Your Squad and the name check (src/names.js)
   yourTeam:{ teamList:() => teamList, IMPORT_POOL, poolTeams, openBuilder, finishBuilder:() => $('bd-save').click(), delTeam:() => $('bd-del').click(), commitImport:importCommit, importUi:() => importUi, careerDraft:() => careerDraft },
   teams:{ overallOf, NATIONS, NAT_MEN, NAT_WOMEN, SIX_NATIONS, natList, natGroup, catTeam, isNation, listName, CLUBS, FRANCE, AUSTRALIA, SOUTH_AFRICA, ENGLAND, ENGLAND_TWO, CELTIC, SCOTLAND, NEW_ZEALAND, JAPAN, COUNTIES, NATIONAL, TEAM_TIERS, TEAM_LISTS, TEAM_CATS, POOL_OLD, poolKey, catOf, catSide, teamPool, poolTier, poolTeams, catPick, ALL_TEAMS, POOLS, BUDGET, KIT_COLOURS, EARLY, DIFF, INTERNATIONAL_DIFF, rateOf, outmatched, awayKit, colorDist, cleanTeam, cleanSide, cleanChamp, sidesMeet, allNations, codeFor, autoCode, showCol, shuffle, restore, newChamp, standings, honours, simMatch,
     recordChampResult, chaseLine, fixtureStake, chaseTitle, champNote, renderHub, renderHome, champ:() => champ, custom:() => custom, setChamp:c => { champ = c; }, load, save },
