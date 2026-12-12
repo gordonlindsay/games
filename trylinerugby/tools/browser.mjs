@@ -169,6 +169,15 @@ try {
     await pg.close();
   }
   const pg = await open(844, 390, false);
+  // A fresh page has no install offer in headless Chromium. Exercise the game's
+  // normal install event handler without changing visibility or moving focus.
+  const offered = await pg.ev(`(() => {
+    const event = new Event('beforeinstallprompt', { cancelable:true });
+    event.prompt = async () => {};
+    window.dispatchEvent(event);
+    return event.defaultPrevented && document.getElementById('b-install').getBoundingClientRect().height > 0;
+  })()`);
+  ok(offered, 'The browser install offer makes Install Game visible before the keyboard check');
   const order = [await pg.ev(`document.activeElement.id`)];
   for (let i = 0; i < 2; i++) { await pg.send('Input.dispatchKeyEvent', { type:'keyDown', key:'Tab', code:'Tab', windowsVirtualKeyCode:9, modifiers:8 }); await pg.send('Input.dispatchKeyEvent', { type:'keyUp', key:'Tab', code:'Tab', windowsVirtualKeyCode:9, modifiers:8 }); order.push(await pg.ev(`document.activeElement.id`)); }
   console.log('Shift+Tab from the start: ' + order.join(', '));
