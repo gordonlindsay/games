@@ -120,9 +120,7 @@ jobs:
         run: |
           set -o pipefail
           export NODE_PATH="$RUNNER_TEMP/shots/node_modules"
-          CHROME=$(node -p 'require("playwright").chromium.executablePath()')
-          test -x "$CHROME"
-          CHROME="$CHROME" node tools/browser.mjs | tee "$RUNNER_TEMP/browser.log"
+          TRYLINE_PLAYWRIGHT=1 node tools/browser.mjs | tee "$RUNNER_TEMP/browser.log"
           grep -Eq '^Home fit: [1-9][0-9]* checks passed' "$RUNNER_TEMP/browser.log"
 
   gameplay:
