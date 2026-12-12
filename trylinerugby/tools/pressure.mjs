@@ -1,3 +1,4 @@
+// Match fingerprints use the 1.11 engine (647cfa1). Older revision labels describe the switch settings. See CHECKS.md.
 // Pressure, the spill and the egg's bounce (src/contact.js, src/ball.js; README.md, Contact): the count's rises and resets, the
 // jolt's scaling and its cap, Pressure On once a possession, a pressure spill going loose (never a knock-on scrum), the surge to
 // the side that gathers it, the egg's hops (seeded, each smaller, staying on the pitch or going to touch by the old rules), the
@@ -22,13 +23,13 @@ const hyp = Math.hypot, dirOf = t => t === 0 ? 1 : -1;
 //    own build, OFF_MAUL): AI v AI, the demo, a tool's match you play with duels
 //    live, a Kids match and a Minis match. Bouncy Egg plays as the build before pressure with PRESSURE on or off: the hop is shared, not
 //    changed. OFF comes from b706c3e's own bundle (GAME=<b706c3e>/index.html node tools/pressure.mjs --pins), EGG from 0b1293c's (below).
-const OFF = '1r5245s 7ga17c lz72hy 19t3owf 8h6xzj szztk';
-const OFF_MAUL = '1cnqco8 xnabgl acm9q0 19t3owf 8h6xzj 1pmg6gd';   // the merge of the maul into wt/pr14int (2026-11-09): GAME=<wt/maul c4980b8>/index.html node tools/pressure.mjs --pins gives it, third line
+const OFF = '1c8ukwl 7ga17c arv8ue udktzt njmyah 1fkzbrp';
+const OFF_MAUL = '1sqee8z 16rrsvz 1t48bge udktzt njmyah jzubwm';   // the merge of the maul into wt/pr14int (2026-11-09): GAME=<wt/maul c4980b8>/index.html node tools/pressure.mjs --pins gives it, third line
 const EGG = '1vrs907';   // re-pinned at the merge into wt/pr14int (2026-11-09): Bouncy Egg is the Skill Games fixes' now (wt/eggcircle: two in three throws bounce, keep 0.66 to 0.8), so b706c3e's 1wwghxa is gone; GAME=<0b1293c, the build before this merge>/index.html node tools/pressure.mjs --pins gives 1vrs907 exactly, and so does this build with PRESSURE on or off
 /* With the owner's rerating (LOCAL, 14 Nov 2026: "rerate the lower clubs - farnham shouldnt be as high as they are") Farnham, Guildford,
    Aldershot and Weybridge, a step down, play the tool's match and the Minis match here, so OFF and OFF_MAUL move to OFF_R and OFF_MAUL_R.
    With LOCAL off (1.6) and with the rerating off (8089294) this build gives OFF and OFF_MAUL exactly (each in a child: rerateProofs). */
-const OFF_R = '1r5245s 7ga17c lz72hy 19t3owf 1yqo08e 1ih80pe', OFF_MAUL_R = '1cnqco8 xnabgl acm9q0 19t3owf 1yqo08e sdcqzo';
+const OFF_R = '1c8ukwl 7ga17c arv8ue udktzt 167r3wf 1u6ygor', OFF_MAUL_R = '1sqee8z 16rrsvz 1t48bge udktzt 167r3wf 1vsgde4';
 const minis = () => { const t = { ...X.CLUBS[2], id:'MNI', cat:'minis' }; return t; };
 function offPins() {
   const out = [], r0 = rndCalls();

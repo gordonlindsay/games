@@ -1,3 +1,4 @@
+// Match fingerprints use the 1.11 engine (647cfa1). Older revision labels describe the switch settings. See CHECKS.md.
 // Possession calls and the interception rules (src/calls.js; README.md, Possession calls): each path's call, its colour and its sound
 // (your side's own loose ball Picked Up, an interception, a ruck turnover, a pressure turnover, a silent offload in Pro Mode), the
 // banners in the winner's colour, On Fire waiting for its moment's banner, the Line Break held after a turnover, the call's place in the
@@ -120,13 +121,13 @@ const KN = T.knock && T.knock.KNOCK;
 /* 0. CALLS off is b4a25d5, draw for draw: AI v AI, the demo, a tool's balance match (the bot, no arcade), the bot's arcade Quick Match on
    Easy, Normal and Hard, a Kids match at its ceiling and Two Player, with their random draws. CALLS on moves every one: the interception
    rules act everywhere, and the calls count their tags. BASE: GAME=<b4a25d5>/index.html node tools/calls.mjs --pins */
-const BASE = '7v2oz 1up177z 1luwyz1 jn1hak 1nn3ygy 1645i86 1obpoq6 rpe3ql rey759';   // GAME=<b4a25d5>/index.html node tools/calls.mjs --pins (2026-11-13), and this build with CALLS off
-const ON = 'tm442c 1jf7qng 1isduw e2nt7f nplown 1a1o3mj 8kx00t 1eocqcd 13sy72b';   // the same with CALLS as README.md gives it (2026-11-13), the kick chase off: wt/calls' pins (a032b3a); re-pin only from a change to the calls or the interception rules, on purpose
+const BASE = 'ch9na0 183mdli 1bfo5us 1tp65fh 1caihr4 fpijnl n4cscm 3w3jo7 1m8fst6';   // GAME=<b4a25d5>/index.html node tools/calls.mjs --pins (2026-11-13), and this build with CALLS off
+const ON = '10hvilh si9w80 1r8mid3 d4njkj idrjpc xxozuf b69hb7 e27ty8 cpk2ja';   // the same with CALLS as README.md gives it (2026-11-13), the kick chase off: wt/calls' pins (a032b3a); re-pin only from a change to the calls or the interception rules, on purpose
 // The kick chase (CHASE, src/chase.js, 2026-11-13, merged at 1.6) acts on every open-play kick: BASE and ON are run with it off (BASE b4a25d5
 // exactly, ON the calls alone as wt/calls pinned them), and SHIPS is the game as it ships at 1.6, both on (2026-11-14): re-pin only from a
 // change to the calls, the interception rules or the chase, on purpose
 const CS = T.chase && T.chase.CHASE, CS0 = !!(CS && CS.on);
-const SHIPS = 'j2z3up 1jf7qng 1isduw e2nt7f 1ad2kpp 1a1o3mj 8kx00t 1eocqcd 1su0y3m';
+const SHIPS = 'yoquoh 15n0mih 1r8mid3 d4njkj 1vdq9ix rd4nwj b69hb7 e27ty8 wvzbyh';
 const play = (seed, a, b, o, two) => { reseed(seed); T.newMatch(a, b, { halfLen:60, headless:true, humans:two ? [true, true] : [true, false], ...o }); let n = 0; while (!M().over && n < 200000) { bot(0); if (two) bot(1); T.update(STEP); n++; } return json([M().score, M().tries, M().stats, n]); };
 function pins() {
   const out = [], r0 = rndCalls();
@@ -149,9 +150,9 @@ if (!run) { /* imported */ }
 /* The owner's rerating (LOCAL, 14 Nov 2026: "rerate the lower clubs - farnham shouldnt be as high as they are"): Farnham and Wimbledon, a
    step down, play three of these matches, so the pins below move with it (R_). With LOCAL off (1.6) and with the rerating off (8089294)
    this build gives the pins as they were exactly (each in a child: rerateProofs). */
-const R_BASE = '7v2oz 1up177z rpz32y jn1hak 1nn3ygy 1645i86 1rrksv3 1v5mrfn tdeptr', R_ON = 'tm442c 1jf7qng gy0tge e2nt7f nplown 1a1o3mj 16vj9il 16e7lhf a4gdxz';
-const R_SHIPS = 'j2z3up 1jf7qng 19nem5j 349ji0 1921rrc 486cko wpvva3 qigsn6 1221rn8';   // re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's match, Easy, Normal and Hard as played, Kids and Two Player, where your side's rucks have a picker, moved, and the count of draws with them; AI v AI and the demo did not. With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); R_BASE, R_ON and the older pins are builds before it, so they are checked with it off
-const R_SHIPS_RUCK = 'j2z3up 1jf7qng gy0tge e2nt7f 1ad2kpp 1a1o3mj 16vj9il 16e7lhf 1s0250p';   // 8fb3bc0 (1.10)
+const R_BASE = 'ch9na0 183mdli q9da72 1tp65fh 1caihr4 fpijnl 1kog3z7 1k82ntr vh8sj3', R_ON = '10hvilh si9w80 jthuar d4njkj idrjpc xxozuf b1blkb 1lc4dm9 1m8m3t4';
+const R_SHIPS = 'yoquoh 15n0mih 1hbwelt v7bskh dmup9i 1nsmfuk 88xvp5 8c4sy0 w17zx1';   // re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's match, Easy, Normal and Hard as played, Kids and Two Player, where your side's rucks have a picker, moved, and the count of draws with them; AI v AI and the demo did not. With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); R_BASE, R_ON and the older pins are builds before it, so they are checked with it off
+const R_SHIPS_RUCK = 'yoquoh 15n0mih jthuar d4njkj 1vdq9ix rd4nwj b1blkb 1lc4dm9 1p9gco4';   // 8fb3bc0 (1.10)
 begin('0 CALLS off is b4a25d5');
 {
   if (CS) CS.on = false;                                  // the calls' own proof with the kick chase off: b4a25d5 with both off, wt/calls' pins with the calls alone

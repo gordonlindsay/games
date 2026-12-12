@@ -8,7 +8,7 @@ if ([...flags].some(flag => !['--full', '--two-player', '--help'].includes(flag)
   process.exit(2);
 }
 if (flags.has('--help')) {
-  console.log('Usage: node tools/check.mjs [--full] [--two-player]\nDefault: build drift/syntax and focused gameplay/UI regressions.\n--full: add existing contact, duel, kicking, movement, passing, team and set-piece suites.\n--two-player: also run the separately tracked two-player suite (known failures; see tools/CHECKS.md).');
+  console.log('Usage: node tools/check.mjs [--full] [--two-player]\nDefault: build drift/syntax and focused gameplay/UI regressions.\n--full: add existing contact, duel, kicking, movement, passing, team and set-piece suites.\n--two-player: also run the two-player suite (see tools/CHECKS.md).');
   process.exit(0);
 }
 
@@ -39,7 +39,7 @@ const jobs = [
 if (flags.has('--full')) {
   for (const name of ['contact', 'duels', 'goalkicks', 'moves', 'passing', 'teams', 'setpieces', 'browser']) jobs.push([name, [`tools/${name}.mjs`]]);
 }
-if (flags.has('--two-player')) jobs.push(['two-player (separate known failures)', ['tools/twoplayer.mjs']]);
+if (flags.has('--two-player')) jobs.push(['two-player', ['tools/twoplayer.mjs']]);
 
 let passed = 0, failed = 0;
 const started = performance.now();

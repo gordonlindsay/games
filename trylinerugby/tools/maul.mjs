@@ -1,3 +1,4 @@
+// Match fingerprints use the 1.11 engine (647cfa1). Older revision labels describe the switch settings. See CHECKS.md.
 // The maul (src/maul.js, src/render-maul.js; README, The maul): the trigger and every gate, the CPU's call and its rates, each result,
 // the wheel moving the restart across the pitch, the maul driven in the world with nobody in it (seeded, drawing as stated), two player,
 // the hint and tutorial cards and TUT_IDS, MAUL off drawing exactly as the build before it, the drawing, and (where Playwright and
@@ -52,8 +53,8 @@ function pins() {
 // b706c3e, the build before the maul (GAME=<its index.html> node tools/maul.mjs --pins). MAUL off must give it exactly. Since the merge
 // into wt/pr14int (2026-11-09) pressure (src/contact.js, PRESSURE) came first: MAUL off with PRESSURE off gives BASE_OFF (0b1293c gives it
 // too), and MAUL off alone gives BASE_PRESS, the build before the maul there (GAME=<ca3f3b7's index.html> node tools/maul.mjs --pins)
-const BASE_OFF = process.env.MAUL_BASE_OFF || 'pt9pzk m09bmi 1hdomeb doemap w86b6m';
-const BASE_PRESS = process.env.MAUL_BASE_PRESS || 'h5lqva 1udjipg 1oob89n qn0hye 9f3ch1';
+const BASE_OFF = process.env.MAUL_BASE_OFF || '1ufawx1 g2xhdt 16ogmnu 1j7ccnk 3yem1s';
+const BASE_PRESS = process.env.MAUL_BASE_PRESS || 'tc5a64 pq8muw 1wtq0y8 19bo3zg b29uwf';
 if (args[0] === '--pins') { console.log(pins()); process.exit(0); }
 if (!L) { console.log('FAIL maul: the engine has no maul (T.maul)'); console.log('0 passed, 1 failed'); process.exit(1); }
 

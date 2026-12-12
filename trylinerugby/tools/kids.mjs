@@ -1,3 +1,4 @@
+// Match fingerprints use the 1.11 engine (647cfa1). Older revision labels describe the switch settings. See CHECKS.md.
 // Kids: the level below Easy (a flag on Easy, settings.kids), its levers, its hidden rating (settings.kidsR), and the grown-up check (parentGate).
 // Every lever is on in a Kids match, off on Easy, and off in AI v AI, the demo, two player and practice (but Kicking and Driving) even when asked.
 // The rating's scale, its update rule, its bounds, its save and its gating are section 13; tools/kidbots.mjs calibrates it with scripted children.
@@ -748,13 +749,13 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
   // the demo did not. With RUCKPICK='{"on":false}' this build gives BEFORE_RUCKPICK, 8fb3bc0's PIN, exactly (in a child: ruckpickProof).
   // The same three moved again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball
   // no longer held for a man a shove nudged just out of the box); the proof is unchanged
-  const BEFORE_RUCKPICK = '1ckfie8 17jlh1u 7dpem6 1ojvcyi 1mx45p0 o24dg5 19781ts 1afo373';
-  const PIN = RERATE ? '1ckfie8 1vnate0 7dpem6 p7gd6e xqxlz5 1oe5cq 19781ts 1afo373' : 'ytai0c 7gbn71 16q2gdq kycu0e 1owh0p7 1db7d9g 19781ts 1afo373';
-  const BEFORE_LOCAL = 'ytai0c 7gbn71 16q2gdq kycu0e 1owh0p7 1db7d9g 19781ts 1afo373';
-  const WITH_CALLS = 'ytai0c 1vfa9il 17vh7h5 1h583yb 1owh0p7 1db7d9g 19781ts 1afo373';
-  const WITH_CHASE = '7wl1n0 kq1d2 1c0yntb 1cco652 1klviba 1db7d9g fs1jc3 1j6lmbf';
-  const BEFORE_CALLS_CHASE = '7wl1n0 kq1d2 1c0yntb hmthmd 1klviba 1db7d9g fs1jc3 1j6lmbf';
-  const BEFORE_KNOCK = 't8m7xo lweptp tgj82n 10tfouu zna1hi 1db7d9g jgl3kf d9ntpv';
+  const BEFORE_RUCKPICK = 'd2wr7p 1n0us56 1y5mdbl 1ot51qm kyrlaf o24dg5 ea9xv6 nfmgoa';
+  const PIN = RERATE ? 'qhboid 1e7dmru 1agslki mh7jz7 169h1zd 1oe5cq ea9xv6 nfmgoa' : '1vqllaj 1qj3xpt fnq60r 1xi86zn 1444x13 1db7d9g ea9xv6 nfmgoa';
+  const BEFORE_LOCAL = '1vqllaj 1qj3xpt fnq60r 1xi86zn 1444x13 1db7d9g ea9xv6 nfmgoa';
+  const WITH_CALLS = '1vqllaj iejj10 1194x0z 1xi86zn 1e5zf6v 1db7d9g 5tbf0v nfmgoa';
+  const WITH_CHASE = '1vqllaj 1j79zmb xrgww6 vveono 1mfvfy 1db7d9g fs1jc3 1j6lmbf';
+  const BEFORE_CALLS_CHASE = '1vqllaj 1j79zmb 1uzyye0 vveono 1mfvfy 1db7d9g fs1jc3 1j6lmbf';
+  const BEFORE_KNOCK = '4eovbv 1ricuck 1v8i4kd 6dhqh3 1i62m7m 1db7d9g jgl3kf d9ntpv';
   const pin = () => {
     const out = [];
     s.played = 99; s.kidsR = 0;

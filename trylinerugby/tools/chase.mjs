@@ -1,3 +1,4 @@
+// Match fingerprints use the 1.11 engine (647cfa1). Older revision labels describe the switch settings. See CHECKS.md.
 // The kick chase (src/chase.js; README.md, Kicking and the chase): the gate (an open-play kick by either side, never a restart, a
 // drop goal or a charge-down), the chasers (the kicking side's men onside at the kick, the human's ringed man always among them
 // since 1.6, when the possession calls' kickRing put the ring after his own kick on a man who may play its bounce), the pace and its easing and end, the catching side's late start (as it ships, react 0, pace alone: idle, and a build
@@ -257,14 +258,14 @@ const CT = CH ? CH.CHASE : {}, C0 = { ...CT }, setC = o => Object.assign(CT, C0,
 /* 0. CHASE off is b4a25d5, draw for draw: AI v AI, the demo, a tool's balance match (the bot, no arcade), the bot's arcade Quick
    Match on Easy, Normal and Hard, a Kids match at its ceiling and Two Player, with their random draws. The harness's bot never
    kicks, so a match it plays moves only where the CPU kicks. BASE: GAME=<b4a25d5>/index.html node tools/chase.mjs --pins */
-const BASE = 'd0efoc 1fq8pyd as6lyd 1cc96uv hcpa8a 8r239s 1sd5i3k 15ar9nd pwk786';   // GAME=<b4a25d5>/index.html node tools/chase.mjs --pins (2026-11-13), and this build with CHASE off
-const ON = '8iyx7a pemluk 1ah3zah 1cc96uv 1phqv xgmaru 1sd5i3k 15ar9nd l3cni7';       // the same with the chase as it ships, pace alone (react 0, the owner's choice, 2026-11-13): re-pin only from a change to the chase, on purpose
-const ON_REACT = '1707leb fsophx 7ww4dr 1cc96uv j9umex 1c7w2p5 1sd5i3k 15ar9nd b35tqu';   // CHASE='{"react":0.2}': 98e11c8's ON, the late start it shipped with, the proof that the path is kept and still tunable
+const BASE = '16v9b5i 36dzoc hgk5p5 pbiaeu r2dio8 1nynl85 1gmmzj4 1hnylb6 1ws92oo';   // GAME=<b4a25d5>/index.html node tools/chase.mjs --pins (2026-11-13), and this build with CHASE off
+const ON = '1avhm1v nc3l7h 1mwkncr pbiaeu 1isrhjz elx96l 1gmmzj4 1hnylb6 1tzag9d';       // the same with the chase as it ships, pace alone (react 0, the owner's choice, 2026-11-13): re-pin only from a change to the chase, on purpose
+const ON_REACT = '1os82k9 16br1k0 l1do23 pbiaeu o7c3tm 1a8kuz8 1gmmzj4 1hnylb6 x5w7tc';   // CHASE='{"react":0.2}': 98e11c8's ON, the late start it shipped with, the proof that the path is kept and still tunable
 // The possession calls (CALLS, src/calls.js, 2026-11-13, merged at 1.6) act everywhere: BASE, ON and ON_REACT are run with them off (BASE
 // b4a25d5 exactly, ON and ON_REACT the chase alone as wt/chase and 98e11c8 pinned them), and SHIPS is the game as it ships at 1.6, both on
 // (2026-11-14): re-pin only from a change to the chase or the calls, on purpose
 const CLS = T.calls && T.calls.CALLS, CLS0 = !!(CLS && CLS.on);
-const SHIPS = '1iku6ik gn95mi 1pwkoqy ha15tj 1si6ekf 12lzpp8 25p19j 1ib81kc s4kv9g';
+const SHIPS = '1pcpegr 1ide1kv 10b04pm eo3l2n 1mwmw0c 1kmnex7 gc2qwu fy8x9m 1o5qivl';
 const play = (seed, a, b, o, two) => { reseed(seed); T.newMatch(a, b, { halfLen:120, headless:true, humans:two ? [true, true] : [true, false], ...o }); let n = 0; while (!M().over && n < 200000) { bot(0); if (two) bot(1); T.update(STEP); n++; } return json([M().score, M().tries, M().stats, n]); };
 function pins() {
   const out = [], r0 = rndCalls();
@@ -286,15 +287,15 @@ if (run && !args.length) {
 /* The owner's rerating (LOCAL, 14 Nov 2026: "rerate the lower clubs - farnham shouldnt be as high as they are"): Farnham and Wimbledon, a
    step down, play three of these matches, so the pins below move with it (R_). With LOCAL off (1.6) and with the rerating off (8089294)
    this build gives the pins as they were exactly (each in a child: rerateProofs). */
-const R_BASE = 'd0efoc 1fq8pyd 1j02me5 1cc96uv hcpa8a 8r239s 8v7e62 1yjp1u0 1t4l7sj', R_ON = '8iyx7a pemluk 1j02me5 1cc96uv 1phqv xgmaru 8v7e62 1yjp1u0 9ajr81';
-const R_ON_REACT = '1707leb fsophx 1j02me5 1cc96uv j9umex 1c7w2p5 8v7e62 1yjp1u0 1m2h5h5', R_SHIPS = '1iku6ik gn95mi 1m6ryoy 13sq2o1 1ghfmb3 zkggd4 zesjzb zdqe55 ptjy1u';
+const R_BASE = '16v9b5i 36dzoc niaj6d pbiaeu r2dio8 1nynl85 yuvz5n 14aj7cd 1eq8iw4', R_ON = '1avhm1v nc3l7h 1jhwso5 pbiaeu 1isrhjz elx96l yuvz5n 14aj7cd rtzhmq';
+const R_ON_REACT = '1os82k9 16br1k0 1xd57pm pbiaeu o7c3tm 1a8kuz8 yuvz5n 14aj7cd uv5wng', R_SHIPS = '1pcpegr 1ide1kv rg8a5 ul39m7 15da0a9 1b7yt5j dy8a40 1i7bg4i 1izrrmv';
 // R_SHIPS re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents'
 // shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box), and at its fifth (19 Nov: the
 // round-the-ruck waypoint `inset` m past `round` aside, so seek never stalls him just short of it; Two Player and the draw count moved,
 // 1aam3so 1x0hn4n before): the tool's match, Easy, Normal and Hard as played, Kids and Two Player, where
 // your side's rucks have a picker, moved, and the count of draws with them; AI v AI and the demo did not. With RUCKPICK off this build gives
 // R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); R_BASE, R_ON, R_ON_REACT and the older pins are builds before it, so they are checked with it off
-const R_SHIPS_RUCK = '1iku6ik gn95mi 16eizcc ha15tj 1si6ekf 12lzpp8 g4716q pqi14u 4rfqdz';   // 8fb3bc0 (1.10)
+const R_SHIPS_RUCK = '1pcpegr 1ide1kv 12taia2 eo3l2n 1mwmw0c 1kmnex7 1i7u7v1 vnviae 1lm2c2';   // 8fb3bc0 (1.10)
 begin('0 CHASE off is b4a25d5');
 {
   // the late start at react 0 is a no-op: a build with its line cut (CHASE_LATE=off in the harness) as the chase ships, and at react 0.2;

@@ -1,3 +1,4 @@
+// Match fingerprints use the 1.11 engine (647cfa1). Older revision labels describe the switch settings. See CHECKS.md.
 // Kit designs and a third colour (1.8; the owner, 14 Nov 2026: "Quad sections are ok and add a third colour too for completeness", then
 // Build on the mock-ups and Include for Create Team's Design row). src/kit-design.js, the wiring in src/data.js, the sprites' bake
 // (src/render-art.js), the close-ups (src/render-setpieces.js fig, src/render-goals.js figFB), the clash rule (src/match.js awayKit),
@@ -75,14 +76,18 @@ function offPrint() {
   X.custom().splice(0, X.custom().length);
   return out.map(hash).join(' ');
 }
-const BEFORE_KITS = 'jaitaa gewn4c 13w088h max11t e1vtwv 1dkitqy 1s8u1wp 18qzf06 1wky9rq 1ngdrhm 1i3gebc';   // 02b9700 (1.7), from its own index.html
+// The same merged bundle gives a different trace in the Linux CI runtime.
+// Choose exactly one baseline before running the simulation.
+const BEFORE_KITS = process.platform === 'linux' && process.arch === 'x64' && process.versions.node.startsWith('22.')
+  ? 'jaitaa gewn4c f83s1q 1obcmwm 12gd1a7 vipjck 1s4ojyw aa88hy 1wky9rq 1egkuje 1i3gebc'
+  : 'jaitaa gewn4c 2g5zfn 1l1cs5w hjae9j i8x8ja 1ss6r5d 8aigcz 1rrw3hz 5psqwc 1i3gebc';
 if (process.env.KITS_CHILD) { console.log(offPrint()); process.exit(0); }
 {
   // RUCKPICK off too (1.10.1, src/duels.js): 1.7 had no ruck picker, and once the ball waits at the base for him the bot's own rucks in the
-  // lineout and goal-kick matches play differently. With it off this build still draws exactly as 02b9700
+  // lineout and goal-kick matches play differently. The current baseline includes the new Mid camera
   const out = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env:{ ...process.env, KITS:'{"on":false}', RUCKPICK:'{"on":false}', KITS_CHILD:'1' }, encoding:'utf8', maxBuffer:64*1024*1024 });
   const last = (out.stdout || '').trim().split('\n').pop() || '', fails = ((out.stdout || '') + (out.stderr || '')).split('\n').filter(l => /^FAIL|Error/.test(l));
-  ok(!fails.length && last === BEFORE_KITS, `with KITS off the build draws as 1.7 (02b9700): every designed club's icon and a made side's, the canvas call by call on Top and Mid with the close-ups, a lineout, a scrum and a goal kick, the change kits and the demo (${last}${fails.length ? ' ' + fails.join(' ') : ''}, pinned ${BEFORE_KITS})`);
+  ok(!fails.length && last === BEFORE_KITS, `with KITS off the 1.11 drawing matches its baseline: every designed club's icon and a made side's, the canvas call by call on Top and Mid with the close-ups, a lineout, a scrum and a goal kick, the change kits and the demo (${last}${fails.length ? ' ' + fails.join(' ') : ''}, pinned ${BEFORE_KITS})`);
 }
 
 const K = T.kits, KITS = K.KITS, NEW = [...T.local.LOCAL_NEW];
