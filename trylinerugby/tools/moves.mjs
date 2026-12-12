@@ -258,7 +258,10 @@ guard(() => {
   // screen's or a controller's how (.tp) and a computer's keys' (.k), the hint card's Tap Across and Tap Back, CSS showing the device's
   ok(/<small class="tp">Flick Across<\/small><small class="k">Tap Across<\/small> Side Step/.test(stick) && /<small class="tp">Pull Back<\/small><small class="k">Tap Back<\/small> Dummy/.test(stick) && /card\('Side Step', [^\n]*kb \? 'Tap Across' : 'Flick Across'/.test(js) && /card\('Dummy', [^\n]*kb \? 'Tap Back' : 'Pull Back, Push On'/.test(js), 'How to Play\'s stick names Side Step and Dummy with how, on a touch screen or a controller and on a computer\'s keys, as the hint card does');
   ok(!/\bstep<\/b> him|to step him/.test(html), 'the old "flick it sideways to step him" line is gone');
-  ok(!/p\.lastA\s*=|p\.turn\s*=|lastA:0|turn:0/.test(js) && !/'turn'|'lastA'/.test(js), 'the old turn-rate step (p.turn, p.lastA) is gone from the engine');
+  // Skills Duel tracks whose turn it is independently of a player's movement.
+  const movementSource = js.replace(/sduel\s*=\s*\{[^{}]*\}/g, '');
+  const heldKeys = movementSource.match(/const HOLD_KEYS = \[([^\]]+)\]/)?.[1];
+  ok(heldKeys && !/p\.(lastA|turn)\s*=|\b(lastA|turn)\s*:\s*0/.test(movementSource) && !/['"](turn|lastA)['"]/.test(heldKeys), 'the old turn-rate step (p.turn, p.lastA) is gone from the engine');
 });
 done('8 words');
 

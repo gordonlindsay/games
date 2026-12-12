@@ -24,7 +24,7 @@ const COACH_LINE = {
   kick: 'Hold it, let go in the gold',
   pass: 'Tap Pass to move it',
   sprint: 'Hold Sprint for a burst',
-  ruck: 'Steer him to the ball. The referee decides the rest',
+  ruck: 'Steer your player to the ball. The referee decides the rest',
 };
 const HOME_LAST = ['champ', 'career'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last)
 const PICK_KEY = /^[A-Za-z0-9-]{1,24}$/, PICK_GROUP = /^[a-z0-9.-]{1,24}$/;   // a team's key (keyOf: a code, a made team's, a My League side's) and a ladder group's (pickLadder)

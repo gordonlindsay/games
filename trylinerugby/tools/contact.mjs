@@ -719,7 +719,10 @@ for (const di of [0, 1, 2]) {
   fresh(1); const { c, q } = stage({ ct:1, cx:60, cy:35, cvx:-8, qx:58.8, qy:35, qvx:4, ctrl:'q' });
   const p0 = C.tackleChance(q, c, 'ai'); c.side = 0.35; const p1 = C.tackleChance(q, c, 'ai'); c.side = -1;
   ok(C.MOVES && C.MOVES.step.odds === 0.65 && near(p1, p0*C.MOVES.step.odds, 1e-9), `a stepping carrier is tackled at x${C.MOVES && C.MOVES.step.odds} (${p1.toFixed(3)} v ${p0.toFixed(3)})`);
-  ok(!/p\.lastA\s*=|p\.turn\s*=|lastA:0|turn:0/.test(script) && !/'turn'|'lastA'/.test(script), 'userMove keeps no turn rate: p.turn and p.lastA are gone, from HOLD_KEYS too');
+  // Skills Duel tracks whose turn it is independently of a player's movement.
+  const movementSource = script.replace(/sduel\s*=\s*\{[^{}]*\}/g, '');
+  const heldKeys = movementSource.match(/const HOLD_KEYS = \[([^\]]+)\]/)?.[1];
+  ok(heldKeys && !/p\.(lastA|turn)\s*=|\b(lastA|turn)\s*:\s*0/.test(movementSource) && !/['"](turn|lastA)['"]/.test(heldKeys), 'userMove keeps no turn rate: p.turn and p.lastA are gone, from HOLD_KEYS too');
 }
 done('8b side step odds');
 

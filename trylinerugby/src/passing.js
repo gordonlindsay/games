@@ -68,6 +68,14 @@ function shoulderMan(c, maxR) {                            // the open-shoulder 
   const pod = holdShoulder(A, c.x, c.y, dirOf(c.team), c.team), h = pod && pod.holder;
   return h && passOk(c, h, maxR) && pressure(h) >= SUPPORT.mark ? h : null;
 }
+// The closer support run at high Team Spirit can also put the player nearer
+// defenders. Give a free career player a preference in close choices only.
+// Legality, stick direction, the shoulder runner and Pro Mode stay independent.
+function receiverScore(q, space, distance) {
+  const base = space - distance*0.12;
+  if (q !== M.careerP || !careerLifeTeam() || space < SUPPORT.mark) return base;
+  return base + (M.careerLife.spirit - 50)/50 * CAREER_LIFE.spirit.preference;
+}
 function pickReceiver(c, pref, maxR = 22) {                 // maxR: an offload reaches only CONTACT.off.range. Space first, then distance, as bestReceiver; a neutral stick takes the free shoulder man
   const neutral = !(pref < -0.3 || pref > 0.3);
   if (neutral) { const h = shoulderMan(c, maxR); if (h) return h; }
@@ -79,7 +87,7 @@ function pickReceiver(c, pref, maxR = 22) {                 // maxR: an offload 
     const dx = (q.x-c.x)*d; if (dx > 0.5) continue;
     const dy = q.y-c.y, dd = hyp(dx,dy);
     if (dd > maxR || dd < 1.5) continue;
-    legal.push({ q, dy, s:pressure(q) - dd*0.12 });        // metres clear, then how far: the same weighing bestReceiver uses
+    legal.push({ q, dy, s:receiverScore(q, pressure(q), dd) });        // metres clear, then how far: the same weighing bestReceiver uses
   }
   const side = want ? legal.filter(o => o.dy*want > 0) : legal;   // past a small tilt, the requested side wins outright; the other side only when nobody legal is on it
   let best = null, bs = -1e9;
@@ -132,7 +140,7 @@ function bestReceiver(p) {
     if (q.team !== p.team || q === p || q.down > 0 || q.bind) continue;
     const dx = (q.x-p.x)*d; if (dx > 0.3) continue;
     const dd = dist(p,q); if (dd < 2 || dd > 20) continue;
-    const sp = pressure(q), s = sp - dd*0.12;
+    const sp = pressure(q), s = receiverScore(q, sp, dd);
     if (s > bs) { bs = s; best = { q, space:sp }; }
   }
   return best;
