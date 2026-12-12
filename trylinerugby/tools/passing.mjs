@@ -406,5 +406,30 @@ guard(() => {
 });
 done('8 stick side');
 
+begin('team spirit');
+guard(() => {
+  fresh({ h:3, humans:[true, false] });
+  const m = M(), [c, near, far] = m.players.filter(p => p.team === 0);
+  const [a, b] = m.players.filter(p => p.team === 1);
+  for (const p of m.players) Object.assign(p, { x:p.team ? 110 : 8, y:5, down:0, bind:null });
+  Object.assign(c, { x:60, y:35 });
+  Object.assign(near, { x:58, y:42 }); Object.assign(far, { x:58, y:51 });
+  Object.assign(a, { x:65, y:42 }); Object.assign(b, { x:65, y:51 });
+  Object.assign(m, { career:true, careerP:far, careerLife:{ spirit:50 }, careerPro:false });
+  ok(C.pickReceiver(c, 1) === near, 'at neutral spirit the closer of two equally free runners wins');
+  m.careerLife.spirit = 90;
+  ok(C.pickReceiver(c, 1) === far, 'high spirit can break a close choice for a free career player');
+  m.careerPro = true;
+  ok(C.pickReceiver(c, 1) === near, 'Pro Mode keeps its own selection');
+  m.careerPro = false;
+  b.x = 62.8; a.x = 63.1;
+  ok(C.pickReceiver(c, 1) === near, 'a marked career player gets no boost');
+  b.x = 65; far.x = 62;
+  ok(C.pickReceiver(c, 1) === near, 'high spirit never permits a forward pass');
+  far.x = 58; far.y = 19; b.y = 19;
+  ok(C.pickReceiver(c, 1) === near, 'high spirit never overrides the requested side');
+});
+done('team spirit');
+
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -24,7 +24,10 @@ function openShoulder(fx, fy, d, team) {                   // +1 is +y. 0 when n
     if (dd > 16 || dd >= bd) continue;
     bd = dd; best = q; side = dy;
   }
-  let sign = best && Math.abs(side) >= 1.5 ? (side > 0 ? -1 : 1) : ((70 - fy) >= fy ? 1 : -1);
+  // With equal room at midfield, use the attacking side's right shoulder.
+  // A fixed world direction gives the two teams different support runs.
+  const roomSide = Math.sign(35 - fy) || d;
+  let sign = best && Math.abs(side) >= 1.5 ? (side > 0 ? -1 : 1) : roomSide;
   if (shoulderRoom(fy, sign) < 4.5 && shoulderRoom(fy, -sign) >= 4.5) sign = -sign;
   return shoulderRoom(fy, sign) >= 4.5 ? sign : 0;
 }

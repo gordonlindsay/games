@@ -291,7 +291,11 @@ const RING = 0.6, WHITE = 'rgba(244,241,232,.95)', frameLog = () => capture(() =
     const len = 10 + 0.5*(36 + T.M.nat[0].kicking*3), wx = st.c.x + len, q = prNow(wx, st.c.y), hw = Math.max(5, 0.32*q.k), hh = hw*Math.min(0.6, Math.max(0.18, camNow().ch/q.z));
     ok(ringAt(log, wx, st.c.y, RING*1.2) && log.some(e => e.k === 'moveTo' && near(e.a[0], q.sx - hw, 1e-6) && near(e.a[1], q.sy - hh, 1e-6)), 'the kick aim is a ring and a cross where the kick would land');
     T.sides.side(0).charging = false;
-    st = stage(2); Object.assign(st.mine[0], { x:st.c.x - 8, y:st.c.y - 14 }); T.sides.side(0).pass = { mode:'hold', t:T.contact.LONG.arm + 0.05 };
+    st = stage(2);
+    // Make the inside runner clearly free so a long hold has someone to skip.
+    Object.assign(st.mine[2], { x:st.c.x - 2, y:st.c.y - 5 });
+    Object.assign(st.opp[0], { x:st.c.x - 7, y:st.c.y - 14 });
+    Object.assign(st.mine[0], { x:st.c.x - 8, y:st.c.y - 14 }); T.sides.side(0).pass = { mode:'hold', t:T.contact.LONG.arm + 0.05 };
     const shown = T.contact.shownPass(st.c);
     log = watch(() => D.render(STEP));
     const goldRing = shown.to && ringAt(log, shown.to.x, shown.to.y, RING*1.6);
@@ -478,12 +482,12 @@ const RING = 0.6, WHITE = 'rgba(244,241,232,.95)', frameLog = () => capture(() =
 }
 
 /* ---------- framing, on the seeded bot ---------- */
-{
+for (const [view, label] of [[1, 'Low'], [2, 'Mid'], [3, 'High']]) {
   D.view(844, 390);
   let ringIn = 0, ringN = 0, passIn = 0, passN = 0;
   const on = (q, cam) => { const s = T.kick.pr(cam, q.x, q.y, 0); return !!s && s.sx >= 0 && s.sx <= 844 && s.sy >= 0 && s.sy <= 390; };
   for (const seed of [41, 42, 43, 44]) {
-    reseed(seed); fresh(2);
+    reseed(seed); fresh(view);
     for (let n = 0; n < 5400; n++) {
       drive(); T.update(STEP); D.render(STEP);
       const m = T.M, cam = B.BV.cam, ctrl = T.sides.ctrlOf(0);
@@ -494,7 +498,7 @@ const RING = 0.6, WHITE = 'rgba(244,241,232,.95)', frameLog = () => capture(() =
     D.setMode('menu');
   }
   const ringPct = 100*ringIn/ringN, passPct = 100*passIn/passN;
-  console.log(`  framing at Mid, 844x390: ring man ${ringPct.toFixed(1)}% of ${ringN} frames, pass target ${passPct.toFixed(1)}% of ${passN}`);
+  console.log(`  framing at ${label}, 844x390: ring man ${ringPct.toFixed(1)}% of ${ringN} frames, pass target ${passPct.toFixed(1)}% of ${passN}`);
   ok(ringPct >= 95, `ring man on screen at least 95% (${ringPct.toFixed(1)}%)`);
   ok(passPct >= 85, `pass target on screen at least 85% (${passPct.toFixed(1)}%)`);
   S.cam = 0;

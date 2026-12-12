@@ -31,7 +31,7 @@ const CAREER_LIFE = {
   start:{ energy:80, morale:60, spirit:50 },
   energy:{ tired:60, most:2.5, back:0.2, backMin:5, train:-8 },   // tired: below this he loses Stamina; most: points lost at 0; back: share of the gap regained a round
   morale:{ shade:0.05, drift:0.2, win:8, draw:2, loss:-6, deed:1, deedCap:3 },
-  spirit:{ fade:-4, high:10, passes:6, tryPts:2, cap:6, support:0.7, lat:3.5, back:1.2, hands:0.3 },   // high: 1 more off for every this many above 50; passes: passes involving him for each point; support: how much closer (or further) he runs; lat / back: never tighter than this to the ball
+  spirit:{ fade:-4, high:10, passes:6, tryPts:2, cap:6, support:0.7, preference:3, lat:3.5, back:1.2, hands:0.3 },   // high: 1 more off for every this many above 50; passes: passes involving him for each point; support: how much closer (or further) he runs; lat / back: never tighter than this to the ball
 };
 const CAREER_LIFE_KEYS = [['energy', 'Energy'], ['morale', 'Morale'], ['spirit', 'Team Spirit']];
 const CAREER_LIFE_COL = { energy:'#c4e65a', morale:'#ff7eb6', spirit:'#3ad6c0' };   // a colour per bar, on its chips too, never one a skill uses

@@ -1710,7 +1710,7 @@ const COACH_LINE = {
   kick: 'Hold it, let go in the gold',
   pass: 'Tap Pass to move it',
   sprint: 'Hold Sprint for a burst',
-  ruck: 'Steer him to the ball. The referee decides the rest',
+  ruck: 'Steer your player to the ball. The referee decides the rest',
 };
 const HOME_LAST = ['champ', 'career'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last)
 const PICK_KEY = /^[A-Za-z0-9-]{1,24}$/, PICK_GROUP = /^[a-z0-9.-]{1,24}$/;   // a team's key (keyOf: a code, a made team's, a My League side's) and a ladder group's (pickLadder)
@@ -2817,6 +2817,14 @@ function shoulderMan(c, maxR) {                            // the open-shoulder 
   const pod = holdShoulder(A, c.x, c.y, dirOf(c.team), c.team), h = pod && pod.holder;
   return h && passOk(c, h, maxR) && pressure(h) >= SUPPORT.mark ? h : null;
 }
+// The closer support run at high Team Spirit can also put the player nearer
+// defenders. Give a free career player a preference in close choices only.
+// Legality, stick direction, the shoulder runner and Pro Mode stay independent.
+function receiverScore(q, space, distance) {
+  const base = space - distance*0.12;
+  if (q !== M.careerP || !careerLifeTeam() || space < SUPPORT.mark) return base;
+  return base + (M.careerLife.spirit - 50)/50 * CAREER_LIFE.spirit.preference;
+}
 function pickReceiver(c, pref, maxR = 22) {                 // maxR: an offload reaches only CONTACT.off.range. Space first, then distance, as bestReceiver; a neutral stick takes the free shoulder man
   const neutral = !(pref < -0.3 || pref > 0.3);
   if (neutral) { const h = shoulderMan(c, maxR); if (h) return h; }
@@ -2828,7 +2836,7 @@ function pickReceiver(c, pref, maxR = 22) {                 // maxR: an offload 
     const dx = (q.x-c.x)*d; if (dx > 0.5) continue;
     const dy = q.y-c.y, dd = hyp(dx,dy);
     if (dd > maxR || dd < 1.5) continue;
-    legal.push({ q, dy, s:pressure(q) - dd*0.12 });        // metres clear, then how far: the same weighing bestReceiver uses
+    legal.push({ q, dy, s:receiverScore(q, pressure(q), dd) });        // metres clear, then how far: the same weighing bestReceiver uses
   }
   const side = want ? legal.filter(o => o.dy*want > 0) : legal;   // past a small tilt, the requested side wins outright; the other side only when nobody legal is on it
   let best = null, bs = -1e9;
@@ -2881,7 +2889,7 @@ function bestReceiver(p) {
     if (q.team !== p.team || q === p || q.down > 0 || q.bind) continue;
     const dx = (q.x-p.x)*d; if (dx > 0.3) continue;
     const dd = dist(p,q); if (dd < 2 || dd > 20) continue;
-    const sp = pressure(q), s = sp - dd*0.12;
+    const sp = pressure(q), s = receiverScore(q, sp, dd);
     if (s > bs) { bs = s; best = { q, space:sp }; }
   }
   return best;
@@ -5516,7 +5524,10 @@ function openShoulder(fx, fy, d, team) {                   // +1 is +y. 0 when n
     if (dd > 16 || dd >= bd) continue;
     bd = dd; best = q; side = dy;
   }
-  let sign = best && Math.abs(side) >= 1.5 ? (side > 0 ? -1 : 1) : ((70 - fy) >= fy ? 1 : -1);
+  // With equal room at midfield, use the attacking side's right shoulder.
+  // A fixed world direction gives the two teams different support runs.
+  const roomSide = Math.sign(35 - fy) || d;
+  let sign = best && Math.abs(side) >= 1.5 ? (side > 0 ? -1 : 1) : roomSide;
   if (shoulderRoom(fy, sign) < 4.5 && shoulderRoom(fy, -sign) >= 4.5) sign = -sign;
   return shoulderRoom(fy, sign) >= 4.5 ? sign : 0;
 }
@@ -9692,8 +9703,19 @@ function bvFollow(dt) {
   let ax = b.x;                                             // depth: the rearmost of the ring man, the ball and where an opposition kick comes down
   if (ctrl && ctrl.x*d < ax*d) ax = ctrl.x;
   if (b.state === 'air' && b.f && b.f.kind !== 'pass' && b.f.team !== t && b.f.x1*d < ax*d) ax = b.f.x1;
+  // Keep the receiver in the near half of the picture. Use the same
+  // target as the ring and the existing damped follow for changes of aim.
+  const receiver = ctrl && b.carrier === ctrl && b.state === 'held' && !ctrl.bind && !M.cut && !menuDemo()
+    ? shownPass(ctrl).to : null;
+  if (receiver) {
+    const depth = (ctrl.x - receiver.x)*d;
+    const lateral = Math.abs(receiver.y - ctrl.y);
+    const retreat = clamp(Math.max(depth - 2, depth + lateral*cam.F/(cam.W*0.42) - cam.back), 0, 17);
+    ax = ctrl.x - d*retreat;
+  }
   const ref = ctrl || b;
   let ly = ref.y + (35 - ref.y)*0.25;
+  if (receiver) ly = ref.y + (receiver.y - ref.y)*0.36;
   if (BV.M !== M || M.rt - BV.rt > dt + 1e-6) { BV.M = M; BV.tx = ax; BV.ty = ly; }   // a new match, or back from Top: no glide across the pitch
   BV.rt = M.rt;
   if (Math.abs(ax - BV.tx) > 25) BV.tx = ax;                // a long jump (a restart) is a cut, not a pan
@@ -20193,7 +20215,7 @@ const CAREER_LIFE = {
   start:{ energy:80, morale:60, spirit:50 },
   energy:{ tired:60, most:2.5, back:0.2, backMin:5, train:-8 },   // tired: below this he loses Stamina; most: points lost at 0; back: share of the gap regained a round
   morale:{ shade:0.05, drift:0.2, win:8, draw:2, loss:-6, deed:1, deedCap:3 },
-  spirit:{ fade:-4, high:10, passes:6, tryPts:2, cap:6, support:0.7, lat:3.5, back:1.2, hands:0.3 },   // high: 1 more off for every this many above 50; passes: passes involving him for each point; support: how much closer (or further) he runs; lat / back: never tighter than this to the ball
+  spirit:{ fade:-4, high:10, passes:6, tryPts:2, cap:6, support:0.7, preference:3, lat:3.5, back:1.2, hands:0.3 },   // high: 1 more off for every this many above 50; passes: passes involving him for each point; support: how much closer (or further) he runs; lat / back: never tighter than this to the ball
 };
 const CAREER_LIFE_KEYS = [['energy', 'Energy'], ['morale', 'Morale'], ['spirit', 'Team Spirit']];
 const CAREER_LIFE_COL = { energy:'#c4e65a', morale:'#ff7eb6', spirit:'#3ad6c0' };   // a colour per bar, on its chips too, never one a skill uses

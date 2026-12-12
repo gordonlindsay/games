@@ -201,7 +201,7 @@ function playOut() {
   const html = readGameSource();
   const quick = html.indexOf('id="b-quick"'), champBtn = html.indexOf('id="b-champ"');
   ok(quick > 0 && champBtn > quick, 'Quick Match comes before Championship');
-  ok(/<button class="btn bx" id="b-match" autofocus>[\s\S]*?<span class="bx-name">Game<\/span><span class="bx-sub" id="game-note">Quick Match<\/span>/.test(html) && !html.includes('id="b-continue"') && /<button class="btn bx" id="b-quick">[\s\S]*?<span class="bx-name">Quick Match<\/span>/.test(html), 'Game takes focus, its note Quick Match (1.10: Continue and its Play gone from the home); Quick Match is Game\'s first box');
+  ok(/<button class="btn bx" id="b-match" autofocus>[\s\S]*?<span class="bx-name">Play<\/span><span class="bx-sub" id="game-note">Quick Match<\/span>/.test(html) && !html.includes('id="b-continue"') && /<button class="btn bx" id="b-quick">[\s\S]*?<span class="bx-name">Quick Match<\/span>/.test(html), 'Play takes focus and opens with Quick Match');
   ok(!html.includes('data-key="duels"'), 'the Duels switch is gone');
   ok(html.includes("duels:'live'"), 'a match you play passes live duels');
   ok(!/<dt[^>]*>Saving<\/dt>/.test(html) && /<button class="btn warn" id="hub-reset">Start Fresh<\/button>/.test(html), 'Start Fresh is the table\'s own button (re-pinned 2026-11-09: How to Play\'s Saving entry, which explained it, went with the prose)');

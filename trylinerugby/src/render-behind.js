@@ -46,8 +46,19 @@ function bvFollow(dt) {
   let ax = b.x;                                             // depth: the rearmost of the ring man, the ball and where an opposition kick comes down
   if (ctrl && ctrl.x*d < ax*d) ax = ctrl.x;
   if (b.state === 'air' && b.f && b.f.kind !== 'pass' && b.f.team !== t && b.f.x1*d < ax*d) ax = b.f.x1;
+  // Keep the receiver in the near half of the picture. Use the same
+  // target as the ring and the existing damped follow for changes of aim.
+  const receiver = ctrl && b.carrier === ctrl && b.state === 'held' && !ctrl.bind && !M.cut && !menuDemo()
+    ? shownPass(ctrl).to : null;
+  if (receiver) {
+    const depth = (ctrl.x - receiver.x)*d;
+    const lateral = Math.abs(receiver.y - ctrl.y);
+    const retreat = clamp(Math.max(depth - 2, depth + lateral*cam.F/(cam.W*0.42) - cam.back), 0, 17);
+    ax = ctrl.x - d*retreat;
+  }
   const ref = ctrl || b;
   let ly = ref.y + (35 - ref.y)*0.25;
+  if (receiver) ly = ref.y + (receiver.y - ref.y)*0.36;
   if (BV.M !== M || M.rt - BV.rt > dt + 1e-6) { BV.M = M; BV.tx = ax; BV.ty = ly; }   // a new match, or back from Top: no glide across the pitch
   BV.rt = M.rt;
   if (Math.abs(ax - BV.tx) > 25) BV.tx = ax;                // a long jump (a restart) is a cut, not a pan
