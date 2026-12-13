@@ -90,9 +90,16 @@ Questions added after this was written (two new content descriptors were reporte
 
 ## App privacy for the iPhone build
 
-The iPhone app requests the public results file from GitHub Pages when it opens online. GitHub records and retains the IP address used for that request for security. This also happens when the player has no profile. The request carries no player name, game save or account ID.
+The iPhone app is the standalone build (`app/scripts/standalone.mjs`, owner's direction of 13 December 2026): the web game with its own generated ratings and no results or rankings feed. It requests nothing from GitHub Pages or any other host of ours. The web version still reads `ratings.json` and `results.json`, and PRIVACY.md describes both versions.
 
-The app privacy manifest declares Other Data Types for App Functionality (hosting security), **not linked** to the player and not used for tracking. The game has no accounts, and the request carries no player name, save, account ID or device identifier, so nothing in it ties the address to a person. In App Store Connect, answer the same: Other Data Types, App Functionality, not linked, no tracking, so the label reads **Data Not Linked to You**. Check the answers against the final archive before submitting. Apple classifies an IP address according to its use. The answers for an address used for advertising, location or analytics would differ. [Apple's privacy guidance](https://developer.apple.com/app-store/app-privacy-details/) and [GitHub Pages data collection](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection).
+What was checked on 13 December 2026, against the standalone candidate:
+
+- `app/scripts/check-standalone.mjs`: on boot, online and offline, the game makes no request and reads no cached results.
+- The iPhone simulator, online: first launch through to a Quick Match opened no network connection (the system network log shows set-up only).
+- The native code: Capacitor's core and its App, Haptics, Preferences and Status Bar plugins, and `@capgo/native-purchases`, which uses StoreKit only. None has analytics, advertising or a server of its own.
+- Import, the one feature that fetches a web page, opens only with Super Fan, and no club is agreed, so the app has no route to it.
+
+So the privacy manifest declares no collected data and no tracking, and the App Store Connect answer is **Data Not Collected**. Apple's own processing of a purchase is not collection by the developer. Recheck before submitting if a club is agreed (Import then fetches the club's page from the player's device) or a plugin is added. [Apple's privacy guidance](https://developer.apple.com/app-store/app-privacy-details/).
 
 The optional age group, gender, player name, teams (with any names given to their players), save and entitlements stay on the device. Apple processes payments through StoreKit. The game sends no receipts to a developer server. The fonts and artwork ship in the app. There are no advertising or analytics SDKs.
 
@@ -102,7 +109,7 @@ This first version offers only Full Game. Revisit the disclosure before enabling
 
 ## Export Compliance
 
-The app uses encryption only through the operating system: HTTPS for Import's fetch and Apple's own StoreKit. That is exempt. Set `ITSAppUsesNonExemptEncryption` to `false` (NO) in the app's Info.plist, and App Store Connect stops asking for each build. If it asks anyway, the answer is that the app uses only encryption built into Apple's operating system ("None of the algorithms mentioned above" in the current wording), so no documentation is needed.
+The app uses encryption only through the operating system: Apple's own StoreKit, and HTTPS for Import's fetch once Super Fan is on sale. That is exempt. Set `ITSAppUsesNonExemptEncryption` to `false` (NO) in the app's Info.plist, and App Store Connect stops asking for each build. If it asks anyway, the answer is that the app uses only encryption built into Apple's operating system ("None of the algorithms mentioned above" in the current wording), so no documentation is needed.
 
 The checked-in iPhone target sets this key. Verify it in the archive before selecting the build for submission.
 
@@ -111,7 +118,8 @@ The checked-in iPhone target sets this key. Verify it in the archive before sele
 App Store Connect asks whether the app contains, shows or accesses third-party content. Answer **Yes**: it shows real clubs' and nations' names and kit colours, and Import reads third-party web pages. Then it asks whether you have the rights to use it. That is the owner's call to make, not something this document can settle; here is what the game does, so the answer can be an honest one.
 
 - **Professional clubs go by their city** (Toulouse, Sydney, Cape Town and so on), never the club's name or nickname, and with no crest or logo. A city is a place; a club's name is a trademark. The kit colours follow the clubs' own, and all ratings are made up.
-- **Live results and rankings.** Keep the live feed in version 1. Hold App Review submission until the evidence of commercial rights is available (owner decision, 7 December 2026). The weekly feed uses World Rugby, Pitchero and Wikipedia data. The bundled national ratings also draw on World Rugby tables. Check permissions and any attribution for the data used in both places. World Rugby's public website terms reserve other uses, including use of statistics, for prior written permission. **[OWNER: confirm and retain the relevant licences for commercial display in the game, including the feed and bundled rankings.]** [World Rugby terms](https://www.world.rugby/terms-and-conditions), [Pitchero terms](https://www.pitchero.com/terms-of-service) and [Apple guideline 5.2.2](https://developer.apple.com/app-store/review/guidelines/#intellectual-property).
+- **Live results and rankings: not in the iPhone app.** The owner's direction of 13 December 2026 replaces the decision of 7 December: the iPhone release is the standalone build, with no results feed, no bundled rankings and no last-season places or records. Every team's abilities are generated by the game from its team code and a broad competition band (`app/scripts/standalone.mjs`), and the nations are listed alphabetically, not in ranking order. So no World Rugby, Pitchero or Wikipedia data ships in the app, and their permissions are not a dependency for this release. The web version still uses the feed and the bundled ratings: **[OWNER: before the iPhone app's data rules reach the web, or before the feed comes back to the app, confirm and retain the licences for commercial display.]** [World Rugby terms](https://www.world.rugby/terms-and-conditions), [Pitchero terms](https://www.pitchero.com/terms-of-service) and [Apple guideline 5.2.2](https://developer.apple.com/app-store/review/guidelines/#intellectual-property).
+- **League names.** The app still shows each club's league (for example Regional 1 South Central) and groups clubs by county and league. These are the real competitions' names, with no table, place or result.
 - **Nations** appear by country name with a colour, no crest, no union's logo, and no tournament name. "Six Nations" is never used in the game or the listing.
 - **Local clubs** (Farnham, Haslemere, Guildford and the rest of the Local list) appear by name with their own kit colours and hoops, no crests. These are real amateur clubs. **[OWNER: decide whether to ask each local club for its permission. A short email and a yes in writing is cheap protection, and a partner club's agreement should include it (see SUPER_FAN.md).]**
 - **Quins** (formerly Harlequins) is in the Local list with magenta and light blue. The owner renamed it from the professional club's registered name to the nickname on 2026-11-08; the colours stay. If the professional club objects, rename it by place, as the professional sides are.
@@ -178,7 +186,7 @@ Grown-up check: purchases, Restore Purchases and the privacy and support links f
 
 On first launch, choose an age group and tap Play a Quick Match to play immediately. To customise your player, continue through setup. You can tap Skip on every step. Choosing Mini hides Contact Games. Leaving Minis shows Leave Minis? with Change and Keep Minis and needs no grown-up check.
 
-No accounts, ads or analytics. Player profiles and saves stay on the device. The results host logs IP addresses for security.
+No accounts, ads or analytics. Player profiles and saves stay on the device. The app makes no network requests of its own and uses its own team ratings, with no live results or rankings.
 ```
 
 With Super Fan (attach `tryline.full` and the agreed club's `tryline.fan.<club>`):
@@ -199,7 +207,7 @@ Super Fan is an ordinary purchase of an unlock. Before purchase the game states 
 
 On first launch, choose an age group and tap Play a Quick Match to play immediately. To customise your player, continue through setup. You can tap Skip on every step. Choosing Mini hides Contact Games. Leaving Minis shows Leave Minis? with Change and Keep Minis and needs no grown-up check.
 
-No accounts, ads or analytics. Player profiles and saves stay on the device. The results host logs IP addresses for security.
+No accounts, ads or analytics. Player profiles and saves stay on the device. The app makes no network requests of its own and uses its own team ratings, with no live results or rankings.
 ```
 
 Check the notes against the build being submitted, Restore Purchases' place above all: the Grown-Ups panel is the store work's, and its labels may change before launch. `node tools/listing.mjs --launch` asks for the club link only once a club is agreed.

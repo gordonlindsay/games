@@ -14,6 +14,9 @@ import { resultsServe } from './results-serve.mjs';
 
 export const GAME_DIR = fileURLToPath(new URL('../', import.meta.url));
 export const SHOTS_DIR = path.join(GAME_DIR, 'store-listing', 'screenshots');
+// SHOTS_GAME=<folder> serves another copy of the game, such as the iPhone's standalone build (cd ../app && npm run sync:ios, then
+// SHOTS_GAME=../app/www), so the App Store set shows the game the app ships. The shots still go to SHOTS_DIR.
+const SERVE_DIR = process.env.SHOTS_GAME ? path.resolve(process.env.SHOTS_GAME) + path.sep : GAME_DIR;
 
 // Each size is a CSS viewport and a device pixel ratio whose product is the store's exact pixel size. The iPhone and phone
 // viewports are a landscape phone's, so the game lays out as it does on one (its phone rules start below 560px tall).
@@ -112,9 +115,9 @@ export function serve() {
     const url = new URL(req.url, 'http://x');
     let rel = decodeURIComponent(url.pathname).replace(/^\/trylinerugby\/?/, '');
     if (rel === '' || rel.endsWith('/')) rel += 'index.html';
-    const file = path.resolve(GAME_DIR, rel);
+    const file = path.resolve(SERVE_DIR, rel);
     if (/(?:^|\/)fonts\/fonts\.css$/.test(rel) && !fs.existsSync(file)) { res.writeHead(200, { 'content-type':'text/css' }); res.end(FONTS_FALLBACK); return; }
-    if (!file.startsWith(GAME_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    if (!file.startsWith(SERVE_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });

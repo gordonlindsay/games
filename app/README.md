@@ -57,7 +57,7 @@ No, or run `npx cap telemetry off`.
 npm run sync:ios
 ```
 
-This builds the web directory and syncs the pinned Capacitor packages into the checked-in Xcode project. Swift Package Manager resolves the iOS dependencies when Xcode opens the project. If the icon or splash changes, update the sources in `assets/` and run `npm run assets`. Run `npm run native-config` after changing the privacy manifest.
+This stages the iPhone game in `www/` and syncs it, with the pinned Capacitor packages, into the checked-in Xcode project. The iPhone game is the standalone build (`scripts/standalone.mjs`): the web game with the game's own generated ratings, no last-season places or records, and no results or rankings requests. `scripts/check-standalone.mjs` checks it in `www/` and again in `ios/App/App/public/`, and the sync stops if either check fails. `npm run sync:ios:web` copies the web game unchanged, for comparing the two on a simulator; never archive that for the App Store. Swift Package Manager resolves the iOS dependencies when Xcode opens the project. If the icon or splash changes, update the sources in `assets/` and run `npm run assets`. Run `npm run native-config` after changing the privacy manifest.
 
 To check a Release archive without an Apple login, run this from `app/` on a Mac with Xcode 26 or later and the iOS 26 SDK or later:
 
@@ -127,7 +127,7 @@ cd games && git pull
 cd app && npm ci && npm run sync:ios
 ```
 
-`npm run sync:ios` copies the current game into `www/` and into the iPhone project. Then raise the build number and
+`npm run sync:ios` stages the current game's standalone build in `www/` and the iPhone project, and checks it in both. Then raise the build number and
 upload as in step 4 (and step 5 once Android is out).
 
 ## What the app does differently

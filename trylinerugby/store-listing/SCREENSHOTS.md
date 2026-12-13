@@ -1,6 +1,6 @@
 # Screenshots
 
-The iPhone archive workflow regenerates eight landscape screenshots from the current game using Playwright. In the candidate’s GitHub Actions run, download the `iphone-gameplay-screenshots` artifact. The PNGs use the game’s own renderer and controls at 2868 × 1320. The separate `iphone-first-launch` artifact is captured by the iPhone simulator.
+The iPhone archive workflow regenerates eight landscape screenshots from the iPhone's standalone game (`app/scripts/standalone.mjs`: its own ratings, no results) using Playwright. To shoot them locally, stage the standalone game and serve it: `node ../app/scripts/standalone.mjs /tmp/standalone && SHOTS_GAME=/tmp/standalone node tools/listing-shots.mjs --only ios-6.9`. The `ios-6.9` set in this folder was shot that way on 13 December 2026. In the candidate’s GitHub Actions run, download the `iphone-gameplay-screenshots` artifact. The PNGs use the game’s own renderer and controls at 2868 × 1320. The separate `iphone-first-launch` artifact is captured by the iPhone simulator.
 
 The checked-in screenshot sets date from November. Use the current candidate’s images for App Store Connect and review the framing on an iPhone before upload. Google Play artwork can be refreshed in phase two.
 

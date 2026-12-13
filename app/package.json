@@ -16,7 +16,8 @@
     "assets-android": "capacitor-assets generate --android",
     "ios": "npm run sync:ios && cap open ios",
     "android": "npm run sync && cap open android",
-    "sync:ios": "npm run www && cap sync ios"
+    "sync:ios": "node scripts/standalone.mjs --replace www && node scripts/check-standalone.mjs www && cap sync ios && node scripts/check-standalone.mjs ios/App/App/public",
+    "sync:ios:web": "npm run www && cap sync ios"
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",
