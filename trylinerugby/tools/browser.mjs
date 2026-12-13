@@ -1,5 +1,6 @@
 // In a real browser: the home does not scroll at the phone sizes with every note showing, Tab follows the screen, and Tick and Trip, cues in play, are not lost under everything else.
 // Needs Chrome, and says so and passes where there is none (a layout can't be measured in Node). Sizes are emulated; this is not a phone.
+import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -10,23 +11,36 @@ import { resultsServe } from './results-serve.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const chrome = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => p && fs.existsSync(p));
-if (!chrome || typeof WebSocket === 'undefined') { console.log('Home fit: skipped, no Chrome here. 0 checks passed'); process.exit(0); }
+const usePlaywright = process.env.TRYLINE_PLAYWRIGHT === '1';
+if (!usePlaywright && (!chrome || typeof WebSocket === 'undefined')) { console.log('Home fit: skipped, no Chrome here. 0 checks passed'); process.exit(0); }
 const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.webp':'image/webp', '.png':'image/png', '.webmanifest':'application/json' };
 const server = http.createServer((q, r) => { if (resultsServe(q.url, r)) return; const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html')); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type':TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control':'no-store' }); r.end(fs.readFileSync(f)); });
 await new Promise(ok => server.listen(0, '127.0.0.1', ok));
-const site = 'http://127.0.0.1:' + server.address().port, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tryline-fit-')), port = 9500 + Math.floor(Math.random()*400);
-const browser = spawn(chrome, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio:'ignore' });
+const site = 'http://127.0.0.1:' + server.address().port, dir = usePlaywright ? null : fs.mkdtempSync(path.join(os.tmpdir(), 'tryline-fit-')), port = 9500 + Math.floor(Math.random()*400);
+const browser = usePlaywright
+  ? await createRequire(import.meta.url)('playwright').chromium.launch({ headless:true })
+  : spawn(chrome, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--no-first-run', '--no-default-browser-check', 'about:blank'], { stdio:'ignore' });
 const wait = ms => new Promise(ok => setTimeout(ok, ms));
-for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://127.0.0.1:${port}/json/version`)).ok) break; } catch {} await wait(200); }
+const context = usePlaywright ? await browser.newContext() : null;
+if (!context) for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://127.0.0.1:${port}/json/version`)).ok) break; } catch {} await wait(200); }
 let passed = 0, failed = 0;
 const PENDING = [];   // what waits for the builders since the PR #14 merge, named on the last line
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL ' + msg); } };
 async function open(w, h, touch) {
-  const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method:'PUT' })).json();
-  const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
-  let id = 0; const pending = new Map();
-  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } };
-  const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id:i, method, params })); });
+  let send, close;
+  if (context) {
+    const page = await context.newPage();
+    const client = await context.newCDPSession(page);
+    send = async (method, params = {}) => ({ result:await client.send(method, params) });
+    close = () => page.close();
+  } else {
+    const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method:'PUT' })).json();
+    const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
+    let id = 0; const pending = new Map();
+    ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } };
+    send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id:i, method, params })); });
+    close = async () => { ws.close(); await fetch(`http://127.0.0.1:${port}/json/close/${t.id}`).catch(() => {}); };
+  }
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.setCacheDisabled', { cacheDisabled:true });
   await send('Emulation.setDeviceMetricsOverride', { width:w, height:h, deviceScaleFactor:2, mobile:touch });
   if (touch) await send('Emulation.setTouchEmulationEnabled', { enabled:true });
@@ -34,7 +48,7 @@ async function open(w, h, touch) {
   // a fixture or a measure that throws fails the run here: a check after it would otherwise measure a page it never set up
   const ev = async expr => { const r = await send('Runtime.evaluate', { expression:expr, returnByValue:true }); const x = r.result && r.result.exceptionDetails;
     if (r.error || x) throw Error('in the page: ' + (r.error ? r.error.message : (x.exception && x.exception.description) || x.text) + '\n  evaluating: ' + expr.slice(0, 160)); return r.result.result.value; };
-  return { send, ev, close:async () => { ws.close(); await fetch(`http://127.0.0.1:${port}/json/close/${t.id}`).catch(() => {}); } };
+  return { send, ev, close };
 }
 // a season under way, its line in the game's own mid-season format, on the four tiles (1.10: Game's and Career's notes), on Team and
 // Settings' Team tab (the Trophy Cabinet's row) and on Competitions (Continue Championship, its note and New Championship), with the whole tools row: Install Game and Updating, Offline
@@ -155,6 +169,15 @@ try {
     await pg.close();
   }
   const pg = await open(844, 390, false);
+  // A fresh page has no install offer in headless Chromium. Exercise the game's
+  // normal install event handler without changing visibility or moving focus.
+  const offered = await pg.ev(`(() => {
+    const event = new Event('beforeinstallprompt', { cancelable:true });
+    event.prompt = async () => {};
+    window.dispatchEvent(event);
+    return event.defaultPrevented && document.getElementById('b-install').getBoundingClientRect().height > 0;
+  })()`);
+  ok(offered, 'The browser install offer makes Install Game visible before the keyboard check');
   const order = [await pg.ev(`document.activeElement.id`)];
   for (let i = 0; i < 2; i++) { await pg.send('Input.dispatchKeyEvent', { type:'keyDown', key:'Tab', code:'Tab', windowsVirtualKeyCode:9, modifiers:8 }); await pg.send('Input.dispatchKeyEvent', { type:'keyUp', key:'Tab', code:'Tab', windowsVirtualKeyCode:9, modifiers:8 }); order.push(await pg.ev(`document.activeElement.id`)); }
   console.log('Shift+Tab from the start: ' + order.join(', '));
@@ -188,6 +211,6 @@ try {
   for (const [k, [r, s]] of Object.entries(rec.keys)) ok(Math.abs(r - s) <= 2, `${k}: the recording as loud as its recipe, within 2 dB (${(r - s).toFixed(1)})`);
   ok(Object.values(rec.keys).every(v => v[2] === 0) && rec.all[1] === 0, `nothing clips, recordings or recipes, one at a time or all at once (all at once: ${rec.all[0].toFixed(1)} dB peak)`);
   await snd.close();
-} finally { browser.kill('SIGKILL'); server.close(); }
+} finally { if (context) await browser.close(); else browser.kill('SIGKILL'); server.close(); }
 console.log((failed ? `Home fit: ${passed} passed, ${failed} failed` : `Home fit: ${passed} checks passed`) + (PENDING.length ? ` · ${PENDING.length} pending for the builders: ${PENDING.join('; ')}` : ''));
 process.exit(failed ? 1 : 0);

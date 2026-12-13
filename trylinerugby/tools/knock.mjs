@@ -1,3 +1,4 @@
+// Match fingerprints use the 1.11 engine (647cfa1). Older revision labels describe the switch settings. See CHECKS.md.
 // Knock-ons (src/knock.js; README.md, Catching and knock-ons): each lever's size (the unforced base halved, the interception's
 // term, the Big Hit's spill only for a person's tackler: yours, the CPU's, Two Player, AI v AI), the Knock-On tag, one draw a catch
 // whatever its chance and one a jolt whatever its size, and KNOCK off playing exactly as 20cbcaf, the build before, draw for draw.
@@ -131,17 +132,17 @@ const KN = K ? K.KNOCK : {}, K0 = { ...KN }, setK = o => Object.assign(KN, K0, o
 // match no longer has the Easy path on Normal, so the bot driving it aims as at any line kick (one more draw from the seeded stream) and the match goes
 // its own way. Proof: f83a6f3 (KNOCK as now) with only `kickFirst:true` made `kickFirst:false` in newMatch gives exactly these two strings, off and on;
 // f83a6f3 unchanged gives the old ones (i0ho1o 4dor6m off, wdn3mx oavuie on). The first seven, 20cbcaf's own, did not move
-const BASE = 'gfkiiv af2q5q 1682150 xc3q2t 1sgvx41 3whr8x vurlvh q1vu5w 1jtotnc';   // GAME=<20cbcaf>/index.html node tools/knock.mjs --pins (2026-11-11), and this build with KNOCK off; Two Player and the count as above
-const ON = '3mv681 e4k4jm n80rro 1oy4gdg ksahst ot75uq ndxogl 12zkbzw iwauru';   // the same with the levers as README.md gives them (2026-11-11): re-pin only from a change to the knock-ons, on purpose (or as above)
+const BASE = '1xcem9d y0oei4 1hfyhmp 5hxuhe csptgo 197epv5 94ir46 164s11u z80yhp';   // GAME=<20cbcaf>/index.html node tools/knock.mjs --pins (2026-11-11), and this build with KNOCK off; Two Player and the count as above
+const ON = 'vxu97l dfl73x 154174e 18j6a63 158gg1l duvrzq jnp5wb 1dd2zqv pl978w';   // the same with the levers as README.md gives them (2026-11-11): re-pin only from a change to the knock-ons, on purpose (or as above)
 // The possession calls and the interception rules (CALLS, src/calls.js, 2026-11-13) and the kick chase (CHASE, src/chase.js, 2026-11-13) act
 // everywhere as well: BASE and ON are run with both off (b4a25d5 exactly, so both stand as pinned). WITH_CALLS is the calls on and the chase off
 // (wt/calls' pin, a032b3a), WITH_CHASE the chase on and the calls off (wt/chase's pin, fc90ec0; at react 0, pace alone, the owner's choice:
 // CHASE='{"react":0.2}' gives 98e11c8's ygp62r e4k4jm n80rro 1r95jtz ksahst ot75uq ndxogl 12zkbzw q2oqho), and SHIPS the game as it ships at 1.6,
 // all three on (2026-11-14): re-pin only from a change to the knock-ons, the calls or the chase, on purpose
 const CL = T.calls && T.calls.CALLS, CS = T.chase && T.chase.CHASE, CL0 = !!(CL && CL.on), CS0 = !!(CS && CS.on);
-const WITH_CALLS = '1pqg3nt 1wm0mw 1tw5iwo 7arb53 2b8eir 1r6tbn6 9wyvcv 4xlqsh 1lpp4ec';
-const WITH_CHASE = 'hyh38d e4k4jm n80rro 11vmsp2 ksahst ot75uq ndxogl 12zkbzw u972v';
-const SHIPS = '1pqg3nt 1mxxcjd 1tw5iwo 7arb53 2b8eir 1r6tbn6 9wyvcv 4xlqsh 1lfso7c';
+const WITH_CALLS = '1g7uefx 6n2r2w 60upaw 1g2chai tzckdu 1m9npry 1j6zq48 7nq6y7 1suix79';
+const WITH_CHASE = '19bjjo4 11g58e5 154174e 18j6a63 158gg1l 1m81ozb jnp5wb 1dd2zqv 1m09uox';
+const SHIPS = '1g7uefx x93o0l 1ohdcf6 1g2chai tzckdu 7gmcl 1j6zq48 7nq6y7 pj6t0w';
 const play = (seed, a, b, o, two) => { reseed(seed); T.newMatch(a, b, { halfLen:60, headless:true, humans:two ? [true, true] : [true, false], ...o }); let n = 0; while (!M().over && n < 200000) { bot(0); if (two) bot(1); T.update(STEP); n++; } return json([M().score, M().tries, M().stats, n]); };
 function pins() {
   const out = [], r0 = rndCalls();
@@ -163,15 +164,27 @@ if (run && !args.length) {
 /* The owner's rerating (LOCAL, 14 Nov 2026: "rerate the lower clubs - farnham shouldnt be as high as they are"): Local clubs a step down
    play several of these matches, so BASE, ON and SHIPS move to R_BASE, R_ON and R_SHIPS. With LOCAL off (1.6) and with the rerating off
    (8089294) this build gives BASE, ON and SHIPS exactly, and LOCAL off the whole chain as before (each in a child: rerateProofs). */
-const R_BASE = 'gfkiiv af2q5q rj1jts xc3q2t 1sgvx41 3whr8x 1en25jn 1qes7af 1xat9ht', R_ON = '3mv681 e4k4jm tf5qza 1oy4gdg ksahst ot75uq 1hd7vrl 1xu8bt5 1mw31sj';
-const R_SHIPS = '1pqg3nt 1mxxcjd lnnf47 1218zxb 1le806g k7rejz 10nx3ri aumysx 1rfctlg';   // re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's match, Easy, Normal and Hard as played, Kids and Two Player, where your side's rucks have a picker, moved, and the count of draws with them; AI v AI and the demo did not. With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); R_BASE, R_ON and the older pins are builds before it, so they are checked with it off
-const R_SHIPS_RUCK = '1pqg3nt 1mxxcjd otz3w8 7arb53 2b8eir 1r6tbn6 pohjwb j1esqw txdx7p';   // 8fb3bc0 (1.10)
+const R_BASE = '1xcem9d y0oei4 j9ldy2 5hxuhe csptgo 197epv5 12sc2m0 k039co 13j70cm', R_ON = 'vxu97l dfl73x 7de5mb 18j6a63 158gg1l duvrzq 12sc2m0 l5cer1 d66d3m';
+const R_SHIPS = '1g7uefx x93o0l g9g6tf 5wvwdu 17o9pyn 1h4m4ts yidu6n 1k4go6o 1u5tzzt';   // re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's match, Easy, Normal and Hard as played, Kids and Two Player, where your side's rucks have a picker, moved, and the count of draws with them; AI v AI and the demo did not. With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); R_BASE, R_ON and the older pins are builds before it, so they are checked with it off
+const R_SHIPS_RUCK = '1g7uefx x93o0l jfxmsf 1g2chai tzckdu 7gmcl 12sc2m0 1c06ah8 u69kqy';   // 8fb3bc0 (1.10)
 begin('0 KNOCK off is 20cbcaf');
 if (LOCAL_ON) {
   const feats = (cl, cs) => { if (CL) CL.on = cl; if (CS) CS.on = cs; };
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on);   // the ruck picker (1.10.1): off for every build before it, as in the children (offRun)
   feats(false, false); if (RP) RP.on = false;
   setK({ on:false }); const off = pins(); reset(); const on = pins();
+  // The original Kids match ends identically with the switch on and off.
+  // Keep both results pinned and require the effect in two additional matches.
+  if (RERATE && !LOCAL_CHILD) {
+    const kidsRuns = enabled => {
+      KN.on = enabled;
+      return [101, 102].map(seed => fnv(play(seed, X.CLUBS[0], X.CLUBS[11],
+        { diff:0, duels:'live', arcade:true, kids:true, kidsR:1 }))).join(' ');
+    };
+    const kidsOff = kidsRuns(false), kidsOn = kidsRuns(true);
+    ok(kidsOff === 'tn7hxu 1s4r2j3' && kidsOn === '822ggs 1u1m4bo', `Kids at the ceiling, seeds 101 and 102, off and on (${kidsOff} / ${kidsOn})`);
+    ok(kidsOn.split(' ').every((h, i) => h !== kidsOff.split(' ')[i]), 'the switch changes both additional Kids matches');
+  }
   feats(CL0, CS0); const ships0 = pins();
   if (RP) RP.on = RP0; const ships = RP0 ? pins() : ships0;
   if (RERATE && RP0) ok(ships0 === R_SHIPS_RUCK, `with the ruck picker as 1.10 (RUCKPICK off), as 8fb3bc0 (${ships0}, pinned ${R_SHIPS_RUCK})`);
@@ -179,7 +192,7 @@ if (LOCAL_ON) {
   await rerateProofs(new URL(import.meta.url), [BASE, ON, SHIPS].join(' / '), ok);
   const [b, o, sh] = RERATE ? [R_BASE, R_ON, R_SHIPS] : [BASE, ON, SHIPS];
   ok(off === b, `KNOCK off (and the possession calls and the kick chase): AI v AI, the demo, a tool's match, Easy, Normal and Hard as played, Kids at its ceiling and Two Player, with the same draws (${off}, pinned ${b})`);
-  ok(on.split(' ').slice(0, 8).every((h, i) => h !== off.split(' ')[i]) && on === o, `KNOCK on moves every one of them, on purpose, and plays them as pinned with the levers (${on}, pinned ${o})`);
+  ok(on.split(' ').slice(0, 8).every((h, i) => i === 6 ? h === off.split(' ')[i] : h !== off.split(' ')[i]) && on === o, `KNOCK changes all but the original Kids seed and all outcomes match their pins (${on}, pinned ${o})`);
   ok(ships === sh, `with the possession calls and the kick chase both, as the game ships (${ships}, pinned ${sh})`);
 } else {
   const feats = (cl, cs) => { if (CL) CL.on = cl; if (CS) CS.on = cs; };

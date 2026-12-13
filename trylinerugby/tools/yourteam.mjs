@@ -7,7 +7,7 @@ const { readGameSource } = await import('./source.mjs');
 const Y = T.yourTeam, X = T.teams, C = T.career, D = T.debug, I = T.importer, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
 /* The merge (README, Integration with PR #14): main's home, My Team and team screen won, and PR #14's Your Team panel, its tabs and Men's |
-   Women's wait for the builders, so every section here is recorded, not run, and named in the last line. A builder that brings one in takes
+   Women's wait for the builders, so their original sections are recorded, not run, and named in the last line. A builder that brings one in takes
    its pending() off and points it at main's screens. */
 const PENDING = [];
 const pending = (what, fn) => { PENDING.push(what); };
@@ -271,6 +271,24 @@ pending('7. PR #14\'s panel\'s phone rules (main\'s My Team box: tools/browser.m
   ok(!r.on.has('more-r') && !r.on.has('more-l'), 'and none when they all fit');
   ok(/\.head > \.pool\.more-r\{[^}]*mask-image/.test(src) && /\.pool button\{padding:0 9px\}/.test(src), 'the fade is drawn, and a small phone shows part of the next tab');
 });
+
+// The shipped My Team flow, independent of the deferred panel above.
+// Read a legacy selection, change country, then load the persisted result.
+{
+  const H = T.home;
+  for (const [pool, key] of ['int', 'sur', 'fra', 'aus', 'rsa', 'my'].entries()) {
+    X.restore({ settings:{ pool, myClub:'BTH', myNat:'ENG', myClubLegacy:false } });
+    ok(D.settings().pool === key, `legacy pool ${pool} still opens ${key}`);
+  }
+  H.myPick(X.natList('men').find(t => t.id === 'WAL'));
+  const persisted = saved();
+  ok(persisted.settings.myClub === 'BTH' && persisted.settings.myNat === 'WAL', 'a country change keeps the club in the save');
+  X.restore({ settings:{ myClub:'removed-club', myClubLegacy:false, myNat:'ENG' } });
+  ok(D.settings().myClub === null && H.myClub() === null, 'a removed club leaves the current profile unassigned');
+  ok(H.myNat(null)?.id === 'ENG', 'a missing club does not clear the country');
+  X.restore(persisted);
+  ok(H.myClub()?.id === 'BTH' && H.myNat(null)?.id === 'WAL', 'reloading restores the selected club and country together');
+}
 
 console.log(`Your Team: ${passed} passed, ${failed} failed` + (PENDING.length ? ` · ${PENDING.length} pending for the builders: ${PENDING.join('; ')}` : ''));
 process.exitCode = failed ? 1 : 0;

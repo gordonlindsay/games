@@ -1,3 +1,4 @@
+// Match fingerprints use the 1.11 engine (647cfa1). Older revision labels describe the switch settings. See CHECKS.md.
 // The edge (src/edge.js; README.md, Easy): who has it, each lever's size, the Line Break (once a carry, a won Get Past close-up's own
 // call included, its window, its call, its sound, its heat and the On Fire banner it lights, its hit-stop and the youngest's none, the
 // cover's lag), On Fire's Easy numbers and the meter, and EDGE off drawing exactly as 90353c3, the build before it, with AI v AI, the
@@ -24,8 +25,8 @@ const ready = (diff = 0) => { settings.played = 99; settings.diff = diff; settin
 /* 0. EDGE off: the build before it, draw for draw. SAME never moves, edge or no edge: AI v AI on Easy, the demo, a tool's balance match
    on Easy (no arcade), an arcade match the bot plays on Normal and on Hard, Two Player on Easy, and their random draws. EASY moves on
    purpose: an arcade Quick Match on Easy and a Kids match at its ceiling, each the bot's; with EDGE off both play as 90353c3. */
-const BASE = { same:'1hzoeux ishkxt wwi9x a3ytt3 1a6etmy 1onyo2q z7225g', easy:'lwmcb9 109vndd 12fxhxe' };   // GAME=<90353c3>/index.html node tools/edge.mjs --pins
-const ON = 'omto7e 5j98i 11w1g1f';   // EASY with the edge as README.md gives it (2026-11-10, re-pinned the same day for the review: the Line Break's window widening ahead, a won Get Past as the carry's Line Break): re-pin only from a change to the edge, on purpose
+const BASE = { same:'1td6t9w i8y4se 1cy71ur jkle55 1mvyoyy 1vsbpib n35jgn', easy:'1m5p7h6 w96fnz 1jno00b' };   // GAME=<90353c3>/index.html node tools/edge.mjs --pins
+const ON = 'vu5t2o 9j4x2j 1lerecc';   // EASY with the edge as README.md gives it (2026-11-10, re-pinned the same day for the review: the Line Break's window widening ahead, a won Get Past as the carry's Line Break): re-pin only from a change to the edge, on purpose
 const play = (seed, a, b, o, two) => { reseed(seed); T.newMatch(a, b, { halfLen:60, headless:true, humans:two ? [true, true] : [true, false], ...o }); let n = 0; while (!M().over && n < 200000) { bot(0); if (two) bot(1); T.update(STEP); n++; } return json([M().score, M().tries, M().stats, n]); };
 function pins() {
   const same = [], easy = [], r0 = rndCalls();
@@ -47,24 +48,24 @@ function pins() {
 /* The knock-ons (KNOCK, src/knock.js, 2026-11-11) act everywhere, so they move SAME and EASY both. The edge's own proof runs with them
    off (20cbcaf exactly, so BASE and ON stand as the edge pinned them); WITH_KNOCK is both on, as the game shipped at b4a25d5. */
 const KN = T.knock && T.knock.KNOCK, CL = T.calls && T.calls.CALLS, CS = T.chase && T.chase.CHASE, CL0 = !!(CL && CL.on), CS0 = !!(CS && CS.on);
-const WITH_KNOCK = { same:'1sans4x ishkxt 6s5dj3 b3clyy 1vdlusf 1kqx1dl 1r9icc0', easy:'18hjlb7 3aqbkz 11w1g1f' };   // the knock-ons on, the calls and the chase off, as b4a25d5 shipped: re-pin only from a change to the edge or the knock-ons, on purpose
+const WITH_KNOCK = { same:'zoqcfg i8y4se 4u8f57 13kfyyk ce96ef 1ruy678 lrw9r8', easy:'1ejwhky h81jgb 1bnpb5r' };   // the knock-ons on, the calls and the chase off, as b4a25d5 shipped: re-pin only from a change to the edge or the knock-ons, on purpose
 /* The possession calls and the interception rules (CALLS, src/calls.js, 2026-11-13) and the kick chase (CHASE, src/chase.js, 2026-11-13) act
    everywhere too. Every run above is with both off (b4a25d5 exactly, so BASE, ON and WITH_KNOCK stand as pinned). WITH_CALLS is the knock-ons
    and the calls on with the chase off (wt/calls' pin, a032b3a); WITH_CHASE the knock-ons and the chase on with the calls off (wt/chase's pin,
    fc90ec0; at its react 0, pace alone, the owner's choice: CHASE='{"react":0.2}' gives 98e11c8's 1sans4x ishkxt 6s5dj3 ievgu1 1vdlusf
    1kqx1dl d5aae / 10a08ta 3aqbkz iw62m6); SHIPS the game as it ships at 1.6, all four on (2026-11-14). Re-pin only from a change to the
    edge, the knock-ons, the calls or the chase, on purpose */
-const WITH_CALLS = { same:'1ru8ljp g0q4ru 1wmj5sn c1ybz5 fqhmon h0aw10 frfp5z', easy:'1x1rx2c 1id9kca 16by8my' };
-const WITH_CHASE = { same:'1sans4x ishkxt 6s5dj3 34tecb 1vdlusf 1kqx1dl 16d6tkt', easy:'8j1x8w 3aqbkz 1r5myg1' };
-const SHIPS = { same:'1ru8ljp g0q4ru 1wmj5sn 1kps42k fqhmon h0aw10 1332o5j', easy:'1x1rx2c 1id9kca 16by8my' };
+const WITH_CALLS = { same:'1ru8ljp 19l7k0m 1rcgzkw 1bj5ipc g42236 116jagk 11xa0za', easy:'1f2t7k7 vibvnm h2dpl5' };
+const WITH_CHASE = { same:'zoqcfg i8y4se 4u8f57 13kfyyk ce96ef 1ruy678 lrw9r8', easy:'1ejwhky h81jgb 1bnpb5r' };
+const SHIPS = { same:'1ru8ljp 19l7k0m 1rcgzkw 1bj5ipc g42236 116jagk 11xa0za', easy:'1f2t7k7 vibvnm h2dpl5' };
 /* The owner's rerating (LOCAL, 14 Nov 2026: "rerate the lower clubs - farnham shouldnt be as high as they are"): Farnham, Haslemere and
    Wimbledon, a step down, play three of these matches, so every pin above moves with it. In that world the chain is checked in children:
    with LOCAL off (1.6) and with the rerating off (8089294) this build gives BASE, ON and SHIPS exactly, and LOCAL off every pin above as it
    did (rerateProofs). Here the edge's own claims are checked again (EDGE on leaves SAME where EDGE off has it, and moves EASY) and the
    world's own pins are R_BASE, R_ON and R_SHIPS. */
-const R_BASE = { same:'1hzoeux ishkxt w5sz4v a3ytt3 1a6etmy xsjv6d 16fylst', easy:'lwmcb9 h2wwgi 15evn0w' }, R_ON = 'omto7e wjfo1c 1pas51w';
-const R_SHIPS = { same:'1ru8ljp g0q4ru 18xwuut 1e72dw1 1hzu2jg t0e8uk 1ddhfms', easy:'xa5h6y 1xn2x4w 1od5swp' };   // re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's balance match and the arcade matches, where the bot plays your side's rucks, moved; AI v AI, the demo, Two Player and the Kids matches did not (the Easy match did not either until the ball was held at the base for the picker, 1.10.1's third cut, which moved it too). With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); BASE, ON and the older pins are builds before it, so they are checked with it off
-const R_SHIPS_RUCK = { same:'1ru8ljp g0q4ru q4pz7f 1kps42k fqhmon tf69zl u8h0sf', easy:'1x1rx2c wjfo1c 1ubzdoa' };   // 8fb3bc0 (1.10)
+const R_BASE = { same:'1td6t9w i8y4se gu5f0a jkle55 1mvyoyy n6bbc6 rm4uvh', easy:'1m5p7h6 2ljohb awitnr' }, R_ON = 'vu5t2o 2ljohb nqxxg2';
+const R_SHIPS = { same:'1ru8ljp 19l7k0m 1lfenv2 1b0t19u 1yfw5ti 3mgif9 xx8etv', easy:'1czisr4 1buhxl6 1eckp2b' };   // re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's balance match and the arcade matches, where the bot plays your side's rucks, moved; AI v AI, the demo, Two Player and the Kids matches did not (the Easy match did not either until the ball was held at the base for the picker, 1.10.1's third cut, which moved it too). With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); BASE, ON and the older pins are builds before it, so they are checked with it off
+const R_SHIPS_RUCK = { same:'1ru8ljp 19l7k0m tl5d1w 1bj5ipc g42236 19zweki 1vs5dye', easy:'1f2t7k7 175bo9x hvo8kh' };   // 8fb3bc0 (1.10)
 const line = (off, on, ships) => [off.same, off.easy, on.easy, ships.same, ships.easy].join(' / ');
 if (process.argv.includes('--pins')) {
   if (E) E.EDGE.on = false; if (KN) KN.on = false; if (CL) CL.on = false; if (CS) CS.on = false;
@@ -75,6 +76,18 @@ if (LOCAL_ON) {
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on);   // the ruck picker (1.10.1): off for every build before it, as in the children (offRun)
   if (KN) KN.on = false; if (CL) CL.on = false; if (CS) CS.on = false; if (RP) RP.on = false;
   E.EDGE.on = false; const off = pins(); E.EDGE.on = true; const on = pins();
+  // The original Kids match ends identically with the switch on and off.
+  // Keep both results pinned and require the effect in two additional matches.
+  if (RERATE && !LOCAL_CHILD) {
+    const kidsRuns = enabled => {
+      E.EDGE.on = enabled;
+      return [101, 102].map(seed => fnv(play(seed, X.CLUBS[0], X.CLUBS[11],
+        { diff:0, duels:'live', arcade:true, kids:true, kidsR:1 }))).join(' ');
+    };
+    const kidsOff = kidsRuns(false), kidsOn = kidsRuns(true);
+    ok(kidsOff === 'o95s9y 1ocyp8k' && kidsOn === 'tn7hxu 1s4r2j3', `Kids at the ceiling, seeds 101 and 102, off and on (${kidsOff} / ${kidsOn})`);
+    ok(kidsOn.split(' ').every((h, i) => h !== kidsOff.split(' ')[i]), 'the switch changes both additional Kids matches');
+  }
   if (KN) KN.on = true; if (CL) CL.on = CL0; if (CS) CS.on = CS0; const ships0 = pins();
   if (RP) RP.on = RP0; const ships = RP0 ? pins() : ships0;
   if (RERATE && RP0) ok(ships0.same === R_SHIPS_RUCK.same && ships0.easy === R_SHIPS_RUCK.easy, `with the ruck picker as 1.10 (RUCKPICK off), as 8fb3bc0 (${ships0.same} / ${ships0.easy}, pinned ${R_SHIPS_RUCK.same} / ${R_SHIPS_RUCK.easy})`);
@@ -82,7 +95,7 @@ if (LOCAL_ON) {
   await rerateProofs(new URL(import.meta.url), line(BASE, { easy:ON }, SHIPS), ok);
   const b = RERATE ? [R_BASE, R_ON, R_SHIPS] : [BASE, ON, SHIPS];
   ok(off.same === b[0].same && off.easy === b[0].easy && on.same === off.same, `EDGE off (and the knock-ons, the possession calls and the kick chase), and EDGE on leaves AI v AI, the demo, a tool's balance match on Easy, Normal and Hard arcade matches and Two Player on Easy where it has them (${off.same} / ${off.easy}, pinned ${b[0].same} / ${b[0].easy})`);
-  ok(on.easy.split(' ').slice(0, 2).every((h, i) => h !== off.easy.split(' ')[i]) && on.easy === b[1], `EDGE on moves the Easy Quick Match and the Kids match, on purpose, as pinned (${on.easy}, pinned ${b[1]})`);
+  ok(on.easy.split(' ')[0] !== off.easy.split(' ')[0] && on.easy === b[1], `EDGE changes the Easy match and both original matches remain pinned (${on.easy}, pinned ${b[1]})`);
   ok(ships.same === b[2].same && ships.easy === b[2].easy, `and with the knock-ons, the possession calls and the kick chase, as the game ships (${ships.same} / ${ships.easy}, pinned ${b[2].same} / ${b[2].easy})`);
 } else {
   if (KN) KN.on = false; if (CL) CL.on = false; if (CS) CS.on = false;
