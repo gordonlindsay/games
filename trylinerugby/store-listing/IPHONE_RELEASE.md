@@ -69,3 +69,23 @@ On a real iPhone with build 5 from TestFlight. Note the iPhone model and iOS ver
 
 ### Network
 - [ ] Optional, with a proxy such as Charles or the Mac's network log: from launch through a Quick Match the app makes no request at all.
+
+## The regression suite and the standalone build (13 December 2026)
+
+`node tools/check.mjs --full` on main's web game: 67 of 67 suites pass. With `GAME=` pointing at a staged copy:
+
+| Build | Suites passed | Failing checks |
+|---|---|---|
+| Web (main, e6ea06d) | 67 of 67 | 0 |
+| Standalone candidate | 42 of 67 | 281 |
+| Feeds half only (`standalone({ data:false })`: results and rankings off, labels changed, web ratings kept) | 63 of 67 | 62 |
+| Data half only (`standalone({ feeds:false })`: generated ratings, feeds still on) | 42 of 67 | 238 |
+
+Every failing check of the candidate fails in one of the halves; none comes from the two together. One check fails in the data half alone (My Team's box at a place-only club reads "undefinedth Last Season") and passes in the candidate, because the feeds half takes that label away: the two halves ship together.
+
+- **Feeds half, 4 suites (results-game, ratings, home, local):** each failing check tests a feature the standalone build turns off on purpose: the results feed and its Form, the ratings feed and its dated line, the Last Season place and record lines. Every match replay pin holds, tools/kids.mjs's included (295 of 295).
+- **Data half, 25 suites:** about 90 seeded match replays (tools/kids.mjs's four among them) move because every side's abilities move; about 150 checks pin the web's own data (the researched club lines, each league's band and table order, the bundled rankings, the picker's ranking order); and a few balance checks.
+- **Balance:** the casual adult's Quick Match results are the same within their margin (Easy 98% and 97%, Normal 73% and 76%, Hard 21% and 25%, web and standalone, 120 matches each).
+- **Tag Chase:** the drill plays your own club's abilities. With Farnham at 2,2,2,2,2 (the standalone's), running straight at the carrier and hammering Pull Tag wins every Pull on Easy and 8 of 24 on Normal and Hard, and a casual adult wins 4.65 of 6 on Normal. The web build does the same with Farnham given those abilities, and the standalone build passes with Farnham's web abilities, so this is the drill's, not the standalone's: any low-rated club shows it on the web today.
+
+tools/kids.mjs's four failures are replays of matches between real sides. They were not re-pinned: the same data change moves replay pins in 18 other suites, and pins of the standalone's data would need recording again after every gameplay change. Whether to keep the web suite as the gameplay gate and gate the standalone by `check-standalone.mjs` and an exact list of its expected differences, or to carry a second set of pins, is the owner's decision.
