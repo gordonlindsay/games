@@ -154,6 +154,19 @@ Career, Championship and International modes
 
 The owner's wording (44 of 45), 9 November 2026: "play as and support your club" and "career, championship, international modes". Create Team, Professional and International difficulty, the Legends sides and every team in Quick Match (All Teams, 2026-12-09) are in the Full Game too; they are named on the Unlock card in the game, where there is room (Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams).
 
+Review notes for the Full Game (the purchase's own App Review field, up to 4,000 characters). Its review screenshot is the Unlock card from a locked Career, at the iPhone 6.9-inch size.
+
+<!-- copy:apple.iap.full.review -->
+```text
+Full Game (tryline.full) is a non-consumable. It unlocks Career, Championship and International modes, Create Team, Professional and International difficulty, playing the Legends sides, and every team in Quick Match.
+
+To find it: on the home screen, tap any mode that shows a lock, such as Career. The Unlock card opens with the Full Game button and its price. The same button is under Team and Settings on the home screen, then the Game tab, then Grown-Ups, beside Restore Purchases.
+
+Before the purchase sheet opens, a grown-up check asks a multiplication written out in words, always with a three-figure answer (for example "What is seventeen times six?", 102). Tap the three figures.
+
+Once it is bought the locks go, and a mode opened from its lock carries straight on into it. There are no accounts; Restore Purchases brings the purchase back on a new device.
+```
+
 <!-- copy:apple.iap.fan.name -->
 ```text
 Super Fan: Farnham RUFC
