@@ -12,7 +12,13 @@
 body,html,main,.layer,canvas{margin:0;width:100%;height:100%;position:absolute;inset:0;overflow:hidden}
 body{background:var(--ink);color:#effaff;font-family:'Avenir Next',Arial,sans-serif;font-weight:600;touch-action:manipulation}
 [hidden]{display:none!important}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;touch-action:manipulation}button:disabled{opacity:.5;cursor:default}
-button:focus-visible,.selected{outline:3px solid var(--ice);outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.18)}button:active{scale:.98}
+button:focus-visible,.selected{outline:3px solid var(--ice);outline-offset:3px}
+.btn.selected:not(.primary){background:#155375;color:#fff}
+#choices:has(.selected:not(.primary)) .primary,#sheet:has(.selected:not(.primary)) .primary{background:#0c253af0;color:#effaff;border-color:#7695ae6e}
+#choices:has(.selected:not(.primary)) .primary .icon{background:none;color:var(--ice)}
+#moveStick:before{content:"";position:absolute;inset:9%;background:linear-gradient(90deg,transparent 49%,#fff9 49% 51%,transparent 51%),linear-gradient(transparent 49%,#fff9 49% 51%,transparent 51%);pointer-events:none}
+#moveStick{cursor:grab}
+#moveStick:active{cursor:grabbing}button:hover:not(:disabled){filter:brightness(1.18)}button:active{scale:.98}
 .icon{height:1.18em;width:1.18em;fill:currentColor;vertical-align:middle;flex:none}
 #screen{outline:none;touch-action:none}#hints{touch-action:none}
 #hints,#touch{pointer-events:none}
@@ -82,7 +88,7 @@ h2{font-size:clamp(29px,5.4vh,53px);font-style:italic;letter-spacing:-.055em;mar
   <button id="helpOpen" class="btn flat">How to play</button>
  </nav><div id="padInfo" role="status"></div><div id="record" hidden></div>
 </div>
-<div id="touch" class="layer" hidden><div id="moveStick"><div id="nub"></div></div><button id="jump" class="thumb" aria-label="Jump"></button><button id="boost" class="thumb" aria-label="Tackle"></button><button id="fire" class="thumb" aria-label="Throw"></button></div>
+<div id="touch" class="layer" hidden><div id="moveStick" aria-label="Drag to move"><div id="nub"></div></div><button id="jump" class="thumb" aria-label="Jump"></button><button id="boost" class="thumb" aria-label="Tackle"></button><button id="fire" class="thumb" aria-label="Throw"></button></div>
 <div id="panel" class="layer" hidden><section id="sheet" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"></section></div>
 <div id="tools"><button id="sound" class="round" aria-label="Sound"></button><button id="full" class="round" aria-label="Full screen"></button><button id="pause" class="round" aria-label="Pause" hidden></button></div>
 <div id="oops" role="alert" hidden></div>
@@ -1058,7 +1064,7 @@ function update(dt){
    overtime=true;announce('Sudden death','Next point wins',2.2)
   }
  }
- const actions=players.map((p,i)=>readAction(i));
+ const actions=players.map((p,i)=>readAction(i));ageTaps(dt);
  for(const p of players)advance(p,dt,actions[p.id]);
  if(mode!=='duel'){
   challenge(dt);if(state!=='play')return;
@@ -1267,10 +1273,13 @@ function renderHud(p,width,height){
  let tip='';
  if(!countdown&&p.out<=0&&(tick<8||(!p.moved&&tick<35)||p.sinceMove>7)){
   if(isUsingPad(p.id))tip='Left stick to move    /    Right to aim    /    RT or R2 to throw';
-  else if(touch)tip='Move with the left stick   /   Drag right to aim';
+  else if(touch)tip=mouseStick?'Drag the stick to move   /   V to hide':'Move with the left stick   /   Drag right to aim';
   else if(bindings[p.id]==='arrows')tip='Arrows to run and turn   /   J to throw';
-  else tip=tick>6&&!p.moved?'Hold right click to run forwards':'W A S D  to move    /    Mouse to aim    /    Click to throw';
+  else if(Math.abs(p.pitch)>.76)tip='C to level the view    /    I or K to look up or down';
+  else if(tick>5&&!p.moved)tip='W / ↑ forwards    ·    S / ↓ back    ·    V for joystick';
+  else tip=document.pointerLockElement===canvas?'WASD to move    /    Mouse to aim    /    Click to throw':'WASD to move    /    Drag to aim    /    F to throw';
  }else if(mode==='solo'&&tick<16&&p.moved)tip='Dash into a rival to tackle   /   Green cells restore shield';
+ if(!countdown&&!touch&&!isUsingPad(p.id)&&bindings[p.id]!=='arrows'&&Math.abs(p.pitch)>.84)tip='C to level the view    /    I or K to look up or down';
  if(tip){
   const tw=Math.min(w-42,445),ty=touch?Math.max(87,h-195):w<847?h-97:h-43;
   rect(cx-tw/2,ty-15,tw,30,'#041527eb');textAt(tip,cx,ty,14,paper,'center',false,tw-21)
@@ -1316,6 +1325,29 @@ let usingTouch=matchMedia('(pointer:coarse)').matches,keys=new Set(),pads=new Ma
 let dragId=null,fireId=null,stickId=null,dx0=0,dy0=0,fx0=0,fy0=0,stickX=0,stickY=0;
 let mouseFire=false,mouseRun=false,menuBack=null,padMode=false,lockHeld=false,padWarning='',padBlocked=false;
 const queued=[new Set(),new Set()];
+let desktopChosen=false,mouseStick=false;
+const taps=new Map();
+const opposing={KeyW:'KeyS',KeyS:'KeyW',KeyA:'KeyD',KeyD:'KeyA',ArrowUp:'ArrowDown',ArrowDown:'ArrowUp',ArrowLeft:'ArrowRight',ArrowRight:'ArrowLeft',KeyI:'KeyK',KeyK:'KeyI'};
+function chooseDesktop(){
+ desktopChosen=true;
+ if(padMode&&mode!=='duel'&&state==='play'){
+  queued[0].clear();
+  if(Math.abs(players[0].pitch)>.78)players[0].pitch=-.035
+ }
+ padMode=false
+}
+function useStickMouse(enabled){
+ mouseStick=enabled;
+ if(enabled){
+  chooseDesktop();lockHeld=false;
+  if(document.pointerLockElement===canvas)document.exitPointerLock?.()
+ }
+ clearInput();showTouch(enabled);
+ if(!enabled&&state==='play')lockMouse()
+}
+function ageTaps(dt){
+ for(const [code,left] of taps)if(left<=dt+1e-8)taps.delete(code);else taps.set(code,left-dt)
+}
 const supportedGames=()=>[...pads.keys()].sort((a,b)=>a-b);
 function isUsingPad(i){return mode==='duel'?typeof bindings[i]==='number':padMode&&activePad!==null}
 function needPad(){return mode==='duel'&&bindings.some(id=>typeof id==='number'&&!pads.has(id))}
@@ -1330,7 +1362,7 @@ function reassign(){
 }
 function padLabel(){
  if(padBlocked)return 'Gamepad access blocked. Open in Chrome.';
- if(!pads.size)return 'Controller ready? Press any button to connect.';
+ if(!pads.size)return 'W / S or ↑ / ↓ to choose   ·   Enter to select';
  return pads.size===1?'1 controller connected':'Controllers connected   ·   '+pads.size
 }
 function radial(x=0,y=0){
@@ -1357,10 +1389,17 @@ function pollPads(){
  try{found=navigator.getGamepads?.()||[];padBlocked=!navigator.getGamepads}catch{padBlocked=true}
  for(const pad of found){
   if(!pad||pad.connected===false)continue;
-  const [x,y]=radial(pad.axes[0],pad.axes[1]),[rx,ry]=radial(pad.axes[2],pad.axes[3]);
-  const down=pad.buttons.map(b=>b.pressed||b.value>.42);
-  const dir=(down[12]||y<-.53)?-1:(down[13]||y>.53)?1:0;
-  next.set(pad.index,{x,y,rx,ry,down,dir})
+  // Never turn a resting trigger or an uncentred stick into continuous movement.
+  const prior=prev.get(pad.index),neutral=prior?.neutral||[false,false,false,false];
+  const axis=[0,1,2,3].map(i=>{
+   const value=Number.isFinite(pad.axes[i])?clamp(pad.axes[i],-1,1):0;
+   if(Math.abs(value)<.16)neutral[i]=true;
+   return neutral[i]?value:0
+  });
+  const [x,y]=radial(axis[0],axis[1]),[rx,ry]=radial(axis[2],axis[3]);
+  const down=Array.from(pad.buttons,b=>!!b&&(b.pressed||b.value>.42));
+  const dir=down[12]?-1:down[13]?1:y<-(prior?.dir===-1?.21:.335)?-1:y>(prior?.dir===1?.21:.335)?1:0;
+  next.set(pad.index,{x,y,rx,ry,down,dir,neutral})
  }
  pads=next;
  const changed=prev.size!==next.size||[...prev.keys()].some(i=>!next.has(i))||wasBlocked!==padBlocked;
@@ -1377,18 +1416,28 @@ function pollPads(){
  }
  for(const [id,pad] of pads){
   const prior=prev.get(id),d=pad.down,hit=n=>d[n]&&!prior?.down[n];
-  const activity=pad.x||pad.y||pad.rx||pad.ry||d.some(Boolean);
-  if(activity){
+  // Take control on deliberate input only. Never add stale axes to keyboard movement.
+  const pressed=d.some((isDown,n)=>isDown&&!prior?.down[n]);
+  const deflection=o=>o?Math.max(Math.hypot(o.x,o.y),Math.hypot(o.rx,o.ry)):0;
+  const pushed=prior&&deflection(prior)<.335&&deflection(pad)>=.335;
+  const duelSeat=mode==='duel'&&state==='play';
+  const canSwitch=!desktopChosen||(!keys.size&&!mouseRun&&!mouseFire&&stickId===null&&fireId===null);
+  const claim=pressed&&canSwitch||pushed&&!desktopChosen&&(!padMode||activePad===id);
+  if(claim&&!duelSeat){
    if(!padMode&&state!=='play')selectMenu(menuIndex);
-   activePad=id;padMode=true;if(mode!=='duel'&&usingTouch)showTouch(false)}
+   if(state==='play'&&!padMode){taps.clear();queued[0].clear()}
+   activePad=id;padMode=true;desktopChosen=false;
+   if(usingTouch&&state==='play')showTouch(false)
+  }
   if(state!=='play'){
-   if(!prior&&activity){selectMenu(menuIndex);continue}
+   if(!padMode||id!==activePad)continue;
+   if(!prior&&pressed&&!pad.dir){selectMenu(menuIndex);continue}
    if(hit(9)){menuAction('pause');return}
    if(hit(1)){menuAction('back');return}
    if(hit(0)){menuAction('ok');return}
    if(pad.dir&&pad.dir!==prior?.dir){menuAction(pad.dir);return}
   }else{
-   const seat=mode==='duel'?bindings.indexOf(id):id===activePad?0:-1;
+   const seat=mode==='duel'?bindings.indexOf(id):padMode&&id===activePad?0:-1;
    if(seat<0)continue;
    if(hit(9)){pause();return}
    if(hit(0))queued[seat].add('jump');
@@ -1399,21 +1448,23 @@ function pollPads(){
  }
 }
 function readAction(i){
- const device=mode==='duel'?bindings[i]:'keys',arrows=device==='arrows';
- const pad=pads.get(mode==='duel'?device:activePad);
+ const device=mode==='duel'?bindings[i]:isUsingPad(i)?activePad:'keys',arrows=device==='arrows';
+ const pad=typeof device==='number'?pads.get(device):undefined;
  const keyboard=device==='keys',full=keyboard&&(mode!=='duel'||!bindings.includes('arrows'));
- const k=(...list)=>list.some(n=>keys.has(n))?1:0;
+ const k=(...list)=>list.some(n=>keys.has(n)||taps.has(n))?1:0;
  const q=queued[i],b=pad?.down||[];
  const a={f:-(pad?.y||0)+Number(!!b[12])-Number(!!b[13]),r:(pad?.x||0)+Number(!!b[15])-Number(!!b[14]),
    rx:pad?.rx||0,ry:pad?.ry||0,jump:q.has('jump'),dash:q.has('dash'),centre:q.has('centre'),fire:q.has('fire')||b[7]||b[5],aim:b[6],touch:keyboard&&usingTouch,stick:!!pad};
  q.clear();
  if(keyboard){
-  a.f+=k('KeyW')-k('KeyS')-stickY+(mouseRun?1:0);a.r+=k('KeyD')-k('KeyA')+stickX;
+  const ahead=k('KeyW')||(full&&k('ArrowUp')),back=k('KeyS')||(full&&k('ArrowDown'));
+  a.f=ahead||back?Number(ahead)-Number(back):stickY?-stickY:mouseRun?1:0;
+  a.r=k('KeyD')-k('KeyA')+stickX;
   a.fire||=mouseFire||fireId!==null||k('KeyF','KeyX');a.aim||=!!k('KeyQ');
-  if(full){a.rx+=(k('ArrowRight')-k('ArrowLeft'))*.77;a.f+=k('ArrowUp')-k('ArrowDown');a.ry+=(k('KeyK')-k('KeyI'))*.72}
+  if(full){a.rx+=(k('ArrowRight')-k('ArrowLeft'))*.77;a.ry+=(k('KeyK')-k('KeyI'))*.72}
  }else if(arrows){
   a.rx=(k('ArrowRight')-k('ArrowLeft'))*.72;a.ry=(k('KeyM')-k('KeyI'))*.67;
-  a.f=k('ArrowUp')-k('ArrowDown');a.fire=!!k('KeyJ');a.r=k('Period')-k('Comma')
+  a.f=k('ArrowUp')-k('ArrowDown');a.fire||=!!k('KeyJ');a.r=k('Period')-k('Comma')
  }
  if(a.aim){a.rx*=.57;a.ry*=.57}
  return a
@@ -1424,7 +1475,7 @@ function showTouch(v){
  el('touch').classList.toggle('half',mode==='duel')
 }
 function clearInput(){
- keys.clear();queued.forEach(q=>q.clear());dragId=fireId=stickId=null;
+ keys.clear();taps.clear();queued.forEach(q=>q.clear());dragId=fireId=stickId=null;
  stickX=stickY=0;mouseRun=mouseFire=false;el('nub').style.transform=''
 }
 function release(){
@@ -1440,29 +1491,51 @@ document.addEventListener('pointerlockchange',()=>{
  if(lockHeld&&!locked&&state==='play')pause();
  lockHeld=locked
 });
+// Embedded browsers can send a logical key without a physical code.
+function gameKey(e){
+ const key=e.key||'';
+ if(e.code&&e.code!=='Unidentified'&&e.code!=='Process')return e.code==='NumpadEnter'?'Enter':e.code;
+ if(/^[a-z]$/i.test(key))return 'Key'+key.toUpperCase();
+ const alias={Up:'ArrowUp',Down:'ArrowDown',Left:'ArrowLeft',Right:'ArrowRight',' ':'Space',Spacebar:'Space',Esc:'Escape',Shift:'ShiftLeft',',':'Comma','.':'Period'};
+ return alias[key]||key||({37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',13:'Enter',27:'Escape'})[e.keyCode]||''
+}
+function menuKey(e,code){
+ const dir=code==='KeyS'||code==='ArrowDown'?1:code==='KeyW'||code==='ArrowUp'?-1:0;
+ if(!dir&&!['Enter','Space','Escape','KeyP'].includes(code))return;
+ const all=menuItems(),focused=all.indexOf(document.activeElement);
+ if((code==='Enter'||code==='Space')&&focused<0&&document.activeElement?.tagName==='BUTTON'&&!document.activeElement.closest?.('[hidden]'))return;
+ e.preventDefault();if(e.repeat)return;
+ chooseDesktop();
+ if(focused>=0)menuIndex=focused;
+ if(dir)menuAction(dir);
+ else if(code==='Escape')menuAction('back');
+ else if(code==='KeyP')menuAction('pause');
+ else menuAction('ok')
+}
 document.addEventListener('keydown',e=>{
- if(e.metaKey||e.ctrlKey||e.altKey)return;
- const code=e.code;
- if(state!=='play'){
-  if(code==='Enter'&&!e.repeat&&!menuItems().includes(document.activeElement)){e.preventDefault();menuAction('ok');return}
-  if(['ArrowDown','ArrowUp','Escape','KeyP'].includes(code)){
-   e.preventDefault();if(e.repeat)return;
-   if(code==='Escape')menuAction('back');else if(code==='KeyP')menuAction('pause');else menuAction(code==='ArrowDown'?1:-1)
-  }
-  return
- }
- if(['Escape','KeyP'].includes(code)){e.preventDefault();if(!e.repeat)pause();return}
- if(!/^(Key[WASDFXQEIJKLMO]|ShiftLeft|ShiftRight|Space|Arrow(Left|Right|Up|Down)|Comma|Period)$/.test(code))return;
- e.preventDefault();if(e.repeat)return;keys.add(code);
- if(mode!=='duel')padMode=false;
- if(usingTouch)showTouch(false);
+ if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+ const code=gameKey(e);
+ if(state!=='play'){menuKey(e,code);return}
+ if(code==='Escape'||code==='KeyP'){e.preventDefault();if(!e.repeat)pause();return}
+ if(!/^(Key[WASDFXQEICVJKLMO]|ShiftLeft|ShiftRight|Space|Arrow(Left|Right|Up|Down)|Comma|Period)$/.test(code))return;
+ if(mode==='duel'&&!bindings.includes('keys'))return;
+ e.preventDefault();chooseDesktop();
+ if(code==='KeyV'){if(!e.repeat)useStickMouse(!mouseStick);return}
+ if(usingTouch&&!mouseStick)showTouch(false);
+ keys.add(code);
+ if(e.repeat)return;
  const split=mode==='duel'&&bindings[1]==='arrows',q=queued[0];
+ // Fast taps can begin and end between animation frames.
+ if(opposing[code]&&!(split&&code==='KeyK')&&!countdown){
+  taps.delete(opposing[code]);taps.set(code,.07)
+ }
  if(code==='Space')q.add('jump');
+ if(code==='KeyC')q.add('centre');
  if(['ShiftLeft','ShiftRight','KeyE'].includes(code))q.add('dash');
  if(code==='KeyF'||code==='KeyX')q.add('fire');
  if(split&&['KeyK','KeyL','KeyJ','KeyO'].includes(code))queued[1].add({KeyK:'dash',KeyL:'jump',KeyJ:'fire',KeyO:'centre'}[code])
-});
-window.addEventListener('keyup',e=>keys.delete(e.code));
+},true);
+window.addEventListener('keyup',e=>keys.delete(gameKey(e)),true);
 function aim(x,y,touch=false){
  if(state!=='play'||(mode==='duel'&&!bindings.includes('keys'))||!Number.isFinite(x+y)||Math.abs(x)+Math.abs(y)>1200)return;
  const p=players[0],gain=(touch?3.19/Math.min(860,Math.max(355,viewH)):.00252)*pref.sens*(p.focus?.6:1);
@@ -1470,15 +1543,15 @@ function aim(x,y,touch=false){
 }
 function capture(e){try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}}
 window.addEventListener('pointerdown',e=>{
- if(e.pointerType==='touch'){padMode=false;showTouch(true)}
- if(e.pointerType==='mouse'){if(mode!=='duel')padMode=false;showTouch(false)}
+ if(e.pointerType==='touch'){chooseDesktop();showTouch(true)}
+ if(e.pointerType==='mouse'){chooseDesktop();showTouch(mouseStick)}
  if(state==='play')soundOn();
  else for(const b of menuItems())b.classList.remove('selected')
 },true);
 canvas.addEventListener('pointerdown',e=>{
  if(state!=='play'||(mode==='duel'&&!bindings.includes('keys')))return;
  if(e.pointerType!=='touch'){
-  lockMouse();mouseFire=!!(e.buttons&1);mouseRun=!!(e.buttons&2);
+  canvas.focus({preventScroll:true});lockMouse();mouseFire=!!(e.buttons&1);mouseRun=!!(e.buttons&2);
   if(mouseFire)queued[0].add('fire')
  }
  if(dragId!==null)return;
@@ -1528,7 +1601,7 @@ function showMenu(kind,kicker,title,body,actions,back=home){
   const b=document.createElement('button');b.className='btn '+cls;b.textContent=txt;b.onclick=fn;if(id)b.id=id;sheet.appendChild(b)
  }
  el('panel').hidden=false;sheet.scrollTop=0;menuBack=back;menuIndex=0;
- if(padMode)selectMenu(0)
+ if(!usingTouch||padMode)selectMenu(0)
 }
 function home(){
  state='home';release();hideError();menuBack=null;menuIndex=0;bindings=[];padWarning='';
@@ -1539,21 +1612,22 @@ function home(){
  el('record').innerHTML=icon('trophy')+' Solo best   '+compact(pref.best);
  toggleSound();fullIcon();resize();ui.clearRect(0,0,viewW,viewH);
  if(!sceneActive)setupTitle();else renderTitle();
- if(padMode)selectMenu(0)
+ if(!usingTouch||padMode)selectMenu(0)
 }
 function enterPlay(){
  state='play';clearInput();sceneActive=false;padWarning='';lastTime=TA();
  el('home').hidden=el('panel').hidden=el('sound').hidden=el('full').hidden=true;
  el('tools').hidden=el('pause').hidden=false;
- showTouch(usingTouch);canvas.focus({preventScroll:true});soundOn();
+ showTouch(mouseStick&&!padMode||usingTouch);canvas.focus({preventScroll:true});soundOn();
  if(!padMode)lockMouse()
 }
 const grid=rows=>'<div class="grid">'+rows.map(([k,v])=>'<div class="row"><span>'+k+'</span><span>'+v+'</span></div>').join('')+'</div>';
 function help(back=home){
+ const shared=mode==='duel'&&bindings.includes('arrows');
  showMenu('help','Field guide','How to play',
  '<p>Use cover, dodge throws and dash into rivals to tackle. Follow the amber markers. Green cells restore 45 shield.</p>'+
- grid([['Move','WASD / left stick'],['Aim','Mouse or drag / right stick'],['Throw','Left click or F / RT or R2'],['Jump','Space / A or ×'],['Dash and tackle','Shift / LB or L1'],['Focus','Q / LT or L2'],['Pause','Esc or P / Start or Options']])+
- '<p class="small">Mouse only? Hold the right button to run forwards. On touch, use the left stick to run and drag the ball button to aim and throw.</p>'+
+ grid([['Move','WASD / left stick'],['Forwards and back',shared?'Blue W / S, Red ↑ / ↓':'↑ and ↓ / W and S'],['Aim','Mouse or drag / right stick'],['Look up and down',shared?'Blue mouse, Red I / M':'I and K'],['Level the view',shared?'Blue C, Red O':'C'],['Mouse joystick','V to show or hide'],['Throw','Left click or F / RT or R2'],['Jump','Space / A or ×'],['Dash and tackle','Shift / LB or L1'],['Focus','Q / LT or L2'],['Pause','Esc or P / Start or Options']])+
+ '<p class="small">Hold right-click to run forwards. With the on-screen stick, drag the left circle to move and the ball to aim and throw.</p>'+
  '<p class="small">Press any controller button to connect. Use the D-pad to choose, A or × to select, B or ○ to go back.</p>',
  [['Back',back,'primary']],back)
 }
@@ -1562,7 +1636,7 @@ function soloSetup(){
  showMenu('solosetup','Solo campaign','Farnham Castle',
  '<p>Win five phases in each of three arenas. Hold both zones, survive the pressure, score a try and beat the captain.</p>'+
  '<p><b>'+ranks[pref.rank]+'</b>   '+tips[pref.rank]+'</p>'+
- '<p class="small">Move with WASD or the left stick. Aim with the mouse or right stick. Tackle with Shift or LB. You can also hold right click to run.</p>',
+ '<p class="small">Move with WASD or the left stick. W or ↑ runs forwards, S or ↓ backs up. Aim with the mouse or right stick. Press C to level the view.</p>',
  [['Kick off',()=>startMatch('solo',0),'primary'],['Difficulty   /   '+ranks[pref.rank],()=>{pref.rank=(pref.rank+1)%3;save();soloSetup();selectMenu(1)}],
  ...(pref.opened>0?[[ 'Start at '+sites[pref.opened].name,()=>startMatch('solo',pref.opened)]]:[]),['Main menu',home,'flat']])
 }
@@ -1634,10 +1708,13 @@ function pause(){
  if(state!=='play')return;
  const back=()=>{state='play';pause()};
  function updateSetting(i){save();back();selectMenu(i-(needPad()?1:0))}
- showMenu('pause',sites[level].name,'Paused','<div id="devices" role="status"></div>',
+ showMenu('pause',sites[level].name,'Paused','<div id="devices" role="status"></div>'+
+  (mode==='duel'&&bindings.includes('arrows')?'<p class="small">Blue moves with WASD and aims with the mouse. Red uses the arrows and looks up or down with I / M. Press C for Blue or O for Red to level the view.</p>':
+   mode==='duel'&&!bindings.includes('keys')?'':'<p class="small">W / S to run or back up. I / K to look up or down. C to level the view. V to toggle the on-screen joystick.</p>'),
  [['Resume',tryResume,'primary','resume'],['Aim assist   /   '+(pref.assist?'On':'Off'),()=>{pref.assist=!pref.assist;updateSetting(1)}],
  ['Look speed   /   '+Math.round(pref.sens*100)+'%',()=>{pref.sens=pref.sens>=1.5?.5:pref.sens+.25;updateSetting(2)}],
  ['Sound   /   '+(pref.music?'On':'Off'),()=>{el('sound').click();updateSetting(3)}],['How to play',()=>help(back)],
+ ...(mode==='duel'&&!bindings.includes('keys')?[]:[['Mouse joystick   /   '+(mouseStick?'On':'Off'),()=>{useStickMouse(!mouseStick);updateSetting(5)}]]),
  ['End game',()=>showMenu('confirm','Rugby Rush','Leave match?','<p>You will lose your progress in this match.</p>',[['Keep playing',back,'primary'],['Leave match',home,'flat']],back),'flat']],tryResume);
  pauseStatus()
 }
