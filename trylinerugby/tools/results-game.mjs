@@ -329,7 +329,9 @@ const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FA
   ok(asked.every(([u, o]) => u === 'results.json' && o.credentials === 'same-origin' && o.cache === 'no-cache'), 'on the web it only ever asks for its own relative results.json');
   // arrival: the home on show redraws; anywhere else it waits for goHome or openTeams
   S.myClub = 'FAR'; D.goHome();
+  const days = R.RESULTS.days; R.RESULTS.days = 36500;   // the file's match is 14 November 2026's, and a result leaves the box 30 days on: shown here whatever day this runs
   ok(await R.fetch(stub(() => res(FILE()))) === true && R.now() && R.waiting() === null && !$('my-real').hidden, 'a good file while the home shows: used at once, the box redrawn');
+  R.RESULTS.days = days;
   R.set(null); D.goHome(); D.startMatch(FAR(), WIM(), false);
   ok(await R.fetch(stub(() => res(FILE()))) === true && R.waiting() && R.now() === null && !T.M.nat[0].real, 'one that comes during a match is held: the match never changes in play');
   D.exitMatch(); ok(R.now() && !R.waiting(), 'and used from the next goHome');
