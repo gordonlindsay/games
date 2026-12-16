@@ -3,7 +3,7 @@
 // Call for Ball, Team Spirit's pull on who gets the ball, set pieces, the screens, and Pro Mode matches played to full time.
 // node tools/career-pro.mjs   Exits 1 on any failure.
 process.env.SEED ??= '29';
-const { T, reseed, bot, duelBot, kickBot, dropBot, scrumBot, lineBot, offRun, LOCAL_CHILD, spreadProof, ruckpickProof } = await import('./harness.mjs');
+const { T, reseed, bot, duelBot, kickBot, dropBot, scrumBot, lineBot, offRun, LOCAL_CHILD, spreadProof, ruckpickProof, withoutSpace } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const C = T.career, P = T.careerPro, X = T.teams, D = T.debug, K = T.contact, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
@@ -51,7 +51,7 @@ const WITH_CALLS = ['1n6dxsr 143wn4d 1miitz', '14uazbv g92pn8', 'i17f0v 15fjzwg'
 const WITH_CHASE = ['12zjnnt 2t389e 109lrns', '1j1cja ud3hio', '1yvdpu7 1u3dunr'];   // NON_CAREER, TEAM and TEAM_MINIS with the chase on and the calls off, wt/chase's pin (fc90ec0): re-pinned for the kick chase (src/chase.js, 2026-11-13), which acts on every open-play kick on purpose, and again the same day for its react 0 (pace alone, the owner's choice: CHASE='{"react":0.2}' gives 98e11c8's 1s0b74m u9u1l2 1vlxyhf and 1hv6xf2 1plls34; TEAM_MINIS, no kick falling in it, unmoved)
 const BEFORE_CALLS_CHASE = ['ss6zh6 2t389e 15iy6u1', '1j1cja 1kvvmqh', '1yvdpu7 1u3dunr'];   // NON_CAREER, TEAM and TEAM_MINIS, b4a25d5's pin, the calls and the chase both off: re-pinned for the knock-ons (src/knock.js, 2026-11-11), which act everywhere on purpose; with KNOCK='{"on":false}' (and the calls and the chase off) this build gives BEFORE_KNOCK, 20cbcaf's pin, exactly (checked first, below)
 const BEFORE_KNOCK = ['1d56gf4 11g54x7 2bxef7', '50qzqr cdk7v6', 'hwe4so 14gd614'];   // NON_CAREER, TEAM and TEAM_MINIS: re-pinned at the merge of pressure and the maul into wt/pr14int (2026-11-09), which together move AI v AI again on purpose; with PRESSURE='{"on":false}' MAUL='{"on":false}' this build gives 0b1293c's pin exactly, lhsdx3 1vnm2gm 70qhmw / 1ytx0j 1r23tx / 1ooxlif t7zytl; with MAUL off alone, pressure's, 7kryop s07wn3 1imi7lm / iacmpw 1nxg7v6 / 1d34wts 1oezzg9; with PRESSURE off alone, the maul's, 1m7maez 1ywgzoo 1j6vnpk / qb55oq 16axphr / qmqdm8 60gg0t. Pressure's note: re-pinned at pressure (PRESSURE, src/contact.js, 2026-11-09), which changes AI v AI and every match on purpose (the count, the spill, the egg's hops, a knock-on's beat); with PRESSURE='{"on":false}' this build gives the pin before it exactly, NON_CAREER 'lhsdx3 1vnm2gm 70qhmw', TEAM '1ytx0j 1r23tx', TEAM_MINIS '1ooxlif t7zytl'. The maul's note: re-pinned at the maul (src/maul.js, 2026-11-09, as reviewed: never in the carrier's own in-goal or with a man from in front of the ball, a ringed tackler let go of a maul in the world, no Tackle into one once called): the CPU calls mauls in AI v AI and in the matches the bot plays, and the career matches open the maul's close-up, where the bot taps (maulBot), so all of them moved; with MAUL='{"on":false}' this build gives the pin before it exactly, lhsdx3 1vnm2gm 70qhmw, 1ytx0j 1r23tx and 1ooxlif t7zytl. Before that: re-pinned at the real order (src/ratings.js, CLUB_RATED, 2026-11-09): Farnham v Haslemere in the non-career matches, 61 v 46 (were 75 v 64), and the career's Surrey league at Farnham re-rated with it; with CLUB_RATED=band this build gives the pins before it exactly, lhsdx3 1wmrjk7 n3fvw5, 1hz0lk0 66vc32 and 3wqcqk 1xh2mp. Before that: re-pinned at PR #14's club table (src/ratings.js, CLUB_RATED): Haslemere (64, was 67) in the non-career match, and the career's Local league at Farnham and Aldershot re-rated from last season's tables (Aldershot 64, was 72); with CLUB_RATED=off this build gives the pins before it exactly, lhsdx3 1wmrjk7 uge569, 1k1rp0v d3xoxp and 3wqcqk 14ancgg. Before that: re-pinned at the PR #14 merge for its calmer passing (PASS_FLIGHT: the ball hangs longer and a catcher gets a moment): with PASS_FLIGHT='{"match":1,"kids":1,"grace":[0,0,0],"graceKids":0}' this build gives the old pin exactly, 1o2r2g2 1uombq7 12cy4qs, kui40f 1x06cnw and 1c73jxu 1d1uovf
-function nonCareer() {
+const nonCareer = withoutSpace(() => {
   const out = [];
   reseed(23);
   out.push(json(T.simulate(2, 60, 1).map(r => [r.teams, r.score, r.tries, r.steps])));
@@ -62,7 +62,7 @@ function nonCareer() {
     out.push(json([T.M.score, T.M.tries, T.M.stats, n]));
   }
   return out.map(fnv).join(' ');
-}
+});
 // a career match played out through the real path: Play Match, the half-time card's Second Half, a penalty card's choice
 function playOut(step, limit = 400000) {
   const M = T.M; let n = 0;
@@ -84,7 +84,7 @@ function teamMatch(seed, o, minis) {
   D.exitMatch(); C.set(null);
   return out;
 }
-const team = minis => [teamMatch(301, { pos:'B', num:5, club:0 }, minis), teamMatch(302, { pos:'F', num:2, club:3 }, minis)].map(fnv).join(' ');
+const team = withoutSpace(minis => [teamMatch(301, { pos:'B', num:5, club:0 }, minis), teamMatch(302, { pos:'F', num:2, club:3 }, minis)].map(fnv).join(' '));
 const LOCAL_ON = !!(T.local && T.local.LOCAL.on), RERATE = LOCAL_ON && !!T.local.LOCAL.rerate;
 const PIN = !LOCAL_ON ? [NON_CAREER_16, ...BEFORE_LOCAL] : !RERATE ? BEFORE_RERATE : [NON_CAREER, TEAM, TEAM_MINIS];   // the pins of the world this run is in (LOCAL off, the rerating off, or as the game ships)
 // the county clubs: the older pins are 1.6's world, so they are checked where LOCAL is off (the child)

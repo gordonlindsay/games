@@ -5342,6 +5342,22 @@ function chaseTick(dt) {                                   // once a step in a m
   for (const p of M.players) if (p.chase > 0) p.chase = over ? 0 : p.chase - dt;
   if (over) M.chase = null;
 }
+/* ---------- space: a moment on the ball after a pick-up, on Adults ----------
+   The owner, 2026-12-16, playing Adults on his iPhone: "the opposition's almost suffocating ... tackled almost immediately and then
+   having to pick up ... there's no flow to the game".
+   So when your man picks the ball up from a ruck, or takes it from a scrum or a lineout, the CPU's men run on as they were running
+   for `react` seconds before they turn to him. After a pass they come at once, as before, so passing is no easier than it was.
+   Who has it: a side a person plays against the CPU on Adults (levelOf 1), in a match he plays (M.arcade, as src/edge.js). Never
+   Juniors, Minis, Professional, International, Two Player, AI v AI, the demo or a drill. It draws no random number, so with SPACE.on
+   false (SPACE='{"on":false}' in the harness) the game plays exactly as 32a8e74, draw for draw. Measured in README.md, Adults.
+   Tried and left out: the CPU's line standing further back at the ruck, and fewer men coming at the carrier. Neither gave him longer. */
+const SPACE = {
+  on:true,
+  react:[0, 0.3, 0],          // seconds, by level (Juniors, Adults, Professional)
+};
+// SPACE_TUNE
+const spaceOn = t => !!(SPACE.on && M && M.arcade && !M.two && !M.kids && !practice && isHuman(t) && !isHuman(1 - t));   // side t: a person against the CPU, in a match he plays
+const spaceHeld = c => c.quick && spaceOn(c.team) && c.hold < SPACE.react[levelOf(c.team)];   // c has just picked it up, and the CPU has not turned to him yet (quick: from a ruck, scrum or lineout, releaseTo)
 /* ---------- stamina ----------
    The fifth ability (staminaOf in data.js reads it, 3 when a team has none). Only a match you play feels it: the same M.arcade as
    On Fire, which only startMatch sets, so AI v AI, the demo, practice and the balance tools read every side as they always have.
@@ -5663,6 +5679,9 @@ function matchTargets() {
   let sweep = true;
   if (mode === 'held' && edgeLag(carrier)) {                       // Easy: a Line Break, and the cover has not reacted yet. Every man runs on as he was running, at Easy's cover acceleration (src/edge.js)
     for (const p of D) if (!(p.offside > 0)) T.set(p, edgeHold(p, COVER.acc[0]));
+    D = D.filter(p => !T.has(p)); sweep = false;
+  } else if (mode === 'held' && spaceHeld(carrier)) {              // Adults: your man has only just picked it up, and the CPU's men run on as they were (src/space.js)
+    for (const p of D) if (!(p.offside > 0)) T.set(p, edgeHold(p, 13));
     D = D.filter(p => !T.has(p)); sweep = false;
   } else if (mode === 'held') {
     const live = D.filter(p => !(p.offside > 0));                  // a retiring tackler is never the chaser, and never the man who comes up
@@ -20934,6 +20953,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   sound:{ SOUND, NAMES:SOUND_NAMES, SND, FILES:SOUND_FILES, SYNTH:SOUND_SYNTH, SAMPLE, takes:soundTakes, load:sndLoad, ac, sfx, play:soundPlay, frame:() => soundFrame(matchBedWanted()), wanted:matchBedWanted, bedSync, bedOn:() => !!BED, live:soundLive, voices:() => VOICES, hidden:soundHidden, shown:soundShown, unlock:soundUnlock, off:soundOff, quiet:soundQuiet, ctx:() => AC },
   clarity:{ MATCH_PACE, matchPace, HALF_SECONDS, fmtClock, paceKeep, renderPaced, PACE_KEEP, BALL_STATUS, STATUS_MATCHES, statusOf, statusWanted, statusSync, careerCaption, CAREER_CAP, careerCol, careerEdgeCol, bvStack, BV_CARRY, BV_TAG, BV_LOOSE, edgeTag, edgeTagAt, say, finishMatch },
   edge:{ EDGE, on:edgeOn, man:edgeMan, carry:edgeCarry, line:edgeLine, broke:edgeBroke, lag:edgeLag, hold:edgeHold, fireNeed, fireSecs, heat, onFire, maxSpeed, tackleChance, dummyPass, matchTargets, matchMild },   // src/edge.js
+  space:{ SPACE, on:spaceOn, held:spaceHeld },   // src/space.js
   chase:{ CHASE, CHASE_OFF, lv:chaseLv, start:chaseStart, mul:chaseMul, late:chaseLate, tick:chaseTick, maxSpeed, matchTargets, computeTargets, kickBall, doKick, aiKick, setCarrier, placeBall, restart, edgeHold },   // src/chase.js: the kick chase and the paths tools/chase.mjs stages it through
   knock:{ KNOCK, KNOCK_OFF, lv:knockLv, catchBall, knockOn, commitTackle, resolveContact, updateBallAir, resolvePass, pressure, tag, isHuman, ARCADE },   // src/knock.js: the knock-on levers and the paths they touch
   calls:{ CALLS, CALLS_OFF, lv:callsLv, possCall, callWon, callLate, canPlay, offsideMan, offMark, releaseOk, kickRing, callInk, bannerInk, contrastOf, CALL_PLATE, fireSay, fireShowing, fireFold, fireOpen, bannerLife, callsTick, callFlash, drawCalls, callPlace, callSpot, bannerBox, catchBall, pickUp, updateBallAir, updateLoose, resolvePass, resolveRuck, offload, looseInContact, doPass, kickBall, tag, heat, edgeLine, matchTargets, say, render, matchMild, scoreTry, restartKick, settleGoal, setRM:v => { RM = !!v; }, rm:() => RM },   // src/calls.js: the possession calls, the interception rules and the paths they touch

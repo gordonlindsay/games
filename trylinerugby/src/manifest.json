@@ -19,6 +19,7 @@
   "knock.js",
   "calls.js",
   "chase.js",
+  "space.js",
   "stamina.js",
   "ball.js",
   "movement.js",
