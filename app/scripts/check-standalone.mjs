@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { standalone } from './standalone.mjs';
-const out = path.resolve(process.argv[2]);
+const testers = process.argv.includes('--testers');   // the TestFlight testers' build, with the Full Game open
+const out = path.resolve(process.argv.slice(2).find(a=>a!=='--testers'));
 const js = readFileSync(path.join(out,'game.js'),'utf8');
-assert.equal(js===standalone(),true,'Staged game differs from the standalone build');
+assert.equal(js===standalone({testers}),true,testers ? "Staged game differs from the testers' build" : 'Staged game differs from the standalone build');
 for (const file of ['ratings.json','results.json','sw.js']) assert(!existsSync(path.join(out,file)));
 process.env.GAME=path.join(out,'index.html');
 const {T} = await import('../../trylinerugby/tools/harness.mjs');
@@ -35,4 +36,10 @@ for (const protocol of ['capacitor:','https:']) for (const onLine of [true,false
 }
 assert.equal(requests,0);
 assert.equal(reads,0);
-console.log('Standalone checks passed. 569 unique team records, no historical fields, no feed requests or cache reads on boot.');
+// in the app with nothing bought: the release keeps the Full Game's locks, the testers' build opens them, and neither has Super Fan's import
+T.store.setNative(true); T.store.setBought([]);
+for (const f of T.store.FULL_HAS) assert.equal(T.store.has(f),testers,'Full Game lock: '+f);
+assert.equal(T.store.has('import'),false);
+assert.equal(X.ALL_TEAMS.filter(t=>!t.legend).every(t=>T.store.teamFree(t)),testers);
+assert.equal(T.store.bought().length,0);
+console.log((testers ? 'TESTERS ONLY, not for the App Store. ' : '')+'Standalone checks passed. 569 unique team records, no historical fields, no feed requests or cache reads on boot.');

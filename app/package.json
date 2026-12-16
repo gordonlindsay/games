@@ -17,6 +17,7 @@
     "ios": "npm run sync:ios && cap open ios",
     "android": "npm run sync && cap open android",
     "sync:ios": "node scripts/standalone.mjs --replace www && node scripts/check-standalone.mjs www && cap sync ios && node scripts/check-standalone.mjs ios/App/App/public",
+    "sync:ios:testers": "node scripts/standalone.mjs --testers --replace www && node scripts/check-standalone.mjs --testers www && cap sync ios && node scripts/check-standalone.mjs --testers ios/App/App/public",
     "sync:ios:web": "npm run www && cap sync ios"
   },
   "dependencies": {
