@@ -35,11 +35,25 @@ function clubBase(group,line) {
   if (['CLUBS','COUNTIES','LOCAL'].includes(group)) return 8;
   return 14;
 }
-/* The two halves, for measuring each alone (the full build is both): data rewrites the teams' abilities, removes their
+/* The iPhone game names no professional club or competition (the owner, 16 December 2026). Old boys' clubs, nicknames and Quins
+   stay; the two local clubs that share a professional club's name go by where they play, and the professional leagues get plain
+   names. Codes, list keys, kits and abilities stay, so saves carry on. The web game keeps its names. */
+export const CLUB_NAMES = { WAP:['Wasps','Acton'], SAA:['Saracens Amateur','Southgate'] };
+export const LEAGUE_NAMES = {   // the real name: its plain name, then its short one for the team screen's groups
+  'English Premiership':['England League 1','League 1'],
+  'English Championship':['England League 2','League 2'],
+  'Top 14':['France League','League'],
+  'United Rugby Championship':['Celtic and Italian League','League'],
+  'Currie Cup':['South Africa League 2','League 2'],
+  'Super Rugby Pacific':['Pacific League','Pacific League'],
+  'Counties 1 ADM Lancashire & Cheshire':['Counties 1 Lancashire & Cheshire'],
+};
+const SOUTH_AFRICA_TOP = ['South Africa League 1','League 1'];   // its four sides of the United Rugby Championship: still one league with Dublin's for the free tier and the rivals (leagueKin)
+/* The parts of the build, for measuring each alone (the full build has them all): data rewrites the teams' abilities, removes their
    last-season places and records, and empties the bundled rankings and club ratings; feeds turns the results and
-   rankings requests off and takes the labels that showed a place or a ranking date. testers opens everything the Full Game has
+   rankings requests off and takes the labels that showed a place or a ranking date; names swaps the names above. testers opens everything the Full Game has
    (never Super Fan's import) without writing a purchase to the save, so a later release build locks again. */
-export function standalone({ data = true, feeds = true, testers = false } = {}) {
+export function standalone({ data = true, feeds = true, names = true, testers = false } = {}) {
   let js=fs.readFileSync(path.join(root,'game.js'),'utf8');
   function change(pattern,value) {
     if (!pattern.test(js)) throw Error('Unexpected source layout: '+pattern);
@@ -79,6 +93,18 @@ export function standalone({ data = true, feeds = true, testers = false } = {}) 
     change(/: c\.league \? `<span>\$\{esc\(c\.league\)\}.*? : '';/,": esc(myLeagueLine(c));");
     change(/: c\.league \? c\.league \+ .*?Last Season' : '';/,": myLeagueLine(c);");
     if (js.includes('Last Season')) throw Error('Check remaining historic labels');
+  }
+  if (names) {
+    for (const [id,[was,now]] of Object.entries(CLUB_NAMES)) change(new RegExp("\\{ id:'"+id+"', name:'"+was+"',(?: full:'[^']*',)?"),"{ id:'"+id+"', name:'"+now+"',");
+    change(/const SOUTH_AFRICA = \[[^]*?\n\];/,js.match(/const SOUTH_AFRICA = \[[^]*?\n\];/)[0].replaceAll("league:'United Rugby Championship'","league:'"+SOUTH_AFRICA_TOP[0]+"'"));
+    change(/t\.league === lg\) out\.add\(keyOf\(t\)\)/,'leagueKin(t.league) === leagueKin(lg)) out.add(keyOf(t))');
+    change(/rival = t => !!lg && t\.league === lg;/,'rival = t => !!lg && leagueKin(t.league) === leagueKin(lg);');
+    const shorts=[...Object.values(LEAGUE_NAMES),SOUTH_AFRICA_TOP].filter(n=>n[1]).map(([full,short])=>"'"+full+"':'"+short+"'").join(', ');
+    change(/const LEAGUE_SHORT = \{[^}]*\};/,'const LEAGUE_SHORT = { '+shorts+' };\nconst leagueKin = l => (l === \''+SOUTH_AFRICA_TOP[0]+'\' ? \''+LEAGUE_NAMES['United Rugby Championship'][0]+'\' : l);');
+    for (const [was,[now]] of Object.entries(LEAGUE_NAMES)) {
+      if (!js.includes("'"+was+"'")) throw Error('League not found: '+was);
+      js=js.replaceAll("'"+was+"'","'"+now+"'");
+    }
   }
   if (testers) change(/  return f !== 'import' && storeBought\.includes\(STORE_FULL\);/,"  return f !== 'import';   // testers' build: the Full Game is open");
   new vm.Script(js);

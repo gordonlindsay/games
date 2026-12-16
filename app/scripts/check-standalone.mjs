@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { standalone } from './standalone.mjs';
+import { standalone, CLUB_NAMES, LEAGUE_NAMES } from './standalone.mjs';
 const testers = process.argv.includes('--testers');   // the TestFlight testers' build, with the Full Game open
 const out = path.resolve(process.argv.slice(2).find(a=>a!=='--testers'));
 const js = readFileSync(path.join(out,'game.js'),'utf8');
@@ -19,6 +19,13 @@ for (const team of [...X.ALL_TEAMS,...X.natList('women'),...X.natList('minis')])
   for (const key of ['pace','power','handling','kicking','stamina']) assert(Number.isInteger(team[key]) && team[key]>=1 && team[key]<=5,team.id+' '+key);
   assert(Number.isFinite(X.overallOf(team)));
 }
+// no professional club's or competition's name on any side, list or group
+const shown=[...X.ALL_TEAMS.flatMap(t=>[t.name,t.full,t.league]),...X.TEAM_LISTS.flatMap(l=>[l.name,l.county])].filter(Boolean);
+for (const was of [...Object.keys(LEAGUE_NAMES),...Object.values(CLUB_NAMES).map(n=>n[0])]) assert(!shown.includes(was) && !js.includes("'"+was),'Still named: '+was);
+assert(!shown.some(n=>/wasps|saracens|premiership|top 14|united rugby|currie cup|super rugby|\bADM\b/i.test(n)),'A professional name is left');
+for (const [id,[,now]] of Object.entries(CLUB_NAMES)) assert.equal(X.ALL_TEAMS.find(t=>t.id===id).name,now);
+assert.equal((js.match(/leagueKin\(t\.league\) === leagueKin\(lg\)/g)||[]).length,2,'South Africa and the Celtic league: one league for the free tier and the rivals');
+for (const cat of X.TEAM_LISTS) assert.equal(new Set(cat.teams.map(t=>t.name)).size,cat.teams.length,'Two sides share a name: '+cat.name);
 assert.equal(T.real.RESULTS.on,false);
 assert.deepEqual(T.ratings.BUNDLED.men,{});
 assert.deepEqual(T.ratings.BUNDLED.women,{});
