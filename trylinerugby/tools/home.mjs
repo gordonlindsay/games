@@ -13,7 +13,7 @@ if (!process.env.HOME_PRINT) process.env.DIFF ??= JSON.stringify({
   1: { scrumCpu:0.72, lineSigma:0.12, lineContest:0.65 },
   2: { scrumCpu:0.80, lineSigma:0.07, lineContest:0.75 },
 });
-const { T, reseed, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof } = await import('./harness.mjs');
+const { T, reseed, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace } = await import('./harness.mjs');
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -43,7 +43,7 @@ const WITH_CALLS = process.platform === 'linux' && process.arch === 'x64' && pro
 const WITH_CHASE = '1lunz1l 1iz087d 1ock83t 1mwon11 yvtiy8';   // the chase on and the calls off, wt/chase's pin (fc90ec0): re-pinned for the kick chase (src/chase.js, 2026-11-13), which acts on every open-play kick on purpose, and again the same day for its react 0 (pace alone, the owner's choice: CHASE='{"react":0.2}' gives 98e11c8's 183xhzi 1jp0mme p4313q x92eko yvtiy8)
 const BEFORE_CALLS_CHASE = 'btd496 1iz087d 16mxng6 1q1kxt2 yvtiy8';   // b4a25d5's pin, the calls and the chase both off: re-pinned for the knock-ons (src/knock.js, 2026-11-11), which act everywhere on purpose; with KNOCK='{"on":false}' (and the calls and the chase off) this build gives BEFORE_KNOCK, 20cbcaf's pin, exactly (checked first, below)
 const BEFORE_KNOCK = 'k8q16t o4oh9n pg6529 lq5mog 1icjne7';   // re-pinned at the merge of pressure and the maul into wt/pr14int (2026-11-09), which together move AI v AI again on purpose; with PRESSURE='{"on":false}' MAUL='{"on":false}' this build gives 0b1293c's pin exactly, 1ux7bcz 1gqps57 1pw26gc lm4vs4 q2h33q; with MAUL off alone, pressure's, 1h04hlg 1phgpz9 1ke5vq7 7j2vuk 56loel; with PRESSURE off alone, the maul's, pqq94q 5nbfte pz8xha npkm5g 197j3jh. Pressure's note: re-pinned at pressure (PRESSURE, src/contact.js, 2026-11-09), which changes AI v AI and every match on purpose (the count, the spill, the egg's hops, a knock-on's beat); with PRESSURE='{"on":false}' this build gives the pin before it exactly, 1ux7bcz 1gqps57 1pw26gc lm4vs4 q2h33q. The maul's note: re-pinned at the maul (src/maul.js, 2026-11-09, as reviewed: never in the carrier's own in-goal or with a man from in front of the ball, a ringed tackler let go of a maul in the world, no Tackle into one once called): the CPU calls mauls in AI v AI, the tool's match, the arcade Quick Match, the championship match and the demo, so all five moved; with MAUL='{"on":false}' this build gives the pin before it exactly, 1ux7bcz 1gqps57 1pw26gc lm4vs4 q2h33q. Before that: re-pinned at the real order (src/ratings.js, CLUB_RATED, 2026-11-09): Farnham v Haslemere, the three Farnham matches, 61 v 46 (were 75 v 64); with CLUB_RATED=band this build gives the pin before it exactly, 1ux7bcz 6jcst0 jv4xeq 437myk q2h33q (AI v AI and the demo did not move). Before that: re-pinned at PR #14's club table (src/ratings.js, CLUB_RATED): Haslemere, the three Farnham matches' other side, is 64 (13), was 67 (14); with CLUB_RATED=off this build gives the pin before it exactly, 1ux7bcz 10kl4wv 1nh2ksp jmrs3q q2h33q. Before that: re-pinned at the PR #14 merge for its calmer passing (PASS_FLIGHT: the ball hangs longer and a catcher gets a moment): with PASS_FLIGHT='{"match":1,"kids":1,"grace":[0,0,0],"graceKids":0}' this build gives the old pin exactly, 12rapqh 14qny5b 1dars3e 5k7me2 1amrgpj. Before that: pinned from 2e4829d (GAME=<its index.html> HOME_PRINT=1); this build gives the same
-function fingerprint() {
+const fingerprint = withoutSpace(() => {
   const out = [];
   reseed(31);
   out.push(json(T.simulate(3, 60, 1).map(r => [r.teams, r.score, r.tries, r.steps])));
@@ -61,7 +61,7 @@ function fingerprint() {
   for (let n = 0; n < 60*90; n++) T.update(T.STEP);
   out.push(json([T.M.score, T.M.tries, T.M.ball.x.toFixed(4), T.M.ball.y.toFixed(4)]));
   return out.map(fnv).join(' ');
-}
+});
 {
   const CL = T.calls && T.calls.CALLS, CS = T.chase && T.chase.CHASE, CL0 = !!(CL && CL.on), CS0 = !!(CS && CS.on);   // the possession calls (src/calls.js) and the kick chase (src/chase.js): both off with the knock-ons (20cbcaf predates all three), both off, each alone, then as they were (CALLS= and CHASE= in the harness)
   const feats = (cl, cs) => { if (CL) CL.on = cl; if (CS) CS.on = cs; };
