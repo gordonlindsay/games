@@ -105,10 +105,12 @@ jobs:
       - name: Play a first match by touch and check the saved profile
         working-directory: trylinerugby
         run: NODE_PATH="$RUNNER_TEMP/shots/node_modules" node tools/first-match.mjs
-      - name: Capture and check the current iPhone-size gameplay images
+      - name: Capture and check the current iPhone-size gameplay images, from the iPhone's standalone game
         working-directory: trylinerugby
         run: |
-          NODE_PATH="$RUNNER_TEMP/shots/node_modules" node tools/listing-shots.mjs --only ios-6.9
+          node ../app/scripts/standalone.mjs "$RUNNER_TEMP/standalone"
+          node ../app/scripts/check-standalone.mjs "$RUNNER_TEMP/standalone"
+          SHOTS_GAME="$RUNNER_TEMP/standalone" NODE_PATH="$RUNNER_TEMP/shots/node_modules" node tools/listing-shots.mjs --only ios-6.9
           node tools/listing.mjs
       - uses: actions/upload-artifact@v4
         with:

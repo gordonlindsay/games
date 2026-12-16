@@ -103,7 +103,7 @@ ${body}
 // Apple counts the keyword field in bytes; everything else is in characters.
 export const COPY_LIMITS = {
   'apple.name':30, 'apple.subtitle':30, 'apple.promo':170, 'apple.description':4000, 'apple.keywords':100, 'apple.whatsnew':4000,
-  'apple.iap.name':30, 'apple.iap.description':45, 'apple.review':4000,
+  'apple.iap.name':30, 'apple.iap.description':45, 'apple.iap.review':4000, 'apple.review':4000,
   'google.title':30, 'google.short':80, 'google.full':4000, 'google.iap.name':55, 'google.iap.description':200,
 };
 export const BANNED = [/\bsix\s+nations\b/i, /\bdonat(?:e|es|ed|ing|ion|ions)\b/i, /\bcharit(?:y|ies|able)\b/i, /\bbest\b/i, /\bultimate\b/i];
@@ -131,7 +131,7 @@ export function copyBlocks(md) {
   while ((m = re.exec(md))) out.push({ key:m[1], text:m[2] });
   return out;
 }
-const limitOf = key => COPY_LIMITS[key] ?? COPY_LIMITS[key.split('.').slice(0, 2).join('.')] ?? COPY_LIMITS[key.replace(/\.[^.]+\.(name|description)$/, '.$1')];
+const limitOf = key => COPY_LIMITS[key] ?? COPY_LIMITS[key.split('.').slice(0, 2).join('.')] ?? COPY_LIMITS[key.replace(/\.[^.]+\.(name|description|review)$/, '.$1')];
 // Copy for a build that sells Super Fan: apple.description.fan, apple.review.fan, apple.iap.fan.name and the like. The plain keys are
 // for a build with no partner club agreed (agreed:false everywhere), where the app has no Super Fan and no Add Your Team.
 export const isFanKey = key => /\.fan(?:\.|$)/.test(key);

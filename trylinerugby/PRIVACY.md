@@ -1,8 +1,8 @@
 # Privacy: Tryline Rugby Sevens
 
-Your rugby profile, scores and saved games stay on your device. The game has no account, ads or analytics. When the game checks for rugby results, its host records the internet address used for the request. A grown-up can also choose to email us.
+Your rugby profile, scores and saved games stay on your device. The game has no account, ads or analytics. The iPhone app sends nothing of its own over the internet. On the web, when the game checks for rugby results, its host records the internet address used for the request. A grown-up can also choose to email us.
 
-Last updated 11 December 2026. This covers the app from the App Store, the Android app once it is on Google Play, and the game on the web.
+Last updated 13 December 2026. This covers the app from the App Store, the Android app once it is on Google Play, and the game on the web.
 
 ## What the game keeps
 
@@ -36,9 +36,11 @@ Requests to join the wall arrive by email. Sign Check Ltd checks each one by han
 
 Once loaded, the game plays offline. When it is online it fetches only its own files, from the site it came from, to load and to update itself. The app has its files built in, and updates come through the App Store or Google Play.
 
+The iPhone app uses the game's own team ratings and has no real results or rankings, so it reads neither of the two files below and makes no request of its own. Only buying or restoring an unlock goes online, through the App Store.
+
 The web version also reads one small file, `ratings.json`, when it starts and is online. It holds the national teams' ratings. It comes only from the game's own site, and nothing about the player is sent with the request. Offline, the game uses the last copy kept on the device and sends nothing. If it is missing or looks wrong, the game uses the ratings it already carries. The game never contacts a rankings service or any other third party for ratings.
 
-The web version and the app also read one file of real results, `results.json`, when they start and are online. It holds each club's and country's latest result, its league place and the week's Form. It comes only from the game's own site (in the app, by that site's address, gordonlindsay.github.io), and nothing about the player is sent with the request: no cookies, no account, no device details. GitHub Pages records and stores the IP address used to request the file for security. We do not send your game profile or scores with it. GitHub also logs IP addresses when you visit the game's web pages. Offline, the game uses the last copy kept on the device and sends nothing. If it is missing or looks wrong, the game shows no results. The game never contacts Pitchero, Wikipedia, World Rugby or any other third party for results.
+The web version also reads one file of real results, `results.json`, when it starts and is online. It holds each club's and country's latest result, its league place and the week's Form. It comes only from the game's own site, and nothing about the player is sent with the request: no cookies, no account, no device details. GitHub Pages records and stores the IP address used to request the file for security. We do not send your game profile or scores with it. GitHub also logs IP addresses when you visit the game's web pages. Offline, the game uses the last copy kept on the device and sends nothing. If it is missing or looks wrong, the game shows no results. The game never contacts Pitchero, Wikipedia, World Rugby or any other third party for results.
 
 Its two typefaces come with the game, on the web and in the app. It never loads fonts from Google Fonts or any other site.
 
@@ -56,7 +58,7 @@ Anything that leaves the game or costs money first asks a grown-up to answer a m
 
 ## Your information
 
-Your player profile and game progress stay on your device and in any backup you choose to make. GitHub handles the security logs described above. To remove everything it keeps, delete the app or clear the site's data in your browser. The one exception is a name on a Supporters' Wall, which you asked us to show: email support@signcheck.ai to see or change it, or to take it off the page (earlier versions of the page stay readable, as Supporters' Wall says).
+Your player profile and game progress stay on your device and in any backup you choose to make. GitHub handles the web version's security logs described above. To remove everything it keeps, delete the app or clear the site's data in your browser. The one exception is a name on a Supporters' Wall, which you asked us to show: email support@signcheck.ai to see or change it, or to take it off the page (earlier versions of the page stay readable, as Supporters' Wall says).
 
 ## Contact
 
