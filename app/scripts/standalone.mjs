@@ -2,6 +2,8 @@
 // (trylinerugby/game.js) stays untouched. npm run sync:ios stages it into www and checks it (scripts/check-standalone.mjs).
 // node scripts/standalone.mjs <new-output-directory>
 // node scripts/standalone.mjs --replace <directory>   replaces a staging directory made before (copyWww empties it first)
+// --testers   the same game with the Full Game open, for TestFlight testers only (npm run sync:ios:testers). Never attach it to an
+//             App Store version: App Review must find the locks and the purchase. check-standalone.mjs refuses it without --testers.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -35,8 +37,9 @@ function clubBase(group,line) {
 }
 /* The two halves, for measuring each alone (the full build is both): data rewrites the teams' abilities, removes their
    last-season places and records, and empties the bundled rankings and club ratings; feeds turns the results and
-   rankings requests off and takes the labels that showed a place or a ranking date. */
-export function standalone({ data = true, feeds = true } = {}) {
+   rankings requests off and takes the labels that showed a place or a ranking date. testers opens everything the Full Game has
+   (never Super Fan's import) without writing a purchase to the save, so a later release build locks again. */
+export function standalone({ data = true, feeds = true, testers = false } = {}) {
   let js=fs.readFileSync(path.join(root,'game.js'),'utf8');
   function change(pattern,value) {
     if (!pattern.test(js)) throw Error('Unexpected source layout: '+pattern);
@@ -77,15 +80,16 @@ export function standalone({ data = true, feeds = true } = {}) {
     change(/: c\.league \? c\.league \+ .*?Last Season' : '';/,": myLeagueLine(c);");
     if (js.includes('Last Season')) throw Error('Check remaining historic labels');
   }
+  if (testers) change(/  return f !== 'import' && storeBought\.includes\(STORE_FULL\);/,"  return f !== 'import';   // testers' build: the Full Game is open");
   new vm.Script(js);
   return js;
 }
 if (process.argv[1]===fileURLToPath(import.meta.url)) {
-  const args=process.argv.slice(2), replace=args[0]==='--replace', out=replace ? args[1] : args[0];
-  if (!out || args.length!==(replace ? 2 : 1)) throw Error('Usage: node scripts/standalone.mjs [--replace] <staging-directory>');
+  const testers=process.argv.includes('--testers'), args=process.argv.slice(2).filter(a=>a!=='--testers'), replace=args[0]==='--replace', out=replace ? args[1] : args[0];
+  if (!out || args.length!==(replace ? 2 : 1)) throw Error('Usage: node scripts/standalone.mjs [--testers] [--replace] <staging-directory>');
   if (!replace && fs.existsSync(out)) throw Error('Specify a new staging directory, or --replace one made before');
-  const js=standalone();
+  const js=standalone({testers});
   copyWww(out);
   fs.writeFileSync(path.join(out,'game.js'),js);
-  console.log('Standalone candidate staged in '+out);
+  console.log((testers ? 'TESTERS ONLY, Full Game open: ' : 'Standalone candidate ')+'staged in '+out);
 }
