@@ -213,7 +213,6 @@ body.touch{background:#031630}
  .touch .sheet .pick{min-height:41px}
 }
 
-
 /* Keep the home buttons tappable below the transparent part of the toolbar. */
 .touch #scene:not(.sub) .strip{pointer-events:none}
 .touch #scene:not(.sub) .strip button{pointer-events:auto}
@@ -224,6 +223,36 @@ body.touch{background:#031630}
 @container (max-aspect-ratio: 16/5){
  #scene.duo .ski-seat .ski-tap.flare{right:var(--right);bottom:calc(var(--base) + var(--disc) + 1.8cqh)}
 }
+
+/* Solo motion controls. Keep the four menu choices in their original positions. */
+.touch .tilt-toggle{font-weight:800;min-height:44px;background:#051b39ee;color:#fff4d8;border:1px solid #ffd443;gap:7px;min-width:109px}
+.touch .tilt-toggle .glyph{color:#ffd443;width:23px;height:23px}
+.touch .tilt-toggle[aria-pressed=true]{background:#8ff2ea;color:#04162f;border-color:#c3fffb}
+.touch .tilt-toggle[aria-pressed=true] .glyph{color:inherit}
+.touch .tilt-note{font-size:14px;line-height:1.26;color:#9bece4;margin-top:8px;white-space:normal}
+.touch #scene:not(.sub) .tilt-note{position:absolute;right:max(4vw,env(safe-area-inset-right));bottom:calc(max(6px,env(safe-area-inset-bottom)) + 54px);max-width:43%;width:320px;padding:8px 11px;background:#051b39ec;border-left:3px solid #85f8f2;pointer-events:none}
+.touch .setup>.settings,.touch .sheet .settings{flex-wrap:wrap}
+.touch .sheet>.tilt-note{grid-column:1;align-self:start;margin:0}
+@media(orientation:portrait){
+ .touch #scene:not(.sub) .tilt-note{left:7%;right:7%;width:auto;max-width:none}
+ .touch .strip .tilt-toggle{margin-right:auto}
+ .touch .strip:has(.tilt-toggle) .spacer{display:none}
+ .touch .sheet>.tilt-note{margin-top:8px}
+}
+@media(orientation:portrait) and (max-height:565px){
+ .touch #scene:not(.sub) .tilt-note{top:max(5px,env(safe-area-inset-top));bottom:auto;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .touch #scene.sub:not(.playing) .inner.setup{width:min(86vw,670px)}
+ .touch .setup>.settings{position:static;margin:5px 0 0;gap:6px}
+ .touch .setup>.choices{margin-top:4px}
+ .touch .setup>.tilt-note{font-size:13px;margin:4px 0}
+ .touch .setup>.help{min-height:0}
+ .touch .sheet .settings{gap:4px}
+ .touch .sheet .settings .toggle{font-size:13px;padding:3px 7px;gap:4px;min-width:0}
+ .touch .strip .tilt-toggle{padding:3px 7px}
+}
+
 </style>
 </head>
 <body>
@@ -548,6 +577,10 @@ body.touch{background:#031630}
     background:radial-gradient(circle at 38% 25%,#fff,#bcdffb 48%,#5f91bf);box-shadow:0 2px 4px #010f27c2}
   .ski-stick.pressed{border-color:#ffdc42}
   .ski-stick.pressed .ski-knob{background:radial-gradient(circle at 38% 25%,#fff5b4,#ffda39 48%,#f69429)}
+  .ski-stick.tilt-live{border-color:#85f8f2}
+  .ski-stick.tilt-live .ski-knob{display:grid;place-items:center;background:linear-gradient(#bdfffc,#64e0e0);
+    color:#051a36;text-shadow:none;font-size:clamp(8px,calc(var(--disc)*.116),13px)}
+  .ski-stick.tilt-live .ski-knob::after{content:"TILT"}
   .ski-tap{right:var(--right);bottom:calc(var(--base) + (var(--disc) - var(--btn))*.5);
     width:var(--btn);height:var(--btn);align-content:center;gap:3%;color:#fffaf0;border-color:#ffda4a}
   .ski-tap svg{width:44%;height:auto;color:#ffdc42}
@@ -672,7 +705,7 @@ body.touch{background:#031630}
     if(e.cancelable)e.preventDefault();
     end(e.pointerId,e.type!=='pointerup');
   }
-  function sync({playing,players}) {
+  function sync({playing,players,tilt}) {
     if(!enabled)return;
     if(!playing||!players?.length){clear();return;}
     if(!layer)mount();
@@ -686,6 +719,15 @@ body.touch{background:#031630}
     for(let i=0;i<players.length;i++){
       const p=players[i],s=slots[i];
       const phase=p.ended?'done':p.range?'range':p.c?.night?'night':'ski';
+      const show=!!(tilt&&players.length===1&&!s.motion&&!p.range&&!p.ended);
+      if(show!==s.show){
+        s.show=show;s.stick.classList.toggle('tilt-live',show);
+        if(!s.motion)s.knob.style.transform='';
+      }
+      if(show){
+        const x=tilt.steer,y=tilt.brake-tilt.tuck,k=73/Math.max(1,Math.hypot(x,y));
+        s.knob.style.transform='translate('+(x*k).toFixed(1)+'%,'+(y*k).toFixed(1)+'%)';
+      }
       if(phase===s.phase)continue;
       reset(s);s.phase=phase;
       s.el.style.visibility=phase==='done'?'hidden':'';
@@ -706,6 +748,104 @@ body.touch{background:#031630}
     return out;
   }
   window.TouchSki={enabled,sync,read,clear};
+})();
+
+</script>
+<script>
+// The only samples we keep are this run's neutral position and most recent pose.
+// Access starts on a deliberate tap. No compass heading, storage or network.
+(() => {
+  'use strict';
+  const radians=Math.PI/180;
+  const clip=x=>Math.max(0,Math.min(1,x));
+  const wrap=d=>((d+540)%360)-180;
+  const angle=()=>((window.screen?.orientation?.angle ?? window.orientation ?? 0)%360+360)%360;
+  let enabled=false, pending=false, listening=false, issue='', epoch=0;
+  let orientation=0, started=0, last=-Infinity, pose=null, centre=null, sampleCount=0, since=0;
+  function reset(now) {
+    orientation=angle();
+    started=now;last=-Infinity;pose=centre=null;sampleCount=0;
+  }
+  function stop(){
+    if(listening)window.removeEventListener?.('deviceorientation',sample);
+    listening=false;reset(performance.now());
+  }
+  function off(message=''){
+    ++epoch;enabled=pending=false;issue=message;stop();
+  }
+  async function request(){
+    if(pending||enabled)return enabled;
+    const api=window.DeviceOrientationEvent;
+    if(!api||window.isSecureContext===false){
+      off('Tilt unavailable here. Use the pad or open the link in Safari or Chrome.');
+      return false;
+    }
+    const id=++epoch;
+    pending=true;issue='';
+    try {
+      // Call directly from the button gesture, before any animation frame on iOS.
+      const state=typeof api.requestPermission==='function'?await api.requestPermission():'granted';
+      if(id!==epoch)return false;
+      if(state!=='granted'){off('Motion access is off. Use the left pad to ski.');return false;}
+      enabled=true;pending=false;
+      return true;
+    } catch {
+      if(id===epoch)off('Motion access blocked. Use the left pad to ski.');
+      return false;
+    }
+  }
+  function start(){
+    stop();
+    if(!enabled)return;
+    listening=true;
+    window.addEventListener('deviceorientation',sample,{passive:true});
+  }
+  function sample(e){
+    if(!listening||document.hidden||!Number.isFinite(e.beta)||!Number.isFinite(e.gamma))return;
+    const now=performance.now();
+    if(orientation!==angle()||(pose&&now-last>1800))reset(now);
+    // Project the vertical onto the current screen axes. This avoids swapping
+    // signs as beta/gamma wrap and works whichever end of the phone is up.
+    const b=e.beta*radians,g=e.gamma*radians,a=orientation*radians;
+    const x=Math.cos(b)*Math.sin(g),y=Math.sin(b),z=Math.cos(b)*Math.cos(g);
+    const right=x*Math.cos(a)+y*Math.sin(a),top=y*Math.cos(a)-x*Math.sin(a);
+    const roll=Math.atan2(right,Math.hypot(top,z))/radians;
+    const pitch=Math.atan2(top,z)/radians;
+    if(!pose){pose={roll,pitch};since=now;}
+    else {
+      const blend=1-Math.exp(-Math.max(1,now-last)/34);
+      pose.roll+=(roll-pose.roll)*blend;
+      pose.pitch=wrap(pose.pitch+wrap(pitch-pose.pitch)*blend);
+    }
+    last=now;
+    if(!centre || now-since<600){
+      // Favour the settled grip over the first few samples after the tap.
+      if(!centre)centre={...pose};
+      const k=1/Math.min(8,++sampleCount);
+      centre.roll+=(pose.roll-centre.roll)*k;
+      centre.pitch=wrap(centre.pitch+wrap(pose.pitch-centre.pitch)*k);
+    }
+  }
+  function ready(now){
+    return !!(listening&&centre&&now-since>=600&&now-last<900&&orientation===angle());
+  }
+  function read(){
+    if(!listening||document.hidden)return null;
+    const now=performance.now();
+    if(orientation!==angle())reset(now);
+    if((!pose&&now-started>2100)||(pose&&now-last>2600)){
+      off('No motion signal. Use the left pad.');
+      return null;
+    }
+    if(!ready(now))return null;
+    const turn=pose.roll-centre.roll,forward=wrap(centre.pitch-pose.pitch);
+    // Quiet centre for hand tremor. Full turn at 18 degrees, tuck at 17.
+    return {steer:Math.sign(turn)*clip((Math.abs(turn)-2.5)/15.5),
+            tuck:clip((forward-5)/12),brake:clip((-forward-7)/14)};
+  }
+  window.SkiTilt={request,off,start,stop,read,
+    get enabled(){return enabled;},get pending(){return pending;},
+    get issue(){return issue;},get ready(){return ready(performance.now());}};
 })();
 
 </script>
@@ -3448,6 +3588,17 @@ window.fallbackView = function fallbackView(canvas,c) {
      g.restore();
    }
    if(split)rect(W-2,0,4,H,ink);
+   const tilting=phone&&!split&&window.SkiTilt?.enabled;
+   if(phone&&!split&&!players[0].range&&!players[0].ended){
+     const centring=tilting&&!SkiTilt.ready;
+     const lost=SkiTilt.issue&&players[0].time<3&&!countdown;
+     if(centring||lost||tilting&&countdown){
+       const hint=centring?'Hold still to centre':lost?'Use the left pad to steer':'Tilt to steer  ·  Tip forward to tuck';
+       const width=Math.min(W*.87,455);
+       plaque(W/2-width*.5+2,H*.55,width,42);
+       label(hint,W/2,H*.55+21,22,centring?gold:teal,'center',width-18,true);
+     }
+   }
    if(countdown>0||players.every(p=>p.time<.82&&!p.ended&&!p.range)){
       const mid=W*players.length*.5, c=players[0].c;
       const msg=countdown>0?String(Math.ceil(countdown)):'GO!';
@@ -3464,7 +3615,7 @@ window.fallbackView = function fallbackView(canvas,c) {
         for(const p of players){
            const key=keys(p.index);
            const action=phone?(c.targets?'Tap the targets':'Drag the left pad to steer'):c.night?(p.level===0?'Auto flare at 6 m':key.fire+' to fire'):c.targets?key.fire+' to throw':key.jump+' to jump';
-           const s=(split?'P'+(p.index+1)+'   ·   ':'')+key.device+'   ·   '+action;
+           const s=tilting?(c.targets?'Tap the targets':'Tap Jump to clear logs'):(split?'P'+(p.index+1)+'   ·   ':'')+key.device+'   ·   '+action;
            const x=W*(p.index+.5);
            plaque(x-158,y+68,320,32);label(s,x,y+85,17,p.index?teal:gold,'center',300);
         }
@@ -3826,6 +3977,7 @@ window.fallbackView = function fallbackView(canvas,c) {
 (() => {
  const mobile=()=>!!window.TouchSki?.enabled;
  const icons={
+    tilt:'<g transform="rotate(-18 12 12)"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M17.5 11v2"/></g><path d="m2 5 2-3 3 2m10 16 3 2 2-3"/>',
     solo:'<circle cx="12" cy="6.6" r="4"/><path d="M4 21v-2a8 6 0 0116 0v2z"/>',
     duo:'<circle cx="9" cy="7" r="3.8"/><path d="M2 21v-2a7 6 0 0114 0v2zM16 4a3.6 3.6 0 010 7m2 3q4 1 4 6"/>',
     pad:'<path d="M6 6c-3 0-4 4-5 11 0 3 3 3 6-1h10c3 4 6 4 6 1-1-7-2-11-5-11zM7 9v4m-2-2h4m6 1h.1m2.9-2h.1"/>',
@@ -3850,15 +4002,26 @@ window.fallbackView = function fallbackView(canvas,c) {
  </svg>`;
  const location=`<div class="place"><span class="flag"></span>Passo Tonale · Italia</div>`;
  const pick=(id,icon,title,desc='')=>`<button class="pick" data-id="${id}">${paint}${glyph(icon)}<span><b>${title}</b>${desc?' <span class="desc">'+desc+'</span>':''}</span>${glyph('arrow','chev')}</button>`;
+ const tilting=s=>mobile()&&s.n===1&&SkiTilt.enabled;
+ function tiltButton(s){
+   if(!mobile()||(s.page!=='home'&&s.n!==1))return '';
+   return `<button class="toggle tilt-toggle" data-id="tilt" aria-pressed="${SkiTilt.enabled}">${glyph('tilt')}${SkiTilt.pending?'Allow motion…':SkiTilt.enabled?'Tilt on':'Use tilt'}</button>`;
+ }
+ function motionNote(s){
+   if(!mobile()||(s.page!=='home'&&s.n!==1))return '';
+   const note=SkiTilt.issue||(SkiTilt.enabled?(s.page==='pause'?'Resume to re-centre the phone.':'Solo · Hold still at the start. Tilt to turn and tip forward to tuck.'):'');
+   return note?`<div role="status" class="tilt-note">${note}</div>`:'';
+ }
  const strip=(s,home=false)=>`<div class="strip">${home?(Input.pads()?
  '<span class="keys"><kbd>↑</kbd><kbd>↓</kbd> &nbsp;Choose</span><span class="keys"><kbd>× / A</kbd> &nbsp;Select</span>':
  '<span class="keys"><kbd>↑</kbd><kbd>↓</kbd> &nbsp;Choose</span><span class="keys"><kbd>Enter</kbd> &nbsp;Select</span>'):
  '<button class="link" data-id="back">'+glyph('back')+'Back</button>'}
  <span class="spacer"></span>${Input.pads()?'<span class="keys">'+glyph('pad')+' '+Input.pads()+' connected</span>':''}
- <button class="tool" aria-label="${s.muted?'Unmute':'Mute'}" data-id="sound">${glyph(s.muted?'muted':'sound')}</button>
+ ${home?tiltButton(s):''}<button class="tool" aria-label="${s.muted?'Unmute':'Mute'}" data-id="sound">${glyph(s.muted?'muted':'sound')}</button>
  ${document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen?'<button aria-label="Full screen" class="tool" data-id="full">'+glyph('full')+'</button>':''}</div>`;
  const inputName={auto:'Auto',keyboard:'Keyboard',pad:'Controller'};
  function route(s){
+   if(tilting(s))return 'Tilt + touch';
    if(mobile()&&!Input.pads())return 'Touch controls';
    let assigned=s.n===1?Input.label(0):'P1 · '+Input.label(0)+' &nbsp; / &nbsp; P2 · '+Input.label(1);
    return assigned+(s.layout==='pad'&&!Input.pads()?' &nbsp; · &nbsp; Press a button on your controller':'');
@@ -3871,7 +4034,7 @@ window.fallbackView = function fallbackView(canvas,c) {
    switch(s.page){
     case 'home':return `<div class="home">${location}<div class="choices">
       ${mobile()?pick('quick','play','Quick ski'):''}${pick('solo','solo',mobile()?'Choose event':'Single player')}${pick('duo','duo','Two players')}${pick('help','pad','Controls')}
-      </div></div>${strip(s,true)}`;
+      </div></div>${motionNote(s)}${strip(s,true)}`;
     case 'events':return `<div class="inner">${location}<h1>Pick a run</h1><div class="choices">
       ${pick('race','race','Downhill dash','Slalom · 32 gates against the clock.')}
       ${pick('targets','targets','Snowball blitz','Biathlon · Ski to three timed shooting ranges.')}
@@ -3881,6 +4044,8 @@ window.fallbackView = function fallbackView(canvas,c) {
       <div class="hint">${s.n===2?'Split screen':'Single player'} &nbsp; / &nbsp; ${route(s)}</div></div>${strip(s)}`;
     case 'setup':return setup(s);
     case 'help':if(mobile()&&!Input.pads())return `<div class="inner touch-intro">${location}<h1>Touch controls</h1>
+     <p><b>Solo tilt</b> · Tap Use tilt and allow motion. Hold the phone steady for the countdown. Lower the left or right edge to turn.</p>
+     <p><b>Tip forward</b> to tuck. Lift the top edge to brake. Pause and resume to set a new centre.</p>
      <p><b>Steer</b> with your left thumb on the round pad. Slide up to tuck and go faster, down to slow down.</p>
      <p><b>Jump</b> over logs with your right thumb. Take yellow ramps for a boost.</p>
      <p><b>Snowball Blitz</b> stops at each range. Tap the targets to throw.</p>
@@ -3908,7 +4073,7 @@ window.fallbackView = function fallbackView(canvas,c) {
       <div class="settings"><button class="toggle" data-id="cancel">Cancel</button><button class="toggle" data-id="default">Restore defaults</button></div></div>`;
     case 'pause':return `<div class="sheet">${location}<h1>Paused</h1><div class="hint">${s.reason?s.reason+'<br>':''}${route(s)} · Changing difficulty restarts the run.</div>
        <div class="choices">${pick('resume','play','Resume')}${pick('restart','retry','Restart run')}${pick('setup','retry','Change difficulty')}${pick('events','race','Pick another run')}${pick('home','exit','Main menu')}</div>
-       <div class="settings">${control(s)}<button class="toggle" data-id="sound">${glyph(s.muted?'muted':'sound')} Sound ${s.muted?'off':'on'}</button></div></div>`;
+       <div class="settings">${tiltButton(s)}${control(s)}<button class="toggle" data-id="sound">${glyph(s.muted?'muted':'sound')} Sound ${s.muted?'off':'on'}</button></div>${motionNote(s)}</div>`;
     case 'result':return results(s);
     default:return '';
    }
@@ -3929,7 +4094,7 @@ window.fallbackView = function fallbackView(canvas,c) {
      const rules=mode==='race'?`${Run.gates[l]*2} m gates · ${s.n===1?'Target '+Run.parTimes[l]+' seconds':'Same top speed for both skiers'}`:
        mode==='targets'?`${l?'Moving':'Still'} targets · ${seconds}, ${seconds-1} and ${seconds-2} seconds`:
        ['Big head start · Flares fire automatically in danger','30 m head start · Fire flares manually','25 m head start · Faster pursuit','21 m head start · Snowy closes fastest'][l];
-     const use=mobile()&&!Input.pads()?'Touch':Input.label(i),button=use==='Arrows'?'/':use.startsWith('Pad')?'Square / X':use.includes('Pad')?'F or Square / X':'F or click';
+     const use=tilting(s)?'Tilt':mobile()&&!Input.pads()?'Touch':Input.label(i),button=use==='Arrows'?'/':use.startsWith('Pad')?'Square / X':use.includes('Pad')?'F or Square / X':'F or click';
      const key=mobile()?(mode==='race'?'':mode==='chase'?'Tap Flare':'Tap targets'):mode==='race'?'':(mode==='chase'?'Fire':'Throw')+' · '+button;
      return `<div class="skier-option" style="--p:${i?'#75f2eb':'#ffda55'}">
         <div class="skier-name">${s.n===1?'Solo':'Player '+(i+1)} &nbsp; / &nbsp; ${use} <span style="float:right">${key}</span></div>
@@ -3937,11 +4102,11 @@ window.fallbackView = function fallbackView(canvas,c) {
         <div class="hint">${rules}</div>
      </div>`;
    }).join('');
-   return `<div class="inner setup">${location}<h1>${events[mode]}</h1><div class="help">${mobile()?({race:'Drag to steer. Pass between the flags to avoid a 2 second penalty.',targets:'Tap each target to throw. Hit five at each stop.',chase:'Dodge the snowballs. Collect lanterns and tap Flare to push Snowy back.'})[mode]:intro[mode]}</div>
+   return `<div class="inner setup">${location}<h1>${events[mode]}</h1><div class="help">${mobile()?({race:'Pass between the flags to avoid a 2 second penalty.',targets:'Tap each target to throw. Hit five at each stop.',chase:'Dodge the snowballs. Collect lanterns and tap Flare to push Snowy back.'})[mode]:intro[mode]}</div>
       ${racers}
       <div class="choices">${pick('start','play','Start run')}</div>
-      <div class="settings">${control(s)}<button class="link" data-id="help">Controls</button></div>
-      <div class="hint">${mobile()?'Drag the left pad to steer. Tap Jump to clear logs.':!Input.pads()&&s.layout==='pad'?'No controller detected. Press a controller button to connect.':'Use ↑ ↓ to choose a setting and ← → to change it.'}</div>
+      <div class="settings">${tiltButton(s)}${control(s)}<button class="link" data-id="help">Controls</button></div>
+      ${motionNote(s)||`<div class="hint">${mobile()?'Drag the left pad to steer. Tap Jump to clear logs.':!Input.pads()&&s.layout==='pad'?'No controller detected. Press a controller button to connect.':'Use ↑ ↓ to choose a setting and ← → to change it.'}</div>`}
       </div>${strip(s)}`;
  }
  function results(s){
@@ -4019,6 +4184,8 @@ window.fallbackView = function fallbackView(canvas,c) {
     const inGame=['play','pause','result'].includes(name);
     const running=name==='play';
     TouchSki.clear();
+    if(running&&phone&&s.n===1&&SkiTilt.enabled)SkiTilt.start();
+    else SkiTilt.stop();
     root.classList.toggle('playing',inGame);
     root.classList.toggle('duo',s.n===2);
     if(phone&&running)resize();
@@ -4093,7 +4260,7 @@ window.fallbackView = function fallbackView(canvas,c) {
     else if(s.page==='play')pause();
  }
  function action(key,dir=1){
-    if(loading)return;
+    if(loading||SkiTilt.pending)return;
     audio.unlock();
     if(key!=='sound')fx('select');
     if(/^(level|assist)[01]$/.test(key)){
@@ -4103,6 +4270,18 @@ window.fallbackView = function fallbackView(canvas,c) {
       setPage('setup',key);return;
     }
     switch(key){
+     case 'tilt':{
+       if(!phone||(s.page!=='home'&&s.n!==1))break;
+       const current=s.page;
+       if(SkiTilt.enabled){
+         SkiTilt.off();setPage(current,'tilt');
+       }else{
+         const permission=SkiTilt.request();
+         if(SkiTilt.pending)setPage(current,'tilt');
+         permission.then(()=>{if(s.page===current)setPage(current,'tilt');});
+       }
+       break;
+     }
      case 'quick':s.n=1;Input.configure(1,s.layout);begin('race');break;
      case 'solo':case 'duo':
       s.n=key==='solo'?1:2;Input.configure(s.n,s.layout);setPage('events',s.mode);break;
@@ -4179,7 +4358,7 @@ window.fallbackView = function fallbackView(canvas,c) {
    if(!s.players.every(p=>p.range))view.draw(s.players,t);
    Hud.draw(ctx,s.players,countdown,t,view.mirror);
  }
- function tick(dt){
+ function tick(dt,tilt){
     const commands=Input.menu();
     if(commands.includes('pause')||commands.includes('back')){pause();return;}
     t+=dt;
@@ -4192,7 +4371,13 @@ window.fallbackView = function fallbackView(canvas,c) {
       const steps=Math.max(1,Math.ceil(dt*120));
       for(const p of s.players){
         if(p.ended){p.endAge=(p.endAge||0)+dt;continue;}
-        const input={...Input.read(p.index),...TouchSki.read(p.index)};
+        const input={...Input.read(p.index)};
+        // A held key, stick, mouse or thumb always wins over a sensor.
+        if(tilt&&!p.range){
+          if(!input.steer)input.steer=tilt.steer;
+          if(!input.tuck&&!input.brake){input.tuck=tilt.tuck;input.brake=tilt.brake;}
+        }
+        Object.assign(input,TouchSki.read(p.index));
         for(let j=0;j<steps;j++){
           const atRange=!!p.range;
           Run.step(p,input,dt/steps,fx);
@@ -4218,7 +4403,9 @@ window.fallbackView = function fallbackView(canvas,c) {
  function frame(now){
     const dt=Math.max(0,Math.min((now-last)/1000,.10));last=now;
     for(let i=0;i<2;i++)Input.setRange(i,s.page==='play'&&!countdown&&!!s.players[i]?.range);
-    TouchSki.sync({playing:s.page==='play'&&!loading&&countdown<=0,players:s.players,layout:s.layout});
+    const solo=s.page==='play'&&s.n===1&&phone&&!loading&&!s.players[0]?.ended;
+    const tilt=solo&&SkiTilt.enabled?SkiTilt.read():null;
+    TouchSki.sync({playing:s.page==='play'&&!loading&&countdown<=0,players:s.players,tilt});
     Input.update(now/1000);
     if(Input.pads()!==padCount){
       padCount=Input.pads();
@@ -4228,7 +4415,7 @@ window.fallbackView = function fallbackView(canvas,c) {
       }
     }
     if(!loading&&!document.hidden){
-      if(s.page==='play')tick(dt);
+      if(s.page==='play')tick(dt,tilt);
       else{
         menuKeys(Input.menu());
         if(!snow.hidden&&motion)snowDrift(now/1000);
