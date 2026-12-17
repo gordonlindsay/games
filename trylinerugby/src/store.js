@@ -35,10 +35,12 @@ const STORE_FAN_HAS = [...STORE_FULL_HAS, 'import'];   // Super Fan: everything 
    with both, so it can never go out without its stated, agreed share. A club the game does not have yet is appended to CLUBS
    (data.js) first. crest is null, or the club's crest as an image inside the game (crests/<key>.png, .webp or .svg), set only once the
    club has supplied it with its written permission: the Super Fan's shield in My Team's box then shows it in place of the kit colours (once agreed is true too), and
-   tools/build.mjs puts the file in the game's shell (offline, and in the app). tools/listing.mjs reads this list as plain data: keep it
+   tools/build.mjs puts the file in the game's shell (offline, and in the app). third is optional: the club's third colour, a hex, for its
+   Super Fan home (storeTheme, src/ui-store.js) where its side in data.js has none of its own, so the shirt in a match stays as it is
+   (Farnham's crest yellow, #f9e606; its hoops black and white). tools/listing.mjs reads this list as plain data: keep it
    literals only. */
 const FAN_CLUBS = [
-  { key:'farnham', name:'Farnham RUFC', product:'tryline.fan.farnham', share:50, agreed:false, team:'FAR', crest:null },
+  { key:'farnham', name:'Farnham RUFC', product:'tryline.fan.farnham', share:50, agreed:false, team:'FAR', crest:null, third:'#f9e606' },
 ];
 const STORE_LINKS = {                      // each opens outside the game, and only after the grown-up check
   privacy:'https://gordonlindsay.github.io/games/trylinerugby/privacy.html',
