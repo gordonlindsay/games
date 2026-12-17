@@ -20,7 +20,12 @@ const words = k => N.LIST[k].split(' ').map(N.ROT);
   ok(words('code').every(w => w.length === 3), 'the short names\' list is three letters each');
   ok(words('stem').length + words('exact').length >= 60 && words('stem').length + words('exact').length <= 100, `a light list: ${words('stem').length + words('exact').length} words (60 to 100)`);
   ok([...N.ALLOW].every(w => !all.includes(w)), 'nothing allowed is also listed');
-  const game = read('game.js').toLowerCase();
+  // Encoded PCM is binary. Keep captions, keys and all executable text in the scan.
+  const game = read('game.js').replace(/^const BOOTH_PCM = (.*);$/m, (_, json) => {
+    const clips = JSON.parse(json);
+    if (!Object.values(clips).every(v => /^[A-Za-z0-9+/]+={0,2}$/.test(v))) throw Error('Unexpected PCM data');
+    return JSON.stringify(Object.keys(clips));
+  }).toLowerCase();
   const plain = [...words('stem'), ...words('exact')].filter(w => w.length > 3 && new RegExp('\\b' + w + '\\b').test(game));
   ok(!plain.length, `game.js holds no entry as a plain word${plain.length ? ': ' + plain.length + ' found' : ''}`);
 }
