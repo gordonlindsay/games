@@ -802,7 +802,7 @@ function settle(pick) {
   const demoIds = new Set();   // the home screen's demo (exitMatch starts it): a men's match, so never Canada or the USA
   for (let i = 0; i < 400; i++) { D.exitMatch(); demoIds.add(T.M.nat[0].id); demoIds.add(T.M.nat[1].id); }
   ok(T.M.demo && !demoIds.has('CDN') && !demoIds.has('USA') && X.natList('men').some(t => demoIds.has(t.id)) && X.CLUBS.some(t => demoIds.has(t.id)), `the demo is a men's match: nations and clubs, never Canada or the USA (${demoIds.size} sides in 400 demos)`);
-  // a profile that decides the category (Settings' Age Group | Gender, src/profile.js) plays it with no switch on the screen: the names and
+  // a profile that decides the category (an age group and a player made, src/profile.js) plays it with no switch on the screen: the names and
   // the cat as the switch would give them; 2 Players keeps its switch, and its category
   const F11 = T.profile;
   F11.set({ age:'adult', gender:'female', look:null }); s.cat = 'men'; X.setChamp(null); D.openTeams('champ');
