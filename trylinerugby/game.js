@@ -2004,9 +2004,10 @@ function coachMark(id) { if (!tipSeen(id)) { settings.tips.push(id); save(); } }
 /* =========================================================
    Store: the one-off unlocks, who has them, and the adapter to the app stores.
 
-   Free: Quick Match, Skill Games, Kids, Easy and Normal, How to Play, Two Player (no home button), the Locker and My Team. Full Game
-   (tryline.full) adds Career, Championship and International modes, Create Team, Hard and playing the Legends sides (unlocked by Gold medals on every tier). Super Fan of a partner club (tryline.fan.<key>, one product a club) is the Full
-   Game and Add Your Team (the import), and marks the player as that club's Super Fan: My Team's box (when the club is My Team) in its colours with the Super Fan badge,
+   Free: Quick Match, Skill Games, Kids, Easy and Normal, How to Play, Two Player (no home button), the Locker, My Team and a career's
+   first season (storeSeasonFree). Full Game (tryline.full) adds the rest of Career, Championship and International modes, Create Team, Hard,
+   playing the Legends sides (unlocked by Gold medals on every tier) and, once it is on sale (STORE_IMPORT), Add Your Team (the import).
+   Super Fan of a partner club (tryline.fan.<key>, one product a club) is the Full Game, and marks the player as that club's Super Fan: My Team's box (when the club is My Team) in its colours with the Super Fan badge,
    a gold Super Fan trophy in the Locker and the Trophy Cabinet (src/locker.js), and the club offered first in Career and Championship.
    No subscriptions, no ads, no accounts, no server: a purchase is kept on this device in the save's own field (store), and Restore
    Purchases reads it back from the App Store or Google Play.
@@ -2029,8 +2030,11 @@ function coachMark(id) { if (!tipSeen(id)) { settings.tips.push(id); save(); } }
    ========================================================= */
 const STORE_WEB_TIER = 'full';             // the web build: 'full' now, 'free' at launch (trylinerugby/store/README.md)
 const STORE_FULL = 'tryline.full';         // Full Game, £1.99; Super Fan, £3.99 (prices live in App Store Connect and Play Console)
-const STORE_FULL_HAS = ['champ', 'career', 'create', 'hard', 'legends', 'teams'];   // legends: a Legends side unlocked in the Locker is played with the Full Game (src/locker.js); won on any tier. teams: every side in Quick Match (storeTeamFree)
-const STORE_FAN_HAS = [...STORE_FULL_HAS, 'import'];   // Super Fan: everything in the Full Game, and Import
+const STORE_FULL_HAS = ['champ', 'career', 'create', 'hard', 'legends', 'teams', 'import'];   // legends: a Legends side unlocked in the Locker is played with the Full Game (src/locker.js); won on any tier. teams: every side in Quick Match (storeTeamFree)
+/* Add Your Team (the import) is the Full Game's (the owner, 2026-12-17; Super Fan's alone before, so a supporter of a club with no
+   partnership had to buy another club's). false keeps it out of the app altogether, bought or not, and out of the Unlock card: it stays
+   false until Pitchero's terms are settled and the privacy answers are updated (store-listing/LAUNCH_CHECKLIST.md). The web on 'full' has it either way. */
+const STORE_IMPORT = false;
 /* Partner clubs. key names the product (tryline.fan.<key>), so Apple's and Google's sales reports count each club's unlocks with
    nothing collected by us. name is how the game names the club; team is its side in data.js, for the badge's kit and the side
    offered first. share is the club's percentage of what we receive for each Super Fan unlock (the proceeds, after the store's
@@ -2054,6 +2058,7 @@ const STORE_CREST = /^crests\/[a-z0-9-]{1,32}\.(?:png|webp|svg)$/;   // a crest 
 const STORE_ID = /^tryline\.(?:full|fan\.[a-z0-9]{1,24})$/;   // a product id the save may keep: one from a club since dropped stays bought
 let storeNativeHook = null;                // the tests' stand-in for nativeOn (src/native.js)
 let storeTierHook = null;                  // the tests' stand-in for STORE_WEB_TIER
+let storeImportHook = null;                // the tests' stand-in for STORE_IMPORT
 let storeUse = null;                       // the tests' backend, in place of the app's or the stub
 let storePrices = {};                      // product id: its price as the store writes it (£1.99), once the store has said
 let storeAsked = false;                    // the store has answered a price request, or failed to, since the start
@@ -2094,12 +2099,18 @@ function storeFanOwned() {
 }
 const storeCrest = c => (c && typeof c.crest === 'string' && STORE_CREST.test(c.crest) ? c.crest : null);
 const storeAnyFan = () => storeNative() && storeBought.some(id => id.startsWith('tryline.fan.'));   // any Super Fan unlock, a club since dropped from FAN_CLUBS included, still unlocks
+const storeImportOn = () => (storeImportHook != null ? !!storeImportHook : STORE_IMPORT);
 function storeHas(f) {
-  if (!STORE_FAN_HAS.includes(f)) return true;           // the free tier
+  if (!STORE_FULL_HAS.includes(f)) return true;          // the free tier
   if (!storeNative()) return storeTier() !== 'free';     // the web: the tier alone
-  if (storeAnyFan()) return true;
-  return f !== 'import' && storeBought.includes(STORE_FULL);
+  if (f === 'import' && !storeImportOn()) return false;  // not in the app yet, whatever is bought
+  return storeAnyFan() || storeBought.includes(STORE_FULL);
 }
+/* ---------- the free first season (the owner, 2026-12-17) ----------
+   A career's first season, its league's five rounds and the screen that ends it, is played on every tier: a new player, and a career still
+   in year 1's league. Continue on that screen is the Full Game's (careerOn, src/ui-career.js), and so is everything after it; the career
+   stays saved, only locked. Start New Career gives another first season, as often as he likes. */
+const storeSeasonFree = () => typeof career === 'undefined' || !career || (career.year === 1 && career.phase === 'league');
 /* ---------- the free tier's teams (the owner, 2026-12-09) ----------
    Quick Match on the free tier plays, on both sides: your own club (My Team's, myClubTeam), every other club in its league, and the
    category's twelve nations. With no club picked, England's top league (the Premiership) stands in for your club's. Everything else
@@ -2145,14 +2156,15 @@ const storeShareLine = c => 'Supports ' + c.name + ': ' + c.share + '% of what w
 /* What can be bought, in the app: for a locked feature, what unlocks it; for the Grown-Ups panel (f null), all not yet owned.
    A Super Fan club is offered only once its share is set and agreed. */
 function storeOffers(f) {
-  if (!storeNative()) return [];
+  if (!storeNative() || (f === 'import' && !storeImportOn())) return [];
   const out = [], fan = storeAnyFan();
   if (!fan && !storeBought.includes(STORE_FULL) && (f == null || STORE_FULL_HAS.includes(f))) out.push({ id:STORE_FULL, kind:'full' });
   for (const c of FAN_CLUBS) if (storeShareOk(c) && storeTeamOf(c) && !storeBought.includes(c.product) && (f == null || !storeHas(f))) out.push({ id:c.product, kind:'fan', club:c });
   return out;
 }
-/* A locked control is shown only where something unlocks it: in the app, Add Your Team stays away until a Super Fan club is on sale. */
-const storeOffered = f => storeHas(f) || !storeNative() || storeOffers(f).length > 0;
+/* A locked control is shown only where something unlocks it: Add Your Team stays away from the app, and from the free web that points to
+   it, until it is on sale (STORE_IMPORT). */
+const storeOffered = f => (f === 'import' && storeLive() && !storeImportOn() ? false : storeHas(f) || !storeNative() || storeOffers(f).length > 0);
 
 /* ---------- the Supporters' Wall ----------
    The name as the grown-up typed it, on one line and 40 characters at most, and the email it goes in: to STORE_MAIL, with the club in
@@ -16196,11 +16208,11 @@ function importOthers(t) {
   return five;
 }
 /* Add Your Team on the team screen (an entry of My Clubs' My League, pickLadder in src/ui-menus.js) and on the home: while there is room for a
-   team, and kept with four made while a league is saved, as the way to refresh it or remove it. In the app it waits until a Super Fan club is
-   on sale (storeOffered). */
+   team, and kept with four made while a league is saved, as the way to refresh it or remove it. In the app it waits until it is on
+   sale (STORE_IMPORT, storeOffered). */
 const importShown = () => (custom.length < MAX_CUSTOM || !!importLeague) && storeOffered('import');
 /* The home's Add Your Team, at the top beside My Team: shown where the team screen's entry is (room for a team, or a league to
-   refresh or remove, and in the app only once a Super Fan club is on sale), with its lock while Import is locked. */
+   refresh or remove, and in the app only once it is on sale), with its lock while Import is locked. */
 function importHome() {
   const b = $('b-import'), on = importShown();
   if (b.hidden === on) b.hidden = !on;
@@ -16228,7 +16240,7 @@ function importFocus() {
 }
 DEFAULT_FOCUS['m-import'] = () => importFocusEl(true);
 function importOpen() {
-  if (!storeGate('import', importOpen)) return;            // Import comes with Super Fan (src/store.js); a league already saved stays
+  if (!storeGate('import', importOpen)) return;            // Add Your Team is in the Full Game (src/store.js); a league already saved stays
   importUi = { step:importHttp() ? 'link' : 'web', data:null, draft:null, pick:false, err:'', armed:false, token:importUi.token + 1, from:$('s-home').hidden ? 'teams' : 'home', club:null, sides:0 };
   $('im-url').value = '';
   importRender();
@@ -16709,8 +16721,8 @@ window.addEventListener('keydown', e => {                  // while the card is 
      with the request written out (storeWallMail, src/store.js). The game sends nothing and keeps no name.
    ========================================================= */
 const STORE_NAMES = { champ:'Championship', career:'Career', create:'Create Team', hard:'Professional and International', import:'Add Your Team', legends:'Legends', teams:'All Teams' };
-const STORE_LINE = { full:'Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams', fan:'Full Game · Add Your Team · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
-const storeLineFull = () => STORE_LINE.full.split(' · ').map(x => (x.split(' ').length <= 2 ? x.split(' ').join('\u00a0') : x)).join(' · ');   // a short item kept on one line (All Teams, never All at a line's end)
+const STORE_LINE = { full:'Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams', fan:'Full Game · Club Colours · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
+const storeLineFull = () => (STORE_LINE.full + (storeImportOn() ? ' · ' + STORE_NAMES.import : '')).split(' · ').map(x => (x.split(' ').length <= 2 ? x.split(' ').join('\u00a0') : x)).join(' · ');   // a short item kept on one line (All Teams, never All at a line's end)
 const STORE_MSG = {
   pending:'Waiting for a grown-up to approve it.',
   failed:'The purchase did not go through.',
@@ -16720,13 +16732,14 @@ const STORE_MSG = {
   same:'Purchases are up to date.',
   kids:'Minis level is back to the start.',
   easy:'Difficulty is now Juniors.',
+  season:'Your career is saved.',           // the free first season over (careerOn, src/ui-career.js)
 };
 let storeUi = { mode:'grown', feature:null, then:null, busy:false, msg:'', token:0, back:null };
 
 /* ---------- locks ---------- */
-function storeMark(el, f) {                // a lock on a control while its feature is locked; nothing at all while the store is not live
+function storeMark(el, f, free = false) {  // a lock on a control while its feature is locked; nothing at all while the store is not live. free: open for now on every tier (a career's first season)
   if (!el || !el.classList) return;
-  const lock = storeLive() && !storeHas(f);
+  const lock = storeLive() && !storeHas(f) && !free;
   if (el.classList.contains('locked') === lock) return;
   el.classList.toggle('locked', lock);
   if (lock) el.setAttribute('aria-describedby', 'st-locked');   // read out as Locked (#st-locked)
@@ -16747,7 +16760,7 @@ function storeRender() {
   g.hidden = !live; set.classList.toggle('grown', live);    // Settings: Sound | Match Help | Grown-Ups in thirds
   const ready = live && kidsReady();                        // a dot on Grown-Ups when Move Up to Easy is waiting there (and on the Team and Settings tile: homeSetNote, src/ui-menus.js); touched only when it changes
   if (g.classList.contains('note') !== ready) { g.classList.toggle('note', ready); g.setAttribute('aria-label', ready ? 'Grown-Ups, a suggestion waiting' : 'Grown-Ups'); }
-  storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career'); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');
+  storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career', storeSeasonFree()); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');
   const seg = [...document.querySelectorAll('.seg[data-key]')].find(g => g.dataset.key === 'diff');
   if (seg) for (const b of [...seg.children].slice(3)) storeMark(b, 'hard');
   if (!storeHas('hard')) {
@@ -16844,6 +16857,7 @@ function storeRefresh(granted) {
   if (!$('s-home').hidden) renderHome();
   if (!$('s-teams').hidden) renderTeams();
   if (!$('s-join').hidden) renderJoin();
+  if (!$('s-career-end').hidden) storeMark($('ce-go'), 'career');   // Continue after the free first season: its lock goes as the unlock arrives
   if ($('m-store').hidden) return;
   if (storeUi.unpriced && storePrices[storeUi.unpriced]) { storeUi.unpriced = null; storeUi.msg = ''; }   // the store answered after all: its out-of-reach message goes
   if (granted && !storeUi.busy) {
@@ -16856,7 +16870,7 @@ function storeRefresh(granted) {
 /* ---------- the card: Unlock (from a locked control) or Grown-Ups (from the home) ---------- */
 function storeOpen(o) {
   const act = typeof document !== 'undefined' ? document.activeElement : null;
-  storeUi = { mode:o.mode, feature:o.feature || null, then:o.then || null, busy:false, msg:'', token:storeUi.token + 1, back:act || null };
+  storeUi = { mode:o.mode, feature:o.feature || null, then:o.then || null, busy:false, msg:o.msg || '', token:storeUi.token + 1, back:act || null };
   if (storeNative() && storeOffers(null).some(x => !storePrices[x.id])) storePricesLoad();   // a price the store has not given yet (offline at start)
   $('m-store').hidden = false;
   storeCardRender();
@@ -16896,7 +16910,7 @@ function storeCardRender() {
   for (const b of $('st-have').querySelectorAll('[data-wall]')) { b.disabled = u.busy; b.addEventListener('click', () => storeWallAsk(b.dataset.wall)); }
   const link = storeAppLink();
   $('st-offers').innerHTML = app ? storeOffers(grown ? null : u.feature).map(o => storeOfferHtml(o, u.busy)).join('')
-    : link ? `<button class="btn primary" id="st-app">Get the App${u.feature === 'import' ? '' : `<small class="hsub">${storeLineFull()}</small>`}</button>` : '';   // Add Your Team is the Super Fan's, not the Full Game's
+    : link ? `<button class="btn primary" id="st-app">Get the App<small class="hsub">${storeLineFull()}</small></button>` : '';
   for (const b of $('st-offers').querySelectorAll('[data-buy]')) b.addEventListener('click', () => storeBuyAsk(b.dataset.buy));
   const ga = $('st-offers').querySelector ? $('st-offers').querySelector('#st-app') : null;
   if (ga) ga.addEventListener('click', () => storeLeave(link));
@@ -16908,7 +16922,7 @@ function storeCardRender() {
   $('st-easy').hidden = !kidsEasy; $('st-links').classList.toggle('four', kidsReset && kidsEasy);   // the two Kids buttons share their row in halves   // Privacy | Support, then Reset Kids Level across the row
   $('st-restore').hidden = !app; $('st-restore').disabled = u.busy;
   $('st-row').classList.toggle('one', !app);
-  $('st-back').textContent = !$('s-teams').hidden ? 'Back to Teams' : !$('s-join').hidden ? 'Back to Players' : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? 'Back to ' + ($('su-title').textContent || 'Setup')
+  $('st-back').textContent = !$('s-teams').hidden ? 'Back to Teams' : $('s-home').hidden && !$('s-career-end').hidden ? 'Back to Career' : !$('s-join').hidden ? 'Back to Players' : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? 'Back to ' + ($('su-title').textContent || 'Setup')
     : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? 'Back to Team' : 'Back to Menu';   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
   const card = $('m-store').querySelector ? $('m-store').querySelector('.card') : null;
   if (card) { card.classList.toggle('solo', !$('st-offers').innerHTML); if (!$('m-store').hidden) careerFit(card); }   // nothing on offer: one column; a long title steps down to fit (careerFit, ui-career.js)
@@ -20023,7 +20037,7 @@ function careerClubPick(t, list) {                   // a club picked: his, with
 }
 /* ---------- the hub ---------- */
 function careerOpen() {
-  if (!storeGate('career', careerOpen)) return;            // Career is in the Full Game (src/store.js); a career under way stays saved
+  if (!storeSeasonFree() && !storeGate('career', careerOpen)) return;   // the first season is free, the rest of Career the Full Game's (src/store.js); a career under way stays saved
   if (!career) { careerNewOpen(); return; }
   if (careerRepair(career)) save();                        // a season or a window's offers dropped on load: drawn again now
   if (!careerAhead(career)) { renderCareerEnd(); careerShow('s-career-end'); return; }
@@ -20149,6 +20163,12 @@ function careerNextTile(cr, next) {                  // what comes next, with th
   const side = next.phase === 'cup' || next.phase === 'county' ? careerTeamFor(cr, 'league') : next.phase === 'intl' && cr.country ? careerTeamFor(cr, 'intl') : null;
   return careerTile('Next', careerNextName(next, cr), side ? `<span class="cr-next">${jersey(side)}<span data-fit>${esc(side.name)}</span></span>` : '');
 }
+/* On from the screen between phases (Continue, or the country at a first call-up): past the free first season it is the Full Game's, so
+   the Unlock card opens over the screen, saying the career is saved, and a purchase carries straight on. */
+function careerOn(country) {
+  if (!storeHas('career')) { storeOpen({ mode:'unlock', feature:'career', then:() => careerOn(country), msg:STORE_MSG.season }); return; }
+  careerAdvance(country); careerOpen();
+}
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
   careerRestartArmed = false; $('ce-new').textContent = 'Start New Career';
@@ -20166,12 +20186,13 @@ function renderCareerEnd() {
   if (first) {                                       // his first call-up: the country is the choice, and the choice starts the window (no tiles: Called Up and the twelve fill the screen)
     body.innerHTML += `<p class="lbl cr-pick">Pick Your Country</p>
       <div class="cr-nations">${careerNations(careerCat(cr)).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
-    for (const b of body.querySelectorAll('[data-n]')) b.addEventListener('click', () => { careerAdvance(b.dataset.n); careerOpen(); });
+    for (const b of body.querySelectorAll('[data-n]')) { storeMark(b, 'career'); b.addEventListener('click', () => careerOn(b.dataset.n)); }
     act.innerHTML = '';
     return;
   }
   act.innerHTML = `<button class="btn primary" id="ce-go">Continue</button>`;
-  $('ce-go').addEventListener('click', () => { careerAdvance(); careerOpen(); });
+  storeMark($('ce-go'), 'career');
+  $('ce-go').addEventListener('click', () => careerOn());
 }
 /* The transfer window: each offer a club's card (its kit, name, rating, stars and league), and his own club's card to Stay, in equal parts. */
 function careerOfferHtml(t, id, lbl) {
@@ -20944,7 +20965,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   drills:{ DV, DV_VIEW, dvOn, dvTurn, dvCovered, dvCamera, PACE:DRILL_PACE, rate:drillRate, DEMO, demoStart, demoSkip, demoStop, demoLast:() => demoLast, DRILL_IDS, DRILLS:PRACTICE_DRILLS, KIT:DRILL_KIT, start:practiceStart, state:() => practice, result:practiceResult, starsOf:drillStarsOf, RUN:DRILL_RUN, EGG:DRILL_EGG, CIRCLE:DRILL_CIRCLE, CONES:DRILL_CONES, TACKLE:DRILL_TACKLE, KICKS:DRILL_KICKS, DRIVE:DRILL_DRIVE, ROUNDS:DRILL_ROUNDS, GAP:DRILL_GAP, DEFEND:DRILL_DEFEND, gapMark, gapRestage, defendRestage, TAG:DRILL_TAG, BACK:DRILL_BACK, COACH:PRACTICE_COACH, barred:practiceBarred, nextId:practiceNextId, groups:practiceGroups, tackleVerdict, tackleWhy:TACKLE_WHY, backVerdict, tagCanPull, tagLevel, tagLevers, drillName, drillMark, drillCanPull, practiceYoung, circleStartE, circleChestBox, driveGaugeBox, circleLap, circleRadius, circleRunAt, circleSpot, eggThrow, eggRing, tackleMeterBox, tackleRunScale, labels:drillLabels, hudSync:drillHudSync, icons:DRILL_ICONS },
   kids:{ KIDS, KIDS_SCALE, KIDS_ADAPT, KIDS_EASY, ready:kidsReady, tune:kidsTune, derby:kidsDerby, step:kidsStep, next:kidsNext, adapt:kidsAdapt, KIDS_WORDS, KIDS_GATE, KIDS_ASKS, kidsLevel, segIndex:kidsSegIndex, segSet:kidsSegSet, parentGate, minis:{ ask:minisAsk, open:() => minisCard, close:minisClose, on:minisOn }, gate:() => kidsGate, type:kidsGateType, del:kidsGateDelete, close:kidsGateClose, rest:() => kidsGateRest, wake:kidsGateWake, GATE_KEY:KIDS_GATE_KEY, relaunch:() => { kidsGateMiss = 0; kidsGateRests = 0; kidsGateRest = null; kidsGateLoad(); }, strike:kidsStrike, diffOf, catchBall, steerAim, startScrum, startLineout, kidsSwitch, kidsChase },
   native:{ on:nativeOn, plugin:nativePlugin, call:nativeCall, boot:nativeBoot, start:nativeStart, webOnly:nativeWebOnly, bars:nativeBars, saved:nativeSaved, mirror:nativeMirror, late:nativeLate, putBack:nativePutBack, isSave:nativeIsSave, buzz:nativeBuzz, back:nativeBack, state:() => nativeApp },
-  store:{ has:storeHas, teamFree:storeTeamFree, freeKeys:storeFreeKeys, FREE_LEAGUE:STORE_FREE_LEAGUE, fan:storeFan, fanClub:storeFanClub, gate:storeGate, live:storeLive, native:storeNative, tier:storeTier, setNative:v => { storeNativeHook = v; }, setTier:v => { storeTierHook = v; }, setBackend:b => { storeUse = b; }, backend:storeBackend, stub:storeStub, api:storeApi, plugin:storePlugin, valid:storeValid, offers:storeOffers, offered:storeOffered, grant:storeGrant, clean:cleanStore, bought:() => storeBought, setBought:v => { storeBought = v; }, prices:() => storePrices, setPrices:v => { storePrices = v; }, setAsked:v => { storeAsked = !!v; }, unpriced:storeUnpriced, revoke:storeRevoke, keep:storeKeep, why:storeWhy, start:storeStart, started:() => storeStarted, setStarted:v => { storeStarted = v; }, first:storeFirst, homeTeam:storeHomeTeam, homePool:storeHomePool, teamOf:storeTeamOf, shareLine:storeShareLine, ids:storeIds, render:storeRender, teamsRender:storeTeamsRender, mark:storeMark, refresh:storeRefresh, open:storeOpen, close:storeClose, ui:() => storeUi, cardRender:storeCardRender, buyAsk:storeBuyAsk, buy:storeBuy, restoreAsk:storeRestoreAsk, restore:storeRestore, leave:storeLeave, openUrl:storeOpenUrl, appLink:storeAppLink, fanOwned:storeFanOwned, crest:storeCrest, shield:storeShield, theme:storeTheme, contrast:storeContrast, wallName:storeWallName, wallMail:storeWallMail, wallAsk:storeWallAsk, wallStep:storeWallStep, wallGo:storeWallGo, wallClose:storeWallClose, wall:() => storeWallUi, MAIL:STORE_MAIL, FAN_CLUBS, FULL:STORE_FULL, FULL_HAS:STORE_FULL_HAS, FAN_HAS:STORE_FAN_HAS, LINKS:STORE_LINKS, WEB_TIER:STORE_WEB_TIER, MSG:STORE_MSG, NAMES:STORE_NAMES, LINE:STORE_LINE },
+  store:{ has:storeHas, teamFree:storeTeamFree, freeKeys:storeFreeKeys, FREE_LEAGUE:STORE_FREE_LEAGUE, fan:storeFan, fanClub:storeFanClub, gate:storeGate, live:storeLive, native:storeNative, tier:storeTier, setNative:v => { storeNativeHook = v; }, setTier:v => { storeTierHook = v; }, setBackend:b => { storeUse = b; }, backend:storeBackend, stub:storeStub, api:storeApi, plugin:storePlugin, valid:storeValid, offers:storeOffers, offered:storeOffered, seasonFree:storeSeasonFree, importOn:storeImportOn, setImport:v => { storeImportHook = v; }, grant:storeGrant, clean:cleanStore, bought:() => storeBought, setBought:v => { storeBought = v; }, prices:() => storePrices, setPrices:v => { storePrices = v; }, setAsked:v => { storeAsked = !!v; }, unpriced:storeUnpriced, revoke:storeRevoke, keep:storeKeep, why:storeWhy, start:storeStart, started:() => storeStarted, setStarted:v => { storeStarted = v; }, first:storeFirst, homeTeam:storeHomeTeam, homePool:storeHomePool, teamOf:storeTeamOf, shareLine:storeShareLine, ids:storeIds, render:storeRender, teamsRender:storeTeamsRender, mark:storeMark, refresh:storeRefresh, open:storeOpen, close:storeClose, ui:() => storeUi, cardRender:storeCardRender, buyAsk:storeBuyAsk, buy:storeBuy, restoreAsk:storeRestoreAsk, restore:storeRestore, leave:storeLeave, openUrl:storeOpenUrl, appLink:storeAppLink, fanOwned:storeFanOwned, crest:storeCrest, shield:storeShield, theme:storeTheme, contrast:storeContrast, wallName:storeWallName, wallMail:storeWallMail, wallAsk:storeWallAsk, wallStep:storeWallStep, wallGo:storeWallGo, wallClose:storeWallClose, wall:() => storeWallUi, MAIL:STORE_MAIL, FAN_CLUBS, FULL:STORE_FULL, FULL_HAS:STORE_FULL_HAS, LINKS:STORE_LINKS, WEB_TIER:STORE_WEB_TIER, IMPORT:STORE_IMPORT, MSG:STORE_MSG, NAMES:STORE_NAMES, LINE:STORE_LINE },
   locker:{ heard:lockerHeard, FEATS:LOCKER_FEATS, TIERS:LOCKER_TIERS, MEDALS:LOCKER_MEDALS, EVENTS:LOCKER_EVENTS, BALLS:LOCKER_BALLS, BOOTS:LOCKER_BOOTS, RAINBOW:LOCKER_RAINBOW, LEGENDS, state:() => locker, set:v => { locker = v; }, fresh:lockerFresh, clean:cleanLocker, saved:lockerSaved, tier:lockerTier, tiers:lockerTiers, count:lockerCount, next:lockerNext, golds:lockerGolds, has:lockerHas, source:lockerSource, legends:lockerLegends, event:lockerEvent, match:lockerMatch, drill:lockerDrill, flush:lockerFlush, dirty:() => lockerDirty, tally:lockerTally, half:lockerHalf, counts:lockerCounts, side:lockerSide, news:lockerNews, isNew:lockerNew, seen:lockerSeen, markSeen:lockerMarkSeen, pick:lockerPick, ball:lockerBall, boots:lockerBoots, ballFill:lockerBallFill, feet:lockerFeet, open:lockerOpen, render:renderLocker, setTab:lockerSetTab, tab:() => lockerTab, home:lockerHome, card:lockerCard, swatch:lockerSwatch, kit:kitOf, finishMatch, showBreak, fanAward:lockerFanAward, fanDrop:lockerFanDrop, fanHeld:lockerFanHeld, fanClubs:lockerFanClubs, fanHtml:lockerFanHtml, fanCabinet:lockerFanCabinet, cup:lockerCup },
   home:{ STEPS:HOME_STEPS, step:() => homeStep, open:homeOpen, back:homeBack, show:homeShow, first:homeFirst, render:renderHome, under:homeUnder, contLine:homeContinueLine, careerFix:homeCareerFix, line:homeLine, chunks:homeChunks, cabinet:homeCabinet, fit:homeFit, notesFit:homeNotesFit, noteSet:homeNoteSet, game:homeGame, tab:() => homeTab, tabPick:homeTabPick, tabOf:homeTabOf, panel:homePanel, boxGo:homeBoxGo, my:myHome, myOpen:myClubOpen, PLAIN:MY_PLAIN,
     link:{ find:linkFind, read:linkRead, boot:linkBoot, ask:linkAsk, close:linkClose, card:() => linkCard, pending:() => linkPending, setPending:v => { linkPending = v; } },

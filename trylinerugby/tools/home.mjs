@@ -241,13 +241,14 @@ const fresh = (club = 'FAR') => {
 // 4. the gates: every paid entry keeps its Full Game gate and lock; Quick Match, Skill Games, Settings, the Locker and My Team stay free
 {
   fresh(); S.setTier('free'); D.goHome();
-  ok(['b-comps', 'b-career', 'b-gcont'].every(id => $(id).classList.contains('locked')) && ['b-match', 'b-drills', 'b-set', 'b-quick', 'b-my', 'b-locker', 'b-help'].every(id => !$(id).classList.contains('locked')) && !/id="b-two"/.test(html), 'free: Competitions and Career locked; Game, Quick Match, Skill Games, Team and Settings, My Team\'s Change and the Locker not (and no 2 Players to lock)');
-  ok($('b-import').classList.contains('locked'), 'Add Your Team locked: it is the Super Fan\'s');
+  ok(['b-comps', 'b-gcont'].every(id => $(id).classList.contains('locked')) && ['b-match', 'b-career', 'b-drills', 'b-set', 'b-quick', 'b-my', 'b-locker', 'b-help'].every(id => !$(id).classList.contains('locked')) && !/id="b-two"/.test(html), 'free: Competitions locked; Game, Career (its first season is free, 2026-12-17), Quick Match, Skill Games, Team and Settings, My Team\'s Change and the Locker not (and no 2 Players to lock)');
+  ok($('b-import').hidden, 'Add Your Team not shown while it is not on sale (STORE_IMPORT): no lock the app cannot open');
+  S.setImport(true); D.goHome(); ok(!$('b-import').hidden && $('b-import').classList.contains('locked'), 'once on sale: shown, with the Full Game\'s lock');
   ok(/seg\.children\]\.slice\(3\)\) storeMark\(b, 'hard'\)/.test(fs.readFileSync(new URL('../src/ui-store.js', import.meta.url), 'utf8')) && /if \(key === 'diff' && i >= 3 && !storeGate\('hard'/.test(menus), 'Professional and International keep the Full Game lock in Settings');
   $('b-match').click(); $('b-comps').click(); ok(H.step() === 'champ' && $('m-store').hidden, 'Competitions opens its step, each competition locked in it');
   H.champPick('eng'); ok(!$('m-store').hidden && S.ui().feature === 'champ' && shown() === 's-home', 'a competition opens the Unlock card, not the team screen'); S.close();
-  $('b-career').click(); ok(!$('m-store').hidden && S.ui().feature === 'career', 'Career opens the Unlock card'); S.close();
-  $('b-import').click(); ok(!$('m-store').hidden && S.ui().feature === 'import' && $('m-import').hidden && $('st-title').textContent === 'Add Your Team', 'Add Your Team opens the Unlock card, named Add Your Team'); S.close();
+  $('b-career').click(); ok($('m-store').hidden && shown() === 's-career-new', 'Career opens New Career, no Unlock card: the first season is free'); D.goHome();
+  $('b-import').click(); ok(!$('m-store').hidden && S.ui().feature === 'import' && $('m-import').hidden && $('st-title').textContent === 'Add Your Team', 'Add Your Team opens the Unlock card, named Add Your Team'); S.close(); S.setImport(null);
   $('b-quick').click(); ok($('m-store').hidden && shown() === 's-teams', 'Quick Match is free'); D.goHome();
   $('b-match').click(); ok($('m-store').hidden && shown() === 's-home' && H.step() === 'match', 'Game is free (Play\'s place, 1.10)'); D.goHome();
   $('b-my').click(); $('pf-team').click(); ok($('m-store').hidden && shown() === 's-teams' && D.pickMode() === 'my', 'My Team is free (My Profile, then its picker)'); D.goHome();
@@ -258,7 +259,9 @@ const fresh = (club = 'FAR') => {
   $('b-match').click(); ok(H.step() === 'match' && !$('b-gcont').hidden && $('b-gcont').classList.contains('locked') && $('b-champ').classList.contains('locked') && H.first() === $('b-gcont') && $('m-store').hidden, 'Game opens its step with Continue Championship on top, locked, the focus on it');
   $('b-gcont').click(); ok(!$('m-store').hidden && S.ui().feature === 'champ' && X.champ(), 'and it opens the Unlock card, the championship kept'); S.close(); D.goHome();
   X.setChamp(null); C.start({ name:'Sam', pos:'B', num:7, club:X.CLUBS[0] }); D.goHome();
-  ok($('b-career').classList.contains('locked') && /^Continue · /.test($('career-note').textContent), 'a career likewise: Career locked, its note kept'); $('b-career').click(); ok(!$('m-store').hidden && S.ui().feature === 'career', 'its Unlock card'); S.close();
+  ok(!$('b-career').classList.contains('locked') && /^Continue · /.test($('career-note').textContent), 'a career in its first season: Career open, its note kept');
+  C.get().year = 2; D.goHome();
+  ok($('b-career').classList.contains('locked') && /^Continue · /.test($('career-note').textContent), 'a career past it likewise: Career locked, its note kept'); $('b-career').click(); ok(!$('m-store').hidden && S.ui().feature === 'career', 'its Unlock card'); S.close();
   C.set(null); S.setTier(null); D.goHome();
   ok(['b-comps', 'b-career', 'b-import', 'b-champ'].every(id => !$(id).classList.contains('locked')), 'the web as shipped (STORE_WEB_TIER full): no lock anywhere');
   fresh();

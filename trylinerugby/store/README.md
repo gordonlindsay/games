@@ -11,9 +11,9 @@ Grown-Ups panel). `node tools/store.mjs` checks them, and runs in `node tools/ch
 
 | Tier | Product id | What it unlocks | Price |
 |---|---|---|---|
-| Free | none | Quick Match (your club, the other clubs in its league and the nations; the Premiership with no club picked; every side on Minis), Skill Games (all drills), Kids, Easy, Normal, How to Play, 2 Players (no home button since 2026-11-09), the Locker (its medals, balls, boots and Legends won), My Team | free |
-| Full Game | `tryline.full` | Career, Championship and International modes, Create Team (and Edit, and Name Your Squad), Hard, playing the Legends sides (`legends`), every team in Quick Match (`teams`, All Teams) | £1.99 |
-| Super Fan of a partner club | `tryline.fan.<key>`, one per club (`tryline.fan.farnham` first) | Everything in the Full Game, Add Your Team (the import), the home in the club's kit colours with the Super Fan badge (a plain shield in those colours and the club's name), a gold Super Fan trophy for the club, the club offered first in Career and Championship, and the Supporters' Wall (below) | £3.99 |
+| Free | none | A career's first season (its league's five rounds, then Continue opens the Unlock card), Quick Match (your club, the other clubs in its league and the nations; the Premiership with no club picked; every side on Minis), Skill Games (all drills), Kids, Easy, Normal, How to Play, 2 Players (no home button since 2026-11-09), the Locker (its medals, balls, boots and Legends won), My Team | free |
+| Full Game | `tryline.full` | The rest of Career, Championship and International modes, Create Team (and Edit, and Name Your Squad), Hard, playing the Legends sides (`legends`), every team in Quick Match (`teams`, All Teams), and Add Your Team (`import`) once `STORE_IMPORT` is true | £1.99 |
+| Super Fan of a partner club | `tryline.fan.<key>`, one per club (`tryline.fan.farnham` first) | Everything in the Full Game, the home in the club's kit colours with the Super Fan badge (a plain shield in those colours and the club's name), a gold Super Fan trophy for the club, the club offered first in Career and Championship, and the Supporters' Wall (below) | £3.99 |
 
 The store copy says the same (the owner's wording, 9 November 2026): the App Store subtitle **Play as and support your club** (29 of
 30), the Full Game's App Store description **Career, Championship and International modes** (44 of 45), and its Google Play
@@ -49,7 +49,8 @@ const FAN_CLUBS = [
   app. Anything else (an address on another site, a file outside `crests/`) is never shown and fails the build.
 - `agreed`: `true` only once the club has confirmed that share in writing. **Until a club has both a share and `agreed:true`, its
   Super Fan offer is not shown anywhere**, so it can never go on sale without its stated, agreed share (`tools/store.mjs` checks
-  this). Until one club is on sale, Add Your Team is not offered in the app at all, as only Super Fan unlocks it.
+  this). Add Your Team is the Full Game's, and stays out of the app, bought or not, until `STORE_IMPORT` is true in `src/store.js`
+  (LAUNCH_CHECKLIST.md says what comes first).
   `tools/listing.mjs` reads the same flag: `superfan.html` names a club only once it is marked agreed.
 
 With the share agreed, the offer carries this sentence, and the game never describes it any other way:

@@ -216,7 +216,7 @@ function careerClubPick(t, list) {                   // a club picked: his, with
 }
 /* ---------- the hub ---------- */
 function careerOpen() {
-  if (!storeGate('career', careerOpen)) return;            // Career is in the Full Game (src/store.js); a career under way stays saved
+  if (!storeSeasonFree() && !storeGate('career', careerOpen)) return;   // the first season is free, the rest of Career the Full Game's (src/store.js); a career under way stays saved
   if (!career) { careerNewOpen(); return; }
   if (careerRepair(career)) save();                        // a season or a window's offers dropped on load: drawn again now
   if (!careerAhead(career)) { renderCareerEnd(); careerShow('s-career-end'); return; }
@@ -342,6 +342,12 @@ function careerNextTile(cr, next) {                  // what comes next, with th
   const side = next.phase === 'cup' || next.phase === 'county' ? careerTeamFor(cr, 'league') : next.phase === 'intl' && cr.country ? careerTeamFor(cr, 'intl') : null;
   return careerTile('Next', careerNextName(next, cr), side ? `<span class="cr-next">${jersey(side)}<span data-fit>${esc(side.name)}</span></span>` : '');
 }
+/* On from the screen between phases (Continue, or the country at a first call-up): past the free first season it is the Full Game's, so
+   the Unlock card opens over the screen, saying the career is saved, and a purchase carries straight on. */
+function careerOn(country) {
+  if (!storeHas('career')) { storeOpen({ mode:'unlock', feature:'career', then:() => careerOn(country), msg:STORE_MSG.season }); return; }
+  careerAdvance(country); careerOpen();
+}
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
   careerRestartArmed = false; $('ce-new').textContent = 'Start New Career';
@@ -359,12 +365,13 @@ function renderCareerEnd() {
   if (first) {                                       // his first call-up: the country is the choice, and the choice starts the window (no tiles: Called Up and the twelve fill the screen)
     body.innerHTML += `<p class="lbl cr-pick">Pick Your Country</p>
       <div class="cr-nations">${careerNations(careerCat(cr)).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
-    for (const b of body.querySelectorAll('[data-n]')) b.addEventListener('click', () => { careerAdvance(b.dataset.n); careerOpen(); });
+    for (const b of body.querySelectorAll('[data-n]')) { storeMark(b, 'career'); b.addEventListener('click', () => careerOn(b.dataset.n)); }
     act.innerHTML = '';
     return;
   }
   act.innerHTML = `<button class="btn primary" id="ce-go">Continue</button>`;
-  $('ce-go').addEventListener('click', () => { careerAdvance(); careerOpen(); });
+  storeMark($('ce-go'), 'career');
+  $('ce-go').addEventListener('click', () => careerOn());
 }
 /* The transfer window: each offer a club's card (its kit, name, rating, stars and league), and his own club's card to Stay, in equal parts. */
 function careerOfferHtml(t, id, lbl) {

@@ -505,7 +505,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   P.filter(0, '', { dev:'touch' }); P.filterSel(0, 0); P.filterSel(1, 0); const was = [view(0).gi, view(0).i, P.state().sides[0].set];
   P.filterClose(); ok(!fs0().open && json([view(0).gi, view(0).i, P.state().sides[0].set]) === json(was) && P.ready(), 'Close: the side as it was, still set');
   // each gate a pick goes through
-  fresh(); golds(10); S.setTier('free'); S.setBought([]); D.openTeams('quick');
+  fresh(); golds(10); S.setTier('free'); S.setBought([]); S.setImport(true); D.openTeams('quick');   // Add Your Team on sale, so its entry is on the ladder (src/store.js, STORE_IMPORT)
   P.filter(0, 'england 2003', { dev:'touch' }); const leg = fs0().hits[0];
   ok(leg.t.id === 'L03' && leg.path === 'Northern Hemisphere · England · National', 'a Legend found, under its nation\'s National');
   P.filterPick(leg.gi, leg.i);
@@ -514,7 +514,8 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   P.filter(0, '', { dev:'touch' }); P.filterSel(0, 2); P.filterTap(2, 0);
   ok(S.ui().mode === 'unlock' && S.ui().feature === 'create', 'Create Team on the free tier: the Unlock card');
   T.store.close(); P.filter(0, '', { dev:'touch' }); P.filterSel(0, 2); P.filterSel(1, 1); P.filterTap(2, 0);
-  ok(S.ui().mode === 'unlock' && S.ui().feature === 'import', 'Add Your Team: its Unlock card too');
+  ok(S.ui().mode === 'unlock' && S.ui().feature === 'import', 'Add Your Team, once on sale: its Unlock card too');
+  S.setImport(null);
   T.store.close(); S.setTier(null); golds(0);
   D.openTeams('quick'); P.filter(0, '', { dev:'touch' }); P.filterSel(0, 2); P.filterTap(2, 0);
   ok(!$('s-build').hidden && !fs0().open, 'with the Full Game: Create Team opens the builder');

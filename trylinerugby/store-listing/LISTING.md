@@ -58,6 +58,15 @@ tackle,try,career,arcade,sport,minis,junior,7s,scrum,lineout,training,league,off
 
 Two versions, for the two ways the first version can go out (LAUNCH_CHECKLIST.md, section 4). Paste the one that matches the build being submitted; `node tools/listing.mjs` says which, from `FAN_CLUBS` in src/store.js. While no partner club has `agreed:true` in the build, the app offers the Full Game alone and has no Add Your Team, so a description that sells Super Fan or Add Your Team sends the reviewer looking for things the app does not have (guidelines 2.1 and 2.3.1).
 
+**This copy is for the version after 1.0**: it has Career's free first season and keeps Add Your Team out of Super Fan (the owner, 17 December 2026). Version 1.0 (build 7, submitted 16 December) went in with the copy before that change: if Apple asks for 1.0 again, use `git show bc1b331:trylinerugby/store-listing/LISTING.md`.
+
+**Add Your Team** is the Full Game's, and is off in the app until `STORE_IMPORT` is true in src/store.js (LAUNCH_CHECKLIST.md). While it is off, no description names it. Once it is on, add the line below to the end of the Full Game list in whichever description goes out, and change the last line under For Parents to "Plays offline; only Add Your Team and buying an unlock need a connection". `node tools/listing.mjs` says which applies.
+
+<!-- copy:apple.description.import -->
+```text
+- Add Your Team: your club and its league, from your club's web page or a tournament link
+```
+
 **Without Super Fan**: no club has `agreed:true` in the build. The copy names neither Super Fan nor Add Your Team (`node tools/listing.mjs` checks).
 
 <!-- copy:apple.description -->
@@ -68,9 +77,10 @@ Free to Play
 - Quick Match against the computer, on Minis, Juniors or Adults, with your club, the other clubs in its league and the national sides
 - Skill Games: ten short games, from Tag Chase and Bouncy Egg to Tackling and Kicking, each scored out of three stars
 - How to Play, with control hints you can switch off
+- Career's first season: make your player, pick his club and play a league season, with training between matches
 
 Full Game (a one-off unlock, no subscription)
-- Career: one player at any club, season by season, with transfers, call-ups and training between matches
+- Career: carry on season after season, with transfers, call-ups and cups
 - Championship: your team and five others over five rounds, with a league table and bonus points
 - International: play as your country against the other nations, in a championship of six, a world cup and a tour
 - Create Team: up to four teams of your own, with your kit, short name, abilities and your players' names
@@ -101,9 +111,10 @@ Free to Play
 - Quick Match against the computer, on Minis, Juniors or Adults, with your club, the other clubs in its league and the national sides
 - Skill Games: ten short games, from Tag Chase and Bouncy Egg to Tackling and Kicking, each scored out of three stars
 - How to Play, with control hints you can switch off
+- Career's first season: make your player, pick his club and play a league season, with training between matches
 
 Full Game (a one-off unlock, no subscription)
-- Career: one player at any club, season by season, with transfers, call-ups and training between matches
+- Career: carry on season after season, with transfers, call-ups and cups
 - Championship: your team and five others over five rounds, with a league table and bonus points
 - International: play as your country against the other nations, in a championship of six, a world cup and a tour
 - Create Team: up to four teams of your own, with your kit, short name, abilities and your players' names
@@ -111,7 +122,7 @@ Full Game (a one-off unlock, no subscription)
 - All Teams: every club in the game in Quick Match, on both sides
 
 Super Fan
-For supporters of a partner club. Everything in Full Game, and Add Your Team, which brings your club and its league into the game from your club's web page or a tournament link. Your club's colours go on the home screen with your Super Fan badge, a gold Super Fan trophy goes in your Locker, and your club comes first in Career and Championship. A stated share of what we receive for every Super Fan unlock goes to the club, and the game shows that share before you buy.
+For supporters of a partner club. Everything in Full Game, and your club's colours on the home screen with your Super Fan badge. A gold Super Fan trophy goes in your Locker, and your club comes first in Career and Championship. A stated share of what we receive for every Super Fan unlock goes to the club, and the game shows that share before you buy.
 
 The Teams
 Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and every rating is the game's own.
@@ -124,7 +135,7 @@ For Parents
 - Your player profile, teams, players' names and career stay on your device
 - A grown-up check before any purchase or link out of the game
 - The Minis level adapts as you play
-- Plays offline; only Add Your Team and buying an unlock need a connection
+- Plays offline; only buying an unlock needs a connection
 ```
 
 ### What's New (first version)
@@ -162,9 +173,10 @@ Free to Play
 - Quick Match against the computer, on Minis, Juniors or Adults, with your club, the other clubs in its league and the national sides
 - Skill Games: ten short games, from Tag Chase and Bouncy Egg to Tackling and Kicking, each scored out of three stars
 - How to Play, with control hints you can switch off
+- Career's first season: make your player, pick his club and play a league season, with training between matches
 
 Full Game (a one-off unlock, no subscription)
-- Career: one player at any club, season by season, with transfers, call-ups and training between matches
+- Career: carry on season after season, with transfers, call-ups and cups
 - Championship: your team and five others over five rounds, with a league table and bonus points
 - International: play as your country against the other nations, in a championship of six, a world cup and a tour
 - Create Team: up to four teams of your own, with your kit, short name, abilities and your players' names
@@ -172,7 +184,7 @@ Full Game (a one-off unlock, no subscription)
 - All Teams: every club in the game in Quick Match, on both sides
 
 Super Fan
-For supporters of a partner club. Everything in Full Game, and Add Your Team, which brings your club and its league into the game from your club's web page or a tournament link. Your club's colours go on the home screen with your Super Fan badge, a gold Super Fan trophy goes in your Locker, and your club comes first in Career and Championship. A stated share of what we receive for every Super Fan unlock goes to the club, and the game shows that share before you buy.
+For supporters of a partner club. Everything in Full Game, and your club's colours on the home screen with your Super Fan badge. A gold Super Fan trophy goes in your Locker, and your club comes first in Career and Championship. A stated share of what we receive for every Super Fan unlock goes to the club, and the game shows that share before you buy.
 
 The Teams
 Twelve national sides, city sides from the leagues of England, France, Ireland, Scotland, Wales and Italy, South Africa, Australia, New Zealand and Japan, Scotland's club sides, and local clubs, as men, women or minis. Professional sides go by their city, club sides by their town, and every rating is the game's own.
@@ -185,13 +197,14 @@ For Parents
 - Your player profile, teams, players' names and career stay on your device
 - A grown-up check before any purchase or link out of the game
 - A Minis level for players aged 11 and under
-- Plays offline; only Add Your Team and buying an unlock need a connection
+- Plays offline; only buying an unlock needs a connection
 ```
 
 ## Before Publishing
 
 - Add a partner club's name to the descriptions only once its share is set in the game and the agreement is signed (see SUPER_FAN.md). Until then "a partner club" is accurate.
 - The subtitle (Play as and support your club) and the promotional text's opening line (Support your club) are the owner's, and stay with either description. Without Super Fan they read as playing as your club; if the owner would rather they waited for Super Fan, "Your club. Your career." (23) is his earlier subtitle.
+- Google Play's full description takes the same Add Your Team line (`apple.description.import`, which names no store) once `STORE_IMPORT` is true in that build.
 - Google Play's full description (phase 2) still has its Super Fan paragraph: when the Play listing is made, the same rule applies, so drop it there too unless a club is agreed in that build.
 - Controllers: the game supports them on the web. If they work in the app on a real iPhone, iPad and Android phone, "Works with game controllers" can be added, and Apple's game controller badge set in App Store Connect. Not claimed until tested.
 - Re-read the whole description against the build being submitted: anything the reviewer cannot find in the app is a guideline 2.3.1 rejection.
