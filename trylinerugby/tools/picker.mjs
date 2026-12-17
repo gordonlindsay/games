@@ -461,7 +461,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   ok(walked.length > 100 && walked.every(t => !t.act && !t.legend && !X.isNation(t)) && !P.filterSearch(view(0).ladder, 'eng').some(h => X.isNation(h.t)), `every column of Career's: clubs only, no nation, Legend, Create Team or Add Your Team (${walked.length} rows), and its search the same`);
   P.filterType('zzq'); ok(/<p class="fl-none">No Clubs Found<\/p>/.test($('fl-res').innerHTML), 'no match: No Clubs Found');
   P.filterShut(); C.set(null);
-  T.profile.open(); T.profile.answer('adult'); T.profile.answer('male'); T.profile.answer('normal');   // 1.10: Difficulty before the Club, which opens its Filter at the top itself (tools/links.mjs)
+  T.profile.open(); T.profile.answer('adult'); T.profile.answer('normal');   // 1.10: Difficulty before the Club, which opens its Filter at the top itself (tools/links.mjs)
   ok(D.pickMode() === 'setup' && P.filterState().open && P.filterState().top && P.findWord() === 'Clubs' && $('fl-q').placeholder === 'Search Clubs' && cols().every(k => k.kind !== 'team' || k.rows.every(t => t.act || !X.isNation(t))), 'the setup\'s Club: Search Clubs, the clubs only');
   P.filterShut(); D.goHome();
   // fixed lists: no Filter, no icon, no group button
@@ -991,7 +991,7 @@ async function browserChecks() {
             T.debug.openTeams('quick'); for (const q of ['ba', 'a', 'Premiership', 'zzq', 'new zealand 19']) { P.filter(0, q, { dev:'touch' }); flCheck('search ' + q); n++; P.filterShut(); }
             // the icon in the top bar: in every mode beside the title and the rest, nothing on anything, nothing off the side
             for (const m of ['quick', 'two', 'my', 'career', 'setup', 'champ']) {
-              if (m === 'career') { T.career.set(null); T.career.newOpen(); T.career.clubOpen(); } else if (m === 'setup') { T.profile.open(); T.profile.answer('adult'); T.profile.answer('male'); T.profile.answer('normal'); } else if (m === 'champ') T.debug.openTeams('champ', 'eng'); else if (m === 'two') { T.debug.openJoin(); T.debug.openTeams('two'); } else T.debug.openTeams(m);
+              if (m === 'career') { T.career.set(null); T.career.newOpen(); T.career.clubOpen(); } else if (m === 'setup') { T.profile.open(); T.profile.answer('adult'); T.profile.answer('normal'); } else if (m === 'champ') T.debug.openTeams('champ', 'eng'); else if (m === 'two') { T.debug.openJoin(); T.debug.openTeams('two'); } else T.debug.openTeams(m);
               const kids = [...document.querySelector('#s-teams .pk-top').children].filter(e => !e.hidden && e.getBoundingClientRect().width), rs = kids.map(e => e.getBoundingClientRect()), nm = document.querySelector('#s-teams .pk-name');
               for (let i = 1; i < rs.length; i++) if (rs[i].left < rs[i - 1].right - 0.5) bad.push(`top bar ${m}: ${kids[i].id || kids[i].className} on ${kids[i - 1].id || kids[i - 1].className}`);
               if (nm.scrollWidth > nm.clientWidth + 1 || rs.some(r => r.right > innerWidth + 0.5)) bad.push(`top bar ${m}: the title or a button cut`);
@@ -1368,7 +1368,7 @@ async function browserChecks() {
             return { n, hits };
           });
           ok(!tabbed.includes('CHEV') && tabbed.includes('pick') && tabbed.includes('prev') && ringed.n > 100 && !ringed.hits.length, `${at}: Tab never stops on a card's chevron, nor does a controller's ring, from anywhere in Quick Match or 2 Players: Previous and Next are the keyboard's and the ring's (${ringed.n} ring moves; Tab: ${tabbed.slice(0, 12).join(' ')})`);
-          // with a profile that decides the category (Settings' Age Group | Gender) the switch is gone from the top bar: Up from a side's head
+          // with a profile that decides the category (an age group and a player made) the switch is gone from the top bar: Up from a side's head
           // reaches the search icon, its one control, in Quick Match, Championship and My Team; 2 Players keeps Up to the switch
           k = await page.evaluate(() => {
             const T = window.__tryline, P = T.picker, D = T.debug, $ = id => document.getElementById(id), f = () => D.focus(), out = [];
