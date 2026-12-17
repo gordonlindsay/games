@@ -14,7 +14,7 @@
 // node tools/locker.mjs            (SEED=37 unless set; VERBOSE=1 lists every check)
 // node tools/locker.mjs --pins     prints this build's fingerprints; GAME=<d6192ad>/index.html node tools/locker.mjs --pins re-pins BASE
 process.env.SEED ??= '37';
-const { T, reseed, rndCalls, bot, kickBot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace } = await import('./harness.mjs');
+const { T, reseed, rndCalls, bot, kickBot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace, historicalOpposition } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 import fs from 'node:fs';
 import path from 'node:path';
@@ -79,6 +79,7 @@ const pins = withoutSpace(() => {
   reseed(44); T.newMatch(X.CLUBS[0], X.CLUBS[3], { halfLen:60, diff:1, headless:true, humans:[true, false], arcade:true, duels:'live' });
   { let n = 0; holdN = 0; while (!T.M.over && n < 200000) { dropper(); T.update(T.STEP); n++; } out.push(json([T.M.score, T.M.tries, T.M.stats, n])); }
   reseed(45); holdN = 0; D.startMatch(X.CLUBS[0], X.CLUBS[3], false);
+  historicalOpposition();
   { const n = playOut(dropper); out.push(json([T.M.score, T.M.tries, T.M.stats, n])); D.exitMatch(); }
   reseed(46); T.practice.start('defend'); $('pr-retry').click();
   for (let i = 0; i < 1500; i++) { bot(0); T.update(T.STEP); }
@@ -545,7 +546,7 @@ function champAt4(userWins) {
     D.exitMatch();
   }
   fresh();
-  ok(/<div class="ts-row ts-my">[\s\S]*?<button class="btn" id="b-my">Change<\/button><\/div>\s*<button class="btn ts-row im-home" id="b-import" hidden>Add Your Team<\/button>\s*<button class="btn ts-row lk-home" id="b-locker">Locker<\/button>/.test(html) && !/my-acts/.test(html), 'the home button reads Locker, a row on Team and Settings\' Team tab under My Team\'s Change and Add Your Team (1.10: off the home\'s box, ui-menus.js)');
+  ok(/<div class="ts-row ts-my">[\s\S]*?<button class="btn" id="b-my">Edit profile<\/button><\/div>\s*<button class="btn ts-row im-home" id="b-import" hidden>Add Your Team<\/button>\s*<button class="btn ts-row lk-home" id="b-locker">Locker<\/button>/.test(html) && !/my-acts/.test(html), 'the home button reads Locker, a row on Team and Settings\' Team tab under My Team\'s Change and Add Your Team (1.10: off the home\'s box, ui-menus.js)');
   ok(/id="lk-back" data-back>Back to Team</.test(html) && /<div class="seg lk-tabs" id="lk-tabs"><button>Medals<\/button><button>Ball<\/button><button>Boots<\/button><button>Legends<\/button><\/div>/.test(html), 'Back to Team is the Back button (a pad\'s B, Android\'s Back); the tabs are Title Case');
   ok(![src, css].some(s => /[\u2014\u2190-\u21ff]/.test(s)), 'no em dash and no arrow in the Locker\'s code or styles');
 }
@@ -648,7 +649,10 @@ function champAt4(userWins) {
   ok(L.boots(0, T.M.players[0]) === '#ec3440' && L.boots(1, T.M.players[8]) === null, "Two Player: Player 1's side");
   D.exitMatch();
   ok(/const look = lockerBall\(\);[^\n]*\n\s*ctx\.fillStyle = look \? lockerBallFill\(look, rx\*sc\) : '#f6f3ea'/.test(html) && /const boots = lockerBoots\(p\.team, p\); if \(boots\) lockerFeet\(boots, r, p\);/.test(html) && /function kitOf\(team, p = null\)[^\n]*boots:lockerBoots\(team, p\)/.test(html), "the renderer's hooks are the two calls, lockerBall() and lockerBoots(team, p)");
-  ok(/figFB\(it\.sx, it\.sy, it\.k, g\.team, \{ back:true, kit:kitOf\(g\.team, g\.kicker\)/.test(html) && /const add = \(a, man, back, extra\) => \{ if \(a\) actors\.push\(\{ a, team:man\.team, back, o:\{ kit:kitOf\(man\.team, man\), \.\.\.extra \} \}\); \};/.test(html), 'the close-ups that know the man pass him to kitOf: the goal kick its kicker, a duel its men');
+  // Both atlas and fallback take the actual player into the Locker lookup.
+  ok(html.includes('kit:kitOf(g.team, g.kicker)') && html.includes('kit:kitOf(man.team, man)') &&
+    html.includes('artPaletteOf(kitOf(p.team, p), lookOf(p))') && html.includes('artDraw(at, man, s,') &&
+    html.includes('const p = g.kicker;'), 'the kick and duel renderers keep individual kit choices with and without the atlas');
 }
 
 // 13b. the Super Fan trophy (awarded by the store: tools/store.mjs): in the Medals tab first, gold with the club's kit colours, never a

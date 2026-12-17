@@ -32,7 +32,10 @@ function render(dt) {
   const camX = cam.x + shake*Math.sin(M.rt*173)/s, camY = cam.y + shake*Math.cos(M.rt*131)/s;
   bvRelease();
   if ((BV.on = behindOn() || dvOn() || menuDemo())) return renderBehind(dt);
-  if (!BV.M && playing() && (ART.state === 'ready' || ART.state === 'loading')) artFree();   // played without the art, and no behind match to come back to: a flip to Top and back in one match keeps it
+  // Top and shared-screen matches still cut to the same field-level cameras.
+  if (dayCurrent()) {
+    if (ART.state === 'idle') artLoad();
+  } else if (!BV.M && playing() && (ART.state === 'ready' || ART.state === 'loading')) artFree();
 
   ctx.setTransform(d*s, 0, 0, d*s, d*(V.W/2 - s*camX), d*(V.H/2 - s*camY));
   drawPitch();
@@ -83,9 +86,10 @@ function render(dt) {
       else ringAt(shown.to, shown.marked ? SUPPORT.tint : 'rgba(244,241,232,.95)', shown.marked ? 2.5 : 2, r*1.6, [4, 3]);
       if (shown.gold && shown.marked) ringAt(shown.to, SUPPORT.tint, 2, r*1.15, []);
       if (shown.marked) targetCue(shown.to, 'Marked', '#f1eee4');
+      else if (dayCue(ctrl, shown.to)) targetCue(shown.to, dayCue(ctrl, shown.to), '#ffcf3d');
       else if (shown.free === shown.to) targetCue(shown.to, 'Free', '#f1eee4');
     }
-    if (shown.free && shown.free !== shown.to) targetCue(shown.free, 'Free', '#f1eee4');
+    if (shown.free && shown.free !== shown.to && !dayCue(ctrl, shown.to)) targetCue(shown.free, 'Free', '#f1eee4');
   }
   if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Pick Up', ringCol(M.set.team));
   // switch target, for a human without the ball: the dashed ring is the man Switch would take, drawn before the press

@@ -256,6 +256,7 @@ function resolveRuck(s) {                                  // the ruck is automa
     return;
   }
   releaseTo(att, s.x, s.y, 'ruck', s.picker);
+  selectedRuckOut(s);
   if (s.dom) surge(def, LINE_SPEED);
 }
 // a Drop Goal press: the 0.20s to the close-up is the kicker's, and a man close enough to stop it is judged as a charger in the cut

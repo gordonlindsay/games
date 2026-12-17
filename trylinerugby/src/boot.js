@@ -63,15 +63,17 @@ function frameDraw(dt, sized) {
   } else pauseKey = '';
   renderPaced(dt*(practice ? drillRate() : matchPace()));    // the strides, the camera and the fading tags keep the pace of the play
 }
-const matchBedWanted = () => !!(playing() && !M.headless && !practice && !M.paused && !M.over && !M.tut && M.phase !== 'break' && M.phase !== 'menu');   // the crowd under a match you are playing: not the demo, a drill, the pause card, a tutorial card, half time or full time
+const matchBedWanted = () => dayWatching() || !!(playing() && !M.headless && !practice && !M.paused && !M.over && !M.tut && M.phase !== 'break' && M.phase !== 'menu');   // the crowd under a match you are playing: not the demo, a drill, the pause card, a tutorial card, half time or full time
 function frame(now) {
   const dt = Math.min(0.05, (now-last)/1000); last = now;
   soundFrame(matchBedWanted());
   pollPads();
   let sized = false;
   if (window.innerWidth !== V.W || window.innerHeight !== V.H || Math.min(dprMax(), window.devicePixelRatio || 1) !== V.dpr) { resize(); sized = true; if (input.stickId === null) restStick(); }
+  if (dayWatching()) { dayWatchFrame(dt); requestAnimationFrame(frame); return; }
   if (M && M.demo && uprightPhone.matches) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // under Turn Your Phone Sideways nobody can see the demo: it waits
-  if (M && !M.paused && M.phase !== 'break' && M.phase !== 'menu') {
+  if (dayIntroOn()) acc = 0;
+  else if (M && !M.paused && M.phase !== 'break' && M.phase !== 'menu') {
     if (M.stop > 0) { M.stop -= dt; acc = 0; }               // your Big Hit's hit-stop: the world holds for a few frames, in real time
     else {
       const pace = matchPace();
@@ -81,7 +83,9 @@ function frame(now) {
       if (n >= 5) acc = 0;
     }
   }
-  frameDraw(dt, sized);
+  matchdayFrame(dt);
+  if (dayIntroOn()) drawMatchdayIntro();        // its own camera, no live renderer clock or movement
+  else frameDraw(dt, sized);
   updateHud();
   requestAnimationFrame(frame);
 }
@@ -156,6 +160,13 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   profile:{ AGES:PROFILE_AGES, GENDERS:PROFILE_GENDERS, LEVELS:PROFILE_LEVELS, at:profileAt, suggest:profileSuggest, setupClub:profileSetupClub, lookClub:profileLookClub, BODIES:PROFILE_BODIES, NUM:PROFILE_NUM, STEPS:PROFILE_STEPS, get:() => profile, set:v => { profile = v; }, clean:cleanProfile, saved:profileSaved, lookClean:profileLookClean, cat:profileCat, level:profileLevel, apply:profileSet, natOf:profileNatOf, careerCat:profileCareerCat, careerLook:profileCareerLook, you:profileYou,
     first:() => profileFirst, setFirst:v => { profileFirst = !!v; }, auto:profileAuto, boot:profileBoot, open:profileSetupOpen, run:() => profileRun, step:profileStep, answer:profileAnswer, skip:profileSkip, back:profileBack, clubPick:profileClubPick, end:profileSetupEnd, setupCat:profileSetupCat,
     profileOpen, render:profileRender, age:profileAge, gender:profileGender, settings:profileSettings, decides:profileDecides, catFixed:() => pickCatFixed(), homePic:profileHomePic, draw:profileDraw, artIn:profileArtIn, lookFor:() => lookFor, lookDraft, lookOpen:careerLookOpen, lookSet:careerLookSet },
+  opposition:{ plan:cpuPlan, identity:cpuIdentity, choice:cpuPlanChoice, styles:CPU_PLANS },
+  matchday:{ state:() => dayState, open:dayOpenPanel, close:dayClosePanel, begin:matchdayBegin, end:matchdayEnd,
+    venue:dayVenue, groundFor:dayGroundFor, mood:dayGroundMood, exhibitions:dayExhibitionTeams,
+    event:matchdayEvent, candidate:dayReceiver, conditions:matchConditions, tick:matchdayFrame, draw:drawMatchdayIntro,
+    record:dayRecord, scoreReplay:dayScoreReplay, replayReady:dayReplayReady, replayDuration:dayReplayDuration, drawReplay:dayDrawReplay,
+    watch:dayStartReplay, watching:dayWatching, stop:dayStopReplay, watchFrame:dayWatchFrame,
+    skip:daySkipIntro, cue:dayCue, play:dayPreviewPlay, tuning:DAY_TUNE },
   GAME_VERSION,
   get M() { return M; } };
 
@@ -169,7 +180,8 @@ function start(data) {
   if (window.visualViewport) window.visualViewport.addEventListener('resize', unzoom);
   startDemo();
   goHome();
-  if (!(data && Object.keys(data).length)) profileBoot();   // a first launch (no save at all): the profile's setup over the home (src/profile.js). Never with a save, the hot reload's included
+  if (window.TRYLINE_PREVIEW) {if(!settings.camPick){settings.cam=4;settings.camPick=true;settings.weather='night';}}
+  else if (!(data && Object.keys(data).length)) profileBoot();   // a first launch (no save at all): the profile's setup over the home (src/profile.js). Never with a save, the hot reload's included
   linkBoot();                                               // a team link (#club=farnham): the setup's Club on that club, or Make Farnham My Team? (src/ui-menus.js)
   try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => homeFit()); } catch (e) { /* no font loading API */ }   // My Team's names fitted again in the game's own typeface
   offlineStart();

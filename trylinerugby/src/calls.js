@@ -91,7 +91,10 @@ const callLate = c => !!(callsLv('lbGap') > 0 && M.won && M.won.p === c && M.dcl
 function possCall(p, word, turned) {                        // p has the ball, by `word`; turned: it came from the other side
   if (!callsLv('call') || !p || practice || M.auto || M.demo) return false;
   const t = p.team;
-  if (!isHuman(t) || ctrlOf(t) !== p || M.ball.state !== 'held' || M.ball.carrier !== p) return false;   // only where the ring is on him: the CPU's carrier, and Pro Mode's teammates, get none
+  if (M.ball.state !== 'held' || M.ball.carrier !== p) return false;
+  // Commentary follows both sides. The marker and controller feedback still belong to the ring.
+  if (turned && !M.headless) matchdayEvent(word === 'Intercepted' ? 'intercept' : 'turnover',t);
+  if (!isHuman(t) || ctrlOf(t) !== p) return false;
   const who = typeof squadName === 'function' ? squadName(p) : '';   // the named man's name on his plate (Name Your Squad, src/names.js)
   tag(word, p.x, p.y, Object.assign({ k:M.two ? ringCol(t) : callInk(t), call:true, p, n:M.stepN }, who ? { who } : null)); st('call_' + word.replace(' ', '') + t);   // Two Player: his seat's gold or pink, as his ring and seat mark are
   if (callsLv('flash') > 0) M.flash = { p, t, at:0 };

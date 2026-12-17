@@ -123,7 +123,7 @@ function lockerCard(kind) {
   const show = on => {                                       // the card makes room for them beside the stats on a phone held sideways,
     el.hidden = !on; $('m-break').classList.toggle('lk-on', on);   // spanning the rows shown above Continue and no more (styles.css)
     const card = el.parentElement;                           // (no layout, and no parent, in the tools' headless page)
-    if (on && card) el.style.setProperty('--lk-rows', [...card.children].filter(c => c !== el && !c.hidden && c.id !== 'br-go' && c.id !== 'br-row').length);
+    if (on && card) el.style.setProperty('--lk-rows', [...card.children].filter(c => c !== el && !c.hidden && c.id !== 'br-actions' && c.id !== 'br-row').length);
   };
   if (kind !== 'full' || !M.lkFrom) { show(false); el.innerHTML = ''; return; }
   const { medals, legends } = lockerNews(id => Math.max(lockerSeen(id), M.lkFrom[id] || 0));

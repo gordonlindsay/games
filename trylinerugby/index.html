@@ -58,7 +58,7 @@
         </div>
       </header>
       <section class="my-box" id="my-box" aria-label="My Team" role="button" tabindex="0">
-        <div class="my-none" id="my-none" hidden><h2 class="my-none-t">My Team</h2><button class="btn primary my-pick" id="b-mypick">Pick Your Club</button></div>
+        <div class="my-none" id="my-none" hidden><h2 class="my-none-t">My club</h2><button class="btn primary my-pick" id="b-mypick">Choose my club</button></div>
         <div class="my-marks" id="my-marks"><span class="my-fan" id="st-fan" hidden></span></div>
         <div class="my-head">
           <span class="my-shirt" id="my-shirt"></span>
@@ -78,13 +78,14 @@
       <button class="btn bx" id="b-match" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3M18 21V3M6 13h12"/><path d="M3 21h18"/></svg><span class="bx-text"><span class="bx-name">Play</span><span class="bx-sub" id="game-note">Quick Match</span></span></button>
       <button class="btn bx" id="b-career"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3L3 6l2 5 2.5-1.2V21h9V9.8L19 11l2-5-5.5-3c-.6 1.7-2 2.6-3.5 2.6S9.1 4.7 8.5 3z"/></svg><span class="bx-text"><span class="bx-name">Career</span><span class="bx-sub" id="career-note" hidden></span></span></button>
       <button class="btn bx" id="b-drills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l4.5 15h-13z"/><path d="M3 21h18M7.6 11h8.8"/></svg><span class="bx-text"><span class="bx-name">Skill Games</span></span></button>
-      <button class="btn bx" id="b-set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.4"/><circle cx="15" cy="12" r="2.4"/><circle cx="8" cy="18" r="2.4"/></svg><span class="bx-text"><span class="bx-name">Team and Settings</span></span></button>
+      <button class="btn bx" id="b-set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.4"/><circle cx="15" cy="12" r="2.4"/><circle cx="8" cy="18" r="2.4"/></svg><span class="bx-text"><span class="bx-name">Settings</span></span></button>
     </nav>
     <div class="home-step" id="home-step" hidden>
       <div class="hs-head" id="hs-head">
         <button class="btn hs-back" id="hs-back" data-back>Back to Menu</button>
         <h2 class="hs-title" id="hs-title">Play</h2>
-        <div class="seg ts-tabs" id="ts-tabs" role="tablist" aria-label="Team and Settings" hidden><button role="tab" id="ts-tab-team" data-tab="team" aria-selected="false" aria-controls="ts-team">Team</button><button role="tab" id="ts-tab-game" data-tab="game" aria-selected="true" aria-controls="hp-settings">Game</button></div>
+        <div class="seg ts-tabs" id="ts-tabs" role="tablist" aria-label="Team and Settings" hidden><button role="tab" id="ts-tab-team" data-tab="team" aria-selected="false" aria-controls="ts-team">My profile</button><button role="tab" id="ts-tab-game" data-tab="game" aria-selected="true" aria-controls="hp-settings">Game</button></div>
+        <button class="btn" id="md-open" hidden>Matchday</button>
       </div>
       <div class="hs-panel hp-match" id="hp-match" data-step="match" hidden>
         <button class="btn primary hm-go" id="b-gcont" hidden>Continue Championship</button>
@@ -150,7 +151,7 @@
       </div>
       <div class="hs-panel ts-team" id="ts-team" data-step="settings" role="tabpanel" aria-labelledby="ts-tab-team" hidden>
         <div class="ts-list">
-          <div class="ts-row ts-my"><span class="ts-shirt" id="ts-shirt"></span><span class="ts-id"><b id="ts-name"></b><span id="ts-league"></span></span><button class="btn" id="b-my">Change</button></div>
+          <div class="ts-row ts-my"><span class="ts-shirt" id="ts-shirt"></span><span class="ts-id"><b id="ts-name"></b><span id="ts-league"></span></span><button class="btn" id="b-my">Edit profile</button></div>
           <button class="btn ts-row im-home" id="b-import" hidden>Add Your Team</button>
           <button class="btn ts-row lk-home" id="b-locker">Locker</button>
           <button class="btn ts-row tc-strip" id="b-cabinet" hidden><span class="tc-name">Trophy Cabinet</span><span class="tc-list" id="tc-list"></span></button>
@@ -164,7 +165,7 @@
         <div class="set set-hints"><span class="lbl">Match Help</span><div class="seg" data-key="hints" aria-label="Control hints and coach tips"><button>On</button><button>Off</button></div></div>
         <button class="btn" id="b-grown" hidden>Grown-Ups</button>
         <div class="set set-half"><span class="lbl">Half Length</span><div class="seg" data-key="half"><button>2 Min</button><button>4 Min</button><button>6 Min</button></div></div>
-        <div class="set set-cam" id="set-cam"><span class="lbl">Camera</span><div class="seg" data-key="cam"><button>Top</button><button>Low</button><button>Mid</button><button>High</button></div></div>
+        <div class="set set-cam" id="set-cam"><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button>Side</button></div></div>
         <p class="ver" id="ver">Version 1.11</p>
       </div>
     </div>
@@ -179,7 +180,7 @@
       <div class="pk-v" id="t-v" aria-hidden="true">V</div>
       <div class="pk-side" id="t-side1" data-side="1" role="group"></div>
     </div>
-    <div class="pk-foot"><button class="btn" id="t-back" data-back>Back to Menu</button><button class="btn primary" id="t-go"></button></div>
+    <div class="pk-foot"><button class="btn" id="t-back" data-back>Back to Menu</button><button class="btn" id="compare" aria-pressed="false">Compare stats</button><button class="btn primary" id="t-go"></button></div>
   </div>
 </section>
 <div class="modal" id="m-filter" hidden role="dialog" aria-modal="true" aria-label="Your Team">
@@ -466,30 +467,119 @@
 </div>
 
 <div class="modal" id="m-break" hidden>
-  <div class="card">
-    <p class="eyebrow" id="br-eyebrow">Half Time</p>
+  <div class="card" id="br-scorecard">
+    <div class="md-pause-row md-reel-row">
+      <p class="eyebrow" id="br-eyebrow">Half Time</p>
+      <div id="br-reel" role="group" aria-label="Match highlights" hidden>
+        <button id="br-reel-prev" type="button" class="btn" aria-label="Previous highlight" hidden>‹</button>
+        <button id="br-replay" type="button" class="btn" hidden>
+          <span aria-live="polite" aria-atomic="true"><span id="br-film-name"></span><small id="br-film-count"></small></span>
+        </button>
+        <button id="br-reel-next" type="button" class="btn" aria-label="Next highlight" hidden>›</button>
+        <button id="br-reel-all" type="button" class="btn" aria-label="Play match highlights" hidden>Play all</button>
+      </div>
+    </div>
     <div class="final"><span class="fin"><i class="stag s0" id="br-t0" hidden>1</i><span id="br-n0">ENG</span></span><span class="big" id="br-sc">0 – 0</span><span class="fin r"><span id="br-n1">FRA</span><i class="stag s1" id="br-t1" hidden>2</i></span></div>
     <p class="meta" id="br-tries">Tries 0 – 0</p>
+    <section id="br-analysis" aria-label="Half-time coaching" hidden></section>
     <div class="br-stats" id="br-stats" hidden></div>
     <div class="br-medals" id="br-medals" hidden></div>
     <p class="meta" id="br-pts" hidden></p>
     <p class="meta" id="br-series" hidden></p>
     <p class="meta" id="br-seat" hidden></p>
-    <button class="btn primary" id="br-go">Second Half</button>
+    <div id="br-actions">
+      <button class="btn primary" id="br-go">Second Half</button>
+      <button class="btn" id="br-more" type="button" aria-controls="br-sheet" hidden>Coach’s board</button>
+    </div>
     <div class="row2" id="br-row" hidden><button class="btn" id="br-teams">Change Teams</button><button class="btn" id="br-menu">Back to Menu</button></div>
   </div>
+  <section id="br-sheet" role="dialog" aria-modal="true" aria-labelledby="br-heading" hidden>
+    <div class="br-sheet-top">
+      <div><p class="eyebrow" id="br-period"></p><h3 id="br-heading"></h3></div>
+      <button class="btn" type="button" id="br-back" data-back>Back to score</button>
+    </div>
+    <div id="br-board" hidden>
+      <figure>
+        <div id="br-pitch"></div>
+        <figcaption id="br-key"></figcaption>
+      </figure>
+      <div class="br-explain">
+        <div aria-live="polite" aria-atomic="true">
+          <p class="eyebrow" id="br-moment"></p>
+          <h4 id="br-insight"></h4>
+          <p id="br-tip"></p>
+        </div>
+        <div id="br-board-tools">
+          <button class="btn" type="button" id="br-again">Replay move</button>
+          <button class="btn" type="button" id="br-next">Next move</button>
+        </div>
+      </div>
+    </div>
+    <div id="br-interview" hidden>
+      <div id="br-topics" role="group" aria-label="Choose a question">
+        <button class="btn" id="br-q0" type="button"></button>
+        <button class="btn" id="br-q1" type="button"></button>
+        <button class="btn" id="br-q2" type="button"></button>
+      </div>
+      <div id="br-exchange" aria-live="polite" aria-atomic="true">
+        <p class="eyebrow">Reporter</p><h4 id="br-question"></h4>
+        <p class="eyebrow">Player</p><p id="br-reply"></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<button id="md-replay-close" type="button" hidden>Back to score</button>
+<button id="md-skip" hidden type="button">Skip intro</button>
+<p id="md-caption" hidden></p>
+<div class="modal" id="m-matchday" hidden>
+  <section class="md-sheet" role="dialog" aria-modal="true" aria-labelledby="md-title">
+    <div class="md-head">
+      <div><p class="eyebrow" id="md-kicker">TryLine Rugby</p><h2 id="md-title">Matchday</h2></div>
+      <div id="md-pair" aria-live="polite" aria-atomic="true" hidden></div>
+      <button class="btn" id="md-done" data-back>Done</button>
+    </div>
+    <button type="button" class="btn" id="md-more" aria-expanded="false" aria-controls="md-fields"><span>Conditions &amp; ground</span><strong id="md-summary"></strong></button>
+    <div class="md-opts" id="md-fields">
+      <div class="md-field md-weather">
+        <span id="md-weather-label">Conditions</span>
+        <div class="seg" id="md-weather" role="group" aria-labelledby="md-weather-label">
+          <button id="md-auto">Auto</button><button id="md-day">Day</button><button id="md-rain">Rain</button><button id="md-night">Floodlights</button>
+        </div>
+      </div>
+      <div class="md-field">
+        <span id="md-ground-label">Ground</span>
+        <div class="seg" id="md-ground" role="group" aria-labelledby="md-ground-label">
+          <button id="md-g-auto">Auto</button><button id="md-g-club">Club</button><button id="md-g-county">County</button>
+          <button id="md-g-international" aria-label="International test">Test</button>
+        </div>
+      </div>
+      <div class="md-field md-camera">
+        <span id="md-cam-label">Camera</span>
+        <div class="seg" id="md-cam" role="group" aria-labelledby="md-cam-label">
+          <button id="md-view0">Top</button><button id="md-view1">Low</button><button id="md-view3">Mid</button><button id="md-view4">High</button><button id="md-view5" aria-label="Side, touchline view">Side</button>
+        </div>
+      </div>
+    </div>
+    <div class="md-foot">
+      <button class="btn md-switch" id="md-commentary" type="button" aria-label="Commentary" aria-pressed="true">Commentary<span aria-hidden="true"></span></button>
+      <p id="md-note" role="status"></p>
+      <button class="btn primary" id="md-play" hidden>Play matchday</button>
+    </div>
+  </section>
 </div>
 
 <div class="modal" id="m-pause" hidden>
   <div class="card">
-    <p class="eyebrow">Paused</p>
+    <div class="md-pause-row"><p class="eyebrow">Paused</p><button id="md-pause" class="btn">Matchday</button></div>
     <h3 id="pz-score">England 0 – 0 France</h3>
     <p id="pz-seat" hidden></p>
     <button class="btn primary" id="pz-resume">Resume</button>
+    <button class="btn" id="pz-cam-back" aria-label="Back to pause menu" hidden>Back</button>
     <div id="pz-hints">
       <div class="set"><span class="lbl" id="pz-hl0">Hints</span><div class="seg" id="pz-h0"><button>On</button><button>Off</button></div></div>
       <div class="set" id="pz-hrow1" hidden><span class="lbl">Player 2 Hints</span><div class="seg" id="pz-h1"><button>On</button><button>Off</button></div></div>
-      <div class="set" id="pz-cam" hidden><span class="lbl">Camera</span><div class="seg" data-key="cam"><button>Top</button><button>Low</button><button>Mid</button><button>High</button></div></div>
+      <div class="set" id="pz-cam" hidden><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button>Side</button></div></div>
     </div>
     <p class="pz-cam-note" id="pz-cam-note" hidden>The Camera Changes After This Close-Up</p>
     <button class="btn warn" id="pz-quit">Quit Match</button>

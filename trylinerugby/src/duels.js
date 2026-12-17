@@ -476,6 +476,7 @@ function applyDuel(c) {
       put(U, toWorld(own, K.x, K.y)); U.fx = dirOf(own); U.fy = 0;
       setCarrier(U); b.x = U.x; b.y = U.y;
       M.stats.intercepts++;
+      if (!practice && interactive()) matchdayEvent('intercept', U.team);
       setBoost(U, ...BURST.ok);
       if (R) { R.x += R.vx*c.dtau; R.y += R.vy*c.dtau; }
       break;

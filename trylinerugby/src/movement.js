@@ -3,12 +3,12 @@
    The open shoulder is the side the nearest defender up on the ball is not on; head-on, it is the side with more
    room to touch. He slides wider, then a little deeper, while a defender is inside SUPPORT.clear — never forward,
    and never outside the Key Pass box. A neutral stick picks that man when he is free; past a small tilt the stick still overrides, and the ring names him Free or Marked. */
-function supportSlots(fx, fy, d, n, depth, skipNear) {
+function supportSlots(fx, fy, d, n, depth, skipNear, spread = 0) {
   const out = [];
   for (const k of [1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8,-8,9,-9]) {
     if (out.length >= n) break;
     if (skipNear && k === skipNear) continue;             // the near slot on the open side: the held runner stands there instead
-    const y = fy + k*6.5; if (y < 3 || y > 67) continue;
+    const y = fy + k*6.5 + clamp(k,-2,2)*spread; if (y < 3 || y > 67) continue;
     out.push({ x:clamp(fx - d*(depth + 1.3*Math.abs(k)), 1, 119), y });
   }
   while (out.length < n) out.push({ x:clamp(fx - d*depth, 1, 119), y:clamp(fy,3,67) });
@@ -88,7 +88,7 @@ function commitPoint(p, carrier, lv, dA) {
     y: clamp(carrier.y + carrier.vy * t + inside * shade, 2, 68),
   };
 }
-function assignMarks(T, D, pts, dA, fx, fy, lineX, mode, sweep) {
+function assignMarks(T, D, pts, dA, fx, fy, lineX, mode, sweep, shift) {
   if (!D.length) return;
   let rest = D.slice();
   if (sweep !== false && rest.length >= 4) {
@@ -97,7 +97,7 @@ function assignMarks(T, D, pts, dA, fx, fy, lineX, mode, sweep) {
     fbx = dA > 0 ? Math.min(fbx, own+3) : Math.max(fbx, own-3);
     const fby = 35 + (fy-35)*0.5;
     const fb = nearestOf(rest, fbx, fby);
-    T.set(fb, { x:clamp(fbx,1,119), y:fby, s:maxSpeed(fb)*0.85 });
+    T.set(fb, { x:clamp(fbx,1,119), y:fby + (fb.offside > 0 ? 0 : shift), s:maxSpeed(fb)*0.85 });
     rest = rest.filter(p => p !== fb);
   }
   const ps = pts.slice().sort((a,b) => hyp(a.x-fx, a.y-fy) - hyp(b.x-fx, b.y-fy)).slice(0, rest.length);
@@ -112,7 +112,8 @@ function assignMarks(T, D, pts, dA, fx, fy, lineX, mode, sweep) {
     if (lineX != null) x = lineX;
     else if (mode === 'kick') x = a.x + dA*7;
     else { x = a.x + dA*4.5; x = dA > 0 ? Math.max(x, fx+2.5) : Math.min(x, fx-2.5); }
-    T.set(p, { x:clamp(x,1,119), y:clamp(a.y + (fy-a.y)*0.12, 2, 68), s:maxSpeed(p)*0.86 });
+    const lean = !shift || p.offside > 0 ? 0 : shift * WING.line;
+    T.set(p, { x:clamp(x,1,119), y:clamp(a.y + (fy-a.y)*0.12 + lean, 2, 68), s:maxSpeed(p)*0.86 });
   });
 }
 function matchTargets() {
@@ -156,7 +157,10 @@ function matchTargets() {
   const depth = mode === 'set' ? ((M.set.kind === 'scrum' || M.set.kind === 'lineout') ? 5 : 3) : SUPPORT.back;
   const pod = (mode === 'held' || mode === 'pass') ? holdShoulder(A, fx, fy, dA, att) : null;   // one runner on the open shoulder; a set piece keeps the flat shelf
   const rest = pod ? A.filter(p => p !== pod.holder) : A;
-  const slots = supportSlots(fx, fy, dA, rest.length, depth, pod ? pod.skip : 0);
+  // Keep the first receiver, open shoulder and set pieces unchanged.
+  const spread = M.cpuPlan === 'team' && att === 1 && (mode === 'held' || mode === 'pass') &&
+    !M.contact && wingEligible(0) ? cpuTeamSpread() : 0;
+  const slots = supportSlots(fx, fy, dA, rest.length, depth, pod ? pod.skip : 0, spread);
   const lead = mode === 'pass' && b.f.target ? dA*maxSpeed(b.f.target)*0.95*RUNON.line : 0;   // the line keeps running while the ball is in the air, instead of pulling up round the landing spot
   assignByY(T, rest, slots, lead);
   if (pod) T.set(pod.holder, { x:clamp(pod.at.x + lead, 1, 119), y:pod.at.y, s:maxSpeed(pod.holder) });
@@ -214,7 +218,8 @@ function matchTargets() {
     ? P.filter(p => p.team === att && p.down <= 0 && p !== carrier).map(p => ({ x:p.x, y:p.y }))
     : slots;
   const lineX = mode === 'set' ? fx + dA*(SETGAP[M.set.kind] || 5) : null;
-  assignMarks(T, D, pts, dA, fx, fy, lineX, mode, sweep);
+  const shift = M.adaptive && sweep && (mode === 'held' || mode === 'pass') ? wingShift(att) : 0;
+  assignMarks(T, D, pts, dA, fx, fy, lineX, mode, sweep, shift);
   if (mode === 'kick' && chaseLate(att)) for (const p of P) if (p.team === att && free(p)) T.set(p, edgeHold(p, 16));   // the kick chase: caught out, the catching side's men the computer runs keep running as they were for CHASE.react (src/chase.js)
   for (const p of P) if (p.bite > 0 && p.biteTo && T.has(p)) { const r = p.biteTo; T.set(p, { x:r.x + r.vx*0.3, y:r.y + r.vy*0.3, s:maxSpeed(p), a:15, pursue:true }); }   // a sold Dummy: he runs at the man the pass was shown to
   return T;
@@ -246,6 +251,7 @@ function aiCarrier(p, dt) {
     let fa = 99; for (const q of M.players) if (q.team !== p.team && onFeet(q) && (q.x - p.x)*d > 0) fa = Math.min(fa, dist(q, p));
     if (fa >= KD.cpuRange[0] && fa <= KD.cpuRange[1]) { const r = bestReceiver(p); if (r && rnd() < KD.cpu[lv]) { p.dumAt = M.dclock; dummyPass(p, r.q); return; } }
   }
+  if (M.cpuPlan !== 'standard' && cpuPlannedPlay(p,near)) return;
   if (p.quick && p.hold > 0.4) {
     p.quick = false;
     if (rnd() < 0.85) { const r = bestReceiver(p); if (r) { doPass(p, r.q); return; } }
@@ -283,13 +289,15 @@ function throwUserPass(c, shown) {
   passOrBlock(c, shown.to, { long:!!shown.gold });          // the other side's human may get a Block on it
 }
 function startUserPass(c) {                                // a tap (no hold) is today's pass; a finger still down starts the charge. Inside the catch gate the press is kept, not dropped.
-  const S = sideOf(c.team), inp = inputOf(c.team), to = pickReceiver(c, inp.world().y);
+  const S = sideOf(c.team), inp = inputOf(c.team), pref = inp.world().y;
+  const called = dayQuickTarget(c,pref), to = called || pickReceiver(c, pref);
   if (!inp.aDown) {
     S.pass = { mode:'tap', to, t:0 };
     if (c.hold >= LONG.gate) throwUserPass(c, shownPass(c));
     return;
   }
   S.pass = { mode:'hold', to, t:0 };
+  if (called) S.pass.call = dayCurrent().cue;
 }
 function tickUserPass(t, dt) {
   const S = sideOf(t), p = S.pass;
@@ -299,6 +307,7 @@ function tickUserPass(t, dt) {
   if (!carrying || inp.aCancel) { S.pass = null; return; }
   if (p.mode === 'tap') { if (c.hold >= LONG.gate) throwUserPass(c, shownPass(c)); return; }
   p.t += dt;
+  if (p.call && !dayQuickTarget(c,inp.world().y,p)) p.call = null;
   if (!inp.aDown) {
     if (c.hold < LONG.gate) { p.to = shownPass(c).to; p.mode = 'tap'; return; }   // let go inside the gate: it still goes, to the man the ring showed
     throwUserPass(c, shownPass(c));

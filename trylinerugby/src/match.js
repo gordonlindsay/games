@@ -74,6 +74,7 @@ const teamOf = t => typeof t === 'number' ? NATIONS[t] : t;
 function newMatch(u, c, opts) {
   const n0 = teamOf(u);
   let n1 = teamOf(c);
+  const nations = isNation(n0) && isNation(n1);   // before a mirror fixture disambiguates the away code
   if (n1.id === n0.id) n1 = { ...n1, id:n1.id.slice(0, 2) + '2' };   // e.g. a team you called Farnham Minis against Farnham: this match only
   // who plays each side: [human, cpu] in one player, [false, false] for AI v AI and the demo, [true, true] in two player; tests may pass humans directly
   const humans = opts.humans || ((opts.auto || opts.demo) ? [false, false] : [true, false]);
@@ -83,6 +84,7 @@ function newMatch(u, c, opts) {
   if (ease) { const d = DIFF[di], o = { ...d }; for (const k in EARLY.nudge) o[k] = d[k] + EARLY.nudge[k]; earlyDiff = o; }
   M = {
     nat:[n0,n1], kit:[Object.assign({ fill:n0.kit, trim:n0.trim, hoops:kitDesignOf(n0) === 'hoops', design:kitDesignOf(n0), third:kitThirdOf(n0) }, kitEdgeOf(n0) ? { edge:kitEdgeOf(n0) } : null), awayKit(n0, n1)],
+    nations, adaptive:opts.adaptive === true, cpuPlan:cpuPlan(opts.cpuPlan), cpuIdentity:cpuIdentity(n1),
     players:[], ball:{ x:60, y:35, z:0, vx:0, vy:0, vz:0, state:'dead', carrier:null, f:null, last:0, kickInfo:null },
     score:[0,0], tries:[0,0], half:1, clock:0, halfLen:opts.halfLen, diff:DIFF[di],
     hooter:false, phase:'set', set:null, goal:null, phaseCount:0, poss:0,
@@ -383,6 +385,8 @@ function releaseTo(team, x, y, kind, who) {
 /* ---------- possession ---------- */
 function setCarrier(p) {
   const b = M.ball;
+  if (M.adaptive && b.state === 'air' && b.f && b.f.kind === 'pass' && b.f.team === p.team) readWing(b.f, p);
+  if (M.half === 1 && b.state === 'air' && b.f?.kind === 'pass' && b.f.team === 0) halfCatch(b.f,p);
   if (M.poss !== p.team) M.phaseCount = 0;
   b.state = 'held'; b.carrier = p; b.f = null; b.last = p.team; b.kickInfo = null; eggOff(b); if (b.off) b.off = null;   // a new phase: nobody is offside from the last (CALLS)
   p.hold = 0; p.think = 0.1; p.quick = false; p.drop = null;

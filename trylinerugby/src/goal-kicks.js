@@ -33,6 +33,8 @@ function scoreTry(p) {
   if (practice) { practiceTry(p); return; }
   const team = p.team;
   M.score[team] += M.rules.points.try; M.tries[team]++;
+  dayScoreReplay(team);
+  matchdayEvent('try',team);
   if (M.career) careerDeed('tries', p);                    // a career match: a try by your player
   heat(team, 'try'); fireOut(1 - team);                    // a try lights the scorers and puts the other side out
   goldenScored();
@@ -224,9 +226,11 @@ function scoreGoal(g) {                                    // the verdict moment
   if (ok) {
     M.score[team] += M.rules.points[kind === 'conversion' ? 'conversion' : kind === 'drop' ? 'dropGoal' : 'penalty']; (kind === 'drop' ? M.stats.dg : M.stats.gk).made[team]++;
     if (kind === 'conversion') M.stats.conv.made[team]++; else if (kind === 'penalty') M.stats.pen.made[team]++;
+    dayGoalReplay(g);
     if (M.career) careerDeed('goals', g.kicker);            // a career match: a goal kicked by your player
     goldenScored();
   }
+  matchdayEvent(!ok ? 'miss' : kind === 'conversion' ? 'convert' : kind, team);
   say(verdictOf(g), '', ok ? team : null, g.grade, M.cut && M.cut.kind === 'goal' && verdictLow(g), ok ? (typeof squadName === 'function' ? squadName(g.kicker) : '') : '');   // a goal names its kicker, a miss nobody
   if (g.res === 'post' || g.res === 'postIn' || g.res === 'bar' || g.res === 'barIn') { sfx('post'); buzz(40); }
   sfx(ok ? 'cheer' : 'groan');
@@ -311,7 +315,7 @@ function goalLabels(c) {
 }
 function dropGoal(team, quiet) {                           // quiet: the close-up has already shown the verdict and added the points
   lockerTally('drops', team);                              // every drop goal, the open-play kind too, for the Locker (a plain counter, src/locker.js)
-  if (!quiet) { M.score[team] += M.rules.points.dropGoal; say('Drop Goal', 'big', team, null, false, nameKick && nameKick.team === team && M.players.includes(nameKick) ? (typeof squadName === 'function' ? squadName(nameKick) : '') : ''); sfx('roar'); goldenScored(); }
+  if (!quiet) { M.score[team] += M.rules.points.dropGoal; say('Drop Goal', 'big', team, null, false, nameKick && nameKick.team === team && M.players.includes(nameKick) ? (typeof squadName === 'function' ? squadName(nameKick) : '') : ''); matchdayEvent('drop',team); sfx('roar'); goldenScored(); }
   placeBall(M.ball.x, M.ball.y);
   startSet({ kind:'score', team, x:M.ball.x, y:M.ball.y, t:quiet ? 0.6 : 1.6, then:() => restart('afterScore', 1-team) });
 }

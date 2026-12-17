@@ -502,7 +502,8 @@ function loadAlone(html) {
   advance(c, 10); S.frame();
   ok(maxN <= S.SOUND.maxNodes && maxV <= S.SOUND.maxVoices && S.live() === 0 && c.nodes.slice(mark).every(n => n.off), `3000 sounds with the recordings in: at most ${maxN} live nodes, ${maxV} voices, and every node gone after`);
   ok(net.urls.length === listed.length && net.decodes === listed.length, 'decoded once and reused: 3000 sounds fetched and decoded nothing more');
-  // the crowd: the loop, from a random place, and its swell under a roar or a cheer
+  // The loop and its swell in the dry, then the two independent loops in the rain.
+  const oldWeather = set.weather; set.weather = 'day';
   S.off(); c.state = 'running';
   D.startMatch(X.CLUBS[0], X.CLUBS[1], false); S.frame();
   const bed = S.voices().find(v => v.rank === Infinity), loop = bed && bed.srcs[0], [bedFile, bedLen, bedM] = FILES.bed[0];
@@ -530,8 +531,11 @@ function loadAlone(html) {
   T.newMatch(0, 1, { halfLen:60, diff:0, humans:[true, false] }); advance(c, 1); S.sfx('kick');
   const primed = S.voices().filter(v => v.key === 'kick').pop().srcs[0];
   ok(primed.offset === 1024/48000 && Math.abs(primed.stops[0] - (primed.at + (primed.buffer.duration - 1024/48000)/primed.playbackRate.value + 0.02)) < 1e-9, 'and plays from there, to its end');
+  set.weather = 'rain';
   D.startMatch(X.CLUBS[0], X.CLUBS[1], false); S.frame();
-  const pl = S.voices().find(v => v.rank === Infinity).srcs[0];
+  const wet = S.voices().find(v => v.rank === Infinity), pl = wet.srcs.find(v => v.buffer === S.SAMPLE.bufs[bedFile].buf);
+  ok(wet.srcs.length === 2 && wet.srcs.every(src => src.loop) && !!pl, 'the rain and the crowd both loop on the same bed with separate sources');
+  set.weather = oldWeather;
   ok(Math.abs(pl.loopStart - (1024/48000 + bedM)) < 1e-9 && Math.abs(pl.loopEnd - (1024/48000 + bedM + bedLen)) < 1e-9, 'and the crowd loops from there, its whole length and no more');
   D.exitMatch(); advance(c, 1); S.frame(); T.newMatch(0, 1, { halfLen:60, diff:0, humans:[true, false] });
   // a failed fetch, a bad file: the recipes, and a later tap asks again, a few times, a while apart

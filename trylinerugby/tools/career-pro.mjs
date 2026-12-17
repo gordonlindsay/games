@@ -3,7 +3,7 @@
 // Call for Ball, Team Spirit's pull on who gets the ball, set pieces, the screens, and Pro Mode matches played to full time.
 // node tools/career-pro.mjs   Exits 1 on any failure.
 process.env.SEED ??= '29';
-const { T, reseed, bot, duelBot, kickBot, dropBot, scrumBot, lineBot, offRun, LOCAL_CHILD, spreadProof, ruckpickProof, withoutSpace } = await import('./harness.mjs');
+const { T, reseed, bot, duelBot, kickBot, dropBot, scrumBot, lineBot, offRun, LOCAL_CHILD, spreadProof, ruckpickProof, withoutSpace, historicalOpposition } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const C = T.career, P = T.careerPro, X = T.teams, D = T.debug, K = T.contact, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
@@ -79,6 +79,7 @@ function teamMatch(seed, o, minis) {
   if (minis) cr.season.teams = cr.season.teams.map(t => { const m = { ...t }; for (const [k] of T.stamina.ABILITIES) if (k in m) m[k] = Math.max(1, m[k] - 1); return m; });   // the Minis' sides, as careers had them before club seasons
   if (cr.life) Object.assign(cr.life, { energy:100, morale:50, spirit:50 });   // career-life.js's bars at their neutral values: Whole Team plays as on 30e13e2
   C.play();
+  historicalOpposition();
   const n = playOut(() => bot(0), 200000);
   const out = json([T.M.score, T.M.tries, T.M.stats, n]);
   D.exitMatch(); C.set(null);

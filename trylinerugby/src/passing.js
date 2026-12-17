@@ -128,7 +128,7 @@ function shownPass(c) {                                   // the ring and the pa
   const charge = p && p.mode === 'hold' ? Math.min(1, p.t/LONG.auto) : 0;
   const out = p && p.mode === 'tap' ? { to:passOk(c, p.to, 22) ? p.to : aim.near, skip:null, gold:false, charge:0 }
     : p && p.mode === 'hold' && p.t >= LONG.arm && aim.far ? { to:aim.far, skip:aim.near, gold:true, charge }
-    : { to:aim.near, skip:null, gold:false, charge };      // a short hold still tracks the ring
+    : { to:dayQuickTarget(c,pref,p) || aim.near, skip:null, gold:false, charge };   // a short hold still tracks the ring
   out.marked = !!(out.to && pressure(out.to) < SUPPORT.mark);   // white when he is free, tinted when a defender is on him
   out.free = shoulderMan(c, 22);                           // the free shoulder man keeps the word, including when he is the target
   if (out.free && out.free === out.to && out.marked) out.free = null;   // Marked wins on the man the ball is going to
