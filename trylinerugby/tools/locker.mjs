@@ -14,7 +14,7 @@
 // node tools/locker.mjs            (SEED=37 unless set; VERBOSE=1 lists every check)
 // node tools/locker.mjs --pins     prints this build's fingerprints; GAME=<d6192ad>/index.html node tools/locker.mjs --pins re-pins BASE
 process.env.SEED ??= '37';
-const { T, reseed, rndCalls, bot, kickBot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof } = await import('./harness.mjs');
+const { T, reseed, rndCalls, bot, kickBot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 import fs from 'node:fs';
 import path from 'node:path';
@@ -68,7 +68,7 @@ const WITH_CALLS = 'adjrne 1bjwyb7 do3xbb mlxmh2 vfq7ep 1supghy l825fe';   // th
 const WITH_CHASE = '1a6a2wj 1ncbbu6 8qcfbe 1sglkmb s245le 1supghy 1tfxw9e';   // the chase on and the calls off, wt/chase's pin (fc90ec0), a third or later run's: re-pinned for the kick chase (src/chase.js, 2026-11-13), which acts on every open-play kick on purpose, and again the same day for its react 0 (pace alone, the owner's choice: CHASE='{"react":0.2}' gives 98e11c8's kw40od 1ncbbu6 umf357 118bwkd 1pe3v50 1supghy 2aq8cr, as a third run)
 const BEFORE_CALLS_CHASE = '22d2fq 1ncbbu6 8qcfbe 1q04mro 11as1hm 1supghy 1ei3px1';   // b4a25d5's pin, the calls and the chase both off, the second run in the process, as BASE was at b4a25d5: re-pinned for the knock-ons (src/knock.js, 2026-11-11), which act everywhere on purpose; with KNOCK='{"on":false}' (and the calls and the chase off) this build gives BEFORE_KNOCK, 20cbcaf's pin, exactly (checked first, below)
 const BEFORE_KNOCK = '1hanbmf 12x60us 86joan 1lhsu6z 13fj6nh 1supghy 1ulxzy3';   // re-pinned at the merge of pressure and the maul into wt/pr14int (2026-11-09), which together move AI v AI again on purpose; with PRESSURE='{"on":false}' MAUL='{"on":false}' this build gives 0b1293c's pin exactly, 10zzk73 8b7zl6 11u5ozs il31ym 11qgilk 1supghy 1cvtc63; with MAUL off alone, pressure's, jseoa6 5pak35 1deepy8 1scuw2k zyzpyn 1supghy 1gauv24; with PRESSURE off alone, the maul's, mesahw f1m7h 1inwsqu owyt9m 1jmmzjv 1supghy xui5t0. Pressure's note: re-pinned at pressure (PRESSURE, src/contact.js, 2026-11-09), which changes AI v AI and every match on purpose (the count, the spill, the egg's hops, a knock-on's beat); with PRESSURE='{"on":false}' this build gives the pin before it exactly, 10zzk73 8b7zl6 11u5ozs il31ym 11qgilk 1supghy 1cvtc63. The maul's note: re-pinned at the maul (src/maul.js, 2026-11-09, as reviewed: never in the carrier's own in-goal or with a man from in front of the ball, a ringed tackler let go of a maul in the world, no Tackle into one once called): the CPU calls mauls in AI v AI, the demo, the balance tool's match, the tool's match and the played Quick Match, so those and the count of random draws moved (the drill, 1supghy, did not); with MAUL='{"on":false}' this build gives the pin before it exactly, 10zzk73 8b7zl6 11u5ozs il31ym 11qgilk 1supghy 1cvtc63. Before that: the drill (sixth) did not move. Before that: re-pinned at the real order (src/ratings.js, CLUB_RATED, 2026-11-09): Farnham v Aldershot, the tool's match and the played Quick Match, are 61 v 46 (were 75 v 64), so those two and the count of random draws moved; with CLUB_RATED=band this build gives the pin before it exactly, 10zzk73 8b7zl6 11u5ozs 1jkynuv 1uh5grx 1supghy grh2qa. Before that: re-pinned at PR #14's club table (src/ratings.js, CLUB_RATED): Aldershot, Farnham's opponent in the tool's match and the played Quick Match, is 64 (13), was 72 (16), so those two and the count of random draws moved; with CLUB_RATED=off this build gives the pin before it exactly, 10zzk73 8b7zl6 11u5ozs 1jd47ou 1kocfio 1supghy xxh75. Before that: re-pinned at the PR #14 merge for its calmer passing (PASS_FLIGHT: the ball hangs longer and a catcher gets a moment): with PASS_FLIGHT='{"match":1,"kids":1,"grace":[0,0,0],"graceKids":0}' and the drill's own pace and sides set back as well (DRILL_PACE.live 1, and Farnham v Haslemere at their list ratings in place of DRILL_SUMS: PR #14's Training Ground), this build gives the old pin exactly, 1fast3u lxxgtn wqrpcq ukcalr 7j5dfk itv0j6 12qe5us
-function pins() {
+const pins = withoutSpace(() => {
   const out = [], r0 = rndCalls();
   reseed(23); out.push(json(T.simulate(2, 60, 1).map(r => [r.teams, r.score, r.tries, r.stats, r.steps])));
   reseed(42); T.newMatch(X.NATIONS[2], X.NATIONS[1], { halfLen:1e9, diff:1, auto:true, demo:true });
@@ -85,7 +85,7 @@ function pins() {
   out.push(json([T.M.players.map(p => [p.x.toFixed(5), p.y.toFixed(5)]), T.M.ball.x.toFixed(6), T.M.ball.y.toFixed(6)])); T.practice.leave();
   out.push(String(rndCalls() - r0));
   return out.map(fnv).join(' ');
-}
+});
 if (process.argv.includes('--pins')) { console.log(pins()); process.exit(0); }
 { const CL = T.calls && T.calls.CALLS, CS = T.chase && T.chase.CHASE, CL0 = !!(CL && CL.on), CS0 = !!(CS && CS.on);   // the possession calls (src/calls.js) and the kick chase (src/chase.js), in BASE's order above: all three off with the knock-ons (20cbcaf predates them), both off, each alone, then as they were (CALLS= and CHASE= in the harness)
   const feats = (cl, cs) => { if (CL) CL.on = cl; if (CS) CS.on = cs; };

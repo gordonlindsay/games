@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { resultsServe } from './results-serve.mjs';
-const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD } = await import('./harness.mjs');
+const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const C = T.career, X = T.teams, D = T.debug, L = T.careerLife, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
@@ -38,7 +38,7 @@ const WITH_CHASE = '12zjnnt 2t389e 109lrns';   // the chase on and the calls off
 const BEFORE_CALLS_CHASE = 'ss6zh6 2t389e 15iy6u1';   // b4a25d5's pin, the calls and the chase both off: re-pinned for the knock-ons (src/knock.js, 2026-11-11), which act everywhere on purpose; with KNOCK='{"on":false}' (and the calls and the chase off) this build gives BEFORE_KNOCK, 20cbcaf's pin, exactly (checked first, below)
 const BEFORE_KNOCK = '1d56gf4 11g54x7 2bxef7';   // re-pinned at the merge of pressure and the maul into wt/pr14int (2026-11-09), which together move AI v AI again on purpose; with PRESSURE='{"on":false}' MAUL='{"on":false}' this build gives 0b1293c's pin exactly, lhsdx3 1vnm2gm 70qhmw; with MAUL off alone, pressure's, 7kryop s07wn3 1imi7lm; with PRESSURE off alone, the maul's, 1m7maez 1ywgzoo 1j6vnpk. Pressure's note: re-pinned at pressure (PRESSURE, src/contact.js, 2026-11-09), which changes AI v AI and every match on purpose (the count, the spill, the egg's hops, a knock-on's beat); with PRESSURE='{"on":false}' this build gives the pin before it exactly, lhsdx3 1vnm2gm 70qhmw. The maul's note: re-pinned at the maul (src/maul.js, 2026-11-09, as reviewed: never in the carrier's own in-goal or with a man from in front of the ball, a ringed tackler let go of a maul in the world, no Tackle into one once called): the CPU calls mauls in AI v AI and in the matches the bot plays, so all three moved; with MAUL='{"on":false}' this build gives the pin before it exactly, lhsdx3 1vnm2gm 70qhmw. Before that: re-pinned at the real order (src/ratings.js, CLUB_RATED, 2026-11-09): Farnham v Haslemere, the two matches here, are 61 (12) v 46 (7), were 75 (17) v 64 (13); with CLUB_RATED=band this build gives the pin before it exactly, lhsdx3 1wmrjk7 n3fvw5 (AI v AI did not move). Before that: re-pinned at PR #14's club table (src/ratings.js, CLUB_RATED): Haslemere, Farnham's opponent here, is 64 (13), was 67 (14); with CLUB_RATED=off this build gives the pin before it exactly, lhsdx3 1wmrjk7 uge569 (the arcade match and AI v AI did not move). Before that: re-pinned at the PR #14 merge for its calmer passing (PASS_FLIGHT: the ball hangs longer and a catcher gets a moment): with PASS_FLIGHT='{"match":1,"kids":1,"grace":[0,0,0],"graceKids":0}' this build gives the old pin exactly, 1o2r2g2 1uombq7 12cy4qs. Before that: re-pinned at the Stamina merge (the arcade match moved: Stamina acts in arcade matches), and again when the nations were rated on the XV hierarchy: England and Italy, in the two AI v AI matches, have new ratings; with their old ones put back the value is the earlier 1vg5qro, so the career still changes no non-career play
 // re-pinned at the official XV tables: England, France and Italy (the AI v AI matches) re-rated; with the XV hierarchy's ratings put back the value is that commit's 18qgoe5
-function fingerprint() {
+const fingerprint = withoutSpace(() => {
   const out = [];
   reseed(23);
   out.push(json(T.simulate(2, 60, 1).map(r => [r.teams, r.score, r.tries, r.steps])));
@@ -49,7 +49,7 @@ function fingerprint() {
     out.push(json([T.M.score, T.M.tries, T.M.stats, n]));
   }
   return out.map(fnv).join(' ');
-}
+});
 const LOCAL_ON = !!(T.local && T.local.LOCAL.on), RERATE = LOCAL_ON && !!T.local.LOCAL.rerate;   // the county clubs: the older pins are 1.6's world, so they are checked where LOCAL is off (the child); RERATE, the owner's rerating (with it off, 8089294's ratings: 1.6's pin here)
 if (!LOCAL_ON) { const CL = T.calls && T.calls.CALLS, CS = T.chase && T.chase.CHASE, CL0 = !!(CL && CL.on), CS0 = !!(CS && CS.on);   // the possession calls (src/calls.js) and the kick chase (src/chase.js): both off with the knock-ons (20cbcaf predates all three), both off, each alone, then as they were (CALLS= and CHASE= in the harness)
   const feats = (cl, cs) => { if (CL) CL.on = cl; if (CS) CS.on = cs; };

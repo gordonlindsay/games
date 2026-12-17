@@ -9,7 +9,7 @@ process.env.DIFF ??= JSON.stringify({
   1: { scrumCpu:0.72, lineSigma:0.12, lineContest:0.65 },
   2: { scrumCpu:0.80, lineSigma:0.07, lineContest:0.75 },
 });
-const { T, reseed, fire, kickBot, dropBot, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof } = await import('./harness.mjs');
+const { T, reseed, fire, kickBot, dropBot, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace } = await import('./harness.mjs');
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 const K = T.kids, D = T.debug, X = T.teams, C = T.contact, KK = T.kick, STEP = T.STEP, inp = T.input;
@@ -756,7 +756,7 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
   const WITH_CHASE = '1vqllaj 1j79zmb xrgww6 vveono 1mfvfy 1db7d9g fs1jc3 1j6lmbf';
   const BEFORE_CALLS_CHASE = '1vqllaj 1j79zmb 1uzyye0 vveono 1mfvfy 1db7d9g fs1jc3 1j6lmbf';
   const BEFORE_KNOCK = '4eovbv 1ricuck 1v8i4kd 6dhqh3 1i62m7m 1db7d9g jgl3kf d9ntpv';
-  const pin = () => {
+  const pin = withoutSpace(() => {
     const out = [];
     s.played = 99; s.kidsR = 0;
     const half = (m, each) => { let n = 0, at = null; while (m.phase !== 'break' && !m.over && n < 90000) { if (each) each(); T.update(STEP); n++; if (m.hooter && at == null) at = shown(); } return [n, at]; };
@@ -774,7 +774,7 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
     out.push(JSON.stringify([M().score, M().players.map(p => [p.x.toFixed(6), p.y.toFixed(6)])]));
     K.segSet(1); s.half = keep.half; s.played = keep.played; s.kidsR = keep.kidsR;
     return out.map(fnv).join(' ');
-  };
+  });
   // KNOCK off runs first: the second match (Quick Match on Normal) reads something the first run leaves behind, so a run's pin is the
   // run's own: the first one in a process gives BEFORE_KNOCK with KNOCK off, as the build before did. The order is kept: the first run
   // KNOCK, CALLS and CHASE off (BEFORE_KNOCK), the second CALLS and CHASE off (BEFORE_CALLS_CHASE, as b4a25d5's PIN was a second run's),

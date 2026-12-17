@@ -72,6 +72,7 @@ if (process.argv.includes('--pins')) {
   const p = pins(); console.log(`same:'${p.same}', easy:'${p.easy}'`); process.exit(0);
 }
 begin('0 EDGE off is 90353c3');
+const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = false;   // Adults' moment on the ball (src/space.js, 2026-12-16) came after every build pinned here, so this section runs with it off; tools/space.mjs pins it on
 if (LOCAL_ON) {
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on);   // the ruck picker (1.10.1): off for every build before it, as in the children (offRun)
   if (KN) KN.on = false; if (CL) CL.on = false; if (CS) CS.on = false; if (RP) RP.on = false;
@@ -115,6 +116,7 @@ if (LOCAL_ON) {
   ok(ships.same === SHIPS.same && ships.easy === SHIPS.easy, `and with the possession calls and the kick chase both, as the game ships (${ships.same} / ${ships.easy}, pinned ${SHIPS.same} / ${SHIPS.easy})`);
   if (LOCAL_CHILD) { console.log(line(off, on, ships)); process.exit(failed ? 1 : 0); }   // the LOCAL off child (rerateProofs): 1.6's pins, the chain checked above
 }
+if (SP) SP.on = SP0;
 done('0 EDGE off is 90353c3');
 
 /* 1. Who has it */

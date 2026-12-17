@@ -1,0 +1,55 @@
+// Adults' moment on the ball after a pick-up (src/space.js; README.md, Adults): who has it, how long it lasts, that the CPU's men run on
+// as they were and then turn, never after a pass, and SPACE off playing exactly as 32a8e74, the build before it.
+// node tools/space.mjs           (VERBOSE=1 lists every check)
+// node tools/space.mjs --pins    prints this build's fingerprints with SPACE off; GAME=<32a8e74>/index.html node tools/space.mjs --pins pinned OFF
+process.env.SEED ??= '17';
+const { T, reseed, rndCalls, bot } = await import('./harness.mjs');
+const X = T.teams, S = T.space, STEP = T.STEP, M = () => T.M;
+let passed = 0, failed = 0;
+const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
+const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+const play = (seed, o) => { reseed(seed); const r = rndCalls(); T.newMatch(X.NATIONS[0], X.NATIONS[3], { halfLen:90, headless:true, humans:[true, false], duels:'live', ...o }); let n = 0; while (!M().over && n < 200000) { bot(0); if (o.humans && o.humans[1]) bot(1); T.update(STEP); n++; } return fnv(JSON.stringify([M().score, M().tries, M().stats, n, rndCalls() - r])); };
+const adults = () => [81, 82, 83].map(s => play(s, { diff:1, arcade:true })).join(' ');
+const others = () => [play(84, { diff:0, arcade:true }), play(85, { diff:2, arcade:true }), play(86, { diff:2, arcade:true, international:true }), play(87, { diff:1 }), play(88, { diff:0, arcade:true, kids:true, kidsR:1 }),
+  play(89, { arcade:true, duels:'off', humans:[true, true], levels:[1, 1] })].join(' ');   // Juniors, Professional, International, a tool's match, Minis, Two Player
+const had = (t) => S.on(t) && S.SPACE.react[T.sides.levelOf ? T.sides.levelOf(t) : M().side[t].level] > 0;   // side t really gets the moment
+if (process.argv.includes('--pins')) { if (S) S.SPACE.on = false; console.log(`OFF '${adults()}'\nOTHERS '${others()}'`); process.exit(0); }
+const OFF = '11r9jho ord6up fys0ea', OTHERS = 'u3zv5i 1fup96j a2zs6s jcsg4b zraoxd iv4ma0';
+const ON = '1hdjvbj k09eu0 3t74en';   // re-pin only from a change that is meant to move Adults
+
+// 1. The setting, and SPACE off as the build before it
+ok(S.SPACE.on && JSON.stringify(S.SPACE.react) === '[0,0.3,0]', 'on, 0.3 s on Adults and nothing on the other levels');
+ok(others() === OTHERS, 'Juniors, Professional, International, a tool\'s match, Minis and Two Player play as 32a8e74 with it on');
+{ const a = adults(); ok(a === ON, `Adults plays as pinned with it on (${a}, pinned ${ON})`); ok(a.split(' ').every((v, i) => v !== OFF.split(' ')[i]), 'and not as it did before'); }
+S.SPACE.on = false; ok(adults() === OFF, 'SPACE off: Adults plays as 32a8e74, draw for draw'); S.SPACE.on = true;
+
+// 2. Who has it
+const start = (o, humans = [true, false]) => { reseed(90); T.newMatch(X.NATIONS[0], X.NATIONS[3], { halfLen:90, headless:true, duels:'off', diff:1, arcade:true, humans, ...o }); };
+start({}); ok(S.on(0) && !S.on(1), 'your side against the CPU, never the CPU\'s');
+start({}, [false, true]); ok(S.on(1) && !S.on(0), 'the same playing away');
+for (const [name, o, h] of [['a tool\'s match', { arcade:false }], ['Minis', { diff:0, kids:true, kidsR:1 }], ['Juniors', { diff:0 }], ['Professional', { diff:2 }], ['Two Player', { levels:[1, 1] }, [true, true]], ['AI v AI', { auto:true }, [false, false]]]) { start(o, h); ok(!had(0) && !had(1), `never ${name}`); }
+
+// 3. The moment itself: from your pick-up the CPU's men keep the pace and line they had, then turn to him; after a pass they come at once
+const run = seed => {
+  reseed(seed); T.newMatch(X.NATIONS[0], X.NATIONS[3], { halfLen:120, headless:true, duels:'off', diff:1, arcade:true, humans:[true, false] });
+  const out = { picks:0, heldWrong:0, chased:0, passed:0, passHeld:0, longest:0 }; let last = null, lastHold = 0;
+  for (let n = 0; n < 60000 && !M().over; n++) {
+    bot(0); T.update(STEP); const b = M().ball;
+    if (M().phase !== 'play' || b.state !== 'held' || b.carrier.team !== 0) { last = null; continue; }
+    const c = b.carrier, fresh = c !== last || c.hold < lastHold; last = c; lastHold = c.hold;
+    const D = M().players.filter(p => p.team === 1 && p.down <= 0 && !p.bind && !(p.offside > 0)); if (!D.length) continue;
+    const tg = T.edge.matchTargets(), chase = D.some(p => tg.get(p) && tg.get(p).pursue), held = S.held(c);
+    if (fresh) { if (c.quick) out.picks++; else out.passed++; }
+    if (held) { out.longest = Math.max(out.longest, c.hold); if (!c.quick) out.passHeld++; if (D.some(p => { const t = tg.get(p); return !t || (!(p.bite > 0) && (Math.abs(t.x - p.x - p.vx*0.5) > 1e-9 || Math.abs(t.y - p.y - p.vy*0.5) > 1e-9)); })) out.heldWrong++; }
+    else if (c.quick && c.hold < 0.4 && chase) out.chased++;
+  }
+  return out;
+};
+const r = [91, 92, 93].map(run).reduce((a, b) => Object.fromEntries(Object.keys(a).map(k => [k, k === 'longest' ? Math.max(a[k], b[k]) : a[k] + b[k]])));
+ok(r.picks > 20 && r.passed > 20, `pick-ups and catches both seen (${r.picks}, ${r.passed})`);
+ok(r.heldWrong === 0, 'every free CPU man runs on as he was running while it lasts');
+ok(r.longest > 0.2 && r.longest < 0.3, `it ends inside 0.3 s (${r.longest.toFixed(3)})`);
+ok(r.chased > 0, 'then they turn to him');
+ok(r.passHeld === 0, 'never after a pass');
+console.log(failed ? `${failed} failed, ${passed} passed` : `${passed} checks passed`);
+process.exitCode = failed ? 1 : 0;

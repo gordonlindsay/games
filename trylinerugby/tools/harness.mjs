@@ -50,6 +50,8 @@ if (process.env.MAUL) js = js.replace('// MAUL_TUNE', `{ const deep = (a, b) => 
 // EDGE='{"on":false}' turns the edge off (src/edge.js: Easy against the CPU plays exactly as 90353c3, the build before it, draw for draw: the
 // proof behind every re-pin since); EDGE='{"hold":0.9,"fire":{"need":3}}' tries other levers. Deep-merged, as the contact levers below
 if (process.env.EDGE) js = js.replace('// EDGE_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(EDGE, ${process.env.EDGE}); }`);
+// SPACE='{"on":false}' turns off the moment on the ball after a pick-up (src/space.js: Adults plays exactly as 32a8e74, draw for draw)
+if (process.env.SPACE) js = js.replace('// SPACE_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(SPACE, ${process.env.SPACE}); }`);
 // KNOCK='{"on":false}' turns the knock-on levers off (src/knock.js: the game plays exactly as 20cbcaf, the build before them, draw for draw:
 // the proof behind every re-pin since); KNOCK='{"base":0.6}' tries other levers. Deep-merged, as the contact levers below
 if (process.env.KNOCK) js = js.replace('// KNOCK_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(KNOCK, ${process.env.KNOCK}); }`);
@@ -147,6 +149,9 @@ export async function rerateProofs(fileUrl, before, ok, was = before) {
   const r = await offRun(fileUrl, { LOCAL:'{"rerate":false}' });
   ok(!r.fails.length && r.last === was, `with the rerating off (LOCAL rerate), as 8089294 (${r.last}, pinned ${was}${tell(r)})`);
 }
+/* Adults' moment on the ball after a pick-up (src/space.js, 2026-12-16) came after every build the fingerprints are pinned to, so they
+   are taken with it off: withoutSpace(fn) is fn, run that way. The rest of each tool runs with it on; tools/space.mjs pins it on. */
+export const withoutSpace = fn => (...a) => { const S = T.space && T.space.SPACE, on = !!(S && S.on); if (S) S.on = false; try { return fn(...a); } finally { if (S) S.on = on; } };
 /* Counties 5 Surrey spread by its table (1.9.3, the owner's "Spread by Table", 16 Nov 2026: PART_SUM, src/ratings.js): Wandsworth and
    Guildfordians 42, Egham and Merton 41, so every pin one of them plays in moved. SPREAD_OFF puts those four back at 40 (CLUB_RATED, the
    CLUB_TUNE line), which gives every side in the game exactly as b8c634e had it (tools/ratings.mjs section 2b pins that), so their abilities

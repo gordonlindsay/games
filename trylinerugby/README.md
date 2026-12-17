@@ -584,6 +584,25 @@ By margin the ceiling is at least as easy as Easy for every child; for the 6 yea
 
 `node tools/edge.mjs`, in the default gate, checks who has it, each lever's size, the Line Break (its window, its call, once a carry with a won Get Past's own call counted, the On Fire banner it lights carrying the call), On Fire's Easy numbers and the meter, and EDGE off drawing as 90353c3. The meter by each team code fills in thirds: a run of one moment of two shows half.
 
+## Adults
+
+A moment on the ball after a pick-up (`src/space.js`, 2026-12-16). The owner, playing Adults on his iPhone: "the opposition's almost suffocating ... tackled almost immediately and then having to pick up ... there's no flow to the game".
+
+When your man picks the ball up from a ruck, or takes it from a scrum or a lineout, the CPU's men run on as they were running for 0.3 seconds before they turn to him (`SPACE.react`). After a pass they come at once, as before. It is for a person against the CPU on Adults only: Juniors, Minis, Professional, International, Two Player, AI v AI and the drills play as they did.
+
+Measured over 320 two-minute-half matches a row, on seeds it was not tuned on, with three scripted players. They are stand-ins, not people.
+
+| Player | Setting | Won | Average score | Pick-ups hit within 1 s | Metres after a pick-up |
+|---|---|---|---|---|---|
+| Newer (slow to react, seldom passes) | off | 81% | 20.8-9.1 | 48% | 7.1 |
+| Newer | on | 91% | 26.2-7.9 | 29% | 9.2 |
+| Casual (passes a lot) | off | 72% | 12.4-6.5 | 9% | 2.2 |
+| Casual | on | 76% | 14.1-5.3 | 5% | 2.6 |
+| Runner (keeps the ball, good hands) | off | 95% | 27.5-4.5 | 38% | 6.6 |
+| Runner | on | 98% | 32.7-4.1 | 23% | 8.6 |
+
+Tried and left out: the CPU's line standing 3 to 5 m back at the ruck instead of 1.6 m, and fewer men coming at the carrier. Neither gave him longer. The same delay after every catch as well made the casual player win 92%.
+
 ## Kids
 
 A level below Easy for 6 to 10 year olds, and a grown-up check in front of anything that costs money or leaves the game.

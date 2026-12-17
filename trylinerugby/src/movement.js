@@ -164,6 +164,9 @@ function matchTargets() {
   if (mode === 'held' && edgeLag(carrier)) {                       // Easy: a Line Break, and the cover has not reacted yet. Every man runs on as he was running, at Easy's cover acceleration (src/edge.js)
     for (const p of D) if (!(p.offside > 0)) T.set(p, edgeHold(p, COVER.acc[0]));
     D = D.filter(p => !T.has(p)); sweep = false;
+  } else if (mode === 'held' && spaceHeld(carrier)) {              // Adults: your man has only just picked it up, and the CPU's men run on as they were (src/space.js)
+    for (const p of D) if (!(p.offside > 0)) T.set(p, edgeHold(p, 13));
+    D = D.filter(p => !T.has(p)); sweep = false;
   } else if (mode === 'held') {
     const live = D.filter(p => !(p.offside > 0));                  // a retiring tackler is never the chaser, and never the man who comes up
     const depthOf = p => (p.x - carrier.x) * dA;

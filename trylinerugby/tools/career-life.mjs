@@ -4,7 +4,7 @@
 // node tools/career-life.mjs   Exits 1 on any failure.
 // GAME=/path/to/an/older/index.html node tools/career-life.mjs --pins   prints that build's fingerprints, to re-pin BASE below
 process.env.SEED ??= '41';
-const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD } = await import('./harness.mjs');
+const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const C = T.career, X = T.teams, D = T.debug, L = T.careerLife, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
@@ -81,7 +81,7 @@ const LOCAL_ON = !!(T.local && T.local.LOCAL.on), RERATE = LOCAL_ON && !!T.local
 {
   const CL = !LOCAL_ON && T.calls && T.calls.CALLS, CS = !LOCAL_ON && T.chase && T.chase.CHASE, CL0 = !!(CL && CL.on), CS0 = !!(CS && CS.on);   // the possession calls (src/calls.js) and the kick chase (src/chase.js): both off, each alone, both off with the knock-ons (20cbcaf predates all three), then as they were (CALLS= and CHASE= in the harness)
   const feats = (cl, cs) => { if (CL) CL.on = cl; if (CS) CS.on = cs; };
-  const three = () => ({ others:others(), rest:careerMatch(REST), restMinis:careerMatch(REST, 131, { minis:true }) });
+  const three = withoutSpace(() => ({ others:others(), rest:careerMatch(REST), restMinis:careerMatch(REST, 131, { minis:true }) }));
   const say = o => `${o.others} / ${o.rest} / ${o.restMinis}`;
   if (CL || CS) { feats(false, false); const off = three(); feats(CL0, CS0);
     ok(json(off) === json(BEFORE_CALLS_CHASE), `with the possession calls and the kick chase off (CALLS, src/calls.js; CHASE, src/chase.js), as b4a25d5 (${say(off)}, pinned ${say(BEFORE_CALLS_CHASE)})`); }
@@ -98,7 +98,7 @@ const LOCAL_ON = !!(T.local && T.local.LOCAL.on), RERATE = LOCAL_ON && !!T.local
   if (LOCAL_ON && T.local.LOCAL.view) { const v = await offRun(new URL(import.meta.url), { LOCAL:'{"view":false,"rerate":false}' });   // 7c864c2 predates the rerating
     ok(!v.fails.length && v.last === say(BEFORE_VIEW), `with Aldershot in Surrey's draws too (LOCAL view off), as 7c864c2 (${v.last}, pinned ${say(BEFORE_VIEW)}${v.fails.length ? '; ' + v.fails.join('; ') : ''})`); }
   if (RERATE) await ruckpickProof(new URL(import.meta.url), say(BEFORE_RUCKPICK), ok);
-  const now = others();
+  const now = withoutSpace(others)();
   ok(now === PIN.others, `AI v AI, a Quick Match, a championship match, the demo and a drill play exactly as before the bars (${now}, pinned ${PIN.others})`);
 }
 
@@ -449,17 +449,18 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
 
 // 8. at rest the bars are nothing: a career match plays exactly as before them; anything else is live
 {
-  const rest = careerMatch(REST);
+  const pinned = withoutSpace(careerMatch);
+  const rest = pinned(REST);
   ok(rest === PIN.rest, `a career match at Energy 100, Morale 50, Team Spirit 50 plays as pinned (${rest}, pinned ${PIN.rest})`);
-  const restMinis = careerMatch(REST, 131, { minis:true });
+  const restMinis = pinned(REST, 131, { minis:true });
   ok(restMinis === PIN.restMinis, `and, with the Minis' sides it was pinned on, exactly as a career match did before the bars (${restMinis}, pinned ${PIN.restMinis})`);
-  ok(careerMatch(REST, 131, { noLife:true }) === rest && careerMatch({ ...REST, energy:60 }) === rest, 'the same with no bars at all, and with Energy at 60');
-  ok(careerMatch({ ...REST, spirit:90 }) !== rest && careerMatch({ ...REST, morale:90 }) !== rest && careerMatch({ ...REST, energy:10 }) !== rest, 'Team Spirit, Morale and Energy each change a match once away from rest');
+  ok(pinned(REST, 131, { noLife:true }) === rest && pinned({ ...REST, energy:60 }) === rest, 'the same with no bars at all, and with Energy at 60');
+  ok(pinned({ ...REST, spirit:90 }) !== rest && pinned({ ...REST, morale:90 }) !== rest && pinned({ ...REST, energy:10 }) !== rest, 'Team Spirit, Morale and Energy each change a match once away from rest');
   // With no Pro Mode in the build, M.careerPro set by hand plays like any career match: none of this file's Team Spirit acts there.
   // Once career-pro.js is in, M.careerPro is Pro Mode itself and the match is a different one, so this proves nothing; section 7
   // already shows careerLifeHands and careerLifeSupport stand aside under M.careerPro.
-  if (!T.careerPro) ok(careerMatch({ ...REST, spirit:90 }, 131, { pro:true }) === rest, 'Pro Mode with this file alone: Team Spirit moves nothing here (the Pro Mode builder owns it there)');
-  ok(others() === PIN.others, 'and after career matches with every bar, everything else still plays as before');
+  if (!T.careerPro) ok(pinned({ ...REST, spirit:90 }, 131, { pro:true }) === rest, 'Pro Mode with this file alone: Team Spirit moves nothing here (the Pro Mode builder owns it there)');
+  ok(withoutSpace(others)() === PIN.others, 'and after career matches with every bar, everything else still plays as before');
 }
 
 // 9. Team Spirit, measured: the bot playing the whole team passes to him more with the team behind him

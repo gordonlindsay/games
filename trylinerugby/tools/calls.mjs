@@ -154,6 +154,7 @@ const R_BASE = 'ch9na0 183mdli q9da72 1tp65fh 1caihr4 fpijnl 1kog3z7 1k82ntr vh8
 const R_SHIPS = 'yoquoh 15n0mih 1hbwelt v7bskh dmup9i 1nsmfuk 88xvp5 8c4sy0 w17zx1';   // re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's match, Easy, Normal and Hard as played, Kids and Two Player, where your side's rucks have a picker, moved, and the count of draws with them; AI v AI and the demo did not. With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); R_BASE, R_ON and the older pins are builds before it, so they are checked with it off
 const R_SHIPS_RUCK = 'yoquoh 15n0mih jthuar d4njkj 1vdq9ix rd4nwj b1blkb 1lc4dm9 1p9gco4';   // 8fb3bc0 (1.10)
 begin('0 CALLS off is b4a25d5');
+const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = false;   // Adults' moment on the ball (src/space.js, 2026-12-16) came after every build pinned here, so this section runs with it off; tools/space.mjs pins it on
 {
   if (CS) CS.on = false;                                  // the calls' own proof with the kick chase off: b4a25d5 with both off, wt/calls' pins with the calls alone
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on); if (RP) RP.on = false;   // the ruck picker (1.10.1): off for every build before it, as in the children (offRun)
@@ -169,6 +170,7 @@ begin('0 CALLS off is b4a25d5');
   ok(on === o, `and plays them as pinned, the kick chase off, as wt/calls (a032b3a) (${on}, pinned ${o})`);
   ok(ships === sh, `and with the kick chase too, as the game ships at 1.6 (${ships}, pinned ${sh})`);
 }
+if (SP) SP.on = SP0;
 done();
 
 begin('1 the table');
@@ -342,7 +344,7 @@ begin('3 On Fire after its moment');
   // stands its 1.3s with nothing clearing it (it used to show 0.22s before the conversion's close-up wiped it)
   const tryFire = on => {   // off is b4a25d5's world, before the ruck picker (1.10.1) too, as in the children (offRun): a later try of the bot's own, 87s on, lights a second On Fire with it on
     const RPf = T.contact.RUCKPICK, RPf0 = !!(RPf && RPf.on);
-    if (!on) { setC({ on:false }); if (RPf) RPf.on = false; }
+    if (!on) { setC({ on:false }); if (RPf) RPf.on = false; if (SP) SP.on = false; }   // and before Adults' moment on the ball (src/space.js)
     settings.tut = D.TUT_IDS.slice(); settings.tips = D.COACH_IDS.slice();
     const m = scene({ arcade:true }); m.fire[0].heat = T.arcade.ARCADE.fire.need - 2;
     const el = document.getElementById('banner'); let html = '', blank = 0;
@@ -359,7 +361,7 @@ begin('3 On Fire after its moment');
       r.cleared = r.cleared || blank - r.shown.blank !== said.length - r.shown.said;   // say() blanks the banner before writing it: any other blank is clearBanner
       r.after = said.slice(r.shown.said); r.roar = roars();
     }
-    delete el.innerHTML; if (!on) { resetC(); if (RPf) RPf.on = RPf0; }
+    delete el.innerHTML; if (!on) { resetC(); if (RPf) RPf.on = RPf0; if (SP) SP.on = SP0; }
     return r;
   };
   let F = tryFire(true);

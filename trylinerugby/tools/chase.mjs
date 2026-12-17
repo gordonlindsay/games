@@ -297,6 +297,7 @@ const R_ON_REACT = '1os82k9 16br1k0 1xd57pm pbiaeu o7c3tm 1a8kuz8 yuvz5n 14aj7cd
 // R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); R_BASE, R_ON, R_ON_REACT and the older pins are builds before it, so they are checked with it off
 const R_SHIPS_RUCK = '1pcpegr 1ide1kv 12taia2 eo3l2n 1mwmw0c 1kmnex7 1i7u7v1 vnviae 1lm2c2';   // 8fb3bc0 (1.10)
 begin('0 CHASE off is b4a25d5');
+const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = false;   // Adults' moment on the ball (src/space.js, 2026-12-16) came after every build pinned here, so this section runs with it off; tools/space.mjs pins it on
 {
   // the late start at react 0 is a no-op: a build with its line cut (CHASE_LATE=off in the harness) as the chase ships, and at react 0.2;
   // each a --pins on run of its own, beside the three here (a pins run reads nothing the run before it leaves: --pins on gives ON too)
@@ -305,8 +306,8 @@ begin('0 CHASE off is b4a25d5');
     let s = '', e = ''; p.stdout.on('data', d => { s += d; }); p.stderr.on('data', d => { e += d; });
     p.on('close', code => good(code ? 'failed: ' + e.trim().split('\n').pop() : s.trim()));
   });
-  const RUCK_OFF = { RUCKPICK:'{"on":false}' };            // the ruck picker (1.10.1): off for every build before it (b4a25d5, wt/chase, 98e11c8), as in the children (offRun)
-  const cut = LOCAL_CHILD ? null : Promise.all([child({ CHASE_LATE:'off', ...RUCK_OFF }), child({ CHASE_LATE:'off', CHASE:'{"react":0.2}', ...RUCK_OFF }), child({ CHASE_LATE:'off' }, 'ships')]);
+  const NEW_OFF = { SPACE:'{"on":false}' }, RUCK_OFF = { RUCKPICK:'{"on":false}', ...NEW_OFF };            // the ruck picker (1.10.1): off for every build before it (b4a25d5, wt/chase, 98e11c8), as in the children (offRun)
+  const cut = LOCAL_CHILD ? null : Promise.all([child({ CHASE_LATE:'off', ...RUCK_OFF }), child({ CHASE_LATE:'off', CHASE:'{"react":0.2}', ...RUCK_OFF }), child({ CHASE_LATE:'off', ...NEW_OFF }, 'ships')]);
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on); if (RP) RP.on = false;
   if (CLS) CLS.on = false;                                // the chase's own proof with the possession calls off: b4a25d5 with both off, wt/chase's pins with the chase alone
   setC({ on:false }); const off = pins(); reset(); const on = pins(); setC({ react:0.2 }); const react = pins(); reset();
@@ -327,6 +328,7 @@ begin('0 CHASE off is b4a25d5');
   ok(cut2 === on && cut2 !== react, `and cut from that build it plays as react 0 (${cut2}): the line is the whole of the late start, live at 0.2 and idle at 0`);
   ok(cut3 === ships, `and with the possession calls on, that build plays all nine as the game ships at 1.6 (${cut3})`);
 }
+if (SP) SP.on = SP0;
 done('0 CHASE off is b4a25d5');
 
 begin('1 the table');
@@ -633,7 +635,9 @@ begin('8 everywhere');
   { const got = []; for (let s = 77; s < 117; s++) got.push(first({ humans:[true, false], diff:0, kids:true, kidsR:1, arcade:true }, s));
     const found = got.filter(g => g != null);
     ok(found.length >= 2 && found.every(g => g === true), `Kids (${found.filter(g => g === true).length} of the ${found.length} kicks found in 40 seeded Kids matches start the chase)`); }
-  ok(first({ humans:[true, false], diff:1, arcade:true, duels:'live' }) === true, 'a Quick Match');
+  // seed 77's Quick Match has no kick in it since Adults' moment on the ball (src/space.js, 2026-12-16), so several are looked at
+  { const found = []; for (let s = 77; s < 83; s++) { const g = first({ humans:[true, false], diff:1, arcade:true, duels:'live' }, s); if (g != null) found.push(g); }
+    ok(found.length >= 3 && found.every(g => g === true), `a Quick Match (${found.filter(g => g === true).length} of the ${found.length} first kicks found in 6 seeded matches start the chase)`); }
 }
 done('8 everywhere');
 
