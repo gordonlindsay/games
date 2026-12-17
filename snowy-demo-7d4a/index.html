@@ -1685,6 +1685,7 @@ window.makeSky = function makeSky(night) {
 /* Snowy | Passo Tonale. Distances are in metres; downhill is -Z. */
 window.Mountain = (() => {
   'use strict';
+  if(!window.THREE)return;
   const T = THREE, TAU = Math.PI*2, L = 48, COUNT = 10, LOOP = L*COUNT;
   const clamp = v => Math.min(1, Math.max(0,v));
   const mod = (v,n) => (v%n+n)%n;
@@ -2263,6 +2264,7 @@ window.Mountain = (() => {
    batched into one vertex-coloured mesh. No external textures or model files. */
 (() => {
   'use strict';
+  if(!window.THREE)return;
   const T = THREE, V = T.Vector3;
   const up = new V(0, 1, 0);
   const cloth = new T.MeshLambertMaterial({vertexColors: true, side:T.DoubleSide});
@@ -2647,6 +2649,7 @@ window.Mountain = (() => {
    stay visible during the night run without requiring extra draw calls. */
 (() => {
   'use strict';
+  if(!window.THREE)return;
   const T = THREE, tau = Math.PI * 2;
   const navy = 0x102443, shadow = 0x263f67, ice = 0xaac9ef, white = 0xfffdf3;
   const red = 0xfb263b, blue = 0x006cfa, gold = 0xffc31c;
@@ -3938,7 +3941,7 @@ window.fallbackView = function fallbackView(canvas,c) {
 <script>
 // A single WebGL context, one set of terrain chunks, individual visibility and cameras.
 (() => {
- const T=THREE, clamp=Run.clamp;
+ const T=window.THREE, clamp=Run.clamp;
  let gl=null,active=null;
  function dispose(scene){
    const parts=new Set();
@@ -4283,6 +4286,8 @@ window.fallbackView = function fallbackView(canvas,c) {
  }
  function start(canvas,c){
    if(active)active.dispose();
+   // If the 3D library didn't arrive, keep the canvas available for 2D.
+   if(!T)return active=fallbackView(canvas,c);
    if(!gl){
      const ctx=canvas.getContext('webgl2',{antialias:true,alpha:false})||canvas.getContext('webgl',{antialias:true,alpha:false});
      if(!ctx)return active=fallbackView(canvas,c);
