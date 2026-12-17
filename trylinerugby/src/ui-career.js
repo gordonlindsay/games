@@ -99,10 +99,9 @@ function renderCareerHome() {
 const careerSame = (a, b) => !!a && !!b && keyOf(a) === keyOf(b) && !a.custom === !b.custom;
 function careerNewOpen() {
   const home = myPool() || 'sur', pool = poolTier(home) > 0 ? home : 'sur';
-  const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men';   // the profile's gender (src/profile.js): Women for Female, Not Say following the category; Men otherwise, as ever
+  const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men';   // the profile's gender (src/profile.js): Women for Female, Men for Male, none following the category
   const mine = myClubTeam();
-  careerDraft = { club:careerHomeFits(mine) ? mine : null, league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
-  $('cn-name').value = ''; $('cn-note').hidden = true;
+  careerDraft = { club:careerHomeFits(mine) ? mine : null, league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look  $('cn-name').value = ''; $('cn-note').hidden = true;
   renderCareerNew(); careerShow('s-career-new');
   const pending = ART.state === 'idle' ? artLoad() : ART.state === 'loading' ? ART.promise : null;
   if (pending) pending.then(() => {
@@ -161,19 +160,18 @@ $('cn-look-go').addEventListener('click', () => careerLookOpen());
    Male or Female is not here: it is New Player's Team, Men | Women, one control. A pick changes the picture at once, and Back to New
    Player keeps it; Start Career saves it with the career (careerLook validates it).
    The profile (src/profile.js) uses the same screen for its look (lookFor): 'setup', the first launch's last step, with Back and Skip
-   along the top and Done, and 'profile', from My Profile, with Back to Profile, each pick kept at once. There the body is the gender's,
-   or, for Not Say and no gender, a Body row (Male | Female) under Build. New Player's own ('career') is as it was. */
+   along the top and Done, and 'profile', from My Profile, with Back to Profile, each pick kept at once. There a Body row (Male | Female)
+   over Build sets the player's sex, and with it the teams played, Men or Women. New Player's own ('career') is as it was. */
 let lookFor = 'career';
 const lookDraft = () => (lookFor === 'career' ? careerDraft && careerDraft.look : typeof profileLookDraft === 'function' ? profileLookDraft() : null);
 const lookClub = () => (lookFor === 'career' ? careerDraft.club : profileLookClub()) || MY_PLAIN;   // no club (1.10): the look in a plain kit
-const lookBody = () => lookFor !== 'career' && !['male', 'female'].includes(profileLookGender());   // the Body row: Not Say, or no gender given
 function lookHead() {                                // the screen's words and buttons for whose look it is
   const pro = lookFor !== 'career', setup = lookFor === 'setup', eb = document.querySelector ? document.querySelector('#s-career-look .eyebrow') : null;
   if (eb) { if (setup) eb.innerHTML = profileDots(profileAt('look')); else eb.textContent = pro ? T_('My Profile') : T_('New Player'); }   // the setup's place, by its step's name (src/profile.js)
   $('ck-back').hidden = setup; $('ck-back').textContent = pro ? T_('Back to Profile') : T_('Back to New Player');
   $('ck-pback').hidden = $('ck-skip').hidden = $('ck-done').hidden = !setup;
   if (setup && typeof profileLookBegun === 'function' && profileLookBegun()) $('ck-skip').hidden = true;   // a look begun: Done or Back, never Skip (src/profile.js)
-  $('ck-body-f').hidden = !lookBody();
+  $('ck-body-f').hidden = !pro;                       // New Player's Team, Men | Women, is its body
   $('s-career-look').classList.toggle('ck-pro', pro); $('s-career-look').classList.toggle('ck-setup', setup);
 }
 const CAREER_SKIN_NAMES = [K_('Skin 1'), K_('Skin 2'), K_('Skin 3'), K_('Skin 4'), K_('Skin 5'), K_('Skin 6')];   // lightest to darkest; a swatch's name, for a screen reader
@@ -185,7 +183,7 @@ function careerLookOpen(mode) {
   if (art && art.then) art.then(() => { if (lookDraft() && !$('s-career-look').hidden) careerLookShow(); });
   if (lookFor !== 'career') profileFocus($('s-career-look'), $('ck-build').querySelector && $('ck-build').querySelector('[aria-pressed="true"]'));   // the arrow keys and Escape from the start (src/profile.js)
 }
-function careerLookSet(key, v) { const L = lookDraft(); if (!L) return; L[key] = v; renderCareerLook(); if (lookFor !== 'career' && typeof profileLookPicked === 'function') profileLookPicked(); }
+function careerLookSet(key, v) { const L = lookDraft(); if (!L) return; L[key] = v; if (lookFor !== 'career' && typeof profileLookPicked === 'function') profileLookPicked(key); renderCareerLook(); }
 function careerLookShow() {                          // the picture: the art when it is in, his shirt when not
   const L = lookDraft(), club = lookClub(), cv = $('ck-pic'), drawn = artPreview(cv, club, L);
   cv.hidden = !drawn; $('ck-shirt').hidden = drawn;
@@ -199,8 +197,7 @@ function renderCareerLook() {                        // the picks change in plac
 }
 $('ck-skin').innerHTML = LOOK_SKIN.map((h, i) => `<button class="sw" style="--k:${h}" aria-label="${CAREER_SKIN_NAMES[i]}"></button>`).join('');
 $('ck-hair').innerHTML = LOOK_HAIR.map((h, i) => `<button class="sw" style="--k:${h}" data-note="hair" aria-label="${langBare(CAREER_HAIR_NAMES[i])}"></button>`).join('');
-$('ck-body').innerHTML = PROFILE_BODIES.map(n => `<button>${n}</button>`).join('');   // the profile's Body row (Not Say): built here, as the swatches are
-for (const [id, key, of] of [['ck-build', 'b', i => CAREER_BUILDS[i]], ['ck-skin', 'skin', i => i], ['ck-hair', 'hair', i => i], ['ck-style', 'style', i => i], ['ck-body', 'g', i => i]])
+$('ck-body').innerHTML = PROFILE_BODIES.map(n => `<button>${n}</button>`).join('');   // the profile's Body row: built here, as the swatches arefor (const [id, key, of] of [['ck-build', 'b', i => CAREER_BUILDS[i]], ['ck-skin', 'skin', i => i], ['ck-hair', 'hair', i => i], ['ck-style', 'style', i => i], ['ck-body', 'g', i => i]])
   [...$(id).children].forEach((b, i) => b.addEventListener('click', () => careerLookSet(key, of(i))));
 $('ck-back').addEventListener('click', () => {
   if (lookFor === 'profile') { lookFor = 'career'; profileOpen($('pf-look')); return; }   // My Profile's: the picks already kept

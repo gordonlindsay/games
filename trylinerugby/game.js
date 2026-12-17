@@ -7662,7 +7662,7 @@ let champ = null, custom = [], champHistory = [], seasonSerial = 0;
 let career = null;   // the player career (src/career.js): its own seasons, never the championship's
 let cup = null, cupTurn = 0;   // Championship mode's cup under way (src/cups.js), and how many Home Nations Tours it has started, for the host in turn; saved only once there is one
 let importLeague = null;   // an imported league's other sides, { teams }, cleaned by cleanImportLeague (src/import.js)
-/* The profile (src/profile.js): the age group, the gender and the player's look, asked once on a new game's first launch and changed from My
+/* The profile (src/profile.js): the age group, the gender (the player's sex, set with the look) and the look, asked once on a new game's first launch and changed from My
    Team's Change. { age:'mini'|'junior'|'adult'|null, gender:'male'|'female'|'na'|null, look:{ g, skin, hair, style, b }|null }, each checked
    as a save loads (cleanProfile); saved as profile only once something is set, so a save from before it is as it was, and loads as one with
    none. No name, nothing else. profileFirst: this launch found no save at all (load), the one time the setup may run. */
@@ -23810,7 +23810,7 @@ function renderHome() {
     const val = key === 'diff' ? kidsSegIndex() : BOOL[key] ? ((key === 'hints' ? settings.hints || settings.coach : settings[key]) ? 0 : 1) : settings[key];   // Difficulty is Kids | Easy | Normal | Hard (kids.js)
     [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String((key === 'cam' ? CAMERA_IDS[i] : i) === val)));
   }
-  if (typeof profileSettings === 'function') profileSettings();   // Age Group | Gender under Difficulty: the profile's answers (src/profile.js)
+  if (typeof profileSettings === 'function') profileSettings();   // Age Group under Difficulty: the profile's answer (src/profile.js)
   myHome();
   homeCabinet();
   champHome();
@@ -23943,7 +23943,7 @@ $('b-mypick').addEventListener('click', () => { ac(); myClubOpen($('b-mypick'));
    Right from it goes back to the tile Left came from (homeNavLeft), else the tile level with it, so Left then Right is where it started;
    Up and Down from the box go nowhere. On a step, Down from Back (or from Team and Settings' tabs) lands on the step's first row
    (Competitions' tiers, which sit to its right), and Up from that row goes back up (Team and Settings: to the tab on show); Down from Game's Continue Championship, across its top, is Quick Match, and Up from either half is it; in Team and
-   Settings' Game tab Up and Down go a row at a time, to the button nearest across (Difficulty, Age Group | Gender, Sound | Match Help, Half
+   Settings' Game tab Up and Down go a row at a time, to the button nearest across (Difficulty, Age Group, Sound | Match Help, Half
    Length | Camera), the last row's Down to nothing, and Left and Right stay in their row, nothing past either end; along the top bar, Left
    and Right go Back, Team, Game. */
 let homeNavLeft = null;                                      // the last Left from a tile into My Team's column: { at:the button it landed on, box:the tile it left }
@@ -24336,7 +24336,7 @@ function homeNotesFit() {
     if (wide()) note.classList.add('two');
   }
 }
-$('b-my').addEventListener('click', () => { ac(); profileOpen(); });   // My Profile (src/profile.js): the age group, gender and look, and My Team's picker, its old job, one press on
+$('b-my').addEventListener('click', () => { ac(); profileOpen(); });   // My Profile (src/profile.js): the age group and look, and My Team's picker, its old job, one press on
 
 /* Competitions (Match's second step): Continue first while a championship or a cup is saved (its hub then has New Championship or Start
    Fresh); otherwise International | National | Local, the team screen's tier names, and that tier's competitions: the nation's championship
@@ -24627,8 +24627,8 @@ let pickView = [null, null];                               // each side as drawn
 const FL = { open:false, s:0, path:[], q:'', from:null, cols:[], hits:[], refit:false, vv:null, only:null, top:false, embed:false };   // the Filter (below): open or not, its side, the path its columns show, the text, what opened it ('find' or 'sheet'), the window resized under it, the one seat it answers (2 Players)
 const pickOne = () => pickMode !== 'quick' && pickMode !== 'two';   // Championship, Career, My Team and the cups: one side, centred
 const pickCat = () => (pickMode === 'career' && careerDraft ? careerDraft.cat : pickMode === 'setup' && typeof profileSetupCat === 'function' ? profileSetupCat() : settings.cat);   // the setup's Club: the category its answers give (src/profile.js)
-/* Men | Women | Minis is the profile's once it decides the category (profileDecides: a Mini, or a Junior or an Adult with a gender; changed in
-   Settings or My Profile): Quick Match, Championship and My Team play it, with no switch on the screen. 2 Players keeps the switch (two people
+/* Men | Women | Minis is the profile's once it decides the category (profileDecides: a Mini, or a Junior or an Adult who has made a player;
+   changed on My Profile): Quick Match, Championship and My Team play it, with no switch on the screen. 2 Players keeps the switch (two people
    share the device, and the profile is one of them's); Career and the setup have their own category, as ever. null: the switch as it was. */
 const pickCatFixed = () => (pickMode === 'two' || pickMode === 'career' || pickMode === 'setup' || typeof profileDecides !== 'function' ? null : profileDecides());
 /* Championship's World Cup or Home Nations Tour, chosen on the home: its title, its list, its side and its primary (src/ui-cups.js);
@@ -30560,31 +30560,33 @@ window.addEventListener('keydown', e => {                  // while the card is 
 });
 /* =========================================================
    The profile: who is playing (the owner, 2026-11-11: "Profile setup for a new user? Allows them to create the avatar, gender
-   (male/female/na), club and set age group (mini, junior, adult)"). Three answers and a look, kept on this device only, in the save's
-   own profile field (cleanProfile): the age group, the gender and the player's look. The club is My Team's, as ever (settings.myClub
-   and myNat). No name and nothing else is asked.
+   (male/female/na), club and set age group (mini, junior, adult)"). Kept on this device only, in the save's own profile field
+   (cleanProfile): the age group, the gender and the player's look. The club is My Team's, as ever (settings.myClub and myNat). No name
+   and nothing else is asked. The gender is no question of its own (the owner, 2026-12-17: "when the player sets their character, they set
+   the sex then, and it's done then, rather than upfront upon registration"): Your Look's Body row, Male | Female, sets it, on the setup
+   and from My Profile alike (profileLookPicked, profileSetupEnd), and nothing else does.
 
    First launch only (profileFirst: no save at all, never a save that exists, the demo, the tools or the app's copy of a save put back):
    a short setup before the home, one step a screen, each with Skip and Back (none on the first, which has nothing before it), and Done
-   at the end: Age Group, Gender, Difficulty (1.10: Kids | Easy | Normal | Hard, the age group's level marked), Club (the team screen in its
+   at the end: Age Group, Difficulty (1.10: Kids | Easy | Normal | Hard, the age group's level marked), Club (the team screen in its
    one-side mode, pickMode 'setup': the whole ladder, My Clubs and Favourites, clubs only, opened on its Filter at the top with nothing
    chosen, or on a team link's club: 1.10) and Your Look (New Player's builder: src/ui-career.js, lookFor 'setup'). Nothing is set until it
-   ends or the player takes Play a Quick Match after the age step. On the full setup route, a step skipped, or every step, keeps the game's own defaults, and a Club skipped is no club (1.10). Everyone else, and anyone later, reaches the same answers on My
-   Profile, from Change on Team and Settings' Team tab (My Team's row): the age group and gender as rows, Change Look, and My Team's Change,
-   its old job, one press on.
+   ends or the player takes Play a Quick Match, on Difficulty. On the full setup route, a step skipped, or every step, keeps the game's own defaults, and a Club skipped is no club (1.10). Everyone else, and anyone later, reaches the same answers on My
+   Profile, from Change on Team and Settings' Team tab (My Team's row): the age group as a row, Change Look (the Body row in it), and My
+   Team's Change, its old job, one press on.
 
    What an answer sets (profileCat, profileLevel), once, when it is given: nothing locks, and the level and My Team stay changeable as
-   ever without rewriting the age group or the gender. The two answers are changed in Settings too, under Difficulty (profileSettings,
-   the owner, 2026-11-11: "once gender / age section chosen, have them in settings to change - don't include on the team selection page
-   the filter for age"); once they decide the category (profileDecides) the team screen has no Men | Women | Minis but on 2 Players.
+   ever without rewriting the age group or the gender. Once the two decide the category (profileDecides) the team screen has no Men |
+   Women | Minis but on 2 Players (the owner, 2026-11-11: "don't include on the team selection page the filter for age"). Before a player is
+   made there is no gender: the game plays Men, its own default, and the switch is there to play Women or Minis.
    - Mini: the Kids level (as the Kids button does) and Minis, the mixed side. Junior: Easy, the Kids level off. Adult: Normal, off.
-     Junior and Adult play Men for Male and Not Say, Women for Female. Not Say is mixed wherever the game is (Minis, through
-     MIXED_THROUGH), otherwise Men. An answer left blank keeps the side as it is (profileCat): a gender alone never moves a side off
+     Junior and Adult play Men for Male, Women for Female. Not Say is no longer offered, but a save from when it was keeps it until Male or
+     Female is picked on Your Look: mixed wherever the game is (Minis, through MIXED_THROUGH), otherwise Men. An answer left blank keeps the side as it is (profileCat): a gender alone never moves a side off
      Minis, an age group alone never moves one between Men and Women. Leaving the Kids level from here asks no grown-up check (2026-11-14);
      a Mini leaving Mini is asked Leave Minis? first, as on the Difficulty row (minisAsk, kids.js). A row already chosen, pressed again on My Profile, sets nothing again.
    - Club: My Team's club, and My Team's country from the club's where the ladder knows it (an England club, England), else as it was.
-   - Gender: Career's New Player starts on Men or Women by it (Not Say follows the category), on the profile's look.
-   - The look: build, skin, hair colour and hair style; the body by the gender, or picked on Your Look for Not Say. It stands in My
+   - Gender: Career's New Player starts on Men or Women by it (none, or an old Not Say, follows the category), on the profile's look.
+   - The look: the body, build, skin, hair colour and hair style. It stands in My
      Team's box on the home in My Team's kit (profileHomePic), and in every match you play, Quick Match, Championship and the cups,
      one man of your side wears it (profileYou: the fly-half, No. 5). A career keeps its own player. Never AI v AI, the demo, Two
      Player or a tool's match. Drawing only (lookOf, src/looks.js): no random number and nothing in a match moves for it. His face,
@@ -30592,10 +30594,11 @@ window.addEventListener('keydown', e => {                  // while the card is 
      the mixed Minis, where it is his own.
    ========================================================= */
 const PROFILE_AGES = [{ id:'mini', name:K_('Mini'), get line() { return T_('Up to {0}##ages', MIXED_THROUGH); }, k:'#5fd38a', h:0.66 }, { id:'junior', name:K_('Junior'), get line() { return T_('{0} to 17##ages', MIXED_THROUGH + 1); }, k:'#5fb8ff', h:0.83 }, { id:'adult', name:K_('Adult'), get line() { return T_('18 and Over'); }, k:'#ff9f43', h:1 }];   // the Mini band is the mixed one (MIXED_THROUGH, data.js), so the two never part
-const PROFILE_GENDERS = [{ id:'male', name:K_('Male'), k:'#4fd1c5' }, { id:'female', name:K_('Female'), k:'#ff8466' }, { id:'na', name:K_('Not Say'), k:'#c58cff' }];   // colours of their own, none an age group's, so no card seems to belong with one on the step before
-const PROFILE_BODIES = [K_('Male'), K_('Female')];                 // Your Look's Body row, for Not Say (or no gender): look.g 0 or 1
+const PROFILE_GENDERS = ['male', 'female', 'na'];           // what a save may hold: na is the Not Say of a save from when it was asked (to 2026-12-17), kept as it was and no longer offered
+const PROFILE_BODIES = [K_('Male'), K_('Female')];                 // Your Look's Body row: look.g 0 or 1, and the gender with it (profileSexOf)
+const profileSexOf = look => PROFILE_GENDERS[look && look.g === 1 ? 1 : 0];
 const PROFILE_NUM = 5;                                      // the shirt that wears your look in a match: the fly-half, at the heart of the play (traits.js names the sevens shirts)
-const PROFILE_STEPS = [{ id:'age', title:K_('Age Group') }, { id:'gender', title:K_('Gender') }, { id:'level', title:K_('Difficulty') }, { id:'club', title:K_('Pick Your Club') }, { id:'look', title:K_('Your Look') }];
+const PROFILE_STEPS = [{ id:'age', title:K_('Age Group') }, { id:'level', title:K_('Difficulty') }, { id:'club', title:K_('Pick Your Club') }, { id:'look', title:K_('Your Look') }];
 const profileAt = id => PROFILE_STEPS.findIndex(s => s.id === id);   // a step's place by its name, so Back, Skip and the dots follow the order
 /* The setup's Difficulty (1.10, the owner, 2026-11-16: "Difficulty level needs setting at the start too"; on the mock-ups, Build With Hard):
    Kids | Easy | Normal | Hard, the Difficulty row's four in its order (kidsSegSet's index), in equal quarters. Every level on one ground
@@ -30606,7 +30609,7 @@ const PROFILE_LEVELS = [{ id:'kids', name:K_('Minis'), n:1, k:'var(--rule-hi)' }
    group) Normal. Skip keeps it: the age group sets it as ever (profileSet). */
 const profileSuggest = age => PROFILE_LEVELS[profileLevel(age) ?? 2].id;
 const profileKnows = (list, v) => list.some(o => o.id === v);
-/* A look as the profile keeps it: careerLook's (src/career.js) fields and checks, the body by the gender (Not Say, or none: its own,
+/* A look as the profile keeps it: careerLook's (src/career.js) fields and checks, the body by the gender (an old Not Say, or none: its own,
    Male unless it says Female). */
 function profileLookClean(l, gender) {
   const c = l && typeof l === 'object' && !Array.isArray(l) ? cleanLook(l) : {};
@@ -30618,7 +30621,7 @@ function cleanProfile(p) {
   const out = { age:null, gender:null, look:null };
   if (!p || typeof p !== 'object' || Array.isArray(p)) return out;
   if (profileKnows(PROFILE_AGES, p.age)) out.age = p.age;
-  if (profileKnows(PROFILE_GENDERS, p.gender)) out.gender = p.gender;
+  if (PROFILE_GENDERS.includes(p.gender)) out.gender = p.gender;
   if (p.look && typeof p.look === 'object' && !Array.isArray(p.look)) out.look = profileLookClean(p.look, out.gender);
   return out;
 }
@@ -30664,14 +30667,14 @@ function profileNatOf(t, group) {
   const l = TEAM_LISTS.find(x => x.tier > 0 && x.teams.includes(t)), id = l ? pickHome(l.key, t) : null;
   return id && NATIONS.some(n => n.id === id) ? id : null;
 }
-/* Career's New Player starts here: Men or Women by the gender (Not Say follows the category: Women only where it is Women), on the
-   profile's look with the career's body. */
 /* A look to start from where there is none: the default, on the gender's body, a Long Bob on a female one (it reads as hers from the front,
    where Short would not). */
 function profileLookStart(gender) { const g = gender === 'female' ? 1 : 0; return { ...CAREER_LOOK, g, style:g ? 11 : CAREER_LOOK.style }; }
+/* Career's New Player starts here, on the profile's look with the career's body: Men or Women by the gender. With none (no player made yet),
+   or an old save's Not Say, it follows the category: Women only where it is Women. My Profile's first look starts on it too. */
 function profileCareerCat() {
   const g = profile.gender;
-  return g === 'female' || (g === 'na' && settings.cat === 'women') ? 'women' : 'men';
+  return g === 'female' || (g !== 'male' && settings.cat === 'women') ? 'women' : 'men';
 }
 function profileCareerLook(cat) { return { ...(profile.look ? careerLook(profile.look, cat) : CAREER_LOOK), g:cat === 'women' ? 1 : 0 }; }
 
@@ -30690,10 +30693,9 @@ function profileYou() {
 }
 
 /* ---------- the pictures ---------- */
-/* A figure for a card, in the card's colour: a player at an age group's height, or the two hair styles for the genders (Not Say: both). */
-function profileFigure(x, s, hair) {
-  const hairs = { short:'M-7 -54 Q-6 -62 0 -62 Q6 -62 7 -54 Q3 -57 0 -57 Q-3 -57 -7 -54Z', tail:'M-7 -54 Q-6 -62 0 -62 Q6 -62 7 -54 Q3 -57 0 -57 Q-3 -57 -7 -54Z M5 -58 Q15 -56 12 -42 Q10 -49 6 -51Z' };
-  return `<g transform="translate(${x} 64) scale(${s})"><circle cx="0" cy="-52" r="7"/><path d="${hairs[hair]}"/><path d="M-10 -42 Q0 -45 10 -42 L18 -33 L13 -28 L9 -32 L9 -19 L-9 -19 L-9 -32 L-13 -28 L-18 -33Z"/><path d="M-9 -20 H9 L10 -11 H2 L0 -14 L-2 -11 H-10Z"/><path d="M-8 -12 h5 v11 h-5z M3 -12 h5 v11 h-5z"/></g>`;
+/* A figure for an age group's card, in the card's colour: a player at its height. */
+function profileFigure(x, s) {
+  return `<g transform="translate(${x} 64) scale(${s})"><circle cx="0" cy="-52" r="7"/><path d="M-7 -54 Q-6 -62 0 -62 Q6 -62 7 -54 Q3 -57 0 -57 Q-3 -57 -7 -54Z"/><path d="M-10 -42 Q0 -45 10 -42 L18 -33 L13 -28 L9 -32 L9 -19 L-9 -19 L-9 -32 L-13 -28 L-18 -33Z"/><path d="M-9 -20 H9 L10 -11 H2 L0 -14 L-2 -11 H-10Z"/><path d="M-8 -12 h5 v11 h-5z M3 -12 h5 v11 h-5z"/></g>`;
 }
 /* A level's picture: a real pile of the game's ball (its -35 degree lie, the laces in the ground's colour), each ball as wide as a figure:
    one; two side by side; two with one on top; and Hard's, one more on top of that. The bottom row sits on the figures' foot line (y 63).
@@ -30704,8 +30706,7 @@ function profileBalls(n) {
 }
 function profilePic(kind, o) {
   if (kind === 'level') return `<svg viewBox="-13 -16 74 82" aria-hidden="true">${profileBalls(o.n)}</svg>`;
-  const body = kind === 'age' ? profileFigure(24, o.h, 'short') : o.id === 'na' ? profileFigure(14, 0.78, 'short') + profileFigure(35, 0.78, 'tail') : profileFigure(24, 1, o.id === 'female' ? 'tail' : 'short');
-  return `<svg viewBox="0 0 48 66" aria-hidden="true">${body}</svg>`;
+  return `<svg viewBox="0 0 48 66" aria-hidden="true">${profileFigure(24, o.h)}</svg>`;
 }
 /* Your player standing in kit t (the art's picture, artPreview), into canvas cv; false while the art is not in, or with no look. */
 function profileDraw(cv, t, look) {
@@ -30761,15 +30762,15 @@ function profileStep(i, focus) {
     return;
   }
   if (st.id === 'look') {
-    if (!R.lookDraft) R.lookDraft = profileLookStart(R.gender);
+    if (!R.lookDraft) { R.lookDraft = profileLookStart(R.gender); profileStyleOwn = false; }
     careerLookOpen('setup');
     return;
   }
-  const opts = st.id === 'age' ? PROFILE_AGES : st.id === 'level' ? PROFILE_LEVELS : PROFILE_GENDERS, now = st.id === 'level' ? R.level || profileSuggest(R.age) : R[st.id];   // the level the age group suggests is the card marked, until one is picked
+  const opts = st.id === 'age' ? PROFILE_AGES : PROFILE_LEVELS, now = st.id === 'level' ? R.level || profileSuggest(R.age) : R[st.id];   // the level the age group suggests is the card marked, until one is picked
   $('su-opts').classList.toggle('su-lvl', st.id === 'level');   // the levels: four quarters, chalk balls
   $('su-step').innerHTML = profileDots(R.step);
   $('su-title').textContent = T_(st.title);
-  $('su-quick').hidden = st.id !== 'gender';
+  $('su-quick').hidden = st.id !== 'level';
   $('su-back').disabled = !R.step;                       // nothing before the first step: its slot kept empty (the title stands where it does on every step), and Skip the one way on
   $('su-opts').innerHTML = opts.map(o => `<button class="btn su-opt" data-v="${o.id}" aria-pressed="${o.id === now}" style="--k:${o.k}"><span class="su-pic">${profilePic(st.id, o)}</span><span class="su-word">${esc(T_(o.name))}</span>${o.line ? `<span class="su-line">${esc(o.line)}</span>` : ''}</button>`).join('');
   for (const b of $('su-opts').querySelectorAll('[data-v]')) { b.addEventListener('click', () => profileAnswer(b.dataset.v)); if (['hard', 'international'].includes(b.dataset.v) && typeof storeMark === 'function') storeMark(b, 'hard'); }   // Hard: the game's lock on the free tier
@@ -30799,7 +30800,6 @@ function profileAnswer(v) {
     if (R.age === 'mini' && v !== 'kids') { minisAsk(go); return; }   // a Mini off Kids is asked Leave Minis?, as on the Difficulty row; Keep Minis: the step as it was, Kids marked
     go(); return;
   }
-  else if (st.id === 'gender' && profileKnows(PROFILE_GENDERS, v)) { if (R.lookDraft && R.gender !== v) R.lookDraft = profileLookClean(R.lookDraft, v); R.gender = v; }
   else return;
   profileStep(R.step + 1);
 }
@@ -30821,37 +30821,33 @@ function profileClubPick(t, group) {
   R.club = t; R.nat = profileNatOf(t, group);
   profileStep(profileAt('look'));
 }
-/* Done (withLook) or Skip on Your Look: every answer given is set, then the home. */
-function profileSetupEnd(withLook) {
-  const R = profileRun; if (!R) return;
+/* The setup's answers set, then then(): every one given, the player made with them (withLook), whose sex is the gender. With no player
+   made there is no gender, so the side stays as it was: Men, or Minis for a Mini. */
+function profileSetupSet(R, withLook, then) {
   profileRun = null;
   if (R.club) { settings.myClub = keyOf(R.club); if (R.nat) settings.myNat = R.nat; }
-  profile.look = withLook && R.lookDraft ? profileLookClean(R.lookDraft, R.gender) : null;
+  const made = !!(withLook && R.lookDraft), gender = made ? profileSexOf(R.lookDraft) : null;
+  profile.look = made ? profileLookClean(R.lookDraft, gender) : null;
   const lvl = R.level ? PROFILE_LEVELS.findIndex(o => o.id === R.level) : null;   // the level picked (the Difficulty row's index), else the age group's (Skip)
-  if (R.age || R.gender) profileSet(R.age, R.gender, { level:lvl, then:() => goHome() });
-  else { if (lvl != null) kidsSegSet(lvl); profile.age = profile.gender = null; save(); goHome(); }
+  if (R.age || gender) profileSet(R.age, gender, { level:lvl, then });
+  else { if (lvl != null) kidsSegSet(lvl); profile.age = profile.gender = null; save(); then(); }
 }
+/* Done (withLook) or Skip on Your Look: the answers set, then the home. */
+function profileSetupEnd(withLook) { if (profileRun) profileSetupSet(profileRun, withLook, () => goHome()); }
+/* Play a Quick Match, on Difficulty: straight into a match on what has been answered so far, the level marked and, for a player who has
+   come back from further on, the club and the player made there. */
 function profileQuickMatch() {
-  const setup = profileRun;
-  if (!setup || setup.step !== profileAt('gender')) return;
-
-  function kickOff() {
-    if (profileRun !== setup) return;
-    // A club link selects a side for this fixture only. My Team stays available to choose later.
+  const R = profileRun;
+  if (!R || R.step !== profileAt('level')) return;
+  profileSetupSet(R, R.lookBegun, () => {
+    // With no club picked, a club link selects a side for this fixture only: My Team stays available to choose later.
     const weybridge = CLUBS.find(team => team.id === 'WEY');
     const cobham = CLUBS.find(team => team.id === 'COB');
-    const linkedClub = setup.link;
-    const home = linkedClub && !linkedClub.legend && !isNation(linkedClub) ? linkedClub : weybridge;
+    const picked = R.club || R.link;
+    const home = picked && !picked.legend && !isNation(picked) ? picked : weybridge;
     const away = keyOf(home) === keyOf(cobham) ? weybridge : cobham;
-    profileRun = null;
     startMatch(catTeam(home, settings.cat), catTeam(away, settings.cat), false);
-  }
-
-  if (setup.age) {
-    profileSet(setup.age, null, { then:accepted => { if (accepted) kickOff(); } });
-  } else {
-    kickOff();
-  }
+  });
 }
 $('su-quick').addEventListener('click', profileQuickMatch);
 $('su-back').addEventListener('click', profileBack);
@@ -30861,14 +30857,27 @@ $('su-skip').addEventListener('click', profileSkip);
 let profileLook = null;                                    // the look Your Look is editing from My Profile, kept as each pick is made
 const profileLookDraft = () => (profileRun ? profileRun.lookDraft : profileLook);   // Your Look's look, in its setup and profile modes (src/ui-career.js)
 const profileLookClub = () => (profileRun ? profileRun.club : myClubTeam()) || null;   // the club the look stands in: the setup's picked club (never a link's not picked), or My Team's; none, a plain kit (lookClub, src/ui-career.js)
-const profileLookGender = () => (profileRun ? profileRun.gender : profile.gender);
 /* A pick on Your Look (src/ui-career.js): on My Profile it is kept at once, as Settings' rows are. In the setup the look is begun, so
    Skip goes from the top and Done (or Back) is the way on: a child who has picked a hair style and then taps Skip keeps it. */
 const profileLookBegun = () => !!(profileRun && profileRun.lookBegun);
-function profileLookPicked() {
-  if (profileRun) { profileRun.lookBegun = true; $('ck-skip').hidden = true; return; }
-  if (!profileLook) return;
-  profile.look = profileLookClean(profileLook, profile.gender);
+/* The Body row (key 'g') sets the gender, so it decides the teams played, Men or Women: at once on My Profile, at the end of the setup
+   (kept on the way, so the Club gone back to shows the same side). A first player made without touching the row is the one on the screen.
+   Any other pick leaves the gender alone, so an old save's Not Say, and a side picked with no gender, stay until Male or Female is pressed.
+   A new player's hair follows the body until a hair style is picked: the start each has (profileLookStart). */
+let profileStyleOwn = false;
+function profileLookPicked(key) {
+  const L = profileLookDraft(); if (!L) return;
+  const sex = profileSexOf(L);
+  if (key === 'style') profileStyleOwn = true;
+  if (key === 'g' && !profileStyleOwn) L.style = profileLookStart(sex).style;
+  if (profileRun) {
+    profileRun.lookBegun = true; $('ck-skip').hidden = true;
+    if (key === 'g') profileRun.gender = sex;
+    return;
+  }
+  const sets = key === 'g' || (!profile.look && !profile.gender);
+  profile.look = profileLookClean(L, sets ? sex : profile.gender);
+  if (sets) profileGender(sex);
   save();
 }
 function profileOpen(focus) {
@@ -30880,8 +30889,7 @@ function profileOpen(focus) {
 DEFAULT_FOCUS['s-profile'] = () => ($('pf-age').querySelector && $('pf-age').querySelector('[aria-pressed="true"]')) || $('pf-back');
 function profileRender() {
   const club = myClubTeam(), c = club || MY_PLAIN, n = myNatTeam(null);   // no club (1.10): the row reads Pick Your Club, the look in a plain kit
-  profileSeg('pf-age', PROFILE_AGES, profile.age, true);
-  profileSeg('pf-gender', PROFILE_GENDERS, profile.gender, false);
+  profileSeg('pf-age', true);
   $('pf-club').innerHTML = `${jersey(c)}<span class="pf-names"><b>${esc(club ? listName(c) : T_('My Team'))}</b><span>${esc(listName(n))}</span></span>`;
   $('pf-team').textContent = club ? T_('Change') : T_('Pick Your Club');   // no club: My Team, and Pick Your Club, as on the home's box
   $('pf-team').setAttribute('aria-label', club ? T_('Change My Team: {0}, {1}', listName(c), listName(n)) : T_('Pick Your Club'));
@@ -30891,23 +30899,20 @@ function profileRender() {
   $('pf-look').textContent = profile.look ? T_('Change Look') : T_('Make Your Look');
   if (!drawn && profile.look && typeof ART !== 'undefined' && ART.state === 'idle' && typeof artLoad === 'function') artLoad();   // the picture once the art is in (profileArtIn)
 }
-/* An age group's or a gender's row, built once and pressed as the profile stands (none where it has no answer): My Profile's, each age
-   group with its ages (lines), and Settings', the names alone as its other rows are. A press is profileAge's or profileGender's wherever
-   the row is, so the two screens set the same things and show the same answers. */
-function profileSeg(id, list, now, lines) {
+/* The age group's row, built once and pressed as the profile stands (none where it has no answer): My Profile's, each age group with its
+   ages (lines), and Settings', the names alone as its other rows are. A press is profileAge's wherever the row is, so the two screens set
+   the same things and show the same answer. */
+function profileSeg(id, lines) {
   const el = $(id), all = () => (el.querySelectorAll ? [...el.querySelectorAll('[data-v]')] : []);
   if (!el.dataset.built) {
     el.dataset.built = '1';
-    el.innerHTML = list.map(o => `<button data-v="${o.id}">${lines && o.line ? `<b>${esc(T_(o.name))}</b><span>${esc(o.line)}</span>` : esc(T_(o.name))}</button>`).join('');
-    for (const b of all()) b.addEventListener('click', () => (list === PROFILE_AGES ? profileAge(b.dataset.v) : profileGender(b.dataset.v)));
+    el.innerHTML = PROFILE_AGES.map(o => `<button data-v="${o.id}">${lines ? `<b>${esc(T_(o.name))}</b><span>${esc(o.line)}</span>` : esc(T_(o.name))}</button>`).join('');
+    for (const b of all()) b.addEventListener('click', () => profileAge(b.dataset.v));
   }
-  for (const b of all()) b.setAttribute('aria-pressed', String(b.dataset.v === now));
+  for (const b of all()) b.setAttribute('aria-pressed', String(b.dataset.v === profile.age));
 }
-/* Settings' Age Group | Gender, under Difficulty (the home's Settings step: renderHome draws it). */
-function profileSettings() {
-  profileSeg('set-age', PROFILE_AGES, profile.age, false);
-  profileSeg('set-gender', PROFILE_GENDERS, profile.gender, false);
-}
+/* Settings' Age Group, under Difficulty (the home's Settings step: renderHome draws it). */
+function profileSettings() { profileSeg('set-age', false); }
 /* An answer set from My Profile or Settings: whichever shows, drawn again, and the home with it (the Difficulty row, Settings' rows). */
 function profileShown() {
   if (!$('s-profile').hidden) profileRender();
@@ -30917,14 +30922,16 @@ function profileAge(v) {
   if (!profileKnows(PROFILE_AGES, v) || v === profile.age) return;   // the row already chosen: nothing set again (a level or side moved since stays as it is)
   profileSet(v, profile.gender, { then:profileShown });
 }
+/* The gender Your Look's Body row sets (profileLookPicked). */
 function profileGender(v) {
-  if (!profileKnows(PROFILE_GENDERS, v) || v === profile.gender) return;
+  if (!PROFILE_GENDERS.includes(v) || v === profile.gender) return;
   profileSet(profile.age, v, { level:false, then:profileShown });   // the gender moves the category, never the level
 }
 $('pf-back').addEventListener('click', () => goHome($('b-my')));
 $('pf-team').addEventListener('click', () => openTeams('my', null, { from:$('pf-team') }));   // My Team's picker, its old job: the club, then the country; back here after
 $('pf-look').addEventListener('click', () => {
-  profileLook = profile.look ? profileLookClean(profile.look, profile.gender) : profileLookStart(profile.gender);
+  profileLook = profile.look ? profileLookClean(profile.look, profile.gender) : profileLookStart(profileCareerCat() === 'women' ? 'female' : 'male');   // a first look starts on the side being played, so making it moves nobody off Women
+  profileStyleOwn = !!profile.look;
   careerLookOpen('profile');
 });
 
@@ -30964,7 +30971,7 @@ function profileNav(cands, el, dx, dy) {
 }
 for (const id of ['s-setup', 's-profile']) $(id).addEventListener('keydown', profileKeys);
 /* The setup's Club is the team screen, which leaves Escape to the browser for one player (input-devices.js): there Escape is its Back,
-   to Gender, as on the setup's other steps. Never past a card over it (the team screen's Filter takes Escape first, and closes; the grown-up
+   to Difficulty, as on the setup's other steps. Never past a card over it (the team screen's Filter takes Escape first, and closes; the grown-up
    check; the store), nor while a name is typed. */
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented || !profileRun || pickMode !== 'setup' || $('s-teams').hidden || navLayer() !== $('s-teams')) return;
@@ -31074,10 +31081,9 @@ function renderCareerHome() {
 const careerSame = (a, b) => !!a && !!b && keyOf(a) === keyOf(b) && !a.custom === !b.custom;
 function careerNewOpen() {
   const home = myPool() || 'sur', pool = poolTier(home) > 0 ? home : 'sur';
-  const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men';   // the profile's gender (src/profile.js): Women for Female, Not Say following the category; Men otherwise, as ever
+  const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men';   // the profile's gender (src/profile.js): Women for Female, Men for Male, none following the category
   const mine = myClubTeam();
-  careerDraft = { club:careerHomeFits(mine) ? mine : null, league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
-  $('cn-name').value = ''; $('cn-note').hidden = true;
+  careerDraft = { club:careerHomeFits(mine) ? mine : null, league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look  $('cn-name').value = ''; $('cn-note').hidden = true;
   renderCareerNew(); careerShow('s-career-new');
   const pending = ART.state === 'idle' ? artLoad() : ART.state === 'loading' ? ART.promise : null;
   if (pending) pending.then(() => {
@@ -31136,19 +31142,18 @@ $('cn-look-go').addEventListener('click', () => careerLookOpen());
    Male or Female is not here: it is New Player's Team, Men | Women, one control. A pick changes the picture at once, and Back to New
    Player keeps it; Start Career saves it with the career (careerLook validates it).
    The profile (src/profile.js) uses the same screen for its look (lookFor): 'setup', the first launch's last step, with Back and Skip
-   along the top and Done, and 'profile', from My Profile, with Back to Profile, each pick kept at once. There the body is the gender's,
-   or, for Not Say and no gender, a Body row (Male | Female) under Build. New Player's own ('career') is as it was. */
+   along the top and Done, and 'profile', from My Profile, with Back to Profile, each pick kept at once. There a Body row (Male | Female)
+   over Build sets the player's sex, and with it the teams played, Men or Women. New Player's own ('career') is as it was. */
 let lookFor = 'career';
 const lookDraft = () => (lookFor === 'career' ? careerDraft && careerDraft.look : typeof profileLookDraft === 'function' ? profileLookDraft() : null);
 const lookClub = () => (lookFor === 'career' ? careerDraft.club : profileLookClub()) || MY_PLAIN;   // no club (1.10): the look in a plain kit
-const lookBody = () => lookFor !== 'career' && !['male', 'female'].includes(profileLookGender());   // the Body row: Not Say, or no gender given
 function lookHead() {                                // the screen's words and buttons for whose look it is
   const pro = lookFor !== 'career', setup = lookFor === 'setup', eb = document.querySelector ? document.querySelector('#s-career-look .eyebrow') : null;
   if (eb) { if (setup) eb.innerHTML = profileDots(profileAt('look')); else eb.textContent = pro ? T_('My Profile') : T_('New Player'); }   // the setup's place, by its step's name (src/profile.js)
   $('ck-back').hidden = setup; $('ck-back').textContent = pro ? T_('Back to Profile') : T_('Back to New Player');
   $('ck-pback').hidden = $('ck-skip').hidden = $('ck-done').hidden = !setup;
   if (setup && typeof profileLookBegun === 'function' && profileLookBegun()) $('ck-skip').hidden = true;   // a look begun: Done or Back, never Skip (src/profile.js)
-  $('ck-body-f').hidden = !lookBody();
+  $('ck-body-f').hidden = !pro;                       // New Player's Team, Men | Women, is its body
   $('s-career-look').classList.toggle('ck-pro', pro); $('s-career-look').classList.toggle('ck-setup', setup);
 }
 const CAREER_SKIN_NAMES = [K_('Skin 1'), K_('Skin 2'), K_('Skin 3'), K_('Skin 4'), K_('Skin 5'), K_('Skin 6')];   // lightest to darkest; a swatch's name, for a screen reader
@@ -31160,7 +31165,7 @@ function careerLookOpen(mode) {
   if (art && art.then) art.then(() => { if (lookDraft() && !$('s-career-look').hidden) careerLookShow(); });
   if (lookFor !== 'career') profileFocus($('s-career-look'), $('ck-build').querySelector && $('ck-build').querySelector('[aria-pressed="true"]'));   // the arrow keys and Escape from the start (src/profile.js)
 }
-function careerLookSet(key, v) { const L = lookDraft(); if (!L) return; L[key] = v; renderCareerLook(); if (lookFor !== 'career' && typeof profileLookPicked === 'function') profileLookPicked(); }
+function careerLookSet(key, v) { const L = lookDraft(); if (!L) return; L[key] = v; if (lookFor !== 'career' && typeof profileLookPicked === 'function') profileLookPicked(key); renderCareerLook(); }
 function careerLookShow() {                          // the picture: the art when it is in, his shirt when not
   const L = lookDraft(), club = lookClub(), cv = $('ck-pic'), drawn = artPreview(cv, club, L);
   cv.hidden = !drawn; $('ck-shirt').hidden = drawn;
@@ -31174,8 +31179,7 @@ function renderCareerLook() {                        // the picks change in plac
 }
 $('ck-skin').innerHTML = LOOK_SKIN.map((h, i) => `<button class="sw" style="--k:${h}" aria-label="${CAREER_SKIN_NAMES[i]}"></button>`).join('');
 $('ck-hair').innerHTML = LOOK_HAIR.map((h, i) => `<button class="sw" style="--k:${h}" data-note="hair" aria-label="${langBare(CAREER_HAIR_NAMES[i])}"></button>`).join('');
-$('ck-body').innerHTML = PROFILE_BODIES.map(n => `<button>${n}</button>`).join('');   // the profile's Body row (Not Say): built here, as the swatches are
-for (const [id, key, of] of [['ck-build', 'b', i => CAREER_BUILDS[i]], ['ck-skin', 'skin', i => i], ['ck-hair', 'hair', i => i], ['ck-style', 'style', i => i], ['ck-body', 'g', i => i]])
+$('ck-body').innerHTML = PROFILE_BODIES.map(n => `<button>${n}</button>`).join('');   // the profile's Body row: built here, as the swatches arefor (const [id, key, of] of [['ck-build', 'b', i => CAREER_BUILDS[i]], ['ck-skin', 'skin', i => i], ['ck-hair', 'hair', i => i], ['ck-style', 'style', i => i], ['ck-body', 'g', i => i]])
   [...$(id).children].forEach((b, i) => b.addEventListener('click', () => careerLookSet(key, of(i))));
 $('ck-back').addEventListener('click', () => {
   if (lookFor === 'profile') { lookFor = 'career'; profileOpen($('pf-look')); return; }   // My Profile's: the picks already kept
