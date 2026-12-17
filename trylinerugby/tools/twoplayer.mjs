@@ -633,7 +633,7 @@ begin('join');
   D.openJoin(); D.openTeams('two'); D.pickTeam(X.CLUBS[0]); D.pickTeam(X.CLUBS[0]); P.go();
   ok(M().two && M().nat[0].id === 'FAR' && M().nat[1].id === 'FA2', 'both players can pick Farnham: FAR v FA2');
   D.exitMatch();
-  // Men | Women | Minis stays on 2 Players with a profile that decides the category (Settings' Age Group | Gender, src/profile.js): two
+  // Men | Women | Minis stays on 2 Players with a profile that decides the category (an age group and a player made, src/profile.js): two
   // people share the device and the profile is one of them's, so the switch picks, and what it picks is played
   T.profile.set({ age:'adult', gender:'male', look:null }); D.settings().cat = 'women'; D.settings().pick = [null, null];   // no sides remembered, whose own category would be the one it reopens in
   D.openJoin(); D.openTeams('two');
