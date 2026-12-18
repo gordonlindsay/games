@@ -363,7 +363,7 @@ for (const step of ['count', 'answer']) {
   const quick = { hidden:false, disabled:false };
   const candidates = [quick, t.elements['b-install'], t.elements['offline-update']];
   candidates.forEach((el, i) => {
-    const id = ['b-match', 'b-install', 'offline-update'][i];   // the home's first tile (Game, 1.10: Continue's place as the ring's start), Install Game, Updating
+    const id = ['b-match', 'b-install', 'offline-update'][i];   // the home's first tile (Play, 1.10: Continue's place as the ring's start), Install Game, Updating
     const tag = html.match(new RegExp('<(?:button|span)[^>]*id="' + id + '"[^>]*>'))[0];
     const classes = (tag.match(/class="([^"]+)"/) || [0, ''])[1].split(/\s+/);
     el.matches = selector => selector.startsWith('.') && classes.includes(selector.slice(1));
@@ -456,7 +456,7 @@ async function browserChecks() {
   const state = pg => read(pg, () => {
     const T = window.__tryline, c = T.teams.champ(), cr = T.career.get(), $ = id => document.getElementById(id);
     return { save:localStorage.getItem('tryline.v1'), seen:JSON.stringify({ round:c && c.round, results:c && c.results.length, year:cr && cr.year, played:cr && cr.season && cr.season.round, sound:T.debug.settings().sound,
-      notes:[$('b-champ').textContent, $('champ-note').textContent, $('b-match').getAttribute('aria-label'), $('b-career').getAttribute('aria-label')] }) };   // 1.10: each tile's note in its name (Game, Continue · Round 3 v ...; Career, Continue · ...), the fitted line aside
+      notes:[$('b-champ').textContent, $('champ-note').textContent, $('b-match').getAttribute('aria-label'), $('b-career').getAttribute('aria-label')] }) };   // 1.10: each tile's note in its name (Play, Continue · Round 3 v ...; Career, Continue · ...), the fitted line aside
   });
   const same = (a, b) => a.save === b.save && a.seen === b.seen;
   try {
@@ -493,7 +493,8 @@ async function browserChecks() {
       return true;
     });
     const before = await state(page), was = JSON.parse(before.seen);
-    check(was.round === 2 && was.results === 2 && was.played === 1 && was.sound === false && /Continue Championship/.test(was.notes[0]) && /^Game, Continue · Round 3 v /.test(was.notes[2]) && /^Career, Continue · /.test(was.notes[3]), `a championship and a career mid-way (1.10: each on its own tile, Game's Continue · Round 3 and Career's), Sound Off (${was.round}, ${was.played})`);
+    // build 11: the owner renamed the Game tile Play (2026-12-09, ui-menus.js), so its name reads Play, Continue · Round 3 v ...
+    check(was.round === 2 && was.results === 2 && was.played === 1 && was.sound === false && /Continue Championship/.test(was.notes[0]) && /^Play, Continue · Round 3 v /.test(was.notes[2]) && /^Career, Continue · /.test(was.notes[3]), `a championship and a career mid-way (1.10: each on its own tile, Play's Continue · Round 3 and Career's), Sound Off (${was.round}, ${was.played}; ${was.notes[2]})`);
 
     // 1. the owner's case: build two is published and the page reloaded: it opens on build one, the new worker waits, and with the
     //    pointer moving nothing happens; once the home is quiet it becomes build two with no tap
