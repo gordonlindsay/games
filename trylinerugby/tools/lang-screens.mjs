@@ -499,6 +499,8 @@ function pageScenes(T, H) {
       st().pick = [{ id:'ENG', cat:'men', g:null }, { id:'RSA', cat:'men', g:null }]; D.openTeams('quick'); await cap('nations', 's-teams');
       for (const cat of ['women', 'minis']) { X.catPick(cat); await cap(cat, 's-teams'); }
       X.catPick('men'); const n = P.view(0).ladder.length; for (let i = 0; i < n; i++) { if (i) P.group(0, 1); await cap('group-' + (P.view(0).group.key || i), 's-teams'); if (i > 40) break; }
+      // Tonga's and Samoa's own groups (NAT_MORE, src/data.js) lie past the 42 above: each is walked too, where the game has it
+      for (const key of ['nat.tga', 'nat.sam']) { const at = P.view(0).ladder.findIndex(g => g.key === key); if (at > 41) { P.group(0, at - P.view(0).gi); await cap('group-' + key, 's-teams'); } }
     },
     'teams-modes': async () => {
       own('BTH'); for (const c of ['int', 'world', 'tour', 'sur', 'eng', 'county', 'euro']) { D.openTeams('champ', c); if (H.shown().includes('s-teams')) await cap('champ-' + c, 's-teams'); }
