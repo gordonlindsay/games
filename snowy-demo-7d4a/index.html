@@ -99,6 +99,27 @@ h2{font-size:min(3.2cqw,6.1cqh)}
 .setting:focus-visible{outline-offset:1px}
 .sheet .pick.long b{font-size:min(1.75cqw,3.2cqh)}
 .sheet .choices{width:33cqw}
+.progression{display:flex;gap:.4em;margin-top:1.5cqh;max-width:45.4cqw}
+.progression>div{flex:1;min-width:0;background:linear-gradient(120deg,#153656ed,#0e2b4cbd);border-top:2px solid #81c6ff;padding:.48em .66em;line-height:1.22}
+.progression>div:nth-child(2){border-color:#70e8df}
+.progression>div:last-child{border-color:var(--gold)}
+.progression span{display:block;color:#bad9f9;letter-spacing:.1em;font-size:.8em;text-transform:uppercase}
+.progression b{display:block;white-space:nowrap;font-weight:900;margin-top:.1em}
+.progression>div:last-child b{color:var(--gold)}
+.results{padding-block:3.2cqh}
+.results h1{font-size:min(4.35cqw,7.3cqh)}
+.results .ranks{margin:1.5cqh 0}
+.results .ranks>div{padding:1.2cqh 0;min-width:0}
+.results .ranks .progression{max-width:100%}
+.results .place{margin-bottom:1.6cqh}
+.results .hint{margin-top:1cqh}
+.results .pick{min-height:7.2cqh}
+.duo:not(.playing) .setup{top:4cqh}
+.duo:not(.playing) .setup .help{min-height:0}
+.duo:not(.playing) .setup .skier-option{padding-block:1cqh}
+.duo:not(.playing) .setup .choices{margin-top:1.25cqh}
+.duo:not(.playing) .setup>.settings{margin:1.2cqh 0}
+.duo:not(.playing) .setup>.hint{margin-top:.8cqh}
 .pad-help .legend{margin:1.6cqh 0}
 .pad-help .legend td,.pad-help .legend th{padding:1cqh .34cqw}
 .pad-help .settings{margin-top:1.6cqh;gap:.6cqw;flex-wrap:wrap}
@@ -280,6 +301,84 @@ body.touch{background:#031630}
  .touch .strip .tilt-toggle{padding:3px 7px}
 }
 
+.touch .progression{max-width:100%;font-size:clamp(12px,3.6vw,15px);margin-top:8px}
+.touch .progression>div{padding:.47em .35em}
+.touch .sheet.results .ranks>div{min-width:0}
+@media(orientation:landscape) and (max-height:550px){
+ .touch .progression{font-size:13px;margin:6px 0 0}
+ .touch .progression>div{padding:3px 6px}
+ .touch .sheet.results .progression{font-size:12px;gap:3px}
+ .touch .sheet.results .progression>div{padding:3px}
+}
+@media(max-width:360px){
+ .touch .sheet.results .ranks strong{font-size:19px}
+ .touch .progression{font-size:11.5px}
+}
+/* Compare runs on the same device. Keep the course artwork clear on the right. */
+.events,.records{top:6.2cqh}
+.formats,.filters{display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin:.6em 0}
+.formats button{gap:.65em;font-weight:800;padding:.7em .55em;border:1px solid #7194bd;border-radius:.28em;background:#061a33}
+.formats button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.formats button.active,.formats button:hover{outline:2px solid var(--paper);outline-offset:2px}
+.events .format-hint{margin-top:1cqh;color:#f4faff}
+.events .choices{margin-top:1.2cqh;gap:.55cqh}
+.events .pick{min-height:11.1cqh}
+.events .settings{margin-top:1.9cqh}
+.records{width:48cqw}
+.records .setting{min-width:0;font-size:min(1.14cqw,2.15cqh)}
+.records .setting span{padding:0 .3em}
+.scoreboard{font-variant-numeric:tabular-nums;width:100%;margin:2.3cqh 0 1.7cqh;border-collapse:collapse;background:#041935bf;white-space:nowrap;border-bottom:2px solid #6ce6e0}
+.scoreboard th,.scoreboard td{padding:.87em .8em;border-bottom:1px solid #7994b94d;text-align:right}
+.scoreboard th:first-child{text-align:left}
+.scoreboard thead{color:#c1d6f5;background:#112f55;font-size:.92em}
+.scoreboard tbody th{color:#d9edff}
+.scoreboard tbody tr:last-child{background:#163a59;color:var(--gold)}
+.owner{display:inline-block;font-style:normal;font-size:.8em;text-align:center;color:var(--ink);background:var(--gold);margin-left:.55em;padding:.14em .38em;border-radius:3px}
+.owner.p2{background:#77ebdf}
+.finish-sheet .ranks .progression b:not(.yellow){color:var(--paper)}
+.finish-sheet .ranks .progression .yellow{color:var(--gold)}
+.finish-sheet .progression small{font-variant-numeric:tabular-nums;margin-top:.1em;font-size:.91em}
+.finish-sheet .ranks .progression>div{padding:.35em .52em}
+.finish-sheet .pick{min-height:6.35cqh}
+.finish-sheet .choices{gap:.5cqh}
+.finish-sheet .ranks .place{margin-bottom:.55cqh}
+.finish-sheet .ranks strong{margin-top:.4cqh}
+.handoff .ranks strong{color:var(--gold)}
+.handoff h1{color:#81eee1}
+.touch .formats button{min-height:44px;font-size:14px}
+.touch .events .settings,.touch .setup>.settings{flex-wrap:wrap}
+.touch .inner button{scroll-margin-bottom:68px}
+.touch .records .setting{font-size:14px;padding:0 4px;min-height:44px}
+.touch .records .setting span{font-size:12px}
+.touch .scoreboard{font-size:clamp(12px,3.15vw,15px)}
+.touch .scoreboard th,.touch .scoreboard td{padding:1em .5em}
+.touch .finish-sheet .pick{min-height:42px}
+.touch .finish-sheet .ranks .progression>div{padding:3px .18em}
+.touch .finish-sheet .ranks .progression{gap:3px}
+.touch .finish-sheet .ranks>div{min-width:0}
+@media(orientation:portrait){
+ .touch .records .setting{gap:1px;display:grid;grid-template-columns:22px 1fr 22px}
+ .touch .records .setting span{grid-column:1 / -1;grid-row:1}
+ .touch .records .setting strong{font-size:clamp(11px,3.3vw,15px)}
+ .touch .records .setting i{min-height:34px}
+ .touch .scoreboard .owner{margin-left:.25em;padding:.1em .19em}
+ .touch .scoreboard th,.touch .scoreboard td{padding:.95em .3em}
+ .touch .finish-sheet .ranks:has(>div+div) .progression{font-size:clamp(10px,2.65vw,13px)}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .touch #scene.sub:not(.playing) .inner.records,.touch #scene.sub:not(.playing) .inner.events{width:min(84vw,620px)}
+ .touch .scoreboard th,.touch .scoreboard td{padding:.5em}
+ .touch .records .filters,.touch .events .formats{margin:5px 0}
+ .touch .records .setting{min-height:40px}
+ .touch .finish-sheet .ranks .progression{margin-top:4px}
+ .touch .finish-sheet .ranks .place{display:block;font-size:11px}
+ .touch .finish-sheet .ranks small{font-size:11px;line-height:1.14}
+ .touch .finish-sheet .ranks strong{font-size:18px}
+ .touch .finish-sheet .ranks>div{padding:1px 0}
+ .touch .finish-sheet .hint{font-size:12px}
+ .touch .finish-sheet .ranks{row-gap:5px}
+ .touch .finish-sheet .pick{min-height:39px}
+}
 </style>
 </head>
 <body>
@@ -325,7 +424,7 @@ body.touch{background:#031630}
   const pulses={
     throw:[31,.04,.28,1],hit:[73,.18,.48,4],gate:[41,.04,.21,2],
     jump:[30,.07,.16,1],land:[58,.19,.13,2],bump:[122,.44,.29,5],
-    finish:[145,.23,.34,4],catch:[160,.37,.27,4]
+    level:[95,.12,.30,3],finish:[145,.23,.34,4],catch:[160,.37,.27,4]
   };
   function actuator(gp){
     try{
@@ -1147,6 +1246,9 @@ body.touch{background:#031630}
       case 'select':
         chime(t, 74, .098); chime(t + .065, 81, .082);
         break;
+      case 'level':
+        [74,78,81,86].forEach((k,i)=>chime(t+i*.084,k,.099,0,.46));
+        break;
       case 'count':
         tone(t, 440, .214, .133, wave);
         break;
@@ -1308,6 +1410,10 @@ body.touch{background:#031630}
   const assists=['Off','Light','Strong'];
   const gates=[4.5,3.6,2.6,1.85], parTimes=[78,65,55,49];
   const lengths={race:1500,targets:1080,chase:1350};
+  const levelStarts=[0,500,1000];
+  const stageAt=d=>d<levelStarts[1]?1:d<levelStarts[2]?2:3;
+  const widths=[1.08,1,.92];
+  const gateAt=(p,d)=>p.gate*widths[stageAt(d)-1];
   // Distance along the centre of the piste and direction in degrees, positive
   // towards the right. Each range has a straight approach and a level exit.
   const profiles={
@@ -1341,10 +1447,14 @@ body.touch{background:#031630}
     // The same metre samples place the ski surface, poles, cabins, players
     // and cameras. Local X is perpendicular to the centreline at distance d.
     function path(d,x=0,out={}){
-      const u=clamp(d,0,length), i=Math.min(Math.floor(u),length-1), f=u-i;
+      // Both ends of the forest point downhill. Reuse one smooth profile,
+      // translating it by the full X and Z displacement of each previous tile.
+      const tile=mode==='chase'?Math.floor(d/length):0;
+      const local=d-tile*length;
+      const u=clamp(local,0,length), i=Math.min(Math.floor(u),length-1), f=u-i;
       const a=1-f, j=i+1;
-      out.x=centre[i]*a+centre[j]*f+x*(cos[i]*a+cos[j]*f);
-      out.z=depth[i]*a+depth[j]*f+x*(sin[i]*a+sin[j]*f)-(d-u);
+      out.x=centre[i]*a+centre[j]*f+x*(cos[i]*a+cos[j]*f)+tile*centre[length];
+      out.z=depth[i]*a+depth[j]*f+x*(sin[i]*a+sin[j]*f)-(local-u)+tile*depth[length];
       out.yaw=-(heading[i]*a+heading[j]*f);
       out.curvature=slope[i]*a+slope[j]*f;
       return out;
@@ -1391,16 +1501,71 @@ body.touch{background:#031630}
         else if(i%3===0||i%4===2)add('log',d+22,mid+(i%2?-1.3:1.3));
       });
     }
-    add('finish',length);rows.sort((a,b)=>a.d-b.d);
-    return {mode,length,targets,night,rows,checkpoints,total:targets?15:checkpoints.length,...piste(mode,length)};
+    if(!night)add('finish',length);
+    rows.sort((a,b)=>a.d-b.d);
+    return {mode,length,targets,night,endless:night,rows,checkpoints,levelStarts:mode==='race'?levelStarts:[],
+      total:targets?15:checkpoints.length,...piste(mode,length)};
   }
   function racer(index,c,level=1,assist=1){
     return {index,c,level,assist,gate:gates[level],par:parTimes[level],
+      stage:1,stageTime:0,milestoneTime:0,points:0,bestScore:0,splits:[0,0,0],sections:[],
       x:0,d:0,y:0,vy:0,vx:0,v:0,lean:0,tuck:0,time:0,penalty:0,track:{},
       boost:0,stun:0,cool:0,flight:0,gap:[35,30,25,21][level],chain:0,longest:0,
       hits:0,missed:0,jumps:0,bumps:0,next:0,shots:0,range:null,
       flares:c.night?1:0,fired:0,flash:0,ended:false,caught:false,taunt:0,
       hitIds:new Set(),notice:'',noteTime:0,noteType:''};
+  }
+  function rowDistance(p,q){
+    const {c}=p;
+    return c.endless?q.d+Math.round((p.d-q.d)/c.length)*c.length:q.d;
+  }
+  function rowsAhead(p,metres){
+    const {c}=p, out=[];
+    const start=c.endless?Math.floor(p.d/c.length)*c.length:0;
+    for(let base=start;base<=p.d+metres;base+=c.length){
+      for(const q of c.rows){
+        const d=base+q.d;
+        if(d>p.d+metres)break;
+        if(d>p.d)out.push(base?{...q,d}:q);
+      }
+      if(!c.endless)break;
+    }
+    return out;
+  }
+  function nextMark(p){
+    const {c}=p;
+    if(!c.endless)return c.checkpoints[p.next];
+    const q=c.checkpoints[p.next]||c.checkpoints[0];
+    if(!q)return;
+    const d=Math.floor(p.d/c.length)*c.length+q.d;
+    return {...q,d:d>p.d?d:d+c.length};
+  }
+  const adjusted=p=>Math.round((p.time+p.penalty)*100);
+  // Use the distance travelled in this step, as a collision can change the
+  // skier's velocity after moving. Round the cumulative clock once so all
+  // three section times add up to the finish time shown to the player.
+  function crossingTime(p,prev,dt,d){
+    return p.time-dt*clamp((p.d-d)/(p.d-prev),0,1);
+  }
+  function raceSplit(p,end,time){
+    const i=p.sections.length, prior=p.sections[i-1];
+    const score=end-levelStarts[i]+p.splits[i];
+    const elapsed=Math.round((time+p.penalty)*100);
+    p.sections.push({score,time:elapsed-(prior?.elapsed||0),elapsed,total:(prior?.total||0)+score});
+  }
+  function passLevels(p,prev,dt,until,emit){
+    while(p.stage<levelStarts.length&&levelStarts[p.stage]<=until){
+      const end=levelStarts[p.stage];
+      raceSplit(p,end,crossingTime(p,prev,dt,end));
+      p.stage++;p.stageTime=1.8;emit('level',p);
+    }
+  }
+  function timeBonus(p){
+    return p.ended&&p.c.mode==='race'?20*Math.max(0,Math.floor((p.par*100-adjusted(p))/100)):0;
+  }
+  function score(p){
+    if(p.c.night)return Math.floor(p.d);
+    return p.points+(p.c.targets?0:Math.floor(p.d)+timeBonus(p));
   }
   function rowX(q,p,ahead=0){
     return q.type==='boulder'?q.x+8.7*Math.sin((p.time+ahead)*q.rate+q.phase):q.x;
@@ -1418,10 +1583,20 @@ body.touch{background:#031630}
     };
     const prev=p.d;
     p.time+=dt;
-    for(const k of ['noteTime','boost','cool','flight','taunt','stun','flash'])p[k]=Math.max(0,p[k]-dt);
+    for(const k of ['noteTime','boost','cool','flight','taunt','stun','flash','stageTime','milestoneTime'])p[k]=Math.max(0,p[k]-dt);
     if(p.range){
+      const rack=p.range,station=rack.station;
       RangeGame.step(p,I,dt,emit);
-      if(!p.range){p.v=9;p.vx=p.lean=p.tuck=0;}
+      if(!p.range){
+        p.v=9;p.vx=p.lean=p.tuck=0;
+        p.splits[station]=p.points-p.splits.reduce((a,b)=>a+b,0);
+        // The range timer freezes on the last hit or timeout, while age
+        // keeps ticking during the fade. Exclude that fade from this split.
+        const spent=rack.limit-rack.time;
+        p.sections.push({score:p.splits[station],time:Math.round(spent*100),
+          elapsed:Math.round((p.time-rack.age+spent)*100),total:p.points});
+        if(station<2){p.stage=station+2;p.stageTime=1.8;emit('level',p);}
+      }
       return;
     }
     if(c.night&&I.shoot&&!p.cool){
@@ -1442,20 +1617,35 @@ body.touch{background:#031630}
     p.x+=p.vx*dt;
     if(Math.abs(p.x)>12.15){p.x=Math.sign(p.x)*12.15;p.vx=0;p.v*=Math.exp(-dt*.72);}
     p.d+=p.v*dt;
+    if(c.endless){
+      if(Math.floor(p.d/c.length)!==Math.floor(prev/c.length)){
+        p.next=0;p.hitIds.clear();
+      }
+      if(Math.floor(p.d/500)!==Math.floor(prev/500)){
+        p.milestoneTime=1.8;emit('level',p);
+      }
+    }
     if(I.jump&&p.y===0&&!p.stun){p.vy=7.6;emit('jump',p);}
     if(p.y>0||p.vy>0){
       p.vy-=17*dt;p.y+=p.vy*dt;
       if(p.y<=0){p.y=p.vy=0;emit('land',p);}
     }
+    const tileBase=c.endless?Math.floor(p.d/c.length)*c.length:0;
+    const crossing=c.mode==='race'&&p.stage<levelStarts.length&&p.d>=levelStarts[p.stage];
     for(const q of c.rows){
-      if(q.d<=prev||q.d>p.d)continue;
+      const d=tileBase+q.d;
+      if(d>p.d)break;
+      if(d<=prev)continue;
+      // Process penalties on the correct side of an arch, even if a long
+      // frame crosses both a split boundary and the next gate.
+      if(crossing)passLevels(p,prev,dt,d,emit);
       const offset=Math.abs(p.x-rowX(q,p));
       if(q.type==='station'){
         p.d=q.d;p.next++;p.v=p.vx=p.lean=p.tuck=p.y=p.vy=p.boost=p.noteTime=0;
         RangeGame.start(p,q.id);emit('count',p);return;
       }
       if(q.type==='gate'||q.type==='lantern'){
-        const limit=c.night?[4.6,3.6,2.9,2.2][l]:p.gate;
+        const limit=c.night?[4.6,3.6,2.9,2.2][l]:gateAt(p,d);
         p.next++;
         if(offset<=limit){
           p.hits++;p.chain++;p.longest=Math.max(p.longest,p.chain);p.hitIds.add(q.id);
@@ -1465,7 +1655,11 @@ body.touch{background:#031630}
             p.flares=Math.min(3,p.flares+1);
             p.gap=Math.min(36,p.gap+(full?2.8:1.1));
             note(full?'Flares full':'+1 flare','gate');
-          }else note(p.chain%3===0?'Triple boost!':'Clean gate','gate');
+          }else{
+            const triple=p.chain%3===0, value=100*(stageAt(d)+(triple?1:0));
+            p.points+=value;p.splits[stageAt(d)-1]+=value;
+            note('+'+value+(triple?'  Triple boost!':'  Gate'),'gate');
+          }
         }else{
           p.chain=0;p.missed++;
           if(!c.night){p.penalty+=2;note('Missed  +2s','miss','bad');}
@@ -1485,26 +1679,29 @@ body.touch{background:#031630}
         note('Air boost!','jump');
       }
     }
+    if(crossing)passLevels(p,prev,dt,p.d,emit);
     if(c.night){
-      // Tucking alone cannot beat Snowy. Cruise spends a flare automatically
-      // in danger, so a beginner can focus on steering the first time out.
-      const pressure=[1.31,1.55,2.11,2.8][l]+.34*(p.d/c.length);
+      // Keep the original first stretch, then let Snowy gain ground faster.
+      const tiles=p.d/c.length;
+      const pressure=[1.31,1.55,2.11,2.8][l]+.34*Math.min(1,tiles)+1.05*Math.max(0,tiles-1);
       p.gap=clamp(p.gap-dt*(pressure+Math.max(-.25,(26-p.v)*.055)),0,36);
       if(!l&&p.gap<6&&p.flares&&!p.cool)flare();
       if(p.gap<10&&!p.taunt){emit('laugh',p);p.taunt=5;}
       if(p.gap<=0){p.caught=true;p.ended=true;emit('catch',p);}
     }
-    if(p.d>=c.length&&!p.ended){
-      p.time-=(p.d-c.length)/p.v;p.d=c.length;p.ended=true;emit('finish',p);
+    if(!c.endless&&p.d>=c.length&&!p.ended){
+      p.time=crossingTime(p,prev,dt,c.length);
+      if(c.mode==='race')raceSplit(p,c.length,p.time);
+      p.d=c.length;p.ended=true;emit('finish',p);
     }
   }
   function compare(a,b){
-    if(a.caught!==b.caught)return a.caught?1:-1;
-    if(a.caught)return Math.round(b.d)-Math.round(a.d);
-    if(a.c.targets&&a.hits!==b.hits)return b.hits-a.hits;
-    return Math.round((a.time+a.penalty)*100)-Math.round((b.time+b.penalty)*100);
+    return score(b)-score(a)||(a.c.night?0:adjusted(a)-adjusted(b));
   }
-  window.Run={course,racer,step,rowX,compare,clamp,levels,assists,gates,parTimes,lengths};
+  function trialCompare(a,b){
+    return a.c.mode==='race'?adjusted(a)-adjusted(b)||score(b)-score(a):compare(a,b);
+  }
+  window.Run={course,racer,step,rowX,rowDistance,rowsAhead,nextMark,gateAt,score,timeBonus,adjusted,compare,trialCompare,clamp,levels,assists,gates,parTimes,lengths};
 })();
 
 </script>
@@ -2923,8 +3120,9 @@ window.fallbackView = function fallbackView(canvas,c) {
   if(night)trees.push(snag(11),snag(34));
 
   function skier(p,t) {
-    const suit=p.index?'#0cc6bd':'#f83036', shade=p.index?'#167492':'#af1b43',
-          stripe=p.index?'#cd94ff':'#ffca24', light=p.index?'#80ffeb':'#ff8b65',
+    const seat=p.seat??p.index;
+    const suit=seat?'#0cc6bd':'#f83036', shade=seat?'#167492':'#af1b43',
+          stripe=seat?'#cd94ff':'#ffca24', light=seat?'#80ffeb':'#ff8b65',
           l=p.lean, bend=p.tuck*.22 + Math.min(1,p.y*.35)*.16,
           wobble=p.stun>0?.07*Math.sin(29*t):0, hip=-.72+bend*.6;
     g.save();g.lineCap=g.lineJoin='round';
@@ -3106,7 +3304,7 @@ window.fallbackView = function fallbackView(canvas,c) {
 
   function furniture(q,p,t,projection) {
     if(q.type==='gate') {
-      const col=q.blue?blue:red,w=p.gate, l=projection(-w),r=projection(w);
+      const col=q.blue?blue:red,w=Run.gateAt(p,q.d), l=projection(-w),r=projection(w);
       stroke(col,.07,l.x,l.y,r.x,r.y);
       for(const s of [-1,1]) {
         const base=s<0?l:r;
@@ -3121,6 +3319,14 @@ window.fallbackView = function fallbackView(canvas,c) {
         stroke(white,.106,.24,-1.91,.57,-1.94,.94,-2.52,1.2,-2.2,1.39,-2.35,1.63,-1.98,1.92,-1.93);
         g.restore();
       }
+    } else if(q.type==='level') {
+      for(const s of [-1,1]){
+        rect(navy,s*13.55-.37,-6.4,.74,6.4);
+        rect(gold,s*13.55-.45,-2.1,.9,2.1);
+        for(const y of [2.8,3.4])rect(white,s*13.55-.39,-y-.145,.78,.29);
+      }
+      rect(white,-14,-9.97,28,.13);
+      g.drawImage(q.face,-14,-9.85,28,3.5);
     } else if(q.type==='station') {
       station(q);
     } else if(q.type==='lantern') {
@@ -3163,10 +3369,7 @@ window.fallbackView = function fallbackView(canvas,c) {
 
   let W,H,F;
   const route=c.path||((d,x=0)=>({x,z:-d,yaw:0}));
-  const signs=[];
-  for(const b of c.bends||[])for(const f of [.24,.44,.64]){
-    signs.push({d:b.start+(b.end-b.start)*f,x:-12.95*b.dir,dir:b.dir});
-  }
+  const scenery=View.scenery(c);
   // Closer samples avoid angular joins at the tips of the skis. The far
   // section length grows with depth as its projection occupies fewer pixels.
   const stations=[-4,-3,-2,-1,0,1,2.3,4,6,8,10,13,16,19,22,25,29,33,37,41,45,50,55,60,65,70,76,82,88,95,102,109,116,124,132,140,150,160,172,185];
@@ -3243,10 +3446,12 @@ window.fallbackView = function fallbackView(canvas,c) {
         if(k%2===0)queue.push({d,x:sign*13.28,post:true});
       }
     }
-    for(const q of c.rows)if(q.d-p.d<farEdge&&q.d-p.d> -1.8&&
-      !(q.type==='lantern'&&p.hitIds.has(q.id)))queue.push({d:q.d-p.d,x:Run.rowX(q,p),q});
-    for(const sign of signs)if(sign.d-p.d<farEdge&&sign.d-p.d> -1.8)
-      queue.push({d:sign.d-p.d,x:sign.x,dir:sign.dir});
+    for(const q of scenery){
+      const d=Run.rowDistance(p,q)-p.d;
+      if(d<=-1.8||d>=farEdge)continue;
+      if(q.type==='lantern'&&d<=0&&p.hitIds.has(q.id))continue;
+      queue.push({d,x:Run.rowX(q,p),q,dir:q.dir});
+    }
     if(other&&other.d>p.d+.85&&other.d-p.d<130&&!other.caught)queue.push({d:other.d-p.d,x:other.x,other});
     for(const o of queue)o.projected=project(section(o.d),o.x);
     queue.sort((a,b)=>b.projected.depth-a.projected.depth);
@@ -3300,7 +3505,7 @@ window.fallbackView = function fallbackView(canvas,c) {
             const a=project(section(o.d+dd),o.x+dx);
             return {x:(a.x-x)/r,y:(a.y-y-h*a.r)/r,r:a.r/r};
           };
-          if(['log','station','finish'].includes(o.q.type)){
+          if(['log','station','finish','level'].includes(o.q.type)){
             const half=o.q.type==='log'?2:13.6,l=local(-half),b=local(half);
             g.transform((b.x-l.x)/(2*half),(b.y-l.y)/(2*half),0,1,0,0);
           }
@@ -3392,33 +3597,47 @@ window.fallbackView = function fallbackView(canvas,c) {
   const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   const PI = Math.PI, TAU = PI * 2;
   const ink='#061934', cream='#fffced', gold='#ffda42', mint='#69ffe2';
+  // Each level has its own pattern. The heights leave room above the stands
+  // for a full-sized plate even when it swings to the bottom of its track.
   const stages = [
     [.48,.48,.48,.48,.48],
-    [.44,.575,.42,.575,.44],
-    [.55,.405,.49,.405,.55]
+    [.425,.525,.425,.525,.425],
+    [.503,.436,.49,.436,.503]
   ];
   const times = [20, 16, 13, 10];
+  const hitValue = station => 500*(station+1);
+  const sweepBonus=1000;
+  const pointsFormat=new Intl.NumberFormat('en-GB');
+  const digits=n=>pointsFormat.format(n);
+  const size = r => [.074,.065,.056,.049][r.level]*[1,.95,.885][r.station];
+  const radius = r => Math.min(1,r.aspect)*size(r);
   function start(p,station) {
     const level=clamp(p.level ?? p.c?.level ?? 1,0,3);
     const limit=times[level]-station;
-    p.range={station,level, limit, time:limit, age:0, aspect:1.6, x:.5, y:.48,
+    p.points??=0;
+    p.range={station,level,limit,value:hitValue(station),bonus:0,time:limit,age:0,aspect:1.6,x:.5,y:.48,
       hits:0, cool:0, shots:0, fading:0, flash:null, hold:0, dirX:0, dirY:0, fine:false,
       plates:stages[station].map((y,i)=>({i,x:.14+i*.18,y,hit:false,at:0}))};
     p.notice='';p.noteTime=0;
     move(p.range);
   }
-  // Separation remains greater than one plate diameter along X.
+  // Bound the swing of each stand independently. Even two adjacent targets
+  // stopped at opposite extremes have a gap on a narrow split-screen view.
   function move(r) {
-    const s=r.station;
-    const amount=[0,.36,.74,1][r.level]*(.65+.175*s);
+    const s=r.station, l=r.level;
+    const travel=[0,.035,.062,.082][l]+.023*s;
+    const sway=Math.min(.082-size(r),travel*[.17,.29,.38][s]);
+    const speed=1.24+.55*l+.36*s;
     for(const q of r.plates) {
       if(q.hit)continue;
-      const phase=r.age*(1.38+.53*r.level+.21*s)+q.i*1.77;
-      q.x=.14+q.i*.18+.036*amount*Math.sin(phase*.72+s);
-      q.y=stages[s][q.i]+.097*amount*Math.sin(phase);
+      const phase=r.age*speed+q.i*1.77;
+      q.x=.14+q.i*.18+sway*Math.sin(phase*.72+s);
+      // On Expert and Black, the centre target travels outside the starting
+      // reticle. Even with strong assist, the first shot needs some aim.
+      if(q.i===2&&l>=2)q.y=[.33,.613,.328][s]+[.023,.018,.037][s]*Math.sin(phase);
+      else q.y=stages[s][q.i]+travel*Math.sin(phase);
     }
   }
-  const radius = r => Math.min(1,r.aspect)*[.074,.065,.057,.05][r.level]*(1-.042*r.station);
   function assist(p) {return clamp(p.assist ?? 0,0,2);}
   function sight(p) {
     const r=p.range, strength=assist(p);
@@ -3440,7 +3659,7 @@ window.fallbackView = function fallbackView(canvas,c) {
     if(r.fading>0){
       r.fading-=dt;
       if(r.fading<=0) {
-        p.notice=r.hits===5?'Clean sweep!  Boost':r.hits+' / 5  •  Back on piste';
+        p.notice=r.hits===5?'Clean sweep!  Boost':r.hits+' / 5  ·  Back on piste';
         p.noteTime=1.4;p.noteType=r.hits===5?'good':'warn';
         p.boost=Math.max(p.boost||0,r.hits===5?3:r.hits*.32);
         p.range=null;
@@ -3468,6 +3687,8 @@ window.fallbackView = function fallbackView(canvas,c) {
       if(hit) {
         hit.hit=true;hit.at=r.age;
         r.hits++;p.hits++;p.chain++;p.longest=Math.max(p.longest,p.chain);
+        p.points+=r.value;
+        if(r.hits===5){r.bonus=sweepBonus;p.points+=r.bonus;}
         emit('hit',p);
       } else {
         p.chain=0;emit('miss',p);
@@ -3580,8 +3801,8 @@ window.fallbackView = function fallbackView(canvas,c) {
   function draw(g,p,W,H) {
     const r=p.range;if(!r)return;
     const {box,disc,line,shape,text}=art(g);
-    const accent=p.index?mint:gold, dir=p.index?-1:1;
-    const s=Math.min(W/610,H/685), left=.029*W;
+    const seat=p.seat??p.index,accent=seat?mint:gold, dir=seat?-1:1;
+    const s=Math.min(W/610,H/685);
     r.aspect=W/H;
     const rad=radius(r)*H;
     g.save();g.beginPath();g.rect(0,0,W,H);g.clip();
@@ -3662,48 +3883,50 @@ window.fallbackView = function fallbackView(canvas,c) {
     disc(-57,-37,30,ink);disc(-57,-37,25,mitten);
     line(gold,8,-48,-11,67,-47);line(cream,5,-46,-1,68,-37);g.restore();
     // Clear the centre of the top bar for the game's pause affordance.
-    const top=H*.028, panel=H*.095, pw=Math.min(W*.404,293*s);
+    // Portrait split-screen gets taller text with the score panels below the
+    // shared pause button, independently of the scale used for the targets.
+    const compact=W/H<.42, ui=compact?s*1.65:s;
+    const left=compact?.029*W:Math.max(.029*W,36*s);
+    const top=H*(compact?.077:.028),panel=H*(compact?.072:.095);
+    const pw=Math.min(W*(compact?.45:.404),293*s);
     function tag(x,y,w,h,c){
       shape(c,x+7,y,x+w,y,x+w-7,y+h,x,y+h);
     }
     tag(left,top,pw,panel,'#071a35ef');tag(W-left-pw,top,pw,panel,'#071a35ef');
     tag(left,top,52*s,panel,accent);
-    text('P'+(p.index+1),left+26*s,top+panel*.5,26*s,ink,42*s,'center',true);
-    text('RANGE  '+(r.station+1)+' / 3',left+63*s,top+panel*.37,24*s,cream,pw-71*s,'left',true);
-    text('ASSIST  '+['OFF','LIGHT','STRONG'][assist(p)],left+62*s,top+panel*.76,14*s,accent,pw-75*s,'left');
+    text('P'+(seat+1),left+26*s,top+panel*.5,26*ui,ink,42*s,'center',true);
+    text('LEVEL  '+(r.station+1)+' / 3',left+63*s,top+panel*.3,22*ui,cream,pw-71*s,'left',true);
+    text(digits(p.points)+' PTS',left+62*s,top+panel*.715,25*ui,accent,pw-75*s,'left',true);
     const end=W-left,urgent=r.time<=3;
-    text(r.hits+' / 5',end-pw+18*s,top+panel*.45,27*s,mint,pw*.365,'left',true);
-    text(r.time.toFixed(1)+' s',end-17*s,top+panel*.45,29*s,urgent?'#ff8364':cream,pw*.48,'right',true);
+    text(r.hits+' / 5',end-pw+18*s,top+panel*.45,27*ui,mint,pw*.365,'left',true);
+    text(r.time.toFixed(1)+' s',end-17*s,top+panel*.45,29*ui,urgent?'#ff8364':cream,pw*.48,'right',true);
     box(end-pw+12*s,top+panel-12*s,pw-28*s,5*s,'#394e69');
     box(end-pw+12*s,top+panel-12*s,(pw-28*s)*r.time/r.limit,5*s,urgent?'#ff6b58':gold);
     const device=window.Input?.label?.(p.index)||'Keyboard', pad=device.includes('Pad'),arrow=device==='Arrows';
     const shoot=arrow?'R SHIFT':'SPACE / CLICK';
     const move=arrow?'ARROWS':'WASD / MOUSE';
-    const guideW=Math.min(W*(pad ? .79 : .68),(pad ? 632 : 535)*s), guideX=(W-guideW)*.5,guideY=H*.874;
-    tag(guideX,guideY,guideW,52*s,'#04142ff0');
+    const guideW=Math.min(W*(compact?.92:pad?.79:.68),(pad ? 632 : 535)*ui), guideX=(W-guideW)*.5,guideY=H*.874;
+    tag(guideX,guideY,guideW,52*ui,'#04142ff0');
     if(pad){
       const hints=['STICK   AIM','L2 / LT   FINE','R2 / RT   THROW'];
       for(let j=0;j<3;j++){
         const cx=guideX+guideW*(j+.5)/3;
-        if(j)box(guideX+guideW*j/3,guideY+12*s,2,28*s,'#68869e');
-        text(hints[j],cx,guideY+26*s,17*s,j===2?accent:j===1&&r.fine?mint:cream,guideW*.30);
+        if(j)box(guideX+guideW*j/3,guideY+12*ui,2,28*ui,'#68869e');
+        text(hints[j],cx,guideY+26*ui,18*ui,j===2?accent:j===1&&r.fine?mint:cream,guideW*.30);
       }
     }else if(window.TouchSki?.enabled){
-      text('TAP THE TARGETS',W*.5,guideY+26*s,21*s,gold,guideW*.93,'center',true);
+      text('TAP THE TARGETS',W*.5,guideY+26*ui,21*ui,gold,guideW*.93,'center',true);
     }else{
-      text(move+'   AIM',guideX+guideW*.27,guideY+26*s,17*s,cream,guideW*.465);
-      box(guideX+guideW*.533,guideY+12*s,2,28*s,'#68869e');
-      text(shoot+'   THROW',guideX+guideW*.76,guideY+26*s,17*s,accent,guideW*.4);
+      text(move+'   AIM',guideX+guideW*.27,guideY+26*ui,18*ui,cream,guideW*.465);
+      box(guideX+guideW*.533,guideY+12*ui,2,28*ui,'#68869e');
+      text(shoot+'   THROW',guideX+guideW*.76,guideY+26*ui,18*ui,accent,guideW*.4);
     }
     if(!r.fading){
-      let msg='';
-      if(elapsed<.54)msg=flash.hit?'HIT!':'TRY AGAIN';
-      else if(!r.shots)msg='HIT ALL FIVE TARGETS';
-      if(msg){
-        const w=(msg.length>10?265:165)*s;
-        tag((W-w)*.5,H*.194,w,39*s,elapsed<.54?(flash.hit?mint:'#ff917c'):gold);
-        text(msg,W*.5,H*.194+19*s,21*s,ink,w-16,'center',true);
-      }
+      const recent=elapsed<.54;
+      const msg=recent?(flash.hit?'+'+digits(r.value)+' PTS':'TRY AGAIN'):digits(r.value)+' PER HIT';
+      const w=(recent?180:215)*ui, y=H*(compact?.17:.155);
+      tag((W-w)*.5,y,w,39*ui,recent?(flash.hit?mint:'#ff917c'):gold);
+      text(msg,W*.5,y+19*ui,22*ui,ink,w-16,'center',true);
       // Four high-contrast arms never hide the actual centre.
       g.save();g.translate(a.x*W,a.y*H);
       for(const [c,w] of [[ink,5],[a.hit?gold:r.fine?mint:cream,2.25]]){
@@ -3716,15 +3939,16 @@ window.fallbackView = function fallbackView(canvas,c) {
       }
       g.restore();
     }else {
-      const w=Math.min(.73*W,392*s), y=.43*H;
-      tag((W-w)*.5,y,w,84*s,'#04142ff2');
-      text(r.hits===5?'CLEAN SWEEP!':'TIME UP',W*.5,y+27*s,34*s,r.hits===5?mint:gold,w-20,'center',true);
-      text(r.hits+' / 5    ·    BACK ON PISTE',W*.5,y+61*s,16*s,cream,w-24);
+      const w=Math.min(.86*W,440*ui), y=.43*H;
+      tag((W-w)*.5,y,w,97*ui,'#04142ff2');
+      text(r.bonus?'CLEAN SWEEP!':'TIME UP',W*.5,y+30*ui,34*ui,r.bonus?mint:gold,w-20,'center',true);
+      const score=r.hits+' × '+digits(r.value)+(r.bonus?'   + '+digits(r.bonus)+' BONUS':'   ·   '+digits(r.hits*r.value)+' PTS');
+      text(score,W*.5,y+69*ui,21*ui,cream,w-24);
       g.globalAlpha=Math.max(0,1-r.fading/.26);box(0,0,W,H,cream);
     }
     g.restore();
   }
-  window.RangeGame={start,step,draw,targets,perfectInput,sight,radius};
+  window.RangeGame={start,step,draw,targets,perfectInput,sight,radius,hitValue};
 })();
 
 </script>
@@ -3732,6 +3956,43 @@ window.fallbackView = function fallbackView(canvas,c) {
 (() => {
  const white='#fff9ef', gold='#ffda42', red='#ff7959', teal='#74ffdf', ink='#031631', fade='#021330d9';
  const fmt=t=>{let cs=Math.round(t*100),s=Math.floor(cs/100);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'.'+String(cs%100).padStart(2,'0');};
+ const number=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+ const timer=cs=>fmt(cs/100);
+ const seat=p=>p.seat??p.index;
+
+ // Compare like with like: a personal best belongs to a single section.
+ // In a time trial the second player chases the first player's actual run.
+ function sectionLine(p){
+   const done=p.sections||[], i=done.length;
+   if(p.c.night||i>=3)return '';
+   const target=(p.pace||p.bests)?.sections?.[i];
+   if(!target)return '';
+   const rival=p.pace?'P1':'BEST';
+   const last=done[i-1];
+   if(p.trial&&!p.c.targets&&target.time>0){
+     const current=Run.adjusted(p)-(last?.elapsed||0);
+     return 'L'+(i+1)+'  '+timer(current)+'   ·   '+rival+'  '+timer(target.time);
+   }
+   // The final speed bonus belongs to the whole run, never to a section.
+   const current=p.points+(p.c.targets?0:Math.floor(p.d))-(last?.total||0);
+   return 'L'+(i+1)+'  '+number(current)+'   ·   '+rival+'  '+number(target.score);
+ }
+ function splitDelta(p){
+   const i=(p.sections?.length||0)-1;
+   if(i<0)return '';
+   const previous=(p.pace||p.bests)?.sections?.[i];
+   if(!previous)return '';
+   const current=p.sections[i], against=p.pace?'P1':'BEST';
+   if(p.trial&&!p.c.targets&&previous.time>0){
+     // Only a single recorded run has a meaningful cumulative split time.
+     const lead=p.pace?previous.elapsed-current.elapsed:previous.time-current.time;
+     if(!lead)return 'TIED WITH '+against;
+     return (Math.abs(lead)/100).toFixed(2)+' s '+(lead>0?'AHEAD OF ':'BEHIND ')+against;
+   }
+   const lead=p.pace?current.total-previous.total:current.score-previous.score;
+   if(!lead)return p.pace?'TIED WITH P1':'L'+(i+1)+' BEST MATCHED';
+   return (lead>0?'+':'−')+number(Math.abs(lead))+' PTS VS '+against;
+ }
 
  function keys(index){
    const device=Input.label(index),both=device==='Keys + Pad',pad=device.includes('Pad'),arrows=device==='Arrows';
@@ -3743,7 +4004,7 @@ window.fallbackView = function fallbackView(canvas,c) {
    const warning=text=>[text,gold,ink];
    // The rolling hazard crosses the piste. Predict the collision point rather
    // than steering away from where the ball happens to be now.
-   for(const q of c.rows){
+   for(const q of Run.rowsAhead(p,Math.max(5,p.v)*1.48)){
      const seconds=(q.d-p.d)/Math.max(5,p.v);
      if(seconds<=0||seconds>1.48)continue;
      if(q.type==='boulder'){
@@ -3760,16 +4021,16 @@ window.fallbackView = function fallbackView(canvas,c) {
    if(c.night&&p.gap<12&&p.flares&&!p.cool)
      return warning(p.level===0?'AUTO FLARE AT 6 m':key.device==='Touch'?'TAP FLARE':'FIRE FLARE   '+key.fire);
    if(p.noteTime>0)return [p.notice.toUpperCase(),fade,p.noteType==='bad'?red:p.noteType==='warn'?white:teal];
-   const next=c.checkpoints[p.next], distance=next&&Math.ceil(next.d-p.d);
+   const next=Run.nextMark(p), distance=next&&Math.ceil(next.d-p.d);
    if(next&&c.targets&&distance<=50)return ['RANGE '+(next.id+1)+'   ·   AUTO STOP',fade,gold];
    if(next&&!c.targets&&distance<=62){
-     const tolerance=c.night?[4.6,3.6,2.9,2.2][p.level]:p.gate;
+     const tolerance=c.night?[4.6,3.6,2.9,2.2][p.level]:Run.gateAt(p,next.d);
      if(Math.abs(next.x-p.x)>tolerance-.17){
        const arrow=next.x<p.x?'‹  LEFT':'RIGHT  ›';
        return [arrow+'   '+distance+' m',fade,white];
      }
    }
-   if(c.night&&p.gap<12&&!p.flares)return [next?'FIND A LANTERN':'TUCK TO THE FINISH',fade,gold];
+   if(c.night&&p.gap<12&&!p.flares)return ['FIND A LANTERN',fade,gold];
    if(p.time<3.6)return [c.targets?'RAMPS GIVE A BOOST':c.night?'SKI THROUGH THE LIGHTS':'SKI BETWEEN THE FLAGS',fade,white];
    return null;
  }
@@ -3789,11 +4050,19 @@ window.fallbackView = function fallbackView(canvas,c) {
    function plaque(x,y,width,height,col=fade){g.save();g.translate(x,y);g.transform(1,0,-.11,1,0,0);rect(0,0,width,height,col);g.restore();}
    for(const p of players){
      g.save();g.translate(p.index*W,0);g.beginPath();g.rect(0,0,W,H);g.clip();
+     const c=p.c,accent=seat(p)?'#64ffeb':gold, gap=Run.clamp(p.gap/36,0,1);
+     const line=countdown||p.ended?'':sectionLine(p);
      if(p.range){
        RangeGame.draw(g,p,W,H);
+       // Beneath the mechanical plates and above the input guide. Keep the
+       // targets and the active reticle completely clear of the comparison.
+       if(line&&!p.range.fading&&!countdown){
+         const rw=Math.min(W*.75,362), rh=Math.min(H*.06,40), y=H*.818;
+         plaque((W-rw)*.5+2,y-rh*.5,rw,rh);
+         label(line,W*.5,y,Math.min(rh*.62,24),accent,'center',rw-20,true);
+       }
        g.restore();continue;
      }
-     const c=p.c,accent=p.index?'#64ffeb':gold, gap=Run.clamp(p.gap/36,0,1);
      const key=keys(p.index),elapsed=p.time+p.penalty;
      // Snow drift and rush of ice along the edges.
      const count=c.night?110:32;
@@ -3815,14 +4084,32 @@ window.fallbackView = function fallbackView(canvas,c) {
        g.save();g.globalAlpha=energy*energy;rect(0,0,W,H,pulse);g.restore();
      }
      // Top plates leave the middle seam clear for the shared pause button.
-     const left=split?Math.max(36,H*.038):W*.027,right=W-left;
-     const level=Run.levels[p.level].toUpperCase();
-     plaque(left+7,15,234,51);
-     rect(left+13,23,4,35,accent);
-     label((split?'P'+(p.index+1)+' · ':'')+level,left+26,31,15,accent,'left',101);
-     label(c.night?'LANTERNS':c.targets?'HITS':'GATES',left+26,51,17,white,'left',101);
-     label(p.hits+' / '+c.total,left+222,42,30,white,'right',92,true);
+     const left=split?Math.max(36,H*(phone?.056:.038)):W*.027,right=W-left;
+     const who=split||p.trial?'P'+(seat(p)+1)+' · ':'';
+     const name=who+Run.levels[p.level].toUpperCase();
+     const score=Run.score(p), best=p.bests?.score||p.bestScore||0;
+     const bonus=c.targets?RangeGame.hitValue(p.stage-1):100*p.stage;
+     const banner=c.night?p.milestoneTime:p.stageTime;
+     const compact=W<890;
+     const personal=best>0&&score>best;
+     const cue=!countdown&&!p.ended&&p.time>.83?hint(p,key):null;
+     // Approaching a level arch, tuck guidance under the clock so it
+     // doesn't cover the name of the level, even in portrait.
+     const toLevel=c.levelStarts[p.stage];
+     const framed=cue&&c.mode==='race'&&(toLevel||c.length)-p.d<110;
+     plaque(left+7,14,241,57);
      if(c.night){
+       label(who+'DISTANCE',left+16,29,16,accent,'left',119);
+       label(number(score)+' m',left+15,52,29,white,'left',121,true);
+       if(banner>0&&compact&&!p.ended){
+         plaque(left+147,14,101,57,accent);
+         label('PASSED',left+193,29,15,ink,'center',78);
+         label(number(500*Math.floor(p.d/500))+' m',left+192,52,23,ink,'center',86,true);
+       }else{
+         rect(left+145,22,2,40,'#cbe0fc47');
+         label('LANTERNS',left+193,29,14,white,'center',77);
+         label(number(p.hits),left+193,52,25,accent,'center',78,true);
+       }
        const danger=p.gap<12, gapColour=danger?red:teal;
        if(mirror&&!p.ended){
          const m=View.mirrorSize(w,h,split);
@@ -3830,70 +4117,138 @@ window.fallbackView = function fallbackView(canvas,c) {
          rect(m.x/u,m.y/u+m.h/u-23,m.w/u,23,ink);
          label(danger?'BONSOIR!':'REAR VIEW',(m.x+m.w/2)/u,(m.y+m.h)/u-11,14,danger?red:white,'center');
        }
-       plaque(right-188,15,194,46);
-       label('SNOWY',right-176,37,16,white);
-       label(Math.ceil(p.gap)+' m',right-8,37,26,gapColour,'right',85,true);
-       rect(right-192,57,192,6,ink);rect(right-192,57,192*gap,6,gapColour);
-       plaque(left+3,71,234,34);
-       label('FLARES',left+19,89,16,white);
-       label(p.flares+'/3',left+91,89,22,p.flares?gold:red,'left',48,true);
+       plaque(right-188,14,194,44);
+       label('SNOWY',right-176,35,16,white);
+       label(Math.ceil(p.gap)+' m',right-8,35,26,gapColour,'right',85,true);
+       rect(right-192,53,192,6,ink);rect(right-192,53,192*gap,6,gapColour);
+       plaque(left,75,241,34);
+       label('FLARES',left+14,93,16,white);
+       label(p.flares+'/3',left+88,93,22,p.flares?gold:red,'left',48,true);
        const ready=!!p.flares&&!p.cool&&p.gap<35;
-       plaque(left+141,75,87,26,ready?gold:'#ffffff1f');
-       label(key.fire,left+183,89,15,ready?ink:'#bacce1','center',76);
+       plaque(left+145,79,87,26,ready?gold:'#ffffff1f');
+       label(key.fire,left+187,93,15,ready?ink:'#bacce1','center',76);
      }else{
-       plaque(right-174,15,180,51);
-       label(fmt(elapsed),right-9,42,32,white,'right',150,true);
-       if(p.penalty){plaque(right-113,70,112,28);label('Incl. +'+p.penalty+' s',right-11,85,15,gold,'right');}
+       // Keep level, difficulty and points separate. The left flag changes
+       // with the course while difficulty stays fixed for the whole run.
+       plaque(left+7,14,80,57,accent);
+       label('LEVEL',left+45,29,16,ink,'center',65);
+       label(p.stage+' / 3',left+42,52,25,ink,'center',65,true);
+       label(name,left+96,29,15,accent,'left',138);
+       label(number(score)+' PTS',left+94,53,28,white,'left',140,true);
+       plaque(left,75,241,34);
+       label(c.targets?'HITS':'GATES',left+12,93,16,white,'left',56);
+       label(p.hits+' / '+c.total,left+73,93,21,white,'left',78,true);
+       if(!c.targets||p.next<c.checkpoints.length)
+         label('+'+number(bonus),left+224,93,20,accent,'right',67,true);
+       plaque(right-186,14,192,57);
+       const checkpoint=p.pace?.sections?.[p.stage-1];
+       let clockTitle=c.targets?'TIME':'TARGET  '+fmt(p.par);
+       let over=!c.targets&&elapsed>p.par;
+       if(p.trial&&!c.targets){
+         const target=checkpoint?.elapsed??p.pace?.time??p.bests?.fast;
+         const mark=toLevel?number(toLevel)+' m':'FINISH';
+         clockTitle=p.pace?'P1 '+mark+'  '+timer(target):target?'BEST  '+timer(target):'SET THE TIME';
+         over=target>0&&Run.adjusted(p)>target;
+       }else if(c.targets&&p.pace){
+         clockTitle='P1  '+number(p.pace.score)+' PTS';
+       }
+       label(clockTitle,right-9,29,16,over?red:accent,'right',166);
+       label(fmt(elapsed),right-12,53,29,white,'right',162,true);
        if(c.targets){
-         const next=c.checkpoints[p.next];
+         const next=Run.nextMark(p);
          const status=next?'RANGE '+(next.id+1)+'   ·   '+Math.max(0,Math.ceil(next.d-p.d))+' m':'FINAL DESCENT';
-         plaque(left+3,71,184,32);
-         label(status,left+93,88,18,gold,'center',168);
-       }else if(!split){
-         plaque(left+3,71,210,32);
-         label('TO BEAT',left+18,88,16,white);
-         label(fmt(p.par),left+197,88,21,elapsed>p.par?red:gold,'right',91,true);
+         plaque(right-193,75,192,34);
+         label(status,right-98,93,17,accent,'center',168);
+       }else if(framed){
+         const [message,bg,fg]=cue;
+         plaque(right-217,75,216,34,bg);
+         label(message,right-111,93,19,fg,'center',201,true);
+       }else if(p.penalty){
+         plaque(right-148,75,147,34);
+         label('INCL. +'+p.penalty+' s',right-16,93,17,gold,'right',120);
        }
      }
-     const offset=H-91;
+     if(banner>0&&!countdown&&!p.ended&&!(compact&&c.night)){
+       // On narrow views use the secondary strip. Keep the gate, hazard
+       // and flare warnings clear even on the frame a level changes.
+       const delta=!c.night&&splitDelta(p);
+       const text=c.night?number(500*Math.floor(p.d/500))+' m  ·  KEEP GOING!':
+         delta||('LEVEL '+p.stage+'  ·  +'+number(bonus)+(c.targets?' PER HIT':' PER GATE'));
+       const x=compact?left:W*.5-154,y=compact?75:Math.max(65,H*.1),bw=compact?241:312,bh=compact?34:45;
+       g.save();
+       if(!compact){
+         g.globalAlpha=Run.clamp(banner*5,0,1);
+         g.translate(0,-12*Run.clamp((banner-1.6)*5,0,1));
+       }
+       plaque(x,y,bw,bh,accent);
+       label(text,x+bw*.5-2,y+bh*.51,compact?18:23,ink,'center',bw-18,true);
+       g.restore();
+     }
+     // The chase has no finish line. Its distance tape starts a fresh
+     // 500 m interval at each marker, independent of scenery recycling.
+     const offset=H-91, segment=c.night?500:c.length, base=c.night?Math.floor(p.d/segment)*segment:0;
+     const goal=Math.max(0,Math.ceil((toLevel||c.length)-p.d));
+     const speed=Math.round(p.ended?0:p.v*3.6);
+     function progress(x,y,width,height){
+       const cursor=width*(p.d-base)/segment;
+       rect(x,y,width,height,'#00142bbd');
+       rect(x,y,cursor,height,accent);
+       if(!c.night){
+         const tick=d=>rect(x+width*d/segment-2,y-3,4,height+6,d<=p.d?ink:white);
+         if(c.targets)for(const q of c.checkpoints)tick(q.d);
+         else for(const d of c.levelStarts)if(d)tick(d);
+       }
+       rect(x+cursor-2,y-4,4,height+8,white);
+       if(split){
+         const other=players[1-p.index].d-base;
+         if(other>=0&&other<=segment)rect(x+width*other/segment-3,y+height,6,6,p.index?gold:teal);
+       }
+     }
+     const longGoal=c.night?'NEXT  '+number(base+500)+' m':toLevel?goal+' m to level '+(p.stage+1):goal+' m left';
+     let record=personal?'NEW BEST':best?'BEST  '+number(best)+(c.night?' m':''):'';
+     if(c.night&&p.pace)record=score>p.pace.score?'AHEAD BY '+number(score-p.pace.score)+' m':'P1  '+number(p.pace.score)+' m';
      if(phone){
        const cx=W*.5,py=H*.922;
        const barWidth=Math.min(W*.32,305);
-       plaque(cx-barWidth/2+3,py-27,barWidth,44);
-       label(Math.round(p.ended?0:p.v*3.6)+' km/h  ·  '+Math.max(0,Math.ceil(c.length-p.d))+' m',cx,py-6,21,accent,'center',barWidth-16,true);
-       rect(cx-barWidth/2,py+17,barWidth,6,ink);rect(cx-barWidth/2,py+17,barWidth*p.d/c.length,6,accent);
+       const shortGoal=c.night?(record||longGoal):toLevel?'L'+(p.stage+1)+' in '+goal+' m':goal+' m left';
+       plaque(cx-barWidth/2+3,py-(line?47:27),barWidth,line?64:44);
+       if(line)label(line,cx,py-30,22,accent,'center',barWidth-12,true);
+       label(speed+' km/h  ·  '+shortGoal,cx,py-(line?1:6),line?18:21,line?white:accent,'center',barWidth-16,true);
+       progress(cx-barWidth/2,py+17,barWidth,6);
      }else{
-     plaque(left+7,offset,162,62);
-     label(Math.round(p.ended?0:p.v*3.6)+'',left+20,offset+33,43,white,'left',80,true);
-     label('km/h',left+143,offset+36,18,accent,'right');
-     const bx=left+190,bw=W-2*left-194;
-     rect(bx,offset+40,bw,8,'#00142b91');rect(bx,offset+40,bw*(p.d/c.length),8,accent);
-     if(c.targets)for(const q of c.checkpoints)
-       rect(bx+bw*q.d/c.length-2,offset+37,4,14,q.d<=p.d?ink:white);
-     rect(bx+bw*(p.d/c.length)-3,offset+35,6,18,ink);
-     if(split){
-       const other=players[1-p.index];rect(bx+bw*(other.d/c.length)-3,offset+40,6,13,p.index?gold:teal);
-     }
-     const goal=Math.max(0,Math.ceil(c.length-p.d));
-     plaque(right-123,offset+2,122,30);label(goal+' m left',right-12,offset+17,17,white,'right');
-     if(c.night){
-       plaque(right-265,offset+2,135,30);label(fmt(elapsed),right-198,offset+18,20,white,'center',118,true);
-     }
-     if(p.boost>.2){plaque(left+10,offset-29,100,26,gold);label('BOOST',left+56,offset-16,17,ink,'center');}
-     }
-     if(!countdown&&!p.ended&&p.time>.83){
-       const cue=hint(p,key);
-       if(cue){
-         const [message,bg,fg]=cue;
-         const ww=Math.min(W*.51,Math.max(154,message.length*14+35)),middle=W*(slim&&c.night?.40:.5);
-         plaque(middle-ww*.5+2,H*.222,ww,39,bg);
-         label(message,middle,H*.222+20,20,fg,'center',ww-22,true);
+       plaque(left+7,offset,162,62);
+       label(speed+'',left+20,offset+33,43,white,'left',80,true);
+       label('km/h',left+143,offset+36,18,accent,'right');
+       const bx=left+190,bw=W-2*left-194;
+       progress(bx,offset+40,bw,8);
+       plaque(right-166,offset+2,166,30);
+       label(longGoal,right-85,offset+17,18,white,'center',145);
+       const tape=line||(c.night&&!record?fmt(elapsed):record);
+       if(tape){
+         const tw=Math.min(bw-175,line?265:165);
+         plaque(bx+3,offset+2,tw,30);
+         label(tape,bx+tw*.5,offset+17,18,accent,'center',tw-14,true);
+         const extra=c.night&&record?fmt(elapsed):line&&record?record:'';
+         if(extra&&bw>tw+345){
+           plaque(bx+tw+10,offset+2,157,30);
+           label(extra,bx+tw+87,offset+17,17,white,'center',140,true);
+         }
        }
+       if(p.boost>.2){plaque(left+10,offset-29,100,26,gold);label('BOOST',left+56,offset-16,17,ink,'center');}
+     }
+     if(cue&&!framed){
+       const [message,bg,fg]=cue;
+       const ww=Math.min(W*.51,Math.max(154,message.length*14+35)),middle=W*(slim&&c.night?.40:.5);
+       plaque(middle-ww*.5+2,H*.222,ww,39,bg);
+       label(message,middle,H*.222+20,20,fg,'center',ww-22,true);
      }
      if(p.ended){
        rect(0,0,W,H,'#06152d55');
-       const toastY=(p.caught?.172:.394)*H;plaque(.5*W-163,toastY,340,80);
-       label(p.caught?'SNOWY GOT YOU!':'FINISH!',W*.5,toastY+41,43,accent,'center',310,true);
+       const toastY=p.caught?Math.max(119,H*.172):H*.38;
+       plaque(.5*W-163,toastY,340,93);
+       label(p.caught?'SNOWY GOT YOU!':'FINISH!',W*.5,toastY+25,26,accent,'center',310,true);
+       const result=p.trial&&c.mode==='race'?fmt(elapsed):number(score)+(c.night?' m':' PTS');
+       label(result,W*.5,toastY+64,42,white,'center',310,true);
      }
      g.restore();
    }
@@ -3916,9 +4271,16 @@ window.fallbackView = function fallbackView(canvas,c) {
       g.save();g.shadowColor='#020c22bb';g.shadowBlur=14;g.shadowOffsetY=6;
       label(msg,mid,H*.41,118,countdown?white:gold,'center',250,true);g.restore();
       if(countdown&&players.every(p=>p.time===0)){
-        const [title,help]=c.night?['Collect lanterns for flares','Fire to push Snowy back. Dodge the snowballs.']:
-          c.targets?['3 stops, 5 targets each','Aim and throw before time runs out.']:
-          ['Ski between the flags','Each missed gate adds 2 seconds.'];
+        let [title,help]=c.night?['Every metre counts','Collect lanterns for flares to push Snowy back.']:
+          c.targets?['3 levels, 5 targets each','Hits earn 500, 1,000 then 1,500 points.']:
+          ['Level up every 500 m','Gates earn 100, 200 then 300 points. Miss one, add 2 s.'];
+        const lead=players[0];
+        if(lead.trial){
+          const rival=lead.pace;
+          const target=rival?(c.mode==='race'?timer(rival.time):number(rival.score)+(c.night?' m':' pts')):'';
+          title='Player '+(seat(lead)+1)+'  ·  '+(rival?'Beat '+target:c.mode==='race'?'Set the time':c.night?'Set the distance':'Set the score');
+          if(c.mode==='race')help='Fastest time wins. Each missed gate adds 2 seconds.';
+        }
         const y=H*.69;
         plaque(mid-239,y,485,62);
         label(title,mid,y+19,23,gold,'center',450,true);
@@ -3978,6 +4340,34 @@ window.fallbackView = function fallbackView(canvas,c) {
      ctx.putImageData(img,0,0);
    }
    return sky;
+ }
+ // The light and full renderers share the same signs. Keep these decorative
+ // rows out of the gates, obstacles and scoring logic.
+ function scenery(c){
+   const rows=c.rows.slice();
+   for(const {start,end,dir} of c.bends){
+     for(const f of [.24,.44,.64])rows.push({type:'chevron',d:start+(end-start)*f,x:-12.95*dir,dir});
+   }
+   if(c.mode==='race')c.levelStarts.slice(1).forEach((d,i)=>{
+     const face=document.createElement('canvas');face.width=1024;face.height=128;
+     const g=face.getContext('2d'),navy='#081d40',gold='#ffcf28',white='#fffced';
+     g.fillStyle=navy;g.fillRect(0,0,1024,128);
+     g.fillStyle=gold;g.fillRect(0,121,1024,7);
+     for(const side of [-1,1]){
+       g.save();g.translate(512,0);g.scale(side,1);
+       for(const [j,colour] of [gold,white,i?'#ff5832':'#36dbca'].entries()){
+         const x=328+j*68;
+         g.fillStyle=colour;g.beginPath();g.moveTo(x,0);
+         g.lineTo(x+46,0);g.lineTo(x-8,121);g.lineTo(x-54,121);g.closePath();g.fill();
+       }
+       g.restore();
+     }
+     g.textBaseline='middle';g.font='italic 900 108px Impact, "Arial Black", sans-serif';
+     g.textAlign='center';g.fillStyle=white;g.fillText('LEVEL',460,64,305);
+     g.fillStyle=gold;g.fillText(String(i+2),668,64,88);
+     rows.push({type:'level',d,x:0,face});
+   });
+   return rows;
  }
  // Per-world templates share geometry across all pickups and both viewpoints.
  function furniture(soft){
@@ -4107,6 +4497,23 @@ window.fallbackView = function fallbackView(canvas,c) {
      });
    }
    return q=>{
+     if(q.type==='level'){
+       // The fastest line can run just inside a fence. Place both supports
+       // beyond the playable snow and leave room for a jump under the arch.
+       const arch=new T.Group();arch.name='level';
+       model(arch,({block})=>{
+         block(0,8.1,0,28,3.5,.48,navy);
+         block(0,9.89,0,28.06,.12,.55,white);
+         for(const s of [-1,1]){
+           block(s*13.55,3.2,0,.74,6.4,.72,navy);
+           block(s*13.55,1.05,0,.9,2.1,.91,gold);
+           for(const y of [2.8,3.4])block(s*13.55,y,0,.78,.29,.76,white);
+         }
+       });
+       const face=new T.Mesh(new T.PlaneGeometry(28,3.5),new T.MeshBasicMaterial({map:new T.CanvasTexture(q.face)}));
+       face.position.set(0,8.1,.255);arch.add(face);
+       return arch;
+     }
      if(q.type==='chevron'){
        if(!library.has('chevron')){
          const sign=new T.Group();
@@ -4153,13 +4560,11 @@ window.fallbackView = function fallbackView(canvas,c) {
      m.rotation.x=-Math.PI/2;m.position.y=.025;scene.add(m);return m;
    }
    const make=furniture(soft);
-   const signs=c.bends.flatMap(({start,end,dir})=>[.24,.44,.64].map(f=>
-     ({type:'chevron',d:start+(end-start)*f,x:-12.95*dir,dir})));
    function place(obj,line,y,flat=false){
      obj.position.set(line.x,y,line.z);
      obj.rotation.set(flat?-Math.PI/2:0,line.yaw,0,'YXZ');
    }
-   const rows=c.rows.concat(signs).map(q=>{
+   const rows=scenery(c).map(q=>{
       const mesh=make(q);
       const line=c.path(q.d,q.x);
       place(mesh,line,0);scene.add(mesh);
@@ -4167,7 +4572,7 @@ window.fallbackView = function fallbackView(canvas,c) {
       if(q.type==='log'||q.type==='boulder'){
         base=q.type==='log'?shadow(6,1.6):shadow(4.83,3.9);place(base,line,.017,true);
       }
-      return {mesh,q,base};
+      return {mesh,q,base,placed:q.d};
    });
    const racers=[Characters.skier(0),Characters.skier(1)],feet=[shadow(2,3.5),shadow(2,3.5)];
    const yeti=Characters.snowy(),yetiShadow=shadow(3.6,2.9);
@@ -4185,13 +4590,21 @@ window.fallbackView = function fallbackView(canvas,c) {
      const sn=Math.sin(heading),cs=Math.cos(heading);
      const crop=clamp(aspect*9/16,.51,.83);
      sky.repeat.x=crop;sky.offset.x=(1-crop)*clamp(.5-heading*.77,0,1);
-     for(const {q,mesh,base} of rows){
-       const r=q.d-p.d;
+     // One copy of each object suffices. The visible range is shorter than
+     // half a chase loop. Each split-screen camera places its own occurrence.
+     for(const row of rows){
+       const {q,mesh,base}=row,d=Run.rowDistance(p,q),r=d-p.d;
        mesh.visible=r>(q.type==='station'?-5.5:-.6)&&r<(night?105:167)
-         &&!(q.type==='lantern'&&p.hitIds.has(q.id));
+         &&!(q.type==='lantern'&&r<=0&&p.hitIds.has(q.id));
        if(base)base.visible=mesh.visible;
-       if(q.type==='gate')mesh.scale.x=p.gate/3.6;
        if(!mesh.visible)continue;
+       if(q.type==='gate')mesh.scale.x=Run.gateAt(p,q.d)/3.6;
+       if(row.placed!==d&&q.type!=='boulder'){
+         const line=c.path(d,q.x);
+         place(mesh,line,0);
+         if(base)place(base,line,.017,true);
+         row.placed=d;
+       }
        if(q.type==='lantern'){
          const bob=t*3.65+q.id;
          const lamp=mesh.children[0];
@@ -4201,7 +4614,7 @@ window.fallbackView = function fallbackView(canvas,c) {
        }
        if(q.type==='boulder'){
          const x=Run.rowX(q,p),sign=Run.rowX(q,p,.01)>x?1:-1;
-         const line=c.path(q.d,x);
+         const line=c.path(d,x);
          place(mesh,line,0);place(base,line,.017,true);
          const ball=mesh.children[0];
          ball.position.y=1.7;ball.rotation.z=-x/1.7;
@@ -4209,14 +4622,18 @@ window.fallbackView = function fallbackView(canvas,c) {
        }
      }
      for(let i=0;i<2;i++){
-       const o=players[i],m=racers[i],s=feet[i];
+       // A passed phone still uses the first viewport and input device.
+       const o=players[i],m=racers[players.length===1&&p.seat===1?1-i:i],s=feet[i];
        const local=i===p.index;
        // During the common start or close passes, suppress the overlapping rival.
        m.visible=s.visible=!!o&&(local||(!o.caught&&o.d-p.d<115&&o.d-p.d>-.3&&
          (Math.abs(o.x-p.x)>1.35||o.d-p.d>3.4)));
        if(!m.visible)continue;
        let height=o.y;
-       for(const q of c.rows) if(q.type==='ramp'&&q.d>o.d&&q.d-o.d<4.5&&Math.abs(o.x-q.x)<2.35)height=Math.max(height,.95*(1-(q.d-o.d)/4.5));
+       for(const q of c.rows)if(q.type==='ramp'&&Math.abs(o.x-q.x)<2.35){
+         const ahead=Run.rowDistance(o,q)-o.d;
+         if(ahead>0&&ahead<4.5)height=Math.max(height,.95*(1-ahead/4.5));
+       }
        const line=local?at:c.path(o.d,o.x);
        m.position.set(line.x,height+.04,line.z);
        m.rotation.set(o.stun*.24,line.yaw-o.lean*.19,-o.stun*.24*Math.sin(t*19),'YXZ');
@@ -4316,7 +4733,88 @@ window.fallbackView = function fallbackView(canvas,c) {
    };
    return active;
  }
- window.View={world,start,mirrorSize,sky:skyCanvas};
+ window.View={world,start,mirrorSize,sky:skyCanvas,scenery};
+})();
+
+</script>
+<script>
+// Course records on this device. All times are stored as integer hundredths.
+// A split's fastest time and highest score may come from different runs.
+(() => {
+  'use strict';
+  const session=new Map();
+  let temporary=false;
+  function key(mode,level,assist,split,who){
+    // Keep the old solo key. A simultaneous downhill race has a fixed 65 s
+    // par for both players, so its speed bonuses need a separate table.
+    return 'snowy.1.v4.'+mode+'.'+level+(mode==='targets'?'.'+assist:'')+
+      (mode==='race'&&split?'.split':'')+(who?'.p'+who:'');
+  }
+  function load(k){
+    let raw=session.get(k);
+    if(!temporary||raw===undefined){
+      try{raw=localStorage.getItem(k)??raw;}catch{temporary=true;}
+    }
+    try{return JSON.parse(raw||'null');}catch{return null;}
+  }
+  function save(k,v){
+    const raw=JSON.stringify(v);
+    session.set(k,raw);
+    try{localStorage.setItem(k,raw);}catch{temporary=true;}
+  }
+  const valid=x=>Number.isSafeInteger(x)&&x>=0;
+  const player=x=>x===2?2:1;
+  function fields(v){
+    if(!v||!valid(v.score)||!valid(v.time))return null;
+    const fast=valid(v.fast)&&v.fast>0?v.fast:v.time;
+    return {score:v.score,time:v.time,holder:player(v.holder),fast,fastHolder:player(v.fastHolder??v.holder)};
+  }
+  function read(mode,level,assist,split=false,who=0){
+    const value=load(key(mode,level,assist,split,who));
+    const best=fields(value);
+    const sections=[0,1,2].map(i=>fields(value?.sections?.[i]));
+    if(!best&&!sections.some(Boolean))return null;
+    return {...(best||{score:0,time:0,fast:0}),sections:sections.map(s=>s?{...s,scoreTime:s.time,time:s.fast}:null)};
+  }
+  function attach(p,split){
+    p.recordKeys=[0,p.seat+1].map(who=>key(p.c.mode,p.level,p.assist,split,who));
+    p.bests=read(p.c.mode,p.level,p.assist,split);
+    p.bestScore=p.bests?.score||0;
+    p.savedCount=0;p.recorded=false;p.sectionRecords=[];
+  }
+  function merge(old,score,time,seat,race,chase){
+    const high=score>0&&(!old||score>old.score||(score===old.score&&!chase&&time<old.time));
+    const quick=race&&time>0&&(!old?.fast||time<old.fast);
+    const next=high?{score,time,holder:seat}:old?{...old}:null;
+    if(next&&race){
+      next.fast=quick?time:old.fast;
+      next.fastHolder=quick?seat:old.fastHolder;
+    }
+    return {high,quick,next};
+  }
+  function update(p){
+    if(p.recorded||(!p.ended&&p.savedCount===p.sections.length))return;
+    const race=p.c.mode==='race',seat=p.seat+1;
+    p.recordKeys.forEach((k,j)=>{
+      const old=load(k),sections=[0,1,2].map(i=>fields(old?.sections?.[i]));
+      let total=fields(old),changed=false;
+      for(let i=p.savedCount;i<p.sections.length;i++){
+        const section=p.sections[i];
+        const {high,quick,next}=merge(sections[i],section.score,section.time,seat,race,false);
+        if(!j)p.sectionRecords[i]={high,quick};
+        if(high||quick){sections[i]=next;changed=true;}
+      }
+      if(p.ended){
+        const {high,quick,next}=merge(total,Run.score(p),Run.adjusted(p),seat,race,p.c.night);
+        if(!j){p.newScore=high;p.newTime=quick;}
+        if(high||quick){total=next;changed=true;}
+      }
+      if(changed)save(k,{...total,sections});
+    });
+    p.savedCount=p.sections.length;
+    p.recorded=p.ended;
+  }
+  window.SkiRecords={read,attach,update,get temporary(){return temporary;}};
 })();
 
 </script>
@@ -4397,23 +4895,31 @@ window.fallbackView = function fallbackView(canvas,c) {
     case 'home':return `<div class="home">${location}<div class="choices">
       ${mobile()?pick('quick','play','Quick ski'):''}${pick('solo','solo',mobile()?'Choose event':'Single player')}${pick('duo','duo','Two players')}${pick('help','pad','Controls')}
       </div></div>${motionNote(s)}${strip(s,true)}`;
-    case 'events':return `<div class="inner">${location}<h1>Pick a run</h1><div class="choices">
-      ${pick('race','race','Downhill dash','Slalom · 10 bends, 32 gates and a race against the clock.')}
-      ${pick('targets','targets','Snowball blitz','Biathlon · Ski to three timed shooting ranges.')}
-      ${pick('chase','chase','Escape Snowy','Night chase · Dodge snowballs in the forest.')}
-      </div><div class="settings">${control(s)}
+    case 'events':return `<div class="inner events">${location}<h1>Pick a run</h1>
+      ${s.n===2||s.trial?`<div class="formats" role="group" aria-label="Two players">
+        <button data-id="split" aria-pressed="${!s.trial}">${glyph('duo')}Split screen</button>
+        <button data-id="trial" aria-pressed="${s.trial}">${glyph('retry')}Time trial</button>
+      </div><div class="hint format-hint">${s.trial?'Take turns on one device. Player 1 sets the target.':'Play together on two halves of the screen.'}</div>`:''}
+      <div class="choices">
+      ${pick('race','race','Downhill dash',s.trial?'Race the clock · Beat the first skier’s time across 3 splits.':'3 levels · Tighter gates every 500 m. Keep your streak.')}
+      ${pick('targets','targets','Snowball blitz','3 levels · Moving targets worth up to 1,500 points each.')}
+      ${pick('chase','chase','Escape Snowy','Endless chase · How far can you get before he catches you?')}
+      </div><div class="settings"><button class="toggle" data-id="records">${glyph('mountain')} Records</button>${control(s)}
       <button class="link" data-id="help">Controls</button></div>
-      <div class="hint">${s.n===2?'Split screen':'Single player'} &nbsp; / &nbsp; ${route(s)}</div></div>${strip(s)}`;
+      <div class="hint">${s.trial?'Time trial':s.n===2?'Split screen':'Single player'} &nbsp; / &nbsp; ${route(s)}</div></div>${strip(s)}`;
     case 'setup':return setup(s);
+    case 'records':return records(s);
+    case 'handoff':return handoff(s);
     case 'help':if(mobile()&&!Input.pads())return `<div class="inner touch-intro">${location}<h1>Touch controls</h1>
      <p><b>Solo tilt</b> is on by default. Allow motion when you start, then hold steady for the countdown. Lower the left or right edge to turn.</p>
      <p><b>Tilt sensitivity</b> · Tap + for smaller movements or − for gentler turns. Adjust it before a run or while paused. Tap Tilt on to switch to the thumb pad.</p>
      <p><b>Tip forward</b> to tuck. Lift the top edge to brake. Pause and resume to set a new centre.</p>
      <p><b>Steer</b> with your left thumb on the round pad. Slide up to tuck and go faster, down to slow down.</p>
      <p><b>Jump</b> over logs with your right thumb. Take yellow ramps for a boost.</p>
-     <p><b>Snowball Blitz</b> stops at each range. Tap the targets to throw.</p>
-     <p><b>Escape Snowy</b> by collecting lanterns. Tap Flare to push him back.</p>
-     <p><b>Two players</b> works best sideways. Each skier has their own controls.</p></div>${strip(s)}`;
+     <p><b>Downhill Dash</b> gets tighter every 500 m. Three gates in a row earn a boost and 100 extra points.</p>
+     <p><b>Snowball Blitz</b> stops at each range. Tap the targets to throw. Clear all five for 1,000 extra points.</p>
+     <p><b>Escape Snowy</b> for as many metres as you can. Collect lanterns and tap Flare to push him back.</p>
+     <p><b>Two players</b> lets you share a split screen or choose Time trial and take turns using the full screen. Hold still during each countdown to centre tilt.</p></div>${strip(s)}`;
     case 'help':return `<div class="inner pad-help">${location}<h1>Controls</h1>
        <table class="legend"><thead><tr><th></th><th>Keyboard &amp; mouse</th><th>Controller</th></tr></thead>
        <tbody>
@@ -4436,59 +4942,117 @@ window.fallbackView = function fallbackView(canvas,c) {
       <table class="legend"><tbody>${['Cross / A · bottom','Circle / B · right','Square / X · left'].map((v,i)=>'<tr><td class="yellow">'+(i<s.bindings.length?'Done':i===s.bindings.length?'Press':'Next')+'</td><td>'+v+'</td><td>'+['Jump &amp; select','Back','Throw / flare'][i]+'</td></tr>').join('')}</tbody></table>
       <p class="help yellow">${s.calNote||'Use Esc to cancel.'}</p>
       <div class="settings"><button class="toggle" data-id="cancel">Cancel</button><button class="toggle" data-id="default">Restore defaults</button></div></div>`;
-    case 'pause':return `<div class="sheet">${location}<h1>Paused</h1><div class="hint">${s.reason?s.reason+'<br>':''}${tilting(s)?'Hold still as you resume to re-centre.':route(s)+' · Changing difficulty restarts the run.'}</div>
-       <div class="choices">${pick('resume','play','Resume')}${pick('restart','retry','Restart run')}${pick('setup','retry','Change difficulty')}${pick('events','race','Pick another run')}${pick('home','exit','Main menu')}</div>
+    case 'pause':return `<div class="sheet">${location}<h1>${s.trial?'P'+(s.seat+1)+' · ':''}Paused</h1><div class="hint">${s.reason?s.reason+'<br>':''}${tilting(s)?'Hold still as you resume to re-centre.':route(s)+' · Changing difficulty restarts the run.'}</div>
+       <div class="choices">${pick('resume','play','Resume')}${pick('restart','retry',s.trial?'Retry this turn':'Restart run')}${pick('setup','retry',s.trial?'New match':'Change difficulty')}${pick('events','race','Pick another run')}${pick('home','exit','Main menu')}</div>
        <div class="settings">${tiltButton(s)}${control(s)}${rumble(s)}<button class="toggle" data-id="sound">${glyph(s.muted?'muted':'sound')} Sound ${s.muted?'off':'on'}</button></div>${motionNote(s)}</div>`;
     case 'result':return results(s);
     default:return '';
    }
  }
  const events={race:'Downhill dash',targets:'Snowball blitz',chase:'Escape Snowy'};
+ const points=(value,mode)=>value.toLocaleString('en-GB')+(mode==='chase'?' m':' pts');
+ function progression(mode){
+   if(mode==='chase')return '';
+   return '<div class="progression">'+[0,1,2].map(i=>{
+     const value=mode==='race'?100*(i+1):RangeGame.hitValue(i);
+     return `<div><span>Level ${i+1}</span><b>${value.toLocaleString('en-GB')} ${mode==='race'?'per gate':'per hit'}</b></div>`;
+   }).join('')+'</div>';
+ }
  function setting(id,label,val){
    return `<button class="setting" data-id="${id}"><i data-prev="1">‹</i><span>${label}</span><strong>${val}</strong><i>›</i></button>`;
  }
  function setup(s){
    const mode=s.mode;
    const intro={
-     race:'Lean into the bends. Each missed gate adds 2 seconds. '+(s.n===2?'Fastest adjusted time wins.':'Beat the target time.'),
-     targets:hasPad(s)?'Aim with either stick. Hold L2 / LT for fine aim. Release R2 / RT after skiing, then squeeze it to throw.':'Aim with movement keys and press Space to throw, or point and click. Hit five targets per stop.',
-     chase:'Collect lanterns. Fire a flare to push Snowy back. Dodge rolling snowballs and jump the logs.'
+     race:'Earn a point per metre. Gates narrow every 500 m. Every three in a row earns a boost and 100 extra points.',
+     targets:(hasPad(s)?'Aim with either stick. Hold L2 / LT for fine aim. Release R2 / RT after skiing, then squeeze to throw.':mobile()?'Tap to hit the targets before time runs out.':'Aim with the movement keys and press Space, or point and click.')+' Hit all five for a 1,000-point bonus.',
+     chase:'Your score is the distance you ski before Snowy catches you. Grab lanterns to refill your flares and keep him back.'
    };
+   if(s.trial){
+     if(mode==='race')intro.race='Take turns on the same course. Fastest time wins, including a 2 second penalty per missed gate. Points break a tie.';
+     if(mode==='targets')intro.targets='Take turns at all three ranges. Most points wins. Time breaks a tie. Clear five targets for 1,000 extra points.';
+     if(mode==='chase')intro.chase='Take turns escaping Snowy. Ski further than the first player to win. Collect lanterns for flares.';
+   }
    const racers=Array.from({length:s.n},(_,i)=>{
      const l=s.levels[i],a=s.assists[i],seconds=[20,16,13,10][l];
-     const rules=mode==='race'?`${Run.gates[l]*2} m gates · ${s.n===1?'Target '+Run.parTimes[l]+' seconds':'Same top speed for both skiers'}`:
-       mode==='targets'?`${l?'Moving':'Still'} targets · ${seconds}, ${seconds-1} and ${seconds-2} seconds`:
+     const rules=mode==='race'?`+20 pts per second under ${s.n===1?Run.parTimes[l]:Run.parTimes[1]} s · Miss a gate, add 2 s`:
+       mode==='targets'?`${l?'Moving targets':'Moving from level 2'} · ${seconds}, ${seconds-1} and ${seconds-2} seconds`:
        ['Big head start · Flares fire automatically in danger','30 m head start · Fire flares manually','25 m head start · Faster pursuit','21 m head start · Snowy closes fastest'][l];
      const use=tilting(s)?'Tilt':mobile()&&!Input.label(i).includes('Pad')?'Touch':Input.label(i),button=use==='Arrows'?'/':use.startsWith('Pad')?'Square / X':use.includes('Pad')?'F or Square / X':'F or click';
      const key=mode==='race'?'':use.includes('Pad')?(mode==='targets'?'Throw · R2 / RT':'Flare · Square / X'):mobile()?(mode==='chase'?'Tap Flare':'Tap targets'):mode==='chase'?'Fire · '+button:'Throw · '+(use==='Arrows'?'Right Shift':'Space');
      return `<div class="skier-option" style="--p:${i?'#75f2eb':'#ffda55'}">
-        <div class="skier-name">${s.n===1?'Solo':'Player '+(i+1)} &nbsp; / &nbsp; ${use} <span style="float:right">${key}</span></div>
+        <div class="skier-name">${s.trial?'Both players':s.n===1?'Solo':'Player '+(i+1)} &nbsp; / &nbsp; ${use} <span style="float:right">${key}</span></div>
         <div class="settings">${setting('level'+i,'Difficulty',Run.levels[l])}${mode==='targets'?setting('assist'+i,'Aim assist',Run.assists[a]):''}</div>
-        <div class="hint">${rules}</div>
+        <div class="hint">${rules}${s.n===1&&s.best?.score?' <b class="yellow"> · Best '+(s.trial&&mode==='race'?clock(s.best.fast):points(s.best.score,mode))+'</b>':''}</div>
      </div>`;
    }).join('');
-   return `<div class="inner setup">${location}<h1>${events[mode]}</h1><div class="help">${mobile()&&!hasPad(s)?({race:'Lean into the bends. Ski between the flags to avoid a 2 second penalty.',targets:'Tap each target to throw. Hit five at each stop.',chase:'Dodge the snowballs. Collect lanterns and tap Flare to push Snowy back.'})[mode]:intro[mode]}</div>
+   return `<div class="inner setup">${location}<h1>${events[mode]}</h1><div class="help">${intro[mode]}</div>
+      ${progression(mode)}
       ${racers}
-      <div class="choices">${pick('start','play','Start run')}</div>
-      <div class="settings">${tiltButton(s)}${control(s)}<button class="link" data-id="help">Controls</button></div>
+      <div class="choices">${pick('start','play',s.trial?'Start player 1':'Start run')}</div>
+      <div class="settings">${tiltButton(s)}${control(s)}<button class="link" data-id="records">Records</button><button class="link" data-id="help">Controls</button></div>
       ${motionNote(s)||`<div class="hint">${hasPad(s)?'Left stick to steer · Cross / A to jump':mobile()?'Drag the left pad to steer. Tap Jump to clear logs.':!Input.pads()&&s.layout==='pad'?'No controller detected. Press a controller button to connect.':'Use ↑ ↓ to choose a setting and ← → to change it.'}</div>`}
       </div>${strip(s)}`;
  }
+ const clock=cs=>Hud.fmt(cs/100);
+ const by=(id,show=true)=>show&&id?`<i class="owner p${id}">P${id}</i>`:'';
+ function records(s){
+    const b=s.board,r=b.best,race=b.mode==='race',night=b.mode==='chase',both=!b.who;
+    const row=(v,i)=>{
+      const label=i<0?(night?'Longest escape':'Full run'):race?['0–500 m','500–1,000 m','1,000–1,500 m'][i]:'Range '+(i+1);
+      return `<tr><th>${label}</th><td>${v?.score?points(v.score,b.mode)+by(v.holder,both):'·'}</td>
+        ${night?'':`<td>${!v?.score?'·':race?clock(v.fast)+by(v.fastHolder,both):clock(v.time)}</td>`}</tr>`;
+    };
+    const note=night?'Each whole metre counts.':race?'Scores and fastest times can come from different runs. Split times include missed gates.':'Range times show how long you took to earn that score. The full run includes skiing.';
+    return `<div class="inner records">${location}<h1>Records</h1>
+      <div class="filters">
+        ${setting('filtermode','Event',events[b.mode])}
+        ${setting('filterwho','Show',['All skiers','Player 1','Player 2'][b.who])}
+        ${setting('filterlevel','Difficulty',Run.levels[b.level])}
+        ${race?setting('filtersplit','Format',b.split?'Split screen':'Solo / trial'):night?'':setting('filterassist','Aim assist',Run.assists[b.assist])}
+      </div>
+      <table class="scoreboard"><thead><tr><th>${race?'Section':night?'Challenge':'Stage'}</th><th>${night?'Distance':'High score'}</th>${night?'':'<th>'+(race?'Fastest':'Time')+'</th>'}</tr></thead>
+       <tbody>${night?'':[0,1,2].map(i=>row(r?.sections[i],i)).join('')}${row(r,-1)}</tbody>
+      </table>
+      <div class="help">${r?note:'No records for these settings yet. Complete '+(night?'a chase':'a level')+' to set the first one.'}</div>
+      <div class="hint">${SkiRecords.temporary?'Storage unavailable. Records last until you close this page.':'Saved on this device. Solo runs count as Player 1.'}</div>
+      </div>${strip(s)}`;
+ }
+ function handoff(s){
+    const p=s.first,mode=p.c.mode,race=mode==='race';
+    const target=race?clock(Run.adjusted(p)):points(Run.score(p),mode);
+    const note=race?'Beat the time, including penalties. Points break a tie.':p.c.night?'Ski further before Snowy catches you.':'Beat the score. The faster skier wins a tie.';
+    return `<div class="sheet results handoff"><div class="place">${events[mode]} · Time trial</div>
+      <h1>Player 2, ready?</h1><div class="ranks"><div><span class="place">Player 1 · ${Run.levels[p.level]}</span>
+      <strong>${target}</strong><small>${note}</small>
+      ${p.c.night?'':'<div class="progression">'+p.sections.map((x,i)=>'<div><span>'+(race?'Split ':'Range ')+(i+1)+'</span><b>'+(race?clock(x.time):points(x.score,mode))+'</b></div>').join('')+'</div>'}
+      </div></div><div class="hint">${tilting(s)?'Pass the phone. Hold it steady during the countdown.':'Pass the controls. The clock starts after the countdown.'}</div>
+      <div class="choices">${pick('nextPlayer','play','Start player 2')}${pick('events','race','Pick another run')}${pick('home','exit','Main menu')}</div></div>`;
+ }
  function results(s){
-    const [a,b]=s.players,c=a.c;
-    const rank=b?Run.compare(a,b):0;
-    const title=b?(rank?'Player '+(rank<0?'1':'2')+' wins':'Dead heat'):a.caught?'Snowy got you!':c.night?'You escaped!':c.targets?(a.hits===c.total?'Perfect aim!':'Run complete'):(a.time+a.penalty<=a.par?'Target beaten!':'Finish!');
-    const data=s.players.map(p=>`<div>
-      <span class="place" style="color:${p.index?'#76f9ff':'#ffd543'}">${b?'Player '+(p.index+1):p.caught?'Distance':c.targets?'Targets':'Finish time'} · ${Run.levels[p.level]}</span>
-      <strong>${p.caught?Math.round(p.d)+' m':c.targets?p.hits+' / '+c.total:Hud.fmt(p.time+p.penalty)}</strong>
-      <small>${c.targets?Hud.fmt(p.time)+' · '+p.shots+' throws':c.night?p.hits+' lanterns · '+p.fired+' flares':p.hits+' / '+c.total+' gates · +'+p.penalty+' s'}</small>
-      <small>${c.targets?'Aim assist · '+Run.assists[p.assist]:c.night?(p.caught?'Caught':Math.ceil(p.gap)+' m clear'):b?p.longest+' gates in a row':'Target '+Hud.fmt(p.par)}</small>
+    const players=s.trial?[s.first,s.players[0]]:s.players;
+    const [a,b]=players,c=a.c,timed=s.trial&&c.mode==='race';
+    const rank=b?(s.trial?Run.trialCompare:Run.compare)(a,b):0;
+    const title=b?(rank?'Player '+(rank<0?'1':'2')+' wins':'Dead heat'):c.night?'Snowy got you!':c.targets?(a.hits===c.total?'All 15 down!':'Blitz complete'):(a.hits===c.total?'All 32 gates!':'Descent complete');
+    const data=players.map((p,i)=>`<div>
+      <span class="place" style="color:${i?'#76f9ff':'#ffd543'}">${b?'Player '+(i+1):c.night?'Distance':'Score'} · ${Run.levels[p.level]}</span>
+      <strong>${timed?clock(Run.adjusted(p)):points(Run.score(p),c.mode)}</strong>
+      <small>${c.targets?p.hits+'/15 hits · '+p.shots+' throws':c.night?p.hits+' lanterns · '+p.fired+' flares':p.hits+'/32 gates · +'+p.penalty+' s'} · ${timed?points(Run.score(p),c.mode):clock(Run.adjusted(p))}</small>
+      ${c.night?'':`<div class="progression">${p.sections.map((x,j)=>{
+        const other=b?players[1-i].sections[j]:null;
+        const better=other?(timed?x.time<other.time:x.score>other.score):p.sectionRecords[j]?.high;
+        const fast=!b&&!c.targets&&p.sectionRecords[j]?.quick;
+        return `<div><span>${b?'L':'Level '}${j+1}</span><b class="${better?'yellow':''}">${timed?clock(x.time):b?x.score.toLocaleString('en-GB'):points(x.score,c.mode)}</b>
+          ${b?'':`<small class="${fast?'yellow':''}">${clock(x.time)}</small>`}</div>`;
+      }).join('')}</div>`}
     </div>`).join('');
-    const score=s.best?`<div class="hint">${s.isRecord?'<span class="yellow">New personal best</span>':'Personal best'} &nbsp; ${c.targets?s.best.hits+' hits · ':''}${Hud.fmt(s.best.time)}</div>`:'';
-    const note=a.caught&&!b?'“Bonsoir… fancy another go?”':b&&a.caught&&b.caught?'Both caught. Furthest down the mountain wins.':'';
-    return `<div class="sheet"><div class="place">${events[c.mode]} · ${c.length} m</div>
-      <h1>${title}</h1><div class="ranks">${data}</div>${note?'<div class="hint">'+note+'</div>':score}
-      <div class="choices">${pick('restart','retry',b?'Rematch':'Try again')}${pick('setup','mountain','Change difficulty')}${pick('events','race','Pick another run')}${pick('home','exit','Main menu')}</div></div>`;
+    const best=s.best?.score?`${s.isRecord?'<span class="yellow">New personal best</span>':'Best'} · ${points(s.best.score,c.mode)}${c.mode==='race'?' · Fastest '+clock(s.best.fast):''}`:'';
+    const note=b?(c.night?'Both caught. The longest escape wins.':timed?'Fastest adjusted time wins. Points break a tie.':'Highest score wins. Time breaks a tie.'):best;
+    const detail=!b&&c.mode==='race'?'Speed bonus +'+Run.timeBonus(a)+' · ':'';
+    return `<div class="sheet results finish-sheet"><div class="place">${events[c.mode]} · ${s.trial?'Time trial':c.night?'Endless chase':'3 levels'}</div>
+      <h1>${title}</h1><div class="ranks">${data}</div>
+      <div class="hint">${detail}${note}${SkiRecords.temporary?' · Session only':''}</div>
+      <div class="choices">${pick('restart','retry',b?'Rematch':'Try again')}${pick('records','mountain','Records')}${pick('setup','retry','Change difficulty')}${pick('events','race','Pick another run')}${pick('home','exit','Main menu')}</div></div>`;
  }
  window.Menu={screen,glyph};
 })();
@@ -4511,7 +5075,8 @@ window.fallbackView = function fallbackView(canvas,c) {
    if(Number.isInteger(saved)&&saved>=1&&saved<=5)SkiTilt.setSensitivity(saved);
  }
  const layouts=['auto','keyboard','pad'];
- const s={page:'home',n:1,mode:'race',levels:phone?[0,0]:[2,0],assists:phone?[2,2]:[1,2],layout:'auto',muted:get('muted',false)===true,players:[],reason:'',best:null,isRecord:false};
+ const s={page:'home',n:1,mode:'race',levels:phone?[0,0]:[2,0],assists:phone?[2,2]:[1,2],layout:'auto',muted:get('muted',false)===true,players:[],reason:'',best:null,isRecord:false,
+   trial:false,seat:0,first:null,board:null};
  for(const [key,max] of [['levels',3],['assists',2]]){
    const saved=get(key,null);
    if(Array.isArray(saved)&&saved.length===2&&saved.every(n=>Number.isInteger(n)&&n>=0&&n<=max))s[key]=saved;
@@ -4533,7 +5098,7 @@ window.fallbackView = function fallbackView(canvas,c) {
      if(el.width!==W)el.width=W;
      if(el.height!==H)el.height=H;
    }
-   if(view&&['pause','result'].includes(s.page))drawRun();
+   if(view&&['pause','result','handoff'].includes(s.page))drawRun();
  }
  window.addEventListener('resize',resize);
  if(phone&&window.ResizeObserver)new ResizeObserver(resize).observe(root);
@@ -4553,10 +5118,11 @@ window.fallbackView = function fallbackView(canvas,c) {
     const next=(index+items.length)%items.length;
     if(focus!==next&&play)fx('move');focus=next;
     items.forEach((b,i)=>b.classList.toggle('active',i===focus));
+    if(phone&&play)items[focus]?.scrollIntoView?.({block:'nearest',inline:'nearest'});
  }
  function setPage(name,selected=0){
     const lastPage=s.page;s.page=name;
-    const inGame=['play','pause','result'].includes(name);
+    const inGame=['play','pause','result','handoff'].includes(name);
     const running=name==='play';
     TouchSki.clear();
     if(running&&motionInUse()&&SkiTilt.enabled)SkiTilt.start();
@@ -4572,6 +5138,11 @@ window.fallbackView = function fallbackView(canvas,c) {
     Input.setPlaying(running&&countdown<=0);
     Input.clear();
     if(!inGame)audio.mode('menu');
+    if(name==='setup')s.best=SkiRecords.read(s.mode,s.levels[0],s.assists[0],s.n===2);
+    if(name==='records'){
+      const b=s.board;
+      b.best=SkiRecords.read(b.mode,b.level,b.assist,b.split,b.who);
+    }
     panel.innerHTML=Menu.screen(s);
     items=[...panel.querySelectorAll('button[data-id]')];
     const idx=typeof selected==='string'?items.findIndex(b=>b.dataset.id===selected):selected;
@@ -4582,15 +5153,26 @@ window.fallbackView = function fallbackView(canvas,c) {
     put('device',s.layout);
     Input.configure(s.n,s.layout);setPage(s.page,'device');
  }
- function record(){
-    s.best=null;s.isRecord=false;
-    if(s.n!==1)return;
-    const p=s.players[0],key='v3.'+s.mode+'.'+p.level+(p.c.targets?'.'+p.assist:'');
-    const prev=get(key,null), val={hits:p.hits,time:p.time+p.penalty};
-    s.best=prev;
-    if(!p.caught&&(!prev||(s.mode==='targets'&&val.hits!==prev.hits?val.hits>prev.hits:val.time<prev.time))){
-       s.best=val;s.isRecord=true;put(key,val);
+ function format(n,trial=false){
+    s.trial=trial;s.n=n;s.seat=0;s.first=null;
+    Input.configure(n,s.layout);
+ }
+ function complete(){
+    const p=s.players[0];
+    s.isRecord=p.newScore;
+    s.best=SkiRecords.read(p.c.mode,p.level,p.assist,s.n===2);
+    audio.mode('result');
+    if(s.trial&&s.seat===0){
+      s.first=p;
+      setPage('handoff','nextPlayer');
+    }else{
+      if(s.players.some(x=>!x.caught))fx('win');
+      setPage('result');
     }
+ }
+ function showRecords(){
+    s.board={from:s.page,mode:s.mode,level:s.levels[0],assist:s.assists[0],split:s.n===2,who:0};
+    setPage('records');
  }
  let pendingStart=null;
  function withSoloTilt(go){
@@ -4608,10 +5190,10 @@ window.fallbackView = function fallbackView(canvas,c) {
       if(s.page===origin)go();
     });
  }
- function begin(mode){
-    withSoloTilt(()=>launch(mode));
+ function begin(mode,seat=0){
+    withSoloTilt(()=>launch(mode,seat));
  }
- function launch(mode){
+ function launch(mode,seat){
     if(loading)return;loading=true;
     load.hidden=false;s.mode=mode;
     const thisTicket=++ticket;
@@ -4619,7 +5201,18 @@ window.fallbackView = function fallbackView(canvas,c) {
       if(thisTicket!==ticket)return;
       try{
         const c=Run.course(mode);
+        s.seat=seat;
+        if(!seat)s.first=null;
         s.players=Array.from({length:s.n},(_,i)=>Run.racer(i,c,s.levels[i],s.assists[i]));
+        for(const p of s.players){
+          p.trial=s.trial;p.seat=s.trial?seat:p.index;
+          if(s.n===2&&mode==='race')p.par=Run.parTimes[1];
+          SkiRecords.attach(p,s.n===2);
+          if(s.trial&&seat===1){
+            const a=s.first;
+            p.pace={score:Run.score(a),time:Run.adjusted(a),sections:a.sections};
+          }
+        }
         s.reason='';t=0;countdown=3;endWait=0;
         Input.configure(s.n,s.layout);
         view=View.start(game,c);
@@ -4651,14 +5244,24 @@ window.fallbackView = function fallbackView(canvas,c) {
     if(s.page==='help')setPage(returnPage,'help');
     else if(s.page==='pause')resume();
     else if(s.page==='setup')setPage('events',s.mode);
-    else if(s.page==='events')setPage('home',s.n===2?'duo':'solo');
-    else if(s.page==='result')setPage('events',s.mode);
+    else if(s.page==='events')setPage('home',s.n===2||s.trial?'duo':'solo');
+    else if(s.page==='records')setPage(s.board.from,'records');
+    else if(s.page==='result'||s.page==='handoff')setPage('events',s.mode);
     else if(s.page==='play')pause();
  }
  function action(key,dir=1){
     if(loading||(pendingStart&&key!=='tilt'))return;
     audio.unlock();
     if(key!=='sound')fx('select');
+    if(s.page==='records'&&key.startsWith('filter')){
+      const b=s.board,field=key.slice(6),count={level:4,assist:3,who:3};
+      if(field==='split')b.split=!b.split;
+      else if(field==='mode'){
+        const modes=['race','targets','chase'];
+        b.mode=modes[(modes.indexOf(b.mode)+dir+3)%3];
+      }else if(count[field])b[field]=(b[field]+dir+count[field])%count[field];
+      setPage('records',key);return;
+    }
     if(/^(level|assist)[01]$/.test(key)){
       const slot=Number(key.slice(-1)),name=key.startsWith('level')?'levels':'assists';
       const size=name==='levels'?4:3;
@@ -4681,9 +5284,12 @@ window.fallbackView = function fallbackView(canvas,c) {
        setPage(s.page,key);
        break;
      }
-     case 'quick':s.n=1;Input.configure(1,s.layout);begin('race');break;
+     case 'quick':format(1);begin('race');break;
      case 'solo':case 'duo':
-      s.n=key==='solo'?1:2;Input.configure(s.n,s.layout);setPage('events',s.mode);break;
+      format(key==='solo'?1:2);setPage('events',s.mode);break;
+     case 'trial':case 'split':
+      format(key==='split'?2:1,key==='trial');setPage('events',s.mode);break;
+     case 'records':showRecords();break;
      case 'home':setPage('home');break;
      case 'help':s.calNote='';returnPage=s.page;setPage('help','back');break;
      case 'map0':case 'map1':
@@ -4695,7 +5301,9 @@ window.fallbackView = function fallbackView(canvas,c) {
      case 'rumble':
        Input.setRumble(!Input.rumbleEnabled());setPage(s.page,key);break;
      case 'setup':setPage('setup','start');break;
-     case 'start':case 'restart':begin(s.mode);break;
+     case 'start':begin(s.mode);break;
+     case 'restart':begin(s.mode,s.trial&&s.page==='pause'?s.seat:0);break;
+     case 'nextPlayer':if(s.trial&&s.page==='handoff'&&s.first)begin(s.mode,1);break;
      case 'race':case 'chase':case 'targets':s.mode=key;setPage('setup','start');break;
      case 'back':back();break;
      case 'resume':resume();break;
@@ -4737,7 +5345,7 @@ window.fallbackView = function fallbackView(canvas,c) {
       if(key==='left'||key==='right'){
         const dir=key==='left'?-1:1;
         if(id==='sensitivityUp'||id==='sensitivityDown')action(dir>0?'sensitivityUp':'sensitivityDown');
-        else if(id==='device'||/^(level|assist)/.test(id))action(id,dir);else select(focus+dir,true);
+        else if(id==='device'||/^(level|assist|filter)/.test(id))action(id,dir);else select(focus+dir,true);
       }else if(key==='up'||key==='down')select(focus+(key==='down'?1:-1),true);
     }
  }
@@ -4758,7 +5366,8 @@ window.fallbackView = function fallbackView(canvas,c) {
     }
  });
  function drawRun(){
-   if(!s.players.every(p=>p.range))view.draw(s.players,t);
+    if(!s.players.length)return;
+    if(!s.players.every(p=>p.range))view.draw(s.players,t);
    Hud.draw(ctx,s.players,countdown,t,view.mirror);
  }
  function tick(dt,tilt){
@@ -4787,14 +5396,13 @@ window.fallbackView = function fallbackView(canvas,c) {
           if(atRange!==!!p.range){input.aimX=input.aimY=input.steer=input.tuck=input.brake=0;input.pointer=null;}
           input.jump=input.shoot=false;
         }
+        SkiRecords.update(p);
       }
       const live=s.players.filter(p=>!p.ended);
       if(!live.length){
         endWait+=dt;
         if(endWait>1.6){
-          record();audio.mode('result');
-          if(s.players.some(p=>!p.caught))fx('win');
-          setPage('result');return;
+          complete();return;
         }
       }
       audio.update(Math.max(0,...live.map(p=>p.v/32)),Math.max(0,...live.map(p=>Math.abs(p.lean))),
