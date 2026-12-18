@@ -30,7 +30,8 @@ function langLook(key) {                                    // a phrase's line, 
   return langBare(key);
 }
 function T_(phrase, ...values) { return typeof phrase === 'string' ? langFill(langLook(phrase), values) : phrase; }
-function TN_(n, one, many, ...values) { return langFill(langLook(n === 1 || (n === 0 && langCode === 'fr') ? one : many), [Number.isInteger(n) ? n : langNum(n), ...values]); }   // French counts none as one
+const langPlural = (n, one, many) => (n === 1 || (n === 0 && langCode === 'fr') ? one : many);   // French counts none as one
+function TN_(n, one, many, ...values) { return langFill(langLook(langPlural(n, one, many)), [Number.isInteger(n) ? n : langNum(n), ...values]); }
 const langLocale = () => ({ fr:'fr-FR', es:'es-ES', it:'it-IT', ja:'ja-JP' }[langCode] || 'en-GB');
 const langNum = n => n.toLocaleString(langLocale());
 function sideName(t) {

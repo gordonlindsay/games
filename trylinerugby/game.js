@@ -32,7 +32,8 @@ function langLook(key) {                                    // a phrase's line, 
   return langBare(key);
 }
 function T_(phrase, ...values) { return typeof phrase === 'string' ? langFill(langLook(phrase), values) : phrase; }
-function TN_(n, one, many, ...values) { return langFill(langLook(n === 1 || (n === 0 && langCode === 'fr') ? one : many), [Number.isInteger(n) ? n : langNum(n), ...values]); }   // French counts none as one
+const langPlural = (n, one, many) => (n === 1 || (n === 0 && langCode === 'fr') ? one : many);   // French counts none as one
+function TN_(n, one, many, ...values) { return langFill(langLook(langPlural(n, one, many)), [Number.isInteger(n) ? n : langNum(n), ...values]); }
 const langLocale = () => ({ fr:'fr-FR', es:'es-ES', it:'it-IT', ja:'ja-JP' }[langCode] || 'en-GB');
 const langNum = n => n.toLocaleString(langLocale());
 function sideName(t) {
@@ -2031,7 +2032,6 @@ LANG_WORDS.fr = {
   "Your first match report will appear here. Milestones stay for your whole career.":"Ton premier compte rendu de match apparaîtra ici. Les grands moments restent toute ta carrière.",
   "Remove bookmark":"Ne plus garder",
   "Keep this story":"Garder cet article",
-  "Switch article language":"Changer la langue de l’article",
   "Golden try":"Essai en or",
   "Into the lead":"Devant au score",
   "Scores level":"Égalité",
@@ -4012,7 +4012,6 @@ LANG_WORDS.es = {
   "Your first match report will appear here. Milestones stay for your whole career.":"Aquí aparecerá la crónica de tu primer partido. Los hitos quedan durante toda tu carrera.",
   "Remove bookmark":"Quitar de guardadas",
   "Keep this story":"Guardar esta noticia",
-  "Switch article language":"Cambiar el idioma del artículo",
   "Golden try":"Try de oro",
   "Into the lead":"Toma la delantera",
   "Scores level":"Iguala el marcador",
@@ -5993,7 +5992,6 @@ LANG_WORDS.it = {
   "Your first match report will appear here. Milestones stay for your whole career.":"Qui comparirà la cronaca della tua prima partita. Le tappe importanti restano per tutta la carriera.",
   "Remove bookmark":"Togli dai salvati",
   "Keep this story":"Salva l’articolo",
-  "Switch article language":"Cambia la lingua dell’articolo",
   "Golden try":"Meta d’oro",
   "Into the lead":"Sorpasso",
   "Scores level":"Pareggio",
@@ -7974,7 +7972,6 @@ LANG_WORDS.ja = {
   "Your first match report will appear here. Milestones stay for your whole career.":"最初の試合の記事が、ここに出ます。節目の記録は、キャリアの最後まで残ります。",
   "Remove bookmark":"保存を解除",
   "Keep this story":"この記事を保存",
-  "Switch article language":"記事の言語を切りかえ",
   "Golden try":"ゴールデントライ",
   "Into the lead":"勝ち越し",
   "Scores level":"同点",
@@ -16116,33 +16113,42 @@ function careerPress(cr,f){
   const names=[f.teams[f.user].name,f.teams[f.home===f.user?f.away:f.home].name];
   const [us,them]=M.score;
   const type=mediaLevel(cr);
-  const score=names[0]+' '+us+'–'+them+' '+names[1];
+  const score=pressCat(pressSide(names[0]),' '+us+'–'+them+' ',pressSide(names[1]));
   const pts=p=>5*p.tries+2*p.goals+p.tackles;
   const rows=Object.values(M.pressStats||{}).sort((a,b)=>pts(b)-pts(a));
   const top=rows[0],clear=top && pts(top)>=(rows[1]?pts(rows[1])+1:1);
   const mine=clear && !top.team && top.n===cr.num;
-  const who=clear?(mine&&cr.name?cr.name:names[top.team]+' No. '+top.n):'';
-  const stats=clear?[[top.tries,'try','tries'],[top.goals,'goal','goals'],[top.tackles,'tackle','tackles']]
-    .filter(([n])=>n).map(([n,s,p])=>n+' '+(n===1?s:p)).join(', '):'';
-  const margin=Math.abs(us-them),winner=names[us>them?0:1];
-  const result=!margin?'Honours even':margin<=2?winner+' edge it by '+margin:winner+' win by '+margin;
-  const title=!clear?result:type==='paper'?who+' named player of the match':type==='social'?'Player of the match · '+who:'The panel’s pick · '+who;
-  const detail=clear?top.tries>=3?'A hat-trick tells its own story.':top.tackles>top.tries*5?'It was the work in defence that stood out.':top.tries?'It was the finishing that caught my eye.':'It was the kicking that caught my eye.':'';
-  const actions=clear?[top.tries&&('scored '+top.tries+(top.tries===1?' try':' tries')),top.goals&&('kicked '+top.goals+(top.goals===1?' goal':' goals')),top.tackles&&('made '+top.tackles+(top.tackles===1?' tackle':' tackles'))].filter(Boolean):[];
-  const last=actions.pop();
-  const sentence=(actions.length?actions.join(', ')+' and ':'')+last;
-  const copy=type==='tv'?(clear?'“'+detail+'”':'“'+result+'. I couldn’t split the players today.”'):
-    type==='social'?(clear?stats+' · '+(mine?'One for the scrapbook.':'That’s our pick.'):result+' · No outright player of the match'):
-    (clear?who+' '+sentence+'. '+(margin===0?'Neither side could find a winner.':margin<=2?'Just '+(margin===1?'one point':'two points')+' separated the sides at the final whistle.':winner+' finished '+margin+' points clear.'):'No individual award was made.');
-  const report={type,score,title,copy,byline:'Year '+cr.year+' · Match '+cr.totals.matches+' · '+(clear?result:'Full time'),stats:type==='tv'||type==='county'||type==='social'?stats:''};
+  const who=clear?(mine&&cr.name?cr.name:pressLine(K_('{0} No. {1}##a side’s player, by shirt number'),pressSide(names[top.team]),top.n)):'';
+  const stats=clear?pressList([top.tries&&pressCount(top.tries,K_('{0} try'),K_('{0} tries')),top.goals&&pressCount(top.goals,K_('{0} goal'),K_('{0} goals')),
+    top.tackles&&pressCount(top.tackles,K_('{0} tackle'),K_('{0} tackles'))].filter(Boolean)):'';
+  const margin=Math.abs(us-them),winner=pressSide(names[us>them?0:1]);
+  const result=!margin?pressLine(K_('Honours even')):margin<=2?pressLine(K_('{0} edge it by {1}'),winner,margin):pressLine(K_('{0} win by {1}'),winner,margin);
+  const title=!clear?result:type==='paper'?pressLine(K_('{0} named player of the match'),who):type==='social'?pressLine(K_('Player of the match · {0}'),who):pressLine(K_('The panel’s pick · {0}'),who);
+  const detail=clear?top.tries>=3?pressLine(K_('“A hat-trick tells its own story.”')):top.tackles>top.tries*5?pressLine(K_('“It was the work in defence that stood out.”')):
+    top.tries?pressLine(K_('“It was the finishing that caught my eye.”')):pressLine(K_('“It was the kicking that caught my eye.”')):'';
+  const actions=clear?[top.tries&&pressCount(top.tries,K_('scored {0} try'),K_('scored {0} tries')),top.goals&&pressCount(top.goals,K_('kicked {0} goal'),K_('kicked {0} goals')),
+    top.tackles&&pressCount(top.tackles,K_('made {0} tackle'),K_('made {0} tackles'))].filter(Boolean):[];
+  const did=actions.length===3?pressLine(K_('{0}, {1} and {2}##three things a player did in a match'),...actions):actions.length===2?pressLine(K_('{0} and {1}##two things a player did in a match'),...actions):actions[0];
+  /* With nobody clear, and for his own award on the social feed, matchStory writes the copy (as it always has: build 11's lines for those
+     were never shown, so they are not kept as phrases) */
+  const copy=!clear?'':type==='tv'?detail:type==='social'?pressLine(K_('{0} · That’s our pick.'),stats):
+    pressAnd(pressLine(K_('{0} {1}.##a player, then what they did in the match'),who,did),margin===0?pressLine(K_('Neither side could find a winner.')):
+      margin===1?pressLine(K_('Just one point separated the sides at the final whistle.')):margin===2?pressLine(K_('Just two points separated the sides at the final whistle.')):
+      pressLine(K_('{0} finished {1} points clear.'),winner,margin));
+  const said=clear?result:pressLine(K_('Full time'));
+  const report={type,byline:'Year '+cr.year+' · Match '+cr.totals.matches+' · '+pressSay(said,true),say:{title,copy,stats:type==='tv'||type==='county'||type==='social'?stats:'',score,result:said}};
   matchStory(cr,report,mine,clear?top:null,margin,us,them,f.teams[f.user],names[1]);
   M.pressNotice=mine?K_('Player of the match'):type==='tv'?K_('Studio verdict'):type==='paper'?K_('Match report'):K_('Match reaction');   // shown with T_ (src/ui-locker.js)
 }
-function pressHTML(a){
-  return (a.press||[]).map(r=>'<article class="press '+r.type+'"><header>'+outlets[r.type]+'</header><small>'+esc(r.byline)+'</small><strong>'+esc(r.title)+'</strong><b>'+esc(r.score)+'</b><div>'+esc(r.copy)+'</div><small>'+esc(r.stats)+'</small></article>').join('');
+function pressHTML(a){                               // the recent cuttings, in the language (pressText)
+  return (a.press||[]).map(r=>{
+    const w=pressText(r);
+    return '<article class="press '+r.type+'"><header>'+esc(pressOutlet(r.type))+'</header><small>'+esc(pressByline(r))+'</small><strong>'+esc(w.title)+'</strong><b>'+esc(w.score)+'</b><div>'+esc(w.copy)+'</div><small>'+esc(w.stats)+'</small></article>';
+  }).join('');
 }
 // Recent coverage rotates after eight stories. Milestones and bookmarks live with the career.
-const outlets={paper:'The Touchline Gazette',county:'County Rugby',social:'@TouchlineDesk',tv:'Touchline TV'};
+const outlets={paper:'The Touchline Gazette',county:K_('County Rugby##the county paper’s masthead'),social:'@TouchlineDesk',tv:'Touchline TV'};
+const pressOutlet=type=>type==='county'?T_(outlets.county):outlets[type];   // the made-up names stay; the county paper's is a description
 function cleanCuttings(items){
   if(!Array.isArray(items))return [];
   return items.filter(v=>v && Object.hasOwn(outlets,v.type)).map(v=>{
@@ -16167,7 +16173,7 @@ function fileStory(cr,report,tag,mark='',slot=0){
   const id=cr.totals.matches+'.'+slot;
   a.book ||= [];
   if([...a.book,...a.press].some(r=>r.id===id))return;
-  const row={...report,id,mark,tag};
+  const row=pressEnglish({...report,id,mark,tag});
   a.press=[row,...a.press].slice(0,8);
   if(mark)a.book.unshift(row);
 }
@@ -16186,21 +16192,21 @@ function mediaLevel(cr){
 }
 function pressEvent(cr,kind,team,side){
   if(!cr.path)return;
-  const player=cr.name||'No. '+cr.num,club=cr.club.name;
+  const player=cr.name||pressLine(K_('No. {0}##shirt'),cr.num),club=pressSide(cr.club.name),named=pressSide(team);
   const events={
-    lead:[1,'Captaincy',player+' takes the armband',club+' have picked a new captain. '+player+' accepted the role after earning the squad’s trust.',mediaLevel(cr)],
-    trophy:[2,'Silverware',team+' lift the trophy',player+' ends the competition with a winner’s medal. A day to remember for '+team+'.',mediaLevel(cr)],
-    call:[3,'Squad call-up',player+' makes the '+team+' squad','“Getting picked is the first step. Now I want to see how '+player+' handles the jump from '+club+' to international rugby.”','tv'],
-    move:[4,'Transfer',player+' signs for '+team,'After '+club+', a new dressing room for '+player+'. Will the new club keep the '+SEVEN[cr.num][0].toLowerCase()+' in the same position?','social']
+    lead:[1,'Captaincy',pressLine(K_('{0} takes the armband'),player),pressLine(K_('{0} have picked a new captain. {1} accepted the role after earning the squad’s trust.'),club,player),mediaLevel(cr)],
+    trophy:[2,'Silverware',pressLine(K_('{0} lift the trophy'),named),pressLine(K_('{0} ends the competition with a winner’s medal. A day to remember for {1}.'),player,named),mediaLevel(cr)],
+    call:[3,'Squad call-up',pressLine(K_('{0} makes the {1} squad'),player,named),pressLine(K_('“Getting picked is the first step. Now I want to see how {0} handles the jump from {1} to international rugby.”'),player,club),'tv'],
+    move:[4,'Transfer',pressLine(K_('{0} signs for {1}'),player,named),pressLine(K_('After {0}, a new dressing room for {1}. Will the new club keep the {2} in the same position?'),club,player,pressLow(pressLine(SEVEN[cr.num][0]))),'social']
   };
   const [slot,mark,title,copy,type]=events[kind];
-  const report={type,title,copy,byline:'Year '+cr.year,score:team||club,stats:''};
+  const report={type,byline:'Year '+cr.year,say:{title,copy,stats:'',score:pressSide(team||cr.club.name)}};
   const subject=side||(kind==='call'?careerNations(careerCat(cr)).find(t=>t.name===team):kind==='move'?null:cr.club);
   pressEdition(cr,report,subject,kind);
   fileStory(cr,report,mark,mark,slot);
 }
 function matchStory(cr,report,mine,top,margin,us,them,side,opponent){
-  const a=cr.path,t=cr.totals,me=cr.name||'No. '+cr.num,d=M.careerDeeds||{};
+  const a=cr.path,t=cr.totals,me=cr.name||pressLine(K_('No. {0}##shirt'),cr.num),d=M.careerDeeds||{},s=report.say;
   const marks=[];
   if(t.matches===1)marks.push('Debut');
   if(cr.phase==='intl'&&!a.caps)marks.push('First cap');
@@ -16210,56 +16216,68 @@ function matchStory(cr,report,mine,top,margin,us,them,side,opponent){
   if([10,25,50,100,200].includes(t.matches))marks.push(t.matches+' matches');
   const tag=marks.includes('First cap')?'First cap':marks.includes('Debut')?'Debut':marks.includes('Player of the match')?(report.type==='county'?'County cup':report.type==='tv'?'International':cr.club.name)+' · Star player':marks[0]||(us===them?'Draw':us>them?'Win':'Defeat');
   if(mine && d.tries>=3){
-    report.title=me+' hits a hat-trick'+(t.matches===1?' on debut':'');
+    s.title=pressLine(t.matches===1?K_('{0} hits a hat-trick on debut'):K_('{0} hits a hat-trick'),me);
   }else if(mine&&cr.phase==='intl'&&!a.caps){
-    report.title=me+' shines on international debut';
-    report.copy=top.tries===1 && top.tackles>=3?'“Everyone will remember the try. For me, it’s those '+top.tackles+' tackles. On your first cap, that takes some doing.”':'“Player of the match on your first cap. '+(top.tackles>=4?'The work without the ball impressed me most.':'That’s quite a way to introduce yourself.')+'”';
+    s.title=pressLine(K_('{0} shines on international debut'),me);
+    s.copy=top.tries===1 && top.tackles>=3?pressLine(K_('“Everyone will remember the try. For me, it’s those {0} tackles. On your first cap, that takes some doing.”'),top.tackles):
+      top.tackles>=4?pressLine(K_('“Player of the match on your first cap. The work without the ball impressed me most.”')):pressLine(K_('“Player of the match on your first cap. That’s quite a way to introduce yourself.”'));
   }else if(mine&&report.type==='county'){
-    report.title=me+' takes the county spotlight';
-    report.copy=(top.tries===1?'A try and '+top.tackles+' '+(top.tackles===1?'tackle':'tackles')+' earned '+me+' the player of the match award. ':'Player of the match with '+report.stats+'. ')+(margin===0?'Neither side could find the winner.':margin<=2?'Just '+(margin===1?'one point':'two points')+' separated the sides at full time.':'');
+    s.title=pressLine(K_('{0} takes the county spotlight'),me);
+    s.copy=pressAnd(top.tries===1?pressCount(top.tackles,K_('A try and {0} tackle earned {1} the player of the match award.'),K_('A try and {0} tackles earned {1} the player of the match award.'),me):pressLine(K_('Player of the match with {0}.'),s.stats),
+      margin===0?pressLine(K_('Neither side could find the winner.')):margin===1?pressLine(K_('Just one point separated the sides at full time.')):margin===2?pressLine(K_('Just two points separated the sides at full time.')):'');
   }else if(!mine && !top){
-    report.copy=margin===0?'The sides finished level. Nobody took the individual award.':'The result was settled on the scoreboard. No individual award was made.';
+    s.copy=margin===0?pressLine(K_('The sides finished level. Nobody took the individual award.')):pressLine(K_('The result was settled on the scoreboard. No individual award was made.'));
   }
   if(mine&&report.type==='social'){
-    if(top.tries===2)report.title='Two tries for '+me+'.';
-    report.copy=top.tries===2&&us>them&&M.tries?.[0]===2?'Both tries, '+top.tackles+' tackles and the player of the match award.':report.stats+'. '+(us>them?'Our pick for player of the match.':us===them?'Honours even at full time.':'A bright spot in defeat.');
-    if(top.tries===2&&top.tackles>=2)report.copy='And '+top.tackles+' tackles for good measure. Our player of the match.';
+    if(top.tries===2)s.title=pressLine(K_('Two tries for {0}.'),me);
+    s.copy=top.tries===2&&us>them&&M.tries?.[0]===2?pressLine(K_('Both tries, {0} tackles and the player of the match award.'),top.tackles):
+      pressLine(us>them?K_('{0}. Our pick for player of the match.'):us===them?K_('{0}. Honours even at full time.'):K_('{0}. A bright spot in defeat.'),s.stats);
+    if(top.tries===2&&top.tackles>=2)s.copy=pressLine(K_('And {0} tackles for good measure. Our player of the match.'),top.tackles);
   }
-  if(mine&&report.type==='paper'&&d.tries>=3)report.copy=me+' scored '+(d.tries===3?'three':d.tries)+' tries for '+cr.club.name+' and took the player of the match award. '+(us>them?'The winning margin was '+margin+(margin===1?' point.':' points.'):us===them?'The match finished level.':'It was not enough for the win.');
-  if(report.type!=='tv')report.stats='';
+  if(mine&&report.type==='paper'&&d.tries>=3)s.copy=pressAnd(pressLine(d.tries===3?K_('{0} scored three tries for {1} and took the player of the match award.'):K_('{0} scored {2} tries for {1} and took the player of the match award.'),me,pressSide(cr.club.name),d.tries),
+    us>them?pressCount(margin,K_('The winning margin was {0} point.'),K_('The winning margin was {0} points.')):us===them?pressLine(K_('The match finished level.')):pressLine(K_('It was not enough for the win.')));
+  if(report.type!=='tv')s.stats='';
   pressEdition(cr,report,side,'match',top,opponent);
   fileStory(cr,report,tag,marks.join(' · '));
 }
-function pressLayout(r,english=false){
-  const local=r.local;
-  const writing=local&&!english?local:r;
-  const lang=local&&!english?local.lang:'en';
-  const sw=local?'<button class="press-lang" aria-label="'+esc(T_('Switch article language'))+'">'+(english?pressLanguages[local.lang]:'English')+'</button>':'';
-  const p=r.photo;
-  const caption=p?esc(p.name||p.team)+' · '+esc(p.team)+' · #'+p.n:'';
-  const title=esc(writing.title),body=esc(writing.copy),score=esc(r.score),stats=esc(r.stats);
-  const date=esc(r.byline.split(' · ').slice(0,2).join(' · '));
+/* A cutting as the reader sees it, in the game's language (src/press-local.js). One kept before build 12 has only its English, and perhaps
+   the local paper's own edition: that is shown where it is in the game's language. */
+function pressText(r){
+  const s=r.say;
+  if(s)return {title:s.title&&pressSay(s.title)||r.title,copy:s.copy&&pressSay(s.copy)||r.copy,stats:pressSay(s.stats||''),score:s.score&&pressSay(s.score)||r.score,lang:langCode==='xx'?'en':langCode};
+  const local=r.local&&r.local.lang===langCode?r.local:null;
+  return {title:(local||r).title,copy:(local||r).copy,stats:r.stats,score:r.score,lang:local?local.lang:'en'};
+}
+function pressLayout(r){
+  const w=pressText(r),lang=w.lang;
+  const p=r.photo,team=p&&pressSideName(p.team);
+  const caption=p?esc(p.name||team)+' · '+esc(team)+' · #'+p.n:'';
+  const title=esc(w.title),body=esc(w.copy),score=esc(w.score),stats=esc(w.stats);
+  const date=esc(pressDate(r.byline));
   const game=/[0-9]+[–-][0-9]+/.test(r.score);
   const photo=!p||r.type==='tv'?'<div class="press-photo" aria-hidden="true"></div>':
     '<div class="press-photo personalised" style="--club:'+p.kit+';--stripe:'+p.trim+'"><canvas class="press-model" width="380" height="252" aria-hidden="true"></canvas><span>'+caption+'</span></div>';
   if(r.type==='tv')return '<article class="tv-still" lang="'+lang+'">'+photo+
-    '<div class="tv-copy"><div class="station">TOUCHLINE <b>TV</b>'+sw+'</div><p>'+body+'</p></div>'+
-    '<div class="tv-strip"><small>'+(game?'Studio verdict':'Squad news')+'</small><h3>'+title+'</h3>'+
+    '<div class="tv-copy"><div class="station">TOUCHLINE <b>TV</b></div><p>'+body+'</p></div>'+
+    '<div class="tv-strip"><small>'+esc(game?T_('Studio verdict'):T_('Squad news'))+'</small><h3>'+title+'</h3>'+
     '<div><b>'+score+'</b><span>'+(stats||date)+'</span></div></div></article>';
   if(r.type==='paper')return '<article class="newsprint">'+
-    '<div class="mast">The Touchline Gazette<small>Sport</small></div>'+
-    '<div class="edition"><b>Rugby union</b><span>'+date+'</span></div>'+
+    '<div class="mast">The Touchline Gazette<small>'+esc(T_('Sport##the newspaper’s section'))+'</small></div>'+
+    '<div class="edition"><b>'+esc(T_('Rugby union'))+'</b><span>'+date+'</span></div>'+
     '<h3>'+title+'</h3><div class="newsbody">'+photo+'<div><b>'+score+'</b><p>'+body+'</p></div></div></article>';
-  if(r.type==='county')return '<article class="county-news">'+
-    '<div class="county-mast"><b>COUNTY<span>RUGBY</span></b><small>'+date+'</small></div>'+
-    '<div class="county-body">'+photo+'<div><small>County cup / '+(game?'Match report':'News')+'</small><h3>'+title+'</h3><p>'+body+'</p></div></div>'+
-    '<div class="county-score"><small>'+(game?'Full time':'Club')+'</small>'+score+'</div></article>';
-  return '<article class="club-post" lang="'+lang+'"><div class="account"><i>T</i><div><b>Touchline Desk <span>✓</span></b><small>'+esc(p?.team||'Rugby')+' · '+date+'</small></div>'+sw+'</div>'+
+  if(r.type==='county'){
+    const [big,...small]=pressOutlet('county').split(' ');   // COUNTY in white, RUGBY in green
+    return '<article class="county-news">'+
+    '<div class="county-mast"><b>'+esc(big.toUpperCase())+'<span>'+esc(small.join(' ').toUpperCase())+'</span></b><small>'+date+'</small></div>'+
+    '<div class="county-body">'+photo+'<div><small>'+esc(game?T_('County cup / Match report'):T_('County cup / News'))+'</small><h3>'+title+'</h3><p>'+body+'</p></div></div>'+
+    '<div class="county-score"><small>'+esc(game?T_('Full time'):T_('Club##the side a county paper’s story is about'))+'</small>'+score+'</div></article>';
+  }
+  return '<article class="club-post" lang="'+lang+'"><div class="account"><i>T</i><div><b>Touchline Desk <span>✓</span></b><small>'+esc(team||T_('Rugby##the press account’s line when it names no side'))+' · '+date+'</small></div></div>'+
     '<div class="postbody"><div><h3>'+title+'</h3><p>'+body+'</p><b>'+score+'</b></div>'+photo+'</div></article>';
 }
 /* A cutting's tag, mark and byline are kept in English in the save, as every save is (src/lang.js), and the scrapbook's index shows them in
    the language: each part between the dots is looked up, a count of matches counted, and a club's name left as it is. The articles
-   themselves are the paper's, in the language of the side they cover (src/press-local.js), so they are not looked up. */
+   themselves are kept as what they say, and said in the language as they are shown (pressText). */
 const PRESS_WORDS={Debut:K_('Debut##milestone'),'First cap':K_('First cap##milestone'),'First try':K_('First try##milestone'),'Hat-trick':K_('Hat-trick##milestone'),
   'Player of the match':K_('Player of the match'),'Star player':K_('Star player'),'County cup':K_('County cup'),International:K_('International'),
   Win:K_('Win##result'),Draw:K_('Draw##result'),Defeat:K_('Defeat##result'),
@@ -16272,19 +16290,23 @@ const pressDate=byline=>byline.split(' · ').slice(0,2).map(x=>{
   const m=/^(Year|Match) (\d+)$/.exec(x);
   return !m?x:m[1]==='Year'?T_('Year {0}',m[2]):T_('Match {0}',m[2]);
 }).join(' · ');
-function scrapbook(cr,root,chosen='',saved=false,english=false){
+const pressByline=r=>{                                  // the whole byline: its year, its match and the match's result
+  const rest=r.byline.split(' · ').slice(2).join(' · ');
+  return pressDate(r.byline)+(rest?' · '+(r.say&&r.say.result?pressSay(r.say.result):rest):'');
+};
+function scrapbook(cr,root,chosen='',saved=false){
   const a=cr.path,all=collectPress(a),items=saved?a.book:all;
   const r=items.find(v=>v.id===chosen)||items[0];
   const kept=v=>a.book.some(x=>x.id===v.id);
   const tabs='<div class="book-filter"><button aria-pressed="'+!saved+'">'+esc(T_('All stories'))+'</button><button aria-pressed="'+saved+'">'+esc(T_('Kept · {0}##stories kept in the scrapbook',a.book.length))+'</button></div>';
-  const rail=items.map((v,i)=>'<button data-clip="'+i+'" aria-pressed="'+(v===r)+'"><small>'+esc(pressDate(v.byline))+'</small><b>'+esc(v.tag?pressWords(v.tag):outlets[v.type])+'</b></button>').join('');
-  const story=r?pressLayout(r,english):'<div class="book-empty">'+esc(saved?T_('Keep a story to find it here. Milestones stay for your whole career.'):T_('Your first match report will appear here. Milestones stay for your whole career.'))+'</div>';
+  const rail=items.map((v,i)=>'<button data-clip="'+i+'" aria-pressed="'+(v===r)+'"><small>'+esc(pressDate(v.byline))+'</small><b>'+esc(v.tag?pressWords(v.tag):pressOutlet(v.type))+'</b></button>').join('');
+  const story=r?pressLayout(r):'<div class="book-empty">'+esc(saved?T_('Keep a story to find it here. Milestones stay for your whole career.'):T_('Your first match report will appear here. Milestones stay for your whole career.'))+'</div>';
   root.innerHTML='<div class="book"><aside>'+tabs+'<div class="book-rail">'+rail+'</div></aside><div>'+story+(r?'<footer>'+(r.mark?'<span>★ '+esc(pressWords(r.mark))+'</span>':'<button id="keep-story">'+esc(kept(r)?T_('Remove bookmark'):T_('Keep this story'))+'</button>')+'</footer>':'')+'</div></div>';
   if(r)drawPressPortrait(root,r);
   const bind=(sel,fn)=>[...root.querySelectorAll(sel)].forEach((el,i)=>el.onclick=()=>fn(i));
-  const redraw=(id,filter,focus,translate=false)=>{
+  const redraw=(id,filter,focus)=>{
     const y=root.querySelector('.book-rail').scrollTop;
-    scrapbook(cr,root,id,filter,translate);
+    scrapbook(cr,root,id,filter);
     const rail=root.querySelector('.book-rail');
     rail.scrollTop=filter===saved?y:0;
     const target=root.querySelector(focus)||root.querySelector('[data-clip][aria-pressed=true]')||root.querySelector('.book-filter button');
@@ -16292,10 +16314,71 @@ function scrapbook(cr,root,chosen='',saved=false,english=false){
   };
   bind('.book-filter button',i=>redraw('',!!i,'.book-filter [aria-pressed=true]'));
   bind('[data-clip]',i=>redraw(items[i].id,saved,'[data-clip][aria-pressed=true]'));
-  bind('.press-lang',()=>redraw(r.id,saved,'.press-lang',!english));
-  bind('#keep-story',()=>{bookmarkStory(a,r);save();redraw(r.id,saved,'#keep-story',english);});
+  bind('#keep-story',()=>{bookmarkStory(a,r);save();redraw(r.id,saved,'#keep-story');});
 }
-// The edition follows the side being covered, never the reader's phone or the opponent.
+/* The press is kept as what it says, never as words in a language: each line is its English phrase (marked K_) and the values that fill it,
+   kept with the cutting in the save (cutting.say), and put into the game's language only as it is shown (pressSay), so a new language changes
+   every article, the saved ones too. The cutting also keeps the same lines said in English (title, copy, stats, score), as every save is
+   English (src/lang.js). A whole sentence is one phrase; sentences side by side, a list and a count are phrases of their own.
+   The edition follows the game's language (the owner, build 12): the local paper's own edition, in the covered side's language, is gone. A side
+   the local paper covers (pressLanguage) still has the local paper's lines, in the game's language like every other. A cutting kept before
+   build 12 has no say: it shows its English, or its local edition where that is in the game's language. */
+const pressLine=(k,...v)=>({k,v});                         // T_(k, ...v)
+const pressCount=(n,one,many,...v)=>({n,k:[one,many],v});   // TN_(n, one, many, ...v)
+const pressSide=name=>({side:String(name||'')});          // a side's name: a nation's in the language, a club's as it is
+const pressCat=(...cat)=>({cat});                          // names and numbers side by side, no words: a score, a side's #5
+const pressLow=x=>({low:x});                               // in lower case: a position inside a sentence
+function pressList(items,dots=false){                      // two or three counts as one phrase: '2 tries, 3 tackles'
+  if(items.length<2)return items[0]||'';
+  return items.length===2?pressLine(dots?K_('{0} · {1}##two figures from a match, side by side'):K_('{0}, {1}##two figures from a match, in a list'),...items):
+    pressLine(dots?K_('{0} · {1} · {2}##three figures from a match, side by side'):K_('{0}, {1}, {2}##three figures from a match, in a list'),...items.slice(0,3));
+}
+const pressAnd=(a,b)=>pressLine(K_('{0} {1}##two sentences, one after the other'),a,b);
+function pressSideName(name){
+  if(langCode==='en')return name;
+  const t=[...careerNations('men'),...careerNations('women'),CUP_TOUR_SIDE].find(t=>t.name===name);
+  return t?sideName(t):name;
+}
+/* A line as it is shown; en: as it is kept, in English, whatever the language */
+function pressSay(x,en=false,d=0){
+  if(typeof x==='string')return x;
+  if(typeof x==='number')return String(x);
+  if(!x||typeof x!=='object'||d>8)return '';
+  const say=y=>pressSay(y,en,d+1);
+  if(typeof x.side==='string')return en?x.side:pressSideName(x.side);
+  if(Array.isArray(x.cat))return x.cat.map(say).join('');
+  if(x.low)return say(x.low).toLowerCase();
+  const v=Array.isArray(x.v)?x.v.map(say):[];
+  let k=x.k;
+  if(Array.isArray(k)){
+    if(!Number.isInteger(x.n))return '';
+    k=en?(x.n===1?k[0]:k[1]):langPlural(x.n,k[0],k[1]);
+    v.unshift(String(x.n));
+  }
+  if(typeof k!=='string')return '';
+  return en?langFill(langBare(k),v):T_(k,...v);
+}
+/* What a save may hold: lines of the shapes above, of a sensible size */
+function pressClean(x,d=0){
+  if(typeof x==='string')return x.slice(0,160);
+  if(typeof x==='number')return Number.isFinite(x)?x:'';
+  if(!x||typeof x!=='object'||Array.isArray(x)||d>6)return '';
+  const list=v=>Array.isArray(v)?v.slice(0,4).map(y=>pressClean(y,d+1)):[];
+  if(typeof x.side==='string')return {side:x.side.slice(0,64)};
+  if(Array.isArray(x.cat))return {cat:list(x.cat)};
+  if(x.low)return {low:pressClean(x.low,d+1)};
+  if(typeof x.k==='string')return {k:x.k.slice(0,240),v:list(x.v)};
+  if(Array.isArray(x.k)&&typeof x.k[0]==='string'&&typeof x.k[1]==='string'&&Number.isInteger(x.n))return {n:x.n,k:[x.k[0].slice(0,240),x.k[1].slice(0,240)],v:list(x.v)};
+  return '';
+}
+const PRESS_SAID=['title','copy','stats','score','result'];
+/* The report's lines said in English, as the save keeps them */
+function pressEnglish(r){
+  const s=r.say||{};
+  for(const k of ['title','copy','stats','score'])if(k in s)r[k]=pressSay(s[k],true);
+  return r;
+}
+// The local paper covers the sides of its own country, never the reader's phone or the opponent.
 const pressLanguages={en:'English',fr:'Français',it:'Italiano',ja:'日本語',es:'Español'};
 function pressLanguage(side,international){
   if(!side||side.custom)return 'en';
@@ -16315,75 +16398,41 @@ function cleanEdition(row,v){
     const p=v.photo;
     row.photo=pressPortrait({...p,name:p.team},p.look,p.n,p.name);
   }
-  if(v.local&&Object.hasOwn(pressLanguages,v.local.lang)&&v.local.lang!=='en'){
+  if(v.say&&typeof v.say==='object'&&!Array.isArray(v.say)){
+    row.say={};
+    for(const k of PRESS_SAID)if(k in v.say)row.say[k]=pressClean(v.say[k]);
+  }
+  if(v.local&&Object.hasOwn(pressLanguages,v.local.lang)&&v.local.lang!=='en'){   // a cutting from before build 12
     const {lang,title,copy}=v.local;
     if(typeof title==='string'&&typeof copy==='string') row.local={lang,title:title.slice(0,320),copy:copy.slice(0,320)};
   }
 }
+/* The local paper's lines, for a side it covers: in the game's language, as every line is */
 function pressEdition(cr,r,side,event,star,opponent){
   if(!side)return;
   r.photo=pressPortrait(side,careerLook(cr.look,careerCat(cr)),cr.num,cr.name);
   const lang=pressLanguage(side,event==='call'||(event!=='move'&&cr.phase==='intl'));
   if(lang==='en')return;
-  const i=['en','fr','it','ja','es'].indexOf(lang);
-  const name=cr.name||'#'+cr.num,club=side.name,from=cr.club.name;
-  const stories={
-    move:[
-      [name+' signs for '+club,'A move from '+from+' to '+club+' for the new No. '+cr.num+'.'],
-      [name+' rejoint '+club,'En provenance de '+from+', '+name+' portera le numéro '+cr.num+'.'],
-      [name+' firma per '+club,'In arrivo da '+from+', '+name+' vestirà la maglia numero '+cr.num+'.'],
-      [club+'に'+name+'が加入',from+'から移籍。背番号は'+cr.num+'。'],
-      [name+' ficha por '+club,'Llega desde '+from+' y llevará el dorsal '+cr.num+'.']],
-    lead:[[name+' takes the armband',club+' have named '+name+' as captain.'],
-      [name+' prend le brassard',club+' confie le capitanat à '+name+'.'],
-      ['La fascia a '+name,club+' affida la squadra a '+name+'.'],
-      [name+'が新主将に',club+'の新しいキャプテンは'+name+'。'],
-      [name+' asume la capitanía',club+' le entrega el brazalete a '+name+'.']],
-    trophy:[[club+' lift the trophy',name+' collects a winner’s medal.'],
-      [club+' soulève le trophée','Une médaille pour '+name+'.'],
-      [club+' alza il trofeo','Medaglia per '+name+'.'],
-      [club+'が優勝',name+'が優勝メダルを獲得。'],
-      [club+' levanta la copa','Medalla para '+name+'.']],
-    call:[[name+' makes the '+club+' squad','“A first call-up for '+name+' after playing for '+from+'.”'],
-      [name+' en équipe de France','« Première convocation pour '+name+', qui évolue à '+from+'. »'],
-      [name+' in nazionale','« Prima convocazione per '+name+', in forza a '+from+'. »'],
-      [name+'が日本代表に', '「'+from+'の'+name+'が代表初選出です。」'],
-      [name+' se suma a la selección','«Primera convocatoria para '+name+', que juega en '+from+'.»']]
+  const s=r.say,name=cr.name||'#'+cr.num,club=pressSide(side.name),from=pressSide(cr.club.name);
+  const said={
+    move:[pressLine(K_('{0} signs for {1}'),name,club),pressLine(K_('A move from {0} to {1} for the new No. {2}.'),from,club,cr.num)],
+    lead:[pressLine(K_('{0} takes the armband'),name),pressLine(K_('{0} have named {1} as captain.'),club,name)],
+    trophy:[pressLine(K_('{0} lift the trophy'),club),pressLine(K_('{0} collects a winner’s medal.'),name)],
+    call:[pressLine(K_('{0} makes the {1} squad'),name,club),pressLine(K_('“A first call-up for {0} after playing for {1}.”'),name,from)]
   };
-  let pair=stories[event];
+  let pair=said[event];
   if(event==='match'){
-    const a=star?.team?opponent:club;
-    const who=star&&!star.team&&star.n===cr.num?name:a+' #'+star?.n;
+    const who=star&&!star.team&&star.n===cr.num?name:pressCat(pressSide(star?.team?opponent:side.name),' #'+star?.n);
     const t=star?.tries||0,k=star?.tackles||0,g=star?.goals||0;
-    const stat=(n,one,many)=>n+' '+(n===1?one:many);
-    const line=(tries,tackles,goals)=>[t&&tries,k&&tackles,g&&goals].filter(Boolean).join(' · ');
-    pair=star?[
-      [who+' takes player of the match',line(stat(t,'try','tries'),stat(k,'tackle','tackles'),stat(g,'goal','goals'))+'.'],
-      [t===2?'Un doublé pour '+who:t===3?'Triplé de '+who:who+' à l’honneur','Meilleure prestation du match. '+line(stat(t,'essai','essais'),stat(k,'plaquage','plaquages'),stat(g,'but','buts'))+'.'],
-      [t===2?'Doppietta per '+who:t===3?'Tripletta per '+who:who+' in evidenza','MVP della partita. '+line(stat(t,'meta','mete'),stat(k,'placcaggio','placcaggi'),stat(g,'calcio a segno','calci a segno'))+'.'],
-      [who+'がプレーヤー・オブ・ザ・マッチ',line(t+'トライ','タックル'+k+'回','ゴール'+g+'本')+'。'],
-      [who+', figura del partido',line(stat(t,'try','tries'),stat(k,'tackle','tackles'),stat(g,'gol','goles'))+'.']
-    ]:[
-      ['Full time','No outright player of the match.'],['Coup de sifflet final','Aucune distinction individuelle.'],
-      ['Fischio finale','Nessun premio individuale.'],['試合終了','個人賞の選出はありません。'],['Final del partido','Sin premio individual.']
-    ];
-    if(star&&t>=1&&t<=3&&k>0&&!g){
-      const en=['','A try','Two tries','A hat-trick'][t];
-      const fr=['','Un essai','Un doublé','Un triplé'][t];
-      const it=['','Una meta','Doppietta','Tripletta'][t];
-      pair=[
-        [en+' for '+who,'And '+stat(k,'tackle','tackles')+' as well. Our player of the match.'],
-        [fr+' pour '+who,stat(k,'plaquage','plaquages')+' en prime. Notre coup de cœur du match.'],
-        [it+' per '+who,stat(k,'placcaggio','placcaggi')+' in difesa. Il nostro MVP è '+who+'.'],
-        [who+'が'+t+'トライ','守ってもタックル'+k+'回。プレーヤー・オブ・ザ・マッチは'+who+'に決定。'],
-        [who+' marca '+stat(t,'try','tries'),'También sumó '+stat(k,'tackle','tackles')+'. Para nosotros, la figura del partido.']
-      ];
-    }
+    const figures=[t&&pressCount(t,K_('{0} try'),K_('{0} tries')),k&&pressCount(k,K_('{0} tackle'),K_('{0} tackles')),g&&pressCount(g,K_('{0} goal'),K_('{0} goals'))].filter(Boolean);
+    pair=star?[pressLine(K_('{0} takes player of the match'),who),pressLine(K_('{0}.##figures from a match, as a sentence'),pressList(figures,true))]:
+      [pressLine(K_('Full time')),pressLine(K_('No outright player of the match.'))];
+    if(star&&t>=1&&t<=3&&k>0&&!g)pair=[pressLine([K_('A try for {0}'),K_('Two tries for {0}'),K_('A hat-trick for {0}')][t-1],who),
+      pressCount(k,K_('And {0} tackle as well. Our player of the match.'),K_('And {0} tackles as well. Our player of the match.'))];
   }
   if(!pair)return;
-  [r.title,r.copy]=pair[0];
-  r.local={lang,title:pair[i][0],copy:pair[i][1]};
-  if(event==='match')r.stats='';
+  [s.title,s.copy]=pair;
+  if(event==='match')s.stats='';
 }
 // Each skin swatch has a men's and women's photograph. Hair and kit are colour keys.
 function pressFace({g,skin}){
@@ -34518,7 +34567,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   kids:{ KIDS, KIDS_SCALE, KIDS_ADAPT, KIDS_EASY, ready:kidsReady, tune:kidsTune, derby:kidsDerby, step:kidsStep, next:kidsNext, adapt:kidsAdapt, KIDS_WORDS, KIDS_GATE, KIDS_ASKS, kidsLevel, segIndex:kidsSegIndex, segSet:kidsSegSet, parentGate, minis:{ ask:minisAsk, open:() => minisCard, close:minisClose, on:minisOn }, gate:() => kidsGate, type:kidsGateType, del:kidsGateDelete, close:kidsGateClose, rest:() => kidsGateRest, wake:kidsGateWake, GATE_KEY:KIDS_GATE_KEY, relaunch:() => { kidsGateMiss = 0; kidsGateRests = 0; kidsGateRest = null; kidsGateLoad(); }, strike:kidsStrike, diffOf, catchBall, steerAim, startScrum, startLineout, kidsSwitch, kidsChase },
   native:{ on:nativeOn, plugin:nativePlugin, call:nativeCall, boot:nativeBoot, start:nativeStart, webOnly:nativeWebOnly, bars:nativeBars, saved:nativeSaved, mirror:nativeMirror, late:nativeLate, putBack:nativePutBack, isSave:nativeIsSave, buzz:nativeBuzz, back:nativeBack, state:() => nativeApp },
   store:{ has:storeHas, teamFree:storeTeamFree, freeKeys:storeFreeKeys, FREE_LEAGUE:STORE_FREE_LEAGUE, fan:storeFan, fanClub:storeFanClub, gate:storeGate, live:storeLive, native:storeNative, tier:storeTier, setNative:v => { storeNativeHook = v; }, setTier:v => { storeTierHook = v; }, setBackend:b => { storeUse = b; }, backend:storeBackend, stub:storeStub, api:storeApi, plugin:storePlugin, valid:storeValid, offers:storeOffers, offered:storeOffered, seasonFree:storeSeasonFree, importOn:storeImportOn, setImport:v => { storeImportHook = v; }, grant:storeGrant, clean:cleanStore, bought:() => storeBought, setBought:v => { storeBought = v; }, prices:() => storePrices, setPrices:v => { storePrices = v; }, setAsked:v => { storeAsked = !!v; }, unpriced:storeUnpriced, revoke:storeRevoke, keep:storeKeep, why:storeWhy, start:storeStart, started:() => storeStarted, setStarted:v => { storeStarted = v; }, first:storeFirst, homeTeam:storeHomeTeam, homePool:storeHomePool, teamOf:storeTeamOf, shareLine:storeShareLine, ids:storeIds, render:storeRender, teamsRender:storeTeamsRender, mark:storeMark, refresh:storeRefresh, open:storeOpen, close:storeClose, ui:() => storeUi, cardRender:storeCardRender, buyAsk:storeBuyAsk, buy:storeBuy, restoreAsk:storeRestoreAsk, restore:storeRestore, leave:storeLeave, openUrl:storeOpenUrl, appLink:storeAppLink, fanOwned:storeFanOwned, crest:storeCrest, shield:storeShield, theme:storeTheme, contrast:storeContrast, wallName:storeWallName, wallMail:storeWallMail, wallAsk:storeWallAsk, wallStep:storeWallStep, wallGo:storeWallGo, wallClose:storeWallClose, wall:() => storeWallUi, MAIL:STORE_MAIL, FAN_CLUBS, FULL:STORE_FULL, FULL_HAS:STORE_FULL_HAS, LINKS:STORE_LINKS, WEB_TIER:STORE_WEB_TIER, IMPORT:STORE_IMPORT, MSG:STORE_MSG, NAMES:STORE_NAMES, LINE:STORE_LINE },
-  awards:{pressFace,pressHair,pressShirt,collect:collectPress,bookmark:bookmarkStory,event:pressEvent,credit:pressCredit,press:careerPress,html:pressHTML,all:ACH,read:readRecords,values:()=>records,match:matchBests,carry:measureCarry,career:careerBests,panel:awardPanel},
+  awards:{pressFace,pressHair,pressShirt,collect:collectPress,bookmark:bookmarkStory,event:pressEvent,credit:pressCredit,press:careerPress,html:pressHTML,text:pressText,say:pressSay,all:ACH,read:readRecords,values:()=>records,match:matchBests,carry:measureCarry,career:careerBests,panel:awardPanel},
   locker:{ heard:lockerHeard, FEATS:LOCKER_FEATS, TIERS:LOCKER_TIERS, MEDALS:LOCKER_MEDALS, EVENTS:LOCKER_EVENTS, BALLS:LOCKER_BALLS, BOOTS:LOCKER_BOOTS, RAINBOW:LOCKER_RAINBOW, LEGENDS, state:() => locker, set:v => { locker = v; }, fresh:lockerFresh, clean:cleanLocker, saved:lockerSaved, tier:lockerTier, tiers:lockerTiers, count:lockerCount, next:lockerNext, golds:lockerGolds, has:lockerHas, source:lockerSource, legends:lockerLegends, event:lockerEvent, match:lockerMatch, drill:lockerDrill, flush:lockerFlush, dirty:() => lockerDirty, tally:lockerTally, half:lockerHalf, counts:lockerCounts, side:lockerSide, news:lockerNews, isNew:lockerNew, seen:lockerSeen, markSeen:lockerMarkSeen, pick:lockerPick, ball:lockerBall, boots:lockerBoots, ballFill:lockerBallFill, feet:lockerFeet, open:lockerOpen, render:renderLocker, setTab:lockerSetTab, tab:() => lockerTab, home:lockerHome, card:lockerCard, swatch:lockerSwatch, kit:kitOf, finishMatch, showBreak, fanAward:lockerFanAward, fanDrop:lockerFanDrop, fanHeld:lockerFanHeld, fanClubs:lockerFanClubs, fanHtml:lockerFanHtml, fanCabinet:lockerFanCabinet, cup:lockerCup },
   home:{ STEPS:HOME_STEPS, step:() => homeStep, open:homeOpen, back:homeBack, show:homeShow, first:homeFirst, render:renderHome, under:homeUnder, contLine:homeContinueLine, careerFix:homeCareerFix, line:homeLine, chunks:homeChunks, cabinet:homeCabinet, fit:homeFit, notesFit:homeNotesFit, noteSet:homeNoteSet, game:homeGame, tab:() => homeTab, tabPick:homeTabPick, tabOf:homeTabOf, panel:homePanel, boxGo:homeBoxGo, my:myHome, myOpen:myClubOpen, PLAIN:MY_PLAIN,
     link:{ find:linkFind, read:linkRead, boot:linkBoot, ask:linkAsk, close:linkClose, card:() => linkCard, pending:() => linkPending, setPending:v => { linkPending = v; } },
