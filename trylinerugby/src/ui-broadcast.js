@@ -95,7 +95,7 @@ function drawMatchdayIntro() {
   rect(0,0,560,86,'#07191df0');
   rect(0,0,132,26,hi);
   label(venue ? T_(venue) : subtitle,66,13,15,ink,118);
-  label(weather+'    /    '+T_('{0} min halves',HALF_SECONDS[settings.half]/60)+'    /    '+T_('{0} kick off##{0} is the code of the side kicking off',M.nat[M.firstKick].id),346,13,15,paper,398);
+  label(weather+'    /    '+T_('{0} min halves',HALF_SECONDS[settings.half]/60)+'    /    '+T_('{0} kick off##the code of the side kicking off',M.nat[M.firstKick].id),346,13,15,paper,398);
   rect(0,26,560,1,'#ffffff29');
   d.shirts ??= M.kit.map(dayShirt);
   for (const i of [0,1]) {
