@@ -345,7 +345,7 @@ function careerNextTile(cr, next) {                  // what comes next, with th
 /* On from the screen between phases (Continue, or the country at a first call-up): past the free first season it is the Full Game's, so
    the Unlock card opens over the screen, saying the career is saved, and a purchase carries straight on. */
 function careerOn(country) {
-  if (!storeHas('career')) { storeOpen({ mode:'unlock', feature:'career', then:() => careerOn(country), msg:STORE_MSG.season }); return; }
+  if (!storeHas('career')) { storeOpen({ mode:'unlock', feature:'career', then:() => careerOn(country), msg:STORE_MSG.season, backTo:'Career' }); return; }
   careerAdvance(country); careerOpen();
 }
 function renderCareerEnd() {
