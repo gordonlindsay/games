@@ -516,7 +516,24 @@ pending('13. an import\'s side from its label (the teams builder)', async () => 
   const man = JSON.parse(fs.readFileSync(new URL('../assets/players/players.json', import.meta.url), 'utf8'));
   const A = B.ART, cv = { width:126, height:158, getContext:() => ({ clearRect() {}, save() {}, restore() {}, translate() {}, scale() {}, drawImage() {} }) };
   A.state = 'off';
-  ok(S.artPreview(cv, X.CLUBS[0], S.CAREER_LOOK) === false, 'no art: no picture, and the shirt stands in');
+  /* Build 11 (5ad43eb) gave artPreview a drawn stand-in while the art is not in: the vector figure (figFB) and its head (paintHead), in the club's kit
+     and the look's skin and hair, so New Player and Your Look show him before the atlas loads. The shirt now stands in only where there is no 2D
+     context to draw on, or no side. So: with no art it draws on its own canvas, in the kit and the look, never on the pitch's, and leaves it as it was. */
+  ok(S.artPreview(cv, null, S.CAREER_LOOK) === false, 'no art and no side: no picture');
+  ok(S.artPreview({ width:126, height:158 }, X.CLUBS[0], S.CAREER_LOOK) === false && S.artPreview({ width:126, height:158, getContext:() => null }, X.CLUBS[0], S.CAREER_LOOK) === false, 'no art and no 2D context: no picture, and the shirt stands in');
+  {
+    const K = T.kits, pitch = K.setCtx(null); K.setCtx(pitch);
+    const calls = [], fills = new Set(); let depth = 0;
+    const rec = new Proxy({}, { get:(o, k) => k === 'createRadialGradient' || k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : k === 'globalAlpha' ? 1 : (...a) => { calls.push(k); if (k === 'save') depth++; if (k === 'restore') depth--; },
+      set:(o, k, v) => { if (k === 'fillStyle') fills.add(String(v).toLowerCase()); return true; } });
+    const club = X.CLUBS[0], look = { ...S.CAREER_LOOK, skin:2, hair:3 };
+    let spill = 0; globalThis.__ctxSpy = () => { spill++; };
+    const drew = S.artPreview({ width:126, height:158, getContext:() => rec }, club, look);
+    globalThis.__ctxSpy = null;
+    ok(drew === true && calls.includes('clearRect') && calls.filter(k => k === 'fill').length >= 6, `no art: the drawn figure stands in on its own canvas (${drew}, ${calls.filter(k => k === 'fill').length} fills)`);
+    ok(fills.has(String(club.kit).toLowerCase()) && fills.has(String(B.LOOK_SKIN[look.skin]).toLowerCase()) && fills.has(String(B.LOOK_HAIR[look.hair]).toLowerCase()), `in the club's shirt and the look's skin and hair (${[...fills].slice(0, 8).join(' ')})`);
+    ok(depth === 0 && spill === 0 && K.setCtx(pitch) === pitch, `the canvas is restored and the pitch's context is never drawn on or left changed (${depth}, ${spill})`);
+  }
   B.artInstall(man, man.pages.map(() => ({ w:1, h:1, data:new Uint8ClampedArray(4) })));
   let blits = 0;
   A.img = { data:new Uint8ClampedArray(256*256*4) }; A.scratch = { width:256, height:256 }; A.sg = { putImageData() { blits++; } };
@@ -606,6 +623,21 @@ pending('13. an import\'s side from its label (the teams builder)', async () => 
     // PCM is binary. Three fixture-specific replay lines have separate playback tests.
     const words = f === 'booth-audio.js' ? code.replace(/^const BOOTH_PCM = .*;$/m, '') : code;
     const restricted = new Set(['Keeps it himself.', 'Look at the ground he’s made up.', 'He’s going for the corner before the winger is.']);
+    /* The languages (build 12, src/lang-*.js): each line is an English phrase, the key, and what another language shows for it. The keys are the English
+       the game shows, so they are read here as any string is, the booth's three lines (keys there too) let through as in booth-audio.js, and what follows ##
+       is a note never shown. The other side is French, Spanish, Italian or Japanese, which this English word list cannot read (Spanish menú is not men):
+       tools/lang.mjs checks those. */
+    if (/^lang-[a-z]{2}\.js$/.test(f)) {
+      const LANG_WORDS = {}; new Function('LANG_WORDS', code)(LANG_WORDS);
+      const table = Object.values(LANG_WORDS)[0] || {}, keys = Object.keys(table);
+      ok(keys.length > 1000, `${f}: its English phrases read (${keys.length})`);
+      for (const k of keys) {
+        const t = k.split('##')[0];
+        if (restricted.has(t)) continue;
+        scanned++; if (!KEYS.has(t) && WORD.test(clean(t))) ok(false, `${f} says "${t.slice(0, 80)}"`);
+      }
+      continue;
+    }
     for (const t of literals(words)) {
       if (f === 'booth-audio.js' && restricted.has(t)) continue;
       scanned++; if (!KEYS.has(t) && WORD.test(clean(t))) ok(false, `${f} says "${t.slice(0, 80)}"`); }
