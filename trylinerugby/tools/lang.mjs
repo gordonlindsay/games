@@ -50,6 +50,7 @@ export async function scanGame() {
   process.env.SEED ??= '61';
   const { T } = await import('./harness.mjs'), X = T.teams;
   for (const t of X.NATIONS) add(t.name, 'data.js nations');
+  for (const t of (X.NAT_MORE && X.NAT_MORE.gone) || []) add(t.name, 'data.js nations (NAT_MORE)');   // a side taken out as the game loads (NAT_MORE off) keeps its lines
   return T;
 }
 export const PROPER = /^(Try|Line|TryLine|Try Line|Pitchero|iPhone|iPad|QR|CSV)$/;
@@ -120,6 +121,13 @@ async function behaviour(T, ok) {
   }
   for (const [id, mph] of [['ENG', true], ['SCO', true], ['WAL', true], ['USA', true], ['IRE', false], ['ARG', false], ['JPN', false]]) { L.setUnion(id); ok(L.mph() === mph, `${id}'s wind is in ${mph ? 'miles' : 'kilometres'} an hour`); }
   ok(L.UNIONS.every(u => L.LANGS.some(l => l[0] === u.lang)) && new Set(L.UNIONS.map(u => u.id)).size === L.UNIONS.length, 'every union speaks one of the languages, once each');
+  // Tonga and Samoa (NAT_MORE, src/data.js): two unions after Fiji's, in English, the wind in km/h, each the device's own in its region; with
+  // NAT_MORE off neither is there, and the device in Tonga or Samoa plays under England, as before
+  { const more = X.NAT_MORE && X.NAT_MORE.on && X.NATIONS.some(t => t.more), ids = L.UNIONS.map(u => u.id).join();
+    ok(more ? ids === 'ENG,SCO,WAL,IRE,FRA,ITA,ESP,ARG,JPN,NZL,AUS,RSA,FIJ,TGA,SAM,CDN,USA' : ids === 'ENG,SCO,WAL,IRE,FRA,ITA,ESP,ARG,JPN,NZL,AUS,RSA,FIJ,CDN,USA', 'the unions, ' + (more ? 'Tonga and Samoa after Fiji: seventeen' : 'fifteen (NAT_MORE off)'));
+    for (const [list, want] of [[['en-TO'], more ? 'TGA' : 'ENG'], [['en-WS'], more ? 'SAM' : 'ENG'], [['to-TO', 'en-TO'], more ? 'TGA' : 'ENG'], [['sm-WS', 'en'], 'ENG']]) { speak(list); ok(L.unionDevice() === want, `the device ${JSON.stringify(list)} plays under ${want}`); }
+    if (more) for (const [id, name] of [['TGA', 'Tonga'], ['SAM', 'Samoa']]) { L.setUnion(id); ok(L.union() === id && L.get() === 'en' && !L.mph() && L.UNIONS.find(u => u.id === id).name === name && X.NATIONS.find(t => t.id === id).name === name, `${name}: its own union, in English, the wind in km/h, its shirt the side's`); }
+    speak(['en-GB']); L.setUnion('ENG'); }
   speak(['en-GB']); L.setUnion(settings.union); ok(L.get() === 'en' && L.union() === 'ENG' && !('union' in settings), 'no choice is kept until one is made');
   const now = Date.now; Date.now = () => now() + 5000;       // past the moment a double tap is ignored
   L.open(); ok(!$('m-lang').hidden && !!L.card(), 'the card opens'); L.close(); ok($('m-lang').hidden && !L.card() && !loads, 'and Back changes nothing');
@@ -133,6 +141,8 @@ async function behaviour(T, ok) {
   X.restore({ settings:{ union:'JPN' } }); ok(settings.union === 'JPN', 'and one with Japan keeps it'); delete settings.union; L.setUnion('ENG');
   const page = read('index.html'), plist = fs.readFileSync(new URL('../../app/ios/App/App/Info.plist', import.meta.url), 'utf8');
   ok(/id="b-lang" aria-haspopup="dialog" aria-labelledby="set-lang-l lang-now"/.test(page), 'the Union button says what it is and the union chosen');
+  { const css = read('styles.css');   // seventeen unions, six to a row (6, 6, 5), and on a phone held sideways three rows of 44px shirts under a smaller heading, the names 12px at 568 wide: Your Union fits 568x320 with no scroll (measured in Chromium in English, French, Spanish, Italian and Japanese)
+    ok(/\.lang-list\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\);gap:6px\}/.test(css) && /\(max-height:420px\)\{[^@]*#m-lang\{padding-block:8px\}[^@]*#m-lang h3\{font-size:26px\}[^@]*\.lang-list \.btn\{min-height:44px;padding:2px 4px\}[^@]*#lang-back\{min-height:44px\}/.test(css) && /\(max-height:420px\) and \(max-width:600px\)\{[^@]*\.lang-list \.btn\{padding-inline:2px;font-size:12px\}/.test(css), 'Your Union: six shirts to a row, three 44px rows on a phone held sideways, 12px names at 568 wide (styles.css)'); }
   ok(T.lang.LANGS.every(([c]) => plist.includes('<string>' + c + '</string>')), "the iPhone's own Settings lists every language (Info.plist)");
   // each union's For Grown-Ups (src/union-advice.js): every union but England has its three lines, in its own language, with no dash and
   // no longer than a phone's line allows; England keeps the page's own text; the lines reach the page and the Skill Games' heading
@@ -140,6 +150,8 @@ async function behaviour(T, ok) {
   ok(T.lang.UNIONS.every(u => u.id === 'ENG' ? !A.ENG : K3.every(k => typeof A[u.id][k] === 'string' && A[u.id][k].length > 5)), 'every union but England has its own three lines');
   ok(Object.values(A).every(a => K3.every(k => !/[\u2013\u2014]/.test(a[k]))) && Object.values(A).every(a => a.label.length <= 30 && a.starts.length <= 270 && a.knocks.length <= 300), 'no dashes, and each short enough for a phone');
   ok(['FRA', 'ITA', 'ESP', 'ARG'].every(u => !/ the | and /.test(A[u].starts + A[u].knocks)) && /[ぁ-ん]/.test(A.JPN.starts + A.JPN.knocks), "each in its union's language, not English");
+  if (T.lang.UNIONS.some(u => u.id === 'TGA')) { L.setUnion('TGA'); ok(T.lang.says('label', 'Contact Games (U9 and Up)') === 'Contact Games (Club Rules)' && /933 in an emergency/.test(A.TGA.knocks) && /tag/.test(A.TGA.starts), "Tonga's heading and 933"); }
+  if (T.lang.UNIONS.some(u => u.id === 'SAM')) { L.setUnion('SAM'); ok(T.lang.says('label', 'Contact Games (U9 and Up)') === 'Contact Games (Club Rules)' && /911 in an emergency/.test(A.SAM.knocks) && /QuickRip/.test(A.SAM.starts), "Samoa's heading and 911"); }
   L.setUnion('SCO'); ok(T.lang.says('label', 'Contact Games (U9 and Up)') === A.SCO.label && /NHS 24/.test($('gu-knocks') ? $('gu-knocks').textContent : A.SCO.knocks), "Scotland's heading and NHS 24");
   L.setUnion('ENG'); ok(T.lang.says('label', 'Contact Games (U9 and Up)') === 'Contact Games (U9 and Up)', "England: the page's own text");
 }

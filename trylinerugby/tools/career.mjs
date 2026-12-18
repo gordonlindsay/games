@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { resultsServe } from './results-serve.mjs';
-const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace } = await import('./harness.mjs');
+const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace, MORE_ON } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const C = T.career, X = T.teams, D = T.debug, L = T.careerLife, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
@@ -188,7 +188,7 @@ C.setCups(false);                                    // no cups unless a section
   ok(all.every(t => ['pace', 'power', 'handling', 'kicking', 'stamina'].every(k => Number.isInteger(t[k]) && t[k] >= 1 && t[k] <= 5)), 'every side in every league and every six keeps whole abilities from 1 to 5');
   // a Legends side in the list (the Locker's, once unlocked) is never his country or an opponent he did not pick
   const men = X.natList('men'); men.push({ id:'LGD', name:'Legends', kit:'#111111', trim:'#ffffff', pace:5, power:5, handling:5, kicking:5, stamina:5, legend:true });
-  ok(!C.nations('men').some(t => t.legend) && C.nations('men').length === 12 && !C.opponents({ ...cr, country:'NZL' }, 'intl').some(t => t.legend), 'a Legends side is never in the call-up\'s twelve or a country\'s six');
+  ok(!C.nations('men').some(t => t.legend) && C.nations('men').length === (MORE_ON ? 14 : 12) && C.callUps({ ...cr }).length === 12 && !C.callUps({ ...cr }).some(t => t.legend) && !C.opponents({ ...cr, country:'NZL' }, 'intl').some(t => t.legend), 'a Legends side is never in the call-up\'s twelve or a country\'s six');   // the nations a career knows: the twelve, and Tonga and Samoa (NAT_MORE); a pick is of the twelve
   men.pop();
 }
 
@@ -1042,6 +1042,38 @@ C.setCups(false);                                    // no cups unless a section
   ok(C.callUps(e).length === 12 && C.homeFits(FAR, 'ESP') === !T.teams.ALL_TEAMS.some(t => C.clubHome(t) === 'ESP'), 'Spain: no side in the twelve, so a pick; and any club while the game has no Spanish club');
   ok(!C.clean({ ...JSON.parse(JSON.stringify(s)), union:'XYZ' }).union, 'a save with a union the game has not got keeps none');
   C.set(null); U.setUnion(was); C.UNION.on = false;
+}
+
+// 15c. Tonga and Samoa (NAT_MORE, src/data.js): beyond the twelve, men's only. A career under either union is called up by its own side,
+//      whose window is its Pacific six (New Zealand, Australia, Fiji, Japan and the other) and whose World Cup has it in the twelfth place,
+//      Japan's; no tour (not a home nation); a saved Tonga or Samoa country loads clean. Under either union a women's career picks from
+//      the twelve, and a career under any other union is never offered either. NAT_MORE off: neither is in the game, nor its union.
+{
+  if (!MORE_ON) ok(!X.NATIONS.some(t => t.more) && !T.lang.UNIONS.some(u => ['TGA', 'SAM'].includes(u.id)) && C.nations('men').length === 12, 'NAT_MORE off: no Tonga or Samoa, as a side or a union');
+  else {
+    C.UNION.on = true; C.setCups(null);
+    const U = T.lang, was = U.union(), FAR = T.teams.ALL_TEAMS.find(t => t.id === 'FAR'), made = { custom:true, name:'Made', id:'MDE', kit:'#123456', trim:'#ffffff' };
+    for (const [id, name, other] of [['TGA', 'Tonga', 'SAM'], ['SAM', 'Samoa', 'TGA']]) {
+      U.setUnion(id);
+      ok(U.union() === id && T.lang.get() === 'en' && !T.lang.mph() && C.homeFits(FAR) && C.homeFits(made), `under ${name} a career may start at any club (the game has none of ${name}'s), in English, the wind in km/h`);
+      const s = C.create({ pos:'B', num:6, club:X.SCOTLAND[0] });   // a club with no county cup and no European Cup: the window straight after the league
+      ok(s.union === id && ids(C.callUps(s)) === id, `a career under ${name} is called up by ${name} alone`);
+      C.set(s); skillsTo(s, overallAt(C.CALL.bar)); finish(s, 3); C.advance('ENG');
+      ok(s.country === id && s.phase === 'intl' && s.season.teams[0].name === name && ids(s.season.teams.slice(1)) === 'NZL,AUS,FIJ,JPN,' + other, `and picking England changes nothing: ${name}'s window is its Pacific six, in table order (${ids(s.season.teams.slice(1))})`);
+      ok(C.clean(JSON.parse(JSON.stringify(s))).country === id, `a saved ${name} career keeps its country`);
+      const wc = C.create({ pos:'B', num:7, club:X.SCOTLAND[0] }); C.set(wc); wc.year = 4; wc.country = id; skillsTo(wc, overallAt(95));
+      finish(wc, 3); const next = C.outcome(wc).next; C.advance();
+      const cup = wc.cup;
+      ok(json(next) === json({ phase:'intl', kind:'world', first:false }) && cup && cup.id === 'world' && cup.user === 11 && cup.teams[11].id === id && cup.teams.length === 12 && !cup.teams.some(t => t.id === 'JPN') && ids(cup.teams.slice(0, 11)) === X.natList('men').slice(0, 11).map(t => t.id).join(), `year 4: ${name}'s World Cup, in the twelfth place (Japan's), the eleven above as ever`);
+      const tr = C.create({ pos:'F', num:2, club:X.SCOTLAND[0] }); C.set(tr); tr.year = 6; tr.country = id; skillsTo(tr, overallAt(95)); finish(tr, 4); C.advance(); if (tr.season) finish(tr, 3);
+      ok(C.outcome(tr).next.phase === 'transfer', `no Home Nations Tour for ${name}`);
+      const w = C.create({ pos:'B', num:6, club:made, cat:'women', union:id });
+      ok(w.union === id && C.callUps(w).length === 12 && ids(C.callUps(w)) === ids(X.natList('women')) && C.nations('women').length === 12, `${name} has no women's side: she picks from the twelve`);
+    }
+    const e = C.create({ pos:'B', num:6, club:made, union:'ESP' });
+    ok(ids(C.callUps(e)) === ids(X.natList('men')) && !C.callUps(e).some(t => t.more), 'by residence (Spain) a pick of the twelve: never Tonga or Samoa');
+    C.set(null); C.setCups(false); U.setUnion(was); C.UNION.on = false;
+  }
 }
 
 // 16. in Chromium (where Playwright is installed): Train at 844x390 and 667x375, for Men, Women, the Kids level and Minis: no scroll,

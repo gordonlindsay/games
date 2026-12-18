@@ -41,6 +41,11 @@ if (process.env.LOCAL) { const cut = js.replace('// LOCAL_TUNE', `{ const deep =
 // close-up (src/data.js, src/kit-design.js; the proof behind tools/kits.mjs's BEFORE_KITS, run as KITS_CHILD with GAME=<02b9700's index.html>).
 // It acts as the game loads, so a proof runs a spawned copy. Deep-merged, as the levers below
 if (process.env.KITS) { const cut = js.replace('// KITS_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(KITS, ${process.env.KITS}); }`); if (cut === js && !process.env.GAME) throw new Error('KITS: no KITS_TUNE in the build'); js = cut; }
+// NAT_MORE='{"on":false}' builds the game without the nations beyond the twelve (src/data.js: Tonga and Samoa, and their unions): build 12's
+// fourteen nations exactly, draw for draw and screen for screen, the proof behind every re-pin they moved (each kept as MORE_ON ? new : old).
+// NAT_MORE='{"drop":["SAM"]}' takes Samoa out alone (Tonga alone). It acts as the game loads, so a proof runs a spawned copy (offRun, whose
+// children all run with it off). Deep-merged, as the levers below
+if (process.env.NAT_MORE) { const cut = js.replace('// NAT_MORE_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(NAT_MORE, ${process.env.NAT_MORE}); }`); if (cut === js && !process.env.GAME) throw new Error('NAT_MORE: no NAT_MORE_TUNE in the build'); js = cut; }
 // RESULTS='{"on":false}' builds the game without the real results (src/results.js: no file read, no result line, no Form): with no table it is
 // the game as before draw for draw, on or off, the proof tools/results-game.mjs runs. RESULTS='{"table":{...},"now":"2026-11-17"}' loads a
 // results.json table and a fixed UK date as the game loads (T.real.set does the same afterwards). Deep-merged, as the levers below
@@ -78,10 +83,11 @@ if (process.env.SEED) { seedState = +process.env.SEED >>> 0; Math.random = mulbe
 /* A tool run again with the county clubs off (LOCAL='{"on":false}': 1.6), as LOCAL_CHILD: the child runs the checks of 1.6's world (the older
    pins' chain, which it alone can check: LOCAL acts as the game loads), prints its pin as its last line and exits. Every re-pin LOCAL moved
    checks its 1.6 pin (BEFORE_LOCAL) this way first. { last, fails }: that line, and any FAIL lines the child printed. Every child proves a world
-   older than 1.10.1, so it runs with the ruck picker as it was then (RUCKPICK off: 8fb3bc0's, draw for draw) unless env says otherwise. */
+   older than 1.10.1, so it runs with the ruck picker as it was then (RUCKPICK off: 8fb3bc0's, draw for draw) unless env says otherwise, and
+   every child proves a world before Tonga and Samoa, so it runs with NAT_MORE off (the fourteen nations) unless env says otherwise. */
 export async function offRun(fileUrl, env = {}) {
   const { spawnSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url');
-  const out = spawnSync(process.execPath, [fileURLToPath(fileUrl)], { env:{ ...process.env, LOCAL:'{"on":false}', RUCKPICK:'{"on":false}', LOCAL_CHILD:'1', ...env }, encoding:'utf8', maxBuffer:64*1024*1024 });
+  const out = spawnSync(process.execPath, [fileURLToPath(fileUrl)], { env:{ ...process.env, LOCAL:'{"on":false}', RUCKPICK:'{"on":false}', NAT_MORE:'{"on":false}', LOCAL_CHILD:'1', ...env }, encoding:'utf8', maxBuffer:64*1024*1024 });
   const lines = ((out.stdout || '') + (out.stderr || '')).trim().split('\n').filter(Boolean);
   return { last:(out.stdout || '').trim().split('\n').filter(Boolean).pop() || '', fails:lines.filter(l => /^FAIL|Error/.test(l)), status:out.status };
 }
@@ -138,6 +144,7 @@ Object.defineProperty(globalThis.navigator, 'languages', { value:['en-GB'], conf
 new Function(js)();
 
 export const T = window.__tryline;
+export const MORE_ON = !!(T.teams.NAT_MORE && T.teams.NAT_MORE.on && T.teams.NATIONS.some(t => t.more));   // the nations beyond the twelve are in the game (NAT_MORE, src/data.js)
 if (process.env.GAME_LANG && T.lang) T.lang.set(process.env.GAME_LANG);
 /* The owner's rerating (LOCAL rerate, 14 Nov 2026: Regional 1 and every level under it a step down) moved every pin a Local club plays in.
    LOCAL_ON and RERATE say which world a run is in. rerateProofs(url, before, ok): a re-pinned tool's proofs, each in a child (offRun),

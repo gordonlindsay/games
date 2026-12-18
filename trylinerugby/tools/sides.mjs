@@ -4,7 +4,7 @@
 // node tools/sides.mjs
 process.env.SEED ??= '37';
 import fs from 'node:fs';
-const { T, rndCalls } = await import('./harness.mjs');
+const { T, rndCalls, MORE_ON } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const S = T.sidesOf, X = T.teams, C = T.career, D = T.debug, I = T.importer, B = T.behind, R = T.ratings, Y = T.yourTeam, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
@@ -121,10 +121,13 @@ pending('3c. PR #14\'s saved Men\'s | Women\'s team-screen setting (main\'s sett
 
 // 4. looks. A men's squad is pinned against the build before this. Re-pinned once from r31ovt: renaming the one side coded HAR changes that squad's looks, because they are dealt from its name; with the old name put back on it the hash is r31ovt again, and no other team differs.
 {
-  const list = [...X.NATIONS, ...X.CLUBS, ...X.FRANCE.slice(0, 3), ...X.ENGLAND.slice(0, 3)];   // main's lists: PR #14 had its 16 more nations here, so the hash is re-pinned below
+  const list = [...X.NATIONS.filter(t => !t.more), ...X.CLUBS, ...X.FRANCE.slice(0, 3), ...X.ENGLAND.slice(0, 3)];   // main's lists: PR #14 had its 16 more nations here, so the hash is re-pinned below; Tonga and Samoa (NAT_MORE) are left out, so it holds, and pinned on their own after it
   let h = 2166136261;
   for (const t of list) { T.newMatch(t, t === X.CLUBS[0] ? X.CLUBS[1] : X.CLUBS[0], { halfLen:240, diff:1, headless:true, duels:'off' }); const j = json(T.M.players.filter(p => p.team === 0).map(p => B.lookOf(p))); for (let i = 0; i < j.length; i++) { h ^= j.charCodeAt(i); h = Math.imul(h, 16777619); } }
   ok((h >>> 0).toString(36) === '1bzpbns', `a men's squad looks exactly as it did (${(h >>> 0).toString(36)})`);   // re-pinned at the merge, on main's lists (PR #14's had its 16 more nations): with g left out of each look, this build gives w2eoig, the same as main with the cameras (8df969d), so only PR #14's g:0 field is new
+  { const more = X.NATIONS.filter(t => t.more); let g = 2166136261;   // Tonga's and Samoa's squads (NAT_MORE), pinned as they arrived; none with NAT_MORE off
+    for (const t of more) { T.newMatch(t, X.CLUBS[0], { halfLen:240, diff:1, headless:true, duels:'off' }); const j = json(T.M.players.filter(p => p.team === 0).map(p => B.lookOf(p))); for (let i = 0; i < j.length; i++) { g ^= j.charCodeAt(i); g = Math.imul(g, 16777619); } }
+    ok(MORE_ON ? more.map(t => t.id).join() === 'TGA,SAM' && (g >>> 0).toString(36) === '1iwncpj' : !more.length, `Tonga's and Samoa's squads look as they did when they came in (${more.map(t => t.id).join() || 'none'}: ${(g >>> 0).toString(36)})`); }
   const r0 = rndCalls();
   const all = X.ALL_TEAMS.map(t => ({ t, w:squad({ ...t, g:1 }).map(B.lookOf), x:squad({ ...t, g:'mixed' }).map(B.lookOf) }));
   const drawn = rndCalls() - r0, r1 = rndCalls();

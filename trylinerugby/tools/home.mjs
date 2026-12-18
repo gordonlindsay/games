@@ -13,7 +13,7 @@ if (!process.env.HOME_PRINT) process.env.DIFF ??= JSON.stringify({
   1: { scrumCpu:0.72, lineSigma:0.12, lineContest:0.65 },
   2: { scrumCpu:0.80, lineSigma:0.07, lineContest:0.75 },
 });
-const { T, reseed, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace } = await import('./harness.mjs');
+const { T, reseed, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace, MORE_ON } = await import('./harness.mjs');
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -295,7 +295,7 @@ const fresh = (club = 'FAR') => {
   ok(X.teamPool() === 'sur' && comp().name === 'Surrey' && X.COUNTIES.every(t => comp().teams.includes(t)), 'a Counties championship (a saved key) opens Surrey\'s, which has its sides'); D.goHome();
   H.setTier(null); D.goHome();
   H.champPick('int');
-  ok(X.teamPool() === 'int' && cards() === 12 && X.natList('men').every(t => comp().teams.includes(t)) && $('t-eyebrow').textContent === 'Championship' && comp().name === 'International' && P.view(0).team.id === 'ENG' && $('t-go').textContent === 'Play as England', 'International Championship: the twelve, England (My Team\'s country) on show, Play as England');
+  ok(X.teamPool() === 'int' && cards() === (MORE_ON ? 14 : 12) && X.natList('men').every(t => comp().teams.includes(t)) && comp().teams.filter(t => t.more).map(t => t.id).join() === (MORE_ON ? 'TGA,SAM' : '') && $('t-eyebrow').textContent === 'Championship' && comp().name === 'International' && P.view(0).team.id === 'ENG' && $('t-go').textContent === 'Play as England', 'International Championship: the twelve' + (MORE_ON ? ', then Tonga and Samoa (NAT_MORE)' : '') + ', England (My Team\'s country) on show, Play as England');
   $('t-go').click();
   ok(X.champ() && X.champ().teams[X.champ().user].id === 'ENG' && X.champ().teams.every(t => X.SIX_NATIONS.includes(t.id)) && shown() === 's-hub', 'and Play as England starts the Six Nations');
   X.setChamp(null); D.goHome();
@@ -303,7 +303,7 @@ const fresh = (club = 'FAR') => {
   ok(X.champ().teams[X.champ().user].id === 'RSA' && !X.champ().teams.some(t => X.SIX_NATIONS.includes(t.id)), 'or change it there: South Africa plays the other six');
   X.setChamp(null); D.goHome();
   H.champPick('world');
-  ok(K.comp() === 'world' && $('t-title').textContent === 'Pick Your Nation' && $('t-eyebrow').textContent === 'World Cup' && cards() === 12 && $('t-go').textContent === 'Play as England' && !$('t-go').hidden && !comp().teams.some(t => t.act), 'World Cup: the twelve, England on show');
+  ok(K.comp() === 'world' && $('t-title').textContent === 'Pick Your Nation' && $('t-eyebrow').textContent === 'World Cup' && cards() === (MORE_ON ? 14 : 12) && comp().teams.slice(12).map(t => t.id).join() === (MORE_ON ? 'TGA,SAM' : '') && $('t-go').textContent === 'Play as England' && !$('t-go').hidden && !comp().teams.some(t => t.act), 'World Cup: the twelve' + (MORE_ON ? ', then Tonga and Samoa' : '') + ', England on show');
   $('t-go').click();
   ok(K.get() && K.get().id === 'world' && K.get().teams[K.get().user].id === 'ENG' && shown() === 's-cup', 'Play as England starts England\'s World Cup');
   K.set(null); D.goHome();
@@ -421,7 +421,7 @@ const fresh = (club = 'FAR') => {
   ok(v6().team.id === 'FAR' && mineTag(0) && v6().ladder.find(g => g.key === 'mine.made').teams.some(t => t.act === 'create') && v6().ladder.find(g => g.key === 'mine.league').teams.some(t => t.act === 'import'), 'Farnham marked My Team, Create Team and Add Your Team in My Clubs');
   to6(0, 'eng'); P6.go();
   ok(D.settings().myClub === 'BTH' && saved().settings.myClub === 'BTH' && shown() === 's-teams' && $('t-title').textContent === 'Pick Your Country' && v6().team.id === 'ENG', 'a club picked: Bath, saved, the screen stays and moves on to the country');
-  ok(v6().ladder.filter(g => g.key.startsWith('nat.')).length === 12 && !v6().ladder.some(g => g.teams.some(t => t.legend)), 'the countries: the category\'s twelve, no Legend');
+  ok(v6().ladder.filter(g => g.key.startsWith('nat.')).length === (MORE_ON ? 14 : 12) && !v6().ladder.some(g => g.teams.some(t => t.legend)), 'the countries: the category\'s twelve' + (MORE_ON ? ' and Tonga and Samoa' : '') + ', no Legend');
   to6(0, 'nat.wal'); P6.go();
   ok(D.settings().myNat === 'WAL' && D.settings().myClub === 'BTH' && mineTag(0) && $('t-go').textContent === 'Done', 'a nation picked: the country, marked, the club kept');
   P6.go(); ok(shown() === 's-profile', 'Done: back to My Profile, where it was opened'); $('pf-back').click(); ok(shown() === 's-home' && H.step() === 'settings' && H.tab() === 'team', 'and Back to Team: Team and Settings\' Team tab');

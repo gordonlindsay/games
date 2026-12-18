@@ -6,7 +6,7 @@
 // node tools/traits.mjs --balance   the README's Star Traits numbers: seeded CPU v CPU arcade margins (minutes; never in check.mjs; BAL_N, BAL_ROWS)
 process.env.SEED ??= '31';
 import fs from 'node:fs';
-const { T, reseed, bot } = await import('./harness.mjs');
+const { T, reseed, bot, MORE_ON } = await import('./harness.mjs');
 const R = T.traits, X = T.teams, C = T.contact, S = T.stamina, D = T.debug, STEP = T.STEP, $ = id => document.getElementById(id);
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
@@ -96,7 +96,7 @@ function pin() {
   ok(true, 'every built-in side has exactly the stars its 5s bring, each on a shirt it fits');
   // re-pinned at PR #14's club table (src/ratings.js, CLUB_RATED): Ironsides, 72 from its table (was 70), gains a point where it is strongest, Power, to 5; with CLUB_RATED=off this build gives the list before it exactly
   // re-pinned at the real order (2026-11-09): Ironsides is 55 (Regional 2), its Power 3, so it has no 5; with CLUB_RATED=band this build gives the list before it exactly
-  ok(X.ALL_TEAMS.filter(t => R.teamStars(t).size).map(t => t.id).join() === 'ENG,FRA,IRE,SCO,NZL,RSA,AUS,ARG,FIJ,JPN,CDN,USA,MPL,PRE',   // every nation on the XV rankings has a 5 somewhere; Montpellier and Pretoria are the clubs with one
+  ok(X.ALL_TEAMS.filter(t => R.teamStars(t).size).map(t => t.id).join() === 'ENG,FRA,IRE,SCO,NZL,RSA,AUS,ARG,FIJ,JPN,CDN,USA,' + (MORE_ON ? 'TGA,SAM,' : '') + 'MPL,PRE',   // every nation on the XV rankings has a 5 somewhere; Montpellier and Pretoria are the clubs with one. Tonga and Samoa (NAT_MORE): Power 5, so Crunch and Hand-Off; off, the list as it was
      `the sides with stars: ${X.ALL_TEAMS.filter(t => R.teamStars(t).size).map(t => t.id + ' ' + R.teamTraitNames(t).join('/')).join(', ')}`);
   const fra = R.teamStars(team('FRA')), ire = R.teamStars(team('IRE'));
   ok(fra.size === 4 && fra.get(7).join() === 'burst' && fra.get(6).join() === 'handoff' && [...fra].filter(([n]) => n <= 3).length === 2, `France: four stars, Burst on 7, Hand-Off on 6, Crunch and Engine on two forwards (${starMap(team('FRA'))})`);
