@@ -97,7 +97,7 @@ What was checked on 13 December 2026, against the standalone candidate:
 - `app/scripts/check-standalone.mjs`: on boot, online and offline, the game makes no request and reads no cached results.
 - The iPhone simulator, online: first launch through to a Quick Match opened no network connection (the system network log shows set-up only).
 - The native code: Capacitor's core and its App, Haptics, Preferences and Status Bar plugins, and `@capgo/native-purchases`, which uses StoreKit only. None has analytics, advertising or a server of its own.
-- Import, the one feature that fetches a web page, opens only with Super Fan, and no club is agreed, so the app has no route to it.
+- Add Your Team (the import), the one feature that fetches a web page, is switched off in the app (`STORE_IMPORT` is false in src/store.js), so the app has no route to it.
 
 So the privacy manifest declares no collected data and no tracking, and the App Store Connect answer is **Data Not Collected**. Apple's own processing of a purchase is not collection by the developer. Recheck before submitting if a club is agreed (Import then fetches the club's page from the player's device) or a plugin is added. [Apple's privacy guidance](https://developer.apple.com/app-store/app-privacy-details/).
 
@@ -105,11 +105,11 @@ The optional age group, gender, player name, teams (with any names given to thei
 
 **The age group and App Review.** The first launch asks for an age group (Mini, Junior or Adult). It is three self-declared bands that set the difficulty and the team category, not a birthday, and it never leaves the device. Every step can be skipped. A reviewer may still ask why the game asks; say so in the review notes. **[OWNER: check Apple's age-assurance guidance (the Declared Age Range API) on the day, and confirm the Age Assurance answer above; no store setting has been changed for this.]**
 
-This first version offers only Full Game. Revisit the disclosure before enabling the Super Fan import or Supporters' Wall, which add visits to club sites and optional email requests from adults.
+This first version offers only Full Game. Revisit the disclosure before switching on Add Your Team (`STORE_IMPORT`) or enabling the Supporters' Wall, which add visits to club sites and optional email requests from adults.
 
 ## Export Compliance
 
-The app uses encryption only through the operating system: Apple's own StoreKit, and HTTPS for Import's fetch once Super Fan is on sale. That is exempt. Set `ITSAppUsesNonExemptEncryption` to `false` (NO) in the app's Info.plist, and App Store Connect stops asking for each build. If it asks anyway, the answer is that the app uses only encryption built into Apple's operating system ("None of the algorithms mentioned above" in the current wording), so no documentation is needed.
+The app uses encryption only through the operating system: Apple's own StoreKit, and HTTPS for Add Your Team's fetch once it is switched on. That is exempt. Set `ITSAppUsesNonExemptEncryption` to `false` (NO) in the app's Info.plist, and App Store Connect stops asking for each build. If it asks anyway, the answer is that the app uses only encryption built into Apple's operating system ("None of the algorithms mentioned above" in the current wording), so no documentation is needed.
 
 The checked-in iPhone target sets this key. Verify it in the archive before selecting the build for submission.
 
@@ -125,7 +125,7 @@ App Store Connect asks whether the app contains, shows or accesses third-party c
 - **Quins** (formerly Harlequins) is in the Local list with magenta and light blue. The owner renamed it from the professional club's registered name to the nickname on 2026-11-08; the colours stay. If the professional club objects, rename it by place, as the professional sides are.
 - **Grand Slam, Triple Crown and Wooden Spoon** are used as the championship's honours. They are generic sporting terms; they are left out of the store copy anyway.
 - **Import** reads public club and tournament pages that the player chooses, keeps only team names, colours and table numbers, and never keeps a person's name or photo.
-- **Club import (Super Fan only).** Pitchero's published terms reserve rights in its service and distinguish the content uploaded by clubs. Confirm permission for the proposed use with the relevant rights holders before enabling a partner import. This is separate from the live feed used in the first release. [Pitchero terms](https://www.pitchero.com/terms-of-service).
+- **Club import (Add Your Team, in the Full Game once switched on).** Pitchero's published terms reserve rights in its service and distinguish the content uploaded by clubs. Confirm permission for the proposed use with the relevant rights holders before switching it on (`STORE_IMPORT`). This is separate from the live feed used in the first release. [Pitchero terms](https://www.pitchero.com/terms-of-service).
 - **Typefaces**: Big Shoulders Display and Atkinson Hyperlegible, both under the SIL Open Font License, with the licence files shipped next to the fonts.
 
 ## In-App Purchases
@@ -134,8 +134,8 @@ All are **Non-Consumable**. Create them under Monetisation, In-App Purchases, be
 
 | Product ID | Reference name | Price | Notes |
 |---|---|---|---|
-| `tryline.full` | Full Game | £1.99 | Career, Championship and International modes, Create Team, Professional and International difficulty, the Legends sides, and every team in Quick Match. |
-| `tryline.fan.farnham` | Super Fan Farnham RUFC | £3.99 | Full Game, Add Your Team, the club's colours on the home with the Super Fan badge, and a Super Fan trophy. Farnham RUFC's share is 50%, to be confirmed in writing by the club before launch (LAUNCH_CHECKLIST.md). On sale in the game only once its share is set and `agreed:true` is on its FAN_CLUBS entry, in the build submitted. |
+| `tryline.full` | Full Game | £1.99 | Career after its free first season, Championship and International modes, Create Team, Professional and International difficulty, the Legends sides, every team in Quick Match, and Add Your Team once `STORE_IMPORT` is true. |
+| `tryline.fan.farnham` | Super Fan Farnham RUFC | £3.99 | Full Game, the club's colours on the home with the Super Fan badge, and a Super Fan trophy. Farnham RUFC's share is 50%, to be confirmed in writing by the club before launch (LAUNCH_CHECKLIST.md). On sale in the game only once its share is set and `agreed:true` is on its FAN_CLUBS entry, in the build submitted. |
 | `tryline.fan.<club>` | Super Fan (club name) | £3.99 | One per partner club, same shape. There is no generic `tryline.fan`. |
 
 The ids are the store builder's (src/store.js, `FAN_CLUBS`, and `trylinerugby/store/README.md`); they must match exactly.
@@ -154,13 +154,13 @@ Career, Championship and International modes
 
 The owner's wording (44 of 45), 9 November 2026: "play as and support your club" and "career, championship, international modes". Create Team, Professional and International difficulty, the Legends sides and every team in Quick Match (All Teams, 2026-12-09) are in the Full Game too; they are named on the Unlock card in the game, where there is room (Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams).
 
-Review notes for the Full Game (the purchase's own App Review field, up to 4,000 characters). Its review screenshot is the Unlock card from a locked Career, at the iPhone 6.9-inch size.
+Review notes for the Full Game (the purchase's own App Review field, up to 4,000 characters). Its review screenshot is the Unlock card from a locked Championship, at the iPhone 6.9-inch size.
 
 <!-- copy:apple.iap.full.review -->
 ```text
-Full Game (tryline.full) is a non-consumable. It unlocks Career, Championship and International modes, Create Team, Professional and International difficulty, playing the Legends sides, and every team in Quick Match.
+Full Game (tryline.full) is a non-consumable. It unlocks Career after its free first season, Championship and International modes, Create Team, Professional and International difficulty, playing the Legends sides, and every team in Quick Match.
 
-To find it: on the home screen, tap any mode that shows a lock, such as Career. The Unlock card opens with the Full Game button and its price. The same button is under Team and Settings on the home screen, then the Game tab, then Grown-Ups, beside Restore Purchases.
+To find it: on the home screen, tap any mode that shows a lock, such as Championship. The Unlock card opens with the Full Game button and its price. The same button is under Team and Settings on the home screen, then the Game tab, then Grown-Ups, beside Restore Purchases.
 
 Before the purchase sheet opens, a grown-up check asks a multiplication written out in words, always with a three-figure answer (for example "What is seventeen times six?", 102). Tap the three figures.
 
@@ -174,7 +174,7 @@ Super Fan: Farnham RUFC
 
 <!-- copy:apple.iap.fan.description -->
 ```text
-Full Game, Add Your Team, for Farnham RUFC.
+Full Game, club colours and a gold trophy.
 ```
 
 **Family Sharing.** Non-consumables can be shared with a Family Sharing group. Turning it on is kind to families (one unlock for every child's device). It cannot be turned off again for a product once on. For Super Fan it means one sale can unlock several devices, and only the one sale is reported and shared with the club. **On for both products (owner, 2026-11-08).** Set it when each product is created; it cannot be switched off later. The support page tells parents a family member gets the unlocks on their own Apple Account.
@@ -193,7 +193,7 @@ Without Super Fan (attach `tryline.full` only):
 ```text
 Tryline Rugby Sevens is a rugby sevens game. The whole game runs from files inside the app and plays offline; it downloads no code.
 
-Unlock: Full Game (tryline.full) is a non-consumable in-app purchase. Career, Championship and International modes, Create Team, Professional and International difficulty, the Legends sides (won with medals, played with the Full Game), and in Quick Match every team outside your club's league and the national sides show a lock, and open an Unlock card. To restore a purchase, open Team and Settings on the home screen, select the Game tab, then Grown-Ups and Restore Purchases.
+Unlock: Full Game (tryline.full) is a non-consumable in-app purchase. Championship and International modes, Create Team, Professional and International difficulty, the Legends sides (won with medals, played with the Full Game), and in Quick Match every team outside your club's league and the national sides show a lock, and open an Unlock card. Career's first season is free; Continue on the screen that ends it opens the same Unlock card, and the career stays saved. To restore a purchase, open Team and Settings on the home screen, select the Game tab, then Grown-Ups and Restore Purchases.
 
 Grown-up check: purchases, Restore Purchases and the privacy and support links first ask a multiplication written out in words, always with a three-figure answer (for example "What is seventeen times six?", 102). Tap the three figures; the answer is checked as the third goes in. Two wrong answers in a row make it wait before the next try.
 
@@ -208,11 +208,9 @@ With Super Fan (attach `tryline.full` and the agreed club's `tryline.fan.<club>`
 ```text
 Tryline Rugby Sevens is a rugby sevens game. The whole game runs from files inside the app and plays offline; it downloads no code.
 
-Unlocks: Full Game (tryline.full) and Super Fan for a partner club (tryline.fan.<club>) are non-consumable in-app purchases. Locked modes show an Unlock card. To restore a purchase, open Team and Settings on the home screen, select the Game tab, then Grown-Ups and Restore Purchases.
+Unlocks: Full Game (tryline.full) and Super Fan for a partner club (tryline.fan.<club>) are non-consumable in-app purchases. Locked modes show an Unlock card. Career's first season is free; Continue on the screen that ends it opens the same Unlock card, and the career stays saved. To restore a purchase, open Team and Settings on the home screen, select the Game tab, then Grown-Ups and Restore Purchases.
 
-Grown-up check: purchases, Restore Purchases, the privacy and support links and Add Your Team first ask a multiplication written out in words, always with a three-figure answer (for example "What is seventeen times six?", 102). Tap the three figures; the answer is checked as the third goes in. Two wrong answers in a row make it wait before the next try.
-
-Add Your Team (part of Super Fan: at the top of the home screen, and on the team screen beside Create Team) reads a club or tournament page you paste in. A public link to try: [OWNER: the partner club's own page, used with the club's consent]. The app fetches only that page and up to two pages it links to on the same site, keeps team names and a table, and keeps nothing about any person.
+Grown-up check: purchases, Restore Purchases and the privacy and support links first ask a multiplication written out in words, always with a three-figure answer (for example "What is seventeen times six?", 102). Tap the three figures; the answer is checked as the third goes in. Two wrong answers in a row make it wait before the next try.
 
 Supporters' Wall (Super Fan only: the Super Fan tile in the Locker, and the Grown-Ups panel): after the grown-up check, a grown-up who confirms they are 18 or over can type a first name and a town or initial, and Continue opens their own email app with a request to us written out. The app sends nothing and keeps no name. We check each request by hand before the name goes on our Super Fan web page, and take a name off whenever asked.
 
@@ -221,6 +219,13 @@ Super Fan is an ordinary purchase of an unlock. Before purchase the game states 
 On first launch, choose an age group and tap Play a Quick Match to play immediately. To customise your player, continue through setup. You can tap Skip on every step. Choosing Mini hides Contact Games. Leaving Minis shows Leave Minis? with Change and Keep Minis and needs no grown-up check.
 
 No accounts, ads or analytics. Player profiles and saves stay on the device. The app makes no network requests of its own and uses its own team ratings, with no live results or rankings.
+```
+
+Add Your Team: once `STORE_IMPORT` is true in the build, add this paragraph after the grown-up check's in either version, and add "and Add Your Team" to the grown-up check's list of what it guards.
+
+<!-- copy:apple.review.import -->
+```text
+Add Your Team (part of the Full Game: at the top of the home screen, and on the team screen beside Create Team) reads a club or tournament page you paste in. A public link to try: [OWNER: a club's own page, used with the club's consent]. The app fetches only that page and up to two pages it links to on the same site, keeps team names and a table, and keeps nothing about any person.
 ```
 
 Check the notes against the build being submitted, Restore Purchases' place above all: the Grown-Ups panel is the store work's, and its labels may change before launch. `node tools/listing.mjs --launch` asks for the club link only once a club is agreed.

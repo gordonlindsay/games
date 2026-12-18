@@ -9,8 +9,9 @@
    Tried and left out: the CPU's line standing further back at the ruck, and fewer men coming at the carrier. Neither gave him longer. */
 const SPACE = {
   on:true,
+  adultMatch:0.48,
   react:[0, 0.3, 0],          // seconds, by level (Juniors, Adults, Professional)
 };
 // SPACE_TUNE
 const spaceOn = t => !!(SPACE.on && M && M.arcade && !M.two && !M.kids && !practice && isHuman(t) && !isHuman(1 - t));   // side t: a person against the CPU, in a match he plays
-const spaceHeld = c => c.quick && spaceOn(c.team) && c.hold < SPACE.react[levelOf(c.team)];   // c has just picked it up, and the CPU has not turned to him yet (quick: from a ruck, scrum or lineout, releaseTo)
+const spaceHeld = c => c.quick && spaceOn(c.team) && c.hold < (adultsMatch() ? SPACE.adultMatch : SPACE.react[levelOf(c.team)]);   // c has just picked it up, and the CPU has not turned to him yet (quick: from a ruck, scrum or lineout, releaseTo)

@@ -26,6 +26,20 @@ const jobs = [
   ['pressure', ['tools/pressure.mjs']],                     // pressure, the spill and the egg's bounce; PRESSURE off pinned to b706c3e
   ['maul', ['tools/maul.mjs']],                             // the maul: the trigger and its gates, the CPU's call, each result, the wheel, the world's maul, two player, the cards, MAUL off as before (its browser part runs where Playwright is installed)
   ['edge', ['tools/edge.mjs']],                             // Easy's edge: who has it, each lever's size, the Line Break, On Fire's Easy numbers, EDGE off as 90353c3
+  ['adults-match', ['tools/adults-match.mjs']],
+  ['last-play', ['tools/last-play.mjs']],
+  ['matchday', ['tools/matchday.mjs']],
+  ['grounds', ['tools/grounds.mjs']],
+  ['kit-wear', ['tools/kit-wear.mjs']],
+  ['kicker-art', ['tools/kicker-art.mjs']],
+  ['contact-art', ['tools/contact-art.mjs']],
+  ['opposition', ['tools/opposition.mjs','1','--opening']],
+  ['half-review', ['tools/half-review.mjs']],
+  ['coach-board', ['tools/coach-board.mjs']],
+  ['try-replay', ['tools/try-replay.mjs']],
+  ['voice-pack', ['tools/voice-pack.mjs']],
+  ['conditions', ['tools/conditions.mjs']],
+  ['tactics', ['tools/tactics.mjs']],
   ['space', ['tools/space.mjs']],                           // Adults' moment on the ball after a pick-up: who has it, its length, never after a pass, no draw, SPACE off as 32a8e74
   ['knock', ['tools/knock.mjs']],                           // the knock-ons: each lever's size, the Big Hit's spill yours only, the Knock-On tag, one draw a catch, KNOCK off as 20cbcaf
   ['calls', ['tools/calls.mjs']],                           // the possession calls and the interception rules: each call, colour and sound, On Fire after its moment, the Line Break held, no interception out of the hands, nobody down, retiring or offside playing the ball, CALLS off as b4a25d5 (its browser part runs where Playwright is installed)

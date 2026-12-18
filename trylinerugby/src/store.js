@@ -1,9 +1,10 @@
 /* =========================================================
    Store: the one-off unlocks, who has them, and the adapter to the app stores.
 
-   Free: Quick Match, Skill Games, Kids, Easy and Normal, How to Play, Two Player (no home button), the Locker and My Team. Full Game
-   (tryline.full) adds Career, Championship and International modes, Create Team, Hard and playing the Legends sides (unlocked by Gold medals on every tier). Super Fan of a partner club (tryline.fan.<key>, one product a club) is the Full
-   Game and Add Your Team (the import), and marks the player as that club's Super Fan: My Team's box (when the club is My Team) in its colours with the Super Fan badge,
+   Free: Quick Match, Skill Games, Kids, Easy and Normal, How to Play, Two Player (no home button), the Locker, My Team and a career's
+   first season (storeSeasonFree). Full Game (tryline.full) adds the rest of Career, Championship and International modes, Create Team, Hard,
+   playing the Legends sides (unlocked by Gold medals on every tier) and, once it is on sale (STORE_IMPORT), Add Your Team (the import).
+   Super Fan of a partner club (tryline.fan.<key>, one product a club) is the Full Game, and marks the player as that club's Super Fan: My Team's box (when the club is My Team) in its colours with the Super Fan badge,
    a gold Super Fan trophy in the Locker and the Trophy Cabinet (src/locker.js), and the club offered first in Career and Championship.
    No subscriptions, no ads, no accounts, no server: a purchase is kept on this device in the save's own field (store), and Restore
    Purchases reads it back from the App Store or Google Play.
@@ -26,8 +27,11 @@
    ========================================================= */
 const STORE_WEB_TIER = 'full';             // the web build: 'full' now, 'free' at launch (trylinerugby/store/README.md)
 const STORE_FULL = 'tryline.full';         // Full Game, £1.99; Super Fan, £3.99 (prices live in App Store Connect and Play Console)
-const STORE_FULL_HAS = ['champ', 'career', 'create', 'hard', 'legends', 'teams'];   // legends: a Legends side unlocked in the Locker is played with the Full Game (src/locker.js); won on any tier. teams: every side in Quick Match (storeTeamFree)
-const STORE_FAN_HAS = [...STORE_FULL_HAS, 'import'];   // Super Fan: everything in the Full Game, and Import
+const STORE_FULL_HAS = ['champ', 'career', 'create', 'hard', 'legends', 'teams', 'import'];   // legends: a Legends side unlocked in the Locker is played with the Full Game (src/locker.js); won on any tier. teams: every side in Quick Match (storeTeamFree)
+/* Add Your Team (the import) is the Full Game's (the owner, 2026-12-17; Super Fan's alone before, so a supporter of a club with no
+   partnership had to buy another club's). false keeps it out of the app altogether, bought or not, and out of the Unlock card: it stays
+   false until Pitchero's terms are settled and the privacy answers are updated (store-listing/LAUNCH_CHECKLIST.md). The web on 'full' has it either way. */
+const STORE_IMPORT = false;
 /* Partner clubs. key names the product (tryline.fan.<key>), so Apple's and Google's sales reports count each club's unlocks with
    nothing collected by us. name is how the game names the club; team is its side in data.js, for the badge's kit and the side
    offered first. share is the club's percentage of what we receive for each Super Fan unlock (the proceeds, after the store's
@@ -51,6 +55,7 @@ const STORE_CREST = /^crests\/[a-z0-9-]{1,32}\.(?:png|webp|svg)$/;   // a crest 
 const STORE_ID = /^tryline\.(?:full|fan\.[a-z0-9]{1,24})$/;   // a product id the save may keep: one from a club since dropped stays bought
 let storeNativeHook = null;                // the tests' stand-in for nativeOn (src/native.js)
 let storeTierHook = null;                  // the tests' stand-in for STORE_WEB_TIER
+let storeImportHook = null;                // the tests' stand-in for STORE_IMPORT
 let storeUse = null;                       // the tests' backend, in place of the app's or the stub
 let storePrices = {};                      // product id: its price as the store writes it (£1.99), once the store has said
 let storeAsked = false;                    // the store has answered a price request, or failed to, since the start
@@ -91,12 +96,18 @@ function storeFanOwned() {
 }
 const storeCrest = c => (c && typeof c.crest === 'string' && STORE_CREST.test(c.crest) ? c.crest : null);
 const storeAnyFan = () => storeNative() && storeBought.some(id => id.startsWith('tryline.fan.'));   // any Super Fan unlock, a club since dropped from FAN_CLUBS included, still unlocks
+const storeImportOn = () => (storeImportHook != null ? !!storeImportHook : STORE_IMPORT);
 function storeHas(f) {
-  if (!STORE_FAN_HAS.includes(f)) return true;           // the free tier
+  if (!STORE_FULL_HAS.includes(f)) return true;          // the free tier
   if (!storeNative()) return storeTier() !== 'free';     // the web: the tier alone
-  if (storeAnyFan()) return true;
-  return f !== 'import' && storeBought.includes(STORE_FULL);
+  if (f === 'import' && !storeImportOn()) return false;  // not in the app yet, whatever is bought
+  return storeAnyFan() || storeBought.includes(STORE_FULL);
 }
+/* ---------- the free first season (the owner, 2026-12-17) ----------
+   A career's first season, its league's five rounds and the screen that ends it, is played on every tier: a new player, and a career still
+   in year 1's league. Continue on that screen is the Full Game's (careerOn, src/ui-career.js), and so is everything after it; the career
+   stays saved, only locked. Start New Career gives another first season, as often as he likes. */
+const storeSeasonFree = () => typeof career === 'undefined' || !career || (career.year === 1 && career.phase === 'league');
 /* ---------- the free tier's teams (the owner, 2026-12-09) ----------
    Quick Match on the free tier plays, on both sides: your own club (My Team's, myClubTeam), every other club in its league, and the
    category's twelve nations. With no club picked, England's top league (the Premiership) stands in for your club's. Everything else
@@ -142,14 +153,15 @@ const storeShareLine = c => T_('Supports {0}: {1}% of what we receive for every 
 /* What can be bought, in the app: for a locked feature, what unlocks it; for the Grown-Ups panel (f null), all not yet owned.
    A Super Fan club is offered only once its share is set and agreed. */
 function storeOffers(f) {
-  if (!storeNative()) return [];
+  if (!storeNative() || (f === 'import' && !storeImportOn())) return [];
   const out = [], fan = storeAnyFan();
   if (!fan && !storeBought.includes(STORE_FULL) && (f == null || STORE_FULL_HAS.includes(f))) out.push({ id:STORE_FULL, kind:'full' });
   for (const c of FAN_CLUBS) if (storeShareOk(c) && storeTeamOf(c) && !storeBought.includes(c.product) && (f == null || !storeHas(f))) out.push({ id:c.product, kind:'fan', club:c });
   return out;
 }
-/* A locked control is shown only where something unlocks it: in the app, Add Your Team stays away until a Super Fan club is on sale. */
-const storeOffered = f => storeHas(f) || !storeNative() || storeOffers(f).length > 0;
+/* A locked control is shown only where something unlocks it: Add Your Team stays away from the app, and from the free web that points to
+   it, until it is on sale (STORE_IMPORT). */
+const storeOffered = f => (f === 'import' && storeLive() && !storeImportOn() ? false : storeHas(f) || !storeNative() || storeOffers(f).length > 0);
 
 /* ---------- the Supporters' Wall ----------
    The name as the grown-up typed it, on one line and 40 characters at most, and the email it goes in: to STORE_MAIL, with the club in

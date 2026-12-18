@@ -106,6 +106,7 @@ function updateScrum(c, dt) {
   for (const s of [0, 1]) if (cpuSide(s)) eff[s] = c.base[s]*(1 + 0.22*Math.sin((t-SCRUM_SET)*2.4 + c.wave));
   c.mine = eff[0]; c.theirs = eff[1];
   c.pos = clamp(c.pos + (c.mine - c.theirs)*1.8*dt, -2.5, 2.5);
+  selectedScrumDrive(c);
   if (t >= SCRUM_SET + SCRUM_PUSH || Math.abs(c.pos) >= SCRUM_DOM) resolveScrum(c);
 }
 function resolveScrum(c) {
@@ -183,7 +184,7 @@ function updateLineout(c, dt) {
     c.outcome = 'caught';
     const w = c.winner, steal = w !== c.team;
     say(steal ? K_('Lineout Steal') : K_('Lineout Won'), steal ? '' : 'small', w);
-    if (steal) buzz(40);
+    if (steal) { buzz(40); selectedPlayCue('14'); }
     finishCut(() => { releaseTo(w, c.x, c.y, 'lineout'); if (steal) surge(w, 2.5); }, 0.9);
   }
   if (c.outcome === 'over' && c.winner == null && t >= c.decidedAt + 0.45) {
@@ -196,7 +197,7 @@ function updateLineout(c, dt) {
 function autoLineout(s) {
   const T = s.team, o = 1-T, edge = (M.nat[T].handling - M.nat[o].handling)*0.03;
   const w = rnd() < clamp(0.84 + edge, 0.7, 0.93) ? T : o;
-  if (w !== T) say(K_('Lineout Steal'), 'small', w);
+  if (w !== T) { say(K_('Lineout Steal'), 'small', w); selectedPlayCue('14'); }
   releaseTo(w, s.x, s.y, 'lineout');
 }
 

@@ -4,7 +4,7 @@
    drawn in its colours, a locked one is dimmed with the pip and the name of the medal that unlocks it, and a locked Legends
    side is a padlock with the Gold count it needs. The rules are in src/locker.js.
    ========================================================= */
-const LOCKER_TABS = ['Medals', 'Ball', 'Boots', 'Legends'];
+const LOCKER_TABS = ['Medals', 'Ball', 'Boots', 'Legends', 'Achievements'];
 let lockerTab = 0, lockerSvgN = 0;
 const LOCKER_ICON = {   // 40x40, drawn in the chalk line; .acc is the gold accent
   hat:'<ellipse cx="10" cy="27" rx="6.5" ry="4.2" transform="rotate(-28 10 27)"/><ellipse cx="20" cy="14" rx="6.5" ry="4.2" transform="rotate(-28 20 14)" class="acc"/><ellipse cx="30" cy="27" rx="6.5" ry="4.2" transform="rotate(-28 30 27)"/>',
@@ -81,6 +81,7 @@ function renderLocker(news) {
   [...$('lk-tabs').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === lockerTab)));
   const body = $('lk-body');
   body.className = 'lk-body lk-t' + lockerTab;
+  if (lockerTab === 4) { awardPanel(body); return; }
   if (lockerTab === 0) {
     body.innerHTML = lockerFanHtml(news) + LOCKER_FEATS.map(f => {
       const t = lockerTier(f.id), next = lockerNext(f.id), n = lockerCount(f.id);
@@ -123,13 +124,16 @@ function lockerCard(kind) {
   const show = on => {                                       // the card makes room for them beside the stats on a phone held sideways,
     el.hidden = !on; $('m-break').classList.toggle('lk-on', on);   // spanning the rows shown above Continue and no more (styles.css)
     const card = el.parentElement;                           // (no layout, and no parent, in the tools' headless page)
-    if (on && card) el.style.setProperty('--lk-rows', [...card.children].filter(c => c !== el && !c.hidden && c.id !== 'br-go' && c.id !== 'br-row').length);
+    if (on && card) el.style.setProperty('--lk-rows', [...card.children].filter(c => c !== el && !c.hidden && c.id !== 'br-actions' && c.id !== 'br-row').length);
   };
   if (kind !== 'full' || !M.lkFrom) { show(false); el.innerHTML = ''; return; }
   const { medals, legends } = lockerNews(id => Math.max(lockerSeen(id), M.lkFrom[id] || 0));
-  if (!medals.length) { show(false); el.innerHTML = ''; return; }
+  const awards=M.newAwards||[];
+  if (!medals.length && !awards.length && !M.pressNotice) { show(false); el.innerHTML = ''; return; }
   el.innerHTML = (M.two ? '<p class="lk-who"><i class="stag s0" aria-hidden="true">1</i>' + T_('Player 1') + '</p>' : '') + medals.map(m => `<p class="lk-won" aria-label="${T_(m.feat.name)}, ${T_(LOCKER_MEDALS[m.tier - 1])}${m.item ? ', ' + lockerItemName(m.item) : ''}">${lockerDisc(m.tier)}<b>${T_(m.feat.name)}</b>${m.item ? `<span class="lk-got">${lockerSwatch(m.item.kind, m.item)}${lockerItemName(m.item)}</span>` : ''}</p>`).join('')
     + (legends.length ? `<p class="lk-won lk-newleg"><b>${T_('New Legends')}</b>${legends.map(t => `<span class="lk-got">${jersey(t)}${esc(legendName(t))}</span>`).join('')}</p>` : '');
+  if(awards.length) el.innerHTML='<p class="lk-won award-flash"><b>'+T_('Unlocked')+' · '+awards[0].name+(awards.length>1?' +'+(awards.length-1):'')+'</b></p>'+el.innerHTML;
+  if(M.pressNotice) el.innerHTML+='<p class="lk-won"><b>'+M.pressNotice+' · '+T_('Scrapbook')+'</b></p>';
   show(true);
   lockerMarkSeen(medals.map(m => m.feat.id));
 }

@@ -212,6 +212,8 @@ function careerCreate(o) {
 function careerStart(o) {                            // Start Career on the new player screen
   if (practice) return null;
   const cr = careerCreate(o); if (!cr) return null;
+  cr.path=sevenPath({},cr.num);
+  ['pace','power','handling','kicking','stamina'].forEach((k,i)=>{cr.skills[k]=SEVEN[cr.num][1][i];});
   career = cr; careerLast = null;
   save();
   return cr;
@@ -244,8 +246,8 @@ function careerNext(cr) {
   for (const ph of CAREER_PHASES.slice(from + 1)) {
     if (ph === 'county' && K && careerCountyOn(cr)) return { phase:'county', kind:'county' };
     if (ph === 'cup' && won && K && CAREER_EURO.includes(careerLeague(cr))) return { phase:'cup', kind:'euro' };
-    if (ph === 'intl' && ovr >= CAREER_CALL.bar) return { phase:'intl', kind:K && cr.year % CAREER_CALL.every === 0 ? 'world' : 'six', first:!cr.country };
-    if (ph === 'tour' && K && cr.year % CAREER_CALL.every === CAREER_CALL.tourAt && CAREER_HOME.includes(cr.country) && ovr >= CAREER_CALL.tour) return { phase:'tour', kind:'tour' };
+    if (ph === 'intl' && (ovr >= CAREER_CALL.bar || sevenReady(cr))) return { phase:'intl', kind:K && cr.year % CAREER_CALL.every === 0 ? 'world' : 'six', first:!cr.country };
+    if (ph === 'tour' && K && (!cr.path || cr.path.caps >= 5) && cr.year % CAREER_CALL.every === CAREER_CALL.tourAt && CAREER_HOME.includes(cr.country) && ovr >= CAREER_CALL.tour) return { phase:'tour', kind:'tour' };
   }
   return { phase:'transfer' };
 }
@@ -294,10 +296,12 @@ function careerAdvance(country) {
   const cr = career, out = careerOutcome(cr);
   if (practice || !out) return false;
   careerBank(cr, out);
+  if(out.won){const side=cr.season?cr.season.teams[cr.season.user]:cr.cup.teams[careerCupUser(cr.cup)];pressEvent(cr,'trophy',side.name,side);}
   if (out.next.phase === 'intl' && out.next.first) {
     const own = careerOwnSide(cr);
     cr.country = own ? own.id : careerNations(careerCat(cr)).some(t => t.id === country) ? country : 'ENG';
     careerLocker('callup');
+    pressEvent(cr,'call',careerNations(careerCat(cr)).find(t=>t.id===cr.country)?.name||cr.country);
   }
   careerEnter(cr, out.next);
   careerLast = null;
@@ -321,6 +325,11 @@ function careerSign(id) {
   const cr = career;
   if (practice || !cr || cr.phase !== 'transfer') return false;
   const to = id && (cr.offers || []).includes(id) ? careerClubById(id) : null;
+  if(to&&cr.path){
+    cr.path.captain=false;cr.path.trust=0;cr.path.bond='';cr.path.pending=0;
+    pressEvent(cr,'move',to.name,to);
+    sevenNote(cr,'Joined '+to.name+'. A new squad to get to know.');
+  }
   if (to) { cr.club = careerSide(to); cr.league = careerListOf(to).key; careerLocker('transfer'); }
   cr.year++;
   careerEnter(cr, { phase:'league' });
@@ -427,7 +436,7 @@ function careerKicker(team) { return M.career && team === 0 && M.careerP ? M.car
 function careerStamina(p) { return M.career && p === M.careerP ? M.careerNat.stamina - careerTeamStamina(M.nat[p.team]) : 0; }   // his stamina against the team's, ability points: an extra term on him, the side's own fade and sprint length are the side's
 function careerFade(p) { const d = careerStamina(p); return d ? 1 + d*CAREER_FADE*clamp(M.clock/M.halfLen, 0, 1) : 1; }   // nothing at the kick-off, the full shade at the hooter
 function careerSprintDrain(p) { const d = careerStamina(p); return d ? clamp(1 - d*CAREER_SPRINT, 0.7, 1.3) : 1; }
-function careerDeed(kind, p) { if (M.career && M.careerDeeds && p && p === M.careerP) M.careerDeeds[kind]++; }
+function careerDeed(kind, p) { if(M.career)pressCredit(kind,p); if (M.career && M.careerDeeds && p && p === M.careerP) M.careerDeeds[kind]++; }
 function careerKickoff() { if (M.career && M.careerP && isHuman(0)) setCtrl(0, M.careerP); }
 function careerDeedGains(deeds) {
   const gains = {}, keys = careerSkillKeys();
@@ -446,6 +455,7 @@ function careerRecordResult() {
   const cr = career, f = careerAhead(cr);
   if (!f || !M || !M.career || M.demo || M.two || practice || M.careerDone) return false;
   const home = f.home === f.user, us = [M.score[0], M.tries[0]], them = [M.score[1], M.tries[1]];
+  const assessment=sevenAssessment(cr);
   M.careerDone = true;
   const c = cr.season;
   if (c) {
@@ -465,6 +475,7 @@ function careerRecordResult() {
   T.matches++; T.tries += deeds.tries || 0; T.tackles += deeds.tackles || 0; T.goals += deeds.goals || 0;
   cr.trained = false;
   careerLast = { kind:'match', gains };
+  if(cr.path)sevenRecord(cr,f,deeds,gains,assessment);
   careerLifeRound(cr, deeds);                        // Energy back, Morale from the result, Team Spirit from his part in it (held in a cup)
   save();
   return true;
@@ -541,7 +552,7 @@ function cleanCareer(c) {
     ...(typeof c.union === 'string' && unionOf(c.union) ? { union:c.union } : null),
     country, skills, year, phase, seasons:careerInt(c.seasons, 0, 100000) || 0, season, cup, offers,
     trained:c.trained === true && (season ? season.round < 5 : !!cup), history, totals, trophies,
-    life:careerLifeClean(c.life) };
+    life:careerLifeClean(c.life), ...(c.path ? {path:sevenPath(c.path,CAREER_POS[pos].includes(c.num)?c.num:CAREER_POS[pos][0])} : {}) };
 }
 /* Your player: a star in the trim, the shirt or chalk, whichever stands off the grass, on his back on Top and over his head in a behind
    view, drawn over the men so a ruck can't hide him. No ring of his own: a ring on the grass always means who you control now. */

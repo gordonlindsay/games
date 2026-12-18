@@ -322,7 +322,7 @@ function releaseTouch() {                                  // the phone turned, 
    when the browser makes no click of its own. A browser's click that comes anyway, before the next touch and at the tap, is eaten. The
    tutorial card's tap anywhere is the card's own click. A mouse, the keys and a controller click as before; a menu outside play is
    untouched. */
-const TAP = { layers:'#m-tut, #m-pen, #m-break, #m-pause, #m-practice, #b-pause, .hc, #demo-skip', slop:12, move:16, near:48, gap:500, from:new Map(), eat:false, x:0, y:0, at:0 };
+const TAP = { layers:'#m-tut, #m-pen, #m-break, #m-pause, #m-matchday, #md-skip, #md-replay-close, #m-practice, #b-pause, .hc, #demo-skip', slop:12, move:16, near:48, gap:500, from:new Map(), eat:false, x:0, y:0, at:0 };
 function tapTarget(start) {                                // what a touch begun on start clicks when it lifts: a shown, enabled button in play, or the tutorial card itself
   const layer = start && typeof start.closest === 'function' ? start.closest(TAP.layers) : null;
   if (!layer || layer.closest('[hidden]')) return null;

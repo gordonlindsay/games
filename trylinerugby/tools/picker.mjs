@@ -126,19 +126,25 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   fresh();
 }
 
+{
+  fresh(); D.openTeams('quick');
+  const fixture = [shown(0).id, shown(1).id];
+  $('t-go').click();
+  ok(!T.M.demo && T.M.nat.map(t=>t.id).join() === fixture.join(), 'one tap starts the two displayed teams');
+}
 // 3. Setting a side, the primary, Kick Off; a swipe; Pick Opponent's lock and its rivals; 2 Players' mirror
 {
   fresh(); D.openTeams('quick');
   // re-pinned for the county clubs (LOCAL): Surrey's first Regional 1 South Central rival is Old Alleynians (4th of 12), ahead of Wimbledon (9th)
   ok(shown(1).id === 'OAE' && view(1).group.key === 'sur', 'Pick Opponent opens on Your Team\'s league rivals first: Old Alleynians for Farnham (both Regional 1 South Central)');
-  ok(P.primary() === 'Pick Farnham' && $('t-go').textContent === 'Pick Farnham', 'the primary sets Your Team first: Pick Farnham');
-  ok($('t-title').textContent === 'Pick Your Team' && $('t-eyebrow').textContent === 'Quick Match', 'Quick Match · Pick Your Team');
-  P.go();
-  ok(P.state().sides[0].set && P.state().on === 1 && P.primary() === 'Pick Old Alleynians' && $('t-title').textContent === 'Pick Opponent', 'Pick Farnham: set, on to the Opponent (Pick Opponent, Pick Old Alleynians)');
+  ok(P.primary() === 'Pick Farnham' && $('t-go').textContent === 'Kick off', 'Quick Match offers immediate kick-off');
+  ok($('t-title').textContent === 'Choose teams' && $('t-eyebrow').textContent === 'Quick Match', 'Quick Match · Choose teams');
+  P.set(0);
+  ok(P.state().sides[0].set && P.state().on === 1 && P.primary() === 'Pick Old Alleynians' && $('t-title').textContent === 'Choose teams', 'Pick Farnham: set, on to the Opponent (Pick Opponent, Pick Old Alleynians)');
   ok(T.sidesOf.quickPick() === by('FAR'), 'Your Team set is the one the tools read (quickPick)');
   ok(!view(1).ladder.some(g => g.teams.some(t => t.id === 'FAR')), 'the Opponent\'s ladder never has Your Team\'s side');
-  P.go();
-  ok(P.ready() && P.primary() === 'Kick Off' && $('t-go').textContent === 'Kick Off', 'both set: Kick Off');
+  P.set(1);
+  ok(P.ready() && P.primary() === 'Kick Off' && $('t-go').textContent === 'Kick off', 'both set: Kick Off');
   P.step(1, 1);
   ok(!P.state().sides[1].set && P.primary() === 'Pick ' + X.listName(shown(1)), 'moving a set side frees it: the primary picks it again');
   P.set(1); P.go();
@@ -461,7 +467,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   P.filterShut(); D.goHome();
   // fixed lists: no Filter, no icon, no group button
   for (const c of ['world', 'tour']) { D.openTeams('champ', c); ok(!P.filterable(view(0)) && !P.filter(0, '', { dev:'touch' }) && !fs0().open && $('t-find').hidden && !P.panel(0).includes('data-act="sheet"'), `the ${c === 'world' ? 'World Cup' : 'tour'}: a fixed list, no Filter, no icon, no group button`); }
-  D.openTeams('quick'); ok(!$('t-find').hidden && P.findWord() === 'Teams', 'Quick Match: the icon, Search Teams');
+  D.openTeams('quick'); ok($('t-find').hidden && $('m-filter').hidden && P.findWord() === 'Teams', 'Quick Match: search stays closed until a side is changed');
   // the search: folded, matched and ordered, each team once
   fresh(); st.fav = ['BTH']; st.recent = [['BTH'], []]; D.openTeams('quick'); P.filter(0, 'ba', { dev:'touch' });
   const L0 = view(0).ladder, hits = q => P.filterSearch(L0, q), ids = q => hits(q).map(h => h.t.id);
@@ -500,13 +506,13 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   // a pick: the side moved and set, on to the next side, the Filter shut; Close leaves it be
   fresh(); D.openTeams('quick'); P.filter(0, '', { dev:'touch' });
   P.filterSel(0, 1); P.filterSel(1, 1); P.filterSel(2, 1); const pickT = col(3).rows[2]; P.filterTap(3, 2);
-  ok(!fs0().open && $('m-filter').hidden && shown(0) === pickT && P.state().sides[0].set && P.state().on === 1 && $('t-title').textContent === 'Pick Opponent', `a team picked: Your Team ${X.listName(pickT)}, set, on to Pick Opponent, the Filter shut`);
+  ok(!fs0().open && $('m-filter').hidden && shown(0) === pickT && P.state().sides[0].set && P.state().on === 1 && $('t-title').textContent === 'Choose teams', `a team picked: Your Team ${X.listName(pickT)}, set, on to Pick Opponent, the Filter shut`);
   P.filter(1, 'cardiff', { dev:'touch' }); P.filterPick(fs0().hits[0].gi, fs0().hits[0].i);
   ok(shown(1).id === 'CDF' && P.state().sides[1].set && P.ready() && P.primary() === 'Kick Off', 'a match picked: the Opponent Cardiff, set; Kick Off');
   P.filter(0, '', { dev:'touch' }); P.filterSel(0, 0); P.filterSel(1, 0); const was = [view(0).gi, view(0).i, P.state().sides[0].set];
   P.filterClose(); ok(!fs0().open && json([view(0).gi, view(0).i, P.state().sides[0].set]) === json(was) && P.ready(), 'Close: the side as it was, still set');
   // each gate a pick goes through
-  fresh(); golds(10); S.setTier('free'); S.setBought([]); D.openTeams('quick');
+  fresh(); golds(10); S.setTier('free'); S.setBought([]); S.setImport(true); D.openTeams('quick');   // Add Your Team on sale, so its entry is on the ladder (src/store.js, STORE_IMPORT)
   P.filter(0, 'england 2003', { dev:'touch' }); const leg = fs0().hits[0];
   ok(leg.t.id === 'L03' && leg.path === 'Northern Hemisphere · England · National', 'a Legend found, under its nation\'s National');
   P.filterPick(leg.gi, leg.i);
@@ -515,7 +521,8 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   P.filter(0, '', { dev:'touch' }); P.filterSel(0, 2); P.filterTap(2, 0);
   ok(S.ui().mode === 'unlock' && S.ui().feature === 'create', 'Create Team on the free tier: the Unlock card');
   T.store.close(); P.filter(0, '', { dev:'touch' }); P.filterSel(0, 2); P.filterSel(1, 1); P.filterTap(2, 0);
-  ok(S.ui().mode === 'unlock' && S.ui().feature === 'import', 'Add Your Team: its Unlock card too');
+  ok(S.ui().mode === 'unlock' && S.ui().feature === 'import', 'Add Your Team, once on sale: its Unlock card too');
+  S.setImport(null);
   T.store.close(); S.setTier(null); golds(0);
   D.openTeams('quick'); P.filter(0, '', { dev:'touch' }); P.filterSel(0, 2); P.filterTap(2, 0);
   ok(!$('s-build').hidden && !fs0().open, 'with the Full Game: Create Team opens the builder');
@@ -604,7 +611,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   P.group(0, view(0).ladder.findIndex(x => x.key === 'mine.made') - view(0).gi);
   ok(P.panel(0).includes('<span class="pk-ctx"><span><span class="pk-area">My Clubs</span></span></span>'), 'My Clubs whole: it has no short form');
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
-  ok(css.includes('.pk-ctx .hx{font-size:0}\n.pk-sides.one .pk-ctx .hx{font-size:inherit}\n.pk-ctx .pk-area.off{font-size:0}') && !/\.pk-ctx[^{]*\{[^}]*(display:none|visibility:hidden)/.test(css) && /@container \(max-width:124px\)\{\s*\.fl-r \.hx\{display:none\}\s*\}/.test(css), 'the CSS: Northern Hemi on a card where two sides share the screen, the full name where it has one, an area left off (.off) at no size; on a card drawn at no size, never display:none, so a screen reader still hears the full name; in the Filter\'s Area column, Northern Hemi under 124px');
+  ok(css.includes('.pk-ctx .hx{font-size:0}\n.pk-sides.one .pk-ctx .hx{font-size:inherit}\n.pk-ctx .pk-area.off{font-size:0}') && !/\.pk-ctx[^{]*\{[^}]*(display:none|visibility:hidden)/.test(css.split('/* Matchday and Quick Match layout */')[0]) && css.includes('#s-teams.simple .pk-ctx') && /@container \(max-width:124px\)\{\s*\.fl-r \.hx\{display:none\}\s*\}/.test(css), 'the CSS: Northern Hemi on a card where two sides share the screen, the full name where it has one, an area left off (.off) at no size; on a card drawn at no size, never display:none, so a screen reader still hears the full name; in the Filter\'s Area column, Northern Hemi under 124px');
   D.openTeams('quick'); P.filter(0, '', { dev:'touch' });
   const areas = P.filterState().cols[0].rows, box = $('fl-cols').innerHTML;
   ok(json(areas.map(n => n.name)) === json(['Northern Hemisphere', 'Southern Hemisphere', 'My Clubs']) && areas.every(n => box.includes(`aria-label="${n.name}, `)), 'the Filter\'s areas named in full, and labelled in full for a screen reader whatever the column shows');

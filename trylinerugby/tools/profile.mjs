@@ -95,7 +95,7 @@ const club = id => X.ALL_TEAMS.find(t => t.id === id);
   fresh(); F.setFirst(true); F.boot(); ok(F.run() === null && shown() === 's-home', 'so boot leaves the home in place');
   F.setFirst(false);
   const boot = readGameSource().match(/function start\(data\) \{[\s\S]*?\n\}/)[0];
-  ok(/goHome\(\);\n  if \(!\(data && Object\.keys\(data\)\.length\)\) profileBoot\(\);/.test(boot), 'boot asks once the home is up, and never with the hot reload\'s data (a save)');
+  ok(/goHome\(\);\n  if \(window\.TRYLINE_PREVIEW\) \{if\(!settings\.camPick\)\{[^\n]+\}\}\n  else if \(!\(data && Object\.keys\(data\)\.length\)\) profileBoot\(\);/.test(boot), 'boot asks once the home is up, and never with the hot reload\'s data (a save)');
   const src = readGameSource();
   ok(/profileFirst = !raw;/.test(src) && /function profileBoot\(\) \{ if \(profileFirst && profileAuto\(\)\) profileSetupOpen\(\); \}/.test(src) && /navigator\.webdriver/.test(src), 'load marks a first launch only when storage has no save; profileBoot asks for a person (no navigator.webdriver)');
   ok(/nativeSaved\(\)\.then[\s\S]*?finish\(saved\)/.test(src) && /function finish|const finish = saved => \{[\s\S]*?localStorage\.setItem\(STORE, saved\)[\s\S]*?go\(\);/.test(src), 'the app puts its copy of a save into storage before the game starts, so a save restored that way is never a first launch');
@@ -404,7 +404,7 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   fresh(); F.set({ age:'adult', gender:'female', look:null }); st.cat = 'men'; D.openTeams('champ', 'int');
   ok($('t-cat').hidden && /Women$/.test($('t-go').textContent) && P.view(0).team === X.natList('women').find(t => t.id === P.view(0).team.id), `Championship as an Adult and Female: no switch, the women's twelve (${$('t-go').textContent})`);
   fresh(); F.set({ age:'adult', gender:'male', look:null }); st.cat = 'women'; D.openTeams('quick'); P.set(0);
-  ok($('t-cat').hidden && /^Pick (?!.*Women)/.test($('t-go').textContent) && st.cat === 'men', `Quick Match as an Adult and Male: Men, named so (${$('t-go').textContent})`);
+  ok($('t-cat').hidden && $('t-go').textContent === 'Kick off' && st.cat === 'men', `Quick Match as an Adult and Male: Men, named so (${$('t-go').textContent})`);
   fresh(); F.set({ age:'adult', gender:'male', look:null }); st.cat = 'women'; D.openJoin(); D.openTeams('two');
   ok(!$('t-cat').hidden && st.cat === 'women' && F.catFixed() === null, '2 Players keeps Men | Women | Minis and its own category (two people share the device): the profile decides nothing there');
   X.catPick('minis'); ok(st.cat === 'minis' && F.get().age === 'adult', 'and its switch still works, never rewriting the profile'); D.setTwo(false); D.goHome();

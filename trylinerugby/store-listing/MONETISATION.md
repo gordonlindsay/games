@@ -8,9 +8,14 @@ One free app with one-off unlocks. No ads, no subscriptions, no accounts, no cur
 
 | Tier | Price | What it adds |
 |---|---|---|
-| Free | free | Quick Match (your club, its league and the nations), every Skill Game, Kids, Easy and Normal, 2 Players, the Locker |
-| Full Game (`tryline.full`) | £1.99 | Career, Championship and International modes, Create Team with Name Your Squad, the Professional and International levels, the Legends sides, All Teams |
-| Super Fan of a partner club (`tryline.fan.<club>`) | £3.99 | Everything in the Full Game, Add Your Team, the club's colours and badge on the home, a gold Super Fan trophy, the Supporters' Wall. 50% of what we receive goes to the club |
+| Free | free | Quick Match (your club, its league and the nations), every Skill Game, Kids, Easy and Normal, 2 Players, the Locker, and a career's first season |
+| Full Game (`tryline.full`) | £1.99 | Career after its first season, Championship and International modes, Create Team with Name Your Squad, the Professional and International levels, the Legends sides, All Teams, and Add Your Team once it is switched on |
+| Super Fan of a partner club (`tryline.fan.<club>`) | £3.99 | Everything in the Full Game, the club's colours and badge on the home, a gold Super Fan trophy, the Supporters' Wall. 50% of what we receive goes to the club |
+
+**Changes of 17 December 2026 (the owner).** Two changes, for the version after 1.0:
+
+- **Career's first season is free.** Career was locked from the first tap, so nobody could try the best reason to pay. Now a new player plays his first league season (five rounds) and sees how it ended; Continue on that screen opens the Unlock card, with the career saved. Start New Career gives another first season.
+- **Add Your Team moved from Super Fan to the Full Game.** As part of Super Fan it reached only supporters of a partner club, whose club is in the game already, while the player whose club is missing would have had to buy another club's Super Fan to add his own. It ships switched off (`STORE_IMPORT`) until Pitchero's terms are settled and the privacy answers updated. Super Fan earns us about the same as the Full Game (the club takes half of what we receive), so moving it costs nothing per sale; Super Fan is for the clubs' word of mouth, not margin.
 
 Once bought, it is owned: a non-consumable purchase, Restore Purchases on a new phone, and Family Sharing on.
 

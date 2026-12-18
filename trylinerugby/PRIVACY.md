@@ -2,7 +2,7 @@
 
 Your rugby profile, scores and saved games stay on your device. The game has no account, ads or analytics. The iPhone app sends nothing of its own over the internet. On the web, when the game checks for rugby results, its host records the internet address used for the request. A grown-up can also choose to email us.
 
-Last updated 13 December 2026. This covers the app from the App Store, the Android app once it is on Google Play, and the game on the web.
+Last updated 17 December 2026. This covers the app from the App Store, the Android app once it is on Google Play, and the game on the web.
 
 ## What the game keeps
 
@@ -46,7 +46,7 @@ Its two typefaces come with the game, on the web and in the app. It never loads 
 
 ## Add Your Team
 
-Add Your Team, the import of a club and its league, is part of Super Fan in the app. A grown-up check comes first. In the app it then fetches the club or tournament page you paste and, if it needs them, up to two pages that page links to on the same site (its table and fixtures). That site receives those requests and your device's internet address, as any website you visit does; nothing about you or your child is sent with them.
+Add Your Team, the import of a club and its league, is not in the app yet; when it is, it comes with Full Game. A grown-up check comes first. In the app it fetches the club or tournament page you paste and, if it needs them, up to two pages that page links to on the same site (its table and fixtures). That site receives those requests and your device's internet address, as any website you visit does; nothing about you or your child is sent with them.
 
 On the web, the link you paste is sent instead to the game's own import service, which fetches the page (and up to two pages it links to on the same site) and sends back only club and team names, shirt colours and table numbers, never the page itself. The service is hosted by Vercel and, like any website, receives your device's internet address (Vercel's own request logs may record that address for a short time, but never the link); nothing about you or your child is sent with the link, and nothing is stored or logged by the game: not the link, not your address.
 

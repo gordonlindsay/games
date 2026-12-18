@@ -140,7 +140,7 @@ function match(run, f, plan) {
   if (!['s-career', 's-career-end'].includes(shown())) bad(`Continue led to ${shown()}`);
   if (run.cr.totals.matches !== before.n + 1 || now <= before.done) bad('the result is not in the career');
   run.matches.push({ where, real:!!plan.real, steps, scripted, golden, line, score, cup:M.cup, ko:M.cupKO, pro:M.careerPro, kids:M.kids, life:{ ...run.cr.life },
-    kick:{ ...M.careerLife }, passes:(M.careerLifeStats || {}).passes || 0, tries:(M.careerDeeds || {}).tries || 0 });   // the bars at kick-off and his part, for Team Spirit's rule
+    bonded:run.cr.path?.bond==='mate'&&run.cr.path.trust>=2, kick:{ ...M.careerLife }, passes:(M.careerLifeStats || {}).passes || 0, tries:(M.careerDeeds || {}).tries || 0 });   // the bars at kick-off and his part, for Team Spirit's rule
   return { score, won, golden, line };
 }
 
@@ -244,6 +244,7 @@ function turn(run) {
     if (first) {                                    // the first call-up: the country picker
       const picks = ($('ce-body').innerHTML.match(/data-n="([A-Z]{3})"/g) || []).map(m => m.slice(8, 11));
       if (json(picks) !== json(X.natList(cr.cat === 'women' ? 'women' : 'men').map(t => t.id)) || picks.some(id => LEGEND.has(id))) bad(`the country picker shows ${picks}`);
+      if(C.overall(cr.skills)<C.CALL.bar&&!(cr.path.passed===cr.year&&cr.totals.matches>=10&&C.overall(cr.skills)>=68))bad('Call-up without a qualifying trial or rating');
       run.firstCall = cr.year;
       C.advance(spec.country); C.open();            // a country's button: careerAdvance(country), then the hub
       if (run.cr.country !== spec.country || LK.count('callup') !== m0.callup + 1) bad(`picking ${spec.country}: his country ${run.cr.country}, the Call-Up medal ${m0.callup} to ${LK.count('callup')}`);
@@ -338,12 +339,12 @@ const [A, B, Cc, Dd] = RUNS;
   ok(/^Bath · Year 1 \| European Cup · Semi-Final \| European Cup · Final \| Bath · Year 2/.test(ph), `A: Bath win the league in year 1 and go into the European Cup, its Semi-Final then its Final (${ph.slice(0, 120)})`);
   const g = A.matches.find(m => m.where === 'year 1 cup Semi-Final');
   ok(g && g.real && g.golden && g.ko && /^Through to the Final/.test(g.line), `A: the Semi-Final, played, level at full time, goes to the Golden Try and through (${g && g.score.join('-')}, "${g && g.line}")`);
-  ok(A.firstCall >= 3 && A.firstCall <= 4 && B.firstCall >= 3 && B.firstCall <= 4, `the scripted players are first called up in year 3 or 4 (A in year ${A.firstCall}, B in year ${B.firstCall}): CAREER_CALL.bar ${C.CALL.bar} holds`);
+  ok(A.firstCall === 2 && B.firstCall === 2, `the two high-performing players qualify in year 2 (A in year ${A.firstCall}, B in year ${B.firstCall}): by trial or overall ${C.CALL.bar}`);
   ok(/England · International/.test(ph) && A.sixes.length >= 2 && A.sixes.every(x => x === 'ENG,FRA,IRE,ITA,SCO,WAL') && A.cr.trophies.some(t => t.kind === 'triple' && t.name === 'England' && t.year === A.firstCall), `A: called up for England, the Six Nations every window (${A.sixes[0]}), the Triple Crown in his first, France beating him (${json(A.cr.trophies.filter(t => t.kind === 'triple'))})`);
   ok(/World Cup · Pool [ABCD] \| World Cup · Quarter-Final \| World Cup · Semi-Final \| World Cup · Final/.test(ph) && A.matches.some(m => /World Cup|intl Quarter-Final/.test(m.where) && m.golden) && A.cr.trophies.some(t => t.kind === 'world' && t.year === 4), 'A: the World Cup in year 4, its pools and knockouts, a level Quarter-Final to the Golden Try, won');
   const pool = A.matches.filter(m => m.cup === 'world' && !m.ko);
   ok(pool.length === 2 && pool.every(m => m.real && /Table Point|Pool [ABCD] Winners|Through|Out/.test(m.line)), `A: two pool matches, each with the pool's line (${pool.map(m => m.line).join('; ')})`);
-  const tour = A.matches.filter(m => m.cup === 'tour');
+  const tour = A.matches.filter(m => m.cup === 'tour' && m.where.startsWith('year 6 '));
   ok(tour.length === 3 && tour.every(m => m.real && m.ko) && /Series Won 2 – 1/.test(tour[2].line) && A.cr.trophies.some(t => t.kind === 'tour' && t.year === 6 && t.name === 'Home Nations'), `A: the Home Nations Tour in year 6 at overall ${C.overall(A.cr.skills)}: three Tests played, the series 2 – 1 (${tour.map(m => m.line).join('; ')})`);
   ok(A.offers.length === 6 && A.offers.every(o => o.own === 'BTH' && o.offers.every(([id]) => id !== 'BTH')) && A.cr.club.id === 'BTH', 'A: six transfer windows, Bath never offered, Stay every time');
   const by = k => A.cr.trophies.filter(t => t.kind === k).length;
@@ -383,7 +384,7 @@ ok(RUNS.every(r => r.bars.energy.lo < 80 && r.bars.morale.hi > 60), `the bars mo
   const S = L.LIFE.spirit, bad = [];
   let cups = 0, moved = 0, after = 0;
   for (const r of RUNS) r.matches.forEach((m, i) => {
-    const s0 = m.kick.spirit, want = m.cup ? s0 : Math.max(0, Math.min(100, s0 + S.fade - Math.floor(Math.max(0, s0 - 50)/S.high) + Math.min(S.cap, Math.floor(m.passes/S.passes) + m.tries*S.tryPts)));
+    const s0 = m.kick.spirit, want = m.cup ? s0 : Math.max(0, Math.min(100, s0 + S.fade + (m.bonded?3:0) - Math.floor(Math.max(0, s0 - 50)/S.high) + Math.min(S.cap, Math.floor(m.passes/S.passes) + m.tries*S.tryPts)));
     if (m.life.spirit !== want) bad.push(`${r.spec.label.slice(0, 1)} ${m.where}: ${s0} to ${m.life.spirit}, not ${want}`);
     if (m.cup) { cups++; if (m.life.energy !== m.kick.energy || m.life.morale !== m.kick.morale) moved++; }
     else if (i && r.matches[i - 1].cup) after++;

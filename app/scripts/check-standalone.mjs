@@ -43,10 +43,12 @@ for (const protocol of ['capacitor:','https:']) for (const onLine of [true,false
 }
 assert.equal(requests,0);
 assert.equal(reads,0);
-// in the app with nothing bought: the release keeps the Full Game's locks, the testers' build opens them, and neither has Super Fan's import
+// in the app with nothing bought: the release keeps the Full Game's locks, the testers' build opens them, and neither has Add Your Team while STORE_IMPORT is false (src/store.js)
 T.store.setNative(true); T.store.setBought([]);
-for (const f of T.store.FULL_HAS) assert.equal(T.store.has(f),testers,'Full Game lock: '+f);
-assert.equal(T.store.has('import'),false);
+for (const f of T.store.FULL_HAS.filter(f=>f!=='import')) assert.equal(T.store.has(f),testers,'Full Game lock: '+f);
+assert.equal(T.store.has('import'),T.store.IMPORT&&testers);
+if (!T.store.IMPORT) assert.equal(T.store.offered('import'),false,'Add Your Team must stay out of the app until STORE_IMPORT is true');
+assert.equal(T.store.seasonFree(),true,"A career's first season is free");
 assert.equal(X.ALL_TEAMS.filter(t=>!t.legend).every(t=>T.store.teamFree(t)),testers);
 assert.equal(T.store.bought().length,0);
 console.log((testers ? 'TESTERS ONLY, not for the App Store. ' : '')+'Standalone checks passed. 569 unique team records, no historical fields, no feed requests or cache reads on boot.');

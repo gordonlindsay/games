@@ -104,19 +104,26 @@ function careerNewOpen() {
   careerDraft = { club:careerHomeFits(mine) ? mine : null, league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
   $('cn-name').value = ''; $('cn-note').hidden = true;
   renderCareerNew(); careerShow('s-career-new');
+  const pending = ART.state === 'idle' ? artLoad() : ART.state === 'loading' ? ART.promise : null;
+  if (pending) pending.then(() => {
+    if (careerDraft && !$('s-career-new').hidden) renderCareerNew();
+  });
 }
 /* The picks change in place, so a controller's ring stays on the button it pressed; the numbers are redrawn only for a new position. */
 function renderCareerNew() {
   const d = careerDraft;
-  if (d.club) $('cn-mine').innerHTML = `${careerShirt(d.club, d.num)}<span class="cr-mine"><b data-fit>${esc(listName(d.club))}</b><span class="lbl" data-fit="wrap">${esc(T_(careerLeagueName(careerLeagueKey(d.league, d.club))))}</span></span>`;   // the league, stepped down, then on two lines (United Rugby Championship)
-  else $('cn-mine').innerHTML = `${careerShirt(MY_PLAIN, d.num)}<span class="cr-mine"><b data-fit>${T_('My Team')}</b></span>`;   // no club yet (1.10): a plain kit, and Pick Your Club beside it
+  const preview = $('cn-preview');
+  preview.hidden = !artPreview(preview, d.club || MY_PLAIN, d.look);
+  const badge = preview.hidden ? careerShirt(d.club || MY_PLAIN, d.num) : '';
+  if (d.club) $('cn-mine').innerHTML = `${badge}<span class="cr-mine"><b data-fit>${esc(listName(d.club))}</b><span class="lbl" data-fit="wrap">${esc(T_(careerLeagueName(careerLeagueKey(d.league, d.club))))}</span></span>`;   // the league, stepped down, then on two lines (United Rugby Championship)
+  else $('cn-mine').innerHTML = `${badge}<span class="cr-mine"><b data-fit>${T_('My Team')}</b></span>`;   // no club yet (1.10): a plain kit, and Pick Your Club beside it
   $('cn-change').textContent = d.club ? T_('Change Club') : T_('Pick Your Club');
   [...$('cn-cat').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === (d.cat === 'women'))));
   [...$('cn-pos').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0) === (d.pos === 'F'))));
   [...$('cn-mode').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === d.proMode)));
   if (d.numsFor !== d.pos) {
     d.numsFor = d.pos;
-    $('cn-num').innerHTML = CAREER_POS[d.pos].map(n => `<button data-n="${n}">${n}</button>`).join('');
+    $('cn-num').innerHTML = CAREER_POS[d.pos].map(n => `<button data-n="${n}"><small>${n}</small> ${SEVEN[n][0]}</button>`).join('');
     for (const b of $('cn-num').querySelectorAll('[data-n]')) b.addEventListener('click', () => { careerDraft.num = +b.dataset.n; renderCareerNew(); });
   }
   for (const b of $('cn-num').querySelectorAll('[data-n]')) b.setAttribute('aria-pressed', String(+b.dataset.n === d.num));
@@ -217,7 +224,7 @@ function careerClubPick(t, list) {                   // a club picked: his, with
 }
 /* ---------- the hub ---------- */
 function careerOpen() {
-  if (!storeGate('career', careerOpen)) return;            // Career is in the Full Game (src/store.js); a career under way stays saved
+  if (!storeSeasonFree() && !storeGate('career', careerOpen)) return;   // the first season is free, the rest of Career the Full Game's (src/store.js); a career under way stays saved
   if (!career) { careerNewOpen(); return; }
   if (careerRepair(career)) save();                        // a season or a window's offers dropped on load: drawn again now
   if (!careerAhead(career)) { renderCareerEnd(); careerShow('s-career-end'); return; }
@@ -226,13 +233,13 @@ function careerOpen() {
 function careerCardHtml(cr, team) {
   const ovr = careerOverall(cr.skills), g = (careerLast && careerLast.gains) || {};
   return `<div class="cr-id">${careerShirt(team, cr.num)}
-      <div class="cr-who"><p class="eyebrow" data-fit>${careerPosWord(cr.pos)} · ${T_('No. {0}##shirt', cr.num)}</p><h3 data-fit>${esc(cr.name || sideName(team))}</h3>${careerCabinetHtml(cr)}</div>
+      <div class="cr-who"><p class="eyebrow" data-fit>${T_(SEVEN[cr.num][0])} · ${T_('No. {0}##shirt', cr.num)}</p><h3 data-fit>${esc(cr.name || sideName(team))}</h3>${careerCabinetHtml(cr)}</div>
       <span class="cr-ovr" aria-label="${T_('Overall {0}', ovr)}"><b>${ovr}</b><span>${T_('Overall')}</span></span></div>
     <div class="cr-skills">${careerSkills().map(([k, l]) => {
       const v = cr.skills[k];
       return `<div class="cr-sk" style="--k:${CAREER_COL[k] || 'var(--chalk)'}"><span class="lbl">${T_(l)}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b>${g[k] ? `<em>+${g[k]}</em>` : '<em></em>'}</div>`;
     }).join('')}</div>
-    <div class="cr-traits">${careerTraitChips(cr)}</div>`;
+    ${cr.path?sevenBrief(cr):'<div class="cr-traits">'+careerTraitChips(cr)+'</div>'}`;
 }
 /* His trophies, counted by kind under his name: the kind's trophy (its shape and metal, by data-kind and data-metal) and the number, only the kinds he has won, each named in words
    for a screen reader (the cup's own label, as an image: European Cup, 1) and a pointer (its title), in a group named Trophies. */
@@ -261,7 +268,7 @@ function renderCareer() {
   $('cr-eyebrow').textContent = careerEyebrow(cr);
   $('cr-title').textContent = cup ? T_('Year {0}', cr.year) : T_('Round {0} of 5', cr.season.round + 1);
   $('cr-line').textContent = cup ? careerCupLine(cr) : careerLine(cr); $('cr-line').hidden = !$('cr-line').textContent;
-  const gain = careerLast ? careerGainText(careerLast.gains) : '';
+  const gain = careerLast?.reply || (careerLast ? careerGainText(careerLast.gains) : '');
   $('cr-gain').textContent = gain; $('cr-gain').hidden = !gain;
   $('cr-next').innerHTML = careerFixtureHtml(f);
   const can = careerCanTrain(cr) && careerDrills(cr).length > 0;
@@ -270,7 +277,8 @@ function renderCareer() {
   $('cr-table').textContent = draw ? careerDrawName(cr.cup) : T_('Table##league');
   $('cr-table').hidden = cup && !draw; $('cr-trow').classList.toggle('one', cup && !draw);
   $('cr-reset').textContent = T_('Start Fresh'); careerResetArmed = false;
-  careerLifeRender(cr);                              // the bars on the card, and this round's dilemma (src/career-life.js)
+  careerLifeRender(cr);
+  $('cr-player').textContent=cr.path?.trial ? T_('Position Trial') : T_('My Career');                              // the bars on the card, and this round's dilemma (src/career-life.js)
 }
 $('b-career').addEventListener('click', () => { ac(); careerOpen(); });
 $('cr-play').addEventListener('click', () => { careerLast = null; careerPlay(); });
@@ -343,6 +351,12 @@ function careerNextTile(cr, next) {                  // what comes next, with th
   const side = next.phase === 'cup' || next.phase === 'county' ? careerTeamFor(cr, 'league') : next.phase === 'intl' && cr.country ? careerTeamFor(cr, 'intl') : null;
   return careerTile(T_('Next##phase'), careerNextName(next, cr), side ? `<span class="cr-next">${jersey(side)}<span data-fit>${esc(sideName(side))}</span></span>` : '');
 }
+/* On from the screen between phases (Continue, or the country at a first call-up): past the free first season it is the Full Game's, so
+   the Unlock card opens over the screen, saying the career is saved, and a purchase carries straight on. */
+function careerOn(country) {
+  if (!storeHas('career')) { storeOpen({ mode:'unlock', feature:'career', then:() => careerOn(country), msg:STORE_MSG.season }); return; }
+  careerAdvance(country); careerOpen();
+}
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
   careerRestartArmed = false; $('ce-new').textContent = T_('Start New Career');
@@ -360,12 +374,13 @@ function renderCareerEnd() {
   if (first) {                                       // his first call-up: the country is the choice, and the choice starts the window (no tiles: Called Up and the twelve fill the screen)
     body.innerHTML += `<p class="lbl cr-pick">${T_('Pick Your Country')}</p>
       <div class="cr-nations">${careerCallUps(cr).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
-    for (const b of body.querySelectorAll('[data-n]')) b.addEventListener('click', () => { careerAdvance(b.dataset.n); careerOpen(); });
+    for (const b of body.querySelectorAll('[data-n]')) { storeMark(b, 'career'); b.addEventListener('click', () => careerOn(b.dataset.n)); }
     act.innerHTML = '';
     return;
   }
   act.innerHTML = `<button class="btn primary" id="ce-go">${T_('Continue')}</button>`;
-  $('ce-go').addEventListener('click', () => { careerAdvance(); careerOpen(); });
+  storeMark($('ce-go'), 'career');
+  $('ce-go').addEventListener('click', () => careerOn());
 }
 /* The transfer window: each offer a club's card (its kit, name, rating, stars and league), and his own club's card to Stay, in equal parts. */
 function careerOfferHtml(t, id, lbl) {
@@ -395,3 +410,63 @@ $('ce-back').addEventListener('click', goHome);
 /* the first controller press lands on the screen's main action: his own club on the club screen, Stay in the transfer window (a
    mashed button never signs him anywhere), the first country at a call-up */
 Object.assign(DEFAULT_FOCUS, { 's-career-draw':() => $('cd-back'), 's-career-new':() => $('cn-go'), 's-career':() => $('cr-play'), 's-career-train':() => $('ct-list').querySelector('.btn'), 's-career-end':() => $('ce-go') || $('ce-body').querySelector('.stay') || $('ce-body').querySelector('.team') });
+
+function sevenBrief(cr){
+  const a=cr.path,n=cr.num;
+  return '<div class="seven-brief"><span class="lbl" data-fit>'+esc(sevenAssessment(cr)?'National trial today':a.trial?(a.review?'Trial complete':'One-match trial'):a.captain&&careerWhere(cr)==='league'?'Club captain':sevenStatus(cr))+
+    ' · '+sevenHits(a)+'/5 form</span><b>'+esc(SEVEN[n][2])+'</b></div>';
+}
+function sevenOpen(journal=false,pick=0){
+  const cr=career;if(!cr||!careerAhead(cr))return;
+  if(!cr.path){sevenMigrate(cr);save();}
+  const a=cr.path,box=$('seven-detail'),list=$('seven-list'),n=pick||cr.num,t=cr.totals;
+  careerResetArmed=false;$('cr-reset').textContent='Start Fresh';
+  $('cr-reset').hidden=Number(journal)!==1;
+  $('seven-head').textContent=(cr.name||cr.club.name)+' · '+SEVEN[cr.num][0]+' · Year '+cr.year;
+  [...$('seven-tabs').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===Number(journal))));
+  const split=list.closest?.('.seven-split');
+  split?.classList.toggle('awards-open',journal===2||journal===3);
+  split?.classList.toggle('reading',journal===3);
+  if(journal===3){
+    scrapbook(cr,list);box.innerHTML='';careerShow('s-seven');return;
+  }
+  if(journal===2){
+    awardPanel(list);box.innerHTML='';careerShow('s-seven');return;
+  }
+  if(journal){
+    list.innerHTML='<div class="seven-log">'+(a.log.length?a.log.slice().reverse().map(v=>'<p>'+esc(v)+'</p>').join(''):'<p>Your first match and decisions will appear here.</p>')+'</div>';
+    box.innerHTML='<p class="eyebrow">'+sevenStatus(cr)+'</p><h3>'+t.matches+(t.matches===1?' match · ':' matches · ')+a.caps+(a.caps===1?' cap':' caps')+'</h3>'+
+      '<p>'+t.tries+' tries · '+t.tackles+' tackles · '+t.goals+' goals</p>'+
+      '<p>'+(a.form.length?sevenHits(a)+' targets met in '+a.form.length+' recent games. ':'No appearances yet. ')+(a.captain?'Club captain. ':'')+(a.route==='camp'?'Regional camp. ':a.route==='club'?'Club pathway. ':'')+'</p>'+
+      '<p>Earn a call-up at 80 overall or pass a trial in the final league round from match 10. You need 68 overall, that match’s target and '+(a.route==='camp'?'3':'4')+' targets met in the last 5. Regional camp lowers this to 3. A tour needs 5 caps and 88 overall.</p>'+
+      '<div class="cr-traits">'+careerTraitChips(cr)+'</div>';
+  }else{
+    const button=(id,v)=>'<button class="btn" id="'+id+'">'+esc(v)+'</button>';
+    list.innerHTML='<div class="seven-roles">'+SEVEN.slice(1).map(([name],i)=>'<button class="btn" data-shirt="'+(i+1)+'" aria-pressed="'+(i+1===n)+'">'+(i+1)+' · '+name+(cr.num===i+1?' ✓':'')+'</button>').join('')+'</div>';
+    for(const el of list.querySelectorAll('[data-shirt]'))el.addEventListener('click',()=>sevenOpen(false,+el.dataset.shirt));
+    const r=SEVEN[n], games=a.games[n-1];
+    box.innerHTML='<p class="eyebrow">'+(n===cr.num?'Current position':n===a.second?'Secondary position':'Position')+' · '+games+' played</p><h3>'+r[0]+'</h3>'+
+      '<p>'+r[2]+'. Meeting your target earns up to +2 '+r[3]+'.</p>'+
+      (a.last?'<p class="seven-last">'+esc(a.last)+'</p>':'')+
+      (a.trial?'<p>'+SEVEN[a.trial][0]+' to '+SEVEN[cr.num][0]+'</p>'+
+        (a.review?button('seven-keep','Keep '+SEVEN[cr.num][0]):'')+button('seven-return',a.review?'Return to '+SEVEN[a.trial][0]:'Cancel trial'):
+      n===cr.num?'<p>Pick a different shirt to try it for a match or switch permanently. You keep all your skills.</p>':
+      button('seven-test','Try for one match')+button('seven-switch','Switch position'));
+    function bind(id,fn){
+      const el=$(id);if(el)el.addEventListener('click',()=>{fn();careerOpen();});
+    }
+    if(a.trial){
+      if(a.review)bind('seven-keep',()=>sevenDecide(cr,true));
+      bind('seven-return',()=>sevenDecide(cr,false));
+    }else if(n!==cr.num){
+      bind('seven-test',()=>sevenChange(cr,n,true));
+      bind('seven-switch',()=>sevenChange(cr,n));
+    }
+  }
+  careerShow('s-seven');
+  if(pick){const target=list.querySelector('[aria-pressed="true"]');if(target)setFocus(target);}
+}
+$('cr-player').addEventListener('click',()=>sevenOpen());
+$('seven-back').addEventListener('click',careerOpen);
+[...$('seven-tabs').children].forEach((el,i)=>el.addEventListener('click',()=>sevenOpen(i)));
+DEFAULT_FOCUS['s-seven']=()=>$('seven-list').querySelector('[aria-pressed="true"]')||$('seven-back');

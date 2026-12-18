@@ -39,12 +39,13 @@ function drawPitch() {
     ctx.fillStyle = i % 2 ? C.board : C.boardHi;
     ctx.fillRect(i*6, -6.5, 6, 1.6); ctx.fillRect(i*6, 74.9, 6, 1.6);
   }
-  for (let i = 0; i < 12; i++) { ctx.fillStyle = i % 2 ? C.grassA : C.grassB; ctx.fillRect(i*10, 0, 10, 70); }
+  if (!turfDraw()) for (let i = 0; i < 12; i++) { ctx.fillStyle = i % 2 ? C.grassA : C.grassB; ctx.fillRect(i*10, 0, 10, 70); }
   ctx.globalAlpha = 0.14;
   ctx.fillStyle = M.kit[0].fill; ctx.fillRect(0, 0, 10, 70);
   ctx.fillStyle = M.kit[1].fill; ctx.fillRect(110, 0, 10, 70);
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = C.line; ctx.lineWidth = lw;
+  drawConditions();
+  ctx.strokeStyle = dayScenery() ? 'rgba(248,246,232,.82)' : C.line; ctx.lineWidth = lw;
   const line = (x0,y0,x1,y1) => { ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke(); };
   ctx.strokeRect(0, 0, 120, 70);
   for (const x of [10, 110, 32, 88, 60]) line(x, 0, x, 70);

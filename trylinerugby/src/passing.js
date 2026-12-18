@@ -128,7 +128,7 @@ function shownPass(c) {                                   // the ring and the pa
   const charge = p && p.mode === 'hold' ? Math.min(1, p.t/LONG.auto) : 0;
   const out = p && p.mode === 'tap' ? { to:passOk(c, p.to, 22) ? p.to : aim.near, skip:null, gold:false, charge:0 }
     : p && p.mode === 'hold' && p.t >= LONG.arm && aim.far ? { to:aim.far, skip:aim.near, gold:true, charge }
-    : { to:aim.near, skip:null, gold:false, charge };      // a short hold still tracks the ring
+    : { to:dayQuickTarget(c,pref,p) || aim.near, skip:null, gold:false, charge };   // a short hold still tracks the ring
   out.marked = !!(out.to && pressure(out.to) < SUPPORT.mark);   // white when he is free, tinted when a defender is on him
   out.free = shoulderMan(c, 22);                           // the free shoulder man keeps the word, including when he is the target
   if (out.free && out.free === out.to && out.marked) out.free = null;   // Marked wins on the man the ball is going to
@@ -219,6 +219,18 @@ function doKick(c, power, lat) {
   kickBall(c.team, c.x, c.y, tx, ty, 0.8 + len/28, 2.5 + len*0.26, 'kick');
   nameKick = c;                                            // a kick through the posts in open play is his drop goal (src/names.js)
   traitKick(c);                                            // a Long Boot's kick runs on where it lands (src/traits.js)
+  sfx('kick');
+}
+// Aim beyond the nearer touchline, staying short of the posts even at the five.
+function kickToFinish(p) {
+  if (chargeDown(p)) return;
+  const d = dirOf(p.team), side = p.y < 35 ? -1 : 1;
+  const x = p.x + d * Math.min(7, Math.max(0, (oppLine(p.team)-p.x)*d-1));
+  const y = side < 0 ? -7 : 77, length = hyp(x-p.x, y-p.y);
+  p.hold = 0;
+  M.stats.kicks++;
+  kickBall(p.team, p.x, p.y, x, y, 0.45+length/27, 2.5+length*0.2, 'kick');
+  nameKick = p;
   sfx('kick');
 }
 function aiKick(p, type) {

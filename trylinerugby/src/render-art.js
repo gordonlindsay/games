@@ -2,13 +2,13 @@
    The player art for the behind views: sprites rendered in Blender (tools/blender/build_players.py) and tinted here into any kit, skin and hair. One packed atlas
    holds every body part's light: R the shade, G the part id x 16, B the coverage. A man's picture is tinted into a slot on a fixed set of sheets on first use, a few
    a frame, and the oldest slot is reused when a sheet is full, so the memory is bounded. Until the atlas is in, or if it never comes, paintMan draws him as before.
-   Top, Two Player and a match's close-ups never come here; the Training Ground does (render-drill.js), its close-ups included. Nothing here touches a man's object or draws a random number.
+   Match close-ups and the Training Ground use the same sheets. Top and Two Player keep the simpler overhead figures in open play. Nothing here touches a man's object or draws a random number.
    ========================================================= */
 const ART_TIERS = [40, 64];                                 // pixels per metre on the sheets: 40 is the main depth on a phone, drawn a little down, so it stays crisp
 const ART_SHEET = 1024, ART_CAPS = { stand:[3, 2], low:[1, 1] };   // sheets per shape and tier, 4MB each: 28MB at the very most
 const ART_HAIR_SKIN = 45, ART_HAIR_SHIRT = 55;              // how far apart, in colour, a long style keeps from the skin and the shirt
 const ART_BAKES = 6;                                        // pictures tinted in one frame
-const ART_CLIPS = ['idle', 'carryidle', 'run', 'sprint', 'carry', 'pass', 'sidestep', 'tackle', 'fall', 'lying', 'getup', 'crouch', 'catch', 'reach', 'bind', 'land', 'place', 'kick'];   // the last seven are the Training Ground's
+const ART_CLIPS = ['idle', 'carryidle', 'run', 'sprint', 'carry', 'pass', 'sidestep', 'tackle', 'fall', 'lying', 'getup', 'crouch', 'catch', 'reach', 'bind', 'land', 'place', 'kick'];
 const ART_STEP_T = 0.36;                                    // the Side Step's six pictures play over this long. The move itself is unchanged: its push has already landed
 const ART_STEP = new WeakMap();                             // who stepped, when and which way across the pitch: render-only, off the player object
 const artStepped = (p, side) => { ART_STEP.set(p, { at:M.rt, s:side }); };
@@ -71,7 +71,7 @@ function artTrim() {                                        // back on the menus
   }
   ART.sheets = Object.values(ART.classes).reduce((n, c) => n + c.canvases.length, 0);
 }
-function artFree() {                                        // a match on Top or Two Player: the sheets (28MB at most) and the decoded pages (51MB) go, and the next behind view loads them again
+function artFree() {                                        // when no current camera needs close-ups, the sheets (28MB at most) and the decoded pages (51MB) go, and the next behind view loads them again
   artClear();                                               // first, while it can still reach the slots: a man holding a picture must not draw from a sheet about to go
   for (const k in ART.classes) for (const c of ART.classes[k].canvases) c.width = 0;
   ART.classes = {}; ART.sheets = 0;
@@ -126,7 +126,92 @@ function artPaletteOf(kit, look) {
   out.edge = design === 'plain' && kit.edge ? kit.edge : null;   // a Plain shirt's third (kitEdgeOf): an edge at the collar and cuffs, its own frame (artEdgeFrame)
   return out;
 }
-function artBlit(g, r, luts, T, dx, dy, W, F) {              // one crop of the atlas, tinted, drawn at dx, dy in metres. F: a design's frame (artDesignFrame), for the body only, or a Plain edge's (artEdgeFrame), its marked pixels in the third
+/* Kit wear belongs to this match's presentation only. Sample once per new
+   simulation step, even with a 120 Hz display. A bind can scuff the shirt,
+   a fall can soak it, but staying on the ground won't cause another mark. */
+function kitWearFrame(d) {
+  if (d.wearStep === M.stepN) return;
+  const steps = M.stepN - (d.wearStep ?? M.stepN);
+  d.wearStep = M.stepN;
+  if (d.intro > 0 || M.phase !== 'play' || M.cut || M.over) { d.wearGap = true; return; }
+  const wet = d.weather === 'rain', elapsed = Math.min(steps, 12)*STEP;
+  const kits = d.wear ||= new WeakMap();
+  for (const p of M.players) {
+    let a = kits.get(p);
+    if (!a) {
+      a = { x:p.x, y:p.y, run:0, stain:0, soak:0, grade:0, down:false, bound:false };
+      kits.set(p, a);
+    }
+    const metres = hyp(p.x - a.x, p.y - a.y);
+    if (!d.wearGap && metres < 3) a.run += metres;
+    a.x = p.x; a.y = p.y;
+    if (p.bind && !a.bound) a.stain += wet ? 0.26 : 0.11;
+    if (p.down > 0 && !a.down) {
+      const mud = wet && typeof turfMud === 'function' ? turfMud(p.x, p.y) : 0;
+      a.stain += wet ? 1.33 + 0.88*mud : 0.74;
+    }
+    a.down = p.down > 0; a.bound = !!p.bind;
+    // Wet cloth darkens early in rain. Dry matches leave lighter grass
+    // stains. Ordinary running alone does not cover a shirt in mud.
+    if (wet) a.soak += elapsed;
+    const dirt = Math.min(wet ? 5 : 3, Math.floor(Math.sqrt(a.stain)*1.03 + Math.min(1, a.run/(wet ? 85 : 260)) + 0.14));
+    const water = (a.soak > 18 + p.n || (wet && a.stain >= 1)) ? 2 : a.soak > 1 + 0.22*p.n ? 1 : 0;
+    a.grade = dirt + 8*water;
+  }
+  d.wearGap = false;
+}
+const kitWear = p => dayCurrent()?.wear?.get(p)?.grade || 0;
+
+// One small, repeatable grain for the entire game. Sample it in body space
+// at bake time, so streaks travel with the torso through the running cycle.
+let kitGrain;
+function kitCloth(p, grade, row, deg, look) {
+  if (!kitGrain) {
+    kitGrain = new Uint8Array(4096);
+    for (let i = 0; i < kitGrain.length; i++) {
+      const h = Math.imul(i + 73, 0x9e3779b1);
+      kitGrain[i] = (h ^ h >>> 13 ^ h >>> 21) & 255;
+    }
+  }
+  const seed = p.n*31 + p.team*17, front = deg > 90 && deg < 270;
+  const a = artAxisOf(artBody(look), deg);
+  let ux = row[8] - row[10] - a, uy = row[9] - row[11];
+  const len = hyp(ux, uy) || 1; ux /= len; uy /= len;
+  if (uy > 0.2 && Math.abs(ux) < 0.5) { ux = 0; uy = -1; }
+  return { x:row[5] + row[10] + (front ? 1.8*a : 0), y:row[6] + row[11],
+    ux, uy, side:!!(seed & 1) === front ? 1 : -1, offset:seed%7 - 3, seed:seed*67,
+    dirt:grade & 7, wet:grade >> 3 };
+}
+function kitFibre(out, j, x, y, id, light, a) {
+  // The number is the origin. Two irregular daubs low at one hip and on
+  // the opposite shoulder, and fine spray on the socks. The original
+  // kit still lights every patch. Player numbers are drawn last.
+  let stain = 0;
+  if (a.dirt) {
+    const dx = x - a.x, dy = y - a.y;
+    const u = Math.round(a.side*(dy*a.ux - dx*a.uy)) + a.offset;
+    const v = Math.round(-dx*a.ux - dy*a.uy);
+    const n = kitGrain[(a.seed + u + v*64) & 4095]/255;
+    const coarse = kitGrain[(a.seed + (u >> 1) + (v >> 1)*64) & 4095]/255;
+    const smear = kitGrain[(a.seed + (u >> 2) + ((v + (u >> 1)) >> 2)*64) & 4095]/255;
+    let patch;
+    if (id === 5 || id === 8) patch = 0.27 + a.dirt*0.06;
+    else {
+      const hip = (u - 6)*0.081, lower = (v - 18 + 0.53*u)*0.069;
+      const arm = (u + 12)*0.115, upper = (v + 11 - 0.33*(u + 12))*0.15;
+      patch = Math.max(id === 4 ? 0.19 : 0, 1.18 - hip*hip - lower*lower, 1.07 - arm*arm - upper*upper) + a.dirt*0.072 - 0.23;
+    }
+    const amount = (id === 5 || id === 8 ? 0.25 : 0) + a.dirt*0.12;
+    stain = clamp(patch + 0.44*n + 0.48*coarse + 0.42*smear - 0.94, 0, 1)*amount;
+  }
+  // Keep the highlights in a white shirt. Wet fibres have deeper folds and a narrower sheen.
+  const gain = (0.954 + Math.max(0, light - 189)*0.0008 - a.wet*(0.08 - Math.max(0, light - 175)*0.00055))*(1 - stain);
+  const earth = stain*(0.35 + light/310), sheen = a.wet*Math.max(0, light - 181)*0.145;
+  out[j]     = out[j]*gain + earth*(a.wet ? 97 : 103) + sheen;
+  out[j + 1] = out[j + 1]*gain + earth*(a.wet ? 73 : 100) + sheen;
+  out[j + 2] = out[j + 2]*gain + earth*46 + sheen;
+}
+function artBlit(g, r, luts, T, dx, dy, W, F, cloth, soft) {              // one crop of the atlas, tinted, drawn at dx, dy in metres. F: a design's frame (artDesignFrame), for the body only, or a Plain edge's (artEdgeFrame), its marked pixels in the third
   const page = ART.pages[r[0]], d = page.data, w = r[3], h = r[4], out = ART.img.data, pw = page.w*4;
   for (let y = 0; y < h; y++) {
     let i = (r[2] + y)*pw + r[1]*4, j = y*W*4;
@@ -135,6 +220,8 @@ function artBlit(g, r, luts, T, dx, dy, W, F) {              // one crop of the 
       if (cov) {
         const id = d[i + 1] >> 4, L = F && (F.edge ? F.map[y*w + x] : id <= 2) ? luts.dl[F.edge ? 2 : F.map[y*w + x]] : luts[id], s = d[i]*3;
         out[j] = L[s]; out[j + 1] = L[s + 1]; out[j + 2] = L[s + 2]; out[j + 3] = cov;
+        if (soft && id === 12) out[j + 3] = cov*0.52;     // softer outside ink at close range
+        else if (cloth && (id <= 5 || id === 8)) kitFibre(out, j, x, y, id, d[i], cloth);
       }
       else out[j + 3] = 0;
     }
@@ -279,10 +366,24 @@ function artScratch() {
 }
 /* The New Player screen's small picture: the real sprite, standing three-quarters on in the club's kit with the look picked. Off a match, so it reads no
    M. False when the atlas is not in: the shirt beside it is all there is then. */
-function artPreview(cv, t, look) {
-  if (!artReady() || !t) return false;
+function artPreview(cv, t, look, clip='idle') {
+  if (!t) return false;
+  if (!artReady()) {
+    const g=cv.getContext?.('2d');
+    if(!g || !g.save || !g.clearRect)return false;
+    const prev=ctx,skin=SKIN,hair=HAIR;
+    const kit={shirt:t.kit,trim:t.trim,design:kitDesignOf(t),third:kitThirdOf(t),edge:kitEdgeOf(t),shorts:luma(t.kit)>0.6?'#1b2233':'#ece9df'};
+    g.save();
+    try{
+      ctx=g; SKIN=LOOK_SKIN[look.skin]; HAIR=LOOK_HAIR[look.hair];
+      g.clearRect(0,0,cv.width,cv.height);g.translate(cv.width/2,cv.height-9);g.scale(look.b,1);
+      figFB(0,0,76,0,{kit,arms:'down'});
+      paintHead(look,0,{k:76,view:1,previewTrim:t.trim});
+      return true;
+    }finally{g.restore();ctx=prev;SKIN=skin;HAIR=hair;}
+  }
   artScratch();
-  const man = ART.man, pose = artSprite('idle', 0, 3, false, look), r = pose.row, q = 1/man.px, T = man.px, g = cv.getContext('2d');
+  const man = ART.man, pose = artSprite(clip, clip==='carry'?2:0, 3, false, look), r = pose.row, q = 1/man.px, T = man.px, g = cv.getContext('2d');
   const kit = { shirt:t.kit, trim:t.trim, hoops:kitDesignOf(t) === 'hoops', design:kitDesignOf(t), third:kitThirdOf(t), edge:kitEdgeOf(t), shorts:luma(t.kit) > 0.6 ? '#1b2233' : '#ece9df' }, luts = artPaletteOf(kit, look);
   const F = luts.design ? artDesignFrame(r, pose.deg, false, artBody(look), luts.design, luts.third) : luts.edge ? artEdgeFrame(r) : null;   // the club's design, or a Plain shirt's edge (src/kit-design.js)
   const style = man.styles[look.style] || man.styles[0], hk = man.hair[style] && man.hair[style][r[7]];
@@ -301,18 +402,23 @@ function artBake(p, s, key, r, clip, deg, tier, mirror, dir = 0) {   // one pict
   g.clearRect(slot.x, slot.y, c.w, c.h);
   g.save(); g.beginPath(); g.rect(slot.x, slot.y, c.w, c.h); g.clip();
   g.translate(slot.x + S.ox*T, slot.y + S.oy*T);
-  // a soft shadow on the grass, a little up the screen because the sun is behind the lens. As wide as the man is, and deeper if he is lying down
-  const low = c.shape === 'low', wide = clamp(r[3]*q*0.5, 0.26, 1.1), deep = low ? clamp(r[4]*q*0.42, 0.12, 0.5) : 0.13, up = low ? (r[6]*q - r[4]*q*0.5)*-1 : 0.05;
-  g.save(); g.translate(0, low ? -up*0.1*T : -up*T); g.scale(1, deep/wide);
-  const sh = g.createRadialGradient(0, 0, 0, 0, 0, wide*T);
-  sh.addColorStop(0, 'rgba(6,14,8,.5)'); sh.addColorStop(0.55, 'rgba(6,14,8,.3)'); sh.addColorStop(1, 'rgba(6,14,8,0)');
-  g.fillStyle = sh; g.beginPath(); g.arc(0, 0, wide*T, 0, 7); g.fill(); g.restore();
+  // A lifted jumper has a separate shadow at the lifters' feet.
+  if (!s.noShadow) {
+    // a soft shadow on the grass, a little up the screen because the sun is behind the lens. As wide as the man is, and deeper if he is lying down
+    const low = c.shape === 'low', wide = clamp(r[3]*q*0.5, 0.26, 1.1), deep = low ? clamp(r[4]*q*0.42, 0.12, 0.5) : 0.13, up = low ? (r[6]*q - r[4]*q*0.5)*-1 : 0.05;
+    g.save(); g.translate(0, low ? -up*0.1*T : -up*T); g.scale(1, deep/wide);
+    const sh = g.createRadialGradient(0, 0, 0, 0, 0, wide*T);
+    sh.addColorStop(0, 'rgba(6,14,8,.5)'); sh.addColorStop(0.55, 'rgba(6,14,8,.3)'); sh.addColorStop(1, 'rgba(6,14,8,0)');
+    g.fillStyle = sh; g.beginPath(); g.arc(0, 0, wide*T, 0, 7); g.fill(); g.restore();
+  }
   if (mirror) g.scale(-1, 1);
   const luts = artPalette(p), look = lookOf(p);
   const F = luts.design ? artDesignFrame(r, man.clips[clip].dirs[dir], mirror, artBody(look), luts.design, luts.third) : luts.edge ? artEdgeFrame(r) : null;   // a design's frame, his body as this picture holds it, or a Plain shirt's edge
-  artBlit(g, r, luts, T, -r[5]*q, -r[6]*q, 256, F);
+  const soft = tier && !!dayCurrent();
+  const cloth = (s.wear || soft) ? kitCloth(p, s.wear, r, man.clips[clip].dirs[dir], look) : null;
+  artBlit(g, r, luts, T, -r[5]*q, -r[6]*q, 256, F, cloth, soft);
   const style = man.styles[look.style] || man.styles[0], hk = man.hair[style] && man.hair[style][r[7]];
-  if (hk) artBlit(g, hk, luts, T, (r[8] - hk[5])*q, (r[9] - hk[6])*q, 256);
+  if (hk) artBlit(g, hk, luts, T, (r[8] - hk[5])*q, (r[9] - hk[6])*q, 256, null, null, soft);
   if (mirror) g.scale(-1, 1);
   if (artNumbered(c.shape, deg)) {                           // the number, drawn in type so a mirrored man keeps it readable
     const kit = kitOf(p.team), squeeze = deg ? 0.8 : 1, nx = (mirror ? -r[10] : r[10])*q*T, ny = r[11]*q*T;
@@ -338,27 +444,60 @@ function artFacing(s, fu, fr) {                             // eight facings, wi
   if (cur >= 0) { let off = Math.abs(a - cur*45); if (off > 180) off = 360 - off; if (off < 29) return cur; }
   return s.d8 = Math.round(a/45) % 8;
 }
+const artStrideStart = p => ((p.n*5 + p.team*3) & 7)/8;
 function artTrack(s, sp, p, L) {                            // the stride follows ground covered at the art's own stride length, so a planted foot stays planted
   const moved = s.dist - (s.dl == null ? s.dist : s.dl);
   s.dl = s.dist;
   const m = hyp(p.fx, p.fy) || 1, back = sp > 0.5 && (p.vx*p.fx + p.vy*p.fy)/(m*sp) < -0.3;
+  if (s.ph == null && dayCurrent()) s.ph = artStrideStart(p);
   s.ph = ((s.ph || 0) + (back ? -moved : moved)/L + 1000) % 1;
   return Math.floor(s.ph*8) & 7;
+}
+// Only a player who has arrived at the breakdown plants his feet. The half-back
+// stays free to run around the bodies and across the whole pick-up box.
+function artRuckStance(r, p, s, sp) {
+  const dx = r.set.x - s.wx, dy = r.set.y - s.wy, range = hyp(dx, dy);
+  if (sp > 3.5 || (sp > 1.6 && dx*p.vx + dy*p.vy < 0)) return null;
+  if (p === r.half) {
+    if (dx*r.d < 0.3 || range > 3.5) return null;
+    const low = range <= 2.1 && sp < 2.4;
+    return { clip:'crouch', frame:low ? 2 : sp < 2.4 ? 1 : 0, fx:dx, fy:dy - s.ruckLean };
+  }
+  if (range > 2.9) return null;
+  const ahead = -dx*r.d, defending = p.team !== r.set.team;
+  if (defending ? ahead < -0.35 : ahead > 0.35) return null;
+  const close = range < 1.95 && Math.abs(dy) < 1.45;
+  if (!close && sp > 1.6) return null;
+  // A close guard bends over the ball with one boot back. A wider player
+  // watches from a set stance. Never drive the legs of a stationary player.
+  return { clip:close ? 'bind' : 'crouch', frame:close ? (sp > 1.3 && !RM ? 2 : 1) : 1,
+    fx:defending ? -r.d : r.d, fy:clamp(dy, -0.75, 0.75) };
 }
 function artPose(cam, p, s, k, tackler, carrier, sp, spr) { // the clip and frame this man should show this frame
   if (practice) { const own = dvPose(cam, p, s); if (own) return own; }   // a Training Ground game's own pictures
   const man = ART.man, sc = lookOf(p).h/1.8, step = carrier && !k ? ART_STEP.get(p) : null, stepU = step ? M.rt - step.at : -1;
+  const ruck = BV.ruck && BV.ruck.set === M.set ? BV.ruck : null;
   let fx = p.fx, fy = p.fy, clip, frame = 0, side = 0;
   if (p.down > 0) {
     if (!s.dn) { s.dn = true; s.dnAt = M.rt; s.dnT = p.down; }
     const up = Math.min(0.26, s.dnT*0.35), fall = Math.min(0.24, s.dnT*0.35), u = M.rt - s.dnAt;
-    if (RM || (u >= fall && p.down >= up)) clip = 'lying';
+    if (ruck && p === ruck.carrier) {
+      // Turn across the tackle, land on the shoulder and present with both hands.
+      fx = ruck.d; fy = ruck.open;
+      if (!RM && u < 0.21) { clip = 'land'; frame = Math.floor(u/0.07); }
+      else { clip = 'place'; frame = RM || u >= 0.29 ? 1 : 0; }
+    } else if (RM || (u >= fall && p.down >= up)) clip = 'lying';
     else if (u < fall) { clip = 'fall'; frame = Math.min(2, Math.floor(u/fall*3)); }
     else { clip = 'getup'; frame = Math.min(2, Math.floor((1 - p.down/up)*3)); }
+    if (ruck && p === ruck.tackler) { fx = -ruck.d; fy = -ruck.open; }   // roll away from the presentation
     artTrack(s, 0, p, man.stride.run);
   } else {
     s.dn = false;
-    if (tackler) {
+    const stance = ruck && !k && artRuckStance(ruck, p, s, sp);
+    if (stance) {
+      ({ clip, frame, fx, fy } = stance);
+      artTrack(s, sp, p, man.stride.run);
+    } else if (tackler) {
       clip = 'tackle'; fx = k.c.x - s.wx; fy = k.c.y - s.wy;
       const u = k.T ? clamp(k.t/k.T, 0, 1) : 1, dive = k.mode === 'dive' || k.mode === 'ankle';
       frame = dive ? (u < 0.2 ? 1 : 2) : (u < 0.3 ? 0 : 1);
@@ -411,7 +550,10 @@ function artPrepare(cam) {                                  // once a frame: not
 function artCell(p, s, pose, tier, mine) {                  // his picture at this tier, or null when this frame's tints are spent. The man you run always gets his
   // the back views carry a number in type, so a mirrored one is baked mirrored; the rest are flipped when drawn
   const numbered = pose.mirror && (artNumbered(ART.man.clips[pose.clip].shape, pose.deg) || artAsym(p));   // and a design that differs left to right (halves, quarters, sash) is baked mirrored too
-  if (s.aid == null || s.aEpoch !== ART.epoch) { s.aid = ART.next++; s.aEpoch = ART.epoch; }
+  const wear = s.wearShot ?? kitWear(p);
+  if (s.aid == null || s.aEpoch !== ART.epoch || s.wear !== wear) {
+    s.aid = ART.next++; s.aEpoch = ART.epoch; s.wear = wear;
+  }
   const base = s.aid*16384 + ((ART.ids[pose.clip]*64 + pose.dir*8 + pose.frame)*2 + (numbered ? 1 : 0))*2, key = base + tier;
   let slot = ART.map.get(key);
   if (!slot) {
@@ -422,6 +564,9 @@ function artCell(p, s, pose, tier, mine) {                  // his picture at th
   slot.t = ART.tick;
   return slot;
 }
+// A modest reduction of the atlas's broad silhouette in match play.
+// The build differences and the projected wrist use the very same ratio.
+const artWidth = (look, pose) => look.b/ART.man.builds[pose.build]*(dayCurrent() ? 0.945 : 1);
 function artDraw(at, p, s, kk, sc, ang, pose, mine) {       // draws him where at says, and gives back the slot drawn, or null if nothing can be yet
   const want = kk*V.dpr > 46 && !M.demo ? 1 : 0, numbered = pose.mirror && (artNumbered(ART.man.clips[pose.clip].shape, pose.deg) || artAsym(p));   // the dim demo keeps to the smaller sheets
   const owed = (M.demo || !!practice) && !(s.artSlot && s.artSlot.key === s.artKey);   // the demo and the Skill Games never show a hole or a code-drawn man: anyone with no picture to hold gets his now, past the budget
@@ -429,7 +574,7 @@ function artDraw(at, p, s, kk, sc, ang, pose, mine) {       // draws him where a
   if (!slot && s.artSlot && s.artSlot.key === s.artKey) { slot = s.artSlot; flip = s.artFlip; }   // tints spent: hold his last picture a frame
   if (!slot) return null;
   s.artSlot = slot; s.artKey = slot.key; s.artFlip = flip;
-  const c = slot.c, look = lookOf(p), xs = look.b/ART.man.builds[pose.build];
+  const c = slot.c, look = lookOf(p), xs = artWidth(look, pose);
   ctx.save(); ctx.translate(at.sx, at.sy); ctx.scale(xs*sc, sc); if (ang) ctx.rotate(ang);
   if (flip) ctx.scale(-1, 1);
   ctx.drawImage(slot.cv, slot.x, slot.y, c.w, c.h, -c.S.ox*kk, -c.S.oy*kk, c.w/c.T*kk, c.h/c.T*kk);

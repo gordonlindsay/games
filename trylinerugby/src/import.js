@@ -268,11 +268,11 @@ function importOthers(t) {
   return five;
 }
 /* Add Your Team on the team screen (an entry of My Clubs' My League, pickLadder in src/ui-menus.js) and on the home: while there is room for a
-   team, and kept with four made while a league is saved, as the way to refresh it or remove it. In the app it waits until a Super Fan club is
-   on sale (storeOffered). */
+   team, and kept with four made while a league is saved, as the way to refresh it or remove it. In the app it waits until it is on
+   sale (STORE_IMPORT, storeOffered). */
 const importShown = () => (custom.length < MAX_CUSTOM || !!importLeague) && storeOffered('import');
 /* The home's Add Your Team, at the top beside My Team: shown where the team screen's entry is (room for a team, or a league to
-   refresh or remove, and in the app only once a Super Fan club is on sale), with its lock while Import is locked. */
+   refresh or remove, and in the app only once it is on sale), with its lock while Import is locked. */
 function importHome() {
   const b = $('b-import'), on = importShown();
   if (b.hidden === on) b.hidden = !on;
@@ -300,7 +300,7 @@ function importFocus() {
 }
 DEFAULT_FOCUS['m-import'] = () => importFocusEl(true);
 function importOpen() {
-  if (!storeGate('import', importOpen)) return;            // Import comes with Super Fan (src/store.js); a league already saved stays
+  if (!storeGate('import', importOpen)) return;            // Add Your Team is in the Full Game (src/store.js); a league already saved stays
   importUi = { step:importHttp() ? 'link' : 'web', data:null, draft:null, pick:false, err:'', armed:false, token:importUi.token + 1, from:$('s-home').hidden ? 'teams' : 'home', club:null, sides:0 };
   $('im-url').value = '';
   importRender();
