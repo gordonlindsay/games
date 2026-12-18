@@ -18,7 +18,7 @@
    try), never by dns.lookup, whose getaddrinfo holds one of libuv's four pool threads for as long as a slow DNS server
    keeps it: a few names pointed at one that never answers would stall every import on the instance.
 
-   The Origin check (ALLOWED_ORIGIN) stops other websites using the service from a browser: any other Origin, or none,
+   The Origin check (ALLOWED_ORIGINS) stops other websites using the service from a browser: any other Origin, or none,
    is refused before anything is fetched, and gets no CORS header. It does nothing against a script, which can send
    any Origin it likes, so the real bound on everyone else is the rate: each caller (an IPv4 address, or an IPv6 /64)
    may start IMPORT_RATE.max imports a minute and IMPORT_RATE.busy may run at once, counted in memory on each
@@ -29,7 +29,9 @@ const crypto = require('node:crypto');
 const net = require('node:net');
 const core = require('./import-core.cjs');
 
-const ALLOWED_ORIGIN = 'https://gordonlindsay.github.io';
+/* The game's two web addresses: its own GitHub Pages, and the club pages' site, which serves the same game at /play/ (the
+   trylinerugby/trylinerugby.github.io repository). */
+const ALLOWED_ORIGINS = ['https://gordonlindsay.github.io', 'https://trylinerugby.github.io'];
 /* TRYLINE_IMPORT_TEST_ORIGIN: the tests' own copy of the game, served on 127.0.0.1 (tools/import-service.mjs). Read only
    when it is set and names a 127.0.0.1 address, so nothing set by mistake can open the service to another site. */
 const TEST_ORIGIN = /^http:\/\/127\.0\.0\.1:\d{2,5}$/;
@@ -217,7 +219,7 @@ function makeHandler(deps = {}) {
   const https = deps.https || require('node:https'), dns = deps.dns || resolver();
   const now = deps.now || Date.now, wait = deps.sleep || (ms => new Promise(r => setTimeout(r, ms)));
   const budget = deps.budget ?? BUDGET, timeout = deps.timeout ?? core.IMPORT_TIMEOUT, gap = deps.gap, floor = deps.floor ?? 1500;
-  const origins = new Set([ALLOWED_ORIGIN]);
+  const origins = new Set(ALLOWED_ORIGINS);
   const test = process.env.TRYLINE_IMPORT_TEST_ORIGIN;
   if (typeof test === 'string' && TEST_ORIGIN.test(test)) origins.add(test);
   const salt = crypto.randomBytes(16), seen = new Map();
@@ -294,4 +296,4 @@ function makeHandler(deps = {}) {
   return importService;
 }
 
-module.exports = { makeHandler, blocked, safeLookup, caller, resolver, network, ALLOWED_ORIGIN, MAX_BODY, BUDGET, IMPORT_RATE, DNS_TIMEOUT };
+module.exports = { makeHandler, blocked, safeLookup, caller, resolver, network, ALLOWED_ORIGINS, MAX_BODY, BUDGET, IMPORT_RATE, DNS_TIMEOUT };
