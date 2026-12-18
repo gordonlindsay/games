@@ -445,18 +445,28 @@ async function browserChecks() {
         const fanInk = getComputedStyle($('my-real').querySelector('.rr-out')).color, fanGround = getComputedStyle($('my-box')).backgroundColor;
         out.fanColours = [fanInk, fanGround];
         T.store.setNative(false); T.store.setStarted(false); T.store.setBought([]); T.cups.setHistory([]); T.debug.goHome();
-        // the cards: Farnham v Wimbledon
-        st.pick = [{ id:'FAR', cat:'men', g:null }, { id:'WIM', cat:'men', g:null }]; T.debug.openTeams('quick');
+        // the cards: Farnham v Wimbledon. Since build 9 (Matchday menus) Quick Match draws its simple team screen (#s-teams.simple: a shirt, its
+        // overall and the name; no stars, Stronger Side, league line or Form chip, and Compare stats adds the traits and the bars, with the
+        // week's point on them), so the full card, Form chip and all, is measured on 2 Players, which still draws it, and Quick Match's own below
+        st.pick = [{ id:'FAR', cat:'men', g:null }, { id:'WIM', cat:'men', g:null }]; T.debug.openTeams('two');
         const sides = [0, 1].map(s => $('t-side' + s)), at = (s, sel) => box(sides[s].querySelector(sel));
         out.card = { scroll:scroll(), names:at(0, '.tname').top - at(1, '.tname').top, bars:at(0, '.pk-stats').top - at(1, '.pk-stats').top, chips:sides.map(s => [...s.querySelectorAll('.gap.form')].filter(vis).length === 1), small:small($('s-teams')).filter(n => n),
-          clip:[...document.querySelectorAll('#s-teams .pk-st .lbl, #s-teams .tname')].filter(cut).map(e => e.textContent) };
+          clip:[...document.querySelectorAll('#s-teams .pk-st .lbl, #s-teams .tname')].filter(cut).map(e => e.textContent), simple:$('s-teams').classList.contains('simple') };
+        // Quick Match's simple screen: the names level and whole, no chip drawn; then Compare stats: the bars level, Farnham's +1 and Wimbledon's −1 on them
+        T.debug.openTeams('quick');
+        const qs = () => ({ scroll:scroll(), names:at(0, '.tname').top - at(1, '.tname').top, chips:sides.map(s => [...s.querySelectorAll('.gap.form')].filter(vis).length), small:small($('s-teams')).filter(n => n),
+          clip:[...document.querySelectorAll('#s-teams .pk-st .lbl, #s-teams .tname')].filter(cut).map(e => e.textContent), simple:$('s-teams').classList.contains('simple'), compare:$('s-teams').classList.contains('compare'),
+          bars:sides.map(s => vis(s.querySelector('.pk-stats'))), level:vis(sides[0].querySelector('.pk-stats')) ? at(0, '.pk-stats').top - at(1, '.pk-stats').top : null,
+          marks:sides.map(s => [...s.querySelectorAll('.pk-st .lbl em')].filter(vis).map(e => e.className + ' ' + e.textContent)), reals:sides.map(s => [...s.querySelectorAll('.pk-bar b.pk-real')].filter(vis).map(e => e.classList.contains('up') ? 'up' : 'down')), narrow:innerWidth < 620 });
+        out.quick = qs(); $('compare').click(); out.compare = qs();
         // nations with star traits, Stronger Side and Form (the fixture's England +1.5 and Japan -1): pickFit's Form steps keep the screen whole
         const P = T.picker, grp = (n, key) => P.group(n, P.view(n).ladder.findIndex(g => g.key === key) - P.view(n).gi), scr = $('s-teams');
         const nations = what => ({ what, scroll:scr.scrollHeight - scr.clientHeight, step:scr.dataset.form || '0', chips:sides.map(s => [...s.querySelectorAll('.gap.form')].filter(vis).map(e => e.firstElementChild.textContent)),
           traits:sides.map(s => vis(s.querySelector('.tstars'))), clip:[...scr.querySelectorAll('.tname, .pk-league, .pk-rate, .pk-st .lbl')].filter(vis).filter(cut).map(e => e.textContent), small:small(scr).filter(n => n),
           out:['t-side0', 't-side1', 't-go', 't-back'].filter(id => { const r = box($(id)); return r.top < -0.5 || r.bottom > innerHeight + 0.5; }) });
-        T.debug.openTeams('quick'); grp(0, 'nat.eng'); grp(1, 'nat.jpn'); out.nations = [nations('England v Japan')];
-        T.debug.openTeams('quick'); T.debug.pickTeam(X.CLUBS[0]); grp(1, 'nat.eng'); out.nations.push(nations('Pick Opponent on England'));
+        // on 2 Players, whose cards still carry them all (Quick Match's simple screen draws none: above)
+        T.debug.openTeams('two'); grp(0, 'nat.eng'); grp(1, 'nat.jpn'); out.nations = [nations('England v Japan')];
+        T.debug.openTeams('two'); T.debug.pickTeam(X.CLUBS[0]); grp(1, 'nat.eng'); out.nations.push(nations('Player 1 picked, Player 2 on England'));
         // the hub
         X.newChamp(X.ALL_TEAMS.find(t => t.id === 'FAR'), ['WIM', 'OAE', 'BRC', 'TWE', 'QUI'].map(id => X.ALL_TEAMS.find(t => t.id === id)));
         T.debug.renderHub(); T.debug.goHome(); document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== 's-hub'; }); T.debug.renderHub();
@@ -473,9 +483,13 @@ async function browserChecks() {
       ok(m.home.fit === '0' && m.home.sub && m.home.place === '5th · 16 Pts', `${kind}: the plain home needs no fit level, Your Games and 5th · 16 Pts showing (level ${m.home.fit}, ${m.home.place})`);
       for (const [name, s] of [['home', m.home], ['with more in the box', m.busy], ['a Super Fan\'s box', m.fan]]) ok(s.sub && s.subBeside && s.place === '5th · 16 Pts' && s.league === 'Regional 1 South Central' && s.ownLine && !s.out.length, `${kind} ${name}: Your Games beside Played, Won, Drawn and Lost, and the league whole over 5th · 16 Pts, never joined, everything inside the box (the owner, 15 Nov: level ${s.fit}, ${s.league} / ${s.place}${s.out.length ? ', outside: ' + s.out.join(' ') : ''})`);
       ok(m.fanOn, `${kind}: the Super Fan's box was drawn in its colours (${m.fanColours.join(' on ')})`);
-      ok(!m.card.scroll && Math.abs(m.card.names) <= 1 && Math.abs(m.card.bars) <= 1 && m.card.chips.every(Boolean) && !m.card.clip.length, `${kind} cards: no page scroll, both names and both bars level (${m.card.names.toFixed(1)}, ${m.card.bars.toFixed(1)}), Form on both, nothing cut (${m.card.clip.join(' | ')})`);
-      ok(!m.card.small.length, `${kind} cards: every button 44px (${m.card.small.join(', ')})`);
-      for (const n of m.nations) ok(!n.scroll && !n.out.length && !n.clip.length && !n.small.length && n.traits[1] && (n.traits[0] || /^Pick/.test(n.what)) && n.chips.every(c => c.length === 1), `${kind} ${n.what}: traits, Stronger Side and Form with no scroll, each card's one Form chip shown, nothing cut (Form step ${n.step}, ${json(n.chips)}${n.scroll ? ', scrolls ' + n.scroll : ''}${n.clip.length ? ', cut: ' + n.clip.join(' | ') : ''}${n.out.length ? ', out of view: ' + n.out.join(' ') : ''})`);
+      ok(!m.card.simple && !m.card.scroll && Math.abs(m.card.names) <= 1 && Math.abs(m.card.bars) <= 1 && m.card.chips.every(Boolean) && !m.card.clip.length, `${kind} cards (2 Players): no page scroll, both names and both bars level (${m.card.names.toFixed(1)}, ${m.card.bars.toFixed(1)}), Form on both, nothing cut (${m.card.clip.join(' | ')})`);
+      ok(!m.card.small.length, `${kind} cards (2 Players): every button 44px (${m.card.small.join(', ')})`);
+      const q = m.quick, c = m.compare;
+      ok(q.simple && !q.compare && !q.scroll && Math.abs(q.names) <= 1 && json(q.chips) === '[0,0]' && json(q.bars) === '[false,false]' && !q.clip.length && !q.small.length, `${kind} Quick Match's simple cards: no page scroll, both names level (${q.names.toFixed(1)}), no Form chip, stars or bars drawn, nothing cut, every button 44px (chips ${json(q.chips)}${q.clip.length ? ', cut: ' + q.clip.join(' | ') : ''}${q.small.length ? ', small: ' + q.small.join(', ') : ''})`);
+      // the week's point on the bars: always its yellow or coral length (pk-real); its number beside the ability's name too, except 568 wide, where styles.css lets the number go so Kicking and Stamina keep apart
+      ok(c.simple && c.compare && !c.scroll && json(c.bars) === '[true,true]' && Math.abs(c.level) <= 1 && json(c.reals) === json([['up'], ['down']]) && json(c.marks.map(a => a.map(x => x.split(' ')[0]))) === json(c.narrow ? [[], []] : [['pk-up'], ['pk-down']]) && !c.clip.length && !c.small.length, `${kind} Quick Match with Compare stats: no page scroll, both bars level (${c.level === null ? 'none' : c.level.toFixed(1)}), Farnham's +1 and Wimbledon's −1 on them, nothing cut, every button 44px (${json(c.reals)}, ${json(c.marks)}${c.clip.length ? ', cut: ' + c.clip.join(' | ') : ''}${c.small.length ? ', small: ' + c.small.join(', ') : ''})`);
+      for (const n of m.nations) ok(!n.scroll && !n.out.length && !n.clip.length && !n.small.length && n.traits[1] && (n.traits[0] || /^Player 1 picked/.test(n.what)) && n.chips.every(c => c.length === 1), `${kind} ${n.what}: traits, Stronger Side and Form with no scroll, each card's one Form chip shown, nothing cut (Form step ${n.step}, ${json(n.chips)}${n.scroll ? ', scrolls ' + n.scroll : ''}${n.clip.length ? ', cut: ' + n.clip.join(' | ') : ''}${n.out.length ? ', out of view: ' + n.out.join(' ') : ''})`);
       ok(!m.hub.scroll && json(m.hub.chips.map(c => c.replace(/\s+/g, ' ').trim())) === json(['Form +1Form plus 1', 'Form −1Form minus 1']) && !m.hub.small.length, `${kind} hub: no page scroll, Farnham Form +1 and Wimbledon Form −1 (${json(m.hub.chips)})`);
       if ((kind === '844x390' || kind === '667x375')) {   // the screenshots, from a fresh page: no Trophy Cabinet or championship left by the checks above
         const out = shots || '/tmp/claude-0/-home-user/a86fd4cd-a20a-5749-8977-916237a3df3f/scratchpad/shots';
@@ -486,7 +500,7 @@ async function browserChecks() {
           const fit = await sp.evaluate(file => { const T = window.__tryline; T.real.set(file, '2026-11-17'); T.debug.goHome(); T.home.fit(); return document.getElementById('my-box').dataset.fit || '0'; }, file);
           ok(fit === '0', `${kind}: the screenshot's home needs no fit level (${fit})`);
           await sp.waitForTimeout(150); await sp.screenshot({ path:path.join(out, `results-build-home-${kind}.png`) });
-          await sp.evaluate(() => { const T = window.__tryline; T.debug.settings().pick = [{ id:'FAR', cat:'men', g:null }, { id:'WIM', cat:'men', g:null }]; T.debug.openTeams('quick'); });
+          await sp.evaluate(() => { const T = window.__tryline; T.debug.settings().pick = [{ id:'FAR', cat:'men', g:null }, { id:'WIM', cat:'men', g:null }]; T.debug.openTeams('two'); });   // 2 Players: its cards still show the Form chip (Quick Match's simple screen has none)
           await sp.waitForTimeout(150); await sp.screenshot({ path:path.join(out, `results-build-card-${kind}.png`) });
           await sp.evaluate(() => { const T = window.__tryline, X = T.teams; X.newChamp(X.ALL_TEAMS.find(t => t.id === 'FAR'), ['WIM', 'OAE', 'BRC', 'TWE', 'QUI'].map(id => X.ALL_TEAMS.find(t => t.id === id))); T.debug.goHome(); document.querySelectorAll('.screen').forEach(s => { s.hidden = s.id !== 's-hub'; }); T.debug.renderHub(); });
           await sp.waitForTimeout(150); await sp.screenshot({ path:path.join(out, `results-build-hub-${kind}.png`) });
