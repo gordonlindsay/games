@@ -2036,5 +2036,5 @@ LANG_WORDS.ja = {
   "Game audio":"ゲームのサウンド",
   "Turn all game audio on or off":"ゲームの音をすべてオン・オフ",
   "Play commentary when sound is on":"サウンドがオンのとき実況を流す",
-  "Audio":"オーディオ",
+  "Audio":"サウンド",
 };

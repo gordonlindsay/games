@@ -4294,8 +4294,8 @@ LANG_WORDS.es = {
   "And {0} tackles as well. Our player of the match.":"Y además, {0} tackles. Nuestra figura del partido.",
   // the merge with main (6d20a8b): Sound and Commentary on the home and the pause card (index.html)
   "Game audio":"Audio del juego",
-  "Turn all game audio on or off":"Activa o desactiva todo el sonido del juego",
-  "Play commentary when sound is on":"Escucha los comentarios cuando el sonido está activado",
+  "Turn all game audio on or off":"Activar o desactivar todo el sonido del juego",
+  "Play commentary when sound is on":"Escuchar los comentarios con el sonido activado",
   "Audio":"Audio",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
@@ -8376,7 +8376,7 @@ LANG_WORDS.ja = {
   "Game audio":"ゲームのサウンド",
   "Turn all game audio on or off":"ゲームの音をすべてオン・オフ",
   "Play commentary when sound is on":"サウンドがオンのとき実況を流す",
-  "Audio":"オーディオ",
+  "Audio":"サウンド",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and

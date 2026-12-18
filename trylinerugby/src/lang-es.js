@@ -2034,7 +2034,7 @@ LANG_WORDS.es = {
   "And {0} tackles as well. Our player of the match.":"Y además, {0} tackles. Nuestra figura del partido.",
   // the merge with main (6d20a8b): Sound and Commentary on the home and the pause card (index.html)
   "Game audio":"Audio del juego",
-  "Turn all game audio on or off":"Activa o desactiva todo el sonido del juego",
-  "Play commentary when sound is on":"Escucha los comentarios cuando el sonido está activado",
+  "Turn all game audio on or off":"Activar o desactivar todo el sonido del juego",
+  "Play commentary when sound is on":"Escuchar los comentarios con el sonido activado",
   "Audio":"Audio",
 };
