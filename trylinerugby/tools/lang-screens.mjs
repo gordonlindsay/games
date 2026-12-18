@@ -65,6 +65,17 @@ function pageSetup({ save, seed }) {
     }
     return max === undefined ? fill.call(this, text, x, y) : fill.call(this, text, x, y, max);
   };
+  /* A close-up drawn over the whole pitch (drawCut, src/render-setpieces.js) clips to the screen and paints it, so the pitch's words drawn
+     before it in that frame (a Knock-On tag under the scrum) cannot be seen: said.cover is where the last such clip came, and the words
+     before it are not measured for overlaps. One that is still wiping in or fading clips less of the screen or is see-through, so is not one */
+  const C2 = CanvasRenderingContext2D.prototype, begin = C2.beginPath, rect = C2.rect, clip = C2.clip;
+  C2.beginPath = function (...a) { this.__rects = []; return begin.apply(this, a); };
+  C2.rect = function (x, y, w, h) { if (this.__rects) { const m = this.getTransform(); this.__rects.push([x*m.a + m.e, y*m.d + m.f, (x + w)*m.a + m.e, (y + h)*m.d + m.f]); } return rect.call(this, x, y, w, h); };
+  C2.clip = function (...a) {
+    const c = this.canvas, r = this.__rects;
+    if (c.id === 'cv' && !a.length && r && r.length === 1 && this.globalAlpha >= 0.99 && r[0][0] <= 0.5 && r[0][1] <= 0.5 && r[0][2] >= c.width - 0.5 && r[0][3] >= c.height - 0.5) said.cover = said.length;
+    return clip.apply(this, a);
+  };
   const due = () => { let n = 0; for (;;) { const t = timers.filter(q => q.at <= now).sort((a, b) => a.at - b.at || a.id - b.id)[0]; if (!t || ++n > 5000) return; if (t.every) t.at += t.every; else timers = timers.filter(q => q !== t); t.f(...t.args); } };
   window.__turn = {
     said, seed:v => { if (v !== undefined) s = v; return s; },
@@ -189,14 +200,14 @@ function pageMeasure() {
     }
   }
   // the canvas: what was drawn since the last moment, and, in the last frame, what ran off it or lies on something else
-  const S = window.__turn.said, words = [...new Set(S.filter(q => q.a > 0.05).map(q => q.text.replace(/\s+/g, ' ').trim()))].sort(), last = S.slice(S.mark || 0).filter(q => q.main && q.a > 0.05);
+  const S = window.__turn.said, words = [...new Set(S.filter(q => q.a > 0.05).map(q => q.text.replace(/\s+/g, ' ').trim()))].sort(), last = S.slice(Math.max(S.mark || 0, S.cover || 0)).filter(q => q.main && q.a > 0.05);
   const ink = last.filter((q, i) => !last.some((o, j) => j < i && o.text === q.text && Math.abs(o.x - q.x) < 6 && Math.abs(o.y - q.y) < 6) && /[\p{L}]{2}/u.test(q.text));   // a word and its shadow are one
   for (const q of ink) { const by = Math.max(-Math.min(q.x, q.x2), Math.max(q.x, q.x2) - vw); if (by > 1 && by < q.x2 - q.x) faults.push({ kind:'off', sel:'canvas', text:q.text, by:Math.round(by) }); }
   for (let i = 0; i < ink.length; i++) for (let j = i + 1; j < ink.length; j++) {
     const a = ink[i], b = ink[j], x = Math.min(a.x2, b.x2) - Math.max(a.x, b.x), y = Math.min(a.y2, b.y2) - Math.max(a.y, b.y);
     if (x > 2 && y > 2) faults.push({ kind:'over', sel:'canvas', text:a.text + ' | ' + b.text, by:Math.round(Math.min(x, y)) });
   }
-  S.length = 0; S.mark = 0;
+  S.length = 0; S.mark = 0; S.cover = 0;
   return { runs, labels, canvas:words, faults, here };
 }
 
@@ -219,7 +230,7 @@ function pageHelpers(T, env) {
     for (const a of document.getAnimations()) { try { const t = a.effect && a.effect.getComputedTiming(); if (t && Number.isFinite(t.endTime)) a.finish(); else a.cancel(); } catch (e) { /* it went with its element */ } }
   };
   /* A moment: the last frame drawn again, everything at rest, what must be showing showing, then measured (pageMeasure) and, for --shots, photographed. */
-  const cap = H.cap = async (name, want, drawn) => {            // drawn: the frame on the screen is the one to take
+  const cap = H.cap = async (name, want, drawn, unlike) => {    // drawn: the frame on the screen is the one to take; unlike: see newFaults
     for (const id of [].concat(want || [])) must(id);
     if (env.only && !env.only(name)) return;
     if (shots.some(s => s.name === name)) throw Error('two moments called ' + name);
@@ -227,12 +238,13 @@ function pageHelpers(T, env) {
     if (!drawn) { turn.said.mark = turn.said.length; if (T.M) T.behind.frameDraw(0.0001, false); }
     still(); await document.fonts.ready; await turn.real(0); still();
     for (const id of [].concat(want || [])) must(id);
-    shots.push({ name, ...pageMeasure() });
+    shots.push({ name, ...pageMeasure(), ...(unlike ? { unlike:[].concat(unlike).map(id => '#' + id) } : null) });
     if (env.shots) await window.__shot(name);
     turn.seed(luck);
   };
   H.taken = shots;
   H.run = n => { for (let i = 0; i < n; i++) turn.tick(); };  // whole frames, as the phone runs them
+  H.frames = n => { H.run(n - 1); turn.said.mark = turn.said.length; H.run(1); };   // the same, the canvas's words read from the last of them only (cap(..., true))
   /* The play alone, quickly: n steps of the world with the clock and the timers, and the pitch drawn every `every` steps, so a note on it is never missed. */
   const step = (i, each, every = 12) => {                    // true on a step that drew
     turn.tick0(); const m = T.M; if (!m) return; m.stop = 0; if (each) each(i); if (!m.paused && m.phase !== 'break' && m.phase !== 'menu') T.update(T.STEP); D.updateHud(); if (i % every !== every - 1) return false; turn.said.mark = turn.said.length; T.behind.frameDraw(T.STEP, false); return true; };
@@ -391,14 +403,14 @@ function pageScenes(T, H) {
     'setup': async () => {
       const R = T.profile;
       R.open(); await cap('age', 's-setup');
-      for (const age of ['mini', 'junior', 'adult']) { R.step(R.at('age')); R.answer(age); R.step(R.at('level')); await cap('level-' + age, 's-setup'); }
-      R.step(R.at('gender')); await cap('gender', ['s-setup', 'su-quick']);
+      // #56: the setup has no gender question, and Play a Quick Match moved to the Difficulty step
+      for (const age of ['mini', 'junior', 'adult']) { R.step(R.at('age')); R.answer(age); R.step(R.at('level')); await cap('level-' + age, ['s-setup', 'su-quick']); }
       R.step(R.at('club')); await cap('club', 'm-filter');
       P.filterType('farn'); await cap('club-search', 'm-filter');
       R.clubPick(team('FAR')); R.step(R.at('club')); await cap('club-picked', 's-teams');
-      R.step(R.at('look')); await cap('look', ['s-career-look', 'ck-skip']);
+      R.step(R.at('look')); await cap('look', ['s-career-look', 'ck-skip', 'ck-body-f']);   // #56: Your Look's Male | Female row, always there, sets the teams
       click($('ck-hair').children[3]); await cap('look-begun', ['s-career-look', 'ck-done']);
-      R.step(R.at('gender')); R.answer('na'); R.step(R.at('look')); await cap('look-body', 'ck-body-f');
+      click($('ck-body').children[1]); await cap('look-female', ['s-career-look', 'ck-body-f']);
     },
     'profile': async () => {
       own('FAR'); T.profile.set({ age:'adult', gender:'male', look:null }); T.profile.profileOpen(); await cap('adult', 's-profile');
@@ -477,7 +489,7 @@ function pageScenes(T, H) {
     'settings-tab': async () => {
       home(); HM.open('settings', null, 'game'); for (const i of [0, 1, 2, 3, 4]) { T.kids.segSet(i); HM.render(); HM.open('settings', null, 'game'); await cap('level-' + i, 'hp-settings'); }
       T.profile.set({ age:'mini', gender:'female', look:null }); HM.open('settings', null, 'game'); await cap('mini', 'hp-settings');
-      if (T.lang && T.lang.open) { T.lang.open(); await cap('language', 'm-lang'); T.lang.close(); }
+      if (T.lang && T.lang.open) { HM.open('settings', null, 'game'); click('b-lang'); await cap('union', 'm-lang'); T.lang.close(); }   // the Union button, where Language was
     },
 
     /* ---------- the team screen ---------- */
@@ -492,7 +504,10 @@ function pageScenes(T, H) {
       own('BTH'); for (const c of ['int', 'world', 'tour', 'sur', 'eng', 'county', 'euro']) { D.openTeams('champ', c); if (H.shown().includes('s-teams')) await cap('champ-' + c, 's-teams'); }
       st().myClub = null; D.openTeams('champ', 'eng'); await cap('champ-no-club', 's-teams'); own('BTH');
       D.openTeams('my'); P.filterShut(); await cap('my', 's-teams'); D.setTwo(true); D.openTeams('two'); await cap('two', 's-teams'); D.setTwo(false);
-      C.newOpen(); D.openTeams('career'); P.filterShut(); await cap('career', 's-teams');
+      if (C.UNION) C.UNION.on = false; C.newOpen(); D.openTeams('career'); P.filterShut(); await cap('career', 's-teams');   // every club, as before unions
+      // The union's own: a career starts at a club of its country. England's is a long list with a Filter; France's, Italy's and Japan's
+      // fit on one page, so they have none (pickFilterable, src/ui-menus.js)
+      if (C.UNION) { C.UNION.on = true; C.newOpen(); D.openTeams('career'); P.filterShut(); await cap('career-union', 's-teams', false, 't-find'); }
     },
     'teams-pad': async () => { own('FAR'); st().pick = [{ id:'FAR', cat:'men', g:null }, { id:'WIM', cat:'men', g:null }]; D.openTeams('quick'); D.setDev('pad'); P.hint(); await cap('lift', 's-teams'); P.lift(0); P.hint(); await cap('lifted', 's-teams'); },
     'teams-made': async () => {
@@ -556,11 +571,23 @@ function pageScenes(T, H) {
 
     /* ---------- Career ---------- */
     'career-new': async () => {
+      // The New Player screen as it was before unions, in every language: Farnham kept and Bloemfontein picked (a new career starts at a club of
+      // the union's country, src/career.js, which is tools/career.mjs 15b's). The union's own start is the last moment
+      if (C.UNION) C.UNION.on = false;
       C.newOpen(); await cap('first', 's-career-new'); own('FAR'); C.newOpen(); await cap('club', 's-career-new'); C.clubPick(named('Bloemfontein')); C.catPick(1); await cap('women', 's-career-new');
       T.careerPro.modePick(1); click($('cn-pos').children[0]); await cap('my-player', 's-career-new'); $('cn-name').value = 'Fuck'; click('cn-go'); await cap('name-no', 'cn-note'); click('cn-look-go'); await cap('look', 's-career-look');
+      // My Team a club of the union's country: kept to start. Spain's union has no club in the game, so any club starts as before (careerHomeFits)
+      if (C.UNION) { C.UNION.on = true; const u = T.lang.union(), at = X.ALL_TEAMS.find(t => !t.legend && C.clubHome(t) === u); if (at) { own(at.key || at.id); C.newOpen(); await cap('union-club', 's-career-new'); } }
     },
     'career-hub': async () => {
-      let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career'); click('cr-reset'); await cap('start-fresh', 'cr-reset');
+      let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career');
+      // build 11: My Career and its four tabs (Position, Journal, Achievements, Scrapbook); Start Fresh moved to the Journal
+      click('cr-player'); await cap('my-career', 's-seven'); for (const [i, n] of [[1, 'journal'], [2, 'achievements'], [3, 'scrapbook']]) { click($('seven-tabs').children[i]); await cap(n, 's-seven'); }
+      click($('seven-tabs').children[1]); click('cr-reset'); await cap('start-fresh', 'cr-reset');
+      const A = T.awards; A.event(cr, 'lead', cr.club.name); A.event(cr, 'trophy', cr.club.name); A.event(cr, 'call', nat('ENG').name); A.event(cr, 'move', team('FAR').name, team('FAR'));   // a story of each kind in the scrapbook
+      C.open(); click('cr-player'); click($('seven-tabs').children[3]); await cap('scrapbook-stories', 's-seven'); const clips = all('#seven-list [data-clip]').length;
+      for (let i = 0; i < clips; i++) { click(all('#seven-list [data-clip]')[i]); await cap('story-' + i, 's-seven'); }
+      click(all('#seven-list .book-filter button')[1]); await cap('scrapbook-kept', 's-seven');
       cr = mk(); cr.year = 9; rounds(cr, 2); answered(cr); skills(cr, 99); cr.trophies = C.KINDS.flatMap(k => Array.from({ length:12 }, (_, i) => ({ kind:k, year:i + 1, name:'Bath' }))); C.open(); await cap('stars', 's-career');
       cr = mk({ name:'', pos:'F', num:2, cat:'women', proMode:true }); rounds(cr, 4); answered(cr); skills(cr, 20); cr.life = { ...cr.life, energy:5, morale:3, spirit:0 }; C.open(); await cap('low', 's-career');
       euro(); C.open(); await cap('euro', 's-career'); world(); C.open(); await cap('world', 's-career'); cr = world({ cat:'women' }); crCup(cr, 30, 0); crCup(cr, 30, 0); C.open(); await cap('world-knockout', 's-career');
@@ -722,7 +749,12 @@ function pageScenes(T, H) {
     },
     'breaks': async () => {
       const go = async (name, half, s, o) => { st().finished = 9; match(nat('ENG'), nat('FRA'), o); H.matchStats(M()); M().half = half; M().score = s.slice(); M().tries = s.map(v => Math.floor(v/6)); D.showBreak(half === 1 ? 'half' : 'full'); await cap(name, 'm-break'); exit(); };
-      await go('half-time', 1, [12, 7]); await go('half-time-level', 1, [0, 0]); await go('won', 2, [31, 14]); await go('lost', 2, [10, 24]); await go('draw', 2, [17, 17]);
+      await go('half-time', 1, [12, 7]); await go('half-time-level', 1, [0, 0]); await go('won', 2, [31, 14]);
+      // build 11's half-time review, as tools/half-review.mjs stages it: where the catches were, the tackles missed, no passes, and the line to stretch
+      const catchAt = (x, y) => { const m = M(), p = m.players[1]; Object.assign(p, { x, y }); Object.assign(m.ball, { state:'air', f:{ kind:'pass', team:0, x0:x + 1, y0:y + 2 } }); T.chase.setCarrier(p); };
+      const review = async (name, f) => { st().finished = 9; st().hints = true; match(); f(M()); M().phase = 'break'; D.showBreak('half'); await cap(name, 'br-analysis'); exit(); };
+      await review('review-catches', () => { for (let i = 0; i < 16; i++) catchAt(55 + i, 8 + i % 5); }); await review('review-tackles', m => { for (let i = 0; i < 16; i++) catchAt(55 + i, 8 + i % 5); Object.assign(m.stats.tk, { made:[2, 0], att:[6, 0] }); });
+      await review('review-no-passes', () => {}); await review('review-stretch', () => { for (let i = 0; i < 5; i++) catchAt(62 + i, 32); }); await go('lost', 2, [10, 24]); await go('draw', 2, [17, 17]);
       match(); H.matchStats(M()); M().half = 2; M().score = [10, 10]; M().tries = [2, 2]; T.arcade.startGolden(); await cap('golden-try-starts', 'hud'); M().score = [15, 10]; M().tries = [3, 2]; M().half = 3; T.arcade.endHalf(); await cap('golden-try-won', 'm-break'); exit();
       for (const [n, s, t] of [['points-won', [34, 10], [5, 1]], ['points-lost', [20, 24], [4, 3]], ['points-draw', [12, 12], [2, 2]], ['points-none', [3, 40], [0, 6]]]) { champ(nat('ENG'), six('men').filter(x => x.id !== 'ENG'), 'W'); hub(); click('hub-play'); H.matchStats(M()); whistle(s[0], s[1], t[0], t[1]); await cap(n, 'm-break'); exit(); }
       for (const id of ['euro', 'world', 'tour', 'county']) for (const [n, s] of [['won', [30, 6]], ['lost', [6, 30]]]) { const c = K.cupNew(id, { user:id === 'euro' ? team('BTH') : id === 'tour' ? K.cupTourSide('men') : id === 'county' ? team('FAR') : nat('ENG') }); K.set(c); cupShow(); click('cup-play'); whistle(s[0], s[1]); await cap(id + '-' + n, 'm-break'); exit(); }
@@ -738,6 +770,39 @@ function pageScenes(T, H) {
     'pitch-notes': async () => {                              // the notes drawn on the pitch: the canvas alone
       match(); for (const w of ['Loose Ball', 'Offload', 'Fend', 'Tripped', 'Stopped', 'Big Hit', 'Ankle Tap', 'Pressure On', 'Knock-On', 'Maul', 'Use It', 'Held Up', 'Side Step', 'Dummy', 'Not Fooled', 'Turnover', 'Intercepted', 'Picked Up', ...T.traits.TRAITS.map(t => t.name)]) { open(); const p = hold(M(), 0); M().tags = []; T.contact.tag(say(w), p.x, p.y); hud(); await cap(w.toLowerCase().replace(/[^a-z0-9]+/g, '-'), 'hud'); }
       for (const w of ['Turnover', 'Intercepted', 'Picked Up', 'Offload']) { open(); const p = hold(M(), 0); M().tags = []; T.calls.possCall(p, say(w), false); hud(); await cap('call-' + w.toLowerCase().replace(/ /g, '-'), 'hud'); }
+    },
+    /* ---------- build 11's matchday: its panel, the intro, the replays, the booth's captions ---------- */
+    'matchday': async () => {
+      own('FAR'); home(); HM.open('settings', null, 'game'); click('md-open'); await cap('panel', 'm-matchday'); click('md-more'); await cap('panel-more', 'md-g-club');
+      for (const k of ['club', 'county', 'international', 'auto']) { click('md-g-' + k); await cap('ground-' + k, 'm-matchday'); }
+      for (const k of ['rain', 'night', 'day', 'auto']) { click('md-' + k); await cap('weather-' + k, 'm-matchday'); }
+      click('md-commentary'); await cap('commentary-off', 'm-matchday'); click('md-commentary'); click('md-done');
+      // the intro, the scorebug hidden and Skip Intro over the pitch, for each way into a match (its line under the names: src/ui-broadcast.js)
+      st().presentation = true; const intro = async (name, go) => { go(); must('md-skip'); H.frames(30); await cap('intro-' + name, 'md-skip', true); exit(); };
+      for (const w of ['day', 'night', 'rain']) { st().weather = w; await intro(w, () => D.startMatch(nat('ENG'), nat('FRA'), false)); }
+      st().weather = 'auto'; await intro('championship', () => { champ(nat('ENG'), six('men').filter(t => t.id !== 'ENG'), 'W'); hub(); click('hub-play'); }); X.setChamp(null);
+      await intro('cup', () => { K.set(K.cupNew('world', { user:nat('ENG') })); cupShow(); click('cup-play'); }); K.set(null);
+      await intro('career', () => { const cr = mk(); answered(cr); C.open(); click('cr-play'); }); C.set(null);
+      await intro('two', () => { D.setTwo(true); D.startMatch(nat('ENG'), nat('FRA'), false, { two:true, levels:[1, 1] }); }); D.setTwo(false);
+      D.startMatch(nat('ENG'), nat('FRA'), false); click('md-skip'); await cap('skipped', ['hud', 'controls']);
+      D.pause(); click('md-pause'); await cap('panel-pause', 'm-matchday'); click('md-done'); exit();
+      D.setTwo(true); D.startMatch(nat('ENG'), nat('FRA'), false, { two:true, levels:[1, 1] }); click('md-skip'); D.pause(); click('md-pause'); await cap('panel-pause-two', 'm-matchday');
+    },
+    'replays': async () => {                                  // the break's highlights and a replay on the screen, as tools/try-replay.mjs films them
+      const A = T.matchday, m = match();
+      const score = (team, half) => { open(); m.half = half; const c = m.players.filter(p => p.team === team)[3], dir = team ? -1 : 1, fin = team ? 9.6 : 110.4; Object.assign(c, { y:team ? 5 : 34, vx:8*dir, vy:0, fx:dir, fy:0, down:0 }); Object.assign(m.ball, { state:'held', carrier:c, x:c.x, y:c.y, z:0, f:null }); m.poss = team;
+        for (let i = 290; i >= 1; i--) { m.stepN++; c.x = m.ball.x = fin - 8*dir*i*T.STEP; A.tick(T.STEP); } c.x = m.ball.x = fin; T.arcade.scoreTry(c); };
+      score(0, 1); Object.assign(m, { phase:'break', cut:null }); D.showBreak('half'); await cap('half-time', 'br-replay');
+      click('br-replay'); H.frames(40); await cap('watching', 'md-replay-close', true); click('md-replay-close'); await cap('back', 'm-break');
+      click('br-go'); score(1, 2); score(0, 2); Object.assign(m, { phase:'break', cut:null, over:true }); D.showBreak('full'); await cap('full-time', ['br-replay', 'br-reel-all']);
+      click('br-reel-prev'); await cap('full-time-before', 'br-replay'); click('br-reel-all'); H.frames(40); await cap('watching-all', 'md-replay-close', true);
+    },
+    'booth': async () => {                                    // every line the commentators say, as its caption shows it where no voice reads it out (dayCaption, src/matchday.js)
+      match(); open(); hold(M(), 0); hud(); const el = $('md-caption'), E = nat('ENG'), F = nat('FRA'), side = t => (T.lang ? T.lang.side(t) : t.name);
+      const fill = l => (/\{1\} to \{2\}/.test(l) ? [side(E), '12', '7'] : /\{0\} to \{1\}/.test(l) ? ['12', '7'] : /apiece/.test(l) ? ['7'] : [side(E), side(F)]);
+      let i = 0;
+      for (const [line, analyst] of H.booth) { const said = say(line, ...fill(line)); el.textContent = analyst ? say('Analyst · {0}', said) : said; el.hidden = false; await cap('line-' + String(i++).padStart(3, '0'), 'md-caption'); }
+      if (!H.booth.length) await cap('none', 'hud');            // a game from before the booth
     },
     'rotate': async () => { home(); await size(H.h, H.w); await cap('upright', 'rotate'); await size(H.w, H.h); },
   };
@@ -793,7 +858,8 @@ function newFaults(mine, en) {
   const out = [], had = new Map(); for (const f of en.faults) { const k = f.kind + ' ' + f.sel; had.set(k, Math.max(had.get(k) || 0, f.by)); }
   const left = {}; for (const f of en.faults) if (f.sel === 'canvas') left[f.kind] = (left[f.kind] || 0) + 1;
   for (const f of mine.faults) { if (f.sel === 'canvas') { if (left[f.kind] > 0) { left[f.kind]--; continue; } out.push(f); continue; } const k = f.kind + ' ' + f.sel; if (!had.has(k) || (f.kind !== 'scroll' && f.by > had.get(k) + 12)) out.push(f); }
-  const here = new Set(mine.here), named = s => /^#[\w-]+$/.test(s); for (const sel of en.here) if (named(sel) && !here.has(sel)) out.push({ kind:'gone', sel, text:'', by:0 });
+  // unlike: what a moment says it may lack, where its own language's union is meant to show another thing than England's (the scene says why)
+  const here = new Set([...mine.here, ...(mine.unlike || [])]), named = s => /^#[\w-]+$/.test(s); for (const sel of en.here) if (named(sel) && !here.has(sel)) out.push({ kind:'gone', sel, text:'', by:0 });
   return out;
 }
 /* The words with no brackets round them. What is never translated is taken out first: the sides' names and codes, the names the scenes typed, the
@@ -821,6 +887,20 @@ const pageNames = () => {
   return [...out].filter(n => n && n.length > 1);
 };
 
+/* The commentators' lines, as the game marks them for translation (K_): the voice pack's (not the players' own calls, which are only heard),
+   the recorded booth's (its second voice the analyst's), and the matchday's own sentences and the analyst's replies (src/matchday.js).
+   [English, by the analyst]. None in a game from before build 11. */
+function boothLines(dir) {
+  const read = f => { try { return fs.readFileSync(path.join(dir, 'src', f), 'utf8'); } catch (e) { return ''; } };
+  const marked = s => [...s.matchAll(/K_\((["'])((?:\\.|(?!\1).)*)\1\)/g)].map(m => m[2]);
+  const pack = marked(read('voice-pack.js')).filter(l => !['Here!', 'I’m on!', 'I’m open!'].includes(l)).map(l => [l, false]);
+  const B = read('booth-audio.js'), lines = (/const BOOTH_LINES = (\{.*?\});/.exec(B) || [])[1], booth = [];
+  if (lines) for (const v of Object.values(JSON.parse(lines.replace(/K_\(("(?:\\.|[^"])*")\)/g, '$1')))) { if (v.n) booth.push([v.n, false]); if (v.p) booth.push([v.p, true]); }
+  const md = read('matchday.js'), a = md.indexOf('function dayLine('), b = md.indexOf('function dayAnalysis('), c = md.indexOf('function dayReplyRoom(');
+  const own = a < 0 || b < 0 || c < 0 ? [] : [...marked(md.slice(a, b)).map(l => [l, false]), ...marked(md.slice(b, c)).map(l => [l, true])];
+  return [...pack, ...booth, ...own].filter((l, i, A) => A.findIndex(o => o[0] === l[0] && o[1] === l[1]) === i);   // a line in both the pack and the booth, once
+}
+
 async function main() {
   if (flag('compare')) { const i = argv.indexOf('--compare'); process.exit(compare(argv[i + 1], argv[i + 2])); }
   const only = list(value('only', '')), names = Object.keys(pageScenes());
@@ -836,7 +916,7 @@ async function main() {
   try { browser = await chrome.launch({ args:['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', '--font-render-hinting=none', '--disable-lcd-text'] }); } catch (e) { console.log('Language screens: skipped, Chromium would not start (' + e.message.split('\n')[0] + '). 0 checks passed'); return 0; }
   const began = Date.now(), server = await serve(dir), base = `http://127.0.0.1:${server.address().port}/trylinerugby/index.html`;
   const shots = value('shots', '') && path.resolve(value('shots', '')), results = JSON.parse(fs.readFileSync(new URL('./fixtures/results-game/results.json', import.meta.url), 'utf8'));
-  const code = `${pageMeasure}\n${pageHelpers}\n${pageScenes}`, taken = {}, fails = [];
+  const code = `${pageMeasure}\n${pageHelpers}\n${pageScenes}`, taken = {}, fails = [], booth = boothLines(dir);
   const pages = Math.max(1, +value('jobs', Math.min(6, Math.max(2, Math.floor(os.cpus().length/2)))));
 
   /* One scene, one size, one language, in a page of its own. */
@@ -854,10 +934,13 @@ async function main() {
         (0, eval)(code); await window.__turn.ready(); const T = window.__tryline; if (!T) return { error:'the game did not start' };
         if (T.lang) { if (T.lang.get() !== lang) T.lang.set(lang); if (T.lang.get() !== lang) return { error:`the game would not speak ${lang}` }; } else if (lang !== 'en') return { error:'this game has no languages' };
         if (moments.length) env.only = n => moments.some(m => n.startsWith(m));
-        const H = pageHelpers(T, env); T.debug.setDev('touch'); T.debug.goHome(); window.__turn.tick(); window.__turn.seed(99); window.__turn.said.length = 0; let error = '';
+        // Build 11 opens every match with the matchday intro, which hides the scorebug for its first seconds (src/matchday.js): a scene
+        // starts its match at kick-off, as the game's own tools do (presentation off), and the 'matchday' scene walks the intro itself
+        T.debug.settings().presentation = false;
+        const H = pageHelpers(T, env); H.booth = env.booth; T.debug.setDev('touch'); T.debug.goHome(); window.__turn.tick(); window.__turn.seed(99); window.__turn.said.length = window.__turn.said.cover = 0; let error = '';
         try { await pageScenes(T, H)[scene](); } catch (e) { error = e && e.message ? e.message + ' ' + String(e.stack || '').split('\n').filter(l => /eval|<anonymous>/.test(l)).slice(0, 3).map(l => (/:(\d+):\d+\)?$/.exec(l) || [])[1]).join(',') : String(e); }
         return { error, taken:H.taken };
-      }, { code, scene, lang, env:{ shots:!!shots, results }, moments:whole ? [] : moments }), new Promise((_, no) => setTimeout(() => no(Error('it took over four minutes')), 240000))]);
+      }, { code, scene, lang, env:{ shots:!!shots, results, booth }, moments:whole ? [] : moments }), new Promise((_, no) => setTimeout(() => no(Error('it took over four minutes')), 240000))]);
       for (const m of out.taken || []) taken[`${w}x${h} ${lang} ${scene}/${m.name}`] = m;
       if (out.error) fails.push(`${where}, after ${(out.taken || []).length ? out.taken[out.taken.length - 1].name : 'no moment'}: ${out.error}`); else if (!(out.taken || []).length && whole) fails.push(`${where}: it took no moment`);
       for (const e of errors) fails.push(`${where}: an error in the page: ${e}`);
