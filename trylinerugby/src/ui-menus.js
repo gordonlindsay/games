@@ -132,6 +132,9 @@ function pause() {
   $('pz-cam-note').hidden = true;
   setFocus(null);
   $('m-pause').hidden = false;
+  // In another language only (src/lang.js): a longer side's name (Angleterre 0 – 0 France) made smaller to stay on one line as the English
+  // does; one still too long at 26px wraps, and the card scrolls, as a long club's name does in English
+  const sc = $('pz-score'); langFit(sc, 26, () => { const r = document.createRange(); r.selectNodeContents(sc); return r.getClientRects().length <= 1; });
 }
 function resume() {
   if (practice && (practice.done || practice.ready)) return;

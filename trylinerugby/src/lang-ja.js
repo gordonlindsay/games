@@ -122,8 +122,8 @@ LANG_WORDS.ja = {
   "22 Drop-Out":"22mドロップアウト",
   "Scrum {0}##a side code":"スクラム {0}",
   "Lineout {0}##a side code":"ラインアウト {0}",
-  "Intercepted":"インターセプト",
-  "Turnover":"ターンオーバー",
+  "Intercepted":"パスカット",
+  "Turnover":"奪取",
   "Picked Up":"拾った！",
   // passing.js
   "Charged Down":"チャージ！",

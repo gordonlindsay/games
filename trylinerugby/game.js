@@ -702,7 +702,7 @@ LANG_WORDS.fr = {
   "Metres Made":"Mètres gagnés",
   "Made / attempted. Metres Made is ground gained with the ball.":"Réussis / tentés. Mètres gagnés : le terrain gagné ballon en main.",
   "Half Time":"Mi-temps",
-  "Full Time":"Fin du match",
+  "Full Time":"Terminé",
   "Tries {0} – {1}":"Essais {0} – {1}",
   "Second Half":"2e mi-temps",
   "Rematch":"Revanche",
@@ -2323,7 +2323,7 @@ LANG_WORDS.es = {
   "Scrum {0}##a side code":"Scrum {0}",
   "Lineout {0}##a side code":"Lineout {0}",
   "Intercepted":"¡Cortado!",
-  "Turnover":"Recuperación",
+  "Turnover":"¡Robo!",
   "Picked Up":"La levantó",
   // passing.js
   "Charged Down":"Bloqueada",
@@ -2683,7 +2683,7 @@ LANG_WORDS.es = {
   "Metres Made":"Metros ganados",
   "Made / attempted. Metres Made is ground gained with the ball.":"Logrados / intentos. Metros ganados: avance con la pelota.",
   "Half Time":"Entretiempo",
-  "Full Time":"Fin del partido",
+  "Full Time":"Finalizado",
   "Tries {0} – {1}":"Tries {0} – {1}",
   "Second Half":"Segundo tiempo",
   "Rematch":"Revancha",
@@ -4304,7 +4304,7 @@ LANG_WORDS.it = {
   "Scrum {0}##a side code":"Mischia {0}",
   "Lineout {0}##a side code":"Touche {0}",
   "Intercepted":"Intercetto!",
-  "Turnover":"Palla rubata!",
+  "Turnover":"Rubata!",
   "Picked Up":"Raccolta",
   // passing.js
   "Charged Down":"Calcio stoppato",
@@ -4664,7 +4664,7 @@ LANG_WORDS.it = {
   "Metres Made":"Metri guadagnati",
   "Made / attempted. Metres Made is ground gained with the ball.":"Riusciti / tentati. Metri: guadagnati palla in mano.",
   "Half Time":"Intervallo",
-  "Full Time":"Fine partita",
+  "Full Time":"Finale",
   "Tries {0} – {1}":"Mete {0}-{1}",
   "Second Half":"Secondo tempo",
   "Rematch":"Rivincita",
@@ -6284,8 +6284,8 @@ LANG_WORDS.ja = {
   "22 Drop-Out":"22mドロップアウト",
   "Scrum {0}##a side code":"スクラム {0}",
   "Lineout {0}##a side code":"ラインアウト {0}",
-  "Intercepted":"インターセプト",
-  "Turnover":"ターンオーバー",
+  "Intercepted":"パスカット",
+  "Turnover":"奪取",
   "Picked Up":"拾った！",
   // passing.js
   "Charged Down":"チャージ！",
@@ -26014,6 +26014,9 @@ function pause() {
   $('pz-cam-note').hidden = true;
   setFocus(null);
   $('m-pause').hidden = false;
+  // In another language only (src/lang.js): a longer side's name (Angleterre 0 – 0 France) made smaller to stay on one line as the English
+  // does; one still too long at 26px wraps, and the card scrolls, as a long club's name does in English
+  const sc = $('pz-score'); langFit(sc, 26, () => { const r = document.createRange(); r.selectNodeContents(sc); return r.getClientRects().length <= 1; });
 }
 function resume() {
   if (practice && (practice.done || practice.ready)) return;

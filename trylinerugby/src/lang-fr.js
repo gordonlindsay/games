@@ -483,7 +483,7 @@ LANG_WORDS.fr = {
   "Metres Made":"Mètres gagnés",
   "Made / attempted. Metres Made is ground gained with the ball.":"Réussis / tentés. Mètres gagnés : le terrain gagné ballon en main.",
   "Half Time":"Mi-temps",
-  "Full Time":"Fin du match",
+  "Full Time":"Terminé",
   "Tries {0} – {1}":"Essais {0} – {1}",
   "Second Half":"2e mi-temps",
   "Rematch":"Revanche",
