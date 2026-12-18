@@ -846,12 +846,28 @@ C.setCups(false);                                    // no cups unless a section
     const menusSrc = fs.readFileSync(new URL('../src/ui-menus.js', import.meta.url), 'utf8');
     ok(!$('career-note').hidden && $('career-note').textContent === 'Continue · Round 1 v ' + opp && $('career-note').dataset.fix === 'Round 1 v ' + opp && /^Continue · /.test($('game-note').textContent) && /function homeNoteSet\(el, fix, plain\) \{\s*if \(fix\) \{ el\.dataset\.fix = fix; el\.textContent = 'Continue · ' \+ fix; \}/.test(menusSrc) && !/career-note'\)\.innerHTML|note\.innerHTML/.test(menusSrc + fs.readFileSync(new URL('../src/ui-career.js', import.meta.url), 'utf8')) && safe !== opp === /[&<>]/.test(opp), `with a championship too (on Game's note): the Career tile's note, its fixture (Continue · Round 1 v ${opp}) with no year and no club (My Team's box names it), written as text, never markup, so the club's name never reaches it unescaped`); }
   X.setChamp(null);
-  // the new player screen, and his club
-  C.set(null); C.newOpen();
+  // Before the atlas loads, a canvas still draws the player in the club kit.
+  // The numbered shirt is the fallback when a 2D context is unavailable.
+  function checkPreview(id, draw) {
+    const fills = new Set(), prev = globalThis.__ctxSpy;
+    globalThis.__ctxSpy = (k, args) => { if (k === 'fillStyle') fills.add(args[0]); };
+    try { draw(); } finally { globalThis.__ctxSpy = prev; }
+    const club = C.draft().club;
+    ok($(id).hidden === false && fills.has(club.kit), id + ' shows the player in the selected club colours');
+  }
+  function withoutCanvas(id, draw) {
+    const canvas = $(id), get = canvas.getContext;
+    canvas.getContext = () => null;
+    try { draw(); } finally { canvas.getContext = get; }
+  }
+  C.set(null);
+  withoutCanvas('cn-preview', () => C.newOpen());
+  ok($('cn-preview').hidden && $('cn-mine').innerHTML.includes('--kit:' + C.draft().club.kit) && !/<b>7<\/b>/.test($('cn-mine').innerHTML) && /<b>4<\/b>/.test($('cn-mine').innerHTML), 'Without canvas the Farnham shirt shows number 4');
+  checkPreview('cn-preview', () => C.newOpen());
   const d = C.draft();
-  ok(shown() === 's-career-new' && d.club.id === 'FAR' && d.league === 'sur' && /Farnham/.test($('cn-mine').innerHTML) && />Surrey</.test($('cn-mine').innerHTML) && /<b>7<\/b>/.test($('cn-mine').innerHTML) === false && /<b>4<\/b>/.test($('cn-mine').innerHTML), 'New Player: Farnham of Surrey to start, his shirt with a back\'s first number');
+  ok(shown() === 's-career-new' && d.club.id === 'FAR' && d.league === 'sur' && /Farnham/.test($('cn-mine').innerHTML) && />Surrey</.test($('cn-mine').innerHTML) && d.pos === 'B' && d.num === 4 && !/cr-shirt/.test($('cn-mine').innerHTML), 'New Player starts at Farnham in Surrey with the first back number and no duplicate shirt');
   ok(/data-n="4"/.test($('cn-num').innerHTML) && !/data-n="3"/.test($('cn-num').innerHTML), 'and a back\'s numbers');
-  ok(/<span class="lbl">Your Player<\/span><div class="yours cr-yours"><span class="cr-mineline" id="cn-mine"><\/span><div class="cr-yourbtns"><button class="btn" id="cn-change">Change Club<\/button><button class="btn" id="cn-look-go">Change Look<\/button><\/div><\/div>/.test(html), 'Your Player: his shirt, the club and its league, with Change Club over Change Look');
+  ok(/<span class="lbl">Your Player<\/span><div class="yours cr-yours"><canvas id="cn-preview" width="126" height="158" aria-hidden="true" hidden><\/canvas><span class="cr-mineline" id="cn-mine"><\/span><div class="cr-yourbtns"><button class="btn" id="cn-change">Change Club<\/button><button class="btn" id="cn-look-go">Change Look<\/button><\/div><\/div>/.test(html), 'Your Player includes a preview, the club and league, with Change Club over Change Look');
   const left = html.slice(html.indexOf('class="cr-left"'), html.indexOf('class="cr-form"')), right = html.slice(html.indexOf('class="cr-form"'), html.indexOf('id="s-career-look"'));
   ok(['cn-mine', 'cn-look-go', 'cn-cat', 'cn-mode'].every(id => left.includes(id)) && ['cn-name', 'cn-pos', 'cn-num', 'cn-go'].every(id => right.includes(id)) && left.indexOf('cn-mine') < left.indexOf('cn-cat') && left.indexOf('cn-cat') < left.indexOf('cn-mode'), 'Your Player, Team and Play as on the left; First Name, Position, Shirt Number and Start Career on the right, so Start Career is in view');
   ok(d.cat === 'men' && /<div class="field"><span class="lbl">Team<\/span><div class="seg" id="cn-cat"><button>Men<\/button><button>Women<\/button><\/div><\/div>/.test(html), 'Team is Men | Women, two equal buttons, Men first and picked');
@@ -903,9 +919,12 @@ C.setCups(false);                                    // no cups unless a section
   ok(C.draft().cat === 'women' && C.draft().look.g === 1, 'Women picks it, and a female player with it: PR #14\'s Male | Female is this one control');
   // his look: Change Look opens Your Look, New Player's second step; a pick changes the picture, Back to New Player keeps it
   ok(json(C.draft().look) === json({ ...C.LOOK, g:1 }), 'the default look to start');
-  $('cn-look-go').click();
-  ok(shown() === 's-career-look' && !$('ck-shirt').hidden && /<b>4<\/b>/.test($('ck-shirt').innerHTML) && /--kit:/.test($('ck-shirt').innerHTML), 'Change Look: Your Look, with his shirt for a picture while the art is not in');
-  C.lookSet('b', 1.12); C.lookSet('skin', 5); C.lookSet('hair', 3); C.lookSet('style', 9);
+  checkPreview('ck-pic', () => $('cn-look-go').click());
+  ok(shown() === 's-career-look' && $('ck-shirt').hidden, 'Change Look opens Your Look with the canvas preview only');
+  withoutCanvas('ck-pic', () => C.lookSet('b', 1.12));
+  ok($('ck-pic').hidden && !$('ck-shirt').hidden && /<b>4<\/b>/.test($('ck-shirt').innerHTML) && $('ck-shirt').innerHTML.includes('--kit:' + C.draft().club.kit), 'Without canvas Your Look shows the selected club shirt with number 4');
+  C.lookSet('skin', 5); C.lookSet('hair', 3); C.lookSet('style', 9);
+  ok(!$('ck-pic').hidden && $('ck-shirt').hidden, 'Your Look returns to the preview when the canvas becomes available');
   $('ck-back').click();
   ok(shown() === 's-career-new' && C.draft().club.id === 'TLS' && json(C.draft().look) === json({ g:1, skin:5, hair:3, style:9, b:1.12 }), 'Back to New Player keeps the picks and the club');
   { const look = html.slice(html.indexOf('id="s-career-look"'), html.indexOf('id="s-career"'));

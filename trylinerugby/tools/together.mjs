@@ -158,7 +158,7 @@ const champBefore = JSON.stringify(X.champ());
   ok(/\.home \.resume-note\{white-space:nowrap;overflow:hidden;text-overflow:ellipsis/.test(sideways) && !/\.rn-name\{display:none\}/.test(css), 'sideways, a home note is one line; under a button the panel\'s full width now, it keeps the team\'s name');
   ok(/\.cr-who \.eyebrow\{white-space:nowrap\}/.test(css), 'the player card\'s Forward · No. 1 stays one line');
   const cr = fresh(); C.open();
-  ok(/<p class="eyebrow" data-fit>Back · No\. 5<\/p>/.test($('cr-card').innerHTML), 'and careerFit fits it');
+  ok(/<p class="eyebrow" data-fit>Fly-half · No\. 5<\/p>/.test($('cr-card').innerHTML), 'careerFit fits the position and shirt number');
   C.set(null); D.goHome();
 }
 

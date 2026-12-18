@@ -17,13 +17,13 @@ const SOUND = {
   trim:0.62,                                                 // takes back the make-up gain a compressor adds by itself. Every level below sits under this
   ceiling:[0.62, 0.89],                                      // the curve after it: straight up to the first, bending so nothing passes the second
   maxNodes:120, maxVoices:14, reserve:24,                    // live nodes the voices may hold (the bus's six are not counted), and room kept for the largest recipe
-  level:{ whistle:1, long:1, horn:0.55, kick:1.2, strike:1.2, post:1.25, pass:2, catch:0.9, fumble:0.45, bounce:1, tackle:0.72, hit:1.35, whiff:1.25, trip:1.5, whoosh:0.6, tick:6.5, tap:1.7, gather:1.6, roar:0.6, cheer:0.55, groan:0.58 },   // one number a sound: what the ears ask for goes here
+  level:{ whistle:1, long:1, horn:0.55, kick:1.2, kickoff:1.55, strike:1.2, post:1.25, pass:2, catch:0.9, fumble:0.45, bounce:1, tackle:0.72, hit:1.35, whiff:1.25, trip:1.5, whoosh:0.6, tick:6.5, tap:1.7, gather:1.6, roar:0.6, cheer:0.55, groan:0.58 },   // one number a sound: what the ears ask for goes here
   wakeTries:3, wakeGap:0.4, pendAge:0.25,                    // taps a stuck context gets before it is rebuilt (iOS can leave one stuck), their spacing, and how stale a held sound may be
   bed:{ peak:1, fadeIn:1.6, fadeOut:0.35 },
   // the fewest seconds between two of the same sound: past this they only pile up. Unlisted: 0.03
   gap:{ roar:0.9, cheer:0.6, groan:0.6, long:0.5, horn:0.5, whistle:0.12, post:0.1, tick:0.05, tap:0.04, catch:0.05, bounce:0.05, pass:0.04, gather:0.25 },
   // which sound gives way when there are too many: the lowest first, then the oldest. A voice is never cut for a lesser one
-  rank:{ whistle:3, long:3, horn:3, roar:2, cheer:2, groan:2, strike:2, post:2, hit:2, kick:2, tackle:2 },
+  rank:{ whistle:3, long:3, horn:3, roar:2, cheer:2, groan:2, strike:2, post:2, hit:2, kick:2, kickoff:2, tackle:2 },
   // a recording each time: how far its speed may move either way (pitch with it). Unlisted: 0.04
   vary:{ pass:0.07, whoosh:0.07, whiff:0.07, bounce:0.05, roar:0.02, cheer:0.02, groan:0.02, post:0.015 },
   swell:{ roar:[2.2, 1.4, 2.4], cheer:[1.6, 0.7, 1.6] },     // the crowd bed under a roar or a cheer: rises to this, holds so many seconds, settles over so many
@@ -31,12 +31,13 @@ const SOUND = {
 };
 // the key every sfx() call uses, and the name on the sound test page, in the page's order
 const SOUND_NAMES = {
-  whistle:'Pea Whistle', long:'Long Whistle', horn:'Horn', kick:'Kick', strike:'Goal Strike', post:'Post Clang',
+  whistle:'Pea Whistle', long:'Long Whistle', horn:'Horn', kick:'Kick', kickoff:'Kick-off', strike:'Goal Strike', post:'Post Clang',
   pass:'Pass', catch:'Catch', fumble:'Fumble', bounce:'Ball Bounce', tackle:'Tackle', hit:'Big Hit', whiff:'Whiff', trip:'Trip', whoosh:'Whoosh',
   tick:'Tick', tap:'Menu Tap', gather:'Gather', roar:'Crowd Roar', cheer:'Cheer', groan:'Groan',
 };
 // Always their recipes: no CC0 referee's whistle or stadium hooter could be found, and Trip, Tick, Menu Tap and Gather are cues made to carry on a phone speaker
-const SOUND_SYNTH = ['whistle', 'long', 'horn', 'trip', 'tick', 'tap', 'gather'];
+// Kick-offs have their own dry boot contact, even when the general kick recordings are loaded.
+const SOUND_SYNTH = ['whistle', 'long', 'horn', 'kickoff', 'trip', 'tick', 'tap', 'gather'];
 // The recordings, by key: [file in assets/sounds, seconds of sound in it, and for the crowd's loop the seconds of margin either side of it], a take each.
 // Written by tools/sound-make.py
 // sound-make: files from here
@@ -238,6 +239,15 @@ const SND = {
     sndBurst(V, { white:true, f:sndVary(2300, 0.1), q:1.1, dur:0.035, peak:0.32, att:0.001 });
     sndBurst(V, { white:true, f:1400, to:2600, q:0.9, at:0.02, dur:0.16, att:0.02, peak:0.05 });
   },
+  kickoff(V) {
+    // The boot compresses the ball. Keep the contact short, with a little texture for phone speakers.
+    const pitch = sndVary(1, 0.045);
+    sndTone(V, { f:154*pitch, to:102*pitch, glide:0.018, dur:0.125, peak:0.36, att:0.003 });
+    sndBurst(V, { f:255*pitch, to:170*pitch, q:1.18, dur:0.17, peak:1.73, att:0.003 });
+    sndBurst(V, { f:690*pitch, to:420*pitch, q:0.92, dur:0.101, peak:1.07, att:0.0015 });
+    sndBurst(V, { f:1580*pitch, q:0.85, dur:0.055, peak:0.65, att:0.001 });
+    sndBurst(V, { f:870*pitch, to:405*pitch, q:0.75, at:0.007, dur:0.187, peak:0.33, att:0.016 });
+  },
   strike(V) {                                                // the same with more of everything, and a longer flight away
     sndTone(V, { f:sndVary(115, 0.06), to:44, dur:0.17, peak:0.58 });
     sndTone(V, { type:'triangle', f:sndVary(285, 0.06), to:140, dur:0.08, peak:0.6 });
@@ -402,7 +412,9 @@ function sfx(k, amt, synth) {                                // synth: the recip
 /* ---------- the crowd under a match ---------- */
 function bedBuild(a, into, synth) {                          // the crowd recording, looped from a random place; until it is in, two slow drifting bands of pink noise. Far under everything else
   const V = sndVoice(a, into, 'bed'), S = SOUND.bed, swell = sndAdd(V, a.createGain());
-  V.end = Infinity; V.rank = Infinity; V.swell = swell; swell.connect(V.out);
+  V.end = Infinity; V.rank = Infinity; V.swell = swell;
+  if (typeof matchdayBed === 'function') matchdayBed(V, swell);
+  else swell.connect(V.out);
   V.out.gain.setValueAtTime(0.0001, V.t); V.out.gain.linearRampToValueAtTime(S.peak, V.t + S.fadeIn);
   const take = !synth && soundTakes('bed')[0];
   if (take) {
@@ -455,7 +467,8 @@ function soundQuiet() {                                      // leaving a match:
     v.end = now + 0.15;
   }
 }
-function soundCut() {                                        // everything, at once: nothing may be left waiting in a suspended context
+function soundCut() {
+  if (typeof daySilence === 'function') daySilence();                                        // everything, at once: nothing may be left waiting in a suspended context
   soundPend.length = 0;
   for (const v of VOICES.slice()) sndKill(v);
   BED = null;

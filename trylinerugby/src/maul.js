@@ -46,7 +46,7 @@ function maulPress(t) {                                    // B held in a tackle
 }
 function maulCpuRate(c) {                                  // how often the CPU carrier calls one when it can
   const P = MAUL.cpu, toLine = (oppLine(c.team) - c.x)*dirOf(c.team);
-  return clamp(P.base + (maulForward(c) ? P.fwd : 0) + (toLine <= P.nearM ? P.near : 0) + Math.max(0, powerOf(c.team) - powerOf(1 - c.team))*P.pow, 0, P.max);
+  return clamp(P.base + (c.phaseCarry ? 0.18 : 0) + (maulForward(c) ? P.fwd : 0) + (toLine <= P.nearM ? P.near : 0) + Math.max(0, powerOf(c.team) - powerOf(1 - c.team))*P.pow, 0, P.max);
 }
 function maulCall(k, mate) {
   const c = k.c, d = dirOf(c.team);
@@ -177,13 +177,20 @@ function maulResult(C, res) {
     releaseBind(k);
     if (C.cut) M.stats.gain[att] += C.fwd;               // the ground a close-up's maul made is carried ground (a maul in the world counts it as it goes)
     maulPlace(C, ex, ey);
-    if (res === 'try') { const c = k.c; c.x = clamp(oppLine(att) + d*0.6, 0.5, 119.5); c.down = 0; scoreTry(c); return; }
+    if (res === 'try') {
+      const c = k.c, day = dayCurrent();
+      c.x = clamp(oppLine(att) + d*0.6, 0.5, 119.5); c.down = 0;
+      if (day) day.selectedMaulTeam = att;
+      try { scoreTry(c); } finally { if (day) day.selectedMaulTeam = null; }
+      return;
+    }
     if (res === 'held') { placeBall(ex, ey); restart('maulHeldUp', def, ex, ey); return; }
     const bx = clamp(ex - d*0.4, 1, 119), by = clamp(ey, 1, 69);
     placeBall(bx, by); M.phaseCount++;
     startSet({ kind:'ruck', team:att, x:bx, y:by, t:MAUL.useT, maul:true, then:s => { releaseTo(att, s.x, s.y, 'ruck', s.picker); if (strong) surge(att, MAUL.surge); } });   // Use It: the ball back to the scrum-half, quick
   };
   if (!C.cut) { if (res === 'use') tag('Use It', ex, ey); else if (res === 'held') tag('Held Up', ex, ey); apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself)
+  if (res === 'held') matchdayEvent('held');
   say(res === 'try' ? 'Maul Try' : res === 'use' ? 'Use It' : 'Held Up', res === 'use' && !strong ? 'small' : '', res === 'held' ? def : att);
   if (res === 'held') sfx('whistle'); else if (res === 'try') sfx('roar');
   finishCut(apply, res === 'try' ? 0.6 : 0.8);

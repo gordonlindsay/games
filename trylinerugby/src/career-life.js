@@ -101,6 +101,11 @@ function careerDilemmaPlan(cr) {                     // the season's five rounds
 }
 const careerDilemmaKey = cr => cr.season.id + ':' + cr.season.round;
 function careerDilemma(cr) {                         // this round's dilemma, while it waits for an answer
+  if(cr?.path){
+    if(cr.path.choice===cr.totals.matches)return null;
+    const story=sevenStory(cr);
+    if(story)return story;
+  }
   const c = cr && cr.season;
   if (!c || c.round >= 5 || !cr.life || cr.life.done === careerDilemmaKey(cr)) return null;
   return careerDilemmaPlan(cr)[c.round];
@@ -109,8 +114,10 @@ function careerLifeChoose(i) {                       // an option picked on the 
   const cr = career, d = careerDilemma(cr), o = d && d.opts[i];
   if (practice || !o) return false;
   const moved = careerLifeAdd(cr, o.fx);
-  cr.life.done = careerDilemmaKey(cr);
-  careerLast = { kind:'dilemma', gains:moved.gains, life:moved.life };
+  if(cr.season)cr.life.done = careerDilemmaKey(cr);
+  if(d.story)sevenChoose(cr,o);
+  else if(cr.path){cr.path.choice=cr.totals.matches;sevenNote(cr,o.name+'.');}
+  careerLast = { kind:'dilemma', reply:o.reply, gains:moved.gains, life:moved.life };
   save();
   return true;
 }
@@ -129,7 +136,7 @@ function careerLifeRound(cr, deeds) {                // full time in a career ma
   const moved = careerLifeAdd(cr, {
     energy:Math.max(E.backMin, Math.round((100 - l.energy)*E.back)),
     morale:-Math.round((l.morale - 50)*R.drift) + (diff > 0 ? R.win : diff < 0 ? R.loss : R.draw) + Math.min(R.deedCap, did*R.deed),
-    spirit:cup ? 0 : S.fade - Math.floor(Math.max(0, l.spirit - 50)/S.high) + Math.min(S.cap, inv),   // the higher it is, the faster it fades: his part in a match never holds it up alone
+    spirit:cup ? 0 : S.fade + (cr.path?.bond === "mate" && cr.path.trust >= 2 ? 3 : 0) - Math.floor(Math.max(0, l.spirit - 50)/S.high) + Math.min(S.cap, inv),   // the higher it is, the faster it fades: his part in a match never holds it up alone
   });
   if (careerLast) careerLast.life = moved.life;
   return moved.life;
@@ -191,7 +198,7 @@ function careerLifeBarsHtml(cr) {                    // under the skill bars: En
   }).join('')}</div>`;
 }
 function careerDilemmaHtml(d) {
-  return `<h3 class="cr-q" data-fit>${esc(d.q)}</h3><div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
+  return `<h3 class="cr-q" data-fit>${esc(d.q)}</h3>${d.context?'<p class="seven-context">'+esc(d.context)+'</p>':''}<div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
     `<button class="btn cr-opt" data-o="${i}"><span class="nm" data-fit>${esc(o.name)}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>`;
 }
 /* renderCareer's last step: the bars on the card, and this round's dilemma in place of the fixture and Play Match until it is answered. */

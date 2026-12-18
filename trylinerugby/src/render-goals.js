@@ -172,6 +172,99 @@ function drawPath(cam, g, m, aim) {
   }
   ctx.globalAlpha = a0;
 }
+// The camera is already in the kick frame. Place the light on the terrace
+// and project the shadows back onto the grass before the aiming aid is drawn.
+function dayStandLight(cam) {
+  const { W,H,hz } = cam, weather = matchConditions(), night = weather === 'night';
+  const venue = dayVenue().id, club = venue === 'club';
+  const roof = Math.min(hz*(club ? 0.62 : venue === 'county' ? 0.70 : 0.86),W*0.16);
+  ctx.save();
+  // A shaded rail and run-off at the base of the bank. Let the turf show through.
+  const shade = ctx.createLinearGradient(0,hz-roof,0,hz+0.13*H);
+  shade.addColorStop(0,night ? '#04112312' : '#253a460b');
+  shade.addColorStop(0.61,night ? '#07122154' : '#12233338');
+  shade.addColorStop(0.91,'#03151f5e');
+  shade.addColorStop(1,'#05121600');
+  ctx.fillStyle = shade; ctx.fillRect(0,hz-roof,W,roof+0.13*H);
+  ctx.fillStyle = '#03121ab5'; ctx.fillRect(0,hz-1,W,Math.max(1,H*0.008));
+  ctx.fillStyle = '#cce5f440'; ctx.fillRect(0,hz-2,W,1);
+  if (!club) {
+    // Short stanchions carry the low safety rail along the dead-ball end.
+    const height = Math.max(3,roof*0.046);
+    ctx.fillStyle = night ? '#7494a1' : '#8e9b9e';
+    ctx.fillRect(0,hz+height*0.58,W,0.72);
+    for (let i=0; i<16; i++) ctx.fillRect(W*(i+0.5)/16,hz,1,height);
+    ctx.fillStyle = '#09181aa8'; ctx.fillRect(0,hz+height,W,1.3);
+  }
+  if (night) {
+    // The existing banks are at 13% and 87% of the stand. Carry their cool
+    // light into the air above the grass without drawing beams over the ball.
+    for (const x of [W*0.13,W*0.87]) {
+      const y = hz-roof*(club ? 0.87 : 0.93), r = H*0.56;
+      const glow = ctx.createRadialGradient(x,y,0,x,y,r);
+      glow.addColorStop(0,'#e0f9ff9c'); glow.addColorStop(0.16,'#aadeff4b');
+      glow.addColorStop(0.65,'#92d5ff10'); glow.addColorStop(1,'#81c6ff00');
+      ctx.fillStyle = glow; ctx.fillRect(x-r,y-r,2*r,2*r);
+    }
+  }
+  ctx.restore();
+}
+function dayKickLight(cam) {
+  dayStandLight(cam);
+  const weather=matchConditions(), night=weather==='night';
+  ctx.save();
+  // The uprights, pad and crossbar all share one ground projection. Daylight
+  // gives one longer shadow. Rain softens it and floodlights split it in two.
+  const sun = weather === 'day';
+  ctx.lineCap = 'round';
+  for (const side of night ? [-1,1] : [1]) {
+    const across = side*(sun ? 0.47 : 0.31), back = sun ? 0.68 : 0.29;
+    const dx = across*cam.r.x-back*cam.u.x, dy = across*cam.r.y-back*cam.u.y;
+    const shadow = (y,h) => pr(cam,110+dx*h,y+dy*h,0);
+    const cast = (a,b,width) => {
+      if (!a || !b) return;
+      const k = (a.k+b.k)*0.5;
+      ctx.strokeStyle = '#00141f10'; ctx.lineWidth = k*(width+0.17); seg(a.sx,a.sy,b.sx,b.sy);
+      ctx.strokeStyle = sun ? '#03131a58' : night ? '#0014202e' : '#13252d14';
+      ctx.lineWidth = Math.max(0.8,k*width); seg(a.sx,a.sy,b.sx,b.sy);
+    };
+    for (const y of [KICK.upL,KICK.upR]) {
+      cast(shadow(y,0),shadow(y,1.8),0.42);
+      cast(shadow(y,1.8),shadow(y,KICK.upH),0.10);
+    }
+    cast(shadow(KICK.upL,KICK.bar),shadow(KICK.upR,KICK.bar),0.10);
+  }
+  ctx.restore();
+}
+
+// White enamel with a shaded edge so the goal stays visible against a light
+// sky. The padded wrap sits below the bar, with two stitched retaining bands.
+function dayKickUpright(a,b) {
+  const x = a.sx, k = a.k, w = Math.max(1.7,0.135*k);
+  const side = Math.max(2.6,0.32*k), h = 1.8*k, y = a.sy-h;
+  ctx.save();
+  ctx.fillStyle = '#06141a65';
+  ellipse(x,a.sy,side*1.42,0.105*k,0); ctx.fill();
+  const pole = ctx.createLinearGradient(x-w*0.5,0,x+w*0.5,0);
+  pole.addColorStop(0,'#cfdae1'); pole.addColorStop(0.36,'#fffffb');
+  pole.addColorStop(0.76,'#fffef6'); pole.addColorStop(1,'#93a2b1');
+  ctx.strokeStyle = '#06132459'; ctx.lineWidth = w+1.15; seg(x,a.sy,x,b.sy);
+  ctx.strokeStyle = pole; ctx.lineWidth = w; seg(x,a.sy,x,b.sy);
+  const wrap = ctx.createLinearGradient(x-side,0,x+side,0);
+  wrap.addColorStop(0,'#111d31'); wrap.addColorStop(0.18,'#465f84');
+  wrap.addColorStop(0.49,'#283f67'); wrap.addColorStop(0.84,C.pad); wrap.addColorStop(1,'#0c1325');
+  ctx.fillStyle = wrap; ctx.fillRect(x-side,y,side*2,h);
+  ctx.fillStyle = '#526781'; ellipse(x,y,side,k*0.052,0); ctx.fill();
+  ctx.fillStyle = '#f5f6ee'; ctx.fillRect(x-w/2,y-k*0.13,w,k*0.13);
+  for (const f of [0.11,0.87]) {
+    const top = y+f*h;
+    ctx.fillStyle = '#07101caf'; ctx.fillRect(x-side,top,side*2,k*0.105);
+    ctx.fillStyle = '#cedce4be'; ctx.fillRect(x-side,top,side*2,k*0.054);
+  }
+  ctx.fillStyle = '#c9e7ff42'; ctx.fillRect(x-side*0.67,y,Math.max(0.45,0.025*k),h);
+  ctx.restore();
+}
+
 function drawPosts(cam, g, tf) {
   const X = g.X, hit = tf >= 0 && X && (g.res === 'post' || g.res === 'postIn') && tf > X.t && tf < X.t + 0.4 && !RM;
   for (const py of [32.2, 37.8]) {
@@ -179,10 +272,19 @@ function drawPosts(cam, g, tf) {
     if (hit && Math.abs(X.y - py) < 1) { const tau = tf - X.t; y += 0.06*Math.sin(tau*2*Math.PI*12)*(1 - tau/0.4); }
     const a = pr(cam, 110, y, 0), b = pr(cam, 110, y, KICK.upH);
     if (!a || a.z < 0.8) continue;
+    if (dayCurrent()) { dayKickUpright(a,b); continue; }
     ctx.strokeStyle = '#f7f5ee'; ctx.lineWidth = Math.max(1.5, 0.12*a.k); seg(a.sx, a.sy, b.sx, b.sy);
     ctx.fillStyle = C.pad; ctx.fillRect(a.sx - 0.3*a.k, a.sy - 1.8*a.k, 0.6*a.k, 1.8*a.k);
   }
   const l = pr(cam, 110, 32.2, KICK.bar), r = pr(cam, 110, 37.8, KICK.bar);
+  if (l && r && l.z >= 0.8 && dayCurrent()) {
+    ctx.save();
+    const w = Math.max(1.65,(l.k+r.k)*0.065);
+    ctx.strokeStyle = '#07142183'; ctx.lineWidth = w+1.3; seg(l.sx,l.sy+0.4,r.sx,r.sy+0.4);
+    ctx.strokeStyle = '#fffef6'; ctx.lineWidth = w; seg(l.sx,l.sy,r.sx,r.sy);
+    ctx.restore();
+    return;
+  }
   if (l && r && l.z >= 0.8) { ctx.strokeStyle = '#f7f5ee'; ctx.lineWidth = Math.max(1.5, 0.12*l.k); seg(l.sx, l.sy, r.sx, r.sy); }
 }
 function drawPennants(cam, g, t) {                            // coral, streaming downwind with a little droop; limp when calm
@@ -194,6 +296,19 @@ function drawPennants(cam, g, t) {                            // coral, streamin
     const a = pr(cam, 110, py, KICK.upH), b = pr(cam, 110, py, KICK.upH - 0.6);
     const tip = calm ? pr(cam, 110.08, py + 0.12, KICK.upH - 1.1) : pr(cam, 110 + dx*len, py + dy*len, KICK.upH - 0.3 + fl);
     if (!a || !b || !tip || a.z < 0.8) continue;
+    if (dayCurrent()) {
+      // Two faces of folded cloth. End-on wind naturally foreshortens each flag.
+      const middle = (a.sx+tip.sx)*0.5, fold = (a.sy+tip.sy)*0.5 + a.k*(calm ? 0.13 : 0.07-fl*0.38);
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(a.sx,a.sy); ctx.lineTo(middle,fold);
+      ctx.lineTo(tip.sx,tip.sy); ctx.lineTo(middle,fold+0.30*a.k); ctx.lineTo(b.sx,b.sy);
+      ctx.closePath(); ctx.fillStyle = '#ee583b'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(a.sx,a.sy); ctx.lineTo(middle,fold); ctx.lineTo(middle,fold+0.30*a.k);
+      ctx.lineTo(b.sx,b.sy); ctx.closePath(); ctx.fillStyle = '#ff8057'; ctx.fill();
+      ctx.strokeStyle = '#ffdbc0'; ctx.lineWidth = Math.max(0.6,0.035*a.k); seg(a.sx,a.sy,middle,fold);
+      ctx.restore();
+      continue;
+    }
     ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.lineTo(tip.sx, tip.sy); ctx.closePath(); ctx.fill();
   }
 }
@@ -206,6 +321,208 @@ function drawTouchJudges(cam, g, up) {
     ctx.fillStyle = '#f1eee4'; ctx.beginPath(); ctx.moveTo(hx, hy - fl); ctx.lineTo(hx + 0.3*p.k, hy - fl + 0.12*p.k); ctx.lineTo(hx, hy - fl + 0.24*p.k); ctx.closePath(); ctx.fill();
   }
 }
+// The goal camera uses the match player's own kit, build and boots. At the
+// mark the right foot comes through at an angle to the posts, so the camera
+// sees the strike and the held ball beside the shirt number.
+const GOAL_SHIRTS = new WeakMap();
+function goalFigure(g, st, tf, t) {
+  const p = g.kicker;
+  if (!dayCurrent() || !artReady() || !p) return null;
+  const look = lookOf(p), sc = look.h/1.8, drop = g.type === 'drop';
+  const time = drop ? KICK.dropT : KICK.runup, release = drop ? 0 : 0.12;
+  const travelled = ease3(st/time), stride = (drop ? 0.6 : Math.hypot(1.35,0.9))/(ART.man.stride.run*sc);
+  const foot = u => (Math.floor(4.5 - (1 - u)*8*stride) + 8) & 7;
+  let clip = 'carryidle', frame = 0, angle = 0, direction = 1;
+  if (tf >= 0.42) { clip = 'idle'; direction = 0; }
+  else if (tf >= 0 || st >= time - 0.14) {
+    clip = 'kick';
+    frame = tf > 0.04 ? 2 : st >= time - 0.023 ? 1 : 0;
+    if (frame === 2 && tf < 0.25) direction = 2;
+    if (!RM) angle = frame === 0 ? 0.025 : frame === 2 ? -0.054*Math.sin(Math.PI*(tf-0.04)/0.38) : 0;
+  } else if (st > 0 || (st === 0 && drop)) {
+    clip = st < release ? 'carry' : 'run';
+    frame = foot(travelled);
+    if (!RM) angle = 0.035*(1 - travelled);
+  } else if (!RM) angle = Math.sin(3*t)*0.008;
+  const pose = { ...artSprite(clip, frame, direction, false, look) };
+  // The packed art is foreshortened for the elevated match camera. Restore
+  // height here at grass level, keeping the width and the wrist in register.
+  const height = 1.035;
+  let grip = null;
+  if (tf < 0 && st < time) {
+    const u = st < release ? 0 : (st-release)/(time-release);
+    const src = st < release ? pose : artSprite(drop ? 'carryidle' : 'carry',drop ? 0 : foot(ease3(release/time)),1,false,look);
+    const hand = bvHands({sx:0,sy:0},src,look,height,sc,st < release ? angle : 0);
+    // The ball is cupped out beyond the sleeve for a kick. The atlas
+    // marker is for a runner tucking the ball tightly against the chest.
+    grip = { x:hand.x + 0.20*sc, y:hand.y + 0.17*sc, u };
+  }
+  let s = GOAL_SHIRTS.get(p);
+  if (!s) { s = {}; GOAL_SHIRTS.set(p,s); }
+  return { p, pose, sc, height, angle, grip, s };
+}
+function drawGoalFigure(cam, it, player) {
+  const { p, s, sc, pose, angle, height } = player, k = it.k;
+  // The rig turns in profile on the follow-through. Match the inside
+  // edge of the supporting boot to the previous three-quarter pose.
+  const at = pose.dir === 2 ? { sx:it.sx - 0.14*k*sc, sy:it.sy } : it;
+  const stamp = turfShadow(matchConditions(), 1), flat = bvFlat(cam, it.z);
+  if (stamp) ctx.drawImage(stamp, at.sx - 1.75*k, at.sy - 1.25*k*flat, 3.5*k, 2.5*k*flat);
+  // Keep this single close-up on the 64 px/m sheet on smaller phones.
+  // Compensate the scale so neither the foot nor the wrist shifts.
+  const nominal = Math.max(k*height, 47/V.dpr);
+  const saved = BV.bakes;
+  ART.tick++;
+  try { artDraw(at,p,s,nominal,sc*k*height/nominal,angle,pose,true); }
+  finally { BV.bakes = saved; }
+}
+// The men chasing a drop goal charge from their own positions. The running
+// stride follows distance travelled, then both hands rise inside the last 3 m.
+function drawGoalCharger(cam, it) {
+  const p = it.r?.q;
+  if (!dayCurrent() || !artReady() || !p) return false;
+  let s = GOAL_SHIRTS.get(p);
+  if (!s) { s = { noShadow:true }; GOAL_SHIRTS.set(p,s); }
+  const r = it.r, look = lookOf(p), sc = look.h/1.8;
+  const across = r.ux*cam.r.x + r.uy*cam.r.y, ahead = r.ux*cam.u.x + r.uy*cam.u.y;
+  const dir = (Math.round(Math.atan2(across,ahead)*4/Math.PI)+8)%8;
+  const distance = Math.max(0,r.d0-it.a.d);
+  const stride = Math.floor(8*(artStrideStart(p)+distance/(ART.man.stride.run*sc)));
+  const reach = it.o.arms === 'reach';
+  const pose = artSprite(reach ? 'catch' : 'run',reach ? 1 : stride,dir,false,look);
+  const height = reach ? 0.91 : 1;
+  const stamp = turfShadow(matchConditions(),1), k = it.k, flat = bvFlat(cam,it.z);
+  if (stamp) ctx.drawImage(stamp,it.sx-1.75*k,it.sy-1.25*k*flat,3.5*k,2.5*k*flat);
+  const saved = BV.bakes;
+  try { return !!artDraw(it,p,s,k,sc*height,0,pose,true); }
+  finally { BV.bakes = saved; }
+}
+function goalGrip(cam, g, P, pb, shadow, grip) {
+  // kickPose already has the drop and the rebound. Carry the difference
+  // between its old hand mark and the new wrist only as far as the mark.
+  const r = P.held ? P : kickPose(g,(g.type === 'drop' ? 0 : 0.12) - 1e-6,-1);
+  const at = pr(cam,r.kx,r.ky,0), old = pr(cam,r.bx,r.by,r.bh);
+  if (!at || !old) return;
+  const delta = (at.sx + grip.x*at.k - old.sx)*(1 - grip.u);
+  pb.sx += delta;
+  pb.sy += (at.sy + grip.y*at.k - old.sy)*(1 - grip.u*grip.u);
+  if (shadow) shadow.sx += delta;
+}
+function goalFingers(p, at, radius, angle) {
+  const skin = LOOK_SKIN[lookOf(p).skin];
+  ctx.save(); ctx.translate(at.sx,at.sy); ctx.rotate(angle); ctx.scale(radius,radius);
+  const light = ctx.createLinearGradient(-0.6,0.25,-0.5,0.87);
+  light.addColorStop(0,artMix(skin,'#fff1dc',0.18));
+  light.addColorStop(0.62,skin); light.addColorStop(1,artMix(skin,'#2b1710',0.45));
+  ctx.fillStyle = light; ctx.strokeStyle = 'rgba(16,13,8,.40)'; ctx.lineWidth = 0.085;
+  ctx.beginPath(); ctx.moveTo(-1.16,0.67); ctx.lineTo(-0.87,0.33);
+  ctx.quadraticCurveTo(-0.69,0.1,-0.36,0.25);
+  ctx.quadraticCurveTo(-0.17,0.3,-0.22,0.4);
+  ctx.lineTo(-0.49,0.42); ctx.lineTo(-0.12,0.46);
+  ctx.quadraticCurveTo(0.09,0.68,-0.45,0.79);
+  ctx.quadraticCurveTo(-0.87,0.9,-1.16,0.67); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+// The wide pitch texture is only eight samples per metre. Add close detail
+// to the visible strip below the horizon, once per fixed conversion lens.
+// The normal flight pan and zoom then move this layer with the markings.
+let conversionGrass = null;
+function drawConversionGrass(cam, g) {
+  if (g.kind !== 'conversion' || !dayCurrent()) return;
+  const weather = matchConditions(), venue = turfVenue();
+  let layer = conversionGrass;
+  if (!layer || layer.cam !== cam || layer.weather !== weather || layer.venue !== venue || layer.dpr !== V.dpr) {
+    const { W,H,hz,ch,F,cx,Cx,Cy,u,r,back } = cam;
+    const atMark = F*ch/back, top = Math.max(0, Math.floor(hz + atMark*0.2)), height = H-top;
+    if (height <= 0 || W <= 0) return;
+    const scale = Math.min(V.dpr,1.65,Math.sqrt(245760/(W*height)));
+    const w = Math.ceil(W*scale), h = Math.ceil(height*scale);
+    const canvas = layer ? layer.canvas : document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const pen = canvas.getContext('2d'), image = pen?.createImageData?.(w,h);
+    if (!image?.data) return;
+    const data = image.data, wet = weather === 'rain', night = weather === 'night';
+    const seed = (g.x*193 + g.y*127 + g.team*991)|0;
+    const rough = venue === 'club' ? 1.3 : venue === 'county' ? 1.12 : 1;
+    const high = wet ? [164,189,163] : night ? [140,214,156] : [185,219,100];
+    const low = night ? [8,41,34] : [17,39,12], chalkTip = [248,245,224];
+    const thatch = wet ? [80,57,36] : night ? [111,99,56] : [145,108,63];
+    const soil = wet ? [47,33,20] : [70,55,24];
+    // Convert distance in pitch metres to distance from each projected
+    // chalk edge. The dashed lines and the cross at the spot stay intact.
+    const d22 = Math.hypot(Cx-88,ch*r.x), goal = Math.hypot(Cx-110,ch*r.x);
+    const d0 = Math.hypot(Cy,ch*r.y), d70 = Math.hypot(Cy-70,ch*r.y);
+    for (let j=0; j<h; j++) {
+      const row = top + (j+0.5)*height/h - hz;
+      if (row <= 0) continue;
+      const depth = F*ch/row, dx = depth-back, step = ch*W/(row*w);
+      const near = clamp((row/atMark-0.28)*0.93,0,1);
+      const blade = 0.043*row/ch*h/height;
+      for (let i=0, p=j*w*4; i<w; i++,p+=4) {
+        const side = (i+0.5-w/2)*step;
+        const x = Cx + depth*u.x + side*r.x, y = Cy + depth*u.y + side*r.y;
+        if (x<0 || x>120 || y<0 || y>70) continue;
+        const grain = turfHash(i,j+seed), tuft = turfHash(i>>1,(j>>1)+seed+201);
+        const chalk = row*Math.min(Math.abs(x-88)/d22, Math.abs(x-110)/goal, y/d0, (70-y)/d70);
+        if (chalk < 2.55) {
+          // Paint catches on the tips of the longer blades, leaving a
+          // broken edge and the occasional green fleck through the white.
+          const white = chalk > 1.7 && grain > 0.58;
+          const ink = white ? chalkTip : low;
+          data[p]=ink[0]; data[p+1]=ink[1]; data[p+2]=ink[2];
+          data[p+3] = near*(white ? 112 : (chalk>1.15 ? 95 : 35))*tuft;
+          continue;
+        }
+        // Alternate the nap along the mowing runs. Near the plant foot,
+        // the blades are rubbed down to olive thatch or rain-darkened soil.
+        const stripe = ((x/5|0)&1) ? -1 : 1;
+        const patch = turfHash(x*7|0,y*7|0);
+        const clump = turfHash(i>>2,(j>>1)+seed+331);
+        const edge = (i/w-0.5)**2;
+        const scuff = 0.96 - ((dx+0.54)/1.8)**2 - ((side+0.34)/1.1)**2 + (patch-0.5)*0.34;
+        const grainLight = (grain-0.5)*0.71 + (tuft-0.5)*0.42 + (patch-0.5)*0.27 +
+          (clump-0.5)*0.32 + stripe*0.2 - edge*0.94;
+        const worn = scuff*rough*(0.32+patch) > grain;
+        const ink = worn ? (tuft>0.37 ? thatch : soil) : grainLight>0 ? high : low;
+        data[p]=ink[0]; data[p+1]=ink[1]; data[p+2]=ink[2];
+        data[p+3]=near*(worn ? 44+104*tuft : Math.abs(grainLight)*(grainLight>0 ? 61 : 92));
+        // Keep the small aiming cross legible even in a worn patch.
+        if (Math.abs(dx)<0.3 && Math.abs(side)<0.3) data[p+3]*=0.2;
+        else if (grain < 0.038 && !worn && j>blade*1.6 && i>0 && i<w-1) {
+          const length = Math.max(1, Math.round(blade*(0.45+clump)));
+          const lean = tuft>0.36 ? stripe : 0;
+          for (let n=1; n<=length; n++) {
+            const b = p - 4*(w*n-(n*2>length ? lean : 0));
+            data[b]=high[0]; data[b+1]=high[1]; data[b+2]=high[2];
+            data[b+3]=near*near*((wet ? 16 : 21) + tuft*36);
+          }
+        }
+      }
+    }
+    pen.putImageData(image,0,0);
+    // Disturbed clumps and short boot scuffs in the run-up. Place the
+    // impressions in metres, with the same foreshortening as the field.
+    pen.scale(w/W,h/height);
+    for (let i=0; i<85; i++) {
+      const z = i<5 ? back-0.28-i*0.49 : F*ch/(atMark*(0.55+turfHash(i,seed+231)));
+      const a = i<5 ? -0.27-i*0.28+(i%2 ? -0.14 : 0.08) : (turfHash(i,seed+232)-0.5)*W*z/F;
+      const x = Cx+z*u.x+a*r.x, y = Cy+z*u.y+a*r.y;
+      if (x<0.2 || y<0.2 || x>119.8 || y>69.8) continue;
+      const k = F/z, length = k*(i<5 ? 0.19 : 0.045+0.18*turfHash(i,seed+233));
+      const sx = cx+k*a, sy = hz+k*ch-top;
+      const slope = i<5 ? -0.26 : turfHash(i,seed+234)*0.58-0.29;
+      pen.globalAlpha = clamp((k*back/F-0.41)*rough,0,1)*(wet ? 0.47 : 0.29);
+      for (let t=0; t<13; t++) {
+        const off = (turfHash(i,t+241)-0.5)*length;
+        const yy = sy+off*slope+(turfHash(i,t+275)-0.5)*length*0.27;
+        pen.fillStyle = t%4 ? (wet ? '#352217' : '#312919') : (wet ? '#a9b5a6' : '#ac9c5e');
+        pen.fillRect(sx+off,yy,0.65+length*0.18,0.48+length*0.062);
+      }
+    }
+    conversionGrass = layer = {cam,weather,venue,dpr:V.dpr,canvas,top,height};
+  }
+  ctx.drawImage(layer.canvas,0,layer.top,cam.W,layer.height);
+}
 function drawKick(c, g0) {
   const g = c.g, cam = kickCam(g), { W, H } = g0, t = c.t, k = KICK, hz = cam.hz, a0 = ctx.globalAlpha, drop = g.type === 'drop';
   const tf = g.stage === 'flight' ? t - g.tStrike - k.hitStop : -1;              // the flight clock, hit-stop included
@@ -214,7 +531,7 @@ function drawKick(c, g0) {
   const live = g.stage === 'aim' || g.stage === 'wait' || g.stage === 'hold';   // the arrow is yours to steer
   let tau = t - CUT_IN - (g.stage === 'flight' ? clamp(t - g.tStrike, 0, k.hitStop) : 0);   // the chargers' clock pauses with the hit-stop
   if (g.out === 'smothered') tau = Math.min(tau, g.tauStop);
-  const P = kickPose(g, st, tf);
+  const P = kickPose(g, st, tf), player = goalFigure(g, st, tf, t);
   const aimShown = g.watch ? g.aim*easeIO(clamp((t - CUT_IN)/0.5, 0, 1)) : g.aim;
   // camera: a tilt keeps a high ball in frame, and a zoom closes on the goal window as it comes down
   let tilt = 0, Z = 1;
@@ -227,18 +544,29 @@ function drawKick(c, g0) {
   if (practice) dvKickField(cam, g, hz, W, H, tilt);
   else {
     drawStands(g0, hz, -tilt - 8);
-    ctx.fillStyle = C.surround; ctx.fillRect(0, hz, W, H - hz + tilt + 8);
-    for (let i = 0; i < 12; i++) groundPoly(cam, BANDS[i], 0, i % 2 ? C.grassA : C.grassB);
+    ctx.fillStyle = C.surround;
+    if (dayCurrent()) {
+      // The grass beyond the dead-ball line catches light just outside the
+      // stand's shadow. Paint it first, so it never covers the playing surface.
+      const runOff = ctx.createLinearGradient(0,hz,0,hz+0.13*H);
+      runOff.addColorStop(0,'#10251f'); runOff.addColorStop(0.46,'#2a503b');
+      runOff.addColorStop(1,'#2c643d'); ctx.fillStyle = runOff;
+    }
+    ctx.fillRect(0, hz, W, H - hz + tilt + 8);
+    if (!turfOblique(cam, g.team)) for (let i = 0; i < 12; i++) groundPoly(cam, BANDS[i], 0, i % 2 ? C.grassA : C.grassB);
     ctx.globalAlpha = a0*0.14;
     groundPoly(cam, BANDS[11], 0, M.kit[1 - g.team].fill);
     groundPoly(cam, BANDS[0], 0, M.kit[g.team].fill);
     ctx.globalAlpha = a0;
+    drawConditions(hz, -tilt - 8);
+    if (dayCurrent()) dayKickLight(cam);
     ctx.strokeStyle = C.line;
     for (const x of [10, 110, 32, 88, 60]) groundLine(cam, x, 0, x, 70, false);
     for (const x of [50, 70, 15, 105]) groundLine(cam, x, 0, x, 70, true);
     for (const y of [0, 70]) groundLine(cam, 0, y, 120, y, false);
     for (const x of [0, 120]) groundLine(cam, x, 0, x, 70, false);
     groundLine(cam, g.x - 0.25, g.y, g.x + 0.25, g.y, false); groundLine(cam, g.x, g.y - 0.25, g.x, g.y + 0.25, false);   // the kick mark
+    drawConversionGrass(cam, g);
   }
   // the aim aid, then the arrow: gold is the one you steer, chalk the CPU's. Yours on Normal and Hard shows as arrowShow says, through every stage to the strike
   const struck = tf >= -k.hitStop, show = g.watch ? 1 : arrowShow(g.di, t - g.aimT, t - g.steerT);
@@ -263,16 +591,28 @@ function drawKick(c, g0) {
     if (practice) dvTee(cam, g);                               // the tee, on the mark
     if (qb.z < CAM.near) return;
     const pb = proj(cam, qb), sh = pr(cam, P.bx, P.by, 0);
+    if (player?.grip) goalGrip(cam,g,P,pb,sh,player.grip);
     if (tf > 0 && !RM) {                                                       // a chalk trail over the last 0.4s, sampled from the drawn ball's own path
       for (let i = 1; i <= 8; i++) { const tt = tf - 0.05*i; if (tt < 0) break; const p = ballAt(g, tt), s = pr(cam, p.x, p.y, p.h); if (!s) continue; ctx.fillStyle = `rgba(241,238,228,${(0.5 - i*0.055).toFixed(3)})`; ctx.beginPath(); ctx.arc(s.sx, s.sy, Math.max(1.5, 0.06*s.k), 0, 7); ctx.fill(); }
     }
     if (sh && sh.z >= 0.8) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ellipse(sh.sx, sh.sy, 0.18*sh.k, 0.05*sh.k); ctx.fill(); }
-    cutBall(pb.sx, pb.sy, Math.max(10, pb.k*0.9), P.held ? 0.3 : tf > 0 ? tf*9 : 0.9);
+    const scale = Math.max(10, pb.k*0.9);
+    const spin = player?.grip ? 0.3 + 0.6*easeIO(Math.min(1,player.grip.u*1.6)) : P.held ? 0.3 : tf > 0 ? tf*9 : 0.9;
+    cutBall(pb.sx, pb.sy, scale, spin);
+    if (player && P.held) goalFingers(player.p,pb,Math.max(5,scale*0.17),spin);
   };
   for (const it of scene) {
     if (it.kind === 'ball') ball();
-    else if (it.kind === 'kicker') { if (!(practice && dvKicker(it, g, P, tf))) figFB(it.sx, it.sy, it.k, g.team, { back:true, kit:kitOf(g.team, g.kicker), num:g.kicker ? g.kicker.n : 10, stride:P.stride, kickLeg:P.leg, arms:P.held ? 'carry' : 'run' }); if (M.two && !g.judged) cutSeatTag(seatOfTeam(g.team), it.sx, it.sy - 2.25*it.k, 0.4*it.k); }   // the seat tag over the kicker
-    else { ctx.globalAlpha = a0*it.alpha; figFB(it.sx, it.sy, it.k, 1 - g.team, it.o); ctx.globalAlpha = a0; }
+    else if (it.kind === 'kicker') {
+      if (player) drawGoalFigure(cam,it,player);
+      else if (!(practice && dvKicker(it, g, P, tf))) figFB(it.sx, it.sy, it.k, g.team, { back:true, kit:kitOf(g.team, g.kicker), num:g.kicker ? g.kicker.n : 10, stride:P.stride, kickLeg:P.leg, arms:P.held ? 'carry' : 'run' });
+      if (M.two && !g.judged) cutSeatTag(seatOfTeam(g.team), it.sx, it.sy - 2.25*it.k, 0.4*it.k);
+    }
+    else {
+      ctx.globalAlpha = a0*it.alpha;
+      if (!drawGoalCharger(cam,it)) figFB(it.sx, it.sy, it.k, 1 - g.team, it.o);
+      ctx.globalAlpha = a0;
+    }
   }
   ctx.restore();
   if (!g.watch && g.out !== 'smothered') drawMeter(g, g0, tf);
@@ -320,6 +660,11 @@ function drawMeter(g, g0, tf) {
 }
 function drawWindChip(g, cam, g0) {
   const { H } = g0, W = g.W, x = 16, y = 0.07*H + 6, r = 22, cx = x + r, cy = y + r, calm = W.mph < KICK.wind.calm;
+  // A compact dark backplate keeps the wind legible on bright sky or seats.
+  if (dayCurrent() && !M.two && !M.kids) {
+    ctx.fillStyle = 'rgba(5,20,28,.86)'; rrect(x-2,y-1,116,r*2+2,5);ctx.fill();
+    ctx.fillStyle = '#ffce47'; ctx.fillRect(x-2,y+5,2,r*2-10);
+  }
   ctx.fillStyle = 'rgba(8,14,10,.74)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
   ctx.strokeStyle = 'rgba(241,238,228,.25)'; ctx.lineWidth = 1; ctx.stroke();
   if (!calm) {                                                 // chalk, always: up is at your back, toward the posts

@@ -23,7 +23,7 @@ const json = JSON.stringify;
 const memory = {};
 globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memory[k] = String(v); } };
 const saved = () => JSON.parse(memory['tryline.v1']);
-const MORE = ['s-setup', 's-profile', 's-career-new', 's-career-look', 's-career', 's-cup', 's-locker', 's-cabinet'];
+const MORE = ['s-setup', 's-profile', 's-career-new', 's-career-look', 's-career', 's-career-end', 's-cup', 's-locker', 's-cabinet'];
 { const qsa = document.querySelectorAll; document.querySelectorAll = sel => (sel === '.screen' ? qsa(sel).concat(MORE.map(id => $(id))) : qsa(sel)); for (const id of MORE) $(id).hidden = true; }
 const shown = () => ['s-home', 's-teams', 's-hub', 's-help', 's-join', 's-build', ...MORE].find(id => !$(id).hidden);
 for (const id of ['my-box', 'b-my', 'pf-team', 'b-match', 'b-career']) { const e = $(id), at = {}; e.setAttribute = (k, v) => { at[k] = String(v); }; e.getAttribute = k => (k in at ? at[k] : null); for (const k of Object.keys(e.dataset)) delete e.dataset[k]; }   // the stand-in DOM keeps no attributes: these remember theirs (and forget what the boot's home set, so it is set again)
@@ -52,7 +52,7 @@ const flHeads = () => FL().cols.map(c => c.head).join();
     ok(az.all > 0 && az.az.every(h => !X.isNation(h.t)) && top.every(n => n > 0), `the A to Z column and the Area counts: clubs only, read out as Clubs (Northern ${top[0]}, Southern ${top[1]})`);
     P.filterType('eng'); ok(FL().hits.length > 0 && FL().hits.every(h => !X.isNation(h.t)) && / Clubs$/.test($('fl-said').textContent), `Search Clubs finds clubs only, no England (${FL().hits.slice(0, 3).map(h => h.t.name)}; ${$('fl-said').textContent})`); P.filterType('');
     P.filterClose(); ok(!X.isNation(P.view(0).team) && !P.view(0).team.act && $('t-title').textContent === 'Pick Your Club', `closed with no club: the card on the ladder's first club (${P.view(0).team.name}), Pick Your Club, never a country`);
-    D.openTeams('quick'); ok(FL().top && P.findWord() === 'Teams' && FL().cols[3].az.some(h => X.isNation(h.t)), 'Quick Match\'s Filter at the top still lists every side, nations too, Search Teams'); P.filterClose();
+    D.openTeams('quick'); P.filter(0,'',{dev:'touch'}); ok(FL().top && P.findWord() === 'Teams' && FL().cols[3].az.some(h => X.isNation(h.t)), 'Quick Match\'s Filter at the top still lists every side, nations too, Search Teams'); P.filterClose();
     fresh(); F.open(); F.answer('adult'); F.answer('male'); F.answer('normal');
     const set = cnt(); ok(json(top) === json(set), `Pick Your Club's hemispheres count what the setup's Club does (${json(top)} v ${json(set)})`);
     fresh(); $('b-mypick').click();
@@ -60,8 +60,9 @@ const flHeads = () => FL().cols.map(c => c.head).join();
   P.filterTap(3, FL().cols[3].az.findIndex(h => h.t.id === 'BTH'));
   ok(st.myClub === 'BTH' && H.myClub().id === 'BTH' && !FL().open, 'one tap on a club in the A to Z column picks it: Bath is My Team');
   fresh();
-  // Quick Match: Your Team opens its Filter at the top, nothing set until picked
+  // Quick Match opens on the fixture. Change opens the full filter.
   $('b-match').click(); $('b-quick').click();
+  ok(!FL().open, 'Quick Match shows the two sides first'); P.filter(0,'',{dev:'touch'});
   ok(shown() === 's-teams' && D.pickMode() === 'quick' && FL().open && FL().top && FL().s === 0 && !P.state().sides[0].set && P.state().sides[0].top, 'Quick Match with no club and no last pick: Your Team\'s Filter at the top, nothing set');
   P.filterClose(); ok(!FL().open && !P.state().sides[0].set && !/gap mine/.test($('t-side0').innerHTML), 'closed: the card on the ladder\'s first side, unset, nothing marked My Team');
   st.pick = [{ id:'BTH', cat:'men', g:'eng' }, null]; D.openTeams('quick');
@@ -79,8 +80,11 @@ const flHeads = () => FL().cols.map(c => c.head).join();
     const c = X.champ(); ok(c && c.teams[c.user].id === first.id, `a Kent club picked from it plays Kent's championship (${first.name})`); X.setChamp(null); }
   fresh();
   // Career's New Player: the club picker at the top; Start Career asks for a club first
-  C.set(null); C.newOpen();
-  ok(shown() === 's-career-new' && C.draft().club === null && />My Team</.test($('cn-mine').innerHTML) && /--kit:#888888/.test($('cn-mine').innerHTML) && $('cn-change').textContent === 'Pick Your Club', 'New Player with no club: My Team in a plain kit, Pick Your Club');
+  C.set(null);
+  const previewColours = new Set();
+  globalThis.__ctxSpy = (op, [v]) => { if (op === 'fillStyle') previewColours.add(v); };
+  try { C.newOpen(); } finally { delete globalThis.__ctxSpy; }
+  ok(shown() === 's-career-new' && C.draft().club === null && />My Team</.test($('cn-mine').innerHTML) && !$('cn-preview').hidden && previewColours.has('#888888') && $('cn-change').textContent === 'Pick Your Club', 'New Player with no club: My Team in a plain kit, Pick Your Club');
   ok(T.sidesOf.careerNewGo() === false && !C.get() && shown() === 's-teams' && D.pickMode() === 'career' && FL().open && FL().top, 'Start Career with no club: no career yet, the club picker with its Filter at the top');
   P.filterTap(3, FL().cols[3].az.findIndex(h => h.t.id === 'BTH'));
   ok(shown() === 's-career-new' && C.draft().club.id === 'BTH' && $('cn-change').textContent === 'Change Club' && /Bath/.test($('cn-mine').innerHTML), 'a club tapped: back to New Player on Bath, Change Club');
@@ -366,7 +370,7 @@ async function browserChecks() {
       // Quick Match with no club: the Filter at its top, as a card
       const quick = await page.evaluate(MEASURE => {
         const T = window.__tryline, $ = id => document.getElementById(id);
-        T.debug.goHome(); $('b-match').click(); $('b-quick').click();
+        T.debug.goHome(); $('b-match').click(); $('b-quick').click(); document.querySelector('#t-side0 .pk-group').click();
         const f = $('m-filter'), out = { open:!f.hidden && f.classList.contains('fl-top') && !f.classList.contains('fl-embed'), heads:[...f.querySelectorAll('.fl-h')].map(e => e.textContent).join(), close:getComputedStyle($('fl-close')).display !== 'none' };
         out.m = (new Function('return (' + MEASURE + ')()'))();
         T.picker.filterClose(); T.debug.goHome();

@@ -24,7 +24,7 @@ const ok = (test, message) => { if (!test) throw Error(message); passed++; };
 const dir = fileURLToPath(new URL('../', import.meta.url)), svc = path.join(dir, 'import-service');
 const read = f => fs.readFileSync(path.join(dir, f), 'utf8');
 const fx = f => fs.readFileSync(new URL('./fixtures/import/' + f + '.html', import.meta.url), 'utf8');
-const ORIGIN = 'https://gordonlindsay.github.io';
+const ORIGIN = 'https://gordonlindsay.github.io', CLUB_ORIGIN = 'https://trylinerugby.github.io';   // the game's own address, and the club pages' site
 const PIT = 'https://www.pitchero.com/clubs/bracknell';
 const DASH = /[\u2014\u2190-\u2199\u21d0-\u21d9]/;            // an em dash or an arrow glyph
 
@@ -149,6 +149,8 @@ const shaped = d => Object.keys(d).every(k => ['source', 'club', 'teams', 'leagu
   ok(net.log.requests.every(o => o.method === 'GET' && o.port === 443 && o.protocol === 'https:' && o.agent === false && typeof o.lookup === 'function' && Object.keys(o.headers).join() === 'User-Agent,Accept' && o.headers['User-Agent'] === 'TryLineRugby' && o.servername === o.hostname),
     'every request: GET, https on 443, its own connection through the address check, and only a TryLineRugby User-Agent and Accept (no cookie, no authorisation, no Referer)');
   ok(r.h['cache-control'] === 'no-store' && r.h['access-control-allow-origin'] === ORIGIN && r.h.vary === 'Origin' && /^application\/json/.test(r.h['content-type']), 'no-store, the game\'s own origin allowed by name, Vary: Origin');
+  const fromClub = await call(h, { origin:CLUB_ORIGIN, body:PIT, ip:'203.0.113.53' });
+  ok(fromClub.status === 200 && fromClub.json.ok && fromClub.h['access-control-allow-origin'] === CLUB_ORIGIN, 'an import from the club pages\' site works too, with its own address named');
 
   const two = stubNet({ names:NAMES, sites:{ 'www.pitchero.com/clubs/bracknell':{ body:fx('pitchero-home') }, 'www.pitchero.com/clubs/bracknell/teams/3100/league-table':{ body:fx('pitchero-league') } } });
   const r2 = await call(makeHandler({ https:two.https, dns:two.dns, sleep:() => {} }), { body:PIT });
@@ -181,6 +183,8 @@ const shaped = d => Object.keys(d).every(k => ['source', 'club', 'teams', 'leagu
   for (const m of ['PUT', 'DELETE', 'PATCH', 'HEAD', 'TRACE', 'CONNECT']) { const x = await call(h, { method:m, body:PIT }); ok(x.status === 405 && x.h['cache-control'] === 'no-store', `${m} is 405`); }
   const pre = await call(h, { method:'OPTIONS', type:null });
   ok(pre.status === 204 && pre.res.body === '' && pre.h['access-control-allow-origin'] === ORIGIN && /POST/.test(pre.h['access-control-allow-methods']) && pre.h['access-control-allow-headers'] === 'Content-Type', 'OPTIONS from the game\'s page: 204 and the CORS headers');
+  const club = await call(h, { method:'OPTIONS', origin:CLUB_ORIGIN, type:null });
+  ok(club.status === 204 && club.h['access-control-allow-origin'] === CLUB_ORIGIN && club.h.vary === 'Origin', 'OPTIONS from the club pages\' site: the same, with its own address named');
   const pre2 = await call(h, { method:'OPTIONS', origin:'https://evil.example.net', type:null });
   ok(pre2.status === 403 && !pre2.h['access-control-allow-origin'], 'OPTIONS from anywhere else: 403, no CORS header');
   const big = await call(h, { body:PIT + '?x=' + 'a'.repeat(4100) });
@@ -195,7 +199,7 @@ const shaped = d => Object.keys(d).every(k => ['source', 'club', 'teams', 'leagu
   }
   const json = await call(h, { body:JSON.stringify({ url:PIT }), type:'application/json', ip:'203.0.113.51' });
   ok(json.status === 415 && json.json.error === 'url', 'only a text/plain body is read');
-  for (const [origin, what] of [['https://evil.example.net', 'another site'], [null, 'no Origin'], ['null', 'a sandboxed page'], ['https://gordonlindsay.github.io.evil.example', 'a look-alike'], ['http://gordonlindsay.github.io', 'plain http'], ['http://127.0.0.1:8880', 'a local page (no test origin set)']]) {
+  for (const [origin, what] of [['https://evil.example.net', 'another site'], [null, 'no Origin'], ['null', 'a sandboxed page'], ['https://gordonlindsay.github.io.evil.example', 'a look-alike'], ['http://gordonlindsay.github.io', 'plain http'], ['https://trylinerugby.github.io.evil.example', 'a look-alike of the club pages\' site'], ['http://trylinerugby.github.io', 'plain http on it'], ['https://someone.github.io', 'another GitHub Pages site'], ['http://127.0.0.1:8880', 'a local page (no test origin set)']]) {
     const x = await call(h, { origin, body:PIT, ip:'203.0.113.52' });
     ok(x.status === 403 && !x.h['access-control-allow-origin'] && x.h['cache-control'] === 'no-store', `${what}: 403, no CORS header`);
   }

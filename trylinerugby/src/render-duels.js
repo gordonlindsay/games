@@ -96,9 +96,15 @@ function duelCam(c) {
   c.cam = cam;
   return cam;
 }
-function drawStands(g, hz, top) {
+function drawStands(g, hz, top = 0, board = 0.035) {
   const { W, H } = g;
-  top = top || 0;
+  // The weather pass paints its own crowd. Seal the seam at the rail and
+  // keep the original backdrop as a fallback if the texture cannot be made.
+  const weather = matchConditions();
+  if ((weather === 'night' || weather === 'rain') && terraceStrip(weather === 'night')) {
+    ctx.fillStyle = '#0c1611'; ctx.fillRect(0, hz - 1, W, 2);
+    return;
+  }
   const st = ctx.createLinearGradient(0, top, 0, hz);
   st.addColorStop(0, '#05080a'); st.addColorStop(1, '#14201a');
   ctx.fillStyle = st; ctx.fillRect(0, top, W, hz - top);
@@ -108,7 +114,118 @@ function drawStands(g, hz, top) {
     gl.addColorStop(0, 'rgba(255,238,196,.32)'); gl.addColorStop(1, 'rgba(255,238,196,0)');
     ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H*0.6);
   }
-  ctx.fillStyle = '#0c1611'; ctx.fillRect(0, hz - H*0.035, W, H*0.035);
+  ctx.fillStyle = '#0c1611'; ctx.fillRect(0, hz - H*board, W, H*board);
+}
+// These shots run on the cut's own clock. Leave the live players' stride,
+// last pass and cached picture untouched when the camera goes back out.
+const DUEL_SHIRTS = new WeakMap();
+// The runner's wrist is packed in the atlas. For the other grips these
+// are the projected midpoints of the Blender hand targets, in metres
+// from the shirt anchor. Index by facing and then frame, before reflection.
+const DUEL_GRIP = {
+  pass:{ 0:[[0.49,0.16],[-0.43,-0.10]], 180:[[-0.49,0.31],[0.44,0.34]] },
+  catch:{ 45:[[0.40,-0.24]], 135:[[0.40,0.11]] },
+  land:{ 90:[[0.42,0.06],[0.39,-0.13],[0.18,-0.23]] }
+};
+function duelGrip(at, pose, look, k, sc, angle) {
+  if (pose.row.length > 12) {
+    const hand = bvHands(at, pose, look, k, sc, angle);
+    // From behind, show the ball tucked against the forearm, clear of the number.
+    if (pose.deg === 45) { hand.x += (pose.mirror ? -1 : 1)*0.055*k*sc; hand.y += 0.09*k*sc; }
+    return hand;
+  }
+  const [x, y] = DUEL_GRIP[pose.clip][pose.deg][pose.frame];
+  return { x:at.sx + (pose.row[10]/ART.man.px + x)*(pose.mirror ? -1 : 1)*k*sc*artWidth(look, pose),
+           y:at.sy + (pose.row[11]/ART.man.px + y)*k*sc };
+}
+function duelFigure(c, P, t, cam, it, start, arrival, stamp) {
+  const { a, man, back, o, at } = it, own = a === P.u, support = a === P.r;
+  const block = c.kind === 'block', defend = c.kind === 'tackle';
+  const after = c.judged == null ? -1 : t - c.judged, hit = t - c.tk;
+  const look = lookOf(man), sc = look.h/1.8, k = at.k*1.035;
+  const from = own ? start.u : support ? start.r : start.o;
+  const run = hyp(a.x - from.x, a.y - from.y)/(ART.man.stride.run*sc);
+  const stride = Math.floor((artStrideStart(man) + run)*8) & 7;
+  const side = block ? Math.sign(c.r0.y - c.o0.y) || 1 : c.side;
+  const facing = (s) => back ? (s > 0 ? 1 : 7) : (s > 0 ? 3 : 5);
+  let dir = facing(back ? cam.s : -cam.s), clip = 'run', frame = stride, flip = false;
+  let held = false, release = false, gather = false;
+  if (support) {
+    dir = facing(-side);
+    const toMe = block ? c.out === 'pass' : !!P.ball;
+    if (toMe && t > arrival + 0.07) { clip = 'carry'; held = true; }
+    else if (P.ball && (!block || !P.u.carry)) {
+      clip = 'catch'; frame = 0; gather = toMe; held = toMe && t >= arrival;
+    }
+  } else if (block && own) {
+    if (a.carry && after > 0.1) { clip = 'carry'; held = true; }
+    else if (t >= c.rel - 0.08) {
+      dir = facing(-side); clip = 'catch'; frame = 0; held = !!a.carry;
+    }
+  } else if (block || (own && c.kind === 'pass' && (a.fake || P.ball))) {
+    const since = block ? t - c.rel : after;
+    if (since < -0.2) {
+      clip = 'carry'; held = true; dir = facing(side);
+      if (a.pump) { clip = 'pass'; frame = 1; dir = 4; flip = side < 0; }
+    } else if (since < 0.25) {
+      dir = back ? 0 : 4; flip = back ? side > 0 : side < 0;
+      clip = 'pass'; frame = since < -0.045 ? 0 : since < 0.10 || a.fake ? 1 : 2;
+      held = since < 0 || a.fake; release = !held && frame === 1;
+    }
+  } else if (own === defend) {
+    // A guard shades one shoulder with the feet still inside the ring.
+    // Stay low from the wrap to the turf, including a missed dive.
+    const wrap = c.out === 'tackled' || c.out === 'bighit';
+    const dive = c.out === 'missed' || c.out === 'break' || c.out === 'drawn' || c.out === 'broken';
+    if ((wrap || dive) && hit > -0.21) {
+      const line = defend ? (c.stepDir || cam.s) : c.kind === 'past' ? (c.out === 'break' ? -c.act : c.act || -cam.s) : -cam.s;
+      dir = facing(line);
+      if (a.lying) { clip = 'lying'; frame = 0; }
+      else if (wrap && hit > 0.1) { clip = 'fall'; frame = 2; }
+      else if (wrap && hit > 0) { clip = 'bind'; frame = 1; }
+      else { clip = 'tackle'; frame = dive && hit >= -0.035 ? 2 : hit >= -0.14 ? 1 : 0; }
+    } else if (a.commit > 0.5) { clip = 'crouch'; frame = 1; }
+  } else {
+    held = true; clip = 'carry';
+    const step = defend ? c.stepDir : c.act, elapsed = defend ? t - c.stepAt : after;
+    if ((c.out === 'tackled' || c.out === 'bighit') && hit > 0) {
+      // Roll onto the shoulder in profile so the ball stays clear of the face.
+      dir = (back ? cam.s : -cam.s) > 0 ? 2 : 6;
+      clip = 'land'; frame = a.lying ? 2 : hit < 0.065 ? 0 : 1;
+    } else if (step && (defend || c.kind === 'past') && elapsed >= 0 && elapsed < ART_STEP_T) {
+      clip = 'sidestep'; frame = Math.floor(6*elapsed/ART_STEP_T); flip = back ? step < 0 : step > 0;
+    }
+  }
+  const angle = RM || clip !== 'run' && clip !== 'carry' ? 0 : (o.lean || 0)*0.42;
+  const pose = { ...artSprite(clip, frame, dir, flip, look) };
+  it.shot = { pose, look, angle, sc, k, held, release, gather };
+  // A low pose extends well behind the hip pivot. Keep the trailing
+  // boot above the broadcast bar and the contact shadow under the body.
+  const row = pose.row, scale = k*sc/ART.man.px;
+  const low = ART.man.clips[clip].shape === 'low', sole = (row[4] - row[6] - 2)*scale;
+  if (low && at.sy < V.H*0.93) at.sy -= clamp(at.sy + sole - V.H*0.92, 0, 0.23*k);
+  if (stamp) {
+    const flat = bvFlat({ ch:cam.h }, at.z), width = at.k;
+    const mid = (row[3]/2 - row[5])*(pose.mirror ? -1 : 1)*scale;
+    const x = at.sx + (low ? mid : 0);
+    ctx.drawImage(stamp, x - 1.75*width, at.sy - 1.25*width*flat, 3.5*width, 2.5*width*flat);
+    if (!low) {
+      const y = at.sy + clamp(sole*0.72, -0.12*k, 0.15*k);
+      ctx.drawImage(stamp, at.sx + mid*0.5 - 0.72*k, y - 0.50*k*flat, 1.44*k, k*flat);
+    }
+  }
+}
+function drawDuelFigure({ at, man, shot }) {
+  const { pose, look, angle, sc, k, held, release, gather } = shot;
+  let s = DUEL_SHIRTS.get(man);
+  if (!s) { s = { noShadow:true }; DUEL_SHIRTS.set(man, s); }
+  const nominal = Math.max(k, 47/V.dpr);  // the close sheet, even on a small screen
+  artDraw(at, man, s, nominal, sc*k/nominal, angle, pose, true);
+  if (!held && !release && !gather) return null;
+  const grip = duelGrip(at, pose, look, k, sc, angle);
+  const spin = (pose.mirror ? -1 : 1)*(pose.clip === 'pass' ? 0.22 : 0.66);
+  if (held) cutBall(grip.x, grip.y, k*0.9, spin + angle);
+  return { held, release, grip };
 }
 function drawDuel(c, g) {
   const { W, H } = g;
@@ -125,7 +242,11 @@ function drawDuel(c, g) {
   ctx.save();
   if (!RM && c.out && ['tackled', 'bighit', 'break', 'broken'].includes(c.out)) {
     const dt = c.t - c.tk;
-    if (dt > 0 && dt < 0.25) { const a = 6*Math.exp(-dt/0.08); ctx.translate((Math.random() - 0.5)*a, (Math.random() - 0.5)*a); }
+    if (dt > 0 && dt < 0.25) {
+      // A subpixel shake opens seams between the projected strips of grass.
+      const d = V.dpr, a = 3*d*Math.exp(-dt/0.08);
+      ctx.translate(Math.round(a*Math.sin(97*dt))/d, Math.round(a*Math.cos(83*dt))/d);
+    }
   }
   drawStands(g, hz);
   ctx.fillStyle = C.surround; ctx.fillRect(0, hz, W, H - hz);
@@ -136,9 +257,12 @@ function drawDuel(c, g) {
     const p1 = proj(a, y0, 0), p2 = proj(a, y1, 0), p3 = proj(bnd, y1, 0), p4 = proj(bnd, y0, 0);
     ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.lineTo(p4.sx, p4.sy); ctx.closePath(); ctx.fill();
   };
-  for (let i = 0; i < 12; i++) quad(i*10, 0, i*10 + 10, 70, i % 2 ? C.grassA : C.grassB);
+  const surface = { Cx:camX, Cy:camY, ch, F, hz, cx, u:{ x:1, y:0 }, r:{ x:0, y:1 } };
+  if (!turfOblique(surface, c.own)) for (let i = 0; i < 12; i++) quad(i*10, 0, i*10 + 10, 70, i % 2 ? C.grassA : C.grassB);
   const a0 = ctx.globalAlpha;
   ctx.globalAlpha = a0*0.14; quad(0, 0, 10, 70, M.kit[c.own].fill); quad(110, 0, 120, 70, M.kit[1 - c.own].fill); ctx.globalAlpha = a0;   // the owner's in-goal behind him, the other side's ahead
+  drawConditions(hz);
+  if (dayCurrent()) dayStandLight({W,H,hz});
   ctx.strokeStyle = C.line;
   const lineX = (x, dash) => {
     if (x <= camX + 0.5) return;
@@ -157,6 +281,7 @@ function drawDuel(c, g) {
   if (110 - camX > 0.5 && 110 - camX < 70) {
     for (const py of [32.2, 37.8]) {
       const a = proj(110, py, 0), b2 = proj(110, py, 11);
+      if (dayCurrent()) { dayKickUpright(a,b2); continue; }
       ctx.strokeStyle = '#f7f5ee'; ctx.lineWidth = Math.max(1.5, 0.12*a.k); ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b2.sx, b2.sy); ctx.stroke();
       ctx.fillStyle = C.pad; ctx.fillRect(a.sx - 0.3*a.k, a.sy - 1.8*a.k, 0.6*a.k, 1.8*a.k);
     }
@@ -182,8 +307,14 @@ function drawDuel(c, g) {
     }
   }
   // figures, far to near
-  const actors = [];
-  const add = (a, man, back, extra) => { if (a) actors.push({ a, team:man.team, back, o:{ kit:kitOf(man.team, man), ...extra } }); };   // the kit knows the man, for the Locker's boots (kitOf)
+  const actors = [], rendered = dayCurrent() && artReady();
+  const add = (a, man, back, o) => {
+    if (!a) return;
+    const at = proj(a.x, a.y, 0);
+    if (!at || at.z < 0.8) return;
+    if (rendered) at.sx += (a.shift || 0)*0.76*at.k;
+    actors.push({ a, man, at, back, o });
+  };
   if (c.kind === 'past' || c.kind === 'pass') {
     add(P.u, c.U, true, { carry:!P.ball && !P.u.fake, arms:P.u.fake ? 'pass' : undefined, num:c.U.n, stride:t*19 });
     add(P.o, c.O, false, { shift:P.o.shift || 0, lean:(P.o.shift || 0)*0.6 + (P.o.commit || 0)*0.25, arms:P.o.commit > 0.5 ? 'wide' : 'run', stride:t*12, lying:P.o.lying, dive:P.o.dive });
@@ -197,16 +328,41 @@ function drawDuel(c, g) {
     add(P.r, c.R, false, { stride:t*10, arms:'reach' });
   }
   actors.sort((p, q) => q.a.x - p.a.x);
-  for (const it of actors) {
-    const p = proj(it.a.x, it.a.y, 0);
-    if (!p || p.z < 0.8) continue;
-    figFB(p.sx, p.sy, p.k, it.team, { back:it.back, ...it.o });
-    if (it.o.carry) cutBall(p.sx + (it.back ? 0.18 : -0.18)*p.k, p.sy - 1.15*p.k, Math.max(10, p.k*0.9), 0.3);
-    if (M.two && c.out == null && (it.a === P.u || it.a === P.o)) cutSeatTag(seatOfTeam(it.team), p.sx, p.sy - 2.25*p.k, 0.4*p.k);   // the seat tags over the two men in it, until the verdict
+  let pb = P.ball && proj(P.ball.x, P.ball.y, P.ball.h);
+  if (rendered) {
+    const stamp = turfShadow(matchConditions(), 1), start = duelPose(c, CUT_IN);
+    const block = c.kind === 'block', launch = block ? c.rel : c.judged;
+    const arrival = block ? launch + 0.30*hyp(c.P1.x - c.P0.x, c.P1.y - c.P0.y)/(hyp(c.L.x - c.P0.x, c.L.y - c.P0.y) || 1) : launch + 0.35;
+    for (const it of actors) duelFigure(c, P, t, cam, it, start, arrival, stamp);
+    const saved = BV.bakes;
+    ART.tick++;
+    try {
+      for (const it of actors) {
+        const touch = drawDuelFigure(it);
+        if (!pb || !touch) continue;
+        if (touch.held) { pb = null; continue; }
+        // Keep the original flight and clock. Ease out of the thrower's
+        // hands and into the catcher's over just the ends of the flight.
+        const end = block ? (touch.release ? c.P0 : c.P1) : it.a;
+        const old = proj(end.x, end.y, block ? 1.3 : 1.1);
+        const mix = 1 - ease3((touch.release ? t - launch : arrival - t)/0.10);
+        if (old && mix > 0) { pb.sx += (touch.grip.x - old.sx)*mix; pb.sy += (touch.grip.y - old.sy)*mix; }
+      }
+    } finally { BV.bakes = saved; }
+  } else for (const { at:p, man, back, o } of actors) {
+    figFB(p.sx, p.sy, p.k, man.team, { back, kit:kitOf(man.team, man), ...o });
+    if (o.carry) cutBall(p.sx + (back ? 0.18 : -0.18)*p.k, p.sy - 1.15*p.k, Math.max(10, p.k*0.9), 0.3);
   }
-  if (P.ball) { const pb = proj(P.ball.x, P.ball.y, P.ball.h); if (pb) { const sh = proj(P.ball.x, P.ball.y, 0); if (sh) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ellipse(sh.sx, sh.sy, 0.18*sh.k, 0.05*sh.k); ctx.fill(); } cutBall(pb.sx, pb.sy, Math.max(10, pb.k*0.9), 0.6); } }
+  if (M.two && c.out == null) for (const { a, man, at:p } of actors) {
+    if (a === P.u || a === P.o) cutSeatTag(seatOfTeam(man.team), p.sx, p.sy - 2.25*p.k, 0.4*p.k);
+  }
+  if (pb) {
+    const sh = proj(P.ball.x, P.ball.y, 0);
+    if (sh) { ctx.fillStyle = 'rgba(0,0,0,.25)'; ellipse(sh.sx, sh.sy, 0.18*sh.k, 0.05*sh.k); ctx.fill(); }
+    cutBall(pb.sx, pb.sy, Math.max(10, pb.k*0.9), 0.6);
+  }
   // effects
-  if (!RM && c.out) {
+  if (!RM && c.out && !dayCurrent()) {
     const dt = c.t - c.tk;
     const k0 = proj(c.K.x, c.K.y, 1.2);
     if (k0 && dt > 0 && dt < 0.15 && ['tackled', 'bighit', 'break', 'broken', 'missed'].includes(c.out)) {

@@ -523,9 +523,14 @@ for (const where of ['the app', 'the free web']) {
   S.FAN_CLUBS.push({ key:'guildford', name:'Guildford RFC', product:'tryline.fan.guildford', share:50, agreed:true, team:'GUI' });
   S.grant(['tryline.fan.guildford']);
   ok(S.fan().key === 'guildford', 'the latest Super Fan unlock is the club shown');
-  C.set(null); C.newOpen(); C.clubOpen();
+  C.set(null);
+  const previewColours = new Set();
+  globalThis.__ctxSpy = (op, [v]) => { if (op === 'fillStyle') previewColours.add(v); };
+  try { C.newOpen(); } finally { delete globalThis.__ctxSpy; }
+  ok(!$('cn-preview').hidden && previewColours.has('#1a1e4f') && /Guildford/.test($('cn-mine').innerHTML), 'Career shows the Super Fan club and draws its Guildford kit on the preview canvas');
+  C.clubOpen();
   const cn = PK.view(0).group.teams.map(t => t.id);
-  ok(cn[0] === 'GUI' && cn.indexOf('GUI') < cn.indexOf('FAR') && PK.view(0).team.id === 'GUI' && /--kit:#1a1e4f/.test($('cn-mine').innerHTML) && C.draft().club.id === 'GUI', 'Career\'s new player: Guildford picked, and first on its list');
+  ok(cn[0] === 'GUI' && cn.indexOf('GUI') < cn.indexOf('FAR') && PK.view(0).team.id === 'GUI' && C.draft().club.id === 'GUI', 'Career\'s new player: Guildford picked, and first on its list');
   X.setChamp(null); D.goHome(); T.home.champPick(T.home.myPool());
   ok(T.home.myClub().id === 'GUI' && D.settings().pool === 'sur' && X.teamPool() === 'sur' && $('t-go').textContent === 'Play as Guildford' && !$('t-go').hidden, 'My Team, unset, is the Super Fan\'s club: Championship on its list (Local · Surrey) with Play as Guildford');
   ok(PK.view(0).ladder[0].teams[0].id === 'GUI' && PK.view(0).i === 0, 'Guildford is the first side');

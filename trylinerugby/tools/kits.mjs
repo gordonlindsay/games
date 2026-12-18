@@ -51,13 +51,27 @@ function offPrint() {
   out.push(json([[0, 1], [5, 6], [7, 1], [11, 12], [2, 3]].map(([a, b]) => { const A = [...designed, ...made][a], B = [...designed, ...made][b], k = X.awayKit(A, B); return [k.fill, k.trim, !!k.hoops]; })));
   const arg = v => (typeof v === 'number' ? (Object.is(v, -0) ? '-0' : String(v)) : typeof v === 'string' ? v : v && typeof v === 'object' ? (v.width != null ? 'canvas' + v.width + 'x' + v.height : 'obj') : String(v));
   const run = (cam, a, b, seed, scene) => {
-    let h = 2166136261, calls = 0;
+    let h = 2166136261, calls = 0, box = null;
     S.cam = cam; reseed(seed);
-    globalThis.__ctxSpy = (k, args) => { calls++; h = fnv(h, k + '(' + args.map(arg).join(',') + ')'); };
+    globalThis.__ctxSpy = (k, args) => {
+      const call = k + '(' + args.map(arg).join(',') + ')';
+      // Mid's ruck marker still appears with RUCKPICK off. Check its new paint, then
+      // hash the old outline with the actual path. Every shirt and coordinate stays in the trace.
+      if (!box && cam === 2 && call === 'strokeStyle(rgba(244,241,232,.8))' && T.M.phase === 'set' && T.M.set?.kind === 'ruck') box = [];
+      if (!box) { calls++; h = fnv(h, call); return; }
+      box.push(call);
+      if (k !== 'stroke') return;
+      if (box[1] === 'lineWidth(1.6)' && box.at(-3) === 'fillStyle(rgba(242,248,227,.07))' && box.at(-2) === 'fill()') {
+        box[1] = 'lineWidth(2)';
+        box.splice(-3, 2);
+      } else if (!process.env.GAME) throw new Error('Unexpected Mid ruck marker paint');
+      calls += box.length; h = fnv(h, box.join('')); box = null;
+    };
     try {
       T.newMatch(a, b, { halfLen:240, diff:1, duels:'live' }); D.setMode('match'); D.setTwo(false);
       for (let i = 0; i < 900; i++) { bot(0); T.update(STEP); D.render(STEP); }
       scene(); for (let i = 0; i < 240; i++) { T.update(STEP); D.render(STEP); }
+      if (box) throw new Error('Incomplete Mid ruck marker');
     } finally { globalThis.__ctxSpy = null; }
     D.exitMatch(); D.setMode('menu');
     return h.toString(36) + ':' + calls;
