@@ -1812,7 +1812,6 @@ LANG_WORDS.it = {
   "Your first match report will appear here. Milestones stay for your whole career.":"Qui comparirà la cronaca della tua prima partita. Le tappe importanti restano per tutta la carriera.",
   "Remove bookmark":"Togli dai salvati",
   "Keep this story":"Salva l’articolo",
-  "Switch article language":"Cambia la lingua dell’articolo",
   "Golden try":"Meta d’oro",
   "Into the lead":"Sorpasso",
   "Scores level":"Pareggio",

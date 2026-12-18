@@ -1812,7 +1812,6 @@ LANG_WORDS.ja = {
   "Your first match report will appear here. Milestones stay for your whole career.":"最初の試合の記事が、ここに出ます。節目の記録は、キャリアの最後まで残ります。",
   "Remove bookmark":"保存を解除",
   "Keep this story":"この記事を保存",
-  "Switch article language":"記事の言語を切りかえ",
   "Golden try":"ゴールデントライ",
   "Into the lead":"勝ち越し",
   "Scores level":"同点",

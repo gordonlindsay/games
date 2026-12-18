@@ -1812,7 +1812,6 @@ LANG_WORDS.fr = {
   "Your first match report will appear here. Milestones stay for your whole career.":"Ton premier compte rendu de match apparaîtra ici. Les grands moments restent toute ta carrière.",
   "Remove bookmark":"Ne plus garder",
   "Keep this story":"Garder cet article",
-  "Switch article language":"Changer la langue de l’article",
   "Golden try":"Essai en or",
   "Into the lead":"Devant au score",
   "Scores level":"Égalité",

@@ -251,28 +251,36 @@ function careerPress(cr,f){
   const names=[f.teams[f.user].name,f.teams[f.home===f.user?f.away:f.home].name];
   const [us,them]=M.score;
   const type=mediaLevel(cr);
-  const score=names[0]+' '+us+'–'+them+' '+names[1];
+  const score=pressCat(pressSide(names[0]),' '+us+'–'+them+' ',pressSide(names[1]));
   const pts=p=>5*p.tries+2*p.goals+p.tackles;
   const rows=Object.values(M.pressStats||{}).sort((a,b)=>pts(b)-pts(a));
   const top=rows[0],clear=top && pts(top)>=(rows[1]?pts(rows[1])+1:1);
   const mine=clear && !top.team && top.n===cr.num;
-  const who=clear?(mine&&cr.name?cr.name:names[top.team]+' No. '+top.n):'';
-  const stats=clear?[[top.tries,'try','tries'],[top.goals,'goal','goals'],[top.tackles,'tackle','tackles']]
-    .filter(([n])=>n).map(([n,s,p])=>n+' '+(n===1?s:p)).join(', '):'';
-  const margin=Math.abs(us-them),winner=names[us>them?0:1];
-  const result=!margin?'Honours even':margin<=2?winner+' edge it by '+margin:winner+' win by '+margin;
-  const title=!clear?result:type==='paper'?who+' named player of the match':type==='social'?'Player of the match · '+who:'The panel’s pick · '+who;
-  const detail=clear?top.tries>=3?'A hat-trick tells its own story.':top.tackles>top.tries*5?'It was the work in defence that stood out.':top.tries?'It was the finishing that caught my eye.':'It was the kicking that caught my eye.':'';
-  const actions=clear?[top.tries&&('scored '+top.tries+(top.tries===1?' try':' tries')),top.goals&&('kicked '+top.goals+(top.goals===1?' goal':' goals')),top.tackles&&('made '+top.tackles+(top.tackles===1?' tackle':' tackles'))].filter(Boolean):[];
-  const last=actions.pop();
-  const sentence=(actions.length?actions.join(', ')+' and ':'')+last;
-  const copy=type==='tv'?(clear?'“'+detail+'”':'“'+result+'. I couldn’t split the players today.”'):
-    type==='social'?(clear?stats+' · '+(mine?'One for the scrapbook.':'That’s our pick.'):result+' · No outright player of the match'):
-    (clear?who+' '+sentence+'. '+(margin===0?'Neither side could find a winner.':margin<=2?'Just '+(margin===1?'one point':'two points')+' separated the sides at the final whistle.':winner+' finished '+margin+' points clear.'):'No individual award was made.');
-  const report={type,score,title,copy,byline:'Year '+cr.year+' · Match '+cr.totals.matches+' · '+(clear?result:'Full time'),stats:type==='tv'||type==='county'||type==='social'?stats:''};
+  const who=clear?(mine&&cr.name?cr.name:pressLine(K_('{0} No. {1}##a side’s player, by shirt number'),pressSide(names[top.team]),top.n)):'';
+  const stats=clear?pressList([top.tries&&pressCount(top.tries,K_('{0} try'),K_('{0} tries')),top.goals&&pressCount(top.goals,K_('{0} goal'),K_('{0} goals')),
+    top.tackles&&pressCount(top.tackles,K_('{0} tackle'),K_('{0} tackles'))].filter(Boolean)):'';
+  const margin=Math.abs(us-them),winner=pressSide(names[us>them?0:1]);
+  const result=!margin?pressLine(K_('Honours even')):margin<=2?pressLine(K_('{0} edge it by {1}'),winner,margin):pressLine(K_('{0} win by {1}'),winner,margin);
+  const title=!clear?result:type==='paper'?pressLine(K_('{0} named player of the match'),who):type==='social'?pressLine(K_('Player of the match · {0}'),who):pressLine(K_('The panel’s pick · {0}'),who);
+  const detail=clear?top.tries>=3?pressLine(K_('“A hat-trick tells its own story.”')):top.tackles>top.tries*5?pressLine(K_('“It was the work in defence that stood out.”')):
+    top.tries?pressLine(K_('“It was the finishing that caught my eye.”')):pressLine(K_('“It was the kicking that caught my eye.”')):'';
+  const actions=clear?[top.tries&&pressCount(top.tries,K_('scored {0} try'),K_('scored {0} tries')),top.goals&&pressCount(top.goals,K_('kicked {0} goal'),K_('kicked {0} goals')),
+    top.tackles&&pressCount(top.tackles,K_('made {0} tackle'),K_('made {0} tackles'))].filter(Boolean):[];
+  const did=actions.length===3?pressLine(K_('{0}, {1} and {2}##three things a player did in a match'),...actions):actions.length===2?pressLine(K_('{0} and {1}##two things a player did in a match'),...actions):actions[0];
+  /* With nobody clear, and for his own award on the social feed, matchStory writes the copy (as it always has: build 11's lines for those
+     were never shown, so they are not kept as phrases) */
+  const copy=!clear?'':type==='tv'?detail:type==='social'?pressLine(K_('{0} · That’s our pick.'),stats):
+    pressAnd(pressLine(K_('{0} {1}.##a player, then what they did in the match'),who,did),margin===0?pressLine(K_('Neither side could find a winner.')):
+      margin===1?pressLine(K_('Just one point separated the sides at the final whistle.')):margin===2?pressLine(K_('Just two points separated the sides at the final whistle.')):
+      pressLine(K_('{0} finished {1} points clear.'),winner,margin));
+  const said=clear?result:pressLine(K_('Full time'));
+  const report={type,byline:'Year '+cr.year+' · Match '+cr.totals.matches+' · '+pressSay(said,true),say:{title,copy,stats:type==='tv'||type==='county'||type==='social'?stats:'',score,result:said}};
   matchStory(cr,report,mine,clear?top:null,margin,us,them,f.teams[f.user],names[1]);
   M.pressNotice=mine?K_('Player of the match'):type==='tv'?K_('Studio verdict'):type==='paper'?K_('Match report'):K_('Match reaction');   // shown with T_ (src/ui-locker.js)
 }
-function pressHTML(a){
-  return (a.press||[]).map(r=>'<article class="press '+r.type+'"><header>'+outlets[r.type]+'</header><small>'+esc(r.byline)+'</small><strong>'+esc(r.title)+'</strong><b>'+esc(r.score)+'</b><div>'+esc(r.copy)+'</div><small>'+esc(r.stats)+'</small></article>').join('');
+function pressHTML(a){                               // the recent cuttings, in the language (pressText)
+  return (a.press||[]).map(r=>{
+    const w=pressText(r);
+    return '<article class="press '+r.type+'"><header>'+esc(pressOutlet(r.type))+'</header><small>'+esc(pressByline(r))+'</small><strong>'+esc(w.title)+'</strong><b>'+esc(w.score)+'</b><div>'+esc(w.copy)+'</div><small>'+esc(w.stats)+'</small></article>';
+  }).join('');
 }
