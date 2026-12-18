@@ -52,7 +52,7 @@ const SOUTH_AFRICA_TOP = ['South Africa League 1','League 1'];   // its four sid
 /* The parts of the build, for measuring each alone (the full build has them all): data rewrites the teams' abilities, removes their
    last-season places and records, and empties the bundled rankings and club ratings; feeds turns the results and
    rankings requests off and takes the labels that showed a place or a ranking date; names swaps the names above. testers opens everything the Full Game has
-   (never Super Fan's import) without writing a purchase to the save, so a later release build locks again. */
+   (never Add Your Team, while STORE_IMPORT is false) without writing a purchase to the save, so a later release build locks again. */
 export function standalone({ data = true, feeds = true, names = true, testers = false } = {}) {
   let js=fs.readFileSync(path.join(root,'game.js'),'utf8');
   function change(pattern,value) {
@@ -106,7 +106,7 @@ export function standalone({ data = true, feeds = true, names = true, testers = 
       js=js.replaceAll("'"+was+"'","'"+now+"'");
     }
   }
-  if (testers) change(/  return f !== 'import' && storeBought\.includes\(STORE_FULL\);/,"  return f !== 'import';   // testers' build: the Full Game is open");
+  if (testers) change(/  return storeAnyFan\(\) \|\| storeBought\.includes\(STORE_FULL\);/,"  return true;   // testers' build: the Full Game is open");
   new vm.Script(js);
   return js;
 }

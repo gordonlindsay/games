@@ -21751,7 +21751,7 @@ function storeRefresh(granted) {
 /* ---------- the card: Unlock (from a locked control) or Grown-Ups (from the home) ---------- */
 function storeOpen(o) {
   const act = typeof document !== 'undefined' ? document.activeElement : null;
-  storeUi = { mode:o.mode, feature:o.feature || null, then:o.then || null, busy:false, msg:o.msg || '', token:storeUi.token + 1, back:act || null };
+  storeUi = { mode:o.mode, feature:o.feature || null, then:o.then || null, busy:false, msg:o.msg || '', backTo:o.backTo || null, token:storeUi.token + 1, back:act || null };
   if (storeNative() && storeOffers(null).some(x => !storePrices[x.id])) storePricesLoad();   // a price the store has not given yet (offline at start)
   $('m-store').hidden = false;
   storeCardRender();
@@ -21803,7 +21803,7 @@ function storeCardRender() {
   $('st-easy').hidden = !kidsEasy; $('st-links').classList.toggle('four', kidsReset && kidsEasy);   // the two Kids buttons share their row in halves   // Privacy | Support, then Reset Kids Level across the row
   $('st-restore').hidden = !app; $('st-restore').disabled = u.busy;
   $('st-row').classList.toggle('one', !app);
-  $('st-back').textContent = !$('s-teams').hidden ? 'Back to Teams' : $('s-home').hidden && !$('s-career-end').hidden ? 'Back to Career' : !$('s-join').hidden ? 'Back to Players' : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? 'Back to ' + ($('su-title').textContent || 'Setup')
+  $('st-back').textContent = u.backTo ? 'Back to ' + u.backTo : !$('s-teams').hidden ? 'Back to Teams' : !$('s-join').hidden ? 'Back to Players' : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? 'Back to ' + ($('su-title').textContent || 'Setup')
     : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? 'Back to Team' : 'Back to Menu';   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
   const card = $('m-store').querySelector ? $('m-store').querySelector('.card') : null;
   if (card) { card.classList.toggle('solo', !$('st-offers').innerHTML); if (!$('m-store').hidden) careerFit(card); }   // nothing on offer: one column; a long title steps down to fit (careerFit, ui-career.js)
@@ -25059,7 +25059,7 @@ function careerNextTile(cr, next) {                  // what comes next, with th
 /* On from the screen between phases (Continue, or the country at a first call-up): past the free first season it is the Full Game's, so
    the Unlock card opens over the screen, saying the career is saved, and a purchase carries straight on. */
 function careerOn(country) {
-  if (!storeHas('career')) { storeOpen({ mode:'unlock', feature:'career', then:() => careerOn(country), msg:STORE_MSG.season }); return; }
+  if (!storeHas('career')) { storeOpen({ mode:'unlock', feature:'career', then:() => careerOn(country), msg:STORE_MSG.season, backTo:'Career' }); return; }
   careerAdvance(country); careerOpen();
 }
 function renderCareerEnd() {

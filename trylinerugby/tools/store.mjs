@@ -287,7 +287,7 @@ for (const where of ['the app', 'the free web']) {
   ok($('m-store').hidden && !$('s-career-end').hidden && !!C.outcome(C.get()) && S.seasonFree(), `${where}: the season's last screen, his place in the table, is free too`);
   X.save(); const was = JSON.stringify(C.get());
   $('ce-go').click();
-  ok(!$('m-store').hidden && S.ui().feature === 'career' && $('st-title').textContent === 'Career' && $('st-msg').textContent === 'Your career is saved.' && !$('st-msg').hidden && $('st-back').textContent === 'Back to Career', `${where}: Continue opens the Unlock card over it, saying the career is saved`);
+  ok(!$('m-store').hidden && S.ui().feature === 'career' && $('st-title').textContent === 'Career' && $('st-msg').textContent === 'Your career is saved.' && !$('st-msg').hidden && $('st-back').textContent === 'Back to Career', `${where}: Continue opens the Unlock card over it, saying the career is saved (${$('st-title').textContent} · ${$('st-msg').textContent} · ${$('st-back').textContent})`);
   ok(JSON.stringify(C.get()) === was && JSON.stringify(saved().career) === was, `${where}: and nothing in the career has moved`);
   S.close();
   ok(!$('s-career-end').hidden && JSON.stringify(C.get()) === was, `${where}: Back to Career is back on that screen`);
