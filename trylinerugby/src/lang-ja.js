@@ -1975,7 +1975,7 @@ LANG_WORDS.ja = {
   "County Rugby##the county paper’s masthead":"カウンティ ラグビー",
   "{0} takes the armband":"{0}、キャプテン就任",
   "{0} have picked a new captain. {1} accepted the role after earning the squad’s trust.":"{0}が新しいキャプテンを決めました。チームの信頼を得た{1}が、その役を引き受けました。",
-  "{0} lift the trophy":"{0}、トロフィーを掲げる",
+  "{0} lift the trophy":"{0}、優勝",
   "{0} ends the competition with a winner’s medal. A day to remember for {1}.":"{0}が優勝メダルを手に大会を終えました。{1}にとって、忘れられない一日です。",
   "{0} makes the {1} squad":"{0}、{1}代表に選出",
   "“Getting picked is the first step. Now I want to see how {0} handles the jump from {1} to international rugby.”":"「選ばれるのは最初の一歩です。{1}から国際舞台へ、{0}がこの大きな変化にどう向き合うのか見てみたいですね」",
