@@ -2299,7 +2299,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
  #hp-settings .seg button,#hp-settings .lbl{font-size:13px}
  #home-main .bx{gap:9px;padding:8px}
  #home-main .bx svg{width:23px}
- #s-teams.simple .pk-side{padding:4px 7px}
+ #s-teams.simple .pk-side{padding:4px 9px}   /* 9px, not 7: the card's chevrons' 44px targets reach past the card into this padding, and at 667x375 7px ran them 2px off the screen and onto each other at the V */
  #s-teams.simple .pk-head{padding-bottom:0}
  #s-teams.simple .pk-who,#s-teams.simple .pk-group.btn{font-size:14px}
  #s-teams.simple .pk-pick{gap:17px}

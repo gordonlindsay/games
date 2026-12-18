@@ -1467,6 +1467,7 @@ function pickFit() {
   const go = $('t-go'), back = $('t-back'), foot = go.parentNode;
   let short = false; try { short = matchMedia('(max-height:440px)').matches; } catch (e) { /* none */ }
   if (pickMode!=='quick' && foot && foot.insertBefore && (back.nextElementSibling === go) !== short) foot.insertBefore(short ? back : go, short ? go : back);   // the order on screen is the order for Tab
+  else if (pickMode === 'quick' && foot && foot.insertBefore && foot.firstElementChild !== back) foot.insertBefore(back, foot.firstElementChild);   // Quick Match: Back | Compare stats | Kick off, as the page has them, whatever a one-side screen moved before it
   go.style.fontSize = '';
   for (let px = parseFloat(getComputedStyle(go).fontSize) || 22; go.scrollWidth > go.clientWidth + 0.5 && px > 14; ) { px -= 1; go.style.fontSize = px + 'px'; }   // Pick Wolverhampton on one line
   const groups = [...scr.querySelectorAll('.btn.pk-group')];
