@@ -881,6 +881,10 @@ D.view(844, 390);
     globalThis.__ctxSpy = (k, a) => { const t = k + '(' + a.map(v => (v && typeof v === 'object' ? 'o' : String(v))).join(',') + ')'; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); };
     try { for (let i = 0; i < 400; i++) { bot(0); T.update(STEP); D.render(STEP); } } finally { globalThis.__ctxSpy = null; }
     D.exitMatch(); C.set(null); return h >>> 0; };
+  // one run first, not compared: the turf is baked once per weather (turfImage, src/conditions.js), so the first of the pair rebaked it
+  // (one createImageData more) whenever the match before this block left other weather or contact marks, as it does with Tonga and Samoa
+  // (NAT_MORE) in the draws. Both compared runs then start on the same baked turf, and are still compared call for call
+  topLog({ skin:0, hair:0, style:0, b:0.92 });
   ok(topLog({ skin:0, hair:0, style:0, b:0.92 }) === topLog({ skin:5, hair:5, style:11, b:1.12 }), 'Top draws the same match the same whatever his look');
   S.cam = 0; D.setMode('menu');
 }
