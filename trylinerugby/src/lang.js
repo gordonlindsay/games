@@ -69,10 +69,12 @@ const UNIONS = [
   { id:'AUS', name:'Australia', lang:'en' },
   { id:'RSA', name:'South Africa', lang:'en' },
   { id:'FIJ', name:'Fiji', lang:'en' },
+  { id:'TGA', name:'Tonga', lang:'en' },
+  { id:'SAM', name:'Samoa', lang:'en' },
   { id:'CDN', name:'Canada', lang:'en' },
   { id:'USA', name:'USA', lang:'en', mph:true },
 ];
-const UNION_REGION = { GB:'ENG', IE:'IRE', NZ:'NZL', AU:'AUS', ZA:'RSA', FJ:'FIJ', CA:'CDN', US:'USA', FR:'FRA', IT:'ITA', ES:'ESP', AR:'ARG', JP:'JPN' };
+const UNION_REGION = { GB:'ENG', IE:'IRE', NZ:'NZL', AU:'AUS', ZA:'RSA', FJ:'FIJ', TO:'TGA', WS:'SAM', CA:'CDN', US:'USA', FR:'FRA', IT:'ITA', ES:'ESP', AR:'ARG', JP:'JPN' };   // Tonga and Samoa: their own nations' rows (NAT_MORE, src/data.js), taken out with them
 const UNION_OF_LANG = { en:'ENG', fr:'FRA', it:'ITA', es:'ESP', ja:'JPN' };
 let unionId = 'ENG';
 const unionOf = id => UNIONS.find(u => u.id === id) || null;

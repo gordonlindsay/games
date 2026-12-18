@@ -1407,6 +1407,8 @@ LANG_WORDS.fr = {
   "Fiji":"Fidji",
   "Canada":"Canada",
   "USA":"États-Unis",
+  "Tonga":"Tonga",
+  "Samoa":"Samoa",
   // build 11: matchday, replays, commentary, achievements, career paths and dilemmas, scrapbook, half-time review
   "Wrong changing room":"Pilier ou ailier ?",
   "Score a hat-trick as a prop in Career":"Marque un triplé au poste de pilier en mode Carrière",

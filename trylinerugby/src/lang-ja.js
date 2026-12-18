@@ -1407,6 +1407,8 @@ LANG_WORDS.ja = {
   "Fiji":"フィジー",
   "Canada":"カナダ",
   "USA":"アメリカ",
+  "Tonga":"トンガ",
+  "Samoa":"サモア",
   // build 11: matchday, replays, commentary, achievements, career paths and dilemmas, scrapbook, half-time review
   "Wrong changing room":"ロッカー室まちがえた？",
   "Score a hat-trick as a prop in Career":"キャリアでプロップとしてハットトリックを決める",

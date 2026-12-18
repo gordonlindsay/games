@@ -28,7 +28,27 @@ const NATIONS = [   // append only: championships saved before clubs existed ind
   { id:'JPN', name:'Japan',        kit:'#c8102e', trim:'#f2efe6', hoops:true, alt:'#1b2747', altTrim:'#c8102e', pace:5, power:3, handling:4, kicking:3, stamina:3 },
   { id:'CDN', name:'Canada',       kit:'#d52b1e', trim:'#f2efe6', alt:'#f2efe6', altTrim:'#d52b1e', pace:4, power:5, handling:4, kicking:4, stamina:5 },   // women's twelve only: CAN is Canberra's
   { id:'USA', name:'USA',          kit:'#1b2747', trim:'#c8102e', alt:'#f2efe6', altTrim:'#1b2747', pace:5, power:5, handling:3, kicking:3, stamina:4 },   // women's twelve only
-];   // the six first, then the rest of the world, then the women's two; a nation's code never matches a club's (RSA, not a South African city's)
+  { id:'TGA', name:'Tonga',        kit:'#b5121b', trim:'#f2efe6', alt:'#f2efe6', altTrim:'#b5121b', pace:4, power:5, handling:4, kicking:2, stamina:3, more:'south', rivals:['NZL','AUS','FIJ','JPN','SAM'] },   // beyond the twelve (NAT_MORE): men's only
+  { id:'SAM', name:'Samoa',        kit:'#3a5bc9', trim:'#f2efe6', alt:'#f2efe6', altTrim:'#2c47ae', pace:4, power:5, handling:4, kicking:2, stamina:3, more:'south', rivals:['NZL','AUS','FIJ','JPN','TGA'] },   // beyond the twelve (NAT_MORE): men's only; World Rugby's code (WSM is Weston-super-Mare's)
+];   // the six first, then the rest of the world, then the women's two, then the sides beyond the twelve; a nation's code never matches a club's (RSA, not a South African city's)
+/* Nations beyond the twelve (the owner, 2026-12-18: Tonga and Samoa). A row with more (its hemisphere) is a men's side played beside each
+   category's twelve and never inside it: natList, NAT_MEN, NAT_WOMEN and SIX_NATIONS are as they were, so no existing six, draw or pick
+   moves. Each plays its own six, rivals (its five, by preference) and itself in table order (natGroup): Tonga and Samoa a Pacific six
+   with New Zealand, Australia, Fiji and Japan. Each takes the twelfth place in a World Cup, as any side not on the list does (cupNew). A
+   career's call-up by residence stays a pick of the twelve (careerCallUps); a player under Tonga's or Samoa's union is called up by his
+   own. Rated 18 (78), level with Fiji and Japan, so every nation stays above every club. NAT_MORE='{"on":false}' (tools/harness.mjs) is
+   build 12's fourteen nations exactly, every row with more taken out as the game loads (and its union with it); drop:['SAM'] takes one
+   out alone. gone keeps what was taken out, for the tools. */
+const NAT_MORE = { on:true, drop:[], gone:[] };
+// NAT_MORE_TUNE
+for (let i = NATIONS.length - 1; i >= 0; i--) {
+  const t = NATIONS[i];
+  if (!t.more || (NAT_MORE.on && !NAT_MORE.drop.includes(t.id))) continue;
+  NATIONS.splice(i, 1); NAT_MORE.gone.unshift(t);
+  const u = UNIONS.findIndex(x => x.id === t.id); if (u >= 0) UNIONS.splice(u, 1);
+  for (const r of Object.keys(UNION_REGION)) if (UNION_REGION[r] === t.id) delete UNION_REGION[r];
+  delete UNION_ADVICE[t.id];
+}
 /* Local clubs: kit colours are the clubs' own. Each club's league line (league, place, w, d, l, pf, pa) is its last season's, real figures from
    PR #14's lists, read from the list and never saved (cleanSide and cleanTeam keep none of it). Its rating comes from that season (CLUB_RATED, src/ratings.js);
    the abilities written here are only how it plays. Quins has no line here: it is rated level with Farnham, as written here. Append only, never reorder. */
@@ -245,6 +265,7 @@ const ALL_TEAMS = [...new Set(POOLS.flat())];   // every side once: Guildfordian
    (LEAGUE_SHORT) where they all share one, else LIST_GROUP's name, else Clubs. Views only: the lists, their keys and every save are as
    they were, and a side picked from a group still plays its whole list (Dublin in the URC). */
 const NATION_HEMI = { IRE:'north', FRA:'north', ENG:'north', SCO:'north', WAL:'north', ITA:'north', JPN:'north', CDN:'north', USA:'north', RSA:'south', NZL:'south', AUS:'south', ARG:'south', FIJ:'south' };
+for (const t of NATIONS) if (t.more) NATION_HEMI[t.id] = t.more;   // the sides beyond the twelve (NAT_MORE): Tonga and Samoa in the South
 const LIST_HOME = { eng:'ENG', en2:'ENG', fra:'FRA', sco:'SCO', rsa:'RSA', aus:'AUS', nzl:'NZL', jpn:'JPN', sur:'ENG', cty:'ENG' };
 const URC_HOME = { DUB:'IRE', LIM:'IRE', BEL:'IRE', GAL:'IRE', EDI:'SCO', GLA:'SCO', CDF:'WAL', SWA:'WAL', LLA:'WAL', NPT:'WAL', TRE:'ITA', PRM:'ITA' };
 const LIST_LOCAL = ['sur', 'cty'];
@@ -279,13 +300,33 @@ function natList(cat) {                  // 'men', 'women' or 'minis' (men's rat
     : NAT_MEN.map(id => catSide(by(id), c));
   return NAT_LISTS[c];
 }
-const isNation = t => !!t && !t.custom && NATIONS.some(n => n.id === t.id);
-/* A side for the category: a nation is the category's own (null for one its list does not have: Canada or the USA on Men or Minis),
-   anything else catSide's. */
-function catTeam(t, cat) { return isNation(t) ? natList(cat).find(n => n.id === t.id) || null : catSide(t, cat); }
+/* The sides a category plays beyond its twelve (NAT_MORE): the rows with more, on Men the NATIONS objects themselves, on Minis named for
+   it; none on Women (they have men's ratings only). Built once, as natList's. natPlays: the twelve, then these, in that order. */
+const NAT_MORE_LISTS = {};
+function natMore(cat) {
+  const c = cat === 'women' || cat === 'minis' ? cat : 'men';
+  if (!NAT_MORE_LISTS[c]) NAT_MORE_LISTS[c] = c === 'women' ? [] : NATIONS.filter(t => t.more).map(t => catSide(t, c));
+  return NAT_MORE_LISTS[c];
+}
+const natPlays = cat => [...natList(cat), ...natMore(cat)];   // a new array each time, of the same objects
+const isNation = t => !!t && !t.custom && !String(t.key || '').startsWith('lg-') && NATIONS.some(n => n.id === t.id);   // never a My League side, whatever its code
+/* A side for the category: a nation is the category's own (null for one its list does not have: Canada or the USA on Men or Minis,
+   Tonga and Samoa on Women), anything else catSide's. */
+function catTeam(t, cat) { return isNation(t) ? natPlays(cat).find(n => n.id === t.id) || null : catSide(t, cat); }
 /* A nation's championship, and Career's International stage: the Six Nations, or the other six of its category's twelve, by who is
-   in it, never by position, so the Triple Crown is there to win on every list. */
-function natGroup(id, cat) { const six = SIX_NATIONS.includes(id); return natList(cat).filter(t => SIX_NATIONS.includes(t.id) === six); }
+   in it, never by position, so the Triple Crown is there to win on every list. A side beyond the twelve (NAT_MORE) plays its own six: its
+   rivals and itself, in table order; a rival not in the game (NAT_MORE.drop) is made up from the other six, the lowest in the table first
+   (Tonga alone: Argentina for Samoa). [] for a category without it (Women). */
+function natGroup(id, cat) {
+  const row = NATIONS.find(t => t.id === id);
+  if (row && row.more) {
+    const all = natPlays(cat); if (!all.some(t => t.id === id)) return [];
+    const six = new Set([id, ...row.rivals.filter(r => all.some(t => t.id === r))]);
+    for (const t of natList(cat).filter(n => !SIX_NATIONS.includes(n.id)).reverse()) if (six.size < 6) six.add(t.id);
+    return all.filter(t => six.has(t.id));
+  }
+  const six = SIX_NATIONS.includes(id); return natList(cat).filter(t => SIX_NATIONS.includes(t.id) === six);
+}
 /* The name a list shows: the side's own, without its category's word, as the club cards show it (England Women is England). */
 const listName = t => { const c = TEAM_CATS.find(x => x.id === t.cat), n = String(t.name), b = c && c.tag && n.endsWith(c.tag) ? n.slice(0, -c.tag.length) : n; return t.legend ? b.replace(t.nation, () => T_(t.nation)) : isNation(t) || (t.id === 'HNS' && !t.custom) ? T_(b) : b; };
 /* Who plays on a side, for the drawing (looks.js, and the Blender players in render-art.js): 0 men's, 1 women's, 'mixed'. Men | Women |

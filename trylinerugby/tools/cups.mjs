@@ -4,7 +4,7 @@
 // cup's knockouts. node tools/cups.mjs   Exits 1 on any failure.
 // GAME=/path/to/index.html CUPS_PRINT=1 node tools/cups.mjs prints section 0's fingerprint for that build and stops: how BASE was pinned.
 process.env.SEED ??= '41';
-const { T, reseed, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace } = await import('./harness.mjs');
+const { T, reseed, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace, MORE_ON } = await import('./harness.mjs');
 const fs = await import('node:fs');
 const { resultsServe } = await import('./results-serve.mjs');
 const X = T.teams, D = T.debug, $ = id => document.getElementById(id);
@@ -470,7 +470,11 @@ const listKey = t => X.TEAM_LISTS.find(l => l.tier === 1 && l.teams.some(s => s.
   ok(!PK.one() && pv().ladder.length > 20, 'Quick Match keeps the whole ladder');
   H.champPick('world');
   ok($('t-title').textContent === 'Pick Your Nation' && pv().ladder.length === 1 && pv().group.fixed && !pv().group.teams.some(t => t.act) && !/data-act="sheet"/.test($('t-side0').innerHTML), 'World Cup: Pick Your Nation, a fixed list, no ladder, no Create Team or Add Your Team');
-  ok(pv().group.teams.length === 12 && pv().group.teams.some(t => t.id === 'RSA'), 'the twelve nations');
+  ok(pv().group.teams.length === (MORE_ON ? 14 : 12) && pv().group.teams.some(t => t.id === 'RSA') && pv().group.teams.slice(12).map(t => t.id).join() === (MORE_ON ? 'TGA,SAM' : ''), 'the twelve nations' + (MORE_ON ? ', then Tonga and Samoa (NAT_MORE)' : ''));
+  if (MORE_ON) for (const id of ['TGA', 'SAM']) {   // either takes the twelfth place, Japan's, as any side not on the list does (cupNew); the eleven above as ever
+    const t = X.NATIONS.find(n => n.id === id), w = K.cupNew('world', { user:t, cat:'men' });
+    ok(w && w.user === 11 && w.teams[11].id === id && w.teams.length === 12 && !w.teams.some(o => o.id === 'JPN') && w.teams.slice(0, 11).map(o => o.id).join() === X.natList('men').slice(0, 11).map(o => o.id).join() && w.pools.flat().includes(11), `${t.name}'s World Cup: ${t.name} in the twelfth place, Japan's, in the bottom band`);
+  }
   D.settings().cat = 'women'; D.renderTeams();
   ok(pv().group.teams.some(t => t.id === 'CDN') && !pv().group.teams.some(t => t.id === 'ARG'), 'the women\'s twelve on Women');
   D.pickTeam(nat('CDN', 'women'));

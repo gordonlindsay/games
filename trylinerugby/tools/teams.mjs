@@ -4,7 +4,7 @@ import { readGameSource, unwrapped } from './source.mjs';
 // Exits 1 on any failure.
 // node tools/teams.mjs
 import fs from 'fs';
-import { T, RERATE } from './harness.mjs';
+import { T, RERATE, MORE_ON } from './harness.mjs';
 const RR = RERATE;   // the owner's rerating (LOCAL, 14 Nov 2026: Regional 1 and every level under it a step down, src/ratings.js): the Local and Counties values below in that world, 1.6's without it
 
 const X = T.teams, STEP = T.STEP;
@@ -23,7 +23,7 @@ const SUR = X.TEAM_LISTS.find(l => l.key === 'sur').teams, COUNTY_LISTS = X.TEAM
   ok(new Set(ids).size === ids.length, `every team code is unique (${ids.join(' ')})`);
   ok(X.NATIONS.map(t => t.id).slice(0, 6).join() === 'ENG,FRA,IRE,ITA,SCO,WAL', 'the six nations keep their order, which saved championships index into');
   // re-pinned at the official tables: Canada (CDN: CAN is Canberra's) and the USA appended for the women's twelve
-  ok(X.NATIONS.map(t => t.id).join() === 'ENG,FRA,IRE,ITA,SCO,WAL,NZL,RSA,AUS,ARG,FIJ,JPN,CDN,USA', 'then New Zealand, South Africa, Australia, Argentina, Fiji and Japan, then Canada and the USA: fourteen');
+  ok(X.NATIONS.map(t => t.id).join() === 'ENG,FRA,IRE,ITA,SCO,WAL,NZL,RSA,AUS,ARG,FIJ,JPN,CDN,USA' + (MORE_ON ? ',TGA,SAM' : ''), 'then New Zealand, South Africa, Australia, Argentina, Fiji and Japan, then Canada and the USA: fourteen' + (MORE_ON ? '; then Tonga and Samoa, beyond the twelve (NAT_MORE): sixteen' : ''));
   ok(X.CLUBS[0].id === 'FAR', 'Farnham comes first in Local');
   ok(X.CLUBS.length >= 6, `Local has enough clubs for a championship (${X.CLUBS.length})`);
   ok(X.POOLS.length === 12 + COUNTY_LISTS.length && COUNTY_LISTS.length === 27 && X.POOLS.every((p, i) => p === X.TEAM_LISTS[i].teams), 'POOLS is every built-in list, in the team screen\'s order');   // re-pinned for PR #14's England 2 and Counties: 12 lists; for the county clubs (LOCAL): and 27 counties
@@ -540,7 +540,7 @@ function settle(pick) {
   ok(L.slice(0, 12).map(l => l.name).join() === 'International,England,England 2,France,United Rugby Championship,Scotland,South Africa,Australia,New Zealand,Japan,Surrey,Counties' && L.slice(12).every(l => l.name === T.local.LOCAL_DATA.counties.find(c => c.key === l.key).label) && L.find(l => l.key === 'cel').name === 'United Rugby Championship' && L.find(l => l.key === 'cel').teams === X.CELTIC, 'each list is named by its country or county, never a competition, bar the United Rugby Championship (the owner\'s exception, 9 Nov), still keyed cel');
   ok(L.every(l => l.teams.length >= 6), `every list offers at least six sides (${L.map(l => l.key + ' ' + l.teams.length).join(', ')})`);
   // re-pinned at the official tables: NATIONS is fourteen (Canada and the USA appended); each category's International is twelve
-  ok([X.NATIONS, X.ENGLAND, X.ENGLAND_TWO, X.FRANCE, X.CELTIC, X.SCOTLAND, X.SOUTH_AFRICA, X.AUSTRALIA, X.NEW_ZEALAND, X.JAPAN, X.CLUBS, X.COUNTIES].map(l => l.length).join() === '14,10,13,14,12,10,7,6,6,7,12,7' && ['men', 'women', 'minis'].every(c => X.natList(c).length === 12), 'International 12 a category (14 nations in all), England 10, England 2 13, France 14, the United Rugby Championship 12, Scotland 10, South Africa 7, Australia 6, New Zealand 6, Japan 7, Surrey 12, Counties 7');
+  ok([X.NATIONS, X.ENGLAND, X.ENGLAND_TWO, X.FRANCE, X.CELTIC, X.SCOTLAND, X.SOUTH_AFRICA, X.AUSTRALIA, X.NEW_ZEALAND, X.JAPAN, X.CLUBS, X.COUNTIES].map(l => l.length).join() === (MORE_ON ? '16' : '14') + ',10,13,14,12,10,7,6,6,7,12,7' && ['men', 'women', 'minis'].every(c => X.natList(c).length === 12), 'International 12 a category (' + (MORE_ON ? '16 nations in all, Tonga and Samoa beyond the twelve' : '14 nations in all') + '), England 10, England 2 13, France 14, the United Rugby Championship 12, Scotland 10, South Africa 7, Australia 6, New Zealand 6, Japan 7, Surrey 12, Counties 7');
   ok(X.ENGLAND.map(t => t.name).join() === 'Bath,Bristol,Exeter,Gloucester,Leicester,Newcastle,Northampton,Sale,London North,London West', 'England by city');
   ok(X.CELTIC.map(t => t.name).join() === 'Dublin,Limerick,Belfast,Galway,Edinburgh,Glasgow,Cardiff,Swansea,Llanelli,Newport,Treviso,Parma', 'Ireland, Scotland, Wales and Italy by city');
   ok(X.NEW_ZEALAND.map(t => t.name).join() === 'Auckland,Hamilton,Wellington,Christchurch,Dunedin,Taranaki', 'New Zealand by city, and Taranaki');
@@ -644,15 +644,16 @@ function settle(pick) {
   ok(pv(0).group.name === 'Clubs' && ids(pv(0).group.teams) === ids(X.JAPAN) && PK.where(pv(0).group) === 'Northern Hemisphere · Japan', 'a list shows its own sides (Japan\'s clubs, in the Northern Hemisphere)');
   at(0, 'sco');
   ok(pv(0).group.name === 'Premiership' && ids(pv(0).group.teams) === ids(X.SCOTLAND) && ids(grp(0, 'cel.sco').teams) === 'EDI,GLA' && grp(0, 'cel.sco').name === 'URC', 'Scotland\'s Premiership shows its clubs; the pro sides stay in the URC, Scotland\'s two (Edinburgh, Glasgow)');
-  const nats = cat => pv(0).ladder.filter(g => g.key.startsWith('nat.')).map(g => g.teams[0]), byTable = (l, cat) => { const o = X.natList(cat).map(t => t.id); return l.every((t, i) => i === 0 || o.indexOf(t.id) > o.indexOf(l[i - 1].id) || PK.HEMI[t.id] !== PK.HEMI[l[i - 1].id]); };
+  const nats = cat => pv(0).ladder.filter(g => g.key.startsWith('nat.')).map(g => g.teams[0]), byTable = (l, cat) => { const o = X.natPlays(cat).map(t => t.id);   // the twelve, then Tonga and Samoa (NAT_MORE)
+    return l.every((t, i) => i === 0 || o.indexOf(t.id) > o.indexOf(l[i - 1].id) || PK.HEMI[t.id] !== PK.HEMI[l[i - 1].id]); };
   at(0, 'nat.eng');
-  ok(nats('men').length === 12 && X.natList('men').every(t => nats('men').includes(t)) && byTable(nats('men'), 'men') && !nats('men').some(t => ['CDN', 'USA'].includes(t.id)) && /My Team/.test($('t-side0').innerHTML), 'International: the men\'s twelve, each its own National group, in table order, the Northern Hemisphere then the Southern (Your Team\'s England marked My Team)');
+  ok(nats('men').length === (MORE_ON ? 14 : 12) && X.natList('men').every(t => nats('men').includes(t)) && byTable(nats('men'), 'men') && !nats('men').some(t => ['CDN', 'USA'].includes(t.id)) && nats('men').slice(12).map(t => t.id).join() === (MORE_ON ? 'TGA,SAM' : '') && /My Team/.test($('t-side0').innerHTML), 'International: the men\'s twelve, each its own National group, in table order, the Northern Hemisphere then the Southern (Your Team\'s England marked My Team)' + (MORE_ON ? '; Tonga and Samoa last in the Southern (NAT_MORE)' : ''));
   at(0, 'nat.rsa');
   ok(X.poolTeams('int') === X.natList('men') && /aria-label="Overall 93">93</.test($('t-side0').innerHTML), 'Men: the nations are natList(\'men\'), South Africa at 93');
   X.catPick('women');
   ok(nats('women').length === 12 && X.natList('women').every(t => nats('women').includes(t)) && byTable(nats('women'), 'women') && !pv(0).ladder.some(g => g.key === 'nat.arg' || g.key === 'nat.jpn') && at(0, 'nat.cdn') && />Canada</.test($('t-side0').innerHTML) && !/ Women</.test($('t-side0').innerHTML), 'Women: the women\'s twelve in table order, Canada and the USA in, each by the nation\'s name as the clubs are');
   X.catPick('minis');
-  ok(nats('minis').length === 12 && nats('minis').every((t, i) => t.id === nats('men')[i] ? true : X.natList('minis').includes(t)) && !pv(0).ladder.some(g => g.key === 'nat.cdn'), 'Minis: the men\'s twelve');
+  ok(nats('minis').length === (MORE_ON ? 14 : 12) && nats('minis').every((t, i) => t.id === nats('men')[i] ? true : X.natList('minis').includes(t) || X.natMore('minis').includes(t)) && nats('minis').map(t => t.id).join() === nats('men').map(t => t.id).join() && !pv(0).ladder.some(g => g.key === 'nat.cdn'), 'Minis: the men\'s twelve' + (MORE_ON ? ', then Tonga and Samoa' : ''));
   X.catPick('men');
   at(0, 'jpn'); PK.step(0, 2); const still = pv(0).team; D.renderTeams();
   ok(pv(0).team === still && pv(0).group.key === 'jpn', 'a side keeps its group and its team when the screen is drawn again');
@@ -686,6 +687,23 @@ function settle(pick) {
     }
   }
   ok(X.natGroup('NZL', 'women').map(t => t.id).join() === 'NZL,CDN,USA,AUS,RSA,FIJ' && X.natGroup('ENG', 'men').map(t => t.id).join() === 'IRE,FRA,ENG,SCO,WAL,ITA', 'a group keeps its table\'s order');
+  // Tonga and Samoa (NAT_MORE): each plays its own Pacific six, New Zealand, Australia, Fiji, Japan and the other, in table order; neither is in any
+  // nation of the twelve's six (each as above); none on Women; Samoa taken out alone, Tonga's six makes up its fifth from the other six (Argentina)
+  if (MORE_ON) {
+    for (const cat of ['men', 'minis']) for (const id of ['TGA', 'SAM']) {
+      const n = X.natPlays(cat).find(t => t.id === id);
+      X.catPick(cat); D.openTeams('champ', 'int'); D.pickTeam(n);
+      const c = X.champ(), got = sixOf(c.teams), want = 'AUS,FIJ,JPN,NZL,SAM,TGA';
+      ok(n && c.teams[c.user].id === id && got === want && X.natGroup(id, cat).map(t => t.id).join() === 'NZL,AUS,FIJ,JPN,TGA,SAM' && c.teams.every(t => t.name === (X.natPlays(cat).find(o => o.id === t.id) || {}).name), `${cat}: a championship as ${n && n.name} from International is its Pacific six (${got})`);
+      X.setChamp(null);
+    }
+    ok(['men', 'women', 'minis'].every(cat => X.natList(cat).every(n => !X.natGroup(n.id, cat).some(t => t.more))), 'no nation of the twelve has Tonga or Samoa in its six');
+    ok(!X.natMore('women').length && !X.natGroup('TGA', 'women').length && X.catTeam(base('TGA'), 'women') === null && X.catTeam(base('TGA'), 'men') === base('TGA') && X.catTeam(base('SAM'), 'minis').name === 'Samoa Minis', 'Tonga and Samoa: men\'s and Minis only, Tonga itself on Men, Samoa Minis on Minis');
+    const { spawnSync } = await import('node:child_process');
+    const code = `const { T } = await import(${JSON.stringify(new URL('./harness.mjs', import.meta.url).href)}); const X = T.teams; console.log(X.NATIONS.map(t => t.id).join() + ' ' + X.natGroup('TGA', 'men').map(t => t.id).join() + ' ' + T.lang.UNIONS.map(u => u.id).filter(u => u === 'TGA' || u === 'SAM').join());`;
+    const one = (spawnSync(process.execPath, ['--input-type=module', '-e', code], { env:{ ...process.env, NAT_MORE:'{"drop":["SAM"]}' }, encoding:'utf8' }).stdout || '').trim().split('\n').pop();
+    ok(one === 'ENG,FRA,IRE,ITA,SCO,WAL,NZL,RSA,AUS,ARG,FIJ,JPN,CDN,USA,TGA NZL,AUS,ARG,FIJ,JPN,TGA TGA', `NAT_MORE drop Samoa: Tonga alone, its six made up with Argentina, Samoa's union gone too (${one})`);
+  }
   for (const cat of ['men', 'women']) {
     X.catPick(cat); D.openTeams('champ', 'int'); D.pickTeam(X.natList(cat).find(t => t.id === 'ENG'));
     const c = playOut(), hon = X.honours(c, X.standings(c)).filter(h => h[1] === c.user).map(h => h[0]);
@@ -872,7 +890,7 @@ function settle(pick) {
   const own = all.filter(t => !NEW.has(t));   // the county clubs (LOCAL) are rated by localRated, not this table: tools/local.mjs
   ok(own.filter(t => t.league).every(t => t.id in TABLE) && own.filter(t => t.league).length === Object.keys(TABLE).length - 14 && [...NEW].every(t => !(t.id in TABLE) && t.league), 'every side with a league line is rated from it (and with none: Melbourne, Adelaide and Dunedin by their place, Scotland\'s ten by their table\'s order, Quins level with Farnham); the county clubs by their own rule');
   const unrated = own.filter(t => !(t.id in TABLE)).map(t => t.id);
-  ok(unrated.join() === [...X.NATIONS, ...X.NEW_ZEALAND, ...X.JAPAN].filter(t => t.id !== 'DUN').map(t => t.id).sort((a, b) => unrated.indexOf(a) - unrated.indexOf(b)).join() && unrated.length === 14 + 5 + 7, `and only the nations, New Zealand and Japan keep the ratings written in their lists (${unrated.length})`);   // re-pinned at the real order: Scotland and Quins are on the table now
+  ok(unrated.join() === [...X.NATIONS, ...X.NEW_ZEALAND, ...X.JAPAN].filter(t => t.id !== 'DUN').map(t => t.id).sort((a, b) => unrated.indexOf(a) - unrated.indexOf(b)).join() && unrated.length === (MORE_ON ? 16 : 14) + 5 + 7, `and only the nations, New Zealand and Japan keep the ratings written in their lists (${unrated.length})`);   // re-pinned at the real order: Scotland and Quins are on the table now
   ok(X.overallOf(by('BOR')) === 70 && Math.max(...all.filter(t => !X.isNation(t)).map(X.overallOf)) === 75 && Math.min(...X.NATIONS.map(X.overallOf)) === 78 && Math.min(...all.map(X.overallOf)) === (RR ? 40 : 43), 'the ladder: clubs ' + (RR ? 40 : 43) + ' to 75, every nation above (78 and up), and no Bordeaux at 90 (70, by its table)');
   { const tier = l => l.map(t => X.overallOf(t)), lists = { tops:X.NATIONAL.filter(l => l !== X.SCOTLAND && l !== X.ENGLAND_TWO).flat(), e2:X.ENGLAND_TWO, sco:X.SCOTLAND, local:[...X.CLUBS, ...X.COUNTIES] }, r = {};
     for (const [k, l] of Object.entries(lists)) r[k] = [Math.min(...tier(l)), Math.max(...tier(l))];

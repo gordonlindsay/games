@@ -26,11 +26,12 @@ function trophyShapesOn() {
   return true;
 }
 trophyShapesOn();
-/* The team screen for the World Cup (the category's twelve, pick your nation: My Team's country picked for you on the primary) or the
+/* The team screen for the World Cup (the category's twelve and the sides beyond it, NAT_MORE: one of those takes the twelfth place, cupNew;
+   pick your nation: My Team's country picked for you on the primary) or the
    Home Nations Tour (your side is the Home Nations; the three hosts, the one in turn first and on the primary). null for a league. */
 function cupTeamsView() {
   if (champComp === 'world') {
-    const cat = settings.cat, list = cupTwelve(cat), mine = typeof myNatTeam === 'function' ? myNatTeam(cat) : null, pick = mine && list.find(t => t.id === mine.id);
+    const cat = settings.cat, list = [...cupTwelve(cat), ...cupFree(natMore(cat))], mine = typeof myNatTeam === 'function' ? myNatTeam(cat) : null, pick = mine && list.find(t => t.id === mine.id);
     return { comp:'world', name:T_(CUPS.world.name), title:T_('Pick Your Nation'), list, pick:pick || null, primary:pick ? T_('Play as {0}', sideName(pick)) : '', start:t => cupBegin('world', { user:catTeam(t, cat) || t, cat }) };
   }
   if (champComp !== 'tour') return null;

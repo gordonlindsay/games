@@ -16,7 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resultsServe } from './results-serve.mjs';
 process.env.SEED ??= '41';
-const { T, rndCalls, fireDoc } = await import('./harness.mjs');
+const { T, rndCalls, fireDoc, MORE_ON } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const P = T.picker, D = T.debug, X = T.teams, H = T.home, C = T.career, L = T.locker, S = T.store, $ = id => document.getElementById(id);
 C.UNION.on = false;                                  // the picker's Career pages as before unions (Dublin, Limerick); a career starting at home is tools/career.mjs 15b
@@ -57,6 +57,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
     'Northern Hemisphere · Italy: National 1', 'Northern Hemisphere · Italy: URC 2', 'Northern Hemisphere · Japan: National 1', 'Northern Hemisphere · Japan: Clubs 7',
     'Southern Hemisphere · South Africa: National 1', 'Southern Hemisphere · South Africa: URC 4', 'Southern Hemisphere · South Africa: Currie Cup 3', 'Southern Hemisphere · New Zealand: National 1', 'Southern Hemisphere · New Zealand: Provinces 6',
     'Southern Hemisphere · Australia: National 1', 'Southern Hemisphere · Australia: Clubs 6', 'Southern Hemisphere · Argentina: National 1', 'Southern Hemisphere · Fiji: National 1',
+    ...(MORE_ON ? ['Southern Hemisphere · Tonga: National 1', 'Southern Hemisphere · Samoa: National 1'] : []),   // Tonga and Samoa (NAT_MORE): after the twelve, in the South
     'My Clubs: Made Teams 1', 'My Clubs: My League 1'];
   ok(json(rungs('men', ALL)) === json(MEN), `Men: the Northern Hemisphere in the men's table order (Ireland, France, England, Scotland, Wales, Italy, Japan), then the Southern (South Africa, New Zealand, Australia, Argentina, Fiji), each country's National then its groups, England's Local last, then My Clubs (${rungs('men', ALL).join(' | ')})`);
   const WOMEN = ['Northern Hemisphere · England: National 1', 'Northern Hemisphere · England: Premiership 10', 'Northern Hemisphere · England: Championship 13', ...LOCAL_RUNGS,
@@ -67,7 +68,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   ok(json(rungs('women', ALL)) === json(WOMEN), `Women: the women's twelve in their table's order, Canada and the USA National only, Japan its clubs only (last in the Northern Hemisphere), Argentina not shown (${rungs('women', ALL).join(' | ')})`);
   ok(json(rungs('minis', ALL)) === json(MEN), 'Minis: the men\'s ladder');
   const minis = P.ladder('minis', ALL), women = P.ladder('women', ALL);
-  ok(minis.filter(g => g.key.startsWith('nat.')).every(g => g.teams[0].name.endsWith(' Minis') && g.teams[0] === X.natList('minis').find(n => n.id === g.home)) && women.filter(g => g.key.startsWith('nat.')).every(g => g.teams[0] === X.natList('women').find(n => n.id === g.home)), 'each National group is the category\'s own nation (England Minis, England Women)');
+  ok(minis.filter(g => g.key.startsWith('nat.')).every(g => g.teams[0].name.endsWith(' Minis') && g.teams[0] === X.natPlays('minis').find(n => n.id === g.home)) && women.filter(g => g.key.startsWith('nat.')).every(g => g.teams[0] === X.natList('women').find(n => n.id === g.home)), 'each National group is the category\'s own nation (England Minis, England Women)');
   const g = k => P.ladder('men', ALL).find(x => x.key === k);
   ok(names(g('cel.ire')) === 'Dublin,Limerick,Belfast,Galway' && names(g('cel.sco')) === 'Edinburgh,Glasgow' && names(g('cel.wal')) === 'Cardiff,Swansea,Llanelli,Newport' && names(g('cel.ita')) === 'Treviso,Parma', 'the URC split by country: Dublin, Limerick, Belfast, Galway; Edinburgh, Glasgow; Cardiff, Swansea, Llanelli, Newport; Treviso, Parma');
   ok(names(g('rsa.urc')) === 'Pretoria,Cape Town,Durban,Johannesburg' && names(g('rsa.currie-cup')) === 'Bloemfontein,Kimberley,Mbombela', 'South Africa split by its sides\' league: the URC\'s four, the Currie Cup\'s three');
@@ -77,7 +78,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   ok(P.LEAGUE_SHORT['English Premiership'] === 'Premiership' && P.LEAGUE_SHORT['United Rugby Championship'] === 'URC' && P.LIST_GROUP.sco === 'Premiership' && P.LIST_GROUP.nzl === 'Provinces' && g('aus').name === 'Clubs' && g('jpn').name === 'Clubs', 'group names from the data: the competition every side shares, else the list\'s (Scotland\'s Premiership, New Zealand\'s Provinces), else Clubs (Australia\'s two with no league, Japan)');
   const clubs = new Set(P.ladder('men', ALL).filter(x => x.list && x.list !== 'int' && x.hemi !== 'mine').flatMap(x => x.teams));
   ok(clubs.size === X.ALL_TEAMS.filter(t => !X.isNation(t)).length && X.ALL_TEAMS.filter(t => !X.isNation(t)).every(t => clubs.has(t)), `every built-in club on the ladder (${clubs.size}), Guildfordians once a team (in Surrey and Counties)`);
-  ok(Object.keys(P.HEMI).length === 14 && P.HEMI.JPN === 'north' && P.HEMI.ARG === 'south' && P.HEMI.CDN === 'north', 'each of the fourteen nations has its hemisphere; Japan is in the Northern Hemisphere');
+  ok(Object.keys(P.HEMI).length === (MORE_ON ? 16 : 14) && P.HEMI.JPN === 'north' && P.HEMI.ARG === 'south' && P.HEMI.CDN === 'north' && (!MORE_ON || (P.HEMI.TGA === 'south' && P.HEMI.SAM === 'south')), 'each of the ' + (MORE_ON ? 'sixteen nations (Tonga and Samoa in the South)' : 'fourteen nations') + ' has its hemisphere; Japan is in the Northern Hemisphere');
   ok(P.homeLine(by('TOK'), 'men') === 'Clubs · Japan' && P.homeLine(by('BTH'), 'men') === 'English Premiership' && P.homeLine(X.natList('men')[0], 'men') === 'National · South Africa' && P.homeLine(by('AYR'), 'men') === 'Premiership · Scotland', 'the card\'s league line: the side\'s own league, else its group and country');
   // the Legends, behind the Gold medals, after their nation
   golds(10);
@@ -115,11 +116,11 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   D.openTeams('quick'); P.group(0, -view(0).gi);
   ok(view(0).group.key === 'nat.ire', 'the ladder\'s top: Ireland');
   const seen = [];
-  for (let k = 0; k < 14; k++) { seen.push(view(0).group.key); P.country(0, 1); }
-  ok(json(seen) === json(['nat.ire', 'nat.fra', 'nat.eng', 'nat.sco', 'nat.wal', 'nat.ita', 'nat.jpn', 'nat.rsa', 'nat.nzl', 'nat.aus', 'nat.arg', 'nat.fij', 'mine.made', 'nat.ire']), `a country at a time: each country's first group, My Clubs as one, round again (${seen.join(' ')})`);
+  for (let k = 0; k < (MORE_ON ? 16 : 14); k++) { seen.push(view(0).group.key); P.country(0, 1); }
+  ok(json(seen) === json(['nat.ire', 'nat.fra', 'nat.eng', 'nat.sco', 'nat.wal', 'nat.ita', 'nat.jpn', 'nat.rsa', 'nat.nzl', 'nat.aus', 'nat.arg', 'nat.fij', ...(MORE_ON ? ['nat.tga', 'nat.sam'] : []), 'mine.made', 'nat.ire']), `a country at a time: each country's first group, My Clubs as one, round again (${seen.join(' ')})`);
   P.group(0, -view(0).gi); P.country(0, -1);
   ok(view(0).group.key === 'mine.made', 'back a country from the top: My Clubs, at the foot (it wraps)');
-  P.country(0, -1); ok(view(0).group.key === 'nat.fij', 'and back again: Fiji');
+  P.country(0, -1); ok(view(0).group.key === (MORE_ON ? 'nat.sam' : 'nat.fij'), 'and back again: ' + (MORE_ON ? 'Samoa' : 'Fiji'));
   P.group(0, view(0).ladder.findIndex(g => g.key === 'en2') - view(0).gi); P.country(0, -1);
   ok(view(0).group.key === 'nat.fra', 'back a country from inside one (England\'s Championship): France');
   P.group(0, view(0).ladder.findIndex(g => g.key === 'en2') - view(0).gi); P.country(0, 1);
@@ -160,7 +161,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
     const r = P.ladderOf(1, t);
     if (r.some(x => x.teams.some(o => !o.act && (o.key || o.id) === (t.key || t.id)))) bad++;
   }
-  ok(bad === 0 && total === X.natList('men').length + X.ALL_TEAMS.filter(t => !X.isNation(t)).length, `the Opponent never shows Your Team's side, for each of the ${total} Your Team can show (LOCAL: each club in one group, Counties' in Surrey's, Aldershot in Hampshire's)`);
+  ok(bad === 0 && total === X.natPlays('men').length + X.ALL_TEAMS.filter(t => !X.isNation(t)).length, `the Opponent never shows Your Team's side, for each of the ${total} Your Team can show (LOCAL: each club in one group, Counties' in Surrey's, Aldershot in Hampshire's)`);
   // rivals first, only the order changing
   const rival = (id, first) => { fresh(); D.openTeams('quick'); P.group(0, view(0).ladder.findIndex(g => g.teams.some(t => t.id === id)) - view(0).gi); while (shown(0).id !== id) P.step(0, 1); return shown(1).id === first; };
   ok(rival('HAS', 'EFF') && rival('BTH', 'BRS') && rival('KIN', 'EFF') && rival('EFF', 'KIN'), 'each opens on its own league\'s first rival: Haslemere and Kingston on Effingham (Counties 3 Surrey, in Surrey\'s list with LOCAL), Effingham on Kingston, Bath on Bristol');
@@ -293,7 +294,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   P.group(0, view(0).ladder.findIndex(g => g.key === 'nat.fra') - view(0).gi); P.go();
   ok(st.myNat === 'FRA' && P.primary() === 'Done', 'the country picked: kept, Done');
   fresh(); D.openTeams('champ', 'world');
-  ok(view(0).ladder.length === 1 && view(0).group.fixed && view(0).group.teams.length === 12 && shown(0).id === 'ENG' && P.primary() === 'Play as England', 'the World Cup: its twelve, a fixed list, My Team\'s country on show: Play as England');
+  ok(view(0).ladder.length === 1 && view(0).group.fixed && view(0).group.teams.length === (MORE_ON ? 14 : 12) && shown(0).id === 'ENG' && P.primary() === 'Play as England', 'the World Cup: its twelve' + (MORE_ON ? ' and Tonga and Samoa' : '') + ', a fixed list, My Team\'s country on show: Play as England');
   const g0 = view(0).gi; P.group(0, 1); P.country(0, 1);
   ok(view(0).gi === g0 && !P.panel(0).includes('data-act="sheet"'), 'no ladder: Up, Down and a country do nothing, and no sheet');
   const i0 = view(0).i; P.step(0, 1); ok(view(0).i === (i0 + 1) % 12, 'Left and Right through the twelve');
@@ -429,7 +430,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   ok(heads() === 'Area | Country | League | Surrey' && marks() === 'Northern Hemisphere > England > Surrey > Farnham', `Area, Country, League and Teams headed by its group, the side's own path marked: ${marks()} (${heads()})`);
   ok(json(col(0).rows.map(n => n.name)) === json(['Northern Hemisphere', 'Southern Hemisphere', 'My Clubs', 'Favourites', 'Recent']) && json(col(1).rows.map(n => n.name)) === json(['Ireland', 'France', 'England', 'Scotland', 'Wales', 'Italy', 'Japan']) && json(col(2).rows.map(n => n.name)) === json(['National', 'Premiership', 'Championship', 'Surrey', ...COUNTY_LISTS.map(l => l.name)]), 'the areas, the Northern Hemisphere\'s countries in ladder order, England\'s leagues: National, Premiership, Championship, Surrey, then every other county A to Z (LOCAL)');
   const box = () => $('fl-cols').innerHTML;
-  ok(/aria-current="true"[^>]*aria-label="Northern Hemisphere, 7 Countries"><b>Northern Hemi<span class="hx">sphere<\/span><\/b><span class="fl-n" aria-hidden="true">7<\/span>/.test(box()) && /aria-label="Southern Hemisphere, 5 Countries"><b>Southern Hemi<span class="hx">sphere<\/span><\/b>/.test(box()) && new RegExp(`aria-label="England, ${4 + COUNTY_LISTS.length} Leagues"`).test(box()) && new RegExp(`aria-label="Surrey, ${SUR.length - 1} Teams"`).test(box()) && /aria-label="My Clubs, 2 Leagues"><b>My Clubs<\/b>/.test(box()) && /aria-label="Favourites, 2 Teams"/.test(box()), `each row its count (Northern Hemisphere 7, England ${4 + COUNTY_LISTS.length}, Surrey ${SUR.length - 1}, My Clubs 2, Favourites 2), read out with what it counts, the full name; a hemisphere drawn as Northern Hemi with its end apart, for the narrow column (styles.css)`);
+  ok(/aria-current="true"[^>]*aria-label="Northern Hemisphere, 7 Countries"><b>Northern Hemi<span class="hx">sphere<\/span><\/b><span class="fl-n" aria-hidden="true">7<\/span>/.test(box()) && new RegExp(`aria-label="Southern Hemisphere, ${MORE_ON ? 7 : 5} Countries"><b>Southern Hemi<span class="hx">sphere</span></b>`).test(box()) && new RegExp(`aria-label="England, ${4 + COUNTY_LISTS.length} Leagues"`).test(box()) && new RegExp(`aria-label="Surrey, ${SUR.length - 1} Teams"`).test(box()) && /aria-label="My Clubs, 2 Leagues"><b>My Clubs<\/b>/.test(box()) && /aria-label="Favourites, 2 Teams"/.test(box()), `each row its count (Northern Hemisphere 7, England ${4 + COUNTY_LISTS.length}, Surrey ${SUR.length - 1}, My Clubs 2, Favourites 2), read out with what it counts, the full name; a hemisphere drawn as Northern Hemi with its end apart, for the narrow column (styles.css)`);
   ok(/<p class="fl-h" id="fl-h3">Surrey<\/p>/.test(box()) && /data-col="3" data-i="0" aria-current="true"[^>]*><span class="jw[^"]*"><span class="jersey[^>]*><\/span><\/span><span class="fl-nm"><b>Farnham<\/b><span class="gap mine">My Team<\/span><\/span><span class="fl-st"><svg class="rstars"/.test(box()), 'the Teams column: shirt, name, My Team where the card says it, stars; Farnham marked');
   ok(!/Stronger Side/.test(box()) && /<p class="fl-h" id="fl-h0">Area<\/p>/.test(box()), 'Title Case headings, and no Stronger Side tag');
   P.filterSel(0, 1);

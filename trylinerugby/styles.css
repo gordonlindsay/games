@@ -969,10 +969,10 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
   #m-minis .card{gap:10px;padding:14px 16px}
   #m-minis .row2 .btn{min-height:44px}
 }
-/* Language (src/ui-lang.js): the five by their own names, then Back */
+/* Your Union (src/ui-lang.js): the seventeen unions by their own names, six to a row (6, 6, 5; Tonga and Samoa made it seventeen), then Back */
 #m-lang{z-index:37}
 #m-lang .card{width:min(600px,100%);gap:10px;padding:16px}
-.lang-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.lang-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .lang-list .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;min-width:0;padding:4px;font-size:13px;line-height:1.1}
 .lang-list .btn>span:last-child{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lang-list .jersey,#lang-shirt .jersey{width:22px;height:22px}
@@ -980,8 +980,19 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 #b-lang{display:flex;align-items:center;justify-content:center;gap:8px}
 .lang-list .btn[aria-pressed="true"]{background:var(--chalk);color:var(--night);border-color:var(--chalk)}
 #m-lang:has(.padfocus) .btn:focus-visible:not(.padfocus){outline:none}   /* a controller's ring is the one outline */
-@media (orientation:landscape) and (max-height:420px){
-  #m-lang .card{gap:10px;padding:14px 16px}
+@media (orientation:landscape) and (max-height:420px){   /* a phone held sideways: three rows of 44px shirts, the heading smaller, so the card fits 568x320 with no scroll */
+  #m-lang{padding-block:8px}
+  #m-lang .card{gap:8px;padding:10px 14px}
+  #m-lang h3{font-size:26px}
+  #m-lang .lang-why{font-size:12px;line-height:1.25}
+  .lang-list{gap:4px}
+  .lang-list .btn{min-height:44px;padding:2px 4px}
+  .lang-list .jersey{width:20px;height:20px}
+  #lang-back{min-height:44px}
+}
+@media (orientation:landscape) and (max-height:420px) and (max-width:600px){   /* 568x320: New Zealand and South Africa whole in a sixth of the card */
+  #m-lang .card{padding-inline:10px}
+  .lang-list .btn{padding-inline:2px;font-size:12px}
 }
 /* ===== store ===== */
 /* a locked control keeps its label, with a small lock after it (ui-store.js storeMark), drawn as a mask in the control's own colour */

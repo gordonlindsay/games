@@ -496,7 +496,7 @@ function myClubFind(k) {
 }
 const myClubTeam = () => myClubFind(settings.myClub) || storeHomeTeam() || (settings.myClubLegacy ? DEFAULT_TEAM : null);
 const MY_PLAIN = { name:'', kit:'#888888', trim:'#f2efe6' };   // the kit with no club: plain, in the shirt's own fallback colours (jersey)
-function myNatTeam(cat) { const id = settings.myNat || 'ENG'; return cat ? natList(cat).find(n => n.id === id) || null : NATIONS.find(n => n.id === id); }   // in the category's twelve, or null (Canada on Men)
+function myNatTeam(cat) { const id = settings.myNat || 'ENG'; return cat ? natPlays(cat).find(n => n.id === id) || null : NATIONS.find(n => n.id === id); }   // in the category's twelve or beyond it (NAT_MORE: Tonga), or null (Canada on Men, Tonga on Women)
 function myPool() {                                       // the list My Team's club is on: a built-in list, My League, or (a team you made, which follows every list, or no club) null
   const t = myClubTeam();
   if (!t || t.custom) return null;
@@ -966,7 +966,7 @@ const pickHome = (list, t) => (list === 'cel' ? URC_HOME[t.id] : LIST_HOME[list]
 /* The countries with something to show, in the category's own table order, then any with clubs only (Japan, for the women). One with
    neither (Argentina for the women, Canada and the USA for the men) has no group and is not shown. */
 function pickCountries(cat, every) {
-  const ranked = natList(cat).map(t => t.id), more = [];
+  const ranked = natPlays(cat).map(t => t.id), more = [];   // the twelve, then the sides beyond it (NAT_MORE: Tonga and Samoa, men's only)
   for (const l of TEAM_LISTS) if (l.tier) for (const t of l.teams) { const h = pickHome(l.key, t); if (h && !ranked.includes(h) && !more.includes(h)) more.push(h); }
   if (every) for (const n of NATIONS) if (!ranked.includes(n.id) && !more.includes(n.id)) more.push(n.id);   // My Team with no switch: every country (pickLadder's every)
   return [...ranked, ...more];
@@ -998,7 +998,7 @@ const pickLegends = (home, cat) => (typeof lockerLegends === 'function' ? locker
    removed, Canada on Men, a Legend not unlocked. */
 function pickFind(k, cat) {
   if (typeof k !== 'string' || !k) return null;
-  return custom.find(t => t.key === k) || (importLeague && importLeague.teams.find(t => keyOf(t) === k)) || natList(cat).find(t => t.id === k)
+  return custom.find(t => t.key === k) || (importLeague && importLeague.teams.find(t => keyOf(t) === k)) || natPlays(cat).find(t => t.id === k)
     || (typeof lockerLegends === 'function' && lockerLegends(cat).find(t => t.id === k)) || TEAM_LISTS.filter(l => l.tier > 0).map(l => l.teams.find(t => t.id === k)).find(Boolean) || null;
 }
 /* The ladder, top to bottom. o: nations (each country's National group, its nation then, with legends, its Legends), every (every one of
@@ -1010,7 +1010,7 @@ function pickLadder(cat, o) {
   const out = [], fits = o.fits || (() => true);
   for (const hemi of ['north', 'south']) for (const home of pickCountries(cat, o.nations && o.every)) {
     if (NATION_HEMI[home] !== hemi) continue;
-    const nat = o.nations && (natList(cat).find(t => t.id === home) || (o.every ? catSide(NATIONS.find(t => t.id === home), cat) : null));
+    const nat = o.nations && (natPlays(cat).find(t => t.id === home) || (o.every ? catSide(NATIONS.find(t => t.id === home), cat) : null));
     if (nat) out.push({ key:'nat.' + home.toLowerCase(), list:'int', hemi, home, name:K_('National'), teams:[nat, ...(o.legends ? pickLegends(home, cat) : [])] });
     if (o.clubs) for (const g of pickClubGroups(home)) out.push({ ...g, hemi });
   }
@@ -1064,7 +1064,7 @@ function pickLadderOf(s, left) {
     if (champCounty) return pickClubGroups('ENG').filter(g => g.local).map(g => ({ ...g, hemi:null, ctx:T_('Local'), teams:storeFirst(g.teams) }));   // Other County: every county, Up and Down or the Filter's County column to choose
     const pool = teamPool();
     let teams = poolTeams(pool).slice();
-    if (pool === 'int' && typeof lockerLegends === 'function') teams.splice(natList(cat).length, 0, ...lockerLegends(cat));
+    if (pool === 'int') teams.splice(natList(cat).length, 0, ...natMore(cat), ...(typeof lockerLegends === 'function' ? lockerLegends(cat) : []));   // after the twelve: the sides beyond it (NAT_MORE), then the Legends
     const own = listOf(pool), county = own && own.county ? { county:own.county, wraps:!!own.wraps } : {};   // a county's (LOCAL): in its pyramid's order, and its group button may take two lines
     if (own && own.county) teams = pickLocalOrder(teams);
     const made = [...custom, ...(custom.length < MAX_CUSTOM ? [PICK_MAKE] : []), ...(importShown() ? [PICK_ADD] : [])];
@@ -2096,7 +2096,8 @@ function teamDefault() {
 /* A championship is your team and five others from the list on screen. A nation's are the rest of its six in the category's twelve,
    as Career's International stage draws them (natGroup): the Six Nations, so the Triple Crown is still there to win, or the other
    six (Men: New Zealand, South Africa, Australia, Argentina, Fiji and Japan; Women: New Zealand, Canada, the USA, Australia, South
-   Africa and Fiji). A team you made, on International, gets five of the twelve. Men | Women | Minis names every side of it, or both
+   Africa and Fiji). Tonga and Samoa (NAT_MORE, men's and Minis) play their Pacific six with New Zealand, Australia, Fiji and Japan.
+   A team you made, on International, gets five of the twelve. Men | Women | Minis names every side of it, or both
    of a match, and a nation is the category's own side (catTeam). */
 const champFrom = (pool, t, cat) => (isNation(t) ? natGroup(t.id, cat) : poolTeams(pool));
 /* A team committed, as a tap on its card commits it: Championship starts (a cup as that nation, or a tour to that host), My Team keeps it,
