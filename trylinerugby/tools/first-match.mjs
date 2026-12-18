@@ -38,7 +38,7 @@ try {
       await page.locator('#s-home').waitFor({ state:'visible' });
       const saved = await page.evaluate(() => ({ profile:window.__tryline.profile.get(), club:window.__tryline.debug.settings().myClub }));
       assert.deepEqual([saved.profile.age, saved.profile.gender, saved.profile.look, !!saved.club], [age, null, null, false]);
-      await page.getByRole('button', { name:'Pick Your Club', exact:true }).tap();
+      await page.getByRole('button', { name:'Choose my club', exact:true }).tap();
       await page.locator('#fl-q').waitFor({ state:'visible' });
       assert.deepEqual(errors, []);
       console.log(`${age} at ${width}×${height}: kicked off and relaunched at Home`);
