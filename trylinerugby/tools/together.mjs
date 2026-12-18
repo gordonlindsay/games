@@ -156,9 +156,10 @@ const champBefore = JSON.stringify(X.champ());
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   const sideways = [...css.matchAll(/@media \(orientation:landscape\) and \(max-height:560px\)\{([\s\S]*?)\n\}/g)].map(m => m[1]).join('\n');
   ok(/\.home \.resume-note\{white-space:nowrap;overflow:hidden;text-overflow:ellipsis/.test(sideways) && !/\.rn-name\{display:none\}/.test(css), 'sideways, a home note is one line; under a button the panel\'s full width now, it keeps the team\'s name');
-  ok(/\.cr-who \.eyebrow\{white-space:nowrap\}/.test(css), 'the player card\'s Forward · No. 1 stays one line');
+  ok(/\.cr-who \.eyebrow\{white-space:nowrap\}/.test(css), 'the player card\'s Loosehead prop · No. 1 stays one line');
   const cr = fresh(); C.open();
-  ok(/<p class="eyebrow" data-fit>Back · No\. 5<\/p>/.test($('cr-card').innerHTML), 'and careerFit fits it');
+  // build 11 (5ad43eb, career-path.js) names his sevens position by his number (SEVEN), in place of Forward or Back: No. 5 is the Fly-half
+  ok(/<p class="eyebrow" data-fit>Fly-half · No\. 5<\/p>/.test($('cr-card').innerHTML), 'and careerFit fits it (Fly-half · No. 5)');
   C.set(null); D.goHome();
 }
 
