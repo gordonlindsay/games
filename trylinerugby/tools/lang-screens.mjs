@@ -771,22 +771,21 @@ function pageScenes(T, H) {
       match(); for (const w of ['Loose Ball', 'Offload', 'Fend', 'Tripped', 'Stopped', 'Big Hit', 'Ankle Tap', 'Pressure On', 'Knock-On', 'Maul', 'Use It', 'Held Up', 'Side Step', 'Dummy', 'Not Fooled', 'Turnover', 'Intercepted', 'Picked Up', ...T.traits.TRAITS.map(t => t.name)]) { open(); const p = hold(M(), 0); M().tags = []; T.contact.tag(say(w), p.x, p.y); hud(); await cap(w.toLowerCase().replace(/[^a-z0-9]+/g, '-'), 'hud'); }
       for (const w of ['Turnover', 'Intercepted', 'Picked Up', 'Offload']) { open(); const p = hold(M(), 0); M().tags = []; T.calls.possCall(p, say(w), false); hud(); await cap('call-' + w.toLowerCase().replace(/ /g, '-'), 'hud'); }
     },
-    /* ---------- build 11's matchday: its panel, the intro, the replays, the booth's captions ---------- */
+    /* ---------- the matchday: the intro, the pause card's audio, the replays, the booth's captions ---------- */
+    // The merge with main (6d20a8b, the Farnham review) took build 11's Matchday panel away: each fixture picks its own ground and weather
+    // (dayChooseWeather, src/matchday.js), and Sound and Commentary are switches on the home, in Settings and on the pause card. So the scene
+    // walks the intro in each weather (set on the day's own state, as the fixture would have it) and the pause card's two switches
     'matchday': async () => {
-      own('FAR'); home(); HM.open('settings', null, 'game'); click('md-open'); await cap('panel', 'm-matchday'); click('md-more'); await cap('panel-more', 'md-g-club');
-      for (const k of ['club', 'county', 'international', 'auto']) { click('md-g-' + k); await cap('ground-' + k, 'm-matchday'); }
-      for (const k of ['rain', 'night', 'day', 'auto']) { click('md-' + k); await cap('weather-' + k, 'm-matchday'); }
-      click('md-commentary'); await cap('commentary-off', 'm-matchday'); click('md-commentary'); click('md-done');
       // the intro, the scorebug hidden and Skip Intro over the pitch, for each way into a match (its line under the names: src/ui-broadcast.js)
-      st().presentation = true; const intro = async (name, go) => { go(); must('md-skip'); H.frames(30); await cap('intro-' + name, 'md-skip', true); exit(); };
-      for (const w of ['day', 'night', 'rain']) { st().weather = w; await intro(w, () => D.startMatch(nat('ENG'), nat('FRA'), false)); }
-      st().weather = 'auto'; await intro('championship', () => { champ(nat('ENG'), six('men').filter(t => t.id !== 'ENG'), 'W'); hub(); click('hub-play'); }); X.setChamp(null);
+      st().presentation = true; const intro = async (name, go, weather) => { go(); must('md-skip'); if (weather) T.matchday.state().weather = weather; H.frames(30); await cap('intro-' + name, 'md-skip', true); exit(); };
+      for (const w of ['day', 'night', 'rain']) await intro(w, () => D.startMatch(nat('ENG'), nat('FRA'), false), w);
+      await intro('championship', () => { champ(nat('ENG'), six('men').filter(t => t.id !== 'ENG'), 'W'); hub(); click('hub-play'); }); X.setChamp(null);
       await intro('cup', () => { K.set(K.cupNew('world', { user:nat('ENG') })); cupShow(); click('cup-play'); }); K.set(null);
       await intro('career', () => { const cr = mk(); answered(cr); C.open(); click('cr-play'); }); C.set(null);
       await intro('two', () => { D.setTwo(true); D.startMatch(nat('ENG'), nat('FRA'), false, { two:true, levels:[1, 1] }); }); D.setTwo(false);
       D.startMatch(nat('ENG'), nat('FRA'), false); click('md-skip'); await cap('skipped', ['hud', 'controls']);
-      D.pause(); click('md-pause'); await cap('panel-pause', 'm-matchday'); click('md-done'); exit();
-      D.setTwo(true); D.startMatch(nat('ENG'), nat('FRA'), false, { two:true, levels:[1, 1] }); click('md-skip'); D.pause(); click('md-pause'); await cap('panel-pause-two', 'm-matchday');
+      D.pause(); click('pz-commentary'); await cap('pause-commentary-on', 'pz-audio'); click('pz-sound'); await cap('pause-sound-off', 'pz-audio'); click('pz-sound'); click('pz-commentary'); exit();
+      D.setTwo(true); D.startMatch(nat('ENG'), nat('FRA'), false, { two:true, levels:[1, 1] }); click('md-skip'); D.pause(); await cap('pause-two', 'pz-audio');
     },
     'replays': async () => {                                  // the break's highlights and a replay on the screen, as tools/try-replay.mjs films them
       const A = T.matchday, m = match();
