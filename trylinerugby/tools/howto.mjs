@@ -91,8 +91,9 @@ const titled = s => s.split(/\s+/).filter(Boolean).every((w, i) => (i && SMALL.h
   ok(pad.includes(cell('<i class="pad stick"></i>', 'Run')) && pad.includes(cell(dia(2), 'Pass')) && pad.includes(cell(dia(1), 'Kick')) && pad.includes(cell('<i class="pad sh"></i>', 'Sprint')) && pad.includes(cell('<i class="pad st"></i>', 'Pause')), 'the controller row: the stick Run, the bottom button Pass, the right button Kick, the shoulder Sprint, Start Pause (the hint chips\' glyphs)');
   ok(!/[A-Za-z]<\/kbd>[A-Za-z]/.test(kb) && [...(kb + pad).matchAll(/<\/span>([^<]+)<\/span>/g)].every(m => titled(m[1])), 'every row label Title Case');
   const src = fs.readdirSync(path.join(dir, 'src')).filter(f => f.endsWith('.js')).map(f => read('src/' + f)).join('\n');
-  // h-replay as a whole id: plain /h-replay/ also matched 'booth-replays.js' in a comment build 12's language work added to src/ui-replay.js
-  ok(!/(?<![\w-])h-replay(?![\w-])/.test(src + html + read('game.js')) && ![...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].some(m => /Replay Tutorial/.test(m[1])), 'no button reads Replay Tutorial, and nothing in the game reaches for #h-replay');
+  // h-replay not inside a longer word: plain /h-replay/ also matched 'booth-replays.js' in a comment build 12's language work added to src/ui-replay.js.
+  // Only the start is fenced, so an id built on it (h-replay-btn, h-replays) is still caught, as before
+  ok(!/(?<![\w-])h-replay/.test(src + html + read('game.js')) && ![...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].some(m => /Replay Tutorial/.test(m[1])), 'no button reads Replay Tutorial, and nothing in the game reaches for #h-replay');
   const sw = js.slice(js.indexOf('function renderHintSwitches'), js.indexOf('/* the tutorial */'));
   ok(sw.length > 100 && !/h-replay|tut/.test(sw), 'renderHintSwitches touches no Replay Tutorial');
   D.settings().tut = D.TUT_IDS.slice(); D.tutReset(); ok(typeof D.tutReset === 'function' && D.settings().tut.length === 0, 'tutReset stays, unused by the game, for the tools');
