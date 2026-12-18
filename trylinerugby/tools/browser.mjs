@@ -115,14 +115,16 @@ try {
       return JSON.stringify(o); })()`;
     const SCREENS = [
       ['the home (My Team\'s box)', `S.myClub = 'NTH'; D.goHome();`, 1],
+      // re-pinned for Quick Match's simple team screen (1.0 build 9, Matchday menus): it shows each side's shirt and overall, no star rating
+      // (.simple .pk-rate is hidden; Compare stats adds the ability bars), so these six draw none. Earlier:
       // re-pinned for the side-by-side team screen (2026-11-11): one team a side, so a state draws two sets of stars (one in the one-side modes)
-      ['Quick Match, both sides', `S.myClub = 'FAR'; S.pick = [null, null]; D.openTeams('quick');`, 2],   // My Team's club Farnham, a fixture (1.10: none by default)
-      ['a nation on each side', `const P = T.picker, at = (n, k) => P.group(n, P.view(n).ladder.findIndex(g => g.key === k) - P.view(n).gi); at(0, 'nat.rsa'); at(1, 'nat.nzl');`, 2],
-      ['Surrey on both sides', `const P = T.picker, at = (n, k) => P.group(n, P.view(n).ladder.findIndex(g => g.key === k) - P.view(n).gi); at(0, 'sur'); at(1, 'sur'); P.step(1, 3);`, 2],
+      ['Quick Match, both sides', `S.myClub = 'FAR'; S.pick = [null, null]; D.openTeams('quick');`, 0],   // My Team's club Farnham, a fixture (1.10: none by default)
+      ['a nation on each side', `const P = T.picker, at = (n, k) => P.group(n, P.view(n).ladder.findIndex(g => g.key === k) - P.view(n).gi); at(0, 'nat.rsa'); at(1, 'nat.nzl');`, 0],
+      ['Surrey on both sides', `const P = T.picker, at = (n, k) => P.group(n, P.view(n).ladder.findIndex(g => g.key === k) - P.view(n).gi); at(0, 'sur'); at(1, 'sur'); P.step(1, 3);`, 0],
       // re-pinned for the county clubs (LOCAL, 2026-11-14): Counties' sides are Surrey's, off the ladder; the longest county's name in its place (its group's button on two lines)
-      ['Notts Lincs & Derbyshire on both sides', `const P = T.picker, at = (n, k) => P.group(n, P.view(n).ladder.findIndex(g => g.key === k) - P.view(n).gi); at(0, 'nld'); at(1, 'nld'); P.step(1, 2);`, 2],
-      ['England 2 on both sides', `const P = T.picker, at = (n, k) => P.group(n, P.view(n).ladder.findIndex(g => g.key === k) - P.view(n).gi); at(0, 'en2'); at(1, 'en2'); P.step(1, 5);`, 2],
-      ['a side picked, the Opponent on England', `const P = T.picker; S.pick = [null, null]; D.openTeams('quick'); D.pickTeam(X.CLUBS[7]); P.group(1, P.view(1).ladder.findIndex(g => g.key === 'eng') - P.view(1).gi);`, 2],
+      ['Notts Lincs & Derbyshire on both sides', `const P = T.picker, at = (n, k) => P.group(n, P.view(n).ladder.findIndex(g => g.key === k) - P.view(n).gi); at(0, 'nld'); at(1, 'nld'); P.step(1, 2);`, 0],
+      ['England 2 on both sides', `const P = T.picker, at = (n, k) => P.group(n, P.view(n).ladder.findIndex(g => g.key === k) - P.view(n).gi); at(0, 'en2'); at(1, 'en2'); P.step(1, 5);`, 0],
+      ['a side picked, the Opponent on England', `const P = T.picker; S.pick = [null, null]; D.openTeams('quick'); D.pickTeam(X.CLUBS[7]); P.group(1, P.view(1).ladder.findIndex(g => g.key === 'eng') - P.view(1).gi);`, 0],
       ['My Team\'s screen', `D.openTeams('my');`, 1],
       ['the career club list', `C.set(null); C.newOpen(); C.clubOpen();`, 1],
       ['the career club list, England 2', `const P = T.picker; P.group(0, P.view(0).ladder.findIndex(g => g.key === 'en2') - P.view(0).gi);`, 1],
