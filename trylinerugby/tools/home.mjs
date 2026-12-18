@@ -748,7 +748,8 @@ async function browserChecks() {
       const row = el => !el ? feet.length : panel.contains(el) ? feet.findIndex(f => Math.abs(foot(el) - f) <= 8) : -2;
       out.rows.push(feet.length);
       out.layout = out.layout || [];
-      out.layout.push(['diff', 'age', 'half', 'cam', 'sound', 'hints', 'lang', 'grown'].map(k => { const b = k === 'grown' ? $('b-grown') : panel.querySelector('.set-' + k + ' button'); return vis(b) ? k + ':' + row(b) : ''; }).filter(Boolean).join(' '));
+      // each setting shown, by its row and then left to right along it (the merge with main, 6d20a8b: Commentary, and Union on Half Length's row)
+      out.layout.push(['diff', 'age', 'half', 'cam', 'sound', 'commentary', 'hints', 'lang', 'grown'].map(k => { const b = k === 'grown' ? $('b-grown') : panel.querySelector('.set-' + k + ' button'); return vis(b) ? { k, r:row(b), x:box(b.closest('.set') || b).left } : null; }).filter(Boolean).sort((a, b) => a.r - b.r || a.x - b.x).map(o => o.k + ':' + o.r).join(' '));
       for (const b of btns) {
         const r = row(b);
         T.home.ring(b); const down = T.navMove(0, 0, 1); out.moves++;
@@ -761,9 +762,11 @@ async function browserChecks() {
     S.setNative(false); S.setStarted(false); S.setTier(null); st.kids = false; st.diff = 1; document.body.classList.remove('desk'); T.home.ring(null); T.debug.goHome();
     return out;
   };
-  // build 11's Settings: three rows, Difficulty, Half Length, then Sound | Match Help | Union (and Grown-Ups where the store is live); Age
-  // Group, Camera and the version are off it (Camera on the Matchday sheet and the pause), so each row's settings are checked by name too
-  const rowsOk = (kind, r) => ok(r.rows.length === 6 && r.rows.every(n => n === 3) && json(r.layout) === json(['diff:0 half:1 sound:2 hints:2 lang:2', 'diff:0 half:1 sound:2 hints:2 lang:2 grown:2', 'diff:0 half:1 sound:2 hints:2 lang:2 grown:2', 'diff:0 half:1 sound:2 hints:2 lang:2', 'diff:0 half:1 sound:2 hints:2 lang:2 grown:2', 'diff:0 half:1 sound:2 hints:2 lang:2 grown:2']) && !r.bad.length, `${kind}: Settings in three rows (the web, the free web, the app, desk or not): Difficulty, Half Length, then Sound | Match Help | Union with Grown-Ups where the store is live, Age Group and Camera not on it; Down from every control on the row under it (the last row's on nothing) and Up on the row over it (the first row's on the Game tab), Left and Right never two rows away (${r.bad.slice(0, 4).join(', ') || r.moves + ' moves'}; rows ${r.rows.join(' ')}; ${r.layout.join(' / ')})`);
+  // the merged Settings (build 12 and main, 6d20a8b): three rows, Difficulty, Half Length | Union, then Sound | Commentary | Match Help (and
+  // Grown-Ups where the store is live); Age Group, Camera and the version are off it (Camera on the pause), so each row's settings are
+  // checked by name and in order along it
+  const WEB = 'diff:0 half:1 lang:1 sound:2 commentary:2 hints:2', GROWN = WEB + ' grown:2';
+  const rowsOk = (kind, r) => ok(r.rows.length === 6 && r.rows.every(n => n === 3) && json(r.layout) === json([WEB, GROWN, GROWN, WEB, GROWN, GROWN]) && !r.bad.length, `${kind}: Settings in three rows (the web, the free web, the app, desk or not): Difficulty, Half Length | Union, then Sound | Commentary | Match Help with Grown-Ups at its end where the store is live, Age Group and Camera not on it; Down from every control on the row under it (the last row's on nothing) and Up on the row over it (the first row's on the Game tab), Left and Right never two rows away (${r.bad.slice(0, 4).join(', ') || r.moves + ' moves'}; rows ${r.rows.join(' ')}; ${r.layout.join(' / ')})`);
   try {
     for (const [w, h] of [[844, 390], [667, 375], [844, 340], [667, 320], [568, 320]]) for (const touch of [true, false]) {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
@@ -1029,7 +1032,7 @@ async function browserChecks() {
       }, VIEWS);
       ok(pad.first === 'b-match' && json(pad.moves) === json(['b-drills', 'home-sound', 'home-commentary', 'b-set', 'b-career', 'none', 'b-match', 'my-box', 'b-match', 'b-drills', 'none', 'none', 'none']), `${kind}: a controller: the first press on Game; Down Skill Games, then Sound under it (main's switches, 6d20a8b), Right Commentary, Up Team and Settings, Up Career (nothing to its right), Left Game, Left My Team's box, Right back to Game, Down Skill Games; My Team's box alone in its column (${pad.first} ${pad.moves.join(' ')})`);
       ok(!pad.right.length, `${kind}: Left from Game and from Skill Games into My Team's box, and Right again back where it started (${pad.right.join(', ') || 'all'})`);
-      ok(json(pad.team) === json(['b-my', 'b-import', 'b-locker', 'b-cabinet', 'none', 'b-locker', 'b-import', 'b-my', 'ts-tab-team', 'hs-back', 'ts-tab-team', 'ts-tab-game', 'md-open', 'none', 'b-my']) && pad.tabUp === 'none', `${kind}: the Team tab: the first press on Change, Down Add Your Team, Locker, Trophy Cabinet, nothing; Up again to Change and on to the Team tab, nothing over it; Left Back to Menu, Right Team then Game then Matchday (build 11's, at the top bar's end), nothing past it, Down from the top bar into the tab on show (${pad.team.join(' ')}; Up from the tab: ${pad.tabUp})`);
+      ok(json(pad.team) === json(['b-my', 'b-import', 'b-locker', 'b-cabinet', 'none', 'b-locker', 'b-import', 'b-my', 'ts-tab-team', 'hs-back', 'ts-tab-team', 'ts-tab-game', 'none', 'none', 'b-my']) && pad.tabUp === 'none', `${kind}: the Team tab: the first press on Change, Down Add Your Team, Locker, Trophy Cabinet, nothing; Up again to Change and on to the Team tab, nothing over it; Left Back to Menu, Right Team then Game, nothing past it (main's 6d20a8b took build 11's Matchday off the top bar's end), Down from the top bar into the tab on show (${pad.team.join(' ')}; Up from the tab: ${pad.tabUp})`);
       ok(pad.tabbed[0] === 'game' && pad.tabbed[1] === 'ts-tab-game' && pad.tabbed[2] !== 'none', `${kind}: A on Game shows its tab, the ring staying on it, and Down goes into its rows (${pad.tabbed.join(' ')})`);
       ok(!pad.up.length, `${kind}: on every step (Competitions on each tier, Team and Settings on each tab) Up from the first row goes back up (Back, or the tab on show), and Down from Back or a tab to that row (${pad.up.slice(0, 6).join(', ') || 'all'})`);
       ok(!pad.down.length, `${kind}: Down from every tile lands on the row below, the second row's on Sound and Commentary (nothing under them), Up on the row above (nothing over the first) (${pad.down.slice(0, 6).join(', ') || 'all'})`);

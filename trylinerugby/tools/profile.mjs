@@ -686,9 +686,9 @@ async function browserChecks() {
           return out;
         });
         const st5 = k => [run[k].age, run[k].gender, run[k].diff, run[k].cat].join(' ');
-        ok(st5('none') === 'none none Adults men' && run.none.n === 13 && !run.none.grown && !run.none.ageRow, `${kind}: Settings with no profile: no age group or gender, Adults (Normal) on the Difficulty row, 13 buttons, no Age Group row (build 11) (${st5('none')}, ${run.none.n})`);
+        ok(st5('none') === 'none none Adults men' && run.none.n === 15 && !run.none.grown && !run.none.ageRow, `${kind}: Settings with no profile: no age group or gender, Adults (Normal) on the Difficulty row, 15 buttons (main's Commentary On | Off with them, 6d20a8b), no Age Group row (build 11) (${st5('none')}, ${run.none.n})`);
         const fits = ['none', 'web', 'app', 'set', 'back', 'mini', 'ask', 'cancel', 'junior', 'adult', 'na'].filter(k => fitBad(run[k]));
-        ok(!fits.length && run.app.grown && run.app.n === 14 && ['mini', 'ask', 'cancel', 'junior', 'adult', 'na'].every(k => run[k].screen === 's-profile'), `${kind}: Settings whole with its three rows, the web and the app (Grown-Ups beside Union), and My Profile through every answer: no page scroll, nothing scrolled inside the step, every row inside its panel and the screen, every target 44px, nothing cut (${fits.map(k => k + ' ' + json(run[k])).join('; ') || 'every state'})`);
+        ok(!fits.length && run.app.grown && run.app.n === 16 && ['mini', 'ask', 'cancel', 'junior', 'adult', 'na'].every(k => run[k].screen === 's-profile'), `${kind}: Settings whole with its three rows, the web and the app (Grown-Ups after Match Help), and My Profile through every answer: no page scroll, nothing scrolled inside the step, every row inside its panel and the screen, every target 44px, nothing cut (${fits.map(k => k + ' ' + json(run[k])).join('; ') || 'every state'})`);
         ok(st5('mini') === 'mini none Minis minis' && !run.mini.gate, `${kind}: Mini: the Difficulty row on Minis (the Kids level) at once, Minis (${st5('mini')})`);
         ok(run.ask.minis && !run.ask.gate && st5('ask') === 'mini none Minis minis' && run.soon.minis && st5('soon') === 'mini none Minis minis' && !run.cancel.minis && !run.cancel.gate && st5('cancel') === 'mini none Minis minis' && run.cancel.screen === 's-profile', `${kind}: Junior from Mini: Leave Minis?, never the grown-up check, nothing moved, a double tap not reaching Change; Keep Minis: still Mini and Minis (the Kids level), My Profile open (${st5('ask')}, ${st5('soon')}, ${st5('cancel')})`);
         ok(run.card.halves && run.card.h >= 44 && run.card.inside, `${kind}: Leave Minis?: Change then Keep Minis in equal halves, 44px or more, the card on the screen (${json(run.card)})`);
@@ -702,14 +702,15 @@ async function browserChecks() {
         ok(!fitBad(calm[0]) && !fitBad(calm[1]) && calm[1].screen === 's-profile' && calm[1].age === 'junior' && calm[1].gender === 'male', `${kind}: reduced motion: Settings as ever, whole, and My Profile with its answer pressed (${json([calm[1].age, calm[1].gender, calm[0].inner])})`);
         if (!touch) {
           // the keyboard: Tab in order (Difficulty, then the rest: build 11's Settings has no Age Group row, and no Gender since 2026-12-17); the
-          // arrows a row at a time (Difficulty, Half Length, then Sound | Match Help | Union), Up from the first row to the Game tab
+          // arrows a row at a time (the merge with main, 6d20a8b: Difficulty, Half Length | Union, then Sound | Commentary | Match Help), Up
+          // from the first row to the Game tab. Tab stops at Union: Half Length's place in the page (after it) is the owner's call
           await p5.evaluate(() => { const T = window.__tryline; T.debug.goHome(); T.home.open('settings', null, 'game'); document.querySelector('#hp-settings [data-key="diff"] button').focus(); });
           const name = () => p5.evaluate(() => { const a = document.activeElement, s = a && a.closest('.seg'); return !a ? 'none' : s ? (s.dataset.key || s.id) + ':' + (a.dataset.v || a.textContent.trim()) : a.id; });
-          const tabs = [await name()]; for (let i = 0; i < 9; i++) { await p5.keyboard.press('Tab'); tabs.push(await name()); }
+          const tabs = [await name()]; for (let i = 0; i < 11; i++) { await p5.keyboard.press('Tab'); tabs.push(await name()); }
           const arrows = []; await p5.evaluate(() => document.querySelector('#hp-settings [data-key="diff"] button').focus());
           for (const k of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']) { await p5.keyboard.press(k); arrows.push(await name()); }
-          ok(json(tabs) === json(['diff:Minis', 'diff:Juniors', 'diff:Adults', 'diff:Professional', 'diff:International', 'sound:On', 'sound:Off', 'hints:On', 'hints:Off', 'b-lang']), `${kind}: Tab goes Difficulty, then the rest, Sound, Match Help, Union (${tabs.join(' ')})`);
-          ok(json(arrows) === json(['half:2 Min', 'sound:Off', 'sound:Off', 'half:2 Min', 'diff:Minis', 'ts-tabs:Game', 'ts-tabs:Game']), `${kind}: Down from Minis to Half Length's 2 Min, to Sound's Off (the nearest under 2 Min), nothing under it, and Up back the same way to the Game tab over it (1.10, where Back was), nothing over that (${arrows.join(' ')})`);
+          ok(json(tabs) === json(['diff:Minis', 'diff:Juniors', 'diff:Adults', 'diff:Professional', 'diff:International', 'sound:On', 'sound:Off', 'commentary:On', 'commentary:Off', 'hints:On', 'hints:Off', 'b-lang']), `${kind}: Tab goes Difficulty, then the rest, Sound, Commentary, Match Help, Union (${tabs.join(' ')})`);
+          ok(json(arrows) === json(['half:2 Min', 'sound:On', 'sound:On', 'half:2 Min', 'diff:Minis', 'ts-tabs:Game', 'ts-tabs:Game']), `${kind}: Down from Minis to Half Length's 2 Min, to Sound's On (the nearest under 2 Min, Sound a third since the merge with main), nothing under it, and Up back the same way to the Game tab over it (1.10, where Back was), nothing over that (${arrows.join(' ')})`);
           // a controller: the ring from its first press reaches every button of Settings, and Down from Minis goes a row at a time (build 11's three)
           const pad = await p5.evaluate(() => {
             const T = window.__tryline, $ = id => document.getElementById(id), p = $('hp-settings'); T.debug.goHome(); T.home.open('settings', null, 'game'); T.home.ring(null);
@@ -720,7 +721,7 @@ async function browserChecks() {
             T.home.ring(null);
             return { missing:all.filter(b => !seen.has(b)).map(nm), path };
           });
-          ok(!pad.missing.length && json(pad.path) === json(['half:2 Min', 'sound:Off', 'none', 'none']), `${kind}: a controller's ring reaches every button of Settings, and Down goes a row at a time, Half Length, Sound, nothing under it (${json(pad)})`);
+          ok(!pad.missing.length && json(pad.path) === json(['half:2 Min', 'sound:On', 'none', 'none']), `${kind}: a controller's ring reaches every button of Settings, and Down goes a row at a time, Half Length, Sound, nothing under it (${json(pad)})`);
           // Left and Right stay in their row, on the web and in the app (Grown-Ups on Sound's row), nothing past either end (the review, 2026-11-11:
           // Grown-Ups' Right went to Gender's Not Say, Match Help's On and Off to the Camera row, Kids' Left to Back)
           const lr = await p5.evaluate(() => {
@@ -730,7 +731,7 @@ async function browserChecks() {
               S.setNative(app); S.setStarted(app); S.setBought([]); T.debug.goHome(); T.home.open('settings', null, 'game');
               const all = [...p.querySelectorAll('button')].filter(b => !b.hidden && !b.closest('[hidden]') && r(b).width > 0), odd = [], ends = {};
               for (const el of all) for (const dx of [1, -1]) { T.home.ring(el); const to = T.navMove(0, dx, 0); if (to && Math.abs(r(to).bottom - r(el).bottom) > 8) odd.push(nm(el) + (dx > 0 ? ' R ' : ' L ') + nm(to)); }
-              for (const [k, sel, dx] of [['kidsL', '[data-key="diff"] button', -1], ['intlR', '[data-key="diff"] button:last-child', 1], ['offR', '[data-key="sound"] button:last-child', 1], ['hintsOnL', '[data-key="hints"] button', -1], ['hintsOffR', '[data-key="hints"] button:last-child', 1], ['grownR', '#b-grown', 1], ['grownL', '#b-grown', -1]]) {
+              for (const [k, sel, dx] of [['kidsL', '[data-key="diff"] button', -1], ['intlR', '[data-key="diff"] button:last-child', 1], ['offR', '[data-key="sound"] button:last-child', 1], ['hintsOnL', '[data-key="hints"] button', -1], ['hintsOffR', '[data-key="hints"] button:last-child', 1], ['comOnL', '[data-key="commentary"] button', -1], ['comOffR', '[data-key="commentary"] button:last-child', 1], ['langL', '#b-lang', -1], ['langR', '#b-lang', 1], ['grownR', '#b-grown', 1], ['grownL', '#b-grown', -1]]) {
                 const el = p.querySelector(sel); if (!el || el.closest('[hidden]')) continue; T.home.ring(el); ends[k] = nm(T.navMove(0, dx, 0));
               }
               out[app ? 'app' : 'web'] = { odd, ends };
@@ -738,8 +739,8 @@ async function browserChecks() {
             S.setNative(false); S.setStarted(false); T.home.ring(null); T.debug.goHome(); T.home.open('settings', null, 'game');
             return out;
           });
-          ok(!lr.web.odd.length && !lr.app.odd.length && json(lr.web.ends) === json({ kidsL:'none', intlR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'b-lang' }) && json(lr.app.ends) === json({ kidsL:'none', intlR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'b-lang', grownR:'none', grownL:'b-lang' }),
-            `${kind}: a controller's Left and Right stay in their row, Grown-Ups on Sound's, nothing past either end (${json(lr)})`);
+          ok(!lr.web.odd.length && !lr.app.odd.length && json(lr.web.ends) === json({ kidsL:'none', intlR:'none', offR:'commentary:On', hintsOnL:'commentary:Off', hintsOffR:'none', comOnL:'sound:Off', comOffR:'hints:On', langL:'half:6 Min', langR:'none' }) && json(lr.app.ends) === json({ kidsL:'none', intlR:'none', offR:'commentary:On', hintsOnL:'commentary:Off', hintsOffR:'b-grown', comOnL:'sound:Off', comOffR:'hints:On', langL:'half:6 Min', langR:'none', grownR:'none', grownL:'hints:Off' }),
+            `${kind}: a controller's Left and Right stay in their row (Sound | Commentary | Match Help, then Grown-Ups in the app; Half Length | Union), nothing past either end (${json(lr)})`);
           await p5.evaluate(() => document.querySelector('#hp-settings [data-key="hints"] button:last-child').focus()); await p5.keyboard.press('ArrowRight'); const kr = [await name()];
           await p5.keyboard.press('ArrowLeft'); kr.push(await name());
           // re-pinned for the merge with main (6d20a8b): Commentary joins Sound's row, so Union sits at the end of Half Length's row
