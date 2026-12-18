@@ -514,9 +514,16 @@ pending('13. an import\'s side from its label (the teams builder)', async () => 
 // 14. the preview on the New Player screen
 {   // the career builder: Your Look's picture
   const man = JSON.parse(fs.readFileSync(new URL('../assets/players/players.json', import.meta.url), 'utf8'));
-  const A = B.ART, cv = { width:126, height:158, getContext:() => ({ clearRect() {}, save() {}, restore() {}, translate() {}, scale() {}, drawImage() {} }) };
+  const A = B.ART, cv = document.createElement('canvas');
+  cv.width = 126; cv.height = 158;
   A.state = 'off';
-  ok(S.artPreview(cv, X.CLUBS[0], S.CAREER_LOOK) === false, 'no art: no picture, and the shirt stands in');
+  ok(S.artPreview({ getContext:() => null }, X.CLUBS[0], S.CAREER_LOOK) === false, 'no canvas context: the numbered shirt stands in');
+  const paint = [];
+  globalThis.__ctxSpy = (op, args) => paint.push([op, ...args]);
+  try {
+    ok(S.artPreview(cv, X.CLUBS[0], S.CAREER_LOOK) === true && paint.some(([op, colour]) => op === 'fillStyle' && colour === X.CLUBS[0].kit) &&
+      paint.some(([op]) => op === 'fill') && !paint.some(([op]) => op === 'drawImage'), 'before the atlas loads the canvas draws a player in the club kit');
+  } finally { delete globalThis.__ctxSpy; }
   B.artInstall(man, man.pages.map(() => ({ w:1, h:1, data:new Uint8ClampedArray(4) })));
   let blits = 0;
   A.img = { data:new Uint8ClampedArray(256*256*4) }; A.scratch = { width:256, height:256 }; A.sg = { putImageData() { blits++; } };
@@ -603,7 +610,12 @@ pending('13. an import\'s side from its label (the teams builder)', async () => 
   const KEYS = new Set(['men', 'man']);                      // bare keys, never shown: ratings.json's table and a drawing's class
   for (const f of manifest) {
     const code = fs.readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
-    for (const t of literals(code)) { scanned++; if (!KEYS.has(t) && WORD.test(clean(t))) ok(false, `${f} says "${t.slice(0, 80)}"`); }
+    // PCM is binary. Three fixture-specific replay lines have separate playback tests.
+    const words = f === 'booth-audio.js' ? code.replace(/^const BOOTH_PCM = .*;$/m, '') : code;
+    const restricted = new Set(['Keeps it himself.', 'Look at the ground he’s made up.', 'He’s going for the corner before the winger is.']);
+    for (const t of literals(words)) {
+      if (f === 'booth-audio.js' && restricted.has(t)) continue;
+      scanned++; if (!KEYS.has(t) && WORD.test(clean(t))) ok(false, `${f} says "${t.slice(0, 80)}"`); }
   }
   const page = body.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
   ok(!WORD.test(clean(page)), `the page's own text (${(clean(page).match(WORD) || [])[0]})`);

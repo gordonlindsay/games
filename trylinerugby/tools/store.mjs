@@ -17,14 +17,14 @@ globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memo
 const saved = () => JSON.parse(memory['tryline.v1']);
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const html = read('index.html'), src = read('src/store.js'), ui = read('src/ui-store.js'), menus = read('src/ui-menus.js'), css = read('styles.css');
-const FEATURES = ['champ', 'career', 'create', 'hard', 'import', 'legends', 'teams'], PAID = ['champ', 'career', 'create', 'hard', 'legends', 'teams'];
+const FEATURES = ['champ', 'career', 'create', 'hard', 'import', 'legends', 'teams'], PAID = ['champ', 'career', 'create', 'hard', 'legends', 'teams'];   // import (Add Your Team) is paid too, once STORE_IMPORT is true
 const opened = [];
 globalThis.open = (...a) => { opened.push(a); return null; };
 const pass = () => { const g = K.gate(); if (!g) return false; for (const d of g.answer) K.type(d); return true; };   // a grown-up answers the check
 const cancel = () => K.close(false);
 const FARNHAM = S.FAN_CLUBS[0];
 const reset = () => {                                       // the web as shipped, nothing bought, nothing open
-  S.setNative(null); S.setTier(null); S.setBackend(null); S.setBought([]); S.setPrices({}); S.setAsked(false); S.setStarted(false);
+  S.setImport(null); S.setNative(null); S.setTier(null); S.setBackend(null); S.setBought([]); S.setPrices({}); S.setAsked(false); S.setStarted(false);
   FARNHAM.share = 50; FARNHAM.agreed = false; S.FAN_CLUBS.length = 1; S.LINKS.ios = null; S.LINKS.android = null;
   delete navigator.userAgent;
   if (K.gate()) cancel();
@@ -53,6 +53,7 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
 {
   ok(/^const STORE_WEB_TIER = 'full';/m.test(src) && S.WEB_TIER === 'full', 'the web ships on the full tier until the app is live');
   ok(S.FULL === 'tryline.full', 'Full Game is tryline.full');
+  ok(/^const STORE_IMPORT = false;/m.test(src) && S.IMPORT === false && S.FULL_HAS.includes('import'), 'Add Your Team is in the Full Game, and ships off until Pitchero\'s terms are settled (STORE_IMPORT)');
   ok(S.FAN_CLUBS.length >= 1 && FARNHAM.key === 'farnham' && FARNHAM.name === 'Farnham RUFC' && FARNHAM.product === 'tryline.fan.farnham' && FARNHAM.team === 'FAR', 'Farnham RUFC is the first partner club, tryline.fan.farnham, playing as Farnham');
   const fanSrc = src.slice(src.indexOf('const FAN_CLUBS'), src.indexOf('\n];', src.indexOf('const FAN_CLUBS')) + 3);
   ok(/\{ key:'farnham', name:'Farnham RUFC', product:'tryline\.fan\.farnham', share:50, agreed:false, team:'FAR', crest:null \}/.test(fanSrc) && FARNHAM.share === 50 && FARNHAM.agreed === false && FARNHAM.crest === null, 'Farnham\'s share is 50 (of what we receive), not yet agreed in writing: agreed:false; no crest until the club supplies one with its written permission');
@@ -156,6 +157,7 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   // a web save with a championship and a career under way, flipped to free: kept, locked, untouched
   X.newChamp(X.CLUBS[0], X.CLUBS.slice(1, 6));
   C.set(null); C.set(C.create({ name:'Sam', pos:'B', num:5, club:X.CLUBS[0] }));
+  C.get().year = 2;                                          // past the free first season (section 5b)
   X.save(); X.load();
   const c0 = JSON.stringify(X.champ()), cr0 = JSON.stringify(C.get());
   D.goHome();
@@ -206,8 +208,11 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   ok(opened.length === 1 && opened[0][0] === S.LINKS.ios && opened[0][1] === '_blank' && /noopener/.test(opened[0][2]), 'passed: the store page opens in a new tab with no way back into the page');
   S.close();
   S.open({ mode:'unlock', feature:'import' });
-  ok(/id="st-app">Get the App<\/button>/.test($('st-offers').innerHTML), 'for Add Your Team, Get the App without the Full Game\'s list (it is the Super Fan\'s)');
-  S.close();
+  ok(!/Add(?:&nbsp;|\u00a0| )Your/.test($('st-offers').innerHTML), 'Get the App does not promise Add Your Team while the app does not have it');
+  ok(!S.offered('import') && !addOnTeams(), 'and the free web keeps it off the team screen: no lock the app cannot open');
+  S.setImport(true); S.cardRender();
+  ok(/id="st-app">Get the App<small/.test($('st-offers').innerHTML) && /Add(?:&nbsp;|\u00a0| )Your/.test($('st-offers').innerHTML) && S.offered('import'), 'once it is on sale: shown, locked, and in the Full Game\'s list');
+  S.setImport(null); S.close();
   S.open({ mode:'grown' });
   ok($('st-eyebrow').textContent === 'Grown-Ups' && !$('st-links').hidden && $('st-back').textContent === 'Back to Menu' && $('st-restore').hidden && $('st-row').classList.contains('one'), 'the web Grown-Ups panel: Get the App, Privacy | Support, and Back to Menu alone');
   S.close();
@@ -221,29 +226,35 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   ok(PAID.every(f => !S.has(f)) && !S.has('import') && S.has('quick'), 'the free tier, and nothing more');
   ok(S.offers('champ').map(o => o.id).join() === 'tryline.full', 'while Farnham has not agreed its share in writing only the Full Game is on sale');
   ok(!S.offers(null).some(o => o.kind === 'fan') && !S.offers('import').length, 'no Super Fan offer anywhere');
-  ok(!S.offered('import') && !addOnTeams(), 'and Add Your Team, which only Super Fan unlocks, is not on the team screen');
+  ok(!S.offered('import') && !addOnTeams(), 'and Add Your Team, not on sale yet, is not on the team screen');
   S.open({ mode:'unlock', feature:'champ' });
   ok(!/tryline\.fan|Super Fan|Supports/.test($('st-offers').innerHTML), 'the card shows no Super Fan offer and no share line');
   S.close();
-  for (const a of [false, undefined, 'true', 1, null]) { FARNHAM.agreed = a; ok(!S.offers(null).some(o => o.kind === 'fan') && !S.offered('import'), `agreed ${String(a)}: no Super Fan offer, even with its share of 50`); }
+  for (const a of [false, undefined, 'true', 1, null]) { FARNHAM.agreed = a; ok(!S.offers(null).some(o => o.kind === 'fan'), `agreed ${String(a)}: no Super Fan offer, even with its share of 50`); }
   FARNHAM.agreed = true; FARNHAM.share = null;
   ok(!S.offers(null).some(o => o.kind === 'fan'), 'agreed with no share stated: no offer either');
   // the share set and agreed in writing: the offer and its sentence
   FARNHAM.share = 50;
-  ok(S.offers('champ').map(o => o.id).join() === 'tryline.full,tryline.fan.farnham' && S.offers('import').map(o => o.id).join() === 'tryline.fan.farnham', 'agreed, with its share: the Super Fan offer joins the Full Game, and alone unlocks Import');
+  ok(S.offers('champ').map(o => o.id).join() === 'tryline.full,tryline.fan.farnham' && !S.offers('import').length && !S.offered('import'), 'agreed, with its share: the Super Fan offer joins the Full Game; Add Your Team is still not on sale');
   ok(S.shareLine(FARNHAM) === 'Supports Farnham RUFC: 50' + SHARE_WORDS, 'the share sentence says what the club gets: a share of what we receive, not of the price');
   ok(!/(?:%|\bshare)\s+of\s+(?:each|every)\s+Super Fan unlock/i.test(src + ui + read('store/README.md') + read('README.md')), 'nowhere is the share stated as of every unlock (the price)');
   for (const bad of [0, -5, 101, NaN, '20', Infinity]) { FARNHAM.share = bad; ok(!S.offers(null).some(o => o.kind === 'fan'), `a share of ${String(bad)} is not a share: no offer`); }
   FARNHAM.share = 50;
-  ok(S.offered('import') && addOnTeams(), 'Add Your Team is on the team screen once a Super Fan club is on sale');
+  S.setBought(['tryline.full', 'tryline.fan.farnham']);
+  ok(!S.has('import') && !S.offered('import') && !addOnTeams(), 'and with everything bought it stays out of the app while STORE_IMPORT is false');
+  S.setBought([]); S.setImport(true); FARNHAM.agreed = false;
+  ok(S.offers('import').map(o => o.id).join() === 'tryline.full' && S.offered('import') && addOnTeams(), 'on sale, with no club agreed: Add Your Team is on the team screen, and the Full Game unlocks it');
+  FARNHAM.agreed = true;
+  ok(S.offers('import').map(o => o.id).join() === 'tryline.full,tryline.fan.farnham', 'with a club agreed: the Full Game and Super Fan each unlock it');
   S.open({ mode:'unlock', feature:'champ' });
   ok(/data-buy="tryline\.full"/.test($('st-offers').innerHTML) && /data-buy="tryline\.fan\.farnham"/.test($('st-offers').innerHTML) && $('st-offers').innerHTML.includes('Supports Farnham RUFC: 50' + SHARE_WORDS), 'the card: Full Game, Super Fan · Farnham RUFC and its share');
-  ok($('st-offers').innerHTML.replace(/\u00a0/g, ' ').includes('Full Game · Add Your Team · Super Fan Badge') && $('st-offers').innerHTML.includes('Super\u00a0Fan\u00a0Badge') && $('st-offers').innerHTML.includes('Add\u00a0Your\u00a0Team') && !/Club Badge/.test(ui.replace('Super Fan Badge', '')), 'the Super Fan perks: Full Game, Add Your Team and the Super Fan Badge (the shirt and name, never a crest)');
+  ok($('st-offers').innerHTML.replace(/\u00a0/g, ' ').includes('Full Game · Club Colours · Super Fan Badge') && $('st-offers').innerHTML.includes('Super\u00a0Fan\u00a0Badge') && $('st-offers').innerHTML.includes('Club\u00a0Colours') && !/Club Badge/.test(ui.replace('Super Fan Badge', '')), 'the Super Fan perks: Full Game, Club Colours and the Super Fan Badge (the shirt and name, never a crest)');
   ok(!$('st-restore').hidden && !$('st-row').classList.contains('one') && $('st-links').hidden && $('st-back').textContent === 'Back to Menu', 'Restore Purchases | Back to Menu under them');
   S.close();
   // locks
   D.goHome();
-  ok(['b-champ', 'b-career'].every(id => $(id).classList.contains('locked')) && !$('b-grown').hidden, 'Championship and Career locked, Grown-Ups on the home');
+  C.set(null); D.goHome();
+  ok($('b-champ').classList.contains('locked') && !$('b-career').classList.contains('locked') && !$('b-grown').hidden, 'Championship locked, Career open (its first season is free), Grown-Ups on the home');
   D.openTeams('quick'); PK.group(0, PK.view(0).ladder.findIndex(g => g.key === 'mine.made') - PK.view(0).gi);
   const madeLock = PK.view(0).team.act === 'create' && $('t-go').classList.contains('locked') && $('t-go').textContent === 'Create Team';
   PK.group(0, 1);
@@ -259,6 +270,45 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   S.close();
 }
 
+// 5b. the free first season (2026-12-17): a career's first league season and the screen that ends it on every tier, then the Full Game
+for (const where of ['the app', 'the free web']) {
+  if (where === 'the app') app(); else { reset(); S.setTier('free'); S.LINKS.ios = 'https://apps.apple.com/app/id1'; }
+  C.set(null); D.goHome();
+  ok(!S.has('career') && S.seasonFree() && !$('b-career').classList.contains('locked'), `${where}: Career is the Full Game's, but a first season is open, with no lock on the home`);
+  C.open();
+  ok($('m-store').hidden && !$('s-career-new').hidden, `${where}: Career opens the new player screen, no Unlock card`);
+  C.set(C.create({ name:'Sam', pos:'B', num:5, club:X.CLUBS[0] })); C.newSeason(C.get());
+  for (let r = 0; r < 5; r++) {
+    D.goHome(); C.open();
+    ok($('m-store').hidden && !$('s-career').hidden && !$('b-career').classList.contains('locked'), `${where}: round ${r + 1} of 5 opens the hub`);
+    const c = C.get().season; c.results.push(c.fixtures[c.round].map(([h, a]) => ({ h, a, hs:10, as:5, ht:2, at:1 }))); c.round++;
+  }
+  D.goHome(); C.open();
+  ok($('m-store').hidden && !$('s-career-end').hidden && !!C.outcome(C.get()) && S.seasonFree(), `${where}: the season's last screen, his place in the table, is free too`);
+  X.save(); const was = JSON.stringify(C.get());
+  $('ce-go').click();
+  ok(!$('m-store').hidden && S.ui().feature === 'career' && $('st-title').textContent === 'Career' && $('st-msg').textContent === 'Your career is saved.' && !$('st-msg').hidden && $('st-back').textContent === 'Back to Career', `${where}: Continue opens the Unlock card over it, saying the career is saved`);
+  ok(JSON.stringify(C.get()) === was && JSON.stringify(saved().career) === was, `${where}: and nothing in the career has moved`);
+  S.close();
+  ok(!$('s-career-end').hidden && JSON.stringify(C.get()) === was, `${where}: Back to Career is back on that screen`);
+  if (where === 'the app') {
+    $('ce-go').click(); S.buyAsk('tryline.full'); pass(); await tick();
+    ok(S.has('career') && $('m-store').hidden && C.get().history.length === 1 && C.get().phase !== 'league', 'bought from there: the card closes and the career carries straight on, the season in its history');
+    S.setBought([]); D.goHome();
+    ok(!S.seasonFree() && $('b-career').classList.contains('locked'), 'a purchase taken back past the first season: Career is locked again');
+    C.open();
+    ok(!$('m-store').hidden && S.ui().feature === 'career' && !!C.get(), 'and opens the Unlock card, the career kept');
+    S.close();
+  }
+  // a career from year 2, or past the league in year 1, is not a first season
+  C.set(C.create({ name:'Sam', pos:'B', num:5, club:X.CLUBS[0] }));
+  for (const [year, phase, free] of [[1, 'league', true], [1, 'county', false], [1, 'cup', false], [1, 'intl', false], [1, 'transfer', false], [2, 'league', false]]) {
+    C.get().year = year; C.get().phase = phase;
+    ok(S.seasonFree() === free, `${where}: year ${year}, ${phase}: ${free ? 'free' : 'the Full Game\'s'}`);
+  }
+  C.set(null); X.save(); D.goHome();
+}
+
 // 6. the app: buying, through the grown-up check, checked before anything unlocks
 {
   app(); FARNHAM.agreed = true; X.setChamp(null);
@@ -272,7 +322,8 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   const p = called('purchaseProduct');
   ok(p.length === 1 && JSON.stringify(p[0][1]) === '{"productIdentifier":"tryline.full","productType":"inapp","quantity":1}', 'passed: the plugin\'s purchaseProduct, a one-off in-app product, nothing about the player');
   ok(S.bought().join() === 'tryline.full' && saved().store.owned.join() === 'tryline.full', 'bought, and saved');
-  ok(PAID.every(f => S.has(f)) && !S.has('import') && S.fan() === null, 'the Full Game: Championship, Career, Create Team and Hard; not Import');
+  ok(PAID.every(f => S.has(f)) && !S.has('import') && S.fan() === null, 'the Full Game: Championship, Career, Create Team and Hard; Add Your Team not while it is off');
+  S.setImport(true); ok(FEATURES.every(f => S.has(f)) && S.offers('import').length === 0, 'and Add Your Team once it is on sale, with nothing more to buy'); S.setImport(null);
   ok($('m-store').hidden && went === 1, 'the card closes and carries on into what was asked for');
   D.goHome();
   ok(!$('b-champ').classList.contains('locked') && !$('b-career').classList.contains('locked'), 'the locks go');
@@ -300,8 +351,8 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   }
   // Google: already owned (bought on another device): read back from the store
   owns = ['tryline.fan.farnham']; next = Object.assign(new Error('ITEM_ALREADY_OWNED'), { code:'ITEM_ALREADY_OWNED' });
-  S.open({ mode:'unlock', feature:'import' }); S.buyAsk('tryline.fan.farnham'); pass(); await tick();
-  ok(S.fan() && S.fan().key === 'farnham' && S.has('import') && $('m-store').hidden, 'already owned: read back from the store and unlocked');
+  S.open({ mode:'unlock', feature:'champ' }); S.buyAsk('tryline.fan.farnham'); pass(); await tick();
+  ok(S.fan() && S.fan().key === 'farnham' && S.has('champ') && $('m-store').hidden, 'already owned: read back from the store and unlocked');
   ok(called('getPurchases').every(c => c[1].onlyCurrentEntitlements === true && c[1].productType === 'inapp'), 'reading back asks for current entitlements only (no sign-in prompt)');
   // a card closed while the store's sheet is up: the purchase still stands
   app(); FARNHAM.agreed = true;
@@ -397,7 +448,7 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   listener({ productIdentifier:'tryline.full', transactionId:'8' }); await tick();
   ok(!$('m-store').hidden && $('st-msg').hidden && $('st-have').innerHTML.includes('Full Game Unlocked'), 'approved: the panel stays, the message goes, and it shows the Full Game unlocked');
   S.close();
-  // a pending unlock for a feature it does not open (Full Game from Add Your Team's card) leaves the card up, message cleared
+  // an unlock that does not open the card's feature (Add Your Team while it is not on sale) leaves the card up, message cleared
   app(); FARNHAM.agreed = true; S.setStarted(false); D.goHome(); await tick(12);
   S.open({ mode:'unlock', feature:'import' }); S.ui().msg = S.MSG.pending; S.cardRender();
   listener({ productIdentifier:'tryline.full', transactionId:'9' }); await tick();
@@ -432,10 +483,10 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   reset(); S.setAsked(true); ok(!S.unpriced('tryline.full'), 'on the web there is no store to be out of reach');
   // a refund: Apple sends the transaction again with a revocationDate, and the unlock goes unless the account still holds it
   app(); FARNHAM.agreed = true; owns = ['tryline.full', 'tryline.fan.farnham']; S.setStarted(false); D.goHome(); await tick(12);
-  ok(S.bought().join() === 'tryline.full,tryline.fan.farnham' && S.has('import'), 'both unlocks, read back at the start');
+  ok(S.bought().join() === 'tryline.full,tryline.fan.farnham' && S.fan(), 'both unlocks, read back at the start');
   owns = ['tryline.full'];
   listener({ productIdentifier:'tryline.fan.farnham', revocationDate:'2026-11-08T10:00:00Z' }); await tick();
-  ok(S.bought().join() === 'tryline.full' && !S.has('import') && S.has('champ') && S.fan() === null && saved().store.owned.join() === 'tryline.full', 'the Super Fan refunded: it goes, and is saved gone; the Full Game stays');
+  ok(S.bought().join() === 'tryline.full' && S.has('champ') && S.fan() === null && saved().store.owned.join() === 'tryline.full', 'the Super Fan refunded: it goes, and is saved gone; the Full Game stays');
   listener({ productIdentifier:'tryline.full', revocationDate:'2026-11-08T10:00:00Z' }); await tick();
   ok(S.bought().join() === 'tryline.full', 'a revocation for an unlock the account still holds (bought as well as shared) changes nothing');
   listener({ productIdentifier:'com.someone.else', revocationDate:'2026-11-08T10:00:00Z' }); await tick();
@@ -456,8 +507,8 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
 
 // 8. Super Fan: the badge, Import, and the club offered first
 {
-  app(); FARNHAM.agreed = true; S.setBought(['tryline.fan.farnham']);
-  ok(FEATURES.every(f => S.has(f)) && JSON.stringify(S.fan()) === '{"key":"farnham","name":"Farnham RUFC"}', 'Super Fan: everything in the Full Game, and Import; storeFan names the club');
+  app(); S.setImport(true); FARNHAM.agreed = true; S.setBought(['tryline.fan.farnham']);
+  ok(FEATURES.every(f => S.has(f)) && JSON.stringify(S.fan()) === '{"key":"farnham","name":"Farnham RUFC"}', 'Super Fan: everything in the Full Game, Add Your Team included once on sale; storeFan names the club');
   D.goHome();
   ok(!$('st-fan').hidden && $('st-fan').innerHTML.includes('<span>Super Fan</span>') && /<svg class="fan-shield"[^>]*>[^]*fill="#1a1a1a" stroke="#f2efe6"/.test($('st-fan').innerHTML) && !/<img/.test($('st-fan').innerHTML) && $('my-name').textContent === 'Farnham', 'the badge in My Team\'s box (Farnham, the Super Fan\'s club, My Team by default): a plain shield in Farnham\'s kit colours, Super Fan, over the club\'s name');
   ok(S.offers(null).length === 0, 'nothing more to sell');
@@ -472,9 +523,14 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   S.FAN_CLUBS.push({ key:'guildford', name:'Guildford RFC', product:'tryline.fan.guildford', share:50, agreed:true, team:'GUI' });
   S.grant(['tryline.fan.guildford']);
   ok(S.fan().key === 'guildford', 'the latest Super Fan unlock is the club shown');
-  C.set(null); C.newOpen(); C.clubOpen();
+  C.set(null);
+  const previewColours = new Set();
+  globalThis.__ctxSpy = (op, [v]) => { if (op === 'fillStyle') previewColours.add(v); };
+  try { C.newOpen(); } finally { delete globalThis.__ctxSpy; }
+  ok(!$('cn-preview').hidden && previewColours.has('#1a1e4f') && /Guildford/.test($('cn-mine').innerHTML), 'Career shows the Super Fan club and draws its Guildford kit on the preview canvas');
+  C.clubOpen();
   const cn = PK.view(0).group.teams.map(t => t.id);
-  ok(cn[0] === 'GUI' && cn.indexOf('GUI') < cn.indexOf('FAR') && PK.view(0).team.id === 'GUI' && /--kit:#1a1e4f/.test($('cn-mine').innerHTML) && C.draft().club.id === 'GUI', 'Career\'s new player: Guildford picked, and first on its list');
+  ok(cn[0] === 'GUI' && cn.indexOf('GUI') < cn.indexOf('FAR') && PK.view(0).team.id === 'GUI' && C.draft().club.id === 'GUI', 'Career\'s new player: Guildford picked, and first on its list');
   X.setChamp(null); D.goHome(); T.home.champPick(T.home.myPool());
   ok(T.home.myClub().id === 'GUI' && D.settings().pool === 'sur' && X.teamPool() === 'sur' && $('t-go').textContent === 'Play as Guildford' && !$('t-go').hidden, 'My Team, unset, is the Super Fan\'s club: Championship on its list (Local · Surrey) with Play as Guildford');
   ok(PK.view(0).ladder[0].teams[0].id === 'GUI' && PK.view(0).i === 0, 'Guildford is the first side');

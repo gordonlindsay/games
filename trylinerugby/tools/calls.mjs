@@ -203,7 +203,7 @@ const scene = (o = {}) => {
 };
 const loose = (m, x, y, last, o = {}) => { const b = m.ball; Object.assign(b, { state:'loose', carrier:null, f:null, x, y, z:0, vx:0, vy:0, vz:0, last, kickInfo:o.kick ? { team:last, ownHalf:false } : null, egg:null, tumble:null }); if (b.off) b.off = null; return b; };
 const ctrl = t => T.sides.ctrlOf(t);
-const CAMS = ['Top', 'Low', 'Mid', 'High'];                // settings.cam's order (src/render-behind.js); a new player starts on Mid (2)
+const CAMS = ['Top', 'Low', 'Mid', 'High', 'Wide'];                // settings.cam's order (src/render-behind.js); a new player starts on Mid (2)
 const seedFor = (f, from = 100) => { for (let s = from; s < from + 400; s++) { reseed(s); if (f()) return s; } return null; };   // a seed under which a staged roll comes out as the check needs
 
 begin('2 each path: its call, its colour, its sound');
@@ -571,8 +571,8 @@ begin('10 reduced motion');
   ok(still.length === 2 && still[0] === still[1], `reduced motion: the call holds still (${still.join(', ')})`);
   ok(moving.length === 2 && moving[1] < moving[0], `otherwise it rises a little (${moving.map(v => v.toFixed(1)).join(', ')})`);
   CL.setRM(false);
-  // a whole frame on every camera (settings.cam: 0 Top, 1 Low, 2 Mid, the one a new player starts on, 3 High) draws the call and the flash with no error
-  for (const cam of [0, 1, 2, 3]) {
+  // a whole frame on every camera (settings.cam: 0 Top, 1 Low, 2 Mid, the one a new player starts on, 3 High, 4 Wide) draws the call and the flash with no error
+  for (const cam of [0, 1, 2, 3, 4]) {
     settings.cam = cam; const m2 = scene(); const q = m2.players[4]; q.x = 60; q.y = 35; loose(m2, 60.2, 35, 0); CL.updateLoose(STEP); m2.cam.x = 60; m2.cam.y = 35;
     let texts = []; globalThis.__ctxSpy = (k, a) => { if (k === 'fillText') texts.push(a[0]); };
     let err = null; try { D.render(1/60); D.render(1/60); } catch (e) { err = e; }

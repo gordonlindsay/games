@@ -36,6 +36,25 @@ function lightKey(code, on) {                              // the join screen's 
 function lightPad(seat, which, on) { for (const el of document.querySelectorAll('#s-join .seat.s' + seat + ' [data-pad="' + which + '"]')) el.classList.toggle('on', on); }
 function onKey(e, down) {
   const code = e.code, r = keyRoute(code);
+  if (down && typeof dayWatching === 'function' && dayWatching()) {
+    if (['Enter','Space','Escape','KeyP','Tab'].includes(code)) {
+      e.preventDefault?.();
+      if (!e.repeat && code !== 'Tab') dayStopReplay();
+    }
+    return;
+  }
+  if (down && typeof dayIntroOn === 'function' && dayIntroOn()) {
+    const skip = ['Enter','Space','Escape','KeyP'].includes(code);
+    if (skip || r) e.preventDefault?.();
+    if (skip && !e.repeat) daySkipIntro();
+    return;
+  }
+  if (down && halfSheetOpen()) {
+    if (code === 'Escape') { e.preventDefault?.(); if (!e.repeat) halfCloseSheet(); }
+    if (code === 'Tab') { setFocus(null); setDev('kb'); }
+    return;
+  }
+  if (down && !two.on && M && M.phase === 'break' && e.target?.closest?.('#m-break')) return;
   if (demoOn()) { if (down) demoKeyDown(e, r); return; }   // Watch How: Escape or P skips, and nothing else reaches the slots
   if (practice && (practice.done || practice.ready) && down && code === 'Escape' && !e.repeat) { if (e.preventDefault) e.preventDefault(); practiceChoose(); return; }
   if (e.target && e.target.tagName === 'INPUT') return;    // typing a team name
@@ -56,6 +75,7 @@ function onKey(e, down) {
   if (act === 'pause') { if (!e.repeat) pause(); return; }
   const inp = inputs[s];
   if (act === 'm') {
+    if (e.repeat) return;                                 // keydown started on a card or during the introduction
     if (M.cut && M.cut.duel && !e.repeat && !inp.held.has(code)) { const d = KEYDIR[code]; if (d[0]) inp.flick = d[0]; }   // a step is a fresh sideways key during a duel
     inp.keys.add(code);
     return;
@@ -103,6 +123,8 @@ function pollPads() {
   let gps;
   try { gps = navigator.getGamepads ? navigator.getGamepads() : null; } catch (e) { return; }   // Chrome throws on an insecure origin
   if (!gps) return;
+  const watching = typeof dayWatching === 'function' && dayWatching();
+  const opening = typeof dayIntroOn === 'function' && dayIntroOn();
   for (const gp of gps) {
     if (!gp || gp.connected === false) continue;
     const P = padOf(gp), bit = 4 << gp.index, menu = onMenu();
@@ -117,6 +139,14 @@ function pollPads() {
       P.b[i] = now;
       if (now) { setDev('pad'); if (playing()) P.used = true; }
       // on a menu or a card a rise navigates, and a release still reaches the slot: a button let go there can't stay held into play
+      if (now && watching) {
+        if (i === BMAP.big || i === BMAP.small || i === BMAP.start) dayStopReplay();
+        continue;
+      }
+      if (now && opening) {
+        if (i === BMAP.big || i === BMAP.start) daySkipIntro();
+        continue;                                         // ignore simultaneous buttons on both pads even on the skip frame
+      }
       if (i === BMAP.big) { if (now && menu) navPress(seat); else btn(inp, 'a', bit, now); }
       else if (i === BMAP.small) { if (now && menu) { if (M && M.paused) resume(); else navBack(seat); } else btn(inp, 'b', bit, now); }
       else if (isShoulder(i)) { if (now && menu && typeof pickShoulder === 'function') pickShoulder(seat, i % 2 ? 1 : -1); if (!menu || !now) btn(inp, 'c', bit, now); }   // on the team screen a shoulder jumps a country: the left ones back, the right ones on
@@ -132,12 +162,17 @@ function pollPads() {
     }
     // the left stick: a 0.20 radial dead zone, rescaled to 0..1; a latched stick writes nothing until it is back inside 0.25
     const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, m = hyp(ax, ay);
+    if (watching || opening || P.waitCentre) {
+      P.waitCentre = m >= 0.20;
+      if (inp.padStick && P.stick) { inp.jx = inp.jy = 0; inp.padStick = P.stick = false; }
+      continue;
+    }
     if (inp.latch && m < 0.25) inp.latch = false;
     if (m >= 0.20 && !inp.latch) { const k = Math.min(1, (m - 0.20)/0.80)/m; inp.jx = ax*k; inp.jy = ay*k; inp.padStick = true; P.stick = true; if (m >= 0.5) setDev('pad'); }
     else if (m < 0.20 && P.stick) { P.stick = false; if (inp.padStick) { inp.jx = inp.jy = 0; inp.padStick = false; } }   // zeroed once, and only if the stick was the last writer
     if (join && (m >= 0.5) !== !!P.stickLit) { P.stickLit = m >= 0.5; lightPad(seat, 'stick', P.stickLit); }
     if (m >= 0.20 || P.b.some(Boolean)) offlineInput();    // a button held or the stick off centre is input on every poll, so no update applies on the home mid-press and the quiet starts at the release (offline-client.js)
-    if (menu) padNav(P, seat, ax, ay, m);
+    if (menu && !watching) padNav(P, seat, ax, ay, m);
   }
 }
 function padNav(P, seat, ax, ay, m) {                      // the stick on a menu: a move, then repeats after 400ms and every 150ms while held
@@ -151,6 +186,7 @@ function padNav(P, seat, ax, ay, m) {                      // the stick on a men
   navMove(seat, dir === 'r' ? 1 : dir === 'l' ? -1 : 0, dir === 'd' ? 1 : dir === 'u' ? -1 : 0);
 }
 function padStart() {
+  if (halfSheetOpen()) { halfCloseSheet(); return; }
   if (demoOn()) { demoSkip(); return; }
   if (practice && (practice.done || practice.ready)) return;                                      // Start: pause and resume, and Second Half on the break card
   if (!playing()) return;
@@ -234,7 +270,10 @@ function navCands(layer) {
 function setFocus(el) {
   if (focusEl && focusEl !== el) focusEl.classList.remove('padfocus');
   focusEl = el || null;
-  if (focusEl) { focusEl.classList.add('padfocus'); if (focusEl.scrollIntoView) focusEl.scrollIntoView({ block:'nearest' }); }
+  if (focusEl) {
+    focusEl.classList.add('padfocus');
+    if (focusEl.scrollIntoView) focusEl.scrollIntoView({ block:'nearest' });
+  }
   if (typeof pickHint === 'function') pickHint();          // the team screen's hint for the lift follows the ring (src/ui-menus.js)
 }
 const DEFAULT_FOCUS = { 's-home':() => $('b-match'), 's-join':() => $('j-go'), 'm-pen':() => ($('p-goal').disabled ? $('p-touch') : $('p-goal')), 'm-break':() => $('br-go'), 'm-pause':() => $('pz-resume') };
@@ -266,6 +305,26 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   const cands = navCands(layer); if (!cands.length) return null;
   if (!focusEl || !cands.includes(focusEl)) { const d = DEFAULT_FOCUS[layer.id], el = d && d(); setFocus(el && cands.includes(el) ? el : cands[0]); return focusEl; }   // the first press puts the ring on the default button
   if (!dx && !dy) return focusEl;
+  // The two switches form a row between Resume and the selected Hints button.
+  if (layer.id === 'm-pause' && dy && !layer.classList.contains('cam-preview')) {
+    const audio = focusEl.id === 'pz-sound' || focusEl.id === 'pz-commentary';
+    const firstHint = cands.find(el => el.closest?.('#pz-h0') && el.getAttribute('aria-pressed') === 'true');
+    let to;
+    if (focusEl.id === 'pz-resume' && dy > 0) to = $('pz-sound');
+    else if (audio) to = dy < 0 ? $('pz-resume') : firstHint;
+    else if (dy < 0 && focusEl.closest?.('#pz-h0')) to = $('pz-sound');
+    if (to && cands.includes(to)) { setFocus(to); return to; }
+  }
+  if (layer.id === 'm-break' && dy && halfSheetOpen()) {
+    const to = dy > 0 && focusEl.id === 'br-back' ? $('br-q0') :
+      dy < 0 && focusEl.id === 'br-q0' ? $('br-back') : null;
+    if (to && cands.includes(to)) { setFocus(to); return to; }
+  }
+  if (layer.id === 'm-break' && dy) {
+    const to = dy < 0 && focusEl.id === 'br-go' ? $('br-replay') :
+      dy > 0 && (focusEl.id === 'br-replay' || focusEl.id?.startsWith('br-reel-')) ? $('br-go') : null;
+    if (to && cands.includes(to)) { setFocus(to); return to; }
+  }
   if (layer.id === 's-home' && typeof homeNavTo === 'function') { const to = homeNavTo(focusEl, dx, dy, cands); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the home's boxes (src/ui-menus.js)
   if (layer.id === 'm-import' && typeof importNav === 'function') { const to = importNav(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // Add Your Team's link step: Paste and Import (src/import.js)
   if (layer.id === 'm-filter' && typeof pickFilterNav === 'function') { const to = pickFilterNav(focusEl, dx, dy); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the team screen's Filter: its rows and columns, the field passed over (src/ui-menus.js)

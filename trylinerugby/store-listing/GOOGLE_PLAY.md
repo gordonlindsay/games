@@ -68,7 +68,7 @@ Because the audience includes children and adults, Google treats it as a **mixed
 
 ### App Access
 
-**All functionality is available without special access.** No login. The paid modes need a purchase: say in the notes that Google's reviewers can unlock with a test card, and that Add Your Team (at the top of the home screen) needs a club link to read (**[OWNER: a public club page link for testing]**).
+**All functionality is available without special access.** No login. The paid modes need a purchase: say in the notes that Google's reviewers can unlock with a test card, and, once Add Your Team is switched on, that it (at the top of the home screen) needs a club link to read (**[OWNER: a public club page link for testing]**).
 
 ### Content Rating (IARC Questionnaire)
 
@@ -150,7 +150,7 @@ Super Fan: Farnham RUFC
 
 <!-- copy:google.iap.fan.description -->
 ```text
-Everything in Full Game, and Add Your Team: your club and its league. Supports Farnham RUFC: the game states the club's share before you buy.
+Everything in Full Game, with your club's colours and a gold Super Fan trophy. Supports Farnham RUFC: the game states the club's share before you buy.
 ```
 
 A Google Play merchant account (Monetise setup) and a payments profile must be in place before paid products can be made.

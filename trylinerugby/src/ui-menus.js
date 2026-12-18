@@ -43,6 +43,8 @@ function fillMatchStats() {
   el.hidden = false;
 }
 function showBreak(kind) {
+  matchdayEvent(kind);
+  dayReelMenu();
   breakKind = kind;
   fillScore('br-');
   if (two.lost && two.lost.length) seatLost(two.lost[0]); else $('br-seat').hidden = true;
@@ -71,6 +73,7 @@ function showBreak(kind) {
   }
   $('br-series').hidden = !pair || series.w[0] + series.w[1] + series.d < 2; $('br-row').hidden = !pair;   // a series needs two matches
   fillMatchStats();
+  halfReview(kind);
   lockerCard(kind);                                        // full time: a row for each medal won (src/ui-locker.js)
   setFocus(null);
   $('m-break').hidden = false;
@@ -95,15 +98,38 @@ $('br-teams').addEventListener('click', () => { $('m-break').hidden = true; star
 $('br-menu').addEventListener('click', () => { $('m-break').hidden = true; exitMatch(); });
 
 /* pause */
+// Keep the pause and settings cameras in sync without redrawing the home screen.
+function syncCameraButtons() {
+  for (const seg of document.querySelectorAll('.seg[data-key]')) {
+    if (seg.dataset.key === 'cam') [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String(CAMERA_IDS[i] === settings.cam)));
+  }
+}
+// The pause card docks at the foot of the screen to compare cameras on the same passage of play.
+// Keep the original camera buttons and Resume so gamepad focus and touch still work. Back never restarts play.
+function pauseCameraPreview(on) {
+  $('m-pause').classList.toggle('cam-preview', on);
+  $('pz-cam-back').hidden = !on;
+  if (on && quitArmed) { quitArmed = false; $('pz-quit').textContent = 'Quit Match'; }
+}
+$('pz-cam-back').addEventListener('click', () => {
+  pauseCameraPreview(false);
+  const selected = $('pz-cam').querySelectorAll('button')[CAMERA_IDS.indexOf(settings.cam)];
+  if (focusEl) setFocus(selected);
+  else if (selected && lastPress === 'key') selected.focus();
+});
 function pause() {
   if (demoOn()) { demoStop(); return; }                    // Watch How has no pause card: a hidden app, a lost focus or a turned phone ends it on the ready card, so nothing can stay held or paused
   if (practice && (practice.done || practice.ready)) return;
   if (!playing() || M.over || M.phase === 'break') return;
+  matchdayPause();
   M.paused = true;
   $('pz-score').textContent = practice ? practice.name : M.nat[0].name + ' ' + M.score[0] + '\u00a0–\u2060\u00a0' + M.score[1] + ' ' + M.nat[1].name;   // the score never splits across lines (the joiner stops a break after the dash); a drill has no score, so its name
   $('pz-quit').textContent = practice ? practiceBackText() : 'Quit Match'; quitArmed = false;   // a drill goes back to where it came from (practice.js)
   if (two.lost && two.lost.length) seatLost(two.lost[0]); else $('pz-seat').hidden = true;
   renderHintSwitches();
+  syncAudioControls();
+  syncCameraButtons();
+  pauseCameraPreview(false);
   $('pz-cam-note').hidden = true;
   setFocus(null);
   $('m-pause').hidden = false;
@@ -112,6 +138,7 @@ function resume() {
   if (practice && (practice.done || practice.ready)) return;
   if (!M) return;
   M.paused = false; $('m-pause').hidden = true;
+  pauseCameraPreview(false);
   for (const inp of inputs) { inp.keys.clear(); inp.aPressed = inp.bPressed = inp.cPressed = false; inp.cDown = false; inp.flick = 0; inp.gest = null; }
   clearCharge(); // a Kick released on the pause card must not fire when play resumes
   for (const s of M.side) s.pass = null;
@@ -154,7 +181,7 @@ else if (uprightPhone.addListener) uprightPhone.addListener(onOrientation);
    (HOME_STEPS), Back at its top left; Team and Settings has two tabs, Team | Game, in its top bar in place of the title. The focus and a
    controller's first press land on Play, and the arrow keys move between the tiles as a controller's ring does. Two Player has no button
    here (the owner: "take out 2 player from the menu. doesn't work for mobile"): openJoin is its way in, kept with the mode. */
-const BOOL = { sound:1, hints:1, coach:1 };
+const BOOL = { hints:1, coach:1 };
 $('ver').textContent = 'Version ' + GAME_VERSION;              // small, at the foot of Team and Settings' Game tab (data.js)
 const HOME_STEPS = {                                         // each step: its title, its Back's words, the box it opened from, and the step Back goes to
   match:{ title:'Play', back:'Back to Menu', from:'b-match' },   // the owner, 2026-12-09: "Game should be "play"" (the tile, its step and Competitions' Back; Team and Settings' Game tab is another thing and keeps its name)
@@ -168,11 +195,13 @@ let homeStep = null;                                         // the step on show
 let homeTab = 'game';                                        // Team and Settings' tab on show: 'team' (My Team's box opens it) or 'game' (the tile opens it)
 const homePanel = k => (k === 'settings' && homeTab === 'team' ? $('ts-team') : $('hp-' + k));   // a step's panel on show
 function renderHome() {
+  syncAudioControls();
   storeRender();                                           // the locks, Grown-Ups, the Super Fan's colours on My Team's box (src/ui-store.js)
   for (const seg of document.querySelectorAll('.seg[data-key]')) {
     const key = seg.dataset.key;
+    if (key === 'sound' || key === 'commentary') continue;
     const val = key === 'diff' ? kidsSegIndex() : BOOL[key] ? ((key === 'hints' ? settings.hints || settings.coach : settings[key]) ? 0 : 1) : settings[key];   // Difficulty is Kids | Easy | Normal | Hard (kids.js)
-    [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === val)));
+    [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String((key === 'cam' ? CAMERA_IDS[i] : i) === val)));
   }
   if (typeof profileSettings === 'function') profileSettings();   // Age Group | Gender under Difficulty: the profile's answers (src/profile.js)
   myHome();
@@ -306,7 +335,7 @@ $('b-mypick').addEventListener('click', () => { ac(); myClubOpen($('b-mypick'));
    Right from it goes back to the tile Left came from (homeNavLeft), else the tile level with it, so Left then Right is where it started;
    Up and Down from the box go nowhere. On a step, Down from Back (or from Team and Settings' tabs) lands on the step's first row
    (Competitions' tiers, which sit to its right), and Up from that row goes back up (Team and Settings: to the tab on show); Down from Game's Continue Championship, across its top, is Quick Match, and Up from either half is it; in Team and
-   Settings' Game tab Up and Down go a row at a time, to the button nearest across (Difficulty, Age Group | Gender, Sound | Match Help, Half
+   Settings' Game tab Up and Down go a row at a time, to the button nearest across (Difficulty, Age Group | Gender, Sound | Commentary | Match Help, Half
    Length | Camera), the last row's Down to nothing, and Left and Right stay in their row, nothing past either end; along the top bar, Left
    and Right go Back, Team, Game. */
 let homeNavLeft = null;                                      // the last Left from a tile into My Team's column: { at:the button it landed on, box:the tile it left }
@@ -375,13 +404,20 @@ $('s-home').addEventListener('keydown', e => {
 for (const seg of document.querySelectorAll('.seg[data-key]')) {
   [...seg.children].forEach((btn, i) => btn.addEventListener('click', () => {
     const key = seg.dataset.key;
+    if (key === 'sound' || key === 'commentary') { setAudioPreference(key, i === 0); return; }
     if (key === 'diff' && i >= 3 && !storeGate('hard', () => btn.click())) return;   // Hard is in the Full Game (src/store.js)
     if (key === 'diff' && kidsLevel() && i !== 0 && minisOn()) { minisAsk(() => { kidsSegSet(i); save(); renderHome(); }); return; }   // a Mini taking the game off the Kids level is asked Leave Minis? first, and Keep Minis leaves it as it was; anyone else switches at once, with no grown-up check (the owner, 2026-11-14: kids.js)
-    if (key === 'diff') kidsSegSet(i); else if (BOOL[key]) settings[key] = i === 0; else settings[key] = i;
-    if (key === 'cam') { settings.camPick = true; if (M && M.cut) $('pz-cam-note').hidden = false; if (!(M && M.paused) && !$('s-home').hidden) BV.peekUntil = performance.now() + BV_DEMO_PEEK; }   // on the home, the demo behind it shows the height just picked for a moment (PR #14); the pause card's row changes the match itself   // a real choice, so a Top chosen here survives a reload (cleanSettings); a close-up has its own camera, so the pause card says so
+    if (key === 'diff') kidsSegSet(i); else if (BOOL[key]) settings[key] = i === 0; else settings[key] = key === 'cam' ? CAMERA_IDS[i] : i;
+    if (key === 'cam') {
+      settings.camPick = true;                              // a Top explicitly picked here survives a reload
+      if (M && M.paused && !$('m-pause').hidden) {
+        if (M.cut) $('pz-cam-note').hidden = false;
+        else if (!practice && !M.two && !M.tut && M.phase !== 'menu') pauseCameraPreview(true);
+        save(); syncCameraButtons(); return;
+      } else if (!$('s-home').hidden) BV.peekUntil = performance.now() + BV_DEMO_PEEK;
+    }
     if (key === 'hints') settings.coach = settings.hints; // one home switch for control hints and coach tips
     save(); renderHome();
-    if (key === 'sound') { if (settings.sound) ac(); else soundOff(); }
   }));
 }
 
@@ -1170,6 +1206,11 @@ function pickGo() {
     if (pickMode === 'my' && myIs(t)) { myDone(); return; }
     pickSet(0); return;
   }
+  if(pickMode==='quick'&&pickView.every(v=>v?.team&&!v.team.act)){
+    if(!pick.sides[0].set && !pickSet(0))return;
+    if(!pick.sides[1].set && !pickSet(1))return;
+    pickKickOff();return;
+  }
   if (pickReady()) { pickKickOff(); return; }
   pickSet(pickTarget());
 }
@@ -1298,6 +1339,7 @@ let pickFrom = null;                                       // the home's button 
 function openTeams(m, comp, o) {
   const how = (o && o.dev) || (focusEl ? 'pad' : lastPress === 'key' ? 'kb' : pickFilterHow(null, null));   // how it was asked for, for a Filter opened at the top: a controller's ring, a key, a computer's mouse or a finger (pickFilter)
   resultsSync();                                             // a results file that came while the home was not showing (src/results.js)
+  $('s-teams').classList.remove('compare');$('compare').hidden=m!=='quick';$('compare').textContent='Compare stats';$('compare').setAttribute('aria-pressed','false');
   pickMode = m; quickPick = null; pick = { sides:[pickSide(), pickSide()], on:0, opener:0, made:null, lifter:null }; pickView = [null, null];
   pickFrom = (o && o.from) || null;
   champCounty = m === 'champ' && comp === 'county';         // Other County (LOCAL): every county on the ladder, your county first in view
@@ -1313,7 +1355,7 @@ function openTeams(m, comp, o) {
   renderTeams();
   showScreen('s-teams'); $('s-teams').scrollTop = 0;
   if (typeof pickFit === 'function') pickFit();
-  if (pick.sides[0].top && m !== 'setup') pickFilter(0, '', { dev:how, from:'sheet', top:true });   // nothing to open on (no club): the Filter at its top; the setup's Club opens its own (profileStep)
+  if (pick.sides[0].top && m !== 'setup' && m !== 'quick') pickFilter(0, '', { dev:how, from:'sheet', top:true });   // nothing to open on (no club): the Filter at its top; the setup's Club opens its own (profileStep)
 }
 function renderTeams() {
   const ring = focusEl && pickAt(focusEl), typed = pickAt(document.activeElement);
@@ -1340,7 +1382,19 @@ function renderTeams() {
     p.classList.toggle('p1', pair && s === 0); p.classList.toggle('p2', pair && s === 1);
     p.setAttribute('aria-label', pickWho(s));
   }
-  const go = $('t-go'), label = pickPrimary();
+  const fast = quick && pickView.every(v=>v?.team&&!v.team.act);
+  $('s-teams').classList.toggle('simple',quick);
+  if(quick){
+    $('t-title').textContent='Choose teams';
+    $('t-find').hidden=true;
+    for(const side of [0,1]){
+      const btn=pickEl(side,'sheet');
+      if(btn){btn.querySelector('.pk-gn').textContent='Change';btn.setAttribute('aria-label',side?'Change opponent':'Change your team')}
+      const card=pickEl(side,'pick');
+      if(card&&!pickView[side].team.act)card.setAttribute('aria-label','Change '+pickView[side].team.name);
+    }
+  }
+  const go = $('t-go'), label = fast?'Kick off':pickPrimary();
   go.textContent = label; go.hidden = !label;
   $('t-back').textContent = pair ? 'Back to Players' : pickMode === 'career' ? 'Back to New Player' : pickMode === 'my' && pickFrom && pickFrom.id === 'pf-team' ? 'Back to Profile' : 'Back to Menu';   // My Team's picker from My Profile goes back there (myDone)
   navOnly = FL.open && FL.only != null ? FL.only : null;     // 2 Players: each seat drives its own side (pickNav); the open Filter, its side's seat
@@ -1389,7 +1443,7 @@ function pickFit() {
   const scr = $('s-teams'); if (!scr || scr.hidden || !scr.querySelectorAll || !scr.dataset) return;
   const go = $('t-go'), back = $('t-back'), foot = go.parentNode;
   let short = false; try { short = matchMedia('(max-height:440px)').matches; } catch (e) { /* none */ }
-  if (foot && foot.insertBefore && (back.nextElementSibling === go) !== short) foot.insertBefore(short ? back : go, short ? go : back);   // the order on screen is the order for Tab
+  if (pickMode!=='quick' && foot && foot.insertBefore && (back.nextElementSibling === go) !== short) foot.insertBefore(short ? back : go, short ? go : back);   // the order on screen is the order for Tab
   go.style.fontSize = '';
   for (let px = parseFloat(getComputedStyle(go).fontSize) || 22; go.scrollWidth > go.clientWidth + 0.5 && px > 14; ) { px -= 1; go.style.fontSize = px + 'px'; }   // Pick Wolverhampton on one line
   const groups = [...scr.querySelectorAll('.btn.pk-group')];
@@ -1533,7 +1587,7 @@ const flCentre = (l, row) => { if (l) l.scrollTop = !row || row.offsetTop + row.
    their scroll, the rest show their mark. */
 function pickFilterDraw(from = 0) {
   const v = pickView[FL.s], box = $('fl-cols'), res = $('fl-res'), q = $('fl-q'), word = pickFindWord(); if (!v) return;
-  q.placeholder = 'Search ' + word; q.setAttribute('aria-label', 'Search ' + word);
+  q.placeholder = pickMode==='quick'?(FL.s?'Find an opponent':'Find your team'):'Search ' + word; q.setAttribute('aria-label', 'Search ' + word);
   $('m-filter').setAttribute('aria-label', pickWho(FL.s));
   const find = !!FL.q.trim();
   box.hidden = find; res.hidden = !find;
@@ -1608,7 +1662,7 @@ function pickFilter(s, q, how) {
   if ($('s-teams').hidden || !pickFilterable(v)) return false;
   pickFilterShut();
   FL.open = true; FL.s = s; FL.q = String(q || ''); FL.from = o.from || 'sheet'; FL.refit = false;
-  FL.top = !!o.top; FL.embed = FL.top && pickMode === 'setup';   // at the top, nothing chosen (filterCols); the setup's Club holds it in the step, under its Back, dots, title and Skip
+  FL.top = !!o.top || (pickMode === 'quick' && !!pick.sides[s].top && !FL.q); FL.embed = FL.top && pickMode === 'setup';   // at the top, nothing chosen (filterCols); the setup's Club holds it in the step, under its Back, dots, title and Skip
   FL.path = FL.top ? [] : filterPathTo(filterRoot(v.ladder), v.gi) || [];
   m.classList.toggle('fl-top', FL.top); m.classList.toggle('fl-embed', FL.embed);
   if (two.on && !pickOne()) { FL.only = s; navOnly = s; }      // 2 Players: only the seat whose side it is drives it, as each drives only his own card (B is either's: navBack)
@@ -1817,6 +1871,9 @@ function pickClick(e) {
   else if (at.act === 'fav') pickFav(s);
   else if (at.act === 'edit') { const t = pickView[s].team; pick.opener = s; if (t && t.custom) openBuilder(t); }
   else if (at.act === 'pick') {
+    if(pickMode==='quick' && !pickView[s].team.act && pickFilterable(pickView[s]) && !wasRing){
+      if(pickFilter(s,'',{dev:pickFilterHow(e,b),from:'sheet'}))flTapGuard(e);return;
+    }
     const was = pick.on;
     if (!pickSet(s) || pickOne()) return;
     const next = pickReady() ? $('t-go') : pick.on !== s || was !== pick.on ? pickEl(pick.on, 'pick') : null;   // A moves on: Your Team, the Opponent, Kick Off
@@ -1824,6 +1881,7 @@ function pickClick(e) {
   }
 }
 for (const s of [0, 1]) $('t-side' + s).addEventListener('click', pickClick);
+$('compare').addEventListener('click',()=>{const show=$('s-teams').classList.toggle('compare');$('compare').textContent=show?'Hide stats':'Compare stats';$('compare').setAttribute('aria-pressed',String(show));pickFit()});
 $('t-go').addEventListener('click', () => { ac(); pickGo(); });
 $('t-find').addEventListener('click', e => { if (pickFilter(pick.on, '', { dev:pickFilterHow(e, $('t-find')), from:'find' })) flTapGuard(e); });   // the search icon: the Filter for the side being set
 $('t-back').addEventListener('click', () => {
@@ -1902,6 +1960,7 @@ function pickNav(seat, dx, dy) {
   if ($('s-teams').hidden || (!dx && !dy)) return false;
   if (pickLifted(seat)) {
     const go = $('t-go'), back = $('t-back');
+    if(pickMode==='quick' && dx && !dy && focusEl.closest?.('.pk-foot'))return false;
     if (dx && (focusEl === go || focusEl === back)) {        // the bottom row's halves: Left and Right along it, before anything above
       const o = focusEl === go ? back : go, a = focusEl.getBoundingClientRect(), b = o.getBoundingClientRect();
       if (!o.hidden && b.width && Math.abs(a.top - b.top) < 4 && (b.left - a.left)*dx > 0) { setFocus(o); return true; }

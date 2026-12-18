@@ -1,0 +1,282 @@
+// node tools/try-replay.mjs after building. Exercise the real score hook and the
+// vector fallback so no DOM, canvas, sound or asset downloads are required.
+import assert from 'node:assert/strict';
+process.env.SEED ??= '11';
+const { T, inputs, rndCalls, padStub } = await import('./harness.mjs');
+const D = T.debug, A = T.matchday, S = D.settings();
+Object.assign(S, { sound:false, presentation:false, commentary:false, fieldCalls:false });
+D.view(844,390);
+
+function match(team = 0, weather = 'day', extra = {}) {
+  T.newMatch(0,1,{ halfLen:240, diff:1, duels:'live', headless:false, ...extra });
+  D.setMode('match'); D.setTwo(false);
+  A.begin();
+  if (A.state()) A.state().weather = weather;
+  assert.equal(A.replayReady(),false);
+  assert.equal(A.replayDuration(),0);
+  assert.equal(A.drawReplay(0),false);
+  const m = T.M, c = m.players.filter(p => p.team === team)[3];
+  const dir = team ? -1 : 1, finish = team ? 9.6 : 110.4;
+  Object.assign(m,{ phase:'play', set:null, cut:null });
+  Object.assign(c,{ x:finish-34*dir, y:team ? 5 : 34, vx:8*dir, vy:0, fx:dir, fy:0, down:0 });
+  Object.assign(m.ball,{ state:'held', carrier:c, x:c.x, y:c.y, z:0, f:null });
+  return { m,c,dir,finish };
+}
+
+function run({ m,c,dir,finish }, count = 290) {
+  const seed = rndCalls();
+  for (let i=count; i>=1; i--) {
+    m.stepN++;
+    c.x = m.ball.x = finish-8*dir*i*T.STEP;
+    A.tick(T.STEP);
+  }
+  c.x = m.ball.x = finish;
+  assert.equal(rndCalls(),seed,'recording cannot perturb the next play');
+}
+
+function trace(u) {
+  // Offscreen canvas draws are also counted by the spy. Warm the pitch texture
+  // at this heading so the comparison covers only the displayed layers.
+  assert(A.drawReplay(u));
+  let saves = 0, layers = 0;
+  const runners = [], rain = [];
+  globalThis.__ctxSpy = (name,args) => {
+    for (const v of args) if (typeof v === 'number') assert(Number.isFinite(v),name);
+    if (name === 'save') saves++;
+    if (name === 'restore') assert(--saves >= 0);
+    if (name === 'translate') runners.push(args);
+    if (name === 'lineTo') rain.push(args);
+    if (name === 'drawImage') layers++;
+  };
+  try { assert(A.drawReplay(u)); } finally { globalThis.__ctxSpy = null; }
+  assert.equal(saves,0);
+  assert(layers > 0 && runners.length > 0);
+  return { runners, rain:rain.slice(-125), layers };
+}
+
+for (const [team,weather,cam,kind] of [[0,'rain',0,'half'],[1,'night',3,'full'],[0,'day',1,'full']]) {
+  S.cam = cam;
+  const play = match(team,weather), { m,c } = play;
+  run(play);
+  T.arcade.scoreTry(c);
+  assert(A.replayReady());
+  const shot = A.state().lastTry;
+  assert.equal(shot.team,team);
+  assert.equal(shot.weather,weather);
+  assert.equal(shot.frames.length,60);
+  assert(shot.span >= 3.8 && shot.span <= 4.1);
+  assert(A.replayDuration() > 5 && A.replayDuration() <= 6);
+  assert.equal(shot.frames.at(-1).held,m.players.indexOf(c));
+  assert.equal(shot.frames.at(-1).x,play.finish);
+  assert(shot.cutAt > shot.frames[0].t && shot.cutAt < shot.frames.at(-1).t);
+  assert.equal(shot.detail,'Long run');
+  assert.equal(m.ball.carrier,null);
+  m.phase = 'break'; m.over = kind === 'full';
+  D.showBreak(kind);
+  const before = () => JSON.stringify([m,inputs,T.behind.BV,S,rndCalls()]);
+  const state = before(), write = localStorage.setItem;
+  localStorage.setItem = () => assert.fail('a replay must not write to storage');
+  const start = trace(0), mid = trace(0.5), end = trace(1);
+  assert.notDeepEqual(start.runners,end.runners);
+  // Same saved instant, different projection. A change in magnification alone
+  // would not centre the ball carrier in one shot and lead him in the other.
+  const cut = shot.cutAt;
+  shot.cutAt = 0;
+  assert.notDeepEqual(trace(0).runners,start.runners);
+  assert.deepEqual(trace(1),end,'the final shot is still the chosen touchline');
+  shot.cutAt = cut;
+  D.setRM(true);
+  const reduced = trace(0.2);
+  shot.cutAt = 0;
+  assert.deepEqual(trace(0.2),reduced,'reduced motion never cuts between cameras');
+  D.setRM(false); shot.cutAt = cut;
+  assert(before() === state,'drawing must leave the match, controls and live camera untouched');
+  assert.equal(A.drawReplay(NaN),false);
+  A.state().weather = weather === 'day' ? 'rain' : 'day';
+  for (const p of m.players) p.x = p.y = 1;
+  assert.deepEqual(trace(0.5),mid,'later movement and weather cannot rewrite a score');
+  D.view(667,375); D.setRM(true);
+  trace(0.25);
+  D.view(844,390); D.setRM(false);
+  localStorage.setItem = write;
+  A.end();
+  assert(!A.replayReady());
+}
+
+for (const why of ['short','cut','set','maul','jump','gap','hidden','paused','auto','demo','headless']) {
+  const play = match(0,'day',{ [why]:true }), { m,c } = play;
+  if (why === 'hidden') document.hidden = true;
+  if (why === 'paused') m.paused = true;
+  run(play,why === 'short' ? 5 : 80);
+  if (why === 'cut') m.cut = { kind:'goal' };
+  if (why === 'set' || why === 'maul') m.phase = why;
+  if (why === 'jump') m.players[0].y += 12;
+  if (why === 'gap') m.stepN += 35;
+  A.scoreReplay(c.team);
+  assert(!A.replayReady(),why);
+  document.hidden = false;
+}
+
+// A cut followed by a tap-through must not splice old footage onto a new score.
+for (const phase of ['set','cut','maul']) {
+  const play = match();
+  run(play,90);
+  play.m.phase = phase;
+  A.tick(T.STEP);
+  play.m.phase = 'play';
+  run(play,8);
+  A.scoreReplay(0);
+  assert(!A.replayReady(),phase);
+}
+
+const play = match(1);
+play.m.players[0].bind = {};  // partial contact data is safe to ignore
+run(play);
+Object.assign(play.m.ball,{ state:'loose', carrier:null, z:0 });
+A.scoreReplay(1);
+assert.equal(A.state().lastTry.frames.at(-1).held,-1);
+assert(A.drawReplay(1));
+run(play,4);
+A.scoreReplay(1);
+assert(!A.replayReady(),'an unfilmable new score must not offer a stale replay');
+A.end();
+// A complete reel. Score both ways, insert a short unfilmable try, evict
+// two ordinary tries and finish with another unfilmable score. The menu must
+// name the actual try shown, never the later unrecorded one.
+{
+  const {m} = match(), $ = id => document.getElementById(id);
+  const d = A.state(), score = (n, count) => {
+    const team = n%2, c=m.players.filter(p=>p.team===team)[3], dir=team ? -1 : 1;
+    const finish = team ? 9.6 : 110.4;
+    Object.assign(m,{ phase:'play', set:null, cut:null, half:n<=3?1:2, clock:n*6 });
+    Object.assign(c,{ y:team ? 5 : 34, vx:8*dir, vy:0, fx:dir, fy:0, down:0 });
+    Object.assign(m.ball,{ state:'held', carrier:c, x:c.x, y:c.y, z:0, f:null });
+    d.weather = ['rain','night','day'][n%3];
+    run({m,c,dir,finish},count); T.arcade.scoreTry(c);
+  };
+  score(1,90);
+  m.phase='break'; D.showBreak('half');
+  assert.equal($('br-reel').hidden,false);
+  for (const key of ['prev','next','all']) assert($('br-reel-'+key).hidden);
+  assert.equal($('br-film-name').textContent,'FRA 01:00');
+  assert.equal($('br-film-count').textContent,'Try 1 · H1');
+  for (const n of [2,3,4,5,6,7,8]) score(n,n===4||n===8?4:65+15*n);
+  assert.equal(A.replayReady(),false);
+  assert.deepEqual(d.reel.map(c=>c.number),[2,5,6,7]);
+  assert.equal(d.reel[0].detail,'Scores level','an earlier equaliser beats an ordinary later try');
+  assert.deepEqual(d.reel.map(c=>c.weather),['day','day','rain','night']);
+  assert(d.reel.every(c=>c.frames.length<=60));
+  assert.equal(new Set(d.reel.map(c=>c.frames[0].poses)).size,4);
+  m.phase='break';m.over=true;D.showBreak('full');
+  assert.equal(A.replayReady(),true);
+  assert.equal($('br-film-count').textContent,'Try 7 · H2');
+  for (const key of ['prev','next','all']) assert(!$('br-reel-'+key).hidden);
+  const before=()=>JSON.stringify([m,inputs,T.behind.BV,S,rndCalls()]);
+  const snapshot=before(), write=localStorage.setItem;
+  localStorage.setItem=()=>assert.fail('reel writes to storage');
+  $('br-reel-next').click(); assert.equal(d.reelAt,0);
+  assert.equal($('br-film-count').textContent,'Try 2 · H1');
+  $('br-reel-prev').click(); assert.equal(d.reelAt,3);
+  $('br-replay').fire('keydown',{code:'ArrowLeft'});
+  assert.equal($('br-film-count').textContent,'Try 6 · H2');
+  assert.equal($('br-film-name').textContent,'ENG 46:00');
+  $('br-replay').click(); assert.equal(d.watch.at,2);
+  $('br-reel-next').click(); assert.equal(d.reelAt,2,'no switching from the hidden menu');
+  A.watchFrame(0.05);
+  $('md-replay-close').click(); assert(!A.watching());
+  const runMenu = (id) => {
+    $(id).click(); const seen=new Set();
+    for(let j=0;j<520&&A.watching();j++) {
+      seen.add(d.watch.at); assert.equal(d.watch.length,A.replayDuration());
+      A.watchFrame(0.05);
+    }
+    assert(!A.watching()); assert.equal(d.reelAt,2);
+    assert.equal($('m-break').inert,false);
+    return [...seen];
+  };
+  assert.deepEqual(runMenu('br-replay'),[2]);
+  assert.deepEqual(runMenu('br-reel-all'),[0,1,2,3]);
+  $('br-reel-all').click();
+  T.onKey({code:'Escape',preventDefault(){}},true);
+  assert(!A.watching()); assert(before()===snapshot,'the reel must not alter the score, inputs or simulation');
+  localStorage.setItem=write; A.end();
+  match(); assert(!A.state().reel); A.end();
+}
+// A goal goes into the reel through the actual verdict. Reproduce both playing
+// directions and keep a normal conversion, a miss and a skipped kick out.
+{
+  const {m} = match(), d = A.state(), K = T.kick;
+  const kick = (team,kind,why='') => {
+    const p=m.players.find(p=>p.team===team);
+    const g=K.goalOf(team,team ? 42 : 79,team ? 42 : 18,kind,p,{mph:0,x:0,y:0});
+    K.strikeGoal(g,g.ctr,why === 'miss' ? 0.55 : K.aimFor(g,g.ctr));
+    assert.equal(g.ok,why !== 'miss');
+    Object.assign(g,{ stage:'flight', started:true, tStrike:1, watch:!!team, skipped:why==='skipped' });
+    const cut = {kind:'goal',g,inp:inputs[0],t:g.tStrike+K.KICK.hitStop+g.X.t-0.004,exit:-1,acc:0};
+    Object.assign(m,{phase:'cut',cut,goal:g});
+    T.update(T.STEP);
+    assert(g.judged);
+    return g;
+  };
+  const a = kick(0,'penalty'), b = kick(1,'drop');
+  assert.deepEqual(d.reel.map(c=>c.detail),['Penalty','Drop goal']);
+  assert.deepEqual(d.reel[0].kick.L,a.L);
+  assert.deepEqual(d.reel[1].kick.X,b.X);
+  b.X.y=9; a.L.A.h=82;
+  assert.notEqual(d.reel[0].kick.L.A.h,82);
+  assert.notEqual(d.reel[1].kick.X.y,9);
+  kick(1,'conversion'); // the kick puts France ahead
+  assert.equal(d.reel.at(-1).detail,'Conversion');
+  kick(1,'conversion'); kick(0,'penalty','miss'); kick(0,'penalty','skipped');
+  assert.equal(d.reel.length,3);
+  Object.assign(m,{phase:'break',cut:null,goal:null}); D.showBreak('half');
+  const snap=()=>JSON.stringify([m,inputs,T.behind.BV,S,rndCalls()]);
+  const before=snap();
+  assert.equal(document.getElementById('br-film-count').textContent,'Conversion · H1');
+  D.view(568,320);
+  A.watch(true);
+  const seen=new Set();
+  for(let j=0;j<470&&A.watching();j++) {
+    seen.add(d.watch.at);
+    A.watchFrame(0.05);
+  }
+  assert(!A.watching()); assert.deepEqual([...seen],[0,1,2]); D.view(844,390);
+  assert.equal(snap(),before);
+  A.end();
+}
+
+// The introduction neither simulates nor primes the opening pass. A held
+// direction must be released before it can take control of the live match.
+{
+  S.presentation=true;
+  D.startMatch(0,1,false);
+  A.state().weather='rain';
+  const m=T.M;
+  const frozen=()=>JSON.stringify([m,T.behind.BV,S,rndCalls()]);
+  const before=frozen();
+  for (const [w,h] of [[568,320],[844,390],[1024,768]]) {
+    D.view(w,h);
+    A.draw();
+    A.tick(0.25);
+  }
+  assert.equal(frozen(),before);
+  assert.equal(A.state().opening.frames.length,1);
+  const press=(code,repeat=false)=>T.onKey({code,repeat,preventDefault(){}},true);
+  press('KeyJ'); press('KeyK'); press('KeyL'); press('ArrowLeft');
+  const empty=()=>inputs.every(i=>!i.keys.size&&!i.aPressed&&!i.bPressed&&!i.cPressed&&!i.world().mag);
+  assert(empty());
+  press('Space'); assert.equal(A.state().intro,0);
+  press('ArrowLeft',true); assert(empty());
+  assert.equal(A.state().opening,null);
+  press('ArrowLeft'); assert(!empty()); T.onKey({code:'ArrowLeft'},false);
+  D.exitMatch(); D.startMatch(0,1,false);
+  const gp={index:0,mapping:'standard',connected:true,buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0.7,0,0,0]};
+  D.padConnected(gp); padStub([gp]);
+  for (const i of [0,1,4,15]) gp.buttons[i]={pressed:true,value:1};
+  T.pollPads(); assert(empty()); assert.equal(A.state().intro,0);
+  T.pollPads(); assert(empty());
+  gp.axes[0]=0; T.pollPads();
+  gp.axes[0]=0.8; T.pollPads(); assert(!empty());
+  D.exitMatch();
+}
+console.log('Match broadcast passed for both ends, kick verdicts, camera cuts, weather, control isolation and interrupted play.');

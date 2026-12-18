@@ -8,8 +8,8 @@
 // store's name, and Apple's copy never says who the app is for by age (guideline 2.3.8); a share is always stated as a share of
 // what we receive; privacy.html is PRIVACY.md; the fonts line in PRIVACY.md matches how index.html loads its fonts; superfan.html
 // lists exactly the FAN_CLUBS marked agreed, with their shares, and names no other; the game's share line (storeShareLine) uses
-// superfan.html's words; Apple's copy without Super Fan (for a build with no club agreed) names neither Super Fan nor Add Your Team (the import), and
-// the copy with it (the .fan keys) is there for when one is; every page names the company with its registration; the owner's wording
+// superfan.html's words; Apple's copy without Super Fan (for a build with no club agreed) names neither Super Fan nor Add Your Team (the import),
+// the copy with it (the .fan keys) is there for when one is and leaves Add Your Team to its own .import lines, for when STORE_IMPORT is true; every page names the company with its registration; the owner's wording
 // of 9 November 2026 (the subtitle and the Full Game's descriptions) and every place that repeats it in step; the Supporters' Wall on
 // superfan.html (its steps, adults only, a list only for an agreed club), in PRIVACY.md and the launch checklist (removal takes a name
 // off the page, and its earlier versions stay readable in the public repository's history, said plainly), and a crest only with
@@ -135,8 +135,12 @@ const limitOf = key => COPY_LIMITS[key] ?? COPY_LIMITS[key.split('.').slice(0, 2
 // Copy for a build that sells Super Fan: apple.description.fan, apple.review.fan, apple.iap.fan.name and the like. The plain keys are
 // for a build with no partner club agreed (agreed:false everywhere), where the app has no Super Fan and no Add Your Team.
 export const isFanKey = key => /\.fan(?:\.|$)/.test(key);
+// Add Your Team's lines (apple.description.import, apple.review.import): pasted in only once STORE_IMPORT is true in src/store.js.
+export const isImportKey = key => /\.import(?:\.|$)/.test(key);
+const importOn = () => { const f = fs.existsSync(at('src/store.js')) ? fs.readFileSync(at('src/store.js'), 'utf8').match(/^const STORE_IMPORT = (true|false);/m) : null; return !!f && f[1] === 'true'; };
 const FAN_WORDS = /\bsuper\s+fan\b|\bimport\b|\badd\s+your\s+team\b/i;   // Add Your Team is the import's name in the game (2026-11-09)
 // where the fan copy sits in a file, so --launch can leave its placeholders until a club is agreed
+const importRanges = md => [...md.matchAll(/<!--\s*copy:([a-z.]+)\s*-->\s*\n```[a-z]*\n[\s\S]*?\n```/g)].filter(m => isImportKey(m[1])).map(m => [m.index, m.index + m[0].length]);
 const fanRanges = md => [...md.matchAll(/<!--\s*copy:([a-z.]+)\s*-->\s*\n```[a-z]*\n[\s\S]*?\n```/g)].filter(m => isFanKey(m[1])).map(m => [m.index, m.index + m[0].length]);
 // The company line every page ends with: who makes the game, where it is registered, its number and its registered office (UK
 // companies must show these on their websites: the Company, LLP and Business (Names and Trading Disclosures) Regulations 2015, reg 25).
@@ -251,8 +255,10 @@ if (fs.existsSync(at('privacy.html'))) ok(read('privacy.html') === privacyHtml(r
   // Super Fan in Apple's copy only where the build sells it: a reviewer sent looking for a purchase or Add Your Team the app does not
   // have is a guideline 2.1 or 2.3.1 rejection (LAUNCH_CHECKLIST.md, section 4)
   for (const k of ['apple.description', 'apple.review', 'apple.description.fan', 'apple.review.fan']) ok(keys.has(k), `the listing copy has ${k}`);
-  for (const b of blocks.filter(b => b.key.startsWith('apple.') && !isFanKey(b.key))) ok(!FAN_WORDS.test(b.text), `${b.file}: ${b.key} is for a build with no Super Fan, so names neither Super Fan nor Add Your Team (the import) (those go in ${b.key}.fan)`);
-  for (const k of ['apple.description.fan', 'apple.review.fan']) { const b = blocks.find(x => x.key === k); if (b) ok(/\bSuper Fan\b/.test(b.text) && /\bAdd Your Team\b/.test(b.text) && !/\bImport (?:Club|Data)\b/.test(b.text), `${b.file}: ${k} sells Super Fan and Add Your Team, by the game's name for it`); }
+  for (const b of blocks.filter(b => b.key.startsWith('apple.') && !isFanKey(b.key) && !isImportKey(b.key))) ok(!FAN_WORDS.test(b.text), `${b.file}: ${b.key} is for a build with no Super Fan and Add Your Team off, so names neither (those go in ${b.key}.fan and the .import lines)`);
+  for (const k of ['apple.description.fan', 'apple.review.fan']) { const b = blocks.find(x => x.key === k); if (b) ok(/\bSuper Fan\b/.test(b.text) && !/\badd\s+your\s+team\b|\bimport\b/i.test(b.text), `${b.file}: ${k} sells Super Fan, and leaves Add Your Team to the .import lines (it is the Full Game's, and off until STORE_IMPORT)`); }
+  for (const k of ['apple.description.import', 'apple.review.import']) { const b = blocks.find(x => x.key === k); ok(!!b && /\bAdd Your Team\b/.test(b.text) && !/\bsuper\s+fan\b/i.test(b.text) && !/\bImport (?:Club|Data)\b/.test(b.text), `the listing copy has ${k}: Add Your Team, by the game's name for it, and not as Super Fan's`); }
+  console.log(importOn() ? 'STORE_IMPORT is true: add the Add Your Team lines (apple.description.import, apple.review.import)' : 'STORE_IMPORT is false: leave out the Add Your Team lines');
   {
     const fc = fanClubs(), agreed = !!(fc && fc.clubs && fc.clubs.some(c => c.agreed === true));
     console.log(agreed ? 'A partner club is agreed in FAN_CLUBS: submit with apple.description.fan and apple.review.fan, and attach its tryline.fan product with tryline.full'
@@ -406,7 +412,7 @@ for (const size of LISTING_SIZES) {
     ? [...LISTING_PAGES.map(p => p.file), 'PRIVACY.md', 'store-listing/APP_STORE.md', 'store-listing/LISTING.md', 'store-listing/LAUNCH_CHECKLIST.md', ...(agreed ? ['store-listing/SUPER_FAN.md'] : [])]
     : OWN;
   const left = launchFiles.filter(f => fs.existsSync(at(f)) && !f.startsWith('tools/')).flatMap(f => {
-    const md = read(f), skip = agreed ? [] : fanRanges(md);
+    const md = read(f), skip = [...(agreed ? [] : fanRanges(md)), ...(importOn() ? [] : importRanges(md))];
     return [...md.matchAll(/\[OWNER:[^\]]*\]/g)].filter(m => !skip.some(([a, b]) => m.index >= a && m.index < b)).map(m => `${f}: ${m[0]}`);
   });
   if (iosLaunch || flags.has('--launch')) ok(!left.length, `no owner placeholders left${left.length ? ':\n  ' + left.join('\n  ') : ''}`);
