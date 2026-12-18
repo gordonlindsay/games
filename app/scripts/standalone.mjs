@@ -86,12 +86,12 @@ export function standalone({ data = true, feeds = true, names = true, testers = 
     change(/function localRated\(t\) \{[^]*?\n\}/,'function localRated(t) { return null; }');
   }
   if (feeds) {
-    change(/const ratingsLine = [^\n]+/,"const ratingsLine = () => 'TryLine Game Ratings';");
+    change(/const ratingsLine = [^\n]+/,"const ratingsLine = () => T_('TryLine Game Ratings');");
     change(/const RESULTS = \{ on:true,/, 'const RESULTS = { on:false,');
     for (const name of ['ratingsBoot','resultsBoot']) change(new RegExp('function '+name+'\\(\\) \\{[^]*?\\n\\}'),'function '+name+'() { return false; }');
-    change(/const myLeagueLine = [^\n]+/,"const myLeagueLine = t => t && t.league || '';");
-    change(/: c\.league \? `<span>\$\{esc\(c\.league\)\}.*? : '';/,": esc(myLeagueLine(c));");
-    change(/: c\.league \? c\.league \+ .*?Last Season' : '';/,": myLeagueLine(c);");
+    change(/const myLeagueLine = [^\n]+/,"const myLeagueLine = t => (t && t.league ? (t.custom ? t.league : T_(t.league)) : '');");
+    change(/: c\.league \? `<span>\$\{esc\(c\.custom .*? : '';/,": esc(myLeagueLine(c));");
+    change(/: c\.league \? \(c\.custom .*? : '';/,": myLeagueLine(c);");
     if (js.includes('Last Season')) throw Error('Check remaining historic labels');
   }
   if (names) {

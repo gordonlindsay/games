@@ -54,7 +54,7 @@ function maulCall(k, mate) {
   k.offloaded = true; k.aiOff = null;                      // no offload once the maul is called
   k.mate = mate; mate.bind = k; mate.bindOff = { x:-d*0.75, y:(mate.y >= c.y ? 1 : -1)*0.35 }; endSprint(mate);   // bound on his back: bindMove pulls him in as it pulls a tackler onto the hip
   st('maulCall'); st('maulCall' + c.team);
-  if (k.maul.cut) say('Maul', '', c.team); else tag('Maul', c.x, c.y);
+  if (k.maul.cut) say(K_('Maul'), '', c.team); else tag(K_('Maul'), c.x, c.y);
   sfx('tackle'); if (ringed(c)) buzz(30, c.team);
 }
 /* contactStep's hook, every step of a bind: the CPU's call, the join, and the driven maul. True when it has the bind this step. */
@@ -137,8 +137,8 @@ function maulPush(C, s, dt) {                              // a human pack's sho
   const t = C.t, inp = inputOf(s), sign = s === C.team ? 1 : -1;
   if (inp && inp.aPressed && t > CUT_IN) {
     const note = text => { if (M.two) C.msg[s] = { text, at:t }; else say(text, 'small'); };
-    if (t < MAUL.set - 0.08) { if (!C.early[s] && !C.hit[s]) { C.early[s] = true; note('Early'); } }   // a press in the Bind call forfeits the timed shove, nothing more
-    else if (!C.hit[s] && !C.early[s] && t <= MAUL.set + 0.28) { C.hit[s] = true; C.fwd += MAUL.hit*sign; note('Good Timing'); buzz(25, s); }
+    if (t < MAUL.set - 0.08) { if (!C.early[s] && !C.hit[s]) { C.early[s] = true; note(K_('Early')); } }   // a press in the Bind call forfeits the timed shove, nothing more
+    else if (!C.hit[s] && !C.early[s] && t <= MAUL.set + 0.28) { C.hit[s] = true; C.fwd += MAUL.hit*sign; note(K_('Good Timing')); buzz(25, s); }
     if (t >= MAUL.set) { C.rate[s] += 1; C.taps[s]++; }
   }
   if (t < MAUL.set) return 0;
@@ -183,17 +183,17 @@ function maulResult(C, res) {
     placeBall(bx, by); M.phaseCount++;
     startSet({ kind:'ruck', team:att, x:bx, y:by, t:MAUL.useT, maul:true, then:s => { releaseTo(att, s.x, s.y, 'ruck', s.picker); if (strong) surge(att, MAUL.surge); } });   // Use It: the ball back to the scrum-half, quick
   };
-  if (!C.cut) { if (res === 'use') tag('Use It', ex, ey); else if (res === 'held') tag('Held Up', ex, ey); apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself)
-  say(res === 'try' ? 'Maul Try' : res === 'use' ? 'Use It' : 'Held Up', res === 'use' && !strong ? 'small' : '', res === 'held' ? def : att);
+  if (!C.cut) { if (res === 'use') tag(K_('Use It'), ex, ey); else if (res === 'held') tag(K_('Held Up'), ex, ey); apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself)
+  say(res === 'try' ? K_('Maul Try') : res === 'use' ? K_('Use It') : K_('Held Up'), res === 'use' && !strong ? 'small' : '', res === 'held' ? def : att);
   if (res === 'held') sfx('whistle'); else if (res === 'try') sfx('roar');
   finishCut(apply, res === 'try' ? 0.6 : 0.8);
 }
 function maulResume(C) { if (!C.engaged) C.t = Math.max(CUT_IN, C.t - 0.6); }   // a pause before the Drive gives the thumb a moment, as the scrum's
 function maulCues(C) {                                     // two player's bottom bar: each pack's Push, and the stick for both
   const out = [];
-  for (const t of [0, 1]) { const s = seatOfTeam(t); if (s != null) out.push([s, seatKey(s, 'a') + ' · Push · ' + maulSteerKey(s) + ' · Steer']); }
+  for (const t of [0, 1]) { const s = seatOfTeam(t); if (s != null) out.push([s, seatKey(s, 'a') + ' · ' + T_('Push') + ' · ' + maulSteerKey(s) + ' · ' + T_('Steer')]); }
   return out;
 }
-function maulSteerKey(s) { const sch = seatScheme(s); return !sch ? 'Stick' : sch === 'right' ? 'Arrows' : 'W S'; }   // the stick's up and down: a pad's stick, the arrows, or W and S
-function maulHint(C, t, kb) { return C.result ? null : card('Maul', C.team === t ? 'Your Ball' : 'Hold Them Up', [row([chip('v')], kb ? 'Steer' : 'Steer With the Stick'), row([chip('a', 'Push')], 'Tap Push to Drive')]); }
-function maulTutCards(name, steer) { return [['Maul', 'Steer With ' + steer], ['Maul', 'Tap ' + name('a', 'Push') + ' to Drive']]; }
+function maulSteerKey(s) { const sch = seatScheme(s); return !sch ? T_('Stick##joystick') : sch === 'right' ? T_('Arrows##keys') : 'W S'; }   // the stick's up and down: a pad's stick, the arrows, or W and S
+function maulHint(C, t, kb) { return C.result ? null : card(T_('Maul'), C.team === t ? T_('Your Ball') : T_('Hold Them Up'), [row([chip('v')], kb ? T_('Steer') : T_('Steer With the Stick')), row([chip('a', T_('Push'))], T_('Tap Push to Drive'))]); }
+function maulTutCards(name, steer) { return [[T_('Maul'), T_('Steer With {0}', steer)], [T_('Maul'), T_('Tap {0} to Drive', name('a', T_('Push')))]]; }

@@ -9,6 +9,7 @@
 // node tools/pressure.mjs --pins              prints this build's fingerprints with PRESSURE and the maul off, Bouncy Egg's, and PRESSURE off alone
 // GAME=<b706c3e>/index.html node tools/pressure.mjs --pins   gives the same on b706c3e: how OFF below was pinned (EGG on 0b1293c and OFF_MAUL on wt/maul, the same way)
 process.env.SEED ??= '11';
+import { unwrapped } from './source.mjs';
 const { T, reseed, rndCalls, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const STEP = T.STEP, M = () => T.M, X = T.teams, C = T.contact, P = T.press, $ = id => document.getElementById(id);
@@ -397,7 +398,7 @@ done('10 render');
 // 11. the words, and the README
 begin('words');
 {
-  const script = readGameSource().match(/<script>([\s\S]*)<\/script>/)[1];
+  const script = unwrapped(readGameSource().match(/<script>([\s\S]*)<\/script>/)[1]);
   ok(/tag\('Pressure On'/.test(script) && /tag\('Loose Ball'/.test(script), 'Pressure On and Loose Ball are tags');
   ok(!/[←→]/.test('Pressure On') && /^[A-Z][a-z]+ [A-Z][a-z]+$/.test('Pressure On'), 'Title Case, two short words, no arrow');
   ok(!/'Steal'|jackal/.test(script), 'no Steal prompt and no jackal anywhere in the code, comments included (contact.mjs 19 holds the same)');

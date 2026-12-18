@@ -4,7 +4,7 @@ function penalty(team, x, y) {
   sfx('whistle');
   placeBall(x, y);
   M.poss = team;
-  startSet({ kind:'penalty', team, x, y, t:1.1, snap:true, label:'Penalty ' + M.nat[team].id, then:s => {
+  startSet({ kind:'penalty', team, x, y, t:1.1, snap:true, label:T_('Penalty {0}##a side code', M.nat[team].id), then:s => {
     const dP = hyp(oppLine(s.team)-s.x, s.y-35);
     if (isHuman(s.team)) openPenalty(s.team, s.x, s.y, dP);
     else cpuPenalty(s.team, s.x, s.y, dP);
@@ -27,7 +27,7 @@ function penChoice(team, x, y, c, g) {
     const nx = clamp(x + dirOf(team)*(20 + M.nat[team].kicking*3 + traitTouch(team, x, y)), 15, 105);   // a Long Boot finds touch further on (src/traits.js)
     sfx('kick');
     restart('penaltyTouch', team, nx, y);    // after the hooter too: the kicking side gets its lineout
-  } else startSet({ kind:'tap', team, x, y, t:0.8, snap:true, label:'Tap and Go', then:s => releaseTo(s.team, s.x, s.y, 'tap') });
+  } else startSet({ kind:'tap', team, x, y, t:0.8, snap:true, label:K_('Tap and Go'), then:s => releaseTo(s.team, s.x, s.y, 'tap') });
 }
 function scoreTry(p) {
   if (practice) { practiceTry(p); return; }
@@ -38,7 +38,7 @@ function scoreTry(p) {
   goldenScored();
   placeBall(clamp(p.x,0,120), clamp(p.y,0,70));
   p.vx *= 0.3; p.vy *= 0.3;
-  say(M.golden ? 'Golden Try' : 'Try', 'big', team, null, false, (typeof squadName === 'function' ? squadName(p) : '')); sfx('whistle'); sfx('roar'); buzz(60);
+  say(M.golden ? K_('Golden Try') : K_('Try'), 'big', team, null, false, (typeof squadName === 'function' ? squadName(p) : '')); sfx('whistle'); sfx('roar'); buzz(60);
   startSet({ kind:'try', team, x:p.x, y:clamp(p.y,1,69), t:1.9, then:s => M.golden ? endHalf() : conversion(s.team, s.y) });   // a Golden Try needs no conversion
 }
 function conversion(team, y) {
@@ -201,15 +201,15 @@ function strikeGoal(g, m, aim) {                           // draws no random nu
   return g;
 }
 function gradeOf(g) {
-  if (g.ok) return g.res === 'postIn' ? 'Off the Post' : g.res === 'barIn' ? 'Off the Bar' : (g.m >= g.lo && g.m <= g.hi ? 'Pure Strike' : null);
-  if (g.m > g.hi) return 'Overcooked';
-  if (g.m < g.lo) return 'Under-Hit';
-  if (scores(judgeCross(crossOf(launchOf({ ...g, W:{ x:0, y:0, mph:0 } }, g.m, g.aim, g.curl))))) return 'Wind';   // would have scored in still air
-  return 'Pure Strike';
+  if (g.ok) return g.res === 'postIn' ? K_('Off the Post') : g.res === 'barIn' ? K_('Off the Bar') : (g.m >= g.lo && g.m <= g.hi ? K_('Pure Strike') : null);
+  if (g.m > g.hi) return K_('Overcooked');
+  if (g.m < g.lo) return K_('Under-Hit');
+  if (scores(judgeCross(crossOf(launchOf({ ...g, W:{ x:0, y:0, mph:0 } }, g.m, g.aim, g.curl))))) return T_('Wind##why the kick missed');   // would have scored in still air
+  return K_('Pure Strike');
 }
 function verdictOf(g) {
-  if (g.ok) return g.kind === 'conversion' ? 'Converted' : g.kind === 'penalty' ? 'Penalty Goal' : 'Drop Goal';
-  return { wideL:'Wide Left', wideR:'Wide Right', short:'Short', post:'Off the Post', bar:'Off the Bar' }[g.res];
+  if (g.ok) return g.kind === 'conversion' ? T_('Converted##the conversion kick went over') : g.kind === 'penalty' ? K_('Penalty Goal') : K_('Drop Goal');
+  return { wideL:K_('Wide Left'), wideR:K_('Wide Right'), short:T_('Short##a kick that did not reach the posts'), post:K_('Off the Post'), bar:K_('Off the Bar') }[g.res];
 }
 function cpuKickInputs(g) {                                // the CPU allows for about 90% of the wind, with some spread
   const k = KICK, di = cpuSide(g.team) ? levelOf(g.team) : 1;   // a CPU kicker's spread is its level's
@@ -305,13 +305,13 @@ function goalResume(c) {                                   // back to Aim with t
 }
 function goalLabels(c) {
   const g = c.g;
-  if (g.watch) return ['Skip', null, false, false];
-  if (g.type === 'drop') return [null, 'Kick', false, g.stage === 'wait' && !c.after && !g.out];
-  return ['Kick', null, g.stage === 'aim' && !c.after, false];
+  if (g.watch) return [K_('Skip'), null, false, false];
+  if (g.type === 'drop') return [null, K_('Kick'), false, g.stage === 'wait' && !c.after && !g.out];
+  return [K_('Kick'), null, g.stage === 'aim' && !c.after, false];
 }
 function dropGoal(team, quiet) {                           // quiet: the close-up has already shown the verdict and added the points
   lockerTally('drops', team);                              // every drop goal, the open-play kind too, for the Locker (a plain counter, src/locker.js)
-  if (!quiet) { M.score[team] += M.rules.points.dropGoal; say('Drop Goal', 'big', team, null, false, nameKick && nameKick.team === team && M.players.includes(nameKick) ? (typeof squadName === 'function' ? squadName(nameKick) : '') : ''); sfx('roar'); goldenScored(); }
+  if (!quiet) { M.score[team] += M.rules.points.dropGoal; say(K_('Drop Goal'), 'big', team, null, false, nameKick && nameKick.team === team && M.players.includes(nameKick) ? (typeof squadName === 'function' ? squadName(nameKick) : '') : ''); sfx('roar'); goldenScored(); }
   placeBall(M.ball.x, M.ball.y);
   startSet({ kind:'score', team, x:M.ball.x, y:M.ball.y, t:quiet ? 0.6 : 1.6, then:() => restart('afterScore', 1-team) });
 }
@@ -355,8 +355,8 @@ function dropPress(c) {
 }
 function kickLabel(t) {                                    // the small button with the ball in hand, for the human on side t: what this press will do. Through a hold it stays what the press promised
   const c = ctrlOf(t);
-  if (!c) return 'Kick';
-  if (sideOf(t).charging && M.ball.carrier === c) return M.dropArmed[t] ? 'Drop Goal' : 'Kick';
+  if (!c) return K_('Kick');
+  if (sideOf(t).charging && M.ball.carrier === c) return M.dropArmed[t] ? K_('Drop Goal') : K_('Kick');
   return dropZone(c).ok ? 'Drop Goal' : 'Kick';
 }
 // the world `lead` seconds on, run the way the hold will run it: the real step for everyone (the kicker on his stick, a CPU kicker checking
@@ -458,7 +458,7 @@ function dropStop(c, how, q, hitT) {                       // Smothered before t
   const g = c.g;
   g.out = how; g.outQ = q; g.judged = true; g.tauStop = c.t - CUT_IN;
   if (how === 'charged') { g.hitT = hitT; strikeNow(c); M.stats.dg.charged[g.team]++; }
-  say(how === 'charged' ? 'Charged Down' : 'Smothered', '', 1 - g.team);
+  say(how === 'charged' ? K_('Charged Down') : K_('Smothered'), '', 1 - g.team);
   sfx('tackle'); buzz(30);
   c.skipAt = c.t + 0.25;
   finishCut(() => applyDrop(c), 0.9);

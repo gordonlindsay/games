@@ -138,7 +138,7 @@ function storeTeamFree(t, cat) {
 const storeShareOk = c => c.agreed === true && typeof c.share === 'number' && Number.isFinite(c.share) && c.share > 0 && c.share <= 100;
 /* The share is of what we receive (the proceeds, after the store's commission), never of the price. tools/listing.mjs holds
    superfan.html to these same words. */
-const storeShareLine = c => 'Supports ' + c.name + ': ' + c.share + '% of what we receive for every Super Fan unlock goes to the club.';
+const storeShareLine = c => T_('Supports {0}: {1}% of what we receive for every Super Fan unlock goes to the club.', c.name, c.share);
 /* What can be bought, in the app: for a locked feature, what unlocks it; for the Grown-Ups panel (f null), all not yet owned.
    A Super Fan club is offered only once its share is set and agreed. */
 function storeOffers(f) {
@@ -160,7 +160,7 @@ function storeWallMail(c, name) {
   const n = storeWallName(name);
   if (!c || !c.name || n.length < 2) return null;
   const subject = "Supporters' Wall: " + c.name;
-  const body = ['Name: ' + n, 'Club: ' + c.name, '', "I am 18 or over. I agree to be listed on the Supporters' Wall by this name, and I can ask to be removed at any time."].join('\r\n');
+  const body = [T_('Name: {0}', n), T_('Club: {0}', c.name), '', T_("I am 18 or over. I agree to be listed on the Supporters' Wall by this name, and I can ask to be removed at any time.")].join('\r\n');
   return 'mailto:' + STORE_MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
 }
 

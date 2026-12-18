@@ -17,14 +17,14 @@ const TUT_IDS = ['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 
 const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend', 'pass', 'tag', 'back'];   // drillSeen: the drills whose Watch How has played on this device, each opened with it once (drill-demo.js)
 const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
 const COACH_LINE = {
-  offload: 'Tap Pass \u2014 offload!',
-  step: 'Flick across \u2014 side step',
-  tackle: 'Tap Tackle \u2014 they\u2019re in reach',
-  duel: 'Wait for gold, then go',
-  kick: 'Hold it, let go in the gold',
-  pass: 'Tap Pass to move it',
-  sprint: 'Hold Sprint for a burst',
-  ruck: 'Steer your player to the ball. The referee decides the rest',
+  offload: K_('Tap Pass \u2014 offload!'),
+  step: K_('Flick across \u2014 side step'),
+  tackle: K_('Tap Tackle \u2014 they\u2019re in reach'),
+  duel: K_('Wait for gold, then go'),
+  kick: K_('Hold it, let go in the gold'),
+  pass: K_('Tap Pass to move it'),
+  sprint: K_('Hold Sprint for a burst'),
+  ruck: K_('Steer your player to the ball. The referee decides the rest'),
 };
 const HOME_LAST = ['champ', 'career'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last)
 const PICK_KEY = /^[A-Za-z0-9-]{1,24}$/, PICK_GROUP = /^[a-z0-9.-]{1,24}$/;   // a team's key (keyOf: a code, a made team's, a My League side's) and a ladder group's (pickLadder)
@@ -180,6 +180,7 @@ function cleanChamp(c) {
 function cleanSettings(g) {
   if (!g || typeof g !== 'object' || Array.isArray(g)) return;
   if (g.half === 0 || g.half === 1 || g.half === 2) settings.half = g.half;
+  if (LANGS.some(l => l[0] === g.lang)) settings.lang = g.lang;   // the language chosen in Settings; without one, the device's (src/lang.js)
   if (g.diff === 0 || g.diff === 1 || g.diff === 2) settings.diff = g.diff;
   settings.international = g.diff === 2 && g.international === true;
   if (typeof g.sound === 'boolean') settings.sound = g.sound;

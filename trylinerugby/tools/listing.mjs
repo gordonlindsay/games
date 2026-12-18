@@ -167,7 +167,8 @@ function storeShareWords() {
     const src = fs.readFileSync(path.join(dir, f), 'utf8');
     if (!/\bconst storeShareLine\b/.test(src)) continue;
     const m = src.match(/const storeShareLine\s*=\s*\(?\s*(\w+)\s*\)?\s*=>\s*'Supports '\s*\+\s*\1\.name\s*\+\s*': '\s*\+\s*\1\.share\s*\+\s*'([^'\\]*)'/)
-      || src.match(/const storeShareLine\s*=\s*\(?\s*(\w+)\s*\)?\s*=>\s*`Supports \$\{\1\.name\}: \$\{\1\.share\}([^`$\\]*)`/);
+      || src.match(/const storeShareLine\s*=\s*\(?\s*(\w+)\s*\)?\s*=>\s*`Supports \$\{\1\.name\}: \$\{\1\.share\}([^`$\\]*)`/)
+      || src.match(/const storeShareLine\s*=\s*\(?\s*(\w+)\s*\)?\s*=>\s*T_\('Supports \{0\}: \{1\}([^'\\]*)', \1\.name, \1\.share\)/);
     return m ? { file:f, words:m[2] } : { file:f, error:'not in a shape this check reads' };
   }
   return null;

@@ -31,17 +31,17 @@
      skin and hair always; his body follows the side, so a men's side never draws a female body nor a women's side a male one, bar
      the mixed Minis, where it is his own.
    ========================================================= */
-const PROFILE_AGES = [{ id:'mini', name:'Mini', line:'Up to ' + MIXED_THROUGH, k:'#5fd38a', h:0.66 }, { id:'junior', name:'Junior', line:(MIXED_THROUGH + 1) + ' to 17', k:'#5fb8ff', h:0.83 }, { id:'adult', name:'Adult', line:'18 and Over', k:'#ff9f43', h:1 }];   // the Mini band is the mixed one (MIXED_THROUGH, data.js), so the two never part
-const PROFILE_GENDERS = [{ id:'male', name:'Male', k:'#4fd1c5' }, { id:'female', name:'Female', k:'#ff8466' }, { id:'na', name:'Not Say', k:'#c58cff' }];   // colours of their own, none an age group's, so no card seems to belong with one on the step before
-const PROFILE_BODIES = ['Male', 'Female'];                 // Your Look's Body row, for Not Say (or no gender): look.g 0 or 1
+const PROFILE_AGES = [{ id:'mini', name:K_('Mini'), get line() { return T_('Up to {0}##ages', MIXED_THROUGH); }, k:'#5fd38a', h:0.66 }, { id:'junior', name:K_('Junior'), get line() { return T_('{0} to 17##ages', MIXED_THROUGH + 1); }, k:'#5fb8ff', h:0.83 }, { id:'adult', name:K_('Adult'), get line() { return T_('18 and Over'); }, k:'#ff9f43', h:1 }];   // the Mini band is the mixed one (MIXED_THROUGH, data.js), so the two never part
+const PROFILE_GENDERS = [{ id:'male', name:K_('Male'), k:'#4fd1c5' }, { id:'female', name:K_('Female'), k:'#ff8466' }, { id:'na', name:K_('Not Say'), k:'#c58cff' }];   // colours of their own, none an age group's, so no card seems to belong with one on the step before
+const PROFILE_BODIES = [K_('Male'), K_('Female')];                 // Your Look's Body row, for Not Say (or no gender): look.g 0 or 1
 const PROFILE_NUM = 5;                                      // the shirt that wears your look in a match: the fly-half, at the heart of the play (traits.js names the sevens shirts)
-const PROFILE_STEPS = [{ id:'age', title:'Age Group' }, { id:'gender', title:'Gender' }, { id:'level', title:'Difficulty' }, { id:'club', title:'Pick Your Club' }, { id:'look', title:'Your Look' }];
+const PROFILE_STEPS = [{ id:'age', title:K_('Age Group') }, { id:'gender', title:K_('Gender') }, { id:'level', title:K_('Difficulty') }, { id:'club', title:K_('Pick Your Club') }, { id:'look', title:K_('Your Look') }];
 const profileAt = id => PROFILE_STEPS.findIndex(s => s.id === id);   // a step's place by its name, so Back, Skip and the dots follow the order
 /* The setup's Difficulty (1.10, the owner, 2026-11-16: "Difficulty level needs setting at the start too"; on the mock-ups, Build With Hard):
    Kids | Easy | Normal | Hard, the Difficulty row's four in its order (kidsSegSet's index), in equal quarters. Every level on one ground
    (the pitch's --rule-hi) with chalk balls, so no level reads as an age group's card: the count of balls carries the level, one to four.
    Hard carries the game's lock on the free tier and opens the Unlock card (storeGate('hard')), as the Difficulty row's Hard does. */
-const PROFILE_LEVELS = [{ id:'kids', name:'Minis', n:1, k:'var(--rule-hi)' }, { id:'easy', name:'Juniors', n:2, k:'var(--rule-hi)' }, { id:'normal', name:'Adults', n:3, k:'var(--rule-hi)' }, { id:'hard', name:'Professional', n:4, k:'var(--rule-hi)' }, { id:'international', name:'International', n:5, k:'var(--rule-hi)' }];
+const PROFILE_LEVELS = [{ id:'kids', name:K_('Minis'), n:1, k:'var(--rule-hi)' }, { id:'easy', name:K_('Juniors'), n:2, k:'var(--rule-hi)' }, { id:'normal', name:K_('Adults'), n:3, k:'var(--rule-hi)' }, { id:'hard', name:K_('Professional'), n:4, k:'var(--rule-hi)' }, { id:'international', name:K_('International'), n:5, k:'var(--rule-hi)' }];
 /* The level an age group suggests, marked and focused as the step opens until one is picked: Mini Kids, Junior Easy, Adult (or no age
    group) Normal. Skip keeps it: the age group sets it as ever (profileSet). */
 const profileSuggest = age => PROFILE_LEVELS[profileLevel(age) ?? 2].id;
@@ -208,10 +208,10 @@ function profileStep(i, focus) {
   const opts = st.id === 'age' ? PROFILE_AGES : st.id === 'level' ? PROFILE_LEVELS : PROFILE_GENDERS, now = st.id === 'level' ? R.level || profileSuggest(R.age) : R[st.id];   // the level the age group suggests is the card marked, until one is picked
   $('su-opts').classList.toggle('su-lvl', st.id === 'level');   // the levels: four quarters, chalk balls
   $('su-step').innerHTML = profileDots(R.step);
-  $('su-title').textContent = st.title;
+  $('su-title').textContent = T_(st.title);
   $('su-quick').hidden = st.id !== 'gender';
   $('su-back').disabled = !R.step;                       // nothing before the first step: its slot kept empty (the title stands where it does on every step), and Skip the one way on
-  $('su-opts').innerHTML = opts.map(o => `<button class="btn su-opt" data-v="${o.id}" aria-pressed="${o.id === now}" style="--k:${o.k}"><span class="su-pic">${profilePic(st.id, o)}</span><span class="su-word">${esc(o.name)}</span>${o.line ? `<span class="su-line">${esc(o.line)}</span>` : ''}</button>`).join('');
+  $('su-opts').innerHTML = opts.map(o => `<button class="btn su-opt" data-v="${o.id}" aria-pressed="${o.id === now}" style="--k:${o.k}"><span class="su-pic">${profilePic(st.id, o)}</span><span class="su-word">${esc(T_(o.name))}</span>${o.line ? `<span class="su-line">${esc(o.line)}</span>` : ''}</button>`).join('');
   for (const b of $('su-opts').querySelectorAll('[data-v]')) { b.addEventListener('click', () => profileAnswer(b.dataset.v)); if (['hard', 'international'].includes(b.dataset.v) && typeof storeMark === 'function') storeMark(b, 'hard'); }   // Hard: the game's lock on the free tier
   showScreen('s-setup'); $('s-setup').scrollTop = 0;
   profileFocus($('s-setup'), focus || DEFAULT_FOCUS['s-setup']());
@@ -219,7 +219,7 @@ function profileStep(i, focus) {
 /* Where the setup is: a short bar a step, the steps done dimmer, this one bright, the rest faint; read out as 2 of 4. A picture, not the
    words of a lesson (the game's own rule for what a child reads: tools/training.mjs). */
 function profileDots(i) {
-  return `<span class="su-dots" role="img" aria-label="${i + 1} of ${PROFILE_STEPS.length}">${PROFILE_STEPS.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('')}</span>`;
+  return `<span class="su-dots" role="img" aria-label="${T_('{0} of {1}', i + 1, PROFILE_STEPS.length)}">${PROFILE_STEPS.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('')}</span>`;
 }
 /* A screen of the profile's shown: the keyboard's focus on its first choice where the keyboard was used last (a controller's ring too, where
    it was the controller), else on the screen itself, so the arrow keys work from the start and nothing looks chosen for a finger. */
@@ -322,13 +322,13 @@ function profileRender() {
   const club = myClubTeam(), c = club || MY_PLAIN, n = myNatTeam(null);   // no club (1.10): the row reads Pick Your Club, the look in a plain kit
   profileSeg('pf-age', PROFILE_AGES, profile.age, true);
   profileSeg('pf-gender', PROFILE_GENDERS, profile.gender, false);
-  $('pf-club').innerHTML = `${jersey(c)}<span class="pf-names"><b>${esc(club ? listName(c) : 'My Team')}</b><span>${esc(listName(n))}</span></span>`;
-  $('pf-team').textContent = club ? 'Change' : 'Pick Your Club';   // no club: My Team, and Pick Your Club, as on the home's box
-  $('pf-team').setAttribute('aria-label', club ? 'Change My Team: ' + listName(c) + ', ' + listName(n) : 'Pick Your Club');
+  $('pf-club').innerHTML = `${jersey(c)}<span class="pf-names"><b>${esc(club ? listName(c) : T_('My Team'))}</b><span>${esc(listName(n))}</span></span>`;
+  $('pf-team').textContent = club ? T_('Change') : T_('Pick Your Club');   // no club: My Team, and Pick Your Club, as on the home's box
+  $('pf-team').setAttribute('aria-label', club ? T_('Change My Team: {0}, {1}', listName(c), listName(n)) : T_('Pick Your Club'));
   const drawn = profileDraw($('pf-cv'), c, profile.look);
   $('pf-cv').hidden = !drawn; $('pf-shirt').hidden = drawn;
   if (!drawn) $('pf-shirt').innerHTML = jersey(c, 'big');
-  $('pf-look').textContent = profile.look ? 'Change Look' : 'Make Your Look';
+  $('pf-look').textContent = profile.look ? T_('Change Look') : T_('Make Your Look');
   if (!drawn && profile.look && typeof ART !== 'undefined' && ART.state === 'idle' && typeof artLoad === 'function') artLoad();   // the picture once the art is in (profileArtIn)
 }
 /* An age group's or a gender's row, built once and pressed as the profile stands (none where it has no answer): My Profile's, each age
@@ -338,7 +338,7 @@ function profileSeg(id, list, now, lines) {
   const el = $(id), all = () => (el.querySelectorAll ? [...el.querySelectorAll('[data-v]')] : []);
   if (!el.dataset.built) {
     el.dataset.built = '1';
-    el.innerHTML = list.map(o => `<button data-v="${o.id}">${lines && o.line ? `<b>${esc(o.name)}</b><span>${esc(o.line)}</span>` : esc(o.name)}</button>`).join('');
+    el.innerHTML = list.map(o => `<button data-v="${o.id}">${lines && o.line ? `<b>${esc(T_(o.name))}</b><span>${esc(o.line)}</span>` : esc(T_(o.name))}</button>`).join('');
     for (const b of all()) b.addEventListener('click', () => (list === PROFILE_AGES ? profileAge(b.dataset.v) : profileGender(b.dataset.v)));
   }
   for (const b of all()) b.setAttribute('aria-pressed', String(b.dataset.v === now));

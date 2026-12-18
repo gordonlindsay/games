@@ -1,4 +1,4 @@
-import { readGameSource } from './source.mjs';
+import { readGameSource, unwrapped } from './source.mjs';
 // Teams: kit clashes, local clubs, teams you make, and championships built from any six.
 // Also the menu (Quick Match first, no Duels switch) and the save: what loads, what is dropped.
 // Exits 1 on any failure.
@@ -1107,8 +1107,8 @@ function settle(pick) {
     ok(cr.league === 'cel' && C.clean(JSON.parse(JSON.stringify(cr))).league === 'cel', 'a career at Dublin plays the cel list and keeps it through a reload'); C.set(null); }
   X.restore({ settings:{ pool:'int', cat:'men' } }); D.goHome();
   // labels: Title Case, no arrow glyphs or disclosure triangles, minimal prose; 44px; the motion
-  const menus = fs.readFileSync(new URL('../src/ui-menus.js', import.meta.url), 'utf8'), body = readGameSource(), css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
-  ok(/<div class="modal" id="m-filter" hidden role="dialog" aria-modal="true" aria-label="Your Team">/.test(body) && menus.includes('data-act="sheet" aria-haspopup="dialog"') && /id="t-find" aria-label="Filter Teams" aria-haspopup="dialog"/.test(body) && menus.includes("$('t-find').setAttribute('aria-label', 'Filter ' + pickFindWord());") && menus.includes("$('m-filter').setAttribute('aria-label', pickWho(FL.s));"), 'the group\'s button and the search icon say what they open (aria-haspopup), and the Filter is a dialog named for its side');
+  const menus = unwrapped(fs.readFileSync(new URL('../src/ui-menus.js', import.meta.url), 'utf8')), body = readGameSource(), css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  ok(/<div class="modal" id="m-filter" hidden role="dialog" aria-modal="true" aria-label="Your Team">/.test(body) && menus.includes('data-act="sheet" aria-haspopup="dialog"') && /id="t-find" aria-label="Filter Teams" aria-haspopup="dialog"/.test(body) && menus.includes("$('t-find').setAttribute('aria-label', pickFindWord() === 'Clubs' ? 'Filter Clubs' : 'Filter Teams');") && menus.includes("$('m-filter').setAttribute('aria-label', pickWho(FL.s));"), 'the group\'s button and the search icon say what they open (aria-haspopup), and the Filter is a dialog named for its side');
   const screen = menus.slice(menus.indexOf('/* ---------- The team screen: Your Team v Opponent'), menus.indexOf('function myPick'));
   ok(!/[←-↙⇐-⇙▲-◿—]/.test(screen + body.slice(body.indexOf('id="s-teams"'), body.indexOf('id="s-build"'))) && !/summary|details/.test(body.slice(body.indexOf('id="s-teams"'), body.indexOf('id="s-build"'))), 'no arrow, triangle or em dash, and no disclosure summary');
   ok(/const motionOn = \(\) => \{ try \{ return !matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches;/.test(menus) && /if \(!how \|\| !motionOn\(\)\) return;/.test(menus) && /el\.animate\(\[\{ opacity:0, transform:from \}, \{ opacity:1, transform:'none' \}\], \{ duration:PICK\.ms,/.test(menus) && /PICK = \{ ms:200,/.test(menus), 'the motion is opacity and transform only, 200ms, and none with reduced motion');

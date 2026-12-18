@@ -1,6 +1,5812 @@
 
 (() => {
 'use strict';
+/* =========================================================
+   Languages: English, French, Spanish, Italian and Japanese.
+   The game is written in English, and an English phrase is its own key: T_('Half Time') is 'Half Time' in English and the line for it in
+   src/lang-fr.js, lang-es.js, lang-it.js or lang-ja.js otherwise. A phrase with no line shows in English, never blank.
+   - T_(phrase, ...values): the phrase as shown, with {0}, {1} filled in. A whole sentence is one phrase, so each language keeps its own
+     word order: never glue translated pieces together. A word with two meanings carries a note after ##, which is never shown:
+     T_('Back##button'), T_('Back##position').
+   - TN_(n, one, many, ...values): a count. {0} is n, {1} on are the values.
+   - K_(phrase): marks a phrase kept in data, so tools/lang.mjs finds it. It changes nothing; T_ turns it into the language where it is shown.
+   - sideName(team): a side's name as shown. The nations, the Home Nations and the Legends have a translation, and so has the Women or Minis
+     after any of the game's own sides; a club keeps its name, and a side or a player someone has named is never looked up.
+   - langNum(n): a number with the language's own separator.
+   The rules the code keeps to: data, saves, ids and every comparison stay English, and T_ is called where a phrase is drawn, never as the
+   game loads (the language is read from the save in boot.js, after the app has put a lost save back). In English T_ hands back the very
+   text it was given, so the English game is the one it always was. Nothing here draws a random number.
+   ========================================================= */
+const LANGS = [['en', 'English'], ['fr', 'Français'], ['es', 'Español'], ['it', 'Italiano'], ['ja', '日本語']];
+const LANG_WORDS = {};                                      // filled by src/lang-<code>.js: { 'English phrase':'its line' }
+let langCode = 'en', langMissed = null;                     // langMissed: a Set while a tool is listening for phrases with no line
+const K_ = phrase => phrase;
+const langBare = s => { const i = s.indexOf('##'); return i < 0 ? s : s.slice(0, i); };
+const langFill = (s, values) => (values.length ? s.replace(/\{(\d)\}/g, (hole, i) => (i < values.length ? values[i] : hole)) : s);
+function langLook(key) {                                    // a phrase's line, or its English
+  if (langCode === 'en') return langBare(key);
+  if (langCode === 'xx') return key && !key.includes('⟦') ? '⟦' + langBare(key) + '⟧' : langBare(key);   // the tools' test language: every phrase that went through T_ shows its brackets
+  const words = LANG_WORDS[langCode];
+  if (words && Object.hasOwn(words, key)) return words[key];
+  if (langMissed) langMissed.add(key);
+  return langBare(key);
+}
+function T_(phrase, ...values) { return typeof phrase === 'string' ? langFill(langLook(phrase), values) : phrase; }
+function TN_(n, one, many, ...values) { return langFill(langLook(n === 1 || (n === 0 && langCode === 'fr') ? one : many), [Number.isInteger(n) ? n : langNum(n), ...values]); }   // French counts none as one
+const langLocale = () => ({ fr:'fr-FR', es:'es-ES', it:'it-IT', ja:'ja-JP' }[langCode] || 'en-GB');
+const langNum = n => n.toLocaleString(langLocale());
+function sideName(t) {
+  const name = t ? t.name : '';
+  if (langCode === 'en' || !t || t.custom) return name;
+  if (t.legend) return legendName(t);
+  const c = TEAM_CATS.find(x => x.id === t.cat), tag = c && c.tag && name.endsWith(c.tag) ? c.id : '', bare = tag ? name.slice(0, -c.tag.length) : name;
+  const base = isNation(t) || t.id === CUP_TOUR_SIDE.id ? T_(bare) : bare;
+  return tag === 'women' ? T_('{0} Women##side', base) : tag === 'minis' ? T_('{0} Minis##side', base) : base;
+}
+/* The device's language, if the game has it: the first of its list that it does, else English. */
+function langDevice() {
+  let list = [];
+  try { list = navigator.languages && navigator.languages.length ? [...navigator.languages] : [navigator.language]; } catch (e) { list = []; }
+  for (const l of list) { const code = String(l || '').toLowerCase().split('-')[0]; if (LANGS.some(x => x[0] === code)) return code; }
+  return 'en';
+}
+/* choice: settings.lang, a code, or '' for the device's own. Sets the language and puts the page's own words (index.html) into it. */
+function langSet(choice) {
+  langCode = choice === 'xx' || LANGS.some(x => x[0] === choice) ? choice : langDevice();
+  if (typeof document === 'undefined' || !document.documentElement) return langCode;
+  if (langCode !== 'en') langPage(document.body);
+  if (langCode !== 'en' && langCode !== 'xx') langWatch(document.body);
+  try { document.documentElement.lang = langCode === 'xx' ? 'en' : langCode; } catch (e) { /* a stub page */ }
+  return langCode;
+}
+/* Words too long for their place, in another language only: their size stepped down a pixel at a time until fits() holds, to a floor. English
+   is never touched: it was laid out for its own words, so the English game draws as it always did. fits() defaults to the words inside el's
+   own box. Nothing without a layout (the tools' stand-in page) is measured. */
+function langFit(el, floor = 10, fits) {
+  if (langCode === 'en' || !el || !el.style || typeof getComputedStyle !== 'function' || typeof el.scrollWidth !== 'number' || !el.getClientRects().length) return;
+  el.style.fontSize = '';
+  const ok = fits || (() => el.scrollWidth <= el.clientWidth + 0.5);
+  let px = parseFloat(getComputedStyle(el).fontSize) || 0;
+  while (px > floor && !ok()) { px -= 1; el.style.fontSize = px + 'px'; }
+}
+const langMeet = (a, b) => !!a && !!b && a.width > 0 && b.width > 0 && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;   // two boxes overlap
+/* Everywhere else: any words that run past their own box, or past the button, card or panel they sit in, are stepped down a pixel at a time
+   to 70% of their size (never under 10px), as they land on the page or as their screen or card is shown. Only in French, Spanish, Italian
+   and Japanese: the watcher is never set up in English (nor in the bracket test language), so nothing in the English game is measured or
+   changed. Each element's own size is put back first when its words change, so a shorter line is drawn at full size again. */
+let langWatching = null;
+const langShrunk = new WeakMap();                     // element -> its own inline font-size before the fitter changed it
+function langWatch(root) {
+  if (langWatching || !root || typeof MutationObserver !== 'function' || typeof getComputedStyle !== 'function') return;
+  langWatching = new MutationObserver(list => {
+    const todo = new Set();
+    for (const m of list) {
+      const t = m.type === 'characterData' ? m.target.parentElement : m.target;
+      if (t && t.nodeType === 1) todo.add(langScope(t));   // the whole button or card, so words shrunk together grow back together
+    }
+    for (const t of todo) langFitAll(t);
+  });
+  langWatching.observe(root, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden'] });
+  langFitAll(root);
+}
+const langPainted = (e, k) => e.tagName === 'BUTTON' || (k.backgroundColor !== 'rgba(0, 0, 0, 0)' && k.backgroundColor !== 'transparent') || k.backgroundImage !== 'none' || parseFloat(k.borderTopWidth) > 0;
+function langInk(el, k) {                             // the box of el's own words, the letters without the line's leading
+  const size = parseFloat(k.fontSize) || 16; let L = 1e9, T = 1e9, R = -1e9, B = -1e9;
+  for (const n of el.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()) {
+    const r = document.createRange(); r.selectNodeContents(n);
+    for (const q of r.getClientRects()) { if (q.width < 0.5 || q.height < 0.5) continue; const t = Math.max(0, (q.height - size*0.78)/2); L = Math.min(L, q.left); R = Math.max(R, q.right); T = Math.min(T, q.top + t); B = Math.max(B, q.bottom - t); }
+  }
+  return R > L ? { left:L, right:R, top:T, bottom:B } : null;
+}
+function langOver(el) {                               // how far el's words run past their box: { x, y, box }, box the button, card or panel they sit in
+  const k0 = getComputedStyle(el), I = langInk(el, k0);
+  if (!I) return { x:0, y:0, box:null };
+  const past = b => Math.max(b.left - I.left, I.right - b.right);
+  let x = Math.max(0, -I.left, I.right - innerWidth), y = 0;
+  for (let e = el; e && e !== document.body; e = e.parentElement) {
+    const k = e === el ? k0 : getComputedStyle(e);
+    if (k.display === 'inline' || k.display === 'contents') continue;
+    const b = e.getBoundingClientRect(), s = e.offsetWidth ? b.width/e.offsetWidth || 1 : 1;   // a card's pop-in scale, taken out
+    const pad = { left:b.left + parseFloat(k.borderLeftWidth)*s, right:b.right - parseFloat(k.borderRightWidth)*s, top:b.top + parseFloat(k.borderTopWidth)*s, bottom:b.bottom - parseFloat(k.borderBottomWidth)*s };
+    const sx = /auto|scroll/.test(k.overflowX), sy = /auto|scroll/.test(k.overflowY);
+    if (/hidden|clip/.test(k.overflowX)) x = Math.max(x, past(pad)/s);
+    if (/hidden|clip/.test(k.overflowY)) y = Math.max(y, Math.max(pad.top - I.top, I.bottom - pad.bottom)/s);
+    if (sx || sy) return { x, y, box:null };          // a list made to scroll: its words are reached by scrolling
+    if (langPainted(e, k)) {
+      const inner = { left:pad.left + parseFloat(k.paddingLeft)*s, right:pad.right - parseFloat(k.paddingRight)*s };
+      return { x:Math.max(x, past(inner)/s), y:Math.max(y, Math.max(b.top - I.top, I.bottom - b.bottom)/s), box:e };
+    }
+    if (e === el) x = Math.max(x, past(b)/s);
+  }
+  return { x, y, box:null };
+}
+const langWords = root => [root, ...root.querySelectorAll('*')].filter(e => !/^(CANVAS|SCRIPT|STYLE|svg|SVG|INPUT|TEXTAREA|SELECT)$/.test(e.tagName) && [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) && e.getClientRects().length);
+function langShrink(els) {                            // one step smaller for each that is above its floor: true if any could
+  let any = false;
+  for (const el of els) {
+    if (!langShrunk.has(el)) langShrunk.set(el, { was:el.style.fontSize, full:parseFloat(getComputedStyle(el).fontSize) || 16 });
+    const f = langShrunk.get(el), px = parseFloat(getComputedStyle(el).fontSize) || f.full, floor = Math.max(10, Math.round(f.full*0.7));
+    if (px - 1 >= floor) { el.style.fontSize = (px - 1) + 'px'; any = true; }
+  }
+  return any;
+}
+function langScope(t) {                              // the button, card or panel round t, short of a list that scrolls
+  for (let e = t; e && e !== document.body; e = e.parentElement) {
+    const k = getComputedStyle(e);
+    if (/auto|scroll/.test(k.overflowX + k.overflowY)) return t;
+    if (langPainted(e, k)) return e;
+  }
+  return t;
+}
+function langFitAll(root) {
+  if (!root.isConnected || !root.getClientRects().length) return;   // hidden: fitted when it is shown
+  for (const el of [root, ...root.querySelectorAll('*')]) if (langShrunk.has(el)) { el.style.fontSize = langShrunk.get(el).was; langShrunk.delete(el); }
+  const done = new Set();
+  for (const el of langWords(root)) {
+    if (done.has(el)) continue;
+    let o = langOver(el);
+    if (o.x <= 1 && o.y <= 1) continue;
+    const group = o.y > 1 && o.box ? langWords(o.box) : [el];   // too tall for its card: everything in the card a step smaller together
+    group.forEach(e => done.add(e));
+    for (let n = 0; n < 40 && (o.x > 1 || o.y > 1) && langShrink(o.y > 1 ? group : [el]); n++) o = langOver(el);
+  }
+}
+const LANG_ATTRS = ['aria-label', 'placeholder', 'title', 'alt'];
+/* The words written in index.html: each run of text and each label that has a line of its own. data-note gives an element's words their note
+   (the ## of T_). Run once, before anything is drawn over them. */
+function langPage(root) {
+  if (!root || typeof document.createTreeWalker !== 'function') return;
+  const walk = document.createTreeWalker(root, 5), seen = [];   // 5: elements and text
+  for (let n = walk.currentNode; n; n = walk.nextNode()) seen.push(n);
+  for (const n of seen) {
+    const el = n.nodeType === 1 ? n : n.parentElement, note = el && el.dataset && el.dataset.note ? '##' + el.dataset.note : '';
+    if (n.nodeType === 1) { for (const a of LANG_ATTRS) { const v = n.getAttribute(a); if (v && /[A-Za-z]/.test(v)) n.setAttribute(a, T_(v + note)); } continue; }
+    if (/^(SCRIPT|STYLE)$/.test(el.tagName)) continue;
+    const text = n.nodeValue, bare = text.trim();
+    if (/[A-Za-z]/.test(bare)) n.nodeValue = text.replace(bare, () => T_(bare + note));
+  }
+}
+/* French. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
+   says which meaning it is, and is never shown. */
+LANG_WORDS.fr = {
+  // data.js
+  "International":"International",
+  "National":"National",
+  "Local":"Local",
+  "England":"Angleterre",
+  "England 2":"Angleterre 2",
+  "France":"France",
+  "Scotland":"Écosse",
+  "South Africa":"Afrique du Sud",
+  "Australia":"Australie",
+  "New Zealand":"Nouvelle-Zélande",
+  "Japan":"Japon",
+  "Counties":"Comtés",
+  "Premiership":"Premiership",
+  "Championship":"Championnat",
+  "Provinces":"Provinces",
+  "Men":"Hommes",
+  "Women":"Femmes",
+  "Minis":"Minis",
+  "Pace":"Vitesse",
+  "Power":"Force",
+  "Handling":"Mains",
+  "Kicking":"Jeu au pied",
+  "Stamina":"Endurance",
+  "White":"Blanc",
+  "Black":"Noir",
+  "Navy":"Bleu marine",
+  "Royal Blue":"Bleu roi",
+  "Sky Blue":"Bleu ciel",
+  "Red":"Rouge",
+  "Maroon":"Bordeaux",
+  "Green":"Vert",
+  "Bottle Green":"Vert bouteille",
+  "Gold":"Or",
+  "Orange":"Orange",
+  "Purple":"Violet",
+  "Knock-On":"En-avant",
+  "Held in Goal":"Retenu dans l’en-but",
+  "Held Up":"Maul stoppé",
+  "Dead Ball":"Ballon mort",
+  "Into Touch":"En touche",
+  "Out on the Full":"Direct en touche",
+  "Kick to Touch":"Pénaltouche",
+  // kit-design.js
+  "Plain##shirt design":"Uni",
+  "Hoops##shirt design":"Cerclé",
+  "Halves##shirt design":"Moitiés",
+  "Quarters##shirt design":"Quartiers",
+  "Stripes##shirt design":"Rayures",
+  "Sash":"Diagonale",
+  "Chest Band":"Bandeau",
+  // ratings.js
+  "{0} Star":"{0} étoile",
+  "{0} Stars":"{0} étoiles",
+  "Counties 5":"Comtés 5",
+  "Counties 3":"Comtés 3",
+  "Counties 1":"Comtés 1",
+  "Regional 2":"Régionale 2",
+  "Regional 1":"Régionale 1",
+  "Top Flight":"Élite",
+  "National Champions":"Champions nationaux",
+  "Jan":"janv.",
+  "Feb":"févr.",
+  "Mar##month":"mars",
+  "Apr":"avr.",
+  "May##month":"mai",
+  "Jun":"juin",
+  "Jul":"juil.",
+  "Aug":"août",
+  "Sep":"sept.",
+  "Oct":"oct.",
+  "Nov":"nov.",
+  "Dec":"déc.",
+  "{0} {1} {2}##day, month, year":"{0} {1} {2}",
+  "Ratings from World Rankings and Recent Results":"Notes selon le classement mondial et les résultats récents",
+  "Updated {0}":"Mise à jour : {0}",
+  // results.js
+  "Sun##weekday":"dim.",
+  "Mon":"lun.",
+  "Tue":"mar.",
+  "Wed":"mer.",
+  "Thu":"jeu.",
+  "Fri":"ven.",
+  "Sat##weekday":"sam.",
+  "{0} {1} {2}##weekday, day, month":"{0} {1} {2}",
+  "Form {0}##recent results":"Forme {0}",
+  "Form plus {0}##recent results":"Forme plus {0}",
+  "Form minus {0}##recent results":"Forme moins {0}",
+  "Won":"Gagné",
+  "Drew":"Nul",
+  "Lost":"Perdu",
+  "(Walkover)":"(forfait)",
+  "Won {0} v {1}":"Gagné {0} contre {1}",
+  "Drew {0} v {1}":"Nul {0} contre {1}",
+  "Lost {0} v {1}":"Perdu {0} contre {1}",
+  // names.js
+  "Forward":"Avant",
+  "Scrum-Half":"Demi de mêlée",
+  "Fly-Half":"Ouvreur",
+  "Centre##position":"Centre",
+  "Wing##position":"Ailier",
+  "Let's try a different name.":"Essayons un autre nom.",
+  // persistence.js
+  "Tap Pass — offload!":"Appuie sur Passer : offload !",
+  "Flick across — side step":"Coup de stick de côté : crochet !",
+  "Tap Tackle — they’re in reach":"Appuie sur Plaquer : c’est à ta portée",
+  "Wait for gold, then go":"Attends le doré, puis vas-y",
+  "Hold it, let go in the gold":"Maintiens, puis relâche dans le doré",
+  "Tap Pass to move it":"Appuie sur Passer pour faire vivre le ballon",
+  "Hold Sprint for a burst":"Maintiens Sprint pour accélérer",
+  "Steer your player to the ball. The referee decides the rest":"Dirige ton joueur vers le ballon. L’arbitre décide du reste",
+  // store.js
+  "Supports {0}: {1}% of what we receive for every Super Fan unlock goes to the club.":"Club soutenu : {0}. {1} % de ce que nous recevons pour chaque déblocage Super fan est reversé au club.",
+  "Name: {0}":"Nom : {0}",
+  "Club: {0}":"Club : {0}",
+  "I am 18 or over. I agree to be listed on the Supporters' Wall by this name, and I can ask to be removed at any time.":"J’ai 18 ans ou plus. J’accepte de figurer sur le Mur des supporters sous ce nom, et je peux demander à tout moment que mon nom soit retiré.",
+  // match.js
+  "Stronger Side":"Adversaire favori",
+  "22 Drop-Out":"Renvoi aux 22",
+  "Scrum {0}##a side code":"Mêlée {0}",
+  "Lineout {0}##a side code":"Touche {0}",
+  "Intercepted":"Interception !",
+  "Turnover":"Turnover",
+  "Picked Up":"Ramassé !",
+  // passing.js
+  "Charged Down":"Contré !",
+  // contact.js
+  "Loose Ball":"Ballon libre",
+  "Offload":"Offload",
+  "Fend":"Raffut",
+  "Tripped":"Au sol !",
+  "Stopped":"Stoppé !",
+  "Big Hit":"Tampon !",
+  "Ankle Tap":"Cuillère",
+  "Pressure On":"Pression !",
+  // goal-kicks.js
+  "Penalty {0}##a side code":"Pénalité {0}",
+  "Tap and Go":"Jouer vite",
+  "Golden Try":"Essai en or",
+  "Try":"Essai",
+  "Off the Post":"Poteau !",
+  "Off the Bar":"Barre !",
+  "Pure Strike":"Frappe parfaite",
+  "Overcooked":"Trop fort",
+  "Under-Hit":"Trop faible",
+  "Wind##why the kick missed":"Le vent !",
+  "Converted##the conversion kick went over":"Transformé !",
+  "Penalty Goal":"Pénalité",
+  "Drop Goal":"Drop",
+  "Wide Left":"À gauche",
+  "Wide Right":"À droite",
+  "Short##a kick that did not reach the posts":"Trop court",
+  "Skip":"Ignorer",
+  "Kick":"Taper",
+  "Smothered":"Étouffé !",
+  // set-pieces.js
+  "Early":"Trop tôt",
+  "Good Timing":"Bon timing",
+  "Pushover##a scrum shoved over the try line":"Essai en poussée",
+  "Scrum Penalty {0}##a side code":"Pénalité {0}",
+  "Against the Head":"Ballon volé !",
+  "Go-Forward Ball":"Mêlée dominante",
+  "Scrum Won":"Mêlée gagnée",
+  "Lineout Steal":"Touche volée",
+  "Lineout Won":"Touche gagnée",
+  "Overthrown##a lineout throw too long":"Lancer trop long",
+  // maul.js
+  "Maul":"Maul",
+  "Use It":"Jouez-le !",
+  "Maul Try":"Essai sur maul",
+  "Push":"Pousser",
+  "Steer":"Diriger",
+  "Stick##joystick":"Stick",
+  "Arrows##keys":"Flèches",
+  "Your Ball":"Ton ballon",
+  "Hold Them Up":"Bloque-les",
+  "Steer With the Stick":"Dirige avec le stick",
+  "Tap Push to Drive":"Appuie vite pour avancer",
+  "Steer With {0}":"Dirige avec {0}",
+  "Tap {0} to Drive":"Appuie sur {0} pour avancer",
+  // duels.js
+  "Get Past":"Déborder",
+  "Key Pass":"Passe clé",
+  "Tackle##move":"Plaquage",
+  "Block##move":"Couper",
+  "Line Break":"Percée !",
+  "Wrong Way":"Mauvais côté",
+  "Too Early":"Trop tôt",
+  "Too Late":"Trop tard",
+  "Broken Tackle":"Plaquage cassé",
+  "Draw and Pass":"Bien fixé !",
+  "Dummy":"Feinte",
+  "Covered##the receiver was marked":"Couvert !",
+  "Not Fooled":"Pas dupe !",
+  "Missed":"Manqué !",
+  "Knocked Down":"Déviée !",
+  "Perfect":"Parfait",
+  // calls.js
+  "On Fire":"En feu !",
+  // ball.js
+  "Dropped##the ball":"Perdu !",
+  // movement.js
+  "No Support":"Pas de soutien",
+  "Side Step":"Crochet",
+  "Last Play":"Dernière action",
+  // championship.js
+  "Win##result":"Victoire",
+  "Draw##result":"Match nul",
+  "Losing Bonus":"Bonus défensif",
+  "Try Bonus":"Bonus offensif",
+  "{0}st":"{0}er",
+  "{0}nd":"{0}e",
+  "{0}rd":"{0}e",
+  "{0}th":"{0}e",
+  "{0}, level on points with {1}":"{0}, à égalité avec {1}",
+  "{1}, {0} point clear":"{1}, {0} point d’avance",
+  "{1}, {0} points clear":"{1}, {0} points d’avance",
+  "{1}, {0} point behind":"{1}, {0} point de retard",
+  "{1}, {0} points behind":"{1}, {0} points de retard",
+  "Round {0} of 5":"Journée {0} sur 5",
+  "Grand Slam":"Grand Chelem",
+  "Champions":"Champions",
+  "Triple Crown":"Triple Couronne",
+  "Wooden Spoon":"Cuillère de bois",
+  "Runners-Up":"Deuxième place",
+  "3rd":"3e",
+  "4th":"4e",
+  "5th":"5e",
+  "Final Table":"Classement final",
+  "{0} win the Grand Slam and the Triple Crown":"Grand Chelem et Triple Couronne : {0}",
+  "{0} win the Grand Slam":"Grand Chelem : {0}",
+  "{0} win the championship and the Triple Crown":"Titre et Triple Couronne : {0}",
+  "{0} win the championship":"Vainqueur : {0}",
+  "{0}, ahead on tries":"{0}, grâce aux essais",
+  "{0}, ahead on points difference":"{0}, à la différence de points",
+  "{0} take the Triple Crown, and finish {1}":"{0} : Triple Couronne, {1} au classement",
+  "{0} take the Wooden Spoon":"Cuillère de bois : {0}",
+  "{0} finish {1}, level with {2}":"{0} : {1}, à égalité avec {2}",
+  "{0}, behind on tries":"{0}, avec moins d’essais",
+  "{0}, behind on points difference":"{0}, avec une moins bonne différence de points",
+  "{1} finish {2}, {0} point short of {3}":"{1} : {2}, {0} point derrière {3}",
+  "{1} finish {2}, {0} points short of {3}":"{1} : {2}, {0} points derrière {3}",
+  "For the Grand Slam":"Pour le Grand Chelem",
+  "A draw is enough":"Un nul suffit",
+  "A win takes the title":"Une victoire et c’est le titre",
+  "A try-bonus win takes the title":"Une victoire avec bonus offensif et c’est le titre",
+  "Must win to stay in it":"Il faut gagner pour rester dans la course",
+  "Five rounds. Top the table.":"Cinq journées. Vise la première place.",
+  "Champions, with a round to play":"Titre assuré à une journée de la fin",
+  "Champions, with {0} rounds to play":"Titre assuré à {0} journées de la fin",
+  "{0}, and out of the title":"{0}, le titre s’est envolé",
+  "{0}. Still in it":"{0}. Toujours dans la course",
+  // competitions.js
+  "Surrey Cup":"Surrey Cup",
+  "Surrey Trophy":"Surrey Trophy",
+  "Surrey Shield":"Surrey Shield",
+  "Surrey Bowl":"Surrey Bowl",
+  "Hampshire Cup":"Hampshire Cup",
+  "Hampshire Bowl":"Hampshire Bowl",
+  "Hampshire Plate":"Hampshire Plate",
+  "County Cup":"Coupe du comté",
+  "County Trophy":"Trophée du comté",
+  "County Shield":"Bouclier du comté",
+  "County Bowl":"Challenge du comté",
+  // cups.js
+  "European Cup":"Coupe d’Europe",
+  "World Cup":"Coupe du monde",
+  "Home Nations Tour":"Tournée britannique",
+  "Home Nations":"Nations britanniques",
+  "Semi-Final":"Demi-finale",
+  "Final":"Finale",
+  "Quarter-Final":"Quart de finale",
+  "Series Won":"Série gagnée",
+  "Series Lost":"Série perdue",
+  "Winners":"Vainqueurs",
+  "Semi-Finalists":"Demi-finalistes",
+  "Quarter-Finalists":"Quart-de-finalistes",
+  "Pool Stage":"Phase de poules",
+  // career.js
+  "Tag Chase":"Chasse aux tags",
+  "Bouncy Egg":"Œuf sauteur",
+  "Create a Gap":"Créer l’intervalle",
+  "Pass Around the Circle":"Passe en cercle",
+  "Tackling":"Plaquage",
+  "Driving":"Poussée",
+  "Ball Back":"Libérer le ballon",
+  "Cones":"Plots",
+  "Defend a Breakaway":"Stopper l’échappée",
+  "My League":"Mon championnat",
+  "Back to Career":"Retour à la carrière",
+  // traits.js
+  "Burst":"Turbo",
+  "Crunch":"Percuteur",
+  "Hand-Off":"Raffut",
+  "Safe Hands":"Mains sûres",
+  "Long Boot":"Gros pied",
+  "Engine":"Moteur",
+  // locker.js
+  "Bronze##medal":"Bronze",
+  "Silver##medal":"Argent",
+  "Gold##medal":"Or",
+  "Hat-Trick":"Triplé",
+  "Score 3 tries in a match.":"Marque 3 essais en un match.",
+  "Sharpshooter":"Pied en or",
+  "Kick 3 goals in a match.":"Réussis 3 tirs en un match.",
+  "Big Hitter":"Mur de fer",
+  "Make 3 Big Hits in a match.":"Fais 3 tampons en un match.",
+  "Clean Sheet":"Zéro essai",
+  "Win and let in no tries.":"Gagne sans encaisser d’essai.",
+  "Win in Golden Try.":"Gagne sur un essai en or.",
+  "Comeback":"Remontée",
+  "Win after losing at half time.":"Retard à la pause ? Gagne !",
+  "Score a drop goal.":"Réussis un drop.",
+  "On Fire Twice":"En feu 2 fois",
+  "Go On Fire twice in a match.":"Sois en feu 2 fois en un match.",
+  "Win a Championship.":"Gagne un championnat.",
+  "Star Pupil":"Élève star",
+  "Get 3 stars in a mini game.":"Fais 3 étoiles en mini-jeu.",
+  "Silverware":"Palmarès",
+  "Win a cup or a crown.":"Gagne une coupe ou une couronne.",
+  "Call-Up":"Sélection",
+  "Get called up.":"Décroche une sélection.",
+  "Classic":"Classique",
+  "Pink":"Rose",
+  "Neon":"Fluo",
+  "Blue":"Bleu",
+  "Silver":"Argent",
+  "Stripes":"Rayures",
+  "Rainbow":"Arc-en-ciel",
+  "Neon Green":"Vert fluo",
+  "Yellow":"Jaune",
+  "{0} Women##side":"{0} F",
+  "{0} Minis##side":"{0} Minis",
+  // render-setpieces.js
+  "Space":"Espace",
+  "Shift":"Maj",
+  "Num 1":"Num 1",
+  "Num 2":"Num 2",
+  "Num 3":"Num 3",
+  "Bottom Button":"Bouton du bas",
+  "Right Button":"Bouton de droite",
+  "Shoulder##controller button":"Gâchette",
+  "Jump":"Sauter",
+  "Hold {0}##keep this key down":"Maintiens {0}",
+  "Step Left":"Crochet gauche",
+  "Step Right":"Crochet droit",
+  "{0} Pass##press this key":"{0} Passer",
+  "{0} Dummy##press this key":"{0} Feinte",
+  "Tackle":"Plaquer",
+  "Block":"Couper",
+  "Guard Left":"Garde gauche",
+  "Guard Right":"Garde droite",
+  "Drift##defence":"Glisser",
+  "Rush##defence":"Monter",
+  "Player {0}":"Joueur {0}",
+  "Crouch##scrum call":"Flexion",
+  "Bind##scrum call":"Liez",
+  "Set##scrum call":"Jeu",
+  "YOU":"TOI",
+  "THEM":"EUX",
+  // render-maul.js
+  "Drive##maul call":"Poussez",
+  // render-goals.js
+  "WIND":"VENT",
+  "CALM":"CALME",
+  "{0} MPH":"{0} mph",
+  "Conversion":"Transfo",
+  "{0}m##metres":"{0} m",
+  "Scrum":"Mêlée",
+  "{0} Ball##possession":"Ballon {0}",
+  "Lineout":"Touche",
+  "{0} Throw##lineout":"Lancer {0}",
+  "Pass":"Passer",
+  // render-behind.js
+  "Marked##by a defender":"Marqué",
+  "Free##unmarked":"Libre",
+  "Pick Up##the ball":"Ramasser",
+  "Switch":"Changer",
+  // render-match.js
+  "Long##pass":"Sautée",
+  // input-devices.js
+  "Press Any Button":"Appuie sur un bouton",
+  // ui-match.js
+  "Stop Them":"Défends !",
+  "Get the Ball":"Prends le ballon",
+  "Phase {0}":"Phase {0}",
+  "1st Half":"1re mi-temps",
+  "2nd Half":"2e mi-temps",
+  "Call for Ball":"Appeler",
+  "Pull Tag":"Arracher",
+  // ui-help.js
+  "Sprint":"Sprint",
+  "To Their Open Side":"Du côté ouvert",
+  "Step on Gold##ring":"Crochet au doré",
+  "Flick on Gold##ring":"Coup de stick au doré",
+  "Dummy If They Drift":"Feinte si la défense glisse",
+  "On Gold##ring":"Quand c’est doré",
+  "They May Step":"Attention au crochet",
+  "They May Dummy":"Attention à la feinte",
+  "Before Gold##ring":"Avant le doré",
+  "Guard a Shoulder":"Garde un côté",
+  "Drift or Rush##defence":"Glisse ou monte",
+  "Step Left or Right":"Décale-toi",
+  "Before the Pass":"Avant la passe",
+  "Tap It##button":"Appuie",
+  "Stay Low in the Green":"Reste bas, dans le vert",
+  "Push on Set":"Pousse à « Jeu »",
+  "Then Keep Tapping":"Puis appuie encore",
+  "Steal Their Ball":"Vole le ballon",
+  "Then Tap Fast":"Puis appuie vite",
+  "Your Throw":"Ton lancer",
+  "Steal Their Throw":"Vole leur lancer",
+  "Ball Halfway":"Ballon à mi-chemin",
+  "Before They Reach You":"Avant leur arrivée",
+  "Let Go in the Gold":"Relâche dans le doré",
+  "Steer the Arrow":"Oriente la flèche",
+  "Hold It##button":"Maintiens",
+  "Long Pass":"Passe sautée",
+  "Skips a Player":"Saute un joueur",
+  "Sprint##move":"Sprint",
+  "Near a Tackler":"Près d’un plaqueur",
+  "Tap Across##key":"Appuie de côté",
+  "Flick Across##stick":"Stick de côté",
+  "Dummy##move":"Feinte",
+  "Fakes the Pass":"Fausse passe",
+  "Tap Back##key":"Appuie vers l’arrière",
+  "Pull Back, Push On":"Tire en arrière, puis pousse",
+  "Offload##move":"Offload",
+  "As You’re Tackled":"Quand on te plaque",
+  "In Range":"À portée",
+  "or##buttons":"ou",
+  "Player 1 Hints":"Aide joueur 1",
+  "Hints":"Aide",
+  "Out of Range":"Trop loin",
+  "3 Points":"3 points",
+  "the Bottom Button":"le bouton du bas",
+  "the Right Button":"le bouton de droite",
+  "the Shoulder##controller":"la gâchette",
+  "the Arrows":"les flèches",
+  "{0} and {1}":"{0} et {1}",
+  "the Stick":"le stick",
+  "Beat the Last Defender":"Efface le dernier défenseur",
+  "Flick the Stick Away From Them When the Ring Turns Gold":"Donne un coup de stick loin du défenseur quand l’anneau devient doré",
+  "Tap an Arrow Away From Them When the Ring Turns Gold":"Appuie sur une flèche, loin du défenseur, quand l’anneau devient doré",
+  "Tap {0} or {1} Away From Them When the Ring Turns Gold":"Appuie sur {0} ou {1}, loin du défenseur, quand l’anneau devient doré",
+  "Two on One":"Deux contre un",
+  "Press {0} on Gold, or {1} If They Drift to Your Runner":"Appuie sur {0} quand c’est doré, ou sur {1} si le défenseur glisse vers ton coureur",
+  "You Are the Last Defender":"Tu es le dernier rempart",
+  "Press {0} When the Ring Turns Gold. They May Step":"Appuie sur {0} quand l’anneau devient doré. Attention au crochet",
+  "Their Pass Crosses Your Player":"Leur passe file devant ton joueur",
+  "Press {0} on the Real Release, Not the Dummy":"Appuie sur {0} à la vraie passe, pas à la feinte",
+  "Crouch, Bind, Set":"Flexion, Liez, Jeu",
+  "Press {0} on Set, Then Tap It Fast":"Appuie sur {0} à « Jeu », puis plusieurs fois, très vite",
+  "One Jumper Each":"Un sauteur par équipe",
+  "Press {0} So Your Jumper Is Up When the Ball Arrives":"Appuie sur {0} pour que ton sauteur soit en l’air quand le ballon arrive",
+  "Goal Kick":"Tir au but",
+  "Kick Between the Posts":"Tire entre les poteaux",
+  "Steer With {0}, Hold {1}, Let Go in the Gold":"Dirige avec {0}, maintiens {1}, puis relâche dans le doré",
+  "Hold {0}, Let Go in the Gold":"Maintiens {0}, puis relâche dans le doré",
+  "Three Points From Open Play":"Trois points en plein jeu",
+  "Hold {0}, Steer With {1}, Let Go in the Gold Before They Reach You":"Maintiens {0}, dirige avec {1}, puis relâche dans le doré avant leur arrivée",
+  "Hold {0}, Let Go in the Gold Before They Reach You":"Maintiens {0}, puis relâche dans le doré avant leur arrivée",
+  "Tutorial":"Tutoriel",
+  "Keyboard":"Clavier",
+  "Run":"Courir",
+  "Pause":"Pause",
+  "Controller":"Manette",
+  // ui-menus.js
+  "{0}m to the Posts":"À {0} m des poteaux",
+  "Calm##wind":"Calme",
+  "Wind {0} MPH":"Vent {0} mph",
+  "Penalty":"Pénalité",
+  "Conversions":"Transformations",
+  "Penalty Goals":"Pénalités",
+  "Drop Goals":"Drops",
+  "Tackles":"Plaquages",
+  "Duels":"Duels",
+  "Metres Made":"Mètres gagnés",
+  "Made / attempted. Metres Made is ground gained with the ball.":"Réussis / tentés. Mètres gagnés : le terrain gagné ballon en main.",
+  "Half Time":"Mi-temps",
+  "Full Time":"Fin du match",
+  "Tries {0} – {1}":"Essais {0} – {1}",
+  "Second Half":"2e mi-temps",
+  "Rematch":"Revanche",
+  "Continue":"Continuer",
+  "Player {0} Wins":"Joueur {0} gagne",
+  "{0} Win":"Victoire : {0}",
+  "+{0} Table Point":"+{0} point au classement",
+  "+{0} Table Points":"+{0} points au classement",
+  "Series {0} – {1}":"Série {0} – {1}",
+  "{0} Draw":"{0} nul",
+  "{0} Draws":"{0} nuls",
+  "Quit Match":"Quitter le match",
+  "Press Again to Leave":"Appuie encore pour sortir",
+  "Press Again to Quit":"Appuie encore pour quitter",
+  "Tap Again to Leave":"Appuie encore pour sortir",
+  "Tap Again to Quit":"Appuie encore pour quitter",
+  "Play":"Jouer",
+  "Back to Menu":"Retour au menu",
+  "Competitions":"Compétitions",
+  "Back to Play":"Retour",
+  "Skill Games":"Mini-jeux",
+  "Team and Settings":"Équipe et réglages",
+  "Version {0}":"Version {0}",
+  "a suggestion waiting":"une suggestion t’attend",
+  "a new medal":"une nouvelle médaille",
+  "Round {0}":"Journée {0}",
+  "v {0}":"contre {0}",
+  "Transfer Window":"Mercato",
+  "Year {0}":"Année {0}",
+  "Career":"Carrière",
+  "Quick Match":"Match rapide",
+  "Make {0} My Team?":"Choisir {0} comme équipe ?",
+  "Drawn":"Nul",
+  "{0} until {1}":"{0} jusqu’au {1}",
+  "Home##match":"Domicile",
+  "Away##match":"Extérieur",
+  "Neutral##match":"Terrain neutre",
+  "v##versus":"c.",
+  "Last Result: {0}":"Dernier résultat : {0}",
+  "Last Test: {0}":"Dernier test : {0}",
+  "My Team":"Mon équipe",
+  "Change My Profile":"Changer mon profil",
+  "Played {0}":"{0} joués",
+  "Won {0}":"{0} gagnés",
+  "Drawn {0}":"{0} nuls",
+  "Lost {0}":"{0} perdus",
+  "{0} Pts":"{0} pts",
+  "{0} Last Season":"{0} la saison dernière",
+  "Played##matches":"Joués",
+  "Won##matches":"Gagnés",
+  "Drawn##matches":"Nuls",
+  "Lost##matches":"Perdus",
+  "Last Result":"Dernier résultat",
+  "Last {0} Results":"{0} derniers résultats",
+  "No Results Yet":"Pas encore de résultat",
+  "My Country: {0}":"Mon pays : {0}",
+  "My Team: {0}, Change in Team and Settings":"Mon équipe : {0}, à changer dans Équipe et réglages",
+  "Change My Profile: {0}, {1}":"Changer mon profil : {0}, {1}",
+  "{0} Title":"{0} titre",
+  "{0} Titles":"{0} titres",
+  "Title##trophy":"Titre",
+  "Titles##trophies":"Titres",
+  "{0} Triple Crown":"{0} Triple Couronne",
+  "{0} Triple Crowns":"{0} Triples Couronnes",
+  "Crown##trophy":"Couronne",
+  "Crowns##trophies":"Couronnes",
+  "{0} European Cup":"{0} Coupe d’Europe",
+  "{0} European Cups":"{0} Coupes d’Europe",
+  "Cup##trophy":"Coupe",
+  "Cups##trophies":"Coupes",
+  "{0} World Cup":"{0} Coupe du monde",
+  "{0} World Cups":"{0} Coupes du monde",
+  "{0} Home Nations Tour":"{0} tournée britannique",
+  "{0} Home Nations Tours":"{0} tournées britanniques",
+  "Tour##rugby tour":"Tournée",
+  "Tours##rugby tours":"Tournées",
+  "Super Fan Trophy":"Trophée Super fan",
+  "Trophy Cabinet":"Vitrine à trophées",
+  "Other County":"Autre comté",
+  "Pick Your County":"Choisir ton comté",
+  "Continue Championship":"Continuer le championnat",
+  "Final Result":"Résultat final",
+  "New Championship":"Nouveau championnat",
+  "Press Again to Start New":"Appuie encore pour recommencer",
+  "Tap Again to Start New":"Appuie encore pour recommencer",
+  "Overall {0}":"Note générale {0}",
+  "{0} of 5":"{0} sur 5",
+  "Northern Hemisphere":"Hémisphère nord",
+  "Southern Hemisphere":"Hémisphère sud",
+  "My Clubs":"Mes clubs",
+  "Favourites":"Favoris",
+  "Recent":"Récents",
+  "Northern Hemi":"Hémisphère nord",
+  "Southern Hemi":"Hémisphère sud",
+  "Create Team":"Créer une équipe",
+  "Add Your Team":"Ajouter ton équipe",
+  "Clubs":"Clubs",
+  "Made Teams":"Équipes créées",
+  "Your Side":"Ton équipe",
+  "Tour {0}##button":"Tournée : {0}",
+  "Play as {0}":"Jouer avec {0}",
+  "Done":"Terminé",
+  "Pick {0}":"Choisir {0}",
+  "Kick Off":"Jouer",
+  "Opponent":"Adversaire",
+  "Your Team":"Ton équipe",
+  "Host##tour":"Pays hôte",
+  "Your Nation":"Ta nation",
+  "My Country":"Mon pays",
+  "My Club":"Mon club",
+  "Your Club":"Ton club",
+  "they play a step up this week":"un cran au-dessus cette semaine",
+  "they play a step down this week":"un cran en dessous cette semaine",
+  "Favourite":"Favori",
+  "Edit":"Éditer",
+  "{0} of {1}":"{0} sur {1}",
+  "Star Traits: {0}":"Atouts : {0}",
+  "{0} {1} of 5":"{0} : {1} sur 5",
+  "Previous":"Précédent",
+  "Next":"Suivant",
+  "2 Players":"2 joueurs",
+  "New Player":"Nouveau profil",
+  "Pick Teams":"Choisir les équipes",
+  "Pick Your Country":"Choisir ton pays",
+  "Pick Your Club":"Choisir ton club",
+  "Pick Opponent":"Choisir l’adversaire",
+  "Pick Your Team":"Choisir ton équipe",
+  "Filter Clubs":"Filtrer les clubs",
+  "Filter Teams":"Filtrer les équipes",
+  "Back to Players":"Retour aux joueurs",
+  "Back to New Player":"Retour au nouveau profil",
+  "Back to Profile":"Retour au profil",
+  "Area":"Zone",
+  "Country":"Pays",
+  "League":"Championnat",
+  "{0} Country":"{0} pays",
+  "{0} Countries":"{0} pays",
+  "{0} League":"{0} championnat",
+  "{0} Leagues":"{0} championnats",
+  "{0} Team":"{0} équipe",
+  "{0} Teams":"{0} équipes",
+  "{0} Club":"{0} club",
+  "{0} Clubs":"{0} clubs",
+  "Teams":"Équipes",
+  "Search Clubs":"Chercher un club",
+  "Search Teams":"Chercher une équipe",
+  "No Clubs Found":"Aucun club trouvé",
+  "No Teams Found":"Aucune équipe trouvée",
+  "{0} of {1} Clubs":"{0} clubs sur {1}",
+  "{0} of {1} Teams":"{0} équipes sur {1}",
+  "County":"Comté",
+  "X: Team":"X : équipe",
+  "X: Buttons":"X : boutons",
+  "{1} has {0} point, so {2} and {3} came down.":"{1} : {0} point en tout. En baisse : {2} et {3}.",
+  "{1} has {0} points, so {2} and {3} came down.":"{1} : {0} points en tout. En baisse : {2} et {3}.",
+  "{1} has {0} point, so {2} came down.":"{1} : {0} point en tout. En baisse : {2}.",
+  "{1} has {0} points, so {2} came down.":"{1} : {0} points en tout. En baisse : {2}.",
+  "Your points are shared out. Take one off an ability to add it to another.":"Tous tes points sont placés. Enlèves-en un à une qualité pour l’ajouter à une autre.",
+  "{0} Point":"{0} point",
+  "{0} Points":"{0} points",
+  "Less {0}":"Moins : {0}",
+  "More {0}":"Plus : {0}",
+  "None##third colour":"Aucune",
+  "Confirm Delete":"Confirmer",
+  "Edit Team":"Modifier l’équipe",
+  "Delete Team":"Supprimer l’équipe",
+  "{0} of {1} Named":"Noms : {0} sur {1}",
+  "No Names Yet":"Pas encore de noms",
+  "No Level Set":"Niveau libre",
+  "Spend {0} more point to reach {1}.":"Encore {0} point à placer pour atteindre {1}.",
+  "Spend {0} more points to reach {1}.":"Encore {0} points à placer pour atteindre {1}.",
+  "Points Left {0}":"Points restants {0}",
+  "No. {0}##shirt":"N° {0}",
+  "First Shirt":"Premier maillot",
+  "Next Shirt":"Maillot suivant",
+  "{0} W · {1} D · {2} L##won, drawn, lost":"{0} G · {1} N · {2} P",
+  "Recorded Match Stats":"Statistiques du match",
+  "your team":"ton équipe",
+  "Made / attempted; duels won / attempted. Metres Made is ground gained with the ball.":"Réussis / tentés ; duels gagnés / joués. Mètres gagnés : le terrain gagné ballon en main.",
+  "{0} Grand Slam":"{0} Grand Chelem",
+  "{0} Grand Slams":"{0} Grands Chelems",
+  "{0} Tour":"{0} tournée",
+  "{0} Tours":"{0} tournées",
+  "Last 10 completed seasons and 10 cups · saved on this device.":"10 dernières saisons terminées et 10 coupes · enregistrées sur cet appareil.",
+  "Most Recent":"La plus récente",
+  "Earlier Season":"Saison précédente",
+  "No matches played":"Aucun match joué",
+  "Points {0} for / {1} against":"Points : {0} marqués / {1} encaissés",
+  "Tries {0} for / {1} against":"Essais : {0} marqués / {1} encaissés",
+  "No honours":"Aucun titre",
+  "Complete a championship to record your first season here.":"Termine un championnat pour voir ta première saison ici.",
+  "Your Season":"Ta saison",
+  "{0} of 5 Played":"{0} sur 5 joués",
+  "Recorded Season Stats":"Statistiques de la saison",
+  "{0} Match":"{0} match",
+  "{0} Matches":"{0} matchs",
+  "Recorded Season Totals":"Totaux de la saison",
+  "Totals cover {0} recorded match; older matches have scores and tries only.":"Totaux sur {0} match enregistré ; les matchs plus anciens n’ont que les scores et les essais.",
+  "Totals cover {0} recorded matches; older matches have scores and tries only.":"Totaux sur {0} matchs enregistrés ; les matchs plus anciens n’ont que les scores et les essais.",
+  "Totals cover {0} recorded match.":"Totaux sur {0} match enregistré.",
+  "Totals cover {0} recorded matches.":"Totaux sur {0} matchs enregistrés.",
+  "This season has scores and tries only.":"Cette saison n’a que les scores et les essais.",
+  "Detailed stats appear here after your next played match.":"Les statistiques détaillées s’afficheront ici après ton prochain match.",
+  "{0} v {1}":"{0} - {1}",
+  "Play Match":"Jouer le match",
+  "Also This Round":"Les autres matchs",
+  "Still to Come":"À venir",
+  "Start Fresh":"Recommencer",
+  "Tap Again to Start Fresh":"Appuie encore pour confirmer",
+  // ui-cups.js
+  "Semi-Finals":"Demi-finales",
+  "Quarter-Finals":"Quarts",
+  "Through to the Semi-Finals":"Qualification en demi-finale",
+  "Through to the Quarter-Finals":"Qualification en quart de finale",
+  "Through to the Final":"Qualification en finale",
+  "Win to reach the Semi-Finals":"Gagne pour aller en demi-finale",
+  "Win to reach the Quarter-Finals":"Gagne pour aller en quart de finale",
+  "Win to reach the Final":"Gagne pour aller en finale",
+  "Pick Your Nation":"Choisir ta nation",
+  "Pick the Host":"Choisir le pays hôte",
+  "Play European Cup":"Jouer la Coupe d’Europe",
+  "Not Now":"Plus tard",
+  "Test {0} of {1}":"Test {0} sur {1}",
+  "Test {0}":"Test {0}",
+  "Pool {0}":"Poule {0}",
+  "{0} on Tries":"{0} aux essais",
+  "{0} on the Toss":"{0} au tirage au sort",
+  "Tour of {0}":"Tournée : {0}",
+  "Match {0}":"Match {0}",
+  "Pool {0} Winners":"En tête de la poule {0}",
+  "Through##qualified":"Qualification",
+  "Out##eliminated":"Élimination",
+  "{0} in Pool {1}":"{0} de la poule {1}",
+  "Series Won {0} – {1}":"Série gagnée {0} – {1}",
+  "Series Lost {0} – {1}":"Série perdue {0} – {1}",
+  "Test Won":"Test gagné",
+  "Test Lost":"Test perdu",
+  "{0} Winners":"{0} : victoire",
+  "Out of the {0}##eliminated":"{0} : élimination",
+  "{0} win the series {1} – {2}":"Série gagnée {1} – {2} : {0}",
+  "{0} win the {1}":"{1}, vainqueur : {0}",
+  "Win two Tests to take the series":"Gagne deux tests pour remporter la série",
+  "The decider":"Le match décisif",
+  "Top two in each pool go through":"Les deux premiers de chaque poule se qualifient",
+  "top two go through":"les deux premiers se qualifient",
+  "Win the {0}":"À gagner : {0}",
+  "Test {0} Won":"Test {0} gagné",
+  "Test {0} Lost":"Test {0} perdu",
+  "Series":"Série",
+  "Series Winners":"Série gagnée !",
+  "Not Needed":"Pas joué",
+  "To Come":"À venir",
+  "P##played":"J",
+  "Pts":"Pts",
+  "Bracket##knockout draw":"Tableau",
+  "Pools":"Poules",
+  "Series Won by {0}":"Série gagnée : {0}",
+  "Won by {0}":"Vainqueur : {0}",
+  "Earlier Cup":"Coupe précédente",
+  // import.js
+  "Paste a link that starts with https.":"Colle un lien qui commence par https.",
+  "Couldn’t open that page. Check the link.":"Impossible d’ouvrir cette page. Vérifie le lien.",
+  "That page took too long. Try again.":"Cette page met trop de temps à répondre. Réessaie.",
+  "No club or table on that page.":"Pas de club ni de classement sur cette page.",
+  "Delete a team to make room for this club.":"Supprime une équipe pour faire de la place à ce club.",
+  "You’re offline. Connect and try again.":"Tu es hors ligne. Connecte-toi et réessaie.",
+  "Too many imports. Try again in a minute.":"Trop d’importations. Réessaie dans une minute.",
+  "Import isn’t working. Try again later.":"L’importation ne marche pas. Réessaie plus tard.",
+  "Works in the Try Line App":"Disponible dans l’app Try Line",
+  "Paste Your Link":"Coller ton lien",
+  "Back to Teams":"Retour aux équipes",
+  "Level":"Niveau",
+  "{0} stays as you made it.":"{0} garde tout ce que tu as créé.",
+  "This sets its league.":"Seul son championnat change.",
+  "Importing":"Importation",
+  "Save Club":"Enregistrer le club",
+  "Save League":"Enregistrer",
+  "Import":"Importer",
+  "Change Link":"Changer le lien",
+  "Confirm Remove":"Confirmer",
+  "Remove League":"Retirer le championnat",
+  // kids.js
+  "zero":"zéro",
+  "one":"un",
+  "two":"deux",
+  "three":"trois",
+  "four":"quatre",
+  "five":"cinq",
+  "six":"six",
+  "seven":"sept",
+  "eight":"huit",
+  "nine":"neuf",
+  "ten":"dix",
+  "eleven":"onze",
+  "twelve":"douze",
+  "thirteen":"treize",
+  "fourteen":"quatorze",
+  "fifteen":"quinze",
+  "sixteen":"seize",
+  "seventeen":"dix-sept",
+  "eighteen":"dix-huit",
+  "nineteen":"dix-neuf",
+  "What is {0} times {1}?":"Combien font {0} fois {1} ?",
+  "Wait##the keys are resting":"Attends",
+  "Try Again":"Réessayer",
+  // ui-store.js
+  "Professional and International":"Pro et International",
+  "Legends":"Légendes",
+  "All Teams":"Toutes les équipes",
+  "Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams":"Carrière · Championnat · International · Créer une équipe · Niveaux Pro et International · Légendes · Toutes les équipes",
+  "Full Game · Add Your Team · Super Fan Badge":"Jeu complet · Ajouter ton équipe · Badge Super fan",
+  "Waiting for a grown-up to approve it.":"En attente de l’accord d’un adulte.",
+  "The purchase did not go through.":"L’achat n’a pas abouti.",
+  "Could not reach the store. Try again later.":"Impossible de joindre la boutique. Réessaie plus tard.",
+  "Purchases restored.":"Achats restaurés.",
+  "No purchases to restore.":"Aucun achat à restaurer.",
+  "Purchases are up to date.":"Les achats sont à jour.",
+  "Minis level is back to the start.":"Le niveau Minis repart du début.",
+  "Difficulty is now Juniors.":"La difficulté est maintenant Juniors.",
+  "Grown-Ups, a suggestion waiting":"Parents, une suggestion en attente",
+  "Grown-Ups":"Parents",
+  "Super Fan":"Super fan",
+  "Full Game":"Jeu complet",
+  "Unlock":"Débloquer",
+  "Purchases":"Achats",
+  "Join the Supporters' Wall":"Rejoindre le Mur des supporters",
+  "Full Game Unlocked":"Jeu complet débloqué",
+  "Get the App":"Obtenir l’app",
+  "Back to {0}":"Retour : {0}",
+  "Setup":"Configuration",
+  "Back to Team":"Retour à l’équipe",
+  // training.js
+  "Bounce Pass":"Passe à rebond",
+  "Flat Pass":"Passe tendue",
+  "High Ball":"Ballon haut",
+  "Catch it on any hop.":"Attrape-le à n’importe quel rebond.",
+  "Run to meet it before it lands.":"Cours vers le ballon avant qu’il tombe.",
+  "Get under it. Watch the ball in.":"Place-toi dessous. Suis le ballon des yeux.",
+  "Met It":"Pris en course !",
+  "Caught":"Attrapé !",
+  "{0} Catch":"{0} ballon attrapé",
+  "{0} Catches":"{0} ballons attrapés",
+  "The gold ring shows where the ball comes down. Run to meet it and catch it.":"L’anneau doré montre où le ballon va tomber. Cours à sa rencontre et attrape-le.",
+  "Watch the ball in. Run to meet it and catch it.":"Suis le ballon des yeux. Cours à sa rencontre et attrape-le.",
+  "Running to meet the ball scored double.":"Courir vers le ballon t’a donné des points doubles.",
+  "Run to meet the ball. It scores double.":"Cours vers le ballon : les points comptent double.",
+  "Chest##a pass to the chest":"Poitrine !",
+  "Good##a pass":"Bien",
+  "Too High##a pass":"Trop haute",
+  "Too Low##a pass":"Trop basse",
+  "Fumble":"Échappé !",
+  "Home First":"Course gagnée !",
+  "Beat the Runner":"Coureur battu !",
+  "The Ball Won":"Le ballon gagne !",
+  "The Runner Won":"Le coureur gagne !",
+  "All {0} Rounds":"Les {0} manches",
+  "{0} Round":"{0} manche",
+  "{0} Rounds":"{0} manches",
+  "Runner: pass, then run round the outside and beat the ball home. Passer: tap {0} as the white ring meets the gold.":"Coureur : passe, puis fais le tour par l’extérieur et arrive avant le ballon. Passeur : appuie sur {0} quand l’anneau blanc touche le doré.",
+  "Passes to the chest are the easiest to catch.":"Les passes à la poitrine sont les plus faciles à attraper.",
+  "Time your pass to reach the chest.":"Choisis le bon moment pour que ta passe arrive à la poitrine.",
+  "Runner":"Coureur",
+  "Tap {0}, then press the way you run. {1} goes faster.":"Appuie sur {0}, puis sur la touche de ta direction. {1} va plus vite.",
+  "Tap {0}, then push the stick the way you run. {1} goes faster.":"Appuie sur {0}, puis pousse le stick dans ta direction. {1} va plus vite.",
+  "Passer":"Passeur",
+  "Tap {0} as the white ring meets the gold.":"Appuie sur {0} quand l’anneau blanc touche le doré.",
+  "{0} Seconds":"{0} secondes",
+  "Out of Time":"Temps écoulé",
+  "Clean##a clean run through a gate":"Net !",
+  "Run through every gate, round the flag and back. Missed gates and cones add time.":"Passe toutes les portes, contourne le drapeau et reviens. Une porte ratée ou un plot touché ajoute du temps.",
+  "Clean lines through the gates beat running wide.":"Passer droit dans les portes va plus vite que faire un détour.",
+  "A clean line through each gate. Sprint on the straights.":"Passe bien droit dans chaque porte. Sprinte dans les lignes droites.",
+  "Position":"Position",
+  "Head":"Tête",
+  "Height":"Hauteur",
+  "Timing":"Timing",
+  "Squeeze":"Serrer",
+  "Get in Their Path First":"Mets-toi d’abord sur son chemin",
+  "Short Steps, Feet Balanced":"Petits pas, bons appuis",
+  "Put Your Head Behind Them":"Mets ta tête derrière le porteur",
+  "That Can Hurt. Aim for the Legs.":"Ça peut faire mal. Vise les jambes.",
+  "They Stepped Out. Aim at the Thighs.":"Le porteur s’est échappé. Vise les cuisses.",
+  "Let Go on the Gold":"Relâche quand c’est doré",
+  "Hold Longer for More Drive":"Maintiens plus longtemps pour plus de poussée",
+  "Wrap and Squeeze With Your Arms":"Entoure et serre avec les bras",
+  "Great Tackle":"Super plaquage !",
+  "Too High":"Trop haut",
+  "Too Low":"Trop bas",
+  "Late":"Trop tard",
+  "Weak":"Trop faible",
+  "{0} Good Tackle":"{0} bon plaquage",
+  "{0} Good Tackles":"{0} bons plaquages",
+  "Off Line":"Pas en face",
+  "Not Set":"Mauvais appuis",
+  "Wrong Side":"Mauvais côté",
+  "No Side":"Aucun côté",
+  "Loose":"Pas serré",
+  "Set##feet balanced, ready to tackle":"Appuis",
+  "Get in their path on short steps.":"Mets-toi sur son chemin à petits pas.",
+  "Head Side":"Côté de la tête",
+  "Put your head behind them: the tick.":"Mets ta tête derrière le porteur : du côté coché.",
+  "Aim and Tackle":"Viser et plaquer",
+  "Aim at their thighs. Hold {0}, let go on the gold.":"Vise les cuisses. Maintiens {0}, relâche quand c’est doré.",
+  "Tap or hold {0}.":"Appuie sur {0} ou maintiens.",
+  "Get in their path on short steps. Head behind them, aim at their thighs, hold {0} and let go on the gold, then {1}.":"Mets-toi sur son chemin à petits pas. Tête derrière le porteur, vise les cuisses, maintiens {0} et relâche quand c’est doré, puis {1}.",
+  "Head behind them, low and strong, arms round. That is a good tackle.":"Tête derrière le porteur, corps bas et solide, bras autour. Voilà un bon plaquage.",
+  "Set your feet, head behind them, then aim low.":"Appuis, tête derrière le porteur, puis vise bas.",
+  "{0} of {1} Kicks":"Tirs réussis : {0} sur {1}",
+  "Five kicks, each further out and windier. Hold {0} and let go in the gold.":"Cinq tirs, toujours plus loin et avec plus de vent. Maintiens {0} et relâche dans le doré.",
+  "Five kicks, each further out and windier. Aim the arrow with your run controls, hold {0} and let go in the gold.":"Cinq tirs, toujours plus loin et avec plus de vent. Oriente la flèche comme pour courir, maintiens {0} et relâche dans le doré.",
+  "Aiming first and letting go in the gold did it.":"Viser d’abord et relâcher dans le doré : c’est ça, la clé.",
+  "Aim first, then let go in the gold. No rush.":"Vise d’abord, puis relâche dans le doré. Prends ton temps.",
+  "Drive Won":"Poussée gagnée",
+  "Pushed Back":"Ça recule !",
+  "Held##a scrum that did not move":"Stable",
+  "{0} Drive Won":"{0} poussée gagnée",
+  "{0} Drives Won":"{0} poussées gagnées",
+  "Strong##body shape":"Solide",
+  "Get Low":"Baisse-toi",
+  "Too Low##body shape":"Trop bas",
+  "Stay in the green and tap {0} on Set.":"Reste dans le vert et appuie sur {0} à « Jeu ».",
+  "Drive##push in a scrum":"Poussée",
+  "Stay in the green and keep tapping {0}.":"Reste dans le vert et continue d’appuyer sur {0}.",
+  "Stay low in the green with W and S. Tap {0} on Set, then keep tapping.":"Reste bas, dans le vert, avec W et S. Appuie sur {0} à « Jeu », puis continue d’appuyer.",
+  "Stay low in the green with the stick. Tap {0} on Set, then keep tapping.":"Reste bas, dans le vert, avec le stick. Appuie sur {0} à « Jeu », puis continue d’appuyer.",
+  "Low and strong: that is what moved them.":"Bas et solide : c’est ça qui les a fait reculer.",
+  "Get low and strong, and stay in the green.":"Baisse-toi, gaine-toi et reste dans le vert.",
+  "Too Far":"Trop loin",
+  "Got It":"Je l’ai !",
+  "Tagged":"Tag !",
+  "The Chase":"La poursuite",
+  "Longer Start":"Plus d’avance",
+  "Support Runner":"Coureur en soutien",
+  "Quicker Runner":"Coureur plus rapide",
+  "Two Cover Defenders":"Deux défenseurs en renfort",
+  "Switch to the defender ahead of the ball first.":"Change d’abord pour le défenseur placé devant le ballon.",
+  "Get across early and close the gap.":"Coupe la route tôt et réduis l’écart.",
+  "Switch early, then run to where the carrier is going.":"Change tôt, puis cours là où va le porteur.",
+  "Go Again":"On recommence",
+  "Switch First":"Change d’abord",
+  "Time Up":"Temps écoulé",
+  "Switch early and run to where the carrier is going.":"Change tôt et cours là où va le porteur.",
+  "2 on 1":"2 contre 1",
+  "3 on 2":"3 contre 2",
+  "4 on 3":"4 contre 3",
+  "4 on 3, Quicker":"4 contre 3, plus vite",
+  "5 on 4":"5 contre 4",
+  "Run at your defender until the ring turns gold, then pass.":"Cours vers ton défenseur jusqu’à ce que l’anneau devienne doré, puis passe.",
+  "Pass before they reach you.":"Passe avant qu’on t’attrape.",
+  "Run straight and pass to the next runner.":"Cours droit et passe au coureur suivant.",
+  "Pass to the spare runner before the line.":"Passe au joueur libre avant la ligne.",
+  "Keep running at your defender.":"Continue de courir vers ton défenseur.",
+  "Ball Lost":"Ballon perdu",
+  "Held":"Attrapé !",
+  "Pass First":"Passe d’abord",
+  "Draw your defender, then pass. That makes the gap.":"Fixe ton défenseur, puis passe. C’est ça qui crée l’intervalle.",
+  "Change Direction as They Go":"Change de direction quand l’autre se lance",
+  "Tag Has No Contact. No Bumps.":"Le tag se joue sans contact. Pas de choc.",
+  "Reach a Hip, Then Pull":"Va vers une hanche, puis arrache le tag",
+  "Pulled":"Arraché !",
+  "Kept":"Gardé !",
+  "No Contact":"Sans contact",
+  "Too Slow":"Trop lent",
+  "Keep Your Tags":"Garde tes tags",
+  "Run for the line. Change direction as they go for you.":"Cours vers la ligne. Change de direction quand l’autre se lance.",
+  "Pull the Tag":"Arrache le tag",
+  "Reach a hip and tap {0}. No bumps.":"Va vers une hanche et appuie sur {0}. Pas de choc.",
+  "Keep your tags and pull theirs. No bumps.":"Garde tes tags et arrache ceux des autres. Pas de choc.",
+  "A quick change of direction keeps your tags.":"Un changement de direction rapide protège tes tags.",
+  "Go for a hip and pull, with no bumps.":"Va vers une hanche et arrache, sans choc.",
+  "Both Hands":"Deux mains",
+  "Landing":"Chute",
+  "Two Hands Keep the Ball Safe":"Deux mains protègent le ballon",
+  "A Hand Can Get Hurt. Bottom, Then Shoulder.":"Tu peux te blesser à la main. Fesses, puis épaule.",
+  "Bottom, Then Shoulder":"Fesses, puis épaule",
+  "Place It Towards Your Team":"Pose-le vers ton équipe",
+  "{0} Ball Back":"{0} ballon libéré",
+  "{0} Balls Back":"{0} ballons libérés",
+  "One Hand":"Une seule main",
+  "Hand Out":"Main tendue",
+  "Slow Landing":"Chute trop lente",
+  "Tap {0} on the gold.":"Appuie sur {0} quand c’est doré.",
+  "Press A or D for the tick: bottom, then shoulder.":"Appuie sur A ou D, du côté coché : fesses, puis épaule.",
+  "Push the stick for the tick: bottom, then shoulder.":"Pousse le stick du côté coché : fesses, puis épaule.",
+  "Press A or D towards your team.":"Appuie sur A ou D, vers ton équipe.",
+  "Push the stick towards your team.":"Pousse le stick vers ton équipe.",
+  "Both hands on the ball, land safely, and put it back towards your team.":"Deux mains sur le ballon, tombe sans danger, puis pose-le vers ton équipe.",
+  "Both hands, a safe landing, ball back to your team.":"Deux mains, une chute sans danger, le ballon libéré pour ton équipe.",
+  "Bottom, then shoulder. Never a hand out.":"Fesses, puis épaule. Jamais la main tendue.",
+  // practice.js
+  "Keep Your Tags, Pull Theirs":"Garde tes tags, arrache les leurs",
+  "Catch the Ball":"Attrape le ballon",
+  "Beat the Ball Home":"Arrive avant le ballon",
+  "Beat the Clock":"Bats le chrono",
+  "Draw Your Defender, Then Pass":"Fixe ton défenseur, puis passe",
+  "Run at your defender. Pass when the ring turns gold.":"Cours vers ton défenseur. Passe quand l’anneau devient doré.",
+  "Five Goal Kicks":"Cinq tirs au but",
+  "Aim the arrow with your run controls. Hold Kick and let go in the gold band.":"Oriente la flèche comme pour courir. Maintiens Taper et relâche dans la zone dorée.",
+  "Get Across and Stop the Runner":"Coupe la route et stoppe le coureur",
+  "Get Across and Pull the Tag":"Coupe la route et arrache le tag",
+  "Press Switch, run across and Tackle. Sprint closes the gap.":"Appuie sur Changer, coupe la route, puis appuie sur Plaquer. Sprint réduit l’écart.",
+  "Press Switch, run across and Pull Tag. Sprint closes the gap.":"Appuie sur Changer, coupe la route, puis appuie sur Arracher. Sprint réduit l’écart.",
+  "Set, Aim, Tackle, Squeeze":"Appuis, viser, plaquer, serrer",
+  "Win the Drive":"Gagne la poussée",
+  "Hands, Landing, Ball Back":"Mains, chute, ballon libéré",
+  "Learn Real Tackling With a Club Coach. Not One to Try at Home.":"Le vrai plaquage s’apprend avec un éducateur de club. Pas à la maison.",
+  "Press {0}, run across and {1}. {2} closes the gap.":"Appuie sur {0}, coupe la route, puis appuie sur {1}. {2} réduit l’écart.",
+  "Run at your defender. {0} when the ring turns gold.":"Cours vers ton défenseur. Appuie sur {0} quand l’anneau devient doré.",
+  "You Are the Passer.":"Tu fais la passe.",
+  "You Are the Runner.":"Tu cours.",
+  "Play##start the game":"Jouer",
+  "Back to Skill Games":"Retour aux mini-jeux",
+  "Training":"Entraînement",
+  "Well Played":"Bien joué !",
+  "Have Another Go":"On recommence ?",
+  "Try again: {0}":"Réessaie : {0}",
+  // ui-locker.js
+  "{0} Ball##its colour":"Ballon : {0}",
+  "{0} Boots##their colour":"Crampons : {0}",
+  "Super Fan Trophy, {0}":"Trophée Super fan, {0}",
+  "Locker, a new medal":"Vestiaire, une nouvelle médaille",
+  "Locker":"Vestiaire",
+  "no medal yet":"pas encore de médaille",
+  "locked, {0} {1}##a feat, its medal":"bloqué, {0}, médaille : {1}",
+  "Locked, {0} Gold Medal":"Bloqué : {0} médaille d’or requise",
+  "Locked, {0} Gold Medals":"Bloqué : {0} médailles d’or requises",
+  "Player 1":"Joueur 1",
+  "New Legends":"Nouvelles légendes",
+  // drill-demo.js
+  "Now Play It":"À toi de jouer",
+  "That is how the game goes.":"Voilà comment on joue.",
+  "Even good players miss. One more look.":"Même les bons joueurs ratent. On regarde encore.",
+  "Caught on the run. That is all three.":"Attrapé en pleine course. Et de trois.",
+  "That is all three.":"Et de trois.",
+  "Caught on the run. Moving to the ball scores double.":"Attrapé en pleine course. Aller vers le ballon compte double.",
+  "Missed. Even good players miss.":"Raté. Même les bons joueurs ratent.",
+  "Watch##look at the thrower":"Observer",
+  "Watch the thrower. Three throws are coming.":"Regarde le lanceur. Il y aura trois lancers.",
+  "Two more to come.":"Encore deux.",
+  "One more to come.":"Encore un.",
+  "It hops at odd angles. Run to it and catch it on any hop.":"Il rebondit de travers. Cours et attrape-le à n’importe quel rebond.",
+  "Up high. Run under it and watch the ball in.":"Il vole haut. Cours dessous et suis-le des yeux.",
+  "Home first. Now the passer.":"Course gagnée. Maintenant, le passeur.",
+  "Tap {0} on the gold: a pass to the chest.":"Appuie sur {0} quand c’est doré : passe à la poitrine.",
+  "Hold {0} to go faster.":"Maintiens {0} pour aller plus vite.",
+  "Press {0} to run round the outside.":"Appuie sur {0} pour courir par l’extérieur.",
+  "Push the stick to run round the outside.":"Pousse le stick pour courir par l’extérieur.",
+  "You beat the runner.":"Coureur battu.",
+  "Tap {0} on the gold to start.":"Appuie sur {0} quand c’est doré pour commencer.",
+  "Tap {0} as the rings meet: a pass to the chest.":"Appuie sur {0} quand les anneaux se touchent : passe à la poitrine.",
+  "Hold {0} on the straight home.":"Maintiens {0} dans la dernière ligne droite.",
+  "The Flag":"Le drapeau",
+  "Run round the flag.":"Contourne le drapeau.",
+  "The Gates":"Les portes",
+  "Press {0} for a clean line through every gate.":"Appuie sur {0} pour passer bien droit dans chaque porte.",
+  "Push the stick for a clean line through every gate.":"Pousse le stick pour passer bien droit dans chaque porte.",
+  "Set, head behind them, aim, let go on the gold, squeeze.":"Appuis, tête derrière le porteur, vise, relâche au doré, serre.",
+  "Press {0} to get in the runner’s path. Short steps, feet balanced.":"Appuie sur {0} pour barrer la route au coureur. Petits pas, bons appuis.",
+  "Push the stick to get in the runner’s path. Short steps, feet balanced.":"Pousse le stick pour barrer la route au coureur. Petits pas, bons appuis.",
+  "Press A or D for the tick: your head goes behind them.":"Appuie sur A ou D, du côté coché : ta tête va derrière le porteur.",
+  "Push the stick for the tick: your head goes behind them.":"Pousse le stick du côté coché : ta tête va derrière le porteur.",
+  "Aim":"Viser",
+  "Press S to aim at the thighs.":"Appuie sur S pour viser les cuisses.",
+  "Push the stick down to aim at the thighs.":"Pousse le stick vers le bas pour viser les cuisses.",
+  "Hold and Let Go on the Gold":"Maintiens, puis relâche au doré",
+  "Hold {0}. Let go on the gold.":"Maintiens {0}. Relâche quand c’est doré.",
+  "Let go. Now the tackle.":"Relâche. Voilà le plaquage.",
+  "Hold {0} to bring them down.":"Maintiens {0} pour amener le porteur au sol.",
+  "They are down.":"Plaquage terminé.",
+  "Over##the kick went over the bar":"Réussi !",
+  "Over the bar.":"Au-dessus de la barre.",
+  "Wide##the kick missed to the side":"À côté",
+  "Another one.":"Encore un tir.",
+  "Line up the arrow with the posts.":"Aligne la flèche avec les poteaux.",
+  "Press {0} to steer the arrow to the posts.":"Appuie sur {0} pour orienter la flèche vers les poteaux.",
+  "Push the stick to steer the arrow to the posts.":"Pousse le stick pour orienter la flèche vers les poteaux.",
+  "Hold {0}. Let go in the gold.":"Maintiens {0}. Relâche dans le doré.",
+  "Watch it fly.":"Regarde-le voler.",
+  "Get low into the green. Wait for Set.":"Baisse-toi dans le vert. Attends « Jeu ».",
+  "On Set":"À « Jeu »",
+  "Tap {0} on Set.":"Appuie sur {0} à « Jeu ».",
+  "Tap {0} to pick the defender in front.":"Appuie sur {0} pour prendre le défenseur placé devant.",
+  "Tap {0} to pull the tag.":"Appuie sur {0} pour arracher le tag.",
+  "Tap {0} once you are close.":"Appuie sur {0} quand tu es tout près.",
+  "Run##verb":"Courir",
+  "Get close, then tap {0}.":"Approche-toi, puis appuie sur {0}.",
+  "Press {0} to the runner. Hold {1} to catch them.":"Appuie sur {0} pour aller vers le coureur. Maintiens {1} pour le rattraper.",
+  "Push the stick to the runner. Hold {0} to catch them.":"Pousse le stick vers le coureur. Maintiens {0} pour le rattraper.",
+  "Keep your tags and pull theirs.":"Garde tes tags et arrache ceux des autres.",
+  "Well done.":"Bravo.",
+  "Keep##keep your tags":"Garder",
+  "Press {0} to change direction as they go for you.":"Appuie sur {0} pour changer de direction quand l’autre se lance.",
+  "Push the stick to change direction as they go for you.":"Pousse le stick pour changer de direction quand l’autre se lance.",
+  "Run at them. Wait for them to go.":"Cours vers l’adversaire. Attends qu’il se lance.",
+  "They went past. Run for the line.":"C’est passé. Cours vers la ligne.",
+  "Pull##pull the tag":"Arracher",
+  "Go for a hip, not the front.":"Va vers une hanche, pas de face.",
+  "Tap {0} to take the tag.":"Appuie sur {0} pour prendre le tag.",
+  "The ball goes to the runner with the dashed ring.":"Le ballon va au coureur à l’anneau en pointillé.",
+  "Score##verb, score a try":"Marquer",
+  "Press {0} to run for the try line.":"Appuie sur {0} pour courir vers la ligne d’essai.",
+  "Push the stick to run for the try line.":"Pousse le stick pour courir vers la ligne d’essai.",
+  "Draw##verb, draw a defender in":"Fixer",
+  "Press {0} to run at your defender and draw them in.":"Appuie sur {0} pour courir vers ton défenseur et le fixer.",
+  "Push the stick to run at your defender and draw them in.":"Pousse le stick pour courir vers ton défenseur et le fixer.",
+  "Tap {0} when the ring turns gold.":"Appuie sur {0} quand l’anneau devient doré.",
+  // duel.js
+  "Player 2":"Joueur 2",
+  "Game {0} of {1}##skills duel":"Manche {0} sur {1}",
+  "Decider":"La belle",
+  "Leave Duel":"Quitter le duel",
+  "Kids##difficulty":"Enfants",
+  "Easy##difficulty":"Facile",
+  "Normal##difficulty":"Normal",
+  "Hard##difficulty":"Difficile",
+  "Skills Duel":"Duel",
+  "One phone, passed between you. One go each at the same version of {0}, at {1}.":"Un seul téléphone, à se passer. Un tour chacun, sur la même version. Mini-jeu : {0}. Niveau : {1}.",
+  "One phone, passed between you. The games are drawn at random, and you both play the same version of each, at {0}.":"Un seul téléphone, à se passer. Les mini-jeux sont tirés au sort, et vous jouez tous les deux la même version. Niveau : {0}.",
+  "Start##button":"Commencer",
+  "Start Duel":"Commencer le duel",
+  "{0} Scored {1}":"{0} : {1}",
+  "Pass the Phone to {0}":"Donne le téléphone à {0}",
+  "{0}: Tap to Start":"{0} : appuie pour commencer",
+  "A Tie":"Égalité",
+  "Shared Duel":"Égalité",
+  "{0} Wins":"{0} gagne !",
+  "Shared##tie":"Égalité",
+  "{0} Won":"{0} gagne",
+  "Game##skills duel":"Manche",
+  "Winner":"Vainqueur",
+  // profile.js
+  "Mini":"Mini",
+  "Up to {0}##ages":"Jusqu’à {0} ans",
+  "Junior":"Junior",
+  "{0} to 17##ages":"De {0} à 17 ans",
+  "Adult":"Adulte",
+  "18 and Over":"18 ans et plus",
+  "Male":"Masculin",
+  "Female":"Féminin",
+  "Not Say":"Non précisé",
+  "Age Group":"Âge",
+  "Gender":"Genre",
+  "Difficulty":"Difficulté",
+  "Your Look":"Ton look",
+  "Juniors":"Juniors",
+  "Adults":"Adultes",
+  "Professional":"Pro",
+  "Change":"Changer",
+  "Change My Team: {0}, {1}":"Changer mon équipe : {0}, {1}",
+  "Change Look":"Changer de look",
+  "Make Your Look":"Créer ton look",
+  // ui-career.js
+  "Back##position":"Trois-quarts",
+  "International##season":"International",
+  "Season Over":"Saison terminée",
+  "Knocked Out":"Élimination",
+  "Knockouts":"Phase finale",
+  "Career, Continue · {0}":"Carrière, Continuer · {0}",
+  "Change Club":"Changer de club",
+  "My Profile":"Mon profil",
+  "Skin 1":"Peau 1",
+  "Skin 2":"Peau 2",
+  "Skin 3":"Peau 3",
+  "Skin 4":"Peau 4",
+  "Skin 5":"Peau 5",
+  "Skin 6":"Peau 6",
+  "Black##hair":"Noirs",
+  "Dark Brown##hair":"Brun foncé",
+  "Brown##hair":"Bruns",
+  "Light Brown##hair":"Châtains",
+  "Blonde##hair":"Blonds",
+  "Red##hair":"Roux",
+  "Overall":"Note",
+  "Trophies":"Trophées",
+  "Trained":"Séance faite",
+  "Train##verb":"S’entraîner",
+  "Table##league":"Classement",
+  "Contact Games (U9 and Up)":"Jeux de contact (dès les moins de 9 ans)",
+  "Transfers":"Mercato",
+  "Next##phase":"Ensuite",
+  "Start New Career":"Nouvelle carrière",
+  "Called Up":"Sélection !",
+  "{0} finish {1}":"{0} : {1} au classement",
+  "Place##table":"Place",
+  "Stay":"Rester",
+  "Tap Again to Start New Career":"Appuie encore pour confirmer",
+  // career-life.js
+  "Energy":"Énergie",
+  "Morale":"Moral",
+  "Team Spirit":"Esprit d’équipe",
+  "Training or Pizza Night?":"Entraînement ou soirée pizza ?",
+  "Extra Training":"Séance en plus",
+  "Team Pizza Night":"Soirée pizza",
+  "Kick With the Captain?":"Tirer avec le capitaine ?",
+  "Kicking Practice":"Séance de tirs",
+  "Rest":"Repos",
+  "Videos or Video Games?":"Vidéos ou jeux vidéo ?",
+  "Match Videos":"Vidéos de matchs",
+  "Video Games":"Jeux vidéo",
+  "Early Night or Film Night?":"Dormir tôt ou soirée film ?",
+  "Early Night":"Dormir tôt",
+  "Team Film Night":"Soirée film",
+  "Beach Day or Tackling?":"Plage ou plaquages ?",
+  "Team Beach Day":"Journée plage",
+  "Tackle Drills":"Séance de plaquages",
+  "Lie In or Touch Rugby?":"Grasse matinée ou rugby à toucher ?",
+  "Lie In":"Grasse matinée",
+  "Touch Rugby":"Rugby à toucher",
+  "Party or Practice?":"Fête ou entraînement ?",
+  "Birthday Party":"Anniversaire",
+  "Goal Kicking":"Tirs au but",
+  "Rest or Gym?":"Repos ou muscu ?",
+  "Rest Day":"Jour de repos",
+  "Gym Session":"Séance de muscu",
+  "Help Coach the Minis?":"Aider à entraîner les Minis ?",
+  "Help Coach":"Aider le coach",
+  "Physio or Bike Ride?":"Kiné ou sortie à vélo ?",
+  "Physio Session":"Séance de kiné",
+  "Bike Ride":"Sortie à vélo",
+  "Autographs or Sprints?":"Autographes ou sprints ?",
+  "Sign Autographs":"Signer des autographes",
+  "Extra Sprints":"Sprints en plus",
+  "Swim or Long Run?":"Piscine ou footing ?",
+  "Team Swim":"Piscine en équipe",
+  "Long Run":"Long footing",
+  // index.html
+  "Rugby pitch":"Terrain de rugby",
+  "ENG":"ENG",
+  "FRA":"FRA",
+  "Star: Your Player.":"Étoile : ton joueur.",
+  "Ring: Who You Control.":"Anneau : le joueur que tu diriges.",
+  "Hints Off":"Masquer l’aide",
+  "Turn Your Phone Sideways":"Tourne ton téléphone sur le côté",
+  "L":"L",
+  "K":"K",
+  "J":"J",
+  "Try Line":"Try Line",
+  "Line":"Line",
+  "Offline Ready":"Prêt hors ligne",
+  "Install Game":"Installer le jeu",
+  "Updating":"Mise à jour",
+  "Your Games":"Tes matchs",
+  "Last Five Results":"Cinq derniers résultats",
+  "Menu":"Menu",
+  "Team":"Équipe",
+  "Game":"Jeu",
+  "How to Play":"Comment jouer",
+  "For Grown-Ups":"Pour les parents",
+  "These are games first. Each one rewards a real habit, so children pick it up by playing. A short line after each run says what worked.":"Ce sont d’abord des jeux. Chacun récompense un vrai réflexe de rugby : les enfants le prennent en jouant. Après chaque partie, une courte phrase dit ce qui a marché.",
+  "Tag Chase:":"Chasse aux tags :",
+  "changing direction to get away, and pulling a tag off a hip with no contact. The youngest age groups play tag rugby.":"changer de direction pour s’échapper, et arracher un tag à la hanche sans contact. Les plus jeunes catégories jouent au rugby tag.",
+  "Bouncy Egg:":"Œuf sauteur :",
+  "going to meet the ball, with eyes on it until it arrives.":"aller à la rencontre du ballon, en le suivant des yeux jusqu’au bout.",
+  "Pass Around the Circle:":"Passe en cercle :",
+  "passes that finish at chest height, where they are easiest to catch.":"des passes qui arrivent à hauteur de poitrine, là où elles sont les plus faciles à attraper.",
+  "Cones:":"Plots :",
+  "footwork and clean changes of direction.":"le jeu de jambes et des changements de direction précis.",
+  "Create a Gap:":"Créer l’intervalle :",
+  "running at a defender, then passing at the right moment, with more players a side as the rounds go on.":"courir vers un défenseur, puis passer au bon moment, avec plus de joueurs par équipe au fil des manches.",
+  "Kicking:":"Jeu au pied :",
+  "aiming first, then a controlled strike.":"viser d’abord, puis frapper en contrôle.",
+  "Defend a Breakaway:":"Stopper l’échappée :",
+  "getting across to help when a team-mate is beaten, and reading a support runner. At the Kids level, on Minis and for a Mini it ends with a tag, not a tackle.":"couvrir quand un coéquipier est battu, et lire la course du joueur en soutien. Au niveau Enfants, au niveau Minis et pour un Mini, cela se termine par un tag, pas par un plaquage.",
+  "Tackling:":"Plaquage :",
+  "head behind the ball carrier, eyes up, aiming low at the legs and well below the chest, arms round and legs driving.":"tête derrière le porteur du ballon, regard levé, viser bas, aux jambes et bien en dessous de la poitrine, entourer avec les bras et pousser sur les jambes.",
+  "Driving:":"Poussée :",
+  "a low, strong body shape with the hips lower than the shoulders, and timing the push.":"une position basse et solide, les hanches plus basses que les épaules, et pousser au bon moment.",
+  "Ball Back:":"Libérer le ballon :",
+  "a safe two-handed hold, falling without an arm out to stop the fall, and getting the ball back to the team.":"tenir le ballon à deux mains sans risque, tomber sans tendre le bras pour se retenir, et libérer le ballon pour son équipe.",
+  "Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play. Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"Le contact commence chez les moins de 9 ans, avec le plaquage seulement. À cet âge, il n’y a pas de mêlée et on passe le ballon quand on est plaqué : Poussée et la pose du ballon dans Libérer le ballon vont donc plus loin que le jeu des moins de 9 ans. Les vrais gestes de contact demandent un éducateur de club et des séances préparées et encadrées. Le niveau Enfants et les Minis masquent les Jeux de contact, et le jeu demande confirmation à un Mini avant de quitter les Minis. Le jeu demande une tranche d’âge (Mini, Junior ou Adulte) et un genre, deux questions que l’on peut ignorer, pour régler le niveau et l’équipe, et les garde sur cet appareil. Mini active le niveau Enfants et les Minis. Mini masque les Jeux de contact à tous les niveaux, et Poussée n’est proposé qu’à la tranche Adulte.",
+  "Head knocks:":"Chocs à la tête :",
+  "if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.":"toute personne qui pourrait avoir une commotion cérébrale arrête de jouer immédiatement et consulte un médecin ou contacte les services médicaux locaux dans les 24 heures. Aucun sport pendant au moins 24 heures, et aucun match pendant au moins 21 jours, avec une reprise progressive entre les deux.",
+  "Coaching Tips Written Independently, in Line With Rugby Governing Body Guidance. Not Endorsed by Any Rugby Body. Not a Substitute for a Qualified Coach.":"Conseils rédigés de façon indépendante, conformes aux recommandations des instances du rugby. Aucune instance du rugby ne les a approuvés. Ils ne remplacent pas un éducateur diplômé.",
+  "Sound":"Son",
+  "On":"Oui",
+  "Off":"Non",
+  "Match Help":"Aide en match",
+  "Control hints and coach tips":"Aide aux commandes et conseils du coach",
+  "Language":"Langue",
+  "English":"Français",
+  "Half Length":"Durée d’une mi-temps",
+  "2 Min":"2 min",
+  "4 Min":"4 min",
+  "6 Min":"6 min",
+  "Camera":"Caméra",
+  "Top":"Dessus",
+  "Low":"Basse",
+  "Mid":"Moyenne",
+  "High":"Haute",
+  "Version 1.11":"Version 1.11",
+  "Back":"Retour",
+  "Filter":"Filtrer",
+  "Men, Women or Minis":"Hommes, Femmes ou Minis",
+  "V":"-",
+  "Close":"Fermer",
+  "Choose a Level":"Choisir un niveau",
+  "Change Level":"Changer de niveau",
+  "Name":"Nom",
+  "Short Name":"Nom court",
+  "Squad":"Effectif",
+  "Name Your Squad":"Nommer l’effectif",
+  "Design":"Motif",
+  "Shirt":"Maillot",
+  "Trim":"Détails",
+  "Third Colour":"3e couleur",
+  "Abilities":"Qualités",
+  "Save Team":"Enregistrer",
+  "Keep This Level":"Garder ce niveau",
+  "Names stay on this device.":"Les noms restent sur cet appareil.",
+  "Shirts":"Maillots",
+  "No. 1 · Forward":"N° 1 · Avant",
+  "Surname":"Nom",
+  "Nickname":"Surnom",
+  "Optional":"Facultatif",
+  "Paste a Pitchero or tournament link there.":"Colles-y un lien Pitchero ou de tournoi.",
+  "https://":"https://",
+  "Paste":"Coller",
+  "Lower Level":"Niveau inférieur",
+  "Higher Level":"Niveau supérieur",
+  "Make This My Team":"En faire mon équipe",
+  "Round 1 of 5":"Journée 1 sur 5",
+  "W##won":"G",
+  "D##drawn":"N",
+  "L##lost":"P",
+  "PD":"Diff.",
+  "BP":"Bon.",
+  "Play a Quick Match":"Jouer un match rapide",
+  "Your Player":"Ton joueur",
+  "Play as":"Jouer avec",
+  "Whole Team":"Toute l’équipe",
+  "My Player":"Mon joueur",
+  "First Name":"Prénom",
+  "Shirt Number":"Numéro",
+  "Start Career":"Lancer la carrière",
+  "Build":"Carrure",
+  "Small":"Petite",
+  "Medium":"Moyenne",
+  "Big":"Grande",
+  "Body":"Corps",
+  "Skin":"Peau",
+  "Hair Colour":"Cheveux",
+  "Hair Style":"Coiffure",
+  "Short":"Courts",
+  "Shaved":"Rasés",
+  "Big Hair":"Volume",
+  "Scrum Cap":"Casque",
+  "Headband":"Bandeau",
+  "Bun":"Chignon",
+  "Ponytail":"Queue-de-cheval",
+  "Plait":"Tresse",
+  "Long Plait":"Longue tresse",
+  "Bunches":"Couettes",
+  "High Ponytail":"Queue haute",
+  "Long Bob":"Carré long",
+  "Pick a Game":"Choisir un jeu",
+  "Drag":"Glisse",
+  "Pull Back":"En arrière",
+  "Tap":"Appuie",
+  "Chip":"Par-dessus",
+  "Hold":"Maintiens",
+  "Players":"Joueurs",
+  "Use Keyboard":"Utiliser le clavier",
+  "Controller · Press Any Button":"Manette · Appuie sur un bouton",
+  "Swap Players":"Échanger les joueurs",
+  "34m to the Posts":"À 34 m des poteaux",
+  "Kick at Goal":"Tirer au but",
+  "Lineout Upfield":"Touche plus loin",
+  "Play On Now":"Sans attendre",
+  "Tries 0 – 0":"Essais 0 – 0",
+  "Change Teams":"Changer d’équipes",
+  "Paused":"Pause",
+  "England 0 – 0 France":"Angleterre 0 – 0 France",
+  "Resume":"Reprendre",
+  "Player 2 Hints":"Aide joueur 2",
+  "The Camera Changes After This Close-Up":"La caméra changera après ce gros plan",
+  "Privacy":"Confidentialité",
+  "Support":"Assistance",
+  "Reset Minis Level":"Remettre le niveau Minis au début",
+  "Move Up to Juniors":"Passer en Juniors",
+  "Restore Purchases":"Restaurer les achats",
+  "Locked":"Bloqué",
+  "Ask a Grown-Up":"Demande à un adulte",
+  "What is seventeen times six?":"Combien font dix-sept fois six ?",
+  "Delete":"Supprimer",
+  "Cancel":"Annuler",
+  "1 Player":"1 joueur",
+  "Leave Minis?":"Quitter les Minis ?",
+  "Minis is tag rugby, with no tackles or contact games.":"Les Minis jouent au rugby tag, sans plaquage ni jeux de contact.",
+  "Keep Minis":"Rester en Minis",
+  "Make Your Club My Team?":"Choisir ton club comme équipe ?",
+  "Keep":"Garder",
+  "Supporters' Wall":"Mur des supporters",
+  "Are you 18 or over?":"Avez-vous 18 ans ou plus ?",
+  "Yes, I'm 18 or Over":"Oui, j’ai 18 ans ou plus",
+  "How Your Name Appears":"Votre nom, tel qu’il s’affichera",
+  "First Name and Town or Initial":"Prénom et ville ou initiale",
+  "Games##skills duel":"Format",
+  "Best of 3":"En 3 manches",
+  "Best of 5":"En 5 manches",
+  "Tap to Start":"Appuie pour commencer",
+  "Medals":"Médailles",
+  "Ball":"Ballon",
+  "Boots":"Crampons",
+  "Watch How":"Voir la démo",
+  "Next Game":"Mini-jeu suivant",
+  // app/scripts/standalone.mjs
+  "England League 1":"Angleterre, Division 1",
+  "League 1":"Division 1",
+  "England League 2":"Angleterre, Division 2",
+  "League 2":"Division 2",
+  "France League":"Championnat de France",
+  "Celtic and Italian League":"Ligue celte et italienne",
+  "South Africa League 2":"Afrique du Sud, Division 2",
+  "Pacific League":"Ligue du Pacifique",
+  "Counties 1 Lancashire & Cheshire":"Comtés 1 Lancashire & Cheshire",
+  "South Africa League 1":"Afrique du Sud, Division 1",
+  "TryLine Game Ratings":"Notes du jeu TryLine",
+  // data.js nations
+  "Ireland":"Irlande",
+  "Italy":"Italie",
+  "Wales":"Pays de Galles",
+  "Argentina":"Argentine",
+  "Fiji":"Fidji",
+  "Canada":"Canada",
+  "USA":"États-Unis",
+};
+/* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
+   says which meaning it is, and is never shown. */
+LANG_WORDS.es = {
+  // data.js
+  "International":"Internacional",
+  "National":"Nacional",
+  "Local":"Local",
+  "England":"Inglaterra",
+  "England 2":"Inglaterra 2",
+  "France":"Francia",
+  "Scotland":"Escocia",
+  "South Africa":"Sudáfrica",
+  "Australia":"Australia",
+  "New Zealand":"Nueva Zelanda",
+  "Japan":"Japón",
+  "Counties":"Condados",
+  "Premiership":"Premiership",
+  "Championship":"Campeonato",
+  "Provinces":"Provincias",
+  "Men":"Masculino",
+  "Women":"Femenino",
+  "Minis":"Infantil",
+  "Pace":"Rapidez",
+  "Power":"Fuerza",
+  "Handling":"Manejo",
+  "Kicking":"Patadas",
+  "Stamina":"Aguante",
+  "White":"Blanco",
+  "Black":"Negro",
+  "Navy":"Azul marino",
+  "Royal Blue":"Azul real",
+  "Sky Blue":"Celeste",
+  "Red":"Rojo",
+  "Maroon":"Granate",
+  "Green":"Verde",
+  "Bottle Green":"Verde botella",
+  "Gold":"Dorado",
+  "Orange":"Naranja",
+  "Purple":"Violeta",
+  "Knock-On":"Knock-on",
+  "Held in Goal":"Sin apoyar",
+  "Held Up":"Maul frenado",
+  "Dead Ball":"Pelota muerta",
+  "Into Touch":"Al touch",
+  "Out on the Full":"Directo al touch",
+  "Kick to Touch":"Al touch",
+  // kit-design.js
+  "Plain##shirt design":"Lisa",
+  "Hoops##shirt design":"Franjas",
+  "Halves##shirt design":"Mitades",
+  "Quarters##shirt design":"Cuartos",
+  "Stripes##shirt design":"Rayas",
+  "Sash":"Banda",
+  "Chest Band":"Franja al pecho",
+  // ratings.js
+  "{0} Star":"{0} estrella",
+  "{0} Stars":"{0} estrellas",
+  "Counties 5":"Condados 5",
+  "Counties 3":"Condados 3",
+  "Counties 1":"Condados 1",
+  "Regional 2":"Regional 2",
+  "Regional 1":"Regional 1",
+  "Top Flight":"Primera división",
+  "National Champions":"Campeón nacional",
+  "Jan":"ene",
+  "Feb":"feb",
+  "Mar##month":"mar",
+  "Apr":"abr",
+  "May##month":"may",
+  "Jun":"jun",
+  "Jul":"jul",
+  "Aug":"ago",
+  "Sep":"sep",
+  "Oct":"oct",
+  "Nov":"nov",
+  "Dec":"dic",
+  "{0} {1} {2}##day, month, year":"{0} {1} {2}",
+  "Ratings from World Rankings and Recent Results":"Valoraciones según el ranking mundial y los últimos resultados",
+  "Updated {0}":"Actualizado: {0}",
+  // results.js
+  "Sun##weekday":"dom",
+  "Mon":"lun",
+  "Tue":"mar",
+  "Wed":"mié",
+  "Thu":"jue",
+  "Fri":"vie",
+  "Sat##weekday":"sáb",
+  "{0} {1} {2}##weekday, day, month":"{0} {1} {2}",
+  "Form {0}##recent results":"Racha {0}",
+  "Form plus {0}##recent results":"Racha más {0}",
+  "Form minus {0}##recent results":"Racha menos {0}",
+  "Won":"Victoria",
+  "Drew":"Empate",
+  "Lost":"Derrota",
+  "(Walkover)":"(sin jugar)",
+  "Won {0} v {1}":"Victoria {0} vs. {1}",
+  "Drew {0} v {1}":"Empate {0} vs. {1}",
+  "Lost {0} v {1}":"Derrota {0} vs. {1}",
+  // names.js
+  "Forward":"Forward",
+  "Scrum-Half":"Medio scrum",
+  "Fly-Half":"Apertura",
+  "Centre##position":"Centro",
+  "Wing##position":"Wing",
+  "Let's try a different name.":"Probemos con otro nombre.",
+  // persistence.js
+  "Tap Pass — offload!":"Tocar Pasar: ¡offload!",
+  "Flick across — side step":"Deslizar al costado: esquive",
+  "Tap Tackle — they’re in reach":"Tocar Tacklear: ya está cerca",
+  "Wait for gold, then go":"Esperar el dorado y ¡ya!",
+  "Hold it, let go in the gold":"Mantener y soltar en lo dorado",
+  "Tap Pass to move it":"Tocar Pasar para moverla",
+  "Hold Sprint for a burst":"Mantener Sprint para acelerar",
+  "Steer your player to the ball. The referee decides the rest":"Llevar a tu jugador a la pelota. El árbitro decide el resto",
+  // store.js
+  "Supports {0}: {1}% of what we receive for every Super Fan unlock goes to the club.":"Apoyo a {0}: el {1} % de lo que recibimos por cada desbloqueo Super Fan va al club.",
+  "Name: {0}":"Nombre: {0}",
+  "Club: {0}":"Club: {0}",
+  "I am 18 or over. I agree to be listed on the Supporters' Wall by this name, and I can ask to be removed at any time.":"Tengo 18 años o más. Acepto figurar con este nombre en el Muro de hinchas, y puedo pedir que lo quiten en cualquier momento.",
+  // match.js
+  "Stronger Side":"Rival más fuerte",
+  "22 Drop-Out":"Salida de 22",
+  "Scrum {0}##a side code":"Scrum {0}",
+  "Lineout {0}##a side code":"Lineout {0}",
+  "Intercepted":"¡Cortado!",
+  "Turnover":"Recuperación",
+  "Picked Up":"La levantó",
+  // passing.js
+  "Charged Down":"Bloqueada",
+  // contact.js
+  "Loose Ball":"Pelota suelta",
+  "Offload":"Offload",
+  "Fend":"Hand-off",
+  "Tripped":"¡Tropezón!",
+  "Stopped":"¡Frenado!",
+  "Big Hit":"Tacklazo",
+  "Ankle Tap":"Toque al tobillo",
+  "Pressure On":"Presión",
+  // goal-kicks.js
+  "Penalty {0}##a side code":"Penal {0}",
+  "Tap and Go":"Jugar rápido",
+  "Golden Try":"Try de oro",
+  "Try":"Try",
+  "Off the Post":"En el palo",
+  "Off the Bar":"En el travesaño",
+  "Pure Strike":"Patada perfecta",
+  "Overcooked":"Muy fuerte",
+  "Under-Hit":"Muy suave",
+  "Wind##why the kick missed":"Viento",
+  "Converted##the conversion kick went over":"¡Adentro!",
+  "Penalty Goal":"Penal",
+  "Drop Goal":"Drop",
+  "Wide Left":"Afuera, izquierda",
+  "Wide Right":"Afuera, derecha",
+  "Short##a kick that did not reach the posts":"Corta",
+  "Skip":"Omitir",
+  "Kick":"Patear",
+  "Smothered":"Tapada",
+  // set-pieces.js
+  "Early":"Muy pronto",
+  "Good Timing":"¡Justo!",
+  "Pushover##a scrum shoved over the try line":"Try de scrum",
+  "Scrum Penalty {0}##a side code":"Penal de scrum {0}",
+  "Against the Head":"Scrum robado",
+  "Go-Forward Ball":"Pelota con avance",
+  "Scrum Won":"Scrum ganado",
+  "Lineout Steal":"Lineout robado",
+  "Lineout Won":"Lineout ganado",
+  "Overthrown##a lineout throw too long":"Muy largo",
+  // maul.js
+  "Maul":"Maul",
+  "Use It":"¡A jugarla!",
+  "Maul Try":"Try de maul",
+  "Push":"Empujar",
+  "Steer":"Dirigir",
+  "Stick##joystick":"Stick",
+  "Arrows##keys":"Flechas",
+  "Your Ball":"Tu pelota",
+  "Hold Them Up":"Frenar el maul",
+  "Steer With the Stick":"Dirigir con el stick",
+  "Tap Push to Drive":"Tocar para avanzar",
+  "Steer With {0}":"Dirigir con {0}",
+  "Tap {0} to Drive":"Tocar {0} para avanzar",
+  // duels.js
+  "Get Past":"Superar",
+  "Key Pass":"Pase clave",
+  "Tackle##move":"Tackle",
+  "Block##move":"Bloqueo",
+  "Line Break":"Quiebre",
+  "Wrong Way":"Al otro lado",
+  "Too Early":"Muy pronto",
+  "Too Late":"Muy tarde",
+  "Broken Tackle":"Tackle roto",
+  "Draw and Pass":"Fijar y pasar",
+  "Dummy":"Amague",
+  "Covered##the receiver was marked":"Pase cubierto",
+  "Not Fooled":"No se la creyó",
+  "Missed":"¡Se fue!",
+  "Knocked Down":"Pase bloqueado",
+  "Perfect":"Perfecto",
+  // calls.js
+  "On Fire":"En llamas",
+  // ball.js
+  "Dropped##the ball":"Se cayó",
+  // movement.js
+  "No Support":"Sin apoyo",
+  "Side Step":"Esquive",
+  "Last Play":"Última jugada",
+  // championship.js
+  "Win##result":"Victoria",
+  "Draw##result":"Empate",
+  "Losing Bonus":"Bonus defensivo",
+  "Try Bonus":"Bonus ofensivo",
+  "{0}st":"{0}.º",
+  "{0}nd":"{0}.º",
+  "{0}rd":"{0}.º",
+  "{0}th":"{0}.º",
+  "{0}, level on points with {1}":"{0}, con los mismos puntos que {1}",
+  "{1}, {0} point clear":"{1}, con {0} punto de ventaja",
+  "{1}, {0} points clear":"{1}, con {0} puntos de ventaja",
+  "{1}, {0} point behind":"{1}, a {0} punto del líder",
+  "{1}, {0} points behind":"{1}, a {0} puntos del líder",
+  "Round {0} of 5":"Ronda {0} de 5",
+  "Grand Slam":"Grand Slam",
+  "Champions":"Título",
+  "Triple Crown":"Triple Corona",
+  "Wooden Spoon":"Cuchara de Madera",
+  "Runners-Up":"Segundo puesto",
+  "3rd":"3.er puesto",
+  "4th":"4.º puesto",
+  "5th":"5.º puesto",
+  "Final Table":"Tabla final",
+  "{0} win the Grand Slam and the Triple Crown":"{0} gana el Grand Slam y la Triple Corona",
+  "{0} win the Grand Slam":"{0} gana el Grand Slam",
+  "{0} win the championship and the Triple Crown":"{0} gana el campeonato y la Triple Corona",
+  "{0} win the championship":"{0} gana el campeonato",
+  "{0}, ahead on tries":"{0}, por más tries",
+  "{0}, ahead on points difference":"{0}, por mejor diferencia de puntos",
+  "{0} take the Triple Crown, and finish {1}":"{0} gana la Triple Corona y termina {1}",
+  "{0} take the Wooden Spoon":"Cuchara de Madera para {0}",
+  "{0} finish {1}, level with {2}":"{0} termina {1}, con los mismos puntos que {2}",
+  "{0}, behind on tries":"{0}, por menos tries",
+  "{0}, behind on points difference":"{0}, por peor diferencia de puntos",
+  "{1} finish {2}, {0} point short of {3}":"{1} termina {2}, a {0} punto de {3}",
+  "{1} finish {2}, {0} points short of {3}":"{1} termina {2}, a {0} puntos de {3}",
+  "For the Grand Slam":"Por el Grand Slam",
+  "A draw is enough":"Basta con empatar",
+  "A win takes the title":"Ganar da el título",
+  "A try-bonus win takes the title":"Ganar con bonus ofensivo da el título",
+  "Must win to stay in it":"Hay que ganar para seguir en carrera",
+  "Five rounds. Top the table.":"Cinco rondas para llegar a la cima.",
+  "Champions, with a round to play":"Título asegurado, a falta de una ronda",
+  "Champions, with {0} rounds to play":"Título asegurado, a falta de {0} rondas",
+  "{0}, and out of the title":"{0}, sin opción al título",
+  "{0}. Still in it":"{0}. Todavía se puede",
+  // competitions.js
+  "Surrey Cup":"Surrey Cup",
+  "Surrey Trophy":"Surrey Trophy",
+  "Surrey Shield":"Surrey Shield",
+  "Surrey Bowl":"Surrey Bowl",
+  "Hampshire Cup":"Hampshire Cup",
+  "Hampshire Bowl":"Hampshire Bowl",
+  "Hampshire Plate":"Hampshire Plate",
+  "County Cup":"Copa del Condado",
+  "County Trophy":"Trofeo del Condado",
+  "County Shield":"Escudo del Condado",
+  "County Bowl":"Bowl del Condado",
+  // cups.js
+  "European Cup":"Copa Europea",
+  "World Cup":"Mundial",
+  "Home Nations Tour":"Gira de las Islas",
+  "Home Nations":"Combinado de las Islas",
+  "Semi-Final":"Semifinal",
+  "Final":"Final",
+  "Quarter-Final":"Cuartos de final",
+  "Series Won":"Serie ganada",
+  "Series Lost":"Serie perdida",
+  "Winners":"Copa ganada",
+  "Semi-Finalists":"Semifinalistas",
+  "Quarter-Finalists":"Cuartos de final",
+  "Pool Stage":"Fase de grupos",
+  // career.js
+  "Tag Chase":"Caza de tags",
+  "Bouncy Egg":"Huevo saltarín",
+  "Create a Gap":"Abrir huecos",
+  "Pass Around the Circle":"Ronda de pases",
+  "Tackling":"Tackle",
+  "Driving":"Empuje",
+  "Ball Back":"Pelota atrás",
+  "Cones":"Conos",
+  "Defend a Breakaway":"Frenar la escapada",
+  "My League":"Mi liga",
+  "Back to Career":"Volver a la carrera",
+  // traits.js
+  "Burst":"Pique",
+  "Crunch":"Topadora",
+  "Hand-Off":"Hand-off",
+  "Safe Hands":"Manos seguras",
+  "Long Boot":"Patada larga",
+  "Engine":"Motor",
+  // locker.js
+  "Bronze##medal":"Bronce",
+  "Silver##medal":"Plata",
+  "Gold##medal":"Oro",
+  "Hat-Trick":"Triplete",
+  "Score 3 tries in a match.":"Marcar 3 tries en un partido.",
+  "Sharpshooter":"Puntería",
+  "Kick 3 goals in a match.":"Acertar 3 patadas por partido.",
+  "Big Hitter":"Muralla",
+  "Make 3 Big Hits in a match.":"Dar 3 tacklazos en un partido.",
+  "Clean Sheet":"Cerrojo",
+  "Win and let in no tries.":"Ganar sin recibir ningún try.",
+  "Win in Golden Try.":"Ganar con un try de oro.",
+  "Comeback":"Remontada",
+  "Win after losing at half time.":"Perder al entretiempo y ganar.",
+  "Score a drop goal.":"Marcar un drop.",
+  "On Fire Twice":"Al rojo vivo",
+  "Go On Fire twice in a match.":"Arder dos veces en un partido.",
+  "Win a Championship.":"Ganar un campeonato.",
+  "Star Pupil":"3 estrellas",
+  "Get 3 stars in a mini game.":"Sacar 3 estrellas en una destreza.",
+  "Silverware":"A la vitrina",
+  "Win a cup or a crown.":"Ganar una copa o una corona.",
+  "Call-Up":"Convocatoria",
+  "Get called up.":"Recibir una convocatoria.",
+  "Classic":"Clásica",
+  "Pink":"Rosa",
+  "Neon":"Neón",
+  "Blue":"Azul",
+  "Silver":"Plateado",
+  "Stripes":"Rayas",
+  "Rainbow":"Arcoíris",
+  "Neon Green":"Verde neón",
+  "Yellow":"Amarillo",
+  "{0} Women##side":"{0} Fem.",
+  "{0} Minis##side":"{0} Infantil",
+  // render-setpieces.js
+  "Space":"Espacio",
+  "Shift":"Shift",
+  "Num 1":"Num 1",
+  "Num 2":"Num 2",
+  "Num 3":"Num 3",
+  "Bottom Button":"Botón de abajo",
+  "Right Button":"Botón derecho",
+  "Shoulder##controller button":"Botón superior",
+  "Jump":"Saltar",
+  "Hold {0}##keep this key down":"Mantener {0}",
+  "Step Left":"Izquierda",
+  "Step Right":"Derecha",
+  "{0} Pass##press this key":"{0} Pasar",
+  "{0} Dummy##press this key":"{0} Amague",
+  "Tackle":"Tacklear",
+  "Block":"Bloquear",
+  "Guard Left":"Cubrir izquierda",
+  "Guard Right":"Cubrir derecha",
+  "Drift##defence":"Abrirse",
+  "Rush##defence":"Subir",
+  "Player {0}":"Jugador {0}",
+  "Crouch##scrum call":"Cuclillas",
+  "Bind##scrum call":"Tomarse",
+  "Set##scrum call":"¡Ya!",
+  "YOU":"TU EQUIPO",
+  "THEM":"RIVAL",
+  // render-maul.js
+  "Drive##maul call":"¡Empujar!",
+  // render-goals.js
+  "WIND":"VIENTO",
+  "CALM":"CALMA",
+  "{0} MPH":"{0} MPH",
+  "Conversion":"Conversión",
+  "{0}m##metres":"{0} m",
+  "Scrum":"Scrum",
+  "{0} Ball##possession":"Pelota {0}",
+  "Lineout":"Lineout",
+  "{0} Throw##lineout":"Lanza {0}",
+  "Pass":"Pasar",
+  // render-behind.js
+  "Marked##by a defender":"Con marca",
+  "Free##unmarked":"Libre",
+  "Pick Up##the ball":"Levantar",
+  "Switch":"Cambiar",
+  // render-match.js
+  "Long##pass":"Largo",
+  // input-devices.js
+  "Press Any Button":"Tocar cualquier botón",
+  // ui-match.js
+  "Stop Them":"A defender",
+  "Get the Ball":"A buscarla",
+  "Phase {0}":"Fase {0}",
+  "1st Half":"1.er tiempo",
+  "2nd Half":"2.º tiempo",
+  "Call for Ball":"¡Pedirla!",
+  "Pull Tag":"Sacar tag",
+  // ui-help.js
+  "Sprint":"Sprint",
+  "To Their Open Side":"Por el lado libre",
+  "Step on Gold##ring":"Moverse en dorado",
+  "Flick on Gold##ring":"Deslizar en dorado",
+  "Dummy If They Drift":"Amagar si se abre",
+  "On Gold##ring":"En dorado",
+  "They May Step":"Puede esquivar",
+  "They May Dummy":"Puede amagar",
+  "Before Gold##ring":"Antes del dorado",
+  "Guard a Shoulder":"Cubrir un lado",
+  "Drift or Rush##defence":"Abrirse o subir",
+  "Step Left or Right":"Izquierda o derecha",
+  "Before the Pass":"Antes del pase",
+  "Tap It##button":"Tocar",
+  "Stay Low in the Green":"Cuerpo bajo, en lo verde",
+  "Push on Set":"Empujar al ¡Ya!",
+  "Then Keep Tapping":"Y seguir tocando",
+  "Steal Their Ball":"Robar la pelota",
+  "Then Tap Fast":"Y tocar rápido",
+  "Your Throw":"Lanzamiento propio",
+  "Steal Their Throw":"Robar el lanzamiento",
+  "Ball Halfway":"A mitad de vuelo",
+  "Before They Reach You":"Antes de que lleguen",
+  "Let Go in the Gold":"Soltar en lo dorado",
+  "Steer the Arrow":"Mover la flecha",
+  "Hold It##button":"Mantener",
+  "Long Pass":"Pase largo",
+  "Skips a Player":"Saltea a un jugador",
+  "Sprint##move":"Sprint",
+  "Near a Tackler":"Cerca de un rival",
+  "Tap Across##key":"Tocar al costado",
+  "Flick Across##stick":"Deslizar al costado",
+  "Dummy##move":"Amague",
+  "Fakes the Pass":"Pase de mentira",
+  "Tap Back##key":"Tocar atrás",
+  "Pull Back, Push On":"Llevar atrás y adelante",
+  "Offload##move":"Offload",
+  "As You’re Tackled":"En pleno tackle",
+  "In Range":"A tiro de los palos",
+  "or##buttons":"o",
+  "Player 1 Hints":"Pistas del jugador 1",
+  "Hints":"Pistas",
+  "Out of Range":"Muy lejos",
+  "3 Points":"3 puntos",
+  "the Bottom Button":"el botón de abajo",
+  "the Right Button":"el botón derecho",
+  "the Shoulder##controller":"el botón superior",
+  "the Arrows":"las flechas",
+  "{0} and {1}":"{0} y {1}",
+  "the Stick":"el stick",
+  "Beat the Last Defender":"Superar al último defensor",
+  "Flick the Stick Away From Them When the Ring Turns Gold":"Con el anillo en dorado, deslizar el stick hacia el lado libre",
+  "Tap an Arrow Away From Them When the Ring Turns Gold":"Con el anillo en dorado, tocar la flecha del lado libre",
+  "Tap {0} or {1} Away From Them When the Ring Turns Gold":"Con el anillo en dorado, tocar {0} o {1} hacia el lado libre",
+  "Two on One":"Dos contra uno",
+  "Press {0} on Gold, or {1} If They Drift to Your Runner":"Tocar {0} en dorado, o {1} si el rival se abre hacia tu apoyo",
+  "You Are the Last Defender":"Tu jugador es el último defensor",
+  "Press {0} When the Ring Turns Gold. They May Step":"Tocar {0} con el anillo en dorado. El rival puede esquivar",
+  "Their Pass Crosses Your Player":"El pase rival cruza frente a tu jugador",
+  "Press {0} on the Real Release, Not the Dummy":"Tocar {0} cuando suelte la pelota, no en el amague",
+  "Crouch, Bind, Set":"Cuclillas, tomarse, ¡ya!",
+  "Press {0} on Set, Then Tap It Fast":"Tocar {0} al ¡Ya! y después tocar rápido",
+  "One Jumper Each":"Un saltador por equipo",
+  "Press {0} So Your Jumper Is Up When the Ball Arrives":"Tocar {0} para que tu saltador esté arriba cuando llegue la pelota",
+  "Goal Kick":"Patada a los palos",
+  "Kick Between the Posts":"Patear entre los palos",
+  "Steer With {0}, Hold {1}, Let Go in the Gold":"Apuntar con {0}, mantener {1} y soltar en lo dorado",
+  "Hold {0}, Let Go in the Gold":"Mantener {0} y soltar en lo dorado",
+  "Three Points From Open Play":"Tres puntos con la pelota en juego",
+  "Hold {0}, Steer With {1}, Let Go in the Gold Before They Reach You":"Mantener {0}, apuntar con {1} y soltar en lo dorado antes de que lleguen",
+  "Hold {0}, Let Go in the Gold Before They Reach You":"Mantener {0} y soltar en lo dorado antes de que lleguen",
+  "Tutorial":"Tutorial",
+  "Keyboard":"Teclado",
+  "Run":"Correr",
+  "Pause":"Pausa",
+  "Controller":"Control",
+  // ui-menus.js
+  "{0}m to the Posts":"A {0} m de los palos",
+  "Calm##wind":"Sin viento",
+  "Wind {0} MPH":"Viento {0} MPH",
+  "Penalty":"Penal",
+  "Conversions":"Conversiones",
+  "Penalty Goals":"Penales",
+  "Drop Goals":"Drops",
+  "Tackles":"Tackles",
+  "Duels":"Mano a mano",
+  "Metres Made":"Metros ganados",
+  "Made / attempted. Metres Made is ground gained with the ball.":"Logrados / intentos. Metros ganados: avance con la pelota.",
+  "Half Time":"Entretiempo",
+  "Full Time":"Fin del partido",
+  "Tries {0} – {1}":"Tries {0} – {1}",
+  "Second Half":"Segundo tiempo",
+  "Rematch":"Revancha",
+  "Continue":"Continuar",
+  "Player {0} Wins":"Gana Jugador {0}",
+  "{0} Win":"Gana {0}",
+  "+{0} Table Point":"+{0} punto en la tabla",
+  "+{0} Table Points":"+{0} puntos en la tabla",
+  "Series {0} – {1}":"Serie {0} – {1}",
+  "{0} Draw":"{0} empate",
+  "{0} Draws":"{0} empates",
+  "Quit Match":"Salir del partido",
+  "Press Again to Leave":"Otra vez para salir",
+  "Press Again to Quit":"Otra vez para salir",
+  "Tap Again to Leave":"Tocar otra vez para salir",
+  "Tap Again to Quit":"Tocar otra vez para salir",
+  "Play":"Jugar",
+  "Back to Menu":"Volver al menú",
+  "Competitions":"Competencias",
+  "Back to Play":"Volver al menú Jugar",
+  "Skill Games":"Destrezas",
+  "Team and Settings":"Equipo y ajustes",
+  "Version {0}":"Versión {0}",
+  "a suggestion waiting":"hay una sugerencia",
+  "a new medal":"una medalla nueva",
+  "Round {0}":"Ronda {0}",
+  "v {0}":"vs. {0}",
+  "Transfer Window":"Mercado",
+  "Year {0}":"Año {0}",
+  "Career":"Carrera",
+  "Quick Match":"Partido rápido",
+  "Make {0} My Team?":"¿Elegir {0} como mi equipo?",
+  "Drawn":"Empate",
+  "{0} until {1}":"{0} hasta el {1}",
+  "Home##match":"En casa",
+  "Away##match":"De visitante",
+  "Neutral##match":"Cancha neutral",
+  "v##versus":"vs.",
+  "Last Result: {0}":"Último resultado: {0}",
+  "Last Test: {0}":"Último test: {0}",
+  "My Team":"Mi equipo",
+  "Change My Profile":"Cambiar mi perfil",
+  "Played {0}":"Jugados {0}",
+  "Won {0}":"Ganados {0}",
+  "Drawn {0}":"Empatados {0}",
+  "Lost {0}":"Perdidos {0}",
+  "{0} Pts":"{0} pts",
+  "{0} Last Season":"{0} la temporada pasada",
+  "Played##matches":"PJ",
+  "Won##matches":"PG",
+  "Drawn##matches":"PE",
+  "Lost##matches":"PP",
+  "Last Result":"Último resultado",
+  "Last {0} Results":"Últimos {0} resultados",
+  "No Results Yet":"Todavía sin resultados",
+  "My Country: {0}":"Mi país: {0}",
+  "My Team: {0}, Change in Team and Settings":"Mi equipo: {0}, se cambia en Equipo y ajustes",
+  "Change My Profile: {0}, {1}":"Cambiar mi perfil: {0}, {1}",
+  "{0} Title":"{0} título",
+  "{0} Titles":"{0} títulos",
+  "Title##trophy":"título",
+  "Titles##trophies":"títulos",
+  "{0} Triple Crown":"{0} Triple Corona",
+  "{0} Triple Crowns":"{0} Triples Coronas",
+  "Crown##trophy":"corona",
+  "Crowns##trophies":"coronas",
+  "{0} European Cup":"{0} Copa Europea",
+  "{0} European Cups":"{0} Copas Europeas",
+  "Cup##trophy":"copa",
+  "Cups##trophies":"copas",
+  "{0} World Cup":"{0} Mundial",
+  "{0} World Cups":"{0} Mundiales",
+  "{0} Home Nations Tour":"{0} Gira de las Islas",
+  "{0} Home Nations Tours":"{0} Giras de las Islas",
+  "Tour##rugby tour":"Gira",
+  "Tours##rugby tours":"Giras",
+  "Super Fan Trophy":"Trofeo Super Fan",
+  "Trophy Cabinet":"Vitrina",
+  "Other County":"Otro condado",
+  "Pick Your County":"Elegir condado",
+  "Continue Championship":"Continuar campeonato",
+  "Final Result":"Resultado final",
+  "New Championship":"Nuevo campeonato",
+  "Press Again to Start New":"Otra vez para empezar de cero",
+  "Tap Again to Start New":"Tocar otra vez para empezar de cero",
+  "Overall {0}":"Valoración general {0}",
+  "{0} of 5":"{0} de 5",
+  "Northern Hemisphere":"Hemisferio norte",
+  "Southern Hemisphere":"Hemisferio sur",
+  "My Clubs":"Mis clubes",
+  "Favourites":"Favoritos",
+  "Recent":"Recientes",
+  "Northern Hemi":"Hemisferio norte",
+  "Southern Hemi":"Hemisferio sur",
+  "Create Team":"Crear equipo",
+  "Add Your Team":"Agregar tu equipo",
+  "Clubs":"Clubes",
+  "Made Teams":"Equipos creados",
+  "Your Side":"Tu equipo",
+  "Tour {0}##button":"Gira por {0}",
+  "Play as {0}":"Jugar con {0}",
+  "Done":"Listo",
+  "Pick {0}":"Elegir {0}",
+  "Kick Off":"Empezar",
+  "Opponent":"Rival",
+  "Your Team":"Tu equipo",
+  "Host##tour":"Destino",
+  "Your Nation":"Tu selección",
+  "My Country":"Mi país",
+  "My Club":"Mi club",
+  "Your Club":"Tu club",
+  "they play a step up this week":"esta semana juegan un nivel más arriba",
+  "they play a step down this week":"esta semana juegan un nivel más abajo",
+  "Favourite":"Favorito",
+  "Edit":"Editar",
+  "{0} of {1}":"{0} de {1}",
+  "Star Traits: {0}":"Puntos fuertes: {0}",
+  "{0} {1} of 5":"{0}: {1} de 5",
+  "Previous":"Anterior",
+  "Next":"Siguiente",
+  "2 Players":"2 jugadores",
+  "New Player":"Nueva carrera",
+  "Pick Teams":"Elegir equipos",
+  "Pick Your Country":"Elegir país",
+  "Pick Your Club":"Elegir club",
+  "Pick Opponent":"Elegir rival",
+  "Pick Your Team":"Elegir equipo",
+  "Filter Clubs":"Filtrar clubes",
+  "Filter Teams":"Filtrar equipos",
+  "Back to Players":"Volver a jugadores",
+  "Back to New Player":"Volver a nueva carrera",
+  "Back to Profile":"Volver al perfil",
+  "Area":"Zona",
+  "Country":"País",
+  "League":"Liga",
+  "{0} Country":"{0} país",
+  "{0} Countries":"{0} países",
+  "{0} League":"{0} liga",
+  "{0} Leagues":"{0} ligas",
+  "{0} Team":"{0} equipo",
+  "{0} Teams":"{0} equipos",
+  "{0} Club":"{0} club",
+  "{0} Clubs":"{0} clubes",
+  "Teams":"Equipos",
+  "Search Clubs":"Buscar clubes",
+  "Search Teams":"Buscar equipos",
+  "No Clubs Found":"No se encontraron clubes",
+  "No Teams Found":"No se encontraron equipos",
+  "{0} of {1} Clubs":"{0} de {1} clubes",
+  "{0} of {1} Teams":"{0} de {1} equipos",
+  "County":"Condado",
+  "X: Team":"X: Equipo",
+  "X: Buttons":"X: Botones",
+  "{1} has {0} point, so {2} and {3} came down.":"{1} tiene {0} punto, así que bajaron {2} y {3}.",
+  "{1} has {0} points, so {2} and {3} came down.":"{1} tiene {0} puntos, así que bajaron {2} y {3}.",
+  "{1} has {0} point, so {2} came down.":"{1} tiene {0} punto, así que bajó {2}.",
+  "{1} has {0} points, so {2} came down.":"{1} tiene {0} puntos, así que bajó {2}.",
+  "Your points are shared out. Take one off an ability to add it to another.":"Ya están repartidos todos los puntos. Para sumar en una habilidad, hay que sacar de otra.",
+  "{0} Point":"{0} punto",
+  "{0} Points":"{0} puntos",
+  "Less {0}":"Menos {0}",
+  "More {0}":"Más {0}",
+  "None##third colour":"Ninguno",
+  "Confirm Delete":"Confirmar borrado",
+  "Edit Team":"Editar equipo",
+  "Delete Team":"Borrar equipo",
+  "{0} of {1} Named":"{0} de {1} con nombre",
+  "No Names Yet":"Todavía sin nombres",
+  "No Level Set":"Sin nivel",
+  "Spend {0} more point to reach {1}.":"Falta usar {0} punto para llegar a {1}.",
+  "Spend {0} more points to reach {1}.":"Falta usar {0} puntos para llegar a {1}.",
+  "Points Left {0}":"Puntos libres: {0}",
+  "No. {0}##shirt":"N.º {0}",
+  "First Shirt":"Primera camiseta",
+  "Next Shirt":"Siguiente camiseta",
+  "{0} W · {1} D · {2} L##won, drawn, lost":"{0} G · {1} E · {2} P",
+  "Recorded Match Stats":"Estadísticas del partido",
+  "your team":"tu equipo",
+  "Made / attempted; duels won / attempted. Metres Made is ground gained with the ball.":"Logrados / intentos; mano a mano ganados / jugados. Metros ganados: avance con la pelota.",
+  "{0} Grand Slam":"{0} Grand Slam",
+  "{0} Grand Slams":"{0} Grand Slams",
+  "{0} Tour":"{0} gira",
+  "{0} Tours":"{0} giras",
+  "Last 10 completed seasons and 10 cups · saved on this device.":"Últimas 10 temporadas completas y 10 copas · guardadas en este dispositivo.",
+  "Most Recent":"Más reciente",
+  "Earlier Season":"Temporada anterior",
+  "No matches played":"Sin partidos jugados",
+  "Points {0} for / {1} against":"Puntos: {0} a favor / {1} en contra",
+  "Tries {0} for / {1} against":"Tries: {0} a favor / {1} en contra",
+  "No honours":"Sin títulos",
+  "Complete a championship to record your first season here.":"Al terminar un campeonato, tu primera temporada quedará guardada aquí.",
+  "Your Season":"Tu temporada",
+  "{0} of 5 Played":"{0} de 5 jugados",
+  "Recorded Season Stats":"Estadísticas de la temporada",
+  "{0} Match":"{0} partido",
+  "{0} Matches":"{0} partidos",
+  "Recorded Season Totals":"Totales de la temporada",
+  "Totals cover {0} recorded match; older matches have scores and tries only.":"Los totales son de {0} partido registrado; los anteriores solo tienen resultado y tries.",
+  "Totals cover {0} recorded matches; older matches have scores and tries only.":"Los totales son de {0} partidos registrados; los anteriores solo tienen resultado y tries.",
+  "Totals cover {0} recorded match.":"Los totales son de {0} partido registrado.",
+  "Totals cover {0} recorded matches.":"Los totales son de {0} partidos registrados.",
+  "This season has scores and tries only.":"De esta temporada solo hay resultados y tries.",
+  "Detailed stats appear here after your next played match.":"Las estadísticas detalladas aparecerán aquí después de tu próximo partido.",
+  "{0} v {1}":"{0} vs. {1}",
+  "Play Match":"Jugar partido",
+  "Also This Round":"También en esta ronda",
+  "Still to Come":"Lo que viene",
+  "Start Fresh":"Reiniciar",
+  "Tap Again to Start Fresh":"Tocar otra vez para reiniciar",
+  // ui-cups.js
+  "Semi-Finals":"Semifinales",
+  "Quarter-Finals":"Cuartos de final",
+  "Through to the Semi-Finals":"¡A las semifinales!",
+  "Through to the Quarter-Finals":"¡A los cuartos de final!",
+  "Through to the Final":"¡A la final!",
+  "Win to reach the Semi-Finals":"Ganar para llegar a semifinales",
+  "Win to reach the Quarter-Finals":"Ganar para llegar a cuartos de final",
+  "Win to reach the Final":"Ganar para llegar a la final",
+  "Pick Your Nation":"Elegir selección",
+  "Pick the Host":"Elegir destino",
+  "Play European Cup":"Jugar la Copa Europea",
+  "Not Now":"Ahora no",
+  "Test {0} of {1}":"Test {0} de {1}",
+  "Test {0}":"Test {0}",
+  "Pool {0}":"Grupo {0}",
+  "{0} on Tries":"{0} por tries",
+  "{0} on the Toss":"{0} por sorteo",
+  "Tour of {0}":"Gira por {0}",
+  "Match {0}":"Partido {0}",
+  "Pool {0} Winners":"Primer puesto del grupo {0}",
+  "Through##qualified":"Pasa de ronda",
+  "Out##eliminated":"Quedó afuera",
+  "{0} in Pool {1}":"{0} del grupo {1}",
+  "Series Won {0} – {1}":"Serie ganada {0} – {1}",
+  "Series Lost {0} – {1}":"Serie perdida {0} – {1}",
+  "Test Won":"Test ganado",
+  "Test Lost":"Test perdido",
+  "{0} Winners":"Título: {0}",
+  "Out of the {0}##eliminated":"{0}: quedó afuera",
+  "{0} win the series {1} – {2}":"{0} gana la serie {1} – {2}",
+  "{0} win the {1}":"{1} para {0}",
+  "Win two Tests to take the series":"Ganar dos tests para llevarse la serie",
+  "The decider":"El decisivo",
+  "Top two in each pool go through":"Pasan los dos primeros de cada grupo",
+  "top two go through":"pasan los dos primeros",
+  "Win the {0}":"En juego: {0}",
+  "Test {0} Won":"Test {0} ganado",
+  "Test {0} Lost":"Test {0} perdido",
+  "Series":"Serie",
+  "Series Winners":"Gana la serie",
+  "Not Needed":"No hace falta",
+  "To Come":"Por jugar",
+  "P##played":"PJ",
+  "Pts":"Pts",
+  "Bracket##knockout draw":"Llaves",
+  "Pools":"Grupos",
+  "Series Won by {0}":"Serie para {0}",
+  "Won by {0}":"Ganó {0}",
+  "Earlier Cup":"Copa anterior",
+  // import.js
+  "Paste a link that starts with https.":"Hace falta un enlace que empiece con https.",
+  "Couldn’t open that page. Check the link.":"No se pudo abrir esa página. Hay que revisar el enlace.",
+  "That page took too long. Try again.":"Esa página tardó demasiado. Se puede probar otra vez.",
+  "No club or table on that page.":"En esa página no hay ningún club ni tabla.",
+  "Delete a team to make room for this club.":"Hay que borrar un equipo para hacerle lugar a este club.",
+  "You’re offline. Connect and try again.":"Sin conexión. Hay que conectarse y probar otra vez.",
+  "Too many imports. Try again in a minute.":"Demasiadas importaciones. Se puede probar otra vez en un minuto.",
+  "Import isn’t working. Try again later.":"La importación no funciona ahora. Se puede probar más tarde.",
+  "Works in the Try Line App":"Funciona en la app Try Line",
+  "Paste Your Link":"Pegar tu enlace",
+  "Back to Teams":"Volver a equipos",
+  "Level":"Nivel",
+  "{0} stays as you made it.":"{0} queda como estaba.",
+  "This sets its league.":"Esto define su liga.",
+  "Importing":"Importando",
+  "Save Club":"Guardar club",
+  "Save League":"Guardar liga",
+  "Import":"Importar",
+  "Change Link":"Cambiar enlace",
+  "Confirm Remove":"Confirmar",
+  "Remove League":"Quitar liga",
+  // kids.js
+  "zero":"cero",
+  "one":"uno",
+  "two":"dos",
+  "three":"tres",
+  "four":"cuatro",
+  "five":"cinco",
+  "six":"seis",
+  "seven":"siete",
+  "eight":"ocho",
+  "nine":"nueve",
+  "ten":"diez",
+  "eleven":"once",
+  "twelve":"doce",
+  "thirteen":"trece",
+  "fourteen":"catorce",
+  "fifteen":"quince",
+  "sixteen":"dieciséis",
+  "seventeen":"diecisiete",
+  "eighteen":"dieciocho",
+  "nineteen":"diecinueve",
+  "What is {0} times {1}?":"¿Cuánto es {0} por {1}?",
+  "Wait##the keys are resting":"Esperar",
+  "Try Again":"Otra vez",
+  // ui-store.js
+  "Professional and International":"Profesional e Internacional",
+  "Legends":"Leyendas",
+  "All Teams":"Todos los equipos",
+  "Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams":"Carrera · Campeonato · Internacional · Crear equipo · Niveles Profesional e Internacional · Leyendas · Todos los equipos",
+  "Full Game · Add Your Team · Super Fan Badge":"Juego completo · Agregar tu equipo · Insignia Super Fan",
+  "Waiting for a grown-up to approve it.":"Falta que un adulto lo apruebe.",
+  "The purchase did not go through.":"No se pudo completar la compra.",
+  "Could not reach the store. Try again later.":"No se pudo conectar con la tienda. Se puede probar más tarde.",
+  "Purchases restored.":"Compras restauradas.",
+  "No purchases to restore.":"No hay compras para restaurar.",
+  "Purchases are up to date.":"Las compras están al día.",
+  "Minis level is back to the start.":"El nivel Infantil volvió al principio.",
+  "Difficulty is now Juniors.":"Ahora la dificultad es Juvenil.",
+  "Grown-Ups, a suggestion waiting":"Familias, hay una sugerencia",
+  "Grown-Ups":"Familias",
+  "Super Fan":"Super Fan",
+  "Full Game":"Juego completo",
+  "Unlock":"Desbloquear",
+  "Purchases":"Compras",
+  "Join the Supporters' Wall":"Entrar al Muro de hinchas",
+  "Full Game Unlocked":"Juego completo desbloqueado",
+  "Get the App":"Descargar la app",
+  "Back to {0}":"Volver a {0}",
+  "Setup":"Configuración",
+  "Back to Team":"Volver a Equipo",
+  // training.js
+  "Bounce Pass":"Pase con rebote",
+  "Flat Pass":"Pase recto",
+  "High Ball":"Pelota alta",
+  "Catch it on any hop.":"Atraparla en cualquier rebote.",
+  "Run to meet it before it lands.":"Correr a buscarla antes de que caiga.",
+  "Get under it. Watch the ball in.":"Ponerse debajo y seguirla con la vista.",
+  "Met It":"¡Al encuentro!",
+  "Caught":"¡Atrapada!",
+  "{0} Catch":"{0} atrapada",
+  "{0} Catches":"{0} atrapadas",
+  "The gold ring shows where the ball comes down. Run to meet it and catch it.":"El anillo dorado muestra dónde cae la pelota. Correr a buscarla y atraparla.",
+  "Watch the ball in. Run to meet it and catch it.":"Seguir la pelota con la vista. Correr a buscarla y atraparla.",
+  "Running to meet the ball scored double.":"Corriste a buscar la pelota: eso vale doble.",
+  "Run to meet the ball. It scores double.":"Correr a buscar la pelota vale doble.",
+  "Chest##a pass to the chest":"¡Al pecho!",
+  "Good##a pass":"¡Bien!",
+  "Too High##a pass":"Muy alto",
+  "Too Low##a pass":"Muy bajo",
+  "Fumble":"¡Se escapó!",
+  "Home First":"¡Llegaste antes!",
+  "Beat the Runner":"¡Le ganaste!",
+  "The Ball Won":"Ganó la pelota",
+  "The Runner Won":"Ganó el corredor",
+  "All {0} Rounds":"Las {0} rondas",
+  "{0} Round":"{0} ronda",
+  "{0} Rounds":"{0} rondas",
+  "Runner: pass, then run round the outside and beat the ball home. Passer: tap {0} as the white ring meets the gold.":"Corredor: pasar, correr por fuera y llegar antes que la pelota. Pasador: tocar {0} cuando el anillo blanco llegue al dorado.",
+  "Passes to the chest are the easiest to catch.":"Los pases al pecho son los más fáciles de atrapar.",
+  "Time your pass to reach the chest.":"Soltar el pase en el momento justo, para que llegue al pecho.",
+  "Runner":"Corredor",
+  "Tap {0}, then press the way you run. {1} goes faster.":"Tocar {0} y después la dirección para correr. Con {1}, más rápido.",
+  "Tap {0}, then push the stick the way you run. {1} goes faster.":"Tocar {0} y después llevar el stick hacia donde hay que correr. Con {1}, más rápido.",
+  "Passer":"Pasador",
+  "Tap {0} as the white ring meets the gold.":"Tocar {0} cuando el anillo blanco llegue al dorado.",
+  "{0} Seconds":"{0} segundos",
+  "Out of Time":"Se terminó el tiempo",
+  "Clean##a clean run through a gate":"¡Limpio!",
+  "Run through every gate, round the flag and back. Missed gates and cones add time.":"Pasar por todas las puertas, rodear la bandera y volver. Saltear una puerta o tocar un cono suma tiempo.",
+  "Clean lines through the gates beat running wide.":"Pasar derecho por las puertas es mejor que abrirse mucho.",
+  "A clean line through each gate. Sprint on the straights.":"Pasar derecho por cada puerta. Sprint en las rectas.",
+  "Position":"Posición",
+  "Head":"Cabeza",
+  "Height":"Altura",
+  "Timing":"Momento",
+  "Squeeze":"Apretar",
+  "Get in Their Path First":"Primero, ponerse en su camino",
+  "Short Steps, Feet Balanced":"Pasos cortos, pies firmes",
+  "Put Your Head Behind Them":"La cabeza, por detrás del rival",
+  "That Can Hurt. Aim for the Legs.":"Así puede doler. Apuntar a las piernas.",
+  "They Stepped Out. Aim at the Thighs.":"Se escapó. Apuntar a los muslos.",
+  "Let Go on the Gold":"Soltar en lo dorado",
+  "Hold Longer for More Drive":"Mantener más para empujar más",
+  "Wrap and Squeeze With Your Arms":"Abrazar y apretar con los brazos",
+  "Great Tackle":"¡Gran tackle!",
+  "Too High":"Muy alto",
+  "Too Low":"Muy bajo",
+  "Late":"Muy tarde",
+  "Weak":"Poca fuerza",
+  "{0} Good Tackle":"{0} buen tackle",
+  "{0} Good Tackles":"{0} buenos tackles",
+  "Off Line":"Fuera del camino",
+  "Not Set":"Falta afirmarse",
+  "Wrong Side":"Lado equivocado",
+  "No Side":"Falta elegir lado",
+  "Loose":"Sin apretar",
+  "Set##feet balanced, ready to tackle":"En posición",
+  "Get in their path on short steps.":"Ponerse en su camino con pasos cortos.",
+  "Head Side":"Lado de la cabeza",
+  "Put your head behind them: the tick.":"La cabeza, por detrás del rival: donde está la marca.",
+  "Aim and Tackle":"Apuntar y tacklear",
+  "Aim at their thighs. Hold {0}, let go on the gold.":"Apuntar a los muslos. Mantener {0} y soltar en lo dorado.",
+  "Tap or hold {0}.":"Tocar o mantener {0}.",
+  "Get in their path on short steps. Head behind them, aim at their thighs, hold {0} and let go on the gold, then {1}.":"Ponerse en su camino con pasos cortos. Cabeza por detrás del rival, apuntar a los muslos, mantener {0}, soltar en lo dorado y después {1}.",
+  "Head behind them, low and strong, arms round. That is a good tackle.":"Cabeza por detrás del rival, cuerpo bajo y firme, brazos alrededor. Así es un buen tackle.",
+  "Set your feet, head behind them, then aim low.":"Pies firmes, cabeza detrás del rival y apuntar abajo.",
+  "{0} of {1} Kicks":"{0} de {1} patadas",
+  "Five kicks, each further out and windier. Hold {0} and let go in the gold.":"Cinco patadas, cada una más lejos y con más viento. Mantener {0} y soltar en lo dorado.",
+  "Five kicks, each further out and windier. Aim the arrow with your run controls, hold {0} and let go in the gold.":"Cinco patadas, cada una más lejos y con más viento. Apuntar la flecha con los controles de correr, mantener {0} y soltar en lo dorado.",
+  "Aiming first and letting go in the gold did it.":"Apuntar primero y soltar en lo dorado fue la clave.",
+  "Aim first, then let go in the gold. No rush.":"Primero apuntar, después soltar en lo dorado. Sin apuro.",
+  "Drive Won":"Empuje ganado",
+  "Pushed Back":"Te empujaron",
+  "Held##a scrum that did not move":"Sin avance",
+  "{0} Drive Won":"{0} empuje ganado",
+  "{0} Drives Won":"{0} empujes ganados",
+  "Strong##body shape":"Firme",
+  "Get Low":"Agacharse",
+  "Too Low##body shape":"Muy abajo",
+  "Stay in the green and tap {0} on Set.":"Quedarse en lo verde y tocar {0} al ¡Ya!",
+  "Drive##push in a scrum":"A empujar",
+  "Stay in the green and keep tapping {0}.":"Quedarse en lo verde y seguir tocando {0}.",
+  "Stay low in the green with W and S. Tap {0} on Set, then keep tapping.":"Con W y S, cuerpo bajo y en lo verde. Tocar {0} al ¡Ya! y seguir tocando.",
+  "Stay low in the green with the stick. Tap {0} on Set, then keep tapping.":"Con el stick, cuerpo bajo y en lo verde. Tocar {0} al ¡Ya! y seguir tocando.",
+  "Low and strong: that is what moved them.":"Cuerpo bajo y firme: así se ganó el empuje.",
+  "Get low and strong, and stay in the green.":"Cuerpo bajo y firme, siempre en lo verde.",
+  "Too Far":"Muy lejos",
+  "Got It":"¡Tag sacado!",
+  "Tagged":"¡Tag!",
+  "The Chase":"La persecución",
+  "Longer Start":"Más ventaja",
+  "Support Runner":"Con apoyo",
+  "Quicker Runner":"Más rápido",
+  "Two Cover Defenders":"Dos defensores al cruce",
+  "Switch to the defender ahead of the ball first.":"Primero, cambiar al defensor que está delante de la pelota.",
+  "Get across early and close the gap.":"Cruzar pronto y acortar la distancia.",
+  "Switch early, then run to where the carrier is going.":"Cambiar pronto y correr hacia donde va la pelota.",
+  "Go Again":"De nuevo",
+  "Switch First":"Primero, cambiar",
+  "Time Up":"¡Tiempo!",
+  "Switch early and run to where the carrier is going.":"Cambiar pronto y correr hacia donde va la pelota.",
+  "2 on 1":"2 contra 1",
+  "3 on 2":"3 contra 2",
+  "4 on 3":"4 contra 3",
+  "4 on 3, Quicker":"4 contra 3, más rápido",
+  "5 on 4":"5 contra 4",
+  "Run at your defender until the ring turns gold, then pass.":"Correr hacia tu defensor hasta que el anillo se ponga dorado, y pasar.",
+  "Pass before they reach you.":"Pasar antes de que lleguen.",
+  "Run straight and pass to the next runner.":"Correr derecho y pasar al jugador de al lado.",
+  "Pass to the spare runner before the line.":"Pasar a quien está libre antes de la línea.",
+  "Keep running at your defender.":"Seguir corriendo hacia tu defensor.",
+  "Ball Lost":"Pelota perdida",
+  "Held":"Te agarraron",
+  "Pass First":"Primero, pasar",
+  "Draw your defender, then pass. That makes the gap.":"Fijar a tu defensor y después pasar: así se abre el hueco.",
+  "Change Direction as They Go":"Cambiar de dirección cuando el rival se lanza",
+  "Tag Has No Contact. No Bumps.":"En tag no hay contacto. Sin choques.",
+  "Reach a Hip, Then Pull":"Llegar a la cadera y sacar",
+  "Pulled":"Te lo sacaron",
+  "Kept":"¡Tag a salvo!",
+  "No Contact":"Sin contacto",
+  "Too Slow":"Muy lento",
+  "Keep Your Tags":"Cuidar los tags",
+  "Run for the line. Change direction as they go for you.":"Correr hacia la línea. Cambiar de dirección cuando el rival se lanza.",
+  "Pull the Tag":"Sacar el tag",
+  "Reach a hip and tap {0}. No bumps.":"Llegar a la cadera y tocar {0}. Sin choques.",
+  "Keep your tags and pull theirs. No bumps.":"Cuidar tus tags y sacar los del rival. Sin choques.",
+  "A quick change of direction keeps your tags.":"Un cambio de dirección rápido salva tus tags.",
+  "Go for a hip and pull, with no bumps.":"Ir a la cadera y sacar, sin choques.",
+  "Both Hands":"Dos manos",
+  "Landing":"Caída",
+  "Two Hands Keep the Ball Safe":"Con dos manos, la pelota está segura",
+  "A Hand Can Get Hurt. Bottom, Then Shoulder.":"La mano se puede lastimar. Primero sentarse, después el hombro.",
+  "Bottom, Then Shoulder":"Sentarse, después el hombro",
+  "Place It Towards Your Team":"Dejarla hacia tu equipo",
+  "{0} Ball Back":"{0} pelota atrás",
+  "{0} Balls Back":"{0} pelotas atrás",
+  "One Hand":"Una mano",
+  "Hand Out":"Mano al suelo",
+  "Slow Landing":"Caída lenta",
+  "Tap {0} on the gold.":"Tocar {0} en lo dorado.",
+  "Press A or D for the tick: bottom, then shoulder.":"Tocar A o D hacia la marca: sentarse, después el hombro.",
+  "Push the stick for the tick: bottom, then shoulder.":"Llevar el stick hacia la marca: sentarse, después el hombro.",
+  "Press A or D towards your team.":"Tocar A o D hacia tu equipo.",
+  "Push the stick towards your team.":"Llevar el stick hacia tu equipo.",
+  "Both hands on the ball, land safely, and put it back towards your team.":"Dos manos en la pelota, caer bien y dejarla atrás, hacia tu equipo.",
+  "Both hands, a safe landing, ball back to your team.":"Dos manos, buena caída y pelota atrás, para tu equipo.",
+  "Bottom, then shoulder. Never a hand out.":"Sentarse, después el hombro. Nunca la mano al suelo.",
+  // practice.js
+  "Keep Your Tags, Pull Theirs":"Cuidar tus tags y sacar los del rival",
+  "Catch the Ball":"Atrapar la pelota",
+  "Beat the Ball Home":"Llegar antes que la pelota",
+  "Beat the Clock":"Ganarle al reloj",
+  "Draw Your Defender, Then Pass":"Fijar a tu defensor y pasar",
+  "Run at your defender. Pass when the ring turns gold.":"Correr hacia tu defensor. Pasar cuando el anillo se ponga dorado.",
+  "Five Goal Kicks":"Cinco patadas a los palos",
+  "Aim the arrow with your run controls. Hold Kick and let go in the gold band.":"Apuntar la flecha con los controles de correr. Mantener Patear y soltar en la franja dorada.",
+  "Get Across and Stop the Runner":"Cruzar y frenar al corredor",
+  "Get Across and Pull the Tag":"Cruzar y sacar el tag",
+  "Press Switch, run across and Tackle. Sprint closes the gap.":"Tocar Cambiar, cruzar y Tacklear. Con Sprint se acorta la distancia.",
+  "Press Switch, run across and Pull Tag. Sprint closes the gap.":"Tocar Cambiar, cruzar y Sacar tag. Con Sprint se acorta la distancia.",
+  "Set, Aim, Tackle, Squeeze":"Posición, apuntar, tacklear, apretar",
+  "Win the Drive":"Ganar el empuje",
+  "Hands, Landing, Ball Back":"Manos, caída, pelota atrás",
+  "Learn Real Tackling With a Club Coach. Not One to Try at Home.":"El tackle real se aprende en un club, con entrenador. No es para probar en casa.",
+  "Press {0}, run across and {1}. {2} closes the gap.":"Tocar {0}, cruzar y {1}. Con {2} se acorta la distancia.",
+  "Run at your defender. {0} when the ring turns gold.":"Correr hacia tu defensor. {0} cuando el anillo se ponga dorado.",
+  "You Are the Passer.":"Te toca pasar.",
+  "You Are the Runner.":"Te toca correr.",
+  "Play##start the game":"Jugar",
+  "Back to Skill Games":"Volver a Destrezas",
+  "Training":"Entrenamiento",
+  "Well Played":"¡Bien jugado!",
+  "Have Another Go":"Otra vez",
+  "Try again: {0}":"Otra vez: {0}",
+  // ui-locker.js
+  "{0} Ball##its colour":"Pelota: {0}",
+  "{0} Boots##their colour":"Botines: {0}",
+  "Super Fan Trophy, {0}":"Trofeo Super Fan, {0}",
+  "Locker, a new medal":"Vestuario, una medalla nueva",
+  "Locker":"Vestuario",
+  "no medal yet":"todavía sin medalla",
+  "locked, {0} {1}##a feat, its medal":"bloqueado, {0}: medalla de {1}",
+  "Locked, {0} Gold Medal":"Bloqueado, {0} medalla de oro",
+  "Locked, {0} Gold Medals":"Bloqueado, {0} medallas de oro",
+  "Player 1":"Jugador 1",
+  "New Legends":"Nuevas leyendas",
+  // drill-demo.js
+  "Now Play It":"¡A jugar!",
+  "That is how the game goes.":"Así se juega.",
+  "Even good players miss. One more look.":"Hasta los mejores fallan. A verlo otra vez.",
+  "Caught on the run. That is all three.":"Atrapada en carrera. Ya van las tres.",
+  "That is all three.":"Ya van las tres.",
+  "Caught on the run. Moving to the ball scores double.":"Atrapada en carrera. Ir a buscarla vale doble.",
+  "Missed. Even good players miss.":"Se fue. Hasta los mejores fallan.",
+  "Watch##look at the thrower":"Mirar",
+  "Watch the thrower. Three throws are coming.":"Mirar a quien lanza. Vienen tres pelotas.",
+  "Two more to come.":"Faltan dos.",
+  "One more to come.":"Falta una.",
+  "It hops at odd angles. Run to it and catch it on any hop.":"Rebota para cualquier lado. Correr hacia ella y atraparla en cualquier rebote.",
+  "Up high. Run under it and watch the ball in.":"Viene alta. Ponerse debajo y seguirla con la vista.",
+  "Home first. Now the passer.":"Llegaste antes. Ahora, a pasar.",
+  "Tap {0} on the gold: a pass to the chest.":"Tocar {0} en lo dorado: pase al pecho.",
+  "Hold {0} to go faster.":"Mantener {0} para ir más rápido.",
+  "Press {0} to run round the outside.":"Usar {0} para correr por fuera.",
+  "Push the stick to run round the outside.":"Llevar el stick para correr por fuera.",
+  "You beat the runner.":"Le ganaste al corredor.",
+  "Tap {0} on the gold to start.":"Tocar {0} en lo dorado para empezar.",
+  "Tap {0} as the rings meet: a pass to the chest.":"Tocar {0} cuando se juntan los anillos: pase al pecho.",
+  "Hold {0} on the straight home.":"Mantener {0} en la recta final.",
+  "The Flag":"La bandera",
+  "Run round the flag.":"Rodear la bandera.",
+  "The Gates":"Las puertas",
+  "Press {0} for a clean line through every gate.":"Usar {0} para pasar derecho por cada puerta.",
+  "Push the stick for a clean line through every gate.":"Llevar el stick para pasar derecho por cada puerta.",
+  "Set, head behind them, aim, let go on the gold, squeeze.":"En posición, cabeza por detrás del rival, apuntar, soltar en lo dorado y apretar.",
+  "Press {0} to get in the runner’s path. Short steps, feet balanced.":"Usar {0} para ponerse en el camino del corredor. Pasos cortos, pies firmes.",
+  "Push the stick to get in the runner’s path. Short steps, feet balanced.":"Llevar el stick para ponerse en el camino del corredor. Pasos cortos, pies firmes.",
+  "Press A or D for the tick: your head goes behind them.":"Tocar A o D hacia la marca: la cabeza va por detrás del rival.",
+  "Push the stick for the tick: your head goes behind them.":"Llevar el stick hacia la marca: la cabeza va por detrás del rival.",
+  "Aim":"Apuntar",
+  "Press S to aim at the thighs.":"Tocar S para apuntar a los muslos.",
+  "Push the stick down to aim at the thighs.":"Llevar el stick hacia abajo para apuntar a los muslos.",
+  "Hold and Let Go on the Gold":"Mantener y soltar en lo dorado",
+  "Hold {0}. Let go on the gold.":"Mantener {0}. Soltar en lo dorado.",
+  "Let go. Now the tackle.":"Soltar. Ahora, el tackle.",
+  "Hold {0} to bring them down.":"Mantener {0} para llevar al rival al suelo.",
+  "They are down.":"El rival ya está en el suelo.",
+  "Over##the kick went over the bar":"¡Adentro!",
+  "Over the bar.":"Por encima del travesaño.",
+  "Wide##the kick missed to the side":"Afuera",
+  "Another one.":"Otra más.",
+  "Line up the arrow with the posts.":"Alinear la flecha con los palos.",
+  "Press {0} to steer the arrow to the posts.":"Usar {0} para llevar la flecha a los palos.",
+  "Push the stick to steer the arrow to the posts.":"Mover el stick para llevar la flecha a los palos.",
+  "Hold {0}. Let go in the gold.":"Mantener {0}. Soltar en lo dorado.",
+  "Watch it fly.":"A verla volar.",
+  "Get low into the green. Wait for Set.":"Agacharse hasta lo verde. Esperar el ¡Ya!",
+  "On Set":"Al ¡Ya!",
+  "Tap {0} on Set.":"Tocar {0} al ¡Ya!",
+  "Tap {0} to pick the defender in front.":"Tocar {0} para elegir al defensor de adelante.",
+  "Tap {0} to pull the tag.":"Tocar {0} para sacar el tag.",
+  "Tap {0} once you are close.":"Tocar {0} cuando estés cerca.",
+  "Run##verb":"Correr",
+  "Get close, then tap {0}.":"Acercarse y tocar {0}.",
+  "Press {0} to the runner. Hold {1} to catch them.":"Usar {0} para ir hacia el corredor. Mantener {1} para alcanzarlo.",
+  "Push the stick to the runner. Hold {0} to catch them.":"Llevar el stick hacia el corredor. Mantener {0} para alcanzarlo.",
+  "Keep your tags and pull theirs.":"Cuidar tus tags y sacar los del rival.",
+  "Well done.":"¡Muy bien!",
+  "Keep##keep your tags":"Cuidar",
+  "Press {0} to change direction as they go for you.":"Usar {0} para cambiar de dirección cuando el rival se lanza.",
+  "Push the stick to change direction as they go for you.":"Mover el stick para cambiar de dirección cuando el rival se lanza.",
+  "Run at them. Wait for them to go.":"Correr hacia el rival. Esperar a que se lance.",
+  "They went past. Run for the line.":"Pasó de largo. A correr hacia la línea.",
+  "Pull##pull the tag":"Sacar",
+  "Go for a hip, not the front.":"Ir a la cadera, no de frente.",
+  "Tap {0} to take the tag.":"Tocar {0} para llevarse el tag.",
+  "The ball goes to the runner with the dashed ring.":"La pelota va a quien tiene el anillo punteado.",
+  "Score##verb, score a try":"Marcar",
+  "Press {0} to run for the try line.":"Usar {0} para correr hasta la línea de try.",
+  "Push the stick to run for the try line.":"Llevar el stick para correr hasta la línea de try.",
+  "Draw##verb, draw a defender in":"Fijar",
+  "Press {0} to run at your defender and draw them in.":"Usar {0} para correr hacia tu defensor y fijarlo.",
+  "Push the stick to run at your defender and draw them in.":"Llevar el stick para correr hacia tu defensor y fijarlo.",
+  "Tap {0} when the ring turns gold.":"Tocar {0} cuando el anillo se ponga dorado.",
+  // duel.js
+  "Player 2":"Jugador 2",
+  "Game {0} of {1}##skills duel":"Juego {0} de {1}",
+  "Decider":"Desempate",
+  "Leave Duel":"Salir del duelo",
+  "Kids##difficulty":"Infantil",
+  "Easy##difficulty":"Juvenil",
+  "Normal##difficulty":"Adulto",
+  "Hard##difficulty":"Profesional",
+  "Skills Duel":"Duelo",
+  "One phone, passed between you. One go each at the same version of {0}, at {1}.":"Un solo teléfono, de mano en mano. Un turno por jugador en la misma versión de {0}, en nivel {1}.",
+  "One phone, passed between you. The games are drawn at random, and you both play the same version of each, at {0}.":"Un solo teléfono, de mano en mano. Los juegos salen por sorteo y la versión es la misma para los dos jugadores, en nivel {0}.",
+  "Start##button":"Empezar",
+  "Start Duel":"Empezar duelo",
+  "{0} Scored {1}":"{0}: {1}",
+  "Pass the Phone to {0}":"Pasar el teléfono a {0}",
+  "{0}: Tap to Start":"{0}: tocar para empezar",
+  "A Tie":"Empate",
+  "Shared Duel":"Duelo empatado",
+  "{0} Wins":"Gana {0}",
+  "Shared##tie":"Empate",
+  "{0} Won":"Ganó {0}",
+  "Game##skills duel":"Juego",
+  "Winner":"Gana",
+  // profile.js
+  "Mini":"Infantil",
+  "Up to {0}##ages":"Hasta {0} años",
+  "Junior":"Juvenil",
+  "{0} to 17##ages":"De {0} a 17 años",
+  "Adult":"Adulto",
+  "18 and Over":"18 años o más",
+  "Male":"Masculino",
+  "Female":"Femenino",
+  "Not Say":"No decirlo",
+  "Age Group":"Edad",
+  "Gender":"Género",
+  "Difficulty":"Dificultad",
+  "Your Look":"Tu aspecto",
+  "Juniors":"Juvenil",
+  "Adults":"Adulto",
+  "Professional":"Profesional",
+  "Change":"Cambiar",
+  "Change My Team: {0}, {1}":"Cambiar mi equipo: {0}, {1}",
+  "Change Look":"Cambiar aspecto",
+  "Make Your Look":"Crear tu aspecto",
+  // ui-career.js
+  "Back##position":"Back",
+  "International##season":"Internacional",
+  "Season Over":"Fin de la temporada",
+  "Knocked Out":"Quedó afuera",
+  "Knockouts":"Eliminatorias",
+  "Career, Continue · {0}":"Carrera, continuar · {0}",
+  "Change Club":"Cambiar club",
+  "My Profile":"Mi perfil",
+  "Skin 1":"Piel 1",
+  "Skin 2":"Piel 2",
+  "Skin 3":"Piel 3",
+  "Skin 4":"Piel 4",
+  "Skin 5":"Piel 5",
+  "Skin 6":"Piel 6",
+  "Black##hair":"Negro",
+  "Dark Brown##hair":"Castaño oscuro",
+  "Brown##hair":"Castaño",
+  "Light Brown##hair":"Castaño claro",
+  "Blonde##hair":"Rubio",
+  "Red##hair":"Pelirrojo",
+  "Overall":"General",
+  "Trophies":"Trofeos",
+  "Trained":"Ya entrenaste",
+  "Train##verb":"Entrenar",
+  "Table##league":"Tabla",
+  "Contact Games (U9 and Up)":"Juegos de contacto (M9 en adelante)",
+  "Transfers":"Mercado",
+  "Next##phase":"Sigue",
+  "Start New Career":"Empezar otra carrera",
+  "Called Up":"¡Convocatoria!",
+  "{0} finish {1}":"{0} termina {1}",
+  "Place##table":"Puesto",
+  "Stay":"Quedarse",
+  "Tap Again to Start New Career":"Tocar otra vez para empezar otra carrera",
+  // career-life.js
+  "Energy":"Energía",
+  "Morale":"Ánimo",
+  "Team Spirit":"Unión",
+  "Training or Pizza Night?":"¿Entrenamiento o pizza?",
+  "Extra Training":"Entrenamiento extra",
+  "Team Pizza Night":"Pizza con el equipo",
+  "Kick With the Captain?":"¿Patadas o descanso?",
+  "Kicking Practice":"Práctica de patadas",
+  "Rest":"Descansar",
+  "Videos or Video Games?":"¿Videos o videojuegos?",
+  "Match Videos":"Videos de partidos",
+  "Video Games":"Videojuegos",
+  "Early Night or Film Night?":"¿Dormir temprano o noche de cine?",
+  "Early Night":"Dormir temprano",
+  "Team Film Night":"Cine con el equipo",
+  "Beach Day or Tackling?":"¿Playa o tackles?",
+  "Team Beach Day":"Playa con el equipo",
+  "Tackle Drills":"Práctica de tackles",
+  "Lie In or Touch Rugby?":"¿Dormir más o touch rugby?",
+  "Lie In":"Dormir más",
+  "Touch Rugby":"Touch rugby",
+  "Party or Practice?":"¿Fiesta o práctica?",
+  "Birthday Party":"Fiesta de cumpleaños",
+  "Goal Kicking":"Patadas a los palos",
+  "Rest or Gym?":"¿Descanso o gimnasio?",
+  "Rest Day":"Día de descanso",
+  "Gym Session":"Ir al gimnasio",
+  "Help Coach the Minis?":"¿Ayudar con los infantiles?",
+  "Help Coach":"Ayudar a entrenar",
+  "Physio or Bike Ride?":"¿Fisioterapia o bici?",
+  "Physio Session":"Sesión de fisioterapia",
+  "Bike Ride":"Paseo en bici",
+  "Autographs or Sprints?":"¿Autógrafos o sprints?",
+  "Sign Autographs":"Firmar autógrafos",
+  "Extra Sprints":"Sprints extra",
+  "Swim or Long Run?":"¿Nadar o trotar?",
+  "Team Swim":"Nadar con el equipo",
+  "Long Run":"Trote largo",
+  // index.html
+  "Rugby pitch":"Cancha de rugby",
+  "ENG":"ENG",
+  "FRA":"FRA",
+  "Star: Your Player.":"Estrella: tu jugador.",
+  "Ring: Who You Control.":"Anillo: bajo tu control.",
+  "Hints Off":"Ocultar pistas",
+  "Turn Your Phone Sideways":"Girar el teléfono",
+  "L":"L",
+  "K":"K",
+  "J":"J",
+  "Try Line":"Try Line",
+  "Line":"Line",
+  "Offline Ready":"Listo sin conexión",
+  "Install Game":"Instalar juego",
+  "Updating":"Actualizando",
+  "Your Games":"Tus partidos",
+  "Last Five Results":"Últimos cinco resultados",
+  "Menu":"Menú",
+  "Team":"Equipo",
+  "Game":"Juego",
+  "How to Play":"Cómo jugar",
+  "For Grown-Ups":"Para las familias",
+  "These are games first. Each one rewards a real habit, so children pick it up by playing. A short line after each run says what worked.":"Son juegos, ante todo. Cada uno premia un buen hábito real, así que se aprende jugando. Al final de cada intento, una línea corta cuenta qué funcionó.",
+  "Tag Chase:":"Caza de tags:",
+  "changing direction to get away, and pulling a tag off a hip with no contact. The youngest age groups play tag rugby.":"cambiar de dirección para escaparse y sacar un tag de la cadera sin contacto. Las categorías más chicas juegan tag rugby.",
+  "Bouncy Egg:":"Huevo saltarín:",
+  "going to meet the ball, with eyes on it until it arrives.":"ir a buscar la pelota, con la vista en ella hasta que llega.",
+  "Pass Around the Circle:":"Ronda de pases:",
+  "passes that finish at chest height, where they are easiest to catch.":"pases que llegan a la altura del pecho, donde es más fácil atraparlos.",
+  "Cones:":"Conos:",
+  "footwork and clean changes of direction.":"juego de pies y cambios de dirección limpios.",
+  "Create a Gap:":"Abrir huecos:",
+  "running at a defender, then passing at the right moment, with more players a side as the rounds go on.":"correr hacia un defensor y pasar en el momento justo, con más jugadores por equipo a medida que avanzan las rondas.",
+  "Kicking:":"Patadas:",
+  "aiming first, then a controlled strike.":"primero apuntar, después patear con control.",
+  "Defend a Breakaway:":"Frenar la escapada:",
+  "getting across to help when a team-mate is beaten, and reading a support runner. At the Kids level, on Minis and for a Mini it ends with a tag, not a tackle.":"cruzar a ayudar cuando superan a alguien del equipo, y leer al jugador de apoyo. En el nivel Infantil, en la categoría Infantil y con la edad Infantil, termina con un tag, no con un tackle.",
+  "Tackling:":"Tackle:",
+  "head behind the ball carrier, eyes up, aiming low at the legs and well below the chest, arms round and legs driving.":"cabeza por detrás de quien lleva la pelota, vista al frente, apuntar abajo, a las piernas y bien por debajo del pecho, brazos alrededor y piernas que siguen empujando.",
+  "Driving:":"Empuje:",
+  "a low, strong body shape with the hips lower than the shoulders, and timing the push.":"cuerpo bajo y firme, con la cadera más abajo que los hombros, y empujar en el momento justo.",
+  "Ball Back:":"Pelota atrás:",
+  "a safe two-handed hold, falling without an arm out to stop the fall, and getting the ball back to the team.":"sujetar bien la pelota con las dos manos, caer sin estirar un brazo para frenar la caída y dejar la pelota atrás, para el equipo.",
+  "Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play. Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"El contacto empieza en M9 (menores de 9 años), solo con el tackle. En M9 no hay scrums y, al recibir un tackle, se pasa la pelota, así que Empuje y la parte de dejar la pelota en Pelota atrás van más allá de lo que se juega en M9. Las destrezas de contacto reales necesitan un entrenador de club y sesiones planificadas y supervisadas. El nivel Infantil y la categoría Infantil ocultan los juegos de contacto, y con la edad Infantil se pide confirmar antes de salir de la categoría Infantil. El juego pregunta la edad (Infantil, Juvenil o Adulto) y el género para definir el nivel y el equipo. Las dos preguntas se pueden omitir, y las respuestas quedan en este dispositivo. La edad Infantil activa el nivel Infantil y la categoría Infantil. También oculta los juegos de contacto en cualquier nivel, y Empuje queda para la edad Adulto.",
+  "Head knocks:":"Golpes en la cabeza:",
+  "if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.":"si alguien puede tener una conmoción cerebral, tiene que dejar de jugar de inmediato y consultar a un médico o al servicio de salud local antes de que pase un día. Nada de deporte durante al menos 24 horas y ningún partido durante al menos 21 días, con una vuelta gradual entre un plazo y el otro.",
+  "Coaching Tips Written Independently, in Line With Rugby Governing Body Guidance. Not Endorsed by Any Rugby Body. Not a Substitute for a Qualified Coach.":"Consejos escritos de forma independiente, en línea con las pautas de los organismos que rigen el rugby. Sin el aval de ningún organismo de rugby. No reemplazan a un entrenador titulado.",
+  "Sound":"Sonido",
+  "On":"Sí",
+  "Off":"No",
+  "Match Help":"Ayuda",
+  "Control hints and coach tips":"Pistas de controles y consejos",
+  "Language":"Idioma",
+  "English":"English",
+  "Half Length":"Por tiempo",
+  "2 Min":"2 min",
+  "4 Min":"4 min",
+  "6 Min":"6 min",
+  "Camera":"Cámara",
+  "Top":"Aérea",
+  "Low":"Baja",
+  "Mid":"Media",
+  "High":"Alta",
+  "Version 1.11":"Versión 1.11",
+  "Back":"Volver",
+  "Filter":"Filtro",
+  "Men, Women or Minis":"Masculino, Femenino o Infantil",
+  "V":"VS",
+  "Close":"Cerrar",
+  "Choose a Level":"Elegir nivel",
+  "Change Level":"Cambiar nivel",
+  "Name":"Nombre",
+  "Short Name":"Nombre corto",
+  "Squad":"Plantel",
+  "Name Your Squad":"Nombrar al plantel",
+  "Design":"Diseño",
+  "Shirt":"Camiseta",
+  "Trim":"Detalles",
+  "Third Colour":"Tercer color",
+  "Abilities":"Habilidades",
+  "Save Team":"Guardar equipo",
+  "Keep This Level":"Mantener este nivel",
+  "Names stay on this device.":"Los nombres quedan en este dispositivo.",
+  "Shirts":"Camisetas",
+  "No. 1 · Forward":"N.º 1 · Forward",
+  "Surname":"Apellido",
+  "Nickname":"Apodo",
+  "Optional":"Opcional",
+  "Paste a Pitchero or tournament link there.":"Ahí se pega un enlace de Pitchero o de un torneo.",
+  "https://":"https://",
+  "Paste":"Pegar",
+  "Lower Level":"Bajar nivel",
+  "Higher Level":"Subir nivel",
+  "Make This My Team":"Elegir como mi equipo",
+  "Round 1 of 5":"Ronda 1 de 5",
+  "W##won":"G",
+  "D##drawn":"E",
+  "L##lost":"P",
+  "PD":"Dif",
+  "BP":"B",
+  "Play a Quick Match":"Jugar un partido rápido",
+  "Your Player":"Tu jugador",
+  "Play as":"Jugar con",
+  "Whole Team":"Todo el equipo",
+  "My Player":"Mi jugador",
+  "First Name":"Nombre",
+  "Shirt Number":"Número",
+  "Start Career":"Empezar carrera",
+  "Build":"Físico",
+  "Small":"Pequeño",
+  "Medium":"Mediano",
+  "Big":"Grande",
+  "Body":"Cuerpo",
+  "Skin":"Piel",
+  "Hair Colour":"Color de pelo",
+  "Hair Style":"Peinado",
+  "Short":"Corto",
+  "Shaved":"Rapado",
+  "Big Hair":"Con volumen",
+  "Scrum Cap":"Casco",
+  "Headband":"Cinta",
+  "Bun":"Recogido",
+  "Ponytail":"Coleta",
+  "Plait":"Trenza",
+  "Long Plait":"Trenza larga",
+  "Bunches":"Dos coletas",
+  "High Ponytail":"Coleta alta",
+  "Long Bob":"Melena",
+  "Pick a Game":"Elegir un juego",
+  "Drag":"Arrastrar",
+  "Pull Back":"Llevar atrás",
+  "Tap":"Tocar",
+  "Chip":"Patada corta",
+  "Hold":"Mantener",
+  "Players":"Jugadores",
+  "Use Keyboard":"Usar teclado",
+  "Controller · Press Any Button":"Control · Tocar cualquier botón",
+  "Swap Players":"Cambiar de lugar",
+  "34m to the Posts":"A 34 m de los palos",
+  "Kick at Goal":"A los palos",
+  "Lineout Upfield":"Lineout más adelante",
+  "Play On Now":"Seguir ya",
+  "Tries 0 – 0":"Tries 0 – 0",
+  "Change Teams":"Cambiar equipos",
+  "Paused":"En pausa",
+  "England 0 – 0 France":"Inglaterra 0 – 0 Francia",
+  "Resume":"Seguir",
+  "Player 2 Hints":"Pistas del jugador 2",
+  "The Camera Changes After This Close-Up":"La cámara cambia después de este primer plano",
+  "Privacy":"Privacidad",
+  "Support":"Soporte",
+  "Reset Minis Level":"Reiniciar nivel Infantil",
+  "Move Up to Juniors":"Pasar a Juvenil",
+  "Restore Purchases":"Restaurar compras",
+  "Locked":"Bloqueado",
+  "Ask a Grown-Up":"Pedir ayuda a un adulto",
+  "What is seventeen times six?":"¿Cuánto es diecisiete por seis?",
+  "Delete":"Borrar",
+  "Cancel":"Cancelar",
+  "1 Player":"1 jugador",
+  "Leave Minis?":"¿Salir de Infantil?",
+  "Minis is tag rugby, with no tackles or contact games.":"Infantil es tag rugby, sin tackles ni juegos de contacto.",
+  "Keep Minis":"Seguir en Infantil",
+  "Make Your Club My Team?":"¿Elegir tu club como mi equipo?",
+  "Keep":"No cambiar",
+  "Supporters' Wall":"Muro de hinchas",
+  "Are you 18 or over?":"¿18 años o más?",
+  "Yes, I'm 18 or Over":"Sí, tengo 18 o más",
+  "How Your Name Appears":"Cómo aparece tu nombre",
+  "First Name and Town or Initial":"Nombre y ciudad o inicial",
+  "Games##skills duel":"Juegos",
+  "Best of 3":"Al mejor de 3",
+  "Best of 5":"Al mejor de 5",
+  "Tap to Start":"Tocar para empezar",
+  "Medals":"Medallas",
+  "Ball":"Pelota",
+  "Boots":"Botines",
+  "Watch How":"Ver cómo",
+  "Next Game":"Siguiente juego",
+  // app/scripts/standalone.mjs
+  "England League 1":"Liga 1 de Inglaterra",
+  "League 1":"Liga 1",
+  "England League 2":"Liga 2 de Inglaterra",
+  "League 2":"Liga 2",
+  "France League":"Liga de Francia",
+  "Celtic and Italian League":"Liga celta e italiana",
+  "South Africa League 2":"Liga 2 de Sudáfrica",
+  "Pacific League":"Liga del Pacífico",
+  "Counties 1 Lancashire & Cheshire":"Condados 1 Lancashire y Cheshire",
+  "South Africa League 1":"Liga 1 de Sudáfrica",
+  "TryLine Game Ratings":"Valoraciones de TryLine",
+  // data.js nations
+  "Ireland":"Irlanda",
+  "Italy":"Italia",
+  "Wales":"Gales",
+  "Argentina":"Argentina",
+  "Fiji":"Fiyi",
+  "Canada":"Canadá",
+  "USA":"EE. UU.",
+};
+/* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
+   says which meaning it is, and is never shown. */
+LANG_WORDS.it = {
+  // data.js
+  "International":"Internazionale",
+  "National":"Nazionale",
+  "Local":"Locale",
+  "England":"Inghilterra",
+  "England 2":"Inghilterra 2",
+  "France":"Francia",
+  "Scotland":"Scozia",
+  "South Africa":"Sudafrica",
+  "Australia":"Australia",
+  "New Zealand":"Nuova Zelanda",
+  "Japan":"Giappone",
+  "Counties":"Contee",
+  "Premiership":"Premiership",
+  "Championship":"Campionato",
+  "Provinces":"Province",
+  "Men":"Maschile",
+  "Women":"Femminile",
+  "Minis":"Mini",
+  "Pace":"Velocità",
+  "Power":"Potenza",
+  "Handling":"Manualità",
+  "Kicking":"Calci",
+  "Stamina":"Fiato",
+  "White":"Bianco",
+  "Black":"Nero",
+  "Navy":"Blu navy",
+  "Royal Blue":"Blu reale",
+  "Sky Blue":"Celeste",
+  "Red":"Rosso",
+  "Maroon":"Granata",
+  "Green":"Verde",
+  "Bottle Green":"Verde bottiglia",
+  "Gold":"Oro",
+  "Orange":"Arancione",
+  "Purple":"Viola",
+  "Knock-On":"In avanti",
+  "Held in Goal":"Tenuto alto",
+  "Held Up":"Tenuto alto",
+  "Dead Ball":"Pallone morto",
+  "Into Touch":"Palla fuori",
+  "Out on the Full":"Diretta in touche",
+  "Kick to Touch":"Calcia in touche",
+  // kit-design.js
+  "Plain##shirt design":"Tinta unita",
+  "Hoops##shirt design":"A fasce",
+  "Halves##shirt design":"A metà",
+  "Quarters##shirt design":"A quarti",
+  "Stripes##shirt design":"A strisce",
+  "Sash":"Diagonale",
+  "Chest Band":"Fascia sul petto",
+  // ratings.js
+  "{0} Star":"{0} stella",
+  "{0} Stars":"{0} stelle",
+  "Counties 5":"Contee 5",
+  "Counties 3":"Contee 3",
+  "Counties 1":"Contee 1",
+  "Regional 2":"Regionale 2",
+  "Regional 1":"Regionale 1",
+  "Top Flight":"Massima serie",
+  "National Champions":"Campioni nazionali",
+  "Jan":"gen",
+  "Feb":"feb",
+  "Mar##month":"mar",
+  "Apr":"apr",
+  "May##month":"mag",
+  "Jun":"giu",
+  "Jul":"lug",
+  "Aug":"ago",
+  "Sep":"set",
+  "Oct":"ott",
+  "Nov":"nov",
+  "Dec":"dic",
+  "{0} {1} {2}##day, month, year":"{0} {1} {2}",
+  "Ratings from World Rankings and Recent Results":"Valori da ranking mondiale e risultati recenti",
+  "Updated {0}":"Aggiornati il {0}",
+  // results.js
+  "Sun##weekday":"dom",
+  "Mon":"lun",
+  "Tue":"mar",
+  "Wed":"mer",
+  "Thu":"gio",
+  "Fri":"ven",
+  "Sat##weekday":"sab",
+  "{0} {1} {2}##weekday, day, month":"{0} {1} {2}",
+  "Form {0}##recent results":"Forma {0}",
+  "Form plus {0}##recent results":"Forma più {0}",
+  "Form minus {0}##recent results":"Forma meno {0}",
+  "Won":"Vinta",
+  "Drew":"Pari",
+  "Lost":"Persa",
+  "(Walkover)":"(a tavolino)",
+  "Won {0} v {1}":"Vinta {0} vs {1}",
+  "Drew {0} v {1}":"Pari {0} vs {1}",
+  "Lost {0} v {1}":"Persa {0} vs {1}",
+  // names.js
+  "Forward":"Avanti",
+  "Scrum-Half":"Mediano di mischia",
+  "Fly-Half":"Mediano d’apertura",
+  "Centre##position":"Centro",
+  "Wing##position":"Ala",
+  "Let's try a different name.":"Proviamo un altro nome.",
+  // persistence.js
+  "Tap Pass — offload!":"Tocca Passa: offload!",
+  "Flick across — side step":"Colpetto di lato: side step",
+  "Tap Tackle — they’re in reach":"Tocca Placca: ci arrivi!",
+  "Wait for gold, then go":"Aspetta l’oro, poi vai",
+  "Hold it, let go in the gold":"Tieni premuto, lascia sull’oro",
+  "Tap Pass to move it":"Tocca Passa per muovere la palla",
+  "Hold Sprint for a burst":"Tieni premuto Sprint per scattare",
+  "Steer your player to the ball. The referee decides the rest":"Porta il tuo giocatore sulla palla. Il resto lo decide l’arbitro",
+  // store.js
+  "Supports {0}: {1}% of what we receive for every Super Fan unlock goes to the club.":"Sostiene {0}. Al club va una parte di quanto riceviamo per ogni sblocco Super Fan: {1}%.",
+  "Name: {0}":"Nome: {0}",
+  "Club: {0}":"Club: {0}",
+  "I am 18 or over. I agree to be listed on the Supporters' Wall by this name, and I can ask to be removed at any time.":"Ho almeno 18 anni. Accetto di comparire con questo nome sul Muro dei tifosi e posso chiedere in qualsiasi momento di togliere il mio nome.",
+  // match.js
+  "Stronger Side":"Squadra più forte",
+  "22 Drop-Out":"Rinvio dai 22",
+  "Scrum {0}##a side code":"Mischia {0}",
+  "Lineout {0}##a side code":"Touche {0}",
+  "Intercepted":"Intercetto!",
+  "Turnover":"Palla rubata!",
+  "Picked Up":"Raccolta",
+  // passing.js
+  "Charged Down":"Calcio stoppato",
+  // contact.js
+  "Loose Ball":"Palla vagante",
+  "Offload":"Offload",
+  "Fend":"Frontino",
+  "Tripped":"Inciampo",
+  "Stopped":"Stop!",
+  "Big Hit":"Che botta!",
+  "Ankle Tap":"Francesina",
+  "Pressure On":"Pressione!",
+  // goal-kicks.js
+  "Penalty {0}##a side code":"Punizione {0}",
+  "Tap and Go":"Gioca alla mano",
+  "Golden Try":"Meta d’oro",
+  "Try":"Meta",
+  "Off the Post":"Palo!",
+  "Off the Bar":"Traversa!",
+  "Pure Strike":"Calcio perfetto",
+  "Overcooked":"Troppo forte",
+  "Under-Hit":"Troppo piano",
+  "Wind##why the kick missed":"Vento",
+  "Converted##the conversion kick went over":"Trasformata!",
+  "Penalty Goal":"Punizione a segno",
+  "Drop Goal":"Drop",
+  "Wide Left":"Fuori a sinistra",
+  "Wide Right":"Fuori a destra",
+  "Short##a kick that did not reach the posts":"Corto",
+  "Skip":"Salta",
+  "Kick":"Calcia",
+  "Smothered":"Bloccato!",
+  // set-pieces.js
+  "Early":"In anticipo",
+  "Good Timing":"Tempo giusto",
+  "Pushover##a scrum shoved over the try line":"Meta di mischia",
+  "Scrum Penalty {0}##a side code":"Punizione {0}",
+  "Against the Head":"Mischia rubata",
+  "Go-Forward Ball":"Palla avanzante",
+  "Scrum Won":"Mischia vinta",
+  "Lineout Steal":"Touche rubata",
+  "Lineout Won":"Touche vinta",
+  "Overthrown##a lineout throw too long":"Lancio lungo",
+  // maul.js
+  "Maul":"Maul",
+  "Use It":"Gioca!",
+  "Maul Try":"Meta da maul",
+  "Push":"Spingi",
+  "Steer":"Direzione",
+  "Stick##joystick":"Levetta",
+  "Arrows##keys":"Frecce",
+  "Your Ball":"Palla tua",
+  "Hold Them Up":"Tienili fermi",
+  "Steer With the Stick":"Muoviti con la levetta",
+  "Tap Push to Drive":"Tocca per avanzare",
+  "Steer With {0}":"Muoviti con {0}",
+  "Tap {0} to Drive":"Tocca {0} per avanzare",
+  // duels.js
+  "Get Past":"Superalo",
+  "Key Pass":"2 contro 1",
+  "Tackle##move":"Placca",
+  "Block##move":"Blocca",
+  "Line Break":"Break!",
+  "Wrong Way":"Lato sbagliato",
+  "Too Early":"Troppo presto",
+  "Too Late":"Troppo tardi",
+  "Broken Tackle":"Placcaggio rotto",
+  "Draw and Pass":"Fissa e passa",
+  "Dummy":"Finta",
+  "Covered##the receiver was marked":"Marcato",
+  "Not Fooled":"Non ci casca",
+  "Missed":"Mancato",
+  "Knocked Down":"Palla deviata",
+  "Perfect":"Perfetto!",
+  // calls.js
+  "On Fire":"In fiamme!",
+  // ball.js
+  "Dropped##the ball":"Palla persa",
+  // movement.js
+  "No Support":"Nessun sostegno",
+  "Side Step":"Side step",
+  "Last Play":"Ultima azione",
+  // championship.js
+  "Win##result":"Vittoria",
+  "Draw##result":"Pareggio",
+  "Losing Bonus":"Bonus difensivo",
+  "Try Bonus":"Bonus offensivo",
+  "{0}st":"{0}º",
+  "{0}nd":"{0}º",
+  "{0}rd":"{0}º",
+  "{0}th":"{0}º",
+  "{0}, level on points with {1}":"{0}, a pari punti ({1})",
+  "{1}, {0} point clear":"{1}, {0} punto di vantaggio",
+  "{1}, {0} points clear":"{1}, {0} punti di vantaggio",
+  "{1}, {0} point behind":"{1}, {0} punto da recuperare",
+  "{1}, {0} points behind":"{1}, {0} punti da recuperare",
+  "Round {0} of 5":"Turno {0} di 5",
+  "Grand Slam":"Grande Slam",
+  "Champions":"Titolo vinto",
+  "Triple Crown":"Triplice Corona",
+  "Wooden Spoon":"Cucchiaio di legno",
+  "Runners-Up":"Secondo posto",
+  "3rd":"Terzo posto",
+  "4th":"Quarto posto",
+  "5th":"Quinto posto",
+  "Final Table":"Classifica finale",
+  "{0} win the Grand Slam and the Triple Crown":"{0}: Grande Slam e Triplice Corona!",
+  "{0} win the Grand Slam":"{0}: è Grande Slam!",
+  "{0} win the championship and the Triple Crown":"{0}: vinti campionato e Triplice Corona",
+  "{0} win the championship":"{0}: campionato vinto",
+  "{0}, ahead on tries":"{0}, per numero di mete",
+  "{0}, ahead on points difference":"{0}, per differenza punti",
+  "{0} take the Triple Crown, and finish {1}":"{0}: Triplice Corona e {1} posto",
+  "{0} take the Wooden Spoon":"{0}: cucchiaio di legno",
+  "{0} finish {1}, level with {2}":"{0}: {1} posto a pari punti ({2})",
+  "{0}, behind on tries":"{0}, dietro per numero di mete",
+  "{0}, behind on points difference":"{0}, dietro per differenza punti",
+  "{1} finish {2}, {0} point short of {3}":"{1}: {2} posto, a {0} punto dalla vetta ({3})",
+  "{1} finish {2}, {0} points short of {3}":"{1}: {2} posto, a {0} punti dalla vetta ({3})",
+  "For the Grand Slam":"Per il Grande Slam",
+  "A draw is enough":"Basta un pareggio",
+  "A win takes the title":"Vinci e il titolo è tuo",
+  "A try-bonus win takes the title":"Vinci con il bonus offensivo e il titolo è tuo",
+  "Must win to stay in it":"Serve vincere per restare in corsa",
+  "Five rounds. Top the table.":"Cinque turni. Arriva in cima alla classifica.",
+  "Champions, with a round to play":"Titolo vinto con un turno d’anticipo",
+  "Champions, with {0} rounds to play":"Titolo vinto con {0} turni d’anticipo",
+  "{0}, and out of the title":"{0}. Addio titolo",
+  "{0}. Still in it":"{0}. Ancora in corsa",
+  // competitions.js
+  "Surrey Cup":"Surrey Cup",
+  "Surrey Trophy":"Surrey Trophy",
+  "Surrey Shield":"Surrey Shield",
+  "Surrey Bowl":"Surrey Bowl",
+  "Hampshire Cup":"Hampshire Cup",
+  "Hampshire Bowl":"Hampshire Bowl",
+  "Hampshire Plate":"Hampshire Plate",
+  "County Cup":"Coppa di contea",
+  "County Trophy":"Trofeo di contea",
+  "County Shield":"Scudo di contea",
+  "County Bowl":"Bowl di contea",
+  // cups.js
+  "European Cup":"Coppa Europa",
+  "World Cup":"Coppa del Mondo",
+  "Home Nations Tour":"Tour delle Isole",
+  "Home Nations":"Isole",
+  "Semi-Final":"Semifinale",
+  "Final":"Finale",
+  "Quarter-Final":"Quarti di finale",
+  "Series Won":"Serie vinta",
+  "Series Lost":"Serie persa",
+  "Winners":"Coppa vinta!",
+  "Semi-Finalists":"In semifinale",
+  "Quarter-Finalists":"Ai quarti di finale",
+  "Pool Stage":"Fase a gironi",
+  // career.js
+  "Tag Chase":"Caccia al tag",
+  "Bouncy Egg":"Uovo matto",
+  "Create a Gap":"Crea il varco",
+  "Pass Around the Circle":"Passa in cerchio",
+  "Tackling":"Placcaggio",
+  "Driving":"Spinta",
+  "Ball Back":"Palla ai tuoi",
+  "Cones":"Coni",
+  "Defend a Breakaway":"Ferma la fuga",
+  "My League":"La mia lega",
+  "Back to Career":"Torna alla carriera",
+  // traits.js
+  "Burst":"Scatto",
+  "Crunch":"Impatto",
+  "Hand-Off":"Frontino",
+  "Safe Hands":"Mani sicure",
+  "Long Boot":"Gran calcio",
+  "Engine":"Motore",
+  // locker.js
+  "Bronze##medal":"Bronzo",
+  "Silver##medal":"Argento",
+  "Gold##medal":"Oro",
+  "Hat-Trick":"Tripletta",
+  "Score 3 tries in a match.":"Segna 3 mete in una partita.",
+  "Sharpshooter":"Piede d’oro",
+  "Kick 3 goals in a match.":"3 calci a segno in partita.",
+  "Big Hitter":"Uragano",
+  "Make 3 Big Hits in a match.":"Fai 3 grandi placcaggi in partita.",
+  "Clean Sheet":"Muro",
+  "Win and let in no tries.":"Vinci senza subire mete.",
+  "Win in Golden Try.":"Vinci con la meta d’oro.",
+  "Comeback":"Rimonta",
+  "Win after losing at half time.":"Sotto all’intervallo, poi vinci.",
+  "Score a drop goal.":"Segna un drop.",
+  "On Fire Twice":"Doppio fuoco",
+  "Go On Fire twice in a match.":"In fiamme due volte in partita.",
+  "Win a Championship.":"Vinci un campionato.",
+  "Star Pupil":"Dieci e lode",
+  "Get 3 stars in a mini game.":"3 stelle in un minigioco.",
+  "Silverware":"In bacheca",
+  "Win a cup or a crown.":"Vinci una coppa o una corona.",
+  "Call-Up":"In nazionale",
+  "Get called up.":"Fatti convocare in nazionale.",
+  "Classic":"Classico",
+  "Pink":"Rosa",
+  "Neon":"Fluo",
+  "Blue":"Blu",
+  "Silver":"Argento",
+  "Stripes":"A strisce",
+  "Rainbow":"Arcobaleno",
+  "Neon Green":"Verde fluo",
+  "Yellow":"Giallo",
+  "{0} Women##side":"{0} femminile",
+  "{0} Minis##side":"{0} Mini",
+  // render-setpieces.js
+  "Space":"Spazio",
+  "Shift":"Maiusc",
+  "Num 1":"Num 1",
+  "Num 2":"Num 2",
+  "Num 3":"Num 3",
+  "Bottom Button":"Tasto in basso",
+  "Right Button":"Tasto a destra",
+  "Shoulder##controller button":"Tasto dorsale",
+  "Jump":"Salto",
+  "Hold {0}##keep this key down":"Tieni {0}",
+  "Step Left":"Sinistra",
+  "Step Right":"Destra",
+  "{0} Pass##press this key":"{0} Passa",
+  "{0} Dummy##press this key":"{0} Finta",
+  "Tackle":"Placca",
+  "Block":"Blocca",
+  "Guard Left":"Sinistra",
+  "Guard Right":"Destra",
+  "Drift##defence":"Scivola",
+  "Rush##defence":"Sali",
+  "Player {0}":"Giocatore {0}",
+  "Crouch##scrum call":"Bassi",
+  "Bind##scrum call":"Legati",
+  "Set##scrum call":"Via!",
+  "YOU":"TU",
+  "THEM":"LORO",
+  // render-maul.js
+  "Drive##maul call":"Spinta!",
+  // render-goals.js
+  "WIND":"VENTO",
+  "CALM":"CALMO",
+  "{0} MPH":"{0} MPH",
+  "Conversion":"Trasformazione",
+  "{0}m##metres":"{0} m",
+  "Scrum":"Mischia",
+  "{0} Ball##possession":"Palla {0}",
+  "Lineout":"Touche",
+  "{0} Throw##lineout":"Lancio {0}",
+  "Pass":"Passa",
+  // render-behind.js
+  "Marked##by a defender":"Marcato",
+  "Free##unmarked":"Libero",
+  "Pick Up##the ball":"Raccogli",
+  "Switch":"Cambia",
+  // render-match.js
+  "Long##pass":"Lungo",
+  // input-devices.js
+  "Press Any Button":"Premi un tasto",
+  // ui-match.js
+  "Stop Them":"Fermali",
+  "Get the Ball":"Prendi palla",
+  "Phase {0}":"Fase {0}",
+  "1st Half":"1º tempo",
+  "2nd Half":"2º tempo",
+  "Call for Ball":"Chiama palla",
+  "Pull Tag":"Prendi tag",
+  // ui-help.js
+  "Sprint":"Sprint",
+  "To Their Open Side":"Dal lato scoperto",
+  "Step on Gold##ring":"Scarta sull’oro",
+  "Flick on Gold##ring":"Colpetto sull’oro",
+  "Dummy If They Drift":"Fai la finta se scivola",
+  "On Gold##ring":"Sull’oro",
+  "They May Step":"Può scartarti",
+  "They May Dummy":"Può fare la finta",
+  "Before Gold##ring":"Prima dell’oro",
+  "Guard a Shoulder":"Copri un lato",
+  "Drift or Rush##defence":"Scivola o sali",
+  "Step Left or Right":"Scarta di lato",
+  "Before the Pass":"Prima del passaggio",
+  "Tap It##button":"Tocca",
+  "Stay Low in the Green":"Resta giù, nel verde",
+  "Push on Set":"Spingi al Via",
+  "Then Keep Tapping":"Poi continua a toccare",
+  "Steal Their Ball":"Ruba la palla",
+  "Then Tap Fast":"Poi tocca veloce",
+  "Your Throw":"Lancio tuo",
+  "Steal Their Throw":"Ruba il lancio",
+  "Ball Halfway":"Palla a metà strada",
+  "Before They Reach You":"Prima che ti prendano",
+  "Let Go in the Gold":"Lascia sull’oro",
+  "Steer the Arrow":"Muovi la freccia",
+  "Hold It##button":"Tieni premuto",
+  "Long Pass":"Passaggio lungo",
+  "Skips a Player":"Salta un compagno",
+  "Sprint##move":"Sprint",
+  "Near a Tackler":"Vicino a chi placca",
+  "Tap Across##key":"Tocca di lato",
+  "Flick Across##stick":"Colpetto di lato",
+  "Dummy##move":"Finta",
+  "Fakes the Pass":"Fingi il passaggio",
+  "Tap Back##key":"Tocca indietro",
+  "Pull Back, Push On":"Tira indietro, poi spingi avanti",
+  "Offload##move":"Offload",
+  "As You’re Tackled":"Mentre ti placcano",
+  "In Range":"A tiro",
+  "or##buttons":"o",
+  "Player 1 Hints":"Aiuti giocatore 1",
+  "Hints":"Aiuti",
+  "Out of Range":"Fuori portata",
+  "3 Points":"3 punti",
+  "the Bottom Button":"il tasto in basso",
+  "the Right Button":"il tasto a destra",
+  "the Shoulder##controller":"il tasto dorsale",
+  "the Arrows":"le frecce",
+  "{0} and {1}":"{0} e {1}",
+  "the Stick":"la levetta",
+  "Beat the Last Defender":"Supera l’ultimo difensore",
+  "Flick the Stick Away From Them When the Ring Turns Gold":"Quando il cerchio diventa d’oro, dai un colpetto di levetta lontano dal difensore",
+  "Tap an Arrow Away From Them When the Ring Turns Gold":"Quando il cerchio diventa d’oro, tocca la freccia lontano dal difensore",
+  "Tap {0} or {1} Away From Them When the Ring Turns Gold":"Quando il cerchio diventa d’oro, tocca {0} o {1} lontano dal difensore",
+  "Two on One":"Due contro uno",
+  "Press {0} on Gold, or {1} If They Drift to Your Runner":"Premi {0} sull’oro, o {1} se scivola sul tuo compagno",
+  "You Are the Last Defender":"L’ultima difesa sei tu",
+  "Press {0} When the Ring Turns Gold. They May Step":"Premi {0} quando il cerchio diventa d’oro. Può scartarti",
+  "Their Pass Crosses Your Player":"Il loro passaggio ti passa davanti",
+  "Press {0} on the Real Release, Not the Dummy":"Premi {0} sul passaggio vero, non sulla finta",
+  "Crouch, Bind, Set":"Bassi, Legati, Via",
+  "Press {0} on Set, Then Tap It Fast":"Premi {0} al Via, poi tocca veloce",
+  "One Jumper Each":"Un saltatore per squadra",
+  "Press {0} So Your Jumper Is Up When the Ball Arrives":"Premi {0}: devi essere in alto quando arriva la palla",
+  "Goal Kick":"Calcio ai pali",
+  "Kick Between the Posts":"Calcia in mezzo ai pali",
+  "Steer With {0}, Hold {1}, Let Go in the Gold":"Mira con {0}, tieni premuto {1}, lascia sull’oro",
+  "Hold {0}, Let Go in the Gold":"Tieni premuto {0}, lascia sull’oro",
+  "Three Points From Open Play":"Tre punti su azione",
+  "Hold {0}, Steer With {1}, Let Go in the Gold Before They Reach You":"Tieni premuto {0}, mira con {1}, lascia sull’oro prima che ti prendano",
+  "Hold {0}, Let Go in the Gold Before They Reach You":"Tieni premuto {0}, lascia sull’oro prima che ti prendano",
+  "Tutorial":"Tutorial",
+  "Keyboard":"Tastiera",
+  "Run":"Corri",
+  "Pause":"Pausa",
+  "Controller":"Controller",
+  // ui-menus.js
+  "{0}m to the Posts":"{0} m dai pali",
+  "Calm##wind":"Niente vento",
+  "Wind {0} MPH":"Vento {0} mph",
+  "Penalty":"Punizione",
+  "Conversions":"Trasformazioni",
+  "Penalty Goals":"Punizioni",
+  "Drop Goals":"Drop",
+  "Tackles":"Placcaggi",
+  "Duels":"Duelli",
+  "Metres Made":"Metri guadagnati",
+  "Made / attempted. Metres Made is ground gained with the ball.":"Riusciti / tentati. Metri: guadagnati palla in mano.",
+  "Half Time":"Intervallo",
+  "Full Time":"Fine partita",
+  "Tries {0} – {1}":"Mete {0}-{1}",
+  "Second Half":"Secondo tempo",
+  "Rematch":"Rivincita",
+  "Continue":"Continua",
+  "Player {0} Wins":"Vince il giocatore {0}",
+  "{0} Win":"Vittoria {0}",
+  "+{0} Table Point":"+{0} punto in classifica",
+  "+{0} Table Points":"+{0} punti in classifica",
+  "Series {0} – {1}":"Serie {0}-{1}",
+  "{0} Draw":"{0} pareggio",
+  "{0} Draws":"{0} pareggi",
+  "Quit Match":"Abbandona",
+  "Press Again to Leave":"Premi ancora per uscire",
+  "Press Again to Quit":"Premi ancora per abbandonare",
+  "Tap Again to Leave":"Tocca ancora per uscire",
+  "Tap Again to Quit":"Tocca ancora per abbandonare",
+  "Play":"Gioca",
+  "Back to Menu":"Torna al menu",
+  "Competitions":"Competizioni",
+  "Back to Play":"Indietro",
+  "Skill Games":"Minigiochi",
+  "Team and Settings":"Squadra e opzioni",
+  "Version {0}":"Versione {0}",
+  "a suggestion waiting":"un suggerimento in attesa",
+  "a new medal":"una nuova medaglia",
+  "Round {0}":"Turno {0}",
+  "v {0}":"vs {0}",
+  "Transfer Window":"Mercato",
+  "Year {0}":"Anno {0}",
+  "Career":"Carriera",
+  "Quick Match":"Partita veloce",
+  "Make {0} My Team?":"{0} diventa la tua squadra?",
+  "Drawn":"Pari",
+  "{0} until {1}":"{0} fino a {1}",
+  "Home##match":"In casa",
+  "Away##match":"In trasferta",
+  "Neutral##match":"Campo neutro",
+  "v##versus":"vs",
+  "Last Result: {0}":"Ultimo risultato: {0}",
+  "Last Test: {0}":"Ultimo test match: {0}",
+  "My Team":"La mia squadra",
+  "Change My Profile":"Cambia profilo",
+  "Played {0}":"Giocate {0}",
+  "Won {0}":"Vinte {0}",
+  "Drawn {0}":"Pareggiate {0}",
+  "Lost {0}":"Perse {0}",
+  "{0} Pts":"{0} pt",
+  "{0} Last Season":"{0} la scorsa stagione",
+  "Played##matches":"Gare",
+  "Won##matches":"Vinte",
+  "Drawn##matches":"Pari",
+  "Lost##matches":"Perse",
+  "Last Result":"Ultimo risultato",
+  "Last {0} Results":"Ultimi {0} risultati",
+  "No Results Yet":"Ancora nessun risultato",
+  "My Country: {0}":"La mia nazione: {0}",
+  "My Team: {0}, Change in Team and Settings":"La mia squadra: {0}. Cambiala in Squadra e opzioni",
+  "Change My Profile: {0}, {1}":"Cambia profilo: {0}, {1}",
+  "{0} Title":"{0} titolo",
+  "{0} Titles":"{0} titoli",
+  "Title##trophy":"Titolo",
+  "Titles##trophies":"Titoli",
+  "{0} Triple Crown":"{0} Triplice Corona",
+  "{0} Triple Crowns":"{0} Triplici Corone",
+  "Crown##trophy":"Corona",
+  "Crowns##trophies":"Corone",
+  "{0} European Cup":"{0} Coppa Europa",
+  "{0} European Cups":"{0} Coppe Europa",
+  "Cup##trophy":"Coppa",
+  "Cups##trophies":"Coppe",
+  "{0} World Cup":"{0} Coppa del Mondo",
+  "{0} World Cups":"{0} Coppe del Mondo",
+  "{0} Home Nations Tour":"{0} Tour delle Isole",
+  "{0} Home Nations Tours":"{0} Tour delle Isole",
+  "Tour##rugby tour":"Tour",
+  "Tours##rugby tours":"Tour",
+  "Super Fan Trophy":"Trofeo Super Fan",
+  "Trophy Cabinet":"Bacheca",
+  "Other County":"Altra contea",
+  "Pick Your County":"Scegli la contea",
+  "Continue Championship":"Continua il campionato",
+  "Final Result":"Risultato finale",
+  "New Championship":"Nuovo campionato",
+  "Press Again to Start New":"Premi ancora per ricominciare",
+  "Tap Again to Start New":"Tocca ancora per ricominciare",
+  "Overall {0}":"Valore {0}",
+  "{0} of 5":"{0} su 5",
+  "Northern Hemisphere":"Emisfero nord",
+  "Southern Hemisphere":"Emisfero sud",
+  "My Clubs":"I miei club",
+  "Favourites":"Preferite",
+  "Recent":"Recenti",
+  "Northern Hemi":"Emisfero nord",
+  "Southern Hemi":"Emisfero sud",
+  "Create Team":"Crea squadra",
+  "Add Your Team":"Aggiungi squadra",
+  "Clubs":"Club",
+  "Made Teams":"Create da te",
+  "Your Side":"La tua squadra",
+  "Tour {0}##button":"Tour in {0}",
+  "Play as {0}":"Gioca con {0}",
+  "Done":"Fatto",
+  "Pick {0}":"Scegli {0}",
+  "Kick Off":"Si parte!",
+  "Opponent":"Avversari",
+  "Your Team":"I tuoi",
+  "Host##tour":"Chi ospita",
+  "Your Nation":"La tua nazione",
+  "My Country":"La mia nazione",
+  "My Club":"Il mio club",
+  "Your Club":"Il tuo club",
+  "they play a step up this week":"questa settimana giocano un gradino più su",
+  "they play a step down this week":"questa settimana giocano un gradino più giù",
+  "Favourite":"Preferita",
+  "Edit":"Cambia",
+  "{0} of {1}":"{0} di {1}",
+  "Star Traits: {0}":"Doti: {0}",
+  "{0} {1} of 5":"{0} {1} su 5",
+  "Previous":"Indietro",
+  "Next":"Avanti",
+  "2 Players":"2 giocatori",
+  "New Player":"Nuovo giocatore",
+  "Pick Teams":"Scegli le squadre",
+  "Pick Your Country":"Scegli la nazione",
+  "Pick Your Club":"Scegli il tuo club",
+  "Pick Opponent":"Scegli gli avversari",
+  "Pick Your Team":"Scegli la squadra",
+  "Filter Clubs":"Filtra i club",
+  "Filter Teams":"Filtra le squadre",
+  "Back to Players":"Torna ai giocatori",
+  "Back to New Player":"Torna al nuovo giocatore",
+  "Back to Profile":"Torna al profilo",
+  "Area":"Area",
+  "Country":"Nazione",
+  "League":"Campionato",
+  "{0} Country":"{0} nazione",
+  "{0} Countries":"{0} nazioni",
+  "{0} League":"{0} campionato",
+  "{0} Leagues":"{0} campionati",
+  "{0} Team":"{0} squadra",
+  "{0} Teams":"{0} squadre",
+  "{0} Club":"{0} club",
+  "{0} Clubs":"{0} club",
+  "Teams":"Squadre",
+  "Search Clubs":"Cerca club",
+  "Search Teams":"Cerca squadre",
+  "No Clubs Found":"Nessun club trovato",
+  "No Teams Found":"Nessuna squadra trovata",
+  "{0} of {1} Clubs":"{0} club su {1}",
+  "{0} of {1} Teams":"{0} squadre su {1}",
+  "County":"Contea",
+  "X: Team":"X: Squadra",
+  "X: Buttons":"X: Tasti",
+  "{1} has {0} point, so {2} and {3} came down.":"{1}: {0} punto, quindi calano {2} e {3}.",
+  "{1} has {0} points, so {2} and {3} came down.":"{1}: {0} punti, quindi calano {2} e {3}.",
+  "{1} has {0} point, so {2} came down.":"{1}: {0} punto, quindi cala {2}.",
+  "{1} has {0} points, so {2} came down.":"{1}: {0} punti, quindi cala {2}.",
+  "Your points are shared out. Take one off an ability to add it to another.":"Hai usato tutti i punti. Togline uno a un’abilità per darlo a un’altra.",
+  "{0} Point":"{0} punto",
+  "{0} Points":"{0} punti",
+  "Less {0}":"Meno {0}",
+  "More {0}":"Più {0}",
+  "None##third colour":"Nessuno",
+  "Confirm Delete":"Conferma ed elimina",
+  "Edit Team":"Modifica squadra",
+  "Delete Team":"Elimina squadra",
+  "{0} of {1} Named":"Nomi: {0} su {1}",
+  "No Names Yet":"Ancora nessun nome",
+  "No Level Set":"Nessun livello",
+  "Spend {0} more point to reach {1}.":"Usa ancora {0} punto per arrivare a {1}.",
+  "Spend {0} more points to reach {1}.":"Usa altri {0} punti per arrivare a {1}.",
+  "Points Left {0}":"Punti rimasti {0}",
+  "No. {0}##shirt":"N. {0}",
+  "First Shirt":"Prima maglia",
+  "Next Shirt":"Maglia successiva",
+  "{0} W · {1} D · {2} L##won, drawn, lost":"{0} V · {1} N · {2} P",
+  "Recorded Match Stats":"Statistiche della partita",
+  "your team":"la tua squadra",
+  "Made / attempted; duels won / attempted. Metres Made is ground gained with the ball.":"Riusciti / tentati; duelli vinti / tentati. Metri: guadagnati palla in mano.",
+  "{0} Grand Slam":"{0} Grande Slam",
+  "{0} Grand Slams":"{0} Grandi Slam",
+  "{0} Tour":"{0} tour",
+  "{0} Tours":"{0} tour",
+  "Last 10 completed seasons and 10 cups · saved on this device.":"Ultime 10 stagioni finite e 10 coppe · salvate su questo dispositivo.",
+  "Most Recent":"Più recente",
+  "Earlier Season":"Stagione precedente",
+  "No matches played":"Nessuna partita giocata",
+  "Points {0} for / {1} against":"Punti {0} fatti / {1} subiti",
+  "Tries {0} for / {1} against":"Mete {0} fatte / {1} subite",
+  "No honours":"Nessun titolo",
+  "Complete a championship to record your first season here.":"Finisci un campionato per vedere qui la tua prima stagione.",
+  "Your Season":"La tua stagione",
+  "{0} of 5 Played":"Giocate {0} su 5",
+  "Recorded Season Stats":"Statistiche della stagione",
+  "{0} Match":"{0} partita",
+  "{0} Matches":"{0} partite",
+  "Recorded Season Totals":"Totali della stagione",
+  "Totals cover {0} recorded match; older matches have scores and tries only.":"I totali valgono per {0} partita registrata; delle più vecchie restano solo punteggi e mete.",
+  "Totals cover {0} recorded matches; older matches have scores and tries only.":"I totali valgono per {0} partite registrate; delle più vecchie restano solo punteggi e mete.",
+  "Totals cover {0} recorded match.":"I totali valgono per {0} partita registrata.",
+  "Totals cover {0} recorded matches.":"I totali valgono per {0} partite registrate.",
+  "This season has scores and tries only.":"Di questa stagione restano solo punteggi e mete.",
+  "Detailed stats appear here after your next played match.":"Le statistiche complete arrivano qui dopo la prossima partita.",
+  "{0} v {1}":"{0} - {1}",
+  "Play Match":"Gioca la partita",
+  "Also This Round":"Le altre del turno",
+  "Still to Come":"Prossime partite",
+  "Start Fresh":"Ricomincia",
+  "Tap Again to Start Fresh":"Tocca ancora per ricominciare",
+  // ui-cups.js
+  "Semi-Finals":"Semifinali",
+  "Quarter-Finals":"Quarti",
+  "Through to the Semi-Finals":"Si va in semifinale!",
+  "Through to the Quarter-Finals":"Si va ai quarti!",
+  "Through to the Final":"Si va in finale!",
+  "Win to reach the Semi-Finals":"Vinci per andare in semifinale",
+  "Win to reach the Quarter-Finals":"Vinci per andare ai quarti",
+  "Win to reach the Final":"Vinci per andare in finale",
+  "Pick Your Nation":"Scegli la nazione",
+  "Pick the Host":"Scegli chi ospita",
+  "Play European Cup":"Gioca la Coppa Europa",
+  "Not Now":"Non ora",
+  "Test {0} of {1}":"Test {0} di {1}",
+  "Test {0}":"Test {0}",
+  "Pool {0}":"Girone {0}",
+  "{0} on Tries":"{0} per numero di mete",
+  "{0} on the Toss":"{0} al sorteggio",
+  "Tour of {0}":"Tour in {0}",
+  "Match {0}":"Partita {0}",
+  "Pool {0} Winners":"Primo posto nel girone {0}",
+  "Through##qualified":"Si va avanti!",
+  "Out##eliminated":"Fuori",
+  "{0} in Pool {1}":"{0} nel girone {1}",
+  "Series Won {0} – {1}":"Serie vinta {0}-{1}",
+  "Series Lost {0} – {1}":"Serie persa {0}-{1}",
+  "Test Won":"Test vinto",
+  "Test Lost":"Test perso",
+  "{0} Winners":"{0}: vittoria",
+  "Out of the {0}##eliminated":"{0}: fuori",
+  "{0} win the series {1} – {2}":"{0}: serie vinta {1}-{2}",
+  "{0} win the {1}":"{1}: vince {0}",
+  "Win two Tests to take the series":"Vinci due test e la serie è tua",
+  "The decider":"Partita decisiva",
+  "Top two in each pool go through":"Passano le prime due di ogni girone",
+  "top two go through":"passano le prime due",
+  "Win the {0}":"In palio: {0}",
+  "Test {0} Won":"Test {0} vinto",
+  "Test {0} Lost":"Test {0} perso",
+  "Series":"Serie",
+  "Series Winners":"Vince la serie",
+  "Not Needed":"Non serve",
+  "To Come":"Da giocare",
+  "P##played":"G",
+  "Pts":"Pt",
+  "Bracket##knockout draw":"Tabellone",
+  "Pools":"Gironi",
+  "Series Won by {0}":"Vince la serie {0}",
+  "Won by {0}":"Vince {0}",
+  "Earlier Cup":"Coppa precedente",
+  // import.js
+  "Paste a link that starts with https.":"Incolla un link che inizia con https.",
+  "Couldn’t open that page. Check the link.":"La pagina non si apre. Controlla il link.",
+  "That page took too long. Try again.":"La pagina è troppo lenta. Riprova.",
+  "No club or table on that page.":"In quella pagina non c’è un club né una classifica.",
+  "Delete a team to make room for this club.":"Elimina una squadra per fare posto a questo club.",
+  "You’re offline. Connect and try again.":"Non c’è connessione. Collegati e riprova.",
+  "Too many imports. Try again in a minute.":"Troppe importazioni. Riprova tra un minuto.",
+  "Import isn’t working. Try again later.":"L’importazione non funziona. Riprova più tardi.",
+  "Works in the Try Line App":"Funziona nell’app Try Line",
+  "Paste Your Link":"Incolla il link",
+  "Back to Teams":"Torna alle squadre",
+  "Level":"Livello",
+  "{0} stays as you made it.":"{0} resta come prima.",
+  "This sets its league.":"Qui scegli il suo campionato.",
+  "Importing":"Importazione",
+  "Save Club":"Salva club",
+  "Save League":"Salva campionato",
+  "Import":"Importa",
+  "Change Link":"Cambia link",
+  "Confirm Remove":"Conferma e togli",
+  "Remove League":"Togli campionato",
+  // kids.js
+  "zero":"zero",
+  "one":"uno",
+  "two":"due",
+  "three":"tre",
+  "four":"quattro",
+  "five":"cinque",
+  "six":"sei",
+  "seven":"sette",
+  "eight":"otto",
+  "nine":"nove",
+  "ten":"dieci",
+  "eleven":"undici",
+  "twelve":"dodici",
+  "thirteen":"tredici",
+  "fourteen":"quattordici",
+  "fifteen":"quindici",
+  "sixteen":"sedici",
+  "seventeen":"diciassette",
+  "eighteen":"diciotto",
+  "nineteen":"diciannove",
+  "What is {0} times {1}?":"Quanto fa {0} per {1}?",
+  "Wait##the keys are resting":"Aspetta",
+  "Try Again":"Riprova",
+  // ui-store.js
+  "Professional and International":"Professionisti e Internazionale",
+  "Legends":"Leggende",
+  "All Teams":"Tutte le squadre",
+  "Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams":"Carriera · Campionato · Internazionale · Crea squadra · Livelli Professionisti e Internazionale · Leggende · Tutte le squadre",
+  "Full Game · Add Your Team · Super Fan Badge":"Gioco completo · Aggiungi squadra · Distintivo Super Fan",
+  "Waiting for a grown-up to approve it.":"In attesa che un adulto approvi.",
+  "The purchase did not go through.":"L’acquisto non è riuscito.",
+  "Could not reach the store. Try again later.":"Lo store non risponde. Riprova più tardi.",
+  "Purchases restored.":"Acquisti ripristinati.",
+  "No purchases to restore.":"Nessun acquisto da ripristinare.",
+  "Purchases are up to date.":"Gli acquisti sono aggiornati.",
+  "Minis level is back to the start.":"Il livello Mini riparte dall’inizio.",
+  "Difficulty is now Juniors.":"Ora la difficoltà è Junior.",
+  "Grown-Ups, a suggestion waiting":"Per i grandi, un suggerimento in attesa",
+  "Grown-Ups":"Per i grandi",
+  "Super Fan":"Super Fan",
+  "Full Game":"Gioco completo",
+  "Unlock":"Sblocca",
+  "Purchases":"Acquisti",
+  "Join the Supporters' Wall":"Entra nel Muro dei tifosi",
+  "Full Game Unlocked":"Gioco completo sbloccato",
+  "Get the App":"Scarica l’app",
+  "Back to {0}":"Indietro: {0}",
+  "Setup":"Preparazione",
+  "Back to Team":"Indietro",
+  // training.js
+  "Bounce Pass":"Palla a rimbalzo",
+  "Flat Pass":"Palla tesa",
+  "High Ball":"Palla alta",
+  "Catch it on any hop.":"Prendila a qualsiasi rimbalzo.",
+  "Run to meet it before it lands.":"Corrile incontro prima che cada.",
+  "Get under it. Watch the ball in.":"Mettiti sotto. Guarda la palla fino alle mani.",
+  "Met It":"In corsa!",
+  "Caught":"Presa!",
+  "{0} Catch":"{0} presa",
+  "{0} Catches":"{0} prese",
+  "The gold ring shows where the ball comes down. Run to meet it and catch it.":"Il cerchio d’oro mostra dove cade la palla. Corrile incontro e prendila.",
+  "Watch the ball in. Run to meet it and catch it.":"Guarda la palla fino alle mani. Corrile incontro e prendila.",
+  "Running to meet the ball scored double.":"Correre incontro alla palla ti ha dato punti doppi.",
+  "Run to meet the ball. It scores double.":"Corri incontro alla palla: vale doppio.",
+  "Chest##a pass to the chest":"Al petto!",
+  "Good##a pass":"Buono",
+  "Too High##a pass":"Troppo alto",
+  "Too Low##a pass":"Troppo basso",
+  "Fumble":"Palla persa",
+  "Home First":"Prima della palla!",
+  "Beat the Runner":"Prima di chi corre!",
+  "The Ball Won":"Vince la palla",
+  "The Runner Won":"Vince chi corre",
+  "All {0} Rounds":"Tutti e {0} i turni",
+  "{0} Round":"{0} turno",
+  "{0} Rounds":"{0} turni",
+  "Runner: pass, then run round the outside and beat the ball home. Passer: tap {0} as the white ring meets the gold.":"Chi corre: passa, poi gira all’esterno e arriva prima della palla. Chi passa: tocca {0} quando il cerchio bianco arriva sull’oro.",
+  "Passes to the chest are the easiest to catch.":"I passaggi al petto sono i più facili da prendere.",
+  "Time your pass to reach the chest.":"Scegli il momento giusto: il passaggio deve arrivare al petto.",
+  "Runner":"Chi corre",
+  "Tap {0}, then press the way you run. {1} goes faster.":"Tocca {0}, poi premi nella direzione di corsa. Con {1} vai più veloce.",
+  "Tap {0}, then push the stick the way you run. {1} goes faster.":"Tocca {0}, poi muovi la levetta nella direzione di corsa. Con {1} vai più veloce.",
+  "Passer":"Chi passa",
+  "Tap {0} as the white ring meets the gold.":"Tocca {0} quando il cerchio bianco arriva sull’oro.",
+  "{0} Seconds":"{0} secondi",
+  "Out of Time":"Tempo scaduto",
+  "Clean##a clean run through a gate":"Perfetto!",
+  "Run through every gate, round the flag and back. Missed gates and cones add time.":"Passa in ogni porta, gira attorno alla bandierina e torna. Porte saltate e coni toccati aggiungono tempo.",
+  "Clean lines through the gates beat running wide.":"Passare dritto nelle porte è meglio che girare largo.",
+  "A clean line through each gate. Sprint on the straights.":"Passa dritto in ogni porta. Sprint sui rettilinei.",
+  "Position":"Posizione",
+  "Head":"Testa",
+  "Height":"Altezza",
+  "Timing":"Tempismo",
+  "Squeeze":"Stringi",
+  "Get in Their Path First":"Prima mettiti sulla sua strada",
+  "Short Steps, Feet Balanced":"Passi corti, piedi in equilibrio",
+  "Put Your Head Behind Them":"Metti la testa dietro l’avversario",
+  "That Can Hurt. Aim for the Legs.":"Così può far male. Mira alle gambe.",
+  "They Stepped Out. Aim at the Thighs.":"Così esce dal placcaggio. Mira alle cosce.",
+  "Let Go on the Gold":"Lascia sull’oro",
+  "Hold Longer for More Drive":"Tieni di più per spingere più forte",
+  "Wrap and Squeeze With Your Arms":"Chiudi le braccia e stringi",
+  "Great Tackle":"Gran placcaggio",
+  "Too High":"Troppo alto",
+  "Too Low":"Troppo basso",
+  "Late":"In ritardo",
+  "Weak":"Debole",
+  "{0} Good Tackle":"{0} buon placcaggio",
+  "{0} Good Tackles":"{0} buoni placcaggi",
+  "Off Line":"Fuori linea",
+  "Not Set":"Poco equilibrio",
+  "Wrong Side":"Lato sbagliato",
+  "No Side":"Nessun lato",
+  "Loose":"Presa debole",
+  "Set##feet balanced, ready to tackle":"In posizione",
+  "Get in their path on short steps.":"Mettiti sulla sua strada a passi corti.",
+  "Head Side":"Lato della testa",
+  "Put your head behind them: the tick.":"Metti la testa dietro l’avversario: segui la spunta.",
+  "Aim and Tackle":"Mira e placca",
+  "Aim at their thighs. Hold {0}, let go on the gold.":"Mira alle cosce. Tieni premuto {0}, lascia sull’oro.",
+  "Tap or hold {0}.":"Tocca o tieni premuto {0}.",
+  "Get in their path on short steps. Head behind them, aim at their thighs, hold {0} and let go on the gold, then {1}.":"Mettiti sulla sua strada a passi corti. Testa dietro l’avversario, mira alle cosce, tieni premuto {0} e lascia sull’oro, poi {1}.",
+  "Head behind them, low and strong, arms round. That is a good tackle.":"Testa dietro, corpo basso e forte, braccia attorno. Così si placca bene.",
+  "Set your feet, head behind them, then aim low.":"Piedi saldi, testa dietro l’avversario, mira in basso.",
+  "{0} of {1} Kicks":"{0} calci su {1}",
+  "Five kicks, each further out and windier. Hold {0} and let go in the gold.":"Cinque calci, sempre più lontani e con più vento. Tieni premuto {0} e lascia sull’oro.",
+  "Five kicks, each further out and windier. Aim the arrow with your run controls, hold {0} and let go in the gold.":"Cinque calci, sempre più lontani e con più vento. Mira con i comandi di corsa, tieni premuto {0} e lascia sull’oro.",
+  "Aiming first and letting go in the gold did it.":"Prima la mira, poi lasciare sull’oro: ecco il segreto.",
+  "Aim first, then let go in the gold. No rush.":"Prima mira, poi lascia sull’oro. Senza fretta.",
+  "Drive Won":"Spinta vinta",
+  "Pushed Back":"Respinti",
+  "Held##a scrum that did not move":"Mischia ferma",
+  "{0} Drive Won":"{0} spinta vinta",
+  "{0} Drives Won":"{0} spinte vinte",
+  "Strong##body shape":"Forte",
+  "Get Low":"Abbassati",
+  "Too Low##body shape":"Troppo giù",
+  "Stay in the green and tap {0} on Set.":"Resta nel verde e tocca {0} al Via.",
+  "Drive##push in a scrum":"Avanza",
+  "Stay in the green and keep tapping {0}.":"Resta nel verde e continua a toccare {0}.",
+  "Stay low in the green with W and S. Tap {0} on Set, then keep tapping.":"Resta giù nel verde con W e S. Tocca {0} al Via, poi continua a toccare.",
+  "Stay low in the green with the stick. Tap {0} on Set, then keep tapping.":"Resta giù nel verde con la levetta. Tocca {0} al Via, poi continua a toccare.",
+  "Low and strong: that is what moved them.":"Corpo basso e forte: così li hai spostati.",
+  "Get low and strong, and stay in the green.":"Corpo basso e forte, e resta nel verde.",
+  "Too Far":"Troppo lontano",
+  "Got It":"Preso!",
+  "Tagged":"Tag perso!",
+  "The Chase":"Inseguimento",
+  "Longer Start":"Partenza più lontana",
+  "Support Runner":"Arriva il sostegno",
+  "Quicker Runner":"Corsa più veloce",
+  "Two Cover Defenders":"Due difensori in copertura",
+  "Switch to the defender ahead of the ball first.":"Prima cambia: prendi il difensore davanti alla palla.",
+  "Get across early and close the gap.":"Parti presto e chiudi il varco.",
+  "Switch early, then run to where the carrier is going.":"Cambia presto, poi corri dove sta andando la palla.",
+  "Go Again":"Si ripete",
+  "Switch First":"Prima cambia",
+  "Time Up":"Tempo scaduto",
+  "Switch early and run to where the carrier is going.":"Cambia presto e corri dove sta andando la palla.",
+  "2 on 1":"2 contro 1",
+  "3 on 2":"3 contro 2",
+  "4 on 3":"4 contro 3",
+  "4 on 3, Quicker":"4 contro 3, più veloce",
+  "5 on 4":"5 contro 4",
+  "Run at your defender until the ring turns gold, then pass.":"Corri verso il difensore finché il cerchio diventa d’oro, poi passa.",
+  "Pass before they reach you.":"Passa prima che ti prendano.",
+  "Run straight and pass to the next runner.":"Corri dritto e passa al compagno accanto.",
+  "Pass to the spare runner before the line.":"Passa al compagno libero prima della linea.",
+  "Keep running at your defender.":"Continua a correre verso il difensore.",
+  "Ball Lost":"Palla persa",
+  "Held":"Palla bloccata",
+  "Pass First":"Prima passa",
+  "Draw your defender, then pass. That makes the gap.":"Attira il difensore, poi passa. Così si apre il varco.",
+  "Change Direction as They Go":"Cambia direzione quando scatta",
+  "Tag Has No Contact. No Bumps.":"Nel tag non c’è contatto. Niente urti.",
+  "Reach a Hip, Then Pull":"Arriva al fianco, poi prendi il tag",
+  "Pulled":"Tag perso!",
+  "Kept":"Tag salvi!",
+  "No Contact":"Niente contatto",
+  "Too Slow":"Troppo piano",
+  "Keep Your Tags":"Salva i tuoi tag",
+  "Run for the line. Change direction as they go for you.":"Corri verso la linea. Cambia direzione quando vengono a prenderti.",
+  "Pull the Tag":"Prendi il tag",
+  "Reach a hip and tap {0}. No bumps.":"Arriva al fianco e tocca {0}. Niente urti.",
+  "Keep your tags and pull theirs. No bumps.":"Salva i tuoi tag e prendi i loro. Niente urti.",
+  "A quick change of direction keeps your tags.":"Con un cambio di direzione veloce salvi i tuoi tag.",
+  "Go for a hip and pull, with no bumps.":"Punta al fianco e prendi il tag, senza urti.",
+  "Both Hands":"Due mani",
+  "Landing":"Caduta",
+  "Two Hands Keep the Ball Safe":"Con due mani la palla è al sicuro",
+  "A Hand Can Get Hurt. Bottom, Then Shoulder.":"Puoi farti male alla mano. Prima il sedere, poi la spalla.",
+  "Bottom, Then Shoulder":"Prima il sedere, poi la spalla",
+  "Place It Towards Your Team":"Posala verso la tua squadra",
+  "{0} Ball Back":"{0} palla ai tuoi",
+  "{0} Balls Back":"{0} palle ai tuoi",
+  "One Hand":"Una mano",
+  "Hand Out":"Mano a terra",
+  "Slow Landing":"Caduta lenta",
+  "Tap {0} on the gold.":"Tocca {0} sull’oro.",
+  "Press A or D for the tick: bottom, then shoulder.":"Premi A o D verso la spunta: prima il sedere, poi la spalla.",
+  "Push the stick for the tick: bottom, then shoulder.":"Muovi la levetta verso la spunta: prima il sedere, poi la spalla.",
+  "Press A or D towards your team.":"Premi A o D verso la tua squadra.",
+  "Push the stick towards your team.":"Muovi la levetta verso la tua squadra.",
+  "Both hands on the ball, land safely, and put it back towards your team.":"Due mani sulla palla, cadi bene e posala verso la tua squadra.",
+  "Both hands, a safe landing, ball back to your team.":"Due mani, una buona caduta, palla alla tua squadra.",
+  "Bottom, then shoulder. Never a hand out.":"Prima il sedere, poi la spalla. Mai la mano a terra.",
+  // practice.js
+  "Keep Your Tags, Pull Theirs":"Salva i tuoi tag, prendi i loro",
+  "Catch the Ball":"Prendi la palla",
+  "Beat the Ball Home":"Arriva prima della palla",
+  "Beat the Clock":"Batti il cronometro",
+  "Draw Your Defender, Then Pass":"Attira il difensore, poi passa",
+  "Run at your defender. Pass when the ring turns gold.":"Corri verso il difensore. Passa quando il cerchio diventa d’oro.",
+  "Five Goal Kicks":"Cinque calci ai pali",
+  "Aim the arrow with your run controls. Hold Kick and let go in the gold band.":"Punta la freccia con i comandi di corsa. Tieni premuto Calcia e lascia sull’oro.",
+  "Get Across and Stop the Runner":"Taglia il campo e ferma chi corre",
+  "Get Across and Pull the Tag":"Taglia il campo e prendi il tag",
+  "Press Switch, run across and Tackle. Sprint closes the gap.":"Premi Cambia, taglia il campo e Placca. Con Sprint accorci la distanza.",
+  "Press Switch, run across and Pull Tag. Sprint closes the gap.":"Premi Cambia, taglia il campo e Prendi tag. Con Sprint accorci la distanza.",
+  "Set, Aim, Tackle, Squeeze":"Posizione, mira, placca, stringi",
+  "Win the Drive":"Vinci la spinta",
+  "Hands, Landing, Ball Back":"Mani, caduta, palla ai tuoi",
+  "Learn Real Tackling With a Club Coach. Not One to Try at Home.":"A placcare davvero si impara al club, con un allenatore. Non provarci a casa.",
+  "Press {0}, run across and {1}. {2} closes the gap.":"Premi {0}, taglia il campo e {1}. Con {2} accorci la distanza.",
+  "Run at your defender. {0} when the ring turns gold.":"Corri verso il difensore. {0} quando il cerchio diventa d’oro.",
+  "You Are the Passer.":"Tu passi.",
+  "You Are the Runner.":"Tu corri.",
+  "Play##start the game":"Gioca",
+  "Back to Skill Games":"Torna ai minigiochi",
+  "Training":"Allenamento",
+  "Well Played":"Ben giocato!",
+  "Have Another Go":"Provaci ancora",
+  "Try again: {0}":"Riprova: {0}",
+  // ui-locker.js
+  "{0} Ball##its colour":"Pallone: {0}",
+  "{0} Boots##their colour":"Scarpini: {0}",
+  "Super Fan Trophy, {0}":"Trofeo Super Fan, {0}",
+  "Locker, a new medal":"Armadietto, una nuova medaglia",
+  "Locker":"Armadietto",
+  "no medal yet":"ancora nessuna medaglia",
+  "locked, {0} {1}##a feat, its medal":"da sbloccare: {0}, {1}",
+  "Locked, {0} Gold Medal":"Da sbloccare, {0} medaglia d’oro",
+  "Locked, {0} Gold Medals":"Da sbloccare, {0} medaglie d’oro",
+  "Player 1":"Giocatore 1",
+  "New Legends":"Nuove leggende",
+  // drill-demo.js
+  "Now Play It":"Ora tocca a te",
+  "That is how the game goes.":"Ecco come si gioca.",
+  "Even good players miss. One more look.":"Sbagliano anche i più bravi. Guarda un’altra volta.",
+  "Caught on the run. That is all three.":"Presa in corsa. Tre su tre.",
+  "That is all three.":"Tre su tre.",
+  "Caught on the run. Moving to the ball scores double.":"Presa in corsa. Andare verso la palla vale doppio.",
+  "Missed. Even good players miss.":"Mancata. Capita anche ai più bravi.",
+  "Watch##look at the thrower":"Guarda",
+  "Watch the thrower. Three throws are coming.":"Guarda chi lancia. Arrivano tre lanci.",
+  "Two more to come.":"Ne mancano due.",
+  "One more to come.":"Ne manca uno.",
+  "It hops at odd angles. Run to it and catch it on any hop.":"Rimbalza come vuole. Corri e prendila a qualsiasi rimbalzo.",
+  "Up high. Run under it and watch the ball in.":"È alta. Corri sotto e guarda la palla fino alle mani.",
+  "Home first. Now the passer.":"Prima della palla! Ora tocca a chi passa.",
+  "Tap {0} on the gold: a pass to the chest.":"Tocca {0} sull’oro: passaggio al petto.",
+  "Hold {0} to go faster.":"Tieni premuto {0} per andare più veloce.",
+  "Press {0} to run round the outside.":"Premi {0} per correre all’esterno.",
+  "Push the stick to run round the outside.":"Muovi la levetta per correre all’esterno.",
+  "You beat the runner.":"La palla arriva prima di chi corre.",
+  "Tap {0} on the gold to start.":"Tocca {0} sull’oro per iniziare.",
+  "Tap {0} as the rings meet: a pass to the chest.":"Tocca {0} quando i cerchi si toccano: passaggio al petto.",
+  "Hold {0} on the straight home.":"Tieni premuto {0} sul rettilineo finale.",
+  "The Flag":"La bandierina",
+  "Run round the flag.":"Gira attorno alla bandierina.",
+  "The Gates":"Le porte",
+  "Press {0} for a clean line through every gate.":"Premi {0} per passare dritto in ogni porta.",
+  "Push the stick for a clean line through every gate.":"Muovi la levetta per passare dritto in ogni porta.",
+  "Set, head behind them, aim, let go on the gold, squeeze.":"In posizione, testa dietro, mira, lascia sull’oro, stringi.",
+  "Press {0} to get in the runner’s path. Short steps, feet balanced.":"Premi {0} per metterti davanti a chi corre. Passi corti, piedi in equilibrio.",
+  "Push the stick to get in the runner’s path. Short steps, feet balanced.":"Muovi la levetta per metterti davanti a chi corre. Passi corti, piedi in equilibrio.",
+  "Press A or D for the tick: your head goes behind them.":"Premi A o D verso la spunta: la testa va dietro l’avversario.",
+  "Push the stick for the tick: your head goes behind them.":"Muovi la levetta verso la spunta: la testa va dietro l’avversario.",
+  "Aim":"Mira",
+  "Press S to aim at the thighs.":"Premi S per mirare alle cosce.",
+  "Push the stick down to aim at the thighs.":"Muovi la levetta in giù per mirare alle cosce.",
+  "Hold and Let Go on the Gold":"Tieni premuto e lascia sull’oro",
+  "Hold {0}. Let go on the gold.":"Tieni premuto {0}. Lascia sull’oro.",
+  "Let go. Now the tackle.":"Lascia. Ora il placcaggio.",
+  "Hold {0} to bring them down.":"Tieni premuto {0} per portare a terra l’avversario.",
+  "They are down.":"È a terra.",
+  "Over##the kick went over the bar":"Dentro!",
+  "Over the bar.":"Sopra la traversa.",
+  "Wide##the kick missed to the side":"Fuori",
+  "Another one.":"Un altro.",
+  "Line up the arrow with the posts.":"Punta la freccia verso i pali.",
+  "Press {0} to steer the arrow to the posts.":"Premi {0} per puntare la freccia verso i pali.",
+  "Push the stick to steer the arrow to the posts.":"Muovi la levetta per puntare la freccia verso i pali.",
+  "Hold {0}. Let go in the gold.":"Tieni premuto {0}. Lascia sull’oro.",
+  "Watch it fly.":"Guardala volare.",
+  "Get low into the green. Wait for Set.":"Scendi nel verde. Aspetta il Via.",
+  "On Set":"Al Via",
+  "Tap {0} on Set.":"Tocca {0} al Via.",
+  "Tap {0} to pick the defender in front.":"Tocca {0} per prendere il difensore davanti.",
+  "Tap {0} to pull the tag.":"Tocca {0} per prendere il tag.",
+  "Tap {0} once you are close.":"Tocca {0} da vicino.",
+  "Run##verb":"Corri",
+  "Get close, then tap {0}.":"Avvicinati, poi tocca {0}.",
+  "Press {0} to the runner. Hold {1} to catch them.":"Premi {0} verso chi corre. Tieni premuto {1} per raggiungerlo.",
+  "Push the stick to the runner. Hold {0} to catch them.":"Muovi la levetta verso chi corre. Tieni premuto {0} per raggiungerlo.",
+  "Keep your tags and pull theirs.":"Salva i tuoi tag e prendi i loro.",
+  "Well done.":"Ben fatto.",
+  "Keep##keep your tags":"Salva i tag",
+  "Press {0} to change direction as they go for you.":"Premi {0} per cambiare direzione quando vengono a prenderti.",
+  "Push the stick to change direction as they go for you.":"Muovi la levetta per cambiare direzione quando vengono a prenderti.",
+  "Run at them. Wait for them to go.":"Corri verso l’avversario. Aspetta che scatti.",
+  "They went past. Run for the line.":"Schivato! Corri verso la linea.",
+  "Pull##pull the tag":"Prendi",
+  "Go for a hip, not the front.":"Punta al fianco, non davanti.",
+  "Tap {0} to take the tag.":"Tocca {0} per prendere il tag.",
+  "The ball goes to the runner with the dashed ring.":"La palla va a chi ha il cerchio tratteggiato.",
+  "Score##verb, score a try":"Segna",
+  "Press {0} to run for the try line.":"Premi {0} per correre verso la linea di meta.",
+  "Push the stick to run for the try line.":"Muovi la levetta per correre verso la linea di meta.",
+  "Draw##verb, draw a defender in":"Attira",
+  "Press {0} to run at your defender and draw them in.":"Premi {0} per correre verso il difensore e attirarlo.",
+  "Push the stick to run at your defender and draw them in.":"Muovi la levetta per correre verso il difensore e attirarlo.",
+  "Tap {0} when the ring turns gold.":"Tocca {0} quando il cerchio diventa d’oro.",
+  // duel.js
+  "Player 2":"Giocatore 2",
+  "Game {0} of {1}##skills duel":"Gioco {0} di {1}",
+  "Decider":"Spareggio",
+  "Leave Duel":"Esci dalla sfida",
+  "Kids##difficulty":"Mini",
+  "Easy##difficulty":"Junior",
+  "Normal##difficulty":"Adulti",
+  "Hard##difficulty":"Professionisti",
+  "Skills Duel":"Sfida",
+  "One phone, passed between you. One go each at the same version of {0}, at {1}.":"Un solo telefono, passato di mano. Un tentativo a testa, stessa versione per entrambi: {0}, livello {1}.",
+  "One phone, passed between you. The games are drawn at random, and you both play the same version of each, at {0}.":"Un solo telefono, passato di mano. I giochi sono tirati a sorte e la versione è uguale per entrambi, livello {0}.",
+  "Start##button":"Inizia",
+  "Start Duel":"Inizia la sfida",
+  "{0} Scored {1}":"{0}: {1}",
+  "Pass the Phone to {0}":"Passa il telefono a {0}",
+  "{0}: Tap to Start":"{0}: tocca per iniziare",
+  "A Tie":"Pari",
+  "Shared Duel":"Sfida pari",
+  "{0} Wins":"Vince {0}",
+  "Shared##tie":"Pari",
+  "{0} Won":"Vince {0}",
+  "Game##skills duel":"Gioco",
+  "Winner":"Vince",
+  // profile.js
+  "Mini":"Mini",
+  "Up to {0}##ages":"Fino a {0} anni",
+  "Junior":"Junior",
+  "{0} to 17##ages":"{0}-17 anni",
+  "Adult":"Adulto",
+  "18 and Over":"Da 18 anni",
+  "Male":"Maschio",
+  "Female":"Femmina",
+  "Not Say":"Non lo dico",
+  "Age Group":"Fascia d’età",
+  "Gender":"Genere",
+  "Difficulty":"Difficoltà",
+  "Your Look":"Il tuo aspetto",
+  "Juniors":"Junior",
+  "Adults":"Adulti",
+  "Professional":"Professionisti",
+  "Change":"Cambia",
+  "Change My Team: {0}, {1}":"Cambia squadra: {0}, {1}",
+  "Change Look":"Cambia aspetto",
+  "Make Your Look":"Crea il tuo aspetto",
+  // ui-career.js
+  "Back##position":"Trequarti",
+  "International##season":"Stagione internazionale",
+  "Season Over":"Fine stagione",
+  "Knocked Out":"Corsa finita",
+  "Knockouts":"Eliminatorie",
+  "Career, Continue · {0}":"Carriera, continua · {0}",
+  "Change Club":"Cambia club",
+  "My Profile":"Il mio profilo",
+  "Skin 1":"Pelle 1",
+  "Skin 2":"Pelle 2",
+  "Skin 3":"Pelle 3",
+  "Skin 4":"Pelle 4",
+  "Skin 5":"Pelle 5",
+  "Skin 6":"Pelle 6",
+  "Black##hair":"Nero",
+  "Dark Brown##hair":"Castano scuro",
+  "Brown##hair":"Castano",
+  "Light Brown##hair":"Castano chiaro",
+  "Blonde##hair":"Biondo",
+  "Red##hair":"Rosso",
+  "Overall":"Valore",
+  "Trophies":"Trofei",
+  "Trained":"Allenamento fatto",
+  "Train##verb":"Allenati",
+  "Table##league":"Classifica",
+  "Contact Games (U9 and Up)":"Giochi di contatto (da U9)",
+  "Transfers":"Mercato",
+  "Next##phase":"A seguire",
+  "Start New Career":"Nuova carriera",
+  "Called Up":"In nazionale!",
+  "{0} finish {1}":"{0}: {1} posto",
+  "Place##table":"Posto",
+  "Stay":"Resta",
+  "Tap Again to Start New Career":"Tocca ancora per ricominciare",
+  // career-life.js
+  "Energy":"Energia",
+  "Morale":"Morale",
+  "Team Spirit":"Gruppo",
+  "Training or Pizza Night?":"Allenamento o pizza?",
+  "Extra Training":"Allenamento extra",
+  "Team Pizza Night":"Pizza con la squadra",
+  "Kick With the Captain?":"Calci con il capitano?",
+  "Kicking Practice":"Allena i calci",
+  "Rest":"Riposo",
+  "Videos or Video Games?":"Video o videogiochi?",
+  "Match Videos":"Video delle partite",
+  "Video Games":"Videogiochi",
+  "Early Night or Film Night?":"A letto presto o film?",
+  "Early Night":"A letto presto",
+  "Team Film Night":"Film con la squadra",
+  "Beach Day or Tackling?":"Spiaggia o placcaggi?",
+  "Team Beach Day":"Spiaggia con la squadra",
+  "Tackle Drills":"Esercizi di placcaggio",
+  "Lie In or Touch Rugby?":"Dormire o touch rugby?",
+  "Lie In":"Dormi fino a tardi",
+  "Touch Rugby":"Touch rugby",
+  "Party or Practice?":"Festa o allenamento?",
+  "Birthday Party":"Festa di compleanno",
+  "Goal Kicking":"Calci ai pali",
+  "Rest or Gym?":"Riposo o palestra?",
+  "Rest Day":"Giorno di riposo",
+  "Gym Session":"Palestra",
+  "Help Coach the Minis?":"Aiuti ad allenare i Mini?",
+  "Help Coach":"Aiuta il coach",
+  "Physio or Bike Ride?":"Fisioterapia o bici?",
+  "Physio Session":"Fisioterapia",
+  "Bike Ride":"Giro in bici",
+  "Autographs or Sprints?":"Autografi o scatti?",
+  "Sign Autographs":"Firma autografi",
+  "Extra Sprints":"Scatti extra",
+  "Swim or Long Run?":"Nuoto o corsa lunga?",
+  "Team Swim":"Nuoto con la squadra",
+  "Long Run":"Corsa lunga",
+  // index.html
+  "Rugby pitch":"Campo da rugby",
+  "ENG":"ENG",
+  "FRA":"FRA",
+  "Star: Your Player.":"Stella: il tuo giocatore.",
+  "Ring: Who You Control.":"Cerchio: chi controlli.",
+  "Hints Off":"Aiuti spenti",
+  "Turn Your Phone Sideways":"Gira il telefono in orizzontale",
+  "L":"L",
+  "K":"K",
+  "J":"J",
+  "Try Line":"Try Line",
+  "Line":"Line",
+  "Offline Ready":"Pronto offline",
+  "Install Game":"Installa il gioco",
+  "Updating":"Aggiornamento",
+  "Your Games":"Le tue partite",
+  "Last Five Results":"Ultimi cinque risultati",
+  "Menu":"Menu",
+  "Team":"Squadra",
+  "Game":"Gioco",
+  "How to Play":"Come si gioca",
+  "For Grown-Ups":"Per i grandi",
+  "These are games first. Each one rewards a real habit, so children pick it up by playing. A short line after each run says what worked.":"Prima di tutto sono giochi. Ognuno premia un’abitudine del rugby vero, così i bambini la imparano giocando. Dopo ogni prova, una frase breve dice che cosa ha funzionato.",
+  "Tag Chase:":"Caccia al tag:",
+  "changing direction to get away, and pulling a tag off a hip with no contact. The youngest age groups play tag rugby.":"cambiare direzione per scappare e prendere un tag dal fianco, senza contatto. I più piccoli giocano a tag rugby: il tag è un nastro attaccato alla cintura.",
+  "Bouncy Egg:":"Uovo matto:",
+  "going to meet the ball, with eyes on it until it arrives.":"andare incontro alla palla, con gli occhi fissi finché arriva.",
+  "Pass Around the Circle:":"Passa in cerchio:",
+  "passes that finish at chest height, where they are easiest to catch.":"passaggi che arrivano all’altezza del petto, dove è più facile prenderli.",
+  "Cones:":"Coni:",
+  "footwork and clean changes of direction.":"lavoro di piedi e cambi di direzione precisi.",
+  "Create a Gap:":"Crea il varco:",
+  "running at a defender, then passing at the right moment, with more players a side as the rounds go on.":"correre verso un difensore e passare al momento giusto, con sempre più giocatori per squadra a ogni turno.",
+  "Kicking:":"Calci:",
+  "aiming first, then a controlled strike.":"prima la mira, poi un calcio controllato.",
+  "Defend a Breakaway:":"Ferma la fuga:",
+  "getting across to help when a team-mate is beaten, and reading a support runner. At the Kids level, on Minis and for a Mini it ends with a tag, not a tackle.":"accorrere in aiuto quando un compagno viene superato e leggere chi corre in sostegno. Al livello Mini, con le squadre Mini e nella fascia d’età Mini finisce con un tag, non con un placcaggio.",
+  "Tackling:":"Placcaggio:",
+  "head behind the ball carrier, eyes up, aiming low at the legs and well below the chest, arms round and legs driving.":"testa dietro chi porta la palla, occhi in alto, mira bassa alle gambe e ben sotto il petto, braccia attorno e gambe che spingono.",
+  "Driving:":"Spinta:",
+  "a low, strong body shape with the hips lower than the shoulders, and timing the push.":"corpo basso e forte, con il bacino più in basso delle spalle, e spinta al momento giusto.",
+  "Ball Back:":"Palla ai tuoi:",
+  "a safe two-handed hold, falling without an arm out to stop the fall, and getting the ball back to the team.":"tenere la palla al sicuro con due mani, cadere senza allungare il braccio per fermare la caduta e ridare la palla alla squadra.",
+  "Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play. Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"Il contatto inizia dall’Under 9, solo con il placcaggio. Nell’Under 9 non ci sono mischie e chi viene placcato passa la palla, quindi Spinta e la posa del pallone in Palla ai tuoi vanno oltre il gioco dell’Under 9. Le vere tecniche di contatto richiedono un allenatore del club e sedute programmate e sorvegliate. Il livello Mini e le squadre Mini nascondono i Giochi di contatto, e nella fascia d’età Mini si chiede conferma prima di lasciare le squadre Mini. Il gioco chiede una fascia d’età (Mini, Junior o Adulto) e un genere, che si possono saltare entrambi, per scegliere livello e squadra, e li conserva su questo dispositivo. La fascia d’età Mini attiva il livello Mini e le squadre Mini. Nasconde i Giochi di contatto a qualsiasi livello, e Spinta arriva solo con Adulto.",
+  "Head knocks:":"Colpi alla testa:",
+  "if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.":"chiunque possa avere una commozione cerebrale smette subito di giocare e, entro un giorno, va da un medico o contatta i servizi sanitari locali. Nessuno sport per almeno 24 ore e nessuna partita per almeno 21 giorni, con un ritorno graduale nel frattempo.",
+  "Coaching Tips Written Independently, in Line With Rugby Governing Body Guidance. Not Endorsed by Any Rugby Body. Not a Substitute for a Qualified Coach.":"Consigli scritti in modo indipendente, in linea con le indicazioni degli organismi che governano il rugby. Non approvati da alcun ente di rugby. Non sostituiscono un allenatore qualificato.",
+  "Sound":"Audio",
+  "On":"Sì",
+  "Off":"No",
+  "Match Help":"Aiuto in partita",
+  "Control hints and coach tips":"Aiuti sui comandi e consigli del coach",
+  "Language":"Lingua",
+  "English":"English",
+  "Half Length":"Durata tempo",
+  "2 Min":"2 min",
+  "4 Min":"4 min",
+  "6 Min":"6 min",
+  "Camera":"Visuale",
+  "Top":"Dall’alto",
+  "Low":"Bassa",
+  "Mid":"Media",
+  "High":"Alta",
+  "Version 1.11":"Versione 1.11",
+  "Back":"Indietro",
+  "Filter":"Filtra",
+  "Men, Women or Minis":"Maschile, femminile o Mini",
+  "V":"VS",
+  "Close":"Chiudi",
+  "Choose a Level":"Scegli un livello",
+  "Change Level":"Cambia livello",
+  "Name":"Nome",
+  "Short Name":"Sigla",
+  "Squad":"Rosa",
+  "Name Your Squad":"Scrivi i nomi",
+  "Design":"Disegno",
+  "Shirt":"Maglia",
+  "Trim":"Bordi",
+  "Third Colour":"Terzo colore",
+  "Abilities":"Abilità",
+  "Save Team":"Salva squadra",
+  "Keep This Level":"Tieni questo livello",
+  "Names stay on this device.":"I nomi restano su questo dispositivo.",
+  "Shirts":"Maglie",
+  "No. 1 · Forward":"N. 1 · Avanti",
+  "Surname":"Cognome",
+  "Nickname":"Soprannome",
+  "Optional":"Facoltativo",
+  "Paste a Pitchero or tournament link there.":"Incolla lì un link di Pitchero o di un torneo.",
+  "https://":"https://",
+  "Paste":"Incolla",
+  "Lower Level":"Livello più basso",
+  "Higher Level":"Livello più alto",
+  "Make This My Team":"Scegli come mia squadra",
+  "Round 1 of 5":"Turno 1 di 5",
+  "W##won":"V",
+  "D##drawn":"N",
+  "L##lost":"P",
+  "PD":"DP",
+  "BP":"PB",
+  "Play a Quick Match":"Gioca una partita veloce",
+  "Your Player":"Il tuo giocatore",
+  "Play as":"Gioca con",
+  "Whole Team":"Tutta la squadra",
+  "My Player":"Il mio giocatore",
+  "First Name":"Nome",
+  "Shirt Number":"Numero di maglia",
+  "Start Career":"Inizia la carriera",
+  "Build":"Fisico",
+  "Small":"Piccolo",
+  "Medium":"Medio",
+  "Big":"Grande",
+  "Body":"Corpo",
+  "Skin":"Pelle",
+  "Hair Colour":"Colore capelli",
+  "Hair Style":"Pettinatura",
+  "Short":"Corti",
+  "Shaved":"Rasati",
+  "Big Hair":"Voluminosi",
+  "Scrum Cap":"Casco rugby",
+  "Headband":"Fascia",
+  "Bun":"Chignon",
+  "Ponytail":"Coda",
+  "Plait":"Treccia",
+  "Long Plait":"Treccia lunga",
+  "Bunches":"Codini",
+  "High Ponytail":"Coda alta",
+  "Long Bob":"Caschetto lungo",
+  "Pick a Game":"Scegli un gioco",
+  "Drag":"Trascina",
+  "Pull Back":"Tira indietro",
+  "Tap":"Tocca",
+  "Chip":"Calcetto",
+  "Hold":"Tieni",
+  "Players":"Giocatori",
+  "Use Keyboard":"Usa la tastiera",
+  "Controller · Press Any Button":"Controller · Premi un tasto",
+  "Swap Players":"Scambia giocatori",
+  "34m to the Posts":"34 m dai pali",
+  "Kick at Goal":"Calcia ai pali",
+  "Lineout Upfield":"Touche più avanti",
+  "Play On Now":"Si riparte subito",
+  "Tries 0 – 0":"Mete 0-0",
+  "Change Teams":"Cambia squadre",
+  "Paused":"In pausa",
+  "England 0 – 0 France":"Inghilterra 0-0 Francia",
+  "Resume":"Riprendi",
+  "Player 2 Hints":"Aiuti giocatore 2",
+  "The Camera Changes After This Close-Up":"La visuale cambia dopo questo primo piano",
+  "Privacy":"Privacy",
+  "Support":"Assistenza",
+  "Reset Minis Level":"Azzera livello Mini",
+  "Move Up to Juniors":"Passa a Junior",
+  "Restore Purchases":"Ripristina acquisti",
+  "Locked":"Da sbloccare",
+  "Ask a Grown-Up":"Chiedi a un adulto",
+  "What is seventeen times six?":"Quanto fa diciassette per sei?",
+  "Delete":"Cancella",
+  "Cancel":"Annulla",
+  "1 Player":"1 giocatore",
+  "Leave Minis?":"Vuoi lasciare i Mini?",
+  "Minis is tag rugby, with no tackles or contact games.":"Con i Mini si gioca a tag rugby, senza placcaggi né giochi di contatto.",
+  "Keep Minis":"Resta nei Mini",
+  "Make Your Club My Team?":"Il tuo club diventa la tua squadra?",
+  "Keep":"Non cambiare",
+  "Supporters' Wall":"Muro dei tifosi",
+  "Are you 18 or over?":"Hai almeno 18 anni?",
+  "Yes, I'm 18 or Over":"Sì, ho almeno 18 anni",
+  "How Your Name Appears":"Come appare il tuo nome",
+  "First Name and Town or Initial":"Nome e città o iniziale",
+  "Games##skills duel":"Giochi",
+  "Best of 3":"Al meglio di 3",
+  "Best of 5":"Al meglio di 5",
+  "Tap to Start":"Tocca per iniziare",
+  "Medals":"Medaglie",
+  "Ball":"Pallone",
+  "Boots":"Scarpini",
+  "Watch How":"Guarda come si fa",
+  "Next Game":"Prossimo gioco",
+  // app/scripts/standalone.mjs
+  "England League 1":"Campionato inglese 1",
+  "League 1":"Campionato 1",
+  "England League 2":"Campionato inglese 2",
+  "League 2":"Campionato 2",
+  "France League":"Campionato francese",
+  "Celtic and Italian League":"Campionato celtico e italiano",
+  "South Africa League 2":"Campionato sudafricano 2",
+  "Pacific League":"Campionato del Pacifico",
+  "Counties 1 Lancashire & Cheshire":"Contee 1 Lancashire & Cheshire",
+  "South Africa League 1":"Campionato sudafricano 1",
+  "TryLine Game Ratings":"Valori di gioco TryLine",
+  // data.js nations
+  "Ireland":"Irlanda",
+  "Italy":"Italia",
+  "Wales":"Galles",
+  "Argentina":"Argentina",
+  "Fiji":"Fiji",
+  "Canada":"Canada",
+  "USA":"USA",
+};
+/* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
+   says which meaning it is, and is never shown. */
+LANG_WORDS.ja = {
+  // data.js
+  "International":"世界",
+  "National":"ナショナル",
+  "Local":"地元",
+  "England":"イングランド",
+  "England 2":"イングランド2部",
+  "France":"フランス",
+  "Scotland":"スコットランド",
+  "South Africa":"南アフリカ",
+  "Australia":"オーストラリア",
+  "New Zealand":"ニュージーランド",
+  "Japan":"日本",
+  "Counties":"カウンティ",
+  "Premiership":"Premiership",
+  "Championship":"選手権",
+  "Provinces":"州代表",
+  "Men":"男子",
+  "Women":"女子",
+  "Minis":"ミニ",
+  "Pace":"スピード",
+  "Power":"パワー",
+  "Handling":"ハンドリング",
+  "Kicking":"キック",
+  "Stamina":"スタミナ",
+  "White":"ホワイト",
+  "Black":"ブラック",
+  "Navy":"ネイビー",
+  "Royal Blue":"ロイヤルブルー",
+  "Sky Blue":"スカイブルー",
+  "Red":"レッド",
+  "Maroon":"ワインレッド",
+  "Green":"グリーン",
+  "Bottle Green":"ダークグリーン",
+  "Gold":"ゴールド",
+  "Orange":"オレンジ",
+  "Purple":"パープル",
+  "Knock-On":"ノックオン",
+  "Held in Goal":"トライならず",
+  "Held Up":"モール停止",
+  "Dead Ball":"デッドボール",
+  "Into Touch":"タッチに出た",
+  "Out on the Full":"ダイレクトタッチ",
+  "Kick to Touch":"タッチキック",
+  // kit-design.js
+  "Plain##shirt design":"無地",
+  "Hoops##shirt design":"横じま",
+  "Halves##shirt design":"左右2色",
+  "Quarters##shirt design":"4分割",
+  "Stripes##shirt design":"縦じま",
+  "Sash":"ななめ帯",
+  "Chest Band":"胸ライン",
+  // ratings.js
+  "{0} Star":"星{0}個",
+  "{0} Stars":"星{0}個",
+  "Counties 5":"カウンティ5部",
+  "Counties 3":"カウンティ3部",
+  "Counties 1":"カウンティ1部",
+  "Regional 2":"地域2部",
+  "Regional 1":"地域1部",
+  "Top Flight":"最上位リーグ",
+  "National Champions":"全国王者",
+  "Jan":"1月",
+  "Feb":"2月",
+  "Mar##month":"3月",
+  "Apr":"4月",
+  "May##month":"5月",
+  "Jun":"6月",
+  "Jul":"7月",
+  "Aug":"8月",
+  "Sep":"9月",
+  "Oct":"10月",
+  "Nov":"11月",
+  "Dec":"12月",
+  "{0} {1} {2}##day, month, year":"{2}年{1}{0}日",
+  "Ratings from World Rankings and Recent Results":"世界ランキングと最近の結果をもとにした評価",
+  "Updated {0}":"{0}更新",
+  // results.js
+  "Sun##weekday":"日",
+  "Mon":"月",
+  "Tue":"火",
+  "Wed":"水",
+  "Thu":"木",
+  "Fri":"金",
+  "Sat##weekday":"土",
+  "{0} {1} {2}##weekday, day, month":"{2}{1}日({0})",
+  "Form {0}##recent results":"調子{0}",
+  "Form plus {0}##recent results":"調子プラス{0}",
+  "Form minus {0}##recent results":"調子マイナス{0}",
+  "Won":"勝ち",
+  "Drew":"引き分け",
+  "Lost":"負け",
+  "(Walkover)":"不戦",
+  "Won {0} v {1}":"{1}に{0}で勝ち",
+  "Drew {0} v {1}":"{1}と{0}で引き分け",
+  "Lost {0} v {1}":"{1}に{0}で負け",
+  // names.js
+  "Forward":"フォワード",
+  "Scrum-Half":"スクラムハーフ",
+  "Fly-Half":"スタンドオフ",
+  "Centre##position":"センター",
+  "Wing##position":"ウイング",
+  "Let's try a different name.":"別の名前にしよう。",
+  // persistence.js
+  "Tap Pass — offload!":"パスをタップして、オフロード！",
+  "Flick across — side step":"横にはじいて、ステップ",
+  "Tap Tackle — they’re in reach":"相手はすぐそこ。タックルをタップ",
+  "Wait for gold, then go":"金色になるまで待って、動こう",
+  "Hold it, let go in the gold":"長押しして、金色ではなそう",
+  "Tap Pass to move it":"パスをタップして、つなごう",
+  "Hold Sprint for a burst":"ダッシュを長押しして、加速",
+  "Steer your player to the ball. The referee decides the rest":"選手をボールへ動かそう。あとはレフリーが決めます",
+  // store.js
+  "Supports {0}: {1}% of what we receive for every Super Fan unlock goes to the club.":"{0}を応援: スーパーファンの購入1件ごとに、私たちが受け取る金額の{1}%がクラブに渡ります。",
+  "Name: {0}":"名前: {0}",
+  "Club: {0}":"クラブ: {0}",
+  "I am 18 or over. I agree to be listed on the Supporters' Wall by this name, and I can ask to be removed at any time.":"私は18歳以上です。サポーターズウォールにこの名前がのることに同意します。名前の削除はいつでも依頼できます。",
+  // match.js
+  "Stronger Side":"格上の相手",
+  "22 Drop-Out":"22mドロップアウト",
+  "Scrum {0}##a side code":"スクラム {0}",
+  "Lineout {0}##a side code":"ラインアウト {0}",
+  "Intercepted":"インターセプト",
+  "Turnover":"ターンオーバー",
+  "Picked Up":"拾った！",
+  // passing.js
+  "Charged Down":"チャージ！",
+  // contact.js
+  "Loose Ball":"ルーズボール",
+  "Offload":"オフロード",
+  "Fend":"ハンドオフ",
+  "Tripped":"つまずいた",
+  "Stopped":"止めた！",
+  "Big Hit":"ビッグタックル",
+  "Ankle Tap":"アンクルタップ",
+  "Pressure On":"プレッシャー",
+  // goal-kicks.js
+  "Penalty {0}##a side code":"ペナルティ {0}",
+  "Tap and Go":"タップで再開",
+  "Golden Try":"ゴールデントライ",
+  "Try":"トライ",
+  "Off the Post":"ポスト直撃",
+  "Off the Bar":"バー直撃",
+  "Pure Strike":"ナイスキック",
+  "Overcooked":"強すぎ",
+  "Under-Hit":"弱すぎ",
+  "Wind##why the kick missed":"風に流された",
+  "Converted##the conversion kick went over":"ゴール成功",
+  "Penalty Goal":"ペナルティゴール",
+  "Drop Goal":"ドロップ",
+  "Wide Left":"左へそれた",
+  "Wide Right":"右へそれた",
+  "Short##a kick that did not reach the posts":"届かず",
+  "Skip":"スキップ",
+  "Kick":"キック",
+  "Smothered":"つぶされた",
+  // set-pieces.js
+  "Early":"早い",
+  "Good Timing":"ナイスタイミング",
+  "Pushover##a scrum shoved over the try line":"押し切った！",
+  "Scrum Penalty {0}##a side code":"スクラムペナルティ {0}",
+  "Against the Head":"相手ボール奪取",
+  "Go-Forward Ball":"前に出た！",
+  "Scrum Won":"スクラム獲得",
+  "Lineout Steal":"ラインアウト奪取",
+  "Lineout Won":"ラインアウト獲得",
+  "Overthrown##a lineout throw too long":"投げすぎ",
+  // maul.js
+  "Maul":"モール",
+  "Use It":"ボールを出して！",
+  "Maul Try":"モールトライ",
+  "Push":"プッシュ",
+  "Steer":"向きを決める",
+  "Stick##joystick":"スティック",
+  "Arrows##keys":"矢印キー",
+  "Your Ball":"マイボール",
+  "Hold Them Up":"モールを止めよう",
+  "Steer With the Stick":"スティックで向きを決める",
+  "Tap Push to Drive":"プッシュを連打",
+  "Steer With {0}":"{0}で向きを決めよう",
+  "Tap {0} to Drive":"{0}を連打して押そう",
+  // duels.js
+  "Get Past":"抜き去る",
+  "Key Pass":"勝負パス",
+  "Tackle##move":"タックル",
+  "Block##move":"ブロック",
+  "Line Break":"ラインブレイク",
+  "Wrong Way":"逆方向",
+  "Too Early":"早すぎ",
+  "Too Late":"遅すぎ",
+  "Broken Tackle":"タックル突破",
+  "Draw and Pass":"引きつけてパス",
+  "Dummy":"ダミー",
+  "Covered##the receiver was marked":"マークされた",
+  "Not Fooled":"見破られた",
+  "Missed":"ミス",
+  "Knocked Down":"はたき落とした",
+  "Perfect":"完ぺき",
+  // calls.js
+  "On Fire":"絶好調！",
+  // ball.js
+  "Dropped##the ball":"落とした",
+  // movement.js
+  "No Support":"サポートなし",
+  "Side Step":"ステップ",
+  "Last Play":"ラストプレー",
+  // championship.js
+  "Win##result":"勝ち",
+  "Draw##result":"引き分け",
+  "Losing Bonus":"惜敗ボーナス",
+  "Try Bonus":"トライボーナス",
+  "{0}st":"{0}位",
+  "{0}nd":"{0}位",
+  "{0}rd":"{0}位",
+  "{0}th":"{0}位",
+  "{0}, level on points with {1}":"{0}、{1}と同じ勝ち点",
+  "{1}, {0} point clear":"{1}、勝ち点{0}リード",
+  "{1}, {0} points clear":"{1}、勝ち点{0}リード",
+  "{1}, {0} point behind":"{1}、首位と勝ち点{0}差",
+  "{1}, {0} points behind":"{1}、首位と勝ち点{0}差",
+  "Round {0} of 5":"第{0}節（全5節）",
+  "Grand Slam":"グランドスラム",
+  "Champions":"優勝",
+  "Triple Crown":"トリプルクラウン",
+  "Wooden Spoon":"最下位",
+  "Runners-Up":"準優勝",
+  "3rd":"3位",
+  "4th":"4位",
+  "5th":"5位",
+  "Final Table":"最終順位",
+  "{0} win the Grand Slam and the Triple Crown":"{0}がグランドスラムとトリプルクラウンを達成",
+  "{0} win the Grand Slam":"{0}がグランドスラムを達成",
+  "{0} win the championship and the Triple Crown":"{0}が優勝、トリプルクラウンも獲得",
+  "{0} win the championship":"{0}が優勝",
+  "{0}, ahead on tries":"{0}（トライ数で上回る）",
+  "{0}, ahead on points difference":"{0}（得失点差で上回る）",
+  "{0} take the Triple Crown, and finish {1}":"{0}はトリプルクラウンを獲得、最終{1}",
+  "{0} take the Wooden Spoon":"{0}は最下位",
+  "{0} finish {1}, level with {2}":"{0}は{1}、{2}と同じ勝ち点",
+  "{0}, behind on tries":"{0}（トライ数で及ばず）",
+  "{0}, behind on points difference":"{0}（得失点差で及ばず）",
+  "{1} finish {2}, {0} point short of {3}":"{1}は{2}、{3}に勝ち点{0}及ばず",
+  "{1} finish {2}, {0} points short of {3}":"{1}は{2}、{3}に勝ち点{0}及ばず",
+  "For the Grand Slam":"グランドスラムをかけた一戦",
+  "A draw is enough":"引き分け以上で優勝",
+  "A win takes the title":"勝てば優勝",
+  "A try-bonus win takes the title":"トライボーナスつきの勝利で優勝",
+  "Must win to stay in it":"優勝争いに残るには勝利が必要",
+  "Five rounds. Top the table.":"全5節。首位をめざそう。",
+  "Champions, with a round to play":"1節を残して優勝",
+  "Champions, with {0} rounds to play":"{0}節を残して優勝",
+  "{0}, and out of the title":"{0}、優勝の可能性なし",
+  "{0}. Still in it":"{0}。まだ優勝をねらえる",
+  // competitions.js
+  "Surrey Cup":"Surrey Cup",
+  "Surrey Trophy":"Surrey Trophy",
+  "Surrey Shield":"Surrey Shield",
+  "Surrey Bowl":"Surrey Bowl",
+  "Hampshire Cup":"Hampshire Cup",
+  "Hampshire Bowl":"Hampshire Bowl",
+  "Hampshire Plate":"Hampshire Plate",
+  "County Cup":"カウンティカップ",
+  "County Trophy":"カウンティトロフィー",
+  "County Shield":"カウンティシールド",
+  "County Bowl":"カウンティボウル",
+  // cups.js
+  "European Cup":"欧州カップ",
+  "World Cup":"ワールドカップ",
+  "Home Nations Tour":"ホームネーションズ遠征",
+  "Home Nations":"ホームネーションズ",
+  "Semi-Final":"準決勝",
+  "Final":"決勝",
+  "Quarter-Final":"準々決勝",
+  "Series Won":"シリーズ勝利",
+  "Series Lost":"シリーズ敗北",
+  "Winners":"優勝",
+  "Semi-Finalists":"ベスト4",
+  "Quarter-Finalists":"ベスト8",
+  "Pool Stage":"予選プール",
+  // career.js
+  "Tag Chase":"タグおにごっこ",
+  "Bouncy Egg":"はずむたまご",
+  "Create a Gap":"ギャップ作り",
+  "Pass Around the Circle":"ぐるぐるパス",
+  "Tackling":"タックル",
+  "Driving":"スクラム押し",
+  "Ball Back":"ダウンボール",
+  "Cones":"コーンラン",
+  "Defend a Breakaway":"独走を止めろ",
+  "My League":"マイリーグ",
+  "Back to Career":"キャリアへもどる",
+  // traits.js
+  "Burst":"加速",
+  "Crunch":"猛タックル",
+  "Hand-Off":"ハンドオフ",
+  "Safe Hands":"キャッチ力",
+  "Long Boot":"キック力",
+  "Engine":"鉄人",
+  // locker.js
+  "Bronze##medal":"銅",
+  "Silver##medal":"銀",
+  "Gold##medal":"金",
+  "Hat-Trick":"ハットトリック",
+  "Score 3 tries in a match.":"1試合で3トライを決める。",
+  "Sharpshooter":"名キッカー",
+  "Kick 3 goals in a match.":"1試合でゴールを3本決める。",
+  "Big Hitter":"タックル王",
+  "Make 3 Big Hits in a match.":"1試合でビッグタックルを3回決める。",
+  "Clean Sheet":"完封",
+  "Win and let in no tries.":"トライを1つも許さずに勝つ。",
+  "Win in Golden Try.":"延長戦で勝つ。",
+  "Comeback":"逆転勝ち",
+  "Win after losing at half time.":"前半リードされてから勝つ。",
+  "Score a drop goal.":"ドロップゴールを決める。",
+  "On Fire Twice":"2度の絶好調",
+  "Go On Fire twice in a match.":"1試合で2回絶好調になる。",
+  "Win a Championship.":"選手権で優勝する。",
+  "Star Pupil":"優等生",
+  "Get 3 stars in a mini game.":"スキルゲームで星を3個取る。",
+  "Silverware":"トロフィー",
+  "Win a cup or a crown.":"カップか三冠を取る。",
+  "Call-Up":"代表入り",
+  "Get called up.":"代表に選ばれる。",
+  "Classic":"クラシック",
+  "Pink":"ピンク",
+  "Neon":"ネオン",
+  "Blue":"ブルー",
+  "Silver":"シルバー",
+  "Stripes":"ストライプ",
+  "Rainbow":"レインボー",
+  "Neon Green":"ネオングリーン",
+  "Yellow":"イエロー",
+  "{0} Women##side":"{0}女子",
+  "{0} Minis##side":"{0}ミニ",
+  // render-setpieces.js
+  "Space":"スペース",
+  "Shift":"Shift",
+  "Num 1":"テンキー1",
+  "Num 2":"テンキー2",
+  "Num 3":"テンキー3",
+  "Bottom Button":"下のボタン",
+  "Right Button":"右のボタン",
+  "Shoulder##controller button":"L/Rボタン",
+  "Jump":"ジャンプ",
+  "Hold {0}##keep this key down":"{0}を長押し",
+  "Step Left":"左へ",
+  "Step Right":"右へ",
+  "{0} Pass##press this key":"{0} パス",
+  "{0} Dummy##press this key":"{0} ダミー",
+  "Tackle":"タックル",
+  "Block":"ブロック",
+  "Guard Left":"左を守る",
+  "Guard Right":"右を守る",
+  "Drift##defence":"外へ流れる",
+  "Rush##defence":"前へ出る",
+  "Player {0}":"プレーヤー{0}",
+  "Crouch##scrum call":"クラウチ",
+  "Bind##scrum call":"バインド",
+  "Set##scrum call":"セット",
+  "YOU":"自分",
+  "THEM":"相手",
+  // render-maul.js
+  "Drive##maul call":"ドライブ",
+  // render-goals.js
+  "WIND":"風",
+  "CALM":"無風",
+  "{0} MPH":"時速{0}マイル",
+  "Conversion":"コンバージョン",
+  "{0}m##metres":"{0}m",
+  "Scrum":"スクラム",
+  "{0} Ball##possession":"{0}ボール",
+  "Lineout":"ラインアウト",
+  "{0} Throw##lineout":"{0}ボール",
+  "Pass":"パス",
+  // render-behind.js
+  "Marked##by a defender":"マーク",
+  "Free##unmarked":"フリー",
+  "Pick Up##the ball":"拾う",
+  "Switch":"切りかえ",
+  // render-match.js
+  "Long##pass":"ロング",
+  // input-devices.js
+  "Press Any Button":"好きなボタンを押そう",
+  // ui-match.js
+  "Stop Them":"相手を止めよう",
+  "Get the Ball":"ボールを取ろう",
+  "Phase {0}":"フェーズ{0}",
+  "1st Half":"前半",
+  "2nd Half":"後半",
+  "Call for Ball":"ボール！",
+  "Pull Tag":"タグを取る",
+  // ui-help.js
+  "Sprint":"ダッシュ",
+  "To Their Open Side":"あいている側へ",
+  "Step on Gold##ring":"金色でステップ",
+  "Flick on Gold##ring":"金色ではじく",
+  "Dummy If They Drift":"流れたらダミー",
+  "On Gold##ring":"金色で",
+  "They May Step":"ステップに注意",
+  "They May Dummy":"ダミーに注意",
+  "Before Gold##ring":"金色になる前に",
+  "Guard a Shoulder":"片側を守る",
+  "Drift or Rush##defence":"流れるか出るか",
+  "Step Left or Right":"左右にステップ",
+  "Before the Pass":"パスの前に",
+  "Tap It##button":"タップ",
+  "Stay Low in the Green":"緑の中で低くかまえよう",
+  "Push on Set":"セットでプッシュ",
+  "Then Keep Tapping":"そのまま連打",
+  "Steal Their Ball":"相手ボールをうばおう",
+  "Then Tap Fast":"すばやく連打",
+  "Your Throw":"マイボール",
+  "Steal Their Throw":"相手ボールをうばおう",
+  "Ball Halfway":"中間地点で",
+  "Before They Reach You":"相手が来る前に",
+  "Let Go in the Gold":"金色ではなす",
+  "Steer the Arrow":"矢印を動かす",
+  "Hold It##button":"長押し",
+  "Long Pass":"ロングパス",
+  "Skips a Player":"1人とばして投げる",
+  "Sprint##move":"ダッシュ",
+  "Near a Tackler":"相手の近くで",
+  "Tap Across##key":"横のキーを押す",
+  "Flick Across##stick":"横にはじく",
+  "Dummy##move":"ダミー",
+  "Fakes the Pass":"パスのふり",
+  "Tap Back##key":"後ろキーを押す",
+  "Pull Back, Push On":"手前に引いて前へ",
+  "Offload##move":"オフロード",
+  "As You’re Tackled":"タックルされながら",
+  "In Range":"ねらえる距離",
+  "or##buttons":"か",
+  "Player 1 Hints":"プレーヤー1のヒント",
+  "Hints":"ヒント",
+  "Out of Range":"届かない距離",
+  "3 Points":"3点",
+  "the Bottom Button":"下のボタン",
+  "the Right Button":"右のボタン",
+  "the Shoulder##controller":"L/Rボタン",
+  "the Arrows":"矢印キー",
+  "{0} and {1}":"{0}と{1}",
+  "the Stick":"スティック",
+  "Beat the Last Defender":"最後の相手を抜こう",
+  "Flick the Stick Away From Them When the Ring Turns Gold":"輪が金色になったら、スティックを相手と逆へはじこう",
+  "Tap an Arrow Away From Them When the Ring Turns Gold":"輪が金色になったら、相手と逆の矢印キーを押そう",
+  "Tap {0} or {1} Away From Them When the Ring Turns Gold":"輪が金色になったら、相手と逆の{0}か{1}を押そう",
+  "Two on One":"2対1",
+  "Press {0} on Gold, or {1} If They Drift to Your Runner":"金色で{0}。相手が味方のほうへ流れたら{1}",
+  "You Are the Last Defender":"自分が最後の守り",
+  "Press {0} When the Ring Turns Gold. They May Step":"輪が金色になったら{0}。ステップに注意",
+  "Their Pass Crosses Your Player":"相手のパスが目の前を通る",
+  "Press {0} on the Real Release, Not the Dummy":"本物のパスに合わせて{0}。ダミーに注意",
+  "Crouch, Bind, Set":"クラウチ、バインド、セット",
+  "Press {0} on Set, Then Tap It Fast":"「セット」で{0}、そのあとすばやく連打",
+  "One Jumper Each":"ジャンパーは1人ずつ",
+  "Press {0} So Your Jumper Is Up When the Ball Arrives":"ボールが届くときに一番高くなるよう、{0}を押そう",
+  "Goal Kick":"ゴールキック",
+  "Kick Between the Posts":"ポストの間へけろう",
+  "Steer With {0}, Hold {1}, Let Go in the Gold":"{0}で向きを決めよう。{1}を長押しして、金色ではなそう",
+  "Hold {0}, Let Go in the Gold":"{0}を長押しして、金色ではなそう",
+  "Three Points From Open Play":"プレー中に決めれば3点",
+  "Hold {0}, Steer With {1}, Let Go in the Gold Before They Reach You":"{0}を長押しして、{1}で向きを決めよう。相手が来る前に、金色ではなそう",
+  "Hold {0}, Let Go in the Gold Before They Reach You":"{0}を長押しして、相手が来る前に金色ではなそう",
+  "Tutorial":"チュートリアル",
+  "Keyboard":"キーボード",
+  "Run":"走る",
+  "Pause":"一時停止",
+  "Controller":"コントローラー",
+  // ui-menus.js
+  "{0}m to the Posts":"ポストまで{0}m",
+  "Calm##wind":"無風",
+  "Wind {0} MPH":"風 時速{0}マイル",
+  "Penalty":"ペナルティ",
+  "Conversions":"コンバージョン",
+  "Penalty Goals":"ペナルティゴール",
+  "Drop Goals":"ドロップゴール",
+  "Tackles":"タックル",
+  "Duels":"1対1",
+  "Metres Made":"前進距離",
+  "Made / attempted. Metres Made is ground gained with the ball.":"成功 / 回数。前進距離は、ボールを運んだ距離です。",
+  "Half Time":"ハーフタイム",
+  "Full Time":"ノーサイド",
+  "Tries {0} – {1}":"トライ {0} – {1}",
+  "Second Half":"後半",
+  "Rematch":"もう一度対戦",
+  "Continue":"つづける",
+  "Player {0} Wins":"プレーヤー{0}の勝ち",
+  "{0} Win":"{0}の勝ち",
+  "+{0} Table Point":"勝ち点+{0}",
+  "+{0} Table Points":"勝ち点+{0}",
+  "Series {0} – {1}":"シリーズ {0} – {1}",
+  "{0} Draw":"引き分け{0}",
+  "{0} Draws":"引き分け{0}",
+  "Quit Match":"試合をやめる",
+  "Press Again to Leave":"もう一度押すと終了",
+  "Press Again to Quit":"もう一度押すと終了",
+  "Tap Again to Leave":"もう一度タップで終了",
+  "Tap Again to Quit":"もう一度タップで終了",
+  "Play":"プレー",
+  "Back to Menu":"メニューへ",
+  "Competitions":"大会",
+  "Back to Play":"プレーへもどる",
+  "Skill Games":"スキルゲーム",
+  "Team and Settings":"チームと設定",
+  "Version {0}":"バージョン {0}",
+  "a suggestion waiting":"おすすめのお知らせあり",
+  "a new medal":"新しいメダルあり",
+  "Round {0}":"第{0}節",
+  "v {0}":"対 {0}",
+  "Transfer Window":"移籍期間",
+  "Year {0}":"{0}年目",
+  "Career":"キャリア",
+  "Quick Match":"クイック対戦",
+  "Make {0} My Team?":"{0}をマイチームにする？",
+  "Drawn":"引き分け",
+  "{0} until {1}":"{0}、{1}まで",
+  "Home##match":"ホーム",
+  "Away##match":"アウェー",
+  "Neutral##match":"中立地",
+  "v##versus":"対",
+  "Last Result: {0}":"前回の結果: {0}",
+  "Last Test: {0}":"前回のテストマッチ: {0}",
+  "My Team":"マイチーム",
+  "Change My Profile":"プロフィールを変更",
+  "Played {0}":"{0}試合",
+  "Won {0}":"{0}勝",
+  "Drawn {0}":"{0}分",
+  "Lost {0}":"{0}敗",
+  "{0} Pts":"勝ち点{0}",
+  "{0} Last Season":"昨季{0}",
+  "Played##matches":"試合",
+  "Won##matches":"勝ち",
+  "Drawn##matches":"引き分け",
+  "Lost##matches":"負け",
+  "Last Result":"前回の結果",
+  "Last {0} Results":"最近{0}試合の結果",
+  "No Results Yet":"まだ結果なし",
+  "My Country: {0}":"自分の国: {0}",
+  "My Team: {0}, Change in Team and Settings":"マイチーム: {0}。「チームと設定」で変更できます",
+  "Change My Profile: {0}, {1}":"プロフィールを変更: {0}、{1}",
+  "{0} Title":"優勝{0}回",
+  "{0} Titles":"優勝{0}回",
+  "Title##trophy":"優勝",
+  "Titles##trophies":"優勝",
+  "{0} Triple Crown":"トリプルクラウン{0}回",
+  "{0} Triple Crowns":"トリプルクラウン{0}回",
+  "Crown##trophy":"三冠",
+  "Crowns##trophies":"三冠",
+  "{0} European Cup":"欧州カップ優勝{0}回",
+  "{0} European Cups":"欧州カップ優勝{0}回",
+  "Cup##trophy":"カップ",
+  "Cups##trophies":"カップ",
+  "{0} World Cup":"ワールドカップ優勝{0}回",
+  "{0} World Cups":"ワールドカップ優勝{0}回",
+  "{0} Home Nations Tour":"ホームネーションズ遠征勝利{0}回",
+  "{0} Home Nations Tours":"ホームネーションズ遠征勝利{0}回",
+  "Tour##rugby tour":"遠征",
+  "Tours##rugby tours":"遠征",
+  "Super Fan Trophy":"スーパーファントロフィー",
+  "Trophy Cabinet":"トロフィー棚",
+  "Other County":"別のカウンティ",
+  "Pick Your County":"カウンティを選ぶ",
+  "Continue Championship":"選手権をつづける",
+  "Final Result":"最終結果",
+  "New Championship":"新しい選手権",
+  "Press Again to Start New":"もう一度押すと新しく開始",
+  "Tap Again to Start New":"もう一度タップで新しく開始",
+  "Overall {0}":"総合{0}",
+  "{0} of 5":"5段階中{0}",
+  "Northern Hemisphere":"北半球",
+  "Southern Hemisphere":"南半球",
+  "My Clubs":"マイクラブ",
+  "Favourites":"お気に入り",
+  "Recent":"最近",
+  "Northern Hemi":"北半球",
+  "Southern Hemi":"南半球",
+  "Create Team":"チームを作る",
+  "Add Your Team":"自分のチームを追加",
+  "Clubs":"クラブ",
+  "Made Teams":"作ったチーム",
+  "Your Side":"自分のチーム",
+  "Tour {0}##button":"{0}へ遠征",
+  "Play as {0}":"{0}でプレー",
+  "Done":"完了",
+  "Pick {0}":"{0}を選ぶ",
+  "Kick Off":"キックオフ",
+  "Opponent":"対戦相手",
+  "Your Team":"自分のチーム",
+  "Host##tour":"遠征先",
+  "Your Nation":"自分の国",
+  "My Country":"自分の国",
+  "My Club":"マイクラブ",
+  "Your Club":"自分のクラブ",
+  "they play a step up this week":"今週はいつもより1段階強い",
+  "they play a step down this week":"今週はいつもより1段階弱い",
+  "Favourite":"お気に入り",
+  "Edit":"編集",
+  "{0} of {1}":"{0} / {1}",
+  "Star Traits: {0}":"スター能力: {0}",
+  "{0} {1} of 5":"{0} 5段階中{1}",
+  "Previous":"前へ",
+  "Next":"次へ",
+  "2 Players":"2人プレー",
+  "New Player":"新しい選手",
+  "Pick Teams":"チームを選ぶ",
+  "Pick Your Country":"国を選ぶ",
+  "Pick Your Club":"クラブを選ぶ",
+  "Pick Opponent":"相手を選ぶ",
+  "Pick Your Team":"チームを選ぶ",
+  "Filter Clubs":"クラブをしぼりこむ",
+  "Filter Teams":"チームをしぼりこむ",
+  "Back to Players":"プレーヤーへもどる",
+  "Back to New Player":"新しい選手へもどる",
+  "Back to Profile":"プロフィールへもどる",
+  "Area":"地域",
+  "Country":"国",
+  "League":"リーグ",
+  "{0} Country":"{0}か国",
+  "{0} Countries":"{0}か国",
+  "{0} League":"{0}リーグ",
+  "{0} Leagues":"{0}リーグ",
+  "{0} Team":"{0}チーム",
+  "{0} Teams":"{0}チーム",
+  "{0} Club":"{0}クラブ",
+  "{0} Clubs":"{0}クラブ",
+  "Teams":"チーム",
+  "Search Clubs":"クラブを検索",
+  "Search Teams":"チームを検索",
+  "No Clubs Found":"クラブが見つかりません",
+  "No Teams Found":"チームが見つかりません",
+  "{0} of {1} Clubs":"{1}クラブ中{0}",
+  "{0} of {1} Teams":"{1}チーム中{0}",
+  "County":"カウンティ",
+  "X: Team":"X: チーム",
+  "X: Buttons":"X: ボタン",
+  "{1} has {0} point, so {2} and {3} came down.":"{1}は{0}ポイントなので、{2}と{3}が下がりました。",
+  "{1} has {0} points, so {2} and {3} came down.":"{1}は{0}ポイントなので、{2}と{3}が下がりました。",
+  "{1} has {0} point, so {2} came down.":"{1}は{0}ポイントなので、{2}が下がりました。",
+  "{1} has {0} points, so {2} came down.":"{1}は{0}ポイントなので、{2}が下がりました。",
+  "Your points are shared out. Take one off an ability to add it to another.":"ポイントは使いきりました。どれかの能力を1つ下げると、別の能力を上げられます。",
+  "{0} Point":"{0}ポイント",
+  "{0} Points":"{0}ポイント",
+  "Less {0}":"{0}を下げる",
+  "More {0}":"{0}を上げる",
+  "None##third colour":"なし",
+  "Confirm Delete":"削除を確定",
+  "Edit Team":"チームを編集",
+  "Delete Team":"チームを削除",
+  "{0} of {1} Named":"{1}人中{0}人に名前",
+  "No Names Yet":"まだ名前なし",
+  "No Level Set":"レベル未設定",
+  "Spend {0} more point to reach {1}.":"あと{0}ポイント使うと、{1}になります。",
+  "Spend {0} more points to reach {1}.":"あと{0}ポイント使うと、{1}になります。",
+  "Points Left {0}":"残りポイント {0}",
+  "No. {0}##shirt":"背番号{0}",
+  "First Shirt":"最初のジャージ",
+  "Next Shirt":"次のジャージ",
+  "{0} W · {1} D · {2} L##won, drawn, lost":"{0}勝 · {1}分 · {2}敗",
+  "Recorded Match Stats":"試合の記録",
+  "your team":"自分のチーム",
+  "Made / attempted; duels won / attempted. Metres Made is ground gained with the ball.":"成功 / 回数。1対1は、勝ち / 回数。前進距離は、ボールを運んだ距離です。",
+  "{0} Grand Slam":"グランドスラム{0}回",
+  "{0} Grand Slams":"グランドスラム{0}回",
+  "{0} Tour":"遠征勝利{0}回",
+  "{0} Tours":"遠征勝利{0}回",
+  "Last 10 completed seasons and 10 cups · saved on this device.":"終了した10シーズンと10カップまで · この端末に保存",
+  "Most Recent":"最新",
+  "Earlier Season":"以前のシーズン",
+  "No matches played":"試合なし",
+  "Points {0} for / {1} against":"得点{0} / 失点{1}",
+  "Tries {0} for / {1} against":"トライ{0} / 被トライ{1}",
+  "No honours":"タイトルなし",
+  "Complete a championship to record your first season here.":"選手権を最後まで戦うと、最初のシーズンがここに記録されます。",
+  "Your Season":"自分のシーズン",
+  "{0} of 5 Played":"5試合中{0}試合終了",
+  "Recorded Season Stats":"シーズンの記録",
+  "{0} Match":"{0}試合",
+  "{0} Matches":"{0}試合",
+  "Recorded Season Totals":"シーズンの合計",
+  "Totals cover {0} recorded match; older matches have scores and tries only.":"合計は、記録のある{0}試合分です。古い試合は得点とトライ数だけです。",
+  "Totals cover {0} recorded matches; older matches have scores and tries only.":"合計は、記録のある{0}試合分です。古い試合は得点とトライ数だけです。",
+  "Totals cover {0} recorded match.":"合計は、記録のある{0}試合分です。",
+  "Totals cover {0} recorded matches.":"合計は、記録のある{0}試合分です。",
+  "This season has scores and tries only.":"このシーズンは得点とトライ数だけです。",
+  "Detailed stats appear here after your next played match.":"次の試合が終わると、くわしい記録がここに出ます。",
+  "{0} v {1}":"{0} 対 {1}",
+  "Play Match":"試合開始",
+  "Also This Round":"この節のほかの試合",
+  "Still to Come":"これからの試合",
+  "Start Fresh":"最初から",
+  "Tap Again to Start Fresh":"もう一度タップで最初から",
+  // ui-cups.js
+  "Semi-Finals":"準決勝",
+  "Quarter-Finals":"準々決勝",
+  "Through to the Semi-Finals":"準決勝進出",
+  "Through to the Quarter-Finals":"準々決勝進出",
+  "Through to the Final":"決勝進出",
+  "Win to reach the Semi-Finals":"勝てば準決勝進出",
+  "Win to reach the Quarter-Finals":"勝てば準々決勝進出",
+  "Win to reach the Final":"勝てば決勝進出",
+  "Pick Your Nation":"国を選ぶ",
+  "Pick the Host":"遠征先を選ぶ",
+  "Play European Cup":"欧州カップに出場",
+  "Not Now":"あとで",
+  "Test {0} of {1}":"第{0}戦（全{1}戦）",
+  "Test {0}":"第{0}戦",
+  "Pool {0}":"プール{0}",
+  "{0} on Tries":"{0}（トライ数で決着）",
+  "{0} on the Toss":"{0}（コイントスで決着）",
+  "Tour of {0}":"{0}遠征",
+  "Match {0}":"{0}試合目",
+  "Pool {0} Winners":"プール{0} 1位",
+  "Through##qualified":"進出",
+  "Out##eliminated":"敗退",
+  "{0} in Pool {1}":"プール{1} {0}",
+  "Series Won {0} – {1}":"シリーズ勝利 {0} – {1}",
+  "Series Lost {0} – {1}":"シリーズ敗北 {0} – {1}",
+  "Test Won":"テストマッチ勝利",
+  "Test Lost":"テストマッチ敗北",
+  "{0} Winners":"{0}優勝",
+  "Out of the {0}##eliminated":"{0}敗退",
+  "{0} win the series {1} – {2}":"{0}が{1} – {2}でシリーズ勝利",
+  "{0} win the {1}":"{0}が{1}で優勝",
+  "Win two Tests to take the series":"2勝すればシリーズ勝利",
+  "The decider":"最終決戦",
+  "Top two in each pool go through":"各プールの上位2チームが進出",
+  "top two go through":"上位2チームが進出",
+  "Win the {0}":"勝てば{0}優勝",
+  "Test {0} Won":"第{0}戦 勝利",
+  "Test {0} Lost":"第{0}戦 敗北",
+  "Series":"シリーズ",
+  "Series Winners":"シリーズ勝利",
+  "Not Needed":"試合なし",
+  "To Come":"これから",
+  "P##played":"試",
+  "Pts":"勝点",
+  "Bracket##knockout draw":"トーナメント表",
+  "Pools":"予選プール",
+  "Series Won by {0}":"{0}がシリーズ勝利",
+  "Won by {0}":"{0}が優勝",
+  "Earlier Cup":"以前のカップ",
+  // import.js
+  "Paste a link that starts with https.":"httpsで始まるリンクをはりつけてください。",
+  "Couldn’t open that page. Check the link.":"ページを開けませんでした。リンクを確認してください。",
+  "That page took too long. Try again.":"時間がかかりすぎました。もう一度ためしてください。",
+  "No club or table on that page.":"このページにはクラブも順位表もありません。",
+  "Delete a team to make room for this club.":"このクラブを入れるには、チームを1つ削除してください。",
+  "You’re offline. Connect and try again.":"オフラインです。接続して、もう一度ためしてください。",
+  "Too many imports. Try again in a minute.":"取りこみが多すぎます。1分後にもう一度ためしてください。",
+  "Import isn’t working. Try again later.":"いまは取りこみができません。あとでもう一度ためしてください。",
+  "Works in the Try Line App":"Try Lineアプリで使えます",
+  "Paste Your Link":"リンクをはりつけ",
+  "Back to Teams":"チームへもどる",
+  "Level":"レベル",
+  "{0} stays as you made it.":"{0}は作ったときのままです。",
+  "This sets its league.":"リーグだけ設定されます。",
+  "Importing":"取りこみ中",
+  "Save Club":"クラブを保存",
+  "Save League":"リーグを保存",
+  "Import":"取りこむ",
+  "Change Link":"リンクを変更",
+  "Confirm Remove":"削除を確定",
+  "Remove League":"リーグを削除",
+  // kids.js
+  "zero":"零",
+  "one":"一",
+  "two":"二",
+  "three":"三",
+  "four":"四",
+  "five":"五",
+  "six":"六",
+  "seven":"七",
+  "eight":"八",
+  "nine":"九",
+  "ten":"十",
+  "eleven":"十一",
+  "twelve":"十二",
+  "thirteen":"十三",
+  "fourteen":"十四",
+  "fifteen":"十五",
+  "sixteen":"十六",
+  "seventeen":"十七",
+  "eighteen":"十八",
+  "nineteen":"十九",
+  "What is {0} times {1}?":"{0}かける{1}は？",
+  "Wait##the keys are resting":"少し待ってね",
+  "Try Again":"もう一回",
+  // ui-store.js
+  "Professional and International":"プロと世界",
+  "Legends":"レジェンド",
+  "All Teams":"全チーム",
+  "Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams":"キャリア · 選手権 · 国際大会 · チームを作る · プロと世界レベル · レジェンド · 全チーム",
+  "Full Game · Add Your Team · Super Fan Badge":"完全版 · 自分のチームを追加 · スーパーファンバッジ",
+  "Waiting for a grown-up to approve it.":"保護者の承認を待っています。",
+  "The purchase did not go through.":"購入できませんでした。",
+  "Could not reach the store. Try again later.":"ストアにつながりません。あとでもう一度ためしてください。",
+  "Purchases restored.":"購入を復元しました。",
+  "No purchases to restore.":"復元できる購入はありません。",
+  "Purchases are up to date.":"購入は最新の状態です。",
+  "Minis level is back to the start.":"ミニのレベルを最初にもどしました。",
+  "Difficulty is now Juniors.":"難易度をジュニアにしました。",
+  "Grown-Ups, a suggestion waiting":"保護者の方へ、おすすめのお知らせあり",
+  "Grown-Ups":"保護者の方へ",
+  "Super Fan":"スーパーファン",
+  "Full Game":"完全版",
+  "Unlock":"ロック解除",
+  "Purchases":"購入",
+  "Join the Supporters' Wall":"サポーターズウォールに参加",
+  "Full Game Unlocked":"完全版 ロック解除ずみ",
+  "Get the App":"アプリを入手",
+  "Back to {0}":"{0}へもどる",
+  "Setup":"はじめの設定",
+  "Back to Team":"チームへもどる",
+  // training.js
+  "Bounce Pass":"バウンドパス",
+  "Flat Pass":"まっすぐパス",
+  "High Ball":"高いボール",
+  "Catch it on any hop.":"どのバウンドで取ってもOK。",
+  "Run to meet it before it lands.":"落ちる前に、走って取ろう。",
+  "Get under it. Watch the ball in.":"ボールの下に入って、最後まで見よう。",
+  "Met It":"走って取った！",
+  "Caught":"キャッチ！",
+  "{0} Catch":"キャッチ{0}回",
+  "{0} Catches":"キャッチ{0}回",
+  "The gold ring shows where the ball comes down. Run to meet it and catch it.":"金色の輪は、ボールが落ちる場所。走って取りにいこう。",
+  "Watch the ball in. Run to meet it and catch it.":"ボールをよく見て、走って取りにいこう。",
+  "Running to meet the ball scored double.":"走って取ったボールは、得点が2倍でした。",
+  "Run to meet the ball. It scores double.":"ボールへ走って取ろう。得点が2倍になります。",
+  "Chest##a pass to the chest":"胸にぴったり",
+  "Good##a pass":"いいね",
+  "Too High##a pass":"高すぎ",
+  "Too Low##a pass":"低すぎ",
+  "Fumble":"落とした",
+  "Home First":"先にもどった！",
+  "Beat the Runner":"ランナーに勝った！",
+  "The Ball Won":"ボールの勝ち",
+  "The Runner Won":"ランナーの勝ち",
+  "All {0} Rounds":"全{0}ラウンド",
+  "{0} Round":"{0}ラウンド",
+  "{0} Rounds":"{0}ラウンド",
+  "Runner: pass, then run round the outside and beat the ball home. Passer: tap {0} as the white ring meets the gold.":"ランナー: パスしたら外側を走って、ボールより先にもどろう。パサー: 白い輪が金色に重なったら{0}をタップ。",
+  "Passes to the chest are the easiest to catch.":"胸へのパスが、いちばん取りやすいです。",
+  "Time your pass to reach the chest.":"胸に届くタイミングでパスしよう。",
+  "Runner":"ランナー",
+  "Tap {0}, then press the way you run. {1} goes faster.":"{0}をタップして、走る方向のキーを押そう。{1}で速くなります。",
+  "Tap {0}, then push the stick the way you run. {1} goes faster.":"{0}をタップして、走る方向へスティックをたおそう。{1}で速くなります。",
+  "Passer":"パサー",
+  "Tap {0} as the white ring meets the gold.":"白い輪が金色に重なったら{0}をタップ。",
+  "{0} Seconds":"{0}秒",
+  "Out of Time":"時間切れ",
+  "Clean##a clean run through a gate":"きれいに通過",
+  "Run through every gate, round the flag and back. Missed gates and cones add time.":"すべてのゲートを通り、旗を回ってもどろう。ゲートを抜かしたり、コーンに当たったりすると、タイムが増えます。",
+  "Clean lines through the gates beat running wide.":"大回りするより、ゲートをまっすぐ通るほうが速いです。",
+  "A clean line through each gate. Sprint on the straights.":"ゲートをまっすぐ通ろう。直線はダッシュ。",
+  "Position":"位置",
+  "Head":"頭",
+  "Height":"高さ",
+  "Timing":"タイミング",
+  "Squeeze":"しめる",
+  "Get in Their Path First":"まず相手の前に入ろう",
+  "Short Steps, Feet Balanced":"小またで、足をかまえよう",
+  "Put Your Head Behind Them":"頭は相手の後ろ側に",
+  "That Can Hurt. Aim for the Legs.":"けがのもと。足をねらおう。",
+  "They Stepped Out. Aim at the Thighs.":"かわされた。太ももをねらおう。",
+  "Let Go on the Gold":"金色ではなそう",
+  "Hold Longer for More Drive":"もっと長押しして、強く当たろう",
+  "Wrap and Squeeze With Your Arms":"腕を回して、しめよう",
+  "Great Tackle":"ナイスタックル",
+  "Too High":"高すぎ",
+  "Too Low":"低すぎ",
+  "Late":"遅い",
+  "Weak":"弱い",
+  "{0} Good Tackle":"ナイスタックル{0}回",
+  "{0} Good Tackles":"ナイスタックル{0}回",
+  "Off Line":"位置ずれ",
+  "Not Set":"かまえ不足",
+  "Wrong Side":"頭が反対側",
+  "No Side":"選び忘れ",
+  "Loose":"しめ不足",
+  "Set##feet balanced, ready to tackle":"かまえる",
+  "Get in their path on short steps.":"小またで、相手の前に入ろう。",
+  "Head Side":"頭の位置",
+  "Put your head behind them: the tick.":"頭は相手の後ろ側。チェックの印へ。",
+  "Aim and Tackle":"ねらってタックル",
+  "Aim at their thighs. Hold {0}, let go on the gold.":"太ももをねらおう。{0}を長押しして、金色ではなそう。",
+  "Tap or hold {0}.":"{0}をタップか長押し。",
+  "Get in their path on short steps. Head behind them, aim at their thighs, hold {0} and let go on the gold, then {1}.":"小またで相手の前に入ろう。頭は相手の後ろ側、ねらいは太もも。{0}を長押しして金色ではなし、最後に{1}。",
+  "Head behind them, low and strong, arms round. That is a good tackle.":"頭は相手の後ろ側、低く強く、腕を回す。これがいいタックルです。",
+  "Set your feet, head behind them, then aim low.":"足をかまえ、頭は相手の後ろ側、低くねらおう。",
+  "{0} of {1} Kicks":"{1}本中{0}本成功",
+  "Five kicks, each further out and windier. Hold {0} and let go in the gold.":"キックは5本。だんだん遠く、風も強くなります。{0}を長押しして、金色ではなそう。",
+  "Five kicks, each further out and windier. Aim the arrow with your run controls, hold {0} and let go in the gold.":"キックは5本。だんだん遠く、風も強くなります。走る操作で矢印の向きを決め、{0}を長押しして、金色ではなそう。",
+  "Aiming first and letting go in the gold did it.":"先にねらって、金色ではなせたのがよかったです。",
+  "Aim first, then let go in the gold. No rush.":"先にねらって、それから金色ではなそう。あせらなくて大丈夫。",
+  "Drive Won":"押し勝った！",
+  "Pushed Back":"押し返された",
+  "Held##a scrum that did not move":"互角",
+  "{0} Drive Won":"押し勝ち{0}回",
+  "{0} Drives Won":"押し勝ち{0}回",
+  "Strong##body shape":"いい姿勢",
+  "Get Low":"もっと低く",
+  "Too Low##body shape":"低すぎ",
+  "Stay in the green and tap {0} on Set.":"緑の中にとどまって、「セット」で{0}をタップ。",
+  "Drive##push in a scrum":"押しこむ",
+  "Stay in the green and keep tapping {0}.":"緑の中にとどまって、{0}を連打しよう。",
+  "Stay low in the green with W and S. Tap {0} on Set, then keep tapping.":"WとSで、緑の中に低くかまえよう。「セット」で{0}をタップし、そのまま連打。",
+  "Stay low in the green with the stick. Tap {0} on Set, then keep tapping.":"スティックで、緑の中に低くかまえよう。「セット」で{0}をタップし、そのまま連打。",
+  "Low and strong: that is what moved them.":"低く強い姿勢で、相手を動かせました。",
+  "Get low and strong, and stay in the green.":"低く強くかまえて、緑の中にとどまろう。",
+  "Too Far":"遠すぎ",
+  "Got It":"取った！",
+  "Tagged":"タグを取られた",
+  "The Chase":"追いかけっこ",
+  "Longer Start":"もっと遠くから",
+  "Support Runner":"サポートつき",
+  "Quicker Runner":"速いランナー",
+  "Two Cover Defenders":"カバー役が2人",
+  "Switch to the defender ahead of the ball first.":"まず、ボールの前にいる味方に切りかえよう。",
+  "Get across early and close the gap.":"早めに回りこんで、間をつめよう。",
+  "Switch early, then run to where the carrier is going.":"早めに切りかえて、ランナーの行き先へ走ろう。",
+  "Go Again":"もう一回",
+  "Switch First":"先に切りかえ",
+  "Time Up":"時間切れ",
+  "Switch early and run to where the carrier is going.":"早めに切りかえて、ランナーの行き先へ走ろう。",
+  "2 on 1":"2対1",
+  "3 on 2":"3対2",
+  "4 on 3":"4対3",
+  "4 on 3, Quicker":"4対3、スピードアップ",
+  "5 on 4":"5対4",
+  "Run at your defender until the ring turns gold, then pass.":"輪が金色になるまで相手に向かって走り、それからパス。",
+  "Pass before they reach you.":"相手につかまる前にパス。",
+  "Run straight and pass to the next runner.":"まっすぐ走って、となりのランナーへパス。",
+  "Pass to the spare runner before the line.":"ラインの前で、フリーの味方へパス。",
+  "Keep running at your defender.":"相手に向かって走りつづけよう。",
+  "Ball Lost":"ボールを失った",
+  "Held":"持ちすぎ",
+  "Pass First":"先にパス",
+  "Draw your defender, then pass. That makes the gap.":"相手を引きつけてからパス。それでギャップができます。",
+  "Change Direction as They Go":"相手が来たら、向きを変えよう",
+  "Tag Has No Contact. No Bumps.":"タグはぶつからないゲーム。体を当てないで。",
+  "Reach a Hip, Then Pull":"腰に近づいてから、タグを取ろう",
+  "Pulled":"取られた",
+  "Kept":"守った！",
+  "No Contact":"ぶつからない",
+  "Too Slow":"遅すぎ",
+  "Keep Your Tags":"タグを守ろう",
+  "Run for the line. Change direction as they go for you.":"ラインまで走ろう。相手が来たら、向きを変えよう。",
+  "Pull the Tag":"タグを取ろう",
+  "Reach a hip and tap {0}. No bumps.":"腰に近づいて{0}をタップ。ぶつからないように。",
+  "Keep your tags and pull theirs. No bumps.":"タグを守り、相手のタグを取ろう。ぶつからずに。",
+  "A quick change of direction keeps your tags.":"すばやく向きを変えると、タグを守れます。",
+  "Go for a hip and pull, with no bumps.":"腰をねらって取ろう。ぶつからないように。",
+  "Both Hands":"両手",
+  "Landing":"着地",
+  "Two Hands Keep the Ball Safe":"両手で持てば、ボールは安全",
+  "A Hand Can Get Hurt. Bottom, Then Shoulder.":"手をつくと、けがのもと。おしり、次に肩。",
+  "Bottom, Then Shoulder":"おしり、次に肩",
+  "Place It Towards Your Team":"味方のほうへ置こう",
+  "{0} Ball Back":"ダウンボール{0}回",
+  "{0} Balls Back":"ダウンボール{0}回",
+  "One Hand":"片手",
+  "Hand Out":"手をついた",
+  "Slow Landing":"着地が遅い",
+  "Tap {0} on the gold.":"金色で{0}をタップ。",
+  "Press A or D for the tick: bottom, then shoulder.":"AかDで、チェックの印へ。おしり、次に肩。",
+  "Push the stick for the tick: bottom, then shoulder.":"スティックで、チェックの印へ。おしり、次に肩。",
+  "Press A or D towards your team.":"AかDで、味方のほうへ。",
+  "Push the stick towards your team.":"スティックで、味方のほうへ。",
+  "Both hands on the ball, land safely, and put it back towards your team.":"両手でボールを持ち、安全に着地して、味方のほうへ置こう。",
+  "Both hands, a safe landing, ball back to your team.":"両手で持つ、安全に着地、味方へダウンボール。",
+  "Bottom, then shoulder. Never a hand out.":"おしり、次に肩。手は絶対につかないで。",
+  // practice.js
+  "Keep Your Tags, Pull Theirs":"タグを守って、相手のタグを取ろう",
+  "Catch the Ball":"ボールをキャッチしよう",
+  "Beat the Ball Home":"ボールより先にもどろう",
+  "Beat the Clock":"タイムに挑戦",
+  "Draw Your Defender, Then Pass":"引きつけてからパス",
+  "Run at your defender. Pass when the ring turns gold.":"相手に向かって走ろう。輪が金色になったらパス。",
+  "Five Goal Kicks":"ゴールキック5本",
+  "Aim the arrow with your run controls. Hold Kick and let go in the gold band.":"走る操作で矢印の向きを決めよう。キックを長押しして、金色の帯ではなそう。",
+  "Get Across and Stop the Runner":"回りこんで、ランナーを止めよう",
+  "Get Across and Pull the Tag":"回りこんで、タグを取ろう",
+  "Press Switch, run across and Tackle. Sprint closes the gap.":"切りかえを押して、回りこんでタックル。ダッシュで間をつめよう。",
+  "Press Switch, run across and Pull Tag. Sprint closes the gap.":"切りかえを押して、回りこんでタグを取る。ダッシュで間をつめよう。",
+  "Set, Aim, Tackle, Squeeze":"かまえる、ねらう、タックル、しめる",
+  "Win the Drive":"押し勝とう",
+  "Hands, Landing, Ball Back":"両手、着地、ダウンボール",
+  "Learn Real Tackling With a Club Coach. Not One to Try at Home.":"本物のタックルは、クラブのコーチに習いましょう。家ではまねしないでください。",
+  "Press {0}, run across and {1}. {2} closes the gap.":"{0}を押して、回りこんで{1}。{2}で間をつめよう。",
+  "Run at your defender. {0} when the ring turns gold.":"相手に向かって走ろう。輪が金色になったら{0}。",
+  "You Are the Passer.":"今回はパサーです。",
+  "You Are the Runner.":"今回はランナーです。",
+  "Play##start the game":"スタート",
+  "Back to Skill Games":"スキルゲームへもどる",
+  "Training":"練習",
+  "Well Played":"ナイスプレー",
+  "Have Another Go":"もう一度やろう",
+  "Try again: {0}":"もう一回: {0}",
+  // ui-locker.js
+  "{0} Ball##its colour":"{0}のボール",
+  "{0} Boots##their colour":"{0}のスパイク",
+  "Super Fan Trophy, {0}":"スーパーファントロフィー、{0}",
+  "Locker, a new medal":"ロッカー、新しいメダルあり",
+  "Locker":"ロッカー",
+  "no medal yet":"まだメダルなし",
+  "locked, {0} {1}##a feat, its medal":"ロック中、「{0}」の{1}メダルで解除",
+  "Locked, {0} Gold Medal":"ロック中、金メダル{0}個で解除",
+  "Locked, {0} Gold Medals":"ロック中、金メダル{0}個で解除",
+  "Player 1":"プレーヤー1",
+  "New Legends":"新しいレジェンド",
+  // drill-demo.js
+  "Now Play It":"さあ、やってみよう",
+  "That is how the game goes.":"これがゲームの流れです。",
+  "Even good players miss. One more look.":"うまい選手でもミスはします。もう一度見てみよう。",
+  "Caught on the run. That is all three.":"走りながらキャッチ。これで3種類です。",
+  "That is all three.":"これで3種類です。",
+  "Caught on the run. Moving to the ball scores double.":"走りながらキャッチ。ボールへ動くと、得点が2倍。",
+  "Missed. Even good players miss.":"ミス。うまい選手でもミスはします。",
+  "Watch##look at the thrower":"よく見よう",
+  "Watch the thrower. Three throws are coming.":"投げる人を見よう。3回投げます。",
+  "Two more to come.":"あと2回。",
+  "One more to come.":"あと1回。",
+  "It hops at odd angles. Run to it and catch it on any hop.":"いろいろな方向にはずみます。走っていって、どのバウンドで取ってもOK。",
+  "Up high. Run under it and watch the ball in.":"高いボール。下まで走って、最後までよく見よう。",
+  "Home first. Now the passer.":"先にもどれました。次はパサーです。",
+  "Tap {0} on the gold: a pass to the chest.":"金色で{0}をタップ。胸へのパスになります。",
+  "Hold {0} to go faster.":"{0}を長押しすると、速くなります。",
+  "Press {0} to run round the outside.":"{0}を押して、外側を回ろう。",
+  "Push the stick to run round the outside.":"スティックをたおして、外側を回ろう。",
+  "You beat the runner.":"ランナーに勝ちました。",
+  "Tap {0} on the gold to start.":"金色で{0}をタップして、スタート。",
+  "Tap {0} as the rings meet: a pass to the chest.":"輪が重なったら{0}をタップ。胸へのパスになります。",
+  "Hold {0} on the straight home.":"帰りの直線は{0}を長押し。",
+  "The Flag":"旗",
+  "Run round the flag.":"旗をぐるっと回ろう。",
+  "The Gates":"ゲート",
+  "Press {0} for a clean line through every gate.":"{0}を押して、すべてのゲートをまっすぐ通ろう。",
+  "Push the stick for a clean line through every gate.":"スティックをたおして、すべてのゲートをまっすぐ通ろう。",
+  "Set, head behind them, aim, let go on the gold, squeeze.":"かまえて、頭は相手の後ろ側、ねらって、金色ではなして、しめる。",
+  "Press {0} to get in the runner’s path. Short steps, feet balanced.":"{0}を押して、ランナーの前に入ろう。小またで、足をかまえて。",
+  "Push the stick to get in the runner’s path. Short steps, feet balanced.":"スティックをたおして、ランナーの前に入ろう。小またで、足をかまえて。",
+  "Press A or D for the tick: your head goes behind them.":"AかDで、チェックの印へ。頭は相手の後ろ側に。",
+  "Push the stick for the tick: your head goes behind them.":"スティックで、チェックの印へ。頭は相手の後ろ側に。",
+  "Aim":"ねらう",
+  "Press S to aim at the thighs.":"Sを押して、太ももをねらおう。",
+  "Push the stick down to aim at the thighs.":"スティックを下にたおして、太ももをねらおう。",
+  "Hold and Let Go on the Gold":"長押しして、金色ではなす",
+  "Hold {0}. Let go on the gold.":"{0}を長押し。金色ではなそう。",
+  "Let go. Now the tackle.":"はなすと、タックルします。",
+  "Hold {0} to bring them down.":"{0}を長押しして、たおそう。",
+  "They are down.":"相手がたおれました。",
+  "Over##the kick went over the bar":"成功",
+  "Over the bar.":"バーをこえました。",
+  "Wide##the kick missed to the side":"外れ",
+  "Another one.":"もう1本。",
+  "Line up the arrow with the posts.":"矢印をポストに合わせよう。",
+  "Press {0} to steer the arrow to the posts.":"{0}を押して、矢印をポストへ向けよう。",
+  "Push the stick to steer the arrow to the posts.":"スティックをたおして、矢印をポストへ向けよう。",
+  "Hold {0}. Let go in the gold.":"{0}を長押し。金色ではなそう。",
+  "Watch it fly.":"ボールの行方を見よう。",
+  "Get low into the green. Wait for Set.":"緑の中まで低くなろう。「セット」を待って。",
+  "On Set":"「セット」で",
+  "Tap {0} on Set.":"「セット」で{0}をタップ。",
+  "Tap {0} to pick the defender in front.":"{0}をタップして、前にいる味方を選ぼう。",
+  "Tap {0} to pull the tag.":"{0}をタップして、タグを取ろう。",
+  "Tap {0} once you are close.":"近づいたら{0}をタップ。",
+  "Run##verb":"走る",
+  "Get close, then tap {0}.":"近づいてから{0}をタップ。",
+  "Press {0} to the runner. Hold {1} to catch them.":"{0}を押してランナーへ。{1}を長押しして追いつこう。",
+  "Push the stick to the runner. Hold {0} to catch them.":"スティックをランナーのほうへ。{0}を長押しして追いつこう。",
+  "Keep your tags and pull theirs.":"タグを守って、相手のタグを取ろう。",
+  "Well done.":"よくできました。",
+  "Keep##keep your tags":"守る",
+  "Press {0} to change direction as they go for you.":"相手が来たら、{0}を押して向きを変えよう。",
+  "Push the stick to change direction as they go for you.":"相手が来たら、スティックをたおして向きを変えよう。",
+  "Run at them. Wait for them to go.":"相手に向かって走ろう。動くのを待って。",
+  "They went past. Run for the line.":"相手が通りすぎました。ラインまで走ろう。",
+  "Pull##pull the tag":"取る",
+  "Go for a hip, not the front.":"前からではなく、腰をねらおう。",
+  "Tap {0} to take the tag.":"{0}をタップして、タグを取ろう。",
+  "The ball goes to the runner with the dashed ring.":"ボールは、点線の輪のランナーへ飛びます。",
+  "Score##verb, score a try":"トライする",
+  "Press {0} to run for the try line.":"{0}を押して、トライラインまで走ろう。",
+  "Push the stick to run for the try line.":"スティックをたおして、トライラインまで走ろう。",
+  "Draw##verb, draw a defender in":"引きつける",
+  "Press {0} to run at your defender and draw them in.":"{0}を押して相手に向かって走り、引きつけよう。",
+  "Push the stick to run at your defender and draw them in.":"スティックをたおして相手に向かって走り、引きつけよう。",
+  "Tap {0} when the ring turns gold.":"輪が金色になったら{0}をタップ。",
+  // duel.js
+  "Player 2":"プレーヤー2",
+  "Game {0} of {1}##skills duel":"ゲーム{0} / {1}",
+  "Decider":"決着ゲーム",
+  "Leave Duel":"対決をやめる",
+  "Kids##difficulty":"ミニ",
+  "Easy##difficulty":"ジュニア",
+  "Normal##difficulty":"大人",
+  "Hard##difficulty":"プロ",
+  "Skills Duel":"スキル対決",
+  "One phone, passed between you. One go each at the same version of {0}, at {1}.":"1台のスマホを交代でわたして遊びます。{0}を、同じ内容で1回ずつ。レベルは{1}です。",
+  "One phone, passed between you. The games are drawn at random, and you both play the same version of each, at {0}.":"1台のスマホを交代でわたして遊びます。ゲームはランダムに決まり、2人とも同じ内容で遊びます。レベルは{0}です。",
+  "Start##button":"スタート",
+  "Start Duel":"対決スタート",
+  "{0} Scored {1}":"{0}の結果: {1}",
+  "Pass the Phone to {0}":"{0}にスマホをわたす",
+  "{0}: Tap to Start":"{0}: タップでスタート",
+  "A Tie":"引き分け",
+  "Shared Duel":"対決は引き分け",
+  "{0} Wins":"{0}の勝ち",
+  "Shared##tie":"引き分け",
+  "{0} Won":"{0}の勝ち",
+  "Game##skills duel":"ゲーム",
+  "Winner":"勝者",
+  // profile.js
+  "Mini":"ミニ",
+  "Up to {0}##ages":"{0}歳まで",
+  "Junior":"ジュニア",
+  "{0} to 17##ages":"{0}〜17歳",
+  "Adult":"大人",
+  "18 and Over":"18歳以上",
+  "Male":"男",
+  "Female":"女",
+  "Not Say":"答えない",
+  "Age Group":"年齢グループ",
+  "Gender":"性別",
+  "Difficulty":"難易度",
+  "Your Look":"見た目",
+  "Juniors":"ジュニア",
+  "Adults":"大人",
+  "Professional":"プロ",
+  "Change":"変更",
+  "Change My Team: {0}, {1}":"マイチームを変更: {0}、{1}",
+  "Change Look":"見た目を変更",
+  "Make Your Look":"見た目を作る",
+  // ui-career.js
+  "Back##position":"バックス",
+  "International##season":"代表シーズン",
+  "Season Over":"シーズン終了",
+  "Knocked Out":"敗退",
+  "Knockouts":"決勝トーナメント",
+  "Career, Continue · {0}":"キャリア、つづける · {0}",
+  "Change Club":"クラブを変更",
+  "My Profile":"マイプロフィール",
+  "Skin 1":"肌の色1",
+  "Skin 2":"肌の色2",
+  "Skin 3":"肌の色3",
+  "Skin 4":"肌の色4",
+  "Skin 5":"肌の色5",
+  "Skin 6":"肌の色6",
+  "Black##hair":"黒",
+  "Dark Brown##hair":"こげ茶",
+  "Brown##hair":"茶色",
+  "Light Brown##hair":"明るい茶色",
+  "Blonde##hair":"金髪",
+  "Red##hair":"赤毛",
+  "Overall":"総合",
+  "Trophies":"トロフィー",
+  "Trained":"練習ずみ",
+  "Train##verb":"練習する",
+  "Table##league":"順位表",
+  "Contact Games (U9 and Up)":"コンタクトゲーム（U9以上）",
+  "Transfers":"移籍",
+  "Next##phase":"次は",
+  "Start New Career":"新しいキャリア",
+  "Called Up":"代表に選出！",
+  "{0} finish {1}":"{0}は{1}",
+  "Place##table":"順位",
+  "Stay":"残る",
+  "Tap Again to Start New Career":"もう一度タップで新しく開始",
+  // career-life.js
+  "Energy":"体力",
+  "Morale":"やる気",
+  "Team Spirit":"チームワーク",
+  "Training or Pizza Night?":"練習か、ピザか？",
+  "Extra Training":"追加練習",
+  "Team Pizza Night":"チームでピザ",
+  "Kick With the Captain?":"キャプテンとキック練習？",
+  "Kicking Practice":"キック練習",
+  "Rest":"休む",
+  "Videos or Video Games?":"試合の動画か、ゲームか？",
+  "Match Videos":"試合の動画",
+  "Video Games":"テレビゲーム",
+  "Early Night or Film Night?":"早寝か、映画か？",
+  "Early Night":"早く寝る",
+  "Team Film Night":"チームで映画",
+  "Beach Day or Tackling?":"海か、タックル練習か？",
+  "Team Beach Day":"チームで海へ",
+  "Tackle Drills":"タックル練習",
+  "Lie In or Touch Rugby?":"朝寝坊か、タッチラグビーか？",
+  "Lie In":"朝寝坊",
+  "Touch Rugby":"タッチラグビー",
+  "Party or Practice?":"パーティーか、練習か？",
+  "Birthday Party":"誕生日会",
+  "Goal Kicking":"ゴールキック",
+  "Rest or Gym?":"休むか、ジムか？",
+  "Rest Day":"休養日",
+  "Gym Session":"ジムで筋トレ",
+  "Help Coach the Minis?":"ミニの子たちを教える？",
+  "Help Coach":"コーチを手伝う",
+  "Physio or Bike Ride?":"体のケアか、自転車か？",
+  "Physio Session":"体のケア",
+  "Bike Ride":"サイクリング",
+  "Autographs or Sprints?":"サインか、ダッシュ練習か？",
+  "Sign Autographs":"サイン会",
+  "Extra Sprints":"ダッシュ練習",
+  "Swim or Long Run?":"水泳か、長距離走か？",
+  "Team Swim":"チームで水泳",
+  "Long Run":"長距離走",
+  // index.html
+  "Rugby pitch":"ラグビー場",
+  "ENG":"ENG",
+  "FRA":"FRA",
+  "Star: Your Player.":"星: 自分の選手",
+  "Ring: Who You Control.":"輪: 操作中の選手",
+  "Hints Off":"ヒントをオフ",
+  "Turn Your Phone Sideways":"スマホを横向きにしてね",
+  "L":"L",
+  "K":"K",
+  "J":"J",
+  "Try Line":"Try Line",
+  "Line":"Line",
+  "Offline Ready":"オフラインOK",
+  "Install Game":"インストール",
+  "Updating":"更新中",
+  "Your Games":"自分の試合",
+  "Last Five Results":"最近5試合の結果",
+  "Menu":"メニュー",
+  "Team":"チーム",
+  "Game":"ゲーム",
+  "How to Play":"遊び方",
+  "For Grown-Ups":"保護者の方へ",
+  "These are games first. Each one rewards a real habit, so children pick it up by playing. A short line after each run says what worked.":"どれも、まずゲームとして楽しめます。1つひとつが本物のよい習慣につながるので、子どもは遊びながら身につけられます。1回終わるごとに、うまくいった点を短くお伝えします。",
+  "Tag Chase:":"タグおにごっこ:",
+  "changing direction to get away, and pulling a tag off a hip with no contact. The youngest age groups play tag rugby.":"向きを変えて相手をかわすこと、ぶつからずに腰のタグを取ること。いちばん小さい年齢グループは、タグラグビーをします。",
+  "Bouncy Egg:":"はずむたまご:",
+  "going to meet the ball, with eyes on it until it arrives.":"ボールを取りにいき、手元に来るまで目を離さないこと。",
+  "Pass Around the Circle:":"ぐるぐるパス:",
+  "passes that finish at chest height, where they are easiest to catch.":"いちばん取りやすい、胸の高さに届くパス。",
+  "Cones:":"コーンラン:",
+  "footwork and clean changes of direction.":"足さばきと、むだのない方向転換。",
+  "Create a Gap:":"ギャップ作り:",
+  "running at a defender, then passing at the right moment, with more players a side as the rounds go on.":"相手に向かって走り、よいタイミングでパスすること。ラウンドが進むと、人数が増えます。",
+  "Kicking:":"キック:",
+  "aiming first, then a controlled strike.":"先にねらいを定め、それから落ち着いてけること。",
+  "Defend a Breakaway:":"独走を止めろ:",
+  "getting across to help when a team-mate is beaten, and reading a support runner. At the Kids level, on Minis and for a Mini it ends with a tag, not a tackle.":"味方が抜かれたときに回りこんで助けること、サポートの選手の動きを読むこと。難易度がミニのとき、ミニのチームのとき、年齢グループがミニのときは、タックルではなくタグで終わります。",
+  "Tackling:":"タックル:",
+  "head behind the ball carrier, eyes up, aiming low at the legs and well below the chest, arms round and legs driving.":"頭はボールを持った選手の後ろ側に入れ、目線を上げること。胸よりずっと低く、足をねらうこと。腕を回し、足で前へ押しこむこと。",
+  "Driving:":"スクラム押し:",
+  "a low, strong body shape with the hips lower than the shoulders, and timing the push.":"腰を肩より低くした、低く強い姿勢と、押すタイミング。",
+  "Ball Back:":"ダウンボール:",
+  "a safe two-handed hold, falling without an arm out to stop the fall, and getting the ball back to the team.":"両手でしっかり持つこと、手をつかずにたおれること、ボールを味方に出すこと。",
+  "Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play. Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"コンタクトはU9から始まり、U9ではタックルだけです。U9にはスクラムがなく、タックルされたらボールをパスします。そのため「スクラム押し」と、「ダウンボール」でボールを置く動きは、U9の内容より先に進んだものです。本物のコンタクトスキルを身につけるには、クラブのコーチによる、計画的で大人が見守る練習が必要です。難易度がミニのときと、ミニのチームのときは、コンタクトゲームは表示されません。年齢グループがミニの場合、ミニのチームをやめる前に確認が出ます。ゲームは、レベルとチームを決めるために、年齢グループ（ミニ、ジュニア、大人）と性別をたずねます。どちらも答えずに進めます。答えはこの端末に保存されます。ミニを選ぶと、難易度もチームもミニになります。ミニでは、どの難易度でもコンタクトゲームは表示されず、「スクラム押し」は年齢グループが大人のときだけ遊べます。",
+  "Head knocks:":"頭を打ったとき:",
+  "if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.":"脳しんとうの疑いがあるときは、すぐにプレーをやめ、1日以内に医師の診察を受けるか、地域の医療機関に連絡してください。少なくとも24時間はスポーツをせず、少なくとも21日間は試合に出ないでください。その間は、段階的に復帰します。",
+  "Coaching Tips Written Independently, in Line With Rugby Governing Body Guidance. Not Endorsed by Any Rugby Body. Not a Substitute for a Qualified Coach.":"コーチングのヒントは、ラグビー統括団体の指針に沿って、独自に書いたものです。どのラグビー団体の公認も受けていません。資格を持つコーチの代わりになるものではありません。",
+  "Sound":"サウンド",
+  "On":"オン",
+  "Off":"オフ",
+  "Match Help":"試合中ヒント",
+  "Control hints and coach tips":"操作のヒントとコーチの助言",
+  "Language":"言語",
+  "English":"英語",
+  "Half Length":"前後半の長さ",
+  "2 Min":"2分",
+  "4 Min":"4分",
+  "6 Min":"6分",
+  "Camera":"カメラ",
+  "Top":"真上",
+  "Low":"低め",
+  "Mid":"ふつう",
+  "High":"高め",
+  "Version 1.11":"バージョン 1.11",
+  "Back":"もどる",
+  "Filter":"しぼりこみ",
+  "Men, Women or Minis":"男子、女子、ミニ",
+  "V":"対",
+  "Close":"閉じる",
+  "Choose a Level":"レベルを選ぶ",
+  "Change Level":"レベルを変更",
+  "Name":"名前",
+  "Short Name":"略称",
+  "Squad":"メンバー",
+  "Name Your Squad":"名前をつける",
+  "Design":"デザイン",
+  "Shirt":"ジャージ",
+  "Trim":"差し色",
+  "Third Colour":"3色目",
+  "Abilities":"能力",
+  "Save Team":"チームを保存",
+  "Keep This Level":"このレベルのまま",
+  "Names stay on this device.":"名前はこの端末にだけ保存されます。",
+  "Shirts":"ジャージ",
+  "No. 1 · Forward":"背番号1 · フォワード",
+  "Surname":"名字",
+  "Nickname":"ニックネーム",
+  "Optional":"任意",
+  "Paste a Pitchero or tournament link there.":"アプリに、Pitcheroか大会のリンクをはりつけてください。",
+  "https://":"https://",
+  "Paste":"はりつけ",
+  "Lower Level":"レベルを下げる",
+  "Higher Level":"レベルを上げる",
+  "Make This My Team":"マイチームにする",
+  "Round 1 of 5":"第1節（全5節）",
+  "W##won":"勝",
+  "D##drawn":"分",
+  "L##lost":"負",
+  "PD":"差",
+  "BP":"BP",
+  "Play a Quick Match":"クイック対戦で遊ぶ",
+  "Your Player":"自分の選手",
+  "Play as":"操作する選手",
+  "Whole Team":"チーム全員",
+  "My Player":"自分だけ",
+  "First Name":"名前",
+  "Shirt Number":"背番号",
+  "Start Career":"キャリア開始",
+  "Build":"体格",
+  "Small":"小さめ",
+  "Medium":"ふつう",
+  "Big":"大きめ",
+  "Body":"体型",
+  "Skin":"肌の色",
+  "Hair Colour":"髪の色",
+  "Hair Style":"髪型",
+  "Short":"ショート",
+  "Shaved":"丸刈り",
+  "Big Hair":"ふんわり",
+  "Scrum Cap":"ヘッドキャップ",
+  "Headband":"ヘアバンド",
+  "Bun":"おだんご",
+  "Ponytail":"ポニーテール",
+  "Plait":"三つ編み",
+  "Long Plait":"長い三つ編み",
+  "Bunches":"ツインテール",
+  "High Ponytail":"高めのポニーテール",
+  "Long Bob":"ロングボブ",
+  "Pick a Game":"ゲームを選ぶ",
+  "Drag":"ドラッグ",
+  "Pull Back":"手前に引く",
+  "Tap":"タップ",
+  "Chip":"チップキック",
+  "Hold":"長押し",
+  "Players":"プレーヤー",
+  "Use Keyboard":"キーボードを使う",
+  "Controller · Press Any Button":"コントローラー · 好きなボタンを押そう",
+  "Swap Players":"プレーヤーを入れかえ",
+  "34m to the Posts":"ポストまで34m",
+  "Kick at Goal":"ゴールをねらう",
+  "Lineout Upfield":"前方でラインアウト",
+  "Play On Now":"すぐにプレー再開",
+  "Tries 0 – 0":"トライ 0 – 0",
+  "Change Teams":"チームを変更",
+  "Paused":"一時停止中",
+  "England 0 – 0 France":"イングランド 0 – 0 フランス",
+  "Resume":"つづける",
+  "Player 2 Hints":"プレーヤー2のヒント",
+  "The Camera Changes After This Close-Up":"カメラは、このアップのあとに切りかわります",
+  "Privacy":"プライバシー",
+  "Support":"サポート",
+  "Reset Minis Level":"ミニのレベルをリセット",
+  "Move Up to Juniors":"ジュニアに上がる",
+  "Restore Purchases":"購入を復元",
+  "Locked":"ロック中",
+  "Ask a Grown-Up":"おうちの人に聞いてね",
+  "What is seventeen times six?":"十七かける六は？",
+  "Delete":"削除",
+  "Cancel":"キャンセル",
+  "1 Player":"1人プレー",
+  "Leave Minis?":"ミニをやめる？",
+  "Minis is tag rugby, with no tackles or contact games.":"ミニはタグラグビーです。タックルも、コンタクトゲームもありません。",
+  "Keep Minis":"ミニのまま",
+  "Make Your Club My Team?":"自分のクラブをマイチームにする？",
+  "Keep":"そのまま",
+  "Supporters' Wall":"サポーターズウォール",
+  "Are you 18 or over?":"18歳以上ですか？",
+  "Yes, I'm 18 or Over":"はい、18歳以上です",
+  "How Your Name Appears":"表示する名前",
+  "First Name and Town or Initial":"名前と、町の名前かイニシャル",
+  "Games##skills duel":"ゲーム数",
+  "Best of 3":"3本勝負",
+  "Best of 5":"5本勝負",
+  "Tap to Start":"タップでスタート",
+  "Medals":"メダル",
+  "Ball":"ボール",
+  "Boots":"スパイク",
+  "Watch How":"お手本を見る",
+  "Next Game":"次のゲーム",
+  // app/scripts/standalone.mjs
+  "England League 1":"イングランド1部リーグ",
+  "League 1":"1部リーグ",
+  "England League 2":"イングランド2部リーグ",
+  "League 2":"2部リーグ",
+  "France League":"フランスリーグ",
+  "Celtic and Italian League":"ケルト・イタリアリーグ",
+  "South Africa League 2":"南アフリカ2部リーグ",
+  "Pacific League":"太平洋リーグ",
+  "Counties 1 Lancashire & Cheshire":"カウンティ1部（Lancashire・Cheshire）",
+  "South Africa League 1":"南アフリカ1部リーグ",
+  "TryLine Game Ratings":"TryLineゲーム評価",
+  // data.js nations
+  "Ireland":"アイルランド",
+  "Italy":"イタリア",
+  "Wales":"ウェールズ",
+  "Argentina":"アルゼンチン",
+  "Fiji":"フィジー",
+  "Canada":"カナダ",
+  "USA":"アメリカ",
+};
+'use strict';
 let practice = null;
 /* The game's own version, small at the foot of Settings and on window.__tryline (the owner, 2026-11-11: "bump GAME_VERSION to 1.2", on
    top of main's 1.1 from PR #17, which showed it after the home's tagline; the tidied home has no tagline, so Settings is its one place).
@@ -203,20 +6009,20 @@ const localKey = k => (LOCAL.on && k === 'cty' ? 'sur' : k);   // a saved Counti
 /* The team screen: International | National | Local, then a list. Every list offers at least six sides, since a championship is
    your side and five from the list on screen. settings.pool holds a list's key; 'my' is My League (src/import.js), under Local while
    a league is saved. Keys never change: the save keeps them. */
-const TEAM_TIERS = ['International', 'National', 'Local'];
+const TEAM_TIERS = [K_('International'), K_('National'), K_('Local')];
 const TEAM_LISTS = [
-  { key:'int', tier:0, name:'International',    teams:NATIONS },   // every nation, for the codes and the saves; the screen shows the category's twelve (natList)
-  { key:'eng', tier:1, name:'England',          teams:ENGLAND },
-  { key:'en2', tier:1, name:'England 2',        teams:ENGLAND_TWO },   // PR #14's second tier
-  { key:'fra', tier:1, name:'France',           teams:FRANCE },
+  { key:'int', tier:0, name:K_('International'),    teams:NATIONS },   // every nation, for the codes and the saves; the screen shows the category's twelve (natList)
+  { key:'eng', tier:1, name:K_('England'),          teams:ENGLAND },
+  { key:'en2', tier:1, name:K_('England 2'),        teams:ENGLAND_TWO },   // PR #14's second tier
+  { key:'fra', tier:1, name:K_('France'),           teams:FRANCE },
   { key:'cel', tier:1, name:'United Rugby Championship', teams:CELTIC },   // the real name (the owner, 9 Nov: generic enough); its key stays 'cel', as saves, the European Cup and settings.pool hold it
-  { key:'sco', tier:1, name:'Scotland',         teams:SCOTLAND },
-  { key:'rsa', tier:1, name:'South Africa',     teams:SOUTH_AFRICA },
-  { key:'aus', tier:1, name:'Australia',        teams:AUSTRALIA },
-  { key:'nzl', tier:1, name:'New Zealand',      teams:NEW_ZEALAND },
-  { key:'jpn', tier:1, name:'Japan',            teams:JAPAN },
+  { key:'sco', tier:1, name:K_('Scotland'),         teams:SCOTLAND },
+  { key:'rsa', tier:1, name:K_('South Africa'),     teams:SOUTH_AFRICA },
+  { key:'aus', tier:1, name:K_('Australia'),        teams:AUSTRALIA },
+  { key:'nzl', tier:1, name:K_('New Zealand'),      teams:NEW_ZEALAND },
+  { key:'jpn', tier:1, name:K_('Japan'),            teams:JAPAN },
   { key:'sur', tier:2, name:'Surrey',           teams:LOCAL_SURREY },   // CLUBS; with LOCAL on, every Surrey club
-  { key:'cty', tier:2, name:'Counties',         teams:COUNTIES },      // PR #14's foot of the game; Guildfordians is Surrey's own object
+  { key:'cty', tier:2, name:K_('Counties'),         teams:COUNTIES },      // PR #14's foot of the game; Guildfordians is Surrey's own object
 ];
 const LOCAL_VIEW = {};                    // a club shown under another county than the first list it is on: Aldershot, on Surrey's, under Hampshire
 if (LOCAL.on) { const s = TEAM_LISTS.find(l => l.key === 'sur'); s.county = 'Surrey'; TEAM_LISTS.find(l => l.key === 'cty').hide = true; }
@@ -251,13 +6057,13 @@ const LIST_HOME = { eng:'ENG', en2:'ENG', fra:'FRA', sco:'SCO', rsa:'RSA', aus:'
 const URC_HOME = { DUB:'IRE', LIM:'IRE', BEL:'IRE', GAL:'IRE', EDI:'SCO', GLA:'SCO', CDF:'WAL', SWA:'WAL', LLA:'WAL', NPT:'WAL', TRE:'ITA', PRM:'ITA' };
 const LIST_LOCAL = ['sur', 'cty'];
 for (const l of TEAM_LISTS) if (l.county && !LIST_LOCAL.includes(l.key)) { LIST_HOME[l.key] = 'ENG'; LIST_LOCAL.push(l.key); }   // LOCAL: each county, England's
-const LEAGUE_SHORT = { 'English Premiership':'Premiership', 'English Championship':'Championship', 'Top 14':'Top 14', 'United Rugby Championship':'URC', 'Currie Cup':'Currie Cup', 'Super Rugby Pacific':'Super Rugby' };
-const LIST_GROUP = { sco:'Premiership', nzl:'Provinces' };   // sides with no league line: Scotland's are the Scottish Premiership, New Zealand's the provinces
+const LEAGUE_SHORT = { 'English Premiership':K_('Premiership'), 'English Championship':K_('Championship'), 'Top 14':'Top 14', 'United Rugby Championship':'URC', 'Currie Cup':'Currie Cup', 'Super Rugby Pacific':'Super Rugby' };
+const LIST_GROUP = { sco:K_('Premiership'), nzl:K_('Provinces') };   // sides with no league line: Scotland's are the Scottish Premiership, New Zealand's the provinces
 const DEFAULT_TEAM = CLUBS[0];           // Farnham, as a fixture only since 1.10 (the drills' side, 2 Players' placeholder, an old save's My Team: myClubTeam): no new game starts on it
 /* Men | Women | Minis on the team screen, for the match or championship being set up; Men | Women in Career. Only the name and the
    team's cat change ('England Women', 'Farnham Minis'): ratings, kit, code and the engine are the same. A women's or minis side
    carries cat ('women' | 'minis') into newMatch and the saves, for the drawing; a team without one is men's (catOf). */
-const TEAM_CATS = [{ id:'men', name:'Men', tag:'' }, { id:'women', name:'Women', tag:' Women' }, { id:'minis', name:'Minis', tag:' Minis' }];
+const TEAM_CATS = [{ id:'men', name:K_('Men'), tag:'' }, { id:'women', name:K_('Women'), tag:' Women' }, { id:'minis', name:K_('Minis'), tag:' Minis' }];
 const catOf = t => (t && TEAM_CATS.some(c => c.id === t.cat) ? t.cat : 'men');
 function catSide(t, cat) {               // Men: the team itself, as before. Otherwise a copy named for it; a name already ending in its word keeps it (Farnham Minis)
   const c = TEAM_CATS.find(x => x.id === cat);
@@ -289,7 +6095,7 @@ function catTeam(t, cat) { return isNation(t) ? natList(cat).find(n => n.id === 
    in it, never by position, so the Triple Crown is there to win on every list. */
 function natGroup(id, cat) { const six = SIX_NATIONS.includes(id); return natList(cat).filter(t => SIX_NATIONS.includes(t.id) === six); }
 /* The name a list shows: the side's own, without its category's word, as the club cards show it (England Women is England). */
-const listName = t => { const c = TEAM_CATS.find(x => x.id === t.cat), n = String(t.name); return c && c.tag && n.endsWith(c.tag) ? n.slice(0, -c.tag.length) : n; };
+const listName = t => { const c = TEAM_CATS.find(x => x.id === t.cat), n = String(t.name), b = c && c.tag && n.endsWith(c.tag) ? n.slice(0, -c.tag.length) : n; return t.legend ? b.replace(t.nation, () => T_(t.nation)) : isNation(t) || (t.id === 'HNS' && !t.custom) ? T_(b) : b; };
 /* Who plays on a side, for the drawing (looks.js, and the Blender players in render-art.js): 0 men's, 1 women's, 'mixed'. Men | Women |
    Minis is the one control: a Women side is women's and a Minis side mixed; anything else is men's. Every match is one category (catTeam),
    so sidesMeet only guards a damaged call. MIXED_THROUGH is the one lever, the oldest age group that plays mixed. The game follows England:
@@ -299,7 +6105,7 @@ const MIXED_THROUGH = 11;
 const teamSide = t => (t && (t.g === 1 || t.g === 'mixed') ? t.g : catOf(t) === 'women' ? 1 : catOf(t) === 'minis' ? 'mixed' : 0);   // a g of its own wins (PR #14's field: no team in the merged game carries one yet, a squad entry's look may)
 const sidesMeet = (a, b) => { const x = teamSide(a), y = teamSide(b); return x === y || x === 'mixed' || y === 'mixed'; };
 const allNations = () => NATIONS;
-const ABILITIES = [['pace', 'Pace'], ['power', 'Power'], ['handling', 'Handling'], ['kicking', 'Kicking'], ['stamina', 'Stamina']];
+const ABILITIES = [['pace', K_('Pace')], ['power', K_('Power')], ['handling', K_('Handling')], ['kicking', K_('Kicking')], ['stamina', K_('Stamina')]];
 const BUDGET = 12;                        // a team with no level, saved before levels: it starts at 1 in each ability with this many points to spend, any team the four-ability builder allowed (10 points) plus Stamina 3. A team with a level spends its level's budget (TEAM_LEVELS, src/ratings.js)
 /* Stamina came after the other four. A team without it (a save from before it, an import, a test's side) reads as 3, the middle:
    its Sprint and On Fire last as long as they always have. Not rounded here, so a side handed in with a fractional Stamina plays as
@@ -308,8 +6114,8 @@ const staminaOf = t => { const v = t ? t.stamina : null; return typeof v === 'nu
 const abilityOf = (t, k) => (k === 'stamina' ? staminaOf(t) : +t[k] || 0);   // a team's ability as the cards, the ratings and the saves read it
 const MAX_CUSTOM = 4;
 const KIT_COLOURS = [
-  ['White', '#f2efe6'], ['Black', '#1c1c1c'], ['Navy', '#1b2747'], ['Royal Blue', '#2050b0'], ['Sky Blue', '#6fb7e6'], ['Red', '#c8102e'],
-  ['Maroon', '#7a1f2b'], ['Green', '#109a52'], ['Bottle Green', '#0f5a32'], ['Gold', '#f2b01e'], ['Orange', '#e8731c'], ['Purple', '#5b2d8e'],
+  [K_('White'), '#f2efe6'], [K_('Black'), '#1c1c1c'], [K_('Navy'), '#1b2747'], [K_('Royal Blue'), '#2050b0'], [K_('Sky Blue'), '#6fb7e6'], [K_('Red'), '#c8102e'],
+  [K_('Maroon'), '#7a1f2b'], [K_('Green'), '#109a52'], [K_('Bottle Green'), '#0f5a32'], [K_('Gold'), '#f2b01e'], [K_('Orange'), '#e8731c'], [K_('Purple'), '#5b2d8e'],
 ];
 const DIFF = [
   { scrumCpu:0.60, lineSigma:0.19, lineContest:0.55, cpuSpeed:0.97, cpuTackle:0.56, myTackle:0.58, cpuIntercept:0.10, turnover:-0.03 },
@@ -361,16 +6167,16 @@ const HALF_SECONDS = [120, 240, 360];
 const RESTARTS_NORMAL = {
   halfStart:      { kind:'kickoff', playOn:true },
   afterScore:     { kind:'kickoff' },
-  knockOn:        { kind:'scrum',   label:'Knock-On' },
-  heldInGoal:     { kind:'scrum',   label:'Held in Goal' },
-  maulHeldUp:     { kind:'scrum',   label:'Held Up' },
-  deadBallCarried:{ kind:'scrum',   label:'Dead Ball' },
-  touchCarried:   { kind:'lineout', label:'Into Touch' },
-  touchKick:      { kind:'lineout', label:'Into Touch' },
-  outOnFull:      { kind:'lineout', label:'Out on the Full' },
-  touchLoose:     { kind:'lineout', label:'Into Touch' },
-  fiftyTwentyTwo: { kind:'lineout', label:'50:22' },
-  penaltyTouch:   { kind:'lineout', label:'Kick to Touch', playOn:true },
+  knockOn:        { kind:'scrum',   label:K_('Knock-On') },
+  heldInGoal:     { kind:'scrum',   label:K_('Held in Goal') },
+  maulHeldUp:     { kind:'scrum',   label:K_('Held Up') },
+  deadBallCarried:{ kind:'scrum',   label:K_('Dead Ball') },
+  touchCarried:   { kind:'lineout', label:K_('Into Touch') },
+  touchKick:      { kind:'lineout', label:K_('Into Touch') },
+  outOnFull:      { kind:'lineout', label:K_('Out on the Full') },
+  touchLoose:     { kind:'lineout', label:K_('Into Touch') },
+  fiftyTwentyTwo: { kind:'lineout', label:K_('50:22') },
+  penaltyTouch:   { kind:'lineout', label:K_('Kick to Touch'), playOn:true },
   groundedInGoal: { kind:'dropOut' },
   deadBallLoose:  { kind:'dropOut' },
   goalMissed:     { kind:'dropOut' },
@@ -1097,7 +6903,7 @@ function localCounties() {
    (render-art.js, painted per pixel when a picture is baked), the code-drawn men (fig side on, figFB front or back on: kitPaintBox) and
    the tests. The shirt icons draw the same designs in CSS (kitCss). Nothing here draws a random number. */
 const KIT_DESIGNS = ['plain', 'hoops', 'halves', 'quarters', 'stripes', 'sash', 'band'];
-const KIT_DESIGN_NAMES = { plain:'Plain', hoops:'Hoops', halves:'Halves', quarters:'Quarters', stripes:'Stripes', sash:'Sash', band:'Chest Band' };
+const KIT_DESIGN_NAMES = { plain:K_('Plain##shirt design'), hoops:K_('Hoops##shirt design'), halves:K_('Halves##shirt design'), quarters:K_('Quarters##shirt design'), stripes:K_('Stripes##shirt design'), sash:K_('Sash'), band:K_('Chest Band') };
 const KIT_ASYM = { halves:true, quarters:true, sash:true };   // differ left to right: a mirrored picture must be baked mirrored
 const KIT_HEX = /^#[0-9a-f]{6}$/i;
 const kitHex = v => typeof v === 'string' && KIT_HEX.test(v);   // a string only: a hand-edited save's array or object passes the test once made a string, and then throws
@@ -1220,7 +7026,7 @@ const sumOfOverall = ov => { const n = ABILITIES.length; return n + Math.round((
    Whole numbers between those (a career player's rating can be any) take the stars of the value below. */
 function starsOfOverall(ov) { return ov >= 90 ? 5 : ov >= 75 ? 4.5 : ov >= 70 ? 4 : ov >= 61 ? 3.5 : ov >= 55 ? 3 : ov >= 49 ? 2.5 : ov >= 43 ? 2 : 1; }
 const starsOf = t => starsOfOverall(overallOf(t));
-const starsWords = n => n + (n === 1 ? ' Star' : ' Stars');   // the text alternative, and the words on a level
+const starsWords = n => TN_(n, '{0} Star', '{0} Stars');   // the text alternative, and the words on a level
 /* A team you make or import is set at a level, which gives it a fixed amount of ability: the one table of level, overall and stars. budget: the points to spend above 1 in each ability.
    Each level is the best built-in side of that league on the clubs' ladder (CLUB_RATED), so a level means what a built-in side of it means:
    Counties 5 43 and Counties 3 46 (every side of each), Counties 1 52 (Cobham, Weybridge), Regional 2 55 (Ironsides), Regional 1 61 (Farnham),
@@ -1234,8 +7040,8 @@ const starsWords = n => n + (n === 1 ? ' Star' : ' Stars');   // the text altern
    Counties 5's own sides are spread 42 to 40 by their table since 1.9.3 (PART_SUM, below) by part points, which a level cannot spend,
    so the level stays 40, its foot, not its best: a made or imported Counties 5 team is as it was. */
 const LOCAL_RERATE = LOCAL.on && LOCAL.rerate;   // LOCAL='{"rerate":false}' (tools/harness.mjs): 8089294's ratings, the proof behind the rerating's re-pins
-const TEAM_LEVELS = [...(LOCAL_RERATE ? [['c5', 'Counties 5', 40], ['c3', 'Counties 3', 43], ['c1', 'Counties 1', 49], ['r2', 'Regional 2', 52], ['r1', 'Regional 1', 58]]
-  : [['c5', 'Counties 5', 43], ['c3', 'Counties 3', 46], ['c1', 'Counties 1', 52], ['r2', 'Regional 2', 55], ['r1', 'Regional 1', 61]]), ['nat', 'Championship', 64], ['top', 'Top Flight', 72], ['champ', 'National Champions', 75]]
+const TEAM_LEVELS = [...(LOCAL_RERATE ? [['c5', K_('Counties 5'), 40], ['c3', K_('Counties 3'), 43], ['c1', K_('Counties 1'), 49], ['r2', K_('Regional 2'), 52], ['r1', K_('Regional 1'), 58]]
+  : [['c5', K_('Counties 5'), 43], ['c3', K_('Counties 3'), 46], ['c1', K_('Counties 1'), 52], ['r2', K_('Regional 2'), 55], ['r1', K_('Regional 1'), 61]]), ['nat', K_('Championship'), 64], ['top', K_('Top Flight'), 72], ['champ', K_('National Champions'), 75]]
   .map(([id, name, overall]) => ({ id, name, overall, stars:starsOfOverall(overall), budget:sumOfOverall(overall) - ABILITIES.length }));
 const LEVEL_WAS = { euro:'champ' };   // a level that has gone, as a save may still hold it
 const levelById = id => TEAM_LEVELS.find(l => l.id === id) || TEAM_LEVELS.find(l => l.id === LEVEL_WAS[id]) || null;
@@ -1358,9 +7164,9 @@ function ratingsSync() {                           // on the way to a pick, neve
   ratingsNow = ratingsWaiting; ratingsWaiting = null;   // held, not yet applied: the nations here are main's official tables (natList, data.js), and a fetched table reaches them once the teams builder wires it (README, integration list)
   return true;
 }
-const RATINGS_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const ratingsDate = d => { const [y, m, day] = d.split('-'); return +day + ' ' + RATINGS_MONTHS[+m - 1] + ' ' + y; };
-const ratingsLine = () => 'Ratings from World Rankings and Recent Results · Updated ' + ratingsDate(ratingsNow.date);
+const RATINGS_MONTHS = [K_('Jan'), K_('Feb'), K_('Mar##month'), K_('Apr'), K_('May##month'), K_('Jun'), K_('Jul'), K_('Aug'), K_('Sep'), K_('Oct'), K_('Nov'), K_('Dec')];
+const ratingsDate = d => { const [y, m, day] = d.split('-'); return T_('{0} {1} {2}##day, month, year', +day, T_(RATINGS_MONTHS[+m - 1]), y); };
+const ratingsLine = () => T_('Ratings from World Rankings and Recent Results') + ' · ' + T_('Updated {0}', ratingsDate(ratingsNow.date));
 async function ratingsFetch(get) {                 // resolves true when a good file is waiting; never throws, never retries
   try {
     const res = await get('ratings.json', { cache:'no-cache', credentials:'same-origin' });
@@ -1420,8 +7226,8 @@ function londonDate(ms) {
 }
 const realClock = () => { const n = RESULTS.now; return typeof n === 'string' && n ? Date.parse(realIso(n) ? n + 'T12:00:00Z' : n) : Date.now(); };   // the tools' fixed clock, or the device's
 const realToday = () => londonDate(realClock());
-const REAL_DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], REAL_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const realDay = s => { const d = new Date(s + 'T12:00:00Z'); return REAL_DAY[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + REAL_MON[d.getUTCMonth()]; };   // Sat 14 Nov
+const REAL_DAY = [K_('Sun##weekday'), K_('Mon'), K_('Tue'), K_('Wed'), K_('Thu'), K_('Fri'), K_('Sat##weekday')], REAL_MON = [K_('Jan'), K_('Feb'), K_('Mar##month'), K_('Apr'), K_('May##month'), K_('Jun'), K_('Jul'), K_('Aug'), K_('Sep'), K_('Oct'), K_('Nov'), K_('Dec')];
+const realDay = s => { const d = new Date(s + 'T12:00:00Z'); return T_('{0} {1} {2}##weekday, day, month', T_(REAL_DAY[d.getUTCDay()]), d.getUTCDate(), T_(REAL_MON[d.getUTCMonth()])); };   // Sat 14 Nov
 
 /* ---------- results.json: checked strictly ---------- */
 const realClubIds = () => new Set(ALL_TEAMS.filter(t => !NATIONS.some(n => n.id === t.id) && !t.legend).map(t => t.id));
@@ -1541,16 +7347,16 @@ function realSide(t) {
   return { ...t, ...out, real:d, realBase:base };
 }
 const realBase = t => (t && t.realBase ? { ...t, ...t.realBase } : t);
-const realForm = d => 'Form ' + (d > 0 ? '+' + d : '−' + -d);   // Form +1.5, Form +1, Form −1 (a minus sign)
-const realFormSaid = d => 'Form ' + (d > 0 ? 'plus ' : 'minus ') + Math.abs(d);   // read out
-const REAL_WORD = { W:'Won', D:'Drew', L:'Lost' };
-const realScore = e => (e.wo ? '(Walkover)' : e.f + '-' + e.a);
+const realForm = d => T_('Form {0}##recent results', d > 0 ? '+' + langNum(d) : '−' + langNum(Math.abs(d)));   // Form +1.5, Form +1, Form −1 (a minus sign)
+const realFormSaid = d => (d > 0 ? T_('Form plus {0}##recent results', langNum(Math.abs(d))) : T_('Form minus {0}##recent results', langNum(Math.abs(d))));   // read out
+const REAL_WORD = { W:K_('Won'), D:K_('Drew'), L:K_('Lost') };
+const realScore = e => (e.wo ? T_('(Walkover)') : e.f + '-' + e.a);
 /* The opponent by the game's own name where it holds the side (v London West), else as the source names it. */
 function realOpp(e) {
   const t = e.opp ? ALL_TEAMS.find(x => x.id === e.opp) || NATIONS.find(x => x.id === e.opp) : null;
   return t ? listName(t) : e.oppName;
 }
-const realLine = e => REAL_WORD[e.res] + ' ' + realScore(e) + ' v ' + realOpp(e);   // Won 38-34 v Old Alleynians
+const realLine = e => (e.res === 'W' ? T_('Won {0} v {1}', realScore(e), realOpp(e)) : e.res === 'D' ? T_('Drew {0} v {1}', realScore(e), realOpp(e)) : T_('Lost {0} v {1}', realScore(e), realOpp(e)));   // Won 38-34 v Old Alleynians
 
 /* ---------- fetching ---------- */
 /* On the way to a pick, never during one: a waiting file is used from here. True when the table changed. */
@@ -1606,8 +7412,8 @@ if (RESULTS.on && RESULTS.table) realNow = resultsClean(RESULTS.table, realClock
      repeated, and digits and symbols typed for letters are read as those letters, so a disguise is caught.
    ========================================================= */
 const SQUAD_SIZE = 7, SQUAD_SURNAME = 12, SQUAD_NICK = 10;
-const SQUAD_ROLES = ['Forward', 'Forward', 'Forward', 'Scrum-Half', 'Fly-Half', 'Centre', 'Wing'];   // shirts 1 to 7 (traits.js)
-const NAME_SAY = "Let's try a different name.";
+const SQUAD_ROLES = [K_('Forward'), K_('Forward'), K_('Forward'), K_('Scrum-Half'), K_('Fly-Half'), K_('Centre##position'), K_('Wing##position')];   // shirts 1 to 7 (traits.js)
+const NAME_SAY = K_("Let's try a different name.");
 /* A name as kept: letters in any script, an apostrophe, a hyphen and single spaces, max characters at most (careerName's rule). */
 function nameText(v, max) { return Array.from(String(v == null ? '' : v).normalize('NFC').replace(/[^\p{L}' -]/gu, '').replace(/\s+/g, ' ').trim()).slice(0, max).join('').trim(); }
 
@@ -1703,14 +7509,14 @@ const TUT_IDS = ['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 
 const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend', 'pass', 'tag', 'back'];   // drillSeen: the drills whose Watch How has played on this device, each opened with it once (drill-demo.js)
 const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
 const COACH_LINE = {
-  offload: 'Tap Pass \u2014 offload!',
-  step: 'Flick across \u2014 side step',
-  tackle: 'Tap Tackle \u2014 they\u2019re in reach',
-  duel: 'Wait for gold, then go',
-  kick: 'Hold it, let go in the gold',
-  pass: 'Tap Pass to move it',
-  sprint: 'Hold Sprint for a burst',
-  ruck: 'Steer your player to the ball. The referee decides the rest',
+  offload: K_('Tap Pass \u2014 offload!'),
+  step: K_('Flick across \u2014 side step'),
+  tackle: K_('Tap Tackle \u2014 they\u2019re in reach'),
+  duel: K_('Wait for gold, then go'),
+  kick: K_('Hold it, let go in the gold'),
+  pass: K_('Tap Pass to move it'),
+  sprint: K_('Hold Sprint for a burst'),
+  ruck: K_('Steer your player to the ball. The referee decides the rest'),
 };
 const HOME_LAST = ['champ', 'career'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last)
 const PICK_KEY = /^[A-Za-z0-9-]{1,24}$/, PICK_GROUP = /^[a-z0-9.-]{1,24}$/;   // a team's key (keyOf: a code, a made team's, a My League side's) and a ladder group's (pickLadder)
@@ -1866,6 +7672,7 @@ function cleanChamp(c) {
 function cleanSettings(g) {
   if (!g || typeof g !== 'object' || Array.isArray(g)) return;
   if (g.half === 0 || g.half === 1 || g.half === 2) settings.half = g.half;
+  if (LANGS.some(l => l[0] === g.lang)) settings.lang = g.lang;   // the language chosen in Settings; without one, the device's (src/lang.js)
   if (g.diff === 0 || g.diff === 1 || g.diff === 2) settings.diff = g.diff;
   settings.international = g.diff === 2 && g.international === true;
   if (typeof g.sound === 'boolean') settings.sound = g.sound;
@@ -2141,7 +7948,7 @@ function storeTeamFree(t, cat) {
 const storeShareOk = c => c.agreed === true && typeof c.share === 'number' && Number.isFinite(c.share) && c.share > 0 && c.share <= 100;
 /* The share is of what we receive (the proceeds, after the store's commission), never of the price. tools/listing.mjs holds
    superfan.html to these same words. */
-const storeShareLine = c => 'Supports ' + c.name + ': ' + c.share + '% of what we receive for every Super Fan unlock goes to the club.';
+const storeShareLine = c => T_('Supports {0}: {1}% of what we receive for every Super Fan unlock goes to the club.', c.name, c.share);
 /* What can be bought, in the app: for a locked feature, what unlocks it; for the Grown-Ups panel (f null), all not yet owned.
    A Super Fan club is offered only once its share is set and agreed. */
 function storeOffers(f) {
@@ -2163,7 +7970,7 @@ function storeWallMail(c, name) {
   const n = storeWallName(name);
   if (!c || !c.name || n.length < 2) return null;
   const subject = "Supporters' Wall: " + c.name;
-  const body = ['Name: ' + n, 'Club: ' + c.name, '', "I am 18 or over. I agree to be listed on the Supporters' Wall by this name, and I can ask to be removed at any time."].join('\r\n');
+  const body = [T_('Name: {0}', n), T_('Club: {0}', c.name), '', T_("I am 18 or over. I agree to be listed on the Supporters' Wall by this name, and I can ask to be removed at any time.")].join('\r\n');
   return 'mailto:' + STORE_MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
 }
 
@@ -2640,7 +8447,7 @@ function kickoff(team) {
   placeBall(60, 35);
   M.phaseCount = 0; M.poss = team;
   startSet({ kind:'kickoff', team, x:60, y:35, t:1.4, then:() => restartKick(team, 60, 35, 'kickoff') });
-  if (!M.two && !M.strongerSaid && outmatched(realBase(M.nat[0]), realBase(M.nat[1]))) { M.strongerSaid = true; say('Stronger Side', 'small'); }   // the match's first kick-off only (the owner, 2026-12-09: "lose the 'stronger side' that's stated each kick off. just say at the start"), never again after a try or at half time; say itself is quiet in the demo and headless; the sides as they are, as the card said it, never this week's Form (src/results.js)
+  if (!M.two && !M.strongerSaid && outmatched(realBase(M.nat[0]), realBase(M.nat[1]))) { M.strongerSaid = true; say(K_('Stronger Side'), 'small'); }   // the match's first kick-off only (the owner, 2026-12-09: "lose the 'stronger side' that's stated each kick off. just say at the start"), never again after a try or at half time; say itself is quiet in the demo and headless; the sides as they are, as the card said it, never this week's Form (src/results.js)
   if (M.career) careerKickoff();                           // a career match: the ring starts on your player
 }
 function dropOut(team) {
@@ -2648,7 +8455,7 @@ function dropOut(team) {
   kickoffFormation(team, kx);
   placeBall(kx, 35);
   M.phaseCount = 0; M.poss = team;
-  startSet({ kind:'dropout', team, x:kx, y:35, t:1.5, label:'22 Drop-Out', then:s => restartKick(s.team, s.x, 35, 'dropout') });
+  startSet({ kind:'dropout', team, x:kx, y:35, t:1.5, label:K_('22 Drop-Out'), then:s => restartKick(s.team, s.x, 35, 'dropout') });
 }
 function restartKick(team, x, y, kind) {
   const d = dirOf(team);
@@ -2661,13 +8468,13 @@ function scrum(team, x, y, reason) {
   M.stats.scrums = (M.stats.scrums||0) + 1;
   placeBall(clamp(x,15,105), clamp(y,15,55));
   startSet({ kind:'scrum', team, x:clamp(x,15,105), y:clamp(y,15,55), t:interactive() ? 1.1 : 1.8, snap:true,
-    label:(reason ? reason + ' · ' : '') + 'Scrum ' + M.nat[team].id, then:s => interactive() && !proSkip() ? startScrum(s) : autoScrum(s) });   // Pro Mode: a back's scrum is played for the team
+    label:(reason ? T_(reason) + ' · ' : '') + T_('Scrum {0}##a side code', M.nat[team].id), then:s => interactive() && !proSkip() ? startScrum(s) : autoScrum(s) });   // Pro Mode: a back's scrum is played for the team
 }
 function lineout(team, x, y, reason) {
   const ly = y < 35 ? 8 : 62;
   placeBall(clamp(x,15,105), ly);
   startSet({ kind:'lineout', team, x:clamp(x,15,105), y:ly, t:interactive() ? 1.1 : 1.8, snap:true,
-    label:(reason ? reason + ' · ' : '') + 'Lineout ' + M.nat[team].id, then:s => interactive() && !proSkip() ? startLineout(s) : autoLineout(s) });   // and his lineout
+    label:(reason ? T_(reason) + ' · ' : '') + T_('Lineout {0}##a side code', M.nat[team].id), then:s => interactive() && !proSkip() ? startLineout(s) : autoLineout(s) });   // and his lineout
 }
 function releaseTo(team, x, y, kind, who) {
   const d = dirOf(team);
@@ -2719,13 +8526,13 @@ function catchBall(p, kind) {
   traitCaught(p, r, k);
   p.fromKick = kind === 'kick';
   if (kind === 'pass' && isHuman(p.team)) p.grace = M.kids ? KIDS.grace : PASS_FLIGHT.grace[levelOf(p.team)];   // a moment to see the catch before an AI man can commit (Kids: its rating's, kidsTune)
-  if (kind === 'intercept') { M.stats.intercepts++; say('Intercepted', 'small', callCol(p.team), null, false, (typeof squadName === 'function' ? squadName(p) : '')); heat(p.team, 'turnover'); callWon(p); possCall(p, 'Intercepted', true); }   // in the winner's colour, and called over him (src/calls.js)
+  if (kind === 'intercept') { M.stats.intercepts++; say(K_('Intercepted'), 'small', callCol(p.team), null, false, (typeof squadName === 'function' ? squadName(p) : '')); heat(p.team, 'turnover'); callWon(p); possCall(p, K_('Intercepted'), true); }   // in the winner's colour, and called over him (src/calls.js)
   else if (kind === 'pass' && f && f.call) possCall(p, f.call, false);   // an offload a teammate the computer runs made to the ring's man: Offload
 }
 function knockOn(p, why) {                                 // why: 'catch' (the default), 'contact' (jolted loose) or 'offload'
   M.stats.knocks++; st('ko_' + (why || 'catch'));
   if (globalThis.__knockSpy) globalThis.__knockSpy('knock', p, { why:why || 'catch' });   // whose, and how
-  if (knockLv('tag')) tag('Knock-On', p.x, p.y);           // over the man who dropped it, as Loose Ball is (KNOCK, src/knock.js)
+  if (knockLv('tag')) tag(K_('Knock-On'), p.x, p.y);           // over the man who dropped it, as Loose Ball is (KNOCK, src/knock.js)
   placeBall(p.x, p.y);
   sfx('fumble');
   if (knockBeat(p)) return;                                // PRESSURE: it hops for a beat before the whistle (src/contact.js)
@@ -2743,8 +8550,8 @@ function pickUp(p) {
   }
   const turn = p.team !== b.last && !b.kickInfo;
   setCarrier(p); sfx('catch');
-  if (turn) { M.stats.turnovers++; say('Turnover', 'small', callCol(p.team)); heat(p.team, 'turnover'); callWon(p); }
-  possCall(p, turn ? 'Turnover' : 'Picked Up', turn);       // the ring's man has it: say how (src/calls.js). A kick is anyone's, a kick-off and a drop-out among them, so a kick gathered is Picked Up
+  if (turn) { M.stats.turnovers++; say(K_('Turnover'), 'small', callCol(p.team)); heat(p.team, 'turnover'); callWon(p); }
+  possCall(p, turn ? K_('Turnover') : K_('Picked Up'), turn);       // the ring's man has it: say how (src/calls.js). A kick is anyone's, a kick-off and a drop-out among them, so a kick gathered is Picked Up
 }
 
 /* ---------- passing and kicking ---------- */
@@ -2955,7 +8762,7 @@ function chargeDownBy(c, q, quiet, at) {                   // q blocks c's kick 
   } else { b.x = c.x + d*0.6; b.y = c.y; b.z = 1; b.vx = -d*(3+rnd()*4); b.vy = (rnd()-0.5)*5; b.vz = 2; }
   c.hold = 0;
   M.phase = 'play'; clearCharge();
-  if (!quiet) { say('Charged Down', 'small'); sfx('tackle'); }
+  if (!quiet) { say(K_('Charged Down'), 'small'); sfx('tackle'); }
 }
 function doKick(c, power, lat) {
   if (chargeDown(c)) return;
@@ -3079,7 +8886,7 @@ function offloadTarget(k) {                                // the one receiver t
 function canOffload(k) { return !!offloadTarget(k); }
 function looseInContact(c, spill) {                        // the ball comes loose behind him, for anyone. spill: knocked loose by the pressure (PRESSURE)
   const b = M.ball, d = dirOf(c.team);
-  tag('Loose Ball', c.x, c.y); sfx('fumble');
+  tag(K_('Loose Ball'), c.x, c.y); sfx('fumble');
   b.state = 'loose'; b.carrier = null; b.f = null; b.last = c.team; b.kickInfo = null;
   b.x = c.x - d*0.4; b.y = c.y; b.z = 0.6; b.vx = -d*(2 + rnd()*3); b.vy = (rnd() - 0.5)*4; b.vz = 1.5;
   offMark(c.team, c.x);                                    // he played it last: his men in front of him are offside for it (CALLS, src/calls.js)
@@ -3098,8 +8905,8 @@ function offload(k, user) {                                // user: the carrier'
   c.down = 0.9; q.down = 0.6; q.tcd = 1.0; if (q2) q2.tcd = 0.4;
   const ro = rnd();
   if (ro < pOk) {
-    st('offloads'); st('off' + c.team); if (!traitOffloaded(c, ro, p0) && ringed(c)) tag('Offload', c.x, c.y); doPass(c, r, { skip:[q, q2].filter(Boolean) });   // Safe Hands says so when it saved the offload
-    if (!user && callsLv('call') && isHuman(c.team) && M.ball.f) M.ball.f.call = 'Offload';   // a teammate the computer runs (Pro Mode): the man the ring is on hears it when he takes it (src/calls.js)
+    st('offloads'); st('off' + c.team); if (!traitOffloaded(c, ro, p0) && ringed(c)) tag(K_('Offload'), c.x, c.y); doPass(c, r, { skip:[q, q2].filter(Boolean) });   // Safe Hands says so when it saved the offload
+    if (!user && callsLv('call') && isHuman(c.team) && M.ball.f) M.ball.f.call = K_('Offload');   // a teammate the computer runs (Pro Mode): the man the ring is on hears it when he takes it (src/calls.js)
     return true;
   }
   st('offFail');
@@ -3131,8 +8938,8 @@ function resolveContact(k) {                               // the end of the bin
     let tripped = false;
     if (k.mode === 'ankle' && rnd() < CONTACT.trip.p) { c.stumble = CONTACT.trip.t; c.stumbleMul = CONTACT.trip.mul; st('trip'); tripped = true; }
     else if (!fend) { c.stumble = CONTACT.stumble[0]; c.stumbleMul = CONTACT.stumble[1]; }
-    if (fend) { st('fends'); st('fend' + c.team); if (!traitBroke(c, k, fend0) && ringed(c)) tag('Fend', c.x, c.y); }   // a Hand-Off says so instead, when he decided it
-    if (tripped) { sfx('trip'); if (ringed(q)) { tag('Tripped', c.x, c.y); buzz(20, q.team); } } else sfx('whiff');
+    if (fend) { st('fends'); st('fend' + c.team); if (!traitBroke(c, k, fend0) && ringed(c)) tag(K_('Fend'), c.x, c.y); }   // a Hand-Off says so instead, when he decided it
+    if (tripped) { sfx('trip'); if (ringed(q)) { tag(K_('Tripped'), c.x, c.y); buzz(20, q.team); } } else sfx('whiff');
     st('broken' + c.team); M.stats.broken++; heat(c.team, 'break');
     return;
   }
@@ -3140,13 +8947,13 @@ function resolveContact(k) {                               // the end of the bin
     st('dom' + q.team);
     if (matchMild()) {                                       // the youngest: a plain word, no freeze, no shake and no praise for hitting hard (no Crunch call either). It draws no random number, so the match plays the same
       sfx('tackle'); buzz(20); if (M.arcade) heat(q.team, 'hit');
-      if (ringed(q)) tag('Stopped', c.x, c.y);
+      if (ringed(q)) tag(K_('Stopped'), c.x, c.y);
     } else { impact(c.x, c.y); sfx('hit'); buzz(45); if (k.hit) traitCall(q, 'crunch', c.x, c.y);   // a Big Hit his Crunch made
     if (M.arcade) {                                          // arcade: the whole screen knows. Yours freezes and shakes hard; one on your carrier shakes too
       heat(q.team, 'hit');
-      if (ringed(q)) { say('Big Hit', 'big hit', q.team, null, false, (typeof squadName === 'function' ? squadName(q) : '')); hitStop(ARCADE.hit.stop, ARCADE.hit.shake); }
+      if (ringed(q)) { say(K_('Big Hit'), 'big hit', q.team, null, false, (typeof squadName === 'function' ? squadName(q) : '')); hitStop(ARCADE.hit.stop, ARCADE.hit.shake); }
       else if (ringed(c) && !RM && interactive()) M.shake = M.shakeT = ARCADE.hit.hitShake;
-    } else if (ringed(q)) { tag('Big Hit', c.x, c.y); hitStop(70); } }
+    } else if (ringed(q)) { tag(K_('Big Hit'), c.x, c.y); hitStop(70); } }
   }
   const spill = tier === 'dom' && M.arcade && (!knockLv('hit') || isHuman(q.team)) ? ARCADE.hit.jolt : 0;   // your arcade Big Hit spills it more: yours only (KNOCK.hit, src/knock.js; in Two Player both are yours)
   const jolt0 = (CONTACT.jolt[tier] || 0)*(1 + (3 - M.nat[c.team].handling)*0.15) + spill, jolt = jolt0 + traitJolt(q);   // the ball jolted loose in the tackle; a Crunch spills it more too
@@ -3165,7 +8972,7 @@ function resolveContact(k) {                               // the end of the bin
     looseInContact(c, true);
     return;
   }
-  if (k.mode === 'ankle') { sfx('trip'); if (ringed(q)) { tag('Ankle Tap', c.x, c.y); buzz(20, q.team); } }
+  if (k.mode === 'ankle') { sfx('trip'); if (ringed(q)) { tag(K_('Ankle Tap'), c.x, c.y); buzz(20, q.team); } }
   tackle(c, q, { tier, q2 });
 }
 function tackle(c, q, o) {
@@ -3227,9 +9034,9 @@ function resolveRuck(s) {                                  // the ruck is automa
   let pT = s.dom ? s.domP : RUCK.flatBase + (powerOf(def) - powerOf(att))*0.02 + (cpuSide(def) ? diffOf(def).turnover : -diffOf(def).turnover);   // the level's turnover edge for a CPU defence, against a human one
   if (s.square) pT *= RUCK.place.share;
   if (rnd() < clamp(pT, 0.03, s.dom ? 0.40 : 0.18)) {
-    M.stats.turnovers++; st('toRuck'); say('Turnover', 'small', callCol(def)); heat(def, 'turnover');
+    M.stats.turnovers++; st('toRuck'); say(K_('Turnover'), 'small', callCol(def)); heat(def, 'turnover');
     releaseTo(def, s.x, s.y, 'turnover');
-    if (M.ball.carrier) { callWon(M.ball.carrier); possCall(M.ball.carrier, 'Turnover', true); }   // called over the man the ring goes to (src/calls.js)
+    if (M.ball.carrier) { callWon(M.ball.carrier); possCall(M.ball.carrier, K_('Turnover'), true); }   // called over the man the ring goes to (src/calls.js)
     if (s.tier) wrongFoot(def, s.x, s.y);
     if (s.dom) surge(def, LINE_SPEED);                     // Line Speed for the side that made the Big Hit
     return;
@@ -3310,7 +9117,7 @@ function pressTackle(c, dom, mx) {                         // a made tackle that
   if (dom && gain < PRESSURE.gain) M.pressure[t] += PRESSURE.hit;
   else if (gain < PRESSURE.little) M.pressure[t] += PRESSURE.rise;
   P.poss = t; P.mark[t] = mx;
-  if (n0 < PRESSURE.line && M.pressure[t] >= PRESSURE.line && !P.said[t]) { P.said[t] = true; st('pressOn'); tag('Pressure On', c.x, c.y); }   // once a possession, so the player learns the word
+  if (n0 < PRESSURE.line && M.pressure[t] >= PRESSURE.line && !P.said[t]) { P.said[t] = true; st('pressOn'); tag(K_('Pressure On'), c.x, c.y); }   // once a possession, so the player learns the word
 }
 function eggStart(b, team, spill, spin) {                  // the ball is an egg from here: its hops are drawn in the sim, and drawBall tumbles it. spin: given, or drawn
   const K = PRESSURE.egg;
@@ -3467,7 +9274,7 @@ function penalty(team, x, y) {
   sfx('whistle');
   placeBall(x, y);
   M.poss = team;
-  startSet({ kind:'penalty', team, x, y, t:1.1, snap:true, label:'Penalty ' + M.nat[team].id, then:s => {
+  startSet({ kind:'penalty', team, x, y, t:1.1, snap:true, label:T_('Penalty {0}##a side code', M.nat[team].id), then:s => {
     const dP = hyp(oppLine(s.team)-s.x, s.y-35);
     if (isHuman(s.team)) openPenalty(s.team, s.x, s.y, dP);
     else cpuPenalty(s.team, s.x, s.y, dP);
@@ -3490,7 +9297,7 @@ function penChoice(team, x, y, c, g) {
     const nx = clamp(x + dirOf(team)*(20 + M.nat[team].kicking*3 + traitTouch(team, x, y)), 15, 105);   // a Long Boot finds touch further on (src/traits.js)
     sfx('kick');
     restart('penaltyTouch', team, nx, y);    // after the hooter too: the kicking side gets its lineout
-  } else startSet({ kind:'tap', team, x, y, t:0.8, snap:true, label:'Tap and Go', then:s => releaseTo(s.team, s.x, s.y, 'tap') });
+  } else startSet({ kind:'tap', team, x, y, t:0.8, snap:true, label:K_('Tap and Go'), then:s => releaseTo(s.team, s.x, s.y, 'tap') });
 }
 function scoreTry(p) {
   if (practice) { practiceTry(p); return; }
@@ -3501,7 +9308,7 @@ function scoreTry(p) {
   goldenScored();
   placeBall(clamp(p.x,0,120), clamp(p.y,0,70));
   p.vx *= 0.3; p.vy *= 0.3;
-  say(M.golden ? 'Golden Try' : 'Try', 'big', team, null, false, (typeof squadName === 'function' ? squadName(p) : '')); sfx('whistle'); sfx('roar'); buzz(60);
+  say(M.golden ? K_('Golden Try') : K_('Try'), 'big', team, null, false, (typeof squadName === 'function' ? squadName(p) : '')); sfx('whistle'); sfx('roar'); buzz(60);
   startSet({ kind:'try', team, x:p.x, y:clamp(p.y,1,69), t:1.9, then:s => M.golden ? endHalf() : conversion(s.team, s.y) });   // a Golden Try needs no conversion
 }
 function conversion(team, y) {
@@ -3664,15 +9471,15 @@ function strikeGoal(g, m, aim) {                           // draws no random nu
   return g;
 }
 function gradeOf(g) {
-  if (g.ok) return g.res === 'postIn' ? 'Off the Post' : g.res === 'barIn' ? 'Off the Bar' : (g.m >= g.lo && g.m <= g.hi ? 'Pure Strike' : null);
-  if (g.m > g.hi) return 'Overcooked';
-  if (g.m < g.lo) return 'Under-Hit';
-  if (scores(judgeCross(crossOf(launchOf({ ...g, W:{ x:0, y:0, mph:0 } }, g.m, g.aim, g.curl))))) return 'Wind';   // would have scored in still air
-  return 'Pure Strike';
+  if (g.ok) return g.res === 'postIn' ? K_('Off the Post') : g.res === 'barIn' ? K_('Off the Bar') : (g.m >= g.lo && g.m <= g.hi ? K_('Pure Strike') : null);
+  if (g.m > g.hi) return K_('Overcooked');
+  if (g.m < g.lo) return K_('Under-Hit');
+  if (scores(judgeCross(crossOf(launchOf({ ...g, W:{ x:0, y:0, mph:0 } }, g.m, g.aim, g.curl))))) return T_('Wind##why the kick missed');   // would have scored in still air
+  return K_('Pure Strike');
 }
 function verdictOf(g) {
-  if (g.ok) return g.kind === 'conversion' ? 'Converted' : g.kind === 'penalty' ? 'Penalty Goal' : 'Drop Goal';
-  return { wideL:'Wide Left', wideR:'Wide Right', short:'Short', post:'Off the Post', bar:'Off the Bar' }[g.res];
+  if (g.ok) return g.kind === 'conversion' ? T_('Converted##the conversion kick went over') : g.kind === 'penalty' ? K_('Penalty Goal') : K_('Drop Goal');
+  return { wideL:K_('Wide Left'), wideR:K_('Wide Right'), short:T_('Short##a kick that did not reach the posts'), post:K_('Off the Post'), bar:K_('Off the Bar') }[g.res];
 }
 function cpuKickInputs(g) {                                // the CPU allows for about 90% of the wind, with some spread
   const k = KICK, di = cpuSide(g.team) ? levelOf(g.team) : 1;   // a CPU kicker's spread is its level's
@@ -3768,13 +9575,13 @@ function goalResume(c) {                                   // back to Aim with t
 }
 function goalLabels(c) {
   const g = c.g;
-  if (g.watch) return ['Skip', null, false, false];
-  if (g.type === 'drop') return [null, 'Kick', false, g.stage === 'wait' && !c.after && !g.out];
-  return ['Kick', null, g.stage === 'aim' && !c.after, false];
+  if (g.watch) return [K_('Skip'), null, false, false];
+  if (g.type === 'drop') return [null, K_('Kick'), false, g.stage === 'wait' && !c.after && !g.out];
+  return [K_('Kick'), null, g.stage === 'aim' && !c.after, false];
 }
 function dropGoal(team, quiet) {                           // quiet: the close-up has already shown the verdict and added the points
   lockerTally('drops', team);                              // every drop goal, the open-play kind too, for the Locker (a plain counter, src/locker.js)
-  if (!quiet) { M.score[team] += M.rules.points.dropGoal; say('Drop Goal', 'big', team, null, false, nameKick && nameKick.team === team && M.players.includes(nameKick) ? (typeof squadName === 'function' ? squadName(nameKick) : '') : ''); sfx('roar'); goldenScored(); }
+  if (!quiet) { M.score[team] += M.rules.points.dropGoal; say(K_('Drop Goal'), 'big', team, null, false, nameKick && nameKick.team === team && M.players.includes(nameKick) ? (typeof squadName === 'function' ? squadName(nameKick) : '') : ''); sfx('roar'); goldenScored(); }
   placeBall(M.ball.x, M.ball.y);
   startSet({ kind:'score', team, x:M.ball.x, y:M.ball.y, t:quiet ? 0.6 : 1.6, then:() => restart('afterScore', 1-team) });
 }
@@ -3818,8 +9625,8 @@ function dropPress(c) {
 }
 function kickLabel(t) {                                    // the small button with the ball in hand, for the human on side t: what this press will do. Through a hold it stays what the press promised
   const c = ctrlOf(t);
-  if (!c) return 'Kick';
-  if (sideOf(t).charging && M.ball.carrier === c) return M.dropArmed[t] ? 'Drop Goal' : 'Kick';
+  if (!c) return K_('Kick');
+  if (sideOf(t).charging && M.ball.carrier === c) return M.dropArmed[t] ? K_('Drop Goal') : K_('Kick');
   return dropZone(c).ok ? 'Drop Goal' : 'Kick';
 }
 // the world `lead` seconds on, run the way the hold will run it: the real step for everyone (the kicker on his stick, a CPU kicker checking
@@ -3921,7 +9728,7 @@ function dropStop(c, how, q, hitT) {                       // Smothered before t
   const g = c.g;
   g.out = how; g.outQ = q; g.judged = true; g.tauStop = c.t - CUT_IN;
   if (how === 'charged') { g.hitT = hitT; strikeNow(c); M.stats.dg.charged[g.team]++; }
-  say(how === 'charged' ? 'Charged Down' : 'Smothered', '', 1 - g.team);
+  say(how === 'charged' ? K_('Charged Down') : K_('Smothered'), '', 1 - g.team);
   sfx('tackle'); buzz(30);
   c.skipAt = c.t + 0.25;
   finishCut(() => applyDrop(c), 0.9);
@@ -4133,8 +9940,8 @@ function scrumPush(c, s, dt) {                             // a human pack's sho
   const t = c.t, inp = inputOf(s), d = dirOf(s);
   if (inp && inp.aPressed) {
     const note = text => { if (M.two) c.msg[s] = { text, at:t }; else say(text, 'small'); };   // two player: a tag over that pack in its seat colour, so two hits at once don't fight over the banner
-    if (t < SCRUM_SET - 0.08) { if (!c.early[s] && !c.hit[s]) { c.early[s] = true; c.pos -= 0.25*d; note('Early'); } }
-    else if (!c.hit[s] && !c.early[s] && t <= SCRUM_SET + 0.28) { c.hit[s] = true; c.pos += 0.35*d; note('Good Timing'); buzz(25, s); }
+    if (t < SCRUM_SET - 0.08) { if (!c.early[s] && !c.hit[s]) { c.early[s] = true; c.pos -= 0.25*d; note(K_('Early')); } }
+    else if (!c.hit[s] && !c.early[s] && t <= SCRUM_SET + 0.28) { c.hit[s] = true; c.pos += 0.35*d; note(K_('Good Timing')); buzz(25, s); }
     if (t >= SCRUM_SET) { c.rate[s] += practice && !practice.demo ? drillRate() : 1; c.taps[s]++; }   // a live drill's clock runs slow, so a real tap counts for less and the same thumb makes the same shove. A demo's pilot taps on the drill's own clock
   }
   if (t < SCRUM_SET) return 0;
@@ -4161,7 +9968,7 @@ function resolveScrum(c) {
   const mx = clamp(c.x + p, 15, 105), y = c.y;
   if (res === 'dom0' || res === 'dom1') {
     const t = res === 'dom0' ? 0 : 1, over = Math.abs(oppLine(t) - mx) <= 8;
-    say(over ? 'Pushover' : 'Scrum Penalty ' + M.nat[t].id, '', t); sfx('whistle');
+    say(over ? T_('Pushover##a scrum shoved over the try line') : T_('Scrum Penalty {0}##a side code', M.nat[t].id), '', t); sfx('whistle');
     finishCut(() => {
       if (over) { const q = nearestFree(t, mx, y) || M.players.find(p => p.team === t); q.x = oppLine(t) + dirOf(t)*0.8; q.y = y; scoreTry(q); }
       else restart('scrumPenalty', t, mx, y);
@@ -4170,7 +9977,7 @@ function resolveScrum(c) {
   }
   const w = res.endsWith('0') ? 0 : 1, stolen = res.startsWith('steal');
   const strong = w === 0 ? p > 0.8 : p < -0.8;
-  say(stolen ? 'Against the Head' : strong ? 'Go-Forward Ball' : 'Scrum Won', stolen || strong ? '' : 'small', w);
+  say(stolen ? K_('Against the Head') : strong ? K_('Go-Forward Ball') : K_('Scrum Won'), stolen || strong ? '' : 'small', w);
   finishCut(() => { releaseTo(w, mx, y, 'scrum'); if (stolen || strong) surge(w, 2.5); }, 0.8);
 }
 function scrumAhead(c) { const d = c.pos - c.line; return Math.abs(d) < SCRUM_TIE ? c.feed : d > 0 ? 0 : 1; }   // whose ball it is as the shove stands: the pack ahead of the line, the feeder's when dead level
@@ -4185,7 +9992,7 @@ function scrumBar(c) {                                     // the bar's fill, -1
 function autoScrum(s) {
   const F = s.team, o = 1-F, edge = (powerOf(F) - powerOf(o))*0.03, r = rnd();
   if (r < 0.035) { restart('scrumPenalty', rnd() < 0.6 + edge ? F : o, s.x, s.y); return; }
-  if (r < 0.035 + clamp(0.07 - edge, 0.02, 0.12)) { say('Against the Head', 'small'); releaseTo(o, s.x, s.y, 'scrum'); return; }
+  if (r < 0.035 + clamp(0.07 - edge, 0.02, 0.12)) { say(K_('Against the Head'), 'small'); releaseTo(o, s.x, s.y, 'scrum'); return; }
   releaseTo(F, s.x, s.y, 'scrum');
 }
 
@@ -4225,21 +10032,21 @@ function updateLineout(c, dt) {
     if (c.winner == null) { c.outcome = 'over'; return; }
     c.outcome = 'caught';
     const w = c.winner, steal = w !== c.team;
-    say(steal ? 'Lineout Steal' : 'Lineout Won', steal ? '' : 'small', w);
+    say(steal ? K_('Lineout Steal') : K_('Lineout Won'), steal ? '' : 'small', w);
     if (steal) buzz(40);
     finishCut(() => { releaseTo(w, c.x, c.y, 'lineout'); if (steal) surge(w, 2.5); }, 0.9);
   }
   if (c.outcome === 'over' && c.winner == null && t >= c.decidedAt + 0.45) {
     const w = rnd() < 0.5 ? 0 : 1;
     c.winner = w;
-    say('Overthrown', 'small');
+    say(T_('Overthrown##a lineout throw too long'), 'small');
     finishCut(() => releaseTo(w, c.x, c.y, 'lineout'), 0.5);
   }
 }
 function autoLineout(s) {
   const T = s.team, o = 1-T, edge = (M.nat[T].handling - M.nat[o].handling)*0.03;
   const w = rnd() < clamp(0.84 + edge, 0.7, 0.93) ? T : o;
-  if (w !== T) say('Lineout Steal', 'small', w);
+  if (w !== T) say(K_('Lineout Steal'), 'small', w);
   releaseTo(w, s.x, s.y, 'lineout');
 }
 
@@ -4299,7 +10106,7 @@ function maulCall(k, mate) {
   k.offloaded = true; k.aiOff = null;                      // no offload once the maul is called
   k.mate = mate; mate.bind = k; mate.bindOff = { x:-d*0.75, y:(mate.y >= c.y ? 1 : -1)*0.35 }; endSprint(mate);   // bound on his back: bindMove pulls him in as it pulls a tackler onto the hip
   st('maulCall'); st('maulCall' + c.team);
-  if (k.maul.cut) say('Maul', '', c.team); else tag('Maul', c.x, c.y);
+  if (k.maul.cut) say(K_('Maul'), '', c.team); else tag(K_('Maul'), c.x, c.y);
   sfx('tackle'); if (ringed(c)) buzz(30, c.team);
 }
 /* contactStep's hook, every step of a bind: the CPU's call, the join, and the driven maul. True when it has the bind this step. */
@@ -4382,8 +10189,8 @@ function maulPush(C, s, dt) {                              // a human pack's sho
   const t = C.t, inp = inputOf(s), sign = s === C.team ? 1 : -1;
   if (inp && inp.aPressed && t > CUT_IN) {
     const note = text => { if (M.two) C.msg[s] = { text, at:t }; else say(text, 'small'); };
-    if (t < MAUL.set - 0.08) { if (!C.early[s] && !C.hit[s]) { C.early[s] = true; note('Early'); } }   // a press in the Bind call forfeits the timed shove, nothing more
-    else if (!C.hit[s] && !C.early[s] && t <= MAUL.set + 0.28) { C.hit[s] = true; C.fwd += MAUL.hit*sign; note('Good Timing'); buzz(25, s); }
+    if (t < MAUL.set - 0.08) { if (!C.early[s] && !C.hit[s]) { C.early[s] = true; note(K_('Early')); } }   // a press in the Bind call forfeits the timed shove, nothing more
+    else if (!C.hit[s] && !C.early[s] && t <= MAUL.set + 0.28) { C.hit[s] = true; C.fwd += MAUL.hit*sign; note(K_('Good Timing')); buzz(25, s); }
     if (t >= MAUL.set) { C.rate[s] += 1; C.taps[s]++; }
   }
   if (t < MAUL.set) return 0;
@@ -4428,20 +10235,20 @@ function maulResult(C, res) {
     placeBall(bx, by); M.phaseCount++;
     startSet({ kind:'ruck', team:att, x:bx, y:by, t:MAUL.useT, maul:true, then:s => { releaseTo(att, s.x, s.y, 'ruck', s.picker); if (strong) surge(att, MAUL.surge); } });   // Use It: the ball back to the scrum-half, quick
   };
-  if (!C.cut) { if (res === 'use') tag('Use It', ex, ey); else if (res === 'held') tag('Held Up', ex, ey); apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself)
-  say(res === 'try' ? 'Maul Try' : res === 'use' ? 'Use It' : 'Held Up', res === 'use' && !strong ? 'small' : '', res === 'held' ? def : att);
+  if (!C.cut) { if (res === 'use') tag(K_('Use It'), ex, ey); else if (res === 'held') tag(K_('Held Up'), ex, ey); apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself)
+  say(res === 'try' ? K_('Maul Try') : res === 'use' ? K_('Use It') : K_('Held Up'), res === 'use' && !strong ? 'small' : '', res === 'held' ? def : att);
   if (res === 'held') sfx('whistle'); else if (res === 'try') sfx('roar');
   finishCut(apply, res === 'try' ? 0.6 : 0.8);
 }
 function maulResume(C) { if (!C.engaged) C.t = Math.max(CUT_IN, C.t - 0.6); }   // a pause before the Drive gives the thumb a moment, as the scrum's
 function maulCues(C) {                                     // two player's bottom bar: each pack's Push, and the stick for both
   const out = [];
-  for (const t of [0, 1]) { const s = seatOfTeam(t); if (s != null) out.push([s, seatKey(s, 'a') + ' · Push · ' + maulSteerKey(s) + ' · Steer']); }
+  for (const t of [0, 1]) { const s = seatOfTeam(t); if (s != null) out.push([s, seatKey(s, 'a') + ' · ' + T_('Push') + ' · ' + maulSteerKey(s) + ' · ' + T_('Steer')]); }
   return out;
 }
-function maulSteerKey(s) { const sch = seatScheme(s); return !sch ? 'Stick' : sch === 'right' ? 'Arrows' : 'W S'; }   // the stick's up and down: a pad's stick, the arrows, or W and S
-function maulHint(C, t, kb) { return C.result ? null : card('Maul', C.team === t ? 'Your Ball' : 'Hold Them Up', [row([chip('v')], kb ? 'Steer' : 'Steer With the Stick'), row([chip('a', 'Push')], 'Tap Push to Drive')]); }
-function maulTutCards(name, steer) { return [['Maul', 'Steer With ' + steer], ['Maul', 'Tap ' + name('a', 'Push') + ' to Drive']]; }
+function maulSteerKey(s) { const sch = seatScheme(s); return !sch ? T_('Stick##joystick') : sch === 'right' ? T_('Arrows##keys') : 'W S'; }   // the stick's up and down: a pad's stick, the arrows, or W and S
+function maulHint(C, t, kb) { return C.result ? null : card(T_('Maul'), C.team === t ? T_('Your Ball') : T_('Hold Them Up'), [row([chip('v')], kb ? T_('Steer') : T_('Steer With the Stick')), row([chip('a', T_('Push'))], T_('Tap Push to Drive'))]); }
+function maulTutCards(name, steer) { return [[T_('Maul'), T_('Steer With {0}', steer)], [T_('Maul'), T_('Tap {0} to Drive', name('a', T_('Push')))]]; }
 /* ---------- duels ----------
    Four one-on-one moments that cut to a chase-cam close-up: Get Past and
    Key Pass on attack, Tackle and Block on defence. A gold ring is the only
@@ -4450,10 +10257,10 @@ function maulTutCards(name, steer) { return [['Maul', 'Steer With ' + steer], ['
    M.duels: 'off' (AI v AI, the menu demo, and the headless default),
    'live' (a match you play; the close-up runs) or 'instant' (resolved at the trigger, for tools). */
 const DUEL = {
-  past:   { name:'Get Past', rig:1, tk:1.20, win:[0.30,0.23,0.17], mod:['pace','power'],       cpu:[0,0.20,0.40] }, // feint chance
-  pass:   { name:'Key Pass', rig:2, tk:1.20, win:[0.32,0.24,0.18], mod:['handling','pace'],    cpu:[0,0.06,0.12] }, // commit jitter, s
-  tackle: { name:'Tackle',   rig:1, tk:1.20, win:[0.30,0.23,0.17], mod:['power','pace'],       cpu:[0.15,0.30,0.50] }, // step chance
-  block:  { name:'Block',    rig:2, tk:1.05, win:[0.26,0.20,0.15], mod:['handling','handling'], cpu:[0,0.15,0.30] }, // dummy chance
+  past:   { name:K_('Get Past'), rig:1, tk:1.20, win:[0.30,0.23,0.17], mod:['pace','power'],       cpu:[0,0.20,0.40] }, // feint chance
+  pass:   { name:K_('Key Pass'), rig:2, tk:1.20, win:[0.32,0.24,0.18], mod:['handling','pace'],    cpu:[0,0.06,0.12] }, // commit jitter, s
+  tackle: { name:K_('Tackle##move'),   rig:1, tk:1.20, win:[0.30,0.23,0.17], mod:['power','pace'],       cpu:[0.15,0.30,0.50] }, // step chance
+  block:  { name:K_('Block##move'),    rig:2, tk:1.05, win:[0.26,0.20,0.15], mod:['handling','handling'], cpu:[0,0.15,0.30] }, // dummy chance
 };
 const DUEL_GRACE = 0.30, DUEL_OUTRO = 0.55, DUEL_SKIP = 0.25, DUEL_GAP = 30, DUEL_LAST_GAP = 6;
 /* The Tackle duel's trigger (findTackleDuel), one line so the harness can try values: TDUEL='{"hold":0.5}' node tools/bot.mjs. hold: the CPU
@@ -4797,25 +10604,25 @@ function settle(c, res, act) {
   const U = c.U, O = c.O, won = res === 'ok' || res === 'perfect';
   let out, verdict;
   if (c.kind === 'past') {
-    if (won && act === c.open) { out = 'break'; verdict = 'Line Break'; }
-    else if (won) { out = 'tackled'; verdict = 'Wrong Way'; }
-    else if (rnd() < tackleChance(O, U, 'ai', res === 'early')) { out = 'tackled'; verdict = res === 'early' ? 'Too Early' : 'Too Late'; }
-    else { out = 'broken'; verdict = 'Broken Tackle'; }
+    if (won && act === c.open) { out = 'break'; verdict = K_('Line Break'); }
+    else if (won) { out = 'tackled'; verdict = K_('Wrong Way'); }
+    else if (rnd() < tackleChance(O, U, 'ai', res === 'early')) { out = 'tackled'; verdict = res === 'early' ? K_('Too Early') : K_('Too Late'); }
+    else { out = 'broken'; verdict = K_('Broken Tackle'); }
   } else if (c.kind === 'pass') {
     const right = c.drift ? 'dummy' : 'pass';
-    if (won && act === right) { out = right === 'pass' ? 'drawn' : 'sold'; verdict = right === 'pass' ? 'Draw and Pass' : 'Dummy'; }
-    else if (won && act === 'pass') { out = 'covered'; verdict = 'Covered'; }               // he'd drifted onto the runner
+    if (won && act === right) { out = right === 'pass' ? 'drawn' : 'sold'; verdict = right === 'pass' ? K_('Draw and Pass') : K_('Dummy'); }
+    else if (won && act === 'pass') { out = 'covered'; verdict = T_('Covered##the receiver was marked'); }               // he'd drifted onto the runner
     else if (won || (res === 'early' && act === 'dummy') || res === 'late') {               // dummied a man coming at you, or held on
-      if (rnd() < tackleChance(O, U, 'ai')) { out = 'tackled'; verdict = won ? 'Not Fooled' : res === 'early' ? 'Too Early' : 'Too Late'; }
-      else { out = 'broken'; verdict = 'Broken Tackle'; }
-    } else { out = 'early'; verdict = 'Too Early'; }
+      if (rnd() < tackleChance(O, U, 'ai')) { out = 'tackled'; verdict = won ? K_('Not Fooled') : res === 'early' ? K_('Too Early') : K_('Too Late'); }
+      else { out = 'broken'; verdict = K_('Broken Tackle'); }
+    } else { out = 'early'; verdict = K_('Too Early'); }
   } else if (c.kind === 'tackle') {
-    if (won) { out = 'bighit'; verdict = matchMild() ? 'Stopped' : 'Big Hit'; }
-    else if (rnd() < tackleChance(U, O, res === 'early' ? 'dive' : 'contact', O.side > 0)) { out = 'tackled'; verdict = res === 'early' ? 'Too Early' : 'Too Late'; }
-    else { out = 'missed'; verdict = 'Missed'; }
+    if (won) { out = 'bighit'; verdict = matchMild() ? K_('Stopped') : K_('Big Hit'); }
+    else if (rnd() < tackleChance(U, O, res === 'early' ? 'dive' : 'contact', O.side > 0)) { out = 'tackled'; verdict = res === 'early' ? K_('Too Early') : K_('Too Late'); }
+    else { out = 'missed'; verdict = K_('Missed'); }
   } else {
-    if (won) { out = res === 'perfect' ? 'intercept' : 'knock'; verdict = res === 'perfect' ? 'Intercepted' : 'Knocked Down'; }
-    else { out = 'pass'; verdict = res === 'early' ? 'Too Early' : 'Too Late'; }
+    if (won) { out = res === 'perfect' ? 'intercept' : 'knock'; verdict = res === 'perfect' ? K_('Intercepted') : K_('Knocked Down'); }
+    else { out = 'pass'; verdict = res === 'early' ? K_('Too Early') : K_('Too Late'); }
   }
   c.out = out; c.verdict = verdict;
   const good = ['break', 'drawn', 'sold', 'bighit', 'intercept', 'knock'].includes(out);
@@ -4827,7 +10634,7 @@ function settle(c, res, act) {
   if (M.two) { const SD = sideOf(c.own).duel; SD.fails = good ? 0 : SD.fails + 1; }   // the catch-up aid counts each owner's own failures
   if (good) sfx('cheer');
   if (['tackled', 'bighit'].includes(out)) { sfx('tackle'); buzz(25); }
-  say(verdict, good ? '' : 'small', ours ? c.U.team : c.O.team, good && res === 'perfect' && c.kind !== 'block' ? 'Perfect' : null);
+  say(verdict, good ? '' : 'small', ours ? c.U.team : c.O.team, good && res === 'perfect' && c.kind !== 'block' ? K_('Perfect') : null);
   if (M.duels === 'instant') { applyDuel(c); return; }
   c.skipAt = c.t + DUEL_SKIP;
   finishCut(() => applyDuel(c), Math.max(DUEL_OUTRO + (res === 'perfect' ? 0.1 : 0), c.endT - c.t));
@@ -5024,7 +10831,7 @@ function startGolden() {
   for (const t of [0, 1]) fireOut(t);
   sfx('horn'); st('golden');
   restart('halfStart', M.firstKick);
-  say('Golden Try', 'big');
+  say(K_('Golden Try'), 'big');
 }
 function goldenScored() { if (M.golden) M.hooter = true; }   // any score in extra time wins it: the next dead ball ends the match
 /* ---------- the edge: Easy, you against the CPU ----------
@@ -5093,10 +10900,10 @@ function edgeLine(c) {
   if (callLate(c)) return false;                           // he has just won it: Turnover or Intercepted is this moment's call, and the Line Break waits (src/calls.js)
   L.fired = true; L.at = M.dclock;
   st('lineBreak' + c.team);
-  if (!fireFold(c.team, 'Line Break')) say('Line Break', 'small', c.team, null, false, (typeof squadName === 'function' ? squadName(c) : ''));   // On Fire's banner up already: the call goes over it (src/calls.js)
+  if (!fireFold(c.team, K_('Line Break'))) say(K_('Line Break'), 'small', c.team, null, false, (typeof squadName === 'function' ? squadName(c) : ''));   // On Fire's banner up already: the call goes over it (src/calls.js)
   sfx('whoosh'); sfx('cheer'); buzz(30, c.team);
   if (!matchMild()) hitStop(K.stop, 0);                    // the youngest: the call and the sound, no slow-motion
-  heat(c.team, 'line', 'Line Break');                      // lighting On Fire, its banner carries the call
+  heat(c.team, 'line', K_('Line Break'));                      // lighting On Fire, its banner carries the call
   return true;
 }
 /* A Get Past close-up won the right way (applyDuel's past:break): the close-up has said Line Break and cheered, so it is this carry's
@@ -5254,9 +11061,9 @@ const bannerLife = size => (size === 'big' ? 1.7 : size === 'coach' ? 1.6 : size
 const fireOpen = () => M.phase === 'play' && !M.cut;       // open play: never under a close-up or a set piece, so a try's On Fire waits for the conversion and the kick-off
 function fireRoar(t) { sfx('roar'); buzz(50, t); }         // On Fire's crowd and buzz, with its banner whenever that shows
 function fireSay(t, grade) {                                 // heat()'s banner and its roar. False with CALLS.fire off: heat() roars at once, as b4a25d5 did. A word over it (a Line Break's) shows at once, as ever
-  if (!callsLv('fire')) { say('On Fire', 'big fire', t, grade); return false; }
+  if (!callsLv('fire')) { say(K_('On Fire'), 'big fire', t, grade); return false; }
   if (!grade && M.said && M.said.n === M.stepN) { M.fireQ = { t, grade, at:M.stepN + Math.round(M.said.life/STEP) }; return true; }
-  say('On Fire', 'big fire', t, grade);
+  say(K_('On Fire'), 'big fire', t, grade);
   M.fireSaid = { n:M.stepN, t, grade, loud:true };          // its roar at the next step, unless a banner later in this one sends it on (sayNote)
   return true;
 }
@@ -5275,14 +11082,14 @@ function fireShowing(t) {                                    // side t's On Fire
 }
 function fireFold(t, grade) {                                // side t's On Fire banner is up: say it again with this word over it, rather than replacing it. True when it did
   if (fireShowing(t) !== 'up') return false;
-  say('On Fire', 'big fire', t, grade);
+  say(K_('On Fire'), 'big fire', t, grade);
   return true;
 }
 function callsTick() {                                       // once a step (matchUpdate), close-ups included
   const S = M.fireSaid;
   if (S && S.n < M.stepN) { M.fireSaid = null; if (S.loud) fireRoar(S.t); }   // On Fire's banner stood through the step it was said in: its roar now
   const Q = M.fireQ;
-  if (Q && M.stepN >= Q.at && fireOpen()) { M.fireQ = null; if (onFire(Q.t)) { say('On Fire', 'big fire', Q.t, Q.grade); M.fireSaid = { n:M.stepN, t:Q.t, grade:Q.grade, loud:true }; } }   // and only while it still burns; a banner later in this step sends it on again
+  if (Q && M.stepN >= Q.at && fireOpen()) { M.fireQ = null; if (onFire(Q.t)) { say(K_('On Fire'), 'big fire', Q.t, Q.grade); M.fireSaid = { n:M.stepN, t:Q.t, grade:Q.grade, loud:true }; } }   // and only while it still burns; a banner later in this step sends it on again
   if (M.ball.off) offTick();
 }
 /* ---------- the kick chase (2026-11-13) ----------
@@ -5453,7 +11260,7 @@ function resolvePass() {
   if (!f.sure) for (const q of M.players) { if (!canPlay(q) || (q.team !== f.team && !releaseOk(f))) continue; const dd = hyp(q.x-b.x, q.y-b.y); if (dd < bd) { bd = dd; best = q; } }   // a missed pass: not to a man down, retiring or offside (src/calls.js)
   if (best) { catchBall(best, best.team === f.team ? 'pass' : 'intercept'); return; }
   b.state = 'loose'; b.vx = (f.x1-f.x0)/f.T*0.25; b.vy = (f.y1-f.y0)/f.T*0.25; b.vz = 1.5; b.z = 0.9; b.f = null;
-  say('Dropped', 'small'); sfx('fumble');
+  say(T_('Dropped##the ball'), 'small'); sfx('fumble');
 }
 /* The egg's hop (2026-11-09): one model for Bouncy Egg's ball (src/training.js) and a match's ball spilled in the tackle or knocked on
    (PRESSURE, src/contact.js). H is the hop state ({ g, hops, hopV, spin, rolling }), K the levers (pop, hopOut, keep, turn, slow,
@@ -5795,7 +11602,7 @@ function userMove(p, dt, inp) {
 }
 function throwUserPass(c, shown) {
   sideOf(c.team).pass = null;
-  if (!shown || !shown.to) { say('No Support', 'small'); return; }
+  if (!shown || !shown.to) { say(K_('No Support'), 'small'); return; }
   passOrBlock(c, shown.to, { long:!!shown.gold });          // the other side's human may get a Block on it
 }
 function startUserPass(c) {                                // a tap (no hold) is today's pass; a finger still down starts the charge. Inside the catch gate the press is kept, not dropped.
@@ -5880,7 +11687,7 @@ function sideStep(c, j, s) {                               // the carrier steps 
   const K = MOVES.step;
   c.side = K.side; c.vx += j.x*K.push; c.vy += j.y*K.push;
   M.stats.steps = (M.stats.steps || 0) + 1; st('steps' + c.team);
-  if (ringed(c)) tag('Side Step', c.x, c.y);
+  if (ringed(c)) tag(K_('Side Step'), c.x, c.y);
   sfx('whoosh'); buzz(15, c.team);
   artStepped(c, s);                                        // the art's feint: render-only, nothing else reads it
 }
@@ -5897,8 +11704,8 @@ function dummyPass(c, r) {                                 // c shows a pass to 
     q.vy += (Math.sign(r.y - q.y) || 1)*K.shove;
     q.bite = K.drift; q.biteTo = r;
     st('sold' + t);
-    tag('Dummy', c.x, c.y); buzz(15, t);
-  } else if (isHuman(t)) tag('Not Fooled', c.x, c.y);
+    tag(K_('Dummy'), c.x, c.y); buzz(15, t);
+  } else if (isHuman(t)) tag(K_('Not Fooled'), c.x, c.y);
   return true;
 }
 const dirKeyHeld = (inp, d) => { for (const code of inp.keys) { const k = KEYDIR[code]; if (k && (d == null || keyFwd(inp, k)*d < 0)) return true; } return false; };   // any direction key, or (with d) one pointing back toward his own line
@@ -6079,7 +11886,7 @@ function matchUpdate(dt) {
   const clockOn = M.phase === 'play' || (M.phase === 'set' && M.set.kind !== 'try' && M.set.kind !== 'score');
   if (clockOn) {
     M.clock += dt; M.dclock += dt;
-    if (!M.hooter && M.clock >= periodLen()) { M.hooter = true; if (!M.demo) { say('Last Play'); sfx('horn'); } }
+    if (!M.hooter && M.clock >= periodLen()) { M.hooter = true; if (!M.demo) { say(K_('Last Play')); sfx('horn'); } }
   }
   handleUser(dt);
   if (M.phase === 'cut') return;                           // a drop goal's close-up opened on this step: the world is frozen from here
@@ -6189,8 +11996,8 @@ function honours(c, rows) {
 }
 function matchPoints(us, them, ourTries) {
   let p = 0; const why = [];
-  if (us > them) { p += 4; why.push('Win'); } else if (us === them) { p += 2; why.push('Draw'); } else if (them-us <= 7) { p += 1; why.push('Losing Bonus'); }
-  if (ourTries >= 4) { p += 1; why.push('Try Bonus'); }
+  if (us > them) { p += 4; why.push(T_('Win##result')); } else if (us === them) { p += 2; why.push(T_('Draw##result')); } else if (them-us <= 7) { p += 1; why.push(T_('Losing Bonus')); }
+  if (ourTries >= 4) { p += 1; why.push(T_('Try Bonus')); }
   return { p, why };
 }
 /* The chase is the table talking. The points are the ones standings() already awards: 4 a win, 2 a draw,
@@ -6198,7 +12005,7 @@ function matchPoints(us, them, ourTries) {
    return from here is a win and a try bonus from every game left (5), plus the slam if it is still unbeaten.
    Nothing here is a new rule, and a match in progress is still not stored. */
 const CHASE_WIN = 5, CHASE_DRAW = 3, CHASE_GS = 3;
-function ordinal(n) { return n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'); }
+function ordinal(n) { return n === 1 ? T_('{0}st', n) : n === 2 ? T_('{0}nd', n) : n === 3 ? T_('{0}rd', n) : T_('{0}th', n); }
 function ptsWord(n) { return n === 1 ? 'point' : 'points'; }
 function maxPoints(row, left) {
   if (left <= 0) return row.Pts;
@@ -6238,10 +12045,10 @@ function chaseFacts(c, rows) {
 function positionPhrase(c, f) {
   const ord = ordinal(f.place + 1);
   if (!f.neighbour) return ord;
-  if (f.gap === 0) return ord + ', level on points with ' + c.teams[f.neighbour.i].name;
+  if (f.gap === 0) return T_('{0}, level on points with {1}', ord, sideName(c.teams[f.neighbour.i]));
   return f.place === 0
-    ? ord + ', ' + f.gap + ' ' + ptsWord(f.gap) + ' clear'
-    : ord + ', ' + f.gap + ' ' + ptsWord(f.gap) + ' behind';
+    ? TN_(f.gap, '{1}, {0} point clear', '{1}, {0} points clear', ord)
+    : TN_(f.gap, '{1}, {0} point behind', '{1}, {0} points behind', ord);
 }
 function splitBy(ahead, behind) {
   if (ahead.Pts !== behind.Pts) return null;
@@ -6250,63 +12057,63 @@ function splitBy(ahead, behind) {
   return null;
 }
 function chaseTitle(c, rows) {
-  if (c.round < 5) return 'Round ' + (c.round + 1) + ' of 5';
+  if (c.round < 5) return T_('Round {0} of 5', c.round + 1);
   const mine = new Set(honours(c, rows).filter(h => h[1] === c.user).map(h => h[0]));
-  if (mine.has('Grand Slam')) return 'Grand Slam';
-  if (mine.has('Champions')) return 'Champions';
-  if (mine.has('Triple Crown')) return 'Triple Crown';
-  if (mine.has('Wooden Spoon')) return 'Wooden Spoon';
-  return ['Runners-Up', '3rd', '4th', '5th'][rows.findIndex(r => r.i === c.user) - 1] || 'Final Table';
+  if (mine.has('Grand Slam')) return K_('Grand Slam');
+  if (mine.has('Champions')) return K_('Champions');
+  if (mine.has('Triple Crown')) return K_('Triple Crown');
+  if (mine.has('Wooden Spoon')) return K_('Wooden Spoon');
+  return [K_('Runners-Up'), K_('3rd'), K_('4th'), K_('5th')][rows.findIndex(r => r.i === c.user) - 1] || K_('Final Table');
 }
 function finishLine(c, rows) {
-  const name = c.teams[c.user].name;
+  const name = sideName(c.teams[c.user]);
   const mine = new Set(honours(c, rows).filter(h => h[1] === c.user).map(h => h[0]));
   const place = rows.findIndex(r => r.i === c.user);
   const me = rows[place];
-  if (mine.has('Grand Slam')) return name + ' win the Grand Slam' + (mine.has('Triple Crown') ? ' and the Triple Crown' : '');
+  if (mine.has('Grand Slam')) return mine.has('Triple Crown') ? T_('{0} win the Grand Slam and the Triple Crown', name) : T_('{0} win the Grand Slam', name);
   if (mine.has('Champions')) {
-    let line = name + ' win the championship' + (mine.has('Triple Crown') ? ' and the Triple Crown' : '');
+    let line = mine.has('Triple Crown') ? T_('{0} win the championship and the Triple Crown', name) : T_('{0} win the championship', name);
     const next = rows[1];
-    if (next && next.Pts === me.Pts) { const how = splitBy(me, next); if (how) line += ', ahead on ' + how; }
+    if (next && next.Pts === me.Pts) { const how = splitBy(me, next); if (how) line = how === 'tries' ? T_('{0}, ahead on tries', line) : T_('{0}, ahead on points difference', line); }
     return line;
   }
-  if (mine.has('Triple Crown')) return name + ' take the Triple Crown, and finish ' + ordinal(place + 1);
-  if (mine.has('Wooden Spoon')) return name + ' take the Wooden Spoon';
+  if (mine.has('Triple Crown')) return T_('{0} take the Triple Crown, and finish {1}', name, ordinal(place + 1));
+  if (mine.has('Wooden Spoon')) return T_('{0} take the Wooden Spoon', name);
   const champRow = rows[0], gap = champRow.Pts - me.Pts;
   if (gap === 0) {
-    const how = splitBy(champRow, me);
-    return name + ' finish ' + ordinal(place + 1) + ', level with ' + c.teams[champRow.i].name + (how ? ', behind on ' + how : '');
+    const how = splitBy(champRow, me), line = T_('{0} finish {1}, level with {2}', name, ordinal(place + 1), sideName(c.teams[champRow.i]));
+    return how === 'tries' ? T_('{0}, behind on tries', line) : how ? T_('{0}, behind on points difference', line) : line;
   }
-  return name + ' finish ' + ordinal(place + 1) + ', ' + gap + ' ' + ptsWord(gap) + ' short of ' + c.teams[champRow.i].name;
+  return TN_(gap, '{1} finish {2}, {0} point short of {3}', '{1} finish {2}, {0} points short of {3}', name, ordinal(place + 1), sideName(c.teams[champRow.i]));
 }
 function fixtureStake(c, rows) {
   if (!c || c.round >= 5) return '';
   const f = chaseFacts(c, rows);
-  if (f.left === 1 && f.me.W === 4 && f.me.W === f.me.P) return 'For the Grand Slam';
+  if (f.left === 1 && f.me.W === 4 && f.me.W === f.me.P) return T_('For the Grand Slam');
   if (f.clinched) return '';
-  if (clearsAll(c, rows, 2, 3)) return 'A draw is enough';
-  if (clearsAll(c, rows, 4, 1)) return 'A win takes the title';
-  if (clearsAll(c, rows, 5, 1)) return 'A try-bonus win takes the title';
+  if (clearsAll(c, rows, 2, 3)) return T_('A draw is enough');
+  if (clearsAll(c, rows, 4, 1)) return T_('A win takes the title');
+  if (clearsAll(c, rows, 5, 1)) return T_('A try-bonus win takes the title');
   const withWin = f.me.Pts + CHASE_WIN + (f.left - 1) * CHASE_WIN + (f.me.W === f.me.P ? CHASE_GS : 0);
-  if (f.me.Pts + CHASE_DRAW + (f.left - 1) * CHASE_WIN < f.bar && withWin >= f.bar) return 'Must win to stay in it';
+  if (f.me.Pts + CHASE_DRAW + (f.left - 1) * CHASE_WIN < f.bar && withWin >= f.bar) return T_('Must win to stay in it');
   return '';
 }
 function chaseLine(c, rows) {
   if (c.round >= 5) return finishLine(c, rows);
-  if (c.round === 0) return 'Five rounds. Top the table.';
+  if (c.round === 0) return T_('Five rounds. Top the table.');
   const f = chaseFacts(c, rows);
-  if (f.clinched) return 'Champions, with ' + (f.left === 1 ? 'a round' : f.left + ' rounds') + ' to play';
+  if (f.clinched) return TN_(f.left, 'Champions, with a round to play', 'Champions, with {0} rounds to play');
   const pos = positionPhrase(c, f);
-  if (!f.alive) return pos + ', and out of the title';
+  if (!f.alive) return T_('{0}, and out of the title', pos);
   if (f.place === 0 || fixtureStake(c, rows)) return pos;
-  return pos + '. Still in it';
+  return T_('{0}. Still in it', pos);
 }
 function champNote(c) {
-  const name = c.teams[c.user].name;
-  if (c.round >= 5) return name + ' · ' + chaseTitle(c, standings(c));
-  if (c.round === 0) return name + ' · Round 1 of 5';
+  const name = sideName(c.teams[c.user]);
+  if (c.round >= 5) return name + ' · ' + T_(chaseTitle(c, standings(c)));
+  if (c.round === 0) return name + ' · ' + T_('Round {0} of 5', 1);
   const rows = standings(c), f = chaseFacts(c, rows);
-  return name + ' · ' + (f.clinched ? 'Champions' : ordinal(f.place + 1)) + ' · Round ' + (c.round + 1) + ' of 5';
+  return name + ' · ' + (f.clinched ? T_('Champions') : ordinal(f.place + 1)) + ' · ' + T_('Round {0} of 5', c.round + 1);
 }
 function recordChampResult() {
   if (!champ || champ.round >= 5 || !M || !M.champ || M.demo || M.two || practice || M.champResultDone) return;
@@ -6395,9 +12202,9 @@ const CLUB_LEVEL = { QUI:11 };   // Quins, the amateur club: Counties 5 Surrey b
 const CLUB_COUNTY = { FAR:'SUR', WIM:'SUR', GUI:'SUR', IRO:'SUR', COB:'SUR', WEY:'SUR', ORU:'SUR', HAS:'SUR', KIN:'SUR', GDN:'SUR', QUI:'SUR',
   EFF:'SUR', WAN:'SUR', EGH:'SUR', MER:'SUR', MIT:'SUR', FEL:'SUR', ALD:'HAM' };
 const COUNTY_CUPS = {
-  SUR:[{ name:'Surrey Cup', to:5 }, { name:'Surrey Trophy', to:8 }, { name:'Surrey Shield', to:10 }, { name:'Surrey Bowl', to:12 }],
-  HAM:[{ name:'Hampshire Cup', to:7 }, { name:'Hampshire Bowl', to:9 }, { name:'Hampshire Plate', to:12 }],
-  ANY:[{ name:'County Cup', to:5 }, { name:'County Trophy', to:8 }, { name:'County Shield', to:10 }, { name:'County Bowl', to:12 }],
+  SUR:[{ name:K_('Surrey Cup'), to:5 }, { name:K_('Surrey Trophy'), to:8 }, { name:K_('Surrey Shield'), to:10 }, { name:K_('Surrey Bowl'), to:12 }],
+  HAM:[{ name:K_('Hampshire Cup'), to:7 }, { name:K_('Hampshire Bowl'), to:9 }, { name:K_('Hampshire Plate'), to:12 }],
+  ANY:[{ name:K_('County Cup'), to:5 }, { name:K_('County Trophy'), to:8 }, { name:K_('County Shield'), to:10 }, { name:K_('County Bowl'), to:12 }],
 };
 /* LOCAL (src/data.js): every club of the new county lists has its county, and a county with sourced cups by level has its own table (src/clubs-local.js:
    only what the research sourced; Surrey's and Hampshire's here stay as they are). A county with none plays the plain table, never an invented name. */
@@ -6459,14 +12266,14 @@ function compCupRivals(t, n = 7) {
    first (M.cupKO, src/arcade.js), so the toss is rare. Pool matches keep their draws.
    ========================================================= */
 const CUPS = {
-  euro:{ id:'euro', name:'European Cup', lists:['eng', 'fra', 'cel', 'rsa'] },
-  world:{ id:'world', name:'World Cup' },
-  tour:{ id:'tour', name:'Home Nations Tour', tests:3, hosts:['NZL', 'RSA', 'AUS'], from:['ENG', 'IRE', 'SCO', 'WAL'] },
-  county:{ id:'county', name:'County Cup' },   // a Local club's county knockout (src/competitions.js): each cup carries its own name, the Surrey Shield or the Hampshire Bowl
+  euro:{ id:'euro', name:K_('European Cup'), lists:['eng', 'fra', 'cel', 'rsa'] },
+  world:{ id:'world', name:K_('World Cup') },
+  tour:{ id:'tour', name:K_('Home Nations Tour'), tests:3, hosts:['NZL', 'RSA', 'AUS'], from:['ENG', 'IRE', 'SCO', 'WAL'] },
+  county:{ id:'county', name:K_('County Cup') },   // a Local club's county knockout (src/competitions.js): each cup carries its own name, the Surrey Shield or the Hampshire Bowl
 };
 /* A cup's name: a county cup's own (c.name), else its kind's. */
-const cupTitle = c => (c.id === 'county' && c.name) || CUPS[c.id].name;
-const CUP_TRIPLE = { name:'Triple Crown', nations:['ENG', 'IRE', 'SCO', 'WAL'] };
+const cupTitle = c => T_((c.id === 'county' && c.name) || CUPS[c.id].name);
+const CUP_TRIPLE = { name:K_('Triple Crown'), nations:['ENG', 'IRE', 'SCO', 'WAL'] };
 /* Each trophy's metal: real silverware, gold or silver, and nothing else. Gold for the three cups; silver for a title (a league, the
    Championship's or a career's, or an international championship) and the Triple Crown. The one map: the Trophy Cabinet's trophies,
    tags and tallies, the career's trophy row and every cup's trophy read it (data-metal, whose tones are styles.css's --gold and
@@ -6500,7 +12307,7 @@ function trophyShapeCss() {
 const CUP_SIZE = { euro:4, world:12, tour:2, county:8 };             // sides in each
 const CUP_MADE = { euro:1, world:3, tour:1, county:1 };              // rounds drawn at the start; the rest follow from the results
 const CUP_POOL = ['A', 'B', 'C', 'D'];
-const CUP_TOUR_SIDE = { id:'HNS', name:'Home Nations', kit:'#c41e3a', trim:'#f2efe6', alt:'#1b2747', altTrim:'#c41e3a' };   // the touring side: red, a code no club or nation has
+const CUP_TOUR_SIDE = { id:'HNS', name:K_('Home Nations'), kit:'#c41e3a', trim:'#f2efe6', alt:'#1b2747', altTrim:'#c41e3a' };   // the touring side: red, a code no club or nation has
 let cupSerial = 0;                                         // with the time, a cup's uid (the Trophy Cabinet keeps each one once)
 
 const cupFree = list => list.filter(t => t && !t.legend);  // Legends sides (the Locker) never join a draw the player did not pick
@@ -6641,11 +12448,11 @@ function cupSettle(c) {
   }
 }
 function cupStage(c, k) {
-  if (c.id === 'euro') return k === 0 ? 'Semi-Final' : 'Final';
-  if (c.id === 'county') return ['Quarter-Final', 'Semi-Final', 'Final'][k];
+  if (c.id === 'euro') return k === 0 ? K_('Semi-Final') : K_('Final');
+  if (c.id === 'county') return [K_('Quarter-Final'), K_('Semi-Final'), K_('Final')][k];
   if (c.id === 'tour') return 'Test ' + (k + 1) + ' of ' + CUPS.tour.tests;
   if (k < 3) return 'Pool ' + CUP_POOL[c.pools.findIndex(p => p.includes(c.user))];
-  return ['Quarter-Final', 'Semi-Final', 'Final'][k - 3];
+  return [K_('Quarter-Final'), K_('Semi-Final'), K_('Final')][k - 3];
 }
 /* The user's next match, or null when he is out or the cup is over. */
 function cupFixture(c) {
@@ -6687,12 +12494,12 @@ function cupUserOut(c) {
 }
 /* How far the user went: Winners (Series Won), Runners-Up, Semi-Finalists, Quarter-Finalists, Pool Stage (Series Lost). */
 function cupFinish(c) {
-  if (c.id === 'tour') return cupWinner(c) === c.user ? 'Series Won' : 'Series Lost';
-  if (cupWinner(c) === c.user) return 'Winners';
+  if (c.id === 'tour') return cupWinner(c) === c.user ? K_('Series Won') : K_('Series Lost');
+  if (cupWinner(c) === c.user) return K_('Winners');
   let last = -1;
   c.results.forEach((rd, k) => { if (rd.some(m => m.h === c.user || m.a === c.user)) last = k; });
   const stage = last < 0 ? '' : cupStage(c, last);
-  return stage === 'Final' ? 'Runners-Up' : stage === 'Semi-Final' ? 'Semi-Finalists' : stage === 'Quarter-Final' ? 'Quarter-Finalists' : 'Pool Stage';
+  return stage === 'Final' ? K_('Runners-Up') : stage === 'Semi-Final' ? K_('Semi-Finalists') : stage === 'Quarter-Final' ? K_('Quarter-Finalists') : K_('Pool Stage');
 }
 /* The stage now ('Semi-Final', 'Pool B', 'Test 2 of 3'), or, once the user is done, how far he went. */
 function cupLabel(c) {
@@ -6864,7 +12671,7 @@ const CAREER_CALL = { bar:80, tour:88, every:4, tourAt:2 };
 const CAREER_MOVE = { from:[61, 99], to:[58, 75], band:1, offers:[2, 3] };
 const CAREER_EURO = ['eng', 'fra', 'cel', 'rsa'];   // the leagues whose winners play the European Cup (the cups engine's CUPS.euro.lists)
 const CAREER_HOME = ['ENG', 'IRE', 'SCO', 'WAL'];   // the home nations: the tour is theirs (CUPS.tour.from), and so is the Triple Crown
-const CAREER_CUP_NAME = { county:'County Cup', euro:'European Cup', world:'World Cup', tour:'Home Nations Tour' };   // a county cup's own name is on the cup (cupTitle)   // the cups engine's names (CUPS)
+const CAREER_CUP_NAME = { county:K_('County Cup'), euro:K_('European Cup'), world:K_('World Cup'), tour:K_('Home Nations Tour') };   // a county cup's own name is on the cup (cupTitle)   // the cups engine's names (CUPS)
 const CAREER_KINDS = ['league', 'county', 'euro', 'world', 'tour', 'triple'];   // a trophy's kind, in the card's order
 const CAREER_TROPHIES = 60;                          // the most kept, the latest
 const CAREER_POS = { F:[1, 2, 3], B:[4, 5, 6, 7] };   // sevens: forwards wear 1 to 3, backs 4 to 7
@@ -6877,7 +12684,7 @@ const CAREER_TRAIN = [1, 3, 5, 8];                   // skill points for 0, 1, 2
    are hidden for the youngest (practiceBarred), so the Kids level, Minis and a Mini have no game that trains Power: their Power comes
    from match tackles and the dilemmas (Tackle Drills, Gym Session). A Junior trains it at Tackling, Driving being an Adult's only. */
 const CAREER_DRILL_SKILL = { tag:'pace', egg:'handling', pass:'handling', circle:'handling', tackle:'power', scrum:'power', back:'handling', cones:'pace', defend:'pace', kick:'kicking' };
-const CAREER_DRILL_NAME = { tag:'Tag Chase', egg:'Bouncy Egg', pass:'Create a Gap', circle:'Pass Around the Circle', tackle:'Tackling', scrum:'Driving', back:'Ball Back', cones:'Cones', defend:'Defend a Breakaway', kick:'Kicking' };   // only if a drill has no name of its own
+const CAREER_DRILL_NAME = { tag:K_('Tag Chase'), egg:K_('Bouncy Egg'), pass:K_('Create a Gap'), circle:K_('Pass Around the Circle'), tackle:K_('Tackling'), scrum:K_('Driving'), back:K_('Ball Back'), cones:K_('Cones'), defend:K_('Defend a Breakaway'), kick:K_('Kicking') };   // only if a drill has no name of its own
 /* A match's deeds by your player: each try a point of Pace and one of Handling, each tackle a point of Power, each goal
    kicked a point of Kicking. At most CAREER_DEED_CAP points a match: training is where most of it comes from. */
 const CAREER_DEEDS = { tries:{ pace:1, handling:1 }, goals:{ kicking:1 }, tackles:{ power:1 } };
@@ -6909,7 +12716,7 @@ const careerLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(
 /* ---------- skills ---------- */
 function careerSkills() {                            // [key, label]: the team abilities, plus Stamina while the teams don't have it yet
   const out = ABILITIES.map(([k, l]) => [k, l]);
-  if (!out.some(([k]) => k === 'stamina')) out.push(['stamina', 'Stamina']);
+  if (!out.some(([k]) => k === 'stamina')) out.push(['stamina', K_('Stamina')]);
   return out;
 }
 const careerSkillKeys = () => careerSkills().map(([k]) => k);
@@ -6961,7 +12768,7 @@ function careerLeague(cr) {                          // his club's league now: M
   const key = careerLeagueKey(cr.league, cr.club);
   return key === IMPORT_POOL && !importLeague ? 'sur' : key;
 }
-const careerLeagueName = key => (key === IMPORT_POOL ? 'My League' : (TEAM_LISTS.find(l => l.key === key) || { name:'' }).name);
+const careerLeagueName = key => (key === IMPORT_POOL ? K_('My League') : (TEAM_LISTS.find(l => l.key === key) || { name:'' }).name);
 /* Where he plays now: his country in the international window and on tour, his club otherwise. */
 const careerWhere = cr => (cr.phase === 'intl' || cr.phase === 'tour' ? 'intl' : 'league');
 function careerTeamFor(cr, where) { return catSide(careerTeamBase(cr, where || careerWhere(cr)), careerCat(cr)); }
@@ -7161,7 +12968,7 @@ function careerTrainDone(res) {
 }
 function careerTrain(id) {
   if (!careerCanTrain(career) || !careerDrills(career).some(d => d.id === id)) return false;
-  practiceStart(id, { onDone:careerTrainDone, leaveLabel:'Back to Career' });
+  practiceStart(id, { onDone:careerTrainDone, leaveLabel:K_('Back to Career') });
   return true;
 }
 
@@ -7502,12 +13309,12 @@ function proMark(r) {
      the band Crunch adds, a tackle Hand-Off broke or made a Fend, a catch or an offload Safe Hands kept from going astray.
    ========================================================= */
 const TRAITS = [   // in ABILITIES order; name is the label everywhere (cards, call-outs, the career hub)
-  { id:'burst',   name:'Burst',      skill:'pace',     unlock:80, shirts:[7] },        // the wing
-  { id:'crunch',  name:'Crunch',     skill:'power',    unlock:80, shirts:[1, 2, 3] },  // a forward
-  { id:'handoff', name:'Hand-Off',   skill:'power',    unlock:90, shirts:[6] },        // the centre
-  { id:'safe',    name:'Safe Hands', skill:'handling', unlock:80, shirts:[4] },        // the scrum-half
-  { id:'boot',    name:'Long Boot',  skill:'kicking',  unlock:80, shirts:[5] },        // the fly-half
-  { id:'engine',  name:'Engine',     skill:'stamina',  unlock:80, shirts:[1, 2, 3] },  // a forward
+  { id:'burst',   name:K_('Burst'),      skill:'pace',     unlock:80, shirts:[7] },        // the wing
+  { id:'crunch',  name:K_('Crunch'),     skill:'power',    unlock:80, shirts:[1, 2, 3] },  // a forward
+  { id:'handoff', name:K_('Hand-Off'),   skill:'power',    unlock:90, shirts:[6] },        // the centre
+  { id:'safe',    name:K_('Safe Hands'), skill:'handling', unlock:80, shirts:[4] },        // the scrum-half
+  { id:'boot',    name:K_('Long Boot'),  skill:'kicking',  unlock:80, shirts:[5] },        // the fly-half
+  { id:'engine',  name:K_('Engine'),     skill:'stamina',  unlock:80, shirts:[1, 2, 3] },  // a forward
 ];
 const TRAIT = {
   star:5,                                   // the ability a team needs for that ability's star(s)
@@ -7540,7 +13347,7 @@ function teamStars(t, taken) {
   return out;
 }
 /* The team cards' line: the trait names, in TRAITS order. */
-const teamTraitNames = t => [...teamStars(t).values()].flat().sort((a, b) => TRAITS.indexOf(TRAIT_BY[a]) - TRAITS.indexOf(TRAIT_BY[b])).map(id => TRAIT_BY[id].name);
+const teamTraitNames = t => [...teamStars(t).values()].flat().sort((a, b) => TRAITS.indexOf(TRAIT_BY[a]) - TRAITS.indexOf(TRAIT_BY[b])).map(id => T_(TRAIT_BY[id].name));
 /* Your career player's traits: each one his skill has reached. */
 const careerTraitIds = cr => (cr && cr.skills ? TRAITS.filter(tr => (+cr.skills[tr.skill] || 0) >= tr.unlock).map(tr => tr.id) : []);
 /* Hand them out for this match: newMatch, then careerArm once your player is known. Nothing outside a match you play. */
@@ -7660,56 +13467,56 @@ function traitMarks(r) {
      cup won.
    ========================================================= */
 const LOCKER_TIERS = [1, 3, 10];                            // Bronze, Silver, Gold
-const LOCKER_MEDALS = ['Bronze', 'Silver', 'Gold'];
+const LOCKER_MEDALS = [K_('Bronze##medal'), K_('Silver##medal'), K_('Gold##medal')];
 const LOCKER_MAX = 9999;                                     // a count stops here
 /* Each feat: its name (a label, Title Case), its line (one plain sentence for a child), and the ball or boots its Bronze and its
    Silver unlock ('ball:pink', 'boots:red'). Match feats first, in the order of the Locker's grid. */
 const LOCKER_FEATS = [
-  { id:'hat',      name:'Hat-Trick',     line:'Score 3 tries in a match.',       unlock:['ball:white', 'boots:red'] },
-  { id:'sharp',    name:'Sharpshooter',  line:'Kick 3 goals in a match.',        unlock:['boots:white', 'ball:sky'] },
-  { id:'hit',      name:'Big Hitter',    line:'Make 3 Big Hits in a match.',     unlock:['ball:red', 'boots:blue'] },
-  { id:'clean',    name:'Clean Sheet',   line:'Win and let in no tries.',        unlock:['boots:sky', 'ball:blue'] },
-  { id:'golden',   name:'Golden Try',    line:'Win in Golden Try.',              unlock:['ball:orange', 'boots:yellow'] },
-  { id:'comeback', name:'Comeback',      line:'Win after losing at half time.',  unlock:['boots:orange', 'ball:purple'] },
-  { id:'drop',     name:'Drop Goal',     line:'Score a drop goal.',              unlock:['ball:pink', 'boots:pink'] },
-  { id:'fire',     name:'On Fire Twice', line:'Go On Fire twice in a match.',    unlock:['boots:neon', 'ball:neon'] },
-  { id:'champ',    name:'Champions',     line:'Win a Championship.',             unlock:['boots:silver', 'ball:gold'] },
-  { id:'star',     name:'Star Pupil',    line:'Get 3 stars in a mini game.',     unlock:['boots:purple', 'ball:stripes'] },
-  { id:'silver',   name:'Silverware',    line:'Win a cup or a crown.',           unlock:['ball:silver', 'boots:gold'] },
-  { id:'callup',   name:'Call-Up',       line:'Get called up.',                  unlock:['boots:rainbow', 'ball:rainbow'] },
+  { id:'hat',      name:K_('Hat-Trick'),     line:K_('Score 3 tries in a match.'),       unlock:['ball:white', 'boots:red'] },
+  { id:'sharp',    name:K_('Sharpshooter'),  line:K_('Kick 3 goals in a match.'),        unlock:['boots:white', 'ball:sky'] },
+  { id:'hit',      name:K_('Big Hitter'),    line:K_('Make 3 Big Hits in a match.'),     unlock:['ball:red', 'boots:blue'] },
+  { id:'clean',    name:K_('Clean Sheet'),   line:K_('Win and let in no tries.'),        unlock:['boots:sky', 'ball:blue'] },
+  { id:'golden',   name:K_('Golden Try'),    line:K_('Win in Golden Try.'),              unlock:['ball:orange', 'boots:yellow'] },
+  { id:'comeback', name:K_('Comeback'),      line:K_('Win after losing at half time.'),  unlock:['boots:orange', 'ball:purple'] },
+  { id:'drop',     name:K_('Drop Goal'),     line:K_('Score a drop goal.'),              unlock:['ball:pink', 'boots:pink'] },
+  { id:'fire',     name:K_('On Fire Twice'), line:K_('Go On Fire twice in a match.'),    unlock:['boots:neon', 'ball:neon'] },
+  { id:'champ',    name:K_('Champions'),     line:K_('Win a Championship.'),             unlock:['boots:silver', 'ball:gold'] },
+  { id:'star',     name:K_('Star Pupil'),    line:K_('Get 3 stars in a mini game.'),     unlock:['boots:purple', 'ball:stripes'] },
+  { id:'silver',   name:K_('Silverware'),    line:K_('Win a cup or a crown.'),           unlock:['ball:silver', 'boots:gold'] },
+  { id:'callup',   name:K_('Call-Up'),       line:K_('Get called up.'),                  unlock:['boots:rainbow', 'ball:rainbow'] },
 ];
 const LOCKER_EVENTS = { champ:'champ', euro:'silver', world:'silver', tour:'silver', triple:'silver', callup:'callup' };   // lockerEvent's ids and the medal each counts toward
 /* The balls: the first is the ball as it always was. band: two stripes; rainbow: the colours along it; shine: a gold sheen. */
 const LOCKER_BALLS = [
-  { id:'classic', name:'Classic',  fill:'#f6f3ea', line:'#3b2f22' },
-  { id:'white',   name:'White',    fill:'#ffffff', line:'#56626b' },
-  { id:'pink',    name:'Pink',     fill:'#ff7eb6', line:'#6e1a44' },
-  { id:'neon',    name:'Neon',     fill:'#dcff3d', line:'#465400' },
-  { id:'sky',     name:'Sky Blue', fill:'#6fc8f2', line:'#123c52' },
-  { id:'orange',  name:'Orange',   fill:'#ff8a2a', line:'#552700' },
-  { id:'red',     name:'Red',      fill:'#ec3440', line:'#470a10' },
-  { id:'blue',    name:'Blue',     fill:'#3a7bff', line:'#0d2260' },
-  { id:'purple',  name:'Purple',   fill:'#a274ff', line:'#2c1060' },
-  { id:'silver',  name:'Silver',   fill:'#cfd6db', line:'#3c464d', shine:true },
-  { id:'stripes', name:'Stripes',  fill:'#f6f3ea', line:'#1b2747', band:'#c8102e' },
-  { id:'rainbow', name:'Rainbow',  fill:'#f6f3ea', line:'#3b2f22', rainbow:true },
-  { id:'gold',    name:'Gold',     fill:'#ffcf3d', line:'#5e4100', shine:true },
+  { id:'classic', name:K_('Classic'),  fill:'#f6f3ea', line:'#3b2f22' },
+  { id:'white',   name:K_('White'),    fill:'#ffffff', line:'#56626b' },
+  { id:'pink',    name:K_('Pink'),     fill:'#ff7eb6', line:'#6e1a44' },
+  { id:'neon',    name:K_('Neon'),     fill:'#dcff3d', line:'#465400' },
+  { id:'sky',     name:K_('Sky Blue'), fill:'#6fc8f2', line:'#123c52' },
+  { id:'orange',  name:K_('Orange'),   fill:'#ff8a2a', line:'#552700' },
+  { id:'red',     name:K_('Red'),      fill:'#ec3440', line:'#470a10' },
+  { id:'blue',    name:K_('Blue'),     fill:'#3a7bff', line:'#0d2260' },
+  { id:'purple',  name:K_('Purple'),   fill:'#a274ff', line:'#2c1060' },
+  { id:'silver',  name:K_('Silver'),   fill:'#cfd6db', line:'#3c464d', shine:true },
+  { id:'stripes', name:K_('Stripes'),  fill:'#f6f3ea', line:'#1b2747', band:'#c8102e' },
+  { id:'rainbow', name:K_('Rainbow'),  fill:'#f6f3ea', line:'#3b2f22', rainbow:true },
+  { id:'gold',    name:K_('Gold'),     fill:'#ffcf3d', line:'#5e4100', shine:true },
 ];
 /* The boots: the first, Black, is the default and draws as today (the top view shows no boots). */
 const LOCKER_BOOTS = [
-  { id:'black',   name:'Black',      col:'#1c1c1c' },
-  { id:'white',   name:'White',      col:'#f6f3ea' },
-  { id:'red',     name:'Red',        col:'#ec3440' },
-  { id:'blue',    name:'Blue',       col:'#3a7bff' },
-  { id:'neon',    name:'Neon Green', col:'#7dff3d' },
-  { id:'pink',    name:'Pink',       col:'#ff6fb0' },
-  { id:'orange',  name:'Orange',     col:'#ff8a2a' },
-  { id:'sky',     name:'Sky Blue',   col:'#6fc8f2' },
-  { id:'purple',  name:'Purple',     col:'#a274ff' },
-  { id:'yellow',  name:'Yellow',     col:'#ffe03d' },
-  { id:'silver',  name:'Silver',     col:'#cfd6db' },
-  { id:'rainbow', name:'Rainbow',    col:'#ff4f4f', rainbow:true },
-  { id:'gold',    name:'Gold',       col:'#ffcf3d' },
+  { id:'black',   name:K_('Black'),      col:'#1c1c1c' },
+  { id:'white',   name:K_('White'),      col:'#f6f3ea' },
+  { id:'red',     name:K_('Red'),        col:'#ec3440' },
+  { id:'blue',    name:K_('Blue'),       col:'#3a7bff' },
+  { id:'neon',    name:K_('Neon Green'), col:'#7dff3d' },
+  { id:'pink',    name:K_('Pink'),       col:'#ff6fb0' },
+  { id:'orange',  name:K_('Orange'),     col:'#ff8a2a' },
+  { id:'sky',     name:K_('Sky Blue'),   col:'#6fc8f2' },
+  { id:'purple',  name:K_('Purple'),     col:'#a274ff' },
+  { id:'yellow',  name:K_('Yellow'),     col:'#ffe03d' },
+  { id:'silver',  name:K_('Silver'),     col:'#cfd6db' },
+  { id:'rainbow', name:K_('Rainbow'),    col:'#ff4f4f', rainbow:true },
+  { id:'gold',    name:K_('Gold'),       col:'#ffcf3d' },
 ];
 const LOCKER_RAINBOW = ['#ff4f4f', '#ff9a2a', '#ffe03d', '#5fd35f', '#3a9bff', '#8a5cff'];
 /* The Legends: the sides that won a World Cup, named by nation and year only (never a player's name, likeness or nickname), in
@@ -7751,6 +13558,7 @@ const LEGENDS = [
   legend('women', 'New Zealand', 2017, 'pace', 'power'),
   legend('women', 'England', 2025, 'power', null),
 ];
+const legendName = t => (t.cat === 'women' ? T_('{0} Women##side', listName(t)) : t.cat === 'minis' ? T_('{0} Minis##side', listName(t)) : listName(t));   // a Legends side's name as shown: t.name, its nation in the language
 const lockerList = cat => LEGENDS.filter(t => t.cat === cat);   // one list, 'men' or 'women', in date order: the nth Gold unlocks its nth side, if it has one
 
 /* ---------- the record ---------- */
@@ -8136,7 +13944,7 @@ function drawTags(dt, r) {                                 // on-pitch tags: cha
     let [x, y] = toS(t.x, t.y);
     const edge = tagBox();                                          // insets 0: 76 / 60 / W-200, as before. A right inset walks the clamp in with the buttons
     y = Math.max(edge.top, y - 2.2*r - 14*u); x = clamp(x, edge.left, V.W - edge.right);
-    ctx.globalAlpha = a; ctx.strokeText(t.text.toUpperCase(), x, y); ctx.fillText(t.text.toUpperCase(), x, y);
+    ctx.globalAlpha = a; ctx.strokeText(T_(t.text).toUpperCase(), x, y); ctx.fillText(T_(t.text).toUpperCase(), x, y);
     t.t += dt;
   }
   ctx.globalAlpha = 1;
@@ -8194,7 +14002,7 @@ function drawCalls(dt, at) {
     if (!pt) { t.hid = (t.hid || 0) + dt; if (t.hid > hold) t.t += dt; continue; }      // off the frame: its clock waits for him, for so long
     t.t += dt;
     if (!on) { on = true; ctx.save(); ctx.font = `800 17px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; }
-    const u = clamp(t.t/L, 0, 1), a = clamp((L - t.t)/0.25, 0, 1), text = (t.who ? t.text + ': ' + t.who : t.text).toUpperCase(), lift = RM ? 0 : CALL_RISE*u;
+    const u = clamp(t.t/L, 0, 1), a = clamp((L - t.t)/0.25, 0, 1), text = (t.who ? T_(t.text) + ': ' + t.who : T_(t.text)).toUpperCase(), lift = RM ? 0 : CALL_RISE*u;
     const m = ctx.measureText(text), w = ((m && m.width) || text.length*8.5) + 22, h = CALL_H;
     if (!t.place) t.place = callPlace(t, pt, w, edge, at);                                // once: it never jumps
     const c = callSpot(t.place, pt, w, lift, edge), x = c.x, y = c.y;
@@ -8314,8 +14122,8 @@ function cutText(text, y, size, alpha) {
   ctx.globalAlpha = a0*(alpha == null ? 1 : alpha);
   ctx.font = `900 ${Math.round(size)}px 'Big Shoulders Display', Impact, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillText(text.toUpperCase(), V.W/2 + 2, y + 3);
-  ctx.fillStyle = '#f1eee4'; ctx.fillText(text.toUpperCase(), V.W/2, y);
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillText(T_(text).toUpperCase(), V.W/2 + 2, y + 3);
+  ctx.fillStyle = '#f1eee4'; ctx.fillText(T_(text).toUpperCase(), V.W/2, y);
   ctx.globalAlpha = a0;
 }
 function cutTag(text, g) {
@@ -8326,24 +14134,25 @@ function cutTag(text, g) {
 /* two player: each player's cue in the bottom bar of a close-up, in his colour and naming his own key (the on-screen buttons are off,
    so this is where a pair learns that Kick at goal, Push and Jump are the Pass key). The owner's cue stays until the verdict; the
    other player's until his choice locks. [[seat, text], ...], Player 1's first */
-const KEYCAP = { KeyW:'W', KeyA:'A', KeyS:'S', KeyD:'D', KeyF:'F', KeyG:'G', KeyH:'H', KeyJ:'J', KeyK:'K', KeyL:'L', Slash:'/', Period:'.', Comma:',', Space:'Space', ShiftLeft:'Shift', ShiftRight:'Shift', Numpad1:'Num 1', Numpad2:'Num 2', Numpad3:'Num 3' };
+const KEYCAP = { KeyW:'W', KeyA:'A', KeyS:'S', KeyD:'D', KeyF:'F', KeyG:'G', KeyH:'H', KeyJ:'J', KeyK:'K', KeyL:'L', Slash:'/', Period:'.', Comma:',', Space:K_('Space'), ShiftLeft:K_('Shift'), ShiftRight:K_('Shift'), Numpad1:K_('Num 1'), Numpad2:K_('Num 2'), Numpad3:K_('Num 3') };
+const keyCap = code => { const k = KEYCAP[code]; return k && k.length > 1 ? T_(k) : k; };   // a key's name as shown: the letters are the keyboard's own in every language
 function seatKey(s, act) {                                 // what seat s presses for an action, as the screen names it: a keycap, or a controller button by its position
   const sch = seatScheme(s);
-  if (!sch) return act === 'a' ? 'Bottom Button' : act === 'b' ? 'Right Button' : act === 'c' ? 'Shoulder' : act === 'x' ? 'Stick' : 'Stick';
-  if (act === 'x') return sch === 'right' ? 'Arrows' : 'A D';   // a sideways step or guard
-  if (act === 'm') return sch === 'right' ? 'Arrows' : 'W A S D';
-  return KEYCAP[KB[sch][act][0]] || KB[sch][act][0];
+  if (!sch) return act === 'a' ? T_('Bottom Button') : act === 'b' ? T_('Right Button') : act === 'c' ? T_('Shoulder##controller button') : act === 'x' ? T_('Stick##joystick') : T_('Stick##joystick');
+  if (act === 'x') return sch === 'right' ? T_('Arrows##keys') : 'A D';   // a sideways step or guard
+  if (act === 'm') return sch === 'right' ? T_('Arrows##keys') : 'W A S D';
+  return keyCap(KB[sch][act][0]) || KB[sch][act][0];
 }
 function cutCues(c) {
   const out = [], key = (t, act) => seatKey(seatOfTeam(t), act);
-  if (c.kind === 'scrum') { for (const t of [0, 1]) out.push([seatOfTeam(t), key(t, 'a') + ' · Push']); return out; }
-  if (c.kind === 'lineout') { for (const t of [0, 1]) out.push([seatOfTeam(t), key(t, 'a') + ' · Jump']); return out; }
+  if (c.kind === 'scrum') { for (const t of [0, 1]) out.push([seatOfTeam(t), key(t, 'a') + ' · ' + T_('Push')]); return out; }
+  if (c.kind === 'lineout') { for (const t of [0, 1]) out.push([seatOfTeam(t), key(t, 'a') + ' · ' + T_('Jump')]); return out; }
   if (c.kind === 'maul') return c.result ? out : maulCues(c);   // src/maul.js
-  if (c.kind === 'goal') { const t = c.g.team; if (!c.after && !c.g.out && !c.g.watch) out.push([seatOfTeam(t), c.g.type === 'drop' ? key(t, 'b') + ' · Drop Goal' : 'Hold ' + key(t, 'a') + ' · Kick']); return out; }
+  if (c.kind === 'goal') { const t = c.g.team; if (!c.after && !c.g.out && !c.g.watch) out.push([seatOfTeam(t), c.g.type === 'drop' ? key(t, 'b') + ' · ' + T_('Drop Goal') : T_('Hold {0}##keep this key down', key(t, 'a')) + ' · ' + T_('Kick')]); return out; }
   if (c.out != null) return out;
   const k = c.kind, U = c.own, O = 1 - c.own;
-  out.push([seatOfTeam(U), k === 'past' ? key(U, 'x') + ' · Step Left · Step Right' : k === 'pass' ? key(U, 'a') + ' Pass · ' + key(U, 'b') + ' Dummy' : k === 'tackle' ? key(U, 'a') + ' · Tackle' : key(U, 'a') + ' · Block']);
-  if (!c.locked) out.push([seatOfTeam(O), k === 'past' ? key(O, 'x') + ' · Guard Left · Guard Right' : k === 'pass' ? key(O, 'x') + ' · Drift · Rush' : k === 'tackle' ? key(O, 'x') + ' · Step Left · Step Right' : key(O, 'b') + ' · Dummy']);
+  out.push([seatOfTeam(U), k === 'past' ? key(U, 'x') + ' · ' + T_('Step Left') + ' · ' + T_('Step Right') : k === 'pass' ? T_('{0} Pass##press this key', key(U, 'a')) + ' · ' + T_('{0} Dummy##press this key', key(U, 'b')) : k === 'tackle' ? key(U, 'a') + ' · ' + T_('Tackle') : key(U, 'a') + ' · ' + T_('Block')]);
+  if (!c.locked) out.push([seatOfTeam(O), k === 'past' ? key(O, 'x') + ' · ' + T_('Guard Left') + ' · ' + T_('Guard Right') : k === 'pass' ? key(O, 'x') + ' · ' + T_('Drift##defence') + ' · ' + T_('Rush##defence') : k === 'tackle' ? key(O, 'x') + ' · ' + T_('Step Left') + ' · ' + T_('Step Right') : key(O, 'b') + ' · ' + T_('Dummy')]);
   out.sort((a, b) => a[0] - b[0]);
   return out;
 }
@@ -8356,10 +14165,15 @@ function cutSeatTag(s, x, y, size) {                       // two player: a seat
 }
 function drawCutCues(c, g) {
   const cues = cutCues(c); if (!cues.length) return;
-  ctx.font = `700 ${Math.round(g.H*0.034)}px 'Atkinson Hyperlegible', system-ui, sans-serif`; ctx.textBaseline = 'middle';
-  for (const [s, text] of cues) {
+  const lines = cues.map(([s, text]) => [s, (T_('Player {0}', s + 1) + ' · ' + text).toUpperCase()]), room = cues.length > 1 ? (g.W - 56)/2 : g.W - 32;
+  let px = Math.round(g.H*0.034);
+  const font = () => { ctx.font = `700 ${px}px 'Atkinson Hyperlegible', system-ui, sans-serif`; };
+  font(); ctx.textBaseline = 'middle';
+  if (langCode !== 'en') { const floor = Math.max(9, Math.round(px*0.75)); while (px > floor && lines.some(([, t]) => ctx.measureText(t).width > room)) { px--; font(); } }   // another language's longer cues: smaller, then pressed to fit, never over each other (src/lang.js)
+  for (const [s, t] of lines) {
     ctx.fillStyle = s === 1 ? C.p2 : C.ctrl; ctx.textAlign = s === 1 ? 'right' : 'left';
-    ctx.fillText(('Player ' + (s + 1) + ' · ' + text).toUpperCase(), s === 1 ? g.W - 16 : 16, g.H*0.965);
+    if (langCode !== 'en') ctx.fillText(t, s === 1 ? g.W - 16 : 16, g.H*0.965, room);
+    else ctx.fillText(t, s === 1 ? g.W - 16 : 16, g.H*0.965);
   }
 }
 function drawScrum(c, g) {
@@ -8381,7 +14195,7 @@ function drawScrum(c, g) {
     const f = team === 0 ? 1 : -1, px = mid - f*(0.92 + gap/2)*sc, ty = ground - 1.75*sc, tag = Math.max(16, H*0.045);
     cutSeatTag(seatOfTeam(team), px, ty, tag);
     const m = c.msg[team];
-    if (m && t - m.at < 0.9) { ctx.fillStyle = ringCol(team); ctx.font = `800 ${Math.round(H*0.045)}px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(m.text.toUpperCase(), px, ty - tag*0.9 - 4); }
+    if (m && t - m.at < 0.9) { ctx.fillStyle = ringCol(team); ctx.font = `800 ${Math.round(H*0.045)}px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(T_(m.text).toUpperCase(), px, ty - tag*0.9 - 4); }
   }
   // whose ball it will be (2026-11-09): the bar's middle is the line that decides it, and the feeder's head start leans the bar its
   // way from Crouch (SCRUM_HEAD). Each half fills at that pack's penalty line, in the colour of the pack ahead; dead level shows no
@@ -8392,15 +14206,15 @@ function drawScrum(c, g) {
   const roll = engaged ? clamp((t - SCRUM_SET - 0.2)/0.35, 0, 1) : 0, shF = c.feed === 0 ? 1 : -1, fs = sc*(1.1 - 0.25*roll);
   cutBall(mid - shF*0.5*sc*(1 - roll), Math.min(ground + (0.06 - 0.075*roll)*H, by - 7 - Math.max(5, fs*0.17)*0.62), fs, roll*6);
   // calls
-  const call = t < 0.75 ? 'Crouch' : t < 1.3 ? 'Bind' : t < 1.9 ? 'Set' : null;
-  if (call && t > CUT_IN) cutText(call, H*0.37, H*(call === 'Set' ? 0.17 : 0.13), call === 'Set' ? 1 : 0.92);
+  const call = t < 0.75 ? K_('Crouch##scrum call') : t < 1.3 ? K_('Bind##scrum call') : t < 1.9 ? 'Set' : null;
+  if (call && t > CUT_IN) cutText(call === 'Set' ? T_('Set##scrum call') : call, H*0.37, H*(call === 'Set' ? 0.17 : 0.13), call === 'Set' ? 1 : 0.92);
   ctx.fillStyle = 'rgba(8,14,10,.8)'; rrect(bx - 3, by - 3, bw + 6, bh + 6, 4); ctx.fill();
   ctx.fillStyle = M.two ? (frac >= 0 ? ringCol(0) : ringCol(1)) : (frac >= 0 ? C.ctrl : showCol(1));   // two player: each pack's gain in its player's colour
   if (frac > 0) ctx.fillRect(W*0.5, by, bw/2*frac, bh); else if (frac < 0) ctx.fillRect(W*0.5 + bw/2*frac, by, -bw/2*frac, bh);
   ctx.fillStyle = '#f1eee4'; ctx.fillRect(W*0.5 - 2, by - 6, 4, bh + 12);   // the line
   ctx.font = `800 ${Math.round(H*0.04)}px 'Big Shoulders Display', Impact, sans-serif`; ctx.textBaseline = 'middle';
-  ctx.textAlign = 'right'; ctx.fillText(practice ? 'YOU' : M.nat[0].id, bx - 10 - slot, by + bh/2);
-  ctx.textAlign = 'left'; ctx.fillText(practice ? 'THEM' : M.nat[1].id, bx + bw + 10 + slot, by + bh/2);
+  ctx.textAlign = 'right'; ctx.fillText(practice ? T_('YOU') : M.nat[0].id, bx - 10 - slot, by + bh/2);
+  ctx.textAlign = 'left'; ctx.fillText(practice ? T_('THEM') : M.nat[1].id, bx + bw + 10 + slot, by + bh/2);
   if (!practice) cutBall(scrumAhead(c) === 0 ? bx - 7 - rb : bx + bw + 7 + rb, by + bh/2, rb/0.17);
 }
 function drawLineout(c, g) {
@@ -8489,11 +14303,11 @@ function drawMaul(c, g) {
     const px = mid - (team === att ? d : -d)*0.9*sc, ty = ground - 1.75*sc, tg = Math.max(16, H*0.045);
     cutSeatTag(seatOfTeam(team), px, ty, tg);
     const m = c.msg[team];
-    if (m && t - m.at < 0.9) { const out = px < mid ? -1 : 1; ctx.fillStyle = ringCol(team); ctx.font = `800 ${Math.round(H*0.045)}px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = out < 0 ? 'right' : 'left'; ctx.textBaseline = 'middle'; ctx.fillText(m.text.toUpperCase(), px + out*(tg*0.6 + 6), ty - tg*0.45); }   // beside the tag, out from the maul, clear of the call above
+    if (m && t - m.at < 0.9) { const out = px < mid ? -1 : 1; ctx.fillStyle = ringCol(team); ctx.font = `800 ${Math.round(H*0.045)}px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = out < 0 ? 'right' : 'left'; ctx.textBaseline = 'middle'; ctx.fillText(T_(m.text).toUpperCase(), px + out*(tg*0.6 + 6), ty - tg*0.45); }   // beside the tag, out from the maul, clear of the call above
   }
   const G = maulGeom(W, H, safeInsets(), M.two);
-  const call = t < MAUL.set ? 'Bind' : t < MAUL.set + 0.6 && !c.result ? 'Drive' : null;
-  if (call && t > CUT_IN) cutText(call, G.call.y, call === 'Drive' ? G.call.size : H*0.13, call === 'Drive' ? 1 : 0.92);
+  const call = t < MAUL.set ? K_('Bind##scrum call') : t < MAUL.set + 0.6 && !c.result ? 'Drive' : null;
+  if (call && t > CUT_IN) cutText(call === 'Drive' ? T_('Drive##maul call') : call, G.call.y, call === 'Drive' ? G.call.size : H*0.13, call === 'Drive' ? 1 : 0.92);
   drawMaulBar(c, G.bar, H);
   drawMaulStrip(c, G.strip);
 }
@@ -9087,9 +14901,9 @@ function drawWindChip(g, cam, g0) {
   }
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = `700 11px 'Atkinson Hyperlegible', system-ui, sans-serif`; ctx.fillStyle = '#a7b4a9';
-  ctx.letterSpacing = '1.3px'; ctx.fillText('WIND', x + 52, y + 11); ctx.letterSpacing = '0px';
+  ctx.letterSpacing = '1.3px'; ctx.fillText(T_('WIND'), x + 52, y + 11); ctx.letterSpacing = '0px';
   ctx.font = `800 22px 'Big Shoulders Display', Impact, sans-serif`; ctx.fillStyle = W.mph >= 15 ? '#ff8466' : '#f1eee4';
-  ctx.fillText(calm ? 'CALM' : Math.round(W.mph) + ' MPH', x + 52, y + 31);
+  ctx.fillText(calm ? T_('CALM') : T_('{0} MPH', Math.round(W.mph)), x + 52, y + 31);
 }
 function layoutOf(c) {                                        // the framing, for the tests
   const g = c.g, cam = kickCam(g), W = V.W, H = V.H;
@@ -9159,16 +14973,16 @@ function figFB(sx, sy, k, team, o) {
 }
 function cutTitle(c) {
   if (practice) return '';                                     // the Training Ground names its own moments
-  if (c.duel) return DUEL[c.kind].name;
-  if (c.kind === 'goal') return (c.g.kind === 'conversion' ? 'Conversion' : c.g.kind === 'penalty' ? 'Penalty Goal' : 'Drop Goal') + ' · ' + Math.round(c.g.dist) + 'm';
-  if (c.kind === 'scrum') return 'Scrum · ' + M.nat[/^(win|steal)/.test(c.result || '') ? +c.result.slice(-1) : c.feed].id + ' Ball';   // the put-in's, then whoever won it (2026-11-09: Against the Head names the side that took it)
-  if (c.kind === 'maul') return 'Maul · ' + M.nat[c.team].id + ' Ball';
-  return 'Lineout · ' + M.nat[c.team].id + ' Throw';
+  if (c.duel) return T_(DUEL[c.kind].name);
+  if (c.kind === 'goal') return (c.g.kind === 'conversion' ? T_('Conversion') : c.g.kind === 'penalty' ? T_('Penalty Goal') : T_('Drop Goal')) + ' · ' + T_('{0}m##metres', Math.round(c.g.dist));
+  if (c.kind === 'scrum') return T_('Scrum') + ' · ' + T_('{0} Ball##possession', M.nat[/^(win|steal)/.test(c.result || '') ? +c.result.slice(-1) : c.feed].id);   // the put-in's, then whoever won it (2026-11-09: Against the Head names the side that took it)
+  if (c.kind === 'maul') return T_('Maul') + ' · ' + T_('{0} Ball##possession', M.nat[c.team].id);
+  return T_('Lineout') + ' · ' + T_('{0} Throw##lineout', M.nat[c.team].id);
 }
 function duelLabels(c) {
   if (c.kind === 'past') return [null, null];
-  if (c.kind === 'pass') return ['Pass', 'Dummy'];
-  return [c.kind === 'tackle' ? 'Tackle' : 'Block', null];
+  if (c.kind === 'pass') return [K_('Pass'), K_('Dummy')];
+  return [c.kind === 'tackle' ? K_('Tackle') : K_('Block'), null];
 }
 /* =========================================================
    Player looks, for the behind views only: height, build, skin, hair, a head style and a body (g: 0 male, 1 female, on the same rig in the same kit). Worked out from the team and shirt number with
@@ -10204,20 +16018,20 @@ function renderBehind(dt) {
       if (shown.gold) groundRing(cam, shown.to.x, shown.to.y, BV_RING*1.6, ringCol(t), 2.5, [4, 3]);
       else groundRing(cam, shown.to.x, shown.to.y, BV_RING*1.6, shown.marked ? SUPPORT.tint : 'rgba(244,241,232,.95)', shown.marked ? 2.5 : 2, [4, 3]);
       if (shown.gold && shown.marked) groundRing(cam, shown.to.x, shown.to.y, BV_RING*1.15, SUPPORT.tint, 2);
-      if (shown.marked) targetCue(shown.to, 'Marked', '#f1eee4');
-      else if (shown.free === shown.to) targetCue(shown.to, 'Free', '#f1eee4');
+      if (shown.marked) targetCue(shown.to, T_('Marked##by a defender'), '#f1eee4');
+      else if (shown.free === shown.to) targetCue(shown.to, T_('Free##unmarked'), '#f1eee4');
       bvChevron(cam, shown.to, shown.gold ? ringCol(t) : 'rgba(244,241,232,.95)');
     }
-    if (shown.free && shown.free !== shown.to) targetCue(shown.free, 'Free', '#f1eee4');
+    if (shown.free && shown.free !== shown.to) targetCue(shown.free, T_('Free##unmarked'), '#f1eee4');
   }
-  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Pick Up', ringCol(M.set.team));
+  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, T_('Pick Up##the ball'), ringCol(M.set.team));
   for (const t of [0, 1]) {                                  // switch target
     const ctrl = ctrls[t];
     if (!(ctrl && M.phase === 'play' && !ourBall(t))) continue;
     const q = switchTarget(t);
     if (!q) continue;
     groundRing(cam, q.x, q.y, BV_RING*1.45, ringCol(t), 2, [4, 3]);
-    if (switchUseful(t)) targetCue(q, 'Switch', ringCol(t));
+    if (switchUseful(t)) targetCue(q, T_('Switch'), ringCol(t));
     bvChevron(cam, q, ringCol(t));
   }
   for (const t of [0, 1]) {                                  // kick aim
@@ -10789,12 +16603,12 @@ function render(dt) {
       if (shown.gold) ringAt(shown.to, ringCol(t), 2.5, r*1.6, [4, 3]);
       else ringAt(shown.to, shown.marked ? SUPPORT.tint : 'rgba(244,241,232,.95)', shown.marked ? 2.5 : 2, r*1.6, [4, 3]);
       if (shown.gold && shown.marked) ringAt(shown.to, SUPPORT.tint, 2, r*1.15, []);
-      if (shown.marked) targetCue(shown.to, 'Marked', '#f1eee4');
-      else if (shown.free === shown.to) targetCue(shown.to, 'Free', '#f1eee4');
+      if (shown.marked) targetCue(shown.to, T_('Marked##by a defender'), '#f1eee4');
+      else if (shown.free === shown.to) targetCue(shown.to, T_('Free##unmarked'), '#f1eee4');
     }
-    if (shown.free && shown.free !== shown.to) targetCue(shown.free, 'Free', '#f1eee4');
+    if (shown.free && shown.free !== shown.to) targetCue(shown.free, T_('Free##unmarked'), '#f1eee4');
   }
-  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Pick Up', ringCol(M.set.team));
+  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, T_('Pick Up##the ball'), ringCol(M.set.team));
   // switch target, for a human without the ball: the dashed ring is the man Switch would take, drawn before the press
   for (const t of [0, 1]) {
     const ctrl = ctrls[t];
@@ -10804,7 +16618,7 @@ function render(dt) {
     const [qx, qy] = toS(q.x, q.y);
     ctx.strokeStyle = ringCol(t); ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.arc(qx, qy, r*1.45, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    if (switchUseful(t)) targetCue(q, 'Switch', ringCol(t));
+    if (switchUseful(t)) targetCue(q, T_('Switch'), ringCol(t));
   }
   // kick aim, for each side charging a kick, in its own direction
   for (const t of [0, 1]) {
@@ -10855,7 +16669,7 @@ function drawSeatMark(t, cx, cy, r, off) {
   ctx.globalAlpha = a0;
   const cue = cueOf(t);
   if (cue) {
-    const text = (cue === 'Long' ? cue : seatKey(s, cue === 'Drop Goal' || cue === 'Switch' || cue === 'Maul' ? 'b' : 'a') + ' · ' + cue).toUpperCase(), y = cy + r*2.1;   // the key, then the word: F · OFFLOAD, G · DROP GOAL, G · SWITCH, / · TACKLE
+    const text = (cue === 'Long' ? T_('Long##pass') : seatKey(s, cue === 'Drop Goal' || cue === 'Switch' || cue === 'Maul' ? 'b' : 'a') + ' · ' + T_(cue)).toUpperCase(), y = cy + r*2.1;   // the key, then the word: F · OFFLOAD, G · DROP GOAL, G · SWITCH, / · TACKLE
     ctx.font = `800 12px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const m = ctx.measureText(text), tw = ((m && m.width) || text.length*6.5) + 12;
     ctx.fillStyle = 'rgba(8,14,10,.82)'; rrect(cx - tw/2, y - 9, tw, 18, 4); ctx.fill();
@@ -10868,13 +16682,13 @@ function cueOf(t) {                                        // the word the big o
   const b = M.ball, k = M.contact;
   if (ourBall(t)) {
     if (b.state !== 'held' || b.carrier !== c) return null;
-    if (c.bind) return k && k.c === c && canOffload(k) ? 'Offload' : k && k.c === c && maulCan(k) ? 'Maul' : null;   // the Maul when no Offload is lit (src/maul.js)
+    if (c.bind) return k && k.c === c && canOffload(k) ? K_('Offload') : k && k.c === c && maulCan(k) ? K_('Maul') : null;   // the Maul when no Offload is lit (src/maul.js)
     const p = sideOf(t).pass;
     if (p && p.mode === 'hold' && p.t >= LONG.arm && passAim(c, inputOf(t).world().y).far) return 'Long';
-    return kickLabel(t) === 'Drop Goal' ? 'Drop Goal' : null;
+    return kickLabel(t) === 'Drop Goal' ? K_('Drop Goal') : null;
   }
-  if (switchUseful(t)) return 'Switch';                  // the chase, when your man is behind and a teammate can still meet the ball. It outranks Tackle: the pulse is the thing to read
-  return canDive(c) ? 'Tackle' : null;
+  if (switchUseful(t)) return K_('Switch');                  // the chase, when your man is behind and a teammate can still meet the ball. It outranks Tackle: the pulse is the thing to read
+  return canDive(c) ? K_('Tackle') : null;
 }
 
 /* =========================================================
@@ -11957,7 +17771,7 @@ function padGone(index) {
   if (two.on && P.owner != null) { if (!two.lost.includes(P.owner)) two.lost.push(P.owner); twoRelease(P.owner); if (playing()) { pause(); seatLost(two.lost[0]); } }   // the seat falls back to the keyboard and is held for the next pad press, on the pause card, the half-time card or in play
   else if (P.used && playing()) pause();                   // one player: a pad that was never used this match (one that slept over half time) can't interrupt
 }
-function seatLost(s) { for (const id of ['pz-seat', 'br-seat']) { const el = $(id); if (el) { el.textContent = 'Player ' + (s + 1) + ' · Press Any Button'; el.hidden = false; el.classList.toggle('s1', s === 1); } } }   // on the pause card and the half-time card alike
+function seatLost(s) { for (const id of ['pz-seat', 'br-seat']) { const el = $(id); if (el) { el.textContent = T_('Player {0}', s + 1) + ' · ' + T_('Press Any Button'); el.hidden = false; el.classList.toggle('s1', s === 1); } } }   // on the pause card and the half-time card alike
 function seatFound() { for (const id of ['pz-seat', 'br-seat']) { const el = $(id); if (el) el.hidden = true; } }
 function padConnected(gp) {
   padsOn = true;
@@ -12117,15 +17931,25 @@ function say(text, size, team, grade, low, who) {   // who: the named man's name
   const m = document.createElement('div');
   m.className = 'msg' + (size ? ' ' + size : '');
   m.style.setProperty('--k', k);
-  if (grade) { const g = document.createElement('span'); g.className = 'grade'; g.textContent = grade; m.appendChild(g); }
-  m.appendChild(document.createTextNode(text));
+  if (grade) { const g = document.createElement('span'); g.className = 'grade'; g.textContent = T_(grade); m.appendChild(g); }
+  m.appendChild(document.createTextNode(T_(text)));
   if (who) { const sr = document.createElement('span'), n = document.createElement('span'); sr.className = 'sr'; sr.textContent = ': '; n.className = 'who'; n.textContent = who; m.appendChild(sr); m.appendChild(n); }   // read out as "Try: Smith", seen as TRY over SMITH
   el.appendChild(m);
+  if (langCode !== 'en' && size !== 'coach') m.style.whiteSpace = 'nowrap';   // another language's banner on one line, as the English always is, then smaller to fit
+  langFit(m, 18, () => { const o = el.getBoundingClientRect(), x = o.left + (el.clientWidth - m.offsetWidth)/2, r = { left:x, right:x + m.offsetWidth, top:o.top + m.offsetTop, bottom:o.top + m.offsetTop + m.offsetHeight, width:m.offsetWidth }; return m.offsetWidth <= el.clientWidth - 32 && r.bottom <= innerHeight - 4 && !['btnA', 'btnB', 'btnC', 'stick'].some(id => { const c = $(id); return c && !c.hidden && langMeet(r, c.getBoundingClientRect()); }); });   /* measured as laid out, not as the pop animation has it scaled */   // a long word in another language: smaller, inside the screen and clear of the controls (src/lang.js)
   clearTimeout(bannerTimer);
   const ms = size === 'big' ? 1700 : size === 'coach' ? 1600 : size === 'small' ? 900 : 1300;
   bannerTimer = setTimeout(() => { el.innerHTML = ''; }, size === 'coach' ? ms : ms/matchPace());   // a banner lasts as long against the play as it always did. A coach line is for reading, and stays in real time with coachUntil
 }
 
+function actFit(btn, w) {   // another language's word inside its round button: on two lines if it has a space, then smaller (src/lang.js). Once a word, and only when shown: the buttons are hidden when their words change at a kick-off
+  if (langCode === 'en' || btn.hidden || btn.langFit === w.textContent || !w.getClientRects().length) return;
+  btn.langFit = w.textContent;
+  const k = getComputedStyle(btn), inner = btn.clientWidth - parseFloat(k.paddingLeft) - parseFloat(k.paddingRight) - 2;
+  w.style.fontSize = '';
+  if (/ /.test(w.textContent) && w.offsetWidth > inner) btn.classList.add('two');
+  langFit(w, 11, () => w.offsetWidth <= inner && w.scrollWidth <= w.offsetWidth + 0.5 && w.offsetHeight <= btn.clientHeight - 14);
+}
 function startDemo() {   // a men's match: every side but the women's-only nations (Canada and the USA), in the order the demo always drew from
   soundQuiet();                                            // every way out of a match or a drill comes through here
   const men = natList('men'), all = ALL_TEAMS.filter(t => !isNation(t) || men.includes(t)), a = Math.floor(rnd()*all.length); let b = Math.floor(rnd()*(all.length-1)); if (b >= a) b++;
@@ -12185,9 +18009,9 @@ let lastHud = '', lastBtn = '', lastStat = null, lastCap = false;
 const STATUS_MATCHES = 5;                                   // finished matches it stays for; always at the Kids level
 const STATUS_INK = '#08110b';
 const BALL_STATUS = {
-  ours:{ word:'Your Ball', icon:`<svg viewBox="0 0 22 14" aria-hidden="true"><ellipse cx="11" cy="7" rx="10" ry="6.5" fill="currentColor"/><path d="M6 7h10M8.5 5v4M11 5v4M13.5 5v4" stroke="${STATUS_INK}" stroke-width="1.3" fill="none"/></svg>` },
-  stop:{ word:'Stop Them', icon:`<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 1h7L17 5.5v7L12.5 17h-7L1 12.5v-7z" fill="currentColor"/><rect x="4" y="7.4" width="10" height="3.2" fill="${STATUS_INK}"/></svg>` },
-  loose:{ word:'Get the Ball', icon:`<svg viewBox="0 0 26 18" aria-hidden="true"><ellipse cx="13" cy="10" rx="7" ry="4.6" fill="currentColor"/><path d="M1.5 10h3.2M21.3 10h3.2M4.5 2.8l2.4 2.4M21.5 2.8l-2.4 2.4M13 .8v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>` },
+  ours:{ word:K_('Your Ball'), icon:`<svg viewBox="0 0 22 14" aria-hidden="true"><ellipse cx="11" cy="7" rx="10" ry="6.5" fill="currentColor"/><path d="M6 7h10M8.5 5v4M11 5v4M13.5 5v4" stroke="${STATUS_INK}" stroke-width="1.3" fill="none"/></svg>` },
+  stop:{ word:K_('Stop Them'), icon:`<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 1h7L17 5.5v7L12.5 17h-7L1 12.5v-7z" fill="currentColor"/><rect x="4" y="7.4" width="10" height="3.2" fill="${STATUS_INK}"/></svg>` },
+  loose:{ word:K_('Get the Ball'), icon:`<svg viewBox="0 0 26 18" aria-hidden="true"><ellipse cx="13" cy="10" rx="7" ry="4.6" fill="currentColor"/><path d="M1.5 10h3.2M21.3 10h3.2M4.5 2.8l2.4 2.4M21.5 2.8l-2.4 2.4M13 .8v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>` },
 };
 function statusWanted() {                                   // whose match it shows in: one player's, for a while. The Match Help switch turns it off, except at the Kids level, where it stays
   return !!(M && playing() && !M.two && !M.auto && !practice && (M.kids || (settings.hints && settings.finished < STATUS_MATCHES)));
@@ -12208,15 +18032,15 @@ function statusSync() {
     lastStat = key;
     const el = $('h-stat');
     el.hidden = !key;
-    if (key) { el.className = 'bstat ' + key; $('h-stat-i').innerHTML = BALL_STATUS[key].icon; $('h-stat-w').textContent = BALL_STATUS[key].word; }
+    if (key) { el.className = 'bstat ' + key; $('h-stat-i').innerHTML = BALL_STATUS[key].icon; $('h-stat-w').textContent = T_(BALL_STATUS[key].word); }
   }
   const cap = careerCaption();
   if (cap !== lastCap) { lastCap = cap; $('h-cap').hidden = !cap; }
 }
 function cutLabels(c) {
-  if (c.kind === 'scrum') return ['Push', null];
-  if (c.kind === 'lineout') return ['Jump', null];
-  if (c.kind === 'maul') return ['Push', null];
+  if (c.kind === 'scrum') return [K_('Push'), null];
+  if (c.kind === 'lineout') return [K_('Jump'), null];
+  if (c.kind === 'maul') return [K_('Push'), null];
   return duelLabels(c);
 }
 
@@ -12228,7 +18052,7 @@ function fmtClock() {
 }
 function updateHud() {
   if (!playing()) return;
-  const sub = M.golden ? '<span class="lp">Golden Try</span>' : M.hooter ? '<span class="lp">Last Play</span>' : (M.phaseCount > 0 ? 'Phase ' + M.phaseCount : (M.half === 1 ? '1st Half' : '2nd Half'));
+  const sub = M.golden ? '<span class="lp">' + T_('Golden Try') + '</span>' : M.hooter ? '<span class="lp">' + T_('Last Play') + '</span>' : (M.phaseCount > 0 ? T_('Phase {0}', M.phaseCount) : (M.half === 1 ? T_('1st Half') : T_('2nd Half')));
   const fire = M.arcade ? M.fire.map(F => F.t > 0 ? 'on' : String(F.heat)).join('|') : '';
   const key = M.score[0] + '|' + M.score[1] + '|' + fmtClock() + sub + fire;
   if (key !== lastHud) {
@@ -12253,16 +18077,16 @@ function updateHud() {
   if (D) { la = D.a; lb = D.b; cueA = !!D.cueA; cueB = false; aAct = !!D.aOn; bAct = !!D.bOn; }
   else if (goal) { [la, lb, cueA, cueB] = goalLabels(M.cut); aAct = bAct = !M.cut.after && !M.cut.g.out && (M.cut.g.watch || gs === 'aim' || gs === 'power' || gs === 'hold' || gs === 'wait'); }
   else if (cut) { [la, lb] = cutLabels(M.cut); cueA = !!(!M.cut.after && la); cueB = !!(!M.cut.after && lb); aAct = bAct = !M.cut.after; }
-  else if (ours && proCalling(ht)) { la = 'Call for Ball'; lb = null; cueA = cueB = false; aAct = play && proCanCall(); bAct = false; }   // Pro Mode: a teammate has it (career-pro.js)
-  else if (ours) { const carrying = b.state === 'held' && b.carrier === ctrl, maul = held && maulCan(k); la = held && canOffload(k) ? 'Offload' : passLong ? 'Long' : 'Pass'; lb = ctrl ? kickLabel(M.ctrl.team) : 'Kick'; if (maul) lb = 'Maul'; cueA = la === 'Offload'; cueB = maul; aAct = play && carrying && (!held || cueA); bAct = play && carrying && (!held || maul); }   // held with a man near, B is the Maul (src/maul.js); the kick label is still read, as before   // own pass in flight: neither action can act; held in a tackle, only an available Offload lights Pass
-  else { const tagging = practice && practice.tagOnly; la = tagging ? 'Pull Tag' : 'Tackle'; lb = proPinned(ht) ? null : 'Switch'; cueA = false; cueB = switchUseful(ht); aAct = play && (tagging ? drillCanPull(ctrl) : canDive(ctrl)); bAct = play; }   // Tackle (Pull Tag for the youngest's drills) lights up only when a press would act now. Switch pulses when the man in the ring can still meet the ball and yours is behind it
+  else if (ours && proCalling(ht)) { la = K_('Call for Ball'); lb = null; cueA = cueB = false; aAct = play && proCanCall(); bAct = false; }   // Pro Mode: a teammate has it (career-pro.js)
+  else if (ours) { const carrying = b.state === 'held' && b.carrier === ctrl, maul = held && maulCan(k); la = held && canOffload(k) ? K_('Offload') : passLong ? K_('Long##pass') : K_('Pass'); lb = ctrl ? kickLabel(M.ctrl.team) : K_('Kick'); if (maul) lb = K_('Maul'); cueA = la === 'Offload'; cueB = maul; aAct = play && carrying && (!held || cueA); bAct = play && carrying && (!held || maul); }   // held with a man near, B is the Maul (src/maul.js); the kick label is still read, as before   // own pass in flight: neither action can act; held in a tackle, only an available Offload lights Pass
+  else { const tagging = practice && practice.tagOnly; la = tagging ? K_('Pull Tag') : K_('Tackle'); lb = proPinned(ht) ? null : K_('Switch'); cueA = false; cueB = switchUseful(ht); aAct = play && (tagging ? drillCanPull(ctrl) : canDive(ctrl)); bAct = play; }   // Tackle (Pull Tag for the youngest's drills) lights up only when a press would act now. Switch pulses when the man in the ring can still meet the ball and yours is behind it
   const S = M.spr[ht], sprOn = D ? !!D.cOn : !cut && sprintOn(ht), sprCue = sprOn && S.cue > 0;   // Sprint: dim exactly when a press would do nothing (the same test the press makes)
   const duel = cut && M.cut.duel;
   const bk = la + '|' + lb + aAct + bAct + cueA + cueB + (duel ? M.cut.kind + (M.cut.after ? 1 : 0) : '') + gs + '|' + (cut ? 'h' : sprOn ? 'r' : 'i') + sprCue + (passLong ? 'L' : '') + (D ? (D.c ? 'C' : 'c') : '');
   if (bk !== lastBtn) {
     lastBtn = bk;
-    $('la').textContent = la || '';
-    $('lb').textContent = lb || '';
+    $('la').textContent = T_(la || '');
+    $('lb').textContent = T_(lb || '');
     $('btnA').hidden = !la;
     $('btnB').hidden = !lb;
     $('btnC').hidden = !!cut || !!(D && !D.c);                                // Sprint is hidden in every close-up and stays in place otherwise, so nothing on screen moves
@@ -12271,6 +18095,7 @@ function updateHud() {
     $('btnC').classList.toggle('cue', sprCue);
     $('btnB').classList.toggle('two', lb === 'Drop Goal');   // two lines inside the small button
     $('btnA').classList.toggle('two', la === 'Call for Ball');   // and inside the big one
+    $('btnA').langFit = $('btnB').langFit = null;           // fitted again for the new words, once they can be measured (actFit below)
     $('plates').hidden = !(duel && M.cut.kind === 'past' && !M.cut.after);
     $('btnA').classList.toggle('idle', !aAct); $('btnB').classList.toggle('idle', !bAct);
     $('btnC').classList.toggle('idle', !sprOn); $('btnC').classList.toggle('ready', sprOn);
@@ -12280,6 +18105,7 @@ function updateHud() {
   $('btnC').style.setProperty('--s', S.m.toFixed(3));        // the Sprint ring is the meter
   $('btnA').classList.toggle('hold', passCharge > 0);
   $('btnA').style.setProperty('--p', passCharge.toFixed(3)); // the Pass ring fills while a long pass charges
+  actFit($('btnA'), $('la')); actFit($('btnB'), $('lb'));
   syncHints(la, lb);
   coachTick();
   statusSync();
@@ -12300,7 +18126,7 @@ function updateHud() {
    ========================================================= */
 const hintShown = [null, null], hintKey = ['', ''], HO = [null, null];   // what each card shows now (the tools read it); the last content key; open-play state per seat
 const OPEN_HINTS = ['offload', 'drop', 'long', 'sprint', 'step', 'dummy'], OPEN_SECS = 3.0, OPEN_GAP = 4.0;
-const CHIP_LABEL = { a:'Pass', b:'Kick', c:'Sprint', x:'Stick', v:'Stick', back:'Stick' };
+const CHIP_LABEL = { a:K_('Pass'), b:K_('Kick'), c:K_('Sprint'), x:K_('Stick##joystick'), v:K_('Stick##joystick'), back:K_('Stick##joystick') };
 const teamOfSeat = s => (M ? M.side.findIndex(x => x.human && x.seat === s) : -1);
 const hintsOn = s => (s == null ? false : two.on ? settings.twoHints[two.swapped ? 1 - s : s] : settings.hints);   // two player: per player, stored by keyboard half like twoDiff
 function setHints(s, on) {
@@ -12312,7 +18138,7 @@ function hintCut() { for (const s of [0, 1]) if (HO[s]) HO[s].cur = null; }   //
 function hintDev(s) { return two.on ? (seatScheme(s) ? 'kb' : 'pad') : lastDev; }   // one player: the last device that acted; two player: the seat's own
 const card = (title, rule, rows, kick) => ({ title, rule, rows, kick:!!kick });
 const row = (chips, text) => ({ chips, text });
-const chip = (act, label) => ({ act, label:label || CHIP_LABEL[act] });
+const chip = (act, label) => ({ act, label:label || T_(CHIP_LABEL[act]) });
 function hintFor(s) {                                      // the card for seat s now, or null
   if (!M || M.demo || M.auto || !hintsOn(s)) return null;
   if (practice && (practice.ready || practice.done)) return null;   // a drill's ready and result cards: no card behind them (the Driving drill stages its scrum under the ready card)
@@ -12323,36 +18149,36 @@ function hintFor(s) {                                      // the card for seat 
     if (c.duel) {
       if (c.out != null) return null;
       const own = seatOfTeam(c.own) === s, k = c.kind;
-      if (own) return k === 'past' ? card('Get Past', 'To Their Open Side', [row([chip('x')], kb ? 'Step on Gold' : 'Flick on Gold')])
-        : k === 'pass' ? card('Key Pass', 'Dummy If They Drift', [row([chip('a', 'Pass'), chip('b', 'Dummy')], 'On Gold')])
-        : k === 'tackle' ? card('Tackle', 'They May Step', [row([chip('a', 'Tackle')], 'On Gold')])
-        : card('Block', 'They May Dummy', [row([chip('a', 'Block')], 'On Gold')]);
+      if (own) return k === 'past' ? card(T_('Get Past'), T_('To Their Open Side'), [row([chip('x')], kb ? T_('Step on Gold##ring') : T_('Flick on Gold##ring'))])
+        : k === 'pass' ? card(T_('Key Pass'), T_('Dummy If They Drift'), [row([chip('a', T_('Pass')), chip('b', T_('Dummy'))], T_('On Gold##ring'))])
+        : k === 'tackle' ? card(T_('Tackle##move'), T_('They May Step'), [row([chip('a', T_('Tackle'))], T_('On Gold##ring'))])
+        : card(T_('Block##move'), T_('They May Dummy'), [row([chip('a', T_('Block'))], T_('On Gold##ring'))]);
       if (!M.two || c.locked) return null;                   // the chooser's card goes at his lock, as his bottom-bar cue does
-      return k === 'past' ? card('Get Past', 'Before Gold', [row([chip('x')], 'Guard a Shoulder')])
-        : k === 'pass' ? card('Key Pass', 'Before Gold', [row([chip('x')], 'Drift or Rush')])
-        : k === 'tackle' ? card('Tackle', 'Before Gold', [row([chip('x')], 'Step Left or Right')])
-        : card('Block', 'Before the Pass', [row([chip('b', 'Dummy')], 'Tap It')]);
+      return k === 'past' ? card(T_('Get Past'), T_('Before Gold##ring'), [row([chip('x')], T_('Guard a Shoulder'))])
+        : k === 'pass' ? card(T_('Key Pass'), T_('Before Gold##ring'), [row([chip('x')], T_('Drift or Rush##defence'))])
+        : k === 'tackle' ? card(T_('Tackle##move'), T_('Before Gold##ring'), [row([chip('x')], T_('Step Left or Right'))])
+        : card(T_('Block##move'), T_('Before the Pass'), [row([chip('b', T_('Dummy'))], T_('Tap It##button'))]);
     }
-    if (c.kind === 'scrum' && practice) return c.result || practice.ready ? null : card('Driving', 'Stay Low in the Green', [row([chip('a', 'Push')], 'Push on Set'), row([chip('a', 'Push')], 'Then Keep Tapping')]);   // the game's own card, and none on its ready card
-    if (c.kind === 'scrum') return c.result ? null : card('Scrum', c.feed === t ? 'Your Ball' : 'Steal Their Ball', [row([chip('a', 'Push')], 'Push on Set'), row([chip('a', 'Push')], 'Then Tap Fast')]);
-    if (c.kind === 'lineout') return c.outcome != null ? null : card('Lineout', c.team === t ? 'Your Throw' : 'Steal Their Throw', [row([chip('a', 'Jump')], 'Ball Halfway')]);
+    if (c.kind === 'scrum' && practice) return c.result || practice.ready ? null : card(T_('Driving'), T_('Stay Low in the Green'), [row([chip('a', T_('Push'))], T_('Push on Set')), row([chip('a', T_('Push'))], T_('Then Keep Tapping'))]);   // the game's own card, and none on its ready card
+    if (c.kind === 'scrum') return c.result ? null : card(T_('Scrum'), c.feed === t ? T_('Your Ball') : T_('Steal Their Ball'), [row([chip('a', T_('Push'))], T_('Push on Set')), row([chip('a', T_('Push'))], T_('Then Tap Fast'))]);
+    if (c.kind === 'lineout') return c.outcome != null ? null : card(T_('Lineout'), c.team === t ? T_('Your Throw') : T_('Steal Their Throw'), [row([chip('a', T_('Jump'))], T_('Ball Halfway'))]);
     if (c.kind === 'maul') return maulHint(c, t, kb);        // src/maul.js
     if (c.kind === 'goal') {
       const g = c.g;
       if (g.watch || g.team !== t || c.t < CUT_IN || c.after || g.out) return null;
-      if (g.type === 'drop') return g.stage === 'wait' || g.stage === 'hold' ? card(null, 'Before They Reach You', [...(M.kids ? [] : [row([chip('x')], 'Steer')]), row([chip('b', 'Kick')], 'Let Go in the Gold')], true) : null;
-      return g.stage === 'aim' || g.stage === 'power' ? card(null, 'Let Go in the Gold', [...(M.kids ? [] : [row([chip('x')], 'Steer the Arrow')]), row([chip('a', 'Kick')], 'Hold It')], true) : null;   // Kids sets the aim, so there is nothing to steer
+      if (g.type === 'drop') return g.stage === 'wait' || g.stage === 'hold' ? card(null, T_('Before They Reach You'), [...(M.kids ? [] : [row([chip('x')], T_('Steer'))]), row([chip('b', T_('Kick'))], T_('Let Go in the Gold'))], true) : null;
+      return g.stage === 'aim' || g.stage === 'power' ? card(null, T_('Let Go in the Gold'), [...(M.kids ? [] : [row([chip('x')], T_('Steer the Arrow'))]), row([chip('a', T_('Kick'))], T_('Hold It##button'))], true) : null;   // Kids sets the aim, so there is nothing to steer
     }
     return null;
   }
   const o = HO[s] && HO[s].cur;
   if (!o) return null;
-  return o === 'long' ? card('Long Pass', 'Skips a Player', [row([chip('a', 'Pass')], 'Hold It')])
-    : o === 'sprint' ? card('Sprint', '', [row([chip('c', 'Sprint')], 'Hold It')])
-    : o === 'step' ? card('Side Step', 'Near a Tackler', [row([chip('v')], kb ? 'Tap Across' : 'Flick Across')])
-    : o === 'dummy' ? card('Dummy', 'Fakes the Pass', [row([chip('back')], kb ? 'Tap Back' : 'Pull Back, Push On')])
-    : o === 'offload' ? card('Offload', 'As You’re Tackled', [row([chip('a', 'Offload')], 'Tap It')])
-    : card('Drop Goal', 'In Range', [row([chip('b', 'Drop Goal')], 'Hold It')]);
+  return o === 'long' ? card(T_('Long Pass'), T_('Skips a Player'), [row([chip('a', T_('Pass'))], T_('Hold It##button'))])
+    : o === 'sprint' ? card(T_('Sprint##move'), '', [row([chip('c', T_('Sprint'))], T_('Hold It##button'))])
+    : o === 'step' ? card(T_('Side Step'), T_('Near a Tackler'), [row([chip('v')], kb ? T_('Tap Across##key') : T_('Flick Across##stick'))])
+    : o === 'dummy' ? card(T_('Dummy##move'), T_('Fakes the Pass'), [row([chip('back')], kb ? T_('Tap Back##key') : T_('Pull Back, Push On'))])
+    : o === 'offload' ? card(T_('Offload##move'), T_('As You’re Tackled'), [row([chip('a', T_('Offload'))], T_('Tap It##button'))])
+    : card(T_('Drop Goal'), T_('In Range'), [row([chip('b', T_('Drop Goal'))], T_('Hold It##button'))]);
 }
 function hintOpenPick(s, t, la, lb) {                       // which open-play card, if any, is due for seat s now: the first unseen trigger that holds
   const H = HO[s], c = ctrlOf(t), b = M.ball;
@@ -12392,7 +18218,7 @@ function syncHints(la, lb) {                               // la, lb: what seat 
   }
 }
 function keycapsFor(s, act) {                             // the keycaps a chip wears on a keyboard: the seat's own keys
-  const sch = seatScheme(s) || 'solo', R = sch === 'right', kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}"></kbd>` : `<kbd class="kc">${KEYCAP[code]}</kbd>`);
+  const sch = seatScheme(s) || 'solo', R = sch === 'right', kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}"></kbd>` : `<kbd class="kc">${keyCap(code)}</kbd>`);
   if (act === 'a' || act === 'b' || act === 'c') return kc(KB[sch][act][0]);
   if (act === 'x') return R ? kc('ArrowLeft') + kc('ArrowRight') : kc('KeyA') + kc('KeyD');
   const behind = stickTurn(s);                             // a behind view: across the run is across the screen, and back is the down key
@@ -12422,16 +18248,16 @@ function renderHint(s, h) {
   el.classList.toggle('kick', h.kick); el.classList.toggle('notitle', !h.title); el.classList.toggle('badged', dev === 'kb' || dev === 'pad');   // badged: the chips wear keycaps or pad glyphs, which stand 9px above the row, so the rows start lower (the badges sat on the rule line)
   $('hc' + s + '-t').textContent = h.title || ''; $('hc' + s + '-r').textContent = h.rule || '';
   $('ht' + s).hidden = h.kick;                              // kick cards sit inside the stick zone: no tick a steering thumb could hit
-  $('hc' + s + '-b').innerHTML = h.rows.map(r => `<div class="hc-row">${r.chips.map(ch => chipHtml(s, ch)).join('<span class="hc-or">or</span>')}<span>${esc(r.text)}</span></div>`).join('');
+  $('hc' + s + '-b').innerHTML = h.rows.map(r => `<div class="hc-row">${r.chips.map(ch => chipHtml(s, ch)).join('<span class="hc-or">' + T_('or##buttons') + '</span>')}<span>${esc(r.text)}</span></div>`).join('');
 }
 function renderHintSwitches() {                            // the pause card's rows, the join cards' ticks, the penalty card's tick and sublines
   const pair = !!(M && M.two && mode === 'match');
-  $('pz-hl0').textContent = pair ? 'Player 1 Hints' : 'Hints'; $('pz-hrow1').hidden = !pair; $('pz-cam').hidden = pair || !!practice;
+  $('pz-hl0').textContent = pair ? T_('Player 1 Hints') : T_('Hints'); $('pz-hrow1').hidden = !pair; $('pz-cam').hidden = pair || !!practice;
   for (const s of [0, 1]) { const seg = $('pz-h' + s); if (seg && seg.children) [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0) === hintsOn(s)))); }
   for (const s of [0, 1]) $('jt' + s).classList.toggle('off', !settings.twoHints[two.swapped ? 1 - s : s]);
   const ps = penCtx && M && M.two ? seatOfTeam(penCtx.team) : 0, on = hintsOn(ps);
   $('m-pen').classList.toggle('nohints', !on); $('ht-pen').classList.toggle('off', !on);
-  $('p-goal-s').textContent = $('p-goal').disabled ? 'Out of Range' : '3 Points';
+  $('p-goal-s').textContent = $('p-goal').disabled ? T_('Out of Range') : T_('3 Points');
 }
 /* the tutorial */
 function tutMoment(c) { return c.duel ? c.kind : c.kind === 'goal' ? (c.g.watch || !isHuman(c.g.team) ? null : c.g.type === 'drop' ? 'drop' : 'goal') : c.kind; }
@@ -12450,30 +18276,30 @@ function tutStart(c) {
 }
 /* a card's words name the control for the device: on a keyboard every key is a {code} token (KeyJ, Slash), which renderTut draws as a
    keycap through tutHtml, as the hint chips do, so Player 2's / . , never read as punctuation in the sentence and A and D never as words */
-function tutHtml(text) { return text.split(/(\{[A-Za-z0-9]+\})/).map(part => (/^\{[A-Za-z0-9]+\}$/.test(part) ? `<kbd class="kc">${esc(KEYCAP[part.slice(1, -1)] || part.slice(1, -1))}</kbd>` : esc(part))).join(''); }
+function tutHtml(text) { return text.split(/(\{[A-Za-z0-9]+\})/).map(part => (/^\{[A-Za-z0-9]+\}$/.test(part) ? `<kbd class="kc">${esc(keyCap(part.slice(1, -1)) || part.slice(1, -1))}</kbd>` : esc(part))).join(''); }
 function tutCards(id, s) {
   const dev = hintDev(s), kb = dev === 'kb', pad = dev === 'pad', sch = seatScheme(s) || 'solo', R = sch === 'right';
-  const PAD = { a:'Bottom Button', b:'Right Button', c:'Shoulder' };
+  const PAD = { a:T_('the Bottom Button'), b:T_('the Right Button'), c:T_('the Shoulder##controller') };
   const key = act => '{' + KB[sch][act][0] + '}';
-  const name = (act, word) => (kb ? key(act) : pad ? 'the ' + PAD[act] : word);   // a keycap, the Bottom Button, or the button's own word
-  const flick = kb ? (R ? 'Tap an Arrow' : 'Tap {KeyA} or {KeyD}') : 'Flick the Stick', steer = kb ? (R ? 'the Arrows' : '{KeyA} and {KeyD}') : 'the Stick', aim = M && M.kids ? '' : 'Steer With ' + steer + ', ';   // Kids sets the aim
+  const name = (act, word) => (kb ? key(act) : pad ? PAD[act] : word);   // a keycap, the Bottom Button, or the button's own word
+  const steer = kb ? (R ? T_('the Arrows') : T_('{0} and {1}', '{KeyA}', '{KeyD}')) : T_('the Stick'), aim = !(M && M.kids);   // Kids sets the aim
   switch (id) {
-    case 'past': return [['Get Past', 'Beat the Last Defender'], ['Get Past', flick + ' Away From Them When the Ring Turns Gold']];
-    case 'pass': return [['Key Pass', 'Two on One'], ['Key Pass', 'Press ' + name('a', 'Pass') + ' on Gold, or ' + name('b', 'Dummy') + ' If They Drift to Your Runner']];
-    case 'tackle': return [['Tackle', 'You Are the Last Defender'], ['Tackle', 'Press ' + name('a', 'Tackle') + ' When the Ring Turns Gold. They May Step']];
-    case 'block': return [['Block', 'Their Pass Crosses Your Player'], ['Block', 'Press ' + name('a', 'Block') + ' on the Real Release, Not the Dummy']];
-    case 'scrum': return [['Scrum', 'Crouch, Bind, Set'], ['Scrum', 'Press ' + name('a', 'Push') + ' on Set, Then Tap It Fast']];
-    case 'lineout': return [['Lineout', 'One Jumper Each'], ['Lineout', 'Press ' + name('a', 'Jump') + ' So Your Jumper Is Up When the Ball Arrives']];
-    case 'maul': return maulTutCards(name, kb ? (stickTurn(s) ? (R ? 'the Arrows' : '{KeyA} and {KeyD}') : R ? 'the Arrows' : '{KeyW} and {KeyS}') : 'the Stick');   // src/maul.js: the stick's up and down (across the screen in a behind view)
-    case 'goal': return [['Goal Kick', 'Kick Between the Posts'], ['Goal Kick', aim + 'Hold ' + name('a', 'Kick') + ', Let Go in the Gold']];
-    default: return [['Drop Goal', 'Three Points From Open Play'], ['Drop Goal', 'Hold ' + name('b', 'Kick') + ', ' + aim + 'Let Go in the Gold Before They Reach You']];
+    case 'past': return [[T_('Get Past'), T_('Beat the Last Defender')], [T_('Get Past'), !kb ? T_('Flick the Stick Away From Them When the Ring Turns Gold') : R ? T_('Tap an Arrow Away From Them When the Ring Turns Gold') : T_('Tap {0} or {1} Away From Them When the Ring Turns Gold', '{KeyA}', '{KeyD}')]];
+    case 'pass': return [[T_('Key Pass'), T_('Two on One')], [T_('Key Pass'), T_('Press {0} on Gold, or {1} If They Drift to Your Runner', name('a', T_('Pass')), name('b', T_('Dummy')))]];
+    case 'tackle': return [[T_('Tackle##move'), T_('You Are the Last Defender')], [T_('Tackle##move'), T_('Press {0} When the Ring Turns Gold. They May Step', name('a', T_('Tackle')))]];
+    case 'block': return [[T_('Block##move'), T_('Their Pass Crosses Your Player')], [T_('Block##move'), T_('Press {0} on the Real Release, Not the Dummy', name('a', T_('Block')))]];
+    case 'scrum': return [[T_('Scrum'), T_('Crouch, Bind, Set')], [T_('Scrum'), T_('Press {0} on Set, Then Tap It Fast', name('a', T_('Push')))]];
+    case 'lineout': return [[T_('Lineout'), T_('One Jumper Each')], [T_('Lineout'), T_('Press {0} So Your Jumper Is Up When the Ball Arrives', name('a', T_('Jump')))]];
+    case 'maul': return maulTutCards(name, kb ? (stickTurn(s) ? (R ? T_('the Arrows') : T_('{0} and {1}', '{KeyA}', '{KeyD}')) : R ? T_('the Arrows') : T_('{0} and {1}', '{KeyW}', '{KeyS}')) : T_('the Stick'));   // src/maul.js: the stick's up and down (across the screen in a behind view)
+    case 'goal': return [[T_('Goal Kick'), T_('Kick Between the Posts')], [T_('Goal Kick'), aim ? T_('Steer With {0}, Hold {1}, Let Go in the Gold', steer, name('a', T_('Kick'))) : T_('Hold {0}, Let Go in the Gold', name('a', T_('Kick')))]];
+    default: return [[T_('Drop Goal'), T_('Three Points From Open Play')], [T_('Drop Goal'), aim ? T_('Hold {0}, Steer With {1}, Let Go in the Gold Before They Reach You', name('b', T_('Kick')), steer) : T_('Hold {0}, Let Go in the Gold Before They Reach You', name('b', T_('Kick')))]];
   }
 }
 function renderTut() {
   const T = M && M.tut, el = $('m-tut');
   if (!T) { el.hidden = true; return; }
   const [title, text] = tutCards(T.id, T.seat)[T.step], eb = $('tu-eye');
-  eb.textContent = M.two ? 'Player ' + (T.seat + 1) + ' · Tutorial' : 'Tutorial'; eb.classList.toggle('p1', M.two && T.seat === 0); eb.classList.toggle('p2', M.two && T.seat === 1);
+  eb.textContent = M.two ? T_('Player {0}', T.seat + 1) + ' · ' + T_('Tutorial') : T_('Tutorial'); eb.classList.toggle('p1', M.two && T.seat === 0); eb.classList.toggle('p2', M.two && T.seat === 1);
   $('tu-title').textContent = title; $('tu-text').innerHTML = tutHtml(text);
   $('tu-row').hidden = T.step !== 0; $('tu-play').hidden = T.step === 0;
   setFocus(null); el.hidden = false;
@@ -12499,13 +18325,13 @@ $('tu-play').addEventListener('click', tutPlay);
 /* How to Play's two rows on a computer or with a controller (.desk-only): the solo map's first key for each job, as the buttons' corner
    keycaps show them (the arrows as CSS triangles, never a glyph), and the pad's glyphs by position, as the hint chips draw them */
 function renderHowTo() {
-  const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}"></kbd>` : `<kbd class="kc">${esc(KEYCAP[code] || code.replace(/^Key/, ''))}</kbd>`);
+  const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}"></kbd>` : `<kbd class="kc">${esc(keyCap(code) || code.replace(/^Key/, ''))}</kbd>`);
   const caps = (codes, alt) => `<span class="ctl-kk${alt ? ' alt' : ''}">${codes.map(kc).join('')}</span>`, glyph = g => `<span class="ctl-kk">${g}</span>`;
   const cell = (badge, label) => `<span class="ctl-k">${badge}${esc(label)}</span>`, K = KB.solo;
-  $('h-kb').innerHTML = '<span class="lbl">Keyboard</span>' + cell(caps(K.m.slice(0, 4)) + caps(['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'], true), 'Run')
-    + cell(caps([K.a[0]]), 'Pass') + cell(caps([K.b[0]]), 'Kick') + cell(caps([K.c[0]]), 'Sprint') + cell(caps(['KeyP']), 'Pause');
-  $('h-pad').innerHTML = '<span class="lbl">Controller</span>' + cell(glyph('<i class="pad stick"></i>'), 'Run') + cell(glyph(PAD_GLYPH.a), 'Pass')
-    + cell(glyph(PAD_GLYPH.b), 'Kick') + cell(glyph(PAD_GLYPH.c), 'Sprint') + cell(glyph('<i class="pad st"></i>'), 'Pause');
+  $('h-kb').innerHTML = '<span class="lbl">' + T_('Keyboard') + '</span>' + cell(caps(K.m.slice(0, 4)) + caps(['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'], true), T_('Run'))
+    + cell(caps([K.a[0]]), T_('Pass')) + cell(caps([K.b[0]]), T_('Kick')) + cell(caps([K.c[0]]), T_('Sprint')) + cell(caps(['KeyP']), T_('Pause'));
+  $('h-pad').innerHTML = '<span class="lbl">' + T_('Controller') + '</span>' + cell(glyph('<i class="pad stick"></i>'), T_('Run')) + cell(glyph(PAD_GLYPH.a), T_('Pass'))
+    + cell(glyph(PAD_GLYPH.b), T_('Kick')) + cell(glyph(PAD_GLYPH.c), T_('Sprint')) + cell(glyph('<i class="pad st"></i>'), T_('Pause'));
 }
 
 /* ---------- first-match coach (2026-10-30)
@@ -12577,10 +18403,10 @@ function openPenalty(team, x, y, dP) {                     // the card for the h
   M.phase = 'menu';
   const g = makeGoal(team, penSpot(team, x), y, 'penalty', null);
   penCtx = { team, x, y, g };
-  $('p-meta').textContent = Math.round(g.dist) + 'm to the Posts\u00a0· ' + (g.W.mph < KICK.wind.calm ? 'Calm' : 'Wind ' + Math.round(g.W.mph) + ' MPH');   // breaks after the dot, never before it
+  $('p-meta').textContent = T_('{0}m to the Posts', Math.round(g.dist)) + '\u00a0· ' + (g.W.mph < KICK.wind.calm ? T_('Calm##wind') : T_('Wind {0} MPH', Math.round(g.W.mph)));   // breaks after the dot, never before it
   $('p-goal').disabled = g.mClear > KICK.range;
   const s = M.two ? seatOfTeam(team) : null, eb = $('p-eyebrow');   // two player: the card names its player, in his colour, and only his seat acts on it (the mouse always can)
-  eb.textContent = s == null ? 'Penalty' : 'Penalty · Player ' + (s + 1); eb.classList.toggle('p1', s === 0); eb.classList.toggle('p2', s === 1);
+  eb.textContent = s == null ? T_('Penalty') : T_('Penalty') + ' · ' + T_('Player {0}', s + 1); eb.classList.toggle('p1', s === 0); eb.classList.toggle('p2', s === 1);
   navOnly = s;
   renderHintSwitches();                                    // the sublines (3 Points, or Out of Range) and the tick, for this player's Hints
   setFocus(null);
@@ -12602,43 +18428,43 @@ function fillMatchStats() {
   if (breakKind !== 'full') { el.hidden = true; return; }
   const S = M.stats, of = (made, att) => made + '/' + att;
   const row = (label, a, b) => `<tr><th scope="row">${label}</th><td>${a}</td><td>${b}</td></tr>`;
-  const rows = [row('Conversions', of(S.conv.made[0], S.conv.att[0]), of(S.conv.made[1], S.conv.att[1]))];
-  if (S.pen.att[0] + S.pen.att[1]) rows.push(row('Penalty Goals', of(S.pen.made[0], S.pen.att[0]), of(S.pen.made[1], S.pen.att[1])));
-  if (S.dg.att[0] + S.dg.att[1]) rows.push(row('Drop Goals', of(S.dg.made[0], S.dg.att[0]), of(S.dg.made[1], S.dg.att[1])));
-  rows.push(row('Tackles', of(S.tk.made[0], S.tk.att[0]), of(S.tk.made[1], S.tk.att[1])));
+  const rows = [row(T_('Conversions'), of(S.conv.made[0], S.conv.att[0]), of(S.conv.made[1], S.conv.att[1]))];
+  if (S.pen.att[0] + S.pen.att[1]) rows.push(row(T_('Penalty Goals'), of(S.pen.made[0], S.pen.att[0]), of(S.pen.made[1], S.pen.att[1])));
+  if (S.dg.att[0] + S.dg.att[1]) rows.push(row(T_('Drop Goals'), of(S.dg.made[0], S.dg.att[0]), of(S.dg.made[1], S.dg.att[1])));
+  rows.push(row(T_('Tackles'), of(S.tk.made[0], S.tk.att[0]), of(S.tk.made[1], S.tk.att[1])));
   const duel = t => isHuman(t) ? of(S.duelN.won[t], S.duelN.att[t]) : '\u2013';
-  rows.push(row('Duels', duel(0), duel(1)));
+  rows.push(row(T_('Duels'), duel(0), duel(1)));
   const metres = t => { const n = Math.round(S.gain[t]); return n < 0 ? '\u2212' + (-n) : String(n); };
-  rows.push(row('Metres Made', metres(0), metres(1)));
+  rows.push(row(T_('Metres Made'), metres(0), metres(1)));
   const head = t => `<th scope="col">${esc(M.nat[t].id)}</th>`;
-  el.innerHTML = `<table><thead><tr><th scope="col"></th>${head(0)}${head(1)}</tr></thead><tbody>${rows.join('')}</tbody></table><p class="key">Made / attempted. Metres Made is ground gained with the ball.</p>`;
+  el.innerHTML = `<table><thead><tr><th scope="col"></th>${head(0)}${head(1)}</tr></thead><tbody>${rows.join('')}</tbody></table><p class="key">${T_('Made / attempted. Metres Made is ground gained with the ball.')}</p>`;
   el.hidden = false;
 }
 function showBreak(kind) {
   breakKind = kind;
   fillScore('br-');
   if (two.lost && two.lost.length) seatLost(two.lost[0]); else $('br-seat').hidden = true;
-  $('br-eyebrow').textContent = kind === 'half' ? 'Half Time' : 'Full Time';
+  $('br-eyebrow').textContent = kind === 'half' ? T_('Half Time') : T_('Full Time');
   $('br-sc').textContent = M.score[0] + ' – ' + M.score[1];
-  $('br-tries').textContent = 'Tries ' + M.tries[0] + ' – ' + M.tries[1];
+  $('br-tries').textContent = T_('Tries {0} – {1}', M.tries[0], M.tries[1]);
   $('br-pts').hidden = true;
-  $('br-go').textContent = kind === 'half' ? 'Second Half' : M.two ? 'Rematch' : 'Continue';
+  $('br-go').textContent = kind === 'half' ? T_('Second Half') : M.two ? T_('Rematch') : T_('Continue');
   const pair = kind === 'full' && !!M.two;
   $('br-t0').hidden = $('br-t1').hidden = !M.two;          // the seat tags on the score row: a mirror match has two Farnhams
   if (kind === 'full') {
     const [a, b] = M.score;
-    const res = M.two ? (a > b ? 'Player 1 Wins' : a < b ? 'Player 2 Wins' : 'Draw') : a > b ? M.nat[0].name + ' Win' : a < b ? M.nat[1].name + ' Win' : 'Draw';   // two player names the player, since both can be Farnham
-    $('br-tries').textContent = res + ' · Tries ' + M.tries[0] + ' – ' + M.tries[1];
+    const res = M.two ? (a > b ? T_('Player {0} Wins', 1) : a < b ? T_('Player {0} Wins', 2) : T_('Draw##result')) : a > b ? T_('{0} Win', sideName(M.nat[0])) : a < b ? T_('{0} Win', sideName(M.nat[1])) : T_('Draw##result');   // two player names the player, since both can be Farnham
+    $('br-tries').textContent = res + ' · ' + T_('Tries {0} – {1}', M.tries[0], M.tries[1]);
     const cupLine = M.cup && M.cupResultDone && typeof cupBreakLine === 'function' ? cupBreakLine() : '';   // a cup match: Through to the Final, Series 1–0 (src/ui-cups.js)
     if (cupLine) { $('br-pts').textContent = cupLine; $('br-pts').hidden = false; }
     else if (M.champ || M.career) {
       const mp = matchPoints(a, b, M.tries[0]);
-      $('br-pts').textContent = '+' + mp.p + ' Table ' + (mp.p === 1 ? 'Point' : 'Points') + (mp.why.length ? ' · ' + mp.why.join(', ') : '');
+      $('br-pts').textContent = TN_(mp.p, '+{0} Table Point', '+{0} Table Points') + (mp.why.length ? ' · ' + mp.why.join(', ') : '');
       $('br-pts').hidden = false;
     }
     if (pair) {                                              // two player: the series between the two players, counted once a match, Player 1's wins first
       if (!M.seriesDone) { M.seriesDone = true; if (a > b) series.w[0]++; else if (a < b) series.w[1]++; else series.d++; }
-      $('br-series').textContent = 'Series ' + series.w[0] + ' – ' + series.w[1] + (series.d ? ' · ' + series.d + (series.d === 1 ? ' Draw' : ' Draws') : '');
+      $('br-series').textContent = T_('Series {0} – {1}', series.w[0], series.w[1]) + (series.d ? ' · ' + TN_(series.d, '{0} Draw', '{0} Draws') : '');
     }
   }
   $('br-series').hidden = !pair || series.w[0] + series.w[1] + series.d < 2; $('br-row').hidden = !pair;   // a series needs two matches
@@ -12672,8 +18498,8 @@ function pause() {
   if (practice && (practice.done || practice.ready)) return;
   if (!playing() || M.over || M.phase === 'break') return;
   M.paused = true;
-  $('pz-score').textContent = practice ? practice.name : M.nat[0].name + ' ' + M.score[0] + '\u00a0–\u2060\u00a0' + M.score[1] + ' ' + M.nat[1].name;   // the score never splits across lines (the joiner stops a break after the dash); a drill has no score, so its name
-  $('pz-quit').textContent = practice ? practiceBackText() : 'Quit Match'; quitArmed = false;   // a drill goes back to where it came from (practice.js)
+  $('pz-score').textContent = practice ? T_(practice.name) : sideName(M.nat[0]) + ' ' + M.score[0] + '\u00a0–\u2060\u00a0' + M.score[1] + ' ' + sideName(M.nat[1]);   // the score never splits across lines (the joiner stops a break after the dash); a drill has no score, so its name
+  $('pz-quit').textContent = practice ? practiceBackText() : T_('Quit Match'); quitArmed = false;   // a drill goes back to where it came from (practice.js)
   if (two.lost && two.lost.length) seatLost(two.lost[0]); else $('pz-seat').hidden = true;
   renderHintSwitches();
   $('pz-cam-note').hidden = true;
@@ -12704,7 +18530,7 @@ let quitArmed = false;
 $('b-pause').addEventListener('click', pause);
 $('pz-resume').addEventListener('click', resume);
 $('pz-quit').addEventListener('click', () => {
-  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = (isDesk() ? 'Press Again to ' : 'Tap Again to ') + (practice ? 'Leave' : 'Quit'); return; }
+  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : T_('Tap Again to Quit'); return; }
   if (confirmSoon()) return;
   if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });
@@ -12727,19 +18553,20 @@ else if (uprightPhone.addListener) uprightPhone.addListener(onOrientation);
    controller's first press land on Play, and the arrow keys move between the tiles as a controller's ring does. Two Player has no button
    here (the owner: "take out 2 player from the menu. doesn't work for mobile"): openJoin is its way in, kept with the mode. */
 const BOOL = { sound:1, hints:1, coach:1 };
-$('ver').textContent = 'Version ' + GAME_VERSION;              // small, at the foot of Team and Settings' Game tab (data.js)
 const HOME_STEPS = {                                         // each step: its title, its Back's words, the box it opened from, and the step Back goes to
-  match:{ title:'Play', back:'Back to Menu', from:'b-match' },   // the owner, 2026-12-09: "Game should be "play"" (the tile, its step and Competitions' Back; Team and Settings' Game tab is another thing and keeps its name)
-  champ:{ title:'Competitions', back:'Back to Play', from:'b-comps', up:'match' },
-  drills:{ title:'Skill Games', back:'Back to Menu', from:'b-drills' },
-  settings:{ title:'Team and Settings', back:'Back to Menu', from:'b-set' },
+  match:{ title:K_('Play'), back:K_('Back to Menu'), from:'b-match' },   // the owner, 2026-12-09: "Game should be "play"" (the tile, its step and Competitions' Back; Team and Settings' Game tab is another thing and keeps its name)
+  champ:{ title:K_('Competitions'), back:K_('Back to Play'), from:'b-comps', up:'match' },
+  drills:{ title:K_('Skill Games'), back:K_('Back to Menu'), from:'b-drills' },
+  settings:{ title:K_('Team and Settings'), back:K_('Back to Menu'), from:'b-set' },
 };
-const HOME_STEP_IDS = { match:/^b-(gcont|quick|comps|duel)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
+const HOME_STEP_IDS = { match:/^b-(gcont|quick|comps|duel)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-lang|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
 const HOME_TAB_IDS = /^(b-my|b-import|b-locker|b-cabinet)$/;   // Team and Settings' Team tab's buttons by id (the rest of the step is its Game tab)
 let homeStep = null;                                         // the step on show (a HOME_STEPS key), or null for the four tiles
 let homeTab = 'game';                                        // Team and Settings' tab on show: 'team' (My Team's box opens it) or 'game' (the tile opens it)
 const homePanel = k => (k === 'settings' && homeTab === 'team' ? $('ts-team') : $('hp-' + k));   // a step's panel on show
 function renderHome() {
+  $('ver').textContent = T_('Version {0}', GAME_VERSION);  // small, at the foot of Team and Settings' Game tab (data.js)
+  if (typeof langHome === 'function') langHome();          // the Language button's name (src/ui-lang.js)
   storeRender();                                           // the locks, Grown-Ups, the Super Fan's colours on My Team's box (src/ui-store.js)
   for (const seg of document.querySelectorAll('.seg[data-key]')) {
     const key = seg.dataset.key;
@@ -12763,7 +18590,7 @@ function renderHome() {
    in its name. Touched only when it changes. */
 function homeSetNote() {
   const b = $('b-set'), ready = typeof storeLive === 'function' && storeLive() && typeof kidsReady === 'function' && kidsReady(), fresh = typeof lockerNew === 'function' && lockerNew();
-  const label = 'Team and Settings' + (ready ? ', a suggestion waiting' : '') + (fresh ? ', a new medal' : '');
+  const label = T_('Team and Settings') + (ready ? ', ' + T_('a suggestion waiting') : '') + (fresh ? ', ' + T_('a new medal') : '');
   if (b.classList.contains('note') !== (ready || fresh)) b.classList.toggle('note', ready || fresh);
   homeSay(b, 'Label', label);
 }
@@ -12778,7 +18605,7 @@ function homeStepDraw() {
   $('ts-team').hidden = !(set && homeTab === 'team');
   $('ts-tabs').hidden = !set; $('hs-title').hidden = set;
   for (const [b, tab] of [[$('ts-tab-team'), 'team'], [$('ts-tab-game'), 'game']]) { const on = tab === homeTab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
-  if (st) { $('hs-title').textContent = st.title; $('hs-back').textContent = st.back; }
+  if (st) { $('hs-title').textContent = T_(st.title); $('hs-back').textContent = T_(st.back); }
   $('hs-back').hidden = k === 'drills' && !$('pr-grownups').hidden;
   const tools = $('app-tools'), at = $(k ? 'hs-head' : 'home-mark');   // Offline Ready, Install Game and Updating: beside the wordmark, or at a step's top right, so they show wherever the home is
   if (at && typeof at.appendChild === 'function' && tools.parentNode && tools.parentNode !== at) at.appendChild(tools);
@@ -12964,25 +18791,26 @@ function homeUnder() {
   const ch = !!cup || !!(champ && champ.teams && champ.teams[champ.user]), cr = !!career;
   return ch && cr ? (settings.last === 'career' ? 'career' : 'champ') : ch ? 'champ' : cr ? 'career' : null;
 }
-const homeVs = (label, t) => [String(label || '').replace(/ of \d+$/, ''), t ? 'v ' + listName(t) : ''].filter(Boolean).join(' ');
+const homeStage = label => { const s = String(label || '').replace(/ of \d+$/, ''), round = /^Round (\d+)$/.exec(s); return round ? T_('Round {0}', round[1]) : typeof cupSay === 'function' ? cupSay(s) : T_(s); };   // a fixture's label, kept in English (Round 3 of 5, Test 2 of 3, Pool A, Semi-Final), as shown: cupSay, src/ui-cups.js
+const homeVs = (label, t) => [homeStage(label), t ? T_('v {0}', listName(t)) : ''].filter(Boolean).join(' ');
 /* A career's fixture, as the Career tile says it: Round 2 v Bath, Pool A v France, Transfer Window; once the year's matches are played, how
    it ended (careerResult: the title chase, Winners, Knocked Out, Series Won). */
 function homeCareerFix(cr) {
-  if (cr.phase === 'transfer') return 'Transfer Window';
+  if (cr.phase === 'transfer') return T_('Transfer Window');
   const f = typeof careerAhead === 'function' ? careerAhead(cr) : null;
   if (f) return homeVs(f.label, f.teams[f.home === f.user ? f.away : f.home]);
-  return typeof careerResult === 'function' && typeof careerOutcome === 'function' ? careerResult(cr, careerOutcome(cr)) : 'Year ' + cr.year;
+  return typeof careerResult === 'function' && typeof careerOutcome === 'function' ? careerResult(cr, careerOutcome(cr)) : T_('Year {0}', cr.year);
 }
 /* What is under way, in full: Championship · Round 3 v Wimbledon, World Cup · Semi-Final v France, Career · Round 2 v Bath; Quick Match for
    nothing. The tiles' notes say it without its first part (homeNoteSet). */
 function homeContinueLine(w) {
   if (w === 'champ' && cup && typeof cupFixture === 'function') {
     const fx = cupFixture(cup);
-    return cupTitle(cup) + ' · ' + (fx ? homeVs(fx.label, cup.teams[fx.opp]) : cupLabel(cup));   // a cup by its own name (cupTitle, src/cups.js: a county cup's is on the cup)
+    return cupTitle(cup) + ' · ' + (fx ? homeVs(fx.label, cup.teams[fx.opp]) : cupSay(cupLabel(cup)));   // a cup by its own name (cupTitle, src/cups.js: a county cup's is on the cup)
   }
-  if (w === 'champ') return 'Championship · ' + (champ.round >= 5 ? 'Final Table' : homeVs('Round ' + (champ.round + 1), champ.teams[userFixture(champ).opp]));
-  if (w === 'career') return 'Career · ' + homeCareerFix(career);
-  return 'Quick Match';
+  if (w === 'champ') return T_('Championship') + ' · ' + (champ.round >= 5 ? T_('Final Table') : homeVs('Round ' + (champ.round + 1), champ.teams[userFixture(champ).opp]));
+  if (w === 'career') return T_('Career') + ' · ' + homeCareerFix(career);
+  return T_('Quick Match');
 }
 /* A line in its parts, each kept whole (styles.css, .bx-sub .nw): Championship · | Round 3 | v Wimbledon. Kept for the tools; the tiles'
    notes are one line since 1.10 (homeFit). */
@@ -12997,7 +18825,7 @@ function homeLine(el, text) { el.textContent = text; el.innerHTML = homeChunks(t
 /* A tile's note, one line: Continue · and what is under way (fix), fitted by homeFit, which steps it down to 13px, then drops Continue ·,
    then the round, never the opponent; or a plain word (Quick Match), fix null. */
 function homeNoteSet(el, fix, plain) {
-  if (fix) { el.dataset.fix = fix; el.textContent = 'Continue · ' + fix; }
+  if (fix) { el.dataset.fix = fix; el.textContent = T_('Continue') + ' · ' + fix; }
   else { delete el.dataset.fix; el.textContent = plain || ''; }
   if (el.style) el.style.fontSize = '';
   el.hidden = !fix && !plain;
@@ -13006,8 +18834,8 @@ function homeNoteSet(el, fix, plain) {
    Continue Championship on top: champHome), read out with the tile's name. */
 function homeGame() {
   const ch = !!cup || !!(champ && champ.teams && champ.teams[champ.user]), n = $('game-note');
-  homeNoteSet(n, ch ? homeContinueLine('champ').split(' · ').slice(1).join(' · ') : null, 'Quick Match');
-  homeSay($('b-match'), 'Label', 'Play, ' + n.textContent);
+  homeNoteSet(n, ch ? homeContinueLine('champ').split(' · ').slice(1).join(' · ') : null, T_('Quick Match'));
+  homeSay($('b-match'), 'Label', T_('Play') + ', ' + n.textContent);
 }
 
 /* My Team: your club and your country, picked on the team screen (openTeams('my')) and kept as settings.myClub and myNat. A club is any side
@@ -13092,7 +18920,7 @@ function linkAsk(t) {
   const pad = lastDev === 'pad', act = document.activeElement || null, ring = pad && focusEl ? focusEl : null;
   linkCard = { team:t, back:ring || act, ring:!!ring, inert:[] };
   const m = $('m-link'), body = document.body;
-  $('ln-q').textContent = 'Make ' + t.name + ' My Team?';
+  $('ln-q').textContent = T_('Make {0} My Team?', t.name);
   if (pad && act && act.blur) act.blur();
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; linkCard.inert.push(el); }   // Turn Your Phone Sideways stays live
   m.hidden = false;
@@ -13140,7 +18968,7 @@ const myIs = t => { if (!t) return false; if (isNation(t)) return !t.legend && t
    Counties 1, LOCAL) has its place only, and no record line. */
 const myLeagueLine = t => (t && t.league ? t.league + ' · ' + ordinal(t.place) + ' Last Season' : '');
 const myRecordLine = t => (t && t.league && t.w != null ? ['Won ' + t.w, ...(t.d ? ['Drew ' + t.d] : []), 'Lost ' + t.l, t.pf + ' Scored', t.pa + ' Conceded'].join(' · ') : '');
-const FORM_WORD = { W:'Won', D:'Drawn', L:'Lost' };
+const FORM_WORD = { W:K_('Won'), D:K_('Drawn'), L:K_('Lost') };
 /* My Team's box: the club's shirt, name, stars and league line; the games you have played as it (formOf, src/persistence.js) and its last
    five results, the latest on the right of them; the country's shirt and name; Change | Add Your Team | Locker. */
 /* The club's latest first team result (src/results.js), in the last five's place: one line with the outcome a coloured word (Won 38-34
@@ -13152,16 +18980,16 @@ function myReal(c, e) {
   $('my-box').classList.toggle('real', !!e);
   box.hidden = $('my-sub').hidden = !e;
   if (!e) { box.innerHTML = ''; box.title = ''; return; }
-  const o = e.res, opp = realOpp(e), until = d ? ' until ' + realDay(e.until) : '', where = e.ha === 'h' ? 'Home' : e.ha === 'a' ? 'Away' : 'Neutral';
-  box.innerHTML = `<span aria-hidden="true" class="rr-shown"><b class="rr-line"><span class="rr-out ${o.toLowerCase()}">${REAL_WORD[o]}</span> ${esc(realScore(e))} <span class="rr-v">v</span> ${esc(opp)}</b>`
+  const o = e.res, opp = realOpp(e), until = f => T_('{0} until {1}', f, realDay(e.until)), where = e.ha === 'h' ? T_('Home##match') : e.ha === 'a' ? T_('Away##match') : T_('Neutral##match');
+  box.innerHTML = `<span aria-hidden="true" class="rr-shown"><b class="rr-line"><span class="rr-out ${o.toLowerCase()}">${T_(REAL_WORD[o])}</span> ${esc(realScore(e))} <span class="rr-v">${T_('v##versus')}</span> ${esc(opp)}</b>`
     + `<span class="rr-sub"><span class="rr-when">${esc(realDay(e.date))}</span>${d ? `<span class="gap form ${d > 0 ? 'up' : 'down'}">${esc(realForm(d))}</span>` : ''}</span></span>`
-    + `<span class="sr">${esc('Last Result: ' + realLine(e) + ', ' + where + ', ' + realDay(e.date) + (d ? '. ' + realFormSaid(d) + until : ''))}</span>`;
-  box.title = where + ' · ' + e.comp + (d ? ' · ' + realForm(d) + until : '');
+    + `<span class="sr">${esc(T_('Last Result: {0}', realLine(e)) + ', ' + where + ', ' + realDay(e.date) + (d ? '. ' + until(realFormSaid(d)) : ''))}</span>`;
+  box.title = where + ' · ' + e.comp + (d ? ' · ' + until(realForm(d)) : '');
 }
 /* My Country's last Test, in its title and read out only (there is no room for a line of its own): the women's table on Women. */
 function myNatReal(n) {
   const cat = settings.cat || 'men', e = realNews(n, cat), t = cat === 'men' || cat === 'women' ? natList(cat).find(x => x.id === n.id) : null, d = e && t ? realDelta(t) : 0;
-  return e ? { text:'Last Test: ' + realLine(e) + (d ? ', ' + realForm(d) : ''), said:'Last Test: ' + realLine(e) + (d ? ', ' + realFormSaid(d) : '') } : null;
+  return e ? { text:T_('Last Test: {0}', realLine(e)) + (d ? ', ' + realForm(d) : ''), said:T_('Last Test: {0}', realLine(e)) + (d ? ', ' + realFormSaid(d) : '') } : null;
 }
 function myHome() {
   const c = myClubTeam(), n = myNatTeam(null), box = $('my-box'), none = !c;
@@ -13171,53 +18999,53 @@ function myHome() {
   if (none) {
     if (typeof box.removeAttribute === 'function' && typeof box.getAttribute === 'function' && box.getAttribute('role')) { box.removeAttribute('role'); box.removeAttribute('tabindex'); }   // not a button itself: Pick Your Club inside it is
     if (box.dataset) { delete box.dataset.saidRole; delete box.dataset.saidTab; }
-    homeSay(box, 'Label', 'My Team');
+    homeSay(box, 'Label', T_('My Team'));
     myReal(null, null);
-    $('ts-shirt').innerHTML = ''; $('ts-shirt').hidden = true; $('ts-name').textContent = 'My Team'; $('ts-league').textContent = '';
-    homeSay($('b-my'), 'Label', 'Change My Profile');
+    $('ts-shirt').innerHTML = ''; $('ts-shirt').hidden = true; $('ts-name').textContent = T_('My Team'); $('ts-league').textContent = '';
+    homeSay($('b-my'), 'Label', T_('Change My Profile'));
     homeFit();
     return;
   }
   const f = formOf(c), g = formOf(n), played = r => r.w + r.d + r.l;
-  const figs = r => ['Played ' + played(r), 'Won ' + r.w, 'Drawn ' + r.d, 'Lost ' + r.l].join(', ');
+  const figs = r => [T_('Played {0}', played(r)), T_('Won {0}', r.w), T_('Drawn {0}', r.d), T_('Lost {0}', r.l)].join(', ');
   $('my-shirt').innerHTML = jersey(c);
   if (typeof profileHomePic === 'function') profileHomePic(c);   // your player in My Team's kit in the shirt's place, once there is a look and the art is in (src/profile.js)
   $('my-name').textContent = listName(c);
   $('my-stars').innerHTML = ratedStars(c);
   const re = realNews(c, 'men');   // the club's result and this season's place from results.json while the result is fresh; last season's line otherwise
-  $('my-league').innerHTML = re && re.league ? `<span>${esc(re.league)}</span><span class="sep"> · </span><span>${esc(ordinal(re.pos))}${re.pts != null ? `<span class="pts">${esc(' · ' + re.pts + ' Pts')}</span>` : ''}</span>`
-    : c.league ? `<span>${esc(c.league)}</span><span class="sep"> · </span><span>${esc(ordinal(c.place) + ' Last Season')}</span>` : '';   // myLeagueLine, the league over its place
+  $('my-league').innerHTML = re && re.league ? `<span>${esc(re.league)}</span><span class="sep"> · </span><span>${esc(ordinal(re.pos))}${re.pts != null ? `<span class="pts">${esc(' · ' + T_('{0} Pts', re.pts))}</span>` : ''}</span>`
+    : c.league ? `<span>${esc(c.custom ? c.league : T_(c.league))}</span><span class="sep"> · </span><span>${esc(T_('{0} Last Season', ordinal(c.place)))}</span>` : '';   // myLeagueLine, the league over its place
   myReal(c, re);
-  $('my-rec').innerHTML = [['Played', played(f)], ['Won', f.w], ['Drawn', f.d], ['Lost', f.l]].map(([w, v]) => `<div><dt>${w}</dt><dd>${v}</dd></div>`).join('');
+  $('my-rec').innerHTML = [[T_('Played##matches'), played(f)], [T_('Won##matches'), f.w], [T_('Drawn##matches'), f.d], [T_('Lost##matches'), f.l]].map(([w, v]) => `<div><dt>${w}</dt><dd>${v}</dd></div>`).join('');
   const last = f.last.split('');
-  $('my-form').innerHTML = last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${x}</span><span class="sr">${FORM_WORD[x]}</span></li>`).join('') + '<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length);   // the letter seen, the word read out
-  $('my-form').setAttribute('aria-label', last.length ? 'Last ' + (last.length === 1 ? 'Result' : last.length + ' Results') : 'No Results Yet');
+  $('my-form').innerHTML = last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${x}</span><span class="sr">${T_(FORM_WORD[x])}</span></li>`).join('') + '<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length);   // the letter seen, the word read out
+  $('my-form').setAttribute('aria-label', last.length ? TN_(last.length, 'Last Result', 'Last {0} Results') : T_('No Results Yet'));
   const nat = $('my-nat'), nr = myNatReal(n);
-  nat.innerHTML = `${jersey(n, 'mini')}<b aria-hidden="true">${esc(listName(n))}</b><span class="sr">${esc('My Country: ' + listName(n) + (played(g) ? ', ' + figs(g) : '') + (nr ? '. ' + nr.said : ''))}</span>`;   // read out with its own record (a span takes no aria-label)
+  nat.innerHTML = `${jersey(n, 'mini')}<b aria-hidden="true">${esc(listName(n))}</b><span class="sr">${esc(T_('My Country: {0}', listName(n)) + (played(g) ? ', ' + figs(g) : '') + (nr ? '. ' + nr.said : ''))}</span>`;   // read out with its own record (a span takes no aria-label)
   nat.setAttribute('title', listName(n) + (played(g) ? ': ' + figs(g) : '') + (nr ? (played(g) ? '. ' : ': ') + nr.text : ''));
   homeSay(box, 'Role', 'button'); homeSay(box, 'Tab', '0');   // one button, to Team and Settings' Team tab (homeBoxGo)
-  homeSay(box, 'Label', 'My Team: ' + listName(c) + ', Change in Team and Settings');
+  homeSay(box, 'Label', T_('My Team: {0}, Change in Team and Settings', listName(c)));
   /* Team and Settings' Team tab: My Team's row, the shirt, the name and the league with its place (this season's while a result is fresh),
      and Change, which opens My Profile (src/profile.js), whose own Change is My Team's picker. */
   $('ts-shirt').innerHTML = jersey(c); $('ts-shirt').hidden = false; $('ts-name').textContent = listName(c);
-  $('ts-league').textContent = re && re.league ? re.league + ' · ' + ordinal(re.pos) : c.league ? c.league + ' · ' + ordinal(c.place) + ' Last Season' : '';
-  homeSay($('b-my'), 'Label', 'Change My Profile: ' + listName(c) + ', ' + listName(n));
+  $('ts-league').textContent = re && re.league ? re.league + ' · ' + ordinal(re.pos) : c.league ? (c.custom ? c.league : T_(c.league)) + ' · ' + T_('{0} Last Season', ordinal(c.place)) : '';
+  homeSay($('b-my'), 'Label', T_('Change My Profile: {0}, {1}', listName(c), listName(n)));
   homeFit();
 }
 /* The Trophy Cabinet's row on Team and Settings' Team tab: each kind won, its trophy in its metal and the count (2 Titles · 1 Crown), the
    Super Fan's rosette; shown once a season or a cup is finished, or a Super Fan trophy is held, as the Trophy Cabinet's button always was. */
-const CAB_STRIP = [['league', 'champions', 'Title', 'Titles', 'Title', 'Titles'], ['triple', 'tripleCrowns', 'Triple Crown', 'Triple Crowns', 'Crown', 'Crowns'],
-  ['euro', 'euro', 'European Cup', 'European Cups', 'Cup', 'Cups'], ['world', 'world', 'World Cup', 'World Cups', 'Cup', 'Cups'], ['tour', 'tour', 'Home Nations Tour', 'Home Nations Tours', 'Tour', 'Tours']];
+const CAB_STRIP = [['league', 'champions', n => TN_(n, '{0} Title', '{0} Titles'), n => TN_(n, 'Title##trophy', 'Titles##trophies')], ['triple', 'tripleCrowns', n => TN_(n, '{0} Triple Crown', '{0} Triple Crowns'), n => TN_(n, 'Crown##trophy', 'Crowns##trophies')],
+  ['euro', 'euro', n => TN_(n, '{0} European Cup', '{0} European Cups'), n => TN_(n, 'Cup##trophy', 'Cups##trophies')], ['world', 'world', n => TN_(n, '{0} World Cup', '{0} World Cups'), n => TN_(n, 'Cup##trophy', 'Cups##trophies')], ['tour', 'tour', n => TN_(n, '{0} Home Nations Tour', '{0} Home Nations Tours'), n => TN_(n, 'Tour##rugby tour', 'Tours##rugby tours')]];   // the count in full, read out, and the short word beside the number
 function homeCabinet() {
   const fans = typeof lockerFanClubs === 'function' ? lockerFanClubs() : [], b = $('b-cabinet');
   b.hidden = !champHistory.length && !fans.length;
   if (b.hidden) return;
   const t = savedHonours(), metal = k => (typeof trophyMetal === 'function' ? trophyMetal(k) : 'silver');
-  const won = CAB_STRIP.filter(([, key]) => (t[key] || 0) > 0).map(([k, key, one, many, sone, smany]) => ({ k, n:t[key], name:t[key] === 1 ? one : many, word:t[key] === 1 ? sone : smany }));
+  const won = CAB_STRIP.filter(([, key]) => (t[key] || 0) > 0).map(([k, key, name, word]) => ({ k, n:t[key], name:name(t[key]), word:word(t[key]) }));
   $('tc-list').innerHTML = won.map(x => `<span class="tc-it"><span class="cup-trophy" data-kind="${x.k}" data-metal="${metal(x.k)}" aria-hidden="true"></span>${x.n}<span class="tc-w">&nbsp;${x.word}</span></span>`).join('')
     + fans.map(() => `<span class="tc-it"><span class="cup-trophy" data-kind="fan" data-metal="${metal('fan')}" aria-hidden="true"></span></span>`).join('');
-  const said = [...won.map(x => x.n + ' ' + x.name), ...fans.map(f => 'Super Fan Trophy, ' + f.club.name)];
-  b.setAttribute('aria-label', 'Trophy Cabinet' + (said.length ? ': ' + said.join(', ') : ''));
+  const said = [...won.map(x => x.name), ...fans.map(f => T_('Super Fan Trophy') + ', ' + f.club.name)];
+  b.setAttribute('aria-label', T_('Trophy Cabinet') + (said.length ? ': ' + said.join(', ') : ''));
   homeFit();
 }
 /* My Team's box steps down a level at a time (styles.css, .my-box[data-fit]) until it holds everything it shows: while its lines are too
@@ -13254,8 +19082,8 @@ function homeFit() {
 function homeNotesFit() {
   for (const note of [$('game-note'), $('career-note')]) {
     if (!note || note.hidden || !note.style || !note.dataset || !note.dataset.fix || !note.getBoundingClientRect || note.getBoundingClientRect().width === 0) continue;
-    const fix = note.dataset.fix, wide = () => note.scrollWidth > note.clientWidth + 0.5, vs = fix.match(/(?:^| )(v .+)$/);
-    note.style.fontSize = ''; note.classList.remove('two'); note.textContent = 'Continue · ' + fix;
+    const fix = note.dataset.fix, wide = () => note.scrollWidth > note.clientWidth + 0.5, vs = fix.match(new RegExp('(?:^| )(' + T_('v {0}', '\n').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\n', '.+') + ')$'));
+    note.style.fontSize = ''; note.classList.remove('two'); note.textContent = T_('Continue') + ' · ' + fix;
     for (let n = parseFloat(getComputedStyle(note).fontSize) || 14; wide() && n > 13; ) { n -= 1; note.style.fontSize = n + 'px'; }
     if (wide()) note.textContent = fix;
     if (wide() && vs) note.textContent = vs[1];
@@ -13269,10 +19097,10 @@ $('b-my').addEventListener('click', () => { ac(); profileOpen(); });   // My Pro
    (its six), the World Cup and the Home Nations Tour; each national league, a trophy on the four that lead to the European Cup; Surrey,
    Counties and My League. Each goes to the team screen with only that competition's sides. All of it is the Full Game's (src/store.js). */
 let homeTier = null;                                       // the tier on show, while the game runs: first the one My Team's club is on
-const champComps = tier => (tier === 0 ? [['int', 'Championship'], ['world', 'World Cup'], ['tour', 'Home Nations Tour']]
+const champComps = tier => (tier === 0 ? [['int', K_('Championship')], ['world', K_('World Cup')], ['tour', K_('Home Nations Tour')]]
   : tier === 1 ? TEAM_LISTS.filter(l => l.tier === 1).map(l => [l.key, l.name])
-  : LOCAL.on ? [...(myCounty() ? [[myCounty(), TEAM_LISTS.find(l => l.key === myCounty()).name], ['county', 'Other County']] : [['county', 'Pick Your County']]), ...(importLeague ? [[IMPORT_POOL, 'My League']] : [])]   // no club (1.10): Pick Your County, the Filter on the County column
-  : [...TEAM_LISTS.filter(l => l.tier === 2).map(l => [l.key, l.name]), ...(importLeague ? [[IMPORT_POOL, 'My League']] : [])]);
+  : LOCAL.on ? [...(myCounty() ? [[myCounty(), TEAM_LISTS.find(l => l.key === myCounty()).name], ['county', K_('Other County')]] : [['county', K_('Pick Your County')]]), ...(importLeague ? [[IMPORT_POOL, K_('My League')]] : [])]   // no club (1.10): Pick Your County, the Filter on the County column
+  : [...TEAM_LISTS.filter(l => l.tier === 2).map(l => [l.key, l.name]), ...(importLeague ? [[IMPORT_POOL, K_('My League')]] : [])]);
 /* LOCAL (the owner, 14 Nov 2026, Build): Local's competitions are your county, Other County and My League. Your county is the one My Team's
    club is shown under (Aldershot: Hampshire); Surrey for a club with none (a nation's, a professional side, one you made or imported).
    Other County is the team screen on every county, the Filter open on County | Teams: a club picked plays its own county's championship.
@@ -13293,18 +19121,18 @@ function champHome() {
   const saved = !!cup || !!live || !!done;
   $('hc-go').hidden = !saved; $('hc-new').hidden = saved;
   if (cup && typeof cupHomeNote === 'function') {           // a cup under way, or finished and not yet put away (src/ui-cups.js)
-    $('b-champ').textContent = cupFixture(cup) ? 'Continue Championship' : 'Final Result';
+    $('b-champ').textContent = cupFixture(cup) ? T_('Continue Championship') : T_('Final Result');
     cupHomeNote(note, cup);
   } else if (live) {
-    $('b-champ').textContent = 'Continue Championship';
-    homeNote(note, champNote(champ), champ.teams[champ.user].name);
+    $('b-champ').textContent = T_('Continue Championship');
+    homeNote(note, champNote(champ), sideName(champ.teams[champ.user]));
   } else if (done) {
-    $('b-champ').textContent = 'Final Table';
-    homeNote(note, champNote(champ), champ.teams[champ.user].name);
-  } else { $('b-champ').textContent = 'Continue Championship'; note.hidden = true; }
+    $('b-champ').textContent = T_('Final Table');
+    homeNote(note, champNote(champ), sideName(champ.teams[champ.user]));
+  } else { $('b-champ').textContent = T_('Continue Championship'); note.hidden = true; }
   storeMark($('b-champ'), 'champ');
   $('b-gcont').hidden = !saved; $('b-gcont').textContent = $('b-champ').textContent; storeMark($('b-gcont'), 'champ'); $('hp-match').classList.toggle('go', saved);   // Play's step: the same Continue on top
-  $('hc-fresh').textContent = 'New Championship'; freshArmed = false;
+  $('hc-fresh').textContent = T_('New Championship'); freshArmed = false;
   if (homeTier == null) homeTier = poolTier(myPool() || 'sur');
   for (const b of $('hc-tier').querySelectorAll('[data-tier]')) b.setAttribute('aria-pressed', String(+b.dataset.tier === homeTier));
   const comps = champComps(homeTier), key = comps.map(c => c.join(':')).join() + (storeLive() && !storeHas('champ') ? ':locked' : '');
@@ -13312,7 +19140,7 @@ function champHome() {
   if (box.dataset.key !== key) {                            // drawn again only when the tier or a lock changes, so a controller's ring stays put; a long name (the United Rugby Championship) is .long: its lock goes in the corner (styles.css)
     box.dataset.key = key;
     box.className = 'hc-comps n' + comps.length;
-    box.innerHTML = comps.map(([k, n]) => `<button class="btn hc-comp${n.length > 20 ? ' long' : ''}" id="hc-${k}" data-comp="${k}">${typeof cupEuroLeague === 'function' && cupEuroLeague(k) ? `<span class="cup-trophy" data-kind="euro" data-metal="${trophyMetal('euro')}" role="img" aria-label="European Cup"></span>` : ''}<span>${esc(n)}</span></button>`).join('');
+    box.innerHTML = comps.map(([k, n]) => `<button class="btn hc-comp${n.length > 20 ? ' long' : ''}" id="hc-${k}" data-comp="${k}">${typeof cupEuroLeague === 'function' && cupEuroLeague(k) ? `<span class="cup-trophy" data-kind="euro" data-metal="${trophyMetal('euro')}" role="img" aria-label="${T_('European Cup')}"></span>` : ''}<span>${esc(T_(n))}</span></button>`).join('');
     for (const b of box.querySelectorAll('[data-comp]')) { b.addEventListener('click', e => champPick(b.dataset.comp, e)); storeMark(b, 'champ'); }
   }
 }
@@ -13338,7 +19166,7 @@ let freshArmed = false;
 $('hc-fresh').addEventListener('click', () => {
   ac();
   const open = cup ? !!cupFixture(cup) : !!(champ && champ.round < 5);
-  if (open && !freshArmed) { freshArmed = true; confirmArm(); $('hc-fresh').textContent = (isDesk() ? 'Press Again to ' : 'Tap Again to ') + 'Start New'; return; }
+  if (open && !freshArmed) { freshArmed = true; confirmArm(); $('hc-fresh').textContent = isDesk() ? T_('Press Again to Start New') : T_('Tap Again to Start New'); return; }
   if (open && confirmSoon()) return;
   if (cup) { cupRetain(cup); cup = null; } else if (champ) { archiveChampionship(champ); champ = null; }
   save(); homeOpen('champ');                                  // the tiers and competitions, the focus on the first
@@ -13358,18 +19186,18 @@ $('h-back').addEventListener('click', () => goHome($('b-help')));
    hold them all. Player 1 picks his team first, then Player 2. */
 let twoSel = { teams:[DEFAULT_TEAM, null], levels:[1, 1], picking:0 }, series = { w:[0, 0], d:0 };
 const KEY_LEGEND = {
-  left:[['Run', ['KeyW', 'KeyA', 'KeyS', 'KeyD']], ['Pass', ['KeyF']], ['Kick', ['KeyG']], ['Sprint', ['KeyH']]],
-  right:[['Run', ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']], ['Pass', ['Slash']], ['Kick', ['Period']], ['Sprint', ['Comma']]],
-  solo:[['Run', ['KeyW', 'KeyA', 'KeyS', 'KeyD']], ['Pass', ['KeyJ']], ['Kick', ['KeyK']], ['Sprint', ['KeyL']]],
+  left:[[K_('Run'), ['KeyW', 'KeyA', 'KeyS', 'KeyD']], [K_('Pass'), ['KeyF']], [K_('Kick'), ['KeyG']], [K_('Sprint'), ['KeyH']]],
+  right:[[K_('Run'), ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']], [K_('Pass'), ['Slash']], [K_('Kick'), ['Period']], [K_('Sprint'), ['Comma']]],
+  solo:[[K_('Run'), ['KeyW', 'KeyA', 'KeyS', 'KeyD']], [K_('Pass'), ['KeyJ']], [K_('Kick'), ['KeyK']], [K_('Sprint'), ['KeyL']]],
 };
 const ARROW_KEY = { ArrowUp:'u', ArrowLeft:'l', ArrowDown:'d', ArrowRight:'r' };
-function seatDev(s) { return seatScheme(s) ? 'Keyboard' : 'Controller'; }
+function seatDev(s) { return seatScheme(s) ? T_('Keyboard') : T_('Controller'); }
 function legendHtml(s) {                                   // the seat's legend: four cells, Run Pass Kick Sprint, keycaps by the scheme (arrows as CSS triangles, never a glyph) or the pad's glyphs by position
-  const cell = (caps, label, four) => `<span class="lg"><span class="caps${four ? ' four' : ''}">${caps}</span><span class="lbl">${label}</span></span>`;
+  const cell = (caps, label, four) => `<span class="lg"><span class="caps${four ? ' four' : ''}">${caps}</span><span class="lbl">${T_(label)}</span></span>`;
   const sch = seatScheme(s);
-  if (!sch) return cell('<i class="pad stick" data-pad="stick"></i>', 'Run') + cell('<i class="pad dia" data-pad="big"><b></b><b></b><b class="on"></b><b></b></i>', 'Pass')
-    + cell('<i class="pad dia" data-pad="small"><b></b><b class="on"></b><b></b><b></b></i>', 'Kick') + cell('<i class="pad sh" data-pad="sh"></i>', 'Sprint');
-  const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}" data-code="${code}"></kbd>` : `<kbd class="kc" data-code="${code}">${KEYCAP[code]}</kbd>`);
+  if (!sch) return cell('<i class="pad stick" data-pad="stick"></i>', K_('Run')) + cell('<i class="pad dia" data-pad="big"><b></b><b></b><b class="on"></b><b></b></i>', K_('Pass'))
+    + cell('<i class="pad dia" data-pad="small"><b></b><b class="on"></b><b></b><b></b></i>', K_('Kick')) + cell('<i class="pad sh" data-pad="sh"></i>', K_('Sprint'));
+  const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}" data-code="${code}"></kbd>` : `<kbd class="kc" data-code="${code}">${keyCap(code)}</kbd>`);
   return KEY_LEGEND[sch].map(([label, codes]) => cell(codes.map(kc).join(''), label, codes.length > 1)).join('');
 }
 function openJoin() {
@@ -13422,8 +19250,8 @@ function jersey(t, cls) {
    listed (the team screen's sides, My Team, the career's transfer offers and call-up). Named ratedStars, not teamStars: that is the star
    traits' (src/traits.js). The badge says the number; the stars carry their words for a screen reader. */
 const ratedStars = (t, quiet) => starsHtml(starsOf(t), quiet);
-const jerseyRated = (t, cls) => jersey(t, cls).replace(/<\/span>$/, `<span class="ovr" aria-label="Overall ${overallOf(t)}">${overallOf(t)}</span></span>`);   // the shirt with its overall's badge
-function pips(v) { let s = ''; for (let i = 1; i <= 5; i++) s += `<i class="${i <= v ? 'on' : ''}"></i>`; return `<span class="pips" aria-label="${v} of 5">${s}</span>`; }
+const jerseyRated = (t, cls) => jersey(t, cls).replace(/<\/span>$/, `<span class="ovr" aria-label="${T_('Overall {0}', overallOf(t))}">${overallOf(t)}</span></span>`);   // the shirt with its overall's badge
+function pips(v) { let s = ''; for (let i = 1; i <= 5; i++) s += `<i class="${i <= v ? 'on' : ''}"></i>`; return `<span class="pips" aria-label="${T_('{0} of 5', v)}">${s}</span>`; }
 
 /* ---------- The team screen: Your Team v Opponent (the owner, 2026-11-11) ----------
    "Rebuild the team select screen ... as a side-by-side picker in the style of EA FC's kick-off screen": Your Team on the left, the
@@ -13461,10 +19289,10 @@ const PICK = { ms:200, swipe:36, ratio:1.4, hold:500 };      // one quick move (
    - a search match's path (Northern Hemisphere · France · Top 14): the full name at every size, one line with room to spare.
    A screen reader hears the full name everywhere: the Filter's rows are labelled with it, and on a card the end (.hx) and an area left off
    are drawn at no size rather than removed. Its text, everywhere (pickWhere, flPath, a row's name), is the full name. */
-const PICK_HEMI = { north:'Northern Hemisphere', south:'Southern Hemisphere', mine:'My Clubs', fav:'Favourites', recent:'Recent' };
-const PICK_HEMI_SHORT = { north:'Northern Hemi', south:'Southern Hemi' };
-const pickHemiHtml = h => { const n = PICK_HEMI[h] || '', s = PICK_HEMI_SHORT[h]; return s && n.startsWith(s) && n.length > s.length ? `${esc(s)}<span class="hx">${esc(n.slice(s.length))}</span>` : esc(n); };
-const PICK_MAKE = { act:'create', name:'Create Team' }, PICK_ADD = { act:'import', name:'Add Your Team' };   // My Clubs' two ways in, an entry each, gated as ever (storeGate)
+const PICK_HEMI = { north:K_('Northern Hemisphere'), south:K_('Southern Hemisphere'), mine:K_('My Clubs'), fav:K_('Favourites'), recent:K_('Recent') };
+const PICK_HEMI_SHORT = { north:K_('Northern Hemi'), south:K_('Southern Hemi') };
+const pickHemiHtml = h => { const n = T_(PICK_HEMI[h] || ''), s = T_(PICK_HEMI_SHORT[h]); return s && n.startsWith(s) && n.length > s.length ? `${esc(s)}<span class="hx">${esc(n.slice(s.length))}</span>` : esc(n); };
+const PICK_MAKE = { act:'create', name:K_('Create Team') }, PICK_ADD = { act:'import', name:K_('Add Your Team') };   // My Clubs' two ways in, an entry each, gated as ever (storeGate)
 const pickKey = t => (!t ? '' : t.act ? '+' + t.act : keyOf(t));
 /* A side Quick Match does not play on this tier (storeTeamFree, src/store.js): shown with the lock, and its Pick opens the Unlock card (All Teams). */
 const pickPaid = t => pickMode === 'quick' && typeof storeTeamFree === 'function' && !storeTeamFree(t, pickCat());
@@ -13496,7 +19324,7 @@ function pickClubGroups(home) {
     const local = LIST_LOCAL.includes(l.key), leagues = [...new Set(teams.map(t => t.league || ''))], split = !local && leagues.length > 1 && !leagues.includes('');
     for (const lg of split ? leagues : ['']) {
       const ts = split ? teams.filter(t => t.league === lg) : teams;
-      const name = local ? l.name : ts.every(t => t.league && t.league === ts[0].league) ? LEAGUE_SHORT[ts[0].league] || ts[0].league : LIST_GROUP[l.key] || 'Clubs';
+      const name = local ? l.name : ts.every(t => t.league && t.league === ts[0].league) ? LEAGUE_SHORT[ts[0].league] || ts[0].league : LIST_GROUP[l.key] || K_('Clubs');
       out.push({ key:[l.key, ...(l.key === 'cel' ? [home.toLowerCase()] : []), ...(split ? [pickSlug(name)] : [])].join('.'), list:l.key, home, local, name, ...(l.county ? { county:l.county, wraps:!!l.wraps } : {}), teams:ts });
     }
   }
@@ -13520,27 +19348,27 @@ function pickLadder(cat, o) {
   for (const hemi of ['north', 'south']) for (const home of pickCountries(cat, o.nations && o.every)) {
     if (NATION_HEMI[home] !== hemi) continue;
     const nat = o.nations && (natList(cat).find(t => t.id === home) || (o.every ? catSide(NATIONS.find(t => t.id === home), cat) : null));
-    if (nat) out.push({ key:'nat.' + home.toLowerCase(), list:'int', hemi, home, name:'National', teams:[nat, ...(o.legends ? pickLegends(home, cat) : [])] });
+    if (nat) out.push({ key:'nat.' + home.toLowerCase(), list:'int', hemi, home, name:K_('National'), teams:[nat, ...(o.legends ? pickLegends(home, cat) : [])] });
     if (o.clubs) for (const g of pickClubGroups(home)) out.push({ ...g, hemi });
   }
   if (o.mine) {
     const all = o.mine === 'all';
-    out.push({ key:'mine.made', list:null, hemi:'mine', name:'Made Teams', teams:[...custom, ...(all && custom.length < MAX_CUSTOM ? [PICK_MAKE] : [])] });
+    out.push({ key:'mine.made', list:null, hemi:'mine', name:K_('Made Teams'), teams:[...custom, ...(all && custom.length < MAX_CUSTOM ? [PICK_MAKE] : [])] });
     out.push({ key:'mine.league', list:IMPORT_POOL, hemi:'mine', name:'My League', teams:[...(importLeague ? importLeague.teams : []), ...(all && importShown() ? [PICK_ADD] : [])] });
   }
   const saved = keys => keys.map(k => pickFind(k, cat)).filter(t => t && fits(t));
-  if (o.fav) out.push({ key:'fav', list:null, hemi:'fav', name:'Favourites', teams:saved(settings.fav) });
-  if (o.recent != null) out.push({ key:'recent', list:null, hemi:'recent', name:'Recent', teams:saved(settings.recent[o.recent] || []) });
+  if (o.fav) out.push({ key:'fav', list:null, hemi:'fav', name:K_('Favourites'), teams:saved(settings.fav) });
+  if (o.recent != null) out.push({ key:'recent', list:null, hemi:'recent', name:K_('Recent'), teams:saved(settings.recent[o.recent] || []) });
   return out.map(g => (g.hemi === 'fav' || g.hemi === 'recent' ? g : { ...g, teams:g.teams.filter(t => t.act || fits(t)) })).filter(g => g.teams.length);
 }
 /* Where a team lives: its group and country for the card's league line (Clubs · Japan, National · England), whichever group shows it. */
 function pickHomeLine(t, cat) {
-  if (t.league) return t.league;
-  if (t.custom) return 'Made Teams';
-  if (importLeague && importLeague.teams.includes(t)) return 'My League';
+  if (t.league) return t.custom ? t.league : T_(t.league);
+  if (t.custom) return T_('Made Teams');
+  if (importLeague && importLeague.teams.includes(t)) return T_('My League');
   const home = isNation(t) || t.legend ? (t.legend ? NATIONS.find(n => n.name === t.nation) || {} : t).id : null;
-  if (home) return 'National · ' + natName(home);
-  for (const l of TEAM_LISTS) if (l.tier && l.teams.includes(t)) { const h = pickHome(l.key, t), g = pickClubGroups(h).find(x => x.teams.includes(t)); return g ? g.name + ' · ' + natName(h) : ''; }
+  if (home) return T_('National') + ' · ' + T_(natName(home));
+  for (const l of TEAM_LISTS) if (l.tier && l.teams.includes(t)) { const h = pickHome(l.key, t), g = pickClubGroups(h).find(x => x.teams.includes(t)); return g ? T_(g.name) + ' · ' + T_(natName(h)) : ''; }
   return '';
 }
 
@@ -13560,7 +19388,7 @@ const pickCatFixed = () => (pickMode === 'two' || pickMode === 'career' || pickM
 /* Championship's World Cup or Home Nations Tour, chosen on the home: its title, its list, its side and its primary (src/ui-cups.js);
    null for a league or the nation's championship, and for every other mode. */
 const teamsView = () => (pickMode === 'champ' && typeof cupTeamsView === 'function' ? cupTeamsView() : null);
-const champListName = pool => (pool === 'int' ? 'International' : pool === IMPORT_POOL ? 'My League' : (listOf(pool) || TEAM_LISTS[0]).name);
+const champListName = pool => (pool === 'int' ? K_('International') : pool === IMPORT_POOL ? K_('My League') : (listOf(pool) || TEAM_LISTS[0]).name);
 /* Each side's ladder in this mode. Quick Match and 2 Players: everything; Player 1's side has My Team's club first in its group (offered,
    never picked), and Pick Opponent never has Your Team's side and has its league's rivals first. Championship: the competition's sides
    (the Legends after the twelve on International, the Super Fan's club first: storeFirst), then Made Teams; a cup, its fixed list. My Team:
@@ -13569,15 +19397,15 @@ function pickLadderOf(s, left) {
   const cat = pickCat();
   if (pickMode === 'champ') {
     const view = teamsView();
-    if (view) return [{ key:'cup.' + view.comp, list:null, hemi:null, name:view.name, ctx:view.yours ? 'Your Side · ' + listName(view.yours) : 'International', fixed:true, teams:view.list.slice() }];   // a tour: the Home Nations against the host picked here
-    if (champCounty) return pickClubGroups('ENG').filter(g => g.local).map(g => ({ ...g, hemi:null, ctx:'Local', teams:storeFirst(g.teams) }));   // Other County: every county, Up and Down or the Filter's County column to choose
+    if (view) return [{ key:'cup.' + view.comp, list:null, hemi:null, name:view.name, ctx:view.yours ? T_('Your Side') + ' · ' + listName(view.yours) : T_('International'), fixed:true, teams:view.list.slice() }];   // a tour: the Home Nations against the host picked here
+    if (champCounty) return pickClubGroups('ENG').filter(g => g.local).map(g => ({ ...g, hemi:null, ctx:T_('Local'), teams:storeFirst(g.teams) }));   // Other County: every county, Up and Down or the Filter's County column to choose
     const pool = teamPool();
     let teams = poolTeams(pool).slice();
     if (pool === 'int' && typeof lockerLegends === 'function') teams.splice(natList(cat).length, 0, ...lockerLegends(cat));
     const own = listOf(pool), county = own && own.county ? { county:own.county, wraps:!!own.wraps } : {};   // a county's (LOCAL): in its pyramid's order, and its group button may take two lines
     if (own && own.county) teams = pickLocalOrder(teams);
     const made = [...custom, ...(custom.length < MAX_CUSTOM ? [PICK_MAKE] : []), ...(importShown() ? [PICK_ADD] : [])];
-    return [{ key:'comp', list:pool, hemi:null, name:champListName(pool), ctx:TEAM_TIERS[poolTier(pool)], ...county, teams:storeFirst(teams) }, ...(made.length ? [{ key:'mine.made', list:null, hemi:'mine', name:'Made Teams', teams:made }] : [])];
+    return [{ key:'comp', list:pool, hemi:null, name:champListName(pool), ctx:T_(TEAM_TIERS[poolTier(pool)]), ...county, teams:storeFirst(teams) }, ...(made.length ? [{ key:'mine.made', list:null, hemi:'mine', name:K_('Made Teams'), teams:made }] : [])];
   }
   if (pickMode === 'career') return pickLadder(cat, { clubs:true, mine:'teams', fav:true, fits:t => !isNation(t) && !t.legend }).map(g => ({ ...g, teams:storeFirst(g.teams) }));
   if (pickMode === 'my') return pickLadder(cat, { nations:true, every:!!pickCatFixed(), clubs:true, mine:'all', fav:true, fits:t => !t.legend });   // with no switch, every country: My Team's is where you are from, whatever the category plays
@@ -13722,17 +19550,17 @@ function pickAct(s, act) { pick.opener = s; pick.on = s; pick.made = null; if (a
    it there is no Men | Women | Minis on the screen to say so. */
 function pickPrimary() {
   const view = teamsView(), cat = pickCat(), v = pickView[pick.on], t = v && v.team;
-  if (t && t.act) return t.name;
+  if (t && t.act) return T_(t.name);
   if (pickOne()) {
     if (!t) return '';
-    if (view) return view.comp === 'tour' ? 'Tour ' + t.name : 'Play as ' + (catTeam(t, cat) || t).name;
-    if (pickMode === 'champ') return 'Play as ' + (catTeam(t, cat) || t).name;
-    if (pickMode === 'my' && myIs(t)) return 'Done';
-    return 'Pick ' + listName(t);
+    if (view) return view.comp === 'tour' ? T_('Tour {0}##button', sideName(t)) : T_('Play as {0}', sideName(catTeam(t, cat) || t));
+    if (pickMode === 'champ') return T_('Play as {0}', sideName(catTeam(t, cat) || t));
+    if (pickMode === 'my' && myIs(t)) return T_('Done');
+    return T_('Pick {0}', listName(t));
   }
-  if (pickReady()) return 'Kick Off';
+  if (pickReady()) return T_('Kick Off');
   const s = pickTarget(), p = pickView[s].team;
-  return 'Pick ' + (catTeam(p, cat) || p).name;            // the side as it will play: Pick Farnham Women on Women
+  return T_('Pick {0}', sideName(catTeam(p, cat) || p));            // the side as it will play: Pick Farnham Women on Women
 }
 const pickTarget = () => (!pick.sides[pick.on].set ? pick.on : pick.sides[0].set ? 1 : 0);   // the side the primary sets: the active one, or the first not yet set
 function pickGo() {
@@ -13789,13 +19617,13 @@ function pickLeague() {
 /* ---------- drawing ---------- */
 function pickWho(s) {                                      // the side's own name, over its place on the ladder
   const view = teamsView(), t = pickView[s] && pickView[s].team;
-  if (pickMode === 'two') return 'Player ' + (s + 1);
-  if (pickMode === 'quick') return s ? 'Opponent' : 'Your Team';
-  if (view) return view.comp === 'tour' ? 'Host' : 'Your Nation';
-  if (pickMode === 'my') return t && !t.act && isNation(t) ? 'My Country' : 'My Club';
-  if (pickMode === 'setup') return 'Your Club';
-  if (pickMode === 'career') return 'Your Club';
-  return 'Your Team';
+  if (pickMode === 'two') return T_('Player {0}', s + 1);
+  if (pickMode === 'quick') return s ? T_('Opponent') : T_('Your Team');
+  if (view) return view.comp === 'tour' ? T_('Host##tour') : T_('Your Nation');
+  if (pickMode === 'my') return t && !t.act && isNation(t) ? T_('My Country') : T_('My Club');
+  if (pickMode === 'setup') return T_('Your Club');
+  if (pickMode === 'career') return T_('Your Club');
+  return T_('Your Team');
 }
 /* The arrows (the owner, 14 Nov 2026: "Team selection should be a little more obvious - arrows to show how to select/filter?"): one
    chevron, drawn in the text's own colour (currentColor), so it takes no new colour; never read out. */
@@ -13809,16 +19637,16 @@ const PICK_CHEV = { cprev:'prev', cnext:'next' };
 const pickChev = (d, off) => `<span class="pk-chev ${d}${off ? ' off' : ''}" data-act="c${d}" aria-hidden="true">${PICK_ICO['c' + d]}</span>`;
 function pickWhere(g) {                                    // Northern Hemisphere · England, My Clubs (Northern Hemisphere · England · Local with LOCAL off); a competition's tier
   if (g.ctx) return g.ctx;
-  if (g.home) return [PICK_HEMI[g.hemi], natName(g.home), ...(g.local && !LOCAL.on ? ['Local'] : [])].join(' · ');   // LOCAL: the group button names the county
-  return g.hemi === 'mine' ? PICK_HEMI.mine : '';
+  if (g.home) return [T_(PICK_HEMI[g.hemi]), T_(natName(g.home)), ...(g.local && !LOCAL.on ? [T_('Local')] : [])].join(' · ');   // LOCAL: the group button names the county
+  return g.hemi === 'mine' ? T_(PICK_HEMI.mine) : '';
 }
 function pickTag(s, t) {                                   // Stronger Side (the Opponent, as ever) or My Team (where it is offered or picked)
   if (t.act) return '';
-  if (pickMode === 'quick' && s === 1 && pickView[0] && !pickView[0].team.act && outmatched(pickView[0].team, t)) return '<span class="gap">Stronger Side</span>';
-  if (pickMode === 'career') return careerDraft && careerSame(t, careerDraft.club) ? '<span class="gap mine">Your Club</span>' : '';
-  if (pickMode === 'setup') return profileRun && profileRun.club && careerSame(t, profileRun.club) ? '<span class="gap mine">Your Club</span>' : '';   // picked, and come back to
+  if (pickMode === 'quick' && s === 1 && pickView[0] && !pickView[0].team.act && outmatched(pickView[0].team, t)) return `<span class="gap">${T_('Stronger Side')}</span>`;
+  if (pickMode === 'career') return careerDraft && careerSame(t, careerDraft.club) ? `<span class="gap mine">${T_('Your Club')}</span>` : '';
+  if (pickMode === 'setup') return profileRun && profileRun.club && careerSame(t, profileRun.club) ? `<span class="gap mine">${T_('Your Club')}</span>` : '';   // picked, and come back to
   const tour = teamsView() && teamsView().comp === 'tour';   // the tour's hosts are never the player's own side
-  if (s === 0 && !tour && myIs(t)) return '<span class="gap mine">My Team</span>';   // Your Team's (or Player 1's, or the one side's): never the Opponent's
+  if (s === 0 && !tour && myIs(t)) return `<span class="gap mine">${T_('My Team')}</span>`;   // Your Team's (or Player 1's, or the one side's): never the Opponent's
   return '';
 }
 /* This week's Form on a side's card (src/results.js): a chip after My Team or Stronger Side, and on each bar the point gained in yellow or
@@ -13826,8 +19654,8 @@ function pickTag(s, t) {                                   // Stronger Side (the
    overall, the stars, the star traits and Stronger Side stay on the side as it is. */
 /* The championship hub's next fixture: a side's name, with this week's Form under it when its next match will have one (the saved side
    as it is kept, which is what startMatch boosts). Without one, the name exactly as before. */
-const realStep = d => (d >= 1 ? 'they play a step up this week' : d <= -1 ? 'they play a step down this week' : '');
-const realHub = t => { const d = realDelta(t); return d ? `<span class="fx-nm"><span>${esc(t.name)}</span>${realChip(d)}${realStep(d) ? `<span class="fx-step">${esc(realStep(d))}</span>` : ''}</span>` : `<span>${esc(t.name)}</span>`; };
+const realStep = d => (d >= 1 ? T_('they play a step up this week') : d <= -1 ? T_('they play a step down this week') : '');
+const realHub = t => { const d = realDelta(t); return d ? `<span class="fx-nm"><span>${esc(sideName(t))}</span>${realChip(d)}${realStep(d) ? `<span class="fx-step">${esc(realStep(d))}</span>` : ''}</span>` : `<span>${esc(sideName(t))}</span>`; };
 const realChip = (d, at = '') => (d ? `<span class="gap form ${d > 0 ? 'up' : 'down'}${at}"><span aria-hidden="true">${esc(realForm(d))}</span><span class="sr">${esc(realFormSaid(d))}</span></span>` : '');
 function realCard(t, cat) {
   const side = !t || t.act ? null : cat ? catTeam(t, cat) : t, d = side ? realDelta(side) : 0;
@@ -13837,26 +19665,26 @@ function pickPanel(s) {
   const v = pickView[s], g = v.group, t = v.team, st = pick.sides[s], cat = pickCat();
   const where = pickWhere(g), many = v.ladder.length > 1 && !g.fixed;
   const two = g.county ? ' two' : '';                         // a county's name may take two lines (Notts Lincs & Derbyshire), never cut
-  const group = many ? `<button class="btn pk-group${two}" data-act="sheet" aria-haspopup="dialog"><span class="pk-gn">${esc(g.name)}</span>${PICK_ICO.down}</button>` : `<span class="pk-group fixed${two}">${esc(g.name)}</span>`;   // the down chevron: it opens a list (the owner, 14 Nov 2026)
-  const real = !t.act, fav = real ? `<button class="btn pk-fav" data-act="fav" aria-pressed="${settings.fav.includes(keyOf(t))}" aria-label="Favourite"><i aria-hidden="true"></i><span>Favourite</span></button>` : '';
-  const edit = real && t.custom ? `<button class="btn pk-edit" data-act="edit">Edit</button>` : '';   // a team you made: Edit, in the card's corner
-  const count = `<span class="pk-n">${v.i + 1} of ${g.teams.length}</span>`;
+  const group = many ? `<button class="btn pk-group${two}" data-act="sheet" aria-haspopup="dialog"><span class="pk-gn">${esc(T_(g.name))}</span>${PICK_ICO.down}</button>` : `<span class="pk-group fixed${two}">${esc(T_(g.name))}</span>`;   // the down chevron: it opens a list (the owner, 14 Nov 2026)
+  const real = !t.act, fav = real ? `<button class="btn pk-fav" data-act="fav" aria-pressed="${settings.fav.includes(keyOf(t))}" aria-label="${T_('Favourite')}"><i aria-hidden="true"></i><span>${T_('Favourite')}</span></button>` : '';
+  const edit = real && t.custom ? `<button class="btn pk-edit" data-act="edit">${T_('Edit')}</button>` : '';   // a team you made: Edit, in the card's corner
+  const count = `<span class="pk-n">${T_('{0} of {1}', v.i + 1, g.teams.length)}</span>`;
   const one = v.group.teams.length > 1 ? '' : ' disabled';
   let card;
-  if (!real) card = `<button class="team pk-pick pk-make" data-act="pick" data-make="${t.act}"><span class="plus${t.act === 'import' ? ' link' : ''}" aria-hidden="true">${t.act === 'import' ? '' : '+'}</span><span class="tname">${esc(t.name)}</span></button>`;
+  if (!real) card = `<button class="team pk-pick pk-make" data-act="pick" data-make="${t.act}"><span class="plus${t.act === 'import' ? ' link' : ''}" aria-hidden="true">${t.act === 'import' ? '' : '+'}</span><span class="tname">${esc(T_(t.name))}</span></button>`;
   else {
     const stars = teamTraitNames(t), re = t.league ? realNews(t, 'men') : null, line = re && re.league ? re.league : pickHomeLine(t, cat), rc = realCard(t, cat);   // a club's league this season from results.json while its result is fresh: clubs have moved
-    card = `<button class="team pk-pick" data-act="pick"${t.legend ? ' data-legend="1"' : pickPaid(t) ? ' data-teams="1"' : ''} aria-pressed="${st.set}">${jerseyRated(t, 'big')}<span class="tid"><span class="tname">${esc(listName(t))}</span><span class="pk-rate">${ratedStars(t)}${pickTag(s, t)}${realChip(rc.d)}</span>${line ? `<span class="pk-league${line === g.name && !rc.d ? ' dup' : ''}">${rc.d ? realChip(rc.d, ' pk-lf') + `<span class="pk-lt">${esc(line)}</span>` : esc(line)}</span>` : rc.d ? `<span class="pk-league pk-lfo">${realChip(rc.d, ' pk-lf')}</span>` : ''}${stars.length ? `<span class="tstars" aria-label="Star Traits: ${esc(stars.join(', '))}" data-names="${esc(stars.join('|'))}">${pickTraitsHtml(stars)}</span>` : ''}</span></button>`
-      + `<span class="pk-stats">${ABILITIES.map(([k, l]) => { const a = abilityOf(t, k), b = rc.d ? abilityOf(rc.side, k) : a, dv = Math.round((b - a)*10)/10, pip = v => String(Math.round(v*10)/10);   // the real change, to a tenth: +1.5 is +1 on one ability and +0.5 on the next (realSide)
-          if (!dv) return `<span class="pk-st"><span class="lbl">${l}</span><span class="pk-bar" role="img" aria-label="${l} ${Math.round(a*100)/100} of 5"><i style="--v:${(a/5).toFixed(2)}"></i></span></span>`;   // a part point (Counties 5's 41 and 42: PART_SUM) shown and said as it is, Pace 1.75 of 5
+    card = `<button class="team pk-pick" data-act="pick"${t.legend ? ' data-legend="1"' : pickPaid(t) ? ' data-teams="1"' : ''} aria-pressed="${st.set}">${jerseyRated(t, 'big')}<span class="tid"><span class="tname">${esc(listName(t))}</span><span class="pk-rate">${ratedStars(t)}${pickTag(s, t)}${realChip(rc.d)}</span>${line ? `<span class="pk-league${line === T_(g.name) && !rc.d ? ' dup' : ''}">${rc.d ? realChip(rc.d, ' pk-lf') + `<span class="pk-lt">${esc(line)}</span>` : esc(line)}</span>` : rc.d ? `<span class="pk-league pk-lfo">${realChip(rc.d, ' pk-lf')}</span>` : ''}${stars.length ? `<span class="tstars" aria-label="${T_('Star Traits: {0}', esc(stars.join(', ')))}" data-names="${esc(stars.join('|'))}">${pickTraitsHtml(stars)}</span>` : ''}</span></button>`
+      + `<span class="pk-stats">${ABILITIES.map(([k, l]) => { const a = abilityOf(t, k), b = rc.d ? abilityOf(rc.side, k) : a, dv = Math.round((b - a)*10)/10, pip = v => langNum(Math.round(v*10)/10);   // the real change, to a tenth: +1.5 is +1 on one ability and +0.5 on the next (realSide)
+          if (!dv) return `<span class="pk-st"><span class="lbl">${T_(l)}</span><span class="pk-bar" role="img" aria-label="${T_('{0} {1} of 5', T_(l), langNum(Math.round(a*100)/100))}"><i style="--v:${(a/5).toFixed(2)}"></i></span></span>`;   // a part point (Counties 5's 41 and 42: PART_SUM) shown and said as it is, Pace 1.75 of 5
           const up = dv > 0, mark = `<em class="pk-${up ? 'up' : 'down'}" aria-hidden="true">${up ? '+' : '\u2212'}${pip(Math.abs(dv))}</em>`;   // the week's point, beside the name: +1, +0.5 or −1
-          return `<span class="pk-st"><span class="lbl">${l}${mark}</span><span class="pk-bar" role="img" aria-label="${l} ${pip(b)} of 5, ${realFormSaid(dv)}"><i style="--v:${(Math.min(a, b)/5).toFixed(2)}"></i><b class="pk-real ${up ? 'up' : 'down'}" style="--a:${(Math.min(a, b)/5).toFixed(2)};--w:${(Math.abs(b - a)/5).toFixed(2)}"></b></span></span>`; }).join('')}</span>${edit}`;
+          return `<span class="pk-st"><span class="lbl">${T_(l)}${mark}</span><span class="pk-bar" role="img" aria-label="${T_('{0} {1} of 5', T_(l), pip(b))}, ${realFormSaid(dv)}"><i style="--v:${(Math.min(a, b)/5).toFixed(2)}"></i><b class="pk-real ${up ? 'up' : 'down'}" style="--a:${(Math.min(a, b)/5).toFixed(2)};--w:${(Math.abs(b - a)/5).toFixed(2)}"></b></span></span>`; }).join('')}</span>${edit}`;
   }
   card = card.replace(/^(<button class="team pk-pick[^]*?<\/button>)/, m => `<div class="pk-row">${pickChev('prev', one)}${m}${pickChev('next', one)}</div>`);   // the chevrons either side of the shirt and name; the bars under them keep the card's full width
-  const ctx = where ? `<span class="pk-ctx"><span>${where.split(' · ').map((w, i) => (!i && !g.ctx && w === PICK_HEMI[g.hemi] ? `<span class="pk-area">${pickHemiHtml(g.hemi)}</span>` : `<span>${esc(w)}</span>`)).join(' ')}</span></span>` : '';   // Northern Hemi · England · Local: it breaks between parts, never after a dot
+  const ctx = where ? `<span class="pk-ctx"><span>${where.split(' · ').map((w, i) => (!i && !g.ctx && w === T_(PICK_HEMI[g.hemi]) ? `<span class="pk-area">${pickHemiHtml(g.hemi)}</span>` : `<span>${esc(w)}</span>`)).join(' ')}</span></span>` : '';   // Northern Hemi · England · Local: it breaks between parts, never after a dot
   return `<div class="pk-head"><p class="pk-where"><span class="pk-who">${pickWho(s)}</span>${ctx}</p>${group}${fav}</div>`
     + `<div class="pk-card${st.set ? ' pk-set' : ''}${edit ? ' made' : ''}">${card}</div>`
-    + `<div class="pk-step"><button class="btn" data-act="prev"${one}>${PICK_ICO.prev}Previous</button>${count}<button class="btn" data-act="next"${one}>Next${PICK_ICO.next}</button></div>`;   // Previous and Next in equal halves, the count between
+    + `<div class="pk-step"><button class="btn" data-act="prev"${one}>${PICK_ICO.prev}${T_('Previous')}</button>${count}<button class="btn" data-act="next"${one}>${T_('Next')}${PICK_ICO.next}</button></div>`;   // Previous and Next in equal halves, the count between
 }
 const pickTraitsHtml = names => names.map(n => `<b>${esc(n)}</b>`).join(' · ');
 /* The keyboard's focus and a controller's ring are on a side's control as it is drawn again: the same control after (Previous stays on
@@ -13893,13 +19721,13 @@ function renderTeams() {
   const one = pickOne(), view = teamsView(), quick = pickMode === 'quick', pair = pickMode === 'two', cat = pickCat();
   const eb = $('t-eyebrow');
   const setup = pickMode === 'setup';
-  eb.textContent = quick ? 'Quick Match' : pair ? '2 Players' : pickMode === 'my' ? 'My Team' : pickMode === 'career' ? 'New Player' : view ? view.name : 'Championship';
+  eb.textContent = quick ? T_('Quick Match') : pair ? T_('2 Players') : pickMode === 'my' ? T_('My Team') : pickMode === 'career' ? T_('New Player') : view ? view.name : T_('Championship');
   if (setup) eb.innerHTML = profileDots(profileAt('club'));   // the setup's place, as on its other steps (src/profile.js)
   eb.classList.remove('p1'); eb.classList.remove('p2');
   const t0 = pickView[0] && pickView[0].team;
-  $('t-title').textContent = view ? view.title : pair ? 'Pick Teams' : pickMode === 'my' ? (t0 && !t0.act && isNation(t0) ? 'Pick Your Country' : 'Pick Your Club') : quick && pick.on === 1 ? 'Pick Opponent' : pickMode === 'career' || setup ? 'Pick Your Club' : 'Pick Your Team';
+  $('t-title').textContent = view ? view.title : pair ? T_('Pick Teams') : pickMode === 'my' ? (t0 && !t0.act && isNation(t0) ? T_('Pick Your Country') : T_('Pick Your Club')) : quick && pick.on === 1 ? T_('Pick Opponent') : pickMode === 'career' || setup ? T_('Pick Your Club') : T_('Pick Your Team');
   $('t-cat').hidden = pickMode === 'career' || setup || !!pickCatFixed();   // Men | Women is New Player's; the setup's category comes from its answers; a profile that decides it, in Settings
-  $('t-find').hidden = !pickFilterable(pickView[pick.on]); $('t-find').setAttribute('aria-label', 'Filter ' + pickFindWord());   // the Filter's icon, for the side being set: none on a fixed list (the World Cup, the tour)
+  $('t-find').hidden = !pickFilterable(pickView[pick.on]); $('t-find').setAttribute('aria-label', pickFindWord() === 'Clubs' ? T_('Filter Clubs') : T_('Filter Teams'));   // the Filter's icon, for the side being set: none on a fixed list (the World Cup, the tour)
   $('t-sback').hidden = $('t-skip').hidden = !setup; $('t-back').hidden = setup;   // the setup's Back and Skip along the top, as on its other steps (src/profile.js)
   $('s-teams').classList.toggle('pk-setup', setup);
   for (const b of $('t-cat').querySelectorAll('[data-cat]')) b.setAttribute('aria-pressed', String(b.dataset.cat === settings.cat));
@@ -13914,7 +19742,7 @@ function renderTeams() {
   }
   const go = $('t-go'), label = pickPrimary();
   go.textContent = label; go.hidden = !label;
-  $('t-back').textContent = pair ? 'Back to Players' : pickMode === 'career' ? 'Back to New Player' : pickMode === 'my' && pickFrom && pickFrom.id === 'pf-team' ? 'Back to Profile' : 'Back to Menu';   // My Team's picker from My Profile goes back there (myDone)
+  $('t-back').textContent = pair ? T_('Back to Players') : pickMode === 'career' ? T_('Back to New Player') : pickMode === 'my' && pickFrom && pickFrom.id === 'pf-team' ? T_('Back to Profile') : T_('Back to Menu');   // My Team's picker from My Profile goes back there (myDone)
   navOnly = FL.open && FL.only != null ? FL.only : null;     // 2 Players: each seat drives its own side (pickNav); the open Filter, its side's seat
   storeTeamsRender();                                        // locks on Create Team, Edit, Add Your Team and the Legends (src/ui-store.js)
   if ($('s-teams').hidden) fitNames(); else pickFit();
@@ -14011,11 +19839,14 @@ function pickResize() {
    included), and the focus moves on as it does from the card. Typing swaps the columns for one list of matches. While it is open
    everything else is inert, as the grown-up check makes it (src/kids.js). The World Cup and the tour are fixed lists: no Filter. */
 let pickInert = [];                                          // what the open Filter made inert, to give back as it shuts (kept apart from pick, which a new screen replaces)
-const FL_HEAD = { area:'Area', country:'Country', league:'League' };
-const FL_NOUN = { country:['Country', 'Countries'], league:['League', 'Leagues'], team:['Team', 'Teams'] };
+const FL_HEAD = { area:K_('Area'), country:K_('Country'), league:K_('League') };
+const FL_NOUN = { country:k => TN_(k, '{0} Country', '{0} Countries'), league:k => TN_(k, '{0} League', '{0} Leagues'), team:k => TN_(k, '{0} Team', '{0} Teams'), club:k => TN_(k, '{0} Club', '{0} Clubs') };
 const pickFilterable = v => !!v && v.ladder.length > 1 && !v.group.fixed;
 const flClubsOnly = () => pickMode === 'my' && FL.top;    // My Team's picker with no club yet (Pick Your Club): its Filter at the top lists and counts the clubs, no nation (a country is under Area, Country, National)
-const pickFindWord = () => (pickMode === 'career' || pickMode === 'setup' || flClubsOnly() ? 'Clubs' : 'Teams');   // the clubs only (Career's Change Club, the setup's Club, Pick Your Club): Search Clubs
+const pickFindWord = () => (pickMode === 'career' || pickMode === 'setup' || flClubsOnly() ? K_('Clubs') : K_('Teams'));   // the clubs only (Career's Change Club, the setup's Club, Pick Your Club): Search Clubs
+const flSearchWords = () => (pickFindWord() === 'Clubs' ? T_('Search Clubs') : T_('Search Teams'));
+const flNoneWords = () => (pickFindWord() === 'Clubs' ? T_('No Clubs Found') : T_('No Teams Found'));
+const flSomeWords = (n, all) => (pickFindWord() === 'Clubs' ? T_('{0} of {1} Clubs', n, all) : T_('{0} of {1} Teams', n, all));
 const flSaved = g => g.hemi === 'fav' || g.hemi === 'recent';
 /* The tree: Area, then Country, then League, each league one group of the ladder (gi). Favourites and Recent are one group each, straight
    to their teams; Championship's groups (no area) are the League column itself. */
@@ -14050,7 +19881,7 @@ function filterCols() {
   const v = pickView[FL.s]; if (!v) return [];
   const L = v.ladder, cols = [];
   let node = filterRoot(L);
-  const head = kind => (champCounty && kind === 'league' ? 'County' : FL_HEAD[kind]);   // Other County's first column is County
+  const head = kind => (champCounty && kind === 'league' ? K_('County') : FL_HEAD[kind]);   // Other County's first column is County
   for (let c = 0; node.kids; c++) {
     const rows = node.kids, kind = rows[0].kind;
     if (FL.top && FL.path[c] == null) {                      // the top: nothing chosen at this level
@@ -14071,6 +19902,7 @@ function filterCols() {
   cols.push({ kind:'team', head:g.name, wraps:!!g.wraps, gi:node.gi, rows:g.teams, sel:-1, cur:node.gi === v.gi ? v.i : -1 });
   return cols;
 }
+const flAzName = t => (t.legend ? t.nation + ' ' + t.year : isNation(t) ? natName(t.id) : listName(t));   // the order keeps the names' English, in every language
 /* The sides under a row of the tree (or under the whole tree), each once: the row's own group where it is one (Favourites, a league), else
    every group under it bar Favourites and Recent, which only repeat them; Create Team and Add Your Team are not sides. sorted: A to Z. */
 function flAz(L, n, sorted = true) {
@@ -14079,17 +19911,17 @@ function flAz(L, n, sorted = true) {
   const seen = new Set(), out = [];
   const clubs = flClubsOnly();
   for (const gi of gis) L[gi].teams.forEach((t, i) => { const k = pickKey(t); if (t.act || (clubs && isNation(t)) || seen.has(k)) return; seen.add(k); out.push({ t, gi, i }); });
-  return sorted ? out.sort((a, b) => listName(a.t).localeCompare(listName(b.t), 'en-GB')) : out;
+  return sorted ? out.sort((a, b) => flAzName(a.t).localeCompare(flAzName(b.t), 'en-GB')) : out;
 }
 const flCount = (L, n) => (FL.top ? flAz(L, n, false).length : n.kids ? n.kids.length : L[n.gi].teams.length);   // at the top, a count of clubs
 function flRowHtml(L, c, n, i, on) {
-  const k = flCount(L, n), word = pickFindWord(), w = FL.top ? (k === 1 ? word.slice(0, -1) : word) : FL_NOUN[n.kids ? n.kids[0].kind : 'team'][k === 1 ? 0 : 1];
-  const nm = n.kind === 'area' && n.name === PICK_HEMI[n.hemi] ? pickHemiHtml(n.hemi) : esc(n.name);   // an area: Northern Hemi where the column is narrow (styles.css); its label, the full name
-  const num = FL.top && !k ? '' : `<span class="fl-n" aria-hidden="true">${k.toLocaleString('en-GB')}</span>`;   // at the top, no 0 beside My Clubs before a team is made
-  return `<button class="fl-r" data-col="${c}" data-i="${i}"${on ? ' aria-current="true"' : ''} tabindex="${on ? 0 : -1}" aria-label="${esc(n.name)}, ${k} ${w}"><b>${nm}</b>${num}</button>`;
+  const k = flCount(L, n), w = FL_NOUN[FL.top ? (pickFindWord() === 'Clubs' ? 'club' : 'team') : n.kids ? n.kids[0].kind : 'team'](k);
+  const nm = n.kind === 'area' && n.name === PICK_HEMI[n.hemi] ? pickHemiHtml(n.hemi) : esc(T_(n.name));   // an area: Northern Hemi where the column is narrow (styles.css); its label, the full name
+  const num = FL.top && !k ? '' : `<span class="fl-n" aria-hidden="true">${langNum(k)}</span>`;   // at the top, no 0 beside My Clubs before a team is made
+  return `<button class="fl-r" data-col="${c}" data-i="${i}"${on ? ' aria-current="true"' : ''} tabindex="${on ? 0 : -1}" aria-label="${esc(T_(n.name))}, ${w}"><b>${nm}</b>${num}</button>`;
 }
 function flTeamHtml(s, t, attrs, path) {                    // a team's row: its shirt, its name (and where it lives, in the matches), My Team where the card says it, its stars
-  if (t.act) return `<button class="fl-r fl-t" ${attrs} data-make="${t.act}"><span class="fl-plus${t.act === 'import' ? ' link' : ''}" aria-hidden="true">${t.act === 'import' ? '' : '+'}</span><span class="fl-nm"><b>${esc(t.name)}</b></span></button>`;
+  if (t.act) return `<button class="fl-r fl-t" ${attrs} data-make="${t.act}"><span class="fl-plus${t.act === 'import' ? ' link' : ''}" aria-hidden="true">${t.act === 'import' ? '' : '+'}</span><span class="fl-nm"><b>${esc(T_(t.name))}</b></span></button>`;
   const tag = pickTag(s, t), mine = tag.includes('gap mine') ? tag : '';   // My Team, or Your Club: never Stronger Side, which is the card's to say
   return `<button class="fl-r fl-t" ${attrs}${t.legend ? ' data-legend="1"' : pickPaid(t) ? ' data-teams="1"' : ''}>${jersey(t)}<span class="fl-nm"><b>${esc(listName(t))}</b>${path ? `<small>${esc(path)}</small>` : ''}${mine}</span><span class="fl-st">${ratedStars(t)}</span></button>`;   // the tag under the name, so the name keeps the row's width
 }
@@ -14104,17 +19936,17 @@ const flCentre = (l, row) => { if (l) l.scrollTop = !row || row.offsetTop + row.
 /* The Filter drawn: the matches while there is text, else the columns. from: the first column whose rows changed; those before it keep
    their scroll, the rest show their mark. */
 function pickFilterDraw(from = 0) {
-  const v = pickView[FL.s], box = $('fl-cols'), res = $('fl-res'), q = $('fl-q'), word = pickFindWord(); if (!v) return;
-  q.placeholder = 'Search ' + word; q.setAttribute('aria-label', 'Search ' + word);
+  const v = pickView[FL.s], box = $('fl-cols'), res = $('fl-res'), q = $('fl-q'); if (!v) return;
+  q.placeholder = flSearchWords(); q.setAttribute('aria-label', flSearchWords());
   $('m-filter').setAttribute('aria-label', pickWho(FL.s));
   const find = !!FL.q.trim();
   box.hidden = find; res.hidden = !find;
   if (find) {
     const all = filterSearch(v.ladder, FL.q);
     FL.hits = all.slice(0, FL_CAP);                            // LOCAL: at most FL_CAP drawn (a letter matches hundreds of clubs), the count of all said under them
-    res.innerHTML = FL.hits.length ? FL.hits.map((h, r) => flTeamHtml(FL.s, h.t, `data-r="${r}" tabindex="${r ? -1 : 0}"`, h.path)).join('') + (all.length > FL.hits.length ? `<p class="fl-none fl-more">${FL.hits.length} of ${all.length} ${word}</p>` : '') : `<p class="fl-none">No ${word} Found</p>`;
+    res.innerHTML = FL.hits.length ? FL.hits.map((h, r) => flTeamHtml(FL.s, h.t, `data-r="${r}" tabindex="${r ? -1 : 0}"`, h.path)).join('') + (all.length > FL.hits.length ? `<p class="fl-none fl-more">${flSomeWords(FL.hits.length, all.length)}</p>` : '') : `<p class="fl-none">${flNoneWords()}</p>`;
     res.scrollTop = 0;
-    $('fl-said').textContent = all.length > FL.hits.length ? `${FL.hits.length} of ${all.length} ${word}` : FL.hits.length ? `${FL.hits.length} ${FL.hits.length === 1 ? word.slice(0, -1) : word}` : `No ${word} Found`;   // cut at FL_CAP: what the line under them says
+    $('fl-said').textContent = all.length > FL.hits.length ? flSomeWords(FL.hits.length, all.length) : FL.hits.length ? FL_NOUN[pickFindWord() === 'Clubs' ? 'club' : 'team'](FL.hits.length) : flNoneWords();   // cut at FL_CAP: what the line under them says
     flLocks(res);
     return;
   }
@@ -14125,9 +19957,9 @@ function pickFilterDraw(from = 0) {
   const colHtml = (col, c) => {
     const rows = col.kind === 'team'
       ? col.rows.map((t, i) => flTeamHtml(FL.s, t, `data-col="${c}" data-i="${i}"${i === col.cur ? ' aria-current="true"' : ''} tabindex="${i === Math.max(0, col.cur) ? 0 : -1}"`)).join('')
-        + (col.az && col.all > col.rows.length ? `<p class="fl-none fl-more">${col.rows.length} of ${col.all.toLocaleString('en-GB')} ${word}</p>` : '')   // at the top, cut at FL_CAP: said as the search says it
+        + (col.az && col.all > col.rows.length ? `<p class="fl-none fl-more">${flSomeWords(col.rows.length, langNum(col.all))}</p>` : '')   // at the top, cut at FL_CAP: said as the search says it
       : col.rows.map((n, i) => flRowHtml(v.ladder, c, n, i, i === col.sel)).join('');
-    return `<div class="fl-col" role="group" aria-labelledby="fl-h${c}"><p class="fl-h${col.wraps ? ' two' : ''}" id="fl-h${c}">${esc(col.head)}</p><div class="fl-list">${rows}</div></div>`;
+    return `<div class="fl-col" role="group" aria-labelledby="fl-h${c}"><p class="fl-h${col.wraps ? ' two' : ''}" id="fl-h${c}">${esc(T_(col.head))}</p><div class="fl-list">${rows}</div></div>`;
   };
   /* A row chosen (from > 0): the columns before it stay as they are, so the row pressed keeps the focus (a click, a tap, a screen
      reader's double tap) and a screen reader its place; only the chosen column's mark moves, and the columns after it are drawn anew. */
@@ -14149,7 +19981,7 @@ function pickFilterDraw(from = 0) {
    three steps; ladder order within each. Each team once, under its own group (Favourites and Recent only repeat it). */
 const flFold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 function flPath(g) {                                         // Northern Hemisphere · England · Premiership; My Clubs · Made Teams; Favourites; a competition's tier and name
-  const parts = g.hemi ? [PICK_HEMI[g.hemi], g.home ? natName(g.home) : null, flSaved(g) ? null : g.name] : [g.ctx, g.name];
+  const parts = g.hemi ? [T_(PICK_HEMI[g.hemi]), g.home ? T_(natName(g.home)) : null, flSaved(g) ? null : T_(g.name)] : [g.ctx, T_(g.name)];
   return parts.filter((p, i, a) => p && p !== a[i - 1]).join(' · ');
 }
 const flLeague = g => { const l = g.teams[0] && g.teams[0].league; return l && g.teams.every(t => t.league === l) ? l : ''; };   // the competition a group's clubs all play in, by its full name: a group called URC found as United Rugby Championship too
@@ -14159,11 +19991,11 @@ function filterSearch(L, q) {
   const rank = text => { const n = flFold(text); return n.startsWith(f) ? 0 : n.split(/[\s'-]+/).some(w => w.startsWith(f)) ? 1 : n.includes(f) ? 2 : -1; };
   const seen = new Set(), hits = [], order = L.map((g, gi) => gi).sort((a, b) => flSaved(L[a]) - flSaved(L[b])), clubs = flClubsOnly();   // a team's own group first; Pick Your Club: the clubs only
   for (const gi of order) {
-    const g = L[gi], by = flSaved(g) ? [] : [g.name, g.county || '', g.home ? natName(g.home) : '', flLeague(g)].filter(Boolean).map(rank).filter(r => r >= 0), there = by.length ? 3 + Math.min(...by) : -1;
+    const g = L[gi], by = flSaved(g) ? [] : [g.name, T_(g.name), g.county || '', g.home ? natName(g.home) : '', g.home ? T_(natName(g.home)) : '', flLeague(g)].filter(Boolean).map(rank).filter(r => r >= 0), there = by.length ? 3 + Math.min(...by) : -1;
     g.teams.forEach((t, i) => {
       const k = pickKey(t); if (t.act || (clubs && isNation(t)) || seen.has(k)) return;
       const line = LOCAL.on && !flSaved(g) && t.league ? rank(t.league) : -1;   // LOCAL: a club's own league too (Regional 2 Thames), at its group's step
-      const nm = rank(listName(t)), fu = t.full ? rank(t.full) : -1, own = nm >= 0 && fu >= 0 ? Math.min(nm, fu) : Math.max(nm, fu);   // LOCAL: a club's full name too, where its card's is cut (Weston-super-Mare)
+      const nm = rank(listName(t)), fu = t.full ? rank(t.full) : langCode !== 'en' && (isNation(t) || t.legend) ? rank(flAzName(t)) : -1, own = nm >= 0 && fu >= 0 ? Math.min(nm, fu) : Math.max(nm, fu);   // LOCAL: a club's full name too, where its card's is cut (Weston-super-Mare)
       const r = own >= 0 ? own : there >= 0 && line >= 0 ? Math.min(there, 3 + line) : there >= 0 ? there : line >= 0 ? 3 + line : -1;
       if (r < 0) return;
       seen.add(k); hits.push({ t, gi, i, r, n:hits.length, path:flPath(g) });
@@ -14531,7 +20363,7 @@ function pickHintState() {
   const scr = $('s-teams');
   if (!scr || scr.hidden || lastDev !== 'pad' || two.on) return null;
   const at = focusEl && pickAt(focusEl);
-  return { s:at ? at.s : pick.on, text:pickLifted(0) ? 'X: Team' : 'X: Buttons' };
+  return { s:at ? at.s : pick.on, text:pickLifted(0) ? T_('X: Team') : T_('X: Buttons') };
 }
 function pickHint() {
   const h = pickHintState(), scr = $('s-teams');
@@ -14540,7 +20372,7 @@ function pickHint() {
   let chip = scr.querySelector('.pk-hint');
   for (const st of scr.querySelectorAll('.pk-step')) st.classList.toggle('hinted', st === step);
   if (!step) { if (chip) chip.remove(); return h; }
-  if (!chip) { chip = document.createElement('span'); chip.className = 'chip pk-hint'; chip.innerHTML = '<span>X: Buttons</span><span>X: Team</span>'; }   // both wordings in one cell, the other unseen and unread, so the chip keeps the wider's width and nothing beside it shifts as X is pressed
+  if (!chip) { chip = document.createElement('span'); chip.className = 'chip pk-hint'; chip.innerHTML = `<span>${T_('X: Buttons')}</span><span>${T_('X: Team')}</span>`; }   // both wordings in one cell, the other unseen and unread, so the chip keeps the wider's width and nothing beside it shifts as X is pressed
   if (chip.parentNode !== step) step.appendChild(chip);
   for (const w of chip.children) { if (w.textContent === h.text) w.removeAttribute('aria-hidden'); else w.setAttribute('aria-hidden', 'true'); }
   return h;
@@ -14615,6 +20447,7 @@ function myPick(t) {
 
 /* create team */
 let draft = null, editing = null, codeTouched = false, delArmed = false;
+let builderMade = false;                                   // its level list, swatches, abilities and listeners: made once, the first time it opens, so in the language set by then
 let levelChoosing = false, levelNote = '';                 // a new team starts on the level list; the note says what a lower level took off
 const spent = d => ABILITIES.reduce((a, [k]) => a + d[k] - 1, 0);
 /* A level's stars, drawn: five star shapes, the lit ones over the dim, so a half star is half lit and half dim at any size. Inline, like the home's icons, so there is nothing to load. n is a whole or half star count
@@ -14632,29 +20465,29 @@ function starsHtml(n, quiet) {
 /* Setting the level sets the team's ability: a team set at four stars is a four-star team, with nothing more to do. The abilities go through cleanTeam's own cut, so what you see here is what it saves as, and any that came down are named; any points the level has left go on from what the team has now (abilitiesFor), and can be moved about. */
 function builderLevel(id) {
   const l = TEAM_LEVELS.find(v => v.id === id); if (!l || !draft) return;
-  const cut = cleanTeam({ ...draft, level:id }, 0), down = ABILITIES.filter(([k]) => cut[k] < draft[k]).map(([, n]) => n);
+  const cut = cleanTeam({ ...draft, level:id }, 0), down = ABILITIES.filter(([k]) => cut[k] < draft[k]).map(([, n]) => T_(n));
   for (const [k] of ABILITIES) draft[k] = cut[k];
   const room = l.budget - spent(draft);
   if (room > 0) Object.assign(draft, abilitiesFor(draft, ABILITIES.length + l.budget));
   draft.level = id; levelChoosing = false;
-  levelNote = down.length ? `${l.name} has ${l.budget} ${l.budget === 1 ? 'point' : 'points'}, so ${down.length > 1 ? down.slice(0, -1).join(', ') + ' and ' + down[down.length - 1] + ' came' : down[0] + ' came'} down.` : room > 0 ? 'Your points are shared out. Take one off an ability to add it to another.' : '';
+  levelNote = down.length > 1 ? TN_(l.budget, '{1} has {0} point, so {2} and {3} came down.', '{1} has {0} points, so {2} and {3} came down.', T_(l.name), down.slice(0, -1).join(', '), down[down.length - 1]) : down.length ? TN_(l.budget, '{1} has {0} point, so {2} came down.', '{1} has {0} points, so {2} came down.', T_(l.name), down[0]) : room > 0 ? T_('Your points are shared out. Take one off an ability to add it to another.') : '';
   renderBuilder(); $('s-build').scrollTop = 0;
 }
 function buildBuilder() {
-  $('bd-level-grid').innerHTML = TEAM_LEVELS.map(l => `<button class="btn lv" data-level="${l.id}"><span class="lv-name">${l.name}</span><span class="lv-sub">${starsHtml(l.stars)}<span>${l.budget} ${l.budget === 1 ? 'Point' : 'Points'}</span></span></button>`).join('');
+  $('bd-level-grid').innerHTML = TEAM_LEVELS.map(l => `<button class="btn lv" data-level="${l.id}"><span class="lv-name">${T_(l.name)}</span><span class="lv-sub">${starsHtml(l.stars)}<span>${TN_(l.budget, '{0} Point', '{0} Points')}</span></span></button>`).join('');
   for (const b of $('bd-level-grid').querySelectorAll('[data-level]')) b.addEventListener('click', () => builderLevel(b.dataset.level));
   $('bd-level-change').addEventListener('click', () => { levelChoosing = true; renderBuilder(); $('s-build').scrollTop = 0; });
   $('bd-level-keep').addEventListener('click', () => { levelChoosing = false; renderBuilder(); });
-  const sw = id => KIT_COLOURS.map(([n, h]) => `<button class="sw" style="--k:${h}" data-c="${h}" aria-label="${n}"></button>`).join('');
+  const sw = id => KIT_COLOURS.map(([n, h]) => `<button class="sw" style="--k:${h}" data-c="${h}" aria-label="${T_(n)}"></button>`).join('');
   for (const [id, key] of [['bd-kit', 'kit'], ['bd-trim', 'trim']]) {
     $(id).innerHTML = sw();
     for (const b of $(id).querySelectorAll('.sw')) b.addEventListener('click', () => { draft[key] = b.dataset.c; renderBuilder(); });
   }
   $('bd-abs').insertAdjacentHTML('beforeend', ABILITIES.map(([k, l]) => `
-    <div class="ab"><span class="lbl">${l}</span>
-      <button class="step" data-ab="${k}" data-d="-1" aria-label="Less ${l}">−</button>
+    <div class="ab"><span class="lbl">${T_(l)}</span>
+      <button class="step" data-ab="${k}" data-d="-1" aria-label="${T_('Less {0}', T_(l))}">−</button>
       <span id="bd-p-${k}"></span>
-      <button class="step" data-ab="${k}" data-d="1" aria-label="More ${l}">+</button>
+      <button class="step" data-ab="${k}" data-d="1" aria-label="${T_('More {0}', T_(l))}">+</button>
     </div>`).join(''));
   for (const b of $('bd-abs').querySelectorAll('.step')) b.addEventListener('click', () => {
     const k = b.dataset.ab, d = +b.dataset.d;
@@ -14664,9 +20497,9 @@ function buildBuilder() {
   });
   // Design (1.8): seven shirts in the draft's own colours, the chosen one named on the label's line; Third Colour under Trim, None first.
   // KITS off offers Plain and Hoops alone, as 1.7's Pattern did, and no Third Colour (src/kit-design.js)
-  $('bd-design').innerHTML = KIT_DESIGNS.map(d => `<button data-design="${d}" aria-label="${KIT_DESIGN_NAMES[d]}"></button>`).join('');
+  $('bd-design').innerHTML = KIT_DESIGNS.map(d => `<button data-design="${d}" aria-label="${T_(KIT_DESIGN_NAMES[d])}"></button>`).join('');
   for (const b of $('bd-design').children) b.addEventListener('click', () => { draft.design = b.dataset.design; draft.hoops = draft.design === 'hoops'; renderBuilder(); });
-  $('bd-third').innerHTML = `<button class="sw none" data-c="">None</button>` + sw();   // named by what it says, so a voice can tap it; the row's label names the group
+  $('bd-third').innerHTML = `<button class="sw none" data-c="">${T_('None##third colour')}</button>` + sw();   // named by what it says, so a voice can tap it; the row's label names the group
   for (const b of $('bd-third').querySelectorAll('.sw')) b.addEventListener('click', () => { if (b.dataset.c) draft.third = b.dataset.c; else delete draft.third; renderBuilder(); });
   $('bd-name').addEventListener('input', () => {
     draft.name = $('bd-name').value; builderNote('');
@@ -14696,7 +20529,7 @@ function buildBuilder() {
   });
   $('bd-back').addEventListener('click', () => { renderTeams(); showScreen('s-teams'); });
   $('bd-del').addEventListener('click', () => {
-    if (!delArmed) { delArmed = true; confirmArm(); $('bd-del').textContent = 'Confirm Delete'; return; }
+    if (!delArmed) { delArmed = true; confirmArm(); $('bd-del').textContent = T_('Confirm Delete'); return; }
     if (confirmSoon()) return;
     custom = custom.filter(c => c.key !== editing.key);
     twoSel.teams = twoSel.teams.map(o => (o && keyOf(o) === editing.key ? null : o));   // a side showing it moves on as the screen is drawn (pickResolve)
@@ -14705,6 +20538,7 @@ function buildBuilder() {
 }
 function openBuilder(t) {
   if (!storeGate('create', () => openBuilder(t))) return;   // Create Team is in the Full Game (src/store.js)
+  if (!builderMade) { builderMade = true; buildBuilder(); }
   editing = t;
   draft = t ? { ...t } : { name:'', kit:'#2050b0', trim:'#f2efe6', ...Object.fromEntries(ABILITIES.map(([k]) => [k, 1])) };
   if (t && Array.isArray(t.names)) draft.names = t.names.map(e => e && { ...e });   // its own copy, so Back to Teams leaves the saved names as they were
@@ -14712,15 +20546,15 @@ function openBuilder(t) {
   codeTouched = !!t;
   $('bd-name').value = draft.name;
   $('bd-code').value = t ? t.id : autoCode('My Team');
-  $('bd-eyebrow').textContent = t ? 'Edit Team' : 'Create Team';
-  delArmed = false; $('bd-del').textContent = 'Delete Team';
+  $('bd-eyebrow').textContent = t ? T_('Edit Team') : T_('Create Team');
+  delArmed = false; $('bd-del').textContent = T_('Delete Team');
   levelChoosing = !t; levelNote = '';                        // a new team starts by choosing its level; a saved one opens as it is, with no level if it was made before them
   renderBuilder(); showScreen('s-build'); $('s-build').scrollTop = 0;
 }
 function renderBuilder() {
-  $('bd-title').textContent = draft.name.trim() || 'My Team';
+  $('bd-title').textContent = draft.name.trim() || T_('My Team');
   const named = squadCount(draft.names);
-  $('bd-squad-n').textContent = named ? `${named} of ${SQUAD_SIZE} Named` : 'No Names Yet';
+  $('bd-squad-n').textContent = named ? T_('{0} of {1} Named', named, SQUAD_SIZE) : T_('No Names Yet');
   const dsg = kitDesignOf(draft);
   $('bd-jersey').innerHTML = jersey(dsg === 'plain' ? { ...draft, third:undefined } : draft);   // Plain keeps no third (kitClean), so a third left from another design shows no edge
   if (draft.third && (draft.third === draft.kit || draft.third === draft.trim)) delete draft.third;   // a third colour is never the shirt's or the trim's: changing either onto it clears it
@@ -14731,7 +20565,7 @@ function renderBuilder() {
     b.innerHTML = jersey({ kit:draft.kit, trim:draft.trim, third:d === 'plain' ? undefined : draft.third, design:d, hoops:d === 'hoops' });
   }
   $('bd-design').style.setProperty('--n', shown);           // the strip in as many equal places as it shows: seven, or two halves with KITS off
-  $('bd-dname').textContent = KIT_DESIGN_NAMES[dsg];
+  $('bd-dname').textContent = T_(KIT_DESIGN_NAMES[dsg]);
   $('bd-third-f').hidden = !KITS.on || dsg === 'plain';     // Plain takes no third colour
   let gone = 0;
   for (const b of $('bd-third').querySelectorAll('.sw')) {
@@ -14746,17 +20580,16 @@ function renderBuilder() {
   const keep = levelChoosing && !!(lv || editing), del = !levelChoosing && !!editing;   // the row under the screen: Keep This Level or Delete Team beside Back, so the level list fits a phone sideways
   $('bd-level-keep').hidden = !keep; $('bd-del').hidden = !del; $('bd-row').classList.toggle('one', !keep && !del);
   for (const b of $('bd-level-grid').querySelectorAll('[data-level]')) b.setAttribute('aria-pressed', String(!!lv && b.dataset.level === lv.id));
-  $('bd-level-name').textContent = lv ? `${lv.name} · ${starsWords(lv.stars)}` : `No Level Set · ${BUDGET} Points`;
+  $('bd-level-name').textContent = lv ? `${T_(lv.name)} · ${starsWords(lv.stars)}` : `${T_('No Level Set')} · ${T_('{0} Points', BUDGET)}`;
   $('bd-level-stars').innerHTML = lv ? starsHtml(lv.stars, true) : '';
-  const note = lv && left > 0 ? `Spend ${left} more ${left === 1 ? 'point' : 'points'} to reach ${starsWords(lv.stars)}.` : levelNote;   // points taken off and not put back: why the shirt reads under the level
+  const note = lv && left > 0 ? TN_(left, 'Spend {0} more point to reach {1}.', 'Spend {0} more points to reach {1}.', starsWords(lv.stars)) : levelNote;   // points taken off and not put back: why the shirt reads under the level
   $('bd-level-note').textContent = note; $('bd-level-note').hidden = !note;
-  $('bd-left').textContent = 'Points Left ' + left; $('bd-left').classList.toggle('spent', left === 0);
+  $('bd-left').textContent = T_('Points Left {0}', left); $('bd-left').classList.toggle('spent', left === 0);
   for (const [k] of ABILITIES) {
     $('bd-p-' + k).innerHTML = pips(draft[k]);
     for (const b of $('bd-abs').querySelectorAll(`.step[data-ab="${k}"]`)) b.disabled = +b.dataset.d > 0 ? draft[k] >= 5 || left <= 0 : draft[k] <= 1;
   }
 }
-buildBuilder();
 
 /* Create Team's name check (src/names.js): the team's name and short name, as Save Team is pressed. The note says why and the field
    takes the focus; nothing is saved until both pass. A short name filled in for you never needs it (autoCode skips one the check turns away). */
@@ -14764,7 +20597,7 @@ function builderNote(text) { $('bd-name-note').textContent = text; $('bd-name-no
 function builderNamesOk() {
   const bad = !nameOk($('bd-name').value) ? $('bd-name') : !nameOk($('bd-code').value, 'code') ? $('bd-code') : null;
   if (!bad) return true;
-  builderNote(NAME_SAY);
+  builderNote(T_(NAME_SAY));
   if (bad.focus) bad.focus();
   return false;
 }
@@ -14781,7 +20614,7 @@ function squadOpen() {
   if (!draft) return;
   const names = Array.isArray(draft.names) ? draft.names : [];
   squadAt = Math.max(0, Array.from({ length:SQUAD_SIZE }, (_, i) => names[i]).findIndex(e => !e));
-  $('sq-title').textContent = draft.name.trim() || 'My Team';
+  $('sq-title').textContent = draft.name.trim() || T_('My Team');
   $('m-squad').hidden = false;
   squadShow(true);
 }
@@ -14797,17 +20630,17 @@ function squadRender() {
   const names = Array.isArray(draft.names) ? draft.names : [];
   $('sq-shirts').innerHTML = Array.from({ length:SQUAD_SIZE }, (_, i) => {
     const e = names[i], who = e ? e.k || e.s : '';
-    return `<button class="sq-shirt${e ? ' named' : ''}" data-n="${i}" aria-pressed="${i === squadAt}" aria-label="No. ${i + 1}, ${SQUAD_ROLES[i]}${who ? ', ' + esc(who) : ''}">${jersey(draft)}<b>${i + 1}</b></button>`;
+    return `<button class="sq-shirt${e ? ' named' : ''}" data-n="${i}" aria-pressed="${i === squadAt}" aria-label="${T_('No. {0}##shirt', i + 1)}, ${T_(SQUAD_ROLES[i])}${who ? ', ' + esc(who) : ''}">${jersey(draft)}<b>${i + 1}</b></button>`;
   }).join('');
   for (const b of $('sq-shirts').querySelectorAll('[data-n]')) b.addEventListener('click', () => squadGo(+b.dataset.n));
-  $('sq-role').textContent = `No. ${squadAt + 1} · ${SQUAD_ROLES[squadAt]}`;
-  $('sq-next').textContent = squadAt === SQUAD_SIZE - 1 ? 'First Shirt' : 'Next Shirt';
+  $('sq-role').textContent = `${T_('No. {0}##shirt', squadAt + 1)} · ${T_(SQUAD_ROLES[squadAt])}`;
+  $('sq-next').textContent = squadAt === SQUAD_SIZE - 1 ? T_('First Shirt') : T_('Next Shirt');
 }
 function squadNote(text) { $('sq-note').textContent = text; $('sq-note').hidden = !text; }
 /* What is typed for this shirt, kept if the check lets it be: true when the card may move on. */
 function squadKeep() {
   const s = $('sq-s').value, k = $('sq-k').value, bad = !nameOk(s) ? $('sq-s') : !nameOk(k) ? $('sq-k') : null;
-  if (bad) { squadNote(NAME_SAY); return false; }
+  if (bad) { squadNote(T_(NAME_SAY)); return false; }
   squadNames()[squadAt] = squadEntry({ s, k });
   if (!draft.names.some(Boolean)) delete draft.names;      // none named: no field, as a team never named
   squadNote('');
@@ -14850,15 +20683,15 @@ DEFAULT_FOCUS['m-squad'] = () => $('sq-next');
 /* hub */
 /* Saved progression uses counted scores for every fixture; detailed counters belong only to played matches. */
 function seasonRecord(s) {
-  return s.won + ' W · ' + s.drawn + ' D · ' + s.lost + ' L';
+  return T_('{0} W · {1} D · {2} L##won, drawn, lost', s.won, s.drawn, s.lost);
 }
-function recordedStatsHtml(s, label = 'Recorded Match Stats') {
+function recordedStatsHtml(s, label = K_('Recorded Match Stats')) {
   const pair = (v, made = 'made') => v[made] + '/' + v.att;
   const row = (label, value) => `<tr><th scope="row">${label}</th><td>${value}</td></tr>`;
-  return `<table class="saved-stats"><caption>${label} · your team</caption><tbody>${
-    row('Conversions', pair(s.conv)) + row('Penalty Goals', pair(s.pen)) + row('Drop Goals', pair(s.dg))
-    + row('Tackles', pair(s.tk)) + row('Duels', pair(s.duelN, 'won')) + row('Metres Made', Math.round(s.gain))
-  }</tbody></table><p class="stat-note">Made / attempted; duels won / attempted. Metres Made is ground gained with the ball.</p>`;
+  return `<table class="saved-stats"><caption>${T_(label)} · ${T_('your team')}</caption><tbody>${
+    row(T_('Conversions'), pair(s.conv)) + row(T_('Penalty Goals'), pair(s.pen)) + row(T_('Drop Goals'), pair(s.dg))
+    + row(T_('Tackles'), pair(s.tk)) + row(T_('Duels'), pair(s.duelN, 'won')) + row(T_('Metres Made'), Math.round(s.gain))
+  }</tbody></table><p class="stat-note">${T_('Made / attempted; duels won / attempted. Metres Made is ground gained with the ball.')}</p>`;
 }
 /* The Trophy Cabinet: league seasons and, beside them, finished cups (src/ui-cups.js), each marked in its kind's metal (TROPHY_METAL,
    src/cups.js: gold or silver) with its kind's name, and a trophy in its kind's shape (TROPHY_SHAPE, by data-kind); the tally counts each kind won, a cup's only once one is kept. A trophy is drawn
@@ -14867,24 +20700,24 @@ function recordedStatsHtml(s, label = 'Recorded Match Stats') {
 function renderCabinet(id) {
   const history = champHistory.slice().reverse();
   const totals = savedHonours();
-  const tally = [['league', 'Title', 'Titles', totals.champions], ['league', 'Grand Slam', 'Grand Slams', totals.grandSlams], ['triple', 'Triple Crown', 'Triple Crowns', totals.tripleCrowns],
-    ...[['euro', 'European Cup', 'European Cups'], ['world', 'World Cup', 'World Cups'], ['tour', 'Tour', 'Tours']].map(([k, a, b]) => [k, a, b, totals[k] || 0]).filter(t => t[3] > 0)];
+  const tally = [['league', totals.champions, n => TN_(n, '{0} Title', '{0} Titles')], ['league', totals.grandSlams, n => TN_(n, '{0} Grand Slam', '{0} Grand Slams')], ['triple', totals.tripleCrowns, n => TN_(n, '{0} Triple Crown', '{0} Triple Crowns')],
+    ...[['euro', n => TN_(n, '{0} European Cup', '{0} European Cups')], ['world', n => TN_(n, '{0} World Cup', '{0} World Cups')], ['tour', n => TN_(n, '{0} Tour', '{0} Tours')]].map(([k, say]) => [k, totals[k] || 0, say]).filter(t => t[1] > 0)];
   const metal = k => (typeof trophyMetal === 'function' ? trophyMetal(k) : 'silver');   // a build without the cups: every entry is a League
   const won = on => (on ? ' data-won' : '');
-  const kindTag = (k, on) => `<span class="cup-kind" data-kind="${k}" data-metal="${metal(k)}"${won(on)}>${{ league:'League', euro:'European Cup', world:'World Cup', tour:'Home Nations Tour' }[k]}</span>`;
+  const kindTag = (k, on) => `<span class="cup-kind" data-kind="${k}" data-metal="${metal(k)}"${won(on)}>${T_({ league:K_('League'), euro:K_('European Cup'), world:K_('World Cup'), tour:K_('Home Nations Tour'), county:K_('County Cup') }[k])}</span>`;
   $(id).innerHTML = (typeof lockerFanCabinet === 'function' ? lockerFanCabinet() : '')   // Super Fan trophies first, their own kind, never in the tally (src/ui-locker.js)
-    + `<p class="stat-note">Last 10 completed seasons and 10 cups · saved on this device.</p>`
-    + (history.length ? `<p class="cabinet-tally">${tally.map(([k, singular, plural, n]) => `<span class="ck" data-kind="${k}" data-metal="${metal(k)}"${won(n > 0)}>${n} ${n === 1 ? singular : plural}</span>`).join(' · ')}</p>` + history.map((c, i) => {
+    + `<p class="stat-note">${T_('Last 10 completed seasons and 10 cups · saved on this device.')}</p>`
+    + (history.length ? `<p class="cabinet-tally">${tally.map(([k, n, say]) => `<span class="ck" data-kind="${k}" data-metal="${metal(k)}"${won(n > 0)}>${say(n)}</span>`).join(' · ')}</p>` + history.map((c, i) => {
       if (c.kind && c.kind !== 'league') return cupEntryHtml(c, i, kindTag(c.kind, cupWinner(c.cup) === c.cup.user));
       const rows = standings(c), place = rows.findIndex(r => r.i === c.user) + 1, s = seasonSummary(c);
       const awards = honours(c, rows).filter(h => h[1] === c.user).map(h => h[0]);
-      return `<article class="season-entry"><p class="eyebrow">${kindTag('league', awards.includes('Champions') || awards.includes('Grand Slam'))}${i === 0 ? 'Most Recent' : 'Earlier Season'}</p><h3>${esc(c.teams[c.user].name)} · ${ordinal(place)}</h3><p>${s.played ? seasonRecord(s) : 'No matches played'}</p><p>Points ${s.pointsFor} for / ${s.pointsAgainst} against · Tries ${s.triesFor} for / ${s.triesAgainst} against</p><p class="season-awards">${awards.length ? awards.join(' · ') : 'No honours'}</p></article>`;
-    }).join('') : '<p class="stat-note">Complete a championship to record your first season here.</p>');
+      return `<article class="season-entry"><p class="eyebrow">${kindTag('league', awards.includes('Champions') || awards.includes('Grand Slam'))}${i === 0 ? T_('Most Recent') : T_('Earlier Season')}</p><h3>${esc(sideName(c.teams[c.user]))} · ${ordinal(place)}</h3><p>${s.played ? seasonRecord(s) : T_('No matches played')}</p><p>${T_('Points {0} for / {1} against', s.pointsFor, s.pointsAgainst)} · ${T_('Tries {0} for / {1} against', s.triesFor, s.triesAgainst)}</p><p class="season-awards">${awards.length ? awards.map(h => T_(h)).join(' · ') : T_('No honours')}</p></article>`;
+    }).join('') : `<p class="stat-note">${T_('Complete a championship to record your first season here.')}</p>`);
 }
 function renderSeasonSummary(c) {
   const s = seasonSummary(c);
-  $('hub-summary').innerHTML = `<p class="eyebrow">Your Season · ${s.played} of 5 Played</p><p class="season-record">${s.played ? seasonRecord(s) : 'No matches played'}</p><p>Points ${s.pointsFor} for / ${s.pointsAgainst} against · Tries ${s.triesFor} for / ${s.triesAgainst} against</p>`
-    + (s.detailedMatches ? `<details class="season-details"><summary>Recorded Season Stats · ${s.detailedMatches} ${s.detailedMatches === 1 ? 'Match' : 'Matches'}</summary>${recordedStatsHtml(s.stats, 'Recorded Season Totals')}<p class="stat-note">Totals cover ${s.detailedMatches} recorded ${s.detailedMatches === 1 ? 'match' : 'matches'}${s.legacyMatches ? '; older matches have scores and tries only' : ''}.</p></details>` : `<p class="stat-note">${c.round >= 5 ? 'This season has scores and tries only.' : 'Detailed stats appear here after your next played match.'}</p>`);
+  $('hub-summary').innerHTML = `<p class="eyebrow">${T_('Your Season')} · ${T_('{0} of 5 Played', s.played)}</p><p class="season-record">${s.played ? seasonRecord(s) : T_('No matches played')}</p><p>${T_('Points {0} for / {1} against', s.pointsFor, s.pointsAgainst)} · ${T_('Tries {0} for / {1} against', s.triesFor, s.triesAgainst)}</p>`
+    + (s.detailedMatches ? `<details class="season-details"><summary>${T_('Recorded Season Stats')} · ${TN_(s.detailedMatches, '{0} Match', '{0} Matches')}</summary>${recordedStatsHtml(s.stats, K_('Recorded Season Totals'))}<p class="stat-note">${s.legacyMatches ? TN_(s.detailedMatches, 'Totals cover {0} recorded match; older matches have scores and tries only.', 'Totals cover {0} recorded matches; older matches have scores and tries only.') : TN_(s.detailedMatches, 'Totals cover {0} recorded match.', 'Totals cover {0} recorded matches.')}</p></details>` : `<p class="stat-note">${c.round >= 5 ? T_('This season has scores and tries only.') : T_('Detailed stats appear here after your next played match.')}</p>`);
 }
 function renderHub() {
   const c = champ; if (!c) return;
@@ -14894,8 +20727,8 @@ function renderHub() {
   const T = c.teams;
   const rows = standings(c);
   const title = chaseTitle(c, rows);
-  $('hub-eyebrow').textContent = 'Championship · ' + T[c.user].name;
-  $('hub-title').textContent = title;
+  $('hub-eyebrow').textContent = T_('Championship') + ' · ' + sideName(T[c.user]);
+  $('hub-title').textContent = T_(title);
   const prize = title === 'Grand Slam' || title === 'Champions' || title === 'Triple Crown';
   $('hub-title').classList.toggle('gold', done && (title === 'Grand Slam' || title === 'Champions'));
   $('hub-chase').textContent = chaseLine(c, rows);
@@ -14904,11 +20737,11 @@ function renderHub() {
     const { pair } = userFixture(c);
     const [h, a] = pair;
     const stake = fixtureStake(c, rows);
-    const mates = c.fixtures[c.round].filter(p => p !== pair).map(p => esc(T[p[0]].name) + ' v ' + esc(T[p[1]].name));
+    const mates = c.fixtures[c.round].filter(p => p !== pair).map(p => T_('{0} v {1}', esc(sideName(T[p[0]])), esc(sideName(T[p[1]]))));
     const later = [];
     for (let r = c.round + 1; r < 5; r++) {
       const p = c.fixtures[r].find(x => x[0] === c.user || x[1] === c.user);
-      later.push('Round ' + (r + 1) + ' · ' + esc(T[p[0] === c.user ? p[1] : p[0]].name));
+      later.push(T_('Round {0}', r + 1) + ' · ' + esc(sideName(T[p[0] === c.user ? p[1] : p[0]])));
     }
     const foe = T[h === c.user ? a : h];
     $('hub-next').innerHTML = `
@@ -14919,11 +20752,11 @@ function renderHub() {
           <span class="fx-team r">${realHub(T[a])}${jersey(T[a])}</span>
           ${stake ? `<p class="stake">${stake}</p>` : ''}
         </div>
-        ${outmatched(T[c.user], foe) ? '<p class="eyebrow">Stronger Side</p>' : ''}
-        <button class="btn primary" id="hub-play">Play Match</button>
+        ${outmatched(T[c.user], foe) ? `<p class="eyebrow">${T_('Stronger Side')}</p>` : ''}
+        <button class="btn primary" id="hub-play">${T_('Play Match')}</button>
         ${mates.length || later.length ? `<div class="path">
-          ${mates.length ? `<p class="eyebrow">Also This Round</p><p class="ln">${mates.join(' · ')}</p>` : ''}
-          ${later.length ? `<p class="eyebrow">Still to Come</p><p class="ln">${later.join(' · ')}</p>` : ''}
+          ${mates.length ? `<p class="eyebrow">${T_('Also This Round')}</p><p class="ln">${mates.join(' · ')}</p>` : ''}
+          ${later.length ? `<p class="eyebrow">${T_('Still to Come')}</p><p class="ln">${later.join(' · ')}</p>` : ''}
         </div>` : ''}
       </div>`;
     $('hub-play').addEventListener('click', () => { const { opp } = userFixture(champ); startMatch(champ.teams[champ.user], champ.teams[opp], true); });
@@ -14931,28 +20764,28 @@ function renderHub() {
   } else {
     if (typeof cupEuroHub === 'function' && cupEuroHub(c, rows)) { /* won a European league: Play European Cup or Not Now (src/ui-cups.js) */ }
     else {
-      $('hub-next').innerHTML = `<button class="btn primary" id="hub-new">New Championship</button>`;
+      $('hub-next').innerHTML = `<button class="btn primary" id="hub-new">${T_('New Championship')}</button>`;
       $('hub-new').addEventListener('click', () => { archiveChampionship(champ); champ = null; save(); homeShow('champ'); });   // the competitions are on the home
     }
-    $('hub-hon').innerHTML = honours(c, rows).map(([t, i, gold]) => `<div class="hon${gold ? ' gold' : ''}"><span class="eyebrow">${t}</span><b>${esc(T[i].name)}</b></div>`).join('');
+    $('hub-hon').innerHTML = honours(c, rows).map(([t, i, gold]) => `<div class="hon${gold ? ' gold' : ''}"><span class="eyebrow">${T_(t)}</span><b>${esc(sideName(T[i]))}</b></div>`).join('');
     $('hub-hon').hidden = false;
   }
   $('hub-table').innerHTML = rows.map((r, n) => `
     <tr class="${r.i === c.user ? 'me' : ''}">
       <td class="rk">${c.round ? n + 1 : '–'}</td>
-      <td class="t"><span class="chip" style="--k:${HEX.test(T[r.i].kit) ? T[r.i].kit : '#888888'}"></span>${esc(T[r.i].name)}</td>
+      <td class="t"><span class="chip" style="--k:${HEX.test(T[r.i].kit) ? T[r.i].kit : '#888888'}"></span>${esc(sideName(T[r.i]))}</td>
       <td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.PD > 0 ? '+' : ''}${r.PD}</td><td>${r.BP}</td><td class="pts">${r.Pts}</td>
     </tr>`).join('');
   $('hub-results').innerHTML = c.results.map((rd, k) => ({ rd, k })).reverse().map(({ rd, k }) => `
-    <div class="rd"><p class="eyebrow">Round ${k+1}</p>
-      ${rd.map(r => { const mine = r.h === c.user || r.a === c.user; return `<div class="result-entry"><div class="res${mine ? ' me' : ''}"><span class="h">${esc(T[r.h].name)}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(T[r.a].name)}</span></div>${mine && r.stats ? `<details class="match-details"><summary>Recorded Match Stats</summary>${recordedStatsHtml(r.stats)}</details>` : ''}</div>`; }).join('')}
+    <div class="rd"><p class="eyebrow">${T_('Round {0}', k+1)}</p>
+      ${rd.map(r => { const mine = r.h === c.user || r.a === c.user; return `<div class="result-entry"><div class="res${mine ? ' me' : ''}"><span class="h">${esc(sideName(T[r.h]))}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(sideName(T[r.a]))}</span></div>${mine && r.stats ? `<details class="match-details"><summary>${T_('Recorded Match Stats')}</summary>${recordedStatsHtml(r.stats)}</details>` : ''}</div>`; }).join('')}
     </div>`).join('');
-  $('hub-reset').textContent = 'Start Fresh'; resetArmed = false;
+  $('hub-reset').textContent = T_('Start Fresh'); resetArmed = false;
 }
 let resetArmed = false;
 $('hub-back').addEventListener('click', goHome);
 $('hub-reset').addEventListener('click', () => {
-  if (!resetArmed) { resetArmed = true; confirmArm(); $('hub-reset').textContent = 'Tap Again to Start Fresh'; return; }
+  if (!resetArmed) { resetArmed = true; confirmArm(); $('hub-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;
   archiveChampionship(champ); champ = null; save(); goHome();
 });
@@ -14965,8 +20798,10 @@ $('hub-reset').addEventListener('click', () => {
    Championship's Full Game gate, as the button that leads here does.
    ========================================================= */
 const CUP_COMPS = ['league', 'world', 'tour'];            // a league (or the nation's championship), and the two cups started from the team screen
-const CUP_SHORT = { euro:'European Cup', world:'World Cup', tour:'Tour' };   // the home screen's note, one line under its half
-const CUP_PLURAL = { 'Semi-Final':'Semi-Finals', 'Quarter-Final':'Quarter-Finals', Final:'Final' };
+const CUP_SHORT = { euro:K_('European Cup'), world:K_('World Cup'), tour:K_('Tour##rugby tour') };   // the home screen's note, one line under its half
+const CUP_PLURAL = { 'Semi-Final':K_('Semi-Finals'), 'Quarter-Final':K_('Quarter-Finals'), Final:K_('Final') };
+const CUP_THROUGH = { 'Semi-Final':K_('Through to the Semi-Finals'), 'Quarter-Final':K_('Through to the Quarter-Finals'), Final:K_('Through to the Final') };
+const CUP_REACH = { 'Semi-Final':K_('Win to reach the Semi-Finals'), 'Quarter-Final':K_('Win to reach the Quarter-Finals'), Final:K_('Win to reach the Final') };
 let champComp = 'league';                                  // the competition the home sent the team screen: a league's, or a cup's
 let cupEuroSkip = null;                                    // Not Now: the league season whose European Cup offer was put off, this visit
 let cupResetArmed = false;
@@ -14988,12 +20823,12 @@ trophyShapesOn();
 function cupTeamsView() {
   if (champComp === 'world') {
     const cat = settings.cat, list = cupTwelve(cat), mine = typeof myNatTeam === 'function' ? myNatTeam(cat) : null, pick = mine && list.find(t => t.id === mine.id);
-    return { comp:'world', name:CUPS.world.name, title:'Pick Your Nation', list, pick:pick || null, primary:pick ? 'Play as ' + pick.name : '', start:t => cupBegin('world', { user:catTeam(t, cat) || t, cat }) };
+    return { comp:'world', name:T_(CUPS.world.name), title:T_('Pick Your Nation'), list, pick:pick || null, primary:pick ? T_('Play as {0}', sideName(pick)) : '', start:t => cupBegin('world', { user:catTeam(t, cat) || t, cat }) };
   }
   if (champComp !== 'tour') return null;
   const cat = settings.cat, hosts = CUPS.tour.hosts, at = cupTurn % hosts.length;
   const list = [0, 1, 2].map(i => cupNation(hosts[(at + i) % hosts.length], cat)).filter(Boolean);
-  return { comp:'tour', name:CUPS.tour.name, title:'Pick the Host', list, yours:cupTourSide(cat), pick:list[0], primary:'Tour ' + list[0].name,
+  return { comp:'tour', name:T_(CUPS.tour.name), title:T_('Pick the Host'), list, yours:cupTourSide(cat), pick:list[0], primary:T_('Tour {0}##button', sideName(list[0])),
     start:t => { if (!hosts.includes(t.id)) return; cupTurn = hosts.indexOf(t.id) + 1; cupBegin('tour', { user:cupTourSide(cat), cat, host:t.id }); } };
 }
 function cupBegin(id, opts) {
@@ -15008,7 +20843,7 @@ function cupBegin(id, opts) {
 function cupEuroOn(c, rows) { return !!c && c.round >= 5 && rows[0].i === c.user && cupEuroSkip !== c.id && !!cupListOf(c.teams[c.user]); }
 function cupEuroHub(c, rows) {
   if (!cupEuroOn(c, rows)) return false;
-  $('hub-next').innerHTML = `<div class="stack cup-offer"><button class="btn primary" id="hub-euro"><span class="cup-trophy" data-kind="euro" data-metal="${trophyMetal('euro')}" aria-hidden="true"></span>Play European Cup</button><button class="btn" id="hub-later">Not Now</button></div>`;
+  $('hub-next').innerHTML = `<div class="stack cup-offer"><button class="btn primary" id="hub-euro"><span class="cup-trophy" data-kind="euro" data-metal="${trophyMetal('euro')}" aria-hidden="true"></span>${T_('Play European Cup')}</button><button class="btn" id="hub-later">${T_('Not Now')}</button></div>`;
   $('hub-euro').addEventListener('click', cupEuroStart);
   $('hub-later').addEventListener('click', () => { cupEuroSkip = champ ? champ.id : null; renderHub(); });
   return true;
@@ -15051,20 +20886,27 @@ function cupRetain(c) {
 }
 
 /* Words. */
-function cupNote(c) { return cupName(c) + ' · ' + cupLabel(c); }
+/* A stage or a finish as the engine names it in English (cupStage, cupLabel, cupFinish, and Test 2 without its of 3), as shown. */
+function cupSay(label) {
+  const test = /^Test (\d+)(?: of (\d+))?$/.exec(label), pool = /^Pool ([A-D])$/.exec(label);
+  return test ? (test[2] ? T_('Test {0} of {1}', test[1], test[2]) : T_('Test {0}', test[1])) : pool ? T_('Pool {0}', pool[1]) : T_(label);
+}
+/* A result with how a level one was settled: Test Won on Tries, Out on the Toss. */
+const cupHow = (m, text) => (m.by === 'tries' ? T_('{0} on Tries', text) : m.by === 'toss' ? T_('{0} on the Toss', text) : text);
+function cupNote(c) { return cupName(c) + ' · ' + cupSay(cupLabel(c)); }
 /* The home's note under Continue Championship: a small trophy in the cup's shape and metal, then Bath · European Cup · Semi-Final. Every cup's
    trophy is gold, so the cup's name stays on a phone held sideways too: the longest (London North Women · European Cup · Semi-Final)
    fits its one line at 568x320. */
 function cupHomeNote(el, c) {
   const tour = c.id === 'tour' && c.user === 0;
-  const name = tour ? '' : `<span class="rn-name">${esc(c.teams[c.user].name + ' · ')}</span>`;
-  el.innerHTML = `<span class="cup-trophy" data-kind="${c.id}" data-metal="${trophyMetal(c.id)}" aria-hidden="true"></span>${name}<span class="rn-cup">${esc((tour ? 'Tour of ' + listName(c.teams[1]) : cupTitle(c)) + ' · ')}</span>${esc(cupLabel(c))}`;
+  const name = tour ? '' : `<span class="rn-name">${esc(sideName(c.teams[c.user]) + ' · ')}</span>`;
+  el.innerHTML = `<span class="cup-trophy" data-kind="${c.id}" data-metal="${trophyMetal(c.id)}" aria-hidden="true"></span>${name}<span class="rn-cup">${esc((tour ? T_('Tour of {0}', listName(c.teams[1])) : cupTitle(c)) + ' · ')}</span>${esc(cupSay(cupLabel(c)))}`;
   el.hidden = false;
 }
 /* The cup by name: European Cup · Bath, or on tour, Tour of South Africa (the Home Nations are always the side on tour). */
 function cupName(c, long) {
-  if (c.id === 'tour' && c.user === 0) return 'Tour of ' + listName(c.teams[1]);
-  return (long ? cupTitle(c) : c.teams[c.user].name + ' · ' + (CUP_SHORT[c.id] || cupTitle(c))) + (long ? ' · ' + c.teams[c.user].name : '');
+  if (c.id === 'tour' && c.user === 0) return T_('Tour of {0}', listName(c.teams[1]));
+  return (long ? cupTitle(c) : sideName(c.teams[c.user]) + ' · ' + (T_(CUP_SHORT[c.id]) || cupTitle(c))) + (long ? ' · ' + sideName(c.teams[c.user]) : '');
 }
 function cupLastRound(c) {                                 // the latest round with a result of the user's
   for (let k = c.results.length - 1; k >= 0; k--) if (c.results[k].some(m => m.h === c.user || m.a === c.user)) return k;
@@ -15073,9 +20915,9 @@ function cupLastRound(c) {                                 // the latest round w
 const cupMine = (c, k) => c.results[k].find(m => m.h === c.user || m.a === c.user);
 const cupUs = (c, m) => (m.h === c.user ? [m.hs, m.as, m.ht] : [m.as, m.hs, m.at]);   // the user's points, theirs, his tries
 function cupRoundName(c, k) {
-  if (c.id === 'tour') return 'Test ' + (k + 1);
-  if (c.id === 'world' && k < 3) return cupStage(c, k) + ' · Match ' + (c.results.slice(0, k + 1).filter(rd => rd.some(m => m.h === c.user || m.a === c.user)).length);
-  return CUP_PLURAL[cupStage(c, k)];
+  if (c.id === 'tour') return T_('Test {0}', k + 1);
+  if (c.id === 'world' && k < 3) return cupSay(cupStage(c, k)) + ' · ' + T_('Match {0}', c.results.slice(0, k + 1).filter(rd => rd.some(m => m.h === c.user || m.a === c.user)).length);
+  return T_(CUP_PLURAL[cupStage(c, k)]);
 }
 /* What round k meant for the user: Through to the Final (on Tries), Out, Winners, Series 2 – 1, or a pool's table points. */
 function cupVerdict(c, k) {
@@ -15084,18 +20926,18 @@ function cupVerdict(c, k) {
   const [us, them, tries] = cupUs(c, m);
   if (c.id === 'world' && k < 3 && c.results.length >= 3) {   // his last pool match, the pools done: through or out, and where he finished
     const p = c.pools.findIndex(x => x.includes(c.user)), place = cupPoolRows(c, p).findIndex(r => r.i === c.user);
-    return { text:place === 0 ? 'Pool ' + CUP_POOL[p] + ' Winners' : (place === 1 ? 'Through' : 'Out') + ' · ' + ordinal(place + 1) + ' in Pool ' + CUP_POOL[p], good:place < 2 };
+    return { text:place === 0 ? T_('Pool {0} Winners', CUP_POOL[p]) : (place === 1 ? T_('Through##qualified') : T_('Out##eliminated')) + ' · ' + T_('{0} in Pool {1}', ordinal(place + 1), CUP_POOL[p]), good:place < 2 };
   }
-  if (!cupKO(c, k)) { const mp = matchPoints(us, them, tries); return { text:'+' + mp.p + ' Table ' + (mp.p === 1 ? 'Point' : 'Points') + (mp.why.length ? ' · ' + mp.why.join(', ') : ''), good:us >= them }; }
-  const won = m.w === c.user, how = m.by === 'tries' ? ' on Tries' : m.by === 'toss' ? ' on the Toss' : '';
+  if (!cupKO(c, k)) { const mp = matchPoints(us, them, tries); return { text:TN_(mp.p, '+{0} Table Point', '+{0} Table Points') + (mp.why.length ? ' · ' + mp.why.join(', ') : ''), good:us >= them }; }
+  const won = m.w === c.user;
   if (c.id === 'tour') {
     const s = cupSeries(c, k + 1), mine = s[c.user], theirs = s[1 - c.user];
-    const end = k === c.results.length - 1 && cupDone(c) ? (cupWinner(c) === c.user ? 'Series Won ' : 'Series Lost ') : 'Series ';
-    return { text:(won ? 'Test Won' : 'Test Lost') + how + ' · ' + end + mine + ' – ' + theirs, good:won };
+    const end = k === c.results.length - 1 && cupDone(c) ? (cupWinner(c) === c.user ? T_('Series Won {0} – {1}', mine, theirs) : T_('Series Lost {0} – {1}', mine, theirs)) : T_('Series {0} – {1}', mine, theirs);
+    return { text:cupHow(m, won ? T_('Test Won') : T_('Test Lost')) + ' · ' + end, good:won };
   }
-  if (!won) return { text:'Out' + how, good:false };
-  if (cupDone(c) && k === c.results.length - 1) return { text:cupTitle(c) + ' Winners' + how, good:true };
-  return { text:'Through to the ' + CUP_PLURAL[cupStage(c, k + 1)] + how, good:true };
+  if (!won) return { text:cupHow(m, T_('Out##eliminated')), good:false };
+  if (cupDone(c) && k === c.results.length - 1) return { text:cupHow(m, T_('{0} Winners', cupTitle(c))), good:true };
+  return { text:cupHow(m, T_(CUP_THROUGH[cupStage(c, k + 1)])), good:true };
 }
 function cupBreakLine() {                                  // the full-time card, once the result is in (M.cupResultDone)
   const c = M && M.cup ? (M.career ? career && career.cup : cup) : null;
@@ -15106,21 +20948,21 @@ function cupBreakLine() {                                  // the full-time card
 function cupLine(c) {                                      // under the title
   const fx = cupFixture(c), T = c.teams;
   if (!fx) {
-    if (!cupDone(c)) return 'Out of the ' + cupTitle(c);
+    if (!cupDone(c)) return T_('Out of the {0}##eliminated', cupTitle(c));
     const w = cupWinner(c);
-    if (c.id === 'tour') { const s = cupSeries(c); return T[w].name + ' win the series ' + Math.max(...s) + ' – ' + Math.min(...s); }
-    return T[w].name + ' win the ' + cupTitle(c);
+    if (c.id === 'tour') { const s = cupSeries(c); return T_('{0} win the series {1} – {2}', sideName(T[w]), Math.max(...s), Math.min(...s)); }
+    return T_('{0} win the {1}', sideName(T[w]), cupTitle(c));
   }
   if (c.id === 'tour') {
     const s = cupSeries(c), mine = s[c.user], theirs = s[1 - c.user];
-    return fx.round === 0 ? 'Win two Tests to take the series' : 'Series ' + mine + ' – ' + theirs + (mine === 1 && theirs === 1 ? ' · The decider' : '');
+    return fx.round === 0 ? T_('Win two Tests to take the series') : T_('Series {0} – {1}', mine, theirs) + (mine === 1 && theirs === 1 ? ' · ' + T_('The decider') : '');
   }
   if (!fx.ko) {
-    if (fx.round === 0) return 'Top two in each pool go through';
+    if (fx.round === 0) return T_('Top two in each pool go through');
     const p = c.pools.findIndex(x => x.includes(c.user)), place = cupPoolRows(c, p).findIndex(r => r.i === c.user);
-    return ordinal(place + 1) + ' in Pool ' + CUP_POOL[p] + ' · top two go through';
+    return T_('{0} in Pool {1}', ordinal(place + 1), CUP_POOL[p]) + ' · ' + T_('top two go through');
   }
-  return fx.label === 'Final' ? 'Win the ' + cupTitle(c) : 'Win to reach the ' + CUP_PLURAL[cupStage(c, fx.round + 1)];
+  return fx.label === 'Final' ? T_('Win the {0}', cupTitle(c)) : T_(CUP_REACH[cupStage(c, fx.round + 1)]);
 }
 
 /* Pieces. */
@@ -15139,10 +20981,10 @@ function cupLastHtml(c) {                                  // the result card fo
 }
 function cupSeriesHtml(c, k) {                             // a tour's result card: the series score, and the last Test's outcome under it
   const T = c.teams, s = cupSeries(c), m = k < 0 ? null : cupMine(c, k);
-  const won = m && m.w === c.user, how = m && m.by === 'tries' ? ' on Tries' : m && m.by === 'toss' ? ' on the Toss' : '';
-  const text = !m ? '' : cupDone(c) ? (cupWinner(c) === c.user ? 'Series Won' : 'Series Lost') : 'Test ' + (k + 1) + (won ? ' Won' : ' Lost') + how;
+  const won = m && m.w === c.user;
+  const text = !m ? '' : cupDone(c) ? (cupWinner(c) === c.user ? T_('Series Won') : T_('Series Lost')) : cupHow(m, won ? T_('Test {0} Won', k + 1) : T_('Test {0} Lost', k + 1));
   const side = (t, r) => `<span class="cs-side${r ? ' r' : ''}${t === c.user ? ' me' : ''}" data-fit>${r ? '' : cupChip(T[t])}${esc(listName(T[t]))}${r ? cupChip(T[t]) : ''}</span>`;
-  return `<div class="cup-last"><p class="eyebrow">Series</p><div class="cup-series">${side(0)}<b>${s[0]} – ${s[1]}</b>${side(1, true)}</div>${text ? `<p class="cup-verdict${(cupDone(c) ? cupWinner(c) === c.user : won) ? ' good' : ' bad'}">${esc(text)}</p>` : ''}</div>`;
+  return `<div class="cup-last"><p class="eyebrow">${T_('Series')}</p><div class="cup-series">${side(0)}<b>${s[0]} – ${s[1]}</b>${side(1, true)}</div>${text ? `<p class="cup-verdict${(cupDone(c) ? cupWinner(c) === c.user : won) ? ' good' : ' bad'}">${esc(text)}</p>` : ''}</div>`;
 }
 /* The next-match panel's two cards. pre names the button's id, one per screen (the cup hub's is 'cup': cup-play, cup-new), so a
    screen left hidden with its old panel never answers $() for another's: give Career its own and bind $(pre + '-play'). label is
@@ -15155,18 +20997,18 @@ function cupFixtureHtml(c, fx, pre) {
         <span class="fx-v">V</span>
         <span class="fx-team r"><span data-fit>${esc(listName(a))}</span>${jersey(a)}</span>
       </div>
-      ${outmatched(T[c.user], T[fx.opp]) ? '<p class="eyebrow">Stronger Side</p>' : ''}
-      <button class="btn primary" id="${pre}-play">Play Match</button>
+      ${outmatched(T[c.user], T[fx.opp]) ? `<p class="eyebrow">${T_('Stronger Side')}</p>` : ''}
+      <button class="btn primary" id="${pre}-play">${T_('Play Match')}</button>
     </div>`;
 }
 function cupWinHtml(c, pre, label) {                       // the winner's card, and its button
   const w = cupWinner(c), won = w === c.user;
-  const head = w < 0 ? cupTitle(c) : c.id === 'tour' ? 'Series Winners' : cupTitle(c) + ' Winners';
+  const head = w < 0 ? cupTitle(c) : c.id === 'tour' ? T_('Series Winners') : T_('{0} Winners', cupTitle(c));
   const who = w < 0 ? c.teams[c.user] : c.teams[w];
   return `<div class="stack">
       <div class="cup-win${won ? ' mine' : ''}" data-kind="${c.id}" data-metal="${trophyMetal(c.id)}">
         <span class="cup-trophy" data-kind="${c.id}" data-metal="${trophyMetal(c.id)}" aria-hidden="true"></span>
-        <div class="cup-who"><p class="eyebrow">${w < 0 ? 'Out' : esc(head)}</p><b data-fit>${esc(listName(who))}</b></div>
+        <div class="cup-who"><p class="eyebrow">${w < 0 ? T_('Out##eliminated') : esc(head)}</p><b data-fit>${esc(listName(who))}</b></div>
         ${jersey(who)}
       </div>
       <button class="btn primary" id="${pre}-new">${esc(label)}</button>
@@ -15177,18 +21019,18 @@ function cupWinHtml(c, pre, label) {                       // the winner's card,
    broken inside a word); the European Cup's two columns take a club's name. */
 function cupTieHtml(c, k, i, short) {
   const pair = c.fixtures[k] && c.fixtures[k][i], m = c.results[k] && c.results[k][i];
-  if (!pair) return `<div class="cb-tie tbc"><span class="cb-nm">${cupDone(c) ? 'Not Needed' : 'To Come'}</span></div>`;
+  if (!pair) return `<div class="cb-tie tbc"><span class="cb-nm">${cupDone(c) ? T_('Not Needed') : T_('To Come')}</span></div>`;
   const row = (t, sc) => `<span class="cb-row${t === c.user ? ' me' : ''}${m && m.w === t ? ' win' : ''}">${cupChip(c.teams[t])}<span class="cb-nm">${esc(short ? c.teams[t].id : listName(c.teams[t]))}</span><b>${m ? sc : ''}</b></span>`;
   return `<div class="cb-tie">${row(pair[0], m && m.hs)}${row(pair[1], m && m.as)}</div>`;
 }
 function cupBracketHtml(c) {                               // the knockouts (or a tour's Tests) as columns of ties, each round's name over its column
   const cols = c.id === 'euro' ? [[0, 2], [1, 1]] : c.id === 'county' ? [[0, 4], [1, 2], [2, 1]] : c.id === 'tour' ? [[0, 1], [1, 1], [2, 1]] : [[3, 4], [4, 2], [5, 1]];
-  const name = k => (c.id === 'tour' ? 'Test ' + (k + 1) : CUP_PLURAL[cupStage(c, k)]);
+  const name = k => (c.id === 'tour' ? T_('Test {0}', k + 1) : T_(CUP_PLURAL[cupStage(c, k)]));
   return `<div class="cup-bracket" style="--cols:${cols.length}">${cols.map(([k]) => `<p class="eyebrow">${name(k)}</p>`).join('')}${cols.map(([k, n]) => `<div class="cb-col">${Array.from({ length:n }, (_, i) => cupTieHtml(c, k, i, c.id !== 'euro')).join('')}</div>`).join('')}</div>`;
 }
 function cupPoolsHtml(c) {
-  return `<div class="cup-pools">${c.pools.map((own, p) => `<div class="cp-pool${own.includes(c.user) ? ' me' : ''}"><p class="eyebrow">Pool ${CUP_POOL[p]}</p>
-      <span class="cp-row cp-head"><span></span><span>P</span><b>Pts</b></span>
+  return `<div class="cup-pools">${c.pools.map((own, p) => `<div class="cp-pool${own.includes(c.user) ? ' me' : ''}"><p class="eyebrow">${T_('Pool {0}', CUP_POOL[p])}</p>
+      <span class="cp-row cp-head"><span></span><span>${T_('P##played')}</span><b>${T_('Pts')}</b></span>
       ${cupPoolRows(c, p).map((r, n) => `<span class="cp-row${r.i === c.user ? ' me' : ''}${c.round >= 3 && n < 2 ? ' thru' : ''}"><span class="cp-t">${cupChip(c.teams[r.i])}<span class="cb-nm">${esc(c.teams[r.i].id)}</span></span><span>${r.P}</span><b>${r.Pts}</b></span>`).join('')}
     </div>`).join('')}</div>`;
 }
@@ -15198,7 +21040,7 @@ let cupPoolsOn = false;
 function cupDrawHtml(c, pre = 'cup') {                    // pre: the screen's id prefix ('cup' here, 'cd' on a career's draw), so no two Pools buttons share an id
   if (c.id !== 'world') return cupBracketHtml(c);
   if (c.round < 3) return cupPoolsHtml(c);
-  return (cupPoolsOn ? cupPoolsHtml(c) : cupBracketHtml(c)) + `<button class="btn cup-poolbtn" id="${pre}-pools" aria-pressed="${cupPoolsOn}">${cupPoolsOn ? 'Bracket' : 'Pools'}</button>`;
+  return (cupPoolsOn ? cupPoolsHtml(c) : cupBracketHtml(c)) + `<button class="btn cup-poolbtn" id="${pre}-pools" aria-pressed="${cupPoolsOn}">${cupPoolsOn ? T_('Bracket##knockout draw') : T_('Pools')}</button>`;
 }
 function cupDrawBind(c = cup, pre = 'cup', host = 'cup-draw') {   // the Pools | Bracket swap, for the hub's own cup or a career's (src/ui-career.js)
   const b = $(pre + '-pools'); if (!b) return;
@@ -15212,17 +21054,17 @@ function renderCup() {
   if (cupRetain(c)) save();
   const fx = cupFixture(c), me = c.teams[c.user], won = cupDone(c) && cupWinner(c) === c.user;
   $('cup-eyebrow').textContent = cupName(c, true);
-  $('cup-title').textContent = cupLabel(c);
+  $('cup-title').textContent = cupSay(cupLabel(c));
   $('cup-title').classList.toggle('gold', won);
   $('cup-line').textContent = cupLine(c);
   $('cup-line').classList.toggle('payoff', won);
-  $('cup-next').innerHTML = fx ? cupFixtureHtml(c, fx, 'cup') : cupWinHtml(c, 'cup', 'New Championship');
+  $('cup-next').innerHTML = fx ? cupFixtureHtml(c, fx, 'cup') : cupWinHtml(c, 'cup', T_('New Championship'));
   if (fx) $('cup-play').addEventListener('click', cupPlay);
   else $('cup-new').addEventListener('click', () => { cupRetain(cup); cup = null; save(); homeShow('champ'); });   // the competitions are on the home
   $('cup-last').innerHTML = cupLastHtml(c);
   $('cup-last').hidden = !$('cup-last').innerHTML;
   cupPoolsOn = false; $('cup-draw').innerHTML = cupDrawHtml(c); cupDrawBind();
-  $('cup-reset').textContent = 'Start Fresh'; cupResetArmed = false;
+  $('cup-reset').textContent = T_('Start Fresh'); cupResetArmed = false;
   cupFit($('s-cup'));
 }
 /* A long name (South Africa, Home Nations) steps down in size until its longest word fits its box, never under the edge of a jersey. */
@@ -15235,7 +21077,7 @@ function cupFit(root) {
 }
 $('cup-back').addEventListener('click', goHome);
 $('cup-reset').addEventListener('click', () => {
-  if (!cupResetArmed) { cupResetArmed = true; confirmArm(); $('cup-reset').textContent = 'Tap Again to Start Fresh'; return; }
+  if (!cupResetArmed) { cupResetArmed = true; confirmArm(); $('cup-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;
   cupRetain(cup); cup = null; save(); goHome();
 });
@@ -15243,9 +21085,58 @@ $('cup-reset').addEventListener('click', () => {
 /* A finished cup in the Trophy Cabinet (renderCabinet, src/ui-menus.js). */
 function cupEntryHtml(e, i, tag) {
   const c = e.cup, s = cupRecordOf(c), w = cupWinner(c);
-  const award = w === c.user ? (c.id === 'tour' ? 'Series Won' : cupTitle(c)) : (c.id === 'tour' ? 'Series Won by ' : 'Won by ') + esc(c.teams[w].name);
-  return `<article class="season-entry"><p class="eyebrow">${tag}${i === 0 ? 'Most Recent' : 'Earlier Cup'}</p><h3>${esc(c.teams[c.user].name)} · ${esc(cupFinish(c))}</h3><p>${s.played ? seasonRecord(s) : 'No matches played'}</p><p>Points ${s.pointsFor} for / ${s.pointsAgainst} against · Tries ${s.triesFor} for / ${s.triesAgainst} against</p><p class="season-awards">${award}</p></article>`;
+  const award = w === c.user ? (c.id === 'tour' ? T_('Series Won') : cupTitle(c)) : c.id === 'tour' ? T_('Series Won by {0}', esc(sideName(c.teams[w]))) : T_('Won by {0}', esc(sideName(c.teams[w])));
+  return `<article class="season-entry"><p class="eyebrow">${tag}${i === 0 ? T_('Most Recent') : T_('Earlier Cup')}</p><h3>${esc(sideName(c.teams[c.user]))} · ${esc(T_(cupFinish(c)))}</h3><p>${s.played ? seasonRecord(s) : T_('No matches played')}</p><p>${T_('Points {0} for / {1} against', s.pointsFor, s.pointsAgainst)} · ${T_('Tries {0} for / {1} against', s.triesFor, s.triesAgainst)}</p><p class="season-awards">${award}</p></article>`;
 }
+/* ---------- the Language card ----------
+   Settings' Language button, which wears the language the game is in by its own name, opens a card of the five (src/lang.js). The one chosen is
+   kept and the page loads again in it, since some words are drawn only once as the game opens. The device's own language, chosen here, is kept as no
+   choice at all, so the game goes on following the device. Built as Make Farnham My Team? is (linkAsk, src/ui-menus.js): the rest inert, a
+   controller's ring kept, Escape and B as Back. */
+let langCard = null;                                         // the open card: { back, ring, inert }
+let langReload = () => { try { window.location.reload(); } catch (e) { /* no page: the tools */ } };
+const langButtons = () => [...$('lang-list').children, $('lang-back')];
+function langHome() { $('lang-now').textContent = (LANGS.find(l => l[0] === langCode) || LANGS[0])[1]; }   // from renderHome
+function langOpen() {
+  if (langCard) langClose();
+  const pad = lastDev === 'pad', act = document.activeElement || null, ring = pad && focusEl ? focusEl : null;
+  langCard = { back:ring || act, ring:!!ring, inert:[] };
+  const m = $('m-lang'), body = document.body;
+  $('lang-list').innerHTML = LANGS.map(([code, name]) => `<button class="btn" data-lang="${code}" lang="${code}" aria-pressed="${code === langCode}">${name}</button>`).join('');
+  if (pad && act && act.blur) act.blur();
+  if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; langCard.inert.push(el); }   // Turn Your Phone Sideways stays live
+  m.hidden = false;
+  confirmArm();                                              // the tap that opened it, read twice, chooses nothing
+  const at = DEFAULT_FOCUS['m-lang']();
+  if (pad) setFocus(at); else { setFocus(null); if (at && at.focus) at.focus(); }
+}
+function langClose() {
+  const g = langCard; if (!g) return;
+  langCard = null;
+  $('m-lang').hidden = true; setFocus(null);
+  for (const el of g.inert) el.inert = false;
+  if (g.ring) setFocus(g.back); else if (g.back && g.back.focus) g.back.focus();
+}
+function langChoose(code) {
+  if (!LANGS.some(l => l[0] === code)) return;
+  if (code === langDevice()) delete settings.lang; else settings.lang = code;
+  save(); langClose();
+  if (code !== langCode) langReload();
+}
+$('b-lang').addEventListener('click', langOpen);
+$('lang-back').addEventListener('click', langClose);
+$('lang-list').addEventListener('click', e => { const b = e.target && e.target.closest ? e.target.closest('[data-lang]') : null; if (b && langCard && !confirmSoon()) langChoose(b.dataset.lang); });
+$('m-lang').hidden = true;                                   // closed until asked for (the test harness's stand-in elements start open)
+DEFAULT_FOCUS['m-lang'] = () => langButtons().find(b => b.dataset && b.dataset.lang === langCode) || $('lang-back');
+window.addEventListener('keydown', e => {                  // while the card is open no key reaches the game: Escape is Back, the arrows go along the buttons
+  if (!langCard) return;
+  if (e.stopPropagation) e.stopPropagation();
+  const step = { ArrowLeft:-1, ArrowUp:-1, ArrowRight:1, ArrowDown:1 }[e.key];
+  if (e.key === 'Escape') langClose();
+  else if (step) { const l = langButtons(), b = l[clamp(l.indexOf(document.activeElement) + step, 0, l.length - 1)]; if (b && b.focus) b.focus(); if (focusEl) setFocus(b); }
+  else return;
+  if (e.preventDefault) e.preventDefault();
+}, true);
 /* =========================================================
    Import, the part with no screen: a pasted link and the pages it leads to in, a club, its league and other sides out.
    Shared by the game (src/import.js, which this file comes before in src/manifest.json) and the import service
@@ -15944,14 +21835,14 @@ async function importFetch(url, opts = {}) {
 const IMPORT_POOL = 'my';                        // My League: settings.pool's key for it, the team screen's Local list after Surrey
 const IMPORT_MAX_SIDES = 16;                      // league opponents saved
 const IMPORT_MSG = {
-  url:'Paste a link that starts with https.',
-  net:'Couldn’t open that page. Check the link.',
-  timeout:'That page took too long. Try again.',
-  empty:'No club or table on that page.',
-  full:'Delete a team to make room for this club.',
-  offline:'You’re offline. Connect and try again.',
-  busy:'Too many imports. Try again in a minute.',
-  service:'Import isn’t working. Try again later.',
+  url:K_('Paste a link that starts with https.'),
+  net:K_('Couldn’t open that page. Check the link.'),
+  timeout:K_('That page took too long. Try again.'),
+  empty:K_('No club or table on that page.'),
+  full:K_('Delete a team to make room for this club.'),
+  offline:K_('You’re offline. Connect and try again.'),
+  busy:K_('Too many imports. Try again in a minute.'),
+  service:K_('Import isn’t working. Try again later.'),
 };
 
 /* ---------- fetching: the app's own, or the web's through the import service ---------- */
@@ -16297,31 +22188,31 @@ function importOffer(make) {                                 // the offer answer
 function importRender() {
   const u = importUi, s = u.step, web = s === 'web', busy = s === 'busy', pre = s === 'preview', mine = s === 'mine';
   const c = pre && u.data.club, sides = pre ? importSides(u.data, u.level) : [], n = sides.length;
-  $('im-title').textContent = mine ? u.club.name : web ? 'Works in the Try Line App' : pre ? (c ? importShort(c.name) : 'My League') : 'Paste Your Link';
+  $('im-title').textContent = mine ? u.club.name : web ? T_('Works in the Try Line App') : pre ? (c ? importShort(c.name) : T_('My League')) : T_('Paste Your Link');
   $('im-mine').hidden = !mine; $('im-row').hidden = mine;
-  $('im-back').textContent = u.from === 'home' ? 'Back to Menu' : 'Back to Teams';
+  $('im-back').textContent = u.from === 'home' ? T_('Back to Menu') : T_('Back to Teams');
   $('im-line').hidden = !web;
   $('im-field').hidden = web || pre || mine;
   $('im-url').disabled = busy;
   $('im-paste').hidden = !importCanPaste(); $('im-paste').disabled = busy;
-  $('im-err').hidden = !u.err || pre || mine; $('im-err').textContent = u.err;
+  $('im-err').hidden = !u.err || pre || mine; $('im-err').textContent = T_(u.err);
   $('im-jersey').hidden = !c && !mine; $('im-jersey').innerHTML = c ? jersey(u.draft) : mine ? jersey(u.club) : '';
   $('im-league').hidden = !n;
-  $('im-league').innerHTML = n ? sides.slice(0, 12).map(t => jersey(t, 'mini')).join('') + `<span class="lbl">My League · ${n} Team${n === 1 ? '' : 's'}</span>` : '';
+  $('im-league').innerHTML = n ? sides.slice(0, 12).map(t => jersey(t, 'mini')).join('') + `<span class="lbl">${T_('My League')} · ${TN_(n, '{0} Team', '{0} Teams')}</span>` : '';
   $('im-cols').hidden = !(c && u.pick);
   const own = c ? importMine(u.data) : null;                // re-importing keeps your team as you made it (importSave): the level is only its league's, and the screen says so
   const lv = pre && (n || !own) ? importLevel(u.data, u.level) : null, li = lv ? TEAM_LEVELS.indexOf(lv) : 0;
   $('im-level').hidden = !lv;
-  $('im-level-lbl').textContent = own || !c ? 'League' : 'Level';
+  $('im-level-lbl').textContent = own || !c ? T_('League') : T_('Level');
   $('im-kept').hidden = !own;
-  $('im-kept').textContent = own ? `${own.name} stays as you made it.${n ? ' This sets its league.' : ''}` : '';
-  $('im-lv-name').textContent = lv ? `${lv.name} · ${starsWords(lv.stars)}` : '';
+  $('im-kept').textContent = own ? T_('{0} stays as you made it.', own.name) + (n ? ' ' + T_('This sets its league.') : '') : '';
+  $('im-lv-name').textContent = lv ? `${T_(lv.name)} · ${starsWords(lv.stars)}` : '';
   $('im-lv-stars').innerHTML = lv ? starsHtml(lv.stars, true) : '';
   $('im-lv-down').disabled = li <= 0; $('im-lv-up').disabled = li >= TEAM_LEVELS.length - 1;
   for (const [id, key] of [['im-kit', 'kit'], ['im-trim', 'trim']]) for (const b of $(id).querySelectorAll('.sw')) b.setAttribute('aria-pressed', String(!!u.draft && b.dataset.c === u.draft[key]));
   $('im-go').hidden = web || mine; $('im-go').disabled = busy;
-  $('im-go').textContent = busy ? 'Importing' : pre ? (c && !own ? 'Save Club' : 'Save League') : 'Import';   // re-importing your own club saves its league only (PR #14)
-  const alt = pre ? 'Change Link' : importLeague && !busy ? (u.armed ? 'Confirm Remove' : 'Remove League') : '';
+  $('im-go').textContent = busy ? T_('Importing') : pre ? (c && !own ? T_('Save Club') : T_('Save League')) : T_('Import');   // re-importing your own club saves its league only (PR #14)
+  const alt = pre ? T_('Change Link') : importLeague && !busy ? (u.armed ? T_('Confirm Remove') : T_('Remove League')) : '';
   $('im-alt').hidden = !alt; $('im-alt').textContent = alt; $('im-alt').classList.toggle('warn', !pre);
   $('im-row').classList.toggle('one', !alt);
 }
@@ -16533,7 +22424,7 @@ function kidsChase(p, inp, dt) {                           // the stick let go w
    opening it again does not skip it either. Touch, the keyboard (the figures, Backspace, Escape, and Tab inside the card:
    the rest of the page is inert while it is open) and a controller (the card is the nav layer, Back is Cancel) all reach it. Only a
    right answer calls onPass. */
-const KIDS_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const KIDS_WORDS = [K_('zero'), K_('one'), K_('two'), K_('three'), K_('four'), K_('five'), K_('six'), K_('seven'), K_('eight'), K_('nine'), K_('ten'), K_('eleven'), K_('twelve'), K_('thirteen'), K_('fourteen'), K_('fifteen'), K_('sixteen'), K_('seventeen'), K_('eighteen'), K_('nineteen')];
 const KIDS_GATE = { tries:2, rest:10000, restMax:60000 };   // wrong answers in a row before the keys rest; the first rest (ms), doubling to restMax
 const KIDS_ASKS = [];                                      // [a, b]: 13 to 19 times 6 to 9 with a three-figure answer, 102 to 171 (22 questions), past the times tables a child knows
 for (let a = 13; a <= 19; a++) for (let b = 6; b <= 9; b++) if (a*b >= 100) KIDS_ASKS.push([a, b]);
@@ -16545,11 +22436,11 @@ function kidsPick(n) {                                     // 0..n-1 from the br
 function kidsAsk() {
   const g = kidsGate, q = KIDS_ASKS[kidsPick(KIDS_ASKS.length)];
   g.a = q[0]; g.b = q[1]; g.answer = String(g.a*g.b); g.typed = '';
-  $('pg-q').textContent = 'What is ' + KIDS_WORDS[g.a] + ' times ' + KIDS_WORDS[g.b] + '?';
+  $('pg-q').textContent = T_('What is {0} times {1}?', T_(KIDS_WORDS[g.a]), T_(KIDS_WORDS[g.b]));
 }
 function kidsGateShow(wrong) {
   const el = $('pg-ans'), rest = !!kidsGateRest;
-  el.textContent = rest ? 'Wait' : kidsGate.typed || (wrong ? 'Try Again' : '');
+  el.textContent = rest ? T_('Wait##the keys are resting') : kidsGate.typed || (wrong ? T_('Try Again') : '');
   el.classList.toggle('wrong', rest || !!wrong);
   $('m-gate').classList.toggle('rest', rest);              // the keys dim and a bar runs down the answer box (styles.css)
   if (rest) el.style.setProperty('--pg-rest', Math.max(0, kidsGateRest.until - Date.now()) + 'ms');
@@ -16708,18 +22599,18 @@ window.addEventListener('keydown', e => {                  // while the card is 
      Grown-Ups panel. The grown-up check, then Are you 18 or over? and How Your Name Appears; Continue opens the grown-up's own mail app
      with the request written out (storeWallMail, src/store.js). The game sends nothing and keeps no name.
    ========================================================= */
-const STORE_NAMES = { champ:'Championship', career:'Career', create:'Create Team', hard:'Professional and International', import:'Add Your Team', legends:'Legends', teams:'All Teams' };
-const STORE_LINE = { full:'Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams', fan:'Full Game · Add Your Team · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
-const storeLineFull = () => STORE_LINE.full.split(' · ').map(x => (x.split(' ').length <= 2 ? x.split(' ').join('\u00a0') : x)).join(' · ');   // a short item kept on one line (All Teams, never All at a line's end)
+const STORE_NAMES = { champ:K_('Championship'), career:K_('Career'), create:K_('Create Team'), hard:K_('Professional and International'), import:K_('Add Your Team'), legends:K_('Legends'), teams:K_('All Teams') };
+const STORE_LINE = { full:K_('Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams'), fan:K_('Full Game · Add Your Team · Super Fan Badge') };   // the Full Game's in the store's own order (Career, Championship and International modes)
+const storeLineFull = () => T_(STORE_LINE.full).split(' · ').map(x => (x.split(' ').length <= 2 ? x.split(' ').join('\u00a0') : x)).join(' · ');   // a short item kept on one line (All Teams, never All at a line's end)
 const STORE_MSG = {
-  pending:'Waiting for a grown-up to approve it.',
-  failed:'The purchase did not go through.',
-  store:'Could not reach the store. Try again later.',
-  restored:'Purchases restored.',
-  none:'No purchases to restore.',
-  same:'Purchases are up to date.',
-  kids:'Minis level is back to the start.',
-  easy:'Difficulty is now Juniors.',
+  pending:K_('Waiting for a grown-up to approve it.'),
+  failed:K_('The purchase did not go through.'),
+  store:K_('Could not reach the store. Try again later.'),
+  restored:K_('Purchases restored.'),
+  none:K_('No purchases to restore.'),
+  same:K_('Purchases are up to date.'),
+  kids:K_('Minis level is back to the start.'),
+  easy:K_('Difficulty is now Juniors.'),
 };
 let storeUi = { mode:'grown', feature:null, then:null, busy:false, msg:'', token:0, back:null };
 
@@ -16746,7 +22637,7 @@ function storeRender() {
   const g = $('b-grown'), set = $('hp-settings');
   g.hidden = !live; set.classList.toggle('grown', live);    // Settings: Sound | Match Help | Grown-Ups in thirds
   const ready = live && kidsReady();                        // a dot on Grown-Ups when Move Up to Easy is waiting there (and on the Team and Settings tile: homeSetNote, src/ui-menus.js); touched only when it changes
-  if (g.classList.contains('note') !== ready) { g.classList.toggle('note', ready); g.setAttribute('aria-label', ready ? 'Grown-Ups, a suggestion waiting' : 'Grown-Ups'); }
+  if (g.classList.contains('note') !== ready) { g.classList.toggle('note', ready); g.setAttribute('aria-label', ready ? T_('Grown-Ups, a suggestion waiting') : T_('Grown-Ups')); }
   storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career'); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');
   const seg = [...document.querySelectorAll('.seg[data-key]')].find(g => g.dataset.key === 'diff');
   if (seg) for (const b of [...seg.children].slice(3)) storeMark(b, 'hard');
@@ -16758,7 +22649,7 @@ function storeRender() {
   const c = storeFanMine(), t = storeTeamOf(c), b = $('st-fan');   // a Super Fan of My Team's club: the badge over the name in My Team's box, and the box in the club's colours
   if (c && t) {
     const rosette = typeof lockerFanClubs === 'function' && lockerFanClubs().some(x => x.club === c);   // the Super Fan trophy, once it is held (src/locker.js)
-    b.innerHTML = storeShield(t, c) + '<span>Super Fan</span>' + (rosette ? `<span class="my-ros"><span class="cup-trophy" data-kind="fan" data-metal="${typeof trophyMetal === 'function' ? trophyMetal('fan') : 'gold'}" role="img" aria-label="Super Fan Trophy"></span></span>` : '');   // the rosette in a span of its own: a filter on the trophy itself would be masked away with it
+    b.innerHTML = storeShield(t, c) + '<span>' + T_('Super Fan') + '</span>' + (rosette ? `<span class="my-ros"><span class="cup-trophy" data-kind="fan" data-metal="${typeof trophyMetal === 'function' ? trophyMetal('fan') : 'gold'}" role="img" aria-label="${T_('Super Fan Trophy')}"></span></span>` : '');   // the rosette in a span of its own: a filter on the trophy itself would be masked away with it
     b.hidden = false;
   } else if (!b.hidden) { b.hidden = true; b.innerHTML = ''; }
   storeThemeHome(c && t ? t : null);
@@ -16878,29 +22769,29 @@ function storeCardFocus() {
 /* The Super Fan's line wraps only between its items on a narrow phone, never inside one (no lone Badge). */
 function storeOfferHtml(o, busy) {
   const price = storePrices[o.id] ? ' · ' + esc(storePrices[o.id]) : '', dis = busy ? ' disabled' : '';
-  if (o.kind === 'full') return `<button class="btn primary st-buy" data-buy="${o.id}"${dis}>Full Game${price}<small class="hsub">${storeLineFull()}</small></button>`;
+  if (o.kind === 'full') return `<button class="btn primary st-buy" data-buy="${o.id}"${dis}>${T_('Full Game')}${price}<small class="hsub">${storeLineFull()}</small></button>`;
   const c = o.club, t = storeTeamOf(c);
-  return `<div class="st-fanbuy"><button class="btn st-buy" data-buy="${o.id}"${dis}>${jersey(t)}<span class="st-nm">Super Fan · ${esc(c.name)}${price}<small class="hsub">${STORE_LINE.fan.split(' · ').map(x => x.split(' ').join('\u00a0')).join(' · ')}</small></span></button><p class="st-share">${esc(storeShareLine(c))}</p></div>`;
+  return `<div class="st-fanbuy"><button class="btn st-buy" data-buy="${o.id}"${dis}>${jersey(t)}<span class="st-nm">${T_('Super Fan')} · ${esc(c.name)}${price}<small class="hsub">${T_(STORE_LINE.fan).split(' · ').map(x => x.split(' ').join('\u00a0')).join(' · ')}</small></span></button><p class="st-share">${esc(storeShareLine(c))}</p></div>`;
 }
 function storeCardRender() {
   const u = storeUi, app = storeNative(), grown = u.mode === 'grown';
-  $('st-eyebrow').textContent = grown ? 'Grown-Ups' : 'Unlock';
-  $('st-title').textContent = grown ? (app ? 'Purchases' : 'Full Game') : STORE_NAMES[u.feature] || 'Full Game';
+  $('st-eyebrow').textContent = grown ? T_('Grown-Ups') : T_('Unlock');
+  $('st-title').textContent = grown ? (app ? T_('Purchases') : T_('Full Game')) : T_(STORE_NAMES[u.feature]) || T_('Full Game');
   const have = [];
   if (app && grown) {                      // the panel says what this device has
     const c = storeFanClub();
-    if (c) have.push(`<p class="st-own st-fanown">${jersey(storeTeamOf(c))}<span class="st-ownname">Super Fan · ${esc(c.name)}</span><button class="btn st-wall" data-wall="${esc(c.key)}">Join the Supporters' Wall</button></p>`);   // beside the club's name, as on the Locker's tile: a row of its own pushed the panel off a phone with the Kids buttons and a message up
-    else if (storeBought.includes(STORE_FULL)) have.push('<p class="st-own"><span>Full Game Unlocked</span></p>');
+    if (c) have.push(`<p class="st-own st-fanown">${jersey(storeTeamOf(c))}<span class="st-ownname">${T_('Super Fan')} · ${esc(c.name)}</span><button class="btn st-wall" data-wall="${esc(c.key)}">${T_("Join the Supporters' Wall")}</button></p>`);   // beside the club's name, as on the Locker's tile: a row of its own pushed the panel off a phone with the Kids buttons and a message up
+    else if (storeBought.includes(STORE_FULL)) have.push('<p class="st-own"><span>' + T_('Full Game Unlocked') + '</span></p>');
   }
   $('st-have').innerHTML = have.join(''); $('st-have').hidden = !have.length;
   for (const b of $('st-have').querySelectorAll('[data-wall]')) { b.disabled = u.busy; b.addEventListener('click', () => storeWallAsk(b.dataset.wall)); }
   const link = storeAppLink();
   $('st-offers').innerHTML = app ? storeOffers(grown ? null : u.feature).map(o => storeOfferHtml(o, u.busy)).join('')
-    : link ? `<button class="btn primary" id="st-app">Get the App${u.feature === 'import' ? '' : `<small class="hsub">${storeLineFull()}</small>`}</button>` : '';   // Add Your Team is the Super Fan's, not the Full Game's
+    : link ? `<button class="btn primary" id="st-app">${T_('Get the App')}${u.feature === 'import' ? '' : `<small class="hsub">${storeLineFull()}</small>`}</button>` : '';   // Add Your Team is the Super Fan's, not the Full Game's
   for (const b of $('st-offers').querySelectorAll('[data-buy]')) b.addEventListener('click', () => storeBuyAsk(b.dataset.buy));
   const ga = $('st-offers').querySelector ? $('st-offers').querySelector('#st-app') : null;
   if (ga) ga.addEventListener('click', () => storeLeave(link));
-  $('st-msg').textContent = u.msg; $('st-msg').hidden = !u.msg;
+  $('st-msg').textContent = T_(u.msg); $('st-msg').hidden = !u.msg;
   $('st-links').hidden = !grown;
   const kidsReset = grown && settings.kidsR > 0;            // Reset Kids Level: only once the Kids rating has moved (src/kids.js), for a sibling or a fresh start
   const kidsEasy = grown && kidsReady();                    // Move Up to Easy: once the child has outgrown Kids (KIDS_EASY, src/kids.js)
@@ -16908,8 +22799,8 @@ function storeCardRender() {
   $('st-easy').hidden = !kidsEasy; $('st-links').classList.toggle('four', kidsReset && kidsEasy);   // the two Kids buttons share their row in halves   // Privacy | Support, then Reset Kids Level across the row
   $('st-restore').hidden = !app; $('st-restore').disabled = u.busy;
   $('st-row').classList.toggle('one', !app);
-  $('st-back').textContent = !$('s-teams').hidden ? 'Back to Teams' : !$('s-join').hidden ? 'Back to Players' : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? 'Back to ' + ($('su-title').textContent || 'Setup')
-    : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? 'Back to Team' : 'Back to Menu';   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
+  $('st-back').textContent = !$('s-teams').hidden ? T_('Back to Teams') : !$('s-join').hidden ? T_('Back to Players') : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? T_('Back to {0}', $('su-title').textContent || T_('Setup'))
+    : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? T_('Back to Team') : T_('Back to Menu');   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
   const card = $('m-store').querySelector ? $('m-store').querySelector('.card') : null;
   if (card) { card.classList.toggle('solo', !$('st-offers').innerHTML); if (!$('m-store').hidden) careerFit(card); }   // nothing on offer: one column; a long title steps down to fit (careerFit, ui-career.js)
 }
@@ -17117,11 +23008,11 @@ function drillRun(p, dt, box, sprint, slide) {              // the human's own r
 }
 function drillTag(text, x, y) { M.tags.push({ text, x, y, t:0 }); while (M.tags.length > 2) M.tags.shift(); }   // a word on the pitch in a drill: the drills' own words, kept apart from the match's fixed list
 function drillTap() { const inp = inputOf(0), a = inp.aPressed; inp.aPressed = inp.bPressed = inp.cPressed = false; return a; }   // a training space reads its own presses
-const drillKey = act => (lastDev === 'pad' ? { a:'Bottom Button', b:'Right Button', c:'Shoulder', m:'Stick' }[act] : seatKey(0, act));   // what this player presses: the pad's own button once a pad is what they last used, else the keyboard's key
-function drillName(word, act) { return word + (lastDev === 'touch' ? '' : ' (' + drillKey(act) + ')'); }   // a button's name, with its key on a keyboard or a controller: the one namer for cards, live cues and Watch How
+const drillKey = act => (lastDev === 'pad' ? T_({ a:K_('Bottom Button'), b:K_('Right Button'), c:K_('Shoulder##controller button'), m:K_('Stick##joystick') }[act]) : seatKey(0, act));   // what this player presses: the pad's own button once a pad is what they last used, else the keyboard's key
+function drillName(word, act) { return T_(word) + (lastDev === 'touch' ? '' : ' (' + drillKey(act) + ')'); }   // a button's name, with its key on a keyboard or a controller: the one namer for cards, live cues and Watch How
 const drillIsKeys = () => lastDev === 'kb';
-const drillMove = () => (drillIsKeys() ? 'Press ' + drillKey('m') : 'Push the stick');   // moving, in the words of the device in hand
-const drillSide = what => (drillIsKeys() ? 'Press A or D ' + what : 'Push the stick ' + what);   // a left or right choice. what: 'for the tick', 'towards your team'
+const drillMove = (keys, stick) => (drillIsKeys() ? keys : stick);   // a line about moving, in the words of the device in hand: the keys' or the stick's
+const drillSide = drillMove;                               // a left or right choice, the same way
 function drillCue(objective, cue) {                        // the in-play line, written only when it changes (it is a polite live region)
   const key = objective + '|' + (cue || '');
   if (practice.cueKey === key) return;
@@ -17141,7 +23032,7 @@ function drillCue(objective, cue) {                        // the in-play line, 
    six metres (box): every throw leaves the thrower's hands within reach of a catcher standing close, so closer would catch the
    lot with no reactions at all. named: while the first three are named the line at the top of the screen is up, so they keep clear of it. */
 const DRILL_EGG = { throws:12, lives:3, reach:1.15, lo:0.35, hi:2.4, wind:[1.0, 0.55], gap:0.6, miss:1.3, box:[51, 24, 73, 46], at:[60, 35], from:[45, 35], cam:[55, 35], zoom:1.45,
-  first:['bounce', 'flat', 'high'], names:{ bounce:'Bounce Pass', flat:'Flat Pass', high:'High Ball' }, lines:{ bounce:'Catch it on any hop.', flat:'Run to meet it before it lands.', high:'Get under it. Watch the ball in.' },
+  first:['bounce', 'flat', 'high'], names:{ bounce:K_('Bounce Pass'), flat:K_('Flat Pass'), high:K_('High Ball') }, lines:{ bounce:K_('Catch it on any hop.'), flat:K_('Run to meet it before it lands.'), high:K_('Get under it. Watch the ball in.') },
   named:7, flatTop:1.8, meet:1.5, points:[1, 2], pop:[4.6, 7.0], hopOut:[2.2, 4.7], keep:[0.66, 0.8], turn:[0.45, 1.3], slow:0.72, stop:1.15, roll:3.5, still:0.4, stars:[8, 14, 20], bounce:0.9 };
 /* bounce: after the first three, a throw is a Bounce Pass this often, else a Flat Pass or a High Ball, the surprise. Never three the same in a row caps
    it: about two in three bounce (0.63 measured over many seeded throws). The gold ring is a help, not the game: the Kids level and Minis see it
@@ -17169,7 +23060,7 @@ function eggThrow(E) {
   b.state = 'loose'; b.carrier = null; b.f = null; b.last = 1; b.kickInfo = null;
   b.x = tw.x + tw.fx*0.6; b.y = tw.y + tw.fy*0.6; b.z = 1.6; b.tumble = 0;
   E.spin = (rnd() < 0.5 ? -1 : 1)*(kind === 'high' ? 5 : kind === 'flat' ? 2 : 8);   // end over end: see drawBall
-  if (E.n <= K.first.length) drillTag(K.names[kind], tw.x, tw.y);
+  if (E.n <= K.first.length) drillTag(T_(K.names[kind]), tw.x, tw.y);
   let tx, ty, T, zEnd;
   if (kind === 'flat') {                                   // a flat pass, chest high from the hands to you, to one side of you: see below for how it stays low
     tx = me.x + (rnd() - 0.5)*1.2*wild; ty = me.y + (rnd() - 0.5)*3.2*wild; zEnd = 1.3;
@@ -17206,7 +23097,7 @@ function eggMiss(E) {
   const b = M.ball;
   E.lives--; st('eggMiss');
   eggStage(E, 'missed');
-  drillTag('Missed', b.x, b.y); sfx('groan');
+  drillTag(T_('Missed'), b.x, b.y); sfx('groan');
 }
 function eggMeeting(E) {                                   // running at the ball as it arrives, rather than standing and waiting for it
   const b = M.ball, me = E.me, sp = hyp(me.vx, me.vy), d = hyp(b.x - me.x, b.y - me.y);
@@ -17218,7 +23109,7 @@ function eggFly(E, dt) {
     const met = eggMeeting(E);
     E.caught++; E.score += K.points[met ? 1 : 0]; if (met) E.met++; st('eggCatch'); if (met) st('eggMet');
     b.tumble = null; drillHold(me); eggStage(E, 'caught');
-    drillTag(met ? 'Met It' : 'Caught', me.x, me.y); sfx('catch'); buzz(20, 0);
+    drillTag(met ? T_('Met It') : T_('Caught'), me.x, me.y); sfx('catch'); buzz(20, 0);
     return;
   }
   if (E.kind === 'bounce') {
@@ -17234,7 +23125,7 @@ function eggPop(p, v, air, lo, hi) {
 }
 function eggEnd(E) {
   const stars = drillStarsOf(E.score, DRILL_EGG.stars);
-  practiceFinish(stars > 0, E.caught + (E.caught === 1 ? ' Catch' : ' Catches'), stars);
+  practiceFinish(stars > 0, TN_(E.caught, '{0} Catch', '{0} Catches'), stars);
 }
 const drillEgg = {
   setup(own, cpu) {
@@ -17261,9 +23152,9 @@ const drillEgg = {
   timeUp() { eggEnd(practice.egg); },
   labels() { return { a:null, b:null, c:false }; },
   hud() { const E = practice.egg; return { lives:[E.lives, DRILL_EGG.lives], num:String(E.score), icon:'ball' }; },
-  cue() { const E = practice.egg, K = DRILL_EGG; return E.stage === 'fly' && E.n <= K.first.length ? [K.names[E.kind], K.lines[E.kind]] : null; },   // the first three throws, named as they come
-  howTo() { return eggRingAll() ? 'The gold ring shows where the ball comes down. Run to meet it and catch it.' : 'Watch the ball in. Run to meet it and catch it.'; },
-  tip() { const E = practice.egg; return E.met*2 >= E.caught && E.caught ? 'Running to meet the ball scored double.' : 'Run to meet the ball. It scores double.'; },
+  cue() { const E = practice.egg, K = DRILL_EGG; return E.stage === 'fly' && E.n <= K.first.length ? [T_(K.names[E.kind]), T_(K.lines[E.kind])] : null; },   // the first three throws, named as they come
+  howTo() { return eggRingAll() ? T_('The gold ring shows where the ball comes down. Run to meet it and catch it.') : T_('Watch the ball in. Run to meet it and catch it.'); },
+  tip() { const E = practice.egg; return E.met*2 >= E.caught && E.caught ? T_('Running to meet the ball scored double.') : T_('Run to meet the ball. It scores double.'); },
   result() { return { skill:'handling' }; },
 };
 
@@ -17282,7 +23173,7 @@ const drillEgg = {
    were. cpuMin: the least a hold is scaled by. */
 const DRILL_CIRCLE = { n:6, r0:5, grow:1, rounds:5, out:1.6, acc:10, runF:[1.30, 1.05, 0.93, 0.915, 0.89], cpuPass:14, passG:[3.0, 1.45, 1.0, 0.8, 0.54],
   cpu:{ Perfect:[0.15, 0.25, 0.35, 0.45, 0.55], Early:[0.25, 0.2, 0.15, 0.1, 0.05], Late:[0.2, 0.18, 0.15, 0.12, 0.1] }, cpuMin:0.6,
-  fast:16, good:12, slow:8, ready:0.6, perfect:0.1, ok:0.25, fumble:1.1, late:0.5, growT:0.8, endT:1.1, at:[60, 35], zoom:1.35, stars:[1, 3, 5], beat:1.2, chestAt:0.9, rolling:0.8, follow:0.2, offLine:0.5, words:{ Perfect:'Chest', Good:'Good', Early:'Too High', Late:'Too Low' } };
+  fast:16, good:12, slow:8, ready:0.6, perfect:0.1, ok:0.25, fumble:1.1, late:0.5, growT:0.8, endT:1.1, at:[60, 35], zoom:1.35, stars:[1, 3, 5], beat:1.2, chestAt:0.9, rolling:0.8, follow:0.2, offLine:0.5, words:{ Perfect:K_('Chest##a pass to the chest'), Good:K_('Good##a pass'), Early:K_('Too High##a pass'), Late:K_('Too Low##a pass') } };
 const circleRadius = (role, round) => DRILL_CIRCLE.r0 + DRILL_CIRCLE.grow*(role === 'passer' ? DRILL_CIRCLE.rounds - round : round - 1);   // this round's ring: the Runner's small to large, the Passer's large to small
 const circleStartE = C => ((C.t - DRILL_CIRCLE.chestAt + DRILL_CIRCLE.beat/2 + 2*DRILL_CIRCLE.beat) % DRILL_CIRCLE.beat) - DRILL_CIRCLE.beat/2;   // the round's first pass: seconds off the gold, the ring closing over and over until you tap
 const circleAngle = i => -Math.PI/2 + i*2*Math.PI/DRILL_CIRCLE.n;
@@ -17370,7 +23261,7 @@ function circlePass(C, from, speed, rushed) {
 function circleGo(C) {                                     // the runner passes, then sets off: already moving off a pass to the chest
   const K = DRILL_CIRCLE, chest = Math.abs(circleStartE(C)) <= K.ok;
   if (C.role === 'runner') C.plan = circlePlan(C);           // the round's CPU passes, graded and timed now
-  if (chest) { C.chest++; st('circleChest'); drillTag('Chest', C.men[0].x, C.men[0].y); }
+  if (chest) { C.chest++; st('circleChest'); drillTag(T_('Chest##a pass to the chest'), C.men[0].x, C.men[0].y); }
   circlePass(C, 0, chest && C.role === 'passer' ? K.fast : K.good, false);
   C.stage = 'race'; C.t = 0; C.s = 0; C.v = chest && C.role === 'runner' ? maxSpeed(C.men[0])*K.rolling : 0;
   st('circleRounds');
@@ -17406,24 +23297,24 @@ function circleBall(C, dt, tap) {
     C.fly = null;
     if (f.to === 0) { C.ballHome = true; return; }
     C.hold = { i:f.to, t:0, fumble:f.rushed ? K.fumble : 0, tc:(f.rushed ? K.fumble : 0) + K.ready };
-    if (f.rushed) drillTag('Fumble', C.men[f.to].x, C.men[f.to].y);
+    if (f.rushed) drillTag(T_('Fumble'), C.men[f.to].x, C.men[f.to].y);
   }
   if (!C.hold) return;
   const H = C.hold, p = C.men[H.i];
   drillHold(p); H.t += dt;
   if (C.role === 'runner') {                               // the CPU's pass, graded at the round's start: the Passer's words and flights
     const q = C.plan[H.i];
-    if (H.t >= q.hold + H.fumble) { drillTag(K.words[q.grade], p.x, p.y); circlePass(C, H.i, circleSpeed(q.grade), q.grade === 'Early'); }
+    if (H.t >= q.hold + H.fumble) { drillTag(T_(K.words[q.grade]), p.x, p.y); circlePass(C, H.i, circleSpeed(q.grade), q.grade === 'Early'); }
     return;
   }
   if (tap && H.t >= H.fumble) {                            // your timed tap (not while he is still gathering a fumble): on the gold is Perfect and quickest; early is fumbled at the next man
     const e = H.t - H.tc, a = Math.abs(e);
     const grade = a <= K.perfect ? 'Perfect' : a <= K.ok ? 'Good' : e < 0 ? 'Early' : 'Late';
     st('circle' + grade); if (grade === 'Perfect') C.chest++;
-    drillTag(K.words[grade], p.x, p.y);
+    drillTag(T_(K.words[grade]), p.x, p.y);
     circlePass(C, H.i, circleSpeed(grade), grade === 'Early');
     if (grade === 'Perfect') buzz(15, 0);
-  } else if (H.t >= H.tc + K.late) { st('circleLate'); drillTag(K.words.Late, p.x, p.y); circlePass(C, H.i, K.good, false); }
+  } else if (H.t >= H.tc + K.late) { st('circleLate'); drillTag(T_(K.words.Late), p.x, p.y); circlePass(C, H.i, K.good, false); }
 }
 function circleSettle(C) {                                 // whoever is home first takes the round
   if (!C.home && !C.ballHome) return;
@@ -17433,18 +23324,18 @@ function circleSettle(C) {                                 // whoever is home fi
   else { const b = M.ball, s = circleSpot(0, C.R); b.state = 'loose'; b.x = s.x; b.y = s.y; b.z = 0.2; }
   if (won) {
     C.survived = C.round; st('circleWon');
-    say(C.role === 'runner' ? 'Home First' : 'Beat the Runner', 'small', 0); sfx('cheer');
+    say(C.role === 'runner' ? T_('Home First') : T_('Beat the Runner'), 'small', 0); sfx('cheer');
     if (C.round >= DRILL_CIRCLE.rounds) { C.stage = 'end'; C.t = 0; return; }
     C.stage = 'grow'; C.t = 0; C.from = C.men.map(p => ({ x:p.x, y:p.y }));
     C.round++;
   } else {
-    say(C.role === 'runner' ? 'The Ball Won' : 'The Runner Won', 'small', 1); sfx('groan');
+    say(C.role === 'runner' ? T_('The Ball Won') : T_('The Runner Won'), 'small', 1); sfx('groan');
     C.stage = 'end'; C.t = 0;
   }
 }
 function circleEnd(C) {
   const n = C.survived || 0, stars = drillStarsOf(n, DRILL_CIRCLE.stars);
-  practiceFinish(stars > 0, n === DRILL_CIRCLE.rounds ? 'All ' + n + ' Rounds' : n + (n === 1 ? ' Round' : ' Rounds'), stars);
+  practiceFinish(stars > 0, n === DRILL_CIRCLE.rounds ? T_('All {0} Rounds', n) : TN_(n, '{0} Round', '{0} Rounds'), stars);
 }
 const CIRCLE_CHEST = [0.62, 0.82];                         // the gold band on the catcher in the corner picture, as shares of their height
 function circleChestBox(W, H) { const h = Math.max(92, H*0.3); return { x:Math.max(10, W*0.015), y:Math.max(52, H*0.15), w:h*0.8, h }; }   // above the touch stick's resting place, clear of it at 844x390 and 667x375
@@ -17477,8 +23368,8 @@ const drillCircle = {
   timeUp() { circleEnd(practice.circle); },
   labels() {
     const C = practice.circle, start = C.stage === 'start';
-    if (C.role === 'runner') return { a:start ? 'Pass' : null, aOn:start, cueA:start, b:null, c:true, cOn:C.stage === 'race' && !C.home && (M.spr[0].p || M.spr[0].m >= DRILL_RUN.floor) && !M.spr[0].spent };
-    return { a:'Pass', aOn:start || !!C.hold, cueA:start, b:null, c:false };
+    if (C.role === 'runner') return { a:start ? K_('Pass') : null, aOn:start, cueA:start, b:null, c:true, cOn:C.stage === 'race' && !C.home && (M.spr[0].p || M.spr[0].m >= DRILL_RUN.floor) && !M.spr[0].spent };
+    return { a:K_('Pass'), aOn:start || !!C.hold, cueA:start, b:null, c:false };
   },
   hud() {
     const C = practice.circle, pips = [];
@@ -17496,12 +23387,12 @@ const drillCircle = {
     ctx.fillStyle = '#f6f3ea'; ctx.strokeStyle = '#3b2f22'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x + B.w*0.3, by, 8, 5, 0, 0, 7); ctx.fill(); ctx.stroke();
     ctx.restore();
   },
-  howTo() { return 'Runner: pass, then run round the outside and beat the ball home. Passer: tap ' + drillName('Pass', 'a') + ' as the white ring meets the gold.'; },
-  tip() { const C = practice.circle; return C.chest ? 'Passes to the chest are the easiest to catch.' : 'Time your pass to reach the chest.'; },
+  howTo() { return T_('Runner: pass, then run round the outside and beat the ball home. Passer: tap {0} as the white ring meets the gold.', drillName(K_('Pass'), 'a')); },
+  tip() { const C = practice.circle; return C.chest ? T_('Passes to the chest are the easiest to catch.') : T_('Time your pass to reach the chest.'); },
   cue() {
     const C = practice.circle;
     if (C.stage !== 'start' || C.round > 1) return null;
-    return C.role === 'runner' ? ['Runner', 'Tap ' + drillName('Pass', 'a') + ', then ' + (drillIsKeys() ? 'press the way you run. ' : 'push the stick the way you run. ') + drillName('Sprint', 'c') + ' goes faster.'] : ['Passer', 'Tap ' + drillName('Pass', 'a') + ' as the white ring meets the gold.'];
+    return C.role === 'runner' ? [T_('Runner'), drillIsKeys() ? T_('Tap {0}, then press the way you run. {1} goes faster.', drillName(K_('Pass'), 'a'), drillName(K_('Sprint'), 'c')) : T_('Tap {0}, then push the stick the way you run. {1} goes faster.', drillName(K_('Pass'), 'a'), drillName(K_('Sprint'), 'c'))] : [T_('Passer'), T_('Tap {0} as the white ring meets the gold.', drillName(K_('Pass'), 'a'))];
   },
   result() { const role = practice.role === 'passer' ? 'passer' : 'runner'; return { role, skill:role === 'runner' ? 'stamina' : 'handling' }; },
 };
@@ -17524,7 +23415,7 @@ function conesTime(Q) { return practice.elapsed + Q.pen; }
 function conesEnd(Q, finished) {
   const t = conesTime(Q), K = DRILL_CONES;
   const stars = !finished ? 0 : t <= K.times[0] ? 3 : t <= K.times[1] ? 2 : 1;
-  practiceFinish(stars > 0, finished ? t.toFixed(1) + ' Seconds' : 'Out of Time', stars);
+  practiceFinish(stars > 0, finished ? T_('{0} Seconds', t.toFixed(1)) : T_('Out of Time'), stars);
 }
 const drillCones = {
   setup(own) {
@@ -17544,10 +23435,10 @@ const drillCones = {
       if (Q.pass[i]) return;
       if ((Q.px - gx)*(me.x - gx) <= 0 && Q.px !== me.x) {
         const y = Q.py + (me.y - Q.py)*(gx - Q.px)/(me.x - Q.px);
-        if (Math.abs(y - gy) <= K.half) { Q.pass[i] = 1; st('conesGate'); sfx('tick'); if (Math.abs(y - gy) <= K.clean) { Q.clean++; drillTag('Clean', gx, gy); } return; }
+        if (Math.abs(y - gy) <= K.half) { Q.pass[i] = 1; st('conesGate'); sfx('tick'); if (Math.abs(y - gy) <= K.clean) { Q.clean++; drillTag(T_('Clean##a clean run through a gate'), gx, gy); } return; }
       }
       const back = i >= K.out;
-      if ((!back && me.x > gx + 1.5) || (back && Q.turned && me.x < gx - 1.5)) { Q.pass[i] = -1; Q.pen += K.miss; st('conesMiss'); drillTag('Missed', gx, gy); sfx('groan'); }   // ran past it
+      if ((!back && me.x > gx + 1.5) || (back && Q.turned && me.x < gx - 1.5)) { Q.pass[i] = -1; Q.pen += K.miss; st('conesMiss'); drillTag(T_('Missed'), gx, gy); sfx('groan'); }   // ran past it
     });
     for (let i = 0; i < Q.cones.length; i++) {             // a clipped cone
       const c = Q.cones[i];
@@ -17563,8 +23454,8 @@ const drillCones = {
   timeUp() { conesEnd(practice.cones, false); },
   labels() { const S = M.spr[0]; return { a:null, b:null, c:true, cOn:(!!S.p || S.m >= DRILL_RUN.floor) && !S.spent }; },
   hud() { const Q = practice.cones; return { pips:Q.pass.map(v => v > 0 ? 'got' : v < 0 ? 'miss' : 'todo'), num:conesTime(Q).toFixed(1), icon:'clock' }; },
-  howTo() { return 'Run through every gate, round the flag and back. Missed gates and cones add time.'; },
-  tip() { const Q = practice.cones; return Q.pen === 0 && Q.clean >= 5 ? 'Clean lines through the gates beat running wide.' : 'A clean line through each gate. Sprint on the straights.'; },
+  howTo() { return T_('Run through every gate, round the flag and back. Missed gates and cones add time.'); },
+  tip() { const Q = practice.cones; return Q.pen === 0 && Q.clean >= 5 ? T_('Clean lines through the gates beat running wide.') : T_('A clean line through each gate. Sprint on the straights.'); },
   result() { return { skill:'pace' }; },
 };
 
@@ -17577,17 +23468,17 @@ const drillCones = {
    bracket 0.4 s late with the stick pushed all the way still stops it inside the green, which is a quarter of his height. */
 const DRILL_TACKLE = { reps:5, jog:4.2, from:20, lane:[2.5, 5.5], at:[52, 35], setAt:6.5, inLine:1.0, still:4.5, side:6, run:3.2, zone:[1.0, 2.6], late:0.55, fill:0.55, power:0.6,
   aim:0.5, aim0:0.7, height:[0.28, 0.52], lunge:0.22, squeeze:1.3, tap:0.25, holdRate:1.4, show:2.0, box:[40, 23, 70, 47], cam:[60, 35], zoom:1.25, stars:[1, 2, 4], headT:1.5, headGap:0.3, headStick:0.5 };
-const TACKLE_PARTS = [['pos', 'Position'], ['head', 'Head'], ['height', 'Height'], ['time', 'Timing'], ['power', 'Power'], ['squeeze', 'Squeeze']];
+const TACKLE_PARTS = [['pos', K_('Position')], ['head', K_('Head')], ['height', K_('Height')], ['time', K_('Timing')], ['power', K_('Power')], ['squeeze', K_('Squeeze')]];
 const TACKLE_WHY = {                                        // what the verdict says under the word: the reason, in a few words
-  'Off Line':'Get in Their Path First', 'Not Set':'Short Steps, Feet Balanced',
-  'Wrong Side':'Put Your Head Behind Them', 'No Side':'Put Your Head Behind Them',
-  'Too High':'That Can Hurt. Aim for the Legs.', 'Too Low':'They Stepped Out. Aim at the Thighs.',
-  Early:'Let Go on the Gold', Late:'Let Go on the Gold', Weak:'Hold Longer for More Drive', Loose:'Wrap and Squeeze With Your Arms',
+  'Off Line':K_('Get in Their Path First'), 'Not Set':K_('Short Steps, Feet Balanced'),
+  'Wrong Side':K_('Put Your Head Behind Them'), 'No Side':K_('Put Your Head Behind Them'),
+  'Too High':K_('That Can Hurt. Aim for the Legs.'), 'Too Low':K_('They Stepped Out. Aim at the Thighs.'),
+  Early:K_('Let Go on the Gold'), Late:K_('Let Go on the Gold'), Weak:K_('Hold Longer for More Drive'), Loose:K_('Wrap and Squeeze With Your Arms'),
 };
 function tackleVerdict(T) {                                // the rep in a word and a reason: a high tackle is always named first
   const marks = TACKLE_PARTS.map(([k]) => T.marks[k]).filter(m => m && m.ok === false);
   const bad = marks.find(m => m.word === 'Too High') || marks[0];
-  return T.good ? { word:'Great Tackle', why:'' } : bad ? { word:bad.word, why:TACKLE_WHY[bad.word] || '' } : { word:'Try Again', why:'' };
+  return T.good ? { word:K_('Great Tackle'), why:'' } : bad ? { word:bad.word, why:TACKLE_WHY[bad.word] || '' } : { word:K_('Try Again'), why:'' };
 }
 function tackleRep(K) {                                    // the next runner, jogging down a lane a few metres off yours
   sduelDeal('rep' + (practice.tackle.rep + 1));             // a Skills Duel: the rep's runner is the other player's too (src/duel.js)
@@ -17602,10 +23493,10 @@ function tackleMark(T, part, ok, word) { T.marks[part] = { ok, word }; }
 function tackleJudge(T) {                                  // the commit: height, timing and power, the safety point first
   const K = DRILL_TACKLE;
   const h = T.h < K.height[0] ? 'low' : T.h > K.height[1] ? 'high' : 'ok';
-  tackleMark(T, 'height', h === 'ok', h === 'ok' ? 'Height' : h === 'high' ? 'Too High' : 'Too Low');
+  tackleMark(T, 'height', h === 'ok', h === 'ok' ? K_('Height') : h === 'high' ? K_('Too High') : K_('Too Low'));
   const tm = T.d > K.zone[1] ? 'early' : T.d < K.zone[0] ? 'late' : 'ok';
-  tackleMark(T, 'time', tm === 'ok', tm === 'ok' ? 'Timing' : tm === 'early' ? 'Early' : 'Late');
-  tackleMark(T, 'power', T.charge >= K.power, T.charge >= K.power ? 'Power' : 'Weak');
+  tackleMark(T, 'time', tm === 'ok', tm === 'ok' ? K_('Timing') : tm === 'early' ? K_('Early') : K_('Late'));
+  tackleMark(T, 'power', T.charge >= K.power, T.charge >= K.power ? K_('Power') : K_('Weak'));
   const head = T.marks.head && T.marks.head.ok === false;   // the head on the wrong side fails the rep too, whatever the rest did
   T.fail = h === 'high' ? 'high' : head ? 'head' : h === 'low' ? 'low' : tm !== 'ok' ? tm : T.charge < K.power ? 'weak' : null;
   if (h === 'high') st('tackleHigh');
@@ -17619,7 +23510,7 @@ function tackleShow(T, good) {
 }
 function tackleEnd(T) {
   const stars = drillStarsOf(T.made, DRILL_TACKLE.stars);
-  practiceFinish(stars > 0, T.made + (T.made === 1 ? ' Good Tackle' : ' Good Tackles'), stars);
+  practiceFinish(stars > 0, TN_(T.made, '{0} Good Tackle', '{0} Good Tackles'), stars);
 }
 const drillTackle = {
   setup(own, cpu) {
@@ -17639,7 +23530,7 @@ const drillTackle = {
       ru.x -= K.jog*dt; ru.vx = -K.jog; ru.fx = -1; ru.fy = 0; drillHold(ru);
       if (ru.x - me.x <= K.setAt) {
         const inLine = Math.abs(me.y - T.lane) <= K.inLine, set = sp <= K.still;
-        tackleMark(T, 'pos', inLine && set, !inLine ? 'Off Line' : !set ? 'Not Set' : 'Position');
+        tackleMark(T, 'pos', inLine && set, !inLine ? K_('Off Line') : !set ? K_('Not Set') : K_('Position'));
         if (inLine && set) { T.stage = 'head'; T.t = 0; T.d = K.side; T.armed = inp.world().mag < K.headStick; me.vx = me.vy = 0; drillFace(me, ru.x, ru.y); inp.aPressed = false; }
         else { T.stage = 'past'; T.t = 0; st('tackleOffLine'); }
       }
@@ -17649,11 +23540,11 @@ const drillTackle = {
       T.armed = T.armed || Math.abs(j.x) < K.headStick;     // a thumb still pushing from getting in their path is not a choice
       if (T.armed && T.pick == null && Math.abs(j.x) >= K.headStick) {
         T.pick = Math.sign(j.x); T.t = Math.max(T.t, K.headT - K.headGap);
-        tackleMark(T, 'head', T.pick === T.safe, T.pick === T.safe ? 'Head' : 'Wrong Side');
+        tackleMark(T, 'head', T.pick === T.safe, T.pick === T.safe ? K_('Head') : K_('Wrong Side'));
         if (T.pick === T.safe) sfx('tick'); else st('tackleWrongSide');
       }
       if (T.t >= K.headT) {
-        if (T.pick == null) { tackleMark(T, 'head', false, 'No Side'); st('tackleWrongSide'); }
+        if (T.pick == null) { tackleMark(T, 'head', false, K_('No Side')); st('tackleWrongSide'); }
         T.stage = 'side'; T.t = 0; inp.aPressed = false; T.wasDown = inp.aDown;
       }
     } else if (T.stage === 'past') {                       // he jogs on past you
@@ -17669,7 +23560,7 @@ const drillTackle = {
       T.wasDown = inp.aDown; inp.aPressed = false;
       T.d -= K.run*dt;
       if (released) { tackleJudge(T); T.stage = 'lunge'; T.t = 0; T.dc = T.d; sfx('whoosh'); }
-      else if (T.d <= K.late) { tackleMark(T, 'time', false, 'Late'); T.fail = 'late'; T.stage = 'lunge'; T.t = 0; T.dc = T.d; }
+      else if (T.d <= K.late) { tackleMark(T, 'time', false, K_('Late')); T.fail = 'late'; T.stage = 'lunge'; T.t = 0; T.dc = T.d; }
     } else if (T.stage === 'lunge') {
       T.d -= K.run*dt*(T.fail ? 1 : 0.4);
       if (T.t >= K.lunge) {
@@ -17680,8 +23571,8 @@ const drillTackle = {
       if (inp.aPressed) T.sq += K.tap;
       if (inp.aDown && T.wasDown) T.sq += K.holdRate*dt;
       T.wasDown = inp.aDown; inp.aPressed = false;
-      if (T.sq >= 1) { tackleMark(T, 'squeeze', true, 'Squeeze'); T.stage = 'down'; T.t = 0; sfx('hit'); buzz(45, 0); }
-      else if (T.t >= K.squeeze) { tackleMark(T, 'squeeze', false, 'Loose'); T.fail = 'loose'; T.stage = 'missed'; T.t = 0; sfx('whiff'); }
+      if (T.sq >= 1) { tackleMark(T, 'squeeze', true, K_('Squeeze')); T.stage = 'down'; T.t = 0; sfx('hit'); buzz(45, 0); }
+      else if (T.t >= K.squeeze) { tackleMark(T, 'squeeze', false, K_('Loose')); T.fail = 'loose'; T.stage = 'missed'; T.t = 0; sfx('whiff'); }
     } else if (T.stage === 'missed') {
       drillTap(); T.d -= K.run*dt*1.4;
       if (T.t >= 0.8) tackleShow(T, false);
@@ -17696,19 +23587,19 @@ const drillTackle = {
   timeUp() { tackleEnd(practice.tackle); },
   labels() {
     const T = practice.tackle, s = T.stage;
-    if (s === 'side') return { a:'Tackle', aOn:true, cueA:false, b:null, c:false };
-    if (s === 'squeeze') return { a:'Squeeze', aOn:true, cueA:true, b:null, c:false };
+    if (s === 'side') return { a:K_('Tackle'), aOn:true, cueA:false, b:null, c:false };
+    if (s === 'squeeze') return { a:K_('Squeeze'), aOn:true, cueA:true, b:null, c:false };
     return { a:null, b:null, c:false };
   },
   hud() { const T = practice.tackle, pips = []; for (let i = 0; i < DRILL_TACKLE.reps; i++) pips.push(i < T.results.length ? (T.results[i] ? 'got' : 'miss') : i === T.results.length ? 'now' : 'todo'); return { pips }; },
   cue() {
     const s = practice.tackle.stage;
-    return s === 'approach' ? ['Set', 'Get in their path on short steps.'] : s === 'head' ? ['Head Side', 'Put your head behind them: the tick.'] : s === 'side' ? ['Aim and Tackle', 'Aim at their thighs. Hold ' + drillName('Tackle', 'a') + ', let go on the gold.']
-      : s === 'squeeze' ? ['Squeeze', 'Tap or hold ' + drillName('Squeeze', 'a') + '.'] : null;
+    return s === 'approach' ? [T_('Set##feet balanced, ready to tackle'), T_('Get in their path on short steps.')] : s === 'head' ? [T_('Head Side'), T_('Put your head behind them: the tick.')] : s === 'side' ? [T_('Aim and Tackle'), T_('Aim at their thighs. Hold {0}, let go on the gold.', drillName(K_('Tackle'), 'a'))]
+      : s === 'squeeze' ? [T_('Squeeze'), T_('Tap or hold {0}.', drillName(K_('Squeeze'), 'a'))] : null;
   },
   drawScreen() { tackleDraw(practice.tackle); },
-  howTo() { return 'Get in their path on short steps. Head behind them, aim at their thighs, hold ' + drillName('Tackle', 'a') + ' and let go on the gold, then ' + drillName('Squeeze', 'a') + '.'; },
-  tip() { const T = practice.tackle; return T.made ? 'Head behind them, low and strong, arms round. That is a good tackle.' : 'Set your feet, head behind them, then aim low.'; },
+  howTo() { return T_('Get in their path on short steps. Head behind them, aim at their thighs, hold {0} and let go on the gold, then {1}.', drillName(K_('Tackle'), 'a'), drillName(K_('Squeeze'), 'a')); },
+  tip() { const T = practice.tackle; return T.made ? T_('Head behind them, low and strong, arms round. That is a good tackle.') : T_('Set your feet, head behind them, then aim low.'); },
   result() { return { skill:'power' }; },
 };
 function tackleBody(x, y0, k, kit, o) {                    // a side-on player: o.dir faces (+1 right), o.lean (radians), o.crouch (0..1), o.phase (the running stride), o.down (0..1 fallen)
@@ -17843,15 +23734,15 @@ function tackleChips(T) {                                  // the five elements,
     ctx.fillStyle = !m || m.ok == null ? 'rgba(16,27,20,.85)' : m.ok ? 'rgba(46,140,74,.95)' : 'rgba(186,64,44,.95)';
     rrect(x, top, w, 28, 5); ctx.fill();
     ctx.fillStyle = !m || m.ok == null ? 'rgba(241,238,228,.55)' : '#f1eee4';
-    ctx.fillText((m ? m.word : label).toUpperCase(), x + w/2, top + 14.5);
+    ctx.fillText(T_(m ? m.word : label).toUpperCase(), x + w/2, top + 14.5);
   });
   if (T.stage === 'show') {                                // the verdict under the chips: the rep, or the first thing to put right
     const v = tackleVerdict(T);
     ctx.font = `900 34px 'Big Shoulders Display', Impact, sans-serif`; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(8,14,10,.9)';
     ctx.fillStyle = T.good ? '#62d680' : '#ff8466';
-    const word = v.word.toUpperCase();
+    const word = T_(v.word).toUpperCase();
     ctx.strokeText(word, W/2, top + 62); ctx.fillText(word, W/2, top + 62);
-    if (v.why) { ctx.font = `800 19px 'Big Shoulders Display', Impact, sans-serif`; ctx.lineWidth = 4; ctx.fillStyle = '#f1eee4'; ctx.strokeText(v.why.toUpperCase(), W/2, top + 90); ctx.fillText(v.why.toUpperCase(), W/2, top + 90); }
+    if (v.why) { ctx.font = `800 19px 'Big Shoulders Display', Impact, sans-serif`; ctx.lineWidth = 4; ctx.fillStyle = '#f1eee4'; ctx.strokeText(T_(v.why).toUpperCase(), W/2, top + 90); ctx.fillText(T_(v.why).toUpperCase(), W/2, top + 90); }
   }
   ctx.restore();
 }
@@ -17878,13 +23769,13 @@ const drillKick = {
     K.i++;
     if (K.i < DRILL_KICKS.spots.length) { kickNext(K); return true; }
     const stars = drillStarsOf(K.made, DRILL_KICKS.stars);
-    practiceFinish(stars > 0, K.made + ' of ' + K.shots.length + ' Kicks', stars);
+    practiceFinish(stars > 0, T_('{0} of {1} Kicks', K.made, K.shots.length), stars);
     return true;
   },
-  timeUp() { const K = practice.kick, stars = drillStarsOf(K.made, DRILL_KICKS.stars); practiceFinish(stars > 0, K.made + ' of ' + DRILL_KICKS.spots.length + ' Kicks', stars); },
+  timeUp() { const K = practice.kick, stars = drillStarsOf(K.made, DRILL_KICKS.stars); practiceFinish(stars > 0, T_('{0} of {1} Kicks', K.made, DRILL_KICKS.spots.length), stars); },
   hud() { const K = practice.kick, pips = []; for (let i = 0; i < DRILL_KICKS.spots.length; i++) pips.push(i < K.shots.length ? (K.shots[i] ? 'got' : 'miss') : i === K.shots.length ? 'now' : 'todo'); return { pips }; },
-  howTo() { return 'Five kicks, each further out and windier. ' + (M && M.kids ? 'Hold ' : 'Aim the arrow with your run controls, hold ') + drillName('Kick', 'a') + ' and let go in the gold.'; },   // Kids sets the aim
-  tip() { return practice.kick.made >= 3 ? 'Aiming first and letting go in the gold did it.' : 'Aim first, then let go in the gold. No rush.'; },
+  howTo() { return M && M.kids ? T_('Five kicks, each further out and windier. Hold {0} and let go in the gold.', drillName(K_('Kick'), 'a')) : T_('Five kicks, each further out and windier. Aim the arrow with your run controls, hold {0} and let go in the gold.', drillName(K_('Kick'), 'a')); },   // Kids sets the aim
+  tip() { return practice.kick.made >= 3 ? T_('Aiming first and letting go in the gold did it.') : T_('Aim first, then let go in the gold. No rush.'); },
   result() { return { skill:'kicking' }; },
 };
 
@@ -17914,17 +23805,17 @@ const drillDrive = {
   onScrum(c) {                                             // a drill's scrum has its line at the mark (startScrum), so half a metre gained is always win0, never a steal
     const D = practice.drive, won = c.result === 'dom0' || (c.result === 'win0' && c.pos >= DRILL_DRIVE.gain);
     D.res.push(won); if (won) D.won++;
-    say(won ? 'Drive Won' : c.pos < 0 ? 'Pushed Back' : 'Held', won ? '' : 'small', won ? 0 : 1); sfx(won ? 'cheer' : 'groan');
+    say(won ? T_('Drive Won') : c.pos < 0 ? T_('Pushed Back') : T_('Held##a scrum that did not move'), won ? '' : 'small', won ? 0 : 1); sfx(won ? 'cheer' : 'groan');
     finishCut(() => {
       if (!practice) return;
       D.i++;
       if (D.i < DRILL_DRIVE.scrums) { M.phase = 'play'; driveNext(D); return; }
       const stars = drillStarsOf(D.won, DRILL_DRIVE.stars);
-      practiceFinish(stars > 0, D.won + (D.won === 1 ? ' Drive Won' : ' Drives Won'), stars);
+      practiceFinish(stars > 0, TN_(D.won, '{0} Drive Won', '{0} Drives Won'), stars);
     }, 0.8);
     return true;
   },
-  timeUp() { const D = practice.drive, stars = drillStarsOf(D.won, DRILL_DRIVE.stars); practiceFinish(stars > 0, D.won + (D.won === 1 ? ' Drive Won' : ' Drives Won'), stars); },
+  timeUp() { const D = practice.drive, stars = drillStarsOf(D.won, DRILL_DRIVE.stars); practiceFinish(stars > 0, TN_(D.won, '{0} Drive Won', '{0} Drives Won'), stars); },
   hud() { const D = practice.drive, pips = []; for (let i = 0; i < DRILL_DRIVE.scrums; i++) pips.push(i < D.res.length ? (D.res[i] ? 'got' : 'miss') : i === D.res.length ? 'now' : 'todo'); return { pips }; },
   drawScreen() {                                           // your shape, side on, beside a band: the green is low and strong
     const c = M.cut; if (!c || c.kind !== 'scrum' || c.shape == null || c.result) return;
@@ -17937,12 +23828,12 @@ const drillDrive = {
     { const low = c.shape < K.band[0], up = c.shape > K.band[1], kk = (Hb/1.8)*0.8, me = M.players.find(p => p.team === 0);   // high, in the green, too low
       if (!dvManAt(B.x + B.w*(good || low ? 0.4 : 0.56), y1, kk*(good || low ? 0.78 : 1), me, up ? 'crouch' : low ? 'tackle' : 'bind', up ? (c.shape > 0.8 ? 0 : 1) : low ? 2 : 1, 2)) tackleBody(B.x + B.w*0.56, y1, kk, M.kit[0], { dir:1, crouch:clamp(1.25*(1 - c.shape), 0, 1), lean:0.15 + 1.55*(1 - c.shape) }); }
     ctx.font = `800 15px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = good ? '#62d680' : '#ff8466';
-    ctx.fillText((good ? 'Strong' : c.shape > K.band[1] ? 'Get Low' : 'Too Low').toUpperCase(), B.x + B.w/2, B.y - 2);
+    ctx.fillText((good ? T_('Strong##body shape') : c.shape > K.band[1] ? T_('Get Low') : T_('Too Low##body shape')).toUpperCase(), B.x + B.w/2, B.y - 2);
     ctx.restore();
   },
-  cue() { const c = M.cut; return c && c.kind === 'scrum' && !c.result && !c.engaged ? ['Get Low', 'Stay in the green and tap ' + drillName('Push', 'a') + ' on Set.'] : c && c.kind === 'scrum' && !c.result ? ['Drive', 'Stay in the green and keep tapping ' + drillName('Push', 'a') + '.'] : null; },
-  howTo() { return 'Stay low in the green with ' + (drillIsKeys() ? 'W and S' : 'the stick') + '. Tap ' + drillName('Push', 'a') + ' on Set, then keep tapping.'; },
-  tip() { const R = practice.drive; return R.all && R.good/R.all >= 0.6 ? 'Low and strong: that is what moved them.' : 'Get low and strong, and stay in the green.'; },
+  cue() { const c = M.cut; return c && c.kind === 'scrum' && !c.result && !c.engaged ? [T_('Get Low'), T_('Stay in the green and tap {0} on Set.', drillName(K_('Push'), 'a'))] : c && c.kind === 'scrum' && !c.result ? [T_('Drive##push in a scrum'), T_('Stay in the green and keep tapping {0}.', drillName(K_('Push'), 'a'))] : null; },
+  howTo() { return drillIsKeys() ? T_('Stay low in the green with W and S. Tap {0} on Set, then keep tapping.', drillName(K_('Push'), 'a')) : T_('Stay low in the green with the stick. Tap {0} on Set, then keep tapping.', drillName(K_('Push'), 'a')); },
+  tip() { const R = practice.drive; return R.all && R.good/R.all >= 0.6 ? T_('Low and strong: that is what moved them.') : T_('Get low and strong, and stay in the green.'); },
   result() { return { skill:'power' }; },
 };
 
@@ -17954,10 +23845,10 @@ const drillDrive = {
    own clock (practice.limit). Stars by rounds won, as the Circle's: 1, 3 and all 5. Watch How plays round one, which is set up
    exactly as the one-round game it replaced was. */
 const DRILL_ROUNDS = { n:5, stars:[1, 3, 5], show:1.1, card:1.0, word:0.3 };   // word: how new a word on the pitch is (seconds) for the round's word to take its place
-const roundsLine = n => (n === DRILL_ROUNDS.n ? 'All ' + n + ' Rounds' : n + (n === 1 ? ' Round' : ' Rounds'));   // the result card's line, as the Circle's
+const roundsLine = n => (n === DRILL_ROUNDS.n ? T_('All {0} Rounds', n) : TN_(n, '{0} Round', '{0} Rounds'));   // the result card's line, as the Circle's
 const roundsNew = () => ({ round:1, won:0, lost:'', again:false, stage:'play', t:0, at:0 });
 function roundsHold(R, stage) { R.stage = stage; R.t = 0; R.at = practice.elapsed; practice.space = true; }
-function roundWord(word, p) { M.tags = M.tags.filter(t => t.t > DRILL_ROUNDS.word || dist(t, p) > 3); drillTag(word, p.x, p.y); }   // the round's word takes the place of one just put down where it ends (Got It, Big Hit, the match's Stopped), so there is one word to read, never two printed over each other
+function roundWord(word, p) { M.tags = M.tags.filter(t => t.t > DRILL_ROUNDS.word || dist(t, p) > 3); drillTag(T_(word), p.x, p.y); }   // the round's word takes the place of one just put down where it ends (Got It, Big Hit, the match's Stopped), so there is one word to read, never two printed over each other
 function roundWon(R, word, p) { if (R.stage !== 'play') return; R.won++; st('roundsWon'); roundWord(word, p); sfx('cheer'); roundsHold(R, 'show'); }
 function roundLost(R, word, p) { if (R.stage !== 'play') return; R.lost = word; roundWord(word, p); sfx('groan'); roundsHold(R, 'show'); }
 function roundAgain(R, word, p) { if (R.stage !== 'play') return; R.again = true; roundWord(word, p); roundsHold(R, 'show'); }   // neither side's doing (their dropped pass, say): the same round again
@@ -17990,22 +23881,22 @@ function roundsEnd(R) { const stars = drillStarsOf(R.won, DRILL_ROUNDS.stars); p
 function roundsPips(R) { const out = []; for (let i = 1; i <= DRILL_ROUNDS.n; i++) out.push(i <= R.won ? 'got' : i !== R.round ? 'todo' : R.lost ? 'miss' : 'now'); return out; }   // the Circle's pips: one a round
 const roundsHud = R => ({ pips:roundsPips(R), bar:1 - practice.elapsed/practice.limit });
 function roundsCue(R, label) {                             // the card between rounds, then nothing; round one keeps the game's own line, as before
-  if (R.stage === 'card') return ['Round ' + R.round, label];
-  if (R.stage === 'play' && R.round === 1) return [(practice.tagOnly && practice.tagObjective) || practice.objective, practiceInstructions(practice.id)];
+  if (R.stage === 'card') return [T_('Round {0}', R.round), T_(label)];
+  if (R.stage === 'play' && R.round === 1) return [T_((practice.tagOnly && practice.tagObjective) || practice.objective), practiceInstructions(practice.id)];
   return null;
 }
 
 const DRILL_WHIFF = { t:0.45, mul:0.55 };                  // a Tackle or Pull Tag pressed with nothing in reach in Defend: a stumble this long, at this share of speed
-function drillWhiff(q) { if (!q) return; q.stumble = DRILL_WHIFF.t; q.stumbleMul = DRILL_WHIFF.mul; st('drillWhiff'); drillTag('Too Far', q.x, q.y); sfx('whiff'); }
+function drillWhiff(q) { if (!q) return; q.stumble = DRILL_WHIFF.t; q.stumbleMul = DRILL_WHIFF.mul; st('drillWhiff'); drillTag(T_('Too Far'), q.x, q.y); sfx('whiff'); }
 const drillCanPull = q => { const b = M.ball, c = b.state === 'held' ? b.carrier : null; return !!(q && c && c.team !== q.team && onFeet(q) && dist(q, c) <= DRILL_TAG.pull.reach); };
 function drillTagPull(q) {                                 // the Kids level and the Minis: a press pulls the tag, in reach, and nobody goes to ground
   if (!drillCanPull(q)) { drillWhiff(q); return; }
-  sfx('tick'); buzz(20, 0); drillTag('Got It', q.x, q.y); st('drillPulled');
+  sfx('tick'); buzz(20, 0); drillTag(T_('Got It'), q.x, q.y); st('drillPulled');
   const k = drillKit(); if (k && k.onPull) k.onPull(q);
 }
 function drillTagCheck(c) {                                // the Kids level and the Minis, in place of the automatic tackle: nobody commits. In Create a Gap a defender still in it reaching the carrier ends the run with a tag
   const G = practice.gap;
-  if (practice.id === 'pass' && c.team === 0 && M.players.some(q => q.team === 1 && !G.drawn.has(q) && dist(q, c) < 1.5)) { st('drillTagged'); roundLost(G.R, 'Tagged', c); return true; }
+  if (practice.id === 'pass' && c.team === 0 && M.players.some(q => q.team === 1 && !G.drawn.has(q) && dist(q, c) < 1.5)) { st('drillTagged'); roundLost(G.R, K_('Tagged'), c); return true; }
   return false;
 }
 
@@ -18018,11 +23909,11 @@ function drillTagCheck(c) {                                // the Kids level and
    back to the beaten man: not by Sprint (contact.js sprintPick), as before, and not when their pass is caught far from your man or
    with him down (defendRepick). A dropped pass of theirs, or the ball loose, plays the round again. */
 const DRILL_DEFEND = { limit:18, rounds:[
-  { label:'The Chase', run:[49, 35], beaten:[56, 35], cover:[[36, 39]] },
-  { label:'Longer Start', run:[49, 33], beaten:[57, 33], cover:[[36, 40]] },
-  { label:'Support Runner', run:[49, 32], support:[53, 36], beaten:[57, 32], cover:[[36, 36]] },
-  { label:'Quicker Runner', run:[49, 32], support:[53, 36], beaten:[57, 32], cover:[[36, 36]], pace:2 },
-  { label:'Two Cover Defenders', run:[49, 33], support:[52, 40], beaten:[57, 33], cover:[[38, 25], [37, 42]], pace:2 },
+  { label:K_('The Chase'), run:[49, 35], beaten:[56, 35], cover:[[36, 39]] },
+  { label:K_('Longer Start'), run:[49, 33], beaten:[57, 33], cover:[[36, 40]] },
+  { label:K_('Support Runner'), run:[49, 32], support:[53, 36], beaten:[57, 32], cover:[[36, 36]] },
+  { label:K_('Quicker Runner'), run:[49, 32], support:[53, 36], beaten:[57, 32], cover:[[36, 36]], pace:2 },
+  { label:K_('Two Cover Defenders'), run:[49, 33], support:[52, 40], beaten:[57, 33], cover:[[38, 25], [37, 42]], pace:2 },
 ] };
 function defendRestage(n) {
   sduelDeal('round' + n);                                   // a Skills Duel: the round plays from the other player's draws too, a round played again included (src/duel.js)
@@ -18040,7 +23931,7 @@ const defendView = () => DEFEND_VIEW[practice.defend && DRILL_DEFEND.rounds[prac
 function defendRepick(t, c) {                              // setCarrier (match.js) moves the ring when their pass is caught with your man down or far off: to the nearest of yours on his feet, as in a match, but once you have switched never back to the beaten man. With nobody else free the ring stays where it is
   return nearestOf(M.players.filter(q => q.team === t && q.down <= 0 && !q.bind && !(practice.switched && q === practice.initialCtrl)), c.x, c.y);
 }
-const DEFEND_TIP = { 'Switch First':'Switch to the defender ahead of the ball first.', 'Time Up':'Get across early and close the gap.', Try:'Switch early, then run to where the carrier is going.' };
+const DEFEND_TIP = { 'Switch First':K_('Switch to the defender ahead of the ball first.'), 'Time Up':K_('Get across early and close the gap.'), Try:K_('Switch early, then run to where the carrier is going.') };
 const drillDefend = {
   setup(own, cpu) {
     practice.defend = { own, cpu, pace:M.nat[1].pace, R:roundsNew() };
@@ -18052,12 +23943,12 @@ const drillDefend = {
     if (roundsTick(R, dt, defendRestage)) return;
     if (ctrlOf(0) !== practice.initialCtrl) practice.switched = true;
     const b = M.ball, c = b.state === 'held' ? b.carrier : null;
-    if (c && c.team === 0 && practice.switched) { roundWon(R, 'Stopped', c); return; }   // their pass taken, or the ball won back
-    if (M.phase !== 'play' || b.state === 'loose' || b.state === 'dead' || (b.state === 'air' && b.f.kind !== 'pass') || (c && c.team === 0)) roundAgain(R, 'Go Again', b);
+    if (c && c.team === 0 && practice.switched) { roundWon(R, K_('Stopped'), c); return; }   // their pass taken, or the ball won back
+    if (M.phase !== 'play' || b.state === 'loose' || b.state === 'dead' || (b.state === 'air' && b.f.kind !== 'pass') || (c && c.team === 0)) roundAgain(R, K_('Go Again'), b);
   },
   stop(q, c) {                                             // a tackle or a pulled tag on whoever carries for them
     const R = practice.defend.R, won = practice.switched && q === ctrlOf(0);
-    if (won) roundWon(R, 'Stopped', c); else roundLost(R, 'Switch First', c);
+    if (won) roundWon(R, K_('Stopped'), c); else roundLost(R, K_('Switch First'), c);
   },
   onPull(q) { this.stop(q, q); },
   onTackle(c, q) {                                         // any made tackle on their carrier, the one that jolts the ball loose included
@@ -18065,12 +23956,12 @@ const drillDefend = {
     this.stop(q, c);
     return true;
   },
-  onTry(p) { roundLost(practice.defend.R, 'Try', p); },
-  timeUp() { const b = M.ball; roundLost(practice.defend.R, 'Time Up', b); },
-  labels() { return { a:practice.tagOnly ? 'Pull Tag' : 'Tackle', aOn:false, b:'Switch', bOn:false, c:true, cOn:false }; },   // only between rounds: every button where it will be, none lit
+  onTry(p) { roundLost(practice.defend.R, K_('Try'), p); },
+  timeUp() { const b = M.ball; roundLost(practice.defend.R, K_('Time Up'), b); },
+  labels() { return { a:practice.tagOnly ? K_('Pull Tag') : K_('Tackle'), aOn:false, b:K_('Switch'), bOn:false, c:true, cOn:false }; },   // only between rounds: every button where it will be, none lit
   hud() { return roundsHud(practice.defend.R); },
   cue() { const R = practice.defend.R; return roundsCue(R, DRILL_DEFEND.rounds[R.round - 1].label); },
-  tip() { const R = practice.defend.R; return R.won >= DRILL_ROUNDS.n ? 'Switch early and run to where the carrier is going.' : DEFEND_TIP[R.lost] || DEFEND_TIP.Try; },
+  tip() { const R = practice.defend.R; return R.won >= DRILL_ROUNDS.n ? T_('Switch early and run to where the carrier is going.') : T_(DEFEND_TIP[R.lost] || DEFEND_TIP.Try); },
   result() { return { skill:'pace' }; },
 };
 
@@ -18082,8 +23973,8 @@ const drillDefend = {
    a drawn pass wins the round. A man who has passed trails further back (trail) and is offered no pass again (gapSpent, in
    passing.js), so the next man out is always the pass. Round four's defenders come quicker and wait closer (hold); round five is 5 on 4, a touch quicker than the first three. */
 const DRILL_GAP = { draw:6.5, lane:6, depth:2.5, trail:5, ahead:11, x:83, hold:7.5, fixed:0.5, zoom:[1, 1, 0.85, 0.72], cam:3,   // zoom: the camera's, by men a side less one, so the whole line is on the screen. cam: metres nearer than the line's middle it looks, so play sits above the thumbs
-  rounds:[{ att:2, rush:0.9, limit:22, label:'2 on 1' }, { att:3, rush:0.9, limit:24, label:'3 on 2' }, { att:4, rush:0.9, limit:26, label:'4 on 3' },
-    { att:4, rush:1.15, pace:2, hold:7, limit:26, label:'4 on 3, Quicker' }, { att:5, rush:0.95, limit:30, label:'5 on 4' }] };
+  rounds:[{ att:2, rush:0.9, limit:22, label:K_('2 on 1') }, { att:3, rush:0.9, limit:24, label:K_('3 on 2') }, { att:4, rush:0.9, limit:26, label:K_('4 on 3') },
+    { att:4, rush:1.15, pace:2, hold:7, limit:26, label:K_('4 on 3, Quicker') }, { att:5, rush:0.95, limit:30, label:K_('5 on 4') }] };
 function gapRestage(n) {
   sduelDeal('round' + n);                                   // a Skills Duel: the round plays from the other player's draws too, a round played again included (src/duel.js)
   const G = practice.gap, K = DRILL_GAP, r = K.rounds[n - 1], y0 = 35 + (r.att - 1)*K.lane/2;   // the carrier nearest the camera, the line out up the screen
@@ -18118,7 +24009,7 @@ const gapZoom = () => (practice.gap ? DRILL_GAP.zoom[practice.gap.lanes.length -
 const gapAimY = () => 35 + (M.ball.y - 35)*0.5 + DRILL_GAP.cam;   // half way from the line's middle to the ball
 const gapSpent = q => !!(practice.gap && practice.gap.passed.has(q));   // passing.js: a man who has passed this round is offered no pass, so the next man out is the pass
 const gapMark = c => { const G = practice.gap, d = G && c ? G.marks[G.lanes.indexOf(c)] : null; return d && !G.drawn.has(d) ? d : null; };   // the defender still to draw: the carrier's own man (the ring on the grass)
-const GAP_TIP = { 'Too Early':'Run at your defender until the ring turns gold, then pass.', Held:'Pass before they reach you.', Tagged:'Pass before they reach you.', 'Ball Lost':'Run straight and pass to the next runner.', 'Pass First':'Pass to the spare runner before the line.', 'Time Up':'Keep running at your defender.' };
+const GAP_TIP = { 'Too Early':K_('Run at your defender until the ring turns gold, then pass.'), Held:K_('Pass before they reach you.'), Tagged:K_('Pass before they reach you.'), 'Ball Lost':K_('Run straight and pass to the next runner.'), 'Pass First':K_('Pass to the spare runner before the line.'), 'Time Up':K_('Keep running at your defender.') };
 const drillPass = {
   setup(own, cpu) {
     practice.gap = { own, cpu, pace:M.nat[1].pace, R:roundsNew(), lanes:[], marks:[], y:[], drawn:new Set(), passed:new Set(), passes:0, last:null, rush:1 };
@@ -18133,24 +24024,24 @@ const drillPass = {
       G.passes = M.stats.passes;
       const d = G.marks[G.lanes.indexOf(G.last)];
       G.passed.add(G.last);                                // the passer is out of the line: never the next pass (gapSpent)
-      if (d && !G.drawn.has(d) && dist(G.last, d) > DRILL_GAP.draw) { st('gapEarly'); roundLost(R, 'Too Early', G.last); return; }
+      if (d && !G.drawn.has(d) && dist(G.last, d) > DRILL_GAP.draw) { st('gapEarly'); roundLost(R, K_('Too Early'), G.last); return; }
       if (d && !G.drawn.has(d)) { G.drawn.add(d); d.tcd = 99; st('gapDrawn'); }   // he went for the passer: out of it, and no tackle left in him
     }
     if (c && c.team === 0) { if (c !== G.last) practice.completedPass = true; G.last = c; }
-    if ((M.stats.ko_catch || 0) > G.ko) { roundAgain(R, 'Go Again', b); return; }   // a pass dropped by the catcher: the match's own handling roll, which no button changes, so the round again
-    if (M.phase !== 'play' || (c && c.team === 1) || b.state === 'loose' || b.state === 'dead' || (b.state === 'air' && b.f.kind !== 'pass')) { st('gapLost'); roundLost(R, 'Ball Lost', b); }
+    if ((M.stats.ko_catch || 0) > G.ko) { roundAgain(R, K_('Go Again'), b); return; }   // a pass dropped by the catcher: the match's own handling roll, which no button changes, so the round again
+    if (M.phase !== 'play' || (c && c.team === 1) || b.state === 'loose' || b.state === 'dead' || (b.state === 'air' && b.f.kind !== 'pass')) { st('gapLost'); roundLost(R, K_('Ball Lost'), b); }
   },
   onTackle(c) {                                            // a made tackle on your carrier: held
     if (c.team !== 0) return false;
-    st('gapHeld'); roundLost(practice.gap.R, 'Held', c);
+    st('gapHeld'); roundLost(practice.gap.R, K_('Held'), c);
     return true;
   },
-  onTry(p) { const R = practice.gap.R; if (p.team === 0 && practice.completedPass) roundWon(R, 'Try', p); else roundLost(R, 'Pass First', p); },
-  timeUp() { roundLost(practice.gap.R, 'Time Up', M.ball); },
-  labels() { return { a:'Pass', aOn:false, b:kickLabel(0), bOn:false, c:true, cOn:false }; },   // only between rounds: every button where it will be, none lit
+  onTry(p) { const R = practice.gap.R; if (p.team === 0 && practice.completedPass) roundWon(R, K_('Try'), p); else roundLost(R, K_('Pass First'), p); },
+  timeUp() { roundLost(practice.gap.R, K_('Time Up'), M.ball); },
+  labels() { return { a:K_('Pass'), aOn:false, b:kickLabel(0), bOn:false, c:true, cOn:false }; },   // only between rounds: every button where it will be, none lit
   hud() { return roundsHud(practice.gap.R); },
   cue() { const R = practice.gap.R; return roundsCue(R, DRILL_GAP.rounds[R.round - 1].label); },
-  tip() { const R = practice.gap.R; return R.won >= DRILL_ROUNDS.n ? 'Draw your defender, then pass. That makes the gap.' : GAP_TIP[R.lost] || GAP_TIP['Too Early']; },
+  tip() { const R = practice.gap.R; return R.won >= DRILL_ROUNDS.n ? T_('Draw your defender, then pass. That makes the gap.') : T_(GAP_TIP[R.lost] || GAP_TIP['Too Early']); },
   result() { return { skill:'handling' }; },
 };
 
@@ -18178,7 +24069,7 @@ const DRILL_TAG = { reps:6, box:[44, 27, 76, 43], cam:[60, 35], zoom:1.3, show:1
   ramp:{ rep:[0, 0.5, 0.7, 0.8, 0.9, 1], diff:[0.4, 0.9, 1], lane:3,
     keep:{ trigger:6.5, track:5, read:0.3 },
     pull:{ pace:0.73, step:3.4, reach:1.6 } } };
-const TAG_WHY = { Pulled:'Change Direction as They Go', Bumped:'Tag Has No Contact. No Bumps.', Past:'Reach a Hip, Then Pull' };
+const TAG_WHY = { Pulled:K_('Change Direction as They Go'), Bumped:K_('Tag Has No Contact. No Bumps.'), Past:K_('Reach a Hip, Then Pull') };
 const tagMode = T => (T.rep % 2 ? 'keep' : 'pull');        // rep 1 keeps, rep 2 pulls, and so on
 /* 0 to 1: how far up the ramp this rep plays. The youngest here are the Kids level and Minis, as for Bouncy Egg's ring (eggRingAll), not
    practiceYoung: a Mini's age group bars the contact games, and leaves the level a game is played at to the Difficulty row. */
@@ -18209,13 +24100,13 @@ function tagRep(K) {
 function tagOver(T, won, word, why) {                      // the rep's verdict, a word on the pitch and a moment to read it
   T.stage = 'show'; T.t = 0; T.results.push(won); T.word = word; T.why = why || '';
   if (won) { T.won++; st('tagWon'); sfx('cheer'); if (tagMode(T) === 'keep') T.kept++; else T.pulled++; } else sfx('groan');
-  drillTag(word, T.me.x, T.me.y);
+  drillTag(T_(word), T.me.x, T.me.y);
 }
 function tagCanPull(T) {                                   // in reach of a hip: at the carrier's side or behind them, never in front, and not so close you bump
   const K = tagMode(T) === 'pull' && T.Q ? T.Q : DRILL_TAG.pull, me = T.me, c = T.them, dx = me.x - c.x, dy = me.y - c.y, d = hyp(dx, dy), sp = hyp(c.vx, c.vy) || 1;
   return d <= K.reach && d >= K.close && (c.vx*dx + c.vy*dy)/(sp*(d || 1)) < K.front;
 }
-function tagEnd(T) { const stars = drillStarsOf(T.won, DRILL_TAG.stars); practiceFinish(stars > 0, T.won + ' of ' + DRILL_TAG.reps, stars); }
+function tagEnd(T) { const stars = drillStarsOf(T.won, DRILL_TAG.stars); practiceFinish(stars > 0, T_('{0} of {1}', T.won, DRILL_TAG.reps), stars); }
 const drillChase = {
   setup(own, cpu) {
     const me = own[0], them = cpu[0], K = DRILL_TAG;
@@ -18253,8 +24144,8 @@ const drillChase = {
       } else { const m = gap || 1; steer(them, (me.x - them.x)/m*v*Q.chase, (me.y - them.y)/m*v*Q.chase, Q.acc, dt); }   // you got past: they can't catch you now
       them.x += them.vx*dt; them.y += them.vy*dt; drillFace(them, me.x, me.y);
       if (dist(me, them) <= Q.reach) T.grab += dt; else T.grab = 0;
-      if (T.grab >= Q.grab) { st('tagLost'); T.lost = 'me'; tagOver(T, false, 'Pulled', TAG_WHY.Pulled); return; }
-      if (me.x >= Q.line) { tagOver(T, true, 'Kept', ''); return; }
+      if (T.grab >= Q.grab) { st('tagLost'); T.lost = 'me'; tagOver(T, false, K_('Pulled'), TAG_WHY.Pulled); return; }
+      if (me.x >= Q.line) { tagOver(T, true, K_('Kept'), ''); return; }
     } else {
       const Q = T.Q;
       drillHold(them);
@@ -18265,24 +24156,24 @@ const drillChase = {
       them.x += them.vx*dt; them.y = clamp(them.y + them.vy*dt, K.box[1] + 1, K.box[3] - 1); drillFace(them, them.x + them.vx, them.y + them.vy);
       T.whiff = Math.max(0, T.whiff - dt);
       if (tap && !T.whiff) {
-        if (tagCanPull(T)) { st('tagPulled'); T.lost = 'them'; sfx('tick'); buzz(20, 0); tagOver(T, true, 'Got It', ''); return; }
+        if (tagCanPull(T)) { st('tagPulled'); T.lost = 'them'; sfx('tick'); buzz(20, 0); tagOver(T, true, K_('Got It'), ''); return; }
         T.whiff = Q.whiff; st('tagWhiff'); sfx('whiff');
       }
-      if (dist(me, them) < Q.close) { st('tagBump'); tagOver(T, false, 'No Contact', TAG_WHY.Bumped); return; }
-      if (them.x <= Q.line) { tagOver(T, false, 'Too Late', TAG_WHY.Past); return; }
+      if (dist(me, them) < Q.close) { st('tagBump'); tagOver(T, false, K_('No Contact'), TAG_WHY.Bumped); return; }
+      if (them.x <= Q.line) { tagOver(T, false, K_('Too Late'), TAG_WHY.Past); return; }
     }
-    if (T.t >= K.limit) tagOver(T, false, 'Too Slow', tagMode(T) === 'keep' ? '' : TAG_WHY.Past);
+    if (T.t >= K.limit) tagOver(T, false, K_('Too Slow'), tagMode(T) === 'keep' ? '' : TAG_WHY.Past);
   },
   timeUp() { tagEnd(practice.tag); },
-  labels() { const T = practice.tag; if (tagMode(T) !== 'pull' || T.stage !== 'play') return { a:null, b:null, c:false }; const on = tagCanPull(T); return { a:'Pull Tag', aOn:on, cueA:on, b:null, c:false }; },
+  labels() { const T = practice.tag; if (tagMode(T) !== 'pull' || T.stage !== 'play') return { a:null, b:null, c:false }; const on = tagCanPull(T); return { a:K_('Pull Tag'), aOn:on, cueA:on, b:null, c:false }; },
   hud() { const T = practice.tag, pips = []; for (let i = 0; i < DRILL_TAG.reps; i++) pips.push(i < T.results.length ? (T.results[i] ? 'got' : 'miss') : i === T.results.length ? 'now' : 'todo'); return { pips }; },
   cue() {
     const T = practice.tag;
-    if (T.stage === 'show') return T.why ? [T.word, T.why] : null;
-    return tagMode(T) === 'keep' ? ['Keep Your Tags', 'Run for the line. Change direction as they go for you.'] : ['Pull the Tag', 'Reach a hip and tap ' + drillName('Pull Tag', 'a') + '. No bumps.'];
+    if (T.stage === 'show') return T.why ? [T_(T.word), T_(T.why)] : null;
+    return tagMode(T) === 'keep' ? [T_('Keep Your Tags'), T_('Run for the line. Change direction as they go for you.')] : [T_('Pull the Tag'), T_('Reach a hip and tap {0}. No bumps.', drillName(K_('Pull Tag'), 'a'))];
   },
-  howTo() { return 'Keep your tags and pull theirs. No bumps.'; },
-  tip() { const T = practice.tag; return T.kept >= T.pulled ? 'A quick change of direction keeps your tags.' : 'Go for a hip and pull, with no bumps.'; },
+  howTo() { return T_('Keep your tags and pull theirs. No bumps.'); },
+  tip() { const T = practice.tag; return T.kept >= T.pulled ? T_('A quick change of direction keeps your tags.') : T_('Go for a hip and pull, with no bumps.'); },
   result() { return { skill:'pace' }; },
 };
 
@@ -18291,10 +24182,10 @@ const drillChase = {
    down: pick the safe landing, bottom then shoulder, not a hand out to break the fall. On the ground: your team arrives on
    one side, so push the stick that way and the ball goes back to them. Each part is timed. Stars by good reps. */
 const DRILL_BACK = { reps:5, from:6, close:2.4, gold:[1.0, 2.2], contact:0.7, land:1.7, place:1.6, grace:0.25, stickAt:0.5, show:2.0, stars:[1, 3, 5], clear:0.45 };   // clear: in the landing picture the tackler stands this many of the art's metres further off, so the head is beside the carrier and clear of the ball
-const BACK_PARTS = [['hands', 'Both Hands'], ['land', 'Landing'], ['place', 'Ball Back']];
+const BACK_PARTS = [['hands', K_('Both Hands')], ['land', K_('Landing')], ['place', K_('Ball Back')]];
 const BACK_WHY = {
-  'One Hand':'Two Hands Keep the Ball Safe', 'Hand Out':'A Hand Can Get Hurt. Bottom, Then Shoulder.', 'Slow Landing':'Bottom, Then Shoulder',
-  'Wrong Way':'Place It Towards Your Team', 'Too Slow':'Place It Towards Your Team',
+  'One Hand':K_('Two Hands Keep the Ball Safe'), 'Hand Out':K_('A Hand Can Get Hurt. Bottom, Then Shoulder.'), 'Slow Landing':K_('Bottom, Then Shoulder'),
+  'Wrong Way':K_('Place It Towards Your Team'), 'Too Slow':K_('Place It Towards Your Team'),
 };
 function backRep() {
   const T = practice.back;
@@ -18306,9 +24197,9 @@ function backRep() {
 function backMark(T, part, ok, word) { T.marks[part] = { ok, word }; }
 function backVerdict(T) {
   const bad = BACK_PARTS.map(([k]) => T.marks[k]).find(m => m && m.ok === false);
-  return T.good ? { word:'Ball Back', why:'' } : bad ? { word:bad.word, why:BACK_WHY[bad.word] || '' } : { word:'Try Again', why:'' };
+  return T.good ? { word:K_('Ball Back'), why:'' } : bad ? { word:bad.word, why:BACK_WHY[bad.word] || '' } : { word:K_('Try Again'), why:'' };
 }
-function backEnd(T) { const stars = drillStarsOf(T.made, DRILL_BACK.stars); practiceFinish(stars > 0, T.made + (T.made === 1 ? ' Ball Back' : ' Balls Back'), stars); }
+function backEnd(T) { const stars = drillStarsOf(T.made, DRILL_BACK.stars); practiceFinish(stars > 0, TN_(T.made, '{0} Ball Back', '{0} Balls Back'), stars); }
 const drillBack = {
   setup(own, cpu) {
     const me = own[0], them = cpu[0];
@@ -18327,11 +24218,11 @@ const drillBack = {
       if (tap && !T.tapped) {
         T.tapped = true;
         const ok = T.d <= K.gold[1] && T.d >= K.gold[0];
-        backMark(T, 'hands', ok, ok ? 'Both Hands' : 'One Hand');
+        backMark(T, 'hands', ok, ok ? K_('Both Hands') : K_('One Hand'));
         if (ok) sfx('tick');
       }
       if (T.d <= K.contact) {
-        if (!T.tapped) backMark(T, 'hands', false, 'One Hand');
+        if (!T.tapped) backMark(T, 'hands', false, K_('One Hand'));
         T.stage = 'land'; T.t = 0; T.armed = Math.abs(j.x) < K.stickAt; sfx('tackle'); buzz(25, 0);
       }
     } else if (T.stage === 'land') {                       // going down: the safe landing, or a hand out
@@ -18339,11 +24230,11 @@ const drillBack = {
       if (T.armed && T.t >= K.grace && T.pick == null && Math.abs(j.x) >= K.stickAt) {
         T.pick = Math.sign(j.x);
         const ok = T.pick === T.safe;
-        backMark(T, 'land', ok, ok ? 'Landing' : 'Hand Out');
+        backMark(T, 'land', ok, ok ? K_('Landing') : K_('Hand Out'));
         if (ok) sfx('tick');
       }
       if (T.pick != null || T.t >= K.land) {
-        if (T.pick == null) backMark(T, 'land', false, 'Slow Landing');
+        if (T.pick == null) backMark(T, 'land', false, K_('Slow Landing'));
         T.stage = 'place'; T.t = 0; T.armed = Math.abs(j.x) < K.stickAt; sfx('hit');
       }
     } else if (T.stage === 'place') {                      // on the ground: towards your team
@@ -18351,10 +24242,10 @@ const drillBack = {
       if (T.armed && T.t >= K.grace && T.placed == null && Math.abs(j.x) >= K.stickAt) {
         T.placed = Math.sign(j.x);
         const ok = T.placed === T.team;
-        backMark(T, 'place', ok, ok ? 'Ball Back' : 'Wrong Way');
+        backMark(T, 'place', ok, ok ? K_('Ball Back') : K_('Wrong Way'));
       }
       if (T.placed != null || T.t >= K.place) {
-        if (T.placed == null) backMark(T, 'place', false, 'Too Slow');
+        if (T.placed == null) backMark(T, 'place', false, K_('Too Slow'));
         T.good = BACK_PARTS.every(([k]) => T.marks[k] && T.marks[k].ok);
         T.results.push(T.good); if (T.good) { T.made++; st('backGood'); sfx('cheer'); } else sfx('groan');
         T.stage = 'show'; T.t = 0;
@@ -18364,15 +24255,15 @@ const drillBack = {
     }
   },
   timeUp() { backEnd(practice.back); },
-  labels() { const T = practice.back; if (T.stage !== 'run') return { a:null, b:null, c:false }; const K = DRILL_BACK, gold = T.d <= K.gold[1] && T.d >= K.gold[0]; return { a:'Both Hands', aOn:!T.tapped, cueA:gold && !T.tapped, b:null, c:false }; },
+  labels() { const T = practice.back; if (T.stage !== 'run') return { a:null, b:null, c:false }; const K = DRILL_BACK, gold = T.d <= K.gold[1] && T.d >= K.gold[0]; return { a:K_('Both Hands'), aOn:!T.tapped, cueA:gold && !T.tapped, b:null, c:false }; },
   hud() { const T = practice.back, pips = []; for (let i = 0; i < DRILL_BACK.reps; i++) pips.push(i < T.results.length ? (T.results[i] ? 'got' : 'miss') : i === T.results.length ? 'now' : 'todo'); return { pips }; },
   cue() {
     const s = practice.back.stage;
-    return s === 'run' ? ['Both Hands', 'Tap ' + drillName('Both Hands', 'a') + ' on the gold.'] : s === 'land' ? ['Landing', drillSide('for the tick') + ': bottom, then shoulder.'] : s === 'place' ? ['Ball Back', drillSide('towards your team') + '.'] : null;
+    return s === 'run' ? [T_('Both Hands'), T_('Tap {0} on the gold.', drillName(K_('Both Hands'), 'a'))] : s === 'land' ? [T_('Landing'), drillSide(T_('Press A or D for the tick: bottom, then shoulder.'), T_('Push the stick for the tick: bottom, then shoulder.'))] : s === 'place' ? [T_('Ball Back'), drillSide(T_('Press A or D towards your team.'), T_('Push the stick towards your team.'))] : null;
   },
   drawScreen() { backDraw(practice.back); },
-  howTo() { return 'Both hands on the ball, land safely, and put it back towards your team.'; },
-  tip() { const T = practice.back; return T.made ? 'Both hands, a safe landing, ball back to your team.' : 'Bottom, then shoulder. Never a hand out.'; },
+  howTo() { return T_('Both hands on the ball, land safely, and put it back towards your team.'); },
+  tip() { const T = practice.back; return T.made ? T_('Both hands, a safe landing, ball back to your team.') : T_('Bottom, then shoulder. Never a hand out.'); },
   result() { return { skill:'handling' }; },
 };
 function backDraw(T) {                                     // side on, as Tackling's close-up: you with the ball, the tackler arriving, then the ground
@@ -18405,14 +24296,14 @@ function backDraw(T) {                                     // side on, as Tackli
   const lx = W*0.5 - W*0.24, ly = H*0.42, rx2 = W*0.5 + W*0.24;
   if (s === 'land') {                                      // the two landings, either way round
     const at = side => (side < 0 ? lx : rx2);
-    label('Bottom, Then Shoulder', at(T.safe), ly, '#62d680', true);
-    label('Hand Out', at(-T.safe), ly, '#ff8466', false);
+    label(T_('Bottom, Then Shoulder'), at(T.safe), ly, '#62d680', true);
+    label(T_('Hand Out'), at(-T.safe), ly, '#ff8466', false);
   } else if (s === 'place' || (s === 'show' && T.marks.place)) {   // your team, arriving on one side
     const px = T.team < 0 ? tx - Hp*0.8 : tx + Hp*1.1;
     const face = T.team < 0 ? 2 : 6, f0 = Math.floor(M.rt*9) & 7;   // they run in
     if (!dvManAt(px + (T.team < 0 ? -Hp*0.3 : Hp*0.3), y0, k*0.92, T.mates[1], 'run', (f0 + 3) & 7, face)) tackleBody(px + (T.team < 0 ? -Hp*0.3 : Hp*0.3), y0, k*0.92, M.kit[0], { dir:-T.team, lean:0.5, crouch:0.5, phase:M.rt*8 });
     if (!dvManAt(px, y0, k, T.mates[0], 'run', f0, face)) tackleBody(px, y0, k, M.kit[0], { dir:-T.team, lean:0.5, crouch:0.5, phase:M.rt*8 + 1 });
-    if (s === 'place') label('Your Team', px, ly, '#f1eee4');
+    if (s === 'place') label(T_('Your Team'), px, ly, '#f1eee4');
     if ((s === 'show' || s === 'place') && T.placed != null) { const bx = tx + T.placed*(artReady() ? 1.28*k : Hp*0.45); cutBall(bx, y0 - 6, k*DV_BALL, 0); }   // at arm's length, on the grass, towards whichever side it went
   }
   ctx.restore();
@@ -18424,13 +24315,13 @@ function backDraw(T) {                                     // side on, as Tackli
     ctx.fillStyle = !m ? 'rgba(16,27,20,.85)' : m.ok ? 'rgba(46,140,74,.95)' : 'rgba(186,64,44,.95)';
     rrect(x, top, w, 28, 5); ctx.fill();
     ctx.fillStyle = !m ? 'rgba(241,238,228,.55)' : '#f1eee4';
-    ctx.fillText((m ? m.word : name).toUpperCase(), x + w/2, top + 14.5);
+    ctx.fillText(T_(m ? m.word : name).toUpperCase(), x + w/2, top + 14.5);
   });
   if (s === 'show') {
     const v = backVerdict(T);
     ctx.font = `900 34px 'Big Shoulders Display', Impact, sans-serif`; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(8,14,10,.9)'; ctx.fillStyle = T.good ? '#62d680' : '#ff8466';
-    ctx.strokeText(v.word.toUpperCase(), W/2, top + 62); ctx.fillText(v.word.toUpperCase(), W/2, top + 62);
-    if (v.why) { ctx.font = `800 19px 'Big Shoulders Display', Impact, sans-serif`; ctx.lineWidth = 4; ctx.fillStyle = '#f1eee4'; ctx.strokeText(v.why.toUpperCase(), W/2, top + 90); ctx.fillText(v.why.toUpperCase(), W/2, top + 90); }
+    ctx.strokeText(T_(v.word).toUpperCase(), W/2, top + 62); ctx.fillText(T_(v.word).toUpperCase(), W/2, top + 62);
+    if (v.why) { ctx.font = `800 19px 'Big Shoulders Display', Impact, sans-serif`; ctx.lineWidth = 4; ctx.fillStyle = '#f1eee4'; ctx.strokeText(T_(v.why).toUpperCase(), W/2, top + 90); ctx.fillText(T_(v.why).toUpperCase(), W/2, top + 90); }
   }
   ctx.restore();
 }
@@ -18494,18 +24385,18 @@ function drillStarsHtml(n) { let s = ''; for (let i = 0; i < 3; i++) s += `<i cl
    onDone hears the run's result with sduel: { stars, line, v } (sduelResult) added.
    ========================================================= */
 const PRACTICE_DRILLS = [                                   // tag and handling first; contact marks the games under Contact Games (U9 and Up), which the youngest never reach (practiceBarred), and adult the one an Adult's only
-  { id:'tag', name:'Tag Chase', objective:'Keep Your Tags, Pull Theirs', limit:70 },
-  { id:'egg', name:'Bouncy Egg', objective:'Catch the Ball', limit:75 },
-  { id:'circle', name:'Pass Around the Circle', objective:'Beat the Ball Home', limit:110, roles:true },
-  { id:'cones', name:'Cones', objective:'Beat the Clock', limit:45 },
-  { id:'pass', name:'Create a Gap', objective:'Draw Your Defender, Then Pass', cue:'Run at your defender. Pass when the ring turns gold.', limit:22 },   // the id from when it was Create a Two-on-One: saves, stars, the career and the Locker read it
-  { id:'kick', name:'Kicking', objective:'Five Goal Kicks', cue:'Aim the arrow with your run controls. Hold Kick and let go in the gold band.', limit:150, kids:true },
-  { id:'defend', name:'Defend a Breakaway', objective:'Get Across and Stop the Runner', tagObjective:'Get Across and Pull the Tag', tackles:true, cue:'Press Switch, run across and Tackle. Sprint closes the gap.', tagCue:'Press Switch, run across and Pull Tag. Sprint closes the gap.', limit:18 },
-  { id:'tackle', name:'Tackling', objective:'Set, Aim, Tackle, Squeeze', limit:90, contact:true },
-  { id:'scrum', name:'Driving', objective:'Win the Drive', limit:60, contact:true, kids:true, adult:true },   // adult: an Adult's only (practiceBarred)
-  { id:'back', name:'Ball Back', objective:'Hands, Landing, Ball Back', limit:60, contact:true },
+  { id:'tag', name:K_('Tag Chase'), objective:K_('Keep Your Tags, Pull Theirs'), limit:70 },
+  { id:'egg', name:K_('Bouncy Egg'), objective:K_('Catch the Ball'), limit:75 },
+  { id:'circle', name:K_('Pass Around the Circle'), objective:K_('Beat the Ball Home'), limit:110, roles:true },
+  { id:'cones', name:K_('Cones'), objective:K_('Beat the Clock'), limit:45 },
+  { id:'pass', name:K_('Create a Gap'), objective:K_('Draw Your Defender, Then Pass'), cue:K_('Run at your defender. Pass when the ring turns gold.'), limit:22 },   // the id from when it was Create a Two-on-One: saves, stars, the career and the Locker read it
+  { id:'kick', name:K_('Kicking'), objective:K_('Five Goal Kicks'), cue:K_('Aim the arrow with your run controls. Hold Kick and let go in the gold band.'), limit:150, kids:true },
+  { id:'defend', name:K_('Defend a Breakaway'), objective:K_('Get Across and Stop the Runner'), tagObjective:K_('Get Across and Pull the Tag'), tackles:true, cue:K_('Press Switch, run across and Tackle. Sprint closes the gap.'), tagCue:K_('Press Switch, run across and Pull Tag. Sprint closes the gap.'), limit:18 },
+  { id:'tackle', name:K_('Tackling'), objective:K_('Set, Aim, Tackle, Squeeze'), limit:90, contact:true },
+  { id:'scrum', name:K_('Driving'), objective:K_('Win the Drive'), limit:60, contact:true, kids:true, adult:true },   // adult: an Adult's only (practiceBarred)
+  { id:'back', name:K_('Ball Back'), objective:K_('Hands, Landing, Ball Back'), limit:60, contact:true },
 ];
-const PRACTICE_COACH = 'Learn Real Tackling With a Club Coach. Not One to Try at Home.';
+const PRACTICE_COACH = K_('Learn Real Tackling With a Club Coach. Not One to Try at Home.');
 /* The youngest: the Kids level, Minis picked on the team screen (Men | Women | Minis), or the profile's Mini age group whatever the level
    and the side (src/profile.js), in free play as much as on the career's own list. */
 const practiceYoung = () => kidsLevel() || settings.cat === 'minis' || profile.age === 'mini';
@@ -18531,8 +24422,8 @@ function practiceGroups() {                                // the picker as this
 }
 function practiceInstructions(id) {
   const name = drillName;
-  if (id === 'defend') return 'Press ' + name('Switch', 'b') + ', run across and ' + name(practiceYoung() ? 'Pull Tag' : 'Tackle', 'a') + '. ' + name('Sprint', 'c') + ' closes the gap.';
-  if (id === 'pass') return 'Run at your defender. ' + name('Pass', 'a') + ' when the ring turns gold.';
+  if (id === 'defend') return T_('Press {0}, run across and {1}. {2} closes the gap.', name(K_('Switch'), 'b'), name(practiceYoung() ? K_('Pull Tag') : K_('Tackle'), 'a'), name(K_('Sprint'), 'c'));
+  if (id === 'pass') return T_('Run at your defender. {0} when the ring turns gold.', name(K_('Pass'), 'a'));
   const kit = DRILL_KIT[id];
   return kit && kit.howTo ? kit.howTo() : '';
 }
@@ -18604,25 +24495,25 @@ function practiceStart(id, opts, noDemo) {                 // noDemo: Watch How 
   $('h-t0').hidden = $('h-t1').hidden = true;
   $('h-n0').textContent = M.nat[0].id; $('h-n1').textContent = M.nat[1].id;
   $('h-k0').style.setProperty('--k', showCol(0)); $('h-k1').style.setProperty('--k', showCol(1));
-  $('pr-objective').textContent = (tagOnly && drill.tagObjective) || drill.objective; $('pr-cue').textContent = practiceInstructions(id);
+  $('pr-objective').textContent = T_((tagOnly && drill.tagObjective) || drill.objective); $('pr-cue').textContent = practiceInstructions(id);
   $('practice-cue').hidden = true; $('drill-hud').hidden = true; drillHudKey = ''; lastHud = ''; lastBtn = ''; restStick();
   practice.ready = true; M.paused = true;
   $('pr-icon').innerHTML = drillIconSvg(id);
-  $('pr-result').textContent = drill.name; $('pr-feedback').textContent = practiceInstructions(id);
+  $('pr-result').textContent = T_(drill.name); $('pr-feedback').textContent = practiceInstructions(id);
   $('pr-stars').hidden = true; $('pr-tip').hidden = true; $('pr-coach').hidden = !(drill.contact || (drill.tackles && !tagOnly));
   $('pr-roles').hidden = !roles; $('pr-retry').hidden = roles;
   $('pr-watch').hidden = false; $('pr-go').classList.toggle('one', roles);
-  if (turn) $('pr-feedback').textContent = (drill.roles ? 'You Are the ' + (turn.role === 'passer' ? 'Passer' : 'Runner') + '. ' : '') + practiceInstructions(id);
-  $('pr-retry').textContent = 'Play'; $('pr-next').hidden = true;
+  if (turn) $('pr-feedback').textContent = (drill.roles ? (turn.role === 'passer' ? T_('You Are the Passer.') : T_('You Are the Runner.')) + ' ' : '') + practiceInstructions(id);
+  $('pr-retry').textContent = T_('Play##start the game'); $('pr-next').hidden = true;
   practiceLeaveLabel();
   $('m-practice').hidden = false; $('controls').hidden = true; $('b-pause').hidden = true;
   const first = roles ? $('pr-runner') : $('pr-retry');
   if (first.focus) first.focus();
   if (firstTime) demoStart();
 }
-const practiceBackText = () => (practice.sduel && practice.done ? 'Continue' : practice.opts ? (practice.opts.leaveLabel || 'Back to Career') : 'Back to Skill Games');   // the card's leave button and the pause card's; a duel's finished turn goes on to the next player
+const practiceBackText = () => (practice.sduel && practice.done ? T_('Continue') : practice.opts ? T_(practice.opts.leaveLabel || K_('Back to Career')) : T_('Back to Skill Games'));   // the card's leave button and the pause card's; a duel's finished turn goes on to the next player
 function practiceLeaveLabel() {                            // Back to Skill Games on its own row, or beside Next Game; a caller's drill goes Back to Career unless it names its own
-  $('pr-eyebrow').textContent = practice.sduel ? practice.sduel.eyebrow : practice.opts ? 'Training' : 'Skill Games';   // the place it came from: the home's Skill Games, or a caller's training (the career's Train); a duel's turn, whose turn and which game
+  $('pr-eyebrow').textContent = practice.sduel ? practice.sduel.eyebrow : practice.opts ? T_('Training') : T_('Skill Games');   // the place it came from: the home's Skill Games, or a caller's training (the career's Train); a duel's turn, whose turn and which game
   $('pr-select').textContent = practiceBackText(); practiceArmed = 0;
   $('pr-select').classList.toggle('primary', !!(practice.sduel && practice.done));   // a duel's Continue: the one way on, so the yellow one
   $('pr-row').classList.toggle('one', !!$('pr-next').hidden);
@@ -18643,12 +24534,12 @@ function practiceFinish(won, feedback, stars) {
   if (practice.sduel) practice.sduelRes = sduelResult(feedback, stars);   // a Skills Duel's turn: kept for the duel, and nothing for the Locker (src/duel.js)
   else lockerDrill(practice.id, stars);                    // three stars: Star Pupil (src/locker.js), saved when the drill is left
   if (practice.opts) practice.best = practiceBest(practice.best, practiceResult(practice));   // taken now, while the run (its role included) is as shown
-  $('pr-retry').textContent = 'Try Again'; $('pr-retry').hidden = !!practice.sduel; $('pr-roles').hidden = true;   // one go each in a duel
+  $('pr-retry').textContent = T_('Try Again'); $('pr-retry').hidden = !!practice.sduel; $('pr-roles').hidden = true;   // one go each in a duel
   $('pr-watch').hidden = true; $('pr-go').classList.add('one');
   $('pr-next').hidden = !!practice.opts;                   // a caller picks the next drill itself
   practiceLeaveLabel();
-  $('pr-result').textContent = won ? 'Well Played' : 'Have Another Go';
-  $('pr-stars').innerHTML = drillStarsHtml(stars); $('pr-stars').setAttribute('aria-label', stars + (stars === 1 ? ' Star' : ' Stars')); $('pr-stars').hidden = false;
+  $('pr-result').textContent = won ? T_('Well Played') : T_('Have Another Go');
+  $('pr-stars').innerHTML = drillStarsHtml(stars); $('pr-stars').setAttribute('aria-label', TN_(stars, '{0} Star', '{0} Stars')); $('pr-stars').hidden = false;
   $('pr-feedback').textContent = feedback;
   { const kit = DRILL_KIT[practice.id], tip = kit && kit.tip ? kit.tip() : ''; $('pr-tip').textContent = tip; $('pr-tip').hidden = !tip; }   // a short line on what worked
   $('m-practice').hidden = false; $('practice-cue').hidden = true; $('drill-hud').hidden = true;
@@ -18666,7 +24557,7 @@ function practiceTick(dt) {
   if (kit.cue && !practice.demo) { const c = kit.cue(); if (c) drillCue(c[0], c[1]); else drillCue('', ''); }
   if (practice.elapsed >= practice.limit) {
     if (kit.timeUp) kit.timeUp();
-    else practiceFinish(false, 'Try again: ' + practice.cue, 0);
+    else practiceFinish(false, T_('Try again: {0}', T_(practice.cue)), 0);
   }
   if (practice && !practice.done) drillHudSync();
 }
@@ -18691,7 +24582,7 @@ $('pr-select').addEventListener('click', () => practiceChoose());
 let practiceArmed = 0;
 function practiceLeaveArmed() {
   if (practiceArmed && !confirmSoon()) { practiceArmed = 0; return true; }
-  if (!practiceArmed) { practiceArmed = 1; confirmArm(); $('pr-select').textContent = (isDesk() ? 'Press Again to ' : 'Tap Again to ') + 'Leave'; }
+  if (!practiceArmed) { practiceArmed = 1; confirmArm(); $('pr-select').textContent = isDesk() ? T_('Press Again to Leave') : T_('Tap Again to Leave'); }
   return false;
 }
 /* =========================================================
@@ -18730,7 +24621,7 @@ function lockerSwatch(kind, it) {
   if (kind === 'ball') return `<svg class="lk-ball" viewBox="0 0 48 32" aria-hidden="true">${defs}<ellipse cx="24" cy="16" rx="21" ry="12.5" fill="${fill}" stroke="${it.line}" stroke-width="2"/><path d="M15 16h18M19 13.5v5M23 13.5v5M27 13.5v5" stroke="${it.line}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>`;
   return `<svg class="lk-boot" viewBox="0 0 48 32" aria-hidden="true">${defs}<path d="M5 6h15l2 9 15 3.5c5 1 7 3.5 7 6.5v2H5z" fill="${fill}" stroke="#a7b4a9" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 27h39" stroke="#a7b4a9" stroke-width="1.6"/><g fill="#08110b"><circle cx="10" cy="29.5" r="1.8"/><circle cx="17" cy="29.5" r="1.8"/><circle cx="31" cy="29.5" r="1.8"/><circle cx="39" cy="29.5" r="1.8"/></g></svg>`;
 }
-const lockerItemName = it => it.name + (it.kind === 'ball' ? ' Ball' : ' Boots');
+const lockerItemName = it => (it.kind === 'ball' ? T_('{0} Ball##its colour', T_(it.name)) : T_('{0} Boots##their colour', T_(it.name)));
 const LOCKER_LOCK = '<svg class="lk-lock" viewBox="0 0 14 18" aria-hidden="true"><path d="M3.6 8.2V5.4a3.4 3.4 0 0 1 6.8 0v2.8" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x=".5" y="7.6" width="13" height="10" rx="2" fill="currentColor"/></svg>';
 
 /* ---------- Super Fan trophies ----------
@@ -18749,18 +24640,18 @@ function lockerCup(t) {
 function lockerFanHtml(news) {
   const held = lockerFanClubs(); if (!held.length) return '';
   const own = typeof storeFanOwned === 'function' ? storeFanOwned() : [];
-  return `<div class="lk-fanrow${held.length > 1 ? ' many' : ''}">${held.map(({ club:c, team:t }) => `<div class="lk-fan${news && news.has('fan:' + c.key) ? ' new' : ''}" role="group" aria-label="Super Fan Trophy, ${esc(c.name)}">${lockerCup(t)}<span class="lk-fanname"><b>Super Fan</b><span>${esc(c.name)}</span></span>${own.includes(c) ? `<button class="btn lk-wall" data-wall="${esc(c.key)}">Join the Supporters' Wall</button>` : ''}</div>`).join('')}</div>`;
+  return `<div class="lk-fanrow${held.length > 1 ? ' many' : ''}">${held.map(({ club:c, team:t }) => `<div class="lk-fan${news && news.has('fan:' + c.key) ? ' new' : ''}" role="group" aria-label="${T_('Super Fan Trophy, {0}', esc(c.name))}">${lockerCup(t)}<span class="lk-fanname"><b>${T_('Super Fan')}</b><span>${esc(c.name)}</span></span>${own.includes(c) ? `<button class="btn lk-wall" data-wall="${esc(c.key)}">${T_("Join the Supporters' Wall")}</button>` : ''}</div>`).join('')}</div>`;
 }
 /* The Trophy Cabinet's Super Fan trophies (renderCabinet, src/ui-menus.js): first, each its own entry, never in the tally. */
 function lockerFanCabinet() {
-  return lockerFanClubs().map(({ club:c, team:t }) => `<article class="season-entry fan-entry"><p class="eyebrow"><span class="cup-kind" data-kind="fan" data-metal="${typeof trophyMetal === 'function' ? trophyMetal('fan') : 'gold'}" data-won>Super Fan</span></p><h3>${lockerCup(t)}<span>${esc(c.name)}</span></h3></article>`).join('');
+  return lockerFanClubs().map(({ club:c, team:t }) => `<article class="season-entry fan-entry"><p class="eyebrow"><span class="cup-kind" data-kind="fan" data-metal="${typeof trophyMetal === 'function' ? trophyMetal('fan') : 'gold'}" data-won>${T_('Super Fan')}</span></p><h3>${lockerCup(t)}<span>${esc(c.name)}</span></h3></article>`).join('');
 }
 
 /* ---------- the home button ---------- */
 function lockerHome() {                                      // from renderHome: a dot on Locker while a medal waits there unseen (and on the Team and Settings tile: homeSetNote, src/ui-menus.js)
   const b = $('b-locker'); if (!b || !b.classList) return;
   const fresh = lockerNew();
-  if (b.classList.contains('note') !== fresh) { b.classList.toggle('note', fresh); b.setAttribute('aria-label', fresh ? 'Locker, a new medal' : 'Locker'); }
+  if (b.classList.contains('note') !== fresh) { b.classList.toggle('note', fresh); b.setAttribute('aria-label', fresh ? T_('Locker, a new medal') : T_('Locker')); }
 }
 
 /* ---------- the Locker ---------- */
@@ -18773,15 +24664,15 @@ function lockerOpen(tab) {
 }
 function renderLocker(news) {
   const tiers = LOCKER_FEATS.map(f => lockerTier(f.id));
-  $('lk-tally').innerHTML = [1, 2, 3].map(t => `<span class="lk-tal" aria-label="${LOCKER_MEDALS[t - 1]} ${tiers.filter(x => x >= t).length}">${lockerPip(t, true)}${tiers.filter(x => x >= t).length}</span>`).join('');
+  $('lk-tally').innerHTML = [1, 2, 3].map(t => `<span class="lk-tal" aria-label="${T_(LOCKER_MEDALS[t - 1])} ${tiers.filter(x => x >= t).length}">${lockerPip(t, true)}${tiers.filter(x => x >= t).length}</span>`).join('');
   [...$('lk-tabs').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === lockerTab)));
   const body = $('lk-body');
   body.className = 'lk-body lk-t' + lockerTab;
   if (lockerTab === 0) {
     body.innerHTML = lockerFanHtml(news) + LOCKER_FEATS.map(f => {
       const t = lockerTier(f.id), next = lockerNext(f.id), n = lockerCount(f.id);
-      return `<div class="lk-feat${news && news.has(f.id) ? ' new' : ''}" role="group" aria-label="${f.name}, ${t ? LOCKER_MEDALS[t - 1] : 'no medal yet'}, ${n}${next ? ' of ' + next : ''}">
-      <span class="lk-ic">${lockerIcon(f.id)}</span><b class="lk-name">${f.name}</b><span class="lk-line">${f.line}</span>
+      return `<div class="lk-feat${news && news.has(f.id) ? ' new' : ''}" role="group" aria-label="${T_(f.name)}, ${t ? T_(LOCKER_MEDALS[t - 1]) : T_('no medal yet')}, ${next ? T_('{0} of {1}', n, next) : n}">
+      <span class="lk-ic">${lockerIcon(f.id)}</span><b class="lk-name">${T_(f.name)}</b><span class="lk-line">${T_(f.line)}</span>
       <span class="lk-pips">${[1, 2, 3].map(k => lockerPip(k, t >= k)).join('')}<span class="lk-n">${next ? n + '/' + next : n}</span></span></div>`;
     }).join('');
     for (const b of body.querySelectorAll('[data-wall]')) b.addEventListener('click', () => storeWallAsk(b.dataset.wall));   // the grown-up check first (src/ui-store.js)
@@ -18789,18 +24680,18 @@ function renderLocker(news) {
     const kind = lockerTab === 1 ? 'ball' : 'boots', list = kind === 'ball' ? LOCKER_BALLS : LOCKER_BOOTS;
     body.innerHTML = list.map(it => {
       const has = lockerHas(kind, it.id), on = locker[kind] === it.id, src = lockerSource(kind, it.id);
-      const why = !has && src ? `<span class="lk-why">${lockerPip(src.tier, true)}${src.feat.name}</span>` : '';
-      const label = it.name + (has ? '' : ', locked, ' + src.feat.name + ' ' + LOCKER_MEDALS[src.tier - 1]);
+      const why = !has && src ? `<span class="lk-why">${lockerPip(src.tier, true)}${T_(src.feat.name)}</span>` : '';
+      const label = T_(it.name) + (has ? '' : ', ' + T_('locked, {0} {1}##a feat, its medal', T_(src.feat.name), T_(LOCKER_MEDALS[src.tier - 1])));
       return `<button class="btn lk-item${has ? '' : ' lk-off'}" data-kind="${kind}" data-id="${it.id}" aria-pressed="${on}" aria-label="${label}"${has ? '' : ' disabled'}>
-        ${lockerSwatch(kind, it)}<span class="lk-iname">${it.name}</span>${why}</button>`;
+        ${lockerSwatch(kind, it)}<span class="lk-iname">${T_(it.name)}</span>${why}</button>`;
     }).join('');
     for (const b of body.querySelectorAll('.lk-item')) b.addEventListener('click', () => { if (lockerPick(b.dataset.kind, b.dataset.id)) { renderLocker(); const again = $('lk-body').querySelector(`[data-id="${b.dataset.id}"]`); if (again && again.focus) again.focus(); if (again && focusEl) setFocus(again); } });
   } else {
     const g = lockerGolds();                                 // the nth Gold, the nth side of each list (ten men's, five women's)
     const tile = (t, i) => i < g
-      ? `<div class="lk-leg" data-legend="1" role="group" aria-label="${esc(t.name)}, Overall ${overallOf(t)}">${jersey(t).replace(/<\/span>$/, `<span class="ovr">${overallOf(t)}</span></span>`)}<span class="lk-nat">${esc(t.nation)}</span><span class="lk-yrow"><b class="lk-yr">${t.year}</b>${ratedStars(t)}</span></div>`
-      : `<div class="lk-leg lk-off" role="group" aria-label="Locked, ${i + 1} Gold ${i ? 'Medals' : 'Medal'}"><span class="lk-padlock">${LOCKER_LOCK}</span><span class="lk-need">${lockerPip(3, true)}${i + 1}</span></div>`;
-    body.innerHTML = ['men', 'women'].map(cat => `<p class="lbl">${cat === 'men' ? 'Men' : 'Women'}</p><div class="lk-legrow">${lockerList(cat).map(tile).join('')}</div>`).join('');
+      ? `<div class="lk-leg" data-legend="1" role="group" aria-label="${esc(legendName(t))}, ${T_('Overall {0}', overallOf(t))}">${jersey(t).replace(/<\/span>$/, `<span class="ovr">${overallOf(t)}</span></span>`)}<span class="lk-nat">${esc(T_(t.nation))}</span><span class="lk-yrow"><b class="lk-yr">${t.year}</b>${ratedStars(t)}</span></div>`
+      : `<div class="lk-leg lk-off" role="group" aria-label="${TN_(i + 1, 'Locked, {0} Gold Medal', 'Locked, {0} Gold Medals')}"><span class="lk-padlock">${LOCKER_LOCK}</span><span class="lk-need">${lockerPip(3, true)}${i + 1}</span></div>`;
+    body.innerHTML = ['men', 'women'].map(cat => `<p class="lbl">${cat === 'men' ? T_('Men') : T_('Women')}</p><div class="lk-legrow">${lockerList(cat).map(tile).join('')}</div>`).join('');
     for (const el of body.querySelectorAll('[data-legend]')) storeMark(el, 'legends');   // won on any tier, played with the Full Game: the lock the team screen shows (src/ui-store.js)
   }
 }
@@ -18824,8 +24715,8 @@ function lockerCard(kind) {
   if (kind !== 'full' || !M.lkFrom) { show(false); el.innerHTML = ''; return; }
   const { medals, legends } = lockerNews(id => Math.max(lockerSeen(id), M.lkFrom[id] || 0));
   if (!medals.length) { show(false); el.innerHTML = ''; return; }
-  el.innerHTML = (M.two ? '<p class="lk-who"><i class="stag s0" aria-hidden="true">1</i>Player 1</p>' : '') + medals.map(m => `<p class="lk-won" aria-label="${m.feat.name}, ${LOCKER_MEDALS[m.tier - 1]}${m.item ? ', ' + lockerItemName(m.item) : ''}">${lockerDisc(m.tier)}<b>${m.feat.name}</b>${m.item ? `<span class="lk-got">${lockerSwatch(m.item.kind, m.item)}${lockerItemName(m.item)}</span>` : ''}</p>`).join('')
-    + (legends.length ? `<p class="lk-won lk-newleg"><b>New Legends</b>${legends.map(t => `<span class="lk-got">${jersey(t)}${esc(t.name)}</span>`).join('')}</p>` : '');
+  el.innerHTML = (M.two ? '<p class="lk-who"><i class="stag s0" aria-hidden="true">1</i>' + T_('Player 1') + '</p>' : '') + medals.map(m => `<p class="lk-won" aria-label="${T_(m.feat.name)}, ${T_(LOCKER_MEDALS[m.tier - 1])}${m.item ? ', ' + lockerItemName(m.item) : ''}">${lockerDisc(m.tier)}<b>${T_(m.feat.name)}</b>${m.item ? `<span class="lk-got">${lockerSwatch(m.item.kind, m.item)}${lockerItemName(m.item)}</span>` : ''}</p>`).join('')
+    + (legends.length ? `<p class="lk-won lk-newleg"><b>${T_('New Legends')}</b>${legends.map(t => `<span class="lk-got">${jersey(t)}${esc(legendName(t))}</span>`).join('')}</p>` : '');
   show(true);
   lockerMarkSeen(medals.map(m => m.feat.id));
 }
@@ -18896,7 +24787,7 @@ function demoRelease(D) { input.jx = input.jy = 0; D.tapT.a = D.tapT.b = D.tapT.
 function demoEnd(ok) {                                     // the pilot is done, or the drill ended itself: let go and hold the picture
   const D = practice.demo; if (!D || D.out) return;
   demoRelease(D);
-  D.out = { ok }; D.left = DEMO.linger; D.step(ok ? 'Now Play It' : 'Missed', ok ? 'That is how the game goes.' : 'Even good players miss. One more look.');
+  D.out = { ok }; D.left = DEMO.linger; D.step(ok ? T_('Now Play It') : T_('Missed'), ok ? T_('That is how the game goes.') : T_('Even good players miss. One more look.'));
   demoCaption(D); demoSync();
 }
 function demoAgain(D) {                                    // the rules said no (a dive is never certain): the same drill freshly built, and the pilot goes again until the cap
@@ -18963,13 +24854,13 @@ const demoMissed = () => !!M.stats.tier_broken;              // Defend: the dive
 const demoToward = (D, me, x, y, near) => { const dx = x - me.x, dy = y - me.y, m = hyp(dx, dy); if (m > (near || 0.15)) D.go(dx/m*Math.min(1, m/0.8), dy/m*Math.min(1, m/0.8)); };
 const DEMO_PILOT = {
   egg(D) {                                                 // the three throws, one of each, named as they come: it ends after the third, however that one went
-    const E = practice.egg, K = DRILL_EGG, me = E.me, b = M.ball, name = K.names[E.kind];
-    if (E.n >= K.first.length && E.stage !== 'fly' && E.stage !== 'wind') { D.step(name, E.stage === 'caught' ? 'Caught on the run. That is all three.' : 'That is all three.'); if (E.t >= 0.3) D.end(true); return; }
-    if (E.stage === 'caught') { D.step(name, 'Caught on the run. Moving to the ball scores double.'); return; }
-    if (E.stage === 'missed') { D.step(name, 'Missed. Even good players miss.'); return; }
-    if (E.stage !== 'fly') { { const left = K.first.length - E.n; D.step('Watch', left === 3 ? 'Watch the thrower. Three throws are coming.' : left === 2 ? 'Two more to come.' : 'One more to come.'); } return; }
+    const E = practice.egg, K = DRILL_EGG, me = E.me, b = M.ball, name = T_(K.names[E.kind]);
+    if (E.n >= K.first.length && E.stage !== 'fly' && E.stage !== 'wind') { D.step(name, E.stage === 'caught' ? T_('Caught on the run. That is all three.') : T_('That is all three.')); if (E.t >= 0.3) D.end(true); return; }
+    if (E.stage === 'caught') { D.step(name, T_('Caught on the run. Moving to the ball scores double.')); return; }
+    if (E.stage === 'missed') { D.step(name, T_('Missed. Even good players miss.')); return; }
+    if (E.stage !== 'fly') { { const left = K.first.length - E.n; D.step(T_('Watch##look at the thrower'), left === 3 ? T_('Watch the thrower. Three throws are coming.') : left === 2 ? T_('Two more to come.') : T_('One more to come.')); } return; }
     const at = demoEggSpot(E), far = hyp(at.x - me.x, at.y - me.y), v = maxSpeed(me);
-    D.step(name, E.kind === 'bounce' ? 'It hops at odd angles. Run to it and catch it on any hop.' : E.kind === 'flat' ? 'Run to meet it before it lands.' : 'Up high. Run under it and watch the ball in.');
+    D.step(name, E.kind === 'bounce' ? T_('It hops at odd angles. Run to it and catch it on any hop.') : E.kind === 'flat' ? T_('Run to meet it before it lands.') : T_('Up high. Run under it and watch the ball in.'));
     if (hyp(me.x - b.x, me.y - b.y) < 5) D.slow = true;
     if (E.kind === 'bounce' && E.hops.length < 2) {        // let it hop first, so the hops can be seen: stay just out of its reach
       const dx = me.x - b.x, dy = me.y - b.y, m = hyp(dx, dy) || 1, B = K.box;
@@ -18983,21 +24874,21 @@ const DEMO_PILOT = {
     const C = practice.circle;
     if (C.role === 'runner') {
       if (C.survived >= 1) {                               // the round is won: now the same round as the passer
-        D.step('Runner', 'Home first. Now the passer.');
+        D.step(T_('Runner'), T_('Home first. Now the passer.'));
         if (C.t >= 0.5) { C.round = 1; C.survived = 0; DRILL_KIT.circle.role('passer'); }
         return;
       }
-      if (C.stage === 'start') { D.slow = true; D.step('Runner', 'Tap ' + demoName('Pass', 'a') + ' on the gold: a pass to the chest.'); if (C.t >= DRILL_CIRCLE.chestAt) D.tap('a'); return; }
+      if (C.stage === 'start') { D.slow = true; D.step(T_('Runner'), T_('Tap {0} on the gold: a pass to the chest.', demoName(K_('Pass'), 'a'))); if (C.t >= DRILL_CIRCLE.chestAt) D.tap('a'); return; }
       if (C.stage !== 'race' || C.home) return;
       const at = circleRunAt(C.R, C.s);                    // the thumb goes round with the runner
       D.go(-Math.sin(at.a), Math.cos(at.a));
-      if (C.s > C.L*0.6) { D.hold('c'); D.step('Runner', 'Hold ' + demoName('Sprint', 'c') + ' to go faster.'); }
-      else D.step('Runner', demoMove() + ' to run round the outside.');
+      if (C.s > C.L*0.6) { D.hold('c'); D.step(T_('Runner'), T_('Hold {0} to go faster.', demoName(K_('Sprint'), 'c'))); }
+      else D.step(T_('Runner'), demoMove(T_('Press {0} to run round the outside.', drillKey('m')), T_('Push the stick to run round the outside.')));
       return;
     }
-    if (C.survived >= 1) { D.step('Passer', 'You beat the runner.'); D.end(true); return; }
-    if (C.stage === 'start') { D.slow = true; D.step('Passer', 'Tap ' + demoName('Pass', 'a') + ' on the gold to start.'); if (C.t >= DRILL_CIRCLE.chestAt) D.tap('a'); return; }
-    D.step('Passer', 'Tap ' + demoName('Pass', 'a') + ' as the rings meet: a pass to the chest.');
+    if (C.survived >= 1) { D.step(T_('Passer'), T_('You beat the runner.')); D.end(true); return; }
+    if (C.stage === 'start') { D.slow = true; D.step(T_('Passer'), T_('Tap {0} on the gold to start.', demoName(K_('Pass'), 'a'))); if (C.t >= DRILL_CIRCLE.chestAt) D.tap('a'); return; }
+    D.step(T_('Passer'), T_('Tap {0} as the rings meet: a pass to the chest.', demoName(K_('Pass'), 'a')));
     if (C.hold) { D.slow = true; if (C.hold.t + dt >= C.hold.tc) D.tap('a'); }
   },
   cones(D) {
@@ -19007,112 +24898,112 @@ const DEMO_PILOT = {
     if (i < route.length - 1 && hyp(route[i][0] - me.x, route[i][1] - me.y) < 1.2) i = D.i = i + 1;
     const dx = route[i][0] - me.x, dy = route[i][1] - me.y, m = hyp(dx, dy) || 1;
     D.go(dx/m, dy/m);
-    if (i > K.out + 1) { D.hold('c'); D.step('Sprint', 'Hold ' + demoName('Sprint', 'c') + ' on the straight home.'); }
-    else if (i >= K.out) D.step('The Flag', 'Run round the flag.');
-    else D.step('The Gates', demoMove() + ' for a clean line through every gate.');
+    if (i > K.out + 1) { D.hold('c'); D.step(T_('Sprint'), T_('Hold {0} on the straight home.', demoName(K_('Sprint'), 'c'))); }
+    else if (i >= K.out) D.step(T_('The Flag'), T_('Run round the flag.'));
+    else D.step(T_('The Gates'), demoMove(T_('Press {0} for a clean line through every gate.', drillKey('m')), T_('Push the stick for a clean line through every gate.')));
   },
   tackle(D, dt) {
     const T = practice.tackle, K = DRILL_TACKLE, me = T.me, aim = (K.height[0] + K.height[1])/2;
     const s = T.stage;
-    if (T.made) { D.step('Great Tackle', 'Set, head behind them, aim, let go on the gold, squeeze.'); if (s === 'show' && T.t >= 1) D.end(true); return; }
+    if (T.made) { D.step(T_('Great Tackle'), T_('Set, head behind them, aim, let go on the gold, squeeze.')); if (s === 'show' && T.t >= 1) D.end(true); return; }
     if (s === 'approach' || s === 'past') {
-      D.step('Set', demoMove() + ' to get in the runner’s path. Short steps, feet balanced.');
+      D.step(T_('Set##feet balanced, ready to tackle'), demoMove(T_('Press {0} to get in the runner’s path. Short steps, feet balanced.', drillKey('m')), T_('Push the stick to get in the runner’s path. Short steps, feet balanced.')));
       const dy = T.lane - me.y;
       if (Math.abs(dy) > 0.15) D.go(0, Math.max(-1, Math.min(1, dy*0.7)));
     } else if (s === 'head') {
       D.slow = true; D.mark('head');
-      D.step('Head Side', drillSide('for the tick') + ': your head goes behind them.');
+      D.step(T_('Head Side'), drillSide(T_('Press A or D for the tick: your head goes behind them.'), T_('Push the stick for the tick: your head goes behind them.')));
       if (T.t >= 0.35 && T.pick == null) D.go(T.safe, 0);
     } else if (s === 'side') {
       D.slow = true;
       const aimed = Math.abs(T.h - aim) <= 0.015;
       if (!aimed) D.go(0, T.h > aim ? 1 : -1);
       if (aimed || T.d < 3.4) D.n.pressed = true;
-      if (!D.n.pressed) D.step('Aim', (drillIsKeys() ? 'Press S' : 'Push the stick down') + ' to aim at the thighs.');
+      if (!D.n.pressed) D.step(T_('Aim'), drillIsKeys() ? T_('Press S to aim at the thighs.') : T_('Push the stick down to aim at the thighs.'));
       else {
-        D.step('Hold and Let Go on the Gold', 'Hold ' + demoName('Tackle', 'a') + '. Let go on the gold.');
+        D.step(T_('Hold and Let Go on the Gold'), T_('Hold {0}. Let go on the gold.', demoName(K_('Tackle'), 'a')));
         if (T.d - K.run*dt > (K.zone[0] + K.zone[1])/2) D.hold('a'); else D.mark('release');
       }
-    } else if (s === 'lunge') { D.slow = true; D.step('Hold and Let Go on the Gold', 'Let go. Now the tackle.'); }
+    } else if (s === 'lunge') { D.slow = true; D.step(T_('Hold and Let Go on the Gold'), T_('Let go. Now the tackle.')); }
     else if (s === 'squeeze') {
       D.slow = true; D.n.pressed = false; D.mark('squeeze');
-      D.step('Squeeze', 'Hold ' + demoName('Squeeze', 'a') + ' to bring them down.');
+      D.step(T_('Squeeze'), T_('Hold {0} to bring them down.', demoName(K_('Squeeze'), 'a')));
       if (T.t >= 0.08) D.hold('a');
-    } else { D.n.pressed = false; if (s === 'down') { D.slow = true; D.step('Squeeze', 'They are down.'); } }
+    } else { D.n.pressed = false; if (s === 'down') { D.slow = true; D.step(T_('Squeeze'), T_('They are down.')); } }
   },
   kick(D, dt) {
     const c = M.cut, g = c && c.kind === 'goal' ? c.g : null;
     if (!g || g.watch) return;
-    if (g.judged) { if (g.ok) { D.step('Over', 'Over the bar.'); D.end(true); } else D.step('Wide', 'Another one.'); D.n.steer = 0; return; }
-    if (c.t <= CUT_IN) { D.step('Aim', 'Line up the arrow with the posts.'); return; }
+    if (g.judged) { if (g.ok) { D.step(T_('Over##the kick went over the bar'), T_('Over the bar.')); D.end(true); } else D.step(T_('Wide##the kick missed to the side'), T_('Another one.')); D.n.steer = 0; return; }
+    if (c.t <= CUT_IN) { D.step(T_('Aim'), T_('Line up the arrow with the posts.')); return; }
     if (g.stage === 'aim') {
       const ideal = aimFor(g, g.ctr), steer = D.n.steer || 0, want = steer === 0 ? ideal + 0.07 : ideal, err = want - g.aim;   // a calm first kick needs no aim, so the thumb shows it anyway: out a little, and back on line
-      D.step('Aim', demoMove() + ' to steer the arrow to the posts.');
+      D.step(T_('Aim'), demoMove(T_('Press {0} to steer the arrow to the posts.', drillKey('m')), T_('Push the stick to steer the arrow to the posts.')));
       if (Math.abs(err) >= 0.004) { D.go(Math.sign(err)*Math.max(0.2, Math.min(1, Math.abs(err)/0.05)), 0); return; }
       D.n.steer = steer + 1;
       if (steer) { D.slow = true; D.hold('a'); }
     } else if (g.stage === 'power') {
       D.slow = true;
-      D.step('Kick', 'Hold ' + demoName('Kick', 'a') + '. Let go in the gold.');
+      D.step(T_('Kick'), T_('Hold {0}. Let go in the gold.', demoName(K_('Kick'), 'a')));
       if (g.pt + dt < g.ctr*g.fill) D.hold('a'); else D.mark('release');
-    } else D.step('Kick', 'Watch it fly.');
+    } else D.step(T_('Kick'), T_('Watch it fly.'));
   },
   scrum(D) {
     const R = practice.drive, c = M.cut;
     if (R.won) { D.end(true); return; }
     if (!c || c.kind !== 'scrum' || c.result) return;
     if (c.shape != null) { const B = DRILL_DRIVE.shape.band; if (c.shape > B[1] - 0.07) D.go(0, 1); else if (c.shape < B[0] + 0.05) D.go(0, -1); }   // the thumb keeps the body in the green
-    if (c.t < SCRUM_SET - 0.3) { D.step('Get Low', 'Get low into the green. Wait for Set.'); return; }
-    if (c.t < SCRUM_SET + 0.12 && !c.hit[0]) { D.slow = true; D.mark('set'); D.step('On Set', 'Tap ' + demoName('Push', 'a') + ' on Set.'); if (c.t >= SCRUM_SET - 0.02) D.tap('a'); return; }
-    D.step('Drive', 'Stay in the green and keep tapping ' + demoName('Push', 'a') + '.');
+    if (c.t < SCRUM_SET - 0.3) { D.step(T_('Get Low'), T_('Get low into the green. Wait for Set.')); return; }
+    if (c.t < SCRUM_SET + 0.12 && !c.hit[0]) { D.slow = true; D.mark('set'); D.step(T_('On Set'), T_('Tap {0} on Set.', demoName(K_('Push'), 'a'))); if (c.t >= SCRUM_SET - 0.02) D.tap('a'); return; }
+    D.step(T_('Drive##push in a scrum'), T_('Stay in the green and keep tapping {0}.', demoName(K_('Push'), 'a')));
     if (c.t >= (D.n.next || 0)) { D.tap('a'); D.n.next = c.t + 1/7; }
   },
   defend(D) {                                              // round one, the chase
-    const me = ctrlOf(0), b = M.ball, c = b.state === 'held' ? b.carrier : null, tagging = practice.tagOnly, press = tagging ? 'Pull Tag' : 'Tackle', R = practice.defend.R;
+    const me = ctrlOf(0), b = M.ball, c = b.state === 'held' ? b.carrier : null, tagging = practice.tagOnly, press = tagging ? K_('Pull Tag') : K_('Tackle'), R = practice.defend.R;
     if (R.won) { D.end(true); return; }
     if (R.stage !== 'play') return;
-    if (!practice.switched) { D.slow = true; D.step('Switch', 'Tap ' + demoName('Switch', 'b') + ' to pick the defender in front.'); if (D.wall - D.began >= 1.5) D.tap('b'); return; }
+    if (!practice.switched) { D.slow = true; D.step(T_('Switch'), T_('Tap {0} to pick the defender in front.', demoName(K_('Switch'), 'b'))); if (D.wall - D.began >= 1.5) D.tap('b'); return; }
     if (demoMissed()) { D.end(false); return; }
     if (!me || !c || c.team !== 1) return;
     demoToward(D, me, c.x + c.vx*0.25, c.y + c.vy*0.25, 0.05);   // to where the runner is going
     if (dist(me, c) < 6) D.slow = true;
-    if ((tagging ? drillCanPull(me) : canDive(me)) && dist(me, c) < 1.5) { D.mark('tackle'); D.step(press, 'Tap ' + demoName(press, 'a') + (tagging ? ' to pull the tag.' : ' once you are close.')); D.tap('a'); }
+    if ((tagging ? drillCanPull(me) : canDive(me)) && dist(me, c) < 1.5) { D.mark('tackle'); D.step(T_(press), tagging ? T_('Tap {0} to pull the tag.', demoName(press, 'a')) : T_('Tap {0} once you are close.', demoName(press, 'a'))); D.tap('a'); }
     else {
-      D.step('Run', tagging && dist(me, c) < 6 ? 'Get close, then tap ' + demoName('Pull Tag', 'a') + '.' : demoMove() + ' to the runner. Hold ' + demoName('Sprint', 'c') + ' to catch them.');
+      D.step(T_('Run##verb'), tagging && dist(me, c) < 6 ? T_('Get close, then tap {0}.', demoName(K_('Pull Tag'), 'a')) : drillIsKeys() ? T_('Press {0} to the runner. Hold {1} to catch them.', drillKey('m'), demoName(K_('Sprint'), 'c')) : T_('Push the stick to the runner. Hold {0} to catch them.', demoName(K_('Sprint'), 'c')));
       D.hold('c');
     }
   },
   tag(D) {                                                 // one Keep and one Pull
     const T = practice.tag, K = DRILL_TAG, me = T.me, them = T.them;
-    if (T.kept && T.pulled) { D.step('Now Play It', 'Keep your tags and pull theirs.'); if (T.stage === 'show' && T.t >= 0.6) D.end(true); return; }
-    if (T.stage !== 'play') { D.slow = true; D.step(T.word, T.why || 'Well done.'); return; }
+    if (T.kept && T.pulled) { D.step(T_('Now Play It'), T_('Keep your tags and pull theirs.')); if (T.stage === 'show' && T.t >= 0.6) D.end(true); return; }
+    if (T.stage !== 'play') { D.slow = true; D.step(T_(T.word), T_(T.why || K_('Well done.'))); return; }
     if (tagMode(T) === 'keep') {
       const ahead = them.x > me.x;
       if (T.lunge && !D.n.side) D.n.side = me.y >= K.cam[1] ? -1 : 1;   // towards the middle, where there is room
       if (!ahead) D.n.side = 0;
-      if (T.lunge || (D.n.side && T.rest > 0)) { D.slow = true; D.go(0.45, D.n.side*0.9); D.step('Keep', demoMove() + ' to change direction as they go for you.'); }
-      else if (ahead) { D.go(1, 0); D.step('Keep', 'Run at them. Wait for them to go.'); }
-      else { D.go(1, 0); D.step('Keep', 'They went past. Run for the line.'); }
+      if (T.lunge || (D.n.side && T.rest > 0)) { D.slow = true; D.go(0.45, D.n.side*0.9); D.step(T_('Keep##keep your tags'), demoMove(T_('Press {0} to change direction as they go for you.', drillKey('m')), T_('Push the stick to change direction as they go for you.'))); }
+      else if (ahead) { D.go(1, 0); D.step(T_('Keep##keep your tags'), T_('Run at them. Wait for them to go.')); }
+      else { D.go(1, 0); D.step(T_('Keep##keep your tags'), T_('They went past. Run for the line.')); }
       return;
     }
     const side = me.y >= them.y ? 1 : -1, tx = them.x + them.vx*0.35, ty = them.y + them.vy*0.35 + side*1.15, dx = tx - me.x, dy = ty - me.y, m = hyp(dx, dy) || 1;   // to a spot at their hip
     if (m > 0.2) D.go(dx/m*Math.min(1, m/0.8), dy/m*Math.min(1, m/0.8));
-    D.step('Pull', 'Go for a hip, not the front.');
+    D.step(T_('Pull##pull the tag'), T_('Go for a hip, not the front.'));
     if (dist(me, them) < 5) D.slow = true;
-    if (tagCanPull(T)) { D.mark('pull'); D.step('Pull', 'Tap ' + demoName('Pull Tag', 'a') + ' to take the tag.'); D.tap('a'); }
+    if (tagCanPull(T)) { D.mark('pull'); D.step(T_('Pull##pull the tag'), T_('Tap {0} to take the tag.', demoName(K_('Pull Tag'), 'a'))); D.tap('a'); }
   },
   back(D) {                                                // one good rep, each part named
     const T = practice.back, K = DRILL_BACK, s = T.stage;
-    if (T.made) { D.step('Ball Back', 'Both hands, a safe landing, ball back to your team.'); if (s === 'show' && T.t >= 1) D.end(true); return; }
+    if (T.made) { D.step(T_('Ball Back'), T_('Both hands, a safe landing, ball back to your team.')); if (s === 'show' && T.t >= 1) D.end(true); return; }
     if (s === 'run') {
-      D.step('Both Hands', 'Tap ' + demoName('Both Hands', 'a') + ' on the gold.');
+      D.step(T_('Both Hands'), T_('Tap {0} on the gold.', demoName(K_('Both Hands'), 'a')));
       if (T.d < K.gold[1] + 1) D.slow = true;
       if (!T.tapped && T.d <= (K.gold[0] + K.gold[1])/2) { D.mark('hands'); D.tap('a'); }
     } else if (s === 'land') {
-      D.slow = true; D.step('Landing', drillSide('for the tick') + ': bottom, then shoulder.');
+      D.slow = true; D.step(T_('Landing'), drillSide(T_('Press A or D for the tick: bottom, then shoulder.'), T_('Push the stick for the tick: bottom, then shoulder.')));
       if (T.t >= K.grace + 0.2) D.go(T.safe, 0);
     } else if (s === 'place') {
-      D.slow = true; D.step('Ball Back', drillSide('towards your team') + '.');
+      D.slow = true; D.step(T_('Ball Back'), drillSide(T_('Press A or D towards your team.'), T_('Push the stick towards your team.')));
       if (T.t >= K.grace + 0.3) D.go(T.team, 0);
     }
   },
@@ -19120,13 +25011,13 @@ const DEMO_PILOT = {
     const G = practice.gap, me = ctrlOf(0), b = M.ball, def = gapMark(me);
     if (G.R.won) { D.end(true); return; }
     if (G.R.stage !== 'play') return;
-    if (b.state !== 'held') { D.slow = true; D.go(1, 0); D.step('Pass', 'The ball goes to the runner with the dashed ring.'); return; }
+    if (b.state !== 'held') { D.slow = true; D.go(1, 0); D.step(T_('Pass'), T_('The ball goes to the runner with the dashed ring.')); return; }
     if (b.carrier !== me) return;
     D.go(1, 0);
-    if (!def) { D.step('Score', demoMove() + ' to run for the try line.'); D.hold('c'); return; }   // the free man: straight home
-    if (dist(me, def) > 5) { D.step('Draw', demoMove() + ' to run at your defender and draw them in.'); return; }
+    if (!def) { D.step(T_('Score##verb, score a try'), demoMove(T_('Press {0} to run for the try line.', drillKey('m')), T_('Push the stick to run for the try line.'))); D.hold('c'); return; }   // the free man: straight home
+    if (dist(me, def) > 5) { D.step(T_('Draw##verb, draw a defender in'), demoMove(T_('Press {0} to run at your defender and draw them in.', drillKey('m')), T_('Push the stick to run at your defender and draw them in.'))); return; }
     D.slow = true; D.mark('pass');
-    D.step('Pass', 'Tap ' + demoName('Pass', 'a') + ' when the ring turns gold.');
+    D.step(T_('Pass'), T_('Tap {0} when the ring turns gold.', demoName(K_('Pass'), 'a')));
     D.tap('a');
   },
 };
@@ -19153,7 +25044,7 @@ const DEMO_PILOT = {
    - Kept apart: a duel's turn is a caller's drill (practiceStart's opts.duel), so it writes no stars, no Locker, no drillSeen, no career and
      nothing of My Team. The one thing saved is settings.sduel, the last two names and the length, as Start Duel is pressed.
    ========================================================= */
-const SDUEL = { lens:[3, 5], nameMax:12, names:['Player 1', 'Player 2'] };
+const SDUEL = { lens:[3, 5], nameMax:12, names:[K_('Player 1'), K_('Player 2')] };
 let sduel = null;                                           // the duel under way: { names, len, games:[{ id, role, seed, first, res:[a, b], win }], g, turn, view }
 let sduelLen = 3;                                           // the setup's Best of
 let sduelOne = null;                                        // the setup's one game (Skill Games' 2 Players), or null for Play's random duel
@@ -19203,7 +25094,7 @@ function sduelMeasure(p) {
 }
 function sduelResult(line, stars) {                         // a finished turn as the duel keeps it (practiceFinish)
   const p = practice;
-  return { stars, line:p.id === 'egg' ? line + ', ' + p.egg.score + (p.egg.score === 1 ? ' Point' : ' Points') : line, v:sduelMeasure(p) };
+  return { stars, line:p.id === 'egg' ? line + ', ' + TN_(p.egg.score, '{0} Point', '{0} Points') : line, v:sduelMeasure(p) };
 }
 function sduelBeat(a, b) {                                  // 0: the first wins, 1: the second, -1: a true tie
   if (a.stars !== b.stars) return a.stars > b.stars ? 0 : 1;
@@ -19226,8 +25117,8 @@ function sduelState(D) {
 const sduelWinner = D => { const p = sduelPoints(D); return p[0] > p[1] ? 0 : p[1] > p[0] ? 1 : -1; };
 const sduelHalf = n => (n % 1 ? (n > 1 ? Math.floor(n) : '') + '½' : String(n));   // 1.5 as 1½
 const sduelScoreLine = D => { const p = sduelPoints(D); return D.names[0] + ' ' + sduelHalf(p[0]) + ' – ' + sduelHalf(p[1]) + ' ' + D.names[1]; };
-const sduelGameName = g => { const d = PRACTICE_DRILLS.find(x => x.id === g.id); return d.name + (g.role ? (g.role === 'passer' ? ', Passer' : ', Runner') : ''); };
-const sduelGameLabel = (D, i) => (D.one ? '2 Players' : i < D.len ? 'Game ' + (i + 1) + ' of ' + D.len : 'Decider');
+const sduelGameName = g => { const d = PRACTICE_DRILLS.find(x => x.id === g.id); return T_(d.name) + (g.role ? (g.role === 'passer' ? ', ' + T_('Passer') : ', ' + T_('Runner')) : ''); };
+const sduelGameLabel = (D, i) => (D.one ? T_('2 Players') : i < D.len ? T_('Game {0} of {1}##skills duel', i + 1, D.len) : T_('Decider'));
 const sduelWho = (D, g, turn) => (g.first + turn) % 2;      // the player taking this turn of game g: the first of the game, then the other
 /* ---------- the flow ---------- */
 function sduelOpen(one) {                                   // the setup, with the last duel's names and length: Skills Duel in Play, or 2 Players on one game's card
@@ -19239,14 +25130,16 @@ function sduelOpen(one) {                                   // the setup, with t
 }
 function sduelBegin() {                                     // Start Duel: the names and length kept, and the first game drawn
   const bad = [0, 1].find(i => !nameOk($('du-n' + i).value));   // the name check (src/names.js): the note says why, and nothing starts
-  if (bad != null) { $('du-note').textContent = NAME_SAY; if ($('du-n' + bad).focus) $('du-n' + bad).focus(); return; }
+  if (bad != null) { $('du-note').textContent = T_(NAME_SAY); if ($('du-n' + bad).focus) $('du-n' + bad).focus(); return; }
   const names = [0, 1].map(i => sduelName($('du-n' + i).value) || SDUEL.names[i]);
   if (names[0] === names[1]) names[1] = names[1] + ' 2';   // two of a name: the second told apart
   settings.sduel = { names, len:sduelLen }; save();          // the one thing a duel saves (2 Players on one game keeps the last Best of)
   sduelFresh(names, sduelLen, sduelOne);
 }
 function sduelFresh(names, len, one = null) {               // a new duel: the first game drawn (or the one game), its first turn waiting on the pass screen
-  sduel = { names, len, one, games:[], g:0, turn:0, view:'pass' };
+  const shown = names.map((n, i) => (n === SDUEL.names[i] ? T_(n) : n));
+  if (shown[0] === shown[1] && names[0] !== names[1]) shown[1] = shown[1] + ' 2';   // a typed name that is the other's default in this language: told apart too
+  sduel = { names:shown, len, one, games:[], g:0, turn:0, view:'pass' };
   sduelAdd(sduel);
   sduelView('pass');
 }
@@ -19259,7 +25152,7 @@ function sduelAdd(D) {                                      // the next game dra
 function sduelTurn() {                                      // Tap to Start: this turn's game, on its ready card
   const D = sduel; if (!D) return;
   const g = D.games[D.g], who = sduelWho(D, g, D.turn);
-  practiceStart(g.id, { onDone:sduelTurnDone, leaveLabel:'Leave Duel', sduel:{ seed:g.seed, role:g.role, eyebrow:D.names[who] + ' · ' + sduelGameLabel(D, D.g) } });
+  practiceStart(g.id, { onDone:sduelTurnDone, leaveLabel:K_('Leave Duel'), sduel:{ seed:g.seed, role:g.role, eyebrow:D.names[who] + ' · ' + sduelGameLabel(D, D.g) } });
 }
 function sduelTurnDone(res) {                               // a turn over: on to the other player, the next game, or the result
   const D = sduel; if (!D) return;
@@ -19283,44 +25176,44 @@ function sduelView(v) {
   if (sduel) sduel.view = v;
   const D = sduel, set = v === 'set', pass = v === 'pass', end = v === 'end';
   $('du-set').hidden = !set; $('du-pass').hidden = !pass; $('du-end').hidden = !end;
-  const one = D ? D.one : sduelOne, home = one ? 'Back to Skill Games' : 'Back to Play', oneName = one ? PRACTICE_DRILLS.find(x => x.id === one).name : '';
-  $('du-back').hidden = end; $('du-back').textContent = set ? home : 'Leave Duel'; $('du-done').textContent = home; sduelArmed = 0;
+  const one = D ? D.one : sduelOne, home = one ? T_('Back to Skill Games') : T_('Back to Play'), oneName = one ? T_(PRACTICE_DRILLS.find(x => x.id === one).name) : '';
+  $('du-back').hidden = end; $('du-back').textContent = set ? home : T_('Leave Duel'); $('du-done').textContent = home; sduelArmed = 0;
   if (set) {
-    const lvl = ['Kids', 'Easy', 'Normal', 'Hard'][kidsSegIndex()];
-    $('du-eyebrow').textContent = one ? '2 Players' : 'Play'; $('du-title').textContent = one ? oneName : 'Skills Duel';
+    const lvl = T_([K_('Kids##difficulty'), K_('Easy##difficulty'), K_('Normal##difficulty'), K_('Hard##difficulty')][kidsSegIndex()]);
+    $('du-eyebrow').textContent = one ? T_('2 Players') : T_('Play'); $('du-title').textContent = one ? oneName : T_('Skills Duel');
     $('du-len').hidden = !!one;
     for (const n of SDUEL.lens) $('du-l' + n).setAttribute('aria-pressed', String(n === sduelLen));
-    $('du-note').textContent = one ? 'One phone, passed between you. One go each at the same version of ' + oneName + ', at ' + lvl + '.'
-      : 'One phone, passed between you. The games are drawn at random, and you both play the same version of each, at ' + lvl + '.';
-    $('du-go').textContent = one ? 'Start' : 'Start Duel';
+    $('du-note').textContent = one ? T_('One phone, passed between you. One go each at the same version of {0}, at {1}.', oneName, lvl)
+      : T_('One phone, passed between you. The games are drawn at random, and you both play the same version of each, at {0}.', lvl);
+    $('du-go').textContent = one ? T_('Start##button') : T_('Start Duel');
   }
   if (pass) {
     const g = D.games[D.g], who = sduelWho(D, g, D.turn), prev = D.g > 0 ? D.games[D.g - 1] : null;
-    $('du-eyebrow').textContent = sduelGameLabel(D, D.g); $('du-title').textContent = one ? oneName : 'Skills Duel';
+    $('du-eyebrow').textContent = sduelGameLabel(D, D.g); $('du-title').textContent = one ? oneName : T_('Skills Duel');
     $('du-score').textContent = one ? '' : sduelScoreLine(D); $('du-score').hidden = !!one;
-    $('du-last').textContent = D.turn === 1 ? D.names[sduelWho(D, g, 0)] + ' Scored ' + sduelStars(g.res[sduelWho(D, g, 0)]) : prev ? sduelGameName(prev) + ': ' + sduelOutcome(D, prev) : '';
+    $('du-last').textContent = D.turn === 1 ? T_('{0} Scored {1}', D.names[sduelWho(D, g, 0)], sduelStars(g.res[sduelWho(D, g, 0)])) : prev ? sduelGameName(prev) + ': ' + sduelOutcome(D, prev) : '';
     $('du-last').hidden = !$('du-last').textContent;
     $('du-icon').innerHTML = drillIconSvg(g.id); $('du-game').textContent = sduelGameName(g);
-    $('du-who').textContent = 'Pass the Phone to ' + D.names[who];
-    $('du-start').textContent = D.names[who] + ': Tap to Start';
+    $('du-who').textContent = T_('Pass the Phone to {0}', D.names[who]);
+    $('du-start').textContent = T_('{0}: Tap to Start', D.names[who]);
   }
   if (end) {
     const w = sduelWinner(D);
-    $('du-eyebrow').textContent = one ? '2 Players · ' + oneName : 'Skills Duel · ' + sduelScoreLine(D);
-    $('du-title').textContent = w < 0 ? (one ? 'A Tie' : 'Shared Duel') : D.names[w] + ' Wins';
+    $('du-eyebrow').textContent = one ? T_('2 Players') + ' · ' + oneName : T_('Skills Duel') + ' · ' + sduelScoreLine(D);
+    $('du-title').textContent = w < 0 ? (one ? T_('A Tie') : T_('Shared Duel')) : T_('{0} Wins', D.names[w]);
     $('du-table').innerHTML = sduelTable(D);
   }
   showScreen('s-duel');
   const f = DEFAULT_FOCUS['s-duel']();                    // never a name field: no phone keyboard comes up until a field is tapped
   if (f && f.focus) f.focus({ preventScroll:true });
 }
-const sduelStars = r => r.stars + (r.stars === 1 ? ' Star, ' : ' Stars, ') + r.line;
-function sduelOutcome(D, g) { return g.win < 0 ? 'Shared' : D.names[g.win] + ' Won'; }
+const sduelStars = r => TN_(r.stars, '{0} Star', '{0} Stars') + ', ' + r.line;
+function sduelOutcome(D, g) { return g.win < 0 ? T_('Shared##tie') : T_('{0} Won', D.names[g.win]); }
 function sduelTable(D) {                                    // the result card: a row a game, each player's stars and line, the winner's cell lit
   const cell = (g, i) => { const r = g.res[i], cls = 'du-c' + (g.win === i ? ' win' : g.win < 0 ? ' tie' : '');
-    return `<span class="${cls}"><span class="du-st" role="img" aria-label="${r.stars + (r.stars === 1 ? ' Star' : ' Stars')}">${drillStarsHtml(r.stars)}</span><span class="du-ln">${esc(r.line)}</span></span>`; };
-  let h = `<span class="du-h">Game</span><span class="du-h">${esc(D.names[0])}</span><span class="du-h">${esc(D.names[1])}</span><span class="du-h">Winner</span>`;
-  D.games.forEach((g, i) => { if (g.win == null) return; h += `<span class="du-g">${i < D.len ? '' : '<b>Decider</b> '}${esc(sduelGameName(g))}</span>${cell(g, 0)}${cell(g, 1)}<span class="du-w">${esc(g.win < 0 ? 'Shared' : D.names[g.win])}</span>`; });
+    return `<span class="${cls}"><span class="du-st" role="img" aria-label="${TN_(r.stars, '{0} Star', '{0} Stars')}">${drillStarsHtml(r.stars)}</span><span class="du-ln">${esc(r.line)}</span></span>`; };
+  let h = `<span class="du-h">${T_('Game##skills duel')}</span><span class="du-h">${esc(D.names[0])}</span><span class="du-h">${esc(D.names[1])}</span><span class="du-h">${T_('Winner')}</span>`;
+  D.games.forEach((g, i) => { if (g.win == null) return; h += `<span class="du-g">${i < D.len ? '' : '<b>' + T_('Decider') + '</b> '}${esc(sduelGameName(g))}</span>${cell(g, 0)}${cell(g, 1)}<span class="du-w">${esc(g.win < 0 ? T_('Shared##tie') : D.names[g.win])}</span>`; });
   return h;
 }
 /* Leave Duel on the pass screen: the first press asks again, as the drill card's does (practiceLeaveArmed). */
@@ -19328,7 +25221,7 @@ let sduelArmed = 0;
 function sduelBack() {
   if (!sduel) { sduelLeave(); return; }
   if (sduelArmed && !confirmSoon()) { sduelLeave(); return; }
-  if (!sduelArmed) { sduelArmed = 1; confirmArm(); $('du-back').textContent = (isDesk() ? 'Press Again to ' : 'Tap Again to ') + 'Leave'; }
+  if (!sduelArmed) { sduelArmed = 1; confirmArm(); $('du-back').textContent = isDesk() ? T_('Press Again to Leave') : T_('Tap Again to Leave'); }
 }
 DEFAULT_FOCUS['s-duel'] = () => (sduel && sduel.view === 'pass' ? $('du-start') : sduel && sduel.view === 'end' ? $('du-again') : $('du-go'));
 $('b-duel').addEventListener('click', () => sduelOpen(null));
@@ -19360,7 +25253,7 @@ function sduelAsk(id) {
   if (sduelAsking) sduelAskClose(null);
   const m = $('m-players'), body = document.body, pad = lastDev === 'pad';
   sduelAsking = { id, pad, inert:[] };
-  $('mp-q').textContent = PRACTICE_DRILLS.find(x => x.id === id).name;
+  $('mp-q').textContent = T_(PRACTICE_DRILLS.find(x => x.id === id).name);
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; sduelAsking.inert.push(el); }   // as Leave Minis? (kids.js): only the card answers
   m.hidden = false;
   confirmArm();                                            // the tap that opened it, read twice, only opens it
@@ -19423,17 +25316,17 @@ window.addEventListener('keydown', e => {                  // while the card is 
      skin and hair always; his body follows the side, so a men's side never draws a female body nor a women's side a male one, bar
      the mixed Minis, where it is his own.
    ========================================================= */
-const PROFILE_AGES = [{ id:'mini', name:'Mini', line:'Up to ' + MIXED_THROUGH, k:'#5fd38a', h:0.66 }, { id:'junior', name:'Junior', line:(MIXED_THROUGH + 1) + ' to 17', k:'#5fb8ff', h:0.83 }, { id:'adult', name:'Adult', line:'18 and Over', k:'#ff9f43', h:1 }];   // the Mini band is the mixed one (MIXED_THROUGH, data.js), so the two never part
-const PROFILE_GENDERS = [{ id:'male', name:'Male', k:'#4fd1c5' }, { id:'female', name:'Female', k:'#ff8466' }, { id:'na', name:'Not Say', k:'#c58cff' }];   // colours of their own, none an age group's, so no card seems to belong with one on the step before
-const PROFILE_BODIES = ['Male', 'Female'];                 // Your Look's Body row, for Not Say (or no gender): look.g 0 or 1
+const PROFILE_AGES = [{ id:'mini', name:K_('Mini'), get line() { return T_('Up to {0}##ages', MIXED_THROUGH); }, k:'#5fd38a', h:0.66 }, { id:'junior', name:K_('Junior'), get line() { return T_('{0} to 17##ages', MIXED_THROUGH + 1); }, k:'#5fb8ff', h:0.83 }, { id:'adult', name:K_('Adult'), get line() { return T_('18 and Over'); }, k:'#ff9f43', h:1 }];   // the Mini band is the mixed one (MIXED_THROUGH, data.js), so the two never part
+const PROFILE_GENDERS = [{ id:'male', name:K_('Male'), k:'#4fd1c5' }, { id:'female', name:K_('Female'), k:'#ff8466' }, { id:'na', name:K_('Not Say'), k:'#c58cff' }];   // colours of their own, none an age group's, so no card seems to belong with one on the step before
+const PROFILE_BODIES = [K_('Male'), K_('Female')];                 // Your Look's Body row, for Not Say (or no gender): look.g 0 or 1
 const PROFILE_NUM = 5;                                      // the shirt that wears your look in a match: the fly-half, at the heart of the play (traits.js names the sevens shirts)
-const PROFILE_STEPS = [{ id:'age', title:'Age Group' }, { id:'gender', title:'Gender' }, { id:'level', title:'Difficulty' }, { id:'club', title:'Pick Your Club' }, { id:'look', title:'Your Look' }];
+const PROFILE_STEPS = [{ id:'age', title:K_('Age Group') }, { id:'gender', title:K_('Gender') }, { id:'level', title:K_('Difficulty') }, { id:'club', title:K_('Pick Your Club') }, { id:'look', title:K_('Your Look') }];
 const profileAt = id => PROFILE_STEPS.findIndex(s => s.id === id);   // a step's place by its name, so Back, Skip and the dots follow the order
 /* The setup's Difficulty (1.10, the owner, 2026-11-16: "Difficulty level needs setting at the start too"; on the mock-ups, Build With Hard):
    Kids | Easy | Normal | Hard, the Difficulty row's four in its order (kidsSegSet's index), in equal quarters. Every level on one ground
    (the pitch's --rule-hi) with chalk balls, so no level reads as an age group's card: the count of balls carries the level, one to four.
    Hard carries the game's lock on the free tier and opens the Unlock card (storeGate('hard')), as the Difficulty row's Hard does. */
-const PROFILE_LEVELS = [{ id:'kids', name:'Minis', n:1, k:'var(--rule-hi)' }, { id:'easy', name:'Juniors', n:2, k:'var(--rule-hi)' }, { id:'normal', name:'Adults', n:3, k:'var(--rule-hi)' }, { id:'hard', name:'Professional', n:4, k:'var(--rule-hi)' }, { id:'international', name:'International', n:5, k:'var(--rule-hi)' }];
+const PROFILE_LEVELS = [{ id:'kids', name:K_('Minis'), n:1, k:'var(--rule-hi)' }, { id:'easy', name:K_('Juniors'), n:2, k:'var(--rule-hi)' }, { id:'normal', name:K_('Adults'), n:3, k:'var(--rule-hi)' }, { id:'hard', name:K_('Professional'), n:4, k:'var(--rule-hi)' }, { id:'international', name:K_('International'), n:5, k:'var(--rule-hi)' }];
 /* The level an age group suggests, marked and focused as the step opens until one is picked: Mini Kids, Junior Easy, Adult (or no age
    group) Normal. Skip keeps it: the age group sets it as ever (profileSet). */
 const profileSuggest = age => PROFILE_LEVELS[profileLevel(age) ?? 2].id;
@@ -19600,10 +25493,10 @@ function profileStep(i, focus) {
   const opts = st.id === 'age' ? PROFILE_AGES : st.id === 'level' ? PROFILE_LEVELS : PROFILE_GENDERS, now = st.id === 'level' ? R.level || profileSuggest(R.age) : R[st.id];   // the level the age group suggests is the card marked, until one is picked
   $('su-opts').classList.toggle('su-lvl', st.id === 'level');   // the levels: four quarters, chalk balls
   $('su-step').innerHTML = profileDots(R.step);
-  $('su-title').textContent = st.title;
+  $('su-title').textContent = T_(st.title);
   $('su-quick').hidden = st.id !== 'gender';
   $('su-back').disabled = !R.step;                       // nothing before the first step: its slot kept empty (the title stands where it does on every step), and Skip the one way on
-  $('su-opts').innerHTML = opts.map(o => `<button class="btn su-opt" data-v="${o.id}" aria-pressed="${o.id === now}" style="--k:${o.k}"><span class="su-pic">${profilePic(st.id, o)}</span><span class="su-word">${esc(o.name)}</span>${o.line ? `<span class="su-line">${esc(o.line)}</span>` : ''}</button>`).join('');
+  $('su-opts').innerHTML = opts.map(o => `<button class="btn su-opt" data-v="${o.id}" aria-pressed="${o.id === now}" style="--k:${o.k}"><span class="su-pic">${profilePic(st.id, o)}</span><span class="su-word">${esc(T_(o.name))}</span>${o.line ? `<span class="su-line">${esc(o.line)}</span>` : ''}</button>`).join('');
   for (const b of $('su-opts').querySelectorAll('[data-v]')) { b.addEventListener('click', () => profileAnswer(b.dataset.v)); if (['hard', 'international'].includes(b.dataset.v) && typeof storeMark === 'function') storeMark(b, 'hard'); }   // Hard: the game's lock on the free tier
   showScreen('s-setup'); $('s-setup').scrollTop = 0;
   profileFocus($('s-setup'), focus || DEFAULT_FOCUS['s-setup']());
@@ -19611,7 +25504,7 @@ function profileStep(i, focus) {
 /* Where the setup is: a short bar a step, the steps done dimmer, this one bright, the rest faint; read out as 2 of 4. A picture, not the
    words of a lesson (the game's own rule for what a child reads: tools/training.mjs). */
 function profileDots(i) {
-  return `<span class="su-dots" role="img" aria-label="${i + 1} of ${PROFILE_STEPS.length}">${PROFILE_STEPS.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('')}</span>`;
+  return `<span class="su-dots" role="img" aria-label="${T_('{0} of {1}', i + 1, PROFILE_STEPS.length)}">${PROFILE_STEPS.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('')}</span>`;
 }
 /* A screen of the profile's shown: the keyboard's focus on its first choice where the keyboard was used last (a controller's ring too, where
    it was the controller), else on the screen itself, so the arrow keys work from the start and nothing looks chosen for a finger. */
@@ -19714,13 +25607,13 @@ function profileRender() {
   const club = myClubTeam(), c = club || MY_PLAIN, n = myNatTeam(null);   // no club (1.10): the row reads Pick Your Club, the look in a plain kit
   profileSeg('pf-age', PROFILE_AGES, profile.age, true);
   profileSeg('pf-gender', PROFILE_GENDERS, profile.gender, false);
-  $('pf-club').innerHTML = `${jersey(c)}<span class="pf-names"><b>${esc(club ? listName(c) : 'My Team')}</b><span>${esc(listName(n))}</span></span>`;
-  $('pf-team').textContent = club ? 'Change' : 'Pick Your Club';   // no club: My Team, and Pick Your Club, as on the home's box
-  $('pf-team').setAttribute('aria-label', club ? 'Change My Team: ' + listName(c) + ', ' + listName(n) : 'Pick Your Club');
+  $('pf-club').innerHTML = `${jersey(c)}<span class="pf-names"><b>${esc(club ? listName(c) : T_('My Team'))}</b><span>${esc(listName(n))}</span></span>`;
+  $('pf-team').textContent = club ? T_('Change') : T_('Pick Your Club');   // no club: My Team, and Pick Your Club, as on the home's box
+  $('pf-team').setAttribute('aria-label', club ? T_('Change My Team: {0}, {1}', listName(c), listName(n)) : T_('Pick Your Club'));
   const drawn = profileDraw($('pf-cv'), c, profile.look);
   $('pf-cv').hidden = !drawn; $('pf-shirt').hidden = drawn;
   if (!drawn) $('pf-shirt').innerHTML = jersey(c, 'big');
-  $('pf-look').textContent = profile.look ? 'Change Look' : 'Make Your Look';
+  $('pf-look').textContent = profile.look ? T_('Change Look') : T_('Make Your Look');
   if (!drawn && profile.look && typeof ART !== 'undefined' && ART.state === 'idle' && typeof artLoad === 'function') artLoad();   // the picture once the art is in (profileArtIn)
 }
 /* An age group's or a gender's row, built once and pressed as the profile stands (none where it has no answer): My Profile's, each age
@@ -19730,7 +25623,7 @@ function profileSeg(id, list, now, lines) {
   const el = $(id), all = () => (el.querySelectorAll ? [...el.querySelectorAll('[data-v]')] : []);
   if (!el.dataset.built) {
     el.dataset.built = '1';
-    el.innerHTML = list.map(o => `<button data-v="${o.id}">${lines && o.line ? `<b>${esc(o.name)}</b><span>${esc(o.line)}</span>` : esc(o.name)}</button>`).join('');
+    el.innerHTML = list.map(o => `<button data-v="${o.id}">${lines && o.line ? `<b>${esc(T_(o.name))}</b><span>${esc(o.line)}</span>` : esc(T_(o.name))}</button>`).join('');
     for (const b of all()) b.addEventListener('click', () => (list === PROFILE_AGES ? profileAge(b.dataset.v) : profileGender(b.dataset.v)));
   }
   for (const b of all()) b.setAttribute('aria-pressed', String(b.dataset.v === now));
@@ -19814,9 +25707,9 @@ const CAREER_COL = { pace:'#5fb8ff', power:'#ff6b5a', handling:'#5fd38a', kickin
 /* The trophy row on the player card: a trophy per kind he has won, in its kind's shape and metal (TROPHY_SHAPE and TROPHY_METAL,
    src/cups.js: a shield, a tankard (a county cup), a cup with big handles, a cup with a ball on top, a plate, a crown; gold or silver, as in the Trophy Cabinet),
    and how many, in CAREER_KINDS order; each trophy's own label names its kind. */
-const CAREER_KIND_NAME = { league:'League', county:'County Cup', euro:'European Cup', world:'World Cup', tour:'Home Nations Tour', triple:'Triple Crown' };
+const CAREER_KIND_NAME = { league:K_('League'), county:K_('County Cup'), euro:K_('European Cup'), world:K_('World Cup'), tour:K_('Home Nations Tour'), triple:K_('Triple Crown') };
 let careerDraft = null, careerResetArmed = false, careerRestartArmed = false;
-const careerPosWord = pos => (pos === 'F' ? 'Forward' : 'Back');
+const careerPosWord = pos => (pos === 'F' ? T_('Forward') : T_('Back##position'));
 function careerShirt(t, num, cls) {                  // the kit with his number on it
   return `<span class="cr-shirt${cls ? ' ' + cls : ''}">${jersey(t)}<b>${num}</b></span>`;
 }
@@ -19870,24 +25763,24 @@ function careerCupCard() { if (M) M.cupResultDone = true; }
    European Cup · Semi-Final, World Cup · Pool B, Home Nations Tour · Test 2 of 3 (a finished cup: its year). */
 function careerEyebrow(cr) {
   const team = careerTeamNow(cr);
-  if (cr.phase === 'transfer' || (cr.season && cr.phase === 'league')) return team.name + ' · Year ' + cr.year;
-  if (cr.season) return team.name + ' · International';
+  if (cr.phase === 'transfer' || (cr.season && cr.phase === 'league')) return sideName(team) + ' · ' + T_('Year {0}', cr.year);
+  if (cr.season) return sideName(team) + ' · ' + T_('International##season');
   const f = careerAhead(cr);
-  return (cr.cup && cr.cup.id === 'county' && cr.cup.name ? cr.cup.name : CAREER_CUP_NAME[careerCupKind(cr)]) + ' · ' + (f && f.label ? f.label : 'Year ' + cr.year);   // a county cup by its own name: Surrey Shield · Semi-Final
+  return (cr.cup && cr.cup.id === 'county' && cr.cup.name ? T_(cr.cup.name) : T_(CAREER_CUP_NAME[careerCupKind(cr)])) + ' · ' + (f && f.label ? cupSay(f.label) : T_('Year {0}', cr.year));   // a county cup by its own name: Surrey Shield · Semi-Final
 }
 /* A finished phase in a word or two: the championship's own (Champions, Runners-Up, Triple Crown), or a cup's: Winners, or how far he
    went (the cups engine's cupFinish: Runners-Up, Semi-Finalists, Quarter-Finalists, Pool Stage), Knocked Out where a build has no such word. */
 function careerResult(cr, out) {
-  if (!out) return 'Season Over';
-  if (cr.season) return chaseTitle(cr.season, standings(cr.season));
-  if (out.kind === 'tour') return out.won ? 'Series Won' : 'Series Lost';
+  if (!out) return T_('Season Over');
+  if (cr.season) return T_(chaseTitle(cr.season, standings(cr.season)));
+  if (out.kind === 'tour') return out.won ? T_('Series Won') : T_('Series Lost');
   const K = careerCups();
-  return out.won ? 'Winners' : K && K.cupFinish && cr.cup ? K.cupFinish(cr.cup) : 'Knocked Out';
+  return out.won ? T_('Winners') : K && K.cupFinish && cr.cup ? T_(K.cupFinish(cr.cup)) : T_('Knocked Out');
 }
 /* A cup has no table: the hub's Table button shows the cup's own draw instead (src/ui-cups.js: the last round's card, then the pools,
    the knockouts or the Tests), named for what it shows. Only with the cups' screens in the build: without them Train takes the row. */
 const careerDrawOn = cr => !!(cr && !cr.season && cr.cup && careerCups() && careerCups().cupDrawHtml);
-const careerDrawName = c => (c.id === 'tour' ? 'Series' : c.id === 'world' && c.round < 3 ? 'Pools' : 'Knockouts');
+const careerDrawName = c => (c.id === 'tour' ? T_('Series') : c.id === 'world' && c.round < 3 ? T_('Pools') : T_('Knockouts'));
 /* The line under a cup's title on the hub and at its end: the cups' own (Win to Reach the Final, 2nd in Pool B · top two go through,
    Bath win the European Cup), as Championship mode's cup hub has it; nothing without the cups' screens. */
 function careerCupLine(cr) { const K = careerCups(); return cr.cup && K && K.cupLine ? K.cupLine(cr.cup) : ''; }
@@ -19898,7 +25791,7 @@ function renderCareerHome() {
   const note = $('career-note');
   if (typeof homeNoteSet === 'function') homeNoteSet(note, career ? homeCareerFix(career) : null, '');
   else note.hidden = !career;
-  homeSay($('b-career'), 'Label', career ? 'Career, Continue · ' + homeCareerFix(career) : 'Career');   // set only when it changes (src/ui-menus.js)
+  homeSay($('b-career'), 'Label', career ? T_('Career, Continue · {0}', homeCareerFix(career)) : T_('Career'));   // set only when it changes (src/ui-menus.js)
 }
 
 /* ---------- the new player, and his club ---------- */
@@ -19914,9 +25807,9 @@ function careerNewOpen() {
 /* The picks change in place, so a controller's ring stays on the button it pressed; the numbers are redrawn only for a new position. */
 function renderCareerNew() {
   const d = careerDraft;
-  if (d.club) $('cn-mine').innerHTML = `${careerShirt(d.club, d.num)}<span class="cr-mine"><b data-fit>${esc(listName(d.club))}</b><span class="lbl" data-fit="wrap">${esc(careerLeagueName(careerLeagueKey(d.league, d.club)))}</span></span>`;   // the league, stepped down, then on two lines (United Rugby Championship)
-  else $('cn-mine').innerHTML = `${careerShirt(MY_PLAIN, d.num)}<span class="cr-mine"><b data-fit>My Team</b></span>`;   // no club yet (1.10): a plain kit, and Pick Your Club beside it
-  $('cn-change').textContent = d.club ? 'Change Club' : 'Pick Your Club';
+  if (d.club) $('cn-mine').innerHTML = `${careerShirt(d.club, d.num)}<span class="cr-mine"><b data-fit>${esc(listName(d.club))}</b><span class="lbl" data-fit="wrap">${esc(T_(careerLeagueName(careerLeagueKey(d.league, d.club))))}</span></span>`;   // the league, stepped down, then on two lines (United Rugby Championship)
+  else $('cn-mine').innerHTML = `${careerShirt(MY_PLAIN, d.num)}<span class="cr-mine"><b data-fit>${T_('My Team')}</b></span>`;   // no club yet (1.10): a plain kit, and Pick Your Club beside it
+  $('cn-change').textContent = d.club ? T_('Change Club') : T_('Pick Your Club');
   [...$('cn-cat').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === (d.cat === 'women'))));
   [...$('cn-pos').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0) === (d.pos === 'F'))));
   [...$('cn-mode').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === d.proMode)));
@@ -19942,7 +25835,7 @@ $('cn-name').addEventListener('input', () => { $('cn-note').hidden = true; });
 function careerNewGo() {                            // Start Career: the player as picked, his look included; with no club yet, the club first (Pick Your Club)
   const d = careerDraft;
   if (!d.club) { careerClubOpen(); return false; }
-  if (!nameOk($('cn-name').value)) { $('cn-note').textContent = NAME_SAY; $('cn-note').hidden = false; if ($('cn-name').focus) $('cn-name').focus(); return false; }   // the name check (src/names.js)
+  if (!nameOk($('cn-name').value)) { $('cn-note').textContent = T_(NAME_SAY); $('cn-note').hidden = false; if ($('cn-name').focus) $('cn-name').focus(); return false; }   // the name check (src/names.js)
   $('cn-note').hidden = true;
   if (!careerStart({ name:$('cn-name').value, pos:d.pos, num:d.num, club:d.club, league:d.league, cat:d.cat, proMode:d.proMode, look:d.look })) return false;
   careerOpen();
@@ -19968,15 +25861,15 @@ const lookClub = () => (lookFor === 'career' ? careerDraft.club : profileLookClu
 const lookBody = () => lookFor !== 'career' && !['male', 'female'].includes(profileLookGender());   // the Body row: Not Say, or no gender given
 function lookHead() {                                // the screen's words and buttons for whose look it is
   const pro = lookFor !== 'career', setup = lookFor === 'setup', eb = document.querySelector ? document.querySelector('#s-career-look .eyebrow') : null;
-  if (eb) { if (setup) eb.innerHTML = profileDots(profileAt('look')); else eb.textContent = pro ? 'My Profile' : 'New Player'; }   // the setup's place, by its step's name (src/profile.js)
-  $('ck-back').hidden = setup; $('ck-back').textContent = pro ? 'Back to Profile' : 'Back to New Player';
+  if (eb) { if (setup) eb.innerHTML = profileDots(profileAt('look')); else eb.textContent = pro ? T_('My Profile') : T_('New Player'); }   // the setup's place, by its step's name (src/profile.js)
+  $('ck-back').hidden = setup; $('ck-back').textContent = pro ? T_('Back to Profile') : T_('Back to New Player');
   $('ck-pback').hidden = $('ck-skip').hidden = $('ck-done').hidden = !setup;
   if (setup && typeof profileLookBegun === 'function' && profileLookBegun()) $('ck-skip').hidden = true;   // a look begun: Done or Back, never Skip (src/profile.js)
   $('ck-body-f').hidden = !lookBody();
   $('s-career-look').classList.toggle('ck-pro', pro); $('s-career-look').classList.toggle('ck-setup', setup);
 }
-const CAREER_SKIN_NAMES = ['Skin 1', 'Skin 2', 'Skin 3', 'Skin 4', 'Skin 5', 'Skin 6'];   // lightest to darkest; a swatch's name, for a screen reader
-const CAREER_HAIR_NAMES = ['Black', 'Dark Brown', 'Brown', 'Light Brown', 'Blonde', 'Red'];
+const CAREER_SKIN_NAMES = [K_('Skin 1'), K_('Skin 2'), K_('Skin 3'), K_('Skin 4'), K_('Skin 5'), K_('Skin 6')];   // lightest to darkest; a swatch's name, for a screen reader
+const CAREER_HAIR_NAMES = [K_('Black##hair'), K_('Dark Brown##hair'), K_('Brown##hair'), K_('Light Brown##hair'), K_('Blonde##hair'), K_('Red##hair')];   // red hair is another word than a red shirt in French and Italian: the swatch's data-note gives langPage the same key
 function careerLookOpen(mode) {
   lookFor = mode === 'setup' || mode === 'profile' ? mode : 'career';
   lookHead(); renderCareerLook(); careerShow('s-career-look');
@@ -19997,7 +25890,7 @@ function renderCareerLook() {                        // the picks change in plac
   careerLookShow();
 }
 $('ck-skin').innerHTML = LOOK_SKIN.map((h, i) => `<button class="sw" style="--k:${h}" aria-label="${CAREER_SKIN_NAMES[i]}"></button>`).join('');
-$('ck-hair').innerHTML = LOOK_HAIR.map((h, i) => `<button class="sw" style="--k:${h}" aria-label="${CAREER_HAIR_NAMES[i]}"></button>`).join('');
+$('ck-hair').innerHTML = LOOK_HAIR.map((h, i) => `<button class="sw" style="--k:${h}" data-note="hair" aria-label="${langBare(CAREER_HAIR_NAMES[i])}"></button>`).join('');
 $('ck-body').innerHTML = PROFILE_BODIES.map(n => `<button>${n}</button>`).join('');   // the profile's Body row (Not Say): built here, as the swatches are
 for (const [id, key, of] of [['ck-build', 'b', i => CAREER_BUILDS[i]], ['ck-skin', 'skin', i => i], ['ck-hair', 'hair', i => i], ['ck-style', 'style', i => i], ['ck-body', 'g', i => i]])
   [...$(id).children].forEach((b, i) => b.addEventListener('click', () => careerLookSet(key, of(i))));
@@ -20032,11 +25925,11 @@ function careerOpen() {
 function careerCardHtml(cr, team) {
   const ovr = careerOverall(cr.skills), g = (careerLast && careerLast.gains) || {};
   return `<div class="cr-id">${careerShirt(team, cr.num)}
-      <div class="cr-who"><p class="eyebrow" data-fit>${careerPosWord(cr.pos)} · No. ${cr.num}</p><h3 data-fit>${esc(cr.name || team.name)}</h3>${careerCabinetHtml(cr)}</div>
-      <span class="cr-ovr" aria-label="Overall ${ovr}"><b>${ovr}</b><span>Overall</span></span></div>
+      <div class="cr-who"><p class="eyebrow" data-fit>${careerPosWord(cr.pos)} · ${T_('No. {0}##shirt', cr.num)}</p><h3 data-fit>${esc(cr.name || sideName(team))}</h3>${careerCabinetHtml(cr)}</div>
+      <span class="cr-ovr" aria-label="${T_('Overall {0}', ovr)}"><b>${ovr}</b><span>${T_('Overall')}</span></span></div>
     <div class="cr-skills">${careerSkills().map(([k, l]) => {
       const v = cr.skills[k];
-      return `<div class="cr-sk" style="--k:${CAREER_COL[k] || 'var(--chalk)'}"><span class="lbl">${l}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b>${g[k] ? `<em>+${g[k]}</em>` : '<em></em>'}</div>`;
+      return `<div class="cr-sk" style="--k:${CAREER_COL[k] || 'var(--chalk)'}"><span class="lbl">${T_(l)}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b>${g[k] ? `<em>+${g[k]}</em>` : '<em></em>'}</div>`;
     }).join('')}</div>
     <div class="cr-traits">${careerTraitChips(cr)}</div>`;
 }
@@ -20045,37 +25938,37 @@ function careerCardHtml(cr, team) {
 function careerCabinetHtml(cr) {
   const n = k => (cr.trophies || []).filter(t => t.kind === k).length, have = CAREER_KINDS.filter(n);
   if (!have.length) return '';
-  return `<p class="cr-cab" data-fit role="group" aria-label="Trophies">${have.map(k => `<span class="cr-cup" data-kind="${k}" data-metal="${trophyMetal(k)}" role="img" aria-label="${CAREER_KIND_NAME[k]}, ${n(k)}" title="${CAREER_KIND_NAME[k]}"><i></i><b>${n(k)}</b></span>`).join('')}</p>`;
+  return `<p class="cr-cab" data-fit role="group" aria-label="${T_('Trophies')}">${have.map(k => `<span class="cr-cup" data-kind="${k}" data-metal="${trophyMetal(k)}" role="img" aria-label="${T_(CAREER_KIND_NAME[k])}, ${n(k)}" title="${T_(CAREER_KIND_NAME[k])}"><i></i><b>${n(k)}</b></span>`).join('')}</p>`;
 }
 /* His star traits (src/traits.js), in TRAITS order: one he has in its skill's colour; a locked one dimmed, with the skill and the number it needs. */
 function careerTraitChips(cr) {
   const label = Object.fromEntries(careerSkills()), have = careerTraitIds(cr);
   return TRAITS.map(tr => {
-    const on = have.includes(tr.id), need = (label[tr.skill] || tr.skill) + ' ' + tr.unlock;
-    return `<span class="cr-trait${on ? '' : ' off'}" style="--k:${CAREER_COL[tr.skill] || 'var(--chalk)'}"${on ? '' : ` aria-label="${tr.name}, ${need}"`}><b data-fit>${tr.name}</b>${on ? '' : `<span>${tr.unlock}</span>`}</span>`;   // locked: the name, dimmed, and the number its skill (the chip's colour) must reach; the label says both
+    const on = have.includes(tr.id), need = T_(label[tr.skill] || tr.skill) + ' ' + tr.unlock;
+    return `<span class="cr-trait${on ? '' : ' off'}" style="--k:${CAREER_COL[tr.skill] || 'var(--chalk)'}"${on ? '' : ` aria-label="${T_(tr.name)}, ${need}"`}><b data-fit>${T_(tr.name)}</b>${on ? '' : `<span>${tr.unlock}</span>`}</span>`;   // locked: the name, dimmed, and the number its skill (the chip's colour) must reach; the label says both
   }).join('');
 }
 function careerFixtureHtml(f) {
   const T = f.teams, h = f.home, a = f.away;
-  return `<div class="fixture"><span class="fx-team">${jersey(T[h])}<span data-fit>${esc(T[h].name)}</span></span><span class="fx-v">V</span><span class="fx-team r"><span data-fit>${esc(T[a].name)}</span>${jersey(T[a])}</span></div>`;
+  return `<div class="fixture"><span class="fx-team">${jersey(T[h])}<span data-fit>${esc(sideName(T[h]))}</span></span><span class="fx-v">V</span><span class="fx-team r"><span data-fit>${esc(sideName(T[a]))}</span>${jersey(T[a])}</span></div>`;
 }
 const careerLine = cr => (cr.season && cr.season.round ? ordinal(careerPlace(cr.season)) : '');   // his place in the table, once a round is played
-function careerGainText(g) { return careerSkills().filter(([k]) => g[k]).map(([k, l]) => '+' + g[k] + ' ' + l).join(' · '); }
+function careerGainText(g) { return careerSkills().filter(([k]) => g[k]).map(([k, l]) => '+' + g[k] + ' ' + T_(l)).join(' · '); }
 function renderCareer() {
   const cr = career, f = careerAhead(cr), team = f.teams[f.user], cup = !cr.season;
   $('cr-card').innerHTML = careerCardHtml(cr, team);
   $('cr-eyebrow').textContent = careerEyebrow(cr);
-  $('cr-title').textContent = cup ? 'Year ' + cr.year : f.label;
+  $('cr-title').textContent = cup ? T_('Year {0}', cr.year) : T_('Round {0} of 5', cr.season.round + 1);
   $('cr-line').textContent = cup ? careerCupLine(cr) : careerLine(cr); $('cr-line').hidden = !$('cr-line').textContent;
   const gain = careerLast ? careerGainText(careerLast.gains) : '';
   $('cr-gain').textContent = gain; $('cr-gain').hidden = !gain;
   $('cr-next').innerHTML = careerFixtureHtml(f);
   const can = careerCanTrain(cr) && careerDrills(cr).length > 0;
-  $('cr-train').textContent = cr.trained ? 'Trained' : 'Train'; $('cr-train').disabled = !can;
+  $('cr-train').textContent = cr.trained ? T_('Trained') : T_('Train##verb'); $('cr-train').disabled = !can;
   const draw = careerDrawOn(cr);                     // a cup's Table is its draw; without the cups' screens, Train takes the row
-  $('cr-table').textContent = draw ? careerDrawName(cr.cup) : 'Table';
+  $('cr-table').textContent = draw ? careerDrawName(cr.cup) : T_('Table##league');
   $('cr-table').hidden = cup && !draw; $('cr-trow').classList.toggle('one', cup && !draw);
-  $('cr-reset').textContent = 'Start Fresh'; careerResetArmed = false;
+  $('cr-reset').textContent = T_('Start Fresh'); careerResetArmed = false;
   careerLifeRender(cr);                              // the bars on the card, and this round's dilemma (src/career-life.js)
 }
 $('b-career').addEventListener('click', () => { ac(); careerOpen(); });
@@ -20087,7 +25980,7 @@ $('cr-table').addEventListener('click', () => {
 });
 $('cr-back').addEventListener('click', goHome);
 $('cr-reset').addEventListener('click', () => {
-  if (!careerResetArmed) { careerResetArmed = true; confirmArm(); $('cr-reset').textContent = 'Tap Again to Start Fresh'; return; }
+  if (!careerResetArmed) { careerResetArmed = true; confirmArm(); $('cr-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;                               // a quick double tap only asks (CONFIRM, ui-menus.js)
   careerEnd(); goHome();
 });
@@ -20095,16 +25988,16 @@ $('cr-reset').addEventListener('click', () => {
 /* ---------- training ---------- */
 function careerChips(keys) {
   const label = Object.fromEntries(careerSkills());
-  return keys.map(k => `<span class="cr-chip" style="--k:${CAREER_COL[k] || 'var(--chalk)'}">${label[k] || k}</span>`).join('');
+  return keys.map(k => `<span class="cr-chip" style="--k:${CAREER_COL[k] || 'var(--chalk)'}">${T_(label[k] || k)}</span>`).join('');
 }
 /* Train: the Skill Games as the home shows them, each its picture and name with the skill it trains: the open games in rows
    of four, then Contact Games (U9 and Up) with the coach line (PRACTICE_COACH, src/practice.js) and its three, two for a Junior (no
    Driving). The youngest never see the contact games (careerDrills), so for them there is no group and no coach line. */
 function renderCareerTrain() {
   const list = careerDrills(career), hard = list.filter(d => d.contact);
-  const tiles = ds => `<div class="cr-drills">${ds.map(d => `<button class="btn cr-drill" data-drill="${d.id}"><span class="dc-icon" aria-hidden="true">${drillIconSvg(d.id)}</span><span class="nm">${esc(d.name).replace(/\S*-\S*/g, w => `<span class="nw">${w}</span>`)}</span><span class="cr-chips">${careerChips(d.skills)}</span></button>`).join('')}</div>`;
+  const tiles = ds => `<div class="cr-drills">${ds.map(d => `<button class="btn cr-drill" data-drill="${d.id}"><span class="dc-icon" aria-hidden="true">${drillIconSvg(d.id)}</span><span class="nm">${esc(T_(d.name)).replace(/\S*-\S*/g, w => `<span class="nw">${w}</span>`)}</span><span class="cr-chips">${careerChips(d.skills)}</span></button>`).join('')}</div>`;
   $('ct-list').innerHTML = tiles(list.filter(d => !d.contact))
-    + (hard.length ? `<div class="ct-contact"><p class="pr-cg"><span class="pr-group">Contact Games (U9 and Up)</span> <span class="pr-coach">${PRACTICE_COACH}</span></p>${tiles(hard)}</div>` : '');
+    + (hard.length ? `<div class="ct-contact"><p class="pr-cg"><span class="pr-group">${T_('Contact Games (U9 and Up)')}</span> <span class="pr-coach">${T_(PRACTICE_COACH)}</span></p>${tiles(hard)}</div>` : '');
   for (const b of $('ct-list').querySelectorAll('[data-drill]')) b.addEventListener('click', () => careerTrain(b.dataset.drill));
 }
 $('ct-back').addEventListener('click', careerOpen);
@@ -20115,7 +26008,7 @@ function careerTableRows(cr) {
   return standings(c).map((r, n) => `
     <tr class="${r.i === c.user ? 'me' : ''}">
       <td class="rk">${c.round ? n + 1 : '–'}</td>
-      <td class="t"><span class="chip" style="--k:${HEX.test(T[r.i].kit) ? T[r.i].kit : '#888888'}"></span>${esc(T[r.i].name)}</td>
+      <td class="t"><span class="chip" style="--k:${HEX.test(T[r.i].kit) ? T[r.i].kit : '#888888'}"></span>${esc(sideName(T[r.i]))}</td>
       <td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.PD > 0 ? '+' : ''}${r.PD}</td><td>${r.BP}</td><td class="pts">${r.Pts}</td>
     </tr>`).join('');
 }
@@ -20123,9 +26016,9 @@ function renderCareerTable() {
   const cr = career, c = cr.season, T = c.teams;
   $('cl-eyebrow').textContent = careerEyebrow(cr);
   $('cl-table').innerHTML = careerTableRows(cr);
-  $('cl-results').innerHTML = c.results.map((rd, k) => ({ rd, k })).reverse().map(({ rd, k }) => `<div class="rd"><p class="eyebrow">Round ${k + 1}</p>${rd.map(r => {
+  $('cl-results').innerHTML = c.results.map((rd, k) => ({ rd, k })).reverse().map(({ rd, k }) => `<div class="rd"><p class="eyebrow">${T_('Round {0}', k + 1)}</p>${rd.map(r => {
     const mine = r.h === c.user || r.a === c.user;
-    return `<div class="res${mine ? ' me' : ''}"><span class="h">${esc(T[r.h].name)}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(T[r.a].name)}</span></div>`;
+    return `<div class="res${mine ? ' me' : ''}"><span class="h">${esc(sideName(T[r.h]))}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(sideName(T[r.a]))}</span></div>`;
   }).join('')}</div>`).join('');
 }
 $('cl-back').addEventListener('click', careerOpen);
@@ -20144,33 +26037,33 @@ $('cd-back').addEventListener('click', careerOpen);
 
 /* ---------- between phases: a season's or a cup's end, the call-up, the transfer window ---------- */
 function careerTile(label, value, extra) { return `<div class="cr-tile"><span class="lbl" data-fit>${label}</span>${extra || ''}<b data-fit>${value}</b></div>`; }
-const careerNextName = (next, cr) => (next.phase === 'county' ? (cr && typeof compCupFor === 'function' ? compCupFor(cr.club).name : 'County Cup') : next.phase === 'cup' ? 'European Cup' : next.phase === 'tour' ? 'Home Nations Tour' : next.phase === 'transfer' ? 'Transfers' : next.kind === 'world' ? 'World Cup' : 'International');
+const careerNextName = (next, cr) => (next.phase === 'county' ? (cr && typeof compCupFor === 'function' ? T_(compCupFor(cr.club).name) : T_('County Cup')) : next.phase === 'cup' ? T_('European Cup') : next.phase === 'tour' ? T_('Home Nations Tour') : next.phase === 'transfer' ? T_('Transfers') : next.kind === 'world' ? T_('World Cup') : T_('International##season'));
 function careerNextTile(cr, next) {                  // what comes next, with the side he plays it for where it is known
   const side = next.phase === 'cup' || next.phase === 'county' ? careerTeamFor(cr, 'league') : next.phase === 'intl' && cr.country ? careerTeamFor(cr, 'intl') : null;
-  return careerTile('Next', careerNextName(next, cr), side ? `<span class="cr-next">${jersey(side)}<span data-fit>${esc(side.name)}</span></span>` : '');
+  return careerTile(T_('Next##phase'), careerNextName(next, cr), side ? `<span class="cr-next">${jersey(side)}<span data-fit>${esc(sideName(side))}</span></span>` : '');
 }
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
-  careerRestartArmed = false; $('ce-new').textContent = 'Start New Career';
+  careerRestartArmed = false; $('ce-new').textContent = T_('Start New Career');
   if (cr.phase === 'transfer') { renderCareerMove(); return; }
   const out = careerOutcome(cr), team = careerTeamNow(cr);
   if (!out) return;                                  // careerOpen puts right a phase with nothing to show before it gets here
   const next = out.next, first = next.phase === 'intl' && next.first;
   $('ce-shirt').innerHTML = careerShirt(team, cr.num, 'big');
   $('ce-eyebrow').textContent = careerEyebrow(cr);
-  title.textContent = first ? 'Called Up' : careerResult(cr, out);
+  title.textContent = first ? T_('Called Up') : careerResult(cr, out);
   title.classList.toggle('gold', first || out.won || out.triple);
-  $('ce-line').textContent = out.place ? team.name + ' finish ' + ordinal(out.place) : careerCupLine(cr);   // a cup's: who won it (Bath win the European Cup)
-  const tiles = (out.place ? careerTile('Place', ordinal(out.place)) : '') + careerTile('Overall', out.ovr) + careerNextTile(cr, next);
+  $('ce-line').textContent = out.place ? T_('{0} finish {1}', sideName(team), ordinal(out.place)) : careerCupLine(cr);   // a cup's: who won it (Bath win the European Cup)
+  const tiles = (out.place ? careerTile(T_('Place##table'), ordinal(out.place)) : '') + careerTile(T_('Overall'), out.ovr) + careerNextTile(cr, next);
   body.innerHTML = first ? '' : `<div class="cr-tiles" style="--n:${out.place ? 3 : 2}">${tiles}</div>`;
   if (first) {                                       // his first call-up: the country is the choice, and the choice starts the window (no tiles: Called Up and the twelve fill the screen)
-    body.innerHTML += `<p class="lbl cr-pick">Pick Your Country</p>
+    body.innerHTML += `<p class="lbl cr-pick">${T_('Pick Your Country')}</p>
       <div class="cr-nations">${careerNations(careerCat(cr)).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
     for (const b of body.querySelectorAll('[data-n]')) b.addEventListener('click', () => { careerAdvance(b.dataset.n); careerOpen(); });
     act.innerHTML = '';
     return;
   }
-  act.innerHTML = `<button class="btn primary" id="ce-go">Continue</button>`;
+  act.innerHTML = `<button class="btn primary" id="ce-go">${T_('Continue')}</button>`;
   $('ce-go').addEventListener('click', () => { careerAdvance(); careerOpen(); });
 }
 /* The transfer window: each offer a club's card (its kit, name, rating, stars and league), and his own club's card to Stay, in equal parts. */
@@ -20181,16 +26074,16 @@ function renderCareerMove() {
   const cr = career, team = careerTeamFor(cr, 'league'), cat = careerCat(cr), body = $('ce-body');
   $('ce-shirt').innerHTML = careerShirt(team, cr.num, 'big');
   $('ce-eyebrow').textContent = careerEyebrow(cr);
-  $('ce-title').textContent = 'Transfer Window'; $('ce-title').classList.remove('gold');
-  $('ce-line').textContent = 'Overall ' + careerOverall(cr.skills);
+  $('ce-title').textContent = T_('Transfer Window'); $('ce-title').classList.remove('gold');
+  $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills));
   const offers = (cr.offers || []).map(careerClubById).filter(Boolean);
-  body.innerHTML = `<div class="cr-offers" style="--n:${offers.length + 1}">${offers.map(t => careerOfferHtml(catSide(t, cat), t.id, careerLeagueName(careerListOf(t).key))).join('')}${careerOfferHtml(team, '', 'Stay')}</div>`;
+  body.innerHTML = `<div class="cr-offers" style="--n:${offers.length + 1}">${offers.map(t => careerOfferHtml(catSide(t, cat), t.id, T_(careerLeagueName(careerListOf(t).key)))).join('')}${careerOfferHtml(team, '', T_('Stay'))}</div>`;
   for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', () => { careerSign(b.dataset.sign); careerOpen(); });
   $('ce-act').innerHTML = '';
 }
 /* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. */
 function careerRestart() {
-  if (!careerRestartArmed) { careerRestartArmed = true; confirmArm(); $('ce-new').textContent = 'Tap Again to Start New Career'; return false; }
+  if (!careerRestartArmed) { careerRestartArmed = true; confirmArm(); $('ce-new').textContent = T_('Tap Again to Start New Career'); return false; }
   if (confirmSoon()) return false;
   careerRestartArmed = false; careerEnd(); careerNewOpen();
   return true;
@@ -20236,25 +26129,25 @@ const CAREER_LIFE = {
   morale:{ shade:0.05, drift:0.2, win:8, draw:2, loss:-6, deed:1, deedCap:3 },
   spirit:{ fade:-4, high:10, passes:6, tryPts:2, cap:6, support:0.7, preference:3, lat:3.5, back:1.2, hands:0.3 },   // high: 1 more off for every this many above 50; passes: passes involving him for each point; support: how much closer (or further) he runs; lat / back: never tighter than this to the ball
 };
-const CAREER_LIFE_KEYS = [['energy', 'Energy'], ['morale', 'Morale'], ['spirit', 'Team Spirit']];
+const CAREER_LIFE_KEYS = [['energy', K_('Energy')], ['morale', K_('Morale')], ['spirit', K_('Team Spirit')]];
 const CAREER_LIFE_COL = { energy:'#c4e65a', morale:'#ff7eb6', spirit:'#3ad6c0' };   // a colour per bar, on its chips too, never one a skill uses
 /* The dilemmas. from: the first year of a career it can come up in (1, 2 or 3, and every year after). Every option's fx is skill points (Pace to
    Stamina) and bar points; each option has something good in it. The question is the card's heading, the names its buttons.
    Two options of two chips each, and a name that fits one line of its button at 667x375 (tools/career-life.mjs measures them):
    a third of either, or a name on two lines, and the hub scrolls there. A name a device renders wider steps down (careerFit). */
 const CAREER_DILEMMAS = [
-  { id:'pizza', from:1, q:'Training or Pizza Night?', opts:[{ name:'Extra Training', fx:{ handling:2, energy:-15 } }, { name:'Team Pizza Night', fx:{ spirit:12, morale:6 } }] },
-  { id:'captain', from:1, q:'Kick With the Captain?', opts:[{ name:'Kicking Practice', fx:{ kicking:2, energy:-10 } }, { name:'Rest', fx:{ energy:20 } }] },
-  { id:'videos', from:1, q:'Videos or Video Games?', opts:[{ name:'Match Videos', fx:{ handling:2, energy:-5 } }, { name:'Video Games', fx:{ morale:8, energy:10 } }] },
-  { id:'film', from:1, q:'Early Night or Film Night?', opts:[{ name:'Early Night', fx:{ energy:20 } }, { name:'Team Film Night', fx:{ spirit:12, morale:6 } }] },
-  { id:'beach', from:1, q:'Beach Day or Tackling?', opts:[{ name:'Team Beach Day', fx:{ spirit:10, morale:6 } }, { name:'Tackle Drills', fx:{ power:2, energy:-15 } }] },
-  { id:'park', from:1, q:'Lie In or Touch Rugby?', opts:[{ name:'Lie In', fx:{ energy:20 } }, { name:'Touch Rugby', fx:{ spirit:10, pace:1 } }] },
-  { id:'party', from:1, q:'Party or Practice?', opts:[{ name:'Birthday Party', fx:{ spirit:12, morale:6 } }, { name:'Goal Kicking', fx:{ kicking:2, energy:-10 } }] },
-  { id:'gym', from:2, q:'Rest or Gym?', opts:[{ name:'Rest Day', fx:{ energy:20 } }, { name:'Gym Session', fx:{ power:2, energy:-15 } }] },
-  { id:'minis', from:2, q:'Help Coach the Minis?', opts:[{ name:'Help Coach', fx:{ spirit:8, morale:8 } }, { name:'Rest', fx:{ energy:20 } }] },
-  { id:'physio', from:3, q:'Physio or Bike Ride?', opts:[{ name:'Physio Session', fx:{ energy:20 } }, { name:'Bike Ride', fx:{ stamina:2, energy:-10 } }] },
-  { id:'school', from:3, q:'Autographs or Sprints?', opts:[{ name:'Sign Autographs', fx:{ morale:10, spirit:4 } }, { name:'Extra Sprints', fx:{ pace:2, energy:-15 } }] },
-  { id:'swim', from:3, q:'Swim or Long Run?', opts:[{ name:'Team Swim', fx:{ spirit:8, energy:10 } }, { name:'Long Run', fx:{ stamina:2, energy:-15 } }] },
+  { id:'pizza', from:1, q:K_('Training or Pizza Night?'), opts:[{ name:K_('Extra Training'), fx:{ handling:2, energy:-15 } }, { name:K_('Team Pizza Night'), fx:{ spirit:12, morale:6 } }] },
+  { id:'captain', from:1, q:K_('Kick With the Captain?'), opts:[{ name:K_('Kicking Practice'), fx:{ kicking:2, energy:-10 } }, { name:K_('Rest'), fx:{ energy:20 } }] },
+  { id:'videos', from:1, q:K_('Videos or Video Games?'), opts:[{ name:K_('Match Videos'), fx:{ handling:2, energy:-5 } }, { name:K_('Video Games'), fx:{ morale:8, energy:10 } }] },
+  { id:'film', from:1, q:K_('Early Night or Film Night?'), opts:[{ name:K_('Early Night'), fx:{ energy:20 } }, { name:K_('Team Film Night'), fx:{ spirit:12, morale:6 } }] },
+  { id:'beach', from:1, q:K_('Beach Day or Tackling?'), opts:[{ name:K_('Team Beach Day'), fx:{ spirit:10, morale:6 } }, { name:K_('Tackle Drills'), fx:{ power:2, energy:-15 } }] },
+  { id:'park', from:1, q:K_('Lie In or Touch Rugby?'), opts:[{ name:K_('Lie In'), fx:{ energy:20 } }, { name:K_('Touch Rugby'), fx:{ spirit:10, pace:1 } }] },
+  { id:'party', from:1, q:K_('Party or Practice?'), opts:[{ name:K_('Birthday Party'), fx:{ spirit:12, morale:6 } }, { name:K_('Goal Kicking'), fx:{ kicking:2, energy:-10 } }] },
+  { id:'gym', from:2, q:K_('Rest or Gym?'), opts:[{ name:K_('Rest Day'), fx:{ energy:20 } }, { name:K_('Gym Session'), fx:{ power:2, energy:-15 } }] },
+  { id:'minis', from:2, q:K_('Help Coach the Minis?'), opts:[{ name:K_('Help Coach'), fx:{ spirit:8, morale:8 } }, { name:K_('Rest'), fx:{ energy:20 } }] },
+  { id:'physio', from:3, q:K_('Physio or Bike Ride?'), opts:[{ name:K_('Physio Session'), fx:{ energy:20 } }, { name:K_('Bike Ride'), fx:{ stamina:2, energy:-10 } }] },
+  { id:'school', from:3, q:K_('Autographs or Sprints?'), opts:[{ name:K_('Sign Autographs'), fx:{ morale:10, spirit:4 } }, { name:K_('Extra Sprints'), fx:{ pace:2, energy:-15 } }] },
+  { id:'swim', from:3, q:K_('Swim or Long Run?'), opts:[{ name:K_('Team Swim'), fx:{ spirit:8, energy:10 } }, { name:K_('Long Run'), fx:{ stamina:2, energy:-15 } }] },
 ];
 /* Which of a season's rounds have a dilemma: three of five, the first always, so no two rounds running go without one,
    across a season's end too. */
@@ -20384,18 +26277,18 @@ function careerLifeSupport(T) {
 function careerLifeChip(k, v) {                      // "Energy −15", "Pace +2": a coloured chip, the sign always shown
   const name = (CAREER_LIFE_KEYS.find(([q]) => q === k) || careerSkills().find(([q]) => q === k) || [k, k])[1];
   const col = CAREER_LIFE_COL[k] || CAREER_COL[k] || 'var(--chalk)';
-  return `<span class="cr-chip" style="--k:${col}">${name} ${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`;
+  return `<span class="cr-chip" style="--k:${col}">${T_(name)} ${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`;
 }
 function careerLifeBarsHtml(cr) {                    // under the skill bars: Energy, Morale and Team Spirit, each a thin bar, its label and what last moved it
   const l = cr.life || careerLifeNew(), g = (careerLast && careerLast.life) || {};
   return `<div class="cr-life">${CAREER_LIFE_KEYS.map(([k, label]) => {
     const v = l[k], dv = g[k];
-    return `<div class="cr-lf" style="--k:${CAREER_LIFE_COL[k]}"><span class="lbl" data-fit>${label}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b><em${dv < 0 ? ' class="dn"' : ''}>${dv ? (dv > 0 ? '+' : '−') + Math.abs(dv) : ''}</em></div>`;
+    return `<div class="cr-lf" style="--k:${CAREER_LIFE_COL[k]}"><span class="lbl" data-fit>${T_(label)}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b><em${dv < 0 ? ' class="dn"' : ''}>${dv ? (dv > 0 ? '+' : '−') + Math.abs(dv) : ''}</em></div>`;
   }).join('')}</div>`;
 }
 function careerDilemmaHtml(d) {
-  return `<h3 class="cr-q" data-fit>${esc(d.q)}</h3><div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
-    `<button class="btn cr-opt" data-o="${i}"><span class="nm" data-fit>${esc(o.name)}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>`;
+  return `<h3 class="cr-q" data-fit>${esc(T_(d.q))}</h3><div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
+    `<button class="btn cr-opt" data-o="${i}"><span class="nm" data-fit>${esc(T_(o.name))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>`;
 }
 /* renderCareer's last step: the bars on the card, and this round's dilemma in place of the fixture and Play Match until it is answered. */
 function careerLifeRender(cr) {
@@ -20963,12 +26856,14 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   profile:{ AGES:PROFILE_AGES, GENDERS:PROFILE_GENDERS, LEVELS:PROFILE_LEVELS, at:profileAt, suggest:profileSuggest, setupClub:profileSetupClub, lookClub:profileLookClub, BODIES:PROFILE_BODIES, NUM:PROFILE_NUM, STEPS:PROFILE_STEPS, get:() => profile, set:v => { profile = v; }, clean:cleanProfile, saved:profileSaved, lookClean:profileLookClean, cat:profileCat, level:profileLevel, apply:profileSet, natOf:profileNatOf, careerCat:profileCareerCat, careerLook:profileCareerLook, you:profileYou,
     first:() => profileFirst, setFirst:v => { profileFirst = !!v; }, auto:profileAuto, boot:profileBoot, open:profileSetupOpen, run:() => profileRun, step:profileStep, answer:profileAnswer, skip:profileSkip, back:profileBack, clubPick:profileClubPick, end:profileSetupEnd, setupCat:profileSetupCat,
     profileOpen, render:profileRender, age:profileAge, gender:profileGender, settings:profileSettings, decides:profileDecides, catFixed:() => pickCatFixed(), homePic:profileHomePic, draw:profileDraw, artIn:profileArtIn, lookFor:() => lookFor, lookDraft, lookOpen:careerLookOpen, lookSet:careerLookSet },
+  lang:{ LANGS, WORDS:LANG_WORDS, set:langSet, get:() => langCode, device:langDevice, page:langPage, T:T_, TN:TN_, side:sideName, num:langNum, listen:v => { langMissed = v; }, missed:() => langMissed, open:langOpen, close:langClose, choose:langChoose, card:() => langCard, setReload:f => { langReload = f; }, watching:() => !!langWatching },   // src/lang.js
   GAME_VERSION,
   get M() { return M; } };
 
 function start(data) {
   load();
   if (data && ('champ' in data || data.settings || data.custom || 'champHistory' in data || 'seasonSerial' in data || 'career' in data || 'importLeague' in data || 'store' in data || 'cup' in data || 'locker' in data || 'profile' in data || 'form' in data)) restore(data);
+  langSet(settings.lang);                                   // before anything is drawn: the save's language, or the device's (src/lang.js)
   resize(); setDesk();
   setTimeout(artLoad, 0);                                   // in every case: the demo behind the menu uses them, whatever camera is saved. In the background: an empty pitch or the code-drawn men until they are in, or if they never come
   window.addEventListener('resize', () => { resize(); if (input.stickId === null) restStick(); pickResize(); if (!$('s-cup').hidden) cupFit($('s-cup')); homeFit(); });

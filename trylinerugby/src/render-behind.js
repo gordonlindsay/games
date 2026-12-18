@@ -528,20 +528,20 @@ function renderBehind(dt) {
       if (shown.gold) groundRing(cam, shown.to.x, shown.to.y, BV_RING*1.6, ringCol(t), 2.5, [4, 3]);
       else groundRing(cam, shown.to.x, shown.to.y, BV_RING*1.6, shown.marked ? SUPPORT.tint : 'rgba(244,241,232,.95)', shown.marked ? 2.5 : 2, [4, 3]);
       if (shown.gold && shown.marked) groundRing(cam, shown.to.x, shown.to.y, BV_RING*1.15, SUPPORT.tint, 2);
-      if (shown.marked) targetCue(shown.to, 'Marked', '#f1eee4');
-      else if (shown.free === shown.to) targetCue(shown.to, 'Free', '#f1eee4');
+      if (shown.marked) targetCue(shown.to, T_('Marked##by a defender'), '#f1eee4');
+      else if (shown.free === shown.to) targetCue(shown.to, T_('Free##unmarked'), '#f1eee4');
       bvChevron(cam, shown.to, shown.gold ? ringCol(t) : 'rgba(244,241,232,.95)');
     }
-    if (shown.free && shown.free !== shown.to) targetCue(shown.free, 'Free', '#f1eee4');
+    if (shown.free && shown.free !== shown.to) targetCue(shown.free, T_('Free##unmarked'), '#f1eee4');
   }
-  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Pick Up', ringCol(M.set.team));
+  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, T_('Pick Up##the ball'), ringCol(M.set.team));
   for (const t of [0, 1]) {                                  // switch target
     const ctrl = ctrls[t];
     if (!(ctrl && M.phase === 'play' && !ourBall(t))) continue;
     const q = switchTarget(t);
     if (!q) continue;
     groundRing(cam, q.x, q.y, BV_RING*1.45, ringCol(t), 2, [4, 3]);
-    if (switchUseful(t)) targetCue(q, 'Switch', ringCol(t));
+    if (switchUseful(t)) targetCue(q, T_('Switch'), ringCol(t));
     bvChevron(cam, q, ringCol(t));
   }
   for (const t of [0, 1]) {                                  // kick aim

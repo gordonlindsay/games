@@ -206,7 +206,7 @@ function chargeDownBy(c, q, quiet, at) {                   // q blocks c's kick 
   } else { b.x = c.x + d*0.6; b.y = c.y; b.z = 1; b.vx = -d*(3+rnd()*4); b.vy = (rnd()-0.5)*5; b.vz = 2; }
   c.hold = 0;
   M.phase = 'play'; clearCharge();
-  if (!quiet) { say('Charged Down', 'small'); sfx('tackle'); }
+  if (!quiet) { say(K_('Charged Down'), 'small'); sfx('tackle'); }
 }
 function doKick(c, power, lat) {
   if (chargeDown(c)) return;

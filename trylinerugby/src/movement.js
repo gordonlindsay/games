@@ -279,7 +279,7 @@ function userMove(p, dt, inp) {
 }
 function throwUserPass(c, shown) {
   sideOf(c.team).pass = null;
-  if (!shown || !shown.to) { say('No Support', 'small'); return; }
+  if (!shown || !shown.to) { say(K_('No Support'), 'small'); return; }
   passOrBlock(c, shown.to, { long:!!shown.gold });          // the other side's human may get a Block on it
 }
 function startUserPass(c) {                                // a tap (no hold) is today's pass; a finger still down starts the charge. Inside the catch gate the press is kept, not dropped.
@@ -364,7 +364,7 @@ function sideStep(c, j, s) {                               // the carrier steps 
   const K = MOVES.step;
   c.side = K.side; c.vx += j.x*K.push; c.vy += j.y*K.push;
   M.stats.steps = (M.stats.steps || 0) + 1; st('steps' + c.team);
-  if (ringed(c)) tag('Side Step', c.x, c.y);
+  if (ringed(c)) tag(K_('Side Step'), c.x, c.y);
   sfx('whoosh'); buzz(15, c.team);
   artStepped(c, s);                                        // the art's feint: render-only, nothing else reads it
 }
@@ -381,8 +381,8 @@ function dummyPass(c, r) {                                 // c shows a pass to 
     q.vy += (Math.sign(r.y - q.y) || 1)*K.shove;
     q.bite = K.drift; q.biteTo = r;
     st('sold' + t);
-    tag('Dummy', c.x, c.y); buzz(15, t);
-  } else if (isHuman(t)) tag('Not Fooled', c.x, c.y);
+    tag(K_('Dummy'), c.x, c.y); buzz(15, t);
+  } else if (isHuman(t)) tag(K_('Not Fooled'), c.x, c.y);
   return true;
 }
 const dirKeyHeld = (inp, d) => { for (const code of inp.keys) { const k = KEYDIR[code]; if (k && (d == null || keyFwd(inp, k)*d < 0)) return true; } return false; };   // any direction key, or (with d) one pointing back toward his own line
@@ -563,7 +563,7 @@ function matchUpdate(dt) {
   const clockOn = M.phase === 'play' || (M.phase === 'set' && M.set.kind !== 'try' && M.set.kind !== 'score');
   if (clockOn) {
     M.clock += dt; M.dclock += dt;
-    if (!M.hooter && M.clock >= periodLen()) { M.hooter = true; if (!M.demo) { say('Last Play'); sfx('horn'); } }
+    if (!M.hooter && M.clock >= periodLen()) { M.hooter = true; if (!M.demo) { say(K_('Last Play')); sfx('horn'); } }
   }
   handleUser(dt);
   if (M.phase === 'cut') return;                           // a drop goal's close-up opened on this step: the world is frozen from here

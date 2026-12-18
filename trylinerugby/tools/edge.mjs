@@ -6,6 +6,7 @@
 // node tools/edge.mjs           (SEED=17 unless set; VERBOSE=1 lists every check)
 // node tools/edge.mjs --pins    prints this build's fingerprints with EDGE off; GAME=<90353c3>/index.html node tools/edge.mjs --pins pinned BASE
 process.env.SEED ??= '17';
+import { unwrapped } from './source.mjs';
 const { T, reseed, rndCalls, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs } = await import('./harness.mjs');
 const { LB, PROFILES, casualStep } = await import('./bot.mjs');   // the casual adult, and the Line Break rule bot.mjs watches from outside
 const X = T.teams, D = T.debug, E = T.edge, C = T.career, STEP = T.STEP, M = () => T.M, $ = id => document.getElementById(id);
@@ -344,7 +345,7 @@ begin('4 words');
 {
   const fs = await import('node:fs');
   const src = fs.readFileSync(new URL('../src/edge.js', import.meta.url), 'utf8');
-  const says = [...src.matchAll(/say\('([^']+)'/g)].map(m => m[1]);
+  const says = [...unwrapped(src).matchAll(/say\('([^']+)'/g)].map(m => m[1]);
   ok(says.join() === 'Line Break', `the one call: ${says.join(', ')}`);
   ok(says.every(w => w.split(' ').every(x => /^[A-Z]/.test(x))), 'Title Case');
   ok(!/[←→↑↓⇐⇒➜»›—]/.test(src), 'no arrow glyph and no em dash');

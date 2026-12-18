@@ -6,6 +6,7 @@
 // checked against a stand-in that keeps to its contract (stubCups, through careerCups' hook), so this file needs no cups.
 // node tools/career.mjs   Exits 1 on any failure.
 process.env.SEED ??= '29';
+import { unwrapped } from './source.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
@@ -479,7 +480,7 @@ C.setCups(false);                                    // no cups unless a section
   { const w = writes;   // a drill left before it finished (the ready card's leave button, Pause then Quit, Back): the session is still there
     ok(C.trainDone({ id:'egg', stars:0, success:false, skill:'handling', quit:true }) === null && json(cr.skills) === snap && !cr.trained && writes === w && shown() === 's-career' && !$('cr-train').disabled, 'a drill left before it finished gives nothing and keeps the session');
     ok(C.trainDone({ id:'egg', stars:3, success:true, quit:true }) === null && json(cr.skills) === snap && !cr.trained, 'even one that claims stars'); }
-  { const src = readGameSource(); ok(/practiceStart\(id, \{ onDone:careerTrainDone, leaveLabel:'Back to Career' \}\)/.test(src), 'a career drill\'s leave button reads Back to Career'); }
+  { const src = readGameSource(); ok(/practiceStart\(id, \{ onDone:careerTrainDone, leaveLabel:K_\('Back to Career'\) \}\)/.test(src), 'a career drill\'s leave button reads Back to Career'); }
   cr.skills.handling = 97; ok(gain({ id:'egg', stars:3 }, 'handling') === 2 && cr.skills.handling === 99, 'skills stop at 99');
   ok(C.TRAIN.every((v, i, a) => !i || v > a[i - 1]), 'more stars, more points');
   // the drill list: every game that exists, Driving from the first year; never a contact game for the youngest (practiceBarred: the Kids level, or Minis)
@@ -833,7 +834,7 @@ C.setCups(false);                                    // no cups unless a section
   ok(/\.btn\.bx\{display:flex;[^}]*height:100%;/.test(src) && /\.home-main\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);/.test(src), 'the box big, in a half of its row (Match | Career)');
   ok(!/[←-↙⇐-⇙]/.test(career), 'no arrow glyph on the career screens');
   for (const id of SCREENS) ok(new RegExp(`id="${id}"[\\s\\S]*?data-back>Back to (Menu|Career|New Player)<`).test(html), `${id} has a Back button`);
-  ok(/id="cr-play">Play Match</.test(career) && /<div class="row2" id="cr-trow"><button class="btn" id="cr-train">Train<\/button><button class="btn" id="cr-table">Table<\/button><\/div>/.test(career), 'the hub: Play Match on its own, Train and Table as equal halves');
+  ok(/id="cr-play">Play Match</.test(career) && /<div class="row2" id="cr-trow"><button class="btn" id="cr-train" data-note="verb">Train<\/button><button class="btn" id="cr-table" data-note="league">Table<\/button><\/div>/.test(career), 'the hub: Play Match on its own, Train and Table as equal halves');
   ok(/<div class="row2"><button class="btn" id="ce-back" data-back>Back to Menu<\/button><button class="btn warn" id="ce-new">Start New Career<\/button><\/div>/.test(career), 'between phases: Back to Menu and Start New Career as equal halves, as the hub\'s Back to Menu and Start Fresh');
   // home
   C.set(null); X.setChamp(null); C.renderHome();
@@ -843,8 +844,8 @@ C.setCups(false);                                    // no cups unless a section
   ok(!$('career-note').hidden && /^Continue · Round 1 v /.test($('career-note').textContent) && $('game-note').textContent === 'Quick Match', 'with one and nothing else under way: the Career tile\'s own note says it (Continue · Round 1 v ...; 1.10, Continue having left the home), Game\'s still Quick Match');
   T.debug.settings().last = 'champ'; X.newChamp(X.NATIONS[0], X.NATIONS.slice(1, 6)); X.renderHome();
   { const f = C.ahead(cr), opp = f.teams[f.home === f.user ? f.away : f.home].name, safe = opp.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const menusSrc = fs.readFileSync(new URL('../src/ui-menus.js', import.meta.url), 'utf8');
-    ok(!$('career-note').hidden && $('career-note').textContent === 'Continue · Round 1 v ' + opp && $('career-note').dataset.fix === 'Round 1 v ' + opp && /^Continue · /.test($('game-note').textContent) && /function homeNoteSet\(el, fix, plain\) \{\s*if \(fix\) \{ el\.dataset\.fix = fix; el\.textContent = 'Continue · ' \+ fix; \}/.test(menusSrc) && !/career-note'\)\.innerHTML|note\.innerHTML/.test(menusSrc + fs.readFileSync(new URL('../src/ui-career.js', import.meta.url), 'utf8')) && safe !== opp === /[&<>]/.test(opp), `with a championship too (on Game's note): the Career tile's note, its fixture (Continue · Round 1 v ${opp}) with no year and no club (My Team's box names it), written as text, never markup, so the club's name never reaches it unescaped`); }
+    const menusSrc = unwrapped(fs.readFileSync(new URL('../src/ui-menus.js', import.meta.url), 'utf8'));
+    ok(!$('career-note').hidden && $('career-note').textContent === 'Continue · Round 1 v ' + opp && $('career-note').dataset.fix === 'Round 1 v ' + opp && /^Continue · /.test($('game-note').textContent) && /function homeNoteSet\(el, fix, plain\) \{\s*if \(fix\) \{ el\.dataset\.fix = fix; el\.textContent = 'Continue' \+ ' · ' \+ fix; \}/.test(menusSrc) && !/career-note'\)\.innerHTML|note\.innerHTML/.test(menusSrc + fs.readFileSync(new URL('../src/ui-career.js', import.meta.url), 'utf8')) && safe !== opp === /[&<>]/.test(opp), `with a championship too (on Game's note): the Career tile's note, its fixture (Continue · Round 1 v ${opp}) with no year and no club (My Team's box names it), written as text, never markup, so the club's name never reaches it unescaped`); }
   X.setChamp(null);
   // the new player screen, and his club
   C.set(null); C.newOpen();

@@ -12,8 +12,8 @@
      repeated, and digits and symbols typed for letters are read as those letters, so a disguise is caught.
    ========================================================= */
 const SQUAD_SIZE = 7, SQUAD_SURNAME = 12, SQUAD_NICK = 10;
-const SQUAD_ROLES = ['Forward', 'Forward', 'Forward', 'Scrum-Half', 'Fly-Half', 'Centre', 'Wing'];   // shirts 1 to 7 (traits.js)
-const NAME_SAY = "Let's try a different name.";
+const SQUAD_ROLES = [K_('Forward'), K_('Forward'), K_('Forward'), K_('Scrum-Half'), K_('Fly-Half'), K_('Centre##position'), K_('Wing##position')];   // shirts 1 to 7 (traits.js)
+const NAME_SAY = K_("Let's try a different name.");
 /* A name as kept: letters in any script, an apostrophe, a hyphen and single spaces, max characters at most (careerName's rule). */
 function nameText(v, max) { return Array.from(String(v == null ? '' : v).normalize('NFC').replace(/[^\p{L}' -]/gu, '').replace(/\s+/g, ' ').trim()).slice(0, max).join('').trim(); }
 

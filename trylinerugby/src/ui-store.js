@@ -13,18 +13,18 @@
      Grown-Ups panel. The grown-up check, then Are you 18 or over? and How Your Name Appears; Continue opens the grown-up's own mail app
      with the request written out (storeWallMail, src/store.js). The game sends nothing and keeps no name.
    ========================================================= */
-const STORE_NAMES = { champ:'Championship', career:'Career', create:'Create Team', hard:'Professional and International', import:'Add Your Team', legends:'Legends', teams:'All Teams' };
-const STORE_LINE = { full:'Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams', fan:'Full Game · Add Your Team · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
-const storeLineFull = () => STORE_LINE.full.split(' · ').map(x => (x.split(' ').length <= 2 ? x.split(' ').join('\u00a0') : x)).join(' · ');   // a short item kept on one line (All Teams, never All at a line's end)
+const STORE_NAMES = { champ:K_('Championship'), career:K_('Career'), create:K_('Create Team'), hard:K_('Professional and International'), import:K_('Add Your Team'), legends:K_('Legends'), teams:K_('All Teams') };
+const STORE_LINE = { full:K_('Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams'), fan:K_('Full Game · Add Your Team · Super Fan Badge') };   // the Full Game's in the store's own order (Career, Championship and International modes)
+const storeLineFull = () => T_(STORE_LINE.full).split(' · ').map(x => (x.split(' ').length <= 2 ? x.split(' ').join('\u00a0') : x)).join(' · ');   // a short item kept on one line (All Teams, never All at a line's end)
 const STORE_MSG = {
-  pending:'Waiting for a grown-up to approve it.',
-  failed:'The purchase did not go through.',
-  store:'Could not reach the store. Try again later.',
-  restored:'Purchases restored.',
-  none:'No purchases to restore.',
-  same:'Purchases are up to date.',
-  kids:'Minis level is back to the start.',
-  easy:'Difficulty is now Juniors.',
+  pending:K_('Waiting for a grown-up to approve it.'),
+  failed:K_('The purchase did not go through.'),
+  store:K_('Could not reach the store. Try again later.'),
+  restored:K_('Purchases restored.'),
+  none:K_('No purchases to restore.'),
+  same:K_('Purchases are up to date.'),
+  kids:K_('Minis level is back to the start.'),
+  easy:K_('Difficulty is now Juniors.'),
 };
 let storeUi = { mode:'grown', feature:null, then:null, busy:false, msg:'', token:0, back:null };
 
@@ -51,7 +51,7 @@ function storeRender() {
   const g = $('b-grown'), set = $('hp-settings');
   g.hidden = !live; set.classList.toggle('grown', live);    // Settings: Sound | Match Help | Grown-Ups in thirds
   const ready = live && kidsReady();                        // a dot on Grown-Ups when Move Up to Easy is waiting there (and on the Team and Settings tile: homeSetNote, src/ui-menus.js); touched only when it changes
-  if (g.classList.contains('note') !== ready) { g.classList.toggle('note', ready); g.setAttribute('aria-label', ready ? 'Grown-Ups, a suggestion waiting' : 'Grown-Ups'); }
+  if (g.classList.contains('note') !== ready) { g.classList.toggle('note', ready); g.setAttribute('aria-label', ready ? T_('Grown-Ups, a suggestion waiting') : T_('Grown-Ups')); }
   storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career'); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');
   const seg = [...document.querySelectorAll('.seg[data-key]')].find(g => g.dataset.key === 'diff');
   if (seg) for (const b of [...seg.children].slice(3)) storeMark(b, 'hard');
@@ -63,7 +63,7 @@ function storeRender() {
   const c = storeFanMine(), t = storeTeamOf(c), b = $('st-fan');   // a Super Fan of My Team's club: the badge over the name in My Team's box, and the box in the club's colours
   if (c && t) {
     const rosette = typeof lockerFanClubs === 'function' && lockerFanClubs().some(x => x.club === c);   // the Super Fan trophy, once it is held (src/locker.js)
-    b.innerHTML = storeShield(t, c) + '<span>Super Fan</span>' + (rosette ? `<span class="my-ros"><span class="cup-trophy" data-kind="fan" data-metal="${typeof trophyMetal === 'function' ? trophyMetal('fan') : 'gold'}" role="img" aria-label="Super Fan Trophy"></span></span>` : '');   // the rosette in a span of its own: a filter on the trophy itself would be masked away with it
+    b.innerHTML = storeShield(t, c) + '<span>' + T_('Super Fan') + '</span>' + (rosette ? `<span class="my-ros"><span class="cup-trophy" data-kind="fan" data-metal="${typeof trophyMetal === 'function' ? trophyMetal('fan') : 'gold'}" role="img" aria-label="${T_('Super Fan Trophy')}"></span></span>` : '');   // the rosette in a span of its own: a filter on the trophy itself would be masked away with it
     b.hidden = false;
   } else if (!b.hidden) { b.hidden = true; b.innerHTML = ''; }
   storeThemeHome(c && t ? t : null);
@@ -183,29 +183,29 @@ function storeCardFocus() {
 /* The Super Fan's line wraps only between its items on a narrow phone, never inside one (no lone Badge). */
 function storeOfferHtml(o, busy) {
   const price = storePrices[o.id] ? ' · ' + esc(storePrices[o.id]) : '', dis = busy ? ' disabled' : '';
-  if (o.kind === 'full') return `<button class="btn primary st-buy" data-buy="${o.id}"${dis}>Full Game${price}<small class="hsub">${storeLineFull()}</small></button>`;
+  if (o.kind === 'full') return `<button class="btn primary st-buy" data-buy="${o.id}"${dis}>${T_('Full Game')}${price}<small class="hsub">${storeLineFull()}</small></button>`;
   const c = o.club, t = storeTeamOf(c);
-  return `<div class="st-fanbuy"><button class="btn st-buy" data-buy="${o.id}"${dis}>${jersey(t)}<span class="st-nm">Super Fan · ${esc(c.name)}${price}<small class="hsub">${STORE_LINE.fan.split(' · ').map(x => x.split(' ').join('\u00a0')).join(' · ')}</small></span></button><p class="st-share">${esc(storeShareLine(c))}</p></div>`;
+  return `<div class="st-fanbuy"><button class="btn st-buy" data-buy="${o.id}"${dis}>${jersey(t)}<span class="st-nm">${T_('Super Fan')} · ${esc(c.name)}${price}<small class="hsub">${T_(STORE_LINE.fan).split(' · ').map(x => x.split(' ').join('\u00a0')).join(' · ')}</small></span></button><p class="st-share">${esc(storeShareLine(c))}</p></div>`;
 }
 function storeCardRender() {
   const u = storeUi, app = storeNative(), grown = u.mode === 'grown';
-  $('st-eyebrow').textContent = grown ? 'Grown-Ups' : 'Unlock';
-  $('st-title').textContent = grown ? (app ? 'Purchases' : 'Full Game') : STORE_NAMES[u.feature] || 'Full Game';
+  $('st-eyebrow').textContent = grown ? T_('Grown-Ups') : T_('Unlock');
+  $('st-title').textContent = grown ? (app ? T_('Purchases') : T_('Full Game')) : T_(STORE_NAMES[u.feature]) || T_('Full Game');
   const have = [];
   if (app && grown) {                      // the panel says what this device has
     const c = storeFanClub();
-    if (c) have.push(`<p class="st-own st-fanown">${jersey(storeTeamOf(c))}<span class="st-ownname">Super Fan · ${esc(c.name)}</span><button class="btn st-wall" data-wall="${esc(c.key)}">Join the Supporters' Wall</button></p>`);   // beside the club's name, as on the Locker's tile: a row of its own pushed the panel off a phone with the Kids buttons and a message up
-    else if (storeBought.includes(STORE_FULL)) have.push('<p class="st-own"><span>Full Game Unlocked</span></p>');
+    if (c) have.push(`<p class="st-own st-fanown">${jersey(storeTeamOf(c))}<span class="st-ownname">${T_('Super Fan')} · ${esc(c.name)}</span><button class="btn st-wall" data-wall="${esc(c.key)}">${T_("Join the Supporters' Wall")}</button></p>`);   // beside the club's name, as on the Locker's tile: a row of its own pushed the panel off a phone with the Kids buttons and a message up
+    else if (storeBought.includes(STORE_FULL)) have.push('<p class="st-own"><span>' + T_('Full Game Unlocked') + '</span></p>');
   }
   $('st-have').innerHTML = have.join(''); $('st-have').hidden = !have.length;
   for (const b of $('st-have').querySelectorAll('[data-wall]')) { b.disabled = u.busy; b.addEventListener('click', () => storeWallAsk(b.dataset.wall)); }
   const link = storeAppLink();
   $('st-offers').innerHTML = app ? storeOffers(grown ? null : u.feature).map(o => storeOfferHtml(o, u.busy)).join('')
-    : link ? `<button class="btn primary" id="st-app">Get the App${u.feature === 'import' ? '' : `<small class="hsub">${storeLineFull()}</small>`}</button>` : '';   // Add Your Team is the Super Fan's, not the Full Game's
+    : link ? `<button class="btn primary" id="st-app">${T_('Get the App')}${u.feature === 'import' ? '' : `<small class="hsub">${storeLineFull()}</small>`}</button>` : '';   // Add Your Team is the Super Fan's, not the Full Game's
   for (const b of $('st-offers').querySelectorAll('[data-buy]')) b.addEventListener('click', () => storeBuyAsk(b.dataset.buy));
   const ga = $('st-offers').querySelector ? $('st-offers').querySelector('#st-app') : null;
   if (ga) ga.addEventListener('click', () => storeLeave(link));
-  $('st-msg').textContent = u.msg; $('st-msg').hidden = !u.msg;
+  $('st-msg').textContent = T_(u.msg); $('st-msg').hidden = !u.msg;
   $('st-links').hidden = !grown;
   const kidsReset = grown && settings.kidsR > 0;            // Reset Kids Level: only once the Kids rating has moved (src/kids.js), for a sibling or a fresh start
   const kidsEasy = grown && kidsReady();                    // Move Up to Easy: once the child has outgrown Kids (KIDS_EASY, src/kids.js)
@@ -213,8 +213,8 @@ function storeCardRender() {
   $('st-easy').hidden = !kidsEasy; $('st-links').classList.toggle('four', kidsReset && kidsEasy);   // the two Kids buttons share their row in halves   // Privacy | Support, then Reset Kids Level across the row
   $('st-restore').hidden = !app; $('st-restore').disabled = u.busy;
   $('st-row').classList.toggle('one', !app);
-  $('st-back').textContent = !$('s-teams').hidden ? 'Back to Teams' : !$('s-join').hidden ? 'Back to Players' : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? 'Back to ' + ($('su-title').textContent || 'Setup')
-    : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? 'Back to Team' : 'Back to Menu';   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
+  $('st-back').textContent = !$('s-teams').hidden ? T_('Back to Teams') : !$('s-join').hidden ? T_('Back to Players') : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? T_('Back to {0}', $('su-title').textContent || T_('Setup'))
+    : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? T_('Back to Team') : T_('Back to Menu');   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
   const card = $('m-store').querySelector ? $('m-store').querySelector('.card') : null;
   if (card) { card.classList.toggle('solo', !$('st-offers').innerHTML); if (!$('m-store').hidden) careerFit(card); }   // nothing on offer: one column; a long title steps down to fit (careerFit, ui-career.js)
 }

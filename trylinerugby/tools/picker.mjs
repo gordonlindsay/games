@@ -7,6 +7,7 @@
 // 844x390, 667x375, 844x340, 667x320 and 568x320 with no scroll and every target 44px or more, each place's form of the areas' names, the
 // keyboard, a controller and the lift's hint, a finger's swipe, and reduced motion.
 // node tools/picker.mjs
+import { unwrapped } from './source.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -641,8 +642,8 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   ok((json(at({ closest:() => ({ dataset:{ side:'1' } }), dataset:{ act:'cprev' } })) === json({ s:1, act:'prev' }) && json(at({ closest:() => ({ dataset:{ side:'0' } }), dataset:{ act:'cnext' } })) === json({ s:0, act:'next' })), 'pickAt reads the card\'s chevrons as Previous and Next');
   D.openTeams('quick'); P.group(0, view(0).ladder.findIndex(x => x.key === 'nat.arg') - view(0).gi);
   ok(/<span class="pk-chev prev off" data-act="cprev"/.test(P.panel(0)) && /<span class="pk-chev next off" data-act="cnext"/.test(P.panel(0)), 'a group of one (Argentina): the card\'s chevrons off, as Previous and Next are');
-  const menus = fs.readFileSync(new URL('../src/ui-menus.js', import.meta.url), 'utf8'), body = readGameSource();
-  ok(/<button class="btn pk-find" id="t-find" aria-label="Filter Teams" aria-haspopup="dialog"><svg [^]*?<\/svg><span>Filter<\/span><\/button>/.test(body) && menus.includes("$('t-find').setAttribute('aria-label', 'Filter ' + pickFindWord());") && menus.includes("const pickFindWord = () => (pickMode === 'career' || pickMode === 'setup' || flClubsOnly() ? 'Clubs' : 'Teams');") && menus.includes("const flClubsOnly = () => pickMode === 'my' && FL.top;"), 'the search icon with its word, Filter, named Filter Teams, or Filter Clubs where only clubs are listed (Career\'s, the setup\'s, and My Team\'s Filter at the top with no club: 1.10) (the browser checks the name as drawn)');
+  const menus = unwrapped(fs.readFileSync(new URL('../src/ui-menus.js', import.meta.url), 'utf8')), body = readGameSource();
+  ok(/<button class="btn pk-find" id="t-find" aria-label="Filter Teams" aria-haspopup="dialog"><svg [^]*?<\/svg><span>Filter<\/span><\/button>/.test(body) && menus.includes("$('t-find').setAttribute('aria-label', pickFindWord() === 'Clubs' ? 'Filter Clubs' : 'Filter Teams');") && menus.includes("const pickFindWord = () => (pickMode === 'career' || pickMode === 'setup' || flClubsOnly() ? 'Clubs' : 'Teams');") && menus.includes("const flClubsOnly = () => pickMode === 'my' && FL.top;"), 'the search icon with its word, Filter, named Filter Teams, or Filter Clubs where only clubs are listed (Career\'s, the setup\'s, and My Team\'s Filter at the top with no club: 1.10) (the browser checks the name as drawn)');
   D.goHome(); fresh();
 }
 

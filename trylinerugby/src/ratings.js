@@ -17,7 +17,7 @@ const sumOfOverall = ov => { const n = ABILITIES.length; return n + Math.round((
    Whole numbers between those (a career player's rating can be any) take the stars of the value below. */
 function starsOfOverall(ov) { return ov >= 90 ? 5 : ov >= 75 ? 4.5 : ov >= 70 ? 4 : ov >= 61 ? 3.5 : ov >= 55 ? 3 : ov >= 49 ? 2.5 : ov >= 43 ? 2 : 1; }
 const starsOf = t => starsOfOverall(overallOf(t));
-const starsWords = n => n + (n === 1 ? ' Star' : ' Stars');   // the text alternative, and the words on a level
+const starsWords = n => TN_(n, '{0} Star', '{0} Stars');   // the text alternative, and the words on a level
 /* A team you make or import is set at a level, which gives it a fixed amount of ability: the one table of level, overall and stars. budget: the points to spend above 1 in each ability.
    Each level is the best built-in side of that league on the clubs' ladder (CLUB_RATED), so a level means what a built-in side of it means:
    Counties 5 43 and Counties 3 46 (every side of each), Counties 1 52 (Cobham, Weybridge), Regional 2 55 (Ironsides), Regional 1 61 (Farnham),
@@ -31,8 +31,8 @@ const starsWords = n => n + (n === 1 ? ' Star' : ' Stars');   // the text altern
    Counties 5's own sides are spread 42 to 40 by their table since 1.9.3 (PART_SUM, below) by part points, which a level cannot spend,
    so the level stays 40, its foot, not its best: a made or imported Counties 5 team is as it was. */
 const LOCAL_RERATE = LOCAL.on && LOCAL.rerate;   // LOCAL='{"rerate":false}' (tools/harness.mjs): 8089294's ratings, the proof behind the rerating's re-pins
-const TEAM_LEVELS = [...(LOCAL_RERATE ? [['c5', 'Counties 5', 40], ['c3', 'Counties 3', 43], ['c1', 'Counties 1', 49], ['r2', 'Regional 2', 52], ['r1', 'Regional 1', 58]]
-  : [['c5', 'Counties 5', 43], ['c3', 'Counties 3', 46], ['c1', 'Counties 1', 52], ['r2', 'Regional 2', 55], ['r1', 'Regional 1', 61]]), ['nat', 'Championship', 64], ['top', 'Top Flight', 72], ['champ', 'National Champions', 75]]
+const TEAM_LEVELS = [...(LOCAL_RERATE ? [['c5', K_('Counties 5'), 40], ['c3', K_('Counties 3'), 43], ['c1', K_('Counties 1'), 49], ['r2', K_('Regional 2'), 52], ['r1', K_('Regional 1'), 58]]
+  : [['c5', K_('Counties 5'), 43], ['c3', K_('Counties 3'), 46], ['c1', K_('Counties 1'), 52], ['r2', K_('Regional 2'), 55], ['r1', K_('Regional 1'), 61]]), ['nat', K_('Championship'), 64], ['top', K_('Top Flight'), 72], ['champ', K_('National Champions'), 75]]
   .map(([id, name, overall]) => ({ id, name, overall, stars:starsOfOverall(overall), budget:sumOfOverall(overall) - ABILITIES.length }));
 const LEVEL_WAS = { euro:'champ' };   // a level that has gone, as a save may still hold it
 const levelById = id => TEAM_LEVELS.find(l => l.id === id) || TEAM_LEVELS.find(l => l.id === LEVEL_WAS[id]) || null;
@@ -155,9 +155,9 @@ function ratingsSync() {                           // on the way to a pick, neve
   ratingsNow = ratingsWaiting; ratingsWaiting = null;   // held, not yet applied: the nations here are main's official tables (natList, data.js), and a fetched table reaches them once the teams builder wires it (README, integration list)
   return true;
 }
-const RATINGS_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const ratingsDate = d => { const [y, m, day] = d.split('-'); return +day + ' ' + RATINGS_MONTHS[+m - 1] + ' ' + y; };
-const ratingsLine = () => 'Ratings from World Rankings and Recent Results · Updated ' + ratingsDate(ratingsNow.date);
+const RATINGS_MONTHS = [K_('Jan'), K_('Feb'), K_('Mar##month'), K_('Apr'), K_('May##month'), K_('Jun'), K_('Jul'), K_('Aug'), K_('Sep'), K_('Oct'), K_('Nov'), K_('Dec')];
+const ratingsDate = d => { const [y, m, day] = d.split('-'); return T_('{0} {1} {2}##day, month, year', +day, T_(RATINGS_MONTHS[+m - 1]), y); };
+const ratingsLine = () => T_('Ratings from World Rankings and Recent Results') + ' · ' + T_('Updated {0}', ratingsDate(ratingsNow.date));
 async function ratingsFetch(get) {                 // resolves true when a good file is waiting; never throws, never retries
   try {
     const res = await get('ratings.json', { cache:'no-cache', credentials:'same-origin' });

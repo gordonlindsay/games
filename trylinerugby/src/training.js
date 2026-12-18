@@ -56,11 +56,11 @@ function drillRun(p, dt, box, sprint, slide) {              // the human's own r
 }
 function drillTag(text, x, y) { M.tags.push({ text, x, y, t:0 }); while (M.tags.length > 2) M.tags.shift(); }   // a word on the pitch in a drill: the drills' own words, kept apart from the match's fixed list
 function drillTap() { const inp = inputOf(0), a = inp.aPressed; inp.aPressed = inp.bPressed = inp.cPressed = false; return a; }   // a training space reads its own presses
-const drillKey = act => (lastDev === 'pad' ? { a:'Bottom Button', b:'Right Button', c:'Shoulder', m:'Stick' }[act] : seatKey(0, act));   // what this player presses: the pad's own button once a pad is what they last used, else the keyboard's key
-function drillName(word, act) { return word + (lastDev === 'touch' ? '' : ' (' + drillKey(act) + ')'); }   // a button's name, with its key on a keyboard or a controller: the one namer for cards, live cues and Watch How
+const drillKey = act => (lastDev === 'pad' ? T_({ a:K_('Bottom Button'), b:K_('Right Button'), c:K_('Shoulder##controller button'), m:K_('Stick##joystick') }[act]) : seatKey(0, act));   // what this player presses: the pad's own button once a pad is what they last used, else the keyboard's key
+function drillName(word, act) { return T_(word) + (lastDev === 'touch' ? '' : ' (' + drillKey(act) + ')'); }   // a button's name, with its key on a keyboard or a controller: the one namer for cards, live cues and Watch How
 const drillIsKeys = () => lastDev === 'kb';
-const drillMove = () => (drillIsKeys() ? 'Press ' + drillKey('m') : 'Push the stick');   // moving, in the words of the device in hand
-const drillSide = what => (drillIsKeys() ? 'Press A or D ' + what : 'Push the stick ' + what);   // a left or right choice. what: 'for the tick', 'towards your team'
+const drillMove = (keys, stick) => (drillIsKeys() ? keys : stick);   // a line about moving, in the words of the device in hand: the keys' or the stick's
+const drillSide = drillMove;                               // a left or right choice, the same way
 function drillCue(objective, cue) {                        // the in-play line, written only when it changes (it is a polite live region)
   const key = objective + '|' + (cue || '');
   if (practice.cueKey === key) return;
@@ -80,7 +80,7 @@ function drillCue(objective, cue) {                        // the in-play line, 
    six metres (box): every throw leaves the thrower's hands within reach of a catcher standing close, so closer would catch the
    lot with no reactions at all. named: while the first three are named the line at the top of the screen is up, so they keep clear of it. */
 const DRILL_EGG = { throws:12, lives:3, reach:1.15, lo:0.35, hi:2.4, wind:[1.0, 0.55], gap:0.6, miss:1.3, box:[51, 24, 73, 46], at:[60, 35], from:[45, 35], cam:[55, 35], zoom:1.45,
-  first:['bounce', 'flat', 'high'], names:{ bounce:'Bounce Pass', flat:'Flat Pass', high:'High Ball' }, lines:{ bounce:'Catch it on any hop.', flat:'Run to meet it before it lands.', high:'Get under it. Watch the ball in.' },
+  first:['bounce', 'flat', 'high'], names:{ bounce:K_('Bounce Pass'), flat:K_('Flat Pass'), high:K_('High Ball') }, lines:{ bounce:K_('Catch it on any hop.'), flat:K_('Run to meet it before it lands.'), high:K_('Get under it. Watch the ball in.') },
   named:7, flatTop:1.8, meet:1.5, points:[1, 2], pop:[4.6, 7.0], hopOut:[2.2, 4.7], keep:[0.66, 0.8], turn:[0.45, 1.3], slow:0.72, stop:1.15, roll:3.5, still:0.4, stars:[8, 14, 20], bounce:0.9 };
 /* bounce: after the first three, a throw is a Bounce Pass this often, else a Flat Pass or a High Ball, the surprise. Never three the same in a row caps
    it: about two in three bounce (0.63 measured over many seeded throws). The gold ring is a help, not the game: the Kids level and Minis see it
@@ -108,7 +108,7 @@ function eggThrow(E) {
   b.state = 'loose'; b.carrier = null; b.f = null; b.last = 1; b.kickInfo = null;
   b.x = tw.x + tw.fx*0.6; b.y = tw.y + tw.fy*0.6; b.z = 1.6; b.tumble = 0;
   E.spin = (rnd() < 0.5 ? -1 : 1)*(kind === 'high' ? 5 : kind === 'flat' ? 2 : 8);   // end over end: see drawBall
-  if (E.n <= K.first.length) drillTag(K.names[kind], tw.x, tw.y);
+  if (E.n <= K.first.length) drillTag(T_(K.names[kind]), tw.x, tw.y);
   let tx, ty, T, zEnd;
   if (kind === 'flat') {                                   // a flat pass, chest high from the hands to you, to one side of you: see below for how it stays low
     tx = me.x + (rnd() - 0.5)*1.2*wild; ty = me.y + (rnd() - 0.5)*3.2*wild; zEnd = 1.3;
@@ -145,7 +145,7 @@ function eggMiss(E) {
   const b = M.ball;
   E.lives--; st('eggMiss');
   eggStage(E, 'missed');
-  drillTag('Missed', b.x, b.y); sfx('groan');
+  drillTag(T_('Missed'), b.x, b.y); sfx('groan');
 }
 function eggMeeting(E) {                                   // running at the ball as it arrives, rather than standing and waiting for it
   const b = M.ball, me = E.me, sp = hyp(me.vx, me.vy), d = hyp(b.x - me.x, b.y - me.y);
@@ -157,7 +157,7 @@ function eggFly(E, dt) {
     const met = eggMeeting(E);
     E.caught++; E.score += K.points[met ? 1 : 0]; if (met) E.met++; st('eggCatch'); if (met) st('eggMet');
     b.tumble = null; drillHold(me); eggStage(E, 'caught');
-    drillTag(met ? 'Met It' : 'Caught', me.x, me.y); sfx('catch'); buzz(20, 0);
+    drillTag(met ? T_('Met It') : T_('Caught'), me.x, me.y); sfx('catch'); buzz(20, 0);
     return;
   }
   if (E.kind === 'bounce') {
@@ -173,7 +173,7 @@ function eggPop(p, v, air, lo, hi) {
 }
 function eggEnd(E) {
   const stars = drillStarsOf(E.score, DRILL_EGG.stars);
-  practiceFinish(stars > 0, E.caught + (E.caught === 1 ? ' Catch' : ' Catches'), stars);
+  practiceFinish(stars > 0, TN_(E.caught, '{0} Catch', '{0} Catches'), stars);
 }
 const drillEgg = {
   setup(own, cpu) {
@@ -200,9 +200,9 @@ const drillEgg = {
   timeUp() { eggEnd(practice.egg); },
   labels() { return { a:null, b:null, c:false }; },
   hud() { const E = practice.egg; return { lives:[E.lives, DRILL_EGG.lives], num:String(E.score), icon:'ball' }; },
-  cue() { const E = practice.egg, K = DRILL_EGG; return E.stage === 'fly' && E.n <= K.first.length ? [K.names[E.kind], K.lines[E.kind]] : null; },   // the first three throws, named as they come
-  howTo() { return eggRingAll() ? 'The gold ring shows where the ball comes down. Run to meet it and catch it.' : 'Watch the ball in. Run to meet it and catch it.'; },
-  tip() { const E = practice.egg; return E.met*2 >= E.caught && E.caught ? 'Running to meet the ball scored double.' : 'Run to meet the ball. It scores double.'; },
+  cue() { const E = practice.egg, K = DRILL_EGG; return E.stage === 'fly' && E.n <= K.first.length ? [T_(K.names[E.kind]), T_(K.lines[E.kind])] : null; },   // the first three throws, named as they come
+  howTo() { return eggRingAll() ? T_('The gold ring shows where the ball comes down. Run to meet it and catch it.') : T_('Watch the ball in. Run to meet it and catch it.'); },
+  tip() { const E = practice.egg; return E.met*2 >= E.caught && E.caught ? T_('Running to meet the ball scored double.') : T_('Run to meet the ball. It scores double.'); },
   result() { return { skill:'handling' }; },
 };
 
@@ -221,7 +221,7 @@ const drillEgg = {
    were. cpuMin: the least a hold is scaled by. */
 const DRILL_CIRCLE = { n:6, r0:5, grow:1, rounds:5, out:1.6, acc:10, runF:[1.30, 1.05, 0.93, 0.915, 0.89], cpuPass:14, passG:[3.0, 1.45, 1.0, 0.8, 0.54],
   cpu:{ Perfect:[0.15, 0.25, 0.35, 0.45, 0.55], Early:[0.25, 0.2, 0.15, 0.1, 0.05], Late:[0.2, 0.18, 0.15, 0.12, 0.1] }, cpuMin:0.6,
-  fast:16, good:12, slow:8, ready:0.6, perfect:0.1, ok:0.25, fumble:1.1, late:0.5, growT:0.8, endT:1.1, at:[60, 35], zoom:1.35, stars:[1, 3, 5], beat:1.2, chestAt:0.9, rolling:0.8, follow:0.2, offLine:0.5, words:{ Perfect:'Chest', Good:'Good', Early:'Too High', Late:'Too Low' } };
+  fast:16, good:12, slow:8, ready:0.6, perfect:0.1, ok:0.25, fumble:1.1, late:0.5, growT:0.8, endT:1.1, at:[60, 35], zoom:1.35, stars:[1, 3, 5], beat:1.2, chestAt:0.9, rolling:0.8, follow:0.2, offLine:0.5, words:{ Perfect:K_('Chest##a pass to the chest'), Good:K_('Good##a pass'), Early:K_('Too High##a pass'), Late:K_('Too Low##a pass') } };
 const circleRadius = (role, round) => DRILL_CIRCLE.r0 + DRILL_CIRCLE.grow*(role === 'passer' ? DRILL_CIRCLE.rounds - round : round - 1);   // this round's ring: the Runner's small to large, the Passer's large to small
 const circleStartE = C => ((C.t - DRILL_CIRCLE.chestAt + DRILL_CIRCLE.beat/2 + 2*DRILL_CIRCLE.beat) % DRILL_CIRCLE.beat) - DRILL_CIRCLE.beat/2;   // the round's first pass: seconds off the gold, the ring closing over and over until you tap
 const circleAngle = i => -Math.PI/2 + i*2*Math.PI/DRILL_CIRCLE.n;
@@ -309,7 +309,7 @@ function circlePass(C, from, speed, rushed) {
 function circleGo(C) {                                     // the runner passes, then sets off: already moving off a pass to the chest
   const K = DRILL_CIRCLE, chest = Math.abs(circleStartE(C)) <= K.ok;
   if (C.role === 'runner') C.plan = circlePlan(C);           // the round's CPU passes, graded and timed now
-  if (chest) { C.chest++; st('circleChest'); drillTag('Chest', C.men[0].x, C.men[0].y); }
+  if (chest) { C.chest++; st('circleChest'); drillTag(T_('Chest##a pass to the chest'), C.men[0].x, C.men[0].y); }
   circlePass(C, 0, chest && C.role === 'passer' ? K.fast : K.good, false);
   C.stage = 'race'; C.t = 0; C.s = 0; C.v = chest && C.role === 'runner' ? maxSpeed(C.men[0])*K.rolling : 0;
   st('circleRounds');
@@ -345,24 +345,24 @@ function circleBall(C, dt, tap) {
     C.fly = null;
     if (f.to === 0) { C.ballHome = true; return; }
     C.hold = { i:f.to, t:0, fumble:f.rushed ? K.fumble : 0, tc:(f.rushed ? K.fumble : 0) + K.ready };
-    if (f.rushed) drillTag('Fumble', C.men[f.to].x, C.men[f.to].y);
+    if (f.rushed) drillTag(T_('Fumble'), C.men[f.to].x, C.men[f.to].y);
   }
   if (!C.hold) return;
   const H = C.hold, p = C.men[H.i];
   drillHold(p); H.t += dt;
   if (C.role === 'runner') {                               // the CPU's pass, graded at the round's start: the Passer's words and flights
     const q = C.plan[H.i];
-    if (H.t >= q.hold + H.fumble) { drillTag(K.words[q.grade], p.x, p.y); circlePass(C, H.i, circleSpeed(q.grade), q.grade === 'Early'); }
+    if (H.t >= q.hold + H.fumble) { drillTag(T_(K.words[q.grade]), p.x, p.y); circlePass(C, H.i, circleSpeed(q.grade), q.grade === 'Early'); }
     return;
   }
   if (tap && H.t >= H.fumble) {                            // your timed tap (not while he is still gathering a fumble): on the gold is Perfect and quickest; early is fumbled at the next man
     const e = H.t - H.tc, a = Math.abs(e);
     const grade = a <= K.perfect ? 'Perfect' : a <= K.ok ? 'Good' : e < 0 ? 'Early' : 'Late';
     st('circle' + grade); if (grade === 'Perfect') C.chest++;
-    drillTag(K.words[grade], p.x, p.y);
+    drillTag(T_(K.words[grade]), p.x, p.y);
     circlePass(C, H.i, circleSpeed(grade), grade === 'Early');
     if (grade === 'Perfect') buzz(15, 0);
-  } else if (H.t >= H.tc + K.late) { st('circleLate'); drillTag(K.words.Late, p.x, p.y); circlePass(C, H.i, K.good, false); }
+  } else if (H.t >= H.tc + K.late) { st('circleLate'); drillTag(T_(K.words.Late), p.x, p.y); circlePass(C, H.i, K.good, false); }
 }
 function circleSettle(C) {                                 // whoever is home first takes the round
   if (!C.home && !C.ballHome) return;
@@ -372,18 +372,18 @@ function circleSettle(C) {                                 // whoever is home fi
   else { const b = M.ball, s = circleSpot(0, C.R); b.state = 'loose'; b.x = s.x; b.y = s.y; b.z = 0.2; }
   if (won) {
     C.survived = C.round; st('circleWon');
-    say(C.role === 'runner' ? 'Home First' : 'Beat the Runner', 'small', 0); sfx('cheer');
+    say(C.role === 'runner' ? T_('Home First') : T_('Beat the Runner'), 'small', 0); sfx('cheer');
     if (C.round >= DRILL_CIRCLE.rounds) { C.stage = 'end'; C.t = 0; return; }
     C.stage = 'grow'; C.t = 0; C.from = C.men.map(p => ({ x:p.x, y:p.y }));
     C.round++;
   } else {
-    say(C.role === 'runner' ? 'The Ball Won' : 'The Runner Won', 'small', 1); sfx('groan');
+    say(C.role === 'runner' ? T_('The Ball Won') : T_('The Runner Won'), 'small', 1); sfx('groan');
     C.stage = 'end'; C.t = 0;
   }
 }
 function circleEnd(C) {
   const n = C.survived || 0, stars = drillStarsOf(n, DRILL_CIRCLE.stars);
-  practiceFinish(stars > 0, n === DRILL_CIRCLE.rounds ? 'All ' + n + ' Rounds' : n + (n === 1 ? ' Round' : ' Rounds'), stars);
+  practiceFinish(stars > 0, n === DRILL_CIRCLE.rounds ? T_('All {0} Rounds', n) : TN_(n, '{0} Round', '{0} Rounds'), stars);
 }
 const CIRCLE_CHEST = [0.62, 0.82];                         // the gold band on the catcher in the corner picture, as shares of their height
 function circleChestBox(W, H) { const h = Math.max(92, H*0.3); return { x:Math.max(10, W*0.015), y:Math.max(52, H*0.15), w:h*0.8, h }; }   // above the touch stick's resting place, clear of it at 844x390 and 667x375
@@ -416,8 +416,8 @@ const drillCircle = {
   timeUp() { circleEnd(practice.circle); },
   labels() {
     const C = practice.circle, start = C.stage === 'start';
-    if (C.role === 'runner') return { a:start ? 'Pass' : null, aOn:start, cueA:start, b:null, c:true, cOn:C.stage === 'race' && !C.home && (M.spr[0].p || M.spr[0].m >= DRILL_RUN.floor) && !M.spr[0].spent };
-    return { a:'Pass', aOn:start || !!C.hold, cueA:start, b:null, c:false };
+    if (C.role === 'runner') return { a:start ? K_('Pass') : null, aOn:start, cueA:start, b:null, c:true, cOn:C.stage === 'race' && !C.home && (M.spr[0].p || M.spr[0].m >= DRILL_RUN.floor) && !M.spr[0].spent };
+    return { a:K_('Pass'), aOn:start || !!C.hold, cueA:start, b:null, c:false };
   },
   hud() {
     const C = practice.circle, pips = [];
@@ -435,12 +435,12 @@ const drillCircle = {
     ctx.fillStyle = '#f6f3ea'; ctx.strokeStyle = '#3b2f22'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x + B.w*0.3, by, 8, 5, 0, 0, 7); ctx.fill(); ctx.stroke();
     ctx.restore();
   },
-  howTo() { return 'Runner: pass, then run round the outside and beat the ball home. Passer: tap ' + drillName('Pass', 'a') + ' as the white ring meets the gold.'; },
-  tip() { const C = practice.circle; return C.chest ? 'Passes to the chest are the easiest to catch.' : 'Time your pass to reach the chest.'; },
+  howTo() { return T_('Runner: pass, then run round the outside and beat the ball home. Passer: tap {0} as the white ring meets the gold.', drillName(K_('Pass'), 'a')); },
+  tip() { const C = practice.circle; return C.chest ? T_('Passes to the chest are the easiest to catch.') : T_('Time your pass to reach the chest.'); },
   cue() {
     const C = practice.circle;
     if (C.stage !== 'start' || C.round > 1) return null;
-    return C.role === 'runner' ? ['Runner', 'Tap ' + drillName('Pass', 'a') + ', then ' + (drillIsKeys() ? 'press the way you run. ' : 'push the stick the way you run. ') + drillName('Sprint', 'c') + ' goes faster.'] : ['Passer', 'Tap ' + drillName('Pass', 'a') + ' as the white ring meets the gold.'];
+    return C.role === 'runner' ? [T_('Runner'), drillIsKeys() ? T_('Tap {0}, then press the way you run. {1} goes faster.', drillName(K_('Pass'), 'a'), drillName(K_('Sprint'), 'c')) : T_('Tap {0}, then push the stick the way you run. {1} goes faster.', drillName(K_('Pass'), 'a'), drillName(K_('Sprint'), 'c'))] : [T_('Passer'), T_('Tap {0} as the white ring meets the gold.', drillName(K_('Pass'), 'a'))];
   },
   result() { const role = practice.role === 'passer' ? 'passer' : 'runner'; return { role, skill:role === 'runner' ? 'stamina' : 'handling' }; },
 };
@@ -463,7 +463,7 @@ function conesTime(Q) { return practice.elapsed + Q.pen; }
 function conesEnd(Q, finished) {
   const t = conesTime(Q), K = DRILL_CONES;
   const stars = !finished ? 0 : t <= K.times[0] ? 3 : t <= K.times[1] ? 2 : 1;
-  practiceFinish(stars > 0, finished ? t.toFixed(1) + ' Seconds' : 'Out of Time', stars);
+  practiceFinish(stars > 0, finished ? T_('{0} Seconds', t.toFixed(1)) : T_('Out of Time'), stars);
 }
 const drillCones = {
   setup(own) {
@@ -483,10 +483,10 @@ const drillCones = {
       if (Q.pass[i]) return;
       if ((Q.px - gx)*(me.x - gx) <= 0 && Q.px !== me.x) {
         const y = Q.py + (me.y - Q.py)*(gx - Q.px)/(me.x - Q.px);
-        if (Math.abs(y - gy) <= K.half) { Q.pass[i] = 1; st('conesGate'); sfx('tick'); if (Math.abs(y - gy) <= K.clean) { Q.clean++; drillTag('Clean', gx, gy); } return; }
+        if (Math.abs(y - gy) <= K.half) { Q.pass[i] = 1; st('conesGate'); sfx('tick'); if (Math.abs(y - gy) <= K.clean) { Q.clean++; drillTag(T_('Clean##a clean run through a gate'), gx, gy); } return; }
       }
       const back = i >= K.out;
-      if ((!back && me.x > gx + 1.5) || (back && Q.turned && me.x < gx - 1.5)) { Q.pass[i] = -1; Q.pen += K.miss; st('conesMiss'); drillTag('Missed', gx, gy); sfx('groan'); }   // ran past it
+      if ((!back && me.x > gx + 1.5) || (back && Q.turned && me.x < gx - 1.5)) { Q.pass[i] = -1; Q.pen += K.miss; st('conesMiss'); drillTag(T_('Missed'), gx, gy); sfx('groan'); }   // ran past it
     });
     for (let i = 0; i < Q.cones.length; i++) {             // a clipped cone
       const c = Q.cones[i];
@@ -502,8 +502,8 @@ const drillCones = {
   timeUp() { conesEnd(practice.cones, false); },
   labels() { const S = M.spr[0]; return { a:null, b:null, c:true, cOn:(!!S.p || S.m >= DRILL_RUN.floor) && !S.spent }; },
   hud() { const Q = practice.cones; return { pips:Q.pass.map(v => v > 0 ? 'got' : v < 0 ? 'miss' : 'todo'), num:conesTime(Q).toFixed(1), icon:'clock' }; },
-  howTo() { return 'Run through every gate, round the flag and back. Missed gates and cones add time.'; },
-  tip() { const Q = practice.cones; return Q.pen === 0 && Q.clean >= 5 ? 'Clean lines through the gates beat running wide.' : 'A clean line through each gate. Sprint on the straights.'; },
+  howTo() { return T_('Run through every gate, round the flag and back. Missed gates and cones add time.'); },
+  tip() { const Q = practice.cones; return Q.pen === 0 && Q.clean >= 5 ? T_('Clean lines through the gates beat running wide.') : T_('A clean line through each gate. Sprint on the straights.'); },
   result() { return { skill:'pace' }; },
 };
 
@@ -516,17 +516,17 @@ const drillCones = {
    bracket 0.4 s late with the stick pushed all the way still stops it inside the green, which is a quarter of his height. */
 const DRILL_TACKLE = { reps:5, jog:4.2, from:20, lane:[2.5, 5.5], at:[52, 35], setAt:6.5, inLine:1.0, still:4.5, side:6, run:3.2, zone:[1.0, 2.6], late:0.55, fill:0.55, power:0.6,
   aim:0.5, aim0:0.7, height:[0.28, 0.52], lunge:0.22, squeeze:1.3, tap:0.25, holdRate:1.4, show:2.0, box:[40, 23, 70, 47], cam:[60, 35], zoom:1.25, stars:[1, 2, 4], headT:1.5, headGap:0.3, headStick:0.5 };
-const TACKLE_PARTS = [['pos', 'Position'], ['head', 'Head'], ['height', 'Height'], ['time', 'Timing'], ['power', 'Power'], ['squeeze', 'Squeeze']];
+const TACKLE_PARTS = [['pos', K_('Position')], ['head', K_('Head')], ['height', K_('Height')], ['time', K_('Timing')], ['power', K_('Power')], ['squeeze', K_('Squeeze')]];
 const TACKLE_WHY = {                                        // what the verdict says under the word: the reason, in a few words
-  'Off Line':'Get in Their Path First', 'Not Set':'Short Steps, Feet Balanced',
-  'Wrong Side':'Put Your Head Behind Them', 'No Side':'Put Your Head Behind Them',
-  'Too High':'That Can Hurt. Aim for the Legs.', 'Too Low':'They Stepped Out. Aim at the Thighs.',
-  Early:'Let Go on the Gold', Late:'Let Go on the Gold', Weak:'Hold Longer for More Drive', Loose:'Wrap and Squeeze With Your Arms',
+  'Off Line':K_('Get in Their Path First'), 'Not Set':K_('Short Steps, Feet Balanced'),
+  'Wrong Side':K_('Put Your Head Behind Them'), 'No Side':K_('Put Your Head Behind Them'),
+  'Too High':K_('That Can Hurt. Aim for the Legs.'), 'Too Low':K_('They Stepped Out. Aim at the Thighs.'),
+  Early:K_('Let Go on the Gold'), Late:K_('Let Go on the Gold'), Weak:K_('Hold Longer for More Drive'), Loose:K_('Wrap and Squeeze With Your Arms'),
 };
 function tackleVerdict(T) {                                // the rep in a word and a reason: a high tackle is always named first
   const marks = TACKLE_PARTS.map(([k]) => T.marks[k]).filter(m => m && m.ok === false);
   const bad = marks.find(m => m.word === 'Too High') || marks[0];
-  return T.good ? { word:'Great Tackle', why:'' } : bad ? { word:bad.word, why:TACKLE_WHY[bad.word] || '' } : { word:'Try Again', why:'' };
+  return T.good ? { word:K_('Great Tackle'), why:'' } : bad ? { word:bad.word, why:TACKLE_WHY[bad.word] || '' } : { word:K_('Try Again'), why:'' };
 }
 function tackleRep(K) {                                    // the next runner, jogging down a lane a few metres off yours
   sduelDeal('rep' + (practice.tackle.rep + 1));             // a Skills Duel: the rep's runner is the other player's too (src/duel.js)
@@ -541,10 +541,10 @@ function tackleMark(T, part, ok, word) { T.marks[part] = { ok, word }; }
 function tackleJudge(T) {                                  // the commit: height, timing and power, the safety point first
   const K = DRILL_TACKLE;
   const h = T.h < K.height[0] ? 'low' : T.h > K.height[1] ? 'high' : 'ok';
-  tackleMark(T, 'height', h === 'ok', h === 'ok' ? 'Height' : h === 'high' ? 'Too High' : 'Too Low');
+  tackleMark(T, 'height', h === 'ok', h === 'ok' ? K_('Height') : h === 'high' ? K_('Too High') : K_('Too Low'));
   const tm = T.d > K.zone[1] ? 'early' : T.d < K.zone[0] ? 'late' : 'ok';
-  tackleMark(T, 'time', tm === 'ok', tm === 'ok' ? 'Timing' : tm === 'early' ? 'Early' : 'Late');
-  tackleMark(T, 'power', T.charge >= K.power, T.charge >= K.power ? 'Power' : 'Weak');
+  tackleMark(T, 'time', tm === 'ok', tm === 'ok' ? K_('Timing') : tm === 'early' ? K_('Early') : K_('Late'));
+  tackleMark(T, 'power', T.charge >= K.power, T.charge >= K.power ? K_('Power') : K_('Weak'));
   const head = T.marks.head && T.marks.head.ok === false;   // the head on the wrong side fails the rep too, whatever the rest did
   T.fail = h === 'high' ? 'high' : head ? 'head' : h === 'low' ? 'low' : tm !== 'ok' ? tm : T.charge < K.power ? 'weak' : null;
   if (h === 'high') st('tackleHigh');
@@ -558,7 +558,7 @@ function tackleShow(T, good) {
 }
 function tackleEnd(T) {
   const stars = drillStarsOf(T.made, DRILL_TACKLE.stars);
-  practiceFinish(stars > 0, T.made + (T.made === 1 ? ' Good Tackle' : ' Good Tackles'), stars);
+  practiceFinish(stars > 0, TN_(T.made, '{0} Good Tackle', '{0} Good Tackles'), stars);
 }
 const drillTackle = {
   setup(own, cpu) {
@@ -578,7 +578,7 @@ const drillTackle = {
       ru.x -= K.jog*dt; ru.vx = -K.jog; ru.fx = -1; ru.fy = 0; drillHold(ru);
       if (ru.x - me.x <= K.setAt) {
         const inLine = Math.abs(me.y - T.lane) <= K.inLine, set = sp <= K.still;
-        tackleMark(T, 'pos', inLine && set, !inLine ? 'Off Line' : !set ? 'Not Set' : 'Position');
+        tackleMark(T, 'pos', inLine && set, !inLine ? K_('Off Line') : !set ? K_('Not Set') : K_('Position'));
         if (inLine && set) { T.stage = 'head'; T.t = 0; T.d = K.side; T.armed = inp.world().mag < K.headStick; me.vx = me.vy = 0; drillFace(me, ru.x, ru.y); inp.aPressed = false; }
         else { T.stage = 'past'; T.t = 0; st('tackleOffLine'); }
       }
@@ -588,11 +588,11 @@ const drillTackle = {
       T.armed = T.armed || Math.abs(j.x) < K.headStick;     // a thumb still pushing from getting in their path is not a choice
       if (T.armed && T.pick == null && Math.abs(j.x) >= K.headStick) {
         T.pick = Math.sign(j.x); T.t = Math.max(T.t, K.headT - K.headGap);
-        tackleMark(T, 'head', T.pick === T.safe, T.pick === T.safe ? 'Head' : 'Wrong Side');
+        tackleMark(T, 'head', T.pick === T.safe, T.pick === T.safe ? K_('Head') : K_('Wrong Side'));
         if (T.pick === T.safe) sfx('tick'); else st('tackleWrongSide');
       }
       if (T.t >= K.headT) {
-        if (T.pick == null) { tackleMark(T, 'head', false, 'No Side'); st('tackleWrongSide'); }
+        if (T.pick == null) { tackleMark(T, 'head', false, K_('No Side')); st('tackleWrongSide'); }
         T.stage = 'side'; T.t = 0; inp.aPressed = false; T.wasDown = inp.aDown;
       }
     } else if (T.stage === 'past') {                       // he jogs on past you
@@ -608,7 +608,7 @@ const drillTackle = {
       T.wasDown = inp.aDown; inp.aPressed = false;
       T.d -= K.run*dt;
       if (released) { tackleJudge(T); T.stage = 'lunge'; T.t = 0; T.dc = T.d; sfx('whoosh'); }
-      else if (T.d <= K.late) { tackleMark(T, 'time', false, 'Late'); T.fail = 'late'; T.stage = 'lunge'; T.t = 0; T.dc = T.d; }
+      else if (T.d <= K.late) { tackleMark(T, 'time', false, K_('Late')); T.fail = 'late'; T.stage = 'lunge'; T.t = 0; T.dc = T.d; }
     } else if (T.stage === 'lunge') {
       T.d -= K.run*dt*(T.fail ? 1 : 0.4);
       if (T.t >= K.lunge) {
@@ -619,8 +619,8 @@ const drillTackle = {
       if (inp.aPressed) T.sq += K.tap;
       if (inp.aDown && T.wasDown) T.sq += K.holdRate*dt;
       T.wasDown = inp.aDown; inp.aPressed = false;
-      if (T.sq >= 1) { tackleMark(T, 'squeeze', true, 'Squeeze'); T.stage = 'down'; T.t = 0; sfx('hit'); buzz(45, 0); }
-      else if (T.t >= K.squeeze) { tackleMark(T, 'squeeze', false, 'Loose'); T.fail = 'loose'; T.stage = 'missed'; T.t = 0; sfx('whiff'); }
+      if (T.sq >= 1) { tackleMark(T, 'squeeze', true, K_('Squeeze')); T.stage = 'down'; T.t = 0; sfx('hit'); buzz(45, 0); }
+      else if (T.t >= K.squeeze) { tackleMark(T, 'squeeze', false, K_('Loose')); T.fail = 'loose'; T.stage = 'missed'; T.t = 0; sfx('whiff'); }
     } else if (T.stage === 'missed') {
       drillTap(); T.d -= K.run*dt*1.4;
       if (T.t >= 0.8) tackleShow(T, false);
@@ -635,19 +635,19 @@ const drillTackle = {
   timeUp() { tackleEnd(practice.tackle); },
   labels() {
     const T = practice.tackle, s = T.stage;
-    if (s === 'side') return { a:'Tackle', aOn:true, cueA:false, b:null, c:false };
-    if (s === 'squeeze') return { a:'Squeeze', aOn:true, cueA:true, b:null, c:false };
+    if (s === 'side') return { a:K_('Tackle'), aOn:true, cueA:false, b:null, c:false };
+    if (s === 'squeeze') return { a:K_('Squeeze'), aOn:true, cueA:true, b:null, c:false };
     return { a:null, b:null, c:false };
   },
   hud() { const T = practice.tackle, pips = []; for (let i = 0; i < DRILL_TACKLE.reps; i++) pips.push(i < T.results.length ? (T.results[i] ? 'got' : 'miss') : i === T.results.length ? 'now' : 'todo'); return { pips }; },
   cue() {
     const s = practice.tackle.stage;
-    return s === 'approach' ? ['Set', 'Get in their path on short steps.'] : s === 'head' ? ['Head Side', 'Put your head behind them: the tick.'] : s === 'side' ? ['Aim and Tackle', 'Aim at their thighs. Hold ' + drillName('Tackle', 'a') + ', let go on the gold.']
-      : s === 'squeeze' ? ['Squeeze', 'Tap or hold ' + drillName('Squeeze', 'a') + '.'] : null;
+    return s === 'approach' ? [T_('Set##feet balanced, ready to tackle'), T_('Get in their path on short steps.')] : s === 'head' ? [T_('Head Side'), T_('Put your head behind them: the tick.')] : s === 'side' ? [T_('Aim and Tackle'), T_('Aim at their thighs. Hold {0}, let go on the gold.', drillName(K_('Tackle'), 'a'))]
+      : s === 'squeeze' ? [T_('Squeeze'), T_('Tap or hold {0}.', drillName(K_('Squeeze'), 'a'))] : null;
   },
   drawScreen() { tackleDraw(practice.tackle); },
-  howTo() { return 'Get in their path on short steps. Head behind them, aim at their thighs, hold ' + drillName('Tackle', 'a') + ' and let go on the gold, then ' + drillName('Squeeze', 'a') + '.'; },
-  tip() { const T = practice.tackle; return T.made ? 'Head behind them, low and strong, arms round. That is a good tackle.' : 'Set your feet, head behind them, then aim low.'; },
+  howTo() { return T_('Get in their path on short steps. Head behind them, aim at their thighs, hold {0} and let go on the gold, then {1}.', drillName(K_('Tackle'), 'a'), drillName(K_('Squeeze'), 'a')); },
+  tip() { const T = practice.tackle; return T.made ? T_('Head behind them, low and strong, arms round. That is a good tackle.') : T_('Set your feet, head behind them, then aim low.'); },
   result() { return { skill:'power' }; },
 };
 function tackleBody(x, y0, k, kit, o) {                    // a side-on player: o.dir faces (+1 right), o.lean (radians), o.crouch (0..1), o.phase (the running stride), o.down (0..1 fallen)
@@ -782,15 +782,15 @@ function tackleChips(T) {                                  // the five elements,
     ctx.fillStyle = !m || m.ok == null ? 'rgba(16,27,20,.85)' : m.ok ? 'rgba(46,140,74,.95)' : 'rgba(186,64,44,.95)';
     rrect(x, top, w, 28, 5); ctx.fill();
     ctx.fillStyle = !m || m.ok == null ? 'rgba(241,238,228,.55)' : '#f1eee4';
-    ctx.fillText((m ? m.word : label).toUpperCase(), x + w/2, top + 14.5);
+    ctx.fillText(T_(m ? m.word : label).toUpperCase(), x + w/2, top + 14.5);
   });
   if (T.stage === 'show') {                                // the verdict under the chips: the rep, or the first thing to put right
     const v = tackleVerdict(T);
     ctx.font = `900 34px 'Big Shoulders Display', Impact, sans-serif`; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(8,14,10,.9)';
     ctx.fillStyle = T.good ? '#62d680' : '#ff8466';
-    const word = v.word.toUpperCase();
+    const word = T_(v.word).toUpperCase();
     ctx.strokeText(word, W/2, top + 62); ctx.fillText(word, W/2, top + 62);
-    if (v.why) { ctx.font = `800 19px 'Big Shoulders Display', Impact, sans-serif`; ctx.lineWidth = 4; ctx.fillStyle = '#f1eee4'; ctx.strokeText(v.why.toUpperCase(), W/2, top + 90); ctx.fillText(v.why.toUpperCase(), W/2, top + 90); }
+    if (v.why) { ctx.font = `800 19px 'Big Shoulders Display', Impact, sans-serif`; ctx.lineWidth = 4; ctx.fillStyle = '#f1eee4'; ctx.strokeText(T_(v.why).toUpperCase(), W/2, top + 90); ctx.fillText(T_(v.why).toUpperCase(), W/2, top + 90); }
   }
   ctx.restore();
 }
@@ -817,13 +817,13 @@ const drillKick = {
     K.i++;
     if (K.i < DRILL_KICKS.spots.length) { kickNext(K); return true; }
     const stars = drillStarsOf(K.made, DRILL_KICKS.stars);
-    practiceFinish(stars > 0, K.made + ' of ' + K.shots.length + ' Kicks', stars);
+    practiceFinish(stars > 0, T_('{0} of {1} Kicks', K.made, K.shots.length), stars);
     return true;
   },
-  timeUp() { const K = practice.kick, stars = drillStarsOf(K.made, DRILL_KICKS.stars); practiceFinish(stars > 0, K.made + ' of ' + DRILL_KICKS.spots.length + ' Kicks', stars); },
+  timeUp() { const K = practice.kick, stars = drillStarsOf(K.made, DRILL_KICKS.stars); practiceFinish(stars > 0, T_('{0} of {1} Kicks', K.made, DRILL_KICKS.spots.length), stars); },
   hud() { const K = practice.kick, pips = []; for (let i = 0; i < DRILL_KICKS.spots.length; i++) pips.push(i < K.shots.length ? (K.shots[i] ? 'got' : 'miss') : i === K.shots.length ? 'now' : 'todo'); return { pips }; },
-  howTo() { return 'Five kicks, each further out and windier. ' + (M && M.kids ? 'Hold ' : 'Aim the arrow with your run controls, hold ') + drillName('Kick', 'a') + ' and let go in the gold.'; },   // Kids sets the aim
-  tip() { return practice.kick.made >= 3 ? 'Aiming first and letting go in the gold did it.' : 'Aim first, then let go in the gold. No rush.'; },
+  howTo() { return M && M.kids ? T_('Five kicks, each further out and windier. Hold {0} and let go in the gold.', drillName(K_('Kick'), 'a')) : T_('Five kicks, each further out and windier. Aim the arrow with your run controls, hold {0} and let go in the gold.', drillName(K_('Kick'), 'a')); },   // Kids sets the aim
+  tip() { return practice.kick.made >= 3 ? T_('Aiming first and letting go in the gold did it.') : T_('Aim first, then let go in the gold. No rush.'); },
   result() { return { skill:'kicking' }; },
 };
 
@@ -853,17 +853,17 @@ const drillDrive = {
   onScrum(c) {                                             // a drill's scrum has its line at the mark (startScrum), so half a metre gained is always win0, never a steal
     const D = practice.drive, won = c.result === 'dom0' || (c.result === 'win0' && c.pos >= DRILL_DRIVE.gain);
     D.res.push(won); if (won) D.won++;
-    say(won ? 'Drive Won' : c.pos < 0 ? 'Pushed Back' : 'Held', won ? '' : 'small', won ? 0 : 1); sfx(won ? 'cheer' : 'groan');
+    say(won ? T_('Drive Won') : c.pos < 0 ? T_('Pushed Back') : T_('Held##a scrum that did not move'), won ? '' : 'small', won ? 0 : 1); sfx(won ? 'cheer' : 'groan');
     finishCut(() => {
       if (!practice) return;
       D.i++;
       if (D.i < DRILL_DRIVE.scrums) { M.phase = 'play'; driveNext(D); return; }
       const stars = drillStarsOf(D.won, DRILL_DRIVE.stars);
-      practiceFinish(stars > 0, D.won + (D.won === 1 ? ' Drive Won' : ' Drives Won'), stars);
+      practiceFinish(stars > 0, TN_(D.won, '{0} Drive Won', '{0} Drives Won'), stars);
     }, 0.8);
     return true;
   },
-  timeUp() { const D = practice.drive, stars = drillStarsOf(D.won, DRILL_DRIVE.stars); practiceFinish(stars > 0, D.won + (D.won === 1 ? ' Drive Won' : ' Drives Won'), stars); },
+  timeUp() { const D = practice.drive, stars = drillStarsOf(D.won, DRILL_DRIVE.stars); practiceFinish(stars > 0, TN_(D.won, '{0} Drive Won', '{0} Drives Won'), stars); },
   hud() { const D = practice.drive, pips = []; for (let i = 0; i < DRILL_DRIVE.scrums; i++) pips.push(i < D.res.length ? (D.res[i] ? 'got' : 'miss') : i === D.res.length ? 'now' : 'todo'); return { pips }; },
   drawScreen() {                                           // your shape, side on, beside a band: the green is low and strong
     const c = M.cut; if (!c || c.kind !== 'scrum' || c.shape == null || c.result) return;
@@ -876,12 +876,12 @@ const drillDrive = {
     { const low = c.shape < K.band[0], up = c.shape > K.band[1], kk = (Hb/1.8)*0.8, me = M.players.find(p => p.team === 0);   // high, in the green, too low
       if (!dvManAt(B.x + B.w*(good || low ? 0.4 : 0.56), y1, kk*(good || low ? 0.78 : 1), me, up ? 'crouch' : low ? 'tackle' : 'bind', up ? (c.shape > 0.8 ? 0 : 1) : low ? 2 : 1, 2)) tackleBody(B.x + B.w*0.56, y1, kk, M.kit[0], { dir:1, crouch:clamp(1.25*(1 - c.shape), 0, 1), lean:0.15 + 1.55*(1 - c.shape) }); }
     ctx.font = `800 15px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = good ? '#62d680' : '#ff8466';
-    ctx.fillText((good ? 'Strong' : c.shape > K.band[1] ? 'Get Low' : 'Too Low').toUpperCase(), B.x + B.w/2, B.y - 2);
+    ctx.fillText((good ? T_('Strong##body shape') : c.shape > K.band[1] ? T_('Get Low') : T_('Too Low##body shape')).toUpperCase(), B.x + B.w/2, B.y - 2);
     ctx.restore();
   },
-  cue() { const c = M.cut; return c && c.kind === 'scrum' && !c.result && !c.engaged ? ['Get Low', 'Stay in the green and tap ' + drillName('Push', 'a') + ' on Set.'] : c && c.kind === 'scrum' && !c.result ? ['Drive', 'Stay in the green and keep tapping ' + drillName('Push', 'a') + '.'] : null; },
-  howTo() { return 'Stay low in the green with ' + (drillIsKeys() ? 'W and S' : 'the stick') + '. Tap ' + drillName('Push', 'a') + ' on Set, then keep tapping.'; },
-  tip() { const R = practice.drive; return R.all && R.good/R.all >= 0.6 ? 'Low and strong: that is what moved them.' : 'Get low and strong, and stay in the green.'; },
+  cue() { const c = M.cut; return c && c.kind === 'scrum' && !c.result && !c.engaged ? [T_('Get Low'), T_('Stay in the green and tap {0} on Set.', drillName(K_('Push'), 'a'))] : c && c.kind === 'scrum' && !c.result ? [T_('Drive##push in a scrum'), T_('Stay in the green and keep tapping {0}.', drillName(K_('Push'), 'a'))] : null; },
+  howTo() { return drillIsKeys() ? T_('Stay low in the green with W and S. Tap {0} on Set, then keep tapping.', drillName(K_('Push'), 'a')) : T_('Stay low in the green with the stick. Tap {0} on Set, then keep tapping.', drillName(K_('Push'), 'a')); },
+  tip() { const R = practice.drive; return R.all && R.good/R.all >= 0.6 ? T_('Low and strong: that is what moved them.') : T_('Get low and strong, and stay in the green.'); },
   result() { return { skill:'power' }; },
 };
 
@@ -893,10 +893,10 @@ const drillDrive = {
    own clock (practice.limit). Stars by rounds won, as the Circle's: 1, 3 and all 5. Watch How plays round one, which is set up
    exactly as the one-round game it replaced was. */
 const DRILL_ROUNDS = { n:5, stars:[1, 3, 5], show:1.1, card:1.0, word:0.3 };   // word: how new a word on the pitch is (seconds) for the round's word to take its place
-const roundsLine = n => (n === DRILL_ROUNDS.n ? 'All ' + n + ' Rounds' : n + (n === 1 ? ' Round' : ' Rounds'));   // the result card's line, as the Circle's
+const roundsLine = n => (n === DRILL_ROUNDS.n ? T_('All {0} Rounds', n) : TN_(n, '{0} Round', '{0} Rounds'));   // the result card's line, as the Circle's
 const roundsNew = () => ({ round:1, won:0, lost:'', again:false, stage:'play', t:0, at:0 });
 function roundsHold(R, stage) { R.stage = stage; R.t = 0; R.at = practice.elapsed; practice.space = true; }
-function roundWord(word, p) { M.tags = M.tags.filter(t => t.t > DRILL_ROUNDS.word || dist(t, p) > 3); drillTag(word, p.x, p.y); }   // the round's word takes the place of one just put down where it ends (Got It, Big Hit, the match's Stopped), so there is one word to read, never two printed over each other
+function roundWord(word, p) { M.tags = M.tags.filter(t => t.t > DRILL_ROUNDS.word || dist(t, p) > 3); drillTag(T_(word), p.x, p.y); }   // the round's word takes the place of one just put down where it ends (Got It, Big Hit, the match's Stopped), so there is one word to read, never two printed over each other
 function roundWon(R, word, p) { if (R.stage !== 'play') return; R.won++; st('roundsWon'); roundWord(word, p); sfx('cheer'); roundsHold(R, 'show'); }
 function roundLost(R, word, p) { if (R.stage !== 'play') return; R.lost = word; roundWord(word, p); sfx('groan'); roundsHold(R, 'show'); }
 function roundAgain(R, word, p) { if (R.stage !== 'play') return; R.again = true; roundWord(word, p); roundsHold(R, 'show'); }   // neither side's doing (their dropped pass, say): the same round again
@@ -929,22 +929,22 @@ function roundsEnd(R) { const stars = drillStarsOf(R.won, DRILL_ROUNDS.stars); p
 function roundsPips(R) { const out = []; for (let i = 1; i <= DRILL_ROUNDS.n; i++) out.push(i <= R.won ? 'got' : i !== R.round ? 'todo' : R.lost ? 'miss' : 'now'); return out; }   // the Circle's pips: one a round
 const roundsHud = R => ({ pips:roundsPips(R), bar:1 - practice.elapsed/practice.limit });
 function roundsCue(R, label) {                             // the card between rounds, then nothing; round one keeps the game's own line, as before
-  if (R.stage === 'card') return ['Round ' + R.round, label];
-  if (R.stage === 'play' && R.round === 1) return [(practice.tagOnly && practice.tagObjective) || practice.objective, practiceInstructions(practice.id)];
+  if (R.stage === 'card') return [T_('Round {0}', R.round), T_(label)];
+  if (R.stage === 'play' && R.round === 1) return [T_((practice.tagOnly && practice.tagObjective) || practice.objective), practiceInstructions(practice.id)];
   return null;
 }
 
 const DRILL_WHIFF = { t:0.45, mul:0.55 };                  // a Tackle or Pull Tag pressed with nothing in reach in Defend: a stumble this long, at this share of speed
-function drillWhiff(q) { if (!q) return; q.stumble = DRILL_WHIFF.t; q.stumbleMul = DRILL_WHIFF.mul; st('drillWhiff'); drillTag('Too Far', q.x, q.y); sfx('whiff'); }
+function drillWhiff(q) { if (!q) return; q.stumble = DRILL_WHIFF.t; q.stumbleMul = DRILL_WHIFF.mul; st('drillWhiff'); drillTag(T_('Too Far'), q.x, q.y); sfx('whiff'); }
 const drillCanPull = q => { const b = M.ball, c = b.state === 'held' ? b.carrier : null; return !!(q && c && c.team !== q.team && onFeet(q) && dist(q, c) <= DRILL_TAG.pull.reach); };
 function drillTagPull(q) {                                 // the Kids level and the Minis: a press pulls the tag, in reach, and nobody goes to ground
   if (!drillCanPull(q)) { drillWhiff(q); return; }
-  sfx('tick'); buzz(20, 0); drillTag('Got It', q.x, q.y); st('drillPulled');
+  sfx('tick'); buzz(20, 0); drillTag(T_('Got It'), q.x, q.y); st('drillPulled');
   const k = drillKit(); if (k && k.onPull) k.onPull(q);
 }
 function drillTagCheck(c) {                                // the Kids level and the Minis, in place of the automatic tackle: nobody commits. In Create a Gap a defender still in it reaching the carrier ends the run with a tag
   const G = practice.gap;
-  if (practice.id === 'pass' && c.team === 0 && M.players.some(q => q.team === 1 && !G.drawn.has(q) && dist(q, c) < 1.5)) { st('drillTagged'); roundLost(G.R, 'Tagged', c); return true; }
+  if (practice.id === 'pass' && c.team === 0 && M.players.some(q => q.team === 1 && !G.drawn.has(q) && dist(q, c) < 1.5)) { st('drillTagged'); roundLost(G.R, K_('Tagged'), c); return true; }
   return false;
 }
 
@@ -957,11 +957,11 @@ function drillTagCheck(c) {                                // the Kids level and
    back to the beaten man: not by Sprint (contact.js sprintPick), as before, and not when their pass is caught far from your man or
    with him down (defendRepick). A dropped pass of theirs, or the ball loose, plays the round again. */
 const DRILL_DEFEND = { limit:18, rounds:[
-  { label:'The Chase', run:[49, 35], beaten:[56, 35], cover:[[36, 39]] },
-  { label:'Longer Start', run:[49, 33], beaten:[57, 33], cover:[[36, 40]] },
-  { label:'Support Runner', run:[49, 32], support:[53, 36], beaten:[57, 32], cover:[[36, 36]] },
-  { label:'Quicker Runner', run:[49, 32], support:[53, 36], beaten:[57, 32], cover:[[36, 36]], pace:2 },
-  { label:'Two Cover Defenders', run:[49, 33], support:[52, 40], beaten:[57, 33], cover:[[38, 25], [37, 42]], pace:2 },
+  { label:K_('The Chase'), run:[49, 35], beaten:[56, 35], cover:[[36, 39]] },
+  { label:K_('Longer Start'), run:[49, 33], beaten:[57, 33], cover:[[36, 40]] },
+  { label:K_('Support Runner'), run:[49, 32], support:[53, 36], beaten:[57, 32], cover:[[36, 36]] },
+  { label:K_('Quicker Runner'), run:[49, 32], support:[53, 36], beaten:[57, 32], cover:[[36, 36]], pace:2 },
+  { label:K_('Two Cover Defenders'), run:[49, 33], support:[52, 40], beaten:[57, 33], cover:[[38, 25], [37, 42]], pace:2 },
 ] };
 function defendRestage(n) {
   sduelDeal('round' + n);                                   // a Skills Duel: the round plays from the other player's draws too, a round played again included (src/duel.js)
@@ -979,7 +979,7 @@ const defendView = () => DEFEND_VIEW[practice.defend && DRILL_DEFEND.rounds[prac
 function defendRepick(t, c) {                              // setCarrier (match.js) moves the ring when their pass is caught with your man down or far off: to the nearest of yours on his feet, as in a match, but once you have switched never back to the beaten man. With nobody else free the ring stays where it is
   return nearestOf(M.players.filter(q => q.team === t && q.down <= 0 && !q.bind && !(practice.switched && q === practice.initialCtrl)), c.x, c.y);
 }
-const DEFEND_TIP = { 'Switch First':'Switch to the defender ahead of the ball first.', 'Time Up':'Get across early and close the gap.', Try:'Switch early, then run to where the carrier is going.' };
+const DEFEND_TIP = { 'Switch First':K_('Switch to the defender ahead of the ball first.'), 'Time Up':K_('Get across early and close the gap.'), Try:K_('Switch early, then run to where the carrier is going.') };
 const drillDefend = {
   setup(own, cpu) {
     practice.defend = { own, cpu, pace:M.nat[1].pace, R:roundsNew() };
@@ -991,12 +991,12 @@ const drillDefend = {
     if (roundsTick(R, dt, defendRestage)) return;
     if (ctrlOf(0) !== practice.initialCtrl) practice.switched = true;
     const b = M.ball, c = b.state === 'held' ? b.carrier : null;
-    if (c && c.team === 0 && practice.switched) { roundWon(R, 'Stopped', c); return; }   // their pass taken, or the ball won back
-    if (M.phase !== 'play' || b.state === 'loose' || b.state === 'dead' || (b.state === 'air' && b.f.kind !== 'pass') || (c && c.team === 0)) roundAgain(R, 'Go Again', b);
+    if (c && c.team === 0 && practice.switched) { roundWon(R, K_('Stopped'), c); return; }   // their pass taken, or the ball won back
+    if (M.phase !== 'play' || b.state === 'loose' || b.state === 'dead' || (b.state === 'air' && b.f.kind !== 'pass') || (c && c.team === 0)) roundAgain(R, K_('Go Again'), b);
   },
   stop(q, c) {                                             // a tackle or a pulled tag on whoever carries for them
     const R = practice.defend.R, won = practice.switched && q === ctrlOf(0);
-    if (won) roundWon(R, 'Stopped', c); else roundLost(R, 'Switch First', c);
+    if (won) roundWon(R, K_('Stopped'), c); else roundLost(R, K_('Switch First'), c);
   },
   onPull(q) { this.stop(q, q); },
   onTackle(c, q) {                                         // any made tackle on their carrier, the one that jolts the ball loose included
@@ -1004,12 +1004,12 @@ const drillDefend = {
     this.stop(q, c);
     return true;
   },
-  onTry(p) { roundLost(practice.defend.R, 'Try', p); },
-  timeUp() { const b = M.ball; roundLost(practice.defend.R, 'Time Up', b); },
-  labels() { return { a:practice.tagOnly ? 'Pull Tag' : 'Tackle', aOn:false, b:'Switch', bOn:false, c:true, cOn:false }; },   // only between rounds: every button where it will be, none lit
+  onTry(p) { roundLost(practice.defend.R, K_('Try'), p); },
+  timeUp() { const b = M.ball; roundLost(practice.defend.R, K_('Time Up'), b); },
+  labels() { return { a:practice.tagOnly ? K_('Pull Tag') : K_('Tackle'), aOn:false, b:K_('Switch'), bOn:false, c:true, cOn:false }; },   // only between rounds: every button where it will be, none lit
   hud() { return roundsHud(practice.defend.R); },
   cue() { const R = practice.defend.R; return roundsCue(R, DRILL_DEFEND.rounds[R.round - 1].label); },
-  tip() { const R = practice.defend.R; return R.won >= DRILL_ROUNDS.n ? 'Switch early and run to where the carrier is going.' : DEFEND_TIP[R.lost] || DEFEND_TIP.Try; },
+  tip() { const R = practice.defend.R; return R.won >= DRILL_ROUNDS.n ? T_('Switch early and run to where the carrier is going.') : T_(DEFEND_TIP[R.lost] || DEFEND_TIP.Try); },
   result() { return { skill:'pace' }; },
 };
 
@@ -1021,8 +1021,8 @@ const drillDefend = {
    a drawn pass wins the round. A man who has passed trails further back (trail) and is offered no pass again (gapSpent, in
    passing.js), so the next man out is always the pass. Round four's defenders come quicker and wait closer (hold); round five is 5 on 4, a touch quicker than the first three. */
 const DRILL_GAP = { draw:6.5, lane:6, depth:2.5, trail:5, ahead:11, x:83, hold:7.5, fixed:0.5, zoom:[1, 1, 0.85, 0.72], cam:3,   // zoom: the camera's, by men a side less one, so the whole line is on the screen. cam: metres nearer than the line's middle it looks, so play sits above the thumbs
-  rounds:[{ att:2, rush:0.9, limit:22, label:'2 on 1' }, { att:3, rush:0.9, limit:24, label:'3 on 2' }, { att:4, rush:0.9, limit:26, label:'4 on 3' },
-    { att:4, rush:1.15, pace:2, hold:7, limit:26, label:'4 on 3, Quicker' }, { att:5, rush:0.95, limit:30, label:'5 on 4' }] };
+  rounds:[{ att:2, rush:0.9, limit:22, label:K_('2 on 1') }, { att:3, rush:0.9, limit:24, label:K_('3 on 2') }, { att:4, rush:0.9, limit:26, label:K_('4 on 3') },
+    { att:4, rush:1.15, pace:2, hold:7, limit:26, label:K_('4 on 3, Quicker') }, { att:5, rush:0.95, limit:30, label:K_('5 on 4') }] };
 function gapRestage(n) {
   sduelDeal('round' + n);                                   // a Skills Duel: the round plays from the other player's draws too, a round played again included (src/duel.js)
   const G = practice.gap, K = DRILL_GAP, r = K.rounds[n - 1], y0 = 35 + (r.att - 1)*K.lane/2;   // the carrier nearest the camera, the line out up the screen
@@ -1057,7 +1057,7 @@ const gapZoom = () => (practice.gap ? DRILL_GAP.zoom[practice.gap.lanes.length -
 const gapAimY = () => 35 + (M.ball.y - 35)*0.5 + DRILL_GAP.cam;   // half way from the line's middle to the ball
 const gapSpent = q => !!(practice.gap && practice.gap.passed.has(q));   // passing.js: a man who has passed this round is offered no pass, so the next man out is the pass
 const gapMark = c => { const G = practice.gap, d = G && c ? G.marks[G.lanes.indexOf(c)] : null; return d && !G.drawn.has(d) ? d : null; };   // the defender still to draw: the carrier's own man (the ring on the grass)
-const GAP_TIP = { 'Too Early':'Run at your defender until the ring turns gold, then pass.', Held:'Pass before they reach you.', Tagged:'Pass before they reach you.', 'Ball Lost':'Run straight and pass to the next runner.', 'Pass First':'Pass to the spare runner before the line.', 'Time Up':'Keep running at your defender.' };
+const GAP_TIP = { 'Too Early':K_('Run at your defender until the ring turns gold, then pass.'), Held:K_('Pass before they reach you.'), Tagged:K_('Pass before they reach you.'), 'Ball Lost':K_('Run straight and pass to the next runner.'), 'Pass First':K_('Pass to the spare runner before the line.'), 'Time Up':K_('Keep running at your defender.') };
 const drillPass = {
   setup(own, cpu) {
     practice.gap = { own, cpu, pace:M.nat[1].pace, R:roundsNew(), lanes:[], marks:[], y:[], drawn:new Set(), passed:new Set(), passes:0, last:null, rush:1 };
@@ -1072,24 +1072,24 @@ const drillPass = {
       G.passes = M.stats.passes;
       const d = G.marks[G.lanes.indexOf(G.last)];
       G.passed.add(G.last);                                // the passer is out of the line: never the next pass (gapSpent)
-      if (d && !G.drawn.has(d) && dist(G.last, d) > DRILL_GAP.draw) { st('gapEarly'); roundLost(R, 'Too Early', G.last); return; }
+      if (d && !G.drawn.has(d) && dist(G.last, d) > DRILL_GAP.draw) { st('gapEarly'); roundLost(R, K_('Too Early'), G.last); return; }
       if (d && !G.drawn.has(d)) { G.drawn.add(d); d.tcd = 99; st('gapDrawn'); }   // he went for the passer: out of it, and no tackle left in him
     }
     if (c && c.team === 0) { if (c !== G.last) practice.completedPass = true; G.last = c; }
-    if ((M.stats.ko_catch || 0) > G.ko) { roundAgain(R, 'Go Again', b); return; }   // a pass dropped by the catcher: the match's own handling roll, which no button changes, so the round again
-    if (M.phase !== 'play' || (c && c.team === 1) || b.state === 'loose' || b.state === 'dead' || (b.state === 'air' && b.f.kind !== 'pass')) { st('gapLost'); roundLost(R, 'Ball Lost', b); }
+    if ((M.stats.ko_catch || 0) > G.ko) { roundAgain(R, K_('Go Again'), b); return; }   // a pass dropped by the catcher: the match's own handling roll, which no button changes, so the round again
+    if (M.phase !== 'play' || (c && c.team === 1) || b.state === 'loose' || b.state === 'dead' || (b.state === 'air' && b.f.kind !== 'pass')) { st('gapLost'); roundLost(R, K_('Ball Lost'), b); }
   },
   onTackle(c) {                                            // a made tackle on your carrier: held
     if (c.team !== 0) return false;
-    st('gapHeld'); roundLost(practice.gap.R, 'Held', c);
+    st('gapHeld'); roundLost(practice.gap.R, K_('Held'), c);
     return true;
   },
-  onTry(p) { const R = practice.gap.R; if (p.team === 0 && practice.completedPass) roundWon(R, 'Try', p); else roundLost(R, 'Pass First', p); },
-  timeUp() { roundLost(practice.gap.R, 'Time Up', M.ball); },
-  labels() { return { a:'Pass', aOn:false, b:kickLabel(0), bOn:false, c:true, cOn:false }; },   // only between rounds: every button where it will be, none lit
+  onTry(p) { const R = practice.gap.R; if (p.team === 0 && practice.completedPass) roundWon(R, K_('Try'), p); else roundLost(R, K_('Pass First'), p); },
+  timeUp() { roundLost(practice.gap.R, K_('Time Up'), M.ball); },
+  labels() { return { a:K_('Pass'), aOn:false, b:kickLabel(0), bOn:false, c:true, cOn:false }; },   // only between rounds: every button where it will be, none lit
   hud() { return roundsHud(practice.gap.R); },
   cue() { const R = practice.gap.R; return roundsCue(R, DRILL_GAP.rounds[R.round - 1].label); },
-  tip() { const R = practice.gap.R; return R.won >= DRILL_ROUNDS.n ? 'Draw your defender, then pass. That makes the gap.' : GAP_TIP[R.lost] || GAP_TIP['Too Early']; },
+  tip() { const R = practice.gap.R; return R.won >= DRILL_ROUNDS.n ? T_('Draw your defender, then pass. That makes the gap.') : T_(GAP_TIP[R.lost] || GAP_TIP['Too Early']); },
   result() { return { skill:'handling' }; },
 };
 
@@ -1117,7 +1117,7 @@ const DRILL_TAG = { reps:6, box:[44, 27, 76, 43], cam:[60, 35], zoom:1.3, show:1
   ramp:{ rep:[0, 0.5, 0.7, 0.8, 0.9, 1], diff:[0.4, 0.9, 1], lane:3,
     keep:{ trigger:6.5, track:5, read:0.3 },
     pull:{ pace:0.73, step:3.4, reach:1.6 } } };
-const TAG_WHY = { Pulled:'Change Direction as They Go', Bumped:'Tag Has No Contact. No Bumps.', Past:'Reach a Hip, Then Pull' };
+const TAG_WHY = { Pulled:K_('Change Direction as They Go'), Bumped:K_('Tag Has No Contact. No Bumps.'), Past:K_('Reach a Hip, Then Pull') };
 const tagMode = T => (T.rep % 2 ? 'keep' : 'pull');        // rep 1 keeps, rep 2 pulls, and so on
 /* 0 to 1: how far up the ramp this rep plays. The youngest here are the Kids level and Minis, as for Bouncy Egg's ring (eggRingAll), not
    practiceYoung: a Mini's age group bars the contact games, and leaves the level a game is played at to the Difficulty row. */
@@ -1148,13 +1148,13 @@ function tagRep(K) {
 function tagOver(T, won, word, why) {                      // the rep's verdict, a word on the pitch and a moment to read it
   T.stage = 'show'; T.t = 0; T.results.push(won); T.word = word; T.why = why || '';
   if (won) { T.won++; st('tagWon'); sfx('cheer'); if (tagMode(T) === 'keep') T.kept++; else T.pulled++; } else sfx('groan');
-  drillTag(word, T.me.x, T.me.y);
+  drillTag(T_(word), T.me.x, T.me.y);
 }
 function tagCanPull(T) {                                   // in reach of a hip: at the carrier's side or behind them, never in front, and not so close you bump
   const K = tagMode(T) === 'pull' && T.Q ? T.Q : DRILL_TAG.pull, me = T.me, c = T.them, dx = me.x - c.x, dy = me.y - c.y, d = hyp(dx, dy), sp = hyp(c.vx, c.vy) || 1;
   return d <= K.reach && d >= K.close && (c.vx*dx + c.vy*dy)/(sp*(d || 1)) < K.front;
 }
-function tagEnd(T) { const stars = drillStarsOf(T.won, DRILL_TAG.stars); practiceFinish(stars > 0, T.won + ' of ' + DRILL_TAG.reps, stars); }
+function tagEnd(T) { const stars = drillStarsOf(T.won, DRILL_TAG.stars); practiceFinish(stars > 0, T_('{0} of {1}', T.won, DRILL_TAG.reps), stars); }
 const drillChase = {
   setup(own, cpu) {
     const me = own[0], them = cpu[0], K = DRILL_TAG;
@@ -1192,8 +1192,8 @@ const drillChase = {
       } else { const m = gap || 1; steer(them, (me.x - them.x)/m*v*Q.chase, (me.y - them.y)/m*v*Q.chase, Q.acc, dt); }   // you got past: they can't catch you now
       them.x += them.vx*dt; them.y += them.vy*dt; drillFace(them, me.x, me.y);
       if (dist(me, them) <= Q.reach) T.grab += dt; else T.grab = 0;
-      if (T.grab >= Q.grab) { st('tagLost'); T.lost = 'me'; tagOver(T, false, 'Pulled', TAG_WHY.Pulled); return; }
-      if (me.x >= Q.line) { tagOver(T, true, 'Kept', ''); return; }
+      if (T.grab >= Q.grab) { st('tagLost'); T.lost = 'me'; tagOver(T, false, K_('Pulled'), TAG_WHY.Pulled); return; }
+      if (me.x >= Q.line) { tagOver(T, true, K_('Kept'), ''); return; }
     } else {
       const Q = T.Q;
       drillHold(them);
@@ -1204,24 +1204,24 @@ const drillChase = {
       them.x += them.vx*dt; them.y = clamp(them.y + them.vy*dt, K.box[1] + 1, K.box[3] - 1); drillFace(them, them.x + them.vx, them.y + them.vy);
       T.whiff = Math.max(0, T.whiff - dt);
       if (tap && !T.whiff) {
-        if (tagCanPull(T)) { st('tagPulled'); T.lost = 'them'; sfx('tick'); buzz(20, 0); tagOver(T, true, 'Got It', ''); return; }
+        if (tagCanPull(T)) { st('tagPulled'); T.lost = 'them'; sfx('tick'); buzz(20, 0); tagOver(T, true, K_('Got It'), ''); return; }
         T.whiff = Q.whiff; st('tagWhiff'); sfx('whiff');
       }
-      if (dist(me, them) < Q.close) { st('tagBump'); tagOver(T, false, 'No Contact', TAG_WHY.Bumped); return; }
-      if (them.x <= Q.line) { tagOver(T, false, 'Too Late', TAG_WHY.Past); return; }
+      if (dist(me, them) < Q.close) { st('tagBump'); tagOver(T, false, K_('No Contact'), TAG_WHY.Bumped); return; }
+      if (them.x <= Q.line) { tagOver(T, false, K_('Too Late'), TAG_WHY.Past); return; }
     }
-    if (T.t >= K.limit) tagOver(T, false, 'Too Slow', tagMode(T) === 'keep' ? '' : TAG_WHY.Past);
+    if (T.t >= K.limit) tagOver(T, false, K_('Too Slow'), tagMode(T) === 'keep' ? '' : TAG_WHY.Past);
   },
   timeUp() { tagEnd(practice.tag); },
-  labels() { const T = practice.tag; if (tagMode(T) !== 'pull' || T.stage !== 'play') return { a:null, b:null, c:false }; const on = tagCanPull(T); return { a:'Pull Tag', aOn:on, cueA:on, b:null, c:false }; },
+  labels() { const T = practice.tag; if (tagMode(T) !== 'pull' || T.stage !== 'play') return { a:null, b:null, c:false }; const on = tagCanPull(T); return { a:K_('Pull Tag'), aOn:on, cueA:on, b:null, c:false }; },
   hud() { const T = practice.tag, pips = []; for (let i = 0; i < DRILL_TAG.reps; i++) pips.push(i < T.results.length ? (T.results[i] ? 'got' : 'miss') : i === T.results.length ? 'now' : 'todo'); return { pips }; },
   cue() {
     const T = practice.tag;
-    if (T.stage === 'show') return T.why ? [T.word, T.why] : null;
-    return tagMode(T) === 'keep' ? ['Keep Your Tags', 'Run for the line. Change direction as they go for you.'] : ['Pull the Tag', 'Reach a hip and tap ' + drillName('Pull Tag', 'a') + '. No bumps.'];
+    if (T.stage === 'show') return T.why ? [T_(T.word), T_(T.why)] : null;
+    return tagMode(T) === 'keep' ? [T_('Keep Your Tags'), T_('Run for the line. Change direction as they go for you.')] : [T_('Pull the Tag'), T_('Reach a hip and tap {0}. No bumps.', drillName(K_('Pull Tag'), 'a'))];
   },
-  howTo() { return 'Keep your tags and pull theirs. No bumps.'; },
-  tip() { const T = practice.tag; return T.kept >= T.pulled ? 'A quick change of direction keeps your tags.' : 'Go for a hip and pull, with no bumps.'; },
+  howTo() { return T_('Keep your tags and pull theirs. No bumps.'); },
+  tip() { const T = practice.tag; return T.kept >= T.pulled ? T_('A quick change of direction keeps your tags.') : T_('Go for a hip and pull, with no bumps.'); },
   result() { return { skill:'pace' }; },
 };
 
@@ -1230,10 +1230,10 @@ const drillChase = {
    down: pick the safe landing, bottom then shoulder, not a hand out to break the fall. On the ground: your team arrives on
    one side, so push the stick that way and the ball goes back to them. Each part is timed. Stars by good reps. */
 const DRILL_BACK = { reps:5, from:6, close:2.4, gold:[1.0, 2.2], contact:0.7, land:1.7, place:1.6, grace:0.25, stickAt:0.5, show:2.0, stars:[1, 3, 5], clear:0.45 };   // clear: in the landing picture the tackler stands this many of the art's metres further off, so the head is beside the carrier and clear of the ball
-const BACK_PARTS = [['hands', 'Both Hands'], ['land', 'Landing'], ['place', 'Ball Back']];
+const BACK_PARTS = [['hands', K_('Both Hands')], ['land', K_('Landing')], ['place', K_('Ball Back')]];
 const BACK_WHY = {
-  'One Hand':'Two Hands Keep the Ball Safe', 'Hand Out':'A Hand Can Get Hurt. Bottom, Then Shoulder.', 'Slow Landing':'Bottom, Then Shoulder',
-  'Wrong Way':'Place It Towards Your Team', 'Too Slow':'Place It Towards Your Team',
+  'One Hand':K_('Two Hands Keep the Ball Safe'), 'Hand Out':K_('A Hand Can Get Hurt. Bottom, Then Shoulder.'), 'Slow Landing':K_('Bottom, Then Shoulder'),
+  'Wrong Way':K_('Place It Towards Your Team'), 'Too Slow':K_('Place It Towards Your Team'),
 };
 function backRep() {
   const T = practice.back;
@@ -1245,9 +1245,9 @@ function backRep() {
 function backMark(T, part, ok, word) { T.marks[part] = { ok, word }; }
 function backVerdict(T) {
   const bad = BACK_PARTS.map(([k]) => T.marks[k]).find(m => m && m.ok === false);
-  return T.good ? { word:'Ball Back', why:'' } : bad ? { word:bad.word, why:BACK_WHY[bad.word] || '' } : { word:'Try Again', why:'' };
+  return T.good ? { word:K_('Ball Back'), why:'' } : bad ? { word:bad.word, why:BACK_WHY[bad.word] || '' } : { word:K_('Try Again'), why:'' };
 }
-function backEnd(T) { const stars = drillStarsOf(T.made, DRILL_BACK.stars); practiceFinish(stars > 0, T.made + (T.made === 1 ? ' Ball Back' : ' Balls Back'), stars); }
+function backEnd(T) { const stars = drillStarsOf(T.made, DRILL_BACK.stars); practiceFinish(stars > 0, TN_(T.made, '{0} Ball Back', '{0} Balls Back'), stars); }
 const drillBack = {
   setup(own, cpu) {
     const me = own[0], them = cpu[0];
@@ -1266,11 +1266,11 @@ const drillBack = {
       if (tap && !T.tapped) {
         T.tapped = true;
         const ok = T.d <= K.gold[1] && T.d >= K.gold[0];
-        backMark(T, 'hands', ok, ok ? 'Both Hands' : 'One Hand');
+        backMark(T, 'hands', ok, ok ? K_('Both Hands') : K_('One Hand'));
         if (ok) sfx('tick');
       }
       if (T.d <= K.contact) {
-        if (!T.tapped) backMark(T, 'hands', false, 'One Hand');
+        if (!T.tapped) backMark(T, 'hands', false, K_('One Hand'));
         T.stage = 'land'; T.t = 0; T.armed = Math.abs(j.x) < K.stickAt; sfx('tackle'); buzz(25, 0);
       }
     } else if (T.stage === 'land') {                       // going down: the safe landing, or a hand out
@@ -1278,11 +1278,11 @@ const drillBack = {
       if (T.armed && T.t >= K.grace && T.pick == null && Math.abs(j.x) >= K.stickAt) {
         T.pick = Math.sign(j.x);
         const ok = T.pick === T.safe;
-        backMark(T, 'land', ok, ok ? 'Landing' : 'Hand Out');
+        backMark(T, 'land', ok, ok ? K_('Landing') : K_('Hand Out'));
         if (ok) sfx('tick');
       }
       if (T.pick != null || T.t >= K.land) {
-        if (T.pick == null) backMark(T, 'land', false, 'Slow Landing');
+        if (T.pick == null) backMark(T, 'land', false, K_('Slow Landing'));
         T.stage = 'place'; T.t = 0; T.armed = Math.abs(j.x) < K.stickAt; sfx('hit');
       }
     } else if (T.stage === 'place') {                      // on the ground: towards your team
@@ -1290,10 +1290,10 @@ const drillBack = {
       if (T.armed && T.t >= K.grace && T.placed == null && Math.abs(j.x) >= K.stickAt) {
         T.placed = Math.sign(j.x);
         const ok = T.placed === T.team;
-        backMark(T, 'place', ok, ok ? 'Ball Back' : 'Wrong Way');
+        backMark(T, 'place', ok, ok ? K_('Ball Back') : K_('Wrong Way'));
       }
       if (T.placed != null || T.t >= K.place) {
-        if (T.placed == null) backMark(T, 'place', false, 'Too Slow');
+        if (T.placed == null) backMark(T, 'place', false, K_('Too Slow'));
         T.good = BACK_PARTS.every(([k]) => T.marks[k] && T.marks[k].ok);
         T.results.push(T.good); if (T.good) { T.made++; st('backGood'); sfx('cheer'); } else sfx('groan');
         T.stage = 'show'; T.t = 0;
@@ -1303,15 +1303,15 @@ const drillBack = {
     }
   },
   timeUp() { backEnd(practice.back); },
-  labels() { const T = practice.back; if (T.stage !== 'run') return { a:null, b:null, c:false }; const K = DRILL_BACK, gold = T.d <= K.gold[1] && T.d >= K.gold[0]; return { a:'Both Hands', aOn:!T.tapped, cueA:gold && !T.tapped, b:null, c:false }; },
+  labels() { const T = practice.back; if (T.stage !== 'run') return { a:null, b:null, c:false }; const K = DRILL_BACK, gold = T.d <= K.gold[1] && T.d >= K.gold[0]; return { a:K_('Both Hands'), aOn:!T.tapped, cueA:gold && !T.tapped, b:null, c:false }; },
   hud() { const T = practice.back, pips = []; for (let i = 0; i < DRILL_BACK.reps; i++) pips.push(i < T.results.length ? (T.results[i] ? 'got' : 'miss') : i === T.results.length ? 'now' : 'todo'); return { pips }; },
   cue() {
     const s = practice.back.stage;
-    return s === 'run' ? ['Both Hands', 'Tap ' + drillName('Both Hands', 'a') + ' on the gold.'] : s === 'land' ? ['Landing', drillSide('for the tick') + ': bottom, then shoulder.'] : s === 'place' ? ['Ball Back', drillSide('towards your team') + '.'] : null;
+    return s === 'run' ? [T_('Both Hands'), T_('Tap {0} on the gold.', drillName(K_('Both Hands'), 'a'))] : s === 'land' ? [T_('Landing'), drillSide(T_('Press A or D for the tick: bottom, then shoulder.'), T_('Push the stick for the tick: bottom, then shoulder.'))] : s === 'place' ? [T_('Ball Back'), drillSide(T_('Press A or D towards your team.'), T_('Push the stick towards your team.'))] : null;
   },
   drawScreen() { backDraw(practice.back); },
-  howTo() { return 'Both hands on the ball, land safely, and put it back towards your team.'; },
-  tip() { const T = practice.back; return T.made ? 'Both hands, a safe landing, ball back to your team.' : 'Bottom, then shoulder. Never a hand out.'; },
+  howTo() { return T_('Both hands on the ball, land safely, and put it back towards your team.'); },
+  tip() { const T = practice.back; return T.made ? T_('Both hands, a safe landing, ball back to your team.') : T_('Bottom, then shoulder. Never a hand out.'); },
   result() { return { skill:'handling' }; },
 };
 function backDraw(T) {                                     // side on, as Tackling's close-up: you with the ball, the tackler arriving, then the ground
@@ -1344,14 +1344,14 @@ function backDraw(T) {                                     // side on, as Tackli
   const lx = W*0.5 - W*0.24, ly = H*0.42, rx2 = W*0.5 + W*0.24;
   if (s === 'land') {                                      // the two landings, either way round
     const at = side => (side < 0 ? lx : rx2);
-    label('Bottom, Then Shoulder', at(T.safe), ly, '#62d680', true);
-    label('Hand Out', at(-T.safe), ly, '#ff8466', false);
+    label(T_('Bottom, Then Shoulder'), at(T.safe), ly, '#62d680', true);
+    label(T_('Hand Out'), at(-T.safe), ly, '#ff8466', false);
   } else if (s === 'place' || (s === 'show' && T.marks.place)) {   // your team, arriving on one side
     const px = T.team < 0 ? tx - Hp*0.8 : tx + Hp*1.1;
     const face = T.team < 0 ? 2 : 6, f0 = Math.floor(M.rt*9) & 7;   // they run in
     if (!dvManAt(px + (T.team < 0 ? -Hp*0.3 : Hp*0.3), y0, k*0.92, T.mates[1], 'run', (f0 + 3) & 7, face)) tackleBody(px + (T.team < 0 ? -Hp*0.3 : Hp*0.3), y0, k*0.92, M.kit[0], { dir:-T.team, lean:0.5, crouch:0.5, phase:M.rt*8 });
     if (!dvManAt(px, y0, k, T.mates[0], 'run', f0, face)) tackleBody(px, y0, k, M.kit[0], { dir:-T.team, lean:0.5, crouch:0.5, phase:M.rt*8 + 1 });
-    if (s === 'place') label('Your Team', px, ly, '#f1eee4');
+    if (s === 'place') label(T_('Your Team'), px, ly, '#f1eee4');
     if ((s === 'show' || s === 'place') && T.placed != null) { const bx = tx + T.placed*(artReady() ? 1.28*k : Hp*0.45); cutBall(bx, y0 - 6, k*DV_BALL, 0); }   // at arm's length, on the grass, towards whichever side it went
   }
   ctx.restore();
@@ -1363,13 +1363,13 @@ function backDraw(T) {                                     // side on, as Tackli
     ctx.fillStyle = !m ? 'rgba(16,27,20,.85)' : m.ok ? 'rgba(46,140,74,.95)' : 'rgba(186,64,44,.95)';
     rrect(x, top, w, 28, 5); ctx.fill();
     ctx.fillStyle = !m ? 'rgba(241,238,228,.55)' : '#f1eee4';
-    ctx.fillText((m ? m.word : name).toUpperCase(), x + w/2, top + 14.5);
+    ctx.fillText(T_(m ? m.word : name).toUpperCase(), x + w/2, top + 14.5);
   });
   if (s === 'show') {
     const v = backVerdict(T);
     ctx.font = `900 34px 'Big Shoulders Display', Impact, sans-serif`; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(8,14,10,.9)'; ctx.fillStyle = T.good ? '#62d680' : '#ff8466';
-    ctx.strokeText(v.word.toUpperCase(), W/2, top + 62); ctx.fillText(v.word.toUpperCase(), W/2, top + 62);
-    if (v.why) { ctx.font = `800 19px 'Big Shoulders Display', Impact, sans-serif`; ctx.lineWidth = 4; ctx.fillStyle = '#f1eee4'; ctx.strokeText(v.why.toUpperCase(), W/2, top + 90); ctx.fillText(v.why.toUpperCase(), W/2, top + 90); }
+    ctx.strokeText(T_(v.word).toUpperCase(), W/2, top + 62); ctx.fillText(T_(v.word).toUpperCase(), W/2, top + 62);
+    if (v.why) { ctx.font = `800 19px 'Big Shoulders Display', Impact, sans-serif`; ctx.lineWidth = 4; ctx.fillStyle = '#f1eee4'; ctx.strokeText(T_(v.why).toUpperCase(), W/2, top + 90); ctx.fillText(T_(v.why).toUpperCase(), W/2, top + 90); }
   }
   ctx.restore();
 }

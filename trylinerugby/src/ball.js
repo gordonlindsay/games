@@ -66,7 +66,7 @@ function resolvePass() {
   if (!f.sure) for (const q of M.players) { if (!canPlay(q) || (q.team !== f.team && !releaseOk(f))) continue; const dd = hyp(q.x-b.x, q.y-b.y); if (dd < bd) { bd = dd; best = q; } }   // a missed pass: not to a man down, retiring or offside (src/calls.js)
   if (best) { catchBall(best, best.team === f.team ? 'pass' : 'intercept'); return; }
   b.state = 'loose'; b.vx = (f.x1-f.x0)/f.T*0.25; b.vy = (f.y1-f.y0)/f.T*0.25; b.vz = 1.5; b.z = 0.9; b.f = null;
-  say('Dropped', 'small'); sfx('fumble');
+  say(T_('Dropped##the ball'), 'small'); sfx('fumble');
 }
 /* The egg's hop (2026-11-09): one model for Bouncy Egg's ball (src/training.js) and a match's ball spilled in the tackle or knocked on
    (PRESSURE, src/contact.js). H is the hop state ({ g, hops, hopV, spin, rolling }), K the levers (pop, hopOut, keep, turn, slow,

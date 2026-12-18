@@ -82,12 +82,12 @@ function render(dt) {
       if (shown.gold) ringAt(shown.to, ringCol(t), 2.5, r*1.6, [4, 3]);
       else ringAt(shown.to, shown.marked ? SUPPORT.tint : 'rgba(244,241,232,.95)', shown.marked ? 2.5 : 2, r*1.6, [4, 3]);
       if (shown.gold && shown.marked) ringAt(shown.to, SUPPORT.tint, 2, r*1.15, []);
-      if (shown.marked) targetCue(shown.to, 'Marked', '#f1eee4');
-      else if (shown.free === shown.to) targetCue(shown.to, 'Free', '#f1eee4');
+      if (shown.marked) targetCue(shown.to, T_('Marked##by a defender'), '#f1eee4');
+      else if (shown.free === shown.to) targetCue(shown.to, T_('Free##unmarked'), '#f1eee4');
     }
-    if (shown.free && shown.free !== shown.to) targetCue(shown.free, 'Free', '#f1eee4');
+    if (shown.free && shown.free !== shown.to) targetCue(shown.free, T_('Free##unmarked'), '#f1eee4');
   }
-  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Pick Up', ringCol(M.set.team));
+  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, T_('Pick Up##the ball'), ringCol(M.set.team));
   // switch target, for a human without the ball: the dashed ring is the man Switch would take, drawn before the press
   for (const t of [0, 1]) {
     const ctrl = ctrls[t];
@@ -97,7 +97,7 @@ function render(dt) {
     const [qx, qy] = toS(q.x, q.y);
     ctx.strokeStyle = ringCol(t); ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.arc(qx, qy, r*1.45, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    if (switchUseful(t)) targetCue(q, 'Switch', ringCol(t));
+    if (switchUseful(t)) targetCue(q, T_('Switch'), ringCol(t));
   }
   // kick aim, for each side charging a kick, in its own direction
   for (const t of [0, 1]) {
@@ -148,7 +148,7 @@ function drawSeatMark(t, cx, cy, r, off) {
   ctx.globalAlpha = a0;
   const cue = cueOf(t);
   if (cue) {
-    const text = (cue === 'Long' ? cue : seatKey(s, cue === 'Drop Goal' || cue === 'Switch' || cue === 'Maul' ? 'b' : 'a') + ' · ' + cue).toUpperCase(), y = cy + r*2.1;   // the key, then the word: F · OFFLOAD, G · DROP GOAL, G · SWITCH, / · TACKLE
+    const text = (cue === 'Long' ? T_('Long##pass') : seatKey(s, cue === 'Drop Goal' || cue === 'Switch' || cue === 'Maul' ? 'b' : 'a') + ' · ' + T_(cue)).toUpperCase(), y = cy + r*2.1;   // the key, then the word: F · OFFLOAD, G · DROP GOAL, G · SWITCH, / · TACKLE
     ctx.font = `800 12px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const m = ctx.measureText(text), tw = ((m && m.width) || text.length*6.5) + 12;
     ctx.fillStyle = 'rgba(8,14,10,.82)'; rrect(cx - tw/2, y - 9, tw, 18, 4); ctx.fill();
@@ -161,12 +161,12 @@ function cueOf(t) {                                        // the word the big o
   const b = M.ball, k = M.contact;
   if (ourBall(t)) {
     if (b.state !== 'held' || b.carrier !== c) return null;
-    if (c.bind) return k && k.c === c && canOffload(k) ? 'Offload' : k && k.c === c && maulCan(k) ? 'Maul' : null;   // the Maul when no Offload is lit (src/maul.js)
+    if (c.bind) return k && k.c === c && canOffload(k) ? K_('Offload') : k && k.c === c && maulCan(k) ? K_('Maul') : null;   // the Maul when no Offload is lit (src/maul.js)
     const p = sideOf(t).pass;
     if (p && p.mode === 'hold' && p.t >= LONG.arm && passAim(c, inputOf(t).world().y).far) return 'Long';
-    return kickLabel(t) === 'Drop Goal' ? 'Drop Goal' : null;
+    return kickLabel(t) === 'Drop Goal' ? K_('Drop Goal') : null;
   }
-  if (switchUseful(t)) return 'Switch';                  // the chase, when your man is behind and a teammate can still meet the ball. It outranks Tackle: the pulse is the thing to read
-  return canDive(c) ? 'Tackle' : null;
+  if (switchUseful(t)) return K_('Switch');                  // the chase, when your man is behind and a teammate can still meet the ball. It outranks Tackle: the pulse is the thing to read
+  return canDive(c) ? K_('Tackle') : null;
 }
 

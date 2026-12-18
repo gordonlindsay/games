@@ -34,7 +34,7 @@ function lockerSwatch(kind, it) {
   if (kind === 'ball') return `<svg class="lk-ball" viewBox="0 0 48 32" aria-hidden="true">${defs}<ellipse cx="24" cy="16" rx="21" ry="12.5" fill="${fill}" stroke="${it.line}" stroke-width="2"/><path d="M15 16h18M19 13.5v5M23 13.5v5M27 13.5v5" stroke="${it.line}" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>`;
   return `<svg class="lk-boot" viewBox="0 0 48 32" aria-hidden="true">${defs}<path d="M5 6h15l2 9 15 3.5c5 1 7 3.5 7 6.5v2H5z" fill="${fill}" stroke="#a7b4a9" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 27h39" stroke="#a7b4a9" stroke-width="1.6"/><g fill="#08110b"><circle cx="10" cy="29.5" r="1.8"/><circle cx="17" cy="29.5" r="1.8"/><circle cx="31" cy="29.5" r="1.8"/><circle cx="39" cy="29.5" r="1.8"/></g></svg>`;
 }
-const lockerItemName = it => it.name + (it.kind === 'ball' ? ' Ball' : ' Boots');
+const lockerItemName = it => (it.kind === 'ball' ? T_('{0} Ball##its colour', T_(it.name)) : T_('{0} Boots##their colour', T_(it.name)));
 const LOCKER_LOCK = '<svg class="lk-lock" viewBox="0 0 14 18" aria-hidden="true"><path d="M3.6 8.2V5.4a3.4 3.4 0 0 1 6.8 0v2.8" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x=".5" y="7.6" width="13" height="10" rx="2" fill="currentColor"/></svg>';
 
 /* ---------- Super Fan trophies ----------
@@ -53,18 +53,18 @@ function lockerCup(t) {
 function lockerFanHtml(news) {
   const held = lockerFanClubs(); if (!held.length) return '';
   const own = typeof storeFanOwned === 'function' ? storeFanOwned() : [];
-  return `<div class="lk-fanrow${held.length > 1 ? ' many' : ''}">${held.map(({ club:c, team:t }) => `<div class="lk-fan${news && news.has('fan:' + c.key) ? ' new' : ''}" role="group" aria-label="Super Fan Trophy, ${esc(c.name)}">${lockerCup(t)}<span class="lk-fanname"><b>Super Fan</b><span>${esc(c.name)}</span></span>${own.includes(c) ? `<button class="btn lk-wall" data-wall="${esc(c.key)}">Join the Supporters' Wall</button>` : ''}</div>`).join('')}</div>`;
+  return `<div class="lk-fanrow${held.length > 1 ? ' many' : ''}">${held.map(({ club:c, team:t }) => `<div class="lk-fan${news && news.has('fan:' + c.key) ? ' new' : ''}" role="group" aria-label="${T_('Super Fan Trophy, {0}', esc(c.name))}">${lockerCup(t)}<span class="lk-fanname"><b>${T_('Super Fan')}</b><span>${esc(c.name)}</span></span>${own.includes(c) ? `<button class="btn lk-wall" data-wall="${esc(c.key)}">${T_("Join the Supporters' Wall")}</button>` : ''}</div>`).join('')}</div>`;
 }
 /* The Trophy Cabinet's Super Fan trophies (renderCabinet, src/ui-menus.js): first, each its own entry, never in the tally. */
 function lockerFanCabinet() {
-  return lockerFanClubs().map(({ club:c, team:t }) => `<article class="season-entry fan-entry"><p class="eyebrow"><span class="cup-kind" data-kind="fan" data-metal="${typeof trophyMetal === 'function' ? trophyMetal('fan') : 'gold'}" data-won>Super Fan</span></p><h3>${lockerCup(t)}<span>${esc(c.name)}</span></h3></article>`).join('');
+  return lockerFanClubs().map(({ club:c, team:t }) => `<article class="season-entry fan-entry"><p class="eyebrow"><span class="cup-kind" data-kind="fan" data-metal="${typeof trophyMetal === 'function' ? trophyMetal('fan') : 'gold'}" data-won>${T_('Super Fan')}</span></p><h3>${lockerCup(t)}<span>${esc(c.name)}</span></h3></article>`).join('');
 }
 
 /* ---------- the home button ---------- */
 function lockerHome() {                                      // from renderHome: a dot on Locker while a medal waits there unseen (and on the Team and Settings tile: homeSetNote, src/ui-menus.js)
   const b = $('b-locker'); if (!b || !b.classList) return;
   const fresh = lockerNew();
-  if (b.classList.contains('note') !== fresh) { b.classList.toggle('note', fresh); b.setAttribute('aria-label', fresh ? 'Locker, a new medal' : 'Locker'); }
+  if (b.classList.contains('note') !== fresh) { b.classList.toggle('note', fresh); b.setAttribute('aria-label', fresh ? T_('Locker, a new medal') : T_('Locker')); }
 }
 
 /* ---------- the Locker ---------- */
@@ -77,15 +77,15 @@ function lockerOpen(tab) {
 }
 function renderLocker(news) {
   const tiers = LOCKER_FEATS.map(f => lockerTier(f.id));
-  $('lk-tally').innerHTML = [1, 2, 3].map(t => `<span class="lk-tal" aria-label="${LOCKER_MEDALS[t - 1]} ${tiers.filter(x => x >= t).length}">${lockerPip(t, true)}${tiers.filter(x => x >= t).length}</span>`).join('');
+  $('lk-tally').innerHTML = [1, 2, 3].map(t => `<span class="lk-tal" aria-label="${T_(LOCKER_MEDALS[t - 1])} ${tiers.filter(x => x >= t).length}">${lockerPip(t, true)}${tiers.filter(x => x >= t).length}</span>`).join('');
   [...$('lk-tabs').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === lockerTab)));
   const body = $('lk-body');
   body.className = 'lk-body lk-t' + lockerTab;
   if (lockerTab === 0) {
     body.innerHTML = lockerFanHtml(news) + LOCKER_FEATS.map(f => {
       const t = lockerTier(f.id), next = lockerNext(f.id), n = lockerCount(f.id);
-      return `<div class="lk-feat${news && news.has(f.id) ? ' new' : ''}" role="group" aria-label="${f.name}, ${t ? LOCKER_MEDALS[t - 1] : 'no medal yet'}, ${n}${next ? ' of ' + next : ''}">
-      <span class="lk-ic">${lockerIcon(f.id)}</span><b class="lk-name">${f.name}</b><span class="lk-line">${f.line}</span>
+      return `<div class="lk-feat${news && news.has(f.id) ? ' new' : ''}" role="group" aria-label="${T_(f.name)}, ${t ? T_(LOCKER_MEDALS[t - 1]) : T_('no medal yet')}, ${next ? T_('{0} of {1}', n, next) : n}">
+      <span class="lk-ic">${lockerIcon(f.id)}</span><b class="lk-name">${T_(f.name)}</b><span class="lk-line">${T_(f.line)}</span>
       <span class="lk-pips">${[1, 2, 3].map(k => lockerPip(k, t >= k)).join('')}<span class="lk-n">${next ? n + '/' + next : n}</span></span></div>`;
     }).join('');
     for (const b of body.querySelectorAll('[data-wall]')) b.addEventListener('click', () => storeWallAsk(b.dataset.wall));   // the grown-up check first (src/ui-store.js)
@@ -93,18 +93,18 @@ function renderLocker(news) {
     const kind = lockerTab === 1 ? 'ball' : 'boots', list = kind === 'ball' ? LOCKER_BALLS : LOCKER_BOOTS;
     body.innerHTML = list.map(it => {
       const has = lockerHas(kind, it.id), on = locker[kind] === it.id, src = lockerSource(kind, it.id);
-      const why = !has && src ? `<span class="lk-why">${lockerPip(src.tier, true)}${src.feat.name}</span>` : '';
-      const label = it.name + (has ? '' : ', locked, ' + src.feat.name + ' ' + LOCKER_MEDALS[src.tier - 1]);
+      const why = !has && src ? `<span class="lk-why">${lockerPip(src.tier, true)}${T_(src.feat.name)}</span>` : '';
+      const label = T_(it.name) + (has ? '' : ', ' + T_('locked, {0} {1}##a feat, its medal', T_(src.feat.name), T_(LOCKER_MEDALS[src.tier - 1])));
       return `<button class="btn lk-item${has ? '' : ' lk-off'}" data-kind="${kind}" data-id="${it.id}" aria-pressed="${on}" aria-label="${label}"${has ? '' : ' disabled'}>
-        ${lockerSwatch(kind, it)}<span class="lk-iname">${it.name}</span>${why}</button>`;
+        ${lockerSwatch(kind, it)}<span class="lk-iname">${T_(it.name)}</span>${why}</button>`;
     }).join('');
     for (const b of body.querySelectorAll('.lk-item')) b.addEventListener('click', () => { if (lockerPick(b.dataset.kind, b.dataset.id)) { renderLocker(); const again = $('lk-body').querySelector(`[data-id="${b.dataset.id}"]`); if (again && again.focus) again.focus(); if (again && focusEl) setFocus(again); } });
   } else {
     const g = lockerGolds();                                 // the nth Gold, the nth side of each list (ten men's, five women's)
     const tile = (t, i) => i < g
-      ? `<div class="lk-leg" data-legend="1" role="group" aria-label="${esc(t.name)}, Overall ${overallOf(t)}">${jersey(t).replace(/<\/span>$/, `<span class="ovr">${overallOf(t)}</span></span>`)}<span class="lk-nat">${esc(t.nation)}</span><span class="lk-yrow"><b class="lk-yr">${t.year}</b>${ratedStars(t)}</span></div>`
-      : `<div class="lk-leg lk-off" role="group" aria-label="Locked, ${i + 1} Gold ${i ? 'Medals' : 'Medal'}"><span class="lk-padlock">${LOCKER_LOCK}</span><span class="lk-need">${lockerPip(3, true)}${i + 1}</span></div>`;
-    body.innerHTML = ['men', 'women'].map(cat => `<p class="lbl">${cat === 'men' ? 'Men' : 'Women'}</p><div class="lk-legrow">${lockerList(cat).map(tile).join('')}</div>`).join('');
+      ? `<div class="lk-leg" data-legend="1" role="group" aria-label="${esc(legendName(t))}, ${T_('Overall {0}', overallOf(t))}">${jersey(t).replace(/<\/span>$/, `<span class="ovr">${overallOf(t)}</span></span>`)}<span class="lk-nat">${esc(T_(t.nation))}</span><span class="lk-yrow"><b class="lk-yr">${t.year}</b>${ratedStars(t)}</span></div>`
+      : `<div class="lk-leg lk-off" role="group" aria-label="${TN_(i + 1, 'Locked, {0} Gold Medal', 'Locked, {0} Gold Medals')}"><span class="lk-padlock">${LOCKER_LOCK}</span><span class="lk-need">${lockerPip(3, true)}${i + 1}</span></div>`;
+    body.innerHTML = ['men', 'women'].map(cat => `<p class="lbl">${cat === 'men' ? T_('Men') : T_('Women')}</p><div class="lk-legrow">${lockerList(cat).map(tile).join('')}</div>`).join('');
     for (const el of body.querySelectorAll('[data-legend]')) storeMark(el, 'legends');   // won on any tier, played with the Full Game: the lock the team screen shows (src/ui-store.js)
   }
 }
@@ -128,8 +128,8 @@ function lockerCard(kind) {
   if (kind !== 'full' || !M.lkFrom) { show(false); el.innerHTML = ''; return; }
   const { medals, legends } = lockerNews(id => Math.max(lockerSeen(id), M.lkFrom[id] || 0));
   if (!medals.length) { show(false); el.innerHTML = ''; return; }
-  el.innerHTML = (M.two ? '<p class="lk-who"><i class="stag s0" aria-hidden="true">1</i>Player 1</p>' : '') + medals.map(m => `<p class="lk-won" aria-label="${m.feat.name}, ${LOCKER_MEDALS[m.tier - 1]}${m.item ? ', ' + lockerItemName(m.item) : ''}">${lockerDisc(m.tier)}<b>${m.feat.name}</b>${m.item ? `<span class="lk-got">${lockerSwatch(m.item.kind, m.item)}${lockerItemName(m.item)}</span>` : ''}</p>`).join('')
-    + (legends.length ? `<p class="lk-won lk-newleg"><b>New Legends</b>${legends.map(t => `<span class="lk-got">${jersey(t)}${esc(t.name)}</span>`).join('')}</p>` : '');
+  el.innerHTML = (M.two ? '<p class="lk-who"><i class="stag s0" aria-hidden="true">1</i>' + T_('Player 1') + '</p>' : '') + medals.map(m => `<p class="lk-won" aria-label="${T_(m.feat.name)}, ${T_(LOCKER_MEDALS[m.tier - 1])}${m.item ? ', ' + lockerItemName(m.item) : ''}">${lockerDisc(m.tier)}<b>${T_(m.feat.name)}</b>${m.item ? `<span class="lk-got">${lockerSwatch(m.item.kind, m.item)}${lockerItemName(m.item)}</span>` : ''}</p>`).join('')
+    + (legends.length ? `<p class="lk-won lk-newleg"><b>${T_('New Legends')}</b>${legends.map(t => `<span class="lk-got">${jersey(t)}${esc(legendName(t))}</span>`).join('')}</p>` : '');
   show(true);
   lockerMarkSeen(medals.map(m => m.feat.id));
 }

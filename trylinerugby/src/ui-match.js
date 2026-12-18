@@ -27,15 +27,25 @@ function say(text, size, team, grade, low, who) {   // who: the named man's name
   const m = document.createElement('div');
   m.className = 'msg' + (size ? ' ' + size : '');
   m.style.setProperty('--k', k);
-  if (grade) { const g = document.createElement('span'); g.className = 'grade'; g.textContent = grade; m.appendChild(g); }
-  m.appendChild(document.createTextNode(text));
+  if (grade) { const g = document.createElement('span'); g.className = 'grade'; g.textContent = T_(grade); m.appendChild(g); }
+  m.appendChild(document.createTextNode(T_(text)));
   if (who) { const sr = document.createElement('span'), n = document.createElement('span'); sr.className = 'sr'; sr.textContent = ': '; n.className = 'who'; n.textContent = who; m.appendChild(sr); m.appendChild(n); }   // read out as "Try: Smith", seen as TRY over SMITH
   el.appendChild(m);
+  if (langCode !== 'en' && size !== 'coach') m.style.whiteSpace = 'nowrap';   // another language's banner on one line, as the English always is, then smaller to fit
+  langFit(m, 18, () => { const o = el.getBoundingClientRect(), x = o.left + (el.clientWidth - m.offsetWidth)/2, r = { left:x, right:x + m.offsetWidth, top:o.top + m.offsetTop, bottom:o.top + m.offsetTop + m.offsetHeight, width:m.offsetWidth }; return m.offsetWidth <= el.clientWidth - 32 && r.bottom <= innerHeight - 4 && !['btnA', 'btnB', 'btnC', 'stick'].some(id => { const c = $(id); return c && !c.hidden && langMeet(r, c.getBoundingClientRect()); }); });   /* measured as laid out, not as the pop animation has it scaled */   // a long word in another language: smaller, inside the screen and clear of the controls (src/lang.js)
   clearTimeout(bannerTimer);
   const ms = size === 'big' ? 1700 : size === 'coach' ? 1600 : size === 'small' ? 900 : 1300;
   bannerTimer = setTimeout(() => { el.innerHTML = ''; }, size === 'coach' ? ms : ms/matchPace());   // a banner lasts as long against the play as it always did. A coach line is for reading, and stays in real time with coachUntil
 }
 
+function actFit(btn, w) {   // another language's word inside its round button: on two lines if it has a space, then smaller (src/lang.js). Once a word, and only when shown: the buttons are hidden when their words change at a kick-off
+  if (langCode === 'en' || btn.hidden || btn.langFit === w.textContent || !w.getClientRects().length) return;
+  btn.langFit = w.textContent;
+  const k = getComputedStyle(btn), inner = btn.clientWidth - parseFloat(k.paddingLeft) - parseFloat(k.paddingRight) - 2;
+  w.style.fontSize = '';
+  if (/ /.test(w.textContent) && w.offsetWidth > inner) btn.classList.add('two');
+  langFit(w, 11, () => w.offsetWidth <= inner && w.scrollWidth <= w.offsetWidth + 0.5 && w.offsetHeight <= btn.clientHeight - 14);
+}
 function startDemo() {   // a men's match: every side but the women's-only nations (Canada and the USA), in the order the demo always drew from
   soundQuiet();                                            // every way out of a match or a drill comes through here
   const men = natList('men'), all = ALL_TEAMS.filter(t => !isNation(t) || men.includes(t)), a = Math.floor(rnd()*all.length); let b = Math.floor(rnd()*(all.length-1)); if (b >= a) b++;
@@ -95,9 +105,9 @@ let lastHud = '', lastBtn = '', lastStat = null, lastCap = false;
 const STATUS_MATCHES = 5;                                   // finished matches it stays for; always at the Kids level
 const STATUS_INK = '#08110b';
 const BALL_STATUS = {
-  ours:{ word:'Your Ball', icon:`<svg viewBox="0 0 22 14" aria-hidden="true"><ellipse cx="11" cy="7" rx="10" ry="6.5" fill="currentColor"/><path d="M6 7h10M8.5 5v4M11 5v4M13.5 5v4" stroke="${STATUS_INK}" stroke-width="1.3" fill="none"/></svg>` },
-  stop:{ word:'Stop Them', icon:`<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 1h7L17 5.5v7L12.5 17h-7L1 12.5v-7z" fill="currentColor"/><rect x="4" y="7.4" width="10" height="3.2" fill="${STATUS_INK}"/></svg>` },
-  loose:{ word:'Get the Ball', icon:`<svg viewBox="0 0 26 18" aria-hidden="true"><ellipse cx="13" cy="10" rx="7" ry="4.6" fill="currentColor"/><path d="M1.5 10h3.2M21.3 10h3.2M4.5 2.8l2.4 2.4M21.5 2.8l-2.4 2.4M13 .8v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>` },
+  ours:{ word:K_('Your Ball'), icon:`<svg viewBox="0 0 22 14" aria-hidden="true"><ellipse cx="11" cy="7" rx="10" ry="6.5" fill="currentColor"/><path d="M6 7h10M8.5 5v4M11 5v4M13.5 5v4" stroke="${STATUS_INK}" stroke-width="1.3" fill="none"/></svg>` },
+  stop:{ word:K_('Stop Them'), icon:`<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 1h7L17 5.5v7L12.5 17h-7L1 12.5v-7z" fill="currentColor"/><rect x="4" y="7.4" width="10" height="3.2" fill="${STATUS_INK}"/></svg>` },
+  loose:{ word:K_('Get the Ball'), icon:`<svg viewBox="0 0 26 18" aria-hidden="true"><ellipse cx="13" cy="10" rx="7" ry="4.6" fill="currentColor"/><path d="M1.5 10h3.2M21.3 10h3.2M4.5 2.8l2.4 2.4M21.5 2.8l-2.4 2.4M13 .8v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>` },
 };
 function statusWanted() {                                   // whose match it shows in: one player's, for a while. The Match Help switch turns it off, except at the Kids level, where it stays
   return !!(M && playing() && !M.two && !M.auto && !practice && (M.kids || (settings.hints && settings.finished < STATUS_MATCHES)));
@@ -118,15 +128,15 @@ function statusSync() {
     lastStat = key;
     const el = $('h-stat');
     el.hidden = !key;
-    if (key) { el.className = 'bstat ' + key; $('h-stat-i').innerHTML = BALL_STATUS[key].icon; $('h-stat-w').textContent = BALL_STATUS[key].word; }
+    if (key) { el.className = 'bstat ' + key; $('h-stat-i').innerHTML = BALL_STATUS[key].icon; $('h-stat-w').textContent = T_(BALL_STATUS[key].word); }
   }
   const cap = careerCaption();
   if (cap !== lastCap) { lastCap = cap; $('h-cap').hidden = !cap; }
 }
 function cutLabels(c) {
-  if (c.kind === 'scrum') return ['Push', null];
-  if (c.kind === 'lineout') return ['Jump', null];
-  if (c.kind === 'maul') return ['Push', null];
+  if (c.kind === 'scrum') return [K_('Push'), null];
+  if (c.kind === 'lineout') return [K_('Jump'), null];
+  if (c.kind === 'maul') return [K_('Push'), null];
   return duelLabels(c);
 }
 
@@ -138,7 +148,7 @@ function fmtClock() {
 }
 function updateHud() {
   if (!playing()) return;
-  const sub = M.golden ? '<span class="lp">Golden Try</span>' : M.hooter ? '<span class="lp">Last Play</span>' : (M.phaseCount > 0 ? 'Phase ' + M.phaseCount : (M.half === 1 ? '1st Half' : '2nd Half'));
+  const sub = M.golden ? '<span class="lp">' + T_('Golden Try') + '</span>' : M.hooter ? '<span class="lp">' + T_('Last Play') + '</span>' : (M.phaseCount > 0 ? T_('Phase {0}', M.phaseCount) : (M.half === 1 ? T_('1st Half') : T_('2nd Half')));
   const fire = M.arcade ? M.fire.map(F => F.t > 0 ? 'on' : String(F.heat)).join('|') : '';
   const key = M.score[0] + '|' + M.score[1] + '|' + fmtClock() + sub + fire;
   if (key !== lastHud) {
@@ -163,16 +173,16 @@ function updateHud() {
   if (D) { la = D.a; lb = D.b; cueA = !!D.cueA; cueB = false; aAct = !!D.aOn; bAct = !!D.bOn; }
   else if (goal) { [la, lb, cueA, cueB] = goalLabels(M.cut); aAct = bAct = !M.cut.after && !M.cut.g.out && (M.cut.g.watch || gs === 'aim' || gs === 'power' || gs === 'hold' || gs === 'wait'); }
   else if (cut) { [la, lb] = cutLabels(M.cut); cueA = !!(!M.cut.after && la); cueB = !!(!M.cut.after && lb); aAct = bAct = !M.cut.after; }
-  else if (ours && proCalling(ht)) { la = 'Call for Ball'; lb = null; cueA = cueB = false; aAct = play && proCanCall(); bAct = false; }   // Pro Mode: a teammate has it (career-pro.js)
-  else if (ours) { const carrying = b.state === 'held' && b.carrier === ctrl, maul = held && maulCan(k); la = held && canOffload(k) ? 'Offload' : passLong ? 'Long' : 'Pass'; lb = ctrl ? kickLabel(M.ctrl.team) : 'Kick'; if (maul) lb = 'Maul'; cueA = la === 'Offload'; cueB = maul; aAct = play && carrying && (!held || cueA); bAct = play && carrying && (!held || maul); }   // held with a man near, B is the Maul (src/maul.js); the kick label is still read, as before   // own pass in flight: neither action can act; held in a tackle, only an available Offload lights Pass
-  else { const tagging = practice && practice.tagOnly; la = tagging ? 'Pull Tag' : 'Tackle'; lb = proPinned(ht) ? null : 'Switch'; cueA = false; cueB = switchUseful(ht); aAct = play && (tagging ? drillCanPull(ctrl) : canDive(ctrl)); bAct = play; }   // Tackle (Pull Tag for the youngest's drills) lights up only when a press would act now. Switch pulses when the man in the ring can still meet the ball and yours is behind it
+  else if (ours && proCalling(ht)) { la = K_('Call for Ball'); lb = null; cueA = cueB = false; aAct = play && proCanCall(); bAct = false; }   // Pro Mode: a teammate has it (career-pro.js)
+  else if (ours) { const carrying = b.state === 'held' && b.carrier === ctrl, maul = held && maulCan(k); la = held && canOffload(k) ? K_('Offload') : passLong ? K_('Long##pass') : K_('Pass'); lb = ctrl ? kickLabel(M.ctrl.team) : K_('Kick'); if (maul) lb = K_('Maul'); cueA = la === 'Offload'; cueB = maul; aAct = play && carrying && (!held || cueA); bAct = play && carrying && (!held || maul); }   // held with a man near, B is the Maul (src/maul.js); the kick label is still read, as before   // own pass in flight: neither action can act; held in a tackle, only an available Offload lights Pass
+  else { const tagging = practice && practice.tagOnly; la = tagging ? K_('Pull Tag') : K_('Tackle'); lb = proPinned(ht) ? null : K_('Switch'); cueA = false; cueB = switchUseful(ht); aAct = play && (tagging ? drillCanPull(ctrl) : canDive(ctrl)); bAct = play; }   // Tackle (Pull Tag for the youngest's drills) lights up only when a press would act now. Switch pulses when the man in the ring can still meet the ball and yours is behind it
   const S = M.spr[ht], sprOn = D ? !!D.cOn : !cut && sprintOn(ht), sprCue = sprOn && S.cue > 0;   // Sprint: dim exactly when a press would do nothing (the same test the press makes)
   const duel = cut && M.cut.duel;
   const bk = la + '|' + lb + aAct + bAct + cueA + cueB + (duel ? M.cut.kind + (M.cut.after ? 1 : 0) : '') + gs + '|' + (cut ? 'h' : sprOn ? 'r' : 'i') + sprCue + (passLong ? 'L' : '') + (D ? (D.c ? 'C' : 'c') : '');
   if (bk !== lastBtn) {
     lastBtn = bk;
-    $('la').textContent = la || '';
-    $('lb').textContent = lb || '';
+    $('la').textContent = T_(la || '');
+    $('lb').textContent = T_(lb || '');
     $('btnA').hidden = !la;
     $('btnB').hidden = !lb;
     $('btnC').hidden = !!cut || !!(D && !D.c);                                // Sprint is hidden in every close-up and stays in place otherwise, so nothing on screen moves
@@ -181,6 +191,7 @@ function updateHud() {
     $('btnC').classList.toggle('cue', sprCue);
     $('btnB').classList.toggle('two', lb === 'Drop Goal');   // two lines inside the small button
     $('btnA').classList.toggle('two', la === 'Call for Ball');   // and inside the big one
+    $('btnA').langFit = $('btnB').langFit = null;           // fitted again for the new words, once they can be measured (actFit below)
     $('plates').hidden = !(duel && M.cut.kind === 'past' && !M.cut.after);
     $('btnA').classList.toggle('idle', !aAct); $('btnB').classList.toggle('idle', !bAct);
     $('btnC').classList.toggle('idle', !sprOn); $('btnC').classList.toggle('ready', sprOn);
@@ -190,6 +201,7 @@ function updateHud() {
   $('btnC').style.setProperty('--s', S.m.toFixed(3));        // the Sprint ring is the meter
   $('btnA').classList.toggle('hold', passCharge > 0);
   $('btnA').style.setProperty('--p', passCharge.toFixed(3)); // the Pass ring fills while a long pass charges
+  actFit($('btnA'), $('la')); actFit($('btnB'), $('lb'));
   syncHints(la, lb);
   coachTick();
   statusSync();

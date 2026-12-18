@@ -133,9 +133,12 @@ globalThis.requestAnimationFrame = noop;
 globalThis.localStorage = { getItem: () => process.env.SAVE || null, setItem: noop };   // SAVE='{"settings":{"cam":0}}' boots the game on that save
 globalThis.getComputedStyle = () => ({ fontSize: "24px" });
 globalThis.matchMedia = () => ({ matches: false, addEventListener: noop, addListener: noop });
+// The tools read the English game whatever this computer speaks. GAME_LANG=fr runs one in another language, GAME_LANG=xx in brackets: ⟦every phrase that went through T_⟧ (src/lang.js)
+Object.defineProperty(globalThis.navigator, 'languages', { value:['en-GB'], configurable:true });
 new Function(js)();
 
 export const T = window.__tryline;
+if (process.env.GAME_LANG && T.lang) T.lang.set(process.env.GAME_LANG);
 /* The owner's rerating (LOCAL rerate, 14 Nov 2026: Regional 1 and every level under it a step down) moved every pin a Local club plays in.
    LOCAL_ON and RERATE say which world a run is in. rerateProofs(url, before, ok): a re-pinned tool's proofs, each in a child (offRun),
    both giving its pin from before, `before`: LOCAL off (1.6, b9fa00d, every older pin in its chain checked there too), and the rerating

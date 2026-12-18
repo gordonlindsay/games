@@ -14,16 +14,16 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readGameSource } from './source.mjs';
+import { readGameSource, unwrapped } from './source.mjs';
 import { resultsServe } from './results-serve.mjs';
 const D = T.debug, $ = id => document.getElementById(id), dir = fileURLToPath(new URL('../', import.meta.url));
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } if (process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
 const read = f => fs.readFileSync(path.join(dir, f), 'utf8');
-const html = read('index.html'), css = read('styles.css'), game = readGameSource(), js = game.match(/<script>([\s\S]*)<\/script>/)[1];
+const html = read('index.html'), css = read('styles.css'), game = readGameSource(), js = unwrapped(game.match(/<script>([\s\S]*)<\/script>/)[1]);
 const at = html.indexOf('<section class="screen" id="s-help"'), help = html.slice(at, html.indexOf('</section>', at));
 const SHOW = { touch:['', 't', 'tp'], kb:['', 'k'], pad:['', 'tp'] };   // the how-words each device sees (styles.css): .t a touch screen's only, .tp a touch screen's or a controller's, .k a computer's keys
-const text = (h, dev = 'touch') => h.replace(/<small(?: class="([a-z]+)")?>([^<]*)<\/small>\s*/g, (m, c, w) => SHOW[dev].includes(c || '') ? w + ': ' : '').replace(/<[^>]+>/g, '').trim();
+const text = (h, dev = 'touch') => h.replace(/<small(?: class="([a-z]+)")?(?: data-note="[a-z]+")?>([^<]*)<\/small>\s*/g, (m, c, w) => SHOW[dev].includes(c || '') ? w + ': ' : '').replace(/<[^>]+>/g, '').trim();
 const SMALL = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'on', 'to', 'in', 'for', 'as', 'at', 'by']);
 const titled = s => s.split(/\s+/).filter(Boolean).every((w, i) => (i && SMALL.has(w)) || /^[A-Z0-9]/.test(w));
 

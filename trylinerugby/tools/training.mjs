@@ -518,7 +518,7 @@ atLevel(true, () => {
 }
 P.start('tackle'); ok(P.state() && P.state().id === 'tackle' && !$('pr-coach').hidden, 'grown-up levels: a contact game\'s card carries the coach line'); P.leave();
 P.start('egg'); ok($('pr-coach').hidden, 'an open game\'s card does not'); P.leave();
-ok(/id="pr-coach" hidden>Learn Real Tackling With a Club Coach\. Not One to Try at Home\.</.test(html) && X.COACH === 'Learn Real Tackling With a Club Coach. Not One to Try at Home.' && /<span class="pr-coach">\$\{PRACTICE_COACH\}<\/span>/.test(fs.readFileSync(new URL('../src/ui-career.js', import.meta.url), 'utf8')), 'the ready card and the career\'s list carry the line word for word');
+ok(/id="pr-coach" hidden>Learn Real Tackling With a Club Coach\. Not One to Try at Home\.</.test(html) && X.COACH === 'Learn Real Tackling With a Club Coach. Not One to Try at Home.' && /<span class="pr-coach">\$\{T_\(PRACTICE_COACH\)\}<\/span>/.test(fs.readFileSync(new URL('../src/ui-career.js', import.meta.url), 'utf8')), 'the ready card and the career\'s list carry the line word for word');
 P.choose(); ok(!$('pr-contact').hidden, 'at other levels the picker shows the group'); P.leave();
 
 /* ---------- every id on the page is one element's: a game's card is pr-<id>, so a new game's id can't take another button's ---------- */

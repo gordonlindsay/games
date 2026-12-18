@@ -641,7 +641,7 @@ async function browserChecks() {
           for (const k of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']) { await p5.keyboard.press(k); arrows.push(await name()); }
           await p5.evaluate(() => document.querySelector('#set-gender [data-v="na"]').focus()); await p5.keyboard.press('ArrowDown'); arrows.push(await name()); await p5.keyboard.press('ArrowUp'); arrows.push(await name());
           ok(json(tabs) === json(['diff:Minis', 'diff:Juniors', 'diff:Adults', 'diff:Professional', 'diff:International', 'set-age:mini', 'set-age:junior', 'set-age:adult', 'set-gender:male', 'set-gender:female', 'set-gender:na', 'sound:On']), `${kind}: Tab goes Difficulty, then Age Group, then Gender, then the rest (${tabs.join(' ')})`);
-          ok(json(arrows) === json(['set-age:mini', 'sound:On', 'half:2 Min', 'sound:On', 'set-age:mini', 'diff:Kids', 'ts-tabs:Game', 'hints:Off', 'set-gender:na']), `${kind}: Down from Kids to Mini, to Sound's On, to Half Length's 2 Min, and Up back the same way to the Game tab over it (1.10, where Back was); Down from Not Say to Match Help's Off and Up again (${arrows.join(' ')})`);
+          ok(json(arrows) === json(['set-age:mini', 'sound:On', 'half:2 Min', 'sound:On', 'set-age:mini', 'diff:Minis', 'ts-tabs:Game', 'b-lang', 'set-gender:na']), `${kind}: Down from Kids to Mini, to Sound's On, to Half Length's 2 Min, and Up back the same way to the Game tab over it (1.10, where Back was); Down from Not Say to Language and Up again (${arrows.join(' ')})`);
           // a controller: the ring from its first press reaches every button of Settings, and Down from Kids goes a row at a time
           const pad = await p5.evaluate(() => {
             const T = window.__tryline, $ = id => document.getElementById(id), p = $('hp-settings'); T.debug.goHome(); T.home.open('settings', null, 'game'); T.home.ring(null);
@@ -670,11 +670,11 @@ async function browserChecks() {
             S.setNative(false); S.setStarted(false); T.home.ring(null); T.debug.goHome(); T.home.open('settings', null, 'game');
             return out;
           });
-          ok(!lr.web.odd.length && !lr.app.odd.length && json(lr.web.ends) === json({ kidsL:'none', adultR:'set-gender:male', naR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'none' }) && json(lr.app.ends) === json({ kidsL:'none', adultR:'set-gender:male', naR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'b-grown', grownR:'none', grownL:'hints:Off' }),
+          ok(!lr.web.odd.length && !lr.app.odd.length && json(lr.web.ends) === json({ kidsL:'none', adultR:'set-gender:male', naR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'b-lang' }) && json(lr.app.ends) === json({ kidsL:'none', adultR:'set-gender:male', naR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'b-lang', grownR:'none', grownL:'b-lang' }),
             `${kind}: a controller's Left and Right stay in their row, Grown-Ups on Sound's, nothing past either end (${json(lr)})`);
           await p5.evaluate(() => document.querySelector('#hp-settings [data-key="hints"] button:last-child').focus()); await p5.keyboard.press('ArrowRight'); const kr = [await name()];
           await p5.keyboard.press('ArrowLeft'); kr.push(await name()); await p5.evaluate(() => document.querySelector('#hp-settings [data-key="diff"] button').focus()); await p5.keyboard.press('ArrowLeft'); kr.push(await name());
-          ok(json(kr) === json(['hints:Off', 'hints:On', 'diff:Kids']), `${kind}: the arrow keys the same: Right from Match Help's Off stays, Left goes to its On, Left from Kids stays (${kr.join(' ')})`);
+          ok(json(kr) === json(['b-lang', 'hints:Off', 'diff:Minis']), `${kind}: the arrow keys the same: Right from Match Help's Off goes to Language, Left comes back, Left from Minis stays (${kr.join(' ')})`);
           // a controller's ring is the one outline in Settings (a Mini on the Kids level, as a child with a pad has it); Leave Minis? from Age
           // Group starts the ring on Keep Minis and puts it back on the button that asked, kept or changed
           const one = await p5.evaluate(() => {

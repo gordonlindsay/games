@@ -7,9 +7,9 @@ const CAREER_COL = { pace:'#5fb8ff', power:'#ff6b5a', handling:'#5fd38a', kickin
 /* The trophy row on the player card: a trophy per kind he has won, in its kind's shape and metal (TROPHY_SHAPE and TROPHY_METAL,
    src/cups.js: a shield, a tankard (a county cup), a cup with big handles, a cup with a ball on top, a plate, a crown; gold or silver, as in the Trophy Cabinet),
    and how many, in CAREER_KINDS order; each trophy's own label names its kind. */
-const CAREER_KIND_NAME = { league:'League', county:'County Cup', euro:'European Cup', world:'World Cup', tour:'Home Nations Tour', triple:'Triple Crown' };
+const CAREER_KIND_NAME = { league:K_('League'), county:K_('County Cup'), euro:K_('European Cup'), world:K_('World Cup'), tour:K_('Home Nations Tour'), triple:K_('Triple Crown') };
 let careerDraft = null, careerResetArmed = false, careerRestartArmed = false;
-const careerPosWord = pos => (pos === 'F' ? 'Forward' : 'Back');
+const careerPosWord = pos => (pos === 'F' ? T_('Forward') : T_('Back##position'));
 function careerShirt(t, num, cls) {                  // the kit with his number on it
   return `<span class="cr-shirt${cls ? ' ' + cls : ''}">${jersey(t)}<b>${num}</b></span>`;
 }
@@ -63,24 +63,24 @@ function careerCupCard() { if (M) M.cupResultDone = true; }
    European Cup · Semi-Final, World Cup · Pool B, Home Nations Tour · Test 2 of 3 (a finished cup: its year). */
 function careerEyebrow(cr) {
   const team = careerTeamNow(cr);
-  if (cr.phase === 'transfer' || (cr.season && cr.phase === 'league')) return team.name + ' · Year ' + cr.year;
-  if (cr.season) return team.name + ' · International';
+  if (cr.phase === 'transfer' || (cr.season && cr.phase === 'league')) return sideName(team) + ' · ' + T_('Year {0}', cr.year);
+  if (cr.season) return sideName(team) + ' · ' + T_('International##season');
   const f = careerAhead(cr);
-  return (cr.cup && cr.cup.id === 'county' && cr.cup.name ? cr.cup.name : CAREER_CUP_NAME[careerCupKind(cr)]) + ' · ' + (f && f.label ? f.label : 'Year ' + cr.year);   // a county cup by its own name: Surrey Shield · Semi-Final
+  return (cr.cup && cr.cup.id === 'county' && cr.cup.name ? T_(cr.cup.name) : T_(CAREER_CUP_NAME[careerCupKind(cr)])) + ' · ' + (f && f.label ? cupSay(f.label) : T_('Year {0}', cr.year));   // a county cup by its own name: Surrey Shield · Semi-Final
 }
 /* A finished phase in a word or two: the championship's own (Champions, Runners-Up, Triple Crown), or a cup's: Winners, or how far he
    went (the cups engine's cupFinish: Runners-Up, Semi-Finalists, Quarter-Finalists, Pool Stage), Knocked Out where a build has no such word. */
 function careerResult(cr, out) {
-  if (!out) return 'Season Over';
-  if (cr.season) return chaseTitle(cr.season, standings(cr.season));
-  if (out.kind === 'tour') return out.won ? 'Series Won' : 'Series Lost';
+  if (!out) return T_('Season Over');
+  if (cr.season) return T_(chaseTitle(cr.season, standings(cr.season)));
+  if (out.kind === 'tour') return out.won ? T_('Series Won') : T_('Series Lost');
   const K = careerCups();
-  return out.won ? 'Winners' : K && K.cupFinish && cr.cup ? K.cupFinish(cr.cup) : 'Knocked Out';
+  return out.won ? T_('Winners') : K && K.cupFinish && cr.cup ? T_(K.cupFinish(cr.cup)) : T_('Knocked Out');
 }
 /* A cup has no table: the hub's Table button shows the cup's own draw instead (src/ui-cups.js: the last round's card, then the pools,
    the knockouts or the Tests), named for what it shows. Only with the cups' screens in the build: without them Train takes the row. */
 const careerDrawOn = cr => !!(cr && !cr.season && cr.cup && careerCups() && careerCups().cupDrawHtml);
-const careerDrawName = c => (c.id === 'tour' ? 'Series' : c.id === 'world' && c.round < 3 ? 'Pools' : 'Knockouts');
+const careerDrawName = c => (c.id === 'tour' ? T_('Series') : c.id === 'world' && c.round < 3 ? T_('Pools') : T_('Knockouts'));
 /* The line under a cup's title on the hub and at its end: the cups' own (Win to Reach the Final, 2nd in Pool B · top two go through,
    Bath win the European Cup), as Championship mode's cup hub has it; nothing without the cups' screens. */
 function careerCupLine(cr) { const K = careerCups(); return cr.cup && K && K.cupLine ? K.cupLine(cr.cup) : ''; }
@@ -91,7 +91,7 @@ function renderCareerHome() {
   const note = $('career-note');
   if (typeof homeNoteSet === 'function') homeNoteSet(note, career ? homeCareerFix(career) : null, '');
   else note.hidden = !career;
-  homeSay($('b-career'), 'Label', career ? 'Career, Continue · ' + homeCareerFix(career) : 'Career');   // set only when it changes (src/ui-menus.js)
+  homeSay($('b-career'), 'Label', career ? T_('Career, Continue · {0}', homeCareerFix(career)) : T_('Career'));   // set only when it changes (src/ui-menus.js)
 }
 
 /* ---------- the new player, and his club ---------- */
@@ -107,9 +107,9 @@ function careerNewOpen() {
 /* The picks change in place, so a controller's ring stays on the button it pressed; the numbers are redrawn only for a new position. */
 function renderCareerNew() {
   const d = careerDraft;
-  if (d.club) $('cn-mine').innerHTML = `${careerShirt(d.club, d.num)}<span class="cr-mine"><b data-fit>${esc(listName(d.club))}</b><span class="lbl" data-fit="wrap">${esc(careerLeagueName(careerLeagueKey(d.league, d.club)))}</span></span>`;   // the league, stepped down, then on two lines (United Rugby Championship)
-  else $('cn-mine').innerHTML = `${careerShirt(MY_PLAIN, d.num)}<span class="cr-mine"><b data-fit>My Team</b></span>`;   // no club yet (1.10): a plain kit, and Pick Your Club beside it
-  $('cn-change').textContent = d.club ? 'Change Club' : 'Pick Your Club';
+  if (d.club) $('cn-mine').innerHTML = `${careerShirt(d.club, d.num)}<span class="cr-mine"><b data-fit>${esc(listName(d.club))}</b><span class="lbl" data-fit="wrap">${esc(T_(careerLeagueName(careerLeagueKey(d.league, d.club))))}</span></span>`;   // the league, stepped down, then on two lines (United Rugby Championship)
+  else $('cn-mine').innerHTML = `${careerShirt(MY_PLAIN, d.num)}<span class="cr-mine"><b data-fit>${T_('My Team')}</b></span>`;   // no club yet (1.10): a plain kit, and Pick Your Club beside it
+  $('cn-change').textContent = d.club ? T_('Change Club') : T_('Pick Your Club');
   [...$('cn-cat').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === (d.cat === 'women'))));
   [...$('cn-pos').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0) === (d.pos === 'F'))));
   [...$('cn-mode').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === d.proMode)));
@@ -135,7 +135,7 @@ $('cn-name').addEventListener('input', () => { $('cn-note').hidden = true; });
 function careerNewGo() {                            // Start Career: the player as picked, his look included; with no club yet, the club first (Pick Your Club)
   const d = careerDraft;
   if (!d.club) { careerClubOpen(); return false; }
-  if (!nameOk($('cn-name').value)) { $('cn-note').textContent = NAME_SAY; $('cn-note').hidden = false; if ($('cn-name').focus) $('cn-name').focus(); return false; }   // the name check (src/names.js)
+  if (!nameOk($('cn-name').value)) { $('cn-note').textContent = T_(NAME_SAY); $('cn-note').hidden = false; if ($('cn-name').focus) $('cn-name').focus(); return false; }   // the name check (src/names.js)
   $('cn-note').hidden = true;
   if (!careerStart({ name:$('cn-name').value, pos:d.pos, num:d.num, club:d.club, league:d.league, cat:d.cat, proMode:d.proMode, look:d.look })) return false;
   careerOpen();
@@ -161,15 +161,15 @@ const lookClub = () => (lookFor === 'career' ? careerDraft.club : profileLookClu
 const lookBody = () => lookFor !== 'career' && !['male', 'female'].includes(profileLookGender());   // the Body row: Not Say, or no gender given
 function lookHead() {                                // the screen's words and buttons for whose look it is
   const pro = lookFor !== 'career', setup = lookFor === 'setup', eb = document.querySelector ? document.querySelector('#s-career-look .eyebrow') : null;
-  if (eb) { if (setup) eb.innerHTML = profileDots(profileAt('look')); else eb.textContent = pro ? 'My Profile' : 'New Player'; }   // the setup's place, by its step's name (src/profile.js)
-  $('ck-back').hidden = setup; $('ck-back').textContent = pro ? 'Back to Profile' : 'Back to New Player';
+  if (eb) { if (setup) eb.innerHTML = profileDots(profileAt('look')); else eb.textContent = pro ? T_('My Profile') : T_('New Player'); }   // the setup's place, by its step's name (src/profile.js)
+  $('ck-back').hidden = setup; $('ck-back').textContent = pro ? T_('Back to Profile') : T_('Back to New Player');
   $('ck-pback').hidden = $('ck-skip').hidden = $('ck-done').hidden = !setup;
   if (setup && typeof profileLookBegun === 'function' && profileLookBegun()) $('ck-skip').hidden = true;   // a look begun: Done or Back, never Skip (src/profile.js)
   $('ck-body-f').hidden = !lookBody();
   $('s-career-look').classList.toggle('ck-pro', pro); $('s-career-look').classList.toggle('ck-setup', setup);
 }
-const CAREER_SKIN_NAMES = ['Skin 1', 'Skin 2', 'Skin 3', 'Skin 4', 'Skin 5', 'Skin 6'];   // lightest to darkest; a swatch's name, for a screen reader
-const CAREER_HAIR_NAMES = ['Black', 'Dark Brown', 'Brown', 'Light Brown', 'Blonde', 'Red'];
+const CAREER_SKIN_NAMES = [K_('Skin 1'), K_('Skin 2'), K_('Skin 3'), K_('Skin 4'), K_('Skin 5'), K_('Skin 6')];   // lightest to darkest; a swatch's name, for a screen reader
+const CAREER_HAIR_NAMES = [K_('Black##hair'), K_('Dark Brown##hair'), K_('Brown##hair'), K_('Light Brown##hair'), K_('Blonde##hair'), K_('Red##hair')];   // red hair is another word than a red shirt in French and Italian: the swatch's data-note gives langPage the same key
 function careerLookOpen(mode) {
   lookFor = mode === 'setup' || mode === 'profile' ? mode : 'career';
   lookHead(); renderCareerLook(); careerShow('s-career-look');
@@ -190,7 +190,7 @@ function renderCareerLook() {                        // the picks change in plac
   careerLookShow();
 }
 $('ck-skin').innerHTML = LOOK_SKIN.map((h, i) => `<button class="sw" style="--k:${h}" aria-label="${CAREER_SKIN_NAMES[i]}"></button>`).join('');
-$('ck-hair').innerHTML = LOOK_HAIR.map((h, i) => `<button class="sw" style="--k:${h}" aria-label="${CAREER_HAIR_NAMES[i]}"></button>`).join('');
+$('ck-hair').innerHTML = LOOK_HAIR.map((h, i) => `<button class="sw" style="--k:${h}" data-note="hair" aria-label="${langBare(CAREER_HAIR_NAMES[i])}"></button>`).join('');
 $('ck-body').innerHTML = PROFILE_BODIES.map(n => `<button>${n}</button>`).join('');   // the profile's Body row (Not Say): built here, as the swatches are
 for (const [id, key, of] of [['ck-build', 'b', i => CAREER_BUILDS[i]], ['ck-skin', 'skin', i => i], ['ck-hair', 'hair', i => i], ['ck-style', 'style', i => i], ['ck-body', 'g', i => i]])
   [...$(id).children].forEach((b, i) => b.addEventListener('click', () => careerLookSet(key, of(i))));
@@ -225,11 +225,11 @@ function careerOpen() {
 function careerCardHtml(cr, team) {
   const ovr = careerOverall(cr.skills), g = (careerLast && careerLast.gains) || {};
   return `<div class="cr-id">${careerShirt(team, cr.num)}
-      <div class="cr-who"><p class="eyebrow" data-fit>${careerPosWord(cr.pos)} · No. ${cr.num}</p><h3 data-fit>${esc(cr.name || team.name)}</h3>${careerCabinetHtml(cr)}</div>
-      <span class="cr-ovr" aria-label="Overall ${ovr}"><b>${ovr}</b><span>Overall</span></span></div>
+      <div class="cr-who"><p class="eyebrow" data-fit>${careerPosWord(cr.pos)} · ${T_('No. {0}##shirt', cr.num)}</p><h3 data-fit>${esc(cr.name || sideName(team))}</h3>${careerCabinetHtml(cr)}</div>
+      <span class="cr-ovr" aria-label="${T_('Overall {0}', ovr)}"><b>${ovr}</b><span>${T_('Overall')}</span></span></div>
     <div class="cr-skills">${careerSkills().map(([k, l]) => {
       const v = cr.skills[k];
-      return `<div class="cr-sk" style="--k:${CAREER_COL[k] || 'var(--chalk)'}"><span class="lbl">${l}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b>${g[k] ? `<em>+${g[k]}</em>` : '<em></em>'}</div>`;
+      return `<div class="cr-sk" style="--k:${CAREER_COL[k] || 'var(--chalk)'}"><span class="lbl">${T_(l)}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b>${g[k] ? `<em>+${g[k]}</em>` : '<em></em>'}</div>`;
     }).join('')}</div>
     <div class="cr-traits">${careerTraitChips(cr)}</div>`;
 }
@@ -238,37 +238,37 @@ function careerCardHtml(cr, team) {
 function careerCabinetHtml(cr) {
   const n = k => (cr.trophies || []).filter(t => t.kind === k).length, have = CAREER_KINDS.filter(n);
   if (!have.length) return '';
-  return `<p class="cr-cab" data-fit role="group" aria-label="Trophies">${have.map(k => `<span class="cr-cup" data-kind="${k}" data-metal="${trophyMetal(k)}" role="img" aria-label="${CAREER_KIND_NAME[k]}, ${n(k)}" title="${CAREER_KIND_NAME[k]}"><i></i><b>${n(k)}</b></span>`).join('')}</p>`;
+  return `<p class="cr-cab" data-fit role="group" aria-label="${T_('Trophies')}">${have.map(k => `<span class="cr-cup" data-kind="${k}" data-metal="${trophyMetal(k)}" role="img" aria-label="${T_(CAREER_KIND_NAME[k])}, ${n(k)}" title="${T_(CAREER_KIND_NAME[k])}"><i></i><b>${n(k)}</b></span>`).join('')}</p>`;
 }
 /* His star traits (src/traits.js), in TRAITS order: one he has in its skill's colour; a locked one dimmed, with the skill and the number it needs. */
 function careerTraitChips(cr) {
   const label = Object.fromEntries(careerSkills()), have = careerTraitIds(cr);
   return TRAITS.map(tr => {
-    const on = have.includes(tr.id), need = (label[tr.skill] || tr.skill) + ' ' + tr.unlock;
-    return `<span class="cr-trait${on ? '' : ' off'}" style="--k:${CAREER_COL[tr.skill] || 'var(--chalk)'}"${on ? '' : ` aria-label="${tr.name}, ${need}"`}><b data-fit>${tr.name}</b>${on ? '' : `<span>${tr.unlock}</span>`}</span>`;   // locked: the name, dimmed, and the number its skill (the chip's colour) must reach; the label says both
+    const on = have.includes(tr.id), need = T_(label[tr.skill] || tr.skill) + ' ' + tr.unlock;
+    return `<span class="cr-trait${on ? '' : ' off'}" style="--k:${CAREER_COL[tr.skill] || 'var(--chalk)'}"${on ? '' : ` aria-label="${T_(tr.name)}, ${need}"`}><b data-fit>${T_(tr.name)}</b>${on ? '' : `<span>${tr.unlock}</span>`}</span>`;   // locked: the name, dimmed, and the number its skill (the chip's colour) must reach; the label says both
   }).join('');
 }
 function careerFixtureHtml(f) {
   const T = f.teams, h = f.home, a = f.away;
-  return `<div class="fixture"><span class="fx-team">${jersey(T[h])}<span data-fit>${esc(T[h].name)}</span></span><span class="fx-v">V</span><span class="fx-team r"><span data-fit>${esc(T[a].name)}</span>${jersey(T[a])}</span></div>`;
+  return `<div class="fixture"><span class="fx-team">${jersey(T[h])}<span data-fit>${esc(sideName(T[h]))}</span></span><span class="fx-v">V</span><span class="fx-team r"><span data-fit>${esc(sideName(T[a]))}</span>${jersey(T[a])}</span></div>`;
 }
 const careerLine = cr => (cr.season && cr.season.round ? ordinal(careerPlace(cr.season)) : '');   // his place in the table, once a round is played
-function careerGainText(g) { return careerSkills().filter(([k]) => g[k]).map(([k, l]) => '+' + g[k] + ' ' + l).join(' · '); }
+function careerGainText(g) { return careerSkills().filter(([k]) => g[k]).map(([k, l]) => '+' + g[k] + ' ' + T_(l)).join(' · '); }
 function renderCareer() {
   const cr = career, f = careerAhead(cr), team = f.teams[f.user], cup = !cr.season;
   $('cr-card').innerHTML = careerCardHtml(cr, team);
   $('cr-eyebrow').textContent = careerEyebrow(cr);
-  $('cr-title').textContent = cup ? 'Year ' + cr.year : f.label;
+  $('cr-title').textContent = cup ? T_('Year {0}', cr.year) : T_('Round {0} of 5', cr.season.round + 1);
   $('cr-line').textContent = cup ? careerCupLine(cr) : careerLine(cr); $('cr-line').hidden = !$('cr-line').textContent;
   const gain = careerLast ? careerGainText(careerLast.gains) : '';
   $('cr-gain').textContent = gain; $('cr-gain').hidden = !gain;
   $('cr-next').innerHTML = careerFixtureHtml(f);
   const can = careerCanTrain(cr) && careerDrills(cr).length > 0;
-  $('cr-train').textContent = cr.trained ? 'Trained' : 'Train'; $('cr-train').disabled = !can;
+  $('cr-train').textContent = cr.trained ? T_('Trained') : T_('Train##verb'); $('cr-train').disabled = !can;
   const draw = careerDrawOn(cr);                     // a cup's Table is its draw; without the cups' screens, Train takes the row
-  $('cr-table').textContent = draw ? careerDrawName(cr.cup) : 'Table';
+  $('cr-table').textContent = draw ? careerDrawName(cr.cup) : T_('Table##league');
   $('cr-table').hidden = cup && !draw; $('cr-trow').classList.toggle('one', cup && !draw);
-  $('cr-reset').textContent = 'Start Fresh'; careerResetArmed = false;
+  $('cr-reset').textContent = T_('Start Fresh'); careerResetArmed = false;
   careerLifeRender(cr);                              // the bars on the card, and this round's dilemma (src/career-life.js)
 }
 $('b-career').addEventListener('click', () => { ac(); careerOpen(); });
@@ -280,7 +280,7 @@ $('cr-table').addEventListener('click', () => {
 });
 $('cr-back').addEventListener('click', goHome);
 $('cr-reset').addEventListener('click', () => {
-  if (!careerResetArmed) { careerResetArmed = true; confirmArm(); $('cr-reset').textContent = 'Tap Again to Start Fresh'; return; }
+  if (!careerResetArmed) { careerResetArmed = true; confirmArm(); $('cr-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;                               // a quick double tap only asks (CONFIRM, ui-menus.js)
   careerEnd(); goHome();
 });
@@ -288,16 +288,16 @@ $('cr-reset').addEventListener('click', () => {
 /* ---------- training ---------- */
 function careerChips(keys) {
   const label = Object.fromEntries(careerSkills());
-  return keys.map(k => `<span class="cr-chip" style="--k:${CAREER_COL[k] || 'var(--chalk)'}">${label[k] || k}</span>`).join('');
+  return keys.map(k => `<span class="cr-chip" style="--k:${CAREER_COL[k] || 'var(--chalk)'}">${T_(label[k] || k)}</span>`).join('');
 }
 /* Train: the Skill Games as the home shows them, each its picture and name with the skill it trains: the open games in rows
    of four, then Contact Games (U9 and Up) with the coach line (PRACTICE_COACH, src/practice.js) and its three, two for a Junior (no
    Driving). The youngest never see the contact games (careerDrills), so for them there is no group and no coach line. */
 function renderCareerTrain() {
   const list = careerDrills(career), hard = list.filter(d => d.contact);
-  const tiles = ds => `<div class="cr-drills">${ds.map(d => `<button class="btn cr-drill" data-drill="${d.id}"><span class="dc-icon" aria-hidden="true">${drillIconSvg(d.id)}</span><span class="nm">${esc(d.name).replace(/\S*-\S*/g, w => `<span class="nw">${w}</span>`)}</span><span class="cr-chips">${careerChips(d.skills)}</span></button>`).join('')}</div>`;
+  const tiles = ds => `<div class="cr-drills">${ds.map(d => `<button class="btn cr-drill" data-drill="${d.id}"><span class="dc-icon" aria-hidden="true">${drillIconSvg(d.id)}</span><span class="nm">${esc(T_(d.name)).replace(/\S*-\S*/g, w => `<span class="nw">${w}</span>`)}</span><span class="cr-chips">${careerChips(d.skills)}</span></button>`).join('')}</div>`;
   $('ct-list').innerHTML = tiles(list.filter(d => !d.contact))
-    + (hard.length ? `<div class="ct-contact"><p class="pr-cg"><span class="pr-group">Contact Games (U9 and Up)</span> <span class="pr-coach">${PRACTICE_COACH}</span></p>${tiles(hard)}</div>` : '');
+    + (hard.length ? `<div class="ct-contact"><p class="pr-cg"><span class="pr-group">${T_('Contact Games (U9 and Up)')}</span> <span class="pr-coach">${T_(PRACTICE_COACH)}</span></p>${tiles(hard)}</div>` : '');
   for (const b of $('ct-list').querySelectorAll('[data-drill]')) b.addEventListener('click', () => careerTrain(b.dataset.drill));
 }
 $('ct-back').addEventListener('click', careerOpen);
@@ -308,7 +308,7 @@ function careerTableRows(cr) {
   return standings(c).map((r, n) => `
     <tr class="${r.i === c.user ? 'me' : ''}">
       <td class="rk">${c.round ? n + 1 : '–'}</td>
-      <td class="t"><span class="chip" style="--k:${HEX.test(T[r.i].kit) ? T[r.i].kit : '#888888'}"></span>${esc(T[r.i].name)}</td>
+      <td class="t"><span class="chip" style="--k:${HEX.test(T[r.i].kit) ? T[r.i].kit : '#888888'}"></span>${esc(sideName(T[r.i]))}</td>
       <td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.PD > 0 ? '+' : ''}${r.PD}</td><td>${r.BP}</td><td class="pts">${r.Pts}</td>
     </tr>`).join('');
 }
@@ -316,9 +316,9 @@ function renderCareerTable() {
   const cr = career, c = cr.season, T = c.teams;
   $('cl-eyebrow').textContent = careerEyebrow(cr);
   $('cl-table').innerHTML = careerTableRows(cr);
-  $('cl-results').innerHTML = c.results.map((rd, k) => ({ rd, k })).reverse().map(({ rd, k }) => `<div class="rd"><p class="eyebrow">Round ${k + 1}</p>${rd.map(r => {
+  $('cl-results').innerHTML = c.results.map((rd, k) => ({ rd, k })).reverse().map(({ rd, k }) => `<div class="rd"><p class="eyebrow">${T_('Round {0}', k + 1)}</p>${rd.map(r => {
     const mine = r.h === c.user || r.a === c.user;
-    return `<div class="res${mine ? ' me' : ''}"><span class="h">${esc(T[r.h].name)}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(T[r.a].name)}</span></div>`;
+    return `<div class="res${mine ? ' me' : ''}"><span class="h">${esc(sideName(T[r.h]))}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(sideName(T[r.a]))}</span></div>`;
   }).join('')}</div>`).join('');
 }
 $('cl-back').addEventListener('click', careerOpen);
@@ -337,33 +337,33 @@ $('cd-back').addEventListener('click', careerOpen);
 
 /* ---------- between phases: a season's or a cup's end, the call-up, the transfer window ---------- */
 function careerTile(label, value, extra) { return `<div class="cr-tile"><span class="lbl" data-fit>${label}</span>${extra || ''}<b data-fit>${value}</b></div>`; }
-const careerNextName = (next, cr) => (next.phase === 'county' ? (cr && typeof compCupFor === 'function' ? compCupFor(cr.club).name : 'County Cup') : next.phase === 'cup' ? 'European Cup' : next.phase === 'tour' ? 'Home Nations Tour' : next.phase === 'transfer' ? 'Transfers' : next.kind === 'world' ? 'World Cup' : 'International');
+const careerNextName = (next, cr) => (next.phase === 'county' ? (cr && typeof compCupFor === 'function' ? T_(compCupFor(cr.club).name) : T_('County Cup')) : next.phase === 'cup' ? T_('European Cup') : next.phase === 'tour' ? T_('Home Nations Tour') : next.phase === 'transfer' ? T_('Transfers') : next.kind === 'world' ? T_('World Cup') : T_('International##season'));
 function careerNextTile(cr, next) {                  // what comes next, with the side he plays it for where it is known
   const side = next.phase === 'cup' || next.phase === 'county' ? careerTeamFor(cr, 'league') : next.phase === 'intl' && cr.country ? careerTeamFor(cr, 'intl') : null;
-  return careerTile('Next', careerNextName(next, cr), side ? `<span class="cr-next">${jersey(side)}<span data-fit>${esc(side.name)}</span></span>` : '');
+  return careerTile(T_('Next##phase'), careerNextName(next, cr), side ? `<span class="cr-next">${jersey(side)}<span data-fit>${esc(sideName(side))}</span></span>` : '');
 }
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
-  careerRestartArmed = false; $('ce-new').textContent = 'Start New Career';
+  careerRestartArmed = false; $('ce-new').textContent = T_('Start New Career');
   if (cr.phase === 'transfer') { renderCareerMove(); return; }
   const out = careerOutcome(cr), team = careerTeamNow(cr);
   if (!out) return;                                  // careerOpen puts right a phase with nothing to show before it gets here
   const next = out.next, first = next.phase === 'intl' && next.first;
   $('ce-shirt').innerHTML = careerShirt(team, cr.num, 'big');
   $('ce-eyebrow').textContent = careerEyebrow(cr);
-  title.textContent = first ? 'Called Up' : careerResult(cr, out);
+  title.textContent = first ? T_('Called Up') : careerResult(cr, out);
   title.classList.toggle('gold', first || out.won || out.triple);
-  $('ce-line').textContent = out.place ? team.name + ' finish ' + ordinal(out.place) : careerCupLine(cr);   // a cup's: who won it (Bath win the European Cup)
-  const tiles = (out.place ? careerTile('Place', ordinal(out.place)) : '') + careerTile('Overall', out.ovr) + careerNextTile(cr, next);
+  $('ce-line').textContent = out.place ? T_('{0} finish {1}', sideName(team), ordinal(out.place)) : careerCupLine(cr);   // a cup's: who won it (Bath win the European Cup)
+  const tiles = (out.place ? careerTile(T_('Place##table'), ordinal(out.place)) : '') + careerTile(T_('Overall'), out.ovr) + careerNextTile(cr, next);
   body.innerHTML = first ? '' : `<div class="cr-tiles" style="--n:${out.place ? 3 : 2}">${tiles}</div>`;
   if (first) {                                       // his first call-up: the country is the choice, and the choice starts the window (no tiles: Called Up and the twelve fill the screen)
-    body.innerHTML += `<p class="lbl cr-pick">Pick Your Country</p>
+    body.innerHTML += `<p class="lbl cr-pick">${T_('Pick Your Country')}</p>
       <div class="cr-nations">${careerNations(careerCat(cr)).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
     for (const b of body.querySelectorAll('[data-n]')) b.addEventListener('click', () => { careerAdvance(b.dataset.n); careerOpen(); });
     act.innerHTML = '';
     return;
   }
-  act.innerHTML = `<button class="btn primary" id="ce-go">Continue</button>`;
+  act.innerHTML = `<button class="btn primary" id="ce-go">${T_('Continue')}</button>`;
   $('ce-go').addEventListener('click', () => { careerAdvance(); careerOpen(); });
 }
 /* The transfer window: each offer a club's card (its kit, name, rating, stars and league), and his own club's card to Stay, in equal parts. */
@@ -374,16 +374,16 @@ function renderCareerMove() {
   const cr = career, team = careerTeamFor(cr, 'league'), cat = careerCat(cr), body = $('ce-body');
   $('ce-shirt').innerHTML = careerShirt(team, cr.num, 'big');
   $('ce-eyebrow').textContent = careerEyebrow(cr);
-  $('ce-title').textContent = 'Transfer Window'; $('ce-title').classList.remove('gold');
-  $('ce-line').textContent = 'Overall ' + careerOverall(cr.skills);
+  $('ce-title').textContent = T_('Transfer Window'); $('ce-title').classList.remove('gold');
+  $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills));
   const offers = (cr.offers || []).map(careerClubById).filter(Boolean);
-  body.innerHTML = `<div class="cr-offers" style="--n:${offers.length + 1}">${offers.map(t => careerOfferHtml(catSide(t, cat), t.id, careerLeagueName(careerListOf(t).key))).join('')}${careerOfferHtml(team, '', 'Stay')}</div>`;
+  body.innerHTML = `<div class="cr-offers" style="--n:${offers.length + 1}">${offers.map(t => careerOfferHtml(catSide(t, cat), t.id, T_(careerLeagueName(careerListOf(t).key)))).join('')}${careerOfferHtml(team, '', T_('Stay'))}</div>`;
   for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', () => { careerSign(b.dataset.sign); careerOpen(); });
   $('ce-act').innerHTML = '';
 }
 /* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. */
 function careerRestart() {
-  if (!careerRestartArmed) { careerRestartArmed = true; confirmArm(); $('ce-new').textContent = 'Tap Again to Start New Career'; return false; }
+  if (!careerRestartArmed) { careerRestartArmed = true; confirmArm(); $('ce-new').textContent = T_('Tap Again to Start New Career'); return false; }
   if (confirmSoon()) return false;
   careerRestartArmed = false; careerEnd(); careerNewOpen();
   return true;

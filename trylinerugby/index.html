@@ -162,6 +162,7 @@
         <div class="set set-gender"><span class="lbl" id="set-gender-l">Gender</span><div class="seg" id="set-gender" role="group" aria-labelledby="set-gender-l"></div></div>
         <div class="set set-sound"><span class="lbl">Sound</span><div class="seg" data-key="sound"><button>On</button><button>Off</button></div></div>
         <div class="set set-hints"><span class="lbl">Match Help</span><div class="seg" data-key="hints" aria-label="Control hints and coach tips"><button>On</button><button>Off</button></div></div>
+        <div class="set set-lang"><span class="lbl" id="set-lang-l">Language</span><button class="btn" id="b-lang" aria-haspopup="dialog" aria-labelledby="set-lang-l lang-now"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span id="lang-now">English</span></button></div>
         <button class="btn" id="b-grown" hidden>Grown-Ups</button>
         <div class="set set-half"><span class="lbl">Half Length</span><div class="seg" data-key="half"><button>2 Min</button><button>4 Min</button><button>6 Min</button></div></div>
         <div class="set set-cam" id="set-cam"><span class="lbl">Camera</span><div class="seg" data-key="cam"><button>Top</button><button>Low</button><button>Mid</button><button>High</button></div></div>
@@ -265,7 +266,7 @@
     <div class="season-summary" id="hub-summary"></div>
     <details class="cabinet" id="hub-cabinet"><summary>Trophy Cabinet</summary><div id="hub-history"></div></details>
     <div class="tbl"><table>
-      <thead><tr><th class="rk">#</th><th class="t">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
+      <thead><tr><th class="rk">#</th><th class="t">Team</th><th data-note="played">P</th><th data-note="won">W</th><th data-note="drawn">D</th><th data-note="lost">L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
       <tbody id="hub-table"></tbody>
     </table></div>
     <div class="results" id="hub-results"></div>
@@ -320,7 +321,7 @@
       </div>
       <div class="cr-form">
         <label class="field"><span class="lbl">First Name</span><input class="inp" id="cn-name" maxlength="12" placeholder="Optional" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label><p class="stat-note" id="cn-note" role="status" hidden></p>
-        <div class="field"><span class="lbl">Position</span><div class="seg" id="cn-pos"><button>Forward</button><button>Back</button></div></div>
+        <div class="field"><span class="lbl">Position</span><div class="seg" id="cn-pos"><button>Forward</button><button data-note="position">Back</button></div></div>
         <div class="field"><span class="lbl">Shirt Number</span><div class="seg" id="cn-num"></div></div>
         <button class="btn primary" id="cn-go">Start Career</button>
       </div>
@@ -358,7 +359,7 @@
       <div class="cr-dilemma" id="cr-dilemma" hidden></div>
       <div id="cr-next"></div>
       <button class="btn primary" id="cr-play">Play Match</button>
-      <div class="row2" id="cr-trow"><button class="btn" id="cr-train">Train</button><button class="btn" id="cr-table">Table</button></div>
+      <div class="row2" id="cr-trow"><button class="btn" id="cr-train" data-note="verb">Train</button><button class="btn" id="cr-table" data-note="league">Table</button></div>
       <div class="row2"><button class="btn" id="cr-back" data-back>Back to Menu</button><button class="btn warn" id="cr-reset">Start Fresh</button></div>
     </div>
   </div>
@@ -374,9 +375,9 @@
 
 <section class="screen" id="s-career-table" hidden>
   <div class="wrap">
-    <div class="head"><div><p class="eyebrow" id="cl-eyebrow">Career</p><h2 class="title">Table</h2></div></div>
+    <div class="head"><div><p class="eyebrow" id="cl-eyebrow">Career</p><h2 class="title" data-note="league">Table</h2></div></div>
     <div class="tbl"><table>
-      <thead><tr><th class="rk">#</th><th class="t">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
+      <thead><tr><th class="rk">#</th><th class="t">Team</th><th data-note="played">P</th><th data-note="won">W</th><th data-note="drawn">D</th><th data-note="lost">L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
       <tbody id="cl-table"></tbody>
     </table></div>
     <div class="results" id="cl-results"></div>
@@ -409,7 +410,7 @@
     <div class="head"><div><h2 class="title">How to Play</h2></div></div>
     <div class="ctl" id="h-pic">
       <i class="ctl-ring" aria-hidden="true"><i></i></i>
-      <div class="ctl-js x"><b class="ctl-j x"><small class="t">Drag</small> Run</b><b class="ctl-j x"><small class="tp">Flick Across</small><small class="k">Tap Across</small> Side Step</b><b class="ctl-j x"><small class="tp">Pull Back</small><small class="k">Tap Back</small> Dummy</b></div>
+      <div class="ctl-js x"><b class="ctl-j x"><small class="t">Drag</small> Run</b><b class="ctl-j x"><small class="tp" data-note="stick">Flick Across</small><small class="k" data-note="key">Tap Across</small> Side Step</b><b class="ctl-j x"><small class="tp">Pull Back</small><small class="k" data-note="key">Tap Back</small> Dummy</b></div>
       <span class="ctl-b c">Sprint</span><span class="ctl-b b">Kick</span><span class="ctl-b a">Pass</span><i class="ctl-p" aria-hidden="true"></i>
       <div class="ctl-js b"><b class="ctl-j b"><small>Tap</small> Chip</b><b class="ctl-j b">Switch</b><b class="ctl-j b">Drop Goal</b></div>
       <div class="ctl-js a"><b class="ctl-j a"><small>Scrum</small> Push</b><b class="ctl-j a"><small>Lineout</small> Jump</b><b class="ctl-j a"><small>Hold</small> Long Pass</b><b class="ctl-j a">Tackle</b><b class="ctl-j a">Offload</b></div>
@@ -538,6 +539,14 @@
   </div>
 </div>
 
+<div class="modal" id="m-lang" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="lang-q">
+    <h3 id="lang-q">Language</h3>
+    <div class="lang-list" id="lang-list"></div>
+    <button class="btn" id="lang-back" data-back>Back</button>
+  </div>
+</div>
+
 <div class="modal" id="m-link" hidden>
   <div class="card" role="alertdialog" aria-modal="true" aria-labelledby="ln-q">
     <h3 id="ln-q">Make Your Club My Team?</h3>
@@ -574,7 +583,7 @@
         <label class="field"><span class="lbl">Player 1</span><input class="inp" id="du-n0" maxlength="12" placeholder="Player 1" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
         <label class="field"><span class="lbl">Player 2</span><input class="inp" id="du-n1" maxlength="12" placeholder="Player 2" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
       </div>
-      <div class="field" id="du-len"><span class="lbl" id="du-len-l">Games</span><div class="seg" role="group" aria-labelledby="du-len-l"><button id="du-l3" aria-pressed="true">Best of 3</button><button id="du-l5" aria-pressed="false">Best of 5</button></div></div>
+      <div class="field" id="du-len"><span class="lbl" id="du-len-l" data-note="skills duel">Games</span><div class="seg" role="group" aria-labelledby="du-len-l"><button id="du-l3" aria-pressed="true">Best of 3</button><button id="du-l5" aria-pressed="false">Best of 5</button></div></div>
       <p class="du-note" id="du-note" role="status"></p>
       <button class="btn primary du-go" id="du-go">Start Duel</button>
     </div>

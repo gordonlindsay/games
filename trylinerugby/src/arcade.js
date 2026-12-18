@@ -34,6 +34,6 @@ function startGolden() {
   for (const t of [0, 1]) fireOut(t);
   sfx('horn'); st('golden');
   restart('halfStart', M.firstKick);
-  say('Golden Try', 'big');
+  say(K_('Golden Try'), 'big');
 }
 function goldenScored() { if (M.golden) M.hooter = true; }   // any score in extra time wins it: the next dead ball ends the match

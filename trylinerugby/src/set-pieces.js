@@ -90,8 +90,8 @@ function scrumPush(c, s, dt) {                             // a human pack's sho
   const t = c.t, inp = inputOf(s), d = dirOf(s);
   if (inp && inp.aPressed) {
     const note = text => { if (M.two) c.msg[s] = { text, at:t }; else say(text, 'small'); };   // two player: a tag over that pack in its seat colour, so two hits at once don't fight over the banner
-    if (t < SCRUM_SET - 0.08) { if (!c.early[s] && !c.hit[s]) { c.early[s] = true; c.pos -= 0.25*d; note('Early'); } }
-    else if (!c.hit[s] && !c.early[s] && t <= SCRUM_SET + 0.28) { c.hit[s] = true; c.pos += 0.35*d; note('Good Timing'); buzz(25, s); }
+    if (t < SCRUM_SET - 0.08) { if (!c.early[s] && !c.hit[s]) { c.early[s] = true; c.pos -= 0.25*d; note(K_('Early')); } }
+    else if (!c.hit[s] && !c.early[s] && t <= SCRUM_SET + 0.28) { c.hit[s] = true; c.pos += 0.35*d; note(K_('Good Timing')); buzz(25, s); }
     if (t >= SCRUM_SET) { c.rate[s] += practice && !practice.demo ? drillRate() : 1; c.taps[s]++; }   // a live drill's clock runs slow, so a real tap counts for less and the same thumb makes the same shove. A demo's pilot taps on the drill's own clock
   }
   if (t < SCRUM_SET) return 0;
@@ -118,7 +118,7 @@ function resolveScrum(c) {
   const mx = clamp(c.x + p, 15, 105), y = c.y;
   if (res === 'dom0' || res === 'dom1') {
     const t = res === 'dom0' ? 0 : 1, over = Math.abs(oppLine(t) - mx) <= 8;
-    say(over ? 'Pushover' : 'Scrum Penalty ' + M.nat[t].id, '', t); sfx('whistle');
+    say(over ? T_('Pushover##a scrum shoved over the try line') : T_('Scrum Penalty {0}##a side code', M.nat[t].id), '', t); sfx('whistle');
     finishCut(() => {
       if (over) { const q = nearestFree(t, mx, y) || M.players.find(p => p.team === t); q.x = oppLine(t) + dirOf(t)*0.8; q.y = y; scoreTry(q); }
       else restart('scrumPenalty', t, mx, y);
@@ -127,7 +127,7 @@ function resolveScrum(c) {
   }
   const w = res.endsWith('0') ? 0 : 1, stolen = res.startsWith('steal');
   const strong = w === 0 ? p > 0.8 : p < -0.8;
-  say(stolen ? 'Against the Head' : strong ? 'Go-Forward Ball' : 'Scrum Won', stolen || strong ? '' : 'small', w);
+  say(stolen ? K_('Against the Head') : strong ? K_('Go-Forward Ball') : K_('Scrum Won'), stolen || strong ? '' : 'small', w);
   finishCut(() => { releaseTo(w, mx, y, 'scrum'); if (stolen || strong) surge(w, 2.5); }, 0.8);
 }
 function scrumAhead(c) { const d = c.pos - c.line; return Math.abs(d) < SCRUM_TIE ? c.feed : d > 0 ? 0 : 1; }   // whose ball it is as the shove stands: the pack ahead of the line, the feeder's when dead level
@@ -142,7 +142,7 @@ function scrumBar(c) {                                     // the bar's fill, -1
 function autoScrum(s) {
   const F = s.team, o = 1-F, edge = (powerOf(F) - powerOf(o))*0.03, r = rnd();
   if (r < 0.035) { restart('scrumPenalty', rnd() < 0.6 + edge ? F : o, s.x, s.y); return; }
-  if (r < 0.035 + clamp(0.07 - edge, 0.02, 0.12)) { say('Against the Head', 'small'); releaseTo(o, s.x, s.y, 'scrum'); return; }
+  if (r < 0.035 + clamp(0.07 - edge, 0.02, 0.12)) { say(K_('Against the Head'), 'small'); releaseTo(o, s.x, s.y, 'scrum'); return; }
   releaseTo(F, s.x, s.y, 'scrum');
 }
 
@@ -182,21 +182,21 @@ function updateLineout(c, dt) {
     if (c.winner == null) { c.outcome = 'over'; return; }
     c.outcome = 'caught';
     const w = c.winner, steal = w !== c.team;
-    say(steal ? 'Lineout Steal' : 'Lineout Won', steal ? '' : 'small', w);
+    say(steal ? K_('Lineout Steal') : K_('Lineout Won'), steal ? '' : 'small', w);
     if (steal) buzz(40);
     finishCut(() => { releaseTo(w, c.x, c.y, 'lineout'); if (steal) surge(w, 2.5); }, 0.9);
   }
   if (c.outcome === 'over' && c.winner == null && t >= c.decidedAt + 0.45) {
     const w = rnd() < 0.5 ? 0 : 1;
     c.winner = w;
-    say('Overthrown', 'small');
+    say(T_('Overthrown##a lineout throw too long'), 'small');
     finishCut(() => releaseTo(w, c.x, c.y, 'lineout'), 0.5);
   }
 }
 function autoLineout(s) {
   const T = s.team, o = 1-T, edge = (M.nat[T].handling - M.nat[o].handling)*0.03;
   const w = rnd() < clamp(0.84 + edge, 0.7, 0.93) ? T : o;
-  if (w !== T) say('Lineout Steal', 'small', w);
+  if (w !== T) say(K_('Lineout Steal'), 'small', w);
   releaseTo(w, s.x, s.y, 'lineout');
 }
 

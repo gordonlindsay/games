@@ -57,7 +57,7 @@ const CAREER_CALL = { bar:80, tour:88, every:4, tourAt:2 };
 const CAREER_MOVE = { from:[61, 99], to:[58, 75], band:1, offers:[2, 3] };
 const CAREER_EURO = ['eng', 'fra', 'cel', 'rsa'];   // the leagues whose winners play the European Cup (the cups engine's CUPS.euro.lists)
 const CAREER_HOME = ['ENG', 'IRE', 'SCO', 'WAL'];   // the home nations: the tour is theirs (CUPS.tour.from), and so is the Triple Crown
-const CAREER_CUP_NAME = { county:'County Cup', euro:'European Cup', world:'World Cup', tour:'Home Nations Tour' };   // a county cup's own name is on the cup (cupTitle)   // the cups engine's names (CUPS)
+const CAREER_CUP_NAME = { county:K_('County Cup'), euro:K_('European Cup'), world:K_('World Cup'), tour:K_('Home Nations Tour') };   // a county cup's own name is on the cup (cupTitle)   // the cups engine's names (CUPS)
 const CAREER_KINDS = ['league', 'county', 'euro', 'world', 'tour', 'triple'];   // a trophy's kind, in the card's order
 const CAREER_TROPHIES = 60;                          // the most kept, the latest
 const CAREER_POS = { F:[1, 2, 3], B:[4, 5, 6, 7] };   // sevens: forwards wear 1 to 3, backs 4 to 7
@@ -70,7 +70,7 @@ const CAREER_TRAIN = [1, 3, 5, 8];                   // skill points for 0, 1, 2
    are hidden for the youngest (practiceBarred), so the Kids level, Minis and a Mini have no game that trains Power: their Power comes
    from match tackles and the dilemmas (Tackle Drills, Gym Session). A Junior trains it at Tackling, Driving being an Adult's only. */
 const CAREER_DRILL_SKILL = { tag:'pace', egg:'handling', pass:'handling', circle:'handling', tackle:'power', scrum:'power', back:'handling', cones:'pace', defend:'pace', kick:'kicking' };
-const CAREER_DRILL_NAME = { tag:'Tag Chase', egg:'Bouncy Egg', pass:'Create a Gap', circle:'Pass Around the Circle', tackle:'Tackling', scrum:'Driving', back:'Ball Back', cones:'Cones', defend:'Defend a Breakaway', kick:'Kicking' };   // only if a drill has no name of its own
+const CAREER_DRILL_NAME = { tag:K_('Tag Chase'), egg:K_('Bouncy Egg'), pass:K_('Create a Gap'), circle:K_('Pass Around the Circle'), tackle:K_('Tackling'), scrum:K_('Driving'), back:K_('Ball Back'), cones:K_('Cones'), defend:K_('Defend a Breakaway'), kick:K_('Kicking') };   // only if a drill has no name of its own
 /* A match's deeds by your player: each try a point of Pace and one of Handling, each tackle a point of Power, each goal
    kicked a point of Kicking. At most CAREER_DEED_CAP points a match: training is where most of it comes from. */
 const CAREER_DEEDS = { tries:{ pace:1, handling:1 }, goals:{ kicking:1 }, tackles:{ power:1 } };
@@ -102,7 +102,7 @@ const careerLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(
 /* ---------- skills ---------- */
 function careerSkills() {                            // [key, label]: the team abilities, plus Stamina while the teams don't have it yet
   const out = ABILITIES.map(([k, l]) => [k, l]);
-  if (!out.some(([k]) => k === 'stamina')) out.push(['stamina', 'Stamina']);
+  if (!out.some(([k]) => k === 'stamina')) out.push(['stamina', K_('Stamina')]);
   return out;
 }
 const careerSkillKeys = () => careerSkills().map(([k]) => k);
@@ -154,7 +154,7 @@ function careerLeague(cr) {                          // his club's league now: M
   const key = careerLeagueKey(cr.league, cr.club);
   return key === IMPORT_POOL && !importLeague ? 'sur' : key;
 }
-const careerLeagueName = key => (key === IMPORT_POOL ? 'My League' : (TEAM_LISTS.find(l => l.key === key) || { name:'' }).name);
+const careerLeagueName = key => (key === IMPORT_POOL ? K_('My League') : (TEAM_LISTS.find(l => l.key === key) || { name:'' }).name);
 /* Where he plays now: his country in the international window and on tour, his club otherwise. */
 const careerWhere = cr => (cr.phase === 'intl' || cr.phase === 'tour' ? 'intl' : 'league');
 function careerTeamFor(cr, where) { return catSide(careerTeamBase(cr, where || careerWhere(cr)), careerCat(cr)); }
@@ -354,7 +354,7 @@ function careerTrainDone(res) {
 }
 function careerTrain(id) {
   if (!careerCanTrain(career) || !careerDrills(career).some(d => d.id === id)) return false;
-  practiceStart(id, { onDone:careerTrainDone, leaveLabel:'Back to Career' });
+  practiceStart(id, { onDone:careerTrainDone, leaveLabel:K_('Back to Career') });
   return true;
 }
 

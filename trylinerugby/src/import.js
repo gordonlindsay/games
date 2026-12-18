@@ -16,14 +16,14 @@
 const IMPORT_POOL = 'my';                        // My League: settings.pool's key for it, the team screen's Local list after Surrey
 const IMPORT_MAX_SIDES = 16;                      // league opponents saved
 const IMPORT_MSG = {
-  url:'Paste a link that starts with https.',
-  net:'Couldn’t open that page. Check the link.',
-  timeout:'That page took too long. Try again.',
-  empty:'No club or table on that page.',
-  full:'Delete a team to make room for this club.',
-  offline:'You’re offline. Connect and try again.',
-  busy:'Too many imports. Try again in a minute.',
-  service:'Import isn’t working. Try again later.',
+  url:K_('Paste a link that starts with https.'),
+  net:K_('Couldn’t open that page. Check the link.'),
+  timeout:K_('That page took too long. Try again.'),
+  empty:K_('No club or table on that page.'),
+  full:K_('Delete a team to make room for this club.'),
+  offline:K_('You’re offline. Connect and try again.'),
+  busy:K_('Too many imports. Try again in a minute.'),
+  service:K_('Import isn’t working. Try again later.'),
 };
 
 /* ---------- fetching: the app's own, or the web's through the import service ---------- */
@@ -369,31 +369,31 @@ function importOffer(make) {                                 // the offer answer
 function importRender() {
   const u = importUi, s = u.step, web = s === 'web', busy = s === 'busy', pre = s === 'preview', mine = s === 'mine';
   const c = pre && u.data.club, sides = pre ? importSides(u.data, u.level) : [], n = sides.length;
-  $('im-title').textContent = mine ? u.club.name : web ? 'Works in the Try Line App' : pre ? (c ? importShort(c.name) : 'My League') : 'Paste Your Link';
+  $('im-title').textContent = mine ? u.club.name : web ? T_('Works in the Try Line App') : pre ? (c ? importShort(c.name) : T_('My League')) : T_('Paste Your Link');
   $('im-mine').hidden = !mine; $('im-row').hidden = mine;
-  $('im-back').textContent = u.from === 'home' ? 'Back to Menu' : 'Back to Teams';
+  $('im-back').textContent = u.from === 'home' ? T_('Back to Menu') : T_('Back to Teams');
   $('im-line').hidden = !web;
   $('im-field').hidden = web || pre || mine;
   $('im-url').disabled = busy;
   $('im-paste').hidden = !importCanPaste(); $('im-paste').disabled = busy;
-  $('im-err').hidden = !u.err || pre || mine; $('im-err').textContent = u.err;
+  $('im-err').hidden = !u.err || pre || mine; $('im-err').textContent = T_(u.err);
   $('im-jersey').hidden = !c && !mine; $('im-jersey').innerHTML = c ? jersey(u.draft) : mine ? jersey(u.club) : '';
   $('im-league').hidden = !n;
-  $('im-league').innerHTML = n ? sides.slice(0, 12).map(t => jersey(t, 'mini')).join('') + `<span class="lbl">My League · ${n} Team${n === 1 ? '' : 's'}</span>` : '';
+  $('im-league').innerHTML = n ? sides.slice(0, 12).map(t => jersey(t, 'mini')).join('') + `<span class="lbl">${T_('My League')} · ${TN_(n, '{0} Team', '{0} Teams')}</span>` : '';
   $('im-cols').hidden = !(c && u.pick);
   const own = c ? importMine(u.data) : null;                // re-importing keeps your team as you made it (importSave): the level is only its league's, and the screen says so
   const lv = pre && (n || !own) ? importLevel(u.data, u.level) : null, li = lv ? TEAM_LEVELS.indexOf(lv) : 0;
   $('im-level').hidden = !lv;
-  $('im-level-lbl').textContent = own || !c ? 'League' : 'Level';
+  $('im-level-lbl').textContent = own || !c ? T_('League') : T_('Level');
   $('im-kept').hidden = !own;
-  $('im-kept').textContent = own ? `${own.name} stays as you made it.${n ? ' This sets its league.' : ''}` : '';
-  $('im-lv-name').textContent = lv ? `${lv.name} · ${starsWords(lv.stars)}` : '';
+  $('im-kept').textContent = own ? T_('{0} stays as you made it.', own.name) + (n ? ' ' + T_('This sets its league.') : '') : '';
+  $('im-lv-name').textContent = lv ? `${T_(lv.name)} · ${starsWords(lv.stars)}` : '';
   $('im-lv-stars').innerHTML = lv ? starsHtml(lv.stars, true) : '';
   $('im-lv-down').disabled = li <= 0; $('im-lv-up').disabled = li >= TEAM_LEVELS.length - 1;
   for (const [id, key] of [['im-kit', 'kit'], ['im-trim', 'trim']]) for (const b of $(id).querySelectorAll('.sw')) b.setAttribute('aria-pressed', String(!!u.draft && b.dataset.c === u.draft[key]));
   $('im-go').hidden = web || mine; $('im-go').disabled = busy;
-  $('im-go').textContent = busy ? 'Importing' : pre ? (c && !own ? 'Save Club' : 'Save League') : 'Import';   // re-importing your own club saves its league only (PR #14)
-  const alt = pre ? 'Change Link' : importLeague && !busy ? (u.armed ? 'Confirm Remove' : 'Remove League') : '';
+  $('im-go').textContent = busy ? T_('Importing') : pre ? (c && !own ? T_('Save Club') : T_('Save League')) : T_('Import');   // re-importing your own club saves its league only (PR #14)
+  const alt = pre ? T_('Change Link') : importLeague && !busy ? (u.armed ? T_('Confirm Remove') : T_('Remove League')) : '';
   $('im-alt').hidden = !alt; $('im-alt').textContent = alt; $('im-alt').classList.toggle('warn', !pre);
   $('im-row').classList.toggle('one', !alt);
 }

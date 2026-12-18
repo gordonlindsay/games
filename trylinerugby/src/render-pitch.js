@@ -141,7 +141,7 @@ function drawTags(dt, r) {                                 // on-pitch tags: cha
     let [x, y] = toS(t.x, t.y);
     const edge = tagBox();                                          // insets 0: 76 / 60 / W-200, as before. A right inset walks the clamp in with the buttons
     y = Math.max(edge.top, y - 2.2*r - 14*u); x = clamp(x, edge.left, V.W - edge.right);
-    ctx.globalAlpha = a; ctx.strokeText(t.text.toUpperCase(), x, y); ctx.fillText(t.text.toUpperCase(), x, y);
+    ctx.globalAlpha = a; ctx.strokeText(T_(t.text).toUpperCase(), x, y); ctx.fillText(T_(t.text).toUpperCase(), x, y);
     t.t += dt;
   }
   ctx.globalAlpha = 1;
@@ -199,7 +199,7 @@ function drawCalls(dt, at) {
     if (!pt) { t.hid = (t.hid || 0) + dt; if (t.hid > hold) t.t += dt; continue; }      // off the frame: its clock waits for him, for so long
     t.t += dt;
     if (!on) { on = true; ctx.save(); ctx.font = `800 17px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; }
-    const u = clamp(t.t/L, 0, 1), a = clamp((L - t.t)/0.25, 0, 1), text = (t.who ? t.text + ': ' + t.who : t.text).toUpperCase(), lift = RM ? 0 : CALL_RISE*u;
+    const u = clamp(t.t/L, 0, 1), a = clamp((L - t.t)/0.25, 0, 1), text = (t.who ? T_(t.text) + ': ' + t.who : T_(t.text)).toUpperCase(), lift = RM ? 0 : CALL_RISE*u;
     const m = ctx.measureText(text), w = ((m && m.width) || text.length*8.5) + 22, h = CALL_H;
     if (!t.place) t.place = callPlace(t, pt, w, edge, at);                                // once: it never jumps
     const c = callSpot(t.place, pt, w, lift, edge), x = c.x, y = c.y;

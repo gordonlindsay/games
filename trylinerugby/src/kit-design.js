@@ -9,7 +9,7 @@
    (render-art.js, painted per pixel when a picture is baked), the code-drawn men (fig side on, figFB front or back on: kitPaintBox) and
    the tests. The shirt icons draw the same designs in CSS (kitCss). Nothing here draws a random number. */
 const KIT_DESIGNS = ['plain', 'hoops', 'halves', 'quarters', 'stripes', 'sash', 'band'];
-const KIT_DESIGN_NAMES = { plain:'Plain', hoops:'Hoops', halves:'Halves', quarters:'Quarters', stripes:'Stripes', sash:'Sash', band:'Chest Band' };
+const KIT_DESIGN_NAMES = { plain:K_('Plain##shirt design'), hoops:K_('Hoops##shirt design'), halves:K_('Halves##shirt design'), quarters:K_('Quarters##shirt design'), stripes:K_('Stripes##shirt design'), sash:K_('Sash'), band:K_('Chest Band') };
 const KIT_ASYM = { halves:true, quarters:true, sash:true };   // differ left to right: a mirrored picture must be baked mirrored
 const KIT_HEX = /^#[0-9a-f]{6}$/i;
 const kitHex = v => typeof v === 'string' && KIT_HEX.test(v);   // a string only: a hand-edited save's array or object passes the test once made a string, and then throws

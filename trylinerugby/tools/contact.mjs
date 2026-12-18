@@ -1,4 +1,4 @@
-import { readGameSource } from './source.mjs';
+import { readGameSource, unwrapped } from './source.mjs';
 // Contact, the ruck and Sprint: staged binds and broken tackles, the tier table against its closed form, the Second Man,
 // collisions (men on the ground and bound pairs stepped round), the ruck race and the roll-away, wrong-footing, every
 // timer running out, the Tackle press rule, the Sprint meter (hold to sprint, the floor, the refill, the ease-out charged
@@ -1253,7 +1253,7 @@ begin('words');
   const SMALL = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'on', 'to', 'in', 'for', 'as', 'at', 'by']);
   const title = s => s.split(' ').every((w, i) => (i > 0 && SMALL.has(w)) || /^[A-Z0-9][A-Za-z0-9:'-]*$/.test(w));
   const labels = ['Pass', 'Offload', 'Tackle', 'Switch', 'Kick', 'Drop Goal', 'Push', 'Jump', 'Skip', 'Dummy', 'Block', 'Sprint', 'Maul'];
-  const tags = [...script.matchAll(/tag\('([^']+)'/g)].map(m => m[1]);
+  const tags = [...unwrapped(script).matchAll(/tag\('([^']+)'/g)].map(m => m[1]);
   const fixedTags = ['Fend', 'Big Hit', 'Stopped', 'Ankle Tap', 'Tripped', 'Offload', 'Loose Ball', 'Side Step', 'Dummy', 'Not Fooled', 'Pressure On', 'Maul', 'Use It', 'Held Up', 'Knock-On'];   // Pressure On: PRESSURE (2026-11-09); Maul, Use It and Held Up: the maul's, on purpose (src/maul.js); Knock-On: the knock-ons' (src/knock.js, 2026-11-11)
   ok(tags.length >= 9 && tags.every(t => fixedTags.includes(t)), `every tag in the code is on the list (${[...new Set(tags)].join(', ')})`);
   ok([...labels, ...fixedTags].every(title), 'labels and tags are Title Case');
@@ -1308,7 +1308,7 @@ begin('layout');
   // each short-landscape block read to its own closing brace (2026-11-09: the old /{([\s\S]*?)\n}/ ran a one-line block on into the
   // next rules, How to Play's 26px pills among them, which sit in no media block; every block, the one-line ones too, is still read whole)
   const short = [...css.matchAll(/@media \(orientation:landscape\) and \(max-height:420px\)\{/g)].map(m => { let d = 1, i = m.index + m[0].length; const s = i; while (d && i < css.length) { const c = css[i++]; if (c === '{') d++; else if (c === '}') d--; } return css.slice(s, i - 1); }).join('\n');
-  ok(/\.hp-settings\.settings\{display:grid;grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/.test(css) && /\.hp-settings\.settings\{gap:8px 12px;padding:10px 12px\}/.test(short) && !/\.hp-settings\.settings\{[^}]*grid-template-columns/.test(short) && /min-height:(?:4[4-9]|[5-9]\d)px/.test(short) && !/min-height:(?:[1-3]?\d|4[0-3])px/.test(short), 'under 420px tall the home settings keep their six columns (halves, and thirds with Grown-Ups) and no target drops below 44px');   // re-pinned for the home of 2026-11-11: Settings is a step of its own, with the home's whole width   // re-pinned for the Camera row: it was two columns
+  ok(/\.hp-settings\.settings\{display:grid;grid-template-columns:repeat\(12,minmax\(0,1fr\)\)/.test(css) && /\.hp-settings\.settings\{gap:8px 12px;padding:10px 12px\}/.test(short) && !/\.hp-settings\.settings\{[^}]*grid-template-columns/.test(short) && /min-height:(?:4[4-9]|[5-9]\d)px/.test(short) && !/min-height:(?:[1-3]?\d|4[0-3])px/.test(short), 'under 420px tall the home settings keep their twelve columns (halves, thirds, and quarters with Grown-Ups) and no target drops below 44px');   // re-pinned for the home of 2026-11-11: Settings is a step of its own, with the home's whole width   // re-pinned for the Camera row: it was two columns
   // the home 320px tall (Safari sideways) is measured in Chromium now, by tools/home.mjs at 667x320 and 568x320: a sum of fixed heights here no longer described it
   const hud = 4 + (18 + 6) + 2 + (11 + 4), hud0 = 8 + (21 + 12) + 5 + (11 + 8);
   ok(hud < hud0 - 16 && /\.bug\{font-size:18px\}/.test(short), `the scorebug band drops from ${hud0}px to ${hud}px`);
