@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 const root = new URL('../src/', import.meta.url);
+// Restoring or saving a championship also reads and updates personal bests.
 const source = ['lang.js','achievements.js','persistence.js','championship.js'].map(f => fs.readFileSync(new URL(f, root),'utf8')).join('\n');
 // achievements.js too since build 11: every save and restore now keeps the Career bests (careerBests) and writes the personal bests (records) into the save, so persistence.js cannot run without them
 const context = vm.createContext({ console, Date, Math, localStorage:{ getItem(){return null;}, setItem(k,v){context.stored=v;} } });

@@ -8,10 +8,10 @@ Object.assign(S, { sound:false, presentation:false, commentary:false, fieldCalls
 D.view(844,390);
 
 function match(team = 0, weather = 'day', extra = {}) {
-  S.weather = weather;
   T.newMatch(0,1,{ halfLen:240, diff:1, duels:'live', headless:false, ...extra });
   D.setMode('match'); D.setTwo(false);
   A.begin();
+  if (A.state()) A.state().weather = weather;
   assert.equal(A.replayReady(),false);
   assert.equal(A.replayDuration(),0);
   assert.equal(A.drawReplay(0),false);
@@ -249,8 +249,8 @@ A.end();
 // direction must be released before it can take control of the live match.
 {
   S.presentation=true;
-  S.weather='rain';
   D.startMatch(0,1,false);
+  A.state().weather='rain';
   const m=T.M;
   const frozen=()=>JSON.stringify([m,T.behind.BV,S,rndCalls()]);
   const before=frozen();

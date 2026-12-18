@@ -34,7 +34,7 @@ globalThis.AudioContext=fake.makeFake().Ctx;
 const {T, fireDoc}=await import('./harness.mjs');
 const A=T.sound, D=T.debug, S=D.settings(), B=T.matchday, $=s=>document.getElementById(s);
 Object.assign(S,{sound:true,commentary:true,fieldCalls:false,presentation:false,cam:0,diff:1,coach:false});
-B.close();D.view(844,390);A.unlock();
+D.view(844,390);A.unlock();
 const ctx=A.ctx(), voices=()=>ctx.nodes.filter(n=>n.kind==='buffer'&&n.buffer?.sampleRate===24000);
 const live=()=>voices().filter(n=>!n.off);
 const current=()=>{assert.equal(live().length,1);return live()[0]};

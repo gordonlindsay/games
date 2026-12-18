@@ -57,7 +57,7 @@ const advance = (c, s) => { c.currentTime += s; };
   for (const f of manifest) for (const m of read('../src/' + f).matchAll(/\bsfx\(\s*(?:[^'",)]*\?\s*)?'([a-z]+)'(?:\s*:\s*'([a-z]+)')?/g)) { used.add(m[1]); if (m[2]) used.add(m[2]); }
   ok(used.size >= 19, `the source's sfx() keys read (${[...used].join(', ')})`);
   for (const k of used) { ok(!!S.SND[k] && !!S.NAMES[k], `sfx('${k}') has a recipe and a name`); }
-  const OLD = ['whistle', 'long', 'horn', 'kick', 'pass', 'tackle', 'roar', 'cheer', 'whoosh', 'tick', 'strike', 'post', 'groan', 'hit', 'whiff', 'trip'], NEW = ['bounce', 'catch', 'fumble', 'tap'];
+  const OLD = ['whistle', 'long', 'horn', 'kick', 'pass', 'tackle', 'roar', 'cheer', 'whoosh', 'tick', 'strike', 'post', 'groan', 'hit', 'whiff', 'trip'], NEW = ['bounce', 'catch', 'fumble', 'tap', 'kickoff'];
   for (const k of [...OLD, ...NEW]) ok(typeof S.SND[k] === 'function' && used.has(k), `${k} is a recipe the game plays`);
   ok(Object.keys(S.SND).join() === Object.keys(S.NAMES).join(), 'the recipes and the names match, in order');
   ok(Object.keys(S.SND).every(k => S.SOUND.level[k] > 0), 'every sound has a level');
@@ -75,6 +75,17 @@ const advance = (c, s) => { c.currentTime += s; };
   ok(/function catchBall[\s\S]*?setCarrier\(p\); sfx\('catch'\)/.test(match), 'a clean catch is heard');
   ok(/function knockOn[\s\S]*?sfx\('fumble'\)/.test(match), 'a knock-on fumbles');
 }
+
+// The ball leaves the boot once. Only a centre kick uses the dedicated sound.
+for (const [reason, team, expected] of [['halfStart', 0, 'kickoff'], ['halfStart', 1, 'kickoff'], ['afterScore', 1, 'kickoff'], ['groundedInGoal', 0, 'kick']]) {
+  T.newMatch(0, 1, { halfLen:60, diff:0, humans:[true, false] });
+  T.chase.restart(reason, team);
+  const seen = [], setPiece = T.M.set;
+  globalThis.__sfxSpy = k => seen.push(k);
+  try { setPiece.then(setPiece); } finally { globalThis.__sfxSpy = null; }
+  ok(seen.filter(k => k === 'kick' || k === 'kickoff').join() === expected, reason + ': one ' + expected + ' sound at contact');
+}
+ok(S.SYNTH.includes('kickoff') && !S.FILES.kickoff && S.FILES.kick.length > 0, 'loading ordinary kick samples cannot replace the kick-off sound');
 
 // 2. the real flows make the new sounds, and in the order the game plays them
 {
@@ -503,9 +514,13 @@ function loadAlone(html) {
   ok(maxN <= S.SOUND.maxNodes && maxV <= S.SOUND.maxVoices && S.live() === 0 && c.nodes.slice(mark).every(n => n.off), `3000 sounds with the recordings in: at most ${maxN} live nodes, ${maxV} voices, and every node gone after`);
   ok(net.urls.length === listed.length && net.decodes === listed.length, 'decoded once and reused: 3000 sounds fetched and decoded nothing more');
   // The loop and its swell in the dry, then the two independent loops in the rain.
-  const oldWeather = set.weather; set.weather = 'day';
+  function startBed(weather) {
+    D.startMatch(X.CLUBS[0], X.CLUBS[1], false);
+    T.matchday.state().weather = weather;
+    S.frame();
+  }
   S.off(); c.state = 'running';
-  D.startMatch(X.CLUBS[0], X.CLUBS[1], false); S.frame();
+  startBed('day');
   const bed = S.voices().find(v => v.rank === Infinity), loop = bed && bed.srcs[0], [bedFile, bedLen, bedM] = FILES.bed[0];
   ok(!!bed && bed.srcs.length === 1 && loop.buffer === S.SAMPLE.bufs[bedFile].buf && loop.loop && loop.loopStart === bedM && Math.abs(loop.loopEnd - (bedM + bedLen)) < 1e-9 && loop.offset >= bedM && loop.offset < bedM + bedLen, 'the crowd bed: the recording, looped whole between its margins, from a random place');
   const sw0 = bed.swell.gain.log.length; S.sfx('roar');
@@ -516,7 +531,7 @@ function loadAlone(html) {
   D.exitMatch(); advance(c, 1); S.frame();
   // the synthesised crowd until the loop is in, and the loop taking over when it arrives
   forget(); S.off(); c.state = 'running';
-  D.startMatch(X.CLUBS[0], X.CLUBS[1], false); S.frame();
+  startBed('day');
   const synthBed = S.voices().find(v => v.rank === Infinity);
   ok(!!synthBed && !synthBed.sample && synthBed.srcs.length === 4, 'no recording yet: the synthesised crowd');
   for (const [f] of FILES.bed) S.SAMPLE.bufs[f] = { buf:{ duration:table[f], sampleRate:48000, getChannelData:() => pcm }, lead:0 };
@@ -531,11 +546,9 @@ function loadAlone(html) {
   T.newMatch(0, 1, { halfLen:60, diff:0, humans:[true, false] }); advance(c, 1); S.sfx('kick');
   const primed = S.voices().filter(v => v.key === 'kick').pop().srcs[0];
   ok(primed.offset === 1024/48000 && Math.abs(primed.stops[0] - (primed.at + (primed.buffer.duration - 1024/48000)/primed.playbackRate.value + 0.02)) < 1e-9, 'and plays from there, to its end');
-  set.weather = 'rain';
-  D.startMatch(X.CLUBS[0], X.CLUBS[1], false); S.frame();
+  startBed('rain');
   const wet = S.voices().find(v => v.rank === Infinity), pl = wet.srcs.find(v => v.buffer === S.SAMPLE.bufs[bedFile].buf);
   ok(wet.srcs.length === 2 && wet.srcs.every(src => src.loop) && !!pl, 'the rain and the crowd both loop on the same bed with separate sources');
-  set.weather = oldWeather;
   ok(Math.abs(pl.loopStart - (1024/48000 + bedM)) < 1e-9 && Math.abs(pl.loopEnd - (1024/48000 + bedM + bedLen)) < 1e-9, 'and the crowd loops from there, its whole length and no more');
   D.exitMatch(); advance(c, 1); S.frame(); T.newMatch(0, 1, { halfLen:60, diff:0, humans:[true, false] });
   // a failed fetch, a bad file: the recipes, and a later tap asks again, a few times, a while apart

@@ -856,7 +856,7 @@ C.setCups(false);                                    // no cups unless a section
   C.set(null); C.newOpen();
   globalThis.__ctxSpy = null;
   const d = C.draft(), drawnIn = (club, look) => fills.has(club.kit) && fills.has(club.trim) && fills.has(T.behind.LOOK_SKIN[look.skin]) && fills.has(T.behind.LOOK_HAIR[look.hair]);
-  ok(shown() === 's-career-new' && d.club.id === 'FAR' && d.league === 'sur' && /Farnham/.test($('cn-mine').innerHTML) && />Surrey</.test($('cn-mine').innerHTML) && !$('cn-preview').hidden && drawnIn(d.club, d.look) && !/<b>\d<\/b>/.test($('cn-mine').innerHTML), 'New Player: Farnham of Surrey to start, the code-drawn man in his kit while the art is not in (build 11), no shirt beside him');
+  ok(shown() === 's-career-new' && d.club.id === 'FAR' && d.league === 'sur' && d.pos === 'B' && d.num === 4 && /Farnham/.test($('cn-mine').innerHTML) && />Surrey</.test($('cn-mine').innerHTML) && !$('cn-preview').hidden && drawnIn(d.club, d.look) && !/<b>\d<\/b>/.test($('cn-mine').innerHTML), 'New Player: Farnham of Surrey to start, the code-drawn man in his kit while the art is not in (build 11), no shirt beside him');
   { const cv = $('cn-preview'), gc = cv.getContext; cv.getContext = () => null; C.catPick(0);   // Men again: a redraw of New Player that changes nothing
     ok(cv.hidden && /<b>7<\/b>/.test($('cn-mine').innerHTML) === false && /<b>4<\/b>/.test($('cn-mine').innerHTML) && /Farnham/.test($('cn-mine').innerHTML), 'and where the canvas cannot draw, his shirt with a back\'s first number stands in');
     cv.getContext = gc; C.catPick(0); }
@@ -922,6 +922,7 @@ C.setCups(false);                                    // no cups unless a section
     ok(cv.hidden && !$('ck-shirt').hidden && /<b>4<\/b>/.test($('ck-shirt').innerHTML) && /--kit:/.test($('ck-shirt').innerHTML), 'and where the canvas cannot draw, his shirt for a picture');
     cv.getContext = gc; C.lookSet('b', C.draft().look.b); }
   C.lookSet('b', 1.12); C.lookSet('skin', 5); C.lookSet('hair', 3); C.lookSet('style', 9);
+  ok(!$('ck-pic').hidden && $('ck-shirt').hidden, 'Your Look returns to the picture when the canvas can draw again');   // main's check (6d20a8b)
   $('ck-back').click();
   ok(shown() === 's-career-new' && C.draft().club.id === 'TLS' && json(C.draft().look) === json({ g:1, skin:5, hair:3, style:9, b:1.12 }), 'Back to New Player keeps the picks and the club');
   { const look = html.slice(html.indexOf('id="s-career-look"'), html.indexOf('id="s-career"'));

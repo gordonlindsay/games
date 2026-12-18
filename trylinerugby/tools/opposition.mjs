@@ -79,7 +79,7 @@ function cases() {
     assert.ok(D.startMatch(0,away,false));
     automatic();
     styles.add(T.M.cpuIdentity);
-    D.pause(); T.matchday.open('pause'); T.matchday.close(); D.resume();
+    D.pause(); assert.equal(D.navLayer().id,'m-pause'); D.resume();
     automatic();
     D.exitMatch();
   }

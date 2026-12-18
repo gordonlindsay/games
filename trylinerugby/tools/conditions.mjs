@@ -6,9 +6,14 @@ const D = T.debug, settings = D.settings();
 let passed = 0;
 function check(value, why) { if (!value) throw Error(why); passed++; }
 function start(camera, weather, opts = {}) {
-  Object.assign(settings, { cam:camera, weather });
+  T.matchday.end();
+  Object.assign(settings, { cam:camera, weather:opts.headless===false?'auto':weather });
   T.newMatch(0, 1, { halfLen:120, diff:1, headless:true, duels:'off', ...opts });
   D.setMode('match'); D.setTwo(T.M.two);
+  if (!T.M.headless && !T.M.demo) {
+    T.matchday.begin();
+    T.matchday.state().weather = weather;
+  }
 }
 function frame(draw = () => D.render(T.STEP)) {
   let drops = 0, lit = false, depth = 0, invalid = false, stamp = null, terraces = 0;
@@ -151,7 +156,7 @@ D.goalKick(0, 60, 35, 'penalty');
 start(2, 'night', { headless:false, duels:'live' });
 T.forceDuel('pass'); T.M.cut.t = 0.5;
 check(frame(() => D.drawCut()).stamp === stamp, 'the passing close-up keeps the terrace');
-settings.weather = 'rain';
+T.matchday.state().weather = 'rain';
 T.M.wind = { mph:10, a:Math.PI/2 };
 for (const team of [0, 1]) {
   T.M.cut.own = team;
@@ -194,7 +199,6 @@ for (const team of [0, 1]) {
   Object.assign(p, { x:60, y:35 });
   Object.assign(m.ball, { state:'held', carrier:p, x:p.x, y:p.y });
   T.sides.setCtrl(team, p);
-  T.matchday.begin();
   check(!frame().scarves.length, 'no reaction before play');
   T.matchday.event('break');
   for (const action of ['break', 'try']) {

@@ -621,8 +621,7 @@ D.view(844, 390);
   ok(!/data-key="half"|Half Length/.test(pauseCard), 'and no Half Length: the home\'s only');
   ok(home.indexOf('id="set-cam"') > 0 && !/\p{Extended_Pictographic}/u.test(home.slice(home.indexOf('id="set-cam"'), home.indexOf('</section>'))), 'no emoji in the row');   // to the foot of Settings: Grown-Ups is no longer after it (the Settings fit)
   ok(!/id="b-more"|id="set-more"|more-btn|More Settings|Fewer Settings/.test(html), 'More Settings is gone');
-  const matchday = [...html.matchAll(/<button id="md-view(\d+)"[^>]*>([^<]+)<\/button>/g)];
-  ok(matchday.length === views.length && views.every(({id, name}, i) => +matchday[i][1] === id && matchday[i][2] === name), 'Matchday offers the same five cameras in the same order');
+  ok(!/id="(?:md-view[0-9]+|md-pause|m-matchday)"/.test(html), 'pause has a single camera row and no Matchday submenu');
   // pressing a camera: the choice, the mark and the save
   { let kept = null; const was = localStorage.setItem; localStorage.setItem = (k, v) => { kept = v; };
     S.cam = 3; S.camPick = false; T.teams.renderHome(); ok(S.camPick === false, 'drawing the row chooses nothing');
@@ -658,10 +657,11 @@ D.view(844, 390);
     ok(marked(4), 'the pause card reflects a camera choice made outside the row');
     const matchState = () => [m.clock, m.dclock, ...m.score, m.ball.x, m.ball.y, ...m.players.flatMap(p => [p.x, p.y])].join();
     const frozen = matchState();
-    for (const {id, name} of views) {
-      T.matchday.open('pause'); $('md-view' + id).click(); T.matchday.close();
-      ok(S.cam === id && marked(id) && JSON.parse(kept).settings.cam === id, 'Matchday saves ' + name + ' and updates both rows');
-      ok(T.M === m && m.paused && matchState() === frozen, 'switching to ' + name + ' in Matchday keeps play paused');
+    for (const [i, {id, name}] of views.entries()) {
+      rows[1].children[i].click();
+      ok(preview() && S.cam === id && marked(id) && JSON.parse(kept).settings.cam === id, 'preview saves ' + name + ' and updates both rows');
+      $('pz-cam-back').click();
+      ok(!preview() && T.M === m && m.paused && matchState() === frozen, 'returning from ' + name + ' keeps play paused');
     }
     for (const [i, {id, ch, back, name}] of views.entries()) {
       rows[1].children[i].click(); D.render(STEP);

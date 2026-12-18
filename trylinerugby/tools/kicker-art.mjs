@@ -33,7 +33,7 @@ function paint() {
 let count=0;
 for (const [w,h] of [[568,320],[844,390],[1024,768]]) {
   for (const [kind,weather] of [['conversion','rain'],['penalty','night'],['drop','day']]) {
-    S.weather=weather; D.view(w,h); reseed(421); D.startMatch(0,1,false); install();
+    D.view(w,h); reseed(421); D.startMatch(0,1,false); A.state().weather=weather; install();
     D.goalKick(0,88,25,kind); const c=T.M.cut,g=c.g;
     const drop=kind==='drop', run=drop?K.KICK.dropT:K.KICK.runup;
     if(drop) g.rush=[];

@@ -837,7 +837,7 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
   { const m = M(), at = (half, clock) => { m.half = half; m.clock = clock; return shown(); };
     const got = [at(1, 0), at(1, 60), at(1, 120), at(2, 120)]; A.startGolden(); m.clock = 60; got.push(shown());
     ok(got.join() === '00:00,20:00,40:00,80:00,90:00', `Normal keeps the match clock (${got.join(', ')})`); D.exitMatch(); }
-  ok(/<p class="eyebrow">Paused<\/p><button id="md-pause" class="btn">Matchday<\/button><\/div>\s*<h3 id="pz-score">/.test(html) && !/id="br-[^"]*clock/.test(html), 'the pause card and the full-time card show no clock, so the scorebug is the only one');
+  ok(/<p class="eyebrow">Paused<\/p>\s*(?:<\/div>\s*)?<h3 id="pz-score">/.test(html) && !/id="br-[^"]*clock/.test(html), 'the pause card and the full-time card show no clock, so the scorebug is the only one');
 
   // a whole Kids half through the real frame loop (in a process of its own): 2:00 of real time while the clock runs, read off the scorebug
   {

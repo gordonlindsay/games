@@ -1947,7 +1947,6 @@ LANG_WORDS.fr = {
   "Choose my club":"Choisir mon club",
   "Settings":"Réglages",
   "My profile":"Mon profil",
-  "Matchday":"Jour de match",
   "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"Les vrais gestes de contact demandent un éducateur de club et des séances préparées et encadrées. Le niveau Enfants et les Minis masquent les Jeux de contact, et le jeu demande confirmation à un Mini avant de quitter les Minis. Le jeu demande une tranche d’âge (Mini, Junior ou Adulte), une question que l’on peut ignorer, pour régler son niveau. Il ne demande pas le genre : créer un joueur ou une joueuse détermine les équipes, Hommes ou Femmes, et ce choix peut aussi être ignoré. Les deux restent sur cet appareil. Mini active le niveau Enfants et les Minis. Mini masque les Jeux de contact à tous les niveaux, et Poussée n’est proposé qu’à la tranche Adulte.",
   "Edit profile":"Modifier le profil",
   "Side##camera: the touchline view":"Latérale",
@@ -1968,19 +1967,7 @@ LANG_WORDS.fr = {
   "Reporter":"Journaliste",
   "Player##the one answering in a match interview":"Réponse",
   "Skip intro":"Ignorer l’intro",
-  "Conditions & ground":"Conditions et stade",
-  "Conditions":"Conditions",
-  "Auto##conditions chosen by the game":"Auto",
-  "Day##conditions: a match in daylight":"Jour",
-  "Floodlights":"Projecteurs",
-  "Ground##where the match is played, its stands and crowd":"Stade",
-  "Auto##ground chosen by the fixture":"Auto",
-  "Club##ground: a club ground":"Club",
-  "International test##ground: an international test match":"Test international",
-  "Test##ground: an international test match":"Test",
-  "Side, touchline view##camera: the touchline view":"Latérale, vue depuis la touche",
   "Commentary":"Commentaires",
-  "Play matchday":"Jouer le match",
   "Back to pause menu":"Retour au menu pause",
   "Drop goal for {0}!":"{0} passe le drop !",
   "{0} put the penalty over.":"{0} passe la pénalité.",
@@ -2078,30 +2065,6 @@ LANG_WORDS.fr = {
   "Switch position":"Changer de poste",
   "Unlocked · {0}":"Débloqué · {0}",
   "{0} · Scrapbook":"{0} · Album",
-  "Touchline view. Follow the arrow to score. Move up or down to change lanes.":"Vue depuis la touche. Suis la flèche pour marquer. Monte ou descends pour changer de couloir.",
-  "High keeps both wings in view.##High: the camera of that name":"La caméra haute garde les deux ailes à l’écran.",
-  "Look down on the pitch. Run to the right.":"Vue de dessus du terrain. Cours vers la droite.",
-  "Low follows the ball from just behind your team.##Low: the camera of that name":"La caméra basse suit le ballon juste derrière ton équipe.",
-  "Mid shows the support runners and the defensive line.##Mid: the camera of that name":"La caméra moyenne montre les soutiens et la ligne de défense.",
-  "Commentary on for key moments.":"Commentaires activés pour les temps forts.",
-  "Commentary off. You can still hear the crowd and players.":"Commentaires coupés. Tu entends toujours le public et les joueurs.",
-  "By fixture":"Selon le match",
-  "Sound is off in Game settings.":"Le son est coupé dans les réglages du jeu.",
-  "Both players share the top view.":"Les deux joueurs partagent la vue de dessus.",
-  "Tap Pass when a free runner calls. Steer to change target.":"Appuie sur Passer quand un coéquipier libre appelle. Dirige pour changer de cible.",
-  "Tap during the intro to go straight to kick-off.":"Appuie pendant l’intro pour passer directement au coup d’envoi.",
-  "Choose a camera to suit your view of the pitch.":"Choisis la caméra qui te montre le mieux le terrain.",
-  "Main menu":"Menu principal",
-  "Match paused":"Match en pause",
-  "TryLine Rugby":"TryLine Rugby",
-  "The ground follows the fixture.":"Le stade dépend du match.",
-  "Club ground. A small crowd, close to the touchline.":"Stade du club. Peu de public, tout près de la touche.",
-  "County final atmosphere. Listen for the surge as play enters the 22.":"Ambiance de finale de comté. Écoute le public monter quand le jeu entre dans les 22.",
-  "International test. A full stadium and a longer echo.":"Test international. Un stade plein et un écho plus long.",
-  "The game chooses conditions at kick-off.":"Le jeu choisit la météo au coup d’envoi.",
-  "Rain affects the picture and sound. Handling stays the same.":"La pluie change l’image et le son. Le jeu à la main reste le même.",
-  "A clear pitch in daylight.":"Un terrain bien visible, en plein jour.",
-  "An evening match under floodlights.":"Un match en soirée, sous les projecteurs.",
   "Compare stats":"Comparer les stats",
   "Choose teams":"Choisir les équipes",
   "Change opponent":"Changer d’adversaire",
@@ -2289,6 +2252,11 @@ LANG_WORDS.fr = {
   "A hat-trick for {0}":"Triplé pour {0}",
   "And {0} tackle as well. Our player of the match.":"Et {0} plaquage en plus. Notre star du match.",
   "And {0} tackles as well. Our player of the match.":"Et {0} plaquages en plus. Notre star du match.",
+  // the merge with main (6d20a8b): Sound and Commentary on the home and the pause card (index.html)
+  "Game audio":"Audio du jeu",
+  "Turn all game audio on or off":"Active ou coupe tout le son du jeu",
+  "Play commentary when sound is on":"Écoute les commentaires quand le son est activé",
+  "Audio":"Audio",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4019,7 +3987,6 @@ LANG_WORDS.es = {
   "Choose my club":"Elegir mi club",
   "Settings":"Ajustes",
   "My profile":"Mi perfil",
-  "Matchday":"Día de partido",
   "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"Las destrezas de contacto reales necesitan un entrenador de club y sesiones planificadas y supervisadas. El nivel Infantil y la categoría Infantil ocultan los juegos de contacto, y con la edad Infantil se pide confirmar antes de salir de la categoría Infantil. El juego pregunta la edad (Infantil, Juvenil o Adulto) para definir el nivel, y la pregunta se puede omitir. No pregunta el género: al crear un jugador o una jugadora se definen los equipos, Masculino o Femenino, y eso también se puede omitir. Las dos cosas quedan en este dispositivo. La edad Infantil activa el nivel Infantil y la categoría Infantil. También oculta los juegos de contacto en cualquier nivel, y Empuje queda para la edad Adulto.",
   "Edit profile":"Editar perfil",
   "Side##camera: the touchline view":"Lateral",
@@ -4040,19 +4007,7 @@ LANG_WORDS.es = {
   "Reporter":"Periodista",
   "Player##the one answering in a match interview":"Protagonista",
   "Skip intro":"Omitir intro",
-  "Conditions & ground":"Condiciones y cancha",
-  "Conditions":"Condiciones",
-  "Auto##conditions chosen by the game":"Auto",
-  "Day##conditions: a match in daylight":"Día",
-  "Floodlights":"Noche",
-  "Ground##where the match is played, its stands and crowd":"Cancha",
-  "Auto##ground chosen by the fixture":"Auto",
-  "Club##ground: a club ground":"Club",
-  "International test##ground: an international test match":"Test internacional",
-  "Test##ground: an international test match":"Test",
-  "Side, touchline view##camera: the touchline view":"Lateral, vista desde el touch",
   "Commentary":"Comentarios",
-  "Play matchday":"Jugar el partido",
   "Back to pause menu":"Volver al menú de pausa",
   "Drop goal for {0}!":"¡Drop de {0}!",
   "{0} put the penalty over.":"Penal adentro para {0}.",
@@ -4150,30 +4105,6 @@ LANG_WORDS.es = {
   "Switch position":"Cambiar de puesto",
   "Unlocked · {0}":"Logro desbloqueado · {0}",
   "{0} · Scrapbook":"{0} · Álbum",
-  "Touchline view. Follow the arrow to score. Move up or down to change lanes.":"Vista lateral. Seguir la flecha para marcar. Arriba o abajo para cambiar de carril.",
-  "High keeps both wings in view.##High: the camera of that name":"Alta mantiene a la vista los dos costados de la cancha.",
-  "Look down on the pitch. Run to the right.":"Mirar la cancha desde arriba. Correr hacia la derecha.",
-  "Low follows the ball from just behind your team.##Low: the camera of that name":"Baja sigue la pelota justo detrás de tu equipo.",
-  "Mid shows the support runners and the defensive line.##Mid: the camera of that name":"Media muestra a los apoyos y la línea defensiva.",
-  "Commentary on for key moments.":"Comentarios activados en los momentos clave.",
-  "Commentary off. You can still hear the crowd and players.":"Comentarios desactivados. Se sigue oyendo al público y a los jugadores.",
-  "By fixture":"Según el partido",
-  "Sound is off in Game settings.":"El sonido está desactivado en los ajustes de Juego.",
-  "Both players share the top view.":"Los dos jugadores comparten la vista aérea.",
-  "Tap Pass when a free runner calls. Steer to change target.":"Tocar Pasar cuando alguien libre pida la pelota. Dirigir para cambiar de receptor.",
-  "Tap during the intro to go straight to kick-off.":"Tocar durante la presentación para ir directo a la salida.",
-  "Choose a camera to suit your view of the pitch.":"Elegir la cámara que mejor te deje ver la cancha.",
-  "Main menu":"Menú principal",
-  "Match paused":"Partido en pausa",
-  "TryLine Rugby":"TryLine Rugby",
-  "The ground follows the fixture.":"La cancha depende del partido.",
-  "Club ground. A small crowd, close to the touchline.":"Cancha de club. Poco público, junto a la línea de touch.",
-  "County final atmosphere. Listen for the surge as play enters the 22.":"Ambiente de final de condado. Escuchar cómo sube el ruido cuando el juego entra en la zona de 22.",
-  "International test. A full stadium and a longer echo.":"Test internacional. Estadio lleno y más eco.",
-  "The game chooses conditions at kick-off.":"El juego elige las condiciones al empezar el partido.",
-  "Rain affects the picture and sound. Handling stays the same.":"La lluvia cambia la imagen y el sonido. El manejo no cambia.",
-  "A clear pitch in daylight.":"Cancha despejada, de día.",
-  "An evening match under floodlights.":"Partido nocturno con luz artificial.",
   "Compare stats":"Comparar estadísticas",
   "Choose teams":"Elegir equipos",
   "Change opponent":"Cambiar rival",
@@ -4361,6 +4292,11 @@ LANG_WORDS.es = {
   "A hat-trick for {0}":"Triplete de {0}",
   "And {0} tackle as well. Our player of the match.":"Y además, {0} tackle. Nuestra figura del partido.",
   "And {0} tackles as well. Our player of the match.":"Y además, {0} tackles. Nuestra figura del partido.",
+  // the merge with main (6d20a8b): Sound and Commentary on the home and the pause card (index.html)
+  "Game audio":"Audio del juego",
+  "Turn all game audio on or off":"Activar o desactivar todo el sonido del juego",
+  "Play commentary when sound is on":"Escuchar los comentarios con el sonido activado",
+  "Audio":"Audio",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6091,7 +6027,6 @@ LANG_WORDS.it = {
   "Choose my club":"Scegli il tuo club",
   "Settings":"Opzioni",
   "My profile":"Il mio profilo",
-  "Matchday":"Giorno di gara",
   "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"Le vere tecniche di contatto richiedono un allenatore del club e sedute programmate e sorvegliate. Il livello Mini e le squadre Mini nascondono i Giochi di contatto, e nella fascia d’età Mini si chiede conferma prima di lasciare le squadre Mini. Il gioco chiede una fascia d’età (Mini, Junior o Adulto), che si può saltare, per scegliere il livello. Non chiede il genere: creare un giocatore o una giocatrice imposta le squadre, Maschile o Femminile, e anche questo si può saltare. Entrambe le scelte restano su questo dispositivo. La fascia d’età Mini attiva il livello Mini e le squadre Mini. Nasconde i Giochi di contatto a qualsiasi livello, e Spinta arriva solo con Adulto.",
   "Edit profile":"Modifica profilo",
   "Side##camera: the touchline view":"Laterale",
@@ -6112,19 +6047,7 @@ LANG_WORDS.it = {
   "Reporter":"Giornalista",
   "Player##the one answering in a match interview":"Giocatore",
   "Skip intro":"Salta l’intro",
-  "Conditions & ground":"Condizioni e campo",
-  "Conditions":"Condizioni",
-  "Auto##conditions chosen by the game":"Auto",
-  "Day##conditions: a match in daylight":"Diurna",
-  "Floodlights":"Notturna",
-  "Ground##where the match is played, its stands and crowd":"Campo",
-  "Auto##ground chosen by the fixture":"Auto",
-  "Club##ground: a club ground":"Club",
-  "International test##ground: an international test match":"Test match internazionale",
-  "Test##ground: an international test match":"Test",
-  "Side, touchline view##camera: the touchline view":"Laterale, vista da bordo campo",
   "Commentary":"Telecronaca",
-  "Play matchday":"Gioca la partita",
   "Back to pause menu":"Torna al menu di pausa",
   "Drop goal for {0}!":"{0}, che drop!",
   "{0} put the penalty over.":"{0}, punizione a segno.",
@@ -6222,30 +6145,6 @@ LANG_WORDS.it = {
   "Switch position":"Cambia ruolo",
   "Unlocked · {0}":"Sbloccato · {0}",
   "{0} · Scrapbook":"{0} · Album",
-  "Touchline view. Follow the arrow to score. Move up or down to change lanes.":"Vista dalla linea laterale. Segui la freccia per andare in meta. Muoviti in su o in giù per cambiare corsia.",
-  "High keeps both wings in view.##High: the camera of that name":"La visuale Alta tiene in vista tutti e due i lati del campo.",
-  "Look down on the pitch. Run to the right.":"Guarda il campo dall’alto. Corri verso destra.",
-  "Low follows the ball from just behind your team.##Low: the camera of that name":"La visuale Bassa segue la palla da appena dietro la tua squadra.",
-  "Mid shows the support runners and the defensive line.##Mid: the camera of that name":"La visuale Media mostra i compagni in sostegno e la linea difensiva.",
-  "Commentary on for key moments.":"Telecronaca attiva nei momenti chiave.",
-  "Commentary off. You can still hear the crowd and players.":"Telecronaca spenta. Senti ancora il pubblico e i giocatori.",
-  "By fixture":"In base alla partita",
-  "Sound is off in Game settings.":"L’audio è spento nelle opzioni di gioco.",
-  "Both players share the top view.":"I due giocatori condividono la visuale dall’alto.",
-  "Tap Pass when a free runner calls. Steer to change target.":"Tocca Passa quando un compagno libero chiama. Muoviti per scegliere a chi passare.",
-  "Tap during the intro to go straight to kick-off.":"Tocca durante l’intro per andare subito al calcio d’inizio.",
-  "Choose a camera to suit your view of the pitch.":"Scegli la visuale che preferisci per vedere il campo.",
-  "Main menu":"Menu principale",
-  "Match paused":"Partita in pausa",
-  "TryLine Rugby":"TryLine Rugby",
-  "The ground follows the fixture.":"Il campo dipende dalla partita.",
-  "Club ground. A small crowd, close to the touchline.":"Campo del club. Poco pubblico, vicino alla linea laterale.",
-  "County final atmosphere. Listen for the surge as play enters the 22.":"Clima da finale di contea. Ascolta il boato quando il gioco entra nei 22.",
-  "International test. A full stadium and a longer echo.":"Test match internazionale. Stadio pieno e un’eco più lunga.",
-  "The game chooses conditions at kick-off.":"Il gioco sceglie le condizioni al calcio d’inizio.",
-  "Rain affects the picture and sound. Handling stays the same.":"La pioggia cambia immagini e suoni. La manualità resta la stessa.",
-  "A clear pitch in daylight.":"Cielo sereno, si gioca di giorno.",
-  "An evening match under floodlights.":"Partita serale sotto i riflettori.",
   "Compare stats":"Confronta statistiche",
   "Choose teams":"Scegli le squadre",
   "Change opponent":"Cambia avversari",
@@ -6433,6 +6332,11 @@ LANG_WORDS.it = {
   "A hat-trick for {0}":"Tripletta per {0}",
   "And {0} tackle as well. Our player of the match.":"E anche {0} placcaggio. Migliore in campo, per noi.",
   "And {0} tackles as well. Our player of the match.":"E anche {0} placcaggi. Migliore in campo, per noi.",
+  // the merge with main (6d20a8b): Sound and Commentary on the home and the pause card (index.html)
+  "Game audio":"Audio del gioco",
+  "Turn all game audio on or off":"Attiva o disattiva tutto l’audio del gioco",
+  "Play commentary when sound is on":"Ascolta la telecronaca quando l’audio è attivo",
+  "Audio":"Audio",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8163,7 +8067,6 @@ LANG_WORDS.ja = {
   "Choose my club":"マイクラブを選ぶ",
   "Settings":"設定",
   "My profile":"マイプロフィール",
-  "Matchday":"マッチデー",
   "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"本物のコンタクトスキルを身につけるには、クラブのコーチによる、計画的で大人が見守る練習が必要です。難易度がミニのときと、ミニのチームのときは、コンタクトゲームは表示されません。年齢グループがミニの場合、ミニのチームをやめる前に確認が出ます。ゲームは、レベルを決めるために年齢グループ（ミニ、ジュニア、大人）をたずねます。答えずに進むこともできます。性別はたずねません。男子か女子の選手を作ると、チームが男子か女子に決まります。これも選ばずに進めます。どちらもこの端末に保存されます。ミニを選ぶと、難易度もチームもミニになります。ミニでは、どの難易度でもコンタクトゲームは表示されず、「スクラム押し」は年齢グループが大人のときだけ遊べます。",
   "Edit profile":"プロフィールを編集",
   "Side##camera: the touchline view":"横",
@@ -8184,19 +8087,7 @@ LANG_WORDS.ja = {
   "Reporter":"リポーター",
   "Player##the one answering in a match interview":"選手",
   "Skip intro":"オープニングをスキップ",
-  "Conditions & ground":"天候と会場",
-  "Conditions":"天候",
-  "Auto##conditions chosen by the game":"おまかせ",
-  "Day##conditions: a match in daylight":"昼",
-  "Floodlights":"ナイター",
-  "Ground##where the match is played, its stands and crowd":"会場",
-  "Auto##ground chosen by the fixture":"おまかせ",
-  "Club##ground: a club ground":"クラブ",
-  "International test##ground: an international test match":"代表戦（テストマッチ）",
-  "Test##ground: an international test match":"代表戦",
-  "Side, touchline view##camera: the touchline view":"横（タッチライン側から）",
   "Commentary":"実況",
-  "Play matchday":"マッチデー開始",
   "Back to pause menu":"一時停止メニューへもどる",
   "Drop goal for {0}!":"{0}、ドロップゴール！",
   "{0} put the penalty over.":"{0}、ペナルティゴール成功。",
@@ -8294,30 +8185,6 @@ LANG_WORDS.ja = {
   "Switch position":"ポジション変更",
   "Unlocked · {0}":"実績解除 · {0}",
   "{0} · Scrapbook":"{0} · スクラップ帳",
-  "Touchline view. Follow the arrow to score. Move up or down to change lanes.":"タッチライン側からの視点。矢印の方へ走ってトライしよう。上下に動くと、レーンが変わります。",
-  "High keeps both wings in view.##High: the camera of that name":"「高め」は、両サイドのウイングまで見えます。",
-  "Look down on the pitch. Run to the right.":"真上からピッチを見下ろします。右へ走ろう。",
-  "Low follows the ball from just behind your team.##Low: the camera of that name":"「低め」は、チームのすぐ後ろからボールを追います。",
-  "Mid shows the support runners and the defensive line.##Mid: the camera of that name":"「ふつう」は、サポートの選手とディフェンスラインが見えます。",
-  "Commentary on for key moments.":"大事な場面で実況が入ります。",
-  "Commentary off. You can still hear the crowd and players.":"実況オフ。観客や選手の声は聞こえます。",
-  "By fixture":"試合に合わせて",
-  "Sound is off in Game settings.":"ゲーム設定でサウンドがオフになっています。",
-  "Both players share the top view.":"2人とも真上のカメラになります。",
-  "Tap Pass when a free runner calls. Steer to change target.":"フリーの味方が呼んだら、パスをタップ。向きを変えると、パスの相手が変わります。",
-  "Tap during the intro to go straight to kick-off.":"オープニング中にタップすると、すぐキックオフ。",
-  "Choose a camera to suit your view of the pitch.":"見やすいカメラを選ぼう。",
-  "Main menu":"メインメニュー",
-  "Match paused":"試合を一時停止中",
-  "TryLine Rugby":"TryLine Rugby",
-  "The ground follows the fixture.":"会場は試合に合わせて決まります。",
-  "Club ground. A small crowd, close to the touchline.":"クラブのグラウンド。観客は少なく、タッチラインのすぐ近く。",
-  "County final atmosphere. Listen for the surge as play enters the 22.":"カウンティ決勝の雰囲気。22mラインに入ると、歓声が高まります。",
-  "International test. A full stadium and a longer echo.":"代表戦の会場。満員のスタジアムに、歓声が長くこだまします。",
-  "The game chooses conditions at kick-off.":"天候は、キックオフのときにゲームが決めます。",
-  "Rain affects the picture and sound. Handling stays the same.":"雨は映像と音に影響します。ハンドリングは変わりません。",
-  "A clear pitch in daylight.":"明るい昼間のピッチ。",
-  "An evening match under floodlights.":"照明に照らされた夜の試合。",
   "Compare stats":"能力をくらべる",
   "Choose teams":"チームを選ぶ",
   "Change opponent":"対戦相手を変更",
@@ -8505,6 +8372,11 @@ LANG_WORDS.ja = {
   "A hat-trick for {0}":"{0}がハットトリック",
   "And {0} tackle as well. Our player of the match.":"さらに{0}タックル。編集部が選ぶマン・オブ・ザ・マッチです。",
   "And {0} tackles as well. Our player of the match.":"さらに{0}タックル。編集部が選ぶマン・オブ・ザ・マッチです。",
+  // the merge with main (6d20a8b): Sound and Commentary on the home and the pause card (index.html)
+  "Game audio":"ゲームのサウンド",
+  "Turn all game audio on or off":"ゲームの音をすべてオン・オフ",
+  "Play commentary when sound is on":"サウンドがオンのとき実況を流す",
+  "Audio":"サウンド",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -10277,10 +10149,9 @@ const HOME_LAST = ['champ', 'career'];   // what Continue on the home picks up w
 const PICK_KEY = /^[A-Za-z0-9-]{1,24}$/, PICK_GROUP = /^[a-z0-9.-]{1,24}$/;   // a team's key (keyOf: a code, a made team's, a My League side's) and a ladder group's (pickLadder)
 const PICK_RECENT = 3, PICK_FAV = 12;   // Recent: a side's last three picks; Favourites: twelve at most, the oldest dropped
 // Keep the saved-value readers usable on their own in season migrations.
-const DAY_GROUND_KEYS = ['auto', 'club', 'county', 'international'];
 const CPU_PLAN_KEYS = ['standard', 'team', 'wide', 'direct', 'territory'];
 const cpuPlan = key => CPU_PLAN_KEYS.includes(key) ? key : 'standard';
-let settings = { half:0, diff:1, international:false, sound:true, commentary:true, weather:'auto', venue:'auto', duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[], sduel:null };   // sduel: the last Skills Duel's two names and its length, { names:[a, b], len:3|5 }, or null (src/duel.js); pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
+let settings = { half:0, diff:1, international:false, sound:true, commentary:false, weather:'auto', venue:'auto', duels:true, hints:true, twoHints:[true, true], tut:[], coach:true, tips:[], pool:'int', cat:'men', twoDiff:[1, 1], played:0, kids:false, kidsR:0, kidsTop:0, last:null, myClub:null, myClubLegacy:false, myNat:null, drillSeen:[], camPick:false, finished:0, pick:[null, null], recent:[[], []], fav:[], sduel:null };   // sduel: the last Skills Duel's two names and its length, { names:[a, b], len:3|5 }, or null (src/duel.js); pool: the team screen's list (TEAM_LISTS); cat: Men | Women | Minis (TEAM_CATS); twoDiff: each player's Difficulty in two player; played: one-player matches started, for the gentler start; finished: one-player matches played to full time, for the Your Ball sign under the clock (ui-match.js); kids: the Kids level, a flag on Easy, and kidsR its hidden rating, 0 to 1 (kids.js); last: what the home's Continue picks up where a championship and a career are both under way, the one played last (HOME_LAST, ui-menus.js); myClub and myNat: My Team, a club's key and a nation's code, myClub null for no club (myClubTeam, ui-menus.js); myClubLegacy: a save from before 1.10, whose My Team with no club picked stays Farnham (cleanSettings); drillSeen: the games whose Watch How has played (drill-demo.js); camPick: the camera row has been used (cleanSettings)
 // These switches let headless fixtures isolate open play. Never expose them
 // as preferences or copy them into a save, including a drill's snapshot.
 Object.defineProperties(settings, {
@@ -10443,8 +10314,8 @@ function cleanSettings(g) {
   if (typeof g.sound === 'boolean') settings.sound = g.sound;
   // Retire the old plan, defence, intro and caller preferences, even on existing saves.
   if (typeof g.commentary === 'boolean') settings.commentary = g.commentary;
-  if (['auto', 'day', 'night', 'rain'].includes(g.weather)) settings.weather = g.weather;
-  if (DAY_GROUND_KEYS.includes(g.venue)) settings.venue = g.venue;
+  // Earlier saves could force a venue and weather. Every fixture now picks its own.
+  settings.weather = settings.venue = 'auto';
   if (typeof g.hints === 'boolean') settings.hints = g.hints;
   if (Array.isArray(g.twoHints) && g.twoHints.length === 2 && g.twoHints.every(v => typeof v === 'boolean')) settings.twoHints = [g.twoHints[0], g.twoHints[1]];
   if (Array.isArray(g.tut)) settings.tut = TUT_IDS.filter(id => g.tut.includes(id));   // only moments the game knows, each once, in the game's order
@@ -11263,7 +11134,7 @@ function restartKick(team, x, y, kind) {
   const len = kind === 'kickoff' ? 13 + rnd()*9 : 30 + rnd()*10;
   const ty = clamp(y + (rnd()-0.5)*44, 10, 60);
   kickBall(team, x, y, x + d*len, ty, kind === 'kickoff' ? 2.2 : 2.5, kind === 'kickoff' ? 11 : 13, 'restart');
-  sfx('kick');
+  if (kind === 'kickoff') sfx('kickoff'); else sfx('kick');
 }
 function scrum(team, x, y, reason) {
   M.stats.scrums = (M.stats.scrums||0) + 1;
@@ -22156,13 +22027,13 @@ const SOUND = {
   trim:0.62,                                                 // takes back the make-up gain a compressor adds by itself. Every level below sits under this
   ceiling:[0.62, 0.89],                                      // the curve after it: straight up to the first, bending so nothing passes the second
   maxNodes:120, maxVoices:14, reserve:24,                    // live nodes the voices may hold (the bus's six are not counted), and room kept for the largest recipe
-  level:{ whistle:1, long:1, horn:0.55, kick:1.2, strike:1.2, post:1.25, pass:2, catch:0.9, fumble:0.45, bounce:1, tackle:0.72, hit:1.35, whiff:1.25, trip:1.5, whoosh:0.6, tick:6.5, tap:1.7, gather:1.6, roar:0.6, cheer:0.55, groan:0.58 },   // one number a sound: what the ears ask for goes here
+  level:{ whistle:1, long:1, horn:0.55, kick:1.2, kickoff:1.55, strike:1.2, post:1.25, pass:2, catch:0.9, fumble:0.45, bounce:1, tackle:0.72, hit:1.35, whiff:1.25, trip:1.5, whoosh:0.6, tick:6.5, tap:1.7, gather:1.6, roar:0.6, cheer:0.55, groan:0.58 },   // one number a sound: what the ears ask for goes here
   wakeTries:3, wakeGap:0.4, pendAge:0.25,                    // taps a stuck context gets before it is rebuilt (iOS can leave one stuck), their spacing, and how stale a held sound may be
   bed:{ peak:1, fadeIn:1.6, fadeOut:0.35 },
   // the fewest seconds between two of the same sound: past this they only pile up. Unlisted: 0.03
   gap:{ roar:0.9, cheer:0.6, groan:0.6, long:0.5, horn:0.5, whistle:0.12, post:0.1, tick:0.05, tap:0.04, catch:0.05, bounce:0.05, pass:0.04, gather:0.25 },
   // which sound gives way when there are too many: the lowest first, then the oldest. A voice is never cut for a lesser one
-  rank:{ whistle:3, long:3, horn:3, roar:2, cheer:2, groan:2, strike:2, post:2, hit:2, kick:2, tackle:2 },
+  rank:{ whistle:3, long:3, horn:3, roar:2, cheer:2, groan:2, strike:2, post:2, hit:2, kick:2, kickoff:2, tackle:2 },
   // a recording each time: how far its speed may move either way (pitch with it). Unlisted: 0.04
   vary:{ pass:0.07, whoosh:0.07, whiff:0.07, bounce:0.05, roar:0.02, cheer:0.02, groan:0.02, post:0.015 },
   swell:{ roar:[2.2, 1.4, 2.4], cheer:[1.6, 0.7, 1.6] },     // the crowd bed under a roar or a cheer: rises to this, holds so many seconds, settles over so many
@@ -22170,12 +22041,13 @@ const SOUND = {
 };
 // the key every sfx() call uses, and the name on the sound test page, in the page's order
 const SOUND_NAMES = {
-  whistle:'Pea Whistle', long:'Long Whistle', horn:'Horn', kick:'Kick', strike:'Goal Strike', post:'Post Clang',
+  whistle:'Pea Whistle', long:'Long Whistle', horn:'Horn', kick:'Kick', kickoff:'Kick-off', strike:'Goal Strike', post:'Post Clang',
   pass:'Pass', catch:'Catch', fumble:'Fumble', bounce:'Ball Bounce', tackle:'Tackle', hit:'Big Hit', whiff:'Whiff', trip:'Trip', whoosh:'Whoosh',
   tick:'Tick', tap:'Menu Tap', gather:'Gather', roar:'Crowd Roar', cheer:'Cheer', groan:'Groan',
 };
 // Always their recipes: no CC0 referee's whistle or stadium hooter could be found, and Trip, Tick, Menu Tap and Gather are cues made to carry on a phone speaker
-const SOUND_SYNTH = ['whistle', 'long', 'horn', 'trip', 'tick', 'tap', 'gather'];
+// Kick-offs have their own dry boot contact, even when the general kick recordings are loaded.
+const SOUND_SYNTH = ['whistle', 'long', 'horn', 'kickoff', 'trip', 'tick', 'tap', 'gather'];
 // The recordings, by key: [file in assets/sounds, seconds of sound in it, and for the crowd's loop the seconds of margin either side of it], a take each.
 // Written by tools/sound-make.py
 // sound-make: files from here
@@ -22376,6 +22248,15 @@ const SND = {
     sndTone(V, { type:'triangle', f:sndVary(340, 0.08), to:170, dur:0.06, peak:0.5 });
     sndBurst(V, { white:true, f:sndVary(2300, 0.1), q:1.1, dur:0.035, peak:0.32, att:0.001 });
     sndBurst(V, { white:true, f:1400, to:2600, q:0.9, at:0.02, dur:0.16, att:0.02, peak:0.05 });
+  },
+  kickoff(V) {
+    // The boot compresses the ball. Keep the contact short, with a little texture for phone speakers.
+    const pitch = sndVary(1, 0.045);
+    sndTone(V, { f:154*pitch, to:102*pitch, glide:0.018, dur:0.125, peak:0.36, att:0.003 });
+    sndBurst(V, { f:255*pitch, to:170*pitch, q:1.18, dur:0.17, peak:1.73, att:0.003 });
+    sndBurst(V, { f:690*pitch, to:420*pitch, q:0.92, dur:0.101, peak:1.07, att:0.0015 });
+    sndBurst(V, { f:1580*pitch, q:0.85, dur:0.055, peak:0.65, att:0.001 });
+    sndBurst(V, { f:870*pitch, to:405*pitch, q:0.75, at:0.007, dur:0.187, peak:0.33, att:0.016 });
   },
   strike(V) {                                                // the same with more of everything, and a longer flight away
     sndTone(V, { f:sndVary(115, 0.06), to:44, dur:0.17, peak:0.58 });
@@ -22919,8 +22800,7 @@ function createVoicePack({context, buffers, output} = {}) {
   }
   return {prepare, play, stop, available, text, hasUKVoice}
 }
-/* Three acoustics. Auto follows the game that is actually being played.
-   A chosen atmosphere changes the stands and sound, never the competition.
+/* The competition and teams determine the crowd and acoustics.
    Each label is a phrase (K_), put into the language with T_ where it is shown (ui-broadcast.js, the only place it is drawn). */
 const DAY_GROUNDS = {
   club:{ id:'club', label:K_('Club ground'), base:0.52, edge:0.54, swing:0.28, late:0.19,
@@ -22930,30 +22810,18 @@ const DAY_GROUNDS = {
   international:{ id:'international', label:K_('International##ground: an international test stadium'), base:0.95, edge:0.73, swing:0.30, late:0.34,
     bass:90, treble:5100, space:0.114, returnGain:0.21, width:0.10 }
 };
-function dayGroundFor(m, currentCup, chosen) {
-  if (chosen !== 'auto' && DAY_GROUND_KEYS.includes(chosen)) return DAY_GROUNDS[chosen];
+function dayGroundFor(m, currentCup) {
   if (m?.cup === 'tour') return DAY_GROUNDS.international;  // including the composite touring side
   if (m?.cup === 'county' && currentCup?.id === 'county' && currentCup.round === 2) return DAY_GROUNDS.county;
   return (m?.nations ?? (m?.nat?.length === 2 && m.nat.every(isNation))) ? DAY_GROUNDS.international : DAY_GROUNDS.club;
 }
 function dayGroundPick() {
   const county = M?.cup === 'county' ? (M.career ? career?.cup : cup?.id === 'county' ? cup : career?.cup) : null;
-  return dayGroundFor(M,county,settings.venue);
+  return dayGroundFor(M,county);
 }
 function dayVenue() {
   // The cup advances before the full-time reel. Store the original venue.
   return dayCurrent()?.ground || DAY_GROUNDS.international;
-}
-function dayExhibitionTeams() {
-  if (settings.venue === 'club' || settings.venue === 'county') {
-    // Preview a local fixture without changing My Team or granting paid access.
-    const shortlist=CLUBS.filter(t=>!t.custom && !t.legend && storeTeamFree(t,'men') && t.id !== 'FAR');
-    if (shortlist.length >= 2) {
-      const home=shortlist[0], away=shortlist.find(t=>colorDist(home.kit,t.kit)>=145);
-      return [home,away||shortlist[1]];
-    }
-  }
-  return [NATIONS[0],NATIONS[1]];
 }
 // Filter the stadium bed, never the player's voice or the whistle. One early
 // reflection only. Everything belongs to the bed so teardown stays atomic.
@@ -23076,7 +22944,7 @@ function selectedIntro(d) {
 function selectedCue(code,priority=1,options={}) {
   const d=dayCurrent(), row=BOOTH_LINES[code];
   if (!d || !row || !recordedMatch() || !settings.commentary || !settings.sound ||
-      document.hidden || M.paused || M.tut || dayPanelOpen() || d.watch || d.pending?.priority>priority) return false;
+      document.hidden || M.paused || M.tut || d.watch || d.pending?.priority>priority) return false;
   const key=code+(row.n?'n':'p'), role=options.half?'half':row.n?'break':'night';
   if (priority<3 && (d.talking || d.pending || d.answer || d.cue || d.now-d.lastCall<1.6 ||
       d.now-d.lastLine<(code==='11'?0.6:DAY_TUNE.voiceGap) ||
@@ -23378,20 +23246,18 @@ const DAY_CALLS = ['here','on','open'];
 // player's age or commentary. Half-time review still needs dayReceiver at every level.
 const dayCallsOn = () => settings.fieldCalls !== false && levelOf(0) === 0 &&
   isHuman(0) && !M.two && !M.auto && !M.careerPro;
-let dayState = null, dayPanel = null, dayPack = null;
+let dayState = null, dayPack = null;
 // Lines heard only once per fixture can still vary across a rematch.
 // Keep this on the page, never in a saved game or the simulation's RNG.
 const dayRematch = {welcome:0,dry:0,rain:0,night:0,close:0};
 const dayCurrent = () => dayState && dayState.match === M && !practice && !M.demo && !M.headless ? dayState : null;
-const dayPanelOpen = () => !!dayPanel;
 const dayIntroOn = () => !!(dayCurrent() && dayState.intro > 0 && !M.paused);
 
 function matchConditions() {
   if (!M || M.demo || practice) return 'day';
-  return dayCurrent()?.weather || (settings.weather === 'auto' ? 'day' : settings.weather);
+  return dayCurrent()?.weather || (M.headless && settings.weather !== 'auto' ? settings.weather : 'day');
 }
 function dayChooseWeather() {
-  if (settings.weather !== 'auto') return settings.weather;
   // Every device draws locally. A repeatable sequence keeps the same weather after pausing.
   const n = M.nat[0].id.charCodeAt(0) + M.nat[1].id.charCodeAt(0) + Math.floor(M.wind.a * 20) + (M.halfLen || 0);
   return ['day','night','day','rain','night'][Math.abs(Math.floor(n)) % 5] || 'day';
@@ -23422,7 +23288,6 @@ function daySkipIntro() {
 function matchdayPause() {
   daySkipIntro(); daySilence();
   if (dayState) dayState.lastCall = Math.max(dayState.lastCall, dayState.now - DAY_TUNE.callGap + 0.65);
-  $('md-pause').hidden = !!practice;
 }
 function matchdayEnd() {
   if (!dayState) return;
@@ -23522,7 +23387,7 @@ function dayAnalysis(d, id, team) {
 }
 function dayReplyRoom(a, finishing = false) {
   if (!a || !settings.sound || !settings.commentary || M.paused || M.tut || document.hidden ||
-      dayPanelOpen() || dayWatching() || M.over || a.scores.some((score,t) => score !== M.score[t])) return false;
+      dayWatching() || M.over || a.scores.some((score,t) => score !== M.score[t])) return false;
   if (a.half) return M.phase === 'break' && M.half === 1;
   if (M.hooter) return false;
   if (M.cut) return M.cut.kind === 'goal' && !!M.cut.g?.judged;
@@ -23547,7 +23412,7 @@ function dayReplyFrame(d) {
 }
 function daySpeak(id, pan, priority, field = false, remark = null, prompt = null) {
   const d = dayCurrent();
-  if (!d || M.paused || M.tut || document.hidden || dayPanelOpen()) return false;
+  if (!d || M.paused || M.tut || document.hidden) return false;
   if (field ? !dayCallsOn() : !settings.commentary) return false;
   const reply = id === 'reply';
   if (!prompt && !field && !reply && priority < 3 && (d.now - d.lastLine < DAY_TUNE.voiceGap || d.now - d.lastCall < 1.6 ||
@@ -24571,127 +24436,42 @@ function drawMatchdayIntro() {
   label(T_('v##versus'),280,54,23,hi,17);
   ctx.restore();
 }
-/* One set of controls, reachable before and during a match. The preview's
-   opening fixture is local to the private HTML and uses standard teams/rules. */
-const DAY_WEATHER = ['auto','day','rain','night'];
-function dayRefresh(note) {
-  const preview = dayPanel === 'preview', live = dayPanel === 'pause';
-  $('md-play').hidden = $('md-pair').hidden = !preview;
-  $('md-done').textContent = preview ? T_('Main menu') : live ? T_('Back') : T_('Done');
-  $('md-kicker').textContent = preview ? 'TryLine   /   ' + T_('Rugby sevens') : live ? T_('Match paused') : T_('TryLine Rugby');   // the game's name is never translated
-  if (preview) {
-    const [a,b]=dayExhibitionTeams();
-    $('md-pair').innerHTML = jersey(a) + '<b>' + esc(sideName(a)) + ' <i>' + esc(T_('v##versus')) + '</i> ' + esc(sideName(b)) + '</b>' + jersey(b);
-  }
-  for (const k of DAY_GROUND_KEYS) $('md-g-'+k).setAttribute('aria-pressed',String(settings.venue===k));
-  for (const k of DAY_WEATHER) $('md-' + k).setAttribute('aria-pressed',String(settings.weather === k));
-  const pair = !!(live && M.two);
-  for (const i of CAMERA_IDS) {
-    const b = $('md-view'+i);
-    b.disabled = pair;
-    b.setAttribute('aria-pressed',String((pair ? 0 : settings.cam) === i));
-  }
-  $('md-commentary').setAttribute('aria-pressed',String(settings.commentary));
-  $('md-summary').textContent=$('md-'+settings.weather).textContent+'   ·   '+(settings.venue==='auto'?T_('By fixture'):$('md-g-'+settings.venue).textContent);   // the buttons' words are already in the language (langPage)
-  const learner = live ? levelOf(0) === 0 && !M.careerPro : settings.diff === 0;
-  $('md-note').textContent = note || (!settings.sound ? T_('Sound is off in Game settings.') :
-    pair ? T_('Both players share the top view.') :
-    learner ? T_('Tap Pass when a free runner calls. Steer to change target.') :
-    preview ? T_('Tap during the intro to go straight to kick-off.') :
-    T_('Choose a camera to suit your view of the pitch.'));
-}
-function revealGrounds(show){
-  $('md-more').setAttribute('aria-expanded',String(show));
-  for (const e of document.querySelectorAll('#md-fields .md-field:not(.md-camera)'))e.hidden=!show;
-}
-$('md-more').addEventListener('click',()=>revealGrounds($('md-more').getAttribute('aria-expanded')!=='true'));
-function dayOpenPanel(source) {
-  if (dayPanel || (source === 'pause' && (!M || !M.paused || practice))) return;
-  dayPanel = source; revealGrounds(false);
-  $('m-matchday').hidden = false; dayRefresh();
-  const b = $(source === 'preview' ? 'md-play' : 'md-done');
-  if (focusEl) setFocus(b);
-  if (typeof b.focus === 'function') b.focus({preventScroll:true});
-}
-function dayClosePanel(launch = false) {
-  if (!dayPanel) return;
-  dayPack?.stop();
-  const old = dayPanel;
-  dayPanel = null; $('m-matchday').hidden = true;
-  const b = $(old === 'pause' ? 'md-pause' : old === 'preview' ? 'b-match' : 'md-open');
-  if (focusEl) setFocus(launch ? null : b);
-  if (!launch && typeof b.focus === 'function') b.focus({preventScroll:true});
-  if (old === 'pause') {
-    renderHintSwitches(); syncCameraButtons();
-    pauseKey = '';
-  } else renderHome();
-}
-function dayPreviewStart() {
-  if (!window.TRYLINE_PREVIEW) return;
-  if (!settings.camPick) {
-    settings.cam = 4; settings.camPick = true;
-    settings.weather = 'night';
-  }
-  dayOpenPanel('preview');
-}
-function dayPreviewPlay() {
-  if (!window.TRYLINE_PREVIEW || dayPanel !== 'preview') return;
-  const [a,b] = dayExhibitionTeams();
-  dayClosePanel(true);
-  startMatch(a,b,false);
-}
-$('md-open').addEventListener('click', () => dayOpenPanel('home'));
-$('md-pause').addEventListener('click', () => dayOpenPanel('pause'));
+/* Conditions are fixed when a fixture starts. Only playback preferences change here. */
 $('md-skip').addEventListener('click', daySkipIntro);
-$('md-play').addEventListener('click', dayPreviewPlay);
-$('md-done').addEventListener('click', () => dayClosePanel());
-for (const k of DAY_GROUND_KEYS) $('md-g-'+k).addEventListener('click', () => {
-  settings.venue=k;
-  if (dayCurrent()) {
-    dayState.ground=dayGroundPick();
-    if (BED) bedStop();
-    pauseKey='';
+
+// One saved preference per switch, shared by the home screen, Settings and Pause.
+function syncAudioControls() {
+  for (const key of ['sound', 'commentary']) {
+    for (const prefix of ['home-', 'pz-']) $(prefix + key).setAttribute('aria-pressed', String(settings[key]));
   }
-  const tips={auto:K_('The ground follows the fixture.'),club:K_('Club ground. A small crowd, close to the touchline.'),
-    county:K_('County final atmosphere. Listen for the surge as play enters the 22.'),
-    international:K_('International test. A full stadium and a longer echo.')};
-  save(); dayRefresh(T_(tips[k]));
-});
-for (const k of DAY_WEATHER) $('md-'+k).addEventListener('click', () => {
-  settings.weather = k;
-  if (dayCurrent()) {
-    dayState.weather = dayChooseWeather();
-    // The pause card normally only redraws a few frames. Repaint the new lighting.
-    pauseKey = '';
+  for (const seg of document.querySelectorAll('.seg[data-key]')) {
+    const key = seg.dataset.key;
+    if (key === 'sound' || key === 'commentary') [...seg.children].forEach((b, i) =>
+      b.setAttribute('aria-pressed', String((i === 0) === settings[key])));
   }
-  save(); dayRefresh(k === 'auto' ? T_('The game chooses conditions at kick-off.') :
-    k === 'rain' ? T_('Rain affects the picture and sound. Handling stays the same.') :
-    k === 'day' ? T_('A clear pitch in daylight.') : T_('An evening match under floodlights.'));
-});
-for (const i of CAMERA_IDS) $('md-view'+i).addEventListener('click', () => {
-  if (dayPanel === 'pause' && M.two) return;
-  settings.cam = i; settings.camPick = true;
-  if (dayPanel === 'pause') pauseKey = '';
-  save(); dayRefresh(i === 5 ? T_('Touchline view. Follow the arrow to score. Move up or down to change lanes.') :
-    i === 4 ? T_('High keeps both wings in view.##High: the camera of that name') :
-    i === 0 ? T_('Look down on the pitch. Run to the right.') :
-    i === 1 ? T_('Low follows the ball from just behind your team.##Low: the camera of that name') : T_('Mid shows the support runners and the defensive line.##Mid: the camera of that name'));
-});
-$('md-commentary').addEventListener('click', () => {
-  settings.commentary = !settings.commentary;
-  daySilence();
-  save();
-  dayRefresh(!settings.sound ? T_('Sound is off in Game settings.') :
-    settings.commentary ? T_('Commentary on for key moments.') : T_('Commentary off. You can still hear the crowd and players.'));
-});
-$('m-matchday').addEventListener('keydown', e => {
-  if (e.key !== 'Tab') return;
-  const buttons = [...$('m-matchday').querySelectorAll('button')].filter(b => !b.disabled && !b.closest('[hidden]'));
-  const first = buttons[0], last = buttons[buttons.length-1];
-  if (document.activeElement === (e.shiftKey ? first : last)) {
-    e.preventDefault(); (e.shiftKey ? last : first).focus();
-  }
-});
+}
+function setAudioPreference(key, enabled) {
+  settings[key] = enabled;
+  if (key === 'sound') {
+    if (settings.sound) ac();
+    else soundOff();
+  } else if (!settings.commentary) daySilence();
+  if (settings.sound && settings.commentary && dayCurrent()) dayVoices().prepare();
+  if (practice) {
+    // Drills use temporary settings. Only persist the changed audio preference.
+    practice.settings[key] = settings[key];
+    saveWith(practice.settings);
+  } else save();
+  syncAudioControls();
+}
+for (const key of ['sound', 'commentary']) {
+  $('home-' + key).addEventListener('click', () => {
+    if (!$('s-home').hidden && !$('home-main').hidden) setAudioPreference(key, !settings[key]);
+  });
+  $('pz-' + key).addEventListener('click', () => {
+    if (M && M.paused && !$('m-pause').hidden) setAudioPreference(key, !settings[key]);
+  });
+}
 /* =========================================================
    Input
    One slot a seat. Slot 0 is fed by touch, the keyboard and (in one player) every controller; in two player the keyboard is
@@ -25016,7 +24796,7 @@ function releaseTouch() {                                  // the phone turned, 
    when the browser makes no click of its own. A browser's click that comes anyway, before the next touch and at the tap, is eaten. The
    tutorial card's tap anywhere is the card's own click. A mouse, the keys and a controller click as before; a menu outside play is
    untouched. */
-const TAP = { layers:'#m-tut, #m-pen, #m-break, #m-pause, #m-matchday, #md-skip, #md-replay-close, #m-practice, #b-pause, .hc, #demo-skip', slop:12, move:16, near:48, gap:500, from:new Map(), eat:false, x:0, y:0, at:0 };
+const TAP = { layers:'#m-tut, #m-pen, #m-break, #m-pause, #md-skip, #md-replay-close, #m-practice, #b-pause, .hc, #demo-skip', slop:12, move:16, near:48, gap:500, from:new Map(), eat:false, x:0, y:0, at:0 };
 function tapTarget(start) {                                // what a touch begun on start clicks when it lifts: a shown, enabled button in play, or the tutorial card itself
   const layer = start && typeof start.closest === 'function' ? start.closest(TAP.layers) : null;
   if (!layer || layer.closest('[hidden]')) return null;
@@ -25097,14 +24877,6 @@ function onKey(e, down) {
       e.preventDefault?.();
       if (!e.repeat && code !== 'Tab') dayStopReplay();
     }
-    return;
-  }
-  if (down && typeof dayPanelOpen === 'function' && dayPanelOpen()) {
-    if (code === 'Escape' || (M && M.paused && code === 'KeyP')) { if (e.preventDefault) e.preventDefault(); if (!e.repeat) dayClosePanel(); }
-    else if (code === 'Tab') { setFocus(null); setDev('kb'); }
-    // Native buttons still need Shift+Tab, Space and Enter with a keyboard and pad.
-    else if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'Space' || code === 'Enter') return;
-    else if (two.on && r && !e.repeat) { setDev('kb'); navKey(r,e); }
     return;
   }
   if (down && typeof dayIntroOn === 'function' && dayIntroOn()) {
@@ -25316,7 +25088,6 @@ const logNav = (fn, seat) => { navLog.push([fn, seat, navOwner(seat)]); if (navL
 function navLayer() {                                      // the top layer: the pause card over anything (it can sit over the penalty card), then an open card, then the visible screen
   const pg = $('m-gate'); if (pg && !pg.hidden) return pg;   // the grown-up check (kids.js) sits over everything, another card included
   const mn = $('m-minis'); if (mn && !mn.hidden) return mn;   // then Leave Minis? (kids.js), over any card it was asked from
-  if (typeof dayPanelOpen === 'function' && dayPanelOpen()) return $('m-matchday');
   const pz = $('m-pause'); if (pz && !pz.hidden) return pz;
   for (const m of document.querySelectorAll('.modal')) if (!m.hidden) return m;
   for (const s of document.querySelectorAll('.screen')) if (!s.hidden) return s;
@@ -25337,12 +25108,11 @@ function setFocus(el) {
   focusEl = el || null;
   if (focusEl) {
     focusEl.classList.add('padfocus');
-    if (typeof dayPanelOpen === 'function' && dayPanelOpen() && focusEl.closest?.('#m-matchday')) focusEl.focus?.({preventScroll:true});
     if (focusEl.scrollIntoView) focusEl.scrollIntoView({ block:'nearest' });
   }
   if (typeof pickHint === 'function') pickHint();          // the team screen's hint for the lift follows the ring (src/ui-menus.js)
 }
-const DEFAULT_FOCUS = { 'm-matchday':() => $('md-play').hidden ? $('md-done') : $('md-play'), 's-home':() => $('b-match'), 's-join':() => $('j-go'), 'm-pen':() => ($('p-goal').disabled ? $('p-touch') : $('p-goal')), 'm-break':() => $('br-go'), 'm-pause':() => $('pz-resume') };
+const DEFAULT_FOCUS = { 's-home':() => $('b-match'), 's-join':() => $('j-go'), 'm-pen':() => ($('p-goal').disabled ? $('p-touch') : $('p-goal')), 'm-break':() => $('br-go'), 'm-pause':() => $('pz-resume') };
 let navOnly = null;                                        // two player: the one seat that may act on the top layer (the team pick, the penalty card), or null for either
 function navOwner(seat) { return (M && M.paused) || navOnly == null || seat == null || seat === navOnly; }   // the pause card is anyone's, whatever card it covers
 function navSide(seat) {                                   // the one button a restricted seat may still press: none since the team screen gave each seat its own side (2026-11-11)
@@ -25371,11 +25141,14 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   const cands = navCands(layer); if (!cands.length) return null;
   if (!focusEl || !cands.includes(focusEl)) { const d = DEFAULT_FOCUS[layer.id], el = d && d(); setFocus(el && cands.includes(el) ? el : cands[0]); return focusEl; }   // the first press puts the ring on the default button
   if (!dx && !dy) return focusEl;
-  // Across a wide phone the nearest button below Resume can otherwise be Quit.
+  // The two switches form a row between Resume and the selected Hints button.
   if (layer.id === 'm-pause' && dy && !layer.classList.contains('cam-preview')) {
+    const audio = focusEl.id === 'pz-sound' || focusEl.id === 'pz-commentary';
     const firstHint = cands.find(el => el.closest?.('#pz-h0') && el.getAttribute('aria-pressed') === 'true');
-    const to = focusEl.id === 'md-pause' && dy > 0 ? $('pz-resume') :
-      focusEl.id === 'pz-resume' ? (dy < 0 ? $('md-pause') : firstHint) : null;
+    let to;
+    if (focusEl.id === 'pz-resume' && dy > 0) to = $('pz-sound');
+    else if (audio) to = dy < 0 ? $('pz-resume') : firstHint;
+    else if (dy < 0 && focusEl.closest?.('#pz-h0')) to = $('pz-sound');
     if (to && cands.includes(to)) { setFocus(to); return to; }
   }
   if (layer.id === 'm-break' && dy && halfSheetOpen()) {
@@ -26397,7 +26170,7 @@ $('br-teams').addEventListener('click', () => { $('m-break').hidden = true; star
 $('br-menu').addEventListener('click', () => { $('m-break').hidden = true; exitMatch(); });
 
 /* pause */
-// A camera choice can also come from Matchday. Refresh both rows without rebuilding the home screen in mid-match.
+// Keep the pause and settings cameras in sync without redrawing the home screen.
 function syncCameraButtons() {
   for (const seg of document.querySelectorAll('.seg[data-key]')) {
     if (seg.dataset.key === 'cam') [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String(CAMERA_IDS[i] === settings.cam)));
@@ -26426,6 +26199,7 @@ function pause() {
   $('pz-quit').textContent = practice ? practiceBackText() : T_('Quit Match'); quitArmed = false;   // a drill goes back to where it came from (practice.js)
   if (two.lost && two.lost.length) seatLost(two.lost[0]); else $('pz-seat').hidden = true;
   renderHintSwitches();
+  syncAudioControls();
   syncCameraButtons();
   pauseCameraPreview(false);
   $('pz-cam-note').hidden = true;
@@ -26438,7 +26212,6 @@ function pause() {
 function resume() {
   if (practice && (practice.done || practice.ready)) return;
   if (!M) return;
-  if (dayPanelOpen()) { dayClosePanel(); return; }
   M.paused = false; $('m-pause').hidden = true;
   pauseCameraPreview(false);
   for (const inp of inputs) { inp.keys.clear(); inp.aPressed = inp.bPressed = inp.cPressed = false; inp.cDown = false; inp.flick = 0; inp.gest = null; }
@@ -26483,7 +26256,7 @@ else if (uprightPhone.addListener) uprightPhone.addListener(onOrientation);
    (HOME_STEPS), Back at its top left; Team and Settings has two tabs, Team | Game, in its top bar in place of the title. The focus and a
    controller's first press land on Play, and the arrow keys move between the tiles as a controller's ring does. Two Player has no button
    here (the owner: "take out 2 player from the menu. doesn't work for mobile"): openJoin is its way in, kept with the mode. */
-const BOOL = { sound:1, hints:1, coach:1 };
+const BOOL = { hints:1, coach:1 };
 const HOME_STEPS = {                                         // each step: its title, its Back's words, the box it opened from, and the step Back goes to
   match:{ title:K_('Play'), back:K_('Back to Menu'), from:'b-match' },   // the owner, 2026-12-09: "Game should be "play"" (the tile, its step and Competitions' Back; Team and Settings' Game tab is another thing and keeps its name)
   champ:{ title:K_('Competitions'), back:K_('Back to Play'), from:'b-comps', up:'match' },
@@ -26498,9 +26271,11 @@ const homePanel = k => (k === 'settings' && homeTab === 'team' ? $('ts-team') : 
 function renderHome() {
   $('ver').textContent = T_('Version {0}', GAME_VERSION);  // small, at the foot of Team and Settings' Game tab (data.js)
   if (typeof langHome === 'function') langHome();          // the Language button's name (src/ui-lang.js)
+  syncAudioControls();                                     // Sound and Commentary: the home's switches, Settings and Pause (src/ui-matchday.js)
   storeRender();                                           // the locks, Grown-Ups, the Super Fan's colours on My Team's box (src/ui-store.js)
   for (const seg of document.querySelectorAll('.seg[data-key]')) {
     const key = seg.dataset.key;
+    if (key === 'sound' || key === 'commentary') continue;
     const val = key === 'diff' ? kidsSegIndex() : BOOL[key] ? ((key === 'hints' ? settings.hints || settings.coach : settings[key]) ? 0 : 1) : settings[key];   // Difficulty is Kids | Easy | Normal | Hard (kids.js)
     [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String((key === 'cam' ? CAMERA_IDS[i] : i) === val)));
   }
@@ -26534,7 +26309,6 @@ function homeStepDraw() {
   $('home-side').hidden = $('home-main').hidden = !!k; $('home-step').hidden = !k;
   for (const id of Object.keys(HOME_STEPS)) $('hp-' + id).hidden = id !== k || (set && homeTab !== 'game');
   $('ts-team').hidden = !(set && homeTab === 'team');
-  $('md-open').hidden = !set;
   $('ts-tabs').hidden = !set; $('hs-title').hidden = set;
   for (const [b, tab] of [[$('ts-tab-team'), 'team'], [$('ts-tab-game'), 'game']]) { const on = tab === homeTab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
   if (st) { $('hs-title').textContent = T_(st.title); $('hs-back').textContent = T_(st.back); }
@@ -26637,8 +26411,8 @@ $('b-mypick').addEventListener('click', () => { ac(); myClubOpen($('b-mypick'));
    Right from it goes back to the tile Left came from (homeNavLeft), else the tile level with it, so Left then Right is where it started;
    Up and Down from the box go nowhere. On a step, Down from Back (or from Team and Settings' tabs) lands on the step's first row
    (Competitions' tiers, which sit to its right), and Up from that row goes back up (Team and Settings: to the tab on show); Down from Game's Continue Championship, across its top, is Quick Match, and Up from either half is it; in Team and
-   Settings' Game tab Up and Down go a row at a time, to the button nearest across (Difficulty, Age Group, Sound | Match Help, Half
-   Length | Camera), the last row's Down to nothing, and Left and Right stay in their row, nothing past either end; along the top bar, Left
+   Settings' Game tab Up and Down go a row at a time, to the button nearest across (Difficulty, Half Length | Union, Sound | Commentary | Match Help
+   with Grown-Ups a fourth on the app; Age Group and Camera are hidden there), the last row's Down to nothing, and Left and Right stay in their row, nothing past either end; along the top bar, Left
    and Right go Back, Team, Game. */
 let homeNavLeft = null;                                      // the last Left from a tile into My Team's column: { at:the button it landed on, box:the tile it left }
 function homeNavTo(from, dx, dy, cands) {
@@ -26651,7 +26425,7 @@ function homeNavPick(from, dx, dy, cands) {
   const main = $('home-main'), side = $('home-side'), r = el => el.getBoundingClientRect(), mid = (el, k) => { const q = r(el); return k === 'x' ? q.left + q.width/2 : q.top + q.height/2; };
   if (homeStep) {
     const back = $('hs-back'), p = homePanel(homeStep), inside = cands.filter(el => p.contains(el)), top = Math.min(...inside.map(el => r(el).top));
-    const tabs = homeStep === 'settings' ? [$('ts-tab-team'), $('ts-tab-game'), $('md-open')].filter(el => cands.includes(el)) : [], head = [back, ...tabs].filter(el => cands.includes(el));
+    const tabs = homeStep === 'settings' ? [$('ts-tab-team'), $('ts-tab-game')].filter(el => cands.includes(el)) : [], head = [back, ...tabs].filter(el => cands.includes(el));
     if (head.includes(from) && dx && !dy) { const i = head.indexOf(from) + dx; return head[i] || null; }   // along the top bar: Back, Team, Game
     if (head.includes(from) && !dx && dy > 0) {                     // Down from the top bar: the step's first row, never past it
       const row = inside.filter(el => r(el).top - top < 4).sort((a, b) => Math.abs(mid(a, 'x') - mid(from, 'x')) - Math.abs(mid(b, 'x') - mid(from, 'x')));
@@ -26706,6 +26480,7 @@ $('s-home').addEventListener('keydown', e => {
 for (const seg of document.querySelectorAll('.seg[data-key]')) {
   [...seg.children].forEach((btn, i) => btn.addEventListener('click', () => {
     const key = seg.dataset.key;
+    if (key === 'sound' || key === 'commentary') { setAudioPreference(key, i === 0); return; }
     if (key === 'diff' && i >= 3 && !storeGate('hard', () => btn.click())) return;   // Hard is in the Full Game (src/store.js)
     if (key === 'diff' && kidsLevel() && i !== 0 && minisOn()) { minisAsk(() => { kidsSegSet(i); save(); renderHome(); }); return; }   // a Mini taking the game off the Kids level is asked Leave Minis? first, and Keep Minis leaves it as it was; anyone else switches at once, with no grown-up check (the owner, 2026-11-14: kids.js)
     if (key === 'diff') kidsSegSet(i); else if (BOOL[key]) settings[key] = i === 0; else settings[key] = key === 'cam' ? CAMERA_IDS[i] : i;
@@ -26719,7 +26494,6 @@ for (const seg of document.querySelectorAll('.seg[data-key]')) {
     }
     if (key === 'hints') settings.coach = settings.hints; // one home switch for control hints and coach tips
     save(); renderHome();
-    if (key === 'sound') { if (settings.sound) ac(); else soundOff(); }
   }));
 }
 
@@ -34960,12 +34734,12 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     profileOpen, render:profileRender, age:profileAge, gender:profileGender, settings:profileSettings, decides:profileDecides, catFixed:() => pickCatFixed(), homePic:profileHomePic, draw:profileDraw, artIn:profileArtIn, lookFor:() => lookFor, lookDraft, lookOpen:careerLookOpen, lookSet:careerLookSet },
   lang:{ LANGS, UNIONS, ADVICE:UNION_ADVICE, says:unionSays, union:() => unionId, setUnion:unionSet, unionDevice, mph:windMph, WORDS:LANG_WORDS, set:langSet, get:() => langCode, device:langDevice, page:langPage, T:T_, TN:TN_, side:sideName, num:langNum, listen:v => { langMissed = v; }, missed:() => langMissed, open:langOpen, close:langClose, choose:langChoose, card:() => langCard, setReload:f => { langReload = f; }, watching:() => !!langWatching },   // src/lang.js
   opposition:{ plan:cpuPlan, identity:cpuIdentity, choice:cpuPlanChoice, styles:CPU_PLANS },
-  matchday:{ state:() => dayState, open:dayOpenPanel, close:dayClosePanel, begin:matchdayBegin, end:matchdayEnd,
-    venue:dayVenue, groundFor:dayGroundFor, mood:dayGroundMood, exhibitions:dayExhibitionTeams,
+  matchday:{ state:() => dayState, begin:matchdayBegin, end:matchdayEnd,
+    venue:dayVenue, groundFor:dayGroundFor, mood:dayGroundMood,
     event:matchdayEvent, candidate:dayReceiver, conditions:matchConditions, tick:matchdayFrame, draw:drawMatchdayIntro,
     record:dayRecord, scoreReplay:dayScoreReplay, replayReady:dayReplayReady, replayDuration:dayReplayDuration, drawReplay:dayDrawReplay,
     watch:dayStartReplay, watching:dayWatching, stop:dayStopReplay, watchFrame:dayWatchFrame,
-    skip:daySkipIntro, cue:dayCue, play:dayPreviewPlay, tuning:DAY_TUNE },
+    skip:daySkipIntro, cue:dayCue, tuning:DAY_TUNE },
   GAME_VERSION,
   get M() { return M; } };
 
@@ -34981,7 +34755,7 @@ function start(data) {
   if (window.visualViewport) window.visualViewport.addEventListener('resize', unzoom);
   startDemo();
   goHome();
-  if (window.TRYLINE_PREVIEW) {if(!settings.camPick){settings.cam=4;settings.camPick=true;settings.weather='night';}}
+  if (window.TRYLINE_PREVIEW) {if(!settings.camPick){settings.cam=4;settings.camPick=true;}}
   else if (!(data && Object.keys(data).length)) profileBoot();   // a first launch (no save at all): the profile's setup over the home (src/profile.js). Never with a save, the hot reload's included
   linkBoot();                                               // a team link (#club=farnham): the setup's Club on that club, or Make Farnham My Team? (src/ui-menus.js)
   try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => homeFit()); } catch (e) { /* no font loading API */ }   // My Team's names fitted again in the game's own typeface

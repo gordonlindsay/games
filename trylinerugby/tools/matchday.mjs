@@ -16,30 +16,47 @@ globalThis.speechSynthesis = {
   cancel() { active = null; }
 };
 Object.defineProperty(globalThis, 'requestAnimationFrame', { configurable:true, get:()=>fn=>{frames=fn;},set(){} });
-const {T, rndCalls, padStub, reseed} = await import('./harness.mjs');
+const {T, rndCalls, padStub, reseed, segOf} = await import('./harness.mjs');
 const D = T.debug, S = D.settings(), B = T.matchday, $ = id=>document.getElementById(id);
-const start = (extra = {}) => {
+const start = ({weather = 'night', ...extra} = {}) => {
   if (T.M && !T.M.demo) D.exitMatch();
-  Object.assign(S,{sound:true,commentary:true,fieldCalls:true,presentation:true,weather:'night',cam:4,played:9,diff:1,kids:false,international:false}, extra);
+  Object.assign(S,{sound:true,commentary:true,fieldCalls:true,presentation:true,cam:4,played:9,diff:1,kids:false,international:false}, extra);
   D.startMatch(0,1,false);
+  B.state().weather = weather; // Pin the fixture under test, never a saved preference.
   return T.M;
 };
 const tick = n => { for (let i=0;i<n;i++) B.tick(1/60); };
 // Old saves cannot turn off automatic gameplay, but keep the user's sound preference.
 {
   const html = fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-  for(const id of ['md-plan','md-adaptive','md-fieldCalls','md-presentation','md-audition','md-view2'])
+  for(const id of ['md-plan','md-adaptive','md-fieldCalls','md-presentation','md-audition','md-view2','md-open','md-pause','md-commentary','m-matchday','md-weather','md-rain','md-g-'])
     ok(!html.includes('id="'+id), id+' was retired');
-  T.teams.restore({settings:{commentary:false,fieldCalls:false,presentation:false,adaptive:false,cpuPlan:'direct',cam:2,camPick:true}});
+  T.teams.restore({settings:{sound:true,commentary:false,fieldCalls:false,presentation:false,weather:'rain',venue:'county',adaptive:false,cpuPlan:'direct',cam:2,camPick:true}});
   eq(S.commentary,false); eq(S.fieldCalls,true); eq(S.presentation,true); eq(S.cam,3);
   eq(S.adaptive,undefined);eq(S.cpuPlan,undefined);
-  B.open('home');
-  $('md-commentary').click();eq(S.commentary,true);
-  $('md-commentary').click();eq(S.commentary,false);
-  eq(active,null); B.close();
+  eq(S.weather,'auto'); eq(S.venue,'auto');
+  for (const key of ['sound','commentary']) ok(html.includes('id="pz-'+key+'"'), key+' on pause');
   D.startMatch(0,1,false); ok(B.state().intro>0); eq(active,null);
   eq(T.M.cpuPlan,'team');eq(T.M.adaptive,true);
-  $('md-skip').click();eq(B.state().intro,0); D.exitMatch();
+  $('md-skip').click();eq(B.state().intro,0);
+  $('pz-commentary').click();eq(S.commentary,false,'hidden pause controls cannot change settings');
+  const attrs={}, saved=localStorage.setItem;
+  let prefs;
+  localStorage.setItem=(_key,value)=>{prefs=JSON.parse(value).settings;};
+  const controls=['sound','commentary'].map(key=>$('pz-'+key));
+  const originals=controls.map(ctrl=>ctrl.setAttribute);
+  controls.forEach(ctrl=>{ctrl.setAttribute=(k,v)=>{if(k==='aria-pressed') attrs[ctrl.id]=v;};});
+  D.pause();
+  eq(attrs['pz-commentary'],'false');eq(attrs['pz-sound'],'true');
+  $('pz-commentary').click();eq(S.commentary,true);eq(prefs.commentary,true);
+  $('pz-sound').click();eq(S.sound,false);eq(prefs.sound,false);eq(S.commentary,true);
+  eq(attrs['pz-commentary'],'true');eq(attrs['pz-sound'],'false');
+  $('pz-sound').click();eq(S.sound,true);eq(prefs.sound,true);
+  $('pz-commentary').click();eq(S.commentary,false);eq(prefs.commentary,false);
+  eq(prefs.weather,'auto');eq(prefs.venue,'auto');eq(D.paused(),true);
+  controls.forEach((ctrl,i)=>{ctrl.setAttribute=originals[i];});
+  localStorage.setItem=saved;
+  eq(active,null); D.resume();D.exitMatch();
 }
 const m = start();
 eq(B.conditions(),'night'); eq(m.clock,0); eq(m.adaptive,true);
@@ -51,12 +68,12 @@ complete(); tick(55);
 eq(active.voice.name,'Serena'); ok(active.text.includes('lights'));
 $('md-skip').click(); eq(active,null); eq(B.state().intro,0); eq($('md-skip').hidden,true);
 frames(framesAt+77*1000/60); ok(m.stepN>step);
-D.pause(); $('md-pause').click(); ok(D.paused());
-eq(T.debug.navLayer().id,'m-matchday');
-$('md-rain').click(); $('md-view3').click(); eq(B.conditions(),'rain'); eq(S.cam,3); eq(m.paused,true);
-$('md-done').click(); eq(m.paused,true); D.resume(); eq(m.paused,false);
-D.pause(); $('md-pause').click(); T.onKey({code:'Escape',preventDefault(){}},true);
-eq($('m-matchday').hidden,true); eq(m.paused,true); D.resume();
+D.pause(); ok(D.paused());eq(D.navLayer().id,'m-pause');
+segOf('cam',1).children[2].click();
+eq(B.conditions(),'night');eq(S.cam,3);eq(m.paused,true);eq($('pz-cam-back').hidden,false);
+$('pz-cam-back').click();eq($('pz-cam-back').hidden,true);eq(m.paused,true);
+T.onKey({code:'Escape',preventDefault(){}},true);
+eq($('m-pause').hidden,true);eq(m.paused,false);eq(B.conditions(),'night');
 D.exitMatch(); eq(B.state(),null); eq(active,null);
 {
   start({weather:'day'}); D.pause();
@@ -213,10 +230,10 @@ for (const kind of ['tap','lift','tilt','lane','disabled','timeout','long']) {
 {
   const {m}=scene();m.phase='break';D.showBreak('half');eq($('br-replay').hidden,true);B.watch();eq(B.watching(),false);
   $('br-go').click();D.exitMatch();
-  D.startMatch(0,1,false,{two:true});D.pause();B.open('pause');
+  D.startMatch(0,1,false,{two:true});D.pause();
   eq(T.M.two,true);eq(B.candidate(),null);
-  eq($('md-view4').disabled,true);eq(S.cam,4);eq(S.fieldCalls,true);
-  B.close();D.resume();D.exitMatch();
+  eq($('pz-cam').hidden,true);eq(S.cam,4);eq(S.fieldCalls,true);
+  D.resume();D.exitMatch();
 }
 // Real strike, score, camera release and restart. End the first line a
 // second after it starts and leave the second one hanging into live play.

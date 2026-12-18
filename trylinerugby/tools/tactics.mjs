@@ -283,9 +283,12 @@ for (const [name,diff,international,two,allowed] of [
   test((m.wing?.formed != null) === allowed, name + ': only eligible teams read repeated passes');
   test((compare(m).length > 0) === allowed, name + ': only eligible teams move their cover');
   const wing = m.wing;
-  T.debug.pause(); byId('md-pause').click();
-  test(!byId('m-matchday').hidden, name + ': matchday opens from pause');
-  byId('md-done').click(); T.debug.resume();
+  T.debug.pause();
+  test(!byId('m-pause').hidden && m.paused, name + ': pause opens directly');
+  const commentary = settings.commentary;
+  byId('pz-commentary').click();
+  test(settings.commentary !== commentary && m.paused, name + ': commentary changes without resuming');
+  byId('pz-commentary').click(); T.debug.resume();
   test(!m.paused && m.adaptive && m.wing === wing, name + ': pausing preserves the read');
   T.debug.exitMatch();
 }

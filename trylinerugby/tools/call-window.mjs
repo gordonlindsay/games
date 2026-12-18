@@ -11,7 +11,7 @@ process.env.SEED ??= '2501';
 const { T, bot, reseed, kickBot, dropBot } = await import('./harness.mjs');
 const { PROFILES, casualStep } = await import('./bot.mjs');
 const D = T.debug, S = D.settings(), B = T.matchday;
-Object.assign(S,{ played:10, cam:4, weather:'rain', presentation:false, sound:false,
+Object.assign(S,{ played:10, cam:4, presentation:false, sound:false,
   hints:false, coach:false, fieldCalls:true });
 const tally = { halves:0, calls:0, changed:0, alreadyPassed:0, tapped:0, directedToTarget:0, tapMisses:0 };
 const taps = { minis:0, juniors:0 };
@@ -21,6 +21,7 @@ for (let i=0;i<count;i++) {
   S.diff = 0; S.kids = i%2 === 0;
   assert.ok(D.startMatch(i%6,(i+1)%6,false));
   const m = T.M, d = B.state(), state = { wobT:0, defT:0, lag:0 }, input = T.sides.inputOf(0);
+  d.weather='rain';
   assert.equal(m.kids,S.kids);
   assert.equal(T.sides.levelOf(0),0);
   let frame = 0, acc = 0, pending = null;

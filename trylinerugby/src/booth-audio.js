@@ -67,7 +67,7 @@ function selectedIntro(d) {
 function selectedCue(code,priority=1,options={}) {
   const d=dayCurrent(), row=BOOTH_LINES[code];
   if (!d || !row || !recordedMatch() || !settings.commentary || !settings.sound ||
-      document.hidden || M.paused || M.tut || dayPanelOpen() || d.watch || d.pending?.priority>priority) return false;
+      document.hidden || M.paused || M.tut || d.watch || d.pending?.priority>priority) return false;
   const key=code+(row.n?'n':'p'), role=options.half?'half':row.n?'break':'night';
   if (priority<3 && (d.talking || d.pending || d.answer || d.cue || d.now-d.lastCall<1.6 ||
       d.now-d.lastLine<(code==='11'?0.6:DAY_TUNE.voiceGap) ||

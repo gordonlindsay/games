@@ -43,14 +43,6 @@ function onKey(e, down) {
     }
     return;
   }
-  if (down && typeof dayPanelOpen === 'function' && dayPanelOpen()) {
-    if (code === 'Escape' || (M && M.paused && code === 'KeyP')) { if (e.preventDefault) e.preventDefault(); if (!e.repeat) dayClosePanel(); }
-    else if (code === 'Tab') { setFocus(null); setDev('kb'); }
-    // Native buttons still need Shift+Tab, Space and Enter with a keyboard and pad.
-    else if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'Space' || code === 'Enter') return;
-    else if (two.on && r && !e.repeat) { setDev('kb'); navKey(r,e); }
-    return;
-  }
   if (down && typeof dayIntroOn === 'function' && dayIntroOn()) {
     const skip = ['Enter','Space','Escape','KeyP'].includes(code);
     if (skip || r) e.preventDefault?.();
@@ -260,7 +252,6 @@ const logNav = (fn, seat) => { navLog.push([fn, seat, navOwner(seat)]); if (navL
 function navLayer() {                                      // the top layer: the pause card over anything (it can sit over the penalty card), then an open card, then the visible screen
   const pg = $('m-gate'); if (pg && !pg.hidden) return pg;   // the grown-up check (kids.js) sits over everything, another card included
   const mn = $('m-minis'); if (mn && !mn.hidden) return mn;   // then Leave Minis? (kids.js), over any card it was asked from
-  if (typeof dayPanelOpen === 'function' && dayPanelOpen()) return $('m-matchday');
   const pz = $('m-pause'); if (pz && !pz.hidden) return pz;
   for (const m of document.querySelectorAll('.modal')) if (!m.hidden) return m;
   for (const s of document.querySelectorAll('.screen')) if (!s.hidden) return s;
@@ -281,12 +272,11 @@ function setFocus(el) {
   focusEl = el || null;
   if (focusEl) {
     focusEl.classList.add('padfocus');
-    if (typeof dayPanelOpen === 'function' && dayPanelOpen() && focusEl.closest?.('#m-matchday')) focusEl.focus?.({preventScroll:true});
     if (focusEl.scrollIntoView) focusEl.scrollIntoView({ block:'nearest' });
   }
   if (typeof pickHint === 'function') pickHint();          // the team screen's hint for the lift follows the ring (src/ui-menus.js)
 }
-const DEFAULT_FOCUS = { 'm-matchday':() => $('md-play').hidden ? $('md-done') : $('md-play'), 's-home':() => $('b-match'), 's-join':() => $('j-go'), 'm-pen':() => ($('p-goal').disabled ? $('p-touch') : $('p-goal')), 'm-break':() => $('br-go'), 'm-pause':() => $('pz-resume') };
+const DEFAULT_FOCUS = { 's-home':() => $('b-match'), 's-join':() => $('j-go'), 'm-pen':() => ($('p-goal').disabled ? $('p-touch') : $('p-goal')), 'm-break':() => $('br-go'), 'm-pause':() => $('pz-resume') };
 let navOnly = null;                                        // two player: the one seat that may act on the top layer (the team pick, the penalty card), or null for either
 function navOwner(seat) { return (M && M.paused) || navOnly == null || seat == null || seat === navOnly; }   // the pause card is anyone's, whatever card it covers
 function navSide(seat) {                                   // the one button a restricted seat may still press: none since the team screen gave each seat its own side (2026-11-11)
@@ -315,11 +305,14 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   const cands = navCands(layer); if (!cands.length) return null;
   if (!focusEl || !cands.includes(focusEl)) { const d = DEFAULT_FOCUS[layer.id], el = d && d(); setFocus(el && cands.includes(el) ? el : cands[0]); return focusEl; }   // the first press puts the ring on the default button
   if (!dx && !dy) return focusEl;
-  // Across a wide phone the nearest button below Resume can otherwise be Quit.
+  // The two switches form a row between Resume and the selected Hints button.
   if (layer.id === 'm-pause' && dy && !layer.classList.contains('cam-preview')) {
+    const audio = focusEl.id === 'pz-sound' || focusEl.id === 'pz-commentary';
     const firstHint = cands.find(el => el.closest?.('#pz-h0') && el.getAttribute('aria-pressed') === 'true');
-    const to = focusEl.id === 'md-pause' && dy > 0 ? $('pz-resume') :
-      focusEl.id === 'pz-resume' ? (dy < 0 ? $('md-pause') : firstHint) : null;
+    let to;
+    if (focusEl.id === 'pz-resume' && dy > 0) to = $('pz-sound');
+    else if (audio) to = dy < 0 ? $('pz-resume') : firstHint;
+    else if (dy < 0 && focusEl.closest?.('#pz-h0')) to = $('pz-sound');
     if (to && cands.includes(to)) { setFocus(to); return to; }
   }
   if (layer.id === 'm-break' && dy && halfSheetOpen()) {
