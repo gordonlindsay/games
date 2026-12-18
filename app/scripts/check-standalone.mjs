@@ -11,8 +11,8 @@ for (const file of ['ratings.json','results.json','sw.js']) assert(!existsSync(p
 process.env.GAME=path.join(out,'index.html');
 const {T} = await import('../../trylinerugby/tools/harness.mjs');
 const X=T.teams;
-assert.equal(X.ALL_TEAMS.length,569);
-assert.equal(new Set(X.ALL_TEAMS.map(t=>t.id)).size,569);
+assert.equal(X.ALL_TEAMS.length,571);
+assert.equal(new Set(X.ALL_TEAMS.map(t=>t.id)).size,571);
 for (const cat of ['men','women','minis']) assert.equal(X.natList(cat).length,12);
 for (const team of [...X.ALL_TEAMS,...X.natList('women'),...X.natList('minis')]) {
   for (const key of ['place','w','d','l','pf','pa']) assert(!(key in team),team.id+' '+key);
@@ -51,4 +51,4 @@ if (!T.store.IMPORT) assert.equal(T.store.offered('import'),false,'Add Your Team
 assert.equal(T.store.seasonFree(),true,"A career's first season is free");
 assert.equal(X.ALL_TEAMS.filter(t=>!t.legend).every(t=>T.store.teamFree(t)),testers);
 assert.equal(T.store.bought().length,0);
-console.log((testers ? 'TESTERS ONLY, not for the App Store. ' : '')+'Standalone checks passed. 569 unique team records, no historical fields, no feed requests or cache reads on boot.');
+console.log((testers ? 'TESTERS ONLY, not for the App Store. ' : '')+'Standalone checks passed. 571 unique team records, no historical fields, no feed requests or cache reads on boot.');

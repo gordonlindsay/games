@@ -75,7 +75,7 @@ export function standalone({ data = true, feeds = true, names = true, testers = 
       return line.replace(/pace:\d, power:\d, handling:\d, kicking:\d, stamina:\d/,skills.map((s,i)=>s+':'+v[i]).join(', '))
         .replace(/, place:\d+(?:, w:\d+, d:\d+, l:\d+, pf:\d+, pa:\d+)?/g,'');
     }).join('\n');
-    if (count!==569 || /\b(?:place|pf|pa):\d/.test(rows)) throw Error('Check squad coverage and historical fields: '+count);
+    if (count!==571 || /\b(?:place|pf|pa):\d/.test(rows)) throw Error('Check squad coverage and historical fields: '+count);
     js=js.slice(0,start)+rows+js.slice(end);
     const men=['ARG','AUS','ENG','FIJ','FRA','IRE','ITA','JPN','NZL','RSA','SCO','WAL'];
     const women=['AUS','CDN','ENG','FIJ','FRA','IRE','ITA','NZL','RSA','SCO','USA','WAL'];
