@@ -1,13 +1,13 @@
 /* Shirt number is the single source of truth, including for pre-pathway saves.
    Each profile totals 176. Switching shirts never grants the starting skills again. */
 const SEVEN = [null,
-  ['Loosehead prop',[32,46,33,24,41],'Make a tackle or carry 6 m','power',s=>s.t||s.m>=6],
-  ['Hooker',[33,38,44,23,38],'Make a tackle or complete 2 passes','handling',s=>s.t||s.p>=2],
-  ['Tighthead prop',[28,50,35,23,40],'Make 2 tackles or tackle and carry 3 m','power',s=>s.t>=2||s.t&&s.m>=3],
-  ['Scrum-half',[39,24,48,31,34],'Complete 3 passes','handling',s=>s.p>=3],
-  ['Fly-half',[34,23,41,46,32],'Kick a goal or complete 2 passes','kicking',s=>s.g||s.p>=2],
-  ['Centre',[40,37,37,27,35],'Tackle and pass, or carry 10 m','stamina',s=>s.t&&s.p||s.m>=10],
-  ['Winger',[50,23,36,30,37],'Score a try or carry 15 m','pace',s=>s.r||s.m>=15]
+  [K_('Loosehead prop'),[32,46,33,24,41],K_('Make a tackle or carry 6 m'),'power',s=>s.t||s.m>=6],
+  [K_('Hooker'),[33,38,44,23,38],K_('Make a tackle or complete 2 passes'),'handling',s=>s.t||s.p>=2],
+  [K_('Tighthead prop'),[28,50,35,23,40],K_('Make 2 tackles or tackle and carry 3 m'),'power',s=>s.t>=2||s.t&&s.m>=3],
+  [K_('Scrum-half'),[39,24,48,31,34],K_('Complete 3 passes'),'handling',s=>s.p>=3],
+  [K_('Fly-half'),[34,23,41,46,32],K_('Kick a goal or complete 2 passes'),'kicking',s=>s.g||s.p>=2],
+  [K_('Centre'),[40,37,37,27,35],K_('Tackle and pass, or carry 10 m'),'stamina',s=>s.t&&s.p||s.m>=10],
+  [K_('Winger'),[50,23,36,30,37],K_('Score a try or carry 15 m'),'pace',s=>s.r||s.m>=15]
 ];
 function sevenPath(raw={},num){
   const a=raw||{}, count=v=>careerInt(v,0,100000)||0, shirt=v=>careerInt(v,1,7)||0;
@@ -38,6 +38,43 @@ function sevenNote(cr,msg){
   a.log.push(('Y'+cr.year+' · '+cr.totals.matches+' played · '+msg).slice(0,170));
   a.log=a.log.slice(-24);
 }
+/* The journal (path.log) and the last match line (path.last) are kept in English in the save, as every save is (src/lang.js). They are put
+   into the language only as they are shown: a line the game wrote is read back by its shape, and anything else is shown as it was kept. */
+const SEVEN_NOTES=[K_('One-match trial at {0}.'),K_('Switched to {0}.'),K_('Stayed at {0}.'),K_('Returned to {0}.'),
+  K_('The coach offers a trial at {0} after that performance.'),K_('Joined {0}. A new squad to get to know.')];
+const SEVEN_SAID=[K_('National trial passed. Selection follows the club fixtures.'),K_('Trial missed. Meet your position target in the league finale.'),
+  K_('Trial target met. Reach 68 overall to qualify.'),K_('Trial target met. More consistent form needed next season.'),
+  K_('The teammate you helped stays behind to practise with you. Handling improves.'),K_('Your captain reviews your footage with you. Morale improves.'),
+  K_('Your teammates back you. Team spirit now fades more slowly.')];   // as sevenRecord and sevenChoose write them
+const SEVEN_NAMED=[K_('Back to {0}##return to a position'),K_('Try {0}##a position, for one match')];   // dilemma choices that name a position
+const sevenRe=key=>new RegExp('^'+langBare(key).replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{0\}/,'(.+)')+'$');
+const sevenRole=v=>SEVEN.some(r=>r&&r[0]===v)?T_(v):v;   // a position in the language; a club's name as it is
+function sevenLastText(s){
+  const m=/^(Target met|Target missed) · (\d+) m · (\d+) passes · (\d+) tackles · (\d+) tries · (\d+) goals$/.exec(s||'');
+  if(!m)return s||'';
+  return m[1]==='Target met'?T_('Target met · {0} m · {1} passes · {2} tackles · {3} tries · {4} goals',m[2],m[3],m[4],m[5],m[6]):
+    T_('Target missed · {0} m · {1} passes · {2} tackles · {3} tries · {4} goals',m[2],m[3],m[4],m[5],m[6]);
+}
+function sevenWord(name){                            // a dilemma's choice, as kept in the journal
+  for(const key of SEVEN_NAMED){const m=sevenRe(key).exec(name);if(m)return T_(key,sevenRole(m[1]));}
+  return T_(name);
+}
+function sevenLogText(v){
+  const line=/^Y(\d+) · (\d+) played · ([\s\S]*)$/.exec(v||'');
+  if(!line)return v||'';
+  const msg=line[3];
+  let said=null;
+  const game=/^(.+?) v (.+) (\d+–\d+) · (Target (?:met|missed) · .+)$/.exec(msg);
+  if(game&&SEVEN.some(r=>r&&r[0]===game[1])){
+    const nation=['men','women'].map(c=>careerNations(c).find(t=>t.name===game[2])).find(Boolean);   // a nation by its name in the language, a club as it is
+    said=T_('{0} v {1} {2} · {3}##position v opponent score · the match line',T_(game[1]),nation?sideName(nation):game[2],game[3],sevenLastText(game[4]));
+  }
+  for(const key of SEVEN_NOTES){if(said)break;const m=sevenRe(key).exec(msg);if(m)said=T_(key,sevenRole(m[1]));}
+  if(!said&&SEVEN_SAID.includes(msg))said=T_(msg);
+  if(!said&&msg.includes(' · ')){const i=msg.indexOf(' · ');said=sevenWord(msg.slice(0,i))+' · '+T_(msg.slice(i+3));}
+  if(!said&&msg.endsWith('.'))said=T_('{0}.##a choice made, as a sentence',sevenWord(msg.slice(0,-1)));
+  return T_('Y{0} · {1} played · {2}##Year, matches played, what happened',line[1],line[2],said||msg);
+}
 function sevenChange(cr,n,trial=false){
   if(!cr||!careerAhead(cr)||!Number.isInteger(n)||!SEVEN[n]||cr.num===n||practice||playing())return false;
   const a=cr.path,from=cr.num;
@@ -67,15 +104,15 @@ function sevenReady(cr){
   const a=cr.path;
   return !!a&&a.passed===cr.year&&cr.totals.matches>=10&&careerOverall(cr.skills)>=68;
 }
-function sevenStatus(cr){
+function sevenStatus(cr){                            // in the language: it is only ever shown
   const a=cr.path;
-  if(cr.phase==='intl')return 'National squad · '+a.caps+(a.caps===1?' cap':' caps');
-  if(cr.phase==='tour')return 'Tour squad';
-  if(careerOverall(cr.skills)>=CAREER_CALL.bar||sevenReady(cr))return 'Selection standard met';
-  if(sevenAssessment(cr))return 'National trial today';
-  if(a.route==='camp')return 'Regional squad';
-  if(sevenHits(a)>=2)return 'Regional watchlist';
-  return 'Club squad';
+  if(cr.phase==='intl')return TN_(a.caps,'National squad · {0} cap','National squad · {0} caps');
+  if(cr.phase==='tour')return T_('Tour squad');
+  if(careerOverall(cr.skills)>=CAREER_CALL.bar||sevenReady(cr))return T_('Selection standard met');
+  if(sevenAssessment(cr))return T_('National trial today');
+  if(a.route==='camp')return T_('Regional squad');
+  if(sevenHits(a)>=2)return T_('Regional watchlist');
+  return T_('Club squad');
 }
 // Only completed fixtures count. A cap requires a national appearance, never a tour or a call-up.
 function sevenRecord(cr,f,deeds,gains,assessment){
@@ -109,6 +146,9 @@ function sevenRecord(cr,f,deeds,gains,assessment){
     if(a.suggest)sevenNote(cr,'The coach offers a trial at '+SEVEN[a.suggest][0]+' after that performance.');
   }
 }
+/* A dilemma's question (q) and its choices' names and replies are kept in English, marked K_, and put into the language where they are
+   shown (careerDilemmaHtml, renderCareer), as the journal keeps them in English. Its context is only ever shown, so it is written in the
+   language here, and so is a choice that names a position (shown). */
 function localStory(cr,ask){
   if(cr.phase!=='league'||!careerBuiltIn(cr.club))return null;
   const a=cr.path, lang=pressLanguage(cr.club,false);
@@ -117,68 +157,69 @@ function localStory(cr,ask){
   const language={fr:'French',ja:'Japanese',it:'Italian'}[lang];
   if(language&&!a.calls[lang]){
     const choice=(name,fx,code,reply)=>({name,fx,code,place:lang,reply});
-    return ask('Lost in translation',cr.club.name+' call a short lineout. You’re at the back. How will you learn the calls?',
-      choice(language+' lessons',{spirit:8},'lessons','You can now call the lineout. And order lunch.'),
-      choice('Extra training',{handling:2},'drill','Great hands. Still at the wrong end.'),
-      choice('Ask a teammate',{morale:6,spirit:3},'buddy','You agree on a wink. Nobody mentions the scrum cap.'));
+    return ask(K_('Lost in translation'),T_('{0} call a short lineout. You’re at the back. How will you learn the calls?',cr.club.name),
+      choice(lang==='fr'?K_('French lessons'):lang==='ja'?K_('Japanese lessons'):K_('Italian lessons'),{spirit:8},'lessons',K_('You can now call the lineout. And order lunch.')),
+      choice(K_('Extra training'),{handling:2},'drill',K_('Great hands. Still at the wrong end.')),
+      choice(K_('Ask a teammate'),{morale:6,spirit:3},'buddy',K_('You agree on a wink. Nobody mentions the scrum cap.')));
   }
   if(a.calls[lang]&&!a.interviews.includes(lang)&&cr.totals.matches>=a.calls[lang].due){
     const learned=a.calls[lang].code;
-    const intro={lessons:'Those lessons paid off. You understand the first question.',drill:'You practised passing. The reporter speaks very quickly.',buddy:'Your teammate is standing by to translate.'}[learned];
+    const intro={lessons:T_('Those lessons paid off. You understand the first question.'),drill:T_('You practised passing. The reporter speaks very quickly.'),buddy:T_('Your teammate is standing by to translate.')}[learned];
     const answer=(name,fx,reply)=>({name,fx,reply,code:'mic',place:lang});
-    return ask('The local paper calls',intro+' They want a few words in '+language+'.',
-      answer('Give it a go',{morale:learned==='lessons'?10:5},learned==='lessons'?'Your first interview without a translator.':'You thank the referee twice. It makes the headline.'),
-      answer('Bring a teammate',{spirit:learned==='buddy'?10:6},'One question. Two answers. Three minutes of laughter.'));
+    return ask(K_('The local paper calls'),lang==='fr'?T_('{0} They want a few words in French.',intro):lang==='ja'?T_('{0} They want a few words in Japanese.',intro):
+        lang==='it'?T_('{0} They want a few words in Italian.',intro):intro+' They want a few words in '+language+'.',
+      answer(K_('Give it a go'),{morale:learned==='lessons'?10:5},learned==='lessons'?K_('Your first interview without a translator.'):K_('You thank the referee twice. It makes the headline.')),
+      answer(K_('Bring a teammate'),{spirit:learned==='buddy'?10:6},K_('One question. Two answers. Three minutes of laughter.')));
   }
   if(a.meals.includes(where))return null;
-  if(where==='eng')return ask('Do you like fish and chips?','The team bus stops at the chippy. The captain hands you a list of orders.',
-    pick('Yes. Salt and vinegar',{morale:6},'You get back on the bus. Someone’s eaten your chips.'),
-    pick('Get a round of chips',{spirit:7},'You’re voted player of the bus.'),
-    pick('Just a battered sausage',{energy:5},'Your new nickname is Bangers.'));
-  if(where==='ja')return ask('A knife and fork for sushi?','At the team dinner your prop slides you some cutlery. The rest of the table goes quiet.',
-    pick('Use chopsticks',{morale:6},'The first piece lands in the captain’s soy sauce.'),
-    pick('Pick up the nigiri',{energy:5},'Safe hands. The coach nods approvingly.'),
-    pick('Cut it into seven',{spirit:7},'One piece each. The squad applauds your distribution.'));
-  if(where==='fr')return ask('Do you like snails?','Your first team dinner at '+cr.club.name+'. The captain passes you a plate of escargots.',
-    pick('Love them',{morale:6},'The captain cheerfully hands you another dozen.'),
-    pick('Just the garlic butter',{energy:5},'You finish the bread before the starters arrive.'),
-    pick('Only if I can catch them',{spirit:7},'The coach signs you up for sprint training.'));
-  if(where==='it')return ask('Pineapple on pizza?','The squad are ordering. Your captain spots you studying the toppings.',
-    pick('Margherita, please',{energy:5},'A safe pair of hands, says the captain.'),
-    pick('Only on the away kit',{spirit:7},'The kit manager takes notes.'));
+  if(where==='eng')return ask(K_('Do you like fish and chips?'),T_('The team bus stops at the chippy. The captain hands you a list of orders.'),
+    pick(K_('Yes. Salt and vinegar'),{morale:6},K_('You get back on the bus. Someone’s eaten your chips.')),
+    pick(K_('Get a round of chips'),{spirit:7},K_('You’re voted player of the bus.')),
+    pick(K_('Just a battered sausage'),{energy:5},K_('Your new nickname is Bangers.')));
+  if(where==='ja')return ask(K_('A knife and fork for sushi?'),T_('At the team dinner your prop slides you some cutlery. The rest of the table goes quiet.'),
+    pick(K_('Use chopsticks'),{morale:6},K_('The first piece lands in the captain’s soy sauce.')),
+    pick(K_('Pick up the nigiri'),{energy:5},K_('Safe hands. The coach nods approvingly.')),
+    pick(K_('Cut it into seven'),{spirit:7},K_('One piece each. The squad applauds your distribution.')));
+  if(where==='fr')return ask(K_('Do you like snails?'),T_('Your first team dinner at {0}. The captain passes you a plate of escargots.',cr.club.name),
+    pick(K_('Love them'),{morale:6},K_('The captain cheerfully hands you another dozen.')),
+    pick(K_('Just the garlic butter'),{energy:5},K_('You finish the bread before the starters arrive.')),
+    pick(K_('Only if I can catch them'),{spirit:7},K_('The coach signs you up for sprint training.')));
+  if(where==='it')return ask(K_('Pineapple on pizza?'),T_('The squad are ordering. Your captain spots you studying the toppings.'),
+    pick(K_('Margherita, please'),{energy:5},K_('A safe pair of hands, says the captain.')),
+    pick(K_('Only on the away kit'),{spirit:7},K_('The kit manager takes notes.')));
   return null;
 }
 function sevenStory(cr){
   const a=cr.path,k=cr.totals.matches;
   if(!a||!careerAhead(cr)||a.choice===k)return null;
-  const option=(name,fx,code)=>({name,fx,code});
+  const option=(name,fx,code,shown)=>({name,fx,code,...(shown?{shown}:null)});
   const ask=(q,context,...opts)=>({q,context,opts,story:true});
-  if(a.review)return ask('Keep the new shirt?',a.last+' at '+SEVEN[cr.num][0]+'.',
-    option('Keep this role',{},'keep'),option('Back to '+SEVEN[a.trial][0],{},'return'));
+  if(a.review)return ask(K_('Keep the new shirt?'),T_('{0} at {1}.##the last match line, at a position',sevenLastText(a.last),T_(SEVEN[cr.num][0])),
+    option(K_('Keep this role'),{},'keep'),option('Back to '+SEVEN[a.trial][0],{},'return',T_('Back to {0}##return to a position',T_(SEVEN[a.trial][0]))));
   if(!cr.season)return null;
   if(careerWhere(cr)==='intl'){
-    if(cr.phase==='intl'&&cr.season?.round===0)return ask(a.caps?'Back in camp':'Your first cap','A new squad member is struggling with the calls before kick-off.',
-      option('Walk them through it',{spirit:8,energy:-5},'help'),option('Rehearse your own role',{handling:2},'focus'));
+    if(cr.phase==='intl'&&cr.season?.round===0)return ask(a.caps?K_('Back in camp'):K_('Your first cap'),T_('A new squad member is struggling with the calls before kick-off.'),
+      option(K_('Walk them through it'),{spirit:8,energy:-5},'help'),option(K_('Rehearse your own role'),{handling:2},'focus'));
     return null;
   }
-  if(!a.bond)return ask('Who gets your time?','A new teammate wants help after training. The captain has offered you a one-to-one session.',
-    option('Help the newcomer',{spirit:8},'mate'),option('Train with captain',{stamina:2},'mentor'));
-  if(k===2)return ask('The club interview',a.bond==='mate'?'Your new teammate did the unseen work. Who gets the credit?':'The captain taught you that move. The club asks how you learnt it.',
-    option('Share the credit',{spirit:8},'help'),option('Discuss your game',{morale:8},'focus'));
-  if(k>=4&&!a.route)return ask('A clash on Sunday','Regional training clashes with the club’s junior session. Both routes can lead to a cap.',
-    option('Regional camp',{stamina:2,energy:-8},'camp'),option('Coach the juniors',{spirit:10},'club'));
-  if(k>=8&&!a.captain&&a.trust>=2&&k%4===0)return ask('Lead the side?','The club remembers the time you gave others. The captain offers you the armband.',
-    option('Take the armband',{morale:8},'lead'),option('Back a teammate',{spirit:10},'defer'));
+  if(!a.bond)return ask(K_('Who gets your time?'),T_('A new teammate wants help after training. The captain has offered you a one-to-one session.'),
+    option(K_('Help the newcomer'),{spirit:8},'mate'),option(K_('Train with captain'),{stamina:2},'mentor'));
+  if(k===2)return ask(K_('The club interview'),a.bond==='mate'?T_('Your new teammate did the unseen work. Who gets the credit?'):T_('The captain taught you that move. The club asks how you learnt it.'),
+    option(K_('Share the credit'),{spirit:8},'help'),option(K_('Discuss your game'),{morale:8},'focus'));
+  if(k>=4&&!a.route)return ask(K_('A clash on Sunday'),T_('Regional training clashes with the club’s junior session. Both routes can lead to a cap.'),
+    option(K_('Regional camp'),{stamina:2,energy:-8},'camp'),option(K_('Coach the juniors'),{spirit:10},'club'));
+  if(k>=8&&!a.captain&&a.trust>=2&&k%4===0)return ask(K_('Lead the side?'),T_('The club remembers the time you gave others. The captain offers you the armband.'),
+    option(K_('Take the armband'),{morale:8},'lead'),option(K_('Back a teammate'),{spirit:10},'defer'));
   if(!sevenAssessment(cr)){
     const local=localStory(cr,ask);
     if(local)return local;
   }
-  if(a.suggest&&!a.trial&&!sevenAssessment(cr))return ask('Try a new position?','The coach spotted your '+SEVEN[a.suggest][0].toLowerCase()+' potential. Try one game, then decide.',
-    option('Try '+SEVEN[a.suggest][0],{},'trial'),option('Keep my place',{},'stay'));
-  if(sevenAssessment(cr)&&!cr.country)return ask('Selectors are watching',a.route==='camp'?'Your regional coach wants a final session. The club needs help preparing.':'A regional coach has offered you another way into camp.',
-    option('Train with the squad',{energy:-8,handling:2},'camp'),option('Stay with the club',{spirit:8},'club'));
-  if(a.captain&&k%5===1)return ask('Captain’s call','The squad is tired. Do you run a lighter session or rehearse the defensive line?',
-    option('Shorten training',{energy:14},'rest'),option('Lead the drill',{power:2,spirit:4},'help'));
+  if(a.suggest&&!a.trial&&!sevenAssessment(cr))return ask(K_('Try a new position?'),T_('The coach spotted your {0} potential. Try one game, then decide.##the gap is a position, in lower case',T_(SEVEN[a.suggest][0]).toLowerCase()),
+    option('Try '+SEVEN[a.suggest][0],{},'trial',T_('Try {0}##a position, for one match',T_(SEVEN[a.suggest][0]))),option(K_('Keep my place'),{},'stay'));
+  if(sevenAssessment(cr)&&!cr.country)return ask(K_('Selectors are watching'),a.route==='camp'?T_('Your regional coach wants a final session. The club needs help preparing.'):T_('A regional coach has offered you another way into camp.'),
+    option(K_('Train with the squad'),{energy:-8,handling:2},'camp'),option(K_('Stay with the club'),{spirit:8},'club'));
+  if(a.captain&&k%5===1)return ask(K_('Captain’s call'),T_('The squad is tired. Do you run a lighter session or rehearse the defensive line?'),
+    option(K_('Shorten training'),{energy:14},'rest'),option(K_('Lead the drill'),{power:2,spirit:4},'help'));
   return null;
 }
 function sevenChoose(cr,o){
@@ -230,7 +271,7 @@ function careerPress(cr,f){
     (clear?who+' '+sentence+'. '+(margin===0?'Neither side could find a winner.':margin<=2?'Just '+(margin===1?'one point':'two points')+' separated the sides at the final whistle.':winner+' finished '+margin+' points clear.'):'No individual award was made.');
   const report={type,score,title,copy,byline:'Year '+cr.year+' · Match '+cr.totals.matches+' · '+(clear?result:'Full time'),stats:type==='tv'||type==='county'||type==='social'?stats:''};
   matchStory(cr,report,mine,clear?top:null,margin,us,them,f.teams[f.user],names[1]);
-  M.pressNotice=mine?'Player of the match':type==='tv'?'Studio verdict':type==='paper'?'Match report':'Match reaction';
+  M.pressNotice=mine?K_('Player of the match'):type==='tv'?K_('Studio verdict'):type==='paper'?K_('Match report'):K_('Match reaction');   // shown with T_ (src/ui-locker.js)
 }
 function pressHTML(a){
   return (a.press||[]).map(r=>'<article class="press '+r.type+'"><header>'+outlets[r.type]+'</header><small>'+esc(r.byline)+'</small><strong>'+esc(r.title)+'</strong><b>'+esc(r.score)+'</b><div>'+esc(r.copy)+'</div><small>'+esc(r.stats)+'</small></article>').join('');

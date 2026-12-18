@@ -19,6 +19,7 @@ process.env.SEED ??= '41';
 const { T, rndCalls, fireDoc } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const P = T.picker, D = T.debug, X = T.teams, H = T.home, C = T.career, L = T.locker, S = T.store, $ = id => document.getElementById(id);
+C.UNION.on = false;                                  // the picker's Career pages as before unions (Dublin, Limerick); a career starting at home is tools/career.mjs 15b
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } };
 const json = JSON.stringify;

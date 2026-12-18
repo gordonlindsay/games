@@ -197,9 +197,9 @@ function careerLifeBarsHtml(cr) {                    // under the skill bars: En
     return `<div class="cr-lf" style="--k:${CAREER_LIFE_COL[k]}"><span class="lbl" data-fit>${T_(label)}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b><em${dv < 0 ? ' class="dn"' : ''}>${dv ? (dv > 0 ? '+' : '−') + Math.abs(dv) : ''}</em></div>`;
   }).join('')}</div>`;
 }
-function careerDilemmaHtml(d) {
-  return `<h3 class="cr-q" data-fit>${esc(T_(d.q))}</h3>${d.context?'<p class="seven-context">'+esc(T_(d.context))+'</p>':''}<div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
-    `<button class="btn cr-opt" data-o="${i}"><span class="nm" data-fit>${esc(T_(o.name))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>`;
+function careerDilemmaHtml(d) {                      // a career path's context, and a choice's shown name, come already in the language (src/career-path.js)
+  return `<h3 class="cr-q" data-fit>${esc(T_(d.q))}</h3>${d.context?'<p class="seven-context">'+esc(d.context)+'</p>':''}<div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
+    `<button class="btn cr-opt" data-o="${i}"><span class="nm" data-fit>${esc(o.shown || T_(o.name))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>`;
 }
 /* renderCareer's last step: the bars on the card, and this round's dilemma in place of the fixture and Play Match until it is answered. */
 function careerLifeRender(cr) {

@@ -109,7 +109,7 @@ function syncCameraButtons() {
 function pauseCameraPreview(on) {
   $('m-pause').classList.toggle('cam-preview', on);
   $('pz-cam-back').hidden = !on;
-  if (on && quitArmed) { quitArmed = false; $('pz-quit').textContent = 'Quit Match'; }
+  if (on && quitArmed) { quitArmed = false; $('pz-quit').textContent = T_('Quit Match'); }
 }
 $('pz-cam-back').addEventListener('click', () => {
   pauseCameraPreview(false);
@@ -1341,7 +1341,7 @@ let pickFrom = null;                                       // the home's button 
 function openTeams(m, comp, o) {
   const how = (o && o.dev) || (focusEl ? 'pad' : lastPress === 'key' ? 'kb' : pickFilterHow(null, null));   // how it was asked for, for a Filter opened at the top: a controller's ring, a key, a computer's mouse or a finger (pickFilter)
   resultsSync();                                             // a results file that came while the home was not showing (src/results.js)
-  $('s-teams').classList.remove('compare');$('compare').hidden=m!=='quick';$('compare').textContent='Compare stats';$('compare').setAttribute('aria-pressed','false');
+  $('s-teams').classList.remove('compare');$('compare').hidden=m!=='quick';$('compare').textContent=T_('Compare stats');$('compare').setAttribute('aria-pressed','false');
   pickMode = m; quickPick = null; pick = { sides:[pickSide(), pickSide()], on:0, opener:0, made:null, lifter:null }; pickView = [null, null];
   pickFrom = (o && o.from) || null;
   champCounty = m === 'champ' && comp === 'county';         // Other County (LOCAL): every county on the ladder, your county first in view
@@ -1387,16 +1387,16 @@ function renderTeams() {
   const fast = quick && pickView.every(v=>v?.team&&!v.team.act);
   $('s-teams').classList.toggle('simple',quick);
   if(quick){
-    $('t-title').textContent='Choose teams';
+    $('t-title').textContent=T_('Choose teams');
     $('t-find').hidden=true;
     for(const side of [0,1]){
       const btn=pickEl(side,'sheet');
-      if(btn){btn.querySelector('.pk-gn').textContent='Change';btn.setAttribute('aria-label',side?'Change opponent':'Change your team')}
+      if(btn){btn.querySelector('.pk-gn').textContent=T_('Change');btn.setAttribute('aria-label',side?T_('Change opponent'):T_('Change your team'))}
       const card=pickEl(side,'pick');
-      if(card&&!pickView[side].team.act)card.setAttribute('aria-label','Change '+pickView[side].team.name);
+      if(card&&!pickView[side].team.act)card.setAttribute('aria-label',T_('Change {0}',sideName(pickView[side].team)));
     }
   }
-  const go = $('t-go'), label = fast?'Kick off':pickPrimary();
+  const go = $('t-go'), label = fast?T_('Kick off'):pickPrimary();
   go.textContent = label; go.hidden = !label;
   $('t-back').textContent = pair ? T_('Back to Players') : pickMode === 'career' ? T_('Back to New Player') : pickMode === 'my' && pickFrom && pickFrom.id === 'pf-team' ? T_('Back to Profile') : T_('Back to Menu');   // My Team's picker from My Profile goes back there (myDone)
   navOnly = FL.open && FL.only != null ? FL.only : null;     // 2 Players: each seat drives its own side (pickNav); the open Filter, its side's seat
@@ -1887,7 +1887,7 @@ function pickClick(e) {
   }
 }
 for (const s of [0, 1]) $('t-side' + s).addEventListener('click', pickClick);
-$('compare').addEventListener('click',()=>{const show=$('s-teams').classList.toggle('compare');$('compare').textContent=show?'Hide stats':'Compare stats';$('compare').setAttribute('aria-pressed',String(show));pickFit()});
+$('compare').addEventListener('click',()=>{const show=$('s-teams').classList.toggle('compare');$('compare').textContent=show?T_('Hide stats'):T_('Compare stats');$('compare').setAttribute('aria-pressed',String(show));pickFit()});
 $('t-go').addEventListener('click', () => { ac(); pickGo(); });
 $('t-find').addEventListener('click', e => { if (pickFilter(pick.on, '', { dev:pickFilterHow(e, $('t-find')), from:'find' })) flTapGuard(e); });   // the search icon: the Filter for the side being set
 $('t-back').addEventListener('click', () => {

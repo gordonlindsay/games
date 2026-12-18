@@ -166,7 +166,7 @@
         <div class="set set-lang"><span class="lbl" id="set-lang-l" data-note="the rugby union the player plays under">Union</span><button class="btn" id="b-lang" aria-haspopup="dialog" aria-labelledby="set-lang-l lang-now"><span id="lang-shirt" aria-hidden="true"></span><span id="lang-now" translate="no">England</span></button></div>
         <button class="btn" id="b-grown" hidden>Grown-Ups</button>
         <div class="set set-half"><span class="lbl">Half Length</span><div class="seg" data-key="half"><button>2 Min</button><button>4 Min</button><button>6 Min</button></div></div>
-        <div class="set set-cam" id="set-cam"><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button>Side</button></div></div>
+        <div class="set set-cam" id="set-cam"><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button data-note="camera: the touchline view">Side</button></div></div>
         <p class="ver" id="ver">Version 1.11</p>
       </div>
     </div>
@@ -534,7 +534,7 @@
       </div>
       <div id="br-exchange" aria-live="polite" aria-atomic="true">
         <p class="eyebrow">Reporter</p><h4 id="br-question"></h4>
-        <p class="eyebrow">Player</p><p id="br-reply"></p>
+        <p class="eyebrow" data-note="the one answering in a match interview">Player</p><p id="br-reply"></p>
       </div>
     </div>
   </section>
@@ -555,20 +555,20 @@
       <div class="md-field md-weather">
         <span id="md-weather-label">Conditions</span>
         <div class="seg" id="md-weather" role="group" aria-labelledby="md-weather-label">
-          <button id="md-auto">Auto</button><button id="md-day">Day</button><button id="md-rain">Rain</button><button id="md-night">Floodlights</button>
+          <button id="md-auto" data-note="conditions chosen by the game">Auto</button><button id="md-day" data-note="conditions: a match in daylight">Day</button><button id="md-rain">Rain</button><button id="md-night">Floodlights</button>
         </div>
       </div>
       <div class="md-field">
-        <span id="md-ground-label">Ground</span>
+        <span id="md-ground-label" data-note="where the match is played, its stands and crowd">Ground</span>
         <div class="seg" id="md-ground" role="group" aria-labelledby="md-ground-label">
-          <button id="md-g-auto">Auto</button><button id="md-g-club">Club</button><button id="md-g-county">County</button>
-          <button id="md-g-international" aria-label="International test">Test</button>
+          <button id="md-g-auto" data-note="ground chosen by the fixture">Auto</button><button id="md-g-club" data-note="ground: a club ground">Club</button><button id="md-g-county">County</button>
+          <button id="md-g-international" aria-label="International test" data-note="ground: an international test match">Test</button>
         </div>
       </div>
       <div class="md-field md-camera">
         <span id="md-cam-label">Camera</span>
         <div class="seg" id="md-cam" role="group" aria-labelledby="md-cam-label">
-          <button id="md-view0">Top</button><button id="md-view1">Low</button><button id="md-view3">Mid</button><button id="md-view4">High</button><button id="md-view5" aria-label="Side, touchline view">Side</button>
+          <button id="md-view0">Top</button><button id="md-view1">Low</button><button id="md-view3">Mid</button><button id="md-view4">High</button><button id="md-view5" aria-label="Side, touchline view" data-note="camera: the touchline view">Side</button>
         </div>
       </div>
     </div>
@@ -590,7 +590,7 @@
     <div id="pz-hints">
       <div class="set"><span class="lbl" id="pz-hl0">Hints</span><div class="seg" id="pz-h0"><button>On</button><button>Off</button></div></div>
       <div class="set" id="pz-hrow1" hidden><span class="lbl">Player 2 Hints</span><div class="seg" id="pz-h1"><button>On</button><button>Off</button></div></div>
-      <div class="set" id="pz-cam" hidden><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button>Side</button></div></div>
+      <div class="set" id="pz-cam" hidden><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button data-note="camera: the touchline view">Side</button></div></div>
     </div>
     <p class="pz-cam-note" id="pz-cam-note" hidden>The Camera Changes After This Close-Up</p>
     <button class="btn warn" id="pz-quit">Quit Match</button>

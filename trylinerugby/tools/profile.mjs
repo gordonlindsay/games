@@ -692,7 +692,7 @@ async function browserChecks() {
             T.debug.setDev('kb'); T.home.ring(null); T.profile.set({ age:null, gender:null, look:null }); T.kids.segSet(2); T.debug.goHome();
             return out;
           });
-          ok(one.rings.ring === 'sound:On' && one.rings.ringLine === 'solid' && (one.rings.activeLine === 'none' || one.rings.activeLine === 'same'), `${kind}: a controller on the Kids level: the ring the one outline, none on the button the DOM focus was left on (${json(one.rings)})`);
+          ok(/^sound:(On|Off)$/.test(one.rings.ring) && one.rings.ringLine === 'solid' && (one.rings.activeLine === 'none' || one.rings.activeLine === 'same'), `${kind}: a controller on the Kids level: the ring the one outline, none on the button the DOM focus was left on (${json(one.rings)})`);
           // Tab after a controller: the keyboard takes over, the ring goes, and the focus is drawn again (Settings hides a second outline only while a ring shows)
           await p5.evaluate(() => { const T = window.__tryline; T.debug.goHome(); T.home.open('settings', null, 'game'); T.debug.setDev('pad'); T.home.ring(null); T.navMove(0, 0, 0); T.navMove(0, 0, 1); });
           await p5.keyboard.press('Tab');

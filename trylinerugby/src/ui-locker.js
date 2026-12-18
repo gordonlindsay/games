@@ -132,8 +132,8 @@ function lockerCard(kind) {
   if (!medals.length && !awards.length && !M.pressNotice) { show(false); el.innerHTML = ''; return; }
   el.innerHTML = (M.two ? '<p class="lk-who"><i class="stag s0" aria-hidden="true">1</i>' + T_('Player 1') + '</p>' : '') + medals.map(m => `<p class="lk-won" aria-label="${T_(m.feat.name)}, ${T_(LOCKER_MEDALS[m.tier - 1])}${m.item ? ', ' + lockerItemName(m.item) : ''}">${lockerDisc(m.tier)}<b>${T_(m.feat.name)}</b>${m.item ? `<span class="lk-got">${lockerSwatch(m.item.kind, m.item)}${lockerItemName(m.item)}</span>` : ''}</p>`).join('')
     + (legends.length ? `<p class="lk-won lk-newleg"><b>${T_('New Legends')}</b>${legends.map(t => `<span class="lk-got">${jersey(t)}${esc(legendName(t))}</span>`).join('')}</p>` : '');
-  if(awards.length) el.innerHTML='<p class="lk-won award-flash"><b>'+T_('Unlocked')+' · '+awards[0].name+(awards.length>1?' +'+(awards.length-1):'')+'</b></p>'+el.innerHTML;
-  if(M.pressNotice) el.innerHTML+='<p class="lk-won"><b>'+M.pressNotice+' · '+T_('Scrapbook')+'</b></p>';
+  if(awards.length) el.innerHTML='<p class="lk-won award-flash"><b>'+T_('Unlocked · {0}',T_(awards[0].name))+(awards.length>1?' +'+(awards.length-1):'')+'</b></p>'+el.innerHTML;
+  if(M.pressNotice) el.innerHTML+='<p class="lk-won"><b>'+T_('{0} · Scrapbook',T_(M.pressNotice))+'</b></p>';
   show(true);
   lockerMarkSeen(medals.map(m => m.feat.id));
 }

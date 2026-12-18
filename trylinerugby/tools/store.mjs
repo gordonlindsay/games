@@ -536,9 +536,10 @@ for (const where of ['the app', 'the free web']) {
   ok(X.teamPool() === 'fra' && X.poolTier('fra') === 1 && $('t-eyebrow').textContent === 'Championship' && PK.where(PK.view(0).group) === 'National' && PK.view(0).group.name === 'France' && !$('t-go').hidden && $('t-go').textContent === 'Play as Toulouse', 'and France\'s league (National · France) has Play as Toulouse');
   D.openTeams('champ', 'eng');
   ok($('t-go').textContent === 'Play as Bath' && PK.view(0).team.id === 'BTH', 'Toulouse is offered only on its own list: England opens on its first side');
+  C.UNION.on = false;                                  // the Super Fan's club abroad, as before unions: a career starting at home is tools/career.mjs 15b
   C.set(null); C.newOpen(); C.clubOpen();
   ok(C.draft().club.id === 'TLS' && C.draft().league === 'fra' && PK.view(0).group.key === 'fra' && PK.view(0).group.teams[0].id === 'TLS' && PK.view(0).team.id === 'TLS', 'Career\'s new player starts at Toulouse, and its club screen opens on France\'s Top 14 with Toulouse first');
-  D.goHome();
+  D.goHome(); C.UNION.on = true;
   ok(S.first([X.CLUBS[0], X.FRANCE[1], X.FRANCE[0]]).map(t => t.id).join() === 'TLS,FAR,BOR', 'storeFirst moves the club to the front and keeps the rest in order');
   ok(S.first([{ ...X.FRANCE[0], custom:true }, X.CLUBS[0]])[0].custom, 'a team made by the player is never taken for the club');
   S.setBought([]);
@@ -548,7 +549,7 @@ for (const where of ['the app', 'the free web']) {
   // careerClubs: the Super Fan's club first on the new player screen
   S.setBought(['tryline.fan.guildford']);
   const careerSrc = read('src/ui-career.js');
-  ok(menus.includes("if (pickMode === 'career') return pickLadder(cat, { clubs:true, mine:'teams', fav:true, fits:t => !isNation(t) && !t.legend }).map(g => ({ ...g, teams:storeFirst(g.teams) }));") && /careerDraft = \{ club:myClubTeam\(\), league:pool/.test(careerSrc) && /const myClubTeam = \(\) => myClubFind\(settings\.myClub\) \|\| storeHomeTeam\(\) \|\| \(settings\.myClubLegacy \? DEFAULT_TEAM : null\);/.test(menus), 'Career\'s club groups put the Super Fan\'s club first, and a new player starts with My Team\'s club (the Super Fan\'s until one is picked)');
+  ok(menus.includes("if (pickMode === 'career') return pickLadder(cat, { clubs:true, mine:'teams', fav:true, fits:t => !isNation(t) && !t.legend && careerHomeFits(t) }).map(g => ({ ...g, teams:storeFirst(g.teams) }));") && /const mine = myClubTeam\(\);\n  careerDraft = \{ club:careerHomeFits\(mine\) \? mine : null, league:pool/.test(careerSrc) && /const myClubTeam = \(\) => myClubFind\(settings\.myClub\) \|\| storeHomeTeam\(\) \|\| \(settings\.myClubLegacy \? DEFAULT_TEAM : null\);/.test(menus), 'Career\'s club groups put the Super Fan\'s club first, and a new player starts with My Team\'s club (the Super Fan\'s until one is picked), each where the union lets a career start (careerHomeFits)');
   ok(menus.includes("teams:storeFirst(teams) }"), 'and so does Championship\'s team screen');
   S.setBought([]); D.goHome();
   ok($('st-fan').hidden && !$('s-home').classList.contains('fan'), 'no Super Fan: no badge, the plain box');

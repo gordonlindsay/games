@@ -8,7 +8,7 @@ const read = name => readFileSync(new URL('../src/' + name,import.meta.url), 'ut
 const data = read('data.js');
 const x = vm.createContext({CUT_IN:0.22, hyp:Math.hypot, isHuman:()=>false, traitBand:()=>1,
   clamp:(n,a,b)=>Math.max(a,Math.min(b,n)), BED:null, career:null, cup:null, champ:null});
-vm.runInContext(data.slice(data.indexOf('const KICK ='),data.indexOf('const HALF_SECONDS'))+
+vm.runInContext(read('lang.js') + data.slice(data.indexOf('const KICK ='),data.indexOf('const HALF_SECONDS'))+   // lang.js: T_ and K_, in English
   read('goal-kicks.js') + read('grounds.js') + read('booth-scores.js') +
   '\nthis.ground=DAY_GROUNDS.club;', x);
 let d, m, checks=0;

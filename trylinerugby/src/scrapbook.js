@@ -91,7 +91,7 @@ function pressLayout(r,english=false){
   const local=r.local;
   const writing=local&&!english?local:r;
   const lang=local&&!english?local.lang:'en';
-  const sw=local?'<button class="press-lang" aria-label="Switch article language">'+(english?pressLanguages[local.lang]:'English')+'</button>':'';
+  const sw=local?'<button class="press-lang" aria-label="'+esc(T_('Switch article language'))+'">'+(english?pressLanguages[local.lang]:'English')+'</button>':'';
   const p=r.photo;
   const caption=p?esc(p.name||p.team)+' · '+esc(p.team)+' · #'+p.n:'';
   const title=esc(writing.title),body=esc(writing.copy),score=esc(r.score),stats=esc(r.stats);
@@ -114,14 +114,29 @@ function pressLayout(r,english=false){
   return '<article class="club-post" lang="'+lang+'"><div class="account"><i>T</i><div><b>Touchline Desk <span>✓</span></b><small>'+esc(p?.team||'Rugby')+' · '+date+'</small></div>'+sw+'</div>'+
     '<div class="postbody"><div><h3>'+title+'</h3><p>'+body+'</p><b>'+score+'</b></div>'+photo+'</div></article>';
 }
+/* A cutting's tag, mark and byline are kept in English in the save, as every save is (src/lang.js), and the scrapbook's index shows them in
+   the language: each part between the dots is looked up, a count of matches counted, and a club's name left as it is. The articles
+   themselves are the paper's, in the language of the side they cover (src/press-local.js), so they are not looked up. */
+const PRESS_WORDS={Debut:K_('Debut##milestone'),'First cap':K_('First cap##milestone'),'First try':K_('First try##milestone'),'Hat-trick':K_('Hat-trick##milestone'),
+  'Player of the match':K_('Player of the match'),'Star player':K_('Star player'),'County cup':K_('County cup'),International:K_('International'),
+  Win:K_('Win##result'),Draw:K_('Draw##result'),Defeat:K_('Defeat##result'),
+  Captaincy:K_('Captaincy'),Silverware:K_('Silverware'),'Squad call-up':K_('Squad call-up'),Transfer:K_('Transfer##milestone')};
+const pressWords=s=>String(s||'').split(' · ').map(x=>{
+  const games=/^(\d+) matches$/.exec(x);
+  return games?TN_(+games[1],'{0} match##milestone','{0} matches##milestone'):Object.hasOwn(PRESS_WORDS,x)?T_(PRESS_WORDS[x]):x;
+}).join(' · ');
+const pressDate=byline=>byline.split(' · ').slice(0,2).map(x=>{
+  const m=/^(Year|Match) (\d+)$/.exec(x);
+  return !m?x:m[1]==='Year'?T_('Year {0}',m[2]):T_('Match {0}',m[2]);
+}).join(' · ');
 function scrapbook(cr,root,chosen='',saved=false,english=false){
   const a=cr.path,all=collectPress(a),items=saved?a.book:all;
   const r=items.find(v=>v.id===chosen)||items[0];
   const kept=v=>a.book.some(x=>x.id===v.id);
-  const tabs='<div class="book-filter"><button aria-pressed="'+!saved+'">All stories</button><button aria-pressed="'+saved+'">Kept · '+a.book.length+'</button></div>';
-  const rail=items.map((v,i)=>'<button data-clip="'+i+'" aria-pressed="'+(v===r)+'"><small>'+esc(v.byline.split(' · ').slice(0,2).join(' · '))+'</small><b>'+esc(v.tag||outlets[v.type])+'</b></button>').join('');
-  const story=r?pressLayout(r,english):'<div class="book-empty">'+(saved?'Keep a story to find it here.':'Your first match report will appear here.')+' Milestones stay for your whole career.</div>';
-  root.innerHTML='<div class="book"><aside>'+tabs+'<div class="book-rail">'+rail+'</div></aside><div>'+story+(r?'<footer>'+(r.mark?'<span>★ '+esc(r.mark)+'</span>':'<button id="keep-story">'+(kept(r)?'Remove bookmark':'Keep this story')+'</button>')+'</footer>':'')+'</div></div>';
+  const tabs='<div class="book-filter"><button aria-pressed="'+!saved+'">'+esc(T_('All stories'))+'</button><button aria-pressed="'+saved+'">'+esc(T_('Kept · {0}##stories kept in the scrapbook',a.book.length))+'</button></div>';
+  const rail=items.map((v,i)=>'<button data-clip="'+i+'" aria-pressed="'+(v===r)+'"><small>'+esc(pressDate(v.byline))+'</small><b>'+esc(v.tag?pressWords(v.tag):outlets[v.type])+'</b></button>').join('');
+  const story=r?pressLayout(r,english):'<div class="book-empty">'+esc(saved?T_('Keep a story to find it here. Milestones stay for your whole career.'):T_('Your first match report will appear here. Milestones stay for your whole career.'))+'</div>';
+  root.innerHTML='<div class="book"><aside>'+tabs+'<div class="book-rail">'+rail+'</div></aside><div>'+story+(r?'<footer>'+(r.mark?'<span>★ '+esc(pressWords(r.mark))+'</span>':'<button id="keep-story">'+esc(kept(r)?T_('Remove bookmark'):T_('Keep this story'))+'</button>')+'</footer>':'')+'</div></div>';
   if(r)drawPressPortrait(root,r);
   const bind=(sel,fn)=>[...root.querySelectorAll(sel)].forEach((el,i)=>el.onclick=()=>fn(i));
   const redraw=(id,filter,focus,translate=false)=>{

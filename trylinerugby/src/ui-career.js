@@ -123,7 +123,7 @@ function renderCareerNew() {
   [...$('cn-mode').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === d.proMode)));
   if (d.numsFor !== d.pos) {
     d.numsFor = d.pos;
-    $('cn-num').innerHTML = CAREER_POS[d.pos].map(n => `<button data-n="${n}"><small>${n}</small> ${SEVEN[n][0]}</button>`).join('');
+    $('cn-num').innerHTML = CAREER_POS[d.pos].map(n => `<button data-n="${n}"><small>${n}</small> ${esc(T_(SEVEN[n][0]))}</button>`).join('');
     for (const b of $('cn-num').querySelectorAll('[data-n]')) b.addEventListener('click', () => { careerDraft.num = +b.dataset.n; renderCareerNew(); });
   }
   for (const b of $('cn-num').querySelectorAll('[data-n]')) b.setAttribute('aria-pressed', String(+b.dataset.n === d.num));
@@ -268,7 +268,7 @@ function renderCareer() {
   $('cr-eyebrow').textContent = careerEyebrow(cr);
   $('cr-title').textContent = cup ? T_('Year {0}', cr.year) : T_('Round {0} of 5', cr.season.round + 1);
   $('cr-line').textContent = cup ? careerCupLine(cr) : careerLine(cr); $('cr-line').hidden = !$('cr-line').textContent;
-  const gain = careerLast?.reply || (careerLast ? careerGainText(careerLast.gains) : '');
+  const gain = careerLast?.reply ? T_(careerLast.reply) : careerLast ? careerGainText(careerLast.gains) : '';   // a dilemma's reply, kept in English (src/career-path.js)
   $('cr-gain').textContent = gain; $('cr-gain').hidden = !gain;
   $('cr-next').innerHTML = careerFixtureHtml(f);
   const can = careerCanTrain(cr) && careerDrills(cr).length > 0;
@@ -413,16 +413,16 @@ Object.assign(DEFAULT_FOCUS, { 's-career-draw':() => $('cd-back'), 's-career-new
 
 function sevenBrief(cr){
   const a=cr.path,n=cr.num;
-  return '<div class="seven-brief"><span class="lbl" data-fit>'+esc(sevenAssessment(cr)?'National trial today':a.trial?(a.review?'Trial complete':'One-match trial'):a.captain&&careerWhere(cr)==='league'?'Club captain':sevenStatus(cr))+
-    ' · '+sevenHits(a)+'/5 form</span><b>'+esc(SEVEN[n][2])+'</b></div>';
+  return '<div class="seven-brief"><span class="lbl" data-fit>'+esc(sevenAssessment(cr)?T_('National trial today'):a.trial?(a.review?T_('Trial complete'):T_('One-match trial')):a.captain&&careerWhere(cr)==='league'?T_('Club captain'):sevenStatus(cr))+
+    ' · '+esc(T_('{0}/5 form',sevenHits(a)))+'</span><b>'+esc(T_(SEVEN[n][2]))+'</b></div>';
 }
 function sevenOpen(journal=false,pick=0){
   const cr=career;if(!cr||!careerAhead(cr))return;
   if(!cr.path){sevenMigrate(cr);save();}
   const a=cr.path,box=$('seven-detail'),list=$('seven-list'),n=pick||cr.num,t=cr.totals;
-  careerResetArmed=false;$('cr-reset').textContent='Start Fresh';
+  careerResetArmed=false;$('cr-reset').textContent=T_('Start Fresh');
   $('cr-reset').hidden=Number(journal)!==1;
-  $('seven-head').textContent=(cr.name||cr.club.name)+' · '+SEVEN[cr.num][0]+' · Year '+cr.year;
+  $('seven-head').textContent=(cr.name||cr.club.name)+' · '+T_(SEVEN[cr.num][0])+' · '+T_('Year {0}',cr.year);
   [...$('seven-tabs').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===Number(journal))));
   const split=list.closest?.('.seven-split');
   split?.classList.toggle('awards-open',journal===2||journal===3);
@@ -434,24 +434,27 @@ function sevenOpen(journal=false,pick=0){
     awardPanel(list);box.innerHTML='';careerShow('s-seven');return;
   }
   if(journal){
-    list.innerHTML='<div class="seven-log">'+(a.log.length?a.log.slice().reverse().map(v=>'<p>'+esc(v)+'</p>').join(''):'<p>Your first match and decisions will appear here.</p>')+'</div>';
-    box.innerHTML='<p class="eyebrow">'+sevenStatus(cr)+'</p><h3>'+t.matches+(t.matches===1?' match · ':' matches · ')+a.caps+(a.caps===1?' cap':' caps')+'</h3>'+
-      '<p>'+t.tries+' tries · '+t.tackles+' tackles · '+t.goals+' goals</p>'+
-      '<p>'+(a.form.length?sevenHits(a)+' targets met in '+a.form.length+' recent games. ':'No appearances yet. ')+(a.captain?'Club captain. ':'')+(a.route==='camp'?'Regional camp. ':a.route==='club'?'Club pathway. ':'')+'</p>'+
-      '<p>Earn a call-up at 80 overall or pass a trial in the final league round from match 10. You need 68 overall, that match’s target and '+(a.route==='camp'?'3':'4')+' targets met in the last 5. Regional camp lowers this to 3. A tour needs 5 caps and 88 overall.</p>'+
+    list.innerHTML='<div class="seven-log">'+(a.log.length?a.log.slice().reverse().map(v=>'<p>'+esc(sevenLogText(v))+'</p>').join(''):'<p>'+esc(T_('Your first match and decisions will appear here.'))+'</p>')+'</div>';
+    const said=[a.form.length?T_('{0} targets met in {1} recent games.',sevenHits(a),a.form.length):T_('No appearances yet.'),a.captain&&T_('Club captain.'),
+      a.route==='camp'?T_('Regional camp.'):a.route==='club'&&T_('Club pathway.')].filter(Boolean);   // each sentence and its space, as it always was
+    box.innerHTML='<p class="eyebrow">'+esc(sevenStatus(cr))+'</p><h3>'+esc(TN_(t.matches,'{0} match','{0} matches'))+' · '+esc(TN_(a.caps,'{0} cap','{0} caps'))+'</h3>'+
+      '<p>'+esc(T_('{0} tries · {1} tackles · {2} goals',t.tries,t.tackles,t.goals))+'</p>'+
+      '<p>'+esc(said.map(v=>v+' ').join(''))+'</p>'+
+      '<p>'+esc(T_('Earn a call-up at 80 overall or pass a trial in the final league round from match 10. You need 68 overall, that match’s target and {0} targets met in the last 5. Regional camp lowers this to 3. A tour needs 5 caps and 88 overall.',a.route==='camp'?'3':'4'))+'</p>'+
       '<div class="cr-traits">'+careerTraitChips(cr)+'</div>';
   }else{
     const button=(id,v)=>'<button class="btn" id="'+id+'">'+esc(v)+'</button>';
-    list.innerHTML='<div class="seven-roles">'+SEVEN.slice(1).map(([name],i)=>'<button class="btn" data-shirt="'+(i+1)+'" aria-pressed="'+(i+1===n)+'">'+(i+1)+' · '+name+(cr.num===i+1?' ✓':'')+'</button>').join('')+'</div>';
+    list.innerHTML='<div class="seven-roles">'+SEVEN.slice(1).map(([name],i)=>'<button class="btn" data-shirt="'+(i+1)+'" aria-pressed="'+(i+1===n)+'">'+(i+1)+' · '+esc(T_(name))+(cr.num===i+1?' ✓':'')+'</button>').join('')+'</div>';
     for(const el of list.querySelectorAll('[data-shirt]'))el.addEventListener('click',()=>sevenOpen(false,+el.dataset.shirt));
     const r=SEVEN[n], games=a.games[n-1];
-    box.innerHTML='<p class="eyebrow">'+(n===cr.num?'Current position':n===a.second?'Secondary position':'Position')+' · '+games+' played</p><h3>'+r[0]+'</h3>'+
-      '<p>'+r[2]+'. Meeting your target earns up to +2 '+r[3]+'.</p>'+
-      (a.last?'<p class="seven-last">'+esc(a.last)+'</p>':'')+
-      (a.trial?'<p>'+SEVEN[a.trial][0]+' to '+SEVEN[cr.num][0]+'</p>'+
-        (a.review?button('seven-keep','Keep '+SEVEN[cr.num][0]):'')+button('seven-return',a.review?'Return to '+SEVEN[a.trial][0]:'Cancel trial'):
-      n===cr.num?'<p>Pick a different shirt to try it for a match or switch permanently. You keep all your skills.</p>':
-      button('seven-test','Try for one match')+button('seven-switch','Switch position'));
+    const skill=(careerSkills().find(([k])=>k===r[3])||[r[3],r[3]])[1];   // the skill's own name, in lower case: power
+    box.innerHTML='<p class="eyebrow">'+esc(n===cr.num?T_('Current position'):n===a.second?T_('Secondary position'):T_('Position##playing position'))+' · '+esc(T_('{0} played##matches in a position',games))+'</p><h3>'+esc(T_(r[0]))+'</h3>'+
+      '<p>'+esc(T_('{0}. Meeting your target earns up to +2 {1}.##a position’s target, then a skill in lower case',T_(r[2]),T_(skill).toLowerCase()))+'</p>'+
+      (a.last?'<p class="seven-last">'+esc(sevenLastText(a.last))+'</p>':'')+
+      (a.trial?'<p>'+esc(T_('{0} to {1}##from one position to another',T_(SEVEN[a.trial][0]),T_(SEVEN[cr.num][0])))+'</p>'+
+        (a.review?button('seven-keep',T_('Keep {0}##a position',T_(SEVEN[cr.num][0]))):'')+button('seven-return',a.review?T_('Return to {0}##a position',T_(SEVEN[a.trial][0])):T_('Cancel trial')):
+      n===cr.num?'<p>'+esc(T_('Pick a different shirt to try it for a match or switch permanently. You keep all your skills.'))+'</p>':
+      button('seven-test',T_('Try for one match'))+button('seven-switch',T_('Switch position')));
     function bind(id,fn){
       const el=$(id);if(el)el.addEventListener('click',()=>{fn();careerOpen();});
     }

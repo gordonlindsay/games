@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const sections=['contact','calls','duels','maul','set-pieces','booth-play'];
+const sections=['lang','contact','calls','duels','maul','set-pieces','booth-play'];   // lang: T_ and K_, in English
 const code=sections.map(f=>fs.readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8')).join('\n');
 let checks=0;
 const equal=(actual,expected,label)=>{assert.deepEqual(actual,expected,label); checks++};
