@@ -29,7 +29,8 @@
   line-break:strict;   /* a line never starts with ー or a small kana (スカイブル / ー) */
 }
 @media (orientation:landscape) and (max-width:759px){ :root:not(:lang(en)) .cr-nations .tname{white-space:nowrap} }
-:root:not(:lang(en)):not(:lang(ja)) .cs-side,:root:not(:lang(en)):not(:lang(ja)) .cup-last .res>span:not(.sc){white-space:nowrap;--fit-floor:.55}   /* a cup result's sides, Nouvelle-Zélande, on one line: the hub keeps its height */   /* the call-up grid's four columns: a country's longer name (Nouvelle-Zélande) on one line, made smaller to fit (src/lang.js), so the grid keeps its height */
+:root:not(:lang(en)):not(:lang(ja)) .cs-side,:root:not(:lang(en)) .cup-last .res>span:not(.sc){white-space:nowrap;--fit-floor:.55}   /* a cup result's sides, Nouvelle-Zélande or イングランド, on one line: the hub keeps its height (Japanese too: it broke イングラン / ド and scrolled the hub at 667x375) */   /* the call-up grid's four columns: a country's longer name (Nouvelle-Zélande) on one line, made smaller to fit (src/lang.js), so the grid keeps its height */
+:root:lang(ja) .cup-last .res{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}   /* and each side has half the row, so ニュージーランド does not squeeze イングランド past its box */
 :root:lang(ja) :not([translate="no"]):not([translate="no"] *){text-transform:none!important;letter-spacing:normal!important}   /* nor the Latin letters' spacing: kana and kanji are set solid. The TryLine wordmark (translate="no") keeps its own */   /* Japanese has no capitals: 22m and 70m stay as written, never 22M */
 :root:lang(ja) .act span,:root:lang(ja) .lk-nat,:root:lang(ja) .lk-name,:root:lang(ja) .lk-iname,:root:lang(ja) .lk-why,:root:lang(ja) .pk-gn,:root:lang(ja) .title{word-break:keep-all;overflow-wrap:normal}   /* a name or a button's word is never broken mid-word (ダッ / シュ); too long, it is made smaller (src/lang.js) */
 [hidden]{display:none!important}

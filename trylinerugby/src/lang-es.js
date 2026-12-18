@@ -123,7 +123,7 @@ LANG_WORDS.es = {
   "Scrum {0}##a side code":"Scrum {0}",
   "Lineout {0}##a side code":"Lineout {0}",
   "Intercepted":"¡Cortado!",
-  "Turnover":"Recuperación",
+  "Turnover":"¡Robo!",
   "Picked Up":"La levantó",
   // passing.js
   "Charged Down":"Bloqueada",
@@ -483,7 +483,7 @@ LANG_WORDS.es = {
   "Metres Made":"Metros ganados",
   "Made / attempted. Metres Made is ground gained with the ball.":"Logrados / intentos. Metros ganados: avance con la pelota.",
   "Half Time":"Entretiempo",
-  "Full Time":"Fin del partido",
+  "Full Time":"Finalizado",
   "Tries {0} – {1}":"Tries {0} – {1}",
   "Second Half":"Segundo tiempo",
   "Rematch":"Revancha",

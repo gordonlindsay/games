@@ -123,7 +123,7 @@ LANG_WORDS.it = {
   "Scrum {0}##a side code":"Mischia {0}",
   "Lineout {0}##a side code":"Touche {0}",
   "Intercepted":"Intercetto!",
-  "Turnover":"Palla rubata!",
+  "Turnover":"Rubata!",
   "Picked Up":"Raccolta",
   // passing.js
   "Charged Down":"Calcio stoppato",
@@ -483,7 +483,7 @@ LANG_WORDS.it = {
   "Metres Made":"Metri guadagnati",
   "Made / attempted. Metres Made is ground gained with the ball.":"Riusciti / tentati. Metri: guadagnati palla in mano.",
   "Half Time":"Intervallo",
-  "Full Time":"Fine partita",
+  "Full Time":"Finale",
   "Tries {0} – {1}":"Mete {0}-{1}",
   "Second Half":"Secondo tempo",
   "Rematch":"Rivincita",
