@@ -208,6 +208,7 @@ function lockerMatch() {
   M.lockerDone = true;
   lockerFrom();
   const me = lockerSide(), op = 1 - me, S = M.stats, k = M.lk || { drops:[0, 0], hits:[0, 0], ht:null };
+  matchBests(me,k);
   const won = M.score[me] > M.score[op];
   const done = {
     hat: M.tries[me] >= 3,

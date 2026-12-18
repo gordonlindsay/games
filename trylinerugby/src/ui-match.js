@@ -18,6 +18,7 @@ function showScreen(id) {
 function clearBanner() { clearTimeout(bannerTimer); const el = document.getElementById('banner'); if (el) el.innerHTML = ''; }
 function say(text, size, team, grade, low, who) {   // who: the named man's name under the word (Name Your Squad, src/names.js), or nothing
   if (!M || M.demo || M.headless) return;
+  if (text === 'Line Break' || grade === 'Line Break') matchdayEvent('break');
   sayNote(text, size, team);                                // On Fire waits for this one if it was lit in this step (src/calls.js)
   const el = $('banner');
   const k = team != null ? bannerInk(text, team) : 'var(--flood)';   // Intercepted and Turnover lightened where the side's colour would not show on the plate (src/calls.js)
@@ -37,6 +38,7 @@ function say(text, size, team, grade, low, who) {   // who: the named man's name
 }
 
 function startDemo() {   // a men's match: every side but the women's-only nations (Canada and the USA), in the order the demo always drew from
+  matchdayEnd();
   soundQuiet();                                            // every way out of a match or a drill comes through here
   const men = natList('men'), all = ALL_TEAMS.filter(t => !isNation(t) || men.includes(t)), a = Math.floor(rnd()*all.length); let b = Math.floor(rnd()*(all.length-1)); if (b >= a) b++;
   newMatch(all[a], all[b], { halfLen:1e9, diff:1, auto:true, demo:true });
@@ -64,7 +66,7 @@ function startMatch(u, c, isChamp, o) {
   const ease = !pair && settings.diff === 1 && settings.played < EARLY.games;   // counted as the match starts, so quitting does not play the kinder game again
   if (!pair) { settings.played = Math.min(99, settings.played + 1); save(); }
   u = realSide(teamOf(u)); c = realSide(teamOf(c));          // this week's Form (src/results.js): a copy of a boosted side for this match only, the side itself otherwise
-  newMatch(u, c, { halfLen:HALF_SECONDS[settings.half], diff:settings.diff, champ:isChamp, cup:o && o.cup, cupKO:o && o.cupKO, duels:'live', early:ease, international:!pair && settings.diff === 2 && settings.international, arcade:true, kids:!pair && kidsLevel() && !(o && o.easy), kidsR:settings.kidsR,   // the switch is gone: a match you play always has duels; Kids is one player's, at the child's own rating
+  newMatch(u, c, { adaptive:true, cpuPlan:'team', halfLen:HALF_SECONDS[settings.half], diff:settings.diff, champ:isChamp, cup:o && o.cup, cupKO:o && o.cupKO, duels:'live', early:ease, international:!pair && settings.diff === 2 && settings.international, arcade:true, kids:!pair && kidsLevel() && !(o && o.easy), kidsR:settings.kidsR,   // the switch is gone: a match you play always has duels; Kids is one player's, at the child's own rating
     humans:pair ? [true, true] : null, levels:pair ? (o.levels || [settings.diff, settings.diff]) : null });
   M.you = !pair && typeof profileYou === 'function' ? profileYou() : null;   // your profile's look on one man of your side, the fly-half (src/profile.js): drawing only, made after the match so nothing in it moves
   if (!pair && (M.champ || M.cup) && settings.last !== 'champ') { settings.last = 'champ'; save(); }   // the home's Continue picks up the one played last (ui-menus.js); a career's own cup match is the career's (careerArm)
@@ -76,6 +78,7 @@ function startMatch(u, c, isChamp, o) {
   $('h-k0').style.setProperty('--k', showCol(0)); $('h-k1').style.setProperty('--k', showCol(1));
   lastHud = ''; restStick();
   lastStat = null; lastCap = false; $('h-stat').hidden = $('h-cap').hidden = true;
+  matchdayBegin();
   return true;
 }
 function exitMatch() {

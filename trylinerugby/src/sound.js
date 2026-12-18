@@ -402,7 +402,9 @@ function sfx(k, amt, synth) {                                // synth: the recip
 /* ---------- the crowd under a match ---------- */
 function bedBuild(a, into, synth) {                          // the crowd recording, looped from a random place; until it is in, two slow drifting bands of pink noise. Far under everything else
   const V = sndVoice(a, into, 'bed'), S = SOUND.bed, swell = sndAdd(V, a.createGain());
-  V.end = Infinity; V.rank = Infinity; V.swell = swell; swell.connect(V.out);
+  V.end = Infinity; V.rank = Infinity; V.swell = swell;
+  if (typeof matchdayBed === 'function') matchdayBed(V, swell);
+  else swell.connect(V.out);
   V.out.gain.setValueAtTime(0.0001, V.t); V.out.gain.linearRampToValueAtTime(S.peak, V.t + S.fadeIn);
   const take = !synth && soundTakes('bed')[0];
   if (take) {
@@ -455,7 +457,8 @@ function soundQuiet() {                                      // leaving a match:
     v.end = now + 0.15;
   }
 }
-function soundCut() {                                        // everything, at once: nothing may be left waiting in a suspended context
+function soundCut() {
+  if (typeof daySilence === 'function') daySilence();                                        // everything, at once: nothing may be left waiting in a suspended context
   soundPend.length = 0;
   for (const v of VOICES.slice()) sndKill(v);
   BED = null;

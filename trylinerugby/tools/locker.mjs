@@ -14,7 +14,7 @@
 // node tools/locker.mjs            (SEED=37 unless set; VERBOSE=1 lists every check)
 // node tools/locker.mjs --pins     prints this build's fingerprints; GAME=<d6192ad>/index.html node tools/locker.mjs --pins re-pins BASE
 process.env.SEED ??= '37';
-const { T, reseed, rndCalls, bot, kickBot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace } = await import('./harness.mjs');
+const { T, reseed, rndCalls, bot, kickBot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace, historicalOpposition } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 import fs from 'node:fs';
 import path from 'node:path';
@@ -79,6 +79,7 @@ const pins = withoutSpace(() => {
   reseed(44); T.newMatch(X.CLUBS[0], X.CLUBS[3], { halfLen:60, diff:1, headless:true, humans:[true, false], arcade:true, duels:'live' });
   { let n = 0; holdN = 0; while (!T.M.over && n < 200000) { dropper(); T.update(T.STEP); n++; } out.push(json([T.M.score, T.M.tries, T.M.stats, n])); }
   reseed(45); holdN = 0; D.startMatch(X.CLUBS[0], X.CLUBS[3], false);
+  historicalOpposition();
   { const n = playOut(dropper); out.push(json([T.M.score, T.M.tries, T.M.stats, n])); D.exitMatch(); }
   reseed(46); T.practice.start('defend'); $('pr-retry').click();
   for (let i = 0; i < 1500; i++) { bot(0); T.update(T.STEP); }
@@ -241,7 +242,7 @@ function played(seed, a, b, o = {}) {
   const again = L.match(), still = json(counts()) === json(after);
   for (const k of want) won[k]++;
   const crossed = L.FEATS.filter(f => L.tier(f.id) > t0[f.id]), card = $('br-medals').innerHTML;
-  const shown = !$('br-medals').hidden === crossed.length > 0 && crossed.every(f => card.includes(f.name)) && L.FEATS.filter(f => !crossed.includes(f)).every(f => !card.includes('<b>' + f.name + '</b>'));
+  const shown = !$('br-medals').hidden === (crossed.length > 0 || !!M.newAwards?.length || !!M.pressNotice) && (!M.newAwards?.length || card.includes(M.newAwards[0].name)) && crossed.every(f => card.includes(f.name)) && L.FEATS.filter(f => !crossed.includes(f)).every(f => !card.includes('<b>' + f.name + '</b>'));
   const r = { M, live, exact, still, again, want, diff, f, shown, kids:!!M.kids, career:!!M.career };
   if (o.career) C.set(null);
   D.exitMatch();
@@ -261,7 +262,7 @@ function played(seed, a, b, o = {}) {
   ok(runs.every(r => r.still && Array.isArray(r.again) && !r.again.length), 'full time counts once: a second call adds nothing');
   ok(Object.values(won).every(v => v > 0), 'between them the played matches did every match feat: ' + json(won));
   ok(runs.some(r => r.f.drops > 0 && r.M.lk && r.M.lk.drops[0] === r.f.drops), 'drop goals, open-play and close-up alike, counted as the score has them');
-  ok(runs.every(r => r.shown), 'the full-time card names exactly the medals each match won, and shows no row when none was');
+  ok(runs.every(r => r.shown), 'the full-time card names exactly the medals each match won, and shows no row when no medals or achievements were earned');
 }
 // a match you play in Kids, a career match and Two Player (Player 1's side) count too
 {
@@ -504,7 +505,7 @@ function champAt4(userWins) {
   L.set(keep);
   L.state().n.sharp = 1; X.renderHome(); ok($('b-locker').classList.contains('note'), 'a new medal puts a dot on the home Locker button');
   L.open(0); ok(!$('s-locker').hidden && !$('b-locker').classList.contains('note'), 'opening the Locker shows it and clears the dot');
-  ok(L.tab() === 0 && (L.setTab(2), L.tab() === 2) && (L.setTab(9), L.tab() === 3), 'the tabs: Medals, Ball, Boots, Legends');
+  ok(L.tab() === 0 && (L.setTab(2), L.tab() === 2) && (L.setTab(9), L.tab() === 4), 'the tabs: Medals, Ball, Boots, Legends, Achievements');
   L.open(0); const med = $('lk-body').innerHTML;
   ok((med.match(/class="lk-feat/g) || []).length === 12, 'twelve medal tiles');
   ok(L.FEATS.every(f => med.includes(f.name) && med.includes(f.line)) && /lk-pip t1 on/.test(med) && /1\/3/.test(med), 'each tile: the feat, its line, three pips and the count to the next');
@@ -545,8 +546,8 @@ function champAt4(userWins) {
     D.exitMatch();
   }
   fresh();
-  ok(/<div class="ts-row ts-my">[\s\S]*?<button class="btn" id="b-my">Change<\/button><\/div>\s*<button class="btn ts-row im-home" id="b-import" hidden>Add Your Team<\/button>\s*<button class="btn ts-row lk-home" id="b-locker">Locker<\/button>/.test(html) && !/my-acts/.test(html), 'the home button reads Locker, a row on Team and Settings\' Team tab under My Team\'s Change and Add Your Team (1.10: off the home\'s box, ui-menus.js)');
-  ok(/id="lk-back" data-back>Back to Team</.test(html) && /<div class="seg lk-tabs" id="lk-tabs"><button>Medals<\/button><button>Ball<\/button><button>Boots<\/button><button>Legends<\/button><\/div>/.test(html), 'Back to Team is the Back button (a pad\'s B, Android\'s Back); the tabs are Title Case');
+  ok(/<div class="ts-row ts-my">[\s\S]*?<button class="btn" id="b-my">Edit profile<\/button><\/div>\s*<button class="btn ts-row im-home" id="b-import" hidden>Add Your Team<\/button>\s*<button class="btn ts-row lk-home" id="b-locker">Locker<\/button>/.test(html) && !/my-acts/.test(html), 'the home button reads Locker, a row on Team and Settings\' Team tab under My Team\'s Change and Add Your Team (1.10: off the home\'s box, ui-menus.js)');
+  ok(/id="lk-back" data-back>Back to Team</.test(html) && /<div class="seg lk-tabs" id="lk-tabs"><button>Medals<\/button><button>Ball<\/button><button>Boots<\/button><button>Legends<\/button><button>Achievements<\/button><\/div>/.test(html), 'Back to Team is the Back button (a pad\'s B, Android\'s Back); the tabs are Title Case');
   ok(![src, css].some(s => /[\u2014\u2190-\u21ff]/.test(s)), 'no em dash and no arrow in the Locker\'s code or styles');
 }
 
@@ -648,7 +649,10 @@ function champAt4(userWins) {
   ok(L.boots(0, T.M.players[0]) === '#ec3440' && L.boots(1, T.M.players[8]) === null, "Two Player: Player 1's side");
   D.exitMatch();
   ok(/const look = lockerBall\(\);[^\n]*\n\s*ctx\.fillStyle = look \? lockerBallFill\(look, rx\*sc\) : '#f6f3ea'/.test(html) && /const boots = lockerBoots\(p\.team, p\); if \(boots\) lockerFeet\(boots, r, p\);/.test(html) && /function kitOf\(team, p = null\)[^\n]*boots:lockerBoots\(team, p\)/.test(html), "the renderer's hooks are the two calls, lockerBall() and lockerBoots(team, p)");
-  ok(/figFB\(it\.sx, it\.sy, it\.k, g\.team, \{ back:true, kit:kitOf\(g\.team, g\.kicker\)/.test(html) && /const add = \(a, man, back, extra\) => \{ if \(a\) actors\.push\(\{ a, team:man\.team, back, o:\{ kit:kitOf\(man\.team, man\), \.\.\.extra \} \}\); \};/.test(html), 'the close-ups that know the man pass him to kitOf: the goal kick its kicker, a duel its men');
+  // Both atlas and fallback take the actual player into the Locker lookup.
+  ok(html.includes('kit:kitOf(g.team, g.kicker)') && html.includes('kit:kitOf(man.team, man)') &&
+    html.includes('artPaletteOf(kitOf(p.team, p), lookOf(p))') && html.includes('artDraw(at, man, s,') &&
+    html.includes('const p = g.kicker;'), 'the kick and duel renderers keep individual kit choices with and without the atlas');
 }
 
 // 13b. the Super Fan trophy (awarded by the store: tools/store.mjs): in the Medals tab first, gold with the club's kit colours, never a

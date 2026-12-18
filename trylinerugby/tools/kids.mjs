@@ -9,7 +9,7 @@ process.env.DIFF ??= JSON.stringify({
   1: { scrumCpu:0.72, lineSigma:0.12, lineContest:0.65 },
   2: { scrumCpu:0.80, lineSigma:0.07, lineContest:0.75 },
 });
-const { T, reseed, fire, kickBot, dropBot, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace } = await import('./harness.mjs');
+const { T, reseed, fire, kickBot, dropBot, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace, historicalOpposition } = await import('./harness.mjs');
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 const K = T.kids, D = T.debug, X = T.teams, C = T.contact, KK = T.kick, STEP = T.STEP, inp = T.input;
@@ -762,6 +762,7 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
     const half = (m, each) => { let n = 0, at = null; while (m.phase !== 'break' && !m.over && n < 90000) { if (each) each(); T.update(STEP); n++; if (m.hooter && at == null) at = shown(); } return [n, at]; };
     for (const [seg, h] of [[1, 0], [2, 0], [3, 0], [2, 1], [2, 2]]) {
       K.segSet(seg); s.half = h; reseed(900 + 10*seg + h); D.startMatch(X.CLUBS[0], X.CLUBS[1], false);
+      historicalOpposition();
       const m = M(), [n, at] = half(m, () => bot(0));
       out.push(JSON.stringify([m.halfLen, m.score, m.tries, m.stats, n, at])); quiet(); D.exitMatch();
     }
@@ -836,7 +837,7 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
   { const m = M(), at = (half, clock) => { m.half = half; m.clock = clock; return shown(); };
     const got = [at(1, 0), at(1, 60), at(1, 120), at(2, 120)]; A.startGolden(); m.clock = 60; got.push(shown());
     ok(got.join() === '00:00,20:00,40:00,80:00,90:00', `Normal keeps the match clock (${got.join(', ')})`); D.exitMatch(); }
-  ok(/<p class="eyebrow">Paused<\/p>\s*<h3 id="pz-score">/.test(html) && !/id="br-[^"]*clock/.test(html), 'the pause card and the full-time card show no clock, so the scorebug is the only one');
+  ok(/<p class="eyebrow">Paused<\/p><button id="md-pause" class="btn">Matchday<\/button><\/div>\s*<h3 id="pz-score">/.test(html) && !/id="br-[^"]*clock/.test(html), 'the pause card and the full-time card show no clock, so the scorebug is the only one');
 
   // a whole Kids half through the real frame loop (in a process of its own): 2:00 of real time while the clock runs, read off the scorebug
   {
@@ -847,7 +848,7 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
       const D = T.debug, K = T.kids, s = D.settings(), out = { at:{} };
       let t = performance.now() + 100;
       K.segSet(0); s.half = 0; s.tut = D.TUT_IDS.slice(); D.startMatch(T.teams.CLUBS[0], T.teams.CLUBS[1], false);
-      const m = T.M, on = () => m.phase === 'play' || (m.phase === 'set' && m.set.kind !== 'try' && m.set.kind !== 'score');
+      const m = T.M, on = () => !T.matchday.state()?.intro && (m.phase === 'play' || (m.phase === 'set' && m.set.kind !== 'try' && m.set.kind !== 'score'));
       let frames = 0, real = 0;
       while (!m.hooter && frames < 60*600) {
         const c = m.phase === 'cut' && m.cut;            // the harness's player on the stick, so nothing of ours waits for him; on Kids the aim at a goal kick is set

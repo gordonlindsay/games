@@ -14,8 +14,8 @@
      with the request written out (storeWallMail, src/store.js). The game sends nothing and keeps no name.
    ========================================================= */
 const STORE_NAMES = { champ:'Championship', career:'Career', create:'Create Team', hard:'Professional and International', import:'Add Your Team', legends:'Legends', teams:'All Teams' };
-const STORE_LINE = { full:'Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams', fan:'Full Game · Add Your Team · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
-const storeLineFull = () => STORE_LINE.full.split(' · ').map(x => (x.split(' ').length <= 2 ? x.split(' ').join('\u00a0') : x)).join(' · ');   // a short item kept on one line (All Teams, never All at a line's end)
+const STORE_LINE = { full:'Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams', fan:'Full Game · Club Colours · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
+const storeLineFull = () => (STORE_LINE.full + (storeImportOn() ? ' · ' + STORE_NAMES.import : '')).split(' · ').map(x => (x.split(' ').length <= 2 ? x.split(' ').join('\u00a0') : x)).join(' · ');   // a short item kept on one line (All Teams, never All at a line's end)
 const STORE_MSG = {
   pending:'Waiting for a grown-up to approve it.',
   failed:'The purchase did not go through.',
@@ -25,13 +25,14 @@ const STORE_MSG = {
   same:'Purchases are up to date.',
   kids:'Minis level is back to the start.',
   easy:'Difficulty is now Juniors.',
+  season:'Your career is saved.',           // the free first season over (careerOn, src/ui-career.js)
 };
 let storeUi = { mode:'grown', feature:null, then:null, busy:false, msg:'', token:0, back:null };
 
 /* ---------- locks ---------- */
-function storeMark(el, f) {                // a lock on a control while its feature is locked; nothing at all while the store is not live
+function storeMark(el, f, free = false) {  // a lock on a control while its feature is locked; nothing at all while the store is not live. free: open for now on every tier (a career's first season)
   if (!el || !el.classList) return;
-  const lock = storeLive() && !storeHas(f);
+  const lock = storeLive() && !storeHas(f) && !free;
   if (el.classList.contains('locked') === lock) return;
   el.classList.toggle('locked', lock);
   if (lock) el.setAttribute('aria-describedby', 'st-locked');   // read out as Locked (#st-locked)
@@ -52,7 +53,7 @@ function storeRender() {
   g.hidden = !live; set.classList.toggle('grown', live);    // Settings: Sound | Match Help | Grown-Ups in thirds
   const ready = live && kidsReady();                        // a dot on Grown-Ups when Move Up to Easy is waiting there (and on the Team and Settings tile: homeSetNote, src/ui-menus.js); touched only when it changes
   if (g.classList.contains('note') !== ready) { g.classList.toggle('note', ready); g.setAttribute('aria-label', ready ? 'Grown-Ups, a suggestion waiting' : 'Grown-Ups'); }
-  storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career'); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');
+  storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career', storeSeasonFree()); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');
   const seg = [...document.querySelectorAll('.seg[data-key]')].find(g => g.dataset.key === 'diff');
   if (seg) for (const b of [...seg.children].slice(3)) storeMark(b, 'hard');
   if (!storeHas('hard')) {
@@ -149,6 +150,7 @@ function storeRefresh(granted) {
   if (!$('s-home').hidden) renderHome();
   if (!$('s-teams').hidden) renderTeams();
   if (!$('s-join').hidden) renderJoin();
+  if (!$('s-career-end').hidden) storeMark($('ce-go'), 'career');   // Continue after the free first season: its lock goes as the unlock arrives
   if ($('m-store').hidden) return;
   if (storeUi.unpriced && storePrices[storeUi.unpriced]) { storeUi.unpriced = null; storeUi.msg = ''; }   // the store answered after all: its out-of-reach message goes
   if (granted && !storeUi.busy) {
@@ -161,7 +163,7 @@ function storeRefresh(granted) {
 /* ---------- the card: Unlock (from a locked control) or Grown-Ups (from the home) ---------- */
 function storeOpen(o) {
   const act = typeof document !== 'undefined' ? document.activeElement : null;
-  storeUi = { mode:o.mode, feature:o.feature || null, then:o.then || null, busy:false, msg:'', token:storeUi.token + 1, back:act || null };
+  storeUi = { mode:o.mode, feature:o.feature || null, then:o.then || null, busy:false, msg:o.msg || '', token:storeUi.token + 1, back:act || null };
   if (storeNative() && storeOffers(null).some(x => !storePrices[x.id])) storePricesLoad();   // a price the store has not given yet (offline at start)
   $('m-store').hidden = false;
   storeCardRender();
@@ -201,7 +203,7 @@ function storeCardRender() {
   for (const b of $('st-have').querySelectorAll('[data-wall]')) { b.disabled = u.busy; b.addEventListener('click', () => storeWallAsk(b.dataset.wall)); }
   const link = storeAppLink();
   $('st-offers').innerHTML = app ? storeOffers(grown ? null : u.feature).map(o => storeOfferHtml(o, u.busy)).join('')
-    : link ? `<button class="btn primary" id="st-app">Get the App${u.feature === 'import' ? '' : `<small class="hsub">${storeLineFull()}</small>`}</button>` : '';   // Add Your Team is the Super Fan's, not the Full Game's
+    : link ? `<button class="btn primary" id="st-app">Get the App<small class="hsub">${storeLineFull()}</small></button>` : '';
   for (const b of $('st-offers').querySelectorAll('[data-buy]')) b.addEventListener('click', () => storeBuyAsk(b.dataset.buy));
   const ga = $('st-offers').querySelector ? $('st-offers').querySelector('#st-app') : null;
   if (ga) ga.addEventListener('click', () => storeLeave(link));
@@ -213,7 +215,7 @@ function storeCardRender() {
   $('st-easy').hidden = !kidsEasy; $('st-links').classList.toggle('four', kidsReset && kidsEasy);   // the two Kids buttons share their row in halves   // Privacy | Support, then Reset Kids Level across the row
   $('st-restore').hidden = !app; $('st-restore').disabled = u.busy;
   $('st-row').classList.toggle('one', !app);
-  $('st-back').textContent = !$('s-teams').hidden ? 'Back to Teams' : !$('s-join').hidden ? 'Back to Players' : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? 'Back to ' + ($('su-title').textContent || 'Setup')
+  $('st-back').textContent = !$('s-teams').hidden ? 'Back to Teams' : $('s-home').hidden && !$('s-career-end').hidden ? 'Back to Career' : !$('s-join').hidden ? 'Back to Players' : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? 'Back to ' + ($('su-title').textContent || 'Setup')
     : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? 'Back to Team' : 'Back to Menu';   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
   const card = $('m-store').querySelector ? $('m-store').querySelector('.card') : null;
   if (card) { card.classList.toggle('solo', !$('st-offers').innerHTML); if (!$('m-store').hidden) careerFit(card); }   // nothing on offer: one column; a long title steps down to fit (careerFit, ui-career.js)

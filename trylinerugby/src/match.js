@@ -29,7 +29,12 @@ const humanSlots = () => M.side.filter(s => s.human).map(s => inputs[s.seat]);  
    ones, because `team === 1` was the test for the CPU). */
 const cpuSide = t => M.role[t] === 'cpu';
 let earlyDiff = null;   // Normal's levers with EARLY.nudge, or null. Set for a match, never left over into the next.
-const diffOf = t => (M && M.international && cpuSide(t) ? INTERNATIONAL_DIFF : M && M.kids ? KIDS.diff : M && M.early && earlyDiff && levelOf(t) === M.di ? earlyDiff : DIFF[levelOf(t)]);   // a Kids match (kids.js) plays both sides' terms from KIDS.diff
+// Keep quick matches and career on the same Adults settings. The introductory
+// matches retain their existing speed and tackling help.
+const adultsMatch = () => M.cpuPlan === 'team' && M.di === 1 && !M.kids && !M.demo &&
+  !M.two && !M.auto && !practice;
+const adultDiff = {...DIFF[1],cpuTackle:0.60,myTackle:0.53,cpuIntercept:0.135};
+const diffOf = t => (M && M.international && cpuSide(t) ? INTERNATIONAL_DIFF : M && M.kids ? KIDS.diff : M && M.early && earlyDiff && levelOf(t) === M.di ? earlyDiff : adultsMatch() ? adultDiff : DIFF[levelOf(t)]);   // a Kids match (kids.js) plays both sides' terms from KIDS.diff
 const CALM = { x:0, y:0, mph:0 };
 
 function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n>>16&255, n>>8&255, n&255]; }
@@ -74,15 +79,17 @@ const teamOf = t => typeof t === 'number' ? NATIONS[t] : t;
 function newMatch(u, c, opts) {
   const n0 = teamOf(u);
   let n1 = teamOf(c);
+  const nations = isNation(n0) && isNation(n1);   // before a mirror fixture disambiguates the away code
   if (n1.id === n0.id) n1 = { ...n1, id:n1.id.slice(0, 2) + '2' };   // e.g. a team you called Farnham Minis against Farnham: this match only
   // who plays each side: [human, cpu] in one player, [false, false] for AI v AI and the demo, [true, true] in two player; tests may pass humans directly
   const humans = opts.humans || ((opts.auto || opts.demo) ? [false, false] : [true, false]);
   const auto = !humans[0] && !humans[1], two = humans[0] && humans[1], di = opts.diff == null ? 1 : opts.diff;   // M.di and M.diff: the match's one level, kept for the tools; the engine reads levelOf(t)
   const ease = !!(opts.early && di === 1 && !two && !auto && !opts.demo);   // the gentler start: asked for, Normal, one player, never the demo or AI v AI
   earlyDiff = null;
-  if (ease) { const d = DIFF[di], o = { ...d }; for (const k in EARLY.nudge) o[k] = d[k] + EARLY.nudge[k]; earlyDiff = o; }
+  if (ease) { const d = DIFF[di], o = { ...(opts.cpuPlan === 'team' ? adultDiff : d) }; for (const k in EARLY.nudge) o[k] = d[k] + EARLY.nudge[k]; earlyDiff = o; }
   M = {
     nat:[n0,n1], kit:[Object.assign({ fill:n0.kit, trim:n0.trim, hoops:kitDesignOf(n0) === 'hoops', design:kitDesignOf(n0), third:kitThirdOf(n0) }, kitEdgeOf(n0) ? { edge:kitEdgeOf(n0) } : null), awayKit(n0, n1)],
+    nations, adaptive:opts.adaptive === true, cpuPlan:cpuPlan(opts.cpuPlan), cpuIdentity:cpuIdentity(n1),
     players:[], ball:{ x:60, y:35, z:0, vx:0, vy:0, vz:0, state:'dead', carrier:null, f:null, last:0, kickInfo:null },
     score:[0,0], tries:[0,0], half:1, clock:0, halfLen:opts.halfLen, diff:DIFF[di],
     hooter:false, phase:'set', set:null, goal:null, phaseCount:0, poss:0,
@@ -376,16 +383,22 @@ function releaseTo(team, x, y, kind, who) {
   }
   M.phase = 'play';
   setCarrier(p);
+  p.fromRuck = kind === 'ruck';
   p.quick = kind === 'ruck' || kind === 'scrum' || kind === 'lineout';
   if (kind === 'ruck' && team === M.poss) { /* phase count already advanced at the tackle */ }
 }
 
 /* ---------- possession ---------- */
 function setCarrier(p) {
+  M.runStart=null;
   const b = M.ball;
+  if (M.career && M.careerLifeStats && b.state==='air' && b.f?.kind==='pass' && b.f.lifeFrom && p.team===0 && p!==M.careerP)
+    M.careerLifeStats.complete=(M.careerLifeStats.complete||0)+1;
+  if (M.adaptive && b.state === 'air' && b.f && b.f.kind === 'pass' && b.f.team === p.team) readWing(b.f, p);
+  if (M.half === 1 && b.state === 'air' && b.f?.kind === 'pass' && b.f.team === 0) halfCatch(b.f,p);
   if (M.poss !== p.team) M.phaseCount = 0;
   b.state = 'held'; b.carrier = p; b.f = null; b.last = p.team; b.kickInfo = null; eggOff(b); if (b.off) b.off = null;   // a new phase: nobody is offside from the last (CALLS)
-  p.hold = 0; p.think = 0.1; p.quick = false; p.drop = null;
+  p.fromRuck = p.phaseCarry = false; p.hold = 0; p.think = 0.1; p.quick = false; p.drop = null;
   if (M.proCall) M.proCall = null;                         // Pro Mode: a call lasts one possession, his own catch and the caller's next one included (career-pro.js)
   M.poss = p.team;
   clearCharge();
@@ -410,7 +423,7 @@ function catchBall(p, kind) {
   setCarrier(p); sfx('catch');
   traitCaught(p, r, k);
   p.fromKick = kind === 'kick';
-  if (kind === 'pass' && isHuman(p.team)) p.grace = M.kids ? KIDS.grace : PASS_FLIGHT.grace[levelOf(p.team)];   // a moment to see the catch before an AI man can commit (Kids: its rating's, kidsTune)
+  if (kind === 'pass' && isHuman(p.team)) p.grace = M.kids ? KIDS.grace : adultsMatch() ? 0.32 : PASS_FLIGHT.grace[levelOf(p.team)];   // a moment to see the catch before an AI man can commit (Kids: its rating's, kidsTune)
   if (kind === 'intercept') { M.stats.intercepts++; say('Intercepted', 'small', callCol(p.team), null, false, (typeof squadName === 'function' ? squadName(p) : '')); heat(p.team, 'turnover'); callWon(p); possCall(p, 'Intercepted', true); }   // in the winner's colour, and called over him (src/calls.js)
   else if (kind === 'pass' && f && f.call) possCall(p, f.call, false);   // an offload a teammate the computer runs made to the ring's man: Offload
 }
