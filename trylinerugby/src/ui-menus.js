@@ -98,7 +98,7 @@ $('br-teams').addEventListener('click', () => { $('m-break').hidden = true; star
 $('br-menu').addEventListener('click', () => { $('m-break').hidden = true; exitMatch(); });
 
 /* pause */
-// A camera choice can also come from Matchday. Refresh both rows without rebuilding the home screen in mid-match.
+// Keep the pause and settings cameras in sync without redrawing the home screen.
 function syncCameraButtons() {
   for (const seg of document.querySelectorAll('.seg[data-key]')) {
     if (seg.dataset.key === 'cam') [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String(CAMERA_IDS[i] === settings.cam)));
@@ -127,6 +127,7 @@ function pause() {
   $('pz-quit').textContent = practice ? practiceBackText() : T_('Quit Match'); quitArmed = false;   // a drill goes back to where it came from (practice.js)
   if (two.lost && two.lost.length) seatLost(two.lost[0]); else $('pz-seat').hidden = true;
   renderHintSwitches();
+  syncAudioControls();
   syncCameraButtons();
   pauseCameraPreview(false);
   $('pz-cam-note').hidden = true;
@@ -136,7 +137,6 @@ function pause() {
 function resume() {
   if (practice && (practice.done || practice.ready)) return;
   if (!M) return;
-  if (dayPanelOpen()) { dayClosePanel(); return; }
   M.paused = false; $('m-pause').hidden = true;
   pauseCameraPreview(false);
   for (const inp of inputs) { inp.keys.clear(); inp.aPressed = inp.bPressed = inp.cPressed = false; inp.cDown = false; inp.flick = 0; inp.gest = null; }
@@ -181,7 +181,7 @@ else if (uprightPhone.addListener) uprightPhone.addListener(onOrientation);
    (HOME_STEPS), Back at its top left; Team and Settings has two tabs, Team | Game, in its top bar in place of the title. The focus and a
    controller's first press land on Play, and the arrow keys move between the tiles as a controller's ring does. Two Player has no button
    here (the owner: "take out 2 player from the menu. doesn't work for mobile"): openJoin is its way in, kept with the mode. */
-const BOOL = { sound:1, hints:1, coach:1 };
+const BOOL = { hints:1, coach:1 };
 const HOME_STEPS = {                                         // each step: its title, its Back's words, the box it opened from, and the step Back goes to
   match:{ title:K_('Play'), back:K_('Back to Menu'), from:'b-match' },   // the owner, 2026-12-09: "Game should be "play"" (the tile, its step and Competitions' Back; Team and Settings' Game tab is another thing and keeps its name)
   champ:{ title:K_('Competitions'), back:K_('Back to Play'), from:'b-comps', up:'match' },
@@ -196,9 +196,11 @@ const homePanel = k => (k === 'settings' && homeTab === 'team' ? $('ts-team') : 
 function renderHome() {
   $('ver').textContent = T_('Version {0}', GAME_VERSION);  // small, at the foot of Team and Settings' Game tab (data.js)
   if (typeof langHome === 'function') langHome();          // the Language button's name (src/ui-lang.js)
+  syncAudioControls();                                     // Sound and Commentary: the home's switches, Settings and Pause (src/ui-matchday.js)
   storeRender();                                           // the locks, Grown-Ups, the Super Fan's colours on My Team's box (src/ui-store.js)
   for (const seg of document.querySelectorAll('.seg[data-key]')) {
     const key = seg.dataset.key;
+    if (key === 'sound' || key === 'commentary') continue;
     const val = key === 'diff' ? kidsSegIndex() : BOOL[key] ? ((key === 'hints' ? settings.hints || settings.coach : settings[key]) ? 0 : 1) : settings[key];   // Difficulty is Kids | Easy | Normal | Hard (kids.js)
     [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String((key === 'cam' ? CAMERA_IDS[i] : i) === val)));
   }
@@ -232,7 +234,6 @@ function homeStepDraw() {
   $('home-side').hidden = $('home-main').hidden = !!k; $('home-step').hidden = !k;
   for (const id of Object.keys(HOME_STEPS)) $('hp-' + id).hidden = id !== k || (set && homeTab !== 'game');
   $('ts-team').hidden = !(set && homeTab === 'team');
-  $('md-open').hidden = !set;
   $('ts-tabs').hidden = !set; $('hs-title').hidden = set;
   for (const [b, tab] of [[$('ts-tab-team'), 'team'], [$('ts-tab-game'), 'game']]) { const on = tab === homeTab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
   if (st) { $('hs-title').textContent = T_(st.title); $('hs-back').textContent = T_(st.back); }
@@ -335,8 +336,8 @@ $('b-mypick').addEventListener('click', () => { ac(); myClubOpen($('b-mypick'));
    Right from it goes back to the tile Left came from (homeNavLeft), else the tile level with it, so Left then Right is where it started;
    Up and Down from the box go nowhere. On a step, Down from Back (or from Team and Settings' tabs) lands on the step's first row
    (Competitions' tiers, which sit to its right), and Up from that row goes back up (Team and Settings: to the tab on show); Down from Game's Continue Championship, across its top, is Quick Match, and Up from either half is it; in Team and
-   Settings' Game tab Up and Down go a row at a time, to the button nearest across (Difficulty, Age Group, Sound | Match Help, Half
-   Length | Camera), the last row's Down to nothing, and Left and Right stay in their row, nothing past either end; along the top bar, Left
+   Settings' Game tab Up and Down go a row at a time, to the button nearest across (Difficulty, Half Length | Union, Sound | Commentary | Match Help
+   with Grown-Ups a fourth on the app; Age Group and Camera are hidden there), the last row's Down to nothing, and Left and Right stay in their row, nothing past either end; along the top bar, Left
    and Right go Back, Team, Game. */
 let homeNavLeft = null;                                      // the last Left from a tile into My Team's column: { at:the button it landed on, box:the tile it left }
 function homeNavTo(from, dx, dy, cands) {
@@ -349,7 +350,7 @@ function homeNavPick(from, dx, dy, cands) {
   const main = $('home-main'), side = $('home-side'), r = el => el.getBoundingClientRect(), mid = (el, k) => { const q = r(el); return k === 'x' ? q.left + q.width/2 : q.top + q.height/2; };
   if (homeStep) {
     const back = $('hs-back'), p = homePanel(homeStep), inside = cands.filter(el => p.contains(el)), top = Math.min(...inside.map(el => r(el).top));
-    const tabs = homeStep === 'settings' ? [$('ts-tab-team'), $('ts-tab-game'), $('md-open')].filter(el => cands.includes(el)) : [], head = [back, ...tabs].filter(el => cands.includes(el));
+    const tabs = homeStep === 'settings' ? [$('ts-tab-team'), $('ts-tab-game')].filter(el => cands.includes(el)) : [], head = [back, ...tabs].filter(el => cands.includes(el));
     if (head.includes(from) && dx && !dy) { const i = head.indexOf(from) + dx; return head[i] || null; }   // along the top bar: Back, Team, Game
     if (head.includes(from) && !dx && dy > 0) {                     // Down from the top bar: the step's first row, never past it
       const row = inside.filter(el => r(el).top - top < 4).sort((a, b) => Math.abs(mid(a, 'x') - mid(from, 'x')) - Math.abs(mid(b, 'x') - mid(from, 'x')));
@@ -404,6 +405,7 @@ $('s-home').addEventListener('keydown', e => {
 for (const seg of document.querySelectorAll('.seg[data-key]')) {
   [...seg.children].forEach((btn, i) => btn.addEventListener('click', () => {
     const key = seg.dataset.key;
+    if (key === 'sound' || key === 'commentary') { setAudioPreference(key, i === 0); return; }
     if (key === 'diff' && i >= 3 && !storeGate('hard', () => btn.click())) return;   // Hard is in the Full Game (src/store.js)
     if (key === 'diff' && kidsLevel() && i !== 0 && minisOn()) { minisAsk(() => { kidsSegSet(i); save(); renderHome(); }); return; }   // a Mini taking the game off the Kids level is asked Leave Minis? first, and Keep Minis leaves it as it was; anyone else switches at once, with no grown-up check (the owner, 2026-11-14: kids.js)
     if (key === 'diff') kidsSegSet(i); else if (BOOL[key]) settings[key] = i === 0; else settings[key] = key === 'cam' ? CAMERA_IDS[i] : i;
@@ -417,7 +419,6 @@ for (const seg of document.querySelectorAll('.seg[data-key]')) {
     }
     if (key === 'hints') settings.coach = settings.hints; // one home switch for control hints and coach tips
     save(); renderHome();
-    if (key === 'sound') { if (settings.sound) ac(); else soundOff(); }
   }));
 }
 

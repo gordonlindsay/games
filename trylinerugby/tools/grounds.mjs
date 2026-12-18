@@ -16,41 +16,40 @@ const D=T.debug, S=D.settings(), B=T.matchday, A=T.sound, el=id=>document.getEle
 // The DOM stub creates an element for any id, so check the actual markup.
 const page=readGameSource();
 assert.ok(!/\bid=["']md-(?:plan[^"']*|fieldCalls|presentation|adaptive|audition)["']/.test(page),'retired matchday controls are absent');
-assert.ok(/\bid=["']md-commentary["']/.test(page),'commentary still has a control');
-T.teams.restore({settings:{presentation:false,fieldCalls:false,commentary:false}});
+assert.ok(!/\bid=["'](?:m-matchday|md-(?:open|pause|view[^"']*|g-[^"']*|rain|night|day|auto))["']/.test(page),'no manual venue or weather controls');
+assert.ok(/\bid=["']pz-commentary["']/.test(page) && /\bid=["']pz-sound["']/.test(page),'audio controls live on pause');
+T.teams.restore({settings:{presentation:false,fieldCalls:false,commentary:false,venue:'county',weather:'night'}});
 assert.ok(S.presentation && S.fieldCalls && !S.commentary,'only the commentary preference is restored');
-S.sound=true;
-B.open('home');
-el('md-commentary').click();assert.ok(S.commentary);
-el('md-commentary').click();assert.ok(!S.commentary && S.presentation && S.fieldCalls);
-B.close();
+assert.equal(S.venue,'auto');assert.equal(S.weather,'auto');
 // Isolate the crowd mix from introductions and on-field voices.
-Object.assign(S,{presentation:false,weather:'day',fieldCalls:false,played:7});
-const set=venue=>{S.venue=venue;return B.exhibitions();};
-const clubs=set('club'), nations=set('auto');
+Object.assign(S,{presentation:false,fieldCalls:false,played:7});
+const clubs=T.teams.CLUBS.slice(0,2), nations=T.teams.NATIONS.slice(0,2);
 assert.notEqual(clubs[0].id,clubs[1].id);assert.notEqual(clubs[0].kit,clubs[1].kit);
-const pick=(nat,id,round,key='auto')=>B.groundFor({nat,cup:id},{id,round},key).id;
+const pick=(nat,id,round)=>B.groundFor({nat,cup:id},{id,round}).id;
 assert.equal(pick(clubs),'club');assert.equal(pick(nations),'international');
 assert.equal(pick([clubs[0],nations[1]]),'club');
 assert.equal(pick(clubs,'county',1),'club');assert.equal(pick(clubs,'county',2),'county');
-assert.equal(pick(nations,'county',2,'club'),'club');assert.equal(pick(clubs,'tour',2,'international'),'international');
-assert.equal(pick(nations,'tour',2,'unknown'),'international');
+assert.equal(pick(nations,'county',2),'county');assert.equal(pick(clubs,'tour',2),'international');
+assert.equal(pick(nations,'tour',2),'international');
 for (const cat of ['men','women']) {
   const tour=[T.cups.cupTourSide(cat),T.teams.NATIONS.find(t=>t.id==='NZL')];
   assert.equal(pick(tour,'tour',0),'international');
-  assert.equal(pick(tour,'tour',1,'club'),'club');
+  assert.equal(pick(tour,'tour',1),'international');
 }
 for (const two of [true,false]) {
-  S.sound=false;S.venue='auto';
+  S.sound=false;
   D.startMatch(0,0,false,{two});assert.equal(B.venue().id,'international');D.exitMatch();
   D.startMatch(clubs[0],clubs[0],false,{two});assert.equal(B.venue().id,'club');D.exitMatch();
 }
 S.sound=true;
 const levels=[];
 for(const [venue,echo] of [['club',0],['county',.052],['international',.114]]) {
-  const teams=set(venue);
+  const teams=venue==='international'?nations:clubs;
   assert.ok(D.startMatch(...teams,false));
-  const m=T.M, d=B.state(), g=B.venue();
+  const m=T.M, d=B.state();
+  if (venue==='county') d.ground=B.groundFor({...m,cup:'county'}, {id:'county',round:2});
+  d.weather='day';
+  const g=B.venue();
   assert.equal(g.id,venue);assert.equal(m.cup==null||!m.cup,true);
   m.phase='play';m.cut=null;m.set=null;
   const home=m.players.find(p=>!p.team),away=m.players.find(p=>p.team);
@@ -74,36 +73,35 @@ for(const [venue,echo] of [['club',0],['county',.052],['international',.114]]) {
   d.talking='voice';assert.ok(B.mood(m,d)<close);d.talking='';
   m.cut={kind:'goal',g:{judged:false}};assert.ok(read()<base);
   m.cut=null;D.pause();A.frame();assert.ok(!A.bedOn());
-  B.open('pause');el('md-g-auto').click();assert.equal(S.venue,'auto');
-  assert.equal(B.venue().id,venue==='international'?venue:'club');
-  B.close();D.resume();A.frame();assert.ok(A.bedOn());D.exitMatch();A.off();assert.equal(A.live(),0);
+  el('pz-commentary').click();assert.ok(S.commentary && T.M.paused);
+  el('pz-commentary').click();assert.ok(!S.commentary && !S.fieldCalls);
+  assert.equal(S.venue,'auto');assert.equal(B.venue().id,venue);
+  D.resume();A.frame();assert.ok(A.bedOn());D.exitMatch();A.off();assert.equal(A.live(),0);
 }
 assert.ok(levels[0]<levels[1]&&levels[1]<levels[2]);
 assert.equal(audio.bad.length,0);
 Object.assign(S,{sound:false,presentation:true,fieldCalls:true});
 for(const [diff,international,on] of [[0,false,false],[2,true,false],[1,false,true],[2,false,true]]) {
   Object.assign(S,{diff,international});
-  B.open('preview');el('md-g-club').click();
-  assert.equal(S.venue,'club');B.close();
-  const fixture=B.exhibitions();
+  const fixture=clubs;
   assert.ok(D.startMatch(...fixture,false));B.skip();
   const m=T.M, carrier=m.players[7];
   assert.equal(m.cpuIdentity,T.opposition.identity(fixture[1]));
   // An unopposed runner a metre out should carry on every active team plan.
   m.phase='play';m.set=null;carrier.x=11;T.chase.setCarrier(carrier);
   assert.equal(T.opposition.choice(carrier,4)?.type,on?'carry':undefined);
-  D.pause();B.open('pause');el('md-g-county').click();
-  assert.equal(B.venue().id,'county');
+  D.pause();assert.equal(D.navLayer().id,'m-pause');
+  assert.equal(B.venue().id,'club');
   assert.equal(m.cpuPlan,'team');assert.ok(m.adaptive);
   assert.ok(!('cpuPlan' in S) && !('adaptive' in S));
-  B.close();D.resume();D.exitMatch();
+  D.resume();D.exitMatch();
 }
-D.startMatch(0,1,false,{two:true});D.pause();B.open('pause');
+D.startMatch(0,1,false);D.pause();
 for(const code of ['ShiftLeft','ShiftRight','Tab','Space','Enter']){
   let blocked=false;
-  const ev={code,target:el('md-g-county'),preventDefault:()=>{blocked=true;}};
+  const ev={code,target:el('pz-sound'),preventDefault:()=>{blocked=true;}};
   T.onKey(ev,true);T.onKey(ev,false);
-  assert.ok(!el('m-matchday').hidden&&!blocked,'native key '+code);
+  assert.ok(!el('m-pause').hidden&&!blocked,'native key '+code);
 }
-B.close();D.resume();D.exitMatch();
+D.resume();D.exitMatch();
 console.log('Three grounds passed. Fixture selection, both directions, possession, the 22, score, hush, voice ducking, echoes, pause, resume and teardown. Simulated audio.');

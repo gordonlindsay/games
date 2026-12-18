@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2efe6">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer"><title>Play as Farnham | Tryline Rugby</title>
+<style>
+#loading{display:flex;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;flex-direction:column;background:#09231c;color:#ffcf3d;font:700 22px/1.3 system-ui;text-align:center;padding:24px}
+#loading a{color:white;font-size:15px;margin-top:18px}
+</style>
+<link rel="preload" href="game.js" as="script">
+<link rel="stylesheet" href="game.css">
+</head><body><div id="loading"><div id="notice" role="status">Loading Tryline Rugby…</div><a href="../">Back to Farnham</a></div><div id="rugby-game" hidden>
+
+<canvas id="cv" aria-label="Rugby pitch"></canvas>
+
+<div id="hud" hidden>
+  <div class="bugrow">
+    <i class="stag s0" id="h-t0" hidden>1</i>
+    <div class="bug">
+      <span class="k" id="h-k0"></span><span class="nm" id="h-n0">ENG</span><i class="heat" id="h-f0" hidden></i>
+      <span class="sc"><span id="h-s0">0</span><span>–</span><span id="h-s1">0</span></span>
+      <i class="heat" id="h-f1" hidden></i><span class="nm" id="h-n1">FRA</span><span class="k" id="h-k1"></span>
+    </div>
+    <i class="stag s1" id="h-t1" hidden>2</i>
+  </div>
+  <div class="sub" id="h-sub">00:00</div>
+  <div class="bstat" id="h-stat" hidden><i id="h-stat-i"></i><span id="h-stat-w"></span></div>
+  <div class="bcap" id="h-cap" hidden><span><i class="star"></i>Star: Your Player.</span> <span><i class="ring"></i>Ring: Who You Control.</span></div>
+</div>
+<button class="pause" id="b-pause" aria-label="Pause" hidden></button>
+<div class="hc" id="hc0" hidden><div class="hc-head"><div class="hc-tt"><b class="hc-title" id="hc0-t"></b><span class="hc-rule" id="hc0-r"></span></div><button class="hc-tick" id="ht0" aria-label="Hints Off"><i></i><span>Hints</span></button></div><div class="hc-rows" id="hc0-b"></div></div>
+<div class="hc s1" id="hc1" hidden><div class="hc-head"><div class="hc-tt"><b class="hc-title" id="hc1-t"></b><span class="hc-rule" id="hc1-r"></span></div><button class="hc-tick" id="ht1" aria-label="Hints Off"><i></i><span>Hints</span></button></div><div class="hc-rows" id="hc1-b"></div></div>
+<div id="banner" aria-live="polite"></div>
+<div id="rotate" role="alert"><div class="phone" aria-hidden="true"></div><h2>Turn Your Phone Sideways</h2></div>
+
+<div id="controls" hidden>
+  <div id="zone"></div>
+  <div id="plates" hidden><span>Step Left</span><span>Step Right</span></div>
+  <div id="stick"><div id="knob"></div></div>
+  <button class="act c" id="btnC"><span id="lc">Sprint</span><i class="hint kb">L</i><i class="hint pad sh"><b></b></i></button>
+  <button class="act b" id="btnB"><span id="lb">Kick</span><i class="hint kb">K</i><i class="hint pad"><b></b><b class="on"></b><b></b><b></b></i></button>
+  <button class="act a" id="btnA"><span id="la">Pass</span><i class="hint kb">J</i><i class="hint pad"><b></b><b></b><b class="on"></b><b></b></i></button>
+</div>
+
+<section class="screen" id="s-home">
+  <div class="wrap home" id="home">
+    <div class="home-side" id="home-side"><button id="club-back" type="button">← Back to Farnham</button>
+      <header class="mark" id="home-mark">
+        <h1 class="word" aria-label="Try Line"><span class="try">Try</span><span class="line">Line<span class="posts"></span></span></h1>
+        <div class="app-tools" id="app-tools" hidden>
+          <span id="offline-status" role="status" hidden>Offline Ready</span>
+          <button class="app-action" id="b-install" hidden>Install Game</button>
+          <span id="offline-update" role="status" hidden>Updating</span>
+        </div>
+      </header>
+      <section class="my-box" id="my-box" aria-label="My Team" role="button" tabindex="0">
+        <div class="my-none" id="my-none" hidden><h2 class="my-none-t">My club</h2><button class="btn primary my-pick" id="b-mypick">Choose my club</button></div>
+        <div class="my-marks" id="my-marks"><span class="my-fan" id="st-fan" hidden></span></div>
+        <div class="my-head">
+          <span class="my-shirt" id="my-shirt"></span>
+          <div class="my-id">
+            <h2 class="my-name" id="my-name"></h2>
+            <div class="my-line"><span id="my-stars"></span><span class="my-nat" id="my-nat"></span></div>
+            <span class="my-league" id="my-league"></span>
+          </div>
+        </div>
+        <div class="my-real" id="my-real" hidden></div>
+        <p class="my-sub" id="my-sub" hidden>Your Games</p>
+        <dl class="my-rec" id="my-rec"></dl>
+        <ol class="my-form" id="my-form" aria-label="Last Five Results"></ol>
+      </section>
+    </div>
+    <nav class="home-main" id="home-main" aria-label="Menu">
+      <button class="btn bx" id="b-match" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3M18 21V3M6 13h12"/><path d="M3 21h18"/></svg><span class="bx-text"><span class="bx-name">Play</span><span class="bx-sub" id="game-note">Quick Match</span></span></button>
+      <button class="btn bx" id="b-career"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3L3 6l2 5 2.5-1.2V21h9V9.8L19 11l2-5-5.5-3c-.6 1.7-2 2.6-3.5 2.6S9.1 4.7 8.5 3z"/></svg><span class="bx-text"><span class="bx-name">Career</span><span class="bx-sub" id="career-note" hidden></span></span></button>
+      <button class="btn bx" id="b-drills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l4.5 15h-13z"/><path d="M3 21h18M7.6 11h8.8"/></svg><span class="bx-text"><span class="bx-name">Skill Games</span></span></button>
+      <button class="btn bx" id="b-set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.4"/><circle cx="15" cy="12" r="2.4"/><circle cx="8" cy="18" r="2.4"/></svg><span class="bx-text"><span class="bx-name">Settings</span></span></button>
+      <div id="home-audio" role="group" aria-label="Game audio">
+        <button class="btn pz-switch" type="button" id="home-sound" aria-pressed="true" title="Turn all game audio on or off">Sound<span aria-hidden="true"></span></button>
+        <button class="btn pz-switch" type="button" id="home-commentary" aria-pressed="false" title="Play commentary when sound is on">Commentary<span aria-hidden="true"></span></button>
+      </div>
+    </nav>
+    <div class="home-step" id="home-step" hidden>
+      <div class="hs-head" id="hs-head">
+        <button class="btn hs-back" id="hs-back" data-back>Back to Menu</button>
+        <h2 class="hs-title" id="hs-title">Play</h2>
+        <div class="seg ts-tabs" id="ts-tabs" role="tablist" aria-label="Team and Settings" hidden><button role="tab" id="ts-tab-team" data-tab="team" aria-selected="false" aria-controls="ts-team">My profile</button><button role="tab" id="ts-tab-game" data-tab="game" aria-selected="true" aria-controls="hp-settings">Game</button></div>
+      </div>
+      <div class="hs-panel hp-match" id="hp-match" data-step="match" hidden>
+        <button class="btn primary hm-go" id="b-gcont" hidden>Continue Championship</button>
+        <button class="btn bx" id="b-quick"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="9.5" ry="5.6" transform="rotate(-35 12 12)"/><path d="M8.6 14.4l6.8-4.8M10 10.6l1.4 2M12.1 9.2l1.4 2"/></svg><span class="bx-text"><span class="bx-name">Quick Match</span></span></button>
+        <button class="btn bx" id="b-comps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0z"/><path d="M7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 21h8v-3H8z"/></svg><span class="bx-text"><span class="bx-name">Competitions</span></span></button>
+        <button class="btn bx" id="b-duel"><svg class="bx-duel" viewBox="0 0 40 40" aria-hidden="true"><circle cx="9" cy="10" r="4"/><path d="M3 33v-8a6 6 0 0 1 12 0v8"/><circle cx="31" cy="10" r="4"/><path d="M25 33v-8a6 6 0 0 1 12 0v8"/><ellipse class="acc" cx="20" cy="21" rx="4" ry="2.6"/></svg><span class="bx-text"><span class="bx-name">Skills Duel</span></span></button>
+      </div>
+      <div class="hs-panel hp-champ" id="hp-champ" data-step="champ" hidden>
+        <div class="hl-go" id="hc-go" hidden>
+          <button class="btn primary" id="b-champ">Continue Championship</button>
+          <p class="resume-note" id="champ-note" hidden></p>
+          <button class="btn" id="hc-fresh">New Championship</button>
+        </div>
+        <div class="hc-new" id="hc-new">
+          <div class="seg" id="hc-tier"></div>
+          <div class="hc-comps" id="hc-comps"></div>
+        </div>
+      </div>
+      <div class="hs-panel hp-drills" id="hp-drills" data-step="drills" hidden>
+        <div class="pr-games" id="pr-games">
+          <div class="drills hl-drills" id="pr-grid">
+            <button class="btn drill" id="pr-tag"><span class="dc-icon" id="pi-tag" aria-hidden="true"></span><span class="dc-name">Tag Chase</span></button>
+            <button class="btn drill" id="pr-egg"><span class="dc-icon" id="pi-egg" aria-hidden="true"></span><span class="dc-name">Bouncy Egg</span></button>
+            <button class="btn drill" id="pr-circle"><span class="dc-icon" id="pi-circle" aria-hidden="true"></span><span class="dc-name">Pass Around the Circle</span></button>
+            <button class="btn drill" id="pr-cones"><span class="dc-icon" id="pi-cones" aria-hidden="true"></span><span class="dc-name">Cones</span></button>
+            <button class="btn drill" id="pr-pass"><span class="dc-icon" id="pi-pass" aria-hidden="true"></span><span class="dc-name">Create a Gap</span></button>
+            <button class="btn drill" id="pr-kick"><span class="dc-icon" id="pi-kick" aria-hidden="true"></span><span class="dc-name">Kicking</span></button>
+            <button class="btn drill" id="pr-defend"><span class="dc-icon" id="pi-defend" aria-hidden="true"></span><span class="dc-name">Defend a Breakaway</span></button>
+            <button class="btn drill" id="b-help"><span class="dc-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="3"/><path d="M11 12l5 5M16 12l-5 5"/><circle cx="27" cy="25" r="3.5" class="acc"/><path class="dash" d="M16 18l8 5"/></svg></span><span class="dc-name">How to Play</span></button>
+          </div>
+          <div class="pr-low">
+            <div class="pr-contact" id="pr-contact">
+              <p class="pr-cg"><span class="pr-group">Contact Games (U9 and Up)</span> <span class="pr-coach">Learn Real Tackling With a Club Coach. Not One to Try at Home.</span></p>
+              <div class="drills hl-drills">
+                <button class="btn drill" id="pr-tackle"><span class="dc-icon" id="pi-tackle" aria-hidden="true"></span><span class="dc-name">Tackling</span></button>
+                <button class="btn drill" id="pr-scrum"><span class="dc-icon" id="pi-scrum" aria-hidden="true"></span><span class="dc-name">Driving</span></button>
+                <button class="btn drill" id="pr-back"><span class="dc-icon" id="pi-back" aria-hidden="true"></span><span class="dc-name">Ball Back</span></button>
+              </div>
+            </div>
+            <button class="btn drill pr-grown" id="pr-grown"><span class="dc-icon" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="15" cy="12" r="5"/><path d="M6 33v-6a9 9 0 0 1 18 0v6"/><circle cx="28" cy="20" r="3.5" class="acc"/><path class="acc-line" d="M23 33v-3a5 5 0 0 1 10 0v3"/></svg></span><span class="dc-name">For Grown-Ups</span></button>
+          </div>
+        </div>
+        <div class="panel pr-grownups" id="pr-grownups" hidden>
+          <h3 class="pr-group">For Grown-Ups</h3>
+          <p>These are games first. Each one rewards a real habit, so children pick it up by playing. A short line after each run says what worked.</p>
+          <ul class="pr-builds">
+            <li><b>Tag Chase:</b> changing direction to get away, and pulling a tag off a hip with no contact. The youngest age groups play tag rugby.</li>
+            <li><b>Bouncy Egg:</b> going to meet the ball, with eyes on it until it arrives.</li>
+            <li><b>Pass Around the Circle:</b> passes that finish at chest height, where they are easiest to catch.</li>
+            <li><b>Cones:</b> footwork and clean changes of direction.</li>
+            <li><b>Create a Gap:</b> running at a defender, then passing at the right moment, with more players a side as the rounds go on.</li>
+            <li><b>Kicking:</b> aiming first, then a controlled strike.</li>
+            <li><b>Defend a Breakaway:</b> getting across to help when a team-mate is beaten, and reading a support runner. At the Kids level, on Minis and for a Mini it ends with a tag, not a tackle.</li>
+            <li><b>Tackling:</b> head behind the ball carrier, eyes up, aiming low at the legs and well below the chest, arms round and legs driving.</li>
+            <li><b>Driving:</b> a low, strong body shape with the hips lower than the shoulders, and timing the push.</li>
+            <li><b>Ball Back:</b> a safe two-handed hold, falling without an arm out to stop the fall, and getting the ball back to the team.</li>
+          </ul>
+          <p>Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play. Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.</p>
+          <p><b>Head knocks:</b> if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.</p>
+          <p class="pr-line">Coaching Tips Written Independently, in Line With Rugby Governing Body Guidance. Not Endorsed by Any Rugby Body. Not a Substitute for a Qualified Coach.</p>
+          <button class="btn" id="pr-grown-back" data-back>Back to Skill Games</button>
+        </div>
+      </div>
+      <div class="hs-panel ts-team" id="ts-team" data-step="settings" role="tabpanel" aria-labelledby="ts-tab-team" hidden>
+        <div class="ts-list">
+          <div class="ts-row ts-my"><span class="ts-shirt" id="ts-shirt"></span><span class="ts-id"><b id="ts-name"></b><span id="ts-league"></span></span><button class="btn" id="b-my">Edit profile</button></div>
+          <button class="btn ts-row im-home" id="b-import" hidden>Add Your Team</button>
+          <button class="btn ts-row lk-home" id="b-locker">Locker</button>
+          <button class="btn ts-row tc-strip" id="b-cabinet" hidden><span class="tc-name">Trophy Cabinet</span><span class="tc-list" id="tc-list"></span></button>
+        </div>
+      </div>
+      <div class="hs-panel hp-settings settings" id="hp-settings" data-step="settings" role="tabpanel" aria-labelledby="ts-tab-game" hidden>
+        <div class="set set-diff"><span class="lbl">Difficulty</span><div class="seg" data-key="diff"><button>Minis</button><button>Juniors</button><button>Adults</button><button>Professional</button><button>International</button></div></div>
+        <div class="set set-age"><span class="lbl" id="set-age-l">Age Group</span><div class="seg" id="set-age" role="group" aria-labelledby="set-age-l"></div></div>
+        <div class="set set-gender"><span class="lbl" id="set-gender-l">Gender</span><div class="seg" id="set-gender" role="group" aria-labelledby="set-gender-l"></div></div>
+        <div class="set set-sound"><span class="lbl">Sound</span><div class="seg" data-key="sound" role="group" aria-label="Sound"><button>On</button><button>Off</button></div></div>
+        <div class="set set-commentary"><span class="lbl">Commentary</span><div class="seg" data-key="commentary" role="group" aria-label="Commentary"><button>On</button><button>Off</button></div></div>
+        <div class="set set-hints"><span class="lbl">Match Help</span><div class="seg" data-key="hints" aria-label="Control hints and coach tips"><button>On</button><button>Off</button></div></div>
+        <button class="btn" id="b-grown" hidden>Grown-Ups</button>
+        <div class="set set-half"><span class="lbl">Half Length</span><div class="seg" data-key="half"><button>2 Min</button><button>4 Min</button><button>6 Min</button></div></div>
+        <div class="set set-cam" id="set-cam"><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button>Side</button></div></div>
+        <p class="ver" id="ver">Version 1.11</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="s-teams" hidden>
+  <div class="pk">
+    <div class="pk-top"><button class="btn pk-sback" id="t-sback" data-back hidden>Back</button><div class="pk-name"><p class="eyebrow" id="t-eyebrow">Quick Match</p><h2 class="title" id="t-title">Pick Your Team</h2></div>
+      <button class="btn pk-find" id="t-find" aria-label="Filter Teams" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Filter</span></button><div class="seg cat" id="t-cat" aria-label="Men, Women or Minis"></div><button class="btn pk-skip" id="t-skip" hidden>Skip</button></div>
+    <div class="pk-sides" id="t-sides">
+      <div class="pk-side" id="t-side0" data-side="0" role="group"></div>
+      <div class="pk-v" id="t-v" aria-hidden="true">V</div>
+      <div class="pk-side" id="t-side1" data-side="1" role="group"></div>
+    </div>
+    <div class="pk-foot"><button class="btn" id="t-back" data-back>Back to Menu</button><button class="btn" id="compare" aria-pressed="false">Compare stats</button><button class="btn primary" id="t-go"></button></div>
+  </div>
+</section>
+<div class="modal" id="m-filter" hidden role="dialog" aria-modal="true" aria-label="Your Team">
+  <div class="card fl" id="fl-card" tabindex="-1">
+    <div class="fl-top"><label class="fl-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input class="fl-q" id="fl-q" type="search" placeholder="Search Teams" aria-label="Search Teams" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label><button class="btn" id="fl-close" data-back>Close</button></div>
+    <div class="fl-cols" id="fl-cols"></div>
+    <div class="fl-res" id="fl-res" hidden></div>
+    <p class="fl-said" id="fl-said" role="status"></p>
+  </div>
+</div>
+
+<section class="screen" id="s-build" hidden>
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow" id="bd-eyebrow">Create Team</p><h2 class="title" id="bd-title">My Team</h2></div>
+      <span class="preview" id="bd-jersey"></span></div>
+    <div class="bd-levels" id="bd-levels" hidden>
+      <p class="lbl" id="bd-levels-title">Choose a Level</p>
+      <div class="lv-grid" id="bd-level-grid"></div>
+    </div>
+    <div class="bgrid" id="bd-form">
+      <div class="panel">
+        <div class="field bd-level"><span class="lbl">Level</span><span class="bd-level-now"><span class="lv-line"><span id="bd-level-name"></span><span id="bd-level-stars"></span></span><button class="btn" id="bd-level-change">Change Level</button></span><p class="stat-note" id="bd-level-note" role="status" hidden></p></div>
+        <div class="names">
+          <label class="field"><span class="lbl">Name</span><input class="inp" id="bd-name" maxlength="16" placeholder="My Team" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+          <label class="field"><span class="lbl">Short Name</span><input class="inp" id="bd-code" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></label>
+        </div>
+        <p class="stat-note" id="bd-name-note" role="status" hidden></p>
+        <div class="field bd-squad"><span class="lbl">Squad</span><span class="bd-level-now"><span id="bd-squad-n">No Names Yet</span><button class="btn" id="bd-squad">Name Your Squad</button></span></div>
+        <div class="field"><span class="bd-dhead"><span class="lbl" id="bd-design-lbl">Design</span><span id="bd-dname"></span></span><div class="seg bd-design" id="bd-design" role="group" aria-labelledby="bd-design-lbl"></div></div>
+        <div class="field"><span class="lbl">Shirt</span><div class="swatches" id="bd-kit"></div></div>
+        <div class="field"><span class="lbl">Trim</span><div class="swatches" id="bd-trim"></div></div>
+        <div class="field" id="bd-third-f"><span class="lbl" id="bd-third-lbl">Third Colour</span><div class="swatches" id="bd-third" role="group" aria-labelledby="bd-third-lbl"></div></div>
+      </div>
+      <div class="panel" id="bd-abs">
+        <div class="ptitle"><span class="lbl">Abilities</span><span class="left" id="bd-left"></span></div>
+      </div>
+    </div>
+    <button class="btn primary" id="bd-save">Save Team</button>
+    <div class="row2" id="bd-row"><button class="btn" id="bd-level-keep" hidden>Keep This Level</button><button class="btn" id="bd-back" data-back>Back to Teams</button><button class="btn warn" id="bd-del">Delete Team</button></div>
+  </div>
+</section>
+
+<div class="modal" id="m-squad" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="sq-eyebrow sq-title">
+    <div class="sq-head"><div><p class="eyebrow" id="sq-eyebrow">Name Your Squad</p><h3 id="sq-title">My Team</h3></div><p class="sq-local">Names stay on this device.</p></div>
+    <div class="sq-shirts" id="sq-shirts" role="group" aria-label="Shirts"></div>
+    <p class="sq-role" id="sq-role">No. 1 · Forward</p>
+    <div class="sq-names">
+      <label class="field"><span class="lbl">Surname</span><input class="inp" id="sq-s" maxlength="12" placeholder="Surname" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></label>
+      <label class="field"><span class="lbl">Nickname</span><input class="inp" id="sq-k" maxlength="10" placeholder="Optional" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next"></label>
+    </div>
+    <p class="stat-note" id="sq-note" role="status" hidden></p>
+    <div class="row2"><button class="btn" id="sq-next">Next Shirt</button><button class="btn primary" id="sq-done" data-back>Done</button></div>
+  </div>
+</div>
+
+<div class="modal" id="m-import" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="im-eyebrow im-title">
+    <div class="im-head">
+      <div><p class="eyebrow" id="im-eyebrow">Add Your Team</p><h3 id="im-title">Paste Your Link</h3><div class="im-league" id="im-league" hidden></div></div>
+      <span class="preview" id="im-jersey" hidden></span>
+    </div>
+    <p class="im-line" id="im-line" hidden>Paste a Pitchero or tournament link there.</p>
+    <div class="im-paste" id="im-field"><input class="inp" id="im-url" type="url" inputmode="url" aria-labelledby="im-title" placeholder="https://" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" maxlength="2048"><button class="btn" id="im-paste" hidden>Paste</button></div>
+    <p class="im-err" id="im-err" role="alert" hidden></p>
+    <div class="ab im-level" id="im-level" hidden><span class="lbl" id="im-level-lbl">Level</span><button class="step" id="im-lv-down" aria-label="Lower Level">−</button><span class="im-lv-name lv-line"><span id="im-lv-name"></span><span id="im-lv-stars"></span></span><button class="step" id="im-lv-up" aria-label="Higher Level">+</button></div>
+    <p class="stat-note im-kept" id="im-kept" role="status" hidden></p>
+    <div class="im-cols" id="im-cols" hidden>
+      <div class="field"><span class="lbl">Shirt</span><div class="swatches" id="im-kit"></div></div>
+      <div class="field"><span class="lbl">Trim</span><div class="swatches" id="im-trim"></div></div>
+    </div>
+    <button class="btn primary" id="im-go">Import</button>
+    <div class="row2 one" id="im-row"><button class="btn" id="im-back" data-back>Back to Teams</button><button class="btn warn" id="im-alt" hidden>Remove League</button></div>
+    <div class="row2" id="im-mine" hidden><button class="btn" id="im-make">Make This My Team</button><button class="btn" id="im-not" data-back>Not Now</button></div>
+  </div>
+</div>
+
+<section class="screen" id="s-hub" hidden>
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow" id="hub-eyebrow">Championship</p><h2 class="title" id="hub-title">Round 1 of 5</h2><p class="chase" id="hub-chase"></p></div></div>
+    <div id="hub-next"></div>
+    <div class="honours" id="hub-hon" hidden></div>
+    <div class="season-summary" id="hub-summary"></div>
+    <details class="cabinet" id="hub-cabinet"><summary>Trophy Cabinet</summary><div id="hub-history"></div></details>
+    <div class="tbl"><table>
+      <thead><tr><th class="rk">#</th><th class="t">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
+      <tbody id="hub-table"></tbody>
+    </table></div>
+    <div class="results" id="hub-results"></div>
+    <div class="row2"><button class="btn" id="hub-back" data-back>Back to Menu</button><button class="btn warn" id="hub-reset">Start Fresh</button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-cup" hidden>
+  <div class="wrap cup-hub">
+    <div class="cup-main">
+      <div class="head"><div><p class="eyebrow" id="cup-eyebrow">European Cup</p><h2 class="title" id="cup-title">Semi-Final</h2><p class="chase" id="cup-line"></p></div></div>
+      <div id="cup-next"></div>
+      <div class="row2"><button class="btn" id="cup-back" data-back>Back to Menu</button><button class="btn warn" id="cup-reset">Start Fresh</button></div>
+    </div>
+    <div class="cup-side"><div id="cup-last"></div><div id="cup-draw"></div></div>
+  </div>
+</section>
+
+<section class="screen" id="s-setup" tabindex="-1" aria-labelledby="su-step su-title" hidden>
+  <div class="su">
+    <div class="su-head"><button class="btn su-back" id="su-back" data-back disabled>Back</button><div class="su-name"><p class="eyebrow" id="su-step"></p><h2 class="title" id="su-title">Age Group</h2></div><button class="btn su-skip" id="su-skip">Skip</button></div>
+    <div class="su-opts" id="su-opts" role="group" aria-labelledby="su-title"></div>
+    <button type="button" class="btn primary su-quick" id="su-quick" hidden>Play a Quick Match</button>
+  </div>
+</section>
+
+<section class="screen" id="s-profile" tabindex="-1" aria-labelledby="pf-title" hidden>
+  <div class="pf">
+    <div class="su-head pf-head"><button class="btn su-back" id="pf-back" data-back>Back to Team</button><div class="su-name"><h2 class="title" id="pf-title">My Profile</h2></div></div>
+    <div class="pf-body">
+      <div class="pf-me">
+        <div class="cr-lookpic pf-pic"><canvas id="pf-cv" width="126" height="158" aria-hidden="true" hidden></canvas><span id="pf-shirt"></span></div>
+        <button class="btn" id="pf-look">Change Look</button>
+      </div>
+      <div class="pf-rows">
+        <div class="field"><span class="lbl" id="pf-age-l">Age Group</span><div class="seg pf-age" id="pf-age" role="group" aria-labelledby="pf-age-l"></div></div>
+        <div class="field"><span class="lbl" id="pf-gender-l">Gender</span><div class="seg" id="pf-gender" role="group" aria-labelledby="pf-gender-l"></div></div>
+        <div class="field"><span class="lbl">My Team</span><div class="pf-team"><span class="pf-club" id="pf-club"></span><button class="btn" id="pf-team">Change</button></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-career-new" hidden>
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow">Career</p><h2 class="title">New Player</h2></div><button class="btn cr-headback" id="cn-back" data-back>Back to Menu</button></div>
+    <div class="cr-newgrid">
+      <div class="cr-left">
+        <div class="field"><span class="lbl">Your Player</span><div class="yours cr-yours"><canvas id="cn-preview" width="126" height="158" aria-hidden="true" hidden></canvas><span class="cr-mineline" id="cn-mine"></span><div class="cr-yourbtns"><button class="btn" id="cn-change">Change Club</button><button class="btn" id="cn-look-go">Change Look</button></div></div></div>
+        <div class="field"><span class="lbl">Team</span><div class="seg" id="cn-cat"><button>Men</button><button>Women</button></div></div>
+        <div class="field"><span class="lbl">Play as</span><div class="seg" id="cn-mode"><button>Whole Team</button><button>My Player</button></div></div>
+      </div>
+      <div class="cr-form">
+        <label class="field"><span class="lbl">First Name</span><input class="inp" id="cn-name" maxlength="12" placeholder="Optional" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label><p class="stat-note" id="cn-note" role="status" hidden></p>
+        <div class="field"><span class="lbl">Position</span><div class="seg" id="cn-pos"><button>Forward</button><button>Back</button></div></div>
+        <div class="field"><span class="lbl">Playing Role</span><div class="seg" id="cn-num"></div></div>
+        <button class="btn primary" id="cn-go">Start Career</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-career-look" tabindex="-1" hidden>
+  <div class="wrap">
+    <div class="head ck-head"><button class="btn ck-pback" id="ck-pback" data-back hidden>Back</button><div><p class="eyebrow">New Player</p><h2 class="title">Your Look</h2></div><button class="btn ck-skip" id="ck-skip" hidden>Skip</button></div>
+    <div class="cr-lookgrid">
+      <div class="cr-lookcol">
+        <div class="cr-lookpic"><canvas id="ck-pic" width="126" height="158" aria-hidden="true" hidden></canvas><span id="ck-shirt"></span></div>
+        <div class="field"><span class="lbl">Build</span><div class="seg" id="ck-build"><button>Small</button><button>Medium</button><button>Big</button></div></div>
+        <div class="field ck-body-f" id="ck-body-f" hidden><span class="lbl">Body</span><div class="seg" id="ck-body" role="group" aria-label="Body"></div></div>
+      </div>
+      <div class="cr-lookcol">
+        <div class="field"><span class="lbl">Skin</span><div class="swatches cr-sw" id="ck-skin"></div></div>
+        <div class="field"><span class="lbl">Hair Colour</span><div class="swatches cr-sw" id="ck-hair"></div></div>
+      </div>
+      <div class="cr-lookcol">
+        <div class="field"><span class="lbl">Hair Style</span><div class="seg cr-styles" id="ck-style"><button>Short</button><button>Shaved</button><button>Big Hair</button><button>Scrum Cap</button><button>Headband</button><button>Bun</button><button>Ponytail</button><button>Plait</button><button>Long Plait</button><button>Bunches</button><button>High Ponytail</button><button>Long Bob</button></div></div>
+        <button class="btn" id="ck-back" data-back>Back to New Player</button>
+        <button class="btn primary" id="ck-done" hidden>Done</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-career" hidden>
+  <div class="wrap cr-hub">
+    <div class="cr-card" id="cr-card"></div>
+    <div class="cr-main">
+      <div class="head"><div><p class="eyebrow" id="cr-eyebrow">Career</p><h2 class="title" id="cr-title">Round 1 of 5</h2><p class="chase" id="cr-line"></p><p class="cr-gain" id="cr-gain" hidden></p></div></div>
+      <div class="cr-dilemma" id="cr-dilemma" hidden></div>
+      <div id="cr-next"></div>
+      <button class="btn primary" id="cr-play">Play Match</button>
+      <div class="row2" id="cr-trow"><button class="btn" id="cr-train">Train</button><button class="btn" id="cr-table">Table</button></div>
+      <div class="row2"><button class="btn" id="cr-back" data-back>Back to Menu</button><button class="btn" id="cr-player">My Career</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-seven" hidden>
+  <div class="wrap seven-wrap">
+    <div class="head"><div><p class="eyebrow" id="seven-head"></p><h2 class="title">My Career</h2></div><button class="btn cr-headback" id="seven-back" data-back>Back to Career</button></div>
+    <div class="seven-split"><div>
+      <div class="seg" id="seven-tabs"><button>Position</button><button>Journal</button><button>Achievements</button><button>Scrapbook</button></div>
+      <div id="seven-list"></div>
+    </div><div id="seven-detail"></div></div>
+    <button class="btn warn" id="cr-reset">Start Fresh</button>
+  </div>
+</section>
+<section class="screen" id="s-career-train" hidden>
+  <div class="wrap ct-wrap">
+    <div class="head ct-head"><div><p class="eyebrow">Training</p><h2 class="title">Pick a Game</h2></div></div>
+    <div class="ct-list" id="ct-list"></div>
+    <button class="btn ct-back" id="ct-back" data-back>Back to Career</button>
+  </div>
+</section>
+
+<section class="screen" id="s-career-table" hidden>
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow" id="cl-eyebrow">Career</p><h2 class="title">Table</h2></div></div>
+    <div class="tbl"><table>
+      <thead><tr><th class="rk">#</th><th class="t">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
+      <tbody id="cl-table"></tbody>
+    </table></div>
+    <div class="results" id="cl-results"></div>
+    <button class="btn" id="cl-back" data-back>Back to Career</button>
+  </div>
+</section>
+
+<section class="screen" id="s-career-draw" hidden>
+  <div class="wrap cup-hub">
+    <div class="cup-main">
+      <div class="head"><div><p class="eyebrow" id="cd-eyebrow">Career</p><h2 class="title" id="cd-title">Knockouts</h2><p class="chase" id="cd-line"></p></div></div>
+      <div id="cd-last"></div>
+      <button class="btn" id="cd-back" data-back>Back to Career</button>
+    </div>
+    <div class="cup-side" id="cd-draw"></div>
+  </div>
+</section>
+
+<section class="screen" id="s-career-end" hidden>
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow" id="ce-eyebrow"></p><h2 class="title" id="ce-title"></h2><p class="chase" id="ce-line"></p></div><span id="ce-shirt"></span></div>
+    <div class="cr-end" id="ce-body"></div>
+    <div id="ce-act"></div>
+    <div class="row2"><button class="btn" id="ce-back" data-back>Back to Menu</button><button class="btn warn" id="ce-new">Start New Career</button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-help" hidden>
+  <div class="wrap">
+    <div class="head"><div><h2 class="title">How to Play</h2></div></div>
+    <div class="ctl" id="h-pic">
+      <i class="ctl-ring" aria-hidden="true"><i></i></i>
+      <div class="ctl-js x"><b class="ctl-j x"><small class="t">Drag</small> Run</b><b class="ctl-j x"><small class="tp">Flick Across</small><small class="k">Tap Across</small> Side Step</b><b class="ctl-j x"><small class="tp">Pull Back</small><small class="k">Tap Back</small> Dummy</b></div>
+      <span class="ctl-b c">Sprint</span><span class="ctl-b b">Kick</span><span class="ctl-b a">Pass</span><i class="ctl-p" aria-hidden="true"></i>
+      <div class="ctl-js b"><b class="ctl-j b"><small>Tap</small> Chip</b><b class="ctl-j b">Switch</b><b class="ctl-j b">Drop Goal</b></div>
+      <div class="ctl-js a"><b class="ctl-j a"><small>Scrum</small> Push</b><b class="ctl-j a"><small>Lineout</small> Jump</b><b class="ctl-j a"><small>Hold</small> Long Pass</b><b class="ctl-j a">Tackle</b><b class="ctl-j a">Offload</b></div>
+      <div class="ctl-js p"><b class="ctl-j p">Pause</b></div>
+    </div>
+    <div class="ctl-keys desk-only" id="h-keys"><div class="ctl-krow" id="h-kb"><span class="lbl">Keyboard</span></div><div class="ctl-krow" id="h-pad"><span class="lbl">Controller</span></div></div>
+    <div class="scoring">
+      <div><b>5</b><span>Try</span></div><div><b>2</b><span>Conversion</span></div><div><b>3</b><span>Penalty</span></div><div><b>3</b><span>Drop Goal</span></div>
+    </div>
+    <button class="btn" id="h-back" data-back>Back to Menu</button>
+  </div>
+</section>
+
+<section class="screen" id="s-join" hidden>
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow">2 Players</p><h2 class="title">Players</h2></div></div>
+    <div class="seats">
+      <div class="seat p1 s0">
+        <p class="eyebrow p1"><i class="stag s0">1</i>Player 1<button class="hc-tick" id="jt0" aria-label="Hints"><i></i><span>Hints</span></button></p>
+        <div class="devrow"><p class="dev" id="j-dev0">Keyboard</p><button class="btn" id="j-kb0" hidden>Use Keyboard</button></div>
+        <div class="legend" id="j-leg0"></div>
+        <div class="set"><span class="lbl">Difficulty</span><div class="seg" id="j-diff0"><button>Juniors</button><button>Adults</button><button>Professional</button></div></div>
+      </div>
+      <div class="seat p2 s1">
+        <p class="eyebrow p2"><i class="stag s1">2</i>Player 2<button class="hc-tick" id="jt1" aria-label="Hints"><i></i><span>Hints</span></button></p>
+        <div class="devrow"><p class="dev" id="j-dev1">Keyboard</p><button class="btn" id="j-kb1" hidden>Use Keyboard</button></div>
+        <div class="legend" id="j-leg1"></div>
+        <div class="set"><span class="lbl">Difficulty</span><div class="seg" id="j-diff1"><button>Juniors</button><button>Adults</button><button>Professional</button></div></div>
+      </div>
+    </div>
+    <p class="resume-note" id="j-pad">Controller · Press Any Button</p>
+    <button class="btn primary" id="j-go">Pick Teams</button>
+    <div class="row2"><button class="btn" id="j-swap">Swap Players</button><button class="btn" id="j-back" data-back>Back to Menu</button></div>
+  </div>
+</section>
+
+<div class="modal" id="m-pen" hidden>
+  <div class="card">
+    <div class="eyerow"><p class="eyebrow" id="p-eyebrow">Penalty</p><button class="hc-tick" id="ht-pen" aria-label="Hints"><i></i><span>Hints</span></button></div>
+    <h3 id="p-meta">34m to the Posts</h3>
+    <button class="btn primary" id="p-goal">Kick at Goal<small class="hsub" id="p-goal-s">3 Points</small></button>
+    <div class="row2"><button class="btn" id="p-touch">Kick to Touch<small class="hsub">Lineout Upfield</small></button><button class="btn" id="p-tap">Tap and Go<small class="hsub">Play On Now</small></button></div>
+  </div>
+</div>
+
+<div class="modal" id="m-tut" hidden>
+  <div class="card">
+    <p class="eyebrow" id="tu-eye">Tutorial</p>
+    <h3 id="tu-title">Get Past</h3>
+    <p id="tu-text">Beat the Last Defender</p>
+    <div class="row2" id="tu-row"><button class="btn" id="tu-skip">Skip</button><button class="btn" id="tu-next">Next</button></div>
+    <button class="btn primary" id="tu-play" hidden>Play</button>
+  </div>
+</div>
+
+<div class="modal" id="m-break" hidden>
+  <div class="card" id="br-scorecard">
+    <div class="md-pause-row md-reel-row">
+      <p class="eyebrow" id="br-eyebrow">Half Time</p>
+      <div id="br-reel" role="group" aria-label="Match highlights" hidden>
+        <button id="br-reel-prev" type="button" class="btn" aria-label="Previous highlight" hidden>‹</button>
+        <button id="br-replay" type="button" class="btn" hidden>
+          <span aria-live="polite" aria-atomic="true"><span id="br-film-name"></span><small id="br-film-count"></small></span>
+        </button>
+        <button id="br-reel-next" type="button" class="btn" aria-label="Next highlight" hidden>›</button>
+        <button id="br-reel-all" type="button" class="btn" aria-label="Play match highlights" hidden>Play all</button>
+      </div>
+    </div>
+    <div class="final"><span class="fin"><i class="stag s0" id="br-t0" hidden>1</i><span id="br-n0">ENG</span></span><span class="big" id="br-sc">0 – 0</span><span class="fin r"><span id="br-n1">FRA</span><i class="stag s1" id="br-t1" hidden>2</i></span></div>
+    <p class="meta" id="br-tries">Tries 0 – 0</p>
+    <section id="br-analysis" aria-label="Half-time coaching" hidden></section>
+    <div class="br-stats" id="br-stats" hidden></div>
+    <div class="br-medals" id="br-medals" hidden></div>
+    <p class="meta" id="br-pts" hidden></p>
+    <p class="meta" id="br-series" hidden></p>
+    <p class="meta" id="br-seat" hidden></p>
+    <div id="br-actions">
+      <button class="btn primary" id="br-go">Second Half</button>
+      <button class="btn" id="br-more" type="button" aria-controls="br-sheet" hidden>Coach’s board</button>
+    </div>
+    <div class="row2" id="br-row" hidden><button class="btn" id="br-teams">Change Teams</button><button class="btn" id="br-menu">Back to Menu</button></div>
+  </div>
+  <section id="br-sheet" role="dialog" aria-modal="true" aria-labelledby="br-heading" hidden>
+    <div class="br-sheet-top">
+      <div><p class="eyebrow" id="br-period"></p><h3 id="br-heading"></h3></div>
+      <button class="btn" type="button" id="br-back" data-back>Back to score</button>
+    </div>
+    <div id="br-board" hidden>
+      <figure>
+        <div id="br-pitch"></div>
+        <figcaption id="br-key"></figcaption>
+      </figure>
+      <div class="br-explain">
+        <div aria-live="polite" aria-atomic="true">
+          <p class="eyebrow" id="br-moment"></p>
+          <h4 id="br-insight"></h4>
+          <p id="br-tip"></p>
+        </div>
+        <div id="br-board-tools">
+          <button class="btn" type="button" id="br-again">Replay move</button>
+          <button class="btn" type="button" id="br-next">Next move</button>
+        </div>
+      </div>
+    </div>
+    <div id="br-interview" hidden>
+      <div id="br-topics" role="group" aria-label="Choose a question">
+        <button class="btn" id="br-q0" type="button"></button>
+        <button class="btn" id="br-q1" type="button"></button>
+        <button class="btn" id="br-q2" type="button"></button>
+      </div>
+      <div id="br-exchange" aria-live="polite" aria-atomic="true">
+        <p class="eyebrow">Reporter</p><h4 id="br-question"></h4>
+        <p class="eyebrow">Player</p><p id="br-reply"></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<button id="md-replay-close" type="button" hidden>Back to score</button>
+<button id="md-skip" hidden type="button">Skip intro</button>
+<p id="md-caption" hidden></p>
+<div class="modal" id="m-pause" hidden>
+  <div class="card">
+    <p class="eyebrow">Paused</p>
+    <h3 id="pz-score">England 0 – 0 France</h3>
+    <p id="pz-seat" hidden></p>
+    <button class="btn primary" id="pz-resume">Resume</button>
+    <div id="pz-audio" role="group" aria-label="Audio">
+      <button class="btn pz-switch" id="pz-sound" type="button" aria-pressed="true" title="Turn all game audio on or off">Sound<span aria-hidden="true"></span></button>
+      <button class="btn pz-switch" id="pz-commentary" type="button" aria-pressed="false" title="Play commentary when sound is on">Commentary<span aria-hidden="true"></span></button>
+    </div>
+    <button class="btn" id="pz-cam-back" aria-label="Back to pause menu" hidden>Back</button>
+    <div id="pz-hints">
+      <div class="set"><span class="lbl" id="pz-hl0">Hints</span><div class="seg" id="pz-h0"><button>On</button><button>Off</button></div></div>
+      <div class="set" id="pz-hrow1" hidden><span class="lbl">Player 2 Hints</span><div class="seg" id="pz-h1"><button>On</button><button>Off</button></div></div>
+      <div class="set" id="pz-cam" hidden><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button>Side</button></div></div>
+    </div>
+    <p class="pz-cam-note" id="pz-cam-note" hidden>The Camera Changes After This Close-Up</p>
+    <button class="btn warn" id="pz-quit">Quit Match</button>
+  </div>
+</div>
+
+<div class="modal" id="m-store" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="st-title">
+    <div class="st-head">
+      <p class="eyebrow" id="st-eyebrow">Unlock</p>
+      <h3 id="st-title" data-fit>Full Game</h3>
+      <div class="st-have" id="st-have" hidden></div>
+      <p class="st-msg" id="st-msg" role="status" hidden></p>
+    </div>
+    <div class="st-offers" id="st-offers"></div>
+    <div class="st-foot">
+      <div class="row2" id="st-links" hidden><button class="btn" id="st-privacy">Privacy</button><button class="btn" id="st-support">Support</button><button class="btn" id="st-reset" hidden>Reset Minis Level</button><button class="btn" id="st-easy" hidden>Move Up to Juniors</button></div>
+      <div class="row2" id="st-row"><button class="btn" id="st-restore">Restore Purchases</button><button class="btn" id="st-back" data-back>Back to Menu</button></div>
+    </div>
+  </div>
+</div>
+<span id="st-locked" hidden>Locked</span>
+
+<div class="modal" id="m-gate" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="pg-eyebrow" aria-describedby="pg-q">
+    <p class="eyebrow" id="pg-eyebrow">Ask a Grown-Up</p>
+    <div class="pg-ask"><h3 id="pg-q">What is seventeen times six?</h3><output class="pg-ans" id="pg-ans" aria-live="polite"></output></div>
+    <div class="pg-keys"><button class="btn" id="pg-k1">1</button><button class="btn" id="pg-k2">2</button><button class="btn" id="pg-k3">3</button><button class="btn" id="pg-k4">4</button><button class="btn" id="pg-k5">5</button><button class="btn" id="pg-k6">6</button><button class="btn" id="pg-k7">7</button><button class="btn" id="pg-k8">8</button><button class="btn" id="pg-k9">9</button><button class="btn" id="pg-k0">0</button></div>
+    <div class="row2"><button class="btn" id="pg-del">Delete</button><button class="btn" id="pg-cancel" data-back>Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal" id="m-players" hidden>
+  <div class="card mp-card" role="dialog" aria-modal="true" aria-labelledby="mp-q">
+    <h3 id="mp-q">Skill Games</h3>
+    <div class="row2"><button class="btn primary" id="mp-one">1 Player</button><button class="btn" id="mp-two">2 Players</button></div>
+    <button class="btn" id="mp-back" data-back>Back to Skill Games</button>
+  </div>
+</div>
+
+<div class="modal" id="m-minis" hidden>
+  <div class="card" role="alertdialog" aria-modal="true" aria-labelledby="mn-q" aria-describedby="mn-line">
+    <h3 id="mn-q">Leave Minis?</h3>
+    <p class="mn-line" id="mn-line">Minis is tag rugby, with no tackles or contact games.</p>
+    <div class="row2"><button class="btn" id="mn-go">Change</button><button class="btn" id="mn-keep" data-back>Keep Minis</button></div>
+  </div>
+</div>
+
+<div class="modal" id="m-link" hidden>
+  <div class="card" role="alertdialog" aria-modal="true" aria-labelledby="ln-q">
+    <h3 id="ln-q">Make Your Club My Team?</h3>
+    <div class="row2"><button class="btn" id="ln-go">Change</button><button class="btn" id="ln-keep" data-back>Keep</button></div>
+  </div>
+</div>
+
+<div class="modal" id="m-wall" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="wl-eyebrow wl-title">
+    <div><p class="eyebrow" id="wl-eyebrow">Supporters' Wall</p><h3 id="wl-title">Super Fan</h3></div>
+    <div class="wl-step" id="wl-age">
+      <p class="wl-q">Are you 18 or over?</p>
+      <div class="row2"><button class="btn" id="wl-yes">Yes, I'm 18 or Over</button><button class="btn" id="wl-no" data-back>Cancel</button></div>
+    </div>
+    <div class="wl-step" id="wl-name" hidden>
+      <label class="field"><span class="lbl">How Your Name Appears</span><input class="inp" id="wl-input" maxlength="40" placeholder="First Name and Town or Initial" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="send"></label>
+      <div class="row2"><button class="btn" id="wl-go" disabled>Continue</button><button class="btn" id="wl-cancel" data-back>Cancel</button></div>
+    </div>
+  </div>
+</div>
+
+<section class="screen" id="s-cabinet" hidden>
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow">Championship</p><h2 class="title">Trophy Cabinet</h2></div></div>
+    <div class="cabinet home-cabinet" id="home-history"></div>
+    <button class="btn" id="cab-back" data-back>Back to Team</button>
+  </div>
+</section>
+<section class="screen" id="s-duel" hidden>
+  <div class="du">
+    <div class="su-head du-head"><button class="btn su-back" id="du-back" data-back>Back to Play</button><div class="su-name"><p class="eyebrow" id="du-eyebrow">Play</p><h2 class="title" id="du-title">Skills Duel</h2></div></div>
+    <div class="du-set" id="du-set">
+      <div class="du-names">
+        <label class="field"><span class="lbl">Player 1</span><input class="inp" id="du-n0" maxlength="12" placeholder="Player 1" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+        <label class="field"><span class="lbl">Player 2</span><input class="inp" id="du-n1" maxlength="12" placeholder="Player 2" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+      </div>
+      <div class="field" id="du-len"><span class="lbl" id="du-len-l">Games</span><div class="seg" role="group" aria-labelledby="du-len-l"><button id="du-l3" aria-pressed="true">Best of 3</button><button id="du-l5" aria-pressed="false">Best of 5</button></div></div>
+      <p class="du-note" id="du-note" role="status"></p>
+      <button class="btn primary du-go" id="du-go">Start Duel</button>
+    </div>
+    <div class="du-pass" id="du-pass" hidden>
+      <p class="du-score" id="du-score"></p>
+      <p class="du-last" id="du-last" hidden></p>
+      <p class="du-game"><span class="dc-icon" id="du-icon" aria-hidden="true"></span><span id="du-game"></span></p>
+      <p class="du-who" id="du-who"></p>
+      <button class="btn primary du-start" id="du-start">Tap to Start</button>
+    </div>
+    <div class="du-end" id="du-end" hidden>
+      <div class="du-table" id="du-table"></div>
+      <div class="row2 du-row"><button class="btn primary" id="du-again">Rematch</button><button class="btn" id="du-done" data-back>Back to Play</button></div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="s-locker" hidden>
+  <div class="wrap lk-wrap">
+    <div class="head lk-head"><div><p class="eyebrow lk-tally" id="lk-tally"></p><h2 class="title">Locker</h2></div></div>
+    <div class="seg lk-tabs" id="lk-tabs"><button>Medals</button><button>Ball</button><button>Boots</button><button>Legends</button><button>Achievements</button></div>
+    <div class="lk-body" id="lk-body"></div>
+    <button class="btn lk-back" id="lk-back" data-back>Back to Team</button>
+  </div>
+</section>
+<div id="practice-cue" hidden aria-live="polite"><strong id="pr-objective"></strong><span id="pr-cue"></span></div>
+<div id="drill-hud" hidden><span id="dh-pips"></span><span id="dh-num" hidden></span><span id="dh-bar" hidden><i></i></span></div>
+<div id="drill-demo" hidden aria-live="polite"><strong id="demo-step"></strong><span id="demo-cap"></span><em id="demo-coach" hidden>Learn Real Tackling With a Club Coach. Not One to Try at Home.</em></div>
+<button class="btn" id="demo-skip" hidden>Skip</button>
+<div class="modal" id="m-practice" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="pr-result">
+    <p class="eyebrow" id="pr-eyebrow">Skill Games</p>
+    <div class="pr-title"><span class="dc-icon" id="pr-icon" aria-hidden="true"></span><h2 id="pr-result"></h2></div>
+    <div class="pr-stars" id="pr-stars" role="img" aria-label="" hidden></div>
+    <p id="pr-feedback"></p>
+    <p id="pr-tip" hidden></p>
+    <p class="pr-coach" id="pr-coach" hidden>Learn Real Tackling With a Club Coach. Not One to Try at Home.</p>
+    <div class="stack">
+      <div class="row2" id="pr-roles" hidden><button class="btn primary" id="pr-runner">Runner</button><button class="btn primary" id="pr-passer">Passer</button></div>
+      <div class="row2" id="pr-go"><button class="btn primary" id="pr-retry">Try Again</button><button class="btn" id="pr-watch">Watch How</button></div>
+      <div class="row2" id="pr-row"><button class="btn" id="pr-next">Next Game</button><button class="btn" id="pr-select" data-back>Back to Skill Games</button></div>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+const overview=document.getElementById('club-back');
+overview.addEventListener('click',()=>location.assign('../'));
+const message=document.getElementById('notice');
+function failed(){message.textContent='The game couldn’t load. Please refresh to try again.';}
+window.addEventListener('error',failed,{once:true});
+document.getElementById('rugby-game').hidden=false;
+</script>
+<script src="voices.js" onerror="failed()"></script>
+<script src="game.js" onerror="failed()"></script>
+<script>
+if(message.textContent==='Loading Tryline Rugby…' && typeof reviewVoices==='object'){
+  document.getElementById('loading').remove();
+  window.removeEventListener('error',failed);
+  window.dispatchEvent(new Event('resize'));
+  document.getElementById('b-match').focus({preventScroll:true});
+}
+</script></body></html>

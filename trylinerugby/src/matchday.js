@@ -11,20 +11,18 @@ const DAY_CALLS = ['here','on','open'];
 // player's age or commentary. Half-time review still needs dayReceiver at every level.
 const dayCallsOn = () => settings.fieldCalls !== false && levelOf(0) === 0 &&
   isHuman(0) && !M.two && !M.auto && !M.careerPro;
-let dayState = null, dayPanel = null, dayPack = null;
+let dayState = null, dayPack = null;
 // Lines heard only once per fixture can still vary across a rematch.
 // Keep this on the page, never in a saved game or the simulation's RNG.
 const dayRematch = {welcome:0,dry:0,rain:0,night:0,close:0};
 const dayCurrent = () => dayState && dayState.match === M && !practice && !M.demo && !M.headless ? dayState : null;
-const dayPanelOpen = () => !!dayPanel;
 const dayIntroOn = () => !!(dayCurrent() && dayState.intro > 0 && !M.paused);
 
 function matchConditions() {
   if (!M || M.demo || practice) return 'day';
-  return dayCurrent()?.weather || (settings.weather === 'auto' ? 'day' : settings.weather);
+  return dayCurrent()?.weather || (M.headless && settings.weather !== 'auto' ? settings.weather : 'day');
 }
 function dayChooseWeather() {
-  if (settings.weather !== 'auto') return settings.weather;
   // Every device draws locally. A repeatable sequence keeps the same weather after pausing.
   const n = M.nat[0].id.charCodeAt(0) + M.nat[1].id.charCodeAt(0) + Math.floor(M.wind.a * 20) + (M.halfLen || 0);
   return ['day','night','day','rain','night'][Math.abs(Math.floor(n)) % 5] || 'day';
@@ -55,7 +53,6 @@ function daySkipIntro() {
 function matchdayPause() {
   daySkipIntro(); daySilence();
   if (dayState) dayState.lastCall = Math.max(dayState.lastCall, dayState.now - DAY_TUNE.callGap + 0.65);
-  $('md-pause').hidden = !!practice;
 }
 function matchdayEnd() {
   if (!dayState) return;
@@ -155,7 +152,7 @@ function dayAnalysis(d, id, team) {
 }
 function dayReplyRoom(a, finishing = false) {
   if (!a || !settings.sound || !settings.commentary || M.paused || M.tut || document.hidden ||
-      dayPanelOpen() || dayWatching() || M.over || a.scores.some((score,t) => score !== M.score[t])) return false;
+      dayWatching() || M.over || a.scores.some((score,t) => score !== M.score[t])) return false;
   if (a.half) return M.phase === 'break' && M.half === 1;
   if (M.hooter) return false;
   if (M.cut) return M.cut.kind === 'goal' && !!M.cut.g?.judged;
@@ -180,7 +177,7 @@ function dayReplyFrame(d) {
 }
 function daySpeak(id, pan, priority, field = false, remark = null, prompt = null) {
   const d = dayCurrent();
-  if (!d || M.paused || M.tut || document.hidden || dayPanelOpen()) return false;
+  if (!d || M.paused || M.tut || document.hidden) return false;
   if (field ? !dayCallsOn() : !settings.commentary) return false;
   const reply = id === 'reply';
   if (!prompt && !field && !reply && priority < 3 && (d.now - d.lastLine < DAY_TUNE.voiceGap || d.now - d.lastCall < 1.6 ||

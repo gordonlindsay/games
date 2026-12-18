@@ -20,15 +20,15 @@ const fake=vm.runInNewContext(sound.slice(sound.indexOf('const bad = []'),sound.
 const {T,reseed}=await import('./harness.mjs');
 globalThis.AudioContext=fake.makeFake().Ctx;
 const D=T.debug,A=T.sound,K=T.kick,S=D.settings(),B=T.matchday,dt=T.STEP;
-B.close();S.sound=true;A.unlock();
+S.sound=true;A.unlock();
 const c=A.ctx();
 const clips=()=>c.nodes.filter(v=>v.kind==='buffer'&&v.buffer?.sampleRate===24000);
 const run=(code,skip='normal',testPace=null)=>{
  if(T.M&&!T.M.demo)D.exitMatch();
  reseed(122);
- Object.assign(S,{tut:D.TUT_IDS.slice(),hints:false,sound:true,commentary:true,fieldCalls:false,coach:false,presentation:false,weather:'day',cam:4,played:9,diff:1,kids:false,international:false});
+ Object.assign(S,{tut:D.TUT_IDS.slice(),hints:false,sound:true,commentary:true,fieldCalls:false,coach:false,presentation:false,cam:4,played:9,diff:1,kids:false,international:false});
  const n=clips().length;
- D.startMatch(0,1,false);
+ D.startMatch(0,1,false);B.state().weather='day';
  const m=T.M, pace=testPace??T.clarity.matchPace();let acc=0;
  m.phase='play';m.cut=null;m.set=null;m.wind={mph:0,a:0};A.frame();
  let g=null,verdict=null,launch=null,catchAt=null,skipped=false;

@@ -80,13 +80,16 @@
       <button class="btn bx" id="b-career"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3L3 6l2 5 2.5-1.2V21h9V9.8L19 11l2-5-5.5-3c-.6 1.7-2 2.6-3.5 2.6S9.1 4.7 8.5 3z"/></svg><span class="bx-text"><span class="bx-name">Career</span><span class="bx-sub" id="career-note" hidden></span></span></button>
       <button class="btn bx" id="b-drills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l4.5 15h-13z"/><path d="M3 21h18M7.6 11h8.8"/></svg><span class="bx-text"><span class="bx-name">Skill Games</span></span></button>
       <button class="btn bx" id="b-set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.4"/><circle cx="15" cy="12" r="2.4"/><circle cx="8" cy="18" r="2.4"/></svg><span class="bx-text"><span class="bx-name">Settings</span></span></button>
+      <div id="home-audio" role="group" aria-label="Game audio">
+        <button class="btn pz-switch" type="button" id="home-sound" aria-pressed="true" title="Turn all game audio on or off">Sound<span aria-hidden="true"></span></button>
+        <button class="btn pz-switch" type="button" id="home-commentary" aria-pressed="false" title="Play commentary when sound is on">Commentary<span aria-hidden="true"></span></button>
+      </div>
     </nav>
     <div class="home-step" id="home-step" hidden>
       <div class="hs-head" id="hs-head">
         <button class="btn hs-back" id="hs-back" data-back>Back to Menu</button>
         <h2 class="hs-title" id="hs-title">Play</h2>
         <div class="seg ts-tabs" id="ts-tabs" role="tablist" aria-label="Team and Settings" hidden><button role="tab" id="ts-tab-team" data-tab="team" aria-selected="false" aria-controls="ts-team">My profile</button><button role="tab" id="ts-tab-game" data-tab="game" aria-selected="true" aria-controls="hp-settings">Game</button></div>
-        <button class="btn" id="md-open" hidden>Matchday</button>
       </div>
       <div class="hs-panel hp-match" id="hp-match" data-step="match" hidden>
         <button class="btn primary hm-go" id="b-gcont" hidden>Continue Championship</button>
@@ -161,7 +164,8 @@
       <div class="hs-panel hp-settings settings" id="hp-settings" data-step="settings" role="tabpanel" aria-labelledby="ts-tab-game" hidden>
         <div class="set set-diff"><span class="lbl">Difficulty</span><div class="seg" data-key="diff"><button>Minis</button><button>Juniors</button><button>Adults</button><button>Professional</button><button>International</button></div></div>
         <div class="set set-age"><span class="lbl" id="set-age-l">Age Group</span><div class="seg" id="set-age" role="group" aria-labelledby="set-age-l"></div></div>
-        <div class="set set-sound"><span class="lbl">Sound</span><div class="seg" data-key="sound"><button>On</button><button>Off</button></div></div>
+        <div class="set set-sound"><span class="lbl">Sound</span><div class="seg" data-key="sound" role="group" aria-label="Sound"><button>On</button><button>Off</button></div></div>
+        <div class="set set-commentary"><span class="lbl">Commentary</span><div class="seg" data-key="commentary" role="group" aria-label="Commentary"><button>On</button><button>Off</button></div></div>
         <div class="set set-hints"><span class="lbl">Match Help</span><div class="seg" data-key="hints" aria-label="Control hints and coach tips"><button>On</button><button>Off</button></div></div>
         <div class="set set-lang"><span class="lbl" id="set-lang-l" data-note="the rugby union the player plays under">Union</span><button class="btn" id="b-lang" aria-haspopup="dialog" aria-labelledby="set-lang-l lang-now"><span id="lang-shirt" aria-hidden="true"></span><span id="lang-now" translate="no">England</span></button></div>
         <button class="btn" id="b-grown" hidden>Grown-Ups</button>
@@ -542,49 +546,16 @@
 <button id="md-replay-close" type="button" hidden>Back to score</button>
 <button id="md-skip" hidden type="button">Skip intro</button>
 <p id="md-caption" hidden></p>
-<div class="modal" id="m-matchday" hidden>
-  <section class="md-sheet" role="dialog" aria-modal="true" aria-labelledby="md-title">
-    <div class="md-head">
-      <div><p class="eyebrow" id="md-kicker">TryLine Rugby</p><h2 id="md-title">Matchday</h2></div>
-      <div id="md-pair" aria-live="polite" aria-atomic="true" hidden></div>
-      <button class="btn" id="md-done" data-back>Done</button>
-    </div>
-    <button type="button" class="btn" id="md-more" aria-expanded="false" aria-controls="md-fields"><span>Conditions &amp; ground</span><strong id="md-summary"></strong></button>
-    <div class="md-opts" id="md-fields">
-      <div class="md-field md-weather">
-        <span id="md-weather-label">Conditions</span>
-        <div class="seg" id="md-weather" role="group" aria-labelledby="md-weather-label">
-          <button id="md-auto" data-note="conditions chosen by the game">Auto</button><button id="md-day" data-note="conditions: a match in daylight">Day</button><button id="md-rain">Rain</button><button id="md-night">Floodlights</button>
-        </div>
-      </div>
-      <div class="md-field">
-        <span id="md-ground-label" data-note="where the match is played, its stands and crowd">Ground</span>
-        <div class="seg" id="md-ground" role="group" aria-labelledby="md-ground-label">
-          <button id="md-g-auto" data-note="ground chosen by the fixture">Auto</button><button id="md-g-club" data-note="ground: a club ground">Club</button><button id="md-g-county">County</button>
-          <button id="md-g-international" aria-label="International test" data-note="ground: an international test match">Test</button>
-        </div>
-      </div>
-      <div class="md-field md-camera">
-        <span id="md-cam-label">Camera</span>
-        <div class="seg" id="md-cam" role="group" aria-labelledby="md-cam-label">
-          <button id="md-view0">Top</button><button id="md-view1">Low</button><button id="md-view3">Mid</button><button id="md-view4">High</button><button id="md-view5" aria-label="Side, touchline view" data-note="camera: the touchline view">Side</button>
-        </div>
-      </div>
-    </div>
-    <div class="md-foot">
-      <button class="btn md-switch" id="md-commentary" type="button" aria-label="Commentary" aria-pressed="true">Commentary<span aria-hidden="true"></span></button>
-      <p id="md-note" role="status"></p>
-      <button class="btn primary" id="md-play" hidden>Play matchday</button>
-    </div>
-  </section>
-</div>
-
 <div class="modal" id="m-pause" hidden>
   <div class="card">
-    <div class="md-pause-row"><p class="eyebrow">Paused</p><button id="md-pause" class="btn">Matchday</button></div>
+    <p class="eyebrow">Paused</p>
     <h3 id="pz-score">England 0 – 0 France</h3>
     <p id="pz-seat" hidden></p>
     <button class="btn primary" id="pz-resume">Resume</button>
+    <div id="pz-audio" role="group" aria-label="Audio">
+      <button class="btn pz-switch" id="pz-sound" type="button" aria-pressed="true" title="Turn all game audio on or off">Sound<span aria-hidden="true"></span></button>
+      <button class="btn pz-switch" id="pz-commentary" type="button" aria-pressed="false" title="Play commentary when sound is on">Commentary<span aria-hidden="true"></span></button>
+    </div>
     <button class="btn" id="pz-cam-back" aria-label="Back to pause menu" hidden>Back</button>
     <div id="pz-hints">
       <div class="set"><span class="lbl" id="pz-hl0">Hints</span><div class="seg" id="pz-h0"><button>On</button><button>Off</button></div></div>

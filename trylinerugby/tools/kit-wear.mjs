@@ -8,9 +8,9 @@ const D = T.debug, A = T.matchday, B = T.behind, K = T.kits, S = D.settings();
 Object.assign(S,{ sound:false, commentary:false, fieldCalls:false, presentation:false, cam:5 });
 D.view(844,390);
 function start(weather, extra = {}) {
-  S.weather = weather;
   T.newMatch(0,1,{ halfLen:120, diff:1, duels:'live', headless:false, ...extra });
   D.setMode('match'); D.setTwo(false); A.begin();
+  if (A.state()) A.state().weather = weather;
   const m = T.M, c = m.players[3];
   Object.assign(m,{ phase:'play', set:null, cut:null });
   Object.assign(c,{ x:74, y:34, vx:8, vy:0, fx:1, fy:0, down:0 });

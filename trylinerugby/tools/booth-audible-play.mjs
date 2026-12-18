@@ -18,18 +18,22 @@ const fake=vm.runInNewContext(sound.slice(sound.indexOf('const bad = []'),sound.
 const {T,reseed}=await import('./harness.mjs');
 globalThis.AudioContext=fake.makeFake().Ctx;
 const D=T.debug,A=T.sound,K=T.kick,S=D.settings(),B=T.matchday,dt=T.STEP;
-B.close();S.sound=true;A.unlock();
+S.sound=true;A.unlock();
 const c=A.ctx();
 const clips=()=>c.nodes.filter(v=>v.kind==='buffer'&&v.buffer?.sampleRate===24000);
 let baseline=0;
 const found=()=>clips().slice(baseline).map(n=>identify(n.buffer));
 const expect=(...list)=>assert.deepEqual([...found()],list);
 const active=()=>clips().filter(n=>!n.off);
-function start(extra={}){
+function start({venue='club',weather='day',...extra}={}){
  if(T.M&&!T.M.demo) D.exitMatch();
  assert.equal(active().length,0);
- Object.assign(S,{sound:true,commentary:true,fieldCalls:false,coach:false,tut:D.TUT_IDS.slice(),hints:false,presentation:false,venue:'club',weather:'day',played:9,diff:1,kids:false,international:false,...extra});
+ Object.assign(S,{sound:true,commentary:true,fieldCalls:false,coach:false,tut:D.TUT_IDS.slice(),hints:false,presentation:false,played:9,diff:1,kids:false,international:false,...extra});
  baseline=clips().length;D.startMatch(0,1,false);
+ // Exercise every opening clip by changing only the running fixture.
+ const cup=venue==='county'?'county':undefined;
+ B.state().ground=B.groundFor({nations:venue==='international',cup},{id:cup,round:2});
+ B.state().weather=weather;
  const m=T.M;m.phase='play';m.cut=null;m.set=null;
  Object.assign(m.ball,{carrier:m.players[2],state:'held',f:null});m.poss=m.ball.carrier.team;
  A.frame();return m;

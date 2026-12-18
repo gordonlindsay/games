@@ -324,7 +324,7 @@ const listKey = t => X.TEAM_LISTS.find(l => l.tier === 1 && l.teams.some(s => s.
   // the browser save: the field, partial restores, old saves
   K.set(null); K.setTurn(0); X.setChamp(null); X.save();
   const before = Object.keys(saved());
-  ok(!('cup' in saved()) && !('cupTurn' in saved()) && before.filter(k => k !== 'records' && k !== 'locker' && k !== 'form').join() === 'settings,champ,custom,champHistory,seasonSerial,career,importLeague',   // the Locker's field is there once a medal counted (src/locker.js), the games played as My Team once one did (form, src/persistence.js), and since build 11 the personal bests once one was set (records, src/achievements.js; the matches above set some)
+  ok(!('cup' in saved()) && !('cupTurn' in saved()) && before.filter(k => k !== 'locker' && k !== 'form').join() === 'records,settings,champ,custom,champHistory,seasonSerial,career,importLeague',   // Personal bests persist independently of the optional cup, locker and form data.
      `no cup, no field: a save has the fields it had (${before.join(', ')})`);
   ok(!('records' in saved()) || (Object.keys(saved().records).length > 0 && json(saved().records) === json(T.awards.values())),   // build 11's personal bests: saved only once there is one, and then just as they stand
      `a save's personal bests are there only once one is set, and are the game's (${json(saved().records)}, ${json(T.awards.values())})`);

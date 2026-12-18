@@ -514,7 +514,8 @@ pending('13. an import\'s side from its label (the teams builder)', async () => 
 // 14. the preview on the New Player screen
 {   // the career builder: Your Look's picture
   const man = JSON.parse(fs.readFileSync(new URL('../assets/players/players.json', import.meta.url), 'utf8'));
-  const A = B.ART, cv = { width:126, height:158, getContext:() => ({ clearRect() {}, save() {}, restore() {}, translate() {}, scale() {}, drawImage() {} }) };
+  const A = B.ART, cv = document.createElement('canvas');
+  cv.width = 126; cv.height = 158;
   A.state = 'off';
   /* Build 11 (5ad43eb) gave artPreview a drawn stand-in while the art is not in: the vector figure (figFB) and its head (paintHead), in the club's kit
      and the look's skin and hair, so New Player and Your Look show him before the atlas loads. The shirt now stands in only where there is no 2D
@@ -530,7 +531,7 @@ pending('13. an import\'s side from its label (the teams builder)', async () => 
     let spill = 0; globalThis.__ctxSpy = () => { spill++; };
     const drew = S.artPreview({ width:126, height:158, getContext:() => rec }, club, look);
     globalThis.__ctxSpy = null;
-    ok(drew === true && calls.includes('clearRect') && calls.filter(k => k === 'fill').length >= 6, `no art: the drawn figure stands in on its own canvas (${drew}, ${calls.filter(k => k === 'fill').length} fills)`);
+    ok(drew === true && calls.includes('clearRect') && calls.filter(k => k === 'fill').length >= 6 && !calls.includes('drawImage'), `no art: the drawn figure stands in on its own canvas (${drew}, ${calls.filter(k => k === 'fill').length} fills)`);
     ok(fills.has(String(club.kit).toLowerCase()) && fills.has(String(B.LOOK_SKIN[look.skin]).toLowerCase()) && fills.has(String(B.LOOK_HAIR[look.hair]).toLowerCase()), `in the club's shirt and the look's skin and hair (${[...fills].slice(0, 8).join(' ')})`);
     ok(depth === 0 && spill === 0 && K.setCtx(pitch) === pitch, `the canvas is restored and the pitch's context is never drawn on or left changed (${depth}, ${spill})`);
   }

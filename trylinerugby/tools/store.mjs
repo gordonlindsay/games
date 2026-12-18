@@ -529,9 +529,10 @@ for (const where of ['the app', 'the free web']) {
   const fills = []; globalThis.__ctxSpy = (k, a) => { if (k === 'fillStyle') fills.push(a[0]); };
   C.set(null); C.newOpen(); delete globalThis.__ctxSpy;
   const inKit = $('cn-preview').hidden ? /--kit:#1a1e4f/.test($('cn-mine').innerHTML) : fills.includes('#1a1e4f') && !/cr-shirt/.test($('cn-mine').innerHTML);
+  const guiShown = /Guildford/.test($('cn-mine').innerHTML);
   C.clubOpen();
   const cn = PK.view(0).group.teams.map(t => t.id);
-  ok(cn[0] === 'GUI' && cn.indexOf('GUI') < cn.indexOf('FAR') && PK.view(0).team.id === 'GUI' && inKit && C.draft().club.id === 'GUI', 'Career\'s new player: Guildford picked (Your Player in its kit), and first on its list');
+  ok(cn[0] === 'GUI' && cn.indexOf('GUI') < cn.indexOf('FAR') && PK.view(0).team.id === 'GUI' && inKit && guiShown && C.draft().club.id === 'GUI', 'Career\'s new player: Guildford picked (Your Player in its kit), and first on its list');
   X.setChamp(null); D.goHome(); T.home.champPick(T.home.myPool());
   ok(T.home.myClub().id === 'GUI' && D.settings().pool === 'sur' && X.teamPool() === 'sur' && $('t-go').textContent === 'Play as Guildford' && !$('t-go').hidden, 'My Team, unset, is the Super Fan\'s club: Championship on its list (Local · Surrey) with Play as Guildford');
   ok(PK.view(0).ladder[0].teams[0].id === 'GUI' && PK.view(0).i === 0, 'Guildford is the first side');
@@ -611,7 +612,9 @@ for (const where of ['the app', 'the free web']) {
   const block = html.slice(html.indexOf('<div class="modal" id="m-store"'), html.indexOf('<div class="modal" id="m-gate"'));
   ok(!/donat|charit|good cause/i.test(src + ui + block + read('store/README.md').replace(/never[^.]*(donation|charity)[^.]*\./gi, '')), 'never called a donation or charity (Apple 3.2.2): it says what the club gets');
   ok(!/—/.test(src + ui + block + read('store/README.md')) && !/[←-↙⇐-⇙]/.test(src + ui + block), 'no em dash or arrow');
-  ok(/\.hp-settings\.grown \.set-sound,\.hp-settings\.grown \.set-hints,\.hp-settings\.grown \.set-lang,\.hp-settings #b-grown\{grid-column:span 3\}/.test(css) && /\.hp-settings #b-grown\{align-self:end;min-height:47px;/.test(css), 'Grown-Ups shares Sound and Match Help\'s row in Settings, in equal quarters with Language, a segment\'s height (44px inside its edges) (re-pinned for the Camera row: it was Half Length\'s, in halves)');
+  // re-pinned for the merge with main (6d20a8b): main's Commentary joins Sound's row, so Union moves to Half Length's row and Grown-Ups is
+  // the fourth quarter after Sound, Commentary and Match Help (main's own row, as main had it)
+  ok(/\.hp-settings\.grown \.set-sound,\.hp-settings\.grown \.set-commentary,\.hp-settings\.grown \.set-hints,\.hp-settings #b-grown\{grid-column:span 3\}/.test(css) && /#hp-settings\.grown :is\(\.set-sound,\.set-commentary,\.set-hints,#b-grown\)\{grid-column:span 3\}/.test(css) && /\.hp-settings #b-grown\{align-self:end;min-height:47px;/.test(css), 'Grown-Ups shares Sound, Commentary and Match Help\'s row in Settings, in equal quarters, a segment\'s height (44px inside its edges) (re-pinned for the Camera row: it was Half Length\'s, in halves)');
   ok(/<div class="set set-age">[\s\S]*?<\/div><\/div>\s*<div class="set set-sound">[\s\S]*?<button class="btn" id="b-grown" hidden>Grown-Ups<\/button>\s*<div class="set set-half">/.test(html) && /\.hp-settings\.settings \.set-cam,\.hp-settings\.settings \.ver\{grid-row:4;/.test(css), 'with Age Group under Difficulty (src/profile.js), Grown-Ups stays on Sound and Match Help\'s row, now the third, and Half Length | Camera the fourth (its fit at every size: tools/profile.mjs and tools/home.mjs)');
 }
 

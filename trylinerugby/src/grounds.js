@@ -1,5 +1,4 @@
-/* Three acoustics. Auto follows the game that is actually being played.
-   A chosen atmosphere changes the stands and sound, never the competition.
+/* The competition and teams determine the crowd and acoustics.
    Each label is a phrase (K_), put into the language with T_ where it is shown (ui-broadcast.js, the only place it is drawn). */
 const DAY_GROUNDS = {
   club:{ id:'club', label:K_('Club ground'), base:0.52, edge:0.54, swing:0.28, late:0.19,
@@ -9,30 +8,18 @@ const DAY_GROUNDS = {
   international:{ id:'international', label:K_('International##ground: an international test stadium'), base:0.95, edge:0.73, swing:0.30, late:0.34,
     bass:90, treble:5100, space:0.114, returnGain:0.21, width:0.10 }
 };
-function dayGroundFor(m, currentCup, chosen) {
-  if (chosen !== 'auto' && DAY_GROUND_KEYS.includes(chosen)) return DAY_GROUNDS[chosen];
+function dayGroundFor(m, currentCup) {
   if (m?.cup === 'tour') return DAY_GROUNDS.international;  // including the composite touring side
   if (m?.cup === 'county' && currentCup?.id === 'county' && currentCup.round === 2) return DAY_GROUNDS.county;
   return (m?.nations ?? (m?.nat?.length === 2 && m.nat.every(isNation))) ? DAY_GROUNDS.international : DAY_GROUNDS.club;
 }
 function dayGroundPick() {
   const county = M?.cup === 'county' ? (M.career ? career?.cup : cup?.id === 'county' ? cup : career?.cup) : null;
-  return dayGroundFor(M,county,settings.venue);
+  return dayGroundFor(M,county);
 }
 function dayVenue() {
   // The cup advances before the full-time reel. Store the original venue.
   return dayCurrent()?.ground || DAY_GROUNDS.international;
-}
-function dayExhibitionTeams() {
-  if (settings.venue === 'club' || settings.venue === 'county') {
-    // Preview a local fixture without changing My Team or granting paid access.
-    const shortlist=CLUBS.filter(t=>!t.custom && !t.legend && storeTeamFree(t,'men') && t.id !== 'FAR');
-    if (shortlist.length >= 2) {
-      const home=shortlist[0], away=shortlist.find(t=>colorDist(home.kit,t.kit)>=145);
-      return [home,away||shortlist[1]];
-    }
-  }
-  return [NATIONS[0],NATIONS[1]];
 }
 // Filter the stadium bed, never the player's voice or the whistle. One early
 // reflection only. Everything belongs to the bed so teardown stays atomic.

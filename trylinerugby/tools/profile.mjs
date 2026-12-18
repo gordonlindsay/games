@@ -734,8 +734,11 @@ async function browserChecks() {
           ok(!lr.web.odd.length && !lr.app.odd.length && json(lr.web.ends) === json({ kidsL:'none', adultR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'b-lang' }) && json(lr.app.ends) === json({ kidsL:'none', adultR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'b-lang', grownR:'none', grownL:'b-lang' }),
             `${kind}: a controller's Left and Right stay in their row, Grown-Ups on Sound's, nothing past either end (${json(lr)})`);
           await p5.evaluate(() => document.querySelector('#hp-settings [data-key="hints"] button:last-child').focus()); await p5.keyboard.press('ArrowRight'); const kr = [await name()];
+          await p5.keyboard.press('ArrowLeft'); kr.push(await name());
+          // re-pinned for the merge with main (6d20a8b): Commentary joins Sound's row, so Union sits at the end of Half Length's row
+          await p5.evaluate(() => document.querySelector('#hp-settings [data-key="half"] button:last-child').focus()); await p5.keyboard.press('ArrowRight'); kr.push(await name());
           await p5.keyboard.press('ArrowLeft'); kr.push(await name()); await p5.evaluate(() => document.querySelector('#hp-settings [data-key="diff"] button').focus()); await p5.keyboard.press('ArrowLeft'); kr.push(await name());
-          ok(json(kr) === json(['b-lang', 'hints:Off', 'diff:Minis']), `${kind}: the arrow keys the same: Right from Match Help's Off goes to Language, Left comes back, Left from Minis stays (${kr.join(' ')})`);
+          ok(json(kr) === json(['hints:Off', 'hints:On', 'b-lang', 'half:6 Min', 'diff:Minis']), `${kind}: the arrow keys the same: Right from Match Help's Off stays (its row's end), Left goes to On; Right from Half Length's 6 Min goes to Union, Left comes back; Left from Minis stays (${kr.join(' ')})`);
           // a controller's ring is the one outline in Settings (a Mini on the Kids level, as a child with a pad has it); Leave Minis? from Age
           // Group starts the ring on Keep Minis and puts it back on the button that asked, kept or changed
           const one = await p5.evaluate(() => {

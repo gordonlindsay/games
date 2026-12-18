@@ -29,6 +29,7 @@ const jobs = [
   ['adults-match', ['tools/adults-match.mjs']],
   ['last-play', ['tools/last-play.mjs']],
   ['matchday', ['tools/matchday.mjs']],
+  ['pause-controls', ['tools/pause-controls.mjs']],
   ['grounds', ['tools/grounds.mjs']],
   ['kit-wear', ['tools/kit-wear.mjs']],
   ['kicker-art', ['tools/kicker-art.mjs']],

@@ -354,7 +354,7 @@ function restartKick(team, x, y, kind) {
   const len = kind === 'kickoff' ? 13 + rnd()*9 : 30 + rnd()*10;
   const ty = clamp(y + (rnd()-0.5)*44, 10, 60);
   kickBall(team, x, y, x + d*len, ty, kind === 'kickoff' ? 2.2 : 2.5, kind === 'kickoff' ? 11 : 13, 'restart');
-  sfx('kick');
+  if (kind === 'kickoff') sfx('kickoff'); else sfx('kick');
 }
 function scrum(team, x, y, reason) {
   M.stats.scrums = (M.stats.scrums||0) + 1;
