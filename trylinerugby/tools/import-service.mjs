@@ -484,8 +484,19 @@ async function browserChecks() {
       ok(saved.importLeague && saved.importLeague.teams.length === 5 && !JSON.stringify(saved).includes('pitchero.com'), `${w}x${h}: in the save, without the link`);
       await page.waitForTimeout(400);                       // the screen's own settle, for the picture
       const view = await page.evaluate(() => { const v = window.__tryline.picker.view(0); return { group:v.group.name, team:v.team && v.team.name }; });
-      ok(!await page.evaluate(() => document.getElementById('s-teams').hidden) && view.group === 'My League' && view.team === 'Sevenoaks' && await page.evaluate(() => [...document.querySelectorAll('#s-teams .pk-group')].some(b => b.textContent.trim() === 'My League' && b.getBoundingClientRect().width > 0)), `${w}x${h}: the card closes on My League, on the side that asked (${JSON.stringify(view)})`);
+      // Build 11's Quick Match (Choose teams, .simple) names no group on screen: each side's group button reads Change. So the side that
+      // asked (Your Team, side 0) must show My League's Sevenoaks on its card, with its own Change button, and its view be My League
+      const onScreen = await page.evaluate(() => { const p = document.getElementById('t-side0'), vis = e => !!e && e.getBoundingClientRect().width > 0, n = p.querySelector('.pk-pick .tname'), g = p.querySelector('.pk-group');
+        return document.getElementById('s-teams').classList.contains('simple') && vis(n) && n.textContent.trim() === 'Sevenoaks' && vis(g) && g.getAttribute('aria-label') === 'Change your team'; });
+      ok(!await page.evaluate(() => document.getElementById('s-teams').hidden) && view.group === 'My League' && view.team === 'Sevenoaks' && onScreen, `${w}x${h}: the card closes on My League, on the side that asked (${JSON.stringify(view)})`);
       await shot('saved');
+      // where the player now sees the group's name: Change on that side opens its list on My Clubs, My League, Sevenoaks
+      await page.locator('#t-side0 .pk-group').tap();
+      await page.waitForFunction(() => !document.getElementById('m-filter').hidden);
+      const current = await page.evaluate(() => [...document.querySelectorAll('#m-filter [aria-current="true"]')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.textContent.trim().replace(/\d+$/, '')).join());
+      ok(current === 'My Clubs,My League,Sevenoaks', `${w}x${h}: and Change on that side opens on My League (${current})`);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => document.getElementById('m-filter').hidden);
       ok(!errors.length, `${w}x${h}: no page errors (${errors.join(' | ')})`);
       await ctx.close();
     }
