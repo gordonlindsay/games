@@ -56,7 +56,8 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   ok(/^const STORE_IMPORT = false;/m.test(src) && S.IMPORT === false && S.FULL_HAS.includes('import'), 'Add Your Team is in the Full Game, and ships off until Pitchero\'s terms are settled (STORE_IMPORT)');
   ok(S.FAN_CLUBS.length >= 1 && FARNHAM.key === 'farnham' && FARNHAM.name === 'Farnham RUFC' && FARNHAM.product === 'tryline.fan.farnham' && FARNHAM.team === 'FAR', 'Farnham RUFC is the first partner club, tryline.fan.farnham, playing as Farnham');
   const fanSrc = src.slice(src.indexOf('const FAN_CLUBS'), src.indexOf('\n];', src.indexOf('const FAN_CLUBS')) + 3);
-  ok(/\{ key:'farnham', name:'Farnham RUFC', product:'tryline\.fan\.farnham', share:50, agreed:false, team:'FAR', crest:null \}/.test(fanSrc) && FARNHAM.share === 50 && FARNHAM.agreed === false && FARNHAM.crest === null, 'Farnham\'s share is 50 (of what we receive), not yet agreed in writing: agreed:false; no crest until the club supplies one with its written permission');
+  ok(/\{ key:'farnham', name:'Farnham RUFC', product:'tryline\.fan\.farnham', share:50, agreed:false, team:'FAR', crest:null, third:'#f9e606' \}/.test(fanSrc) && FARNHAM.share === 50 && FARNHAM.agreed === false && FARNHAM.crest === null, 'Farnham\'s share is 50 (of what we receive), not yet agreed in writing: agreed:false; no crest until the club supplies one with its written permission');
+  ok(FARNHAM.third === '#f9e606' && S.teamOf(FARNHAM).third === undefined && T.kits.thirdOf(S.teamOf(FARNHAM)) === null && T.kits.edgeOf(S.teamOf(FARNHAM)) === null && T.kits.designOf(S.teamOf(FARNHAM)) === 'hoops', 'Farnham\'s crest yellow is its Super Fan home\'s third colour only: its side in data.js has none, so its shirt in a match stays black and white hoops');
   let parsed = null; try { parsed = Function('"use strict"; return (' + fanSrc.match(/=\s*(\[[\s\S]*\])/)[1] + ');')(); } catch (e) { /* not plain data */ }
   ok(Array.isArray(parsed) && JSON.stringify(parsed) === JSON.stringify(S.FAN_CLUBS), 'FAN_CLUBS is plain data, as tools/listing.mjs reads it');
   for (const c of S.FAN_CLUBS) {
@@ -725,8 +726,10 @@ for (const where of ['the app', 'the free web']) {
   const L = T.locker, contrast = S.contrast;
   app(); L.set(L.fresh()); S.setBought(['tryline.fan.farnham']); D.goHome();
   const th = S.theme(X.CLUBS[0]);
-  const KEYS = ['kit', 'trim', 'acc', 'ink', 'edge', 'ground', 'gink', 'tab', 'tink', 'star', 'ringw', 'ringd', 'ringl'];
-  ok($('s-home').classList.contains('fan') && json(Object.keys(th)) === json(KEYS) && KEYS.every(k => $('s-home').style.getPropertyValue('--fan-' + k) === th[k]), 'a Super Fan of My Team\'s club: the home takes the club\'s colours (#s-home.fan, its thirteen colours)');
+  const KEYS = ['kit', 'trim', 'acc', 'ink', 'edge', 'ground', 'gink', 'tab', 'tink', 'star', 'ringw', 'ringd', 'ringl', 'hi', 'ow', 'od', 'ol'], fth = S.theme(X.CLUBS[0], FARNHAM);
+  ok($('s-home').classList.contains('fan') && json(Object.keys(fth)) === json(KEYS) && KEYS.every(k => $('s-home').style.getPropertyValue('--fan-' + k) === fth[k]), 'a Super Fan of My Team\'s club: the home takes the club\'s colours (#s-home.fan, its seventeen colours, its Super Fan club\'s third among them)');
+  ok(fth.tab === '#f9e606' && fth.tink === '#0b130e' && fth.hi === '#f9e606' && fth.edge === '#f2efe6' && fth.ground === '#1a1a1a' && KEYS.filter(k => !['tab', 'tink', 'hi'].includes(k)).every(k => fth[k] === th[k]), `Farnham's Super Fan home: black and white with a touch of yellow, the crest's yellow filling the Super Fan tab (the night's ink on it) and writing Last Game, the box and its edge as before (${[fth.tab, fth.tink, fth.hi].join(' ')})`);
+  ok(th.hi === th.gink && th.ow === '#ffcf3d' && th.od === '#c3ccd3' && th.ol === '#ff8466', 'with no third (a club with none of its own and none in FAN_CLUBS): Last Game in the box\'s ink, the tab the edge as before; the outcome words keep their colours on the black');
   ok(th.kit === '#1a1a1a' && th.trim === '#f2efe6' && th.acc === '#f2efe6' && th.ink === '#f1eee4' && th.edge === '#f2efe6' && th.ground === '#1a1a1a' && th.gink === '#f1eee4', `Farnham's black and white: the white trim the accent and the edge, the black the box's ground with chalk on it (${JSON.stringify(th)})`);
   ok(th.tab === '#f2efe6' && th.tink === '#0b130e' && th.star === '#ffcf3d' && th.ringw === 'transparent' && th.ringd === 'transparent' && th.ringl === 'transparent', `and its Super Fan tab the white edge with the night's ink on it, the stars still yellow and no chip ringed: every one reads on the black (${[th.tab, th.tink, th.star, th.ringw].join(' ')})`);
   const bad = [];
@@ -738,12 +741,20 @@ for (const where of ['the app', 'the free web']) {
     if (contrast(v.gink, v.ground) < 4.5) bad.push(t.id + ' box ' + v.gink + ' on ' + v.ground);
     if (contrast(v.tink, v.tab) < 4.5) bad.push(t.id + ' tab ' + v.tink + ' on ' + v.tab);
     if (contrast(v.star, v.ground) < 3) bad.push(t.id + ' stars ' + v.star + ' on ' + v.ground);   // non-text marks: 3:1 (WCAG 1.4.11)
+    for (const k of ['hi', 'ow', 'od', 'ol']) if (contrast(v[k], v.ground) < 4.5) bad.push(t.id + ' ' + k + ' ' + v[k] + ' on ' + v.ground);   // Last Game and the last game's outcome word: text, 4.5:1
+    for (const third of ['#f9e606', '#1c1c1c', '#f2efe6', '#c8102e', '#2050b0', '#109a52']) {   // as a Super Fan club giving a third (FAN_CLUBS) of each kind the game's clubs have
+      const w = S.theme(t, { third });
+      if (contrast(w.tink, w.tab) < 4.5) bad.push(t.id + ' tab ' + w.tink + ' on ' + w.tab + ' (third ' + third + ')');
+      if (contrast(w.hi, w.ground) < 4.5) bad.push(t.id + ' Last Game ' + w.hi + ' on ' + w.ground + ' (third ' + third + ')');
+      if (KEYS.filter(k => !['tab', 'tink', 'hi'].includes(k)).some(k => w[k] !== v[k])) bad.push(t.id + ' a third changed more than the tab and Last Game');
+    }
+    if (t.third && S.theme(t).tab === v.edge && t.third.toLowerCase() !== String(t.kit).toLowerCase() && t.third.toLowerCase() !== String(t.trim).toLowerCase()) bad.push(t.id + ' its own third not on the tab');
     for (const [k, fill] of [['ringw', '#ffcf3d'], ['ringd', '#c3ccd3'], ['ringl', '#ff8466']]) {
       const ring = v[k];
       if (contrast(fill, v.ground) < 3 ? ring !== v.gink || contrast(ring, v.ground) < 4.5 : ring !== 'transparent') bad.push(t.id + ' ' + k + ' ' + ring + ' for ' + fill + ' on ' + v.ground);
     }
   }
-  ok(!bad.length && X.ALL_TEAMS.length > 50, `every side's colours read on the dark: the accent 4.5:1 on the panel and the night, the fill's word chalk wherever chalk reads (4.5:1), the edge 3:1, every word on My Team's box 4.5:1 on its ground and on the Super Fan tab, the rating stars 3:1 on the ground, and a result's chip under 3:1 ringed in the box's ink, every other one not (${bad.slice(0, 4).join(', ') || X.ALL_TEAMS.length + ' sides'})`);
+  ok(!bad.length && X.ALL_TEAMS.length > 50, `every side's colours read on the dark: the accent 4.5:1 on the panel and the night, the fill's word chalk wherever chalk reads (4.5:1), the edge 3:1, every word on My Team's box 4.5:1 on its ground and on the Super Fan tab (Last Game and the last game's outcome too, whatever third colour a club gives), the rating stars 3:1 on the ground, and a result's chip under 3:1 ringed in the box's ink, every other one not (${bad.slice(0, 4).join(', ') || X.ALL_TEAMS.length + ' sides'})`);
   { const n = X.ALL_TEAMS.map(S.theme), gold = n.filter(v => v.star === '#ffcf3d').length, rung = n.filter(v => v.ringw !== 'transparent').length;
     ok(gold > 50 && gold < n.length && rung > 10, `and both ways are taken: the stars yellow on ${gold} grounds and in the box's ink on ${n.length - gold}, a Won chip ringed on ${rung} (England's white, La Rochelle's yellow)`); }
   ok(/#s-home\.fan \.my-box\{background:var\(--fan-ground\);border-color:var\(--fan-edge\);[^}]*color:var\(--fan-gink\)\}/.test(css) && !/#s-home\.fan \.btn\.bx-go/.test(css),

@@ -629,6 +629,18 @@ function myNatReal(n) {
   const cat = settings.cat || 'men', e = realNews(n, cat), t = cat === 'men' || cat === 'women' ? natList(cat).find(x => x.id === n.id) : null, d = e && t ? realDelta(t) : 0;
   return e ? { text:T_('Last Test: {0}', realLine(e)) + (d ? ', ' + realForm(d) : ''), said:T_('Last Test: {0}', realLine(e)) + (d ? ', ' + realFormSaid(d) : '') } : null;
 }
+/* Your latest game as My Team's club (formOf's sc and vs, src/persistence.js), in the band between the league and Played, Won, Drawn and
+   Lost: Last Game, then the outcome a coloured word, the score and the opponent (Won 24-17 v Guildfordians), on one line that steps down
+   and then ends short where the opponent is long (homeFit). Your own game only, never a real club's: the club's real result, where the web
+   shows one, has the band instead (myReal). No score saved (a new record, an old save): the box exactly as it was. */
+const LAST_WORD = { W:K_('Won'), D:K_('Drew'), L:K_('Lost') };   // as a result line says it (Drew 10-10), where the chips' words are Won, Drawn, Lost
+function myLast(f) {
+  const el = $('my-last'), on = !!(f && Array.isArray(f.sc) && f.vs);
+  el.hidden = !on;
+  if (!on) { el.innerHTML = ''; return; }
+  const o = formRes(f.sc[0], f.sc[1]), word = T_(LAST_WORD[o]), line = T_('{0} {1}-{2} v {3}##your last game: Won 24-17 v Guildfordians', word, f.sc[0], f.sc[1], f.vs);
+  el.innerHTML = `<span class="ml-k" aria-hidden="true">${esc(T_('Last Game'))}</span><b class="ml-line" aria-hidden="true"><span class="rr-out ${o.toLowerCase()}">${esc(word)}</span> ${f.sc[0]}-${f.sc[1]} <span class="rr-v">${esc(T_('v##versus'))}</span> ${esc(f.vs)}</b><span class="sr">${esc(T_('Last Game: {0}', line))}</span>`;
+}
 function myHome() {
   const c = myClubTeam(), n = myNatTeam(null), box = $('my-box'), none = !c;
   /* No club (1.10): the box is My Team and Pick Your Club, nothing else, and not a button itself; Team and Settings' My Team row is My Team
@@ -638,7 +650,7 @@ function myHome() {
     if (typeof box.removeAttribute === 'function' && typeof box.getAttribute === 'function' && box.getAttribute('role')) { box.removeAttribute('role'); box.removeAttribute('tabindex'); }   // not a button itself: Pick Your Club inside it is
     if (box.dataset) { delete box.dataset.saidRole; delete box.dataset.saidTab; }
     homeSay(box, 'Label', T_('My Team'));
-    myReal(null, null);
+    myReal(null, null); myLast(null);
     $('ts-shirt').innerHTML = ''; $('ts-shirt').hidden = true; $('ts-name').textContent = T_('My Team'); $('ts-league').textContent = '';
     homeSay($('b-my'), 'Label', T_('Change My Profile'));
     homeFit();
@@ -654,6 +666,7 @@ function myHome() {
   $('my-league').innerHTML = re && re.league ? `<span>${esc(re.league)}</span><span class="sep"> · </span><span>${esc(ordinal(re.pos))}${re.pts != null ? `<span class="pts">${esc(' · ' + T_('{0} Pts', re.pts))}</span>` : ''}</span>`
     : c.league ? `<span>${esc(c.custom ? c.league : T_(c.league))}</span><span class="sep"> · </span><span>${esc(T_('{0} Last Season', ordinal(c.place)))}</span>` : '';   // myLeagueLine, the league over its place
   myReal(c, re);
+  myLast(re ? null : f);
   $('my-rec').innerHTML = [[T_('Played##matches'), played(f)], [T_('Won##matches'), f.w], [T_('Drawn##matches'), f.d], [T_('Lost##matches'), f.l]].map(([w, v]) => `<div><dt>${w}</dt><dd>${v}</dd></div>`).join('');
   const last = f.last.split('');
   $('my-form').innerHTML = last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${T_(FORM_LETTER[x])}</span><span class="sr">${T_(FORM_WORD[x])}</span></li>`).join('') + '<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length);   // the letter seen, the word read out
@@ -711,6 +724,14 @@ function homeFit() {
   for (let lvl = 1; lvl <= 6 && over(lvl - 1); lvl++) box.dataset.fit = String(lvl);
   let px = parseFloat(getComputedStyle(name).fontSize) || 30;
   while (name.scrollWidth > name.clientWidth + 0.5 && px > 16) { px -= 1; name.style.fontSize = px + 'px'; }
+  /* your last game: a long opponent steps the line down to 16px; then Last Game gives way (.short) and the line steps on to 13px (the floor)
+     before the opponent's end goes */
+  const ml = box.querySelector('.ml-line'), last = $('my-last');
+  if (ml && ml.style && last.classList) {
+    const step = floor => { for (let n = parseFloat(getComputedStyle(ml).fontSize) || 20; cut(ml) && n > floor; ) { n -= 1; ml.style.fontSize = n + 'px'; } };
+    last.classList.remove('short'); ml.style.fontSize = ''; step(16);
+    if (cut(ml)) { last.classList.add('short'); ml.style.fontSize = ''; step(13); }
+  }
   const rr = box.querySelector('.rr-line');   // real results: a long opponent (v United Services, Portsmouth) steps the result line down, to 13px (the floor) at the least, before its end goes
   if (rr && rr.style) { rr.style.fontSize = ''; for (let n = parseFloat(getComputedStyle(rr).fontSize) || 20; cut(rr) && n > 13; ) { n -= 1; rr.style.fontSize = n + 'px'; } }
 }

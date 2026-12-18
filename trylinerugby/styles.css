@@ -1378,6 +1378,15 @@ body:has(> #m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.h
 .my-box[data-fit="4"] .my-league,.my-box[data-fit="5"] .my-league,.my-box[data-fit="6"] .my-league{display:none}
 .my-box[data-fit="5"] .my-nat,.my-box[data-fit="6"] .my-nat{display:none}
 .my-box[data-fit="6"] .my-line{display:none}
+/* your last game (ui-menus.js, myLast): Last Game, then Won 24-17 v Guildfordians on one line, in the band between the league and the four
+   figures; a long opponent steps the line down to 16px, then Last Game gives way (.short) and it steps on to 13px before it ends short
+   (homeFit). From level 4 Last Game gives way too, so the
+   score keeps its line and never costs the box one more than without it */
+.my-last{display:flex;align-items:baseline;gap:8px;min-width:0;margin:0}
+.my-last[hidden]{display:none}
+.ml-k{flex:none;font:800 11px/1.1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--chalk-dim)}
+.ml-line{flex:0 1 auto;min-width:0;font:800 calc(20px*var(--k))/1 var(--display);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-box:is([data-fit="4"],[data-fit="5"],[data-fit="6"]) .ml-k,.my-last.short .ml-k{display:none}
 /* the Trophy Cabinet (a row on Team and Settings' Team tab, 1.10): each kind won, its trophy in its metal and the count */
 .tc-name{flex:none;font-size:13px}
 .tc-list{display:flex;align-items:center;justify-content:flex-end;gap:4px 10px;min-width:0;overflow:hidden}
@@ -1611,8 +1620,12 @@ summary::-webkit-details-marker{display:none}
 #s-home.fan .my-box .fm.w{box-shadow:0 0 0 2px var(--fan-ringw)}   /* a result's chip ringed in gink where its fill is under 3:1 on the ground */
 #s-home.fan .my-box .fm.d{box-shadow:0 0 0 2px var(--fan-ringd)}
 #s-home.fan .my-box .fm.l{box-shadow:0 0 0 2px var(--fan-ringl)}
+#s-home.fan .my-box .ml-k{color:var(--fan-hi)}   /* Last Game in the club's third colour where it reads (4.5:1), gink where not or with none */
+#s-home.fan .my-box .ml-line .rr-out.w{color:var(--fan-ow)}   /* the outcome's colour where it reads on the ground at 4.5:1, gink where not */
+#s-home.fan .my-box .ml-line .rr-out.d{color:var(--fan-od)}
+#s-home.fan .my-box .ml-line .rr-out.l{color:var(--fan-ol)}
 #s-home.fan .my-shirt{margin:-4px;padding:4px;border-radius:10px;background:var(--panel)}   /* the shirt on the plain box's panel, so a kit reads on its own ground */
-/* the Super Fan tab: filled with the edge, the words in the ink that reads on it, the shield and the rosette outlined in that ink */
+/* the Super Fan tab: filled with the club's third colour where it has one (Farnham's yellow), else the edge, the words in the ink that reads on it, the shield and the rosette outlined in that ink */
 #s-home.fan .my-marks{background:var(--fan-tab);box-shadow:none;color:var(--fan-tink)}
 #s-home.fan .my-marks :is(svg.fan-shield,.my-ros){filter:drop-shadow(0 0 .7px var(--fan-tink)) drop-shadow(0 0 .3px var(--fan-tink))}
 /* the gold Super Fan trophy: in the Locker's Medals, a tile a club before the feats (the trophy, Super Fan, the club, and Join the

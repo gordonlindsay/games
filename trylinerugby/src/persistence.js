@@ -239,9 +239,14 @@ function cleanSettings(g) {
    key, 'm:' and a team you made's key, 'n:' and a nation's code): won, drawn and lost (played is their sum) and the last five results, oldest
    first ('WWLDW'). Counted at full time in a match you play as My Team's club or its country (formMatch: Quick Match, Championship, a cup, a
    career, any level), never AI v AI, the demo, a drill, a tool's match or Two Player, and nothing random is drawn for it. Twelve sides at
-   most, the one played as last first. A save from before it has none, so every side starts at nought. */
-const FORM_KEEP = 12, FORM_LAST = 5, FORM_MAX = 99999;
+   most, the one played as last first. A save from before it has none, so every side starts at nought.
+   The latest game's score and opponent (the owner, 2026-12-17: "it should have the score or something for the most recent result"):
+   sc, your score then theirs, and vs, the opponent's name as the game showed it then. Kept only with each other and only where the score
+   agrees with the last result's letter; a save from before them, or one that does not agree, has neither and shows no score. */
+const FORM_KEEP = 12, FORM_LAST = 5, FORM_MAX = 99999, FORM_SCORE = 999, FORM_VS = 40;
 const FORM_KEY = /^[cmn]:[A-Za-z0-9-]{1,24}$/;
+const formRes = (us, them) => (us > them ? 'W' : us < them ? 'L' : 'D');
+const formVs = v => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, FORM_VS) : '');
 let formRec = [];
 function cleanForm(v) {
   const out = [], n = x => (Number.isInteger(x) && x >= 0 && x <= FORM_MAX ? x : 0);
@@ -251,6 +256,8 @@ function cleanForm(v) {
     const rec = { k:r.k, w:n(r.w), d:n(r.d), l:n(r.l), last:'' };
     const last = typeof r.last === 'string' && /^[WDL]{1,5}$/.test(r.last) ? r.last : '';
     if ([...'WDL'].every(x => last.split(x).length - 1 <= rec[x.toLowerCase()])) rec.last = last;   // never more of a result in the five than in the counts
+    const sc = Array.isArray(r.sc) && r.sc.length === 2 && r.sc.every(x => Number.isInteger(x) && x >= 0 && x <= FORM_SCORE) ? r.sc : null, vs = formVs(r.vs);
+    if (sc && vs && rec.last && rec.last.slice(-1) === formRes(sc[0], sc[1])) { rec.sc = [sc[0], sc[1]]; rec.vs = vs; }   // the latest game's score, only where it is the last result's
     out.push(rec);
     if (out.length === FORM_KEEP) break;
   }
@@ -265,10 +272,11 @@ function formMatch() {
   const me = M.side.findIndex(s => s.human), t = me >= 0 ? M.nat[me] : null;
   if (!t || typeof myIs !== 'function' || !myIs(t)) return null;
   M.formDone = true;
-  const us = M.score[me], them = M.score[1 - me], res = us > them ? 'W' : us < them ? 'L' : 'D', k = formKey(t);
+  const us = M.score[me], them = M.score[1 - me], res = formRes(us, them), k = formKey(t), vs = formVs(M.nat[1 - me] ? listName(M.nat[1 - me]) : '');
   const r = formRec.find(x => x.k === k) || { k, w:0, d:0, l:0, last:'' }, key = res.toLowerCase();
   r[key] = Math.min(FORM_MAX, r[key] + 1);
   r.last = (r.last + res).slice(-FORM_LAST);
+  if (vs && us <= FORM_SCORE && them <= FORM_SCORE) { r.sc = [us, them]; r.vs = vs; } else { delete r.sc; delete r.vs; }   // the latest game's score and opponent
   formRec = [r, ...formRec.filter(x => x !== r)].slice(0, FORM_KEEP);
   save();
   return res;
