@@ -28,6 +28,10 @@
   --body:'Atkinson Hyperlegible','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',system-ui,sans-serif;
   line-break:strict;   /* a line never starts with ー or a small kana (スカイブル / ー) */
 }
+@media (orientation:landscape) and (max-width:759px){ :root:not(:lang(en)) .cr-nations .tname{white-space:nowrap} }
+:root:not(:lang(en)):not(:lang(ja)) .cs-side,:root:not(:lang(en)):not(:lang(ja)) .cup-last .res>span:not(.sc){white-space:nowrap;--fit-floor:.55}   /* a cup result's sides, Nouvelle-Zélande, on one line: the hub keeps its height */   /* the call-up grid's four columns: a country's longer name (Nouvelle-Zélande) on one line, made smaller to fit (src/lang.js), so the grid keeps its height */
+:root:lang(ja) :not([translate="no"]):not([translate="no"] *){text-transform:none!important;letter-spacing:normal!important}   /* nor the Latin letters' spacing: kana and kanji are set solid. The TryLine wordmark (translate="no") keeps its own */   /* Japanese has no capitals: 22m and 70m stay as written, never 22M */
+:root:lang(ja) .act span,:root:lang(ja) .lk-nat,:root:lang(ja) .lk-name,:root:lang(ja) .lk-iname,:root:lang(ja) .lk-why,:root:lang(ja) .pk-gn,:root:lang(ja) .title{word-break:keep-all;overflow-wrap:normal}   /* a name or a button's word is never broken mid-word (ダッ / シュ); too long, it is made smaller (src/lang.js) */
 [hidden]{display:none!important}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;touch-action:manipulation;background:var(--night);color:var(--chalk);font:15px/1.45 var(--body);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -943,10 +947,13 @@ body.desk .desk-only{display:block}
 }
 /* Language (src/ui-lang.js): the five by their own names, then Back */
 #m-lang{z-index:37}
-#m-lang .card{width:min(520px,100%);gap:12px;padding:18px}
-.lang-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.lang-list .btn{grid-column:span 2;min-height:48px;padding-inline:8px}
-.lang-list .btn:nth-child(n+4){grid-column:span 3}
+#m-lang .card{width:min(600px,100%);gap:10px;padding:16px}
+.lang-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.lang-list .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;min-width:0;padding:4px;font-size:13px;line-height:1.1}
+.lang-list .btn>span:last-child{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-list .jersey,#lang-shirt .jersey{width:22px;height:22px}
+.lang-why{margin:0;font-size:13px;line-height:1.3;color:var(--chalk-dim)}
+#b-lang{display:flex;align-items:center;justify-content:center;gap:8px}
 .lang-list .btn[aria-pressed="true"]{background:var(--chalk);color:var(--night);border-color:var(--chalk)}
 #m-lang:has(.padfocus) .btn:focus-visible:not(.padfocus){outline:none}   /* a controller's ring is the one outline */
 @media (orientation:landscape) and (max-height:420px){
@@ -1898,6 +1905,11 @@ summary::-webkit-details-marker{display:none}
 .fx-team .fx-nm .gap.form{overflow-wrap:normal}
 .fx-step{font-size:12px;font-weight:700;line-height:1.25;max-width:16em}
 @media (orientation:landscape) and (max-width:619px){ .pk-st .lbl em{display:none} }   /* 568 wide: the bars' own +1 goes (the card's Form chip says it), so Kicking and Stamina keep apart */
+@media (orientation:landscape) and (max-width:899px){ :root:not(:lang(en)) .pk-st .lbl em{display:none} }   /* the other languages' longer words: the same, up to 899 wide */
+:root:lang(ja) .pk-st .lbl{font-size:10px}
+:root:lang(ja) #s-locker .btn.lk-item{padding-left:1px;padding-right:1px}   /* a Locker prize's feat, ゴールデントライ, kept inside its tile */
+:root:lang(ja) .lk-why{gap:2px}
+:root:not(:lang(en)) .btn.pk-edit{padding:6px 8px}   /* a longer word for Edit (Cambia, Éditer) kept clear of the team's name */   /* Japanese: five ability words of up to six kana side by side */
 /* A side's card holds its name block at the top and its bars at the foot, so a Form chip that wraps under the stars (My Team and Form +2)
    never puts its name and bars out of line with the other card's; Stronger Side and a Legend's traits drifted the same way before. Make
    a Team and Add Your Team keep their centred plus. */

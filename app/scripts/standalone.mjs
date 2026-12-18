@@ -92,7 +92,7 @@ export function standalone({ data = true, feeds = true, names = true, testers = 
     change(/const myLeagueLine = [^\n]+/,"const myLeagueLine = t => (t && t.league ? (t.custom ? t.league : T_(t.league)) : '');");
     change(/: c\.league \? `<span>\$\{esc\(c\.custom .*? : '';/,": esc(myLeagueLine(c));");
     change(/: c\.league \? \(c\.custom .*? : '';/,": myLeagueLine(c);");
-    if (js.includes('Last Season')) throw Error('Check remaining historic labels');
+    if (js.replace(/LANG_WORDS\.\w+ = \{[^]*?\n\};/g, '').includes('Last Season')) throw Error('Check remaining historic labels');   // the languages' tables keep the phrase as a key only
   }
   if (names) {
     for (const [id,[was,now]] of Object.entries(CLUB_NAMES)) change(new RegExp("\\{ id:'"+id+"', name:'"+was+"',(?: full:'[^']*',)?"),"{ id:'"+id+"', name:'"+now+"',");

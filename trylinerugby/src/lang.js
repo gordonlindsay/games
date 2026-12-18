@@ -48,6 +48,49 @@ function langDevice() {
   for (const l of list) { const code = String(l || '').toLowerCase().split('-')[0]; if (LANGS.some(x => x[0] === code)) return code; }
   return 'en';
 }
+/* Unions. The player picks the rugby union they play under, not a language (the owner, 2026-12-18: "Choose union rather than language per
+   se"): Argentina and Spain both speak Spanish, Scotland and Ireland English, and each union has its own rules for children and head knocks.
+   A union brings its language, its wind units and its advice in For Grown-Ups. Each is shown by its own name in its own language, with the
+   game's shirt for it (never a union's crest, which is the union's own mark): a nation's kit, or its own here for Spain, which has no side.
+   settings.union is the choice; without one, the device's: its language and region (es-AR is Argentina, en-IE Ireland), else its language's
+   own union, else England. Scotland and Wales cannot be told from the device's en-GB: they are chosen. */
+const UNIONS = [
+  { id:'ENG', name:'England', lang:'en', mph:true },
+  { id:'SCO', name:'Scotland', lang:'en', mph:true },
+  { id:'WAL', name:'Wales', lang:'en', mph:true },
+  { id:'IRE', name:'Ireland', lang:'en' },
+  { id:'FRA', name:'France', lang:'fr' },
+  { id:'ITA', name:'Italia', lang:'it' },
+  { id:'ESP', name:'España', lang:'es', kit:'#c8102e', trim:'#f2b01e' },
+  { id:'ARG', name:'Argentina', lang:'es' },
+  { id:'JPN', name:'日本', lang:'ja' },
+  { id:'NZL', name:'New Zealand', lang:'en' },
+  { id:'AUS', name:'Australia', lang:'en' },
+  { id:'RSA', name:'South Africa', lang:'en' },
+  { id:'FIJ', name:'Fiji', lang:'en' },
+  { id:'CDN', name:'Canada', lang:'en' },
+  { id:'USA', name:'USA', lang:'en', mph:true },
+];
+const UNION_REGION = { GB:'ENG', IE:'IRE', NZ:'NZL', AU:'AUS', ZA:'RSA', FJ:'FIJ', CA:'CDN', US:'USA', FR:'FRA', IT:'ITA', ES:'ESP', AR:'ARG', JP:'JPN' };
+const UNION_OF_LANG = { en:'ENG', fr:'FRA', it:'ITA', es:'ESP', ja:'JPN' };
+let unionId = 'ENG';
+const unionOf = id => UNIONS.find(u => u.id === id) || null;
+const union = () => unionOf(unionId) || UNIONS[0];
+const windMph = () => !!union().mph;                        // the UK's and the USA's wind in miles an hour, everyone else's in km/h
+const unionKit = u => (typeof NATIONS !== 'undefined' && NATIONS.find(n => n.id === u.id)) || u;
+function unionDevice() {
+  let list = [];
+  try { list = navigator.languages && navigator.languages.length ? [...navigator.languages] : [navigator.language]; } catch (e) { list = []; }
+  for (const l of list) {
+    const parts = String(l || '').split(/[-_]/), code = parts[0].toLowerCase(), region = (parts.slice(1).find(p => /^[A-Za-z]{2}$/.test(p)) || '').toUpperCase();
+    if (!UNION_OF_LANG[code]) continue;
+    const u = unionOf(UNION_REGION[region]);
+    return u && u.lang === code ? u.id : UNION_OF_LANG[code];
+  }
+  return 'ENG';
+}
+/* choice: settings.union, a union's id, or none for the device's. Sets the union, and with it the language (langSet). */
+function unionSet(choice) { unionId = unionOf(choice) ? choice : unionDevice(); const code = langSet(union().lang); unionPage(); return code; }
 /* choice: settings.lang, a code, or '' for the device's own. Sets the language and puts the page's own words (index.html) into it. */
 function langSet(choice) {
   langCode = choice === 'xx' || LANGS.some(x => x[0] === choice) ? choice : langDevice();
@@ -69,7 +112,7 @@ function langFit(el, floor = 10, fits) {
 }
 const langMeet = (a, b) => !!a && !!b && a.width > 0 && b.width > 0 && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;   // two boxes overlap
 /* Everywhere else: any words that run past their own box, or past the button, card or panel they sit in, are stepped down a pixel at a time
-   to 70% of their size (never under 10px), as they land on the page or as their screen or card is shown. Only in French, Spanish, Italian
+   to 70% of their size (never under 10px; a label of 12px or less to 9px), as they land on the page or as their screen or card is shown. Only in French, Spanish, Italian
    and Japanese: the watcher is never set up in English (nor in the bracket test language), so nothing in the English game is measured or
    changed. Each element's own size is put back first when its words change, so a shorter line is drawn at full size again. */
 let langWatching = null;
@@ -86,6 +129,13 @@ function langWatch(root) {
   });
   langWatching.observe(root, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden'] });
   langFitAll(root);
+  /* and again when the room changes, which no word does: a turn of the phone, the iPhone's safe areas arriving after the first
+     frame (Skill Games fitted to the wider tile, then cut short), the fonts finishing loading */
+  let again = 0;
+  const refit = () => { if (again) return; again = (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : setTimeout)(() => { again = 0; langFitAll(root); }); };
+  if (typeof addEventListener === 'function') addEventListener('resize', refit);
+  if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) document.fonts.ready.then(refit, () => {});
+  setTimeout(refit, 500);
 }
 const langPainted = (e, k) => e.tagName === 'BUTTON' || (k.backgroundColor !== 'rgba(0, 0, 0, 0)' && k.backgroundColor !== 'transparent') || k.backgroundImage !== 'none' || parseFloat(k.borderTopWidth) > 0;
 function langInk(el, k) {                             // the box of el's own words, the letters without the line's leading
@@ -123,7 +173,7 @@ function langShrink(els) {                            // one step smaller for ea
   let any = false;
   for (const el of els) {
     if (!langShrunk.has(el)) langShrunk.set(el, { was:el.style.fontSize, full:parseFloat(getComputedStyle(el).fontSize) || 16 });
-    const f = langShrunk.get(el), px = parseFloat(getComputedStyle(el).fontSize) || f.full, floor = Math.max(10, Math.round(f.full*0.7));
+    const f = langShrunk.get(el), k = getComputedStyle(el), px = parseFloat(k.fontSize) || f.full, floor = f.full <= 12 ? 9 : Math.max(10, Math.round(f.full*(parseFloat(k.getPropertyValue('--fit-floor')) || 0.7)));   // --fit-floor: a place that may go further (styles.css)   // a small label may go to 9px
     if (px - 1 >= floor) { el.style.fontSize = (px - 1) + 'px'; any = true; }
   }
   return any;
@@ -158,6 +208,7 @@ function langPage(root) {
   for (let n = walk.currentNode; n; n = walk.nextNode()) seen.push(n);
   for (const n of seen) {
     const el = n.nodeType === 1 ? n : n.parentElement, note = el && el.dataset && el.dataset.note ? '##' + el.dataset.note : '';
+    if (el && el.closest && el.closest('[translate="no"]')) continue;   // the TryLine wordmark: the game's name in every language
     if (n.nodeType === 1) { for (const a of LANG_ATTRS) { const v = n.getAttribute(a); if (v && /[A-Za-z]/.test(v)) n.setAttribute(a, T_(v + note)); } continue; }
     if (/^(SCRIPT|STYLE)$/.test(el.tagName)) continue;
     const text = n.nodeValue, bare = text.trim();

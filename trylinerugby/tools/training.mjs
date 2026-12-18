@@ -475,7 +475,7 @@ const minis = fn => { const s = D.settings(), was = s.cat; s.cat = 'minis'; try 
 }
 ok(X.DRILLS.filter(d => d.contact).map(d => d.id).join() === CONTACT.join() && X.DRILLS.slice(0, OPEN.length).map(d => d.id).join() === OPEN.join(), 'Tag and handling games come first; Tackling, Driving and Ball Back are the contact group');
 { const body = html.slice(html.indexOf('id="hp-drills"'), html.indexOf('id="pr-grownups"')), group = body.slice(body.indexOf('id="pr-contact"'), body.indexOf('id="pr-grown"'));   // Skill Games, under the home's bar
-  ok(/<span class="pr-group">Contact Games \(U9 and Up\)<\/span>/.test(group), 'the group reads Contact Games (U9 and Up)');
+  ok(/<span class="pr-group" id="pr-cg-l">Contact Games \(U9 and Up\)<\/span>/.test(group), 'the group reads Contact Games (U9 and Up)');
   ok(CONTACT.every(id => group.includes(`id="pr-${id}"`)) && OPEN.every(id => !group.includes(`id="pr-${id}"`) && body.includes(`id="pr-${id}"`)), 'the three contact cards are inside that group, and nothing else');
   ok(group.includes(X.COACH), 'the group carries the coach line');
   ok(X.COACH === 'Learn Real Tackling With a Club Coach. Not One to Try at Home.', 'the coach line is word for word');

@@ -128,6 +128,17 @@ function careerLook(l, cat) {
 const careerSide = t => cleanSide(t);
 const careerCat = cr => (cr && cr.cat === 'women' ? 'women' : 'men');   // Men | Women: Career has no Minis
 const careerNations = cat => natList(cat).filter(t => !t.legend);      // the twelve to be called up for: never a Legends side
+/* The union (settings, src/lang.js) decides where a career starts and who calls him up (the owner, 2026-12-18): a new career starts at a club
+   of the union's country, where the game has its clubs, and can move anywhere after; the first call-up is the union's own side where it
+   is one of the category's twelve, else a pick of the twelve, as a player qualifying by residence would. The union is kept on the career
+   as it starts (cr.union), so a later change in Settings never moves a career; a career from before unions has none, and picks. */
+const CAREER_UNION = { on:true };                   // the union's rules on (the tools turn them off to check the rest as it was)
+const clubHome = t => { if (!t || t.custom || isNation(t)) return null; const l = listHomeOf(t); return l ? pickHome(l.key, t) : null; };
+const careerHomes = {};                            // a country's answer, worked out once: the lists never change while the game runs
+const careerHomeHas = id => (id in careerHomes ? careerHomes[id] : (careerHomes[id] = ALL_TEAMS.some(t => clubHome(t) === id)));
+const careerHomeFits = (t, id = unionId) => !CAREER_UNION.on || !t || !!t.custom || !careerHomeHas(id) || clubHome(t) === id;
+const careerOwnSide = cr => (CAREER_UNION.on && cr && cr.union ? careerNations(careerCat(cr)).find(t => t.id === cr.union) || null : null);
+const careerCallUps = cr => { const own = careerOwnSide(cr); return own ? [own] : careerNations(careerCat(cr)); };
 const careerNation = (id, cat) => { const l = careerNations(cat); return l.find(t => t.id === id) || l.find(t => t.id === 'ENG'); };   // the category's own side
 const careerClubs = () => NATIONAL.flat();           // where an offer comes from: every national league, Scotland's included
 const careerClubById = id => careerClubs().find(t => t.id === id) || null;
@@ -191,6 +202,7 @@ function careerCreate(o) {
   const cr = { name:careerName(o.name), pos, num:nums.includes(o.num) ? o.num : nums[0], club, league:careerLeagueKey(o.league, club), cat:careerCat(o),
     look:careerLook(o.look, careerCat(o)),           // his look, on the career's body (Men | Women). In cleanCareer's order
     proMode:o.proMode === true,                      // Pro Mode, your player alone (career-pro.js). Its own line, and in cleanCareer's order
+    union:unionOf(o.union) ? o.union : unionId,      // the union it starts under (careerOwnSide): kept, whatever Settings says later
     country:null, skills, year:1, phase:'league', seasons:0, season:null, cup:null, offers:null, trained:false,
     history:[], totals:{ matches:0, tries:0, tackles:0, goals:0 }, trophies:[] };
   cr.life = careerLifeNew();                         // Energy, Morale and Team Spirit (src/career-life.js)
@@ -283,7 +295,8 @@ function careerAdvance(country) {
   if (practice || !out) return false;
   careerBank(cr, out);
   if (out.next.phase === 'intl' && out.next.first) {
-    cr.country = careerNations(careerCat(cr)).some(t => t.id === country) ? country : 'ENG';
+    const own = careerOwnSide(cr);
+    cr.country = own ? own.id : careerNations(careerCat(cr)).some(t => t.id === country) ? country : 'ENG';
     careerLocker('callup');
   }
   careerEnter(cr, out.next);
@@ -525,6 +538,7 @@ function cleanCareer(c) {
   return { name:careerName(c.name), pos, num:CAREER_POS[pos].includes(c.num) ? c.num : CAREER_POS[pos][0], club, league:careerLeagueKey(c.league, club), cat,
     look:careerLook(c.look, cat),                    // a career from before the look builder, or a broken look, takes the default on its own body
     proMode:c.proMode === true,                      // Pro Mode (career-pro.js): a career from before it is Whole Team
+    ...(typeof c.union === 'string' && unionOf(c.union) ? { union:c.union } : null),
     country, skills, year, phase, seasons:careerInt(c.seasons, 0, 100000) || 0, season, cup, offers,
     trained:c.trained === true && (season ? season.round < 5 : !!cup), history, totals, trophies,
     life:careerLifeClean(c.life) };

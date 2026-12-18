@@ -191,7 +191,7 @@ function updateHud() {
     $('btnC').classList.toggle('cue', sprCue);
     $('btnB').classList.toggle('two', lb === 'Drop Goal');   // two lines inside the small button
     $('btnA').classList.toggle('two', la === 'Call for Ball');   // and inside the big one
-    $('btnA').langFit = $('btnB').langFit = null;           // fitted again for the new words, once they can be measured (actFit below)
+    $('btnA').langFit = $('btnB').langFit = $('btnC').langFit = null;          // fitted again for the new words, once they can be measured (actFit below)
     $('plates').hidden = !(duel && M.cut.kind === 'past' && !M.cut.after);
     $('btnA').classList.toggle('idle', !aAct); $('btnB').classList.toggle('idle', !bAct);
     $('btnC').classList.toggle('idle', !sprOn); $('btnC').classList.toggle('ready', sprOn);
@@ -201,7 +201,7 @@ function updateHud() {
   $('btnC').style.setProperty('--s', S.m.toFixed(3));        // the Sprint ring is the meter
   $('btnA').classList.toggle('hold', passCharge > 0);
   $('btnA').style.setProperty('--p', passCharge.toFixed(3)); // the Pass ring fills while a long pass charges
-  actFit($('btnA'), $('la')); actFit($('btnB'), $('lb'));
+  actFit($('btnA'), $('la')); actFit($('btnB'), $('lb')); actFit($('btnC'), $('lc'));
   syncHints(la, lb);
   coachTick();
   statusSync();

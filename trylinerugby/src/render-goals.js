@@ -333,7 +333,7 @@ function drawWindChip(g, cam, g0) {
   ctx.font = `700 11px 'Atkinson Hyperlegible', system-ui, sans-serif`; ctx.fillStyle = '#a7b4a9';
   ctx.letterSpacing = '1.3px'; ctx.fillText(T_('WIND'), x + 52, y + 11); ctx.letterSpacing = '0px';
   ctx.font = `800 22px 'Big Shoulders Display', Impact, sans-serif`; ctx.fillStyle = W.mph >= 15 ? '#ff8466' : '#f1eee4';
-  ctx.fillText(calm ? T_('CALM') : T_('{0} MPH', Math.round(W.mph)), x + 52, y + 31);
+  ctx.fillText(calm ? T_('CALM') : (windMph() ? T_('{0} MPH', Math.round(W.mph)) : T_('{0} km/h', Math.round(W.mph*1.609344))), x + 52, y + 31);
 }
 function layoutOf(c) {                                        // the framing, for the tests
   const g = c.g, cam = kickCam(g), W = V.W, H = V.H;

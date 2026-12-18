@@ -34,7 +34,7 @@ export function scan() {
       }
     }
   }
-  const html = read('index.html').replace(/<head>[\s\S]*<\/head>|<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, ''), plain = t => t.replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&middot;/g, '·');
+  const html = read('index.html').replace(/<head>[\s\S]*<\/head>|<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, '').replace(/<([a-z0-9]+)\b[^>]*\btranslate="no"[^>]*>[\s\S]*?<\/\1>/gi, ''), plain = t => t.replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/&middot;/g, '·');
   let note = '';
   for (const m of html.matchAll(/<(\/?)([a-z0-9]+)([^>]*)>([^<]*)/gi)) {
     note = m[1] ? '' : ((m[3].match(/data-note="([^"]*)"/) || [])[1] || '');
@@ -114,18 +114,33 @@ async function behaviour(T, ok) {
   const speak = list => Object.defineProperty(globalThis.navigator, 'languages', { value:list, configurable:true });
   for (const [list, want] of [[['fr-CA', 'en'], 'fr'], [['es-AR'], 'es'], [['ja'], 'ja'], [['it-CH', 'de'], 'it'], [['de-DE', 'fr-FR'], 'fr'], [['en-NZ', 'fr'], 'en'], [['de', 'pt-BR'], 'en'], [[], 'en']]) { speak(list); ok(L.device() === want && L.set('') === want, `a device in ${list.join(', ') || 'nothing'} has the game in ${want}`); }
   let loads = 0; L.setReload(() => loads++);
-  speak(['en-GB']); L.set(settings.lang); ok(L.get() === 'en' && !('lang' in settings), 'no choice is kept until one is made');
+  // the union: the device's language and region unless one is chosen, and with it the language and the wind's units
+  for (const [list, want] of [[['es-AR'], 'ARG'], [['es-ES'], 'ESP'], [['es-MX'], 'ESP'], [['en-IE'], 'IRE'], [['en-GB'], 'ENG'], [['en-NZ', 'fr'], 'NZL'], [['en-US'], 'USA'], [['fr-CA'], 'FRA'], [['ja-JP'], 'JPN'], [['it'], 'ITA'], [['de-DE', 'it-CH'], 'ITA'], [['zh-Hant-TW'], 'ENG'], [['de'], 'ENG']]) {
+    speak(list); ok(L.unionDevice() === want && L.setUnion() === L.UNIONS.find(u => u.id === want).lang && L.union() === want, `the device ${JSON.stringify(list)} plays under ${want}`);
+  }
+  for (const [id, mph] of [['ENG', true], ['SCO', true], ['WAL', true], ['USA', true], ['IRE', false], ['ARG', false], ['JPN', false]]) { L.setUnion(id); ok(L.mph() === mph, `${id}'s wind is in ${mph ? 'miles' : 'kilometres'} an hour`); }
+  ok(L.UNIONS.every(u => L.LANGS.some(l => l[0] === u.lang)) && new Set(L.UNIONS.map(u => u.id)).size === L.UNIONS.length, 'every union speaks one of the languages, once each');
+  speak(['en-GB']); L.setUnion(settings.union); ok(L.get() === 'en' && L.union() === 'ENG' && !('union' in settings), 'no choice is kept until one is made');
   const now = Date.now; Date.now = () => now() + 5000;       // past the moment a double tap is ignored
   L.open(); ok(!$('m-lang').hidden && !!L.card(), 'the card opens'); L.close(); ok($('m-lang').hidden && !L.card() && !loads, 'and Back changes nothing');
   Date.now = now;
-  L.open(); L.choose('fr'); ok(settings.lang === 'fr' && loads === 1 && !L.card(), 'French chosen: kept, the card shut, the game loaded again');
-  L.set(settings.lang); L.choose('fr'); ok(loads === 1, 'French again: nothing to load');
-  L.choose('en'); ok(!('lang' in settings) && loads === 2, "the device's own language chosen: no choice kept, so the game follows the device");
-  L.choose('de'); ok(!('lang' in settings) && loads === 2, 'a language the game has not got is no choice');
-  for (const bad of ['xx', 'de', 5, null, { a:1 }]) { X.restore({ settings:{ lang:bad } }); ok(!('lang' in settings), 'a save with the language ' + JSON.stringify(bad) + ' keeps none'); }
-  X.restore({ settings:{ lang:'ja' } }); ok(settings.lang === 'ja', 'and one with Japanese keeps it'); delete settings.lang; L.set('en');
+  L.open(); L.choose('ARG'); ok(settings.union === 'ARG' && loads === 1 && !L.card(), 'Argentina chosen: kept, the card shut, the game loaded again');
+  L.setUnion(settings.union); ok(L.get() === 'es', 'and it plays in Spanish'); L.choose('ARG'); ok(loads === 1, 'Argentina again: nothing to load');
+  L.choose('SCO'); ok(settings.union === 'SCO' && loads === 2, 'Scotland: English, but its own union, so the game loads again');
+  L.setUnion(settings.union); L.choose('ENG'); ok(!('union' in settings) && loads === 3, "the device's own union chosen: no choice kept, so the game follows the device");
+  L.choose('GER'); L.choose('fr'); ok(!('union' in settings) && loads === 3, 'a union the game has not got, or a language, is no choice');
+  for (const bad of ['xx', 'GER', 'fr', 5, null, { a:1 }]) { X.restore({ settings:{ union:bad } }); ok(!('union' in settings), 'a save with the union ' + JSON.stringify(bad) + ' keeps none'); }
+  X.restore({ settings:{ union:'JPN' } }); ok(settings.union === 'JPN', 'and one with Japan keeps it'); delete settings.union; L.setUnion('ENG');
   const page = read('index.html'), plist = fs.readFileSync(new URL('../../app/ios/App/App/Info.plist', import.meta.url), 'utf8');
-  ok(/id="b-lang" aria-haspopup="dialog" aria-labelledby="set-lang-l lang-now"/.test(page), 'the Language button says what it is and the language in use');
+  ok(/id="b-lang" aria-haspopup="dialog" aria-labelledby="set-lang-l lang-now"/.test(page), 'the Union button says what it is and the union chosen');
   ok(T.lang.LANGS.every(([c]) => plist.includes('<string>' + c + '</string>')), "the iPhone's own Settings lists every language (Info.plist)");
+  // each union's For Grown-Ups (src/union-advice.js): every union but England has its three lines, in its own language, with no dash and
+  // no longer than a phone's line allows; England keeps the page's own text; the lines reach the page and the Skill Games' heading
+  const A = T.lang.ADVICE, K3 = ['starts', 'label', 'knocks'];
+  ok(T.lang.UNIONS.every(u => u.id === 'ENG' ? !A.ENG : K3.every(k => typeof A[u.id][k] === 'string' && A[u.id][k].length > 5)), 'every union but England has its own three lines');
+  ok(Object.values(A).every(a => K3.every(k => !/[\u2013\u2014]/.test(a[k]))) && Object.values(A).every(a => a.label.length <= 30 && a.starts.length <= 270 && a.knocks.length <= 300), 'no dashes, and each short enough for a phone');
+  ok(['FRA', 'ITA', 'ESP', 'ARG'].every(u => !/ the | and /.test(A[u].starts + A[u].knocks)) && /[ぁ-ん]/.test(A.JPN.starts + A.JPN.knocks), "each in its union's language, not English");
+  L.setUnion('SCO'); ok(T.lang.says('label', 'Contact Games (U9 and Up)') === A.SCO.label && /NHS 24/.test($('gu-knocks') ? $('gu-knocks').textContent : A.SCO.knocks), "Scotland's heading and NHS 24");
+  L.setUnion('ENG'); ok(T.lang.says('label', 'Contact Games (U9 and Up)') === 'Contact Games (U9 and Up)', "England: the page's own text");
 }
 if (process.argv[1] && import.meta.url === new URL('file://' + encodeURI(process.argv[1])).href) await main();

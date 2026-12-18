@@ -100,7 +100,8 @@ const careerSame = (a, b) => !!a && !!b && keyOf(a) === keyOf(b) && !a.custom ==
 function careerNewOpen() {
   const home = myPool() || 'sur', pool = poolTier(home) > 0 ? home : 'sur';
   const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men';   // the profile's gender (src/profile.js): Women for Female, Not Say following the category; Men otherwise, as ever
-  careerDraft = { club:myClubTeam(), league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
+  const mine = myClubTeam();
+  careerDraft = { club:careerHomeFits(mine) ? mine : null, league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
   $('cn-name').value = ''; $('cn-note').hidden = true;
   renderCareerNew(); careerShow('s-career-new');
 }
@@ -207,7 +208,7 @@ $('ck-done').addEventListener('click', () => profileSetupEnd(true));    // the s
    Women is New Player's. */
 function careerClubOpen() { openTeams('career'); }
 function careerClubPick(t, list) {                   // a club picked: his, with its group's list as its league; back to New Player
-  const d = careerDraft; if (!t || !d) return;
+  const d = careerDraft; if (!t || !d || !careerHomeFits(t)) return;   // a club of the union's country to start (careerHomeFits): the team screen shows no other
   d.club = t;
   if (list === IMPORT_POOL ? !!importLeague : TEAM_LISTS.some(l => l.key === list && l.tier > 0)) d.league = list;
   else if (!t.custom) d.league = careerLeagueKey(d.league, t);
@@ -250,7 +251,7 @@ function careerTraitChips(cr) {
 }
 function careerFixtureHtml(f) {
   const T = f.teams, h = f.home, a = f.away;
-  return `<div class="fixture"><span class="fx-team">${jersey(T[h])}<span data-fit>${esc(sideName(T[h]))}</span></span><span class="fx-v">V</span><span class="fx-team r"><span data-fit>${esc(sideName(T[a]))}</span>${jersey(T[a])}</span></div>`;
+  return `<div class="fixture"><span class="fx-team">${jersey(T[h])}<span data-fit>${esc(sideName(T[h]))}</span></span><span class="fx-v">${T_('V##fixture')}</span><span class="fx-team r"><span data-fit>${esc(sideName(T[a]))}</span>${jersey(T[a])}</span></div>`;
 }
 const careerLine = cr => (cr.season && cr.season.round ? ordinal(careerPlace(cr.season)) : '');   // his place in the table, once a round is played
 function careerGainText(g) { return careerSkills().filter(([k]) => g[k]).map(([k, l]) => '+' + g[k] + ' ' + T_(l)).join(' · '); }
@@ -297,7 +298,7 @@ function renderCareerTrain() {
   const list = careerDrills(career), hard = list.filter(d => d.contact);
   const tiles = ds => `<div class="cr-drills">${ds.map(d => `<button class="btn cr-drill" data-drill="${d.id}"><span class="dc-icon" aria-hidden="true">${drillIconSvg(d.id)}</span><span class="nm">${esc(T_(d.name)).replace(/\S*-\S*/g, w => `<span class="nw">${w}</span>`)}</span><span class="cr-chips">${careerChips(d.skills)}</span></button>`).join('')}</div>`;
   $('ct-list').innerHTML = tiles(list.filter(d => !d.contact))
-    + (hard.length ? `<div class="ct-contact"><p class="pr-cg"><span class="pr-group">${T_('Contact Games (U9 and Up)')}</span> <span class="pr-coach">${T_(PRACTICE_COACH)}</span></p>${tiles(hard)}</div>` : '');
+    + (hard.length ? `<div class="ct-contact"><p class="pr-cg"><span class="pr-group">${unionSays('label', T_('Contact Games (U9 and Up)'))}</span> <span class="pr-coach">${T_(PRACTICE_COACH)}</span></p>${tiles(hard)}</div>` : '');
   for (const b of $('ct-list').querySelectorAll('[data-drill]')) b.addEventListener('click', () => careerTrain(b.dataset.drill));
 }
 $('ct-back').addEventListener('click', careerOpen);
@@ -358,7 +359,7 @@ function renderCareerEnd() {
   body.innerHTML = first ? '' : `<div class="cr-tiles" style="--n:${out.place ? 3 : 2}">${tiles}</div>`;
   if (first) {                                       // his first call-up: the country is the choice, and the choice starts the window (no tiles: Called Up and the twelve fill the screen)
     body.innerHTML += `<p class="lbl cr-pick">${T_('Pick Your Country')}</p>
-      <div class="cr-nations">${careerNations(careerCat(cr)).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
+      <div class="cr-nations">${careerCallUps(cr).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
     for (const b of body.querySelectorAll('[data-n]')) b.addEventListener('click', () => { careerAdvance(b.dataset.n); careerOpen(); });
     act.innerHTML = '';
     return;

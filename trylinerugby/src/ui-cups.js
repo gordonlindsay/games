@@ -202,7 +202,7 @@ function cupFixtureHtml(c, fx, pre) {
   return `<div class="stack">
       <div class="fixture">
         <span class="fx-team">${jersey(h)}<span data-fit>${esc(listName(h))}</span></span>
-        <span class="fx-v">V</span>
+        <span class="fx-v">${T_('V##fixture')}</span>
         <span class="fx-team r"><span data-fit>${esc(listName(a))}</span>${jersey(a)}</span>
       </div>
       ${outmatched(T[c.user], T[fx.opp]) ? `<p class="eyebrow">${T_('Stronger Side')}</p>` : ''}

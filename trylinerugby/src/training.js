@@ -463,7 +463,7 @@ function conesTime(Q) { return practice.elapsed + Q.pen; }
 function conesEnd(Q, finished) {
   const t = conesTime(Q), K = DRILL_CONES;
   const stars = !finished ? 0 : t <= K.times[0] ? 3 : t <= K.times[1] ? 2 : 1;
-  practiceFinish(stars > 0, finished ? T_('{0} Seconds', t.toFixed(1)) : T_('Out of Time'), stars);
+  practiceFinish(stars > 0, finished ? T_('{0} Seconds', langCode === 'en' ? t.toFixed(1) : t.toLocaleString(langLocale(), { minimumFractionDigits:1, maximumFractionDigits:1 })) : T_('Out of Time'), stars);
 }
 const drillCones = {
   setup(own) {
@@ -929,7 +929,7 @@ function roundsEnd(R) { const stars = drillStarsOf(R.won, DRILL_ROUNDS.stars); p
 function roundsPips(R) { const out = []; for (let i = 1; i <= DRILL_ROUNDS.n; i++) out.push(i <= R.won ? 'got' : i !== R.round ? 'todo' : R.lost ? 'miss' : 'now'); return out; }   // the Circle's pips: one a round
 const roundsHud = R => ({ pips:roundsPips(R), bar:1 - practice.elapsed/practice.limit });
 function roundsCue(R, label) {                             // the card between rounds, then nothing; round one keeps the game's own line, as before
-  if (R.stage === 'card') return [T_('Round {0}', R.round), T_(label)];
+  if (R.stage === 'card') return [T_('Round {0}##drill', R.round), T_(label)];
   if (R.stage === 'play' && R.round === 1) return [T_((practice.tagOnly && practice.tagObjective) || practice.objective), practiceInstructions(practice.id)];
   return null;
 }

@@ -50,7 +50,7 @@
   <div class="wrap home" id="home">
     <div class="home-side" id="home-side">
       <header class="mark" id="home-mark">
-        <h1 class="word" aria-label="Try Line"><span class="try">Try</span><span class="line">Line<span class="posts"></span></span></h1>
+        <h1 class="word" aria-label="Try Line" translate="no"><span class="try">Try</span><span class="line">Line<span class="posts"></span></span></h1>
         <div class="app-tools" id="app-tools" hidden>
           <span id="offline-status" role="status" hidden>Offline Ready</span>
           <button class="app-action" id="b-install" hidden>Install Game</button>
@@ -117,7 +117,7 @@
           </div>
           <div class="pr-low">
             <div class="pr-contact" id="pr-contact">
-              <p class="pr-cg"><span class="pr-group">Contact Games (U9 and Up)</span> <span class="pr-coach">Learn Real Tackling With a Club Coach. Not One to Try at Home.</span></p>
+              <p class="pr-cg"><span class="pr-group" id="pr-cg-l">Contact Games (U9 and Up)</span> <span class="pr-coach">Learn Real Tackling With a Club Coach. Not One to Try at Home.</span></p>
               <div class="drills hl-drills">
                 <button class="btn drill" id="pr-tackle"><span class="dc-icon" id="pi-tackle" aria-hidden="true"></span><span class="dc-name">Tackling</span></button>
                 <button class="btn drill" id="pr-scrum"><span class="dc-icon" id="pi-scrum" aria-hidden="true"></span><span class="dc-name">Driving</span></button>
@@ -142,8 +142,8 @@
             <li><b>Driving:</b> a low, strong body shape with the hips lower than the shoulders, and timing the push.</li>
             <li><b>Ball Back:</b> a safe two-handed hold, falling without an arm out to stop the fall, and getting the ball back to the team.</li>
           </ul>
-          <p>Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play. Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.</p>
-          <p><b>Head knocks:</b> if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.</p>
+          <p><span id="gu-starts">Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play.</span> Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.</p>
+          <p><b>Head knocks:</b> <span id="gu-knocks">if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.</span></p>
           <p class="pr-line">Coaching Tips Written Independently, in Line With Rugby Governing Body Guidance. Not Endorsed by Any Rugby Body. Not a Substitute for a Qualified Coach.</p>
           <button class="btn" id="pr-grown-back" data-back>Back to Skill Games</button>
         </div>
@@ -162,7 +162,7 @@
         <div class="set set-gender"><span class="lbl" id="set-gender-l">Gender</span><div class="seg" id="set-gender" role="group" aria-labelledby="set-gender-l"></div></div>
         <div class="set set-sound"><span class="lbl">Sound</span><div class="seg" data-key="sound"><button>On</button><button>Off</button></div></div>
         <div class="set set-hints"><span class="lbl">Match Help</span><div class="seg" data-key="hints" aria-label="Control hints and coach tips"><button>On</button><button>Off</button></div></div>
-        <div class="set set-lang"><span class="lbl" id="set-lang-l">Language</span><button class="btn" id="b-lang" aria-haspopup="dialog" aria-labelledby="set-lang-l lang-now"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span id="lang-now">English</span></button></div>
+        <div class="set set-lang"><span class="lbl" id="set-lang-l" data-note="the rugby union the player plays under">Union</span><button class="btn" id="b-lang" aria-haspopup="dialog" aria-labelledby="set-lang-l lang-now"><span id="lang-shirt" aria-hidden="true"></span><span id="lang-now" translate="no">England</span></button></div>
         <button class="btn" id="b-grown" hidden>Grown-Ups</button>
         <div class="set set-half"><span class="lbl">Half Length</span><div class="seg" data-key="half"><button>2 Min</button><button>4 Min</button><button>6 Min</button></div></div>
         <div class="set set-cam" id="set-cam"><span class="lbl">Camera</span><div class="seg" data-key="cam"><button>Top</button><button>Low</button><button>Mid</button><button>High</button></div></div>
@@ -321,7 +321,7 @@
       </div>
       <div class="cr-form">
         <label class="field"><span class="lbl">First Name</span><input class="inp" id="cn-name" maxlength="12" placeholder="Optional" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label><p class="stat-note" id="cn-note" role="status" hidden></p>
-        <div class="field"><span class="lbl">Position</span><div class="seg" id="cn-pos"><button>Forward</button><button data-note="position">Back</button></div></div>
+        <div class="field"><span class="lbl" data-note="playing position">Position</span><div class="seg" id="cn-pos"><button>Forward</button><button data-note="position">Back</button></div></div>
         <div class="field"><span class="lbl">Shirt Number</span><div class="seg" id="cn-num"></div></div>
         <button class="btn primary" id="cn-go">Start Career</button>
       </div>
@@ -541,8 +541,9 @@
 
 <div class="modal" id="m-lang" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="lang-q">
-    <h3 id="lang-q">Language</h3>
-    <div class="lang-list" id="lang-list"></div>
+    <h3 id="lang-q" data-note="the rugby union the player plays under">Your Union</h3>
+    <p class="lang-why">Sets the game's language, the wind in miles or kilometres, and the advice in For Grown-Ups.</p>
+    <div class="lang-list" id="lang-list" translate="no"></div>
     <button class="btn" id="lang-back" data-back>Back</button>
   </div>
 </div>

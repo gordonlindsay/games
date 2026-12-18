@@ -5,7 +5,7 @@ function openPenalty(team, x, y, dP) {                     // the card for the h
   M.phase = 'menu';
   const g = makeGoal(team, penSpot(team, x), y, 'penalty', null);
   penCtx = { team, x, y, g };
-  $('p-meta').textContent = T_('{0}m to the Posts', Math.round(g.dist)) + '\u00a0· ' + (g.W.mph < KICK.wind.calm ? T_('Calm##wind') : T_('Wind {0} MPH', Math.round(g.W.mph)));   // breaks after the dot, never before it
+  $('p-meta').textContent = T_('{0}m to the Posts', Math.round(g.dist)) + '\u00a0· ' + (g.W.mph < KICK.wind.calm ? T_('Calm##wind') : (windMph() ? T_('Wind {0} MPH', Math.round(g.W.mph)) : T_('Wind {0} km/h', Math.round(g.W.mph*1.609344)))   /* the other languages' players read km/h */);   // breaks after the dot, never before it
   $('p-goal').disabled = g.mClear > KICK.range;
   const s = M.two ? seatOfTeam(team) : null, eb = $('p-eyebrow');   // two player: the card names its player, in his colour, and only his seat acts on it (the mouse always can)
   eb.textContent = s == null ? T_('Penalty') : T_('Penalty') + ' · ' + T_('Player {0}', s + 1); eb.classList.toggle('p1', s === 0); eb.classList.toggle('p2', s === 1);
@@ -571,6 +571,7 @@ const myIs = t => { if (!t) return false; if (isNation(t)) return !t.legend && t
 const myLeagueLine = t => (t && t.league ? t.league + ' · ' + ordinal(t.place) + ' Last Season' : '');
 const myRecordLine = t => (t && t.league && t.w != null ? ['Won ' + t.w, ...(t.d ? ['Drew ' + t.d] : []), 'Lost ' + t.l, t.pf + ' Scored', t.pa + ' Conceded'].join(' · ') : '');
 const FORM_WORD = { W:K_('Won'), D:K_('Drawn'), L:K_('Lost') };
+const FORM_LETTER = { W:K_('W##won'), D:K_('D##drawn'), L:K_('L##lost') };   // the letter on the chip, as the tables' heads write it
 /* My Team's box: the club's shirt, name, stars and league line; the games you have played as it (formOf, src/persistence.js) and its last
    five results, the latest on the right of them; the country's shirt and name; Change | Add Your Team | Locker. */
 /* The club's latest first team result (src/results.js), in the last five's place: one line with the outcome a coloured word (Won 38-34
@@ -620,7 +621,7 @@ function myHome() {
   myReal(c, re);
   $('my-rec').innerHTML = [[T_('Played##matches'), played(f)], [T_('Won##matches'), f.w], [T_('Drawn##matches'), f.d], [T_('Lost##matches'), f.l]].map(([w, v]) => `<div><dt>${w}</dt><dd>${v}</dd></div>`).join('');
   const last = f.last.split('');
-  $('my-form').innerHTML = last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${x}</span><span class="sr">${T_(FORM_WORD[x])}</span></li>`).join('') + '<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length);   // the letter seen, the word read out
+  $('my-form').innerHTML = last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${T_(FORM_LETTER[x])}</span><span class="sr">${T_(FORM_WORD[x])}</span></li>`).join('') + '<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length);   // the letter seen, the word read out
   $('my-form').setAttribute('aria-label', last.length ? TN_(last.length, 'Last Result', 'Last {0} Results') : T_('No Results Yet'));
   const nat = $('my-nat'), nr = myNatReal(n);
   nat.innerHTML = `${jersey(n, 'mini')}<b aria-hidden="true">${esc(listName(n))}</b><span class="sr">${esc(T_('My Country: {0}', listName(n)) + (played(g) ? ', ' + figs(g) : '') + (nr ? '. ' + nr.said : ''))}</span>`;   // read out with its own record (a span takes no aria-label)
@@ -1009,7 +1010,7 @@ function pickLadderOf(s, left) {
     const made = [...custom, ...(custom.length < MAX_CUSTOM ? [PICK_MAKE] : []), ...(importShown() ? [PICK_ADD] : [])];
     return [{ key:'comp', list:pool, hemi:null, name:champListName(pool), ctx:T_(TEAM_TIERS[poolTier(pool)]), ...county, teams:storeFirst(teams) }, ...(made.length ? [{ key:'mine.made', list:null, hemi:'mine', name:K_('Made Teams'), teams:made }] : [])];
   }
-  if (pickMode === 'career') return pickLadder(cat, { clubs:true, mine:'teams', fav:true, fits:t => !isNation(t) && !t.legend }).map(g => ({ ...g, teams:storeFirst(g.teams) }));
+  if (pickMode === 'career') return pickLadder(cat, { clubs:true, mine:'teams', fav:true, fits:t => !isNation(t) && !t.legend && careerHomeFits(t) }).map(g => ({ ...g, teams:storeFirst(g.teams) }));
   if (pickMode === 'my') return pickLadder(cat, { nations:true, every:!!pickCatFixed(), clubs:true, mine:'all', fav:true, fits:t => !t.legend });   // with no switch, every country: My Team's is where you are from, whatever the category plays
   if (pickMode === 'setup') return pickLadder(cat, { clubs:true, mine:'all', fav:true, fits:t => !isNation(t) && !t.legend });   // the first launch's Club (src/profile.js): My Team's ladder, clubs only; the country comes with the club
   const all = pickLadder(cat, { nations:true, legends:true, clubs:true, mine:'all', fav:true, recent:s });
@@ -2350,7 +2351,7 @@ function renderHub() {
       <div class="stack">
         <div class="fixture">
           <span class="fx-team">${jersey(T[h])}${realHub(T[h])}</span>
-          <span class="fx-v">V</span>
+          <span class="fx-v">${T_('V##fixture')}</span>
           <span class="fx-team r">${realHub(T[a])}${jersey(T[a])}</span>
           ${stake ? `<p class="stake">${stake}</p>` : ''}
         </div>

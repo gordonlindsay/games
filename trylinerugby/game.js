@@ -50,6 +50,49 @@ function langDevice() {
   for (const l of list) { const code = String(l || '').toLowerCase().split('-')[0]; if (LANGS.some(x => x[0] === code)) return code; }
   return 'en';
 }
+/* Unions. The player picks the rugby union they play under, not a language (the owner, 2026-12-18: "Choose union rather than language per
+   se"): Argentina and Spain both speak Spanish, Scotland and Ireland English, and each union has its own rules for children and head knocks.
+   A union brings its language, its wind units and its advice in For Grown-Ups. Each is shown by its own name in its own language, with the
+   game's shirt for it (never a union's crest, which is the union's own mark): a nation's kit, or its own here for Spain, which has no side.
+   settings.union is the choice; without one, the device's: its language and region (es-AR is Argentina, en-IE Ireland), else its language's
+   own union, else England. Scotland and Wales cannot be told from the device's en-GB: they are chosen. */
+const UNIONS = [
+  { id:'ENG', name:'England', lang:'en', mph:true },
+  { id:'SCO', name:'Scotland', lang:'en', mph:true },
+  { id:'WAL', name:'Wales', lang:'en', mph:true },
+  { id:'IRE', name:'Ireland', lang:'en' },
+  { id:'FRA', name:'France', lang:'fr' },
+  { id:'ITA', name:'Italia', lang:'it' },
+  { id:'ESP', name:'España', lang:'es', kit:'#c8102e', trim:'#f2b01e' },
+  { id:'ARG', name:'Argentina', lang:'es' },
+  { id:'JPN', name:'日本', lang:'ja' },
+  { id:'NZL', name:'New Zealand', lang:'en' },
+  { id:'AUS', name:'Australia', lang:'en' },
+  { id:'RSA', name:'South Africa', lang:'en' },
+  { id:'FIJ', name:'Fiji', lang:'en' },
+  { id:'CDN', name:'Canada', lang:'en' },
+  { id:'USA', name:'USA', lang:'en', mph:true },
+];
+const UNION_REGION = { GB:'ENG', IE:'IRE', NZ:'NZL', AU:'AUS', ZA:'RSA', FJ:'FIJ', CA:'CDN', US:'USA', FR:'FRA', IT:'ITA', ES:'ESP', AR:'ARG', JP:'JPN' };
+const UNION_OF_LANG = { en:'ENG', fr:'FRA', it:'ITA', es:'ESP', ja:'JPN' };
+let unionId = 'ENG';
+const unionOf = id => UNIONS.find(u => u.id === id) || null;
+const union = () => unionOf(unionId) || UNIONS[0];
+const windMph = () => !!union().mph;                        // the UK's and the USA's wind in miles an hour, everyone else's in km/h
+const unionKit = u => (typeof NATIONS !== 'undefined' && NATIONS.find(n => n.id === u.id)) || u;
+function unionDevice() {
+  let list = [];
+  try { list = navigator.languages && navigator.languages.length ? [...navigator.languages] : [navigator.language]; } catch (e) { list = []; }
+  for (const l of list) {
+    const parts = String(l || '').split(/[-_]/), code = parts[0].toLowerCase(), region = (parts.slice(1).find(p => /^[A-Za-z]{2}$/.test(p)) || '').toUpperCase();
+    if (!UNION_OF_LANG[code]) continue;
+    const u = unionOf(UNION_REGION[region]);
+    return u && u.lang === code ? u.id : UNION_OF_LANG[code];
+  }
+  return 'ENG';
+}
+/* choice: settings.union, a union's id, or none for the device's. Sets the union, and with it the language (langSet). */
+function unionSet(choice) { unionId = unionOf(choice) ? choice : unionDevice(); const code = langSet(union().lang); unionPage(); return code; }
 /* choice: settings.lang, a code, or '' for the device's own. Sets the language and puts the page's own words (index.html) into it. */
 function langSet(choice) {
   langCode = choice === 'xx' || LANGS.some(x => x[0] === choice) ? choice : langDevice();
@@ -71,7 +114,7 @@ function langFit(el, floor = 10, fits) {
 }
 const langMeet = (a, b) => !!a && !!b && a.width > 0 && b.width > 0 && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;   // two boxes overlap
 /* Everywhere else: any words that run past their own box, or past the button, card or panel they sit in, are stepped down a pixel at a time
-   to 70% of their size (never under 10px), as they land on the page or as their screen or card is shown. Only in French, Spanish, Italian
+   to 70% of their size (never under 10px; a label of 12px or less to 9px), as they land on the page or as their screen or card is shown. Only in French, Spanish, Italian
    and Japanese: the watcher is never set up in English (nor in the bracket test language), so nothing in the English game is measured or
    changed. Each element's own size is put back first when its words change, so a shorter line is drawn at full size again. */
 let langWatching = null;
@@ -88,6 +131,13 @@ function langWatch(root) {
   });
   langWatching.observe(root, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden'] });
   langFitAll(root);
+  /* and again when the room changes, which no word does: a turn of the phone, the iPhone's safe areas arriving after the first
+     frame (Skill Games fitted to the wider tile, then cut short), the fonts finishing loading */
+  let again = 0;
+  const refit = () => { if (again) return; again = (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : setTimeout)(() => { again = 0; langFitAll(root); }); };
+  if (typeof addEventListener === 'function') addEventListener('resize', refit);
+  if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) document.fonts.ready.then(refit, () => {});
+  setTimeout(refit, 500);
 }
 const langPainted = (e, k) => e.tagName === 'BUTTON' || (k.backgroundColor !== 'rgba(0, 0, 0, 0)' && k.backgroundColor !== 'transparent') || k.backgroundImage !== 'none' || parseFloat(k.borderTopWidth) > 0;
 function langInk(el, k) {                             // the box of el's own words, the letters without the line's leading
@@ -125,7 +175,7 @@ function langShrink(els) {                            // one step smaller for ea
   let any = false;
   for (const el of els) {
     if (!langShrunk.has(el)) langShrunk.set(el, { was:el.style.fontSize, full:parseFloat(getComputedStyle(el).fontSize) || 16 });
-    const f = langShrunk.get(el), px = parseFloat(getComputedStyle(el).fontSize) || f.full, floor = Math.max(10, Math.round(f.full*0.7));
+    const f = langShrunk.get(el), k = getComputedStyle(el), px = parseFloat(k.fontSize) || f.full, floor = f.full <= 12 ? 9 : Math.max(10, Math.round(f.full*(parseFloat(k.getPropertyValue('--fit-floor')) || 0.7)));   // --fit-floor: a place that may go further (styles.css)   // a small label may go to 9px
     if (px - 1 >= floor) { el.style.fontSize = (px - 1) + 'px'; any = true; }
   }
   return any;
@@ -160,6 +210,7 @@ function langPage(root) {
   for (let n = walk.currentNode; n; n = walk.nextNode()) seen.push(n);
   for (const n of seen) {
     const el = n.nodeType === 1 ? n : n.parentElement, note = el && el.dataset && el.dataset.note ? '##' + el.dataset.note : '';
+    if (el && el.closest && el.closest('[translate="no"]')) continue;   // the TryLine wordmark: the game's name in every language
     if (n.nodeType === 1) { for (const a of LANG_ATTRS) { const v = n.getAttribute(a); if (v && /[A-Za-z]/.test(v)) n.setAttribute(a, T_(v + note)); } continue; }
     if (/^(SCRIPT|STYLE)$/.test(el.tagName)) continue;
     const text = n.nodeValue, bare = text.trim();
@@ -535,6 +586,7 @@ LANG_WORDS.fr = {
   "WIND":"VENT",
   "CALM":"CALME",
   "{0} MPH":"{0} mph",
+  "{0} km/h":"{0} km/h",
   "Conversion":"Transfo",
   "{0}m##metres":"{0} m",
   "Scrum":"Mêlée",
@@ -640,6 +692,7 @@ LANG_WORDS.fr = {
   "{0}m to the Posts":"À {0} m des poteaux",
   "Calm##wind":"Calme",
   "Wind {0} MPH":"Vent {0} mph",
+  "Wind {0} km/h":"Vent {0} km/h",
   "Penalty":"Pénalité",
   "Conversions":"Transformations",
   "Penalty Goals":"Pénalités",
@@ -676,6 +729,7 @@ LANG_WORDS.fr = {
   "a suggestion waiting":"une suggestion t’attend",
   "a new medal":"une nouvelle médaille",
   "Round {0}":"Journée {0}",
+  "Round {0}##drill":"Manche {0}",
   "v {0}":"contre {0}",
   "Transfer Window":"Mercato",
   "Year {0}":"Année {0}",
@@ -688,6 +742,7 @@ LANG_WORDS.fr = {
   "Away##match":"Extérieur",
   "Neutral##match":"Terrain neutre",
   "v##versus":"c.",
+  "V##fixture":"c.",
   "Last Result: {0}":"Dernier résultat : {0}",
   "Last Test: {0}":"Dernier test : {0}",
   "My Team":"Mon équipe",
@@ -1023,6 +1078,7 @@ LANG_WORDS.fr = {
   "Clean lines through the gates beat running wide.":"Passer droit dans les portes va plus vite que faire un détour.",
   "A clean line through each gate. Sprint on the straights.":"Passe bien droit dans chaque porte. Sprinte dans les lignes droites.",
   "Position":"Position",
+  "Position##playing position":"Poste",
   "Head":"Tête",
   "Height":"Hauteur",
   "Timing":"Timing",
@@ -1386,8 +1442,6 @@ LANG_WORDS.fr = {
   "L":"L",
   "K":"K",
   "J":"J",
-  "Try Line":"Try Line",
-  "Line":"Line",
   "Offline Ready":"Prêt hors ligne",
   "Install Game":"Installer le jeu",
   "Updating":"Mise à jour",
@@ -1419,7 +1473,8 @@ LANG_WORDS.fr = {
   "a low, strong body shape with the hips lower than the shoulders, and timing the push.":"une position basse et solide, les hanches plus basses que les épaules, et pousser au bon moment.",
   "Ball Back:":"Libérer le ballon :",
   "a safe two-handed hold, falling without an arm out to stop the fall, and getting the ball back to the team.":"tenir le ballon à deux mains sans risque, tomber sans tendre le bras pour se retenir, et libérer le ballon pour son équipe.",
-  "Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play. Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"Le contact commence chez les moins de 9 ans, avec le plaquage seulement. À cet âge, il n’y a pas de mêlée et on passe le ballon quand on est plaqué : Poussée et la pose du ballon dans Libérer le ballon vont donc plus loin que le jeu des moins de 9 ans. Les vrais gestes de contact demandent un éducateur de club et des séances préparées et encadrées. Le niveau Enfants et les Minis masquent les Jeux de contact, et le jeu demande confirmation à un Mini avant de quitter les Minis. Le jeu demande une tranche d’âge (Mini, Junior ou Adulte) et un genre, deux questions que l’on peut ignorer, pour régler le niveau et l’équipe, et les garde sur cet appareil. Mini active le niveau Enfants et les Minis. Mini masque les Jeux de contact à tous les niveaux, et Poussée n’est proposé qu’à la tranche Adulte.",
+  "Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play.":"Le contact commence chez les moins de 9 ans, avec le plaquage seulement. À cet âge, il n’y a pas de mêlée et on passe le ballon quand on est plaqué : Poussée et la pose du ballon dans Libérer le ballon vont donc plus loin que le jeu des moins de 9 ans.",
+  "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"Les vrais gestes de contact demandent un éducateur de club et des séances préparées et encadrées. Le niveau Enfants et les Minis masquent les Jeux de contact, et le jeu demande confirmation à un Mini avant de quitter les Minis. Le jeu demande une tranche d’âge (Mini, Junior ou Adulte) et un genre, deux questions que l’on peut ignorer, pour régler le niveau et l’équipe, et les garde sur cet appareil. Mini active le niveau Enfants et les Minis. Mini masque les Jeux de contact à tous les niveaux, et Poussée n’est proposé qu’à la tranche Adulte.",
   "Head knocks:":"Chocs à la tête :",
   "if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.":"toute personne qui pourrait avoir une commotion cérébrale arrête de jouer immédiatement et consulte un médecin ou contacte les services médicaux locaux dans les 24 heures. Aucun sport pendant au moins 24 heures, et aucun match pendant au moins 21 jours, avec une reprise progressive entre les deux.",
   "Coaching Tips Written Independently, in Line With Rugby Governing Body Guidance. Not Endorsed by Any Rugby Body. Not a Substitute for a Qualified Coach.":"Conseils rédigés de façon indépendante, conformes aux recommandations des instances du rugby. Aucune instance du rugby ne les a approuvés. Ils ne remplacent pas un éducateur diplômé.",
@@ -1428,8 +1483,9 @@ LANG_WORDS.fr = {
   "Off":"Non",
   "Match Help":"Aide en match",
   "Control hints and coach tips":"Aide aux commandes et conseils du coach",
-  "Language":"Langue",
-  "English":"Français",
+  "Union##the rugby union the player plays under":"Fédération",
+  "Your Union##the rugby union the player plays under":"Ta fédération",
+  "Sets the game's language, the wind in miles or kilometres, and the advice in For Grown-Ups.":"Elle choisit la langue du jeu, le vent en km/h ou en mph et les conseils de « Pour les parents ».",
   "Half Length":"Durée d’une mi-temps",
   "2 Min":"2 min",
   "4 Min":"4 min",
@@ -1847,7 +1903,7 @@ LANG_WORDS.es = {
   "European Cup":"Copa Europea",
   "World Cup":"Mundial",
   "Home Nations Tour":"Gira de las Islas",
-  "Home Nations":"Combinado de las Islas",
+  "Home Nations":"Las Islas",
   "Semi-Final":"Semifinal",
   "Final":"Final",
   "Quarter-Final":"Cuartos de final",
@@ -1945,6 +2001,7 @@ LANG_WORDS.es = {
   "WIND":"VIENTO",
   "CALM":"CALMA",
   "{0} MPH":"{0} MPH",
+  "{0} km/h":"{0} km/h",
   "Conversion":"Conversión",
   "{0}m##metres":"{0} m",
   "Scrum":"Scrum",
@@ -2050,6 +2107,7 @@ LANG_WORDS.es = {
   "{0}m to the Posts":"A {0} m de los palos",
   "Calm##wind":"Sin viento",
   "Wind {0} MPH":"Viento {0} MPH",
+  "Wind {0} km/h":"Viento {0} km/h",
   "Penalty":"Penal",
   "Conversions":"Conversiones",
   "Penalty Goals":"Penales",
@@ -2086,6 +2144,7 @@ LANG_WORDS.es = {
   "a suggestion waiting":"hay una sugerencia",
   "a new medal":"una medalla nueva",
   "Round {0}":"Ronda {0}",
+  "Round {0}##drill":"Ronda {0}",
   "v {0}":"vs. {0}",
   "Transfer Window":"Mercado",
   "Year {0}":"Año {0}",
@@ -2098,6 +2157,7 @@ LANG_WORDS.es = {
   "Away##match":"De visitante",
   "Neutral##match":"Cancha neutral",
   "v##versus":"vs.",
+  "V##fixture":"vs.",
   "Last Result: {0}":"Último resultado: {0}",
   "Last Test: {0}":"Último test: {0}",
   "My Team":"Mi equipo",
@@ -2271,7 +2331,7 @@ LANG_WORDS.es = {
   "Tap Again to Start Fresh":"Tocar otra vez para reiniciar",
   // ui-cups.js
   "Semi-Finals":"Semifinales",
-  "Quarter-Finals":"Cuartos de final",
+  "Quarter-Finals":"Cuartos",
   "Through to the Semi-Finals":"¡A las semifinales!",
   "Through to the Quarter-Finals":"¡A los cuartos de final!",
   "Through to the Final":"¡A la final!",
@@ -2433,6 +2493,7 @@ LANG_WORDS.es = {
   "Clean lines through the gates beat running wide.":"Pasar derecho por las puertas es mejor que abrirse mucho.",
   "A clean line through each gate. Sprint on the straights.":"Pasar derecho por cada puerta. Sprint en las rectas.",
   "Position":"Posición",
+  "Position##playing position":"Puesto",
   "Head":"Cabeza",
   "Height":"Altura",
   "Timing":"Momento",
@@ -2796,8 +2857,6 @@ LANG_WORDS.es = {
   "L":"L",
   "K":"K",
   "J":"J",
-  "Try Line":"Try Line",
-  "Line":"Line",
   "Offline Ready":"Listo sin conexión",
   "Install Game":"Instalar juego",
   "Updating":"Actualizando",
@@ -2829,7 +2888,8 @@ LANG_WORDS.es = {
   "a low, strong body shape with the hips lower than the shoulders, and timing the push.":"cuerpo bajo y firme, con la cadera más abajo que los hombros, y empujar en el momento justo.",
   "Ball Back:":"Pelota atrás:",
   "a safe two-handed hold, falling without an arm out to stop the fall, and getting the ball back to the team.":"sujetar bien la pelota con las dos manos, caer sin estirar un brazo para frenar la caída y dejar la pelota atrás, para el equipo.",
-  "Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play. Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"El contacto empieza en M9 (menores de 9 años), solo con el tackle. En M9 no hay scrums y, al recibir un tackle, se pasa la pelota, así que Empuje y la parte de dejar la pelota en Pelota atrás van más allá de lo que se juega en M9. Las destrezas de contacto reales necesitan un entrenador de club y sesiones planificadas y supervisadas. El nivel Infantil y la categoría Infantil ocultan los juegos de contacto, y con la edad Infantil se pide confirmar antes de salir de la categoría Infantil. El juego pregunta la edad (Infantil, Juvenil o Adulto) y el género para definir el nivel y el equipo. Las dos preguntas se pueden omitir, y las respuestas quedan en este dispositivo. La edad Infantil activa el nivel Infantil y la categoría Infantil. También oculta los juegos de contacto en cualquier nivel, y Empuje queda para la edad Adulto.",
+  "Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play.":"El contacto empieza en M9 (menores de 9 años), solo con el tackle. En M9 no hay scrums y, al recibir un tackle, se pasa la pelota, así que Empuje y la parte de dejar la pelota en Pelota atrás van más allá de lo que se juega en M9.",
+  "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"Las destrezas de contacto reales necesitan un entrenador de club y sesiones planificadas y supervisadas. El nivel Infantil y la categoría Infantil ocultan los juegos de contacto, y con la edad Infantil se pide confirmar antes de salir de la categoría Infantil. El juego pregunta la edad (Infantil, Juvenil o Adulto) y el género para definir el nivel y el equipo. Las dos preguntas se pueden omitir, y las respuestas quedan en este dispositivo. La edad Infantil activa el nivel Infantil y la categoría Infantil. También oculta los juegos de contacto en cualquier nivel, y Empuje queda para la edad Adulto.",
   "Head knocks:":"Golpes en la cabeza:",
   "if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.":"si alguien puede tener una conmoción cerebral, tiene que dejar de jugar de inmediato y consultar a un médico o al servicio de salud local antes de que pase un día. Nada de deporte durante al menos 24 horas y ningún partido durante al menos 21 días, con una vuelta gradual entre un plazo y el otro.",
   "Coaching Tips Written Independently, in Line With Rugby Governing Body Guidance. Not Endorsed by Any Rugby Body. Not a Substitute for a Qualified Coach.":"Consejos escritos de forma independiente, en línea con las pautas de los organismos que rigen el rugby. Sin el aval de ningún organismo de rugby. No reemplazan a un entrenador titulado.",
@@ -2838,8 +2898,9 @@ LANG_WORDS.es = {
   "Off":"No",
   "Match Help":"Ayuda",
   "Control hints and coach tips":"Pistas de controles y consejos",
-  "Language":"Idioma",
-  "English":"English",
+  "Union##the rugby union the player plays under":"Federación",
+  "Your Union##the rugby union the player plays under":"Tu federación",
+  "Sets the game's language, the wind in miles or kilometres, and the advice in For Grown-Ups.":"Define el idioma del juego, el viento en km/h o mph y los consejos de «Para las familias».",
   "Half Length":"Por tiempo",
   "2 Min":"2 min",
   "4 Min":"4 min",
@@ -3355,6 +3416,7 @@ LANG_WORDS.it = {
   "WIND":"VENTO",
   "CALM":"CALMO",
   "{0} MPH":"{0} MPH",
+  "{0} km/h":"{0} km/h",
   "Conversion":"Trasformazione",
   "{0}m##metres":"{0} m",
   "Scrum":"Mischia",
@@ -3460,6 +3522,7 @@ LANG_WORDS.it = {
   "{0}m to the Posts":"{0} m dai pali",
   "Calm##wind":"Niente vento",
   "Wind {0} MPH":"Vento {0} mph",
+  "Wind {0} km/h":"Vento {0} km/h",
   "Penalty":"Punizione",
   "Conversions":"Trasformazioni",
   "Penalty Goals":"Punizioni",
@@ -3496,6 +3559,7 @@ LANG_WORDS.it = {
   "a suggestion waiting":"un suggerimento in attesa",
   "a new medal":"una nuova medaglia",
   "Round {0}":"Turno {0}",
+  "Round {0}##drill":"Prova {0}",
   "v {0}":"vs {0}",
   "Transfer Window":"Mercato",
   "Year {0}":"Anno {0}",
@@ -3508,6 +3572,7 @@ LANG_WORDS.it = {
   "Away##match":"In trasferta",
   "Neutral##match":"Campo neutro",
   "v##versus":"vs",
+  "V##fixture":"vs",
   "Last Result: {0}":"Ultimo risultato: {0}",
   "Last Test: {0}":"Ultimo test match: {0}",
   "My Team":"La mia squadra",
@@ -3843,6 +3908,7 @@ LANG_WORDS.it = {
   "Clean lines through the gates beat running wide.":"Passare dritto nelle porte è meglio che girare largo.",
   "A clean line through each gate. Sprint on the straights.":"Passa dritto in ogni porta. Sprint sui rettilinei.",
   "Position":"Posizione",
+  "Position##playing position":"Ruolo",
   "Head":"Testa",
   "Height":"Altezza",
   "Timing":"Tempismo",
@@ -4206,8 +4272,6 @@ LANG_WORDS.it = {
   "L":"L",
   "K":"K",
   "J":"J",
-  "Try Line":"Try Line",
-  "Line":"Line",
   "Offline Ready":"Pronto offline",
   "Install Game":"Installa il gioco",
   "Updating":"Aggiornamento",
@@ -4239,7 +4303,8 @@ LANG_WORDS.it = {
   "a low, strong body shape with the hips lower than the shoulders, and timing the push.":"corpo basso e forte, con il bacino più in basso delle spalle, e spinta al momento giusto.",
   "Ball Back:":"Palla ai tuoi:",
   "a safe two-handed hold, falling without an arm out to stop the fall, and getting the ball back to the team.":"tenere la palla al sicuro con due mani, cadere senza allungare il braccio per fermare la caduta e ridare la palla alla squadra.",
-  "Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play. Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"Il contatto inizia dall’Under 9, solo con il placcaggio. Nell’Under 9 non ci sono mischie e chi viene placcato passa la palla, quindi Spinta e la posa del pallone in Palla ai tuoi vanno oltre il gioco dell’Under 9. Le vere tecniche di contatto richiedono un allenatore del club e sedute programmate e sorvegliate. Il livello Mini e le squadre Mini nascondono i Giochi di contatto, e nella fascia d’età Mini si chiede conferma prima di lasciare le squadre Mini. Il gioco chiede una fascia d’età (Mini, Junior o Adulto) e un genere, che si possono saltare entrambi, per scegliere livello e squadra, e li conserva su questo dispositivo. La fascia d’età Mini attiva il livello Mini e le squadre Mini. Nasconde i Giochi di contatto a qualsiasi livello, e Spinta arriva solo con Adulto.",
+  "Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play.":"Il contatto inizia dall’Under 9, solo con il placcaggio. Nell’Under 9 non ci sono mischie e chi viene placcato passa la palla, quindi Spinta e la posa del pallone in Palla ai tuoi vanno oltre il gioco dell’Under 9.",
+  "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"Le vere tecniche di contatto richiedono un allenatore del club e sedute programmate e sorvegliate. Il livello Mini e le squadre Mini nascondono i Giochi di contatto, e nella fascia d’età Mini si chiede conferma prima di lasciare le squadre Mini. Il gioco chiede una fascia d’età (Mini, Junior o Adulto) e un genere, che si possono saltare entrambi, per scegliere livello e squadra, e li conserva su questo dispositivo. La fascia d’età Mini attiva il livello Mini e le squadre Mini. Nasconde i Giochi di contatto a qualsiasi livello, e Spinta arriva solo con Adulto.",
   "Head knocks:":"Colpi alla testa:",
   "if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.":"chiunque possa avere una commozione cerebrale smette subito di giocare e, entro un giorno, va da un medico o contatta i servizi sanitari locali. Nessuno sport per almeno 24 ore e nessuna partita per almeno 21 giorni, con un ritorno graduale nel frattempo.",
   "Coaching Tips Written Independently, in Line With Rugby Governing Body Guidance. Not Endorsed by Any Rugby Body. Not a Substitute for a Qualified Coach.":"Consigli scritti in modo indipendente, in linea con le indicazioni degli organismi che governano il rugby. Non approvati da alcun ente di rugby. Non sostituiscono un allenatore qualificato.",
@@ -4248,8 +4313,9 @@ LANG_WORDS.it = {
   "Off":"No",
   "Match Help":"Aiuto in partita",
   "Control hints and coach tips":"Aiuti sui comandi e consigli del coach",
-  "Language":"Lingua",
-  "English":"English",
+  "Union##the rugby union the player plays under":"Federazione",
+  "Your Union##the rugby union the player plays under":"La tua federazione",
+  "Sets the game's language, the wind in miles or kilometres, and the advice in For Grown-Ups.":"Sceglie la lingua del gioco, il vento in km/h o mph e i consigli di «Per i grandi».",
   "Half Length":"Durata tempo",
   "2 Min":"2 min",
   "4 Min":"4 min",
@@ -4765,6 +4831,7 @@ LANG_WORDS.ja = {
   "WIND":"風",
   "CALM":"無風",
   "{0} MPH":"時速{0}マイル",
+  "{0} km/h":"時速{0}km",
   "Conversion":"コンバージョン",
   "{0}m##metres":"{0}m",
   "Scrum":"スクラム",
@@ -4870,6 +4937,7 @@ LANG_WORDS.ja = {
   "{0}m to the Posts":"ポストまで{0}m",
   "Calm##wind":"無風",
   "Wind {0} MPH":"風 時速{0}マイル",
+  "Wind {0} km/h":"風 時速{0}km",
   "Penalty":"ペナルティ",
   "Conversions":"コンバージョン",
   "Penalty Goals":"ペナルティゴール",
@@ -4906,6 +4974,7 @@ LANG_WORDS.ja = {
   "a suggestion waiting":"おすすめのお知らせあり",
   "a new medal":"新しいメダルあり",
   "Round {0}":"第{0}節",
+  "Round {0}##drill":"ラウンド{0}",
   "v {0}":"対 {0}",
   "Transfer Window":"移籍期間",
   "Year {0}":"{0}年目",
@@ -4918,6 +4987,7 @@ LANG_WORDS.ja = {
   "Away##match":"アウェー",
   "Neutral##match":"中立地",
   "v##versus":"対",
+  "V##fixture":"対",
   "Last Result: {0}":"前回の結果: {0}",
   "Last Test: {0}":"前回のテストマッチ: {0}",
   "My Team":"マイチーム",
@@ -5253,6 +5323,7 @@ LANG_WORDS.ja = {
   "Clean lines through the gates beat running wide.":"大回りするより、ゲートをまっすぐ通るほうが速いです。",
   "A clean line through each gate. Sprint on the straights.":"ゲートをまっすぐ通ろう。直線はダッシュ。",
   "Position":"位置",
+  "Position##playing position":"ポジション",
   "Head":"頭",
   "Height":"高さ",
   "Timing":"タイミング",
@@ -5616,8 +5687,6 @@ LANG_WORDS.ja = {
   "L":"L",
   "K":"K",
   "J":"J",
-  "Try Line":"Try Line",
-  "Line":"Line",
   "Offline Ready":"オフラインOK",
   "Install Game":"インストール",
   "Updating":"更新中",
@@ -5649,7 +5718,8 @@ LANG_WORDS.ja = {
   "a low, strong body shape with the hips lower than the shoulders, and timing the push.":"腰を肩より低くした、低く強い姿勢と、押すタイミング。",
   "Ball Back:":"ダウンボール:",
   "a safe two-handed hold, falling without an arm out to stop the fall, and getting the ball back to the team.":"両手でしっかり持つこと、手をつかずにたおれること、ボールを味方に出すこと。",
-  "Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play. Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"コンタクトはU9から始まり、U9ではタックルだけです。U9にはスクラムがなく、タックルされたらボールをパスします。そのため「スクラム押し」と、「ダウンボール」でボールを置く動きは、U9の内容より先に進んだものです。本物のコンタクトスキルを身につけるには、クラブのコーチによる、計画的で大人が見守る練習が必要です。難易度がミニのときと、ミニのチームのときは、コンタクトゲームは表示されません。年齢グループがミニの場合、ミニのチームをやめる前に確認が出ます。ゲームは、レベルとチームを決めるために、年齢グループ（ミニ、ジュニア、大人）と性別をたずねます。どちらも答えずに進めます。答えはこの端末に保存されます。ミニを選ぶと、難易度もチームもミニになります。ミニでは、どの難易度でもコンタクトゲームは表示されず、「スクラム押し」は年齢グループが大人のときだけ遊べます。",
+  "Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play.":"コンタクトはU9から始まり、U9ではタックルだけです。U9にはスクラムがなく、タックルされたらボールをパスします。そのため「スクラム押し」と、「ダウンボール」でボールを置く動きは、U9の内容より先に進んだものです。",
+  "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"本物のコンタクトスキルを身につけるには、クラブのコーチによる、計画的で大人が見守る練習が必要です。難易度がミニのときと、ミニのチームのときは、コンタクトゲームは表示されません。年齢グループがミニの場合、ミニのチームをやめる前に確認が出ます。ゲームは、レベルとチームを決めるために、年齢グループ（ミニ、ジュニア、大人）と性別をたずねます。どちらも答えずに進めます。答えはこの端末に保存されます。ミニを選ぶと、難易度もチームもミニになります。ミニでは、どの難易度でもコンタクトゲームは表示されず、「スクラム押し」は年齢グループが大人のときだけ遊べます。",
   "Head knocks:":"頭を打ったとき:",
   "if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.":"脳しんとうの疑いがあるときは、すぐにプレーをやめ、1日以内に医師の診察を受けるか、地域の医療機関に連絡してください。少なくとも24時間はスポーツをせず、少なくとも21日間は試合に出ないでください。その間は、段階的に復帰します。",
   "Coaching Tips Written Independently, in Line With Rugby Governing Body Guidance. Not Endorsed by Any Rugby Body. Not a Substitute for a Qualified Coach.":"コーチングのヒントは、ラグビー統括団体の指針に沿って、独自に書いたものです。どのラグビー団体の公認も受けていません。資格を持つコーチの代わりになるものではありません。",
@@ -5658,8 +5728,9 @@ LANG_WORDS.ja = {
   "Off":"オフ",
   "Match Help":"試合中ヒント",
   "Control hints and coach tips":"操作のヒントとコーチの助言",
-  "Language":"言語",
-  "English":"英語",
+  "Union##the rugby union the player plays under":"協会",
+  "Your Union##the rugby union the player plays under":"あなたの協会",
+  "Sets the game's language, the wind in miles or kilometres, and the advice in For Grown-Ups.":"ゲームの言語、風速の単位（km/hまたはmph）、「保護者の方へ」のアドバイスが変わります。",
   "Half Length":"前後半の長さ",
   "2 Min":"2分",
   "4 Min":"4分",
@@ -5806,6 +5877,61 @@ LANG_WORDS.ja = {
   "Canada":"カナダ",
   "USA":"アメリカ",
 };
+/* ---------- each union's For Grown-Ups ----------
+   The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
+   what to do after a knock to the head. Each line is in the union's own language and comes from that union's own published guidance (the
+   sources are in docs/union-advice.json, each checked by a second reader); a union with no line here shows the England text, in its language. The game's own levels are the
+   same for every union: these lines say what the union's rugby does, never what the game does. */
+const UNION_ADVICE = {                                 // England's is the page's own text (index.html)
+  SCO:{ starts:"Contact starts at under-9 (P4), tackling at the waist or below. Under-9s have no scrums and pass or place the ball back when tackled, so Driving goes further than they play.",
+    label:"Contact Games (U9/P4 and Up)",
+    knocks:"if anyone may have concussion, they stop playing straight away and see a doctor or call NHS 24 on 111 within a day. No sport for at least 24 hours, no match for at least 21 days, and a phased return in between." },
+  WAL:{ starts:"Contact starts at under-9, tackling at the waist (the line of the shorts) or lower. Under-9 scrums are not pushed and there are no mauls, so Driving goes beyond under-9 play.",
+    label:"Contact Games (U9 and Up)",
+    knocks:"if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 Wales. No rugby until seen by a doctor. Full rest for 24 hours, then a phased return; no match before day 21." },
+  IRE:{ starts:"Contact starts at under-8, with tackles no higher than the waist. Under-8s have no scrums or lineouts and only one-on-one rucks, so Driving goes further than under-8s play.",
+    label:"Contact Games (U8 and Up)",
+    knocks:"if anyone may have a concussion, they stop playing straight away and see a doctor (GP) as soon as possible. No sport until a phased return is done, and no match for at least 23 days if under 20, 21 if older." },
+  FRA:{ starts:"Le plaquage commence en janvier chez les moins de 8 ans (M8), après une phase de toucher. Pas de mêlée, et le joueur plaqué passe ou lâche aussitôt le ballon : Poussée et la pose du ballon dans Libérer le ballon vont plus loin que le jeu des M8.",
+    label:"Jeux de contact (dès les M8)",
+    knocks:"au moindre doute de commotion, on arrête de jouer immédiatement et on consulte un médecin, si possible sous 3 heures. Repos strict de 48 h, sans sport ni effort intellectuel, puis reprise par paliers, contact sur avis médical. Pas de match avant le 23e jour (moins de 19 ans) ou le 21e (adultes)." },
+  ITA:{ starts:"Per la FIR in Under 8 (circa 6-7 anni) si placca già, sotto il petto e sopra le ginocchia. In Under 8 e Under 10 non ci sono mischie, quindi Spinta va oltre il loro gioco.",
+    label:"Giochi di contatto (da U8)",
+    knocks:"chiunque possa avere una commozione cerebrale smette subito di giocare e va da un medico. Il Medico federale della FIR decide la sospensione, di norma 21 giorni, e per tornare a giocare serve il suo nulla osta." },
+  ESP:{ starts:"El tackle, entre la cintura y los pies, empieza en M8 (menores de 8 años) desde enero. En M8 no hay scrums y quien recibe un tackle suelta la pelota al momento o la deja hacia atrás, así que solo Empuje va más allá de lo que se juega en M8.",
+    label:"Juegos de contacto (desde M8)",
+    knocks:"si alguien puede tener una conmoción cerebral, deja de jugar de inmediato y tiene que verlo un médico cuanto antes. Ningún partido durante al menos 12 días (adultos) o 24 días (menores de 19 años), con vuelta gradual y el alta médica antes de volver a jugar." },
+  ARG:{ starts:"El contacto empieza en M8 (los que cumplen 8 en el año), con tackle de la cintura hacia abajo o sosteniendo tres segundos a quien lleva la pelota, que tiene que pasarla. En M8 no hay ruck, así que dejar la pelota en Pelota atrás va más allá de lo que se juega en M8.",
+    label:"Juegos de contacto (desde M8)",
+    knocks:"si alguien puede tener una conmoción cerebral, tiene que dejar de jugar de inmediato, sin volver ese día, y lo tiene que ver un médico. Reposo físico y mental las primeras 24 horas, nada de práctica antes de 21 días, y una vuelta gradual con el alta médica." },
+  JPN:{ starts:"試合でのコンタクトは小学3年生（U10）からです。1・2年生（U8）はタグラグビーで、タックルはありません。U10のスクラムは3人で組み、押し合いません。そのため「スクラム押し」は、U10の内容より先に進んだものです。",
+    label:"コンタクトゲーム（小学3年生以上）",
+    knocks:"脳しんとうの疑いがあるときは、すぐにプレーをやめ、医師の診察を受けてください。中学生以下は、けがをした日から14日間スポーツをせず、試合は早くて23日後からです。その間は段階的に復帰し、フルコンタクト練習の前と試合の前に医師の許可を受けます。" },
+  NZL:{ starts:"Contact starts at under-8 (Year 3), with tackles below the breastbone. Scrums start at under-11 with no pushing, so Driving goes further than under-11s play.",
+    label:"Contact Games (U8 and Up)",
+    knocks:"if anyone may have a concussion, they stop playing straight away and see a doctor or call Healthline on 0800 611 116 (111 in an emergency). Rest for two days, then a phased return: no match for at least 21 days." },
+  AUS:{ starts:"Contact starts at under-8, and every tackle must be below the base of the breastbone. Under-8s have no scrums or mauls, so Driving goes further than under-8s play.",
+    label:"Contact Games (U8 and Up)",
+    knocks:"if anyone may have a concussion, they stop playing straight away and see a doctor within 1-2 days (healthdirect 1800 022 222; 13 HEALTH in Qld). A doctor clears the return, at least 21 days on (adults 12)." },
+  RSA:{ starts:"Tackling starts at under-9, after SA Rugby's six-session Contact Programme. Under-9 scrums are uncontested, with no hit or push, so Driving goes further than under-9s play.",
+    label:"Contact Games (U9 and Up)",
+    knocks:"if anyone may have a concussion, they stop playing straight away and see a doctor. Rest for 24 to 48 hours, no contact rugby for at least 14 days, no match before day 21, and a phased return a doctor clears." },
+  FIJ:{ starts:"Fiji's primary schools play tag at under-9 and under-10, and full contact 15s from under-13. For tackling, Driving and Ball Back, follow your club's and union's rules.",
+    label:"Contact Games (After Tag)",
+    knocks:"if anyone may have a concussion, they stop playing straight away and see a doctor (911 in an emergency). Fiji's 2025 secondary-schools trial set 21 days off training and matches, with a phased return." },
+  CDN:{ starts:"Contact starts at under-11; under-7s to under-10s play flag rugby. Under-11s tackle below the waist, with no push in scrums and no mauls, so Driving goes further than they play.",
+    label:"Contact Games (U11 and Up)",
+    knocks:"if anyone may have a concussion, they stop playing straight away and see a doctor before playing again (811 for a nurse in most provinces). A six-step return of at least a week, medically cleared before contact." },
+  USA:{ starts:"In US youth rugby, contact comes in step by step from under-10 to under-14, and full contact is open from under-14. Formats vary by state, so ask your club when tackling starts.",
+    label:"Contact Games (U10 and Up)",
+    knocks:"if anyone may have a concussion, they stop playing straight away and see a doctor (911 for danger signs). Rest at least 14 days (adults 7), then a 5-day phased return once symptom-free, and a doctor's clearance." },
+};
+const unionSays = (key, said) => (UNION_ADVICE[unionId] || {})[key] || said;   // said: the England line, already in the page's language
+function unionPage() {                                   // the union's lines into For Grown-Ups and the Skill Games' heading
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
+  const a = UNION_ADVICE[unionId]; if (!a) return;
+  for (const [id, k] of [['gu-starts', 'starts'], ['gu-knocks', 'knocks'], ['pr-cg-l', 'label']]) { const el = document.getElementById(id); if (el && a[k]) el.textContent = a[k]; }
+}
 'use strict';
 let practice = null;
 /* The game's own version, small at the foot of Settings and on window.__tryline (the owner, 2026-11-11: "bump GAME_VERSION to 1.2", on
@@ -7672,7 +7798,7 @@ function cleanChamp(c) {
 function cleanSettings(g) {
   if (!g || typeof g !== 'object' || Array.isArray(g)) return;
   if (g.half === 0 || g.half === 1 || g.half === 2) settings.half = g.half;
-  if (LANGS.some(l => l[0] === g.lang)) settings.lang = g.lang;   // the language chosen in Settings; without one, the device's (src/lang.js)
+  if (typeof g.union === 'string' && unionOf(g.union)) settings.union = g.union;   // the union chosen in Settings, and with it the language; without one, the device's (src/lang.js)
   if (g.diff === 0 || g.diff === 1 || g.diff === 2) settings.diff = g.diff;
   settings.international = g.diff === 2 && g.international === true;
   if (typeof g.sound === 'boolean') settings.sound = g.sound;
@@ -12742,6 +12868,17 @@ function careerLook(l, cat) {
 const careerSide = t => cleanSide(t);
 const careerCat = cr => (cr && cr.cat === 'women' ? 'women' : 'men');   // Men | Women: Career has no Minis
 const careerNations = cat => natList(cat).filter(t => !t.legend);      // the twelve to be called up for: never a Legends side
+/* The union (settings, src/lang.js) decides where a career starts and who calls him up (the owner, 2026-12-18): a new career starts at a club
+   of the union's country, where the game has its clubs, and can move anywhere after; the first call-up is the union's own side where it
+   is one of the category's twelve, else a pick of the twelve, as a player qualifying by residence would. The union is kept on the career
+   as it starts (cr.union), so a later change in Settings never moves a career; a career from before unions has none, and picks. */
+const CAREER_UNION = { on:true };                   // the union's rules on (the tools turn them off to check the rest as it was)
+const clubHome = t => { if (!t || t.custom || isNation(t)) return null; const l = listHomeOf(t); return l ? pickHome(l.key, t) : null; };
+const careerHomes = {};                            // a country's answer, worked out once: the lists never change while the game runs
+const careerHomeHas = id => (id in careerHomes ? careerHomes[id] : (careerHomes[id] = ALL_TEAMS.some(t => clubHome(t) === id)));
+const careerHomeFits = (t, id = unionId) => !CAREER_UNION.on || !t || !!t.custom || !careerHomeHas(id) || clubHome(t) === id;
+const careerOwnSide = cr => (CAREER_UNION.on && cr && cr.union ? careerNations(careerCat(cr)).find(t => t.id === cr.union) || null : null);
+const careerCallUps = cr => { const own = careerOwnSide(cr); return own ? [own] : careerNations(careerCat(cr)); };
 const careerNation = (id, cat) => { const l = careerNations(cat); return l.find(t => t.id === id) || l.find(t => t.id === 'ENG'); };   // the category's own side
 const careerClubs = () => NATIONAL.flat();           // where an offer comes from: every national league, Scotland's included
 const careerClubById = id => careerClubs().find(t => t.id === id) || null;
@@ -12805,6 +12942,7 @@ function careerCreate(o) {
   const cr = { name:careerName(o.name), pos, num:nums.includes(o.num) ? o.num : nums[0], club, league:careerLeagueKey(o.league, club), cat:careerCat(o),
     look:careerLook(o.look, careerCat(o)),           // his look, on the career's body (Men | Women). In cleanCareer's order
     proMode:o.proMode === true,                      // Pro Mode, your player alone (career-pro.js). Its own line, and in cleanCareer's order
+    union:unionOf(o.union) ? o.union : unionId,      // the union it starts under (careerOwnSide): kept, whatever Settings says later
     country:null, skills, year:1, phase:'league', seasons:0, season:null, cup:null, offers:null, trained:false,
     history:[], totals:{ matches:0, tries:0, tackles:0, goals:0 }, trophies:[] };
   cr.life = careerLifeNew();                         // Energy, Morale and Team Spirit (src/career-life.js)
@@ -12897,7 +13035,8 @@ function careerAdvance(country) {
   if (practice || !out) return false;
   careerBank(cr, out);
   if (out.next.phase === 'intl' && out.next.first) {
-    cr.country = careerNations(careerCat(cr)).some(t => t.id === country) ? country : 'ENG';
+    const own = careerOwnSide(cr);
+    cr.country = own ? own.id : careerNations(careerCat(cr)).some(t => t.id === country) ? country : 'ENG';
     careerLocker('callup');
   }
   careerEnter(cr, out.next);
@@ -13139,6 +13278,7 @@ function cleanCareer(c) {
   return { name:careerName(c.name), pos, num:CAREER_POS[pos].includes(c.num) ? c.num : CAREER_POS[pos][0], club, league:careerLeagueKey(c.league, club), cat,
     look:careerLook(c.look, cat),                    // a career from before the look builder, or a broken look, takes the default on its own body
     proMode:c.proMode === true,                      // Pro Mode (career-pro.js): a career from before it is Whole Team
+    ...(typeof c.union === 'string' && unionOf(c.union) ? { union:c.union } : null),
     country, skills, year, phase, seasons:careerInt(c.seasons, 0, 100000) || 0, season, cup, offers,
     trained:c.trained === true && (season ? season.round < 5 : !!cup), history, totals, trophies,
     life:careerLifeClean(c.life) };
@@ -14903,7 +15043,7 @@ function drawWindChip(g, cam, g0) {
   ctx.font = `700 11px 'Atkinson Hyperlegible', system-ui, sans-serif`; ctx.fillStyle = '#a7b4a9';
   ctx.letterSpacing = '1.3px'; ctx.fillText(T_('WIND'), x + 52, y + 11); ctx.letterSpacing = '0px';
   ctx.font = `800 22px 'Big Shoulders Display', Impact, sans-serif`; ctx.fillStyle = W.mph >= 15 ? '#ff8466' : '#f1eee4';
-  ctx.fillText(calm ? T_('CALM') : T_('{0} MPH', Math.round(W.mph)), x + 52, y + 31);
+  ctx.fillText(calm ? T_('CALM') : (windMph() ? T_('{0} MPH', Math.round(W.mph)) : T_('{0} km/h', Math.round(W.mph*1.609344))), x + 52, y + 31);
 }
 function layoutOf(c) {                                        // the framing, for the tests
   const g = c.g, cam = kickCam(g), W = V.W, H = V.H;
@@ -18095,7 +18235,7 @@ function updateHud() {
     $('btnC').classList.toggle('cue', sprCue);
     $('btnB').classList.toggle('two', lb === 'Drop Goal');   // two lines inside the small button
     $('btnA').classList.toggle('two', la === 'Call for Ball');   // and inside the big one
-    $('btnA').langFit = $('btnB').langFit = null;           // fitted again for the new words, once they can be measured (actFit below)
+    $('btnA').langFit = $('btnB').langFit = $('btnC').langFit = null;          // fitted again for the new words, once they can be measured (actFit below)
     $('plates').hidden = !(duel && M.cut.kind === 'past' && !M.cut.after);
     $('btnA').classList.toggle('idle', !aAct); $('btnB').classList.toggle('idle', !bAct);
     $('btnC').classList.toggle('idle', !sprOn); $('btnC').classList.toggle('ready', sprOn);
@@ -18105,7 +18245,7 @@ function updateHud() {
   $('btnC').style.setProperty('--s', S.m.toFixed(3));        // the Sprint ring is the meter
   $('btnA').classList.toggle('hold', passCharge > 0);
   $('btnA').style.setProperty('--p', passCharge.toFixed(3)); // the Pass ring fills while a long pass charges
-  actFit($('btnA'), $('la')); actFit($('btnB'), $('lb'));
+  actFit($('btnA'), $('la')); actFit($('btnB'), $('lb')); actFit($('btnC'), $('lc'));
   syncHints(la, lb);
   coachTick();
   statusSync();
@@ -18403,7 +18543,7 @@ function openPenalty(team, x, y, dP) {                     // the card for the h
   M.phase = 'menu';
   const g = makeGoal(team, penSpot(team, x), y, 'penalty', null);
   penCtx = { team, x, y, g };
-  $('p-meta').textContent = T_('{0}m to the Posts', Math.round(g.dist)) + '\u00a0· ' + (g.W.mph < KICK.wind.calm ? T_('Calm##wind') : T_('Wind {0} MPH', Math.round(g.W.mph)));   // breaks after the dot, never before it
+  $('p-meta').textContent = T_('{0}m to the Posts', Math.round(g.dist)) + '\u00a0· ' + (g.W.mph < KICK.wind.calm ? T_('Calm##wind') : (windMph() ? T_('Wind {0} MPH', Math.round(g.W.mph)) : T_('Wind {0} km/h', Math.round(g.W.mph*1.609344)))   /* the other languages' players read km/h */);   // breaks after the dot, never before it
   $('p-goal').disabled = g.mClear > KICK.range;
   const s = M.two ? seatOfTeam(team) : null, eb = $('p-eyebrow');   // two player: the card names its player, in his colour, and only his seat acts on it (the mouse always can)
   eb.textContent = s == null ? T_('Penalty') : T_('Penalty') + ' · ' + T_('Player {0}', s + 1); eb.classList.toggle('p1', s === 0); eb.classList.toggle('p2', s === 1);
@@ -18969,6 +19109,7 @@ const myIs = t => { if (!t) return false; if (isNation(t)) return !t.legend && t
 const myLeagueLine = t => (t && t.league ? t.league + ' · ' + ordinal(t.place) + ' Last Season' : '');
 const myRecordLine = t => (t && t.league && t.w != null ? ['Won ' + t.w, ...(t.d ? ['Drew ' + t.d] : []), 'Lost ' + t.l, t.pf + ' Scored', t.pa + ' Conceded'].join(' · ') : '');
 const FORM_WORD = { W:K_('Won'), D:K_('Drawn'), L:K_('Lost') };
+const FORM_LETTER = { W:K_('W##won'), D:K_('D##drawn'), L:K_('L##lost') };   // the letter on the chip, as the tables' heads write it
 /* My Team's box: the club's shirt, name, stars and league line; the games you have played as it (formOf, src/persistence.js) and its last
    five results, the latest on the right of them; the country's shirt and name; Change | Add Your Team | Locker. */
 /* The club's latest first team result (src/results.js), in the last five's place: one line with the outcome a coloured word (Won 38-34
@@ -19018,7 +19159,7 @@ function myHome() {
   myReal(c, re);
   $('my-rec').innerHTML = [[T_('Played##matches'), played(f)], [T_('Won##matches'), f.w], [T_('Drawn##matches'), f.d], [T_('Lost##matches'), f.l]].map(([w, v]) => `<div><dt>${w}</dt><dd>${v}</dd></div>`).join('');
   const last = f.last.split('');
-  $('my-form').innerHTML = last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${x}</span><span class="sr">${T_(FORM_WORD[x])}</span></li>`).join('') + '<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length);   // the letter seen, the word read out
+  $('my-form').innerHTML = last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${T_(FORM_LETTER[x])}</span><span class="sr">${T_(FORM_WORD[x])}</span></li>`).join('') + '<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length);   // the letter seen, the word read out
   $('my-form').setAttribute('aria-label', last.length ? TN_(last.length, 'Last Result', 'Last {0} Results') : T_('No Results Yet'));
   const nat = $('my-nat'), nr = myNatReal(n);
   nat.innerHTML = `${jersey(n, 'mini')}<b aria-hidden="true">${esc(listName(n))}</b><span class="sr">${esc(T_('My Country: {0}', listName(n)) + (played(g) ? ', ' + figs(g) : '') + (nr ? '. ' + nr.said : ''))}</span>`;   // read out with its own record (a span takes no aria-label)
@@ -19407,7 +19548,7 @@ function pickLadderOf(s, left) {
     const made = [...custom, ...(custom.length < MAX_CUSTOM ? [PICK_MAKE] : []), ...(importShown() ? [PICK_ADD] : [])];
     return [{ key:'comp', list:pool, hemi:null, name:champListName(pool), ctx:T_(TEAM_TIERS[poolTier(pool)]), ...county, teams:storeFirst(teams) }, ...(made.length ? [{ key:'mine.made', list:null, hemi:'mine', name:K_('Made Teams'), teams:made }] : [])];
   }
-  if (pickMode === 'career') return pickLadder(cat, { clubs:true, mine:'teams', fav:true, fits:t => !isNation(t) && !t.legend }).map(g => ({ ...g, teams:storeFirst(g.teams) }));
+  if (pickMode === 'career') return pickLadder(cat, { clubs:true, mine:'teams', fav:true, fits:t => !isNation(t) && !t.legend && careerHomeFits(t) }).map(g => ({ ...g, teams:storeFirst(g.teams) }));
   if (pickMode === 'my') return pickLadder(cat, { nations:true, every:!!pickCatFixed(), clubs:true, mine:'all', fav:true, fits:t => !t.legend });   // with no switch, every country: My Team's is where you are from, whatever the category plays
   if (pickMode === 'setup') return pickLadder(cat, { clubs:true, mine:'all', fav:true, fits:t => !isNation(t) && !t.legend });   // the first launch's Club (src/profile.js): My Team's ladder, clubs only; the country comes with the club
   const all = pickLadder(cat, { nations:true, legends:true, clubs:true, mine:'all', fav:true, recent:s });
@@ -20748,7 +20889,7 @@ function renderHub() {
       <div class="stack">
         <div class="fixture">
           <span class="fx-team">${jersey(T[h])}${realHub(T[h])}</span>
-          <span class="fx-v">V</span>
+          <span class="fx-v">${T_('V##fixture')}</span>
           <span class="fx-team r">${realHub(T[a])}${jersey(T[a])}</span>
           ${stake ? `<p class="stake">${stake}</p>` : ''}
         </div>
@@ -20994,7 +21135,7 @@ function cupFixtureHtml(c, fx, pre) {
   return `<div class="stack">
       <div class="fixture">
         <span class="fx-team">${jersey(h)}<span data-fit>${esc(listName(h))}</span></span>
-        <span class="fx-v">V</span>
+        <span class="fx-v">${T_('V##fixture')}</span>
         <span class="fx-team r"><span data-fit>${esc(listName(a))}</span>${jersey(a)}</span>
       </div>
       ${outmatched(T[c.user], T[fx.opp]) ? `<p class="eyebrow">${T_('Stronger Side')}</p>` : ''}
@@ -21088,21 +21229,21 @@ function cupEntryHtml(e, i, tag) {
   const award = w === c.user ? (c.id === 'tour' ? T_('Series Won') : cupTitle(c)) : c.id === 'tour' ? T_('Series Won by {0}', esc(sideName(c.teams[w]))) : T_('Won by {0}', esc(sideName(c.teams[w])));
   return `<article class="season-entry"><p class="eyebrow">${tag}${i === 0 ? T_('Most Recent') : T_('Earlier Cup')}</p><h3>${esc(sideName(c.teams[c.user]))} · ${esc(T_(cupFinish(c)))}</h3><p>${s.played ? seasonRecord(s) : T_('No matches played')}</p><p>${T_('Points {0} for / {1} against', s.pointsFor, s.pointsAgainst)} · ${T_('Tries {0} for / {1} against', s.triesFor, s.triesAgainst)}</p><p class="season-awards">${award}</p></article>`;
 }
-/* ---------- the Language card ----------
-   Settings' Language button, which wears the language the game is in by its own name, opens a card of the five (src/lang.js). The one chosen is
-   kept and the page loads again in it, since some words are drawn only once as the game opens. The device's own language, chosen here, is kept as no
-   choice at all, so the game goes on following the device. Built as Make Farnham My Team? is (linkAsk, src/ui-menus.js): the rest inert, a
+/* ---------- the Union card ----------
+   Settings' Union button, which wears the union's shirt and its own name, opens a card of the unions (UNIONS, src/lang.js). The one chosen is
+   kept and the page loads again in its language and with its advice, since some words are drawn only once as the game opens. The device's own
+   union, chosen here, is kept as no choice at all, so the game goes on following the device. Built as Make Farnham My Team? is (linkAsk, src/ui-menus.js): the rest inert, a
    controller's ring kept, Escape and B as Back. */
 let langCard = null;                                         // the open card: { back, ring, inert }
 let langReload = () => { try { window.location.reload(); } catch (e) { /* no page: the tools */ } };
 const langButtons = () => [...$('lang-list').children, $('lang-back')];
-function langHome() { $('lang-now').textContent = (LANGS.find(l => l[0] === langCode) || LANGS[0])[1]; }   // from renderHome
+function langHome() { const u = union(); $('lang-now').textContent = u.name; $('lang-now').lang = u.lang; $('lang-shirt').innerHTML = jersey(unionKit(u)); }   // from renderHome
 function langOpen() {
   if (langCard) langClose();
   const pad = lastDev === 'pad', act = document.activeElement || null, ring = pad && focusEl ? focusEl : null;
   langCard = { back:ring || act, ring:!!ring, inert:[] };
   const m = $('m-lang'), body = document.body;
-  $('lang-list').innerHTML = LANGS.map(([code, name]) => `<button class="btn" data-lang="${code}" lang="${code}" aria-pressed="${code === langCode}">${name}</button>`).join('');
+  $('lang-list').innerHTML = UNIONS.map(u => `<button class="btn" data-union="${u.id}" lang="${u.lang}" aria-pressed="${u.id === unionId}">${jersey(unionKit(u))}<span>${u.name}</span></button>`).join('');
   if (pad && act && act.blur) act.blur();
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; langCard.inert.push(el); }   // Turn Your Phone Sideways stays live
   m.hidden = false;
@@ -21117,17 +21258,17 @@ function langClose() {
   for (const el of g.inert) el.inert = false;
   if (g.ring) setFocus(g.back); else if (g.back && g.back.focus) g.back.focus();
 }
-function langChoose(code) {
-  if (!LANGS.some(l => l[0] === code)) return;
-  if (code === langDevice()) delete settings.lang; else settings.lang = code;
+function langChoose(id) {
+  if (!unionOf(id)) return;
+  if (id === unionDevice()) delete settings.union; else settings.union = id;
   save(); langClose();
-  if (code !== langCode) langReload();
+  if (id !== unionId) langReload();
 }
 $('b-lang').addEventListener('click', langOpen);
 $('lang-back').addEventListener('click', langClose);
-$('lang-list').addEventListener('click', e => { const b = e.target && e.target.closest ? e.target.closest('[data-lang]') : null; if (b && langCard && !confirmSoon()) langChoose(b.dataset.lang); });
+$('lang-list').addEventListener('click', e => { const b = e.target && e.target.closest ? e.target.closest('[data-union]') : null; if (b && langCard && !confirmSoon()) langChoose(b.dataset.union); });
 $('m-lang').hidden = true;                                   // closed until asked for (the test harness's stand-in elements start open)
-DEFAULT_FOCUS['m-lang'] = () => langButtons().find(b => b.dataset && b.dataset.lang === langCode) || $('lang-back');
+DEFAULT_FOCUS['m-lang'] = () => langButtons().find(b => b.dataset && b.dataset.union === unionId) || $('lang-back');
 window.addEventListener('keydown', e => {                  // while the card is open no key reaches the game: Escape is Back, the arrows go along the buttons
   if (!langCard) return;
   if (e.stopPropagation) e.stopPropagation();
@@ -23415,7 +23556,7 @@ function conesTime(Q) { return practice.elapsed + Q.pen; }
 function conesEnd(Q, finished) {
   const t = conesTime(Q), K = DRILL_CONES;
   const stars = !finished ? 0 : t <= K.times[0] ? 3 : t <= K.times[1] ? 2 : 1;
-  practiceFinish(stars > 0, finished ? T_('{0} Seconds', t.toFixed(1)) : T_('Out of Time'), stars);
+  practiceFinish(stars > 0, finished ? T_('{0} Seconds', langCode === 'en' ? t.toFixed(1) : t.toLocaleString(langLocale(), { minimumFractionDigits:1, maximumFractionDigits:1 })) : T_('Out of Time'), stars);
 }
 const drillCones = {
   setup(own) {
@@ -23881,7 +24022,7 @@ function roundsEnd(R) { const stars = drillStarsOf(R.won, DRILL_ROUNDS.stars); p
 function roundsPips(R) { const out = []; for (let i = 1; i <= DRILL_ROUNDS.n; i++) out.push(i <= R.won ? 'got' : i !== R.round ? 'todo' : R.lost ? 'miss' : 'now'); return out; }   // the Circle's pips: one a round
 const roundsHud = R => ({ pips:roundsPips(R), bar:1 - practice.elapsed/practice.limit });
 function roundsCue(R, label) {                             // the card between rounds, then nothing; round one keeps the game's own line, as before
-  if (R.stage === 'card') return [T_('Round {0}', R.round), T_(label)];
+  if (R.stage === 'card') return [T_('Round {0}##drill', R.round), T_(label)];
   if (R.stage === 'play' && R.round === 1) return [T_((practice.tagOnly && practice.tagObjective) || practice.objective), practiceInstructions(practice.id)];
   return null;
 }
@@ -25800,7 +25941,8 @@ const careerSame = (a, b) => !!a && !!b && keyOf(a) === keyOf(b) && !a.custom ==
 function careerNewOpen() {
   const home = myPool() || 'sur', pool = poolTier(home) > 0 ? home : 'sur';
   const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men';   // the profile's gender (src/profile.js): Women for Female, Not Say following the category; Men otherwise, as ever
-  careerDraft = { club:myClubTeam(), league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
+  const mine = myClubTeam();
+  careerDraft = { club:careerHomeFits(mine) ? mine : null, league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
   $('cn-name').value = ''; $('cn-note').hidden = true;
   renderCareerNew(); careerShow('s-career-new');
 }
@@ -25907,7 +26049,7 @@ $('ck-done').addEventListener('click', () => profileSetupEnd(true));    // the s
    Women is New Player's. */
 function careerClubOpen() { openTeams('career'); }
 function careerClubPick(t, list) {                   // a club picked: his, with its group's list as its league; back to New Player
-  const d = careerDraft; if (!t || !d) return;
+  const d = careerDraft; if (!t || !d || !careerHomeFits(t)) return;   // a club of the union's country to start (careerHomeFits): the team screen shows no other
   d.club = t;
   if (list === IMPORT_POOL ? !!importLeague : TEAM_LISTS.some(l => l.key === list && l.tier > 0)) d.league = list;
   else if (!t.custom) d.league = careerLeagueKey(d.league, t);
@@ -25950,7 +26092,7 @@ function careerTraitChips(cr) {
 }
 function careerFixtureHtml(f) {
   const T = f.teams, h = f.home, a = f.away;
-  return `<div class="fixture"><span class="fx-team">${jersey(T[h])}<span data-fit>${esc(sideName(T[h]))}</span></span><span class="fx-v">V</span><span class="fx-team r"><span data-fit>${esc(sideName(T[a]))}</span>${jersey(T[a])}</span></div>`;
+  return `<div class="fixture"><span class="fx-team">${jersey(T[h])}<span data-fit>${esc(sideName(T[h]))}</span></span><span class="fx-v">${T_('V##fixture')}</span><span class="fx-team r"><span data-fit>${esc(sideName(T[a]))}</span>${jersey(T[a])}</span></div>`;
 }
 const careerLine = cr => (cr.season && cr.season.round ? ordinal(careerPlace(cr.season)) : '');   // his place in the table, once a round is played
 function careerGainText(g) { return careerSkills().filter(([k]) => g[k]).map(([k, l]) => '+' + g[k] + ' ' + T_(l)).join(' · '); }
@@ -25997,7 +26139,7 @@ function renderCareerTrain() {
   const list = careerDrills(career), hard = list.filter(d => d.contact);
   const tiles = ds => `<div class="cr-drills">${ds.map(d => `<button class="btn cr-drill" data-drill="${d.id}"><span class="dc-icon" aria-hidden="true">${drillIconSvg(d.id)}</span><span class="nm">${esc(T_(d.name)).replace(/\S*-\S*/g, w => `<span class="nw">${w}</span>`)}</span><span class="cr-chips">${careerChips(d.skills)}</span></button>`).join('')}</div>`;
   $('ct-list').innerHTML = tiles(list.filter(d => !d.contact))
-    + (hard.length ? `<div class="ct-contact"><p class="pr-cg"><span class="pr-group">${T_('Contact Games (U9 and Up)')}</span> <span class="pr-coach">${T_(PRACTICE_COACH)}</span></p>${tiles(hard)}</div>` : '');
+    + (hard.length ? `<div class="ct-contact"><p class="pr-cg"><span class="pr-group">${unionSays('label', T_('Contact Games (U9 and Up)'))}</span> <span class="pr-coach">${T_(PRACTICE_COACH)}</span></p>${tiles(hard)}</div>` : '');
   for (const b of $('ct-list').querySelectorAll('[data-drill]')) b.addEventListener('click', () => careerTrain(b.dataset.drill));
 }
 $('ct-back').addEventListener('click', careerOpen);
@@ -26058,7 +26200,7 @@ function renderCareerEnd() {
   body.innerHTML = first ? '' : `<div class="cr-tiles" style="--n:${out.place ? 3 : 2}">${tiles}</div>`;
   if (first) {                                       // his first call-up: the country is the choice, and the choice starts the window (no tiles: Called Up and the twelve fill the screen)
     body.innerHTML += `<p class="lbl cr-pick">${T_('Pick Your Country')}</p>
-      <div class="cr-nations">${careerNations(careerCat(cr)).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
+      <div class="cr-nations">${careerCallUps(cr).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
     for (const b of body.querySelectorAll('[data-n]')) b.addEventListener('click', () => { careerAdvance(b.dataset.n); careerOpen(); });
     act.innerHTML = '';
     return;
@@ -26828,7 +26970,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   arcade:{ ARCADE, heat, fireOut, onFire, fireTick, startGolden, goldenOn, periodLen, endHalf, scoreTry, dropGoal, maxSpeed },
   press:{ PRESSURE, pressJolt, pressTackle, pressTick, pressReset, knockOn, knockBeat, eggStart, eggLead, eggChaser, hopMove, hopBounce, updateLoose, pickUp, surge },   // pressure, the spill and the egg's hop (src/contact.js, src/ball.js)
   stamina:{ STAMINA, ABILITIES, BUDGET, staminaOf, abilityOf, staminaLasts, staminaFade, staminaPace, powerOf, staminaOn, cleanSide, startScrum, autoScrum, openBuilder, renderBuilder, builderLevel, levelChoosing:() => levelChoosing, levelNote:() => levelNote, draft:() => draft },
-  career:{ create:careerCreate, start:careerStart, clean:cleanCareer, get:() => career, set:c => { career = c; }, newSeason:careerNewSeason, ahead:careerAhead, outcome:careerOutcome, next:careerNext, advance:careerAdvance, sign:careerSign, offers:careerOffers, target:careerTarget, repair:careerRepair, league:careerLeague, leagueKey:careerLeagueKey, nations:careerNations, end:careerEnd, trainDone:careerTrainDone, train:careerTrain, drills:careerDrills, play:careerPlay, matchOpts:careerMatchOpts, arm:careerArm, record:careerRecordResult, natOf:careerNatOf, ability:careerAbility, natFor:careerNatFor, overall:careerOverall, skills:careerSkills, teamFor:careerTeamFor, opponents:careerOpponents, deedGains:careerDeedGains, fade:careerFade, sprintDrain:careerSprintDrain, open:careerOpen, newOpen:careerNewOpen, newGo:careerNewGo, lookOpen:careerLookOpen, lookSet:careerLookSet, look:careerLook, LOOK:CAREER_LOOK, BUILDS:CAREER_BUILDS, clubOpen:careerClubOpen, clubPick:careerClubPick, render:renderCareer, renderEnd:renderCareerEnd, restart:careerRestart, catPick:careerCatPick, draft:() => careerDraft, cat:careerCat, eyebrow:careerEyebrow, renderTrain:renderCareerTrain, renderTable:renderCareerTable, renderHome:renderCareerHome, last:() => careerLast, drillIds:() => PRACTICE_DRILLS.map(d => d.id), scoreGoal, mark:careerMark, cups:careerCups, setCups:v => { careerCupsHook = v; }, PHASES:CAREER_PHASES, CALL:CAREER_CALL, MOVE:CAREER_MOVE, EURO:CAREER_EURO, HOME:CAREER_HOME, KINDS:CAREER_KINDS, CUP_NAME:CAREER_CUP_NAME, START:CAREER_START, TRAIN:CAREER_TRAIN, DRILL_SKILL:CAREER_DRILL_SKILL, DEED_CAP:CAREER_DEED_CAP, POS:CAREER_POS, SHADE:CAREER_SHADE, DIFF, diffOf },
+  career:{ UNION:CAREER_UNION, homeFits:careerHomeFits, clubHome, callUps:careerCallUps, create:careerCreate, start:careerStart, clean:cleanCareer, get:() => career, set:c => { career = c; }, newSeason:careerNewSeason, ahead:careerAhead, outcome:careerOutcome, next:careerNext, advance:careerAdvance, sign:careerSign, offers:careerOffers, target:careerTarget, repair:careerRepair, league:careerLeague, leagueKey:careerLeagueKey, nations:careerNations, end:careerEnd, trainDone:careerTrainDone, train:careerTrain, drills:careerDrills, play:careerPlay, matchOpts:careerMatchOpts, arm:careerArm, record:careerRecordResult, natOf:careerNatOf, ability:careerAbility, natFor:careerNatFor, overall:careerOverall, skills:careerSkills, teamFor:careerTeamFor, opponents:careerOpponents, deedGains:careerDeedGains, fade:careerFade, sprintDrain:careerSprintDrain, open:careerOpen, newOpen:careerNewOpen, newGo:careerNewGo, lookOpen:careerLookOpen, lookSet:careerLookSet, look:careerLook, LOOK:CAREER_LOOK, BUILDS:CAREER_BUILDS, clubOpen:careerClubOpen, clubPick:careerClubPick, render:renderCareer, renderEnd:renderCareerEnd, restart:careerRestart, catPick:careerCatPick, draft:() => careerDraft, cat:careerCat, eyebrow:careerEyebrow, renderTrain:renderCareerTrain, renderTable:renderCareerTable, renderHome:renderCareerHome, last:() => careerLast, drillIds:() => PRACTICE_DRILLS.map(d => d.id), scoreGoal, mark:careerMark, cups:careerCups, setCups:v => { careerCupsHook = v; }, PHASES:CAREER_PHASES, CALL:CAREER_CALL, MOVE:CAREER_MOVE, EURO:CAREER_EURO, HOME:CAREER_HOME, KINDS:CAREER_KINDS, CUP_NAME:CAREER_CUP_NAME, START:CAREER_START, TRAIN:CAREER_TRAIN, DRILL_SKILL:CAREER_DRILL_SKILL, DEED_CAP:CAREER_DEED_CAP, POS:CAREER_POS, SHADE:CAREER_SHADE, DIFF, diffOf },
   careerPro:{ PRO, pinned:proPinned, run:proRun, spirit:proSpirit, open:proOpen, pass:proPass, carrier:proCarrier, canCall:proCanCall, call:proCall, calling:proCalling, skip:proSkip, mark:proMark, modePick:careerModePick, draft:() => careerDraft },
   careerLife:{ LIFE:CAREER_LIFE, KEYS:CAREER_LIFE_KEYS, COL:CAREER_LIFE_COL, DILEMMAS:CAREER_DILEMMAS, PLANS:CAREER_DILEMMA_PLANS, fresh:careerLifeNew, clean:careerLifeClean, spirit:careerSpirit, morale:careerMorale, energy:careerEnergy, tired:careerLifeTired, plan:careerDilemmaPlan, dilemma:careerDilemma, key:careerDilemmaKey, choose:careerLifeChoose, pick:careerLifePick, train:careerLifeTrain, round:careerLifeRound, arm:careerLifeArm, hands:careerLifeHands, pass:careerLifePass, support:careerLifeSupport, chip:careerLifeChip, barsHtml:careerLifeBarsHtml, dilemmaHtml:careerDilemmaHtml, render:careerLifeRender, hash:careerLifeHash },
   traits:{ TRAITS, TRAIT, teamStars, teamTraitNames, careerTraitIds, arm:traitsArm, on:traitOn, call:traitCall, marks:traitMarks, kicker:traitKicker, band:traitBand, hash:traitHash, chips:careerTraitChips, doKick, penChoice, catchBall, updateBallAir, goalKick, steer },
@@ -26856,14 +26998,14 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   profile:{ AGES:PROFILE_AGES, GENDERS:PROFILE_GENDERS, LEVELS:PROFILE_LEVELS, at:profileAt, suggest:profileSuggest, setupClub:profileSetupClub, lookClub:profileLookClub, BODIES:PROFILE_BODIES, NUM:PROFILE_NUM, STEPS:PROFILE_STEPS, get:() => profile, set:v => { profile = v; }, clean:cleanProfile, saved:profileSaved, lookClean:profileLookClean, cat:profileCat, level:profileLevel, apply:profileSet, natOf:profileNatOf, careerCat:profileCareerCat, careerLook:profileCareerLook, you:profileYou,
     first:() => profileFirst, setFirst:v => { profileFirst = !!v; }, auto:profileAuto, boot:profileBoot, open:profileSetupOpen, run:() => profileRun, step:profileStep, answer:profileAnswer, skip:profileSkip, back:profileBack, clubPick:profileClubPick, end:profileSetupEnd, setupCat:profileSetupCat,
     profileOpen, render:profileRender, age:profileAge, gender:profileGender, settings:profileSettings, decides:profileDecides, catFixed:() => pickCatFixed(), homePic:profileHomePic, draw:profileDraw, artIn:profileArtIn, lookFor:() => lookFor, lookDraft, lookOpen:careerLookOpen, lookSet:careerLookSet },
-  lang:{ LANGS, WORDS:LANG_WORDS, set:langSet, get:() => langCode, device:langDevice, page:langPage, T:T_, TN:TN_, side:sideName, num:langNum, listen:v => { langMissed = v; }, missed:() => langMissed, open:langOpen, close:langClose, choose:langChoose, card:() => langCard, setReload:f => { langReload = f; }, watching:() => !!langWatching },   // src/lang.js
+  lang:{ LANGS, UNIONS, ADVICE:UNION_ADVICE, says:unionSays, union:() => unionId, setUnion:unionSet, unionDevice, mph:windMph, WORDS:LANG_WORDS, set:langSet, get:() => langCode, device:langDevice, page:langPage, T:T_, TN:TN_, side:sideName, num:langNum, listen:v => { langMissed = v; }, missed:() => langMissed, open:langOpen, close:langClose, choose:langChoose, card:() => langCard, setReload:f => { langReload = f; }, watching:() => !!langWatching },   // src/lang.js
   GAME_VERSION,
   get M() { return M; } };
 
 function start(data) {
   load();
   if (data && ('champ' in data || data.settings || data.custom || 'champHistory' in data || 'seasonSerial' in data || 'career' in data || 'importLeague' in data || 'store' in data || 'cup' in data || 'locker' in data || 'profile' in data || 'form' in data)) restore(data);
-  langSet(settings.lang);                                   // before anything is drawn: the save's language, or the device's (src/lang.js)
+  unionSet(settings.union);                                 // before anything is drawn: the save's union and its language, or the device's (src/lang.js)
   resize(); setDesk();
   setTimeout(artLoad, 0);                                   // in every case: the demo behind the menu uses them, whatever camera is saved. In the background: an empty pitch or the code-drawn men until they are in, or if they never come
   window.addEventListener('resize', () => { resize(); if (input.stickId === null) restStick(); pickResize(); if (!$('s-cup').hidden) cupFit($('s-cup')); homeFit(); });

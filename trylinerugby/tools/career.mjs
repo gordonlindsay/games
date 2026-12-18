@@ -19,6 +19,7 @@ const { readGameSource } = await import('./source.mjs');
 const C = T.career, X = T.teams, D = T.debug, L = T.careerLife, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } };
+C.UNION.on = false;                                          // sections 1 to 15 check the career as it was before unions; section 15b turns them on
 const json = v => JSON.stringify(v);
 const json2 = v => JSON.parse(JSON.stringify(v));   // a plain copy, as a save reads back
 const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
@@ -745,7 +746,7 @@ C.setCups(false);                                    // no cups unless a section
     ok(json(k.skills) === json(skills) && json(k.totals) === json(totals) && json(k.life) === json(life) && k.name === 'Isla' && k.num === 7, 'its skills, totals, life and name kept');
     ok(json(k.history) === json([{ year:1, kind:'league', name:'Aldershot', place:1, w:5, d:0, l:0 }, { year:2, kind:'league', name:'Aldershot', place:4, w:2, d:0, l:3 }, { year:3, kind:'league', name:'Aldershot', place:2, w:3, d:1, l:1 }]), 'its history in the new shape');
     ok(json(k.trophies) === json([{ kind:'league', year:1, name:'Aldershot' }]), 'its titles are its first trophies');
-    ok(!('stage' in k) && !('pro' in k) && json(Object.keys(k)) === json(Object.keys(C.create({ pos:'B', num:7, club:ALD }))), 'and nothing of the old shape is left');
+    ok(!('stage' in k) && !('pro' in k) && json(Object.keys(k)) === json(Object.keys(C.create({ pos:'B', num:7, club:ALD })).filter(x => x !== 'union')), 'and nothing of the old shape is left (a career from before unions has none)');
   }
   C.open();
   ok(shown() === 's-career' && C.get().season && C.get().season.teams[0].id === 'ALD' && C.get().season.teams[0].pace === ALD.pace && C.get().phase === 'league', 'the hub draws its league season, Aldershot at full strength');
@@ -1005,6 +1006,28 @@ C.setCups(false);                                    // no cups unless a section
   now += 600;
   ok(C.restart() === true && C.get() === null && saved().career === null && shown() === 's-career-new', 'the second tap after a beat ends the career and opens New Player');
   Date.now = realNow; D.CONFIRM.gap = 0;
+}
+
+// 15b. the union (Settings, src/lang.js): a new career starts at a club of the union's country, where the game has its clubs; the first
+//      call-up is the union's own side where it is one of the category's twelve, else the pick of the twelve; the union is kept on the career
+{
+  C.UNION.on = true;
+  const U = T.lang, was = U.union(), FAR = X.ENGLAND.length && T.teams.ALL_TEAMS.find(t => t.id === 'FAR');
+  U.setUnion('SCO');
+  const sco = T.teams.ALL_TEAMS.filter(t => C.clubHome(t) === 'SCO').map(t => t.id), made = { custom:true, name:'Made', id:'MDE', kit:'#123456', trim:'#ffffff' };
+  ok(sco.includes('AYR') && sco.includes('EDI') && sco.includes('GLA'), 'Scotland\'s clubs: its Premiership and its two URC sides (' + sco.length + ')');
+  ok(C.homeFits(T.teams.ALL_TEAMS.find(t => t.id === 'AYR')) && !C.homeFits(FAR) && !C.homeFits(T.teams.ALL_TEAMS.find(t => t.id === 'DUB')) && C.homeFits(made), 'under Scotland a career starts at a Scottish club or a team you made, never Farnham or Dublin');
+  const s = C.create({ pos:'B', num:6, club:T.teams.ALL_TEAMS.find(t => t.id === 'AYR') });
+  ok(s.union === 'SCO' && C.callUps(s).map(t => t.id).join() === 'SCO', 'a Scottish career is called up by Scotland alone');
+  C.set(s); skillsTo(s, overallAt(C.CALL.bar)); finish(s, 3); C.advance('FRA');
+  ok(s.country === 'SCO', 'and picking France changes nothing: Scotland it is');
+  U.setUnion('ENG'); ok(C.clean(JSON.parse(JSON.stringify(s))).union === 'SCO' && C.callUps(s)[0].id === 'SCO', 'kept on the career: a later union in Settings never moves it');
+  const w = C.create({ pos:'B', num:6, club:made, cat:'women', union:'ARG' });
+  ok(w.union === 'ARG' && C.callUps(w).length === 12, "Argentina has no women's side in the twelve: she picks, as a player qualifying by residence");
+  const e = C.create({ pos:'B', num:6, club:made, union:'ESP' });
+  ok(C.callUps(e).length === 12 && C.homeFits(FAR, 'ESP') === !T.teams.ALL_TEAMS.some(t => C.clubHome(t) === 'ESP'), 'Spain: no side in the twelve, so a pick; and any club while the game has no Spanish club');
+  ok(!C.clean({ ...JSON.parse(JSON.stringify(s)), union:'XYZ' }).union, 'a save with a union the game has not got keeps none');
+  C.set(null); U.setUnion(was); C.UNION.on = false;
 }
 
 // 16. in Chromium (where Playwright is installed): Train at 844x390 and 667x375, for Men, Women, the Kids level and Minis: no scroll,

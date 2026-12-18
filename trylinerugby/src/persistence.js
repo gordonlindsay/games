@@ -180,7 +180,7 @@ function cleanChamp(c) {
 function cleanSettings(g) {
   if (!g || typeof g !== 'object' || Array.isArray(g)) return;
   if (g.half === 0 || g.half === 1 || g.half === 2) settings.half = g.half;
-  if (LANGS.some(l => l[0] === g.lang)) settings.lang = g.lang;   // the language chosen in Settings; without one, the device's (src/lang.js)
+  if (typeof g.union === 'string' && unionOf(g.union)) settings.union = g.union;   // the union chosen in Settings, and with it the language; without one, the device's (src/lang.js)
   if (g.diff === 0 || g.diff === 1 || g.diff === 2) settings.diff = g.diff;
   settings.international = g.diff === 2 && g.international === true;
   if (typeof g.sound === 'boolean') settings.sound = g.sound;
