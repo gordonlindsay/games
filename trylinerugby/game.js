@@ -1924,9 +1924,14 @@ function cleanSettings(g) {
    key, 'm:' and a team you made's key, 'n:' and a nation's code): won, drawn and lost (played is their sum) and the last five results, oldest
    first ('WWLDW'). Counted at full time in a match you play as My Team's club or its country (formMatch: Quick Match, Championship, a cup, a
    career, any level), never AI v AI, the demo, a drill, a tool's match or Two Player, and nothing random is drawn for it. Twelve sides at
-   most, the one played as last first. A save from before it has none, so every side starts at nought. */
-const FORM_KEEP = 12, FORM_LAST = 5, FORM_MAX = 99999;
+   most, the one played as last first. A save from before it has none, so every side starts at nought.
+   The latest game's score and opponent (the owner, 2026-12-17: "it should have the score or something for the most recent result"):
+   sc, your score then theirs, and vs, the opponent's name as the game showed it then. Kept only with each other and only where the score
+   agrees with the last result's letter; a save from before them, or one that does not agree, has neither and shows no score. */
+const FORM_KEEP = 12, FORM_LAST = 5, FORM_MAX = 99999, FORM_SCORE = 999, FORM_VS = 40;
 const FORM_KEY = /^[cmn]:[A-Za-z0-9-]{1,24}$/;
+const formRes = (us, them) => (us > them ? 'W' : us < them ? 'L' : 'D');
+const formVs = v => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, FORM_VS) : '');
 let formRec = [];
 function cleanForm(v) {
   const out = [], n = x => (Number.isInteger(x) && x >= 0 && x <= FORM_MAX ? x : 0);
@@ -1936,6 +1941,8 @@ function cleanForm(v) {
     const rec = { k:r.k, w:n(r.w), d:n(r.d), l:n(r.l), last:'' };
     const last = typeof r.last === 'string' && /^[WDL]{1,5}$/.test(r.last) ? r.last : '';
     if ([...'WDL'].every(x => last.split(x).length - 1 <= rec[x.toLowerCase()])) rec.last = last;   // never more of a result in the five than in the counts
+    const sc = Array.isArray(r.sc) && r.sc.length === 2 && r.sc.every(x => Number.isInteger(x) && x >= 0 && x <= FORM_SCORE) ? r.sc : null, vs = formVs(r.vs);
+    if (sc && vs && rec.last && rec.last.slice(-1) === formRes(sc[0], sc[1])) { rec.sc = [sc[0], sc[1]]; rec.vs = vs; }   // the latest game's score, only where it is the last result's
     out.push(rec);
     if (out.length === FORM_KEEP) break;
   }
@@ -1950,10 +1957,11 @@ function formMatch() {
   const me = M.side.findIndex(s => s.human), t = me >= 0 ? M.nat[me] : null;
   if (!t || typeof myIs !== 'function' || !myIs(t)) return null;
   M.formDone = true;
-  const us = M.score[me], them = M.score[1 - me], res = us > them ? 'W' : us < them ? 'L' : 'D', k = formKey(t);
+  const us = M.score[me], them = M.score[1 - me], res = formRes(us, them), k = formKey(t), vs = formVs(M.nat[1 - me] ? listName(M.nat[1 - me]) : '');
   const r = formRec.find(x => x.k === k) || { k, w:0, d:0, l:0, last:'' }, key = res.toLowerCase();
   r[key] = Math.min(FORM_MAX, r[key] + 1);
   r.last = (r.last + res).slice(-FORM_LAST);
+  if (vs && us <= FORM_SCORE && them <= FORM_SCORE) { r.sc = [us, them]; r.vs = vs; } else { delete r.sc; delete r.vs; }   // the latest game's score and opponent
   formRec = [r, ...formRec.filter(x => x !== r)].slice(0, FORM_KEEP);
   save();
   return res;
@@ -2052,10 +2060,12 @@ const STORE_FAN_HAS = [...STORE_FULL_HAS, 'import'];   // Super Fan: everything 
    with both, so it can never go out without its stated, agreed share. A club the game does not have yet is appended to CLUBS
    (data.js) first. crest is null, or the club's crest as an image inside the game (crests/<key>.png, .webp or .svg), set only once the
    club has supplied it with its written permission: the Super Fan's shield in My Team's box then shows it in place of the kit colours (once agreed is true too), and
-   tools/build.mjs puts the file in the game's shell (offline, and in the app). tools/listing.mjs reads this list as plain data: keep it
+   tools/build.mjs puts the file in the game's shell (offline, and in the app). third is optional: the club's third colour, a hex, for its
+   Super Fan home (storeTheme, src/ui-store.js) where its side in data.js has none of its own, so the shirt in a match stays as it is
+   (Farnham's crest yellow, #f9e606; its hoops black and white). tools/listing.mjs reads this list as plain data: keep it
    literals only. */
 const FAN_CLUBS = [
-  { key:'farnham', name:'Farnham RUFC', product:'tryline.fan.farnham', share:50, agreed:false, team:'FAR', crest:null },
+  { key:'farnham', name:'Farnham RUFC', product:'tryline.fan.farnham', share:50, agreed:false, team:'FAR', crest:null, third:'#f9e606' },
 ];
 const STORE_LINKS = {                      // each opens outside the game, and only after the grown-up check
   privacy:'https://gordonlindsay.github.io/games/trylinerugby/privacy.html',
@@ -17417,6 +17427,18 @@ function myNatReal(n) {
   const cat = settings.cat || 'men', e = realNews(n, cat), t = cat === 'men' || cat === 'women' ? natList(cat).find(x => x.id === n.id) : null, d = e && t ? realDelta(t) : 0;
   return e ? { text:'Last Test: ' + realLine(e) + (d ? ', ' + realForm(d) : ''), said:'Last Test: ' + realLine(e) + (d ? ', ' + realFormSaid(d) : '') } : null;
 }
+/* Your latest game as My Team's club (formOf's sc and vs, src/persistence.js), in the band between the league and Played, Won, Drawn and
+   Lost: Last Game, then the outcome a coloured word, the score and the opponent (Won 24-17 v Guildfordians), on one line that steps down
+   and then ends short where the opponent is long (homeFit). Your own game only, never a real club's: the club's real result, where the web
+   shows one, has the band instead (myReal). No score saved (a new record, an old save): the box exactly as it was. */
+const LAST_WORD = { W:'Won', D:'Drew', L:'Lost' };   // as a result line says it (Drew 10-10), where the chips' words are Won, Drawn, Lost
+function myLast(f) {
+  const el = $('my-last'), on = !!(f && Array.isArray(f.sc) && f.vs);
+  el.hidden = !on;
+  if (!on) { el.innerHTML = ''; return; }
+  const o = formRes(f.sc[0], f.sc[1]), line = LAST_WORD[o] + ' ' + f.sc[0] + '-' + f.sc[1] + ' v ' + f.vs;
+  el.innerHTML = `<span class="ml-k" aria-hidden="true">Last Game</span><b class="ml-line" aria-hidden="true"><span class="rr-out ${o.toLowerCase()}">${LAST_WORD[o]}</span> ${f.sc[0]}-${f.sc[1]} <span class="rr-v">v</span> ${esc(f.vs)}</b><span class="sr">${esc('Last Game: ' + line)}</span>`;
+}
 function myHome() {
   const c = myClubTeam(), n = myNatTeam(null), box = $('my-box'), none = !c;
   /* No club (1.10): the box is My Team and Pick Your Club, nothing else, and not a button itself; Team and Settings' My Team row is My Team
@@ -17426,7 +17448,7 @@ function myHome() {
     if (typeof box.removeAttribute === 'function' && typeof box.getAttribute === 'function' && box.getAttribute('role')) { box.removeAttribute('role'); box.removeAttribute('tabindex'); }   // not a button itself: Pick Your Club inside it is
     if (box.dataset) { delete box.dataset.saidRole; delete box.dataset.saidTab; }
     homeSay(box, 'Label', 'My Team');
-    myReal(null, null);
+    myReal(null, null); myLast(null);
     $('ts-shirt').innerHTML = ''; $('ts-shirt').hidden = true; $('ts-name').textContent = 'My Team'; $('ts-league').textContent = '';
     homeSay($('b-my'), 'Label', 'Change My Profile');
     homeFit();
@@ -17442,6 +17464,7 @@ function myHome() {
   $('my-league').innerHTML = re && re.league ? `<span>${esc(re.league)}</span><span class="sep"> · </span><span>${esc(ordinal(re.pos))}${re.pts != null ? `<span class="pts">${esc(' · ' + re.pts + ' Pts')}</span>` : ''}</span>`
     : c.league ? `<span>${esc(c.league)}</span><span class="sep"> · </span><span>${esc(ordinal(c.place) + ' Last Season')}</span>` : '';   // myLeagueLine, the league over its place
   myReal(c, re);
+  myLast(re ? null : f);
   $('my-rec').innerHTML = [['Played', played(f)], ['Won', f.w], ['Drawn', f.d], ['Lost', f.l]].map(([w, v]) => `<div><dt>${w}</dt><dd>${v}</dd></div>`).join('');
   const last = f.last.split('');
   $('my-form').innerHTML = last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${x}</span><span class="sr">${FORM_WORD[x]}</span></li>`).join('') + '<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length);   // the letter seen, the word read out
@@ -17499,6 +17522,14 @@ function homeFit() {
   for (let lvl = 1; lvl <= 6 && over(lvl - 1); lvl++) box.dataset.fit = String(lvl);
   let px = parseFloat(getComputedStyle(name).fontSize) || 30;
   while (name.scrollWidth > name.clientWidth + 0.5 && px > 16) { px -= 1; name.style.fontSize = px + 'px'; }
+  /* your last game: a long opponent steps the line down to 16px; then Last Game gives way (.short) and the line steps on to 13px (the floor)
+     before the opponent's end goes */
+  const ml = box.querySelector('.ml-line'), last = $('my-last');
+  if (ml && ml.style && last.classList) {
+    const step = floor => { for (let n = parseFloat(getComputedStyle(ml).fontSize) || 20; cut(ml) && n > floor; ) { n -= 1; ml.style.fontSize = n + 'px'; } };
+    last.classList.remove('short'); ml.style.fontSize = ''; step(16);
+    if (cut(ml)) { last.classList.add('short'); ml.style.fontSize = ''; step(13); }
+  }
   const rr = box.querySelector('.rr-line');   // real results: a long opponent (v United Services, Portsmouth) steps the result line down, to 13px (the floor) at the least, before its end goes
   if (rr && rr.style) { rr.style.fontSize = ''; for (let n = parseFloat(getComputedStyle(rr).fontSize) || 20; cut(rr) && n > 13; ) { n -= 1; rr.style.fontSize = n + 'px'; } }
 }
@@ -21038,7 +21069,7 @@ function storeRender() {
     b.innerHTML = storeShield(t, c) + '<span>Super Fan</span>' + (rosette ? `<span class="my-ros"><span class="cup-trophy" data-kind="fan" data-metal="${typeof trophyMetal === 'function' ? trophyMetal('fan') : 'gold'}" role="img" aria-label="Super Fan Trophy"></span></span>` : '');   // the rosette in a span of its own: a filter on the trophy itself would be masked away with it
     b.hidden = false;
   } else if (!b.hidden) { b.hidden = true; b.innerHTML = ''; }
-  storeThemeHome(c && t ? t : null);
+  storeThemeHome(c && t ? t : null, c);
 }
 /* The club whose Super Fan unlock this device owns and whose side is My Team's club (the latest bought, where there are two), or null. A Super Fan
    whose My Team is another club keeps the trophy (the Locker, the Trophy Cabinet's strip) and the box stays plain. */
@@ -21056,14 +21087,26 @@ function storeFanMine() {
    on the ground at 3:1, and take gink where not (star); a result's chip whose fill is under 3:1 on the ground is ringed in gink (ringw,
    ringd, ringl), so every mark in the box reads on any kit (WCAG 1.4.11). The shirt sits on a tile of the plain box's panel (styles.css),
    so it reads as it does on the plain box. The accent, a line or a word on the dark, is whichever of the kit and the trim stands out more
-   from the panel, lifted toward chalk until it reads at 4.5:1. */
+   from the panel, lifted toward chalk until it reads at 4.5:1.
+   The club's third colour (the owner, 2026-12-17: "black, white with a bit of yellow"): the side's own third (data.js, as kitThirdOf and
+   kitEdgeOf read it), else the one FAN_CLUBS gives a club whose shirt carries none (Farnham's crest yellow, its hoops still black and
+   white). Where there is one, other than the kit and the trim, it fills the Super Fan tab in the edge's place (darkened the same way where
+   no ink would read on it), and writes Last Game over your last game's score where it reads on the ground at 4.5:1 (hi; gink where not).
+   No third: the tab and the box exactly as before. The last game's outcome word (Won, Drew, Lost) keeps its colour where that reads on the
+   ground at 4.5:1, and takes gink where not (ow, od, ol). */
 const STORE_TONE = { chalk:'#f1eee4', night:'#0b130e', panel:'#17271d', flood:'#ffcf3d', silver:'#c3ccd3', alert:'#ff8466' };   // styles.css's --chalk, --night, --panel-hi, --flood, --silver and --alert
-const STORE_THEME_KEYS = ['kit', 'trim', 'acc', 'ink', 'edge', 'ground', 'gink', 'tab', 'tink', 'star', 'ringw', 'ringd', 'ringl'];   // each set on the home as --fan-<key>
+const STORE_THEME_KEYS = ['kit', 'trim', 'acc', 'ink', 'edge', 'ground', 'gink', 'tab', 'tink', 'star', 'ringw', 'ringd', 'ringl', 'hi', 'ow', 'od', 'ol'];   // each set on the home as --fan-<key>
 const storeLum = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)/255).map(c => (c <= 0.03928 ? c/12.92 : ((c + 0.055)/1.055) ** 2.4)); return 0.2126*v[0] + 0.7152*v[1] + 0.0722*v[2]; };
 const storeContrast = (a, b) => { const x = storeLum(a), y = storeLum(b); return (Math.max(x, y) + 0.05)/(Math.min(x, y) + 0.05); };
 const storeMix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16)*(1 - t) + parseInt(b.slice(i, i + 2), 16)*t).toString(16).padStart(2, '0')).join('');
-function storeTheme(t) {
-  const kit = (HEX.test(t.kit) ? t.kit : '#888888').toLowerCase(), trim = (HEX.test(t.trim) ? t.trim : '#f2efe6').toLowerCase();
+/* The club's third colour, lower case, or null: the side's own, else its Super Fan club's (FAN_CLUBS), never one that is the kit or the trim */
+function storeThird(t, c) {
+  const kit = String(t.kit).toLowerCase(), trim = String(t.trim).toLowerCase();
+  for (const v of [t.third, c && c.third]) if (typeof v === 'string' && HEX.test(v) && v.toLowerCase() !== kit && v.toLowerCase() !== trim) return v.toLowerCase();
+  return null;
+}
+function storeTheme(t, c) {
+  const kit = (HEX.test(t.kit) ? t.kit : '#888888').toLowerCase(), trim = (HEX.test(t.trim) ? t.trim : '#f2efe6').toLowerCase(), third = storeThird(t, c);
   const base = storeContrast(kit, STORE_TONE.panel) >= storeContrast(trim, STORE_TONE.panel) ? kit : trim;
   let acc = base;
   for (let i = 1; i <= 10 && storeContrast(acc, STORE_TONE.panel) < 4.5; i++) acc = storeMix(base, STORE_TONE.chalk, i/10);
@@ -21073,15 +21116,16 @@ function storeTheme(t) {
   for (let i = 1; i <= 10 && best(ground) < 4.5; i++) ground = storeMix(kit, STORE_TONE.night, i/10);
   const inkOn = g => (storeContrast(g, STORE_TONE.chalk) >= storeContrast(g, STORE_TONE.night) ? STORE_TONE.chalk : STORE_TONE.night);
   const gink = inkOn(ground), edge = storeContrast(trim, STORE_TONE.night) >= 3 ? trim : acc;
-  let tab = edge;
-  for (let i = 1; i <= 10 && best(tab) < 4.5; i++) tab = storeMix(edge, STORE_TONE.night, i/10);
-  const ring = fill => (storeContrast(fill, ground) >= 3 ? 'transparent' : gink);
+  let tab = third || edge;
+  for (let i = 1; i <= 10 && best(tab) < 4.5; i++) tab = storeMix(third || edge, STORE_TONE.night, i/10);
+  const ring = fill => (storeContrast(fill, ground) >= 3 ? 'transparent' : gink), word = x => (storeContrast(x, ground) >= 4.5 ? x : gink);
   return { kit, trim, acc, ink, edge, ground, gink, tab, tink:inkOn(tab), star:storeContrast(STORE_TONE.flood, ground) >= 3 ? STORE_TONE.flood : gink,
-    ringw:ring(STORE_TONE.flood), ringd:ring(STORE_TONE.silver), ringl:ring(STORE_TONE.alert) };
+    ringw:ring(STORE_TONE.flood), ringd:ring(STORE_TONE.silver), ringl:ring(STORE_TONE.alert), hi:third ? word(third) : gink,
+    ow:word(STORE_TONE.flood), od:word(STORE_TONE.silver), ol:word(STORE_TONE.alert) };
 }
 let storeThemeOn = '';                     // the colours the home has now ('' for none), so it is touched only when they change
-function storeThemeHome(t) {
-  const s = $('s-home'), th = t ? storeTheme(t) : null, key = th ? Object.values(th).join() : '';
+function storeThemeHome(t, c) {
+  const s = $('s-home'), th = t ? storeTheme(t, c) : null, key = th ? Object.values(th).join() : '';
   if (key === storeThemeOn) return;
   storeThemeOn = key;
   s.classList.toggle('fan', !!th);
