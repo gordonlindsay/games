@@ -658,10 +658,11 @@ async function browserChecks() {
       await page.tap('#bd-design [data-design="plain"]');
       s = await st();
       ok(s.design === 'plain' && !s.thirdShown, `${at}: back to Plain, Third Colour hidden again`);
-      // the keyboard: Tab from Short Name goes through the seven, Enter or Space picks
-      await page.focus('#bd-code'); await page.keyboard.press('Tab'); const k1 = (await st()).active; await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
+      // the keyboard: Tab from Short Name goes through the seven, Enter or Space picks. Since 1.11 (#48) the Squad row's Name Your Squad sits between
+      // Short Name and Design (README, Name Your Squad), so Tab reaches it first, then Plain
+      await page.focus('#bd-code'); await page.keyboard.press('Tab'); const k0 = (await st()).active; await page.keyboard.press('Tab'); const k1 = (await st()).active; await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
       const k2 = await st(); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Space'); const k3 = await st();
-      ok(k1 === 'plain' && k2.design === 'halves' && k3.design === 'stripes', `${at}: the keyboard: Tab from Short Name to Plain, then on through them; Enter and Space pick (${k1}, ${k2.design}, ${k3.design})`);
+      ok(k0 === 'bd-squad' && k1 === 'plain' && k2.design === 'halves' && k3.design === 'stripes', `${at}: the keyboard: Tab from Short Name to Name Your Squad, then Plain, then on through them; Enter and Space pick (${k0}, ${k1}, ${k2.design}, ${k3.design})`);
       // a controller: Down from Change Level reaches the strip, Right walks it, A picks, Down to Shirt, Trim and Third Colour, Up back
       const pad = await page.evaluate(() => {
         const T = window.__tryline, $ = id => document.getElementById(id), f = () => document.querySelector('.padfocus'), where = el => !el ? 'none' : el.dataset.design ? 'd:' + el.dataset.design : el.closest('#bd-kit') ? 'kit' : el.closest('#bd-trim') ? 'trim' : el.closest('#bd-third') ? 'third' : el.id || el.className;
