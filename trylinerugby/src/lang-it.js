@@ -1407,6 +1407,8 @@ LANG_WORDS.it = {
   "Fiji":"Fiji",
   "Canada":"Canada",
   "USA":"USA",
+  "Tonga":"Tonga",
+  "Samoa":"Samoa",
   // build 11: matchday, replays, commentary, achievements, career paths and dilemmas, scrapbook, half-time review
   "Wrong changing room":"Spogliatoio sbagliato",
   "Score a hat-trick as a prop in Career":"Segna una tripletta da pilone in carriera",

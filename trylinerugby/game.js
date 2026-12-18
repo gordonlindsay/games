@@ -71,10 +71,12 @@ const UNIONS = [
   { id:'AUS', name:'Australia', lang:'en' },
   { id:'RSA', name:'South Africa', lang:'en' },
   { id:'FIJ', name:'Fiji', lang:'en' },
+  { id:'TGA', name:'Tonga', lang:'en' },
+  { id:'SAM', name:'Samoa', lang:'en' },
   { id:'CDN', name:'Canada', lang:'en' },
   { id:'USA', name:'USA', lang:'en', mph:true },
 ];
-const UNION_REGION = { GB:'ENG', IE:'IRE', NZ:'NZL', AU:'AUS', ZA:'RSA', FJ:'FIJ', CA:'CDN', US:'USA', FR:'FRA', IT:'ITA', ES:'ESP', AR:'ARG', JP:'JPN' };
+const UNION_REGION = { GB:'ENG', IE:'IRE', NZ:'NZL', AU:'AUS', ZA:'RSA', FJ:'FIJ', TO:'TGA', WS:'SAM', CA:'CDN', US:'USA', FR:'FRA', IT:'ITA', ES:'ESP', AR:'ARG', JP:'JPN' };   // Tonga and Samoa: their own nations' rows (NAT_MORE, src/data.js), taken out with them
 const UNION_OF_LANG = { en:'ENG', fr:'FRA', it:'ITA', es:'ESP', ja:'JPN' };
 let unionId = 'ENG';
 const unionOf = id => UNIONS.find(u => u.id === id) || null;
@@ -1627,6 +1629,8 @@ LANG_WORDS.fr = {
   "Fiji":"Fidji",
   "Canada":"Canada",
   "USA":"États-Unis",
+  "Tonga":"Tonga",
+  "Samoa":"Samoa",
   // build 11: matchday, replays, commentary, achievements, career paths and dilemmas, scrapbook, half-time review
   "Wrong changing room":"Pilier ou ailier ?",
   "Score a hat-trick as a prop in Career":"Marque un triplé au poste de pilier en mode Carrière",
@@ -3699,6 +3703,8 @@ LANG_WORDS.es = {
   "Fiji":"Fiyi",
   "Canada":"Canadá",
   "USA":"EE. UU.",
+  "Tonga":"Tonga",
+  "Samoa":"Samoa",
   // build 11: matchday, replays, commentary, achievements, career paths and dilemmas, scrapbook, half-time review
   "Wrong changing room":"Pilar con alma de wing",
   "Score a hat-trick as a prop in Career":"Marcar un triplete como pilar en Carrera",
@@ -5771,6 +5777,8 @@ LANG_WORDS.it = {
   "Fiji":"Fiji",
   "Canada":"Canada",
   "USA":"USA",
+  "Tonga":"Tonga",
+  "Samoa":"Samoa",
   // build 11: matchday, replays, commentary, achievements, career paths and dilemmas, scrapbook, half-time review
   "Wrong changing room":"Spogliatoio sbagliato",
   "Score a hat-trick as a prop in Career":"Segna una tripletta da pilone in carriera",
@@ -7843,6 +7851,8 @@ LANG_WORDS.ja = {
   "Fiji":"フィジー",
   "Canada":"カナダ",
   "USA":"アメリカ",
+  "Tonga":"トンガ",
+  "Samoa":"サモア",
   // build 11: matchday, replays, commentary, achievements, career paths and dilemmas, scrapbook, half-time review
   "Wrong changing room":"ロッカー室まちがえた？",
   "Score a hat-trick as a prop in Career":"キャリアでプロップとしてハットトリックを決める",
@@ -8548,6 +8558,12 @@ const UNION_ADVICE = {                                 // England's is the page'
   FIJ:{ starts:"Fiji's primary schools play tag at under-9 and under-10, and full contact 15s from under-13. For tackling, Driving and Ball Back, follow your club's and union's rules.",
     label:"Contact Games (After Tag)",
     knocks:"if anyone may have a concussion, they stop playing straight away and see a doctor (911 in an emergency). Fiji's 2025 secondary-schools trial set 21 days off training and matches, with a phased return." },
+  TGA:{ starts:"Tonga Rugby offers tag as a non-contact game for beginners but has not yet published its age grades. For tackling, Driving and Ball Back, follow your club's and union's rules.",
+    label:"Contact Games (Club Rules)",
+    knocks:"if anyone may have a concussion, they stop playing straight away and see a doctor (933 in an emergency). Tonga Rugby points to World Rugby: no match for at least 21 days, with a phased return." },
+  SAM:{ starts:"Samoa's union offers QuickRip, with rips instead of tackles, but names no age for it or for tackling. For tackling, Driving and Ball Back, follow your club's and union's rules.",
+    label:"Contact Games (Club Rules)",
+    knocks:"if anyone may have a concussion, they stop playing straight away and see a doctor (911 in an emergency). Samoa publishes no rule of its own; World Rugby sets no match for at least 21 days, with a phased return." },
   CDN:{ starts:"Contact starts at under-11; under-7s to under-10s play flag rugby. Under-11s tackle below the waist, with no push in scrums and no mauls, so Driving goes further than they play.",
     label:"Contact Games (U11 and Up)",
     knocks:"if anyone may have a concussion, they stop playing straight away and see a doctor before playing again (811 for a nurse in most provinces). A six-step return of at least a week, medically cleared before contact." },
@@ -8591,7 +8607,27 @@ const NATIONS = [   // append only: championships saved before clubs existed ind
   { id:'JPN', name:'Japan',        kit:'#c8102e', trim:'#f2efe6', hoops:true, alt:'#1b2747', altTrim:'#c8102e', pace:5, power:3, handling:4, kicking:3, stamina:3 },
   { id:'CDN', name:'Canada',       kit:'#d52b1e', trim:'#f2efe6', alt:'#f2efe6', altTrim:'#d52b1e', pace:4, power:5, handling:4, kicking:4, stamina:5 },   // women's twelve only: CAN is Canberra's
   { id:'USA', name:'USA',          kit:'#1b2747', trim:'#c8102e', alt:'#f2efe6', altTrim:'#1b2747', pace:5, power:5, handling:3, kicking:3, stamina:4 },   // women's twelve only
-];   // the six first, then the rest of the world, then the women's two; a nation's code never matches a club's (RSA, not a South African city's)
+  { id:'TGA', name:'Tonga',        kit:'#b5121b', trim:'#f2efe6', alt:'#f2efe6', altTrim:'#b5121b', pace:4, power:5, handling:4, kicking:2, stamina:3, more:'south', rivals:['NZL','AUS','FIJ','JPN','SAM'] },   // beyond the twelve (NAT_MORE): men's only
+  { id:'SAM', name:'Samoa',        kit:'#3a5bc9', trim:'#f2efe6', alt:'#f2efe6', altTrim:'#2c47ae', pace:4, power:5, handling:4, kicking:2, stamina:3, more:'south', rivals:['NZL','AUS','FIJ','JPN','TGA'] },   // beyond the twelve (NAT_MORE): men's only; World Rugby's code (WSM is Weston-super-Mare's)
+];   // the six first, then the rest of the world, then the women's two, then the sides beyond the twelve; a nation's code never matches a club's (RSA, not a South African city's)
+/* Nations beyond the twelve (the owner, 2026-12-18: Tonga and Samoa). A row with more (its hemisphere) is a men's side played beside each
+   category's twelve and never inside it: natList, NAT_MEN, NAT_WOMEN and SIX_NATIONS are as they were, so no existing six, draw or pick
+   moves. Each plays its own six, rivals (its five, by preference) and itself in table order (natGroup): Tonga and Samoa a Pacific six
+   with New Zealand, Australia, Fiji and Japan. Each takes the twelfth place in a World Cup, as any side not on the list does (cupNew). A
+   career's call-up by residence stays a pick of the twelve (careerCallUps); a player under Tonga's or Samoa's union is called up by his
+   own. Rated 18 (78), level with Fiji and Japan, so every nation stays above every club. NAT_MORE='{"on":false}' (tools/harness.mjs) is
+   build 12's fourteen nations exactly, every row with more taken out as the game loads (and its union with it); drop:['SAM'] takes one
+   out alone. gone keeps what was taken out, for the tools. */
+const NAT_MORE = { on:true, drop:[], gone:[] };
+// NAT_MORE_TUNE
+for (let i = NATIONS.length - 1; i >= 0; i--) {
+  const t = NATIONS[i];
+  if (!t.more || (NAT_MORE.on && !NAT_MORE.drop.includes(t.id))) continue;
+  NATIONS.splice(i, 1); NAT_MORE.gone.unshift(t);
+  const u = UNIONS.findIndex(x => x.id === t.id); if (u >= 0) UNIONS.splice(u, 1);
+  for (const r of Object.keys(UNION_REGION)) if (UNION_REGION[r] === t.id) delete UNION_REGION[r];
+  delete UNION_ADVICE[t.id];
+}
 /* Local clubs: kit colours are the clubs' own. Each club's league line (league, place, w, d, l, pf, pa) is its last season's, real figures from
    PR #14's lists, read from the list and never saved (cleanSide and cleanTeam keep none of it). Its rating comes from that season (CLUB_RATED, src/ratings.js);
    the abilities written here are only how it plays. Quins has no line here: it is rated level with Farnham, as written here. Append only, never reorder. */
@@ -8808,6 +8844,7 @@ const ALL_TEAMS = [...new Set(POOLS.flat())];   // every side once: Guildfordian
    (LEAGUE_SHORT) where they all share one, else LIST_GROUP's name, else Clubs. Views only: the lists, their keys and every save are as
    they were, and a side picked from a group still plays its whole list (Dublin in the URC). */
 const NATION_HEMI = { IRE:'north', FRA:'north', ENG:'north', SCO:'north', WAL:'north', ITA:'north', JPN:'north', CDN:'north', USA:'north', RSA:'south', NZL:'south', AUS:'south', ARG:'south', FIJ:'south' };
+for (const t of NATIONS) if (t.more) NATION_HEMI[t.id] = t.more;   // the sides beyond the twelve (NAT_MORE): Tonga and Samoa in the South
 const LIST_HOME = { eng:'ENG', en2:'ENG', fra:'FRA', sco:'SCO', rsa:'RSA', aus:'AUS', nzl:'NZL', jpn:'JPN', sur:'ENG', cty:'ENG' };
 const URC_HOME = { DUB:'IRE', LIM:'IRE', BEL:'IRE', GAL:'IRE', EDI:'SCO', GLA:'SCO', CDF:'WAL', SWA:'WAL', LLA:'WAL', NPT:'WAL', TRE:'ITA', PRM:'ITA' };
 const LIST_LOCAL = ['sur', 'cty'];
@@ -8842,13 +8879,33 @@ function natList(cat) {                  // 'men', 'women' or 'minis' (men's rat
     : NAT_MEN.map(id => catSide(by(id), c));
   return NAT_LISTS[c];
 }
-const isNation = t => !!t && !t.custom && NATIONS.some(n => n.id === t.id);
-/* A side for the category: a nation is the category's own (null for one its list does not have: Canada or the USA on Men or Minis),
-   anything else catSide's. */
-function catTeam(t, cat) { return isNation(t) ? natList(cat).find(n => n.id === t.id) || null : catSide(t, cat); }
+/* The sides a category plays beyond its twelve (NAT_MORE): the rows with more, on Men the NATIONS objects themselves, on Minis named for
+   it; none on Women (they have men's ratings only). Built once, as natList's. natPlays: the twelve, then these, in that order. */
+const NAT_MORE_LISTS = {};
+function natMore(cat) {
+  const c = cat === 'women' || cat === 'minis' ? cat : 'men';
+  if (!NAT_MORE_LISTS[c]) NAT_MORE_LISTS[c] = c === 'women' ? [] : NATIONS.filter(t => t.more).map(t => catSide(t, c));
+  return NAT_MORE_LISTS[c];
+}
+const natPlays = cat => [...natList(cat), ...natMore(cat)];   // a new array each time, of the same objects
+const isNation = t => !!t && !t.custom && !String(t.key || '').startsWith('lg-') && NATIONS.some(n => n.id === t.id);   // never a My League side, whatever its code
+/* A side for the category: a nation is the category's own (null for one its list does not have: Canada or the USA on Men or Minis,
+   Tonga and Samoa on Women), anything else catSide's. */
+function catTeam(t, cat) { return isNation(t) ? natPlays(cat).find(n => n.id === t.id) || null : catSide(t, cat); }
 /* A nation's championship, and Career's International stage: the Six Nations, or the other six of its category's twelve, by who is
-   in it, never by position, so the Triple Crown is there to win on every list. */
-function natGroup(id, cat) { const six = SIX_NATIONS.includes(id); return natList(cat).filter(t => SIX_NATIONS.includes(t.id) === six); }
+   in it, never by position, so the Triple Crown is there to win on every list. A side beyond the twelve (NAT_MORE) plays its own six: its
+   rivals and itself, in table order; a rival not in the game (NAT_MORE.drop) is made up from the other six, the lowest in the table first
+   (Tonga alone: Argentina for Samoa). [] for a category without it (Women). */
+function natGroup(id, cat) {
+  const row = NATIONS.find(t => t.id === id);
+  if (row && row.more) {
+    const all = natPlays(cat); if (!all.some(t => t.id === id)) return [];
+    const six = new Set([id, ...row.rivals.filter(r => all.some(t => t.id === r))]);
+    for (const t of natList(cat).filter(n => !SIX_NATIONS.includes(n.id)).reverse()) if (six.size < 6) six.add(t.id);
+    return all.filter(t => six.has(t.id));
+  }
+  const six = SIX_NATIONS.includes(id); return natList(cat).filter(t => SIX_NATIONS.includes(t.id) === six);
+}
 /* The name a list shows: the side's own, without its category's word, as the club cards show it (England Women is England). */
 const listName = t => { const c = TEAM_CATS.find(x => x.id === t.cat), n = String(t.name), b = c && c.tag && n.endsWith(c.tag) ? n.slice(0, -c.tag.length) : n; return t.legend ? b.replace(t.nation, () => T_(t.nation)) : isNation(t) || (t.id === 'HNS' && !t.custom) ? T_(b) : b; };
 /* Who plays on a side, for the drawing (looks.js, and the Blender players in render-art.js): 0 men's, 1 women's, 'mixed'. Men | Women |
@@ -15667,7 +15724,8 @@ function cleanCupEntry(e) {
      'cup'      the European Cup, when he has just won a European league (CAREER_EURO: England, France, the United Rugby Championship, South Africa).
      'intl'     the international window, when his overall is at or above CAREER_CALL.bar at the end of the league (or the cup):
                 his country's six in its category's twelve (natGroup) as a season, or in a World Cup year (4, 8, 12) the World Cup.
-                His country is picked at his first call-up, from the career's Men or Women twelve (natList), and kept.
+                His country is his union's side (Tonga's and Samoa's, beyond the twelve: NAT_MORE, their Pacific six), or picked at his
+                first call-up from the career's Men or Women twelve (natList), and kept.
      'tour'     the Home Nations Tour, in years 2, 6, 10, after the window, for a home-nation player (CAREER_HOME) rated
                 CAREER_CALL.tour or more.
      'transfer' two or three offers from clubs near his level (CAREER_MOVE), and Stay; then the next year, at his club's league.
@@ -15783,10 +15841,10 @@ function careerLook(l, cat) {
 /* ---------- clubs, leagues and nations ---------- */
 const careerSide = t => cleanSide(t);
 const careerCat = cr => (cr && cr.cat === 'women' ? 'women' : 'men');   // Men | Women: Career has no Minis
-const careerNations = cat => natList(cat).filter(t => !t.legend);      // the twelve to be called up for: never a Legends side
+const careerNations = cat => natPlays(cat).filter(t => !t.legend);     // the twelve and the sides beyond it (NAT_MORE): never a Legends side
 /* The union (settings, src/lang.js) decides where a career starts and who calls him up (the owner, 2026-12-18): a new career starts at a club
-   of the union's country, where the game has its clubs, and can move anywhere after; the first call-up is the union's own side where it
-   is one of the category's twelve, else a pick of the twelve, as a player qualifying by residence would. The union is kept on the career
+   of the union's country, where the game has its clubs, and can move anywhere after; the first call-up is the union's own side where the
+   category has it (one of the twelve, or on Men Tonga or Samoa: NAT_MORE), else a pick of the twelve, as a player qualifying by residence would. The union is kept on the career
    as it starts (cr.union), so a later change in Settings never moves a career; a career from before unions has none, and picks. */
 const CAREER_UNION = { on:true };                   // the union's rules on (the tools turn them off to check the rest as it was)
 const clubHome = t => { if (!t || t.custom || isNation(t)) return null; const l = listHomeOf(t); return l ? pickHome(l.key, t) : null; };
@@ -15794,7 +15852,7 @@ const careerHomes = {};                            // a country's answer, worked
 const careerHomeHas = id => (id in careerHomes ? careerHomes[id] : (careerHomes[id] = ALL_TEAMS.some(t => clubHome(t) === id)));
 const careerHomeFits = (t, id = unionId) => !CAREER_UNION.on || !t || !!t.custom || !careerHomeHas(id) || clubHome(t) === id;
 const careerOwnSide = cr => (CAREER_UNION.on && cr && cr.union ? careerNations(careerCat(cr)).find(t => t.id === cr.union) || null : null);
-const careerCallUps = cr => { const own = careerOwnSide(cr); return own ? [own] : careerNations(careerCat(cr)); };
+const careerCallUps = cr => { const own = careerOwnSide(cr); return own ? [own] : natList(careerCat(cr)).filter(t => !t.legend); };   // by residence: a pick of the twelve, never Tonga or Samoa
 const careerNation = (id, cat) => { const l = careerNations(cat); return l.find(t => t.id === id) || l.find(t => t.id === 'ENG'); };   // the category's own side
 const careerClubs = () => NATIONAL.flat();           // where an offer comes from: every national league, Scotland's included
 const careerClubById = id => careerClubs().find(t => t.id === id) || null;
@@ -26791,7 +26849,7 @@ function myClubFind(k) {
 }
 const myClubTeam = () => myClubFind(settings.myClub) || storeHomeTeam() || (settings.myClubLegacy ? DEFAULT_TEAM : null);
 const MY_PLAIN = { name:'', kit:'#888888', trim:'#f2efe6' };   // the kit with no club: plain, in the shirt's own fallback colours (jersey)
-function myNatTeam(cat) { const id = settings.myNat || 'ENG'; return cat ? natList(cat).find(n => n.id === id) || null : NATIONS.find(n => n.id === id); }   // in the category's twelve, or null (Canada on Men)
+function myNatTeam(cat) { const id = settings.myNat || 'ENG'; return cat ? natPlays(cat).find(n => n.id === id) || null : NATIONS.find(n => n.id === id); }   // in the category's twelve or beyond it (NAT_MORE: Tonga), or null (Canada on Men, Tonga on Women)
 function myPool() {                                       // the list My Team's club is on: a built-in list, My League, or (a team you made, which follows every list, or no club) null
   const t = myClubTeam();
   if (!t || t.custom) return null;
@@ -27261,7 +27319,7 @@ const pickHome = (list, t) => (list === 'cel' ? URC_HOME[t.id] : LIST_HOME[list]
 /* The countries with something to show, in the category's own table order, then any with clubs only (Japan, for the women). One with
    neither (Argentina for the women, Canada and the USA for the men) has no group and is not shown. */
 function pickCountries(cat, every) {
-  const ranked = natList(cat).map(t => t.id), more = [];
+  const ranked = natPlays(cat).map(t => t.id), more = [];   // the twelve, then the sides beyond it (NAT_MORE: Tonga and Samoa, men's only)
   for (const l of TEAM_LISTS) if (l.tier) for (const t of l.teams) { const h = pickHome(l.key, t); if (h && !ranked.includes(h) && !more.includes(h)) more.push(h); }
   if (every) for (const n of NATIONS) if (!ranked.includes(n.id) && !more.includes(n.id)) more.push(n.id);   // My Team with no switch: every country (pickLadder's every)
   return [...ranked, ...more];
@@ -27293,7 +27351,7 @@ const pickLegends = (home, cat) => (typeof lockerLegends === 'function' ? locker
    removed, Canada on Men, a Legend not unlocked. */
 function pickFind(k, cat) {
   if (typeof k !== 'string' || !k) return null;
-  return custom.find(t => t.key === k) || (importLeague && importLeague.teams.find(t => keyOf(t) === k)) || natList(cat).find(t => t.id === k)
+  return custom.find(t => t.key === k) || (importLeague && importLeague.teams.find(t => keyOf(t) === k)) || natPlays(cat).find(t => t.id === k)
     || (typeof lockerLegends === 'function' && lockerLegends(cat).find(t => t.id === k)) || TEAM_LISTS.filter(l => l.tier > 0).map(l => l.teams.find(t => t.id === k)).find(Boolean) || null;
 }
 /* The ladder, top to bottom. o: nations (each country's National group, its nation then, with legends, its Legends), every (every one of
@@ -27305,7 +27363,7 @@ function pickLadder(cat, o) {
   const out = [], fits = o.fits || (() => true);
   for (const hemi of ['north', 'south']) for (const home of pickCountries(cat, o.nations && o.every)) {
     if (NATION_HEMI[home] !== hemi) continue;
-    const nat = o.nations && (natList(cat).find(t => t.id === home) || (o.every ? catSide(NATIONS.find(t => t.id === home), cat) : null));
+    const nat = o.nations && (natPlays(cat).find(t => t.id === home) || (o.every ? catSide(NATIONS.find(t => t.id === home), cat) : null));
     if (nat) out.push({ key:'nat.' + home.toLowerCase(), list:'int', hemi, home, name:K_('National'), teams:[nat, ...(o.legends ? pickLegends(home, cat) : [])] });
     if (o.clubs) for (const g of pickClubGroups(home)) out.push({ ...g, hemi });
   }
@@ -27359,7 +27417,7 @@ function pickLadderOf(s, left) {
     if (champCounty) return pickClubGroups('ENG').filter(g => g.local).map(g => ({ ...g, hemi:null, ctx:T_('Local'), teams:storeFirst(g.teams) }));   // Other County: every county, Up and Down or the Filter's County column to choose
     const pool = teamPool();
     let teams = poolTeams(pool).slice();
-    if (pool === 'int' && typeof lockerLegends === 'function') teams.splice(natList(cat).length, 0, ...lockerLegends(cat));
+    if (pool === 'int') teams.splice(natList(cat).length, 0, ...natMore(cat), ...(typeof lockerLegends === 'function' ? lockerLegends(cat) : []));   // after the twelve: the sides beyond it (NAT_MORE), then the Legends
     const own = listOf(pool), county = own && own.county ? { county:own.county, wraps:!!own.wraps } : {};   // a county's (LOCAL): in its pyramid's order, and its group button may take two lines
     if (own && own.county) teams = pickLocalOrder(teams);
     const made = [...custom, ...(custom.length < MAX_CUSTOM ? [PICK_MAKE] : []), ...(importShown() ? [PICK_ADD] : [])];
@@ -28391,7 +28449,8 @@ function teamDefault() {
 /* A championship is your team and five others from the list on screen. A nation's are the rest of its six in the category's twelve,
    as Career's International stage draws them (natGroup): the Six Nations, so the Triple Crown is still there to win, or the other
    six (Men: New Zealand, South Africa, Australia, Argentina, Fiji and Japan; Women: New Zealand, Canada, the USA, Australia, South
-   Africa and Fiji). A team you made, on International, gets five of the twelve. Men | Women | Minis names every side of it, or both
+   Africa and Fiji). Tonga and Samoa (NAT_MORE, men's and Minis) play their Pacific six with New Zealand, Australia, Fiji and Japan.
+   A team you made, on International, gets five of the twelve. Men | Women | Minis names every side of it, or both
    of a match, and a nation is the category's own side (catTeam). */
 const champFrom = (pool, t, cat) => (isNation(t) ? natGroup(t.id, cat) : poolTeams(pool));
 /* A team committed, as a tap on its card commits it: Championship starts (a cup as that nation, or a tour to that host), My Team keeps it,
@@ -28800,11 +28859,12 @@ function trophyShapesOn() {
   return true;
 }
 trophyShapesOn();
-/* The team screen for the World Cup (the category's twelve, pick your nation: My Team's country picked for you on the primary) or the
+/* The team screen for the World Cup (the category's twelve and the sides beyond it, NAT_MORE: one of those takes the twelfth place, cupNew;
+   pick your nation: My Team's country picked for you on the primary) or the
    Home Nations Tour (your side is the Home Nations; the three hosts, the one in turn first and on the primary). null for a league. */
 function cupTeamsView() {
   if (champComp === 'world') {
-    const cat = settings.cat, list = cupTwelve(cat), mine = typeof myNatTeam === 'function' ? myNatTeam(cat) : null, pick = mine && list.find(t => t.id === mine.id);
+    const cat = settings.cat, list = [...cupTwelve(cat), ...cupFree(natMore(cat))], mine = typeof myNatTeam === 'function' ? myNatTeam(cat) : null, pick = mine && list.find(t => t.id === mine.id);
     return { comp:'world', name:T_(CUPS.world.name), title:T_('Pick Your Nation'), list, pick:pick || null, primary:pick ? T_('Play as {0}', sideName(pick)) : '', start:t => cupBegin('world', { user:catTeam(t, cat) || t, cat }) };
   }
   if (champComp !== 'tour') return null;
@@ -34916,7 +34976,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     sync:resultsSync, fetch:resultsFetch, boot:resultsBoot, now:() => realNow, waiting:() => realWaiting, set:(table, now) => { RESULTS.now = now || null; realWaiting = null; realNow = table == null ? null : resultsClean(table, realClock(), null); return realNow; } },
   names:{ LIST:NAME_LIST, ROT:NAME_ROT, ALLOW:NAME_ALLOW, SAY:NAME_SAY, SIZE:SQUAD_SIZE, ROLES:SQUAD_ROLES, ok:nameOk, words:nameWords, text:nameText, entry:squadEntry, clean:squadClean, count:squadCount, name:squadName, kick:() => nameKick, champSide, open:squadOpen, go:squadGo, close:squadClose, at:() => squadAt, keep:squadKeep, builderOk:builderNamesOk, careerGo:careerNewGo, autoCode, setKick:p => { nameKick = p; } },   // Name Your Squad and the name check (src/names.js)
   yourTeam:{ teamList:() => teamList, IMPORT_POOL, poolTeams, openBuilder, finishBuilder:() => $('bd-save').click(), delTeam:() => $('bd-del').click(), commitImport:importCommit, importUi:() => importUi, careerDraft:() => careerDraft },
-  teams:{ overallOf, NATIONS, NAT_MEN, NAT_WOMEN, SIX_NATIONS, natList, natGroup, catTeam, isNation, listName, CLUBS, FRANCE, AUSTRALIA, SOUTH_AFRICA, ENGLAND, ENGLAND_TWO, CELTIC, SCOTLAND, NEW_ZEALAND, JAPAN, COUNTIES, NATIONAL, TEAM_TIERS, TEAM_LISTS, TEAM_CATS, POOL_OLD, poolKey, catOf, catSide, teamPool, poolTier, poolTeams, catPick, ALL_TEAMS, POOLS, BUDGET, KIT_COLOURS, EARLY, DIFF, INTERNATIONAL_DIFF, rateOf, outmatched, awayKit, colorDist, cleanTeam, cleanSide, cleanChamp, sidesMeet, allNations, codeFor, autoCode, showCol, shuffle, restore, newChamp, standings, honours, simMatch,
+  teams:{ overallOf, NATIONS, NAT_MEN, NAT_WOMEN, SIX_NATIONS, NAT_MORE, natList, natMore, natPlays, natGroup, catTeam, isNation, listName, CLUBS, FRANCE, AUSTRALIA, SOUTH_AFRICA, ENGLAND, ENGLAND_TWO, CELTIC, SCOTLAND, NEW_ZEALAND, JAPAN, COUNTIES, NATIONAL, TEAM_TIERS, TEAM_LISTS, TEAM_CATS, POOL_OLD, poolKey, catOf, catSide, teamPool, poolTier, poolTeams, catPick, ALL_TEAMS, POOLS, BUDGET, KIT_COLOURS, EARLY, DIFF, INTERNATIONAL_DIFF, rateOf, outmatched, awayKit, colorDist, cleanTeam, cleanSide, cleanChamp, sidesMeet, allNations, codeFor, autoCode, showCol, shuffle, restore, newChamp, standings, honours, simMatch,
     recordChampResult, chaseLine, fixtureStake, chaseTitle, champNote, renderHub, renderHome, champ:() => champ, custom:() => custom, setChamp:c => { champ = c; }, load, save },
   comp:{ COMP_LEAGUES, CLUB_LEVEL, CLUB_COUNTY, COUNTY_CUPS, COUNTY_CUP_NAMES, levelOf:compLevelOf, ownLevel:compOwnLevel, countyOf:compCountyOf, cupFor:compCupFor, rivals:compCupRivals, local:compLocal },
   kits:{ KITS, KIT_DESIGNS, KIT_DESIGN_NAMES, KIT_ASYM, KIT_TRIM_HALF, designOf:kitDesignOf, thirdOf:kitThirdOf, edgeOf:kitEdgeOf, paint:kitPaint, css:kitCss, accent:kitAccent, flash:kitFlash, painted:kitPainted, sleeve:kitSleeve, paintBox:kitPaintBox, clean:kitClean, jersey, awayKit, kitOf, fig, figFB, paintMan, frame:artDesignFrame, edgeFrame:artEdgeFrame, geom:artDesignGeom, palette:artPaletteOf, blit:artBlit, scratch:artScratch, sprite:artSprite, body:artBody, asym:artAsym, cell:artCell, lookOf, preview:artPreview, ART:() => ART, M:() => M, setCtx:g => { const k = ctx; ctx = g; return k; } },   // kit designs and a third colour (src/kit-design.js; tools/kits.mjs)

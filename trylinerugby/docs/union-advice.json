@@ -1041,6 +1041,157 @@
     "Added two sources: the HIA early-clearance quote and the under-11 and under-12 10s line, so the notes' reasons are traceable."
    ]
   },
+  "TGA": {
+   "lang": "en",
+   "starts": "Tonga Rugby offers tag as a non-contact game for beginners but has not yet published its age grades. For tackling, Driving and Ball Back, follow your club's and union's rules.",
+   "label": "Contact Games (Club Rules)",
+   "knocks": "if anyone may have a concussion, they stop playing straight away and see a doctor (933 in an emergency). Tonga Rugby points to World Rugby: no match for at least 21 days, with a phased return.",
+   "sources": [
+    {
+     "claim": "Tag is a non-contact game for beginners",
+     "url": "https://tongarugby.com/participation/",
+     "quote": "A non-contact game for families, beginners and community events."
+    },
+    {
+     "claim": "Tonga Rugby has not yet published its age grades",
+     "url": "https://tongarugby.com/participation/",
+     "quote": "Age grades To be confirmed."
+    },
+    {
+     "claim": "Tonga names no age for tackling; World Rugby names none either, and its age-grade guideline leaves union policy to member unions",
+     "url": "https://www.world.rugby/the-game/player-welfare/guidelines/age-grade",
+     "quote": "Member Unions will be responsible for the development of their Union specific Policy"
+    },
+    {
+     "claim": "Stop playing straight away (Tonga's draft policy)",
+     "url": "https://tongarugby.com/wp-content/uploads/2026/11/TRU-Health-Safety-Wellbeing-Policy-2026.pdf",
+     "quote": "A suspected concussion requires immediate removal from play and no same-day return where prohibited by applicable protocols."
+    },
+    {
+     "claim": "Stop playing straight away (World Rugby)",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "must be immediately and permanently removed from training or the field of play"
+    },
+    {
+     "claim": "See a doctor (World Rugby, children and adolescents section)",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "should be medically assessed by a medical practitioner or an approved healthcare professional"
+    },
+    {
+     "claim": "933 in an emergency (Tonga's emergency medical number, for an ambulance)",
+     "url": "https://www.gov.uk/foreign-travel-advice/tonga/health",
+     "quote": "Call 933 and ask for an ambulance."
+    },
+    {
+     "claim": "Tonga Rugby points to World Rugby for return to play",
+     "url": "https://tongarugby.com/wp-content/uploads/2026/11/TRU-Health-Safety-Wellbeing-Policy-2026.pdf",
+     "quote": "Medical clearance and return-to-play decisions must follow applicable World Rugby protocols and qualified medical advice."
+    },
+    {
+     "claim": "World Rugby Regulations prevail over TRU rules (adopted Constitution)",
+     "url": "https://tongarugby.com/wp-content/uploads/2026/10/TRU-Constitution.pdf",
+     "quote": "the World Rugby Regulations shall prevail"
+    },
+    {
+     "claim": "No match for at least 21 days, for children too",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "The minimum return to play time for adolescent and child players ... is 21 days."
+    },
+    {
+     "claim": "Phased return (Tonga's draft policy)",
+     "url": "https://tongarugby.com/wp-content/uploads/2026/11/TRU-Health-Safety-Wellbeing-Policy-2026.pdf",
+     "quote": "concussion recognition and removal, graduated return to sport"
+    },
+    {
+     "claim": "911 reaches ambulance, fire and police (left out of 'knocks' to keep the brackets short)",
+     "url": "https://www.gov.uk/foreign-travel-advice/tonga/getting-help",
+     "quote": "Telephone: 911 (ambulance, fire, police)"
+    }
+   ],
+   "notes": "1) starts: the union's own Participation & Development page (changed 8 November 2026) says age grades are 'To be confirmed' and lists age bands (Mini, Youth, Schools, Under 20s, Senior) with no ages. Tag is described as non-contact 'for families, beginners and community events', not as a children's stage, so the piece does not say children play tag first. Tackling, Driving and Ball Back fall back to 'follow your club's and union's rules', as for Fiji. 175 characters (England 177). 2) label: 'Club Rules' because Tonga gives no age for contact; 'Contact Games (After Tag)' (Fiji's label) was not used, since Tonga does not say tag comes before contact. Plain 'Contact Games' also works. 26 characters. 3) knocks: Tonga's only concussion wording is in its Health, Safety & Wellbeing Policy, which is a Board approval draft (October 2026, not yet in force): immediate removal, no same-day return, graduated return, and return-to-play under World Rugby protocols and qualified medical advice. The adopted Constitution (December 2023, clause 9.1) also makes World Rugby Regulations prevail. The 21 days are World Rugby's community minimum for children and adolescents (August 2024 guidance), so the piece credits World Rugby, not Tonga. If the owner prefers not to rely on a draft, 'World Rugby sets no match for at least 21 days, with a phased return' says the same without the link. 4) 'see a doctor' matches World Rugby's 'medical practitioner or an approved healthcare professional'; neither source sets a time limit such as 'within a day', and no 24-hour rule from Tonga exists, so neither is included. 5) Numbers: 933 (GOV.UK's 'Emergency medical number', for an ambulance) and 911 for all emergency services come from UK government travel advice (updated 2 December 2026); the Ministry of Health site was down for maintenance and no Tongan government page was reached. No non-emergency advice line like NHS 111 was found. 911 was left out to keep the brackets short; '(933 or 911 in an emergency)' would make 199 characters, still under England's 211, if the owner wants both. Written as '933 in an emergency', as Fiji's piece does, so it does not read as calling an ambulance for every knock; World Rugby sends only red-flag cases to hospital. 192 characters (England 211).",
+   "reviewed": [
+    "knocks: '(933 for an ambulance)' became '(933 in an emergency)'. Right after 'see a doctor' the old wording could read as calling an ambulance for any suspected concussion, which goes beyond World Rugby's guidance (hospital only for red-flag signs). GOV.UK lists 933 as the 'Emergency medical number', and Fiji's piece uses the same pattern. Now 192 characters, under England's 211.",
+    "Kept starts and label word for word. Re-read today: the Participation page says Tag is 'A non-contact game for families, beginners and community events.' and Schools 'Age grades To be confirmed.' starts is 175 characters; label is 26 characters; no dashes.",
+    "Kept 'Tonga Rugby points to World Rugby: no match for at least 21 days, with a phased return.' The draft policy's return-to-play line and the adopted Constitution clause 9.1 both check out; the 21 days and the six-step return were confirmed on pages 6 to 9 of World Rugby's August 2024 PDF, read directly.",
+    "Sources: the Tonga draft-policy quote was cut before 'where prohibited by applicable protocols'; now given in full. World Rugby's protocol does bar same-day return, so the piece is unchanged.",
+    "Sources: the 'see a doctor' quote came from World Rugby's adult section; replaced with the children and adolescents wording ('should be medically assessed by...').",
+    "Sources: the age-grade guideline claim was reworded. That guideline is about age windows, not when tackling starts, so it now says World Rugby names no tackling age and leaves union policy to member unions.",
+    "Notes 5 corrected: it said adding 911 would go over England's 211 characters. With the new wording, '(933 or 911 in an emergency)' makes 199, so it would fit; left as an owner choice."
+   ]
+  },
+  "SAM": {
+   "lang": "en",
+   "starts": "Samoa's union offers QuickRip, with rips instead of tackles, but names no age for it or for tackling. For tackling, Driving and Ball Back, follow your club's and union's rules.",
+   "label": "Contact Games (Club Rules)",
+   "knocks": "if anyone may have a concussion, they stop playing straight away and see a doctor (911 in an emergency). Samoa publishes no rule of its own; World Rugby sets no match for at least 21 days, with a phased return.",
+   "sources": [
+    {
+     "claim": "QuickRip is played with rips instead of tackles",
+     "url": "https://www.lakapisamoa.com/join-lakapi/play-lakapi/",
+     "quote": "QuickRip Play without tackling but using rips"
+    },
+    {
+     "claim": "The union names no age for QuickRip or for tackling: its schools pages cover secondary-school competitions only (its 2024 schools sevens ran U14, U16 and U18), and the QuickRip and primary-schools (Manu Samoa Laiti) pages are empty",
+     "url": "https://www.lakapisamoa.com/join-lakapi/schools/",
+     "quote": "Fixtures and results for all secondary school competitions"
+    },
+    {
+     "claim": "Samoa names no age for tackling; World Rugby's age-grade guideline (about age windows, not when tackling starts) leaves union policy to member unions",
+     "url": "https://www.world.rugby/the-game/player-welfare/guidelines/age-grade",
+     "quote": "Member Unions will be responsible for the development of their Union specific Policy"
+    },
+    {
+     "claim": "Lakapi Samoa is Samoa's union, formerly the Samoa Rugby Union, and a member of World Rugby",
+     "url": "https://www.lakapisamoa.com/about-us/",
+     "quote": "Lakapi Samoa, formerly known as the Samoa Rugby Union Inc"
+    },
+    {
+     "claim": "Stop playing straight away",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "must be immediately and permanently removed from training or the field of play"
+    },
+    {
+     "claim": "See a doctor",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "should be medically assessed by a medical practitioner or an approved healthcare professional"
+    },
+    {
+     "claim": "911 in an emergency (GOV.UK lists it as Samoa's 'Emergency medical number')",
+     "url": "https://www.gov.uk/foreign-travel-advice/samoa/health",
+     "quote": "Call 911 and ask for an ambulance."
+    },
+    {
+     "claim": "911 is also given by Samoa's Ministry of Health",
+     "url": "https://www.health.gov.ws/measles/",
+     "quote": "National Emergency Operations Centre (NEOC) on 997/911"
+    },
+    {
+     "claim": "World Rugby's guidance is the minimum for member unions",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "must use this Concussion Guidance as minimum standards"
+    },
+    {
+     "claim": "No match for at least 21 days, for children too",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "The minimum return to play time for adolescent and child players ... is 21 days."
+    },
+    {
+     "claim": "Phased return",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "must successfully follow and complete an individualised rehabilitation programme"
+    }
+   ],
+   "notes": "1) starts: Lakapi Samoa (the former Samoa Rugby Union) lists QuickRip as a format 'without tackling but using rips' and Manu Samoa Laiti 'for primary schools development', with no ages for either; both pages are empty beyond the menu. Its schools pages and draws cover secondary schools only (U14, U16, U18 sevens). The piece does not say children play QuickRip first, because the union does not say so. Tackling, Driving and Ball Back fall back to 'follow your club's and union's rules', as for Fiji and Tonga. 'Samoa's union' is used instead of 'Lakapi Samoa' because players may not know the new name. 176 characters (England 177); 'its site gives no age grades' was changed because the site does show secondary-school sevens grades (U14, U16, U18) and an U19 club grade, just none for QuickRip or for tackling. 2) label: 'Club Rules', as for Tonga, because Samoa gives no age for contact and does not say tag comes first. 26 characters. 3) knocks: the union's site has no concussion wording at all (all 30 pages and 114 posts checked). Its About Us page says it is a World Rugby member, and World Rugby's Concussion Guidance (August 2024) says member unions must use it as minimum standards, so the 21 days and phased return are credited to World Rugby. 'see a doctor' matches World Rugby's 'medical practitioner or an approved healthcare professional'; no source sets a time limit such as 'within a day', and no 24-hour rule from Samoa exists. 4) Numbers: 911 is given as '911 in an emergency', as for Fiji and Tonga, so it does not read as an ambulance call for every suspected concussion; World Rugby sends players to hospital only for red-flag signs. The number comes from UK government travel advice (updated 2 December 2026) and is backed by the Ministry of Health's measles page (997/911). The Ministry's free number 800 6440 is a general contact line with no hours or medical-advice role stated, so it was left out. 210 characters (England 211). 5) guidance file: written as guidance/lakapi.json, not guidance/sru.json, because sru.json in this folder already holds the Scottish Rugby research and would have been overwritten.",
+   "reviewed": [
+    "Re-opened all seven source URLs on 18 December 2026 (all HTTP 200). Lakapi Samoa's Play Lakapi, Schools and About Us quotes, GOV.UK's 'Call 911 and ask for an ambulance.' (page modified 2 December 2026), the Ministry of Health's '997/911' and World Rugby's age-grade quote are all word for word. World Rugby's August 2024 Concussion Guidance PDF has no text layer, so its pages were rendered and read by OCR: all five quotes (removal, medically assessed, minimum standards, 21 days for children and adolescents, individualised rehabilitation programme) confirmed on pages 1, 5 and 6.",
+    "starts: 'played with rips instead of tackles, but its site gives no age grades' became 'with rips instead of tackles, but names no age for it or for tackling'. The union's own site does publish age grades (U14, U16 and U18 in the 2024 National Schools Sevens draw, still online; U19 in the 2022 Provincial Union Requirements), so the old wording was not true. What it lacks is an age for QuickRip or for starting to tackle; the QuickRip and Manu Samoa Laiti pages were re-opened and are still empty. 'played' was dropped to stay under England's 177: now 176 characters.",
+    "knocks: '(911 for an ambulance)' became '(911 in an emergency)'. Straight after 'see a doctor', the old wording could read as calling an ambulance for any suspected concussion, which goes beyond World Rugby's guidance. GOV.UK heads 911 'Emergency medical number'. Same fix as Tonga; matches Fiji. Now 210 characters, under England's 211.",
+    "Kept 'Samoa publishes no rule of its own'. Re-checked today: the union site's search API returns no page or post on concussion; the only 'tackle' hit is a 2025 squad announcement.",
+    "Kept 'see a doctor': World Rugby's children and adolescents section says 'should be medically assessed by a medical practitioner or an approved healthcare professional'. Kept 'no match for at least 21 days, with a phased return', confirmed in the same section.",
+    "Sources: the Schools claim was reworded to match the new starts text. The World Rugby age-grade claim said World Rugby 'leaves it to unions'; that guideline is about age windows, not when tackling starts, so it now says only that it leaves union policy to member unions (as for Tonga). The GOV.UK claim now says '911 in an emergency'.",
+    "label 'Contact Games (Club Rules)' kept: 26 characters, no dashes. No medical advice beyond World Rugby's guidance and GOV.UK."
+   ]
+  },
   "CDN": {
    "lang": "en",
    "starts": "Contact starts at under-11; under-7s to under-10s play flag rugby. Under-11s tackle below the waist, with no push in scrums and no mauls, so Driving goes further than they play.",

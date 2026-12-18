@@ -1407,6 +1407,8 @@ LANG_WORDS.es = {
   "Fiji":"Fiyi",
   "Canada":"Canadá",
   "USA":"EE. UU.",
+  "Tonga":"Tonga",
+  "Samoa":"Samoa",
   // build 11: matchday, replays, commentary, achievements, career paths and dilemmas, scrapbook, half-time review
   "Wrong changing room":"Pilar con alma de wing",
   "Score a hat-trick as a prop in Career":"Marcar un triplete como pilar en Carrera",

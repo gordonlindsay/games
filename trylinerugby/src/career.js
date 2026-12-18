@@ -11,7 +11,8 @@
      'cup'      the European Cup, when he has just won a European league (CAREER_EURO: England, France, the United Rugby Championship, South Africa).
      'intl'     the international window, when his overall is at or above CAREER_CALL.bar at the end of the league (or the cup):
                 his country's six in its category's twelve (natGroup) as a season, or in a World Cup year (4, 8, 12) the World Cup.
-                His country is picked at his first call-up, from the career's Men or Women twelve (natList), and kept.
+                His country is his union's side (Tonga's and Samoa's, beyond the twelve: NAT_MORE, their Pacific six), or picked at his
+                first call-up from the career's Men or Women twelve (natList), and kept.
      'tour'     the Home Nations Tour, in years 2, 6, 10, after the window, for a home-nation player (CAREER_HOME) rated
                 CAREER_CALL.tour or more.
      'transfer' two or three offers from clubs near his level (CAREER_MOVE), and Stay; then the next year, at his club's league.
@@ -127,10 +128,10 @@ function careerLook(l, cat) {
 /* ---------- clubs, leagues and nations ---------- */
 const careerSide = t => cleanSide(t);
 const careerCat = cr => (cr && cr.cat === 'women' ? 'women' : 'men');   // Men | Women: Career has no Minis
-const careerNations = cat => natList(cat).filter(t => !t.legend);      // the twelve to be called up for: never a Legends side
+const careerNations = cat => natPlays(cat).filter(t => !t.legend);     // the twelve and the sides beyond it (NAT_MORE): never a Legends side
 /* The union (settings, src/lang.js) decides where a career starts and who calls him up (the owner, 2026-12-18): a new career starts at a club
-   of the union's country, where the game has its clubs, and can move anywhere after; the first call-up is the union's own side where it
-   is one of the category's twelve, else a pick of the twelve, as a player qualifying by residence would. The union is kept on the career
+   of the union's country, where the game has its clubs, and can move anywhere after; the first call-up is the union's own side where the
+   category has it (one of the twelve, or on Men Tonga or Samoa: NAT_MORE), else a pick of the twelve, as a player qualifying by residence would. The union is kept on the career
    as it starts (cr.union), so a later change in Settings never moves a career; a career from before unions has none, and picks. */
 const CAREER_UNION = { on:true };                   // the union's rules on (the tools turn them off to check the rest as it was)
 const clubHome = t => { if (!t || t.custom || isNation(t)) return null; const l = listHomeOf(t); return l ? pickHome(l.key, t) : null; };
@@ -138,7 +139,7 @@ const careerHomes = {};                            // a country's answer, worked
 const careerHomeHas = id => (id in careerHomes ? careerHomes[id] : (careerHomes[id] = ALL_TEAMS.some(t => clubHome(t) === id)));
 const careerHomeFits = (t, id = unionId) => !CAREER_UNION.on || !t || !!t.custom || !careerHomeHas(id) || clubHome(t) === id;
 const careerOwnSide = cr => (CAREER_UNION.on && cr && cr.union ? careerNations(careerCat(cr)).find(t => t.id === cr.union) || null : null);
-const careerCallUps = cr => { const own = careerOwnSide(cr); return own ? [own] : careerNations(careerCat(cr)); };
+const careerCallUps = cr => { const own = careerOwnSide(cr); return own ? [own] : natList(careerCat(cr)).filter(t => !t.legend); };   // by residence: a pick of the twelve, never Tonga or Samoa
 const careerNation = (id, cat) => { const l = careerNations(cat); return l.find(t => t.id === id) || l.find(t => t.id === 'ENG'); };   // the category's own side
 const careerClubs = () => NATIONAL.flat();           // where an offer comes from: every national league, Scotland's included
 const careerClubById = id => careerClubs().find(t => t.id === id) || null;
