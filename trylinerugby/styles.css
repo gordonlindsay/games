@@ -2249,7 +2249,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 #b-mypick{font:700 16px var(--body);background:#091e1aed;color:var(--chalk);border:1px solid #ffffff50;text-transform:none}
 #home-main .bx{background:#19362d;border-color:#416054;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
 #home-main .bx svg{align-self:center;color:#8bd4b2}
-#home-main .bx-name{font-size:clamp(23px,3.8vw,40px)}
+#home-main .bx-name{font-size:clamp(23px,3.8vw,40px);white-space:normal;text-wrap:balance}   /* two lines where a tile needs them, as Team and Settings had: at 568x320 Skill Games was cut to Skill Ga... */
 #home-main .bx-text::after{display:none}
 #home-main #b-match{background:var(--flood);color:var(--night);border-color:transparent}
 #home-main #b-match :is(svg,.bx-sub){color:inherit}
@@ -2299,7 +2299,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
  #hp-settings .seg button,#hp-settings .lbl{font-size:13px}
  #home-main .bx{gap:9px;padding:8px}
  #home-main .bx svg{width:23px}
- #s-teams.simple .pk-side{padding:4px 7px}
+ #s-teams.simple .pk-side{padding:4px 9px}   /* 9px, not 7: the card's chevrons' 44px targets reach past the card into this padding, and at 667x375 7px ran them 2px off the screen and onto each other at the V */
  #s-teams.simple .pk-head{padding-bottom:0}
  #s-teams.simple .pk-who,#s-teams.simple .pk-group.btn{font-size:14px}
  #s-teams.simple .pk-pick{gap:17px}

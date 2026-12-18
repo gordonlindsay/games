@@ -701,10 +701,12 @@ function settle(pick) {
   ok(X.champ() == null, 'Canada handed to the team screen on Men starts nothing: the men\'s list has no Canada');
   // a pick follows the category: Quick Match and Two Player (re-pinned for the side-by-side screen: a side set to a nation follows it to
   // the category's own side, still set; one the category has not got is no longer set, and is the side to pick again)
+  // re-pinned for build 11's Quick Match (Choose teams, its one title, and Kick off on the primary): the side to pick next is the state's
+  // on, where the title used to say Pick Opponent or Pick Your Team
   s.pick = [null, null]; D.openTeams('quick'); X.catPick('women'); at(0, 'nat.cdn'); PK.set(0);
-  ok(pv(0).team === X.natList('women')[2] && PK.state().sides[0].set && $('t-title').textContent === 'Pick Opponent', 'Quick Match on Women: Canada Women is Your Team');
+  ok(pv(0).team === X.natList('women')[2] && PK.state().sides[0].set && PK.state().on === 1 && $('t-title').textContent === 'Choose teams', 'Quick Match on Women: Canada Women is Your Team, the Opponent next');
   X.catPick('minis');
-  ok(!PK.state().sides[0].set && pv(0).team.id !== 'CDN' && $('t-title').textContent === 'Pick Your Team', 'Minis has no Canada: the pick is undone, and the screen asks for your team');
+  ok(!PK.state().sides[0].set && pv(0).team.id !== 'CDN' && PK.state().on === 0 && $('t-title').textContent === 'Choose teams', 'Minis has no Canada: the pick is undone, and Your Team is the side to pick again');
   at(0, 'nat.eng'); PK.set(0); X.catPick('women');
   ok(pv(0).team === X.natList('women')[0] && PK.state().sides[0].set && PK.primary() !== 'Pick England', 'England Minis picked, then Women: England Women, still set');
   at(1, 'nat.nzl'); PK.set(1); PK.go();
@@ -759,12 +761,17 @@ function settle(pick) {
   const P11 = T.picker;   // the side-by-side team screen (2026-11-11): the primary names the side as it plays, the cards keep the club's name
   s.pick = [null, null]; D.openTeams('quick'); D.pickTeam(far); X.catPick('women');
   // re-pinned for the county clubs (LOCAL): the Opponent opens on Farnham's league's first rival in Surrey's order, Old Alleynians (4th), not Wimbledon (9th)
-  ok(s.cat === 'women' && P11.state().sides[0].set && P11.view(0).team === far && $('t-go').textContent === 'Pick Old Alleynians Women', `the primary names the side for the category (${$('t-go').textContent})`);
+  // re-pinned for build 11's Quick Match: its primary is Kick off once both sides are teams (offered or set), and the side as it will play is
+  // what the primary would name (pickPrimary), as 2 Players' still does on the screen (below)
+  ok(s.cat === 'women' && P11.state().sides[0].set && P11.view(0).team === far && $('t-go').textContent === 'Kick off' && P11.primary() === 'Pick Old Alleynians Women', `the primary names the side for the category (${$('t-go').textContent}; ${P11.primary()})`);
   ok($('t-side1').innerHTML.includes('>Old Alleynians<') && !$('t-side1').innerHTML.includes('Old Alleynians Women') && $('t-side0').innerHTML.includes('>Farnham<'), 'the cards keep the club\'s name');
   D.pickTeam(has); P11.go();
   ok(T.M.nat[0].name === 'Farnham Women' && T.M.nat[1].name === 'Haslemere Women' && T.M.nat.every(n => n.cat === 'women') && T.M.nat[0].id === 'FAR' && T.M.nat[1].id === 'HAS', 'a women\'s Quick Match: both sides named for it and carrying cat, the scoreboard codes unchanged');
   ok(R.every(k => T.M.nat[0][k] === far[k] && T.M.nat[1][k] === has[k]) && T.M.kit[0].fill === far.kit, 'ratings and kits as the men\'s');
   D.exitMatch();
+  s.pick = [null, null]; D.openJoin(); D.openTeams('two'); D.pickTeam(far); X.catPick('women');   // 2 Players' primary still names the side to pick, as Quick Match's did before build 11
+  ok($('t-go').textContent === 'Pick ' + P11.view(1).team.name + ' Women' && !$('t-side1').innerHTML.includes(P11.view(1).team.name + ' Women') && $('t-side0').innerHTML.includes('>Farnham<'), `2 Players: the primary names the side for the category, the cards the club (${$('t-go').textContent})`);
+  D.setTwo(false); X.catPick('women'); D.goHome();
   // a championship keeps the category it was started with
   X.catPick('minis'); D.openTeams('champ', 'int');
   D.pickTeam(X.NATIONS[2]);
@@ -820,13 +827,15 @@ function settle(pick) {
   // re-pinned for the side-by-side screen (2026-11-11): Men | Women | Minis beside the title, the two sides with the V between, the one primary
   // and Back; the ladder in its own sheet, behind each side's group button
   // and, since the profile (2026-11-11), the first launch's Back and Skip either side, hidden in every mode but its Club step (src/profile.js);
-  // and since the Filter (2026-11-11), its search icon before Men | Women | Minis, and the Filter in the sheet's place, a labelled dialog
-  ok(html.includes('<div class="pk-top"><button class="btn pk-sback" id="t-sback" data-back hidden>Back</button><div class="pk-name"><p class="eyebrow" id="t-eyebrow">Quick Match</p><h2 class="title" id="t-title">Pick Your Team</h2></div>\n      <button class="btn pk-find" id="t-find" aria-label="Filter Teams" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Filter</span></button><div class="seg cat" id="t-cat" aria-label="Men, Women or Minis"></div><button class="btn pk-skip" id="t-skip" hidden>Skip</button></div>') && html.includes('<div class="pk-side" id="t-side0" data-side="0" role="group"></div>\n      <div class="pk-v" id="t-v" aria-hidden="true">V</div>\n      <div class="pk-side" id="t-side1" data-side="1" role="group"></div>') && html.includes('<div class="pk-foot"><button class="btn" id="t-back" data-back>Back to Menu</button><button class="btn primary" id="t-go"></button></div>') && html.includes('<div class="modal" id="m-filter" hidden role="dialog" aria-modal="true" aria-label="Your Team">') && !html.includes('m-ladder'), 'Men | Women | Minis beside the title, the search icon before it with its word, Filter (1.8.1), Your Team V the Opponent, one primary and Back; the ladder in the Filter, a dialog');
+  // and since the Filter (2026-11-11), its search icon before Men | Women | Minis, and the Filter in the sheet's place, a labelled dialog;
+  // and since build 11, Quick Match's Compare stats between Back and the primary, a toggle (aria-pressed), hidden in every other mode
+  ok(html.includes('<div class="pk-top"><button class="btn pk-sback" id="t-sback" data-back hidden>Back</button><div class="pk-name"><p class="eyebrow" id="t-eyebrow">Quick Match</p><h2 class="title" id="t-title">Pick Your Team</h2></div>\n      <button class="btn pk-find" id="t-find" aria-label="Filter Teams" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Filter</span></button><div class="seg cat" id="t-cat" aria-label="Men, Women or Minis"></div><button class="btn pk-skip" id="t-skip" hidden>Skip</button></div>') && html.includes('<div class="pk-side" id="t-side0" data-side="0" role="group"></div>\n      <div class="pk-v" id="t-v" aria-hidden="true">V</div>\n      <div class="pk-side" id="t-side1" data-side="1" role="group"></div>') && html.includes('<div class="pk-foot"><button class="btn" id="t-back" data-back>Back to Menu</button><button class="btn" id="compare" aria-pressed="false">Compare stats</button><button class="btn primary" id="t-go"></button></div>') && html.includes('<div class="modal" id="m-filter" hidden role="dialog" aria-modal="true" aria-label="Your Team">') && !html.includes('m-ladder'), 'Men | Women | Minis beside the title, the search icon before it with its word, Filter (1.8.1), Your Team V the Opponent, one primary, Compare stats and Back; the ladder in the Filter, a dialog');
   ok(!html.includes('data-key="pool"'), 'the old five-list control has gone');
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   // re-pinned for the side-by-side screen: each side's Previous and Next in equal halves (the count between); taller, the primary on its own
-  // row over Back; on a phone held sideways Back | the primary in equal halves, Back first in the order there too (pickFit), for Tab
-  ok(X.TEAM_LISTS.filter(l => l.tier === 1).length === 9 && css.includes('.pk-step{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}') && css.includes('.pk-foot{display:flex;flex-direction:column;gap:8px}') && /@media \(max-height:440px\)\{\s*\.pk-foot\{flex-direction:row\}\s*\.pk-foot \.btn\{flex:1 1 0;/.test(css) && menus.includes("if (foot && foot.insertBefore && (back.nextElementSibling === go) !== short) foot.insertBefore(short ? back : go, short ? go : back);"), 'Previous and Next in equal halves, the count between; the primary over Back, or on a phone held sideways Back | the primary in equal halves, in that order for Tab');
+  // row over Back; on a phone held sideways Back | the primary in equal halves, Back first in the order there too (pickFit), for Tab;
+  // re-pinned for build 11's Quick Match (.simple): its foot is one row at every size, Back, Compare stats and Kick off, as the page has them
+  ok(X.TEAM_LISTS.filter(l => l.tier === 1).length === 9 && css.includes('.pk-step{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px}') && css.includes('.pk-foot{display:flex;flex-direction:column;gap:8px}') && /@media \(max-height:440px\)\{\s*\.pk-foot\{flex-direction:row\}\s*\.pk-foot \.btn\{flex:1 1 0;/.test(css) && menus.includes("if (pickMode!=='quick' && foot && foot.insertBefore && (back.nextElementSibling === go) !== short) foot.insertBefore(short ? back : go, short ? go : back);") && css.includes('#s-teams.simple .pk-foot{display:grid;grid-template-columns:1fr 1fr 1.45fr}'), 'Previous and Next in equal halves, the count between; the primary over Back, or on a phone held sideways Back | the primary in equal halves, in that order for Tab; Quick Match (build 11) Back, Compare stats and Kick off on one row, in that order');
   const small = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'on', 'to', 'in', 'for', 'as', 'at', 'by']);
   const titled = t => t.split(' ').every((w, i) => (i && (small.has(w) || w === '&')) || /^[A-Z0-9]/.test(w));   // a number stands as it is (England 2); & joins as and does (Dorset & Wilts)
   const labels = [...X.TEAM_TIERS, ...X.TEAM_LISTS.map(l => l.name), ...X.TEAM_CATS.map(c => c.name), 'My League', ...new Set(T.picker.ladder('men', { nations:true, legends:true, clubs:true, mine:'all' }).map(g => g.name)), ...Object.values(T.picker.PICK_HEMI), ...Object.values(T.picker.PICK_HEMI_SHORT), 'Previous', 'Next', 'Favourite', 'Edit', 'Kick Off', 'Create Team', 'Add Your Team', 'Your Team', 'Opponent', 'Your Club', 'My Club', 'My Country', 'Your Nation', 'Host', 'Done', 'Back'];
@@ -925,7 +934,8 @@ function settle(pick) {
   s.pick = [null, null]; D.openTeams('quick'); D.pickTeam(X.CLUBS[0]);
   ok(P12.state().sides[0].set && $('t-side0').innerHTML.includes('<span class="tname">Farnham</span><span class="pk-rate">' + stars(X.CLUBS[0])), 'Quick Match\'s picked side shows its stars');
   X.catPick('women'); P12.step(0, 1); P12.step(0, -1);
-  ok($('t-go').textContent === 'Pick Farnham Women' && $('t-side0').innerHTML.includes('<span class="tname">Farnham</span><span class="pk-rate">' + stars(X.CLUBS[0])), 'named for the category on the primary, at the same rating');
+  // re-pinned for build 11's Quick Match: Kick off on the screen, the side as it will play what the primary would name (2 Players shows it: section 11)
+  ok($('t-go').textContent === 'Kick off' && P12.primary() === 'Pick Farnham Women' && $('t-side0').innerHTML.includes('<span class="tname">Farnham</span><span class="pk-rate">' + stars(X.CLUBS[0])), 'named for the category on the primary, at the same rating');
   X.catPick('men'); D.openTeams('my');
   const myClubStars = $('t-side0').innerHTML.includes('<span class="tname">Farnham</span><span class="pk-rate">' + stars(X.CLUBS[0]));
   to12(0, 'nat.eng');
@@ -995,7 +1005,7 @@ function settle(pick) {
   D.openTeams('quick');
   // re-pinned for the county clubs (LOCAL): the Opponent opens on Old Alleynians, Farnham's league's first in Surrey's pyramid order (4th of 12;
   // Wimbledon 9th); the head's line drops Local (the group's button names the county, and may take two lines)
-  ok(v(0).group.key === 'sur' && v(0).team.id === 'FAR' && !P.state().sides[0].set && v(1).team.id === 'OAE' && !P.state().sides[1].set && $('t-title').textContent === 'Pick Your Team', 'Quick Match arrives: Your Team on Farnham (offered, not set), the Opponent on Old Alleynians, Pick Your Team');
+  ok(v(0).group.key === 'sur' && v(0).team.id === 'FAR' && !P.state().sides[0].set && v(1).team.id === 'OAE' && !P.state().sides[1].set && $('t-title').textContent === 'Choose teams' && P.state().on === 0 && $('t-go').textContent === 'Kick off', 'Quick Match arrives: Your Team on Farnham (offered, not set), the Opponent on Old Alleynians, Choose teams, Your Team the side to pick, Kick off (build 11)');
   ok(/<span class="pk-who">Your Team<\/span><span class="pk-ctx"><span><span class="pk-area">Northern Hemi<span class="hx">sphere<\/span><\/span> <span>England<\/span><\/span><\/span>/.test(head(0)) && /<span class="pk-who">Opponent<\/span>/.test(head(1)) && /<button class="btn pk-group two" data-act="sheet" aria-haspopup="dialog"><span class="pk-gn">Surrey<\/span><svg class="pk-ico d" viewBox="0 0 14 11" aria-hidden="true" focusable="false"><path d="M2 3l5 5 5-5"\/><\/svg><\/button>/.test(head(0)), 'each side\'s head: who it is, where on the ladder, and its group as a button, its name then a down chevron, never read out (1.8.1)');
   { const F = () => P.filterState(), groupsIn = () => { const out = [], L = v(0).ladder, walk = n => { if (!n.kids) out.push(n.gi); else n.kids.forEach(walk); }; walk(P.filterRoot(L)); return out; };
     const fm = $('m-filter'), fa = {}; fm.setAttribute = (k, val) => { fa[k] = String(val); }; fm.getAttribute = k => (k in fa ? fa[k] : null);   // the stub keeps what the game sets, so the dialog's name is read as it runs
@@ -1021,19 +1031,23 @@ function settle(pick) {
   ok(/<span class="pk-league">United Rugby Championship<\/span>/.test($('t-side0').innerHTML), 'the card\'s league line: United Rugby Championship, in full');
   ok(P.panel(0).includes('<button class="btn pk-group" data-act="sheet" aria-haspopup="dialog"><span class="pk-gn">URC</span><svg class="pk-ico d" ') && fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8').includes('.btn.pk-group{flex:0 1 auto;min-width:0;max-width:48%;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}') && fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8').includes('.pk-group .pk-gn{min-width:0;overflow:hidden;text-overflow:ellipsis}'), 'the group\'s button on one line, its name whole (URC), the name its own span beside the chevron (1.8.1)');
   X.catPick('men');
-  // Pick Opponent: Your Team set, the Opponent next
+  // Your Team set, the Opponent next. Re-pinned for build 11's Quick Match: one title (Choose teams) and Kick off on the primary while both
+  // sides are teams, so the side to pick next is the state's on and the name the primary would give is pickPrimary's (P.primary)
   s.pick = [null, null]; D.openTeams('quick'); D.pickTeam(X.CLUBS[0]);
-  ok(P.state().sides[0].set && /aria-pressed="true"/.test($('t-side0').innerHTML) && $('t-title').textContent === 'Pick Opponent' && $('t-go').textContent === 'Pick Old Alleynians', 'a side picked arrives on Pick Opponent: Your Team set and pressed, Pick Old Alleynians');
+  ok(P.state().sides[0].set && /aria-pressed="true"/.test($('t-side0').innerHTML) && P.state().on === 1 && $('t-title').textContent === 'Choose teams' && $('t-go').textContent === 'Kick off' && P.primary() === 'Pick Old Alleynians', 'a side picked moves on to the Opponent: Your Team set and pressed, Old Alleynians next, Kick off');
   X.catPick('women');
-  ok($('t-go').textContent === 'Pick Old Alleynians Women' && /<span class="tname">Farnham<\/span>/.test($('t-side0').innerHTML) && P.state().sides[0].set, 'on Women the primary says Old Alleynians Women, Your Team still Farnham, still set');
+  ok(P.primary() === 'Pick Old Alleynians Women' && $('t-go').textContent === 'Kick off' && /<span class="tname">Farnham<\/span>/.test($('t-side0').innerHTML) && P.state().sides[0].set, 'on Women the side to pick is Old Alleynians Women, Your Team still Farnham, still set');
   X.catPick('men'); to(1, 'aus');
-  ok(P.where(v(1).group) === 'Southern Hemisphere · Australia' && v(1).group.name === 'Clubs' && $('t-go').textContent === 'Pick Sydney' && P.state().sides[0].set, `the owner's example: the Opponent on Australia's clubs, Your Team still Farnham (${P.where(v(1).group)}, ${$('t-go').textContent})`);
+  ok(P.where(v(1).group) === 'Southern Hemisphere · Australia' && v(1).group.name === 'Clubs' && v(1).team.name === 'Sydney' && P.primary() === 'Pick Sydney' && P.state().sides[0].set, `the owner's example: the Opponent on Australia's clubs, Your Team still Farnham (${P.where(v(1).group)}, ${P.primary()})`);
   P.step(0, 1);
-  ok(!P.state().sides[0].set && $('t-title').textContent === 'Pick Your Team' && $('t-go').textContent === 'Pick ' + v(0).team.name, 'moving Your Team frees it: back to Pick Your Team');
-  { const had = X.custom().length;                          // a team made on Create Team is his side as a card would be: Pick Opponent
-    s.pick = [null, null]; D.openTeams('quick'); to(0, 'mine.made'); P.go(); $('bd-name').value = 'Zed Town'; $('bd-save').click();
-    ok(P.state().sides[0].set && v(0).team.name === 'Zed Town' && $('t-title').textContent === 'Pick Opponent' && !v(1).ladder.some(g => g.teams.some(t => t.name === 'Zed Town')), `a team made from Your Team's side: set, Pick Opponent, the Opponent never shown it (${v(1).team.name})`);
-    ok(!v(1).team.act && v(1).group.key === 'sur' && $('t-go').textContent === 'Pick ' + v(1).team.name, `and the Opponent on a real side, not Create Team (Made Teams holds nothing else for it): My Team's group, Surrey, Pick ${v(1).team.name} (${v(1).group.key}, ${$('t-go').textContent})`);
+  ok(!P.state().sides[0].set && P.state().on === 0 && $('t-title').textContent === 'Choose teams' && P.primary() === 'Pick ' + v(0).team.name, 'moving Your Team frees it: Your Team the side to pick again');
+  { const a = v(0).team, b = v(1).team; P.go();             // build 11: Kick off with neither side set sets both as offered and plays them
+    ok(T.M && T.M.nat[0].id === a.id && T.M.nat[1].id === b.id, `Kick off with both sides only offered plays them (${a.name} v ${b.name})`); D.exitMatch(); }
+  { const had = X.custom().length;                          // a team made on Create Team is his side as a card would be: the Opponent next
+    s.pick = [null, null]; D.openTeams('quick'); to(0, 'mine.made');
+    const make = $('t-go').textContent; P.go(); $('bd-name').value = 'Zed Town'; $('bd-save').click();
+    ok(make === 'Create Team' && P.state().sides[0].set && v(0).team.name === 'Zed Town' && P.state().on === 1 && $('t-title').textContent === 'Choose teams' && !v(1).ladder.some(g => g.teams.some(t => t.name === 'Zed Town')), `a team made from Your Team's side (the primary Create Team on its entry): set, the Opponent next, never shown it (${v(1).team.name})`);
+    ok(!v(1).team.act && v(1).group.key === 'sur' && $('t-go').textContent === 'Kick off' && P.primary() === 'Pick ' + v(1).team.name, `and the Opponent on a real side, not Create Team (Made Teams holds nothing else for it): My Team's group, Surrey, ${P.primary()} (${v(1).group.key}, ${$('t-go').textContent})`);
     X.restore({ custom:X.custom().slice(0, had) }); D.goHome(); }
   // 2 Players: Player 1 and Player 2, each his own side
   s.pick = [null, null]; D.openJoin(); D.openTeams('two');
@@ -1073,17 +1087,21 @@ function settle(pick) {
     ok(/<span class="pk-league dup">My League<\/span>/.test($('t-side0').innerHTML), 'a My League side\'s line says My League (marked as its group\'s name again, the line pickFit drops last of all)');
     X.restore({ importLeague:null }); D.goHome(); }
   // focus: a press on a side's card moves the keyboard's focus and a controller's ring on (Your Team, the Opponent, Kick Off); a side drawn
-  // again keeps them on the same control
-  { const mk = (side, act) => { const el = { dataset:{ act }, got:0, focus() { this.got++; document.activeElement = this; }, classList:{ add() {}, remove() {} }, scrollIntoView() {} }; el.closest = sel => (sel === '.pk-side' ? { dataset:{ side:String(side) } } : sel === '[data-act]' ? el : null); return el; };
+  // again keeps them on the same control. Re-pinned for build 11's Quick Match, where a tap or Enter on a card opens its side's Filter (Change)
+  // and only a controller's A sets it: the keyboard's Enter is checked on 2 Players, whose cards still set their side, and Quick Match's own
+  // Enter on a card is the Filter. The stub cards take setAttribute, as a real button does (Quick Match names each card Change Farnham)
+  { const mk = (side, act) => { const el = { dataset:{ act }, got:0, focus() { this.got++; document.activeElement = this; }, setAttribute() {}, classList:{ add() {}, remove() {} }, scrollIntoView() {} }; el.closest = sel => (sel === '.pk-side' ? { dataset:{ side:String(side) } } : sel === '[data-act]' ? el : null); return el; };
     const els = { 0:{ pick:mk(0, 'pick'), next:mk(0, 'next') }, 1:{ pick:mk(1, 'pick'), next:mk(1, 'next') } }, go = $('t-go');
     const was = [$('t-side0').querySelector, $('t-side1').querySelector, document.activeElement, go.focus];
     for (const n of [0, 1]) $('t-side' + n).querySelector = sel => { const m = /data-act="(\w+)"/.exec(sel); return m ? els[n][m[1]] || null : null; };
     let goFocus = 0; go.focus = () => { goFocus++; document.activeElement = go; };
-    s.pick = [null, null]; D.openTeams('quick');
+    s.pick = [null, null]; D.openJoin(); D.openTeams('two');
     document.activeElement = els[0].pick; P.click({ target:els[0].pick });
-    ok(P.state().sides[0].set && els[1].pick.got === 1, 'the keyboard: Enter on Your Team\'s card sets it and moves the focus to the Opponent\'s');
+    ok(P.state().sides[0].set && els[1].pick.got === 1, 'the keyboard: Enter on Player 1\'s card sets it and moves the focus to Player 2\'s');
     P.click({ target:els[1].pick });
-    ok(P.ready() && goFocus === 1, 'and on the Opponent\'s: Kick Off takes it');
+    ok(P.ready() && goFocus === 1, 'and on Player 2\'s: Kick Off takes it');
+    D.setTwo(false); s.pick = [null, null]; D.openTeams('quick');
+    for (const n of [0, 1]) { const had = [els[1 - n].pick.got, goFocus]; document.activeElement = els[n].pick; P.click({ target:els[n].pick }); const F = P.filterState(); ok(F.open && F.s === n && !P.state().sides[n].set && els[1 - n].pick.got === had[0] && goFocus === had[1], `Quick Match (build 11): Enter on ${n ? 'the Opponent' : 'Your Team'}'s card opens its Filter, sets nothing and moves no focus on`); P.filterClose(); }
     document.activeElement = null; T.home.ring(els[0].pick); P.step(0, 1);
     ok(D.focus() === els[0].pick, 'a controller\'s ring stays on the card it drives as the side is drawn again');
     P.step(1, 1); T.home.ring(els[0].pick); P.click({ target:els[0].pick });

@@ -127,7 +127,8 @@ const fresh = (club = 'FAR') => {
   const drills = [...home.matchAll(/<button class="btn drill" id="pr-([a-z]+)">/g)].map(m => m[1]);
   ok(json(drills) === json(T.drills.DRILLS.map(d => d.id)) && /<button class="btn drill" id="pr-defend">[\s\S]*?<\/button>\s*<button class="btn drill" id="b-help"><span class="dc-icon" aria-hidden="true"><svg viewBox="0 0 40 40">[\s\S]*?<\/svg><\/span><span class="dc-name">How to Play<\/span><\/button>\s*<\/div>\s*<div class="pr-low">\s*<div class="pr-contact" id="pr-contact">[\s\S]*?id="pr-back"[\s\S]*?<\/div>\s*<\/div>\s*<button class="btn drill pr-grown" id="pr-grown">/.test(home) && /\.hp-drills \.drills\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/.test(css), `Skill Games: every game in its picture (${drills.join(', ')}), How to Play, then the contact games and For Grown-Ups, in rows of four`);
   const sets = [...home.matchAll(/<div class="set(?: set-[a-z]+)?"(?: id="[a-z-]+")?><span class="lbl">([^<]+)<\/span><div class="seg" data-key="([a-z]+)"/g)].map(m => m[1] + ':' + m[2]);
-  ok(json(sets) === json(['Difficulty:diff', 'Sound:sound', 'Match Help:hints', 'Half Length:half', 'Camera:cam']) && /data-key="diff">[\s\S]*?<\/div><\/div>\s*<div class="set set-age"><span class="lbl" id="set-age-l">Age Group<\/span><div class="seg" id="set-age" role="group" aria-labelledby="set-age-l"><\/div><\/div>\s*<div class="set set-sound">/.test(home) && /data-key="hints"[^>]*><button>On<\/button><button>Off<\/button><\/div><\/div>\s*<div class="set set-lang">[\s\S]*?id="b-lang"[\s\S]*?<span id="lang-now"[^>]*>England<\/span><\/button><\/div>\s*<button class="btn" id="b-grown" hidden>Grown-Ups<\/button>\s*<div class="set set-half">/.test(home) && /data-key="cam" role="group" aria-label="Camera"><button>Top<\/button><button>Low<\/button><button>Mid<\/button><button>High<\/button><button>Side<\/button><\/div><\/div>\s*<p class="ver" id="ver">Version 1\.11<\/p>\s*<\/div>\s*<\/div>\s*<\/div>\s*<\/section>/.test(home)
+  // (since the languages, a word with two senses carries its translators' note, data-note: Camera's Side, the touchline view)
+  ok(json(sets) === json(['Difficulty:diff', 'Sound:sound', 'Match Help:hints', 'Half Length:half', 'Camera:cam']) && /data-key="diff">[\s\S]*?<\/div><\/div>\s*<div class="set set-age"><span class="lbl" id="set-age-l">Age Group<\/span><div class="seg" id="set-age" role="group" aria-labelledby="set-age-l"><\/div><\/div>\s*<div class="set set-sound">/.test(home) && /data-key="hints"[^>]*><button>On<\/button><button>Off<\/button><\/div><\/div>\s*<div class="set set-lang">[\s\S]*?id="b-lang"[\s\S]*?<span id="lang-now"[^>]*>England<\/span><\/button><\/div>\s*<button class="btn" id="b-grown" hidden>Grown-Ups<\/button>\s*<div class="set set-half">/.test(home) && /data-key="cam" role="group" aria-label="Camera"><button>Top<\/button><button>Low<\/button><button>Mid<\/button><button>High<\/button><button(?: data-note="[^"<>]+")?>Side<\/button><\/div><\/div>\s*<p class="ver" id="ver">Version 1\.11<\/p>\s*<\/div>\s*<\/div>\s*<\/div>\s*<\/section>/.test(home)
     && /\.hp-settings\.settings\{display:grid;grid-template-columns:repeat\(12,minmax\(0,1fr\)\)/.test(css) && /\.hp-settings \.set\{grid-template-columns:1fr;gap:4px;grid-column:span 6\}/.test(css) && /\.hp-settings \.set-diff\{grid-column:1\/-1\}/.test(css) && /\.hp-settings\.grown \.set-sound,\.hp-settings\.grown \.set-hints,\.hp-settings\.grown \.set-lang,\.hp-settings #b-grown\{grid-column:span 3\}/.test(css)
     && /\.hp-settings\.settings \.set-cam,\.hp-settings\.settings \.ver\{grid-row:4;grid-column:7\/-1\}/.test(css),
     `Settings: ${sets.join(', ')}; Difficulty across, Age Group (the profile's, src/profile.js), Sound | Match Help | Union in thirds, Half Length | Camera in halves, and Grown-Ups (where the store is live) the fourth quarter of Sound's row, after Union; the game's version at its foot, on the fourth row's label line`);
@@ -742,6 +743,8 @@ async function browserChecks() {
       const feet = btns.map(foot).sort((a, b) => a - b).filter((f, i, a) => !i || f - a[i - 1] > 8);
       const row = el => !el ? feet.length : panel.contains(el) ? feet.findIndex(f => Math.abs(foot(el) - f) <= 8) : -2;
       out.rows.push(feet.length);
+      out.layout = out.layout || [];
+      out.layout.push(['diff', 'age', 'half', 'cam', 'sound', 'hints', 'lang', 'grown'].map(k => { const b = k === 'grown' ? $('b-grown') : panel.querySelector('.set-' + k + ' button'); return vis(b) ? k + ':' + row(b) : ''; }).filter(Boolean).join(' '));
       for (const b of btns) {
         const r = row(b);
         T.home.ring(b); const down = T.navMove(0, 0, 1); out.moves++;
@@ -754,7 +757,9 @@ async function browserChecks() {
     S.setNative(false); S.setStarted(false); S.setTier(null); st.kids = false; st.diff = 1; document.body.classList.remove('desk'); T.home.ring(null); T.debug.goHome();
     return out;
   };
-  const rowsOk = (kind, r) => ok(r.rows.length === 6 && r.rows.every(n => n === 4) && !r.bad.length, `${kind}: Settings in four rows (the web, the free web, the app, desk or not), Down from every control on the row under it (the last row's on nothing) and Up on the row over it (the first row's on Back), Age Group's thirds over Sound's halves included, Left and Right never two rows away (${r.bad.slice(0, 4).join(', ') || r.moves + ' moves'}; rows ${r.rows.join(' ')})`);
+  // build 11's Settings: three rows, Difficulty, Half Length, then Sound | Match Help | Union (and Grown-Ups where the store is live); Age
+  // Group, Camera and the version are off it (Camera on the Matchday sheet and the pause), so each row's settings are checked by name too
+  const rowsOk = (kind, r) => ok(r.rows.length === 6 && r.rows.every(n => n === 3) && json(r.layout) === json(['diff:0 half:1 sound:2 hints:2 lang:2', 'diff:0 half:1 sound:2 hints:2 lang:2 grown:2', 'diff:0 half:1 sound:2 hints:2 lang:2 grown:2', 'diff:0 half:1 sound:2 hints:2 lang:2', 'diff:0 half:1 sound:2 hints:2 lang:2 grown:2', 'diff:0 half:1 sound:2 hints:2 lang:2 grown:2']) && !r.bad.length, `${kind}: Settings in three rows (the web, the free web, the app, desk or not): Difficulty, Half Length, then Sound | Match Help | Union with Grown-Ups where the store is live, Age Group and Camera not on it; Down from every control on the row under it (the last row's on nothing) and Up on the row over it (the first row's on the Game tab), Left and Right never two rows away (${r.bad.slice(0, 4).join(', ') || r.moves + ' moves'}; rows ${r.rows.join(' ')}; ${r.layout.join(' / ')})`);
   try {
     for (const [w, h] of [[844, 390], [667, 375], [844, 340], [667, 320], [568, 320]]) for (const touch of [true, false]) {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
@@ -804,6 +809,8 @@ async function browserChecks() {
             const off = btns.filter(b => { const q = box(b); return (!clip || !panel.contains(b)) && (q.top < -0.5 || q.bottom > innerHeight + 0.5 || q.left < -0.5 || q.right > innerWidth + 0.5); }).map(b => b.id || b.textContent.trim());
             const inner = step ? 0 : Math.max(0, my.scrollHeight - my.clientHeight);   // My Team's box holds everything it shows (homeFit)
             let themed = true, words = [], why = '', tab = true;
+            // build 11's home: Play the one yellow tile (the flood, its words 4.5:1 on it), the other tiles their own green, a Super Fan's box or not
+            const playOk = () => cs(game).backgroundColor === rgb(cs(document.documentElement).getPropertyValue('--flood').trim()) && ratio(cs(game).color, cs(game).backgroundColor) >= 4.5 && ['b-career', 'b-drills', 'b-set'].every(b => cs($(b)).backgroundColor === 'rgb(25, 54, 45)' && ratio(cs($(b)).color, 'rgb(25, 54, 45)') >= 4.5);
             if (!step) {
               const v = k => cs(s).getPropertyValue('--fan-' + k).trim(), marks = $('my-marks');
               words = [...my.querySelectorAll('.my-name, .my-league, .my-rec dt, .my-rec dd, .my-nat b')].filter(vis).map(e => ratio(cs(e).color, cs(my).backgroundColor));
@@ -811,10 +818,10 @@ async function browserChecks() {
               const sh = $('st-fan').querySelector('.fan-shield'), on = my.querySelector('.rstars .on'), chips = [...my.querySelectorAll('.fm:not(.none)')];
               const marks3 = !on || ratio(cs(on).fill, cs(my).backgroundColor) >= 3;   // the stars, and each chip by its fill or its ring, 3:1 on the ground
               const chips3 = chips.every(c => ratio(cs(c).backgroundColor, cs(my).backgroundColor) >= 3 || (/^rgb\(/.test(cs(c).boxShadow) && ratio(cs(c).boxShadow, cs(my).backgroundColor) >= 3));
-              why = fan ? [s.classList.contains('fan'), cs(my).backgroundColor === rgb(v('ground')), cs(my).borderTopColor === rgb(v('edge')), words.every(r => r >= 4.5), cs(game).backgroundColor === 'rgba(23, 39, 29, 0.94)', ratio(cs(game).color, 'rgb(23, 39, 29)') >= 4.5, vis($('st-fan')), !!sh && (buy === 'crest' ? sh.tagName === 'IMG' && /\/crests\/test\.svg$/.test(sh.src) : sh.tagName.toLowerCase() === 'svg'), !!sh && box(sh).width <= 20 && box(sh).height <= 22,
+              why = fan ? [s.classList.contains('fan'), cs(my).backgroundColor === rgb(v('ground')), cs(my).borderTopColor === rgb(v('edge')), words.every(r => r >= 4.5), playOk(), vis($('st-fan')), !!sh && (buy === 'crest' ? sh.tagName === 'IMG' && /\/crests\/test\.svg$/.test(sh.src) : sh.tagName.toLowerCase() === 'svg'), !!sh && box(sh).width <= 20 && box(sh).height <= 22,
                 cs(marks).backgroundColor === rgb(v('tab')), tabWords.length > 0 && tabWords.every(r => r >= 4.5), marks3, chips3, cs($('my-shirt')).backgroundColor === 'rgb(16, 27, 20)'].map(Number).join('') : '';
               themed = fan ? !why.includes('0')
-                : !s.classList.contains('fan') && !s.style.cssText && cs(game).backgroundColor === 'rgba(23, 39, 29, 0.94)' && cs(my).backgroundColor === 'rgba(23, 39, 29, 0.94)' && !vis($('st-fan')) && !vis(marks) && words.every(r => r >= 4.5) && marks3 && chips3;
+                : !s.classList.contains('fan') && !s.style.cssText && playOk() && cs(my).backgroundColor === 'rgba(23, 39, 29, 0.94)' && !vis($('st-fan')) && !vis(marks) && words.every(r => r >= 4.5) && marks3 && chips3;
               if (fan) {                                         // the tab on the box's top edge: over it, clear of the wordmark above and of the shirt and the name inside
                 const t = box(marks), b = box(my), w = box(document.querySelector('#s-home .word')), head = box(my.querySelector('.my-head'));
                 tab = t.top < b.top && t.bottom > b.top && t.top >= w.bottom - 0.5 && t.bottom <= head.top + 0.5 && t.right <= b.right;
@@ -842,7 +849,7 @@ async function browserChecks() {
       ok(states.length === 160*VIEWS.length && states.every(r => r.fits), `${kind}: the page never scrolls in every state, on the five boxes and every step (${bad(r => !r.fits).slice(0, 6).join(', ') || states.length + ' states'})`);
       ok(states.every(r => !r.inner && !r.off.length), `${kind}: My Team's box holds all it shows, and nothing is off the screen (${states.filter(r => r.inner || r.off.length).slice(0, 4).map(r => r.state + ': ' + r.inner + 'px ' + r.off.join('/')).join('; ') || 'all'})`);
       ok(states.filter(r => r.fan).length === 40, `${kind}: 40 of the boxes' states with the Super Fan badge in My Team's box, its plain shield or a club's crest (${states.filter(r => r.fan).length})`);
-      ok(states.every(r => r.themed), `${kind}: a Super Fan's box in the club's colours (its ground and edge, every word on it 4.5:1 and more; the tiles still their own ground, 1.10's Continue gone) with its shield or crest in the Super Fan tab (the tab in the edge's colour, its words 4.5:1 and more on it), the stars and every result's chip 3:1 on the ground (by fill or ring), the shirt on the plain panel's tile; every other home in the plain dark style, no tab, every word in the box 4.5:1 and more (${states.filter(r => !r.themed).slice(0, 4).map(r => r.state + ' ' + r.why).join(', ') || 'all'})`);
+      ok(states.every(r => r.themed), `${kind}: a Super Fan's box in the club's colours (its ground and edge, every word on it 4.5:1 and more; the tiles still their own ground, Play's the yellow and the rest their green since build 11, 1.10's Continue gone) with its shield or crest in the Super Fan tab (the tab in the edge's colour, its words 4.5:1 and more on it), the stars and every result's chip 3:1 on the ground (by fill or ring), the shirt on the plain panel's tile; every other home in the plain dark style, no tab, every word in the box 4.5:1 and more (${states.filter(r => !r.themed).slice(0, 4).map(r => r.state + ' ' + r.why).join(', ') || 'all'})`);
       ok(states.every(r => r.tab), `${kind}: the Super Fan tab sits on the box's top edge, clear of the wordmark above it and of the shirt and the name inside (${bad(r => !r.tab).slice(0, 4).join(', ') || 'all'})`);
       ok(states.every(r => !r.small.length), `${kind}: every button at least 44px (${states.filter(r => r.small.length).slice(0, 3).map(r => r.state + ': ' + r.small.join('/')).join('; ') || 'all'})`);
       ok(states.every(r => !r.clipped.length && !r.overlap), `${kind}: no name cut off nor lock squeezed, no button over another (${states.filter(r => r.clipped.length || r.overlap).slice(0, 3).map(r => r.state + ': ' + r.clipped.join('/') + (r.overlap ? ' overlap' : '')).join('; ') || 'none'})`);
@@ -989,7 +996,7 @@ async function browserChecks() {
         for (const r of [0, 1]) for (const b of rows[r]) { T.home.ring($(b)); const to = T.navMove(0, 0, 1); if (r === 1 ? to !== null : rowOf(to) !== r + 1) out.down.push(b + '>' + id(to)); T.home.ring($(b)); const up = T.navMove(0, 0, -1); if (r === 0 ? up !== null : rowOf(up) !== r - 1) out.down.push(b + '^' + id(up)); }
         // the Team tab: Change, Add Your Team, Locker, the Trophy Cabinet, a row at a time; Up from Change to Team; along the top Back, Team, Game
         T.debug.goHome(); T.home.open('settings', null, 'team'); T.home.ring(null);
-        out.team = [id(T.navMove(0, 0, 0)), ...[[0, 1], [0, 1], [0, 1], [0, 1], [0, -1], [0, -1], [0, -1], [0, -1], [-1, 0], [1, 0], [1, 0], [1, 0], [0, 1]].map(([dx, dy]) => id(T.navMove(0, dx, dy)))];
+        out.team = [id(T.navMove(0, 0, 0)), ...[[0, 1], [0, 1], [0, 1], [0, 1], [0, -1], [0, -1], [0, -1], [0, -1], [-1, 0], [1, 0], [1, 0], [1, 0], [1, 0], [0, 1]].map(([dx, dy]) => id(T.navMove(0, dx, dy)))];
         T.home.ring($('ts-tab-team')); out.tabUp = id(T.navMove(0, 0, -1));
         T.home.ring($('ts-tab-game')); $('ts-tab-game').click(); out.tabbed = [T.home.tab(), id(f()), id(T.navMove(0, 0, 1))];
         out.unreached = []; out.skipped = []; out.up = [];
@@ -1017,7 +1024,7 @@ async function browserChecks() {
       }, VIEWS);
       ok(pad.first === 'b-match' && json(pad.moves) === json(['b-drills', 'none', 'b-set', 'b-career', 'none', 'none', 'b-match', 'my-box', 'b-match', 'b-drills', 'none', 'none', 'none']), `${kind}: a controller: the first press on Game; Down Skill Games (then nothing), Right Team and Settings, Up Career (then nothing, nothing to its right), Left Game, Left My Team's box, Right back to Game, Down Skill Games; My Team's box alone in its column (${pad.first} ${pad.moves.join(' ')})`);
       ok(!pad.right.length, `${kind}: Left from Game and from Skill Games into My Team's box, and Right again back where it started (${pad.right.join(', ') || 'all'})`);
-      ok(json(pad.team) === json(['b-my', 'b-import', 'b-locker', 'b-cabinet', 'none', 'b-locker', 'b-import', 'b-my', 'ts-tab-team', 'hs-back', 'ts-tab-team', 'ts-tab-game', 'none', 'b-my']) && pad.tabUp === 'none', `${kind}: the Team tab: the first press on Change, Down Add Your Team, Locker, Trophy Cabinet, nothing; Up again to Change and on to the Team tab, nothing over it; Left Back to Menu, Right Team then Game, nothing past it, Down from either tab into the tab on show (${pad.team.join(' ')}; Up from the tab: ${pad.tabUp})`);
+      ok(json(pad.team) === json(['b-my', 'b-import', 'b-locker', 'b-cabinet', 'none', 'b-locker', 'b-import', 'b-my', 'ts-tab-team', 'hs-back', 'ts-tab-team', 'ts-tab-game', 'md-open', 'none', 'b-my']) && pad.tabUp === 'none', `${kind}: the Team tab: the first press on Change, Down Add Your Team, Locker, Trophy Cabinet, nothing; Up again to Change and on to the Team tab, nothing over it; Left Back to Menu, Right Team then Game then Matchday (build 11's, at the top bar's end), nothing past it, Down from the top bar into the tab on show (${pad.team.join(' ')}; Up from the tab: ${pad.tabUp})`);
       ok(pad.tabbed[0] === 'game' && pad.tabbed[1] === 'ts-tab-game' && pad.tabbed[2] !== 'none', `${kind}: A on Game shows its tab, the ring staying on it, and Down goes into its rows (${pad.tabbed.join(' ')})`);
       ok(!pad.up.length, `${kind}: on every step (Competitions on each tier, Team and Settings on each tab) Up from the first row goes back up (Back, or the tab on show), and Down from Back or a tab to that row (${pad.up.slice(0, 6).join(', ') || 'all'})`);
       ok(!pad.down.length, `${kind}: Down from every tile lands on the row below (nothing under the last), Up on the row above (nothing over the first) (${pad.down.slice(0, 6).join(', ') || 'all'})`);
@@ -1128,13 +1135,14 @@ async function browserChecks() {
       await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
       const kind = `${w}x${h}`;
       const at = (n, key) => `P.group(${n}, P.view(${n}).ladder.findIndex(g => g.key === '${key}') - P.view(${n}).gi);`;
+      // re-pinned for build 11's Quick Match (Choose teams): its primary is Kick off while both sides are teams, setting both as shown
       const STATES = {
-        'Pick Your Team':[`D.openTeams('quick');`, 'Pick Farnham'],
-        'Pick Opponent on Australia':[`D.openTeams('quick'); D.pickTeam(X.CLUBS[0]); ${at(1, 'aus')}`, 'Pick Sydney'],
-        'Pick Opponent on the URC, Women':[`D.openTeams('quick'); D.pickTeam(X.CLUBS[7]); X.catPick('women'); ${at(1, 'cel.ire')}`, 'Pick Dublin Women'],
+        'Pick Your Team':[`D.openTeams('quick');`, 'Kick off'],
+        'Pick Opponent on Australia':[`D.openTeams('quick'); D.pickTeam(X.CLUBS[0]); ${at(1, 'aus')}`, 'Kick off'],
+        'Pick Opponent on the URC, Women':[`D.openTeams('quick'); D.pickTeam(X.CLUBS[7]); X.catPick('women'); ${at(1, 'cel.ire')}`, 'Kick off'],
         'Player 2 Team on the URC':[`D.openJoin(); D.openTeams('two'); D.pickTeam(X.NATIONS[3]); ${at(1, 'cel.ita')}`, 'Pick Treviso'],
         'My Team on a country':[`D.setTwo(false); D.openTeams('my'); ${at(0, 'nat.eng')}`, 'Done'],
-        'Pick Opponent on a nation, its traits':[`D.openTeams('quick'); D.pickTeam(X.CLUBS[0]); ${at(1, 'nat.fra')}`, 'Pick France'],
+        'Pick Opponent on a nation, its traits':[`D.openTeams('quick'); D.pickTeam(X.CLUBS[0]); ${at(1, 'nat.fra')}`, 'Kick off'],
         'Championship, a league':[`T.home.champPick('cel');`, 'Play as Dublin'],
         'Championship, Surrey, Play as Farnham':[`T.home.champPick('sur');`, 'Play as Farnham'],
         'Championship, International, Play as England':[`T.home.champPick('int');`, 'Play as England'],
@@ -1172,24 +1180,27 @@ async function browserChecks() {
       console.log(`${kind}: ${lines.length} states fit`);
       const titles = await page.evaluate(() => { const T = window.__tryline, f = () => getComputedStyle(document.querySelector('#s-teams .pk-top h2.title')).fontSize; T.debug.openTeams('quick'); const a = f(); T.career.set(null); T.career.newOpen(); T.career.clubOpen(); const b = f(); T.debug.goHome(); return [a, b]; });
       ok(titles[0] === titles[1] && parseFloat(titles[0]) <= 30, `${kind}: the club screen is the team screen, its title the same size, smaller than a screen's own title (${titles.join(', ')})`);
-      // the keyboard: the arrows on the focused side, Page Down a country, Enter sets it and moves on, Shift+Tab back
+      // the keyboard: the arrows on the focused side, Page Down a country, Shift+Tab back. Re-pinned for build 11's Quick Match: Enter on a
+      // card is a tap on it, its Change (the Filter for that side, the field focused), and Escape puts the focus on that Change, nothing set;
+      // a controller's A on a card still sets it and moves on (below)
       const keys = [];
       const focusAt = () => page.evaluate(() => { const a = document.activeElement, side = a && a.closest && a.closest('.pk-side'); return a ? (side ? side.id + ' ' + a.dataset.act : a.id || a.tagName) : null; });
       await page.evaluate(() => { const T = window.__tryline; T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); });
       await page.focus('#t-side0 .pk-pick'); await page.keyboard.press('ArrowLeft'); keys.push(await page.evaluate(() => window.__tryline.picker.view(0).team.id), await focusAt());
       await page.keyboard.press('PageDown'); keys.push(await page.evaluate(() => window.__tryline.picker.view(0).group.key));
-      await page.keyboard.press('Enter'); keys.push(await focusAt());
-      await page.keyboard.press('Shift+Tab'); keys.push(await focusAt());
-      ok(json(keys) === json(['FEL', 't-side0 pick', 'nat.sco', 't-side1 pick', 't-side1 fav']), `${kind}: the keyboard: Left on Your Team (Feltham, Surrey's last in its pyramid's order with LOCAL, from Farnham, round the end), Page Down a country (Scotland), Enter sets it onto the Opponent's card, and back from it is the Opponent's Favourite (${json(keys)})`);
+      await page.keyboard.press('Enter'); await page.waitForTimeout(450); keys.push(await page.evaluate(() => { const P = window.__tryline.picker; return P.filterState().open && !document.getElementById('m-filter').hidden ? 'Filter ' + P.filterState().s : 'shut'; }), await focusAt());
+      await page.keyboard.press('Escape'); await page.waitForTimeout(450); keys.push(await focusAt(), await page.evaluate(() => window.__tryline.picker.state().sides[0].set));
+      await page.focus('#t-side1 .pk-pick'); await page.keyboard.press('Shift+Tab'); keys.push(await focusAt());
+      ok(json(keys) === json(['FEL', 't-side0 pick', 'nat.sco', 'Filter 0', 'fl-q', 't-side0 sheet', false, 't-side1 fav']), `${kind}: the keyboard: Left on Your Team (Feltham, Surrey's last in its pyramid's order with LOCAL, from Farnham, round the end), Page Down a country (Scotland), Enter its Filter (Change), Escape back on its Change with nothing set, and back from the Opponent's card is its Favourite (${json(keys)})`);
       // a side picked, and a team made, move on as a card would; the ring the same
       const sides = await page.evaluate(() => {
         const T = window.__tryline, P = T.picker, $ = i => document.getElementById(i), out = [];
         T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); T.home.ring(null);
-        T.home.ring(document.querySelector('#t-side0 .pk-pick')); T.navPress(0); const f = T.debug.focus(); out.push($('t-title').textContent, f && f.closest('.pk-side').id);
+        T.home.ring(document.querySelector('#t-side0 .pk-pick')); T.navPress(0); const f = T.debug.focus(); out.push($('t-title').textContent, P.state().sides[0].set, P.state().on, f && f.closest('.pk-side').id);
         T.navPress(0); out.push(T.debug.focus() && T.debug.focus().id);
         T.home.ring(null); T.debug.goHome(); return out;
       });
-      ok(json(sides) === json(['Pick Opponent', 't-side1', 't-go']), `${kind}: A on Your Team sets it and the ring moves on to the Opponent, then to Kick Off (${json(sides)})`);
+      ok(json(sides) === json(['Choose teams', true, 1, 't-side1', 't-go']), `${kind}: A on Your Team sets it and the ring moves on to the Opponent, then to Kick Off (${json(sides)})`);
       const club = [];   // the career's club screen the same way: the arrows through its groups, Enter picks
       await page.evaluate(() => { const C = window.__tryline.career; C.set(null); C.newOpen(); C.clubOpen(); });
       await page.focus('#t-side0 .pk-pick'); await page.keyboard.press('ArrowDown'); club.push(await page.evaluate(() => window.__tryline.picker.view(0).group.key));

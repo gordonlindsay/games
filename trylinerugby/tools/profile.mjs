@@ -631,9 +631,12 @@ async function browserChecks() {
       await p3.goto(base + 'index.html', { waitUntil:'load' }); const bot = await p3.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, navigator.webdriver]); await ctx2.close();
       ok(withSave === 's-home' && bot[0] === 's-home' && bot[1] === true, `${kind}: with a save, or under automation (the tools), the home as ever (${withSave}, ${json(bot)})`);
       ok(!errors.length, `${kind}: no page errors (${errors.slice(0, 2).join(' | ')})`);
-      // Settings' Age Group | Gender pressed for real (sections 6b and 6c): the profile's answers drawn, none pressed with none; each tap's
-      // level on the Difficulty row at once; Leave Minis? (no grown-up check) and its Keep Minis; My Profile in step both ways; the step whole at this size on
-      // the web and in the app (Grown-Ups), reduced motion or not; the team screen without Men | Women | Minis once the profile decides it
+      // The Age Group pressed for real (sections 6b and 6c): the profile's answers drawn, none pressed with none; each tap's level on the
+      // Difficulty row at once; Leave Minis? (no grown-up check) and its Keep Minis; Settings and My Profile reading the one profile; the step
+      // whole at this size on the web and in the app (Grown-Ups), reduced motion or not; the team screen without Men | Women | Minis once the
+      // profile decides it. Re-pinned for build 11: its Settings (the matchday menus' styles) hides the Age Group row, so the taps are on My
+      // Profile's, where it is changed today (README, Profile), and Settings is measured as it now stands: three rows, no Age Group; build 11's
+      // Difficulty row names its levels Minis | Juniors | Adults | Professional | International (Kids, Easy, Normal, Hard and the new top level)
       {
         const ctx5 = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
         const p5 = await ctx5.newPage(); const err5 = []; p5.on('pageerror', e => err5.push(e.message));
@@ -642,12 +645,13 @@ async function browserChecks() {
         const SET = `window.__set = () => {
           const T = window.__tryline, $ = id => document.getElementById(id), r = el => el.getBoundingClientRect(), vis = el => !!el && !el.hidden && !el.closest('[hidden]') && r(el).width > 0;
           const on = sel => [...document.querySelectorAll(sel + ' button')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.v || b.textContent.trim()).join() || 'none';
-          const p = $('hp-settings'), home = $('s-home'), btns = [...p.querySelectorAll('button')].filter(vis);
-          return { age:on('#set-age'), gender:T.profile.get().gender || 'none', diff:on('#hp-settings [data-key="diff"]'), cat:T.debug.settings().cat, gate:!$('m-gate').hidden, minis:!$('m-minis').hidden, step:T.home.step(),
-            page:home.scrollHeight - home.clientHeight, wide:document.documentElement.scrollWidth - innerWidth, inner:p.scrollHeight - p.clientHeight, n:btns.length,
-            rows:[...p.querySelectorAll('.set')].filter(vis).filter(x => r(x).top < r(p).top - 0.5 || r(x).bottom > r(p).bottom + 0.5 || r(x).bottom > innerHeight + 0.5).map(x => x.className),
-            small:btns.filter(b => r(b).height < 43.5 || r(b).width < 43.5).map(b => b.textContent.trim()),
-            cut:[...p.querySelectorAll('.lbl, .ver, button')].filter(vis).filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()), grown:vis($('b-grown')) };
+          const p = $('hp-settings'), home = $('s-home'), btns = [...p.querySelectorAll('button')].filter(vis), pf = $('s-profile'), pfb = [...pf.querySelectorAll('button')].filter(vis);
+          return { age:on(vis(pf) ? '#pf-age' : '#set-age'), gender:T.profile.get().gender || 'none', diff:on('#hp-settings [data-key="diff"]'), cat:T.debug.settings().cat, gate:!$('m-gate').hidden, minis:!$('m-minis').hidden, step:T.home.step(),
+            screen:[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, ageRow:vis($('set-age')) || vis(p.querySelector('.set-age')),
+            page:vis(pf) ? pf.scrollHeight - pf.clientHeight : home.scrollHeight - home.clientHeight, wide:document.documentElement.scrollWidth - innerWidth, inner:vis(pf) ? 0 : p.scrollHeight - p.clientHeight, n:btns.length,
+            rows:vis(pf) ? [] : [...p.querySelectorAll('.set')].filter(vis).filter(x => r(x).top < r(p).top - 0.5 || r(x).bottom > r(p).bottom + 0.5 || r(x).bottom > innerHeight + 0.5).map(x => x.className),
+            small:(vis(pf) ? pfb : btns).filter(b => r(b).height < 43.5 || r(b).width < 43.5).map(b => b.textContent.trim()),
+            cut:[...(vis(pf) ? pf : p).querySelectorAll('.lbl, .ver, button')].filter(vis).filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()), grown:vis($('b-grown')) };
         };`;
         await p5.evaluate(SET);
         const fitBad = m => m.page > 0 || m.wide > 0 || m.inner > 0 || m.rows.length || m.small.length || m.cut.length;
@@ -655,24 +659,25 @@ async function browserChecks() {
           const T = window.__tryline, S = T.store, $ = id => document.getElementById(id), out = {}, tap = (id, v) => $(id).querySelector(`[data-v="${v}"]`).click();
           T.profile.set({ age:null, gender:null, look:null }); T.debug.goHome(); T.home.open('settings', null, 'game'); out.none = window.__set();
           for (const app of [false, true]) { S.setNative(app); S.setStarted(app); S.setBought([]); T.debug.goHome(); T.home.open('settings', null, 'game'); out[app ? 'app' : 'web'] = window.__set(); }
-          S.setNative(false); S.setStarted(false); T.debug.goHome(); T.home.open('settings', null, 'game');
-          tap('set-age', 'mini'); out.mini = window.__set();
-          tap('set-age', 'junior'); out.ask = window.__set();
+          S.setNative(false); S.setStarted(false); T.debug.goHome(); T.home.open('settings', null, 'team'); $('b-my').click();   // My Profile, from the Team tab's Change
+          tap('pf-age', 'mini'); out.mini = window.__set();
+          tap('pf-age', 'junior'); out.ask = window.__set();
           { const r = el => el.getBoundingClientRect(), g = r($('mn-go')), k = r($('mn-keep')), c = r($('m-minis').querySelector('.card'));
             out.card = { halves:Math.abs(g.width - k.width) < 1 && Math.abs(g.top - k.top) < 1 && g.left < k.left, h:Math.min(g.height, k.height), inside:c.top >= 0 && c.left >= 0 && c.bottom <= innerHeight && c.right <= innerWidth }; }
           $('mn-go').click(); out.soon = window.__set();   // the tap that opened it, read twice (CONFIRM.gap): nothing
           $('mn-keep').click(); out.cancel = window.__set();
-          tap('set-age', 'junior'); T.debug.CONFIRM.at = 0; $('mn-go').click(); out.junior = window.__set();
+          tap('pf-age', 'junior'); T.debug.CONFIRM.at = 0; $('mn-go').click(); out.junior = window.__set();
           T.profile.gender('female'); out.female = window.__set();
-          tap('set-age', 'adult'); out.adult = window.__set();
+          tap('pf-age', 'adult'); out.adult = window.__set();
           T.profile.set({ ...T.profile.get(), gender:'na' }); T.profile.apply('adult', 'na', { level:false }); out.na = window.__set();
-          $('hs-back').click(); $('b-my').click();
+          $('pf-back').click(); T.home.open('settings', null, 'game'); out.set = window.__set();   // Settings' Difficulty row reads what My Profile set
+          T.home.open('settings', null, 'team'); $('b-my').click();
           const mine = sel => [...document.querySelectorAll(sel + ' button')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.v).join() || 'none';
           out.profile = [mine('#pf-age'), T.profile.get().gender];
           T.profile.gender('female'); $('pf-back').click(); T.home.open('settings', null, 'game'); out.back = window.__set();
           // the team screen: no switch once the profile decides (Adult, Female now), the switch while it does not, 2 Players keeping it
-          const top = () => { const bar = document.querySelector('.pk-top').getBoundingClientRect(), f = $('t-find').getBoundingClientRect(), n = document.querySelector('.pk-name').getBoundingClientRect(), sc = $('s-teams');
-            return { cat:$('t-cat').hidden ? 'none' : [...$('t-cat').children].find(b => b.getAttribute('aria-pressed') === 'true').dataset.cat, played:T.debug.settings().cat, right:Math.round(bar.right - f.right), clear:n.right <= f.left, scroll:sc.scrollHeight - sc.clientHeight, wide:document.documentElement.scrollWidth - innerWidth }; };
+          const top = () => { const bar = document.querySelector('.pk-top').getBoundingClientRect(), fe = $('t-find'), f = fe.getBoundingClientRect(), n = document.querySelector('.pk-name').getBoundingClientRect(), sc = $('s-teams');
+            return { cat:$('t-cat').hidden ? 'none' : [...$('t-cat').children].find(b => b.getAttribute('aria-pressed') === 'true').dataset.cat, played:T.debug.settings().cat, find:!fe.hidden && !fe.closest('[hidden]') && f.width > 0, right:Math.round(bar.right - f.right), clear:n.right <= f.left, scroll:sc.scrollHeight - sc.clientHeight, wide:document.documentElement.scrollWidth - innerWidth }; };
           T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); out.quick = top();
           T.debug.openTeams('champ', 'int'); out.champ = top();
           T.debug.openJoin(); T.debug.openTeams('two'); out.two = top(); T.debug.setTwo(false);
@@ -681,29 +686,31 @@ async function browserChecks() {
           return out;
         });
         const st5 = k => [run[k].age, run[k].gender, run[k].diff, run[k].cat].join(' ');
-        ok(st5('none') === 'none none Normal men' && run.none.n === 21 && !run.none.grown, `${kind}: Settings with no profile: no age group or gender pressed, 21 buttons (${st5('none')})`);
-        const fits = ['none', 'web', 'app', 'mini', 'ask', 'cancel', 'junior', 'adult', 'na', 'back'].filter(k => fitBad(run[k]));
-        ok(!fits.length && run.app.grown && run.app.n === 22, `${kind}: Settings whole with its four rows, the web and the app (Grown-Ups a third of Sound's row): no page scroll, nothing scrolled inside the step, every row inside its panel and the screen, every target 44px, nothing cut (${fits.map(k => k + ' ' + json(run[k])).join('; ') || 'every state'})`);
-        ok(st5('mini') === 'mini none Kids minis' && !run.mini.gate && run.mini.step === 'settings', `${kind}: Mini: the Difficulty row on Kids at once, Minis (${st5('mini')})`);
-        ok(run.ask.minis && !run.ask.gate && st5('ask') === 'mini none Kids minis' && run.soon.minis && st5('soon') === 'mini none Kids minis' && !run.cancel.minis && !run.cancel.gate && st5('cancel') === 'mini none Kids minis' && run.cancel.step === 'settings', `${kind}: Junior from Mini: Leave Minis?, never the grown-up check, nothing moved, a double tap not reaching Change; Keep Minis: still Mini and Kids, Settings open (${st5('ask')}, ${st5('soon')}, ${st5('cancel')})`);
+        ok(st5('none') === 'none none Adults men' && run.none.n === 13 && !run.none.grown && !run.none.ageRow, `${kind}: Settings with no profile: no age group or gender, Adults (Normal) on the Difficulty row, 13 buttons, no Age Group row (build 11) (${st5('none')}, ${run.none.n})`);
+        const fits = ['none', 'web', 'app', 'set', 'back', 'mini', 'ask', 'cancel', 'junior', 'adult', 'na'].filter(k => fitBad(run[k]));
+        ok(!fits.length && run.app.grown && run.app.n === 14 && ['mini', 'ask', 'cancel', 'junior', 'adult', 'na'].every(k => run[k].screen === 's-profile'), `${kind}: Settings whole with its three rows, the web and the app (Grown-Ups beside Union), and My Profile through every answer: no page scroll, nothing scrolled inside the step, every row inside its panel and the screen, every target 44px, nothing cut (${fits.map(k => k + ' ' + json(run[k])).join('; ') || 'every state'})`);
+        ok(st5('mini') === 'mini none Minis minis' && !run.mini.gate, `${kind}: Mini: the Difficulty row on Minis (the Kids level) at once, Minis (${st5('mini')})`);
+        ok(run.ask.minis && !run.ask.gate && st5('ask') === 'mini none Minis minis' && run.soon.minis && st5('soon') === 'mini none Minis minis' && !run.cancel.minis && !run.cancel.gate && st5('cancel') === 'mini none Minis minis' && run.cancel.screen === 's-profile', `${kind}: Junior from Mini: Leave Minis?, never the grown-up check, nothing moved, a double tap not reaching Change; Keep Minis: still Mini and Minis (the Kids level), My Profile open (${st5('ask')}, ${st5('soon')}, ${st5('cancel')})`);
         ok(run.card.halves && run.card.h >= 44 && run.card.inside, `${kind}: Leave Minis?: Change then Keep Minis in equal halves, 44px or more, the card on the screen (${json(run.card)})`);
-        ok(st5('junior') === 'junior none Easy men' && st5('female') === 'junior female Easy women' && st5('adult') === 'adult female Normal women' && st5('na') === 'adult na Normal men', `${kind}: answered, Junior and Easy; Female, Women, the level kept; Adult, Normal; Not Say, Men (${['junior', 'female', 'adult', 'na'].map(st5).join('; ')})`);
-        ok(json(run.profile) === json(['adult', 'na']) && run.back.gender === 'female' && run.back.cat === 'women', `${kind}: My Profile shows what Settings set (Adult, Not Say), and Settings what My Profile set (Female, Women) (${json(run.profile)}, ${run.back.gender})`);
-        ok(run.quick.cat === 'none' && run.quick.played === 'women' && run.champ.cat === 'none' && run.quick.right === 0 && run.quick.clear && run.champ.right === 0 && !run.quick.scroll && !run.quick.wide && !run.champ.scroll, `${kind}: the team screen as an Adult and Female: no Men | Women | Minis in Quick Match or Championship, Women played, the search icon at the top bar's right end, clear of the title, no scroll (${json([run.quick, run.champ])})`);
+        ok(st5('junior') === 'junior none Juniors men' && st5('female') === 'junior female Juniors women' && st5('adult') === 'adult female Adults women' && st5('na') === 'adult na Adults men', `${kind}: answered, Junior and Juniors (Easy); Female, Women, the level kept; Adult, Adults (Normal); Not Say, Men (${['junior', 'female', 'adult', 'na'].map(st5).join('; ')})`);
+        ok(json(run.profile) === json(['adult', 'na']) && run.set.diff === 'Adults' && run.set.cat === 'men' && run.back.gender === 'female' && run.back.cat === 'women', `${kind}: Settings and My Profile read the one profile: Settings' Difficulty row on what My Profile's Adult set, My Profile drawn again with Adult and Not Say, then Female, Women (${json(run.profile)}, ${run.set.diff}, ${run.back.gender})`);
+        // build 11's Quick Match has no search icon (each card's Change opens its Filter): there no switch and no icon; Championship keeps the icon
+        ok(run.quick.cat === 'none' && run.quick.played === 'women' && !run.quick.find && run.champ.cat === 'none' && run.champ.played === 'women' && run.champ.find && run.champ.right === 0 && run.champ.clear && !run.quick.scroll && !run.quick.wide && !run.champ.scroll && !run.champ.wide, `${kind}: the team screen as an Adult and Female: no Men | Women | Minis in Quick Match or Championship, Women played; Championship's search icon at the top bar's right end, clear of the title (Quick Match has none since build 11); no scroll (${json([run.quick, run.champ])})`);
         ok(run.two.cat === 'women' && run.open.cat === 'minis' && run.open.played === 'minis', `${kind}: 2 Players keeps the switch; with no gender the switch is back and the side as it was (Minis) (${json([run.two, run.open])})`);
         await p5.emulateMedia({ reducedMotion:'reduce' });
-        const calm = await p5.evaluate(() => { const T = window.__tryline; T.profile.set({ age:'junior', gender:'male', look:null }); T.debug.goHome(); T.home.open('settings', null, 'game'); return window.__set(); });
-        ok(!fitBad(calm) && calm.age === 'junior' && calm.gender === 'male', `${kind}: reduced motion: Settings as ever, whole, its answers pressed (${json([calm.age, calm.gender, calm.inner])})`);
+        const calm = await p5.evaluate(() => { const T = window.__tryline; T.profile.set({ age:'junior', gender:'male', look:null }); T.debug.goHome(); T.home.open('settings', null, 'game'); const a = window.__set(); T.home.open('settings', null, 'team'); document.getElementById('b-my').click(); const b = window.__set(); document.getElementById('pf-back').click(); return [a, b]; });
+        ok(!fitBad(calm[0]) && !fitBad(calm[1]) && calm[1].screen === 's-profile' && calm[1].age === 'junior' && calm[1].gender === 'male', `${kind}: reduced motion: Settings as ever, whole, and My Profile with its answer pressed (${json([calm[1].age, calm[1].gender, calm[0].inner])})`);
         if (!touch) {
-          // the keyboard: Tab in order (Difficulty, Age Group, Gender, then the rest); the arrows a row at a time, Up from the first row to Back
+          // the keyboard: Tab in order (Difficulty, then the rest: build 11's Settings has no Age Group row, and no Gender since 2026-12-17); the
+          // arrows a row at a time (Difficulty, Half Length, then Sound | Match Help | Union), Up from the first row to the Game tab
           await p5.evaluate(() => { const T = window.__tryline; T.debug.goHome(); T.home.open('settings', null, 'game'); document.querySelector('#hp-settings [data-key="diff"] button').focus(); });
           const name = () => p5.evaluate(() => { const a = document.activeElement, s = a && a.closest('.seg'); return !a ? 'none' : s ? (s.dataset.key || s.id) + ':' + (a.dataset.v || a.textContent.trim()) : a.id; });
-          const tabs = [await name()]; for (let i = 0; i < 10; i++) { await p5.keyboard.press('Tab'); tabs.push(await name()); }
+          const tabs = [await name()]; for (let i = 0; i < 9; i++) { await p5.keyboard.press('Tab'); tabs.push(await name()); }
           const arrows = []; await p5.evaluate(() => document.querySelector('#hp-settings [data-key="diff"] button').focus());
           for (const k of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']) { await p5.keyboard.press(k); arrows.push(await name()); }
-          ok(json(tabs) === json(['diff:Minis', 'diff:Juniors', 'diff:Adults', 'diff:Professional', 'diff:International', 'set-age:mini', 'set-age:junior', 'set-age:adult', 'sound:On', 'sound:Off', 'hints:On', 'hints:Off']), `${kind}: Tab goes Difficulty, then Age Group, then the rest (${tabs.join(' ')})`);
-          ok(json(arrows) === json(['set-age:mini', 'sound:On', 'half:2 Min', 'sound:On', 'set-age:mini', 'diff:Minis', 'ts-tabs:Game']), `${kind}: Down from Kids to Mini, to Sound's On, to Half Length's 2 Min, and Up back the same way to the Game tab over it (1.10, where Back was) (${arrows.join(' ')})`);
-          // a controller: the ring from its first press reaches every button of Settings, and Down from Kids goes a row at a time
+          ok(json(tabs) === json(['diff:Minis', 'diff:Juniors', 'diff:Adults', 'diff:Professional', 'diff:International', 'sound:On', 'sound:Off', 'hints:On', 'hints:Off', 'b-lang']), `${kind}: Tab goes Difficulty, then the rest, Sound, Match Help, Union (${tabs.join(' ')})`);
+          ok(json(arrows) === json(['half:2 Min', 'sound:Off', 'sound:Off', 'half:2 Min', 'diff:Minis', 'ts-tabs:Game', 'ts-tabs:Game']), `${kind}: Down from Minis to Half Length's 2 Min, to Sound's Off (the nearest under 2 Min), nothing under it, and Up back the same way to the Game tab over it (1.10, where Back was), nothing over that (${arrows.join(' ')})`);
+          // a controller: the ring from its first press reaches every button of Settings, and Down from Minis goes a row at a time (build 11's three)
           const pad = await p5.evaluate(() => {
             const T = window.__tryline, $ = id => document.getElementById(id), p = $('hp-settings'); T.debug.goHome(); T.home.open('settings', null, 'game'); T.home.ring(null);
             const all = [...p.querySelectorAll('button')].filter(b => !b.hidden && !b.closest('[hidden]') && b.getBoundingClientRect().width > 0), seen = new Set(), todo = [T.navMove(0, 0, 0)];
@@ -713,7 +720,7 @@ async function browserChecks() {
             T.home.ring(null);
             return { missing:all.filter(b => !seen.has(b)).map(nm), path };
           });
-          ok(!pad.missing.length && json(pad.path) === json(['set-age:mini', 'sound:On', 'half:2 Min', 'none']), `${kind}: a controller's ring reaches every button of Settings, Age Group among it, and Down goes a row at a time (${json(pad)})`);
+          ok(!pad.missing.length && json(pad.path) === json(['half:2 Min', 'sound:Off', 'none', 'none']), `${kind}: a controller's ring reaches every button of Settings, and Down goes a row at a time, Half Length, Sound, nothing under it (${json(pad)})`);
           // Left and Right stay in their row, on the web and in the app (Grown-Ups on Sound's row), nothing past either end (the review, 2026-11-11:
           // Grown-Ups' Right went to Gender's Not Say, Match Help's On and Off to the Camera row, Kids' Left to Back)
           const lr = await p5.evaluate(() => {
@@ -723,7 +730,7 @@ async function browserChecks() {
               S.setNative(app); S.setStarted(app); S.setBought([]); T.debug.goHome(); T.home.open('settings', null, 'game');
               const all = [...p.querySelectorAll('button')].filter(b => !b.hidden && !b.closest('[hidden]') && r(b).width > 0), odd = [], ends = {};
               for (const el of all) for (const dx of [1, -1]) { T.home.ring(el); const to = T.navMove(0, dx, 0); if (to && Math.abs(r(to).bottom - r(el).bottom) > 8) odd.push(nm(el) + (dx > 0 ? ' R ' : ' L ') + nm(to)); }
-              for (const [k, sel, dx] of [['kidsL', '[data-key="diff"] button', -1], ['adultR', '#set-age [data-v="adult"]', 1], ['offR', '[data-key="sound"] button:last-child', 1], ['hintsOnL', '[data-key="hints"] button', -1], ['hintsOffR', '[data-key="hints"] button:last-child', 1], ['grownR', '#b-grown', 1], ['grownL', '#b-grown', -1]]) {
+              for (const [k, sel, dx] of [['kidsL', '[data-key="diff"] button', -1], ['intlR', '[data-key="diff"] button:last-child', 1], ['offR', '[data-key="sound"] button:last-child', 1], ['hintsOnL', '[data-key="hints"] button', -1], ['hintsOffR', '[data-key="hints"] button:last-child', 1], ['grownR', '#b-grown', 1], ['grownL', '#b-grown', -1]]) {
                 const el = p.querySelector(sel); if (!el || el.closest('[hidden]')) continue; T.home.ring(el); ends[k] = nm(T.navMove(0, dx, 0));
               }
               out[app ? 'app' : 'web'] = { odd, ends };
@@ -731,13 +738,13 @@ async function browserChecks() {
             S.setNative(false); S.setStarted(false); T.home.ring(null); T.debug.goHome(); T.home.open('settings', null, 'game');
             return out;
           });
-          ok(!lr.web.odd.length && !lr.app.odd.length && json(lr.web.ends) === json({ kidsL:'none', adultR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'b-lang' }) && json(lr.app.ends) === json({ kidsL:'none', adultR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'b-lang', grownR:'none', grownL:'b-lang' }),
+          ok(!lr.web.odd.length && !lr.app.odd.length && json(lr.web.ends) === json({ kidsL:'none', intlR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'b-lang' }) && json(lr.app.ends) === json({ kidsL:'none', intlR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'b-lang', grownR:'none', grownL:'b-lang' }),
             `${kind}: a controller's Left and Right stay in their row, Grown-Ups on Sound's, nothing past either end (${json(lr)})`);
           await p5.evaluate(() => document.querySelector('#hp-settings [data-key="hints"] button:last-child').focus()); await p5.keyboard.press('ArrowRight'); const kr = [await name()];
           await p5.keyboard.press('ArrowLeft'); kr.push(await name()); await p5.evaluate(() => document.querySelector('#hp-settings [data-key="diff"] button').focus()); await p5.keyboard.press('ArrowLeft'); kr.push(await name());
           ok(json(kr) === json(['b-lang', 'hints:Off', 'diff:Minis']), `${kind}: the arrow keys the same: Right from Match Help's Off goes to Language, Left comes back, Left from Minis stays (${kr.join(' ')})`);
           // a controller's ring is the one outline in Settings (a Mini on the Kids level, as a child with a pad has it); Leave Minis? from Age
-          // Group starts the ring on Keep Minis and puts it back on the button that asked, kept or changed
+          // Group (My Profile's since build 11) starts the ring on Keep Minis and puts it back on the button that asked, kept or changed
           const one = await p5.evaluate(() => {
             const T = window.__tryline, $ = id => document.getElementById(id), out = {};
             const nm = el => !el ? 'none' : el.closest('.seg') ? (el.closest('.seg').dataset.key || el.closest('.seg').id) + ':' + (el.dataset.v || el.textContent.trim()) : el.id;
@@ -746,7 +753,8 @@ async function browserChecks() {
             T.navMove(0, 0, 0); T.home.ring($('b-set')); T.navPress(0); T.navMove(0, 0, 1); T.navMove(0, 0, 1);
             const a = document.activeElement, f = T.debug.focus();
             out.rings = { active:nm(a), activeLine:a === f ? 'same' : line(a), ring:nm(f), ringLine:line(f) };
-            T.home.ring($('set-age').querySelector('[data-v="junior"]')); T.navPress(0); out.ask = [!$('m-minis').hidden, nm(T.debug.focus()), !$('m-gate').hidden];
+            T.home.open('settings', null, 'team'); T.home.ring($('b-my')); T.navPress(0); out.screen = [...document.querySelectorAll('.screen')].find(x => !x.hidden).id;   // build 11: the Age Group is My Profile's (Settings hides its row)
+            T.home.ring($('pf-age').querySelector('[data-v="junior"]')); T.navPress(0); out.ask = [!$('m-minis').hidden, nm(T.debug.focus()), !$('m-gate').hidden];
             T.navBack(0); out.cancel = [!$('m-minis').hidden, nm(T.debug.focus()), T.profile.get().age];
             T.navPress(0); out.again = !$('m-minis').hidden; T.navMove(0, -1, 0); out.left = nm(T.debug.focus()); T.debug.CONFIRM.at = 0; T.navPress(0);
             if (!$('m-minis').hidden) $('mn-keep').click(); out.pass = [!$('m-minis').hidden, nm(T.debug.focus()), T.profile.get().age, line(T.debug.focus())];
@@ -758,8 +766,8 @@ async function browserChecks() {
           await p5.evaluate(() => { const T = window.__tryline; T.debug.goHome(); T.home.open('settings', null, 'game'); T.debug.setDev('pad'); T.home.ring(null); T.navMove(0, 0, 0); T.navMove(0, 0, 1); });
           await p5.keyboard.press('Tab');
           const tabbed = await p5.evaluate(() => { const T = window.__tryline, a = document.activeElement, c = getComputedStyle(a); const r = { ring:T.debug.focus() ? 'on' : 'none', dev:T.debug.lastDev(), at:a.textContent.trim(), line:c.outlineStyle }; T.debug.setDev('kb'); return r; });
-          ok(json(tabbed) === json({ ring:'none', dev:'kb', at:'Easy', line:'solid' }), `${kind}: Tab after a controller in Settings: the ring gone, the keyboard's focus on Easy drawn (${json(tabbed)})`);
-          ok(json(one.ask) === json([true, 'mn-keep', false]) && json(one.cancel) === json([false, 'set-age:junior', 'mini']) && one.again && one.left === 'mn-go' && json(one.pass) === json([false, 'set-age:junior', 'junior', 'solid']), `${kind}: A on Junior asks Leave Minis?, the ring on Keep Minis, no grown-up check; B is Keep Minis, the ring back on Junior, still Mini; Left to Change and A: the ring on Junior and Junior set (${json([one.ask, one.cancel, one.left, one.pass])})`);
+          ok(json(tabbed) === json({ ring:'none', dev:'kb', at:'Juniors', line:'solid' }), `${kind}: Tab after a controller in Settings: the ring gone, the keyboard's focus on Juniors (Easy, build 11's name) drawn (${json(tabbed)})`);
+          ok(one.screen === 's-profile' && json(one.ask) === json([true, 'mn-keep', false]) && json(one.cancel) === json([false, 'pf-age:junior', 'mini']) && one.again && one.left === 'mn-go' && json(one.pass) === json([false, 'pf-age:junior', 'junior', 'solid']), `${kind}: My Profile (A on the Team tab's Change): A on Junior asks Leave Minis?, the ring on Keep Minis, no grown-up check; B is Keep Minis, the ring back on Junior, still Mini; Left to Change and A: the ring on Junior and Junior set (${json([one.screen, one.ask, one.cancel, one.left, one.pass])})`);
         }
         ok(!err5.length, `${kind}: no page errors in Settings or on the team screen (${err5.slice(0, 2).join(' | ')})`);
         await ctx5.close();
