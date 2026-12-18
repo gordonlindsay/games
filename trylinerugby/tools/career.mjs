@@ -849,11 +849,19 @@ C.setCups(false);                                    // no cups unless a section
     ok(!$('career-note').hidden && $('career-note').textContent === 'Continue · Round 1 v ' + opp && $('career-note').dataset.fix === 'Round 1 v ' + opp && /^Continue · /.test($('game-note').textContent) && /function homeNoteSet\(el, fix, plain\) \{\s*if \(fix\) \{ el\.dataset\.fix = fix; el\.textContent = 'Continue' \+ ' · ' \+ fix; \}/.test(menusSrc) && !/career-note'\)\.innerHTML|note\.innerHTML/.test(menusSrc + fs.readFileSync(new URL('../src/ui-career.js', import.meta.url), 'utf8')) && safe !== opp === /[&<>]/.test(opp), `with a championship too (on Game's note): the Career tile's note, its fixture (Continue · Round 1 v ${opp}) with no year and no club (My Team's box names it), written as text, never markup, so the club's name never reaches it unescaped`); }
   X.setChamp(null);
   // the new player screen, and his club
+  /* Build 11 (5ad43eb) draws the code-drawn man on the preview canvas while the art is not in (artPreview's figFB and paintHead), so
+     the shirt now stands in only where the canvas cannot draw. Both are checked: the code-drawn man in Farnham's kit with the look's
+     skin and hair, no shirt beside him; then, with no 2d context, the shirt with a back's first number, as before. */
+  const fills = new Set(); globalThis.__ctxSpy = (k, a) => { if (k === 'fillStyle') fills.add(a[0]); };
   C.set(null); C.newOpen();
-  const d = C.draft();
-  ok(shown() === 's-career-new' && d.club.id === 'FAR' && d.league === 'sur' && /Farnham/.test($('cn-mine').innerHTML) && />Surrey</.test($('cn-mine').innerHTML) && /<b>7<\/b>/.test($('cn-mine').innerHTML) === false && /<b>4<\/b>/.test($('cn-mine').innerHTML), 'New Player: Farnham of Surrey to start, his shirt with a back\'s first number');
+  globalThis.__ctxSpy = null;
+  const d = C.draft(), drawnIn = (club, look) => fills.has(club.kit) && fills.has(club.trim) && fills.has(T.behind.LOOK_SKIN[look.skin]) && fills.has(T.behind.LOOK_HAIR[look.hair]);
+  ok(shown() === 's-career-new' && d.club.id === 'FAR' && d.league === 'sur' && /Farnham/.test($('cn-mine').innerHTML) && />Surrey</.test($('cn-mine').innerHTML) && !$('cn-preview').hidden && drawnIn(d.club, d.look) && !/<b>\d<\/b>/.test($('cn-mine').innerHTML), 'New Player: Farnham of Surrey to start, the code-drawn man in his kit while the art is not in (build 11), no shirt beside him');
+  { const cv = $('cn-preview'), gc = cv.getContext; cv.getContext = () => null; C.catPick(0);   // Men again: a redraw of New Player that changes nothing
+    ok(cv.hidden && /<b>7<\/b>/.test($('cn-mine').innerHTML) === false && /<b>4<\/b>/.test($('cn-mine').innerHTML) && /Farnham/.test($('cn-mine').innerHTML), 'and where the canvas cannot draw, his shirt with a back\'s first number stands in');
+    cv.getContext = gc; C.catPick(0); }
   ok(/data-n="4"/.test($('cn-num').innerHTML) && !/data-n="3"/.test($('cn-num').innerHTML), 'and a back\'s numbers');
-  ok(/<span class="lbl">Your Player<\/span><div class="yours cr-yours"><span class="cr-mineline" id="cn-mine"><\/span><div class="cr-yourbtns"><button class="btn" id="cn-change">Change Club<\/button><button class="btn" id="cn-look-go">Change Look<\/button><\/div><\/div>/.test(html), 'Your Player: his shirt, the club and its league, with Change Club over Change Look');
+  ok(/<span class="lbl">Your Player<\/span><div class="yours cr-yours"><canvas id="cn-preview" width="126" height="158" aria-hidden="true" hidden><\/canvas><span class="cr-mineline" id="cn-mine"><\/span><div class="cr-yourbtns"><button class="btn" id="cn-change">Change Club<\/button><button class="btn" id="cn-look-go">Change Look<\/button><\/div><\/div>/.test(html), 'Your Player: his picture (build 11\'s canvas, the shirt where it cannot draw), the club and its league, with Change Club over Change Look');
   const left = html.slice(html.indexOf('class="cr-left"'), html.indexOf('class="cr-form"')), right = html.slice(html.indexOf('class="cr-form"'), html.indexOf('id="s-career-look"'));
   ok(['cn-mine', 'cn-look-go', 'cn-cat', 'cn-mode'].every(id => left.includes(id)) && ['cn-name', 'cn-pos', 'cn-num', 'cn-go'].every(id => right.includes(id)) && left.indexOf('cn-mine') < left.indexOf('cn-cat') && left.indexOf('cn-cat') < left.indexOf('cn-mode'), 'Your Player, Team and Play as on the left; First Name, Position, Shirt Number and Start Career on the right, so Start Career is in view');
   ok(d.cat === 'men' && /<div class="field"><span class="lbl">Team<\/span><div class="seg" id="cn-cat"><button>Men<\/button><button>Women<\/button><\/div><\/div>/.test(html), 'Team is Men | Women, two equal buttons, Men first and picked');
@@ -905,8 +913,14 @@ C.setCups(false);                                    // no cups unless a section
   ok(C.draft().cat === 'women' && C.draft().look.g === 1, 'Women picks it, and a female player with it: PR #14\'s Male | Female is this one control');
   // his look: Change Look opens Your Look, New Player's second step; a pick changes the picture, Back to New Player keeps it
   ok(json(C.draft().look) === json({ ...C.LOOK, g:1 }), 'the default look to start');
+  // build 11: the code-drawn man for a picture while the art is not in, in his club's kit with his look; the shirt only where the canvas cannot draw
+  fills.clear(); globalThis.__ctxSpy = (k, a) => { if (k === 'fillStyle') fills.add(a[0]); };
   $('cn-look-go').click();
-  ok(shown() === 's-career-look' && !$('ck-shirt').hidden && /<b>4<\/b>/.test($('ck-shirt').innerHTML) && /--kit:/.test($('ck-shirt').innerHTML), 'Change Look: Your Look, with his shirt for a picture while the art is not in');
+  globalThis.__ctxSpy = null;
+  ok(shown() === 's-career-look' && !$('ck-pic').hidden && $('ck-shirt').hidden && drawnIn(C.draft().club, C.draft().look), 'Change Look: Your Look, with the code-drawn man in his kit for a picture while the art is not in (build 11)');
+  { const cv = $('ck-pic'), gc = cv.getContext; cv.getContext = () => null; C.lookSet('b', C.draft().look.b);
+    ok(cv.hidden && !$('ck-shirt').hidden && /<b>4<\/b>/.test($('ck-shirt').innerHTML) && /--kit:/.test($('ck-shirt').innerHTML), 'and where the canvas cannot draw, his shirt for a picture');
+    cv.getContext = gc; C.lookSet('b', C.draft().look.b); }
   C.lookSet('b', 1.12); C.lookSet('skin', 5); C.lookSet('hair', 3); C.lookSet('style', 9);
   $('ck-back').click();
   ok(shown() === 's-career-new' && C.draft().club.id === 'TLS' && json(C.draft().look) === json({ g:1, skin:5, hair:3, style:9, b:1.12 }), 'Back to New Player keeps the picks and the club');
