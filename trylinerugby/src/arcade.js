@@ -32,7 +32,7 @@ const periodLen = () => M.golden ? M.halfLen*ARCADE.golden.len : M.halfLen;
 function startGolden() {
   M.half = 3; M.golden = true; M.clock = 0; M.hooter = false;
   for (const t of [0, 1]) fireOut(t);
-  sfx('horn'); st('golden');
+  st('golden');                                              // no hooter (the owner, 2026-12-19): endHalf's long whistle has just marked it
   restart('halfStart', M.firstKick);
   say(K_('Golden Try'), 'big');
 }

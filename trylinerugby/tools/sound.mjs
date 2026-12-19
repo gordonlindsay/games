@@ -57,8 +57,9 @@ const advance = (c, s) => { c.currentTime += s; };
   for (const f of manifest) for (const m of read('../src/' + f).matchAll(/\bsfx\(\s*(?:[^'",)]*\?\s*)?'([a-z]+)'(?:\s*:\s*'([a-z]+)')?/g)) { used.add(m[1]); if (m[2]) used.add(m[2]); }
   ok(used.size >= 19, `the source's sfx() keys read (${[...used].join(', ')})`);
   for (const k of used) { ok(!!S.SND[k] && !!S.NAMES[k], `sfx('${k}') has a recipe and a name`); }
-  const OLD = ['whistle', 'long', 'horn', 'kick', 'pass', 'tackle', 'roar', 'cheer', 'whoosh', 'tick', 'strike', 'post', 'groan', 'hit', 'whiff', 'trip'], NEW = ['bounce', 'catch', 'fumble', 'tap', 'kickoff'];
+  const OLD = ['whistle', 'long', 'kick', 'pass', 'tackle', 'roar', 'cheer', 'whoosh', 'tick', 'strike', 'post', 'groan', 'hit', 'whiff', 'trip'], NEW = ['bounce', 'catch', 'fumble', 'tap', 'kickoff'];
   for (const k of [...OLD, ...NEW]) ok(typeof S.SND[k] === 'function' && used.has(k), `${k} is a recipe the game plays`);
+  ok(typeof S.SND.horn === 'function' && !used.has('horn'), 'the Horn is a recipe the sound test page keeps, and nothing in the game plays it (the owner, 2026-12-19: "Stop the time up buzzer sound")');
   ok(Object.keys(S.SND).join() === Object.keys(S.NAMES).join(), 'the recipes and the names match, in order');
   ok(Object.keys(S.SND).every(k => S.SOUND.level[k] > 0), 'every sound has a level');
   const seen = []; globalThis.__sfxSpy = (k, t) => seen.push([k, t]);

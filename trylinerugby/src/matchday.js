@@ -245,7 +245,10 @@ function matchdayEvent(kind, team = 0) {
   } else if (kind === 'welcome') {
     priority = 3; // The match-start gesture is also the audio unlock on mobile.
   } else if (kind === 'break' || kind === 'intercept' || kind === 'turnover') {
-    if (d.now >= d.climax) { d.climax = d.now + 1.8; if (BED) bedSwell('cheer'); }
+    // the stands still react (the scarves), but the bed swells for the home side's moment only (2026-12-19): an away break or turnover is not
+    // cheered by the home crowd, and one at the home side's line is its groan (crowdStep, src/sound.js)
+    const side = kind === 'break' ? (M.ball.carrier ? M.ball.carrier.team : team) : team;
+    if (d.now >= d.climax) { d.climax = d.now + 1.8; if (BED && side === crowdHome(M)) bedSwell('cheer'); }
   }
   const ruling=selectedScore(d,id,team), specific=selectedPlayEvent(d,kind,team);
   if (recordedMatch()) {
