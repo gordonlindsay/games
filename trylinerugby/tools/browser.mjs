@@ -203,8 +203,12 @@ try {
     const win = (d, s) => { const n = Math.floor(rate*s); let sum = 0, b = 0; for (let i = 0; i < d.length; i++) { sum += d[i]*d[i]; if (i >= n) sum -= d[i - n]*d[i - n]; if (sum > b) b = sum; } return 10*Math.log10(Math.max(1e-12, b/n)); };
     const how = k => k === 'bed' ? (m => m.rmsDb) : (m => win(m.samples, ['roar', 'cheer', 'groan'].includes(k) ? 0.4 : 0.05));
     const out = { state:SAMPLE.state, files:Object.values(SOUND_FILES).flat().map(([f, d, m]) => { const b = SAMPLE.bufs[f]; return b ? [f, b.lead, b.buf.duration - d - 2*(m || 0)] : [f]; }), keys:{} };
-    for (const k of Object.keys(SOUND_FILES)) { const r = [0, 0], clip = [0, 0]; for (const [j, synth] of [[0, false], [1, true]]) for (let i = 0; i < 8; i++) { const m = await soundRender(k, { secs:k === 'bed' ? 8 : 4, samples:true, rate, synth }); r[j] += how(k)(m)/8; clip[j] += m.clipped; } out.keys[k] = [r[0], r[1], clip[0] + clip[1]]; }
+    for (const k of Object.keys(SOUND_FILES).filter(k => k === 'bed' || SOUND_NAMES[k])) { const r = [0, 0], clip = [0, 0]; for (const [j, synth] of [[0, false], [1, true]]) for (let i = 0; i < 8; i++) { const m = await soundRender(k, { secs:k === 'bed' ? 8 : 4, samples:true, rate, synth }); r[j] += how(k)(m)/8; clip[j] += m.clipped; } out.keys[k] = [r[0], r[1], clip[0] + clip[1]]; }
     const all = await soundRender(Object.keys(SOUND_NAMES), { secs:4, rate }); out.all = [all.peakDb, all.clipped];
+    // the recorded crowd at rest and at full cry, with no matchday director (AI v AI): the stage's gain, and the rouse taking over from the murmur
+    const cry = async e => { let db = 0, clip = 0; for (let i = 0; i < 8; i++) { const a = new OfflineAudioContext(1, rate*8, rate); sndNoiseMake(a); const bus = sndBus(a);
+      bedBuild(a, bus.input, false, { e, tense:0, t:0, sink:-1 }); const m = sndMeasure((await a.startRendering()).getChannelData(0), rate); db += m.rmsDb/8; clip += m.clipped; } return [db, clip]; };
+    out.cry = [await cry(0), await cry(1)];
     return JSON.stringify(out); })();0` });
   const rec = JSON.parse((await snd.send('Runtime.evaluate', { expression:'window.__rec', awaitPromise:true, returnByValue:true })).result.result.value);
   ok(rec.state === 'done' && rec.files.every(f => f.length === 3), `every recording fetched and decoded by the browser (${rec.files.filter(f => f.length === 3).length} of ${rec.files.length})`);
@@ -212,6 +216,9 @@ try {
   console.log('Recording v recipe through the bus, dB: ' + Object.entries(rec.keys).map(([k, v]) => k + ' ' + v[0].toFixed(1) + ' v ' + v[1].toFixed(1)).join('; '));
   for (const [k, [r, s]] of Object.entries(rec.keys)) ok(Math.abs(r - s) <= 2, `${k}: the recording as loud as its recipe, within 2 dB (${(r - s).toFixed(1)})`);
   ok(Object.values(rec.keys).every(v => v[2] === 0) && rec.all[1] === 0, `nothing clips, recordings or recipes, one at a time or all at once (all at once: ${rec.all[0].toFixed(1)} dB peak)`);
+  { const [[rest, c0], [full, c1]] = rec.cry, stage = 20*Math.log10(1.75/0.85);
+    console.log(`The recorded crowd through the bus, RMS dB: at rest ${rest.toFixed(1)}, at full cry ${full.toFixed(1)} (the stage's gain alone is ${stage.toFixed(1)} of it)`);
+    ok(full - rest > stage + 3 && full - rest < stage + 9 && !c0 && !c1, `at full cry the excited crowd over the murmur adds ${(full - rest - stage).toFixed(1)} dB to the stage's own, and nothing clips`); }
   await snd.close();
 } finally { if (context) await browser.close(); else browser.kill('SIGKILL'); server.close(); }
 console.log((failed ? `Home fit: ${passed} passed, ${failed} failed` : `Home fit: ${passed} checks passed`) + (PENDING.length ? ` · ${PENDING.length} pending for the builders: ${PENDING.join('; ')}` : ''));

@@ -625,7 +625,7 @@ function matchUpdate(dt) {
   const clockOn = M.phase === 'play' || (M.phase === 'set' && M.set.kind !== 'try' && M.set.kind !== 'score');
   if (clockOn) {
     M.clock += dt; M.dclock += dt;
-    if (!M.hooter && M.clock >= periodLen()) { M.hooter = true; if (!M.demo) { say(K_('Last Play')); sfx('horn'); } }
+    if (!M.hooter && M.clock >= periodLen()) { M.hooter = true; if (!M.demo) say(K_('Last Play')); }   // no hooter sound (the owner, 2026-12-19: "Stop the time up buzzer sound"): the banner says it
   }
   handleUser(dt);
   if (M.phase === 'cut') return;                           // a drop goal's close-up opened on this step: the world is frozen from here
