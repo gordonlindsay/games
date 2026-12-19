@@ -17,11 +17,14 @@ if (process.argv.includes('--pins')) { if (S) S.SPACE.on = false; console.log(`O
 const OFF = '11r9jho ord6up fys0ea', OTHERS = 'u3zv5i 1fup96j a2zs6s jcsg4b zraoxd iv4ma0';
 const ON = '1hdjvbj k09eu0 3t74en';   // re-pin only from a change that is meant to move Adults
 
-// 1. The setting, and SPACE off as the build before it
+// 1. The setting, and SPACE off as the build before it. These pins came before the hold set the pass's length (PASS_LEN, src/passing.js,
+// 2026-12-19), so they are taken with it off; tools/pass-length.mjs pins it on
+const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;
 ok(S.SPACE.on && JSON.stringify(S.SPACE.react) === '[0,0.3,0]', 'on, 0.3 s on Adults and nothing on the other levels');
 ok(others() === OTHERS, 'Juniors, Professional, International, a tool\'s match, Minis and Two Player play as 32a8e74 with it on');
 { const a = adults(); ok(a === ON, `Adults plays as pinned with it on (${a}, pinned ${ON})`); ok(a.split(' ').every((v, i) => v !== OFF.split(' ')[i]), 'and not as it did before'); }
 S.SPACE.on = false; ok(adults() === OFF, 'SPACE off: Adults plays as 32a8e74, draw for draw'); S.SPACE.on = true;
+if (PL) PL.on = PL0;
 
 // 2. Who has it
 const start = (o, humans = [true, false]) => { reseed(90); T.newMatch(X.NATIONS[0], X.NATIONS[3], { halfLen:90, headless:true, duels:'off', diff:1, arcade:true, humans, ...o }); };

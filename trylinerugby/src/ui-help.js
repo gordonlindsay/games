@@ -74,7 +74,7 @@ function hintOpenPick(s, t, la, lb) {                       // which open-play c
   const cands = [];
   if (la === 'Offload') cands.push('offload');
   if (lb === 'Drop Goal') cands.push('drop');
-  if (carry && c.hold >= 0.8 && pressure(c) >= 5 && passAim(c, inputOf(t).world().y).far) cands.push('long');
+  if (carry && c.hold >= 0.8 && pressure(c) >= 5 && (passLenOn() ? passPlan(c, inputOf(t).world().y, 1).skip : passAim(c, inputOf(t).world().y).far)) cands.push('long');   // PASS_LEN: a full hold would skip a man
   if (sprintOn(t) && ((carry && gapAhead(c) >= 8) || (b.state === 'held' && b.carrier.team !== t && dist(c, b.carrier) <= 12 && cleanThrough(b.carrier, t)))) cands.push('sprint');
   if (carry) {
     let front = 99, ai = 99;

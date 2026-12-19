@@ -60,6 +60,8 @@ if (process.env.SPACE) js = js.replace('// SPACE_TUNE', `{ const deep = (a, b) =
 // KNOCK='{"on":false}' turns the knock-on levers off (src/knock.js: the game plays exactly as 20cbcaf, the build before them, draw for draw:
 // the proof behind every re-pin since); KNOCK='{"base":0.6}' tries other levers. Deep-merged, as the contact levers below
 if (process.env.KNOCK) js = js.replace('// KNOCK_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(KNOCK, ${process.env.KNOCK}); }`);
+// PASS_LEN='{"on":false}' turns off the hold setting the pass's length (src/passing.js: the game plays exactly as 32643fa, the build before it, draw for draw)
+if (process.env.PASS_LEN) js = js.replace('// PASS_LEN_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(PASS_LEN, ${process.env.PASS_LEN}); }`);
 // CALLS='{"on":false}' turns the possession calls and the interception rules off (src/calls.js) and CHASE='{"on":false}' the kick chase
 // (src/chase.js): both off, the game plays exactly as b4a25d5, the build before them, draw for draw (the proof behind every re-pin since,
 // each kept at its pin as BEFORE_CALLS_CHASE or as the tool names it); the calls off alone plays as wt/chase (fc90ec0) and the chase off
@@ -84,10 +86,11 @@ if (process.env.SEED) { seedState = +process.env.SEED >>> 0; Math.random = mulbe
    pins' chain, which it alone can check: LOCAL acts as the game loads), prints its pin as its last line and exits. Every re-pin LOCAL moved
    checks its 1.6 pin (BEFORE_LOCAL) this way first. { last, fails }: that line, and any FAIL lines the child printed. Every child proves a world
    older than 1.10.1, so it runs with the ruck picker as it was then (RUCKPICK off: 8fb3bc0's, draw for draw) unless env says otherwise, and
-   every child proves a world before Tonga and Samoa, so it runs with NAT_MORE off (the fourteen nations) unless env says otherwise. */
+   every child proves a world before Tonga and Samoa, so it runs with NAT_MORE off (the fourteen nations) unless env says otherwise, and
+   every child proves a world before the hold set the pass's length, so it runs with PASS_LEN off (32643fa's passing) unless env says otherwise. */
 export async function offRun(fileUrl, env = {}) {
   const { spawnSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url');
-  const out = spawnSync(process.execPath, [fileURLToPath(fileUrl)], { env:{ ...process.env, LOCAL:'{"on":false}', RUCKPICK:'{"on":false}', NAT_MORE:'{"on":false}', LOCAL_CHILD:'1', ...env }, encoding:'utf8', maxBuffer:64*1024*1024 });
+  const out = spawnSync(process.execPath, [fileURLToPath(fileUrl)], { env:{ ...process.env, LOCAL:'{"on":false}', RUCKPICK:'{"on":false}', NAT_MORE:'{"on":false}', PASS_LEN:'{"on":false}', LOCAL_CHILD:'1', ...env }, encoding:'utf8', maxBuffer:64*1024*1024 });
   const lines = ((out.stdout || '') + (out.stderr || '')).trim().split('\n').filter(Boolean);
   return { last:(out.stdout || '').trim().split('\n').filter(Boolean).pop() || '', fails:lines.filter(l => /^FAIL|Error/.test(l)), status:out.status };
 }
@@ -161,7 +164,11 @@ export async function rerateProofs(fileUrl, before, ok, was = before) {
 }
 /* Adults' moment on the ball after a pick-up (src/space.js, 2026-12-16) came after every build the fingerprints are pinned to, so they
    are taken with it off: withoutSpace(fn) is fn, run that way. The rest of each tool runs with it on; tools/space.mjs pins it on. */
-export const withoutSpace = fn => (...a) => { const S = T.space && T.space.SPACE, on = !!(S && S.on); if (S) S.on = false; try { return fn(...a); } finally { if (S) S.on = on; } };
+/* The hold setting the pass's length (PASS_LEN, src/passing.js, 2026-12-19) came after every build the fingerprints are pinned to as well, and it
+   moves every match a pass is thrown in, AI v AI included, so they are taken with it off too: withoutPassLen(fn) is fn, run that way, and
+   withoutSpace runs with both off. The rest of each tool runs with it on; tools/pass-length.mjs pins it on, and off as 32643fa. */
+export const withoutPassLen = fn => (...a) => { const P = T.contact && T.contact.PASS_LEN, on = !!(P && P.on); if (P) P.on = false; try { return fn(...a); } finally { if (P) P.on = on; } };
+export const withoutSpace = fn => withoutPassLen((...a) => { const S = T.space && T.space.SPACE, on = !!(S && S.on); if (S) S.on = false; try { return fn(...a); } finally { if (S) S.on = on; } });
 // The old one-player fingerprints predate team tactics and adaptive cover. Restore those
 // match options after the UI starts a pinned match, before the first tick. Each new match sets its own options.
 export function historicalOpposition() {

@@ -378,7 +378,7 @@ guard(() => {
     far.x = from.x - 8; far.y = from.y + 14; far.down = 0; far.bind = null;
     opp.x = far.x + 1; opp.y = far.y + 1;
     const inp0 = S.inputOf(0); inp0.jx = 0; inp0.jy = 1;
-    S.side(0).pass = { mode:'hold', to:null, t:C.LONG.arm + 0.02 };
+    S.side(0).pass = { mode:'hold', to:null, t:C.PASS_LEN && C.PASS_LEN.on ? C.PASS_LEN.full : C.LONG.arm + 0.02 };   // a full hold reaches him since the hold set the length (PASS_LEN)
     const long = C.shownPass(from);
     ok(long.gold && long.marked && long.to === far, `a long pass to a marked man stays gold and reads marked (${long.to === far}, gold ${long.gold}, marked ${long.marked})`);
     arcs = arcsOf();
@@ -395,8 +395,9 @@ guard(() => {
   const own = M().players.filter(p => p.team === 0), opp = M().players.filter(p => p.team === 1);
   const c = own[0], asked = own[1], open = own[2];
   for (const p of M().players) Object.assign(p, { x:p.team ? 110 : 8, y:5, down:0, bind:null, vx:0, vy:0 });
-  Object.assign(c, { x:60, y:35 }); Object.assign(asked, { x:59, y:15 }); Object.assign(open, { x:59, y:55 });
-  Object.assign(opp[0], { x:59, y:16, down:0 });
+  // 16m out each side, inside every pass's 18m since the hold set the length (PASS_LEN, 2026-12-19); 20m before it
+  Object.assign(c, { x:60, y:35 }); Object.assign(asked, { x:59, y:19 }); Object.assign(open, { x:59, y:51 });
+  Object.assign(opp[0], { x:59, y:20, down:0 });
   Object.assign(M().ball, { state:'held', carrier:c, x:60, y:35, f:null });
   ok(C.pickReceiver(c, -1) === asked, 'a stick fully to -y takes the man on that side even when defenders are on him');
   ok(C.pickReceiver(c, 1) === open, 'a stick fully to +y takes the man on that side');

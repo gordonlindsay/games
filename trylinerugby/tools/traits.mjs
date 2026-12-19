@@ -48,6 +48,7 @@ function pin() {
   { let n = 0; while (!T.M.over && n < 200000) { bot(0); T.update(STEP); n++; } out.push(json([T.M.score, T.M.tries, T.M.stats, n])); }
   return out.map(fnv).join(' ');
 }
+const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   // the hold setting the pass's length (PASS_LEN, src/passing.js, 2026-12-19) came after every pin here: off for them; tools/pass-length.mjs pins it on
 { const now = pin(); ok(now === BASE, `AI v AI, the demo and a tool's match with star sides play as at 30e13e2 (seeded fingerprint ${now}, pinned ${BASE})`);
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on);   // the ruck picker (1.10.1): off, 8fb3bc0's pin; the older pins below predate it, so they are checked with it off
   if (RP) { RP.on = false; const off = pin(); ok(off === BEFORE_RUCKPICK, `and with the ruck picker as 1.10 (RUCKPICK off), as 8fb3bc0 (${off}, pinned ${BEFORE_RUCKPICK})`); }
@@ -59,6 +60,7 @@ function pin() {
     ok(chase === WITH_CHASE, `and with the kick chase on and the possession calls off, as wt/chase (fc90ec0) (${chase}, pinned ${WITH_CHASE})`); }
   if (T.knock) { T.knock.KNOCK.on = false; feats(false, false); const off = pin(); T.knock.KNOCK.on = true; feats(CL0, CS0); ok(off === BEFORE_KNOCK, `and with the knock-ons, the possession calls and the kick chase off (KNOCK, src/knock.js; CALLS, src/calls.js; CHASE, src/chase.js), as 20cbcaf: the pin before them (${off}, pinned ${BEFORE_KNOCK})`); }
   if (RP) RP.on = RP0; }
+if (PL) PL.on = PL0;
 
 // 1. the table
 {

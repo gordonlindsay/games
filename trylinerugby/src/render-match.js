@@ -48,8 +48,11 @@ function render(dt) {
     const [cx, cy] = toS(ctrls[t].x, ctrls[t].y);
     ctx.strokeStyle = ringCol(t); ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.arc(cx, cy, r*1.55, 0, 7); ctx.stroke();
+    const fill = passLenOn() && b.state === 'held' && b.carrier === ctrls[t] ? passFill(sideOf(t).pass) : 0;   // a pass held: its length fills round his ring, from the top (PASS_LEN)
+    if (fill > 0) { ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, r*2, -Math.PI/2, -Math.PI/2 + 2*Math.PI*fill); ctx.stroke(); ctx.lineCap = 'butt'; }
   }
   callFlash(dt, (p, u, col) => { const [fx, fy] = toS(...drawPos(p)); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(fx, fy, r*(1.55 + 0.9*u), 0, 7); ctx.stroke(); });   // a possession call's flash: his ring going out and fading (src/calls.js)
+  passArmsTrack();                                         // who has just thrown, for his follow-through (render-pitch.js)
   const order = M.players.slice().sort((a, c) => toS(a.x, a.y)[1] - toS(c.x, c.y)[1]);
   for (const p of order) drawPlayer(p, r);
   if (M.career && !M.cut) careerMark(r);                   // a career match: your player's ring and the star on his back, or an arrow to him
@@ -167,7 +170,7 @@ function cueOf(t) {                                        // the word the big o
     if (b.state !== 'held' || b.carrier !== c) return null;
     if (c.bind) return k && k.c === c && canOffload(k) ? K_('Offload') : k && k.c === c && maulCan(k) ? K_('Maul') : null;   // the Maul when no Offload is lit (src/maul.js)
     const p = sideOf(t).pass;
-    if (p && p.mode === 'hold' && p.t >= LONG.arm && passAim(c, inputOf(t).world().y).far) return 'Long';
+    if (p && p.mode === 'hold' && (passLenOn() ? shownPass(c).gold : p.t >= LONG.arm && passAim(c, inputOf(t).world().y).far)) return 'Long';   // PASS_LEN: once the hold reaches past the nearest man
     return kickLabel(t) === 'Drop Goal' ? K_('Drop Goal') : null;
   }
   if (switchUseful(t)) return K_('Switch');                  // the chase, when your man is behind and a teammate can still meet the ball. It outranks Tackle: the pulse is the thing to read

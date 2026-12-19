@@ -11291,6 +11291,64 @@ function pickUp(p) {
 
 /* ---------- passing and kicking ---------- */
 const LONG = { arm:0.18, auto:0.6, gate:0.12, range:32, knock:0.03 };   // hold past arm to skip a man; the ball leaves on release, or on its own at auto
+/* The hold sets the pass's length (2026-12-19). The owner, after a game: "Pass mechanics - huge long passes happening at a tap. Tap should
+   be near pass and longer hold longer pass to avoid unrealistic physics", and "Ball pass animation needs improving". A tap used to go to
+   the man with the most space within 22m, so half the bot's taps went 14m or more. Now:
+   - A tap is a pass to the nearest man on the stick's side (with the stick level, the free shoulder man's side, or else the nearest
+     man's), and only if he is within `tap` metres, plus `over`. Nobody that close: No Support, and a hold can still reach further.
+   - A hold builds the length after LONG.arm, the tap's own window: from that nearest man (or `tap`) out to `max` at `full` seconds, when it
+     throws itself. The ring sits on the man whose distance best matches the length, never one more than `over` past it, so a medium hold
+     finds the second man and a full one can reach the far man. Past the nearest man it is the skip pass: gold, with his faint ring.
+   - By age: [Minis, Juniors, Adults] (a Kids match, the Juniors level, Adults and Professional). The CPU's passes keep to the same `max`,
+     and so does every pass a side throws (bestReceiver, pickLong, the team plan's wide outlet).
+   - The ball: its pace runs from `speed`[0] of passSpeed's at `pop` metres to `speed`[1] at the Adults' max (a spin pass is thrown
+     harder, yet still takes longer), so at handling 3 a 5m pop takes about 0.39s as before and an 18m spin pass about 1.09s, before the
+     lead; a Kids match slower on its flight lever. The arc is `arc`[0] + `arc`[1] × distance metres high (0.66m over 5m, 1.6m over 18m),
+     where every pass was 0.5m; a skip pass keeps its loop over the man it skips.
+     `spin`: turns a second the ball is drawn spinning on its long axis, from the shortest to the longest (render-pitch.js, render-behind.js).
+   - Drills keep their own passing (practice), and with `on` false (PASS_LEN='{"on":false}' in the harness) the game plays exactly as
+     32643fa, draw for draw. */
+const PASS_LEN = {
+  on:true,
+  tap:[9, 9.5, 10],          // metres a tap reaches (plus over), by age: Minis, Juniors, Adults. The nearest man is nearly always closer
+  max:[12, 15, 18],          // a full hold
+  pop:5,                     // the shortest pass, where the pace and the spin start from
+  over:1.5,                  // how far past the length the chosen man may stand
+  full:0.75,                 // seconds to a full hold, when it throws itself
+  speed:[1, 1.15],
+  arc:[0.3, 0.072],
+  spin:[2.5, 6],
+};
+// PASS_LEN_TUNE
+const passLenOn = () => !!(PASS_LEN.on && M && !practice);
+const passAge = t => (M.kids ? 0 : levelOf(t) === 0 ? 1 : 2);
+const passReach = (t, k) => PASS_LEN[k][passAge(t)];
+const passMax = (t, r) => (passLenOn() ? Math.min(r, passReach(t, 'max')) : r);   // a range a side's pass may reach: the age's max when the hold sets the length
+const passTapReach = (t, r) => (passLenOn() ? Math.min(r, passReach(t, 'tap') + PASS_LEN.over + 1) : r);   // how far a tap's man may be (a called man included): a tap's reach when the hold sets the length
+const passAuto = () => (passLenOn() ? PASS_LEN.full : LONG.auto);
+const passFill = p => (!p || p.mode !== 'hold' ? 0 : passLenOn() ? clamp((p.t - LONG.arm)/(PASS_LEN.full - LONG.arm), 0, 1) : Math.min(1, p.t/LONG.auto));   // how full the hold is: the length past the tap's window, or the old fill
+function passLine(c, pref) {                               // the legal men on the pass's side within the age's max, nearest first
+  const maxR = passReach(c.team, 'max'), all = [];
+  for (const q of M.players) if (passOk(c, q, maxR)) all.push({ q, dy:q.y - c.y, dd:dist(c, q) });
+  if (!all.length) return all;
+  all.sort((a, b) => a.dd - b.dd);
+  let want = pref < -0.3 ? -1 : pref > 0.3 ? 1 : 0;
+  if (!want) { const h = shoulderMan(c, passReach(c.team, 'tap') + PASS_LEN.over), o = (h && all.find(e => e.q === h)) || all[0]; want = o.dy >= 0 ? 1 : -1; }
+  const side = all.filter(o => o.dy*want >= 0);
+  return side.length ? side : all;                         // past a small tilt the requested side wins outright; the other side only when nobody legal is on it
+}
+function passPlan(c, pref, charge) {                       // the man a pass at this charge goes to (0 is a tap), the man it skips, and the length
+  const line = passLine(c, pref), tapR = passReach(c.team, 'tap');
+  if (!line.length) return { to:null, skip:null, len:0 };
+  const d1 = line[0].dd, from = Math.min(d1, tapR), len = from + (passReach(c.team, 'max') - from)*charge;
+  let best = null, bs = 1e9;
+  for (const o of line) { if (o.dd > len + PASS_LEN.over) break; const s = Math.abs(o.dd - len); if (s < bs) { bs = s; best = o; } }
+  return { to:best ? best.q : null, skip:best && best !== line[0] ? line[0].q : null, len };
+}
+function passSpeedLen(from, to, n) {                       // the ball's pace for a pass to this man (his distance now), before the flight lever. Measured on the Adults' lengths at every age, so a child's long pass is no harder thrown than a grown-up's
+  const lo = PASS_LEN.pop, u = clamp((dist(from, to) - lo)/(PASS_LEN.max[2] - lo), 0, 1);
+  return passSpeedOld(n, false)*(PASS_LEN.speed[0] + (PASS_LEN.speed[1] - PASS_LEN.speed[0])*u);
+}
 /* The pass leads the receiver (2026-10-17). A pass used to be thrown at where the receiver stood, and while it was in the air he braked
    for it (arrive-style seek), so a completed pass lost about 5m and he took it standing still. Now the ball goes where he will be
    running on upfield, he runs onto it at pace whatever the stick says (the stick takes over at the catch), and the line keeps running
@@ -11334,11 +11392,12 @@ function capSpeed(to, d, need, far, fast, slow, pace) {      // the law fixes th
 function leadPass(from, to, o) {                            // the aim: where the ball lands if he runs onto it, before the handling error. blockSpec reads the same point, so the Block close-up shows the line the ball takes
   o = o || {};
   const d = dirOf(from.team), n = M.nat[from.team], pace = passPace(from.team);
-  let spd = passSpeed(n, o.long), tx = to.x, ty = to.y, T = 0.2;
+  const len = passLenOn(), old = len ? passSpeedLen(from, to, n) : passSpeedOld(n, o.long);   // the hold sets the length: the pace follows it (PASS_LEN)
+  let spd = len ? old/passFlight() : passSpeed(n, o.long), tx = to.x, ty = to.y, T = 0.2;
   for (let i = 0; i < 4; i++) { T = hyp(tx-from.x, ty-from.y)/spd + 0.06; tx = to.x + d*runOn(to, d, T, pace); ty = to.y + to.vy*RUNON.keep*T; }
   if ((tx-from.x)*d > -RUNON.back) {
     tx = from.x - d*RUNON.back;
-    spd = capSpeed(to, d, (tx-to.x)*d, hyp(tx-from.x, ty-from.y), passSpeedOld(n, o.long), spd, pace);
+    spd = capSpeed(to, d, (tx-to.x)*d, hyp(tx-from.x, ty-from.y), old, spd, pace);
   }
   return { x:tx, y:ty, T, spd };
 }
@@ -11367,7 +11426,7 @@ function receiverScore(q, space, distance) {
   if (q !== M.careerP || !careerLifeTeam() || space < SUPPORT.mark) return base;
   return base + (M.careerLife.spirit - 50)/50 * CAREER_LIFE.spirit.preference;
 }
-function pickReceiver(c, pref, maxR = 22) {                 // maxR: an offload reaches only CONTACT.off.range. Space first, then distance, as bestReceiver; a neutral stick takes the free shoulder man
+function pickReceiver(c, pref, maxR = passMax(c.team, 22)) {                 // maxR: an offload reaches only CONTACT.off.range. Space first, then distance, as bestReceiver; a neutral stick takes the free shoulder man
   const neutral = !(pref < -0.3 || pref > 0.3);
   if (neutral) { const h = shoulderMan(c, maxR); if (h) return h; }
   const d = dirOf(c.team), want = pref < -0.3 ? -1 : pref > 0.3 ? 1 : 0;
@@ -11389,7 +11448,7 @@ function pickLong(c, pref, skip) {                          // the next man out,
   if (!skip) return null;                                  // with nobody to skip, a hold stays a normal pass
   const all = [];
   for (const q of M.players) {
-    if (!passOk(c, q, LONG.range) || q === skip) continue;
+    if (!passOk(c, q, passMax(c.team, LONG.range)) || q === skip) continue;
     const dy = q.y - c.y, dd = dist(c, q);
     if (dd < dist(c, skip) + 0.5) continue;                // out means further than the man this pass skips
     all.push({ q, dy, dd });
@@ -11399,7 +11458,7 @@ function pickLong(c, pref, skip) {                          // the next man out,
   if (!side) {
     let neg = 0, pos = 0;
     for (const q of M.players) {
-      if (!passOk(c, q, LONG.range)) continue;
+      if (!passOk(c, q, passMax(c.team, LONG.range))) continue;
       const dy = q.y - c.y;
       if (dy < -0.4) neg++; else if (dy > 0.4) pos++;
     }
@@ -11415,8 +11474,9 @@ function pickLong(c, pref, skip) {                          // the next man out,
 }
 function passAim(c, pref) { const near = pickReceiver(c, pref); return { near, far:pickLong(c, pref, near) }; }
 function shownPass(c) {                                   // the ring and the pass read this together, so the ball goes to the man the ring is on
-  const inp = inputOf(c.team), pref = inp ? inp.world().y : 0, aim = passAim(c, pref), p = sideOf(c.team).pass;
-  const charge = p && p.mode === 'hold' ? Math.min(1, p.t/LONG.auto) : 0;
+  const inp = inputOf(c.team), pref = inp ? inp.world().y : 0, p = sideOf(c.team).pass;
+  if (passLenOn()) return shownLen(c, pref, p);
+  const aim = passAim(c, pref), charge = passFill(p);
   const out = p && p.mode === 'tap' ? { to:passOk(c, p.to, 22) ? p.to : aim.near, skip:null, gold:false, charge:0 }
     : p && p.mode === 'hold' && p.t >= LONG.arm && aim.far ? { to:aim.far, skip:aim.near, gold:true, charge }
     : { to:dayQuickTarget(c,pref,p) || aim.near, skip:null, gold:false, charge };   // a short hold still tracks the ring
@@ -11425,12 +11485,22 @@ function shownPass(c) {                                   // the ring and the pa
   if (out.free && out.free === out.to && out.marked) out.free = null;   // Marked wins on the man the ball is going to
   return out;
 }
+function shownLen(c, pref, p) {                           // shownPass when the hold sets the length (PASS_LEN): a tap keeps the man it was pressed for while he is still a tap's reach away
+  const tap = p && p.mode === 'tap', charge = passFill(p), reach = passReach(c.team, 'tap') + PASS_LEN.over;
+  const plan = tap ? null : passPlan(c, pref, charge), called = !tap && charge === 0 ? dayQuickTarget(c, pref, p) : null;
+  const out = tap ? { to:passOk(c, p.to, passTapReach(c.team, 22)) ? p.to : passPlan(c, pref, 0).to, skip:null, gold:false, charge:0 }
+    : called ? { to:called, skip:null, gold:false, charge } : { to:plan.to, skip:plan.skip, gold:!!plan.skip, charge, len:plan.len };
+  out.marked = !!(out.to && pressure(out.to) < SUPPORT.mark);
+  out.free = shoulderMan(c, reach);
+  if (out.free && out.free === out.to && out.marked) out.free = null;
+  return out;
+}
 function bestReceiver(p) {
   const d = dirOf(p.team); let best = null, bs = -1e9;
   for (const q of M.players) {
     if (q.team !== p.team || q === p || q.down > 0 || q.bind) continue;
     const dx = (q.x-p.x)*d; if (dx > 0.3) continue;
-    const dd = dist(p,q); if (dd < 2 || dd > 20) continue;
+    const dd = dist(p,q); if (dd < 2 || dd > passMax(p.team, 20)) continue;   // PASS_LEN: within the age's longest pass
     const sp = pressure(q), s = receiverScore(q, sp, dd);
     if (s > bs) { bs = s; best = { q, space:sp }; }
   }
@@ -11454,7 +11524,7 @@ function doPass(from, to, o) {
   }
   T = hyp(tx-b.x, ty-b.y)/v + 0.06;
   const dist = hyp(tx-b.x, ty-b.y);
-  const H = o.long ? Math.min(6.4, 1.5 + dist*0.11) : 0.5;   // higher with the distance, so it sails over the skipped man's defender
+  const H = o.long ? Math.min(6.4, 1.5 + dist*0.11) : passLenOn() ? PASS_LEN.arc[0] + dist*PASS_LEN.arc[1] : 0.5;   // higher with the distance, so a long pass sails over the skipped man's defender; with the hold setting the length a short one arcs with its distance too
   b.state = 'air'; b.carrier = null; b.last = from.team;
   b.f = { kind:'pass', team:from.team, x0:b.x, y0:b.y, x1:tx, y1:ty, t:0, T, H, z0:1.1, z1:1.1, rolled:new Set(o.skip || []), onside:null, target:to,
     sure:!!o.sure, boost:o.boost || null, long:!!o.long };
@@ -13997,7 +14067,7 @@ function cpuTeamSpread() {
 function cpuWideSupport(c, near) {
   let runner = null, best = -Infinity;
   for (const r of M.players) {
-    if (!passOk(c,r,18) || r.offside || r.y < 3 || r.y > 67) continue;
+    if (!passOk(c,r,passMax(c.team, 18)) || r.offside || r.y < 3 || r.y > 67) continue;   // PASS_LEN: within the age's longest pass
     const x = r.x-c.x, y = r.y-c.y, width = Math.abs(y);
     if (width < 6 || x*dirOf(c.team) > 0 || Math.abs(x)>7) continue;
     const space = pressure(r);
@@ -14571,7 +14641,7 @@ function throwUserPass(c, shown) {
 }
 function startUserPass(c) {                                // a tap (no hold) is today's pass; a finger still down starts the charge. Inside the catch gate the press is kept, not dropped.
   const S = sideOf(c.team), inp = inputOf(c.team), pref = inp.world().y;
-  const called = dayQuickTarget(c,pref), to = called || pickReceiver(c, pref);
+  const called = dayQuickTarget(c,pref), to = called || (passLenOn() ? passPlan(c, pref, 0).to : pickReceiver(c, pref));   // PASS_LEN: a tap is the nearest man on the stick's side
   if (!inp.aDown) {
     S.pass = { mode:'tap', to, t:0 };
     if (c.hold >= LONG.gate) throwUserPass(c, shownPass(c));
@@ -14594,7 +14664,7 @@ function tickUserPass(t, dt) {
     throwUserPass(c, shownPass(c));
     return;
   }
-  if (p.t >= LONG.auto && c.hold >= LONG.gate) throwUserPass(c, shownPass(c));
+  if (p.t >= passAuto() && c.hold >= LONG.gate) throwUserPass(c, shownPass(c));   // a full hold throws itself
 }
 function userKick(t, power) {
   const c = ctrlOf(t);
@@ -16833,9 +16903,9 @@ function proSpirit() {                                       // Team Spirit, 0 t
   return L && Number.isFinite(+L.spirit) ? clamp(+L.spirit/100, 0, 1) : 0.5;
 }
 const proAt = (a, s) => a[0] + (a[1] - a[0])*s;
-function proOpen(c, room, far = PRO.far) {                   // could carrier c pass to your player now, into space (room: no defender closer to him), from at most `far` away
+function proOpen(c, room, far = PRO.far) {                   // could carrier c pass to your player now, into space (room: no defender closer to him), from at most `far` away, and never past the age's longest pass (PASS_LEN, src/passing.js)
   const me = M.careerP;
-  if (!me || !c || c === me || c.team !== me.team || !onFeet(me) || !passOk(c, me, far) || dist(c, me) < PRO.near || pressure(me) < room) return false;
+  if (!me || !c || c === me || c.team !== me.team || !onFeet(me) || !passOk(c, me, passMax(c.team, far)) || dist(c, me) < PRO.near || pressure(me) < room) return false;
   const ax = me.x - c.x, ay = me.y - c.y, L2 = ax*ax + ay*ay || 1;
   for (const q of M.players) {
     if (q.team === c.team || !onFeet(q)) continue;
@@ -18154,6 +18224,7 @@ function drawPlayer(p, r) {
     ctx.strokeStyle = kit.trim; ctx.lineWidth = Math.max(2, r*0.22); ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(sx + Math.cos(a)*r*0.4, sy + Math.sin(a)*r*0.4); ctx.lineTo(sx + Math.cos(a)*l, sy + Math.sin(a)*l); ctx.stroke();
   }
+  if (ART_ARMS.p === p) passArms(p, sx, sy, r, kit);        // the follow-through after a pass (PASS_LEN)
 }
 function drawTags(dt, r) {                                 // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
   if (M.fx.length) {                                       // the Big Hit's impact ring grows from 0.3m to 1.6m over 0.22s
@@ -18238,11 +18309,42 @@ function drawCalls(dt, at) {
   }
   if (on) ctx.restore();
 }
+/* A pass in the air (PASS_LEN, src/passing.js): how far round its long axis the ball has turned, in radians, or null for any other ball.
+   A spin pass turns faster the longer it is, from PASS_LEN.spin[0] turns a second at a short pop to [1] at the Adults' longest. */
+function passRoll(b) {
+  const f = b.f;
+  if (!passLenOn() || b.state !== 'air' || !f || f.kind !== 'pass') return null;
+  const lo = PASS_LEN.pop, u = clamp((hyp(f.x1 - f.x0, f.y1 - f.y0) - lo)/(PASS_LEN.max[2] - lo), 0, 1);
+  return f.t*2*Math.PI*(PASS_LEN.spin[0] + (PASS_LEN.spin[1] - PASS_LEN.spin[0])*u);
+}
+/* The passer's follow-through on the top camera (render only): the man who has just let a pass go swings both hands through the line of
+   the pass and on past it for ART_ARMS.t seconds. The behind cameras have the art's own pass clip. */
+const ART_ARMS = { t:0.3, last:null, p:null, at:0, x1:0, y1:0 };
+function passArmsTrack() {                                 // once a frame: note who has just thrown, and where to
+  const b = M.ball, A = ART_ARMS;
+  if (b.state === 'held') { A.last = b.carrier; return; }
+  if (A.last && b.state === 'air' && b.f && b.f.kind === 'pass') { A.p = A.last; A.at = M.rt; A.x1 = b.f.x1; A.y1 = b.f.y1; }
+  A.last = null;
+}
+function passArms(p, sx, sy, r, kit) {
+  const A = ART_ARMS, u = (M.rt - A.at)/A.t;
+  if (A.p !== p || !passLenOn() || !(u >= 0 && u < 1) || p.down > 0 || p.bind) return;
+  const [tx, ty] = toS(A.x1, A.y1), [fx, fy] = svec(p.fx, p.fy), aim = Math.atan2(ty - sy, tx - sx), face = Math.atan2(fy, fx);
+  const across = Math.atan2(Math.sin(aim - face), Math.cos(aim - face)), e = 1 - (1 - u)*(1 - u);   // from his front, across his body to the target and a little past it
+  const a = aim - across*0.55 + Math.sign(across)*0.85*e, reach = r*(0.75 + 0.7*Math.sin(Math.PI*Math.min(1, u*1.3)));
+  const hx = sx + Math.cos(a)*reach, hy = sy + Math.sin(a)*reach, nx = -Math.sin(a)*r*0.5, ny = Math.cos(a)*r*0.5;
+  ctx.globalAlpha = u < 0.7 ? 1 : (1 - u)/0.3;
+  ctx.strokeStyle = kit.trim; ctx.lineWidth = Math.max(2, r*0.22); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(sx + nx, sy + ny); ctx.lineTo(hx, hy); ctx.moveTo(sx - nx, sy - ny); ctx.lineTo(hx, hy); ctx.stroke();
+  ctx.globalAlpha = 1;
+}
 function drawBall(r) {
   const b = M.ball, s = V.s;
   const [gx, gy] = toS(b.x, b.y);
   const rx = Math.max(4.4, 0.4*s);
   const scG = 1/(1 + Math.max(0, b.z)*0.16);             // the shadow shrinks as the ball climbs, so a long pass reads as a loop
+  const roll = passRoll(b);
+  if (roll != null) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ellipse(gx, gy, rx*(0.9 + 0.5*(1 - scG))*1.25, rx*(0.55 + 0.3*(1 - scG))*1.25); ctx.fill(); }   // a pass: a soft edge round the shadow, wider and fainter as the ball climbs off it
   ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.globalAlpha = 0.45 + 0.55*scG;
   ellipse(gx, gy, rx*0.9*scG, rx*0.55*scG); ctx.fill(); ctx.globalAlpha = 1;
   const lift = b.z*s*0.55, sc = 1 + Math.min(b.z, 20)*0.035;
@@ -18251,12 +18353,19 @@ function drawBall(r) {
   else { const [vx, vy] = svec(b.vx, b.vy); if (hyp(vx, vy) > 0.5) ang = Math.atan2(vy, vx); }
   const tum = b.tumble != null && b.state !== 'held' ? b.tumble : null;   // Bouncy Egg: the ball tumbles end over end, so its length comes and goes as it turns. Nothing else sets it
   if (tum != null) ang += tum*0.35;
+  if (roll != null) ang += 0.06*Math.sin(roll*0.25);       // a spiral's nose drifts a touch as it turns
   const len = tum == null ? 1 : 0.62 + 0.38*Math.abs(Math.cos(tum));
   ctx.save(); ctx.translate(gx, gy - lift); ctx.rotate(ang);
   const look = lockerBall();                               // the Locker's ball in a match you play, or null for the classic one (src/locker.js)
   ctx.fillStyle = look ? lockerBallFill(look, rx*sc) : '#f6f3ea'; ctx.strokeStyle = look ? look.line : '#3b2f22'; ctx.lineWidth = 1.2;
   ellipse(0, 0, rx*sc*len, rx*0.62*sc); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = 'rgba(59,47,34,.6)'; ctx.beginPath(); ctx.moveTo(-rx*0.45*sc, 0); ctx.lineTo(rx*0.45*sc, 0); ctx.stroke();
+  if (roll == null) { ctx.strokeStyle = 'rgba(59,47,34,.6)'; ctx.beginPath(); ctx.moveTo(-rx*0.45*sc, 0); ctx.lineTo(rx*0.45*sc, 0); ctx.stroke(); }
+  else {                                                   // the spin: the seam rolls round the ball, its laces showing while they face up
+    const off = Math.sin(roll)*rx*0.42*sc, up = Math.cos(roll), lh = rx*0.1*sc;
+    ctx.strokeStyle = `rgba(59,47,34,${(0.3 + 0.4*Math.max(0, up)).toFixed(3)})`; ctx.beginPath(); ctx.moveTo(-rx*0.45*sc, off); ctx.lineTo(rx*0.45*sc, off);
+    if (up > 0) for (const k of [-0.22, 0, 0.22]) { ctx.moveTo(k*rx*sc, off - lh); ctx.lineTo(k*rx*sc, off + lh); }
+    ctx.stroke();
+  }
   ctx.restore();
 }
 /* ---------- close-up view: a side-on broadcast camera ---------- */
@@ -21131,12 +21240,20 @@ function groundRing(cam, x, y, radius, style, width, dash) {
   ctx.strokeStyle = style; ctx.lineWidth = width; ctx.setLineDash(dash || []);
   ellipse(q.sx, q.sy, rx, rx*bvFlat(cam, q.z)); ctx.stroke(); ctx.setLineDash([]);
 }
+function groundMeter(cam, x, y, radius, style, fill) {     // a pass held: its length filling round the man on the grass, from the far side, as Top's ring does (PASS_LEN, src/passing.js)
+  const q = pr(cam, x, y, 0);
+  if (!q) return;
+  const rx = Math.max(6, radius*bvShirtK(cam, q.k)), a = -Math.PI/2;
+  ctx.strokeStyle = style; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
+  ctx.ellipse(q.sx, q.sy, rx, rx*bvFlat(cam, q.z), 0, a, a + 2*Math.PI*fill); ctx.stroke(); ctx.lineCap = 'butt';
+}
 /* The ball's own marks. None of them is a ring: a solid ring is who you control, a dashed one a pass, a Switch or where a kick comes down. */
 const BV_LOOSE = { rx:8.5, air:7, k:0.34, patch:'rgba(246,243,234,.3)' };                 // a ball not in anyone's hands: its half-length never under these px, and this share of a metre on the screen. It reads about 3m away on a phone
-function ballLaces(x, y, rx, ang) {                         // the laces that make a big ball a ball, the same on the grass, in the air, on the edge tag and in the marker
+function ballLaces(x, y, rx, ang, roll) {                   // the laces that make a big ball a ball, the same on the grass, in the air, on the edge tag and in the marker. roll: a pass's spin (passRoll), the laces rolling round with it
   const l = rx*0.42, h = rx*0.2;
   const lk = lockerBall();                                   // the Locker's ball laced in its own line colour (src/locker.js)
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  if (roll != null) { ctx.translate(0, Math.sin(roll)*rx*0.3); if (Math.cos(roll) < 0) ctx.globalAlpha = 0.35; }   // round the far side, they show faintly through
   ctx.strokeStyle = lk ? lk.line : BV_CARRY.lace; ctx.lineWidth = Math.max(1.1, rx*0.13); ctx.lineCap = 'round'; ctx.beginPath();
   ctx.moveTo(-l, 0); ctx.lineTo(l, 0);
   for (const f of [-0.55, 0, 0.55]) { ctx.moveTo(f*l, -h); ctx.lineTo(f*l, h); }
@@ -21184,7 +21301,7 @@ function bvBall(cam) {                                      // a ball not in any
   if (b.state === 'dead' && !b.egg) { cutBall(q.sx, q.sy, q.k*1.1, ang); return; }   // waiting at a kick-off or a ruck, among the men: its old size, so it never sits on a man like a plate. No one needs to chase it. A knock-on hopping before its whistle is drawn as a loose ball
   const rx = Math.max(b.state === 'air' ? BV_LOOSE.air : BV_LOOSE.rx, BV_LOOSE.k*q.k);
   cutBall(q.sx, q.sy, rx/0.17, ang);                         // cutBall's half-length is 0.17 of its scale
-  ballLaces(q.sx, q.sy, rx, ang);
+  ballLaces(q.sx, q.sy, rx, ang, passRoll(b));
 }
 const bvHudHides = (x, y, ins) => (y < BV_STACK_HUD && Math.abs(x - V.W/2) < 96) || (y < 54 && x > V.W - 70 - (ins ? ins.r : 0));   // the page draws over the canvas: a ball behind the scorebug, the clock, the sign or pause is not seen
 function bvChevron(cam, q, col, badge) {                    // an off-frame pass or Switch target: a chevron on the edge, in the ring's colour. With a badge, the ball or your player: a tag that says which
@@ -21353,6 +21470,7 @@ function renderBehind(dt) {
   BV.edges.length = 0;
   if (plain && M.phase === 'play' && b.state === 'loose') bvLooseMark(cam, b);
   for (const t of [0, 1]) if (ctrls[t]) groundRing(cam, ctrls[t].x, ctrls[t].y, BV_RING*1.55, ringCol(t), 2.5);
+  for (const t of [0, 1]) if (ctrls[t] && !drill && passLenOn() && b.state === 'held' && b.carrier === ctrls[t]) { const f = passFill(sideOf(t).pass); if (f > 0) groundMeter(cam, ctrls[t].x, ctrls[t].y, BV_RING*2, ringCol(t), f); }
   if (!drill) callFlash(dt, (p, u, col) => { const [wx, wy] = drawPos(p); groundRing(cam, wx, wy, BV_RING*(1.55 + 0.9*u), col, 3); });   // a possession call's flash on his ring (src/calls.js)
   if (plain && M.career && M.careerPro) bvProCall(cam);      // on the grass with the ring, under the men
   bvPrepareMen(cam, dt);
@@ -21940,8 +22058,11 @@ function render(dt) {
     const [cx, cy] = toS(ctrls[t].x, ctrls[t].y);
     ctx.strokeStyle = ringCol(t); ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.arc(cx, cy, r*1.55, 0, 7); ctx.stroke();
+    const fill = passLenOn() && b.state === 'held' && b.carrier === ctrls[t] ? passFill(sideOf(t).pass) : 0;   // a pass held: its length fills round his ring, from the top (PASS_LEN)
+    if (fill > 0) { ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, r*2, -Math.PI/2, -Math.PI/2 + 2*Math.PI*fill); ctx.stroke(); ctx.lineCap = 'butt'; }
   }
   callFlash(dt, (p, u, col) => { const [fx, fy] = toS(...drawPos(p)); ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(fx, fy, r*(1.55 + 0.9*u), 0, 7); ctx.stroke(); });   // a possession call's flash: his ring going out and fading (src/calls.js)
+  passArmsTrack();                                         // who has just thrown, for his follow-through (render-pitch.js)
   const order = M.players.slice().sort((a, c) => toS(a.x, a.y)[1] - toS(c.x, c.y)[1]);
   for (const p of order) drawPlayer(p, r);
   if (M.career && !M.cut) careerMark(r);                   // a career match: your player's ring and the star on his back, or an arrow to him
@@ -22059,7 +22180,7 @@ function cueOf(t) {                                        // the word the big o
     if (b.state !== 'held' || b.carrier !== c) return null;
     if (c.bind) return k && k.c === c && canOffload(k) ? K_('Offload') : k && k.c === c && maulCan(k) ? K_('Maul') : null;   // the Maul when no Offload is lit (src/maul.js)
     const p = sideOf(t).pass;
-    if (p && p.mode === 'hold' && p.t >= LONG.arm && passAim(c, inputOf(t).world().y).far) return 'Long';
+    if (p && p.mode === 'hold' && (passLenOn() ? shownPass(c).gold : p.t >= LONG.arm && passAim(c, inputOf(t).world().y).far)) return 'Long';   // PASS_LEN: once the hold reaches past the nearest man
     return kickLabel(t) === 'Drop Goal' ? K_('Drop Goal') : null;
   }
   if (switchUseful(t)) return K_('Switch');                  // the chase, when your man is behind and a teammate can still meet the ball. It outranks Tackle: the pulse is the thing to read
@@ -23575,7 +23696,7 @@ function dayReceiver() {
   if (!c || c.team !== 0 || !isHuman(0) || ctrlOf(0) !== c || c.bind || c.down > 0 ||
       c.hold < 0.12 || sideOf(0).pass || sideOf(0).charging || oppLine(0) - c.x < 5) return null;
   const shown = shownPass(c), q = shown.to;
-  if (!q || shown.marked || shown.gold || !passOk(c, q, 19) ||
+  if (!q || shown.marked || shown.gold || !passOk(c, q, passTapReach(c.team, 19)) ||
       Math.abs(q.y - c.y) < 4 || q.y < DAY_TUNE.pitchEdge || q.y > 70 - DAY_TUNE.pitchEdge ||
       q.x > c.x || q.x < c.x - 8) return null;
   const dx = q.x - c.x, dy = q.y - c.y, len2 = dx*dx + dy*dy;
@@ -23604,7 +23725,7 @@ function dayQuickTarget(c, pref, press) {
   if (!cue || cue.c !== c || (press && press.t >= LONG.arm) || pref*cue.side < -0.3 ||
       d.now >= cue.until + (press ? LONG.arm : 0)) return null;
   const q = cue.q;
-  if (!passOk(c,q,19) || pressure(q) < SUPPORT.mark || (q.y-c.y)*cue.side < 1.5) return null;
+  if (!passOk(c,q,passTapReach(c.team, 19)) || pressure(q) < SUPPORT.mark || (q.y-c.y)*cue.side < 1.5) return null;
   const x = q.x-c.x, y = q.y-c.y, d2 = x*x+y*y;
   for (const p of M.players) {
     if (p.team === c.team || p.down > 0 || p.bind) continue;
@@ -25443,8 +25564,8 @@ function updateHud() {
   const b = M.ball;
   let passCharge = 0, passLong = false;
   if (P0 && P0.mode === 'hold' && play && ctrl && b.state === 'held' && b.carrier === ctrl && !ctrl.bind) {
-    passCharge = Math.min(1, P0.t / LONG.auto);
-    passLong = P0.t >= LONG.arm && !!passAim(ctrl, inputOf(ht).world().y).far;
+    passCharge = passFill(P0);                                // the length while the hold sets it (PASS_LEN), or the old fill
+    passLong = passLenOn() ? !!shownPass(ctrl).gold : P0.t >= LONG.arm && !!passAim(ctrl, inputOf(ht).world().y).far;
   }
   let la, lb, cueA, cueB, aAct, bAct;
   const gs = goal ? M.cut.g.stage : '';
@@ -25562,7 +25683,7 @@ function hintOpenPick(s, t, la, lb) {                       // which open-play c
   const cands = [];
   if (la === 'Offload') cands.push('offload');
   if (lb === 'Drop Goal') cands.push('drop');
-  if (carry && c.hold >= 0.8 && pressure(c) >= 5 && passAim(c, inputOf(t).world().y).far) cands.push('long');
+  if (carry && c.hold >= 0.8 && pressure(c) >= 5 && (passLenOn() ? passPlan(c, inputOf(t).world().y, 1).skip : passAim(c, inputOf(t).world().y).far)) cands.push('long');   // PASS_LEN: a full hold would skip a man
   if (sprintOn(t) && ((carry && gapAhead(c) >= 8) || (b.state === 'held' && b.carrier.team !== t && dist(c, b.carrier) <= 12 && cleanThrough(b.carrier, t)))) cands.push('sprint');
   if (carry) {
     let front = 99, ai = 99;
@@ -34743,7 +34864,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     DUEL_SLOW, TDUEL, cutRate, CUT_IN, hintFor, hintShown:() => hintShown, hintOpen:() => HO, hintsOn, setHints, syncHints, hintDev, chipHtml, keycapsFor, renderHintSwitches, tutCards, tutHtml, tutStart, tutAdvance, tutPlay, tut:() => (M ? M.tut : null), tutSeen, tutMark, tutReset, tutMoment, tutSeatOf, TUT_IDS, OPEN_HINTS, placeStick, platesFloor, safeInsets, stickRest, tagBox, nearestAct, releaseTouch, phoneUpright, coachTick, coachClear, coachLast:() => coachLast, COACH_IDS, COACH_LINE },
   contact:{ matchMild, CONTACT, RUCK, RUCKPICK, startSet, playFrom, SPRINT, commitTackle, resolveContact, contactStep, releaseBind, joinTackle, tackle, resolveRuck, tackleChecks, userTackle, canDive, canOffload, offload, looseInContact, collide, moveAll, wrongFoot, tackleChance,
     maxSpeed, sprintLevel, sprintable, sprintPress, sprintPick, sprintOn, sprintTick, bestChaser, cpuSprintWant, cleanThrough, ahead, gapAhead, offloadTarget, switchTarget, switchUseful, switchPlayer, computeTargets, commitPoint, COVER, drawPos, tag, isHuman, ctrlOf, levelOf, ruckBox, ruckSpot, ruckSet, ruckPlace, ruckJob,
-    LONG, pickReceiver, pickLong, passAim, shownPass, passOrBlock, doPass, blockSpec, RUNON, PASS_FLIGHT, SUPPORT, openShoulder, shoulderPoint, holdShoulder, runOn, leadPass, runOnTarget, passPace, passSpeed, handleUser, userStep,
+    LONG, PASS_LEN, passLenOn, passReach, passLine, passPlan, passFill, passMax, passSpeedLen, passRoll, ART_ARMS, pickReceiver, pickLong, passAim, shownPass, passOrBlock, doPass, blockSpec, RUNON, PASS_FLIGHT, SUPPORT, openShoulder, shoulderPoint, holdShoulder, runOn, leadPass, runOnTarget, passPace, passSpeed, handleUser, userStep,
     MOVES, gestureStep, sideStep, dummyPass, pressure },
   kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
     dropZone, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },

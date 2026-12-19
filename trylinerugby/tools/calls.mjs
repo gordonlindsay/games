@@ -155,6 +155,7 @@ const R_SHIPS = 'yoquoh 15n0mih 1hbwelt v7bskh dmup9i 1nsmfuk 88xvp5 8c4sy0 w17z
 const R_SHIPS_RUCK = 'yoquoh 15n0mih jthuar d4njkj 1vdq9ix rd4nwj b1blkb 1lc4dm9 1p9gco4';   // 8fb3bc0 (1.10)
 begin('0 CALLS off is b4a25d5');
 const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = false;   // Adults' moment on the ball (src/space.js, 2026-12-16) came after every build pinned here, so this section runs with it off; tools/space.mjs pins it on
+const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   // the hold setting the pass's length (PASS_LEN, src/passing.js, 2026-12-19) came after them too: off for this section; tools/pass-length.mjs pins it on
 {
   if (CS) CS.on = false;                                  // the calls' own proof with the kick chase off: b4a25d5 with both off, wt/calls' pins with the calls alone
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on); if (RP) RP.on = false;   // the ruck picker (1.10.1): off for every build before it, as in the children (offRun)
@@ -171,6 +172,7 @@ const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = fals
   ok(ships === sh, `and with the kick chase too, as the game ships at 1.6 (${ships}, pinned ${sh})`);
 }
 if (SP) SP.on = SP0;
+if (PL) PL.on = PL0;
 done();
 
 begin('1 the table');
@@ -344,7 +346,7 @@ begin('3 On Fire after its moment');
   // stands its 1.3s with nothing clearing it (it used to show 0.22s before the conversion's close-up wiped it)
   const tryFire = on => {   // off is b4a25d5's world, before the ruck picker (1.10.1) too, as in the children (offRun): a later try of the bot's own, 87s on, lights a second On Fire with it on
     const RPf = T.contact.RUCKPICK, RPf0 = !!(RPf && RPf.on);
-    if (!on) { setC({ on:false }); if (RPf) RPf.on = false; if (SP) SP.on = false; }   // and before Adults' moment on the ball (src/space.js)
+    if (!on) { setC({ on:false }); if (RPf) RPf.on = false; if (SP) SP.on = false; if (PL) PL.on = false; }   // and before Adults' moment on the ball (src/space.js) and the hold setting the pass's length (PASS_LEN)
     settings.tut = D.TUT_IDS.slice(); settings.tips = D.COACH_IDS.slice();
     const m = scene({ arcade:true }); m.fire[0].heat = T.arcade.ARCADE.fire.need - 2;
     const el = document.getElementById('banner'); let html = '', blank = 0;
@@ -361,7 +363,7 @@ begin('3 On Fire after its moment');
       r.cleared = r.cleared || blank - r.shown.blank !== said.length - r.shown.said;   // say() blanks the banner before writing it: any other blank is clearBanner
       r.after = said.slice(r.shown.said); r.roar = roars();
     }
-    delete el.innerHTML; if (!on) { resetC(); if (RPf) RPf.on = RPf0; if (SP) SP.on = SP0; }
+    delete el.innerHTML; if (!on) { resetC(); if (RPf) RPf.on = RPf0; if (SP) SP.on = SP0; if (PL) PL.on = PL0; }
     return r;
   };
   let F = tryFire(true);

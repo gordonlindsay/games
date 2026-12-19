@@ -340,7 +340,7 @@ function throwUserPass(c, shown) {
 }
 function startUserPass(c) {                                // a tap (no hold) is today's pass; a finger still down starts the charge. Inside the catch gate the press is kept, not dropped.
   const S = sideOf(c.team), inp = inputOf(c.team), pref = inp.world().y;
-  const called = dayQuickTarget(c,pref), to = called || pickReceiver(c, pref);
+  const called = dayQuickTarget(c,pref), to = called || (passLenOn() ? passPlan(c, pref, 0).to : pickReceiver(c, pref));   // PASS_LEN: a tap is the nearest man on the stick's side
   if (!inp.aDown) {
     S.pass = { mode:'tap', to, t:0 };
     if (c.hold >= LONG.gate) throwUserPass(c, shownPass(c));
@@ -363,7 +363,7 @@ function tickUserPass(t, dt) {
     throwUserPass(c, shownPass(c));
     return;
   }
-  if (p.t >= LONG.auto && c.hold >= LONG.gate) throwUserPass(c, shownPass(c));
+  if (p.t >= passAuto() && c.hold >= LONG.gate) throwUserPass(c, shownPass(c));   // a full hold throws itself
 }
 function userKick(t, power) {
   const c = ctrlOf(t);
