@@ -111,6 +111,27 @@ assert.equal(audio.bad.length,0);
   d.talking='replay';d.tryCall=null;assert.ok(Math.abs(B.mood(m,d)-open*0.5)<1e-9,'a replay\'s voice too');d.talking='';
   D.exitMatch();A.off();
 }
+// The stands' ceiling (the review of 2026-12-19): an international ground, late in a one-score game, a home attack on the line. The mood rises past 1 at a
+// fraction of the rate, so the crowd at full cry stays 6 dB or more under the try's roar (tools/browser.mjs measures it through the bus); under 1 nothing changes.
+// Against a915b06's src/grounds.js the mood here was 2.1
+{
+  Object.assign(S,{sound:true,commentary:true,presentation:false,fieldCalls:false});
+  assert.ok(D.startMatch(...nations,false));
+  const m=T.M,d=B.state(),c=A.ctx();d.weather='day';
+  const home=m.players.find(p=>!p.team);
+  for(const p of m.players)Object.assign(p,{x:60,y:p.team?65:5,vx:0,vy:0,down:0,bind:null});
+  m.phase='play';m.cut=null;m.set=null;m.half=2;m.clock=m.halfLen-20;m.score=[3,5];
+  Object.assign(home,{x:109,y:35,vx:6});Object.assign(m.ball,{state:'held',carrier:home,x:109,y:35,last:0,f:null});
+  for(let i=0;i<30;i++){for(let k=0;k<2;k++){c.currentTime+=.1;A.frame();}B.tick(.2);}
+  const g=B.venue(),top=d.mood,raw=g.base+0.085+A.crowd.excitement()*g.edge+g.late;
+  assert.ok(g.id==='international'&&A.crowd.excitement()>0.95&&!d.talking,`full cry at an international ground, nobody talking (${A.crowd.excitement().toFixed(2)}, ${d.talking||'-'})`);
+  assert.ok(raw>2&&top<1.5&&Math.abs(top-(1+(raw-1)*0.4))<0.01,`past 1 the stands rise at 0.4 of the rate: ${raw.toFixed(2)} becomes ${top.toFixed(2)}`);
+  m.score=[0,0];m.half=1;m.clock=0;m.ball.x=56;home.x=56;home.vx=0;
+  for(let i=0;i<30;i++){for(let k=0;k<2;k++){c.currentTime+=.1;A.frame();}B.tick(.2);}
+  const open=g.base+0.085+A.crowd.excitement()*g.edge;
+  assert.ok(open<1.15&&Math.abs(d.mood-(1+(open-1)*0.4))<0.01&&open-d.mood<0.07,`and 54m out, nearly at rest, it is ${d.mood.toFixed(3)}, ${open.toFixed(3)} before`);
+  D.exitMatch();A.off();
+}
 Object.assign(S,{sound:false,presentation:true,fieldCalls:true});
 for(const [diff,international,on] of [[0,false,false],[2,true,false],[1,false,true],[2,false,true]]) {
   Object.assign(S,{diff,international});
@@ -135,4 +156,4 @@ for(const code of ['ShiftLeft','ShiftRight','Tab','Space','Enter']){
   assert.ok(!el('m-pause').hidden&&!blocked,'native key '+code);
 }
 D.resume();D.exitMatch();
-console.log('Three grounds passed. Fixture selection, both directions, possession, the 22, score, hush, voice ducking, echoes, pause, resume and teardown; the ground held up after a home try and the try\'s call ducking it to three quarters. Simulated audio.');
+console.log('Three grounds passed. Fixture selection, both directions, possession, the 22, score, hush, voice ducking, echoes, pause, resume and teardown; the ground held up after a home try and the try\'s call ducking it to three quarters; the stands\' ceiling past 1. Simulated audio.');

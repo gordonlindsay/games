@@ -74,8 +74,15 @@ function dayGroundMood(m,d) {
   // a headphone user can still place the louder, much narrower pass call.
   d.crowdSide=(d.owner===0 ? -1 : d.owner===1 ? 1 : 0)*g.width;
   d.crowdEnergy=clamp((level-g.base)*0.9,0,1);
-  return clamp(level*dayGroundDuck(d),0.12,2.5);
+  return clamp(dayCeiling(level)*dayGroundDuck(d),0.12,2.5);
 }
+// The stands' ceiling (the review of 2026-12-19): past knee the mood rises at ratio of the rate. The roar is a recording at one level and a try is scored at
+// full cry, so the crowd at its loudest has to stay clear of it. At an international ground, late in a one-score game, a home attack on the line put the mood
+// at 2.1 and the roar only 5.6 dB over the crowd; now 1.44 and 8.9 dB (tools/browser.mjs: every ground 6 or more). Under the knee nothing changes: every
+// ground at rest, and a club ground nearly all the way. An international or county ground in open play is up to about 1.2 dB quieter, inside the 10m
+// 1.7 to 2.6 dB, and at full cry late in a one-score game 3.3
+const DAY_CEILING = { knee:1, ratio:0.4 };
+const dayCeiling = x => x <= DAY_CEILING.knee ? x : DAY_CEILING.knee + (x - DAY_CEILING.knee)*DAY_CEILING.ratio;
 // The booth's voice over the ground: half, and three quarters for the try's own call (2026-12-19), so the crowd's swell under the roar is still heard.
 // The try's call is the one daySpeak started for a try (matchdayEvent), and only while that call is on air: d.tryCall is its token
 const DAY_DUCK = { voice:0.5, try:0.75 };

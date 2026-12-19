@@ -30,9 +30,16 @@ const SOUND = {
   rank:{ whistle:3, long:3, horn:3, roar:2, cheer:2, groan:2, strike:2, post:2, hit:2, kick:2, kickoff:2, tackle:2 },
   // a recording each time: how far its speed may move either way (pitch with it). Unlisted: 0.04
   vary:{ pass:0.07, whoosh:0.07, whiff:0.07, bounce:0.05, roar:0.02, cheer:0.02, groan:0.02, post:0.015 },
-  swell:{ roar:[1.4, 1.4, 2.4], cheer:[1.6, 0.7, 1.6] },     // the crowd bed under a roar or a cheer: rises to this, holds so many seconds, settles over so many
-  // (the roar's 2.2 until 2026-12-19: over a bed 10 dB louder it brought the crowd's own loops level with the roar, the wash the owner heard as "a white noise
-  // cheer". At 1.4 the roar leads the swelled crowd by about 4 dB with no director, as build 13's did by 3, and the crowd under it is still louder than it was)
+  // the crowd bed under a roar or a cheer: [up, hold, back, full]. It goes to up from a crowd at rest and to full from a crowd at full cry (the excitement at 1),
+  // in between by the excitement (bedSwellTo), over a quarter of a second; holds so many seconds; settles back to 1 over so many.
+  // The roar's up was 2.2 until 2026-12-19: over a bed 10 dB louder it brought the crowd's own loops level with the roar, the wash the owner heard as "a white
+  // noise cheer". Then 1.4 from any crowd, until the review of 2026-12-19 measured the try with the matchday director: a try is scored at full cry, and a crowd
+  // at full cry lifted 1.4 more left the roar under 6 dB clear of it. Hence full. The swell is the crowd's rise to meet the roar or the cheer, and a crowd
+  // already at full cry has no rise left: its loops give way instead, a sidechain's dip, while the recording (the same crowd erupting) carries the moment.
+  // Under a roar it dips to 0.8; under a cheer to 0.5, since a cheer is quieter than the crowd at full cry it may play over (a line break 5m out was 2.8 dB
+  // under it with no director). From rest it still rises, as at a drop goal from range or the booth's welcome at an international ground. The cheer's up is
+  // 1.35 (1.6 until the review): a conversion's cheer with no director stood only 3.3 dB over the crowd rising under it. tools/browser.mjs measures them all
+  swell:{ roar:[1.4, 1.4, 2.4, 0.8], cheer:[1.35, 0.7, 1.6, 0.5] },
   // The crowd's excitement, 0 to 1, read from the play every frame (crowdTarget, crowdStep): the owner, 2026-12-19, "Home crowd growing louder when running towards tryline".
   // far, near, line: metres from the line the carrier attacks. Nothing beyond far, build[0] by near (the 22), build[1] by line (the 5m), 1 on the line itself.
   // pace: forward speed in m/s that adds all of pace[1]; clear: a run with nobody standing in front of him (a line break). Both count more the nearer the line.
@@ -490,12 +497,13 @@ function bedSync(want, synth) {                              // called every fra
   if (!BED) { BED = bedBuild(AC, BUS.input, synth, CROWD_MOOD); VOICES.push(BED); }
   else if (BED.sample && !BED.rouse && sndHas('rouse')) bedRouse(BED);   // the excited crowd's file came in after the murmur's: in at 0, and glided up
 }
-function bedSwell(k) {                                       // a roar or a cheer: the crowd under it rises with it and settles
+function bedSwell(k) {                                       // a roar or a cheer: the crowd under it rises with it (or, at full cry, gives way to it) and settles
   if (!BED || !BED.swell) return;
-  const g = BED.swell.gain, now = BED.a.currentTime, [up, hold, back] = SOUND.swell[k];
-  g.cancelScheduledValues(now); g.setValueAtTime(Math.max(1, Math.min(up, g.value || 1)), now);
-  g.linearRampToValueAtTime(up, now + 0.25); g.setTargetAtTime(1, now + 0.25 + hold, back/3);
+  const g = BED.swell.gain, now = BED.a.currentTime, [, hold, back] = SOUND.swell[k], to = bedSwellTo(k, CROWD_MOOD.e);
+  g.cancelScheduledValues(now); g.setValueAtTime(Math.max(Math.min(1, to), Math.min(Math.max(1, to), g.value || 1)), now);   // from where it is, between 1 and where it goes
+  g.linearRampToValueAtTime(to, now + 0.25); g.setTargetAtTime(1, now + 0.25 + hold, back/3);
 }
+const bedSwellTo = (k, e) => { const [up, , , full] = SOUND.swell[k]; return up + (full - up)*Math.max(0, Math.min(1, e)); };   // up at rest, full at full cry
 
 /* ---------- the crowd's excitement ----------
    A level from 0 to 1 read off the play: the side with the ball, how near its carrier is to the line he attacks (rising gently from 50m, sharply inside the 22
