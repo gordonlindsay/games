@@ -389,7 +389,7 @@ function profileKeys(e) {
   const d = { ArrowUp:[0, -1], ArrowDown:[0, 1], ArrowLeft:[-1, 0], ArrowRight:[1, 0] }[e.key];
   if (!d) return;
   const cands = navCands(layer), at = document.activeElement;
-  let to = cands.includes(at) ? profileNav(cands, at, d[0], d[1]) : (DEFAULT_FOCUS[layer.id] && DEFAULT_FOCUS[layer.id]()) || cands[0];
+  let to = cands.includes(at) ? (navTabStep(at, d[0], d[1]) || profileNav(cands, at, d[0], d[1])) : (DEFAULT_FOCUS[layer.id] && DEFAULT_FOCUS[layer.id]()) || cands[0];   // along Your Look's tabs first (src/input-devices.js)
   if (e.preventDefault) e.preventDefault();
   if (to && typeof to.focus === 'function') { to.focus(); if (focusEl) setFocus(to); }
 }

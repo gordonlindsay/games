@@ -338,16 +338,15 @@
     <div class="head ck-head"><button class="btn ck-pback" id="ck-pback" data-back hidden>Back</button><div><p class="eyebrow">New Player</p><h2 class="title">Your Look</h2></div><button class="btn ck-skip" id="ck-skip" hidden>Skip</button></div>
     <div class="cr-lookgrid">
       <div class="cr-lookcol">
-        <div class="cr-lookpic"><canvas id="ck-pic" width="126" height="158" aria-hidden="true" hidden></canvas><span id="ck-shirt"></span></div>
+        <div class="cr-lookpic"><canvas id="ck-pic" width="126" height="158" aria-hidden="true" hidden></canvas><span id="ck-shirt"></span><b class="ck-name" id="ck-name" aria-hidden="true"></b></div>
         <div class="field ck-body-f" id="ck-body-f" hidden><span class="lbl">Body</span><div class="seg" id="ck-body" role="group" aria-label="Body"></div></div>
         <div class="field"><span class="lbl">Build</span><div class="seg" id="ck-build"><button>Small</button><button>Medium</button><button>Big</button></div></div>
       </div>
-      <div class="cr-lookcol">
-        <div class="field"><span class="lbl">Skin</span><div class="swatches cr-sw" id="ck-skin"></div></div>
-        <div class="field"><span class="lbl">Hair Colour</span><div class="swatches cr-sw" id="ck-hair"></div></div>
-      </div>
-      <div class="cr-lookcol">
-        <div class="field"><span class="lbl">Hair Style</span><div class="seg cr-styles" id="ck-style"><button>Short</button><button>Shaved</button><button>Big Hair</button><button>Scrum Cap</button><button>Headband</button><button>Bun</button><button>Ponytail</button><button>Plait</button><button>Long Plait</button><button>Bunches</button><button>High Ponytail</button><button>Long Bob</button></div></div>
+      <div class="cr-lookcol ck-picks">
+        <div class="seg ck-tabs" id="ck-tabs" role="tablist" aria-label="Your Look"><button role="tab" id="ck-tab-style" data-tab="style" aria-controls="ck-style">Hair Style</button><button role="tab" id="ck-tab-hair" data-tab="hair" aria-controls="ck-hair">Hair Colour</button><button role="tab" id="ck-tab-skin" data-tab="skin" aria-controls="ck-skin">Skin</button></div>
+        <div class="ck-grid ck-styles" id="ck-style" role="tabpanel" aria-labelledby="ck-tab-style"></div>
+        <div class="ck-grid ck-hairs" id="ck-hair" role="tabpanel" aria-labelledby="ck-tab-hair" hidden></div>
+        <div class="ck-grid ck-skins" id="ck-skin" role="tabpanel" aria-labelledby="ck-tab-skin" hidden></div>
         <button class="btn" id="ck-back" data-back>Back to New Player</button>
         <button class="btn primary" id="ck-done" hidden>Done</button>
       </div>

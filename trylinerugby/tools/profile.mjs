@@ -70,7 +70,7 @@ const club = id => X.ALL_TEAMS.find(t => t.id === id);
   fresh();
   ok(json(F.clean({ age:'junior', gender:'female', look:{ g:0, skin:3, hair:4, style:9, b:1 } })) === json({ age:'junior', gender:'female', look:{ g:1, skin:3, hair:4, style:9, b:1 } }), 'a good profile reads back as it was, the body the gender\'s (Female: 1)');
   ok(json(F.clean({ age:'teen', gender:'boy', look:'x' })) === json(NONE) && json(F.clean(null)) === json(NONE) && json(F.clean([1, 2])) === json(NONE) && json(F.clean('mini')) === json(NONE) && json(F.clean({ look:[1] })) === json(NONE), 'unknown answers, a broken look, null, an array and a string read as no profile');
-  ok(json(F.clean({ age:'mini', gender:'na', look:{ g:1, skin:99, hair:-3, style:40, b:7 } }).look) === json({ g:1, skin:5, hair:0, style:11, b:1.12 }), 'a look out of range is clamped (skin, hair, style) and its build the nearest of the three; Not Say keeps its own body');
+  ok(json(F.clean({ age:'mini', gender:'na', look:{ g:1, skin:99, hair:-3, style:40, b:7 } }).look) === json({ g:1, skin:5, hair:0, style:20, b:1.12 }), 'a look out of range is clamped (skin, hair, style: the twenty-one since 2026-12-19) and its build the nearest of the three; Not Say keeps its own body');
   ok(F.clean({ gender:'male', look:{ g:1 } }).look.g === 0 && F.clean({ gender:null, look:{ g:1 } }).look.g === 1 && F.clean({ look:{ g:7 } }).look.g === 0, 'the body: Male\'s 0 whatever was saved, its own with no gender, 0 for a bad one');
   ok(json(F.clean({ age:'adult', gender:'male', name:'Sam', email:'x@y', look:{ skin:1, hair:1, style:1, b:1, g:0, name:'Sam' } })) === json({ age:'adult', gender:'male', look:{ g:0, skin:1, hair:1, style:1, b:1 } }), 'nothing else is kept: no name, no email, nothing but the three fields');
   X.save(); ok(!('profile' in saved()), 'a game with no profile saves none, so its save is as before');
@@ -608,7 +608,7 @@ async function browserChecks() {
         out.push(['level', window.__measure(), T.profile.STEPS[T.profile.run().step].id]);   // no Gender (2026-12-17): Difficulty, then the Club at the Filter's top
         document.querySelector('#su-opts [data-v="normal"]').click(); out.push(['club', window.__measure(), T.debug.pickMode()]);
         document.querySelector('#fl-cols [data-col="3"][data-i="0"]').click(); await (T.behind.ART.promise || Promise.resolve()); T.profile.lookOpen('setup'); out.push(['look', window.__measure(), !$('ck-body-f').hidden && document.querySelector('#s-career-look .eyebrow [aria-label]').getAttribute('aria-label')]);
-        $('ck-body').children[1].click(); $('ck-style').children[11].click(); $('ck-hair').children[5].click();
+        $('ck-body').children[1].click(); $('ck-style').querySelector('[data-i="11"]').click(); $('ck-tab-hair').click(); $('ck-hair').querySelector('[data-i="5"]').click();   // a Long Bob and Red, by their values: the grids are not in look.style's order (2026-12-19)
         $('ck-done').click(); await new Promise(r => setTimeout(r, 50));
         const sh = $('my-shirt'), cv = sh.querySelector('canvas'), box = $('my-box');
         out.push(['home', window.__measure(), { me:sh.classList.contains('me'), drawn:!!cv && (() => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 10) return true; return false; })(), inner:box.scrollHeight - box.clientHeight, fit:box.dataset.fit || '0', profile:T.profile.get(), cat:T.debug.settings().cat }]);

@@ -217,7 +217,7 @@ function paintMan(g, p, o) {                                // o: k, view (0 bac
   } finally { ctx = keepCtx; SKIN = keepSkin; HAIR = keepHair; }
 }
 function paintHead(look, team, o) {
-  const k = o.k, side = o.view === 2, back = o.view === 0, cr = o.crouch || 0;
+  const k = o.k, side = o.view === 2, back = o.view === 0, cr = o.crouch || 0, st = lookArtStyle(look.style);   // a picker's style past the art's twelve, as its nearest (src/looks.js)
   const hx = side ? 0.04*k*(o.face || 1) : 0, hy = side ? -1.73*k : -1.68*(1 - 0.3*cr)*k, R = (side ? 0.13 : 0.12)*k*1.3;
   const a0 = ctx.globalAlpha, disc = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
   const cap = (r, dy) => { ctx.beginPath(); ctx.arc(hx, hy + dy, r, Math.PI*(side && (o.face || 1) < 0 ? 0.9 : 1.05), Math.PI*(side && (o.face || 1) > 0 ? 2.1 : 1.95)); ctx.closePath(); ctx.fill(); };
@@ -225,19 +225,19 @@ function paintHead(look, team, o) {
   if (o.lying) { ctx.rotate(Math.PI/2*(o.dive || 1)); ctx.translate(0, 0.25*k); }
   else if (o.dive) ctx.rotate((back ? -0.35 : 0.35)*o.dive);
   const kitTrim = o.previewTrim || M.kit[team].trim, trim = colorDist(kitTrim, C.grassA) < 60 || colorDist(kitTrim, C.grassB) < 60 ? '#f1eee4' : kitTrim;   // a green trim would lose the head against the grass: chalk instead
-  if (look.style === 2) { ctx.fillStyle = HAIR; disc(hx, hy - R*0.22, R*1.42); }         // big hair goes behind the face
+  if (st === 2) { ctx.fillStyle = HAIR; disc(hx, hy - R*0.22, R*1.42); }                 // big hair goes behind the face
   ctx.fillStyle = SKIN; disc(hx, hy, R);
   ctx.strokeStyle = 'rgba(8,17,11,.5)'; ctx.lineWidth = Math.max(0.7, 0.018*k); ctx.stroke();
   ctx.fillStyle = HAIR;
-  if (look.style === 0) { if (back) disc(hx, hy, R); else cap(R*1.02, -R*0.08); }         // short
-  else if (look.style === 1) { ctx.globalAlpha = a0*0.4; if (back) disc(hx, hy, R); else cap(R, -R*0.12); ctx.globalAlpha = a0; }   // shaved
-  else if (look.style === 2) { if (back) disc(hx, hy - R*0.1, R*1.2); }
-  else if (look.style === 3) {                               // a scrum cap, in the kit's trim
+  if (st === 0) { if (back) disc(hx, hy, R); else cap(R*1.02, -R*0.08); }                 // short
+  else if (st === 1) { ctx.globalAlpha = a0*0.4; if (back) disc(hx, hy, R); else cap(R, -R*0.12); ctx.globalAlpha = a0; }           // shaved
+  else if (st === 2) { if (back) disc(hx, hy - R*0.1, R*1.2); }
+  else if (st === 3) {                                       // a scrum cap, in the kit's trim
     ctx.fillStyle = trim;
     if (back) disc(hx, hy, R*1.08); else cap(R*1.1, -R*0.02);
     ctx.stroke();                                            // the head's own outline, round the cap
     ctx.strokeStyle = trim; ctx.lineWidth = Math.max(1, 0.05*k); ctx.beginPath(); ctx.arc(hx, hy, R*1.02, Math.PI*0.2, Math.PI*0.8); ctx.stroke();
-  } else if (look.style === 4) {                             // a headband, in the kit's trim
+  } else if (st === 4) {                                     // a headband, in the kit's trim
     if (back) disc(hx, hy, R); else cap(R*1.02, -R*0.08);
     ctx.fillStyle = trim; ctx.fillRect(hx - R*1.04, hy - R*0.48, R*2.08, R*0.42);
   } else {                                                   // a bun

@@ -409,7 +409,7 @@ function pageScenes(T, H) {
       P.filterType('farn'); await cap('club-search', 'm-filter');
       R.clubPick(team('FAR')); R.step(R.at('club')); await cap('club-picked', 's-teams');
       R.step(R.at('look')); await cap('look', ['s-career-look', 'ck-skip', 'ck-body-f']);   // #56: Your Look's Male | Female row, always there, sets the teams
-      click($('ck-hair').children[3]); await cap('look-begun', ['s-career-look', 'ck-done']);
+      click($('ck-tab-hair')); click($('ck-hair').children[3]); await cap('look-begun', ['s-career-look', 'ck-done']);   // Hair Colour's tab first: one grid at a time (2026-12-19)
       click($('ck-body').children[1]); await cap('look-female', ['s-career-look', 'ck-body-f']);
     },
     'profile': async () => {

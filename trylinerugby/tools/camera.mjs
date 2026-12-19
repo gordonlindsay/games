@@ -1024,7 +1024,7 @@ D.view(844, 390);
   {
     const c = B.cleanLook({ g:1 }), bad = [B.cleanLook({ g:2 }), B.cleanLook({ g:'1' }), B.cleanLook({ g:0.5 }), B.cleanLook({ g:null })];
     ok(c.g === 1 && B.cleanLook({ g:0 }).g === 0, 'cleanLook keeps g'); ok(bad.every(l => !('g' in l)), 'and drops anything else');
-    ok(B.cleanLook({ style:7 }).style === 7 && B.cleanLook({ style:9 }).style === 9 && B.cleanLook({ style:11 }).style === 11 && B.cleanLook({ style:12 }).style === 11, 'and the twelve styles');
+    ok(B.cleanLook({ style:7 }).style === 7 && B.cleanLook({ style:9 }).style === 9 && B.cleanLook({ style:11 }).style === 11 && B.cleanLook({ style:20 }).style === 20 && B.cleanLook({ style:21 }).style === 20, 'and the twenty-one styles (the art\'s twelve and Your Look\'s nine, 2026-12-19)');
     const nat = T.teams.NATIONS[0];
     nat.squad = [{ n:2, look:{ g:1 } }, { n:3, look:{ g:1, style:6 } }, { n:5, look:{ g:1, style:7, b:1.16 } }, { n:6, look:{ g:0, b:0.9 } }];
     const m = fresh(3);
