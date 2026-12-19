@@ -527,6 +527,7 @@ function crowdStep(C, m, dt, home = 0) {
     C.att = null;
   }
   C.score = m.score ? m.score.slice() : null;
+  if (m.phase === 'goal' || m.cut?.kind === 'goal') C.att = null;   // a kick at goal: its verdict has its own cheer or groan (goal-kicks.js), so a miss's drop-out is not groaned again
   if (C.att && T.own != null && T.own !== C.att.team) {      // the other side has it: turned over, or held up and their restart
     if (C.att.toLine <= S.lost && C.att.peak >= S.groan) {
       said = C.att.team === home ? 'groan' : 'relief';

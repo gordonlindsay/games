@@ -98,6 +98,16 @@ function CRnear(d) { return CR.near(d); }
   stage(0, toX(0, 1), { blocked:true }); for (let i = 0; i < 30; i++) CR.step(C, T.M, dt, 0);
   T.M.phase = 'set'; T.M.set = { kind:'dropout', team:1, x:toX(1, 22), y:35 }; T.M.ball.carrier = null; T.M.ball.state = 'dead';
   ok(CR.step(C, T.M, dt, 0) === 'groan', 'held up over the line, their drop-out: the groan');
+  // a penalty 5m out kicked at goal and missed: the kick's verdict has its own groan, so their drop-out after it says nothing more
+  CR.reset(C); C.score = T.M.score.slice();
+  stage(0, toX(0, 5), { blocked:true }); for (let i = 0; i < 30; i++) CR.step(C, T.M, dt, 0);
+  T.M.phase = 'set'; T.M.set = { kind:'penalty', team:0, x:toX(0, 10), y:35 }; T.M.ball.carrier = null; T.M.ball.state = 'dead';
+  { let said = []; for (let i = 0; i < 20; i++) said.push(CR.step(C, T.M, dt, 0));
+    T.M.phase = 'cut'; T.M.set = null; T.M.cut = { kind:'goal', g:{} }; for (let i = 0; i < 20; i++) said.push(CR.step(C, T.M, dt, 0));
+    T.M.cut = null; T.M.phase = 'set'; T.M.set = { kind:'score', team:0, x:toX(0, 0), y:35 }; for (let i = 0; i < 20; i++) said.push(CR.step(C, T.M, dt, 0));
+    T.M.set = { kind:'dropout', team:1, x:toX(1, 22), y:35 }; for (let i = 0; i < 20; i++) said.push(CR.step(C, T.M, dt, 0));
+    ok(said.every(s => s === null), `a home penalty kicked at goal 5m out and missed: no second groan at their drop-out (${said.filter(Boolean).join(', ') || 'nothing said'})`); }
+  T.M.phase = 'play'; T.M.set = null;
   // an away attack stopped at the home line: relief, and no groan
   CR.reset(C); C.score = T.M.score.slice();
   stage(1, toX(1, 4), { blocked:true }); for (let i = 0; i < 30; i++) CR.step(C, T.M, dt, 0);
