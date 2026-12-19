@@ -288,7 +288,7 @@ for (const where of ['the app', 'the free web']) {
   ok($('m-store').hidden && !$('s-career-end').hidden && !!C.outcome(C.get()) && S.seasonFree(), `${where}: the season's last screen, his place in the table, is free too`);
   X.save(); const was = JSON.stringify(C.get());
   $('ce-go').click();
-  ok(!$('m-store').hidden && S.ui().feature === 'career' && $('st-title').textContent === 'Career' && $('st-msg').textContent === 'Your career is saved.' && !$('st-msg').hidden && $('st-back').textContent === 'Back to Career', `${where}: Continue opens the Unlock card over it, saying the career is saved`);
+  ok(!$('m-store').hidden && S.ui().feature === 'career' && $('st-title').textContent === 'Career' && $('st-msg').textContent === 'Your career is saved.' && !$('st-msg').hidden && $('st-back').textContent === 'Back to Career', `${where}: Continue opens the Unlock card over it, saying the career is saved (${$('st-title').textContent} · ${$('st-msg').textContent} · ${$('st-back').textContent})`);
   ok(JSON.stringify(C.get()) === was && JSON.stringify(saved().career) === was, `${where}: and nothing in the career has moved`);
   S.close();
   ok(!$('s-career-end').hidden && JSON.stringify(C.get()) === was, `${where}: Back to Career is back on that screen`);
@@ -863,5 +863,12 @@ for (const where of ['the app', 'the free web']) {
 }
 
 reset();
+// The Back label the opener names, in the game's language (2026-12-19): Career's Continue says Back to Career whatever screen shows, in
+// French too. Last, as langSet translates the page and nothing after it reads English.
+{ const was = T.lang.get(); T.lang.set('fr');
+  $('s-career-end').hidden = true; $('s-home').hidden = false;   // not the screen the old guess read: only the opener's backTo can say Career
+  S.open({ mode:'unlock', feature:'career', msg:S.MSG.season, backTo:'Career' });
+  ok($('st-back').textContent === 'Retour à la carrière', `in French, Career's Unlock card says Back to Career in French, from the opener and not the screen (${$('st-back').textContent})`);
+  S.close(); T.lang.set(was); }
 console.log(`Store: ${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
