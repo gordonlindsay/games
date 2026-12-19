@@ -251,6 +251,8 @@ begin('open play');
   // Dummy: a defender 5m ahead with the ring on a team-mate; it waits 4s after the last start
   ({ m } = carry(5, 7)); H().shown.add('step'); H().last = m.dclock - 2; h = sync(); ok(H().cur == null, 'a card 2s after the last one\'s start: not yet (4s apart)');
   m.dclock += 2.5; h = sync(); ok(H().cur === 'dummy' && h[0] && h[0].title === 'Dummy', `then the Dummy card (${H().cur})`);
+  // the same with the team-mate 13m wide, past a tap's reach (PASS_LEN): the Dummy throws nothing, so it still shows the pass to him (dummyTo)
+  ({ m } = carry(5, 13)); H().shown.add('step'); h = sync(); ok(H().cur === 'dummy' && h[0] && h[0].title === 'Dummy', `a team-mate 13m wide, past a tap's reach: the Dummy card too (${H().cur})`);
   // Long Pass: held 0.8s, nobody within 5m, a man to skip to
   ({ m } = carry(12, null)); const P = m.players; P[4].x = 57; P[4].y = 42; P[5].x = 55; P[5].y = 52; m.side[0].ctrl.hold = 1; h = sync(); ok(H().cur === 'long' && h[0].title === 'Long Pass', `the Long Pass card with a second man out (${H().cur})`);
   ({ m } = carry(12, null)); m.players[4].x = 57; m.players[4].y = 42; m.players[5].x = 55; m.players[5].y = 52; m.side[0].ctrl.hold = 0.5; h = sync(); ok(H().cur !== 'long', 'not before he has held it 0.8s');

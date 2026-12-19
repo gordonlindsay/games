@@ -14,16 +14,16 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readGameSource } from './source.mjs';
+import { readGameSource, unwrapped } from './source.mjs';
 import { resultsServe } from './results-serve.mjs';
 const D = T.debug, $ = id => document.getElementById(id), dir = fileURLToPath(new URL('../', import.meta.url));
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } if (process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
 const read = f => fs.readFileSync(path.join(dir, f), 'utf8');
-const html = read('index.html'), css = read('styles.css'), game = readGameSource(), js = game.match(/<script>([\s\S]*)<\/script>/)[1];
+const html = read('index.html'), css = read('styles.css'), game = readGameSource(), js = unwrapped(game.match(/<script>([\s\S]*)<\/script>/)[1]);
 const at = html.indexOf('<section class="screen" id="s-help"'), help = html.slice(at, html.indexOf('</section>', at));
 const SHOW = { touch:['', 't', 'tp'], kb:['', 'k'], pad:['', 'tp'] };   // the how-words each device sees (styles.css): .t a touch screen's only, .tp a touch screen's or a controller's, .k a computer's keys
-const text = (h, dev = 'touch') => h.replace(/<small(?: class="([a-z]+)")?>([^<]*)<\/small>\s*/g, (m, c, w) => SHOW[dev].includes(c || '') ? w + ': ' : '').replace(/<[^>]+>/g, '').trim();
+const text = (h, dev = 'touch') => h.replace(/<small(?: class="([a-z]+)")?(?: data-note="[a-z]+")?>([^<]*)<\/small>\s*/g, (m, c, w) => SHOW[dev].includes(c || '') ? w + ': ' : '').replace(/<[^>]+>/g, '').trim();
 const SMALL = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'on', 'to', 'in', 'for', 'as', 'at', 'by']);
 const titled = s => s.split(/\s+/).filter(Boolean).every((w, i) => (i && SMALL.has(w)) || /^[A-Z0-9]/.test(w));
 
@@ -91,7 +91,9 @@ const titled = s => s.split(/\s+/).filter(Boolean).every((w, i) => (i && SMALL.h
   ok(pad.includes(cell('<i class="pad stick"></i>', 'Run')) && pad.includes(cell(dia(2), 'Pass')) && pad.includes(cell(dia(1), 'Kick')) && pad.includes(cell('<i class="pad sh"></i>', 'Sprint')) && pad.includes(cell('<i class="pad st"></i>', 'Pause')), 'the controller row: the stick Run, the bottom button Pass, the right button Kick, the shoulder Sprint, Start Pause (the hint chips\' glyphs)');
   ok(!/[A-Za-z]<\/kbd>[A-Za-z]/.test(kb) && [...(kb + pad).matchAll(/<\/span>([^<]+)<\/span>/g)].every(m => titled(m[1])), 'every row label Title Case');
   const src = fs.readdirSync(path.join(dir, 'src')).filter(f => f.endsWith('.js')).map(f => read('src/' + f)).join('\n');
-  ok(!/h-replay/.test(src + html + read('game.js')) && ![...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].some(m => /Replay Tutorial/.test(m[1])), 'no button reads Replay Tutorial, and nothing in the game reaches for #h-replay');
+  // h-replay not inside a longer word: plain /h-replay/ also matched 'booth-replays.js' in a comment build 12's language work added to src/ui-replay.js.
+  // Only the start is fenced, so an id built on it (h-replay-btn, h-replays) is still caught, as before
+  ok(!/(?<![\w-])h-replay/.test(src + html + read('game.js')) && ![...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)].some(m => /Replay Tutorial/.test(m[1])), 'no button reads Replay Tutorial, and nothing in the game reaches for #h-replay');
   const sw = js.slice(js.indexOf('function renderHintSwitches'), js.indexOf('/* the tutorial */'));
   ok(sw.length > 100 && !/h-replay|tut/.test(sw), 'renderHintSwitches touches no Replay Tutorial');
   D.settings().tut = D.TUT_IDS.slice(); D.tutReset(); ok(typeof D.tutReset === 'function' && D.settings().tut.length === 0, 'tutReset stays, unused by the game, for the tools');

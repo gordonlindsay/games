@@ -4,7 +4,7 @@
 // node tools/stamina.mjs            (SEED=21 unless set; VERBOSE=1 lists every check)
 process.env.SEED ??= '21';
 import fs from 'node:fs';
-const { T, reseed } = await import('./harness.mjs');
+const { T, reseed, MORE_ON } = await import('./harness.mjs');
 const S = T.stamina, X = T.teams, C = T.contact, A = T.arcade, D = T.debug, STEP = T.STEP, $ = id => document.getElementById(id);
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };   // VERBOSE=1 prints the passes too
@@ -23,7 +23,7 @@ const play = (s0, s1, o) => T.newMatch(side('AAA', s0), side('BBB', s1), { halfL
   const clubs = [...X.CLUBS, ...X.NATIONAL.flat()], top = Math.max(...clubs.map(sum));   // Local and every national league
   ok(top <= 5 + S.BUDGET, `no club tops a team you can make (${top} v ${5 + S.BUDGET})`);
   ok(S.BUDGET === 12, `a made team has 12 points: the old builder's 10 and 2 for Stamina 3 (${S.BUDGET})`);
-  ok(X.NATIONS.map(t => t.stamina).join() === '3,4,3,3,3,3,5,5,3,3,3,3,5,4' && X.natList('women').map(t => t.stamina).join() === '5,5,5,4,3,4,3,4,3,3,3,3', `the nations' Stamina (${X.NATIONS.map(t => t.id + ' ' + t.stamina).join(', ')}; Women ${X.natList('women').map(t => t.id + ' ' + t.stamina).join(', ')})`);   // re-pinned when the nations were rated on the XV hierarchy: Italy 3 to 4; and at the official XV tables: the men's sums came down (Canada and the USA appended), the women's twelve their own
+  ok(X.NATIONS.filter(t => !t.more).map(t => t.stamina).join() === '3,4,3,3,3,3,5,5,3,3,3,3,5,4' && X.NATIONS.filter(t => t.more).map(t => t.id + ' ' + t.stamina).join() === (MORE_ON ? 'TGA 3,SAM 3' : '') && X.natList('women').map(t => t.stamina).join() === '5,5,5,4,3,4,3,4,3,3,3,3', `the nations' Stamina (${X.NATIONS.map(t => t.id + ' ' + t.stamina).join(', ')}; Women ${X.natList('women').map(t => t.id + ' ' + t.stamina).join(', ')})`);   // re-pinned when the nations were rated on the XV hierarchy: Italy 3 to 4; and at the official XV tables: the men's sums came down (Canada and the USA appended), the women's twelve their own   // Tonga and Samoa (NAT_MORE, src/data.js) after the fourteen, Stamina 3 each; NAT_MORE='{"on":false}' is the fourteen alone
 }
 
 // 2. reading Stamina, and a team without it

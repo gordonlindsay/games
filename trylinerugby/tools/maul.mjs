@@ -9,6 +9,7 @@
 //                                         headless and in matches you play, and the close-up by tap rate. Minutes; never in check.mjs
 // SHOTS=<dir> node tools/maul.mjs        also writes the close-up's screenshots (Bind and mid-Drive, attacking and defending, both sizes)
 process.env.SEED ??= '5';
+import { unwrapped } from './source.mjs';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -488,7 +489,7 @@ done('8 cards');
 begin('off');
 {
   const child = env => spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--pins'], { env:{ ...process.env, ...env }, encoding:'utf8', maxBuffer:8 << 20 });
-  const K = { KNOCK:'{"on":false}', CALLS:'{"on":false}', CHASE:'{"on":false}', RUCKPICK:'{"on":false}', SPACE:'{"on":false}' };   // the knock-ons (src/knock.js, 2026-11-11), the possession calls (src/calls.js, 2026-11-13), the kick chase (src/chase.js, 2026-11-13) and the ruck picker (1.10.1, RUCKPICK in src/duels.js) off in all three: 20cbcaf exactly, so the maul's own proof stands as it was pinned
+  const K = { KNOCK:'{"on":false}', CALLS:'{"on":false}', CHASE:'{"on":false}', RUCKPICK:'{"on":false}', SPACE:'{"on":false}', PASS_LEN:'{"on":false}' };   // and the hold setting the pass's length (PASS_LEN, 2026-12-19): every pin here is older   // the knock-ons (src/knock.js, 2026-11-11), the possession calls (src/calls.js, 2026-11-13), the kick chase (src/chase.js, 2026-11-13) and the ruck picker (1.10.1, RUCKPICK in src/duels.js) off in all three: 20cbcaf exactly, so the maul's own proof stands as it was pinned
   // Replay the historical fingerprints with their original set-piece balance.
   const DIFF = JSON.stringify({
     1: { scrumCpu:0.72, lineSigma:0.12, lineContest:0.65 },
@@ -551,7 +552,7 @@ begin('words');
   const src = fs.readFileSync(new URL('../src/maul.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../src/render-maul.js', import.meta.url), 'utf8');
   const small = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'on', 'to', 'in', 'for', 'as', 'at', 'by']);
   const title = s => s.split(' ').every((w, i) => (i > 0 && small.has(w)) || /^[A-Z0-9][A-Za-z0-9:'-]*$/.test(w));
-  const tags = [...src.matchAll(/tag\('([^']+)'/g)].map(m => m[1]);
+  const tags = [...unwrapped(src).matchAll(/tag\('([^']+)'/g)].map(m => m[1]);
   const sayW = ['Maul', 'Maul Try', 'Use It', 'Held Up', 'Early', 'Good Timing', 'Bind', 'Drive', 'Push', 'Steer'];
   ok(tags.join() === 'Maul,Use It,Held Up', `the tags: ${tags.join(', ')}`);
   ok([...tags, ...sayW].every(title), 'Title Case');

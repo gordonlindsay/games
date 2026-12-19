@@ -6,6 +6,7 @@
 // node tools/edge.mjs           (SEED=17 unless set; VERBOSE=1 lists every check)
 // node tools/edge.mjs --pins    prints this build's fingerprints with EDGE off; GAME=<90353c3>/index.html node tools/edge.mjs --pins pinned BASE
 process.env.SEED ??= '17';
+import { unwrapped } from './source.mjs';
 const { T, reseed, rndCalls, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs } = await import('./harness.mjs');
 const { LB, PROFILES, casualStep } = await import('./bot.mjs');   // the casual adult, and the Line Break rule bot.mjs watches from outside
 const X = T.teams, D = T.debug, E = T.edge, C = T.career, STEP = T.STEP, M = () => T.M, $ = id => document.getElementById(id);
@@ -64,7 +65,7 @@ const SHIPS = { same:'1ru8ljp 19l7k0m 1rcgzkw 1bj5ipc g42236 116jagk 11xa0za', e
    did (rerateProofs). Here the edge's own claims are checked again (EDGE on leaves SAME where EDGE off has it, and moves EASY) and the
    world's own pins are R_BASE, R_ON and R_SHIPS. */
 const R_BASE = { same:'1td6t9w i8y4se gu5f0a jkle55 1mvyoyy n6bbc6 rm4uvh', easy:'1m5p7h6 2ljohb awitnr' }, R_ON = 'vu5t2o 2ljohb nqxxg2';
-const R_SHIPS = { same:'1ru8ljp 19l7k0m 1lfenv2 1b0t19u 1yfw5ti 3mgif9 xx8etv', easy:'1czisr4 1buhxl6 1eckp2b' };   // re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's balance match and the arcade matches, where the bot plays your side's rucks, moved; AI v AI, the demo, Two Player and the Kids matches did not (the Easy match did not either until the ball was held at the base for the picker, 1.10.1's third cut, which moved it too). With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); BASE, ON and the older pins are builds before it, so they are checked with it off
+const R_SHIPS = { same:'1ru8ljp 19l7k0m 1e69ei4 1lc3cca 1ijdt4o 1thzi6w 11b8fdc', easy:'7nbk3s 1buhxl6 18btl5s' };   // re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the tool's balance match, the Normal and Hard arcade matches, Two Player and the Easy match moved, and the count of draws with them; AI v AI, the demo and the Kids match did not (were same:'1ru8ljp 19l7k0m 1lfenv2 1b0t19u 1yfw5ti 3mgif9 xx8etv', easy:'1czisr4 1buhxl6 1eckp2b'); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pins back. Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's balance match and the arcade matches, where the bot plays your side's rucks, moved; AI v AI, the demo, Two Player and the Kids matches did not (the Easy match did not either until the ball was held at the base for the picker, 1.10.1's third cut, which moved it too). With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); BASE, ON and the older pins are builds before it, so they are checked with it off
 const R_SHIPS_RUCK = { same:'1ru8ljp 19l7k0m tl5d1w 1bj5ipc g42236 19zweki 1vs5dye', easy:'1f2t7k7 175bo9x hvo8kh' };   // 8fb3bc0 (1.10)
 const line = (off, on, ships) => [off.same, off.easy, on.easy, ships.same, ships.easy].join(' / ');
 if (process.argv.includes('--pins')) {
@@ -73,6 +74,7 @@ if (process.argv.includes('--pins')) {
 }
 begin('0 EDGE off is 90353c3');
 const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = false;   // Adults' moment on the ball (src/space.js, 2026-12-16) came after every build pinned here, so this section runs with it off; tools/space.mjs pins it on
+const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   // the hold setting the pass's length (PASS_LEN, src/passing.js, 2026-12-19) came after them too: off for this section; tools/pass-length.mjs pins it on
 if (LOCAL_ON) {
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on);   // the ruck picker (1.10.1): off for every build before it, as in the children (offRun)
   if (KN) KN.on = false; if (CL) CL.on = false; if (CS) CS.on = false; if (RP) RP.on = false;
@@ -117,6 +119,7 @@ if (LOCAL_ON) {
   if (LOCAL_CHILD) { console.log(line(off, on, ships)); process.exit(failed ? 1 : 0); }   // the LOCAL off child (rerateProofs): 1.6's pins, the chain checked above
 }
 if (SP) SP.on = SP0;
+if (PL) PL.on = PL0;
 done('0 EDGE off is 90353c3');
 
 /* 1. Who has it */
@@ -344,7 +347,7 @@ begin('4 words');
 {
   const fs = await import('node:fs');
   const src = fs.readFileSync(new URL('../src/edge.js', import.meta.url), 'utf8');
-  const says = [...src.matchAll(/say\('([^']+)'/g)].map(m => m[1]);
+  const says = [...unwrapped(src).matchAll(/say\('([^']+)'/g)].map(m => m[1]);
   ok(says.join() === 'Line Break', `the one call: ${says.join(', ')}`);
   ok(says.every(w => w.split(' ').every(x => /^[A-Z]/.test(x))), 'Title Case');
   ok(!/[←→↑↓⇐⇒➜»›—]/.test(src), 'no arrow glyph and no em dash');

@@ -28,7 +28,27 @@ const NATIONS = [   // append only: championships saved before clubs existed ind
   { id:'JPN', name:'Japan',        kit:'#c8102e', trim:'#f2efe6', hoops:true, alt:'#1b2747', altTrim:'#c8102e', pace:5, power:3, handling:4, kicking:3, stamina:3 },
   { id:'CDN', name:'Canada',       kit:'#d52b1e', trim:'#f2efe6', alt:'#f2efe6', altTrim:'#d52b1e', pace:4, power:5, handling:4, kicking:4, stamina:5 },   // women's twelve only: CAN is Canberra's
   { id:'USA', name:'USA',          kit:'#1b2747', trim:'#c8102e', alt:'#f2efe6', altTrim:'#1b2747', pace:5, power:5, handling:3, kicking:3, stamina:4 },   // women's twelve only
-];   // the six first, then the rest of the world, then the women's two; a nation's code never matches a club's (RSA, not a South African city's)
+  { id:'TGA', name:'Tonga',        kit:'#b5121b', trim:'#f2efe6', alt:'#f2efe6', altTrim:'#b5121b', pace:4, power:5, handling:4, kicking:2, stamina:3, more:'south', rivals:['NZL','AUS','FIJ','JPN','SAM'] },   // beyond the twelve (NAT_MORE): men's only
+  { id:'SAM', name:'Samoa',        kit:'#3a5bc9', trim:'#f2efe6', alt:'#f2efe6', altTrim:'#2c47ae', pace:4, power:5, handling:4, kicking:2, stamina:3, more:'south', rivals:['NZL','AUS','FIJ','JPN','TGA'] },   // beyond the twelve (NAT_MORE): men's only; World Rugby's code (WSM is Weston-super-Mare's)
+];   // the six first, then the rest of the world, then the women's two, then the sides beyond the twelve; a nation's code never matches a club's (RSA, not a South African city's)
+/* Nations beyond the twelve (the owner, 2026-12-18: Tonga and Samoa). A row with more (its hemisphere) is a men's side played beside each
+   category's twelve and never inside it: natList, NAT_MEN, NAT_WOMEN and SIX_NATIONS are as they were, so no existing six, draw or pick
+   moves. Each plays its own six, rivals (its five, by preference) and itself in table order (natGroup): Tonga and Samoa a Pacific six
+   with New Zealand, Australia, Fiji and Japan. Each takes the twelfth place in a World Cup, as any side not on the list does (cupNew). A
+   career's call-up by residence stays a pick of the twelve (careerCallUps); a player under Tonga's or Samoa's union is called up by his
+   own. Rated 18 (78), level with Fiji and Japan, so every nation stays above every club. NAT_MORE='{"on":false}' (tools/harness.mjs) is
+   build 12's fourteen nations exactly, every row with more taken out as the game loads (and its union with it); drop:['SAM'] takes one
+   out alone. gone keeps what was taken out, for the tools. */
+const NAT_MORE = { on:true, drop:[], gone:[] };
+// NAT_MORE_TUNE
+for (let i = NATIONS.length - 1; i >= 0; i--) {
+  const t = NATIONS[i];
+  if (!t.more || (NAT_MORE.on && !NAT_MORE.drop.includes(t.id))) continue;
+  NATIONS.splice(i, 1); NAT_MORE.gone.unshift(t);
+  const u = UNIONS.findIndex(x => x.id === t.id); if (u >= 0) UNIONS.splice(u, 1);
+  for (const r of Object.keys(UNION_REGION)) if (UNION_REGION[r] === t.id) delete UNION_REGION[r];
+  delete UNION_ADVICE[t.id];
+}
 /* Local clubs: kit colours are the clubs' own. Each club's league line (league, place, w, d, l, pf, pa) is its last season's, real figures from
    PR #14's lists, read from the list and never saved (cleanSide and cleanTeam keep none of it). Its rating comes from that season (CLUB_RATED, src/ratings.js);
    the abilities written here are only how it plays. Quins has no line here: it is rated level with Farnham, as written here. Append only, never reorder. */
@@ -201,20 +221,20 @@ const localKey = k => (LOCAL.on && k === 'cty' ? 'sur' : k);   // a saved Counti
 /* The team screen: International | National | Local, then a list. Every list offers at least six sides, since a championship is
    your side and five from the list on screen. settings.pool holds a list's key; 'my' is My League (src/import.js), under Local while
    a league is saved. Keys never change: the save keeps them. */
-const TEAM_TIERS = ['International', 'National', 'Local'];
+const TEAM_TIERS = [K_('International'), K_('National'), K_('Local')];
 const TEAM_LISTS = [
-  { key:'int', tier:0, name:'International',    teams:NATIONS },   // every nation, for the codes and the saves; the screen shows the category's twelve (natList)
-  { key:'eng', tier:1, name:'England',          teams:ENGLAND },
-  { key:'en2', tier:1, name:'England 2',        teams:ENGLAND_TWO },   // PR #14's second tier
-  { key:'fra', tier:1, name:'France',           teams:FRANCE },
+  { key:'int', tier:0, name:K_('International'),    teams:NATIONS },   // every nation, for the codes and the saves; the screen shows the category's twelve (natList)
+  { key:'eng', tier:1, name:K_('England'),          teams:ENGLAND },
+  { key:'en2', tier:1, name:K_('England 2'),        teams:ENGLAND_TWO },   // PR #14's second tier
+  { key:'fra', tier:1, name:K_('France'),           teams:FRANCE },
   { key:'cel', tier:1, name:'United Rugby Championship', teams:CELTIC },   // the real name (the owner, 9 Nov: generic enough); its key stays 'cel', as saves, the European Cup and settings.pool hold it
-  { key:'sco', tier:1, name:'Scotland',         teams:SCOTLAND },
-  { key:'rsa', tier:1, name:'South Africa',     teams:SOUTH_AFRICA },
-  { key:'aus', tier:1, name:'Australia',        teams:AUSTRALIA },
-  { key:'nzl', tier:1, name:'New Zealand',      teams:NEW_ZEALAND },
-  { key:'jpn', tier:1, name:'Japan',            teams:JAPAN },
+  { key:'sco', tier:1, name:K_('Scotland'),         teams:SCOTLAND },
+  { key:'rsa', tier:1, name:K_('South Africa'),     teams:SOUTH_AFRICA },
+  { key:'aus', tier:1, name:K_('Australia'),        teams:AUSTRALIA },
+  { key:'nzl', tier:1, name:K_('New Zealand'),      teams:NEW_ZEALAND },
+  { key:'jpn', tier:1, name:K_('Japan'),            teams:JAPAN },
   { key:'sur', tier:2, name:'Surrey',           teams:LOCAL_SURREY },   // CLUBS; with LOCAL on, every Surrey club
-  { key:'cty', tier:2, name:'Counties',         teams:COUNTIES },      // PR #14's foot of the game; Guildfordians is Surrey's own object
+  { key:'cty', tier:2, name:K_('Counties'),         teams:COUNTIES },      // PR #14's foot of the game; Guildfordians is Surrey's own object
 ];
 const LOCAL_VIEW = {};                    // a club shown under another county than the first list it is on: Aldershot, on Surrey's, under Hampshire
 if (LOCAL.on) { const s = TEAM_LISTS.find(l => l.key === 'sur'); s.county = 'Surrey'; TEAM_LISTS.find(l => l.key === 'cty').hide = true; }
@@ -245,17 +265,18 @@ const ALL_TEAMS = [...new Set(POOLS.flat())];   // every side once: Guildfordian
    (LEAGUE_SHORT) where they all share one, else LIST_GROUP's name, else Clubs. Views only: the lists, their keys and every save are as
    they were, and a side picked from a group still plays its whole list (Dublin in the URC). */
 const NATION_HEMI = { IRE:'north', FRA:'north', ENG:'north', SCO:'north', WAL:'north', ITA:'north', JPN:'north', CDN:'north', USA:'north', RSA:'south', NZL:'south', AUS:'south', ARG:'south', FIJ:'south' };
+for (const t of NATIONS) if (t.more) NATION_HEMI[t.id] = t.more;   // the sides beyond the twelve (NAT_MORE): Tonga and Samoa in the South
 const LIST_HOME = { eng:'ENG', en2:'ENG', fra:'FRA', sco:'SCO', rsa:'RSA', aus:'AUS', nzl:'NZL', jpn:'JPN', sur:'ENG', cty:'ENG' };
 const URC_HOME = { DUB:'IRE', LIM:'IRE', BEL:'IRE', GAL:'IRE', EDI:'SCO', GLA:'SCO', CDF:'WAL', SWA:'WAL', LLA:'WAL', NPT:'WAL', TRE:'ITA', PRM:'ITA' };
 const LIST_LOCAL = ['sur', 'cty'];
 for (const l of TEAM_LISTS) if (l.county && !LIST_LOCAL.includes(l.key)) { LIST_HOME[l.key] = 'ENG'; LIST_LOCAL.push(l.key); }   // LOCAL: each county, England's
-const LEAGUE_SHORT = { 'English Premiership':'Premiership', 'English Championship':'Championship', 'Top 14':'Top 14', 'United Rugby Championship':'URC', 'Currie Cup':'Currie Cup', 'Super Rugby Pacific':'Super Rugby' };
-const LIST_GROUP = { sco:'Premiership', nzl:'Provinces' };   // sides with no league line: Scotland's are the Scottish Premiership, New Zealand's the provinces
+const LEAGUE_SHORT = { 'English Premiership':K_('Premiership'), 'English Championship':K_('Championship'), 'Top 14':'Top 14', 'United Rugby Championship':'URC', 'Currie Cup':'Currie Cup', 'Super Rugby Pacific':'Super Rugby' };
+const LIST_GROUP = { sco:K_('Premiership'), nzl:K_('Provinces') };   // sides with no league line: Scotland's are the Scottish Premiership, New Zealand's the provinces
 const DEFAULT_TEAM = CLUBS[0];           // Farnham, as a fixture only since 1.10 (the drills' side, 2 Players' placeholder, an old save's My Team: myClubTeam): no new game starts on it
 /* Men | Women | Minis on the team screen, for the match or championship being set up; Men | Women in Career. Only the name and the
    team's cat change ('England Women', 'Farnham Minis'): ratings, kit, code and the engine are the same. A women's or minis side
    carries cat ('women' | 'minis') into newMatch and the saves, for the drawing; a team without one is men's (catOf). */
-const TEAM_CATS = [{ id:'men', name:'Men', tag:'' }, { id:'women', name:'Women', tag:' Women' }, { id:'minis', name:'Minis', tag:' Minis' }];
+const TEAM_CATS = [{ id:'men', name:K_('Men'), tag:'' }, { id:'women', name:K_('Women'), tag:' Women' }, { id:'minis', name:K_('Minis'), tag:' Minis' }];
 const catOf = t => (t && TEAM_CATS.some(c => c.id === t.cat) ? t.cat : 'men');
 function catSide(t, cat) {               // Men: the team itself, as before. Otherwise a copy named for it; a name already ending in its word keeps it (Farnham Minis)
   const c = TEAM_CATS.find(x => x.id === cat);
@@ -279,15 +300,35 @@ function natList(cat) {                  // 'men', 'women' or 'minis' (men's rat
     : NAT_MEN.map(id => catSide(by(id), c));
   return NAT_LISTS[c];
 }
-const isNation = t => !!t && !t.custom && NATIONS.some(n => n.id === t.id);
-/* A side for the category: a nation is the category's own (null for one its list does not have: Canada or the USA on Men or Minis),
-   anything else catSide's. */
-function catTeam(t, cat) { return isNation(t) ? natList(cat).find(n => n.id === t.id) || null : catSide(t, cat); }
+/* The sides a category plays beyond its twelve (NAT_MORE): the rows with more, on Men the NATIONS objects themselves, on Minis named for
+   it; none on Women (they have men's ratings only). Built once, as natList's. natPlays: the twelve, then these, in that order. */
+const NAT_MORE_LISTS = {};
+function natMore(cat) {
+  const c = cat === 'women' || cat === 'minis' ? cat : 'men';
+  if (!NAT_MORE_LISTS[c]) NAT_MORE_LISTS[c] = c === 'women' ? [] : NATIONS.filter(t => t.more).map(t => catSide(t, c));
+  return NAT_MORE_LISTS[c];
+}
+const natPlays = cat => [...natList(cat), ...natMore(cat)];   // a new array each time, of the same objects
+const isNation = t => !!t && !t.custom && !String(t.key || '').startsWith('lg-') && NATIONS.some(n => n.id === t.id);   // never a My League side, whatever its code
+/* A side for the category: a nation is the category's own (null for one its list does not have: Canada or the USA on Men or Minis,
+   Tonga and Samoa on Women), anything else catSide's. */
+function catTeam(t, cat) { return isNation(t) ? natPlays(cat).find(n => n.id === t.id) || null : catSide(t, cat); }
 /* A nation's championship, and Career's International stage: the Six Nations, or the other six of its category's twelve, by who is
-   in it, never by position, so the Triple Crown is there to win on every list. */
-function natGroup(id, cat) { const six = SIX_NATIONS.includes(id); return natList(cat).filter(t => SIX_NATIONS.includes(t.id) === six); }
+   in it, never by position, so the Triple Crown is there to win on every list. A side beyond the twelve (NAT_MORE) plays its own six: its
+   rivals and itself, in table order; a rival not in the game (NAT_MORE.drop) is made up from the other six, the lowest in the table first
+   (Tonga alone: Argentina for Samoa). [] for a category without it (Women). */
+function natGroup(id, cat) {
+  const row = NATIONS.find(t => t.id === id);
+  if (row && row.more) {
+    const all = natPlays(cat); if (!all.some(t => t.id === id)) return [];
+    const six = new Set([id, ...row.rivals.filter(r => all.some(t => t.id === r))]);
+    for (const t of natList(cat).filter(n => !SIX_NATIONS.includes(n.id)).reverse()) if (six.size < 6) six.add(t.id);
+    return all.filter(t => six.has(t.id));
+  }
+  const six = SIX_NATIONS.includes(id); return natList(cat).filter(t => SIX_NATIONS.includes(t.id) === six);
+}
 /* The name a list shows: the side's own, without its category's word, as the club cards show it (England Women is England). */
-const listName = t => { const c = TEAM_CATS.find(x => x.id === t.cat), n = String(t.name); return c && c.tag && n.endsWith(c.tag) ? n.slice(0, -c.tag.length) : n; };
+const listName = t => { const c = TEAM_CATS.find(x => x.id === t.cat), n = String(t.name), b = c && c.tag && n.endsWith(c.tag) ? n.slice(0, -c.tag.length) : n; return t.legend ? b.replace(t.nation, () => T_(t.nation)) : isNation(t) || (t.id === 'HNS' && !t.custom) ? T_(b) : b; };
 /* Who plays on a side, for the drawing (looks.js, and the Blender players in render-art.js): 0 men's, 1 women's, 'mixed'. Men | Women |
    Minis is the one control: a Women side is women's and a Minis side mixed; anything else is men's. Every match is one category (catTeam),
    so sidesMeet only guards a damaged call. MIXED_THROUGH is the one lever, the oldest age group that plays mixed. The game follows England:
@@ -297,7 +338,7 @@ const MIXED_THROUGH = 11;
 const teamSide = t => (t && (t.g === 1 || t.g === 'mixed') ? t.g : catOf(t) === 'women' ? 1 : catOf(t) === 'minis' ? 'mixed' : 0);   // a g of its own wins (PR #14's field: no team in the merged game carries one yet, a squad entry's look may)
 const sidesMeet = (a, b) => { const x = teamSide(a), y = teamSide(b); return x === y || x === 'mixed' || y === 'mixed'; };
 const allNations = () => NATIONS;
-const ABILITIES = [['pace', 'Pace'], ['power', 'Power'], ['handling', 'Handling'], ['kicking', 'Kicking'], ['stamina', 'Stamina']];
+const ABILITIES = [['pace', K_('Pace')], ['power', K_('Power')], ['handling', K_('Handling')], ['kicking', K_('Kicking')], ['stamina', K_('Stamina')]];
 const BUDGET = 12;                        // a team with no level, saved before levels: it starts at 1 in each ability with this many points to spend, any team the four-ability builder allowed (10 points) plus Stamina 3. A team with a level spends its level's budget (TEAM_LEVELS, src/ratings.js)
 /* Stamina came after the other four. A team without it (a save from before it, an import, a test's side) reads as 3, the middle:
    its Sprint and On Fire last as long as they always have. Not rounded here, so a side handed in with a fractional Stamina plays as
@@ -306,8 +347,8 @@ const staminaOf = t => { const v = t ? t.stamina : null; return typeof v === 'nu
 const abilityOf = (t, k) => (k === 'stamina' ? staminaOf(t) : +t[k] || 0);   // a team's ability as the cards, the ratings and the saves read it
 const MAX_CUSTOM = 4;
 const KIT_COLOURS = [
-  ['White', '#f2efe6'], ['Black', '#1c1c1c'], ['Navy', '#1b2747'], ['Royal Blue', '#2050b0'], ['Sky Blue', '#6fb7e6'], ['Red', '#c8102e'],
-  ['Maroon', '#7a1f2b'], ['Green', '#109a52'], ['Bottle Green', '#0f5a32'], ['Gold', '#f2b01e'], ['Orange', '#e8731c'], ['Purple', '#5b2d8e'],
+  [K_('White'), '#f2efe6'], [K_('Black'), '#1c1c1c'], [K_('Navy'), '#1b2747'], [K_('Royal Blue'), '#2050b0'], [K_('Sky Blue'), '#6fb7e6'], [K_('Red'), '#c8102e'],
+  [K_('Maroon'), '#7a1f2b'], [K_('Green'), '#109a52'], [K_('Bottle Green'), '#0f5a32'], [K_('Gold'), '#f2b01e'], [K_('Orange'), '#e8731c'], [K_('Purple'), '#5b2d8e'],
 ];
 const DIFF = [
   { scrumCpu:0.60, lineSigma:0.19, lineContest:0.55, cpuSpeed:0.97, cpuTackle:0.56, myTackle:0.58, cpuIntercept:0.10, turnover:-0.03 },
@@ -359,16 +400,17 @@ const HALF_SECONDS = [120, 240, 360];
 const RESTARTS_NORMAL = {
   halfStart:      { kind:'kickoff', playOn:true },
   afterScore:     { kind:'kickoff' },
-  knockOn:        { kind:'scrum',   label:'Knock-On' },
-  heldInGoal:     { kind:'scrum',   label:'Held in Goal' },
-  maulHeldUp:     { kind:'scrum',   label:'Held Up' },
-  deadBallCarried:{ kind:'scrum',   label:'Dead Ball' },
-  touchCarried:   { kind:'lineout', label:'Into Touch' },
-  touchKick:      { kind:'lineout', label:'Into Touch' },
-  outOnFull:      { kind:'lineout', label:'Out on the Full' },
-  touchLoose:     { kind:'lineout', label:'Into Touch' },
-  fiftyTwentyTwo: { kind:'lineout', label:'50:22' },
-  penaltyTouch:   { kind:'lineout', label:'Kick to Touch', playOn:true },
+  knockOn:        { kind:'scrum',   label:K_('Knock-On') },
+  heldInGoal:     { kind:'scrum',   label:K_('Held in Goal') },
+  maulHeldUp:     { kind:'scrum',   label:K_('Held Up') },
+  ruckUnused:     { kind:'scrum',   label:K_('Not Used') },
+  deadBallCarried:{ kind:'scrum',   label:K_('Dead Ball') },
+  touchCarried:   { kind:'lineout', label:K_('Into Touch') },
+  touchKick:      { kind:'lineout', label:K_('Into Touch') },
+  outOnFull:      { kind:'lineout', label:K_('Out on the Full') },
+  touchLoose:     { kind:'lineout', label:K_('Into Touch') },
+  fiftyTwentyTwo: { kind:'lineout', label:K_('50:22') },
+  penaltyTouch:   { kind:'lineout', label:K_('Kick to Touch'), playOn:true },
   groundedInGoal: { kind:'dropOut' },
   deadBallLoose:  { kind:'dropOut' },
   goalMissed:     { kind:'dropOut' },

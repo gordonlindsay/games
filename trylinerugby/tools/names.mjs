@@ -25,7 +25,7 @@ const words = k => N.LIST[k].split(' ').map(N.ROT);
     const clips = JSON.parse(json);
     if (!Object.values(clips).every(v => /^[A-Za-z0-9+/]+={0,2}$/.test(v))) throw Error('Unexpected PCM data');
     return JSON.stringify(Object.keys(clips));
-  }).toLowerCase();
+  }).replace(/LANG_WORDS\.\w+ = \{[^]*?\n\};/g, '').toLowerCase();   // the language tables are other languages' own words (French 'de retard' is behind): the list's entries are English
   const plain = [...words('stem'), ...words('exact')].filter(w => w.length > 3 && new RegExp('\\b' + w + '\\b').test(game));
   ok(!plain.length, `game.js holds no entry as a plain word${plain.length ? ': ' + plain.length + ' found' : ''}`);
 }

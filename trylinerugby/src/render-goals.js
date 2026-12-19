@@ -676,9 +676,9 @@ function drawWindChip(g, cam, g0) {
   }
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = `700 11px 'Atkinson Hyperlegible', system-ui, sans-serif`; ctx.fillStyle = '#a7b4a9';
-  ctx.letterSpacing = '1.3px'; ctx.fillText('WIND', x + 52, y + 11); ctx.letterSpacing = '0px';
+  ctx.letterSpacing = '1.3px'; ctx.fillText(T_('WIND'), x + 52, y + 11); ctx.letterSpacing = '0px';
   ctx.font = `800 22px 'Big Shoulders Display', Impact, sans-serif`; ctx.fillStyle = W.mph >= 15 ? '#ff8466' : '#f1eee4';
-  ctx.fillText(calm ? 'CALM' : Math.round(W.mph) + ' MPH', x + 52, y + 31);
+  ctx.fillText(calm ? T_('CALM') : (windMph() ? T_('{0} MPH', Math.round(W.mph)) : T_('{0} km/h', Math.round(W.mph*1.609344))), x + 52, y + 31);
 }
 function layoutOf(c) {                                        // the framing, for the tests
   const g = c.g, cam = kickCam(g), W = V.W, H = V.H;
@@ -748,14 +748,14 @@ function figFB(sx, sy, k, team, o) {
 }
 function cutTitle(c) {
   if (practice) return '';                                     // the Training Ground names its own moments
-  if (c.duel) return DUEL[c.kind].name;
-  if (c.kind === 'goal') return (c.g.kind === 'conversion' ? 'Conversion' : c.g.kind === 'penalty' ? 'Penalty Goal' : 'Drop Goal') + ' · ' + Math.round(c.g.dist) + 'm';
-  if (c.kind === 'scrum') return 'Scrum · ' + M.nat[/^(win|steal)/.test(c.result || '') ? +c.result.slice(-1) : c.feed].id + ' Ball';   // the put-in's, then whoever won it (2026-11-09: Against the Head names the side that took it)
-  if (c.kind === 'maul') return 'Maul · ' + M.nat[c.team].id + ' Ball';
-  return 'Lineout · ' + M.nat[c.team].id + ' Throw';
+  if (c.duel) return T_(DUEL[c.kind].name);
+  if (c.kind === 'goal') return (c.g.kind === 'conversion' ? T_('Conversion') : c.g.kind === 'penalty' ? T_('Penalty Goal') : T_('Drop Goal')) + ' · ' + T_('{0}m##metres', Math.round(c.g.dist));
+  if (c.kind === 'scrum') return T_('Scrum') + ' · ' + T_('{0} Ball##possession', M.nat[/^(win|steal)/.test(c.result || '') ? +c.result.slice(-1) : c.feed].id);   // the put-in's, then whoever won it (2026-11-09: Against the Head names the side that took it)
+  if (c.kind === 'maul') return T_('Maul') + ' · ' + T_('{0} Ball##possession', M.nat[c.team].id);
+  return T_('Lineout') + ' · ' + T_('{0} Throw##lineout', M.nat[c.team].id);
 }
 function duelLabels(c) {
   if (c.kind === 'past') return [null, null];
-  if (c.kind === 'pass') return ['Pass', 'Dummy'];
-  return [c.kind === 'tackle' ? 'Tackle' : 'Block', null];
+  if (c.kind === 'pass') return [K_('Pass'), K_('Dummy')];
+  return [c.kind === 'tackle' ? K_('Tackle') : K_('Block'), null];
 }

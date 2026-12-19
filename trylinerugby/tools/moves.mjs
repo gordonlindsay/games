@@ -1,4 +1,4 @@
-import { readGameSource } from './source.mjs';
+import { readGameSource, unwrapped } from './source.mjs';
 // The open-play moves (2026-10-17): the Side Step (one sideways flick near a tackler) and the Dummy (pull back and push on). Staged
 // carries run headless through the real update path, from both teams, on the stick, the keys and a pad. Exits 1 on any failure.
 // node tools/moves.mjs            (SEED=5 unless set)
@@ -246,7 +246,7 @@ done('7 pads');
 // 8. the words: every open-play tag is Title Case, the Help names both moves, and no page says to hold the stick at a scrum
 begin('words');
 guard(() => {
-  const html = readGameSource(), js = html.match(/<script>([\s\S]*)<\/script>/)[1];
+  const html = readGameSource(), js = unwrapped(html.match(/<script>([\s\S]*)<\/script>/)[1]);
   const texts = [...js.matchAll(/\btag\('([^']+)'/g)].map(m => m[1]);
   const small = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'on', 'to', 'in', 'for', 'as', 'at', 'by']);
   const title = s => s.split(' ').every((w, i) => (i > 0 && small.has(w)) || /^[A-Z0-9]/.test(w));
@@ -256,7 +256,7 @@ guard(() => {
   const stick = (html.match(/<div class="ctl-js x">([\s\S]*?)<\/div>/) || [])[1] || '';
   // re-pinned again 2026-11-09 (review): the picture said Flick Across and Pull Back on a computer too; each pill now carries a touch
   // screen's or a controller's how (.tp) and a computer's keys' (.k), the hint card's Tap Across and Tap Back, CSS showing the device's
-  ok(/<small class="tp">Flick Across<\/small><small class="k">Tap Across<\/small> Side Step/.test(stick) && /<small class="tp">Pull Back<\/small><small class="k">Tap Back<\/small> Dummy/.test(stick) && /card\('Side Step', [^\n]*kb \? 'Tap Across' : 'Flick Across'/.test(js) && /card\('Dummy', [^\n]*kb \? 'Tap Back' : 'Pull Back, Push On'/.test(js), 'How to Play\'s stick names Side Step and Dummy with how, on a touch screen or a controller and on a computer\'s keys, as the hint card does');
+  ok(/<small class="tp" data-note="stick">Flick Across<\/small><small class="k" data-note="key">Tap Across<\/small> Side Step/.test(stick) && /<small class="tp">Pull Back<\/small><small class="k" data-note="key">Tap Back<\/small> Dummy/.test(stick) && /card\('Side Step', [^\n]*kb \? 'Tap Across' : 'Flick Across'/.test(js) && /card\('Dummy', [^\n]*kb \? 'Tap Back' : 'Pull Back, Push On'/.test(js), 'How to Play\'s stick names Side Step and Dummy with how, on a touch screen or a controller and on a computer\'s keys, as the hint card does');
   ok(!/\bstep<\/b> him|to step him/.test(html), 'the old "flick it sideways to step him" line is gone');
   // Skills Duel tracks whose turn it is independently of a player's movement.
   const movementSource = js.replace(/sduel\s*=\s*\{[^{}]*\}/g, '');

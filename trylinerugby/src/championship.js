@@ -64,8 +64,8 @@ function honours(c, rows) {
 }
 function matchPoints(us, them, ourTries) {
   let p = 0; const why = [];
-  if (us > them) { p += 4; why.push('Win'); } else if (us === them) { p += 2; why.push('Draw'); } else if (them-us <= 7) { p += 1; why.push('Losing Bonus'); }
-  if (ourTries >= 4) { p += 1; why.push('Try Bonus'); }
+  if (us > them) { p += 4; why.push(T_('Win##result')); } else if (us === them) { p += 2; why.push(T_('Draw##result')); } else if (them-us <= 7) { p += 1; why.push(T_('Losing Bonus')); }
+  if (ourTries >= 4) { p += 1; why.push(T_('Try Bonus')); }
   return { p, why };
 }
 /* The chase is the table talking. The points are the ones standings() already awards: 4 a win, 2 a draw,
@@ -73,7 +73,7 @@ function matchPoints(us, them, ourTries) {
    return from here is a win and a try bonus from every game left (5), plus the slam if it is still unbeaten.
    Nothing here is a new rule, and a match in progress is still not stored. */
 const CHASE_WIN = 5, CHASE_DRAW = 3, CHASE_GS = 3;
-function ordinal(n) { return n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'); }
+function ordinal(n) { return n === 1 ? T_('{0}st', n) : n === 2 ? T_('{0}nd', n) : n === 3 ? T_('{0}rd', n) : T_('{0}th', n); }
 function ptsWord(n) { return n === 1 ? 'point' : 'points'; }
 function maxPoints(row, left) {
   if (left <= 0) return row.Pts;
@@ -113,10 +113,10 @@ function chaseFacts(c, rows) {
 function positionPhrase(c, f) {
   const ord = ordinal(f.place + 1);
   if (!f.neighbour) return ord;
-  if (f.gap === 0) return ord + ', level on points with ' + c.teams[f.neighbour.i].name;
+  if (f.gap === 0) return T_('{0}, level on points with {1}', ord, sideName(c.teams[f.neighbour.i]));
   return f.place === 0
-    ? ord + ', ' + f.gap + ' ' + ptsWord(f.gap) + ' clear'
-    : ord + ', ' + f.gap + ' ' + ptsWord(f.gap) + ' behind';
+    ? TN_(f.gap, '{1}, {0} point clear', '{1}, {0} points clear', ord)
+    : TN_(f.gap, '{1}, {0} point behind', '{1}, {0} points behind', ord);
 }
 function splitBy(ahead, behind) {
   if (ahead.Pts !== behind.Pts) return null;
@@ -125,63 +125,63 @@ function splitBy(ahead, behind) {
   return null;
 }
 function chaseTitle(c, rows) {
-  if (c.round < 5) return 'Round ' + (c.round + 1) + ' of 5';
+  if (c.round < 5) return T_('Round {0} of 5', c.round + 1);
   const mine = new Set(honours(c, rows).filter(h => h[1] === c.user).map(h => h[0]));
-  if (mine.has('Grand Slam')) return 'Grand Slam';
-  if (mine.has('Champions')) return 'Champions';
-  if (mine.has('Triple Crown')) return 'Triple Crown';
-  if (mine.has('Wooden Spoon')) return 'Wooden Spoon';
-  return ['Runners-Up', '3rd', '4th', '5th'][rows.findIndex(r => r.i === c.user) - 1] || 'Final Table';
+  if (mine.has('Grand Slam')) return K_('Grand Slam');
+  if (mine.has('Champions')) return K_('Champions');
+  if (mine.has('Triple Crown')) return K_('Triple Crown');
+  if (mine.has('Wooden Spoon')) return K_('Wooden Spoon');
+  return [K_('Runners-Up'), K_('3rd'), K_('4th'), K_('5th')][rows.findIndex(r => r.i === c.user) - 1] || K_('Final Table');
 }
 function finishLine(c, rows) {
-  const name = c.teams[c.user].name;
+  const name = sideName(c.teams[c.user]);
   const mine = new Set(honours(c, rows).filter(h => h[1] === c.user).map(h => h[0]));
   const place = rows.findIndex(r => r.i === c.user);
   const me = rows[place];
-  if (mine.has('Grand Slam')) return name + ' win the Grand Slam' + (mine.has('Triple Crown') ? ' and the Triple Crown' : '');
+  if (mine.has('Grand Slam')) return mine.has('Triple Crown') ? T_('{0} win the Grand Slam and the Triple Crown', name) : T_('{0} win the Grand Slam', name);
   if (mine.has('Champions')) {
-    let line = name + ' win the championship' + (mine.has('Triple Crown') ? ' and the Triple Crown' : '');
+    let line = mine.has('Triple Crown') ? T_('{0} win the championship and the Triple Crown', name) : T_('{0} win the championship', name);
     const next = rows[1];
-    if (next && next.Pts === me.Pts) { const how = splitBy(me, next); if (how) line += ', ahead on ' + how; }
+    if (next && next.Pts === me.Pts) { const how = splitBy(me, next); if (how) line = how === 'tries' ? T_('{0}, ahead on tries', line) : T_('{0}, ahead on points difference', line); }
     return line;
   }
-  if (mine.has('Triple Crown')) return name + ' take the Triple Crown, and finish ' + ordinal(place + 1);
-  if (mine.has('Wooden Spoon')) return name + ' take the Wooden Spoon';
+  if (mine.has('Triple Crown')) return T_('{0} take the Triple Crown, and finish {1}', name, ordinal(place + 1));
+  if (mine.has('Wooden Spoon')) return T_('{0} take the Wooden Spoon', name);
   const champRow = rows[0], gap = champRow.Pts - me.Pts;
   if (gap === 0) {
-    const how = splitBy(champRow, me);
-    return name + ' finish ' + ordinal(place + 1) + ', level with ' + c.teams[champRow.i].name + (how ? ', behind on ' + how : '');
+    const how = splitBy(champRow, me), line = T_('{0} finish {1}, level with {2}', name, ordinal(place + 1), sideName(c.teams[champRow.i]));
+    return how === 'tries' ? T_('{0}, behind on tries', line) : how ? T_('{0}, behind on points difference', line) : line;
   }
-  return name + ' finish ' + ordinal(place + 1) + ', ' + gap + ' ' + ptsWord(gap) + ' short of ' + c.teams[champRow.i].name;
+  return TN_(gap, '{1} finish {2}, {0} point short of {3}', '{1} finish {2}, {0} points short of {3}', name, ordinal(place + 1), sideName(c.teams[champRow.i]));
 }
 function fixtureStake(c, rows) {
   if (!c || c.round >= 5) return '';
   const f = chaseFacts(c, rows);
-  if (f.left === 1 && f.me.W === 4 && f.me.W === f.me.P) return 'For the Grand Slam';
+  if (f.left === 1 && f.me.W === 4 && f.me.W === f.me.P) return T_('For the Grand Slam');
   if (f.clinched) return '';
-  if (clearsAll(c, rows, 2, 3)) return 'A draw is enough';
-  if (clearsAll(c, rows, 4, 1)) return 'A win takes the title';
-  if (clearsAll(c, rows, 5, 1)) return 'A try-bonus win takes the title';
+  if (clearsAll(c, rows, 2, 3)) return T_('A draw is enough');
+  if (clearsAll(c, rows, 4, 1)) return T_('A win takes the title');
+  if (clearsAll(c, rows, 5, 1)) return T_('A try-bonus win takes the title');
   const withWin = f.me.Pts + CHASE_WIN + (f.left - 1) * CHASE_WIN + (f.me.W === f.me.P ? CHASE_GS : 0);
-  if (f.me.Pts + CHASE_DRAW + (f.left - 1) * CHASE_WIN < f.bar && withWin >= f.bar) return 'Must win to stay in it';
+  if (f.me.Pts + CHASE_DRAW + (f.left - 1) * CHASE_WIN < f.bar && withWin >= f.bar) return T_('Must win to stay in it');
   return '';
 }
 function chaseLine(c, rows) {
   if (c.round >= 5) return finishLine(c, rows);
-  if (c.round === 0) return 'Five rounds. Top the table.';
+  if (c.round === 0) return T_('Five rounds. Top the table.');
   const f = chaseFacts(c, rows);
-  if (f.clinched) return 'Champions, with ' + (f.left === 1 ? 'a round' : f.left + ' rounds') + ' to play';
+  if (f.clinched) return TN_(f.left, 'Champions, with a round to play', 'Champions, with {0} rounds to play');
   const pos = positionPhrase(c, f);
-  if (!f.alive) return pos + ', and out of the title';
+  if (!f.alive) return T_('{0}, and out of the title', pos);
   if (f.place === 0 || fixtureStake(c, rows)) return pos;
-  return pos + '. Still in it';
+  return T_('{0}. Still in it', pos);
 }
 function champNote(c) {
-  const name = c.teams[c.user].name;
-  if (c.round >= 5) return name + ' · ' + chaseTitle(c, standings(c));
-  if (c.round === 0) return name + ' · Round 1 of 5';
+  const name = sideName(c.teams[c.user]);
+  if (c.round >= 5) return name + ' · ' + T_(chaseTitle(c, standings(c)));
+  if (c.round === 0) return name + ' · ' + T_('Round {0} of 5', 1);
   const rows = standings(c), f = chaseFacts(c, rows);
-  return name + ' · ' + (f.clinched ? 'Champions' : ordinal(f.place + 1)) + ' · Round ' + (c.round + 1) + ' of 5';
+  return name + ' · ' + (f.clinched ? T_('Champions') : ordinal(f.place + 1)) + ' · ' + T_('Round {0} of 5', c.round + 1);
 }
 function recordChampResult() {
   if (!champ || champ.round >= 5 || !M || !M.champ || M.demo || M.two || practice || M.champResultDone) return;

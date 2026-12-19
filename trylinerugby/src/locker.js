@@ -29,56 +29,56 @@
      cup won.
    ========================================================= */
 const LOCKER_TIERS = [1, 3, 10];                            // Bronze, Silver, Gold
-const LOCKER_MEDALS = ['Bronze', 'Silver', 'Gold'];
+const LOCKER_MEDALS = [K_('Bronze##medal'), K_('Silver##medal'), K_('Gold##medal')];
 const LOCKER_MAX = 9999;                                     // a count stops here
 /* Each feat: its name (a label, Title Case), its line (one plain sentence for a child), and the ball or boots its Bronze and its
    Silver unlock ('ball:pink', 'boots:red'). Match feats first, in the order of the Locker's grid. */
 const LOCKER_FEATS = [
-  { id:'hat',      name:'Hat-Trick',     line:'Score 3 tries in a match.',       unlock:['ball:white', 'boots:red'] },
-  { id:'sharp',    name:'Sharpshooter',  line:'Kick 3 goals in a match.',        unlock:['boots:white', 'ball:sky'] },
-  { id:'hit',      name:'Big Hitter',    line:'Make 3 Big Hits in a match.',     unlock:['ball:red', 'boots:blue'] },
-  { id:'clean',    name:'Clean Sheet',   line:'Win and let in no tries.',        unlock:['boots:sky', 'ball:blue'] },
-  { id:'golden',   name:'Golden Try',    line:'Win in Golden Try.',              unlock:['ball:orange', 'boots:yellow'] },
-  { id:'comeback', name:'Comeback',      line:'Win after losing at half time.',  unlock:['boots:orange', 'ball:purple'] },
-  { id:'drop',     name:'Drop Goal',     line:'Score a drop goal.',              unlock:['ball:pink', 'boots:pink'] },
-  { id:'fire',     name:'On Fire Twice', line:'Go On Fire twice in a match.',    unlock:['boots:neon', 'ball:neon'] },
-  { id:'champ',    name:'Champions',     line:'Win a Championship.',             unlock:['boots:silver', 'ball:gold'] },
-  { id:'star',     name:'Star Pupil',    line:'Get 3 stars in a mini game.',     unlock:['boots:purple', 'ball:stripes'] },
-  { id:'silver',   name:'Silverware',    line:'Win a cup or a crown.',           unlock:['ball:silver', 'boots:gold'] },
-  { id:'callup',   name:'Call-Up',       line:'Get called up.',                  unlock:['boots:rainbow', 'ball:rainbow'] },
+  { id:'hat',      name:K_('Hat-Trick'),     line:K_('Score 3 tries in a match.'),       unlock:['ball:white', 'boots:red'] },
+  { id:'sharp',    name:K_('Sharpshooter'),  line:K_('Kick 3 goals in a match.'),        unlock:['boots:white', 'ball:sky'] },
+  { id:'hit',      name:K_('Big Hitter'),    line:K_('Make 3 Big Hits in a match.'),     unlock:['ball:red', 'boots:blue'] },
+  { id:'clean',    name:K_('Clean Sheet'),   line:K_('Win and let in no tries.'),        unlock:['boots:sky', 'ball:blue'] },
+  { id:'golden',   name:K_('Golden Try'),    line:K_('Win in Golden Try.'),              unlock:['ball:orange', 'boots:yellow'] },
+  { id:'comeback', name:K_('Comeback'),      line:K_('Win after losing at half time.'),  unlock:['boots:orange', 'ball:purple'] },
+  { id:'drop',     name:K_('Drop Goal'),     line:K_('Score a drop goal.'),              unlock:['ball:pink', 'boots:pink'] },
+  { id:'fire',     name:K_('On Fire Twice'), line:K_('Go On Fire twice in a match.'),    unlock:['boots:neon', 'ball:neon'] },
+  { id:'champ',    name:K_('Champions'),     line:K_('Win a Championship.'),             unlock:['boots:silver', 'ball:gold'] },
+  { id:'star',     name:K_('Star Pupil'),    line:K_('Get 3 stars in a mini game.'),     unlock:['boots:purple', 'ball:stripes'] },
+  { id:'silver',   name:K_('Silverware'),    line:K_('Win a cup or a crown.'),           unlock:['ball:silver', 'boots:gold'] },
+  { id:'callup',   name:K_('Call-Up'),       line:K_('Get called up.'),                  unlock:['boots:rainbow', 'ball:rainbow'] },
 ];
 const LOCKER_EVENTS = { champ:'champ', euro:'silver', world:'silver', tour:'silver', triple:'silver', callup:'callup' };   // lockerEvent's ids and the medal each counts toward
 /* The balls: the first is the ball as it always was. band: two stripes; rainbow: the colours along it; shine: a gold sheen. */
 const LOCKER_BALLS = [
-  { id:'classic', name:'Classic',  fill:'#f6f3ea', line:'#3b2f22' },
-  { id:'white',   name:'White',    fill:'#ffffff', line:'#56626b' },
-  { id:'pink',    name:'Pink',     fill:'#ff7eb6', line:'#6e1a44' },
-  { id:'neon',    name:'Neon',     fill:'#dcff3d', line:'#465400' },
-  { id:'sky',     name:'Sky Blue', fill:'#6fc8f2', line:'#123c52' },
-  { id:'orange',  name:'Orange',   fill:'#ff8a2a', line:'#552700' },
-  { id:'red',     name:'Red',      fill:'#ec3440', line:'#470a10' },
-  { id:'blue',    name:'Blue',     fill:'#3a7bff', line:'#0d2260' },
-  { id:'purple',  name:'Purple',   fill:'#a274ff', line:'#2c1060' },
-  { id:'silver',  name:'Silver',   fill:'#cfd6db', line:'#3c464d', shine:true },
-  { id:'stripes', name:'Stripes',  fill:'#f6f3ea', line:'#1b2747', band:'#c8102e' },
-  { id:'rainbow', name:'Rainbow',  fill:'#f6f3ea', line:'#3b2f22', rainbow:true },
-  { id:'gold',    name:'Gold',     fill:'#ffcf3d', line:'#5e4100', shine:true },
+  { id:'classic', name:K_('Classic'),  fill:'#f6f3ea', line:'#3b2f22' },
+  { id:'white',   name:K_('White'),    fill:'#ffffff', line:'#56626b' },
+  { id:'pink',    name:K_('Pink'),     fill:'#ff7eb6', line:'#6e1a44' },
+  { id:'neon',    name:K_('Neon'),     fill:'#dcff3d', line:'#465400' },
+  { id:'sky',     name:K_('Sky Blue'), fill:'#6fc8f2', line:'#123c52' },
+  { id:'orange',  name:K_('Orange'),   fill:'#ff8a2a', line:'#552700' },
+  { id:'red',     name:K_('Red'),      fill:'#ec3440', line:'#470a10' },
+  { id:'blue',    name:K_('Blue'),     fill:'#3a7bff', line:'#0d2260' },
+  { id:'purple',  name:K_('Purple'),   fill:'#a274ff', line:'#2c1060' },
+  { id:'silver',  name:K_('Silver'),   fill:'#cfd6db', line:'#3c464d', shine:true },
+  { id:'stripes', name:K_('Stripes'),  fill:'#f6f3ea', line:'#1b2747', band:'#c8102e' },
+  { id:'rainbow', name:K_('Rainbow'),  fill:'#f6f3ea', line:'#3b2f22', rainbow:true },
+  { id:'gold',    name:K_('Gold'),     fill:'#ffcf3d', line:'#5e4100', shine:true },
 ];
 /* The boots: the first, Black, is the default and draws as today (the top view shows no boots). */
 const LOCKER_BOOTS = [
-  { id:'black',   name:'Black',      col:'#1c1c1c' },
-  { id:'white',   name:'White',      col:'#f6f3ea' },
-  { id:'red',     name:'Red',        col:'#ec3440' },
-  { id:'blue',    name:'Blue',       col:'#3a7bff' },
-  { id:'neon',    name:'Neon Green', col:'#7dff3d' },
-  { id:'pink',    name:'Pink',       col:'#ff6fb0' },
-  { id:'orange',  name:'Orange',     col:'#ff8a2a' },
-  { id:'sky',     name:'Sky Blue',   col:'#6fc8f2' },
-  { id:'purple',  name:'Purple',     col:'#a274ff' },
-  { id:'yellow',  name:'Yellow',     col:'#ffe03d' },
-  { id:'silver',  name:'Silver',     col:'#cfd6db' },
-  { id:'rainbow', name:'Rainbow',    col:'#ff4f4f', rainbow:true },
-  { id:'gold',    name:'Gold',       col:'#ffcf3d' },
+  { id:'black',   name:K_('Black'),      col:'#1c1c1c' },
+  { id:'white',   name:K_('White'),      col:'#f6f3ea' },
+  { id:'red',     name:K_('Red'),        col:'#ec3440' },
+  { id:'blue',    name:K_('Blue'),       col:'#3a7bff' },
+  { id:'neon',    name:K_('Neon Green'), col:'#7dff3d' },
+  { id:'pink',    name:K_('Pink'),       col:'#ff6fb0' },
+  { id:'orange',  name:K_('Orange'),     col:'#ff8a2a' },
+  { id:'sky',     name:K_('Sky Blue'),   col:'#6fc8f2' },
+  { id:'purple',  name:K_('Purple'),     col:'#a274ff' },
+  { id:'yellow',  name:K_('Yellow'),     col:'#ffe03d' },
+  { id:'silver',  name:K_('Silver'),     col:'#cfd6db' },
+  { id:'rainbow', name:K_('Rainbow'),    col:'#ff4f4f', rainbow:true },
+  { id:'gold',    name:K_('Gold'),       col:'#ffcf3d' },
 ];
 const LOCKER_RAINBOW = ['#ff4f4f', '#ff9a2a', '#ffe03d', '#5fd35f', '#3a9bff', '#8a5cff'];
 /* The Legends: the sides that won a World Cup, named by nation and year only (never a player's name, likeness or nickname), in
@@ -120,6 +120,7 @@ const LEGENDS = [
   legend('women', 'New Zealand', 2017, 'pace', 'power'),
   legend('women', 'England', 2025, 'power', null),
 ];
+const legendName = t => (t.cat === 'women' ? T_('{0} Women##side', listName(t)) : t.cat === 'minis' ? T_('{0} Minis##side', listName(t)) : listName(t));   // a Legends side's name as shown: t.name, its nation in the language
 const lockerList = cat => LEGENDS.filter(t => t.cat === cat);   // one list, 'men' or 'women', in date order: the nth Gold unlocks its nth side, if it has one
 
 /* ---------- the record ---------- */

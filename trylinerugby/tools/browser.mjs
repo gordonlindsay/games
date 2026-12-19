@@ -1,7 +1,7 @@
 // In a real browser: the home does not scroll at the phone sizes with every note showing, Tab follows the screen, and Tick and Trip, cues in play, are not lost under everything else.
 // Needs Chrome, and says so and passes where there is none (a layout can't be measured in Node). Sizes are emulated; this is not a phone.
 import { createRequire } from 'node:module';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -115,6 +115,8 @@ try {
       return JSON.stringify(o); })()`;
     const SCREENS = [
       ['the home (My Team\'s box)', `S.myClub = 'NTH'; D.goHome();`, 1],
+      // re-pinned for Quick Match's simple team screen (1.0 build 9, Matchday menus): it shows each side's shirt and overall, no star rating
+      // (.simple .pk-rate is hidden; Compare stats adds the ability bars), so these six draw none. Earlier:
       // re-pinned for the side-by-side team screen (2026-11-11): one team a side, so a state draws two sets of stars (one in the one-side modes)
       // re-pinned for the Farnham review's Quick Match (main, 2026-12-18): Choose teams is the simple screen (#s-teams.simple), which hides
       // every side's stars (.pk-rate), so its six states draw none; My Team's, the career's and the Locker's screens keep theirs
@@ -202,9 +204,36 @@ try {
     ac(); sndLoad(); for (let i = 0; i < 300 && SAMPLE.state !== 'done'; i++) await new Promise(r => setTimeout(r, 100));
     const win = (d, s) => { const n = Math.floor(rate*s); let sum = 0, b = 0; for (let i = 0; i < d.length; i++) { sum += d[i]*d[i]; if (i >= n) sum -= d[i - n]*d[i - n]; if (sum > b) b = sum; } return 10*Math.log10(Math.max(1e-12, b/n)); };
     const how = k => k === 'bed' ? (m => m.rmsDb) : (m => win(m.samples, ['roar', 'cheer', 'groan'].includes(k) ? 0.4 : 0.05));
-    const out = { state:SAMPLE.state, files:Object.values(SOUND_FILES).flat().map(([f, d, m]) => { const b = SAMPLE.bufs[f]; return b ? [f, b.lead, b.buf.duration - d - 2*(m || 0)] : [f]; }), keys:{} };
-    for (const k of Object.keys(SOUND_FILES)) { const r = [0, 0], clip = [0, 0]; for (const [j, synth] of [[0, false], [1, true]]) for (let i = 0; i < 8; i++) { const m = await soundRender(k, { secs:k === 'bed' ? 8 : 4, samples:true, rate, synth }); r[j] += how(k)(m)/8; clip[j] += m.clipped; } out.keys[k] = [r[0], r[1], clip[0] + clip[1]]; }
+    const out = { gain:SOUND.crowd.gain, rouse:SOUND.crowd.rouse, state:SAMPLE.state, files:Object.values(SOUND_FILES).flat().map(([f, d, m]) => { const b = SAMPLE.bufs[f]; return b ? [f, b.lead, b.buf.duration - d - 2*(m || 0)] : [f]; }), keys:{} };
+    for (const k of Object.keys(SOUND_FILES).filter(k => k === 'bed' || SOUND_NAMES[k])) { const r = [0, 0], clip = [0, 0]; for (const [j, synth] of [[0, false], [1, true]]) for (let i = 0; i < 8; i++) { const m = await soundRender(k, { secs:k === 'bed' ? 8 : 4, samples:true, rate, synth }); r[j] += how(k)(m)/8; clip[j] += m.clipped; } out.keys[k] = [r[0], r[1], clip[0] + clip[1]]; }
     const all = await soundRender(Object.keys(SOUND_NAMES), { secs:4, rate }); out.all = [all.peakDb, all.clipped];
+    // the recorded crowd at rest and at full cry, with no matchday director (AI v AI): the stage's gain, and the rouse taking over from the murmur
+    const cry = async e => { let db = 0, clip = 0; for (let i = 0; i < 8; i++) { const a = new OfflineAudioContext(1, rate*8, rate); sndNoiseMake(a); const bus = sndBus(a);
+      bedBuild(a, bus.input, false, { e, tense:0, t:0, sink:-1 }); const m = sndMeasure((await a.startRendering()).getChannelData(0), rate); db += m.rmsDb/8; clip += m.clipped; } return [db, clip]; };
+    out.cry = [await cry(0), await cry(1)];
+    // a try (the owner played build 13, 2026-12-19: "It still looks like a white noise cheer when I scored the try"): the crowd at full cry, the swell under the
+    // roar and the roar, each alone and together, the same takes in each (Math.random seeded for the render). The roar's loudest 400 ms over the crowd's at full cry;
+    // the limiter's most pull on the mix (its power against the sum of its parts', each 100 ms); and the crowd after the roar against itself untouched (a dip is pumping)
+    { let seed = 1; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }, real = Math.random;
+      const pw = (d, a, b) => { let s = 0; for (let i = Math.floor(a*rate); i < Math.floor(b*rate); i++) s += d[i]*d[i]; return s/(Math.floor(b*rate) - Math.floor(a*rate)); }, db = p => 10*Math.log10(Math.max(1e-12, p));
+      const loud = (d, a, b) => { const n = Math.floor(rate*0.4); let s = 0, best = 0; for (let i = Math.floor(a*rate); i < Math.floor(b*rate); i++) { s += d[i]*d[i]; if (i - n >= Math.floor(a*rate)) s -= d[i - n]*d[i - n]; if (s > best) best = s; } return db(best/n); };
+      const go = async o => { seed = o.seed; Math.random = rnd; const T = 2.5, a = new OfflineAudioContext(1, rate*9, rate); sndNoiseMake(a); const bus = sndBus(a);
+        const V = o.bed ? bedBuild(a, bus.input, false, { e:1, tense:0, t:0, sink:-1 }) : null;
+        // the swell as the game sets it for a crowd at full cry (bedSwellTo, src/sound.js: since the review of 2026-12-19 a crowd at full cry gives way to the roar).
+        // A copy of the game from before then has no bedSwellTo and swelled to SOUND.swell.roar[0] from any crowd: that is read instead, so this check measures
+        // that copy as it was and fails on it, rather than stopping in the suspended render (an error in this callback would leave it suspended for ever)
+        a.suspend(T).then(() => { try { if (V && o.swell) { const g = V.swell.gain, [up0, hold, back] = SOUND.swell.roar, up = typeof bedSwellTo === 'function' ? bedSwellTo('roar', 1) : up0; g.setValueAtTime(1, T); g.linearRampToValueAtTime(up, T + 0.25); g.setTargetAtTime(1, T + 0.25 + hold, back/3); }
+          if (o.roar) { seed = o.seed + 99; sndStart(a, bus.input, 'roar'); } } finally { a.resume(); } });
+        const d = (await a.startRendering()).getChannelData(0); Math.random = real; return d; };
+      const t = { lead:0, over:0, pull:0, after:0, n:4 };
+      for (let i = 0; i < t.n; i++) {
+        const s = 500 + i*1000, still = await go({ seed:s, bed:true }), bed = await go({ seed:s, bed:true, swell:true }), roar = await go({ seed:s, roar:true }), mix = await go({ seed:s, bed:true, swell:true, roar:true });
+        t.lead += (loud(roar, 0, 9) - loud(still, 2, 9))/t.n; t.over += (loud(roar, 0, 9) - loud(bed, 2.5, 7))/t.n;
+        let pull = 0; for (let x = 2.5; x < 8.9; x += 0.1) pull = Math.min(pull, db(pw(mix, x, x + 0.1)) - db(pw(bed, x, x + 0.1) + pw(roar, x, x + 0.1)));
+        t.pull += pull/t.n; t.after += (db(pw(mix, 7.5, 9)) - db(pw(bed, 7.5, 9) + pw(roar, 7.5, 9)))/t.n;
+        if (i === 0) { t.rest = await cry(0); t.full = db(pw(still, 2, 9)); t.roar = loud(roar, 0, 9); }
+      }
+      out.try = t; }
     return JSON.stringify(out); })();0` });
   const rec = JSON.parse((await snd.send('Runtime.evaluate', { expression:'window.__rec', awaitPromise:true, returnByValue:true })).result.result.value);
   ok(rec.state === 'done' && rec.files.every(f => f.length === 3), `every recording fetched and decoded by the browser (${rec.files.filter(f => f.length === 3).length} of ${rec.files.length})`);
@@ -212,6 +241,72 @@ try {
   console.log('Recording v recipe through the bus, dB: ' + Object.entries(rec.keys).map(([k, v]) => k + ' ' + v[0].toFixed(1) + ' v ' + v[1].toFixed(1)).join('; '));
   for (const [k, [r, s]] of Object.entries(rec.keys)) ok(Math.abs(r - s) <= 2, `${k}: the recording as loud as its recipe, within 2 dB (${(r - s).toFixed(1)})`);
   ok(Object.values(rec.keys).every(v => v[2] === 0) && rec.all[1] === 0, `nothing clips, recordings or recipes, one at a time or all at once (all at once: ${rec.all[0].toFixed(1)} dB peak)`);
+  // the stage's range and how much of the rouse is heard at full cry are read from the page (SOUND.crowd.gain and .rouse): 0.85 to 1.4 and 0.7 since 2026-12-19,
+  // 0.85 to 1.75 and 1 before (when this check had 20*log10(1.75/0.85) and 3 to 9 dB written in). The rouse's file is 6 dB over the murmur's (tools/sound-make.py TARGET)
+  { const [[rest, c0], [full, c1]] = rec.cry, [g0, g1] = rec.gain, [, top, keep] = rec.rouse, stage = 20*Math.log10(g1/g0), rouse = 10*Math.log10(top*top*Math.pow(10, 0.6) + keep*keep);
+    console.log(`The recorded crowd through the bus, RMS dB: at rest ${rest.toFixed(1)}, at full cry ${full.toFixed(1)} (the stage's gain alone is ${stage.toFixed(1)} of it, the rouse ${rouse.toFixed(1)} by its gains)`);
+    ok(Math.abs(full - rest - stage - rouse) < 2 && !c0 && !c1, `at full cry the excited crowd over the murmur adds ${(full - rest - stage).toFixed(1)} dB to the stage's own, ${rouse.toFixed(1)} by its gains within 2, and nothing clips`); }
+  { const t = rec.try;
+    console.log(`A try through the bus, dB: the crowd at rest ${t.rest[0].toFixed(1)} RMS, at full cry ${t.full.toFixed(1)}, the roar's loudest 400 ms ${t.roar.toFixed(1)}; the roar over the crowd's loudest 400 ms at full cry ${t.lead.toFixed(1)}, over the crowd swelled under it ${t.over.toFixed(1)}; the limiter's most pull on the try ${t.pull.toFixed(1)}; the crowd after it ${t.after.toFixed(1)}`);
+    // the owner, 2026-12-19, build 13: "the sounds I'm not really hearing". The crowd at rest was 23 dB under the roar (-44.3 against -20.9); now within 18
+    ok(t.rest[0] > t.roar - 18, `the crowd at rest can be heard under the play: ${(t.roar - t.rest[0]).toFixed(1)} dB under the roar, never more than 18`);
+    // 5.5 until the review of 2026-12-19, 6 since: 6.3 on 2026-12-19, the crowd at full cry as it was, the stage's 1.4 with the rouse at 0.7
+    ok(t.lead >= 6, `the roar stands 6 dB or more over the crowd at full cry (${t.lead.toFixed(1)})`);
+    // and over the crowd under it while it plays (SOUND.swell.roar). 3 until the review of 2026-12-19, when the crowd at full cry still swelled to 1.4 under the
+    // roar (4.3 dB, build 13's 3.3); 6 since the crowd at full cry gives way to the roar (7.3 on 2026-12-19): the try is the roar's, not the crowd's loops'
+    ok(t.over >= 6, `and 6 or more over the crowd under it while it plays (${t.over.toFixed(1)} dB)`);
+    ok(t.pull > -3 && Math.abs(t.after) < 1, `and the bus's limiter does not pump: it takes at most ${(-t.pull).toFixed(1)} dB off the try, under 3, and the crowd after it is itself (${t.after.toFixed(1)} dB)`); }
+  // The try, a cheer and a groan in a match you play (the review of 2026-12-19: every match you play has the matchday director, and nothing had measured the
+  // try through it). tools/crowd-mix.mjs plays each moment through the real game in Node and writes down every value the game sets on the crowd bed (the
+  // swell, the stage's gain and tone, the murmur and the excited loop, the ground's mood with the booth's ducking) and every crowd sound it plays. Here they
+  // play through the real bed and bus in stereo, with the real ground (src/grounds.js: its filters, its echo, and its stereo panner, which at the centre takes
+  // 3 dB off the mono bed; the review's own emulation had no panner and read the crowd 3 dB louder): four seeded renders of the crowd, the sound, and the two
+  // together. A try: the roar's loudest 400 ms over the crowd's loudest at full cry before it, and over the crowd's loudest while it plays. A cheer or a
+  // groan: its loudest 400 ms over the crowd in the same 400 ms, the crowd as it is at the moment it plays. And the limiter on each: its most pull on any 100 ms
+  // under 3 dB, and the crowd after it within 1 dB of itself
+  { const cm = spawnSync(process.execPath, [path.join(root, 'tools/crowd-mix.mjs')], { encoding:'utf8', maxBuffer:64*1024*1024 });
+    if (cm.status !== 0) throw Error('tools/crowd-mix.mjs: ' + cm.stderr);
+    await snd.send('Runtime.evaluate', { expression:`window.__mix = (async () => { const rate = 48000, CASES = ${cm.stdout.trim()};
+      // the director's ground on the test page: the real src/grounds.js, and matchdayBed as src/matchday.js has it (the rain's patter left out)
+      if (typeof K_ !== 'function') window.K_ = s => s;
+      window.__day = null; window.dayCurrent = () => window.__day;
+      window.matchdayBed = (v, swell) => { if (!window.__day) { swell.connect(v.out); return; } const g = v.mood = sndAdd(v, v.a.createGain()); g.gain.value = 1; dayGroundBus(v, swell, g); g.connect(v.out); };
+      await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'src/grounds.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+      let seed = 1; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }, real = Math.random;
+      const db = p => 10*Math.log10(Math.max(1e-12, p)), pw = (d, a, b) => { let s = 0; const i0 = Math.floor(a*rate), i1 = Math.floor(b*rate); for (let i = i0; i < i1; i++) s += d[i]; return s/(i1 - i0); };
+      const loud = (d, a, b) => { const n = Math.floor(rate*0.4), i0 = Math.floor(a*rate); let s = 0, best = 0, at = a; for (let i = i0; i < Math.min(d.length, Math.floor(b*rate)); i++) { s += d[i]; if (i - n >= i0) s -= d[i - n]; if (s > best) { best = s; at = (i - n + 1)/rate; } } return [db(best/n), Math.max(a, at)]; };
+      const go = async (C, o) => { seed = o.seed; Math.random = rnd; const a = new OfflineAudioContext(2, rate*10, rate); sndNoiseMake(a); const bus = sndBus(a);
+        if (o.bed) { window.__day = C.ground ? { ground:DAY_GROUNDS[C.ground] } : null;
+          const V = bedBuild(a, bus.input, false, { e:C.e, tense:0, t:0, sink:-1 }); window.__day = null;
+          const P = { swell:V.swell.gain, crowd:V.crowd.gain, tone:V.tone.frequency, rouse:V.rouse && V.rouse.gain, murmur:V.murmur && V.murmur.gain, mood:V.mood && V.mood.gain };
+          for (const [k, { init, ev }] of Object.entries(C.params)) { const p = P[k]; p.setValueAtTime(init, 0);
+            for (const [ty, v, t, c] of ev) { if (ty === 'cancel') p.cancelScheduledValues(v); else if (ty === 'set') p.setValueAtTime(v, t); else if (ty === 'lin') p.linearRampToValueAtTime(v, t); else if (ty === 'exp') p.exponentialRampToValueAtTime(v, t); else p.setTargetAtTime(v, t, c); } } }
+        if (o.snd) C.sounds.forEach(([t, k], i) => a.suspend(Math.round(t*rate/128)*128/rate).then(() => { try { seed = o.seed + 99 + i; sndStart(a, bus.input, k); } finally { a.resume(); } }));
+        const b = await a.startRendering(), L = b.getChannelData(0), R = b.getChannelData(1), d = new Float32Array(L.length); Math.random = real;
+        for (let i = 0; i < L.length; i++) d[i] = (L[i]*L[i] + R[i]*R[i])/2;   // the power of the two sides: the same wherever the ground's panner leans
+        return d; };
+      const out = [];
+      for (const C of CASES) { const r = { name:C.name, kind:C.kind, ground:C.ground, full:0, lead:0, over:0, same:0, pull:0, after:0 }, n = 4, at = C.at;
+        for (let i = 0; i < n; i++) { const s = 500 + i*1000, bed = await go(C, { seed:s, bed:true }), snd = await go(C, { seed:s, snd:true }), mix = await go(C, { seed:s, bed:true, snd:true });
+          const [sl, sp] = loud(snd, at, at + 4.5), [fl] = loud(bed, 1.6, at), [ol] = loud(bed, at, at + (C.kind === 'try' ? 4.5 : 2.2));
+          r.full += fl/n; r.lead += (sl - fl)/n; r.over += (sl - ol)/n; r.same += (db(pw(snd, sp, sp + 0.4)) - db(pw(bed, sp, sp + 0.4)))/n;
+          let pull = 0; for (let x = at; x < 9.8; x += 0.1) pull = Math.min(pull, db(pw(mix, x, x + 0.1)) - db(pw(bed, x, x + 0.1) + pw(snd, x, x + 0.1)));
+          r.pull += pull/n; r.after += (db(pw(mix, at + 5, at + 6.3)) - db(pw(bed, at + 5, at + 6.3) + pw(snd, at + 5, at + 6.3)))/n; }
+        out.push(r); }
+      return JSON.stringify(out); })();0` });
+    const mx = JSON.parse((await snd.send('Runtime.evaluate', { expression:'window.__mix', awaitPromise:true, returnByValue:true })).result.result.value);
+    const f = x => x.toFixed(1), calm = r => r.pull > -3 && Math.abs(r.after) < 1, tries = mx.filter(r => r.kind === 'try'), shots = mx.filter(r => r.kind !== 'try');
+    console.log('The crowd in a match, through the bus in stereo, dB (the crowd\'s loudest 400 ms before; the sound over it: before, while it plays, in its own loudest 400 ms; the limiter\'s pull; the crowd after): ' + mx.map(r => `${r.name} ${f(r.full)}, ${f(r.lead)}, ${f(r.over)}, ${f(r.same)}, ${f(r.pull)}, ${f(r.after)}`).join('; '));
+    // the four grounds the review measured (a915b06: the roar 10.8 and 10.0 at a club ground, 9.5 and 8.7 late in a one-score game, 7.1 and 6.5 at an
+    // international ground and 5.6 and 5.0 late there): every one 6 or more, both ways
+    const dir = tries.filter(r => r.ground);
+    ok(dir.length === 4 && dir.every(r => r.lead >= 6 && r.over >= 6 && calm(r)), `a try in a match you play, at a club ground and an international one, late in a one-score game or not: the roar 6 dB or more over the crowd at full cry and over the crowd while it plays, and the limiter does not pump (${dir.map(r => r.name + ' ' + f(r.lead) + ' and ' + f(r.over) + ', pull ' + f(r.pull) + ', after ' + f(r.after)).join('; ')})`);
+    // with no director (AI v AI), as the game moves the crowd through it (the excitement letting go to 0.55 under the roar): a915b06 6.6 and 5.5
+    const ai = tries.find(r => !r.ground);
+    ok(ai && ai.lead >= 6 && ai.over >= 6 && calm(ai), `and with no director (AI v AI), the crowd as the game moves it: ${f(ai.lead)} and ${f(ai.over)}, pull ${f(ai.pull)}, after ${f(ai.after)}`);
+    // a cheer (a conversion, a line break near the line, the relief at a home turnover) or a groan (a missed kick, a home attack lost 3m out): with no director, at
+    // a club ground and an international one. a915b06: a line break's cheer 2.8 dB under the crowd with no director and 2.0 over it at an international ground
+    ok(shots.length === 15 && shots.every(r => r.same >= 3 && calm(r)), `every cheer and groan 3 dB or more over the crowd at the moment it plays, and the limiter does not pump (${shots.map(r => r.name + ' ' + f(r.same)).join('; ')})`); }
   await snd.close();
 } finally { if (context) await browser.close(); else browser.kill('SIGKILL'); server.close(); }
 console.log((failed ? `Home fit: ${passed} passed, ${failed} failed` : `Home fit: ${passed} checks passed`) + (PENDING.length ? ` · ${PENDING.length} pending for the builders: ${PENDING.join('; ')}` : ''));

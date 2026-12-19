@@ -11,7 +11,8 @@
      'cup'      the European Cup, when he has just won a European league (CAREER_EURO: England, France, the United Rugby Championship, South Africa).
      'intl'     the international window, when his overall is at or above CAREER_CALL.bar at the end of the league (or the cup):
                 his country's six in its category's twelve (natGroup) as a season, or in a World Cup year (4, 8, 12) the World Cup.
-                His country is picked at his first call-up, from the career's Men or Women twelve (natList), and kept.
+                His country is his union's side (Tonga's and Samoa's, beyond the twelve: NAT_MORE, their Pacific six), or picked at his
+                first call-up from the career's Men or Women twelve (natList), and kept.
      'tour'     the Home Nations Tour, in years 2, 6, 10, after the window, for a home-nation player (CAREER_HOME) rated
                 CAREER_CALL.tour or more.
      'transfer' two or three offers from clubs near his level (CAREER_MOVE), and Stay; then the next year, at his club's league.
@@ -57,7 +58,7 @@ const CAREER_CALL = { bar:80, tour:88, every:4, tourAt:2 };
 const CAREER_MOVE = { from:[61, 99], to:[58, 75], band:1, offers:[2, 3] };
 const CAREER_EURO = ['eng', 'fra', 'cel', 'rsa'];   // the leagues whose winners play the European Cup (the cups engine's CUPS.euro.lists)
 const CAREER_HOME = ['ENG', 'IRE', 'SCO', 'WAL'];   // the home nations: the tour is theirs (CUPS.tour.from), and so is the Triple Crown
-const CAREER_CUP_NAME = { county:'County Cup', euro:'European Cup', world:'World Cup', tour:'Home Nations Tour' };   // a county cup's own name is on the cup (cupTitle)   // the cups engine's names (CUPS)
+const CAREER_CUP_NAME = { county:K_('County Cup'), euro:K_('European Cup'), world:K_('World Cup'), tour:K_('Home Nations Tour') };   // a county cup's own name is on the cup (cupTitle)   // the cups engine's names (CUPS)
 const CAREER_KINDS = ['league', 'county', 'euro', 'world', 'tour', 'triple'];   // a trophy's kind, in the card's order
 const CAREER_TROPHIES = 60;                          // the most kept, the latest
 const CAREER_POS = { F:[1, 2, 3], B:[4, 5, 6, 7] };   // sevens: forwards wear 1 to 3, backs 4 to 7
@@ -70,7 +71,7 @@ const CAREER_TRAIN = [1, 3, 5, 8];                   // skill points for 0, 1, 2
    are hidden for the youngest (practiceBarred), so the Kids level, Minis and a Mini have no game that trains Power: their Power comes
    from match tackles and the dilemmas (Tackle Drills, Gym Session). A Junior trains it at Tackling, Driving being an Adult's only. */
 const CAREER_DRILL_SKILL = { tag:'pace', egg:'handling', pass:'handling', circle:'handling', tackle:'power', scrum:'power', back:'handling', cones:'pace', defend:'pace', kick:'kicking' };
-const CAREER_DRILL_NAME = { tag:'Tag Chase', egg:'Bouncy Egg', pass:'Create a Gap', circle:'Pass Around the Circle', tackle:'Tackling', scrum:'Driving', back:'Ball Back', cones:'Cones', defend:'Defend a Breakaway', kick:'Kicking' };   // only if a drill has no name of its own
+const CAREER_DRILL_NAME = { tag:K_('Tag Chase'), egg:K_('Bouncy Egg'), pass:K_('Create a Gap'), circle:K_('Pass Around the Circle'), tackle:K_('Tackling'), scrum:K_('Driving'), back:K_('Ball Back'), cones:K_('Cones'), defend:K_('Defend a Breakaway'), kick:K_('Kicking') };   // only if a drill has no name of its own
 /* A match's deeds by your player: each try a point of Pace and one of Handling, each tackle a point of Power, each goal
    kicked a point of Kicking. At most CAREER_DEED_CAP points a match: training is where most of it comes from. */
 const CAREER_DEEDS = { tries:{ pace:1, handling:1 }, goals:{ kicking:1 }, tackles:{ power:1 } };
@@ -102,7 +103,7 @@ const careerLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(
 /* ---------- skills ---------- */
 function careerSkills() {                            // [key, label]: the team abilities, plus Stamina while the teams don't have it yet
   const out = ABILITIES.map(([k, l]) => [k, l]);
-  if (!out.some(([k]) => k === 'stamina')) out.push(['stamina', 'Stamina']);
+  if (!out.some(([k]) => k === 'stamina')) out.push(['stamina', K_('Stamina')]);
   return out;
 }
 const careerSkillKeys = () => careerSkills().map(([k]) => k);
@@ -127,7 +128,18 @@ function careerLook(l, cat) {
 /* ---------- clubs, leagues and nations ---------- */
 const careerSide = t => cleanSide(t);
 const careerCat = cr => (cr && cr.cat === 'women' ? 'women' : 'men');   // Men | Women: Career has no Minis
-const careerNations = cat => natList(cat).filter(t => !t.legend);      // the twelve to be called up for: never a Legends side
+const careerNations = cat => natPlays(cat).filter(t => !t.legend);     // the twelve and the sides beyond it (NAT_MORE): never a Legends side
+/* The union (settings, src/lang.js) decides where a career starts and who calls him up (the owner, 2026-12-18): a new career starts at a club
+   of the union's country, where the game has its clubs, and can move anywhere after; the first call-up is the union's own side where the
+   category has it (one of the twelve, or on Men Tonga or Samoa: NAT_MORE), else a pick of the twelve, as a player qualifying by residence would. The union is kept on the career
+   as it starts (cr.union), so a later change in Settings never moves a career; a career from before unions has none, and picks. */
+const CAREER_UNION = { on:true };                   // the union's rules on (the tools turn them off to check the rest as it was)
+const clubHome = t => { if (!t || t.custom || isNation(t)) return null; const l = listHomeOf(t); return l ? pickHome(l.key, t) : null; };
+const careerHomes = {};                            // a country's answer, worked out once: the lists never change while the game runs
+const careerHomeHas = id => (id in careerHomes ? careerHomes[id] : (careerHomes[id] = ALL_TEAMS.some(t => clubHome(t) === id)));
+const careerHomeFits = (t, id = unionId) => !CAREER_UNION.on || !t || !!t.custom || !careerHomeHas(id) || clubHome(t) === id;
+const careerOwnSide = cr => (CAREER_UNION.on && cr && cr.union ? careerNations(careerCat(cr)).find(t => t.id === cr.union) || null : null);
+const careerCallUps = cr => { const own = careerOwnSide(cr); return own ? [own] : natList(careerCat(cr)).filter(t => !t.legend); };   // by residence: a pick of the twelve, never Tonga or Samoa
 const careerNation = (id, cat) => { const l = careerNations(cat); return l.find(t => t.id === id) || l.find(t => t.id === 'ENG'); };   // the category's own side
 const careerClubs = () => NATIONAL.flat();           // where an offer comes from: every national league, Scotland's included
 const careerClubById = id => careerClubs().find(t => t.id === id) || null;
@@ -154,7 +166,7 @@ function careerLeague(cr) {                          // his club's league now: M
   const key = careerLeagueKey(cr.league, cr.club);
   return key === IMPORT_POOL && !importLeague ? 'sur' : key;
 }
-const careerLeagueName = key => (key === IMPORT_POOL ? 'My League' : (TEAM_LISTS.find(l => l.key === key) || { name:'' }).name);
+const careerLeagueName = key => (key === IMPORT_POOL ? K_('My League') : (TEAM_LISTS.find(l => l.key === key) || { name:'' }).name);
 /* Where he plays now: his country in the international window and on tour, his club otherwise. */
 const careerWhere = cr => (cr.phase === 'intl' || cr.phase === 'tour' ? 'intl' : 'league');
 function careerTeamFor(cr, where) { return catSide(careerTeamBase(cr, where || careerWhere(cr)), careerCat(cr)); }
@@ -191,6 +203,7 @@ function careerCreate(o) {
   const cr = { name:careerName(o.name), pos, num:nums.includes(o.num) ? o.num : nums[0], club, league:careerLeagueKey(o.league, club), cat:careerCat(o),
     look:careerLook(o.look, careerCat(o)),           // his look, on the career's body (Men | Women). In cleanCareer's order
     proMode:o.proMode === true,                      // Pro Mode, your player alone (career-pro.js). Its own line, and in cleanCareer's order
+    union:unionOf(o.union) ? o.union : unionId,      // the union it starts under (careerOwnSide): kept, whatever Settings says later
     country:null, skills, year:1, phase:'league', seasons:0, season:null, cup:null, offers:null, trained:false,
     history:[], totals:{ matches:0, tries:0, tackles:0, goals:0 }, trophies:[] };
   cr.life = careerLifeNew();                         // Energy, Morale and Team Spirit (src/career-life.js)
@@ -286,7 +299,8 @@ function careerAdvance(country) {
   careerBank(cr, out);
   if(out.won){const side=cr.season?cr.season.teams[cr.season.user]:cr.cup.teams[careerCupUser(cr.cup)];pressEvent(cr,'trophy',side.name,side);}
   if (out.next.phase === 'intl' && out.next.first) {
-    cr.country = careerNations(careerCat(cr)).some(t => t.id === country) ? country : 'ENG';
+    const own = careerOwnSide(cr);
+    cr.country = own ? own.id : careerNations(careerCat(cr)).some(t => t.id === country) ? country : 'ENG';
     careerLocker('callup');
     pressEvent(cr,'call',careerNations(careerCat(cr)).find(t=>t.id===cr.country)?.name||cr.country);
   }
@@ -363,7 +377,7 @@ function careerTrainDone(res) {
 }
 function careerTrain(id) {
   if (!careerCanTrain(career) || !careerDrills(career).some(d => d.id === id)) return false;
-  practiceStart(id, { onDone:careerTrainDone, leaveLabel:'Back to Career' });
+  practiceStart(id, { onDone:careerTrainDone, leaveLabel:K_('Back to Career') });
   return true;
 }
 
@@ -536,6 +550,7 @@ function cleanCareer(c) {
   return { name:careerName(c.name), pos, num:CAREER_POS[pos].includes(c.num) ? c.num : CAREER_POS[pos][0], club, league:careerLeagueKey(c.league, club), cat,
     look:careerLook(c.look, cat),                    // a career from before the look builder, or a broken look, takes the default on its own body
     proMode:c.proMode === true,                      // Pro Mode (career-pro.js): a career from before it is Whole Team
+    ...(typeof c.union === 'string' && unionOf(c.union) ? { union:c.union } : null),
     country, skills, year, phase, seasons:careerInt(c.seasons, 0, 100000) || 0, season, cup, offers,
     trained:c.trained === true && (season ? season.round < 5 : !!cup), history, totals, trophies,
     life:careerLifeClean(c.life), ...(c.path ? {path:sevenPath(c.path,CAREER_POS[pos].includes(c.num)?c.num:CAREER_POS[pos][0])} : {}) };

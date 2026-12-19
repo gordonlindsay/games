@@ -8,7 +8,7 @@ const read = name => readFileSync(new URL('../src/' + name,import.meta.url), 'ut
 const data = read('data.js');
 const x = vm.createContext({CUT_IN:0.22, hyp:Math.hypot, isHuman:()=>false, traitBand:()=>1,
   clamp:(n,a,b)=>Math.max(a,Math.min(b,n)), BED:null, career:null, cup:null, champ:null});
-vm.runInContext(data.slice(data.indexOf('const KICK ='),data.indexOf('const HALF_SECONDS'))+
+vm.runInContext(read('lang.js') + data.slice(data.indexOf('const KICK ='),data.indexOf('const HALF_SECONDS'))+   // lang.js: T_ and K_, in English
   read('goal-kicks.js') + read('grounds.js') + read('booth-scores.js') +
   '\nthis.ground=DAY_GROUNDS.club;', x);
 let d, m, checks=0;
@@ -39,7 +39,11 @@ eq(kick('conversion',35,.175).res,'barIn');cue('convert','01');
 m.goal.judged=false;cue('convert',null);
 m.goal.judged=true;cue('convert',null,1);
 m.cut=null;m.phase='play';cue('drop',null);
-eq(kick('conversion',10,.51,6).grade,'Wind');cue('miss','02');
+eq(kick('conversion',10,.51,6).grade,'Wind##why the kick missed');cue('miss','02');
+// The same kick in French: the grade stays the data phrase, so the wind's line still plays, and the banner shows it in French
+vm.runInContext(read('lang-fr.js')+"\nlangCode='fr';",x);
+eq(kick('conversion',10,.51,6).grade,'Wind##why the kick missed');cue('miss','02');eq(x.T_(m.goal.grade),'Le vent\u00a0!','French wind banner');
+vm.runInContext("langCode='en';",x);eq(x.T_(m.goal.grade),'Wind','English wind banner');
 eq(kick('conversion',10,.51,9).res,'wideR');cue('miss',null);
 eq(kick('conversion',60,.51,-6).res,'wideL');cue('miss','02');
 m.goal.grade='Pure Strike';cue('miss',null);

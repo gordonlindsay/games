@@ -20,12 +20,12 @@
      the band Crunch adds, a tackle Hand-Off broke or made a Fend, a catch or an offload Safe Hands kept from going astray.
    ========================================================= */
 const TRAITS = [   // in ABILITIES order; name is the label everywhere (cards, call-outs, the career hub)
-  { id:'burst',   name:'Burst',      skill:'pace',     unlock:80, shirts:[7] },        // the wing
-  { id:'crunch',  name:'Crunch',     skill:'power',    unlock:80, shirts:[1, 2, 3] },  // a forward
-  { id:'handoff', name:'Hand-Off',   skill:'power',    unlock:90, shirts:[6] },        // the centre
-  { id:'safe',    name:'Safe Hands', skill:'handling', unlock:80, shirts:[4] },        // the scrum-half
-  { id:'boot',    name:'Long Boot',  skill:'kicking',  unlock:80, shirts:[5] },        // the fly-half
-  { id:'engine',  name:'Engine',     skill:'stamina',  unlock:80, shirts:[1, 2, 3] },  // a forward
+  { id:'burst',   name:K_('Burst'),      skill:'pace',     unlock:80, shirts:[7] },        // the wing
+  { id:'crunch',  name:K_('Crunch'),     skill:'power',    unlock:80, shirts:[1, 2, 3] },  // a forward
+  { id:'handoff', name:K_('Hand-Off'),   skill:'power',    unlock:90, shirts:[6] },        // the centre
+  { id:'safe',    name:K_('Safe Hands'), skill:'handling', unlock:80, shirts:[4] },        // the scrum-half
+  { id:'boot',    name:K_('Long Boot'),  skill:'kicking',  unlock:80, shirts:[5] },        // the fly-half
+  { id:'engine',  name:K_('Engine'),     skill:'stamina',  unlock:80, shirts:[1, 2, 3] },  // a forward
 ];
 const TRAIT = {
   star:5,                                   // the ability a team needs for that ability's star(s)
@@ -58,7 +58,7 @@ function teamStars(t, taken) {
   return out;
 }
 /* The team cards' line: the trait names, in TRAITS order. */
-const teamTraitNames = t => [...teamStars(t).values()].flat().sort((a, b) => TRAITS.indexOf(TRAIT_BY[a]) - TRAITS.indexOf(TRAIT_BY[b])).map(id => TRAIT_BY[id].name);
+const teamTraitNames = t => [...teamStars(t).values()].flat().sort((a, b) => TRAITS.indexOf(TRAIT_BY[a]) - TRAITS.indexOf(TRAIT_BY[b])).map(id => T_(TRAIT_BY[id].name));
 /* Your career player's traits: each one his skill has reached. */
 const careerTraitIds = cr => (cr && cr.skills ? TRAITS.filter(tr => (+cr.skills[tr.skill] || 0) >= tr.unlock).map(tr => tr.id) : []);
 /* Hand them out for this match: newMatch, then careerArm once your player is known. Nothing outside a match you play. */

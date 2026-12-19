@@ -335,12 +335,12 @@ function userMove(p, dt, inp) {
 }
 function throwUserPass(c, shown) {
   sideOf(c.team).pass = null;
-  if (!shown || !shown.to) { say('No Support', 'small'); return; }
+  if (!shown || !shown.to) { say(K_('No Support'), 'small'); return; }
   passOrBlock(c, shown.to, { long:!!shown.gold });          // the other side's human may get a Block on it
 }
 function startUserPass(c) {                                // a tap (no hold) is today's pass; a finger still down starts the charge. Inside the catch gate the press is kept, not dropped.
   const S = sideOf(c.team), inp = inputOf(c.team), pref = inp.world().y;
-  const called = dayQuickTarget(c,pref), to = called || pickReceiver(c, pref);
+  const called = dayQuickTarget(c,pref), to = called || (passLenOn() ? passPlan(c, pref, 0).to : pickReceiver(c, pref));   // PASS_LEN: a tap is the nearest man on the stick's side
   if (!inp.aDown) {
     S.pass = { mode:'tap', to, t:0 };
     if (c.hold >= LONG.gate) throwUserPass(c, shownPass(c));
@@ -363,7 +363,7 @@ function tickUserPass(t, dt) {
     throwUserPass(c, shownPass(c));
     return;
   }
-  if (p.t >= LONG.auto && c.hold >= LONG.gate) throwUserPass(c, shownPass(c));
+  if (p.t >= passAuto() && c.hold >= LONG.gate) throwUserPass(c, shownPass(c));   // a full hold throws itself
 }
 function userKick(t, power) {
   const c = ctrlOf(t);
@@ -423,7 +423,7 @@ function sideStep(c, j, s) {                               // the carrier steps 
   const K = MOVES.step;
   c.side = K.side; c.vx += j.x*K.push; c.vy += j.y*K.push;
   M.stats.steps = (M.stats.steps || 0) + 1; st('steps' + c.team);
-  if (ringed(c)) tag('Side Step', c.x, c.y);
+  if (ringed(c)) tag(K_('Side Step'), c.x, c.y);
   sfx('whoosh'); buzz(15, c.team);
   artStepped(c, s);                                        // the art's feint: render-only, nothing else reads it
 }
@@ -440,8 +440,8 @@ function dummyPass(c, r) {                                 // c shows a pass to 
     q.vy += (Math.sign(r.y - q.y) || 1)*K.shove;
     q.bite = K.drift; q.biteTo = r;
     st('sold' + t);
-    tag('Dummy', c.x, c.y); buzz(15, t);
-  } else if (isHuman(t)) tag('Not Fooled', c.x, c.y);
+    tag(K_('Dummy'), c.x, c.y); buzz(15, t);
+  } else if (isHuman(t)) tag(K_('Not Fooled'), c.x, c.y);
   return true;
 }
 const dirKeyHeld = (inp, d) => { for (const code of inp.keys) { const k = KEYDIR[code]; if (k && (d == null || keyFwd(inp, k)*d < 0)) return true; } return false; };   // any direction key, or (with d) one pointing back toward his own line
@@ -481,7 +481,7 @@ function gestureStep(t, dt) {                              // one human side's o
   if (G.pull != null) { if (backKey) G.kb = true; if (keyHeld) G.keyed = true; if (G.t - G.pull > KD.ret) G.pull = null; }
   if (G.pull != null && G.t > G.pull && F >= KD.on) {
     G.pull = null; G.lastRun = 0;
-    if ((!G.keyed || G.kb) && M.dclock - c.dumAt >= KD.cd) { const v = G.v; if (dummyPass(c, shownPass(c).to)) { c.dumAt = M.dclock; if (v) { c.vx = v.x; c.vy = v.y; } } }   // on keys the pull must have been the back key itself; the cooldown is the carrier's, on the match clock, as the CPU's is
+    if ((!G.keyed || G.kb) && M.dclock - c.dumAt >= KD.cd) { const v = G.v; if (dummyPass(c, dummyTo(c))) { c.dumAt = M.dclock; if (v) { c.vx = v.x; c.vy = v.y; } } }   // on keys the pull must have been the back key itself; the cooldown is the carrier's, on the match clock, as the CPU's is
   }
 }
 /* Phase A reads every human slot's edges; Phase B resolves the side in possession first (the carrier's team, the passer's team
@@ -541,7 +541,7 @@ function moveAll(dt) {
     if (p.down > 0) { p.down -= dt; steer(p, 0, 0, 16, dt); continue; }
     if (ua[p.team] && ringed(p)) {
       const inp = inputOf(p.team);
-      const B = RUCKPICK.on && M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker === p ? ruckBox(M.set.team, M.set.x, M.set.y) : null;
+      const B = RUCKPICK.on && M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker === p ? ruckBox(M.set.team, M.set.x, M.set.y, M.set) : null;
       if (B) {                                         // RUCKPICK: outside the box the stick places a spot inside it; let go, or still in front of the bodies, he runs the round route
         const q = ruckRoute(p, B);
         if (q.out > RUCKPICK.in) {
@@ -625,7 +625,7 @@ function matchUpdate(dt) {
   const clockOn = M.phase === 'play' || (M.phase === 'set' && M.set.kind !== 'try' && M.set.kind !== 'score');
   if (clockOn) {
     M.clock += dt; M.dclock += dt;
-    if (!M.hooter && M.clock >= periodLen()) { M.hooter = true; if (!M.demo) { say('Last Play'); sfx('horn'); } }
+    if (!M.hooter && M.clock >= periodLen()) { M.hooter = true; if (!M.demo) say(K_('Last Play')); }   // no hooter sound (the owner, 2026-12-19: "Stop the time up buzzer sound"): the banner says it
   }
   handleUser(dt);
   if (M.phase === 'cut') return;                           // a drop goal's close-up opened on this step: the world is frozen from here

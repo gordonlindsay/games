@@ -59,17 +59,44 @@ traveller.club=X.JAPAN[0];
 A.event(traveller,'lead',traveller.club.name);
 A.event(traveller,'move','Treviso',X.CELTIC.find(t=>t.id==='TRE'));
 const archive=T.career.clean(JSON.parse(JSON.stringify(traveller))).path.book;
-assert.deepEqual(archive.map(r=>r.local.lang),['it','ja','fr','fr']);
+// Build 12 (the owner): every article reads in the game's language, said as it is shown, and no cutting carries the local paper's own
+// edition. A side the local paper covers (Treviso, Tokyo, Toulouse) still gets the local paper's lines, in English here.
+assert.ok(archive.every(r=>!r.local)&&[...reloaded.path.book,...reloaded.path.press].every(r=>!r.local&&r.say));
+assert.deepEqual(archive.map(r=>[r.title,r.copy]),[['Sam signs for Treviso','A move from Tokyo to Treviso for the new No. 7.'],['Sam takes the armband','Tokyo have named Sam as captain.'],
+  ['Two tries for Sam','And 3 tackles as well. Our player of the match.'],['Sam signs for Toulouse','A move from Farnham to Toulouse for the new No. 7.']]);
 const cut=archive[2];
 assert.equal(cut.photo.look.style,3);
 assert.equal(cut.photo.kit,tls.kit);
 assert.equal(cut.photo.team,tls.name);
-assert.equal(cut.local.title,'Un doublé pour Sam');
-assert.match(cut.local.copy,/3 plaquages/);
-assert.match(cut.copy,/3 tackles/);
-assert.equal(cut.title,'Two tries for Sam');
-assert.ok(!reloaded.path.book[0].local);
-console.log('Overseas reports, English translations and historic appearance passed');
+assert.equal(cut.stats,'');
+assert.equal(reloaded.path.book[0].title,'Sam makes the England squad');
+const L=T.lang,FR=L.WORDS.fr,shown=r=>{const w=A.text(r);return [w.title,w.copy,w.score,w.lang];};
+const english=[...archive,...reloaded.path.book].map(shown);
+assert.deepEqual(english.map(w=>w.slice(0,2)),[...archive,...reloaded.path.book].map(r=>[r.title,r.copy]));   // English: exactly what the save keeps
+L.set('xx');                                          // the tools' test language: every phrase that went through T_ is bracketed
+assert.deepEqual(shown(cut),['⟦Two tries for Sam⟧','⟦And 3 tackles as well. Our player of the match.⟧','Toulouse 12–7 Tokyo','en']);
+assert.deepEqual(shown(archive[0]).slice(0,2),['⟦Sam signs for Treviso⟧','⟦A move from Tokyo to Treviso for the new No. 7.⟧']);
+assert.deepEqual(shown(reloaded.path.book[0]).slice(0,3),['⟦Sam makes the ⟦England⟧ squad⟧','⟦“Getting picked is the first step. Now I want to see how Sam handles the jump from Farnham to international rugby.”⟧','⟦England⟧']);
+const had=Object.hasOwn(FR,'Two tries for {0}')?FR['Two tries for {0}']:undefined;
+FR['Two tries for {0}']='Un doublé pour {0}';         // a line of French, as src/lang-fr.js would give it: the cutting follows it
+L.set('fr');
+assert.deepEqual(shown(cut).slice(0,1).concat(shown(cut).slice(3)),['Un doublé pour Sam','fr']);
+assert.equal(shown(reloaded.path.book[0])[2],'Angleterre');   // a nation in the language, a club as it is
+const again=T.career.clean(JSON.parse(JSON.stringify(traveller))).path.book[2];   // saved and loaded in French: still the same cutting
+assert.equal(shown(again)[0],'Un doublé pour Sam');
+if(had===undefined)delete FR['Two tries for {0}'];else FR['Two tries for {0}']=had;
+L.set('en');
+assert.deepEqual([...archive,...reloaded.path.book].map(shown),english);   // and back in English: nothing was kept translated
+// A cutting kept before build 12: no say, perhaps the local paper's edition. Its edition shows where it is in the game's language, its
+// English everywhere else; the edition survives a save; nothing else from the old save is invented.
+const old=T.career.clean({...JSON.parse(JSON.stringify(traveller)),path:{...traveller.path,book:[{type:'social',id:'14.0',title:'Two tries for Sam',copy:'And 3 tackles as well. Our player of the match.',byline:'Year 1 · Match 14 · Toulouse win by 5',score:'Toulouse 12–7 Tokyo',stats:'',tag:'Win',mark:'',local:{lang:'fr',title:'Un doublé pour Sam',copy:'3 plaquages en prime. Notre coup de cœur du match.'}}]}}).path.book[0];
+assert.deepEqual(old.local,{lang:'fr',title:'Un doublé pour Sam',copy:'3 plaquages en prime. Notre coup de cœur du match.'});
+assert.ok(!old.say);
+assert.deepEqual(shown(old),['Two tries for Sam','And 3 tackles as well. Our player of the match.','Toulouse 12–7 Tokyo','en']);
+L.set('fr');assert.deepEqual(shown(old),['Un doublé pour Sam','3 plaquages en prime. Notre coup de cœur du match.','Toulouse 12–7 Tokyo','fr']);
+L.set('it');assert.deepEqual(shown(old),['Two tries for Sam','And 3 tackles as well. Our player of the match.','Toulouse 12–7 Tokyo','en']);
+L.set('en');
+console.log('Overseas reports in the game\'s language, old local editions and historic appearance passed');
 const portraits=new Set();
 for(let g=0;g<2;g++)for(let skin=0;skin<6;skin++)for(let hair=0;hair<6;hair++){
   const face=A.pressFace({g,skin,hair});

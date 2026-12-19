@@ -11,18 +11,18 @@
    onDone hears the run's result with sduel: { stars, line, v } (sduelResult) added.
    ========================================================= */
 const PRACTICE_DRILLS = [                                   // tag and handling first; contact marks the games under Contact Games (U9 and Up), which the youngest never reach (practiceBarred), and adult the one an Adult's only
-  { id:'tag', name:'Tag Chase', objective:'Keep Your Tags, Pull Theirs', limit:70 },
-  { id:'egg', name:'Bouncy Egg', objective:'Catch the Ball', limit:75 },
-  { id:'circle', name:'Pass Around the Circle', objective:'Beat the Ball Home', limit:110, roles:true },
-  { id:'cones', name:'Cones', objective:'Beat the Clock', limit:45 },
-  { id:'pass', name:'Create a Gap', objective:'Draw Your Defender, Then Pass', cue:'Run at your defender. Pass when the ring turns gold.', limit:22 },   // the id from when it was Create a Two-on-One: saves, stars, the career and the Locker read it
-  { id:'kick', name:'Kicking', objective:'Five Goal Kicks', cue:'Aim the arrow with your run controls. Hold Kick and let go in the gold band.', limit:150, kids:true },
-  { id:'defend', name:'Defend a Breakaway', objective:'Get Across and Stop the Runner', tagObjective:'Get Across and Pull the Tag', tackles:true, cue:'Press Switch, run across and Tackle. Sprint closes the gap.', tagCue:'Press Switch, run across and Pull Tag. Sprint closes the gap.', limit:18 },
-  { id:'tackle', name:'Tackling', objective:'Set, Aim, Tackle, Squeeze', limit:90, contact:true },
-  { id:'scrum', name:'Driving', objective:'Win the Drive', limit:60, contact:true, kids:true, adult:true },   // adult: an Adult's only (practiceBarred)
-  { id:'back', name:'Ball Back', objective:'Hands, Landing, Ball Back', limit:60, contact:true },
+  { id:'tag', name:K_('Tag Chase'), objective:K_('Keep Your Tags, Pull Theirs'), limit:70 },
+  { id:'egg', name:K_('Bouncy Egg'), objective:K_('Catch the Ball'), limit:75 },
+  { id:'circle', name:K_('Pass Around the Circle'), objective:K_('Beat the Ball Home'), limit:110, roles:true },
+  { id:'cones', name:K_('Cones'), objective:K_('Beat the Clock'), limit:45 },
+  { id:'pass', name:K_('Create a Gap'), objective:K_('Draw Your Defender, Then Pass'), cue:K_('Run at your defender. Pass when the ring turns gold.'), limit:22 },   // the id from when it was Create a Two-on-One: saves, stars, the career and the Locker read it
+  { id:'kick', name:K_('Kicking'), objective:K_('Five Goal Kicks'), cue:K_('Aim the arrow with your run controls. Hold Kick and let go in the gold band.'), limit:150, kids:true },
+  { id:'defend', name:K_('Defend a Breakaway'), objective:K_('Get Across and Stop the Runner'), tagObjective:K_('Get Across and Pull the Tag'), tackles:true, cue:K_('Press Switch, run across and Tackle. Sprint closes the gap.'), tagCue:K_('Press Switch, run across and Pull Tag. Sprint closes the gap.'), limit:18 },
+  { id:'tackle', name:K_('Tackling'), objective:K_('Set, Aim, Tackle, Squeeze'), limit:90, contact:true },
+  { id:'scrum', name:K_('Driving'), objective:K_('Win the Drive'), limit:60, contact:true, kids:true, adult:true },   // adult: an Adult's only (practiceBarred)
+  { id:'back', name:K_('Ball Back'), objective:K_('Hands, Landing, Ball Back'), limit:60, contact:true },
 ];
-const PRACTICE_COACH = 'Learn Real Tackling With a Club Coach. Not One to Try at Home.';
+const PRACTICE_COACH = K_('Learn Real Tackling With a Club Coach. Not One to Try at Home.');
 /* The youngest: the Kids level, Minis picked on the team screen (Men | Women | Minis), or the profile's Mini age group whatever the level
    and the side (src/profile.js), in free play as much as on the career's own list. */
 const practiceYoung = () => kidsLevel() || settings.cat === 'minis' || profile.age === 'mini';
@@ -48,8 +48,8 @@ function practiceGroups() {                                // the picker as this
 }
 function practiceInstructions(id) {
   const name = drillName;
-  if (id === 'defend') return 'Press ' + name('Switch', 'b') + ', run across and ' + name(practiceYoung() ? 'Pull Tag' : 'Tackle', 'a') + '. ' + name('Sprint', 'c') + ' closes the gap.';
-  if (id === 'pass') return 'Run at your defender. ' + name('Pass', 'a') + ' when the ring turns gold.';
+  if (id === 'defend') return T_('Press {0}, run across and {1}. {2} closes the gap.', name(K_('Switch'), 'b'), name(practiceYoung() ? K_('Pull Tag') : K_('Tackle'), 'a'), name(K_('Sprint'), 'c'));
+  if (id === 'pass') return T_('Run at your defender. {0} when the ring turns gold.', name(K_('Pass'), 'a'));
   const kit = DRILL_KIT[id];
   return kit && kit.howTo ? kit.howTo() : '';
 }
@@ -121,25 +121,25 @@ function practiceStart(id, opts, noDemo) {                 // noDemo: Watch How 
   $('h-t0').hidden = $('h-t1').hidden = true;
   $('h-n0').textContent = M.nat[0].id; $('h-n1').textContent = M.nat[1].id;
   $('h-k0').style.setProperty('--k', showCol(0)); $('h-k1').style.setProperty('--k', showCol(1));
-  $('pr-objective').textContent = (tagOnly && drill.tagObjective) || drill.objective; $('pr-cue').textContent = practiceInstructions(id);
+  $('pr-objective').textContent = T_((tagOnly && drill.tagObjective) || drill.objective); $('pr-cue').textContent = practiceInstructions(id);
   $('practice-cue').hidden = true; $('drill-hud').hidden = true; drillHudKey = ''; lastHud = ''; lastBtn = ''; restStick();
   practice.ready = true; M.paused = true;
   $('pr-icon').innerHTML = drillIconSvg(id);
-  $('pr-result').textContent = drill.name; $('pr-feedback').textContent = practiceInstructions(id);
+  $('pr-result').textContent = T_(drill.name); $('pr-feedback').textContent = practiceInstructions(id);
   $('pr-stars').hidden = true; $('pr-tip').hidden = true; $('pr-coach').hidden = !(drill.contact || (drill.tackles && !tagOnly));
   $('pr-roles').hidden = !roles; $('pr-retry').hidden = roles;
   $('pr-watch').hidden = false; $('pr-go').classList.toggle('one', roles);
-  if (turn) $('pr-feedback').textContent = (drill.roles ? 'You Are the ' + (turn.role === 'passer' ? 'Passer' : 'Runner') + '. ' : '') + practiceInstructions(id);
-  $('pr-retry').textContent = 'Play'; $('pr-next').hidden = true;
+  if (turn) $('pr-feedback').textContent = (drill.roles ? (turn.role === 'passer' ? T_('You Are the Passer.') : T_('You Are the Runner.')) + ' ' : '') + practiceInstructions(id);
+  $('pr-retry').textContent = T_('Play##start the game'); $('pr-next').hidden = true;
   practiceLeaveLabel();
   $('m-practice').hidden = false; $('controls').hidden = true; $('b-pause').hidden = true;
   const first = roles ? $('pr-runner') : $('pr-retry');
   if (first.focus) first.focus();
   if (firstTime) demoStart();
 }
-const practiceBackText = () => (practice.sduel && practice.done ? 'Continue' : practice.opts ? (practice.opts.leaveLabel || 'Back to Career') : 'Back to Skill Games');   // the card's leave button and the pause card's; a duel's finished turn goes on to the next player
+const practiceBackText = () => (practice.sduel && practice.done ? T_('Continue') : practice.opts ? T_(practice.opts.leaveLabel || K_('Back to Career')) : T_('Back to Skill Games'));   // the card's leave button and the pause card's; a duel's finished turn goes on to the next player
 function practiceLeaveLabel() {                            // Back to Skill Games on its own row, or beside Next Game; a caller's drill goes Back to Career unless it names its own
-  $('pr-eyebrow').textContent = practice.sduel ? practice.sduel.eyebrow : practice.opts ? 'Training' : 'Skill Games';   // the place it came from: the home's Skill Games, or a caller's training (the career's Train); a duel's turn, whose turn and which game
+  $('pr-eyebrow').textContent = practice.sduel ? practice.sduel.eyebrow : practice.opts ? T_('Training') : T_('Skill Games');   // the place it came from: the home's Skill Games, or a caller's training (the career's Train); a duel's turn, whose turn and which game
   $('pr-select').textContent = practiceBackText(); practiceArmed = 0;
   $('pr-select').classList.toggle('primary', !!(practice.sduel && practice.done));   // a duel's Continue: the one way on, so the yellow one
   $('pr-row').classList.toggle('one', !!$('pr-next').hidden);
@@ -160,12 +160,12 @@ function practiceFinish(won, feedback, stars) {
   if (practice.sduel) practice.sduelRes = sduelResult(feedback, stars);   // a Skills Duel's turn: kept for the duel, and nothing for the Locker (src/duel.js)
   else lockerDrill(practice.id, stars);                    // three stars: Star Pupil (src/locker.js), saved when the drill is left
   if (practice.opts) practice.best = practiceBest(practice.best, practiceResult(practice));   // taken now, while the run (its role included) is as shown
-  $('pr-retry').textContent = 'Try Again'; $('pr-retry').hidden = !!practice.sduel; $('pr-roles').hidden = true;   // one go each in a duel
+  $('pr-retry').textContent = T_('Try Again'); $('pr-retry').hidden = !!practice.sduel; $('pr-roles').hidden = true;   // one go each in a duel
   $('pr-watch').hidden = true; $('pr-go').classList.add('one');
   $('pr-next').hidden = !!practice.opts;                   // a caller picks the next drill itself
   practiceLeaveLabel();
-  $('pr-result').textContent = won ? 'Well Played' : 'Have Another Go';
-  $('pr-stars').innerHTML = drillStarsHtml(stars); $('pr-stars').setAttribute('aria-label', stars + (stars === 1 ? ' Star' : ' Stars')); $('pr-stars').hidden = false;
+  $('pr-result').textContent = won ? T_('Well Played') : T_('Have Another Go');
+  $('pr-stars').innerHTML = drillStarsHtml(stars); $('pr-stars').setAttribute('aria-label', TN_(stars, '{0} Star', '{0} Stars')); $('pr-stars').hidden = false;
   $('pr-feedback').textContent = feedback;
   { const kit = DRILL_KIT[practice.id], tip = kit && kit.tip ? kit.tip() : ''; $('pr-tip').textContent = tip; $('pr-tip').hidden = !tip; }   // a short line on what worked
   $('m-practice').hidden = false; $('practice-cue').hidden = true; $('drill-hud').hidden = true;
@@ -183,7 +183,7 @@ function practiceTick(dt) {
   if (kit.cue && !practice.demo) { const c = kit.cue(); if (c) drillCue(c[0], c[1]); else drillCue('', ''); }
   if (practice.elapsed >= practice.limit) {
     if (kit.timeUp) kit.timeUp();
-    else practiceFinish(false, 'Try again: ' + practice.cue, 0);
+    else practiceFinish(false, T_('Try again: {0}', T_(practice.cue)), 0);
   }
   if (practice && !practice.done) drillHudSync();
 }
@@ -208,6 +208,6 @@ $('pr-select').addEventListener('click', () => practiceChoose());
 let practiceArmed = 0;
 function practiceLeaveArmed() {
   if (practiceArmed && !confirmSoon()) { practiceArmed = 0; return true; }
-  if (!practiceArmed) { practiceArmed = 1; confirmArm(); $('pr-select').textContent = (isDesk() ? 'Press Again to ' : 'Tap Again to ') + 'Leave'; }
+  if (!practiceArmed) { practiceArmed = 1; confirmArm(); $('pr-select').textContent = isDesk() ? T_('Press Again to Leave') : T_('Tap Again to Leave'); }
   return false;
 }

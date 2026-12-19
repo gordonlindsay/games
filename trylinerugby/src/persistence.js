@@ -17,14 +17,14 @@ const TUT_IDS = ['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 
 const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend', 'pass', 'tag', 'back'];   // drillSeen: the drills whose Watch How has played on this device, each opened with it once (drill-demo.js)
 const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
 const COACH_LINE = {
-  offload: 'Tap Pass \u2014 offload!',
-  step: 'Flick across \u2014 side step',
-  tackle: 'Tap Tackle \u2014 they\u2019re in reach',
-  duel: 'Wait for gold, then go',
-  kick: 'Hold it, let go in the gold',
-  pass: 'Tap Pass to move it',
-  sprint: 'Hold Sprint for a burst',
-  ruck: 'Steer your player to the ball. The referee decides the rest',
+  offload: K_('Tap Pass \u2014 offload!'),
+  step: K_('Flick across \u2014 side step'),
+  tackle: K_('Tap Tackle \u2014 they\u2019re in reach'),
+  duel: K_('Wait for gold, then go'),
+  kick: K_('Hold it, let go in the gold'),
+  pass: K_('Tap Pass to move it'),
+  sprint: K_('Hold Sprint for a burst'),
+  ruck: K_('Steer your player to the ball. The referee decides the rest'),
 };
 const HOME_LAST = ['champ', 'career'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last)
 const PICK_KEY = /^[A-Za-z0-9-]{1,24}$/, PICK_GROUP = /^[a-z0-9.-]{1,24}$/;   // a team's key (keyOf: a code, a made team's, a My League side's) and a ladder group's (pickLadder)
@@ -43,7 +43,7 @@ let champ = null, custom = [], champHistory = [], seasonSerial = 0;
 let career = null;   // the player career (src/career.js): its own seasons, never the championship's
 let cup = null, cupTurn = 0;   // Championship mode's cup under way (src/cups.js), and how many Home Nations Tours it has started, for the host in turn; saved only once there is one
 let importLeague = null;   // an imported league's other sides, { teams }, cleaned by cleanImportLeague (src/import.js)
-/* The profile (src/profile.js): the age group, the gender and the player's look, asked once on a new game's first launch and changed from My
+/* The profile (src/profile.js): the age group, the gender (the player's sex, set with the look) and the look, asked once on a new game's first launch and changed from My
    Team's Change. { age:'mini'|'junior'|'adult'|null, gender:'male'|'female'|'na'|null, look:{ g, skin, hair, style, b }|null }, each checked
    as a save loads (cleanProfile); saved as profile only once something is set, so a save from before it is as it was, and loads as one with
    none. No name, nothing else. profileFirst: this launch found no save at all (load), the one time the setup may run. */
@@ -189,6 +189,7 @@ function cleanChamp(c) {
 function cleanSettings(g) {
   if (!g || typeof g !== 'object' || Array.isArray(g)) return;
   if (g.half === 0 || g.half === 1 || g.half === 2) settings.half = g.half;
+  if (typeof g.union === 'string' && unionOf(g.union)) settings.union = g.union;   // the union chosen in Settings, and with it the language; without one, the device's (src/lang.js)
   if (g.diff === 0 || g.diff === 1 || g.diff === 2) settings.diff = g.diff;
   settings.international = g.diff === 2 && g.international === true;
   if (typeof g.sound === 'boolean') settings.sound = g.sound;
@@ -237,9 +238,14 @@ function cleanSettings(g) {
    key, 'm:' and a team you made's key, 'n:' and a nation's code): won, drawn and lost (played is their sum) and the last five results, oldest
    first ('WWLDW'). Counted at full time in a match you play as My Team's club or its country (formMatch: Quick Match, Championship, a cup, a
    career, any level), never AI v AI, the demo, a drill, a tool's match or Two Player, and nothing random is drawn for it. Twelve sides at
-   most, the one played as last first. A save from before it has none, so every side starts at nought. */
-const FORM_KEEP = 12, FORM_LAST = 5, FORM_MAX = 99999;
+   most, the one played as last first. A save from before it has none, so every side starts at nought.
+   The latest game's score and opponent (the owner, 2026-12-17: "it should have the score or something for the most recent result"):
+   sc, your score then theirs, and vs, the opponent's name as the game showed it then. Kept only with each other and only where the score
+   agrees with the last result's letter; a save from before them, or one that does not agree, has neither and shows no score. */
+const FORM_KEEP = 12, FORM_LAST = 5, FORM_MAX = 99999, FORM_SCORE = 999, FORM_VS = 40;
 const FORM_KEY = /^[cmn]:[A-Za-z0-9-]{1,24}$/;
+const formRes = (us, them) => (us > them ? 'W' : us < them ? 'L' : 'D');
+const formVs = v => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, FORM_VS) : '');
 let formRec = [];
 function cleanForm(v) {
   const out = [], n = x => (Number.isInteger(x) && x >= 0 && x <= FORM_MAX ? x : 0);
@@ -249,6 +255,8 @@ function cleanForm(v) {
     const rec = { k:r.k, w:n(r.w), d:n(r.d), l:n(r.l), last:'' };
     const last = typeof r.last === 'string' && /^[WDL]{1,5}$/.test(r.last) ? r.last : '';
     if ([...'WDL'].every(x => last.split(x).length - 1 <= rec[x.toLowerCase()])) rec.last = last;   // never more of a result in the five than in the counts
+    const sc = Array.isArray(r.sc) && r.sc.length === 2 && r.sc.every(x => Number.isInteger(x) && x >= 0 && x <= FORM_SCORE) ? r.sc : null, vs = formVs(r.vs);
+    if (sc && vs && rec.last && rec.last.slice(-1) === formRes(sc[0], sc[1])) { rec.sc = [sc[0], sc[1]]; rec.vs = vs; }   // the latest game's score, only where it is the last result's
     out.push(rec);
     if (out.length === FORM_KEEP) break;
   }
@@ -263,10 +271,11 @@ function formMatch() {
   const me = M.side.findIndex(s => s.human), t = me >= 0 ? M.nat[me] : null;
   if (!t || typeof myIs !== 'function' || !myIs(t)) return null;
   M.formDone = true;
-  const us = M.score[me], them = M.score[1 - me], res = us > them ? 'W' : us < them ? 'L' : 'D', k = formKey(t);
+  const us = M.score[me], them = M.score[1 - me], res = formRes(us, them), k = formKey(t), vs = formVs(M.nat[1 - me] ? listName(M.nat[1 - me]) : '');
   const r = formRec.find(x => x.k === k) || { k, w:0, d:0, l:0, last:'' }, key = res.toLowerCase();
   r[key] = Math.min(FORM_MAX, r[key] + 1);
   r.last = (r.last + res).slice(-FORM_LAST);
+  if (vs && us <= FORM_SCORE && them <= FORM_SCORE) { r.sc = [us, them]; r.vs = vs; } else { delete r.sc; delete r.vs; }   // the latest game's score and opponent
   formRec = [r, ...formRec.filter(x => x !== r)].slice(0, FORM_KEEP);
   save();
   return res;

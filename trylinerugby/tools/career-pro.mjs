@@ -40,7 +40,7 @@ const ready = () => { settings.played = 99; settings.diff = 1; settings.kids = f
 // Farnham's year draws Merton, now 41 (was 40), into the first Whole Team match. With SPREAD_OFF (Wandsworth, Guildfordians, Egham and
 // Merton back at 40, every side as b8c634e: tools/ratings.mjs section 2b) this build gives BEFORE_SPREAD, b8c634e's pins, exactly (checked
 // first, in a child: spreadProof). TEAM_MINIS (its sides one off every ability, so Merton's 1.5 Pace is 1 there, as before) and NON_CAREER did not move.
-const NON_CAREER = '1qskkt8 126i8az 1jkg10f', TEAM = '18wz0f2 13w235q', TEAM_MINIS = '1xojnpn 29ceho';   // re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the bot plays your side's rucks in all three, so all three moved but the simulated pair (AI v AI); with RUCKPICK='{"on":false}' this build gives BEFORE_RUCKPICK, 8fb3bc0's pins, exactly (checked first, in a child: ruckpickProof)
+const NON_CAREER = '1qskkt8 1eof05a 17j8t64', TEAM = '10c053s 1aaph4w', TEAM_MINIS = '2kf3pm 1b4s5c6';   // re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): all three moved but the simulated pair (were '1qskkt8 126i8az 1jkg10f', '18wz0f2 13w235q', '1xojnpn 29ceho'); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pins back. Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the bot plays your side's rucks in all three, so all three moved but the simulated pair (AI v AI); with RUCKPICK='{"on":false}' this build gives BEFORE_RUCKPICK, 8fb3bc0's pins, exactly (checked first, in a child: ruckpickProof)
 const BEFORE_RUCKPICK = ['1qskkt8 k9xdrl 116a698', '1gfuern clohw1', 'j2hm1c hiemva'];   // NON_CAREER, TEAM and TEAM_MINIS at 8fb3bc0 (1.10)
 const BEFORE_SPREAD = ['1qskkt8 k9xdrl 116a698', 'ujbymz clohw1', 'j2hm1c hiemva'];   // NON_CAREER, TEAM and TEAM_MINIS at b8c634e (1.9.2), Counties 5 all 40
 const BEFORE_RERATE = ['1qskkt8 143wn4d 1miitz', '8nbptn z2gynz', 'j2hm1c hiemva'];   // NON_CAREER, TEAM and TEAM_MINIS at 8089294, the county clubs on at their first ratings
@@ -386,6 +386,13 @@ const steps = n => { for (let i = 0; i < n; i++) T.update(T.STEP); };
     P.PRO.look[1] = keep;
     ok(far > K.CONTACT.off.range && near < K.CONTACT.off.range && o1 === s.mates[0] && p1 === s.me && o2 === s.me, `an offload goes to him only within ${K.CONTACT.off.range}m (not from ${far.toFixed(1)}m, yes from ${near.toFixed(1)}m); an open-play pass still reaches him from ${far.toFixed(1)}m`);
     D.exitMatch();
+  }
+  // a teammate looks for him from at most PRO.far, and, with the hold setting the pass's length (PASS_LEN, src/passing.js) as the game
+  // ships, never past the age's longest pass: 18m on Adults. With it off, PRO.far alone
+  {
+    const PL = K.PASS_LEN, on0 = PL.on, at = d => { const s = stage({ me:{ x:48, y:35 + Math.sqrt(d*d - 4) } }); const r = [Math.hypot(s.me.x - s.c.x, s.me.y - s.c.y)]; PL.on = true; r.push(P.open(s.c, P.PRO.open)); PL.on = false; r.push(P.open(s.c, P.PRO.open)); PL.on = on0; D.exitMatch(); return r; };
+    const [d19, on19, off19] = at(19), [d17, on17, off17] = at(17);
+    ok(P.PRO.far > PL.max[2] && !on19 && off19 && on17 && off17, `PASS_LEN on: a teammate never looks for him ${d19.toFixed(1)}m away, past the Adults' ${PL.max[2]}m (off: ${off19 ? 'yes' : 'no'}, inside PRO.far ${P.PRO.far}m), and does at ${d17.toFixed(1)}m (${on17 ? 'yes' : 'no'})`);
   }
   // Team Spirit is career-life.js's reader where it is merged, the match's snapshot of it otherwise
   stage({ spirit:0.2 });

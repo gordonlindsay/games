@@ -6,7 +6,7 @@ process.env.SEED ??= '31';
 let bootFetches = 0;
 const realFetch = globalThis.fetch;
 globalThis.fetch = (...a) => { bootFetches++; return realFetch(...a); };   // before the game boots, to count what it asks for
-const { T, reseed, bot, RERATE } = await import('./harness.mjs');
+const { T, reseed, bot, RERATE, MORE_ON } = await import('./harness.mjs');
 const U = await import('./ratings/update.mjs');
 const R = T.ratings, X = T.teams, C = T.career, D = T.debug, I = T.importer;
 let passed = 0, failed = 0;
@@ -199,10 +199,12 @@ if (RERATE) {
   { const { spawnSync } = await import('node:child_process');
     const code = `const { T } = await import(${json(new URL('./harness.mjs', import.meta.url).href)}); const X = T.teams, K = ${json(KEYS)}; const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); }; const rows = [...X.ALL_TEAMS, ...['men', 'women', 'minis'].flatMap(c => X.natList(c))].map(t => t.id + ':' + K.map(k => t[k]).join(',')); console.log(fnv(rows.join(' ')) + ' ' + rows.length + ' ' + JSON.stringify(Object.fromEntries(rows.map(r => r.split(':')))));`;
     const run = env => { const o = spawnSync(process.execPath, ['--input-type=module', '-e', code], { env:{ ...process.env, ...env }, encoding:'utf8', maxBuffer:64*1024*1024 }); const l = (o.stdout || '').trim().split('\n').pop() || ''; const [fp, n, ...rest] = l.split(' '); return { fp, n:+n, rows:JSON.parse(rest.join(' ') || '{}') }; };
-    const back = run({ CLUB_RATED:'{"GDN":40,"WAN":40,"EGH":40,"MER":40}' }), now = run({});
+    const back = run({ CLUB_RATED:'{"GDN":40,"WAN":40,"EGH":40,"MER":40}', NAT_MORE:'{"on":false}' }), now = run({ NAT_MORE:'{"on":false}' }), more = run({});   // both in build 12's fourteen nations (NAT_MORE off), and the game as it is
     const moved = Object.keys(now.rows).filter(id => now.rows[id] !== back.rows[id]);
     ok(back.fp === 'aqqey4' && back.n === 605, `with the four back at 40 every side is b8c634e's exactly (${back.fp} ${back.n}, pinned aqqey4 605, GAME=<b8c634e's index.html> gives the same)`);
-    ok(moved.sort().join() === 'EGH,GDN,MER,WAN' && now.fp !== back.fp, `and with them spread only those four move (${moved.join()})`); }
+    ok(moved.sort().join() === 'EGH,GDN,MER,WAN' && now.fp !== back.fp, `and with them spread only those four move (${moved.join()})`);
+    const added = Object.keys(more.rows).filter(id => !(id in now.rows)), kept = Object.keys(now.rows).every(id => more.rows[id] === now.rows[id]);
+    ok(kept && (MORE_ON ? added.map(id => id + ':' + more.rows[id]).join(' ') === 'TGA:4,5,4,2,3 SAM:4,5,4,2,3' && more.n === now.n + 2 : !added.length && more.fp === now.fp), `and Tonga and Samoa (NAT_MORE) add their two rows and move no other (${added.map(id => id + ':' + more.rows[id]).join(' ') || 'none'}, ${more.n} rows)`); }
 }
 
 // 3. the league lines: real figures, read from the list

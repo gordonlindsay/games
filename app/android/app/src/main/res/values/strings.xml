@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tryline Rugby</string>
+    <string name="title_activity_main">Tryline Rugby</string>
+    <string name="package_name">ai.signcheck.tryline</string>
+    <string name="custom_url_scheme">ai.signcheck.tryline</string>
+</resources>

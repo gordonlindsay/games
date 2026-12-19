@@ -121,9 +121,9 @@ const bannerLife = size => (size === 'big' ? 1.7 : size === 'coach' ? 1.6 : size
 const fireOpen = () => M.phase === 'play' && !M.cut;       // open play: never under a close-up or a set piece, so a try's On Fire waits for the conversion and the kick-off
 function fireRoar(t) { sfx('roar'); buzz(50, t); }         // On Fire's crowd and buzz, with its banner whenever that shows
 function fireSay(t, grade) {                                 // heat()'s banner and its roar. False with CALLS.fire off: heat() roars at once, as b4a25d5 did. A word over it (a Line Break's) shows at once, as ever
-  if (!callsLv('fire')) { say('On Fire', 'big fire', t, grade); return false; }
+  if (!callsLv('fire')) { say(K_('On Fire'), 'big fire', t, grade); return false; }
   if (!grade && M.said && M.said.n === M.stepN) { M.fireQ = { t, grade, at:M.stepN + Math.round(M.said.life/STEP) }; return true; }
-  say('On Fire', 'big fire', t, grade);
+  say(K_('On Fire'), 'big fire', t, grade);
   M.fireSaid = { n:M.stepN, t, grade, loud:true };          // its roar at the next step, unless a banner later in this one sends it on (sayNote)
   return true;
 }
@@ -142,13 +142,13 @@ function fireShowing(t) {                                    // side t's On Fire
 }
 function fireFold(t, grade) {                                // side t's On Fire banner is up: say it again with this word over it, rather than replacing it. True when it did
   if (fireShowing(t) !== 'up') return false;
-  say('On Fire', 'big fire', t, grade);
+  say(K_('On Fire'), 'big fire', t, grade);
   return true;
 }
 function callsTick() {                                       // once a step (matchUpdate), close-ups included
   const S = M.fireSaid;
   if (S && S.n < M.stepN) { M.fireSaid = null; if (S.loud) fireRoar(S.t); }   // On Fire's banner stood through the step it was said in: its roar now
   const Q = M.fireQ;
-  if (Q && M.stepN >= Q.at && fireOpen()) { M.fireQ = null; if (onFire(Q.t)) { say('On Fire', 'big fire', Q.t, Q.grade); M.fireSaid = { n:M.stepN, t:Q.t, grade:Q.grade, loud:true }; } }   // and only while it still burns; a banner later in this step sends it on again
+  if (Q && M.stepN >= Q.at && fireOpen()) { M.fireQ = null; if (onFire(Q.t)) { say(K_('On Fire'), 'big fire', Q.t, Q.grade); M.fireSaid = { n:M.stepN, t:Q.t, grade:Q.grade, loud:true }; } }   // and only while it still burns; a banner later in this step sends it on again
   if (M.ball.off) offTick();
 }

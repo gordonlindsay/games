@@ -436,12 +436,15 @@ async function browserChecks() {
           for (let i = 0; i < g.teams.length; i++) { if (T.local.LOCAL_NEW.has(P.view(0).team) || i === 0) { card(`${g.key} ${P.view(0).team.name}`); cards++; } P.step(0, 1); }
         }
         // the heads: a county's button may take two lines, and beside it Your Team stays one line, the head 44px, so both sides' cards
-        // start level, whatever the other side shows (layout, so offsetTop and offsetHeight: a card sliding in does not move them)
+        // start level, whatever the other side shows (layout, so offsetTop and offsetHeight: a card sliding in does not move them).
+        // Build 11's restyle of the Quick Match picker (#s-teams.simple) draws a rule under the head, 1px border and 3px padding at
+        // 844x390, so the head's box is 48px there by design: the 44px is the head's content, its box less padding and border.
+        const inner = el => { const c = getComputedStyle(el); return el.offsetHeight - ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((t, k) => t + parseFloat(c[k]), 0); };
         const heads = [];
         for (const [a, b] of [['nld', null], ['eco', null], ['nbl', null], ['nmi', null], ['nld', 'eng'], ['eco', 'eng'], ['nbl', 'eng'], ['eng', 'nld'], ['sur', 'eng'], ['nld', 'nbl']]) {
           P.group(0, gi(a) - P.view(0).gi);
           if (b) { const L1 = P.view(1).ladder; P.group(1, L1.findIndex(g => g.key === b) - P.view(1).gi); }
-          const m = [0, 1].map(s => { const side = $('t-side' + s), who = side.querySelector('.pk-who'); return { who:who.offsetHeight, line:parseFloat(getComputedStyle(who).lineHeight), head:side.querySelector('.pk-head').offsetHeight, top:side.querySelector('.pk-card').offsetTop }; });
+          const m = [0, 1].map(s => { const side = $('t-side' + s), who = side.querySelector('.pk-who'); return { who:who.offsetHeight, line:parseFloat(getComputedStyle(who).lineHeight), head:inner(side.querySelector('.pk-head')), top:side.querySelector('.pk-card').offsetTop }; });
           const what = `${a}|${b || P.view(1).group.key}`;
           if (m.some(x => x.who > x.line * 1.5)) heads.push(`${what}: a side's label on two lines`);
           if (m.some(x => x.head > 45) || m[0].top !== m[1].top) heads.push(`${what}: heads ${m[0].head} and ${m[1].head}, cards at ${m[0].top} and ${m[1].top}`);

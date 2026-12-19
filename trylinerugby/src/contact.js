@@ -100,7 +100,7 @@ function offloadTarget(k) {                                // the one receiver t
 function canOffload(k) { return !!offloadTarget(k); }
 function looseInContact(c, spill) {                        // the ball comes loose behind him, for anyone. spill: knocked loose by the pressure (PRESSURE)
   const b = M.ball, d = dirOf(c.team);
-  tag('Loose Ball', c.x, c.y); sfx('fumble');
+  tag(K_('Loose Ball'), c.x, c.y); sfx('fumble');
   b.state = 'loose'; b.carrier = null; b.f = null; b.last = c.team; b.kickInfo = null;
   b.x = c.x - d*0.4; b.y = c.y; b.z = 0.6; b.vx = -d*(2 + rnd()*3); b.vy = (rnd() - 0.5)*4; b.vz = 1.5;
   offMark(c.team, c.x);                                    // he played it last: his men in front of him are offside for it (CALLS, src/calls.js)
@@ -119,8 +119,8 @@ function offload(k, user) {                                // user: the carrier'
   c.down = 0.9; q.down = 0.6; q.tcd = 1.0; if (q2) q2.tcd = 0.4;
   const ro = rnd();
   if (ro < pOk) {
-    st('offloads'); st('off' + c.team); if (!traitOffloaded(c, ro, p0) && ringed(c)) tag('Offload', c.x, c.y); doPass(c, r, { skip:[q, q2].filter(Boolean) });   // Safe Hands says so when it saved the offload
-    if (!user && callsLv('call') && isHuman(c.team) && M.ball.f) M.ball.f.call = 'Offload';   // a teammate the computer runs (Pro Mode): the man the ring is on hears it when he takes it (src/calls.js)
+    st('offloads'); st('off' + c.team); if (!traitOffloaded(c, ro, p0) && ringed(c)) tag(K_('Offload'), c.x, c.y); doPass(c, r, { skip:[q, q2].filter(Boolean) });   // Safe Hands says so when it saved the offload
+    if (!user && callsLv('call') && isHuman(c.team) && M.ball.f) M.ball.f.call = K_('Offload');   // a teammate the computer runs (Pro Mode): the man the ring is on hears it when he takes it (src/calls.js)
     return true;
   }
   st('offFail');
@@ -152,8 +152,8 @@ function resolveContact(k) {                               // the end of the bin
     let tripped = false;
     if (k.mode === 'ankle' && rnd() < CONTACT.trip.p) { c.stumble = CONTACT.trip.t; c.stumbleMul = CONTACT.trip.mul; st('trip'); tripped = true; }
     else if (!fend) { c.stumble = CONTACT.stumble[0]; c.stumbleMul = CONTACT.stumble[1]; }
-    if (fend) { st('fends'); st('fend' + c.team); if (!traitBroke(c, k, fend0) && ringed(c)) tag('Fend', c.x, c.y); }   // a Hand-Off says so instead, when he decided it
-    if (tripped) { sfx('trip'); if (ringed(q)) { tag('Tripped', c.x, c.y); buzz(20, q.team); } } else sfx('whiff');
+    if (fend) { st('fends'); st('fend' + c.team); if (!traitBroke(c, k, fend0) && ringed(c)) tag(K_('Fend'), c.x, c.y); }   // a Hand-Off says so instead, when he decided it
+    if (tripped) { sfx('trip'); if (ringed(q)) { tag(K_('Tripped'), c.x, c.y); buzz(20, q.team); } } else sfx('whiff');
     st('broken' + c.team); M.stats.broken++; heat(c.team, 'break');
     return;
   }
@@ -161,13 +161,13 @@ function resolveContact(k) {                               // the end of the bin
     st('dom' + q.team);
     if (matchMild()) {                                       // the youngest: a plain word, no freeze, no shake and no praise for hitting hard (no Crunch call either). It draws no random number, so the match plays the same
       sfx('tackle'); buzz(20); if (M.arcade) heat(q.team, 'hit');
-      if (ringed(q)) tag('Stopped', c.x, c.y);
+      if (ringed(q)) tag(K_('Stopped'), c.x, c.y);
     } else { impact(c.x, c.y); sfx('hit'); buzz(45); if (k.hit) traitCall(q, 'crunch', c.x, c.y);   // a Big Hit his Crunch made
     if (M.arcade) {                                          // arcade: the whole screen knows. Yours freezes and shakes hard; one on your carrier shakes too
       heat(q.team, 'hit');
-      if (ringed(q)) { say('Big Hit', 'big hit', q.team, null, false, (typeof squadName === 'function' ? squadName(q) : '')); hitStop(ARCADE.hit.stop, ARCADE.hit.shake); }
+      if (ringed(q)) { say(K_('Big Hit'), 'big hit', q.team, null, false, (typeof squadName === 'function' ? squadName(q) : '')); hitStop(ARCADE.hit.stop, ARCADE.hit.shake); }
       else if (ringed(c) && !RM && interactive()) M.shake = M.shakeT = ARCADE.hit.hitShake;
-    } else if (ringed(q)) { tag('Big Hit', c.x, c.y); hitStop(70); } }
+    } else if (ringed(q)) { tag(K_('Big Hit'), c.x, c.y); hitStop(70); } }
   }
   const spill = tier === 'dom' && M.arcade && (!knockLv('hit') || isHuman(q.team)) ? ARCADE.hit.jolt : 0;   // your arcade Big Hit spills it more: yours only (KNOCK.hit, src/knock.js; in Two Player both are yours)
   const jolt0 = (CONTACT.jolt[tier] || 0)*(1 + (3 - M.nat[c.team].handling)*0.15) + spill, jolt = jolt0 + traitJolt(q);   // the ball jolted loose in the tackle; a Crunch spills it more too
@@ -186,7 +186,7 @@ function resolveContact(k) {                               // the end of the bin
     looseInContact(c, true);
     return;
   }
-  if (k.mode === 'ankle') { sfx('trip'); if (ringed(q)) { tag('Ankle Tap', c.x, c.y); buzz(20, q.team); } }
+  if (k.mode === 'ankle') { sfx('trip'); if (ringed(q)) { tag(K_('Ankle Tap'), c.x, c.y); buzz(20, q.team); } }
   tackle(c, q, { tier, q2 });
 }
 function tackle(c, q, o) {
@@ -243,19 +243,20 @@ function wrongFoot(team, x, y) {                           // the side that lost
 }
 function resolveRuck(s) {                                  // the ruck is automatic: a flat penalty roll, then a flat turnover roll. Set and square, that roll is place.share of itself; the referee still decides
   const att = s.team, def = 1-att;
+  if (s.unused) { st('ruckUnused'); restart('ruckUnused', def, s.x, s.y); return; }   // Use It (RUCKPICK.useIt): not used in time, a scrum to the other side, with no roll drawn
   if (rnd() < RUCK.pen) { restart('ruckPenalty', rnd() < 0.55 ? def : att, s.x, s.y); return; }
   if (!s.square && ruckSet(s)) s.square = true;
   let pT = s.dom ? s.domP : RUCK.flatBase + (powerOf(def) - powerOf(att))*0.02 + (cpuSide(def) ? diffOf(def).turnover : -diffOf(def).turnover);   // the level's turnover edge for a CPU defence, against a human one
   if (s.square) pT *= RUCK.place.share;
   if (rnd() < clamp(pT, 0.03, s.dom ? 0.40 : 0.18)) {
-    M.stats.turnovers++; st('toRuck'); say('Turnover', 'small', callCol(def)); heat(def, 'turnover');
+    M.stats.turnovers++; st('toRuck'); say(K_('Turnover'), 'small', callCol(def)); heat(def, 'turnover');
     releaseTo(def, s.x, s.y, 'turnover');
-    if (M.ball.carrier) { callWon(M.ball.carrier); possCall(M.ball.carrier, 'Turnover', true); }   // called over the man the ring goes to (src/calls.js)
+    if (M.ball.carrier) { callWon(M.ball.carrier); possCall(M.ball.carrier, K_('Turnover'), true); }   // called over the man the ring goes to (src/calls.js)
     if (s.tier) wrongFoot(def, s.x, s.y);
     if (s.dom) surge(def, LINE_SPEED);                     // Line Speed for the side that made the Big Hit
     return;
   }
-  releaseTo(att, s.x, s.y, 'ruck', s.picker);
+  releaseTo(att, s.x, s.y, 'ruck', s.picker, s);
   selectedRuckOut(s);
   if (s.dom) surge(def, LINE_SPEED);
 }
@@ -332,7 +333,7 @@ function pressTackle(c, dom, mx) {                         // a made tackle that
   if (dom && gain < PRESSURE.gain) M.pressure[t] += PRESSURE.hit;
   else if (gain < PRESSURE.little) M.pressure[t] += PRESSURE.rise;
   P.poss = t; P.mark[t] = mx;
-  if (n0 < PRESSURE.line && M.pressure[t] >= PRESSURE.line && !P.said[t]) { P.said[t] = true; st('pressOn'); tag('Pressure On', c.x, c.y); }   // once a possession, so the player learns the word
+  if (n0 < PRESSURE.line && M.pressure[t] >= PRESSURE.line && !P.said[t]) { P.said[t] = true; st('pressOn'); tag(K_('Pressure On'), c.x, c.y); }   // once a possession, so the player learns the word
 }
 function eggStart(b, team, spill, spin) {                  // the ball is an egg from here: its hops are drawn in the sim, and drawBall tumbles it. spin: given, or drawn
   const K = PRESSURE.egg;

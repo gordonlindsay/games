@@ -209,8 +209,8 @@ function cutText(text, y, size, alpha) {
   ctx.globalAlpha = a0*(alpha == null ? 1 : alpha);
   ctx.font = `900 ${Math.round(size)}px 'Big Shoulders Display', Impact, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillText(text.toUpperCase(), V.W/2 + 2, y + 3);
-  ctx.fillStyle = '#f1eee4'; ctx.fillText(text.toUpperCase(), V.W/2, y);
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillText(T_(text).toUpperCase(), V.W/2 + 2, y + 3);
+  ctx.fillStyle = '#f1eee4'; ctx.fillText(T_(text).toUpperCase(), V.W/2, y);
   ctx.globalAlpha = a0;
 }
 function cutTag(text, g) {
@@ -221,24 +221,25 @@ function cutTag(text, g) {
 /* two player: each player's cue in the bottom bar of a close-up, in his colour and naming his own key (the on-screen buttons are off,
    so this is where a pair learns that Kick at goal, Push and Jump are the Pass key). The owner's cue stays until the verdict; the
    other player's until his choice locks. [[seat, text], ...], Player 1's first */
-const KEYCAP = { KeyW:'W', KeyA:'A', KeyS:'S', KeyD:'D', KeyF:'F', KeyG:'G', KeyH:'H', KeyJ:'J', KeyK:'K', KeyL:'L', Slash:'/', Period:'.', Comma:',', Space:'Space', ShiftLeft:'Shift', ShiftRight:'Shift', Numpad1:'Num 1', Numpad2:'Num 2', Numpad3:'Num 3' };
+const KEYCAP = { KeyW:'W', KeyA:'A', KeyS:'S', KeyD:'D', KeyF:'F', KeyG:'G', KeyH:'H', KeyJ:'J', KeyK:'K', KeyL:'L', Slash:'/', Period:'.', Comma:',', Space:K_('Space'), ShiftLeft:K_('Shift'), ShiftRight:K_('Shift'), Numpad1:K_('Num 1'), Numpad2:K_('Num 2'), Numpad3:K_('Num 3') };
+const keyCap = code => { const k = KEYCAP[code]; return k && k.length > 1 ? T_(k) : k; };   // a key's name as shown: the letters are the keyboard's own in every language
 function seatKey(s, act) {                                 // what seat s presses for an action, as the screen names it: a keycap, or a controller button by its position
   const sch = seatScheme(s);
-  if (!sch) return act === 'a' ? 'Bottom Button' : act === 'b' ? 'Right Button' : act === 'c' ? 'Shoulder' : act === 'x' ? 'Stick' : 'Stick';
-  if (act === 'x') return sch === 'right' ? 'Arrows' : 'A D';   // a sideways step or guard
-  if (act === 'm') return sch === 'right' ? 'Arrows' : 'W A S D';
-  return KEYCAP[KB[sch][act][0]] || KB[sch][act][0];
+  if (!sch) return act === 'a' ? T_('Bottom Button') : act === 'b' ? T_('Right Button') : act === 'c' ? T_('Shoulder##controller button') : act === 'x' ? T_('Stick##joystick') : T_('Stick##joystick');
+  if (act === 'x') return sch === 'right' ? T_('Arrows##keys') : 'A D';   // a sideways step or guard
+  if (act === 'm') return sch === 'right' ? T_('Arrows##keys') : 'W A S D';
+  return keyCap(KB[sch][act][0]) || KB[sch][act][0];
 }
 function cutCues(c) {
   const out = [], key = (t, act) => seatKey(seatOfTeam(t), act);
-  if (c.kind === 'scrum') { for (const t of [0, 1]) out.push([seatOfTeam(t), key(t, 'a') + ' · Push']); return out; }
-  if (c.kind === 'lineout') { for (const t of [0, 1]) out.push([seatOfTeam(t), key(t, 'a') + ' · Jump']); return out; }
+  if (c.kind === 'scrum') { for (const t of [0, 1]) out.push([seatOfTeam(t), key(t, 'a') + ' · ' + T_('Push')]); return out; }
+  if (c.kind === 'lineout') { for (const t of [0, 1]) out.push([seatOfTeam(t), key(t, 'a') + ' · ' + T_('Jump')]); return out; }
   if (c.kind === 'maul') return c.result ? out : maulCues(c);   // src/maul.js
-  if (c.kind === 'goal') { const t = c.g.team; if (!c.after && !c.g.out && !c.g.watch) out.push([seatOfTeam(t), c.g.type === 'drop' ? key(t, 'b') + ' · Drop Goal' : 'Hold ' + key(t, 'a') + ' · Kick']); return out; }
+  if (c.kind === 'goal') { const t = c.g.team; if (!c.after && !c.g.out && !c.g.watch) out.push([seatOfTeam(t), c.g.type === 'drop' ? key(t, 'b') + ' · ' + T_('Drop Goal') : T_('Hold {0}##keep this key down', key(t, 'a')) + ' · ' + T_('Kick')]); return out; }
   if (c.out != null) return out;
   const k = c.kind, U = c.own, O = 1 - c.own;
-  out.push([seatOfTeam(U), k === 'past' ? key(U, 'x') + ' · Step Left · Step Right' : k === 'pass' ? key(U, 'a') + ' Pass · ' + key(U, 'b') + ' Dummy' : k === 'tackle' ? key(U, 'a') + ' · Tackle' : key(U, 'a') + ' · Block']);
-  if (!c.locked) out.push([seatOfTeam(O), k === 'past' ? key(O, 'x') + ' · Guard Left · Guard Right' : k === 'pass' ? key(O, 'x') + ' · Drift · Rush' : k === 'tackle' ? key(O, 'x') + ' · Step Left · Step Right' : key(O, 'b') + ' · Dummy']);
+  out.push([seatOfTeam(U), k === 'past' ? key(U, 'x') + ' · ' + T_('Step Left') + ' · ' + T_('Step Right') : k === 'pass' ? T_('{0} Pass##press this key', key(U, 'a')) + ' · ' + T_('{0} Dummy##press this key', key(U, 'b')) : k === 'tackle' ? key(U, 'a') + ' · ' + T_('Tackle') : key(U, 'a') + ' · ' + T_('Block')]);
+  if (!c.locked) out.push([seatOfTeam(O), k === 'past' ? key(O, 'x') + ' · ' + T_('Guard Left') + ' · ' + T_('Guard Right') : k === 'pass' ? key(O, 'x') + ' · ' + T_('Drift##defence') + ' · ' + T_('Rush##defence') : k === 'tackle' ? key(O, 'x') + ' · ' + T_('Step Left') + ' · ' + T_('Step Right') : key(O, 'b') + ' · ' + T_('Dummy')]);
   out.sort((a, b) => a[0] - b[0]);
   return out;
 }
@@ -251,10 +252,15 @@ function cutSeatTag(s, x, y, size) {                       // two player: a seat
 }
 function drawCutCues(c, g) {
   const cues = cutCues(c); if (!cues.length) return;
-  ctx.font = `700 ${Math.round(g.H*0.034)}px 'Atkinson Hyperlegible', system-ui, sans-serif`; ctx.textBaseline = 'middle';
-  for (const [s, text] of cues) {
+  const lines = cues.map(([s, text]) => [s, (T_('Player {0}', s + 1) + ' · ' + text).toUpperCase()]), room = cues.length > 1 ? (g.W - 56)/2 : g.W - 32;
+  let px = Math.round(g.H*0.034);
+  const font = () => { ctx.font = `700 ${px}px 'Atkinson Hyperlegible', system-ui, sans-serif`; };
+  font(); ctx.textBaseline = 'middle';
+  if (langCode !== 'en') { const floor = Math.max(9, Math.round(px*0.75)); while (px > floor && lines.some(([, t]) => ctx.measureText(t).width > room)) { px--; font(); } }   // another language's longer cues: smaller, then pressed to fit, never over each other (src/lang.js)
+  for (const [s, t] of lines) {
     ctx.fillStyle = s === 1 ? C.p2 : C.ctrl; ctx.textAlign = s === 1 ? 'right' : 'left';
-    ctx.fillText(('Player ' + (s + 1) + ' · ' + text).toUpperCase(), s === 1 ? g.W - 16 : 16, g.H*0.965);
+    if (langCode !== 'en') ctx.fillText(t, s === 1 ? g.W - 16 : 16, g.H*0.965, room);
+    else ctx.fillText(t, s === 1 ? g.W - 16 : 16, g.H*0.965);
   }
 }
 // The pack uses the same tint, wear and high-resolution sheet as the kicker.
@@ -405,7 +411,7 @@ function drawScrum(c, g) {
     const f = team === 0 ? 1 : -1, px = mid - f*((packed ? 1.3 : 0.92) + gap/2)*sc, ty = ground - 1.75*sc, tag = Math.max(16, H*0.045);
     cutSeatTag(seatOfTeam(team), px, ty, tag);
     const m = c.msg[team];
-    if (m && t - m.at < 0.9) { ctx.fillStyle = ringCol(team); ctx.font = `800 ${Math.round(H*0.045)}px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(m.text.toUpperCase(), px, ty - tag*0.9 - 4); }
+    if (m && t - m.at < 0.9) { ctx.fillStyle = ringCol(team); ctx.font = `800 ${Math.round(H*0.045)}px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(T_(m.text).toUpperCase(), px, ty - tag*0.9 - 4); }
   }
   // whose ball it will be (2026-11-09): the bar's middle is the line that decides it, and the feeder's head start leans the bar its
   // way from Crouch (SCRUM_HEAD). Each half fills at that pack's penalty line, in the colour of the pack ahead; dead level shows no
@@ -416,15 +422,15 @@ function drawScrum(c, g) {
   const roll = engaged ? clamp((t - SCRUM_SET - 0.2)/0.35, 0, 1) : 0, shF = c.feed === 0 ? 1 : -1, fs = sc*(1.1 - 0.25*roll);
   cutBall(mid - shF*0.5*sc*(1 - roll), Math.min(ground + (0.06 - 0.075*roll)*H, by - 7 - Math.max(5, fs*0.17)*0.62), fs, roll*6);
   // calls
-  const call = t < 0.75 ? 'Crouch' : t < 1.3 ? 'Bind' : t < 1.9 ? 'Set' : null;
-  if (call && t > CUT_IN) cutText(call, H*(packed ? 0.29 : 0.37), H*(call === 'Set' ? 0.17 : 0.13), call === 'Set' ? 1 : 0.92);
+  const call = t < 0.75 ? K_('Crouch##scrum call') : t < 1.3 ? K_('Bind##scrum call') : t < 1.9 ? 'Set' : null;
+  if (call && t > CUT_IN) cutText(call === 'Set' ? T_('Set##scrum call') : call, H*(packed ? 0.29 : 0.37), H*(call === 'Set' ? 0.17 : 0.13), call === 'Set' ? 1 : 0.92);
   ctx.fillStyle = 'rgba(8,14,10,.8)'; rrect(bx - 3, by - 3, bw + 6, bh + 6, 4); ctx.fill();
   ctx.fillStyle = M.two ? (frac >= 0 ? ringCol(0) : ringCol(1)) : (frac >= 0 ? C.ctrl : showCol(1));   // two player: each pack's gain in its player's colour
   if (frac > 0) ctx.fillRect(W*0.5, by, bw/2*frac, bh); else if (frac < 0) ctx.fillRect(W*0.5 + bw/2*frac, by, -bw/2*frac, bh);
   ctx.fillStyle = '#f1eee4'; ctx.fillRect(W*0.5 - 2, by - 6, 4, bh + 12);   // the line
   ctx.font = `800 ${Math.round(H*0.04)}px 'Big Shoulders Display', Impact, sans-serif`; ctx.textBaseline = 'middle';
-  ctx.textAlign = 'right'; ctx.fillText(practice ? 'YOU' : M.nat[0].id, bx - 10 - slot, by + bh/2);
-  ctx.textAlign = 'left'; ctx.fillText(practice ? 'THEM' : M.nat[1].id, bx + bw + 10 + slot, by + bh/2);
+  ctx.textAlign = 'right'; ctx.fillText(practice ? T_('YOU') : M.nat[0].id, bx - 10 - slot, by + bh/2);
+  ctx.textAlign = 'left'; ctx.fillText(practice ? T_('THEM') : M.nat[1].id, bx + bw + 10 + slot, by + bh/2);
   if (!practice) cutBall(scrumAhead(c) === 0 ? bx - 7 - rb : bx + bw + 7 + rb, by + bh/2, rb/0.17);
 }
 function drawLineout(c, g) {

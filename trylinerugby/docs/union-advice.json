@@ -1,0 +1,1339 @@
+{
+ "generated": "2026-12-18",
+ "note": "Each union's For Grown-Ups lines (src/union-advice.js) with the sources behind them and what a native rugby-playing reader should check. Research files: each union's published guidance, read and checked by a second reader.",
+ "unions": {
+  "ENG": {
+   "lang": "en",
+   "starts": "Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play.",
+   "label": "Contact Games (U9 and Up)",
+   "knocks": "if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.",
+   "sources": [
+    {
+     "claim": "Under-7 and under-8 play tag with no tackling",
+     "url": "https://www.englandrugby.com/run/rules-governance/rfu-rules-and-regulations/regulation-15-age-grade-rugby/regulation-15-appendix-2-u8-rules-of-play",
+     "quote": "No tackling"
+    },
+    {
+     "claim": "Contact starts at under-9 with the tackle only; no scrums (nor rucks, mauls or lineouts)",
+     "url": "https://www.englandrugby.com/run/rules-governance/rfu-rules-and-regulations/regulation-15-age-grade-rugby/regulation-15-appendix-3-u9-rules-of-play",
+     "quote": "Introduction of the tackle only but no rucks, mauls, lineouts or scrums"
+    },
+    {
+     "claim": "Under-9s pass the ball on when tackled",
+     "url": "https://www.englandrugby.com/run/rules-governance/rfu-rules-and-regulations/regulation-15-age-grade-rugby/regulation-15-appendix-3-u9-rules-of-play",
+     "quote": "(research summary, not verbatim: no exact wording was saved) a tackled carrier must pass to a team-mate within 3 seconds of the 'Tackle' call"
+    },
+    {
+     "claim": "Contact can start at under-9 (school Year 4)",
+     "url": "https://www.englandrugby.com/run/coaching/age-grade-rugby/about-age-grade-rugby/under-9s-under-13s-year-4-year-8",
+     "quote": "From U9 Age Grade Rugby (school year 4), players can start to be introduced to contact."
+    },
+    {
+     "claim": "Under-9 appendices linked as current for 2026/27",
+     "url": "https://www.englandrugby.com/run/rules-governance/rfu-rules-and-regulations/regulation-15-age-grade-rugby",
+     "quote": "Please see below RFU Regulation 15 for the 2026/27 Season"
+    },
+    {
+     "claim": "Stop playing straight away",
+     "url": "https://www.englandrugby.com/run/rules-governance/rfu-rules-and-regulations/regulation-9-player-safety",
+     "quote": "immediately and permanently removed safely from the field of play"
+    },
+    {
+     "claim": "See a doctor or call NHS 111 within a day",
+     "url": "https://sportandrecreation.org.uk/files/uk-concussion-guidelines-for-non-elite-grassroots-sport---november-2024-update-accessible-version-061124084259.pdf",
+     "quote": "accessing the NHS by calling 111 within 24 hours of the injury"
+    },
+    {
+     "claim": "No sport for at least 24 hours",
+     "url": "https://sportandrecreation.org.uk/files/uk-concussion-guidelines-for-non-elite-grassroots-sport---november-2024-update-accessible-version-061124084259.pdf",
+     "quote": "No-one should return to competition, training or Physical Education (PE) lessons within 24 hours"
+    },
+    {
+     "claim": "No match for at least 21 days, for every community player including children",
+     "url": "https://www.englandrugby.com/run/player-welfare/headcase",
+     "quote": "This is now a minimum of 21 days for ALL community rugby players"
+    },
+    {
+     "claim": "No match for at least 21 days (UK guidance the RFU adopts)",
+     "url": "https://sportandrecreation.org.uk/files/uk-concussion-guidelines-for-non-elite-grassroots-sport---november-2024-update-accessible-version-061124084259.pdf",
+     "quote": "there should be no return to competition before 21 days from injury"
+    },
+    {
+     "claim": "Phased return in between: six GRAS stages, full contact practice no earlier than Day 15 and return to play (Stage 6) no earlier than Day 21",
+     "url": "https://rfu.widen.net/s/8vnbbhrmpz/gras-programe_aug_2023",
+     "quote": "No earlier than Day 21"
+    }
+   ],
+   "notes": "All three England pieces are kept word for word: the checked RFU research (18 Dec 2026, Regulation 15 2026/27 and Regulation 9 effective 1 Aug 2026, HEADCASE GRAS Aug 2023, UK guidelines Nov 2024) confirms each statement, so the French, Spanish, Italian and Japanese translations already keyed on these strings stay valid. Points for the owner: (1) 'starts' says under-9s have no scrums; Appendix 3 also bars rucks, mauls and lineouts, which is the stronger reason the placing in Ball Back goes beyond under-9 play. Saying 'no scrums, rucks or mauls' would be more complete but adds about 14 characters and would break the existing translation keys, so it is left as an option. (2) 'see a doctor or call NHS 111 within a day': Regulation 9.4 'recommends' assessment by an onsite healthcare professional or NHS 111 within 24 hours, and red flags mean A&E or 999; the line reports guidance and does not say a doctor must clear the return, which matches the RFU (no mandatory clearance in community rugby). (3) The 21-day minimum is the same for children and adults in England; 'at least' fits the guidance that children may take longer. (4) England's NHS 111 is right for England only; Welsh and Scottish unions need their own wording. (5) Optional extras the research supports but which would lengthen the page: full contact training not before Day 15, adults must not join in contact training with children, and non-contact rugby can be played at every age. (6) Reviewer's check: englandrugby.com pages could not be reopened in this review (automated fetches are blocked), so the Regulation 9, Regulation 15 appendix and HEADCASE quotes rest on the research file's in-browser check of 18 Dec 2026. The UK guideline quotes, the GRAS stages (PDF pages 5 and 8) and the 2026/27 Regulation 15 PDF text were re-read directly. A rugby-playing English parent may want to confirm that 'see a doctor' reads fairly for Regulation 9.4's 'appropriate onsite Healthcare Professional' (often a first aider or physio at a club, not a doctor).",
+   "reviewed": [
+    "Kept starts, label and knocks word for word. Every statement checks out against rfu.json and the sources I could open: tackle-only contact from under-9 with no scrums, NHS 111 or a healthcare professional within 24 hours, no competition, training or PE within 24 hours, no match before day 21, and a six-stage phased return. The helpline (NHS 111) is right for England. No medical advice beyond the documents, label is 25 characters, no dashes, and the game's terms (Driving, Ball Back, Contact Games) match, so the fr, es, it and ja translation keys still work.",
+    "Replaced the GRAS source quote ('Symptom free at rest for preceding 14 days'), which did not support 'phased return', with the Stage 6 timeline 'No earlier than Day 21', read on page 8 of the GRAS PDF, and noted that Stage 5 full contact comes no earlier than Day 15.",
+    "Added a source for 'pass the ball on when tackled', which had none. No verbatim Appendix 3 wording was saved, so the quote is marked as the research file's summary, not an exact quote.",
+    "Added the UK guidelines line for the 21-day minimum ('no return to competition before 21 days from injury'), checked against the saved November 2024 text, because the HEADCASE page could not be reopened in this review.",
+    "Added note 6: which sources were re-read directly and which rest on the research file, plus one wording point for the owner ('see a doctor' against the regulation's 'healthcare professional')."
+   ]
+  },
+  "SCO": {
+   "lang": "en",
+   "starts": "Contact starts at under-9 (P4), tackling at the waist or below. Under-9s have no scrums and pass or place the ball back when tackled, so Driving goes further than they play.",
+   "label": "Contact Games (U9/P4 and Up)",
+   "knocks": "if anyone may have concussion, they stop playing straight away and see a doctor or call NHS 24 on 111 within a day. No sport for at least 24 hours, no match for at least 21 days, and a phased return in between.",
+   "sources": [
+    {
+     "claim": "Contact starts at under-9 (P4)",
+     "url": "https://scottishrugby.org/wp-content/uploads/2023/09/RD_BLV_P4.pdf",
+     "quote": "U9 (P4) is the first step on the contact rugby journey in Scotland."
+    },
+    {
+     "claim": "Under-9 tackling is at the waist or below",
+     "url": "https://scottishrugby.org/wp-content/uploads/2024/09/U9-P4-AGLVs-24-25.pdf",
+     "quote": "All tackles should be on or below the waist or the ball carrier."
+    },
+    {
+     "claim": "Under-9 laws for 2024/25 still current in 2026/27",
+     "url": "https://scottishrugby.org/age-grade-law-variations-aglvs/",
+     "quote": "No change to Mini Rugby AGLV'S"
+    },
+    {
+     "claim": "Under-9s have no scrums (free passes instead)",
+     "url": "https://scottishrugby.org/wp-content/uploads/2024/09/U9-P4-AGLVs-24-25.pdf",
+     "quote": "Scrum No – free pass"
+    },
+    {
+     "claim": "Under-9s place the ball back when tackled (present it for a team-mate), so Ball Back is within under-9 play",
+     "url": "https://scottishrugby.org/wp-content/uploads/2024/09/U9-P4-AGLVs-24-25.pdf",
+     "quote": "Present the ball for a teammate – the arriving player must pass the ball."
+    },
+    {
+     "claim": "Under-9s pass when tackled (offload from the floor)",
+     "url": "https://scottishrugby.org/wp-content/uploads/2024/09/U9-P4-AGLVs-24-25.pdf",
+     "quote": "Offload from the floor to a teammate"
+    },
+    {
+     "claim": "Under-9s pass when held up by a tackle on their feet (Tackle Hold)",
+     "url": "https://scottishrugby.org/wp-content/uploads/2024/09/U9-P4-AGLVs-24-25.pdf",
+     "quote": "the ball carrier (B) should stop and pass the ball to the nearest attacker."
+    },
+    {
+     "claim": "Stop playing straight away",
+     "url": "https://scottishrugby.org/concussion-hub/",
+     "quote": "must be removed immediately from play, and not return."
+    },
+    {
+     "claim": "See a health professional or call NHS 24 on 111 within 24 hours",
+     "url": "https://scottishrugby.org/concussion-hub/",
+     "quote": "onsite health care professional (HCP) or NHS24 (111) for diagnosis and advice"
+    },
+    {
+     "claim": "Within 24 hours",
+     "url": "https://scottishrugby.org/concussion-hub/",
+     "quote": "This should occur within 24 hours."
+    },
+    {
+     "claim": "No sport for at least 24 hours",
+     "url": "https://scottishrugby.org/wp-content/uploads/2024/10/2024-Concussion-Guidance-230224.pdf",
+     "quote": "No one should return to competition, training or Physical Education (PE) within 24 hours"
+    },
+    {
+     "claim": "No match for at least 21 days",
+     "url": "https://scottishrugby.org/concussion-hub/",
+     "quote": "The earliest a player can return to a full-contact match is Day 21"
+    },
+    {
+     "claim": "21 days applies to children too",
+     "url": "https://scottishrugby.org/concussion-hub/",
+     "quote": "this is regardless of age or gender."
+    },
+    {
+     "claim": "Phased return in between (GRAS), mandatory",
+     "url": "https://scottishrugby.org/rules-and-regulations/player-welfare/medical/",
+     "quote": "Following Concussion the return to play protocols are mandatory."
+    },
+    {
+     "claim": "NHS 24 is phoned on 111",
+     "url": "https://www.nhsinform.scot/illnesses-and-conditions/injuries/head-and-neck-injuries/concussion/",
+     "quote": "it's important that you phone NHS 24 on 111 for advice."
+    }
+   ],
+   "notes": "What to check:\n- **Ball Back:** Scottish Rugby's U9 law set lets a tackled player present the ball on the ground for a team-mate, who must pass. That is the placing skill Ball Back teaches, so the text now says only Driving goes further than under-9s play. A Scottish mini coach should confirm that reads right.\n- **P4:** Scottish Rugby names the grade \"U9 (P4)\" and parents know Primary 4, so it stays. Strictly the grade is set by age on 1 September, not school class. If you want no school-year names, use \"Contact starts at under-9, ...\" and the label \"Contact Games (U9 and Up)\".\n- **Before Christmas:** the 2023/24 P4 Blueprint recommends the first half of the U9 season is non-contact (touches or tags). The current 2024/25 U9 law set, unchanged for 2026/27, does not repeat it, so it is left out. Ask a Scottish coach whether clubs still do it.\n- **Who to see:** Scottish Rugby says an onsite health care professional or NHS 24 (111) within 24 hours. \"See a doctor\" is kept per the brief; \"see a health professional\" is closer if preferred.\n- **Left out for length:** 14 days symptom-free at rest before the day-21 match, the return-to-play declaration on SCRUMS (no doctor's sign-off), the Tackle Hold detail, 1v1 tackles only, and \"TAG rugby encouraged\" at U6 to U8.\n- **Policy under review:** Scottish Rugby's concussion policy is \"under review\" (Concussion Hub, last modified 26 November 2025). Recheck before each release.\n- **Length:** starts 173 (England 177), knocks 210 (England 211), label 28 (limit 30).",
+   "reviewed": [
+    "starts: removed the claim that Ball Back goes further than under-9s play. The U9 (P4) law set (page 11, Post Tackle) lets a tackled player present the ball for a team-mate, which is Ball Back's placing skill; only Driving (no scrums) goes beyond U9. Now says under-9s 'pass or place the ball back when tackled'.",
+    "starts: dropped 'or rucks' to fit the length; it is not needed once Ball Back is no longer said to go further.",
+    "starts and knocks: the writer's versions were 179 and 212 characters, over England's 177 and 211. Now 173 and 210. Knocks saves two characters with 'may have concussion' (natural UK usage, as NHS inform writes it).",
+    "sources: replaced the 'no rucks and pass when tackled' entry with the present-the-ball, offload and Tackle Hold quotes from the U9 PDF; tackle-height quote now the PDF's own wording. Opened the U9 PDF and the Concussion Hub to confirm the quotes, 24 hours, Day 21 'regardless of age' and 'under review'.",
+    "Checked and kept: label (28 characters), NHS 24 on 111, 'stop playing straight away', no sport for 24 hours, no match for 21 days, phased return. No dashes beyond hyphens."
+   ]
+  },
+  "WAL": {
+   "lang": "en",
+   "starts": "Contact starts at under-9, tackling at the waist (the line of the shorts) or lower. Under-9 scrums are not pushed and there are no mauls, so Driving goes beyond under-9 play.",
+   "label": "Contact Games (U9 and Up)",
+   "knocks": "if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 Wales. No rugby until seen by a doctor. Full rest for 24 hours, then a phased return; no match before day 21.",
+   "sources": [
+    {
+     "claim": "Contact starts at under-9; under-7 and under-8 play tag, and no one moves up from under-8 to under-9",
+     "url": "https://wru.wales/community-rugby/integrity/rules-and-regulations-2/rules-and-regulations/",
+     "quote": "Players are not permitted to play up a year group from U8s to U9s"
+    },
+    {
+     "claim": "Under-9 tackle height is the waist, the line of the shorts, or lower",
+     "url": "https://www.wru.wales/community-rugby/playing-3/pathway-laws",
+     "quote": "Waist high tackle or lower (the waist is the line of the shorts) only one tackler allowed"
+    },
+    {
+     "claim": "Under-9 scrums are not pushed",
+     "url": "https://www.wru.wales/community-rugby/playing-3/pathway-laws",
+     "quote": "Five person non-contested scrum, the team putting the ball in must win it. Neither team is permitted to push"
+    },
+    {
+     "claim": "No mauls at under-9",
+     "url": "https://www.wru.wales/community-rugby/playing-3/pathway-laws",
+     "quote": "No mauling allowed, if a maul is formed a free pass is given to the non offending team"
+    },
+    {
+     "claim": "Placing the ball is part of under-9 play (why Ball Back is not named)",
+     "url": "https://www.wru.wales/community-rugby/playing-3/pathway-laws",
+     "quote": "If a player is held in the tackle then the player must pass or place the ball after 3 seconds"
+    },
+    {
+     "claim": "Stop straight away",
+     "url": "https://wru.wales/community-rugby/integrity/welfare-medical/concussion/",
+     "quote": "Players with any signs or symptoms of concussion must be immediately removed from playing or training"
+    },
+    {
+     "claim": "See a doctor or NHS 111",
+     "url": "https://wru.wales/community-rugby/integrity/welfare-medical/concussion/",
+     "quote": "It is recommended that all players with concussion should be referred to a medical practitioner or NHS 111"
+    },
+    {
+     "claim": "No rugby until seen by a doctor",
+     "url": "https://defr2m2jfy429.cloudfront.net/wru2023/wp-content/uploads/2025/05/13101300/WRU-Concussion-Guidance-2024.pdf",
+     "quote": "do not allow him/her to return to the training or playing field until they have been assessed by a medical practitioner"
+    },
+    {
+     "claim": "NHS 111 Wales is the helpline, free on 111",
+     "url": "https://111.wales.nhs.uk/contactus/",
+     "quote": "Calls to NHS 111 Wales are free from landlines and mobiles."
+    },
+    {
+     "claim": "Full rest for the first 24 hours, then a six-stage graduated return",
+     "url": "https://defr2m2jfy429.cloudfront.net/wru2023/wp-content/uploads/2025/05/13101300/WRU-Concussion-Guidance-2024.pdf",
+     "quote": "complete physical and cognitive rest for the first 24 hours (wording from the checked research file, pages 4-6; the PDF text could not be extracted in review)"
+    },
+    {
+     "claim": "No match before day 21, for children and adults alike",
+     "url": "https://defr2m2jfy429.cloudfront.net/wru2023/wp-content/uploads/2025/04/08123331/Concussion-Ecard.pdf",
+     "quote": "THE EARLIEST RETURN TO PLAY IS NOW 21 DAYS FOR ALL ADULTS AND CHILDREN"
+    }
+   ],
+   "notes": "1) Ball Back is not named in 'starts'. Welsh under-9 laws say a held player must 'pass or place the ball' and aim for 'the correct placement of the ball', so the England line that Ball Back goes further than under-9 play would be wrong here. A Welsh coach should check that Ball Back, as the game plays it, stays within that under-9 'place'; contesting the ball starts at under-10. 2) Only Driving is named: under-9 scrums are not pushed ('Neither team is permitted to push') and mauls are not played. 3) No 'within a day' deadline: the WRU sets none. It says do not return to training or play until assessed by a medical practitioner, and recommends referral to a medical practitioner or NHS 111. 'See a doctor or call NHS 111 Wales', then 'No rugby until seen by a doctor', reports both. 4) 'Full rest for 24 hours' follows the WRU's complete physical and cognitive rest for the first 24 hours; the WRU then says no strenuous exercise for at least a week, left out for length and covered by 'phased return'. 5) 'No match before day 21' follows the WRU's day 21 as the earliest return, for children and adults alike. 6) Tackle height above under-11 is unsettled and the 2026-27 position was not found, so 'starts' speaks only of under-9. 7) Label unchanged: Welsh contact also starts at under-9. 8) The 24-hour rest quote is from the checked research file; the guidance PDF could not be read as text in review. Check pages 4 to 6 if exact wording matters. 9) Lengths: starts 174 (England 177), label 25, knocks 207 (England 211).",
+   "reviewed": [
+    "starts: was 181 characters, over England's 177. Changed 'so Driving goes further than under-9s play' to 'so Driving goes beyond under-9 play' to fit (174). Facts unchanged; 'scrums are not pushed' and 'no mauls' now checked word for word on the Pathway Laws page.",
+    "knocks: was 217 characters, over England's 211. Rewritten to 207.",
+    "knocks: 'NHS 111 Wales can advise' made the helpline sound optional. It now says 'see a doctor or call NHS 111 Wales', which follows the WRU's referral 'to a medical practitioner or NHS 111' and names the same-day helpline.",
+    "knocks: 'see a doctor before any more rugby' kept as its own sentence, 'No rugby until seen by a doctor', so calling 111 is not read as replacing the assessment the WRU requires before training or play.",
+    "knocks: 'Rest for 24 hours' could read as rest for only 24 hours. Now 'Full rest for 24 hours, then a phased return', matching the WRU's complete rest for the first 24 hours followed by a graduated return.",
+    "knocks: 'no match for at least 21 days' became 'no match before day 21', the WRU's own framing (earliest return day 21), to save space.",
+    "sources: the two summarised quotes for scrums and mauls replaced with verbatim Pathway Laws text; split into separate entries; added the WRU concussion page quotes for immediate removal and referral to a medical practitioner or NHS 111. The 24-hour rest quote is still marked as from the research file.",
+    "label: checked, 25 characters, unchanged."
+   ]
+  },
+  "IRE": {
+   "lang": "en",
+   "starts": "Contact starts at under-8, with tackles no higher than the waist. Under-8s have no scrums or lineouts and only one-on-one rucks, so Driving goes further than under-8s play.",
+   "label": "Contact Games (U8 and Up)",
+   "knocks": "if anyone may have a concussion, they stop playing straight away and see a doctor (GP) as soon as possible. No sport until a phased return is done, and no match for at least 23 days if under 20, 21 if older.",
+   "sources": [
+    {
+     "claim": "No full contact before 7; tackling starts in Mini Rugby 1 (Under 8, age on 1 January)",
+     "url": "https://cdn.irishrugby.ie/sites/default/files/2026-08/IRFU%20Mini%20and%20Rugby%20Prime%20%28Leprechaun%20Rugby%29%20Regulations%202026-2027.pdf",
+     "quote": "players under the age of 7 are not allowed to play full contact games"
+    },
+    {
+     "claim": "Mini Rugby 1 is the Under 8 grade (Ulster P4)",
+     "url": "https://cdn.irishrugby.ie/sites/default/files/2026-08/IRFU%20Mini%20and%20Rugby%20Prime%20%28Leprechaun%20Rugby%29%20Regulations%202026-2027.pdf",
+     "quote": "Mini Rugby 1 Under 8's or Ulster P4"
+    },
+    {
+     "claim": "Under-8 tackles are waist high, penalised above the waist",
+     "url": "https://cdn.irishrugby.ie/sites/default/files/2026-08/IRFU%20Mini%20and%20Rugby%20Prime%20%28Leprechaun%20Rugby%29%20Regulations%202026-2027.pdf",
+     "quote": "Tackle height Waist high. Penalty for tackles above the waist."
+    },
+    {
+     "claim": "Under-8s have no scrums and no lineouts",
+     "url": "https://cdn.irishrugby.ie/sites/default/files/2026-08/IRFU%20Mini%20and%20Rugby%20Prime%20%28Leprechaun%20Rugby%29%20Regulations%202026-2027.pdf",
+     "quote": "Line-Out No ... Scrum No"
+    },
+    {
+     "claim": "Under-8 rucks are one against one, on their feet",
+     "url": "https://cdn.irishrugby.ie/sites/default/files/2026-08/IRFU%20Mini%20and%20Rugby%20Prime%20%28Leprechaun%20Rugby%29%20Regulations%202026-2027.pdf",
+     "quote": "Max 1 player from each team are in contact, on feet, over the ball"
+    },
+    {
+     "claim": "Stop playing straight away (Recognise and Remove, Law 3)",
+     "url": "https://d19fc3vd0ojo3m.cloudfront.net/irfu/wp-content/uploads/2023/12/21121433/IRFU-Guide-to-Concussion-in-Amateur-Rugby-Union.pdf",
+     "quote": "must be immediately and permanently removed from the field of play"
+    },
+    {
+     "claim": "See a doctor as soon as possible",
+     "url": "https://d19fc3vd0ojo3m.cloudfront.net/irfu/wp-content/uploads/2023/12/21121433/IRFU-Guide-to-Concussion-in-Amateur-Rugby-Union.pdf",
+     "quote": "They should be medically assessed as soon as possible."
+    },
+    {
+     "claim": "Doctor (GP) in Ireland: own GP, or GP out of hours when the surgery is closed",
+     "url": "https://www2.hse.ie/emergencies/when-to-go-to-a-gp-out-of-hours/",
+     "quote": "Contact a GP out of hours if your GP surgery is closed"
+    },
+    {
+     "claim": "Doctor (GP) in Northern Ireland: own GP, or the GP Out of Hours service",
+     "url": "https://www.nidirect.gov.uk/articles/gp-out-hours-service",
+     "quote": "You should telephone the out of hours service first."
+    },
+    {
+     "claim": "No sport, not just rugby, until the phased return (GRTP) is complete",
+     "url": "https://d19fc3vd0ojo3m.cloudfront.net/irfu/wp-content/uploads/2023/12/21121433/IRFU-Guide-to-Concussion-in-Amateur-Rugby-Union.pdf",
+     "quote": "should not partake in any sport until they have completed the IRFU GRTP Protocol"
+    },
+    {
+     "claim": "No match for at least 23 days if under 20, 21 if older (21 for adults, 23 for U20s)",
+     "url": "https://d19fc3vd0ojo3m.cloudfront.net/irfu/wp-content/uploads/2023/12/21121433/IRFU-Guide-to-Concussion-in-Amateur-Rugby-Union.pdf",
+     "quote": "a minimum of 21 days for adults and 23 days for U20s"
+    },
+    {
+     "claim": "The 23-day minimum is for players under 20 years of age",
+     "url": "https://d19fc3vd0ojo3m.cloudfront.net/irfu/wp-content/uploads/2024/01/30115629/IRFU-Concussion-GRTP-Protocol-in-Amateur-Rugby-Union.pdf",
+     "quote": "23 days for players under 20 years of age"
+    },
+    {
+     "claim": "Driving is a scrum game; under-8s have no scrums (Mini Rugby 1 table)",
+     "url": "https://cdn.irishrugby.ie/sites/default/files/2026-08/IRFU%20Mini%20and%20Rugby%20Prime%20%28Leprechaun%20Rugby%29%20Regulations%202026-2027.pdf",
+     "quote": "Scrum No"
+    }
+   ],
+   "notes": "1. Ball Back is left out of 'starts' on purpose: the IRFU under-8 table allows 1 v 1 rucks on feet and mauls of up to 3, but does not say whether a tackled under-8 goes to ground and places the ball, so it cannot be said that Ball Back's placing goes further than under-8s play. A coach in an Irish mini section should check. 2. 'with the tackle only' is dropped because Irish under-8s also have small rucks and mauls (5-second 'use it or lose it'). 3. Irish grades use age on 1 January; Ulster uses school years (P4 = under-8). The label says U8 to match. Under-6 and under-7 play Rugby Prime (Leprechaun) or tag, which fits the game's tag Minis, but the game's Minis also cover under-8s, who tackle in Ireland: nothing here promises anything about the game's levels. 4. The IRFU says 'healthcare professional' (a doctor or physiotherapist experienced in concussion) and 'as soon as possible'; it names no helpline and no 'within a day'. 'see a doctor (GP)' follows the route on both the HSE (Ireland) and nidirect (Northern Ireland) pages; neither has an NHS 111-style line, so 111 is gone. The GP out-of-hours service (both sides of the border) and 999 / 112 for emergencies are left out to stay within the England length; the owner may want '(GP, or GP out of hours)' if space allows. 5. England's 'no sport for at least 24 hours' has no IRFU match: the IRFU says avoid strict rest, start light activity in the first 24-48 hours, and no sport (not just rugby) until the six-stage GRTP is complete. 6. 23 days is the IRFU minimum for under-20s; it gives no separate figure for younger children and notes children may take up to four weeks. 7. Sources: IRFU Mini and Rugby Prime Regulations 2026/27 and the IRFU Concussion Guide (November 2023, still linked from the IRFU concussion page). A native Irish rugby parent should check 'see a doctor (GP)' reads naturally on both sides of the border. 8. Review: 'if under 20, 21 if older' replaces 'for under-20s, 21 for adults' so an 18 or 19-year-old is not told both figures; the GRTP Protocol puts the 23 days on 'players under 20 years of age'. 9. Owner option: Ulster counts by school year (under-8 is P4); the label could read 'Contact Games (U8/P4 and Up)' (28 characters) as Scotland's does, but the rest of Ireland uses age on 1 January, so it is left as U8.",
+   "reviewed": [
+    "Checked every statement in starts, label and knocks against irfu.json and the saved IRFU PDFs (Mini Regulations 2026/27 Mini Rugby 1 table p.10, Concussion Guide Nov 2023, GRTP Protocol). Under-8 tackling waist high, no scrums or lineouts, 1 v 1 rucks on feet, 'Scrum No' (so Driving, a scrum game in the game, goes further) all confirmed. starts (172 characters) and label (25) kept word for word.",
+    "Leaving out Ball Back is right: the IRFU under-8 table allows 1 v 1 rucks over the ball but says nothing about a tackled player going to ground and placing it.",
+    "knocks: changed 'for under-20s, 21 for adults' to 'if under 20, 21 if older'. The IRFU's two figures overlap for 18 and 19-year-olds (adults but under 20); the GRTP Protocol says 23 days for 'players under 20 years of age'. Now 207 characters against England's 211.",
+    "Kept 'see a doctor (GP) as soon as possible' rather than 'the same day': the IRFU says 'medically assessed as soon as possible' and gives no day count, so 'same day' would be invented. GP is the route on both sides of the border (HSE and nidirect, re-opened on 18 December 2026; nidirect lists no 111). Adding 'or GP out of hours' would take knocks over England's length, so it stays in the notes as an owner option.",
+    "Added two sources: the GRTP Protocol line for the under-20 figure, and the Mini Rugby 1 'Scrum No' line behind the Driving claim. No em or en dashes; no medical advice beyond the IRFU documents."
+   ]
+  },
+  "FRA": {
+   "lang": "fr",
+   "starts": "Le plaquage commence en janvier chez les moins de 8 ans (M8), après une phase de toucher. Pas de mêlée, et le joueur plaqué passe ou lâche aussitôt le ballon : Poussée et la pose du ballon dans Libérer le ballon vont plus loin que le jeu des M8.",
+   "label": "Jeux de contact (dès les M8)",
+   "knocks": "au moindre doute de commotion, on arrête de jouer immédiatement et on consulte un médecin, si possible sous 3 heures. Repos strict de 48 h, sans sport ni effort intellectuel, puis reprise par paliers, contact sur avis médical. Pas de match avant le 23e jour (moins de 19 ans) ou le 21e (adultes).",
+   "sources": [
+    {
+     "claim": "The season runs from touch (toucher + 2 secondes) to contact play; in the 2026-27 calendar M8 play T+2 from September to December and 'J CO' (jeu au contact) from January",
+     "url": "https://api.www.ffr.fr/wp-content/uploads/2026/10/cahier-des-edr-2026-2027.pdf",
+     "quote": "la saison avec l’évolution du toucher 2 secondes, en passant par le jeu au contact"
+    },
+    {
+     "claim": "M8 players may tackle in the 'jouer au contact' phase",
+     "url": "https://api.www.ffr.fr/wp-content/uploads/2026/07/b03-2026-2027-m8-jouer-au-contact.pdf",
+     "quote": "L'opposant peut plaquer le porteur de balle"
+    },
+    {
+     "claim": "M8 touch phase: touched carrier has 2 seconds to pass",
+     "url": "https://api.www.ffr.fr/wp-content/uploads/2026/07/b02-2026-2027-m8-touche-2-secondes.pdf",
+     "quote": "Le porteur de balle \"touché\" a 2 secondes pour faire une passe"
+    },
+    {
+     "claim": "The tackled M8 carrier passes or releases the ball at once; knock-ons and touch restart with a free kick (no scrums or lineouts)",
+     "url": "https://api.www.ffr.fr/wp-content/uploads/2026/07/b03-2026-2027-m8-jouer-au-contact.pdf",
+     "quote": "Le porteur de balle plaqué doit immédiatement, transmettre son ballon ou libérer celui-ci"
+    },
+    {
+     "claim": "Scrums first appear at M12, as non-impact scrums",
+     "url": "https://api.www.ffr.fr/wp-content/uploads/2026/07/c09-2026-2027-m12-jeu-a-10.pdf",
+     "quote": "Mêlée éducative sans impact : 3+2 contre 3+2"
+    },
+    {
+     "claim": "Suspected concussion means immediate removal with no return to play",
+     "url": "https://api.www.ffr.fr/wp-content/uploads/2026/10/cahier-des-edr-2026-2027.pdf",
+     "quote": "doit entrainer la sortie immédiate du terrain [...] sans possibilité de retour au jeu"
+    },
+    {
+     "claim": "See a doctor within the next hours, if possible within 3 hours",
+     "url": "https://api.www.ffr.fr/wp-content/uploads/2026/04/fiche-conseil-info-et-consignes-post-cc.pdf",
+     "quote": "Vous devez consulter un médecin dans les prochaines heures (si possible dans les 3h)."
+    },
+    {
+     "claim": "48 hours of initial physical and mental rest",
+     "url": "https://api.www.ffr.fr/wp-content/uploads/2026/07/carton-bleu-19-ans-26-27.pdf",
+     "quote": "observé(e) une période de repos initiale physique et mental de 48h"
+    },
+    {
+     "claim": "Under-19 return to play from day 23; adults day 21; phased programme",
+     "url": "https://api.www.ffr.fr/wp-content/uploads/2026/07/rpdj-.pdf",
+     "quote": "le(la) joueur(se) reprend le jeu à partir du 23ème jour"
+    },
+    {
+     "claim": "Contact training and play only after a doctor's favourable opinion, following the return-to-play programme",
+     "url": "https://api.www.ffr.fr/wp-content/uploads/2026/04/rg-2026-27-annexe-xiv.pdf",
+     "quote": "un avis favorable délivré par un médecin"
+    },
+    {
+     "claim": "48 hours of strict rest with no sport and no intellectual activity; no derogation",
+     "url": "https://api.www.ffr.fr/wp-content/uploads/2026/04/fiche-conseil-info-et-consignes-post-cc.pdf",
+     "quote": "repos strict sans activité sportive ni intellectuelle pendant les prochaines 48 heures"
+    },
+    {
+     "claim": "Return to play is in stages (paliers): training, then match",
+     "url": "https://api.www.ffr.fr/wp-content/uploads/2026/04/fiche-conseil-info-et-consignes-post-cc.pdf",
+     "quote": "Les conditions de reprise du sport par paliers, (entrainements puis match)"
+    },
+    {
+     "claim": "Contact training only after medical advice; J0 is the day of the concussion; adults (over 19) return from day 21",
+     "url": "https://api.www.ffr.fr/wp-content/uploads/2026/07/rpdj-.pdf",
+     "quote": "recommence l’entrainement AVEC contact (si aucun symptôme et après avis médical)"
+    }
+   ],
+   "notes": "1) Tone: the For Grown-Ups text in lang-fr.js is impersonal (no tu, no vous), so these pieces use 'on' and impersonal phrasing. 2) 'starts' follows the 2026-27 calendar: tackling from January in M8 after a September to December touch phase (the 2025-26 pattern was the same). If the FFR moves the switch date, 'à partir de janvier' needs updating. 3) 'M8' is used because French école de rugby parents know it; 'starts' spells it out once as 'moins de 8 ans (M8)'. The label 'Jeux de contact (dès les M8)' is 28 characters. 4) The game's own Minis level (under-7 and under-8) still plays tag and hides Contact Games, so for French players the union label says M8 while the game keeps M8-age players on Minis. Nothing in these pieces promises anything about the game's levels, but the owner may want to know. 5) The England 'with the tackle only' was dropped: M8 also allows a palm hand-off (raffut, never to the face), so 'tackle only' would not be accurate for the FFR. 6) No FFR text names a national helpline like NHS 111, so none is named; the FFR fiche conseil names a doctor within hours (3h if possible), and an emergency service ('Service d'Urgences') if warning signs appear. The emergency-service line was left out for length; a native reader could add 'ou les urgences en cas de signe inquiétant' if space allows. 7) Rest is 48 hours (FFR), not the England 24 hours; 'sans sport ni écrans' summarises the fiche's ban on sport, intellectual effort, screens and alcohol. 8) Day counts: FFR texts differ by one day for under-19s (RPDJ and return form 'à partir du 23ème jour'; Annexe XIV 'au plus tôt après le 23ème jour'). 'pas de match avant 23 jours' sits with the RPDJ wording; a native reader may prefer 'au moins 23 jours sans match'. Longer bans after repeat concussions (42/180 days under-19, 21/90 adults) are left out, as the England text also gives only the first-concussion minimum. 9) Not covered here but relevant elsewhere on the page: the FFR tackle line is the waist to the feet with both arms (not 'well below the chest'), and mouthguards become compulsory for all contact practice, EDR included, from 2027-28. 10) Lengths: starts 255 and knocks about 309 characters, close to the current French versions (252 and 298); French runs longer than the English. REVIEW: 'en janvier' follows the 2026-27 Cahier des EDR calendar (M8 touch September to December, contact from January); recheck each season. 'adultes' stands for the FFR's 19 and over. The fiche conseil also says to call a doctor or an emergency service ('Service d'Urgences') if warning signs appear, and that the player must not leave the ground alone or drive until the next day; left out for length. A native reader should check 'contact sur avis médical' reads naturally.",
+   "reviewed": [
+    "Opened the M8 'Jouer au contact' sheet, the fiche conseil and the RPDJ sheet (2026-27) and checked each claim against them and ffr.json. Ages, day counts, 48 h and the 3-hour advice all hold.",
+    "knocks: 'sans sport ni écrans' replaced by 'sans sport ni effort intellectuel'. The fiche's strict-rest rule is no sport and no intellectual activity; screens are only 'évitez les jeux vidéo et la télévision', so 'ni écrans' overstated it.",
+    "knocks: 'reprise progressive validée par un médecin' replaced by 'reprise par paliers, contact sur avis médical'. The RPDJ asks for medical advice before contact training (phase 5), not a doctor's sign-off on every stage; 'par paliers' is the fiche's own word.",
+    "knocks: 'pas de match avant 23 jours' replaced by 'Pas de match avant le 23e jour'. The RPDJ says return 'à partir du 23ème jour' with J0 the day of the concussion, so 'the 23rd day' is the exact FFR count and avoids the off-by-one in 'avant 23 jours'.",
+    "knocks: 'dans les heures qui suivent (si possible sous 3 h)' shortened to 'si possible sous 3 heures'; trimmed to 296 characters, under the current French version (298). No helpline named: no FFR text gives one, so none was invented.",
+    "starts: 'Sans mêlée, le joueur plaqué...' read as if the lack of scrums caused the pass; rewritten as 'Pas de mêlée, et le joueur plaqué...'. 'à partir de janvier' became 'en janvier', placed after 'commence'. Now 245 characters, under the current French 252.",
+    "label kept: 'dès les M8' is the category name French rugby schools use, and starts spells out 'moins de 8 ans (M8)'. 28 characters.",
+    "Added three source entries for the rest rule, the 'paliers' wording and the medical advice before contact."
+   ]
+  },
+  "ITA": {
+   "lang": "it",
+   "starts": "Per la FIR in Under 8 (circa 6-7 anni) si placca già, sotto il petto e sopra le ginocchia. In Under 8 e Under 10 non ci sono mischie, quindi Spinta va oltre il loro gioco.",
+   "label": "Giochi di contatto (da U8)",
+   "knocks": "chiunque possa avere una commozione cerebrale smette subito di giocare e va da un medico. Il Medico federale della FIR decide la sospensione, di norma 21 giorni, e per tornare a giocare serve il suo nulla osta.",
+   "sources": [
+    {
+     "claim": "Tackling is part of the U8 game",
+     "url": "https://www.federugby.it/wp-content/uploads/Regolamento-di-gioco-Under-8-10-12-s.s.-24-25-valido-in-s.s.-25-26.pdf",
+     "quote": "Placcare un giocatore dell’altra squadra in possesso del pallone"
+    },
+    {
+     "claim": "U8 is children born 2019-2020 in 2026/27 (about 6-7)",
+     "url": "https://www.federugby.it/wp-content/uploads/C.I.-2026-27-modifiche-27-luglio.pdf",
+     "quote": "U8 (Under 8) giocatori/giocatrici nati negli anni 2019 e 2020"
+    },
+    {
+     "claim": "Tackle zone below the chest and above the knees (U8-U12)",
+     "url": "https://www.federugby.it/wp-content/uploads/Regolamento-di-gioco-Under-8-10-12-s.s.-24-25-valido-in-s.s.-25-26.pdf",
+     "quote": "nella zona ‘sotto il petto e sopra le ginocchia’"
+    },
+    {
+     "claim": "No scrums at U8 (Regola 19, p.13) or U10 (same wording in the U10 section)",
+     "url": "https://www.federugby.it/wp-content/uploads/Regolamento-di-gioco-Under-8-10-12-s.s.-24-25-valido-in-s.s.-25-26.pdf",
+     "quote": "NON SI GIOCHERANNO MISCHIE."
+    },
+    {
+     "claim": "Anyone with concussion signs stops at once (Recognise and Remove)",
+     "url": "https://www.federugby.it/wp-content/uploads/C.I.-2026-27-modifiche-27-luglio.pdf",
+     "quote": "dovrà essere sospeso immediatamente dall’attività."
+    },
+    {
+     "claim": "Federal Doctor's suspension: 21 days in the two standard rows of the table; specialist-directed or clearance otherwise, and Federal Doctor discretion in all cases (hence 'di norma')",
+     "url": "https://www.federugby.it/wp-content/uploads/C.I.-2026-27-modifiche-27-luglio.pdf",
+     "quote": "Sospensione per 21 giorni"
+    },
+    {
+     "claim": "Return to competitive play needs the Federal Doctor's clearance",
+     "url": "https://www.federugby.it/wp-content/uploads/C.I.-2026-27-modifiche-27-luglio.pdf",
+     "quote": "dovranno attendere il nulla osta del Medico Federale"
+    },
+    {
+     "claim": "The Federal Doctor's clearance covers the return to activity, not only matches (so 'tornare a giocare')",
+     "url": "https://www.federugby.it/wp-content/uploads/C.I.-2026-27-modifiche-27-luglio.pdf",
+     "quote": "il nulla-osta per la ripresa dell’attività verrà comunicato via e-mail federale"
+    },
+    {
+     "claim": "Anything the U8/U10/U12 variations do not cover follows the standard laws (relevant to leaving Ball Back out)",
+     "url": "https://www.federugby.it/wp-content/uploads/Regolamento-di-gioco-Under-8-10-12-s.s.-24-25-valido-in-s.s.-25-26.pdf",
+     "quote": "per quanto non contemplato, si demanda al documento originario"
+    }
+   ],
+   "notes": "1) When contact starts: current FIR rules (U8/U10/U12, ed. 2024-25 valid for 2025-26, still the newest listed) put tackling in the U8 game; U8 is children born 2019-2020 in 2026/27, so about 6-7 (some turn 8 during the season, hence 'circa'). Current U6 rules were not found and the superseded 2019-20 edition allowed tackling at U6, so the text says U8 'si placca già' rather than that contact starts at U8. The label 'da U8' rests on the earliest confirmed tackling grade; if U6 also tackles today it errs on the cautious side. Check it reads well next to the game's Minis level (under-7 and under-8), which still hides Contact Games. 2) Ball Back (Palla ai tuoi) left out: the U8 variations say nothing about placing the ball after a tackle and defer to the standard laws for anything not covered, and rucks are mentioned in U8, so there is no basis to say placing goes beyond U8. 'Spinta va oltre' rests on Driving being a scrum-style shove and U8/U10 having no scrums; note U8 does keep mauls (3-second limit once stopped), and in the game 'Spinta!' is also the maul call, so a native rugby reader should confirm the line is fair. 3) Head knocks: FIR names no helpline, no time limit for seeing a doctor, no 24-hour rest and no phased return, so none is given. 21 days is the Federal Doctor's usual suspension, not a minimum for every case, hence 'di norma'. The nulla osta covers the return to activity generally ('ripresa dell'attività'), and before competitive play explicitly, so 'tornare a giocare'. 'Medico federale' and 'nulla osta' are FIR's own terms; 'nulla osta' is everyday Italian. A native reader should confirm parents of non-competitive (propaganda) players will see the federal procedure as applying to them; the circular has one table for all ages. 4) Lengths: starts 171 (England 177), label 26 (limit 30), knocks 210 (England 211). No em or en dashes. Impersonal register and terms as in lang-it.js (Spinta, Palla ai tuoi, Giochi di contatto); game names without article, as lang-it.js writes them. knocks starts lower case after the bold 'Colpi alla testa:' label. 5) Recheck when FIR publishes a 2026/27 edition of the propaganda game rules (Comunicato Federale n.2 of 2 Sept 2026 asked for an update).",
+   "reviewed": [
+    "Checked every claim against fir.json and opened both FIR PDFs (U8/U10/U12 rules and the 2026/27 Circolare Informativa); all quotes match the documents word for word.",
+    "starts: 'l’Under 8 placca già' and 'Under 8 e Under 10 giocano senza mischie' rewritten as 'in Under 8 si placca già' and 'In Under 8 e Under 10 non ci sono mischie', the way Italian rugby people refer to a category; 'la Spinta' changed to 'Spinta' to match lang-it.js, which uses game names without an article.",
+    "knocks: 'Il medico federale FIR' changed to 'Il Medico federale della FIR' (FIR's own capitalisation, and reads as Italian rather than a tag); 'per tornare in partita' widened to 'per tornare a giocare' because the circular ties the nulla osta to the return to activity ('ripresa dell’attività'), not only matches. No helpline or day limit added: FIR gives none.",
+    "label kept: 'da U8' is the earliest grade with confirmed tackling; it is cautious if U6 also tackles. Flagged in notes.",
+    "Sources: sharpened the no-scrums and 21-day claims to what the pages say, and added two quotes (nulla osta for return to activity; standard laws apply where the variations are silent, which supports leaving Ball Back out). Notes rewritten to match, including the maul point for the Spinta line.",
+    "Lengths rechecked: 171, 26 and 210 characters; no em or en dashes."
+   ]
+  },
+  "ESP": {
+   "lang": "es",
+   "starts": "El tackle, entre la cintura y los pies, empieza en M8 (menores de 8 años) desde enero. En M8 no hay scrums y quien recibe un tackle suelta la pelota al momento o la deja hacia atrás, así que solo Empuje va más allá de lo que se juega en M8.",
+   "label": "Juegos de contacto (desde M8)",
+   "knocks": "si alguien puede tener una conmoción cerebral, deja de jugar de inmediato y tiene que verlo un médico cuanto antes. Ningún partido durante al menos 12 días (adultos) o 24 días (menores de 19 años), con vuelta gradual y el alta médica antes de volver a jugar.",
+   "sources": [
+    {
+     "claim": "M8 plays touch from September to December, then a contact game from January",
+     "url": "https://ferugby.es/Descargar/1795/reglamentos-de-juego/89904/3-reglamentacion-juego-escuelas-rugby-rfer.pdf",
+     "quote": "Juega una gran parte de la temporada (septiembre a diciembre) en “tocado + 2 segundos”"
+    },
+    {
+     "claim": "M8 means under-8 (2026-27: born 2019 and 2020)",
+     "url": "https://ferugby.es/Descargar/1793/circulares-26-27/90075/circular-2-normativa-de-expedicion-de-licencias-2026-27.pdf",
+     "quote": "Menores de 8 años (M8) nacidos en 2019 y 2020."
+    },
+    {
+     "claim": "Tackle between the waist and the feet, with both arms (M8 to M12 contact games)",
+     "url": "https://ferugby.es/Descargar/1795/reglamentos-de-juego/89904/3-reglamentacion-juego-escuelas-rugby-rfer.pdf",
+     "quote": "El placaje debe hacerse con los 2 brazos entre la cintura y los pies."
+    },
+    {
+     "claim": "M8 contact has no scrum: a knock-on restarts with a free kick (GF) 5 m from any line, and no restart in the M8 contact table is a scrum",
+     "url": "https://ferugby.es/Descargar/1795/reglamentos-de-juego/89904/3-reglamentacion-juego-escuelas-rugby-rfer.pdf",
+     "quote": "ADELANTADO En el punto de la falta, a 5 m de toda línea."
+    },
+    {
+     "claim": "M8 contact: the tackled player must release the ball at once (release, pass or push it, not forward) and may place it back toward their own side",
+     "url": "https://ferugby.es/Descargar/1795/reglamentos-de-juego/89904/3-reglamentacion-juego-escuelas-rugby-rfer.pdf",
+     "quote": "Puede colocar la pelota hacia su campo, pero debe soltarla inmediatamente"
+    },
+    {
+     "claim": "M8 contact: the carrier must not lean the trunk forward into contact (so a scrum-style shove like Empuje goes further than M8 play)",
+     "url": "https://ferugby.es/Descargar/1795/reglamentos-de-juego/89904/3-reglamentacion-juego-escuelas-rugby-rfer.pdf",
+     "quote": "El portador no debe adelantar el tronco hacia delante en el momento del contacto"
+    },
+    {
+     "claim": "No tackling at all below M8 (M6)",
+     "url": "https://ferugby.es/Descargar/1795/reglamentos-de-juego/89904/3-reglamentacion-juego-escuelas-rugby-rfer.pdf",
+     "quote": "Cualquier forma de placaje está PROHIBIDA."
+    },
+    {
+     "claim": "Immediate removal (stop playing straight away)",
+     "url": "https://ferugby.es/wp-content/uploads/2023/10/Guia-Conmocion-Cerebral.pdf",
+     "quote": "DEBE ser apartado inmediatamente del entrenamiento o del juego y no volver en esa sesión"
+    },
+    {
+     "claim": "Must be assessed by a doctor (children removed and seen by a doctor)",
+     "url": "https://ferugby.es/wp-content/uploads/2023/10/Guia-Conmocion-Cerebral.pdf",
+     "quote": "debe ser retirado del juego, y ser evaluado por un médico."
+    },
+    {
+     "claim": "Seen by a doctor as soon as possible",
+     "url": "https://ferugby.es/wp-content/uploads/2023/10/Guia-Conmocion-Cerebral.pdf",
+     "quote": "Debe ser evaluado clínicamente tan pronto como sea posible."
+    },
+    {
+     "claim": "Minimum 12 days for adults and 24 days for under-19s",
+     "url": "https://ferugby.es/wp-content/uploads/2023/10/Guia-Conmocion-Cerebral.pdf",
+     "quote": "12 días para adultos y 24 días para menores de 19 años"
+    },
+    {
+     "claim": "Under-19 minimum stated without a lower age bound",
+     "url": "https://ferugby.es/wp-content/uploads/2023/10/Rugby_V2.pdf",
+     "quote": "Mínimo 24 días para < 19 años"
+    },
+    {
+     "claim": "Medical clearance before playing again",
+     "url": "https://ferugby.es/wp-content/uploads/2023/10/Guia-Conmocion-Cerebral.pdf",
+     "quote": "Hayan recibido el alta médica y deportiva."
+    },
+    {
+     "claim": "Phased return (six-stage Retorno Gradual al Deporte)",
+     "url": "https://ferugby.es/wp-content/uploads/2023/10/Rugby_V2.pdf",
+     "quote": "Valoración médica antes del ALTA MÉDICA COMPETICIONAL"
+    },
+    {
+     "claim": "Adults minimum 12 days (19 and over)",
+     "url": "https://ferugby.es/wp-content/uploads/2023/10/Rugby_V2.pdf",
+     "quote": "Mínimo de 12 días para ≥ 19 años"
+    },
+    {
+     "claim": "Game terms: lang-es.js uses tackle and scrum throughout, Empuje for Driving, Pelota atrás for Ball Back and juegos de contacto for Contact Games",
+     "url": "file:///Users/gordon/Claude Files/games-standalone/trylinerugby/src/lang-es.js",
+     "quote": "termina con un tag, no con un tackle."
+    }
+   ],
+   "notes": "Things a native Spanish rugby reader or the owner should check:\n1) Terms. The text uses the game's own words from lang-es.js: tackle, scrum, Empuje, Pelota atrás, juegos de contacto. The RFER itself writes placaje, melé and placado, which a club parent in Spain will know best. Switching only this paragraph would put placaje next to tackle on the same page, so any change to placaje/melé should be made across lang-es.js (which Argentina, where tackle and scrum are usual, may share).\n2) 'El tackle empieza', not 'El contacto empieza': RFER M6 already plays a holding game (agarre, no tackle), so contact starts before M8.\n3) Ages. M8 is a two-birth-year band (2026-27: born 2019 and 2020, so aged 6 or 7 in January); the text gives the band, not an age. The 2025-26 national M8 festival also let last-year M6 players join, which is not mentioned.\n4) Ball Back. The RFER M8 contact rule lets the tackled player place the ball back toward their own side as long as they release it at once, and defenders may contest it on the ground (ruck). So only Empuje is said to go further than M8 play; please check 'suelta la pelota al momento o la deja hacia atrás' reads right to a Spanish coach.\n5) Tackle line. 'Entre la cintura y los pies' (with both arms) is the children's rule for M8 to M12 contact games; the RFER's adult community line under the 2026 World Rugby law was not found and is not stated.\n6) Helpline. The research names no Spanish helpline, so none is named. The text says a doctor must see the player 'cuanto antes', which is the RFER guide's 'tan pronto como sea posible'. The guide also says go to hospital at once with red-flag signs; that is not in the piece for length.\n7) Rest. The 24 or 48 hours of initial rest is left out because the RFER sources differ (infographic 48 h at any age; guide table 24 h for adults, tracking sheet 48 h under-19s). The minimums 12 days (19 and over) and 24 days (under 19) are in both the guide and the infographic; the RFER gives no separate rule for under-8s.\n8) Not covered: mouthguards are compulsory in RFER schools rugby (M6 to M12) and M14.\n9) Label 'Juegos de contacto (desde M8)' is 29 characters; the current lang-es.js label 'Juegos de contacto (M9 en adelante)' is 35, over the 30 limit.",
+   "reviewed": [
+    "starts: removed the claim that placing the ball in Pelota atrás goes further than M8 play. The RFER M8 contact rule says the tackled player 'Puede colocar la pelota hacia su campo, pero debe soltarla inmediatamente', so only Empuje is beyond M8 (no scrums, no leaning the trunk into contact).",
+    "starts and knocks: switched placaje, melé and placado to tackle and scrum, the terms lang-es.js uses on the same page ('termina con un tag, no con un tackle'), so the paragraph matches the game; the RFER terms are flagged for the owner in notes.",
+    "starts: reworded 'El placaje empieza en M8 ..., desde enero y entre la cintura y los pies', which read as if the tackle began between the waist and the feet; the tackle line now sits next to 'tackle'.",
+    "sources: the writer's M8 no-scrum quote 'Sin melé. y sin lateral.' is from the M10 rugby formativo section, not M8. Replaced with the M8 contact restart table (knock-on is a free kick, no scrum) and added the M8 place-back and trunk-forward quotes.",
+    "knocks: dropped 'no vuelve ese día'. The guide says 'no volver en esa sesión' for all players and 'mismo día' only for children, so 'ese día' over-stated it for adults; 'deja de jugar de inmediato' keeps the England meaning.",
+    "knocks: added 'cuanto antes'. The writer said the RFER gives no time limit, but the guide says 'Debe ser evaluado clínicamente tan pronto como sea posible' and the infographic says the same; no helpline is named because the research gives none.",
+    "knocks: 'alta médica antes de jugar' became 'el alta médica antes de volver a jugar' (article, and it is about returning).",
+    "Checked against fer.json and the downloaded RFER texts (schools regulation, Circular 2 2026-27, concussion guide June 2023, infographic): 12 and 24 day minimums, M8 band, January start of tackling and the waist-to-feet tackle line are right. No em or en dashes; label 29 characters; starts 240 and knocks 258 characters, within the current lang-es.js versions (230 and 297) and the writer's."
+   ]
+  },
+  "ARG": {
+   "lang": "es",
+   "starts": "El contacto empieza en M8 (los que cumplen 8 en el año), con tackle de la cintura hacia abajo o sosteniendo tres segundos a quien lleva la pelota, que tiene que pasarla. En M8 no hay ruck, así que dejar la pelota en Pelota atrás va más allá de lo que se juega en M8.",
+   "label": "Juegos de contacto (desde M8)",
+   "knocks": "si alguien puede tener una conmoción cerebral, tiene que dejar de jugar de inmediato, sin volver ese día, y lo tiene que ver un médico. Reposo físico y mental las primeras 24 horas, nada de práctica antes de 21 días, y una vuelta gradual con el alta médica.",
+   "sources": [
+    {
+     "claim": "Contact starts at M8: a three-second hold after which the carrier must pass ('Abrazar 1,2,3'), or a tackle from the waist down",
+     "url": "https://uer.org.ar/documents/892/UAR_Reglamento_Rugby_Infantil_2023.pdf",
+     "quote": "M.8 Abrazar 1,2,3 o Tackle desde la cintura hacia abajo"
+    },
+    {
+     "claim": "Grades go by birth year (age reached during the calendar year)",
+     "url": "https://uar.com.ar/wp-content/uploads/REGLAMENTO_GENERAL_UAR-2025.pdf",
+     "quote": "(research file ageGrades: infantiles are those turning 5 to 12 in the year; no verbatim quote in the file)"
+    },
+    {
+     "claim": "The held carrier must pass after three seconds",
+     "url": "https://uer.org.ar/documents/892/UAR_Reglamento_Rugby_Infantil_2023.pdf",
+     "quote": "sostenido por un defensor durante tres segundos tiene la obligación de pasar la pelota"
+    },
+    {
+     "claim": "M6 and M7 play tag (Proba Rugby), so contact starts at M8",
+     "url": "https://uer.org.ar/documents/892/UAR_Reglamento_Rugby_Infantil_2023.pdf",
+     "quote": "para las categorías M6 y M7 la modalidad “PROBA RUGBY”"
+    },
+    {
+     "claim": "No ruck at M8",
+     "url": "https://uer.org.ar/documents/892/UAR_Reglamento_Rugby_Infantil_2023.pdf",
+     "quote": "M.8: No hay ruck."
+    },
+    {
+     "claim": "Mauls are allowed from M8 (why the review no longer says Driving goes beyond M8)",
+     "url": "https://uer.org.ar/documents/892/UAR_Reglamento_Rugby_Infantil_2023.pdf",
+     "quote": "permitido en todas las categorías del rugby infantil, excepto en M6 y M7"
+    },
+    {
+     "claim": "Removal is immediate and permanent for the match (blue card)",
+     "url": "https://uar.com.ar/wp-content/uploads/REGLAMENTO_GENERAL_UAR-2025.pdf",
+     "quote": "El jugador deberá ser retirado del juego, no pudiendo retornar en ninguna circunstancia."
+    },
+    {
+     "claim": "No same-day return",
+     "url": "https://www.uar.com.ar/wp-content/uploads/2021/12/Bienestar_del_jugador.pdf",
+     "quote": "el retorno al juego el mismo día de la conmoción cerebral está prohibido"
+    },
+    {
+     "claim": "A doctor evaluates the player; medical clearance before playing again",
+     "url": "https://urba.org.ar/noticias/manejo-de-la-conmocion-cerebral-3",
+     "quote": "Debe tener el alta médica antes de volver a jugar"
+    },
+    {
+     "claim": "No return to practice before 21 days, for all ages",
+     "url": "https://uar.com.ar/wp-content/uploads/REGLAMENTO_GENERAL_UAR-2025.pdf",
+     "quote": "que para todas las edades serán de veintiún días"
+    },
+    {
+     "claim": "The Reglamento General 2025 still governs UAR competition in 2026",
+     "url": "https://uar.com.ar/wp-content/uploads/2026-Torneo-del-Interior-A-Reglamento.pdf",
+     "quote": "Reglamento General aprobado por el HCD de la UAR, edición 2025"
+    },
+    {
+     "claim": "First 24 hours of physical and mental rest, then a graded six-stage return; a doctor must authorise the step to full-contact training",
+     "url": "https://uar.com.ar/wp-content/uploads/VUELTA-AL-JUEGO-DESPUES-DE-UNA-CONMOCION-CEREBRAL.pdf",
+     "quote": "para pasar de la etapa 4 a la 5 sea autorizado por el médico"
+    }
+   ],
+   "notes": "Points for a native reader or the owner to check:\n\n1. M8 gloss. M8 is the birth-year grade, so '(los que cumplen 8 en el año)' replaces 'menores de 8 años', which was not quite right (half the year some M8s are already 8). A native reader should confirm it reads naturally; the Spanish lang file still glosses England's M9 as 'menores de 9 años'.\n2. Hold-and-pass wording. 'sosteniendo tres segundos a quien lleva la pelota, que tiene que pasarla' paraphrases the UAR's 'Abrazar 1,2,3'. A coach may prefer the UAR's own name.\n3. Empuje dropped from 'starts'. M8 keeps a 1 v 2 uncontested scrum and allows mauls, so the sources do not support saying Driving goes beyond what M8 plays. Only the placing in Pelota atrás is said to go further, because M8 has no ruck. The owner may want a line on Empuje if a source covers it.\n4. Tackle height. Argentine children tackle from the waist down from M8 to M14. The page's tackling tip ('well below the chest') fits that, but an Argentine version could say waist down.\n5. 'Infantil' may mislead. The game's Minis level (under-7 and under-8) plays tag, while Argentine M8 already has contact, and an Argentine parent reads 'Infantil' as all children's rugby (M6 to M12). The pieces make no promise about the game's levels.\n6. No helpline. The research found no national helpline, so 'knocks' names a doctor only (the UAR requires a doctor at every match). No 'within a day' timing, because no Argentine source gives one.\n7. 21 days, or 28 for children. The binding Reglamento General 2025 (Art. 12.9, still applied in 2026) says no return 'a la práctica' before 21 days for all ages. The older UAR Rugby Seguro sheet still on uar.com.ar says at least 28 days for children and young players. 'nada de práctica antes de 21 días' is true under both, so 'a cualquier edad' was removed rather than tell a parent 21 days is enough for a child. The owner may still want to mention 28 days.\n8. The 24-hour physical and mental rest comes from the older Rugby Seguro sheet, not the 2025 rules.\n9. Length. 'starts' is 266 characters and 'knocks' 257, against 230 and 297 for the game's current Spanish text and about 184 and 205 for England. Trimming the M8 gloss would save 30 characters in 'starts' if the phone layout needs it. 'label' is 29 characters.",
+   "reviewed": [
+    "starts: 'M8 (menores de 8 años)' changed to 'M8 (los que cumplen 8 en el año)'. The research file says grades go by the age reached during the calendar year, so 'under 8' was inexact.",
+    "starts: removed the claim that Empuje goes further than M8 plays. The Infantil 2023 rules allow mauls from M8 and keep a 1 v 2 scrum with a push past the ball, so a pushing game is not clearly beyond M8. Kept the Pelota atrás placing claim, which rests on 'M.8: No hay ruck.'",
+    "starts: replaced the clipped gloss 'abrazo de tres segundos y pase obligado' with a plain description taken from the source ('sostenido por un defensor durante tres segundos tiene la obligación de pasar la pelota'), put the tackle option first, and cut to two sentences and 266 characters (was 278).",
+    "starts: dropped 'el scrum no se disputa'. It only supported the Empuje claim, and 'not contested' could be read as 'no scrum' when M8 does have a scrum.",
+    "knocks: removed 'a cualquier edad'. The 21-day rule for all ages is in the Reglamento General 2025, but the UAR's own older sheet still on its site says at least 28 days for children. Stating 21 days as the minimum is true under both; telling a parent that 21 days applies to a child at any age over-states the settled position.",
+    "knocks: 'nadie vuelve a la práctica antes de 21 días' tightened to 'nada de práctica antes de 21 días', and the return phrased as 'una vuelta gradual con el alta médica' (URBA: 'Debe tener el alta médica antes de volver a jugar'; Rugby Seguro: a doctor authorises the step to full-contact training). Now 257 characters (was 287).",
+    "knocks: checked the helpline. No national helpline is in the research, so naming a doctor only is right; no number or timing was added.",
+    "label: kept 'Juegos de contacto (desde M8)' (29 characters). It matches the lang file's 'Juegos de contacto' and the M8 start in the Infantil 2023 rules.",
+    "sources: removed the scrum source (no longer used), added the maul source and the birth-year grade point from the research file."
+   ]
+  },
+  "JPN": {
+   "lang": "ja",
+   "starts": "試合でのコンタクトは小学3年生（U10）からです。1・2年生（U8）はタグラグビーで、タックルはありません。U10のスクラムは3人で組み、押し合いません。そのため「スクラム押し」は、U10の内容より先に進んだものです。",
+   "label": "コンタクトゲーム（小学3年生以上）",
+   "knocks": "脳しんとうの疑いがあるときは、すぐにプレーをやめ、医師の診察を受けてください。中学生以下は、けがをした日から14日間スポーツをせず、試合は早くて23日後からです。その間は段階的に復帰し、フルコンタクト練習の前と試合の前に医師の許可を受けます。",
+   "sources": [
+    {
+     "claim": "Contact games start in school year 3 (U10), in use from April 2019",
+     "url": "https://www.rugby-japan.jp/wp-content/uploads/2018/05/U-12_mini_rugby_2018_intro.pdf",
+     "quote": "コンタクトのあるゲームへのステップを小学 3 年生からスタート"
+    },
+    {
+     "claim": "School years 1-2 (U8) play tag rugby; tag has no tackles, kicks, mauls or rucks",
+     "url": "https://www.rugby-japan.jp/RugbyFamilyGuide/wp-content/uploads/2024/03/JRFU-minirugby.pdf",
+     "quote": "低学年（小学１・２年生 U8 ※タグラグビー）"
+    },
+    {
+     "claim": "U10 scrums are 3-player and non-contested (no pushing contest), so Driving goes further than U10 play",
+     "url": "https://minnaderugby.jp/rule/age-group/u10/",
+     "quote": "ノンコンテストスクラム"
+    },
+    {
+     "claim": "Stop playing or training at once",
+     "url": "https://www.rugby-japan.jp/RugbyFamilyGuide/wp-content/uploads/2024/03/JRFU-minirugby.pdf",
+     "quote": "ただちに競技や練習をやめさせてください"
+    },
+    {
+     "claim": "See a doctor; no return to exercise until a doctor has seen the player",
+     "url": "https://www.rugby-japan.jp/RugbyFamilyGuide/wp-content/uploads/2024/03/JRFU-minirugby.pdf",
+     "quote": "医師に診てもらうまでは運動に復帰させてはいけません"
+    },
+    {
+     "claim": "Junior high and below: no sport at all for 14 days from the day of injury",
+     "url": "https://rugby-japan.s3.ap-northeast-1.amazonaws.com/file/article/156691_6308ad9e66a07.pdf",
+     "quote": "受傷日から 14 日間はスポーツ活動を一切行いませんでした"
+    },
+    {
+     "claim": "Junior high and below: earliest return on day 23",
+     "url": "https://www.rugby-japan.jp/news/51489",
+     "quote": "中学生以下は最短23日後の復帰"
+    },
+    {
+     "claim": "Phased return (6-stage GRTP) with a doctor's permission before full contact and again before return to play",
+     "url": "https://rugby-japan.s3.ap-northeast-1.amazonaws.com/file/article/156702_63099fe80e910.pdf",
+     "quote": "19歳未満では 段階5終了後 症状なければ医師の許可（復帰証明）を得る"
+    },
+    {
+     "claim": "Contact practice is not banned before school year 3; the step to contact is for games (matches)",
+     "url": "https://www.rugby-japan.jp/wp-content/uploads/2018/05/U-12_mini_rugby_2018_intro.pdf",
+     "quote": "コンタクトのあるゲームへのステップを小学 3 年生からスタート"
+    },
+    {
+     "claim": "Children's certificate: 14 days of no sport, doctor's exam before full contact (day 21 or later) and again at least 48 hours later before return",
+     "url": "https://rugby-japan.s3.ap-northeast-1.amazonaws.com/file/article/156691_6308ad9e66a07.pdf",
+     "quote": "① フルコンタクト前の診察（GRTP4→５）"
+    }
+   ],
+   "notes": "Points for a Japanese mini-rugby coach or the owner to check:\n1. 'starts': Ball Back (ダウンボール) is left out. The U10 supplement points to the general laws for tackles, rucks and mauls and gives no U10-specific rule on releasing or placing the ball, so U10 placing may well be normal play. If it is, nothing needs adding.\n2. '押し合いません': this is the plain reading of ノンコンテストスクラム. The U10 page says the players support each other's weight but does not literally say 'no push'.\n3. 'label': 小学3年生以上 is used so a parent understands it. コンタクトゲーム（U10以上） is the alternative if JRFU's category name is preferred.\n4. 'knocks' covers junior high and below only (the certificate and news 51489). High school is 'day 21 at the earliest'. Adults are 21 days, or 14 days under JRFU's medical and SCAT5 conditions. These are left out for length; if adults should be covered, add '高校生以上は、チームと協会のルールに従ってください'.\n5. No helpline and no 'within a day': JRFU names no helpline and says to see a doctor (or go to hospital straight away if a primary-age child seems unwell). JRFU's GRTP dates from August 2022, and no newer revision was found.",
+   "reviewed": [
+    "Checked every claim against jrfu.json and opened the U10 supplement, news 51489 and the junior-high certificate PDF. Ages, 14 days, day 23, the two doctor checks and 'no helpline' all hold.",
+    "starts: 'コンタクトは小学3年生から始まります' became '試合でのコンタクトは…からです'. JRFU moves matches to contact from year 3 but says contact practice is not banned before then, so the unqualified line over-stated it. Dropped 'の試合' from the U8 sentence, since the first sentence now frames matches. Also trimmed to 109 characters, close to the current Japanese 107.",
+    "starts: kept '押し合いません'. The U10 page calls it a ノンコンテストスクラム and says the players support each other's weight. It never says 'no pushing' in so many words, so this is the standard reading of non-contested and is flagged in the notes.",
+    "knocks: 'けがの日から' became 'けがをした日から', which reads more naturally. '14日間はスポーツをせず、試合に戻れるのは早くて23日後です' was tightened to '14日間スポーツをせず、試合は早くて23日後からです' (121 characters against the current 113). The meaning is the same as JRFU's '最短23日後の復帰'.",
+    "label: unchanged. It is 17 characters, under the limit of 30, and uses the game's own term コンタクトゲーム.",
+    "Terms checked against lang-ja.js: Driving = スクラム押し, Ball Back = ダウンボール, Contact Games = コンタクトゲーム. No em or en dashes. Added two source entries for the new 'match' wording and the certificate."
+   ]
+  },
+  "NZL": {
+   "lang": "en",
+   "starts": "Contact starts at under-8 (Year 3), with tackles below the breastbone. Scrums start at under-11 with no pushing, so Driving goes further than under-11s play.",
+   "label": "Contact Games (U8 and Up)",
+   "knocks": "if anyone may have a concussion, they stop playing straight away and see a doctor or call Healthline on 0800 611 116 (111 in an emergency). Rest for two days, then a phased return: no match for at least 21 days.",
+   "sources": [
+    {
+     "claim": "Years 1-2 (under-6 and under-7) play Rippa, non-contact",
+     "url": "https://www.nzrugby.co.nz/assets/NZR_Junior-Rugby-Guidelines_v16b-v2.pdf",
+     "quote": "At this stage, rugby is non-contact and focused on fun,"
+    },
+    {
+     "claim": "Contact (tackle) starts at Year 3",
+     "url": "https://www.nzrugby.co.nz/news-and-events/latest-news/year-5-changes-for-small-blacks-in-2026",
+     "quote": "the introduction of tackle and breakdown at Year 3"
+    },
+    {
+     "claim": "Under-8 (Year 3) tackles must be below the sternum (breastbone), 2026",
+     "url": "https://www.nzrugby.co.nz/assets/DSLV-2026.pdf",
+     "quote": "No fending to the head, face or neck regions. Tackle must be below the sternum."
+    },
+    {
+     "claim": "Below-the-sternum tackle law still in force in 2026",
+     "url": "https://www.nzrugby.co.nz/assets/DSLV-2026.pdf",
+     "quote": "All tackles must target, and initially contact below the sternum."
+    },
+    {
+     "claim": "Under-10 (Year 5) has no scrums or lineouts from 2026",
+     "url": "https://www.nzrugby.co.nz/news-and-events/latest-news/year-5-changes-for-small-blacks-in-2026",
+     "quote": "the delay of set piece such as scrum and line out"
+    },
+    {
+     "claim": "Scrums start at under-11 (Year 6) with no pushing",
+     "url": "https://www.nzrugby.co.nz/assets/DSLV-2026.pdf",
+     "quote": "Always 5 in scrum. No contest and no pushing."
+    },
+    {
+     "claim": "Rucks from under-8: tackled player releases the ball on the ground (so Ball Back's placing fits)",
+     "url": "https://www.nzrugby.co.nz/assets/DSLV-2026.pdf",
+     "quote": "tackled player must release the ball when either the player or the ball is grounded"
+    },
+    {
+     "claim": "Stop playing straight away",
+     "url": "https://www.nzrugby.co.nz/assets/Concussion-Management-in-Community-Rugby.-2025-19.03.pdf",
+     "quote": "immediate removal of players with a suspected or confirmed concussion"
+    },
+    {
+     "claim": "See a doctor",
+     "url": "https://www.nzrugby.co.nz/assets/Concussion-Management-in-Community-Rugby.-2025-19.03.pdf",
+     "quote": "See a medical doctor to confirm the diagnosis and lodge an ACC claim"
+    },
+    {
+     "claim": "Healthline on 0800 611 116, free, any time (number from the checked research file; the Health NZ page refused an automated fetch on review)",
+     "url": "https://www.healthnz.govt.nz/online-phone-healthcare/healthline",
+     "quote": "Healthline is available any time of the day or night, every day of the week."
+    },
+    {
+     "claim": "111 in an emergency",
+     "url": "https://www.healthnz.govt.nz/health-topics/conditions-treatments/brain-and-nerves/head-injuries-concussion/head-injury-first-aid",
+     "quote": "Call 111 and ask for an ambulance if someone has had a knock"
+    },
+    {
+     "claim": "Rest for two days: NZR's step 1 is 'relative rest', days 1-2",
+     "url": "https://www.nzrugby.co.nz/assets/Concussion-Fact-Sheet_2026_B+W_PRINT-1.pdf",
+     "quote": "Activities of daily living and reduced screen time."
+    },
+    {
+     "claim": "A phased return, and non-contact training only after 14 symptom-free days",
+     "url": "https://www.nzrugby.co.nz/assets/Concussion-Fact-Sheet_2026_B+W_PRINT-1.pdf",
+     "quote": "Start this step only if you have had no symptoms for the past 14 days."
+    },
+    {
+     "claim": "No match for at least 21 days, children included",
+     "url": "https://www.nzrugby.co.nz/assets/Concussion-Fact-Sheet_2026_B+W_PRINT-1.pdf",
+     "quote": "Every community player, regardless of age or skill level, must observe a minimum 21-day stand-down"
+    }
+   ],
+   "notes": "Points to check:\n\n1) Tackling in New Zealand starts at Year 3 / under-8, a year before England. The game's Minis level covers under-7 and under-8 and hides Contact Games, so an NZ under-8 sees 'U8 and Up' while still in Minis. Nothing about the game's levels is promised; the owner should decide whether that reads oddly.\n\n2) 'Below the breastbone' is NZR's 'below the sternum' in plain words. NZR's coaching cue is 'target the belly'; a Kiwi coach may prefer 'at the tummy or below'.\n\n3) England's 'pass the ball on when tackled' is dropped: NZR plays tackle, ruck and maul from under-8 and the tackled player releases the ball on the ground, so Ball Back is not flagged. The Driving line rests on scrums (Driving is the game's scrum game): none at under-8 to under-10, 5-player with no contest and no pushing at under-11, contested with a half-metre push from under-12. Mauls involve a shove from under-8, so a rugby reader may say Driving partly fits.\n\n4) NZR gives no deadline for seeing a doctor, so England's 'within a day' and '24 hours' are dropped. 'Rest for two days' stands for NZR's 'relative rest' on days 1-2 (everyday activities and less screen time), which is not bed rest. A native reader may prefer 'Take it easy for two days', but that runs over England's length.\n\n5) Healthline is Health NZ's free nurse line, open day and night; 111 is New Zealand's emergency number, for an ambulance after a serious head knock.\n\n6) Left out for length: a doctor's clearance before full contact training (about day 18), mandatory after a referee's Blue Card and strongly recommended otherwise; a graduated return to school first; 14 symptom-free days before non-contact training; NZR's word 'stand-down'.\n\n7) Lengths: starts 157 characters (England 177), label 25, knocks 211 (England 211).\n\n8) Rules are from NZR's 2026 law book and 2026 concussion booklet and fact sheet. NZR rewrote under-10 for 2026, so recheck before each season.",
+   "reviewed": [
+    "Kept starts, label and knocks unchanged. Each statement matches nzr.json: tackling from Year 3 / under-8, below-the-sternum tackle law, no scrums until under-11 and then no pushing (2026), stop straight away, see a medical doctor (no deadline), Healthline 0800 611 116 and 111 for emergencies, relative rest days 1-2, minimum 21-day stand-down for every age. Nothing invented, no medical advice beyond NZR and Health NZ.",
+    "Opened NZR's 2026 Concussion Recovery fact sheet: confirmed the 21-day stand-down 'regardless of age', relative rest on days 1-2, 14 symptom-free days before step 4, medical clearance before step 5 and earliest return on day 21. Opened NZR's Year 5 2026 news: confirmed tackle from Year 3 and set piece delayed. The 2026 law book PDF could not be read as text here, so its quotes rest on the research file's verification.",
+    "Sources: the 'Rest for two days' entry quoted the 14-symptom-free-days line, which does not support two days of rest. Added the fact sheet's step 1 quote ('Activities of daily living and reduced screen time.') for that claim and relabelled the old entry as the phased-return claim.",
+    "Healthline: the Health NZ page returned 403 to an automated fetch, so the number rests on the research file's check (page updated 22 July 2026). Noted in the source claim.",
+    "Notes rewritten: removed the out-of-date source count, said plainly that Driving is the game's scrum game so the line rests on scrums, flagged that 'Rest' means NZR's relative rest (not bed rest), and listed the 14 symptom-free days among the points left out."
+   ]
+  },
+  "AUS": {
+   "lang": "en",
+   "starts": "Contact starts at under-8, and every tackle must be below the base of the breastbone. Under-8s have no scrums or mauls, so Driving goes further than under-8s play.",
+   "label": "Contact Games (U8 and Up)",
+   "knocks": "if anyone may have a concussion, they stop playing straight away and see a doctor within 1-2 days (healthdirect 1800 022 222; 13 HEALTH in Qld). A doctor clears the return, at least 21 days on (adults 12).",
+   "sources": [
+    {
+     "claim": "Contact (junior) rugby starts at under-8 (a child turning 7 may apply for a dispensation into it); Walla and Tri Time below it are non-contact",
+     "url": "https://www.rugby.com.au/participate/get-into-rugby/faqs",
+     "quote": "they may apply to participate in the Under 8 age grade (contact rugby)"
+    },
+    {
+     "claim": "Tackle contest from under-8, scrum from under-9, lineout from under-11; laws apply from 1 January 2027",
+     "url": "https://www.rugby.com.au/participate/junior-youth-laws/resource-hub/faq",
+     "quote": "the tackle contest from Under 8s, the scrum from Under 9s and the lineout from Under 11s"
+    },
+    {
+     "claim": "Under-8 has no scrum, lineout or kicking",
+     "url": "https://d26phqdbpt0w91.cloudfront.net/NonVideo/19708d38-3e23-4028-b80b-08df33709458.pdf",
+     "quote": "The first contact band. No scrum, no lineout and no kicking."
+    },
+    {
+     "claim": "No maul at under-8",
+     "url": "https://d26phqdbpt0w91.cloudfront.net/NonVideo/19708d38-3e23-4028-b80b-08df33709458.pdf",
+     "quote": "There is no maul at U8."
+    },
+    {
+     "claim": "Tackle below the base of the sternum from under-8 (parents' page)",
+     "url": "https://www.rugby.com.au/participate/junior-youth-laws/parents",
+     "quote": "All contact must be below the base of the sternum, the same law from U8."
+    },
+    {
+     "claim": "Tackle below the base of the sternum at every age from under-8",
+     "url": "https://d26phqdbpt0w91.cloudfront.net/NonVideo/19708d38-3e23-4028-b80b-08df33709458.pdf",
+     "quote": "Tackle height is below the base of the sternum at every age group, U8 to U18."
+    },
+    {
+     "claim": "Tackle below the sternum already in all community competitions since 10 February 2024",
+     "url": "https://d26phqdbpt0w91.cloudfront.net/NonVideo/05699ab3-e7a1-4a37-b520-878c51733529.pdf",
+     "quote": "below the base of the sternum for all community competitions from February 10, 2024"
+    },
+    {
+     "claim": "Anyone with a possible concussion is removed from the field straight away",
+     "url": "https://www.rugby.com.au/more/codes-and-policies/safety-and-welfare/concussion-management",
+     "quote": "must be removed from the field of play immediately"
+    },
+    {
+     "claim": "Assessment by an appropriately trained healthcare practitioner (doctor, physio, nurse or nurse practitioner) within 1-2 days",
+     "url": "https://d26phqdbpt0w91.cloudfront.net/NonVideo/4ae4cc8e-6620-4380-f1cb-08d94d8a2c86.pdf",
+     "quote": "Book to make an appointment with an Appropriately Trained Healthcare Practitioner (ATHP) in the next 1-2 days."
+    },
+    {
+     "claim": "A medical doctor must clear the player before contact training resumes",
+     "url": "https://d26phqdbpt0w91.cloudfront.net/NonVideo/0f28275d-cc81-4dfe-f1ca-08d94d8a2c86.pdf",
+     "quote": "further assessment and clearance by a Medical Doctor prior to returning contact training"
+    },
+    {
+     "claim": "Final clearance by a medical doctor",
+     "url": "https://www.rugby.com.au/more/codes-and-policies/safety-and-welfare/concussion-management",
+     "quote": "with final clearance by a medical doctor"
+    },
+    {
+     "claim": "Minimum 21 days before return to play for 18 and under",
+     "url": "https://www.rugby.com.au/more/codes-and-policies/safety-and-welfare/concussion-management",
+     "quote": "aged 18 and under, the minimum period before return to play is 21 days"
+    },
+    {
+     "claim": "Minimum 12 days before return to play for adults 19 and over",
+     "url": "https://www.rugby.com.au/more/codes-and-policies/safety-and-welfare/concussion-management",
+     "quote": "Adults aged 19 and over: the minimum period before return to play is 12 days"
+    },
+    {
+     "claim": "healthdirect helpline 1800 022 222, free, 24/7 (called NURSE-ON-CALL in Victoria)",
+     "url": "https://www.healthdirect.gov.au/healthdirect-helpline",
+     "quote": "1800 022 222 (known as NURSE-ON-CALL in Victoria)"
+    },
+    {
+     "claim": "In Queensland the nurse helpline is 13HEALTH; healthdirect (or 1800MEDICARE) in the other states, NURSE-ON-CALL in Victoria",
+     "url": "https://www.healthdirect.gov.au/nurse-on-call",
+     "quote": "In Queensland, this service is known as 13HEALTH"
+    },
+    {
+     "claim": "13 HEALTH: Queensland's 24/7 nurse line, advice only, not a replacement for seeing a doctor",
+     "url": "https://www.qld.gov.au/health/contacts/advice/13health",
+     "quote": "it is not a diagnostic service and should not replace medical consultation"
+    }
+   ],
+   "notes": "1) The under-8 points (no scrums, mauls, lineouts or kicking in general play; at most 2 per team in the ruck) come from Rugby Australia's Junior and Youth Laws, which apply from 1 January 2027. The pre-2027 under-8 rules were not checked; contact at under-8 itself is confirmed for 2026 by the Get into Rugby FAQs. 2) Ball Back is left out on purpose: under-8s play World Rugby tackle and ruck law with junior variations, and RA's under-8 law says nothing against placing the ball. It does ban the 'squeeze ball' (squeezing the ball back between the legs, 'laying the egg'); the owner may want to check Ball Back's animation is a placement, not that. 3) 'base of the breastbone' is plain wording for RA's 'base of the sternum'; RA tells defenders to target the belly. The owner may prefer 'sternum'. 4) Left out for length: the U7 to U8 dispensation for children turning 7, Tri Time's Contact Readiness, and Tri Tag as a non-contact option at any age. The game's Minis level (tag, under-7 and under-8) does not match Australia, where under-8s tackle; nothing here promises anything about the game's levels, but the owner should look at how 'starts' reads beside the Minis text. 5) 'see a doctor within 1-2 days': RA asks for an appointment with an Appropriately Trained Healthcare Practitioner (doctor, physio, nurse or nurse practitioner) 'in the next 1-2 days', so a doctor is one route; a doctor must clear the return to contact training in every case, and a doctor (not a physio or nurse) is required for a second concussion within 12 months. RA names no helpline: healthdirect (1800 022 222, also NURSE-ON-CALL in Victoria) and 13 HEALTH (13 43 25 84, Queensland only) come from the government pages. They are shown in brackets as advice lines, not as a replacement for seeing a doctor; 13 HEALTH says it 'should not replace medical consultation'. 000 for red flags is left out for length; the owner may want it. 6) 'at least 21 days on (adults 12)': RA's minimum before return to play is 21 days for 18 and under, 12 days for adults 19 and over. England's 'no sport for 24 hours' and 'phased return' are dropped for length: RA says only activities that do not make symptoms worse for the first 24-48 hours, then a staged return (school or work first, modified contact training before full contact). 7) No blue card is shown at under-8 (only U13 and older), so it is not mentioned. 8) An Australian rugby parent should check that 'under-8' reads naturally (clubs write U8 or Under 8s), that 'Qld' and 'healthdirect' are the names they would use, and that 'A doctor clears the return, at least 21 days on' is clear. Lengths: starts 163 (England 177), label 25, knocks 205 (England 211). No em or en dashes.",
+   "reviewed": [
+    "Checked every statement against ra.json and the saved RA pages and PDFs (U8 law book 2027, parents' page, Get into Rugby FAQs, concussion page, February 2025 update summary, Head Injury Fact Sheet, flow chart, healthdirect, NURSE-ON-CALL and 13 HEALTH pages). Under-8 contact, tackle below the base of the sternum, no scrum and no maul at under-8, the 1-2 day assessment, a doctor's clearance, 21 days (18 and under) and 12 days (adults 19 and over) are all confirmed. label kept (25 characters).",
+    "starts: 'with every tackle below the base of the breastbone' read as a description rather than RA's law; now 'and every tackle must be below the base of the breastbone' (RA: contact at or above the base of the sternum is a penalty). 163 characters, under England's 177.",
+    "knocks: 'see a doctor in 1-2 days' could be read as 'wait 1-2 days'; now 'within 1-2 days', matching RA's 'in the next 1-2 days'. 'Queensland' shortened to 'Qld' to stay within England's 211 characters (now 205). Helplines confirmed: 1800 022 222 nationally (NURSE-ON-CALL in Victoria) and 13HEALTH in Queensland, per healthdirect's own page.",
+    "sources: the under-8 start quote was about Walla (ages 4-5), so it is replaced with the FAQ line naming Under 8 as contact rugby. Added verbatim quotes for 'no maul at U8', the parents' page tackle line, the 12-day adult minimum, final clearance by a medical doctor, 13HEALTH in Queensland, and 13 HEALTH not replacing a medical consultation; dropped the 13 HEALTH 'cost of a local call' quote, which did not support the claim.",
+    "notes: added that RA's under-8 law bans the 'squeeze ball' (ball squeezed back between the legs), so the owner can check Ball Back's animation, and that a doctor, not a physio or nurse, is required after a second concussion within 12 months."
+   ]
+  },
+  "RSA": {
+   "lang": "en",
+   "starts": "Tackling starts at under-9, after SA Rugby's six-session Contact Programme. Under-9 scrums are uncontested, with no hit or push, so Driving goes further than under-9s play.",
+   "label": "Contact Games (U9 and Up)",
+   "knocks": "if anyone may have a concussion, they stop playing straight away and see a doctor. Rest for 24 to 48 hours, no contact rugby for at least 14 days, no match before day 21, and a phased return a doctor clears.",
+   "sources": [
+    {
+     "claim": "Under-5 to under-8 play only non-contact rugby (tag and touch), so contact starts at under-9",
+     "url": "https://springboks.rugby/news-features/articles/2026/3/19/sa-rugby-standardises-permitted-tackle-age-for-juniors",
+     "quote": "Under-5 to Under-8 age groups participate exclusively in non-contact forms of the game"
+    },
+    {
+     "claim": "A child aged eight or younger must play non-contact rugby",
+     "url": "https://springboks.rugby/general/youth-rugby-guidelines",
+     "quote": "if a child is aged eight or younger, it must be non-contact rugby."
+    },
+    {
+     "claim": "Tackling is introduced only from under-9",
+     "url": "https://media-cdn.cortextech.io/1WWmqT/1BSdBWIjCcz1GL/09bf16e6-a742-445d-b20a-2fca93efa4ec.pdf",
+     "quote": "Tackling will be formally introduced only from the Under-9 age-group."
+    },
+    {
+     "claim": "Before tackling, children do SA Rugby's Rugby Contact Programme of six structured sessions (second half of the under-8 season and a six-session under-9 pre-season block)",
+     "url": "https://media-cdn.cortextech.io/1WWmqT/1BSdBWIjCcz1GL/09bf16e6-a742-445d-b20a-2fca93efa4ec.pdf",
+     "quote": "Confidence and Safety (six-structured training sessions)"
+    },
+    {
+     "claim": "Under-9 is the first contact and tackle grade in school rugby",
+     "url": "https://media-cdn.cortextech.io/1WWmqT/1BSdBWIjCe7Pia/b7ab1db9-295d-4a07-9e94-531692fdada0.pdf",
+     "quote": "the first formal introduction to Contact Rugby and the Tackle"
+    },
+    {
+     "claim": "Under-9 scrums are uncontested, with no hit and no push, purely to restart play (effective 1 January 2026); the scrum table gives under-9 push as NO, and competitive scrumming starts at under-10",
+     "url": "https://media-cdn.cortextech.io/1WWmqT/1BSdBWIjCe7Pia/22655b57-5e00-4ecc-8465-a6e34540dfae.pdf",
+     "quote": "With 5-man uncontested scrums, purely to restart play"
+    },
+    {
+     "claim": "Stop playing straight away: immediate and permanent removal, no return that day",
+     "url": "https://media-cdn.cortextech.io/1WWmqT/1BSdBWIjCcz1GM/bd808060-c5ae-44aa-bfc7-14fdc0351c2a.pdf",
+     "quote": "must be immediately and permanently removed from training or the field of play"
+    },
+    {
+     "claim": "See a doctor: every player with a suspected concussion must be assessed by a medical practitioner (SARU Concussion Regulations 3.1.2(b)); the Contact Programme says to refer them to a medical doctor",
+     "url": "https://media-cdn.cortextech.io/1WWmqT/1BSdBWIjCcz1GM/bd808060-c5ae-44aa-bfc7-14fdc0351c2a.pdf",
+     "quote": "must be assessed by a medical practitioner or an approved healthcare"
+    },
+    {
+     "claim": "Rest for 24 to 48 hours first (no exception, Regulations 3.1.3(a))",
+     "url": "https://media-cdn.cortextech.io/1WWmqT/1BSdBWIjCcz1GL/5dbd35ec-520b-4ac2-8611-b546eb1f7f35.pdf",
+     "quote": "Complete body and brain rest for the first 24-48 hours."
+    },
+    {
+     "claim": "At least 14 days (2 weeks) off contact rugby, for 18 and younger and for 19 and older",
+     "url": "https://media-cdn.cortextech.io/1WWmqT/1BSdBWIjCcz1GL/5dbd35ec-520b-4ac2-8611-b546eb1f7f35.pdf",
+     "quote": "time off from contact-rugby for a minimum of 2 weeks"
+    },
+    {
+     "claim": "No match before day 21, stated for both 18 and younger and 19 and older",
+     "url": "https://media-cdn.cortextech.io/1WWmqT/1BSdBWIjCcz1GL/5dbd35ec-520b-4ac2-8611-b546eb1f7f35.pdf",
+     "quote": "Players may only return to match play at 21 days."
+    },
+    {
+     "claim": "Six-stage phased return (Individualised Rehabilitation); a medical doctor must clear the player before stages 4 to 6 and again before full-contact training",
+     "url": "https://media-cdn.cortextech.io/1WWmqT/1BSdBWIjCcz1GL/5dbd35ec-520b-4ac2-8611-b546eb1f7f35.pdf",
+     "quote": "the medical doctor clearance is non-negotiable"
+    },
+    {
+     "claim": "A doctor's clearance comes again before full-contact training",
+     "url": "https://media-cdn.cortextech.io/1WWmqT/1BSdBWIjCcz1GL/5dbd35ec-520b-4ac2-8611-b546eb1f7f35.pdf",
+     "quote": "A player must again be cleared by a medical doctor before starting full-contact training."
+    }
+   ],
+   "notes": "1) Ball Back is left out of 'starts' on purpose: SA Rugby's documents do not say what under-9s do at the breakdown (rucks, mauls, lineouts, placing the ball were not found), and they do not say under-9s pass the ball on when tackled, so both England claims are dropped. Only the scrum point is sourced (SARU Scrum Law Modifications, effective 1 January 2026: 5-player uncontested scrums at under-9, competitive scrums with a 1.5 m push from under-10). 2) 'after a six-session contact programme' is SA Rugby's Rugby Contact Programme (falling, rolling, wrestling, absorbing contact), run in the second half of the under-8 season and a 3 to 6 week under-9 pre-season block; the framework is compulsory from the 2026 season. A South African coach should check 'contact programme' reads naturally; the owner could name it 'SA Rugby's Rugby Contact Programme' at the cost of length. 3) Label kept as England's: SA tackling starts at under-9. SA under-7s and younger play tag, which matches the game's Minis; SA under-8s play SA U8 T1 Rugby, still tag-based but with uncontested scrums and lineouts and a breakdown. Nothing here promises anything about the game's levels. 4) No helpline is named: the research found no confirmed same-day, non-emergency line like NHS 111. The National Health Hotline (0800 029 999) exists but its pages do not say it covers injury advice, so it is left out. The owner may want to add, length permitting, 'In an emergency call 10177, or 112 from a mobile' (Western Cape Government, verified) or the BokSmart Spineline 0800 678 678 (ER24, for serious concussion, head, neck or spine injuries at rugby only). 5) 'see a doctor' matches SARU's rule that a medical practitioner assesses the player and a registered medical doctor diagnoses concussion; no 'within a day' timing is given because no SA source sets one. 6) Day counts are the same for children and adults in SA (BokSmart Dec 2025, Regulations effective Jan 2026): 24 to 48 hours of physical and mental rest, at least 14 days off contact rugby, earliest match on day 21. The Contact Programme also says 21 days of active rest for young players. The only exception, an SA Rugby or World Rugby recognised Advanced Care Concussion Doctor pathway, never goes below 14 days; it is left out. 7) In community matches the referee shows a Blue Card for a suspected concussion; left out for length. 8) 'starts' is 178 characters (England 177), 'knocks' 207 (England 211), 'label' 25. REVIEWER: 'starts' now says 'Tackling starts at under-9' rather than 'Contact starts', because SA Rugby's contact-preparation sessions start late in the under-8 season; a South African coach should confirm the wording reads naturally and that 'Contact Programme' is the name parents know. The owner may still want a red-flag line ('in an emergency call 10177, or 112 from a mobile') but it would push 'knocks' over the England length.",
+   "reviewed": [
+    "starts: changed 'Contact starts at under-9 with the tackle, after a six-session contact programme' to 'Tackling starts at under-9, after SA Rugby's six-session Contact Programme'. The programme itself (falling, rolling, wrestling, absorbing contact) begins in the second half of the under-8 season, so 'contact starts at under-9' slightly over-stated; tackling from under-9 is word for word in the Contact Programme. Naming the programme lets a parent look it up. Length now 172 (England 177; the writer's 178 was one over).",
+    "starts: scrum sentence kept. Checked against the SARU Scrum Law Modifications PDF (effective 1 January 2026): under-9 'No hit allowed', 'No scrum contest allowed', push NO, 5-player uncontested scrums. Ball Back and 'pass the ball on when tackled' rightly left out (not found in SA documents).",
+    "label: kept 'Contact Games (U9 and Up)' (25 characters); tackling starts at under-9 in SA.",
+    "knocks: kept as written (207 characters). Each point checked in the BokSmart return-to-play sheet (Dec 2025) and SARU Concussion Regulations: immediate removal, assessed by a medical practitioner, 24-48 hours rest, at least 2 weeks off contact rugby, match play only at 21 days, six-stage return with a medical doctor's clearance. No helpline named, correctly: the research found no confirmed same-day line, and 10177/112 are emergency numbers for red flags.",
+    "sources: replaced the two entries that paired a paraphrase with an unrelated quote. 'See a doctor' now quotes Regulations 3.1.2(b) instead of BokSmart's red-flag line; the 24-48 hours and 14 days claims now carry exact quotes from the BokSmart return-to-play sheet. Split the tackle claim so the six-session quote is its own entry, and added the full-contact clearance quote. All quotes were read in the source PDFs."
+   ]
+  },
+  "FIJ": {
+   "lang": "en",
+   "starts": "Fiji's primary schools play tag at under-9 and under-10, and full contact 15s from under-13. For tackling, Driving and Ball Back, follow your club's and union's rules.",
+   "label": "Contact Games (After Tag)",
+   "knocks": "if anyone may have a concussion, they stop playing straight away and see a doctor (911 in an emergency). Fiji's 2025 secondary-schools trial set 21 days off training and matches, with a phased return.",
+   "sources": [
+    {
+     "claim": "In Kaji primary-school rugby, under-9 and under-10 play tag (non-contact)",
+     "url": "https://www.fijirugby.com/competition/schools/vodafone-kaji-rugby/",
+     "quote": "Under 9 and 10: Tag rugby (non-contact)."
+    },
+    {
+     "claim": "Under-13 and under-14 play full 15-a-side contact rugby (under-11 and under-12 play 10s, contact not stated)",
+     "url": "https://www.fijirugby.com/competition/schools/vodafone-kaji-rugby/",
+     "quote": "Under 13-14: Full 15s rugby (contact)."
+    },
+    {
+     "claim": "Kaji is the primary-schools competition, run by the Fiji Primary Schools Rugby Union with FRU support",
+     "url": "https://www.fijirugby.com/competition/schools/vodafone-kaji-rugby/",
+     "quote": "organised by the Fiji Primary Schools Rugby Union (FPSRU)"
+    },
+    {
+     "claim": "Under the Blue Card, a player with a suspected head injury is directed off the field",
+     "url": "https://www.fijirugby.com/blue-card-to-be-used-in-vodafone-deans-matches-starting-today/",
+     "quote": "direct a player to leave the field if there is a suspected head injury"
+    },
+    {
+     "claim": "The Blue Card was a trial in the Vodafone Deans (secondary schools) competition, 2025",
+     "url": "https://www.fijirugby.com/blue-card-to-be-used-in-vodafone-deans-matches-starting-today/",
+     "quote": "This initiative is being trialed in the Vodafone Deans competition"
+    },
+    {
+     "claim": "Once confirmed, 21 days off training and competition",
+     "url": "https://www.fijirugby.com/blue-card-to-be-used-in-vodafone-deans-matches-starting-today/",
+     "quote": "mandatory 21-day stand-down period from training and competition"
+    },
+    {
+     "claim": "Phased return overseen by medical professionals",
+     "url": "https://www.fijirugby.com/blue-card-to-be-used-in-vodafone-deans-matches-starting-today/",
+     "quote": "Graduated Return-to-Play Protocol, overseen by qualified medical professionals"
+    },
+    {
+     "claim": "911 for a medical emergency (hospital ambulance, 24/7)",
+     "url": "https://www.health.gov.fj/contact-us",
+     "quote": "Medical Emergency 911 Hospital Ambulance Services Available 24/7"
+    },
+    {
+     "claim": "An HIA-trained doctor can clear a player before 21 days (left out of 'knocks' for length)",
+     "url": "https://www.fijirugby.com/blue-card-to-be-used-in-vodafone-deans-matches-starting-today/",
+     "quote": "Only a doctor trained in Head Injury Assessment (HIA) can reassess and potentially clear a player earlier than 21 days"
+    },
+    {
+     "claim": "Under-11 and under-12 play 10s; the page does not say whether they tackle",
+     "url": "https://www.fijirugby.com/competition/schools/vodafone-kaji-rugby/",
+     "quote": "Under 11-12: 10s rugby."
+    }
+   ],
+   "notes": "1) starts: Fiji sets no tackle start age. The Kaji primary-school page (under a 2019 heading, page changed August 2026) gives tag at under-9 and under-10, 10s at under-11 and under-12 (contact not stated) and full 15s contact at under-13 and under-14. The 10s grade is left out because the union does not say whether it tackles; tackling, Driving and Ball Back fall back to 'follow your club's and union's rules'. 167 characters (England 177). 2) label: 'After Tag' is used because Fiji names no age for contact skills. The first grade it calls contact is under-13, but under-11 and under-12 10s may already tackle, and nothing says when scrums (Driving) or placing the ball (Ball Back) start. A Fijian coach should confirm; if under-13 is right, 'Contact Games (U13 and Up)' fits. 3) knocks: no 24-hour rest rule, no 'see a doctor within a day' rule and no same-day advice line exist in the sources. The Ministry of Health's 158 is general enquiries in weekday office hours, so only 911 (medical emergency, ambulance, 24/7) is named. 4) The 21 days come only from the 2025 Blue Card trial in the Vodafone Deans secondary-schools competition, counted once medical staff confirm the card. The union has not set it for clubs, adults or primary-school children, and no 2026 item confirms it continued, hence 'secondary-schools trial'. Left out for length: an HIA-trained doctor can clear a player sooner, and the phased return is overseen by qualified medical professionals. 200 characters (England 211). 5) The union also calls itself the Fiji Rakavi Football Union (FRFU) in 2026; the pieces do not name the union.",
+   "reviewed": [
+    "label: changed 'Contact Games (U13 and Up)' to 'Contact Games (After Tag)'. Fiji gives no age for contact skills; under-13 is only the first grade called contact (under-11 and under-12 10s may tackle), so a U13 label invented a start age for Driving and Ball Back. 'After Tag' is true either way (tag is non-contact to under-10).",
+    "knocks: 'schools trial' became 'secondary-schools trial'. The Blue Card ran only in the Deans secondary-schools competition, and the For Grown-Ups page is read by parents of primary-age children, who could take 'schools' to include them.",
+    "knocks: dropped 'under medical care' to make room and kept the length under England's 211 (now 200). The doctor is already named in the first sentence; the source's wording (overseen by qualified medical professionals) is kept in sources and notes.",
+    "starts: wording kept apart from 'full contact 15s' (shorter, same meaning as the source's 'Full 15s rugby (contact)'). Checked against the Kaji page today.",
+    "Helpline checked: no same-day advice line in Fiji; 158 is office-hours general enquiries, 911 is the 24/7 medical emergency line, so naming only 911 is right.",
+    "Added two sources: the HIA early-clearance quote and the under-11 and under-12 10s line, so the notes' reasons are traceable."
+   ]
+  },
+  "TGA": {
+   "lang": "en",
+   "starts": "Tonga Rugby offers tag as a non-contact game for beginners but has not yet published its age grades. For tackling, Driving and Ball Back, follow your club's and union's rules.",
+   "label": "Contact Games (Club Rules)",
+   "knocks": "if anyone may have a concussion, they stop playing straight away and see a doctor (933 in an emergency). Tonga Rugby points to World Rugby: no match for at least 21 days, with a phased return.",
+   "sources": [
+    {
+     "claim": "Tag is a non-contact game for beginners",
+     "url": "https://tongarugby.com/participation/",
+     "quote": "A non-contact game for families, beginners and community events."
+    },
+    {
+     "claim": "Tonga Rugby has not yet published its age grades",
+     "url": "https://tongarugby.com/participation/",
+     "quote": "Age grades To be confirmed."
+    },
+    {
+     "claim": "Tonga names no age for tackling; World Rugby names none either, and its age-grade guideline leaves union policy to member unions",
+     "url": "https://www.world.rugby/the-game/player-welfare/guidelines/age-grade",
+     "quote": "Member Unions will be responsible for the development of their Union specific Policy"
+    },
+    {
+     "claim": "Stop playing straight away (Tonga's draft policy)",
+     "url": "https://tongarugby.com/wp-content/uploads/2026/11/TRU-Health-Safety-Wellbeing-Policy-2026.pdf",
+     "quote": "A suspected concussion requires immediate removal from play and no same-day return where prohibited by applicable protocols."
+    },
+    {
+     "claim": "Stop playing straight away (World Rugby)",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "must be immediately and permanently removed from training or the field of play"
+    },
+    {
+     "claim": "See a doctor (World Rugby, children and adolescents section)",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "should be medically assessed by a medical practitioner or an approved healthcare professional"
+    },
+    {
+     "claim": "933 in an emergency (Tonga's emergency medical number, for an ambulance)",
+     "url": "https://www.gov.uk/foreign-travel-advice/tonga/health",
+     "quote": "Call 933 and ask for an ambulance."
+    },
+    {
+     "claim": "Tonga Rugby points to World Rugby for return to play",
+     "url": "https://tongarugby.com/wp-content/uploads/2026/11/TRU-Health-Safety-Wellbeing-Policy-2026.pdf",
+     "quote": "Medical clearance and return-to-play decisions must follow applicable World Rugby protocols and qualified medical advice."
+    },
+    {
+     "claim": "World Rugby Regulations prevail over TRU rules (adopted Constitution)",
+     "url": "https://tongarugby.com/wp-content/uploads/2026/10/TRU-Constitution.pdf",
+     "quote": "the World Rugby Regulations shall prevail"
+    },
+    {
+     "claim": "No match for at least 21 days, for children too",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "The minimum return to play time for adolescent and child players ... is 21 days."
+    },
+    {
+     "claim": "Phased return (Tonga's draft policy)",
+     "url": "https://tongarugby.com/wp-content/uploads/2026/11/TRU-Health-Safety-Wellbeing-Policy-2026.pdf",
+     "quote": "concussion recognition and removal, graduated return to sport"
+    },
+    {
+     "claim": "911 reaches ambulance, fire and police (left out of 'knocks' to keep the brackets short)",
+     "url": "https://www.gov.uk/foreign-travel-advice/tonga/getting-help",
+     "quote": "Telephone: 911 (ambulance, fire, police)"
+    }
+   ],
+   "notes": "1) starts: the union's own Participation & Development page (changed 8 November 2026) says age grades are 'To be confirmed' and lists age bands (Mini, Youth, Schools, Under 20s, Senior) with no ages. Tag is described as non-contact 'for families, beginners and community events', not as a children's stage, so the piece does not say children play tag first. Tackling, Driving and Ball Back fall back to 'follow your club's and union's rules', as for Fiji. 175 characters (England 177). 2) label: 'Club Rules' because Tonga gives no age for contact; 'Contact Games (After Tag)' (Fiji's label) was not used, since Tonga does not say tag comes before contact. Plain 'Contact Games' also works. 26 characters. 3) knocks: Tonga's only concussion wording is in its Health, Safety & Wellbeing Policy, which is a Board approval draft (October 2026, not yet in force): immediate removal, no same-day return, graduated return, and return-to-play under World Rugby protocols and qualified medical advice. The adopted Constitution (December 2023, clause 9.1) also makes World Rugby Regulations prevail. The 21 days are World Rugby's community minimum for children and adolescents (August 2024 guidance), so the piece credits World Rugby, not Tonga. If the owner prefers not to rely on a draft, 'World Rugby sets no match for at least 21 days, with a phased return' says the same without the link. 4) 'see a doctor' matches World Rugby's 'medical practitioner or an approved healthcare professional'; neither source sets a time limit such as 'within a day', and no 24-hour rule from Tonga exists, so neither is included. 5) Numbers: 933 (GOV.UK's 'Emergency medical number', for an ambulance) and 911 for all emergency services come from UK government travel advice (updated 2 December 2026); the Ministry of Health site was down for maintenance and no Tongan government page was reached. No non-emergency advice line like NHS 111 was found. 911 was left out to keep the brackets short; '(933 or 911 in an emergency)' would make 199 characters, still under England's 211, if the owner wants both. Written as '933 in an emergency', as Fiji's piece does, so it does not read as calling an ambulance for every knock; World Rugby sends only red-flag cases to hospital. 192 characters (England 211).",
+   "reviewed": [
+    "knocks: '(933 for an ambulance)' became '(933 in an emergency)'. Right after 'see a doctor' the old wording could read as calling an ambulance for any suspected concussion, which goes beyond World Rugby's guidance (hospital only for red-flag signs). GOV.UK lists 933 as the 'Emergency medical number', and Fiji's piece uses the same pattern. Now 192 characters, under England's 211.",
+    "Kept starts and label word for word. Re-read today: the Participation page says Tag is 'A non-contact game for families, beginners and community events.' and Schools 'Age grades To be confirmed.' starts is 175 characters; label is 26 characters; no dashes.",
+    "Kept 'Tonga Rugby points to World Rugby: no match for at least 21 days, with a phased return.' The draft policy's return-to-play line and the adopted Constitution clause 9.1 both check out; the 21 days and the six-step return were confirmed on pages 6 to 9 of World Rugby's August 2024 PDF, read directly.",
+    "Sources: the Tonga draft-policy quote was cut before 'where prohibited by applicable protocols'; now given in full. World Rugby's protocol does bar same-day return, so the piece is unchanged.",
+    "Sources: the 'see a doctor' quote came from World Rugby's adult section; replaced with the children and adolescents wording ('should be medically assessed by...').",
+    "Sources: the age-grade guideline claim was reworded. That guideline is about age windows, not when tackling starts, so it now says World Rugby names no tackling age and leaves union policy to member unions.",
+    "Notes 5 corrected: it said adding 911 would go over England's 211 characters. With the new wording, '(933 or 911 in an emergency)' makes 199, so it would fit; left as an owner choice."
+   ]
+  },
+  "SAM": {
+   "lang": "en",
+   "starts": "Samoa's union offers QuickRip, with rips instead of tackles, but names no age for it or for tackling. For tackling, Driving and Ball Back, follow your club's and union's rules.",
+   "label": "Contact Games (Club Rules)",
+   "knocks": "if anyone may have a concussion, they stop playing straight away and see a doctor (911 in an emergency). Samoa publishes no rule of its own; World Rugby sets no match for at least 21 days, with a phased return.",
+   "sources": [
+    {
+     "claim": "QuickRip is played with rips instead of tackles",
+     "url": "https://www.lakapisamoa.com/join-lakapi/play-lakapi/",
+     "quote": "QuickRip Play without tackling but using rips"
+    },
+    {
+     "claim": "The union names no age for QuickRip or for tackling: its schools pages cover secondary-school competitions only (its 2024 schools sevens ran U14, U16 and U18), and the QuickRip and primary-schools (Manu Samoa Laiti) pages are empty",
+     "url": "https://www.lakapisamoa.com/join-lakapi/schools/",
+     "quote": "Fixtures and results for all secondary school competitions"
+    },
+    {
+     "claim": "Samoa names no age for tackling; World Rugby's age-grade guideline (about age windows, not when tackling starts) leaves union policy to member unions",
+     "url": "https://www.world.rugby/the-game/player-welfare/guidelines/age-grade",
+     "quote": "Member Unions will be responsible for the development of their Union specific Policy"
+    },
+    {
+     "claim": "Lakapi Samoa is Samoa's union, formerly the Samoa Rugby Union, and a member of World Rugby",
+     "url": "https://www.lakapisamoa.com/about-us/",
+     "quote": "Lakapi Samoa, formerly known as the Samoa Rugby Union Inc"
+    },
+    {
+     "claim": "Stop playing straight away",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "must be immediately and permanently removed from training or the field of play"
+    },
+    {
+     "claim": "See a doctor",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "should be medically assessed by a medical practitioner or an approved healthcare professional"
+    },
+    {
+     "claim": "911 in an emergency (GOV.UK lists it as Samoa's 'Emergency medical number')",
+     "url": "https://www.gov.uk/foreign-travel-advice/samoa/health",
+     "quote": "Call 911 and ask for an ambulance."
+    },
+    {
+     "claim": "911 is also given by Samoa's Ministry of Health",
+     "url": "https://www.health.gov.ws/measles/",
+     "quote": "National Emergency Operations Centre (NEOC) on 997/911"
+    },
+    {
+     "claim": "World Rugby's guidance is the minimum for member unions",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "must use this Concussion Guidance as minimum standards"
+    },
+    {
+     "claim": "No match for at least 21 days, for children too",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "The minimum return to play time for adolescent and child players ... is 21 days."
+    },
+    {
+     "claim": "Phased return",
+     "url": "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2024/08/26/ab286493-d1b4-4213-b476-ee6309a3f9c9/Concussion-Guidance-August-2024.pdf",
+     "quote": "must successfully follow and complete an individualised rehabilitation programme"
+    }
+   ],
+   "notes": "1) starts: Lakapi Samoa (the former Samoa Rugby Union) lists QuickRip as a format 'without tackling but using rips' and Manu Samoa Laiti 'for primary schools development', with no ages for either; both pages are empty beyond the menu. Its schools pages and draws cover secondary schools only (U14, U16, U18 sevens). The piece does not say children play QuickRip first, because the union does not say so. Tackling, Driving and Ball Back fall back to 'follow your club's and union's rules', as for Fiji and Tonga. 'Samoa's union' is used instead of 'Lakapi Samoa' because players may not know the new name. 176 characters (England 177); 'its site gives no age grades' was changed because the site does show secondary-school sevens grades (U14, U16, U18) and an U19 club grade, just none for QuickRip or for tackling. 2) label: 'Club Rules', as for Tonga, because Samoa gives no age for contact and does not say tag comes first. 26 characters. 3) knocks: the union's site has no concussion wording at all (all 30 pages and 114 posts checked). Its About Us page says it is a World Rugby member, and World Rugby's Concussion Guidance (August 2024) says member unions must use it as minimum standards, so the 21 days and phased return are credited to World Rugby. 'see a doctor' matches World Rugby's 'medical practitioner or an approved healthcare professional'; no source sets a time limit such as 'within a day', and no 24-hour rule from Samoa exists. 4) Numbers: 911 is given as '911 in an emergency', as for Fiji and Tonga, so it does not read as an ambulance call for every suspected concussion; World Rugby sends players to hospital only for red-flag signs. The number comes from UK government travel advice (updated 2 December 2026) and is backed by the Ministry of Health's measles page (997/911). The Ministry's free number 800 6440 is a general contact line with no hours or medical-advice role stated, so it was left out. 210 characters (England 211). 5) guidance file: written as guidance/lakapi.json, not guidance/sru.json, because sru.json in this folder already holds the Scottish Rugby research and would have been overwritten.",
+   "reviewed": [
+    "Re-opened all seven source URLs on 18 December 2026 (all HTTP 200). Lakapi Samoa's Play Lakapi, Schools and About Us quotes, GOV.UK's 'Call 911 and ask for an ambulance.' (page modified 2 December 2026), the Ministry of Health's '997/911' and World Rugby's age-grade quote are all word for word. World Rugby's August 2024 Concussion Guidance PDF has no text layer, so its pages were rendered and read by OCR: all five quotes (removal, medically assessed, minimum standards, 21 days for children and adolescents, individualised rehabilitation programme) confirmed on pages 1, 5 and 6.",
+    "starts: 'played with rips instead of tackles, but its site gives no age grades' became 'with rips instead of tackles, but names no age for it or for tackling'. The union's own site does publish age grades (U14, U16 and U18 in the 2024 National Schools Sevens draw, still online; U19 in the 2022 Provincial Union Requirements), so the old wording was not true. What it lacks is an age for QuickRip or for starting to tackle; the QuickRip and Manu Samoa Laiti pages were re-opened and are still empty. 'played' was dropped to stay under England's 177: now 176 characters.",
+    "knocks: '(911 for an ambulance)' became '(911 in an emergency)'. Straight after 'see a doctor', the old wording could read as calling an ambulance for any suspected concussion, which goes beyond World Rugby's guidance. GOV.UK heads 911 'Emergency medical number'. Same fix as Tonga; matches Fiji. Now 210 characters, under England's 211.",
+    "Kept 'Samoa publishes no rule of its own'. Re-checked today: the union site's search API returns no page or post on concussion; the only 'tackle' hit is a 2025 squad announcement.",
+    "Kept 'see a doctor': World Rugby's children and adolescents section says 'should be medically assessed by a medical practitioner or an approved healthcare professional'. Kept 'no match for at least 21 days, with a phased return', confirmed in the same section.",
+    "Sources: the Schools claim was reworded to match the new starts text. The World Rugby age-grade claim said World Rugby 'leaves it to unions'; that guideline is about age windows, not when tackling starts, so it now says only that it leaves union policy to member unions (as for Tonga). The GOV.UK claim now says '911 in an emergency'.",
+    "label 'Contact Games (Club Rules)' kept: 26 characters, no dashes. No medical advice beyond World Rugby's guidance and GOV.UK."
+   ]
+  },
+  "CDN": {
+   "lang": "en",
+   "starts": "Contact starts at under-11; under-7s to under-10s play flag rugby. Under-11s tackle below the waist, with no push in scrums and no mauls, so Driving goes further than they play.",
+   "label": "Contact Games (U11 and Up)",
+   "knocks": "if anyone may have a concussion, they stop playing straight away and see a doctor before playing again (811 for a nurse in most provinces). A six-step return of at least a week, medically cleared before contact.",
+   "sources": [
+    {
+     "claim": "Under-11 and under-12 is the first contact grade",
+     "url": "https://rugby.ca/uploads/Community/Age_Grade_Law_Variations_2023/Game%20Cards/Age_Grade_Law_Variations_for_Community_Rugby_2022_Eng_v3.pdf",
+     "quote": "Rookie Rugby Under 11 and 12 (TRANSITION TO CONTACT)"
+    },
+    {
+     "claim": "Under-7 to under-10 play flag rugby (the tackle is a flag pull)",
+     "url": "https://rugby.ca/uploads/Community/Age_Grade_Law_Variations_2023/Game%20Cards/Age_Grade_Law_Variations_for_Community_Rugby_2022_Eng_v3.pdf",
+     "quote": "One Flag is Pulled"
+    },
+    {
+     "claim": "Under-11 tackles must be below the waist",
+     "url": "https://rugby.ca/uploads/Community/Age_Grade_Law_Variations_2023/English/Rugby_Canada_-_2022_Law_Variations_Community_Rugby_Eng_U11_U12_v3_Jan2023.pdf",
+     "quote": "All tackles must occur below the waist."
+    },
+    {
+     "claim": "Under-11 scrums have no push",
+     "url": "https://rugby.ca/uploads/Community/Age_Grade_Law_Variations_2023/English/Rugby_Canada_-_2022_Law_Variations_Community_Rugby_Eng_U11_U12_v3_Jan2023.pdf",
+     "quote": "YES - 3 v 3 Uncontested (No Push and opposing 9 does not challenge)"
+    },
+    {
+     "claim": "No mauls at under-11 (a maul is called a tackle)",
+     "url": "https://rugby.ca/uploads/Community/Age_Grade_Law_Variations_2023/English/Rugby_Canada_-_2022_Law_Variations_Community_Rugby_Eng_U11_U12_v3_Jan2023.pdf",
+     "quote": "Should a maul form, a tackle must be called by the Game Manager"
+    },
+    {
+     "claim": "Stop playing straight away",
+     "url": "https://rugby.ca/uploads/Community/Blue_Card_Documents/Rugby_Canada-_Sport_Integrity_Policy_Suite_Template_-_April_2025_(with_CSSP_update).pdf",
+     "quote": "must be immediately removed from participation by a designated person"
+    },
+    {
+     "claim": "No return until seen by a doctor (physician or nurse practitioner)",
+     "url": "https://rugby.ca/uploads/Community/Blue_Card_Documents/Rugby_Canada-_Sport_Integrity_Policy_Suite_Template_-_April_2025_(with_CSSP_update).pdf",
+     "quote": "required to undergo a medical assessment by a physician or nurse practitioner before the Registered Participant will be permitted to return to participation"
+    },
+    {
+     "claim": "811 nurse advice line (Ontario Health811; Quebec, BC, Alberta, Saskatchewan, Nova Scotia and NWT pages read directly; NB, PEI, NL and Yukon from search results)",
+     "url": "https://www.ontario.ca/page/your-health",
+     "quote": "Call 811 (TTY: 711)"
+    },
+    {
+     "claim": "Manitoba uses Health Links instead of 811 (hence 'most provinces')",
+     "url": "https://www.gov.mb.ca/betterhealth/index.html",
+     "quote": "Call 204-788-8200 in Winnipeg or 1-888-315-9257 toll-free"
+    },
+    {
+     "claim": "Six-step Return to Sport, at least 24 hours a step, at least a week in all",
+     "url": "https://rugby.ca/uploads/Community/Blue_Card_Documents/Rugby_Canada-_Sport_Integrity_Policy_Suite_Template_-_April_2025_(with_CSSP_update).pdf",
+     "quote": "Registered Participants can expect a minimum of 1 week to complete the full rehabilitation strategy"
+    },
+    {
+     "claim": "Medical clearance before full contact (Step 5)",
+     "url": "https://rugby.ca/uploads/Community/Blue_Card_Documents/Rugby_Canada-_Sport_Integrity_Policy_Suite_Template_-_April_2025_(with_CSSP_update).pdf",
+     "quote": "Following medical clearance, participate in normal training activities"
+    }
+   ],
+   "notes": "1. Ball Back is left out on purpose. Under-11s play 1 v 1 contested rucks and apply World Rugby U19 law for players on the ground, so a tackled under-11 most likely does place the ball; the game's Ball Back placing is not shown to go further than they play. A Canadian age-grade coach should confirm. Driving stays because under-11 scrums have no push and mauls are called as tackles. 2. 'with the tackle only' is dropped because under-11s also have small uncontested scrums, two-person lineouts and 1 v 1 rucks. 3. Canada pairs its grades (Under 11 and 12); the label says U11, the first contact age. Nothing promises anything about the game's levels. 4. 'see a doctor' simplifies 'physician or nurse practitioner'; both are accepted. Rugby Canada sets no deadline for this (the SCAT6 check is ideally within 72 hours), so England's 'within a day' is gone. 5. 811 is a provincial and territorial nurse line, not named by Rugby Canada; Manitoba uses Health Links (204-788-8200 or 1-888-315-9257) and no line was found for Nunavut, hence 'most provinces'. 9-1-1 is left out to keep the England length. 6. There is no Canadian match for England's 24 hours or 21 days: relative rest for 24 to 48 hours (walking allowed), then six steps of at least 24 hours each, a minimum of about a week and often up to a month. Clearance comes before full contact practice (Step 5), and a physician-signed form goes to Rugby Canada before Step 6. Children should finish Return to Learn before an unrestricted return. 7. Length: 'starts' 177 characters (England 177), 'knocks' 211 (England 211), label 26. 8. Worth checking: whether a Canadian rugby parent reads '811 for a nurse' naturally (they may say 'call 811' or the provincial name, such as Health811 or HealthLink BC), and whether a French-language version is wanted for Quebec, since the game shows Canada in English.",
+   "reviewed": [
+    "starts: 'younger children play flag rugby' became 'under-7s to under-10s play flag rugby'. The game cards cover Under 7 and 8 and Under 9 and 10 as flag; nothing was found for under-6s, so 'younger children' said more than the source. Length now 177, equal to England.",
+    "starts: checked every claim against the U11/U12 law variations PDF (opened): law 14.1 below the waist, game card 'No Push', law 16.1 maul called as a tackle, 1 v 1 contested rucks. Kept the writer's reason for leaving Ball Back out, and added to the notes that U19 law applies to players on the ground, so placing the ball is likely part of under-11 play.",
+    "knocks: was 214 characters, three over England's 211. Cut to 211 by changing 'before returning' to 'before playing again' and tightening the last sentence.",
+    "knocks: 'Back in six steps over at least a week' became 'A six-step return of at least a week', which says what the steps are for; checked against policy s.44, s.46 and s.47 (opened).",
+    "knocks: 'medically cleared before full contact' became 'medically cleared before contact' to fit the length; still true, since Step 5 (full contact practice) is the first contact step and comes after medical clearance (policy Table 2).",
+    "knocks: '811 for a nurse in most of Canada' became 'in most provinces'. Nine of ten provinces use 811 (Manitoba does not); both are accurate, the new wording is shorter and avoids implying Nunavut is covered.",
+    "sources: replaced two placeholder quotes with verbatim ones from the opened PDFs: the scrum and maul claim (it said 'not quoted verbatim') and the doctor claim (its quote, about the Canadian Guideline, did not support it). Now quotes policy s.24(c), the U11 game card and law 16.1.",
+    "notes: rewritten to match the new wording and lengths, and added the question of a French version for Quebec. Helpline unchanged in substance: 811 for nurse advice, with Manitoba and Nunavut exceptions in the notes. No em or en dashes in the pieces."
+   ]
+  },
+  "USA": {
+   "lang": "en",
+   "starts": "In US youth rugby, contact comes in step by step from under-10 to under-14, and full contact is open from under-14. Formats vary by state, so ask your club when tackling starts.",
+   "label": "Contact Games (U10 and Up)",
+   "knocks": "if anyone may have a concussion, they stop playing straight away and see a doctor (911 for danger signs). Rest at least 14 days (adults 7), then a 5-day phased return once symptom-free, and a doctor's clearance.",
+   "sources": [
+    {
+     "claim": "Contact elements come in gradually from under-10 to under-14; full contact is open from under-14 (under-5 to under-10 play non-contact)",
+     "url": "https://www.usayhs.rugby/get-into-rugby",
+     "quote": "U10-U14 players are gradually introduced to contact elements, and U14-U18 players can participate in full-contact rugby"
+    },
+    {
+     "claim": "Formats vary by state: clubs follow their state youth rugby organization's (SYRO) rules",
+     "url": "https://cdn.prod.website-files.com/64ed3ac9b04a78503318f0c5/6925ec8adf561fa13e55f0c6_6925ec4500aa24f2426c932d_68194a4d315bc0f40217f2d1_Participation%20Policy%20%281%29.pdf",
+     "quote": "as well as all applicable SYRO or AYRO regulations and procedures"
+    },
+    {
+     "claim": "Stop playing straight away, no exceptions",
+     "url": "https://www.usayhs.rugby/player-welfare",
+     "quote": "must be removed from play immediately, not to return during the match. No Exceptions."
+    },
+    {
+     "claim": "See a doctor: evaluation by appropriate medical staff, best practice a physician trained in concussion",
+     "url": "https://www.usayhs.rugby/player-welfare",
+     "quote": "Best practice would be evaluation by a medical physician who has training in concussion"
+    },
+    {
+     "claim": "Call 911 for danger signs (CDC, not USA Rugby; no free same-day advice line found)",
+     "url": "https://www.cdc.gov/heads-up/signs-symptoms/index.html",
+     "quote": "Call 911 or go to your nearest emergency department if you notice any of the following danger signs."
+    },
+    {
+     "claim": "Players 18 and under: at least 14 full days of rest",
+     "url": "https://www.usayhs.rugby/player-welfare",
+     "quote": "Youth and High School players – 2 weeks (14 full days) AND be symptom free before beginning the 5 day Graduated Return to Play"
+    },
+    {
+     "claim": "Symptom-free before starting the 5-day phased return",
+     "url": "https://www.usayhs.rugby/player-welfare",
+     "quote": "be symptom free before beginning the 5 day Graduated Return to Play Protocols"
+    },
+    {
+     "claim": "Adults: at least 7 full days' rest",
+     "url": "https://cdn2.sportngin.com/attachments/document/878a-3474355/25_26_USAR_Game_Management_Guidelines.pdf",
+     "quote": "Adults - 1 week (seven full days) AND be symptom free"
+    },
+    {
+     "claim": "Doctor's clearance before returning (USA Rugby: physician; USA YHS: qualified healthcare professional)",
+     "url": "https://www.usayhs.rugby/player-welfare",
+     "quote": "Once a player is cleared by a physician"
+    },
+    {
+     "claim": "Clearance by a qualified healthcare professional before returning to play",
+     "url": "https://www.usayhs.rugby/player-welfare",
+     "quote": "For return to play, athletes must be symptom-free and have clearance from a qualified heathcare professional."
+    }
+   ],
+   "notes": "1. starts: there is no single national tackle age. USA YHS (Get Into Rugby page) says under-5 to under-10 play non-contact, under-10 to under-14 are 'gradually introduced to contact elements', and under-14 to under-18 'can participate in full-contact rugby'. Clubs follow their state youth rugby organization (SYRO), whose formats vary, so the piece sends parents to their club. 2. Driving and Ball Back are left out: no US source says what the youngest contact grade leaves out (scrums, rucks, placing the ball). 3. label 'U10 and Up' is the age where USA YHS starts bringing in contact elements, but its bands overlap at under-10 (U5-U10 non-contact, U10-U14 contact elements). If the owner wants no age, 'Contact Games' alone works. 4. knocks: no free national same-day advice line (an NHS 111 equivalent) was found, so 111 is gone. 'see a doctor' follows USA YHS (evaluation by appropriate medical staff, best practice a physician trained in concussion, before any rugby). '911 for danger signs' is the CDC HEADS UP route, linked from USA YHS, not a USA Rugby rule. 5. Rest is 14 full days for players 18 and under and 7 full days for adults, then symptom-free, then a 5-day Graduated Return to Play. No total match day count is stated, so none is given (by arithmetic about day 19 for children, day 12 for adults). 'full' is dropped to fit England's length. 6. Clearance: USA YHS says a qualified healthcare professional; USA Rugby's 2025-26 guidelines say a physician. The sources do not say whether clearance comes before or after the phased return, so the piece leaves the order open. 'In writing' is unconfirmed (usa.rugby HTTP 429) and left out. 7. UK English as briefed for English-language unions; 'organization' is avoided in the piece. A US rugby parent should check it reads naturally, and the owner may prefer US spelling on this page. 8. The tackle-height rule (below the base of the sternum since 1 September 2024) is not in these three pieces.",
+   "reviewed": [
+    "Re-opened the USA YHS Player Welfare and Get Into Rugby pages and the CDC HEADS UP page on 18 December 2026; quotes for removal, medical evaluation, 14 full days, symptom-free before the 5-day return, clearance and 911 all confirmed. The USA Rugby 2025-26 guidelines PDF downloaded but its text could not be extracted, so the adult 7 days rests on the checked research file.",
+    "knocks: was 212 characters, one over England's 211. Rewritten to 211 with 'Rest at least 14 days (adults 7)'.",
+    "knocks: added 'once symptom-free'. Both sources make being symptom-free a condition before the 5-day phased return starts; the draft read as if the return followed the rest days automatically.",
+    "knocks: 'then a 5-day phased return and a doctor's clearance' now keeps clearance as a separate item, since no source fixes whether it comes before or after the phased return.",
+    "starts: 'State youth rugby bodies set the rules' over-stated it (the laws come from World Rugby and USA Rugby; SYROs set formats and competitions) and used a term US parents do not use. Now 'Formats vary by state, so ask your club when tackling starts', the research file's suggested route, avoiding the organisation/organization spelling clash.",
+    "starts: 'The US has no single tackling age' turned an absence into a claim; now it states what USA YHS says ('In US youth rugby, contact comes in step by step...', 'full contact is open from under-14' for 'can participate'). 177 characters, equal to England.",
+    "label: checked, 26 characters, kept; the under-10 overlap is in the notes.",
+    "sources: claims re-worded to match the new text; CDC quote given in full; added the USA YHS symptom-free and qualified-healthcare-professional clearance quotes. No em or en dashes in the three pieces (the one in a source quote is verbatim); no medical advice beyond the documents."
+   ]
+  }
+ }
+}

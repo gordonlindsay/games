@@ -15,14 +15,14 @@ if (flags.has('--help')) {
 const cwd = fileURLToPath(new URL('../', import.meta.url));
 const jobs = [
   ['Build', ['tools/build.mjs', '--check']],
-  ...['offline-core', 'offline-ui', 'practice', 'polish', 'feedback', 'transitions', 'input-lifecycle', 'tutorial', 'hints', 'howto', 'postmatch', 'season-data', 'season-ui', 'season-flow', 'arcade', 'camera', 'stamina', 'career', 'career-pro', 'traits', 'cups', 'county', 'local', 'importer', 'import-service', 'drills', 'drilldemo', 'training', 'tagchase', 'together', 'kids', 'store', 'listing', 'native', 'ratings', 'yourteam', 'sides', 'sound', 'clarity'].map(name => [name, [`tools/${name}.mjs`]]),
+  ...['offline-core', 'offline-ui', 'practice', 'polish', 'feedback', 'transitions', 'input-lifecycle', 'tutorial', 'hints', 'howto', 'postmatch', 'season-data', 'season-ui', 'season-flow', 'arcade', 'camera', 'stamina', 'career', 'career-pro', 'traits', 'cups', 'county', 'local', 'importer', 'import-service', 'drills', 'drilldemo', 'training', 'tagchase', 'together', 'kids', 'store', 'listing', 'native', 'ratings', 'yourteam', 'sides', 'sound', 'crowd', 'clarity'].map(name => [name, [`tools/${name}.mjs`]]),
   ['career-life', ['tools/career-life.mjs']],               // the career's Energy, Morale, Team Spirit and dilemmas
   ['locker', ['tools/locker.mjs']],                         // medals, balls and boots, the Legends (its browser part runs where Playwright is installed)
   ['career-season', ['tools/career-season.mjs']],           // scripted careers end to end with the real cups, old saves, every phase's screens
   ['home', ['tools/home.mjs']],                             // the home's headlines, My Team, the competitions by tier, the Legends' gate (its browser part runs where Playwright is installed)
   ['picker', ['tools/picker.mjs']],                         // the team screen side by side: the ladder, Left Right Up Down and a country, the swipe, the lock, the picks kept, each one-side mode, GAME_VERSION (its browser part runs where Playwright is installed)
   ['links', ['tools/links.mjs']],                           // 1.10: no default club, the Filter at the top, the setup's Difficulty, team links (#club=farnham, offline too), an old save's Farnham, Team and Settings' tabs (its browser part runs where Playwright is installed)
-  ['profile', ['tools/profile.mjs']],                       // the profile: the first launch's setup (age group, gender, club, look), My Profile, the save field, your player in the box, New Career and every match you play, no draw moved (its browser part runs where Playwright is installed)
+  ['profile', ['tools/profile.mjs']],                       // the profile: the first launch's setup (age group, level, club, look), the player made setting the sex and the teams, My Profile, the save field, your player in the box, New Career and every match you play, no draw moved (its browser part runs where Playwright is installed)
   ['pressure', ['tools/pressure.mjs']],                     // pressure, the spill and the egg's bounce; PRESSURE off pinned to b706c3e
   ['maul', ['tools/maul.mjs']],                             // the maul: the trigger and its gates, the CPU's call, each result, the wheel, the world's maul, two player, the cards, MAUL off as before (its browser part runs where Playwright is installed)
   ['edge', ['tools/edge.mjs']],                             // Easy's edge: who has it, each lever's size, the Line Break, On Fire's Easy numbers, EDGE off as 90353c3
@@ -42,6 +42,7 @@ const jobs = [
   ['conditions', ['tools/conditions.mjs']],
   ['tactics', ['tools/tactics.mjs']],
   ['space', ['tools/space.mjs']],                           // Adults' moment on the ball after a pick-up: who has it, its length, never after a pass, no draw, SPACE off as 32a8e74
+  ['pass-length', ['tools/pass-length.mjs']],               // the hold sets the pass's length: a tap to the nearest man, the hold stepping out to each age's max, the CPU capped, the pace, arc, spin and follow-through, PASS_LEN off as 32643fa
   ['knock', ['tools/knock.mjs']],                           // the knock-ons: each lever's size, the Big Hit's spill yours only, the Knock-On tag, one draw a catch, KNOCK off as 20cbcaf
   ['calls', ['tools/calls.mjs']],                           // the possession calls and the interception rules: each call, colour and sound, On Fire after its moment, the Line Break held, no interception out of the hands, nobody down, retiring or offside playing the ball, CALLS off as b4a25d5 (its browser part runs where Playwright is installed)
   ['chase', ['tools/chase.mjs']],                           // the kick chase: the gate, the onside chasers, the pace and its end, the catching side late but never your own input, no new draw, CHASE off as b4a25d5, the win-back rates
@@ -50,6 +51,7 @@ const jobs = [
   ['kits', ['tools/kits.mjs']],                           // kit designs and a third colour: the data, kitPaint, the icons, the close-ups, the clash rule, the saves, no draw, the Top camera plain, KITS off as 02b9700 (its browser part, the sprite bake and Create Team's rows, runs where Playwright is installed)
   ['results', ['tools/results.mjs']],
   ['duel', ['tools/duel.mjs']],                             // the Skills Duel: the draw (random, no repeats, the youngest's games only), the same seed and draws for both players, scoring and tiebreaks, the decider, nothing written, free on every tier                       // real results, the weekly job's side: the parsers against saved pages, the owner's boost rules and window, the validator, the refusals, robots.txt, the mapping against the game, results.json, the PR-only workflow (no network)
+  ['lang', ['tools/lang.mjs']],                             // the languages: every phrase has a line in each, with its places; a match the same in every language; the Language setting
   ['names', ['tools/names.mjs']],                           // Name Your Squad and the name check (1.11): every listed word and its disguises turned away, real names and every side let through, the save, the card, the banners, no draw moved, nothing sent
 ];
 if (flags.has('--full')) {

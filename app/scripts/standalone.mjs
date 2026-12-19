@@ -75,7 +75,7 @@ export function standalone({ data = true, feeds = true, names = true, testers = 
       return line.replace(/pace:\d, power:\d, handling:\d, kicking:\d, stamina:\d/,skills.map((s,i)=>s+':'+v[i]).join(', '))
         .replace(/, place:\d+(?:, w:\d+, d:\d+, l:\d+, pf:\d+, pa:\d+)?/g,'');
     }).join('\n');
-    if (count!==569 || /\b(?:place|pf|pa):\d/.test(rows)) throw Error('Check squad coverage and historical fields: '+count);
+    if (count!==571 || /\b(?:place|pf|pa):\d/.test(rows)) throw Error('Check squad coverage and historical fields: '+count);
     js=js.slice(0,start)+rows+js.slice(end);
     const men=['ARG','AUS','ENG','FIJ','FRA','IRE','ITA','JPN','NZL','RSA','SCO','WAL'];
     const women=['AUS','CDN','ENG','FIJ','FRA','IRE','ITA','NZL','RSA','SCO','USA','WAL'];
@@ -86,13 +86,13 @@ export function standalone({ data = true, feeds = true, names = true, testers = 
     change(/function localRated\(t\) \{[^]*?\n\}/,'function localRated(t) { return null; }');
   }
   if (feeds) {
-    change(/const ratingsLine = [^\n]+/,"const ratingsLine = () => 'TryLine Game Ratings';");
+    change(/const ratingsLine = [^\n]+/,"const ratingsLine = () => T_('TryLine Game Ratings');");
     change(/const RESULTS = \{ on:true,/, 'const RESULTS = { on:false,');
     for (const name of ['ratingsBoot','resultsBoot']) change(new RegExp('function '+name+'\\(\\) \\{[^]*?\\n\\}'),'function '+name+'() { return false; }');
-    change(/const myLeagueLine = [^\n]+/,"const myLeagueLine = t => t && t.league || '';");
-    change(/: c\.league \? `<span>\$\{esc\(c\.league\)\}.*? : '';/,": esc(myLeagueLine(c));");
-    change(/: c\.league \? c\.league \+ .*?Last Season' : '';/,": myLeagueLine(c);");
-    if (js.includes('Last Season')) throw Error('Check remaining historic labels');
+    change(/const myLeagueLine = [^\n]+/,"const myLeagueLine = t => (t && t.league ? (t.custom ? t.league : T_(t.league)) : '');");
+    change(/: c\.league \? `<span>\$\{esc\(c\.custom .*? : '';/,": esc(myLeagueLine(c));");
+    change(/: c\.league \? \(c\.custom .*? : '';/,": myLeagueLine(c);");
+    if (js.replace(/LANG_WORDS\.\w+ = \{[^]*?\n\};/g, '').includes('Last Season')) throw Error('Check remaining historic labels');   // the languages' tables keep the phrase as a key only
   }
   if (names) {
     for (const [id,[was,now]] of Object.entries(CLUB_NAMES)) change(new RegExp("\\{ id:'"+id+"', name:'"+was+"',(?: full:'[^']*',)?"),"{ id:'"+id+"', name:'"+now+"',");

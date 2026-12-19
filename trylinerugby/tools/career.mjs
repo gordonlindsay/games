@@ -6,6 +6,7 @@
 // checked against a stand-in that keeps to its contract (stubCups, through careerCups' hook), so this file needs no cups.
 // node tools/career.mjs   Exits 1 on any failure.
 process.env.SEED ??= '29';
+import { unwrapped } from './source.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
@@ -13,11 +14,12 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { resultsServe } from './results-serve.mjs';
-const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace } = await import('./harness.mjs');
+const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace, MORE_ON } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const C = T.career, X = T.teams, D = T.debug, L = T.careerLife, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } };
+C.UNION.on = false;                                          // sections 1 to 15 check the career as it was before unions; section 15b turns them on
 const json = v => JSON.stringify(v);
 const json2 = v => JSON.parse(JSON.stringify(v));   // a plain copy, as a save reads back
 const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
@@ -30,7 +32,7 @@ const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Ma
    they are"): Farnham 58 and Haslemere 43, a step down, so the two matches they play here move; the simulated pair does not. With
    LOCAL='{"on":false}' this build gives BEFORE_LOCAL, 1.6's pin, exactly, and the older pins below hold in that build as they did (both
    checked first, in a child: offRun). */
-const BASE = '1qskkt8 126i8az 1jkg10f';   // re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the bot plays your side's rucks in the arcade and the plain match, so both moved; the simulated pair (AI v AI) did not. With RUCKPICK='{"on":false}' this build gives BEFORE_RUCKPICK, 8fb3bc0's pin, exactly (checked first, in a child: ruckpickProof)
+const BASE = '1qskkt8 1eof05a 17j8t64';   // re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the arcade and the plain match moved (126i8az 1jkg10f to 1eof05a 17j8t64), AI v AI did not; RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pin back. Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the bot plays your side's rucks in the arcade and the plain match, so both moved; the simulated pair (AI v AI) did not. With RUCKPICK='{"on":false}' this build gives BEFORE_RUCKPICK, 8fb3bc0's pin, exactly (checked first, in a child: ruckpickProof)
 const BEFORE_RUCKPICK = '1qskkt8 k9xdrl 116a698';   // 8fb3bc0 (1.10)
 const BEFORE_LOCAL = '1qskkt8 143wn4d 1miitz';   // 1.6 (b9fa00d), LOCAL off   // 1.6 (2026-11-14): the possession calls and the interception rules (src/calls.js) and the kick chase (src/chase.js) together, as the game ships, both acting everywhere on purpose; with CALLS='{"on":false}' CHASE='{"on":false}' this build gives BEFORE_CALLS_CHASE, b4a25d5's pin, exactly; with the chase off alone, WITH_CALLS; with the calls off alone, WITH_CHASE (each checked first, below)
 const WITH_CALLS = '1n6dxsr 143wn4d 1miitz';   // the calls on and the chase off, wt/calls' pin (a032b3a): re-pinned for the possession calls and the interception rules (src/calls.js, 2026-11-13), which act everywhere on purpose (nobody intercepts out of the passer's hands, nobody down, retiring or offside plays the ball, and the calls count their tags)
@@ -186,7 +188,7 @@ C.setCups(false);                                    // no cups unless a section
   ok(all.every(t => ['pace', 'power', 'handling', 'kicking', 'stamina'].every(k => Number.isInteger(t[k]) && t[k] >= 1 && t[k] <= 5)), 'every side in every league and every six keeps whole abilities from 1 to 5');
   // a Legends side in the list (the Locker's, once unlocked) is never his country or an opponent he did not pick
   const men = X.natList('men'); men.push({ id:'LGD', name:'Legends', kit:'#111111', trim:'#ffffff', pace:5, power:5, handling:5, kicking:5, stamina:5, legend:true });
-  ok(!C.nations('men').some(t => t.legend) && C.nations('men').length === 12 && !C.opponents({ ...cr, country:'NZL' }, 'intl').some(t => t.legend), 'a Legends side is never in the call-up\'s twelve or a country\'s six');
+  ok(!C.nations('men').some(t => t.legend) && C.nations('men').length === (MORE_ON ? 14 : 12) && C.callUps({ ...cr }).length === 12 && !C.callUps({ ...cr }).some(t => t.legend) && !C.opponents({ ...cr, country:'NZL' }, 'intl').some(t => t.legend), 'a Legends side is never in the call-up\'s twelve or a country\'s six');   // the nations a career knows: the twelve, and Tonga and Samoa (NAT_MORE); a pick is of the twelve
   men.pop();
 }
 
@@ -479,7 +481,7 @@ C.setCups(false);                                    // no cups unless a section
   { const w = writes;   // a drill left before it finished (the ready card's leave button, Pause then Quit, Back): the session is still there
     ok(C.trainDone({ id:'egg', stars:0, success:false, skill:'handling', quit:true }) === null && json(cr.skills) === snap && !cr.trained && writes === w && shown() === 's-career' && !$('cr-train').disabled, 'a drill left before it finished gives nothing and keeps the session');
     ok(C.trainDone({ id:'egg', stars:3, success:true, quit:true }) === null && json(cr.skills) === snap && !cr.trained, 'even one that claims stars'); }
-  { const src = readGameSource(); ok(/practiceStart\(id, \{ onDone:careerTrainDone, leaveLabel:'Back to Career' \}\)/.test(src), 'a career drill\'s leave button reads Back to Career'); }
+  { const src = readGameSource(); ok(/practiceStart\(id, \{ onDone:careerTrainDone, leaveLabel:K_\('Back to Career'\) \}\)/.test(src), 'a career drill\'s leave button reads Back to Career'); }
   cr.skills.handling = 97; ok(gain({ id:'egg', stars:3 }, 'handling') === 2 && cr.skills.handling === 99, 'skills stop at 99');
   ok(C.TRAIN.every((v, i, a) => !i || v > a[i - 1]), 'more stars, more points');
   // the drill list: every game that exists, Driving from the first year; never a contact game for the youngest (practiceBarred: the Kids level, or Minis)
@@ -744,7 +746,7 @@ C.setCups(false);                                    // no cups unless a section
     ok(json(k.skills) === json(skills) && json(k.totals) === json(totals) && json(k.life) === json(life) && k.name === 'Isla' && k.num === 7, 'its skills, totals, life and name kept');
     ok(json(k.history) === json([{ year:1, kind:'league', name:'Aldershot', place:1, w:5, d:0, l:0 }, { year:2, kind:'league', name:'Aldershot', place:4, w:2, d:0, l:3 }, { year:3, kind:'league', name:'Aldershot', place:2, w:3, d:1, l:1 }]), 'its history in the new shape');
     ok(json(k.trophies) === json([{ kind:'league', year:1, name:'Aldershot' }]), 'its titles are its first trophies');
-    ok(!('stage' in k) && !('pro' in k) && json(Object.keys(k)) === json(Object.keys(C.create({ pos:'B', num:7, club:ALD }))), 'and nothing of the old shape is left');
+    ok(!('stage' in k) && !('pro' in k) && json(Object.keys(k)) === json(Object.keys(C.create({ pos:'B', num:7, club:ALD })).filter(x => x !== 'union')), 'and nothing of the old shape is left (a career from before unions has none)');
   }
   C.open();
   ok(shown() === 's-career' && C.get().season && C.get().season.teams[0].id === 'ALD' && C.get().season.teams[0].pace === ALD.pace && C.get().phase === 'league', 'the hub draws its league season, Aldershot at full strength');
@@ -833,7 +835,7 @@ C.setCups(false);                                    // no cups unless a section
   ok(/\.btn\.bx\{display:flex;[^}]*height:100%;/.test(src) && /\.home-main\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);/.test(src), 'the box big, in a half of its row (Match | Career)');
   ok(!/[←-↙⇐-⇙]/.test(career), 'no arrow glyph on the career screens');
   for (const id of SCREENS) ok(new RegExp(`id="${id}"[\\s\\S]*?data-back>Back to (Menu|Career|New Player)<`).test(html), `${id} has a Back button`);
-  ok(/id="cr-play">Play Match</.test(career) && /<div class="row2" id="cr-trow"><button class="btn" id="cr-train">Train<\/button><button class="btn" id="cr-table">Table<\/button><\/div>/.test(career), 'the hub: Play Match on its own, Train and Table as equal halves');
+  ok(/id="cr-play">Play Match</.test(career) && /<div class="row2" id="cr-trow"><button class="btn" id="cr-train" data-note="verb">Train<\/button><button class="btn" id="cr-table" data-note="league">Table<\/button><\/div>/.test(career), 'the hub: Play Match on its own, Train and Table as equal halves');
   ok(/<div class="row2"><button class="btn" id="ce-back" data-back>Back to Menu<\/button><button class="btn warn" id="ce-new">Start New Career<\/button><\/div>/.test(career), 'between phases: Back to Menu and Start New Career as equal halves, as the hub\'s Back to Menu and Start Fresh');
   // home
   C.set(null); X.setChamp(null); C.renderHome();
@@ -843,31 +845,23 @@ C.setCups(false);                                    // no cups unless a section
   ok(!$('career-note').hidden && /^Continue · Round 1 v /.test($('career-note').textContent) && $('game-note').textContent === 'Quick Match', 'with one and nothing else under way: the Career tile\'s own note says it (Continue · Round 1 v ...; 1.10, Continue having left the home), Game\'s still Quick Match');
   T.debug.settings().last = 'champ'; X.newChamp(X.NATIONS[0], X.NATIONS.slice(1, 6)); X.renderHome();
   { const f = C.ahead(cr), opp = f.teams[f.home === f.user ? f.away : f.home].name, safe = opp.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const menusSrc = fs.readFileSync(new URL('../src/ui-menus.js', import.meta.url), 'utf8');
-    ok(!$('career-note').hidden && $('career-note').textContent === 'Continue · Round 1 v ' + opp && $('career-note').dataset.fix === 'Round 1 v ' + opp && /^Continue · /.test($('game-note').textContent) && /function homeNoteSet\(el, fix, plain\) \{\s*if \(fix\) \{ el\.dataset\.fix = fix; el\.textContent = 'Continue · ' \+ fix; \}/.test(menusSrc) && !/career-note'\)\.innerHTML|note\.innerHTML/.test(menusSrc + fs.readFileSync(new URL('../src/ui-career.js', import.meta.url), 'utf8')) && safe !== opp === /[&<>]/.test(opp), `with a championship too (on Game's note): the Career tile's note, its fixture (Continue · Round 1 v ${opp}) with no year and no club (My Team's box names it), written as text, never markup, so the club's name never reaches it unescaped`); }
+    const menusSrc = unwrapped(fs.readFileSync(new URL('../src/ui-menus.js', import.meta.url), 'utf8'));
+    ok(!$('career-note').hidden && $('career-note').textContent === 'Continue · Round 1 v ' + opp && $('career-note').dataset.fix === 'Round 1 v ' + opp && /^Continue · /.test($('game-note').textContent) && /function homeNoteSet\(el, fix, plain\) \{\s*if \(fix\) \{ el\.dataset\.fix = fix; el\.textContent = 'Continue' \+ ' · ' \+ fix; \}/.test(menusSrc) && !/career-note'\)\.innerHTML|note\.innerHTML/.test(menusSrc + fs.readFileSync(new URL('../src/ui-career.js', import.meta.url), 'utf8')) && safe !== opp === /[&<>]/.test(opp), `with a championship too (on Game's note): the Career tile's note, its fixture (Continue · Round 1 v ${opp}) with no year and no club (My Team's box names it), written as text, never markup, so the club's name never reaches it unescaped`); }
   X.setChamp(null);
-  // Before the atlas loads, a canvas still draws the player in the club kit.
-  // The numbered shirt is the fallback when a 2D context is unavailable.
-  function checkPreview(id, draw) {
-    const fills = new Set(), prev = globalThis.__ctxSpy;
-    globalThis.__ctxSpy = (k, args) => { if (k === 'fillStyle') fills.add(args[0]); };
-    try { draw(); } finally { globalThis.__ctxSpy = prev; }
-    const club = C.draft().club;
-    ok($(id).hidden === false && fills.has(club.kit), id + ' shows the player in the selected club colours');
-  }
-  function withoutCanvas(id, draw) {
-    const canvas = $(id), get = canvas.getContext;
-    canvas.getContext = () => null;
-    try { draw(); } finally { canvas.getContext = get; }
-  }
-  C.set(null);
-  withoutCanvas('cn-preview', () => C.newOpen());
-  ok($('cn-preview').hidden && $('cn-mine').innerHTML.includes('--kit:' + C.draft().club.kit) && !/<b>7<\/b>/.test($('cn-mine').innerHTML) && /<b>4<\/b>/.test($('cn-mine').innerHTML), 'Without canvas the Farnham shirt shows number 4');
-  checkPreview('cn-preview', () => C.newOpen());
-  const d = C.draft();
-  ok(shown() === 's-career-new' && d.club.id === 'FAR' && d.league === 'sur' && /Farnham/.test($('cn-mine').innerHTML) && />Surrey</.test($('cn-mine').innerHTML) && d.pos === 'B' && d.num === 4 && !/cr-shirt/.test($('cn-mine').innerHTML), 'New Player starts at Farnham in Surrey with the first back number and no duplicate shirt');
+  // the new player screen, and his club
+  /* Build 11 (5ad43eb) draws the code-drawn man on the preview canvas while the art is not in (artPreview's figFB and paintHead), so
+     the shirt now stands in only where the canvas cannot draw. Both are checked: the code-drawn man in Farnham's kit with the look's
+     skin and hair, no shirt beside him; then, with no 2d context, the shirt with a back's first number, as before. */
+  const fills = new Set(); globalThis.__ctxSpy = (k, a) => { if (k === 'fillStyle') fills.add(a[0]); };
+  C.set(null); C.newOpen();
+  globalThis.__ctxSpy = null;
+  const d = C.draft(), drawnIn = (club, look) => fills.has(club.kit) && fills.has(club.trim) && fills.has(T.behind.LOOK_SKIN[look.skin]) && fills.has(T.behind.LOOK_HAIR[look.hair]);
+  ok(shown() === 's-career-new' && d.club.id === 'FAR' && d.league === 'sur' && d.pos === 'B' && d.num === 4 && /Farnham/.test($('cn-mine').innerHTML) && />Surrey</.test($('cn-mine').innerHTML) && !$('cn-preview').hidden && drawnIn(d.club, d.look) && !/<b>\d<\/b>/.test($('cn-mine').innerHTML), 'New Player: Farnham of Surrey to start, the code-drawn man in his kit while the art is not in (build 11), no shirt beside him');
+  { const cv = $('cn-preview'), gc = cv.getContext; cv.getContext = () => null; C.catPick(0);   // Men again: a redraw of New Player that changes nothing
+    ok(cv.hidden && /<b>7<\/b>/.test($('cn-mine').innerHTML) === false && /<b>4<\/b>/.test($('cn-mine').innerHTML) && /Farnham/.test($('cn-mine').innerHTML), 'and where the canvas cannot draw, his shirt with a back\'s first number stands in');
+    cv.getContext = gc; C.catPick(0); }
   ok(/data-n="4"/.test($('cn-num').innerHTML) && !/data-n="3"/.test($('cn-num').innerHTML), 'and a back\'s numbers');
-  ok(/<span class="lbl">Your Player<\/span><div class="yours cr-yours"><canvas id="cn-preview" width="126" height="158" aria-hidden="true" hidden><\/canvas><span class="cr-mineline" id="cn-mine"><\/span><div class="cr-yourbtns"><button class="btn" id="cn-change">Change Club<\/button><button class="btn" id="cn-look-go">Change Look<\/button><\/div><\/div>/.test(html), 'Your Player includes a preview, the club and league, with Change Club over Change Look');
+  ok(/<span class="lbl">Your Player<\/span><div class="yours cr-yours"><canvas id="cn-preview" width="126" height="158" aria-hidden="true" hidden><\/canvas><span class="cr-mineline" id="cn-mine"><\/span><div class="cr-yourbtns"><button class="btn" id="cn-change">Change Club<\/button><button class="btn" id="cn-look-go">Change Look<\/button><\/div><\/div>/.test(html), 'Your Player: his picture (build 11\'s canvas, the shirt where it cannot draw), the club and its league, with Change Club over Change Look');
   const left = html.slice(html.indexOf('class="cr-left"'), html.indexOf('class="cr-form"')), right = html.slice(html.indexOf('class="cr-form"'), html.indexOf('id="s-career-look"'));
   ok(['cn-mine', 'cn-look-go', 'cn-cat', 'cn-mode'].every(id => left.includes(id)) && ['cn-name', 'cn-pos', 'cn-num', 'cn-go'].every(id => right.includes(id)) && left.indexOf('cn-mine') < left.indexOf('cn-cat') && left.indexOf('cn-cat') < left.indexOf('cn-mode'), 'Your Player, Team and Play as on the left; First Name, Position, Shirt Number and Start Career on the right, so Start Career is in view');
   ok(d.cat === 'men' && /<div class="field"><span class="lbl">Team<\/span><div class="seg" id="cn-cat"><button>Men<\/button><button>Women<\/button><\/div><\/div>/.test(html), 'Team is Men | Women, two equal buttons, Men first and picked');
@@ -919,17 +913,21 @@ C.setCups(false);                                    // no cups unless a section
   ok(C.draft().cat === 'women' && C.draft().look.g === 1, 'Women picks it, and a female player with it: PR #14\'s Male | Female is this one control');
   // his look: Change Look opens Your Look, New Player's second step; a pick changes the picture, Back to New Player keeps it
   ok(json(C.draft().look) === json({ ...C.LOOK, g:1 }), 'the default look to start');
-  checkPreview('ck-pic', () => $('cn-look-go').click());
-  ok(shown() === 's-career-look' && $('ck-shirt').hidden, 'Change Look opens Your Look with the canvas preview only');
-  withoutCanvas('ck-pic', () => C.lookSet('b', 1.12));
-  ok($('ck-pic').hidden && !$('ck-shirt').hidden && /<b>4<\/b>/.test($('ck-shirt').innerHTML) && $('ck-shirt').innerHTML.includes('--kit:' + C.draft().club.kit), 'Without canvas Your Look shows the selected club shirt with number 4');
-  C.lookSet('skin', 5); C.lookSet('hair', 3); C.lookSet('style', 9);
-  ok(!$('ck-pic').hidden && $('ck-shirt').hidden, 'Your Look returns to the preview when the canvas becomes available');
+  // build 11: the code-drawn man for a picture while the art is not in, in his club's kit with his look; the shirt only where the canvas cannot draw
+  fills.clear(); globalThis.__ctxSpy = (k, a) => { if (k === 'fillStyle') fills.add(a[0]); };
+  $('cn-look-go').click();
+  globalThis.__ctxSpy = null;
+  ok(shown() === 's-career-look' && !$('ck-pic').hidden && $('ck-shirt').hidden && drawnIn(C.draft().club, C.draft().look), 'Change Look: Your Look, with the code-drawn man in his kit for a picture while the art is not in (build 11)');
+  { const cv = $('ck-pic'), gc = cv.getContext; cv.getContext = () => null; C.lookSet('b', C.draft().look.b);
+    ok(cv.hidden && !$('ck-shirt').hidden && /<b>4<\/b>/.test($('ck-shirt').innerHTML) && /--kit:/.test($('ck-shirt').innerHTML), 'and where the canvas cannot draw, his shirt for a picture');
+    cv.getContext = gc; C.lookSet('b', C.draft().look.b); }
+  C.lookSet('b', 1.12); C.lookSet('skin', 5); C.lookSet('hair', 3); C.lookSet('style', 9);
+  ok(!$('ck-pic').hidden && $('ck-shirt').hidden, 'Your Look returns to the picture when the canvas can draw again');   // main's check (6d20a8b)
   $('ck-back').click();
   ok(shown() === 's-career-new' && C.draft().club.id === 'TLS' && json(C.draft().look) === json({ g:1, skin:5, hair:3, style:9, b:1.12 }), 'Back to New Player keeps the picks and the club');
   { const look = html.slice(html.indexOf('id="s-career-look"'), html.indexOf('id="s-career"'));
-    ok(/<h2 class="title">Your Look<\/h2>/.test(look) && /<p class="eyebrow">New Player<\/p>/.test(look) && ['Build', 'Skin', 'Hair Colour', 'Hair Style'].every(l => look.includes(`<span class="lbl">${l}</span>`)) && !/Male|Female|Team</.test(look), 'Your Look: Build, Skin, Hair Colour and Hair Style; no second Male | Female');
-    ok(/id="ck-build"><button>Small<\/button><button>Medium<\/button><button>Big<\/button>/.test(look) && (look.match(/<button>/g) || []).length === 15 && /<button class="btn" id="ck-back" data-back>Back to New Player<\/button>/.test(look), 'three builds, the twelve styles, and Back to New Player'); }
+    ok(/<h2 class="title">Your Look<\/h2>/.test(look) && /<p class="eyebrow">New Player<\/p>/.test(look) && look.includes('<span class="lbl">Build</span>') && ['Hair Style', 'Hair Colour', 'Skin'].every(l => new RegExp(`role="tab"[^>]*>${l}</button>`).test(look)) && !/Male|Female|Team</.test(look), 'Your Look: Build, and Hair Style | Hair Colour | Skin as tabs (2026-12-19); no second Male | Female');
+    ok(/id="ck-build"><button>Small<\/button><button>Medium<\/button><button>Big<\/button>/.test(look) && (look.match(/<button>/g) || []).length === 3 && ['style', 'hair', 'skin'].every(t => new RegExp(`id="ck-${t}" role="tabpanel"[^>]*></div>`).test(look)) && /<button class="btn" id="ck-back" data-back>Back to New Player<\/button>/.test(look), 'three builds, the three grids (built by the game: src/ui-career.js), and Back to New Player'); }
   $('cn-go').click();
   ok(C.get() && C.get().cat === 'women' && C.get().club.id === 'TLS' && C.get().league === 'fra' && C.get().season.teams[0].name === 'Toulouse Women' && saved().career.cat === 'women', 'Start Career: a women\'s career at Toulouse, in the Top 14, saved');
   ok(json(C.get().look) === json({ g:1, skin:5, hair:3, style:9, b:1.12 }) && json(saved().career.look) === json(C.get().look), 'with his look, saved');
@@ -1025,6 +1023,60 @@ C.setCups(false);                                    // no cups unless a section
   Date.now = realNow; D.CONFIRM.gap = 0;
 }
 
+// 15b. the union (Settings, src/lang.js): a new career starts at a club of the union's country, where the game has its clubs; the first
+//      call-up is the union's own side where it is one of the category's twelve, else the pick of the twelve; the union is kept on the career
+{
+  C.UNION.on = true;
+  const U = T.lang, was = U.union(), FAR = X.ENGLAND.length && T.teams.ALL_TEAMS.find(t => t.id === 'FAR');
+  U.setUnion('SCO');
+  const sco = T.teams.ALL_TEAMS.filter(t => C.clubHome(t) === 'SCO').map(t => t.id), made = { custom:true, name:'Made', id:'MDE', kit:'#123456', trim:'#ffffff' };
+  ok(sco.includes('AYR') && sco.includes('EDI') && sco.includes('GLA'), 'Scotland\'s clubs: its Premiership and its two URC sides (' + sco.length + ')');
+  ok(C.homeFits(T.teams.ALL_TEAMS.find(t => t.id === 'AYR')) && !C.homeFits(FAR) && !C.homeFits(T.teams.ALL_TEAMS.find(t => t.id === 'DUB')) && C.homeFits(made), 'under Scotland a career starts at a Scottish club or a team you made, never Farnham or Dublin');
+  const s = C.create({ pos:'B', num:6, club:T.teams.ALL_TEAMS.find(t => t.id === 'AYR') });
+  ok(s.union === 'SCO' && C.callUps(s).map(t => t.id).join() === 'SCO', 'a Scottish career is called up by Scotland alone');
+  C.set(s); skillsTo(s, overallAt(C.CALL.bar)); finish(s, 3); C.advance('FRA');
+  ok(s.country === 'SCO', 'and picking France changes nothing: Scotland it is');
+  U.setUnion('ENG'); ok(C.clean(JSON.parse(JSON.stringify(s))).union === 'SCO' && C.callUps(s)[0].id === 'SCO', 'kept on the career: a later union in Settings never moves it');
+  const w = C.create({ pos:'B', num:6, club:made, cat:'women', union:'ARG' });
+  ok(w.union === 'ARG' && C.callUps(w).length === 12, "Argentina has no women's side in the twelve: she picks, as a player qualifying by residence");
+  const e = C.create({ pos:'B', num:6, club:made, union:'ESP' });
+  ok(C.callUps(e).length === 12 && C.homeFits(FAR, 'ESP') === !T.teams.ALL_TEAMS.some(t => C.clubHome(t) === 'ESP'), 'Spain: no side in the twelve, so a pick; and any club while the game has no Spanish club');
+  ok(!C.clean({ ...JSON.parse(JSON.stringify(s)), union:'XYZ' }).union, 'a save with a union the game has not got keeps none');
+  C.set(null); U.setUnion(was); C.UNION.on = false;
+}
+
+// 15c. Tonga and Samoa (NAT_MORE, src/data.js): beyond the twelve, men's only. A career under either union is called up by its own side,
+//      whose window is its Pacific six (New Zealand, Australia, Fiji, Japan and the other) and whose World Cup has it in the twelfth place,
+//      Japan's; no tour (not a home nation); a saved Tonga or Samoa country loads clean. Under either union a women's career picks from
+//      the twelve, and a career under any other union is never offered either. NAT_MORE off: neither is in the game, nor its union.
+{
+  if (!MORE_ON) ok(!X.NATIONS.some(t => t.more) && !T.lang.UNIONS.some(u => ['TGA', 'SAM'].includes(u.id)) && C.nations('men').length === 12, 'NAT_MORE off: no Tonga or Samoa, as a side or a union');
+  else {
+    C.UNION.on = true; C.setCups(null);
+    const U = T.lang, was = U.union(), FAR = T.teams.ALL_TEAMS.find(t => t.id === 'FAR'), made = { custom:true, name:'Made', id:'MDE', kit:'#123456', trim:'#ffffff' };
+    for (const [id, name, other] of [['TGA', 'Tonga', 'SAM'], ['SAM', 'Samoa', 'TGA']]) {
+      U.setUnion(id);
+      ok(U.union() === id && T.lang.get() === 'en' && !T.lang.mph() && C.homeFits(FAR) && C.homeFits(made), `under ${name} a career may start at any club (the game has none of ${name}'s), in English, the wind in km/h`);
+      const s = C.create({ pos:'B', num:6, club:X.SCOTLAND[0] });   // a club with no county cup and no European Cup: the window straight after the league
+      ok(s.union === id && ids(C.callUps(s)) === id, `a career under ${name} is called up by ${name} alone`);
+      C.set(s); skillsTo(s, overallAt(C.CALL.bar)); finish(s, 3); C.advance('ENG');
+      ok(s.country === id && s.phase === 'intl' && s.season.teams[0].name === name && ids(s.season.teams.slice(1)) === 'NZL,AUS,FIJ,JPN,' + other, `and picking England changes nothing: ${name}'s window is its Pacific six, in table order (${ids(s.season.teams.slice(1))})`);
+      ok(C.clean(JSON.parse(JSON.stringify(s))).country === id, `a saved ${name} career keeps its country`);
+      const wc = C.create({ pos:'B', num:7, club:X.SCOTLAND[0] }); C.set(wc); wc.year = 4; wc.country = id; skillsTo(wc, overallAt(95));
+      finish(wc, 3); const next = C.outcome(wc).next; C.advance();
+      const cup = wc.cup;
+      ok(json(next) === json({ phase:'intl', kind:'world', first:false }) && cup && cup.id === 'world' && cup.user === 11 && cup.teams[11].id === id && cup.teams.length === 12 && !cup.teams.some(t => t.id === 'JPN') && ids(cup.teams.slice(0, 11)) === X.natList('men').slice(0, 11).map(t => t.id).join(), `year 4: ${name}'s World Cup, in the twelfth place (Japan's), the eleven above as ever`);
+      const tr = C.create({ pos:'F', num:2, club:X.SCOTLAND[0] }); C.set(tr); tr.year = 6; tr.country = id; skillsTo(tr, overallAt(95)); finish(tr, 4); C.advance(); if (tr.season) finish(tr, 3);
+      ok(C.outcome(tr).next.phase === 'transfer', `no Home Nations Tour for ${name}`);
+      const w = C.create({ pos:'B', num:6, club:made, cat:'women', union:id });
+      ok(w.union === id && C.callUps(w).length === 12 && ids(C.callUps(w)) === ids(X.natList('women')) && C.nations('women').length === 12, `${name} has no women's side: she picks from the twelve`);
+    }
+    const e = C.create({ pos:'B', num:6, club:made, union:'ESP' });
+    ok(ids(C.callUps(e)) === ids(X.natList('men')) && !C.callUps(e).some(t => t.more), 'by residence (Spain) a pick of the twelve: never Tonga or Samoa');
+    C.set(null); C.setCups(false); U.setUnion(was); C.UNION.on = false;
+  }
+}
+
 // 16. in Chromium (where Playwright is installed): Train at 844x390 and 667x375, for Men, Women, the Kids level and Minis: no scroll,
 //     every target 44px, nothing over anything and no name cut off, the open games then Contact Games for the grown-up levels only, a
 //     controller's ring and the keyboard's Tab reaching every game and Back to Career, and a game pressed with the ring opening its card
@@ -1056,7 +1108,7 @@ async function browserChecks() {
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}/`;
-  const SAVE = { settings:{ tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } };
+  const SAVE = { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } };
   try {
     for (const [w, h] of [[844, 390], [667, 375]]) for (const touch of [true, false]) {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });

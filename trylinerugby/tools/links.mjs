@@ -23,7 +23,7 @@ const json = JSON.stringify;
 const memory = {};
 globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memory[k] = String(v); } };
 const saved = () => JSON.parse(memory['tryline.v1']);
-const MORE = ['s-setup', 's-profile', 's-career-new', 's-career-look', 's-career', 's-career-end', 's-cup', 's-locker', 's-cabinet'];
+const MORE = ['s-setup', 's-profile', 's-career-new', 's-career-look', 's-career', 's-career-end', 's-cup', 's-locker', 's-cabinet'];   // s-career-end: build 11's Unlock card reads Back to Career while it shows (ui-store.js), so the stand-in must keep it hidden as the page does
 { const qsa = document.querySelectorAll; document.querySelectorAll = sel => (sel === '.screen' ? qsa(sel).concat(MORE.map(id => $(id))) : qsa(sel)); for (const id of MORE) $(id).hidden = true; }
 const shown = () => ['s-home', 's-teams', 's-hub', 's-help', 's-join', 's-build', ...MORE].find(id => !$(id).hidden);
 for (const id of ['my-box', 'b-my', 'pf-team', 'b-match', 'b-career']) { const e = $(id), at = {}; e.setAttribute = (k, v) => { at[k] = String(v); }; e.getAttribute = k => (k in at ? at[k] : null); for (const k of Object.keys(e.dataset)) delete e.dataset[k]; }   // the stand-in DOM keeps no attributes: these remember theirs (and forget what the boot's home set, so it is set again)
@@ -53,7 +53,7 @@ const flHeads = () => FL().cols.map(c => c.head).join();
     P.filterType('eng'); ok(FL().hits.length > 0 && FL().hits.every(h => !X.isNation(h.t)) && / Clubs$/.test($('fl-said').textContent), `Search Clubs finds clubs only, no England (${FL().hits.slice(0, 3).map(h => h.t.name)}; ${$('fl-said').textContent})`); P.filterType('');
     P.filterClose(); ok(!X.isNation(P.view(0).team) && !P.view(0).team.act && $('t-title').textContent === 'Pick Your Club', `closed with no club: the card on the ladder's first club (${P.view(0).team.name}), Pick Your Club, never a country`);
     D.openTeams('quick'); P.filter(0,'',{dev:'touch'}); ok(FL().top && P.findWord() === 'Teams' && FL().cols[3].az.some(h => X.isNation(h.t)), 'Quick Match\'s Filter at the top still lists every side, nations too, Search Teams'); P.filterClose();
-    fresh(); F.open(); F.answer('adult'); F.answer('male'); F.answer('normal');
+    fresh(); F.open(); F.answer('adult'); F.answer('normal');
     const set = cnt(); ok(json(top) === json(set), `Pick Your Club's hemispheres count what the setup's Club does (${json(top)} v ${json(set)})`);
     fresh(); $('b-mypick').click();
   }
@@ -80,11 +80,10 @@ const flHeads = () => FL().cols.map(c => c.head).join();
     const c = X.champ(); ok(c && c.teams[c.user].id === first.id, `a Kent club picked from it plays Kent's championship (${first.name})`); X.setChamp(null); }
   fresh();
   // Career's New Player: the club picker at the top; Start Career asks for a club first
-  C.set(null);
-  const previewColours = new Set();
-  globalThis.__ctxSpy = (op, [v]) => { if (op === 'fillStyle') previewColours.add(v); };
-  try { C.newOpen(); } finally { delete globalThis.__ctxSpy; }
-  ok(shown() === 's-career-new' && C.draft().club === null && />My Team</.test($('cn-mine').innerHTML) && !$('cn-preview').hidden && previewColours.has('#888888') && $('cn-change').textContent === 'Pick Your Club', 'New Player with no club: My Team in a plain kit, Pick Your Club');
+  // build 11: Your Player is drawn in the kit (cn-preview, artPreview) and the shirt badge only stands in where no picture can be drawn
+  // (tools/sides.mjs), so the plain kit is the colour the picture is painted in, and no club's shirt beside it
+  C.set(null); { const paint = []; globalThis.__ctxSpy = (k, a) => { if (k === 'fillStyle') paint.push(String(a[0]).toLowerCase()); }; C.newOpen(); globalThis.__ctxSpy = null;
+  ok(shown() === 's-career-new' && C.draft().club === null && />My Team</.test($('cn-mine').innerHTML) && !$('cn-preview').hidden && paint.includes(H.PLAIN.kit) && H.PLAIN.kit === '#888888' && !/--kit:/.test($('cn-mine').innerHTML) && $('cn-change').textContent === 'Pick Your Club', `New Player with no club: My Team in a plain kit, Pick Your Club (${$('cn-preview').hidden ? 'no picture' : 'the picture'}; ${[...new Set(paint)].join(' ')})`); }
   ok(T.sidesOf.careerNewGo() === false && !C.get() && shown() === 's-teams' && D.pickMode() === 'career' && FL().open && FL().top, 'Start Career with no club: no career yet, the club picker with its Filter at the top');
   P.filterTap(3, FL().cols[3].az.findIndex(h => h.t.id === 'BTH'));
   ok(shown() === 's-career-new' && C.draft().club.id === 'BTH' && $('cn-change').textContent === 'Change Club' && /Bath/.test($('cn-mine').innerHTML), 'a club tapped: back to New Player on Bath, Change Club');
@@ -128,7 +127,7 @@ const flHeads = () => FL().cols.map(c => c.head).join();
 {
   fresh();
   const R0 = rndCalls();
-  F.open(); F.answer('adult'); F.answer('male'); F.answer('normal');
+  F.open(); F.answer('adult'); F.answer('normal');
   const run = F.run(), V = P.view(0), all = new Set(V.ladder.filter(g => g.hemi !== 'fav' && g.hemi !== 'recent').flatMap(g => g.teams.filter(t => !t.act).map(t => t.id)));
   ok(F.STEPS[run.step].id === 'club' && shown() === 's-teams' && D.pickMode() === 'setup' && FL().open && FL().top && FL().embed && FL().q === '', 'the setup\'s Club with no link: the team screen, its Filter held in the step at the top');
   ok(flHeads() === 'Area,Country,League,Clubs' && FL().cols[0].sel === -1 && FL().cols[0].rows.map(n => n.name).join() === 'Northern Hemisphere,Southern Hemisphere,My Clubs' && !FL().cols[1].rows.length && !FL().cols[2].rows.length, `Area | Country | League | Clubs: the areas, none chosen, Country and League empty (${flHeads()}; ${FL().cols[0].rows.map(n => n.name).join(', ')})`);
@@ -163,24 +162,24 @@ const flHeads = () => FL().cols.map(c => c.head).join();
   fresh();
 }
 
-// 4. The setup's Difficulty step: third of five, the age group's level marked, Hard locked on the free tier, Leave Minis? for a Mini
+// 4. The setup's Difficulty step: second of four, the age group's level marked, Hard locked on the free tier, Leave Minis? for a Mini
 {
   fresh();
-  ok(json(F.STEPS.map(s => s.id)) === json(['age', 'gender', 'level', 'club', 'look']) && F.STEPS[2].title === 'Difficulty' && json(F.LEVELS.map(l => l.name)) === json(['Minis', 'Juniors', 'Adults', 'Professional', 'International']) && json(F.LEVELS.map(l => l.n)) === json([1, 2, 3, 4, 5]), 'the third setup step shows all five named difficulty levels');
+  ok(json(F.STEPS.map(s => s.id)) === json(['age', 'level', 'club', 'look']) && F.STEPS[1].title === 'Difficulty' && json(F.LEVELS.map(l => l.name)) === json(['Minis', 'Juniors', 'Adults', 'Professional', 'International']) && json(F.LEVELS.map(l => l.n)) === json([1, 2, 3, 4, 5]), 'the second setup step shows all five named difficulty levels');
   for (const [age, want] of [['mini', 'kids'], ['junior', 'easy'], ['adult', 'normal'], [null, 'normal']]) ok(F.suggest(age) === want, `${age || 'no age group'}: ${want} suggested`);
-  F.open(); F.answer('junior'); F.answer('female');
-  ok(F.STEPS[F.run().step].id === 'level' && F.run().level === null && $('su-title').textContent === 'Difficulty' && /aria-label="3 of 5"/.test($('su-step').innerHTML), 'a Junior: the Difficulty step, 3 of 5, nothing picked yet (Easy marked: measured in the browser part)');
+  F.open(); F.answer('junior');
+  ok(F.STEPS[F.run().step].id === 'level' && F.run().level === null && $('su-title').textContent === 'Difficulty' && /aria-label="2 of 4"/.test($('su-step').innerHTML), 'a Junior: the Difficulty step, 2 of 4, nothing picked yet (Easy marked: measured in the browser part)');
   F.skip(); ok(F.STEPS[F.run().step].id === 'club' && F.run().level === null, 'Skip keeps the age group\'s level');
-  F.skip(); F.end(false);
-  ok(st.diff === 0 && !st.kids && st.cat === 'women', `the setup ended: a Junior's Easy (diff ${st.diff}, kids ${st.kids}), Women`);
+  F.skip(); T.sidesOf.careerLookSet('g', 1); F.end(true);
+  ok(st.diff === 0 && !st.kids && st.cat === 'women', `the setup ended: a Junior's Easy (diff ${st.diff}, kids ${st.kids}), her player made, Women`);
   fresh();
-  F.open(); F.answer('adult'); F.answer('male'); F.answer('easy');
+  F.open(); F.answer('adult'); F.answer('easy');
   ok(F.run().level === 'easy' && F.STEPS[F.run().step].id === 'club', 'an Adult picking Easy: kept, on to the Club');
-  F.back(); F.back(); F.back(); F.answer('adult');
+  F.back(); F.back(); F.answer('adult');
   ok(F.run().level === 'easy', 'the same age group again: the level kept');
-  F.back(); F.back(); F.answer('mini');
+  F.back(); F.answer('mini');
   ok(F.run().level === null, 'another age group: the level picked is cleared, its own suggested');
-  F.answer('male'); F.answer('easy');
+  F.answer('easy');
   ok(T.kids.minis.open() && F.STEPS[F.run().step].id === 'level', 'a Mini picking Easy: Leave Minis? at the tap, the step waiting');
   $('mn-keep').click(); ok(!T.kids.minis.open() && F.run().level === null && F.STEPS[F.run().step].id === 'level', 'Keep Minis: the step as it was, nothing picked');
   F.answer('kids'); ok(!T.kids.minis.open() && F.run().level === 'kids', 'Kids: no question');
@@ -191,14 +190,14 @@ const flHeads = () => FL().cols.map(c => c.head).join();
   fresh();
   // Hard: the Full Game's; on the free tier the Unlock card and the step as it was
   S.setTier('free'); D.goHome();
-  F.open(); F.answer('adult'); F.answer('male'); F.answer('hard');
+  F.open(); F.answer('adult'); F.answer('hard');
   ok(!$('m-store').hidden && S.ui().feature === 'hard' && F.run().level === null && F.STEPS[F.run().step].id === 'level', 'Hard on the free tier: the Unlock card, nothing picked, the step waiting');
   ok($('st-back').textContent === 'Back to Difficulty', `the card's Back names the step it closes onto: Back to Difficulty (${$('st-back').textContent})`);
   S.close(); F.end(false); D.goHome(); $('b-set').click(); $('ts-tab-team').click(); $('b-import').click();
   ok(!$('m-store').hidden && $('st-back').textContent === 'Back to Team', `Add Your Team's Unlock card from the Team tab: Back to Team (${$('st-back').textContent})`);
   S.close(); $('ts-tab-game').click(); document.querySelectorAll('.seg[data-key]').find(g => g.dataset.key === 'diff').children[3].click();
   ok(!$('m-store').hidden && S.ui().feature === 'hard' && $('st-back').textContent === 'Back to Menu', `Hard's from the Game tab: Back to Menu, as Settings' was (${$('st-back').textContent})`);
-  S.close(); D.goHome(); F.open(); F.answer('adult'); F.answer('male'); S.setTier(null); F.answer('hard');
+  S.close(); D.goHome(); F.open(); F.answer('adult'); S.setTier(null); F.answer('hard');
   ok(F.run().level === 'hard' && F.STEPS[F.run().step].id === 'club', 'Hard with the Full Game: picked');
   F.skip(); F.end(false); ok(st.diff === 2 && !st.kids, 'the setup ended on Hard');
   fresh();
@@ -218,17 +217,17 @@ const flHeads = () => FL().cols.map(c => c.head).join();
   F.setFirst(true);
   ok(L.boot().id === 'FAR' && json(tidy) === json(['/trylinerugby/']) && L.pending().id === 'FAR' && !L.card(), 'a first launch\'s link: read once, the hash taken off the address, kept for the setup, nothing asked');
   F.open(); ok(F.run().link.id === 'FAR' && L.pending() === null, 'the setup takes it');
-  F.answer('adult'); F.answer('male'); F.answer('normal');
+  F.answer('adult'); F.answer('normal');
   ok(D.pickMode() === 'setup' && !FL().open && P.view(0).team.id === 'FAR' && $('t-go').textContent === 'Pick Farnham' && F.run().club === null, 'its Club opens on Farnham\'s card, Pick Farnham, nothing picked until pressed');
   $('t-go').click(); ok(F.run().club.id === 'FAR' && F.STEPS[F.run().step].id === 'look', 'Pick Farnham: picked, on to Your Look');
   F.end(false); ok(st.myClub === 'FAR' && st.myNat === 'ENG' && H.myClub().id === 'FAR', 'the setup ended: Farnham My Team\'s, England its country');
   fresh();
-  location.hash = '#club=farnham'; F.setFirst(true); L.boot(); F.open(); F.answer('adult'); F.answer('male'); F.answer('normal'); F.skip(); F.end(false);
+  location.hash = '#club=farnham'; F.setFirst(true); L.boot(); F.open(); F.answer('adult'); F.answer('normal'); F.skip(); F.end(false);
   ok(H.myClub() === null, 'the link\'s club skipped on the Club step: no club');
   fresh();
   // a first launch, the setup ended, then a link in the same tab (hashchange): asked, not parked for a setup that never opens again
   F.setFirst(true); F.open(); ok(F.first() === false, 'the setup opened: the first launch is spent');
-  F.answer('adult'); F.answer('male'); F.answer('normal'); F.skip(); F.end(false); D.goHome();
+  F.answer('adult'); F.answer('normal'); F.skip(); F.end(false); D.goHome();
   location.hash = '#club=bath'; tidy.length = 0; fire('hashchange');
   ok(L.card() && $('ln-q').textContent === 'Make Bath My Team?' && L.pending() === null && tidy.length === 1, 'a link after a first launch\'s setup, same tab: Make Bath My Team? (not swallowed)'); L.close(false);
   fresh();
@@ -318,21 +317,22 @@ async function browserChecks() {
       const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
       await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
       const kind = `${w}x${h}`;
-      // the Difficulty step: four quarters, the suggestion marked, Hard's lock on the free tier
+      // the Difficulty step: five equal cards since #38 (Minis, Juniors, Adults, Professional, International: kids to international, one to
+      // five balls), the suggestion marked, Hard's and International's lock on the free tier (profileStep's storeMark)
       const lvl = await page.evaluate(MEASURE => {
         const T = window.__tryline, $ = id => document.getElementById(id), out = {};
-        T.store.setTier('free'); T.profile.open(); T.profile.answer('junior'); T.profile.answer('male');
+        T.store.setTier('free'); T.profile.open(); T.profile.answer('junior');
         const cards = [...$('su-opts').querySelectorAll('[data-v]')], r = cards.map(c => c.getBoundingClientRect());
         out.cards = cards.map(c => c.dataset.v).join(); out.marked = (cards.find(c => c.getAttribute('aria-pressed') === 'true') || {}).dataset?.v;
         out.even = r.every(q => Math.abs(q.width - r[0].width) < 1 && Math.abs(q.top - r[0].top) < 1) && r[0].width > 0;
-        out.lock = cards[3].classList.contains('locked') && !cards.slice(0, 3).some(c => c.classList.contains('locked'));
+        out.lock = cards.length === 5 && cards.slice(3).every(c => c.classList.contains('locked')) && !cards.slice(0, 3).some(c => c.classList.contains('locked'));
         out.balls = cards.map(c => c.querySelectorAll('svg > g').length).join();
         out.m = (new Function('return (' + MEASURE + ')()'))();
         T.store.setTier(null);
         return out;
       }, MEASURE.toString());
-      ok(lvl.cards === 'kids,easy,normal,hard' && lvl.marked === 'easy' && lvl.even && lvl.balls === '1,2,3,4', `${kind}: Difficulty: Kids | Easy | Normal | Hard in equal quarters, one to four balls, a Junior's Easy marked (${lvl.cards}; ${lvl.marked}; ${lvl.balls})`);
-      ok(lvl.lock, `${kind}: Hard carries the lock on the free tier, the rest none`);
+      ok(lvl.cards === 'kids,easy,normal,hard,international' && lvl.marked === 'easy' && lvl.even && lvl.balls === '1,2,3,4,5', `${kind}: Difficulty: Minis | Juniors | Adults | Professional | International in equal fifths, one to five balls, a Junior's Easy marked (${lvl.cards}; ${lvl.marked}; ${lvl.balls}; even ${lvl.even})`);
+      ok(lvl.lock, `${kind}: Professional and International carry the lock on the free tier, the rest none`);
       ok(!lvl.m.scroll && !lvl.m.wide && !lvl.m.small.length && !lvl.m.off.length && !lvl.m.cut.length, `${kind}: Difficulty fits: no scroll, every target 44px, nothing off the screen or cut (${JSON.stringify(lvl.m)})`);
       // the Club step at the top, held in the step
       const club = await page.evaluate(MEASURE => {
@@ -387,16 +387,23 @@ async function browserChecks() {
         return out;
       }, MEASURE.toString());
       ok(mine.open && mine.heads === 'Area,Country,League,Clubs' && mine.q === 'Search Clubs' && mine.areas.slice(0, 2).every(l => / Clubs$/.test(l)) && !mine.m.small.length && !mine.m.off.length && !mine.m.wide && !mine.m.cut.length, `${kind}: the home's Pick Your Club: the Filter at its top, Search Clubs, its Area counts clubs, nothing cut (${mine.heads}; ${mine.areas.join(' | ')}; ${JSON.stringify(mine.m)})`);
-      // the keyboard and a controller reach it as the Filter always has: Enter on Quick Match puts the focus in Search; A puts the ring in it
+      // the keyboard and a controller reach it as the Filter always has. Build 11: Quick Match shows the two sides first, the Filter shut
+      // (openTeams leaves it to 'quick'; the plain part's 'Quick Match shows the two sides first'), and Your Team's Change opens it at its
+      // top: Enter on Change puts the focus in Search; A on Change puts the ring in its rows
+      const filterNow = () => { const f = document.getElementById('m-filter'), s = [...document.querySelectorAll('.screen')].find(x => !x.hidden); return [s.id, !f.hidden && f.classList.contains('fl-top')]; };
       await page.evaluate(() => { const T = window.__tryline; T.debug.goHome(); T.home.open('match'); document.getElementById('b-quick').focus(); });
       await page.keyboard.press('Enter'); await page.waitForTimeout(150);
-      const kb = await page.evaluate(() => { const a = document.activeElement; const r = [!document.getElementById('m-filter').hidden, a && a.id]; window.__tryline.picker.filterClose(); return r; });
-      const pad = await page.evaluate(() => {
-        const T = window.__tryline, $ = id => document.getElementById(id); T.debug.goHome(); T.debug.setDev('pad'); T.home.open('match'); T.home.ring($('b-quick')); $('b-quick').click();
-        const ring = document.querySelector('.padfocus'), r = [!$('m-filter').hidden, !!ring && $('m-filter').contains(ring)];
+      const kbSides = await page.evaluate(filterNow);
+      await page.evaluate(() => document.querySelector('#t-side0 .pk-group[data-act="sheet"]').focus());
+      await page.keyboard.press('Enter'); await page.waitForTimeout(150);
+      const kb = await page.evaluate(filterNow), kbAt = await page.evaluate(() => { const a = document.activeElement; window.__tryline.picker.filterClose(); return a && a.id; });
+      const pad = await page.evaluate(filterNow => {
+        const T = window.__tryline, $ = id => document.getElementById(id), now = new Function('return (' + filterNow + ')()'); T.debug.goHome(); T.debug.setDev('pad'); T.home.open('match'); T.home.ring($('b-quick')); T.navPress(0);
+        const sides = now(); T.home.ring(document.querySelector('#t-side0 .pk-group[data-act="sheet"]')); T.navPress(0);
+        const ring = document.querySelector('.padfocus'), r = [sides, now(), !!ring && $('m-filter').contains(ring) && ring.classList.contains('fl-r')];
         T.home.ring(null); T.debug.setDev('touch'); T.picker.filterClose(); T.debug.goHome(); return r;
-      });
-      ok(kb[0] && kb[1] === 'fl-q' && pad[0] && pad[1], `${kind}: Quick Match's Filter at the top from the keyboard (Enter: the focus in Search) and from a controller (A: the ring on its rows) (${json([kb, pad])})`);
+      }, filterNow.toString());
+      ok(json(kbSides) === json(['s-teams', false]) && json(kb) === json(['s-teams', true]) && kbAt === 'fl-q' && json(pad[0]) === json(['s-teams', false]) && json(pad[1]) === json(['s-teams', true]) && pad[2], `${kind}: Quick Match shows the two sides, and Your Team's Change opens the Filter at the top from the keyboard (Enter: the focus in Search) and from a controller (A: the ring on its rows) (${json([kbSides, kb, kbAt, pad])})`);
       // Game's note fitted after a redraw with no homeFit of its own (the store's prices, Add Your Team shut, My Profile): never cut
       const note = await page.evaluate(() => {
         const T = window.__tryline, X = T.teams, $ = id => document.getElementById(id), n = $('game-note');
@@ -408,16 +415,17 @@ async function browserChecks() {
         const home = at(); T.store.refresh(); const after = at(); X.setChamp(null); T.debug.goHome();
         return { them, home, after };
       });
-      // Game's step with a championship saved: Continue Championship across its top, the focus on it, a controller's moves in and out of it
+      // Play's step with a championship saved: Continue Championship across its top, the focus on it, a controller's moves in and out of it.
+      // Since #45 the row under it is Quick Match | Competitions | Skills Duel in thirds, and Up from any of the three is on it (ui-menus.js)
       const gstep = await page.evaluate(() => {
         const T = window.__tryline, X = T.teams, $ = id => document.getElementById(id), r = el => el.getBoundingClientRect();
         X.newChamp(X.CLUBS[0], X.CLUBS.slice(1, 6)); T.debug.goHome(); $('b-match').click();
-        const g = $('b-gcont'), q = $('b-quick'), c = $('b-comps'), out = { focus:document.activeElement && document.activeElement.id, shown:!g.hidden && r(g).height >= 47.5, across:Math.abs(r(g).left - r(q).left) < 1 && Math.abs(r(g).right - r(c).right) < 1 && r(g).bottom <= r(q).top, halves:Math.abs(r(q).width - r(c).width) < 1 };
+        const g = $('b-gcont'), q = $('b-quick'), c = $('b-comps'), d = $('b-duel'), out = { focus:document.activeElement && document.activeElement.id, shown:!g.hidden && r(g).height >= 47.5, across:Math.abs(r(g).left - r(q).left) < 1 && Math.abs(r(g).right - r(d).right) < 1 && r(g).bottom <= r(q).top, thirds:[c, d].every(b => Math.abs(r(b).width - r(q).width) < 1 && Math.abs(r(b).top - r(q).top) < 1) && r(q).right <= r(c).left && r(c).right <= r(d).left };
         T.debug.setDev('pad'); const mv = (from, dx, dy) => { T.home.ring($(from)); const to = T.navMove(0, dx, dy); return to && to.id; };
-        out.moves = [mv('hs-back', 0, 1), mv('b-gcont', 0, 1), mv('b-quick', 0, -1), mv('b-comps', 0, -1), mv('b-gcont', 0, -1)];
+        out.moves = [mv('hs-back', 0, 1), mv('b-gcont', 0, 1), mv('b-quick', 0, -1), mv('b-comps', 0, -1), mv('b-duel', 0, -1), mv('b-gcont', 0, -1)];
         T.home.ring(null); T.debug.setDev('touch'); X.setChamp(null); T.debug.goHome(); return out;
       });
-      ok(gstep.focus === 'b-gcont' && gstep.shown && gstep.across && gstep.halves && json(gstep.moves) === json(['b-gcont', 'b-quick', 'b-gcont', 'b-gcont', 'hs-back']), `${kind}: Game's step with a championship saved: Continue Championship across the top, 48px, the focus on it, Quick Match | Competitions in halves under it; Down from Back on it, Down from it on Quick Match, Up from either half on it, Up from it on Back (${json(gstep)})`);
+      ok(gstep.focus === 'b-gcont' && gstep.shown && gstep.across && gstep.thirds && json(gstep.moves) === json(['b-gcont', 'b-quick', 'b-gcont', 'b-gcont', 'b-gcont', 'hs-back']), `${kind}: Play's step with a championship saved: Continue Championship across the top, 48px, the focus on it, Quick Match | Competitions | Skills Duel in thirds under it; Down from Back on it, Down from it on Quick Match, Up from any of the three on it, Up from it on Back (${json(gstep)})`);
       ok(!note.home.over && !note.after.over && note.after.t === note.home.t && note.after.t.endsWith('v ' + note.them), `${kind}: Game's Continue note fitted on the home and again after the store redraws it (the opponent never cut) (${json(note)})`);
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();

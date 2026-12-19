@@ -33,25 +33,25 @@ const CAREER_LIFE = {
   morale:{ shade:0.05, drift:0.2, win:8, draw:2, loss:-6, deed:1, deedCap:3 },
   spirit:{ fade:-4, high:10, passes:6, tryPts:2, cap:6, support:0.7, preference:3, lat:3.5, back:1.2, hands:0.3 },   // high: 1 more off for every this many above 50; passes: passes involving him for each point; support: how much closer (or further) he runs; lat / back: never tighter than this to the ball
 };
-const CAREER_LIFE_KEYS = [['energy', 'Energy'], ['morale', 'Morale'], ['spirit', 'Team Spirit']];
+const CAREER_LIFE_KEYS = [['energy', K_('Energy')], ['morale', K_('Morale')], ['spirit', K_('Team Spirit')]];
 const CAREER_LIFE_COL = { energy:'#c4e65a', morale:'#ff7eb6', spirit:'#3ad6c0' };   // a colour per bar, on its chips too, never one a skill uses
 /* The dilemmas. from: the first year of a career it can come up in (1, 2 or 3, and every year after). Every option's fx is skill points (Pace to
    Stamina) and bar points; each option has something good in it. The question is the card's heading, the names its buttons.
    Two options of two chips each, and a name that fits one line of its button at 667x375 (tools/career-life.mjs measures them):
    a third of either, or a name on two lines, and the hub scrolls there. A name a device renders wider steps down (careerFit). */
 const CAREER_DILEMMAS = [
-  { id:'pizza', from:1, q:'Training or Pizza Night?', opts:[{ name:'Extra Training', fx:{ handling:2, energy:-15 } }, { name:'Team Pizza Night', fx:{ spirit:12, morale:6 } }] },
-  { id:'captain', from:1, q:'Kick With the Captain?', opts:[{ name:'Kicking Practice', fx:{ kicking:2, energy:-10 } }, { name:'Rest', fx:{ energy:20 } }] },
-  { id:'videos', from:1, q:'Videos or Video Games?', opts:[{ name:'Match Videos', fx:{ handling:2, energy:-5 } }, { name:'Video Games', fx:{ morale:8, energy:10 } }] },
-  { id:'film', from:1, q:'Early Night or Film Night?', opts:[{ name:'Early Night', fx:{ energy:20 } }, { name:'Team Film Night', fx:{ spirit:12, morale:6 } }] },
-  { id:'beach', from:1, q:'Beach Day or Tackling?', opts:[{ name:'Team Beach Day', fx:{ spirit:10, morale:6 } }, { name:'Tackle Drills', fx:{ power:2, energy:-15 } }] },
-  { id:'park', from:1, q:'Lie In or Touch Rugby?', opts:[{ name:'Lie In', fx:{ energy:20 } }, { name:'Touch Rugby', fx:{ spirit:10, pace:1 } }] },
-  { id:'party', from:1, q:'Party or Practice?', opts:[{ name:'Birthday Party', fx:{ spirit:12, morale:6 } }, { name:'Goal Kicking', fx:{ kicking:2, energy:-10 } }] },
-  { id:'gym', from:2, q:'Rest or Gym?', opts:[{ name:'Rest Day', fx:{ energy:20 } }, { name:'Gym Session', fx:{ power:2, energy:-15 } }] },
-  { id:'minis', from:2, q:'Help Coach the Minis?', opts:[{ name:'Help Coach', fx:{ spirit:8, morale:8 } }, { name:'Rest', fx:{ energy:20 } }] },
-  { id:'physio', from:3, q:'Physio or Bike Ride?', opts:[{ name:'Physio Session', fx:{ energy:20 } }, { name:'Bike Ride', fx:{ stamina:2, energy:-10 } }] },
-  { id:'school', from:3, q:'Autographs or Sprints?', opts:[{ name:'Sign Autographs', fx:{ morale:10, spirit:4 } }, { name:'Extra Sprints', fx:{ pace:2, energy:-15 } }] },
-  { id:'swim', from:3, q:'Swim or Long Run?', opts:[{ name:'Team Swim', fx:{ spirit:8, energy:10 } }, { name:'Long Run', fx:{ stamina:2, energy:-15 } }] },
+  { id:'pizza', from:1, q:K_('Training or Pizza Night?'), opts:[{ name:K_('Extra Training'), fx:{ handling:2, energy:-15 } }, { name:K_('Team Pizza Night'), fx:{ spirit:12, morale:6 } }] },
+  { id:'captain', from:1, q:K_('Kick With the Captain?'), opts:[{ name:K_('Kicking Practice'), fx:{ kicking:2, energy:-10 } }, { name:K_('Rest'), fx:{ energy:20 } }] },
+  { id:'videos', from:1, q:K_('Videos or Video Games?'), opts:[{ name:K_('Match Videos'), fx:{ handling:2, energy:-5 } }, { name:K_('Video Games'), fx:{ morale:8, energy:10 } }] },
+  { id:'film', from:1, q:K_('Early Night or Film Night?'), opts:[{ name:K_('Early Night'), fx:{ energy:20 } }, { name:K_('Team Film Night'), fx:{ spirit:12, morale:6 } }] },
+  { id:'beach', from:1, q:K_('Beach Day or Tackling?'), opts:[{ name:K_('Team Beach Day'), fx:{ spirit:10, morale:6 } }, { name:K_('Tackle Drills'), fx:{ power:2, energy:-15 } }] },
+  { id:'park', from:1, q:K_('Lie In or Touch Rugby?'), opts:[{ name:K_('Lie In'), fx:{ energy:20 } }, { name:K_('Touch Rugby'), fx:{ spirit:10, pace:1 } }] },
+  { id:'party', from:1, q:K_('Party or Practice?'), opts:[{ name:K_('Birthday Party'), fx:{ spirit:12, morale:6 } }, { name:K_('Goal Kicking'), fx:{ kicking:2, energy:-10 } }] },
+  { id:'gym', from:2, q:K_('Rest or Gym?'), opts:[{ name:K_('Rest Day'), fx:{ energy:20 } }, { name:K_('Gym Session'), fx:{ power:2, energy:-15 } }] },
+  { id:'minis', from:2, q:K_('Help Coach the Minis?'), opts:[{ name:K_('Help Coach'), fx:{ spirit:8, morale:8 } }, { name:K_('Rest'), fx:{ energy:20 } }] },
+  { id:'physio', from:3, q:K_('Physio or Bike Ride?'), opts:[{ name:K_('Physio Session'), fx:{ energy:20 } }, { name:K_('Bike Ride'), fx:{ stamina:2, energy:-10 } }] },
+  { id:'school', from:3, q:K_('Autographs or Sprints?'), opts:[{ name:K_('Sign Autographs'), fx:{ morale:10, spirit:4 } }, { name:K_('Extra Sprints'), fx:{ pace:2, energy:-15 } }] },
+  { id:'swim', from:3, q:K_('Swim or Long Run?'), opts:[{ name:K_('Team Swim'), fx:{ spirit:8, energy:10 } }, { name:K_('Long Run'), fx:{ stamina:2, energy:-15 } }] },
 ];
 /* Which of a season's rounds have a dilemma: three of five, the first always, so no two rounds running go without one,
    across a season's end too. */
@@ -188,18 +188,18 @@ function careerLifeSupport(T) {
 function careerLifeChip(k, v) {                      // "Energy −15", "Pace +2": a coloured chip, the sign always shown
   const name = (CAREER_LIFE_KEYS.find(([q]) => q === k) || careerSkills().find(([q]) => q === k) || [k, k])[1];
   const col = CAREER_LIFE_COL[k] || CAREER_COL[k] || 'var(--chalk)';
-  return `<span class="cr-chip" style="--k:${col}">${name} ${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`;
+  return `<span class="cr-chip" style="--k:${col}">${T_(name)} ${v > 0 ? '+' : '−'}${Math.abs(v)}</span>`;
 }
 function careerLifeBarsHtml(cr) {                    // under the skill bars: Energy, Morale and Team Spirit, each a thin bar, its label and what last moved it
   const l = cr.life || careerLifeNew(), g = (careerLast && careerLast.life) || {};
   return `<div class="cr-life">${CAREER_LIFE_KEYS.map(([k, label]) => {
     const v = l[k], dv = g[k];
-    return `<div class="cr-lf" style="--k:${CAREER_LIFE_COL[k]}"><span class="lbl" data-fit>${label}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b><em${dv < 0 ? ' class="dn"' : ''}>${dv ? (dv > 0 ? '+' : '−') + Math.abs(dv) : ''}</em></div>`;
+    return `<div class="cr-lf" style="--k:${CAREER_LIFE_COL[k]}"><span class="lbl" data-fit>${T_(label)}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b><em${dv < 0 ? ' class="dn"' : ''}>${dv ? (dv > 0 ? '+' : '−') + Math.abs(dv) : ''}</em></div>`;
   }).join('')}</div>`;
 }
-function careerDilemmaHtml(d) {
-  return `<h3 class="cr-q" data-fit>${esc(d.q)}</h3>${d.context?'<p class="seven-context">'+esc(d.context)+'</p>':''}<div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
-    `<button class="btn cr-opt" data-o="${i}"><span class="nm" data-fit>${esc(o.name)}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>`;
+function careerDilemmaHtml(d) {                      // a career path's context, and a choice's shown name, come already in the language (src/career-path.js)
+  return `<h3 class="cr-q" data-fit>${esc(T_(d.q))}</h3>${d.context?'<p class="seven-context">'+esc(d.context)+'</p>':''}<div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
+    `<button class="btn cr-opt" data-o="${i}"><span class="nm" data-fit>${esc(o.shown || T_(o.name))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>`;
 }
 /* renderCareer's last step: the bars on the card, and this round's dilemma in place of the fixture and Play Match until it is answered. */
 function careerLifeRender(cr) {
