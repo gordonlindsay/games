@@ -383,7 +383,7 @@ pending('10. a women\'s championship through the toggle (main\'s category)', asy
   const look = { g:1, skin:4, hair:2, style:6, b:1.12 }, X0 = T.debug.settings();
   const male = C.create({ pos:'B', num:5, club:X.CLUBS[0] });
   ok(json(male.look) === json(S.CAREER_LOOK) && male.look.g === 0, 'a default look, male');
-  ok(json(S.careerLook({ g:7, skin:99, hair:-1, style:50, b:9, x:1 })) === json({ g:0, skin:5, hair:0, style:11, b:1.12 }), `a look is cleaned, its build one of the art's three (${json(S.careerLook({ g:7, skin:99, hair:-1, style:50, b:9, x:1 }))})`);
+  ok(json(S.careerLook({ g:7, skin:99, hair:-1, style:50, b:9, x:1 })) === json({ g:0, skin:5, hair:0, style:20, b:1.12 }), `a look is cleaned, its build one of the art's three, its style one of the twenty-one (2026-12-19) (${json(S.careerLook({ g:7, skin:99, hair:-1, style:50, b:9, x:1 }))})`);
   ok(S.careerLook({ g:0 }, 'women').g === 1 && S.careerLook({ g:1 }, 'men').g === 0 && S.careerLook(look).g === 0, 'the body is the career\'s Men | Women, whatever the look says: one control');
   const female = C.create({ pos:'F', num:2, club:X.CLUBS[2], cat:'women', look });
   ok(json(female.look) === json(look), 'the look goes on the career');
@@ -422,12 +422,13 @@ pending('10. a women\'s championship through the toggle (main\'s category)', asy
   S.careerLookOpen(); S.careerLookSet('skin', 5); S.careerLookSet('hair', 4); S.careerLookSet('style', 7); S.careerLookSet('b', 0.92);
   ok(S.careerNewGo() && json(C.get().look) === json({ g:1, skin:5, hair:4, style:7, b:0.92 }) && C.get().cat === 'women', 'Start Career takes it');
   C.set(null);
-  for (const [id, labels] of [['cn-cat', 'Men,Women'], ['ck-build', 'Small,Medium,Big'], ['ck-style', 'Short,Shaved,Big Hair,Scrum Cap,Headband,Bun,Ponytail,Plait,Long Plait,Bunches,High Ponytail,Long Bob']]) {
-    const row = body.match(new RegExp(`id="${id}">(.*?)</div>`))[1];
+  for (const [id, labels] of [['cn-cat', 'Men,Women'], ['ck-build', 'Small,Medium,Big'], ['ck-tabs', 'Hair Style,Hair Colour,Skin']]) {
+    const row = body.match(new RegExp(`id="${id}"[^>]*>(.*?)</div>`))[1];
     ok([...row.matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map(m => m[1]).join() === labels, `${id} reads ${labels}`);
   }
+  ok(S.CAREER_STYLE_NAMES.join() === 'Short,Shaved,Big Hair,Scrum Cap,Headband,Bun,Ponytail,Plait,Long Plait,Bunches,High Ponytail,Long Bob,Curly Top,Afro,Cornrows,Dreadlocks,Mohawk,Braids,Long Straight,Long Curly,Bald', 'Hair Style names the twenty-one in look.style\'s order, the art\'s twelve where they were');
   ok(!/id="cn-g"/.test(body) && !/>Male</.test(body) && !/>Female</.test(body), 'one control: no Male | Female row of its own');
-  ok(['Your Player', 'Team', 'Build', 'Skin', 'Hair Colour', 'Hair Style'].every(l => body.includes(`<span class="lbl">${l}</span>`)), 'the pickers\' labels');
+  ok(['Your Player', 'Team', 'Build'].every(l => body.includes(`<span class="lbl">${l}</span>`)) && /role="tablist" aria-label="Your Look"/.test(body) && ['style', 'hair', 'skin'].every(t => new RegExp(`role="tab" id="ck-tab-${t}"[^>]*aria-controls="ck-${t}"`).test(body) && new RegExp(`id="ck-${t}" role="tabpanel" aria-labelledby="ck-tab-${t}"`).test(body)), 'the pickers\' labels: Build\'s, and Hair Style | Hair Colour | Skin as tabs, each over its own grid');
   ok(S.CAREER_BUILDS.every(b => B.cleanLook({ b }).b === b), 'each build is one the art draws');
 }
 
@@ -593,6 +594,79 @@ pending('13. an import\'s side from its label (the teams builder)', async () => 
   const LOOK0 = { g:0, skin:2, hair:1, style:0, b:1 };   // PR #14's CAREER_LOOK, the look builder's default
   for (let style = 8; style < 12; style++) { blits = 0; ok(S.artPreview(cv, X.CLUBS[0], { ...LOOK0, g:1, style }) === true && blits === 2, `the picture draws style ${style} (${blits})`); }
   B.artOff();
+}
+
+// 14c. more hair colours and styles on Your Look (2026-12-19, the owner: "Have more hair colour and styles with improved graphics when selecting even if
+//      not fully realised within the actual game"): appended, so every saved look keeps its own; the squads deal what they did; the match art draws the
+//      picker's nine as their nearest, from one table; every option a drawn portrait or a lock of hair, named for a screen reader
+{
+  const man = JSON.parse(fs.readFileSync(new URL('../assets/players/players.json', import.meta.url), 'utf8'));
+  ok(json(B.LOOK_HAIR.slice(0, 6)) === json(['#17120e', '#2a1d16', '#4c2f1b', '#7d4f25', '#c29a55', '#a33f1f']) && B.LOOK_HAIR.length === 12 && new Set(B.LOOK_HAIR).size === 12, `twelve hair colours, the old six where they were (${B.LOOK_HAIR.length})`);
+  ok(B.LOOK_STYLES === man.styles.length && B.LOOK_STYLES_ALL === 21 && S.CAREER_STYLE_NAMES.length === B.LOOK_STYLES_ALL && S.CAREER_HAIR_NAMES.length === B.LOOK_HAIR.length, 'twenty-one styles, the art\'s twelve first, and a name for every style and colour');
+  ok(B.LOOK_ART_STYLE.map(([i]) => i).join() === '12,13,14,15,16,17,18,19,20' && B.LOOK_ART_STYLE.every(([, a]) => Number.isInteger(a) && a >= 0 && a < B.LOOK_STYLES), 'each of the picker\'s nine has one of the art\'s twelve to stand for it, in one table (LOOK_ART_STYLE)');
+  ok([...Array(B.LOOK_STYLES).keys()].every(st => B.lookArtStyle(st) === st) && json([12, 13, 14, 15, 16, 17, 18, 19, 20].map(B.lookArtStyle)) === json([0, 2, 0, 11, 1, 8, 11, 11, 1]), 'the art\'s twelve draw as themselves; curly top and cornrows as short, an afro as big hair, dreadlocks and long hair as the long bob, braids as the long plait, a mohawk and bald as shaved');
+  const perm = (a, n) => a.length === n && json([...a].sort((x, y) => x - y)) === json([...Array(n).keys()]);
+  ok(perm(S.CAREER_STYLE_ORDER, B.LOOK_STYLES_ALL) && perm(S.CAREER_HAIR_ORDER, B.LOOK_HAIR.length), 'the grids show every style and every colour, once each');
+  // kept: in a look, a squad entry, a career save; clamped past the end
+  ok(json(B.cleanLook({ style:20, hair:11 })) === json({ hair:11, style:20 }) && json(B.cleanLook({ style:21, hair:12, skin:6 })) === json({ skin:5, hair:11, style:20 }), 'a look keeps the new styles and colours, and is clamped past them');
+  const nat = { ...X.CLUBS[3] }, lookWith = (look, n = 3) => B.lookOf(squad({ ...nat, squad:[{ n, look }] })[n - 1]);
+  for (const g of [0, 1]) for (const [style, hair] of [[12, 6], [13, 7], [17, 11], [20, 10]]) { const L = lookWith({ g, skin:3, hair, style, b:1 }); ok(L.style === style && L.hair === hair && L.g === g, `a saved look with style ${style} and colour ${hair}, ${g ? 'female' : 'male'}, keeps both`); }
+  { const cr = C.clean(JSON.parse(json(C.create({ pos:'B', num:4, club:X.CLUBS[0], cat:'women', look:{ g:1, skin:2, hair:9, style:19, b:1 } }))));
+    ok(cr && cr.look.style === 19 && cr.look.hair === 9, 'a career save keeps a new style and colour through a reload'); }
+  { let dealt = true, seen = 0;
+    for (const t of [...X.CLUBS.slice(0, 8), ...X.NATIONS.slice(0, 6)]) for (const p of squad(t, t === X.CLUBS[1] ? X.CLUBS[2] : X.CLUBS[1])) { const L = B.lookOf(p); seen++; if (!(L.hair < 6 && L.style < B.LOOK_STYLES)) dealt = false; }
+    ok(dealt && seen > 90, `the squads deal only the old six colours and the art's styles, as before (${seen} men)`); }
+  // the match art: the picker's nine drawn as their nearest
+  B.artInstall(man, man.pages.map(() => ({ w:1, h:1, data:new Uint8ClampedArray(4) })));
+  { let same = true;
+    for (let skin = 0; skin < 6; skin++) for (let hair = 0; hair < 12; hair++) for (const [, shirt] of X.KIT_COLOURS) for (const [st, art] of B.LOOK_ART_STYLE) if (B.artHairOf({ style:st, hair }, { shirt }, B.LOOK_SKIN[skin]) !== B.artHairOf({ style:art, hair }, { shirt }, B.LOOK_SKIN[skin])) same = false;
+    ok(same, 'the art colours each of the nine as the style it stands for, on any kit and skin'); }
+  { let minSkin = 1e9, minShirt = 1e9;
+    for (let skin = 0; skin < 6; skin++) for (let hair = 6; hair < 12; hair++) for (const [, shirt] of X.KIT_COLOURS) { const h = B.artHairOf({ style:11, hair }, { shirt }, B.LOOK_SKIN[skin]); minSkin = Math.min(minSkin, X.colorDist(h, B.LOOK_SKIN[skin])); minShirt = Math.min(minShirt, X.colorDist(h, shirt)); }
+    ok(minSkin >= 38 && minShirt >= 54, `a long style in a new colour (platinum, white, dyed blue...) clears the face and the shirt on every kit colour (${minSkin.toFixed(0)}, ${minShirt.toFixed(0)})`); }
+  { const A = B.ART, cv = { width:126, height:158, getContext:() => ({ clearRect() {}, save() {}, restore() {}, translate() {}, scale() {}, drawImage() {} }) };
+    let blits = 0; A.img = { data:new Uint8ClampedArray(256*256*4) }; A.scratch = { width:256, height:256 }; A.sg = { putImageData() { blits++; } };
+    for (let style = 12; style < 21; style++) { blits = 0; ok(S.artPreview(cv, X.CLUBS[0], { g:1, skin:2, hair:8, style, b:1 }) === true && blits === 2, `the picture draws style ${style} with hair (${blits})`); } }
+  B.artOff();
+  // the code-drawn man, while the art is not in: the nine as their nearest too
+  { const drawn = look => { const calls = []; const rec = new Proxy({}, { get:(o, k) => k === 'createRadialGradient' || k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : k === 'globalAlpha' ? 1 : (...a) => { calls.push(k + a.map(v => typeof v === 'number' ? v.toFixed(2) : '').join()); }, set:(o, k, v) => { calls.push(k + '=' + v); return true; } });
+      S.artPreview({ width:126, height:158, getContext:() => rec }, X.CLUBS[0], { g:0, skin:2, hair:3, b:1, ...look }); return calls.join(); };
+    ok(drawn({ style:2 }) !== drawn({ style:0 }) && B.LOOK_ART_STYLE.every(([st, art]) => drawn({ style:st }) === drawn({ style:art })), 'the code-drawn man draws each of the nine exactly as the style it stands for'); }
+  // the portraits: every style its own drawing, in the look's colours, drawing nothing random
+  { const rec = () => { const r = { calls:[], fills:new Set(), depth:0 }; r.g = new Proxy({}, { get:(o, k) => k === 'createRadialGradient' || k === 'createLinearGradient' ? () => ({ addColorStop() {} }) : k === 'globalAlpha' ? 1 : (...a) => { r.calls.push(k + a.map(v => typeof v === 'number' ? v.toFixed(1) : '').join()); if (k === 'save') r.depth++; if (k === 'restore') r.depth--; },
+      set:(o, k, v) => { if (k === 'fillStyle') r.fills.add(String(v).toLowerCase()); r.calls.push(k + '=' + v); return true; } }); return r; };
+    const kit = { shirt:'#1f4fa0', trim:'#f2c230' }, before = rndCalls(), seen = new Map(); let fine = true, colours = true;
+    for (let style = 0; style < B.LOOK_STYLES_ALL; style++) for (const hair of [0, 7, 11]) {
+      const r = rec(), look = { g:style % 2, skin:4, hair, style, b:1 };
+      if (B.lookPortrait(r.g, 144, look, kit) !== true || r.depth !== 0) fine = false;
+      if (![B.LOOK_SKIN[4], kit.shirt].every(c => r.fills.has(c)) || (style !== 3 && style !== 20 && !r.fills.has(B.LOOK_HAIR[hair]))) colours = false;
+      if (hair === 0) seen.set(r.calls.join(';'), style);
+    }
+    ok(fine && colours, 'each of the twenty-one draws a head and shoulders in the look\'s skin, the hair\'s colour (not under a scrum cap, nor bald) and the shirt, its canvas left as it found it');
+    ok(seen.size === B.LOOK_STYLES_ALL, `every style is its own drawing (${seen.size} different)`);
+    ok(rndCalls() === before, 'the portraits draw no random number'); }
+  // Your Look: the grids named and pressed by the look, the tabs one grid at a time, the picture's words
+  { const fake = (id, values) => { $(id).children = values.map(v => { const b = { dataset:{ i:String(v) }, attrs:{}, title:'', setAttribute(k, x) { this.attrs[k] = String(x); } }; b.querySelector = () => ({ width:144, getContext:() => new Proxy({}, { get:() => () => {}, set:() => true }) }); return b; }); };
+    fake('ck-style', S.CAREER_STYLE_ORDER); fake('ck-hair', S.CAREER_HAIR_ORDER); fake('ck-skin', [0, 1, 2, 3, 4, 5]);
+    D.settings().myClub = 'FAR'; S.careerNewOpen(); S.careerLookOpen(); S.careerLookSet('style', 13); S.careerLookSet('hair', 6); S.careerLookSet('skin', 1);
+    const btn = (id, v) => $(id).children.find(b => b.dataset.i === String(v)), on = id => $(id).children.filter(b => b.attrs['aria-pressed'] === 'true').map(b => b.dataset.i).join();
+    ok(on('ck-style') === '13' && on('ck-hair') === '6' && on('ck-skin') === '1', `the picks pressed in their grids (${on('ck-style')}, ${on('ck-hair')}, ${on('ck-skin')})`);
+    ok(btn('ck-style', 13).attrs['aria-label'] === 'Hair Style: Afro' && btn('ck-style', 13).title === 'Afro' && btn('ck-hair', 6).attrs['aria-label'] === 'Hair Colour: Auburn' && btn('ck-hair', 7).attrs['aria-label'] === 'Hair Colour: Strawberry Blonde' && btn('ck-skin', 1).attrs['aria-label'] === 'Skin 2', 'each option read out by its row and its name: Hair Style: Afro, Hair Colour: Auburn, Skin 2');
+    ok($('ck-name').textContent === 'Afro · Auburn', `the picture named under it (${$('ck-name').textContent})`);
+    ok(S.lookTab() === 'style' && !$('ck-style').hidden && $('ck-hair').hidden && $('ck-skin').hidden, 'Your Look opens on Hair Style, one grid shown');
+    $('ck-tab-hair').click(); ok(S.lookTab() === 'hair' && $('ck-style').hidden && !$('ck-hair').hidden && $('ck-skin').hidden, 'Hair Colour: its grid alone');
+    $('ck-tab-skin').click(); ok(S.lookTab() === 'skin' && $('ck-hair').hidden && !$('ck-skin').hidden, 'Skin: its grid alone');
+    S.careerLookOpen(); ok(S.lookTab() === 'style', 'and back to Hair Style when it opens again');
+    T.lang.set('fr'); S.careerLookSet('style', 13);
+    ok(btn('ck-style', 13).attrs['aria-label'] === 'Coiffure : Afro' && btn('ck-hair', 6).attrs['aria-label'] === 'Cheveux : Auburn', `in French too (${btn('ck-style', 13).attrs['aria-label']}, ${btn('ck-hair', 6).attrs['aria-label']})`);
+    T.lang.set('en');
+    for (const id of ['ck-style', 'ck-hair', 'ck-skin']) $(id).children = [];
+    C.set(null); }
+  { // Left and Right along the tabs, a controller's and the arrow keys alike: never down into a portrait nearer a wide tab's side (src/input-devices.js)
+    const list = { querySelectorAll:() => tabs }, tab = id => ({ id, getAttribute:k => (k === 'role' ? 'tab' : null), closest:sel => (sel === '#ck-tabs' ? list : null) }), tabs = ['ck-tab-style', 'ck-tab-hair', 'ck-tab-skin'].map(tab);
+    const step = (i, dx, dy) => { const to = S.navTabStep(tabs[i], dx, dy); return to ? to.id : null; };
+    ok(step(0, 1, 0) === 'ck-tab-hair' && step(1, 1, 0) === 'ck-tab-skin' && step(2, -1, 0) === 'ck-tab-hair' && step(1, -1, 0) === 'ck-tab-style', 'Right and Left step along Hair Style | Hair Colour | Skin');
+    ok(step(0, -1, 0) === null && step(2, 1, 0) === null && step(1, 0, 1) === null && step(1, 0, -1) === null && S.navTabStep({ getAttribute:() => null, closest:() => null }, 1, 0) === null, 'past either end, Up and Down, and anything but these tabs: the nearest that way, as ever'); }
 }
 
 // 15. the wording on screen. Every string in the game's source and the page's text

@@ -156,8 +156,12 @@ $('cn-look-go').addEventListener('click', () => careerLookOpen());
 
 /* ---------- his look (PR #14's player builder) ----------
    Change Look opens Your Look, New Player's second step: his picture on the left, standing three-quarters on in his club's kit (the
-   rendered art, artPreview; his shirt with his number stands in while the art is not in, or if it never comes), and the pickers: Build
-   (Small | Medium | Big, the art's three bodies), Skin and Hair Colour (six swatches each) and Hair Style (all twelve, for either body).
+   rendered art, artPreview; his shirt with his number stands in while the art is not in, or if it never comes), with the style and colour
+   picked named under it, and the pickers: Build (Small | Medium | Big, the art's three bodies) under the picture, and beside it three tabs,
+   Hair Style | Hair Colour | Skin, one grid at a time (2026-12-19, the owner: "Have more hair colour and styles with improved graphics when
+   selecting even if not fully realised within the actual game"). Hair Style is all twenty-one, for either body, each a head and shoulders in
+   the colour, skin and kit picked (lookPortrait, src/looks.js); Hair Colour the twelve as locks of hair with a sheen; Skin the six as faces
+   with the hair picked. Each option is named for a screen reader by its row and its name (Hair Style: Afro), and in a tooltip.
    Male or Female is not here: it is New Player's Team, Men | Women, one control. A pick changes the picture at once, and Back to New
    Player keeps it; Start Career saves it with the career (careerLook validates it).
    The profile (src/profile.js) uses the same screen for its look (lookFor): 'setup', the first launch's last step, with Back and Skip
@@ -176,9 +180,19 @@ function lookHead() {                                // the screen's words and b
   $('s-career-look').classList.toggle('ck-pro', pro); $('s-career-look').classList.toggle('ck-setup', setup);
 }
 const CAREER_SKIN_NAMES = [K_('Skin 1'), K_('Skin 2'), K_('Skin 3'), K_('Skin 4'), K_('Skin 5'), K_('Skin 6')];   // lightest to darkest; a swatch's name, for a screen reader
-const CAREER_HAIR_NAMES = [K_('Black##hair'), K_('Dark Brown##hair'), K_('Brown##hair'), K_('Light Brown##hair'), K_('Blonde##hair'), K_('Red##hair')];   // red hair is another word than a red shirt in French and Italian: the swatch's data-note gives langPage the same key
+const CAREER_HAIR_NAMES = [K_('Black##hair'), K_('Dark Brown##hair'), K_('Brown##hair'), K_('Light Brown##hair'), K_('Blonde##hair'), K_('Red##hair'),   // red hair is another word than a red shirt in French and Italian: ##hair keeps the keys apart
+  K_('Auburn##hair'), K_('Strawberry Blonde##hair'), K_('Platinum##hair'), K_('Grey##hair'), K_('White##hair'), K_('Dyed Blue##hair')];   // LOOK_HAIR's order (src/looks.js)
+const CAREER_STYLE_NAMES = [K_('Short'), K_('Shaved'), K_('Big Hair'), K_('Scrum Cap'), K_('Headband'), K_('Bun'), K_('Ponytail'), K_('Plait'), K_('Long Plait'), K_('Bunches'), K_('High Ponytail'), K_('Long Bob'),
+  K_('Curly Top'), K_('Afro'), K_('Cornrows'), K_('Dreadlocks'), K_('Mohawk'), K_('Braids'), K_('Long Straight'), K_('Long Curly'), K_('Bald')];   // look.style's order: the art's twelve, then the picker's nine (LOOK_ART_STYLE)
+/* The grids' order, which is not the save's: Hair Style in three rows of seven, short and close to the head, then tied up or with volume, then
+   long; Hair Colour dark to light in two rows of six, the dyed blue last; Skin lightest to darkest. Each button holds its look value in data-i. */
+const CAREER_STYLE_ORDER = [0, 1, 20, 12, 14, 16, 3, 2, 13, 4, 5, 6, 10, 9, 7, 8, 17, 15, 11, 18, 19];
+const CAREER_HAIR_ORDER = [0, 1, 2, 6, 3, 5, 7, 4, 8, 9, 10, 11];
+const CAREER_LOOK_TABS = [['style', 'ck-style'], ['hair', 'ck-hair'], ['skin', 'ck-skin']];
+let lookTab = 'style';                               // the grid shown: Hair Style first, each time Your Look opens
 function careerLookOpen(mode) {
   lookFor = mode === 'setup' || mode === 'profile' ? mode : 'career';
+  lookTab = 'style';
   lookHead(); renderCareerLook(); careerShow('s-career-look');
   const art = ART.state === 'idle' ? artLoad() : ART.state === 'loading' ? ART.promise : null;   // the real sprite when it can be had
   if (art && art.then) art.then(() => { if (lookDraft() && !$('s-career-look').hidden) careerLookShow(); });
@@ -189,18 +203,40 @@ function careerLookShow() {                          // the picture: the art whe
   const L = lookDraft(), club = lookClub(), cv = $('ck-pic'), drawn = artPreview(cv, club, L);
   cv.hidden = !drawn; $('ck-shirt').hidden = drawn;
   if (!drawn) $('ck-shirt').innerHTML = careerShirt(club, lookFor === 'career' ? careerDraft.num : PROFILE_NUM, 'big');
+  $('ck-name').textContent = T_(CAREER_STYLE_NAMES[L.style] || CAREER_STYLE_NAMES[0]) + ' · ' + T_(CAREER_HAIR_NAMES[L.hair] || CAREER_HAIR_NAMES[0]);   // what the picture shows, in words
 }
 function renderCareerLook() {                        // the picks change in place, so a controller's ring stays on the button it pressed
   const L = lookDraft(), press = (id, on) => [...$(id).children].forEach((b, i) => b.setAttribute('aria-pressed', String(on(i))));
-  press('ck-build', i => CAREER_BUILDS[i] === L.b); press('ck-skin', i => i === L.skin); press('ck-hair', i => i === L.hair); press('ck-style', i => i === L.style);
+  press('ck-build', i => CAREER_BUILDS[i] === L.b);
   if (lookFor !== 'career') press('ck-body', i => i === (L.g === 1 ? 1 : 0));
+  for (const [tab, id] of CAREER_LOOK_TABS) { const on = tab === lookTab, b = $('ck-tab-' + tab); b.setAttribute('aria-selected', String(on)); $(id).hidden = !on; }
+  renderCareerPicks(L);
   careerLookShow();
 }
-$('ck-skin').innerHTML = LOOK_SKIN.map((h, i) => `<button class="sw" style="--k:${h}" aria-label="${CAREER_SKIN_NAMES[i]}"></button>`).join('');
-$('ck-hair').innerHTML = LOOK_HAIR.map((h, i) => `<button class="sw" style="--k:${h}" data-note="hair" aria-label="${langBare(CAREER_HAIR_NAMES[i])}"></button>`).join('');
-$('ck-body').innerHTML = PROFILE_BODIES.map(n => `<button>${n}</button>`).join('');   // the profile's Body row: built here, as the swatches are
-for (const [id, key, of] of [['ck-build', 'b', i => CAREER_BUILDS[i]], ['ck-skin', 'skin', i => i], ['ck-hair', 'hair', i => i], ['ck-style', 'style', i => i], ['ck-body', 'g', i => i]])
+/* The three grids, drawn for the look as it now is: a style's portrait in the hair colour, skin and kit picked; a skin's face with the hair
+   picked. Each button's name says its row and itself, in the language now set. Nothing here where the page has no canvas (the tools' stand-in). */
+function renderCareerPicks(L) {
+  const club = lookClub(), kit = { shirt:club.kit, trim:club.trim };
+  const each = (id, key, names, row, draw) => [...$(id).children].forEach(b => {
+    const v = Number(b.dataset.i), name = T_(names[v]), label = row ? T_(row, name) : name;
+    b.setAttribute('aria-pressed', String(v === L[key])); b.setAttribute('aria-label', label); b.title = name;
+    const cv = draw && b.querySelector && b.querySelector('canvas'), g = cv && cv.getContext && cv.getContext('2d');
+    if (g) draw(g, cv.width, v);
+  });
+  each('ck-style', 'style', CAREER_STYLE_NAMES, K_('Hair Style: {0}'), (g, w, v) => lookPortrait(g, w, { ...L, style:v }, kit));
+  each('ck-hair', 'hair', CAREER_HAIR_NAMES, K_('Hair Colour: {0}'), null);
+  each('ck-skin', 'skin', CAREER_SKIN_NAMES, null, (g, w, v) => lookPortrait(g, w, { ...L, skin:v }, kit));   // Skin 1 to Skin 6 name their row already
+}
+const careerLock = h => `--k:${h};--hi:${artMix(h, luma(h) < 0.16 ? '#a08468' : '#ffffff', luma(h) < 0.16 ? 0.34 : 0.38)};--lo:${artMix(h, '#0b0806', 0.4)}`;   // a lock of hair: its colour, its sheen and its shade (styles.css, .ck-lock)
+$('ck-style').innerHTML = CAREER_STYLE_ORDER.map(i => `<button class="ck-tile" data-i="${i}"><canvas width="144" height="144" aria-hidden="true"></canvas></button>`).join('');
+$('ck-hair').innerHTML = CAREER_HAIR_ORDER.map(i => `<button class="ck-tile ck-lock" data-i="${i}" style="${careerLock(LOOK_HAIR[i])}"></button>`).join('');
+$('ck-skin').innerHTML = LOOK_SKIN.map((h, i) => `<button class="ck-tile" data-i="${i}" style="--k:${h}"><canvas width="144" height="144" aria-hidden="true"></canvas></button>`).join('');
+$('ck-body').innerHTML = PROFILE_BODIES.map(n => `<button>${n}</button>`).join('');   // the profile's Body row: built here, as the grids are
+for (const [id, key, of] of [['ck-build', 'b', i => CAREER_BUILDS[i]], ['ck-body', 'g', i => i]])
   [...$(id).children].forEach((b, i) => b.addEventListener('click', () => careerLookSet(key, of(i))));
+for (const [id, key] of [['ck-style', 'style'], ['ck-hair', 'hair'], ['ck-skin', 'skin']])
+  [...$(id).children].forEach(b => b.addEventListener('click', () => careerLookSet(key, Number(b.dataset.i))));
+for (const [tab] of CAREER_LOOK_TABS) $('ck-tab-' + tab).addEventListener('click', () => { lookTab = tab; renderCareerLook(); });
 $('ck-back').addEventListener('click', () => {
   if (lookFor === 'profile') { lookFor = 'career'; profileOpen($('pf-look')); return; }   // My Profile's: the picks already kept
   renderCareerNew(); careerShow('s-career-new');
