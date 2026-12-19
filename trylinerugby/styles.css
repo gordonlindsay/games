@@ -1271,7 +1271,9 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 #ck-build button{font-size:13px;padding:0 2px}
 .ck-picks{gap:6px}
 .ck-tabs button{font-size:13px;padding:0 4px}
-.seg button[aria-selected="true"]{background:var(--chalk);color:var(--night)}
+.ck-tabs button[aria-selected="true"]{background:var(--chalk);color:var(--night)}
+#s-career-look .seg button:is(:focus-visible,.padfocus){outline-offset:-4px}   /* inside its segment, which clips anything outside it: the tabs', Build's and Body's rings, the keyboard's and a controller's alike, were cut to a sliver */
+#s-career-look .seg button:is([aria-pressed="true"],[aria-selected="true"]):is(:focus-visible,.padfocus){outline-color:var(--night)!important}   /* on the chalk of the one chosen, in the night's ink: chalk on chalk was no ring at all */
 .ck-grid{display:grid;flex:1 1 auto;min-height:0;gap:4px;grid-template-columns:repeat(7,minmax(44px,1fr));grid-template-rows:repeat(3,minmax(44px,1fr))}
 .ck-grid[hidden]{display:none}
 .ck-hairs{grid-template-columns:repeat(6,minmax(44px,1fr));grid-template-rows:repeat(2,minmax(44px,1fr))}
