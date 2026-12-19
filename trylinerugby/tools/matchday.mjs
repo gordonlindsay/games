@@ -273,7 +273,7 @@ for (const [event,g,line] of [
   ['penalty',{kind:'penalty',dist:40},'touch'],
   ['penalty',{kind:'penalty',dist:21},'taken the three'],
   ['miss',{ok:false,res:'post'},'hate that sound'],
-  ['miss',{ok:false,res:'wideL',grade:'Wind'},'still day'],
+  ['miss',{ok:false,res:'wideL',grade:'Wind##why the kick missed'},'still day'],
   ['drop',{kind:'drop'},'take three']
 ]) {
   const m=verdict(g,event);complete();tick(15);

@@ -136,7 +136,7 @@ function dayAnalysis(d, id, team) {
   const wide = Math.abs(g.wy - 35) > 22;
   if (id === 'miss') {
     if (g.res === 'post' || g.res === 'bar') return choose('wood', K_('I still hate that sound.'));
-    if (g.grade === 'Wind') return choose('drift', K_('In on a still day.'));
+    if (g.grade && langBare(g.grade) === 'Wind') return choose('drift', K_('In on a still day.'));
     return wide ? choose('angle', K_('Barely an angle from there.')) : null;
   }
   if (!g.ok || g.kind !== (id === 'convert' ? 'conversion' : 'penalty')) return null;

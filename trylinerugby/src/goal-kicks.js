@@ -208,7 +208,7 @@ function gradeOf(g) {
   if (g.ok) return g.res === 'postIn' ? K_('Off the Post') : g.res === 'barIn' ? K_('Off the Bar') : (g.m >= g.lo && g.m <= g.hi ? K_('Pure Strike') : null);
   if (g.m > g.hi) return K_('Overcooked');
   if (g.m < g.lo) return K_('Under-Hit');
-  if (scores(judgeCross(crossOf(launchOf({ ...g, W:{ x:0, y:0, mph:0 } }, g.m, g.aim, g.curl))))) return T_('Wind##why the kick missed');   // would have scored in still air
+  if (scores(judgeCross(crossOf(launchOf({ ...g, W:{ x:0, y:0, mph:0 } }, g.m, g.aim, g.curl))))) return K_('Wind##why the kick missed');   // would have scored in still air. A data phrase: say() shows it in the game's language, and langBare() gives 'Wind' to compare in any language
   return K_('Pure Strike');
 }
 function verdictOf(g) {

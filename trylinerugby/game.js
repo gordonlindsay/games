@@ -12226,7 +12226,7 @@ function gradeOf(g) {
   if (g.ok) return g.res === 'postIn' ? K_('Off the Post') : g.res === 'barIn' ? K_('Off the Bar') : (g.m >= g.lo && g.m <= g.hi ? K_('Pure Strike') : null);
   if (g.m > g.hi) return K_('Overcooked');
   if (g.m < g.lo) return K_('Under-Hit');
-  if (scores(judgeCross(crossOf(launchOf({ ...g, W:{ x:0, y:0, mph:0 } }, g.m, g.aim, g.curl))))) return T_('Wind##why the kick missed');   // would have scored in still air
+  if (scores(judgeCross(crossOf(launchOf({ ...g, W:{ x:0, y:0, mph:0 } }, g.m, g.aim, g.curl))))) return K_('Wind##why the kick missed');   // would have scored in still air. A data phrase: say() shows it in the game's language, and langBare() gives 'Wind' to compare in any language
   return K_('Pure Strike');
 }
 function verdictOf(g) {
@@ -23156,7 +23156,7 @@ function selectedScore(d, id, team) {
     if (g.kind === 'penalty' && g.res === 'short') return '21';
     // gradeOf has already re-flown the actual strike in still air. "Just
     // wide" also needs a small miss past the upright, at scoring height.
-    if (g.kind === 'conversion' && g.grade === 'Wind' && !g.X?.land && g.X?.h >= KICK.bar) {
+    if (g.kind === 'conversion' && g.grade && langBare(g.grade) === 'Wind' && !g.X?.land && g.X?.h >= KICK.bar) {
       const outside = g.res === 'wideL' ? KICK.upL - g.X.y : g.res === 'wideR' ? g.X.y - KICK.upR : NaN;
       if (outside >= 0 && outside <= 1.5) return '02';
     }
@@ -23429,7 +23429,7 @@ function dayAnalysis(d, id, team) {
   const wide = Math.abs(g.wy - 35) > 22;
   if (id === 'miss') {
     if (g.res === 'post' || g.res === 'bar') return choose('wood', K_('I still hate that sound.'));
-    if (g.grade === 'Wind') return choose('drift', K_('In on a still day.'));
+    if (g.grade && langBare(g.grade) === 'Wind') return choose('drift', K_('In on a still day.'));
     return wide ? choose('angle', K_('Barely an angle from there.')) : null;
   }
   if (!g.ok || g.kind !== (id === 'convert' ? 'conversion' : 'penalty')) return null;
