@@ -2,8 +2,9 @@
 // more realistic. Home crowd growing louder when running towards tryline for example" and "Stop the time up buzzer sound").
 // The reading off the play, its build towards the line, home against away, pace and a clear run, the murmur at a stoppage, the smooth step, the groan,
 // the relief and the hold after a home score; then the real bed under a match on the audio stand-in of tools/sound.mjs: the stage on the recorded and
-// synthesised crowd alike, moved only by setTargetAtTime, upstream of the ground's mood and the booth's ducking; and no horn when the clock runs out or the
-// Golden Try starts. Nothing here may change the match or draw a random number. Exits 1 on any failure.
+// synthesised crowd alike, moved only by setTargetAtTime, upstream of the ground's mood and the booth's ducking; the recorded crowd's excited loop (the rouse,
+// the owner, 2026-12-19: "Yes make new recordings"), silent at rest and taking over from the murmur as the excitement rises; and no horn when the clock runs
+// out or the Golden Try starts. Nothing here may change the match or draw a random number. Exits 1 on any failure.
 // node tools/crowd.mjs
 process.env.SEED ??= '19';
 import fs from 'node:fs';
@@ -148,6 +149,7 @@ function CRnear(d) { return CR.near(d); }
   ok(bed.tone.on === bed.crowd && bed.crowd.on === bed.swell, 'the tone, then the level, then the swell a roar lifts');
   const into = bed.nodes.filter(n => n.on === bed.tone);
   ok(!bed.sample && into.length === 2 && into.every(n => n.kind === 'gain'), 'the synthesised crowd\'s two bands both go through it');
+  ok(!bed.rouse && !bed.murmur, 'and it has no rouse: the excited loop is the recording\'s alone');
   let n = bed.swell; const seen = new Set(); while (n && !seen.has(n)) { seen.add(n); n = n.on; }
   ok(!!bed.mood && seen.has(bed.mood), 'and on through the ground\'s mood, where the booth ducks it for a voice');
   const tone = bed.tone.frequency, level = bed.crowd.gain, t0 = tone.log.length, g0 = level.log.length;
@@ -192,6 +194,58 @@ function CRnear(d) { return CR.near(d); }
   ok(/bedBuild\(a, bus\.input, o\.synth\)/.test(read('../src/sound.js')), 'soundRender builds the bed with the stage left open, so its measure is unchanged');
   ok(audio.bad.length === 0, 'no value a browser would refuse');
   globalThis.__sfxSpy = null;
+}
+
+// 3b. the recorded crowd: the murmur and the rouse, the excited crowd faded in over it by the excitement
+{
+  const [from, top, keep] = K.rouse, R = A.crowd.rouse;
+  ok(R(0)[0] === 0 && R(0)[1] === 1 && R(from)[0] === 0 && R(from)[1] === 1, `at rest, and up to ${from} of the excitement, the rouse is silent and the murmur whole`);
+  ok(Math.abs(R(1)[0] - top) < 1e-12 && Math.abs(R(1)[1] - keep) < 1e-12, `at full cry the rouse is ${top} and the murmur gives way to ${keep}`);
+  const grid = Array.from({ length:101 }, (_, i) => R(i/100));
+  ok(grid.every((g, i) => !i || (g[0] >= grid[i - 1][0] && g[1] <= grid[i - 1][1])), 'the rouse only ever rises with the excitement, and the murmur only ever falls');
+  ok(grid.every(([r, m]) => Math.abs((r/top)**2 + ((m - keep)/(1 - keep))**2 - 1) < 1e-9), 'an equal-power crossfade: the excited crowd takes over, no hole and no bump');
+  ok(R(-0.5)[0] === 0 && R(2)[0] === top, 'held to its range');
+  const files = k => A.FILES[k].map(([f, d, m]) => [f, { buf:{ duration:d + 2*(m || 0), sampleRate:48000, getChannelData:() => new Float32Array(8) }, lead:0 }]);
+  const give = k => { for (const [f, b] of files(k)) A.SAMPLE.bufs[f] = b; }, take = k => { for (const [f] of files(k)) delete A.SAMPLE.bufs[f]; };
+  const c = A.ctx(); c.state = 'running';
+  const play = (secs, fn) => { for (let s = 0; s < secs; s += 1/60) { c.currentTime += 1/60; if (fn) fn(s); A.frame(); } };
+  const bedNow = () => A.voices().find(v => v.key === 'bed' && v.rank === Infinity);
+  give('bed'); give('rouse');
+  D.startMatch(X.CLUBS[0], X.CLUBS[1], false); stage(0, toX(0, 60), { blocked:true }); A.frame();
+  let bed = bedNow();
+  ok(!!bed && bed.sample && !!bed.rouse && !!bed.murmur, 'the recorded crowd: the murmur and the rouse');
+  const bySrc = k => bed.srcs.find(s => s.buffer === A.SAMPLE.bufs[A.FILES[k][0][0]].buf), mSrc = bySrc('bed'), rSrc = bySrc('rouse');
+  ok(!!rSrc && !!mSrc && rSrc.loop && mSrc.loop && rSrc.on === bed.rouse && mSrc.on === bed.murmur, 'each loop through its own gain (the ground\'s rain, if any, beside them)');
+  ok(bed.rouse.on === bed.tone && bed.murmur.on === bed.tone && bed.tone.on === bed.crowd && bed.crowd.on === bed.swell, 'both into the crowd stage, then the swell');
+  { let n = bed.swell; const seen = new Set(); while (n && !seen.has(n)) { seen.add(n); n = n.on; } ok(!!bed.mood && seen.has(bed.mood), 'and on through the ground\'s mood, where the booth ducks it'); }
+  ok(bed.rouse.gain.value === 0 && bed.murmur.gain.value === 1, 'silent at rest, the murmur whole');
+  const rl = bed.rouse.gain.log, ml = bed.murmur.gain.log, r0 = rl.length, m0 = ml.length;
+  play(1);
+  ok(rl.slice(r0).length > 3 && rl.slice(r0).every(l => l[0] === 'tgt' && l[1] === 0), `60m out with a man in front: the rouse held at 0 (${rl.slice(r0).length} moves, all to 0)`);
+  const r1 = rl.length; play(4, s => stage(0, toX(0, 60 - s*15), { blocked:true, vx:8 }));
+  const ups = rl.slice(r1), downs = ml.slice(r1 - r0 + m0);
+  ok(ups.length > 10 && ups.every(l => l[0] === 'tgt') && downs.every(l => l[0] === 'tgt'), `the rouse and the murmur move only by setTargetAtTime (${ups.length} and ${downs.length} moves)`);
+  ok(ups.every((l, i) => !i || l[1] >= ups[i - 1][1] - 1e-12), 'running in from 60m to the line the rouse only rises');
+  const e = A.crowd.excitement(), last = ups[ups.length - 1][1], mLast = ml[ml.length - 1][1];   // the last move was up to SOUND.crowd.every ago, the excitement still rising
+  ok(last > top*0.85 && last <= R(e)[0] + 1e-9 && last >= R(e - 0.1)[0], `and on the line it is the excitement's (${e.toFixed(2)}): ${last.toFixed(2)} of ${top}`);
+  ok(mLast < 0.75 && mLast >= keep - 1e-9 && Math.abs((last/top)**2 + ((mLast - keep)/(1 - keep))**2 - 1) < 1e-9, `while the murmur gives way to ${mLast.toFixed(2)}, its pair`);
+  // and falls away when the attack is lost
+  play(0.1, () => stage(1, toX(0, 1), { blocked:true })); play(1.5, () => stage(1, toX(0, 1), { blocked:true }));
+  ok(rl[rl.length - 1][1] < last*0.3, `turned over on the line: the rouse falls away (${rl[rl.length - 1][1].toFixed(2)})`);
+  D.exitMatch(); A.frame();
+  // no rouse file (a failed fetch, say): the murmur is the whole crowd and never gives way
+  take('rouse');
+  D.startMatch(X.CLUBS[0], X.CLUBS[1], false); stage(0, toX(0, 60), { blocked:true }); A.frame(); bed = bedNow();
+  ok(bed.sample && !bed.rouse && bed.srcs.length === 1, 'no rouse file: the murmur alone');
+  play(4, s => stage(0, toX(0, 60 - s*15), { blocked:true, vx:8 }));
+  ok(bed.murmur.gain.value === 1 && !bed.murmur.gain.log.length, 'and it never gives way, however close the attack');
+  // its file comes in late: added to the bed already running, at 0, and glided up
+  give('rouse'); play(0.02, () => stage(0, toX(0, 2), { blocked:true, vx:8 }));
+  ok(!!bed.rouse && bedNow() === bed && bed.rouse.gain.value === 0 && bed.srcs.length === 2, 'the rouse comes in late: added to the running bed at 0, not a new bed');
+  play(1, () => stage(0, toX(0, 2), { blocked:true, vx:8 }));
+  ok(!!bed.rouse && bed.rouse.gain.log.length > 3 && bed.rouse.gain.log.every(l => l[0] === 'tgt') && bed.rouse.gain.log[bed.rouse.gain.log.length - 1][1] > 0.5, 'then glided up to the excitement');
+  D.exitMatch(); A.frame(); take('bed'); take('rouse');
+  ok(audio.bad.length === 0, 'no value a browser would refuse');
 }
 
 // 4. time up: Last Play said, and no hooter; the Golden Try starts on the long whistle alone
