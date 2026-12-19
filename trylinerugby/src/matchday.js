@@ -282,7 +282,7 @@ function dayReceiver() {
   if (!c || c.team !== 0 || !isHuman(0) || ctrlOf(0) !== c || c.bind || c.down > 0 ||
       c.hold < 0.12 || sideOf(0).pass || sideOf(0).charging || oppLine(0) - c.x < 5) return null;
   const shown = shownPass(c), q = shown.to;
-  if (!q || shown.marked || shown.gold || !passOk(c, q, 19) ||
+  if (!q || shown.marked || shown.gold || !passOk(c, q, passTapReach(c.team, 19)) ||
       Math.abs(q.y - c.y) < 4 || q.y < DAY_TUNE.pitchEdge || q.y > 70 - DAY_TUNE.pitchEdge ||
       q.x > c.x || q.x < c.x - 8) return null;
   const dx = q.x - c.x, dy = q.y - c.y, len2 = dx*dx + dy*dy;
@@ -311,7 +311,7 @@ function dayQuickTarget(c, pref, press) {
   if (!cue || cue.c !== c || (press && press.t >= LONG.arm) || pref*cue.side < -0.3 ||
       d.now >= cue.until + (press ? LONG.arm : 0)) return null;
   const q = cue.q;
-  if (!passOk(c,q,19) || pressure(q) < SUPPORT.mark || (q.y-c.y)*cue.side < 1.5) return null;
+  if (!passOk(c,q,passTapReach(c.team, 19)) || pressure(q) < SUPPORT.mark || (q.y-c.y)*cue.side < 1.5) return null;
   const x = q.x-c.x, y = q.y-c.y, d2 = x*x+y*y;
   for (const p of M.players) {
     if (p.team === c.team || p.down > 0 || p.bind) continue;

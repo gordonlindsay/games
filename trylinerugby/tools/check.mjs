@@ -42,6 +42,7 @@ const jobs = [
   ['conditions', ['tools/conditions.mjs']],
   ['tactics', ['tools/tactics.mjs']],
   ['space', ['tools/space.mjs']],                           // Adults' moment on the ball after a pick-up: who has it, its length, never after a pass, no draw, SPACE off as 32a8e74
+  ['pass-length', ['tools/pass-length.mjs']],               // the hold sets the pass's length: a tap to the nearest man, the hold stepping out to each age's max, the CPU capped, the pace, arc, spin and follow-through, PASS_LEN off as 32643fa
   ['knock', ['tools/knock.mjs']],                           // the knock-ons: each lever's size, the Big Hit's spill yours only, the Knock-On tag, one draw a catch, KNOCK off as 20cbcaf
   ['calls', ['tools/calls.mjs']],                           // the possession calls and the interception rules: each call, colour and sound, On Fire after its moment, the Line Break held, no interception out of the hands, nobody down, retiring or offside playing the ball, CALLS off as b4a25d5 (its browser part runs where Playwright is installed)
   ['chase', ['tools/chase.mjs']],                           // the kick chase: the gate, the onside chasers, the pace and its end, the catching side late but never your own input, no new draw, CHASE off as b4a25d5, the win-back rates

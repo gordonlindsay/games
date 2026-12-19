@@ -478,12 +478,20 @@ function groundRing(cam, x, y, radius, style, width, dash) {
   ctx.strokeStyle = style; ctx.lineWidth = width; ctx.setLineDash(dash || []);
   ellipse(q.sx, q.sy, rx, rx*bvFlat(cam, q.z)); ctx.stroke(); ctx.setLineDash([]);
 }
+function groundMeter(cam, x, y, radius, style, fill) {     // a pass held: its length filling round the man on the grass, from the far side, as Top's ring does (PASS_LEN, src/passing.js)
+  const q = pr(cam, x, y, 0);
+  if (!q) return;
+  const rx = Math.max(6, radius*bvShirtK(cam, q.k)), a = -Math.PI/2;
+  ctx.strokeStyle = style; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
+  ctx.ellipse(q.sx, q.sy, rx, rx*bvFlat(cam, q.z), 0, a, a + 2*Math.PI*fill); ctx.stroke(); ctx.lineCap = 'butt';
+}
 /* The ball's own marks. None of them is a ring: a solid ring is who you control, a dashed one a pass, a Switch or where a kick comes down. */
 const BV_LOOSE = { rx:8.5, air:7, k:0.34, patch:'rgba(246,243,234,.3)' };                 // a ball not in anyone's hands: its half-length never under these px, and this share of a metre on the screen. It reads about 3m away on a phone
-function ballLaces(x, y, rx, ang) {                         // the laces that make a big ball a ball, the same on the grass, in the air, on the edge tag and in the marker
+function ballLaces(x, y, rx, ang, roll) {                   // the laces that make a big ball a ball, the same on the grass, in the air, on the edge tag and in the marker. roll: a pass's spin (passRoll), the laces rolling round with it
   const l = rx*0.42, h = rx*0.2;
   const lk = lockerBall();                                   // the Locker's ball laced in its own line colour (src/locker.js)
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  if (roll != null) { ctx.translate(0, Math.sin(roll)*rx*0.3); if (Math.cos(roll) < 0) ctx.globalAlpha = 0.35; }   // round the far side, they show faintly through
   ctx.strokeStyle = lk ? lk.line : BV_CARRY.lace; ctx.lineWidth = Math.max(1.1, rx*0.13); ctx.lineCap = 'round'; ctx.beginPath();
   ctx.moveTo(-l, 0); ctx.lineTo(l, 0);
   for (const f of [-0.55, 0, 0.55]) { ctx.moveTo(f*l, -h); ctx.lineTo(f*l, h); }
@@ -531,7 +539,7 @@ function bvBall(cam) {                                      // a ball not in any
   if (b.state === 'dead' && !b.egg) { cutBall(q.sx, q.sy, q.k*1.1, ang); return; }   // waiting at a kick-off or a ruck, among the men: its old size, so it never sits on a man like a plate. No one needs to chase it. A knock-on hopping before its whistle is drawn as a loose ball
   const rx = Math.max(b.state === 'air' ? BV_LOOSE.air : BV_LOOSE.rx, BV_LOOSE.k*q.k);
   cutBall(q.sx, q.sy, rx/0.17, ang);                         // cutBall's half-length is 0.17 of its scale
-  ballLaces(q.sx, q.sy, rx, ang);
+  ballLaces(q.sx, q.sy, rx, ang, passRoll(b));
 }
 const bvHudHides = (x, y, ins) => (y < BV_STACK_HUD && Math.abs(x - V.W/2) < 96) || (y < 54 && x > V.W - 70 - (ins ? ins.r : 0));   // the page draws over the canvas: a ball behind the scorebug, the clock, the sign or pause is not seen
 function bvChevron(cam, q, col, badge) {                    // an off-frame pass or Switch target: a chevron on the edge, in the ring's colour. With a badge, the ball or your player: a tag that says which
@@ -700,6 +708,7 @@ function renderBehind(dt) {
   BV.edges.length = 0;
   if (plain && M.phase === 'play' && b.state === 'loose') bvLooseMark(cam, b);
   for (const t of [0, 1]) if (ctrls[t]) groundRing(cam, ctrls[t].x, ctrls[t].y, BV_RING*1.55, ringCol(t), 2.5);
+  for (const t of [0, 1]) if (ctrls[t] && !drill && passLenOn() && b.state === 'held' && b.carrier === ctrls[t]) { const f = passFill(sideOf(t).pass); if (f > 0) groundMeter(cam, ctrls[t].x, ctrls[t].y, BV_RING*2, ringCol(t), f); }
   if (!drill) callFlash(dt, (p, u, col) => { const [wx, wy] = drawPos(p); groundRing(cam, wx, wy, BV_RING*(1.55 + 0.9*u), col, 3); });   // a possession call's flash on his ring (src/calls.js)
   if (plain && M.career && M.careerPro) bvProCall(cam);      // on the grass with the ring, under the men
   bvPrepareMen(cam, dt);

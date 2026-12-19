@@ -241,6 +241,10 @@ const RING = 0.6, WHITE = 'rgba(244,241,232,.95)', frameLog = () => capture(() =
   const runs = [[568, 320, false, 4, 600, 969], [844, 390, true, 4, 600, 1146], [667, 375, false, 3, 600, 969], [844, 390, false, 3, 600, 1146], [932, 430, false, 3, 600, 1234], [844, 390, true, 3, 600, 1146], [844, 390, false, 1, 600, 1145], [844, 390, false, 3, 600, 1147], [667, 375, false, 3, 600, 970, { arcade:true }, 0], [844, 390, false, 1, 600, 971, { arcade:true }, 0]];
   for (const seed of [13, 26, 39, 52, 65, 78, 91, 104, 117, 130, 247]) runs.push([844, 390, false, 3, 5400, seed]);
   for (const seed of [13, 26, 39, 91]) { runs.push([844, 390, false, 3, 5400, seed, { arcade:true }, 0]); runs.push([844, 390, false, 3, 5400, seed, { arcade:true, humans:[false, true] }, 1]); }
+  // These seeded matches, and the budget below, came before the hold set the pass's length (PASS_LEN, src/passing.js, 2026-12-19), which
+  // plays every one of them differently: they run with it off. Its drawing adds nothing to a match's worst warm frame, and a whole Mid match
+  // with it on stays inside this budget: tools/pass-length.mjs, 8
+  const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;
   for (const [W, H, rm, cam, len, seed, o, team] of runs) {
     D.view(W, H); D.setRM(rm);
     reseed(seed); fresh(cam, o || {});
@@ -254,6 +258,7 @@ const RING = 0.6, WHITE = 'rgba(244,241,232,.95)', frameLog = () => capture(() =
     }
     D.setMode('menu');
   }
+  if (PL) PL.on = PL0;
   ok(bad.size === 0, `no non-finite value reaches the canvas over ${frames} frames (${[...bad.entries()].map(([k, v]) => k + ' x' + v).join(', ')})`);
   ok(rndIn === 0, `render and the HUD draw no random number (${rndIn} frames did)`);
   ok(images > frames, `the men are sprites (${images} drawImage calls over ${frames} frames)`);
@@ -366,10 +371,15 @@ const RING = 0.6, WHITE = 'rgba(244,241,232,.95)', frameLog = () => capture(() =
     const land = ringAt(log, c.x - 4, 40, RING*1.3);
     ok(land && land.dash.length > 0 && log.some(e => e.k === 'translate' && near(e.a[0], qb.sx, 1e-6) && near(e.a[1], qb.sy, 1e-6)), 'a ball in the air flies at its height, with a mark where it lands');
     // Low puts a receiver 20 metres across outside the frame, with a chevron on the edge.
-    st = stage(1); c = st.c; st.mine[0].x = st.mine[1].x = c.x + 8; Object.assign(st.mine[2], { x:c.x - 5, y:c.y - 20 }); for (let i = 0; i < 3; i++) D.render(STEP); log = frameLog();
+    // With the hold setting the length (PASS_LEN, 2026-12-19) a pass reaches 18m at most, and that far only on a full hold: 17m across, held
+    const PL = T.contact.PASS_LEN, held = !!(PL && PL.on);
+    st = stage(1); c = st.c; st.mine[0].x = st.mine[1].x = c.x + 8; Object.assign(st.mine[2], { x:c.x - 5, y:c.y - (held ? 17 : 20) });
+    if (held) T.sides.side(0).pass = { mode:'hold', to:null, t:PL.full };
+    for (let i = 0; i < 3; i++) D.render(STEP); log = frameLog();
     const far = T.contact.shownPass(c).to, [fx, fy] = far ? B.toS(far.x, far.y) : [0, 0], ang = Math.atan2(fy - 390/2, fx - 844/2);
     ok(far === st.mine[2] && (fx < 0 || fx > 844), `the target is off the frame for the chevron test (${fx})`);
     ok(log.some(e => e.k === 'moveTo' && e.fill === WHITE && near(e.a[0], Math.max(14, Math.min(830, fx)) + Math.cos(ang)*9, 1e-6) && near(e.a[1], Math.max(14, Math.min(376, fy)) + Math.sin(ang)*9, 1e-6)), 'an off-frame pass target gets a chevron on the edge');
+    if (held) T.sides.side(0).pass = null;
     // where he is drawn is where the teleport's smoothing says, and the way he faces picks the picture
     st = stage(3); const r = st.mine[1]; r.drawFrom = { t:0.2, T:0.2, x:r.x + 1.5, y:r.y, spin:0 }; D.render(STEP);
     const sm = B.BV.men.get(r), [dx, dy] = T.contact.drawPos(r);

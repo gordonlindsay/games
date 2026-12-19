@@ -99,7 +99,8 @@ if (process.env.KITS_CHILD) { console.log(offPrint()); process.exit(0); }
 {
   // RUCKPICK off too (1.10.1, src/duels.js): 1.7 had no ruck picker, and once the ball waits at the base for him the bot's own rucks in the
   // lineout and goal-kick matches play differently. The current baseline includes the new Mid camera
-  const out = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env:{ ...process.env, KITS:'{"on":false}', RUCKPICK:'{"on":false}', KITS_CHILD:'1' }, encoding:'utf8', maxBuffer:64*1024*1024 });
+  // PASS_LEN off as well (src/passing.js, 2026-12-19): 1.7 threw every pass at the old pace and arc, with no length meter and no spin
+  const out = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env:{ ...process.env, KITS:'{"on":false}', RUCKPICK:'{"on":false}', PASS_LEN:'{"on":false}', KITS_CHILD:'1' }, encoding:'utf8', maxBuffer:64*1024*1024 });
   const last = (out.stdout || '').trim().split('\n').pop() || '', fails = ((out.stdout || '') + (out.stderr || '')).split('\n').filter(l => /^FAIL|Error/.test(l));
   ok(!fails.length && last === BEFORE_KITS, `with KITS off the 1.11 drawing matches its baseline: every designed club's icon and a made side's, the canvas call by call on Top and Mid with the close-ups, a lineout, a scrum and a goal kick, the change kits and the demo (${last}${fails.length ? ' ' + fails.join(' ') : ''}, pinned ${BEFORE_KITS})`);
 }

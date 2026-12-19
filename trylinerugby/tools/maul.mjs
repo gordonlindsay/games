@@ -489,7 +489,7 @@ done('8 cards');
 begin('off');
 {
   const child = env => spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--pins'], { env:{ ...process.env, ...env }, encoding:'utf8', maxBuffer:8 << 20 });
-  const K = { KNOCK:'{"on":false}', CALLS:'{"on":false}', CHASE:'{"on":false}', RUCKPICK:'{"on":false}', SPACE:'{"on":false}' };   // the knock-ons (src/knock.js, 2026-11-11), the possession calls (src/calls.js, 2026-11-13), the kick chase (src/chase.js, 2026-11-13) and the ruck picker (1.10.1, RUCKPICK in src/duels.js) off in all three: 20cbcaf exactly, so the maul's own proof stands as it was pinned
+  const K = { KNOCK:'{"on":false}', CALLS:'{"on":false}', CHASE:'{"on":false}', RUCKPICK:'{"on":false}', SPACE:'{"on":false}', PASS_LEN:'{"on":false}' };   // and the hold setting the pass's length (PASS_LEN, 2026-12-19): every pin here is older   // the knock-ons (src/knock.js, 2026-11-11), the possession calls (src/calls.js, 2026-11-13), the kick chase (src/chase.js, 2026-11-13) and the ruck picker (1.10.1, RUCKPICK in src/duels.js) off in all three: 20cbcaf exactly, so the maul's own proof stands as it was pinned
   // Replay the historical fingerprints with their original set-piece balance.
   const DIFF = JSON.stringify({
     1: { scrumCpu:0.72, lineSigma:0.12, lineContest:0.65 },

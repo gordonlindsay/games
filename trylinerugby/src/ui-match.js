@@ -167,8 +167,8 @@ function updateHud() {
   const b = M.ball;
   let passCharge = 0, passLong = false;
   if (P0 && P0.mode === 'hold' && play && ctrl && b.state === 'held' && b.carrier === ctrl && !ctrl.bind) {
-    passCharge = Math.min(1, P0.t / LONG.auto);
-    passLong = P0.t >= LONG.arm && !!passAim(ctrl, inputOf(ht).world().y).far;
+    passCharge = passFill(P0);                                // the length while the hold sets it (PASS_LEN), or the old fill
+    passLong = passLenOn() ? !!shownPass(ctrl).gold : P0.t >= LONG.arm && !!passAim(ctrl, inputOf(ht).world().y).far;
   }
   let la, lb, cueA, cueB, aAct, bAct;
   const gs = goal ? M.cut.g.stage : '';

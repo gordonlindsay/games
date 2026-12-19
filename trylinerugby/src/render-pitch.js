@@ -127,6 +127,7 @@ function drawPlayer(p, r) {
     ctx.strokeStyle = kit.trim; ctx.lineWidth = Math.max(2, r*0.22); ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(sx + Math.cos(a)*r*0.4, sy + Math.sin(a)*r*0.4); ctx.lineTo(sx + Math.cos(a)*l, sy + Math.sin(a)*l); ctx.stroke();
   }
+  if (ART_ARMS.p === p) passArms(p, sx, sy, r, kit);        // the follow-through after a pass (PASS_LEN)
 }
 function drawTags(dt, r) {                                 // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
   if (M.fx.length) {                                       // the Big Hit's impact ring grows from 0.3m to 1.6m over 0.22s
@@ -211,11 +212,42 @@ function drawCalls(dt, at) {
   }
   if (on) ctx.restore();
 }
+/* A pass in the air (PASS_LEN, src/passing.js): how far round its long axis the ball has turned, in radians, or null for any other ball.
+   A spin pass turns faster the longer it is, from PASS_LEN.spin[0] turns a second at a short pop to [1] at the Adults' longest. */
+function passRoll(b) {
+  const f = b.f;
+  if (!passLenOn() || b.state !== 'air' || !f || f.kind !== 'pass') return null;
+  const lo = PASS_LEN.pop, u = clamp((hyp(f.x1 - f.x0, f.y1 - f.y0) - lo)/(PASS_LEN.max[2] - lo), 0, 1);
+  return f.t*2*Math.PI*(PASS_LEN.spin[0] + (PASS_LEN.spin[1] - PASS_LEN.spin[0])*u);
+}
+/* The passer's follow-through on the top camera (render only): the man who has just let a pass go swings both hands through the line of
+   the pass and on past it for ART_ARMS.t seconds. The behind cameras have the art's own pass clip. */
+const ART_ARMS = { t:0.3, last:null, p:null, at:0, x1:0, y1:0 };
+function passArmsTrack() {                                 // once a frame: note who has just thrown, and where to
+  const b = M.ball, A = ART_ARMS;
+  if (b.state === 'held') { A.last = b.carrier; return; }
+  if (A.last && b.state === 'air' && b.f && b.f.kind === 'pass') { A.p = A.last; A.at = M.rt; A.x1 = b.f.x1; A.y1 = b.f.y1; }
+  A.last = null;
+}
+function passArms(p, sx, sy, r, kit) {
+  const A = ART_ARMS, u = (M.rt - A.at)/A.t;
+  if (A.p !== p || !passLenOn() || !(u >= 0 && u < 1) || p.down > 0 || p.bind) return;
+  const [tx, ty] = toS(A.x1, A.y1), [fx, fy] = svec(p.fx, p.fy), aim = Math.atan2(ty - sy, tx - sx), face = Math.atan2(fy, fx);
+  const across = Math.atan2(Math.sin(aim - face), Math.cos(aim - face)), e = 1 - (1 - u)*(1 - u);   // from his front, across his body to the target and a little past it
+  const a = aim - across*0.55 + Math.sign(across)*0.85*e, reach = r*(0.75 + 0.7*Math.sin(Math.PI*Math.min(1, u*1.3)));
+  const hx = sx + Math.cos(a)*reach, hy = sy + Math.sin(a)*reach, nx = -Math.sin(a)*r*0.5, ny = Math.cos(a)*r*0.5;
+  ctx.globalAlpha = u < 0.7 ? 1 : (1 - u)/0.3;
+  ctx.strokeStyle = kit.trim; ctx.lineWidth = Math.max(2, r*0.22); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(sx + nx, sy + ny); ctx.lineTo(hx, hy); ctx.moveTo(sx - nx, sy - ny); ctx.lineTo(hx, hy); ctx.stroke();
+  ctx.globalAlpha = 1;
+}
 function drawBall(r) {
   const b = M.ball, s = V.s;
   const [gx, gy] = toS(b.x, b.y);
   const rx = Math.max(4.4, 0.4*s);
   const scG = 1/(1 + Math.max(0, b.z)*0.16);             // the shadow shrinks as the ball climbs, so a long pass reads as a loop
+  const roll = passRoll(b);
+  if (roll != null) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ellipse(gx, gy, rx*(0.9 + 0.5*(1 - scG))*1.25, rx*(0.55 + 0.3*(1 - scG))*1.25); ctx.fill(); }   // a pass: a soft edge round the shadow, wider and fainter as the ball climbs off it
   ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.globalAlpha = 0.45 + 0.55*scG;
   ellipse(gx, gy, rx*0.9*scG, rx*0.55*scG); ctx.fill(); ctx.globalAlpha = 1;
   const lift = b.z*s*0.55, sc = 1 + Math.min(b.z, 20)*0.035;
@@ -224,11 +256,18 @@ function drawBall(r) {
   else { const [vx, vy] = svec(b.vx, b.vy); if (hyp(vx, vy) > 0.5) ang = Math.atan2(vy, vx); }
   const tum = b.tumble != null && b.state !== 'held' ? b.tumble : null;   // Bouncy Egg: the ball tumbles end over end, so its length comes and goes as it turns. Nothing else sets it
   if (tum != null) ang += tum*0.35;
+  if (roll != null) ang += 0.06*Math.sin(roll*0.25);       // a spiral's nose drifts a touch as it turns
   const len = tum == null ? 1 : 0.62 + 0.38*Math.abs(Math.cos(tum));
   ctx.save(); ctx.translate(gx, gy - lift); ctx.rotate(ang);
   const look = lockerBall();                               // the Locker's ball in a match you play, or null for the classic one (src/locker.js)
   ctx.fillStyle = look ? lockerBallFill(look, rx*sc) : '#f6f3ea'; ctx.strokeStyle = look ? look.line : '#3b2f22'; ctx.lineWidth = 1.2;
   ellipse(0, 0, rx*sc*len, rx*0.62*sc); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = 'rgba(59,47,34,.6)'; ctx.beginPath(); ctx.moveTo(-rx*0.45*sc, 0); ctx.lineTo(rx*0.45*sc, 0); ctx.stroke();
+  if (roll == null) { ctx.strokeStyle = 'rgba(59,47,34,.6)'; ctx.beginPath(); ctx.moveTo(-rx*0.45*sc, 0); ctx.lineTo(rx*0.45*sc, 0); ctx.stroke(); }
+  else {                                                   // the spin: the seam rolls round the ball, its laces showing while they face up
+    const off = Math.sin(roll)*rx*0.42*sc, up = Math.cos(roll), lh = rx*0.1*sc;
+    ctx.strokeStyle = `rgba(59,47,34,${(0.3 + 0.4*Math.max(0, up)).toFixed(3)})`; ctx.beginPath(); ctx.moveTo(-rx*0.45*sc, off); ctx.lineTo(rx*0.45*sc, off);
+    if (up > 0) for (const k of [-0.22, 0, 0.22]) { ctx.moveTo(k*rx*sc, off - lh); ctx.lineTo(k*rx*sc, off + lh); }
+    ctx.stroke();
+  }
   ctx.restore();
 }

@@ -189,8 +189,11 @@ for (const kind of ['tap','lift','tilt','lane','disabled','timeout','long']) {
     if(kind==='lane') Object.assign(a,{x:c.x-1.5,y:c.y+4});
     if(kind==='disabled') S.fieldCalls=false;
     if(kind==='long') {
+      // With the hold setting the length (PASS_LEN, 2026-12-19) a skip goes over the nearest man on its own side, and takes a longer hold
+      const PL=T.contact.PASS_LEN, len=!!(PL&&PL.on);
+      if(len) Object.assign(r,{y:c.y+5});
       input.aDown=true;input.aPressed=true;
-      for(let i=0;i<13;i++){T.contact.handleUser(T.STEP);tick(1);}
+      for(let i=0;i<(len?30:13);i++){T.contact.handleUser(T.STEP);tick(1);}
       const ring=T.contact.shownPass(c);
       eq(ring.gold,true);eq(ring.skip===r,true,'long pass uses the normal near man');
       input.aDown=false;
@@ -353,13 +356,15 @@ globalThis.AudioContext=fake.makeFake().Ctx;
   }
   const cues=[];
   remote=true;
-  for(const delta of [6,16]) {
+  // a caller is only a tap's reach away once the hold sets the length (PASS_LEN, 2026-12-19): 10m across, short of the pan's 0.9 stop, and 16m before it
+  const PL=T.contact.PASS_LEN, wide=PL&&PL.on?10:16;
+  for(const delta of [6,wide]) {
     const {c,q}=scene(4,-1);q.y=c.y-delta;tick(12);
     const v=B.state().hands;ok(v);eq(active,null);eq(B.cue(c,q),'Here!');
     cues.push({pan:v.nodes.find(n=>n.kind==='panner').pan.value,gain:v.out.gain.value});
     D.pause();ok(v.nodes.every(n=>n.off));eq(B.state().hands,null);D.exitMatch();
   }
-  ok(cues[1].pan<cues[0].pan);eq(cues[1].pan,-.9);ok(cues[1].gain<cues[0].gain);
+  ok(cues[1].pan<cues[0].pan);eq(cues[1].pan,wide===16?-.9:-wide/14);ok(cues[1].gain<cues[0].gain);
   remote=false;
   ctx.createStereoPanner=undefined;
   scene();tick(12);const v=B.state().hands;

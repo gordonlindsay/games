@@ -32,7 +32,7 @@ function cpuTeamSpread() {
 function cpuWideSupport(c, near) {
   let runner = null, best = -Infinity;
   for (const r of M.players) {
-    if (!passOk(c,r,18) || r.offside || r.y < 3 || r.y > 67) continue;
+    if (!passOk(c,r,passMax(c.team, 18)) || r.offside || r.y < 3 || r.y > 67) continue;   // PASS_LEN: within the age's longest pass
     const x = r.x-c.x, y = r.y-c.y, width = Math.abs(y);
     if (width < 6 || x*dirOf(c.team) > 0 || Math.abs(x)>7) continue;
     const space = pressure(r);
