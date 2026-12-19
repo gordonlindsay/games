@@ -196,8 +196,10 @@ function CRnear(d) { return CR.near(d); }
   // an away attack: darker and quieter
   play(3, () => stage(1, toX(1, 3), { blocked:true }));
   ok(level.log[level.log.length - 1][1] < 0.9 && tone.log[tone.log.length - 1][1] < top*0.6, `an away attack at the home line: the home crowd tense, quieter (${level.log[level.log.length - 1][1].toFixed(2)}) and darker (${Math.round(tone.log[tone.log.length - 1][1])} Hz)`);
-  // the mood still rises more for the home attack than the away one, the same distance out
-  const B = T.matchday, d = B.state(); stage(0, toX(0, 5), { blocked:true }); const hm = B.mood(m, d); stage(1, toX(1, 5), { blocked:true }); const am = B.mood(m, d);
+  // the mood still rises more for the home attack than the away one, the same distance out. The ground reads the held excitement (2026-12-19), which the
+  // bed's frame steps, so each attack is played a moment before the mood is read
+  const B = T.matchday, d = B.state();
+  play(2, () => stage(0, toX(0, 5), { blocked:true })); const hm = B.mood(m, d); play(2, () => stage(1, toX(1, 5), { blocked:true })); const am = B.mood(m, d);
   ok(hm > am, `the ground's mood: a home attack 5m out ${hm.toFixed(2)}, an away one ${am.toFixed(2)}`);
   // the director's cheer under a turnover: the home side's moment swells the bed, the away side's does not (its scarves still wave)
   const sw = bed.swell.gain.log, swells = () => sw.filter(l => l[0] === 'lin').length;
@@ -213,7 +215,8 @@ function CRnear(d) { return CR.near(d); }
     const lo = auto.crowd.gain.log[auto.crowd.gain.log.length - 1][1];
     for (let i = 0; i < 180; i++) { c.currentTime += 1/60; stage(0, toX(0, 2), { blocked:true }); A.frame(); }
     const hi = auto.crowd.gain.log[auto.crowd.gain.log.length - 1][1];
-    ok(hi > lo*1.6 && hi <= K.gain[1] + 1e-9 && lo >= K.gain[0] - 1e-9, `and the level goes with the excitement: ${lo.toFixed(2)} at 60m out, ${hi.toFixed(2)} on the line`);
+    // most of the stage's range (SOUND.crowd.gain): 1.6 times was the check while the range was 0.85 to 1.75; it is 0.85 to 1.4 since the bed went up 10 dB (2026-12-19)
+    ok(hi - lo > 0.75*(K.gain[1] - K.gain[0]) && hi <= K.gain[1] + 1e-9 && lo >= K.gain[0] - 1e-9, `and the level goes with the excitement: ${lo.toFixed(2)} at 60m out, ${hi.toFixed(2)} on the line, most of the stage's ${K.gain[0]} to ${K.gain[1]}`);
   } else ok(false, 'AI v AI: a bed to hear');
   D.setMode('menu'); A.frame();
   // the stage open for a measure: soundRender's bed is as it was
@@ -261,7 +264,8 @@ function CRnear(d) { return CR.near(d); }
   D.exitMatch(); A.frame();
   // no rouse file (a failed fetch, say): the murmur is the whole crowd and never gives way
   take('rouse');
-  D.startMatch(X.CLUBS[0], X.CLUBS[1], false); stage(0, toX(0, 60), { blocked:true }); A.frame(); bed = bedNow();
+  // a dry day, so the bed's only loops are the crowd's: the weather follows the match's wind, and how many random numbers ran before it decides that (2026-12-19)
+  D.startMatch(X.CLUBS[0], X.CLUBS[1], false); T.matchday.state().weather = 'day'; stage(0, toX(0, 60), { blocked:true }); A.frame(); bed = bedNow();
   ok(bed.sample && !bed.rouse && bed.srcs.length === 1, 'no rouse file: the murmur alone');
   play(4, s => stage(0, toX(0, 60 - s*15), { blocked:true, vx:8 }));
   ok(bed.murmur.gain.value === 1 && !bed.murmur.gain.log.length, 'and it never gives way, however close the attack');

@@ -56,7 +56,9 @@ for(const [venue,echo] of [['club',0],['county',.052],['international',.114]]) {
   Object.assign(m.ball,{state:'held',carrier:home,x:56,y:33});
   A.frame();const bed=A.voices().find(v=>v.key==='bed');assert.ok(bed.sides);
   assert.equal(bed.nodes.find(n=>n.kind==='delay')?.delayTime.value||0,echo);
-  const read=()=>{A.ctx().currentTime+=.2;B.tick(.2);A.frame();return d.mood;};
+  // The ground reads the crowd's held excitement, which the bed's frame steps (src/sound.js crowdFrame), so the crowd steps first, as in the game's frame
+  // (boot.js: soundFrame before matchdayFrame), in two steps of 0.1 s, its own largest (2026-12-19; until then the ground read the instant crowdTarget)
+  const read=()=>{for(let k=0;k<2;k++){A.ctx().currentTime+=.1;A.frame();}B.tick(.2);return d.mood;};
   const base=read();levels.push(base);assert.ok(d.crowdSide<0);
   m.ball.x=80;const approach=read();assert.ok(approach>base);
   m.ball.x=96;const red=read();assert.ok(red>approach);
@@ -68,8 +70,9 @@ for(const [venue,echo] of [['club',0],['county',.052],['international',.114]]) {
   m.ball.x=11;assert.ok(read()>awayBase);m.ball.state='air';assert.ok(read()>awayBase);
   m.ball.state='held';m.half=2;m.clock=m.halfLen-10;
   for(let i=0;i<10;i++)read();
-  const close=read();m.score=[0,8];assert.ok(read()<close);
-  m.score=[0,7];assert.equal(read(),close);
+  // the margin on the ground alone: stepped, the crowd would take the 8 as an away score and sink (src/sound.js crowdStep), which is not what this checks
+  const close=read();m.score=[0,8];assert.ok(B.mood(m,d)<close);
+  m.score=[0,7];assert.equal(B.mood(m,d),close);
   d.talking='voice';assert.ok(B.mood(m,d)<close);d.talking='';
   m.cut={kind:'goal',g:{judged:false}};assert.ok(read()<base);
   m.cut=null;D.pause();A.frame();assert.ok(!A.bedOn());
@@ -80,6 +83,34 @@ for(const [venue,echo] of [['club',0],['county',.052],['international',.114]]) {
 }
 assert.ok(levels[0]<levels[1]&&levels[1]<levels[2]);
 assert.equal(audio.bad.length,0);
+// The try (the owner played build 13 on 2026-12-19: "the sounds I'm not really hearing ... a white noise cheer when I scored the try"). The ground holds up
+// after a home try while the roar plays, as the crowd's excitement does, instead of falling to its rest as the instant reading goes to 0 in the try's set;
+// and the try's own call ducks it to three quarters, every other voice to half as before
+{
+  Object.assign(S,{sound:true,commentary:true,presentation:false,fieldCalls:false});
+  assert.ok(D.startMatch(...clubs,false));
+  const m=T.M,d=B.state(),c=A.ctx();d.weather='day';
+  const home=m.players.find(p=>!p.team);
+  const tick=n=>{for(let i=0;i<n;i++){for(let k=0;k<2;k++){c.currentTime+=.1;A.frame();}B.tick(.2);}};
+  m.phase='play';m.cut=null;m.set=null;
+  Object.assign(m.ball,{state:'held',carrier:home,x:105,y:33});
+  tick(15);
+  const before=d.mood, e0=A.crowd.excitement();
+  assert.ok(e0>0.6 && before>B.venue().base+0.2,`5m out the crowd is up (${e0.toFixed(2)}, mood ${before.toFixed(2)})`);
+  m.score[0]+=5;m.tries[0]++;m.phase='set';m.set={kind:'try',team:0,x:110,y:33};Object.assign(m.ball,{state:'dead',carrier:null,x:110});
+  assert.equal(A.crowd.target(m,0).e,0,'in the try\'s set the instant reading is 0');
+  B.event('try',0);tick(2);
+  const held=A.crowd.excitement();
+  assert.ok(held>=0.55,`the held excitement stays up after a home try (${held.toFixed(2)})`);
+  assert.ok(d.talking && d.tryCall===d.token,`the try's own call is on air (${d.talking})`);
+  const talk=d.talking;d.talking='';const open=B.mood(m,d);d.talking=talk;
+  assert.ok(open>=before*0.9,`the ground holds up under the roar: ${open.toFixed(2)} after the try, ${before.toFixed(2)} before it`);
+  assert.ok(Math.abs(B.mood(m,d)-open*0.75)<1e-9,`the try's call ducks the ground to three quarters (${(B.mood(m,d)/open).toFixed(2)})`);
+  d.token++;
+  assert.ok(Math.abs(B.mood(m,d)-open*0.5)<1e-9,`any other voice still halves it (${(B.mood(m,d)/open).toFixed(2)})`);
+  d.talking='replay';d.tryCall=null;assert.ok(Math.abs(B.mood(m,d)-open*0.5)<1e-9,'a replay\'s voice too');d.talking='';
+  D.exitMatch();A.off();
+}
 Object.assign(S,{sound:false,presentation:true,fieldCalls:true});
 for(const [diff,international,on] of [[0,false,false],[2,true,false],[1,false,true],[2,false,true]]) {
   Object.assign(S,{diff,international});
@@ -104,4 +135,4 @@ for(const code of ['ShiftLeft','ShiftRight','Tab','Space','Enter']){
   assert.ok(!el('m-pause').hidden&&!blocked,'native key '+code);
 }
 D.resume();D.exitMatch();
-console.log('Three grounds passed. Fixture selection, both directions, possession, the 22, score, hush, voice ducking, echoes, pause, resume and teardown. Simulated audio.');
+console.log('Three grounds passed. Fixture selection, both directions, possession, the 22, score, hush, voice ducking, echoes, pause, resume and teardown; the ground held up after a home try and the try\'s call ducking it to three quarters. Simulated audio.');

@@ -64,13 +64,22 @@ function dayGroundMood(m,d) {
   const possession = d.owner===0 ? 0.085 : d.owner===1 ? -0.035 : 0;
   const hush=m.cut?.kind==='goal' && !m.cut.g.judged;
   const late=oneScore ? g.late : 0, close=d.now<d.climax ? 0.27 : 0;
-  // The attack's pull on the stands is the crowd's excitement (crowdTarget, src/sound.js): a home attack builds all of it, an away one a share (2026-12-19)
-  const threat=(typeof crowdTarget==='function' ? crowdTarget(m,crowdHome(m)).e : d.territory||0)*g.edge;
+  // The attack's pull on the stands is the crowd's excitement (src/sound.js): a home attack builds all of it, an away one a share (2026-12-19).
+  // The held excitement (crowdExcitement), not the instant reading (crowdTarget): the reading is 0 once a try is scored, and the held one stays up while
+  // the roar plays, so the ground no longer drops as the roar's swell comes in (the owner played build 13, 2026-12-19: "the sounds I'm not really hearing")
+  const threat=(typeof crowdExcitement==='function' ? crowdExcitement() : d.territory||0)*g.edge;
   const level=hush ? g.base*0.34 : d.intro ? g.base*1.35 :
     g.base + possession + threat + swing*g.swing + late + close;
   // The two ends lean in on a change of possession. Stay close to centre so
   // a headphone user can still place the louder, much narrower pass call.
   d.crowdSide=(d.owner===0 ? -1 : d.owner===1 ? 1 : 0)*g.width;
   d.crowdEnergy=clamp((level-g.base)*0.9,0,1);
-  return clamp(level*(d.talking ? 0.5 : 1),0.12,2.5);
+  return clamp(level*dayGroundDuck(d),0.12,2.5);
+}
+// The booth's voice over the ground: half, and three quarters for the try's own call (2026-12-19), so the crowd's swell under the roar is still heard.
+// The try's call is the one daySpeak started for a try (matchdayEvent), and only while that call is on air: d.tryCall is its token
+const DAY_DUCK = { voice:0.5, try:0.75 };
+function dayGroundDuck(d) {
+  if (!d.talking) return 1;
+  return d.tryCall!=null && d.tryCall===d.token ? DAY_DUCK.try : DAY_DUCK.voice;
 }

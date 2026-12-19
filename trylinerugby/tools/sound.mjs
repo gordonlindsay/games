@@ -457,7 +457,8 @@ function loadAlone(html) {
   }
   const srcRows = rows.filter(l => /^\| `[a-z0-9]+` \| https:/.test(l)), madeRows = rows.filter(l => /^\| `eleven-[a-z]+-[a-d]` \| ElevenLabs Sound Effects/.test(l));
   ok(srcRows.length >= 10 && srcRows.every(l => l.split(' | ')[3] === 'CC0'), `every downloaded source is CC0 (${srcRows.length} sources)`);
-  ok(madeRows.length === 8 && madeRows.every(l => l.split(' | ')[3] === ELEVEN && /\| "Rugby stadium crowd|\| "Excited rugby stadium crowd/.test(l)) && rows.filter(l => /^\| `[^`]+` \| /.test(l) && !/\.m4a`/.test(l)).length === srcRows.length + madeRows.length,
+  // 9 takes since 2026-12-19 (8 before): the bed, the rouse, three voice-led roars (two in roar-0, one in roar-1), the voice-led cheer and the first set's cheer-a, two groans
+  ok(madeRows.length === 9 && madeRows.every(l => l.split(' | ')[3] === ELEVEN && /\| "Rugby stadium crowd|\| "Excited rugby stadium crowd|\| "Huge rugby stadium crowd/.test(l)) && rows.filter(l => /^\| `[^`]+` \| /.test(l) && !/\.m4a`/.test(l)).length === srcRows.length + madeRows.length,
     `and every other source is one of the crowd's ElevenLabs takes, with its prompt (${madeRows.length} takes)`);
   ok(!/crowd_shouting|applause-clapping|Well Done|oooooooooo/.test(lic), 'the old crowd\'s CC0 sources, used by nothing now, are gone from the list');
   ok(!/CC-BY|CC BY|GPL|OGA-BY|personal use|non-?commercial/i.test(lic), 'and no other licence is named');

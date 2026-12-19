@@ -79,8 +79,13 @@ PROMPT = {
   'roar':  'Rugby stadium crowd erupting into a huge roar for a try, cheering and applause, outdoor, no music, no announcer',
   'cheer': 'Rugby stadium crowd short cheer and burst of applause for a big tackle, outdoor, no music, no announcer',
   'groan': 'Rugby stadium crowd groaning in disappointment, collective ohh as a chance is lost, outdoor, no music, no announcer',
+  # the second set, voice-led (2026-12-19, after the owner played build 13: "It still looks like a white noise cheer when I scored the try"): the first roars
+  # and cheers were mostly applause and shouting at 600 Hz to 2.4 kHz. Four roars, three cheers and four excited loops; the loops all rise as asked, so none is
+  # steady enough to loop and the rouse keeps up-d. Measures and picks: the note beside the takes (voices-picks.md)
+  'vroar':  'Huge rugby stadium crowd roar as a try is scored, thousands of deep voices shouting and roaring together, sustained, very little clapping, outdoor, no music, no announcer',
+  'vcheer': 'Rugby stadium crowd giving a short loud cheer, thousands of voices shouting yeah together, little clapping, outdoor, no music, no announcer',
 }
-for take in ['bed-d', 'up-d', 'roar-c', 'roar-b', 'cheer-a', 'cheer-b', 'groan-b', 'groan-d']:
+for take in ['bed-d', 'up-d', 'vroar-b', 'vroar-d', 'vroar-c', 'vcheer-b', 'cheer-a', 'groan-b', 'groan-d']:
   SRC['eleven-' + take] = (ELEVEN_PAGE, ELEVEN_BY, ELEVEN, f'elevenlabs/{take}.mp3', f'"{PROMPT[take.split("-")[0]]}"')
 fetched = lambda sid: MADE if SRC[sid][2] == ELEVEN else FETCHED
 NOTES = {   # what a source's own page says that its download does not
@@ -93,12 +98,16 @@ NOTES = {   # what a source's own page says that its download does not
 # A layer: (source, {start, dur, rate, at, db, hp, lp, fade}). rate > 1 is higher and shorter; rate may be [from, to], a glide.
 # An out: dur (trimmed and faded: fadein, fadeout), curve (shaped by it), or loop and xfade (a loop with its end crossfaded into its start)
 def L(src, **o): return (src, o)
-# the loudest-window target through the bus (dB), from soundRender in Chrome, 2026-11-09: what the recipes measure
+def BODY(src, db, **o): return L(src, hp=150, lp=380, db=db, **o)   # a crowd take's chest voices: itself again, 150 to 380 Hz, so many dB up
+# the loudest-window target through the bus (dB), from soundRender in Chrome, 2026-11-09: what the recipes measure. The roar's again on 2026-12-19, at its
+# new level of 0.85 (0.6 before: raised so the try stands 6 dB over the louder crowd at full cry); the limiter takes 0.4 dB of the 3 the level adds
 TARGET = { 'kick':-20.2, 'strike':-19.4, 'post':-20.5, 'pass':-41.0, 'catch':-37.8, 'fumble':-29.8, 'bounce':-28.1, 'tackle':-26.0,
-  'hit':-17.8, 'whiff':-38.3, 'whoosh':-35.3, 'roar':-21.0, 'cheer':-26.3, 'groan':-26.2, 'bed':-44.2,
-  'rouse':-38.2 }   # rouse has no recipe: the excited crowd is set 6 dB over the murmur, as both are heard at full cry (src/sound.js, SOUND.crowd.rouse)
+  'hit':-17.8, 'whiff':-38.3, 'whoosh':-35.3, 'roar':-18.6, 'cheer':-26.3, 'groan':-26.2, 'bed':-44.2,
+  'rouse':-38.2 }   # rouse has no recipe: the excited crowd's file is set 6 dB over the murmur's (src/sound.js, SOUND.crowd.rouse sets how much of it is heard at full cry)
+# SOUND.level, and the bed's peak (the rouse's with it) as 1: the bed and the rouse are made as loud as the recipe at a peak of 1, and SOUND.bed.peak
+# (3.2 since 2026-12-19) lifts the recording and the recipe alike, so the two still match and these numbers keep their meaning
 LEVEL = { 'kick':1.2, 'strike':1.2, 'post':1.25, 'pass':2, 'catch':0.9, 'fumble':0.45, 'bounce':1, 'tackle':0.72, 'hit':1.35, 'whiff':1.25,
-  'whoosh':0.6, 'roar':0.6, 'cheer':0.55, 'groan':0.58, 'bed':1, 'rouse':1 }   # SOUND.level, and the bed's peak (the rouse's at full cry)
+  'whoosh':0.6, 'roar':0.85, 'cheer':0.55, 'groan':0.58, 'bed':1, 'rouse':1 }
 WINDOW = { 'roar':0.4, 'cheer':0.4, 'groan':0.4 }                     # seconds; the rest 0.05, and a loop (the bed, the rouse) its RMS
 CAL = {'tackle': 0.9, 'pass': 2.4, 'catch': 3.4, 'kick': 2.4, 'bounce': 1.7, 'whoosh': -0.1, 'whiff': -0.5, 'hit': -0.5, 'bed': -4.9, 'roar': -5.4, 'cheer': -5.4, 'groan': -5.9, 'strike': -0.7, 'post': 0.8, 'fumble': -5.3, 'rouse': -4.9}                                                              # dB, measured in Chrome afterwards (the limiter)
 TRIM = 0.62                                                           # SOUND.trim: below the limiter, what the bus does to a level
@@ -122,12 +131,20 @@ OUTS = {   # in the order the game fetches them: the most frequent first
   'whiff': [dict(dur=0.15, layers=[L('swish4', start=0.02, rate=1.4)]), dict(dur=0.15, layers=[L('swish9', start=0.02, rate=1.35)])],
   'hit':   [dict(dur=0.6, layers=[L('kph1', start=0.01), L('punch2', db=-5), L('cloth4', start=0.06, db=-4), L('grass1', at=0.09, db=-6)]),
             dict(dur=0.6, layers=[L('kph3', start=0.01), L('punch3', db=-5), L('cloth2', start=0.08, db=-4), L('grass2', at=0.1, db=-6)])],
-  # The crowd: one ElevenLabs take a file, its own shape kept (none of the four roars builds for long: each erupts within half a second, and the
-  # build before a try is the crowd's excitement and the rouse under it). The loops are the steadiest stretch of each take: 3.5 dB from loudest to quietest 400 ms in the bed's, 7 in the rouse's
-  'bed':   [dict(loop=16.2, xfade=1.6, hp=100, layers=[L('eleven-bed-d', start=1.0, dur=18.0)])],
+  # The crowd: ElevenLabs takes, each its own shape kept (none of the roars builds for long: each erupts within half a second, and the build before a
+  # try is the crowd's excitement and the rouse under it). The loops are the steadiest stretch of each take: 3.5 dB from loudest to quietest 400 ms in the bed's, 7 in the rouse's.
+  # The bed is cut under 200 Hz (100 until 2026-12-19): it is set by its RMS, so what a phone speaker cannot play no longer takes up its level, and raising it
+  # (SOUND.bed.peak) makes it clearer, not boomier.
+  # The roars and cheers (2026-12-19) are the voice-led takes with a chest-voice body: the same take again, 150 to 380 Hz, under it (BODY), which puts the
+  # 250 Hz octave within about 5 dB of the loudest where the first roars had it 11 to 13 dB down. roar-0 is two takes, the second 1.1 s in, so it holds
+  # near its peak for over 2 s; roar-1 is one. The first cheer is the voice-led one; the second keeps the first set's cheer-a (as voiced as any new cheer
+  # but vcheer-b) with the same body
+  'bed':   [dict(loop=16.2, xfade=1.6, hp=200, layers=[L('eleven-bed-d', start=1.0, dur=18.0)])],
   'rouse': [dict(loop=9.2, xfade=1.6, hp=100, layers=[L('eleven-up-d', start=4.6, dur=11.0)])],
-  'roar':  [dict(dur=4.4, fadein=0.02, fadeout=0.4, hp=80, layers=[L('eleven-roar-c')]), dict(dur=4.4, fadein=0.02, fadeout=0.4, hp=80, layers=[L('eleven-roar-b')])],
-  'cheer': [dict(dur=2.4, fadein=0.02, fadeout=0.3, hp=80, layers=[L('eleven-cheer-a')]), dict(dur=2.4, fadein=0.02, fadeout=0.3, hp=80, layers=[L('eleven-cheer-b')])],
+  'roar':  [dict(dur=4.8, fadein=0.02, fadeout=0.5, hp=80, layers=[L('eleven-vroar-b'), BODY('eleven-vroar-b', 15), L('eleven-vroar-d', at=1.1, db=-2), BODY('eleven-vroar-d', 13, at=1.1)]),
+            dict(dur=4.4, fadein=0.02, fadeout=0.4, hp=80, layers=[L('eleven-vroar-c'), BODY('eleven-vroar-c', 15)])],
+  'cheer': [dict(dur=2.4, fadein=0.02, fadeout=0.3, hp=80, layers=[L('eleven-vcheer-b'), BODY('eleven-vcheer-b', 12)]),
+            dict(dur=2.4, fadein=0.02, fadeout=0.3, hp=80, layers=[L('eleven-cheer-a'), BODY('eleven-cheer-a', 12)])],
   'groan': [dict(dur=2.15, fadein=0.02, fadeout=0.3, hp=80, layers=[L('eleven-groan-b')]), dict(dur=2.15, fadein=0.02, fadeout=0.3, hp=80, layers=[L('eleven-groan-d')])],
   'strike':[dict(dur=0.42, layers=[L('punch5'), L('swish9', at=0.02, db=-9, rate=1.2)]),
             dict(dur=0.42, layers=[L('thwack7', start=0.015), L('swish4', at=0.02, db=-9, rate=1.2)])],
@@ -352,8 +369,9 @@ def licences(made):
   crowd = [k for k, files in made.items() if any(SRC[sid][2] == ELEVEN for _, _, _, spec in files for sid, _ in spec['layers'])]
   out = ['# Sound Licences', '',
     f'The crowd ({", ".join(crowd)}) was generated with ElevenLabs Sound Effects (model eleven_text_to_sound_v3) on {MADE} for this game,',
-    'on the owner\'s paid ElevenLabs plan, which grants commercial use. Each take\'s prompt is listed below; four takes of each prompt were',
-    'made and the ones used were picked by measurement. Every other recording in this folder is CC0 (public domain): no attribution is',
+    'on the owner\'s paid ElevenLabs plan, which grants commercial use. Each take\'s prompt is listed below; three or four takes of each prompt',
+    'were made and the ones used were picked by measurement (the roars and the first cheer from a second, voice-led set of prompts).',
+    'Every other recording in this folder is CC0 (public domain): no attribution is',
     f'needed and nothing can be withdrawn. Each of those is made from the sources listed for it, checked on its own page on {FETCHED},',
     'the day they were fetched. Kenney\'s packs are CC0 as a whole (their License.txt says so too). Neither the downloads nor the takes',
     'are in the repository. `tools/sound-make.py` makes these files again from them.', '',
