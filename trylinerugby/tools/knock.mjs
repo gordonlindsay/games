@@ -165,11 +165,12 @@ if (run && !args.length) {
    play several of these matches, so BASE, ON and SHIPS move to R_BASE, R_ON and R_SHIPS. With LOCAL off (1.6) and with the rerating off
    (8089294) this build gives BASE, ON and SHIPS exactly, and LOCAL off the whole chain as before (each in a child: rerateProofs). */
 const R_BASE = '1xcem9d y0oei4 j9ldy2 5hxuhe csptgo 197epv5 12sc2m0 k039co 13j70cm', R_ON = 'vxu97l dfl73x 7de5mb 18j6a63 158gg1l duvrzq 12sc2m0 l5cer1 d66d3m';
-const R_SHIPS = '1g7uefx x93o0l 11iqlan zmfxlu dhnvvw 8bgwd yidu6n hoi4c2 6r8mj6';   // re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the tool's match, Easy, Normal and Hard as played and Two Player moved, and the count of draws with them; AI v AI, the demo and Kids did not (was 1g7uefx x93o0l g9g6tf 5wvwdu 17o9pyn 1h4m4ts yidu6n 1k4go6o 1u5tzzt); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pin back. Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's match, Easy, Normal and Hard as played, Kids and Two Player, where your side's rucks have a picker, moved, and the count of draws with them; AI v AI and the demo did not. With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); R_BASE, R_ON and the older pins are builds before it, so they are checked with it off
+const R_SHIPS = '1g7uefx x93o0l 2i19vy zmfxlu llvcpo 1t57r09 yidu6n hoi4c2 1m7ef1h';   // re-pinned 19 Dec 2026 for a won Get Past's hand-back (MOVES.past: just past the tackler, the burst built over 0.5s): the tool's match, Normal and Hard as played and the count of draws moved; AI v AI, the demo, Easy, Kids and Two Player did not (was 1g7uefx x93o0l 11iqlan zmfxlu dhnvvw 8bgwd yidu6n hoi4c2 6r8mj6); MOVES='{"past":{"on":false}}' gives the old pin back. Before that, re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the tool's match, Easy, Normal and Hard as played and Two Player moved, and the count of draws with them; AI v AI, the demo and Kids did not (was 1g7uefx x93o0l g9g6tf 5wvwdu 17o9pyn 1h4m4ts yidu6n 1k4go6o 1u5tzzt); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pin back. Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's match, Easy, Normal and Hard as played, Kids and Two Player, where your side's rucks have a picker, moved, and the count of draws with them; AI v AI and the demo did not. With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); R_BASE, R_ON and the older pins are builds before it, so they are checked with it off
 const R_SHIPS_RUCK = '1g7uefx x93o0l jfxmsf 1g2chai tzckdu 7gmcl 12sc2m0 1c06ah8 u69kqy';   // 8fb3bc0 (1.10)
 begin('0 KNOCK off is 20cbcaf');
 const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = false;   // Adults' moment on the ball (src/space.js, 2026-12-16) came after every build pinned here, so this section runs with it off; tools/space.mjs pins it on
 const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   // the hold setting the pass's length (PASS_LEN, src/passing.js, 2026-12-19) came after them too: off for this section; tools/pass-length.mjs pins it on
+const GP = T.contact.MOVES.past, GP0 = !!GP.on; GP.on = false;   // a won Get Past's hand-back (MOVES.past, src/duels.js, 2026-12-19) came after them too: off for this section but the pin as the game ships; tools/edge.mjs checks it on
 if (LOCAL_ON) {
   const feats = (cl, cs) => { if (CL) CL.on = cl; if (CS) CS.on = cs; };
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on);   // the ruck picker (1.10.1): off for every build before it, as in the children (offRun)
@@ -188,7 +189,7 @@ if (LOCAL_ON) {
     ok(kidsOn.split(' ').every((h, i) => h !== kidsOff.split(' ')[i]), 'the switch changes both additional Kids matches');
   }
   feats(CL0, CS0); const ships0 = pins();
-  if (RP) RP.on = RP0; const ships = RP0 ? pins() : ships0;
+  if (RP) RP.on = RP0; GP.on = GP0; const ships = RP0 || GP0 ? pins() : ships0;
   if (RERATE && RP0) ok(ships0 === R_SHIPS_RUCK, `with the ruck picker as 1.10 (RUCKPICK off), as 8fb3bc0 (${ships0}, pinned ${R_SHIPS_RUCK})`);
   if (LOCAL_CHILD) { console.log([off, on, ships].join(' / ')); process.exit(failed ? 1 : 0); }   // the rerating off child (rerateProofs): 8089294's pins
   await rerateProofs(new URL(import.meta.url), [BASE, ON, SHIPS].join(' / '), ok);
@@ -211,6 +212,7 @@ if (LOCAL_ON) {
 }
 if (SP) SP.on = SP0;
 if (PL) PL.on = PL0;
+GP.on = GP0;
 done('0 KNOCK off is 20cbcaf');
 
 // a staged catch: p of team t takes a ball of `kind` with the other side's nearest man `mark` metres off (99: nobody near); f: the flight's extras

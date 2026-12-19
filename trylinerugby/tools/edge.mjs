@@ -65,7 +65,7 @@ const SHIPS = { same:'1ru8ljp 19l7k0m 1rcgzkw 1bj5ipc g42236 116jagk 11xa0za', e
    did (rerateProofs). Here the edge's own claims are checked again (EDGE on leaves SAME where EDGE off has it, and moves EASY) and the
    world's own pins are R_BASE, R_ON and R_SHIPS. */
 const R_BASE = { same:'1td6t9w i8y4se gu5f0a jkle55 1mvyoyy n6bbc6 rm4uvh', easy:'1m5p7h6 2ljohb awitnr' }, R_ON = 'vu5t2o 2ljohb nqxxg2';
-const R_SHIPS = { same:'1ru8ljp 19l7k0m 1e69ei4 1lc3cca 1ijdt4o 1thzi6w 11b8fdc', easy:'7nbk3s 1buhxl6 18btl5s' };   // re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the tool's balance match, the Normal and Hard arcade matches, Two Player and the Easy match moved, and the count of draws with them; AI v AI, the demo and the Kids match did not (were same:'1ru8ljp 19l7k0m 1lfenv2 1b0t19u 1yfw5ti 3mgif9 xx8etv', easy:'1czisr4 1buhxl6 1eckp2b'); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pins back. Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's balance match and the arcade matches, where the bot plays your side's rucks, moved; AI v AI, the demo, Two Player and the Kids matches did not (the Easy match did not either until the ball was held at the base for the picker, 1.10.1's third cut, which moved it too). With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); BASE, ON and the older pins are builds before it, so they are checked with it off
+const R_SHIPS = { same:'1ru8ljp 19l7k0m 1taa7aa 1lc3cca cm2xu9 1thzi6w 13mw3hu', easy:'1bnci5d 1buhxl6 1k6lt4n' };   // re-pinned 19 Dec 2026 for a won Get Past's hand-back (MOVES.past: just past the tackler, the burst built over 0.5s): the tool's balance match, the Hard arcade match, the Easy match and the count of draws moved; AI v AI, the demo, the Normal arcade match, Two Player and the Kids match did not (were same:'1ru8ljp 19l7k0m 1e69ei4 1lc3cca 1ijdt4o 1thzi6w 11b8fdc', easy:'7nbk3s 1buhxl6 18btl5s'); MOVES='{"past":{"on":false}}' gives the old pins back. Before that, re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the tool's balance match, the Normal and Hard arcade matches, Two Player and the Easy match moved, and the count of draws with them; AI v AI, the demo and the Kids match did not (were same:'1ru8ljp 19l7k0m 1lfenv2 1b0t19u 1yfw5ti 3mgif9 xx8etv', easy:'1czisr4 1buhxl6 1eckp2b'); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pins back. Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's balance match and the arcade matches, where the bot plays your side's rucks, moved; AI v AI, the demo, Two Player and the Kids matches did not (the Easy match did not either until the ball was held at the base for the picker, 1.10.1's third cut, which moved it too). With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); BASE, ON and the older pins are builds before it, so they are checked with it off
 const R_SHIPS_RUCK = { same:'1ru8ljp 19l7k0m tl5d1w 1bj5ipc g42236 19zweki 1vs5dye', easy:'1f2t7k7 175bo9x hvo8kh' };   // 8fb3bc0 (1.10)
 const line = (off, on, ships) => [off.same, off.easy, on.easy, ships.same, ships.easy].join(' / ');
 if (process.argv.includes('--pins')) {
@@ -75,6 +75,7 @@ if (process.argv.includes('--pins')) {
 begin('0 EDGE off is 90353c3');
 const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = false;   // Adults' moment on the ball (src/space.js, 2026-12-16) came after every build pinned here, so this section runs with it off; tools/space.mjs pins it on
 const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   // the hold setting the pass's length (PASS_LEN, src/passing.js, 2026-12-19) came after them too: off for this section; tools/pass-length.mjs pins it on
+const GP = T.contact.MOVES.past, GP0 = !!GP.on; GP.on = false;   // a won Get Past's hand-back (MOVES.past, src/duels.js, 2026-12-19) came after them too: off for this section but the pin as the game ships; section 3 checks it on
 if (LOCAL_ON) {
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on);   // the ruck picker (1.10.1): off for every build before it, as in the children (offRun)
   if (KN) KN.on = false; if (CL) CL.on = false; if (CS) CS.on = false; if (RP) RP.on = false;
@@ -92,7 +93,7 @@ if (LOCAL_ON) {
     ok(kidsOn.split(' ').every((h, i) => h !== kidsOff.split(' ')[i]), 'the switch changes both additional Kids matches');
   }
   if (KN) KN.on = true; if (CL) CL.on = CL0; if (CS) CS.on = CS0; const ships0 = pins();
-  if (RP) RP.on = RP0; const ships = RP0 ? pins() : ships0;
+  if (RP) RP.on = RP0; GP.on = GP0; const ships = RP0 || GP0 ? pins() : ships0;
   if (RERATE && RP0) ok(ships0.same === R_SHIPS_RUCK.same && ships0.easy === R_SHIPS_RUCK.easy, `with the ruck picker as 1.10 (RUCKPICK off), as 8fb3bc0 (${ships0.same} / ${ships0.easy}, pinned ${R_SHIPS_RUCK.same} / ${R_SHIPS_RUCK.easy})`);
   if (LOCAL_CHILD) { console.log(line(off, on, ships)); process.exit(failed ? 1 : 0); }   // the rerating off child (rerateProofs): 8089294's pins
   await rerateProofs(new URL(import.meta.url), line(BASE, { easy:ON }, SHIPS), ok);
@@ -120,6 +121,7 @@ if (LOCAL_ON) {
 }
 if (SP) SP.on = SP0;
 if (PL) PL.on = PL0;
+GP.on = GP0;
 done('0 EDGE off is 90353c3');
 
 /* 1. Who has it */
@@ -339,6 +341,54 @@ begin('3 Line Break');
     for (let s = 0; s < 4; s++) { const o = real(who, s); for (const k in t) t[k] += o[k]; }
     ok(t.calls > 0 && t.calls < t.carries && t.twice === 0 && t.them === 0, `${who === 'bot' ? 'the scripted bot' : 'the casual adult'}, four Easy matches: ${t.calls} Line Breaks called in ${t.carries} carries, ${t.twice} carries with two, the CPU ${t.them}`);
   }
+  /* 3b. The won Get Past's hand-back (MOVES.past, src/duels.js; 19 Dec 2026, the owner: "Line breaks jolt the player too far forward from
+     the line", fixed as "put him back just past the tackler and build the burst of speed up over about half a second"). A staged Get Past
+     on Easy, won in the gold, both ways: his first spot in the world is just past the tackler on his own run line, clear of him and with
+     no big step sideways; from there no step of his is bigger than a stride at top pace; his pace starts at the pace he ran in at and
+     builds to the burst's over about 0.5s, never snapping. With MOVES.past off, the old exit: 1.3m on and 1.2m aside, full pace at once */
+  const exitRun = (dir, on = true) => {
+    const XP = T.contact.MOVES.past, was = XP.on; XP.on = on;
+    T.newMatch(X.NATIONS[0], X.NATIONS[1], { halfLen:600, headless:true, humans:[true, false], duels:'live', diff:0, arcade:true });
+    const { U, O } = D.stage('past');
+    for (const p of M().players) if (p.team === 1 && p !== O) { p.x = 30 + 2*p.n; p.y = 5 + p.n*8; p.vx = p.vy = 0; }   // every other man of theirs behind him
+    T.update(STEP);
+    const k = M().cut, r = { open:!!(k && k.duel && k.kind === 'past') };
+    if (!r.open) { XP.on = was; return r; }
+    k.open = k.open0 = dir; k.feintAt = null;
+    const e = { x:U.x, y:U.y, v:Math.hypot(U.vx, U.vy) }, sx = U.vx/e.v, sy = U.vy/e.v;   // where he went in, and his run line
+    let n = 0;
+    while (M().cut === k && k.t < k.centre && n++ < 600) T.update(STEP);
+    T.input.flick = dir; T.update(STEP);
+    while (M().cut === k && n++ < 1200) T.update(STEP);
+    r.out = k.out; r.back = M().phase === 'play' && M().ball.carrier === U;
+    r.past = (U.x - O.x)*sx + (U.y - O.y)*sy; r.clear = Math.hypot(U.x - O.x, U.y - O.y); r.side = (U.y - O.y)*dir;
+    r.jump = Math.hypot(U.x - e.x, U.y - e.y); r.dy = Math.abs((U.x - e.x)*sy - (U.y - e.y)*sx); r.v0 = e.v;
+    r.v = [Math.hypot(U.vx, U.vy)]; r.step = 0; r.rise = 0;
+    for (let i = 0; i < 120 && M().phase === 'play' && M().ball.carrier === U; i++) {
+      const px = U.x, py = U.y, pv = r.v[r.v.length - 1];
+      T.input.jx = 1; T.input.jy = 0; T.update(STEP);
+      const v = Math.hypot(U.vx, U.vy);
+      r.v.push(v); r.step = Math.max(r.step, Math.hypot(U.x - px, U.y - py)); r.rise = Math.max(r.rise, v - pv);
+    }
+    r.top = Math.max(...r.v); r.at = s => r.v[Math.round(s/STEP)];
+    T.input.jx = 0; XP.on = was;
+    return r;
+  };
+  for (const dir of [-1, 1]) {
+    const g = exitRun(dir), w = dir < 0 ? 'Step Left' : 'Step Right';
+    ok(g.open && g.out === 'break' && g.back, `${w}: a staged Get Past on Easy won in the gold hands back to him (${g.out})`);
+    ok(g.past > 0 && g.past <= 1.0, `${w}: he comes back just past the tackler, ${g.past.toFixed(2)}m on along his run (no more than 1m)`);
+    ok(g.clear >= T.contact.CONTACT.downR && g.side > 0 && g.dy <= 1.0, `${w}: clear of him on the side he stepped to (${g.clear.toFixed(2)}m apart), ${g.dy.toFixed(2)}m sideways of his run line, ${g.jump.toFixed(2)}m from where he went in`);
+    ok(g.v.length > 100 && g.step <= 0.2, `${w}: two seconds on, no step of his over 0.2m (the biggest ${g.step.toFixed(3)}m)`);
+    ok(Math.abs(g.v[0] - g.v0) <= 0.3 && g.rise <= 0.15, `${w}: his pace starts at the pace he ran in at (${g.v0.toFixed(2)} to ${g.v[0].toFixed(2)} m/s) and never jumps (at most ${g.rise.toFixed(3)} m/s a step)`);
+    ok(g.top >= 1.08*g.v0 && g.at(0.25) < g.top - 0.4 && g.at(0.6) >= g.top - 0.1, `${w}: the burst builds over about half a second: ${g.v0.toFixed(2)}, ${g.at(0.25).toFixed(2)} at 0.25s, ${g.at(0.6).toFixed(2)} at 0.6s, top ${g.top.toFixed(2)} m/s`);
+  }
+  const old = exitRun(1, false);
+  ok(old.out === 'break' && near(old.past, 1.3, 0.05) && old.dy > 1.0 && old.v[0] >= 1.08*old.v0, `MOVES.past off: the old exit, ${old.past.toFixed(2)}m past him, ${old.dy.toFixed(2)}m aside and ${old.v[0].toFixed(2)} m/s on the first step from ${old.v0.toFixed(2)}`);
+  // the ramp is the Get Past exit's alone: a burst set after it, as a sold Dummy's or a Key Pass runner's, is at full pace at once
+  { const C = T.contact, U = M().players[3]; C.setBoost(U, 1.09, 2.0, 0.5); U.boost = 1.9;   // a ramped burst 0.1s in
+    const vR = C.maxSpeed(U); C.setBoost(U, 1.09, 2.0); const vN = C.maxSpeed(U); U.boost = 0; const v1 = C.maxSpeed(U);
+    ok(!U.boostRamp && vR > v1 && vR < vN - 0.3 && near(vN, v1*(1 + (1.09 - 1)), 1e-9) && near(Math.hypot(U.vx, U.vy), vN, 1e-9), `a burst with no ramp after a ramped one: no ramp left, its full x1.09 at once (${v1.toFixed(2)} m/s plain, ${vR.toFixed(2)} 0.1s into the ramp, ${vN.toFixed(2)} unramped, and his pace set to it)`); }
 }
 done('3 Line Break');
 

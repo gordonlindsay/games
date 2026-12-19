@@ -1896,6 +1896,13 @@ Scrums, lineouts, duels and goal kicks open a close-up: the pitch and the clock 
 A mistimed duel falls back to the odds the open game would have given, so a duel is never a trap. A tap after the
 verdict skips the replay.
 
+A won Get Past hands back with the tackler down where the close-up met him and your man just past him on his own run line,
+0.5m on and at least 1m clear on the side he stepped to, and the burst's extra pace builds over 0.5s from the pace he ran in
+at (`MOVES.past`; 19 December 2026, the owner after build 14: "Line breaks jolt the player too far forward from the line").
+Before, he came back 1.3m on along the line to the tackler and 1.2m aside, 2.9 to 4.7m from where he went in and up to 4m
+sideways, at full burst pace on the first step; now 2.0 to 3.1m, mostly straight on, with no step in his pace. The burst's
+size and length are as before. `MOVES='{"past":{"on":false}}'` gives the old exit exactly.
+
 Head to head, the other player is the man opposite, the chooser: he guards a shoulder in Get Past (at most a feint and back),
 drifts or rushes in a Key Pass (a drift let go before the lock is a fake), makes one step as the carrier in a Tackle, and
 dummies as the passer in a Block. The CPU's plan is drawn as in one player and runs until his first fresh input, so a still
@@ -1929,7 +1936,7 @@ pinned by `hints.mjs` and `tutorial.mjs`.
 ### Contact
 
 Every number here is in six one-line constants in `index.html`, `CONTACT`, `RUCK`, `SPRINT`, `RUNON` (passing),
-`MOVES` (the Side Step and the Dummy) and `TDUEL` (the Tackle duel's trigger), and the harness overrides them from the environment:
+`MOVES` (the Side Step, the Dummy and a won Get Past's hand-back) and `TDUEL` (the Tackle duel's trigger), and the harness overrides them from the environment:
 `CONTACT='{"bind":0.3}' SPRINT='{"mul":[1.25,1.25,1.2]}' RUNON='{"cpu":0.6}' MOVES='{"step":{"push":4}}' TDUEL='{"hold":0.5}' node tools/bot.mjs`.
 Arrays are by level (Easy, Normal, Hard). New engine code reads the two-player shims (`isHuman`, `inputOf`, `ctrlOf`,
 `levelOf`, `setCtrl`), never `team === 0` or `M.ctrl`, so a second human seat slots in without a rewrite.

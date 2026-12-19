@@ -150,7 +150,7 @@ function maxSpeed(p) {
   let s = 7.6 + (M.career ? careerNatOf(p) : M.nat[p.team]).pace*0.25;   // a career match: your player's own pace
   if (cpuSide(p.team)) s *= diffOf(p.team).cpuSpeed;
   let f = 1;
-  if (p.boost > 0) f *= 1 + ((p.boostMul || 1) - 1)*Math.min(1, p.boost/0.6);
+  if (p.boost > 0) f *= 1 + ((p.boostMul || 1) - 1)*Math.min(1, p.boost/0.6)*(p.boostRamp > 0 ? Math.min(1, (p.boost0 - p.boost)/p.boostRamp) : 1);   // a ramped burst (a won Get Past, MOVES.past) builds over boostRamp s
   if (M.surge && M.surge.team === p.team) f *= 1.08;
   if (p.chase > 0) f *= chaseMul(p);                        // chasing his side's kick (src/chase.js)
   if (onFire(p.team)) f *= ARCADE.fire.speed;
