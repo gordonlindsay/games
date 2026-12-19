@@ -193,7 +193,8 @@ for (const [name, o, k] of [['Minis', { diff:0, kids:true, kidsR:0.5 }, 0], ['Ju
 }
 
 // 7b. the Dummy shows the pass and throws nothing, so the hold's length has no say in it: with nobody inside a tap's reach it still sells to
-// a man out to the 22m the ring used to pick (the review of 2026-12-19: shownPass's tap reach of 11.5m had killed it for support 13m wide),
+// a man out to the age's longest pass, as the CPU's Dummy (the review of 2026-12-19: shownPass's tap reach of 11.5m had killed it for support 13m wide;
+// the second review: not out to the old 22m, a pass no full hold could throw),
 // through the real input path (a run, the stick pulled back and pushed on, as tools/moves.mjs) and the Dummy card's trigger
 { const KD = C.MOVES.dummy, bite0 = KD.bite.slice(); KD.bite = [1, 1, 1];
   const dummy = (w, on) => {
@@ -204,11 +205,12 @@ for (const [name, o, k] of [['Minis', { diff:0, kids:true, kidsR:0.5 }, 0], ['Ju
     inp.jx = 0; const out = { d:hyp(r.x - c.x, r.y - c.y), n:M().stats.dummies0 || 0, sold:M().stats.sold0 || 0, to:q.biteTo === r, tap:C.shownPass(c).to };
     P.on = true; return out;
   };
-  const near1 = dummy([3, 6], true), wide = dummy([2, 13], true), far = dummy([3, 20], true), off = dummy([2, 13], false);
+  const near1 = dummy([3, 6], true), wide = dummy([2, 13], true), long = dummy([3, 16.5], true), far = dummy([3, 20], true), off = dummy([3, 20], false);
   KD.bite = bite0;
   ok(near1.n === 1 && near1.to, `support ${near1.d.toFixed(1)}m away (a tap's reach): back and on is a Dummy, sold onto him`);
   ok(wide.n === 1 && wide.sold === 1 && wide.to && wide.tap === null, `support ${wide.d.toFixed(1)}m wide, past a tap's reach (no ring for a tap): still a Dummy, sold onto him (${wide.n}/${wide.sold})`);
-  ok(far.n === 1 && far.to && off.n === 1, `and out to the old 22m: ${far.d.toFixed(1)}m (${far.n}), as with it off (${off.n})`);
+  ok(long.n === 1 && long.to, `out to the age's longest pass: ${long.d.toFixed(1)}m on Adults (${long.n})`);
+  ok(far.n === 0 && off.n === 1, `but not past it: ${far.d.toFixed(1)}m is no Dummy (${far.n}), where with it off the old 22m reach still sells it (${off.n})`);
   fresh(); const { c } = stage([[2, 13]]); M().players.find(p => p.team === 1).x = 65; const r0 = rndCalls();
   ok(C.dummyTo(c) && C.shownPass(c).to === null && rndCalls() === r0, 'the man it shows it to needs no tap\'s ring, and finding him draws nothing'); }
 

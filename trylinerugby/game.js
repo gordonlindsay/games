@@ -11566,11 +11566,11 @@ function shownLen(c, pref, p) {                           // shownPass when the 
   if (out.free && out.free === out.to && out.marked) out.free = null;
   return out;
 }
-function dummyTo(c) {                                     // the man a Dummy shows the pass to: the ring's, or with nobody in a tap's reach (PASS_LEN) the man the ring used to pick, 22m out. A dummy throws nothing, so the hold's length has no say in it
+function dummyTo(c) {                                     // the man a Dummy shows the pass to: the ring's, or with nobody in a tap's reach (PASS_LEN) the man the ring used to pick, out to the age's longest pass (passMax: 18m Adults, 15m Juniors, 12m Minis), as the CPU's Dummy. A dummy throws nothing, but it sells only a pass a full hold could throw
   const to = shownPass(c).to;
   if (to || !passLenOn()) return to;
   const inp = inputOf(c.team);
-  return pickReceiver(c, inp ? inp.world().y : 0, 22);
+  return pickReceiver(c, inp ? inp.world().y : 0);
 }
 function bestReceiver(p) {
   const d = dirOf(p.team); let best = null, bs = -1e9;
