@@ -550,6 +550,7 @@ function crowdStep(C, m, dt, home = 0) {
   }
   C.score = m.score ? m.score.slice() : null;
   if (m.phase === 'goal' || m.cut?.kind === 'goal') C.att = null;   // a kick at goal: its verdict has its own cheer or groan (goal-kicks.js), so a miss's drop-out is not groaned again
+  if (C.att && C.att.team !== home && m.cut?.duel && m.cut.good && m.cut.U && m.cut.U.team !== C.att.team) C.att = null;   // an away attack's duel won by the home side's man: its verdict has its own cheer (duels.js), so the turnover after it is not cheered again
   if (C.att && T.own != null && T.own !== C.att.team) {      // the other side has it: turned over, or held up and their restart
     if (C.att.toLine <= S.lost && C.att.peak >= S.groan) {
       said = C.att.team === home ? 'groan' : 'relief';
@@ -560,7 +561,7 @@ function crowdStep(C, m, dt, home = 0) {
   if (T.team != null) {                                      // an attack is followed from inside the 22 until it is back past the far mark
     if (C.att && C.att.team === T.team) { C.att.toLine = Math.min(C.att.toLine, T.toLine); C.att.peak = Math.max(C.att.peak, T.raw); }
     else if (T.toLine <= S.near && T.own === T.team) C.att = { team:T.team, toLine:T.toLine, peak:T.raw };
-    if (T.toLine > S.far) C.att = null;
+    if (C.att && C.att.team === T.team && T.toLine > S.far) C.att = null;   // its own side back past the far mark. A ball loose off the other side (a charge-down) is no end of it: whoever gathers says
   }
   let to = T.e, tau = to > C.e ? S.rise : S.fall;
   if (C.t < C.hold) { to = Math.max(to, S.joy); tau = S.fall; }

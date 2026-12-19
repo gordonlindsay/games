@@ -80,7 +80,7 @@ function hintOpenPick(s, t, la, lb) {                       // which open-play c
     let front = 99, ai = 99;
     for (const q of M.players) { if (q.team === t || !onFeet(q) || (q.x - c.x)*d <= 0.5) continue; const dd = dist(q, c); if (Math.abs(q.y - c.y) < 3) front = Math.min(front, dd); if (!ringed(q)) ai = Math.min(ai, dd); }
     if (front >= 3.5 && front <= 6) cands.push('step');
-    if (ai >= 3 && ai <= 7 && shownPass(c).to) cands.push('dummy');
+    if (ai >= 3 && ai <= 7 && dummyTo(c)) cands.push('dummy');   // the man the Dummy would show it to (dummyTo, src/passing.js)
   }
   for (const id of OPEN_HINTS) if (cands.includes(id) && !H.shown.has(id)) return id;
   return null;

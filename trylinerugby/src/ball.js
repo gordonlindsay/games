@@ -14,7 +14,7 @@ function updateBallAir(dt) {
       if (q.team === f.team || q.down > 0 || f.rolled.has(q)) continue;
       if (f.long && u > 0.18 && u < 0.82) continue;          // the loop is over the men in between; the contest is at the passer and the receiver
       if (!out || !canPlay(q)) continue;                     // nobody takes it from his hands, and a man retiring or offside never does; each keeps his roll for later in the flight
-      if (hyp(q.x-b.x, q.y-b.y) < 1.1 && b.z < 2.3) {
+      if (hyp(q.x-b.x, q.y-b.y) < 1.1 && b.z < 2.3) {         // 2.3m: as high as he can take it (an ordinary pass's arc stays under it: PASS_LEN.top, src/passing.js)
         f.rolled.add(q);
         const pI = ringed(q) ? 0.4 : (cpuSide(q.team) ? diffOf(q.team).cpuIntercept : M.two ? DIFF[levelOf(f.team)].cpuIntercept : 0.18);   // an AI interceptor in two player reads at the passer's level, as the CPU does against a human
         if (rnd() < pI) { catchBall(q, 'intercept'); return; }

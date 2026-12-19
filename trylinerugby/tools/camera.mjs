@@ -242,8 +242,8 @@ const RING = 0.6, WHITE = 'rgba(244,241,232,.95)', frameLog = () => capture(() =
   for (const seed of [13, 26, 39, 52, 65, 78, 91, 104, 117, 130, 247]) runs.push([844, 390, false, 3, 5400, seed]);
   for (const seed of [13, 26, 39, 91]) { runs.push([844, 390, false, 3, 5400, seed, { arcade:true }, 0]); runs.push([844, 390, false, 3, 5400, seed, { arcade:true, humans:[false, true] }, 1]); }
   // These seeded matches, and the budget below, came before the hold set the pass's length (PASS_LEN, src/passing.js, 2026-12-19), which
-  // plays every one of them differently: they run with it off. Its drawing adds nothing to a match's worst warm frame, and a whole Mid match
-  // with it on stays inside this budget: tools/pass-length.mjs, 8
+  // plays every one of them differently: they run with it off. Its drawing adds a few calls to a frame (at most 28, the same state drawn
+  // with it on and off), and a whole Mid match with it on keeps its worst warm frame inside this budget: tools/pass-length.mjs, 8b
   const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;
   for (const [W, H, rm, cam, len, seed, o, team] of runs) {
     D.view(W, H); D.setRM(rm);

@@ -1,7 +1,7 @@
 // The crowd's excitement (src/sound.js: crowdTarget, crowdStep, crowdFrame) and the silent time up (the owner, 2026-12-19: "Crowd noises need to be
 // more realistic. Home crowd growing louder when running towards tryline for example" and "Stop the time up buzzer sound").
 // The reading off the play, its build towards the line, home against away, pace and a clear run, the murmur at a stoppage, the smooth step, the groan,
-// the relief and the hold after a home score; then the real bed under a match on the audio stand-in of tools/sound.mjs: the stage on the recorded and
+// the relief and the hold after a home score (a charge-down's loose ball no end of the attack, a home duel's own cheer not followed by the relief); then the real bed under a match on the audio stand-in of tools/sound.mjs: the stage on the recorded and
 // synthesised crowd alike, moved only by setTargetAtTime, upstream of the ground's mood and the booth's ducking; the recorded crowd's excited loop (the rouse,
 // the owner, 2026-12-19: "Yes make new recordings"), silent at rest and taking over from the murmur as the excitement rises; and no horn when the clock runs
 // out or the Golden Try starts. Nothing here may change the match or draw a random number. Exits 1 on any failure.
@@ -114,6 +114,32 @@ function CRnear(d) { return CR.near(d); }
   stage(1, toX(1, 4), { blocked:true }); for (let i = 0; i < 30; i++) CR.step(C, T.M, dt, 0);
   ok(C.tense > 0.5 && C.e < CR.target(T.M, 1).e, `an away attack 4m out: the home crowd tense (${C.tense.toFixed(2)}), the noise less than a home one's`);
   stage(0, toX(1, 4), { blocked:true }); ok(CR.step(C, T.M, dt, 0) === 'relief', 'turned over there: the relief');
+  // a charge-down (chargeDownBy, src/passing.js): the ball loose off the defender's hands, so the last touch is the other side's, 100m from
+  // the line they attack. That is no end of the attack: the groan when they gather it, and the relief the other way round (the review of 2026-12-19)
+  const loose = (last, x) => { Object.assign(T.M.ball, { state:'loose', carrier:null, f:null, last, x, y:35 }); };
+  CR.reset(C); C.score = T.M.score.slice();
+  stage(0, toX(0, 3), { blocked:true }); for (let i = 0; i < 30; i++) CR.step(C, T.M, dt, 0);
+  { const said = []; loose(1, toX(0, 3)); for (let i = 0; i < 20; i++) said.push(CR.step(C, T.M, dt, 0));
+    stage(1, toX(0, 3), { blocked:true }); const g = CR.step(C, T.M, dt, 0);
+    ok(said.every(s => s === null) && g === 'groan', `a home attack 3m out charged down, loose off the defender: nothing while it rolls, the groan when they gather (${g})`); }
+  CR.reset(C); C.score = T.M.score.slice();
+  stage(1, toX(1, 4), { blocked:true }); for (let i = 0; i < 30; i++) CR.step(C, T.M, dt, 0);
+  { loose(0, toX(1, 4)); for (let i = 0; i < 20; i++) CR.step(C, T.M, dt, 0);
+    stage(0, toX(1, 4), { blocked:true }); const g = CR.step(C, T.M, dt, 0); ok(g === 'relief', `an away attack 4m out charged down and gathered by the home side: the relief (${g})`); }
+  // a home man wins a duel against an away attack at the home line (an intercept): the verdict cheers (duels.js), so the turnover after the
+  // close-up says nothing more; a duel he loses, or one an away attacker's side wins, leaves the crowd's own reaction to it
+  const duel = (good, U, frames = 40) => { T.M.phase = 'cut'; T.M.cut = { duel:true, kind:'block', good, U, out:good ? 'intercept' : 'pass' }; const said = []; for (let i = 0; i < frames; i++) said.push(CR.step(C, T.M, dt, 0)); T.M.cut = null; T.M.phase = 'play'; return said; };
+  const homeMan = () => T.M.players.find(p => p.team === 0 && p !== T.M.ball.carrier), awayMan = () => T.M.players.find(p => p.team === 1 && p !== T.M.ball.carrier);
+  CR.reset(C); C.score = T.M.score.slice();
+  stage(1, toX(1, 4), { blocked:true }); for (let i = 0; i < 30; i++) CR.step(C, T.M, dt, 0);
+  { const said = duel(true, homeMan()); stage(0, toX(1, 4), { blocked:true }); const g = CR.step(C, T.M, dt, 0); let more = 0; for (let i = 0; i < 30; i++) if (CR.step(C, T.M, dt, 0)) more++;
+    ok(said.every(s => s === null) && g === null && !more, `a home man intercepts in a close-up 4m from his line: the verdict's cheer alone, no relief after it (${g}, ${more} more)`); }
+  CR.reset(C); C.score = T.M.score.slice();
+  stage(1, toX(1, 4), { blocked:true }); for (let i = 0; i < 30; i++) CR.step(C, T.M, dt, 0);
+  { duel(false, homeMan()); stage(0, toX(1, 4), { blocked:true }); const g = CR.step(C, T.M, dt, 0); ok(g === 'relief', `a duel he lost there, then a turnover: the relief as before (${g})`); }
+  CR.reset(C); C.score = T.M.score.slice();
+  stage(0, toX(0, 3), { blocked:true }); for (let i = 0; i < 30; i++) CR.step(C, T.M, dt, 0);
+  { duel(true, awayMan()); stage(1, toX(0, 3), { blocked:true }); const g = CR.step(C, T.M, dt, 0); ok(g === 'groan', `an away man wins a duel against a home attack 3m out: the home crowd still groans (${g})`); }
   // no groan for an attack lost far out, or one that never got going
   CR.reset(C); C.score = T.M.score.slice();
   stage(0, toX(0, 35), { blocked:true }); for (let i = 0; i < 30; i++) CR.step(C, T.M, dt, 0);

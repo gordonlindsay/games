@@ -12,8 +12,10 @@ const LONG = { arm:0.18, auto:0.6, gate:0.12, range:32, knock:0.03 };   // hold 
      and so does every pass a side throws (bestReceiver, pickLong, the team plan's wide outlet).
    - The ball: its pace runs from `speed`[0] of passSpeed's at `pop` metres to `speed`[1] at the Adults' max (a spin pass is thrown
      harder, yet still takes longer), so at handling 3 a 5m pop takes about 0.39s as before and an 18m spin pass about 1.09s, before the
-     lead; a Kids match slower on its flight lever. The arc is `arc`[0] + `arc`[1] × distance metres high (0.66m over 5m, 1.6m over 18m),
-     where every pass was 0.5m; a skip pass keeps its loop over the man it skips.
+     lead; a Kids match slower on its flight lever. The arc is `arc`[0] + `arc`[1] × distance metres high (0.66m over 5m, 1.02m over 10m),
+     where every pass was 0.5m, and never more than `top` (from about 12m): thrown from and caught at 1.1m, an ordinary pass then peaks
+     at 2.25m, under the 2.3m a defender can take it at (updateBallAir, src/ball.js), so it is as interceptable all the way as the flat
+     pass was. Only a skip pass loops over the men in between: it keeps its own loop, and its own exemption in the middle of the flight.
      `spin`: turns a second the ball is drawn spinning on its long axis, from the shortest to the longest (render-pitch.js, render-behind.js).
    - Drills keep their own passing (practice), and with `on` false (PASS_LEN='{"on":false}' in the harness) the game plays exactly as
      32643fa, draw for draw. */
@@ -26,6 +28,7 @@ const PASS_LEN = {
   full:0.75,                 // seconds to a full hold, when it throws itself
   speed:[1, 1.15],
   arc:[0.3, 0.072],
+  top:1.15,                  // the arc's most, so an ordinary pass's peak (1.1m + this) stays under ball.js's 2.3m interception reach
   spin:[2.5, 6],
 };
 // PASS_LEN_TUNE
@@ -204,6 +207,12 @@ function shownLen(c, pref, p) {                           // shownPass when the 
   if (out.free && out.free === out.to && out.marked) out.free = null;
   return out;
 }
+function dummyTo(c) {                                     // the man a Dummy shows the pass to: the ring's, or with nobody in a tap's reach (PASS_LEN) the man the ring used to pick, 22m out. A dummy throws nothing, so the hold's length has no say in it
+  const to = shownPass(c).to;
+  if (to || !passLenOn()) return to;
+  const inp = inputOf(c.team);
+  return pickReceiver(c, inp ? inp.world().y : 0, 22);
+}
 function bestReceiver(p) {
   const d = dirOf(p.team); let best = null, bs = -1e9;
   for (const q of M.players) {
@@ -233,7 +242,7 @@ function doPass(from, to, o) {
   }
   T = hyp(tx-b.x, ty-b.y)/v + 0.06;
   const dist = hyp(tx-b.x, ty-b.y);
-  const H = o.long ? Math.min(6.4, 1.5 + dist*0.11) : passLenOn() ? PASS_LEN.arc[0] + dist*PASS_LEN.arc[1] : 0.5;   // higher with the distance, so a long pass sails over the skipped man's defender; with the hold setting the length a short one arcs with its distance too
+  const H = o.long ? Math.min(6.4, 1.5 + dist*0.11) : passLenOn() ? Math.min(PASS_LEN.top, PASS_LEN.arc[0] + dist*PASS_LEN.arc[1]) : 0.5;   // higher with the distance, so a long pass sails over the skipped man's defender; with the hold setting the length an ordinary one arcs with its distance too, kept low enough to be intercepted
   b.state = 'air'; b.carrier = null; b.last = from.team;
   b.f = { kind:'pass', team:from.team, x0:b.x, y0:b.y, x1:tx, y1:ty, t:0, T, H, z0:1.1, z1:1.1, rolled:new Set(o.skip || []), onside:null, target:to,
     sure:!!o.sure, boost:o.boost || null, long:!!o.long };

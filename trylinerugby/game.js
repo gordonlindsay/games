@@ -11371,8 +11371,10 @@ const LONG = { arm:0.18, auto:0.6, gate:0.12, range:32, knock:0.03 };   // hold 
      and so does every pass a side throws (bestReceiver, pickLong, the team plan's wide outlet).
    - The ball: its pace runs from `speed`[0] of passSpeed's at `pop` metres to `speed`[1] at the Adults' max (a spin pass is thrown
      harder, yet still takes longer), so at handling 3 a 5m pop takes about 0.39s as before and an 18m spin pass about 1.09s, before the
-     lead; a Kids match slower on its flight lever. The arc is `arc`[0] + `arc`[1] × distance metres high (0.66m over 5m, 1.6m over 18m),
-     where every pass was 0.5m; a skip pass keeps its loop over the man it skips.
+     lead; a Kids match slower on its flight lever. The arc is `arc`[0] + `arc`[1] × distance metres high (0.66m over 5m, 1.02m over 10m),
+     where every pass was 0.5m, and never more than `top` (from about 12m): thrown from and caught at 1.1m, an ordinary pass then peaks
+     at 2.25m, under the 2.3m a defender can take it at (updateBallAir, src/ball.js), so it is as interceptable all the way as the flat
+     pass was. Only a skip pass loops over the men in between: it keeps its own loop, and its own exemption in the middle of the flight.
      `spin`: turns a second the ball is drawn spinning on its long axis, from the shortest to the longest (render-pitch.js, render-behind.js).
    - Drills keep their own passing (practice), and with `on` false (PASS_LEN='{"on":false}' in the harness) the game plays exactly as
      32643fa, draw for draw. */
@@ -11385,6 +11387,7 @@ const PASS_LEN = {
   full:0.75,                 // seconds to a full hold, when it throws itself
   speed:[1, 1.15],
   arc:[0.3, 0.072],
+  top:1.15,                  // the arc's most, so an ordinary pass's peak (1.1m + this) stays under ball.js's 2.3m interception reach
   spin:[2.5, 6],
 };
 // PASS_LEN_TUNE
@@ -11563,6 +11566,12 @@ function shownLen(c, pref, p) {                           // shownPass when the 
   if (out.free && out.free === out.to && out.marked) out.free = null;
   return out;
 }
+function dummyTo(c) {                                     // the man a Dummy shows the pass to: the ring's, or with nobody in a tap's reach (PASS_LEN) the man the ring used to pick, 22m out. A dummy throws nothing, so the hold's length has no say in it
+  const to = shownPass(c).to;
+  if (to || !passLenOn()) return to;
+  const inp = inputOf(c.team);
+  return pickReceiver(c, inp ? inp.world().y : 0, 22);
+}
 function bestReceiver(p) {
   const d = dirOf(p.team); let best = null, bs = -1e9;
   for (const q of M.players) {
@@ -11592,7 +11601,7 @@ function doPass(from, to, o) {
   }
   T = hyp(tx-b.x, ty-b.y)/v + 0.06;
   const dist = hyp(tx-b.x, ty-b.y);
-  const H = o.long ? Math.min(6.4, 1.5 + dist*0.11) : passLenOn() ? PASS_LEN.arc[0] + dist*PASS_LEN.arc[1] : 0.5;   // higher with the distance, so a long pass sails over the skipped man's defender; with the hold setting the length a short one arcs with its distance too
+  const H = o.long ? Math.min(6.4, 1.5 + dist*0.11) : passLenOn() ? Math.min(PASS_LEN.top, PASS_LEN.arc[0] + dist*PASS_LEN.arc[1]) : 0.5;   // higher with the distance, so a long pass sails over the skipped man's defender; with the hold setting the length an ordinary one arcs with its distance too, kept low enough to be intercepted
   b.state = 'air'; b.carrier = null; b.last = from.team;
   b.f = { kind:'pass', team:from.team, x0:b.x, y0:b.y, x1:tx, y1:ty, t:0, T, H, z0:1.1, z1:1.1, rolled:new Set(o.skip || []), onside:null, target:to,
     sure:!!o.sure, boost:o.boost || null, long:!!o.long };
@@ -14254,7 +14263,7 @@ function updateBallAir(dt) {
       if (q.team === f.team || q.down > 0 || f.rolled.has(q)) continue;
       if (f.long && u > 0.18 && u < 0.82) continue;          // the loop is over the men in between; the contest is at the passer and the receiver
       if (!out || !canPlay(q)) continue;                     // nobody takes it from his hands, and a man retiring or offside never does; each keeps his roll for later in the flight
-      if (hyp(q.x-b.x, q.y-b.y) < 1.1 && b.z < 2.3) {
+      if (hyp(q.x-b.x, q.y-b.y) < 1.1 && b.z < 2.3) {         // 2.3m: as high as he can take it (an ordinary pass's arc stays under it: PASS_LEN.top, src/passing.js)
         f.rolled.add(q);
         const pI = ringed(q) ? 0.4 : (cpuSide(q.team) ? diffOf(q.team).cpuIntercept : M.two ? DIFF[levelOf(f.team)].cpuIntercept : 0.18);   // an AI interceptor in two player reads at the passer's level, as the CPU does against a human
         if (rnd() < pI) { catchBall(q, 'intercept'); return; }
@@ -14850,7 +14859,7 @@ function gestureStep(t, dt) {                              // one human side's o
   if (G.pull != null) { if (backKey) G.kb = true; if (keyHeld) G.keyed = true; if (G.t - G.pull > KD.ret) G.pull = null; }
   if (G.pull != null && G.t > G.pull && F >= KD.on) {
     G.pull = null; G.lastRun = 0;
-    if ((!G.keyed || G.kb) && M.dclock - c.dumAt >= KD.cd) { const v = G.v; if (dummyPass(c, shownPass(c).to)) { c.dumAt = M.dclock; if (v) { c.vx = v.x; c.vy = v.y; } } }   // on keys the pull must have been the back key itself; the cooldown is the carrier's, on the match clock, as the CPU's is
+    if ((!G.keyed || G.kb) && M.dclock - c.dumAt >= KD.cd) { const v = G.v; if (dummyPass(c, dummyTo(c))) { c.dumAt = M.dclock; if (v) { c.vx = v.x; c.vy = v.y; } } }   // on keys the pull must have been the back key itself; the cooldown is the carrier's, on the match clock, as the CPU's is
   }
 }
 /* Phase A reads every human slot's edges; Phase B resolves the side in possession first (the carrier's team, the passer's team
@@ -22947,6 +22956,7 @@ function crowdStep(C, m, dt, home = 0) {
   }
   C.score = m.score ? m.score.slice() : null;
   if (m.phase === 'goal' || m.cut?.kind === 'goal') C.att = null;   // a kick at goal: its verdict has its own cheer or groan (goal-kicks.js), so a miss's drop-out is not groaned again
+  if (C.att && C.att.team !== home && m.cut?.duel && m.cut.good && m.cut.U && m.cut.U.team !== C.att.team) C.att = null;   // an away attack's duel won by the home side's man: its verdict has its own cheer (duels.js), so the turnover after it is not cheered again
   if (C.att && T.own != null && T.own !== C.att.team) {      // the other side has it: turned over, or held up and their restart
     if (C.att.toLine <= S.lost && C.att.peak >= S.groan) {
       said = C.att.team === home ? 'groan' : 'relief';
@@ -22957,7 +22967,7 @@ function crowdStep(C, m, dt, home = 0) {
   if (T.team != null) {                                      // an attack is followed from inside the 22 until it is back past the far mark
     if (C.att && C.att.team === T.team) { C.att.toLine = Math.min(C.att.toLine, T.toLine); C.att.peak = Math.max(C.att.peak, T.raw); }
     else if (T.toLine <= S.near && T.own === T.team) C.att = { team:T.team, toLine:T.toLine, peak:T.raw };
-    if (T.toLine > S.far) C.att = null;
+    if (C.att && C.att.team === T.team && T.toLine > S.far) C.att = null;   // its own side back past the far mark. A ball loose off the other side (a charge-down) is no end of it: whoever gathers says
   }
   let to = T.e, tau = to > C.e ? S.rise : S.fall;
   if (C.t < C.hold) { to = Math.max(to, S.joy); tau = S.fall; }
@@ -26053,7 +26063,7 @@ function hintOpenPick(s, t, la, lb) {                       // which open-play c
     let front = 99, ai = 99;
     for (const q of M.players) { if (q.team === t || !onFeet(q) || (q.x - c.x)*d <= 0.5) continue; const dd = dist(q, c); if (Math.abs(q.y - c.y) < 3) front = Math.min(front, dd); if (!ringed(q)) ai = Math.min(ai, dd); }
     if (front >= 3.5 && front <= 6) cands.push('step');
-    if (ai >= 3 && ai <= 7 && shownPass(c).to) cands.push('dummy');
+    if (ai >= 3 && ai <= 7 && dummyTo(c)) cands.push('dummy');   // the man the Dummy would show it to (dummyTo, src/passing.js)
   }
   for (const id of OPEN_HINTS) if (cands.includes(id) && !H.shown.has(id)) return id;
   return null;
@@ -35264,7 +35274,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     DUEL_SLOW, TDUEL, cutRate, CUT_IN, hintFor, hintShown:() => hintShown, hintOpen:() => HO, hintsOn, setHints, syncHints, hintDev, chipHtml, keycapsFor, renderHintSwitches, tutCards, tutHtml, tutStart, tutAdvance, tutPlay, tut:() => (M ? M.tut : null), tutSeen, tutMark, tutReset, tutMoment, tutSeatOf, TUT_IDS, OPEN_HINTS, placeStick, platesFloor, safeInsets, stickRest, tagBox, nearestAct, releaseTouch, phoneUpright, coachTick, coachClear, coachLast:() => coachLast, COACH_IDS, COACH_LINE },
   contact:{ matchMild, CONTACT, RUCK, RUCKPICK, startSet, playFrom, SPRINT, commitTackle, resolveContact, contactStep, releaseBind, joinTackle, tackle, resolveRuck, tackleChecks, userTackle, canDive, canOffload, offload, looseInContact, collide, moveAll, wrongFoot, tackleChance,
     maxSpeed, sprintLevel, sprintable, sprintPress, sprintPick, sprintOn, sprintTick, bestChaser, cpuSprintWant, cleanThrough, ahead, gapAhead, offloadTarget, switchTarget, switchUseful, switchPlayer, computeTargets, commitPoint, COVER, drawPos, tag, isHuman, ctrlOf, levelOf, ruckBox, ruckSpot, ruckSet, ruckPlace, ruckJob,
-    LONG, PASS_LEN, passLenOn, passReach, passLine, passPlan, passFill, passMax, passSpeedLen, passRoll, ART_ARMS, pickReceiver, pickLong, passAim, shownPass, passOrBlock, doPass, blockSpec, RUNON, PASS_FLIGHT, SUPPORT, openShoulder, shoulderPoint, holdShoulder, runOn, leadPass, runOnTarget, passPace, passSpeed, handleUser, userStep,
+    LONG, PASS_LEN, passLenOn, passReach, passLine, passPlan, passFill, passMax, passSpeedLen, passRoll, ART_ARMS, pickReceiver, pickLong, passAim, shownPass, dummyTo, passOrBlock, doPass, blockSpec, RUNON, PASS_FLIGHT, SUPPORT, openShoulder, shoulderPoint, holdShoulder, runOn, leadPass, runOnTarget, passPace, passSpeed, handleUser, userStep,
     MOVES, gestureStep, sideStep, dummyPass, pressure },
   kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
     dropZone, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },

@@ -6,9 +6,12 @@
 //   3. the hold: nothing for LONG.arm, then the length grows to the age's max at PASS_LEN.full, the ring stepping out man by man (gold past
 //      the nearest, his faint ring kept), and it throws itself at PASS_LEN.full through the real input path
 //   4. by age: Minis, Juniors and Adults reach their own max, a hold included
-//   5. the ball: its pace and its flight time both grow with the length, the arc too, and a skip pass still loops over the man it skips
+//   5. the ball: its pace and its flight time both grow with the length, the arc too up to its top, and a skip pass still loops over the man
+//      it skips; 5b. an ordinary pass stays under the 2.3m an interceptor reaches, so a defender under its middle gets his roll at every length
+//      (as with it off), and a skip pass still loops over him
 //   6. the CPU keeps to the same max (bestReceiver, pickReceiver, pickLong, the team plan's outlet)
-//   7. census: bot matches on each age, every tap inside a tap's reach and every pass inside the max
+//   7. census: bot matches on each age, every tap inside a tap's reach and every pass inside the max; 7b. the Dummy sells to support past a
+//      tap's reach, out to the old 22m (a dummy throws nothing)
 //   8. the drawing: the length filling round the passer's ring, the ball spinning in the air, its soft shadow, the passer's follow-through,
 //      and its cost over whole matches on Mid and Top (tools/camera.mjs measures its seeded matches with PASS_LEN off)
 // node tools/pass-length.mjs           (VERBOSE=1 lists every check)
@@ -27,7 +30,11 @@ const pins = () => [play(61, { diff:0, arcade:true }), play(62, { diff:1, arcade
   play(65, { arcade:true, duels:'off', humans:[true, true], levels:[1, 1] }), play(66, { auto:true, humans:[false, false], diff:1 })].join(' ');   // Juniors, Adults, Professional (a tool's match), Minis, Two Player, AI v AI
 if (process.argv.includes('--pins')) { if (P) { P.on = true; console.log(`ON '${pins()}'`); P.on = false; } console.log(`OFF '${pins()}'`); process.exit(0); }
 const OFF = 'tum1p1 58ottf supju7 3tzz0f q8qzyn dj7tym';   // GAME=<32643fa>/index.html node tools/pass-length.mjs --pins
-const ON = '1v6xehz 1j3df0t 1472fvz snuaob 1wen51f yfiav5';   // the same six with PASS_LEN on, as this build ships (ee1c4fd's review): the other tools pin their matches with it off, so these are the shipped game's. Re-pin only from a change that moves them on purpose
+const ON = '1v6xehz hfl28m 1472fvz snuaob 1wen51f 1r19laj';   // the same six with PASS_LEN on, as this build ships (ee1c4fd's review): the other tools pin their matches with it off, so these are the shipped game's. Re-pin only from a change that moves them on purpose
+// Re-pinned when an ordinary pass's arc was capped at PASS_LEN.top (the review of 2026-12-19, 5b): Adults (62) and AI v AI (66) each have an
+// ordinary pass (18.0m and 13.8m) that the uncapped arc carried over a defender's 2.3m reach and the capped one does not, so he gets his roll
+// there. With the cap lifted (PASS_LEN='{"top":99}' node tools/pass-length.mjs --pins) this build gives the pin before it,
+// '1v6xehz 1j3df0t 1472fvz snuaob 1wen51f yfiav5', exactly
 P.on = true;   // this tool pins it on, whatever the env says (a gate run with PASS_LEN='{"on":false}' still checks it)
 ok(P.on && JSON.stringify(P.tap) === '[9,9.5,10]' && JSON.stringify(P.max) === '[12,15,18]' && P.over === 1.5 && P.full === 0.75, 'on, a tap reaches 9, 9.5 and 10m (Minis, Juniors, Adults), a full hold 12, 15 and 18m at 0.75s, 1.5m of give');
 { const on = pins(); P.on = false; const off = pins(); P.on = true;
@@ -124,15 +131,37 @@ fresh();
     C.doPass(c, r); const f = M().ball.f, len = hyp(f.x1 - f.x0, f.y1 - f.y0); out.push({ dd, len, T:f.T, v:len/(f.T - 0.06), H:f.H });
   }
   const up = k => out.every((o, i) => !i || o[k] > out[i - 1][k]);
-  ok(up('T') && up('v') && up('H'), `flight time, pace and arc all grow with the length: ${out.map(o => `${o.len.toFixed(1)}m ${o.T.toFixed(2)}s ${o.v.toFixed(1)}m/s ${o.H.toFixed(2)}m`).join('; ')}`);
+  const capped = o => Math.min(P.top, P.arc[0] + P.arc[1]*o.len);
+  ok(up('T') && up('v') && out.every((o, i) => !i || o.H > out[i - 1].H || o.H === P.top), `flight time and pace grow with the length, the arc too until its top of ${P.top}m: ${out.map(o => `${o.len.toFixed(1)}m ${o.T.toFixed(2)}s ${o.v.toFixed(1)}m/s ${o.H.toFixed(2)}m`).join('; ')}`);
   ok(out[0].T > 0.2 && out[0].T < 0.5 && out[3].T > 0.7 && out[3].T < 1.4, `a short pass is quick and a long spin pass takes its time (${out[0].T.toFixed(2)}s, ${out[3].T.toFixed(2)}s)`);
-  ok(out.every(o => near(o.H, P.arc[0] + P.arc[1]*o.len, 1e-9)), 'the arc is PASS_LEN.arc by the distance');
+  ok(out.every(o => near(o.H, capped(o), 1e-9)) && out[0].H < P.top && out[3].H === P.top, 'the arc is PASS_LEN.arc by the distance, no more than PASS_LEN.top');
   const { c, at:[a, f] } = stage([[3, 4], [5, 15]]); C.doPass(c, f, { long:true, skip:[a] }); const L = M().ball.f, lenL = hyp(L.x1 - L.x0, L.y1 - L.y0);
   ok(L.long && near(L.H, Math.min(6.4, 1.5 + lenL*0.11), 1e-9) && L.H > P.arc[0] + P.arc[1]*lenL, `a skip pass still loops over the man it skips (${L.H.toFixed(2)}m)`);
   const deep = o => { fresh(o); const k = stage([[8, 6]]); C.doPass(k.c, k.at[0]); return M().ball.f.T; };   // a man deep enough that the law never caps the pace
   const tA = deep({}), tK = deep({ kids:true, diff:0 });
   ok(tK > tA + 0.02, `Minis' passes hang longer on the flight lever (${tK.toFixed(3)}s against ${tA.toFixed(3)}s over 10m)`);
   P.on = false; fresh(); const o = stage([[4, 12]]); C.doPass(o.c, o.at[0]); ok(M().ball.f.H === 0.5, 'off: the old flat 0.5m arc'); P.on = true; }
+
+// 5b. an ordinary pass stays interceptable all the way, as the flat 0.5m pass was (the review of 2026-12-19: an arc of 0.3m + 0.072m a metre
+// took any pass over about 12.5m above ball.js's 2.3m reach for the middle of its flight). A defender stood on the line under the middle of the
+// flight, held there: the ball comes within his reach low enough for him to get his roll at every length up to the max, on and off alike; a
+// skip pass still loops over him (its own exemption in the middle of the flight)
+{ const under = (w, on, o = {}) => {
+    P.on = on; fresh(); const { c, at:[r] } = stage([w]); C.doPass(c, r, o); const b = M().ball, f = b.f;
+    const q = M().players.find(p => p.team === 1), mx = (f.x0 + f.x1)/2, my = (f.y0 + f.y1)/2;
+    let rolled = false, top = 0;
+    for (let n = 0; n < 200 && b.state === 'air' && b.f === f; n++) {
+      Object.assign(q, { x:mx, y:my, vx:0, vy:0, down:0, offside:0, tcd:9 }); r.x = f.x1; r.y = f.y1;
+      T.update(STEP); top = Math.max(top, b.f === f ? b.z : 0); if (f.rolled.has(q) || b.carrier === q) rolled = true;
+    }
+    P.on = true; return { len:hyp(f.x1 - f.x0, f.y1 - f.y0), H:f.H, peak:1.1 + f.H, top, rolled };
+  };
+  const res = [[3, 8], [3, 11.5], [4, 13], [4, 15], [5, 16.5]].map(w => ({ on:under(w, true), off:under(w, false) }));
+  ok(res.every(r => r.on.peak < 2.3 && r.on.top < 2.3), `with it on an ordinary pass never rises past 2.3m: peaks ${res.map(r => `${r.on.len.toFixed(1)}m ${r.on.peak.toFixed(2)}m`).join(', ')}`);
+  ok(res.every(r => r.on.rolled && r.off.rolled), `a defender under the middle of its flight gets his roll at every length, as with it off (${res.map(r => `${r.on.len.toFixed(1)}m ${r.on.rolled ? 'yes' : 'no'}/${r.off.rolled ? 'yes' : 'no'}`).join(', ')})`);
+  { P.on = true; fresh(); const k = stage([[4, P.max[2] - 0.5]]); const d0 = hyp(k.at[0].x - k.c.x, k.at[0].y - k.c.y); C.doPass(k.c, k.at[0]); const f = M().ball.f; ok(!f.long && 1.1 + f.H < 2.3, `a hold to a lone man ${d0.toFixed(1)}m away (no skip, so not a long pass) peaks at ${(1.1 + f.H).toFixed(2)}m, under the reach too`); }
+  const skip = under([5, 15], true, { long:true });
+  ok(!skip.rolled && skip.peak > 2.3, `a skip pass still loops over the man in the middle (${skip.peak.toFixed(2)}m, no roll)`); }
 
 // 6. the CPU keeps to the same max
 for (const [name, o, k] of [['Juniors', { diff:0 }, 1], ['Adults', { diff:1 }, 2]]) {
@@ -162,6 +191,26 @@ for (const [name, o, k] of [['Minis', { diff:0, kids:true, kidsR:0.5 }, 0], ['Ju
   ok(st.cpu >= 3 && st.cpuLong === 0, `${name}: the CPU's ${st.cpu} passes all inside ${P.max[k]}m (longest ${st.worstCpu.toFixed(1)}m)`);
   ok(st.you > 5 && st.youLong === 0, `${name}: the bot's ${st.you} taps all inside a tap's reach of ${P.tap[k] + P.over}m, with the 1m kept for a press held through the catch and the step's run (longest ${st.worstTap.toFixed(1)}m)`);
 }
+
+// 7b. the Dummy shows the pass and throws nothing, so the hold's length has no say in it: with nobody inside a tap's reach it still sells to
+// a man out to the 22m the ring used to pick (the review of 2026-12-19: shownPass's tap reach of 11.5m had killed it for support 13m wide),
+// through the real input path (a run, the stick pulled back and pushed on, as tools/moves.mjs) and the Dummy card's trigger
+{ const KD = C.MOVES.dummy, bite0 = KD.bite.slice(); KD.bite = [1, 1, 1];
+  const dummy = (w, on) => {
+    P.on = on; fresh(); const { c, at:[r] } = stage([w]); const q = M().players.find(p => p.team === 1), inp = S.inputOf(0); inp.gest = null;
+    const hold = () => { Object.assign(q, { x:c.x + 5, y:c.y, vx:0, vy:0, tcd:9, down:0 }); };
+    for (let n = 0; n < 30; n++) { inp.jx = 1; inp.jy = 0; hold(); c.x = 60; r.x = 60 - w[0]; r.y = 35 + w[1]; T.update(STEP); }
+    for (const f of [[0.6, 0], [0.2, 0], [0.1, 0], [0.1, 0], [0.5, 0], [0.9, 0]]) { inp.jx = f[0]; inp.jy = f[1]; hold(); T.update(STEP); }
+    inp.jx = 0; const out = { d:hyp(r.x - c.x, r.y - c.y), n:M().stats.dummies0 || 0, sold:M().stats.sold0 || 0, to:q.biteTo === r, tap:C.shownPass(c).to };
+    P.on = true; return out;
+  };
+  const near1 = dummy([3, 6], true), wide = dummy([2, 13], true), far = dummy([3, 20], true), off = dummy([2, 13], false);
+  KD.bite = bite0;
+  ok(near1.n === 1 && near1.to, `support ${near1.d.toFixed(1)}m away (a tap's reach): back and on is a Dummy, sold onto him`);
+  ok(wide.n === 1 && wide.sold === 1 && wide.to && wide.tap === null, `support ${wide.d.toFixed(1)}m wide, past a tap's reach (no ring for a tap): still a Dummy, sold onto him (${wide.n}/${wide.sold})`);
+  ok(far.n === 1 && far.to && off.n === 1, `and out to the old 22m: ${far.d.toFixed(1)}m (${far.n}), as with it off (${off.n})`);
+  fresh(); const { c } = stage([[2, 13]]); M().players.find(p => p.team === 1).x = 65; const r0 = rndCalls();
+  ok(C.dummyTo(c) && C.shownPass(c).to === null && rndCalls() === r0, 'the man it shows it to needs no tap\'s ring, and finding him draws nothing'); }
 
 // 8. the drawing
 {
