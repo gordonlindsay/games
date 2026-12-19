@@ -22442,16 +22442,28 @@ const SOUND = {
   trim:0.62,                                                 // takes back the make-up gain a compressor adds by itself. Every level below sits under this
   ceiling:[0.62, 0.89],                                      // the curve after it: straight up to the first, bending so nothing passes the second
   maxNodes:120, maxVoices:14, reserve:24,                    // live nodes the voices may hold (the bus's six are not counted), and room kept for the largest recipe
-  level:{ whistle:1, long:1, horn:0.55, kick:1.2, kickoff:1.55, strike:1.2, post:1.25, pass:2, catch:0.9, fumble:0.45, bounce:1, tackle:0.72, hit:1.35, whiff:1.25, trip:1.5, whoosh:0.6, tick:6.5, tap:1.7, gather:1.6, roar:0.6, cheer:0.55, groan:0.58 },   // one number a sound: what the ears ask for goes here
+  level:{ whistle:1, long:1, horn:0.55, kick:1.2, kickoff:1.55, strike:1.2, post:1.25, pass:2, catch:0.9, fumble:0.45, bounce:1, tackle:0.72, hit:1.35, whiff:1.25, trip:1.5, whoosh:0.6, tick:6.5, tap:1.7, gather:1.6, roar:0.85, cheer:0.55, groan:0.58 },   // one number a sound: what the ears ask for goes here
   wakeTries:3, wakeGap:0.4, pendAge:0.25,                    // taps a stuck context gets before it is rebuilt (iOS can leave one stuck), their spacing, and how stale a held sound may be
-  bed:{ peak:1, fadeIn:1.6, fadeOut:0.35 },
+  // the crowd's loudness, recording and recipe alike. 3.2 (1 before, about 10 dB quieter) since the owner played build 13 on 2026-12-19: "the new sounds have
+  // loaded, or well, some of them have ... the sounds I'm not really hearing": the bed sat about 20 dB under the effects, near silent on a phone speaker.
+  // The roar went from 0.6 to 0.85 with it, so a try still stands 6 dB over the crowd at full cry (tools/browser.mjs measures both)
+  bed:{ peak:3.2, fadeIn:1.6, fadeOut:0.35 },
   // the fewest seconds between two of the same sound: past this they only pile up. Unlisted: 0.03
   gap:{ roar:0.9, cheer:0.6, groan:0.6, long:0.5, horn:0.5, whistle:0.12, post:0.1, tick:0.05, tap:0.04, catch:0.05, bounce:0.05, pass:0.04, gather:0.25 },
   // which sound gives way when there are too many: the lowest first, then the oldest. A voice is never cut for a lesser one
   rank:{ whistle:3, long:3, horn:3, roar:2, cheer:2, groan:2, strike:2, post:2, hit:2, kick:2, kickoff:2, tackle:2 },
   // a recording each time: how far its speed may move either way (pitch with it). Unlisted: 0.04
   vary:{ pass:0.07, whoosh:0.07, whiff:0.07, bounce:0.05, roar:0.02, cheer:0.02, groan:0.02, post:0.015 },
-  swell:{ roar:[2.2, 1.4, 2.4], cheer:[1.6, 0.7, 1.6] },     // the crowd bed under a roar or a cheer: rises to this, holds so many seconds, settles over so many
+  // the crowd bed under a roar or a cheer: [up, hold, back, full]. It goes to up from a crowd at rest and to full from a crowd at full cry (the excitement at 1),
+  // in between by the excitement (bedSwellTo), over a quarter of a second; holds so many seconds; settles back to 1 over so many.
+  // The roar's up was 2.2 until 2026-12-19: over a bed 10 dB louder it brought the crowd's own loops level with the roar, the wash the owner heard as "a white
+  // noise cheer". Then 1.4 from any crowd, until the review of 2026-12-19 measured the try with the matchday director: a try is scored at full cry, and a crowd
+  // at full cry lifted 1.4 more left the roar under 6 dB clear of it. Hence full. The swell is the crowd's rise to meet the roar or the cheer, and a crowd
+  // already at full cry has no rise left: its loops give way instead, a sidechain's dip, while the recording (the same crowd erupting) carries the moment.
+  // Under a roar it dips to 0.8; under a cheer to 0.5, since a cheer is quieter than the crowd at full cry it may play over (a line break 5m out was 2.8 dB
+  // under it with no director). From rest it still rises, as at a drop goal from range or the booth's welcome at an international ground. The cheer's up is
+  // 1.35 (1.6 until the review): a conversion's cheer with no director stood only 3.3 dB over the crowd rising under it. tools/browser.mjs measures them all
+  swell:{ roar:[1.4, 1.4, 2.4, 0.8], cheer:[1.35, 0.7, 1.6, 0.5] },
   // The crowd's excitement, 0 to 1, read from the play every frame (crowdTarget, crowdStep): the owner, 2026-12-19, "Home crowd growing louder when running towards tryline".
   // far, near, line: metres from the line the carrier attacks. Nothing beyond far, build[0] by near (the 22), build[1] by line (the 5m), 1 on the line itself.
   // pace: forward speed in m/s that adds all of pace[1]; clear: a run with nobody standing in front of him (a line break). Both count more the nearer the line.
@@ -22460,10 +22472,12 @@ const SOUND = {
   // groan: how excited it must have got, for the groan (a home attack) or the relief (an away one). joy: held for after seconds once the home side scores.
   // gain: the bed's level at 0 and at 1 where the matchday director does not set it; tone: its low-pass in Hz at 0 and at 1; dip: the level for sink seconds after a lost attack
   // rouse: the recorded crowd's excited loop over its murmur (the owner, 2026-12-19: "Yes make new recordings"). Silent up to rouse[0] of the excitement,
-  // rouse[1] of it at 1, and the murmur under it down to rouse[2] there: an equal-power crossfade, so the excited crowd takes over rather than the murmur growing
+  // rouse[1] of it at 1, and the murmur under it down to rouse[2] there: an equal-power crossfade, so the excited crowd takes over rather than the murmur growing.
+  // With the bed 10 dB up (bed.peak, 2026-12-19) the build is a little narrower, so the roar still clears it: gain[1] 1.75 to 1.4 and rouse[1] 1 to 0.7. At rest
+  // the crowd is 10 dB louder, at full cry about 5 dB, and the excitement still adds about 7 dB, the tone opening with it
   crowd:{ far:50, near:22, line:5, build:[0.2, 0.65], pace:[8, 0.12], clear:0.2, away:0.45, tense:0.3,
     rise:0.3, fall:0.9, sink:0.2, sinkFor:1.6, lost:10, groan:0.4, joy:0.55, after:2.6,
-    gain:[0.85, 1.75], tone:[3200, 12000], q:0.707, dip:0.65, glide:0.12, every:0.08, rouse:[0.15, 1, 0.5] },
+    gain:[0.85, 1.4], tone:[3200, 12000], q:0.707, dip:0.65, glide:0.12, every:0.08, rouse:[0.15, 0.7, 0.5] },
   loadTries:3, loadGap:20,                                   // a recording that failed is asked for again at a later tap, this many times, this many seconds apart
 };
 // the key every sfx() call uses, and the name on the sound test page, in the page's order
@@ -22488,10 +22502,10 @@ const SOUND_FILES = {
   whoosh:[['whoosh-0.95de910210.m4a', 0.106667], ['whoosh-1.a734fa8a5b.m4a', 0.106667], ['whoosh-2.ff9a60a1b9.m4a', 0.170667]],
   whiff:[['whiff-0.5f1336e665.m4a', 0.106667], ['whiff-1.33f1aa3c5a.m4a', 0.149333]],
   hit:[['hit-0.7c02e02f4d.m4a', 0.618667], ['hit-1.76444026bb.m4a', 0.618667]],
-  bed:[['bed-0.d5bb7fff99.m4a', 16.192, 0.042667]],
+  bed:[['bed-0.61cdfdd63b.m4a', 16.192, 0.042667]],
   rouse:[['rouse-0.1803d266e1.m4a', 9.194667, 0.042667]],
-  roar:[['roar-0.b3e9a9c85c.m4a', 4.416], ['roar-1.288e15be16.m4a', 4.416]],
-  cheer:[['cheer-0.8780d71504.m4a', 2.410667], ['cheer-1.e594bd7db3.m4a', 2.410667]],
+  roar:[['roar-0.4cfea1c7da.m4a', 4.8], ['roar-1.fd9f2121e5.m4a', 4.416]],
+  cheer:[['cheer-0.76aed0cb0d.m4a', 2.410667], ['cheer-1.2d866df7b6.m4a', 2.410667]],
   groan:[['groan-0.0193c6ee97.m4a', 2.154667], ['groan-1.ce07fc81c5.m4a', 2.154667]],
   strike:[['strike-0.ef07d6d4dc.m4a', 0.426667], ['strike-1.4335da66d0.m4a', 0.405333]],
   post:[['post-0.533a9c8f66.m4a', 1.002667], ['post-1.fc3534fe13.m4a', 1.002667]],
@@ -22907,12 +22921,13 @@ function bedSync(want, synth) {                              // called every fra
   if (!BED) { BED = bedBuild(AC, BUS.input, synth, CROWD_MOOD); VOICES.push(BED); }
   else if (BED.sample && !BED.rouse && sndHas('rouse')) bedRouse(BED);   // the excited crowd's file came in after the murmur's: in at 0, and glided up
 }
-function bedSwell(k) {                                       // a roar or a cheer: the crowd under it rises with it and settles
+function bedSwell(k) {                                       // a roar or a cheer: the crowd under it rises with it (or, at full cry, gives way to it) and settles
   if (!BED || !BED.swell) return;
-  const g = BED.swell.gain, now = BED.a.currentTime, [up, hold, back] = SOUND.swell[k];
-  g.cancelScheduledValues(now); g.setValueAtTime(Math.max(1, Math.min(up, g.value || 1)), now);
-  g.linearRampToValueAtTime(up, now + 0.25); g.setTargetAtTime(1, now + 0.25 + hold, back/3);
+  const g = BED.swell.gain, now = BED.a.currentTime, [, hold, back] = SOUND.swell[k], to = bedSwellTo(k, CROWD_MOOD.e);
+  g.cancelScheduledValues(now); g.setValueAtTime(Math.max(Math.min(1, to), Math.min(Math.max(1, to), g.value || 1)), now);   // from where it is, between 1 and where it goes
+  g.linearRampToValueAtTime(to, now + 0.25); g.setTargetAtTime(1, now + 0.25 + hold, back/3);
 }
+const bedSwellTo = (k, e) => { const [up, , , full] = SOUND.swell[k]; return up + (full - up)*Math.max(0, Math.min(1, e)); };   // up at rest, full at full cry
 
 /* ---------- the crowd's excitement ----------
    A level from 0 to 1 read off the play: the side with the ball, how near its carrier is to the line he attacks (rising gently from 50m, sharply inside the 22
@@ -23425,15 +23440,31 @@ function dayGroundMood(m,d) {
   const possession = d.owner===0 ? 0.085 : d.owner===1 ? -0.035 : 0;
   const hush=m.cut?.kind==='goal' && !m.cut.g.judged;
   const late=oneScore ? g.late : 0, close=d.now<d.climax ? 0.27 : 0;
-  // The attack's pull on the stands is the crowd's excitement (crowdTarget, src/sound.js): a home attack builds all of it, an away one a share (2026-12-19)
-  const threat=(typeof crowdTarget==='function' ? crowdTarget(m,crowdHome(m)).e : d.territory||0)*g.edge;
+  // The attack's pull on the stands is the crowd's excitement (src/sound.js): a home attack builds all of it, an away one a share (2026-12-19).
+  // The held excitement (crowdExcitement), not the instant reading (crowdTarget): the reading is 0 once a try is scored, and the held one stays up while
+  // the roar plays, so the ground no longer drops as the roar's swell comes in (the owner played build 13, 2026-12-19: "the sounds I'm not really hearing")
+  const threat=(typeof crowdExcitement==='function' ? crowdExcitement() : d.territory||0)*g.edge;
   const level=hush ? g.base*0.34 : d.intro ? g.base*1.35 :
     g.base + possession + threat + swing*g.swing + late + close;
   // The two ends lean in on a change of possession. Stay close to centre so
   // a headphone user can still place the louder, much narrower pass call.
   d.crowdSide=(d.owner===0 ? -1 : d.owner===1 ? 1 : 0)*g.width;
   d.crowdEnergy=clamp((level-g.base)*0.9,0,1);
-  return clamp(level*(d.talking ? 0.5 : 1),0.12,2.5);
+  return clamp(dayCeiling(level)*dayGroundDuck(d),0.12,2.5);
+}
+// The stands' ceiling (the review of 2026-12-19): past knee the mood rises at ratio of the rate. The roar is a recording at one level and a try is scored at
+// full cry, so the crowd at its loudest has to stay clear of it. At an international ground, late in a one-score game, a home attack on the line put the mood
+// at 2.1 and the roar only 5.6 dB over the crowd; now 1.44 and 8.9 dB (tools/browser.mjs: every ground 6 or more). Under the knee nothing changes: every
+// ground at rest, and a club ground nearly all the way. An international or county ground in open play is up to about 1.2 dB quieter, inside the 10m
+// 1.7 to 2.6 dB, and at full cry late in a one-score game 3.3
+const DAY_CEILING = { knee:1, ratio:0.4 };
+const dayCeiling = x => x <= DAY_CEILING.knee ? x : DAY_CEILING.knee + (x - DAY_CEILING.knee)*DAY_CEILING.ratio;
+// The booth's voice over the ground: half, and three quarters for the try's own call (2026-12-19), so the crowd's swell under the roar is still heard.
+// The try's call is the one daySpeak started for a try (matchdayEvent), and only while that call is on air: d.tryCall is its token
+const DAY_DUCK = { voice:0.5, try:0.75 };
+function dayGroundDuck(d) {
+  if (!d.talking) return 1;
+  return d.tryCall!=null && d.tryCall===d.token ? DAY_DUCK.try : DAY_DUCK.voice;
 }
 // Private commentary pack. Local, mono, fixed-rate PCM audio. Match choices use
 // only the current play, with no signalling to any external service.
@@ -23860,7 +23891,7 @@ function matchdayBegin() {
   dayState = { match:M, ground:dayGroundPick(), weather:dayChooseWeather(), now:0, intro, next:0, mixAt:0, token:0, talking:'',
     last:{}, lastCall:-100, lastLine:-100, pending:null, since:0, lastKick:null, read:null,
     counts:{}, answer:null, replyOnAir:null, replyTimes:{}, lastReply:-100, hands:null,
-    cue:null, candidate:null, callIndex:0, climax:0, second:false, close:false, captionUntil:0, mood:1 };
+    cue:null, candidate:null, callIndex:0, climax:0, second:false, close:false, captionUntil:0, mood:1, tryAsk:false, tryCall:null };
   if (settings.sound && (settings.commentary || dayCallsOn())) dayVoices().prepare();
   if (intro) {
     dayState.openingNumber=boothFixture++;
@@ -23992,7 +24023,7 @@ function daySpeak(id, pan, priority, field = false, remark = null, prompt = null
     if (id==='first' || id==='reply' && remark?.key==='cushion') selectedBuffer(id,id,line);
   }
   if (settings.sound) {
-    d.talking = id; d.speechPriority = priority;
+    d.talking = id; d.speechPriority = priority; d.tryCall = d.tryAsk && priority === 4 ? n : null;
     heard = pack.play(id, pan, (ok) => {
       if (d.token !== n || d !== dayCurrent()) return;
       d.talking = ''; d.replyOnAir = null;
@@ -24051,13 +24082,13 @@ function matchdayEvent(kind, team = 0) {
     const code=specific || ruling?.id || ruling || ({break:'07',intercept:'03',turnover:'09'})[id];
     if (code) {
       const options={half:id==='half',reply:ruling?.reply};
-      if (delay) d.pending={id,code,options,priority,phase:M.phase,at:d.now+delay};
+      if (delay) d.pending={id,code,options,priority,phase:M.phase,at:d.now+delay,try:kind==='try'};
       else selectedCue(code,priority,options);
       return;
     }
     // Preserve the earlier recordings where they still fit. Leave the rest
     // to the crowd and the existing score graphics, without switching voices.
-    if (id==='first') d.pending={id,priority,at:d.now+delay,phase:M.phase,original:true};
+    if (id==='first') d.pending={id,priority,at:d.now+delay,phase:M.phase,original:true,try:kind==='try'};
     else if (id==='convert' && M.rules.points.conversion===2) {
       const a=dayAnalysis(d,id,team);
       if (a?.key==='cushion') d.answer={...a,at:d.now+0.55};
@@ -24066,7 +24097,7 @@ function matchdayEvent(kind, team = 0) {
   }
   if (!settings.sound || !settings.commentary || (d.pending && d.pending.priority > priority)) return;
   if (delay) {
-    d.pending = { id, priority, at:d.now + delay, phase:M.phase, remark:dayAnalysis(d,id,team) };
+    d.pending = { id, priority, at:d.now + delay, phase:M.phase, remark:dayAnalysis(d,id,team), try:kind === 'try' };
     return;
   }
   daySpeak(id, 0, priority);
@@ -24245,9 +24276,11 @@ function matchdayFrame(dt) {
   if (d.pending && d.pending.at <= d.now) {
     const p = d.pending; d.pending = null;
     if (d.now - p.at < 0.3 && (p.phase !== 'break' || M.phase === 'break')) {
+      d.tryAsk = !!p.try;                                    // the try's own call: the ground ducks less under it (grounds.js, dayGroundDuck)
       if (p.code) selectedCue(p.code,p.priority,p.options);
       else if (p.original) daySpeak(p.id,0,p.priority,false,p.remark,{key:p.id,code:p.id,text:dayVoices().text(p.id,0)});
       else daySpeak(p.id, 0, p.priority, false, p.remark);
+      d.tryAsk = false;
     }
   }
   dayReplyFrame(d);

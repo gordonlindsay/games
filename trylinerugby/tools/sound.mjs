@@ -457,7 +457,8 @@ function loadAlone(html) {
   }
   const srcRows = rows.filter(l => /^\| `[a-z0-9]+` \| https:/.test(l)), madeRows = rows.filter(l => /^\| `eleven-[a-z]+-[a-d]` \| ElevenLabs Sound Effects/.test(l));
   ok(srcRows.length >= 10 && srcRows.every(l => l.split(' | ')[3] === 'CC0'), `every downloaded source is CC0 (${srcRows.length} sources)`);
-  ok(madeRows.length === 8 && madeRows.every(l => l.split(' | ')[3] === ELEVEN && /\| "Rugby stadium crowd|\| "Excited rugby stadium crowd/.test(l)) && rows.filter(l => /^\| `[^`]+` \| /.test(l) && !/\.m4a`/.test(l)).length === srcRows.length + madeRows.length,
+  // 9 takes since 2026-12-19 (8 before): the bed, the rouse, three voice-led roars (two in roar-0, one in roar-1), the voice-led cheer and the first set's cheer-a, two groans
+  ok(madeRows.length === 9 && madeRows.every(l => l.split(' | ')[3] === ELEVEN && /\| "Rugby stadium crowd|\| "Excited rugby stadium crowd|\| "Huge rugby stadium crowd/.test(l)) && rows.filter(l => /^\| `[^`]+` \| /.test(l) && !/\.m4a`/.test(l)).length === srcRows.length + madeRows.length,
     `and every other source is one of the crowd's ElevenLabs takes, with its prompt (${madeRows.length} takes)`);
   ok(!/crowd_shouting|applause-clapping|Well Done|oooooooooo/.test(lic), 'the old crowd\'s CC0 sources, used by nothing now, are gone from the list');
   ok(!/CC-BY|CC BY|GPL|OGA-BY|personal use|non-?commercial/i.test(lic), 'and no other licence is named');
@@ -542,6 +543,13 @@ function loadAlone(html) {
   ok(sl.some(l => l[0] === 'lin' && l[1] === S.SOUND.swell.roar[0]) && sl.some(l => l[0] === 'tgt' && l[1] === 1), 'a roar: the crowd under it swells and settles');
   advance(c, 1); S.sfx('cheer'); ok(bed.swell.gain.log.slice(sw0).some(l => l[0] === 'lin' && l[1] === S.SOUND.swell.cheer[0]), 'and a cheer, less');
   advance(c, 1); const sw1 = bed.swell.gain.log.length; S.sfx('tackle'); S.sfx('groan'); ok(bed.swell.gain.log.length === sw1, 'nothing else moves it');
+  // a crowd at full cry gives way under a roar or a cheer (SOUND.swell's fourth number, under 1) rather than rising, and one half way there goes half way
+  // (the review of 2026-12-19: a try is scored at full cry, and a crowd at full cry lifted 1.4 more stood under 6 dB from the roar; tools/browser.mjs has the levels)
+  { const C = S.crowd.state(), e0 = C.e, at = e => { C.e = e; advance(c, 1); const n = bed.swell.gain.log.length; S.sfx('roar'); advance(c, 1); S.sfx('cheer'); return bed.swell.gain.log.slice(n).filter(l => l[0] === 'lin').map(l => l[1]); };
+    const [ru, , , rf] = S.SOUND.swell.roar, [cu, , , cf] = S.SOUND.swell.cheer, [r1, c1] = at(1), [rh, ch] = at(0.5), [r0, c0] = at(0);
+    ok(rf < 1 && cf < 1 && r1 === rf && c1 === cf && Math.abs(rh - (ru + rf)/2) < 1e-9 && Math.abs(ch - (cu + cf)/2) < 1e-9 && r0 === ru && c0 === cu,
+      `at full cry the crowd dips under a roar to ${rf} and under a cheer to ${cf}, half way there half way (${rh}, ${ch}), and at rest it rises to ${ru} and ${cu}`);
+    C.e = e0; }
   D.exitMatch(); advance(c, 1); S.frame();
   // the synthesised crowd until the loop is in, and the loop taking over when it arrives
   forget(); S.off(); c.state = 'running';

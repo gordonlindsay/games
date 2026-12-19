@@ -65,7 +65,7 @@ function matchdayBegin() {
   dayState = { match:M, ground:dayGroundPick(), weather:dayChooseWeather(), now:0, intro, next:0, mixAt:0, token:0, talking:'',
     last:{}, lastCall:-100, lastLine:-100, pending:null, since:0, lastKick:null, read:null,
     counts:{}, answer:null, replyOnAir:null, replyTimes:{}, lastReply:-100, hands:null,
-    cue:null, candidate:null, callIndex:0, climax:0, second:false, close:false, captionUntil:0, mood:1 };
+    cue:null, candidate:null, callIndex:0, climax:0, second:false, close:false, captionUntil:0, mood:1, tryAsk:false, tryCall:null };
   if (settings.sound && (settings.commentary || dayCallsOn())) dayVoices().prepare();
   if (intro) {
     dayState.openingNumber=boothFixture++;
@@ -197,7 +197,7 @@ function daySpeak(id, pan, priority, field = false, remark = null, prompt = null
     if (id==='first' || id==='reply' && remark?.key==='cushion') selectedBuffer(id,id,line);
   }
   if (settings.sound) {
-    d.talking = id; d.speechPriority = priority;
+    d.talking = id; d.speechPriority = priority; d.tryCall = d.tryAsk && priority === 4 ? n : null;
     heard = pack.play(id, pan, (ok) => {
       if (d.token !== n || d !== dayCurrent()) return;
       d.talking = ''; d.replyOnAir = null;
@@ -256,13 +256,13 @@ function matchdayEvent(kind, team = 0) {
     const code=specific || ruling?.id || ruling || ({break:'07',intercept:'03',turnover:'09'})[id];
     if (code) {
       const options={half:id==='half',reply:ruling?.reply};
-      if (delay) d.pending={id,code,options,priority,phase:M.phase,at:d.now+delay};
+      if (delay) d.pending={id,code,options,priority,phase:M.phase,at:d.now+delay,try:kind==='try'};
       else selectedCue(code,priority,options);
       return;
     }
     // Preserve the earlier recordings where they still fit. Leave the rest
     // to the crowd and the existing score graphics, without switching voices.
-    if (id==='first') d.pending={id,priority,at:d.now+delay,phase:M.phase,original:true};
+    if (id==='first') d.pending={id,priority,at:d.now+delay,phase:M.phase,original:true,try:kind==='try'};
     else if (id==='convert' && M.rules.points.conversion===2) {
       const a=dayAnalysis(d,id,team);
       if (a?.key==='cushion') d.answer={...a,at:d.now+0.55};
@@ -271,7 +271,7 @@ function matchdayEvent(kind, team = 0) {
   }
   if (!settings.sound || !settings.commentary || (d.pending && d.pending.priority > priority)) return;
   if (delay) {
-    d.pending = { id, priority, at:d.now + delay, phase:M.phase, remark:dayAnalysis(d,id,team) };
+    d.pending = { id, priority, at:d.now + delay, phase:M.phase, remark:dayAnalysis(d,id,team), try:kind === 'try' };
     return;
   }
   daySpeak(id, 0, priority);
@@ -450,9 +450,11 @@ function matchdayFrame(dt) {
   if (d.pending && d.pending.at <= d.now) {
     const p = d.pending; d.pending = null;
     if (d.now - p.at < 0.3 && (p.phase !== 'break' || M.phase === 'break')) {
+      d.tryAsk = !!p.try;                                    // the try's own call: the ground ducks less under it (grounds.js, dayGroundDuck)
       if (p.code) selectedCue(p.code,p.priority,p.options);
       else if (p.original) daySpeak(p.id,0,p.priority,false,p.remark,{key:p.id,code:p.id,text:dayVoices().text(p.id,0)});
       else daySpeak(p.id, 0, p.priority, false, p.remark);
+      d.tryAsk = false;
     }
   }
   dayReplyFrame(d);
