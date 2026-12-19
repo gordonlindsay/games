@@ -241,6 +241,10 @@ const RING = 0.6, WHITE = 'rgba(244,241,232,.95)', frameLog = () => capture(() =
   const runs = [[568, 320, false, 4, 600, 969], [844, 390, true, 4, 600, 1146], [667, 375, false, 3, 600, 969], [844, 390, false, 3, 600, 1146], [932, 430, false, 3, 600, 1234], [844, 390, true, 3, 600, 1146], [844, 390, false, 1, 600, 1145], [844, 390, false, 3, 600, 1147], [667, 375, false, 3, 600, 970, { arcade:true }, 0], [844, 390, false, 1, 600, 971, { arcade:true }, 0]];
   for (const seed of [13, 26, 39, 52, 65, 78, 91, 104, 117, 130, 247]) runs.push([844, 390, false, 3, 5400, seed]);
   for (const seed of [13, 26, 39, 91]) { runs.push([844, 390, false, 3, 5400, seed, { arcade:true }, 0]); runs.push([844, 390, false, 3, 5400, seed, { arcade:true, humans:[false, true] }, 1]); }
+  // These seeded matches, and the budget below, came before the hold set the pass's length (PASS_LEN, src/passing.js, 2026-12-19), which
+  // plays every one of them differently: they run with it off. Its drawing adds a few calls to a frame (at most 28, the same state drawn
+  // with it on and off), and a whole Mid match with it on keeps its worst warm frame inside this budget: tools/pass-length.mjs, 8b
+  const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;
   for (const [W, H, rm, cam, len, seed, o, team] of runs) {
     D.view(W, H); D.setRM(rm);
     reseed(seed); fresh(cam, o || {});
@@ -254,6 +258,7 @@ const RING = 0.6, WHITE = 'rgba(244,241,232,.95)', frameLog = () => capture(() =
     }
     D.setMode('menu');
   }
+  if (PL) PL.on = PL0;
   ok(bad.size === 0, `no non-finite value reaches the canvas over ${frames} frames (${[...bad.entries()].map(([k, v]) => k + ' x' + v).join(', ')})`);
   ok(rndIn === 0, `render and the HUD draw no random number (${rndIn} frames did)`);
   ok(images > frames, `the men are sprites (${images} drawImage calls over ${frames} frames)`);
@@ -366,10 +371,15 @@ const RING = 0.6, WHITE = 'rgba(244,241,232,.95)', frameLog = () => capture(() =
     const land = ringAt(log, c.x - 4, 40, RING*1.3);
     ok(land && land.dash.length > 0 && log.some(e => e.k === 'translate' && near(e.a[0], qb.sx, 1e-6) && near(e.a[1], qb.sy, 1e-6)), 'a ball in the air flies at its height, with a mark where it lands');
     // Low puts a receiver 20 metres across outside the frame, with a chevron on the edge.
-    st = stage(1); c = st.c; st.mine[0].x = st.mine[1].x = c.x + 8; Object.assign(st.mine[2], { x:c.x - 5, y:c.y - 20 }); for (let i = 0; i < 3; i++) D.render(STEP); log = frameLog();
+    // With the hold setting the length (PASS_LEN, 2026-12-19) a pass reaches 18m at most, and that far only on a full hold: 17m across, held
+    const PL = T.contact.PASS_LEN, held = !!(PL && PL.on);
+    st = stage(1); c = st.c; st.mine[0].x = st.mine[1].x = c.x + 8; Object.assign(st.mine[2], { x:c.x - 5, y:c.y - (held ? 17 : 20) });
+    if (held) T.sides.side(0).pass = { mode:'hold', to:null, t:PL.full };
+    for (let i = 0; i < 3; i++) D.render(STEP); log = frameLog();
     const far = T.contact.shownPass(c).to, [fx, fy] = far ? B.toS(far.x, far.y) : [0, 0], ang = Math.atan2(fy - 390/2, fx - 844/2);
     ok(far === st.mine[2] && (fx < 0 || fx > 844), `the target is off the frame for the chevron test (${fx})`);
     ok(log.some(e => e.k === 'moveTo' && e.fill === WHITE && near(e.a[0], Math.max(14, Math.min(830, fx)) + Math.cos(ang)*9, 1e-6) && near(e.a[1], Math.max(14, Math.min(376, fy)) + Math.sin(ang)*9, 1e-6)), 'an off-frame pass target gets a chevron on the edge');
+    if (held) T.sides.side(0).pass = null;
     // where he is drawn is where the teleport's smoothing says, and the way he faces picks the picture
     st = stage(3); const r = st.mine[1]; r.drawFrom = { t:0.2, T:0.2, x:r.x + 1.5, y:r.y, spin:0 }; D.render(STEP);
     const sm = B.BV.men.get(r), [dx, dy] = T.contact.drawPos(r);
@@ -615,9 +625,9 @@ D.view(844, 390);
   const html = readGameSource(), home = html.slice(html.indexOf('id="s-home"'), html.indexOf('id="s-teams"'));
   const pauseCard = html.slice(html.indexOf('id="m-pause"'), html.indexOf('id="m-gate"'));
   // the camera row: main's place for it (Settings, and the pause card), where PR #14 had icon buttons by the logo and on the pause card
-  ok(/<div class="hs-panel hp-settings settings" id="hp-settings"[^>]*>[\s\S]*<div class="set set-cam" id="set-cam"><span class="lbl">Camera<\/span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top<\/button><button>Low<\/button><button>Mid<\/button><button>High<\/button><button>Side<\/button><\/div><\/div>/.test(home), 'home: Camera is a row in Settings, Top | Low | Mid | High | Side');
+  ok(/<div class="hs-panel hp-settings settings" id="hp-settings"[^>]*>[\s\S]*<div class="set set-cam" id="set-cam"><span class="lbl">Camera<\/span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top<\/button><button>Low<\/button><button>Mid<\/button><button>High<\/button><button data-note="camera: the touchline view">Side<\/button><\/div><\/div>/.test(home), 'home: Camera is a row in Settings, Top | Low | Mid | High | Side');
   ok(/<div class="set set-half"><span class="lbl">Half Length<\/span><div class="seg" data-key="half">/.test(home) && !/id="b-cam"|id="b-half"|ico-btn/.test(html), 'and Half Length a row there too: no icon buttons');
-  ok(/<div class="set" id="pz-cam" hidden><span class="lbl">Camera<\/span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top<\/button><button>Low<\/button><button>Mid<\/button><button>High<\/button><button>Side<\/button><\/div><\/div>/.test(pauseCard) && /<p class="pz-cam-note" id="pz-cam-note" hidden>The Camera Changes After This Close-Up<\/p>\s*<button class="btn warn" id="pz-quit">/.test(pauseCard), 'the pause card has the Camera row, and the close-up note over Quit Match');
+  ok(/<div class="set" id="pz-cam" hidden><span class="lbl">Camera<\/span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top<\/button><button>Low<\/button><button>Mid<\/button><button>High<\/button><button data-note="camera: the touchline view">Side<\/button><\/div><\/div>/.test(pauseCard) && /<p class="pz-cam-note" id="pz-cam-note" hidden>The Camera Changes After This Close-Up<\/p>\s*<button class="btn warn" id="pz-quit">/.test(pauseCard), 'the pause card has the Camera row, and the close-up note over Quit Match');
   ok(!/data-key="half"|Half Length/.test(pauseCard), 'and no Half Length: the home\'s only');
   ok(home.indexOf('id="set-cam"') > 0 && !/\p{Extended_Pictographic}/u.test(home.slice(home.indexOf('id="set-cam"'), home.indexOf('</section>'))), 'no emoji in the row');   // to the foot of Settings: Grown-Ups is no longer after it (the Settings fit)
   ok(!/id="b-more"|id="set-more"|more-btn|More Settings|Fewer Settings/.test(html), 'More Settings is gone');
@@ -881,6 +891,10 @@ D.view(844, 390);
     globalThis.__ctxSpy = (k, a) => { const t = k + '(' + a.map(v => (v && typeof v === 'object' ? 'o' : String(v))).join(',') + ')'; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); };
     try { for (let i = 0; i < 400; i++) { bot(0); T.update(STEP); D.render(STEP); } } finally { globalThis.__ctxSpy = null; }
     D.exitMatch(); C.set(null); return h >>> 0; };
+  // one run first, not compared: the turf is baked once per weather (turfImage, src/conditions.js), so the first of the pair rebaked it
+  // (one createImageData more) whenever the match before this block left other weather or contact marks, as it does with Tonga and Samoa
+  // (NAT_MORE) in the draws. Both compared runs then start on the same baked turf, and are still compared call for call
+  topLog({ skin:0, hair:0, style:0, b:0.92 });
   ok(topLog({ skin:0, hair:0, style:0, b:0.92 }) === topLog({ skin:5, hair:5, style:11, b:1.12 }), 'Top draws the same match the same whatever his look');
   S.cam = 0; D.setMode('menu');
 }
@@ -1010,7 +1024,7 @@ D.view(844, 390);
   {
     const c = B.cleanLook({ g:1 }), bad = [B.cleanLook({ g:2 }), B.cleanLook({ g:'1' }), B.cleanLook({ g:0.5 }), B.cleanLook({ g:null })];
     ok(c.g === 1 && B.cleanLook({ g:0 }).g === 0, 'cleanLook keeps g'); ok(bad.every(l => !('g' in l)), 'and drops anything else');
-    ok(B.cleanLook({ style:7 }).style === 7 && B.cleanLook({ style:9 }).style === 9 && B.cleanLook({ style:11 }).style === 11 && B.cleanLook({ style:12 }).style === 11, 'and the twelve styles');
+    ok(B.cleanLook({ style:7 }).style === 7 && B.cleanLook({ style:9 }).style === 9 && B.cleanLook({ style:11 }).style === 11 && B.cleanLook({ style:20 }).style === 20 && B.cleanLook({ style:21 }).style === 20, 'and the twenty-one styles (the art\'s twelve and Your Look\'s nine, 2026-12-19)');
     const nat = T.teams.NATIONS[0];
     nat.squad = [{ n:2, look:{ g:1 } }, { n:3, look:{ g:1, style:6 } }, { n:5, look:{ g:1, style:7, b:1.16 } }, { n:6, look:{ g:0, b:0.9 } }];
     const m = fresh(3);

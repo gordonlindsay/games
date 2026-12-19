@@ -217,7 +217,7 @@ function paintMan(g, p, o) {                                // o: k, view (0 bac
   } finally { ctx = keepCtx; SKIN = keepSkin; HAIR = keepHair; }
 }
 function paintHead(look, team, o) {
-  const k = o.k, side = o.view === 2, back = o.view === 0, cr = o.crouch || 0;
+  const k = o.k, side = o.view === 2, back = o.view === 0, cr = o.crouch || 0, st = lookArtStyle(look.style);   // a picker's style past the art's twelve, as its nearest (src/looks.js)
   const hx = side ? 0.04*k*(o.face || 1) : 0, hy = side ? -1.73*k : -1.68*(1 - 0.3*cr)*k, R = (side ? 0.13 : 0.12)*k*1.3;
   const a0 = ctx.globalAlpha, disc = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
   const cap = (r, dy) => { ctx.beginPath(); ctx.arc(hx, hy + dy, r, Math.PI*(side && (o.face || 1) < 0 ? 0.9 : 1.05), Math.PI*(side && (o.face || 1) > 0 ? 2.1 : 1.95)); ctx.closePath(); ctx.fill(); };
@@ -225,19 +225,19 @@ function paintHead(look, team, o) {
   if (o.lying) { ctx.rotate(Math.PI/2*(o.dive || 1)); ctx.translate(0, 0.25*k); }
   else if (o.dive) ctx.rotate((back ? -0.35 : 0.35)*o.dive);
   const kitTrim = o.previewTrim || M.kit[team].trim, trim = colorDist(kitTrim, C.grassA) < 60 || colorDist(kitTrim, C.grassB) < 60 ? '#f1eee4' : kitTrim;   // a green trim would lose the head against the grass: chalk instead
-  if (look.style === 2) { ctx.fillStyle = HAIR; disc(hx, hy - R*0.22, R*1.42); }         // big hair goes behind the face
+  if (st === 2) { ctx.fillStyle = HAIR; disc(hx, hy - R*0.22, R*1.42); }                 // big hair goes behind the face
   ctx.fillStyle = SKIN; disc(hx, hy, R);
   ctx.strokeStyle = 'rgba(8,17,11,.5)'; ctx.lineWidth = Math.max(0.7, 0.018*k); ctx.stroke();
   ctx.fillStyle = HAIR;
-  if (look.style === 0) { if (back) disc(hx, hy, R); else cap(R*1.02, -R*0.08); }         // short
-  else if (look.style === 1) { ctx.globalAlpha = a0*0.4; if (back) disc(hx, hy, R); else cap(R, -R*0.12); ctx.globalAlpha = a0; }   // shaved
-  else if (look.style === 2) { if (back) disc(hx, hy - R*0.1, R*1.2); }
-  else if (look.style === 3) {                               // a scrum cap, in the kit's trim
+  if (st === 0) { if (back) disc(hx, hy, R); else cap(R*1.02, -R*0.08); }                 // short
+  else if (st === 1) { ctx.globalAlpha = a0*0.4; if (back) disc(hx, hy, R); else cap(R, -R*0.12); ctx.globalAlpha = a0; }           // shaved
+  else if (st === 2) { if (back) disc(hx, hy - R*0.1, R*1.2); }
+  else if (st === 3) {                                       // a scrum cap, in the kit's trim
     ctx.fillStyle = trim;
     if (back) disc(hx, hy, R*1.08); else cap(R*1.1, -R*0.02);
     ctx.stroke();                                            // the head's own outline, round the cap
     ctx.strokeStyle = trim; ctx.lineWidth = Math.max(1, 0.05*k); ctx.beginPath(); ctx.arc(hx, hy, R*1.02, Math.PI*0.2, Math.PI*0.8); ctx.stroke();
-  } else if (look.style === 4) {                             // a headband, in the kit's trim
+  } else if (st === 4) {                                     // a headband, in the kit's trim
     if (back) disc(hx, hy, R); else cap(R*1.02, -R*0.08);
     ctx.fillStyle = trim; ctx.fillRect(hx - R*1.04, hy - R*0.48, R*2.08, R*0.42);
   } else {                                                   // a bun
@@ -478,12 +478,20 @@ function groundRing(cam, x, y, radius, style, width, dash) {
   ctx.strokeStyle = style; ctx.lineWidth = width; ctx.setLineDash(dash || []);
   ellipse(q.sx, q.sy, rx, rx*bvFlat(cam, q.z)); ctx.stroke(); ctx.setLineDash([]);
 }
+function groundMeter(cam, x, y, radius, style, fill) {     // a pass held: its length filling round the man on the grass, from the far side, as Top's ring does (PASS_LEN, src/passing.js)
+  const q = pr(cam, x, y, 0);
+  if (!q) return;
+  const rx = Math.max(6, radius*bvShirtK(cam, q.k)), a = -Math.PI/2;
+  ctx.strokeStyle = style; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
+  ctx.ellipse(q.sx, q.sy, rx, rx*bvFlat(cam, q.z), 0, a, a + 2*Math.PI*fill); ctx.stroke(); ctx.lineCap = 'butt';
+}
 /* The ball's own marks. None of them is a ring: a solid ring is who you control, a dashed one a pass, a Switch or where a kick comes down. */
 const BV_LOOSE = { rx:8.5, air:7, k:0.34, patch:'rgba(246,243,234,.3)' };                 // a ball not in anyone's hands: its half-length never under these px, and this share of a metre on the screen. It reads about 3m away on a phone
-function ballLaces(x, y, rx, ang) {                         // the laces that make a big ball a ball, the same on the grass, in the air, on the edge tag and in the marker
+function ballLaces(x, y, rx, ang, roll) {                   // the laces that make a big ball a ball, the same on the grass, in the air, on the edge tag and in the marker. roll: a pass's spin (passRoll), the laces rolling round with it
   const l = rx*0.42, h = rx*0.2;
   const lk = lockerBall();                                   // the Locker's ball laced in its own line colour (src/locker.js)
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  if (roll != null) { ctx.translate(0, Math.sin(roll)*rx*0.3); if (Math.cos(roll) < 0) ctx.globalAlpha = 0.35; }   // round the far side, they show faintly through
   ctx.strokeStyle = lk ? lk.line : BV_CARRY.lace; ctx.lineWidth = Math.max(1.1, rx*0.13); ctx.lineCap = 'round'; ctx.beginPath();
   ctx.moveTo(-l, 0); ctx.lineTo(l, 0);
   for (const f of [-0.55, 0, 0.55]) { ctx.moveTo(f*l, -h); ctx.lineTo(f*l, h); }
@@ -531,7 +539,7 @@ function bvBall(cam) {                                      // a ball not in any
   if (b.state === 'dead' && !b.egg) { cutBall(q.sx, q.sy, q.k*1.1, ang); return; }   // waiting at a kick-off or a ruck, among the men: its old size, so it never sits on a man like a plate. No one needs to chase it. A knock-on hopping before its whistle is drawn as a loose ball
   const rx = Math.max(b.state === 'air' ? BV_LOOSE.air : BV_LOOSE.rx, BV_LOOSE.k*q.k);
   cutBall(q.sx, q.sy, rx/0.17, ang);                         // cutBall's half-length is 0.17 of its scale
-  ballLaces(q.sx, q.sy, rx, ang);
+  ballLaces(q.sx, q.sy, rx, ang, passRoll(b));
 }
 const bvHudHides = (x, y, ins) => (y < BV_STACK_HUD && Math.abs(x - V.W/2) < 96) || (y < 54 && x > V.W - 70 - (ins ? ins.r : 0));   // the page draws over the canvas: a ball behind the scorebug, the clock, the sign or pause is not seen
 function bvChevron(cam, q, col, badge) {                    // an off-frame pass or Switch target: a chevron on the edge, in the ring's colour. With a badge, the ball or your player: a tag that says which
@@ -700,6 +708,7 @@ function renderBehind(dt) {
   BV.edges.length = 0;
   if (plain && M.phase === 'play' && b.state === 'loose') bvLooseMark(cam, b);
   for (const t of [0, 1]) if (ctrls[t]) groundRing(cam, ctrls[t].x, ctrls[t].y, BV_RING*1.55, ringCol(t), 2.5);
+  for (const t of [0, 1]) if (ctrls[t] && !drill && passLenOn() && b.state === 'held' && b.carrier === ctrls[t]) { const f = passFill(sideOf(t).pass); if (f > 0) groundMeter(cam, ctrls[t].x, ctrls[t].y, BV_RING*2, ringCol(t), f); }
   if (!drill) callFlash(dt, (p, u, col) => { const [wx, wy] = drawPos(p); groundRing(cam, wx, wy, BV_RING*(1.55 + 0.9*u), col, 3); });   // a possession call's flash on his ring (src/calls.js)
   if (plain && M.career && M.careerPro) bvProCall(cam);      // on the grass with the ring, under the men
   bvPrepareMen(cam, dt);
@@ -733,21 +742,21 @@ function renderBehind(dt) {
       if (shown.gold) groundRing(cam, shown.to.x, shown.to.y, BV_RING*1.6, ringCol(t), 2.5, [4, 3]);
       else groundRing(cam, shown.to.x, shown.to.y, BV_RING*1.6, shown.marked ? SUPPORT.tint : 'rgba(244,241,232,.95)', shown.marked ? 2.5 : 2, [4, 3]);
       if (shown.gold && shown.marked) groundRing(cam, shown.to.x, shown.to.y, BV_RING*1.15, SUPPORT.tint, 2);
-      if (shown.marked) targetCue(shown.to, 'Marked', '#f1eee4');
+      if (shown.marked) targetCue(shown.to, T_('Marked##by a defender'), '#f1eee4');
       else if (dayCue(ctrl, shown.to)) targetCue(shown.to, dayCue(ctrl, shown.to), '#ffcf3d');
-      else if (shown.free === shown.to) targetCue(shown.to, 'Free', '#f1eee4');
+      else if (shown.free === shown.to) targetCue(shown.to, T_('Free##unmarked'), '#f1eee4');
       bvChevron(cam, shown.to, shown.gold ? ringCol(t) : 'rgba(244,241,232,.95)');
     }
-    if (shown.free && shown.free !== shown.to && !dayCue(ctrl, shown.to)) targetCue(shown.free, 'Free', '#f1eee4');
+    if (shown.free && shown.free !== shown.to && !dayCue(ctrl, shown.to)) targetCue(shown.free, T_('Free##unmarked'), '#f1eee4');
   }
-  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, 'Pick Up', ringCol(M.set.team));
+  if (M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker && isHuman(M.set.team)) targetCue(M.set.picker, T_('Pick Up##the ball'), ringCol(M.set.team));
   for (const t of [0, 1]) {                                  // switch target
     const ctrl = ctrls[t];
     if (!(ctrl && M.phase === 'play' && !ourBall(t))) continue;
     const q = switchTarget(t);
     if (!q) continue;
     groundRing(cam, q.x, q.y, BV_RING*1.45, ringCol(t), 2, [4, 3]);
-    if (switchUseful(t)) targetCue(q, 'Switch', ringCol(t));
+    if (switchUseful(t)) targetCue(q, T_('Switch'), ringCol(t));
     bvChevron(cam, q, ringCol(t));
   }
   for (const t of [0, 1]) {                                  // kick aim

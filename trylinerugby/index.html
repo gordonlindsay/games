@@ -50,7 +50,7 @@
   <div class="wrap home" id="home">
     <div class="home-side" id="home-side">
       <header class="mark" id="home-mark">
-        <h1 class="word" aria-label="Try Line"><span class="try">Try</span><span class="line">Line<span class="posts"></span></span></h1>
+        <h1 class="word" aria-label="Try Line" translate="no"><span class="try">Try</span><span class="line">Line<span class="posts"></span></span></h1>
         <div class="app-tools" id="app-tools" hidden>
           <span id="offline-status" role="status" hidden>Offline Ready</span>
           <button class="app-action" id="b-install" hidden>Install Game</button>
@@ -69,6 +69,7 @@
           </div>
         </div>
         <div class="my-real" id="my-real" hidden></div>
+        <p class="my-last" id="my-last" hidden></p>
         <p class="my-sub" id="my-sub" hidden>Your Games</p>
         <dl class="my-rec" id="my-rec"></dl>
         <ol class="my-form" id="my-form" aria-label="Last Five Results"></ol>
@@ -121,7 +122,7 @@
           </div>
           <div class="pr-low">
             <div class="pr-contact" id="pr-contact">
-              <p class="pr-cg"><span class="pr-group">Contact Games (U9 and Up)</span> <span class="pr-coach">Learn Real Tackling With a Club Coach. Not One to Try at Home.</span></p>
+              <p class="pr-cg"><span class="pr-group" id="pr-cg-l">Contact Games (U9 and Up)</span> <span class="pr-coach">Learn Real Tackling With a Club Coach. Not One to Try at Home.</span></p>
               <div class="drills hl-drills">
                 <button class="btn drill" id="pr-tackle"><span class="dc-icon" id="pi-tackle" aria-hidden="true"></span><span class="dc-name">Tackling</span></button>
                 <button class="btn drill" id="pr-scrum"><span class="dc-icon" id="pi-scrum" aria-hidden="true"></span><span class="dc-name">Driving</span></button>
@@ -146,8 +147,8 @@
             <li><b>Driving:</b> a low, strong body shape with the hips lower than the shoulders, and timing the push.</li>
             <li><b>Ball Back:</b> a safe two-handed hold, falling without an arm out to stop the fall, and getting the ball back to the team.</li>
           </ul>
-          <p>Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play. Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult) and a gender, each one skippable, to set its level and side, and keeps them on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.</p>
-          <p><b>Head knocks:</b> if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.</p>
+          <p><span id="gu-starts">Contact starts at under-9 with the tackle only. Under-9s have no scrums and pass the ball on when tackled, so Driving and the placing in Ball Back go further than under-9s play.</span> Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.</p>
+          <p><b>Head knocks:</b> <span id="gu-knocks">if anyone may have a concussion, they stop playing straight away and see a doctor or call NHS 111 within a day. No sport for at least 24 hours, and no match for at least 21 days, with a phased return in between.</span></p>
           <p class="pr-line">Coaching Tips Written Independently, in Line With Rugby Governing Body Guidance. Not Endorsed by Any Rugby Body. Not a Substitute for a Qualified Coach.</p>
           <button class="btn" id="pr-grown-back" data-back>Back to Skill Games</button>
         </div>
@@ -163,13 +164,13 @@
       <div class="hs-panel hp-settings settings" id="hp-settings" data-step="settings" role="tabpanel" aria-labelledby="ts-tab-game" hidden>
         <div class="set set-diff"><span class="lbl">Difficulty</span><div class="seg" data-key="diff"><button>Minis</button><button>Juniors</button><button>Adults</button><button>Professional</button><button>International</button></div></div>
         <div class="set set-age"><span class="lbl" id="set-age-l">Age Group</span><div class="seg" id="set-age" role="group" aria-labelledby="set-age-l"></div></div>
-        <div class="set set-gender"><span class="lbl" id="set-gender-l">Gender</span><div class="seg" id="set-gender" role="group" aria-labelledby="set-gender-l"></div></div>
         <div class="set set-sound"><span class="lbl">Sound</span><div class="seg" data-key="sound" role="group" aria-label="Sound"><button>On</button><button>Off</button></div></div>
         <div class="set set-commentary"><span class="lbl">Commentary</span><div class="seg" data-key="commentary" role="group" aria-label="Commentary"><button>On</button><button>Off</button></div></div>
         <div class="set set-hints"><span class="lbl">Match Help</span><div class="seg" data-key="hints" aria-label="Control hints and coach tips"><button>On</button><button>Off</button></div></div>
+        <div class="set set-lang"><span class="lbl" id="set-lang-l" data-note="the rugby union the player plays under">Union</span><button class="btn" id="b-lang" aria-haspopup="dialog" aria-labelledby="set-lang-l lang-now"><span id="lang-shirt" aria-hidden="true"></span><span id="lang-now" translate="no">England</span></button></div>
         <button class="btn" id="b-grown" hidden>Grown-Ups</button>
         <div class="set set-half"><span class="lbl">Half Length</span><div class="seg" data-key="half"><button>2 Min</button><button>4 Min</button><button>6 Min</button></div></div>
-        <div class="set set-cam" id="set-cam"><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button>Side</button></div></div>
+        <div class="set set-cam" id="set-cam"><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button data-note="camera: the touchline view">Side</button></div></div>
         <p class="ver" id="ver">Version 1.11</p>
       </div>
     </div>
@@ -270,7 +271,7 @@
     <div class="season-summary" id="hub-summary"></div>
     <details class="cabinet" id="hub-cabinet"><summary>Trophy Cabinet</summary><div id="hub-history"></div></details>
     <div class="tbl"><table>
-      <thead><tr><th class="rk">#</th><th class="t">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
+      <thead><tr><th class="rk">#</th><th class="t">Team</th><th data-note="played">P</th><th data-note="won">W</th><th data-note="drawn">D</th><th data-note="lost">L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
       <tbody id="hub-table"></tbody>
     </table></div>
     <div class="results" id="hub-results"></div>
@@ -307,7 +308,6 @@
       </div>
       <div class="pf-rows">
         <div class="field"><span class="lbl" id="pf-age-l">Age Group</span><div class="seg pf-age" id="pf-age" role="group" aria-labelledby="pf-age-l"></div></div>
-        <div class="field"><span class="lbl" id="pf-gender-l">Gender</span><div class="seg" id="pf-gender" role="group" aria-labelledby="pf-gender-l"></div></div>
         <div class="field"><span class="lbl">My Team</span><div class="pf-team"><span class="pf-club" id="pf-club"></span><button class="btn" id="pf-team">Change</button></div></div>
       </div>
     </div>
@@ -325,7 +325,7 @@
       </div>
       <div class="cr-form">
         <label class="field"><span class="lbl">First Name</span><input class="inp" id="cn-name" maxlength="12" placeholder="Optional" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label><p class="stat-note" id="cn-note" role="status" hidden></p>
-        <div class="field"><span class="lbl">Position</span><div class="seg" id="cn-pos"><button>Forward</button><button>Back</button></div></div>
+        <div class="field"><span class="lbl" data-note="playing position">Position</span><div class="seg" id="cn-pos"><button>Forward</button><button data-note="position">Back</button></div></div>
         <div class="field"><span class="lbl">Playing Role</span><div class="seg" id="cn-num"></div></div>
         <button class="btn primary" id="cn-go">Start Career</button>
       </div>
@@ -338,16 +338,15 @@
     <div class="head ck-head"><button class="btn ck-pback" id="ck-pback" data-back hidden>Back</button><div><p class="eyebrow">New Player</p><h2 class="title">Your Look</h2></div><button class="btn ck-skip" id="ck-skip" hidden>Skip</button></div>
     <div class="cr-lookgrid">
       <div class="cr-lookcol">
-        <div class="cr-lookpic"><canvas id="ck-pic" width="126" height="158" aria-hidden="true" hidden></canvas><span id="ck-shirt"></span></div>
-        <div class="field"><span class="lbl">Build</span><div class="seg" id="ck-build"><button>Small</button><button>Medium</button><button>Big</button></div></div>
+        <div class="cr-lookpic"><canvas id="ck-pic" width="126" height="158" aria-hidden="true" hidden></canvas><span id="ck-shirt"></span><b class="ck-name" id="ck-name" aria-hidden="true"></b></div>
         <div class="field ck-body-f" id="ck-body-f" hidden><span class="lbl">Body</span><div class="seg" id="ck-body" role="group" aria-label="Body"></div></div>
+        <div class="field"><span class="lbl">Build</span><div class="seg" id="ck-build"><button>Small</button><button>Medium</button><button>Big</button></div></div>
       </div>
-      <div class="cr-lookcol">
-        <div class="field"><span class="lbl">Skin</span><div class="swatches cr-sw" id="ck-skin"></div></div>
-        <div class="field"><span class="lbl">Hair Colour</span><div class="swatches cr-sw" id="ck-hair"></div></div>
-      </div>
-      <div class="cr-lookcol">
-        <div class="field"><span class="lbl">Hair Style</span><div class="seg cr-styles" id="ck-style"><button>Short</button><button>Shaved</button><button>Big Hair</button><button>Scrum Cap</button><button>Headband</button><button>Bun</button><button>Ponytail</button><button>Plait</button><button>Long Plait</button><button>Bunches</button><button>High Ponytail</button><button>Long Bob</button></div></div>
+      <div class="cr-lookcol ck-picks">
+        <div class="seg ck-tabs" id="ck-tabs" role="tablist" aria-label="Your Look"><button role="tab" id="ck-tab-style" data-tab="style" aria-controls="ck-style">Hair Style</button><button role="tab" id="ck-tab-hair" data-tab="hair" aria-controls="ck-hair">Hair Colour</button><button role="tab" id="ck-tab-skin" data-tab="skin" aria-controls="ck-skin">Skin</button></div>
+        <div class="ck-grid ck-styles" id="ck-style" role="tabpanel" aria-labelledby="ck-tab-style"></div>
+        <div class="ck-grid ck-hairs" id="ck-hair" role="tabpanel" aria-labelledby="ck-tab-hair" hidden></div>
+        <div class="ck-grid ck-skins" id="ck-skin" role="tabpanel" aria-labelledby="ck-tab-skin" hidden></div>
         <button class="btn" id="ck-back" data-back>Back to New Player</button>
         <button class="btn primary" id="ck-done" hidden>Done</button>
       </div>
@@ -363,7 +362,7 @@
       <div class="cr-dilemma" id="cr-dilemma" hidden></div>
       <div id="cr-next"></div>
       <button class="btn primary" id="cr-play">Play Match</button>
-      <div class="row2" id="cr-trow"><button class="btn" id="cr-train">Train</button><button class="btn" id="cr-table">Table</button></div>
+      <div class="row2" id="cr-trow"><button class="btn" id="cr-train" data-note="verb">Train</button><button class="btn" id="cr-table" data-note="league">Table</button></div>
       <div class="row2"><button class="btn" id="cr-back" data-back>Back to Menu</button><button class="btn" id="cr-player">My Career</button></div>
     </div>
   </div>
@@ -389,9 +388,9 @@
 
 <section class="screen" id="s-career-table" hidden>
   <div class="wrap">
-    <div class="head"><div><p class="eyebrow" id="cl-eyebrow">Career</p><h2 class="title">Table</h2></div></div>
+    <div class="head"><div><p class="eyebrow" id="cl-eyebrow">Career</p><h2 class="title" data-note="league">Table</h2></div></div>
     <div class="tbl"><table>
-      <thead><tr><th class="rk">#</th><th class="t">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
+      <thead><tr><th class="rk">#</th><th class="t">Team</th><th data-note="played">P</th><th data-note="won">W</th><th data-note="drawn">D</th><th data-note="lost">L</th><th>PD</th><th>BP</th><th>Pts</th></tr></thead>
       <tbody id="cl-table"></tbody>
     </table></div>
     <div class="results" id="cl-results"></div>
@@ -424,7 +423,7 @@
     <div class="head"><div><h2 class="title">How to Play</h2></div></div>
     <div class="ctl" id="h-pic">
       <i class="ctl-ring" aria-hidden="true"><i></i></i>
-      <div class="ctl-js x"><b class="ctl-j x"><small class="t">Drag</small> Run</b><b class="ctl-j x"><small class="tp">Flick Across</small><small class="k">Tap Across</small> Side Step</b><b class="ctl-j x"><small class="tp">Pull Back</small><small class="k">Tap Back</small> Dummy</b></div>
+      <div class="ctl-js x"><b class="ctl-j x"><small class="t">Drag</small> Run</b><b class="ctl-j x"><small class="tp" data-note="stick">Flick Across</small><small class="k" data-note="key">Tap Across</small> Side Step</b><b class="ctl-j x"><small class="tp">Pull Back</small><small class="k" data-note="key">Tap Back</small> Dummy</b></div>
       <span class="ctl-b c">Sprint</span><span class="ctl-b b">Kick</span><span class="ctl-b a">Pass</span><i class="ctl-p" aria-hidden="true"></i>
       <div class="ctl-js b"><b class="ctl-j b"><small>Tap</small> Chip</b><b class="ctl-j b">Switch</b><b class="ctl-j b">Drop Goal</b></div>
       <div class="ctl-js a"><b class="ctl-j a"><small>Scrum</small> Push</b><b class="ctl-j a"><small>Lineout</small> Jump</b><b class="ctl-j a"><small>Hold</small> Long Pass</b><b class="ctl-j a">Tackle</b><b class="ctl-j a">Offload</b></div>
@@ -537,7 +536,7 @@
       </div>
       <div id="br-exchange" aria-live="polite" aria-atomic="true">
         <p class="eyebrow">Reporter</p><h4 id="br-question"></h4>
-        <p class="eyebrow">Player</p><p id="br-reply"></p>
+        <p class="eyebrow" data-note="the one answering in a match interview">Player</p><p id="br-reply"></p>
       </div>
     </div>
   </section>
@@ -560,7 +559,7 @@
     <div id="pz-hints">
       <div class="set"><span class="lbl" id="pz-hl0">Hints</span><div class="seg" id="pz-h0"><button>On</button><button>Off</button></div></div>
       <div class="set" id="pz-hrow1" hidden><span class="lbl">Player 2 Hints</span><div class="seg" id="pz-h1"><button>On</button><button>Off</button></div></div>
-      <div class="set" id="pz-cam" hidden><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button>Side</button></div></div>
+      <div class="set" id="pz-cam" hidden><span class="lbl">Camera</span><div class="seg" data-key="cam" role="group" aria-label="Camera"><button>Top</button><button>Low</button><button>Mid</button><button>High</button><button data-note="camera: the touchline view">Side</button></div></div>
     </div>
     <p class="pz-cam-note" id="pz-cam-note" hidden>The Camera Changes After This Close-Up</p>
     <button class="btn warn" id="pz-quit">Quit Match</button>
@@ -609,6 +608,15 @@
   </div>
 </div>
 
+<div class="modal" id="m-lang" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="lang-q">
+    <h3 id="lang-q" data-note="the rugby union the player plays under">Your Union</h3>
+    <p class="lang-why">Sets the game's language, the wind in miles or kilometres, and the advice in For Grown-Ups.</p>
+    <div class="lang-list" id="lang-list" translate="no"></div>
+    <button class="btn" id="lang-back" data-back>Back</button>
+  </div>
+</div>
+
 <div class="modal" id="m-link" hidden>
   <div class="card" role="alertdialog" aria-modal="true" aria-labelledby="ln-q">
     <h3 id="ln-q">Make Your Club My Team?</h3>
@@ -645,7 +653,7 @@
         <label class="field"><span class="lbl">Player 1</span><input class="inp" id="du-n0" maxlength="12" placeholder="Player 1" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
         <label class="field"><span class="lbl">Player 2</span><input class="inp" id="du-n1" maxlength="12" placeholder="Player 2" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
       </div>
-      <div class="field" id="du-len"><span class="lbl" id="du-len-l">Games</span><div class="seg" role="group" aria-labelledby="du-len-l"><button id="du-l3" aria-pressed="true">Best of 3</button><button id="du-l5" aria-pressed="false">Best of 5</button></div></div>
+      <div class="field" id="du-len"><span class="lbl" id="du-len-l" data-note="skills duel">Games</span><div class="seg" role="group" aria-labelledby="du-len-l"><button id="du-l3" aria-pressed="true">Best of 3</button><button id="du-l5" aria-pressed="false">Best of 5</button></div></div>
       <p class="du-note" id="du-note" role="status"></p>
       <button class="btn primary du-go" id="du-go">Start Duel</button>
     </div>

@@ -11,14 +11,14 @@
    first (M.cupKO, src/arcade.js), so the toss is rare. Pool matches keep their draws.
    ========================================================= */
 const CUPS = {
-  euro:{ id:'euro', name:'European Cup', lists:['eng', 'fra', 'cel', 'rsa'] },
-  world:{ id:'world', name:'World Cup' },
-  tour:{ id:'tour', name:'Home Nations Tour', tests:3, hosts:['NZL', 'RSA', 'AUS'], from:['ENG', 'IRE', 'SCO', 'WAL'] },
-  county:{ id:'county', name:'County Cup' },   // a Local club's county knockout (src/competitions.js): each cup carries its own name, the Surrey Shield or the Hampshire Bowl
+  euro:{ id:'euro', name:K_('European Cup'), lists:['eng', 'fra', 'cel', 'rsa'] },
+  world:{ id:'world', name:K_('World Cup') },
+  tour:{ id:'tour', name:K_('Home Nations Tour'), tests:3, hosts:['NZL', 'RSA', 'AUS'], from:['ENG', 'IRE', 'SCO', 'WAL'] },
+  county:{ id:'county', name:K_('County Cup') },   // a Local club's county knockout (src/competitions.js): each cup carries its own name, the Surrey Shield or the Hampshire Bowl
 };
 /* A cup's name: a county cup's own (c.name), else its kind's. */
-const cupTitle = c => (c.id === 'county' && c.name) || CUPS[c.id].name;
-const CUP_TRIPLE = { name:'Triple Crown', nations:['ENG', 'IRE', 'SCO', 'WAL'] };
+const cupTitle = c => T_((c.id === 'county' && c.name) || CUPS[c.id].name);
+const CUP_TRIPLE = { name:K_('Triple Crown'), nations:['ENG', 'IRE', 'SCO', 'WAL'] };
 /* Each trophy's metal: real silverware, gold or silver, and nothing else. Gold for the three cups; silver for a title (a league, the
    Championship's or a career's, or an international championship) and the Triple Crown. The one map: the Trophy Cabinet's trophies,
    tags and tallies, the career's trophy row and every cup's trophy read it (data-metal, whose tones are styles.css's --gold and
@@ -52,7 +52,7 @@ function trophyShapeCss() {
 const CUP_SIZE = { euro:4, world:12, tour:2, county:8 };             // sides in each
 const CUP_MADE = { euro:1, world:3, tour:1, county:1 };              // rounds drawn at the start; the rest follow from the results
 const CUP_POOL = ['A', 'B', 'C', 'D'];
-const CUP_TOUR_SIDE = { id:'HNS', name:'Home Nations', kit:'#c41e3a', trim:'#f2efe6', alt:'#1b2747', altTrim:'#c41e3a' };   // the touring side: red, a code no club or nation has
+const CUP_TOUR_SIDE = { id:'HNS', name:K_('Home Nations'), kit:'#c41e3a', trim:'#f2efe6', alt:'#1b2747', altTrim:'#c41e3a' };   // the touring side: red, a code no club or nation has
 let cupSerial = 0;                                         // with the time, a cup's uid (the Trophy Cabinet keeps each one once)
 
 const cupFree = list => list.filter(t => t && !t.legend);  // Legends sides (the Locker) never join a draw the player did not pick
@@ -193,11 +193,11 @@ function cupSettle(c) {
   }
 }
 function cupStage(c, k) {
-  if (c.id === 'euro') return k === 0 ? 'Semi-Final' : 'Final';
-  if (c.id === 'county') return ['Quarter-Final', 'Semi-Final', 'Final'][k];
+  if (c.id === 'euro') return k === 0 ? K_('Semi-Final') : K_('Final');
+  if (c.id === 'county') return [K_('Quarter-Final'), K_('Semi-Final'), K_('Final')][k];
   if (c.id === 'tour') return 'Test ' + (k + 1) + ' of ' + CUPS.tour.tests;
   if (k < 3) return 'Pool ' + CUP_POOL[c.pools.findIndex(p => p.includes(c.user))];
-  return ['Quarter-Final', 'Semi-Final', 'Final'][k - 3];
+  return [K_('Quarter-Final'), K_('Semi-Final'), K_('Final')][k - 3];
 }
 /* The user's next match, or null when he is out or the cup is over. */
 function cupFixture(c) {
@@ -239,12 +239,12 @@ function cupUserOut(c) {
 }
 /* How far the user went: Winners (Series Won), Runners-Up, Semi-Finalists, Quarter-Finalists, Pool Stage (Series Lost). */
 function cupFinish(c) {
-  if (c.id === 'tour') return cupWinner(c) === c.user ? 'Series Won' : 'Series Lost';
-  if (cupWinner(c) === c.user) return 'Winners';
+  if (c.id === 'tour') return cupWinner(c) === c.user ? K_('Series Won') : K_('Series Lost');
+  if (cupWinner(c) === c.user) return K_('Winners');
   let last = -1;
   c.results.forEach((rd, k) => { if (rd.some(m => m.h === c.user || m.a === c.user)) last = k; });
   const stage = last < 0 ? '' : cupStage(c, last);
-  return stage === 'Final' ? 'Runners-Up' : stage === 'Semi-Final' ? 'Semi-Finalists' : stage === 'Quarter-Final' ? 'Quarter-Finalists' : 'Pool Stage';
+  return stage === 'Final' ? K_('Runners-Up') : stage === 'Semi-Final' ? K_('Semi-Finalists') : stage === 'Quarter-Final' ? K_('Quarter-Finalists') : K_('Pool Stage');
 }
 /* The stage now ('Semi-Final', 'Pool B', 'Test 2 of 3'), or, once the user is done, how far he went. */
 function cupLabel(c) {

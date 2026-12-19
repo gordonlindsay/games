@@ -64,10 +64,10 @@ function edgeLine(c) {
   if (callLate(c)) return false;                           // he has just won it: Turnover or Intercepted is this moment's call, and the Line Break waits (src/calls.js)
   L.fired = true; L.at = M.dclock;
   st('lineBreak' + c.team);
-  if (!fireFold(c.team, 'Line Break')) say('Line Break', 'small', c.team, null, false, (typeof squadName === 'function' ? squadName(c) : ''));   // On Fire's banner up already: the call goes over it (src/calls.js)
+  if (!fireFold(c.team, K_('Line Break'))) say(K_('Line Break'), 'small', c.team, null, false, (typeof squadName === 'function' ? squadName(c) : ''));   // On Fire's banner up already: the call goes over it (src/calls.js)
   sfx('whoosh'); sfx('cheer'); buzz(30, c.team);
   if (!matchMild()) hitStop(K.stop, 0);                    // the youngest: the call and the sound, no slow-motion
-  heat(c.team, 'line', 'Line Break');                      // lighting On Fire, its banner carries the call
+  heat(c.team, 'line', K_('Line Break'));                      // lighting On Fire, its banner carries the call
   return true;
 }
 /* A Get Past close-up won the right way (applyDuel's past:break): the close-up has said Line Break and cheered, so it is this carry's

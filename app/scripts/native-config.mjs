@@ -8,6 +8,7 @@
 //   - landscape only, either way up. UIRequiresFullScreen too, as iPad multitasking would otherwise need every orientation.
 //   - no status bar from launch (UIStatusBarHidden). UIViewControllerBasedStatusBarAppearance stays YES, as the StatusBar
 //     plugin needs.
+//   - the game's languages (CFBundleLocalizations; src/lang.js): the App Store lists them, and iOS offers them under Settings, Tryline Rugby, Language.
 //   - ITSAppUsesNonExemptEncryption NO: the only encryption is the system's own HTTPS, so each upload skips the question.
 //   - PrivacyInfo.xcprivacy (native/): no data collected (the standalone iPhone game sends no request of its own), no tracking, and UserDefaults read and written for the app's own
 //     data (reason CA92.1), which is how Preferences keeps the save's copy. Added to the App target's resources.
@@ -31,6 +32,7 @@ export const PLIST = {
   UIStatusBarHidden: true,
   UIViewControllerBasedStatusBarAppearance: true,
   ITSAppUsesNonExemptEncryption: false,
+  CFBundleLocalizations: ['en', 'fr', 'es', 'it', 'ja'],
 };
 
 const plistValue = v => Array.isArray(v) ? '<array>\n' + v.map(s => '\t\t<string>' + s + '</string>\n').join('') + '\t</array>' : v === true ? '<true/>' : v === false ? '<false/>' : '<string>' + v + '</string>';

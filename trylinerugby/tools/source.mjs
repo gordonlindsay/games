@@ -4,6 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertBundleCurrent } from './build.mjs';
+/* Source text as it reads in English, for the checks that look for a phrase in it: T_('Drop Goal') and K_('Drop Goal') are 'Drop Goal', and
+   a phrase's note (## and what follows) goes, as it never shows (src/lang.js). */
+export const unwrapped = s => s.replace(/\b[TK]_\(('(?:[^'\\\n]|\\.)*')\)/g, (_, lit) => lit.replace(/##[^']*'$/, "'"));
 export function readGameSource() {
   // Individual checks must exercise current sources, not a forgotten older bundle.
   // Explicit GAME snapshots remain independent of this checkout's source manifest.

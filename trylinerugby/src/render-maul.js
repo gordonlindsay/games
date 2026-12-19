@@ -69,11 +69,11 @@ function drawMaul(c, g) {
     const px = mid - (team === att ? d : -d)*(artReady() ? 1.3 : 0.9)*sc, ty = ground - (artReady() ? 2.23 : 1.75)*sc, tg = Math.max(16, H*0.045);
     cutSeatTag(seatOfTeam(team), px, ty, tg);
     const m = c.msg[team];
-    if (m && t - m.at < 0.9) { const out = px < mid ? -1 : 1; ctx.fillStyle = ringCol(team); ctx.font = `800 ${Math.round(H*0.045)}px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = out < 0 ? 'right' : 'left'; ctx.textBaseline = 'middle'; ctx.fillText(m.text.toUpperCase(), px + out*(tg*0.6 + 6), ty - tg*0.45); }   // beside the tag, out from the maul, clear of the call above
+    if (m && t - m.at < 0.9) { const out = px < mid ? -1 : 1; ctx.fillStyle = ringCol(team); ctx.font = `800 ${Math.round(H*0.045)}px 'Big Shoulders Display', Impact, sans-serif`; ctx.textAlign = out < 0 ? 'right' : 'left'; ctx.textBaseline = 'middle'; ctx.fillText(T_(m.text).toUpperCase(), px + out*(tg*0.6 + 6), ty - tg*0.45); }   // beside the tag, out from the maul, clear of the call above
   }
   const G = maulGeom(W, H, safeInsets(), M.two);
-  const call = t < MAUL.set ? 'Bind' : t < MAUL.set + 0.6 && !c.result ? 'Drive' : null;
-  if (call && t > CUT_IN) cutText(call, G.call.y, call === 'Drive' ? G.call.size : H*0.13, call === 'Drive' ? 1 : 0.92);
+  const call = t < MAUL.set ? K_('Bind##scrum call') : t < MAUL.set + 0.6 && !c.result ? 'Drive' : null;
+  if (call && t > CUT_IN) cutText(call === 'Drive' ? T_('Drive##maul call') : call, G.call.y, call === 'Drive' ? G.call.size : H*0.13, call === 'Drive' ? 1 : 0.92);
   drawMaulBar(c, G.bar, H);
   drawMaulStrip(c, G.strip);
 }

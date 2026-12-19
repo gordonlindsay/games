@@ -4,7 +4,7 @@
 // cup's knockouts. node tools/cups.mjs   Exits 1 on any failure.
 // GAME=/path/to/index.html CUPS_PRINT=1 node tools/cups.mjs prints section 0's fingerprint for that build and stops: how BASE was pinned.
 process.env.SEED ??= '41';
-const { T, reseed, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace } = await import('./harness.mjs');
+const { T, reseed, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace, MORE_ON } = await import('./harness.mjs');
 const fs = await import('node:fs');
 const { resultsServe } = await import('./results-serve.mjs');
 const X = T.teams, D = T.debug, $ = id => document.getElementById(id);
@@ -21,7 +21,7 @@ const fnv = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Ma
    Farnham 58 and Haslemere 43, a step down, so the matches they play here move; the simulated pair and the demo do not. With LOCAL off
    (1.6) and with the rerating off (8089294) this build gives BEFORE_LOCAL, 1.6's pin, exactly, and the older pins below hold with LOCAL
    off as they did (each checked first, in a child: rerateProofs). */
-const BASE = '1qskkt8 1o1dv2q b2glx6 nrygon 10fbeap';   // re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the bot plays your side's rucks in the Quick Match, its Golden Try and the championship match, so those three moved; AI v AI and the demo did not. With RUCKPICK='{"on":false}' this build gives BEFORE_RUCKPICK, 8fb3bc0's pin, exactly (checked first, in a child: ruckpickProof)
+const BASE = '1qskkt8 96ug7v 1oixzlg 1qkb9pe 10fbeap';   // re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the Quick Match, its Golden Try and the championship match moved (1o1dv2q b2glx6 nrygon to 96ug7v 1oixzlg 1qkb9pe), AI v AI and the demo did not; RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pin back. Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the bot plays your side's rucks in the Quick Match, its Golden Try and the championship match, so those three moved; AI v AI and the demo did not. With RUCKPICK='{"on":false}' this build gives BEFORE_RUCKPICK, 8fb3bc0's pin, exactly (checked first, in a child: ruckpickProof)
 const BEFORE_RUCKPICK = '1qskkt8 1n41bzs 2dgfxw 1gfwy5o 10fbeap';   // 8fb3bc0 (1.10)
 const BEFORE_LOCAL = '1qskkt8 17apptw 10k5v05 h42oef 10fbeap';   // 1.6 (b9fa00d), LOCAL off, and 8089294   // 1.6 (2026-11-14): the possession calls and the interception rules (src/calls.js) and the kick chase (src/chase.js) together, as the game ships, both acting everywhere on purpose; with CALLS='{"on":false}' CHASE='{"on":false}' this build gives BEFORE_CALLS_CHASE, b4a25d5's pin, exactly; with the chase off alone, WITH_CALLS; with the calls off alone, WITH_CHASE (each checked first, below)
 const WITH_CALLS = '1n6dxsr 17apptw dn5tus h42oef 1ojqy3v';   // the calls on and the chase off, wt/calls' pin (a032b3a): re-pinned for the possession calls and the interception rules (src/calls.js, 2026-11-13), which act everywhere on purpose (nobody intercepts out of the passer's hands, nobody down, retiring or offside plays the ball, and the calls count their tags)
@@ -326,6 +326,8 @@ const listKey = t => X.TEAM_LISTS.find(l => l.tier === 1 && l.teams.some(s => s.
   const before = Object.keys(saved());
   ok(!('cup' in saved()) && !('cupTurn' in saved()) && before.filter(k => k !== 'locker' && k !== 'form').join() === 'records,settings,champ,custom,champHistory,seasonSerial,career,importLeague',   // Personal bests persist independently of the optional cup, locker and form data.
      `no cup, no field: a save has the fields it had (${before.join(', ')})`);
+  ok(!('records' in saved()) || (Object.keys(saved().records).length > 0 && json(saved().records) === json(T.awards.values())),   // build 11's personal bests: saved only once there is one, and then just as they stand
+     `a save's personal bests are there only once one is set, and are the game's (${json(saved().records)}, ${json(T.awards.values())})`);
   K.set(e); K.setTurn(2); X.save();
   ok(json(saved().cup) === json(e) && saved().cupTurn === 2, 'a cup under way is saved, and the tour count');
   const snap = copy(saved());
@@ -468,7 +470,11 @@ const listKey = t => X.TEAM_LISTS.find(l => l.tier === 1 && l.teams.some(s => s.
   ok(!PK.one() && pv().ladder.length > 20, 'Quick Match keeps the whole ladder');
   H.champPick('world');
   ok($('t-title').textContent === 'Pick Your Nation' && pv().ladder.length === 1 && pv().group.fixed && !pv().group.teams.some(t => t.act) && !/data-act="sheet"/.test($('t-side0').innerHTML), 'World Cup: Pick Your Nation, a fixed list, no ladder, no Create Team or Add Your Team');
-  ok(pv().group.teams.length === 12 && pv().group.teams.some(t => t.id === 'RSA'), 'the twelve nations');
+  ok(pv().group.teams.length === (MORE_ON ? 14 : 12) && pv().group.teams.some(t => t.id === 'RSA') && pv().group.teams.slice(12).map(t => t.id).join() === (MORE_ON ? 'TGA,SAM' : ''), 'the twelve nations' + (MORE_ON ? ', then Tonga and Samoa (NAT_MORE)' : ''));
+  if (MORE_ON) for (const id of ['TGA', 'SAM']) {   // either takes the twelfth place, Japan's, as any side not on the list does (cupNew); the eleven above as ever
+    const t = X.NATIONS.find(n => n.id === id), w = K.cupNew('world', { user:t, cat:'men' });
+    ok(w && w.user === 11 && w.teams[11].id === id && w.teams.length === 12 && !w.teams.some(o => o.id === 'JPN') && w.teams.slice(0, 11).map(o => o.id).join() === X.natList('men').slice(0, 11).map(o => o.id).join() && w.pools.flat().includes(11), `${t.name}'s World Cup: ${t.name} in the twelfth place, Japan's, in the bottom band`);
+  }
   D.settings().cat = 'women'; D.renderTeams();
   ok(pv().group.teams.some(t => t.id === 'CDN') && !pv().group.teams.some(t => t.id === 'ARG'), 'the women\'s twelve on Women');
   D.pickTeam(nat('CDN', 'women'));

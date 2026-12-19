@@ -89,13 +89,13 @@ function drawMatchdayIntro() {
   ctx.translate(left,H*0.865-s*(86-12*(1-reveal)));
   ctx.scale(s,s);
   ctx.globalAlpha = reveal*fade;
-  const subtitle = M.career ? 'Career' : M.cup ? 'Cup match' : M.champ ? 'Championship' : M.two ? 'Two player' : 'Rugby sevens';
-  const venue = typeof dayVenue === 'function' ? dayVenue()?.label : null;
-  const weather = {day:'Daylight',night:'Under the lights',rain:'Rain'}[d.weather];
+  const subtitle = M.career ? T_('Career') : M.cup ? T_('Cup match') : M.champ ? T_('Championship') : M.two ? T_('Two player##match for two players') : T_('Rugby sevens');
+  const venue = typeof dayVenue === 'function' ? dayVenue()?.label : null;   // K_ in grounds.js
+  const weather = T_({day:K_('Daylight'),night:K_('Under the lights'),rain:K_('Rain')}[d.weather]);
   rect(0,0,560,86,'#07191df0');
   rect(0,0,132,26,hi);
-  label(venue || subtitle,66,13,15,ink,118);
-  label(weather+'    /    '+HALF_SECONDS[settings.half]/60+' min halves    /    '+M.nat[M.firstKick].id+' kick off',346,13,15,paper,398);
+  label(venue ? T_(venue) : subtitle,66,13,15,ink,118);
+  label(weather+'    /    '+T_('{0} min halves',HALF_SECONDS[settings.half]/60)+'    /    '+T_('{0} kick off##the code of the side kicking off',M.nat[M.firstKick].id),346,13,15,paper,398);
   rect(0,26,560,1,'#ffffff29');
   d.shirts ??= M.kit.map(dayShirt);
   for (const i of [0,1]) {
@@ -105,10 +105,10 @@ function drawMatchdayIntro() {
     ctx.globalAlpha = reveal*fade*0.28; rect(side,27,280,55,glow);
     ctx.globalAlpha = reveal*fade;
     ctx.drawImage(d.shirts[i],280+sign*242-28,30,56,50);
-    const name = M.nat[i].name.toLocaleUpperCase('en-GB');
+    const name = sideName(M.nat[i]).toLocaleUpperCase(langLocale());
     label(name,280+sign*116,54,34,paper,183,true);
     rect(side,82,280,4,showCol(i));
   }
-  label('v',280,54,23,hi,17);
+  label(T_('v##versus'),280,54,23,hi,17);
   ctx.restore();
 }

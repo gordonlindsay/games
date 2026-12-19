@@ -749,8 +749,10 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
   // the demo did not. With RUCKPICK='{"on":false}' this build gives BEFORE_RUCKPICK, 8fb3bc0's PIN, exactly (in a child: ruckpickProof).
   // The same three moved again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball
   // no longer held for a man a shove nudged just out of the box); the proof is unchanged
+  // Re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the five Quick Matches and Two Player moved (were qhboid
+  // 1e7dmru 1agslki mh7jz7 169h1zd 1oe5cq), AI v AI and the demo did not; RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old PIN back
   const BEFORE_RUCKPICK = 'd2wr7p 1n0us56 1y5mdbl 1ot51qm kyrlaf o24dg5 ea9xv6 nfmgoa';
-  const PIN = RERATE ? 'qhboid 1e7dmru 1agslki mh7jz7 169h1zd 1oe5cq ea9xv6 nfmgoa' : '1vqllaj 1qj3xpt fnq60r 1xi86zn 1444x13 1db7d9g ea9xv6 nfmgoa';
+  const PIN = RERATE ? '7oadw9 6lhahe 9gkumi 47f31n hjy842 1lhhpot ea9xv6 nfmgoa' : '1vqllaj 1qj3xpt fnq60r 1xi86zn 1444x13 1db7d9g ea9xv6 nfmgoa';
   const BEFORE_LOCAL = '1vqllaj 1qj3xpt fnq60r 1xi86zn 1444x13 1db7d9g ea9xv6 nfmgoa';
   const WITH_CALLS = '1vqllaj iejj10 1194x0z 1xi86zn 1e5zf6v 1db7d9g 5tbf0v nfmgoa';
   const WITH_CHASE = '1vqllaj 1j79zmb xrgww6 vveono 1mfvfy 1db7d9g fs1jc3 1j6lmbf';
@@ -853,6 +855,7 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
       while (!m.hooter && frames < 60*600) {
         const c = m.phase === 'cut' && m.cut;            // the harness's player on the stick, so nothing of ours waits for him; on Kids the aim at a goal kick is set
         if (c && c.kind === 'goal') (c.g.type === 'drop' ? dropBot : kickBot)(c, { aim:c.g.aim }); else bot(0);
+        if (m.phase === 'menu') document.getElementById('p-tap').click();   // a penalty to us: Tap and Go, as tools/call-window.mjs does (one came at 0:09 once the hold set the pass's length)
         const was = on(); t += 1000/60; loop(t); frames++;
         if (was && on()) real++;                         // a frame the clock ran right through
         for (const k of [30, 60, 90]) if (real === k*60 && out.at[k] == null) out.at[k] = document.getElementById('h-sub').innerHTML.split(' · ')[0];

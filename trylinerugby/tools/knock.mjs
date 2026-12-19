@@ -165,10 +165,11 @@ if (run && !args.length) {
    play several of these matches, so BASE, ON and SHIPS move to R_BASE, R_ON and R_SHIPS. With LOCAL off (1.6) and with the rerating off
    (8089294) this build gives BASE, ON and SHIPS exactly, and LOCAL off the whole chain as before (each in a child: rerateProofs). */
 const R_BASE = '1xcem9d y0oei4 j9ldy2 5hxuhe csptgo 197epv5 12sc2m0 k039co 13j70cm', R_ON = 'vxu97l dfl73x 7de5mb 18j6a63 158gg1l duvrzq 12sc2m0 l5cer1 d66d3m';
-const R_SHIPS = '1g7uefx x93o0l g9g6tf 5wvwdu 17o9pyn 1h4m4ts yidu6n 1k4go6o 1u5tzzt';   // re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's match, Easy, Normal and Hard as played, Kids and Two Player, where your side's rucks have a picker, moved, and the count of draws with them; AI v AI and the demo did not. With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); R_BASE, R_ON and the older pins are builds before it, so they are checked with it off
+const R_SHIPS = '1g7uefx x93o0l 11iqlan zmfxlu dhnvvw 8bgwd yidu6n hoi4c2 6r8mj6';   // re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the tool's match, Easy, Normal and Hard as played and Two Player moved, and the count of draws with them; AI v AI, the demo and Kids did not (was 1g7uefx x93o0l g9g6tf 5wvwdu 17o9pyn 1h4m4ts yidu6n 1k4go6o 1u5tzzt); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pin back. Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's match, Easy, Normal and Hard as played, Kids and Two Player, where your side's rucks have a picker, moved, and the count of draws with them; AI v AI and the demo did not. With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); R_BASE, R_ON and the older pins are builds before it, so they are checked with it off
 const R_SHIPS_RUCK = '1g7uefx x93o0l jfxmsf 1g2chai tzckdu 7gmcl 12sc2m0 1c06ah8 u69kqy';   // 8fb3bc0 (1.10)
 begin('0 KNOCK off is 20cbcaf');
 const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = false;   // Adults' moment on the ball (src/space.js, 2026-12-16) came after every build pinned here, so this section runs with it off; tools/space.mjs pins it on
+const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   // the hold setting the pass's length (PASS_LEN, src/passing.js, 2026-12-19) came after them too: off for this section; tools/pass-length.mjs pins it on
 if (LOCAL_ON) {
   const feats = (cl, cs) => { if (CL) CL.on = cl; if (CS) CS.on = cs; };
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on);   // the ruck picker (1.10.1): off for every build before it, as in the children (offRun)
@@ -209,6 +210,7 @@ if (LOCAL_ON) {
   if (LOCAL_CHILD) { console.log([off, on, ships].join(' / ')); process.exit(failed ? 1 : 0); }   // the LOCAL off child (rerateProofs): 1.6's pins, the chain checked above
 }
 if (SP) SP.on = SP0;
+if (PL) PL.on = PL0;
 done('0 KNOCK off is 20cbcaf');
 
 // a staged catch: p of team t takes a ball of `kind` with the other side's nearest man `mark` metres off (99: nobody near); f: the flight's extras
@@ -307,7 +309,8 @@ begin('3 one draw a catch');
   // first cut had no catch in seed 77's between the two chances and checked seed 79; with the ball held at the base for the picker, 77
   // has one again (and 79, like 82 in 8fb3bc0's own game, now differs before its first such catch, so it is no fixed match to check)
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on);
-  if (RP) RP.on = false; const a = trace(); setK({ on:false }); const b = trace(); reset(); if (RP) RP.on = RP0;
+  const PLt = T.contact.PASS_LEN, PLt0 = !!(PLt && PLt.on);   // 8fb3bc0 threw its passes before the hold set the length (PASS_LEN, 2026-12-19): off for it too
+  if (RP) RP.on = false; if (PLt) PLt.on = false; const a = trace(); setK({ on:false }); const b = trace(); reset(); if (RP) RP.on = RP0; if (PLt) PLt.on = PLt0;
   const u = upTo(a, b);
   ok(u.first > 0 && u.same, `a played match: its first ${u.first + 1} catches draw the same numbers at the same points, KNOCK on or off, up to the first one it holds that it dropped before`);
   if (RP0) { const a2 = trace(); setK({ on:false }); const b2 = trace(); reset(); const u2 = upTo(a2, b2);
@@ -383,8 +386,9 @@ begin('6 the tag');
   // the jolt's and the offload's knock-ons say it too
   quick({ h:3, humans:[true, false], arcade:true }); { const c = M().players.find(p => p.team === 1), q = M().players.find(p => p.team === 0); let w; for (let i = 0; i < 400; i++) { reseed(600 + i); const k0 = M().stats.joltKnock || 0; w = jolt(c, q); if ((M().stats.joltKnock || 0) > k0) break; } ok(M().tags.some(t => t.text === 'Knock-On' && t.x === c.x), 'a ball jolted forward in the tackle: Knock-On over the carrier'); }
   // drawing only: a match with the tag and without it is the same match, draw for draw, but for the count of the tag
-  const one = tag => { setK({ tag }); reseed(41); T.newMatch(X.NATIONS[0], X.NATIONS[3], { halfLen:60, headless:true, humans:[true, false], diff:1, duels:'live', arcade:true }); const r0 = rndCalls(); let n = 0; while (!M().over && n < 200000) { bot(0); T.update(STEP); n++; } const s = { ...M().stats }, tags = s['tag_Knock-On'] || 0; delete s['tag_Knock-On']; reset(); return { j:json([M().score, M().tries, s, n, rndCalls() - r0]), tags, knocks:M().stats.knocks }; };
-  const a = one(true), b = one(false);
+  const one = (tag, seed) => { setK({ tag }); reseed(seed); T.newMatch(X.NATIONS[0], X.NATIONS[3], { halfLen:60, headless:true, humans:[true, false], diff:1, duels:'live', arcade:true }); const r0 = rndCalls(); let n = 0; while (!M().over && n < 200000) { bot(0); T.update(STEP); n++; } const s = { ...M().stats }, tags = s['tag_Knock-On'] || 0; delete s['tag_Knock-On']; reset(); return { j:json([M().score, M().tries, s, n, rndCalls() - r0]), tags, knocks:M().stats.knocks }; };
+  let seed = 41; while (seed < 60 && !one(true, seed).knocks) seed++;   // the first seed from 41 with a knock-on to tag (41 itself until the hold set the pass's length, PASS_LEN)
+  const a = one(true, seed), b = one(false, seed);
   ok(a.j === b.j && a.tags === a.knocks && a.knocks > 0 && b.tags === 0, `the tag draws nothing and moves nothing: the same match with it or without it (${a.tags} tags for ${a.knocks} knock-ons)`);
   T.newMatch(0, 1, { halfLen:60, diff:1, auto:true, headless:true }); { const q = M().players[4]; let w; for (let i = 0; i < 400 && !(w && w.knocked); i++) { reseed(700 + i); w = catchOne(q, 'pass', { mark:1.2 }); } ok(w.knocked && !M().tags.length, 'AI v AI and the demo tag nothing, as ever (tag, src/contact.js)'); }
   setK({ on:false }); quick({ h:3, humans:[true, false], arcade:true }); { const q = M().players[4]; let w; for (let i = 0; i < 400 && !(w && w.knocked); i++) { reseed(800 + i); w = catchOne(q, 'pass', { mark:1.2 }); } ok(w.knocked && !M().tags.length && !M().stats['tag_Knock-On'], 'KNOCK off: no tag, as 20cbcaf'); } reset();

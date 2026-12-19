@@ -55,7 +55,7 @@ const run=(code,skip='normal',testPace=null)=>{
    let chosen;
    for(let i=110;i<=1000;i++){
      const z=K.strikeGoal(goal,i/1000,0);
-     if(code==='01'?z.res==='barIn':code==='02'?(z.grade==='Wind' && z.res==='wideR'&&z.X.h>3&&z.X.y<39.2):
+     if(code==='01'?z.res==='barIn':code==='02'?(z.grade==='Wind##why the kick missed' && z.res==='wideR'&&z.X.h>3&&z.X.y<39.2):
           code==='21'?z.res==='short':z.res==='goal'&&z.X.h>4){ chosen=i/1000; break; }
    }
    assert.ok(chosen,'no real strike for '+code);

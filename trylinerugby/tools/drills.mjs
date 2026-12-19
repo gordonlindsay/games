@@ -1,6 +1,7 @@
 // Skill Games (the drills, the home's Skills Mini Games until 2026-11-11): every drill's setup, a scripted success and failure, the star thresholds, the onDone hand-back to a
 // caller, and isolation (no save, settings, championship or tutorial writes; matches, AI v AI and the demo untouched).
 process.env.SEED ??= '21';
+import { unwrapped } from './source.mjs';
 import fs from 'node:fs';
 const H = await import('./harness.mjs');
 const { T } = H;
@@ -37,7 +38,7 @@ for (const d of X.DRILLS) {
 ok(/<button class="btn bx" id="b-drills">[\s\S]*?<span class="bx-name">Skill Games<\/span><\/span><\/button>/.test(html) && /<div class="hs-panel hp-drills" id="hp-drills" data-step="drills"[^>]*>\s*<div class="pr-games" id="pr-games">\s*<div class="drills hl-drills" id="pr-grid">/.test(html) && /<p class="eyebrow" id="pr-eyebrow">Skill Games<\/p>/.test(html) && !/id="s-practice"|id="b-practice"|Practice Ground|Training Ground|Training Drills/.test(html), 'the games are the home\'s Skill Games (its box and the step it opens; PR #14\'s Training Ground screen folded into it, as the drills were), and the card reads Skill Games');
 ok(/id="pr-select" data-back>Back to Skill Games</.test(html) && /id="pr-next">Next Game</.test(html) && /id="pr-watch">Watch How</.test(html) && /id="pr-runner">Runner</.test(html) && /id="pr-passer">Passer</.test(html), 'the card offers Try Again, Watch How, Next Game and Back to Skill Games, and the circle\'s Runner and Passer');   // Next Drill became Next Game with PR #14's games
 ok(!/<img\b|\.png|\.jpg|\.gif/.test(html.slice(html.indexOf('id="pr-grid"'), html.indexOf('id="pr-grownups"'))) && !/<img\b|\.png|\.jpg|\.gif/.test(html.slice(html.indexOf('id="m-practice"'), html.indexOf('<script'))) && !/[\u{1F300}-\u{1FAFF}☀-➿]/u.test(training), 'drill pictures are drawn, with no image files and no emoji');
-const drillWords = [...training.matchAll(/drillTag\('([^']+)'/g)].map(m => m[1]);
+const drillWords = [...unwrapped(training).matchAll(/drillTag\((?:[^'()]*\? )?'([^']+)'/g)].map(m => m[1]);
 ok(drillWords.length >= 5 && drillWords.every(w => isTitle(w) || w === '+') && !/\btag\(/.test(training), 'the drills\' on-pitch words are Title Case, and none is a match tag (' + [...new Set(drillWords)].join(', ') + ')');
 ok(!/[\u2190-\u2199\u21D0-\u21D9]/.test(training) && !/\u2014/.test(training.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')), 'no arrow glyphs and no em dashes in the drills');
 ok(/"training\.js",\s*"practice\.js"/.test(fs.readFileSync(new URL('../src/manifest.json', import.meta.url), 'utf8')), 'training.js is built just before practice.js');

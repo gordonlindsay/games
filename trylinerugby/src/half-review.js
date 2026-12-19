@@ -95,26 +95,28 @@ function halfAdvice(points) {
   const { tk, gain, conv } = M.stats;
   const n = points.length, missed = tk.att[0]-tk.made[0];
   if (missed >= 3 && missed*3 >= tk.att[0])
-    return ['Close the gap', 'You missed '+missed+' of '+tk.att[0]+' tackles. Stay inside the runner and close the gap before you dive.'];
+    return [T_('Close the gap'), T_('You missed {0} of {1} tackles. Stay inside the runner and close the gap before you dive.', missed, tk.att[0])];
   if (n >= 4) {
     const lanes = [0,0,0];
     for (const point of points) lanes[point[3] < 70/3 ? 0 : point[3] > 140/3 ? 2 : 1]++;
-    const names = stickTurn(0) ? ['left','middle','right'] : ['top','middle','bottom'];
+    const turned = stickTurn(0);                     // the thirds named as this camera shows them: left and right, else top and bottom
     for (const i of [0,2,1]) if (lanes[i]*3 >= n*2) {
-      const where = names[i] + ' third';
+      const c = lanes[i];
       return i === 1
-        ? ['Stretch the line', lanes[i]+' of '+n+' catches were in the '+where+'. Draw a defender, then pass wide before contact.']
-        : ['Switch the attack', lanes[i]+' of '+n+' catches were in the '+where+'. After the next ruck, look to the '+names[2-i]+' wing.'];
+        ? [T_('Stretch the line'), T_('{0} of {1} catches were in the middle third. Draw a defender, then pass wide before contact.', c, n)]
+        : [T_('Switch the attack'), turned
+          ? (i === 0 ? T_('{0} of {1} catches were in the left third. After the next ruck, look to the right wing.', c, n) : T_('{0} of {1} catches were in the right third. After the next ruck, look to the left wing.', c, n))
+          : (i === 0 ? T_('{0} of {1} catches were in the top third. After the next ruck, look to the bottom wing.', c, n) : T_('{0} of {1} catches were in the bottom third. After the next ruck, look to the top wing.', c, n))];
     }
   }
   if (conv.att[0] >= 2 && conv.made[0] < conv.att[0])
-    return ['Narrow the angle', 'You kicked '+conv.made[0]+' of '+conv.att[0]+' conversions. If you break clear, run towards the posts before scoring.'];
+    return [T_('Narrow the angle'), T_('You kicked {0} of {1} conversions. If you break clear, run towards the posts before scoring.', conv.made[0], conv.att[0])];
   if (n < 2)
-    return ['Find support', (n ? 'One completed pass.' : 'No completed passes.')+' Run straight, then tap Pass to a free runner just behind you.'];
+    return [T_('Find support'), n ? T_('One completed pass. Run straight, then tap Pass to a free runner just behind you.') : T_('No completed passes. Run straight, then tap Pass to a free runner just behind you.')];
   const metres = Math.round(gain[0]);
   if (metres <= 0)
-    return ['Take ground first', 'You made no net ground carrying the ball. Run forward before passing to the next free player.'];
-  return ['Keep them guessing', 'You gained '+metres+' m carrying the ball. Shape to pass, then step inside if the defender moves wide.'];
+    return [T_('Take ground first'), T_('You made no net ground carrying the ball. Run forward before passing to the next free player.')];
+  return [T_('Keep them guessing'), T_('You gained {0} m carrying the ball. Shape to pass, then step inside if the defender moves wide.', metres)];
 }
 
 function halfMap(points) {
@@ -128,12 +130,12 @@ function halfMap(points) {
       '<circle cx="'+x+'" cy="'+y+'" r="'+(last ? 2.8 : 2.1)+'" fill="'+(last ? '#ffcf3d' : '#102b22')+'"/></g>';
   }).join('');
   const n = points.length;
-  return '<figure><svg viewBox="0 0 140 84" role="img" aria-label="Attack moves right. '+(n ? 'Dots mark catches. Gold marks the latest.' : 'No completed passes.')+'">'+
+  return '<figure><svg viewBox="0 0 140 84" role="img" aria-label="'+esc(n ? T_('Attack moves right. Dots mark catches. Gold marks the latest.') : T_('Attack moves right. No completed passes.'))+'">'+
     '<rect x="10" y="7" width="120" height="70" rx="1" fill="#145439"/>'+
     '<path d="M10 7H130V77H10ZM20 7V77M42 7V77M70 7V77M98 7V77M120 7V77" stroke="#78ae92" stroke-width=".65" fill="none"/>'+
     '<path d="M22 30.33H118M22 53.67H118" stroke="#82b398" stroke-width=".5" stroke-dasharray="2 3"/>'+
     '<path d="M60 3H80M77 .7L80 3L77 5.3" fill="none" stroke="#ffcf3d" stroke-width="1.2"/>'+
-    trails+'</svg><figcaption>'+(n ? 'Last '+n+(n===1 ? ' catch' : ' catches') : 'No catches')+'</figcaption></figure>';
+    trails+'</svg><figcaption>'+esc(n ? TN_(n, 'Last {0} catch', 'Last {0} catches') : T_('No catches'))+'</figcaption></figure>';
 }
 
 // A close view with the same scale on both axes. Every runner follows the
@@ -147,10 +149,10 @@ function halfDiagram(move, animate) {
   const X = x=>Math.round((x-(x0+x1)/2)*scale+150), Y = y=>Math.round((y-(y0+y1)/2)*scale+85);
   const xy = ([x,y])=>X(x)+' '+Y(y), last = points=>xy(points[points.length-1]);
   const gold = '#ffcf3d', white = '#fff9e9', red = '#ff947d';
-  const description = runner ? 'Gold carrier, white support and red tackler. Dashes show a possible pass.' :
-    move.kind === 'pick' ? 'Gold ball from release to the interception in red.' :
-    move.kind === 'pass' ? 'Gold ball from release to catch.' : 'Gold carrier from the start to the end of this run.';
-  let svg = '<svg viewBox="0 0 300 170" role="img" aria-label="Attack moves right. '+description+'">'+
+  const description = runner ? T_('Attack moves right. Gold carrier, white support and red tackler. Dashes show a possible pass.') :
+    move.kind === 'pick' ? T_('Attack moves right. Gold ball from release to the interception in red.') :
+    move.kind === 'pass' ? T_('Attack moves right. Gold ball from release to catch.') : T_('Attack moves right. Gold carrier from the start to the end of this run.');
+  let svg = '<svg viewBox="0 0 300 170" role="img" aria-label="'+esc(description)+'">'+
     '<rect width="300" height="170" fill="#0b3928"/>'+
     '<rect x="'+X(0)+'" y="'+Y(0)+'" width="'+120*scale+'" height="'+70*scale+'" fill="#145139" stroke="#d5e9d7" stroke-width="2"/>';
   for (let x=10;x<=110;x+=5) {
@@ -179,18 +181,18 @@ function halfDiagram(move, animate) {
 }
 
 function halfTalk(move) {
-  if (move.kind === 'miss') return ['Release before contact',
-    'You took contact. A moment earlier, your runner was '+move.width+' m across with a clear lane. Tap Pass before the defender closes.',
-    'Gold carrier · White runner · Red tackler. Dashes show a possible pass.'];
-  if (move.kind === 'pick') return ['Check the passing lane',
-    'They intercepted your pass '+move.distance+' m from the release. If a defender steps into the lane, hold the ball and run at their inside shoulder.',
-    'Gold ball · Red diamond at the interception.'];
-  if (move.kind === 'pass') return ['Use the width',
-    'That completed pass moved the ball '+move.width+' m across the pitch. When the next defender turns in, look for that width again.',
-    'Gold ball · White ring at the catch.'];
-  return ['Attack the gap',
-    'You gained '+move.gain+' m on this run. If the next defender steps across, look for support on the far side.',
-    'Gold carrier · Solid line shows the run.'];
+  if (move.kind === 'miss') return [T_('Release before contact'),
+    T_('You took contact. A moment earlier, your runner was {0} m across with a clear lane. Tap Pass before the defender closes.', move.width),
+    T_('Gold carrier · White runner · Red tackler. Dashes show a possible pass.')];
+  if (move.kind === 'pick') return [T_('Check the passing lane'),
+    T_('They intercepted your pass {0} m from the release. If a defender steps into the lane, hold the ball and run at their inside shoulder.', move.distance),
+    T_('Gold ball · Red diamond at the interception.')];
+  if (move.kind === 'pass') return [T_('Use the width'),
+    T_('That completed pass moved the ball {0} m across the pitch. When the next defender turns in, look for that width again.', move.width),
+    T_('Gold ball · White ring at the catch.')];
+  return [T_('Attack the gap'),
+    T_('You gained {0} m on this run. If the next defender steps across, look for support on the far side.', move.gain),
+    T_('Gold carrier · Solid line shows the run.')];
 }
 
 // Interview text is in-game dialogue. Only use facts this match recorded.
@@ -198,41 +200,43 @@ function halfTalk(move) {
 function halfQuestions(d) {
   const [a,b] = M.score, [u,v] = M.tries, { tk, gain, conv } = M.stats;
   const [h,k] = d.halfScore || [0,0], result = Math.sign(a-b), was = Math.sign(h-k);
-  const score = a+'–'+b, tries = n=>n+' '+(n===1?'try':'tries');
-  const opening = !d.halfScore ? 'We finished '+score+'.' :
-    'We were '+(was ? (was>0?'ahead':'behind')+' by '+Math.abs(h-k) : 'level')+' at the break.';
-  const context = was < 0 && result > 0 ? 'You came from behind to win '+score+'. What stands out?' :
-    was > 0 && result < 0 ? 'From a half-time lead to a '+score+' defeat. Where do you start?' :
-    result === 0 ? 'All square at '+score+'. What might have tipped it?' :
-    result > 0 ? 'A '+score+' win. What do you take from it?' : 'A '+score+' defeat. What will you look at first?';
-  const verdict = u === v ? (u===0 ? 'Neither side scored a try.' : 'We both scored '+tries(u)+'.') :
-    'We scored '+tries(u)+' and conceded '+v+'.';
-  const answer = u === v && a !== b ? 'The kicks made the difference.' :
-    result > 0 && u>v ? 'That edge in tries is worth building on.' :
-    v>u ? 'I’d start by looking at the tries we conceded.' :
-    'I’d look at how we finish when we get close to the line.';
-  const topics = [['Result',context,opening+' '+verdict+' '+answer]];
+  const score = a+'–'+b, gap = Math.abs(h-k);
+  const opening = !d.halfScore ? T_('We finished {0}.', score) :
+    was > 0 ? T_('We were ahead by {0} at the break.', gap) : was < 0 ? T_('We were behind by {0} at the break.', gap) : T_('We were level at the break.');
+  const context = was < 0 && result > 0 ? T_('You came from behind to win {0}. What stands out?', score) :
+    was > 0 && result < 0 ? T_('From a half-time lead to a {0} defeat. Where do you start?', score) :
+    result === 0 ? T_('All square at {0}. What might have tipped it?', score) :
+    result > 0 ? T_('A {0} win. What do you take from it?', score) : T_('A {0} defeat. What will you look at first?', score);
+  const verdict = u === v ? (u===0 ? T_('Neither side scored a try.') : TN_(u, 'We both scored {0} try.', 'We both scored {0} tries.')) :
+    TN_(u, 'We scored {0} try and conceded {1}.', 'We scored {0} tries and conceded {1}.', v);
+  const answer = u === v && a !== b ? T_('The kicks made the difference.') :
+    result > 0 && u>v ? T_('That edge in tries is worth building on.') :
+    v>u ? T_('I’d start by looking at the tries we conceded.') :
+    T_('I’d look at how we finish when we get close to the line.');
+  const topics = [[T_('Result##interview topic'),context,T_('{0} {1} {2}##three sentences of one answer', opening, verdict, answer)]];
   const m = tk.made[0], n = tk.att[0], kicks = conv.att[0], extras = conv.made[0];
-  if (n) topics.push(['Defence','You made '+m+' of '+n+' tackles. What will you take into training?',
-    m===n ? 'We made every tackle we attempted. I’d keep working in pairs so there’s always cover on the inside.' :
-    'We missed '+(n-m)+'. I’d work on closing the space first so we don’t have to dive from too far out.']);
-  else topics.push(['Defence','No tackle attempts were recorded for your side. What can you judge?',
-    'I’d check how we covered the width of the pitch and whether anyone was left isolated.']);
+  if (n) topics.push([T_('Defence'),T_('You made {0} of {1} tackles. What will you take into training?', m, n),
+    m===n ? T_('We made every tackle we attempted. I’d keep working in pairs so there’s always cover on the inside.') :
+    T_('We missed {0}. I’d work on closing the space first so we don’t have to dive from too far out.', n-m)]);
+  else topics.push([T_('Defence'),T_('No tackle attempts were recorded for your side. What can you judge?'),
+    T_('I’d check how we covered the width of the pitch and whether anyone was left isolated.')]);
   const chance = d.coach?.miss, pass = d.coach?.pass, pick = d.coach?.pick;
-  if (chance) topics.push(['The pass','At '+chance.time+', was there a pass on before contact?',
-    'Yes. We had support '+chance.width+' m across before the tackle. An earlier pass might have put that runner in space.']);
-  else if (pick) topics.push(['Interception','What would you change about the interception at '+pick.time+'?',
-    'They picked it off '+pick.distance+' m from the passer. I’d hold it a fraction longer and make that defender commit.']);
-  else if (kicks) topics.push(['Kicking','You kicked '+extras+' of '+kicks+' conversions. How much did those kicks matter?',
-    (extras ? 'That gave us '+(extras*2)+' extra points.' : 'We didn’t add any points from conversions.')+
-    (extras<kicks ? ' If there’s room after a break, I’d try to get nearer the posts.' : ' We took every chance we had from the tee after a try.')]);
-  else if (pass) topics.push(['Width','What did you see in that pass at '+pass.time+'?',
-    'We moved it '+pass.width+' m across the pitch in one pass. I’d like us to look for that width when they bunch up.']);
+  if (chance) topics.push([T_('The pass'),T_('At {0}, was there a pass on before contact?', chance.time),
+    T_('Yes. We had support {0} m across before the tackle. An earlier pass might have put that runner in space.', chance.width)]);
+  else if (pick) topics.push([T_('Interception'),T_('What would you change about the interception at {0}?', pick.time),
+    T_('They picked it off {0} m from the passer. I’d hold it a fraction longer and make that defender commit.', pick.distance)]);
+  else if (kicks) topics.push([T_('Kicking'),T_('You kicked {0} of {1} conversions. How much did those kicks matter?', extras, kicks),
+    !extras ? T_('We didn’t add any points from conversions. If there’s room after a break, I’d try to get nearer the posts.') :
+    extras<kicks ? T_('That gave us {0} extra points. If there’s room after a break, I’d try to get nearer the posts.', extras*2) :
+    T_('That gave us {0} extra points. We took every chance we had from the tee after a try.', extras*2)]);
+  else if (pass) topics.push([T_('Width##interview topic, using the width of the pitch'),T_('What did you see in that pass at {0}?', pass.time),
+    T_('We moved it {0} m across the pitch in one pass. I’d like us to look for that width when they bunch up.', pass.width)]);
   else {
     const net = Math.round(gain[0]);
-    topics.push(['Carrying','How do you see the battle for ground?',
-      (net>0?'We gained '+net+' m':net<0?'We lost '+(-net)+' m':'We made no net ground')+
-      ' with the ball. I’d look for a straight run before we move it wide.']);
+    topics.push([T_('Carrying'),T_('How do you see the battle for ground?'),
+      net>0 ? T_('We gained {0} m with the ball. I’d look for a straight run before we move it wide.', net) :
+      net<0 ? T_('We lost {0} m with the ball. I’d look for a straight run before we move it wide.', -net) :
+      T_('We made no net ground with the ball. I’d look for a straight run before we move it wide.')]);
   }
   return topics;
 }
@@ -250,30 +254,30 @@ function halfReview(kind) {
   }
   const w = d?.coach;
   more.hidden = !(eligible && (kind === 'full' || (on && (w?.miss || w?.pick || w?.pass || w?.carry))));
-  more.textContent = kind === 'half' ? 'Coach’s board' : 'Interview';
+  more.textContent = kind === 'half' ? T_('Coach’s board') : T_('Interview##after the match');
   el.hidden = !on;
   $('m-break').classList.toggle('has-analysis',on);
   if (!on) { el.innerHTML = ''; return; }
   if (w?.miss) {
     const move = w.miss;
-    el.innerHTML = '<figure>'+halfDiagram(move,!RM && motionOn())+'<figcaption>'+move.time+' · Option</figcaption></figure>'+
-      '<div><h3>Release before contact</h3><p>You took contact. Just before it, a runner was free '+move.width+' m across. Try the dotted pass earlier.</p></div>';
+    el.innerHTML = '<figure>'+halfDiagram(move,!RM && motionOn())+'<figcaption>'+move.time+' · '+esc(T_('Option##a pass that was on'))+'</figcaption></figure>'+
+      '<div><h3>'+esc(T_('Release before contact'))+'</h3><p>'+esc(T_('You took contact. Just before it, a runner was free {0} m across. Try the dotted pass earlier.', move.width))+'</p></div>';
     return;
   }
   if (w?.pick && !d.passMap?.length) {
-    el.innerHTML = '<figure>'+halfDiagram(w.pick,!RM && motionOn())+'<figcaption>'+w.pick.time+' · Interception</figcaption></figure>'+
-      '<div><h3>Check the passing lane</h3><p>They intercepted your pass '+w.pick.distance+' m from release. Hold the ball if a defender steps into the lane.</p></div>';
+    el.innerHTML = '<figure>'+halfDiagram(w.pick,!RM && motionOn())+'<figcaption>'+w.pick.time+' · '+esc(T_('Interception'))+'</figcaption></figure>'+
+      '<div><h3>'+esc(T_('Check the passing lane'))+'</h3><p>'+esc(T_('They intercepted your pass {0} m from release. Hold the ball if a defender steps into the lane.', w.pick.distance))+'</p></div>';
     return;
   }
   const pts = d.passMap || [], [headline, detail] = halfAdvice(pts);
-  el.innerHTML = halfMap(pts)+'<div><h3>'+headline+'</h3><p>'+detail+'</p></div>';
+  el.innerHTML = halfMap(pts)+'<div><h3>'+esc(headline)+'</h3><p>'+esc(detail)+'</p></div>';
 }
 
 const halfSheetOpen = () => !!(M && M.phase === 'break' && dayCurrent()?.sheet && !$('m-break').hidden);
 function halfShowMove(page) {
   const move = page.moves[page.at], [heading,tip,key] = halfTalk(move);
   const animate = !RM && motionOn();
-  $('br-moment').textContent = move.time+' · Move '+(page.at+1)+' of '+page.moves.length;
+  $('br-moment').textContent = move.time+' · '+T_('Move {0} of {1}', page.at+1, page.moves.length);
   $('br-pitch').innerHTML = halfDiagram(move,animate);
   $('br-key').textContent = key;
   $('br-insight').textContent = heading;
@@ -288,7 +292,7 @@ function halfAsk(page,index) {
     const q = $('br-q'+i);
     q.textContent = label;
     q.setAttribute('aria-pressed',String(i===index));
-    q.setAttribute('aria-label',label+'. '+page.topics[i][1]);
+    q.setAttribute('aria-label',T_('{0}. {1}##an interview topic, then its question', label, page.topics[i][1]));
   });
   $('br-question').textContent = page.topics[index][1];
   $('br-reply').textContent = page.topics[index][2];
@@ -321,8 +325,8 @@ $('br-more').addEventListener('click', () => {
     halfAsk(page,0);
   }
   d.sheet = page;
-  $('br-heading').textContent = board ? 'Coach’s board' : 'Pitchside interview';
-  $('br-period').textContent = (board?'Half time':'Full time')+' · '+M.score[0]+'–'+M.score[1];
+  $('br-heading').textContent = board ? T_('Coach’s board') : T_('Pitchside interview');
+  $('br-period').textContent = (board?T_('Half time'):T_('Full time'))+' · '+M.score[0]+'–'+M.score[1];
   $('br-board').hidden = !board;
   $('br-interview').hidden = board;
   $('br-scorecard').hidden = true;

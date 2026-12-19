@@ -41,6 +41,11 @@ if (process.env.LOCAL) { const cut = js.replace('// LOCAL_TUNE', `{ const deep =
 // close-up (src/data.js, src/kit-design.js; the proof behind tools/kits.mjs's BEFORE_KITS, run as KITS_CHILD with GAME=<02b9700's index.html>).
 // It acts as the game loads, so a proof runs a spawned copy. Deep-merged, as the levers below
 if (process.env.KITS) { const cut = js.replace('// KITS_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(KITS, ${process.env.KITS}); }`); if (cut === js && !process.env.GAME) throw new Error('KITS: no KITS_TUNE in the build'); js = cut; }
+// NAT_MORE='{"on":false}' builds the game without the nations beyond the twelve (src/data.js: Tonga and Samoa, and their unions): build 12's
+// fourteen nations exactly, draw for draw and screen for screen, the proof behind every re-pin they moved (each kept as MORE_ON ? new : old).
+// NAT_MORE='{"drop":["SAM"]}' takes Samoa out alone (Tonga alone). It acts as the game loads, so a proof runs a spawned copy (offRun, whose
+// children all run with it off). Deep-merged, as the levers below
+if (process.env.NAT_MORE) { const cut = js.replace('// NAT_MORE_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(NAT_MORE, ${process.env.NAT_MORE}); }`); if (cut === js && !process.env.GAME) throw new Error('NAT_MORE: no NAT_MORE_TUNE in the build'); js = cut; }
 // RESULTS='{"on":false}' builds the game without the real results (src/results.js: no file read, no result line, no Form): with no table it is
 // the game as before draw for draw, on or off, the proof tools/results-game.mjs runs. RESULTS='{"table":{...},"now":"2026-11-17"}' loads a
 // results.json table and a fixed UK date as the game loads (T.real.set does the same afterwards). Deep-merged, as the levers below
@@ -55,6 +60,8 @@ if (process.env.SPACE) js = js.replace('// SPACE_TUNE', `{ const deep = (a, b) =
 // KNOCK='{"on":false}' turns the knock-on levers off (src/knock.js: the game plays exactly as 20cbcaf, the build before them, draw for draw:
 // the proof behind every re-pin since); KNOCK='{"base":0.6}' tries other levers. Deep-merged, as the contact levers below
 if (process.env.KNOCK) js = js.replace('// KNOCK_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(KNOCK, ${process.env.KNOCK}); }`);
+// PASS_LEN='{"on":false}' turns off the hold setting the pass's length (src/passing.js: the game plays exactly as 32643fa, the build before it, draw for draw)
+if (process.env.PASS_LEN) js = js.replace('// PASS_LEN_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(PASS_LEN, ${process.env.PASS_LEN}); }`);
 // CALLS='{"on":false}' turns the possession calls and the interception rules off (src/calls.js) and CHASE='{"on":false}' the kick chase
 // (src/chase.js): both off, the game plays exactly as b4a25d5, the build before them, draw for draw (the proof behind every re-pin since,
 // each kept at its pin as BEFORE_CALLS_CHASE or as the tool names it); the calls off alone plays as wt/chase (fc90ec0) and the chase off
@@ -78,10 +85,12 @@ if (process.env.SEED) { seedState = +process.env.SEED >>> 0; Math.random = mulbe
 /* A tool run again with the county clubs off (LOCAL='{"on":false}': 1.6), as LOCAL_CHILD: the child runs the checks of 1.6's world (the older
    pins' chain, which it alone can check: LOCAL acts as the game loads), prints its pin as its last line and exits. Every re-pin LOCAL moved
    checks its 1.6 pin (BEFORE_LOCAL) this way first. { last, fails }: that line, and any FAIL lines the child printed. Every child proves a world
-   older than 1.10.1, so it runs with the ruck picker as it was then (RUCKPICK off: 8fb3bc0's, draw for draw) unless env says otherwise. */
+   older than 1.10.1, so it runs with the ruck picker as it was then (RUCKPICK off: 8fb3bc0's, draw for draw) unless env says otherwise, and
+   every child proves a world before Tonga and Samoa, so it runs with NAT_MORE off (the fourteen nations) unless env says otherwise, and
+   every child proves a world before the hold set the pass's length, so it runs with PASS_LEN off (32643fa's passing) unless env says otherwise. */
 export async function offRun(fileUrl, env = {}) {
   const { spawnSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url');
-  const out = spawnSync(process.execPath, [fileURLToPath(fileUrl)], { env:{ ...process.env, LOCAL:'{"on":false}', RUCKPICK:'{"on":false}', LOCAL_CHILD:'1', ...env }, encoding:'utf8', maxBuffer:64*1024*1024 });
+  const out = spawnSync(process.execPath, [fileURLToPath(fileUrl)], { env:{ ...process.env, LOCAL:'{"on":false}', RUCKPICK:'{"on":false}', NAT_MORE:'{"on":false}', PASS_LEN:'{"on":false}', LOCAL_CHILD:'1', ...env }, encoding:'utf8', maxBuffer:64*1024*1024 });
   const lines = ((out.stdout || '') + (out.stderr || '')).trim().split('\n').filter(Boolean);
   return { last:(out.stdout || '').trim().split('\n').filter(Boolean).pop() || '', fails:lines.filter(l => /^FAIL|Error/.test(l)), status:out.status };
 }
@@ -133,9 +142,13 @@ globalThis.requestAnimationFrame = noop;
 globalThis.localStorage = { getItem: () => process.env.SAVE || null, setItem: noop };   // SAVE='{"settings":{"cam":0}}' boots the game on that save
 globalThis.getComputedStyle = () => ({ fontSize: "24px" });
 globalThis.matchMedia = () => ({ matches: false, addEventListener: noop, addListener: noop });
+// The tools read the English game whatever this computer speaks. GAME_LANG=fr runs one in another language, GAME_LANG=xx in brackets: ⟦every phrase that went through T_⟧ (src/lang.js)
+Object.defineProperty(globalThis.navigator, 'languages', { value:['en-GB'], configurable:true });
 new Function(js)();
 
 export const T = window.__tryline;
+export const MORE_ON = !!(T.teams.NAT_MORE && T.teams.NAT_MORE.on && T.teams.NATIONS.some(t => t.more));   // the nations beyond the twelve are in the game (NAT_MORE, src/data.js)
+if (process.env.GAME_LANG && T.lang) T.lang.set(process.env.GAME_LANG);
 /* The owner's rerating (LOCAL rerate, 14 Nov 2026: Regional 1 and every level under it a step down) moved every pin a Local club plays in.
    LOCAL_ON and RERATE say which world a run is in. rerateProofs(url, before, ok): a re-pinned tool's proofs, each in a child (offRun),
    both giving its pin from before, `before`: LOCAL off (1.6, b9fa00d, every older pin in its chain checked there too), and the rerating
@@ -151,7 +164,15 @@ export async function rerateProofs(fileUrl, before, ok, was = before) {
 }
 /* Adults' moment on the ball after a pick-up (src/space.js, 2026-12-16) came after every build the fingerprints are pinned to, so they
    are taken with it off: withoutSpace(fn) is fn, run that way. The rest of each tool runs with it on; tools/space.mjs pins it on. */
-export const withoutSpace = fn => (...a) => { const S = T.space && T.space.SPACE, on = !!(S && S.on); if (S) S.on = false; try { return fn(...a); } finally { if (S) S.on = on; } };
+/* The hold setting the pass's length (PASS_LEN, src/passing.js, 2026-12-19) came after every build the fingerprints are pinned to as well, and it
+   moves every match a pass is thrown in, AI v AI included, so they are taken with it off too: withoutPassLen(fn) is fn, run that way, and
+   withoutSpace runs with both off. The rest of each tool runs with it on; tools/pass-length.mjs pins it on, and off as 32643fa. */
+export const withoutPassLen = fn => (...a) => { const P = T.contact && T.contact.PASS_LEN, on = !!(P && P.on); if (P) P.on = false; try { return fn(...a); } finally { if (P) P.on = on; } };
+export const withoutSpace = fn => withoutPassLen((...a) => { const S = T.space && T.space.SPACE, on = !!(S && S.on); if (S) S.on = false; try { return fn(...a); } finally { if (S) S.on = on; } });
+/* The ruck's Use It (19 Dec 2026, RUCKPICK in src/duels.js) narrowed the pick-up box from 5/4/3m to 4/3/2m and gave Adults and up the Use It
+   call, so a pin taken from an older build's bundle and claimed draw for draw holds only with the ruck as it was: ruckBeforeUseIt(fn) is fn,
+   run with the box at 5/4/3m and no Use It, what RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives. Pins of the game as it ships are re-pinned. */
+export const ruckBeforeUseIt = fn => (...a) => { const R = T.contact && T.contact.RUCKPICK, was = R && { wide:R.wide, useIt:R.useIt }; if (R) { R.wide = [5, 4, 3]; R.useIt = 0; } try { return fn(...a); } finally { if (R) Object.assign(R, was); } };
 // The old one-player fingerprints predate team tactics and adaptive cover. Restore those
 // match options after the UI starts a pinned match, before the first tick. Each new match sets its own options.
 export function historicalOpposition() {

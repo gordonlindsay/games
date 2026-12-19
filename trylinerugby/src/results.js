@@ -39,8 +39,8 @@ function londonDate(ms) {
 }
 const realClock = () => { const n = RESULTS.now; return typeof n === 'string' && n ? Date.parse(realIso(n) ? n + 'T12:00:00Z' : n) : Date.now(); };   // the tools' fixed clock, or the device's
 const realToday = () => londonDate(realClock());
-const REAL_DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], REAL_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const realDay = s => { const d = new Date(s + 'T12:00:00Z'); return REAL_DAY[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + REAL_MON[d.getUTCMonth()]; };   // Sat 14 Nov
+const REAL_DAY = [K_('Sun##weekday'), K_('Mon'), K_('Tue'), K_('Wed'), K_('Thu'), K_('Fri'), K_('Sat##weekday')], REAL_MON = [K_('Jan'), K_('Feb'), K_('Mar##month'), K_('Apr'), K_('May##month'), K_('Jun'), K_('Jul'), K_('Aug'), K_('Sep'), K_('Oct'), K_('Nov'), K_('Dec')];
+const realDay = s => { const d = new Date(s + 'T12:00:00Z'); return T_('{0} {1} {2}##weekday, day, month', T_(REAL_DAY[d.getUTCDay()]), d.getUTCDate(), T_(REAL_MON[d.getUTCMonth()])); };   // Sat 14 Nov
 
 /* ---------- results.json: checked strictly ---------- */
 const realClubIds = () => new Set(ALL_TEAMS.filter(t => !NATIONS.some(n => n.id === t.id) && !t.legend).map(t => t.id));
@@ -160,16 +160,16 @@ function realSide(t) {
   return { ...t, ...out, real:d, realBase:base };
 }
 const realBase = t => (t && t.realBase ? { ...t, ...t.realBase } : t);
-const realForm = d => 'Form ' + (d > 0 ? '+' + d : '−' + -d);   // Form +1.5, Form +1, Form −1 (a minus sign)
-const realFormSaid = d => 'Form ' + (d > 0 ? 'plus ' : 'minus ') + Math.abs(d);   // read out
-const REAL_WORD = { W:'Won', D:'Drew', L:'Lost' };
-const realScore = e => (e.wo ? '(Walkover)' : e.f + '-' + e.a);
+const realForm = d => T_('Form {0}##recent results', d > 0 ? '+' + langNum(d) : '−' + langNum(Math.abs(d)));   // Form +1.5, Form +1, Form −1 (a minus sign)
+const realFormSaid = d => (d > 0 ? T_('Form plus {0}##recent results', langNum(Math.abs(d))) : T_('Form minus {0}##recent results', langNum(Math.abs(d))));   // read out
+const REAL_WORD = { W:K_('Won'), D:K_('Drew'), L:K_('Lost') };
+const realScore = e => (e.wo ? T_('(Walkover)') : e.f + '-' + e.a);
 /* The opponent by the game's own name where it holds the side (v London West), else as the source names it. */
 function realOpp(e) {
   const t = e.opp ? ALL_TEAMS.find(x => x.id === e.opp) || NATIONS.find(x => x.id === e.opp) : null;
   return t ? listName(t) : e.oppName;
 }
-const realLine = e => REAL_WORD[e.res] + ' ' + realScore(e) + ' v ' + realOpp(e);   // Won 38-34 v Old Alleynians
+const realLine = e => (e.res === 'W' ? T_('Won {0} v {1}', realScore(e), realOpp(e)) : e.res === 'D' ? T_('Drew {0} v {1}', realScore(e), realOpp(e)) : T_('Lost {0} v {1}', realScore(e), realOpp(e)));   // Won 38-34 v Old Alleynians
 
 /* ---------- fetching ---------- */
 /* On the way to a pick, never during one: a waiting file is used from here. True when the table changed. */

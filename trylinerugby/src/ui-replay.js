@@ -1,6 +1,12 @@
 /* The break stays open behind the replay. No result is recorded twice and no
    live input or match time passes while the camera is running. */
 const dayWatching = () => !!dayCurrent()?.watch;
+// A clip keeps its words in English (try-replay.js, booth-replays.js); they are put into the language here, as they are shown.
+const dayClipPeriod = c => c.period === 'ET' ? T_('ET##extra time, short') : /^H\d$/.test(c.period) ? T_('H{0}##half of the match, short: H1, H2', c.period.slice(1)) : c.period;
+function dayClipDetail(c) {
+  const n = /^(\d+) passes$/.exec(c.detail || '');
+  return n ? TN_(+n[1], '{0} pass##in a move before a try', '{0} passes##in a move before a try') : c.detail ? T_(c.detail) : c.detail;
+}
 function dayReelMenu(step = 0) {
   const d = dayCurrent(), n = d?.reel?.length || 0;
   if (step && (!n || dayWatching() || M.phase !== 'break' || $('m-break').hidden)) return;
@@ -10,10 +16,10 @@ function dayReelMenu(step = 0) {
   d.reelAt = step ? (d.reelAt+step+n)%n : n-1;
   const clip = d.reel[d.reelAt], label = M.nat[clip.credit ?? clip.team].id+' '+clip.clock;
   // Use the actual try number, including scores too short to replay.
-  const name = clip.kick || clip.tackle ? clip.detail : 'Try '+clip.number;
+  const name = clip.kick || clip.tackle ? dayClipDetail(clip) : T_('Try {0}##a try numbered in the match: Try 1, Try 2', clip.number);
   $('br-film-name').textContent = label;
-  $('br-film-count').textContent = name+' · '+clip.period;
-  $('br-replay').setAttribute('aria-label','Watch '+name+', '+label+', '+clip.period+', clip '+(d.reelAt+1)+' of '+n);
+  $('br-film-count').textContent = name+' · '+dayClipPeriod(clip);
+  $('br-replay').setAttribute('aria-label',T_('Watch {0}, {1}, {2}, clip {3} of {4}', name, label, dayClipPeriod(clip), d.reelAt+1, n));
 }
 function dayStartReplay(all = false) {
   const d = dayCurrent();
@@ -65,17 +71,17 @@ function dayWatchFrame(dt) {
   ctx.fillStyle = '#ffcf3d'; ctx.fillRect(x,y,5.1*s,1.85*s);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = '700 '+s+'px "Atkinson Hyperlegible",sans-serif';
-  ctx.fillStyle = '#0a1c19'; ctx.fillText('REPLAY',x+2.55*s,y+0.94*s,4.3*s);
+  ctx.fillStyle = '#0a1c19'; ctx.fillText(T_('REPLAY'),x+2.55*s,y+0.94*s,4.3*s);
   ctx.fillStyle = '#fff9e9'; ctx.fillText(M.nat[clip.credit ?? clip.team].id,x+7.1*s,y+0.94*s,3.2*s);
   const timed = d.reel.length > 1 || clip.kick || clip.tackle;
   if (timed) {
     ctx.fillStyle = '#071715e8'; ctx.fillRect(x+9.1*s,y,7.2*s,1.85*s);
-    ctx.fillStyle = '#fff9e9'; ctx.fillText(clip.period+'  '+clip.clock,x+12.7*s,y+0.94*s,6.5*s);
+    ctx.fillStyle = '#fff9e9'; ctx.fillText(dayClipPeriod(clip)+'  '+clip.clock,x+12.7*s,y+0.94*s,6.5*s);
   }
   if (clip.detail && w >= 28*s) {
     const left = x+(timed ? 16.3 : 9.1)*s;
     ctx.fillStyle = '#071715e8'; ctx.fillRect(left,y,8.5*s,1.85*s);
-    ctx.fillStyle = '#ffcf3d'; ctx.fillText(clip.detail,left+4.25*s,y+0.94*s,7.8*s);
+    ctx.fillStyle = '#ffcf3d'; ctx.fillText(dayClipDetail(clip),left+4.25*s,y+0.94*s,7.8*s);
   }
   const count = shot.all ? d.reel.length : 1, cell = w/count;
   for (let i=0; i<count; i++) {

@@ -56,7 +56,8 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   ok(/^const STORE_IMPORT = false;/m.test(src) && S.IMPORT === false && S.FULL_HAS.includes('import'), 'Add Your Team is in the Full Game, and ships off until Pitchero\'s terms are settled (STORE_IMPORT)');
   ok(S.FAN_CLUBS.length >= 1 && FARNHAM.key === 'farnham' && FARNHAM.name === 'Farnham RUFC' && FARNHAM.product === 'tryline.fan.farnham' && FARNHAM.team === 'FAR', 'Farnham RUFC is the first partner club, tryline.fan.farnham, playing as Farnham');
   const fanSrc = src.slice(src.indexOf('const FAN_CLUBS'), src.indexOf('\n];', src.indexOf('const FAN_CLUBS')) + 3);
-  ok(/\{ key:'farnham', name:'Farnham RUFC', product:'tryline\.fan\.farnham', share:50, agreed:false, team:'FAR', crest:null \}/.test(fanSrc) && FARNHAM.share === 50 && FARNHAM.agreed === false && FARNHAM.crest === null, 'Farnham\'s share is 50 (of what we receive), not yet agreed in writing: agreed:false; no crest until the club supplies one with its written permission');
+  ok(/\{ key:'farnham', name:'Farnham RUFC', product:'tryline\.fan\.farnham', share:50, agreed:false, team:'FAR', crest:null, third:'#f9e606' \}/.test(fanSrc) && FARNHAM.share === 50 && FARNHAM.agreed === false && FARNHAM.crest === null, 'Farnham\'s share is 50 (of what we receive), not yet agreed in writing: agreed:false; no crest until the club supplies one with its written permission');
+  ok(FARNHAM.third === '#f9e606' && S.teamOf(FARNHAM).third === undefined && T.kits.thirdOf(S.teamOf(FARNHAM)) === null && T.kits.edgeOf(S.teamOf(FARNHAM)) === null && T.kits.designOf(S.teamOf(FARNHAM)) === 'hoops', 'Farnham\'s crest yellow is its Super Fan home\'s third colour only: its side in data.js has none, so its shirt in a match stays black and white hoops');
   let parsed = null; try { parsed = Function('"use strict"; return (' + fanSrc.match(/=\s*(\[[\s\S]*\])/)[1] + ');')(); } catch (e) { /* not plain data */ }
   ok(Array.isArray(parsed) && JSON.stringify(parsed) === JSON.stringify(S.FAN_CLUBS), 'FAN_CLUBS is plain data, as tools/listing.mjs reads it');
   for (const c of S.FAN_CLUBS) {
@@ -287,7 +288,7 @@ for (const where of ['the app', 'the free web']) {
   ok($('m-store').hidden && !$('s-career-end').hidden && !!C.outcome(C.get()) && S.seasonFree(), `${where}: the season's last screen, his place in the table, is free too`);
   X.save(); const was = JSON.stringify(C.get());
   $('ce-go').click();
-  ok(!$('m-store').hidden && S.ui().feature === 'career' && $('st-title').textContent === 'Career' && $('st-msg').textContent === 'Your career is saved.' && !$('st-msg').hidden && $('st-back').textContent === 'Back to Career', `${where}: Continue opens the Unlock card over it, saying the career is saved`);
+  ok(!$('m-store').hidden && S.ui().feature === 'career' && $('st-title').textContent === 'Career' && $('st-msg').textContent === 'Your career is saved.' && !$('st-msg').hidden && $('st-back').textContent === 'Back to Career', `${where}: Continue opens the Unlock card over it, saying the career is saved (${$('st-title').textContent} · ${$('st-msg').textContent} · ${$('st-back').textContent})`);
   ok(JSON.stringify(C.get()) === was && JSON.stringify(saved().career) === was, `${where}: and nothing in the career has moved`);
   S.close();
   ok(!$('s-career-end').hidden && JSON.stringify(C.get()) === was, `${where}: Back to Career is back on that screen`);
@@ -523,14 +524,15 @@ for (const where of ['the app', 'the free web']) {
   S.FAN_CLUBS.push({ key:'guildford', name:'Guildford RFC', product:'tryline.fan.guildford', share:50, agreed:true, team:'GUI' });
   S.grant(['tryline.fan.guildford']);
   ok(S.fan().key === 'guildford', 'the latest Super Fan unlock is the club shown');
-  C.set(null);
-  const previewColours = new Set();
-  globalThis.__ctxSpy = (op, [v]) => { if (op === 'fillStyle') previewColours.add(v); };
-  try { C.newOpen(); } finally { delete globalThis.__ctxSpy; }
-  ok(!$('cn-preview').hidden && previewColours.has('#1a1e4f') && /Guildford/.test($('cn-mine').innerHTML), 'Career shows the Super Fan club and draws its Guildford kit on the preview canvas');
+  // Build 11 draws Your Player on the preview canvas even before the art is in (artPreview's fallback figure), so the plain shirt
+  // with --kit shows only where the canvas cannot draw: whichever is shown must be in Guildford's navy
+  const fills = []; globalThis.__ctxSpy = (k, a) => { if (k === 'fillStyle') fills.push(a[0]); };
+  C.set(null); C.newOpen(); delete globalThis.__ctxSpy;
+  const inKit = $('cn-preview').hidden ? /--kit:#1a1e4f/.test($('cn-mine').innerHTML) : fills.includes('#1a1e4f') && !/cr-shirt/.test($('cn-mine').innerHTML);
+  const guiShown = /Guildford/.test($('cn-mine').innerHTML);
   C.clubOpen();
   const cn = PK.view(0).group.teams.map(t => t.id);
-  ok(cn[0] === 'GUI' && cn.indexOf('GUI') < cn.indexOf('FAR') && PK.view(0).team.id === 'GUI' && C.draft().club.id === 'GUI', 'Career\'s new player: Guildford picked, and first on its list');
+  ok(cn[0] === 'GUI' && cn.indexOf('GUI') < cn.indexOf('FAR') && PK.view(0).team.id === 'GUI' && inKit && guiShown && C.draft().club.id === 'GUI', 'Career\'s new player: Guildford picked (Your Player in its kit), and first on its list');
   X.setChamp(null); D.goHome(); T.home.champPick(T.home.myPool());
   ok(T.home.myClub().id === 'GUI' && D.settings().pool === 'sur' && X.teamPool() === 'sur' && $('t-go').textContent === 'Play as Guildford' && !$('t-go').hidden, 'My Team, unset, is the Super Fan\'s club: Championship on its list (Local · Surrey) with Play as Guildford');
   ok(PK.view(0).ladder[0].teams[0].id === 'GUI' && PK.view(0).i === 0, 'Guildford is the first side');
@@ -541,9 +543,10 @@ for (const where of ['the app', 'the free web']) {
   ok(X.teamPool() === 'fra' && X.poolTier('fra') === 1 && $('t-eyebrow').textContent === 'Championship' && PK.where(PK.view(0).group) === 'National' && PK.view(0).group.name === 'France' && !$('t-go').hidden && $('t-go').textContent === 'Play as Toulouse', 'and France\'s league (National · France) has Play as Toulouse');
   D.openTeams('champ', 'eng');
   ok($('t-go').textContent === 'Play as Bath' && PK.view(0).team.id === 'BTH', 'Toulouse is offered only on its own list: England opens on its first side');
+  C.UNION.on = false;                                  // the Super Fan's club abroad, as before unions: a career starting at home is tools/career.mjs 15b
   C.set(null); C.newOpen(); C.clubOpen();
   ok(C.draft().club.id === 'TLS' && C.draft().league === 'fra' && PK.view(0).group.key === 'fra' && PK.view(0).group.teams[0].id === 'TLS' && PK.view(0).team.id === 'TLS', 'Career\'s new player starts at Toulouse, and its club screen opens on France\'s Top 14 with Toulouse first');
-  D.goHome();
+  D.goHome(); C.UNION.on = true;
   ok(S.first([X.CLUBS[0], X.FRANCE[1], X.FRANCE[0]]).map(t => t.id).join() === 'TLS,FAR,BOR', 'storeFirst moves the club to the front and keeps the rest in order');
   ok(S.first([{ ...X.FRANCE[0], custom:true }, X.CLUBS[0]])[0].custom, 'a team made by the player is never taken for the club');
   S.setBought([]);
@@ -553,7 +556,7 @@ for (const where of ['the app', 'the free web']) {
   // careerClubs: the Super Fan's club first on the new player screen
   S.setBought(['tryline.fan.guildford']);
   const careerSrc = read('src/ui-career.js');
-  ok(menus.includes("if (pickMode === 'career') return pickLadder(cat, { clubs:true, mine:'teams', fav:true, fits:t => !isNation(t) && !t.legend }).map(g => ({ ...g, teams:storeFirst(g.teams) }));") && /careerDraft = \{ club:myClubTeam\(\), league:pool/.test(careerSrc) && /const myClubTeam = \(\) => myClubFind\(settings\.myClub\) \|\| storeHomeTeam\(\) \|\| \(settings\.myClubLegacy \? DEFAULT_TEAM : null\);/.test(menus), 'Career\'s club groups put the Super Fan\'s club first, and a new player starts with My Team\'s club (the Super Fan\'s until one is picked)');
+  ok(menus.includes("if (pickMode === 'career') return pickLadder(cat, { clubs:true, mine:'teams', fav:true, fits:t => !isNation(t) && !t.legend && careerHomeFits(t) }).map(g => ({ ...g, teams:storeFirst(g.teams) }));") && /const mine = myClubTeam\(\);\n  careerDraft = \{ club:careerHomeFits\(mine\) \? mine : null, league:pool/.test(careerSrc) && /const myClubTeam = \(\) => myClubFind\(settings\.myClub\) \|\| storeHomeTeam\(\) \|\| \(settings\.myClubLegacy \? DEFAULT_TEAM : null\);/.test(menus), 'Career\'s club groups put the Super Fan\'s club first, and a new player starts with My Team\'s club (the Super Fan\'s until one is picked), each where the union lets a career start (careerHomeFits)');
   ok(menus.includes("teams:storeFirst(teams) }"), 'and so does Championship\'s team screen');
   S.setBought([]); D.goHome();
   ok($('st-fan').hidden && !$('s-home').classList.contains('fan'), 'no Super Fan: no badge, the plain box');
@@ -609,8 +612,10 @@ for (const where of ['the app', 'the free web']) {
   const block = html.slice(html.indexOf('<div class="modal" id="m-store"'), html.indexOf('<div class="modal" id="m-gate"'));
   ok(!/donat|charit|good cause/i.test(src + ui + block + read('store/README.md').replace(/never[^.]*(donation|charity)[^.]*\./gi, '')), 'never called a donation or charity (Apple 3.2.2): it says what the club gets');
   ok(!/—/.test(src + ui + block + read('store/README.md')) && !/[←-↙⇐-⇙]/.test(src + ui + block), 'no em dash or arrow');
-  ok(/\.hp-settings\.grown \.set-sound,\.hp-settings\.grown \.set-hints,\.hp-settings #b-grown\{grid-column:span 2\}/.test(css) && /\.hp-settings #b-grown\{align-self:end;min-height:47px;/.test(css), 'Grown-Ups shares Sound and Match Help\'s row in Settings, in equal thirds, a segment\'s height (44px inside its edges) (re-pinned for the Camera row: it was Half Length\'s, in halves)');
-  ok(/<div class="set set-gender">[\s\S]*?<\/div><\/div>\s*<div class="set set-sound">[\s\S]*?<button class="btn" id="b-grown" hidden>Grown-Ups<\/button>\s*<div class="set set-half">/.test(html) && /\.hp-settings\.settings \.set-cam,\.hp-settings\.settings \.ver\{grid-row:4;/.test(css), 'with Age Group | Gender under Difficulty (src/profile.js), Grown-Ups stays on Sound and Match Help\'s row, now the third, and Half Length | Camera the fourth (its fit at every size: tools/profile.mjs and tools/home.mjs)');
+  // re-pinned for the merge with main (6d20a8b): main's Commentary joins Sound's row, so Union moves to Half Length's row and Grown-Ups is
+  // the fourth quarter after Sound, Commentary and Match Help (main's own row, as main had it)
+  ok(/\.hp-settings\.grown \.set-sound,\.hp-settings\.grown \.set-commentary,\.hp-settings\.grown \.set-hints,\.hp-settings #b-grown\{grid-column:span 3\}/.test(css) && /#hp-settings\.grown :is\(\.set-sound,\.set-commentary,\.set-hints,#b-grown\)\{grid-column:span 3\}/.test(css) && /\.hp-settings #b-grown\{align-self:end;min-height:47px;/.test(css), 'Grown-Ups shares Sound, Commentary and Match Help\'s row in Settings, in equal quarters, a segment\'s height (44px inside its edges) (re-pinned for the Camera row: it was Half Length\'s, in halves)');
+  ok(/<div class="set set-age">[\s\S]*?<\/div><\/div>\s*<div class="set set-sound">[\s\S]*?<button class="btn" id="b-grown" hidden>Grown-Ups<\/button>\s*<div class="set set-half">/.test(html) && /\.hp-settings\.settings \.set-cam,\.hp-settings\.settings \.ver\{grid-row:4;/.test(css), 'with Age Group under Difficulty (src/profile.js), Grown-Ups stays on Sound and Match Help\'s row, now the third, and Half Length | Camera the fourth (its fit at every size: tools/profile.mjs and tools/home.mjs)');
 }
 
 // 12. the contracts with the other builders
@@ -729,8 +734,10 @@ for (const where of ['the app', 'the free web']) {
   const L = T.locker, contrast = S.contrast;
   app(); L.set(L.fresh()); S.setBought(['tryline.fan.farnham']); D.goHome();
   const th = S.theme(X.CLUBS[0]);
-  const KEYS = ['kit', 'trim', 'acc', 'ink', 'edge', 'ground', 'gink', 'tab', 'tink', 'star', 'ringw', 'ringd', 'ringl'];
-  ok($('s-home').classList.contains('fan') && json(Object.keys(th)) === json(KEYS) && KEYS.every(k => $('s-home').style.getPropertyValue('--fan-' + k) === th[k]), 'a Super Fan of My Team\'s club: the home takes the club\'s colours (#s-home.fan, its thirteen colours)');
+  const KEYS = ['kit', 'trim', 'acc', 'ink', 'edge', 'ground', 'gink', 'tab', 'tink', 'star', 'ringw', 'ringd', 'ringl', 'hi', 'ow', 'od', 'ol'], fth = S.theme(X.CLUBS[0], FARNHAM);
+  ok($('s-home').classList.contains('fan') && json(Object.keys(fth)) === json(KEYS) && KEYS.every(k => $('s-home').style.getPropertyValue('--fan-' + k) === fth[k]), 'a Super Fan of My Team\'s club: the home takes the club\'s colours (#s-home.fan, its seventeen colours, its Super Fan club\'s third among them)');
+  ok(fth.tab === '#f9e606' && fth.tink === '#0b130e' && fth.hi === '#f9e606' && fth.edge === '#f2efe6' && fth.ground === '#1a1a1a' && KEYS.filter(k => !['tab', 'tink', 'hi'].includes(k)).every(k => fth[k] === th[k]), `Farnham's Super Fan home: black and white with a touch of yellow, the crest's yellow filling the Super Fan tab (the night's ink on it) and writing Last Game, the box and its edge as before (${[fth.tab, fth.tink, fth.hi].join(' ')})`);
+  ok(th.hi === th.gink && th.ow === '#ffcf3d' && th.od === '#c3ccd3' && th.ol === '#ff8466', 'with no third (a club with none of its own and none in FAN_CLUBS): Last Game in the box\'s ink, the tab the edge as before; the outcome words keep their colours on the black');
   ok(th.kit === '#1a1a1a' && th.trim === '#f2efe6' && th.acc === '#f2efe6' && th.ink === '#f1eee4' && th.edge === '#f2efe6' && th.ground === '#1a1a1a' && th.gink === '#f1eee4', `Farnham's black and white: the white trim the accent and the edge, the black the box's ground with chalk on it (${JSON.stringify(th)})`);
   ok(th.tab === '#f2efe6' && th.tink === '#0b130e' && th.star === '#ffcf3d' && th.ringw === 'transparent' && th.ringd === 'transparent' && th.ringl === 'transparent', `and its Super Fan tab the white edge with the night's ink on it, the stars still yellow and no chip ringed: every one reads on the black (${[th.tab, th.tink, th.star, th.ringw].join(' ')})`);
   const bad = [];
@@ -742,12 +749,20 @@ for (const where of ['the app', 'the free web']) {
     if (contrast(v.gink, v.ground) < 4.5) bad.push(t.id + ' box ' + v.gink + ' on ' + v.ground);
     if (contrast(v.tink, v.tab) < 4.5) bad.push(t.id + ' tab ' + v.tink + ' on ' + v.tab);
     if (contrast(v.star, v.ground) < 3) bad.push(t.id + ' stars ' + v.star + ' on ' + v.ground);   // non-text marks: 3:1 (WCAG 1.4.11)
+    for (const k of ['hi', 'ow', 'od', 'ol']) if (contrast(v[k], v.ground) < 4.5) bad.push(t.id + ' ' + k + ' ' + v[k] + ' on ' + v.ground);   // Last Game and the last game's outcome word: text, 4.5:1
+    for (const third of ['#f9e606', '#1c1c1c', '#f2efe6', '#c8102e', '#2050b0', '#109a52']) {   // as a Super Fan club giving a third (FAN_CLUBS) of each kind the game's clubs have
+      const w = S.theme(t, { third });
+      if (contrast(w.tink, w.tab) < 4.5) bad.push(t.id + ' tab ' + w.tink + ' on ' + w.tab + ' (third ' + third + ')');
+      if (contrast(w.hi, w.ground) < 4.5) bad.push(t.id + ' Last Game ' + w.hi + ' on ' + w.ground + ' (third ' + third + ')');
+      if (KEYS.filter(k => !['tab', 'tink', 'hi'].includes(k)).some(k => w[k] !== v[k])) bad.push(t.id + ' a third changed more than the tab and Last Game');
+    }
+    if (t.third && S.theme(t).tab === v.edge && t.third.toLowerCase() !== String(t.kit).toLowerCase() && t.third.toLowerCase() !== String(t.trim).toLowerCase()) bad.push(t.id + ' its own third not on the tab');
     for (const [k, fill] of [['ringw', '#ffcf3d'], ['ringd', '#c3ccd3'], ['ringl', '#ff8466']]) {
       const ring = v[k];
       if (contrast(fill, v.ground) < 3 ? ring !== v.gink || contrast(ring, v.ground) < 4.5 : ring !== 'transparent') bad.push(t.id + ' ' + k + ' ' + ring + ' for ' + fill + ' on ' + v.ground);
     }
   }
-  ok(!bad.length && X.ALL_TEAMS.length > 50, `every side's colours read on the dark: the accent 4.5:1 on the panel and the night, the fill's word chalk wherever chalk reads (4.5:1), the edge 3:1, every word on My Team's box 4.5:1 on its ground and on the Super Fan tab, the rating stars 3:1 on the ground, and a result's chip under 3:1 ringed in the box's ink, every other one not (${bad.slice(0, 4).join(', ') || X.ALL_TEAMS.length + ' sides'})`);
+  ok(!bad.length && X.ALL_TEAMS.length > 50, `every side's colours read on the dark: the accent 4.5:1 on the panel and the night, the fill's word chalk wherever chalk reads (4.5:1), the edge 3:1, every word on My Team's box 4.5:1 on its ground and on the Super Fan tab (Last Game and the last game's outcome too, whatever third colour a club gives), the rating stars 3:1 on the ground, and a result's chip under 3:1 ringed in the box's ink, every other one not (${bad.slice(0, 4).join(', ') || X.ALL_TEAMS.length + ' sides'})`);
   { const n = X.ALL_TEAMS.map(S.theme), gold = n.filter(v => v.star === '#ffcf3d').length, rung = n.filter(v => v.ringw !== 'transparent').length;
     ok(gold > 50 && gold < n.length && rung > 10, `and both ways are taken: the stars yellow on ${gold} grounds and in the box's ink on ${n.length - gold}, a Won chip ringed on ${rung} (England's white, La Rochelle's yellow)`); }
   ok(/#s-home\.fan \.my-box\{background:var\(--fan-ground\);border-color:var\(--fan-edge\);[^}]*color:var\(--fan-gink\)\}/.test(css) && !/#s-home\.fan \.btn\.bx-go/.test(css),
@@ -848,5 +863,12 @@ for (const where of ['the app', 'the free web']) {
 }
 
 reset();
+// The Back label the opener names, in the game's language (2026-12-19): Career's Continue says Back to Career whatever screen shows, in
+// French too. Last, as langSet translates the page and nothing after it reads English.
+{ const was = T.lang.get(); T.lang.set('fr');
+  $('s-career-end').hidden = true; $('s-home').hidden = false;   // not the screen the old guess read: only the opener's backTo can say Career
+  S.open({ mode:'unlock', feature:'career', msg:S.MSG.season, backTo:'Career' });
+  ok($('st-back').textContent === 'Retour à la carrière', `in French, Career's Unlock card says Back to Career in French, from the opener and not the screen (${$('st-back').textContent})`);
+  S.close(); T.lang.set(was); }
 console.log(`Store: ${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;

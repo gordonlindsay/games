@@ -17,6 +17,7 @@ globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memo
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } if (process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
 const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
+const CROWD = ['bed', 'rouse', 'roar', 'cheer', 'groan'];   // made with ElevenLabs on the owner's plan (2026-12-19); every other recording is CC0
 const manifest = JSON.parse(read('../src/manifest.json'));
 
 const bad = [];
@@ -57,8 +58,9 @@ const advance = (c, s) => { c.currentTime += s; };
   for (const f of manifest) for (const m of read('../src/' + f).matchAll(/\bsfx\(\s*(?:[^'",)]*\?\s*)?'([a-z]+)'(?:\s*:\s*'([a-z]+)')?/g)) { used.add(m[1]); if (m[2]) used.add(m[2]); }
   ok(used.size >= 19, `the source's sfx() keys read (${[...used].join(', ')})`);
   for (const k of used) { ok(!!S.SND[k] && !!S.NAMES[k], `sfx('${k}') has a recipe and a name`); }
-  const OLD = ['whistle', 'long', 'horn', 'kick', 'pass', 'tackle', 'roar', 'cheer', 'whoosh', 'tick', 'strike', 'post', 'groan', 'hit', 'whiff', 'trip'], NEW = ['bounce', 'catch', 'fumble', 'tap', 'kickoff'];
+  const OLD = ['whistle', 'long', 'kick', 'pass', 'tackle', 'roar', 'cheer', 'whoosh', 'tick', 'strike', 'post', 'groan', 'hit', 'whiff', 'trip'], NEW = ['bounce', 'catch', 'fumble', 'tap', 'kickoff'];
   for (const k of [...OLD, ...NEW]) ok(typeof S.SND[k] === 'function' && used.has(k), `${k} is a recipe the game plays`);
+  ok(typeof S.SND.horn === 'function' && !used.has('horn'), 'the Horn is a recipe the sound test page keeps, and nothing in the game plays it (the owner, 2026-12-19: "Stop the time up buzzer sound")');
   ok(Object.keys(S.SND).join() === Object.keys(S.NAMES).join(), 'the recipes and the names match, in order');
   ok(Object.keys(S.SND).every(k => S.SOUND.level[k] > 0), 'every sound has a level');
   const seen = []; globalThis.__sfxSpy = (k, t) => seen.push([k, t]);
@@ -402,8 +404,11 @@ function loadAlone(html) {
   vm.runInContext('this.api = { VOICES, SOUND, SAMPLE, SOUND_FILES, CREDITS, bedOn:() => !!BED, bedSample:() => !!(BED && BED.sample) }', sandbox);
   const A = sandbox.api, lic = read('../assets/sounds/LICENCES.md');
   ok(keys.every((k, i) => { const lines = cards[i].children.slice(2).map(c => c.textContent); return S.FILES[k] ? lines.length === S.FILES[k].length && S.FILES[k].every(([f], j) => lines[j] === 'Take ' + (j + 1) + ': ' + A.CREDITS[f]) : lines.join() === 'Synth Only'; }), 'under each, every take\'s sources and licence, or Synth Only');
-  ok(Object.values(S.FILES).flat().every(([f]) => /^[^']+ by [^']+ \((?:OpenGameArt|kenney\.nl)\)(?:; [^']+ by [^']+ \((?:OpenGameArt|kenney\.nl)\))* · CC0$/.test(A.CREDITS[f] || '')
-    && A.CREDITS[f].split(' · ')[0].split('; ').every(c => { const m = c.match(/^(.+?) by (.+) \((?:OpenGameArt|kenney\.nl)\)$/); return !!m && lic.includes('/' + m[1] + ' (' + m[2] + ')'); })), 'each credit names its pages and authors as LICENCES.md does, and CC0');
+  const madeCredit = 'made with ElevenLabs Sound Effects for this game · ElevenLabs paid plan, commercial use';
+  ok(Object.entries(S.FILES).every(([k, t]) => t.every(([f]) => CROWD.includes(k) ? A.CREDITS[f] === madeCredit
+    : /^[^']+ by [^']+ \((?:OpenGameArt|kenney\.nl)\)(?:; [^']+ by [^']+ \((?:OpenGameArt|kenney\.nl)\))* · CC0$/.test(A.CREDITS[f] || '')
+    && A.CREDITS[f].split(' · ')[0].split('; ').every(c => { const m = c.match(/^(.+?) by (.+) \((?:OpenGameArt|kenney\.nl)\)$/); return !!m && lic.includes('/' + m[1] + ' (' + m[2] + ')'); }))),
+    'each credit names its pages and authors as LICENCES.md does, and CC0; the crowd\'s, ElevenLabs on the owner\'s plan');
   const post = pairs[keys.indexOf('post')];
   post[0].click();
   ok(A.VOICES.some(v => v.key === 'post') || made.made[0].state !== 'running', 'Recording plays its sound (its recipe until the recording is in)');
@@ -425,10 +430,11 @@ function loadAlone(html) {
 {
   const FILES = S.FILES, keys = Object.keys(S.NAMES), dir = new URL('../assets/sounds/', import.meta.url);
   for (const k of keys) ok(!!FILES[k] !== S.SYNTH.includes(k), `${k}: ${FILES[k] ? FILES[k].length + ' recorded take' + (FILES[k].length > 1 ? 's' : '') : 'synth only, and named so'}`);
-  ok(Object.keys(FILES).every(k => k === 'bed' || keys.includes(k)), 'the table names only the game\'s sounds and the crowd bed');
+  ok(Object.keys(FILES).every(k => k === 'bed' || k === 'rouse' || keys.includes(k)), 'the table names only the game\'s sounds and the crowd\'s two loops (the bed and the rouse)');
   for (const k of ['kick', 'catch', 'pass', 'tackle']) ok(FILES[k].length >= 2 && FILES[k].length <= 4, `${k}: two to four takes`);
   ok(FILES.bed.length === 1 && FILES.bed[0][1] >= 10 && FILES.bed[0][1] <= 20 && FILES.bed[0][2] > 0, 'the crowd bed: one loop of 10 to 20 seconds, with a margin either side');
-  ok(Object.entries(FILES).every(([k, t]) => t.every(e => k === 'bed' ? e.length === 3 : e.length === 2)), 'only the loop has margins');
+  ok(FILES.rouse.length === 1 && FILES.rouse[0][1] >= 6 && FILES.rouse[0][1] <= 20 && FILES.rouse[0][2] > 0 && !S.NAMES.rouse && !S.SYNTH.includes('rouse'), 'the rouse: one loop of 6 to 20 seconds with its margins, and no sound of its own (no name, no recipe)');
+  ok(Object.entries(FILES).every(([k, t]) => t.every(e => k === 'bed' || k === 'rouse' ? e.length === 3 : e.length === 2)), 'only the loops have margins');
   const table = Object.fromEntries(Object.values(FILES).flat().map(([f, d, m]) => [f, d + 2*(m || 0)]));   // each file's whole length
   const listed = Object.values(FILES).flat().map(f => f[0]), onDisk = fs.readdirSync(dir).filter(f => !f.startsWith('.'));
   ok(onDisk.filter(f => f.endsWith('.m4a')).sort().join() === [...listed].sort().join() && onDisk.every(f => f.endsWith('.m4a') || f === 'LICENCES.md'), 'every file in the folder is in the table and every one in the table is there, with LICENCES.md and nothing else');
@@ -443,12 +449,18 @@ function loadAlone(html) {
   }
   // the licences
   const lic = read('../assets/sounds/LICENCES.md'), rows = lic.split('\n');
+  const ELEVEN = 'Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3) on 2026-12-19 for this game, on the owner\'s paid plan, which grants commercial use';
   for (const f of listed) {
-    const row = rows.find(l => l.startsWith('| `' + f + '` |')) || '', cells = row.split(' | ');
-    ok(cells[2] === 'CC0' && /https:\/\/(?:opengameart\.org\/content|kenney\.nl\/assets)\/[a-z0-9-]+ \([^)]+\)/.test(cells[1]) && /^20\d\d-\d\d-\d\d$/.test(cells[3]) && /mono, 48 kHz, AAC/.test(cells[4] || ''), `${f}: in LICENCES.md, CC0, its source pages and authors, the day fetched and what was done`);
+    const row = rows.find(l => l.startsWith('| `' + f + '` |')) || '', cells = row.split(' | '), crowd = CROWD.includes(f.split('-')[0]);
+    if (crowd) ok(cells[2] === ELEVEN && cells[1] === 'ElevenLabs Sound Effects (eleven_text_to_sound_v3) (generated for this game)' && cells[3] === '2026-12-19' && /Stereo take mixed to mono/.test(cells[4] || '') && /mono, 48 kHz, AAC/.test(cells[4] || ''), `${f}: in LICENCES.md, generated with ElevenLabs on the owner's plan on 2026-12-19, and what was done`);
+    else ok(cells[2] === 'CC0' && /https:\/\/(?:opengameart\.org\/content|kenney\.nl\/assets)\/[a-z0-9-]+ \([^)]+\)/.test(cells[1]) && /^20\d\d-\d\d-\d\d$/.test(cells[3]) && /mono, 48 kHz, AAC/.test(cells[4] || ''), `${f}: in LICENCES.md, CC0, its source pages and authors, the day fetched and what was done`);
   }
-  const srcRows = rows.filter(l => /^\| `[a-z0-9]+` \| https:/.test(l));
-  ok(srcRows.length >= 10 && srcRows.every(l => l.split(' | ')[3] === 'CC0'), `every source is CC0 (${srcRows.length} sources)`);
+  const srcRows = rows.filter(l => /^\| `[a-z0-9]+` \| https:/.test(l)), madeRows = rows.filter(l => /^\| `eleven-[a-z]+-[a-d]` \| ElevenLabs Sound Effects/.test(l));
+  ok(srcRows.length >= 10 && srcRows.every(l => l.split(' | ')[3] === 'CC0'), `every downloaded source is CC0 (${srcRows.length} sources)`);
+  // 9 takes since 2026-12-19 (8 before): the bed, the rouse, three voice-led roars (two in roar-0, one in roar-1), the voice-led cheer and the first set's cheer-a, two groans
+  ok(madeRows.length === 9 && madeRows.every(l => l.split(' | ')[3] === ELEVEN && /\| "Rugby stadium crowd|\| "Excited rugby stadium crowd|\| "Huge rugby stadium crowd/.test(l)) && rows.filter(l => /^\| `[^`]+` \| /.test(l) && !/\.m4a`/.test(l)).length === srcRows.length + madeRows.length,
+    `and every other source is one of the crowd's ElevenLabs takes, with its prompt (${madeRows.length} takes)`);
+  ok(!/crowd_shouting|applause-clapping|Well Done|oooooooooo/.test(lic), 'the old crowd\'s CC0 sources, used by nothing now, are gone from the list');
   ok(!/CC-BY|CC BY|GPL|OGA-BY|personal use|non-?commercial/i.test(lic), 'and no other licence is named');
   ok(/assets\/sounds\/LICENCES\.md/.test(read('../README.md')), 'README links the list');
   // the precache, and the app
@@ -522,12 +534,22 @@ function loadAlone(html) {
   S.off(); c.state = 'running';
   startBed('day');
   const bed = S.voices().find(v => v.rank === Infinity), loop = bed && bed.srcs[0], [bedFile, bedLen, bedM] = FILES.bed[0];
-  ok(!!bed && bed.srcs.length === 1 && loop.buffer === S.SAMPLE.bufs[bedFile].buf && loop.loop && loop.loopStart === bedM && Math.abs(loop.loopEnd - (bedM + bedLen)) < 1e-9 && loop.offset >= bedM && loop.offset < bedM + bedLen, 'the crowd bed: the recording, looped whole between its margins, from a random place');
+  ok(!!bed && bed.srcs.length === 2 && loop.buffer === S.SAMPLE.bufs[bedFile].buf && loop.loop && loop.loopStart === bedM && Math.abs(loop.loopEnd - (bedM + bedLen)) < 1e-9 && loop.offset >= bedM && loop.offset < bedM + bedLen, 'the crowd bed: the recording, looped whole between its margins, from a random place');
+  { const r = bed.srcs[1], [rFile, rLen, rM] = FILES.rouse[0];
+    ok(r.buffer === S.SAMPLE.bufs[rFile].buf && r.loop && r.loopStart === rM && Math.abs(r.loopEnd - (rM + rLen)) < 1e-9 && r.offset >= rM && r.offset < rM + rLen, 'and the rouse beside it: its own loop, whole between its margins, from a random place');
+    ok(r.on === bed.rouse && bed.rouse.on === bed.tone && loop.on === bed.murmur && bed.murmur.on === bed.tone && bed.rouse.gain.value === 0 && bed.murmur.gain.value === 1, 'each through its own gain into the crowd stage, the rouse silent and the murmur whole at rest'); }
   const sw0 = bed.swell.gain.log.length; S.sfx('roar');
   const sl = bed.swell.gain.log.slice(sw0);
   ok(sl.some(l => l[0] === 'lin' && l[1] === S.SOUND.swell.roar[0]) && sl.some(l => l[0] === 'tgt' && l[1] === 1), 'a roar: the crowd under it swells and settles');
   advance(c, 1); S.sfx('cheer'); ok(bed.swell.gain.log.slice(sw0).some(l => l[0] === 'lin' && l[1] === S.SOUND.swell.cheer[0]), 'and a cheer, less');
   advance(c, 1); const sw1 = bed.swell.gain.log.length; S.sfx('tackle'); S.sfx('groan'); ok(bed.swell.gain.log.length === sw1, 'nothing else moves it');
+  // a crowd at full cry gives way under a roar or a cheer (SOUND.swell's fourth number, under 1) rather than rising, and one half way there goes half way
+  // (the review of 2026-12-19: a try is scored at full cry, and a crowd at full cry lifted 1.4 more stood under 6 dB from the roar; tools/browser.mjs has the levels)
+  { const C = S.crowd.state(), e0 = C.e, at = e => { C.e = e; advance(c, 1); const n = bed.swell.gain.log.length; S.sfx('roar'); advance(c, 1); S.sfx('cheer'); return bed.swell.gain.log.slice(n).filter(l => l[0] === 'lin').map(l => l[1]); };
+    const [ru, , , rf] = S.SOUND.swell.roar, [cu, , , cf] = S.SOUND.swell.cheer, [r1, c1] = at(1), [rh, ch] = at(0.5), [r0, c0] = at(0);
+    ok(rf < 1 && cf < 1 && r1 === rf && c1 === cf && Math.abs(rh - (ru + rf)/2) < 1e-9 && Math.abs(ch - (cu + cf)/2) < 1e-9 && r0 === ru && c0 === cu,
+      `at full cry the crowd dips under a roar to ${rf} and under a cheer to ${cf}, half way there half way (${rh}, ${ch}), and at rest it rises to ${ru} and ${cu}`);
+    C.e = e0; }
   D.exitMatch(); advance(c, 1); S.frame();
   // the synthesised crowd until the loop is in, and the loop taking over when it arrives
   forget(); S.off(); c.state = 'running';
@@ -548,7 +570,7 @@ function loadAlone(html) {
   ok(primed.offset === 1024/48000 && Math.abs(primed.stops[0] - (primed.at + (primed.buffer.duration - 1024/48000)/primed.playbackRate.value + 0.02)) < 1e-9, 'and plays from there, to its end');
   startBed('rain');
   const wet = S.voices().find(v => v.rank === Infinity), pl = wet.srcs.find(v => v.buffer === S.SAMPLE.bufs[bedFile].buf);
-  ok(wet.srcs.length === 2 && wet.srcs.every(src => src.loop) && !!pl, 'the rain and the crowd both loop on the same bed with separate sources');
+  ok(wet.srcs.length === 3 && wet.srcs.every(src => src.loop) && !!pl, 'the rain and the crowd\'s two loops all loop on the same bed with separate sources');
   ok(Math.abs(pl.loopStart - (1024/48000 + bedM)) < 1e-9 && Math.abs(pl.loopEnd - (1024/48000 + bedM + bedLen)) < 1e-9, 'and the crowd loops from there, its whole length and no more');
   D.exitMatch(); advance(c, 1); S.frame(); T.newMatch(0, 1, { halfLen:60, diff:0, humans:[true, false] });
   // a failed fetch, a bad file: the recipes, and a later tap asks again, a few times, a while apart

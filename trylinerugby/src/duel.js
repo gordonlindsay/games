@@ -21,7 +21,7 @@
    - Kept apart: a duel's turn is a caller's drill (practiceStart's opts.duel), so it writes no stars, no Locker, no drillSeen, no career and
      nothing of My Team. The one thing saved is settings.sduel, the last two names and the length, as Start Duel is pressed.
    ========================================================= */
-const SDUEL = { lens:[3, 5], nameMax:12, names:['Player 1', 'Player 2'] };
+const SDUEL = { lens:[3, 5], nameMax:12, names:[K_('Player 1'), K_('Player 2')] };
 let sduel = null;                                           // the duel under way: { names, len, games:[{ id, role, seed, first, res:[a, b], win }], g, turn, view }
 let sduelLen = 3;                                           // the setup's Best of
 let sduelOne = null;                                        // the setup's one game (Skill Games' 2 Players), or null for Play's random duel
@@ -71,7 +71,7 @@ function sduelMeasure(p) {
 }
 function sduelResult(line, stars) {                         // a finished turn as the duel keeps it (practiceFinish)
   const p = practice;
-  return { stars, line:p.id === 'egg' ? line + ', ' + p.egg.score + (p.egg.score === 1 ? ' Point' : ' Points') : line, v:sduelMeasure(p) };
+  return { stars, line:p.id === 'egg' ? line + ', ' + TN_(p.egg.score, '{0} Point', '{0} Points') : line, v:sduelMeasure(p) };
 }
 function sduelBeat(a, b) {                                  // 0: the first wins, 1: the second, -1: a true tie
   if (a.stars !== b.stars) return a.stars > b.stars ? 0 : 1;
@@ -94,8 +94,8 @@ function sduelState(D) {
 const sduelWinner = D => { const p = sduelPoints(D); return p[0] > p[1] ? 0 : p[1] > p[0] ? 1 : -1; };
 const sduelHalf = n => (n % 1 ? (n > 1 ? Math.floor(n) : '') + '½' : String(n));   // 1.5 as 1½
 const sduelScoreLine = D => { const p = sduelPoints(D); return D.names[0] + ' ' + sduelHalf(p[0]) + ' – ' + sduelHalf(p[1]) + ' ' + D.names[1]; };
-const sduelGameName = g => { const d = PRACTICE_DRILLS.find(x => x.id === g.id); return d.name + (g.role ? (g.role === 'passer' ? ', Passer' : ', Runner') : ''); };
-const sduelGameLabel = (D, i) => (D.one ? '2 Players' : i < D.len ? 'Game ' + (i + 1) + ' of ' + D.len : 'Decider');
+const sduelGameName = g => { const d = PRACTICE_DRILLS.find(x => x.id === g.id); return T_(d.name) + (g.role ? (g.role === 'passer' ? ', ' + T_('Passer') : ', ' + T_('Runner')) : ''); };
+const sduelGameLabel = (D, i) => (D.one ? T_('2 Players') : i < D.len ? T_('Game {0} of {1}##skills duel', i + 1, D.len) : T_('Decider'));
 const sduelWho = (D, g, turn) => (g.first + turn) % 2;      // the player taking this turn of game g: the first of the game, then the other
 /* ---------- the flow ---------- */
 function sduelOpen(one) {                                   // the setup, with the last duel's names and length: Skills Duel in Play, or 2 Players on one game's card
@@ -107,14 +107,16 @@ function sduelOpen(one) {                                   // the setup, with t
 }
 function sduelBegin() {                                     // Start Duel: the names and length kept, and the first game drawn
   const bad = [0, 1].find(i => !nameOk($('du-n' + i).value));   // the name check (src/names.js): the note says why, and nothing starts
-  if (bad != null) { $('du-note').textContent = NAME_SAY; if ($('du-n' + bad).focus) $('du-n' + bad).focus(); return; }
+  if (bad != null) { $('du-note').textContent = T_(NAME_SAY); if ($('du-n' + bad).focus) $('du-n' + bad).focus(); return; }
   const names = [0, 1].map(i => sduelName($('du-n' + i).value) || SDUEL.names[i]);
   if (names[0] === names[1]) names[1] = names[1] + ' 2';   // two of a name: the second told apart
   settings.sduel = { names, len:sduelLen }; save();          // the one thing a duel saves (2 Players on one game keeps the last Best of)
   sduelFresh(names, sduelLen, sduelOne);
 }
 function sduelFresh(names, len, one = null) {               // a new duel: the first game drawn (or the one game), its first turn waiting on the pass screen
-  sduel = { names, len, one, games:[], g:0, turn:0, view:'pass' };
+  const shown = names.map((n, i) => (n === SDUEL.names[i] ? T_(n) : n));
+  if (shown[0] === shown[1] && names[0] !== names[1]) shown[1] = shown[1] + ' 2';   // a typed name that is the other's default in this language: told apart too
+  sduel = { names:shown, len, one, games:[], g:0, turn:0, view:'pass' };
   sduelAdd(sduel);
   sduelView('pass');
 }
@@ -127,7 +129,7 @@ function sduelAdd(D) {                                      // the next game dra
 function sduelTurn() {                                      // Tap to Start: this turn's game, on its ready card
   const D = sduel; if (!D) return;
   const g = D.games[D.g], who = sduelWho(D, g, D.turn);
-  practiceStart(g.id, { onDone:sduelTurnDone, leaveLabel:'Leave Duel', sduel:{ seed:g.seed, role:g.role, eyebrow:D.names[who] + ' · ' + sduelGameLabel(D, D.g) } });
+  practiceStart(g.id, { onDone:sduelTurnDone, leaveLabel:K_('Leave Duel'), sduel:{ seed:g.seed, role:g.role, eyebrow:D.names[who] + ' · ' + sduelGameLabel(D, D.g) } });
 }
 function sduelTurnDone(res) {                               // a turn over: on to the other player, the next game, or the result
   const D = sduel; if (!D) return;
@@ -151,44 +153,44 @@ function sduelView(v) {
   if (sduel) sduel.view = v;
   const D = sduel, set = v === 'set', pass = v === 'pass', end = v === 'end';
   $('du-set').hidden = !set; $('du-pass').hidden = !pass; $('du-end').hidden = !end;
-  const one = D ? D.one : sduelOne, home = one ? 'Back to Skill Games' : 'Back to Play', oneName = one ? PRACTICE_DRILLS.find(x => x.id === one).name : '';
-  $('du-back').hidden = end; $('du-back').textContent = set ? home : 'Leave Duel'; $('du-done').textContent = home; sduelArmed = 0;
+  const one = D ? D.one : sduelOne, home = one ? T_('Back to Skill Games') : T_('Back to Play'), oneName = one ? T_(PRACTICE_DRILLS.find(x => x.id === one).name) : '';
+  $('du-back').hidden = end; $('du-back').textContent = set ? home : T_('Leave Duel'); $('du-done').textContent = home; sduelArmed = 0;
   if (set) {
-    const lvl = ['Kids', 'Easy', 'Normal', 'Hard'][kidsSegIndex()];
-    $('du-eyebrow').textContent = one ? '2 Players' : 'Play'; $('du-title').textContent = one ? oneName : 'Skills Duel';
+    const lvl = T_([K_('Kids##difficulty'), K_('Easy##difficulty'), K_('Normal##difficulty'), K_('Hard##difficulty')][kidsSegIndex()]);
+    $('du-eyebrow').textContent = one ? T_('2 Players') : T_('Play'); $('du-title').textContent = one ? oneName : T_('Skills Duel');
     $('du-len').hidden = !!one;
     for (const n of SDUEL.lens) $('du-l' + n).setAttribute('aria-pressed', String(n === sduelLen));
-    $('du-note').textContent = one ? 'One phone, passed between you. One go each at the same version of ' + oneName + ', at ' + lvl + '.'
-      : 'One phone, passed between you. The games are drawn at random, and you both play the same version of each, at ' + lvl + '.';
-    $('du-go').textContent = one ? 'Start' : 'Start Duel';
+    $('du-note').textContent = one ? T_('One phone, passed between you. One go each at the same version of {0}, at {1}.', oneName, lvl)
+      : T_('One phone, passed between you. The games are drawn at random, and you both play the same version of each, at {0}.', lvl);
+    $('du-go').textContent = one ? T_('Start##button') : T_('Start Duel');
   }
   if (pass) {
     const g = D.games[D.g], who = sduelWho(D, g, D.turn), prev = D.g > 0 ? D.games[D.g - 1] : null;
-    $('du-eyebrow').textContent = sduelGameLabel(D, D.g); $('du-title').textContent = one ? oneName : 'Skills Duel';
+    $('du-eyebrow').textContent = sduelGameLabel(D, D.g); $('du-title').textContent = one ? oneName : T_('Skills Duel');
     $('du-score').textContent = one ? '' : sduelScoreLine(D); $('du-score').hidden = !!one;
-    $('du-last').textContent = D.turn === 1 ? D.names[sduelWho(D, g, 0)] + ' Scored ' + sduelStars(g.res[sduelWho(D, g, 0)]) : prev ? sduelGameName(prev) + ': ' + sduelOutcome(D, prev) : '';
+    $('du-last').textContent = D.turn === 1 ? T_('{0} Scored {1}', D.names[sduelWho(D, g, 0)], sduelStars(g.res[sduelWho(D, g, 0)])) : prev ? sduelGameName(prev) + ': ' + sduelOutcome(D, prev) : '';
     $('du-last').hidden = !$('du-last').textContent;
     $('du-icon').innerHTML = drillIconSvg(g.id); $('du-game').textContent = sduelGameName(g);
-    $('du-who').textContent = 'Pass the Phone to ' + D.names[who];
-    $('du-start').textContent = D.names[who] + ': Tap to Start';
+    $('du-who').textContent = T_('Pass the Phone to {0}', D.names[who]);
+    $('du-start').textContent = T_('{0}: Tap to Start', D.names[who]);
   }
   if (end) {
     const w = sduelWinner(D);
-    $('du-eyebrow').textContent = one ? '2 Players · ' + oneName : 'Skills Duel · ' + sduelScoreLine(D);
-    $('du-title').textContent = w < 0 ? (one ? 'A Tie' : 'Shared Duel') : D.names[w] + ' Wins';
+    $('du-eyebrow').textContent = one ? T_('2 Players') + ' · ' + oneName : T_('Skills Duel') + ' · ' + sduelScoreLine(D);
+    $('du-title').textContent = w < 0 ? (one ? T_('A Tie') : T_('Shared Duel')) : T_('{0} Wins', D.names[w]);
     $('du-table').innerHTML = sduelTable(D);
   }
   showScreen('s-duel');
   const f = DEFAULT_FOCUS['s-duel']();                    // never a name field: no phone keyboard comes up until a field is tapped
   if (f && f.focus) f.focus({ preventScroll:true });
 }
-const sduelStars = r => r.stars + (r.stars === 1 ? ' Star, ' : ' Stars, ') + r.line;
-function sduelOutcome(D, g) { return g.win < 0 ? 'Shared' : D.names[g.win] + ' Won'; }
+const sduelStars = r => TN_(r.stars, '{0} Star', '{0} Stars') + ', ' + r.line;
+function sduelOutcome(D, g) { return g.win < 0 ? T_('Shared##tie') : T_('{0} Won', D.names[g.win]); }
 function sduelTable(D) {                                    // the result card: a row a game, each player's stars and line, the winner's cell lit
   const cell = (g, i) => { const r = g.res[i], cls = 'du-c' + (g.win === i ? ' win' : g.win < 0 ? ' tie' : '');
-    return `<span class="${cls}"><span class="du-st" role="img" aria-label="${r.stars + (r.stars === 1 ? ' Star' : ' Stars')}">${drillStarsHtml(r.stars)}</span><span class="du-ln">${esc(r.line)}</span></span>`; };
-  let h = `<span class="du-h">Game</span><span class="du-h">${esc(D.names[0])}</span><span class="du-h">${esc(D.names[1])}</span><span class="du-h">Winner</span>`;
-  D.games.forEach((g, i) => { if (g.win == null) return; h += `<span class="du-g">${i < D.len ? '' : '<b>Decider</b> '}${esc(sduelGameName(g))}</span>${cell(g, 0)}${cell(g, 1)}<span class="du-w">${esc(g.win < 0 ? 'Shared' : D.names[g.win])}</span>`; });
+    return `<span class="${cls}"><span class="du-st" role="img" aria-label="${TN_(r.stars, '{0} Star', '{0} Stars')}">${drillStarsHtml(r.stars)}</span><span class="du-ln">${esc(r.line)}</span></span>`; };
+  let h = `<span class="du-h">${T_('Game##skills duel')}</span><span class="du-h">${esc(D.names[0])}</span><span class="du-h">${esc(D.names[1])}</span><span class="du-h">${T_('Winner')}</span>`;
+  D.games.forEach((g, i) => { if (g.win == null) return; h += `<span class="du-g">${i < D.len ? '' : '<b>' + T_('Decider') + '</b> '}${esc(sduelGameName(g))}</span>${cell(g, 0)}${cell(g, 1)}<span class="du-w">${esc(g.win < 0 ? T_('Shared##tie') : D.names[g.win])}</span>`; });
   return h;
 }
 /* Leave Duel on the pass screen: the first press asks again, as the drill card's does (practiceLeaveArmed). */
@@ -196,7 +198,7 @@ let sduelArmed = 0;
 function sduelBack() {
   if (!sduel) { sduelLeave(); return; }
   if (sduelArmed && !confirmSoon()) { sduelLeave(); return; }
-  if (!sduelArmed) { sduelArmed = 1; confirmArm(); $('du-back').textContent = (isDesk() ? 'Press Again to ' : 'Tap Again to ') + 'Leave'; }
+  if (!sduelArmed) { sduelArmed = 1; confirmArm(); $('du-back').textContent = isDesk() ? T_('Press Again to Leave') : T_('Tap Again to Leave'); }
 }
 DEFAULT_FOCUS['s-duel'] = () => (sduel && sduel.view === 'pass' ? $('du-start') : sduel && sduel.view === 'end' ? $('du-again') : $('du-go'));
 $('b-duel').addEventListener('click', () => sduelOpen(null));
@@ -228,7 +230,7 @@ function sduelAsk(id) {
   if (sduelAsking) sduelAskClose(null);
   const m = $('m-players'), body = document.body, pad = lastDev === 'pad';
   sduelAsking = { id, pad, inert:[] };
-  $('mp-q').textContent = PRACTICE_DRILLS.find(x => x.id === id).name;
+  $('mp-q').textContent = T_(PRACTICE_DRILLS.find(x => x.id === id).name);
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; sduelAsking.inert.push(el); }   // as Leave Minis? (kids.js): only the card answers
   m.hidden = false;
   confirmArm();                                            // the tap that opened it, read twice, only opens it

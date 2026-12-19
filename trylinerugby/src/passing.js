@@ -1,5 +1,66 @@
 /* ---------- passing and kicking ---------- */
 const LONG = { arm:0.18, auto:0.6, gate:0.12, range:32, knock:0.03 };   // hold past arm to skip a man; the ball leaves on release, or on its own at auto
+/* The hold sets the pass's length (2026-12-19). The owner, after a game: "Pass mechanics - huge long passes happening at a tap. Tap should
+   be near pass and longer hold longer pass to avoid unrealistic physics", and "Ball pass animation needs improving". A tap used to go to
+   the man with the most space within 22m, so half the bot's taps went 14m or more. Now:
+   - A tap is a pass to the nearest man on the stick's side (with the stick level, the free shoulder man's side, or else the nearest
+     man's), and only if he is within `tap` metres, plus `over`. Nobody that close: No Support, and a hold can still reach further.
+   - A hold builds the length after LONG.arm, the tap's own window: from that nearest man (or `tap`) out to `max` at `full` seconds, when it
+     throws itself. The ring sits on the man whose distance best matches the length, never one more than `over` past it, so a medium hold
+     finds the second man and a full one can reach the far man. Past the nearest man it is the skip pass: gold, with his faint ring.
+   - By age: [Minis, Juniors, Adults] (a Kids match, the Juniors level, Adults and Professional). The CPU's passes keep to the same `max`,
+     and so does every pass a side throws (bestReceiver, pickLong, the team plan's wide outlet).
+   - The ball: its pace runs from `speed`[0] of passSpeed's at `pop` metres to `speed`[1] at the Adults' max (a spin pass is thrown
+     harder, yet still takes longer), so at handling 3 a 5m pop takes about 0.39s as before and an 18m spin pass about 1.09s, before the
+     lead; a Kids match slower on its flight lever. The arc is `arc`[0] + `arc`[1] × distance metres high (0.66m over 5m, 1.02m over 10m),
+     where every pass was 0.5m, and never more than `top` (from about 12m): thrown from and caught at 1.1m, an ordinary pass then peaks
+     at 2.25m, under the 2.3m a defender can take it at (updateBallAir, src/ball.js), so it is as interceptable all the way as the flat
+     pass was. Only a skip pass loops over the men in between: it keeps its own loop, and its own exemption in the middle of the flight.
+     `spin`: turns a second the ball is drawn spinning on its long axis, from the shortest to the longest (render-pitch.js, render-behind.js).
+   - Drills keep their own passing (practice), and with `on` false (PASS_LEN='{"on":false}' in the harness) the game plays exactly as
+     32643fa, draw for draw. */
+const PASS_LEN = {
+  on:true,
+  tap:[9, 9.5, 10],          // metres a tap reaches (plus over), by age: Minis, Juniors, Adults. The nearest man is nearly always closer
+  max:[12, 15, 18],          // a full hold
+  pop:5,                     // the shortest pass, where the pace and the spin start from
+  over:1.5,                  // how far past the length the chosen man may stand
+  full:0.75,                 // seconds to a full hold, when it throws itself
+  speed:[1, 1.15],
+  arc:[0.3, 0.072],
+  top:1.15,                  // the arc's most, so an ordinary pass's peak (1.1m + this) stays under ball.js's 2.3m interception reach
+  spin:[2.5, 6],
+};
+// PASS_LEN_TUNE
+const passLenOn = () => !!(PASS_LEN.on && M && !practice);
+const passAge = t => (M.kids ? 0 : levelOf(t) === 0 ? 1 : 2);
+const passReach = (t, k) => PASS_LEN[k][passAge(t)];
+const passMax = (t, r) => (passLenOn() ? Math.min(r, passReach(t, 'max')) : r);   // a range a side's pass may reach: the age's max when the hold sets the length
+const passTapReach = (t, r) => (passLenOn() ? Math.min(r, passReach(t, 'tap') + PASS_LEN.over + 1) : r);   // how far a tap's man may be (a called man included): a tap's reach when the hold sets the length
+const passAuto = () => (passLenOn() ? PASS_LEN.full : LONG.auto);
+const passFill = p => (!p || p.mode !== 'hold' ? 0 : passLenOn() ? clamp((p.t - LONG.arm)/(PASS_LEN.full - LONG.arm), 0, 1) : Math.min(1, p.t/LONG.auto));   // how full the hold is: the length past the tap's window, or the old fill
+function passLine(c, pref) {                               // the legal men on the pass's side within the age's max, nearest first
+  const maxR = passReach(c.team, 'max'), all = [];
+  for (const q of M.players) if (passOk(c, q, maxR)) all.push({ q, dy:q.y - c.y, dd:dist(c, q) });
+  if (!all.length) return all;
+  all.sort((a, b) => a.dd - b.dd);
+  let want = pref < -0.3 ? -1 : pref > 0.3 ? 1 : 0;
+  if (!want) { const h = shoulderMan(c, passReach(c.team, 'tap') + PASS_LEN.over), o = (h && all.find(e => e.q === h)) || all[0]; want = o.dy >= 0 ? 1 : -1; }
+  const side = all.filter(o => o.dy*want >= 0);
+  return side.length ? side : all;                         // past a small tilt the requested side wins outright; the other side only when nobody legal is on it
+}
+function passPlan(c, pref, charge) {                       // the man a pass at this charge goes to (0 is a tap), the man it skips, and the length
+  const line = passLine(c, pref), tapR = passReach(c.team, 'tap');
+  if (!line.length) return { to:null, skip:null, len:0 };
+  const d1 = line[0].dd, from = Math.min(d1, tapR), len = from + (passReach(c.team, 'max') - from)*charge;
+  let best = null, bs = 1e9;
+  for (const o of line) { if (o.dd > len + PASS_LEN.over) break; const s = Math.abs(o.dd - len); if (s < bs) { bs = s; best = o; } }
+  return { to:best ? best.q : null, skip:best && best !== line[0] ? line[0].q : null, len };
+}
+function passSpeedLen(from, to, n) {                       // the ball's pace for a pass to this man (his distance now), before the flight lever. Measured on the Adults' lengths at every age, so a child's long pass is no harder thrown than a grown-up's
+  const lo = PASS_LEN.pop, u = clamp((dist(from, to) - lo)/(PASS_LEN.max[2] - lo), 0, 1);
+  return passSpeedOld(n, false)*(PASS_LEN.speed[0] + (PASS_LEN.speed[1] - PASS_LEN.speed[0])*u);
+}
 /* The pass leads the receiver (2026-10-17). A pass used to be thrown at where the receiver stood, and while it was in the air he braked
    for it (arrive-style seek), so a completed pass lost about 5m and he took it standing still. Now the ball goes where he will be
    running on upfield, he runs onto it at pace whatever the stick says (the stick takes over at the catch), and the line keeps running
@@ -43,11 +104,12 @@ function capSpeed(to, d, need, far, fast, slow, pace) {      // the law fixes th
 function leadPass(from, to, o) {                            // the aim: where the ball lands if he runs onto it, before the handling error. blockSpec reads the same point, so the Block close-up shows the line the ball takes
   o = o || {};
   const d = dirOf(from.team), n = M.nat[from.team], pace = passPace(from.team);
-  let spd = passSpeed(n, o.long), tx = to.x, ty = to.y, T = 0.2;
+  const len = passLenOn(), old = len ? passSpeedLen(from, to, n) : passSpeedOld(n, o.long);   // the hold sets the length: the pace follows it (PASS_LEN)
+  let spd = len ? old/passFlight() : passSpeed(n, o.long), tx = to.x, ty = to.y, T = 0.2;
   for (let i = 0; i < 4; i++) { T = hyp(tx-from.x, ty-from.y)/spd + 0.06; tx = to.x + d*runOn(to, d, T, pace); ty = to.y + to.vy*RUNON.keep*T; }
   if ((tx-from.x)*d > -RUNON.back) {
     tx = from.x - d*RUNON.back;
-    spd = capSpeed(to, d, (tx-to.x)*d, hyp(tx-from.x, ty-from.y), passSpeedOld(n, o.long), spd, pace);
+    spd = capSpeed(to, d, (tx-to.x)*d, hyp(tx-from.x, ty-from.y), old, spd, pace);
   }
   return { x:tx, y:ty, T, spd };
 }
@@ -76,7 +138,7 @@ function receiverScore(q, space, distance) {
   if (q !== M.careerP || !careerLifeTeam() || space < SUPPORT.mark) return base;
   return base + (M.careerLife.spirit - 50)/50 * CAREER_LIFE.spirit.preference;
 }
-function pickReceiver(c, pref, maxR = 22) {                 // maxR: an offload reaches only CONTACT.off.range. Space first, then distance, as bestReceiver; a neutral stick takes the free shoulder man
+function pickReceiver(c, pref, maxR = passMax(c.team, 22)) {                 // maxR: an offload reaches only CONTACT.off.range. Space first, then distance, as bestReceiver; a neutral stick takes the free shoulder man
   const neutral = !(pref < -0.3 || pref > 0.3);
   if (neutral) { const h = shoulderMan(c, maxR); if (h) return h; }
   const d = dirOf(c.team), want = pref < -0.3 ? -1 : pref > 0.3 ? 1 : 0;
@@ -98,7 +160,7 @@ function pickLong(c, pref, skip) {                          // the next man out,
   if (!skip) return null;                                  // with nobody to skip, a hold stays a normal pass
   const all = [];
   for (const q of M.players) {
-    if (!passOk(c, q, LONG.range) || q === skip) continue;
+    if (!passOk(c, q, passMax(c.team, LONG.range)) || q === skip) continue;
     const dy = q.y - c.y, dd = dist(c, q);
     if (dd < dist(c, skip) + 0.5) continue;                // out means further than the man this pass skips
     all.push({ q, dy, dd });
@@ -108,7 +170,7 @@ function pickLong(c, pref, skip) {                          // the next man out,
   if (!side) {
     let neg = 0, pos = 0;
     for (const q of M.players) {
-      if (!passOk(c, q, LONG.range)) continue;
+      if (!passOk(c, q, passMax(c.team, LONG.range))) continue;
       const dy = q.y - c.y;
       if (dy < -0.4) neg++; else if (dy > 0.4) pos++;
     }
@@ -124,8 +186,9 @@ function pickLong(c, pref, skip) {                          // the next man out,
 }
 function passAim(c, pref) { const near = pickReceiver(c, pref); return { near, far:pickLong(c, pref, near) }; }
 function shownPass(c) {                                   // the ring and the pass read this together, so the ball goes to the man the ring is on
-  const inp = inputOf(c.team), pref = inp ? inp.world().y : 0, aim = passAim(c, pref), p = sideOf(c.team).pass;
-  const charge = p && p.mode === 'hold' ? Math.min(1, p.t/LONG.auto) : 0;
+  const inp = inputOf(c.team), pref = inp ? inp.world().y : 0, p = sideOf(c.team).pass;
+  if (passLenOn()) return shownLen(c, pref, p);
+  const aim = passAim(c, pref), charge = passFill(p);
   const out = p && p.mode === 'tap' ? { to:passOk(c, p.to, 22) ? p.to : aim.near, skip:null, gold:false, charge:0 }
     : p && p.mode === 'hold' && p.t >= LONG.arm && aim.far ? { to:aim.far, skip:aim.near, gold:true, charge }
     : { to:dayQuickTarget(c,pref,p) || aim.near, skip:null, gold:false, charge };   // a short hold still tracks the ring
@@ -134,12 +197,28 @@ function shownPass(c) {                                   // the ring and the pa
   if (out.free && out.free === out.to && out.marked) out.free = null;   // Marked wins on the man the ball is going to
   return out;
 }
+function shownLen(c, pref, p) {                           // shownPass when the hold sets the length (PASS_LEN): a tap keeps the man it was pressed for while he is still a tap's reach away
+  const tap = p && p.mode === 'tap', charge = passFill(p), reach = passReach(c.team, 'tap') + PASS_LEN.over;
+  const plan = tap ? null : passPlan(c, pref, charge), called = !tap && charge === 0 ? dayQuickTarget(c, pref, p) : null;
+  const out = tap ? { to:passOk(c, p.to, passTapReach(c.team, 22)) ? p.to : passPlan(c, pref, 0).to, skip:null, gold:false, charge:0 }
+    : called ? { to:called, skip:null, gold:false, charge } : { to:plan.to, skip:plan.skip, gold:!!plan.skip, charge, len:plan.len };
+  out.marked = !!(out.to && pressure(out.to) < SUPPORT.mark);
+  out.free = shoulderMan(c, reach);
+  if (out.free && out.free === out.to && out.marked) out.free = null;
+  return out;
+}
+function dummyTo(c) {                                     // the man a Dummy shows the pass to: the ring's, or with nobody in a tap's reach (PASS_LEN) the man the ring used to pick, out to the age's longest pass (passMax: 18m Adults, 15m Juniors, 12m Minis), as the CPU's Dummy. A dummy throws nothing, but it sells only a pass a full hold could throw
+  const to = shownPass(c).to;
+  if (to || !passLenOn()) return to;
+  const inp = inputOf(c.team);
+  return pickReceiver(c, inp ? inp.world().y : 0);
+}
 function bestReceiver(p) {
   const d = dirOf(p.team); let best = null, bs = -1e9;
   for (const q of M.players) {
     if (q.team !== p.team || q === p || q.down > 0 || q.bind) continue;
     const dx = (q.x-p.x)*d; if (dx > 0.3) continue;
-    const dd = dist(p,q); if (dd < 2 || dd > 20) continue;
+    const dd = dist(p,q); if (dd < 2 || dd > passMax(p.team, 20)) continue;   // PASS_LEN: within the age's longest pass
     const sp = pressure(q), s = receiverScore(q, sp, dd);
     if (s > bs) { bs = s; best = { q, space:sp }; }
   }
@@ -163,7 +242,7 @@ function doPass(from, to, o) {
   }
   T = hyp(tx-b.x, ty-b.y)/v + 0.06;
   const dist = hyp(tx-b.x, ty-b.y);
-  const H = o.long ? Math.min(6.4, 1.5 + dist*0.11) : 0.5;   // higher with the distance, so it sails over the skipped man's defender
+  const H = o.long ? Math.min(6.4, 1.5 + dist*0.11) : passLenOn() ? Math.min(PASS_LEN.top, PASS_LEN.arc[0] + dist*PASS_LEN.arc[1]) : 0.5;   // higher with the distance, so a long pass sails over the skipped man's defender; with the hold setting the length an ordinary one arcs with its distance too, kept low enough to be intercepted
   b.state = 'air'; b.carrier = null; b.last = from.team;
   b.f = { kind:'pass', team:from.team, x0:b.x, y0:b.y, x1:tx, y1:ty, t:0, T, H, z0:1.1, z1:1.1, rolled:new Set(o.skip || []), onside:null, target:to,
     sure:!!o.sure, boost:o.boost || null, long:!!o.long };
@@ -206,7 +285,7 @@ function chargeDownBy(c, q, quiet, at) {                   // q blocks c's kick 
   } else { b.x = c.x + d*0.6; b.y = c.y; b.z = 1; b.vx = -d*(3+rnd()*4); b.vy = (rnd()-0.5)*5; b.vz = 2; }
   c.hold = 0;
   M.phase = 'play'; clearCharge();
-  if (!quiet) { say('Charged Down', 'small'); sfx('tackle'); }
+  if (!quiet) { say(K_('Charged Down'), 'small'); sfx('tackle'); }
 }
 function doKick(c, power, lat) {
   if (chargeDown(c)) return;

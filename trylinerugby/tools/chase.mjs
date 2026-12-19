@@ -288,8 +288,9 @@ if (run && !args.length) {
    step down, play three of these matches, so the pins below move with it (R_). With LOCAL off (1.6) and with the rerating off (8089294)
    this build gives the pins as they were exactly (each in a child: rerateProofs). */
 const R_BASE = '16v9b5i 36dzoc niaj6d pbiaeu r2dio8 1nynl85 yuvz5n 14aj7cd 1eq8iw4', R_ON = '1avhm1v nc3l7h 1jhwso5 pbiaeu 1isrhjz elx96l yuvz5n 14aj7cd rtzhmq';
-const R_ON_REACT = '1os82k9 16br1k0 1xd57pm pbiaeu o7c3tm 1a8kuz8 yuvz5n 14aj7cd uv5wng', R_SHIPS = '1pcpegr 1ide1kv rg8a5 ul39m7 15da0a9 1b7yt5j dy8a40 1i7bg4i 1izrrmv';
-// R_SHIPS re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents'
+const R_ON_REACT = '1os82k9 16br1k0 1xd57pm pbiaeu o7c3tm 1a8kuz8 yuvz5n 14aj7cd uv5wng', R_SHIPS = '1pcpegr 1ide1kv 1qjva2w gj1viv u6dlh9 1y23yw2 dy8a40 13sx1wu 1dhqsfk';
+// R_SHIPS re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the tool's match, Easy, Normal and Hard as played and Two Player moved, and the count of draws with them; AI v AI, the demo and Kids did not (was 1pcpegr 1ide1kv rg8a5 ul39m7 15da0a9 1b7yt5j dy8a40 1i7bg4i 1izrrmv); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pin back.
+// Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents'
 // shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box), and at its fifth (19 Nov: the
 // round-the-ruck waypoint `inset` m past `round` aside, so seek never stalls him just short of it; Two Player and the draw count moved,
 // 1aam3so 1x0hn4n before): the tool's match, Easy, Normal and Hard as played, Kids and Two Player, where
@@ -298,6 +299,7 @@ const R_ON_REACT = '1os82k9 16br1k0 1xd57pm pbiaeu o7c3tm 1a8kuz8 yuvz5n 14aj7cd
 const R_SHIPS_RUCK = '1pcpegr 1ide1kv 12taia2 eo3l2n 1mwmw0c 1kmnex7 1i7u7v1 vnviae 1lm2c2';   // 8fb3bc0 (1.10)
 begin('0 CHASE off is b4a25d5');
 const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = false;   // Adults' moment on the ball (src/space.js, 2026-12-16) came after every build pinned here, so this section runs with it off; tools/space.mjs pins it on
+const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   // the hold setting the pass's length (PASS_LEN, src/passing.js, 2026-12-19) came after them too: off for this section; tools/pass-length.mjs pins it on
 {
   // the late start at react 0 is a no-op: a build with its line cut (CHASE_LATE=off in the harness) as the chase ships, and at react 0.2;
   // each a --pins on run of its own, beside the three here (a pins run reads nothing the run before it leaves: --pins on gives ON too)
@@ -306,7 +308,7 @@ const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = fals
     let s = '', e = ''; p.stdout.on('data', d => { s += d; }); p.stderr.on('data', d => { e += d; });
     p.on('close', code => good(code ? 'failed: ' + e.trim().split('\n').pop() : s.trim()));
   });
-  const NEW_OFF = { SPACE:'{"on":false}' }, RUCK_OFF = { RUCKPICK:'{"on":false}', ...NEW_OFF };            // the ruck picker (1.10.1): off for every build before it (b4a25d5, wt/chase, 98e11c8), as in the children (offRun)
+  const NEW_OFF = { SPACE:'{"on":false}', PASS_LEN:'{"on":false}' }, RUCK_OFF = { RUCKPICK:'{"on":false}', ...NEW_OFF };            // the ruck picker (1.10.1): off for every build before it (b4a25d5, wt/chase, 98e11c8), as in the children (offRun)
   const cut = LOCAL_CHILD ? null : Promise.all([child({ CHASE_LATE:'off', ...RUCK_OFF }), child({ CHASE_LATE:'off', CHASE:'{"react":0.2}', ...RUCK_OFF }), child({ CHASE_LATE:'off', ...NEW_OFF }, 'ships')]);
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on); if (RP) RP.on = false;
   if (CLS) CLS.on = false;                                // the chase's own proof with the possession calls off: b4a25d5 with both off, wt/chase's pins with the chase alone
@@ -329,6 +331,7 @@ const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = fals
   ok(cut3 === ships, `and with the possession calls on, that build plays all nine as the game ships at 1.6 (${cut3})`);
 }
 if (SP) SP.on = SP0;
+if (PL) PL.on = PL0;
 done('0 CHASE off is b4a25d5');
 
 begin('1 the table');
@@ -361,8 +364,11 @@ begin('2 the gate');
     stage('clear', team, 320 + team); ok(M().chase && M().chase.team === team, `and its clearance (aiKick's clear)`);
   }
   // a kick in a played match: the CPU's, and yours (userKick: Kick tapped with the ball, a chip)
-  { reseed(41); T.newMatch(X.NATIONS[0], X.NATIONS[3], { halfLen:240, diff:1, headless:true, duels:'off', humans:[true, false] });
-    let cpu = null; for (let n = 0; n < 200000 && !M().over && !cpu; n++) { bot(0); T.update(STEP); const b = M().ball; if (b.state === 'air' && b.f.kind === 'kick' && b.f.team === 1) cpu = M().chase && M().chase.team; }
+  { let cpu = null;   // the first seed from 41 whose match has a CPU kick (41 itself until the hold set the pass's length, PASS_LEN, when its CPU never kicked)
+    for (let seed = 41; seed < 50 && cpu == null; seed++) {
+      reseed(seed); T.newMatch(X.NATIONS[0], X.NATIONS[3], { halfLen:240, diff:1, headless:true, duels:'off', humans:[true, false] });
+      for (let n = 0; n < 200000 && !M().over && cpu == null; n++) { bot(0); T.update(STEP); const b = M().ball; if (b.state === 'air' && b.f.kind === 'kick' && b.f.team === 1) cpu = M().chase ? M().chase.team : -1; }
+    }
     ok(cpu === 1, 'the CPU\'s kick in a match you play starts its chase');
     const { kicker:k } = stage('chip', 0, 330, { match:{ humans:[true, false], auto:false }, noKick:true });
     const inp = T.input; inp.bPressed = true; inp.bDown = false; T.update(STEP); inp.bPressed = false;   // a tap of Kick with the ball: a chip (userKick)

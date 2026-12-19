@@ -48,9 +48,9 @@ function proSpirit() {                                       // Team Spirit, 0 t
   return L && Number.isFinite(+L.spirit) ? clamp(+L.spirit/100, 0, 1) : 0.5;
 }
 const proAt = (a, s) => a[0] + (a[1] - a[0])*s;
-function proOpen(c, room, far = PRO.far) {                   // could carrier c pass to your player now, into space (room: no defender closer to him), from at most `far` away
+function proOpen(c, room, far = PRO.far) {                   // could carrier c pass to your player now, into space (room: no defender closer to him), from at most `far` away, and never past the age's longest pass (PASS_LEN, src/passing.js)
   const me = M.careerP;
-  if (!me || !c || c === me || c.team !== me.team || !onFeet(me) || !passOk(c, me, far) || dist(c, me) < PRO.near || pressure(me) < room) return false;
+  if (!me || !c || c === me || c.team !== me.team || !onFeet(me) || !passOk(c, me, passMax(c.team, far)) || dist(c, me) < PRO.near || pressure(me) < room) return false;
   const ax = me.x - c.x, ay = me.y - c.y, L2 = ax*ax + ay*ay || 1;
   for (const q of M.players) {
     if (q.team === c.team || !onFeet(q)) continue;

@@ -20,7 +20,7 @@ const fail = m => errors.push(m);
 const gameFiles = fs.readdirSync(path.join(root, 'src')).filter(f => f.endsWith('.js') && f !== 'clubs-local.js');
 const gameSrc = Object.fromEntries(gameFiles.map(f => [f, fs.readFileSync(path.join(root, 'src', f), 'utf8')]));
 const GAME = new Map();                                          // code: name, every side a list, a cup or the nations hold
-for (const src of Object.values(gameSrc)) for (const m of src.matchAll(/\{ id:'([A-Z0-9]{3})', name:'((?:[^'\\]|\\.)*)'/g)) GAME.set(m[1], m[2].replace(/\\'/g, "'"));
+for (const src of Object.values(gameSrc)) for (const m of src.matchAll(/\{ id:'([A-Z0-9]{3})', name:(?:K_\()?'((?:[^'\\]|\\.)*)'/g)) GAME.set(m[1], m[2].replace(/\\'/g, "'"));
 if (!GAME.has('FAR') || !GAME.has('ENG') || !GAME.has('HNS')) fail('could not read the game\'s codes from src/ (FAR, ENG and HNS expected)');
 // importSame exactly as the game has it (src/import-core.js), so two names the game would take for one club are caught here
 const imp = gameSrc['import-core.js'], line = re => { const m = imp.match(re); if (!m) fail('src/import-core.js: ' + re + ' not found'); return m ? m[0] : ''; };

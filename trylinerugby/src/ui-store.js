@@ -13,19 +13,19 @@
      Grown-Ups panel. The grown-up check, then Are you 18 or over? and How Your Name Appears; Continue opens the grown-up's own mail app
      with the request written out (storeWallMail, src/store.js). The game sends nothing and keeps no name.
    ========================================================= */
-const STORE_NAMES = { champ:'Championship', career:'Career', create:'Create Team', hard:'Professional and International', import:'Add Your Team', legends:'Legends', teams:'All Teams' };
-const STORE_LINE = { full:'Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams', fan:'Full Game · Club Colours · Super Fan Badge' };   // the Full Game's in the store's own order (Career, Championship and International modes)
-const storeLineFull = () => (STORE_LINE.full + (storeImportOn() ? ' · ' + STORE_NAMES.import : '')).split(' · ').map(x => (x.split(' ').length <= 2 ? x.split(' ').join('\u00a0') : x)).join(' · ');   // a short item kept on one line (All Teams, never All at a line's end)
+const STORE_NAMES = { champ:K_('Championship'), career:K_('Career'), create:K_('Create Team'), hard:K_('Professional and International'), import:K_('Add Your Team'), legends:K_('Legends'), teams:K_('All Teams') };
+const STORE_LINE = { full:K_('Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams'), fan:K_('Full Game · Club Colours · Super Fan Badge') };   // the Full Game's in the store's own order (Career, Championship and International modes)
+const storeLineFull = () => (T_(STORE_LINE.full) + (storeImportOn() ? ' · ' + T_(STORE_NAMES.import) : '')).split(' · ').map(x => (x.split(' ').length <= 2 ? x.split(' ').join('\u00a0') : x)).join(' · ');   // a short item kept on one line (All Teams, never All at a line's end)
 const STORE_MSG = {
-  pending:'Waiting for a grown-up to approve it.',
-  failed:'The purchase did not go through.',
-  store:'Could not reach the store. Try again later.',
-  restored:'Purchases restored.',
-  none:'No purchases to restore.',
-  same:'Purchases are up to date.',
-  kids:'Minis level is back to the start.',
-  easy:'Difficulty is now Juniors.',
-  season:'Your career is saved.',           // the free first season over (careerOn, src/ui-career.js)
+  pending:K_('Waiting for a grown-up to approve it.'),
+  failed:K_('The purchase did not go through.'),
+  store:K_('Could not reach the store. Try again later.'),
+  restored:K_('Purchases restored.'),
+  none:K_('No purchases to restore.'),
+  same:K_('Purchases are up to date.'),
+  kids:K_('Minis level is back to the start.'),
+  easy:K_('Difficulty is now Juniors.'),
+  season:K_('Your career is saved.'),           // the free first season over (careerOn, src/ui-career.js)
 };
 let storeUi = { mode:'grown', feature:null, then:null, busy:false, msg:'', token:0, back:null };
 
@@ -52,7 +52,7 @@ function storeRender() {
   const g = $('b-grown'), set = $('hp-settings');
   g.hidden = !live; set.classList.toggle('grown', live);    // Settings: Sound | Match Help | Grown-Ups in thirds
   const ready = live && kidsReady();                        // a dot on Grown-Ups when Move Up to Easy is waiting there (and on the Team and Settings tile: homeSetNote, src/ui-menus.js); touched only when it changes
-  if (g.classList.contains('note') !== ready) { g.classList.toggle('note', ready); g.setAttribute('aria-label', ready ? 'Grown-Ups, a suggestion waiting' : 'Grown-Ups'); }
+  if (g.classList.contains('note') !== ready) { g.classList.toggle('note', ready); g.setAttribute('aria-label', ready ? T_('Grown-Ups, a suggestion waiting') : T_('Grown-Ups')); }
   storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career', storeSeasonFree()); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');
   const seg = [...document.querySelectorAll('.seg[data-key]')].find(g => g.dataset.key === 'diff');
   if (seg) for (const b of [...seg.children].slice(3)) storeMark(b, 'hard');
@@ -64,10 +64,10 @@ function storeRender() {
   const c = storeFanMine(), t = storeTeamOf(c), b = $('st-fan');   // a Super Fan of My Team's club: the badge over the name in My Team's box, and the box in the club's colours
   if (c && t) {
     const rosette = typeof lockerFanClubs === 'function' && lockerFanClubs().some(x => x.club === c);   // the Super Fan trophy, once it is held (src/locker.js)
-    b.innerHTML = storeShield(t, c) + '<span>Super Fan</span>' + (rosette ? `<span class="my-ros"><span class="cup-trophy" data-kind="fan" data-metal="${typeof trophyMetal === 'function' ? trophyMetal('fan') : 'gold'}" role="img" aria-label="Super Fan Trophy"></span></span>` : '');   // the rosette in a span of its own: a filter on the trophy itself would be masked away with it
+    b.innerHTML = storeShield(t, c) + '<span>' + T_('Super Fan') + '</span>' + (rosette ? `<span class="my-ros"><span class="cup-trophy" data-kind="fan" data-metal="${typeof trophyMetal === 'function' ? trophyMetal('fan') : 'gold'}" role="img" aria-label="${T_('Super Fan Trophy')}"></span></span>` : '');   // the rosette in a span of its own: a filter on the trophy itself would be masked away with it
     b.hidden = false;
   } else if (!b.hidden) { b.hidden = true; b.innerHTML = ''; }
-  storeThemeHome(c && t ? t : null);
+  storeThemeHome(c && t ? t : null, c);
 }
 /* The club whose Super Fan unlock this device owns and whose side is My Team's club (the latest bought, where there are two), or null. A Super Fan
    whose My Team is another club keeps the trophy (the Locker, the Trophy Cabinet's strip) and the box stays plain. */
@@ -85,14 +85,26 @@ function storeFanMine() {
    on the ground at 3:1, and take gink where not (star); a result's chip whose fill is under 3:1 on the ground is ringed in gink (ringw,
    ringd, ringl), so every mark in the box reads on any kit (WCAG 1.4.11). The shirt sits on a tile of the plain box's panel (styles.css),
    so it reads as it does on the plain box. The accent, a line or a word on the dark, is whichever of the kit and the trim stands out more
-   from the panel, lifted toward chalk until it reads at 4.5:1. */
+   from the panel, lifted toward chalk until it reads at 4.5:1.
+   The club's third colour (the owner, 2026-12-17: "black, white with a bit of yellow"): the side's own third (data.js, as kitThirdOf and
+   kitEdgeOf read it), else the one FAN_CLUBS gives a club whose shirt carries none (Farnham's crest yellow, its hoops still black and
+   white). Where there is one, other than the kit and the trim, it fills the Super Fan tab in the edge's place (darkened the same way where
+   no ink would read on it), and writes Last Game over your last game's score where it reads on the ground at 4.5:1 (hi; gink where not).
+   No third: the tab and the box exactly as before. The last game's outcome word (Won, Drew, Lost) keeps its colour where that reads on the
+   ground at 4.5:1, and takes gink where not (ow, od, ol). */
 const STORE_TONE = { chalk:'#f1eee4', night:'#0b130e', panel:'#17271d', flood:'#ffcf3d', silver:'#c3ccd3', alert:'#ff8466' };   // styles.css's --chalk, --night, --panel-hi, --flood, --silver and --alert
-const STORE_THEME_KEYS = ['kit', 'trim', 'acc', 'ink', 'edge', 'ground', 'gink', 'tab', 'tink', 'star', 'ringw', 'ringd', 'ringl'];   // each set on the home as --fan-<key>
+const STORE_THEME_KEYS = ['kit', 'trim', 'acc', 'ink', 'edge', 'ground', 'gink', 'tab', 'tink', 'star', 'ringw', 'ringd', 'ringl', 'hi', 'ow', 'od', 'ol'];   // each set on the home as --fan-<key>
 const storeLum = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)/255).map(c => (c <= 0.03928 ? c/12.92 : ((c + 0.055)/1.055) ** 2.4)); return 0.2126*v[0] + 0.7152*v[1] + 0.0722*v[2]; };
 const storeContrast = (a, b) => { const x = storeLum(a), y = storeLum(b); return (Math.max(x, y) + 0.05)/(Math.min(x, y) + 0.05); };
 const storeMix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16)*(1 - t) + parseInt(b.slice(i, i + 2), 16)*t).toString(16).padStart(2, '0')).join('');
-function storeTheme(t) {
-  const kit = (HEX.test(t.kit) ? t.kit : '#888888').toLowerCase(), trim = (HEX.test(t.trim) ? t.trim : '#f2efe6').toLowerCase();
+/* The club's third colour, lower case, or null: the side's own, else its Super Fan club's (FAN_CLUBS), never one that is the kit or the trim */
+function storeThird(t, c) {
+  const kit = String(t.kit).toLowerCase(), trim = String(t.trim).toLowerCase();
+  for (const v of [t.third, c && c.third]) if (typeof v === 'string' && HEX.test(v) && v.toLowerCase() !== kit && v.toLowerCase() !== trim) return v.toLowerCase();
+  return null;
+}
+function storeTheme(t, c) {
+  const kit = (HEX.test(t.kit) ? t.kit : '#888888').toLowerCase(), trim = (HEX.test(t.trim) ? t.trim : '#f2efe6').toLowerCase(), third = storeThird(t, c);
   const base = storeContrast(kit, STORE_TONE.panel) >= storeContrast(trim, STORE_TONE.panel) ? kit : trim;
   let acc = base;
   for (let i = 1; i <= 10 && storeContrast(acc, STORE_TONE.panel) < 4.5; i++) acc = storeMix(base, STORE_TONE.chalk, i/10);
@@ -102,15 +114,16 @@ function storeTheme(t) {
   for (let i = 1; i <= 10 && best(ground) < 4.5; i++) ground = storeMix(kit, STORE_TONE.night, i/10);
   const inkOn = g => (storeContrast(g, STORE_TONE.chalk) >= storeContrast(g, STORE_TONE.night) ? STORE_TONE.chalk : STORE_TONE.night);
   const gink = inkOn(ground), edge = storeContrast(trim, STORE_TONE.night) >= 3 ? trim : acc;
-  let tab = edge;
-  for (let i = 1; i <= 10 && best(tab) < 4.5; i++) tab = storeMix(edge, STORE_TONE.night, i/10);
-  const ring = fill => (storeContrast(fill, ground) >= 3 ? 'transparent' : gink);
+  let tab = third || edge;
+  for (let i = 1; i <= 10 && best(tab) < 4.5; i++) tab = storeMix(third || edge, STORE_TONE.night, i/10);
+  const ring = fill => (storeContrast(fill, ground) >= 3 ? 'transparent' : gink), word = x => (storeContrast(x, ground) >= 4.5 ? x : gink);
   return { kit, trim, acc, ink, edge, ground, gink, tab, tink:inkOn(tab), star:storeContrast(STORE_TONE.flood, ground) >= 3 ? STORE_TONE.flood : gink,
-    ringw:ring(STORE_TONE.flood), ringd:ring(STORE_TONE.silver), ringl:ring(STORE_TONE.alert) };
+    ringw:ring(STORE_TONE.flood), ringd:ring(STORE_TONE.silver), ringl:ring(STORE_TONE.alert), hi:third ? word(third) : gink,
+    ow:word(STORE_TONE.flood), od:word(STORE_TONE.silver), ol:word(STORE_TONE.alert) };
 }
 let storeThemeOn = '';                     // the colours the home has now ('' for none), so it is touched only when they change
-function storeThemeHome(t) {
-  const s = $('s-home'), th = t ? storeTheme(t) : null, key = th ? Object.values(th).join() : '';
+function storeThemeHome(t, c) {
+  const s = $('s-home'), th = t ? storeTheme(t, c) : null, key = th ? Object.values(th).join() : '';
   if (key === storeThemeOn) return;
   storeThemeOn = key;
   s.classList.toggle('fan', !!th);
@@ -163,7 +176,7 @@ function storeRefresh(granted) {
 /* ---------- the card: Unlock (from a locked control) or Grown-Ups (from the home) ---------- */
 function storeOpen(o) {
   const act = typeof document !== 'undefined' ? document.activeElement : null;
-  storeUi = { mode:o.mode, feature:o.feature || null, then:o.then || null, busy:false, msg:o.msg || '', token:storeUi.token + 1, back:act || null };
+  storeUi = { mode:o.mode, feature:o.feature || null, then:o.then || null, busy:false, msg:o.msg || '', backTo:o.backTo || null, token:storeUi.token + 1, back:act || null };
   if (storeNative() && storeOffers(null).some(x => !storePrices[x.id])) storePricesLoad();   // a price the store has not given yet (offline at start)
   $('m-store').hidden = false;
   storeCardRender();
@@ -185,29 +198,29 @@ function storeCardFocus() {
 /* The Super Fan's line wraps only between its items on a narrow phone, never inside one (no lone Badge). */
 function storeOfferHtml(o, busy) {
   const price = storePrices[o.id] ? ' · ' + esc(storePrices[o.id]) : '', dis = busy ? ' disabled' : '';
-  if (o.kind === 'full') return `<button class="btn primary st-buy" data-buy="${o.id}"${dis}>Full Game${price}<small class="hsub">${storeLineFull()}</small></button>`;
+  if (o.kind === 'full') return `<button class="btn primary st-buy" data-buy="${o.id}"${dis}>${T_('Full Game')}${price}<small class="hsub">${storeLineFull()}</small></button>`;
   const c = o.club, t = storeTeamOf(c);
-  return `<div class="st-fanbuy"><button class="btn st-buy" data-buy="${o.id}"${dis}>${jersey(t)}<span class="st-nm">Super Fan · ${esc(c.name)}${price}<small class="hsub">${STORE_LINE.fan.split(' · ').map(x => x.split(' ').join('\u00a0')).join(' · ')}</small></span></button><p class="st-share">${esc(storeShareLine(c))}</p></div>`;
+  return `<div class="st-fanbuy"><button class="btn st-buy" data-buy="${o.id}"${dis}>${jersey(t)}<span class="st-nm">${T_('Super Fan')} · ${esc(c.name)}${price}<small class="hsub">${T_(STORE_LINE.fan).split(' · ').map(x => x.split(' ').join('\u00a0')).join(' · ')}</small></span></button><p class="st-share">${esc(storeShareLine(c))}</p></div>`;
 }
 function storeCardRender() {
   const u = storeUi, app = storeNative(), grown = u.mode === 'grown';
-  $('st-eyebrow').textContent = grown ? 'Grown-Ups' : 'Unlock';
-  $('st-title').textContent = grown ? (app ? 'Purchases' : 'Full Game') : STORE_NAMES[u.feature] || 'Full Game';
+  $('st-eyebrow').textContent = grown ? T_('Grown-Ups') : T_('Unlock');
+  $('st-title').textContent = grown ? (app ? T_('Purchases') : T_('Full Game')) : T_(STORE_NAMES[u.feature]) || T_('Full Game');
   const have = [];
   if (app && grown) {                      // the panel says what this device has
     const c = storeFanClub();
-    if (c) have.push(`<p class="st-own st-fanown">${jersey(storeTeamOf(c))}<span class="st-ownname">Super Fan · ${esc(c.name)}</span><button class="btn st-wall" data-wall="${esc(c.key)}">Join the Supporters' Wall</button></p>`);   // beside the club's name, as on the Locker's tile: a row of its own pushed the panel off a phone with the Kids buttons and a message up
-    else if (storeBought.includes(STORE_FULL)) have.push('<p class="st-own"><span>Full Game Unlocked</span></p>');
+    if (c) have.push(`<p class="st-own st-fanown">${jersey(storeTeamOf(c))}<span class="st-ownname">${T_('Super Fan')} · ${esc(c.name)}</span><button class="btn st-wall" data-wall="${esc(c.key)}">${T_("Join the Supporters' Wall")}</button></p>`);   // beside the club's name, as on the Locker's tile: a row of its own pushed the panel off a phone with the Kids buttons and a message up
+    else if (storeBought.includes(STORE_FULL)) have.push('<p class="st-own"><span>' + T_('Full Game Unlocked') + '</span></p>');
   }
   $('st-have').innerHTML = have.join(''); $('st-have').hidden = !have.length;
   for (const b of $('st-have').querySelectorAll('[data-wall]')) { b.disabled = u.busy; b.addEventListener('click', () => storeWallAsk(b.dataset.wall)); }
   const link = storeAppLink();
   $('st-offers').innerHTML = app ? storeOffers(grown ? null : u.feature).map(o => storeOfferHtml(o, u.busy)).join('')
-    : link ? `<button class="btn primary" id="st-app">Get the App<small class="hsub">${storeLineFull()}</small></button>` : '';
+    : link ? `<button class="btn primary" id="st-app">${T_('Get the App')}<small class="hsub">${storeLineFull()}</small></button>` : '';
   for (const b of $('st-offers').querySelectorAll('[data-buy]')) b.addEventListener('click', () => storeBuyAsk(b.dataset.buy));
   const ga = $('st-offers').querySelector ? $('st-offers').querySelector('#st-app') : null;
   if (ga) ga.addEventListener('click', () => storeLeave(link));
-  $('st-msg').textContent = u.msg; $('st-msg').hidden = !u.msg;
+  $('st-msg').textContent = T_(u.msg); $('st-msg').hidden = !u.msg;
   $('st-links').hidden = !grown;
   const kidsReset = grown && settings.kidsR > 0;            // Reset Kids Level: only once the Kids rating has moved (src/kids.js), for a sibling or a fresh start
   const kidsEasy = grown && kidsReady();                    // Move Up to Easy: once the child has outgrown Kids (KIDS_EASY, src/kids.js)
@@ -215,8 +228,8 @@ function storeCardRender() {
   $('st-easy').hidden = !kidsEasy; $('st-links').classList.toggle('four', kidsReset && kidsEasy);   // the two Kids buttons share their row in halves   // Privacy | Support, then Reset Kids Level across the row
   $('st-restore').hidden = !app; $('st-restore').disabled = u.busy;
   $('st-row').classList.toggle('one', !app);
-  $('st-back').textContent = !$('s-teams').hidden ? 'Back to Teams' : $('s-home').hidden && !$('s-career-end').hidden ? 'Back to Career' : !$('s-join').hidden ? 'Back to Players' : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? 'Back to ' + ($('su-title').textContent || 'Setup')
-    : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? 'Back to Team' : 'Back to Menu';   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
+  $('st-back').textContent = u.backTo === 'Career' ? T_('Back to Career') : !$('s-teams').hidden ? T_('Back to Teams') : !$('s-join').hidden ? T_('Back to Players') : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? T_('Back to {0}', $('su-title').textContent || T_('Setup'))
+    : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? T_('Back to Team') : T_('Back to Menu');   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
   const card = $('m-store').querySelector ? $('m-store').querySelector('.card') : null;
   if (card) { card.classList.toggle('solo', !$('st-offers').innerHTML); if (!$('m-store').hidden) careerFit(card); }   // nothing on offer: one column; a long title steps down to fit (careerFit, ui-career.js)
 }

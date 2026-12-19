@@ -5,10 +5,10 @@ function openPenalty(team, x, y, dP) {                     // the card for the h
   M.phase = 'menu';
   const g = makeGoal(team, penSpot(team, x), y, 'penalty', null);
   penCtx = { team, x, y, g };
-  $('p-meta').textContent = Math.round(g.dist) + 'm to the Posts\u00a0· ' + (g.W.mph < KICK.wind.calm ? 'Calm' : 'Wind ' + Math.round(g.W.mph) + ' MPH');   // breaks after the dot, never before it
+  $('p-meta').textContent = T_('{0}m to the Posts', Math.round(g.dist)) + '\u00a0· ' + (g.W.mph < KICK.wind.calm ? T_('Calm##wind') : (windMph() ? T_('Wind {0} MPH', Math.round(g.W.mph)) : T_('Wind {0} km/h', Math.round(g.W.mph*1.609344)))   /* the other languages' players read km/h */);   // breaks after the dot, never before it
   $('p-goal').disabled = g.mClear > KICK.range;
   const s = M.two ? seatOfTeam(team) : null, eb = $('p-eyebrow');   // two player: the card names its player, in his colour, and only his seat acts on it (the mouse always can)
-  eb.textContent = s == null ? 'Penalty' : 'Penalty · Player ' + (s + 1); eb.classList.toggle('p1', s === 0); eb.classList.toggle('p2', s === 1);
+  eb.textContent = s == null ? T_('Penalty') : T_('Penalty') + ' · ' + T_('Player {0}', s + 1); eb.classList.toggle('p1', s === 0); eb.classList.toggle('p2', s === 1);
   navOnly = s;
   renderHintSwitches();                                    // the sublines (3 Points, or Out of Range) and the tick, for this player's Hints
   setFocus(null);
@@ -30,16 +30,16 @@ function fillMatchStats() {
   if (breakKind !== 'full') { el.hidden = true; return; }
   const S = M.stats, of = (made, att) => made + '/' + att;
   const row = (label, a, b) => `<tr><th scope="row">${label}</th><td>${a}</td><td>${b}</td></tr>`;
-  const rows = [row('Conversions', of(S.conv.made[0], S.conv.att[0]), of(S.conv.made[1], S.conv.att[1]))];
-  if (S.pen.att[0] + S.pen.att[1]) rows.push(row('Penalty Goals', of(S.pen.made[0], S.pen.att[0]), of(S.pen.made[1], S.pen.att[1])));
-  if (S.dg.att[0] + S.dg.att[1]) rows.push(row('Drop Goals', of(S.dg.made[0], S.dg.att[0]), of(S.dg.made[1], S.dg.att[1])));
-  rows.push(row('Tackles', of(S.tk.made[0], S.tk.att[0]), of(S.tk.made[1], S.tk.att[1])));
+  const rows = [row(T_('Conversions'), of(S.conv.made[0], S.conv.att[0]), of(S.conv.made[1], S.conv.att[1]))];
+  if (S.pen.att[0] + S.pen.att[1]) rows.push(row(T_('Penalty Goals'), of(S.pen.made[0], S.pen.att[0]), of(S.pen.made[1], S.pen.att[1])));
+  if (S.dg.att[0] + S.dg.att[1]) rows.push(row(T_('Drop Goals'), of(S.dg.made[0], S.dg.att[0]), of(S.dg.made[1], S.dg.att[1])));
+  rows.push(row(T_('Tackles'), of(S.tk.made[0], S.tk.att[0]), of(S.tk.made[1], S.tk.att[1])));
   const duel = t => isHuman(t) ? of(S.duelN.won[t], S.duelN.att[t]) : '\u2013';
-  rows.push(row('Duels', duel(0), duel(1)));
+  rows.push(row(T_('Duels'), duel(0), duel(1)));
   const metres = t => { const n = Math.round(S.gain[t]); return n < 0 ? '\u2212' + (-n) : String(n); };
-  rows.push(row('Metres Made', metres(0), metres(1)));
+  rows.push(row(T_('Metres Made'), metres(0), metres(1)));
   const head = t => `<th scope="col">${esc(M.nat[t].id)}</th>`;
-  el.innerHTML = `<table><thead><tr><th scope="col"></th>${head(0)}${head(1)}</tr></thead><tbody>${rows.join('')}</tbody></table><p class="key">Made / attempted. Metres Made is ground gained with the ball.</p>`;
+  el.innerHTML = `<table><thead><tr><th scope="col"></th>${head(0)}${head(1)}</tr></thead><tbody>${rows.join('')}</tbody></table><p class="key">${T_('Made / attempted. Metres Made is ground gained with the ball.')}</p>`;
   el.hidden = false;
 }
 function showBreak(kind) {
@@ -48,27 +48,27 @@ function showBreak(kind) {
   breakKind = kind;
   fillScore('br-');
   if (two.lost && two.lost.length) seatLost(two.lost[0]); else $('br-seat').hidden = true;
-  $('br-eyebrow').textContent = kind === 'half' ? 'Half Time' : 'Full Time';
+  $('br-eyebrow').textContent = kind === 'half' ? T_('Half Time') : T_('Full Time');
   $('br-sc').textContent = M.score[0] + ' – ' + M.score[1];
-  $('br-tries').textContent = 'Tries ' + M.tries[0] + ' – ' + M.tries[1];
+  $('br-tries').textContent = T_('Tries {0} – {1}', M.tries[0], M.tries[1]);
   $('br-pts').hidden = true;
-  $('br-go').textContent = kind === 'half' ? 'Second Half' : M.two ? 'Rematch' : 'Continue';
+  $('br-go').textContent = kind === 'half' ? T_('Second Half') : M.two ? T_('Rematch') : T_('Continue');
   const pair = kind === 'full' && !!M.two;
   $('br-t0').hidden = $('br-t1').hidden = !M.two;          // the seat tags on the score row: a mirror match has two Farnhams
   if (kind === 'full') {
     const [a, b] = M.score;
-    const res = M.two ? (a > b ? 'Player 1 Wins' : a < b ? 'Player 2 Wins' : 'Draw') : a > b ? M.nat[0].name + ' Win' : a < b ? M.nat[1].name + ' Win' : 'Draw';   // two player names the player, since both can be Farnham
-    $('br-tries').textContent = res + ' · Tries ' + M.tries[0] + ' – ' + M.tries[1];
+    const res = M.two ? (a > b ? T_('Player {0} Wins', 1) : a < b ? T_('Player {0} Wins', 2) : T_('Draw##result')) : a > b ? T_('{0} Win', sideName(M.nat[0])) : a < b ? T_('{0} Win', sideName(M.nat[1])) : T_('Draw##result');   // two player names the player, since both can be Farnham
+    $('br-tries').textContent = res + ' · ' + T_('Tries {0} – {1}', M.tries[0], M.tries[1]);
     const cupLine = M.cup && M.cupResultDone && typeof cupBreakLine === 'function' ? cupBreakLine() : '';   // a cup match: Through to the Final, Series 1–0 (src/ui-cups.js)
     if (cupLine) { $('br-pts').textContent = cupLine; $('br-pts').hidden = false; }
     else if (M.champ || M.career) {
       const mp = matchPoints(a, b, M.tries[0]);
-      $('br-pts').textContent = '+' + mp.p + ' Table ' + (mp.p === 1 ? 'Point' : 'Points') + (mp.why.length ? ' · ' + mp.why.join(', ') : '');
+      $('br-pts').textContent = TN_(mp.p, '+{0} Table Point', '+{0} Table Points') + (mp.why.length ? ' · ' + mp.why.join(', ') : '');
       $('br-pts').hidden = false;
     }
     if (pair) {                                              // two player: the series between the two players, counted once a match, Player 1's wins first
       if (!M.seriesDone) { M.seriesDone = true; if (a > b) series.w[0]++; else if (a < b) series.w[1]++; else series.d++; }
-      $('br-series').textContent = 'Series ' + series.w[0] + ' – ' + series.w[1] + (series.d ? ' · ' + series.d + (series.d === 1 ? ' Draw' : ' Draws') : '');
+      $('br-series').textContent = T_('Series {0} – {1}', series.w[0], series.w[1]) + (series.d ? ' · ' + TN_(series.d, '{0} Draw', '{0} Draws') : '');
     }
   }
   $('br-series').hidden = !pair || series.w[0] + series.w[1] + series.d < 2; $('br-row').hidden = !pair;   // a series needs two matches
@@ -109,7 +109,7 @@ function syncCameraButtons() {
 function pauseCameraPreview(on) {
   $('m-pause').classList.toggle('cam-preview', on);
   $('pz-cam-back').hidden = !on;
-  if (on && quitArmed) { quitArmed = false; $('pz-quit').textContent = 'Quit Match'; }
+  if (on && quitArmed) { quitArmed = false; $('pz-quit').textContent = T_('Quit Match'); }
 }
 $('pz-cam-back').addEventListener('click', () => {
   pauseCameraPreview(false);
@@ -123,8 +123,8 @@ function pause() {
   if (!playing() || M.over || M.phase === 'break') return;
   matchdayPause();
   M.paused = true;
-  $('pz-score').textContent = practice ? practice.name : M.nat[0].name + ' ' + M.score[0] + '\u00a0–\u2060\u00a0' + M.score[1] + ' ' + M.nat[1].name;   // the score never splits across lines (the joiner stops a break after the dash); a drill has no score, so its name
-  $('pz-quit').textContent = practice ? practiceBackText() : 'Quit Match'; quitArmed = false;   // a drill goes back to where it came from (practice.js)
+  $('pz-score').textContent = practice ? T_(practice.name) : sideName(M.nat[0]) + ' ' + M.score[0] + '\u00a0–\u2060\u00a0' + M.score[1] + ' ' + sideName(M.nat[1]);   // the score never splits across lines (the joiner stops a break after the dash); a drill has no score, so its name
+  $('pz-quit').textContent = practice ? practiceBackText() : T_('Quit Match'); quitArmed = false;   // a drill goes back to where it came from (practice.js)
   if (two.lost && two.lost.length) seatLost(two.lost[0]); else $('pz-seat').hidden = true;
   renderHintSwitches();
   syncAudioControls();
@@ -133,6 +133,9 @@ function pause() {
   $('pz-cam-note').hidden = true;
   setFocus(null);
   $('m-pause').hidden = false;
+  // In another language only (src/lang.js): a longer side's name (Angleterre 0 – 0 France) made smaller to stay on one line as the English
+  // does; one still too long at 26px wraps, and the card scrolls, as a long club's name does in English
+  const sc = $('pz-score'); langFit(sc, 26, () => { const r = document.createRange(); r.selectNodeContents(sc); return r.getClientRects().length <= 1; });
 }
 function resume() {
   if (practice && (practice.done || practice.ready)) return;
@@ -159,7 +162,7 @@ let quitArmed = false;
 $('b-pause').addEventListener('click', pause);
 $('pz-resume').addEventListener('click', resume);
 $('pz-quit').addEventListener('click', () => {
-  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = (isDesk() ? 'Press Again to ' : 'Tap Again to ') + (practice ? 'Leave' : 'Quit'); return; }
+  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : T_('Tap Again to Quit'); return; }
   if (confirmSoon()) return;
   if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });
@@ -182,20 +185,21 @@ else if (uprightPhone.addListener) uprightPhone.addListener(onOrientation);
    controller's first press land on Play, and the arrow keys move between the tiles as a controller's ring does. Two Player has no button
    here (the owner: "take out 2 player from the menu. doesn't work for mobile"): openJoin is its way in, kept with the mode. */
 const BOOL = { hints:1, coach:1 };
-$('ver').textContent = 'Version ' + GAME_VERSION;              // small, at the foot of Team and Settings' Game tab (data.js)
 const HOME_STEPS = {                                         // each step: its title, its Back's words, the box it opened from, and the step Back goes to
-  match:{ title:'Play', back:'Back to Menu', from:'b-match' },   // the owner, 2026-12-09: "Game should be "play"" (the tile, its step and Competitions' Back; Team and Settings' Game tab is another thing and keeps its name)
-  champ:{ title:'Competitions', back:'Back to Play', from:'b-comps', up:'match' },
-  drills:{ title:'Skill Games', back:'Back to Menu', from:'b-drills' },
-  settings:{ title:'Team and Settings', back:'Back to Menu', from:'b-set' },
+  match:{ title:K_('Play'), back:K_('Back to Menu'), from:'b-match' },   // the owner, 2026-12-09: "Game should be "play"" (the tile, its step and Competitions' Back; Team and Settings' Game tab is another thing and keeps its name)
+  champ:{ title:K_('Competitions'), back:K_('Back to Play'), from:'b-comps', up:'match' },
+  drills:{ title:K_('Skill Games'), back:K_('Back to Menu'), from:'b-drills' },
+  settings:{ title:K_('Team and Settings'), back:K_('Back to Menu'), from:'b-set' },
 };
-const HOME_STEP_IDS = { match:/^b-(gcont|quick|comps|duel)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
+const HOME_STEP_IDS = { match:/^b-(gcont|quick|comps|duel)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-lang|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
 const HOME_TAB_IDS = /^(b-my|b-import|b-locker|b-cabinet)$/;   // Team and Settings' Team tab's buttons by id (the rest of the step is its Game tab)
 let homeStep = null;                                         // the step on show (a HOME_STEPS key), or null for the four tiles
 let homeTab = 'game';                                        // Team and Settings' tab on show: 'team' (My Team's box opens it) or 'game' (the tile opens it)
 const homePanel = k => (k === 'settings' && homeTab === 'team' ? $('ts-team') : $('hp-' + k));   // a step's panel on show
 function renderHome() {
-  syncAudioControls();
+  $('ver').textContent = T_('Version {0}', GAME_VERSION);  // small, at the foot of Team and Settings' Game tab (data.js)
+  if (typeof langHome === 'function') langHome();          // the Language button's name (src/ui-lang.js)
+  syncAudioControls();                                     // Sound and Commentary: the home's switches, Settings and Pause (src/ui-matchday.js)
   storeRender();                                           // the locks, Grown-Ups, the Super Fan's colours on My Team's box (src/ui-store.js)
   for (const seg of document.querySelectorAll('.seg[data-key]')) {
     const key = seg.dataset.key;
@@ -203,7 +207,7 @@ function renderHome() {
     const val = key === 'diff' ? kidsSegIndex() : BOOL[key] ? ((key === 'hints' ? settings.hints || settings.coach : settings[key]) ? 0 : 1) : settings[key];   // Difficulty is Kids | Easy | Normal | Hard (kids.js)
     [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String((key === 'cam' ? CAMERA_IDS[i] : i) === val)));
   }
-  if (typeof profileSettings === 'function') profileSettings();   // Age Group | Gender under Difficulty: the profile's answers (src/profile.js)
+  if (typeof profileSettings === 'function') profileSettings();   // Age Group under Difficulty: the profile's answer (src/profile.js)
   myHome();
   homeCabinet();
   champHome();
@@ -220,7 +224,7 @@ function renderHome() {
    in its name. Touched only when it changes. */
 function homeSetNote() {
   const b = $('b-set'), ready = typeof storeLive === 'function' && storeLive() && typeof kidsReady === 'function' && kidsReady(), fresh = typeof lockerNew === 'function' && lockerNew();
-  const label = 'Team and Settings' + (ready ? ', a suggestion waiting' : '') + (fresh ? ', a new medal' : '');
+  const label = T_('Team and Settings') + (ready ? ', ' + T_('a suggestion waiting') : '') + (fresh ? ', ' + T_('a new medal') : '');
   if (b.classList.contains('note') !== (ready || fresh)) b.classList.toggle('note', ready || fresh);
   homeSay(b, 'Label', label);
 }
@@ -235,7 +239,7 @@ function homeStepDraw() {
   $('ts-team').hidden = !(set && homeTab === 'team');
   $('ts-tabs').hidden = !set; $('hs-title').hidden = set;
   for (const [b, tab] of [[$('ts-tab-team'), 'team'], [$('ts-tab-game'), 'game']]) { const on = tab === homeTab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
-  if (st) { $('hs-title').textContent = st.title; $('hs-back').textContent = st.back; }
+  if (st) { $('hs-title').textContent = T_(st.title); $('hs-back').textContent = T_(st.back); }
   $('hs-back').hidden = k === 'drills' && !$('pr-grownups').hidden;
   const tools = $('app-tools'), at = $(k ? 'hs-head' : 'home-mark');   // Offline Ready, Install Game and Updating: beside the wordmark, or at a step's top right, so they show wherever the home is
   if (at && typeof at.appendChild === 'function' && tools.parentNode && tools.parentNode !== at) at.appendChild(tools);
@@ -335,8 +339,8 @@ $('b-mypick').addEventListener('click', () => { ac(); myClubOpen($('b-mypick'));
    Right from it goes back to the tile Left came from (homeNavLeft), else the tile level with it, so Left then Right is where it started;
    Up and Down from the box go nowhere. On a step, Down from Back (or from Team and Settings' tabs) lands on the step's first row
    (Competitions' tiers, which sit to its right), and Up from that row goes back up (Team and Settings: to the tab on show); Down from Game's Continue Championship, across its top, is Quick Match, and Up from either half is it; in Team and
-   Settings' Game tab Up and Down go a row at a time, to the button nearest across (Difficulty, Age Group | Gender, Sound | Commentary | Match Help, Half
-   Length | Camera), the last row's Down to nothing, and Left and Right stay in their row, nothing past either end; along the top bar, Left
+   Settings' Game tab Up and Down go a row at a time, to the button nearest across (Difficulty, Half Length | Union, Sound | Commentary | Match Help
+   with Grown-Ups a fourth on the app; Age Group and Camera are hidden there), the last row's Down to nothing, and Left and Right stay in their row, nothing past either end; along the top bar, Left
    and Right go Back, Team, Game. */
 let homeNavLeft = null;                                      // the last Left from a tile into My Team's column: { at:the button it landed on, box:the tile it left }
 function homeNavTo(from, dx, dy, cands) {
@@ -428,25 +432,26 @@ function homeUnder() {
   const ch = !!cup || !!(champ && champ.teams && champ.teams[champ.user]), cr = !!career;
   return ch && cr ? (settings.last === 'career' ? 'career' : 'champ') : ch ? 'champ' : cr ? 'career' : null;
 }
-const homeVs = (label, t) => [String(label || '').replace(/ of \d+$/, ''), t ? 'v ' + listName(t) : ''].filter(Boolean).join(' ');
+const homeStage = label => { const s = String(label || '').replace(/ of \d+$/, ''), round = /^Round (\d+)$/.exec(s); return round ? T_('Round {0}', round[1]) : typeof cupSay === 'function' ? cupSay(s) : T_(s); };   // a fixture's label, kept in English (Round 3 of 5, Test 2 of 3, Pool A, Semi-Final), as shown: cupSay, src/ui-cups.js
+const homeVs = (label, t) => [homeStage(label), t ? T_('v {0}', listName(t)) : ''].filter(Boolean).join(' ');
 /* A career's fixture, as the Career tile says it: Round 2 v Bath, Pool A v France, Transfer Window; once the year's matches are played, how
    it ended (careerResult: the title chase, Winners, Knocked Out, Series Won). */
 function homeCareerFix(cr) {
-  if (cr.phase === 'transfer') return 'Transfer Window';
+  if (cr.phase === 'transfer') return T_('Transfer Window');
   const f = typeof careerAhead === 'function' ? careerAhead(cr) : null;
   if (f) return homeVs(f.label, f.teams[f.home === f.user ? f.away : f.home]);
-  return typeof careerResult === 'function' && typeof careerOutcome === 'function' ? careerResult(cr, careerOutcome(cr)) : 'Year ' + cr.year;
+  return typeof careerResult === 'function' && typeof careerOutcome === 'function' ? careerResult(cr, careerOutcome(cr)) : T_('Year {0}', cr.year);
 }
 /* What is under way, in full: Championship · Round 3 v Wimbledon, World Cup · Semi-Final v France, Career · Round 2 v Bath; Quick Match for
    nothing. The tiles' notes say it without its first part (homeNoteSet). */
 function homeContinueLine(w) {
   if (w === 'champ' && cup && typeof cupFixture === 'function') {
     const fx = cupFixture(cup);
-    return cupTitle(cup) + ' · ' + (fx ? homeVs(fx.label, cup.teams[fx.opp]) : cupLabel(cup));   // a cup by its own name (cupTitle, src/cups.js: a county cup's is on the cup)
+    return cupTitle(cup) + ' · ' + (fx ? homeVs(fx.label, cup.teams[fx.opp]) : cupSay(cupLabel(cup)));   // a cup by its own name (cupTitle, src/cups.js: a county cup's is on the cup)
   }
-  if (w === 'champ') return 'Championship · ' + (champ.round >= 5 ? 'Final Table' : homeVs('Round ' + (champ.round + 1), champ.teams[userFixture(champ).opp]));
-  if (w === 'career') return 'Career · ' + homeCareerFix(career);
-  return 'Quick Match';
+  if (w === 'champ') return T_('Championship') + ' · ' + (champ.round >= 5 ? T_('Final Table') : homeVs('Round ' + (champ.round + 1), champ.teams[userFixture(champ).opp]));
+  if (w === 'career') return T_('Career') + ' · ' + homeCareerFix(career);
+  return T_('Quick Match');
 }
 /* A line in its parts, each kept whole (styles.css, .bx-sub .nw): Championship · | Round 3 | v Wimbledon. Kept for the tools; the tiles'
    notes are one line since 1.10 (homeFit). */
@@ -461,7 +466,7 @@ function homeLine(el, text) { el.textContent = text; el.innerHTML = homeChunks(t
 /* A tile's note, one line: Continue · and what is under way (fix), fitted by homeFit, which steps it down to 13px, then drops Continue ·,
    then the round, never the opponent; or a plain word (Quick Match), fix null. */
 function homeNoteSet(el, fix, plain) {
-  if (fix) { el.dataset.fix = fix; el.textContent = 'Continue · ' + fix; }
+  if (fix) { el.dataset.fix = fix; el.textContent = T_('Continue') + ' · ' + fix; }
   else { delete el.dataset.fix; el.textContent = plain || ''; }
   if (el.style) el.style.fontSize = '';
   el.hidden = !fix && !plain;
@@ -470,8 +475,8 @@ function homeNoteSet(el, fix, plain) {
    Continue Championship on top: champHome), read out with the tile's name. */
 function homeGame() {
   const ch = !!cup || !!(champ && champ.teams && champ.teams[champ.user]), n = $('game-note');
-  homeNoteSet(n, ch ? homeContinueLine('champ').split(' · ').slice(1).join(' · ') : null, 'Quick Match');
-  homeSay($('b-match'), 'Label', 'Play, ' + n.textContent);
+  homeNoteSet(n, ch ? homeContinueLine('champ').split(' · ').slice(1).join(' · ') : null, T_('Quick Match'));
+  homeSay($('b-match'), 'Label', T_('Play') + ', ' + n.textContent);
 }
 
 /* My Team: your club and your country, picked on the team screen (openTeams('my')) and kept as settings.myClub and myNat. A club is any side
@@ -491,7 +496,7 @@ function myClubFind(k) {
 }
 const myClubTeam = () => myClubFind(settings.myClub) || storeHomeTeam() || (settings.myClubLegacy ? DEFAULT_TEAM : null);
 const MY_PLAIN = { name:'', kit:'#888888', trim:'#f2efe6' };   // the kit with no club: plain, in the shirt's own fallback colours (jersey)
-function myNatTeam(cat) { const id = settings.myNat || 'ENG'; return cat ? natList(cat).find(n => n.id === id) || null : NATIONS.find(n => n.id === id); }   // in the category's twelve, or null (Canada on Men)
+function myNatTeam(cat) { const id = settings.myNat || 'ENG'; return cat ? natPlays(cat).find(n => n.id === id) || null : NATIONS.find(n => n.id === id); }   // in the category's twelve or beyond it (NAT_MORE: Tonga), or null (Canada on Men, Tonga on Women)
 function myPool() {                                       // the list My Team's club is on: a built-in list, My League, or (a team you made, which follows every list, or no club) null
   const t = myClubTeam();
   if (!t || t.custom) return null;
@@ -556,7 +561,7 @@ function linkAsk(t) {
   const pad = lastDev === 'pad', act = document.activeElement || null, ring = pad && focusEl ? focusEl : null;
   linkCard = { team:t, back:ring || act, ring:!!ring, inert:[] };
   const m = $('m-link'), body = document.body;
-  $('ln-q').textContent = 'Make ' + t.name + ' My Team?';
+  $('ln-q').textContent = T_('Make {0} My Team?', t.name);
   if (pad && act && act.blur) act.blur();
   if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; linkCard.inert.push(el); }   // Turn Your Phone Sideways stays live
   m.hidden = false;
@@ -604,7 +609,8 @@ const myIs = t => { if (!t) return false; if (isNation(t)) return !t.legend && t
    Counties 1, LOCAL) has its place only, and no record line. */
 const myLeagueLine = t => (t && t.league ? t.league + ' · ' + ordinal(t.place) + ' Last Season' : '');
 const myRecordLine = t => (t && t.league && t.w != null ? ['Won ' + t.w, ...(t.d ? ['Drew ' + t.d] : []), 'Lost ' + t.l, t.pf + ' Scored', t.pa + ' Conceded'].join(' · ') : '');
-const FORM_WORD = { W:'Won', D:'Drawn', L:'Lost' };
+const FORM_WORD = { W:K_('Won'), D:K_('Drawn'), L:K_('Lost') };
+const FORM_LETTER = { W:K_('W##won'), D:K_('D##drawn'), L:K_('L##lost') };   // the letter on the chip, as the tables' heads write it
 /* My Team's box: the club's shirt, name, stars and league line; the games you have played as it (formOf, src/persistence.js) and its last
    five results, the latest on the right of them; the country's shirt and name; Change | Add Your Team | Locker. */
 /* The club's latest first team result (src/results.js), in the last five's place: one line with the outcome a coloured word (Won 38-34
@@ -616,16 +622,28 @@ function myReal(c, e) {
   $('my-box').classList.toggle('real', !!e);
   box.hidden = $('my-sub').hidden = !e;
   if (!e) { box.innerHTML = ''; box.title = ''; return; }
-  const o = e.res, opp = realOpp(e), until = d ? ' until ' + realDay(e.until) : '', where = e.ha === 'h' ? 'Home' : e.ha === 'a' ? 'Away' : 'Neutral';
-  box.innerHTML = `<span aria-hidden="true" class="rr-shown"><b class="rr-line"><span class="rr-out ${o.toLowerCase()}">${REAL_WORD[o]}</span> ${esc(realScore(e))} <span class="rr-v">v</span> ${esc(opp)}</b>`
+  const o = e.res, opp = realOpp(e), until = f => T_('{0} until {1}', f, realDay(e.until)), where = e.ha === 'h' ? T_('Home##match') : e.ha === 'a' ? T_('Away##match') : T_('Neutral##match');
+  box.innerHTML = `<span aria-hidden="true" class="rr-shown"><b class="rr-line"><span class="rr-out ${o.toLowerCase()}">${T_(REAL_WORD[o])}</span> ${esc(realScore(e))} <span class="rr-v">${T_('v##versus')}</span> ${esc(opp)}</b>`
     + `<span class="rr-sub"><span class="rr-when">${esc(realDay(e.date))}</span>${d ? `<span class="gap form ${d > 0 ? 'up' : 'down'}">${esc(realForm(d))}</span>` : ''}</span></span>`
-    + `<span class="sr">${esc('Last Result: ' + realLine(e) + ', ' + where + ', ' + realDay(e.date) + (d ? '. ' + realFormSaid(d) + until : ''))}</span>`;
-  box.title = where + ' · ' + e.comp + (d ? ' · ' + realForm(d) + until : '');
+    + `<span class="sr">${esc(T_('Last Result: {0}', realLine(e)) + ', ' + where + ', ' + realDay(e.date) + (d ? '. ' + until(realFormSaid(d)) : ''))}</span>`;
+  box.title = where + ' · ' + e.comp + (d ? ' · ' + until(realForm(d)) : '');
 }
 /* My Country's last Test, in its title and read out only (there is no room for a line of its own): the women's table on Women. */
 function myNatReal(n) {
   const cat = settings.cat || 'men', e = realNews(n, cat), t = cat === 'men' || cat === 'women' ? natList(cat).find(x => x.id === n.id) : null, d = e && t ? realDelta(t) : 0;
-  return e ? { text:'Last Test: ' + realLine(e) + (d ? ', ' + realForm(d) : ''), said:'Last Test: ' + realLine(e) + (d ? ', ' + realFormSaid(d) : '') } : null;
+  return e ? { text:T_('Last Test: {0}', realLine(e)) + (d ? ', ' + realForm(d) : ''), said:T_('Last Test: {0}', realLine(e)) + (d ? ', ' + realFormSaid(d) : '') } : null;
+}
+/* Your latest game as My Team's club (formOf's sc and vs, src/persistence.js), in the band between the league and Played, Won, Drawn and
+   Lost: Last Game, then the outcome a coloured word, the score and the opponent (Won 24-17 v Guildfordians), on one line that steps down
+   and then ends short where the opponent is long (homeFit). Your own game only, never a real club's: the club's real result, where the web
+   shows one, has the band instead (myReal). No score saved (a new record, an old save): the box exactly as it was. */
+const LAST_WORD = { W:K_('Won'), D:K_('Drew'), L:K_('Lost') };   // as a result line says it (Drew 10-10), where the chips' words are Won, Drawn, Lost
+function myLast(f) {
+  const el = $('my-last'), on = !!(f && Array.isArray(f.sc) && f.vs);
+  el.hidden = !on;
+  if (!on) { el.innerHTML = ''; return; }
+  const o = formRes(f.sc[0], f.sc[1]), word = T_(LAST_WORD[o]), line = T_('{0} {1}-{2} v {3}##your last game: Won 24-17 v Guildfordians', word, f.sc[0], f.sc[1], f.vs);
+  el.innerHTML = `<span class="ml-k" aria-hidden="true">${esc(T_('Last Game'))}</span><b class="ml-line" aria-hidden="true"><span class="rr-out ${o.toLowerCase()}">${esc(word)}</span> ${f.sc[0]}-${f.sc[1]} <span class="rr-v">${esc(T_('v##versus'))}</span> ${esc(f.vs)}</b><span class="sr">${esc(T_('Last Game: {0}', line))}</span>`;
 }
 function myHome() {
   const c = myClubTeam(), n = myNatTeam(null), box = $('my-box'), none = !c;
@@ -635,53 +653,54 @@ function myHome() {
   if (none) {
     if (typeof box.removeAttribute === 'function' && typeof box.getAttribute === 'function' && box.getAttribute('role')) { box.removeAttribute('role'); box.removeAttribute('tabindex'); }   // not a button itself: Pick Your Club inside it is
     if (box.dataset) { delete box.dataset.saidRole; delete box.dataset.saidTab; }
-    homeSay(box, 'Label', 'My Team');
-    myReal(null, null);
-    $('ts-shirt').innerHTML = ''; $('ts-shirt').hidden = true; $('ts-name').textContent = 'My Team'; $('ts-league').textContent = '';
-    homeSay($('b-my'), 'Label', 'Change My Profile');
+    homeSay(box, 'Label', T_('My Team'));
+    myReal(null, null); myLast(null);
+    $('ts-shirt').innerHTML = ''; $('ts-shirt').hidden = true; $('ts-name').textContent = T_('My Team'); $('ts-league').textContent = '';
+    homeSay($('b-my'), 'Label', T_('Change My Profile'));
     homeFit();
     return;
   }
   const f = formOf(c), g = formOf(n), played = r => r.w + r.d + r.l;
-  const figs = r => ['Played ' + played(r), 'Won ' + r.w, 'Drawn ' + r.d, 'Lost ' + r.l].join(', ');
+  const figs = r => [T_('Played {0}', played(r)), T_('Won {0}', r.w), T_('Drawn {0}', r.d), T_('Lost {0}', r.l)].join(', ');
   $('my-shirt').innerHTML = jersey(c);
   if (typeof profileHomePic === 'function') profileHomePic(c);   // your player in My Team's kit in the shirt's place, once there is a look and the art is in (src/profile.js)
   $('my-name').textContent = listName(c);
   $('my-stars').innerHTML = ratedStars(c);
   const re = realNews(c, 'men');   // the club's result and this season's place from results.json while the result is fresh; last season's line otherwise
-  $('my-league').innerHTML = re && re.league ? `<span>${esc(re.league)}</span><span class="sep"> · </span><span>${esc(ordinal(re.pos))}${re.pts != null ? `<span class="pts">${esc(' · ' + re.pts + ' Pts')}</span>` : ''}</span>`
-    : c.league ? `<span>${esc(c.league)}</span><span class="sep"> · </span><span>${esc(ordinal(c.place) + ' Last Season')}</span>` : '';   // myLeagueLine, the league over its place
+  $('my-league').innerHTML = re && re.league ? `<span>${esc(re.league)}</span><span class="sep"> · </span><span>${esc(ordinal(re.pos))}${re.pts != null ? `<span class="pts">${esc(' · ' + T_('{0} Pts', re.pts))}</span>` : ''}</span>`
+    : c.league ? `<span>${esc(c.custom ? c.league : T_(c.league))}</span><span class="sep"> · </span><span>${esc(T_('{0} Last Season', ordinal(c.place)))}</span>` : '';   // myLeagueLine, the league over its place
   myReal(c, re);
-  $('my-rec').innerHTML = [['Played', played(f)], ['Won', f.w], ['Drawn', f.d], ['Lost', f.l]].map(([w, v]) => `<div><dt>${w}</dt><dd>${v}</dd></div>`).join('');
+  myLast(re ? null : f);
+  $('my-rec').innerHTML = [[T_('Played##matches'), played(f)], [T_('Won##matches'), f.w], [T_('Drawn##matches'), f.d], [T_('Lost##matches'), f.l]].map(([w, v]) => `<div><dt>${w}</dt><dd>${v}</dd></div>`).join('');
   const last = f.last.split('');
-  $('my-form').innerHTML = last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${x}</span><span class="sr">${FORM_WORD[x]}</span></li>`).join('') + '<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length);   // the letter seen, the word read out
-  $('my-form').setAttribute('aria-label', last.length ? 'Last ' + (last.length === 1 ? 'Result' : last.length + ' Results') : 'No Results Yet');
+  $('my-form').innerHTML = last.map(x => `<li class="fm ${x.toLowerCase()}"><span aria-hidden="true">${T_(FORM_LETTER[x])}</span><span class="sr">${T_(FORM_WORD[x])}</span></li>`).join('') + '<li class="fm none" aria-hidden="true"></li>'.repeat(FORM_LAST - last.length);   // the letter seen, the word read out
+  $('my-form').setAttribute('aria-label', last.length ? TN_(last.length, 'Last Result', 'Last {0} Results') : T_('No Results Yet'));
   const nat = $('my-nat'), nr = myNatReal(n);
-  nat.innerHTML = `${jersey(n, 'mini')}<b aria-hidden="true">${esc(listName(n))}</b><span class="sr">${esc('My Country: ' + listName(n) + (played(g) ? ', ' + figs(g) : '') + (nr ? '. ' + nr.said : ''))}</span>`;   // read out with its own record (a span takes no aria-label)
+  nat.innerHTML = `${jersey(n, 'mini')}<b aria-hidden="true">${esc(listName(n))}</b><span class="sr">${esc(T_('My Country: {0}', listName(n)) + (played(g) ? ', ' + figs(g) : '') + (nr ? '. ' + nr.said : ''))}</span>`;   // read out with its own record (a span takes no aria-label)
   nat.setAttribute('title', listName(n) + (played(g) ? ': ' + figs(g) : '') + (nr ? (played(g) ? '. ' : ': ') + nr.text : ''));
   homeSay(box, 'Role', 'button'); homeSay(box, 'Tab', '0');   // one button, to Team and Settings' Team tab (homeBoxGo)
-  homeSay(box, 'Label', 'My Team: ' + listName(c) + ', Change in Team and Settings');
+  homeSay(box, 'Label', T_('My Team: {0}, Change in Team and Settings', listName(c)));
   /* Team and Settings' Team tab: My Team's row, the shirt, the name and the league with its place (this season's while a result is fresh),
      and Change, which opens My Profile (src/profile.js), whose own Change is My Team's picker. */
   $('ts-shirt').innerHTML = jersey(c); $('ts-shirt').hidden = false; $('ts-name').textContent = listName(c);
-  $('ts-league').textContent = re && re.league ? re.league + ' · ' + ordinal(re.pos) : c.league ? c.league + ' · ' + ordinal(c.place) + ' Last Season' : '';
-  homeSay($('b-my'), 'Label', 'Change My Profile: ' + listName(c) + ', ' + listName(n));
+  $('ts-league').textContent = re && re.league ? re.league + ' · ' + ordinal(re.pos) : c.league ? (c.custom ? c.league : T_(c.league)) + ' · ' + T_('{0} Last Season', ordinal(c.place)) : '';
+  homeSay($('b-my'), 'Label', T_('Change My Profile: {0}, {1}', listName(c), listName(n)));
   homeFit();
 }
 /* The Trophy Cabinet's row on Team and Settings' Team tab: each kind won, its trophy in its metal and the count (2 Titles · 1 Crown), the
    Super Fan's rosette; shown once a season or a cup is finished, or a Super Fan trophy is held, as the Trophy Cabinet's button always was. */
-const CAB_STRIP = [['league', 'champions', 'Title', 'Titles', 'Title', 'Titles'], ['triple', 'tripleCrowns', 'Triple Crown', 'Triple Crowns', 'Crown', 'Crowns'],
-  ['euro', 'euro', 'European Cup', 'European Cups', 'Cup', 'Cups'], ['world', 'world', 'World Cup', 'World Cups', 'Cup', 'Cups'], ['tour', 'tour', 'Home Nations Tour', 'Home Nations Tours', 'Tour', 'Tours']];
+const CAB_STRIP = [['league', 'champions', n => TN_(n, '{0} Title', '{0} Titles'), n => TN_(n, 'Title##trophy', 'Titles##trophies')], ['triple', 'tripleCrowns', n => TN_(n, '{0} Triple Crown', '{0} Triple Crowns'), n => TN_(n, 'Crown##trophy', 'Crowns##trophies')],
+  ['euro', 'euro', n => TN_(n, '{0} European Cup', '{0} European Cups'), n => TN_(n, 'Cup##trophy', 'Cups##trophies')], ['world', 'world', n => TN_(n, '{0} World Cup', '{0} World Cups'), n => TN_(n, 'Cup##trophy', 'Cups##trophies')], ['tour', 'tour', n => TN_(n, '{0} Home Nations Tour', '{0} Home Nations Tours'), n => TN_(n, 'Tour##rugby tour', 'Tours##rugby tours')]];   // the count in full, read out, and the short word beside the number
 function homeCabinet() {
   const fans = typeof lockerFanClubs === 'function' ? lockerFanClubs() : [], b = $('b-cabinet');
   b.hidden = !champHistory.length && !fans.length;
   if (b.hidden) return;
   const t = savedHonours(), metal = k => (typeof trophyMetal === 'function' ? trophyMetal(k) : 'silver');
-  const won = CAB_STRIP.filter(([, key]) => (t[key] || 0) > 0).map(([k, key, one, many, sone, smany]) => ({ k, n:t[key], name:t[key] === 1 ? one : many, word:t[key] === 1 ? sone : smany }));
+  const won = CAB_STRIP.filter(([, key]) => (t[key] || 0) > 0).map(([k, key, name, word]) => ({ k, n:t[key], name:name(t[key]), word:word(t[key]) }));
   $('tc-list').innerHTML = won.map(x => `<span class="tc-it"><span class="cup-trophy" data-kind="${x.k}" data-metal="${metal(x.k)}" aria-hidden="true"></span>${x.n}<span class="tc-w">&nbsp;${x.word}</span></span>`).join('')
     + fans.map(() => `<span class="tc-it"><span class="cup-trophy" data-kind="fan" data-metal="${metal('fan')}" aria-hidden="true"></span></span>`).join('');
-  const said = [...won.map(x => x.n + ' ' + x.name), ...fans.map(f => 'Super Fan Trophy, ' + f.club.name)];
-  b.setAttribute('aria-label', 'Trophy Cabinet' + (said.length ? ': ' + said.join(', ') : ''));
+  const said = [...won.map(x => x.name), ...fans.map(f => T_('Super Fan Trophy') + ', ' + f.club.name)];
+  b.setAttribute('aria-label', T_('Trophy Cabinet') + (said.length ? ': ' + said.join(', ') : ''));
   homeFit();
 }
 /* My Team's box steps down a level at a time (styles.css, .my-box[data-fit]) until it holds everything it shows: while its lines are too
@@ -709,6 +728,14 @@ function homeFit() {
   for (let lvl = 1; lvl <= 6 && over(lvl - 1); lvl++) box.dataset.fit = String(lvl);
   let px = parseFloat(getComputedStyle(name).fontSize) || 30;
   while (name.scrollWidth > name.clientWidth + 0.5 && px > 16) { px -= 1; name.style.fontSize = px + 'px'; }
+  /* your last game: a long opponent steps the line down to 16px; then Last Game gives way (.short) and the line steps on to 13px (the floor)
+     before the opponent's end goes */
+  const ml = box.querySelector('.ml-line'), last = $('my-last');
+  if (ml && ml.style && last.classList) {
+    const step = floor => { for (let n = parseFloat(getComputedStyle(ml).fontSize) || 20; cut(ml) && n > floor; ) { n -= 1; ml.style.fontSize = n + 'px'; } };
+    last.classList.remove('short'); ml.style.fontSize = ''; step(16);
+    if (cut(ml)) { last.classList.add('short'); ml.style.fontSize = ''; step(13); }
+  }
   const rr = box.querySelector('.rr-line');   // real results: a long opponent (v United Services, Portsmouth) steps the result line down, to 13px (the floor) at the least, before its end goes
   if (rr && rr.style) { rr.style.fontSize = ''; for (let n = parseFloat(getComputedStyle(rr).fontSize) || 20; cut(rr) && n > 13; ) { n -= 1; rr.style.fontSize = n + 'px'; } }
 }
@@ -718,25 +745,25 @@ function homeFit() {
 function homeNotesFit() {
   for (const note of [$('game-note'), $('career-note')]) {
     if (!note || note.hidden || !note.style || !note.dataset || !note.dataset.fix || !note.getBoundingClientRect || note.getBoundingClientRect().width === 0) continue;
-    const fix = note.dataset.fix, wide = () => note.scrollWidth > note.clientWidth + 0.5, vs = fix.match(/(?:^| )(v .+)$/);
-    note.style.fontSize = ''; note.classList.remove('two'); note.textContent = 'Continue · ' + fix;
+    const fix = note.dataset.fix, wide = () => note.scrollWidth > note.clientWidth + 0.5, vs = fix.match(new RegExp('(?:^| )(' + T_('v {0}', '\n').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\n', '.+') + ')$'));
+    note.style.fontSize = ''; note.classList.remove('two'); note.textContent = T_('Continue') + ' · ' + fix;
     for (let n = parseFloat(getComputedStyle(note).fontSize) || 14; wide() && n > 13; ) { n -= 1; note.style.fontSize = n + 'px'; }
     if (wide()) note.textContent = fix;
     if (wide() && vs) note.textContent = vs[1];
     if (wide()) note.classList.add('two');
   }
 }
-$('b-my').addEventListener('click', () => { ac(); profileOpen(); });   // My Profile (src/profile.js): the age group, gender and look, and My Team's picker, its old job, one press on
+$('b-my').addEventListener('click', () => { ac(); profileOpen(); });   // My Profile (src/profile.js): the age group and look, and My Team's picker, its old job, one press on
 
 /* Competitions (Match's second step): Continue first while a championship or a cup is saved (its hub then has New Championship or Start
    Fresh); otherwise International | National | Local, the team screen's tier names, and that tier's competitions: the nation's championship
    (its six), the World Cup and the Home Nations Tour; each national league, a trophy on the four that lead to the European Cup; Surrey,
    Counties and My League. Each goes to the team screen with only that competition's sides. All of it is the Full Game's (src/store.js). */
 let homeTier = null;                                       // the tier on show, while the game runs: first the one My Team's club is on
-const champComps = tier => (tier === 0 ? [['int', 'Championship'], ['world', 'World Cup'], ['tour', 'Home Nations Tour']]
+const champComps = tier => (tier === 0 ? [['int', K_('Championship')], ['world', K_('World Cup')], ['tour', K_('Home Nations Tour')]]
   : tier === 1 ? TEAM_LISTS.filter(l => l.tier === 1).map(l => [l.key, l.name])
-  : LOCAL.on ? [...(myCounty() ? [[myCounty(), TEAM_LISTS.find(l => l.key === myCounty()).name], ['county', 'Other County']] : [['county', 'Pick Your County']]), ...(importLeague ? [[IMPORT_POOL, 'My League']] : [])]   // no club (1.10): Pick Your County, the Filter on the County column
-  : [...TEAM_LISTS.filter(l => l.tier === 2).map(l => [l.key, l.name]), ...(importLeague ? [[IMPORT_POOL, 'My League']] : [])]);
+  : LOCAL.on ? [...(myCounty() ? [[myCounty(), TEAM_LISTS.find(l => l.key === myCounty()).name], ['county', K_('Other County')]] : [['county', K_('Pick Your County')]]), ...(importLeague ? [[IMPORT_POOL, K_('My League')]] : [])]   // no club (1.10): Pick Your County, the Filter on the County column
+  : [...TEAM_LISTS.filter(l => l.tier === 2).map(l => [l.key, l.name]), ...(importLeague ? [[IMPORT_POOL, K_('My League')]] : [])]);
 /* LOCAL (the owner, 14 Nov 2026, Build): Local's competitions are your county, Other County and My League. Your county is the one My Team's
    club is shown under (Aldershot: Hampshire); Surrey for a club with none (a nation's, a professional side, one you made or imported).
    Other County is the team screen on every county, the Filter open on County | Teams: a club picked plays its own county's championship.
@@ -757,18 +784,18 @@ function champHome() {
   const saved = !!cup || !!live || !!done;
   $('hc-go').hidden = !saved; $('hc-new').hidden = saved;
   if (cup && typeof cupHomeNote === 'function') {           // a cup under way, or finished and not yet put away (src/ui-cups.js)
-    $('b-champ').textContent = cupFixture(cup) ? 'Continue Championship' : 'Final Result';
+    $('b-champ').textContent = cupFixture(cup) ? T_('Continue Championship') : T_('Final Result');
     cupHomeNote(note, cup);
   } else if (live) {
-    $('b-champ').textContent = 'Continue Championship';
-    homeNote(note, champNote(champ), champ.teams[champ.user].name);
+    $('b-champ').textContent = T_('Continue Championship');
+    homeNote(note, champNote(champ), sideName(champ.teams[champ.user]));
   } else if (done) {
-    $('b-champ').textContent = 'Final Table';
-    homeNote(note, champNote(champ), champ.teams[champ.user].name);
-  } else { $('b-champ').textContent = 'Continue Championship'; note.hidden = true; }
+    $('b-champ').textContent = T_('Final Table');
+    homeNote(note, champNote(champ), sideName(champ.teams[champ.user]));
+  } else { $('b-champ').textContent = T_('Continue Championship'); note.hidden = true; }
   storeMark($('b-champ'), 'champ');
   $('b-gcont').hidden = !saved; $('b-gcont').textContent = $('b-champ').textContent; storeMark($('b-gcont'), 'champ'); $('hp-match').classList.toggle('go', saved);   // Play's step: the same Continue on top
-  $('hc-fresh').textContent = 'New Championship'; freshArmed = false;
+  $('hc-fresh').textContent = T_('New Championship'); freshArmed = false;
   if (homeTier == null) homeTier = poolTier(myPool() || 'sur');
   for (const b of $('hc-tier').querySelectorAll('[data-tier]')) b.setAttribute('aria-pressed', String(+b.dataset.tier === homeTier));
   const comps = champComps(homeTier), key = comps.map(c => c.join(':')).join() + (storeLive() && !storeHas('champ') ? ':locked' : '');
@@ -776,7 +803,7 @@ function champHome() {
   if (box.dataset.key !== key) {                            // drawn again only when the tier or a lock changes, so a controller's ring stays put; a long name (the United Rugby Championship) is .long: its lock goes in the corner (styles.css)
     box.dataset.key = key;
     box.className = 'hc-comps n' + comps.length;
-    box.innerHTML = comps.map(([k, n]) => `<button class="btn hc-comp${n.length > 20 ? ' long' : ''}" id="hc-${k}" data-comp="${k}">${typeof cupEuroLeague === 'function' && cupEuroLeague(k) ? `<span class="cup-trophy" data-kind="euro" data-metal="${trophyMetal('euro')}" role="img" aria-label="European Cup"></span>` : ''}<span>${esc(n)}</span></button>`).join('');
+    box.innerHTML = comps.map(([k, n]) => `<button class="btn hc-comp${n.length > 20 ? ' long' : ''}" id="hc-${k}" data-comp="${k}">${typeof cupEuroLeague === 'function' && cupEuroLeague(k) ? `<span class="cup-trophy" data-kind="euro" data-metal="${trophyMetal('euro')}" role="img" aria-label="${T_('European Cup')}"></span>` : ''}<span>${esc(T_(n))}</span></button>`).join('');
     for (const b of box.querySelectorAll('[data-comp]')) { b.addEventListener('click', e => champPick(b.dataset.comp, e)); storeMark(b, 'champ'); }
   }
 }
@@ -802,7 +829,7 @@ let freshArmed = false;
 $('hc-fresh').addEventListener('click', () => {
   ac();
   const open = cup ? !!cupFixture(cup) : !!(champ && champ.round < 5);
-  if (open && !freshArmed) { freshArmed = true; confirmArm(); $('hc-fresh').textContent = (isDesk() ? 'Press Again to ' : 'Tap Again to ') + 'Start New'; return; }
+  if (open && !freshArmed) { freshArmed = true; confirmArm(); $('hc-fresh').textContent = isDesk() ? T_('Press Again to Start New') : T_('Tap Again to Start New'); return; }
   if (open && confirmSoon()) return;
   if (cup) { cupRetain(cup); cup = null; } else if (champ) { archiveChampionship(champ); champ = null; }
   save(); homeOpen('champ');                                  // the tiers and competitions, the focus on the first
@@ -822,18 +849,18 @@ $('h-back').addEventListener('click', () => goHome($('b-help')));
    hold them all. Player 1 picks his team first, then Player 2. */
 let twoSel = { teams:[DEFAULT_TEAM, null], levels:[1, 1], picking:0 }, series = { w:[0, 0], d:0 };
 const KEY_LEGEND = {
-  left:[['Run', ['KeyW', 'KeyA', 'KeyS', 'KeyD']], ['Pass', ['KeyF']], ['Kick', ['KeyG']], ['Sprint', ['KeyH']]],
-  right:[['Run', ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']], ['Pass', ['Slash']], ['Kick', ['Period']], ['Sprint', ['Comma']]],
-  solo:[['Run', ['KeyW', 'KeyA', 'KeyS', 'KeyD']], ['Pass', ['KeyJ']], ['Kick', ['KeyK']], ['Sprint', ['KeyL']]],
+  left:[[K_('Run'), ['KeyW', 'KeyA', 'KeyS', 'KeyD']], [K_('Pass'), ['KeyF']], [K_('Kick'), ['KeyG']], [K_('Sprint'), ['KeyH']]],
+  right:[[K_('Run'), ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']], [K_('Pass'), ['Slash']], [K_('Kick'), ['Period']], [K_('Sprint'), ['Comma']]],
+  solo:[[K_('Run'), ['KeyW', 'KeyA', 'KeyS', 'KeyD']], [K_('Pass'), ['KeyJ']], [K_('Kick'), ['KeyK']], [K_('Sprint'), ['KeyL']]],
 };
 const ARROW_KEY = { ArrowUp:'u', ArrowLeft:'l', ArrowDown:'d', ArrowRight:'r' };
-function seatDev(s) { return seatScheme(s) ? 'Keyboard' : 'Controller'; }
+function seatDev(s) { return seatScheme(s) ? T_('Keyboard') : T_('Controller'); }
 function legendHtml(s) {                                   // the seat's legend: four cells, Run Pass Kick Sprint, keycaps by the scheme (arrows as CSS triangles, never a glyph) or the pad's glyphs by position
-  const cell = (caps, label, four) => `<span class="lg"><span class="caps${four ? ' four' : ''}">${caps}</span><span class="lbl">${label}</span></span>`;
+  const cell = (caps, label, four) => `<span class="lg"><span class="caps${four ? ' four' : ''}">${caps}</span><span class="lbl">${T_(label)}</span></span>`;
   const sch = seatScheme(s);
-  if (!sch) return cell('<i class="pad stick" data-pad="stick"></i>', 'Run') + cell('<i class="pad dia" data-pad="big"><b></b><b></b><b class="on"></b><b></b></i>', 'Pass')
-    + cell('<i class="pad dia" data-pad="small"><b></b><b class="on"></b><b></b><b></b></i>', 'Kick') + cell('<i class="pad sh" data-pad="sh"></i>', 'Sprint');
-  const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}" data-code="${code}"></kbd>` : `<kbd class="kc" data-code="${code}">${KEYCAP[code]}</kbd>`);
+  if (!sch) return cell('<i class="pad stick" data-pad="stick"></i>', K_('Run')) + cell('<i class="pad dia" data-pad="big"><b></b><b></b><b class="on"></b><b></b></i>', K_('Pass'))
+    + cell('<i class="pad dia" data-pad="small"><b></b><b class="on"></b><b></b><b></b></i>', K_('Kick')) + cell('<i class="pad sh" data-pad="sh"></i>', K_('Sprint'));
+  const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}" data-code="${code}"></kbd>` : `<kbd class="kc" data-code="${code}">${keyCap(code)}</kbd>`);
   return KEY_LEGEND[sch].map(([label, codes]) => cell(codes.map(kc).join(''), label, codes.length > 1)).join('');
 }
 function openJoin() {
@@ -886,8 +913,8 @@ function jersey(t, cls) {
    listed (the team screen's sides, My Team, the career's transfer offers and call-up). Named ratedStars, not teamStars: that is the star
    traits' (src/traits.js). The badge says the number; the stars carry their words for a screen reader. */
 const ratedStars = (t, quiet) => starsHtml(starsOf(t), quiet);
-const jerseyRated = (t, cls) => jersey(t, cls).replace(/<\/span>$/, `<span class="ovr" aria-label="Overall ${overallOf(t)}">${overallOf(t)}</span></span>`);   // the shirt with its overall's badge
-function pips(v) { let s = ''; for (let i = 1; i <= 5; i++) s += `<i class="${i <= v ? 'on' : ''}"></i>`; return `<span class="pips" aria-label="${v} of 5">${s}</span>`; }
+const jerseyRated = (t, cls) => jersey(t, cls).replace(/<\/span>$/, `<span class="ovr" aria-label="${T_('Overall {0}', overallOf(t))}">${overallOf(t)}</span></span>`);   // the shirt with its overall's badge
+function pips(v) { let s = ''; for (let i = 1; i <= 5; i++) s += `<i class="${i <= v ? 'on' : ''}"></i>`; return `<span class="pips" aria-label="${T_('{0} of 5', v)}">${s}</span>`; }
 
 /* ---------- The team screen: Your Team v Opponent (the owner, 2026-11-11) ----------
    "Rebuild the team select screen ... as a side-by-side picker in the style of EA FC's kick-off screen": Your Team on the left, the
@@ -925,10 +952,10 @@ const PICK = { ms:200, swipe:36, ratio:1.4, hold:500 };      // one quick move (
    - a search match's path (Northern Hemisphere · France · Top 14): the full name at every size, one line with room to spare.
    A screen reader hears the full name everywhere: the Filter's rows are labelled with it, and on a card the end (.hx) and an area left off
    are drawn at no size rather than removed. Its text, everywhere (pickWhere, flPath, a row's name), is the full name. */
-const PICK_HEMI = { north:'Northern Hemisphere', south:'Southern Hemisphere', mine:'My Clubs', fav:'Favourites', recent:'Recent' };
-const PICK_HEMI_SHORT = { north:'Northern Hemi', south:'Southern Hemi' };
-const pickHemiHtml = h => { const n = PICK_HEMI[h] || '', s = PICK_HEMI_SHORT[h]; return s && n.startsWith(s) && n.length > s.length ? `${esc(s)}<span class="hx">${esc(n.slice(s.length))}</span>` : esc(n); };
-const PICK_MAKE = { act:'create', name:'Create Team' }, PICK_ADD = { act:'import', name:'Add Your Team' };   // My Clubs' two ways in, an entry each, gated as ever (storeGate)
+const PICK_HEMI = { north:K_('Northern Hemisphere'), south:K_('Southern Hemisphere'), mine:K_('My Clubs'), fav:K_('Favourites'), recent:K_('Recent') };
+const PICK_HEMI_SHORT = { north:K_('Northern Hemi'), south:K_('Southern Hemi') };
+const pickHemiHtml = h => { const n = T_(PICK_HEMI[h] || ''), s = T_(PICK_HEMI_SHORT[h]); return s && n.startsWith(s) && n.length > s.length ? `${esc(s)}<span class="hx">${esc(n.slice(s.length))}</span>` : esc(n); };
+const PICK_MAKE = { act:'create', name:K_('Create Team') }, PICK_ADD = { act:'import', name:K_('Add Your Team') };   // My Clubs' two ways in, an entry each, gated as ever (storeGate)
 const pickKey = t => (!t ? '' : t.act ? '+' + t.act : keyOf(t));
 /* A side Quick Match does not play on this tier (storeTeamFree, src/store.js): shown with the lock, and its Pick opens the Unlock card (All Teams). */
 const pickPaid = t => pickMode === 'quick' && typeof storeTeamFree === 'function' && !storeTeamFree(t, pickCat());
@@ -939,7 +966,7 @@ const pickHome = (list, t) => (list === 'cel' ? URC_HOME[t.id] : LIST_HOME[list]
 /* The countries with something to show, in the category's own table order, then any with clubs only (Japan, for the women). One with
    neither (Argentina for the women, Canada and the USA for the men) has no group and is not shown. */
 function pickCountries(cat, every) {
-  const ranked = natList(cat).map(t => t.id), more = [];
+  const ranked = natPlays(cat).map(t => t.id), more = [];   // the twelve, then the sides beyond it (NAT_MORE: Tonga and Samoa, men's only)
   for (const l of TEAM_LISTS) if (l.tier) for (const t of l.teams) { const h = pickHome(l.key, t); if (h && !ranked.includes(h) && !more.includes(h)) more.push(h); }
   if (every) for (const n of NATIONS) if (!ranked.includes(n.id) && !more.includes(n.id)) more.push(n.id);   // My Team with no switch: every country (pickLadder's every)
   return [...ranked, ...more];
@@ -960,7 +987,7 @@ function pickClubGroups(home) {
     const local = LIST_LOCAL.includes(l.key), leagues = [...new Set(teams.map(t => t.league || ''))], split = !local && leagues.length > 1 && !leagues.includes('');
     for (const lg of split ? leagues : ['']) {
       const ts = split ? teams.filter(t => t.league === lg) : teams;
-      const name = local ? l.name : ts.every(t => t.league && t.league === ts[0].league) ? LEAGUE_SHORT[ts[0].league] || ts[0].league : LIST_GROUP[l.key] || 'Clubs';
+      const name = local ? l.name : ts.every(t => t.league && t.league === ts[0].league) ? LEAGUE_SHORT[ts[0].league] || ts[0].league : LIST_GROUP[l.key] || K_('Clubs');
       out.push({ key:[l.key, ...(l.key === 'cel' ? [home.toLowerCase()] : []), ...(split ? [pickSlug(name)] : [])].join('.'), list:l.key, home, local, name, ...(l.county ? { county:l.county, wraps:!!l.wraps } : {}), teams:ts });
     }
   }
@@ -971,7 +998,7 @@ const pickLegends = (home, cat) => (typeof lockerLegends === 'function' ? locker
    removed, Canada on Men, a Legend not unlocked. */
 function pickFind(k, cat) {
   if (typeof k !== 'string' || !k) return null;
-  return custom.find(t => t.key === k) || (importLeague && importLeague.teams.find(t => keyOf(t) === k)) || natList(cat).find(t => t.id === k)
+  return custom.find(t => t.key === k) || (importLeague && importLeague.teams.find(t => keyOf(t) === k)) || natPlays(cat).find(t => t.id === k)
     || (typeof lockerLegends === 'function' && lockerLegends(cat).find(t => t.id === k)) || TEAM_LISTS.filter(l => l.tier > 0).map(l => l.teams.find(t => t.id === k)).find(Boolean) || null;
 }
 /* The ladder, top to bottom. o: nations (each country's National group, its nation then, with legends, its Legends), every (every one of
@@ -983,28 +1010,28 @@ function pickLadder(cat, o) {
   const out = [], fits = o.fits || (() => true);
   for (const hemi of ['north', 'south']) for (const home of pickCountries(cat, o.nations && o.every)) {
     if (NATION_HEMI[home] !== hemi) continue;
-    const nat = o.nations && (natList(cat).find(t => t.id === home) || (o.every ? catSide(NATIONS.find(t => t.id === home), cat) : null));
-    if (nat) out.push({ key:'nat.' + home.toLowerCase(), list:'int', hemi, home, name:'National', teams:[nat, ...(o.legends ? pickLegends(home, cat) : [])] });
+    const nat = o.nations && (natPlays(cat).find(t => t.id === home) || (o.every ? catSide(NATIONS.find(t => t.id === home), cat) : null));
+    if (nat) out.push({ key:'nat.' + home.toLowerCase(), list:'int', hemi, home, name:K_('National'), teams:[nat, ...(o.legends ? pickLegends(home, cat) : [])] });
     if (o.clubs) for (const g of pickClubGroups(home)) out.push({ ...g, hemi });
   }
   if (o.mine) {
     const all = o.mine === 'all';
-    out.push({ key:'mine.made', list:null, hemi:'mine', name:'Made Teams', teams:[...custom, ...(all && custom.length < MAX_CUSTOM ? [PICK_MAKE] : [])] });
+    out.push({ key:'mine.made', list:null, hemi:'mine', name:K_('Made Teams'), teams:[...custom, ...(all && custom.length < MAX_CUSTOM ? [PICK_MAKE] : [])] });
     out.push({ key:'mine.league', list:IMPORT_POOL, hemi:'mine', name:'My League', teams:[...(importLeague ? importLeague.teams : []), ...(all && importShown() ? [PICK_ADD] : [])] });
   }
   const saved = keys => keys.map(k => pickFind(k, cat)).filter(t => t && fits(t));
-  if (o.fav) out.push({ key:'fav', list:null, hemi:'fav', name:'Favourites', teams:saved(settings.fav) });
-  if (o.recent != null) out.push({ key:'recent', list:null, hemi:'recent', name:'Recent', teams:saved(settings.recent[o.recent] || []) });
+  if (o.fav) out.push({ key:'fav', list:null, hemi:'fav', name:K_('Favourites'), teams:saved(settings.fav) });
+  if (o.recent != null) out.push({ key:'recent', list:null, hemi:'recent', name:K_('Recent'), teams:saved(settings.recent[o.recent] || []) });
   return out.map(g => (g.hemi === 'fav' || g.hemi === 'recent' ? g : { ...g, teams:g.teams.filter(t => t.act || fits(t)) })).filter(g => g.teams.length);
 }
 /* Where a team lives: its group and country for the card's league line (Clubs · Japan, National · England), whichever group shows it. */
 function pickHomeLine(t, cat) {
-  if (t.league) return t.league;
-  if (t.custom) return 'Made Teams';
-  if (importLeague && importLeague.teams.includes(t)) return 'My League';
+  if (t.league) return t.custom ? t.league : T_(t.league);
+  if (t.custom) return T_('Made Teams');
+  if (importLeague && importLeague.teams.includes(t)) return T_('My League');
   const home = isNation(t) || t.legend ? (t.legend ? NATIONS.find(n => n.name === t.nation) || {} : t).id : null;
-  if (home) return 'National · ' + natName(home);
-  for (const l of TEAM_LISTS) if (l.tier && l.teams.includes(t)) { const h = pickHome(l.key, t), g = pickClubGroups(h).find(x => x.teams.includes(t)); return g ? g.name + ' · ' + natName(h) : ''; }
+  if (home) return T_('National') + ' · ' + T_(natName(home));
+  for (const l of TEAM_LISTS) if (l.tier && l.teams.includes(t)) { const h = pickHome(l.key, t), g = pickClubGroups(h).find(x => x.teams.includes(t)); return g ? T_(g.name) + ' · ' + T_(natName(h)) : ''; }
   return '';
 }
 
@@ -1017,14 +1044,14 @@ let pickView = [null, null];                               // each side as drawn
 const FL = { open:false, s:0, path:[], q:'', from:null, cols:[], hits:[], refit:false, vv:null, only:null, top:false, embed:false };   // the Filter (below): open or not, its side, the path its columns show, the text, what opened it ('find' or 'sheet'), the window resized under it, the one seat it answers (2 Players)
 const pickOne = () => pickMode !== 'quick' && pickMode !== 'two';   // Championship, Career, My Team and the cups: one side, centred
 const pickCat = () => (pickMode === 'career' && careerDraft ? careerDraft.cat : pickMode === 'setup' && typeof profileSetupCat === 'function' ? profileSetupCat() : settings.cat);   // the setup's Club: the category its answers give (src/profile.js)
-/* Men | Women | Minis is the profile's once it decides the category (profileDecides: a Mini, or a Junior or an Adult with a gender; changed in
-   Settings or My Profile): Quick Match, Championship and My Team play it, with no switch on the screen. 2 Players keeps the switch (two people
+/* Men | Women | Minis is the profile's once it decides the category (profileDecides: a Mini, or a Junior or an Adult who has made a player;
+   changed on My Profile): Quick Match, Championship and My Team play it, with no switch on the screen. 2 Players keeps the switch (two people
    share the device, and the profile is one of them's); Career and the setup have their own category, as ever. null: the switch as it was. */
 const pickCatFixed = () => (pickMode === 'two' || pickMode === 'career' || pickMode === 'setup' || typeof profileDecides !== 'function' ? null : profileDecides());
 /* Championship's World Cup or Home Nations Tour, chosen on the home: its title, its list, its side and its primary (src/ui-cups.js);
    null for a league or the nation's championship, and for every other mode. */
 const teamsView = () => (pickMode === 'champ' && typeof cupTeamsView === 'function' ? cupTeamsView() : null);
-const champListName = pool => (pool === 'int' ? 'International' : pool === IMPORT_POOL ? 'My League' : (listOf(pool) || TEAM_LISTS[0]).name);
+const champListName = pool => (pool === 'int' ? K_('International') : pool === IMPORT_POOL ? K_('My League') : (listOf(pool) || TEAM_LISTS[0]).name);
 /* Each side's ladder in this mode. Quick Match and 2 Players: everything; Player 1's side has My Team's club first in its group (offered,
    never picked), and Pick Opponent never has Your Team's side and has its league's rivals first. Championship: the competition's sides
    (the Legends after the twelve on International, the Super Fan's club first: storeFirst), then Made Teams; a cup, its fixed list. My Team:
@@ -1033,17 +1060,17 @@ function pickLadderOf(s, left) {
   const cat = pickCat();
   if (pickMode === 'champ') {
     const view = teamsView();
-    if (view) return [{ key:'cup.' + view.comp, list:null, hemi:null, name:view.name, ctx:view.yours ? 'Your Side · ' + listName(view.yours) : 'International', fixed:true, teams:view.list.slice() }];   // a tour: the Home Nations against the host picked here
-    if (champCounty) return pickClubGroups('ENG').filter(g => g.local).map(g => ({ ...g, hemi:null, ctx:'Local', teams:storeFirst(g.teams) }));   // Other County: every county, Up and Down or the Filter's County column to choose
+    if (view) return [{ key:'cup.' + view.comp, list:null, hemi:null, name:view.name, ctx:view.yours ? T_('Your Side') + ' · ' + listName(view.yours) : T_('International'), fixed:true, teams:view.list.slice() }];   // a tour: the Home Nations against the host picked here
+    if (champCounty) return pickClubGroups('ENG').filter(g => g.local).map(g => ({ ...g, hemi:null, ctx:T_('Local'), teams:storeFirst(g.teams) }));   // Other County: every county, Up and Down or the Filter's County column to choose
     const pool = teamPool();
     let teams = poolTeams(pool).slice();
-    if (pool === 'int' && typeof lockerLegends === 'function') teams.splice(natList(cat).length, 0, ...lockerLegends(cat));
+    if (pool === 'int') teams.splice(natList(cat).length, 0, ...natMore(cat), ...(typeof lockerLegends === 'function' ? lockerLegends(cat) : []));   // after the twelve: the sides beyond it (NAT_MORE), then the Legends
     const own = listOf(pool), county = own && own.county ? { county:own.county, wraps:!!own.wraps } : {};   // a county's (LOCAL): in its pyramid's order, and its group button may take two lines
     if (own && own.county) teams = pickLocalOrder(teams);
     const made = [...custom, ...(custom.length < MAX_CUSTOM ? [PICK_MAKE] : []), ...(importShown() ? [PICK_ADD] : [])];
-    return [{ key:'comp', list:pool, hemi:null, name:champListName(pool), ctx:TEAM_TIERS[poolTier(pool)], ...county, teams:storeFirst(teams) }, ...(made.length ? [{ key:'mine.made', list:null, hemi:'mine', name:'Made Teams', teams:made }] : [])];
+    return [{ key:'comp', list:pool, hemi:null, name:champListName(pool), ctx:T_(TEAM_TIERS[poolTier(pool)]), ...county, teams:storeFirst(teams) }, ...(made.length ? [{ key:'mine.made', list:null, hemi:'mine', name:K_('Made Teams'), teams:made }] : [])];
   }
-  if (pickMode === 'career') return pickLadder(cat, { clubs:true, mine:'teams', fav:true, fits:t => !isNation(t) && !t.legend }).map(g => ({ ...g, teams:storeFirst(g.teams) }));
+  if (pickMode === 'career') return pickLadder(cat, { clubs:true, mine:'teams', fav:true, fits:t => !isNation(t) && !t.legend && careerHomeFits(t) }).map(g => ({ ...g, teams:storeFirst(g.teams) }));
   if (pickMode === 'my') return pickLadder(cat, { nations:true, every:!!pickCatFixed(), clubs:true, mine:'all', fav:true, fits:t => !t.legend });   // with no switch, every country: My Team's is where you are from, whatever the category plays
   if (pickMode === 'setup') return pickLadder(cat, { clubs:true, mine:'all', fav:true, fits:t => !isNation(t) && !t.legend });   // the first launch's Club (src/profile.js): My Team's ladder, clubs only; the country comes with the club
   const all = pickLadder(cat, { nations:true, legends:true, clubs:true, mine:'all', fav:true, recent:s });
@@ -1186,17 +1213,17 @@ function pickAct(s, act) { pick.opener = s; pick.on = s; pick.made = null; if (a
    it there is no Men | Women | Minis on the screen to say so. */
 function pickPrimary() {
   const view = teamsView(), cat = pickCat(), v = pickView[pick.on], t = v && v.team;
-  if (t && t.act) return t.name;
+  if (t && t.act) return T_(t.name);
   if (pickOne()) {
     if (!t) return '';
-    if (view) return view.comp === 'tour' ? 'Tour ' + t.name : 'Play as ' + (catTeam(t, cat) || t).name;
-    if (pickMode === 'champ') return 'Play as ' + (catTeam(t, cat) || t).name;
-    if (pickMode === 'my' && myIs(t)) return 'Done';
-    return 'Pick ' + listName(t);
+    if (view) return view.comp === 'tour' ? T_('Tour {0}##button', sideName(t)) : T_('Play as {0}', sideName(catTeam(t, cat) || t));
+    if (pickMode === 'champ') return T_('Play as {0}', sideName(catTeam(t, cat) || t));
+    if (pickMode === 'my' && myIs(t)) return T_('Done');
+    return T_('Pick {0}', listName(t));
   }
-  if (pickReady()) return 'Kick Off';
+  if (pickReady()) return T_('Kick Off');
   const s = pickTarget(), p = pickView[s].team;
-  return 'Pick ' + (catTeam(p, cat) || p).name;            // the side as it will play: Pick Farnham Women on Women
+  return T_('Pick {0}', sideName(catTeam(p, cat) || p));            // the side as it will play: Pick Farnham Women on Women
 }
 const pickTarget = () => (!pick.sides[pick.on].set ? pick.on : pick.sides[0].set ? 1 : 0);   // the side the primary sets: the active one, or the first not yet set
 function pickGo() {
@@ -1258,13 +1285,13 @@ function pickLeague() {
 /* ---------- drawing ---------- */
 function pickWho(s) {                                      // the side's own name, over its place on the ladder
   const view = teamsView(), t = pickView[s] && pickView[s].team;
-  if (pickMode === 'two') return 'Player ' + (s + 1);
-  if (pickMode === 'quick') return s ? 'Opponent' : 'Your Team';
-  if (view) return view.comp === 'tour' ? 'Host' : 'Your Nation';
-  if (pickMode === 'my') return t && !t.act && isNation(t) ? 'My Country' : 'My Club';
-  if (pickMode === 'setup') return 'Your Club';
-  if (pickMode === 'career') return 'Your Club';
-  return 'Your Team';
+  if (pickMode === 'two') return T_('Player {0}', s + 1);
+  if (pickMode === 'quick') return s ? T_('Opponent') : T_('Your Team');
+  if (view) return view.comp === 'tour' ? T_('Host##tour') : T_('Your Nation');
+  if (pickMode === 'my') return t && !t.act && isNation(t) ? T_('My Country') : T_('My Club');
+  if (pickMode === 'setup') return T_('Your Club');
+  if (pickMode === 'career') return T_('Your Club');
+  return T_('Your Team');
 }
 /* The arrows (the owner, 14 Nov 2026: "Team selection should be a little more obvious - arrows to show how to select/filter?"): one
    chevron, drawn in the text's own colour (currentColor), so it takes no new colour; never read out. */
@@ -1278,16 +1305,16 @@ const PICK_CHEV = { cprev:'prev', cnext:'next' };
 const pickChev = (d, off) => `<span class="pk-chev ${d}${off ? ' off' : ''}" data-act="c${d}" aria-hidden="true">${PICK_ICO['c' + d]}</span>`;
 function pickWhere(g) {                                    // Northern Hemisphere · England, My Clubs (Northern Hemisphere · England · Local with LOCAL off); a competition's tier
   if (g.ctx) return g.ctx;
-  if (g.home) return [PICK_HEMI[g.hemi], natName(g.home), ...(g.local && !LOCAL.on ? ['Local'] : [])].join(' · ');   // LOCAL: the group button names the county
-  return g.hemi === 'mine' ? PICK_HEMI.mine : '';
+  if (g.home) return [T_(PICK_HEMI[g.hemi]), T_(natName(g.home)), ...(g.local && !LOCAL.on ? [T_('Local')] : [])].join(' · ');   // LOCAL: the group button names the county
+  return g.hemi === 'mine' ? T_(PICK_HEMI.mine) : '';
 }
 function pickTag(s, t) {                                   // Stronger Side (the Opponent, as ever) or My Team (where it is offered or picked)
   if (t.act) return '';
-  if (pickMode === 'quick' && s === 1 && pickView[0] && !pickView[0].team.act && outmatched(pickView[0].team, t)) return '<span class="gap">Stronger Side</span>';
-  if (pickMode === 'career') return careerDraft && careerSame(t, careerDraft.club) ? '<span class="gap mine">Your Club</span>' : '';
-  if (pickMode === 'setup') return profileRun && profileRun.club && careerSame(t, profileRun.club) ? '<span class="gap mine">Your Club</span>' : '';   // picked, and come back to
+  if (pickMode === 'quick' && s === 1 && pickView[0] && !pickView[0].team.act && outmatched(pickView[0].team, t)) return `<span class="gap">${T_('Stronger Side')}</span>`;
+  if (pickMode === 'career') return careerDraft && careerSame(t, careerDraft.club) ? `<span class="gap mine">${T_('Your Club')}</span>` : '';
+  if (pickMode === 'setup') return profileRun && profileRun.club && careerSame(t, profileRun.club) ? `<span class="gap mine">${T_('Your Club')}</span>` : '';   // picked, and come back to
   const tour = teamsView() && teamsView().comp === 'tour';   // the tour's hosts are never the player's own side
-  if (s === 0 && !tour && myIs(t)) return '<span class="gap mine">My Team</span>';   // Your Team's (or Player 1's, or the one side's): never the Opponent's
+  if (s === 0 && !tour && myIs(t)) return `<span class="gap mine">${T_('My Team')}</span>`;   // Your Team's (or Player 1's, or the one side's): never the Opponent's
   return '';
 }
 /* This week's Form on a side's card (src/results.js): a chip after My Team or Stronger Side, and on each bar the point gained in yellow or
@@ -1295,8 +1322,8 @@ function pickTag(s, t) {                                   // Stronger Side (the
    overall, the stars, the star traits and Stronger Side stay on the side as it is. */
 /* The championship hub's next fixture: a side's name, with this week's Form under it when its next match will have one (the saved side
    as it is kept, which is what startMatch boosts). Without one, the name exactly as before. */
-const realStep = d => (d >= 1 ? 'they play a step up this week' : d <= -1 ? 'they play a step down this week' : '');
-const realHub = t => { const d = realDelta(t); return d ? `<span class="fx-nm"><span>${esc(t.name)}</span>${realChip(d)}${realStep(d) ? `<span class="fx-step">${esc(realStep(d))}</span>` : ''}</span>` : `<span>${esc(t.name)}</span>`; };
+const realStep = d => (d >= 1 ? T_('they play a step up this week') : d <= -1 ? T_('they play a step down this week') : '');
+const realHub = t => { const d = realDelta(t); return d ? `<span class="fx-nm"><span>${esc(sideName(t))}</span>${realChip(d)}${realStep(d) ? `<span class="fx-step">${esc(realStep(d))}</span>` : ''}</span>` : `<span>${esc(sideName(t))}</span>`; };
 const realChip = (d, at = '') => (d ? `<span class="gap form ${d > 0 ? 'up' : 'down'}${at}"><span aria-hidden="true">${esc(realForm(d))}</span><span class="sr">${esc(realFormSaid(d))}</span></span>` : '');
 function realCard(t, cat) {
   const side = !t || t.act ? null : cat ? catTeam(t, cat) : t, d = side ? realDelta(side) : 0;
@@ -1306,26 +1333,26 @@ function pickPanel(s) {
   const v = pickView[s], g = v.group, t = v.team, st = pick.sides[s], cat = pickCat();
   const where = pickWhere(g), many = v.ladder.length > 1 && !g.fixed;
   const two = g.county ? ' two' : '';                         // a county's name may take two lines (Notts Lincs & Derbyshire), never cut
-  const group = many ? `<button class="btn pk-group${two}" data-act="sheet" aria-haspopup="dialog"><span class="pk-gn">${esc(g.name)}</span>${PICK_ICO.down}</button>` : `<span class="pk-group fixed${two}">${esc(g.name)}</span>`;   // the down chevron: it opens a list (the owner, 14 Nov 2026)
-  const real = !t.act, fav = real ? `<button class="btn pk-fav" data-act="fav" aria-pressed="${settings.fav.includes(keyOf(t))}" aria-label="Favourite"><i aria-hidden="true"></i><span>Favourite</span></button>` : '';
-  const edit = real && t.custom ? `<button class="btn pk-edit" data-act="edit">Edit</button>` : '';   // a team you made: Edit, in the card's corner
-  const count = `<span class="pk-n">${v.i + 1} of ${g.teams.length}</span>`;
+  const group = many ? `<button class="btn pk-group${two}" data-act="sheet" aria-haspopup="dialog"><span class="pk-gn">${esc(T_(g.name))}</span>${PICK_ICO.down}</button>` : `<span class="pk-group fixed${two}">${esc(T_(g.name))}</span>`;   // the down chevron: it opens a list (the owner, 14 Nov 2026)
+  const real = !t.act, fav = real ? `<button class="btn pk-fav" data-act="fav" aria-pressed="${settings.fav.includes(keyOf(t))}" aria-label="${T_('Favourite')}"><i aria-hidden="true"></i><span>${T_('Favourite')}</span></button>` : '';
+  const edit = real && t.custom ? `<button class="btn pk-edit" data-act="edit">${T_('Edit')}</button>` : '';   // a team you made: Edit, in the card's corner
+  const count = `<span class="pk-n">${T_('{0} of {1}', v.i + 1, g.teams.length)}</span>`;
   const one = v.group.teams.length > 1 ? '' : ' disabled';
   let card;
-  if (!real) card = `<button class="team pk-pick pk-make" data-act="pick" data-make="${t.act}"><span class="plus${t.act === 'import' ? ' link' : ''}" aria-hidden="true">${t.act === 'import' ? '' : '+'}</span><span class="tname">${esc(t.name)}</span></button>`;
+  if (!real) card = `<button class="team pk-pick pk-make" data-act="pick" data-make="${t.act}"><span class="plus${t.act === 'import' ? ' link' : ''}" aria-hidden="true">${t.act === 'import' ? '' : '+'}</span><span class="tname">${esc(T_(t.name))}</span></button>`;
   else {
     const stars = teamTraitNames(t), re = t.league ? realNews(t, 'men') : null, line = re && re.league ? re.league : pickHomeLine(t, cat), rc = realCard(t, cat);   // a club's league this season from results.json while its result is fresh: clubs have moved
-    card = `<button class="team pk-pick" data-act="pick"${t.legend ? ' data-legend="1"' : pickPaid(t) ? ' data-teams="1"' : ''} aria-pressed="${st.set}">${jerseyRated(t, 'big')}<span class="tid"><span class="tname">${esc(listName(t))}</span><span class="pk-rate">${ratedStars(t)}${pickTag(s, t)}${realChip(rc.d)}</span>${line ? `<span class="pk-league${line === g.name && !rc.d ? ' dup' : ''}">${rc.d ? realChip(rc.d, ' pk-lf') + `<span class="pk-lt">${esc(line)}</span>` : esc(line)}</span>` : rc.d ? `<span class="pk-league pk-lfo">${realChip(rc.d, ' pk-lf')}</span>` : ''}${stars.length ? `<span class="tstars" aria-label="Star Traits: ${esc(stars.join(', '))}" data-names="${esc(stars.join('|'))}">${pickTraitsHtml(stars)}</span>` : ''}</span></button>`
-      + `<span class="pk-stats">${ABILITIES.map(([k, l]) => { const a = abilityOf(t, k), b = rc.d ? abilityOf(rc.side, k) : a, dv = Math.round((b - a)*10)/10, pip = v => String(Math.round(v*10)/10);   // the real change, to a tenth: +1.5 is +1 on one ability and +0.5 on the next (realSide)
-          if (!dv) return `<span class="pk-st"><span class="lbl">${l}</span><span class="pk-bar" role="img" aria-label="${l} ${Math.round(a*100)/100} of 5"><i style="--v:${(a/5).toFixed(2)}"></i></span></span>`;   // a part point (Counties 5's 41 and 42: PART_SUM) shown and said as it is, Pace 1.75 of 5
+    card = `<button class="team pk-pick" data-act="pick"${t.legend ? ' data-legend="1"' : pickPaid(t) ? ' data-teams="1"' : ''} aria-pressed="${st.set}">${jerseyRated(t, 'big')}<span class="tid"><span class="tname">${esc(listName(t))}</span><span class="pk-rate">${ratedStars(t)}${pickTag(s, t)}${realChip(rc.d)}</span>${line ? `<span class="pk-league${line === T_(g.name) && !rc.d ? ' dup' : ''}">${rc.d ? realChip(rc.d, ' pk-lf') + `<span class="pk-lt">${esc(line)}</span>` : esc(line)}</span>` : rc.d ? `<span class="pk-league pk-lfo">${realChip(rc.d, ' pk-lf')}</span>` : ''}${stars.length ? `<span class="tstars" aria-label="${T_('Star Traits: {0}', esc(stars.join(', ')))}" data-names="${esc(stars.join('|'))}">${pickTraitsHtml(stars)}</span>` : ''}</span></button>`
+      + `<span class="pk-stats">${ABILITIES.map(([k, l]) => { const a = abilityOf(t, k), b = rc.d ? abilityOf(rc.side, k) : a, dv = Math.round((b - a)*10)/10, pip = v => langNum(Math.round(v*10)/10);   // the real change, to a tenth: +1.5 is +1 on one ability and +0.5 on the next (realSide)
+          if (!dv) return `<span class="pk-st"><span class="lbl">${T_(l)}</span><span class="pk-bar" role="img" aria-label="${T_('{0} {1} of 5', T_(l), langNum(Math.round(a*100)/100))}"><i style="--v:${(a/5).toFixed(2)}"></i></span></span>`;   // a part point (Counties 5's 41 and 42: PART_SUM) shown and said as it is, Pace 1.75 of 5
           const up = dv > 0, mark = `<em class="pk-${up ? 'up' : 'down'}" aria-hidden="true">${up ? '+' : '\u2212'}${pip(Math.abs(dv))}</em>`;   // the week's point, beside the name: +1, +0.5 or −1
-          return `<span class="pk-st"><span class="lbl">${l}${mark}</span><span class="pk-bar" role="img" aria-label="${l} ${pip(b)} of 5, ${realFormSaid(dv)}"><i style="--v:${(Math.min(a, b)/5).toFixed(2)}"></i><b class="pk-real ${up ? 'up' : 'down'}" style="--a:${(Math.min(a, b)/5).toFixed(2)};--w:${(Math.abs(b - a)/5).toFixed(2)}"></b></span></span>`; }).join('')}</span>${edit}`;
+          return `<span class="pk-st"><span class="lbl">${T_(l)}${mark}</span><span class="pk-bar" role="img" aria-label="${T_('{0} {1} of 5', T_(l), pip(b))}, ${realFormSaid(dv)}"><i style="--v:${(Math.min(a, b)/5).toFixed(2)}"></i><b class="pk-real ${up ? 'up' : 'down'}" style="--a:${(Math.min(a, b)/5).toFixed(2)};--w:${(Math.abs(b - a)/5).toFixed(2)}"></b></span></span>`; }).join('')}</span>${edit}`;
   }
   card = card.replace(/^(<button class="team pk-pick[^]*?<\/button>)/, m => `<div class="pk-row">${pickChev('prev', one)}${m}${pickChev('next', one)}</div>`);   // the chevrons either side of the shirt and name; the bars under them keep the card's full width
-  const ctx = where ? `<span class="pk-ctx"><span>${where.split(' · ').map((w, i) => (!i && !g.ctx && w === PICK_HEMI[g.hemi] ? `<span class="pk-area">${pickHemiHtml(g.hemi)}</span>` : `<span>${esc(w)}</span>`)).join(' ')}</span></span>` : '';   // Northern Hemi · England · Local: it breaks between parts, never after a dot
+  const ctx = where ? `<span class="pk-ctx"><span>${where.split(' · ').map((w, i) => (!i && !g.ctx && w === T_(PICK_HEMI[g.hemi]) ? `<span class="pk-area">${pickHemiHtml(g.hemi)}</span>` : `<span>${esc(w)}</span>`)).join(' ')}</span></span>` : '';   // Northern Hemi · England · Local: it breaks between parts, never after a dot
   return `<div class="pk-head"><p class="pk-where"><span class="pk-who">${pickWho(s)}</span>${ctx}</p>${group}${fav}</div>`
     + `<div class="pk-card${st.set ? ' pk-set' : ''}${edit ? ' made' : ''}">${card}</div>`
-    + `<div class="pk-step"><button class="btn" data-act="prev"${one}>${PICK_ICO.prev}Previous</button>${count}<button class="btn" data-act="next"${one}>Next${PICK_ICO.next}</button></div>`;   // Previous and Next in equal halves, the count between
+    + `<div class="pk-step"><button class="btn" data-act="prev"${one}>${PICK_ICO.prev}${T_('Previous')}</button>${count}<button class="btn" data-act="next"${one}>${T_('Next')}${PICK_ICO.next}</button></div>`;   // Previous and Next in equal halves, the count between
 }
 const pickTraitsHtml = names => names.map(n => `<b>${esc(n)}</b>`).join(' · ');
 /* The keyboard's focus and a controller's ring are on a side's control as it is drawn again: the same control after (Previous stays on
@@ -1339,7 +1366,7 @@ let pickFrom = null;                                       // the home's button 
 function openTeams(m, comp, o) {
   const how = (o && o.dev) || (focusEl ? 'pad' : lastPress === 'key' ? 'kb' : pickFilterHow(null, null));   // how it was asked for, for a Filter opened at the top: a controller's ring, a key, a computer's mouse or a finger (pickFilter)
   resultsSync();                                             // a results file that came while the home was not showing (src/results.js)
-  $('s-teams').classList.remove('compare');$('compare').hidden=m!=='quick';$('compare').textContent='Compare stats';$('compare').setAttribute('aria-pressed','false');
+  $('s-teams').classList.remove('compare');$('compare').hidden=m!=='quick';$('compare').textContent=T_('Compare stats');$('compare').setAttribute('aria-pressed','false');
   pickMode = m; quickPick = null; pick = { sides:[pickSide(), pickSide()], on:0, opener:0, made:null, lifter:null }; pickView = [null, null];
   pickFrom = (o && o.from) || null;
   champCounty = m === 'champ' && comp === 'county';         // Other County (LOCAL): every county on the ladder, your county first in view
@@ -1363,13 +1390,13 @@ function renderTeams() {
   const one = pickOne(), view = teamsView(), quick = pickMode === 'quick', pair = pickMode === 'two', cat = pickCat();
   const eb = $('t-eyebrow');
   const setup = pickMode === 'setup';
-  eb.textContent = quick ? 'Quick Match' : pair ? '2 Players' : pickMode === 'my' ? 'My Team' : pickMode === 'career' ? 'New Player' : view ? view.name : 'Championship';
+  eb.textContent = quick ? T_('Quick Match') : pair ? T_('2 Players') : pickMode === 'my' ? T_('My Team') : pickMode === 'career' ? T_('New Player') : view ? view.name : T_('Championship');
   if (setup) eb.innerHTML = profileDots(profileAt('club'));   // the setup's place, as on its other steps (src/profile.js)
   eb.classList.remove('p1'); eb.classList.remove('p2');
   const t0 = pickView[0] && pickView[0].team;
-  $('t-title').textContent = view ? view.title : pair ? 'Pick Teams' : pickMode === 'my' ? (t0 && !t0.act && isNation(t0) ? 'Pick Your Country' : 'Pick Your Club') : quick && pick.on === 1 ? 'Pick Opponent' : pickMode === 'career' || setup ? 'Pick Your Club' : 'Pick Your Team';
+  $('t-title').textContent = view ? view.title : pair ? T_('Pick Teams') : pickMode === 'my' ? (t0 && !t0.act && isNation(t0) ? T_('Pick Your Country') : T_('Pick Your Club')) : quick && pick.on === 1 ? T_('Pick Opponent') : pickMode === 'career' || setup ? T_('Pick Your Club') : T_('Pick Your Team');
   $('t-cat').hidden = pickMode === 'career' || setup || !!pickCatFixed();   // Men | Women is New Player's; the setup's category comes from its answers; a profile that decides it, in Settings
-  $('t-find').hidden = !pickFilterable(pickView[pick.on]); $('t-find').setAttribute('aria-label', 'Filter ' + pickFindWord());   // the Filter's icon, for the side being set: none on a fixed list (the World Cup, the tour)
+  $('t-find').hidden = !pickFilterable(pickView[pick.on]); $('t-find').setAttribute('aria-label', pickFindWord() === 'Clubs' ? T_('Filter Clubs') : T_('Filter Teams'));   // the Filter's icon, for the side being set: none on a fixed list (the World Cup, the tour)
   $('t-sback').hidden = $('t-skip').hidden = !setup; $('t-back').hidden = setup;   // the setup's Back and Skip along the top, as on its other steps (src/profile.js)
   $('s-teams').classList.toggle('pk-setup', setup);
   for (const b of $('t-cat').querySelectorAll('[data-cat]')) b.setAttribute('aria-pressed', String(b.dataset.cat === settings.cat));
@@ -1385,18 +1412,18 @@ function renderTeams() {
   const fast = quick && pickView.every(v=>v?.team&&!v.team.act);
   $('s-teams').classList.toggle('simple',quick);
   if(quick){
-    $('t-title').textContent='Choose teams';
+    $('t-title').textContent=T_('Choose teams');
     $('t-find').hidden=true;
     for(const side of [0,1]){
       const btn=pickEl(side,'sheet');
-      if(btn){btn.querySelector('.pk-gn').textContent='Change';btn.setAttribute('aria-label',side?'Change opponent':'Change your team')}
+      if(btn){btn.querySelector('.pk-gn').textContent=T_('Change');btn.setAttribute('aria-label',side?T_('Change opponent'):T_('Change your team'))}
       const card=pickEl(side,'pick');
-      if(card&&!pickView[side].team.act)card.setAttribute('aria-label','Change '+pickView[side].team.name);
+      if(card&&!pickView[side].team.act)card.setAttribute('aria-label',T_('Change {0}',sideName(pickView[side].team)));
     }
   }
-  const go = $('t-go'), label = fast?'Kick off':pickPrimary();
+  const go = $('t-go'), label = fast?T_('Kick off'):pickPrimary();
   go.textContent = label; go.hidden = !label;
-  $('t-back').textContent = pair ? 'Back to Players' : pickMode === 'career' ? 'Back to New Player' : pickMode === 'my' && pickFrom && pickFrom.id === 'pf-team' ? 'Back to Profile' : 'Back to Menu';   // My Team's picker from My Profile goes back there (myDone)
+  $('t-back').textContent = pair ? T_('Back to Players') : pickMode === 'career' ? T_('Back to New Player') : pickMode === 'my' && pickFrom && pickFrom.id === 'pf-team' ? T_('Back to Profile') : T_('Back to Menu');   // My Team's picker from My Profile goes back there (myDone)
   navOnly = FL.open && FL.only != null ? FL.only : null;     // 2 Players: each seat drives its own side (pickNav); the open Filter, its side's seat
   storeTeamsRender();                                        // locks on Create Team, Edit, Add Your Team and the Legends (src/ui-store.js)
   if ($('s-teams').hidden) fitNames(); else pickFit();
@@ -1444,6 +1471,7 @@ function pickFit() {
   const go = $('t-go'), back = $('t-back'), foot = go.parentNode;
   let short = false; try { short = matchMedia('(max-height:440px)').matches; } catch (e) { /* none */ }
   if (pickMode!=='quick' && foot && foot.insertBefore && (back.nextElementSibling === go) !== short) foot.insertBefore(short ? back : go, short ? go : back);   // the order on screen is the order for Tab
+  else if (pickMode === 'quick' && foot && foot.insertBefore && foot.firstElementChild !== back) foot.insertBefore(back, foot.firstElementChild);   // Quick Match: Back | Compare stats | Kick off, as the page has them, whatever a one-side screen moved before it
   go.style.fontSize = '';
   for (let px = parseFloat(getComputedStyle(go).fontSize) || 22; go.scrollWidth > go.clientWidth + 0.5 && px > 14; ) { px -= 1; go.style.fontSize = px + 'px'; }   // Pick Wolverhampton on one line
   const groups = [...scr.querySelectorAll('.btn.pk-group')];
@@ -1493,11 +1521,14 @@ function pickResize() {
    included), and the focus moves on as it does from the card. Typing swaps the columns for one list of matches. While it is open
    everything else is inert, as the grown-up check makes it (src/kids.js). The World Cup and the tour are fixed lists: no Filter. */
 let pickInert = [];                                          // what the open Filter made inert, to give back as it shuts (kept apart from pick, which a new screen replaces)
-const FL_HEAD = { area:'Area', country:'Country', league:'League' };
-const FL_NOUN = { country:['Country', 'Countries'], league:['League', 'Leagues'], team:['Team', 'Teams'] };
+const FL_HEAD = { area:K_('Area'), country:K_('Country'), league:K_('League') };
+const FL_NOUN = { country:k => TN_(k, '{0} Country', '{0} Countries'), league:k => TN_(k, '{0} League', '{0} Leagues'), team:k => TN_(k, '{0} Team', '{0} Teams'), club:k => TN_(k, '{0} Club', '{0} Clubs') };
 const pickFilterable = v => !!v && v.ladder.length > 1 && !v.group.fixed;
 const flClubsOnly = () => pickMode === 'my' && FL.top;    // My Team's picker with no club yet (Pick Your Club): its Filter at the top lists and counts the clubs, no nation (a country is under Area, Country, National)
-const pickFindWord = () => (pickMode === 'career' || pickMode === 'setup' || flClubsOnly() ? 'Clubs' : 'Teams');   // the clubs only (Career's Change Club, the setup's Club, Pick Your Club): Search Clubs
+const pickFindWord = () => (pickMode === 'career' || pickMode === 'setup' || flClubsOnly() ? K_('Clubs') : K_('Teams'));   // the clubs only (Career's Change Club, the setup's Club, Pick Your Club): Search Clubs
+const flSearchWords = () => (pickFindWord() === 'Clubs' ? T_('Search Clubs') : T_('Search Teams'));
+const flNoneWords = () => (pickFindWord() === 'Clubs' ? T_('No Clubs Found') : T_('No Teams Found'));
+const flSomeWords = (n, all) => (pickFindWord() === 'Clubs' ? T_('{0} of {1} Clubs', n, all) : T_('{0} of {1} Teams', n, all));
 const flSaved = g => g.hemi === 'fav' || g.hemi === 'recent';
 /* The tree: Area, then Country, then League, each league one group of the ladder (gi). Favourites and Recent are one group each, straight
    to their teams; Championship's groups (no area) are the League column itself. */
@@ -1532,7 +1563,7 @@ function filterCols() {
   const v = pickView[FL.s]; if (!v) return [];
   const L = v.ladder, cols = [];
   let node = filterRoot(L);
-  const head = kind => (champCounty && kind === 'league' ? 'County' : FL_HEAD[kind]);   // Other County's first column is County
+  const head = kind => (champCounty && kind === 'league' ? K_('County') : FL_HEAD[kind]);   // Other County's first column is County
   for (let c = 0; node.kids; c++) {
     const rows = node.kids, kind = rows[0].kind;
     if (FL.top && FL.path[c] == null) {                      // the top: nothing chosen at this level
@@ -1553,6 +1584,7 @@ function filterCols() {
   cols.push({ kind:'team', head:g.name, wraps:!!g.wraps, gi:node.gi, rows:g.teams, sel:-1, cur:node.gi === v.gi ? v.i : -1 });
   return cols;
 }
+const flAzName = t => (t.legend ? t.nation + ' ' + t.year : isNation(t) ? natName(t.id) : listName(t));   // the order keeps the names' English, in every language
 /* The sides under a row of the tree (or under the whole tree), each once: the row's own group where it is one (Favourites, a league), else
    every group under it bar Favourites and Recent, which only repeat them; Create Team and Add Your Team are not sides. sorted: A to Z. */
 function flAz(L, n, sorted = true) {
@@ -1561,17 +1593,17 @@ function flAz(L, n, sorted = true) {
   const seen = new Set(), out = [];
   const clubs = flClubsOnly();
   for (const gi of gis) L[gi].teams.forEach((t, i) => { const k = pickKey(t); if (t.act || (clubs && isNation(t)) || seen.has(k)) return; seen.add(k); out.push({ t, gi, i }); });
-  return sorted ? out.sort((a, b) => listName(a.t).localeCompare(listName(b.t), 'en-GB')) : out;
+  return sorted ? out.sort((a, b) => flAzName(a.t).localeCompare(flAzName(b.t), 'en-GB')) : out;
 }
 const flCount = (L, n) => (FL.top ? flAz(L, n, false).length : n.kids ? n.kids.length : L[n.gi].teams.length);   // at the top, a count of clubs
 function flRowHtml(L, c, n, i, on) {
-  const k = flCount(L, n), word = pickFindWord(), w = FL.top ? (k === 1 ? word.slice(0, -1) : word) : FL_NOUN[n.kids ? n.kids[0].kind : 'team'][k === 1 ? 0 : 1];
-  const nm = n.kind === 'area' && n.name === PICK_HEMI[n.hemi] ? pickHemiHtml(n.hemi) : esc(n.name);   // an area: Northern Hemi where the column is narrow (styles.css); its label, the full name
-  const num = FL.top && !k ? '' : `<span class="fl-n" aria-hidden="true">${k.toLocaleString('en-GB')}</span>`;   // at the top, no 0 beside My Clubs before a team is made
-  return `<button class="fl-r" data-col="${c}" data-i="${i}"${on ? ' aria-current="true"' : ''} tabindex="${on ? 0 : -1}" aria-label="${esc(n.name)}, ${k} ${w}"><b>${nm}</b>${num}</button>`;
+  const k = flCount(L, n), w = FL_NOUN[FL.top ? (pickFindWord() === 'Clubs' ? 'club' : 'team') : n.kids ? n.kids[0].kind : 'team'](k);
+  const nm = n.kind === 'area' && n.name === PICK_HEMI[n.hemi] ? pickHemiHtml(n.hemi) : esc(T_(n.name));   // an area: Northern Hemi where the column is narrow (styles.css); its label, the full name
+  const num = FL.top && !k ? '' : `<span class="fl-n" aria-hidden="true">${langNum(k)}</span>`;   // at the top, no 0 beside My Clubs before a team is made
+  return `<button class="fl-r" data-col="${c}" data-i="${i}"${on ? ' aria-current="true"' : ''} tabindex="${on ? 0 : -1}" aria-label="${esc(T_(n.name))}, ${w}"><b>${nm}</b>${num}</button>`;
 }
 function flTeamHtml(s, t, attrs, path) {                    // a team's row: its shirt, its name (and where it lives, in the matches), My Team where the card says it, its stars
-  if (t.act) return `<button class="fl-r fl-t" ${attrs} data-make="${t.act}"><span class="fl-plus${t.act === 'import' ? ' link' : ''}" aria-hidden="true">${t.act === 'import' ? '' : '+'}</span><span class="fl-nm"><b>${esc(t.name)}</b></span></button>`;
+  if (t.act) return `<button class="fl-r fl-t" ${attrs} data-make="${t.act}"><span class="fl-plus${t.act === 'import' ? ' link' : ''}" aria-hidden="true">${t.act === 'import' ? '' : '+'}</span><span class="fl-nm"><b>${esc(T_(t.name))}</b></span></button>`;
   const tag = pickTag(s, t), mine = tag.includes('gap mine') ? tag : '';   // My Team, or Your Club: never Stronger Side, which is the card's to say
   return `<button class="fl-r fl-t" ${attrs}${t.legend ? ' data-legend="1"' : pickPaid(t) ? ' data-teams="1"' : ''}>${jersey(t)}<span class="fl-nm"><b>${esc(listName(t))}</b>${path ? `<small>${esc(path)}</small>` : ''}${mine}</span><span class="fl-st">${ratedStars(t)}</span></button>`;   // the tag under the name, so the name keeps the row's width
 }
@@ -1586,17 +1618,17 @@ const flCentre = (l, row) => { if (l) l.scrollTop = !row || row.offsetTop + row.
 /* The Filter drawn: the matches while there is text, else the columns. from: the first column whose rows changed; those before it keep
    their scroll, the rest show their mark. */
 function pickFilterDraw(from = 0) {
-  const v = pickView[FL.s], box = $('fl-cols'), res = $('fl-res'), q = $('fl-q'), word = pickFindWord(); if (!v) return;
-  q.placeholder = pickMode==='quick'?(FL.s?'Find an opponent':'Find your team'):'Search ' + word; q.setAttribute('aria-label', 'Search ' + word);
+  const v = pickView[FL.s], box = $('fl-cols'), res = $('fl-res'), q = $('fl-q'); if (!v) return;
+  q.placeholder = pickMode === 'quick' ? (FL.s ? T_('Find an opponent') : T_('Find your team')) : flSearchWords(); q.setAttribute('aria-label', flSearchWords());
   $('m-filter').setAttribute('aria-label', pickWho(FL.s));
   const find = !!FL.q.trim();
   box.hidden = find; res.hidden = !find;
   if (find) {
     const all = filterSearch(v.ladder, FL.q);
     FL.hits = all.slice(0, FL_CAP);                            // LOCAL: at most FL_CAP drawn (a letter matches hundreds of clubs), the count of all said under them
-    res.innerHTML = FL.hits.length ? FL.hits.map((h, r) => flTeamHtml(FL.s, h.t, `data-r="${r}" tabindex="${r ? -1 : 0}"`, h.path)).join('') + (all.length > FL.hits.length ? `<p class="fl-none fl-more">${FL.hits.length} of ${all.length} ${word}</p>` : '') : `<p class="fl-none">No ${word} Found</p>`;
+    res.innerHTML = FL.hits.length ? FL.hits.map((h, r) => flTeamHtml(FL.s, h.t, `data-r="${r}" tabindex="${r ? -1 : 0}"`, h.path)).join('') + (all.length > FL.hits.length ? `<p class="fl-none fl-more">${flSomeWords(FL.hits.length, all.length)}</p>` : '') : `<p class="fl-none">${flNoneWords()}</p>`;
     res.scrollTop = 0;
-    $('fl-said').textContent = all.length > FL.hits.length ? `${FL.hits.length} of ${all.length} ${word}` : FL.hits.length ? `${FL.hits.length} ${FL.hits.length === 1 ? word.slice(0, -1) : word}` : `No ${word} Found`;   // cut at FL_CAP: what the line under them says
+    $('fl-said').textContent = all.length > FL.hits.length ? flSomeWords(FL.hits.length, all.length) : FL.hits.length ? FL_NOUN[pickFindWord() === 'Clubs' ? 'club' : 'team'](FL.hits.length) : flNoneWords();   // cut at FL_CAP: what the line under them says
     flLocks(res);
     return;
   }
@@ -1607,9 +1639,9 @@ function pickFilterDraw(from = 0) {
   const colHtml = (col, c) => {
     const rows = col.kind === 'team'
       ? col.rows.map((t, i) => flTeamHtml(FL.s, t, `data-col="${c}" data-i="${i}"${i === col.cur ? ' aria-current="true"' : ''} tabindex="${i === Math.max(0, col.cur) ? 0 : -1}"`)).join('')
-        + (col.az && col.all > col.rows.length ? `<p class="fl-none fl-more">${col.rows.length} of ${col.all.toLocaleString('en-GB')} ${word}</p>` : '')   // at the top, cut at FL_CAP: said as the search says it
+        + (col.az && col.all > col.rows.length ? `<p class="fl-none fl-more">${flSomeWords(col.rows.length, langNum(col.all))}</p>` : '')   // at the top, cut at FL_CAP: said as the search says it
       : col.rows.map((n, i) => flRowHtml(v.ladder, c, n, i, i === col.sel)).join('');
-    return `<div class="fl-col" role="group" aria-labelledby="fl-h${c}"><p class="fl-h${col.wraps ? ' two' : ''}" id="fl-h${c}">${esc(col.head)}</p><div class="fl-list">${rows}</div></div>`;
+    return `<div class="fl-col" role="group" aria-labelledby="fl-h${c}"><p class="fl-h${col.wraps ? ' two' : ''}" id="fl-h${c}">${esc(T_(col.head))}</p><div class="fl-list">${rows}</div></div>`;
   };
   /* A row chosen (from > 0): the columns before it stay as they are, so the row pressed keeps the focus (a click, a tap, a screen
      reader's double tap) and a screen reader its place; only the chosen column's mark moves, and the columns after it are drawn anew. */
@@ -1631,7 +1663,7 @@ function pickFilterDraw(from = 0) {
    three steps; ladder order within each. Each team once, under its own group (Favourites and Recent only repeat it). */
 const flFold = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 function flPath(g) {                                         // Northern Hemisphere · England · Premiership; My Clubs · Made Teams; Favourites; a competition's tier and name
-  const parts = g.hemi ? [PICK_HEMI[g.hemi], g.home ? natName(g.home) : null, flSaved(g) ? null : g.name] : [g.ctx, g.name];
+  const parts = g.hemi ? [T_(PICK_HEMI[g.hemi]), g.home ? T_(natName(g.home)) : null, flSaved(g) ? null : T_(g.name)] : [g.ctx, T_(g.name)];
   return parts.filter((p, i, a) => p && p !== a[i - 1]).join(' · ');
 }
 const flLeague = g => { const l = g.teams[0] && g.teams[0].league; return l && g.teams.every(t => t.league === l) ? l : ''; };   // the competition a group's clubs all play in, by its full name: a group called URC found as United Rugby Championship too
@@ -1641,11 +1673,11 @@ function filterSearch(L, q) {
   const rank = text => { const n = flFold(text); return n.startsWith(f) ? 0 : n.split(/[\s'-]+/).some(w => w.startsWith(f)) ? 1 : n.includes(f) ? 2 : -1; };
   const seen = new Set(), hits = [], order = L.map((g, gi) => gi).sort((a, b) => flSaved(L[a]) - flSaved(L[b])), clubs = flClubsOnly();   // a team's own group first; Pick Your Club: the clubs only
   for (const gi of order) {
-    const g = L[gi], by = flSaved(g) ? [] : [g.name, g.county || '', g.home ? natName(g.home) : '', flLeague(g)].filter(Boolean).map(rank).filter(r => r >= 0), there = by.length ? 3 + Math.min(...by) : -1;
+    const g = L[gi], by = flSaved(g) ? [] : [g.name, T_(g.name), g.county || '', g.home ? natName(g.home) : '', g.home ? T_(natName(g.home)) : '', flLeague(g)].filter(Boolean).map(rank).filter(r => r >= 0), there = by.length ? 3 + Math.min(...by) : -1;
     g.teams.forEach((t, i) => {
       const k = pickKey(t); if (t.act || (clubs && isNation(t)) || seen.has(k)) return;
       const line = LOCAL.on && !flSaved(g) && t.league ? rank(t.league) : -1;   // LOCAL: a club's own league too (Regional 2 Thames), at its group's step
-      const nm = rank(listName(t)), fu = t.full ? rank(t.full) : -1, own = nm >= 0 && fu >= 0 ? Math.min(nm, fu) : Math.max(nm, fu);   // LOCAL: a club's full name too, where its card's is cut (Weston-super-Mare)
+      const nm = rank(listName(t)), fu = t.full ? rank(t.full) : langCode !== 'en' && (isNation(t) || t.legend) ? rank(flAzName(t)) : -1, own = nm >= 0 && fu >= 0 ? Math.min(nm, fu) : Math.max(nm, fu);   // LOCAL: a club's full name too, where its card's is cut (Weston-super-Mare)
       const r = own >= 0 ? own : there >= 0 && line >= 0 ? Math.min(there, 3 + line) : there >= 0 ? there : line >= 0 ? 3 + line : -1;
       if (r < 0) return;
       seen.add(k); hits.push({ t, gi, i, r, n:hits.length, path:flPath(g) });
@@ -1881,7 +1913,7 @@ function pickClick(e) {
   }
 }
 for (const s of [0, 1]) $('t-side' + s).addEventListener('click', pickClick);
-$('compare').addEventListener('click',()=>{const show=$('s-teams').classList.toggle('compare');$('compare').textContent=show?'Hide stats':'Compare stats';$('compare').setAttribute('aria-pressed',String(show));pickFit()});
+$('compare').addEventListener('click',()=>{const show=$('s-teams').classList.toggle('compare');$('compare').textContent=show?T_('Hide stats'):T_('Compare stats');$('compare').setAttribute('aria-pressed',String(show));pickFit()});
 $('t-go').addEventListener('click', () => { ac(); pickGo(); });
 $('t-find').addEventListener('click', e => { if (pickFilter(pick.on, '', { dev:pickFilterHow(e, $('t-find')), from:'find' })) flTapGuard(e); });   // the search icon: the Filter for the side being set
 $('t-back').addEventListener('click', () => {
@@ -2018,7 +2050,7 @@ function pickHintState() {
   const scr = $('s-teams');
   if (!scr || scr.hidden || lastDev !== 'pad' || two.on) return null;
   const at = focusEl && pickAt(focusEl);
-  return { s:at ? at.s : pick.on, text:pickLifted(0) ? 'X: Team' : 'X: Buttons' };
+  return { s:at ? at.s : pick.on, text:pickLifted(0) ? T_('X: Team') : T_('X: Buttons') };
 }
 function pickHint() {
   const h = pickHintState(), scr = $('s-teams');
@@ -2027,7 +2059,7 @@ function pickHint() {
   let chip = scr.querySelector('.pk-hint');
   for (const st of scr.querySelectorAll('.pk-step')) st.classList.toggle('hinted', st === step);
   if (!step) { if (chip) chip.remove(); return h; }
-  if (!chip) { chip = document.createElement('span'); chip.className = 'chip pk-hint'; chip.innerHTML = '<span>X: Buttons</span><span>X: Team</span>'; }   // both wordings in one cell, the other unseen and unread, so the chip keeps the wider's width and nothing beside it shifts as X is pressed
+  if (!chip) { chip = document.createElement('span'); chip.className = 'chip pk-hint'; chip.innerHTML = `<span>${T_('X: Buttons')}</span><span>${T_('X: Team')}</span>`; }   // both wordings in one cell, the other unseen and unread, so the chip keeps the wider's width and nothing beside it shifts as X is pressed
   if (chip.parentNode !== step) step.appendChild(chip);
   for (const w of chip.children) { if (w.textContent === h.text) w.removeAttribute('aria-hidden'); else w.setAttribute('aria-hidden', 'true'); }
   return h;
@@ -2064,7 +2096,8 @@ function teamDefault() {
 /* A championship is your team and five others from the list on screen. A nation's are the rest of its six in the category's twelve,
    as Career's International stage draws them (natGroup): the Six Nations, so the Triple Crown is still there to win, or the other
    six (Men: New Zealand, South Africa, Australia, Argentina, Fiji and Japan; Women: New Zealand, Canada, the USA, Australia, South
-   Africa and Fiji). A team you made, on International, gets five of the twelve. Men | Women | Minis names every side of it, or both
+   Africa and Fiji). Tonga and Samoa (NAT_MORE, men's and Minis) play their Pacific six with New Zealand, Australia, Fiji and Japan.
+   A team you made, on International, gets five of the twelve. Men | Women | Minis names every side of it, or both
    of a match, and a nation is the category's own side (catTeam). */
 const champFrom = (pool, t, cat) => (isNation(t) ? natGroup(t.id, cat) : poolTeams(pool));
 /* A team committed, as a tap on its card commits it: Championship starts (a cup as that nation, or a tour to that host), My Team keeps it,
@@ -2102,6 +2135,7 @@ function myPick(t) {
 
 /* create team */
 let draft = null, editing = null, codeTouched = false, delArmed = false;
+let builderMade = false;                                   // its level list, swatches, abilities and listeners: made once, the first time it opens, so in the language set by then
 let levelChoosing = false, levelNote = '';                 // a new team starts on the level list; the note says what a lower level took off
 const spent = d => ABILITIES.reduce((a, [k]) => a + d[k] - 1, 0);
 /* A level's stars, drawn: five star shapes, the lit ones over the dim, so a half star is half lit and half dim at any size. Inline, like the home's icons, so there is nothing to load. n is a whole or half star count
@@ -2119,29 +2153,29 @@ function starsHtml(n, quiet) {
 /* Setting the level sets the team's ability: a team set at four stars is a four-star team, with nothing more to do. The abilities go through cleanTeam's own cut, so what you see here is what it saves as, and any that came down are named; any points the level has left go on from what the team has now (abilitiesFor), and can be moved about. */
 function builderLevel(id) {
   const l = TEAM_LEVELS.find(v => v.id === id); if (!l || !draft) return;
-  const cut = cleanTeam({ ...draft, level:id }, 0), down = ABILITIES.filter(([k]) => cut[k] < draft[k]).map(([, n]) => n);
+  const cut = cleanTeam({ ...draft, level:id }, 0), down = ABILITIES.filter(([k]) => cut[k] < draft[k]).map(([, n]) => T_(n));
   for (const [k] of ABILITIES) draft[k] = cut[k];
   const room = l.budget - spent(draft);
   if (room > 0) Object.assign(draft, abilitiesFor(draft, ABILITIES.length + l.budget));
   draft.level = id; levelChoosing = false;
-  levelNote = down.length ? `${l.name} has ${l.budget} ${l.budget === 1 ? 'point' : 'points'}, so ${down.length > 1 ? down.slice(0, -1).join(', ') + ' and ' + down[down.length - 1] + ' came' : down[0] + ' came'} down.` : room > 0 ? 'Your points are shared out. Take one off an ability to add it to another.' : '';
+  levelNote = down.length > 1 ? TN_(l.budget, '{1} has {0} point, so {2} and {3} came down.', '{1} has {0} points, so {2} and {3} came down.', T_(l.name), down.slice(0, -1).join(', '), down[down.length - 1]) : down.length ? TN_(l.budget, '{1} has {0} point, so {2} came down.', '{1} has {0} points, so {2} came down.', T_(l.name), down[0]) : room > 0 ? T_('Your points are shared out. Take one off an ability to add it to another.') : '';
   renderBuilder(); $('s-build').scrollTop = 0;
 }
 function buildBuilder() {
-  $('bd-level-grid').innerHTML = TEAM_LEVELS.map(l => `<button class="btn lv" data-level="${l.id}"><span class="lv-name">${l.name}</span><span class="lv-sub">${starsHtml(l.stars)}<span>${l.budget} ${l.budget === 1 ? 'Point' : 'Points'}</span></span></button>`).join('');
+  $('bd-level-grid').innerHTML = TEAM_LEVELS.map(l => `<button class="btn lv" data-level="${l.id}"><span class="lv-name">${T_(l.name)}</span><span class="lv-sub">${starsHtml(l.stars)}<span>${TN_(l.budget, '{0} Point', '{0} Points')}</span></span></button>`).join('');
   for (const b of $('bd-level-grid').querySelectorAll('[data-level]')) b.addEventListener('click', () => builderLevel(b.dataset.level));
   $('bd-level-change').addEventListener('click', () => { levelChoosing = true; renderBuilder(); $('s-build').scrollTop = 0; });
   $('bd-level-keep').addEventListener('click', () => { levelChoosing = false; renderBuilder(); });
-  const sw = id => KIT_COLOURS.map(([n, h]) => `<button class="sw" style="--k:${h}" data-c="${h}" aria-label="${n}"></button>`).join('');
+  const sw = id => KIT_COLOURS.map(([n, h]) => `<button class="sw" style="--k:${h}" data-c="${h}" aria-label="${T_(n)}"></button>`).join('');
   for (const [id, key] of [['bd-kit', 'kit'], ['bd-trim', 'trim']]) {
     $(id).innerHTML = sw();
     for (const b of $(id).querySelectorAll('.sw')) b.addEventListener('click', () => { draft[key] = b.dataset.c; renderBuilder(); });
   }
   $('bd-abs').insertAdjacentHTML('beforeend', ABILITIES.map(([k, l]) => `
-    <div class="ab"><span class="lbl">${l}</span>
-      <button class="step" data-ab="${k}" data-d="-1" aria-label="Less ${l}">−</button>
+    <div class="ab"><span class="lbl">${T_(l)}</span>
+      <button class="step" data-ab="${k}" data-d="-1" aria-label="${T_('Less {0}', T_(l))}">−</button>
       <span id="bd-p-${k}"></span>
-      <button class="step" data-ab="${k}" data-d="1" aria-label="More ${l}">+</button>
+      <button class="step" data-ab="${k}" data-d="1" aria-label="${T_('More {0}', T_(l))}">+</button>
     </div>`).join(''));
   for (const b of $('bd-abs').querySelectorAll('.step')) b.addEventListener('click', () => {
     const k = b.dataset.ab, d = +b.dataset.d;
@@ -2151,9 +2185,9 @@ function buildBuilder() {
   });
   // Design (1.8): seven shirts in the draft's own colours, the chosen one named on the label's line; Third Colour under Trim, None first.
   // KITS off offers Plain and Hoops alone, as 1.7's Pattern did, and no Third Colour (src/kit-design.js)
-  $('bd-design').innerHTML = KIT_DESIGNS.map(d => `<button data-design="${d}" aria-label="${KIT_DESIGN_NAMES[d]}"></button>`).join('');
+  $('bd-design').innerHTML = KIT_DESIGNS.map(d => `<button data-design="${d}" aria-label="${T_(KIT_DESIGN_NAMES[d])}"></button>`).join('');
   for (const b of $('bd-design').children) b.addEventListener('click', () => { draft.design = b.dataset.design; draft.hoops = draft.design === 'hoops'; renderBuilder(); });
-  $('bd-third').innerHTML = `<button class="sw none" data-c="">None</button>` + sw();   // named by what it says, so a voice can tap it; the row's label names the group
+  $('bd-third').innerHTML = `<button class="sw none" data-c="">${T_('None##third colour')}</button>` + sw();   // named by what it says, so a voice can tap it; the row's label names the group
   for (const b of $('bd-third').querySelectorAll('.sw')) b.addEventListener('click', () => { if (b.dataset.c) draft.third = b.dataset.c; else delete draft.third; renderBuilder(); });
   $('bd-name').addEventListener('input', () => {
     draft.name = $('bd-name').value; builderNote('');
@@ -2183,7 +2217,7 @@ function buildBuilder() {
   });
   $('bd-back').addEventListener('click', () => { renderTeams(); showScreen('s-teams'); });
   $('bd-del').addEventListener('click', () => {
-    if (!delArmed) { delArmed = true; confirmArm(); $('bd-del').textContent = 'Confirm Delete'; return; }
+    if (!delArmed) { delArmed = true; confirmArm(); $('bd-del').textContent = T_('Confirm Delete'); return; }
     if (confirmSoon()) return;
     custom = custom.filter(c => c.key !== editing.key);
     twoSel.teams = twoSel.teams.map(o => (o && keyOf(o) === editing.key ? null : o));   // a side showing it moves on as the screen is drawn (pickResolve)
@@ -2192,6 +2226,7 @@ function buildBuilder() {
 }
 function openBuilder(t) {
   if (!storeGate('create', () => openBuilder(t))) return;   // Create Team is in the Full Game (src/store.js)
+  if (!builderMade) { builderMade = true; buildBuilder(); }
   editing = t;
   draft = t ? { ...t } : { name:'', kit:'#2050b0', trim:'#f2efe6', ...Object.fromEntries(ABILITIES.map(([k]) => [k, 1])) };
   if (t && Array.isArray(t.names)) draft.names = t.names.map(e => e && { ...e });   // its own copy, so Back to Teams leaves the saved names as they were
@@ -2199,15 +2234,15 @@ function openBuilder(t) {
   codeTouched = !!t;
   $('bd-name').value = draft.name;
   $('bd-code').value = t ? t.id : autoCode('My Team');
-  $('bd-eyebrow').textContent = t ? 'Edit Team' : 'Create Team';
-  delArmed = false; $('bd-del').textContent = 'Delete Team';
+  $('bd-eyebrow').textContent = t ? T_('Edit Team') : T_('Create Team');
+  delArmed = false; $('bd-del').textContent = T_('Delete Team');
   levelChoosing = !t; levelNote = '';                        // a new team starts by choosing its level; a saved one opens as it is, with no level if it was made before them
   renderBuilder(); showScreen('s-build'); $('s-build').scrollTop = 0;
 }
 function renderBuilder() {
-  $('bd-title').textContent = draft.name.trim() || 'My Team';
+  $('bd-title').textContent = draft.name.trim() || T_('My Team');
   const named = squadCount(draft.names);
-  $('bd-squad-n').textContent = named ? `${named} of ${SQUAD_SIZE} Named` : 'No Names Yet';
+  $('bd-squad-n').textContent = named ? T_('{0} of {1} Named', named, SQUAD_SIZE) : T_('No Names Yet');
   const dsg = kitDesignOf(draft);
   $('bd-jersey').innerHTML = jersey(dsg === 'plain' ? { ...draft, third:undefined } : draft);   // Plain keeps no third (kitClean), so a third left from another design shows no edge
   if (draft.third && (draft.third === draft.kit || draft.third === draft.trim)) delete draft.third;   // a third colour is never the shirt's or the trim's: changing either onto it clears it
@@ -2218,7 +2253,7 @@ function renderBuilder() {
     b.innerHTML = jersey({ kit:draft.kit, trim:draft.trim, third:d === 'plain' ? undefined : draft.third, design:d, hoops:d === 'hoops' });
   }
   $('bd-design').style.setProperty('--n', shown);           // the strip in as many equal places as it shows: seven, or two halves with KITS off
-  $('bd-dname').textContent = KIT_DESIGN_NAMES[dsg];
+  $('bd-dname').textContent = T_(KIT_DESIGN_NAMES[dsg]);
   $('bd-third-f').hidden = !KITS.on || dsg === 'plain';     // Plain takes no third colour
   let gone = 0;
   for (const b of $('bd-third').querySelectorAll('.sw')) {
@@ -2233,17 +2268,16 @@ function renderBuilder() {
   const keep = levelChoosing && !!(lv || editing), del = !levelChoosing && !!editing;   // the row under the screen: Keep This Level or Delete Team beside Back, so the level list fits a phone sideways
   $('bd-level-keep').hidden = !keep; $('bd-del').hidden = !del; $('bd-row').classList.toggle('one', !keep && !del);
   for (const b of $('bd-level-grid').querySelectorAll('[data-level]')) b.setAttribute('aria-pressed', String(!!lv && b.dataset.level === lv.id));
-  $('bd-level-name').textContent = lv ? `${lv.name} · ${starsWords(lv.stars)}` : `No Level Set · ${BUDGET} Points`;
+  $('bd-level-name').textContent = lv ? `${T_(lv.name)} · ${starsWords(lv.stars)}` : `${T_('No Level Set')} · ${T_('{0} Points', BUDGET)}`;
   $('bd-level-stars').innerHTML = lv ? starsHtml(lv.stars, true) : '';
-  const note = lv && left > 0 ? `Spend ${left} more ${left === 1 ? 'point' : 'points'} to reach ${starsWords(lv.stars)}.` : levelNote;   // points taken off and not put back: why the shirt reads under the level
+  const note = lv && left > 0 ? TN_(left, 'Spend {0} more point to reach {1}.', 'Spend {0} more points to reach {1}.', starsWords(lv.stars)) : levelNote;   // points taken off and not put back: why the shirt reads under the level
   $('bd-level-note').textContent = note; $('bd-level-note').hidden = !note;
-  $('bd-left').textContent = 'Points Left ' + left; $('bd-left').classList.toggle('spent', left === 0);
+  $('bd-left').textContent = T_('Points Left {0}', left); $('bd-left').classList.toggle('spent', left === 0);
   for (const [k] of ABILITIES) {
     $('bd-p-' + k).innerHTML = pips(draft[k]);
     for (const b of $('bd-abs').querySelectorAll(`.step[data-ab="${k}"]`)) b.disabled = +b.dataset.d > 0 ? draft[k] >= 5 || left <= 0 : draft[k] <= 1;
   }
 }
-buildBuilder();
 
 /* Create Team's name check (src/names.js): the team's name and short name, as Save Team is pressed. The note says why and the field
    takes the focus; nothing is saved until both pass. A short name filled in for you never needs it (autoCode skips one the check turns away). */
@@ -2251,7 +2285,7 @@ function builderNote(text) { $('bd-name-note').textContent = text; $('bd-name-no
 function builderNamesOk() {
   const bad = !nameOk($('bd-name').value) ? $('bd-name') : !nameOk($('bd-code').value, 'code') ? $('bd-code') : null;
   if (!bad) return true;
-  builderNote(NAME_SAY);
+  builderNote(T_(NAME_SAY));
   if (bad.focus) bad.focus();
   return false;
 }
@@ -2268,7 +2302,7 @@ function squadOpen() {
   if (!draft) return;
   const names = Array.isArray(draft.names) ? draft.names : [];
   squadAt = Math.max(0, Array.from({ length:SQUAD_SIZE }, (_, i) => names[i]).findIndex(e => !e));
-  $('sq-title').textContent = draft.name.trim() || 'My Team';
+  $('sq-title').textContent = draft.name.trim() || T_('My Team');
   $('m-squad').hidden = false;
   squadShow(true);
 }
@@ -2284,17 +2318,17 @@ function squadRender() {
   const names = Array.isArray(draft.names) ? draft.names : [];
   $('sq-shirts').innerHTML = Array.from({ length:SQUAD_SIZE }, (_, i) => {
     const e = names[i], who = e ? e.k || e.s : '';
-    return `<button class="sq-shirt${e ? ' named' : ''}" data-n="${i}" aria-pressed="${i === squadAt}" aria-label="No. ${i + 1}, ${SQUAD_ROLES[i]}${who ? ', ' + esc(who) : ''}">${jersey(draft)}<b>${i + 1}</b></button>`;
+    return `<button class="sq-shirt${e ? ' named' : ''}" data-n="${i}" aria-pressed="${i === squadAt}" aria-label="${T_('No. {0}##shirt', i + 1)}, ${T_(SQUAD_ROLES[i])}${who ? ', ' + esc(who) : ''}">${jersey(draft)}<b>${i + 1}</b></button>`;
   }).join('');
   for (const b of $('sq-shirts').querySelectorAll('[data-n]')) b.addEventListener('click', () => squadGo(+b.dataset.n));
-  $('sq-role').textContent = `No. ${squadAt + 1} · ${SQUAD_ROLES[squadAt]}`;
-  $('sq-next').textContent = squadAt === SQUAD_SIZE - 1 ? 'First Shirt' : 'Next Shirt';
+  $('sq-role').textContent = `${T_('No. {0}##shirt', squadAt + 1)} · ${T_(SQUAD_ROLES[squadAt])}`;
+  $('sq-next').textContent = squadAt === SQUAD_SIZE - 1 ? T_('First Shirt') : T_('Next Shirt');
 }
 function squadNote(text) { $('sq-note').textContent = text; $('sq-note').hidden = !text; }
 /* What is typed for this shirt, kept if the check lets it be: true when the card may move on. */
 function squadKeep() {
   const s = $('sq-s').value, k = $('sq-k').value, bad = !nameOk(s) ? $('sq-s') : !nameOk(k) ? $('sq-k') : null;
-  if (bad) { squadNote(NAME_SAY); return false; }
+  if (bad) { squadNote(T_(NAME_SAY)); return false; }
   squadNames()[squadAt] = squadEntry({ s, k });
   if (!draft.names.some(Boolean)) delete draft.names;      // none named: no field, as a team never named
   squadNote('');
@@ -2337,15 +2371,15 @@ DEFAULT_FOCUS['m-squad'] = () => $('sq-next');
 /* hub */
 /* Saved progression uses counted scores for every fixture; detailed counters belong only to played matches. */
 function seasonRecord(s) {
-  return s.won + ' W · ' + s.drawn + ' D · ' + s.lost + ' L';
+  return T_('{0} W · {1} D · {2} L##won, drawn, lost', s.won, s.drawn, s.lost);
 }
-function recordedStatsHtml(s, label = 'Recorded Match Stats') {
+function recordedStatsHtml(s, label = K_('Recorded Match Stats')) {
   const pair = (v, made = 'made') => v[made] + '/' + v.att;
   const row = (label, value) => `<tr><th scope="row">${label}</th><td>${value}</td></tr>`;
-  return `<table class="saved-stats"><caption>${label} · your team</caption><tbody>${
-    row('Conversions', pair(s.conv)) + row('Penalty Goals', pair(s.pen)) + row('Drop Goals', pair(s.dg))
-    + row('Tackles', pair(s.tk)) + row('Duels', pair(s.duelN, 'won')) + row('Metres Made', Math.round(s.gain))
-  }</tbody></table><p class="stat-note">Made / attempted; duels won / attempted. Metres Made is ground gained with the ball.</p>`;
+  return `<table class="saved-stats"><caption>${T_(label)} · ${T_('your team')}</caption><tbody>${
+    row(T_('Conversions'), pair(s.conv)) + row(T_('Penalty Goals'), pair(s.pen)) + row(T_('Drop Goals'), pair(s.dg))
+    + row(T_('Tackles'), pair(s.tk)) + row(T_('Duels'), pair(s.duelN, 'won')) + row(T_('Metres Made'), Math.round(s.gain))
+  }</tbody></table><p class="stat-note">${T_('Made / attempted; duels won / attempted. Metres Made is ground gained with the ball.')}</p>`;
 }
 /* The Trophy Cabinet: league seasons and, beside them, finished cups (src/ui-cups.js), each marked in its kind's metal (TROPHY_METAL,
    src/cups.js: gold or silver) with its kind's name, and a trophy in its kind's shape (TROPHY_SHAPE, by data-kind); the tally counts each kind won, a cup's only once one is kept. A trophy is drawn
@@ -2354,24 +2388,24 @@ function recordedStatsHtml(s, label = 'Recorded Match Stats') {
 function renderCabinet(id) {
   const history = champHistory.slice().reverse();
   const totals = savedHonours();
-  const tally = [['league', 'Title', 'Titles', totals.champions], ['league', 'Grand Slam', 'Grand Slams', totals.grandSlams], ['triple', 'Triple Crown', 'Triple Crowns', totals.tripleCrowns],
-    ...[['euro', 'European Cup', 'European Cups'], ['world', 'World Cup', 'World Cups'], ['tour', 'Tour', 'Tours']].map(([k, a, b]) => [k, a, b, totals[k] || 0]).filter(t => t[3] > 0)];
+  const tally = [['league', totals.champions, n => TN_(n, '{0} Title', '{0} Titles')], ['league', totals.grandSlams, n => TN_(n, '{0} Grand Slam', '{0} Grand Slams')], ['triple', totals.tripleCrowns, n => TN_(n, '{0} Triple Crown', '{0} Triple Crowns')],
+    ...[['euro', n => TN_(n, '{0} European Cup', '{0} European Cups')], ['world', n => TN_(n, '{0} World Cup', '{0} World Cups')], ['tour', n => TN_(n, '{0} Tour', '{0} Tours')]].map(([k, say]) => [k, totals[k] || 0, say]).filter(t => t[1] > 0)];
   const metal = k => (typeof trophyMetal === 'function' ? trophyMetal(k) : 'silver');   // a build without the cups: every entry is a League
   const won = on => (on ? ' data-won' : '');
-  const kindTag = (k, on) => `<span class="cup-kind" data-kind="${k}" data-metal="${metal(k)}"${won(on)}>${{ league:'League', euro:'European Cup', world:'World Cup', tour:'Home Nations Tour' }[k]}</span>`;
+  const kindTag = (k, on) => `<span class="cup-kind" data-kind="${k}" data-metal="${metal(k)}"${won(on)}>${T_({ league:K_('League'), euro:K_('European Cup'), world:K_('World Cup'), tour:K_('Home Nations Tour'), county:K_('County Cup') }[k])}</span>`;
   $(id).innerHTML = (typeof lockerFanCabinet === 'function' ? lockerFanCabinet() : '')   // Super Fan trophies first, their own kind, never in the tally (src/ui-locker.js)
-    + `<p class="stat-note">Last 10 completed seasons and 10 cups · saved on this device.</p>`
-    + (history.length ? `<p class="cabinet-tally">${tally.map(([k, singular, plural, n]) => `<span class="ck" data-kind="${k}" data-metal="${metal(k)}"${won(n > 0)}>${n} ${n === 1 ? singular : plural}</span>`).join(' · ')}</p>` + history.map((c, i) => {
+    + `<p class="stat-note">${T_('Last 10 completed seasons and 10 cups · saved on this device.')}</p>`
+    + (history.length ? `<p class="cabinet-tally">${tally.map(([k, n, say]) => `<span class="ck" data-kind="${k}" data-metal="${metal(k)}"${won(n > 0)}>${say(n)}</span>`).join(' · ')}</p>` + history.map((c, i) => {
       if (c.kind && c.kind !== 'league') return cupEntryHtml(c, i, kindTag(c.kind, cupWinner(c.cup) === c.cup.user));
       const rows = standings(c), place = rows.findIndex(r => r.i === c.user) + 1, s = seasonSummary(c);
       const awards = honours(c, rows).filter(h => h[1] === c.user).map(h => h[0]);
-      return `<article class="season-entry"><p class="eyebrow">${kindTag('league', awards.includes('Champions') || awards.includes('Grand Slam'))}${i === 0 ? 'Most Recent' : 'Earlier Season'}</p><h3>${esc(c.teams[c.user].name)} · ${ordinal(place)}</h3><p>${s.played ? seasonRecord(s) : 'No matches played'}</p><p>Points ${s.pointsFor} for / ${s.pointsAgainst} against · Tries ${s.triesFor} for / ${s.triesAgainst} against</p><p class="season-awards">${awards.length ? awards.join(' · ') : 'No honours'}</p></article>`;
-    }).join('') : '<p class="stat-note">Complete a championship to record your first season here.</p>');
+      return `<article class="season-entry"><p class="eyebrow">${kindTag('league', awards.includes('Champions') || awards.includes('Grand Slam'))}${i === 0 ? T_('Most Recent') : T_('Earlier Season')}</p><h3>${esc(sideName(c.teams[c.user]))} · ${ordinal(place)}</h3><p>${s.played ? seasonRecord(s) : T_('No matches played')}</p><p>${T_('Points {0} for / {1} against', s.pointsFor, s.pointsAgainst)} · ${T_('Tries {0} for / {1} against', s.triesFor, s.triesAgainst)}</p><p class="season-awards">${awards.length ? awards.map(h => T_(h)).join(' · ') : T_('No honours')}</p></article>`;
+    }).join('') : `<p class="stat-note">${T_('Complete a championship to record your first season here.')}</p>`);
 }
 function renderSeasonSummary(c) {
   const s = seasonSummary(c);
-  $('hub-summary').innerHTML = `<p class="eyebrow">Your Season · ${s.played} of 5 Played</p><p class="season-record">${s.played ? seasonRecord(s) : 'No matches played'}</p><p>Points ${s.pointsFor} for / ${s.pointsAgainst} against · Tries ${s.triesFor} for / ${s.triesAgainst} against</p>`
-    + (s.detailedMatches ? `<details class="season-details"><summary>Recorded Season Stats · ${s.detailedMatches} ${s.detailedMatches === 1 ? 'Match' : 'Matches'}</summary>${recordedStatsHtml(s.stats, 'Recorded Season Totals')}<p class="stat-note">Totals cover ${s.detailedMatches} recorded ${s.detailedMatches === 1 ? 'match' : 'matches'}${s.legacyMatches ? '; older matches have scores and tries only' : ''}.</p></details>` : `<p class="stat-note">${c.round >= 5 ? 'This season has scores and tries only.' : 'Detailed stats appear here after your next played match.'}</p>`);
+  $('hub-summary').innerHTML = `<p class="eyebrow">${T_('Your Season')} · ${T_('{0} of 5 Played', s.played)}</p><p class="season-record">${s.played ? seasonRecord(s) : T_('No matches played')}</p><p>${T_('Points {0} for / {1} against', s.pointsFor, s.pointsAgainst)} · ${T_('Tries {0} for / {1} against', s.triesFor, s.triesAgainst)}</p>`
+    + (s.detailedMatches ? `<details class="season-details"><summary>${T_('Recorded Season Stats')} · ${TN_(s.detailedMatches, '{0} Match', '{0} Matches')}</summary>${recordedStatsHtml(s.stats, K_('Recorded Season Totals'))}<p class="stat-note">${s.legacyMatches ? TN_(s.detailedMatches, 'Totals cover {0} recorded match; older matches have scores and tries only.', 'Totals cover {0} recorded matches; older matches have scores and tries only.') : TN_(s.detailedMatches, 'Totals cover {0} recorded match.', 'Totals cover {0} recorded matches.')}</p></details>` : `<p class="stat-note">${c.round >= 5 ? T_('This season has scores and tries only.') : T_('Detailed stats appear here after your next played match.')}</p>`);
 }
 function renderHub() {
   const c = champ; if (!c) return;
@@ -2381,8 +2415,8 @@ function renderHub() {
   const T = c.teams;
   const rows = standings(c);
   const title = chaseTitle(c, rows);
-  $('hub-eyebrow').textContent = 'Championship · ' + T[c.user].name;
-  $('hub-title').textContent = title;
+  $('hub-eyebrow').textContent = T_('Championship') + ' · ' + sideName(T[c.user]);
+  $('hub-title').textContent = T_(title);
   const prize = title === 'Grand Slam' || title === 'Champions' || title === 'Triple Crown';
   $('hub-title').classList.toggle('gold', done && (title === 'Grand Slam' || title === 'Champions'));
   $('hub-chase').textContent = chaseLine(c, rows);
@@ -2391,26 +2425,26 @@ function renderHub() {
     const { pair } = userFixture(c);
     const [h, a] = pair;
     const stake = fixtureStake(c, rows);
-    const mates = c.fixtures[c.round].filter(p => p !== pair).map(p => esc(T[p[0]].name) + ' v ' + esc(T[p[1]].name));
+    const mates = c.fixtures[c.round].filter(p => p !== pair).map(p => T_('{0} v {1}', esc(sideName(T[p[0]])), esc(sideName(T[p[1]]))));
     const later = [];
     for (let r = c.round + 1; r < 5; r++) {
       const p = c.fixtures[r].find(x => x[0] === c.user || x[1] === c.user);
-      later.push('Round ' + (r + 1) + ' · ' + esc(T[p[0] === c.user ? p[1] : p[0]].name));
+      later.push(T_('Round {0}', r + 1) + ' · ' + esc(sideName(T[p[0] === c.user ? p[1] : p[0]])));
     }
     const foe = T[h === c.user ? a : h];
     $('hub-next').innerHTML = `
       <div class="stack">
         <div class="fixture">
           <span class="fx-team">${jersey(T[h])}${realHub(T[h])}</span>
-          <span class="fx-v">V</span>
+          <span class="fx-v">${T_('V##fixture')}</span>
           <span class="fx-team r">${realHub(T[a])}${jersey(T[a])}</span>
           ${stake ? `<p class="stake">${stake}</p>` : ''}
         </div>
-        ${outmatched(T[c.user], foe) ? '<p class="eyebrow">Stronger Side</p>' : ''}
-        <button class="btn primary" id="hub-play">Play Match</button>
+        ${outmatched(T[c.user], foe) ? `<p class="eyebrow">${T_('Stronger Side')}</p>` : ''}
+        <button class="btn primary" id="hub-play">${T_('Play Match')}</button>
         ${mates.length || later.length ? `<div class="path">
-          ${mates.length ? `<p class="eyebrow">Also This Round</p><p class="ln">${mates.join(' · ')}</p>` : ''}
-          ${later.length ? `<p class="eyebrow">Still to Come</p><p class="ln">${later.join(' · ')}</p>` : ''}
+          ${mates.length ? `<p class="eyebrow">${T_('Also This Round')}</p><p class="ln">${mates.join(' · ')}</p>` : ''}
+          ${later.length ? `<p class="eyebrow">${T_('Still to Come')}</p><p class="ln">${later.join(' · ')}</p>` : ''}
         </div>` : ''}
       </div>`;
     $('hub-play').addEventListener('click', () => { const { opp } = userFixture(champ); startMatch(champ.teams[champ.user], champ.teams[opp], true); });
@@ -2418,28 +2452,28 @@ function renderHub() {
   } else {
     if (typeof cupEuroHub === 'function' && cupEuroHub(c, rows)) { /* won a European league: Play European Cup or Not Now (src/ui-cups.js) */ }
     else {
-      $('hub-next').innerHTML = `<button class="btn primary" id="hub-new">New Championship</button>`;
+      $('hub-next').innerHTML = `<button class="btn primary" id="hub-new">${T_('New Championship')}</button>`;
       $('hub-new').addEventListener('click', () => { archiveChampionship(champ); champ = null; save(); homeShow('champ'); });   // the competitions are on the home
     }
-    $('hub-hon').innerHTML = honours(c, rows).map(([t, i, gold]) => `<div class="hon${gold ? ' gold' : ''}"><span class="eyebrow">${t}</span><b>${esc(T[i].name)}</b></div>`).join('');
+    $('hub-hon').innerHTML = honours(c, rows).map(([t, i, gold]) => `<div class="hon${gold ? ' gold' : ''}"><span class="eyebrow">${T_(t)}</span><b>${esc(sideName(T[i]))}</b></div>`).join('');
     $('hub-hon').hidden = false;
   }
   $('hub-table').innerHTML = rows.map((r, n) => `
     <tr class="${r.i === c.user ? 'me' : ''}">
       <td class="rk">${c.round ? n + 1 : '–'}</td>
-      <td class="t"><span class="chip" style="--k:${HEX.test(T[r.i].kit) ? T[r.i].kit : '#888888'}"></span>${esc(T[r.i].name)}</td>
+      <td class="t"><span class="chip" style="--k:${HEX.test(T[r.i].kit) ? T[r.i].kit : '#888888'}"></span>${esc(sideName(T[r.i]))}</td>
       <td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.PD > 0 ? '+' : ''}${r.PD}</td><td>${r.BP}</td><td class="pts">${r.Pts}</td>
     </tr>`).join('');
   $('hub-results').innerHTML = c.results.map((rd, k) => ({ rd, k })).reverse().map(({ rd, k }) => `
-    <div class="rd"><p class="eyebrow">Round ${k+1}</p>
-      ${rd.map(r => { const mine = r.h === c.user || r.a === c.user; return `<div class="result-entry"><div class="res${mine ? ' me' : ''}"><span class="h">${esc(T[r.h].name)}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(T[r.a].name)}</span></div>${mine && r.stats ? `<details class="match-details"><summary>Recorded Match Stats</summary>${recordedStatsHtml(r.stats)}</details>` : ''}</div>`; }).join('')}
+    <div class="rd"><p class="eyebrow">${T_('Round {0}', k+1)}</p>
+      ${rd.map(r => { const mine = r.h === c.user || r.a === c.user; return `<div class="result-entry"><div class="res${mine ? ' me' : ''}"><span class="h">${esc(sideName(T[r.h]))}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(sideName(T[r.a]))}</span></div>${mine && r.stats ? `<details class="match-details"><summary>${T_('Recorded Match Stats')}</summary>${recordedStatsHtml(r.stats)}</details>` : ''}</div>`; }).join('')}
     </div>`).join('');
-  $('hub-reset').textContent = 'Start Fresh'; resetArmed = false;
+  $('hub-reset').textContent = T_('Start Fresh'); resetArmed = false;
 }
 let resetArmed = false;
 $('hub-back').addEventListener('click', goHome);
 $('hub-reset').addEventListener('click', () => {
-  if (!resetArmed) { resetArmed = true; confirmArm(); $('hub-reset').textContent = 'Tap Again to Start Fresh'; return; }
+  if (!resetArmed) { resetArmed = true; confirmArm(); $('hub-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;
   archiveChampionship(champ); champ = null; save(); goHome();
 });
