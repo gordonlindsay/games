@@ -71,7 +71,7 @@ function boothCoverReplay(d,take,set,dt) {
   daySample(take,take.t+dt);
   if (frames.length < 2) return;                       // the sampler discards a discontinuity
   const shot = dayFieldShot(take,team);
-  Object.assign(shot,{ tackle:true, credit:1-team, booth:'36', detail:'Cover tackle',
+  Object.assign(shot,{ tackle:true, credit:1-team, booth:'36', detail:K_('Cover tackle'),
     cutAt:dayCutTime(frames,shot.span), rank:5 });
   dayStoreHighlight(d,shot);
 }

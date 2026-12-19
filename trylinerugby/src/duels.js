@@ -6,10 +6,10 @@
    M.duels: 'off' (AI v AI, the menu demo, and the headless default),
    'live' (a match you play; the close-up runs) or 'instant' (resolved at the trigger, for tools). */
 const DUEL = {
-  past:   { name:'Get Past', rig:1, tk:1.20, win:[0.30,0.23,0.17], mod:['pace','power'],       cpu:[0,0.20,0.40] }, // feint chance
-  pass:   { name:'Key Pass', rig:2, tk:1.20, win:[0.32,0.24,0.18], mod:['handling','pace'],    cpu:[0,0.06,0.12] }, // commit jitter, s
-  tackle: { name:'Tackle',   rig:1, tk:1.20, win:[0.30,0.23,0.17], mod:['power','pace'],       cpu:[0.15,0.30,0.50] }, // step chance
-  block:  { name:'Block',    rig:2, tk:1.05, win:[0.26,0.20,0.15], mod:['handling','handling'], cpu:[0,0.15,0.30] }, // dummy chance
+  past:   { name:K_('Get Past'), rig:1, tk:1.20, win:[0.30,0.23,0.17], mod:['pace','power'],       cpu:[0,0.20,0.40] }, // feint chance
+  pass:   { name:K_('Key Pass'), rig:2, tk:1.20, win:[0.32,0.24,0.18], mod:['handling','pace'],    cpu:[0,0.06,0.12] }, // commit jitter, s
+  tackle: { name:K_('Tackle##move'),   rig:1, tk:1.20, win:[0.30,0.23,0.17], mod:['power','pace'],       cpu:[0.15,0.30,0.50] }, // step chance
+  block:  { name:K_('Block##move'),    rig:2, tk:1.05, win:[0.26,0.20,0.15], mod:['handling','handling'], cpu:[0,0.15,0.30] }, // dummy chance
 };
 const DUEL_GRACE = 0.30, DUEL_OUTRO = 0.55, DUEL_SKIP = 0.25, DUEL_GAP = 30, DUEL_LAST_GAP = 6;
 /* The Tackle duel's trigger (findTackleDuel), one line so the harness can try values: TDUEL='{"hold":0.5}' node tools/bot.mjs. hold: the CPU
@@ -353,25 +353,25 @@ function settle(c, res, act) {
   const U = c.U, O = c.O, won = res === 'ok' || res === 'perfect';
   let out, verdict;
   if (c.kind === 'past') {
-    if (won && act === c.open) { out = 'break'; verdict = 'Line Break'; }
-    else if (won) { out = 'tackled'; verdict = 'Wrong Way'; }
-    else if (rnd() < tackleChance(O, U, 'ai', res === 'early')) { out = 'tackled'; verdict = res === 'early' ? 'Too Early' : 'Too Late'; }
-    else { out = 'broken'; verdict = 'Broken Tackle'; }
+    if (won && act === c.open) { out = 'break'; verdict = K_('Line Break'); }
+    else if (won) { out = 'tackled'; verdict = K_('Wrong Way'); }
+    else if (rnd() < tackleChance(O, U, 'ai', res === 'early')) { out = 'tackled'; verdict = res === 'early' ? K_('Too Early') : K_('Too Late'); }
+    else { out = 'broken'; verdict = K_('Broken Tackle'); }
   } else if (c.kind === 'pass') {
     const right = c.drift ? 'dummy' : 'pass';
-    if (won && act === right) { out = right === 'pass' ? 'drawn' : 'sold'; verdict = right === 'pass' ? 'Draw and Pass' : 'Dummy'; }
-    else if (won && act === 'pass') { out = 'covered'; verdict = 'Covered'; }               // he'd drifted onto the runner
+    if (won && act === right) { out = right === 'pass' ? 'drawn' : 'sold'; verdict = right === 'pass' ? K_('Draw and Pass') : K_('Dummy'); }
+    else if (won && act === 'pass') { out = 'covered'; verdict = T_('Covered##the receiver was marked'); }               // he'd drifted onto the runner
     else if (won || (res === 'early' && act === 'dummy') || res === 'late') {               // dummied a man coming at you, or held on
-      if (rnd() < tackleChance(O, U, 'ai')) { out = 'tackled'; verdict = won ? 'Not Fooled' : res === 'early' ? 'Too Early' : 'Too Late'; }
-      else { out = 'broken'; verdict = 'Broken Tackle'; }
-    } else { out = 'early'; verdict = 'Too Early'; }
+      if (rnd() < tackleChance(O, U, 'ai')) { out = 'tackled'; verdict = won ? K_('Not Fooled') : res === 'early' ? K_('Too Early') : K_('Too Late'); }
+      else { out = 'broken'; verdict = K_('Broken Tackle'); }
+    } else { out = 'early'; verdict = K_('Too Early'); }
   } else if (c.kind === 'tackle') {
-    if (won) { out = 'bighit'; verdict = matchMild() ? 'Stopped' : 'Big Hit'; }
-    else if (rnd() < tackleChance(U, O, res === 'early' ? 'dive' : 'contact', O.side > 0)) { out = 'tackled'; verdict = res === 'early' ? 'Too Early' : 'Too Late'; }
-    else { out = 'missed'; verdict = 'Missed'; }
+    if (won) { out = 'bighit'; verdict = matchMild() ? K_('Stopped') : K_('Big Hit'); }
+    else if (rnd() < tackleChance(U, O, res === 'early' ? 'dive' : 'contact', O.side > 0)) { out = 'tackled'; verdict = res === 'early' ? K_('Too Early') : K_('Too Late'); }
+    else { out = 'missed'; verdict = K_('Missed'); }
   } else {
-    if (won) { out = res === 'perfect' ? 'intercept' : 'knock'; verdict = res === 'perfect' ? 'Intercepted' : 'Knocked Down'; }
-    else { out = 'pass'; verdict = res === 'early' ? 'Too Early' : 'Too Late'; }
+    if (won) { out = res === 'perfect' ? 'intercept' : 'knock'; verdict = res === 'perfect' ? K_('Intercepted') : K_('Knocked Down'); }
+    else { out = 'pass'; verdict = res === 'early' ? K_('Too Early') : K_('Too Late'); }
   }
   c.out = out; c.verdict = verdict;
   const good = ['break', 'drawn', 'sold', 'bighit', 'intercept', 'knock'].includes(out);
@@ -383,7 +383,7 @@ function settle(c, res, act) {
   if (M.two) { const SD = sideOf(c.own).duel; SD.fails = good ? 0 : SD.fails + 1; }   // the catch-up aid counts each owner's own failures
   if (good) sfx('cheer');
   if (['tackled', 'bighit'].includes(out)) { sfx('tackle'); buzz(25); }
-  say(verdict, good ? '' : 'small', ours ? c.U.team : c.O.team, good && res === 'perfect' && c.kind !== 'block' ? 'Perfect' : null);
+  say(verdict, good ? '' : 'small', ours ? c.U.team : c.O.team, good && res === 'perfect' && c.kind !== 'block' ? K_('Perfect') : null);
   if (M.duels === 'instant') { applyDuel(c); return; }
   c.skipAt = c.t + DUEL_SKIP;
   finishCut(() => applyDuel(c), Math.max(DUEL_OUTRO + (res === 'perfect' ? 0.1 : 0), c.endT - c.t));

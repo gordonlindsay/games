@@ -155,7 +155,7 @@ function kidsChase(p, inp, dt) {                           // the stick let go w
    opening it again does not skip it either. Touch, the keyboard (the figures, Backspace, Escape, and Tab inside the card:
    the rest of the page is inert while it is open) and a controller (the card is the nav layer, Back is Cancel) all reach it. Only a
    right answer calls onPass. */
-const KIDS_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const KIDS_WORDS = [K_('zero'), K_('one'), K_('two'), K_('three'), K_('four'), K_('five'), K_('six'), K_('seven'), K_('eight'), K_('nine'), K_('ten'), K_('eleven'), K_('twelve'), K_('thirteen'), K_('fourteen'), K_('fifteen'), K_('sixteen'), K_('seventeen'), K_('eighteen'), K_('nineteen')];
 const KIDS_GATE = { tries:2, rest:10000, restMax:60000 };   // wrong answers in a row before the keys rest; the first rest (ms), doubling to restMax
 const KIDS_ASKS = [];                                      // [a, b]: 13 to 19 times 6 to 9 with a three-figure answer, 102 to 171 (22 questions), past the times tables a child knows
 for (let a = 13; a <= 19; a++) for (let b = 6; b <= 9; b++) if (a*b >= 100) KIDS_ASKS.push([a, b]);
@@ -167,11 +167,11 @@ function kidsPick(n) {                                     // 0..n-1 from the br
 function kidsAsk() {
   const g = kidsGate, q = KIDS_ASKS[kidsPick(KIDS_ASKS.length)];
   g.a = q[0]; g.b = q[1]; g.answer = String(g.a*g.b); g.typed = '';
-  $('pg-q').textContent = 'What is ' + KIDS_WORDS[g.a] + ' times ' + KIDS_WORDS[g.b] + '?';
+  $('pg-q').textContent = T_('What is {0} times {1}?', T_(KIDS_WORDS[g.a]), T_(KIDS_WORDS[g.b]));
 }
 function kidsGateShow(wrong) {
   const el = $('pg-ans'), rest = !!kidsGateRest;
-  el.textContent = rest ? 'Wait' : kidsGate.typed || (wrong ? 'Try Again' : '');
+  el.textContent = rest ? T_('Wait##the keys are resting') : kidsGate.typed || (wrong ? T_('Try Again') : '');
   el.classList.toggle('wrong', rest || !!wrong);
   $('m-gate').classList.toggle('rest', rest);              // the keys dim and a bar runs down the answer box (styles.css)
   if (rest) el.style.setProperty('--pg-rest', Math.max(0, kidsGateRest.until - Date.now()) + 'ms');

@@ -38,7 +38,8 @@ const relevant = m => JSON.stringify({ players:m.players.map(p => [p.x,p.y,p.vx,
   ok(!free.some(a => a[0] === 'Marked') && free.filter(a => a[0] === 'Free').length === 1, 'the free shoulder man is named Free, and it stays while he is the target');
   // A long pass changes the selected target; the warning must follow it, never its skipped man.
   Object.assign(own[2], { x:52, y:48 }); Object.assign(opp[0], { x:53, y:48 });
-  T.input.jy = 1; S.side(0).pass = { mode:'hold', t:C.LONG.arm + 0.02 };
+  // with the hold setting the length (PASS_LEN, 2026-12-19) it takes a full hold to reach him, 18m out; before it, any hold past LONG.arm
+  T.input.jy = 1; S.side(0).pass = { mode:'hold', t:C.PASS_LEN && C.PASS_LEN.on ? C.PASS_LEN.full : C.LONG.arm + 0.02 };
   ok(C.shownPass(own[0]).gold && C.shownPass(own[0]).to === own[2], 'long pass selects the farther runner');
   ok(paint().filter(a => a[0] === 'Marked').length === 1, 'long target gets one warning');
   own[2].y = 70; opp[0].y = 70; T.input.jy = 0; S.side(0).pass = null;

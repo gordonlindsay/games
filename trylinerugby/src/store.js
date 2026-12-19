@@ -39,10 +39,12 @@ const STORE_IMPORT = false;
    with both, so it can never go out without its stated, agreed share. A club the game does not have yet is appended to CLUBS
    (data.js) first. crest is null, or the club's crest as an image inside the game (crests/<key>.png, .webp or .svg), set only once the
    club has supplied it with its written permission: the Super Fan's shield in My Team's box then shows it in place of the kit colours (once agreed is true too), and
-   tools/build.mjs puts the file in the game's shell (offline, and in the app). tools/listing.mjs reads this list as plain data: keep it
+   tools/build.mjs puts the file in the game's shell (offline, and in the app). third is optional: the club's third colour, a hex, for its
+   Super Fan home (storeTheme, src/ui-store.js) where its side in data.js has none of its own, so the shirt in a match stays as it is
+   (Farnham's crest yellow, #f9e606; its hoops black and white). tools/listing.mjs reads this list as plain data: keep it
    literals only. */
 const FAN_CLUBS = [
-  { key:'farnham', name:'Farnham RUFC', product:'tryline.fan.farnham', share:50, agreed:false, team:'FAR', crest:null },
+  { key:'farnham', name:'Farnham RUFC', product:'tryline.fan.farnham', share:50, agreed:false, team:'FAR', crest:null, third:'#f9e606' },
 ];
 const STORE_LINKS = {                      // each opens outside the game, and only after the grown-up check
   privacy:'https://gordonlindsay.github.io/games/trylinerugby/privacy.html',
@@ -149,7 +151,7 @@ function storeTeamFree(t, cat) {
 const storeShareOk = c => c.agreed === true && typeof c.share === 'number' && Number.isFinite(c.share) && c.share > 0 && c.share <= 100;
 /* The share is of what we receive (the proceeds, after the store's commission), never of the price. tools/listing.mjs holds
    superfan.html to these same words. */
-const storeShareLine = c => 'Supports ' + c.name + ': ' + c.share + '% of what we receive for every Super Fan unlock goes to the club.';
+const storeShareLine = c => T_('Supports {0}: {1}% of what we receive for every Super Fan unlock goes to the club.', c.name, c.share);
 /* What can be bought, in the app: for a locked feature, what unlocks it; for the Grown-Ups panel (f null), all not yet owned.
    A Super Fan club is offered only once its share is set and agreed. */
 function storeOffers(f) {
@@ -172,7 +174,7 @@ function storeWallMail(c, name) {
   const n = storeWallName(name);
   if (!c || !c.name || n.length < 2) return null;
   const subject = "Supporters' Wall: " + c.name;
-  const body = ['Name: ' + n, 'Club: ' + c.name, '', "I am 18 or over. I agree to be listed on the Supporters' Wall by this name, and I can ask to be removed at any time."].join('\r\n');
+  const body = [T_('Name: {0}', n), T_('Club: {0}', c.name), '', T_("I am 18 or over. I agree to be listed on the Supporters' Wall by this name, and I can ask to be removed at any time.")].join('\r\n');
   return 'mailto:' + STORE_MAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
 }
 

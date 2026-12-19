@@ -1,4 +1,66 @@
-// The edition follows the side being covered, never the reader's phone or the opponent.
+/* The press is kept as what it says, never as words in a language: each line is its English phrase (marked K_) and the values that fill it,
+   kept with the cutting in the save (cutting.say), and put into the game's language only as it is shown (pressSay), so a new language changes
+   every article, the saved ones too. The cutting also keeps the same lines said in English (title, copy, stats, score), as every save is
+   English (src/lang.js). A whole sentence is one phrase; sentences side by side, a list and a count are phrases of their own.
+   The edition follows the game's language (the owner, build 12): the local paper's own edition, in the covered side's language, is gone. A side
+   the local paper covers (pressLanguage) still has the local paper's lines, in the game's language like every other. A cutting kept before
+   build 12 has no say: it shows its English, or its local edition where that is in the game's language. */
+const pressLine=(k,...v)=>({k,v});                         // T_(k, ...v)
+const pressCount=(n,one,many,...v)=>({n,k:[one,many],v});   // TN_(n, one, many, ...v)
+const pressSide=name=>({side:String(name||'')});          // a side's name: a nation's in the language, a club's as it is
+const pressCat=(...cat)=>({cat});                          // names and numbers side by side, no words: a score, a side's #5
+const pressLow=x=>({low:x});                               // in lower case: a position inside a sentence
+function pressList(items,dots=false){                      // two or three counts as one phrase: '2 tries, 3 tackles'
+  if(items.length<2)return items[0]||'';
+  return items.length===2?pressLine(dots?K_('{0} · {1}##two figures from a match, side by side'):K_('{0}, {1}##two figures from a match, in a list'),...items):
+    pressLine(dots?K_('{0} · {1} · {2}##three figures from a match, side by side'):K_('{0}, {1}, {2}##three figures from a match, in a list'),...items.slice(0,3));
+}
+const pressAnd=(a,b)=>pressLine(K_('{0} {1}##two sentences, one after the other'),a,b);
+function pressSideName(name){
+  if(langCode==='en')return name;
+  const t=[...careerNations('men'),...careerNations('women'),CUP_TOUR_SIDE].find(t=>t.name===name);
+  return t?sideName(t):name;
+}
+/* A line as it is shown; en: as it is kept, in English, whatever the language */
+function pressSay(x,en=false,d=0){
+  if(typeof x==='string')return x;
+  if(typeof x==='number')return String(x);
+  if(!x||typeof x!=='object'||d>8)return '';
+  const say=y=>pressSay(y,en,d+1);
+  if(typeof x.side==='string')return en?x.side:pressSideName(x.side);
+  if(Array.isArray(x.cat))return x.cat.map(say).join('');
+  if(x.low)return say(x.low).toLowerCase();
+  const v=Array.isArray(x.v)?x.v.map(say):[];
+  let k=x.k;
+  if(Array.isArray(k)){
+    if(!Number.isInteger(x.n))return '';
+    k=en?(x.n===1?k[0]:k[1]):langPlural(x.n,k[0],k[1]);
+    v.unshift(String(x.n));
+  }
+  if(typeof k!=='string')return '';
+  return en?langFill(langBare(k),v):T_(k,...v);
+}
+/* What a save may hold: lines of the shapes above, of a sensible size */
+function pressClean(x,d=0){
+  if(typeof x==='string')return x.slice(0,160);
+  if(typeof x==='number')return Number.isFinite(x)?x:'';
+  if(!x||typeof x!=='object'||Array.isArray(x)||d>6)return '';
+  const list=v=>Array.isArray(v)?v.slice(0,4).map(y=>pressClean(y,d+1)):[];
+  if(typeof x.side==='string')return {side:x.side.slice(0,64)};
+  if(Array.isArray(x.cat))return {cat:list(x.cat)};
+  if(x.low)return {low:pressClean(x.low,d+1)};
+  if(typeof x.k==='string')return {k:x.k.slice(0,240),v:list(x.v)};
+  if(Array.isArray(x.k)&&typeof x.k[0]==='string'&&typeof x.k[1]==='string'&&Number.isInteger(x.n))return {n:x.n,k:[x.k[0].slice(0,240),x.k[1].slice(0,240)],v:list(x.v)};
+  return '';
+}
+const PRESS_SAID=['title','copy','stats','score','result'];
+/* The report's lines said in English, as the save keeps them */
+function pressEnglish(r){
+  const s=r.say||{};
+  for(const k of ['title','copy','stats','score'])if(k in s)r[k]=pressSay(s[k],true);
+  return r;
+}
+// The local paper covers the sides of its own country, never the reader's phone or the opponent.
 const pressLanguages={en:'English',fr:'Français',it:'Italiano',ja:'日本語',es:'Español'};
 function pressLanguage(side,international){
   if(!side||side.custom)return 'en';
@@ -18,75 +80,41 @@ function cleanEdition(row,v){
     const p=v.photo;
     row.photo=pressPortrait({...p,name:p.team},p.look,p.n,p.name);
   }
-  if(v.local&&Object.hasOwn(pressLanguages,v.local.lang)&&v.local.lang!=='en'){
+  if(v.say&&typeof v.say==='object'&&!Array.isArray(v.say)){
+    row.say={};
+    for(const k of PRESS_SAID)if(k in v.say)row.say[k]=pressClean(v.say[k]);
+  }
+  if(v.local&&Object.hasOwn(pressLanguages,v.local.lang)&&v.local.lang!=='en'){   // a cutting from before build 12
     const {lang,title,copy}=v.local;
     if(typeof title==='string'&&typeof copy==='string') row.local={lang,title:title.slice(0,320),copy:copy.slice(0,320)};
   }
 }
+/* The local paper's lines, for a side it covers: in the game's language, as every line is */
 function pressEdition(cr,r,side,event,star,opponent){
   if(!side)return;
   r.photo=pressPortrait(side,careerLook(cr.look,careerCat(cr)),cr.num,cr.name);
   const lang=pressLanguage(side,event==='call'||(event!=='move'&&cr.phase==='intl'));
   if(lang==='en')return;
-  const i=['en','fr','it','ja','es'].indexOf(lang);
-  const name=cr.name||'#'+cr.num,club=side.name,from=cr.club.name;
-  const stories={
-    move:[
-      [name+' signs for '+club,'A move from '+from+' to '+club+' for the new No. '+cr.num+'.'],
-      [name+' rejoint '+club,'En provenance de '+from+', '+name+' portera le numéro '+cr.num+'.'],
-      [name+' firma per '+club,'In arrivo da '+from+', '+name+' vestirà la maglia numero '+cr.num+'.'],
-      [club+'に'+name+'が加入',from+'から移籍。背番号は'+cr.num+'。'],
-      [name+' ficha por '+club,'Llega desde '+from+' y llevará el dorsal '+cr.num+'.']],
-    lead:[[name+' takes the armband',club+' have named '+name+' as captain.'],
-      [name+' prend le brassard',club+' confie le capitanat à '+name+'.'],
-      ['La fascia a '+name,club+' affida la squadra a '+name+'.'],
-      [name+'が新主将に',club+'の新しいキャプテンは'+name+'。'],
-      [name+' asume la capitanía',club+' le entrega el brazalete a '+name+'.']],
-    trophy:[[club+' lift the trophy',name+' collects a winner’s medal.'],
-      [club+' soulève le trophée','Une médaille pour '+name+'.'],
-      [club+' alza il trofeo','Medaglia per '+name+'.'],
-      [club+'が優勝',name+'が優勝メダルを獲得。'],
-      [club+' levanta la copa','Medalla para '+name+'.']],
-    call:[[name+' makes the '+club+' squad','“A first call-up for '+name+' after playing for '+from+'.”'],
-      [name+' en équipe de France','« Première convocation pour '+name+', qui évolue à '+from+'. »'],
-      [name+' in nazionale','« Prima convocazione per '+name+', in forza a '+from+'. »'],
-      [name+'が日本代表に', '「'+from+'の'+name+'が代表初選出です。」'],
-      [name+' se suma a la selección','«Primera convocatoria para '+name+', que juega en '+from+'.»']]
+  const s=r.say,name=cr.name||'#'+cr.num,club=pressSide(side.name),from=pressSide(cr.club.name);
+  const said={
+    move:[pressLine(K_('{0} signs for {1}'),name,club),pressLine(K_('A move from {0} to {1} for the new No. {2}.'),from,club,cr.num)],
+    lead:[pressLine(K_('{0} takes the armband'),name),pressLine(K_('{0} have named {1} as captain.'),club,name)],
+    trophy:[pressLine(K_('{0} lift the trophy'),club),pressLine(K_('{0} collects a winner’s medal.'),name)],
+    call:[pressLine(K_('{0} makes the {1} squad'),name,club),pressLine(K_('“A first call-up for {0} after playing for {1}.”'),name,from)]
   };
-  let pair=stories[event];
+  let pair=said[event];
   if(event==='match'){
-    const a=star?.team?opponent:club;
-    const who=star&&!star.team&&star.n===cr.num?name:a+' #'+star?.n;
+    const who=star&&!star.team&&star.n===cr.num?name:pressCat(pressSide(star?.team?opponent:side.name),' #'+star?.n);
     const t=star?.tries||0,k=star?.tackles||0,g=star?.goals||0;
-    const stat=(n,one,many)=>n+' '+(n===1?one:many);
-    const line=(tries,tackles,goals)=>[t&&tries,k&&tackles,g&&goals].filter(Boolean).join(' · ');
-    pair=star?[
-      [who+' takes player of the match',line(stat(t,'try','tries'),stat(k,'tackle','tackles'),stat(g,'goal','goals'))+'.'],
-      [t===2?'Un doublé pour '+who:t===3?'Triplé de '+who:who+' à l’honneur','Meilleure prestation du match. '+line(stat(t,'essai','essais'),stat(k,'plaquage','plaquages'),stat(g,'but','buts'))+'.'],
-      [t===2?'Doppietta per '+who:t===3?'Tripletta per '+who:who+' in evidenza','MVP della partita. '+line(stat(t,'meta','mete'),stat(k,'placcaggio','placcaggi'),stat(g,'calcio a segno','calci a segno'))+'.'],
-      [who+'がプレーヤー・オブ・ザ・マッチ',line(t+'トライ','タックル'+k+'回','ゴール'+g+'本')+'。'],
-      [who+', figura del partido',line(stat(t,'try','tries'),stat(k,'tackle','tackles'),stat(g,'gol','goles'))+'.']
-    ]:[
-      ['Full time','No outright player of the match.'],['Coup de sifflet final','Aucune distinction individuelle.'],
-      ['Fischio finale','Nessun premio individuale.'],['試合終了','個人賞の選出はありません。'],['Final del partido','Sin premio individual.']
-    ];
-    if(star&&t>=1&&t<=3&&k>0&&!g){
-      const en=['','A try','Two tries','A hat-trick'][t];
-      const fr=['','Un essai','Un doublé','Un triplé'][t];
-      const it=['','Una meta','Doppietta','Tripletta'][t];
-      pair=[
-        [en+' for '+who,'And '+stat(k,'tackle','tackles')+' as well. Our player of the match.'],
-        [fr+' pour '+who,stat(k,'plaquage','plaquages')+' en prime. Notre coup de cœur du match.'],
-        [it+' per '+who,stat(k,'placcaggio','placcaggi')+' in difesa. Il nostro MVP è '+who+'.'],
-        [who+'が'+t+'トライ','守ってもタックル'+k+'回。プレーヤー・オブ・ザ・マッチは'+who+'に決定。'],
-        [who+' marca '+stat(t,'try','tries'),'También sumó '+stat(k,'tackle','tackles')+'. Para nosotros, la figura del partido.']
-      ];
-    }
+    const figures=[t&&pressCount(t,K_('{0} try'),K_('{0} tries')),k&&pressCount(k,K_('{0} tackle'),K_('{0} tackles')),g&&pressCount(g,K_('{0} goal'),K_('{0} goals'))].filter(Boolean);
+    pair=star?[pressLine(K_('{0} takes player of the match'),who),pressLine(K_('{0}.##figures from a match, as a sentence'),pressList(figures,true))]:
+      [pressLine(K_('Full time')),pressLine(K_('No outright player of the match.'))];
+    if(star&&t>=1&&t<=3&&k>0&&!g)pair=[pressLine([K_('A try for {0}'),K_('Two tries for {0}'),K_('A hat-trick for {0}')][t-1],who),
+      pressCount(k,K_('And {0} tackle as well. Our player of the match.'),K_('And {0} tackles as well. Our player of the match.'))];
   }
   if(!pair)return;
-  [r.title,r.copy]=pair[0];
-  r.local={lang,title:pair[i][0],copy:pair[i][1]};
-  if(event==='match')r.stats='';
+  [s.title,s.copy]=pair;
+  if(event==='match')s.stats='';
 }
 // Each skin swatch has a men's and women's photograph. Hair and kit are colour keys.
 function pressFace({g,skin}){

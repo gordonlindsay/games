@@ -387,6 +387,13 @@ const steps = n => { for (let i = 0; i < n; i++) T.update(T.STEP); };
     ok(far > K.CONTACT.off.range && near < K.CONTACT.off.range && o1 === s.mates[0] && p1 === s.me && o2 === s.me, `an offload goes to him only within ${K.CONTACT.off.range}m (not from ${far.toFixed(1)}m, yes from ${near.toFixed(1)}m); an open-play pass still reaches him from ${far.toFixed(1)}m`);
     D.exitMatch();
   }
+  // a teammate looks for him from at most PRO.far, and, with the hold setting the pass's length (PASS_LEN, src/passing.js) as the game
+  // ships, never past the age's longest pass: 18m on Adults. With it off, PRO.far alone
+  {
+    const PL = K.PASS_LEN, on0 = PL.on, at = d => { const s = stage({ me:{ x:48, y:35 + Math.sqrt(d*d - 4) } }); const r = [Math.hypot(s.me.x - s.c.x, s.me.y - s.c.y)]; PL.on = true; r.push(P.open(s.c, P.PRO.open)); PL.on = false; r.push(P.open(s.c, P.PRO.open)); PL.on = on0; D.exitMatch(); return r; };
+    const [d19, on19, off19] = at(19), [d17, on17, off17] = at(17);
+    ok(P.PRO.far > PL.max[2] && !on19 && off19 && on17 && off17, `PASS_LEN on: a teammate never looks for him ${d19.toFixed(1)}m away, past the Adults' ${PL.max[2]}m (off: ${off19 ? 'yes' : 'no'}, inside PRO.far ${P.PRO.far}m), and does at ${d17.toFixed(1)}m (${on17 ? 'yes' : 'no'})`);
+  }
   // Team Spirit is career-life.js's reader where it is merged, the match's snapshot of it otherwise
   stage({ spirit:0.2 });
   ok(Math.abs(P.spirit() - 0.2) < 1e-9, 'Team Spirit 20 reads 0.2');

@@ -633,7 +633,7 @@ begin('join');
   D.openJoin(); D.openTeams('two'); D.pickTeam(X.CLUBS[0]); D.pickTeam(X.CLUBS[0]); P.go();
   ok(M().two && M().nat[0].id === 'FAR' && M().nat[1].id === 'FA2', 'both players can pick Farnham: FAR v FA2');
   D.exitMatch();
-  // Men | Women | Minis stays on 2 Players with a profile that decides the category (Settings' Age Group | Gender, src/profile.js): two
+  // Men | Women | Minis stays on 2 Players with a profile that decides the category (an age group and a player made, src/profile.js): two
   // people share the device and the profile is one of them's, so the switch picks, and what it picks is played
   T.profile.set({ age:'adult', gender:'male', look:null }); D.settings().cat = 'women'; D.settings().pick = [null, null];   // no sides remembered, whose own category would be the one it reopens in
   D.openJoin(); D.openTeams('two');
@@ -641,9 +641,10 @@ begin('join');
   X.catPick('minis'); D.pickTeam(X.CLUBS[0]); D.pickTeam(X.CLUBS[1]); P.go();
   ok(M().two && M().nat.every(n => n.cat === 'minis') && T.profile.get().gender === 'male', 'and the category picked on it is played (Minis), the profile untouched');
   D.exitMatch(); T.profile.set({ age:null, gender:null, look:null }); X.catPick('men');
-  // one player's team screen is as it was
+  // one player's team screen is as it was; re-pinned for build 11's Quick Match (Choose teams, Kick off on the primary): Farnham offered as
+  // Your Team, the side to pick (on), and the primary's own name for it (pickPrimary) Pick Farnham
   D.settings().pick = [null, null]; D.openTeams('quick');
-  ok($('t-eyebrow').textContent === 'Quick Match' && !$('t-eyebrow').classList.contains('p1') && !$('t-eyebrow').classList.contains('p2') && $('t-title').textContent === 'Choose teams' && !P.state().sides[0].set && $('t-go').textContent === 'Kick off' && $('t-back').textContent === 'Back to Menu' && D.navOnly() == null, 'Quick Match: Choose teams, Kick off available, Back to Menu, neither seat restricted');
+  ok($('t-eyebrow').textContent === 'Quick Match' && !$('t-eyebrow').classList.contains('p1') && !$('t-eyebrow').classList.contains('p2') && $('t-title').textContent === 'Choose teams' && P.state().on === 0 && !P.state().sides[0].set && !P.state().sides[1].set && P.view(0).team.id === 'FAR' && P.primary() === 'Pick Farnham' && $('t-go').textContent === 'Kick off' && $('t-back').textContent === 'Back to Menu' && D.navOnly() == null, 'Quick Match: Choose teams, nothing picked for him (My Team only offered first), Kick off, Back to Menu, nobody restricted');
   fresh({ headless:false }); $('h-t0').hidden = $('h-t1').hidden = false; D.startMatch(0, 1, false); ok($('h-t0').hidden && $('h-t1').hidden && !$('controls').hidden, 'a one-player match: no seat tags on the scorebug, the touch controls on'); D.exitMatch();
   D.goHome(); menu();
   // Difficulty is saved by keyboard half: swapped Easy/Hard, then a fresh visit puts the halves back in order and each half keeps its own level

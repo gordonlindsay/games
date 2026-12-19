@@ -1,4 +1,10 @@
 [
+  "lang.js",
+  "lang-fr.js",
+  "lang-es.js",
+  "lang-it.js",
+  "lang-ja.js",
+  "union-advice.js",
   "data.js",
   "clubs-local.js",
   "kit-design.js",
@@ -66,6 +72,7 @@
   "half-review.js",
   "ui-menus.js",
   "ui-cups.js",
+  "ui-lang.js",
   "import-core.js",
   "import.js",
   "kids.js",

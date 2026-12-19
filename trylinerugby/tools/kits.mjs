@@ -99,7 +99,8 @@ if (process.env.KITS_CHILD) { console.log(offPrint()); process.exit(0); }
 {
   // RUCKPICK off too (1.10.1, src/duels.js): 1.7 had no ruck picker, and once the ball waits at the base for him the bot's own rucks in the
   // lineout and goal-kick matches play differently. The current baseline includes the new Mid camera
-  const out = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env:{ ...process.env, KITS:'{"on":false}', RUCKPICK:'{"on":false}', KITS_CHILD:'1' }, encoding:'utf8', maxBuffer:64*1024*1024 });
+  // PASS_LEN off as well (src/passing.js, 2026-12-19): 1.7 threw every pass at the old pace and arc, with no length meter and no spin
+  const out = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env:{ ...process.env, KITS:'{"on":false}', RUCKPICK:'{"on":false}', PASS_LEN:'{"on":false}', KITS_CHILD:'1' }, encoding:'utf8', maxBuffer:64*1024*1024 });
   const last = (out.stdout || '').trim().split('\n').pop() || '', fails = ((out.stdout || '') + (out.stderr || '')).split('\n').filter(l => /^FAIL|Error/.test(l));
   ok(!fails.length && last === BEFORE_KITS, `with KITS off the 1.11 drawing matches its baseline: every designed club's icon and a made side's, the canvas call by call on Top and Mid with the close-ups, a lineout, a scrum and a goal kick, the change kits and the demo (${last}${fails.length ? ' ' + fails.join(' ') : ''}, pinned ${BEFORE_KITS})`);
 }
@@ -658,10 +659,11 @@ async function browserChecks() {
       await page.tap('#bd-design [data-design="plain"]');
       s = await st();
       ok(s.design === 'plain' && !s.thirdShown, `${at}: back to Plain, Third Colour hidden again`);
-      // the keyboard: Tab from Short Name goes through the seven, Enter or Space picks
-      await page.focus('#bd-code'); await page.keyboard.press('Tab'); const k1 = (await st()).active; await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
+      // the keyboard: Tab from Short Name goes through the seven, Enter or Space picks. Since 1.11 (#48) the Squad row's Name Your Squad sits between
+      // Short Name and Design (README, Name Your Squad), so Tab reaches it first, then Plain
+      await page.focus('#bd-code'); await page.keyboard.press('Tab'); const k0 = (await st()).active; await page.keyboard.press('Tab'); const k1 = (await st()).active; await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
       const k2 = await st(); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Space'); const k3 = await st();
-      ok(k1 === 'plain' && k2.design === 'halves' && k3.design === 'stripes', `${at}: the keyboard: Tab from Short Name to Plain, then on through them; Enter and Space pick (${k1}, ${k2.design}, ${k3.design})`);
+      ok(k0 === 'bd-squad' && k1 === 'plain' && k2.design === 'halves' && k3.design === 'stripes', `${at}: the keyboard: Tab from Short Name to Name Your Squad, then Plain, then on through them; Enter and Space pick (${k0}, ${k1}, ${k2.design}, ${k3.design})`);
       // a controller: Down from Change Level reaches the strip, Right walks it, A picks, Down to Shirt, Trim and Third Colour, Up back
       const pad = await page.evaluate(() => {
         const T = window.__tryline, $ = id => document.getElementById(id), f = () => document.querySelector('.padfocus'), where = el => !el ? 'none' : el.dataset.design ? 'd:' + el.dataset.design : el.closest('#bd-kit') ? 'kit' : el.closest('#bd-trim') ? 'trim' : el.closest('#bd-third') ? 'third' : el.id || el.className;

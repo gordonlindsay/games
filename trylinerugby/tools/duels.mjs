@@ -1,4 +1,4 @@
-import { readGameSource } from './source.mjs';
+import { readGameSource, unwrapped } from './source.mjs';
 // Forced duel scenarios with asserts, and the scrum close-up's rates. Exits 1 on any failure.
 // node tools/duels.mjs            (SEED=1 unless set, so the scrum rate cells repeat)
 process.env.SEED ??= '1';
@@ -343,7 +343,7 @@ for (const [label, offset, want] of [['inner', 0, 'intercept'], ['outer', 0.42, 
   // Play's Scrum row, which went with its prose: the tutorial card and the hint card are where a player reads what a scrum wants)
   const html = readGameSource(), readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   const help = T.debug.tutCards('scrum', 0).map(c => c.join(' ')).join(' / '), bullet = (readme.match(/- \*\*Scrum:\*\*([\s\S]*?)\n- \*\*/) || [])[1] || '';
-  ok(!/<dt>Scrum<\/dt>/.test(html) && help && !/stick/i.test(help) && /tap it fast/i.test(help) && /card\('Scrum', [^\n]*'Then Tap Fast'/.test(html), `the scrum's tutorial card says tap it fast and never mentions the stick, and so does its hint card (${help.slice(0, 90)})`);
+  ok(!/<dt>Scrum<\/dt>/.test(html) && help && !/stick/i.test(help) && /tap it fast/i.test(help) && /card\('Scrum', [^\n]*'Then Tap Fast'/.test(unwrapped(html)), `the scrum's tutorial card says tap it fast and never mentions the stick, and so does its hint card (${help.slice(0, 90)})`);
   ok(bullet && !/stick/i.test(bullet), `the README's Scrum bullet never mentions the stick`);
 }
 // 4. no input falls back to the open game's odds

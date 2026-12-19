@@ -9,7 +9,7 @@ const $ = id => { if (!nodes.has(id)) nodes.set(id, {}); return nodes.get(id); }
 const stats = {conv:{made:2,att:3},pen:{made:0,att:0},dg:{made:1,att:2},tk:{made:7,att:11},duelN:{won:3,att:5},gain:112.6};
 let summary = {played:0,won:0,drawn:0,lost:0,pointsFor:0,pointsAgainst:0,triesFor:0,triesAgainst:0,detailedMatches:0,legacyMatches:0,stats};
 const context = vm.createContext({ $, Math, champHistory:[], savedHonours:() => ({champions:0,grandSlams:0,tripleCrowns:0}), standings:() => [{i:0}], honours:() => [], seasonSummary:() => summary, ordinal:n=>n+'st', esc:v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') });
-vm.runInContext(helpers,context);
+vm.runInContext(fs.readFileSync(new URL('../src/lang.js', import.meta.url), 'utf8') + helpers,context);
 context.renderSeasonSummary({});
 assert.match($('hub-summary').innerHTML,/No matches played/);
 assert.doesNotMatch($('hub-summary').innerHTML,/Recorded Season Stats/);

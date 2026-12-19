@@ -7,6 +7,7 @@
 // 844x390, 667x375, 844x340, 667x320 and 568x320 with no scroll and every target 44px or more, each place's form of the areas' names, the
 // keyboard, a controller and the lift's hint, a finger's swipe, and reduced motion.
 // node tools/picker.mjs
+import { unwrapped } from './source.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -15,9 +16,10 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resultsServe } from './results-serve.mjs';
 process.env.SEED ??= '41';
-const { T, rndCalls, fireDoc } = await import('./harness.mjs');
+const { T, rndCalls, fireDoc, MORE_ON } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const P = T.picker, D = T.debug, X = T.teams, H = T.home, C = T.career, L = T.locker, S = T.store, $ = id => document.getElementById(id);
+C.UNION.on = false;                                  // the picker's Career pages as before unions (Dublin, Limerick); a career starting at home is tools/career.mjs 15b
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } };
 const json = JSON.stringify;
@@ -55,6 +57,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
     'Northern Hemisphere · Italy: National 1', 'Northern Hemisphere · Italy: URC 2', 'Northern Hemisphere · Japan: National 1', 'Northern Hemisphere · Japan: Clubs 7',
     'Southern Hemisphere · South Africa: National 1', 'Southern Hemisphere · South Africa: URC 4', 'Southern Hemisphere · South Africa: Currie Cup 3', 'Southern Hemisphere · New Zealand: National 1', 'Southern Hemisphere · New Zealand: Provinces 6',
     'Southern Hemisphere · Australia: National 1', 'Southern Hemisphere · Australia: Clubs 6', 'Southern Hemisphere · Argentina: National 1', 'Southern Hemisphere · Fiji: National 1',
+    ...(MORE_ON ? ['Southern Hemisphere · Tonga: National 1', 'Southern Hemisphere · Samoa: National 1'] : []),   // Tonga and Samoa (NAT_MORE): after the twelve, in the South
     'My Clubs: Made Teams 1', 'My Clubs: My League 1'];
   ok(json(rungs('men', ALL)) === json(MEN), `Men: the Northern Hemisphere in the men's table order (Ireland, France, England, Scotland, Wales, Italy, Japan), then the Southern (South Africa, New Zealand, Australia, Argentina, Fiji), each country's National then its groups, England's Local last, then My Clubs (${rungs('men', ALL).join(' | ')})`);
   const WOMEN = ['Northern Hemisphere · England: National 1', 'Northern Hemisphere · England: Premiership 10', 'Northern Hemisphere · England: Championship 13', ...LOCAL_RUNGS,
@@ -65,7 +68,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   ok(json(rungs('women', ALL)) === json(WOMEN), `Women: the women's twelve in their table's order, Canada and the USA National only, Japan its clubs only (last in the Northern Hemisphere), Argentina not shown (${rungs('women', ALL).join(' | ')})`);
   ok(json(rungs('minis', ALL)) === json(MEN), 'Minis: the men\'s ladder');
   const minis = P.ladder('minis', ALL), women = P.ladder('women', ALL);
-  ok(minis.filter(g => g.key.startsWith('nat.')).every(g => g.teams[0].name.endsWith(' Minis') && g.teams[0] === X.natList('minis').find(n => n.id === g.home)) && women.filter(g => g.key.startsWith('nat.')).every(g => g.teams[0] === X.natList('women').find(n => n.id === g.home)), 'each National group is the category\'s own nation (England Minis, England Women)');
+  ok(minis.filter(g => g.key.startsWith('nat.')).every(g => g.teams[0].name.endsWith(' Minis') && g.teams[0] === X.natPlays('minis').find(n => n.id === g.home)) && women.filter(g => g.key.startsWith('nat.')).every(g => g.teams[0] === X.natList('women').find(n => n.id === g.home)), 'each National group is the category\'s own nation (England Minis, England Women)');
   const g = k => P.ladder('men', ALL).find(x => x.key === k);
   ok(names(g('cel.ire')) === 'Dublin,Limerick,Belfast,Galway' && names(g('cel.sco')) === 'Edinburgh,Glasgow' && names(g('cel.wal')) === 'Cardiff,Swansea,Llanelli,Newport' && names(g('cel.ita')) === 'Treviso,Parma', 'the URC split by country: Dublin, Limerick, Belfast, Galway; Edinburgh, Glasgow; Cardiff, Swansea, Llanelli, Newport; Treviso, Parma');
   ok(names(g('rsa.urc')) === 'Pretoria,Cape Town,Durban,Johannesburg' && names(g('rsa.currie-cup')) === 'Bloemfontein,Kimberley,Mbombela', 'South Africa split by its sides\' league: the URC\'s four, the Currie Cup\'s three');
@@ -75,7 +78,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   ok(P.LEAGUE_SHORT['English Premiership'] === 'Premiership' && P.LEAGUE_SHORT['United Rugby Championship'] === 'URC' && P.LIST_GROUP.sco === 'Premiership' && P.LIST_GROUP.nzl === 'Provinces' && g('aus').name === 'Clubs' && g('jpn').name === 'Clubs', 'group names from the data: the competition every side shares, else the list\'s (Scotland\'s Premiership, New Zealand\'s Provinces), else Clubs (Australia\'s two with no league, Japan)');
   const clubs = new Set(P.ladder('men', ALL).filter(x => x.list && x.list !== 'int' && x.hemi !== 'mine').flatMap(x => x.teams));
   ok(clubs.size === X.ALL_TEAMS.filter(t => !X.isNation(t)).length && X.ALL_TEAMS.filter(t => !X.isNation(t)).every(t => clubs.has(t)), `every built-in club on the ladder (${clubs.size}), Guildfordians once a team (in Surrey and Counties)`);
-  ok(Object.keys(P.HEMI).length === 14 && P.HEMI.JPN === 'north' && P.HEMI.ARG === 'south' && P.HEMI.CDN === 'north', 'each of the fourteen nations has its hemisphere; Japan is in the Northern Hemisphere');
+  ok(Object.keys(P.HEMI).length === (MORE_ON ? 16 : 14) && P.HEMI.JPN === 'north' && P.HEMI.ARG === 'south' && P.HEMI.CDN === 'north' && (!MORE_ON || (P.HEMI.TGA === 'south' && P.HEMI.SAM === 'south')), 'each of the ' + (MORE_ON ? 'sixteen nations (Tonga and Samoa in the South)' : 'fourteen nations') + ' has its hemisphere; Japan is in the Northern Hemisphere');
   ok(P.homeLine(by('TOK'), 'men') === 'Clubs · Japan' && P.homeLine(by('BTH'), 'men') === 'English Premiership' && P.homeLine(X.natList('men')[0], 'men') === 'National · South Africa' && P.homeLine(by('AYR'), 'men') === 'Premiership · Scotland', 'the card\'s league line: the side\'s own league, else its group and country');
   // the Legends, behind the Gold medals, after their nation
   golds(10);
@@ -113,11 +116,11 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   D.openTeams('quick'); P.group(0, -view(0).gi);
   ok(view(0).group.key === 'nat.ire', 'the ladder\'s top: Ireland');
   const seen = [];
-  for (let k = 0; k < 14; k++) { seen.push(view(0).group.key); P.country(0, 1); }
-  ok(json(seen) === json(['nat.ire', 'nat.fra', 'nat.eng', 'nat.sco', 'nat.wal', 'nat.ita', 'nat.jpn', 'nat.rsa', 'nat.nzl', 'nat.aus', 'nat.arg', 'nat.fij', 'mine.made', 'nat.ire']), `a country at a time: each country's first group, My Clubs as one, round again (${seen.join(' ')})`);
+  for (let k = 0; k < (MORE_ON ? 16 : 14); k++) { seen.push(view(0).group.key); P.country(0, 1); }
+  ok(json(seen) === json(['nat.ire', 'nat.fra', 'nat.eng', 'nat.sco', 'nat.wal', 'nat.ita', 'nat.jpn', 'nat.rsa', 'nat.nzl', 'nat.aus', 'nat.arg', 'nat.fij', ...(MORE_ON ? ['nat.tga', 'nat.sam'] : []), 'mine.made', 'nat.ire']), `a country at a time: each country's first group, My Clubs as one, round again (${seen.join(' ')})`);
   P.group(0, -view(0).gi); P.country(0, -1);
   ok(view(0).group.key === 'mine.made', 'back a country from the top: My Clubs, at the foot (it wraps)');
-  P.country(0, -1); ok(view(0).group.key === 'nat.fij', 'and back again: Fiji');
+  P.country(0, -1); ok(view(0).group.key === (MORE_ON ? 'nat.sam' : 'nat.fij'), 'and back again: ' + (MORE_ON ? 'Samoa' : 'Fiji'));
   P.group(0, view(0).ladder.findIndex(g => g.key === 'en2') - view(0).gi); P.country(0, -1);
   ok(view(0).group.key === 'nat.fra', 'back a country from inside one (England\'s Championship): France');
   P.group(0, view(0).ladder.findIndex(g => g.key === 'en2') - view(0).gi); P.country(0, 1);
@@ -158,7 +161,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
     const r = P.ladderOf(1, t);
     if (r.some(x => x.teams.some(o => !o.act && (o.key || o.id) === (t.key || t.id)))) bad++;
   }
-  ok(bad === 0 && total === X.natList('men').length + X.ALL_TEAMS.filter(t => !X.isNation(t)).length, `the Opponent never shows Your Team's side, for each of the ${total} Your Team can show (LOCAL: each club in one group, Counties' in Surrey's, Aldershot in Hampshire's)`);
+  ok(bad === 0 && total === X.natPlays('men').length + X.ALL_TEAMS.filter(t => !X.isNation(t)).length, `the Opponent never shows Your Team's side, for each of the ${total} Your Team can show (LOCAL: each club in one group, Counties' in Surrey's, Aldershot in Hampshire's)`);
   // rivals first, only the order changing
   const rival = (id, first) => { fresh(); D.openTeams('quick'); P.group(0, view(0).ladder.findIndex(g => g.teams.some(t => t.id === id)) - view(0).gi); while (shown(0).id !== id) P.step(0, 1); return shown(1).id === first; };
   ok(rival('HAS', 'EFF') && rival('BTH', 'BRS') && rival('KIN', 'EFF') && rival('EFF', 'KIN'), 'each opens on its own league\'s first rival: Haslemere and Kingston on Effingham (Counties 3 Surrey, in Surrey\'s list with LOCAL), Effingham on Kingston, Bath on Bristol');
@@ -291,7 +294,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   P.group(0, view(0).ladder.findIndex(g => g.key === 'nat.fra') - view(0).gi); P.go();
   ok(st.myNat === 'FRA' && P.primary() === 'Done', 'the country picked: kept, Done');
   fresh(); D.openTeams('champ', 'world');
-  ok(view(0).ladder.length === 1 && view(0).group.fixed && view(0).group.teams.length === 12 && shown(0).id === 'ENG' && P.primary() === 'Play as England', 'the World Cup: its twelve, a fixed list, My Team\'s country on show: Play as England');
+  ok(view(0).ladder.length === 1 && view(0).group.fixed && view(0).group.teams.length === (MORE_ON ? 14 : 12) && shown(0).id === 'ENG' && P.primary() === 'Play as England', 'the World Cup: its twelve' + (MORE_ON ? ' and Tonga and Samoa' : '') + ', a fixed list, My Team\'s country on show: Play as England');
   const g0 = view(0).gi; P.group(0, 1); P.country(0, 1);
   ok(view(0).gi === g0 && !P.panel(0).includes('data-act="sheet"'), 'no ladder: Up, Down and a country do nothing, and no sheet');
   const i0 = view(0).i; P.step(0, 1); ok(view(0).i === (i0 + 1) % 12, 'Left and Right through the twelve');
@@ -427,7 +430,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   ok(heads() === 'Area | Country | League | Surrey' && marks() === 'Northern Hemisphere > England > Surrey > Farnham', `Area, Country, League and Teams headed by its group, the side's own path marked: ${marks()} (${heads()})`);
   ok(json(col(0).rows.map(n => n.name)) === json(['Northern Hemisphere', 'Southern Hemisphere', 'My Clubs', 'Favourites', 'Recent']) && json(col(1).rows.map(n => n.name)) === json(['Ireland', 'France', 'England', 'Scotland', 'Wales', 'Italy', 'Japan']) && json(col(2).rows.map(n => n.name)) === json(['National', 'Premiership', 'Championship', 'Surrey', ...COUNTY_LISTS.map(l => l.name)]), 'the areas, the Northern Hemisphere\'s countries in ladder order, England\'s leagues: National, Premiership, Championship, Surrey, then every other county A to Z (LOCAL)');
   const box = () => $('fl-cols').innerHTML;
-  ok(/aria-current="true"[^>]*aria-label="Northern Hemisphere, 7 Countries"><b>Northern Hemi<span class="hx">sphere<\/span><\/b><span class="fl-n" aria-hidden="true">7<\/span>/.test(box()) && /aria-label="Southern Hemisphere, 5 Countries"><b>Southern Hemi<span class="hx">sphere<\/span><\/b>/.test(box()) && new RegExp(`aria-label="England, ${4 + COUNTY_LISTS.length} Leagues"`).test(box()) && new RegExp(`aria-label="Surrey, ${SUR.length - 1} Teams"`).test(box()) && /aria-label="My Clubs, 2 Leagues"><b>My Clubs<\/b>/.test(box()) && /aria-label="Favourites, 2 Teams"/.test(box()), `each row its count (Northern Hemisphere 7, England ${4 + COUNTY_LISTS.length}, Surrey ${SUR.length - 1}, My Clubs 2, Favourites 2), read out with what it counts, the full name; a hemisphere drawn as Northern Hemi with its end apart, for the narrow column (styles.css)`);
+  ok(/aria-current="true"[^>]*aria-label="Northern Hemisphere, 7 Countries"><b>Northern Hemi<span class="hx">sphere<\/span><\/b><span class="fl-n" aria-hidden="true">7<\/span>/.test(box()) && new RegExp(`aria-label="Southern Hemisphere, ${MORE_ON ? 7 : 5} Countries"><b>Southern Hemi<span class="hx">sphere</span></b>`).test(box()) && new RegExp(`aria-label="England, ${4 + COUNTY_LISTS.length} Leagues"`).test(box()) && new RegExp(`aria-label="Surrey, ${SUR.length - 1} Teams"`).test(box()) && /aria-label="My Clubs, 2 Leagues"><b>My Clubs<\/b>/.test(box()) && /aria-label="Favourites, 2 Teams"/.test(box()), `each row its count (Northern Hemisphere 7, England ${4 + COUNTY_LISTS.length}, Surrey ${SUR.length - 1}, My Clubs 2, Favourites 2), read out with what it counts, the full name; a hemisphere drawn as Northern Hemi with its end apart, for the narrow column (styles.css)`);
   ok(/<p class="fl-h" id="fl-h3">Surrey<\/p>/.test(box()) && /data-col="3" data-i="0" aria-current="true"[^>]*><span class="jw[^"]*"><span class="jersey[^>]*><\/span><\/span><span class="fl-nm"><b>Farnham<\/b><span class="gap mine">My Team<\/span><\/span><span class="fl-st"><svg class="rstars"/.test(box()), 'the Teams column: shirt, name, My Team where the card says it, stars; Farnham marked');
   ok(!/Stronger Side/.test(box()) && /<p class="fl-h" id="fl-h0">Area<\/p>/.test(box()), 'Title Case headings, and no Stronger Side tag');
   P.filterSel(0, 1);
@@ -461,7 +464,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   ok(walked.length > 100 && walked.every(t => !t.act && !t.legend && !X.isNation(t)) && !P.filterSearch(view(0).ladder, 'eng').some(h => X.isNation(h.t)), `every column of Career's: clubs only, no nation, Legend, Create Team or Add Your Team (${walked.length} rows), and its search the same`);
   P.filterType('zzq'); ok(/<p class="fl-none">No Clubs Found<\/p>/.test($('fl-res').innerHTML), 'no match: No Clubs Found');
   P.filterShut(); C.set(null);
-  T.profile.open(); T.profile.answer('adult'); T.profile.answer('male'); T.profile.answer('normal');   // 1.10: Difficulty before the Club, which opens its Filter at the top itself (tools/links.mjs)
+  T.profile.open(); T.profile.answer('adult'); T.profile.answer('normal');   // 1.10: Difficulty before the Club, which opens its Filter at the top itself (tools/links.mjs)
   ok(D.pickMode() === 'setup' && P.filterState().open && P.filterState().top && P.findWord() === 'Clubs' && $('fl-q').placeholder === 'Search Clubs' && cols().every(k => k.kind !== 'team' || k.rows.every(t => t.act || !X.isNation(t))), 'the setup\'s Club: Search Clubs, the clubs only');
   P.filterShut(); D.goHome();
   // fixed lists: no Filter, no icon, no group button
@@ -648,8 +651,8 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   ok((json(at({ closest:() => ({ dataset:{ side:'1' } }), dataset:{ act:'cprev' } })) === json({ s:1, act:'prev' }) && json(at({ closest:() => ({ dataset:{ side:'0' } }), dataset:{ act:'cnext' } })) === json({ s:0, act:'next' })), 'pickAt reads the card\'s chevrons as Previous and Next');
   D.openTeams('quick'); P.group(0, view(0).ladder.findIndex(x => x.key === 'nat.arg') - view(0).gi);
   ok(/<span class="pk-chev prev off" data-act="cprev"/.test(P.panel(0)) && /<span class="pk-chev next off" data-act="cnext"/.test(P.panel(0)), 'a group of one (Argentina): the card\'s chevrons off, as Previous and Next are');
-  const menus = fs.readFileSync(new URL('../src/ui-menus.js', import.meta.url), 'utf8'), body = readGameSource();
-  ok(/<button class="btn pk-find" id="t-find" aria-label="Filter Teams" aria-haspopup="dialog"><svg [^]*?<\/svg><span>Filter<\/span><\/button>/.test(body) && menus.includes("$('t-find').setAttribute('aria-label', 'Filter ' + pickFindWord());") && menus.includes("const pickFindWord = () => (pickMode === 'career' || pickMode === 'setup' || flClubsOnly() ? 'Clubs' : 'Teams');") && menus.includes("const flClubsOnly = () => pickMode === 'my' && FL.top;"), 'the search icon with its word, Filter, named Filter Teams, or Filter Clubs where only clubs are listed (Career\'s, the setup\'s, and My Team\'s Filter at the top with no club: 1.10) (the browser checks the name as drawn)');
+  const menus = unwrapped(fs.readFileSync(new URL('../src/ui-menus.js', import.meta.url), 'utf8')), body = readGameSource();
+  ok(/<button class="btn pk-find" id="t-find" aria-label="Filter Teams" aria-haspopup="dialog"><svg [^]*?<\/svg><span>Filter<\/span><\/button>/.test(body) && menus.includes("$('t-find').setAttribute('aria-label', pickFindWord() === 'Clubs' ? 'Filter Clubs' : 'Filter Teams');") && menus.includes("const pickFindWord = () => (pickMode === 'career' || pickMode === 'setup' || flClubsOnly() ? 'Clubs' : 'Teams');") && menus.includes("const flClubsOnly = () => pickMode === 'my' && FL.top;"), 'the search icon with its word, Filter, named Filter Teams, or Filter Clubs where only clubs are listed (Career\'s, the setup\'s, and My Team\'s Filter at the top with no club: 1.10) (the browser checks the name as drawn)');
   D.goHome(); fresh();
 }
 
@@ -839,8 +842,11 @@ async function browserChecks() {
         }
         const pv = side.querySelector('.pk-step [data-act="prev"]'), nx = side.querySelector('.pk-step [data-act="next"]');
         const pi = pv.querySelector('.pk-ico.l'), ni = nx.querySelector('.pk-ico.r');
-        if (!shown(pi) || !shown(ni) || pv.textContent !== 'Previous' || nx.textContent !== 'Next' || R(pi).right > R(pv).left + R(pv).width/2 || R(ni).left < R(nx).left + R(nx).width/2) out.bad.push(`${id}: Previous's chevron before the word, Next's after`);
-        if (getComputedStyle(pi.querySelector('path')).stroke !== getComputedStyle(pv).color) out.bad.push(`${id}: Previous's chevron not in its text's colour`);
+        if (scr.classList.contains('simple')) { if (R(pv).width || R(nx).width) out.bad.push(`${id}: Previous or Next drawn on Quick Match`); }   // build 11's Quick Match: no Previous and Next row, the card's own chevrons and a swipe step it
+        else {
+          if (!shown(pi) || !shown(ni) || pv.textContent !== 'Previous' || nx.textContent !== 'Next' || R(pi).right > R(pv).left + R(pv).width/2 || R(ni).left < R(nx).left + R(nx).width/2) out.bad.push(`${id}: Previous's chevron before the word, Next's after`);
+          if (getComputedStyle(pi.querySelector('path')).stroke !== getComputedStyle(pv).color) out.bad.push(`${id}: Previous's chevron not in its text's colour`);
+        }
         const card = side.querySelector('.pk-card'), cr = R(card), many = P.view(+side.dataset.side).group.teams.length > 1;
         const row = side.querySelector('.pk-row'), pb = row && row.querySelector(':scope > .pk-pick');
         if (!row || !pb) out.bad.push(`${id}: no row round the card's button`);
@@ -892,9 +898,11 @@ async function browserChecks() {
       const title = $('t-title'), tr = R(title);
       return { mode, cat, word, label:f.getAttribute('aria-label'), text:f.textContent, w:Math.round(fr.width), h:Math.round(fr.height), cut:title.scrollWidth > title.clientWidth + 0.5 || tr.right > fr.left + 0.5 || sp.scrollWidth > sp.clientWidth + 0.5 && word };
     };
-    T.debug.settings().pick = [null, null]; D.openTeams('quick'); out.find.quick = find('quick');
+    // (re-pinned for build 11's Quick Match, which has no search icon: the two sides with Men | Women | Minis are 2 Players', the profile's
+    // screen with no switch Championship's)
+    T.debug.settings().pick = [null, null]; D.openJoin(); D.openTeams('two'); out.find.two = find('two'); D.setTwo(false);
     T.career.set(null); T.career.newOpen(); T.career.clubOpen(); out.find.career = find('career');
-    T.profile.set({ age:'adult', gender:'female', look:null }); D.openTeams('quick'); out.find.profile = find('profile');
+    T.profile.set({ age:'adult', gender:'female', look:null }); D.openTeams('champ', 'sur'); out.find.profile = find('profile');
     T.profile.set({ age:null, gender:null, look:null }); T.debug.settings().cat = 'men'; D.goHome();
     return out;
   };
@@ -992,11 +1000,11 @@ async function browserChecks() {
             T.debug.openTeams('quick'); for (const q of ['ba', 'a', 'Premiership', 'zzq', 'new zealand 19']) { P.filter(0, q, { dev:'touch' }); flCheck('search ' + q); n++; P.filterShut(); }
             // the icon in the top bar: in every mode beside the title and the rest, nothing on anything, nothing off the side
             for (const m of ['quick', 'two', 'my', 'career', 'setup', 'champ']) {
-              if (m === 'career') { T.career.set(null); T.career.newOpen(); T.career.clubOpen(); } else if (m === 'setup') { T.profile.open(); T.profile.answer('adult'); T.profile.answer('male'); T.profile.answer('normal'); } else if (m === 'champ') T.debug.openTeams('champ', 'eng'); else if (m === 'two') { T.debug.openJoin(); T.debug.openTeams('two'); } else T.debug.openTeams(m);
+              if (m === 'career') { T.career.set(null); T.career.newOpen(); T.career.clubOpen(); } else if (m === 'setup') { T.profile.open(); T.profile.answer('adult'); T.profile.answer('normal'); } else if (m === 'champ') T.debug.openTeams('champ', 'eng'); else if (m === 'two') { T.debug.openJoin(); T.debug.openTeams('two'); } else T.debug.openTeams(m);
               const kids = [...document.querySelector('#s-teams .pk-top').children].filter(e => !e.hidden && e.getBoundingClientRect().width), rs = kids.map(e => e.getBoundingClientRect()), nm = document.querySelector('#s-teams .pk-name');
               for (let i = 1; i < rs.length; i++) if (rs[i].left < rs[i - 1].right - 0.5) bad.push(`top bar ${m}: ${kids[i].id || kids[i].className} on ${kids[i - 1].id || kids[i - 1].className}`);
               if (nm.scrollWidth > nm.clientWidth + 1 || rs.some(r => r.right > innerWidth + 0.5)) bad.push(`top bar ${m}: the title or a button cut`);
-              if (!kids.includes($('t-find'))) bad.push(`top bar ${m}: no search icon`);
+              if (m === 'quick' ? kids.includes($('t-find')) || $('t-title').textContent !== 'Choose teams' : !kids.includes($('t-find'))) bad.push(`top bar ${m}: ${m === 'quick' ? 'a search icon or not Choose teams' : 'no search icon'}`);   // build 11's Quick Match: no search icon, each card's Change opens its Filter
             }
             T.debug.setTwo(false); T.debug.goHome();
             return { bad, n };
@@ -1082,11 +1090,15 @@ async function browserChecks() {
               }
               if (whos.length === 2) { out.level++; if (Math.abs(whos[0] - whos[1]) > 0.5) out.bad.push(`${mode} the sides' names ${Math.abs(whos[0] - whos[1]).toFixed(1)}px apart`); }
             };
-            T.debug.settings().cat = 'men'; T.debug.settings().pick = [null, null]; T.debug.openTeams('quick');
+            // build 11's Quick Match (.simple) draws no card line at all, the area, country and league left to the Filter (Change): measured as
+            // nothing drawn on any of its cards; two sides sharing the screen with their lines is 2 Players, the opening screen measured there
             const line = c => [...c.querySelectorAll(':scope > span > span')].map(shown).filter(Boolean).join(' · ');
+            T.debug.settings().cat = 'men'; T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); out.quick = 0;
+            for (let g = 0; g < P.view(0).ladder.length; g++) { for (const c of document.querySelectorAll('#s-teams .pk-ctx, #s-teams .pk-league')) { out.quick++; if (c.getClientRects().length) out.bad.push(`quick ${P.view(0).group.key}: a card's line drawn`); } P.group(0, 1); P.group(1, 1); }
+            T.debug.settings().pick = [null, null]; T.debug.openJoin(); T.debug.openTeams('two');
             out.open = [line($('t-side0').querySelector('.pk-ctx')), line($('t-side1').querySelector('.pk-ctx'))];
-            for (const m of ['quick', 'two']) for (const cat of ['men', 'women']) {   // Quick Match and 2 Players, every group (the 28 counties' too: long names, two-line buttons)
-              T.debug.settings().cat = cat; T.debug.openTeams(m);
+            for (const m of ['two']) for (const cat of ['men', 'women']) {   // 2 Players, every group (the 28 counties' too: long names, two-line buttons)
+              T.debug.settings().cat = cat; T.debug.openJoin(); T.debug.openTeams(m);
               const G = P.view(0).ladder.length;
               for (let g = 0; g < G; g++) { for (let i = 0; i < Math.min(3, P.view(0).group.teams.length); i++) { card(m, out.two); P.step(0, 1); P.step(1, 1); } P.group(0, 1); P.group(1, 1); }
             }
@@ -1094,7 +1106,7 @@ async function browserChecks() {
             T.debug.settings().cat = 'men';
             T.debug.openTeams('my'); for (let g = 0; g < P.view(0).ladder.length; g++) { card('one', out.one); P.group(0, 1); }
             T.career.newOpen(); T.career.clubOpen(); for (let g = 0; g < P.view(0).ladder.length; g++) { card('one', out.one); P.group(0, 1); }
-            T.debug.openTeams('quick'); P.filter(0, '', { dev:'touch' }); document.getAnimations().forEach(a => a.finish());
+            T.debug.openTeams('quick'); P.filter(0, '', { dev:'touch' }); document.getAnimations().forEach(a => a.finish());   // the Filter's own lines: Quick Match's as every mode's
             out.area = [...document.querySelectorAll('#fl-cols .fl-col:first-child .fl-r')].map(r => { const b = r.querySelector('b'); return { name:seen(b), label:r.getAttribute('aria-label'), row:Math.round(r.getBoundingClientRect().height), cut:b.scrollWidth > b.clientWidth + 0.5 || b.scrollHeight > b.clientHeight + 0.5 }; });
             P.filterShut(); P.filter(0, 'bayonne', { dev:'touch' }); document.getAnimations().forEach(a => a.finish());
             const sm = document.querySelector('#fl-res .fl-nm small');
@@ -1104,16 +1116,20 @@ async function browserChecks() {
           });
           if (process.env.PICK_AREAS) console.log(`${at} card lines: Quick Match ${names.tally.quick.join('/')}, 2 Players ${names.tally.two.join('/')}, one side ${names.tally.one.join('/')} (hemisphere shown/left off); opening ${json(names.open)}; ${names.level} pairs level, widest ${names.lines} line`);   // PICK_AREAS=1: the measurements, for a merge's notes
           const areaWant = wide ? ['Northern Hemisphere', 'Southern Hemisphere', 'My Clubs'] : ['Northern Hemi', 'Southern Hemi', 'My Clubs'];
-          ok(json(Object.keys(names.two).sort()) === json(['My Clubs', 'Northern Hemi', 'Southern Hemi']) && json(Object.keys(names.one).sort()) === json(['My Clubs', 'Northern Hemisphere', 'Southern Hemisphere']) && !names.bad.length && names.lines === 1 && names.level > 50 && names.off.length > 0 && json(names.open) === json(Array(2).fill(OPEN_LINE[at])), `${at}: a card's area: Northern Hemi and Southern Hemi where two sides share the screen (Quick Match and 2 Players) and the whole line fits on one line, else left off (the opening screen ${OPEN_LINE[at]} on both cards), and only then; the full name on one line where a card has it alone, My Clubs whole; every line one line in the 44px head, both sides' names level, never cut, the area's text the full name (${names.n} lines, ${names.level} pairs; ${json(Object.keys(names.two))} ${json(Object.keys(names.one))}; opening ${json(names.open)}; hemisphere shown/left off: Quick Match ${names.tally.quick.join('/')}, 2 Players ${names.tally.two.join('/')}, one side ${names.tally.one.join('/')}; off ${names.off.length}${names.off.length ? ' ' + names.off[0] : ''}${names.bad.length ? '; ' + names.bad.slice(0, 3).join('; ') : ''})`);
+          ok(json(Object.keys(names.two).sort()) === json(['My Clubs', 'Northern Hemi', 'Southern Hemi']) && json(Object.keys(names.one).sort()) === json(['My Clubs', 'Northern Hemisphere', 'Southern Hemisphere']) && !names.bad.length && names.lines === 1 && names.level > 50 && names.off.length > 0 && names.quick > 50 && json(names.open) === json(Array(2).fill(OPEN_LINE[at])), `${at}: a card's area: Northern Hemi and Southern Hemi where two sides share the screen with their lines (2 Players; build 11's Quick Match draws none, ${names.quick} lines left undrawn) and the whole line fits on one line, else left off (the opening screen ${OPEN_LINE[at]} on both cards), and only then; the full name on one line where a card has it alone, My Clubs whole; every line one line in the 44px head, both sides' names level, never cut, the area's text the full name (${names.n} lines, ${names.level} pairs; ${json(Object.keys(names.two))} ${json(Object.keys(names.one))}; opening ${json(names.open)}; hemisphere shown/left off: Quick Match ${names.tally.quick.join('/')}, 2 Players ${names.tally.two.join('/')}, one side ${names.tally.one.join('/')}; off ${names.off.length}${names.off.length ? ' ' + names.off[0] : ''}${names.bad.length ? '; ' + names.bad.slice(0, 3).join('; ') : ''})`);
           ok(json(names.area.slice(0, 3).map(a => a.name)) === json(areaWant) && names.area.slice(0, 3).every((a, k) => a.label.startsWith(['Northern Hemisphere, ', 'Southern Hemisphere, ', 'My Clubs, '][k])) && names.area.every(a => a.row === 44 && !a.cut), `${at}: the Filter's Area column: ${areaWant.join(', ')}, labelled in full, every row 44px and nothing cut (${json(names.area.map(a => `${a.name} ${a.row}`))})`);
           ok(names.path.text === 'Northern Hemisphere · France · Top 14' && !names.path.cut && names.path.lines === 1, `${at}: a match's path: the full name, on one line, not cut (${json(names.path)})`);
-          // a screen reader hears the full name on a card: Northern Hemi's end and an area left off are drawn at no size, not removed
-          await page.evaluate(() => { const T = window.__tryline; T.debug.settings().cat = 'men'; T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); });
+          // a screen reader hears the full name on a card: Northern Hemi's end and an area left off are drawn at no size, not removed (on
+          // 2 Players: build 11's Quick Match draws no card line, so there it hears Your Team and the card's Change Farnham)
+          await page.evaluate(() => { const T = window.__tryline; T.debug.settings().cat = 'men'; T.debug.settings().pick = [null, null]; T.debug.openJoin(); T.debug.openTeams('two'); });
           const heard = [await page.locator('#t-side0 .pk-where').ariaSnapshot()];
           await page.evaluate(() => { const P = window.__tryline.picker; P.group(0, P.view(0).ladder.findIndex(x => x.key === 'cel.ire') - P.view(0).gi); });
           heard.push(await page.locator('#t-side0 .pk-where').ariaSnapshot(), await page.evaluate(() => [...document.querySelectorAll('#t-side0 .pk-ctx > span > span')].filter(p => p.getBoundingClientRect().width > 0).map(p => p.innerText).join(' · ')));
-          ok(heard[0].includes('Your Team · Northern Hemisphere · England') && !heard[0].includes('Local') && heard[1].includes('Your Team · Northern Hemisphere · Ireland') && /^Northern Hemi(sphere)? · Ireland$/.test(heard[2]), `${at}: a screen reader hears the full name on a card, where it shows as Northern Hemi and where the area is left off (${json(heard)})`);
-          // the keyboard: the arrows on the side with the focus, Page Down a country, Tab to the next control, Enter sets and moves on
+          await page.evaluate(() => window.__tryline.debug.setTwo(false));
+          ok(heard[0].includes('Player 1 · Northern Hemisphere · England') && !heard[0].includes('Local') && heard[1].includes('Player 1 · Northern Hemisphere · Ireland') && /^Northern Hemi(sphere)? · Ireland$/.test(heard[2]), `${at}: a screen reader hears the full name on a card, where it shows as Northern Hemi and where the area is left off (${json(heard)})`);
+          // the keyboard: the arrows on the side with the focus, Page Down a country, Tab to the next control. Re-pinned for build 11's Quick
+          // Match: Enter on a card is a tap on it, its Change (the Filter for that side), Escape back on Change with nothing set; the foot is
+          // Back, Compare stats and Kick off, in that order for Tab; Enter on Kick off sets both sides as shown and plays them
           await page.evaluate(() => { const T = window.__tryline; T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); });
           await page.focus('#t-side0 .pk-pick');
           await page.keyboard.press('ArrowRight');
@@ -1122,23 +1138,30 @@ async function browserChecks() {
           await page.keyboard.press('ArrowDown'); await page.keyboard.press('PageDown');
           k = await page.evaluate(() => window.__tryline.picker.view(0).group.key);
           ok(k === 'nat.sco', `${at}: Down then Page Down: Counties, then Scotland (${k})`);
-          await page.keyboard.press('Enter');
-          k = await page.evaluate(() => ({ set:window.__tryline.picker.state().sides[0].set, side:document.activeElement.closest('.pk-side') && document.activeElement.closest('.pk-side').id, act:document.activeElement.dataset.act }));
-          ok(k.set && k.side === 't-side1' && k.act === 'pick', `${at}: Enter sets Your Team and the focus moves on to the Opponent (${json(k)})`);
+          const kbNow = () => page.evaluate(() => { const P = window.__tryline.picker, a = document.activeElement, sd = a.closest && a.closest('.pk-side'); return { open:!document.getElementById('m-filter').hidden, s:P.filterState().s, g:P.view(0).group.key, set:P.state().sides.map(x => x.set), focus:sd ? sd.id + ' ' + a.dataset.act : a.id }; });
+          await page.keyboard.press('Enter'); await page.waitForTimeout(450);
+          k = await kbNow();
+          ok(k.open && k.s === 0 && k.g === 'nat.sco' && !k.set[0] && k.focus === 'fl-q', `${at}: Enter on Your Team's card: its Filter, the field focused to type, nothing set (${json(k)})`);
+          await page.keyboard.press('Escape'); await page.waitForTimeout(450);
+          k = await kbNow();
+          ok(!k.open && k.g === 'nat.sco' && !k.set[0] && k.focus === 't-side0 sheet', `${at}: Escape: the Filter shut, Your Team still Scotland and not set, the focus on its Change (${json(k)})`);
+          await page.focus('#t-side1 .pk-pick');
           const before = await page.evaluate(() => window.__tryline.picker.view(1).group.key);
           await page.keyboard.press('ArrowDown');
           k = await page.evaluate(() => ({ g:window.__tryline.picker.view(1).group.key, left:window.__tryline.picker.view(0).group.key }));
-          ok(k.g !== before && k.left === 'nat.sco', `${at}: the arrows now act on the Opponent (${before} to ${json(k)})`);
-          await page.keyboard.press('Enter');
-          k = await page.evaluate(() => ({ id:document.activeElement.id, text:document.activeElement.textContent }));
-          ok(k.id === 't-go' && k.text === 'Kick Off', `${at}: Enter again: the focus on Kick Off (${json(k)})`);
-          await page.keyboard.press('Shift+Tab');
-          const k1 = await page.evaluate(() => document.activeElement.id);
-          await page.keyboard.press('Shift+Tab');
-          k = await page.evaluate(() => ({ side:document.activeElement.closest('.pk-side') && document.activeElement.closest('.pk-side').id, act:document.activeElement.dataset.act }));
-          await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+          ok(k.g !== before && k.left === 'nat.sco', `${at}: the arrows on the Opponent's card act on the Opponent (${before} to ${json(k)})`);
+          await page.focus('#t-go');
+          const k0 = await page.evaluate(() => document.activeElement.textContent);
+          const tabs = [];
+          for (let n = 0; n < 3; n++) { await page.keyboard.press('Shift+Tab'); tabs.push((await kbNow()).focus); }
+          for (let n = 0; n < 3; n++) await page.keyboard.press('Tab');
           const k2 = await page.evaluate(() => document.activeElement.id);
-          ok(k1 === 't-back' && k.side === 't-side1' && k2 === 't-go', `${at}: Tab follows the screen: back from Kick Off is Back (on its left), then the Opponent's side, and on again through Back to Kick Off (${k1} ${json(k)} ${k2})`);
+          ok(k0 === 'Kick off' && json(tabs.slice(0, 2)) === json(['compare', 't-back']) && /^t-side1 /.test(tabs[2]) && k2 === 't-go', `${at}: Tab follows the screen: back from Kick off is Compare stats, then Back (on their left), then the Opponent's side, and on again to Kick off (${k0} ${json(tabs)} ${k2})`);
+          const want = await page.evaluate(() => [0, 1].map(n => window.__tryline.picker.view(n).team.id));
+          await page.keyboard.press('Enter');
+          k = await page.evaluate(() => { const M = window.__tryline.M; return M && !M.demo ? M.nat.map(n => n.id) : null; });
+          await page.evaluate(() => { const T = window.__tryline; T.debug.exitMatch(); T.debug.goHome(); });
+          ok(json(k) === json(want) && want[0] === 'SCO', `${at}: Enter on Kick off sets both sides as they show and plays them (${json(want)}: ${json(k)})`);
           // a controller: the ring on a card drives it, A moves on, a shoulder a country, B Back
           k = await page.evaluate(() => {
             const T = window.__tryline, P = T.picker; T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); T.home.ring(null);
@@ -1159,8 +1182,9 @@ async function browserChecks() {
           });
           ok(k.first === 'pickt-side0' && k.right === 1 && k.down === 'brk' && k.rb === 'nat.sco' && k.lb === 'nat.eng', `${at}: a controller's first press on Your Team's card; Right a team, Down a group, RB the next country, LB back (${json(k)})`);
           ok(k.a1 === 't-side1' && k.a2 === 't-go' && k.up && k.back, `${at}: A sets the side and moves on (the Opponent, then Kick Off), Up from Kick Off moves the ring on as anywhere, B goes back (${json(k)})`);
-          // a finger: a swipe across a card and up it, Previous and Next, the sheet
-          await page.evaluate(() => { const T = window.__tryline; T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); });
+          // a finger: a swipe across a card and up it, Previous and Next, the sheet. On 2 Players, the side-by-side screen with Previous, Next
+          // and the search icon: build 11's Quick Match has neither (its own taps below)
+          await page.evaluate(() => { const T = window.__tryline; T.debug.settings().pick = [null, null]; T.debug.openJoin(); T.debug.openTeams('two'); });
           const cdp = await ctx.newCDPSession(page);
           const box = await page.evaluate(() => { const r = document.querySelector('#t-side0 .pk-card').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
           const drag = async (dx, dy) => {
@@ -1218,7 +1242,7 @@ async function browserChecks() {
           ok(k.length >= 1 && k.every(a => a.d <= 250 && /^(opacity|transform)(,(opacity|transform))?$/.test(a.props)), `${at}: a move slides in, opacity and transform only, 250ms or less (${json(k)})`);
           // a double tap never goes through the Filter (a child's, or one tap read twice): a tap that opens it, picks a team in it or closes it
           // eats a second by it for a moment, so nothing under the finger is pressed; one aimed elsewhere at once still counts
-          await page.evaluate(() => { const T = window.__tryline, P = T.picker; T.debug.settings().pick = [null, null]; T.debug.settings().cat = 'men'; T.debug.openTeams('quick'); P.set(0); P.set(1); });
+          await page.evaluate(() => { const T = window.__tryline, P = T.picker; T.debug.settings().pick = [null, null]; T.debug.settings().cat = 'men'; T.debug.openJoin(); T.debug.openTeams('two'); P.set(0); P.set(1); });   // 2 Players: the search icon (none on build 11's Quick Match)
           await gap();
           const mid = sel => page.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; }, sel);
           const dbl = async ([x, y]) => { await page.touchscreen.tap(x, y); await page.waitForTimeout(120); await page.touchscreen.tap(x, y); await gap(); };
@@ -1230,6 +1254,16 @@ async function browserChecks() {
           await dbl(low.at); const d2 = await dnow();                            // the lowest team in view: Kick Off or the Opponent's Next under it
           await tapSure(page, '#t-find'); await page.waitForTimeout(150); await tapSure(page, '#fl-close'); await gap(); const d3 = await dnow();   // Close at once, far from the icon
           ok(d0.open && !d0.field && !d1.open && d1.cat === 'men' && d2.screen === 's-teams' && !d2.open && d2.t1 === low.id && d2.set1 && !d3.open, `${at}: a double tap never goes through the Filter: on the icon, the field under it not focused (no keyboard); on Close, Minis under it not chosen; on a team, it picked and set, Kick Off or Next under it not pressed; Close tapped at once after the icon still closes (${json([d0, d1, low.id, d2, d3])})`);
+          // build 11's Quick Match: a finger's tap on a card or on its Change opens that side's Filter, nothing set and no keyboard; a team
+          // tapped there sets the side; a double tap on a card never goes through the Filter it opens
+          await page.evaluate(() => { const T = window.__tryline; T.debug.setTwo(false); T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); }); await gap();
+          const qt = [];
+          for (const sel of ['#t-side0 .tname', '#t-side1 .tname', '#t-side0 [data-act="sheet"]', '#t-side1 [data-act="sheet"]']) { await tapSure(page, sel); await gap(); const f = await flNow(); qt.push(`${sel}: ${f.open ? 'open' : 'shut'} ${f.side} ${f.field ? 'field' : 'no field'}`); await tapSure(page, '#fl-close'); await gap(); }
+          const qs = await page.evaluate(() => window.__tryline.picker.state().sides.map(x => x.set));
+          await tapSure(page, '#t-side1 .tname'); await gap();
+          await tapSure(page, '#fl-cols [data-col="0"][data-i="0"]'); await tapSure(page, '#fl-cols [data-col="1"][data-i="0"]'); await tapSure(page, '#fl-cols [data-col="2"][data-i="0"]'); await tapSure(page, '#fl-cols [data-col="3"][data-i="0"]'); await gap();
+          const qp = await page.evaluate(() => { const P = window.__tryline.picker; return { g:P.view(1).group.key, set:P.state().sides.map(x => x.set), open:!document.getElementById('m-filter').hidden, title:document.getElementById('t-title').textContent, go:document.getElementById('t-go').textContent }; });
+          ok(json(qt) === json(['#t-side0 .tname: open 0 no field', '#t-side1 .tname: open 1 no field', '#t-side0 [data-act="sheet"]: open 0 no field', '#t-side1 [data-act="sheet"]: open 1 no field']) && json(qs) === json([false, false]) && qp.g === 'nat.ire' && json(qp.set) === json([false, true]) && !qp.open && qp.title === 'Choose teams' && qp.go === 'Kick off', `${at}: Quick Match (build 11): a tap on a card or its Change opens that side's Filter with no keyboard, nothing set; a team tapped there sets the side (${json([qt, qs, qp])})`);
           if (at === '844x390') {
             await page.evaluate(() => { window.__tryline.debug.openTeams('champ', 'eng'); }); await gap();
             await tapSure(page, '#t-find'); await gap();
@@ -1285,13 +1319,25 @@ async function browserChecks() {
           const arw = await page.evaluate(arrowsLook);
           const narrow = w <= 620, wantBare = at === '568x320';
           ok(arw.bad.length === 0 && arw.states > 150 && arw.made && (wantBare ? arw.hidden > 300 && arw.chev === 0 : arw.chev > 400 && arw.hidden === 0), `${at}: the arrows: every chevron where it belongs in its text's own colour, the card's button the row's full width between them, the card's chalk-dim, inside the card and off the shirt, name and bars, its 44px target on the screen and all its own (a made team's Edit beside it too), read out by nothing and in no Tab; ${wantBare ? 'the card\'s hidden at 568x320, Previous and Next keeping theirs' : 'the card\'s shown'}; no scroll, and none sideways as a card slides in; no arrow character (${arw.states} states, ${arw.chev} card chevrons, ${arw.hidden} hidden${arw.bad.length ? ': ' + arw.bad.slice(0, 5).join('; ') : ''})`);
-          ok(wantBare ? arw.bare > 0 && Object.values(arw.bareAt).every(Boolean) : arw.bare === 0, `${at}: the group's chevron left off only where it would cost something (pickFit's .bare), its name's own room or the card's line as 1.8 drew it; ${wantBare ? 'at 568x320 on' : 'none at this size, the chevron taking its room from the padding'} (${arw.bare} cards: ${json(arw.bareAt)})`);
-          const fq = arw.find.quick, fc = arw.find.career, fp = arw.find.profile;
+          // Re-pinned for build 11's Quick Match (.simple), which draws no card line: before it, its Leicestershire, Clubs, National and Championship
+          // were the ones left bare at 568x320, and every other screen's groups keep their chevron there. So no real group is bare at any size
+          // now (arrowsLook still fails any bare one whose chevron costs nothing, and any kept one that costs); the rule itself is held at
+          // 568x320 by a group name long enough to cost 2 Players' head its one line, put on the card for the test: it goes bare, Surrey does not
+          const forced = !wantBare ? null : await page.evaluate(() => {
+            const T = window.__tryline, P = T.picker, D = T.debug, out = [];
+            T.debug.settings().cat = 'men'; T.debug.settings().pick = [null, null]; D.openJoin(); D.openTeams('two');
+            const g = document.querySelector('#t-side0 .btn.pk-group'), gn = g.querySelector('.pk-gn'), was = gn.textContent;
+            for (const name of [was, 'Counties 1 Midlands West (South)']) { gn.textContent = name; P.fit(); const bare = g.classList.contains('bare'); g.classList.remove('bare'); out.push({ name, bare, tall:g.getBoundingClientRect().height > 44.5 }); }
+            gn.textContent = was; P.fit(); D.setTwo(false); D.goHome(); return out;
+          });
+          ok(arw.bare === 0 && (!wantBare || json(forced.map(f => [f.bare, f.tall])) === json([[false, false], [true, true]])), `${at}: the group's chevron left off only where it would cost something (pickFit's .bare): none on any real group at this size since build 11's Quick Match${wantBare ? '; a long name forced on 2 Players\' head, its chevron pushing it past one line, left bare, and its own name not' : ''} (${arw.bare} cards: ${json(arw.bareAt)}${wantBare ? '; ' + json(forced) : ''})`);
+          const fq = arw.find.two, fc = arw.find.career, fp = arw.find.profile;
           ok(fq.label === 'Filter Teams' && fq.text === 'Filter' && fc.label === 'Filter Clubs' && fp.label === 'Filter Teams' && [fq, fc, fp].every(f => f.h >= 44 && f.w >= 44 && !f.cut), `${at}: the Filter: the search icon with its word, named Filter Teams (Filter Clubs on Career's Change Club), 44px or more, the title never cut by it (${json([fq, fc, fp])})`);
-          ok(fq.cat && (narrow ? !fq.word && fq.w === 44 : fq.word && fq.w > 44) && !fp.cat && fp.word && fc.word, `${at}: ${narrow ? 'the icon alone beside Men | Women | Minis (Filter still its name), the word back where the switch is gone (a profile, Career)' : 'the word shown, beside Men | Women | Minis too'} (${json({ quick:[fq.cat, fq.word, fq.w], profile:[fp.cat, fp.word, fp.w], career:[fc.cat, fc.word, fc.w] })})`);
+          ok(fq.cat && (narrow ? !fq.word && fq.w === 44 : fq.word && fq.w > 44) && !fp.cat && fp.word && fc.word, `${at}: ${narrow ? 'the icon alone beside Men | Women | Minis (Filter still its name), the word back where the switch is gone (a profile, Career)' : 'the word shown, beside Men | Women | Minis too'} (${json({ two:[fq.cat, fq.word, fq.w], profile:[fp.cat, fp.word, fp.w], career:[fc.cat, fc.word, fc.w] })})`);
           // a finger and a mouse on the card's chevrons: a tap goes back or forward, a long press jumps a country, as Previous and Next;
-          // a tap on the card still picks it; and neither Tab nor a controller's ring ever stops on them
-          const reset = () => page.evaluate(() => { const T = window.__tryline; T.debug.settings().cat = 'men'; T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); });
+          // a tap on the card still picks it; and neither Tab nor a controller's ring ever stops on them. Re-pinned for build 11's Quick
+          // Match (no Previous and Next, and a tap on its card opens the Filter): these on 2 Players, Quick Match's own chevrons tapped too
+          const reset = (mode = 'two') => page.evaluate(m => { const T = window.__tryline; T.debug.setTwo(false); T.debug.settings().cat = 'men'; T.debug.settings().pick = [null, null]; if (m === 'two') T.debug.openJoin(); T.debug.openTeams(m); }, mode);
           const now = () => page.evaluate(() => { const P = window.__tryline.picker; return { g:P.view(0).group.key, i:P.view(0).i, set:P.state().sides[0].set, o:P.view(1).i }; });
           const press = async sel => {
             const p = await page.evaluate(q => { document.getAnimations().forEach(a => a.finish()); const r = document.querySelector(q).getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; }, sel);
@@ -1299,15 +1345,17 @@ async function browserChecks() {
             await cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] }); await page.waitForTimeout(450);
             return now();
           };
-          if (!wantBare) {
-            await reset(); await page.waitForTimeout(300);
+          if (!wantBare) for (const mode of ['two', 'quick']) {
+            await reset(mode); await page.waitForTimeout(300);
             const c0 = await now();
             await tapSure(page, '#t-side0 .pk-chev.next'); await page.waitForTimeout(450); const c1 = await now();
             await tapSure(page, '#t-side0 .pk-chev.next svg'); await page.waitForTimeout(450); const c2 = await now();
             await tapSure(page, '#t-side0 .pk-chev.prev'); await page.waitForTimeout(450); const c3 = await now();
             const mb = await page.evaluate(() => { const r = document.querySelector('#t-side1 .pk-chev.next').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
             await page.mouse.click(mb.x, mb.y); await page.waitForTimeout(450); const c4 = await now();
-            ok(c1.g === c0.g && c1.i === c0.i + 1 && !c1.set && c2.i === c0.i + 2 && c3.i === c0.i + 1 && !c3.set && c4.o === c3.o + 1 && c4.i === c3.i, `${at}: a tap on the card's right chevron, its middle or the glyph itself, goes forward, the left one back, nothing set; a mouse's click on the Opponent's steps the Opponent (${json([c0, c1, c2, c3, c4])})`);
+            ok(c1.g === c0.g && c1.i === c0.i + 1 && !c1.set && c2.i === c0.i + 2 && c3.i === c0.i + 1 && !c3.set && c4.o === c3.o + 1 && c4.i === c3.i, `${at}: ${mode === 'two' ? '2 Players' : 'Quick Match'}: a tap on the card's right chevron, its middle or the glyph itself, goes forward, the left one back, nothing set; a mouse's click on the Opponent's steps the Opponent (${json([c0, c1, c2, c3, c4])})`);
+          }
+          if (!wantBare) {
             await reset(); await page.waitForTimeout(300); const viaNext = await press('#t-side0 .pk-step [data-act="next"]');
             await reset(); await page.waitForTimeout(300); const viaChev = await press('#t-side0 .pk-chev.next');
             await reset(); await page.waitForTimeout(300); const viaPrev = await press('#t-side0 .pk-step [data-act="prev"]');
@@ -1341,10 +1389,12 @@ async function browserChecks() {
           await reset(); await page.waitForTimeout(300);
           await tapSure(page, '#t-side0 .tname'); await page.waitForTimeout(450); const pickedNow = await now();
           ok(pickedNow.set && pickedNow.g === 'sur' && pickedNow.i === 0, `${at}: a tap on the card itself still picks it (${json(pickedNow)})`);
-          await reset(); await page.waitForTimeout(300);
-          await page.evaluate(() => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); });
-          const tabbed = [];
-          for (let n = 0; n < 24; n++) { await page.keyboard.press('Tab'); tabbed.push(await page.evaluate(() => { const a = document.activeElement; return a ? (a.closest('.pk-chev') ? 'CHEV' : a.dataset && a.dataset.act || a.id || a.tagName) : 'none'; })); }
+          const tabbed = [], tabbedQ = [];   // 2 Players (Previous and Next) and build 11's Quick Match (none: its card's chevrons and Change)
+          for (const [mode, list] of [['two', tabbed], ['quick', tabbedQ]]) {
+            await reset(mode); await page.waitForTimeout(300);
+            await page.evaluate(() => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); });
+            for (let n = 0; n < 24; n++) { await page.keyboard.press('Tab'); list.push(await page.evaluate(() => { const a = document.activeElement; return a ? (a.closest('.pk-chev') ? 'CHEV' : a.dataset && a.dataset.act || a.id || a.tagName) : 'none'; })); }
+          }
           const ringed = await page.evaluate(() => {
             const T = window.__tryline, P = T.picker, D = T.debug, $ = id => document.getElementById(id), hits = [];
             const key = el => !el ? 'none' : el.closest('.pk-chev') ? 'CHEV' : el.closest('.pk-side') ? el.closest('.pk-side').id + ':' + el.dataset.act : el.dataset.cat ? 'cat:' + el.dataset.cat : el.id;
@@ -1368,8 +1418,8 @@ async function browserChecks() {
             T.home.ring(null); D.setTwo(false); D.goHome();
             return { n, hits };
           });
-          ok(!tabbed.includes('CHEV') && tabbed.includes('pick') && tabbed.includes('prev') && ringed.n > 100 && !ringed.hits.length, `${at}: Tab never stops on a card's chevron, nor does a controller's ring, from anywhere in Quick Match or 2 Players: Previous and Next are the keyboard's and the ring's (${ringed.n} ring moves; Tab: ${tabbed.slice(0, 12).join(' ')})`);
-          // with a profile that decides the category (Settings' Age Group | Gender) the switch is gone from the top bar: Up from a side's head
+          ok(!tabbed.includes('CHEV') && !tabbedQ.includes('CHEV') && tabbed.includes('pick') && tabbed.includes('prev') && tabbedQ.includes('pick') && tabbedQ.includes('sheet') && ringed.n > 100 && !ringed.hits.length, `${at}: Tab never stops on a card's chevron, nor does a controller's ring, from anywhere in Quick Match or 2 Players: Previous and Next are the keyboard's and the ring's, and on Quick Match the card's Change (${ringed.n} ring moves; Tab: ${tabbed.slice(0, 12).join(' ')}; Quick Match: ${tabbedQ.slice(0, 12).join(' ')})`);
+          // with a profile that decides the category (an age group and a player made) the switch is gone from the top bar: Up from a side's head
           // reaches the search icon, its one control, in Quick Match, Championship and My Team; 2 Players keeps Up to the switch
           k = await page.evaluate(() => {
             const T = window.__tryline, P = T.picker, D = T.debug, $ = id => document.getElementById(id), f = () => D.focus(), out = [];
@@ -1380,33 +1430,42 @@ async function browserChecks() {
               if (mode === 'champ') D.openTeams('champ', 'int'); else D.openTeams(mode);
               T.home.ring(null); T.navMove(0, 0, 0); P.lift(0); T.navMove(0, 0, -1);
               const top = $('t-sides').getBoundingClientRect().top, bar = document.querySelector('.pk-top').getBoundingClientRect(), find = $('t-find').getBoundingClientRect();
-              out.push([mode, f() && (f().dataset.cat || f().id), $('t-cat').hidden, D.settings().cat, Math.round(bar.right - find.right), find.bottom <= top]);
+              out.push([mode, f() && (f().dataset.cat || f().id || f().dataset.act), $('t-cat').hidden, D.settings().cat, Math.round(bar.right - find.right), find.bottom <= top]);
             }
             T.profile.set({ age:null, gender:null, look:null }); D.settings().cat = 'men'; T.home.ring(null); D.setTwo(false); D.goHome();
             return out;
           });
-          ok(json(k.map(x => x.slice(0, 4))) === json([['quick', 't-find', true, 'women'], ['champ', 't-find', true, 'women'], ['my', 't-find', true, 'women'], ['two', 'women', false, 'women']]) && k.slice(0, 3).every(x => x[4] === 0 && x[5]), `${at}: the profile deciding (Adult, Female): no Men | Women | Minis, Women played, the search icon at the top bar's right end and Up from a side's head on it; 2 Players keeps the switch, Up on Women (${json(k)})`);
+          // (re-pinned for build 11's Quick Match: no search icon, so nothing over the side's head and Up leaves the ring on its Change)
+          ok(json(k.map(x => x.slice(0, 4))) === json([['quick', 'sheet', true, 'women'], ['champ', 't-find', true, 'women'], ['my', 't-find', true, 'women'], ['two', 'women', false, 'women']]) && k.slice(1, 3).every(x => x[4] === 0 && x[5]), `${at}: the profile deciding (Adult, Female): no Men | Women | Minis, Women played, the search icon at the top bar's right end and Up from a side's head on it (Quick Match: no icon, Up stays on Change); 2 Players keeps the switch, Up on Women (${json(k)})`);
           k = await page.evaluate(() => {
             const T = window.__tryline, P = T.picker, D = T.debug, $ = id => document.getElementById(id), f = () => D.focus(), out = {};
+            // (re-pinned for build 11's Quick Match, which has no Previous and Next: on Championship's one side, Previous and Next under its card)
             D.settings().pick = [null, null]; D.openTeams('quick'); T.home.ring(null);
             T.navMove(0, 0, 0); P.lift(0); out.lift = f() && f().dataset.act;                       // Y: the group's button
             T.navMove(0, 0, -1); out.up = f() && f().dataset.cat;                                     // Up: Men | Women | Minis, on the one chosen
             T.navMove(0, 1, 0); T.navPress(0); out.cat = D.settings().cat;                             // Right to Women, A presses it
-            D.settings().cat = 'men'; D.openTeams('quick'); T.home.ring(null); T.navMove(0, 0, 0); P.lift(0);
+            D.settings().cat = 'men'; D.openTeams('champ', 'sur'); T.home.ring(null); T.navMove(0, 0, 0); P.lift(0);
             T.navMove(0, 0, 1); out.down = f() && (f().dataset.act || f().id);                         // Down passes over the card to the buttons under it
             T.home.ring(document.querySelector('#t-side0 [data-act="next"]'));
-            const g = P.view(0).group.key; T.navPress(0); out.moved = P.view(0).group.key === g && P.view(0).i === 1 && f() && f().dataset.act;   // A on Next steps the team, the ring kept on Next
+            const g = P.view(0).group.key, i0 = P.view(0).i; T.navPress(0); out.moved = P.view(0).group.key === g && P.view(0).i === i0 + 1 && f() && f().dataset.act;   // A on Next steps the team, the ring kept on Next (Championship opens on My Team, Farnham, wherever it is in Surrey)
             P.lift(0); out.back = f() && f().dataset.act;                                            // Y again: back on the card
-            T.navMove(0, 1, 0); out.drive = P.view(0).i;                                               // where the d-pad drives it again
-            // the bottom row: Back | Kick Off on a phone held sideways, in that order for Tab too, and Left from Kick Off is Back
-            D.settings().pick = [null, null]; D.openTeams('quick'); P.set(0); P.set(1); T.home.ring($('t-go'));
+            T.navMove(0, 1, 0); out.drive = P.view(0).i - i0;                                          // where the d-pad drives it again
+            // the bottom row: Back | the primary on a phone held sideways (Championship's one side, Back | Play as), in that order for Tab too,
+            // and Left from the primary is Back; build 11's Quick Match Back | Compare stats | Kick off, in that order whatever screen came
+            // before it (a one-side screen sideways put Back before the primary, so after Compare stats)
+            D.settings().pick = [null, null]; D.openTeams('champ', 'sur'); T.home.ring($('t-go'));
             T.navMove(0, -1, 0); out.left = f() && f().id; T.navMove(0, 1, 0); out.right = f() && f().id;
-            out.order = [...$('t-go').parentNode.children].map(b => b.id).join();
+            out.order = [...$('t-go').parentNode.children].filter(b => !b.hidden).map(b => b.id).join();
+            T.home.ring(null); D.goHome();
+            D.settings().pick = [null, null]; D.openTeams('quick'); T.home.ring($('t-go'));
+            T.navMove(0, -1, 0); out.qleft = f() && f().id; T.navMove(0, -1, 0); out.qleft2 = f() && f().id; T.navMove(0, 1, 0); T.navMove(0, 1, 0); out.qright = f() && f().id;
+            out.qorder = [...$('t-go').parentNode.children].filter(b => !b.hidden).map(b => b.id).join();
             T.home.ring(null); D.goHome();
             return out;
           });
           ok(k.lift === 'sheet' && k.up === 'men' && k.cat === 'women' && /^(prev|next|t-back|t-go)$/.test(k.down) && k.moved === 'next' && k.back === 'pick' && k.drive === 2, `${at}: Y lifts the ring onto the group's button, Up reaches Men | Women | Minis (Men, chosen) and A on Women presses it, Down passes over the card to the buttons under it, A on Next steps the team, Y puts the ring back on the card to drive it (${json(k)})`);
-          ok(k.left === 't-back' && k.right === 't-go' && k.order === 't-back,t-go', `${at}: the bottom row Back | Kick Off: Left from Kick Off is Back, Right back again, and Back first for Tab (${json(k)})`);
+          ok(k.left === 't-back' && k.right === 't-go' && k.order === 't-back,t-go', `${at}: the bottom row Back | the primary: Left from it is Back, Right back again, and Back first for Tab (${json(k)})`);
+          ok(k.qleft === 'compare' && k.qleft2 === 't-back' && k.qright === 't-go' && k.qorder === 't-back,compare,t-go', `${at}: Quick Match's bottom row Back | Compare stats | Kick off (build 11), in that order for Tab and the ring after a one-side screen too (${json(k)})`);
           // the lift's hint (the owner, 2026-11-11: "Keep, Show a Hint"), driven by a pad's own presses: a chip under the count of the side
           // the ring is on, X: Buttons on the card and X: Team off it; gone on a touch or a key, kept by a mouse; none in 2 Players. Wherever
           // it shows (either side, either wording, one side alone) it overlaps nothing, a button's ring included, cuts no word, keeps the
@@ -1460,7 +1519,9 @@ async function browserChecks() {
             out.shift = Object.entries(widths).filter(([, w]) => w.size !== 1).map(([k, w]) => k + ' ' + [...w].join('/'));
             return out;
           });
-          ok(json(k.seq) === json(['none', 'none', '0 X: Buttons', '0 X: Team', '0 X: Buttons', '0 X: Buttons', '1 X: Buttons', '1 X: Team', '1 X: Team', '1 X: Buttons', 'none', '1 X: Buttons', '1 X: Buttons', 'none', '0 X: Buttons', '0 X: Team', 'none']), `${at}: the lift's hint: none on touch or a key; with a pad X: Buttons on the side the ring drives and X: Team once X lifts it (the same press back), on the Opponent's once A moves on, the active side's from the bottom row; a key or a finger hides it, a mouse leaves it; one side alone too; none in 2 Players (${k.seq.join(', ')})`);
+          // re-pinned for build 11's Quick Match: the chip lives under the count, in the Previous and Next row Quick Match no longer draws, so
+          // it shows on no Quick Match state; one side alone keeps it as before, and 2 Players never had it
+          ok(json(k.seq) === json([...Array(14).fill('none'), '0 X: Buttons', '0 X: Team', 'none']), `${at}: the lift's hint: none on Quick Match (build 11: no Previous and Next row to hold it), whatever the pad, key, mouse or finger does; one side alone X: Buttons on the card and X: Team once X lifts it; none in 2 Players (${k.seq.join(', ')})`);
           ok(k.bad.length === 0 && k.shift.length === 0, `${at}: the hint fits wherever it shows: on nothing (a button's ring included), no word cut, the row its buttons' 44px, no scroll, Title Case; and Previous and Next keep their width whichever it says (${[...k.bad.slice(0, 6), ...k.shift].join('; ')})`);
           // 2 Players: each seat's group button opens the Filter for its side; Escape clears its text, then closes it, and nothing more
           k = await page.evaluate(async () => {
@@ -1515,8 +1576,9 @@ async function browserChecks() {
           await page.keyboard.press('Escape');
           const e1 = await page.evaluate(() => ({ open:!document.getElementById('m-filter').hidden, q:document.getElementById('fl-q').value, cols:!document.getElementById('fl-cols').hidden, focus:document.activeElement.id }));
           await page.keyboard.press('Escape');
-          const e2 = await page.evaluate(() => ({ open:!document.getElementById('m-filter').hidden, focus:document.activeElement.id, i:window.__tryline.picker.view(0).i, g:window.__tryline.picker.view(0).group.key }));
-          ok(e1.open && e1.q === '' && e1.cols && e1.focus === 'fl-q' && !e2.open && e2.focus === 't-find' && e2.g === 'sur' && e2.i === 0, `${at}: Escape clears the text (the columns back), then closes, the side as it was and the focus back on the icon (${json([e1, e2])})`);
+          const e2 = await page.evaluate(() => { const a = document.activeElement, sd = a.closest && a.closest('.pk-side'); return { open:!document.getElementById('m-filter').hidden, focus:a.id || (sd ? sd.id + ' ' + a.dataset.act : a.tagName), i:window.__tryline.picker.view(0).i, g:window.__tryline.picker.view(0).group.key }; });
+          // (re-pinned for build 11's Quick Match, which has no search icon: the focus back on Your Team's Change, the button that opens it there)
+          ok(e1.open && e1.q === '' && e1.cols && e1.focus === 'fl-q' && !e2.open && e2.focus === 't-side0 sheet' && e2.g === 'sur' && e2.i === 0, `${at}: Escape clears the text (the columns back), then closes, the side as it was and the focus back on Your Team's Change (${json([e1, e2])})`);
           k = await page.evaluate(() => { const T = window.__tryline; T.picker.filter(0, '', { dev:'touch' }); T.debug.goHome(); return { open:!document.getElementById('m-filter').hidden, inert:[...document.body.children].filter(e => e.inert).length }; });
           ok(!k.open && k.inert === 0, `${at}: another screen shown shuts the Filter, and leaves nothing inert (${json(k)})`);
           // a controller in the Filter: A on the group's button opens it on the side's mark; the d-pad walks it as the keys do, passing over
@@ -1569,8 +1631,9 @@ async function browserChecks() {
             return out;
           });
           ok(k.was === 'L03' && k.open && k.afterKeys === 'L03' && k.afterPad === k.g, `${at}: with the Unlock card over England 2003, the arrows, Page Down and a shoulder leave the side as it was (${json(k)})`);
-          // the whole card: a swipe from the bars, and a tap on them, as on the shirt
-          await page.evaluate(() => { const T = window.__tryline; T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); });
+          // the whole card: a swipe from the bars, and a tap on them, as on the shirt (on 2 Players: build 11's Quick Match draws its bars only
+          // for Compare stats, and a tap on its card is its Change)
+          await page.evaluate(() => { const T = window.__tryline; T.debug.settings().pick = [null, null]; T.debug.openJoin(); T.debug.openTeams('two'); });
           const bars = await page.evaluate(() => { const r = document.querySelector('#t-side0 .pk-stats').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
           await cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[bars] });
           for (let st = 1; st <= 6; st++) await cdp.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:[{ x:bars.x - 90*st/6, y:bars.y + 3 }] });
@@ -1578,10 +1641,10 @@ async function browserChecks() {
           await page.waitForTimeout(450);
           k = await page.evaluate(() => ({ i:window.__tryline.picker.view(0).i, set:window.__tryline.picker.state().sides[0].set }));
           await page.tap('#t-side0 .pk-stats');
-          const k3 = await page.evaluate(() => window.__tryline.picker.state().sides[0].set);
+          const k3 = await page.evaluate(() => { const T = window.__tryline, set = T.picker.state().sides[0].set; T.debug.setTwo(false); return set; });
           ok(k.i === 1 && !k.set && k3, `${at}: a swipe from the bars changes the team, and a tap on them sets it, as anywhere on the card (${json(k)} ${k3})`);
           // the keyboard's focus is never dropped by a button switched off under it (Next on a group of one)
-          await page.evaluate(() => { const T = window.__tryline, P = T.picker; T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); P.group(0, P.view(0).ladder.findIndex(g => g.key === 'nat.ire') - P.view(0).gi + 1); });
+          await page.evaluate(() => { const T = window.__tryline, P = T.picker; T.debug.settings().pick = [null, null]; T.debug.openTeams('my'); P.group(0, P.view(0).ladder.findIndex(g => g.key === 'nat.ire') - P.view(0).gi + 1); });   // My Team's one side: build 11's Quick Match has no Next
           await page.focus('#t-side0 [data-act="next"]'); await page.keyboard.press('ArrowUp');
           k = await page.evaluate(() => ({ g:window.__tryline.picker.view(0).group.key, act:document.activeElement.dataset.act || document.activeElement.tagName }));
           ok(k.g === 'nat.ire' && k.act === 'pick', `${at}: Up from Next into Ireland's National (one side, Next off): the focus moves to the card, never lost (${json(k)})`);
@@ -1649,7 +1712,8 @@ async function browserChecks() {
       const errors = []; page.on('pageerror', e => errors.push(e.message));
       await page.goto(base); await page.waitForFunction(() => window.__tryline && !document.getElementById('s-home').hidden);
       const now = () => page.evaluate(() => { const P = window.__tryline.picker; return `${document.getElementById('m-filter').hidden ? 'shut' : 'open'} ${document.activeElement === document.getElementById('fl-q') ? 'field' : 'no field'} (${P.lastPress()})`; });
-      const reset = async () => { await page.evaluate(() => { const T = window.__tryline; T.picker.filterShut(); T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); document.activeElement.blur(); }); await page.waitForTimeout(450); };   // past the double tap's guard (FL_TAP)
+      // the search icon on 2 Players (build 11's Quick Match has none), each side's group button (Change) and a letter on Quick Match
+      const reset = async (mode = 'quick') => { await page.evaluate(m => { const T = window.__tryline; T.picker.filterShut(); T.debug.setTwo(false); T.debug.settings().pick = [null, null]; if (m === 'two') T.debug.openJoin(); T.debug.openTeams(m); document.activeElement.blur(); }, mode); await page.waitForTimeout(450); };   // past the double tap's guard (FL_TAP)
       const mid = sel => page.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; }, sel);
       const ios = (sel, type) => page.evaluate(([q, t]) => {   // iOS's tap: a touch pointerdown and pointerup, then a click that says "mouse", "" or nothing
         const b = document.querySelector(q), r = b.getBoundingClientRect(), at = { bubbles:true, composed:true, cancelable:true, clientX:r.left + r.width/2, clientY:r.top + r.height/2, isPrimary:true, pointerId:7 };
@@ -1660,7 +1724,7 @@ async function browserChecks() {
       const seen = [];
       for (const sel of ['#t-find', '#t-side0 [data-act="sheet"]', '#t-side1 [data-act="sheet"]']) {
         for (const how of ['a tap', 'iOS "mouse"', 'iOS ""', 'iOS none', 'a trackpad']) {
-          await reset();
+          await reset(sel === '#t-find' ? 'two' : 'quick');
           if (how === 'a tap') await tapSure(page, sel);
           else if (how === 'a trackpad') { const [x, y] = await mid(sel); await page.mouse.click(x, y); }
           else await ios(sel, how === 'iOS none' ? null : how === 'iOS ""' ? '' : 'mouse');
@@ -1669,17 +1733,18 @@ async function browserChecks() {
       }
       const bad = seen.filter(t => !/: open no field \((touch|mouse)\)$/.test(t));
       ok(media.every(Boolean) && seen.length === 15 && !bad.length && seen.some(t => / a trackpad: .*\(mouse\)$/.test(t)), `a phone (coarse, no hover: ${json(media)}): the icon and each side's group button open the Filter with the field never focused, so no keyboard comes up by itself, tapped, tapped as iOS reports it (its click's pointerType "mouse", "" or none) or clicked with a trackpad (${bad.length ? bad.join('; ') : seen.length + ' ways'})`);
-      await reset(); await tapSure(page, '#t-find'); await page.waitForTimeout(450); await tapSure(page, '#fl-q');
+      await reset('two'); await tapSure(page, '#t-find'); await page.waitForTimeout(450); await tapSure(page, '#fl-q');
       const tapField = await now();
       ok(/^open field/.test(tapField), `a phone: a tap on the Search field gives it the focus, and the phone its keyboard (${tapField})`);
       const keyed = [];
-      for (const sel of ['#t-find', '#t-side0 [data-act="sheet"]']) { await reset(); await page.focus(sel); await page.keyboard.press('Enter'); keyed.push(`${sel} Enter: ${await now()}`); }
-      await reset(); await page.focus('#t-find'); await page.keyboard.press(' '); keyed.push(`#t-find Space: ${await now()}`);
+      for (const sel of ['#t-find', '#t-side0 [data-act="sheet"]']) { await reset(sel === '#t-find' ? 'two' : 'quick'); await page.focus(sel); await page.keyboard.press('Enter'); keyed.push(`${sel} Enter: ${await now()}`); }
+      await reset('two'); await page.focus('#t-find'); await page.keyboard.press(' '); keyed.push(`#t-find Space: ${await now()}`);
       await reset(); await page.keyboard.press('b'); keyed.push(`a letter: ${await now()} ${await page.evaluate(() => document.getElementById('fl-q').value)}`);
       ok(keyed.every(t => /: open field \(key\)/.test(t)) && /b$/.test(keyed[3]), `a phone or a tablet with a keyboard: Enter or Space on the icon or the group button, or a letter typed, opens the Filter with the field focused, as on a computer (${keyed.join('; ')})`);
-      await reset(); await tapSure(page, '#t-find'); await page.waitForTimeout(450); await tapSure(page, '#fl-close'); await page.waitForTimeout(450);
+      await reset('two'); await tapSure(page, '#t-find'); await page.waitForTimeout(450); await tapSure(page, '#fl-close'); await page.waitForTimeout(450);
       const closed = await page.evaluate(() => ({ open:!document.getElementById('m-filter').hidden, field:document.activeElement === document.getElementById('fl-q'), at:document.activeElement.id || document.activeElement.tagName }));
       ok(!closed.open && !closed.field, `a phone: Close tapped puts the focus in no field (${json(closed)})`);
+      await page.evaluate(() => window.__tryline.debug.setTwo(false));
       ok(errors.length === 0, `a phone: no page error (${errors.join('; ')})`);
       await ctx.close();
     }
@@ -1705,18 +1770,21 @@ async function browserChecks() {
       await ctx.addInitScript(s => { try { localStorage.setItem('tryline.v1', s); } catch (e) { /* none */ } }, JSON.stringify(SAVE));
       const page = await ctx.newPage();
       await page.goto(base); await page.waitForFunction(() => window.__tryline && !document.getElementById('s-home').hidden);
-      await page.evaluate(() => window.__tryline.debug.openTeams('quick'));
+      await page.evaluate(() => { const D = window.__tryline.debug; D.openJoin(); D.openTeams('two'); });   // the search icon: 2 Players' (build 11's Quick Match has none)
       await page.click('#t-find');
       let k = await page.evaluate(() => ({ desk:document.body.classList.contains('desk'), open:!document.getElementById('m-filter').hidden, focus:document.activeElement.id }));
+      // (the icon is 2 Players', whose Filter answers a seat's own keys; the keys picking a team in it on Quick Match, opened by a click on Change)
+      await page.evaluate(() => { const T = window.__tryline; T.picker.filterShut(); T.debug.setTwo(false); T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); }); await page.waitForTimeout(450);
+      await page.click('#t-side0 [data-act="sheet"]'); k.change = await page.evaluate(() => document.activeElement.id);
       await page.keyboard.type('glouc'); await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
       const k2 = await page.evaluate(() => ({ team:window.__tryline.picker.view(0).team.id, set:window.__tryline.picker.state().sides[0].set, open:!document.getElementById('m-filter').hidden }));
-      ok(k.desk && k.open && k.focus === 'fl-q' && k2.team === 'GLO' && k2.set && !k2.open, `a computer: a click on the icon opens the Filter with the field focused; typed "glouc", Enter to the match and Enter again picks Gloucester (${json([k, k2])})`);
+      ok(k.desk && k.open && k.focus === 'fl-q' && k.change === 'fl-q' && k2.team === 'GLO' && k2.set && !k2.open, `a computer: a click on the icon (or on Quick Match's Change) opens the Filter with the field focused; typed "glouc", Enter to the match and Enter again picks Gloucester (${json([k, k2])})`);
       // the group's button with a mouse focuses it too; a finger's tap on a computer's touch screen does not (the last pointerdown a touch's,
       // whatever its click's pointerType says, as iOS's "mouse")
-      await page.evaluate(() => { const T = window.__tryline; T.picker.filterShut(); T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); }); await page.waitForTimeout(450);
+      await page.evaluate(() => { const T = window.__tryline; T.picker.filterShut(); T.debug.setTwo(false); T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); }); await page.waitForTimeout(450);
       await page.click('#t-side1 [data-act="sheet"]');
       const dk = await page.evaluate(() => ({ open:!document.getElementById('m-filter').hidden, side:window.__tryline.picker.filterState().s, focus:document.activeElement.id }));
-      await page.evaluate(() => { const T = window.__tryline; T.picker.filterShut(); T.debug.openTeams('quick'); document.activeElement.blur(); }); await page.waitForTimeout(450);
+      await page.evaluate(() => { const T = window.__tryline; T.picker.filterShut(); T.debug.openJoin(); T.debug.openTeams('two'); document.activeElement.blur(); }); await page.waitForTimeout(450);
       await page.evaluate(() => { const b = document.getElementById('t-find'), r = b.getBoundingClientRect(), at = { bubbles:true, composed:true, cancelable:true, clientX:r.left + r.width/2, clientY:r.top + r.height/2, isPrimary:true, pointerId:7 };
         b.dispatchEvent(new PointerEvent('pointerdown', { ...at, pointerType:'touch' })); b.dispatchEvent(new PointerEvent('pointerup', { ...at, pointerType:'touch' })); b.dispatchEvent(new PointerEvent('click', { ...at, detail:1, pointerType:'mouse' })); });
       const dt = await page.evaluate(() => ({ open:!document.getElementById('m-filter').hidden, field:document.activeElement === document.getElementById('fl-q') }));
@@ -1725,9 +1793,9 @@ async function browserChecks() {
       // a click on a row of Area or Country keeps the focus on it (the columns before it are not drawn again), so Tab and the arrows go on
       // from there, as they do for Enter
       const foc = () => page.evaluate(() => { const a = document.activeElement; return a && a.dataset.col != null ? `${a.dataset.col}:${a.dataset.i} ${a.querySelector('b').textContent}` : a ? a.id || a.tagName : null; });
-      await page.evaluate(() => { const T = window.__tryline; T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); });
-      await page.waitForTimeout(450);                         // a person's next click on the icon: never inside the double click's 400ms
-      await page.click('#t-find'); await page.waitForTimeout(450);
+      await page.evaluate(() => { const T = window.__tryline; T.debug.setTwo(false); T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); });
+      await page.waitForTimeout(450);                         // a person's next click on the button: never inside the double click's 400ms
+      await page.click('#t-side0 [data-act="sheet"]'); await page.waitForTimeout(450);   // Quick Match's Change (build 11: no icon there)
       await page.click('#fl-cols [data-col="0"][data-i="1"]'); const m0 = await foc();
       await page.click('#fl-cols [data-col="1"][data-i="1"]'); const m1 = await foc();
       await page.keyboard.press('ArrowDown'); const m2 = await foc();

@@ -38,7 +38,7 @@ function selectedScore(d, id, team) {
     if (g.kind === 'penalty' && g.res === 'short') return '21';
     // gradeOf has already re-flown the actual strike in still air. "Just
     // wide" also needs a small miss past the upright, at scoring height.
-    if (g.kind === 'conversion' && g.grade === 'Wind' && !g.X?.land && g.X?.h >= KICK.bar) {
+    if (g.kind === 'conversion' && g.grade && langBare(g.grade) === 'Wind' && !g.X?.land && g.X?.h >= KICK.bar) {
       const outside = g.res === 'wideL' ? KICK.upL - g.X.y : g.res === 'wideR' ? g.X.y - KICK.upR : NaN;
       if (outside >= 0 && outside <= 1.5) return '02';
     }

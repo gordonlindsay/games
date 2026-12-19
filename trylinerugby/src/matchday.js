@@ -71,35 +71,43 @@ function matchdayBegin() {
     dayState.openingNumber=boothFixture++;
     const el = $('md-skip');
     el.hidden = false;
-    el.setAttribute('aria-label', M.nat[0].name + ' versus ' + M.nat[1].name + '. Skip introduction');
+    el.setAttribute('aria-label', T_('{0} versus {1}. Skip introduction', sideName(M.nat[0]), sideName(M.nat[1])));
     document.body?.classList?.add('md-intro');
     if (!recordedMatch()) matchdayEvent('welcome');
   }
 }
 // A voice may be interrupted only by a score, whistle or a fresh on-field cue.
 // No polling the audio device in the simulation. Delays use the visible page's clock.
+// Returns { line, said }: line the English, the key the recordings and the voice
+// pack know; said the same words in the game's language, spoken and captioned.
 function dayLine(id) {
   const n = dayRematch[id] ?? dayCurrent()?.counts[id] ?? 0;
   // Only use fixed game names. Never send, read aloud or interpolate player-entered strings.
   const sides = M.nat.map(t => !t.custom && NATIONS.find(n => n.id === t.id && n.name === t.name)?.name);
+  const named = M.nat.map((t,i) => sides[i] ? sideName(t) : '');   // the same nations, named in the game's language
   const [a,b] = M.score, both = sides.every(Boolean);
   const points = n => n === 0 ? 'nil' : String(n);
-  if (id === 'welcome' && both) return sides[0] + (n%2 ? ' face ' : ' against ') + sides[1] + '.';
-  const scorer = sides[dayCurrent()?.scorer];
+  const pointsSaid = n => n === 0 ? T_('nil##a score of nought') : String(n);
+  // One whole sentence each, its places filled with the English for line and the language's for said.
+  const say = (phrase, en, shown) => ({ line:langFill(langBare(phrase), en), said:T_(phrase, ...shown) });
+  if (id === 'welcome' && both) return say(n%2 ? K_('{0} face {1}.') : K_('{0} against {1}.'), sides, named);
+  const t = dayCurrent()?.scorer, scorer = sides[t];
   if (scorer && !n) {
-    if (id === 'drop') return 'Drop goal for ' + scorer + '!';
-    if (id === 'penalty') return scorer + ' put the penalty over.';
-    if (id === 'try') return 'Try for ' + scorer + '!';
-    if (id === 'try2') return scorer + ' are in!';
+    const en = [scorer], shown = [named[t]];
+    if (id === 'drop') return say(K_('Drop goal for {0}!'), en, shown);
+    if (id === 'penalty') return say(K_('{0} put the penalty over.'), en, shown);
+    if (id === 'try') return say(K_('Try for {0}!'), en, shown);
+    if (id === 'try2') return say(K_('{0} are in!'), en, shown);
   }
   if (id === 'half' || id === 'full') {
     const lead = a > b ? 0 : 1, name = both ? sides[lead] : '';
-    const score = points(Math.max(a,b)) + ' to ' + points(Math.min(a,b));
-    if (a === b) return 'Half time. All square at ' + points(a) + ' apiece.';
-    if (name) return name + (id === 'half' ? ' lead ' : ' win ') + score + (id === 'half' ? ' at the break.' : '.');
-    return id === 'full' ? 'Full time. ' + score + '.' : 'Half time. ' + score + '.';
+    const hi = Math.max(a,b), lo = Math.min(a,b), score = [points(hi), points(lo)], scoreSaid = [pointsSaid(hi), pointsSaid(lo)];
+    if (a === b) return say(K_('Half time. All square at {0} apiece.'), [points(a)], [pointsSaid(a)]);
+    if (name) return say(id === 'half' ? K_('{0} lead {1} to {2} at the break.') : K_('{0} win {1} to {2}.'), [name, ...score], [named[lead], ...scoreSaid]);
+    return say(id === 'full' ? K_('Full time. {0} to {1}.') : K_('Half time. {0} to {1}.'), score, scoreSaid);
   }
-  return dayVoices().text(id,n);
+  const line = dayVoices().text(id,n);
+  return { line, said:T_(line) };
 }
 // The second voice has played the game. Pick one detail the engine actually
 // observed, at the instant of the kick or the whistle. No guesses about intent,
@@ -107,37 +115,39 @@ function dayLine(id) {
 function dayAnalysis(d, id, team) {
   if (M.golden || d.now - d.lastReply < 24 || !settings.commentary || !settings.sound) return null;
   const half = id === 'half', margin = M.score[team] - M.score[1-team];
-  const choose = (key, text) => d.now - (d.replyTimes[key] ?? -100) < 75 ? null :
-    { key, text, half, scores:M.score.slice(), expires:d.now + (half ? 7 : 3.2) };
+  // text: the English (K_), put into the language where it is spoken or shown; said: a line already in it, with a count
+  const choose = (key, text, said) => d.now - (d.replyTimes[key] ?? -100) < 75 ? null :
+    { key, text, ...(said ? { said } : {}), half, scores:M.score.slice(), expires:d.now + (half ? 7 : 3.2) };
   if (half) {
     const {tk, conv} = M.stats;
     const missed = tk.att[0] + tk.att[1] - tk.made[0] - tk.made[1];
-    if (missed >= 4) return choose('missed', missed + ' missed tackles. I’d narrow the line a touch.');
+    if (missed >= 4) return choose('missed', missed + ' missed tackles. I’d narrow the line a touch.',
+      TN_(missed, '{0} missed tackle. I’d narrow the line a touch.', '{0} missed tackles. I’d narrow the line a touch.'));
     if (conv.att[0]+conv.att[1] > conv.made[0]+conv.made[1] && Math.abs(margin) <= M.rules.points.conversion)
-      return choose('points', 'You do miss those conversions in a tight one.');
-    if (M.tries[0]+M.tries[1] === 0) return choose('defence', 'No tries. I’d be looking for a change of angle.');
-    return choose('half', !margin ? 'Level. I’d want that first catch.' :
-      Math.abs(margin) <= M.rules.points.try ? 'One break could change this.' : 'I’d take it one possession at a time.');
+      return choose('points', K_('You do miss those conversions in a tight one.'));
+    if (M.tries[0]+M.tries[1] === 0) return choose('defence', K_('No tries. I’d be looking for a change of angle.'));
+    return choose('half', !margin ? K_('Level. I’d want that first catch.') :
+      Math.abs(margin) <= M.rules.points.try ? K_('One break could change this.') : K_('I’d take it one possession at a time.'));
   }
   if (M.hooter || M.over || !['convert','drop','penalty','miss'].includes(id)) return null;
   const g = M.cut?.g || M.goal;
-  if (id === 'drop') return choose('drop', 'I’d take three like that.');
+  if (id === 'drop') return choose('drop', K_('I’d take three like that.'));
   if (!g?.judged || g.team !== team) return null;
   const wide = Math.abs(g.wy - 35) > 22;
   if (id === 'miss') {
-    if (g.res === 'post' || g.res === 'bar') return choose('wood', 'I still hate that sound.');
-    if (g.grade === 'Wind') return choose('drift', 'In on a still day.');
-    return wide ? choose('angle', 'Barely an angle from there.') : null;
+    if (g.res === 'post' || g.res === 'bar') return choose('wood', K_('I still hate that sound.'));
+    if (g.grade && langBare(g.grade) === 'Wind') return choose('drift', K_('In on a still day.'));
+    return wide ? choose('angle', K_('Barely an angle from there.')) : null;
   }
   if (!g.ok || g.kind !== (id === 'convert' ? 'conversion' : 'penalty')) return null;
-  if (g.res === 'postIn' || g.res === 'barIn') return choose('lucky', 'I’d call that judgement!');
+  if (g.res === 'postIn' || g.res === 'barIn') return choose('lucky', K_('I’d call that judgement!'));
   if (margin > M.rules.points.try && margin - M.rules.points[g.kind] <= M.rules.points.try)
-    return choose('cushion', 'A try alone won’t do now.');
-  if (Math.abs(g.W?.y || 0) > 3) return choose('crosswind', 'Nicely judged in that crosswind.');
-  if (id === 'penalty') return g.dist >= 35 ? choose('long', 'I’d have gone for touch. What a boot!') :
-    choose('three', 'I’d have taken the three too.');
-  if (wide) return choose('touchline', 'That’s a lovely angle to nail.');
-  if (Math.abs(g.wy - 35) <= 5) return choose('straight', 'Every kicker wants that spot.');
+    return choose('cushion', K_('A try alone won’t do now.'));
+  if (Math.abs(g.W?.y || 0) > 3) return choose('crosswind', K_('Nicely judged in that crosswind.'));
+  if (id === 'penalty') return g.dist >= 35 ? choose('long', K_('I’d have gone for touch. What a boot!')) :
+    choose('three', K_('I’d have taken the three too.'));
+  if (wide) return choose('touchline', K_('That’s a lovely angle to nail.'));
+  if (Math.abs(g.wy - 35) <= 5) return choose('straight', K_('Every kicker wants that spot.'));
   return null;
 }
 function dayReplyRoom(a, finishing = false) {
@@ -179,7 +189,9 @@ function daySpeak(id, pan, priority, field = false, remark = null, prompt = null
   if (d.captionUntil) { $('md-caption').hidden = true; d.captionUntil = 0; }
   const n = ++d.token;
   let heard = false;
-  const pack = dayVoices(), line = field ? undefined : prompt ? prompt.text : reply ? remark.text : dayLine(id);
+  // line: the English, the recordings' key; said: the same words in the game's language, for the voice and the caption
+  const words = field ? null : prompt ? { line:prompt.text } : reply ? { line:remark.text, said:remark.said } : dayLine(id);
+  const pack = dayVoices(), line = words ? words.line : undefined, said = words ? words.said ?? T_(line) : undefined;
   if (prompt) selectedBuffer(prompt.key,id,line);
   else if (!field && recordedMatch()) {
     if (id==='first' || id==='reply' && remark?.key==='cushion') selectedBuffer(id,id,line);
@@ -189,12 +201,12 @@ function daySpeak(id, pan, priority, field = false, remark = null, prompt = null
     heard = pack.play(id, pan, (ok) => {
       if (d.token !== n || d !== dayCurrent()) return;
       d.talking = ''; d.replyOnAir = null;
-      if (!ok && !field && settings.sound && settings.commentary && !M.paused) dayCaption(id,d,line);
+      if (!ok && !field && settings.sound && settings.commentary && !M.paused) dayCaption(id,d,said);
       // Wait for the real utterance to finish. A failed or cancelled lead
       // never triggers a disembodied reply, and no lines queue on the OS.
       if (ok && remark && !reply && !d.pending && dayReplyRoom(remark))
         d.answer = { ...remark, at:d.now + BOOTH_SPACE };
-    }, line);
+    }, line, said);
     if (!heard) d.talking = '';
   }
   if (!field) {
@@ -202,14 +214,14 @@ function daySpeak(id, pan, priority, field = false, remark = null, prompt = null
     if(prompt) d.last['take'+prompt.code] = d.now;
     d.counts[id] = (d.counts[id] || 0) + 1;
     if (id in dayRematch) dayRematch[id]++;
-    if (settings.sound && !heard) dayCaption(id,d,line);
+    if (settings.sound && !heard) dayCaption(id,d,said);
   } else d.lastCall = d.now;
   return true;
 }
-function dayCaption(id,d,line) {
+function dayCaption(id,d,said) {   // said: the line already in the game's language
   if (d.intro || M.phase === 'break' || M.cut || M.tut || document.hidden) return;
   const el = $('md-caption');
-  el.textContent = id === 'reply' ? 'Analyst · ' + line : line;
+  el.textContent = id === 'reply' ? T_('Analyst · {0}', said) : said;
   el.hidden = false; d.captionUntil = d.now + 1.4;
 }
 function matchdayEvent(kind, team = 0) {
@@ -233,7 +245,10 @@ function matchdayEvent(kind, team = 0) {
   } else if (kind === 'welcome') {
     priority = 3; // The match-start gesture is also the audio unlock on mobile.
   } else if (kind === 'break' || kind === 'intercept' || kind === 'turnover') {
-    if (d.now >= d.climax) { d.climax = d.now + 1.8; if (BED) bedSwell('cheer'); }
+    // the stands still react (the scarves), but the bed swells for the home side's moment only (2026-12-19): an away break or turnover is not
+    // cheered by the home crowd, and one at the home side's line is its groan (crowdStep, src/sound.js)
+    const side = kind === 'break' ? (M.ball.carrier ? M.ball.carrier.team : team) : team;
+    if (d.now >= d.climax) { d.climax = d.now + 1.8; if (BED && side === crowdHome(M)) bedSwell('cheer'); }
   }
   const ruling=selectedScore(d,id,team), specific=selectedPlayEvent(d,kind,team);
   if (recordedMatch()) {
@@ -270,7 +285,7 @@ function dayReceiver() {
   if (!c || c.team !== 0 || !isHuman(0) || ctrlOf(0) !== c || c.bind || c.down > 0 ||
       c.hold < 0.12 || sideOf(0).pass || sideOf(0).charging || oppLine(0) - c.x < 5) return null;
   const shown = shownPass(c), q = shown.to;
-  if (!q || shown.marked || shown.gold || !passOk(c, q, 19) ||
+  if (!q || shown.marked || shown.gold || !passOk(c, q, passTapReach(c.team, 19)) ||
       Math.abs(q.y - c.y) < 4 || q.y < DAY_TUNE.pitchEdge || q.y > 70 - DAY_TUNE.pitchEdge ||
       q.x > c.x || q.x < c.x - 8) return null;
   const dx = q.x - c.x, dy = q.y - c.y, len2 = dx*dx + dy*dy;
@@ -299,7 +314,7 @@ function dayQuickTarget(c, pref, press) {
   if (!cue || cue.c !== c || (press && press.t >= LONG.arm) || pref*cue.side < -0.3 ||
       d.now >= cue.until + (press ? LONG.arm : 0)) return null;
   const q = cue.q;
-  if (!passOk(c,q,19) || pressure(q) < SUPPORT.mark || (q.y-c.y)*cue.side < 1.5) return null;
+  if (!passOk(c,q,passTapReach(c.team, 19)) || pressure(q) < SUPPORT.mark || (q.y-c.y)*cue.side < 1.5) return null;
   const x = q.x-c.x, y = q.y-c.y, d2 = x*x+y*y;
   for (const p of M.players) {
     if (p.team === c.team || p.down > 0 || p.bind) continue;
@@ -311,7 +326,7 @@ function dayQuickTarget(c, pref, press) {
 function dayCue(c, q) {
   const cue = dayCurrent()?.cue;
   return cue && cue.q === q && cue.c === c && !M.paused && !c.bind && !sideOf(c.team).pass &&
-    !sideOf(c.team).charging && dayCallsOn() ? cue.label : '';
+    !sideOf(c.team).charging && dayCallsOn() ? T_(cue.label) : '';   // the label is the English call (K_ in voice-pack.js), shown in the language
 }
 // OS speech is mono. A brief hand clap from the runner reaches the game's
 // stereo bus first, including on devices with no local speech engine. The

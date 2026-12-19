@@ -9,6 +9,7 @@
 // node tools/pressure.mjs --pins              prints this build's fingerprints with PRESSURE and the maul off, Bouncy Egg's, and PRESSURE off alone
 // GAME=<b706c3e>/index.html node tools/pressure.mjs --pins   gives the same on b706c3e: how OFF below was pinned (EGG on 0b1293c and OFF_MAUL on wt/maul, the same way)
 process.env.SEED ??= '11';
+import { unwrapped } from './source.mjs';
 const { T, reseed, rndCalls, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const STEP = T.STEP, M = () => T.M, X = T.teams, C = T.contact, P = T.press, $ = id => document.getElementById(id);
@@ -69,6 +70,7 @@ begin('off is b706c3e');
 {
   if (KN) KN.on = false; if (CL) CL.on = false; if (CS) CS.on = false;
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on); if (RP) RP.on = false;   // the ruck picker (1.10.1) postdates every build pinned here, so it is off for them, as it is in the children (offRun)
+  const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   // and so does the hold setting the pass's length (PASS_LEN, 2026-12-19)
   const [pOff, pMaul] = RERATE ? [OFF_R, OFF_MAUL_R] : [OFF, OFF_MAUL];
   P.PRESSURE.on = false; if (MA) MA.on = false; const now = offPins(); if (MA) MA.on = true; P.PRESSURE.on = true;
   ok(now === pOff, `PRESSURE off, and the maul (merged after it) off: AI v AI, the demo, a tool's match, a Kids match and a Minis match play as b706c3e, with the same draws (${now}, pinned ${pOff}${RERATE ? ', b706c3e\'s with the rerating' : ''})`);
@@ -81,7 +83,7 @@ begin('off is b706c3e');
   ok(on !== pOff, `PRESSURE on moves them, on purpose (${on})`);
   const e1 = eggPin(); P.PRESSURE.on = false; const e0 = eggPin(); P.PRESSURE.on = true;
   ok(e1 === EGG && e0 === EGG, `Bouncy Egg's hops and draws are the build before pressure's, PRESSURE on or off (${e1}, ${e0}, pinned ${EGG})`);
-  if (KN) KN.on = true; if (CL) CL.on = CL0; if (CS) CS.on = CS0; if (RP) RP.on = RP0;
+  if (KN) KN.on = true; if (CL) CL.on = CL0; if (CS) CS.on = CS0; if (RP) RP.on = RP0; if (PL) PL.on = PL0;
 }
 done('0 off is b706c3e');
 
@@ -397,7 +399,7 @@ done('10 render');
 // 11. the words, and the README
 begin('words');
 {
-  const script = readGameSource().match(/<script>([\s\S]*)<\/script>/)[1];
+  const script = unwrapped(readGameSource().match(/<script>([\s\S]*)<\/script>/)[1]);
   ok(/tag\('Pressure On'/.test(script) && /tag\('Loose Ball'/.test(script), 'Pressure On and Loose Ball are tags');
   ok(!/[←→]/.test('Pressure On') && /^[A-Z][a-z]+ [A-Z][a-z]+$/.test('Pressure On'), 'Title Case, two short words, no arrow');
   ok(!/'Steal'|jackal/.test(script), 'no Steal prompt and no jackal anywhere in the code, comments included (contact.mjs 19 holds the same)');

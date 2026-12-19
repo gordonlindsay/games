@@ -136,9 +136,10 @@ function dayChooseHighlight(d, shot) {
   const margin = M.score[team] - M.score[1-team];
   const ahead = margin > 0 && margin < M.rules.points.try;
   const corner = last.y < 5 || last.y > 65;
-  shot.detail = M.golden ? 'Golden try' : ahead ? 'Into the lead' : !margin ? 'Scores level' :
-    passes > 1 ? passes+' passes' : step ? 'Sidestep' : longest >= 20 ? 'Long run' :
-    corner ? 'In the corner' : '';
+  // Kept in English; put into the language where it is shown (ui-replay.js dayClipDetail, which also counts the passes).
+  shot.detail = M.golden ? K_('Golden try') : ahead ? K_('Into the lead') : !margin ? K_('Scores level') :
+    passes > 1 ? passes+' passes' : step ? K_('Sidestep') : longest >= 20 ? K_('Long run') :
+    corner ? K_('In the corner') : '';
   shot.rank = (M.golden ? 20 : ahead ? 7 : !margin ? 1 : 0) + Math.min(3,passes)*2 +
     (step ? 2 : 0) + (longest >= 20 ? 2 : 0) + (corner ? 1 : 0);
 
@@ -160,7 +161,7 @@ function dayGoalReplay(g) {
   const kick = { type, team, W:{...W}, X:{...X}, res, x, y, beta, dist, tStrike,
     L:{ p0:{...L.p0}, v0:{...L.v0}, A:{...L.A} }, kicker:M.players.indexOf(g.kicker),
     rush:g.rush?.map(({q,...r}) => ({ ...r, player:M.players.indexOf(q) })) };
-  const detail = { conversion:'Conversion', drop:'Drop goal', penalty:'Penalty' }[kind];
+  const detail = { conversion:K_('Conversion'), drop:K_('Drop goal'), penalty:K_('Penalty') }[kind];
   const run = type === 'drop' ? KICK.dropT : KICK.runup;
   dayStoreHighlight(d, { team, kick, detail, span:run+X.t+0.28, weather:matchConditions(),
     clock:fmtClock(), period:M.golden ? 'ET' : 'H'+M.half,

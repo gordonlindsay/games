@@ -6,6 +6,7 @@
 // node tools/edge.mjs           (SEED=17 unless set; VERBOSE=1 lists every check)
 // node tools/edge.mjs --pins    prints this build's fingerprints with EDGE off; GAME=<90353c3>/index.html node tools/edge.mjs --pins pinned BASE
 process.env.SEED ??= '17';
+import { unwrapped } from './source.mjs';
 const { T, reseed, rndCalls, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs } = await import('./harness.mjs');
 const { LB, PROFILES, casualStep } = await import('./bot.mjs');   // the casual adult, and the Line Break rule bot.mjs watches from outside
 const X = T.teams, D = T.debug, E = T.edge, C = T.career, STEP = T.STEP, M = () => T.M, $ = id => document.getElementById(id);
@@ -73,6 +74,7 @@ if (process.argv.includes('--pins')) {
 }
 begin('0 EDGE off is 90353c3');
 const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = false;   // Adults' moment on the ball (src/space.js, 2026-12-16) came after every build pinned here, so this section runs with it off; tools/space.mjs pins it on
+const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   // the hold setting the pass's length (PASS_LEN, src/passing.js, 2026-12-19) came after them too: off for this section; tools/pass-length.mjs pins it on
 if (LOCAL_ON) {
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on);   // the ruck picker (1.10.1): off for every build before it, as in the children (offRun)
   if (KN) KN.on = false; if (CL) CL.on = false; if (CS) CS.on = false; if (RP) RP.on = false;
@@ -117,6 +119,7 @@ if (LOCAL_ON) {
   if (LOCAL_CHILD) { console.log(line(off, on, ships)); process.exit(failed ? 1 : 0); }   // the LOCAL off child (rerateProofs): 1.6's pins, the chain checked above
 }
 if (SP) SP.on = SP0;
+if (PL) PL.on = PL0;
 done('0 EDGE off is 90353c3');
 
 /* 1. Who has it */
@@ -344,7 +347,7 @@ begin('4 words');
 {
   const fs = await import('node:fs');
   const src = fs.readFileSync(new URL('../src/edge.js', import.meta.url), 'utf8');
-  const says = [...src.matchAll(/say\('([^']+)'/g)].map(m => m[1]);
+  const says = [...unwrapped(src).matchAll(/say\('([^']+)'/g)].map(m => m[1]);
   ok(says.join() === 'Line Break', `the one call: ${says.join(', ')}`);
   ok(says.every(w => w.split(' ').every(x => /^[A-Z]/.test(x))), 'Title Case');
   ok(!/[←→↑↓⇐⇒➜»›—]/.test(src), 'no arrow glyph and no em dash');

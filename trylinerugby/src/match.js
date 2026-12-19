@@ -339,7 +339,7 @@ function kickoff(team) {
   placeBall(60, 35);
   M.phaseCount = 0; M.poss = team;
   startSet({ kind:'kickoff', team, x:60, y:35, t:1.4, then:() => restartKick(team, 60, 35, 'kickoff') });
-  if (!M.two && !M.strongerSaid && outmatched(realBase(M.nat[0]), realBase(M.nat[1]))) { M.strongerSaid = true; say('Stronger Side', 'small'); }   // the match's first kick-off only (the owner, 2026-12-09: "lose the 'stronger side' that's stated each kick off. just say at the start"), never again after a try or at half time; say itself is quiet in the demo and headless; the sides as they are, as the card said it, never this week's Form (src/results.js)
+  if (!M.two && !M.strongerSaid && outmatched(realBase(M.nat[0]), realBase(M.nat[1]))) { M.strongerSaid = true; say(K_('Stronger Side'), 'small'); }   // the match's first kick-off only (the owner, 2026-12-09: "lose the 'stronger side' that's stated each kick off. just say at the start"), never again after a try or at half time; say itself is quiet in the demo and headless; the sides as they are, as the card said it, never this week's Form (src/results.js)
   if (M.career) careerKickoff();                           // a career match: the ring starts on your player
 }
 function dropOut(team) {
@@ -347,7 +347,7 @@ function dropOut(team) {
   kickoffFormation(team, kx);
   placeBall(kx, 35);
   M.phaseCount = 0; M.poss = team;
-  startSet({ kind:'dropout', team, x:kx, y:35, t:1.5, label:'22 Drop-Out', then:s => restartKick(s.team, s.x, 35, 'dropout') });
+  startSet({ kind:'dropout', team, x:kx, y:35, t:1.5, label:K_('22 Drop-Out'), then:s => restartKick(s.team, s.x, 35, 'dropout') });
 }
 function restartKick(team, x, y, kind) {
   const d = dirOf(team);
@@ -360,13 +360,13 @@ function scrum(team, x, y, reason) {
   M.stats.scrums = (M.stats.scrums||0) + 1;
   placeBall(clamp(x,15,105), clamp(y,15,55));
   startSet({ kind:'scrum', team, x:clamp(x,15,105), y:clamp(y,15,55), t:interactive() ? 1.1 : 1.8, snap:true,
-    label:(reason ? reason + ' · ' : '') + 'Scrum ' + M.nat[team].id, then:s => interactive() && !proSkip() ? startScrum(s) : autoScrum(s) });   // Pro Mode: a back's scrum is played for the team
+    label:(reason ? T_(reason) + ' · ' : '') + T_('Scrum {0}##a side code', M.nat[team].id), then:s => interactive() && !proSkip() ? startScrum(s) : autoScrum(s) });   // Pro Mode: a back's scrum is played for the team
 }
 function lineout(team, x, y, reason) {
   const ly = y < 35 ? 8 : 62;
   placeBall(clamp(x,15,105), ly);
   startSet({ kind:'lineout', team, x:clamp(x,15,105), y:ly, t:interactive() ? 1.1 : 1.8, snap:true,
-    label:(reason ? reason + ' · ' : '') + 'Lineout ' + M.nat[team].id, then:s => interactive() && !proSkip() ? startLineout(s) : autoLineout(s) });   // and his lineout
+    label:(reason ? T_(reason) + ' · ' : '') + T_('Lineout {0}##a side code', M.nat[team].id), then:s => interactive() && !proSkip() ? startLineout(s) : autoLineout(s) });   // and his lineout
 }
 function releaseTo(team, x, y, kind, who) {
   const d = dirOf(team);
@@ -424,13 +424,13 @@ function catchBall(p, kind) {
   traitCaught(p, r, k);
   p.fromKick = kind === 'kick';
   if (kind === 'pass' && isHuman(p.team)) p.grace = M.kids ? KIDS.grace : adultsMatch() ? 0.32 : PASS_FLIGHT.grace[levelOf(p.team)];   // a moment to see the catch before an AI man can commit (Kids: its rating's, kidsTune)
-  if (kind === 'intercept') { M.stats.intercepts++; say('Intercepted', 'small', callCol(p.team), null, false, (typeof squadName === 'function' ? squadName(p) : '')); heat(p.team, 'turnover'); callWon(p); possCall(p, 'Intercepted', true); }   // in the winner's colour, and called over him (src/calls.js)
+  if (kind === 'intercept') { M.stats.intercepts++; say(K_('Intercepted'), 'small', callCol(p.team), null, false, (typeof squadName === 'function' ? squadName(p) : '')); heat(p.team, 'turnover'); callWon(p); possCall(p, K_('Intercepted'), true); }   // in the winner's colour, and called over him (src/calls.js)
   else if (kind === 'pass' && f && f.call) possCall(p, f.call, false);   // an offload a teammate the computer runs made to the ring's man: Offload
 }
 function knockOn(p, why) {                                 // why: 'catch' (the default), 'contact' (jolted loose) or 'offload'
   M.stats.knocks++; st('ko_' + (why || 'catch'));
   if (globalThis.__knockSpy) globalThis.__knockSpy('knock', p, { why:why || 'catch' });   // whose, and how
-  if (knockLv('tag')) tag('Knock-On', p.x, p.y);           // over the man who dropped it, as Loose Ball is (KNOCK, src/knock.js)
+  if (knockLv('tag')) tag(K_('Knock-On'), p.x, p.y);           // over the man who dropped it, as Loose Ball is (KNOCK, src/knock.js)
   placeBall(p.x, p.y);
   sfx('fumble');
   if (knockBeat(p)) return;                                // PRESSURE: it hops for a beat before the whistle (src/contact.js)
@@ -448,7 +448,7 @@ function pickUp(p) {
   }
   const turn = p.team !== b.last && !b.kickInfo;
   setCarrier(p); sfx('catch');
-  if (turn) { M.stats.turnovers++; say('Turnover', 'small', callCol(p.team)); heat(p.team, 'turnover'); callWon(p); }
-  possCall(p, turn ? 'Turnover' : 'Picked Up', turn);       // the ring's man has it: say how (src/calls.js). A kick is anyone's, a kick-off and a drop-out among them, so a kick gathered is Picked Up
+  if (turn) { M.stats.turnovers++; say(K_('Turnover'), 'small', callCol(p.team)); heat(p.team, 'turnover'); callWon(p); }
+  possCall(p, turn ? K_('Turnover') : K_('Picked Up'), turn);       // the ring's man has it: say how (src/calls.js). A kick is anyone's, a kick-off and a drop-out among them, so a kick gathered is Picked Up
 }
 

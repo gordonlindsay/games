@@ -68,6 +68,9 @@ const WITH_CALLS = 'adjrne 1bjwyb7 do3xbb mlxmh2 vfq7ep 1supghy l825fe';   // th
 const WITH_CHASE = '1a6a2wj 1ncbbu6 8qcfbe 1sglkmb s245le 1supghy 1tfxw9e';   // the chase on and the calls off, wt/chase's pin (fc90ec0), a third or later run's: re-pinned for the kick chase (src/chase.js, 2026-11-13), which acts on every open-play kick on purpose, and again the same day for its react 0 (pace alone, the owner's choice: CHASE='{"react":0.2}' gives 98e11c8's kw40od 1ncbbu6 umf357 118bwkd 1pe3v50 1supghy 2aq8cr, as a third run)
 const BEFORE_CALLS_CHASE = '22d2fq 1ncbbu6 8qcfbe 1q04mro 11as1hm 1supghy 1ei3px1';   // b4a25d5's pin, the calls and the chase both off, the second run in the process, as BASE was at b4a25d5: re-pinned for the knock-ons (src/knock.js, 2026-11-11), which act everywhere on purpose; with KNOCK='{"on":false}' (and the calls and the chase off) this build gives BEFORE_KNOCK, 20cbcaf's pin, exactly (checked first, below)
 const BEFORE_KNOCK = '1hanbmf 12x60us 86joan 1lhsu6z 13fj6nh 1supghy 1ulxzy3';   // re-pinned at the merge of pressure and the maul into wt/pr14int (2026-11-09), which together move AI v AI again on purpose; with PRESSURE='{"on":false}' MAUL='{"on":false}' this build gives 0b1293c's pin exactly, 10zzk73 8b7zl6 11u5ozs il31ym 11qgilk 1supghy 1cvtc63; with MAUL off alone, pressure's, jseoa6 5pak35 1deepy8 1scuw2k zyzpyn 1supghy 1gauv24; with PRESSURE off alone, the maul's, mesahw f1m7h 1inwsqu owyt9m 1jmmzjv 1supghy xui5t0. Pressure's note: re-pinned at pressure (PRESSURE, src/contact.js, 2026-11-09), which changes AI v AI and every match on purpose (the count, the spill, the egg's hops, a knock-on's beat); with PRESSURE='{"on":false}' this build gives the pin before it exactly, 10zzk73 8b7zl6 11u5ozs il31ym 11qgilk 1supghy 1cvtc63. The maul's note: re-pinned at the maul (src/maul.js, 2026-11-09, as reviewed: never in the carrier's own in-goal or with a man from in front of the ball, a ringed tackler let go of a maul in the world, no Tackle into one once called): the CPU calls mauls in AI v AI, the demo, the balance tool's match, the tool's match and the played Quick Match, so those and the count of random draws moved (the drill, 1supghy, did not); with MAUL='{"on":false}' this build gives the pin before it exactly, 10zzk73 8b7zl6 11u5ozs il31ym 11qgilk 1supghy 1cvtc63. Before that: the drill (sixth) did not move. Before that: re-pinned at the real order (src/ratings.js, CLUB_RATED, 2026-11-09): Farnham v Aldershot, the tool's match and the played Quick Match, are 61 v 46 (were 75 v 64), so those two and the count of random draws moved; with CLUB_RATED=band this build gives the pin before it exactly, 10zzk73 8b7zl6 11u5ozs 1jkynuv 1uh5grx 1supghy grh2qa. Before that: re-pinned at PR #14's club table (src/ratings.js, CLUB_RATED): Aldershot, Farnham's opponent in the tool's match and the played Quick Match, is 64 (13), was 72 (16), so those two and the count of random draws moved; with CLUB_RATED=off this build gives the pin before it exactly, 10zzk73 8b7zl6 11u5ozs 1jd47ou 1kocfio 1supghy xxh75. Before that: re-pinned at the PR #14 merge for its calmer passing (PASS_FLIGHT: the ball hangs longer and a catcher gets a moment): with PASS_FLIGHT='{"match":1,"kids":1,"grace":[0,0,0],"graceKids":0}' and the drill's own pace and sides set back as well (DRILL_PACE.live 1, and Farnham v Haslemere at their list ratings in place of DRILL_SUMS: PR #14's Training Ground), this build gives the old pin exactly, 1fast3u lxxgtn wqrpcq ukcalr 7j5dfk itv0j6 12qe5us
+/* BEFORE_KNOCK and BEFORE_CALLS_CHASE are build 11's pins again. Build 12 had re-pinned them for the gentler start on the Adults settings (the
+   first two one-player matches, EARLY, src/data.js); main (6d20a8b) instead puts the historical fixture's own CPU settings back when it plays an
+   early match (below, after historicalOpposition), so with both the pins are exactly as they were and build 12's re-pin is dropped. */
 const pins = withoutSpace(() => {
   const out = [], r0 = rndCalls();
   reseed(23); out.push(json(T.simulate(2, 60, 1).map(r => [r.teams, r.score, r.tries, r.stats, r.steps])));
@@ -872,7 +875,8 @@ async function browserChecks() {
       await page.evaluate(() => { const L = window.__tryline.locker; L.set(L.clean({ n:{ hat:3, sharp:1 } })); L.open(0); document.activeElement && document.activeElement.blur(); });
       await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
       const kb1 = await page.evaluate(() => window.__tryline.locker.tab());
-      for (let i = 0; i < 4; i++) await page.keyboard.press('Tab');
+      // from Ball: Boots, Legends, Achievements (build 11's fifth tab, src/ui-locker.js LOCKER_TABS), the Classic ball, then White: five presses (four before build 11)
+      for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
       const onSwatch = await page.evaluate(() => document.activeElement && document.activeElement.dataset.id);
       await page.keyboard.press('Enter');
       const kb2 = await page.evaluate(() => [window.__tryline.locker.state().ball, document.activeElement && document.activeElement.dataset.id]);
@@ -892,24 +896,28 @@ async function browserChecks() {
         return out;
       });
       ok(json(pad) === json(['Medals', 'Ball', 1, 'classic', 'white', 'white', true]), `${w}x${h}: a controller reaches the tabs and the swatches, picks a ball, and Back goes home (${json(pad)})`);
-      // full time with four medals and two new Legends: Continue on the screen without a scroll
+      // full time with four medals and two new Legends: Continue on the screen without a scroll. Build 11 (src/achievements.js) adds a row of its own
+      // above them for a personal best newly earned (Unlocked · Over the line +3 here, from no bests at all), so the card is checked with that row on it too:
+      // the four medals and the Legends' row as before, and the achievement's one row over them
       const ft = await page.evaluate(() => {
         const T = window.__tryline, L = T.locker, X = T.teams;
-        L.set(L.clean({ n:{ hat:2, drop:9 }, seen:{ hat:1, drop:2 } }));
+        L.set(L.clean({ n:{ hat:2, drop:9 }, seen:{ hat:1, drop:2 } })); T.awards.read({});
         T.debug.startMatch(X.CLUBS[0], X.CLUBS[1], false);
         const M = T.M; M.score = [24, 5]; M.tries = [4, 1]; M.half = 2; M.stats.conv.made[0] = 2; M.lk = { drops:[1, 0], hits:[0, 0], ht:[3, 5] };
         M.phase = 'break'; M.over = true; L.finishMatch();
         const go = document.getElementById('br-go').getBoundingClientRect(), m = document.getElementById('m-break');
-        const out = { rows:document.querySelectorAll('#br-medals .lk-won').length, go:go.bottom <= innerHeight && go.top >= 0 && go.height >= 44, scroll:m.scrollHeight <= m.clientHeight + 1 };
+        const out = { rows:document.querySelectorAll('#br-medals .lk-won:not(.award-flash)').length, awards:document.querySelectorAll('#br-medals .award-flash').length, go:go.bottom <= innerHeight && go.top >= 0 && go.height >= 44, scroll:m.scrollHeight <= m.clientHeight + 1 };
         T.debug.exitMatch();
         return out;
       });
-      ok(ft.rows === 5 && ft.go && ft.scroll, `${w}x${h}: full time with four medals and the new Legends keeps Continue on the screen (${json(ft)})`);
+      ok(ft.rows === 5 && ft.awards === 1 && ft.go && ft.scroll, `${w}x${h}: full time with four medals, the new Legends and a new achievement keeps Continue on the screen (${json(ft)})`);
       // full time in every mode, with six medals and the new Legends against the same card with none: Quick Match, Two Player (its series
       // row and Change Teams | Back to Menu), a Championship's and a career's table points. The medals never make the card taller, so
       // one that fitted still fits (Two Player with its series already scrolled at both sizes before the Locker)
       const modes = await page.evaluate(async () => {
         const T = window.__tryline, L = T.locker, X = T.teams, out = [];
+        // every personal best already held (src/achievements.js, build 11), so no achievement's row joins the card: each pair compares the medals alone, as before
+        const bests = { ...T.awards.values() }; T.awards.read(Object.fromEntries(T.awards.all.map(a => [a.key, 100000])));
         const none = Object.fromEntries(['hat', 'sharp', 'hit', 'clean', 'golden', 'comeback', 'drop', 'fire'].map(id => [id, 1]));   // one each: this match crosses no tier
         for (const mode of ['quick', 'two', 'champ', 'career']) for (const medals of [false, true]) {
           L.set(L.clean(medals ? { n:{ hat:2, drop:9 }, seen:{ hat:1, drop:2 } } : { n:none, seen:none }));
@@ -923,6 +931,7 @@ async function browserChecks() {
           out.push({ mode, medals, rows:document.querySelectorAll('#br-medals .lk-won').length, over:m.scrollHeight - m.clientHeight, extra:['br-series', 'br-pts', 'br-row'].filter(id => !document.getElementById(id).hidden).join('+') });
           m.hidden = true; T.debug.exitMatch(); T.career.set(null); X.setChamp(null);
         }
+        T.awards.read(bests);
         return out;
       });
       const pair = mode => [modes.find(r => r.mode === mode && !r.medals), modes.find(r => r.mode === mode && r.medals)];

@@ -97,7 +97,7 @@ function artMix(a, b, t) { const x = hexRgb(a), y = hexRgb(b); return '#' + x.ma
 function artPalette(p) { return artPaletteOf(kitOf(p.team, p), lookOf(p)); }   // part id to colour table, for this man in this match. The kit knows the man: the Locker's boots on your side, his alone in a career, Rainbow's by shirt (lockerBoots)
 function artHairOf(look, kit, skin) {                       // a long style lies across the shirt and frames the face, so it must not melt into either: black hair on a black shirt comes up a little, brown hair on brown skin goes darker, by the smallest step that clears both. The eight older styles keep the colour as it was
   const base = LOOK_HAIR[look.hair];
-  if (!(look.style >= LOOK_LONG)) return base;
+  if (!(lookArtStyle(look.style) >= LOOK_LONG)) return base;   // the style the art draws (lookArtStyle, src/looks.js): long hair down to the shoulders, whichever of the picker's styles it stands for
   const clear = c => Math.min(colorDist(c, skin)/ART_HAIR_SKIN, colorDist(c, kit.shirt)/ART_HAIR_SHIRT);
   let best = base, at = clear(base);
   for (const t of [0.15, 0.3, 0.45, 0.6]) for (const to of ['#17120e', '#c8a878']) {
@@ -386,7 +386,7 @@ function artPreview(cv, t, look, clip='idle') {
   const man = ART.man, pose = artSprite(clip, clip==='carry'?2:0, 3, false, look), r = pose.row, q = 1/man.px, T = man.px, g = cv.getContext('2d');
   const kit = { shirt:t.kit, trim:t.trim, hoops:kitDesignOf(t) === 'hoops', design:kitDesignOf(t), third:kitThirdOf(t), edge:kitEdgeOf(t), shorts:luma(t.kit) > 0.6 ? '#1b2233' : '#ece9df' }, luts = artPaletteOf(kit, look);
   const F = luts.design ? artDesignFrame(r, pose.deg, false, artBody(look), luts.design, luts.third) : luts.edge ? artEdgeFrame(r) : null;   // the club's design, or a Plain shirt's edge (src/kit-design.js)
-  const style = man.styles[look.style] || man.styles[0], hk = man.hair[style] && man.hair[style][r[7]];
+  const style = man.styles[lookArtStyle(look.style)] || man.styles[0], hk = man.hair[style] && man.hair[style][r[7]];   // a picker's style past the art's twelve: its nearest (src/looks.js)
   g.clearRect(0, 0, cv.width, cv.height);
   g.save(); g.translate(cv.width/2, cv.height - 6); g.scale(look.b/man.builds[pose.build], 1);
   artBlit(g, r, luts, T, -r[5]*q, -r[6]*q, 256, F);
@@ -417,7 +417,7 @@ function artBake(p, s, key, r, clip, deg, tier, mirror, dir = 0) {   // one pict
   const soft = tier && !!dayCurrent();
   const cloth = (s.wear || soft) ? kitCloth(p, s.wear, r, man.clips[clip].dirs[dir], look) : null;
   artBlit(g, r, luts, T, -r[5]*q, -r[6]*q, 256, F, cloth, soft);
-  const style = man.styles[look.style] || man.styles[0], hk = man.hair[style] && man.hair[style][r[7]];
+  const style = man.styles[lookArtStyle(look.style)] || man.styles[0], hk = man.hair[style] && man.hair[style][r[7]];   // a picker's style past the art's twelve: its nearest (src/looks.js)
   if (hk) artBlit(g, hk, luts, T, (r[8] - hk[5])*q, (r[9] - hk[6])*q, 256, null, null, soft);
   if (mirror) g.scale(-1, 1);
   if (artNumbered(c.shape, deg)) {                           // the number, drawn in type so a mirrored man keeps it readable

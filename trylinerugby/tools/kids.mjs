@@ -853,6 +853,7 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
       while (!m.hooter && frames < 60*600) {
         const c = m.phase === 'cut' && m.cut;            // the harness's player on the stick, so nothing of ours waits for him; on Kids the aim at a goal kick is set
         if (c && c.kind === 'goal') (c.g.type === 'drop' ? dropBot : kickBot)(c, { aim:c.g.aim }); else bot(0);
+        if (m.phase === 'menu') document.getElementById('p-tap').click();   // a penalty to us: Tap and Go, as tools/call-window.mjs does (one came at 0:09 once the hold set the pass's length)
         const was = on(); t += 1000/60; loop(t); frames++;
         if (was && on()) real++;                         // a frame the clock ran right through
         for (const k of [30, 60, 90]) if (real === k*60 && out.at[k] == null) out.at[k] = document.getElementById('h-sub').innerHTML.split(' · ')[0];

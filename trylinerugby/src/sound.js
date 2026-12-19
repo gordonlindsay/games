@@ -2,8 +2,9 @@
    Sound: recordings where there are good ones, and every effect also built here from layers of Web Audio oscillators and
    filtered noise. It starts after a tap.
 
-   A sound is a voice: a small graph with its own gain, gone when its time is up. The recordings (assets/sounds, CC0, listed
-   with their sources in assets/sounds/LICENCES.md) are fetched and decoded once, after the first tap, in the background.
+   A sound is a voice: a small graph with its own gain, gone when its time is up. The recordings (assets/sounds: the crowd made
+   with ElevenLabs on the owner's paid plan, the rest CC0, each listed with its sources in assets/sounds/LICENCES.md) are fetched
+   and decoded once, after the first tap, in the background.
    Until a sound's recording is in, or if it cannot be had (offline on a first visit, a failed fetch or decode), its recipe in
    SND plays instead, so nothing goes silent. Every voice runs into one bus (a low cut for what a phone speaker cannot play,
    a top cut, a limiter, a trim and a hard ceiling), so nothing can clip however many play at once.
@@ -27,6 +28,18 @@ const SOUND = {
   // a recording each time: how far its speed may move either way (pitch with it). Unlisted: 0.04
   vary:{ pass:0.07, whoosh:0.07, whiff:0.07, bounce:0.05, roar:0.02, cheer:0.02, groan:0.02, post:0.015 },
   swell:{ roar:[2.2, 1.4, 2.4], cheer:[1.6, 0.7, 1.6] },     // the crowd bed under a roar or a cheer: rises to this, holds so many seconds, settles over so many
+  // The crowd's excitement, 0 to 1, read from the play every frame (crowdTarget, crowdStep): the owner, 2026-12-19, "Home crowd growing louder when running towards tryline".
+  // far, near, line: metres from the line the carrier attacks. Nothing beyond far, build[0] by near (the 22), build[1] by line (the 5m), 1 on the line itself.
+  // pace: forward speed in m/s that adds all of pace[1]; clear: a run with nobody standing in front of him (a line break). Both count more the nearer the line.
+  // away: the share of that an away attack builds; its own measure is the home crowd's tension, which darkens the tone and takes up to tense of the level off.
+  // rise, fall: seconds to move most of the way up and down; sink: the fall when an attack near the line is lost. lost: how near the line it must have been,
+  // groan: how excited it must have got, for the groan (a home attack) or the relief (an away one). joy: held for after seconds once the home side scores.
+  // gain: the bed's level at 0 and at 1 where the matchday director does not set it; tone: its low-pass in Hz at 0 and at 1; dip: the level for sink seconds after a lost attack
+  // rouse: the recorded crowd's excited loop over its murmur (the owner, 2026-12-19: "Yes make new recordings"). Silent up to rouse[0] of the excitement,
+  // rouse[1] of it at 1, and the murmur under it down to rouse[2] there: an equal-power crossfade, so the excited crowd takes over rather than the murmur growing
+  crowd:{ far:50, near:22, line:5, build:[0.2, 0.65], pace:[8, 0.12], clear:0.2, away:0.45, tense:0.3,
+    rise:0.3, fall:0.9, sink:0.2, sinkFor:1.6, lost:10, groan:0.4, joy:0.55, after:2.6,
+    gain:[0.85, 1.75], tone:[3200, 12000], q:0.707, dip:0.65, glide:0.12, every:0.08, rouse:[0.15, 1, 0.5] },
   loadTries:3, loadGap:20,                                   // a recording that failed is asked for again at a later tap, this many times, this many seconds apart
 };
 // the key every sfx() call uses, and the name on the sound test page, in the page's order
@@ -38,7 +51,8 @@ const SOUND_NAMES = {
 // Always their recipes: no CC0 referee's whistle or stadium hooter could be found, and Trip, Tick, Menu Tap and Gather are cues made to carry on a phone speaker
 // Kick-offs have their own dry boot contact, even when the general kick recordings are loaded.
 const SOUND_SYNTH = ['whistle', 'long', 'horn', 'kickoff', 'trip', 'tick', 'tap', 'gather'];
-// The recordings, by key: [file in assets/sounds, seconds of sound in it, and for the crowd's loop the seconds of margin either side of it], a take each.
+// The recordings, by key: [file in assets/sounds, seconds of sound in it, and for the crowd's loops the seconds of margin either side of it], a take each.
+// rouse is no sound of its own: the excited crowd's loop, layered over the bed's recording as a home attack nears the line (bedRouse).
 // Written by tools/sound-make.py
 // sound-make: files from here
 const SOUND_FILES = {
@@ -50,10 +64,11 @@ const SOUND_FILES = {
   whoosh:[['whoosh-0.95de910210.m4a', 0.106667], ['whoosh-1.a734fa8a5b.m4a', 0.106667], ['whoosh-2.ff9a60a1b9.m4a', 0.170667]],
   whiff:[['whiff-0.5f1336e665.m4a', 0.106667], ['whiff-1.33f1aa3c5a.m4a', 0.149333]],
   hit:[['hit-0.7c02e02f4d.m4a', 0.618667], ['hit-1.76444026bb.m4a', 0.618667]],
-  bed:[['bed-0.b9dedf3a3c.m4a', 13.994667, 0.042667]],
-  roar:[['roar-0.ca12be3a02.m4a', 3.413333], ['roar-1.6000d56367.m4a', 3.413333]],
-  cheer:[['cheer-0.5c6640c3af.m4a', 2.112], ['cheer-1.73a6b9be23.m4a', 2.112]],
-  groan:[['groan-0.952fdad619.m4a', 1.813333], ['groan-1.b4d6f98d12.m4a', 1.813333]],
+  bed:[['bed-0.d5bb7fff99.m4a', 16.192, 0.042667]],
+  rouse:[['rouse-0.1803d266e1.m4a', 9.194667, 0.042667]],
+  roar:[['roar-0.b3e9a9c85c.m4a', 4.416], ['roar-1.288e15be16.m4a', 4.416]],
+  cheer:[['cheer-0.8780d71504.m4a', 2.410667], ['cheer-1.e594bd7db3.m4a', 2.410667]],
+  groan:[['groan-0.0193c6ee97.m4a', 2.154667], ['groan-1.ce07fc81c5.m4a', 2.154667]],
   strike:[['strike-0.ef07d6d4dc.m4a', 0.426667], ['strike-1.4335da66d0.m4a', 0.405333]],
   post:[['post-0.533a9c8f66.m4a', 1.002667], ['post-1.fc3534fe13.m4a', 1.002667]],
   fumble:[['fumble-0.f004113141.m4a', 0.512], ['fumble-1.f7b3380943.m4a', 0.512]],
@@ -226,7 +241,7 @@ function sndSample(V, k, amt) {                              // a recording: one
 const SND = {
   whistle(V) { sndPea(V, [[0, sndVary(0.3, 0.1)]], 0.13); },
   long(V) { sndPea(V, [[0, 0.17], [0.25, 0.17], [0.5, sndVary(1.05, 0.05)]], 0.13); },
-  horn(V) {                                                  // a stadium hooter: two detuned reeds and a fifth, opening up as it sounds
+  horn(V) {                                                  // a stadium hooter: two detuned reeds and a fifth, opening up as it sounds. No match plays it since 2026-12-19 (time up is silent): the sound test page keeps it
     const f = sndVary(185, 0.02), T = sndVary(1, 0.04), form = sndFilter(V, 'lowpass', 600, 0.9), curve = [[0, 0], [0.07, 1], [T*0.82, 0.86], [T, 0.01]];
     form.frequency.setValueAtTime(600, V.t); form.frequency.exponentialRampToValueAtTime(1500, V.t + 0.14);
     sndTone(V, { type:'sawtooth', f:f*0.97, to:f, glide:0.08, dur:T, peak:0.15, curve, dest:form });
@@ -410,29 +425,49 @@ function sfx(k, amt, synth) {                                // synth: the recip
 }
 
 /* ---------- the crowd under a match ---------- */
-function bedBuild(a, into, synth) {                          // the crowd recording, looped from a random place; until it is in, two slow drifting bands of pink noise. Far under everything else
+// The bed runs: its sources, then the crowd stage (a low-pass for its tone and a gain for its level, both moved by the excitement), then the swell a roar or a
+// cheer lifts, then the ground (matchdayBed: its filters, its mood and the booth's ducking) or straight out. The stage is the same for the recording and the synthesised crowd.
+// The recording has two loops into the stage: the murmur, and the excited crowd (the rouse) the excitement fades in over it, each through its own gain
+function bedBuild(a, into, synth, crowd) {                   // crowd: { e, tense } to start from, or nothing for the stage left open (soundRender measures it so)
   const V = sndVoice(a, into, 'bed'), S = SOUND.bed, swell = sndAdd(V, a.createGain());
   V.end = Infinity; V.rank = Infinity; V.swell = swell;
   if (typeof matchdayBed === 'function') matchdayBed(V, swell);
   else swell.connect(V.out);
+  const level = V.crowd = sndAdd(V, a.createGain()), tone = V.tone = sndFilter(V, 'lowpass', Math.min(a.sampleRate*0.45, crowd ? crowdTone(crowd.e, crowd.tense) : SOUND.crowd.tone[1]), SOUND.crowd.q, level);
+  level.gain.value = crowd ? crowdLevel(V, crowd) : 1; level.connect(swell);
   V.out.gain.setValueAtTime(0.0001, V.t); V.out.gain.linearRampToValueAtTime(S.peak, V.t + S.fadeIn);
   const take = !synth && soundTakes('bed')[0];
   if (take) {
-    const [b, d, m] = take, src = sndAdd(V, a.createBufferSource());   // the loop is the file less its margins, which hold what the codec gets least right
-    src.buffer = b.buf; src.loop = true; src.loopStart = b.lead + m; src.loopEnd = Math.min(b.buf.duration, src.loopStart + d);
-    src.connect(swell); src.start(V.t, src.loopStart + Math.random()*d*0.9); V.srcs.push(src); V.sample = true;
+    const murmur = V.murmur = sndAdd(V, a.createGain());
+    murmur.connect(tone); bedLoop(V, take, murmur); V.sample = true;
+    bedRouse(V, crowd);
+    murmur.gain.value = V.rouse ? crowdRouse(crowd ? crowd.e : 0)[1] : 1;   // with no rouse in, the murmur is the whole crowd and never gives way
     return V;
   }
   [[620, 0.5, 0.032, 0.13, 1], [1500, 0.7, 0.014, 0.31, 0.83]].forEach(([f, q, level, rate, speed]) => {
     const src = sndAdd(V, a.createBufferSource()), g = sndAdd(V, a.createGain()), flt = sndFilter(V, 'bandpass', sndVary(f, 0.05), q, g);
     src.buffer = PINK; src.loop = true; src.playbackRate.value = speed;
-    src.connect(flt); g.connect(swell); g.gain.value = level;
+    src.connect(flt); g.connect(tone); g.gain.value = level;
     src.start(V.t, Math.random()*2); V.srcs.push(src);
     const l = sndAdd(V, a.createOscillator()), lg = sndAdd(V, a.createGain());
     l.frequency.value = sndVary(rate, 0.1); lg.gain.value = level*0.3; l.connect(lg); lg.connect(g.gain);
     l.start(V.t); V.srcs.push(l);
   });
   return V;
+}
+function bedLoop(V, [b, d, m], into) {                      // a recording looped whole, from a random place: the file less its margins, which hold what the codec gets least right
+  const a = V.a, src = sndAdd(V, a.createBufferSource());
+  src.buffer = b.buf; src.loop = true; src.loopStart = b.lead + m; src.loopEnd = Math.min(b.buf.duration, src.loopStart + d);
+  src.connect(into); src.start(Math.max(V.t, a.currentTime), src.loopStart + Math.random()*d*0.9); V.srcs.push(src);
+  return src;
+}
+function bedRouse(V, crowd) {                                // the excited crowd over the recorded murmur, silent at rest, and only once its file is in: a bed already running gets it
+                                                             // from bedSync at 0, and crowdFrame glides it up. Never on the synthesised crowd
+  const take = V.sample && !V.rouse && V.tone && soundTakes('rouse')[0];
+  if (!take) return;
+  const g = V.rouse = sndAdd(V, V.a.createGain());
+  g.gain.value = crowdRouse(crowd ? crowd.e : 0)[0]; g.connect(V.tone);
+  bedLoop(V, take, g);
 }
 function bedStop() {                                         // fades, then the sweep takes it
   if (!BED) return;
@@ -445,7 +480,8 @@ function bedSync(want, synth) {                              // called every fra
   const on = !!want && !!settings.sound && !document.hidden && !!AC && AC.state === 'running' && !!BUS;
   if (!on) { if (BED) bedStop(); return; }
   if (BED && !!BED.sample !== (!synth && sndHas('bed'))) bedStop();   // the recording has come in under the synthesised crowd: one fades out as the other fades in
-  if (!BED) { BED = bedBuild(AC, BUS.input, synth); VOICES.push(BED); }
+  if (!BED) { BED = bedBuild(AC, BUS.input, synth, CROWD_MOOD); VOICES.push(BED); }
+  else if (BED.sample && !BED.rouse && sndHas('rouse')) bedRouse(BED);   // the excited crowd's file came in after the murmur's: in at 0, and glided up
 }
 function bedSwell(k) {                                       // a roar or a cheer: the crowd under it rises with it and settles
   if (!BED || !BED.swell) return;
@@ -453,7 +489,116 @@ function bedSwell(k) {                                       // a roar or a chee
   g.cancelScheduledValues(now); g.setValueAtTime(Math.max(1, Math.min(up, g.value || 1)), now);
   g.linearRampToValueAtTime(up, now + 0.25); g.setTargetAtTime(1, now + 0.25 + hold, back/3);
 }
-function soundFrame(want, synth) { try { soundSweep(); bedSync(want, synth); } catch (e) { /* the frame goes on */ } }
+
+/* ---------- the crowd's excitement ----------
+   A level from 0 to 1 read off the play: the side with the ball, how near its carrier is to the line he attacks (rising gently from 50m, sharply inside the 22
+   and again inside the 5m), his pace forward and a clear run in front of him. The home crowd is the louder: a home attack builds all of it, an away one a share,
+   and the home crowd's own measure of the away attack is its tension (a darker, quieter murmur). At a stoppage it settles to a murmur. crowdTarget is that
+   reading, and nothing else; crowdStep follows it smoothly, holds it up after a home score while the roar takes over, and drops it, with a groan, when a home
+   attack near the line is turned over or held up (an away one stopped there is a cheer of relief). It reads the match and never changes it or draws a random number. */
+const CROWD_MOOD = { e:0, tense:0, t:0, at:null, m:null, home:0, att:null, score:null, hold:-1, sink:-1, appliedAt:-1 };
+function crowdHome(m) {                                      // the side whose ground it is: the home side of a fixture (booth-scores.js), side 0 when nothing says
+  const away = typeof selectedAwaySide === 'function' ? selectedAwaySide(m) : null;
+  return away === 0 ? 1 : 0;
+}
+function crowdNear(d) {                                      // metres from the line he attacks, to how near it the crowd feels he is
+  const S = SOUND.crowd, [b22, b5] = S.build;
+  if (!(d < S.far)) return 0;
+  if (d >= S.near) return b22*Math.pow((S.far - d)/(S.far - S.near), 1.5);
+  if (d >= S.line) return b22 + (b5 - b22)*Math.pow((S.near - d)/(S.near - S.line), 1.3);
+  return b5 + (1 - b5)*Math.min(1, (S.line - Math.max(0, d))/S.line);
+}
+// What the play is asking of the crowd now: e (0 to 1), tense (the home crowd's worry at an away attack), team (whose attack, or null), toLine,
+// own (the side with the ball or the restart, for a lost attack) and raw (the attack's measure before the away share)
+function crowdTarget(m, home = 0) {
+  const S = SOUND.crowd, out = { e:0, tense:0, team:null, toLine:null, own:null, raw:0 };
+  if (!m || !m.ball || !m.players || !m.score) return out;
+  const b = m.ball, set = m.phase === 'set' ? m.set : null, held = b.state === 'held' && b.carrier && m.phase === 'play' && !m.cut;
+  if (held) out.own = b.carrier.team;
+  else if (set && set.team != null && set.kind !== 'try' && set.kind !== 'score' && set.kind !== 'kickoff') out.own = set.team;
+  let team = null, x = b.x, share = 1;
+  if (held) team = b.carrier.team;
+  else if (m.phase === 'play' && !m.cut && (b.state === 'air' || b.state === 'loose') && b.last != null) team = b.last;   // a pass or a kick in flight: still that side's attack
+  else if (set && (set.kind === 'ruck' || set.kind === 'tap')) { team = set.team; x = set.x; }                               // the recycle near the line keeps them up
+  else if (set && (set.kind === 'scrum' || set.kind === 'lineout')) { team = set.team; x = set.x; share = 0.6; }
+  if (team !== 0 && team !== 1 || !Number.isFinite(x)) return out;                                                         // a stoppage: the murmur
+  const dir = team === 0 ? 1 : -1, toLine = Math.max(0, ((team === 0 ? 110 : 10) - x)*dir), near = crowdNear(toLine);
+  let raw = near;
+  if (held) {
+    const c = b.carrier, fwd = Math.max(0, (c.vx || 0)*dir);
+    raw += S.pace[1]*Math.min(1, fwd/S.pace[0])*(0.3 + 0.7*near);
+    let clear = true;                                        // nobody standing in front of him, in a lane that widens the further ahead it looks
+    for (const p of m.players) {
+      if (p.team === team || p.down > 0 || p.bind) continue;
+      const ahead = (p.x - c.x)*dir;
+      if (ahead > -0.5 && Math.abs(p.y - c.y) < 6 + ahead*0.6) { clear = false; break; }
+    }
+    if (clear) raw += S.clear*(0.5 + 0.5*near);
+  }
+  raw = Math.min(1, raw*share);
+  Object.assign(out, { team, toLine, raw, e:team === home ? raw : raw*S.away, tense:team === home ? 0 : raw });
+  return out;
+}
+// One step of dt seconds. Returns what the crowd says on it: 'groan' (a home attack near the line lost), 'relief' (an away one), or nothing
+function crowdStep(C, m, dt, home = 0) {
+  const S = SOUND.crowd, T = crowdTarget(m, home);
+  let said = null;
+  C.t += dt;
+  if (C.score && m.score) for (const s of [0, 1]) if (m.score[s] > C.score[s]) {   // a score: the roar has it. A home one holds the crowd up while it plays, an away one lets it down
+    if (s === home) C.hold = C.t + S.after; else { C.sink = C.t + S.sinkFor; C.hold = -1; }
+    C.att = null;
+  }
+  C.score = m.score ? m.score.slice() : null;
+  if (m.phase === 'goal' || m.cut?.kind === 'goal') C.att = null;   // a kick at goal: its verdict has its own cheer or groan (goal-kicks.js), so a miss's drop-out is not groaned again
+  if (C.att && C.att.team !== home && m.cut?.duel && m.cut.good && m.cut.U && m.cut.U.team !== C.att.team) C.att = null;   // an away attack's duel won by the home side's man: its verdict has its own cheer (duels.js), so the turnover after it is not cheered again
+  if (C.att && T.own != null && T.own !== C.att.team) {      // the other side has it: turned over, or held up and their restart
+    if (C.att.toLine <= S.lost && C.att.peak >= S.groan) {
+      said = C.att.team === home ? 'groan' : 'relief';
+      if (said === 'groan') { C.sink = C.t + S.sinkFor; C.hold = -1; }
+    }
+    C.att = null;
+  }
+  if (T.team != null) {                                      // an attack is followed from inside the 22 until it is back past the far mark
+    if (C.att && C.att.team === T.team) { C.att.toLine = Math.min(C.att.toLine, T.toLine); C.att.peak = Math.max(C.att.peak, T.raw); }
+    else if (T.toLine <= S.near && T.own === T.team) C.att = { team:T.team, toLine:T.toLine, peak:T.raw };
+    if (C.att && C.att.team === T.team && T.toLine > S.far) C.att = null;   // its own side back past the far mark. A ball loose off the other side (a charge-down) is no end of it: whoever gathers says
+  }
+  let to = T.e, tau = to > C.e ? S.rise : S.fall;
+  if (C.t < C.hold) { to = Math.max(to, S.joy); tau = S.fall; }
+  else if (C.t < C.sink) { to = 0; tau = S.sink; }
+  C.e += (to - C.e)*(1 - Math.exp(-dt/tau));
+  C.tense += (T.tense - C.tense)*(1 - Math.exp(-dt/(T.tense > C.tense ? S.rise : S.fall)));
+  return said;
+}
+const crowdTone = (e, tense = 0) => { const [lo, hi] = SOUND.crowd.tone; return lo*Math.pow(hi/lo, Math.max(0, Math.min(1, e)))*(1 - 0.25*tense); };
+function crowdLevel(V, C) {                                  // the stage's gain: the excitement where nothing else sets the level, and always the tension and a lost attack's dip
+  const S = SOUND.crowd, [lo, hi] = S.gain, e = Math.max(0, Math.min(1, C.e));
+  return (V.mood ? 1 : lo + (hi - lo)*e)*(1 - S.tense*(C.tense || 0))*(C.t < C.sink ? S.dip : 1);
+}
+function crowdRouse(e) {                                     // [the rouse's gain, the murmur's] at this excitement: 0 and 1 up to rouse[0], then the excited crowd takes over
+  const [from, top, keep] = SOUND.crowd.rouse, w = Math.max(0, Math.min(1, (e - from)/(1 - from)))*Math.PI/2;
+  return [top*Math.sin(w), keep + (1 - keep)*Math.cos(w)];
+}
+function crowdReset(C) { Object.assign(C, { e:0, tense:0, t:0, at:null, m:null, home:0, att:null, score:null, hold:-1, sink:-1, appliedAt:-1 }); }
+function crowdFrame(want) {                                  // every frame, with the bed: the step on the audio clock, then the stage moved smoothly toward it
+  const C = CROWD_MOOD, m = typeof M === 'undefined' ? null : M;
+  if (!want || !BED || !BED.tone || !m || !m.ball || m.demo || m.headless) { if (C.m) crowdReset(C); return; }
+  const now = BED.a.currentTime;
+  if (C.m !== m) { crowdReset(C); C.m = m; C.home = crowdHome(m); C.score = m.score ? m.score.slice() : null; }
+  const dt = C.at == null ? 0 : Math.max(0, Math.min(0.1, now - C.at)); C.at = now;
+  const said = crowdStep(C, m, dt, C.home);
+  if (said === 'groan') sfx('groan'); else if (said === 'relief') sfx('cheer');
+  if (C.appliedAt >= 0 && now - C.appliedAt < SOUND.crowd.every && !said) return;   // a few times a second is smooth enough under the glide, and keeps the automation short
+  C.appliedAt = now;
+  const g = SOUND.crowd.glide;
+  BED.tone.frequency.setTargetAtTime(Math.min(BED.a.sampleRate*0.45, crowdTone(C.e, C.tense)), now, g);
+  BED.crowd.gain.setTargetAtTime(crowdLevel(BED, C), now, g);
+  const [rouse, murmur] = crowdRouse(C.e);
+  if (BED.rouse) BED.rouse.gain.setTargetAtTime(rouse, now, g);
+  if (BED.murmur && BED.rouse) BED.murmur.gain.setTargetAtTime(murmur, now, g);
+}
+const crowdExcitement = () => CROWD_MOOD.e;
+function soundFrame(want, synth) { try { soundSweep(); bedSync(want, synth); crowdFrame(want); } catch (e) { /* the frame goes on */ } }
 
 /* ---------- quiet, hidden, off, and waking up ---------- */
 function soundQuiet() {                                      // leaving a match: what is sounding fades in a moment, and the crowd with it

@@ -17,7 +17,9 @@ const { readGameSource } = await import('./source.mjs');
 const fs = await import('node:fs'), path = await import('node:path'), http = await import('node:http');
 const { createRequire } = await import('node:module'), { execFileSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url');
 const { resultsServe } = await import('./results-serve.mjs');
-const C = T.career, X = T.teams, D = T.debug, L = T.careerLife, K = T.cups, LK = T.locker, P = T.careerPro, $ = id => document.getElementById(id);
+const C = T.career; C.UNION.on = false;                      // the seasons as they were before unions (tools/career.mjs 15b checks the union's rules)
+T.contact.PASS_LEN.on = false;   // and the bot's matches as they were before the hold set the pass's length (PASS_LEN, 2026-12-19): A's call-up a year early hangs on a single point of his deeds; tools/pass-length.mjs checks the passing
+const X = T.teams, D = T.debug, L = T.careerLife, K = T.cups, LK = T.locker, P = T.careerPro, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } };
 const json = v => JSON.stringify(v);

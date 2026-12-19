@@ -6,7 +6,7 @@
 // node tools/traits.mjs --balance   the README's Star Traits numbers: seeded CPU v CPU arcade margins (minutes; never in check.mjs; BAL_N, BAL_ROWS)
 process.env.SEED ??= '31';
 import fs from 'node:fs';
-const { T, reseed, bot } = await import('./harness.mjs');
+const { T, reseed, bot, MORE_ON } = await import('./harness.mjs');
 const R = T.traits, X = T.teams, C = T.contact, S = T.stamina, D = T.debug, STEP = T.STEP, $ = id => document.getElementById(id);
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
@@ -48,6 +48,7 @@ function pin() {
   { let n = 0; while (!T.M.over && n < 200000) { bot(0); T.update(STEP); n++; } out.push(json([T.M.score, T.M.tries, T.M.stats, n])); }
   return out.map(fnv).join(' ');
 }
+const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   // the hold setting the pass's length (PASS_LEN, src/passing.js, 2026-12-19) came after every pin here: off for them; tools/pass-length.mjs pins it on
 { const now = pin(); ok(now === BASE, `AI v AI, the demo and a tool's match with star sides play as at 30e13e2 (seeded fingerprint ${now}, pinned ${BASE})`);
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on);   // the ruck picker (1.10.1): off, 8fb3bc0's pin; the older pins below predate it, so they are checked with it off
   if (RP) { RP.on = false; const off = pin(); ok(off === BEFORE_RUCKPICK, `and with the ruck picker as 1.10 (RUCKPICK off), as 8fb3bc0 (${off}, pinned ${BEFORE_RUCKPICK})`); }
@@ -59,6 +60,7 @@ function pin() {
     ok(chase === WITH_CHASE, `and with the kick chase on and the possession calls off, as wt/chase (fc90ec0) (${chase}, pinned ${WITH_CHASE})`); }
   if (T.knock) { T.knock.KNOCK.on = false; feats(false, false); const off = pin(); T.knock.KNOCK.on = true; feats(CL0, CS0); ok(off === BEFORE_KNOCK, `and with the knock-ons, the possession calls and the kick chase off (KNOCK, src/knock.js; CALLS, src/calls.js; CHASE, src/chase.js), as 20cbcaf: the pin before them (${off}, pinned ${BEFORE_KNOCK})`); }
   if (RP) RP.on = RP0; }
+if (PL) PL.on = PL0;
 
 // 1. the table
 {
@@ -96,7 +98,7 @@ function pin() {
   ok(true, 'every built-in side has exactly the stars its 5s bring, each on a shirt it fits');
   // re-pinned at PR #14's club table (src/ratings.js, CLUB_RATED): Ironsides, 72 from its table (was 70), gains a point where it is strongest, Power, to 5; with CLUB_RATED=off this build gives the list before it exactly
   // re-pinned at the real order (2026-11-09): Ironsides is 55 (Regional 2), its Power 3, so it has no 5; with CLUB_RATED=band this build gives the list before it exactly
-  ok(X.ALL_TEAMS.filter(t => R.teamStars(t).size).map(t => t.id).join() === 'ENG,FRA,IRE,SCO,NZL,RSA,AUS,ARG,FIJ,JPN,CDN,USA,MPL,PRE',   // every nation on the XV rankings has a 5 somewhere; Montpellier and Pretoria are the clubs with one
+  ok(X.ALL_TEAMS.filter(t => R.teamStars(t).size).map(t => t.id).join() === 'ENG,FRA,IRE,SCO,NZL,RSA,AUS,ARG,FIJ,JPN,CDN,USA,' + (MORE_ON ? 'TGA,SAM,' : '') + 'MPL,PRE',   // every nation on the XV rankings has a 5 somewhere; Montpellier and Pretoria are the clubs with one. Tonga and Samoa (NAT_MORE): Power 5, so Crunch and Hand-Off; off, the list as it was
      `the sides with stars: ${X.ALL_TEAMS.filter(t => R.teamStars(t).size).map(t => t.id + ' ' + R.teamTraitNames(t).join('/')).join(', ')}`);
   const fra = R.teamStars(team('FRA')), ire = R.teamStars(team('IRE'));
   ok(fra.size === 4 && fra.get(7).join() === 'burst' && fra.get(6).join() === 'handoff' && [...fra].filter(([n]) => n <= 3).length === 2, `France: four stars, Burst on 7, Hand-Off on 6, Crunch and Engine on two forwards (${starMap(team('FRA'))})`);

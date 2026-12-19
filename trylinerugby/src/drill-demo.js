@@ -65,7 +65,7 @@ function demoRelease(D) { input.jx = input.jy = 0; D.tapT.a = D.tapT.b = D.tapT.
 function demoEnd(ok) {                                     // the pilot is done, or the drill ended itself: let go and hold the picture
   const D = practice.demo; if (!D || D.out) return;
   demoRelease(D);
-  D.out = { ok }; D.left = DEMO.linger; D.step(ok ? 'Now Play It' : 'Missed', ok ? 'That is how the game goes.' : 'Even good players miss. One more look.');
+  D.out = { ok }; D.left = DEMO.linger; D.step(ok ? T_('Now Play It') : T_('Missed'), ok ? T_('That is how the game goes.') : T_('Even good players miss. One more look.'));
   demoCaption(D); demoSync();
 }
 function demoAgain(D) {                                    // the rules said no (a dive is never certain): the same drill freshly built, and the pilot goes again until the cap
@@ -132,13 +132,13 @@ const demoMissed = () => !!M.stats.tier_broken;              // Defend: the dive
 const demoToward = (D, me, x, y, near) => { const dx = x - me.x, dy = y - me.y, m = hyp(dx, dy); if (m > (near || 0.15)) D.go(dx/m*Math.min(1, m/0.8), dy/m*Math.min(1, m/0.8)); };
 const DEMO_PILOT = {
   egg(D) {                                                 // the three throws, one of each, named as they come: it ends after the third, however that one went
-    const E = practice.egg, K = DRILL_EGG, me = E.me, b = M.ball, name = K.names[E.kind];
-    if (E.n >= K.first.length && E.stage !== 'fly' && E.stage !== 'wind') { D.step(name, E.stage === 'caught' ? 'Caught on the run. That is all three.' : 'That is all three.'); if (E.t >= 0.3) D.end(true); return; }
-    if (E.stage === 'caught') { D.step(name, 'Caught on the run. Moving to the ball scores double.'); return; }
-    if (E.stage === 'missed') { D.step(name, 'Missed. Even good players miss.'); return; }
-    if (E.stage !== 'fly') { { const left = K.first.length - E.n; D.step('Watch', left === 3 ? 'Watch the thrower. Three throws are coming.' : left === 2 ? 'Two more to come.' : 'One more to come.'); } return; }
+    const E = practice.egg, K = DRILL_EGG, me = E.me, b = M.ball, name = T_(K.names[E.kind]);
+    if (E.n >= K.first.length && E.stage !== 'fly' && E.stage !== 'wind') { D.step(name, E.stage === 'caught' ? T_('Caught on the run. That is all three.') : T_('That is all three.')); if (E.t >= 0.3) D.end(true); return; }
+    if (E.stage === 'caught') { D.step(name, T_('Caught on the run. Moving to the ball scores double.')); return; }
+    if (E.stage === 'missed') { D.step(name, T_('Missed. Even good players miss.')); return; }
+    if (E.stage !== 'fly') { { const left = K.first.length - E.n; D.step(T_('Watch##look at the thrower'), left === 3 ? T_('Watch the thrower. Three throws are coming.') : left === 2 ? T_('Two more to come.') : T_('One more to come.')); } return; }
     const at = demoEggSpot(E), far = hyp(at.x - me.x, at.y - me.y), v = maxSpeed(me);
-    D.step(name, E.kind === 'bounce' ? 'It hops at odd angles. Run to it and catch it on any hop.' : E.kind === 'flat' ? 'Run to meet it before it lands.' : 'Up high. Run under it and watch the ball in.');
+    D.step(name, E.kind === 'bounce' ? T_('It hops at odd angles. Run to it and catch it on any hop.') : E.kind === 'flat' ? T_('Run to meet it before it lands.') : T_('Up high. Run under it and watch the ball in.'));
     if (hyp(me.x - b.x, me.y - b.y) < 5) D.slow = true;
     if (E.kind === 'bounce' && E.hops.length < 2) {        // let it hop first, so the hops can be seen: stay just out of its reach
       const dx = me.x - b.x, dy = me.y - b.y, m = hyp(dx, dy) || 1, B = K.box;
@@ -152,21 +152,21 @@ const DEMO_PILOT = {
     const C = practice.circle;
     if (C.role === 'runner') {
       if (C.survived >= 1) {                               // the round is won: now the same round as the passer
-        D.step('Runner', 'Home first. Now the passer.');
+        D.step(T_('Runner'), T_('Home first. Now the passer.'));
         if (C.t >= 0.5) { C.round = 1; C.survived = 0; DRILL_KIT.circle.role('passer'); }
         return;
       }
-      if (C.stage === 'start') { D.slow = true; D.step('Runner', 'Tap ' + demoName('Pass', 'a') + ' on the gold: a pass to the chest.'); if (C.t >= DRILL_CIRCLE.chestAt) D.tap('a'); return; }
+      if (C.stage === 'start') { D.slow = true; D.step(T_('Runner'), T_('Tap {0} on the gold: a pass to the chest.', demoName(K_('Pass'), 'a'))); if (C.t >= DRILL_CIRCLE.chestAt) D.tap('a'); return; }
       if (C.stage !== 'race' || C.home) return;
       const at = circleRunAt(C.R, C.s);                    // the thumb goes round with the runner
       D.go(-Math.sin(at.a), Math.cos(at.a));
-      if (C.s > C.L*0.6) { D.hold('c'); D.step('Runner', 'Hold ' + demoName('Sprint', 'c') + ' to go faster.'); }
-      else D.step('Runner', demoMove() + ' to run round the outside.');
+      if (C.s > C.L*0.6) { D.hold('c'); D.step(T_('Runner'), T_('Hold {0} to go faster.', demoName(K_('Sprint'), 'c'))); }
+      else D.step(T_('Runner'), demoMove(T_('Press {0} to run round the outside.', drillKey('m')), T_('Push the stick to run round the outside.')));
       return;
     }
-    if (C.survived >= 1) { D.step('Passer', 'You beat the runner.'); D.end(true); return; }
-    if (C.stage === 'start') { D.slow = true; D.step('Passer', 'Tap ' + demoName('Pass', 'a') + ' on the gold to start.'); if (C.t >= DRILL_CIRCLE.chestAt) D.tap('a'); return; }
-    D.step('Passer', 'Tap ' + demoName('Pass', 'a') + ' as the rings meet: a pass to the chest.');
+    if (C.survived >= 1) { D.step(T_('Passer'), T_('You beat the runner.')); D.end(true); return; }
+    if (C.stage === 'start') { D.slow = true; D.step(T_('Passer'), T_('Tap {0} on the gold to start.', demoName(K_('Pass'), 'a'))); if (C.t >= DRILL_CIRCLE.chestAt) D.tap('a'); return; }
+    D.step(T_('Passer'), T_('Tap {0} as the rings meet: a pass to the chest.', demoName(K_('Pass'), 'a')));
     if (C.hold) { D.slow = true; if (C.hold.t + dt >= C.hold.tc) D.tap('a'); }
   },
   cones(D) {
@@ -176,112 +176,112 @@ const DEMO_PILOT = {
     if (i < route.length - 1 && hyp(route[i][0] - me.x, route[i][1] - me.y) < 1.2) i = D.i = i + 1;
     const dx = route[i][0] - me.x, dy = route[i][1] - me.y, m = hyp(dx, dy) || 1;
     D.go(dx/m, dy/m);
-    if (i > K.out + 1) { D.hold('c'); D.step('Sprint', 'Hold ' + demoName('Sprint', 'c') + ' on the straight home.'); }
-    else if (i >= K.out) D.step('The Flag', 'Run round the flag.');
-    else D.step('The Gates', demoMove() + ' for a clean line through every gate.');
+    if (i > K.out + 1) { D.hold('c'); D.step(T_('Sprint'), T_('Hold {0} on the straight home.', demoName(K_('Sprint'), 'c'))); }
+    else if (i >= K.out) D.step(T_('The Flag'), T_('Run round the flag.'));
+    else D.step(T_('The Gates'), demoMove(T_('Press {0} for a clean line through every gate.', drillKey('m')), T_('Push the stick for a clean line through every gate.')));
   },
   tackle(D, dt) {
     const T = practice.tackle, K = DRILL_TACKLE, me = T.me, aim = (K.height[0] + K.height[1])/2;
     const s = T.stage;
-    if (T.made) { D.step('Great Tackle', 'Set, head behind them, aim, let go on the gold, squeeze.'); if (s === 'show' && T.t >= 1) D.end(true); return; }
+    if (T.made) { D.step(T_('Great Tackle'), T_('Set, head behind them, aim, let go on the gold, squeeze.')); if (s === 'show' && T.t >= 1) D.end(true); return; }
     if (s === 'approach' || s === 'past') {
-      D.step('Set', demoMove() + ' to get in the runner’s path. Short steps, feet balanced.');
+      D.step(T_('Set##feet balanced, ready to tackle'), demoMove(T_('Press {0} to get in the runner’s path. Short steps, feet balanced.', drillKey('m')), T_('Push the stick to get in the runner’s path. Short steps, feet balanced.')));
       const dy = T.lane - me.y;
       if (Math.abs(dy) > 0.15) D.go(0, Math.max(-1, Math.min(1, dy*0.7)));
     } else if (s === 'head') {
       D.slow = true; D.mark('head');
-      D.step('Head Side', drillSide('for the tick') + ': your head goes behind them.');
+      D.step(T_('Head Side'), drillSide(T_('Press A or D for the tick: your head goes behind them.'), T_('Push the stick for the tick: your head goes behind them.')));
       if (T.t >= 0.35 && T.pick == null) D.go(T.safe, 0);
     } else if (s === 'side') {
       D.slow = true;
       const aimed = Math.abs(T.h - aim) <= 0.015;
       if (!aimed) D.go(0, T.h > aim ? 1 : -1);
       if (aimed || T.d < 3.4) D.n.pressed = true;
-      if (!D.n.pressed) D.step('Aim', (drillIsKeys() ? 'Press S' : 'Push the stick down') + ' to aim at the thighs.');
+      if (!D.n.pressed) D.step(T_('Aim'), drillIsKeys() ? T_('Press S to aim at the thighs.') : T_('Push the stick down to aim at the thighs.'));
       else {
-        D.step('Hold and Let Go on the Gold', 'Hold ' + demoName('Tackle', 'a') + '. Let go on the gold.');
+        D.step(T_('Hold and Let Go on the Gold'), T_('Hold {0}. Let go on the gold.', demoName(K_('Tackle'), 'a')));
         if (T.d - K.run*dt > (K.zone[0] + K.zone[1])/2) D.hold('a'); else D.mark('release');
       }
-    } else if (s === 'lunge') { D.slow = true; D.step('Hold and Let Go on the Gold', 'Let go. Now the tackle.'); }
+    } else if (s === 'lunge') { D.slow = true; D.step(T_('Hold and Let Go on the Gold'), T_('Let go. Now the tackle.')); }
     else if (s === 'squeeze') {
       D.slow = true; D.n.pressed = false; D.mark('squeeze');
-      D.step('Squeeze', 'Hold ' + demoName('Squeeze', 'a') + ' to bring them down.');
+      D.step(T_('Squeeze'), T_('Hold {0} to bring them down.', demoName(K_('Squeeze'), 'a')));
       if (T.t >= 0.08) D.hold('a');
-    } else { D.n.pressed = false; if (s === 'down') { D.slow = true; D.step('Squeeze', 'They are down.'); } }
+    } else { D.n.pressed = false; if (s === 'down') { D.slow = true; D.step(T_('Squeeze'), T_('They are down.')); } }
   },
   kick(D, dt) {
     const c = M.cut, g = c && c.kind === 'goal' ? c.g : null;
     if (!g || g.watch) return;
-    if (g.judged) { if (g.ok) { D.step('Over', 'Over the bar.'); D.end(true); } else D.step('Wide', 'Another one.'); D.n.steer = 0; return; }
-    if (c.t <= CUT_IN) { D.step('Aim', 'Line up the arrow with the posts.'); return; }
+    if (g.judged) { if (g.ok) { D.step(T_('Over##the kick went over the bar'), T_('Over the bar.')); D.end(true); } else D.step(T_('Wide##the kick missed to the side'), T_('Another one.')); D.n.steer = 0; return; }
+    if (c.t <= CUT_IN) { D.step(T_('Aim'), T_('Line up the arrow with the posts.')); return; }
     if (g.stage === 'aim') {
       const ideal = aimFor(g, g.ctr), steer = D.n.steer || 0, want = steer === 0 ? ideal + 0.07 : ideal, err = want - g.aim;   // a calm first kick needs no aim, so the thumb shows it anyway: out a little, and back on line
-      D.step('Aim', demoMove() + ' to steer the arrow to the posts.');
+      D.step(T_('Aim'), demoMove(T_('Press {0} to steer the arrow to the posts.', drillKey('m')), T_('Push the stick to steer the arrow to the posts.')));
       if (Math.abs(err) >= 0.004) { D.go(Math.sign(err)*Math.max(0.2, Math.min(1, Math.abs(err)/0.05)), 0); return; }
       D.n.steer = steer + 1;
       if (steer) { D.slow = true; D.hold('a'); }
     } else if (g.stage === 'power') {
       D.slow = true;
-      D.step('Kick', 'Hold ' + demoName('Kick', 'a') + '. Let go in the gold.');
+      D.step(T_('Kick'), T_('Hold {0}. Let go in the gold.', demoName(K_('Kick'), 'a')));
       if (g.pt + dt < g.ctr*g.fill) D.hold('a'); else D.mark('release');
-    } else D.step('Kick', 'Watch it fly.');
+    } else D.step(T_('Kick'), T_('Watch it fly.'));
   },
   scrum(D) {
     const R = practice.drive, c = M.cut;
     if (R.won) { D.end(true); return; }
     if (!c || c.kind !== 'scrum' || c.result) return;
     if (c.shape != null) { const B = DRILL_DRIVE.shape.band; if (c.shape > B[1] - 0.07) D.go(0, 1); else if (c.shape < B[0] + 0.05) D.go(0, -1); }   // the thumb keeps the body in the green
-    if (c.t < SCRUM_SET - 0.3) { D.step('Get Low', 'Get low into the green. Wait for Set.'); return; }
-    if (c.t < SCRUM_SET + 0.12 && !c.hit[0]) { D.slow = true; D.mark('set'); D.step('On Set', 'Tap ' + demoName('Push', 'a') + ' on Set.'); if (c.t >= SCRUM_SET - 0.02) D.tap('a'); return; }
-    D.step('Drive', 'Stay in the green and keep tapping ' + demoName('Push', 'a') + '.');
+    if (c.t < SCRUM_SET - 0.3) { D.step(T_('Get Low'), T_('Get low into the green. Wait for Set.')); return; }
+    if (c.t < SCRUM_SET + 0.12 && !c.hit[0]) { D.slow = true; D.mark('set'); D.step(T_('On Set'), T_('Tap {0} on Set.', demoName(K_('Push'), 'a'))); if (c.t >= SCRUM_SET - 0.02) D.tap('a'); return; }
+    D.step(T_('Drive##push in a scrum'), T_('Stay in the green and keep tapping {0}.', demoName(K_('Push'), 'a')));
     if (c.t >= (D.n.next || 0)) { D.tap('a'); D.n.next = c.t + 1/7; }
   },
   defend(D) {                                              // round one, the chase
-    const me = ctrlOf(0), b = M.ball, c = b.state === 'held' ? b.carrier : null, tagging = practice.tagOnly, press = tagging ? 'Pull Tag' : 'Tackle', R = practice.defend.R;
+    const me = ctrlOf(0), b = M.ball, c = b.state === 'held' ? b.carrier : null, tagging = practice.tagOnly, press = tagging ? K_('Pull Tag') : K_('Tackle'), R = practice.defend.R;
     if (R.won) { D.end(true); return; }
     if (R.stage !== 'play') return;
-    if (!practice.switched) { D.slow = true; D.step('Switch', 'Tap ' + demoName('Switch', 'b') + ' to pick the defender in front.'); if (D.wall - D.began >= 1.5) D.tap('b'); return; }
+    if (!practice.switched) { D.slow = true; D.step(T_('Switch'), T_('Tap {0} to pick the defender in front.', demoName(K_('Switch'), 'b'))); if (D.wall - D.began >= 1.5) D.tap('b'); return; }
     if (demoMissed()) { D.end(false); return; }
     if (!me || !c || c.team !== 1) return;
     demoToward(D, me, c.x + c.vx*0.25, c.y + c.vy*0.25, 0.05);   // to where the runner is going
     if (dist(me, c) < 6) D.slow = true;
-    if ((tagging ? drillCanPull(me) : canDive(me)) && dist(me, c) < 1.5) { D.mark('tackle'); D.step(press, 'Tap ' + demoName(press, 'a') + (tagging ? ' to pull the tag.' : ' once you are close.')); D.tap('a'); }
+    if ((tagging ? drillCanPull(me) : canDive(me)) && dist(me, c) < 1.5) { D.mark('tackle'); D.step(T_(press), tagging ? T_('Tap {0} to pull the tag.', demoName(press, 'a')) : T_('Tap {0} once you are close.', demoName(press, 'a'))); D.tap('a'); }
     else {
-      D.step('Run', tagging && dist(me, c) < 6 ? 'Get close, then tap ' + demoName('Pull Tag', 'a') + '.' : demoMove() + ' to the runner. Hold ' + demoName('Sprint', 'c') + ' to catch them.');
+      D.step(T_('Run##verb'), tagging && dist(me, c) < 6 ? T_('Get close, then tap {0}.', demoName(K_('Pull Tag'), 'a')) : drillIsKeys() ? T_('Press {0} to the runner. Hold {1} to catch them.', drillKey('m'), demoName(K_('Sprint'), 'c')) : T_('Push the stick to the runner. Hold {0} to catch them.', demoName(K_('Sprint'), 'c')));
       D.hold('c');
     }
   },
   tag(D) {                                                 // one Keep and one Pull
     const T = practice.tag, K = DRILL_TAG, me = T.me, them = T.them;
-    if (T.kept && T.pulled) { D.step('Now Play It', 'Keep your tags and pull theirs.'); if (T.stage === 'show' && T.t >= 0.6) D.end(true); return; }
-    if (T.stage !== 'play') { D.slow = true; D.step(T.word, T.why || 'Well done.'); return; }
+    if (T.kept && T.pulled) { D.step(T_('Now Play It'), T_('Keep your tags and pull theirs.')); if (T.stage === 'show' && T.t >= 0.6) D.end(true); return; }
+    if (T.stage !== 'play') { D.slow = true; D.step(T_(T.word), T_(T.why || K_('Well done.'))); return; }
     if (tagMode(T) === 'keep') {
       const ahead = them.x > me.x;
       if (T.lunge && !D.n.side) D.n.side = me.y >= K.cam[1] ? -1 : 1;   // towards the middle, where there is room
       if (!ahead) D.n.side = 0;
-      if (T.lunge || (D.n.side && T.rest > 0)) { D.slow = true; D.go(0.45, D.n.side*0.9); D.step('Keep', demoMove() + ' to change direction as they go for you.'); }
-      else if (ahead) { D.go(1, 0); D.step('Keep', 'Run at them. Wait for them to go.'); }
-      else { D.go(1, 0); D.step('Keep', 'They went past. Run for the line.'); }
+      if (T.lunge || (D.n.side && T.rest > 0)) { D.slow = true; D.go(0.45, D.n.side*0.9); D.step(T_('Keep##keep your tags'), demoMove(T_('Press {0} to change direction as they go for you.', drillKey('m')), T_('Push the stick to change direction as they go for you.'))); }
+      else if (ahead) { D.go(1, 0); D.step(T_('Keep##keep your tags'), T_('Run at them. Wait for them to go.')); }
+      else { D.go(1, 0); D.step(T_('Keep##keep your tags'), T_('They went past. Run for the line.')); }
       return;
     }
     const side = me.y >= them.y ? 1 : -1, tx = them.x + them.vx*0.35, ty = them.y + them.vy*0.35 + side*1.15, dx = tx - me.x, dy = ty - me.y, m = hyp(dx, dy) || 1;   // to a spot at their hip
     if (m > 0.2) D.go(dx/m*Math.min(1, m/0.8), dy/m*Math.min(1, m/0.8));
-    D.step('Pull', 'Go for a hip, not the front.');
+    D.step(T_('Pull##pull the tag'), T_('Go for a hip, not the front.'));
     if (dist(me, them) < 5) D.slow = true;
-    if (tagCanPull(T)) { D.mark('pull'); D.step('Pull', 'Tap ' + demoName('Pull Tag', 'a') + ' to take the tag.'); D.tap('a'); }
+    if (tagCanPull(T)) { D.mark('pull'); D.step(T_('Pull##pull the tag'), T_('Tap {0} to take the tag.', demoName(K_('Pull Tag'), 'a'))); D.tap('a'); }
   },
   back(D) {                                                // one good rep, each part named
     const T = practice.back, K = DRILL_BACK, s = T.stage;
-    if (T.made) { D.step('Ball Back', 'Both hands, a safe landing, ball back to your team.'); if (s === 'show' && T.t >= 1) D.end(true); return; }
+    if (T.made) { D.step(T_('Ball Back'), T_('Both hands, a safe landing, ball back to your team.')); if (s === 'show' && T.t >= 1) D.end(true); return; }
     if (s === 'run') {
-      D.step('Both Hands', 'Tap ' + demoName('Both Hands', 'a') + ' on the gold.');
+      D.step(T_('Both Hands'), T_('Tap {0} on the gold.', demoName(K_('Both Hands'), 'a')));
       if (T.d < K.gold[1] + 1) D.slow = true;
       if (!T.tapped && T.d <= (K.gold[0] + K.gold[1])/2) { D.mark('hands'); D.tap('a'); }
     } else if (s === 'land') {
-      D.slow = true; D.step('Landing', drillSide('for the tick') + ': bottom, then shoulder.');
+      D.slow = true; D.step(T_('Landing'), drillSide(T_('Press A or D for the tick: bottom, then shoulder.'), T_('Push the stick for the tick: bottom, then shoulder.')));
       if (T.t >= K.grace + 0.2) D.go(T.safe, 0);
     } else if (s === 'place') {
-      D.slow = true; D.step('Ball Back', drillSide('towards your team') + '.');
+      D.slow = true; D.step(T_('Ball Back'), drillSide(T_('Press A or D towards your team.'), T_('Push the stick towards your team.')));
       if (T.t >= K.grace + 0.3) D.go(T.team, 0);
     }
   },
@@ -289,13 +289,13 @@ const DEMO_PILOT = {
     const G = practice.gap, me = ctrlOf(0), b = M.ball, def = gapMark(me);
     if (G.R.won) { D.end(true); return; }
     if (G.R.stage !== 'play') return;
-    if (b.state !== 'held') { D.slow = true; D.go(1, 0); D.step('Pass', 'The ball goes to the runner with the dashed ring.'); return; }
+    if (b.state !== 'held') { D.slow = true; D.go(1, 0); D.step(T_('Pass'), T_('The ball goes to the runner with the dashed ring.')); return; }
     if (b.carrier !== me) return;
     D.go(1, 0);
-    if (!def) { D.step('Score', demoMove() + ' to run for the try line.'); D.hold('c'); return; }   // the free man: straight home
-    if (dist(me, def) > 5) { D.step('Draw', demoMove() + ' to run at your defender and draw them in.'); return; }
+    if (!def) { D.step(T_('Score##verb, score a try'), demoMove(T_('Press {0} to run for the try line.', drillKey('m')), T_('Push the stick to run for the try line.'))); D.hold('c'); return; }   // the free man: straight home
+    if (dist(me, def) > 5) { D.step(T_('Draw##verb, draw a defender in'), demoMove(T_('Press {0} to run at your defender and draw them in.', drillKey('m')), T_('Push the stick to run at your defender and draw them in.'))); return; }
     D.slow = true; D.mark('pass');
-    D.step('Pass', 'Tap ' + demoName('Pass', 'a') + ' when the ring turns gold.');
+    D.step(T_('Pass'), T_('Tap {0} when the ring turns gold.', demoName(K_('Pass'), 'a')));
     D.tap('a');
   },
 };

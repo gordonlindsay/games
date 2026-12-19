@@ -13,9 +13,9 @@ const CLUB_LEVEL = { QUI:11 };   // Quins, the amateur club: Counties 5 Surrey b
 const CLUB_COUNTY = { FAR:'SUR', WIM:'SUR', GUI:'SUR', IRO:'SUR', COB:'SUR', WEY:'SUR', ORU:'SUR', HAS:'SUR', KIN:'SUR', GDN:'SUR', QUI:'SUR',
   EFF:'SUR', WAN:'SUR', EGH:'SUR', MER:'SUR', MIT:'SUR', FEL:'SUR', ALD:'HAM' };
 const COUNTY_CUPS = {
-  SUR:[{ name:'Surrey Cup', to:5 }, { name:'Surrey Trophy', to:8 }, { name:'Surrey Shield', to:10 }, { name:'Surrey Bowl', to:12 }],
-  HAM:[{ name:'Hampshire Cup', to:7 }, { name:'Hampshire Bowl', to:9 }, { name:'Hampshire Plate', to:12 }],
-  ANY:[{ name:'County Cup', to:5 }, { name:'County Trophy', to:8 }, { name:'County Shield', to:10 }, { name:'County Bowl', to:12 }],
+  SUR:[{ name:K_('Surrey Cup'), to:5 }, { name:K_('Surrey Trophy'), to:8 }, { name:K_('Surrey Shield'), to:10 }, { name:K_('Surrey Bowl'), to:12 }],
+  HAM:[{ name:K_('Hampshire Cup'), to:7 }, { name:K_('Hampshire Bowl'), to:9 }, { name:K_('Hampshire Plate'), to:12 }],
+  ANY:[{ name:K_('County Cup'), to:5 }, { name:K_('County Trophy'), to:8 }, { name:K_('County Shield'), to:10 }, { name:K_('County Bowl'), to:12 }],
 };
 /* LOCAL (src/data.js): every club of the new county lists has its county, and a county with sourced cups by level has its own table (src/clubs-local.js:
    only what the research sourced; Surrey's and Hampshire's here stay as they are). A county with none plays the plain table, never an invented name. */

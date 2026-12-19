@@ -1,5 +1,5 @@
-// The profile (README, Profile): the first launch's setup (Age Group, Gender, Club, Your Look, each with Skip and Back, none on the first,
-// Done at the end) only with no save at all; what each answer sets (the level, the category, My Team's club and country, Career's New
+// The profile (README, Profile): the first launch's setup (Age Group, Difficulty, Club, Your Look, each with Skip and Back, none on the first,
+// Done at the end) only with no save at all, and no gender asked in it: Your Look's Body row, Male | Female, sets the sex and the teams (3b); what each answer sets (the level, the category, My Team's club and country, Career's New
 // Player); nothing locked after; My Team's Change opening My Profile, the old picker one press on; the save's profile field (bad values,
 // old saves); your player in My Team's box, in New Career and on one man of your side (the fly-half) in Quick Match, Championship and a
 // cup, never in a career's, AI v AI, the demo, Two Player or a tool's match; the body rule; the Skill Games each age group sees, by every
@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resultsServe } from './results-serve.mjs';
 process.env.SEED ??= '71';
-const { T, reseed, bot, rndCalls } = await import('./harness.mjs');
+const { T, reseed, bot, rndCalls, MORE_ON } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const F = T.profile, D = T.debug, X = T.teams, H = T.home, C = T.career, K = T.cups, P = T.picker, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
@@ -70,7 +70,7 @@ const club = id => X.ALL_TEAMS.find(t => t.id === id);
   fresh();
   ok(json(F.clean({ age:'junior', gender:'female', look:{ g:0, skin:3, hair:4, style:9, b:1 } })) === json({ age:'junior', gender:'female', look:{ g:1, skin:3, hair:4, style:9, b:1 } }), 'a good profile reads back as it was, the body the gender\'s (Female: 1)');
   ok(json(F.clean({ age:'teen', gender:'boy', look:'x' })) === json(NONE) && json(F.clean(null)) === json(NONE) && json(F.clean([1, 2])) === json(NONE) && json(F.clean('mini')) === json(NONE) && json(F.clean({ look:[1] })) === json(NONE), 'unknown answers, a broken look, null, an array and a string read as no profile');
-  ok(json(F.clean({ age:'mini', gender:'na', look:{ g:1, skin:99, hair:-3, style:40, b:7 } }).look) === json({ g:1, skin:5, hair:0, style:11, b:1.12 }), 'a look out of range is clamped (skin, hair, style) and its build the nearest of the three; Not Say keeps its own body');
+  ok(json(F.clean({ age:'mini', gender:'na', look:{ g:1, skin:99, hair:-3, style:40, b:7 } }).look) === json({ g:1, skin:5, hair:0, style:20, b:1.12 }), 'a look out of range is clamped (skin, hair, style: the twenty-one since 2026-12-19) and its build the nearest of the three; Not Say keeps its own body');
   ok(F.clean({ gender:'male', look:{ g:1 } }).look.g === 0 && F.clean({ gender:null, look:{ g:1 } }).look.g === 1 && F.clean({ look:{ g:7 } }).look.g === 0, 'the body: Male\'s 0 whatever was saved, its own with no gender, 0 for a bad one');
   ok(json(F.clean({ age:'adult', gender:'male', name:'Sam', email:'x@y', look:{ skin:1, hair:1, style:1, b:1, g:0, name:'Sam' } })) === json({ age:'adult', gender:'male', look:{ g:0, skin:1, hair:1, style:1, b:1 } }), 'nothing else is kept: no name, no email, nothing but the three fields');
   X.save(); ok(!('profile' in saved()), 'a game with no profile saves none, so its save is as before');
@@ -108,7 +108,7 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   fresh(); F.open();
   ok($('su-quick').hidden, 'Quick Match appears after the age question');
   if (age) F.answer(age); else F.skip();
-  ok(!$('su-quick').hidden, 'Quick Match is available before gender or club selection');
+  ok(!$('su-quick').hidden, 'Quick Match is available before a club or a player is picked');
   const played = st.played;
   $('su-quick').click(); $('su-quick').click();
   ok(!F.run() && !$('hud').hidden && !T.M.demo && !T.M.two && !T.M.champ && !T.M.cup
@@ -121,34 +121,45 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   D.exitMatch(); X.load();
   ok(shown() === 's-home' && !F.first() && !F.run() && F.get().age === age, 'leaving and restoring the save returns the player to Home');
 }
+// Play a Quick Match stands on Difficulty, so it plays the level marked there; come back to from further on, the club and the player made are kept
+{
+  fresh(); F.open(); F.answer('adult'); F.answer('easy'); $('t-sback').click(); $('su-quick').click();
+  ok(T.M.nat.length === 2 && st.diff === 0 && !st.kids && saved().profile.age === 'adult', `Easy picked, then Back and Play a Quick Match: Easy played (${st.diff})`); D.exitMatch();
+  fresh(); F.open(); F.answer('adult'); F.answer('normal'); F.clubPick(club('BTH'), null); T.sidesOf.careerLookSet('g', 1);
+  $('ck-pback').click(); $('t-sback').click(); $('su-quick').click();
+  ok(T.M.nat[0].id === 'BTH' && T.M.nat.every(n => n.cat === 'women') && st.myClub === 'BTH' && F.get().gender === 'female' && F.get().look.g === 1 && saved().profile.look.g === 1,
+    `back to Difficulty from a player begun: Play a Quick Match keeps Bath and her, and plays Women (${json(T.M.nat.map(n => [n.id, n.cat]))})`); D.exitMatch();
+}
 
-// 3. The steps: Age Group, Gender, Club (the team screen in its one-side mode), Your Look; each with Skip and Back, Not Now on the first.
+// 3. The steps: Age Group, Difficulty, Club (the team screen in its one-side mode), Your Look; each with Skip and Back, none on the first.
+//    No gender is asked (the owner, 2026-12-17).
 {
   fresh(); F.open();
-  ok(shown() === 's-setup' && F.run().step === 0 && $('su-title').textContent === 'Age Group' && /aria-label="1 of 5"/.test($('su-step').innerHTML) && ($('su-step').innerHTML.match(/<i /g) || []).length === 5 && $('su-back').disabled === true, 'it opens on Age Group, its place a bar a step (1 of 5, read out: 1.10 adds Difficulty), with no Back: nothing is before it (its slot kept empty, no Not Now beside Skip)');
+  ok(shown() === 's-setup' && F.run().step === 0 && $('su-title').textContent === 'Age Group' && /aria-label="1 of 4"/.test($('su-step').innerHTML) && ($('su-step').innerHTML.match(/<i /g) || []).length === 4 && $('su-back').disabled === true, 'it opens on Age Group, its place a bar a step (1 of 4, read out), with no Back: nothing is before it (its slot kept empty, no Not Now beside Skip)');
   $('su-back').click(); F.back(); ok(F.run() && F.run().step === 0 && shown() === 's-setup', 'and Back there does nothing: the setup stays on Age Group');
   ok(/data-v="mini"[\s\S]*Mini[\s\S]*Up to 11[\s\S]*data-v="junior"[\s\S]*Junior[\s\S]*12 to 17[\s\S]*data-v="adult"[\s\S]*Adult[\s\S]*18 and Over/.test($('su-opts').innerHTML), 'Mini (Up to 11) | Junior (12 to 17) | Adult (18 and Over), in that order');
   ok(F.AGES[0].line === 'Up to ' + T.sidesOf.MIXED_THROUGH && F.AGES[1].line.startsWith(T.sidesOf.MIXED_THROUGH + 1 + ' '), 'the Mini band ends where the mixed game does (MIXED_THROUGH), and Junior starts after it');
   ok((($('su-opts').innerHTML.match(/<svg /g)) || []).length === 3 && (($('su-opts').innerHTML.match(/style="--k:#[0-9a-f]{6}"/g)) || []).length === 3 && new Set(F.AGES.map(a => a.k)).size === 3, 'each card a picture on its own colour');
-  $('su-skip').click(); ok(F.run().step === 1 && F.run().age === null && $('su-title').textContent === 'Gender' && $('su-back').disabled === false, 'Skip: on to Gender, no age group, Back there');
-  ok(/data-v="male"[\s\S]*Male[\s\S]*data-v="female"[\s\S]*Female[\s\S]*data-v="na"[\s\S]*Not Say/.test($('su-opts').innerHTML) && !/su-line/.test($('su-opts').innerHTML), 'Gender: Male | Female | Not Say');
+  $('su-skip').click(); ok(F.run().step === 1 && F.run().age === null && $('su-title').textContent === 'Difficulty' && /aria-label="2 of 4"/.test($('su-step').innerHTML) && $('su-back').disabled === false, 'Skip: straight on to Difficulty, 2 of 4, no age group, Back there');
+  ok(json(F.STEPS.map(x => x.id)) === json(['age', 'level', 'club', 'look']) && !F.STEPS.some(x => /gender/i.test(x.id + x.title)) && !/data-v="(?:male|female|na)"/.test($('su-opts').innerHTML), 'four steps, none of them a gender');
   $('su-back').click(); ok(F.run().step === 0 && $('su-title').textContent === 'Age Group', 'Back: Age Group again');
   F.answer('junior'); ok(F.run().step === 1 && F.run().age === 'junior' && st.diff === 1 && !st.kids, 'an age group picked moves on, and sets nothing yet');
   $('su-back').click(); ok(/data-v="junior" aria-pressed="true"/.test($('su-opts').innerHTML), 'and is shown picked coming back');
-  F.answer('adult'); F.answer('female');
-  ok(shown() === 's-setup' && F.run().step === 2 && $('su-title').textContent === 'Difficulty' && /aria-label="3 of 5"/.test($('su-step').innerHTML), 'then Difficulty, 3 of 5 (1.10: tools/links.mjs has the rest)');
+  F.answer('adult');
+  ok(shown() === 's-setup' && F.run().step === 1 && $('su-title').textContent === 'Difficulty' && /aria-label="2 of 4"/.test($('su-step').innerHTML), 'then Difficulty, 2 of 4 (1.10: tools/links.mjs has the rest)');
   F.answer('normal');
-  ok(shown() === 's-teams' && D.pickMode() === 'setup' && F.run().step === 3 && /aria-label="4 of 5"/.test($('t-eyebrow').innerHTML) && $('t-title').textContent === 'Pick Your Club', 'Club: the team screen, 4 of 5, Pick Your Club');
+  ok(shown() === 's-teams' && D.pickMode() === 'setup' && F.run().step === 2 && /aria-label="3 of 4"/.test($('t-eyebrow').innerHTML) && $('t-title').textContent === 'Pick Your Club', 'Club: the team screen, 3 of 4, Pick Your Club');
   ok($('t-cat').hidden && !$('t-sback').hidden && !$('t-skip').hidden && $('t-back').hidden && P.one() && P.filterState().open && P.filterState().top && P.filterState().embed, 'its Back and Skip along the top in place of Men | Women | Minis, one side, its Filter at the top held in the step (1.10: no club offered; Pick Farnham before)');
   const lad = P.view(0).ladder;
   ok(lad.some(g => g.key === 'sur') && lad.some(g => g.key === 'fra') && lad.some(g => g.key === 'mine.made') && !lad.some(g => g.teams.some(t => !t.act && (X.isNation(t) || t.legend))), 'the whole ladder of clubs, My Clubs (Made Teams, My League) and no nation or Legend: the country comes with the club');
-  ok(F.setupCat() === 'women' && !X.isNation(P.view(0).team), `the team screen on the category the answers give (Women), clubs only (${X.listName(P.view(0).team)})`);
-  $('t-sback').click(); ok(shown() === 's-setup' && F.run().step === 2 && $('su-title').textContent === 'Difficulty' && !P.filterState().open, 'Back: Difficulty, the Filter put away');
-  $('su-back').click(); ok(F.run().step === 1 && /data-v="female" aria-pressed="true"/.test($('su-opts').innerHTML), 'Back again: Gender, Female kept');
-  F.answer('female'); $('su-skip').click(); $('t-skip').click();
-  ok(shown() === 's-career-look' && F.run().step === 4 && F.run().club === null && F.lookFor() === 'setup' && !$('ck-pback').hidden && !$('ck-skip').hidden && !$('ck-done').hidden && $('ck-back').hidden, 'Skip: Your Look, with Back and Skip along the top and Done, no club');
-  ok(json(F.lookDraft()) === json({ g:1, skin:2, hair:1, style:11, b:1 }) && $('ck-body-f').hidden, 'it starts on the default look on her body (a Long Bob, which reads from the front), no Body row: the gender says it');
-  $('ck-pback').click(); ok(shown() === 's-teams' && D.pickMode() === 'setup', 'Back: the Club again');
+  ok(F.setupCat() === 'men' && !X.isNation(P.view(0).team), `the team screen on the game's own side with no player made yet (Men), clubs only (${X.listName(P.view(0).team)})`);
+  $('t-sback').click(); ok(shown() === 's-setup' && F.run().step === 1 && $('su-title').textContent === 'Difficulty' && !P.filterState().open, 'Back: Difficulty, the Filter put away');
+  $('su-back').click(); ok(F.run().step === 0 && /data-v="adult" aria-pressed="true"/.test($('su-opts').innerHTML), 'Back again: Age Group, Adult kept');
+  F.answer('adult'); $('su-skip').click(); $('t-skip').click();
+  ok(shown() === 's-career-look' && F.run().step === 3 && F.run().club === null && F.lookFor() === 'setup' && !$('ck-pback').hidden && !$('ck-skip').hidden && !$('ck-done').hidden && $('ck-back').hidden, 'Skip: Your Look, with Back and Skip along the top and Done, no club');
+  ok(json(F.lookDraft()) === json({ g:0, skin:2, hair:1, style:0, b:1 }) && !$('ck-body-f').hidden, 'it starts on the default look, with a Body row: Male | Female');
+  T.sidesOf.careerLookSet('g', 1); ok(json(F.lookDraft()) === json({ g:1, skin:2, hair:1, style:11, b:1 }), 'Female: her body, and a Long Bob, which reads from the front, while no hair style is picked');
+  $('ck-pback').click(); ok(shown() === 's-teams' && D.pickMode() === 'setup' && F.setupCat() === 'women', 'Back: the Club again, on her side now (Women)');
   P.group(0, P.view(0).ladder.findIndex(g => g.key === 'eng') - P.view(0).gi); const bath = P.view(0).team; P.go();
   ok(X.listName(bath) === 'Bath' && F.run().club === bath && F.run().nat === 'ENG' && shown() === 's-career-look', 'Pick Bath: the club and its country, England, then Your Look');
   T.sidesOf.careerLookSet('skin', 4); T.sidesOf.careerLookSet('style', 10);
@@ -157,25 +168,74 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   $('ck-done').click();
   ok(shown() === 's-home' && F.run() === null && st.cat === 'women' && st.diff === 1 && !st.kids && st.myClub === 'BTH' && st.myNat === 'ENG' && json(F.get()) === json({ age:'adult', gender:'female', look:{ g:1, skin:4, hair:1, style:10, b:1 } }) && json(saved().profile) === json(F.get()), 'Done: Adult (Normal), Female (Women), Bath and England, the look, saved; the home');
   // Skip on Your Look: everything else set, no look; but only until a pick is made, after which Skip goes and a look begun is kept
-  fresh(); F.open(); F.answer('junior'); F.answer('male'); $('su-skip').click(); $('t-skip').click();
+  fresh(); F.open(); F.answer('junior'); $('su-skip').click(); $('t-skip').click();
   ok(!$('ck-skip').hidden && !$('ck-done').hidden, 'Your Look, nothing picked yet: Skip and Done');
   $('ck-skip').click();
-  ok(shown() === 's-home' && json(F.get()) === json({ age:'junior', gender:'male', look:null }) && st.diff === 0 && !st.kids && st.cat === 'men' && st.myClub === null, 'Skip on Your Look: Junior and Male set, no look, My Team as it was');
-  fresh(); F.open(); F.answer('mini'); F.answer('female'); $('su-skip').click(); $('t-skip').click(); T.sidesOf.careerLookSet('hair', 4);
+  ok(shown() === 's-home' && json(F.get()) === json({ age:'junior', gender:null, look:null }) && st.diff === 0 && !st.kids && st.cat === 'men' && st.myClub === null, 'Skip on Your Look: Junior set, no gender and no look, Men, My Team as it was');
+  fresh(); F.open(); F.answer('mini'); $('su-skip').click(); $('t-skip').click(); T.sidesOf.careerLookSet('hair', 4);
   ok($('ck-skip').hidden && !$('ck-done').hidden && !$('ck-pback').hidden, 'a pick made on Your Look: Skip goes, Back and Done stay');
   $('ck-pback').click(); $('t-skip').click(); ok($('ck-skip').hidden, 'and stays gone coming back to it');
   F.skip(); ok(shown() === 's-home' && F.get().look && F.get().look.hair === 4, 'a look begun is kept even by a skip that comes another way (the look a child built is never thrown away)');
-  fresh(); for (const k in memory) delete memory[k]; F.open(); for (let i = 0; i < 3; i++) $('su-skip').click(); $('t-skip').click(); $('ck-skip').click();
+  fresh(); for (const k in memory) delete memory[k]; F.open(); for (let i = 0; i < 2; i++) $('su-skip').click(); $('t-skip').click(); $('ck-skip').click();
   ok(shown() === 's-home' && F.run() === null && json(F.get()) === json(NONE) && st.diff === 1 && st.cat === 'men' && !st.kids && st.myClub === null && st.myNat === null && !!memory['tryline.v1'] && !('profile' in saved()), 'Skip on every step keeps the game\'s own defaults (Normal, Men, no club since 1.10, England) and saves, so the setup does not come back');
-  // Not Say: the Body row on Your Look, the body its own
-  fresh(); F.open(); F.answer('adult'); F.answer('na'); $('su-skip').click(); $('t-skip').click();
-  ok(!$('ck-body-f').hidden && F.lookDraft().g === 0, 'Not Say: a Body row on Your Look, Male to start');
-  T.sidesOf.careerLookSet('g', 1); $('ck-done').click(); ok(F.get().look.g === 1 && F.get().gender === 'na' && st.cat === 'men', 'Female picked there: its body kept with Not Say, which plays Men as an adult');
   // a made team as the club: My Team's country left as it was
   fresh(); st.myNat = 'WAL'; X.restore({ custom:[{ key:'my0', name:'My Town', id:'MYT', kit:'#123456', trim:'#abcdef', pace:3, power:3, handling:3, kicking:3, stamina:3 }] });
-  F.open(); F.answer('adult'); F.answer('male'); $('su-skip').click(); P.group(0, P.view(0).ladder.findIndex(g => g.key === 'mine.made') - P.view(0).gi); P.go(); $('ck-skip').click();
+  F.open(); F.answer('adult'); $('su-skip').click(); P.group(0, P.view(0).ladder.findIndex(g => g.key === 'mine.made') - P.view(0).gi); P.go(); $('ck-skip').click();
   ok(st.myClub === 'my0' && st.myNat === 'WAL', 'a team you made as the club: My Team\'s country as it was');
   X.restore({ custom:[] });
+}
+
+// 3b. The player made sets the sex, and the sex the teams (the owner, 2026-12-17: "depending on how the player sets their character, that then
+//     sets the sex of the opposition teams"): in the setup and on My Profile, both sides in Quick Match, a championship, a cup and a career. With no
+//     player made the game plays Men and the switch is there. Saves from when a gender was asked, Not Say among them, play as they did.
+{
+  const look = T.sidesOf.careerLookSet, cats = () => [...new Set(T.M.nat.map(X.catOf))].join(), made = (age, g) => { fresh(); F.open(); if (age) F.answer(age); else $('su-skip').click(); $('su-skip').click(); $('t-skip').click(); if (g != null) look('g', g); $('ck-done').click(); };
+  const quick = () => { D.openTeams('quick'); P.set(0); P.set(1); const sw = !$('t-cat').hidden; P.kickOff(); const c = cats(); D.exitMatch(); return [c, sw]; };
+  // every match a player can start, both sides of it
+  const all = () => {
+    const out = { quick:quick() };
+    D.openTeams('champ', 'int'); P.go(); const c = X.champ(); out.champ = c ? [...new Set(c.teams.map(X.catOf))].join() : 'none'; X.setChamp(null);
+    K.set(null); H.setTier(2); H.open('champ'); H.champPick('world'); if (!$('t-go').textContent) P.step(0, 1); $('t-go').click(); const k = K.get(); out.cup = k ? [...new Set(k.teams.map(X.catOf))].join() : 'none'; K.set(null); D.goHome();
+    C.newOpen(); const d = C.draft(); C.start({ name:'', pos:'B', num:7, club:X.CLUBS[0], cat:d.cat, look:d.look }); C.play(); out.career = [d.cat, d.look.g, cats()].join(); D.exitMatch(); C.set(null); D.goHome();
+    return json(out);
+  };
+  const want = (cat, g, sw) => json({ quick:[cat, sw], champ:cat, cup:cat, career:[cat, g, cat].join() });
+  made('adult', 1); ok(F.get().gender === 'female' && F.get().look.g === 1 && st.cat === 'women', 'a female player made in the setup: Female, Women');
+  { const got = all(); ok(got === want('women', 1, false), `and both sides are women's in Quick Match, a championship, the World Cup and a career (${got})`); }
+  made('adult', 0); ok(F.get().gender === 'male' && F.get().look.g === 0 && st.cat === 'men', 'a male player: Male, Men');
+  { const got = all(); ok(got === want('men', 0, false), `and both sides men's (${got})`); }
+  made('junior', null); ok(F.get().gender === 'male' && st.cat === 'men', 'Done with the player as he stands, nothing touched: the one on the screen, Male');
+  made(null, 1); ok(F.get().age === null && F.get().gender === 'female' && st.cat === 'women', 'the age group skipped: the player still sets the side, Women');
+  made('mini', 1); ok(st.cat === 'minis' && st.kids && F.get().gender === 'female' && F.get().look.g === 1 && quick()[0] === 'minis', 'a Mini: her own player, and the teams mixed, on the Kids level');
+  F.age('junior'); D.CONFIRM.at = 0; $('mn-go').click(); ok(st.cat === 'women', 'and leaving Minis she plays Women, with nothing asked again');
+  // no player made: Men, and the switch still changes sides
+  fresh(); F.open(); F.answer('adult'); $('su-skip').click(); $('t-skip').click(); $('ck-skip').click();
+  ok(F.get().gender === null && F.decides() === null && json(quick()) === json(['men', true]), 'no player made: Men against men, with Men | Women | Minis on the team screen');
+  st.pick = [null, null]; D.openTeams('quick'); X.catPick('women'); ok(json(quick()) === json(['women', true]) && F.get().gender === null, 'and Women picked on it is played, the profile untouched');
+  C.newOpen(); ok(C.draft().cat === 'women', 'and New Career follows it: Women'); D.goHome();
+  // My Profile: the first player starts on the side being played, and a pick that is not the body moves nobody
+  $('b-my').click(); $('pf-look').click(); ok(F.lookDraft().g === 1 && !$('ck-body-f').hidden, 'Make Your Look while playing Women: it starts on Female');
+  look('skin', 4); ok(F.get().gender === 'female' && st.cat === 'women' && saved().profile.gender === 'female', 'a first pick makes her: Female, still Women, saved');
+  look('g', 0); ok(F.get().gender === 'male' && F.get().look.g === 0 && st.cat === 'men' && saved().settings.cat === 'men', 'Male on the Body row: Men at once, saved');
+  T.kids.segSet(3); look('g', 1); ok(st.cat === 'women' && st.diff === 2, 'Female: Women, the level left alone');
+  look('style', 3); look('g', 0); ok(F.lookDraft().style === 3, 'a hair style picked stays through a change of body'); $('ck-back').click(); $('pf-back').click();
+  fresh(); F.set({ age:'adult', gender:'male', look:{ ...LOOK, g:0, style:0 } }); $('b-my').click(); $('pf-look').click(); look('g', 1);
+  ok(F.get().look.style === 0 && F.get().gender === 'female', 'a player already made keeps the hair when the body changes'); D.goHome();
+  // saves from when a gender was asked
+  const load = pr => { fresh(); memory['tryline.v1'] = json({ settings:{ played:9, cat:pr.cat || 'men', diff:1 }, profile:pr.p }); X.load(); D.goHome(); };
+  load({ p:{ age:'adult', gender:'female', look:null }, cat:'women' }); ok(F.get().gender === 'female' && F.decides() === 'women' && quick()[0] === 'women', 'an old save, Female with no look: still Female, still Women');
+  $('b-my').click(); $('pf-look').click(); ok(F.lookDraft().g === 1 && F.lookDraft().style === 11, 'and the player made from it starts as hers'); D.goHome();
+  load({ p:{ age:'junior', gender:'male', look:{ ...LOOK, g:0 } } }); ok(json(F.get()) === json({ age:'junior', gender:'male', look:{ ...LOOK, g:0 } }) && quick()[0] === 'men', 'an old save, Male with a look: as it was');
+  load({ p:{ age:'adult', gender:'na', look:{ ...LOOK, g:1 } } }); ok(F.get().gender === 'na' && F.get().look.g === 1 && F.decides() === 'men' && quick()[0] === 'men', 'an old save, Not Say with a female body: kept as it was, playing Men');
+  $('b-my').click(); $('pf-look').click(); look('hair', 2); ok(F.get().gender === 'na' && F.get().look.g === 1 && st.cat === 'men', 'a new hair colour leaves Not Say and the side alone');
+  look('g', 1); ok(F.get().gender === 'female' && st.cat === 'women' && saved().profile.gender === 'female', 'Female pressed on the Body row, though it was her body already: Female now, and Women'); D.goHome();
+  load({ p:{ age:'mini', gender:'na', look:null }, cat:'minis' }); ok(F.get().gender === 'na' && quick()[0] === 'minis', 'an old save, a Mini with Not Say: Minis');
+  load({ p:{ age:'adult', gender:null, look:{ ...LOOK, g:0 } }, cat:'women' }); $('b-my').click(); $('pf-look').click(); look('hair', 3);
+  ok(F.get().gender === null && st.cat === 'women', 'an old save with a look, no gender and Women picked: a new hair colour does not move it off Women'); D.goHome();
+  // no way left to be asked: no Gender row or card anywhere
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), src = fs.readFileSync(new URL('../src/profile.js', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  ok(!/>Gender</.test(html) && !/Not Say/.test(html + src) && !/set-gender|pf-gender/.test(html + src), 'no Gender row on My Profile or in Settings, and Not Say offered nowhere');
+  fresh();
 }
 
 // 4. What each answer sets: the level and the category for every age group and gender; a club's country from the ladder.
@@ -184,7 +244,9 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   const lv = { mini:[0, true], junior:[0, false], adult:[1, false], null:[1, false] };
   const bad = [];
   for (const age of ['mini', 'junior', 'adult', null]) for (const g of ['male', 'female', 'na', null]) {
-    fresh(); F.open(); if (age) F.answer(age); else $('su-skip').click(); if (g) F.answer(g); else $('su-skip').click(); $('su-skip').click(); $('t-skip').click(); $('ck-skip').click();
+    fresh();
+    if (g === 'na') F.apply(age, 'na');                    // an old save's, no longer offered: what it set
+    else { F.open(); if (age) F.answer(age); else $('su-skip').click(); $('su-skip').click(); $('t-skip').click(); if (g) { T.sidesOf.careerLookSet('g', g === 'female' ? 1 : 0); $('ck-done').click(); } else $('ck-skip').click(); }
     const cat = st.cat, got = [st.diff, st.kids];
     if (cat !== want[age][g] || json(got) !== json(lv[age])) bad.push(`${age}/${g}: ${cat} ${json(got)}`);
   }
@@ -203,7 +265,7 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
 
 // 5. Nothing locks: the category, the level and My Team change as ever afterwards, and never rewrite the age group or the gender.
 {
-  fresh(); F.open(); F.answer('mini'); F.answer('female'); $('su-skip').click(); $('t-skip').click(); $('ck-skip').click();
+  fresh(); F.open(); F.answer('mini'); $('su-skip').click(); $('t-skip').click(); T.sidesOf.careerLookSet('g', 1); $('ck-done').click();
   ok(st.kids && st.diff === 0 && st.cat === 'minis', 'Mini, Female: the Kids level and Minis');
   ok(T.drills.barred('tackle') && T.drills.barred('scrum') && T.drills.barred('back') && !T.drills.barred('tag'), 'so Mini hides Contact Games (Tackling, Driving, Ball Back), as the App Store note and README now say');
   X.catPick('women'); ok(st.cat === 'women' && F.get().age === 'mini' && F.get().gender === 'female', 'Women picked on the team screen afterwards: the category moves, the profile does not');
@@ -299,7 +361,7 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   ok(/Mini hides Contact Games at any level, and Driving waits for Adult\./.test(readGameSource()), 'For Grown-Ups says it: Mini hides Contact Games at any level, and Driving waits for Adult');
 }
 
-// 6. My Profile: Change in My Team's box opens it for every player; the age group and gender changed there (no grown-up check: a Mini
+// 6. My Profile: Change in My Team's box opens it for every player; the age group changed there, the gender by Change Look (no grown-up check: a Mini
 //    leaving Mini is asked Leave Minis? first, the owner, 2026-11-14); My Team's Change one press on, coming back here.
 {
   fresh(); X.restore({ settings:{ myClub:'BTH', myNat:'WAL' } });
@@ -323,12 +385,12 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   ok($('m-gate').hidden && !T.kids.minis.open() && !st.kids && st.diff === 0 && F.get().age === 'junior' && st.cat === 'women', 'Change: Junior, Easy with the Kids level off, Women');
   { const sg = () => json([!$('pr-contact').hidden, ['tackle', 'scrum', 'back'].filter(id => !$('pr-' + id).hidden)]);   // Skill Games as the home now draws it
     ok(sg() === json([true, ['tackle', 'back']]) && T.drills.barred('scrum') && !T.drills.barred('tackle'), `and Skill Games is a Junior's at once, before anything else is opened: Tackling and Ball Back, no Driving (${sg()})`); }
-  $('pf-look').click(); ok(shown() === 's-career-look' && F.lookFor() === 'profile' && $('ck-back').textContent === 'Back to Profile' && $('ck-pback').hidden && $('ck-done').hidden && $('ck-body-f').hidden, 'Make Your Look: Your Look, with Back to Profile');
+  $('pf-look').click(); ok(shown() === 's-career-look' && F.lookFor() === 'profile' && $('ck-back').textContent === 'Back to Profile' && $('ck-pback').hidden && $('ck-done').hidden && !$('ck-body-f').hidden, 'Make Your Look: Your Look, its Body row with it, and Back to Profile');
   T.sidesOf.careerLookSet('hair', 5); ok(F.get().look && F.get().look.hair === 5 && F.get().look.g === 1 && saved().profile.look.hair === 5, 'a pick there is kept at once, on her body');
   $('ck-back').click(); ok(shown() === 's-profile' && $('pf-look').textContent === 'Change Look', 'Back to Profile; Change Look now');
   F.gender('male'); ok(F.get().look.g === 0 && st.cat === 'men', 'Male: the look\'s body follows, and Men');
-  F.gender('na'); $('pf-look').click(); ok(!$('ck-body-f').hidden && F.lookDraft().g === 0, 'Not Say: the Body row, the body as it was');
-  T.sidesOf.careerLookSet('g', 1); ok(F.get().look.g === 1, 'and its own body picked there');
+  $('pf-look').click(); ok(F.lookDraft().g === 0, 'Change Look: the body as it was');
+  T.sidesOf.careerLookSet('g', 1); ok(F.get().look.g === 1 && F.get().gender === 'female' && st.cat === 'women', 'Female picked there: her body, Female, and Women');
   $('ck-back').click(); $('pf-back').click(); ok(shown() === 's-home', 'Back to Team');
   // a player who has picked a side, filling in one question with the other blank: the side is kept (the review's cases, 2026-11-11)
   const once = (set, tap) => { fresh(); Object.assign(st, set); X.save(); $('b-my').click(); tap(); return { cat:st.cat, diff:st.diff, kids:st.kids, gate:!$('m-gate').hidden, barred:T.drills.barred('tackle') }; };
@@ -349,17 +411,17 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   $('pf-back').click();
 }
 
-// 6b. Settings' Age Group | Gender, under Difficulty (the owner, 2026-11-11: "once gender / age section chosen, have them in settings to
-//     change"): the profile's answers, none pressed with none; a tap does what My Profile's does (profileAge, profileGender: the same
-//     functions, wired to both rows by profileSeg): the level and the category, no grown-up check (a Mini leaving Mini is asked Leave
+// 6b. Settings' Age Group, under Difficulty (its Gender, beside it until 2026-12-17, gone: Your Look sets it) (the owner, 2026-11-11: "once gender / age section chosen, have them in settings to
+//     change"): the profile's answers, none pressed with none; a tap does what My Profile's does (profileAge: the same
+//     function, wired to both rows by profileSeg): the level and the category, no grown-up check (a Mini leaving Mini is asked Leave
 //     Minis?, and Keep Minis changes nothing), the Difficulty row moved at once, Difficulty moved later never rewriting the profile. Pressed in the browser part.
 {
   fresh(); H.open('settings');
-  ok(H.step() === 'settings' && /^<button data-v="mini">Mini<\/button><button data-v="junior">Junior<\/button><button data-v="adult">Adult<\/button>$/.test($('set-age').innerHTML) && /^<button data-v="male">Male<\/button><button data-v="female">Female<\/button><button data-v="na">Not Say<\/button>$/.test($('set-gender').innerHTML), 'Settings: Age Group (Mini | Junior | Adult) and Gender (Male | Female | Not Say), the names alone, as its other rows');
+  ok(H.step() === 'settings' && /^<button data-v="mini">Mini<\/button><button data-v="junior">Junior<\/button><button data-v="adult">Adult<\/button>$/.test($('set-age').innerHTML), 'Settings: Age Group (Mini | Junior | Adult), the names alone, as its other rows');
   const src = fs.readFileSync(new URL('../src/profile.js', import.meta.url), 'utf8'), menus = fs.readFileSync(new URL('../src/ui-menus.js', import.meta.url), 'utf8');
-  ok(/function profileSettings\(\) \{\s*profileSeg\('set-age', PROFILE_AGES, profile\.age, false\);\s*profileSeg\('set-gender', PROFILE_GENDERS, profile\.gender, false\);\s*\}/.test(src) && /profileSeg\('pf-age', PROFILE_AGES, profile\.age, true\);\s*profileSeg\('pf-gender', PROFILE_GENDERS, profile\.gender, false\);/.test(src)
-    && /b\.addEventListener\('click', \(\) => \(list === PROFILE_AGES \? profileAge\(b\.dataset\.v\) : profileGender\(b\.dataset\.v\)\)\)/.test(src) && /if \(typeof profileSettings === 'function'\) profileSettings\(\);/.test(menus),
-    'one builder for both screens\' rows (profileSeg): a press is profileAge or profileGender on My Profile and in Settings alike, and the home draws Settings\' each time it renders');
+  ok(/function profileSettings\(\) \{ profileSeg\('set-age', false\); \}/.test(src) && /profileSeg\('pf-age', true\);/.test(src)
+    && /b\.addEventListener\('click', \(\) => profileAge\(b\.dataset\.v\)\)/.test(src) && /if \(typeof profileSettings === 'function'\) profileSettings\(\);/.test(menus),
+    'one builder for both screens\' rows (profileSeg): a press is profileAge on My Profile and in Settings alike, and the home draws Settings\' each time it renders');
   // each tap, from a new game (Normal, Men): the age group's level, the category by the gender
   const want = { mini:[0, true], junior:[0, false], adult:[1, false] }, bad = [];
   for (const g of ['male', 'female', 'na']) for (const a of ['mini', 'junior', 'adult']) {
@@ -367,23 +429,23 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
     const cat = a === 'mini' ? 'minis' : g === 'female' ? 'women' : 'men';
     if (st.cat !== cat || st.diff !== want[a][0] || st.kids !== want[a][1] || F.get().age !== a || F.get().gender !== g || H.step() !== 'settings' || shown() !== 's-home' || saved().profile.age !== a) bad.push(`${g}/${a}: ${st.cat} ${st.diff} ${st.kids}`);
   }
-  ok(!bad.length, `Gender then Age Group in Settings: Mini the Kids level and Minis, Junior Easy, Adult Normal; Men for Male and Not Say, Women for Female; saved, Settings still open (${bad.join('; ') || '9 pairs'})`);
+  ok(!bad.length, `A gender set, then Age Group in Settings: Mini the Kids level and Minis, Junior Easy, Adult Normal; Men for Male and Not Say, Women for Female; saved, Settings still open (${bad.join('; ') || '9 pairs'})`);
   fresh(); H.open('settings'); F.age('adult'); F.gender('female'); T.kids.segSet(3); F.gender('male');
-  ok(st.diff === 2 && st.cat === 'men' && F.get().gender === 'male', 'a gender tapped moves the category only, never the level (Hard kept)');
+  ok(st.diff === 2 && st.cat === 'men' && F.get().gender === 'male', 'a gender set moves the category only, never the level (Hard kept)');
   T.kids.segSet(0); H.render(); ok(F.get().age === 'adult' && st.kids, 'Difficulty moved afterwards (Kids) never rewrites the profile: still Adult');
   // no grown-up check on an age group (the owner, 2026-11-14); a Mini leaving Mini is asked Leave Minis?, from Settings as from My Profile
   const MN = T.kids.minis;
   fresh(); H.open('settings'); F.age('mini'); ok(st.kids && st.diff === 0 && st.cat === 'minis' && $('m-gate').hidden && !MN.open(), 'Mini from Normal: the Kids level and Minis, nothing asked');
   F.age('adult'); ok($('m-gate').hidden && !!MN.open() && st.kids && st.cat === 'minis' && F.get().age === 'mini', 'Adult from Mini: Leave Minis? first, never the grown-up check, nothing changed yet');
   $('mn-keep').click(); ok(!MN.open() && st.kids && st.diff === 0 && st.cat === 'minis' && F.get().age === 'mini' && H.step() === 'settings' && saved().profile.age === 'mini', 'Keep Minis: still Mini, still the Kids level and Minis, in the save too, Settings open');
-  F.gender('female'); ok($('m-gate').hidden && !MN.open() && st.kids && st.cat === 'minis' && F.get().gender === 'female', 'a gender tapped by a Mini asks nothing and keeps Minis (mixed)');
+  F.gender('female'); ok($('m-gate').hidden && !MN.open() && st.kids && st.cat === 'minis' && F.get().gender === 'female', 'a gender set by a Mini asks nothing and keeps Minis (mixed)');
   F.age('junior'); $('mn-go').click();
   ok($('m-gate').hidden && !MN.open() && !st.kids && st.diff === 0 && st.cat === 'women' && F.get().age === 'junior' && H.step() === 'settings', 'Change: Junior, Easy with the Kids level off, Women (Female)');
   F.age('junior'); ok(!T.kids.gate() && !MN.open() && F.get().age === 'junior', 'the age group already chosen, pressed again: nothing set again');
   F.age('adult'); ok(!T.kids.gate() && !MN.open() && F.get().age === 'adult' && st.diff === 1, 'Junior to Adult: at once, nothing asked');
   T.kids.segSet(0); F.age('junior'); ok(!T.kids.gate() && !MN.open() && !st.kids && st.diff === 0 && F.get().age === 'junior', 'an Adult on the Kids level picking Junior: off Kids at once, nothing asked (not a Mini)');
   // My Profile and Settings: one profile, so each shows what the other set (drawn and pressed: the browser part)
-  $('b-my').click(); F.gender('na'); H.open('settings'); ok(F.get().gender === 'na' && st.cat === 'men' && H.step() === 'settings', 'Not Say on My Profile, then Settings: the same profile (Junior, Not Say), Men');
+  $('b-my').click(); F.age('adult'); H.open('settings'); ok(F.get().age === 'adult' && st.cat === 'women' && H.step() === 'settings', 'Adult on My Profile, then Settings: the same profile (Adult, Female), Women');
 }
 
 // 6c. The team screen (the owner: "don't include on the team selection page the filter for age"): once the profile decides the category (a
@@ -423,8 +485,8 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   const nats = () => P.view(0).ladder.filter(g => g.key.startsWith('nat.')).map(g => g.teams[0].id);
   const myNats = (age, gender) => { fresh(); F.set({ age, gender, look:null }); D.openTeams('my'); return { hidden:$('t-cat').hidden, ids:nats() }; };
   const mm = myNats('adult', 'male'), mf = myNats('adult', 'female'), mn = myNats('mini', null), mna = myNats('junior', 'na'), m0 = myNats(null, null);
-  ok([mm, mf, mn, mna].every(m => m.hidden && m.ids.length === 14) && ['CDN', 'USA'].every(id => mm.ids.includes(id) && mn.ids.includes(id) && mna.ids.includes(id)) && ['ARG', 'JPN'].every(id => mf.ids.includes(id)), `My Team with no switch: all fourteen countries, Canada and the USA for a Male, a Not Say and a Mini, Argentina and Japan for a Female (${[mm, mf, mn, mna].map(m => m.ids.length).join(', ')})`);
-  ok(!m0.hidden && m0.ids.length === 12 && !m0.ids.includes('CDN'), `with an answer missing, the switch and the category's twelve, as ever (${m0.ids.length})`);
+  ok([mm, mf, mn, mna].every(m => m.hidden && m.ids.length === (MORE_ON ? 16 : 14)) && ['CDN', 'USA'].every(id => mm.ids.includes(id) && mn.ids.includes(id) && mna.ids.includes(id)) && ['ARG', 'JPN'].every(id => mf.ids.includes(id)) && (!MORE_ON || ['TGA', 'SAM'].every(id => [mm, mf, mn, mna].every(m => m.ids.includes(id)))), `My Team with no switch: all ${MORE_ON ? 'sixteen countries (Tonga and Samoa for everyone)' : 'fourteen countries'}, Canada and the USA for a Male, a Not Say and a Mini, Argentina and Japan for a Female (${[mm, mf, mn, mna].map(m => m.ids.length).join(', ')})`);
+  ok(!m0.hidden && m0.ids.length === (MORE_ON ? 14 : 12) && !m0.ids.includes('CDN') && m0.ids.slice(12).join() === (MORE_ON ? 'TGA,SAM' : ''), `with an answer missing, the switch and the category's twelve${MORE_ON ? ', then Tonga and Samoa' : ''}, as ever (${m0.ids.length})`);
   fresh(); F.set({ age:'adult', gender:'male', look:null }); D.openTeams('my'); D.pickTeam(X.NATIONS.find(n => n.id === 'CDN')); D.pickTeam(club('BTH'));
   ok(st.myNat === 'CDN' && T.home.myClub().id === 'BTH' && P.view(0).team.id === 'CDN' && $('t-go').textContent === 'Done' && $('t-title').textContent === 'Pick Your Country' && st.cat === 'men', `an Adult and Male picks Canada as My Team's country, then Bath: on to Canada, Done (${st.myNat}, ${P.view(0).team.name}, ${$('t-go').textContent})`);
   D.goHome(); D.openTeams('quick'); ok(st.cat === 'men' && !P.view(0).ladder.some(g => g.key === 'nat.cdn'), 'and Quick Match still plays Men, its ladder the men\'s twelve (Canada is a country, not a side, there)');
@@ -478,14 +540,14 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   const src = fs.readFileSync(new URL('../src/profile.js', import.meta.url), 'utf8');
   const small = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'on', 'to', 'in', 'for', 'as', 'at', 'by']);
   const titled = s => s.split(/[\s·]+/).filter(Boolean).every((w, i) => (i && small.has(w)) || !/^[a-z]/.test(w));
-  const labels = [...setup.matchAll(/<button[^>]*>([^<]+)<\/button>/g), ...setup.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g), ...setup.matchAll(/<span class="lbl"[^>]*>([^<]+)<\/span>/g)].map(m => m[1].trim()).concat(F.AGES.map(a => a.name), F.GENDERS.map(g => g.name), F.BODIES, F.STEPS.map(s => s.title), ['Make Your Look', 'Change Look', 'Back to Profile']);
-  ok(labels.length >= 20 && labels.every(titled), `every label Title Case (${labels.filter(l => !titled(l)).join(', ') || labels.length + ' labels'})`);
+  const labels = [...setup.matchAll(/<button[^>]*>([^<]+)<\/button>/g), ...setup.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g), ...setup.matchAll(/<span class="lbl"[^>]*>([^<]+)<\/span>/g)].map(m => m[1].trim()).concat(F.AGES.map(a => a.name), F.BODIES, F.STEPS.map(s => s.title), ['Make Your Look', 'Change Look', 'Back to Profile']);
+  ok(labels.length >= 14 && labels.every(titled), `every label Title Case (${labels.filter(l => !titled(l)).join(', ') || labels.length + ' labels'})`);
   ok(!/[←-⇿⟵-⟿]/.test(setup + src) && !/—/.test(setup + src), 'no arrow glyph and no em dash on the setup or My Profile, or in the code');
   ok(!/step \d of \d/i.test(setup) && !/'Step ' \+/.test(src), 'no "Step 1 of 4" in words: the game\'s rule for what a child reads (a game, not a lesson: tools/training.mjs), so a bar a step');
   ok(!/<input/.test(setup) && !/name|email|birth/i.test(setup.replace(/class="[^"]*"|id="[^"]*"/g, '')), 'nothing to type: no name, no birthday, nothing personal');
-  ok(/The game asks an age group \(Mini, Junior or Adult\) and a gender, each one skippable, to set its level and side, and keeps them on this device\. Mini turns on the Kids level and Minis\./.test(html) && !/asks only an age group/.test(html) && !/never asks for an age/.test(html), 'For Grown-Ups says what it asks (an age group and a gender), that each can be skipped, what Mini turns on, and that it stays on the device');
+  ok(/The game asks an age group \(Mini, Junior or Adult\), which can be skipped, to set its level\. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too\. Both stay on this device\. Mini turns on the Kids level and Minis\./.test(html) && !/asks only an age group/.test(html) && !/never asks for an age/.test(html), 'For Grown-Ups says what it asks (an age group, no gender), what making a player sets, that each can be skipped, what Mini turns on, and that it stays on the device');
   const md = fs.readFileSync(new URL('../PRIVACY.md', import.meta.url), 'utf8'), store = fs.readFileSync(new URL('../store-listing/APP_STORE.md', import.meta.url), 'utf8'), readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-  ok(/age group/i.test(md) && /gender/i.test(md) && /look/i.test(md) && /age group/i.test(store) && /gender/i.test(store) && /## Profile/.test(readme) && /node tools\/profile\.mjs/.test(readme), 'PRIVACY.md and the App Store notes say an age group, a gender and a look are kept on the device; README has its section');
+  ok(/age group/i.test(md) && /including whether the player is male or female, which sets whether you play Men's or Women's teams/.test(md) && /earlier versions asked for a gender/.test(md) && /age group/i.test(store) && /Setup asks no gender: the player you make on Your Look is male or female/.test(store) && /## Profile/.test(readme) && /node tools\/profile\.mjs/.test(readme), 'PRIVACY.md and the App Store notes say an age group and a look, male or female, are kept on the device, and that setup asks no gender; README has its section');
   const says = t => /hides? Contact Games/.test(t) && /no grown-up check/.test(t) && /Leave Minis\?/.test(t) &&
     /Change/.test(t) && /Keep Minis/.test(t) && /Skip on every step/.test(t) &&
     !/only the grown-up check leaves the Kids level|nothing is shut off|Not Now are on every step/i.test(t);
@@ -541,15 +603,15 @@ async function browserChecks() {
         const T = window.__tryline, $ = id => document.getElementById(id), out = [];
         const backIs = () => [$('su-back').textContent.trim(), getComputedStyle($('su-back')).visibility];
         out.push(['boot', window.__measure(), T.profile.run() && T.profile.run().step, backIs()]);
-        $('su-skip').click(); out.push(['gender', window.__measure(), backIs()]);
+        $('su-skip').click(); out.push(['skipped', window.__measure(), backIs()]);
         $('su-back').click(); document.querySelector('#su-opts [data-v="adult"]').click();
-        document.querySelector('#su-opts [data-v="na"]').click(); out.push(['level', window.__measure(), T.profile.STEPS[T.profile.run().step].id]);   // 1.10: Difficulty, then the Club at the Filter's top
+        out.push(['level', window.__measure(), T.profile.STEPS[T.profile.run().step].id]);   // no Gender (2026-12-17): Difficulty, then the Club at the Filter's top
         document.querySelector('#su-opts [data-v="normal"]').click(); out.push(['club', window.__measure(), T.debug.pickMode()]);
-        document.querySelector('#fl-cols [data-col="3"][data-i="0"]').click(); await (T.behind.ART.promise || Promise.resolve()); T.profile.lookOpen('setup'); out.push(['look', window.__measure(), !$('ck-body-f').hidden]);
-        $('ck-body').children[1].click(); $('ck-style').children[11].click(); $('ck-hair').children[5].click();
+        document.querySelector('#fl-cols [data-col="3"][data-i="0"]').click(); await (T.behind.ART.promise || Promise.resolve()); T.profile.lookOpen('setup'); out.push(['look', window.__measure(), !$('ck-body-f').hidden && document.querySelector('#s-career-look .eyebrow [aria-label]').getAttribute('aria-label')]);
+        $('ck-body').children[1].click(); $('ck-style').querySelector('[data-i="11"]').click(); $('ck-tab-hair').click(); $('ck-hair').querySelector('[data-i="5"]').click();   // a Long Bob and Red, by their values: the grids are not in look.style's order (2026-12-19)
         $('ck-done').click(); await new Promise(r => setTimeout(r, 50));
         const sh = $('my-shirt'), cv = sh.querySelector('canvas'), box = $('my-box');
-        out.push(['home', window.__measure(), { me:sh.classList.contains('me'), drawn:!!cv && (() => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 10) return true; return false; })(), inner:box.scrollHeight - box.clientHeight, fit:box.dataset.fit || '0', profile:T.profile.get() }]);
+        out.push(['home', window.__measure(), { me:sh.classList.contains('me'), drawn:!!cv && (() => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 10) return true; return false; })(), inner:box.scrollHeight - box.clientHeight, fit:box.dataset.fit || '0', profile:T.profile.get(), cat:T.debug.settings().cat }]);
         $('b-my').click(); out.push(['profile', window.__measure(), !$('pf-cv').hidden]);
         $('pf-look').click(); out.push(['profile look', window.__measure()]);
         return out;
@@ -557,10 +619,10 @@ async function browserChecks() {
       const bad = flow.filter(([, m]) => m.scroll > 0 || m.wide > 0 || m.small.length || m.off.length || m.cut.length);
       ok(flow[0][1].id === 's-setup' && flow[0][2] === 0, `${kind}: a person's first launch opens the setup on Age Group`);
       ok(flow[0][3][1] === 'hidden' && json(flow[1][2]) === json(['Back', 'visible']), `${kind}: no Back on the first step (its slot kept), Back on the second (${json([flow[0][3], flow[1][2]])})`);
-      ok(!bad.length && flow.length === 8, `${kind}: Age Group, Gender, Difficulty, Club (its Filter at the top), Your Look, the home after and My Profile each fit with no scroll, nothing off the screen or cut short, every target 44px (${bad.map(([k, m]) => k + ' ' + json(m)).join('; ') || flow.length + ' screens'})`);
-      ok(flow[2][2] === 'level' && flow[3][2] === 'setup' && flow[4][2] === true, `${kind}: Difficulty third, Club the team screen's setup mode, and Not Say gives Your Look its Body row`);
+      ok(!bad.length && flow.length === 8, `${kind}: Age Group, Difficulty (Skip from Age Group, and a card), Club (its Filter at the top), Your Look, the home after and My Profile each fit with no scroll, nothing off the screen or cut short, every target 44px (${bad.map(([k, m]) => k + ' ' + json(m)).join('; ') || flow.length + ' screens'})`);
+      ok(flow[2][2] === 'level' && flow[3][2] === 'setup' && flow[4][2] === '4 of 4', `${kind}: Difficulty second, Club the team screen's setup mode, and Your Look, 4 of 4, with its Body row (${flow[4][2]})`);
       const home = flow[5][2];
-      ok(home.me && home.drawn && home.inner <= 0 && json(home.profile) === json({ age:'adult', gender:'na', look:{ g:1, skin:2, hair:5, style:11, b:1 } }), `${kind}: Done: your player drawn in My Team's box in the shirt's place, the box holding everything (step ${home.fit}), the profile kept (${json(home)})`);
+      ok(home.me && home.drawn && home.inner <= 0 && json(home.profile) === json({ age:'adult', gender:'female', look:{ g:1, skin:2, hair:5, style:11, b:1 } }) && home.cat === 'women', `${kind}: Done: Female on the Body row made her Female, and Women; your player drawn in My Team's box in the shirt's place, the box holding everything (step ${home.fit}), the profile kept (${json(home)})`);
       ok(flow[6][2] === true, `${kind}: My Profile draws your player too`);
       // a save, and automation: never the setup
       const p2 = await ctx.newPage(); await p2.addInitScript(PERSON); await p2.addInitScript(() => localStorage.setItem('tryline.v1', '{"settings":{"played":3}}'));
@@ -569,9 +631,12 @@ async function browserChecks() {
       await p3.goto(base + 'index.html', { waitUntil:'load' }); const bot = await p3.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, navigator.webdriver]); await ctx2.close();
       ok(withSave === 's-home' && bot[0] === 's-home' && bot[1] === true, `${kind}: with a save, or under automation (the tools), the home as ever (${withSave}, ${json(bot)})`);
       ok(!errors.length, `${kind}: no page errors (${errors.slice(0, 2).join(' | ')})`);
-      // Settings' Age Group | Gender pressed for real (sections 6b and 6c): the profile's answers drawn, none pressed with none; each tap's
-      // level on the Difficulty row at once; Leave Minis? (no grown-up check) and its Keep Minis; My Profile in step both ways; the step whole at this size on
-      // the web and in the app (Grown-Ups), reduced motion or not; the team screen without Men | Women | Minis once the profile decides it
+      // The Age Group pressed for real (sections 6b and 6c): the profile's answers drawn, none pressed with none; each tap's level on the
+      // Difficulty row at once; Leave Minis? (no grown-up check) and its Keep Minis; Settings and My Profile reading the one profile; the step
+      // whole at this size on the web and in the app (Grown-Ups), reduced motion or not; the team screen without Men | Women | Minis once the
+      // profile decides it. Re-pinned for build 11: its Settings (the matchday menus' styles) hides the Age Group row, so the taps are on My
+      // Profile's, where it is changed today (README, Profile), and Settings is measured as it now stands: three rows, no Age Group; build 11's
+      // Difficulty row names its levels Minis | Juniors | Adults | Professional | International (Kids, Easy, Normal, Hard and the new top level)
       {
         const ctx5 = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
         const p5 = await ctx5.newPage(); const err5 = []; p5.on('pageerror', e => err5.push(e.message));
@@ -580,12 +645,13 @@ async function browserChecks() {
         const SET = `window.__set = () => {
           const T = window.__tryline, $ = id => document.getElementById(id), r = el => el.getBoundingClientRect(), vis = el => !!el && !el.hidden && !el.closest('[hidden]') && r(el).width > 0;
           const on = sel => [...document.querySelectorAll(sel + ' button')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.v || b.textContent.trim()).join() || 'none';
-          const p = $('hp-settings'), home = $('s-home'), btns = [...p.querySelectorAll('button')].filter(vis);
-          return { age:on('#set-age'), gender:on('#set-gender'), diff:on('#hp-settings [data-key="diff"]'), cat:T.debug.settings().cat, gate:!$('m-gate').hidden, minis:!$('m-minis').hidden, step:T.home.step(),
-            page:home.scrollHeight - home.clientHeight, wide:document.documentElement.scrollWidth - innerWidth, inner:p.scrollHeight - p.clientHeight, n:btns.length,
-            rows:[...p.querySelectorAll('.set')].filter(vis).filter(x => r(x).top < r(p).top - 0.5 || r(x).bottom > r(p).bottom + 0.5 || r(x).bottom > innerHeight + 0.5).map(x => x.className),
-            small:btns.filter(b => r(b).height < 43.5 || r(b).width < 43.5).map(b => b.textContent.trim()),
-            cut:[...p.querySelectorAll('.lbl, .ver, button')].filter(vis).filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()), grown:vis($('b-grown')) };
+          const p = $('hp-settings'), home = $('s-home'), btns = [...p.querySelectorAll('button')].filter(vis), pf = $('s-profile'), pfb = [...pf.querySelectorAll('button')].filter(vis);
+          return { age:on(vis(pf) ? '#pf-age' : '#set-age'), gender:T.profile.get().gender || 'none', diff:on('#hp-settings [data-key="diff"]'), cat:T.debug.settings().cat, gate:!$('m-gate').hidden, minis:!$('m-minis').hidden, step:T.home.step(),
+            screen:[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, ageRow:vis($('set-age')) || vis(p.querySelector('.set-age')),
+            page:vis(pf) ? pf.scrollHeight - pf.clientHeight : home.scrollHeight - home.clientHeight, wide:document.documentElement.scrollWidth - innerWidth, inner:vis(pf) ? 0 : p.scrollHeight - p.clientHeight, n:btns.length,
+            rows:vis(pf) ? [] : [...p.querySelectorAll('.set')].filter(vis).filter(x => r(x).top < r(p).top - 0.5 || r(x).bottom > r(p).bottom + 0.5 || r(x).bottom > innerHeight + 0.5).map(x => x.className),
+            small:(vis(pf) ? pfb : btns).filter(b => r(b).height < 43.5 || r(b).width < 43.5).map(b => b.textContent.trim()),
+            cut:[...(vis(pf) ? pf : p).querySelectorAll('.lbl, .ver, button')].filter(vis).filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.trim()), grown:vis($('b-grown')) };
         };`;
         await p5.evaluate(SET);
         const fitBad = m => m.page > 0 || m.wide > 0 || m.inner > 0 || m.rows.length || m.small.length || m.cut.length;
@@ -593,24 +659,25 @@ async function browserChecks() {
           const T = window.__tryline, S = T.store, $ = id => document.getElementById(id), out = {}, tap = (id, v) => $(id).querySelector(`[data-v="${v}"]`).click();
           T.profile.set({ age:null, gender:null, look:null }); T.debug.goHome(); T.home.open('settings', null, 'game'); out.none = window.__set();
           for (const app of [false, true]) { S.setNative(app); S.setStarted(app); S.setBought([]); T.debug.goHome(); T.home.open('settings', null, 'game'); out[app ? 'app' : 'web'] = window.__set(); }
-          S.setNative(false); S.setStarted(false); T.debug.goHome(); T.home.open('settings', null, 'game');
-          tap('set-age', 'mini'); out.mini = window.__set();
-          tap('set-age', 'junior'); out.ask = window.__set();
+          S.setNative(false); S.setStarted(false); T.debug.goHome(); T.home.open('settings', null, 'team'); $('b-my').click();   // My Profile, from the Team tab's Change
+          tap('pf-age', 'mini'); out.mini = window.__set();
+          tap('pf-age', 'junior'); out.ask = window.__set();
           { const r = el => el.getBoundingClientRect(), g = r($('mn-go')), k = r($('mn-keep')), c = r($('m-minis').querySelector('.card'));
             out.card = { halves:Math.abs(g.width - k.width) < 1 && Math.abs(g.top - k.top) < 1 && g.left < k.left, h:Math.min(g.height, k.height), inside:c.top >= 0 && c.left >= 0 && c.bottom <= innerHeight && c.right <= innerWidth }; }
           $('mn-go').click(); out.soon = window.__set();   // the tap that opened it, read twice (CONFIRM.gap): nothing
           $('mn-keep').click(); out.cancel = window.__set();
-          tap('set-age', 'junior'); T.debug.CONFIRM.at = 0; $('mn-go').click(); out.junior = window.__set();
-          tap('set-gender', 'female'); out.female = window.__set();
-          tap('set-age', 'adult'); out.adult = window.__set();
-          tap('set-gender', 'na'); out.na = window.__set();
-          $('hs-back').click(); $('b-my').click();
+          tap('pf-age', 'junior'); T.debug.CONFIRM.at = 0; $('mn-go').click(); out.junior = window.__set();
+          T.profile.gender('female'); out.female = window.__set();
+          tap('pf-age', 'adult'); out.adult = window.__set();
+          T.profile.set({ ...T.profile.get(), gender:'na' }); T.profile.apply('adult', 'na', { level:false }); out.na = window.__set();
+          $('pf-back').click(); T.home.open('settings', null, 'game'); out.set = window.__set();   // Settings' Difficulty row reads what My Profile set
+          T.home.open('settings', null, 'team'); $('b-my').click();
           const mine = sel => [...document.querySelectorAll(sel + ' button')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.v).join() || 'none';
-          out.profile = [mine('#pf-age'), mine('#pf-gender')];
-          $('pf-gender').querySelector('[data-v="female"]').click(); $('pf-back').click(); T.home.open('settings', null, 'game'); out.back = window.__set();
+          out.profile = [mine('#pf-age'), T.profile.get().gender];
+          T.profile.gender('female'); $('pf-back').click(); T.home.open('settings', null, 'game'); out.back = window.__set();
           // the team screen: no switch once the profile decides (Adult, Female now), the switch while it does not, 2 Players keeping it
-          const top = () => { const bar = document.querySelector('.pk-top').getBoundingClientRect(), f = $('t-find').getBoundingClientRect(), n = document.querySelector('.pk-name').getBoundingClientRect(), sc = $('s-teams');
-            return { cat:$('t-cat').hidden ? 'none' : [...$('t-cat').children].find(b => b.getAttribute('aria-pressed') === 'true').dataset.cat, played:T.debug.settings().cat, right:Math.round(bar.right - f.right), clear:n.right <= f.left, scroll:sc.scrollHeight - sc.clientHeight, wide:document.documentElement.scrollWidth - innerWidth }; };
+          const top = () => { const bar = document.querySelector('.pk-top').getBoundingClientRect(), fe = $('t-find'), f = fe.getBoundingClientRect(), n = document.querySelector('.pk-name').getBoundingClientRect(), sc = $('s-teams');
+            return { cat:$('t-cat').hidden ? 'none' : [...$('t-cat').children].find(b => b.getAttribute('aria-pressed') === 'true').dataset.cat, played:T.debug.settings().cat, find:!fe.hidden && !fe.closest('[hidden]') && f.width > 0, right:Math.round(bar.right - f.right), clear:n.right <= f.left, scroll:sc.scrollHeight - sc.clientHeight, wide:document.documentElement.scrollWidth - innerWidth }; };
           T.debug.settings().pick = [null, null]; T.debug.openTeams('quick'); out.quick = top();
           T.debug.openTeams('champ', 'int'); out.champ = top();
           T.debug.openJoin(); T.debug.openTeams('two'); out.two = top(); T.debug.setTwo(false);
@@ -619,30 +686,32 @@ async function browserChecks() {
           return out;
         });
         const st5 = k => [run[k].age, run[k].gender, run[k].diff, run[k].cat].join(' ');
-        ok(st5('none') === 'none none Normal men' && run.none.n === 21 && !run.none.grown, `${kind}: Settings with no profile: no age group or gender pressed, 21 buttons (${st5('none')})`);
-        const fits = ['none', 'web', 'app', 'mini', 'ask', 'cancel', 'junior', 'adult', 'na', 'back'].filter(k => fitBad(run[k]));
-        ok(!fits.length && run.app.grown && run.app.n === 22, `${kind}: Settings whole with its four rows, the web and the app (Grown-Ups a third of Sound's row): no page scroll, nothing scrolled inside the step, every row inside its panel and the screen, every target 44px, nothing cut (${fits.map(k => k + ' ' + json(run[k])).join('; ') || 'every state'})`);
-        ok(st5('mini') === 'mini none Kids minis' && !run.mini.gate && run.mini.step === 'settings', `${kind}: Mini: the Difficulty row on Kids at once, Minis (${st5('mini')})`);
-        ok(run.ask.minis && !run.ask.gate && st5('ask') === 'mini none Kids minis' && run.soon.minis && st5('soon') === 'mini none Kids minis' && !run.cancel.minis && !run.cancel.gate && st5('cancel') === 'mini none Kids minis' && run.cancel.step === 'settings', `${kind}: Junior from Mini: Leave Minis?, never the grown-up check, nothing moved, a double tap not reaching Change; Keep Minis: still Mini and Kids, Settings open (${st5('ask')}, ${st5('soon')}, ${st5('cancel')})`);
+        ok(st5('none') === 'none none Adults men' && run.none.n === 15 && !run.none.grown && !run.none.ageRow, `${kind}: Settings with no profile: no age group or gender, Adults (Normal) on the Difficulty row, 15 buttons (main's Commentary On | Off with them, 6d20a8b), no Age Group row (build 11) (${st5('none')}, ${run.none.n})`);
+        const fits = ['none', 'web', 'app', 'set', 'back', 'mini', 'ask', 'cancel', 'junior', 'adult', 'na'].filter(k => fitBad(run[k]));
+        ok(!fits.length && run.app.grown && run.app.n === 16 && ['mini', 'ask', 'cancel', 'junior', 'adult', 'na'].every(k => run[k].screen === 's-profile'), `${kind}: Settings whole with its three rows, the web and the app (Grown-Ups after Match Help), and My Profile through every answer: no page scroll, nothing scrolled inside the step, every row inside its panel and the screen, every target 44px, nothing cut (${fits.map(k => k + ' ' + json(run[k])).join('; ') || 'every state'})`);
+        ok(st5('mini') === 'mini none Minis minis' && !run.mini.gate, `${kind}: Mini: the Difficulty row on Minis (the Kids level) at once, Minis (${st5('mini')})`);
+        ok(run.ask.minis && !run.ask.gate && st5('ask') === 'mini none Minis minis' && run.soon.minis && st5('soon') === 'mini none Minis minis' && !run.cancel.minis && !run.cancel.gate && st5('cancel') === 'mini none Minis minis' && run.cancel.screen === 's-profile', `${kind}: Junior from Mini: Leave Minis?, never the grown-up check, nothing moved, a double tap not reaching Change; Keep Minis: still Mini and Minis (the Kids level), My Profile open (${st5('ask')}, ${st5('soon')}, ${st5('cancel')})`);
         ok(run.card.halves && run.card.h >= 44 && run.card.inside, `${kind}: Leave Minis?: Change then Keep Minis in equal halves, 44px or more, the card on the screen (${json(run.card)})`);
-        ok(st5('junior') === 'junior none Easy men' && st5('female') === 'junior female Easy women' && st5('adult') === 'adult female Normal women' && st5('na') === 'adult na Normal men', `${kind}: answered, Junior and Easy; Female, Women, the level kept; Adult, Normal; Not Say, Men (${['junior', 'female', 'adult', 'na'].map(st5).join('; ')})`);
-        ok(json(run.profile) === json(['adult', 'na']) && run.back.gender === 'female' && run.back.cat === 'women', `${kind}: My Profile shows what Settings set (Adult, Not Say), and Settings what My Profile set (Female, Women) (${json(run.profile)}, ${run.back.gender})`);
-        ok(run.quick.cat === 'none' && run.quick.played === 'women' && run.champ.cat === 'none' && run.quick.right === 0 && run.quick.clear && run.champ.right === 0 && !run.quick.scroll && !run.quick.wide && !run.champ.scroll, `${kind}: the team screen as an Adult and Female: no Men | Women | Minis in Quick Match or Championship, Women played, the search icon at the top bar's right end, clear of the title, no scroll (${json([run.quick, run.champ])})`);
+        ok(st5('junior') === 'junior none Juniors men' && st5('female') === 'junior female Juniors women' && st5('adult') === 'adult female Adults women' && st5('na') === 'adult na Adults men', `${kind}: answered, Junior and Juniors (Easy); Female, Women, the level kept; Adult, Adults (Normal); Not Say, Men (${['junior', 'female', 'adult', 'na'].map(st5).join('; ')})`);
+        ok(json(run.profile) === json(['adult', 'na']) && run.set.diff === 'Adults' && run.set.cat === 'men' && run.back.gender === 'female' && run.back.cat === 'women', `${kind}: Settings and My Profile read the one profile: Settings' Difficulty row on what My Profile's Adult set, My Profile drawn again with Adult and Not Say, then Female, Women (${json(run.profile)}, ${run.set.diff}, ${run.back.gender})`);
+        // build 11's Quick Match has no search icon (each card's Change opens its Filter): there no switch and no icon; Championship keeps the icon
+        ok(run.quick.cat === 'none' && run.quick.played === 'women' && !run.quick.find && run.champ.cat === 'none' && run.champ.played === 'women' && run.champ.find && run.champ.right === 0 && run.champ.clear && !run.quick.scroll && !run.quick.wide && !run.champ.scroll && !run.champ.wide, `${kind}: the team screen as an Adult and Female: no Men | Women | Minis in Quick Match or Championship, Women played; Championship's search icon at the top bar's right end, clear of the title (Quick Match has none since build 11); no scroll (${json([run.quick, run.champ])})`);
         ok(run.two.cat === 'women' && run.open.cat === 'minis' && run.open.played === 'minis', `${kind}: 2 Players keeps the switch; with no gender the switch is back and the side as it was (Minis) (${json([run.two, run.open])})`);
         await p5.emulateMedia({ reducedMotion:'reduce' });
-        const calm = await p5.evaluate(() => { const T = window.__tryline; T.profile.set({ age:'junior', gender:'male', look:null }); T.debug.goHome(); T.home.open('settings', null, 'game'); return window.__set(); });
-        ok(!fitBad(calm) && calm.age === 'junior' && calm.gender === 'male', `${kind}: reduced motion: Settings as ever, whole, its answers pressed (${json([calm.age, calm.gender, calm.inner])})`);
+        const calm = await p5.evaluate(() => { const T = window.__tryline; T.profile.set({ age:'junior', gender:'male', look:null }); T.debug.goHome(); T.home.open('settings', null, 'game'); const a = window.__set(); T.home.open('settings', null, 'team'); document.getElementById('b-my').click(); const b = window.__set(); document.getElementById('pf-back').click(); return [a, b]; });
+        ok(!fitBad(calm[0]) && !fitBad(calm[1]) && calm[1].screen === 's-profile' && calm[1].age === 'junior' && calm[1].gender === 'male', `${kind}: reduced motion: Settings as ever, whole, and My Profile with its answer pressed (${json([calm[1].age, calm[1].gender, calm[0].inner])})`);
         if (!touch) {
-          // the keyboard: Tab in order (Difficulty, Age Group, Gender, then the rest); the arrows a row at a time, Up from the first row to Back
+          // the keyboard: Tab in order (Difficulty, then the rest: build 11's Settings has no Age Group row, and no Gender since 2026-12-17); the
+          // arrows a row at a time (the merge with main, 6d20a8b: Difficulty, Half Length | Union, then Sound | Commentary | Match Help), Up
+          // from the first row to the Game tab. Tab stops at Union: Half Length's place in the page (after it) is the owner's call
           await p5.evaluate(() => { const T = window.__tryline; T.debug.goHome(); T.home.open('settings', null, 'game'); document.querySelector('#hp-settings [data-key="diff"] button').focus(); });
           const name = () => p5.evaluate(() => { const a = document.activeElement, s = a && a.closest('.seg'); return !a ? 'none' : s ? (s.dataset.key || s.id) + ':' + (a.dataset.v || a.textContent.trim()) : a.id; });
-          const tabs = [await name()]; for (let i = 0; i < 10; i++) { await p5.keyboard.press('Tab'); tabs.push(await name()); }
+          const tabs = [await name()]; for (let i = 0; i < 11; i++) { await p5.keyboard.press('Tab'); tabs.push(await name()); }
           const arrows = []; await p5.evaluate(() => document.querySelector('#hp-settings [data-key="diff"] button').focus());
           for (const k of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']) { await p5.keyboard.press(k); arrows.push(await name()); }
-          await p5.evaluate(() => document.querySelector('#set-gender [data-v="na"]').focus()); await p5.keyboard.press('ArrowDown'); arrows.push(await name()); await p5.keyboard.press('ArrowUp'); arrows.push(await name());
-          ok(json(tabs) === json(['diff:Minis', 'diff:Juniors', 'diff:Adults', 'diff:Professional', 'diff:International', 'set-age:mini', 'set-age:junior', 'set-age:adult', 'set-gender:male', 'set-gender:female', 'set-gender:na', 'sound:On']), `${kind}: Tab goes Difficulty, then Age Group, then Gender, then the rest (${tabs.join(' ')})`);
-          ok(json(arrows) === json(['set-age:mini', 'sound:On', 'half:2 Min', 'sound:On', 'set-age:mini', 'diff:Kids', 'ts-tabs:Game', 'hints:Off', 'set-gender:na']), `${kind}: Down from Kids to Mini, to Sound's On, to Half Length's 2 Min, and Up back the same way to the Game tab over it (1.10, where Back was); Down from Not Say to Match Help's Off and Up again (${arrows.join(' ')})`);
-          // a controller: the ring from its first press reaches every button of Settings, and Down from Kids goes a row at a time
+          ok(json(tabs) === json(['diff:Minis', 'diff:Juniors', 'diff:Adults', 'diff:Professional', 'diff:International', 'sound:On', 'sound:Off', 'commentary:On', 'commentary:Off', 'hints:On', 'hints:Off', 'b-lang']), `${kind}: Tab goes Difficulty, then the rest, Sound, Commentary, Match Help, Union (${tabs.join(' ')})`);
+          ok(json(arrows) === json(['half:2 Min', 'sound:On', 'sound:On', 'half:2 Min', 'diff:Minis', 'ts-tabs:Game', 'ts-tabs:Game']), `${kind}: Down from Minis to Half Length's 2 Min, to Sound's On (the nearest under 2 Min, Sound a third since the merge with main), nothing under it, and Up back the same way to the Game tab over it (1.10, where Back was), nothing over that (${arrows.join(' ')})`);
+          // a controller: the ring from its first press reaches every button of Settings, and Down from Minis goes a row at a time (build 11's three)
           const pad = await p5.evaluate(() => {
             const T = window.__tryline, $ = id => document.getElementById(id), p = $('hp-settings'); T.debug.goHome(); T.home.open('settings', null, 'game'); T.home.ring(null);
             const all = [...p.querySelectorAll('button')].filter(b => !b.hidden && !b.closest('[hidden]') && b.getBoundingClientRect().width > 0), seen = new Set(), todo = [T.navMove(0, 0, 0)];
@@ -652,7 +721,7 @@ async function browserChecks() {
             T.home.ring(null);
             return { missing:all.filter(b => !seen.has(b)).map(nm), path };
           });
-          ok(!pad.missing.length && json(pad.path) === json(['set-age:mini', 'sound:On', 'half:2 Min', 'none']), `${kind}: a controller's ring reaches every button of Settings, Age Group and Gender among them, and Down goes a row at a time (${json(pad)})`);
+          ok(!pad.missing.length && json(pad.path) === json(['half:2 Min', 'sound:On', 'none', 'none']), `${kind}: a controller's ring reaches every button of Settings, and Down goes a row at a time, Half Length, Sound, nothing under it (${json(pad)})`);
           // Left and Right stay in their row, on the web and in the app (Grown-Ups on Sound's row), nothing past either end (the review, 2026-11-11:
           // Grown-Ups' Right went to Gender's Not Say, Match Help's On and Off to the Camera row, Kids' Left to Back)
           const lr = await p5.evaluate(() => {
@@ -662,7 +731,7 @@ async function browserChecks() {
               S.setNative(app); S.setStarted(app); S.setBought([]); T.debug.goHome(); T.home.open('settings', null, 'game');
               const all = [...p.querySelectorAll('button')].filter(b => !b.hidden && !b.closest('[hidden]') && r(b).width > 0), odd = [], ends = {};
               for (const el of all) for (const dx of [1, -1]) { T.home.ring(el); const to = T.navMove(0, dx, 0); if (to && Math.abs(r(to).bottom - r(el).bottom) > 8) odd.push(nm(el) + (dx > 0 ? ' R ' : ' L ') + nm(to)); }
-              for (const [k, sel, dx] of [['kidsL', '[data-key="diff"] button', -1], ['adultR', '#set-age [data-v="adult"]', 1], ['naR', '#set-gender [data-v="na"]', 1], ['offR', '[data-key="sound"] button:last-child', 1], ['hintsOnL', '[data-key="hints"] button', -1], ['hintsOffR', '[data-key="hints"] button:last-child', 1], ['grownR', '#b-grown', 1], ['grownL', '#b-grown', -1]]) {
+              for (const [k, sel, dx] of [['kidsL', '[data-key="diff"] button', -1], ['intlR', '[data-key="diff"] button:last-child', 1], ['offR', '[data-key="sound"] button:last-child', 1], ['hintsOnL', '[data-key="hints"] button', -1], ['hintsOffR', '[data-key="hints"] button:last-child', 1], ['comOnL', '[data-key="commentary"] button', -1], ['comOffR', '[data-key="commentary"] button:last-child', 1], ['langL', '#b-lang', -1], ['langR', '#b-lang', 1], ['grownR', '#b-grown', 1], ['grownL', '#b-grown', -1]]) {
                 const el = p.querySelector(sel); if (!el || el.closest('[hidden]')) continue; T.home.ring(el); ends[k] = nm(T.navMove(0, dx, 0));
               }
               out[app ? 'app' : 'web'] = { odd, ends };
@@ -670,13 +739,16 @@ async function browserChecks() {
             S.setNative(false); S.setStarted(false); T.home.ring(null); T.debug.goHome(); T.home.open('settings', null, 'game');
             return out;
           });
-          ok(!lr.web.odd.length && !lr.app.odd.length && json(lr.web.ends) === json({ kidsL:'none', adultR:'set-gender:male', naR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'none' }) && json(lr.app.ends) === json({ kidsL:'none', adultR:'set-gender:male', naR:'none', offR:'hints:On', hintsOnL:'sound:Off', hintsOffR:'b-grown', grownR:'none', grownL:'hints:Off' }),
-            `${kind}: a controller's Left and Right stay in their row, Grown-Ups on Sound's, nothing past either end (${json(lr)})`);
+          ok(!lr.web.odd.length && !lr.app.odd.length && json(lr.web.ends) === json({ kidsL:'none', intlR:'none', offR:'commentary:On', hintsOnL:'commentary:Off', hintsOffR:'none', comOnL:'sound:Off', comOffR:'hints:On', langL:'half:6 Min', langR:'none' }) && json(lr.app.ends) === json({ kidsL:'none', intlR:'none', offR:'commentary:On', hintsOnL:'commentary:Off', hintsOffR:'b-grown', comOnL:'sound:Off', comOffR:'hints:On', langL:'half:6 Min', langR:'none', grownR:'none', grownL:'hints:Off' }),
+            `${kind}: a controller's Left and Right stay in their row (Sound | Commentary | Match Help, then Grown-Ups in the app; Half Length | Union), nothing past either end (${json(lr)})`);
           await p5.evaluate(() => document.querySelector('#hp-settings [data-key="hints"] button:last-child').focus()); await p5.keyboard.press('ArrowRight'); const kr = [await name()];
+          await p5.keyboard.press('ArrowLeft'); kr.push(await name());
+          // re-pinned for the merge with main (6d20a8b): Commentary joins Sound's row, so Union sits at the end of Half Length's row
+          await p5.evaluate(() => document.querySelector('#hp-settings [data-key="half"] button:last-child').focus()); await p5.keyboard.press('ArrowRight'); kr.push(await name());
           await p5.keyboard.press('ArrowLeft'); kr.push(await name()); await p5.evaluate(() => document.querySelector('#hp-settings [data-key="diff"] button').focus()); await p5.keyboard.press('ArrowLeft'); kr.push(await name());
-          ok(json(kr) === json(['hints:Off', 'hints:On', 'diff:Kids']), `${kind}: the arrow keys the same: Right from Match Help's Off stays, Left goes to its On, Left from Kids stays (${kr.join(' ')})`);
+          ok(json(kr) === json(['hints:Off', 'hints:On', 'b-lang', 'half:6 Min', 'diff:Minis']), `${kind}: the arrow keys the same: Right from Match Help's Off stays (its row's end), Left goes to On; Right from Half Length's 6 Min goes to Union, Left comes back; Left from Minis stays (${kr.join(' ')})`);
           // a controller's ring is the one outline in Settings (a Mini on the Kids level, as a child with a pad has it); Leave Minis? from Age
-          // Group starts the ring on Keep Minis and puts it back on the button that asked, kept or changed
+          // Group (My Profile's since build 11) starts the ring on Keep Minis and puts it back on the button that asked, kept or changed
           const one = await p5.evaluate(() => {
             const T = window.__tryline, $ = id => document.getElementById(id), out = {};
             const nm = el => !el ? 'none' : el.closest('.seg') ? (el.closest('.seg').dataset.key || el.closest('.seg').id) + ':' + (el.dataset.v || el.textContent.trim()) : el.id;
@@ -685,20 +757,21 @@ async function browserChecks() {
             T.navMove(0, 0, 0); T.home.ring($('b-set')); T.navPress(0); T.navMove(0, 0, 1); T.navMove(0, 0, 1);
             const a = document.activeElement, f = T.debug.focus();
             out.rings = { active:nm(a), activeLine:a === f ? 'same' : line(a), ring:nm(f), ringLine:line(f) };
-            T.home.ring($('set-age').querySelector('[data-v="junior"]')); T.navPress(0); out.ask = [!$('m-minis').hidden, nm(T.debug.focus()), !$('m-gate').hidden];
+            T.home.open('settings', null, 'team'); T.home.ring($('b-my')); T.navPress(0); out.screen = [...document.querySelectorAll('.screen')].find(x => !x.hidden).id;   // build 11: the Age Group is My Profile's (Settings hides its row)
+            T.home.ring($('pf-age').querySelector('[data-v="junior"]')); T.navPress(0); out.ask = [!$('m-minis').hidden, nm(T.debug.focus()), !$('m-gate').hidden];
             T.navBack(0); out.cancel = [!$('m-minis').hidden, nm(T.debug.focus()), T.profile.get().age];
             T.navPress(0); out.again = !$('m-minis').hidden; T.navMove(0, -1, 0); out.left = nm(T.debug.focus()); T.debug.CONFIRM.at = 0; T.navPress(0);
             if (!$('m-minis').hidden) $('mn-keep').click(); out.pass = [!$('m-minis').hidden, nm(T.debug.focus()), T.profile.get().age, line(T.debug.focus())];
             T.debug.setDev('kb'); T.home.ring(null); T.profile.set({ age:null, gender:null, look:null }); T.kids.segSet(2); T.debug.goHome();
             return out;
           });
-          ok(one.rings.ring === 'sound:On' && one.rings.ringLine === 'solid' && (one.rings.activeLine === 'none' || one.rings.activeLine === 'same'), `${kind}: a controller on the Kids level: the ring the one outline, none on the button the DOM focus was left on (${json(one.rings)})`);
+          ok(/^sound:(On|Off)$/.test(one.rings.ring) && one.rings.ringLine === 'solid' && (one.rings.activeLine === 'none' || one.rings.activeLine === 'same'), `${kind}: a controller on the Kids level: the ring the one outline, none on the button the DOM focus was left on (${json(one.rings)})`);
           // Tab after a controller: the keyboard takes over, the ring goes, and the focus is drawn again (Settings hides a second outline only while a ring shows)
           await p5.evaluate(() => { const T = window.__tryline; T.debug.goHome(); T.home.open('settings', null, 'game'); T.debug.setDev('pad'); T.home.ring(null); T.navMove(0, 0, 0); T.navMove(0, 0, 1); });
           await p5.keyboard.press('Tab');
           const tabbed = await p5.evaluate(() => { const T = window.__tryline, a = document.activeElement, c = getComputedStyle(a); const r = { ring:T.debug.focus() ? 'on' : 'none', dev:T.debug.lastDev(), at:a.textContent.trim(), line:c.outlineStyle }; T.debug.setDev('kb'); return r; });
-          ok(json(tabbed) === json({ ring:'none', dev:'kb', at:'Easy', line:'solid' }), `${kind}: Tab after a controller in Settings: the ring gone, the keyboard's focus on Easy drawn (${json(tabbed)})`);
-          ok(json(one.ask) === json([true, 'mn-keep', false]) && json(one.cancel) === json([false, 'set-age:junior', 'mini']) && one.again && one.left === 'mn-go' && json(one.pass) === json([false, 'set-age:junior', 'junior', 'solid']), `${kind}: A on Junior asks Leave Minis?, the ring on Keep Minis, no grown-up check; B is Keep Minis, the ring back on Junior, still Mini; Left to Change and A: the ring on Junior and Junior set (${json([one.ask, one.cancel, one.left, one.pass])})`);
+          ok(json(tabbed) === json({ ring:'none', dev:'kb', at:'Juniors', line:'solid' }), `${kind}: Tab after a controller in Settings: the ring gone, the keyboard's focus on Juniors (Easy, build 11's name) drawn (${json(tabbed)})`);
+          ok(one.screen === 's-profile' && json(one.ask) === json([true, 'mn-keep', false]) && json(one.cancel) === json([false, 'pf-age:junior', 'mini']) && one.again && one.left === 'mn-go' && json(one.pass) === json([false, 'pf-age:junior', 'junior', 'solid']), `${kind}: My Profile (A on the Team tab's Change): A on Junior asks Leave Minis?, the ring on Keep Minis, no grown-up check; B is Keep Minis, the ring back on Junior, still Mini; Left to Change and A: the ring on Junior and Junior set (${json([one.screen, one.ask, one.cancel, one.left, one.pass])})`);
         }
         ok(!err5.length, `${kind}: no page errors in Settings or on the team screen (${err5.slice(0, 2).join(' | ')})`);
         await ctx5.close();
@@ -718,26 +791,26 @@ async function browserChecks() {
         // Down into the clubs, Enter picks; Escape on the Filter is the step's Back (to Difficulty); Escape on Your Look back to the Club, the
         // card on the club picked
         const at = () => p4.evaluate(() => { const T = window.__tryline, a = document.activeElement, r = T.profile.run(); return { screen:[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, step:r && r.step, act:a && a.dataset ? a.dataset.act || a.dataset.v || (a.dataset.col != null ? 'col' + a.dataset.col : a.id) : null, sug:r && T.profile.suggest(r.age), filter:!document.getElementById('m-filter').hidden, club:T.picker.view(0) && T.picker.view(0).team && T.picker.view(0).team.name }; });
-        await p4.keyboard.press('ArrowDown'); await p4.keyboard.press('Enter'); await p4.keyboard.press('Enter'); const c0 = await at();
+        await p4.keyboard.press('ArrowDown'); await p4.keyboard.press('Enter'); const c0 = await at();
         await p4.keyboard.press('Enter'); const c1 = await at();
         await p4.keyboard.press('ArrowDown'); const c2 = await at();
         await p4.keyboard.press('Escape'); const c3 = await at();
         await p4.keyboard.press('Enter'); const c4 = await at(); await p4.keyboard.press('ArrowDown'); await p4.keyboard.press('Enter'); const c5 = await at();
         await p4.keyboard.press('Escape'); const c6 = await at();
-        ok(c0.screen === 's-setup' && c0.step === 2 && c0.act === c0.sug && c1.screen === 's-teams' && c1.step === 3 && c1.filter && c1.act === 'fl-q' && c2.act === 'col3' && c3.screen === 's-setup' && c3.step === 2 && !c3.filter && c4.step === 3 && c4.act === 'fl-q' && c5.screen === 's-career-look' && c5.step === 4 && c6.screen === 's-teams' && c6.step === 3 && c6.act === 'pick' && !c6.filter,
+        ok(c0.screen === 's-setup' && c0.step === 1 && c0.act === c0.sug && c1.screen === 's-teams' && c1.step === 2 && c1.filter && c1.act === 'fl-q' && c2.act === 'col3' && c3.screen === 's-setup' && c3.step === 1 && !c3.filter && c4.step === 2 && c4.act === 'fl-q' && c5.screen === 's-career-look' && c5.step === 3 && c6.screen === 's-teams' && c6.step === 2 && c6.act === 'pick' && !c6.filter,
           `${kind}: Difficulty and the Club from the keyboard: the age group's level focused, Enter on to the Club's Filter at the top (the focus in its Search), Down into the clubs, Escape back to Difficulty, Enter, Down and Enter picks; Escape on Your Look back to the Club on its card (${json([c0, c1, c2, c3, c4, c5, c6])})`);
         const reach = await p4.evaluate(() => {
           const T = window.__tryline, $ = id => document.getElementById(id), res = {};
           const walk = () => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden), all = [...s.querySelectorAll('button')].filter(b => !b.disabled && !b.closest('[hidden]') && b.getBoundingClientRect().width > 0), seen = new Set(), todo = [T.navMove(0, 0, 0)];
             while (todo.length) { const el = todo.pop(); if (!el || seen.has(el)) continue; seen.add(el); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { T.home.ring(el); todo.push(T.navMove(0, dx, dy)); } }
             T.home.ring(null); return all.filter(b => !seen.has(b)).map(b => b.id || b.textContent.trim()); };
-          T.profile.step(0); res.age = walk(); T.profile.step(1); res.gender = walk();
-          T.profile.answer('adult'); T.profile.answer('male'); res.level = walk(); T.profile.step(4); res.look = walk();
-          T.profile.run().club = null; T.profile.step(3); T.home.ring(null); T.navMove(0, 0, 0); const top = []; for (const d of [[0, -1], [-1, 0], [1, 0], [0, -1]]) { const el = T.navMove(0, d[0], d[1]); top.push(el && el.id); } res.club = top; T.home.ring(null);   // no club picked: the Club's Filter held in the step at the top, its rows, and Back and Skip above it
+          T.profile.step(0); res.age = walk();
+          T.profile.answer('adult'); res.level = walk(); T.profile.step(3); res.look = walk();
+          T.profile.run().club = null; T.profile.step(2); T.home.ring(null); T.navMove(0, 0, 0); const top = []; for (const d of [[0, -1], [-1, 0], [1, 0], [0, -1]]) { const el = T.navMove(0, d[0], d[1]); top.push(el && el.id); } res.club = top; T.home.ring(null);   // no club picked: the Club's Filter held in the step at the top, its rows, and Back and Skip above it
           T.profile.end(false); $('b-my').click(); res.profile = walk(); T.navBack(0); res.back = [...document.querySelectorAll('.screen')].find(x => !x.hidden).id;
           return res;
         });
-        ok(!reach.age.length && !reach.gender.length && !reach.level.length && !reach.look.length && !reach.profile.length && reach.back === 's-home', `${kind}: a controller's ring reaches every button on Age Group, Gender, Difficulty, Your Look and My Profile, and B is Back (${json(reach)})`);
+        ok(!reach.age.length && !reach.level.length && !reach.look.length && !reach.profile.length && reach.back === 's-home', `${kind}: a controller's ring reaches every button on Age Group, Difficulty, Your Look (its Body row among them) and My Profile, and B is Back (${json(reach)})`);
         ok(reach.club.includes('t-skip') && reach.club.includes('t-sback'), `${kind}: on the Club, from the Filter's rows the ring reaches Back and Skip along the top (${json(reach.club)})`);
         await ctx4.close();
       }

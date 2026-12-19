@@ -1,10 +1,11 @@
-/* The competition and teams determine the crowd and acoustics. */
+/* The competition and teams determine the crowd and acoustics.
+   Each label is a phrase (K_), put into the language with T_ where it is shown (ui-broadcast.js, the only place it is drawn). */
 const DAY_GROUNDS = {
-  club:{ id:'club', label:'Club ground', base:0.52, edge:0.54, swing:0.28, late:0.19,
+  club:{ id:'club', label:K_('Club ground'), base:0.52, edge:0.54, swing:0.28, late:0.19,
     bass:265, treble:7350, space:0, returnGain:0, width:0.23 },
-  county:{ id:'county', label:'County final', base:0.78, edge:0.82, swing:0.38, late:0.28,
+  county:{ id:'county', label:K_('County final'), base:0.78, edge:0.82, swing:0.38, late:0.28,
     bass:160, treble:6050, space:0.052, returnGain:0.12, width:0.16 },
-  international:{ id:'international', label:'International', base:0.95, edge:0.73, swing:0.30, late:0.34,
+  international:{ id:'international', label:K_('International##ground: an international test stadium'), base:0.95, edge:0.73, swing:0.30, late:0.34,
     bass:90, treble:5100, space:0.114, returnGain:0.21, width:0.10 }
 };
 function dayGroundFor(m, currentCup) {
@@ -63,7 +64,8 @@ function dayGroundMood(m,d) {
   const possession = d.owner===0 ? 0.085 : d.owner===1 ? -0.035 : 0;
   const hush=m.cut?.kind==='goal' && !m.cut.g.judged;
   const late=oneScore ? g.late : 0, close=d.now<d.climax ? 0.27 : 0;
-  const threat=(d.territory||0)*g.edge;
+  // The attack's pull on the stands is the crowd's excitement (crowdTarget, src/sound.js): a home attack builds all of it, an away one a share (2026-12-19)
+  const threat=(typeof crowdTarget==='function' ? crowdTarget(m,crowdHome(m)).e : d.territory||0)*g.edge;
   const level=hush ? g.base*0.34 : d.intro ? g.base*1.35 :
     g.base + possession + threat + swing*g.swing + late + close;
   // The two ends lean in on a change of possession. Stay close to centre so
