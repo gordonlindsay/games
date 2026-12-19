@@ -166,14 +166,15 @@ function maxSpeed(p) {
 function nearestOf(arr, x, y) { let best = null, bd = 1e9; for (const p of arr) { const d = hyp(p.x-x, p.y-y); if (d < bd) { bd = d; best = p; } } return best; }
 function nearestFree(team, x, y) { return nearestOf(M.players.filter(p => p.team === team && p.down <= 0 && !p.bind), x, y); }
 function ruckPicker(team, s, m) {                         // RUCKPICK: the nearest free man behind the ball who can reach its base (the box, no deeper than `deep`) before it comes out; failing that, the nearest behind it who can with the ball held for him (`wait`); failing that, whoever of all gets there soonest
-  const d = dirOf(team), free = M.players.filter(p => p.team === team && p.down <= 0 && !p.bind), B = { ...ruckBox(team, s.x, s.y), a0:-RUCKPICK.deep };
+  const d = dirOf(team), free = M.players.filter(p => p.team === team && p.down <= 0 && !p.bind), B = { ...ruckBox(team, s.x, s.y, s), a0:-RUCKPICK.deep };
   const reach = new Map(free.map(p => [p, ruckReach(p, B)])), behind = free.filter(p => (p.x - s.x)*d <= 0);
   const by = lim => nearestOf(behind.filter(p => reach.get(p) <= lim), m.x, m.y);
-  return by(s.t - RUCKPICK.spare) || by(s.t + rpk('wait', team) - RUCKPICK.spare) || free.reduce((a, p) => (!a || reach.get(p) < reach.get(a) ? p : a), null);
+  return by(s.t - RUCKPICK.spare) || by(s.t + rpk('wait', team) + ruckUse(team, s) - RUCKPICK.spare) || free.reduce((a, p) => (!a || reach.get(p) < reach.get(a) ? p : a), null);
 }
-function ruckBox(team, x, y) {                             // RUCKPICK's box behind the ball: along (metres past the ruck line) at most -ahead, aside within wide of the mark and never over the touchline
+const ruckUse = (t, s) => M.kids || (s && s.maul) || (proPinned(t) && (!s || s.picker !== M.careerP)) ? 0 : rpk('useIt', t);   // Use It: how long the ball waits for the picker once it is called, after the quiet `wait` (Adults and up). 0, the old wait and hand-off: Juniors and Kids; the maul's own quick ruck (it has called Use It already, and its release is the maul's); and in Pro Mode a picker the computer runs (the ring stays on your man, so you could not have got him there)
+function ruckBox(team, x, y, set) {                             // RUCKPICK's box behind the ball: along (metres past the ruck line) at most -ahead, aside within wide of the mark and never over the touchline
   const d = dirOf(team);
-  const w = rpk('wide', team);                             // narrower on Normal and Hard
+  const w = M.kids ? RUCKPICK.kidsWide : set && set.maul ? rpk('maulWide', team) : rpk('wide', team);   // narrower on Normal and Hard; Kids keeps 1.10.1's, and the maul's own quick ruck the box it had before Use It (maulWide)
   return { d, x, y, w, a0:-Infinity, a1:-RUCKPICK.ahead, y0:Math.max(y - w, RUCKPICK.touch), y1:Math.min(y + w, 70 - RUCKPICK.touch) };
 }
 function ruckSpot(B, j) {                                  // the stick's place inside the box: forward on the front edge, back as deep as `deep`, sideways across. Never past the ruck line
@@ -204,7 +205,7 @@ function ruckPlace(s, dt) {                                // in front of the ba
 }
 function ruckJob() {                                       // the box and the pick-up spot, for a human ruck: drawn under the men
   if (!M || M.phase !== 'set' || !M.set || M.set.kind !== 'ruck' || !isHuman(M.set.team)) return null;
-  const s = M.set, B = ruckBox(s.team, s.x, s.y), ax = a => B.x + B.d*a, back = -RUCKPICK.deep, front = B.a1;
+  const s = M.set, B = ruckBox(s.team, s.x, s.y, s), ax = a => B.x + B.d*a, back = -RUCKPICK.deep, front = B.a1;
   return { box:[[ax(back), B.y0], [ax(back), B.y1], [ax(front), B.y1], [ax(front), B.y0]], spot:playFrom(s.team, s.x, s.y, 'ruck'), picker:s.picker };
 }
 function ruckBoxNear(p, B) {                               // the box's nearest point to him, and how far out of it he is (0 inside). The box has no back edge (a0), bar the picker's choice
@@ -240,12 +241,16 @@ function ruckBehind(team, x, y, m, but) {                  // the nearest free m
 function ruckWait(s, dt) {                                 // RUCKPICK: the ball held at the base until a human side's picker is in the box (released on the step he gets there), for `wait` s at most, or `waitLast` when nobody but him is at or behind the ruck line to take it. The defence holds its ruck line meanwhile, and the tackler stays down
   const p = s.picker;
   if (!RUCKPICK.on || s.kind !== 'ruck' || !p || p.team !== s.team || !isHuman(s.team) || !onFeet(p)) return false;
-  const B = ruckBox(s.team, s.x, s.y), e = ruckBoxNear(p, B);
+  const B = ruckBox(s.team, s.x, s.y, s), e = ruckBoxNear(p, B);
   if (e.out <= RUCKPICK.in) return false;
   if (e.out <= RUCKPICK.put && s.from && e.out >= ruckBoxNear(s.from, B).out && hyp(e.x - s.from.x, e.y - s.from.y) <= RUCKPICK.put) return false;   // a shove nudged him out: near enough that releaseTo puts him back on its edge (ruckBoxPut, the same `put` test), and this step took him no nearer, so he is not running in (a man who is gets in on his own a step or two later, with no put). Not waited on, as the shove went on pushing him out while the ball was held for him. His step and the put together move him `put` at most
-  const w = s.waited || 0;
-  if (w >= rpk('wait', s.team) - 1e-9 && (w >= rpk('waitLast', s.team) - 1e-9 || ruckBehind(s.team, s.x, s.y, playFrom(s.team, s.x, s.y, 'ruck'), p))) return false;
-  s.waited = (s.waited || 0) + dt;
+  const w = s.waited || 0, use = ruckUse(s.team, s);
+  if (use > 0) {                                           // Adults and up: the ball waits `wait` s for him quietly, as before; then the referee calls Use It once, and it waits `useIt` s more; not in by then, it is a scrum to the other side (resolveRuck)
+    const quiet = rpk('wait', s.team);
+    if (w >= quiet - 1e-9 && !s.useCalled) { s.useCalled = true; st('useIt'); say(K_('Use It'), 'small', callCol(s.team)); sfx('whistle'); }
+    if (w >= quiet + use - 1e-9) { s.unused = true; return false; }
+  } else if (w >= rpk('wait', s.team) - 1e-9 && (w >= rpk('waitLast', s.team) - 1e-9 || ruckBehind(s.team, s.x, s.y, playFrom(s.team, s.x, s.y, 'ruck'), p))) return false;
+  s.waited = w + dt;
   const q = s.tackler;                                     // his clocks stand still while it waits, so he is still down and retiring when it comes out, as the ruck had him
   if (q) for (const k of ['down', 'tcd', 'offside']) if (q[k] > 0) q[k] += dt;
   return true;
@@ -368,12 +373,12 @@ function lineout(team, x, y, reason) {
   startSet({ kind:'lineout', team, x:clamp(x,15,105), y:ly, t:interactive() ? 1.1 : 1.8, snap:true,
     label:(reason ? T_(reason) + ' · ' : '') + T_('Lineout {0}##a side code', M.nat[team].id), then:s => interactive() && !proSkip() ? startLineout(s) : autoLineout(s) });   // and his lineout
 }
-function releaseTo(team, x, y, kind, who) {
+function releaseTo(team, x, y, kind, who, set) {   // set: the ruck it ends, for its box (ruckBox)
   const d = dirOf(team);
   const m = playFrom(team, x, y, kind);
   let pinned = kind === 'ruck' && who && who.team === team && onFeet(who) ? who : null;   // the man the stick was placing picks it up, wherever he was put; a turnover never asks for him
   let base = null;
-  if (kind === 'ruck' && RUCKPICK.on && isHuman(team) && !(pinned && ruckBoxPut(pinned, ruckBox(team, x, y)))) {   // RUCKPICK: a push moved him just out of the box, so he takes it on its edge
+  if (kind === 'ruck' && RUCKPICK.on && isHuman(team) && !(pinned && ruckBoxPut(pinned, ruckBox(team, x, y, set)))) {   // RUCKPICK: a push moved him just out of the box, so he takes it on its edge
     pinned = null;                                         // further out (he never got there, even with the ball held for him), or no picker on his feet: the nearest free man to the mark at or behind the ruck line has it where he stands
     base = ruckBehind(team, x, y, m);
   }

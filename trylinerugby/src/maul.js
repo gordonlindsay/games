@@ -187,7 +187,7 @@ function maulResult(C, res) {
     if (res === 'held') { placeBall(ex, ey); restart('maulHeldUp', def, ex, ey); return; }
     const bx = clamp(ex - d*0.4, 1, 119), by = clamp(ey, 1, 69);
     placeBall(bx, by); M.phaseCount++;
-    startSet({ kind:'ruck', team:att, x:bx, y:by, t:MAUL.useT, maul:true, then:s => { releaseTo(att, s.x, s.y, 'ruck', s.picker); if (strong) surge(att, MAUL.surge); } });   // Use It: the ball back to the scrum-half, quick
+    startSet({ kind:'ruck', team:att, x:bx, y:by, t:MAUL.useT, maul:true, then:s => { releaseTo(att, s.x, s.y, 'ruck', s.picker, s); if (strong) surge(att, MAUL.surge); } });   // Use It: the ball back to the scrum-half, quick
   };
   if (!C.cut) { if (res === 'use') tag(K_('Use It'), ex, ey); else if (res === 'held') tag(K_('Held Up'), ex, ey); apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself)
   if (res === 'held') matchdayEvent('held');

@@ -541,7 +541,7 @@ function moveAll(dt) {
     if (p.down > 0) { p.down -= dt; steer(p, 0, 0, 16, dt); continue; }
     if (ua[p.team] && ringed(p)) {
       const inp = inputOf(p.team);
-      const B = RUCKPICK.on && M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker === p ? ruckBox(M.set.team, M.set.x, M.set.y) : null;
+      const B = RUCKPICK.on && M.phase === 'set' && M.set && M.set.kind === 'ruck' && M.set.picker === p ? ruckBox(M.set.team, M.set.x, M.set.y, M.set) : null;
       if (B) {                                         // RUCKPICK: outside the box the stick places a spot inside it; let go, or still in front of the bodies, he runs the round route
         const q = ruckRoute(p, B);
         if (q.out > RUCKPICK.in) {

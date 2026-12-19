@@ -243,6 +243,7 @@ function wrongFoot(team, x, y) {                           // the side that lost
 }
 function resolveRuck(s) {                                  // the ruck is automatic: a flat penalty roll, then a flat turnover roll. Set and square, that roll is place.share of itself; the referee still decides
   const att = s.team, def = 1-att;
+  if (s.unused) { st('ruckUnused'); restart('ruckUnused', def, s.x, s.y); return; }   // Use It (RUCKPICK.useIt): not used in time, a scrum to the other side, with no roll drawn
   if (rnd() < RUCK.pen) { restart('ruckPenalty', rnd() < 0.55 ? def : att, s.x, s.y); return; }
   if (!s.square && ruckSet(s)) s.square = true;
   let pT = s.dom ? s.domP : RUCK.flatBase + (powerOf(def) - powerOf(att))*0.02 + (cpuSide(def) ? diffOf(def).turnover : -diffOf(def).turnover);   // the level's turnover edge for a CPU defence, against a human one
@@ -255,7 +256,7 @@ function resolveRuck(s) {                                  // the ruck is automa
     if (s.dom) surge(def, LINE_SPEED);                     // Line Speed for the side that made the Big Hit
     return;
   }
-  releaseTo(att, s.x, s.y, 'ruck', s.picker);
+  releaseTo(att, s.x, s.y, 'ruck', s.picker, s);
   selectedRuckOut(s);
   if (s.dom) surge(def, LINE_SPEED);
 }

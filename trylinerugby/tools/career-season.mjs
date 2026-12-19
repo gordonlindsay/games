@@ -19,6 +19,7 @@ const { createRequire } = await import('node:module'), { execFileSync } = await 
 const { resultsServe } = await import('./results-serve.mjs');
 const C = T.career; C.UNION.on = false;                      // the seasons as they were before unions (tools/career.mjs 15b checks the union's rules)
 T.contact.PASS_LEN.on = false;   // and the bot's matches as they were before the hold set the pass's length (PASS_LEN, 2026-12-19): A's call-up a year early hangs on a single point of his deeds; tools/pass-length.mjs checks the passing
+Object.assign(T.contact.RUCKPICK, { wide:[5, 4, 3], useIt:0 });   // and the rucks as they were before Use It (19 Dec 2026: the box 5/4/3m, no Use It call), what RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives: B's year 1 European Cup, played by the Pro Mode bot, draws differently with it, so Dublin Women miss year 2's league on the draws that follow; with no European Cup or Six Nations that year her call-up comes in year 3, and her dilemmas fall on other matches, so the armband's Back a Teammate resets her trust at match 24 and Team Spirit falls to 9. tools/contact.mjs checks the ruck
 const X = T.teams, D = T.debug, L = T.careerLife, K = T.cups, LK = T.locker, P = T.careerPro, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } };

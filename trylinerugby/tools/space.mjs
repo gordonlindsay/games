@@ -3,7 +3,7 @@
 // node tools/space.mjs           (VERBOSE=1 lists every check)
 // node tools/space.mjs --pins    prints this build's fingerprints with SPACE off; GAME=<32a8e74>/index.html node tools/space.mjs --pins pinned OFF
 process.env.SEED ??= '17';
-const { T, reseed, rndCalls, bot } = await import('./harness.mjs');
+const { T, reseed, rndCalls, bot, ruckBeforeUseIt } = await import('./harness.mjs');
 const X = T.teams, S = T.space, STEP = T.STEP, M = () => T.M;
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
@@ -15,15 +15,16 @@ const others = () => [play(84, { diff:0, arcade:true }), play(85, { diff:2, arca
 const had = (t) => S.on(t) && S.SPACE.react[T.sides.levelOf ? T.sides.levelOf(t) : M().side[t].level] > 0;   // side t really gets the moment
 if (process.argv.includes('--pins')) { if (S) S.SPACE.on = false; console.log(`OFF '${adults()}'\nOTHERS '${others()}'`); process.exit(0); }
 const OFF = '11r9jho ord6up fys0ea', OTHERS = 'u3zv5i 1fup96j a2zs6s jcsg4b zraoxd iv4ma0';
-const ON = '1hdjvbj k09eu0 3t74en';   // re-pin only from a change that is meant to move Adults
+const ON = 'y3iijd 10bqsal 1xpnjjx';   // re-pin only from a change that is meant to move Adults. Re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt), which moves Adults on purpose (was 1hdjvbj k09eu0 3t74en); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pin back
 
 // 1. The setting, and SPACE off as the build before it. These pins came before the hold set the pass's length (PASS_LEN, src/passing.js,
-// 2026-12-19), so they are taken with it off; tools/pass-length.mjs pins it on
+// 2026-12-19), so they are taken with it off; tools/pass-length.mjs pins it on. OFF and OTHERS are 32a8e74's own, so they are taken with the
+// ruck as it was before Use It too (ruckBeforeUseIt: the box 5/4/3m, no Use It); tools/contact.mjs checks the ruck
 const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;
 ok(S.SPACE.on && JSON.stringify(S.SPACE.react) === '[0,0.3,0]', 'on, 0.3 s on Adults and nothing on the other levels');
-ok(others() === OTHERS, 'Juniors, Professional, International, a tool\'s match, Minis and Two Player play as 32a8e74 with it on');
-{ const a = adults(); ok(a === ON, `Adults plays as pinned with it on (${a}, pinned ${ON})`); ok(a.split(' ').every((v, i) => v !== OFF.split(' ')[i]), 'and not as it did before'); }
-S.SPACE.on = false; ok(adults() === OFF, 'SPACE off: Adults plays as 32a8e74, draw for draw'); S.SPACE.on = true;
+ok(ruckBeforeUseIt(others)() === OTHERS, 'Juniors, Professional, International, a tool\'s match, Minis and Two Player play as 32a8e74 with it on');
+{ const a = adults(), was = ruckBeforeUseIt(adults)(); ok(a === ON, `Adults plays as pinned with it on (${a}, pinned ${ON})`); ok(was.split(' ').every((v, i) => v !== OFF.split(' ')[i]), 'and not as it did before (the ruck as 32a8e74 had it, so the moment alone)'); }
+S.SPACE.on = false; ok(ruckBeforeUseIt(adults)() === OFF, 'SPACE off: Adults plays as 32a8e74, draw for draw'); S.SPACE.on = true;
 if (PL) PL.on = PL0;
 
 // 2. Who has it

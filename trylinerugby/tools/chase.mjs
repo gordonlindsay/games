@@ -288,8 +288,9 @@ if (run && !args.length) {
    step down, play three of these matches, so the pins below move with it (R_). With LOCAL off (1.6) and with the rerating off (8089294)
    this build gives the pins as they were exactly (each in a child: rerateProofs). */
 const R_BASE = '16v9b5i 36dzoc niaj6d pbiaeu r2dio8 1nynl85 yuvz5n 14aj7cd 1eq8iw4', R_ON = '1avhm1v nc3l7h 1jhwso5 pbiaeu 1isrhjz elx96l yuvz5n 14aj7cd rtzhmq';
-const R_ON_REACT = '1os82k9 16br1k0 1xd57pm pbiaeu o7c3tm 1a8kuz8 yuvz5n 14aj7cd uv5wng', R_SHIPS = '1pcpegr 1ide1kv rg8a5 ul39m7 15da0a9 1b7yt5j dy8a40 1i7bg4i 1izrrmv';
-// R_SHIPS re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents'
+const R_ON_REACT = '1os82k9 16br1k0 1xd57pm pbiaeu o7c3tm 1a8kuz8 yuvz5n 14aj7cd uv5wng', R_SHIPS = '1pcpegr 1ide1kv 1qjva2w gj1viv u6dlh9 1y23yw2 dy8a40 13sx1wu 1dhqsfk';
+// R_SHIPS re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the tool's match, Easy, Normal and Hard as played and Two Player moved, and the count of draws with them; AI v AI, the demo and Kids did not (was 1pcpegr 1ide1kv rg8a5 ul39m7 15da0a9 1b7yt5j dy8a40 1i7bg4i 1izrrmv); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pin back.
+// Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents'
 // shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box), and at its fifth (19 Nov: the
 // round-the-ruck waypoint `inset` m past `round` aside, so seek never stalls him just short of it; Two Player and the draw count moved,
 // 1aam3so 1x0hn4n before): the tool's match, Easy, Normal and Hard as played, Kids and Two Player, where

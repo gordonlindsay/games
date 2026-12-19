@@ -46,7 +46,14 @@ const RUCK = { t:{ quick:0.7, normal:1.0, slow:1.5 }, quickLead:0.3, attHead:0.3
    the ball never jumps a man across the pitch. A thumb still pushing forward from the run used to drive him 4 to 11m through the
    gap the defence leaves, and the ball appeared on him there. CPU sides never have a picker, a wait or a shield.
    RUCKPICK='{"on":false}' is 8fb3bc0 (1.10) draw for draw. */
-const RUCKPICK = { on:true, ahead:0.5, wide:[5,4,3], touch:0.5, deep:4, in:0.02, acc:20, spare:0.1, put:0.35, wait:[1.0,0.6,0.3], waitLast:[3.0,2.0,1.0], round:2.4, front:2.0, inset:0.15, shield:true };
+const RUCKPICK = { on:true, ahead:0.5, wide:[4,3,2], kidsWide:5, maulWide:[5,4,3], touch:0.5, deep:4, in:0.02, acc:20, spare:0.1, put:0.35, wait:[1.0,0.6,0.3], waitLast:[3.0,2.0,1.0], useIt:[0,1.5,1.0], round:2.4, front:2.0, inset:0.15, shield:true };
+/* Use It (19 Dec 2026, the owner: "the size of the box needs to be reduced for adults at least... if it takes too long, it should say
+   something like use it... the ball's dead... it'll switch to the other side"). His choices: the box 4/3/2m either side of the mark on
+   Juniors/Adults/Professional (Kids keeps kidsWide, 1.10.1's 5m; the maul's own quick ruck after its Use It keeps maulWide, the box as it was,
+   as his ask was the pick-up after a tackle); on Adults and up, when the ruck's time is up and the picker is still
+   outside the box, the ball waits `wait` s for him quietly as before; then the referee calls Use It (a banner and the whistle) and it
+   waits useIt s more (1.5 on Adults, 1.0 on Professional and International); not in by then, it is a scrum to the other side (restart 'ruckUnused'), with no penalty or turnover
+   roll. Juniors and Kids (useIt 0) keep the old wait and the hand-off to a team-mate at the base, and never lose the ball this way */
 // wide, wait and waitLast tighten with the human side's level (Easy, Normal, Hard), so Easy is the 1.10.1 pick-up and Normal and Hard give less room and less
 // time (11 Dec 2026). A number in place of an array, as the harness may pass, is used at every level
 const rpk = (k, t) => { const v = RUCKPICK[k]; return Array.isArray(v) ? v[levelOf(t)] : v; };

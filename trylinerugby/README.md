@@ -1389,22 +1389,35 @@ The ladder would have gone backwards at County, so that is what moved, and only 
   the ruck line who can reach its base in time (the box below, no more than 4m back, at full pace with 0.1s to spare,
   timed on the run he will actually make); failing that, the nearest behind it who can with the ball held for him
   (below); failing that, whoever of all gets there soonest, who can be a man ahead of the ball. While the ruck is down
-  the stick moves him only inside a box behind the ball: from 0.5m behind the ruck line back, within 5m either side of
-  the mark on Easy (4m on Normal, 3m on Hard) and 0.5m in from touch, sliding along its edge (`RUCKPICK` in `src/duels.js`). A man outside the box, one
+  the stick moves him only inside a box behind the ball: from 0.5m behind the ruck line back, within 4m either side of
+  the mark on Juniors (Easy), 3m on Adults (Normal) and 2m on Professional and International (Hard), 5m on Kids, and
+  0.5m in from touch, sliding along its edge (`RUCKPICK` in `src/duels.js`). A man outside the box, one
   who stood wide or ahead, or was pushed out, runs into it at full pace whatever the stick says, held or let go,
   through his own team-mates, and round the tackled man and the tackler when he starts in front of the ball beside the
   ruck (running straight back, they held him up 1.3m in front of the line), aimed a little past the 2.4m aside where he
   turns in, so he never pulls up just short of it. No opponent's shove moves him while the
   ruck is down, in the box or on his way in: a man running across to his own ruck spot steps round him. If the ruck's
-  time is up and he is still outside, the ball waits at the base for him and comes out on the step he gets in: 1s at
-  most on Easy (0.6s on Normal, 0.3s on Hard), or 3s (2s, 1s) when nobody else is behind the ball to take it. Normal
-  and Hard were tightened on 11 December 2026 (the owner, on build 3: the pick-up "seems like it's pretty generous"; Easy and
-  Kids keep the 1.10.1 box and wait). With the shorter wait, a picker who has not got in can lose the ball to a team-mate at
-  the base, and the ring goes with it: about once in 600 rucks on Normal and Hard in 40 casual-bot matches a level, never on Easy. The defence holds its ruck line and the tackler stays
-  down meanwhile, and a CPU side never waits. A man a shove has nudged just outside (0.35m or less) and who is not
-  running in is not waited on: he takes it at once, put back on the box's edge. If he is still further out after the
-  wait, he is not moved at all, and the nearest free man to the mark at or behind the ruck line takes it where he
-  stands. So the man you control is the man who takes the ball, at the base, and it never jumps its carrier: in 4,000
+  time is up and he is still outside, the ball waits at the base for him and comes out on the step he gets in. On
+  Juniors and Kids it waits 1s at most, or 3s when nobody else is behind the ball to take it, and then a team-mate at
+  the base takes it (below). On Adults and up it waits quietly for 0.6s (0.3s on Professional and International); then
+  the referee calls Use It (a banner and the whistle) and it waits 1.5s more on Adults, 1s on Professional and
+  International; not in by then, it is a scrum to the other side, labelled Not Used, with no penalty or turnover roll
+  (restart `ruckUnused`), and no team-mate takes it. The maul's own quick ruck (it has called Use It already) and, in
+  Pro Mode, a picker the computer runs (the ring stays on your man) keep the quiet wait and the hand-off at every level.
+  How it got here: Normal and Hard were tightened on 11 December 2026 (the owner, on build 3: the pick-up "seems like
+  it's pretty generous") to a 4m and 3m box and a 0.6s and 0.3s wait (2s and 1s with nobody else behind), Easy and
+  Kids keeping the 1.10.1 box (5m) and wait. With the shorter wait a picker who had not got in could lose the ball to a
+  team-mate at the base, and the ring went with it: about once in 600 rucks on Normal and Hard in 40 casual-bot matches
+  a level, never on Easy. On 19 December 2026 the owner asked for a smaller box "for adults at least" and a "use it"
+  call: the box went to 4m, 3m and 2m (Kids keeping 5m), and on Adults and up Use It and the Not Used scrum took the
+  place of the hand-off. Measured in 20 casual-bot matches a level and stick: Use It at 2 to 6% of your rucks on Adults
+  and 7 to 20% on Professional, a scrum at none on Adults and up to 1.7% on Professional with the stick held sideways;
+  never on Juniors. The defence holds its ruck line and the tackler stays down while the ball waits, and a CPU side
+  never waits. A man a shove has nudged just outside (0.35m or less) and who is not running in is not waited on: he
+  takes it at once, put back on the box's edge. Where there is no Use It (Juniors, Kids, the maul's own ruck, a Pro
+  Mode picker the computer runs), if he is still further out after the wait he is not moved at all, and the nearest
+  free man to the mark at or behind the ruck line takes it where he stands. So the man you control is the man who takes
+  the ball, at the base, and it never jumps its carrier: in 4,000
   casual-bot matches on Easy and Normal on fresh seeds (the stick held forward, let go, or held 41 or 60 degrees off
   forward through every ruck), the ring never changed man at a release, against once (6.45m) for 1.10.1's fourth cut
   on the same seeds, 7 times over 3m in 2,000 for its third and 1.35 times a match up to 17m for its second with the
@@ -1419,6 +1432,18 @@ The ladder would have gone backwards at County, so that is what moved, and only 
   through the gap the defence leaves, where the ball appeared on him with no pass: in 40 casual-bot matches with the
   stick held forward through every ruck, 6 a match, none with it let go. A CPU side has no picker, so AI v AI and the
   demo are unchanged; `RUCKPICK='{"on":false}'` is 1.10 (8fb3bc0) draw for draw.
+  **Re-pinned for Use It, with the proof** (19 December 2026). The narrower box and Use It move every seeded match the
+  bot plays your side's rucks in, Juniors and Two Player included (the box is narrower there too); AI v AI, the demo
+  and the Kids matches did not move. With `RUCKPICK='{"wide":[5,4,3],"useIt":0}'` this build gives every old pin
+  exactly. Re-pinned, each with a note: `tools/career.mjs`, `career-pro.mjs` (all three), `career-life.mjs` (all
+  three), `cups.mjs`, `home.mjs`, `kids.mjs`, `locker.mjs` and `traits.mjs`; the as-shipped pins of `edge.mjs`,
+  `knock.mjs`, `calls.mjs` and `chase.mjs` (`R_SHIPS`); `space.mjs`'s Adults with the moment on and
+  `pass-length.mjs`'s six with the hold on. Their proof chains (`RUCKPICK` off in a child, 8fb3bc0) did not move. The
+  pins taken from an older build's bundle are taken with the ruck as it was (`ruckBeforeUseIt` in
+  `tools/harness.mjs`): `space.mjs`'s 32a8e74 pins and `pass-length.mjs`'s 32643fa pin. `kits.mjs`'s KITS-off child
+  draws the ruck box at 5/4/3m, so both its baselines hold. `career-season.mjs` plays its scripted careers with the
+  ruck as it was, as it does with `PASS_LEN` off: with Use It, B's year 1 European Cup draws differently, Dublin Women
+  miss year 2's league on the draws that follow, and her call-up and Team Spirit move with it.
 - **Sprint** (2026-10-13): a third button, in a fan with B round A. It is a **meter that refills**, used by **holding**:
   it drains while held (2s from full) and refills while not (10s from empty, 7s on Easy). A sprint needs a fifth of
   the meter to start, and letting go stops it at once with a 0.3s ease-out. **Taps buy nothing:** the ease-out is

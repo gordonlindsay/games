@@ -169,6 +169,10 @@ export async function rerateProofs(fileUrl, before, ok, was = before) {
    withoutSpace runs with both off. The rest of each tool runs with it on; tools/pass-length.mjs pins it on, and off as 32643fa. */
 export const withoutPassLen = fn => (...a) => { const P = T.contact && T.contact.PASS_LEN, on = !!(P && P.on); if (P) P.on = false; try { return fn(...a); } finally { if (P) P.on = on; } };
 export const withoutSpace = fn => withoutPassLen((...a) => { const S = T.space && T.space.SPACE, on = !!(S && S.on); if (S) S.on = false; try { return fn(...a); } finally { if (S) S.on = on; } });
+/* The ruck's Use It (19 Dec 2026, RUCKPICK in src/duels.js) narrowed the pick-up box from 5/4/3m to 4/3/2m and gave Adults and up the Use It
+   call, so a pin taken from an older build's bundle and claimed draw for draw holds only with the ruck as it was: ruckBeforeUseIt(fn) is fn,
+   run with the box at 5/4/3m and no Use It, what RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives. Pins of the game as it ships are re-pinned. */
+export const ruckBeforeUseIt = fn => (...a) => { const R = T.contact && T.contact.RUCKPICK, was = R && { wide:R.wide, useIt:R.useIt }; if (R) { R.wide = [5, 4, 3]; R.useIt = 0; } try { return fn(...a); } finally { if (R) Object.assign(R, was); } };
 // The old one-player fingerprints predate team tactics and adaptive cover. Restore those
 // match options after the UI starts a pinned match, before the first tick. Each new match sets its own options.
 export function historicalOpposition() {

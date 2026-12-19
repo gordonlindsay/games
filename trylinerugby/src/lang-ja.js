@@ -170,6 +170,7 @@ LANG_WORDS.ja = {
   // maul.js
   "Maul":"モール",
   "Use It":"ボールを出して！",
+  "Not Used":"ボール出ず",
   "Maul Try":"モールトライ",
   "Push":"プッシュ",
   "Steer":"向きを決める",

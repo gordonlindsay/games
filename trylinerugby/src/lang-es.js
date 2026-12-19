@@ -170,6 +170,7 @@ LANG_WORDS.es = {
   // maul.js
   "Maul":"Maul",
   "Use It":"¡A jugarla!",
+  "Not Used":"No jugado",
   "Maul Try":"Try de maul",
   "Push":"Empujar",
   "Steer":"Dirigir",

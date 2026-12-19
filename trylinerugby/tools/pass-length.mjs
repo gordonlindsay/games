@@ -17,7 +17,7 @@
 // node tools/pass-length.mjs           (VERBOSE=1 lists every check)
 // node tools/pass-length.mjs --pins    prints this build's fingerprints with PASS_LEN on (ON) and off; GAME=<32643fa>/index.html node tools/pass-length.mjs --pins gives OFF
 process.env.SEED ??= '31';
-const { T, reseed, rndCalls, bot } = await import('./harness.mjs');
+const { T, reseed, rndCalls, bot, ruckBeforeUseIt } = await import('./harness.mjs');
 const C = T.contact, S = T.sides, X = T.teams, D = T.debug, STEP = T.STEP, M = () => T.M, P = C.PASS_LEN;
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
@@ -30,16 +30,19 @@ const pins = () => [play(61, { diff:0, arcade:true }), play(62, { diff:1, arcade
   play(65, { arcade:true, duels:'off', humans:[true, true], levels:[1, 1] }), play(66, { auto:true, humans:[false, false], diff:1 })].join(' ');   // Juniors, Adults, Professional (a tool's match), Minis, Two Player, AI v AI
 if (process.argv.includes('--pins')) { if (P) { P.on = true; console.log(`ON '${pins()}'`); P.on = false; } console.log(`OFF '${pins()}'`); process.exit(0); }
 const OFF = 'tum1p1 58ottf supju7 3tzz0f q8qzyn dj7tym';   // GAME=<32643fa>/index.html node tools/pass-length.mjs --pins
-const ON = '1v6xehz hfl28m 1472fvz snuaob 1wen51f 1r19laj';   // the same six with PASS_LEN on, as this build ships (ee1c4fd's review): the other tools pin their matches with it off, so these are the shipped game's. Re-pin only from a change that moves them on purpose
+const ON = '1fsgbxg s8eoij imzq09 snuaob i2rxf2 1r19laj';   // the same six with PASS_LEN on, as this build ships (ee1c4fd's review): the other tools pin their matches with it off, so these are the shipped game's. Re-pin only from a change that moves them on purpose
 // Re-pinned when an ordinary pass's arc was capped at PASS_LEN.top (the review of 2026-12-19, 5b): Adults (62) and AI v AI (66) each have an
 // ordinary pass (18.0m and 13.8m) that the uncapped arc carried over a defender's 2.3m reach and the capped one does not, so he gets his roll
 // there. With the cap lifted (PASS_LEN='{"top":99}' node tools/pass-length.mjs --pins) this build gives the pin before it,
 // '1v6xehz 1j3df0t 1472fvz snuaob 1wen51f yfiav5', exactly
+// Re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): Juniors, Adults, Professional and Two Player moved (were
+// 1v6xehz hfl28m 1472fvz and 1wen51f), Minis and AI v AI did not; RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old ON back. OFF is
+// 32643fa's own, so it is taken with the ruck as it was before Use It (ruckBeforeUseIt: the box 5/4/3m, no Use It); tools/contact.mjs checks the ruck
 P.on = true;   // this tool pins it on, whatever the env says (a gate run with PASS_LEN='{"on":false}' still checks it)
 ok(P.on && JSON.stringify(P.tap) === '[9,9.5,10]' && JSON.stringify(P.max) === '[12,15,18]' && P.over === 1.5 && P.full === 0.75, 'on, a tap reaches 9, 9.5 and 10m (Minis, Juniors, Adults), a full hold 12, 15 and 18m at 0.75s, 1.5m of give');
-{ const on = pins(); P.on = false; const off = pins(); P.on = true;
+{ const on = pins(), was = ruckBeforeUseIt(pins)(); P.on = false; const off = ruckBeforeUseIt(pins)(); P.on = true;
   ok(off === OFF, `PASS_LEN off: Juniors, Adults, Professional, Minis, Two Player and AI v AI play as 32643fa, draw for draw (${off}, pinned ${OFF})`);
-  ok(on.split(' ').every((v, i) => v !== OFF.split(' ')[i]), 'and with it on every one of them plays differently');
+  ok(was.split(' ').every((v, i) => v !== OFF.split(' ')[i]), 'and with it on every one of them plays differently (the ruck as 32643fa had it, so the hold alone)');
   ok(on === ON, `PASS_LEN on: the same six play as pinned (${on}, pinned ${ON})`); }
 
 // staging: the carrier of team 0 at (60, 35) running upfield, his teammates where a test puts them (back: metres behind, wide: across, + is screen down), the other side 45m+ away

@@ -403,6 +403,7 @@ const RESTARTS_NORMAL = {
   knockOn:        { kind:'scrum',   label:K_('Knock-On') },
   heldInGoal:     { kind:'scrum',   label:K_('Held in Goal') },
   maulHeldUp:     { kind:'scrum',   label:K_('Held Up') },
+  ruckUnused:     { kind:'scrum',   label:K_('Not Used') },
   deadBallCarried:{ kind:'scrum',   label:K_('Dead Ball') },
   touchCarried:   { kind:'lineout', label:K_('Into Touch') },
   touchKick:      { kind:'lineout', label:K_('Into Touch') },
