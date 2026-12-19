@@ -217,9 +217,11 @@ try {
       const loud = (d, a, b) => { const n = Math.floor(rate*0.4); let s = 0, best = 0; for (let i = Math.floor(a*rate); i < Math.floor(b*rate); i++) { s += d[i]*d[i]; if (i - n >= Math.floor(a*rate)) s -= d[i - n]*d[i - n]; if (s > best) best = s; } return db(best/n); };
       const go = async o => { seed = o.seed; Math.random = rnd; const T = 2.5, a = new OfflineAudioContext(1, rate*9, rate); sndNoiseMake(a); const bus = sndBus(a);
         const V = o.bed ? bedBuild(a, bus.input, false, { e:1, tense:0, t:0, sink:-1 }) : null;
-        // the swell as the game sets it for a crowd at full cry (bedSwellTo, src/sound.js: since the review of 2026-12-19 a crowd at full cry gives way to the roar)
-        a.suspend(T).then(() => { if (V && o.swell) { const g = V.swell.gain, [, hold, back] = SOUND.swell.roar, up = bedSwellTo('roar', 1); g.setValueAtTime(1, T); g.linearRampToValueAtTime(up, T + 0.25); g.setTargetAtTime(1, T + 0.25 + hold, back/3); }
-          if (o.roar) { seed = o.seed + 99; sndStart(a, bus.input, 'roar'); } a.resume(); });
+        // the swell as the game sets it for a crowd at full cry (bedSwellTo, src/sound.js: since the review of 2026-12-19 a crowd at full cry gives way to the roar).
+        // A copy of the game from before then has no bedSwellTo and swelled to SOUND.swell.roar[0] from any crowd: that is read instead, so this check measures
+        // that copy as it was and fails on it, rather than stopping in the suspended render (an error in this callback would leave it suspended for ever)
+        a.suspend(T).then(() => { try { if (V && o.swell) { const g = V.swell.gain, [up0, hold, back] = SOUND.swell.roar, up = typeof bedSwellTo === 'function' ? bedSwellTo('roar', 1) : up0; g.setValueAtTime(1, T); g.linearRampToValueAtTime(up, T + 0.25); g.setTargetAtTime(1, T + 0.25 + hold, back/3); }
+          if (o.roar) { seed = o.seed + 99; sndStart(a, bus.input, 'roar'); } } finally { a.resume(); } });
         const d = (await a.startRendering()).getChannelData(0); Math.random = real; return d; };
       const t = { lead:0, over:0, pull:0, after:0, n:4 };
       for (let i = 0; i < t.n; i++) {
@@ -277,7 +279,7 @@ try {
           const P = { swell:V.swell.gain, crowd:V.crowd.gain, tone:V.tone.frequency, rouse:V.rouse && V.rouse.gain, murmur:V.murmur && V.murmur.gain, mood:V.mood && V.mood.gain };
           for (const [k, { init, ev }] of Object.entries(C.params)) { const p = P[k]; p.setValueAtTime(init, 0);
             for (const [ty, v, t, c] of ev) { if (ty === 'cancel') p.cancelScheduledValues(v); else if (ty === 'set') p.setValueAtTime(v, t); else if (ty === 'lin') p.linearRampToValueAtTime(v, t); else if (ty === 'exp') p.exponentialRampToValueAtTime(v, t); else p.setTargetAtTime(v, t, c); } } }
-        if (o.snd) C.sounds.forEach(([t, k], i) => a.suspend(Math.round(t*rate/128)*128/rate).then(() => { seed = o.seed + 99 + i; sndStart(a, bus.input, k); a.resume(); }));
+        if (o.snd) C.sounds.forEach(([t, k], i) => a.suspend(Math.round(t*rate/128)*128/rate).then(() => { try { seed = o.seed + 99 + i; sndStart(a, bus.input, k); } finally { a.resume(); } }));
         const b = await a.startRendering(), L = b.getChannelData(0), R = b.getChannelData(1), d = new Float32Array(L.length); Math.random = real;
         for (let i = 0; i < L.length; i++) d[i] = (L[i]*L[i] + R[i]*R[i])/2;   // the power of the two sides: the same wherever the ground's panner leans
         return d; };
