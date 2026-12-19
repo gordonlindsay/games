@@ -1,7 +1,7 @@
 // The hold sets the pass's length (src/passing.js, PASS_LEN; README.md, Long pass): the owner, 2026-12-19, "huge long passes happening at a
 // tap. Tap should be near pass and longer hold longer pass". Staged passes through the real shownPass, the input path and doPass, then a census
 // of bot matches, and PASS_LEN off playing exactly as 32643fa, the build before it.
-//   1. the table, and PASS_LEN off as 32643fa (seeded matches on every level, Minis and Two Player, against pins taken from that build)
+//   1. the table, and PASS_LEN off as 32643fa (seeded matches on every level, Minis and Two Player, against pins taken from that build), and the same six pinned with it on (ON)
 //   2. a tap: the nearest man on the stick's side within a tap's reach, never the man in space further out; nobody that close is No Support
 //   3. the hold: nothing for LONG.arm, then the length grows to the age's max at PASS_LEN.full, the ring stepping out man by man (gold past
 //      the nearest, his faint ring kept), and it throws itself at PASS_LEN.full through the real input path
@@ -12,7 +12,7 @@
 //   8. the drawing: the length filling round the passer's ring, the ball spinning in the air, its soft shadow, the passer's follow-through,
 //      and its cost over whole matches on Mid and Top (tools/camera.mjs measures its seeded matches with PASS_LEN off)
 // node tools/pass-length.mjs           (VERBOSE=1 lists every check)
-// node tools/pass-length.mjs --pins    prints this build's fingerprints with PASS_LEN off; GAME=<32643fa>/index.html node tools/pass-length.mjs --pins gives OFF
+// node tools/pass-length.mjs --pins    prints this build's fingerprints with PASS_LEN on (ON) and off; GAME=<32643fa>/index.html node tools/pass-length.mjs --pins gives OFF
 process.env.SEED ??= '31';
 const { T, reseed, rndCalls, bot } = await import('./harness.mjs');
 const C = T.contact, S = T.sides, X = T.teams, D = T.debug, STEP = T.STEP, M = () => T.M, P = C.PASS_LEN;
@@ -25,13 +25,15 @@ const near = (a, b, e) => Math.abs(a - b) <= e, hyp = Math.hypot;
 const play = (seed, o) => { reseed(seed); const r = rndCalls(); T.newMatch(X.NATIONS[0], X.NATIONS[3], { halfLen:90, headless:true, humans:[true, false], duels:'live', ...o }); let n = 0; while (!M().over && n < 200000) { if (!o.humans || o.humans[0]) bot(0); if (o.humans && o.humans[1]) bot(1); T.update(STEP); n++; } return fnv(JSON.stringify([M().score, M().tries, M().stats, n, rndCalls() - r])); };
 const pins = () => [play(61, { diff:0, arcade:true }), play(62, { diff:1, arcade:true }), play(63, { diff:2 }), play(64, { diff:0, arcade:true, kids:true, kidsR:0.5 }),
   play(65, { arcade:true, duels:'off', humans:[true, true], levels:[1, 1] }), play(66, { auto:true, humans:[false, false], diff:1 })].join(' ');   // Juniors, Adults, Professional (a tool's match), Minis, Two Player, AI v AI
-if (process.argv.includes('--pins')) { if (P) P.on = false; console.log(`OFF '${pins()}'`); process.exit(0); }
+if (process.argv.includes('--pins')) { if (P) { P.on = true; console.log(`ON '${pins()}'`); P.on = false; } console.log(`OFF '${pins()}'`); process.exit(0); }
 const OFF = 'tum1p1 58ottf supju7 3tzz0f q8qzyn dj7tym';   // GAME=<32643fa>/index.html node tools/pass-length.mjs --pins
+const ON = '1v6xehz 1j3df0t 1472fvz snuaob 1wen51f yfiav5';   // the same six with PASS_LEN on, as this build ships (ee1c4fd's review): the other tools pin their matches with it off, so these are the shipped game's. Re-pin only from a change that moves them on purpose
 P.on = true;   // this tool pins it on, whatever the env says (a gate run with PASS_LEN='{"on":false}' still checks it)
 ok(P.on && JSON.stringify(P.tap) === '[9,9.5,10]' && JSON.stringify(P.max) === '[12,15,18]' && P.over === 1.5 && P.full === 0.75, 'on, a tap reaches 9, 9.5 and 10m (Minis, Juniors, Adults), a full hold 12, 15 and 18m at 0.75s, 1.5m of give');
 { const on = pins(); P.on = false; const off = pins(); P.on = true;
   ok(off === OFF, `PASS_LEN off: Juniors, Adults, Professional, Minis, Two Player and AI v AI play as 32643fa, draw for draw (${off}, pinned ${OFF})`);
-  ok(on.split(' ').every((v, i) => v !== OFF.split(' ')[i]), 'and with it on every one of them plays differently'); }
+  ok(on.split(' ').every((v, i) => v !== OFF.split(' ')[i]), 'and with it on every one of them plays differently');
+  ok(on === ON, `PASS_LEN on: the same six play as pinned (${on}, pinned ${ON})`); }
 
 // staging: the carrier of team 0 at (60, 35) running upfield, his teammates where a test puts them (back: metres behind, wide: across, + is screen down), the other side 45m+ away
 const team = id => ({ id, name:id, kit:'#1a1a1a', trim:'#f2efe6', pace:3, power:3, handling:3, kicking:3 });
