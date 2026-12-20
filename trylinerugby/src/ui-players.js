@@ -105,7 +105,8 @@ function playersRemoveAsk(id) {
   if (!p || p.on || !playersManaging) return;
   if (playersRmCard) playersRemoveClose(false);
   const name = playersName(p), pad = lastDev === 'pad', act = document.activeElement || null, ring = pad && focusEl ? focusEl : null;
-  $('rm-q').textContent = T_('Remove {0}?', name);
+  const q = T_('Remove {0}?', name), at = langCode === 'ja' ? q.indexOf(name) : -1;
+  $('rm-q').innerHTML = at < 0 ? esc(q) : esc(q.slice(0, at + name.length)) + '<wbr>' + esc(q.slice(at + name.length));   // Japanese keeps 削除 whole (styles.css): a long name may go on a line of its own, never a word broken
   $('rm-line').textContent = T_('{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.', name);
   $('rm-go').textContent = T_('Remove {0}', name);
   $('rm-keep').textContent = T_('Keep {0}', name);

@@ -2629,6 +2629,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 #m-remove{z-index:37}
 #m-remove .card{width:min(460px,100%);gap:12px;padding:18px}
 #m-remove h3{overflow-wrap:anywhere}
+:root:lang(ja) #m-remove h3{word-break:keep-all;overflow-wrap:normal}   /* Japanese (20 Dec 2026, the review): 削除 was broken 削 / 除 at every size; kept whole, the line is made smaller to fit (src/lang.js) */
+:root:lang(ja) #rm-line,:root:lang(ja) .su-why{word-break:keep-all;overflow-wrap:anywhere}   /* and a sentence breaks after 、 and 。, not 選 / 手権 or 変わりま / す; a word too long for the line still breaks rather than spill */
 #m-remove .row2 .btn{min-height:48px;padding-inline:10px;line-height:1.1}
 #m-remove:has(.padfocus) .btn:focus-visible:not(.padfocus){outline:none}   /* a controller's ring is the one outline */
 @media (orientation:landscape) and (max-height:440px){
