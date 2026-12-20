@@ -39,6 +39,9 @@ export const PROFILES = {
     duel:{ press:0.95, sd:0.12, flick:0.85, right:0.8 }, scrum:[5, 0.5], line:0.15, maul:5 },
 };
 const R = () => Math.random();
+// NOSPRINT=1 and NOSPRINTBALL=1 reach the casual adult too (20 Dec 2026: the sprint review found NOSPRINTBALL changed nothing for PROFILE=casual,
+// so the README's never-sprinting-with-the-ball row could not be re-run). They change no draw: with neither set he plays as he did
+const NOSPRINT = !!process.env.NOSPRINT, NOSPRINTBALL = !!process.env.NOSPRINTBALL;
 const gauss = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
 function adultDuel(c, P) {
   const inp = T.input, D = P.duel;
@@ -81,14 +84,14 @@ export function casualStep(P, S) {
       if (S.g) { const g = S.g, n = g.k++; if (n >= 9) S.g = null; else { jx = n < 3 ? 1 - 1.3*(n + 1)/3 : n < 5 ? -0.3 : -0.3 + 1.3*(n - 4)/4; jy = g.L*0.5; } }
       else if (R() < P.pass || (near < 2.6 && c.hold > 0.4 && R() < P.under)) inp.aPressed = true;
       if (!S.g && R() < P.chip) { inp.bPressed = true; inp.bDown = false; }
-      sprint = S.sprint && near > 6 && !S.g;
+      sprint = S.sprint && near > 6 && !S.g && !NOSPRINT && !NOSPRINTBALL;
     }
   } else if (S.def) {
     const t = b.state === 'held' ? b.carrier : null, tx = t ? t.x : b.state === 'air' ? b.f.x1 : b.x, ty = t ? t.y : b.state === 'air' ? b.f.y1 : b.y;
     const dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy) || 1;
     if (d > 0.5) { jx = dx/d + (R() - 0.5)*0.3; jy = dy/d + (R() - 0.5)*0.3; }
     if (t && d < 2.4 && R() < P.dive) inp.aPressed = true;
-    if (t && S.chase && d > 2.5 && d < 12 && T.contact.ahead(t, 0) === 0) sprint = true;   // run down a clean break
+    if (t && S.chase && d > 2.5 && d < 12 && T.contact.ahead(t, 0) === 0 && !NOSPRINT) sprint = true;   // run down a clean break
     if (sit !== 'att' && d > 12 && R() < P.sw) inp.bPressed = true;                     // Switch, now and then
   } else if (S.away) { jx = 1; jy = S.wob; }               // still pushing at the try line; otherwise the stick is let go
   const m = Math.hypot(jx, jy);
