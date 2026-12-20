@@ -74,6 +74,10 @@ function playersFit() {
 const playersRefit = () => { if (!$('s-players').hidden) playersFit(); };
 window.addEventListener('resize', playersRefit);
 if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) document.fonts.ready.then(playersRefit, () => {});
+/* and each face that comes later (the review, 20 Dec 2026): the typeface is split by alphabet (fonts.css), and a name's Ŵ or Ł sends for
+   its Latin Extended part only once the name is drawn, after fonts.ready has said yes; fitted in the fallback face, ŴŴŴŴŴŴŴŴŴŴŴŴ at 844x390
+   stayed at 19px with its ellipsis until the phone was turned */
+if (typeof document !== 'undefined' && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', playersRefit);
 /* A card's picture: the player's look in their club's kit (the art's standing player), else their club's shirt, else a plain one. */
 function playersPic(p) {
   const el = $('pl-grid').querySelector ? $('pl-grid').querySelector(`[data-pic="${p.id}"]`) : null;

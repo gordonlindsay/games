@@ -679,6 +679,20 @@ await (async () => {
       }
       await c.close();
     }
+    // a name in letters of the typeface's Latin Extended part (ŴŴŴŴŴŴŴŴŴŴŴŴ), sent for only once the name is drawn, after fonts.ready: fitted
+    // again as it arrives (loadingdone), never left at the fallback face's size with its ellipsis (the review: 19px and cut at 844x390)
+    for (const [w, h] of [[844, 390], [740, 360]]) {
+      const c = await browser.newContext({ viewport:{ width:w, height:h } }); await c.addInitScript(PERSON);
+      const p = await c.newPage(); await p.goto(base, { waitUntil:'load' });
+      const m = {}, list = [], ext = ['WWWWWWWWWWWW', '\u0174'.repeat(12), 'Sam'];
+      ext.forEach((nm, i) => { m[i ? K('p' + (i + 1)) : V1] = save(nm, 'p' + (i + 1)); list.push({ id:'p' + (i + 1), c:i }); });
+      m[IDX] = json({ v:1, on:'p1', n:3, list, gone:[] });
+      await p.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, m);
+      await p.reload({ waitUntil:'load' }); await p.waitForTimeout(1500);
+      const names = await p.evaluate(NAMES), bad = names.filter(x => x.cut || x.px < 12 || x.lines !== 1);
+      ok(names.length === 4 && !bad.length && names[0].px === names[1].px, `${w}x${h}: ${ext[1]} whole once its letters' face is in, the size of WWWWWWWWWWWW beside it (${names.map(x => `${x.t} ${x.px}px ${x.w}/${x.room}`).join(', ')})`);
+      await c.close();
+    }
     // every width a phone in landscape may be, 568 to 932 in 4s, at six heights, the page turned and fitted again as it goes (resize): the
     // widest names in English and in Japanese, three players and six, none drawn wider than its box, none under 12px
     for (const [lang, n] of [['en', 3], ['en', 6], ['ja', 3], ['ja', 6]]) for (const h of [320, 340, 375, 390, 414, 430]) {
