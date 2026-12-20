@@ -10922,6 +10922,7 @@ function coachMark(id) { if (!tipSeen(id)) { settings.tips.push(id); save(); } }
    ========================================================= */
 const PLAYERS_KEY = 'tryline.players', PLAYERS_BAK = 'tryline.v1.before-players', PLAYERS_BAD = 'tryline.players.bad', PLAYERS_BROKEN = 'tryline.v1.broken';
 const playersSaveKey = id => 'tryline.p.' + id;
+const playersBrokenKey = id => PLAYERS_BROKEN + '.' + id;   // a player's tryline.v1 that could not be read, set aside (playersBoot)
 const PLAYERS_ID = /^p[1-9]\d{0,2}$/, PLAYERS_PARKED = /^tryline\.p\.(p[1-9]\d{0,2})$/;
 const PLAYERS_MAX = 6;                                       // six players a phone: two rows of the picker with Add Player, no scroll at 568x320
 const PLAYER_NAME = 12;                                      // a first name or nickname, as Career's First Name (careerName): enough to tell a family apart
@@ -10991,8 +10992,9 @@ function cleanPlayers(o) {
   return out;
 }
 const playersText = p => JSON.stringify({ v:1, on:p.on, n:p.n, list:p.list, gone:p.gone, ...(p.b ? { b:p.b } : {}) });
-/* What a removed player leaves in storage, every key to go: their parked save, and the backup where it was made from their save. */
-const playersOwn = (p, id) => [playersSaveKey(id), ...(p.b === id ? [PLAYERS_BAK] : [])];
+/* What a removed player leaves in storage, every key to go: their parked save, a tryline.v1 of theirs set aside, and the backup where it was
+   made from their save. */
+const playersOwn = (p, id) => [playersSaveKey(id), playersBrokenKey(id), ...(p.b === id ? [PLAYERS_BAK] : [])];
 function playersParse(text) { try { return cleanPlayers(JSON.parse(text)); } catch (e) { return null; } }
 function playersWrite() { const ok = !!players && playersPut(PLAYERS_KEY, playersText(players)); playersLook(); return ok; }
 /* Two tabs, or the installed web app and a browser tab, on one phone (20 Dec 2026, the review: Switch Player in one, then any save in the
@@ -11052,14 +11054,15 @@ function playersBoot() {
     p = playersRebuild(v1);
     if (!p) { players = null; playersLook(); return; }
   }
-  if (!playersSaveOf(v1)) {                                  // tryline.v1 unreadable or missing: the active player's parked copy put back, else the first one readable
-    if (v1 != null && playersGet(PLAYERS_BROKEN) == null) playersPut(PLAYERS_BROKEN, v1);
-    for (const id of [p.on, ...p.list.map(e => e.id).filter(id => id !== p.on)]) {
-      const t = playersGet(playersSaveKey(id));
-      if (!playersSaveOf(t)) continue;
-      if (playersPut(STORE, t)) { p.on = id; v1 = t; playersDrop(playersSaveKey(id)); }
-      break;
-    }
+  /* tryline.v1 unreadable or missing: its text set aside as the active player's, the first time for each player (never over one already
+     kept, which may hold more of their game), and their own parked copy put back where there is one. Never another player's (20 Dec 2026,
+     the review: a half-written tryline.v1 opened the first readable parked save, so Ben's child played on in Ann's game and Ben dropped
+     off the list). With none of their own the active player plays on from a fresh game, as a phone with one save did when it could not be
+     read, still listed, and every other player stays parked where they were. */
+  if (!playersSaveOf(v1)) {
+    if (v1 != null && playersGet(playersBrokenKey(p.on)) == null) playersPut(playersBrokenKey(p.on), v1);
+    const t = playersGet(playersSaveKey(p.on));
+    if (playersSaveOf(t) && playersPut(STORE, t)) { v1 = t; playersDrop(playersSaveKey(p.on)); }
   }
   const who = playersWho(v1);
   if (who && who !== p.on) {                                 // tryline.v1 is the newest copy: its player is the active one
@@ -11070,7 +11073,7 @@ function playersBoot() {
   for (const id of p.gone.slice()) {                         // removals cut short: finished, never for the active player
     if (id === p.on || id === who) { p.gone = p.gone.filter(x => x !== id); continue; }
     const own = playersOwn(p, id);
-    for (const k of own) playersDrop(k);
+    for (const k of own) if (k === own[0] || playersGet(k) != null) playersDrop(k);   // the parked save always (the app's copy too), the rest where they are
     if (own.every(k => playersGet(k) == null)) { p.gone = p.gone.filter(x => x !== id); p.list = p.list.filter(e => e.id !== id); if (p.b === id) delete p.b; }
   }
   p.list = p.list.filter(e => e.id === p.on || playersGet(playersSaveKey(e.id)) != null);   // an Add Player cut short before its save was written
@@ -11185,7 +11188,7 @@ function playersRemove(id) {
     players.gone = players.gone.filter(x => x !== id); if (players.b === id) delete players.b;
     playersWrite();
   };
-  return Promise.all(own.map(playersDrop)).then(done, done);
+  return Promise.all(own.filter(k => k === own[0] || playersGet(k) != null).map(playersDrop)).then(done, done);
 }
 /* The next launch opens on the home, not Who's Playing?: set before the game's own reloads (a change, a union, an update). */
 function playersQuiet() { playersSession('tryline.quiet', '1'); }

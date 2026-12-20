@@ -310,8 +310,21 @@ function addPlayer(mem, name, steps = []) {
     ok(mem.get('tryline.players.bad') === '{broken', 'set aside once, never overwritten');
     mem = new Map([[V1, save('Ann')], [IDX, save('Ann')]]); P.reset(); X.load();
     ok(P.list() === null && mem.get(V1) === save('Ann'), 'a save\'s JSON where the index should be (a stand-in that answers every key with one): no players made, the save untouched');
-    mem = three(); mem.set(V1, '{cut sho'); P.reset(); X.load();
-    ok(mem.get('tryline.v1.broken') === '{cut sho' && P.list().on === 'p2' && nameIn(mem.get(V1)) === 'Ben' && !mem.has(K('p2')), 'tryline.v1 that cannot be read: set aside, and the first readable parked save put in its place');
+    // tryline.v1 that cannot be read (re-pinned 20 Dec 2026, the review: it used to open the first readable parked save, another player's)
+    mem = three(); mem.set(V1, '{cut sho');
+    const cut = page(Object.fromEntries(mem), ['out.name = T.profile.get().name || null; T.teams.save();']);   // a launch of its own: a page's globals start fresh
+    ok(cut.mem['tryline.v1.broken.p1'] === '{cut sho' && cut.state.players.on === 'p1' && same(cut.state.players.list.map(e => e.id), ['p1', 'p2', 'p3']) && nameIn(cut.mem[K('p2')]) === 'Ben' && nameIn(cut.mem[K('p3')]) === 'Cat' && cut.name === null, 'tryline.v1 that cannot be read: set aside as Ann\'s, Ann still the one playing (a fresh game, as one save that could not be read gave), Ben and Cat parked and listed');
+    ok(parse(cut.mem[V1]).who === 'p1' && !nameIn(cut.mem[V1]) && cut.state.champ === null, 'her first save: a fresh game of hers, nobody else\'s mixed in');
+    mem = new Map(Object.entries(cut.mem)); mem.set(V1, '{cut again'); P.reset(); X.load();
+    ok(mem.get('tryline.v1.broken.p1') === '{cut sho', 'cut again: the text first set aside is never overwritten');
+    mem = three(); mem.set(V1, save('Ben', 'p2')); mem.set(K('p1'), save('Ann', 'p1')); mem.delete(K('p2')); mem.set(IDX, json({ v:1, on:'p2', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }], gone:[] }));
+    mem.set(V1, mem.get(V1).slice(0, 60)); P.reset(); X.load();
+    ok(P.list().on === 'p2' && P.list().list.length === 3 && nameIn(mem.get(K('p1'))) === 'Ann' && mem.has('tryline.v1.broken.p2') && !mem.has('tryline.v1.broken.p1'), 'Ben\'s tryline.v1 cut at 60 characters: Ben still playing and listed, Ann\'s game parked, untouched (the review\'s case)');
+    mem = three(); mem.set(K('p1'), save('Ann', 'p1')); mem.set(V1, '{cut sho'); P.reset(); X.load();
+    ok(nameIn(mem.get(V1)) === 'Ann' && !mem.has(K('p1')) && P.list().on === 'p1', 'with a parked copy of the active player\'s own: that put back');
+    mem = three(); mem.set(V1, save('Ben', 'p2')); mem.set(K('p1'), save('Ann', 'p1')); mem.delete(K('p2')); mem.set('tryline.v1.broken.p1', '{old cut'); mem.set(IDX, json({ v:1, on:'p2', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }], gone:[] })); P.reset(); X.load();
+    await P.remove('p1');
+    ok(!mem.has('tryline.v1.broken.p1') && !mem.has(K('p1')), 'Ann removed: what was set aside of hers goes with her');
   }
 
   // 17. two tabs (20 Dec 2026, the review): tab B open on Ann; tab A changes player, makes the first Add Player, or removes a player;
