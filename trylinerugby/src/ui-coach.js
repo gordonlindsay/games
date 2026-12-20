@@ -15,7 +15,7 @@
      and the job on the left: the nation, the year, the target and the record. A window's end (s-coach-end) and the close season
      (s-coach-close) take the hub's place while they are due.
    - Squad Day (s-coach-squad): the pool by shirt, the 12 already picked (Pick For Me's), a tap in or out, Announce Squad at 12. The same
-     screen from the hub's Squad shows the pool, and a tap opens a man's page (s-coach-man): his skills, and his name to change.
+     screen from the hub's Squad shows the pool, and a tap opens a man's page (s-coach-player): his skills, and his name to change.
    - The team sheet (s-coach-sheet): seven shirt cards, Pick For Me's already, and the goal kicker's card. A shirt whose man is Tired or
      Spent, or who stands in for a first choice who is (or has a knock), is amber. A tap on a shirt lists the two or three who can wear it;
      C moves the captain's armband; the kicker's card lists the best kickers in the seven. Play, and a smaller Sim.
@@ -247,7 +247,7 @@ function hcManOpen(id) {
   hkManId = id;
   renderHcMan(m);
   $('hn-s').value = m.r || m.s; $('hn-k').value = m.k || ''; $('hn-note').hidden = true;
-  careerShow('s-coach-man');
+  careerShow('s-coach-player');
 }
 function renderHcMan(m) {
   $('hn-eyebrow').textContent = T_('No. {0}##shirt', m.pos) + ' · ' + hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age);
@@ -383,17 +383,17 @@ $('hr-go').addEventListener('click', () => { hcLast = null; hcHubOpen(); });
 function renderHcEnd() {
   const hc = headCoach, out = hcOutcome(hc), me = hkMe(hc);
   if (!out) return;
-  $('he-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
-  $('he-eyebrow').textContent = sideName(me) + ' · ' + T_('Year {0}', hc.year);
-  $('he-title').textContent = hcResultWord(hc, out);
-  $('he-title').classList.toggle('gold', out.won || out.triple);
-  $('he-line').textContent = out.press.length ? pressSay(out.press[0]) : ''; $('he-line').hidden = !out.press.length;
+  $('hv-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
+  $('hv-eyebrow').textContent = sideName(me) + ' · ' + T_('Year {0}', hc.year);
+  $('hv-title').textContent = hcResultWord(hc, out);
+  $('hv-title').classList.toggle('gold', out.won || out.triple);
+  $('hv-line').textContent = out.press.length ? pressSay(out.press[0]) : ''; $('hv-line').hidden = !out.press.length;
   const tiles = (out.place ? careerTile(T_('Place##table'), ordinal(out.place)) : '') + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
-  $('he-body').innerHTML = `<div class="cr-tiles" style="--n:${out.place ? 4 : 3}">${tiles}</div>${out.press[1] ? `<p class="he-press">${esc(pressSay(out.press[1]))}</p>` : ''}`;
+  $('hv-body').innerHTML = `<div class="cr-tiles" style="--n:${out.place ? 4 : 3}">${tiles}</div>${out.press[1] ? `<p class="hv-press">${esc(pressSay(out.press[1]))}</p>` : ''}`;
   const cal = hcCalendar(hc.year), at = cal.indexOf(hc.win), next = at >= 0 && at < cal.length - 1 ? T_(HC_WINDOWS[cal[at + 1]]) : T_('Close Season');
-  $('he-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(next)}</span>`;
-  storeMark($('he-go'), 'coach');
-  $('he-table').textContent = hcTableName(hc);
+  $('hv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(next)}</span>`;
+  storeMark($('hv-go'), 'coach');
+  $('hv-table').textContent = hcTableName(hc);
 }
 function hcOn() {                                      // Continue at a window's end: past year 1's Championship, the Full Game's
   if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcOn, msg:STORE_MSG.coach, backTo:'Career' }); return false; }
@@ -401,9 +401,9 @@ function hcOn() {                                      // Continue at a window's
   hcHubOpen();
   return true;
 }
-$('he-go').addEventListener('click', hcOn);
-$('he-back').addEventListener('click', goHome);
-$('he-table').addEventListener('click', hcTableOpen);
+$('hv-go').addEventListener('click', hcOn);
+$('hv-back').addEventListener('click', goHome);
+$('hv-table').addEventListener('click', hcTableOpen);
 
 /* ---------- the close season ---------- */
 function renderHcClose() {
@@ -456,4 +456,4 @@ $('hkt-back').addEventListener('click', () => hcHubOpen());
 
 /* the first controller press lands on the screen's main action */
 Object.assign(DEFAULT_FOCUS, { 's-coach-pick':() => $('hw-cards').querySelector && $('hw-cards').querySelector('.first'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),
-  's-coach-sheet':() => ($('hz-panel').hidden ? $('hz-play') : $('hz-done')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('he-go'), 's-coach-close':() => $('hy-go'), 's-coach-man':() => $('hn-go'), 's-coach-table':() => $('hkt-back') });
+  's-coach-sheet':() => ($('hz-panel').hidden ? $('hz-play') : $('hz-done')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => $('hn-go'), 's-coach-table':() => $('hkt-back') });

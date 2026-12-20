@@ -589,7 +589,7 @@ function pageScenes(T, H) {
       click('hk-go'); await cap('hub', 's-coach'); click('hk-play'); await cap('squad-day', 's-coach-squad'); click('hq-go'); await cap('hub-tests', 's-coach');
       click('hk-play'); await cap('sheet', 's-coach-sheet'); HC.shirtTap(6); await cap('sheet-shirt', 'hz-panel'); HC.shirtTap(8); await cap('sheet-kicker', 'hz-panel'); HC.shirtTap(0);
       click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go'); click('hk-table'); await cap('table', 's-coach-table');
-      HC.squadOpen('view'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-man');
+      HC.squadOpen('view'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-player');
       while (HC.get().stage === 'tests') HC.sim(); HC.hub(); await cap('end', 's-coach-end');
       HC.advance(); HC.announce(); while (HC.get().stage === 'tests') HC.sim(); HC.advance(); HC.hub(); await cap('close', 's-coach-close');
       // on to year 4's World Cup through the game's own calls (newYear only at a close season: setting the year by hand left the job on year 3's

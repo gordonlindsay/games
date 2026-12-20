@@ -258,7 +258,7 @@ function playTest(real, kicker) {
 // drew is read from its title, emptied before each step. The Career tile's way to the job, the chooser and its note, the New screen's two
 // kinds, Squad Day, the team sheet's amber, a Test's result card, and Kids with Pick For Me's choices only shown
 {
-  const U = T.coach, C = T.career, st = D.settings(), TITLES = { 's-coach':'hk-title', 's-coach-pick':'hw-cards', 's-coach-squad':'hq-title', 's-coach-sheet':'hz-title', 's-coach-result':'hr-title', 's-coach-end':'he-title' };
+  const U = T.coach, C = T.career, st = D.settings(), TITLES = { 's-coach':'hk-title', 's-coach-pick':'hw-cards', 's-coach-squad':'hq-title', 's-coach-sheet':'hz-title', 's-coach-result':'hr-title', 's-coach-end':'hv-title' };
   const clear = () => { for (const id of Object.values(TITLES)) { $(id).textContent = ''; $(id).innerHTML = ''; } };
   const drew = () => Object.keys(TITLES).filter(k => $(TITLES[k]).textContent || $(TITLES[k]).innerHTML).join();
   const step = fn => { clear(); fn(); return drew(); };
@@ -413,7 +413,7 @@ function playTest(real, kicker) {
   ok(!$('s-coach-pick').hidden && $('m-store').hidden && $('hw-career').classList.contains('locked') && /id="hw-coach"[\s\S]*Take the Job/.test($('hw-cards').innerHTML), 'a locked career and no job: the chooser, the career locked, Head Coach\'s card New');
   $('hw-coach').click(); ok(!$('s-career-new').hidden && T.coach.kind() === 'coach', 'and its New card: the New screen on Head Coach, a free first Championship');
   T.career.set(null); H.start({ nat:'WAL', cat:'men', seed:9 }); H.announce(); while (H.get().stage === 'tests') H.sim();
-  H.hub(); $('he-go').click();
+  H.hub(); $('hv-go').click();
   ok(!$('m-store').hidden && S.ui().feature === 'coach' && $('st-back').textContent === 'Back to Career' && $('st-msg').textContent === 'Your job is saved.', `Continue after year 1's Championship: the Unlock card, ${$('st-back').textContent}`);
   S.close(); ok(!$('s-coach-end').hidden, 'and closed, back on the window\'s end');
   S.setTier(null); H.end();

@@ -1000,7 +1000,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hr-news{display:flex;flex-direction:column;gap:6px}
 .hr-news p{margin:0;padding:8px 12px;border-radius:6px;background:var(--panel);font:700 15px/1.3 var(--body)}
 .hr-news .hr-pom{color:var(--flood)}
-.he-press{margin:0;color:var(--chalk-dim);font:700 15px/1.3 var(--body)}
+.hv-press{margin:0;color:var(--chalk-dim);font:700 15px/1.3 var(--body)}
 .hy-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .hy-list{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
 .hy-list .lbl{margin:0}
@@ -1018,9 +1018,9 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
   .cn-head .eyebrow{display:none}   /* the choice says Career's two kinds itself; the eyebrow's line goes back to the form */
   .hk-hub .cr-card{gap:8px}
   .hk-card .cr-shirt .jersey{width:48px;height:48px}
-  .hw-wrap,.hr-wrap,#s-coach-end .wrap,#s-coach-close .wrap,#s-coach-man .wrap,#s-coach-table .wrap,.hk-wide{gap:10px}
-  #s-coach-squad h2.title,#s-coach-sheet h2.title,#s-coach-result h2.title,#s-coach-end h2.title,#s-coach-close h2.title,#s-coach-man h2.title,#s-coach-table h2.title,#s-coach-pick h2.title{font-size:36px}
-  #s-coach-squad .btn.primary,#s-coach-sheet .btn.primary,#s-coach-result .btn.primary,#s-coach-end .btn.primary,#s-coach-close .btn.primary,#s-coach-man .btn.primary,#s-career-new #hk-go{min-height:50px}
+  .hw-wrap,.hr-wrap,#s-coach-end .wrap,#s-coach-close .wrap,#s-coach-player .wrap,#s-coach-table .wrap,.hk-wide{gap:10px}
+  #s-coach-squad h2.title,#s-coach-sheet h2.title,#s-coach-result h2.title,#s-coach-end h2.title,#s-coach-close h2.title,#s-coach-player h2.title,#s-coach-table h2.title,#s-coach-pick h2.title{font-size:36px}
+  #s-coach-squad .btn.primary,#s-coach-sheet .btn.primary,#s-coach-result .btn.primary,#s-coach-end .btn.primary,#s-coach-close .btn.primary,#s-coach-player .btn.primary,#s-career-new #hk-go{min-height:50px}
   .hz-acts .btn:not(.primary){min-height:50px}
   .hr-sc{font-size:34px}
   #hkt-line{display:none}   /* the pools' rule is on the hub already: the four pools in 375 */
