@@ -31,7 +31,7 @@ function playersOpen(from) {
   showScreen('s-players'); $('s-players').scrollTop = 0;
   profileFocus($('s-players'), DEFAULT_FOCUS['s-players']());
 }
-const playersName = p => p.name || T_('Player {0}', p.pos);
+const playersName = p => p.name || T_('Player {0}', p.num);   // by the id's number, which never changes (playersSaves)
 const playersAgeWord = p => (p.fresh ? T_(PLAYERS_NEW) : p.age ? T_((PROFILE_AGES.find(a => a.id === p.age) || {}).name || '') : '');
 function playersRender() {
   const list = playersSaves(), grid = $('pl-grid');
@@ -39,7 +39,7 @@ function playersRender() {
     const name = playersName(p), age = playersAgeWord(p), label = [name, age, p.on ? T_('Playing Now') : ''].filter(Boolean).join(', ');
     const rm = playersManaging && !p.on && list.length > 1 ? `<button class="btn pl-rm" data-rm="${p.id}" aria-label="${esc(T_('Remove {0}', name))}">${esc(T_('Remove'))}</button>` : '';
     return `<div class="pl-slot"><button class="btn pl-card" data-id="${p.id}" aria-label="${esc(label)}"${p.on ? ' aria-current="true"' : ''} style="--pc:${PLAYERS_COLOURS[p.c] || PLAYERS_COLOURS[0]}">`
-      + `<span class="pl-pic" data-pic="${p.id}" aria-hidden="true"></span>${playerBadge(p.c, p.name, p.pos)}<span class="pl-name" translate="no">${esc(name)}</span>`
+      + `<span class="pl-pic" data-pic="${p.id}" aria-hidden="true"></span>${playerBadge(p.c, p.name, p.num)}<span class="pl-name" translate="no">${esc(name)}</span>`
       + `<span class="pl-age">${esc(age)}</span>${p.on ? `<span class="pl-now">${esc(T_('Playing Now'))}</span>` : ''}</button>${rm}</div>`;
   };
   const add = list.length < PLAYERS_MAX && !playersManaging ? `<div class="pl-slot"><button class="btn pl-card pl-add" id="pl-add"><span class="pl-plus" aria-hidden="true">+</span><span class="pl-name">${esc(T_('Add Player'))}</span></button></div>` : '';
@@ -162,11 +162,11 @@ window.addEventListener('storage', playersStorage);
 /* ---------- the home and the Team tab ---------- */
 /* renderHome calls this: the badge beside the gear with two players or more, and the Team tab's row. */
 function playersHome() {
-  const many = !!(players && players.list.length > 1), e = playersEntry(), pos = e ? players.list.indexOf(e) + 1 : 1;
-  const name = profile.name || null, label = name || T_('Player {0}', pos), b = $('b-player');
+  const many = !!(players && players.list.length > 1), e = playersEntry(), num = e ? playersNum(e.id) : 1;   // Player 3 stays Player 3 whoever is removed
+  const name = profile.name || null, label = name || T_('Player {0}', num), b = $('b-player');
   b.hidden = !many;
-  if (many) { b.innerHTML = playerBadge(e.c, name, pos); b.setAttribute('aria-label', T_('Switch Player: {0}', label)); }
-  $('ts-pl-badge').innerHTML = playerBadge(e ? e.c : 0, name, pos);
+  if (many) { b.innerHTML = playerBadge(e.c, name, num); b.setAttribute('aria-label', T_('Switch Player: {0}', label)); }
+  $('ts-pl-badge').innerHTML = playerBadge(e ? e.c : 0, name, num);
   $('ts-pl-name').textContent = label;
   $('b-players').textContent = many ? T_('Switch Player') : T_('Add Player');
 }

@@ -11179,11 +11179,13 @@ function playersQuiet() { playersSession('tryline.quiet', '1'); }
 function playersQuietTaken() { const q = playersSession('tryline.quiet') === '1'; if (q) playersSession('tryline.quiet', null); return q; }
 
 /* ---------- what the picker shows ---------- */
-/* Each player in the index's order: the active one from the game as it is, the rest from their parked saves. Nothing is cached. */
+/* Each player in the index's order: the active one from the game as it is, the rest from their parked saves. Nothing is cached. num: the
+   number a player with no name goes by (Player 3, and their badge's 3), from their id, never their place in the list (20 Dec 2026, the
+   review: by place, removing Player 2 made Player 3 into Player 2, and a grown-up tapping Remove Player 2 again removed the other child). */
 function playersSaves() {
   if (!players) return [];
-  return players.list.map((e, i) => {
-    const out = { id:e.id, c:e.c, pos:i + 1, name:null, age:null, look:null, club:null, fresh:!!e.fresh, on:e.id === players.on };
+  return players.list.map(e => {
+    const out = { id:e.id, c:e.c, num:playersNum(e.id), name:null, age:null, look:null, club:null, fresh:!!e.fresh, on:e.id === players.on };
     try {
       if (out.on) { out.name = profile.name || null; out.age = profile.age; out.look = profile.look; out.club = typeof myClubTeam === 'function' ? myClubTeam() : null; }
       else {
@@ -11198,17 +11200,17 @@ function playersSaves() {
     return out;
   });
 }
-/* The first letter of a name, in capitals (a whole grapheme, so an accent or a Japanese character stays whole), or the player's place. */
-function playerInitial(name, pos) {
+/* The first letter of a name, in capitals (a whole grapheme, so an accent or a Japanese character stays whole), or the player's number. */
+function playerInitial(name, num) {
   const n = String(name || '').trim();
-  if (!n) return String(pos);
+  if (!n) return String(num);
   let first = '';
   try { if (typeof Intl !== 'undefined' && Intl.Segmenter) { const s = new Intl.Segmenter(undefined, { granularity:'grapheme' }).segment(n)[Symbol.iterator]().next(); first = s.value ? s.value.segment : ''; } } catch (e) { first = ''; }
   if (!first) first = Array.from(n)[0] || '';
   try { return first.toLocaleUpperCase(typeof langCode === 'string' && langCode !== 'xx' ? langCode : undefined); } catch (e) { return first.toUpperCase(); }
 }
-function playerBadge(c, name, pos) {
-  return `<span class="pl-badge" aria-hidden="true" style="--pc:${PLAYERS_COLOURS[c] || PLAYERS_COLOURS[0]}">${esc(playerInitial(name, pos))}</span>`;
+function playerBadge(c, name, num) {
+  return `<span class="pl-badge" aria-hidden="true" style="--pc:${PLAYERS_COLOURS[c] || PLAYERS_COLOURS[0]}">${esc(playerInitial(name, num))}</span>`;
 }
 /* =========================================================
    Store: the one-off unlocks, who has them, and the adapter to the app stores.
@@ -35940,7 +35942,7 @@ function playersOpen(from) {
   showScreen('s-players'); $('s-players').scrollTop = 0;
   profileFocus($('s-players'), DEFAULT_FOCUS['s-players']());
 }
-const playersName = p => p.name || T_('Player {0}', p.pos);
+const playersName = p => p.name || T_('Player {0}', p.num);   // by the id's number, which never changes (playersSaves)
 const playersAgeWord = p => (p.fresh ? T_(PLAYERS_NEW) : p.age ? T_((PROFILE_AGES.find(a => a.id === p.age) || {}).name || '') : '');
 function playersRender() {
   const list = playersSaves(), grid = $('pl-grid');
@@ -35948,7 +35950,7 @@ function playersRender() {
     const name = playersName(p), age = playersAgeWord(p), label = [name, age, p.on ? T_('Playing Now') : ''].filter(Boolean).join(', ');
     const rm = playersManaging && !p.on && list.length > 1 ? `<button class="btn pl-rm" data-rm="${p.id}" aria-label="${esc(T_('Remove {0}', name))}">${esc(T_('Remove'))}</button>` : '';
     return `<div class="pl-slot"><button class="btn pl-card" data-id="${p.id}" aria-label="${esc(label)}"${p.on ? ' aria-current="true"' : ''} style="--pc:${PLAYERS_COLOURS[p.c] || PLAYERS_COLOURS[0]}">`
-      + `<span class="pl-pic" data-pic="${p.id}" aria-hidden="true"></span>${playerBadge(p.c, p.name, p.pos)}<span class="pl-name" translate="no">${esc(name)}</span>`
+      + `<span class="pl-pic" data-pic="${p.id}" aria-hidden="true"></span>${playerBadge(p.c, p.name, p.num)}<span class="pl-name" translate="no">${esc(name)}</span>`
       + `<span class="pl-age">${esc(age)}</span>${p.on ? `<span class="pl-now">${esc(T_('Playing Now'))}</span>` : ''}</button>${rm}</div>`;
   };
   const add = list.length < PLAYERS_MAX && !playersManaging ? `<div class="pl-slot"><button class="btn pl-card pl-add" id="pl-add"><span class="pl-plus" aria-hidden="true">+</span><span class="pl-name">${esc(T_('Add Player'))}</span></button></div>` : '';
@@ -36071,11 +36073,11 @@ window.addEventListener('storage', playersStorage);
 /* ---------- the home and the Team tab ---------- */
 /* renderHome calls this: the badge beside the gear with two players or more, and the Team tab's row. */
 function playersHome() {
-  const many = !!(players && players.list.length > 1), e = playersEntry(), pos = e ? players.list.indexOf(e) + 1 : 1;
-  const name = profile.name || null, label = name || T_('Player {0}', pos), b = $('b-player');
+  const many = !!(players && players.list.length > 1), e = playersEntry(), num = e ? playersNum(e.id) : 1;   // Player 3 stays Player 3 whoever is removed
+  const name = profile.name || null, label = name || T_('Player {0}', num), b = $('b-player');
   b.hidden = !many;
-  if (many) { b.innerHTML = playerBadge(e.c, name, pos); b.setAttribute('aria-label', T_('Switch Player: {0}', label)); }
-  $('ts-pl-badge').innerHTML = playerBadge(e ? e.c : 0, name, pos);
+  if (many) { b.innerHTML = playerBadge(e.c, name, num); b.setAttribute('aria-label', T_('Switch Player: {0}', label)); }
+  $('ts-pl-badge').innerHTML = playerBadge(e ? e.c : 0, name, num);
   $('ts-pl-name').textContent = label;
   $('b-players').textContent = many ? T_('Switch Player') : T_('Add Player');
 }

@@ -284,11 +284,13 @@ function playersQuiet() { playersSession('tryline.quiet', '1'); }
 function playersQuietTaken() { const q = playersSession('tryline.quiet') === '1'; if (q) playersSession('tryline.quiet', null); return q; }
 
 /* ---------- what the picker shows ---------- */
-/* Each player in the index's order: the active one from the game as it is, the rest from their parked saves. Nothing is cached. */
+/* Each player in the index's order: the active one from the game as it is, the rest from their parked saves. Nothing is cached. num: the
+   number a player with no name goes by (Player 3, and their badge's 3), from their id, never their place in the list (20 Dec 2026, the
+   review: by place, removing Player 2 made Player 3 into Player 2, and a grown-up tapping Remove Player 2 again removed the other child). */
 function playersSaves() {
   if (!players) return [];
-  return players.list.map((e, i) => {
-    const out = { id:e.id, c:e.c, pos:i + 1, name:null, age:null, look:null, club:null, fresh:!!e.fresh, on:e.id === players.on };
+  return players.list.map(e => {
+    const out = { id:e.id, c:e.c, num:playersNum(e.id), name:null, age:null, look:null, club:null, fresh:!!e.fresh, on:e.id === players.on };
     try {
       if (out.on) { out.name = profile.name || null; out.age = profile.age; out.look = profile.look; out.club = typeof myClubTeam === 'function' ? myClubTeam() : null; }
       else {
@@ -303,15 +305,15 @@ function playersSaves() {
     return out;
   });
 }
-/* The first letter of a name, in capitals (a whole grapheme, so an accent or a Japanese character stays whole), or the player's place. */
-function playerInitial(name, pos) {
+/* The first letter of a name, in capitals (a whole grapheme, so an accent or a Japanese character stays whole), or the player's number. */
+function playerInitial(name, num) {
   const n = String(name || '').trim();
-  if (!n) return String(pos);
+  if (!n) return String(num);
   let first = '';
   try { if (typeof Intl !== 'undefined' && Intl.Segmenter) { const s = new Intl.Segmenter(undefined, { granularity:'grapheme' }).segment(n)[Symbol.iterator]().next(); first = s.value ? s.value.segment : ''; } } catch (e) { first = ''; }
   if (!first) first = Array.from(n)[0] || '';
   try { return first.toLocaleUpperCase(typeof langCode === 'string' && langCode !== 'xx' ? langCode : undefined); } catch (e) { return first.toUpperCase(); }
 }
-function playerBadge(c, name, pos) {
-  return `<span class="pl-badge" aria-hidden="true" style="--pc:${PLAYERS_COLOURS[c] || PLAYERS_COLOURS[0]}">${esc(playerInitial(name, pos))}</span>`;
+function playerBadge(c, name, num) {
+  return `<span class="pl-badge" aria-hidden="true" style="--pc:${PLAYERS_COLOURS[c] || PLAYERS_COLOURS[0]}">${esc(playerInitial(name, num))}</span>`;
 }

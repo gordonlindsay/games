@@ -270,6 +270,12 @@ function addPlayer(mem, name, steps = []) {
     P.remove('p2'); await new Promise(r => setImmediate(r));
     ok(P.list().list.length === 1 && P.remove('p1') === null, 'never the last');
     ok(mem.has('tryline.p.p9'), 'a parked save the index does not list is never deleted');
+    // a player with no name goes by their id's number, never their place (the review, 20 Dec 2026: removing Player 2 renamed Player 3)
+    mem = three(); mem.set(K('p2'), save('', 'p2')); mem.set(K('p3'), save('', 'p3')); P.reset(); X.load();
+    const label = () => P.saves().map(x => (x.name || 'Player ' + x.num) + '/' + P.initial(x.name, x.num)).join();
+    ok(label() === 'Ann/A,Player 2/2,Player 3/3', 'unnamed players: Player 2 and Player 3, badges 2 and 3 (' + label() + ')');
+    await P.remove('p2');
+    ok(label() === 'Ann/A,Player 3/3', 'Player 2 removed: Player 3 is still Player 3, badge 3 (' + label() + ')');
     mem = three(); mem.set(IDX, json({ v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }], gone:['p3'] })); P.reset(); X.load();
     ok(!mem.has(K('p3')) && same(P.list().gone, []) && P.list().list.length === 2, 'a removal cut short is finished at the launch');
     mem = three(); mem.set(IDX, json({ v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }], gone:['p1'] })); P.reset(); X.load();
