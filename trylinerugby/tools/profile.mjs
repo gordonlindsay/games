@@ -877,7 +877,7 @@ async function browserChecks() {
         await p4.keyboard.press('Enter'); const k3 = await p4.evaluate(() => [window.__tryline.profile.run().age, window.__tryline.profile.run().step]);
         await p4.keyboard.press('Escape'); const k4 = await p4.evaluate(() => window.__tryline.profile.run().step);
         await p4.keyboard.press('ArrowUp'); const k5 = await p4.evaluate(() => document.activeElement && document.activeElement.id);
-        ok(k0[0] && k0[0] === k0[1] && ka === 'su-name' && json(k1) === json(['mini', 'sam']) && k2 === 'junior' && json(k3) === json(['junior', 3]) && k4 === 2 && ['su-skip', 'su-back'].includes(k5), `${kind}: the arrow keys from the start (the game's union, Enter keeps it; the name's box, a name and Enter; Mini, then Junior), Enter picks it and moves on, Escape is Back, Up reaches the top row (${json([k0, ka, k1, k2, k3, k4, k5])})`);
+        ok(k0[0] && k0[0] === k0[1] && ka === 'su-name' && json(k1) === json(['mini', 'sam']) && k2 === 'junior' && json(k3) === json(['junior', 3]) && k4 === 2 && k5 === 'su-back', `${kind}: the arrow keys from the start (the game's union, Enter keeps it; the name's box, a name and Enter; Mini, then Junior), Enter picks it and moves on, Escape is Back, Up from Mini reaches Back above it (Age Group is the third step now, so Back is there: re-pinned exactly, the review, 20 Dec 2026) (${json([k0, ka, k1, k2, k3, k4, k5])})`);
         // Difficulty and the Club from the keyboard (1.10): the Junior's Easy focused; the Club's Filter at the top with the focus in its Search,
         // Down into the clubs, Enter picks; Escape on the Filter is the step's Back (to Difficulty); Escape on Your Look back to the Club, the
         // card on the club picked
