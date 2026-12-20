@@ -150,7 +150,7 @@ function careerNewGo() {                            // Start Career: the player 
   return true;
 }
 $('cn-go').addEventListener('click', careerNewGo);
-$('cn-back').addEventListener('click', goHome);
+$('cn-back').addEventListener('click', () => goHome($('b-career')));   // back on Career, the box that opened it (a bare goHome took the click for the focus: the page's body had it)
 $('cn-change').addEventListener('click', () => careerClubOpen());
 $('cn-look-go').addEventListener('click', () => careerLookOpen());
 
@@ -322,7 +322,7 @@ $('cr-table').addEventListener('click', () => {
   if (careerDrawOn(career)) { renderCareerDraw(); careerShow('s-career-draw'); return; }   // a cup's Table is its draw
   if (!career.season) return; renderCareerTable(); careerShow('s-career-table');
 });
-$('cr-back').addEventListener('click', goHome);
+$('cr-back').addEventListener('click', () => goHome($('b-career')));   // back on Career, as New's Back
 $('cr-reset').addEventListener('click', () => {
   if (!careerResetArmed) { careerResetArmed = true; confirmArm(); $('cr-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;                               // a quick double tap only asks (CONFIRM, ui-menus.js)

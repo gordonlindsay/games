@@ -285,7 +285,7 @@ function goHome(focus) {
   renderHome();
   showScreen('s-home');
   homeFit();
-  const b = homeLive(focus) ? focus : homeFirst();
+  const b = homeLive(focus) && typeof focus.focus === 'function' ? focus : homeFirst();   // a click's Event passed in as goHome's handler is no button: the first one then, never the page's body
   if (b && typeof b.focus === 'function') b.focus();
   if (linkWait) linkLater();                                 // a team link that came while the home was not showing (linkBoot)
 }

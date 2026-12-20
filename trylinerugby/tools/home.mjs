@@ -206,7 +206,7 @@ const fresh = (club = 'FAR') => {
   fresh();
   $('b-quickgame').click();   // re-pinned 20 Dec 2026, the owner's five-mode menu: Quick Game on the home, one press shorter than Play then Quick Match
   ok(shown() === 's-teams' && D.pickMode() === 'quick' && $('t-title').textContent === 'Choose teams' && $('t-eyebrow').textContent === 'Quick Match' && !T.picker.state().sides[0].set, 'Quick Game: Pick Your Team, nothing set for you');
-  $('t-back').click(); ok(shown() === 's-home' && H.step() === null, 'its Back to Menu comes back to the modes (the focus on Quick Game: links.mjs)');
+  $('t-back').click(); ok(shown() === 's-home' && H.step() === null, 'its Back to Menu comes back to the modes (the focus on Quick Game: this file\'s browser part)');
   D.goHome(); $('b-match').click();
   ok(shown() === 's-home' && H.step() === 'match', 'Play with nothing saved: its step, Competitions first (its focus measured in the browser part)');
   $('hs-back').click(); ok(shown() === 's-home' && H.step() === null, 'its Back to Menu comes back to the tiles');
@@ -1071,6 +1071,20 @@ async function browserChecks() {
       for (let i = 0; i < 10; i++) { await page.keyboard.press('Tab'); tabbedTeam.add(await page.evaluate(() => document.activeElement.id)); }
       ok(['hs-back', 'ts-tab-team', 'b-my', 'b-import', 'b-locker'].every(id => tabbedTeam.has(id)) && !tabbedTeam.has('ts-tab-game'), `${kind}: on the Team tab Tab reaches Back, the tab on show (the other by the arrows, one stop for the two), Change, Add Your Team and the Locker (${[...tabbedTeam].filter(Boolean).join(' ')})`);
       await page.evaluate(() => window.__tryline.debug.goHome());
+      // Back to Menu puts the focus back on the box that opened the screen, so Tab and the arrows go on from there (20 Dec 2026, the owner's
+      // five-mode menu: Manage's New and its hub, and Career's, had passed the click to goHome as the focus, and the page's body had it)
+      const backs = await page.evaluate(() => {
+        const T = window.__tryline, $ = id => document.getElementById(id), shown = () => (document.querySelector('.screen:not([hidden])') || {}).id;
+        const out = [];
+        for (const [box, backs] of [['b-quickgame', { 's-teams':'t-back' }], ['b-manage', { 's-coach-new':'hj-back', 's-coach':'hk-back' }], ['b-career', { 's-career-new':'cn-back', 's-career':'cr-back' }]]) {
+          T.debug.goHome(); $(box).click(); const at = shown(), back = backs[at];
+          if (back) $(back).click();
+          out.push([box, at, back || 'none', shown(), document.activeElement && document.activeElement.id]);
+        }
+        T.debug.goHome();
+        return out;
+      });
+      ok(backs.every(([box, , back, at, focus]) => back !== 'none' && at === 's-home' && focus === box), `${kind}: Back to Menu from Quick Game's team screen, Manage's and Career's comes back to the home with the focus on the box that opened it (${backs.map(b => b.join(' ')).join(' | ')})`);
       // Skill Games for each player: Men the ten, How to Play, Contact Games (U9 and Up) and For Grown-Ups; the Kids level, Minis and a Mini (the
       // profile's age group, on Normal and Men) the seven, How to Play and For Grown-Ups; a Junior the nine, Tackling and Ball Back in equal halves
       // of the contact three's places, For Grown-Ups still under How to Play (the owner, 2026-11-14: "Same for scrums until adult"). The seven, How
@@ -1134,6 +1148,32 @@ async function browserChecks() {
         });
         ok(ringed.every(r => r.endsWith('true')), `${kind}: a step that scrolls inside itself brings the ring's button into view (${ringed.join(' ')})`);
       }
+      // Sound and Commentary in every language: each word on one line and its switch inside its button, the gear beside them (20 Dec 2026, the
+      // owner's five-mode menu: the gear took its place in the row, and at 568x320 サウンド broke サウン / ド, and at 667x375 Commentaires' switch
+      // ran into its button's padding; the fit checks above measured cut words, not wrapped ones). A page of its own for each language, its union
+      // saved (the union sets the language), as a choice of union loads the game again (the words are put in once, from the English)
+      const foot = [];
+      for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+        const lp = await ctx.newPage(); lp.on('pageerror', e => errors.push(lang + ': ' + e.message));
+        await lp.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, { ...SAVE, settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } });
+        await lp.goto(base + 'index.html', { waitUntil:'load' }); await lp.evaluate(() => document.fonts.ready);
+        foot.push(...await lp.evaluate(([lang, desk]) => {
+          const T = window.__tryline, $ = id => document.getElementById(id), out = [];
+          document.body.classList.toggle('desk', desk); T.debug.goHome();
+          if (T.lang && T.lang.get() !== lang) return [`${lang} not spoken`];
+          for (const id of ['home-sound', 'home-commentary']) {
+            const b = $(id), t = [...b.childNodes].find(n => n.nodeType === 3), r = document.createRange(); r.selectNodeContents(t);
+            const lines = new Set([...r.getClientRects()].filter(q => q.width > 0).map(q => Math.round(q.top))).size, cs = getComputedStyle(b), q = b.getBoundingClientRect();
+            const right = q.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight) + 0.5, sw = b.querySelector('span').getBoundingClientRect();
+            if (lines !== 1 || sw.right > right || r.getBoundingClientRect().right > sw.left) out.push(`${lang} ${id} (${t.textContent}) ${lines} lines, its switch ${Math.round(sw.right - right + 0.5)}px out`);
+          }
+          const g = $('b-set').getBoundingClientRect(), c = $('home-commentary').getBoundingClientRect();
+          if (g.width < 43.5 || g.left < c.right || g.right > innerWidth) out.push(`${lang} the gear ${Math.round(g.width)}px, at ${Math.round(g.left)} by Commentary's ${Math.round(c.right)}`);
+          return out;
+        }, [lang, !touch]));
+        await lp.close();
+      }
+      ok(!foot.length, `${kind}: Sound and Commentary each on one line with its switch inside its button, the gear 44px beside them, in every language (${foot.join('; ') || 'all'})`);
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }

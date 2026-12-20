@@ -26,7 +26,7 @@ const COACH_LINE = {
   sprint: K_('Hold Sprint for a burst'),
   ruck: K_('Steer your player to the ball. The referee decides the rest'),
 };
-const HOME_LAST = ['champ', 'career', 'coach'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last); coach: a Head Coach Test (src/coach.js), apart from the player career's
+const HOME_LAST = ['champ', 'career', 'coach'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last); coach: a Head Coach Test (src/coach.js), apart from the player career's. Since 20 Dec 2026 (the owner's five-mode menu) each has its own box's note and the home reads this nowhere: kept so saves round-trip, and for the tools (homeUnder)
 const PICK_KEY = /^[A-Za-z0-9-]{1,24}$/, PICK_GROUP = /^[a-z0-9.-]{1,24}$/;   // a team's key (keyOf: a code, a made team's, a My League side's) and a ladder group's (pickLadder)
 const PICK_RECENT = 3, PICK_FAV = 12;   // Recent: a side's last three picks; Favourites: twelve at most, the oldest dropped
 // Keep the saved-value readers usable on their own in season migrations.

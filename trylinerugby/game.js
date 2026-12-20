@@ -10496,7 +10496,7 @@ const COACH_LINE = {
   sprint: K_('Hold Sprint for a burst'),
   ruck: K_('Steer your player to the ball. The referee decides the rest'),
 };
-const HOME_LAST = ['champ', 'career', 'coach'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last); coach: a Head Coach Test (src/coach.js), apart from the player career's
+const HOME_LAST = ['champ', 'career', 'coach'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last); coach: a Head Coach Test (src/coach.js), apart from the player career's. Since 20 Dec 2026 (the owner's five-mode menu) each has its own box's note and the home reads this nowhere: kept so saves round-trip, and for the tools (homeUnder)
 const PICK_KEY = /^[A-Za-z0-9-]{1,24}$/, PICK_GROUP = /^[a-z0-9.-]{1,24}$/;   // a team's key (keyOf: a code, a made team's, a My League side's) and a ladder group's (pickLadder)
 const PICK_RECENT = 3, PICK_FAV = 12;   // Recent: a side's last three picks; Favourites: twelve at most, the oldest dropped
 // Keep the saved-value readers usable on their own in season migrations.
@@ -18037,7 +18037,7 @@ function hcArm(hc, s, f) {
   M.hc.kickerP = M.players.find(p => p.team === 0 && p.n === kn) || null;
   M.hc.kickNat = { ...M.nat[0], kicking:hcManAbility(men.k, kn, 'kicking') };
   M.pressStats = {};
-  if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // the home's Continue picks up the one played last (src/ui-menus.js)
+  if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // the job played last, kept in the save so it round-trips (persistence.js HOME_LAST); since 20 Dec 2026 (the owner's five-mode menu, no Player or Head Coach chooser) the home reads it nowhere, only homeUnder for the tools, as no Career
   traitsArm();                                         // the stars on the named men (hcStarsOf)
 }
 /* The engine's hooks, read only behind M.hc: the name a man goes by (squadName), and his shirt's stars (traitsArm). */
@@ -28214,7 +28214,7 @@ function goHome(focus) {
   renderHome();
   showScreen('s-home');
   homeFit();
-  const b = homeLive(focus) ? focus : homeFirst();
+  const b = homeLive(focus) && typeof focus.focus === 'function' ? focus : homeFirst();   // a click's Event passed in as goHome's handler is no button: the first one then, never the page's body
   if (b && typeof b.focus === 'function') b.focus();
   if (linkWait) linkLater();                                 // a team link that came while the home was not showing (linkBoot)
 }
@@ -35511,7 +35511,7 @@ function careerNewGo() {                            // Start Career: the player 
   return true;
 }
 $('cn-go').addEventListener('click', careerNewGo);
-$('cn-back').addEventListener('click', goHome);
+$('cn-back').addEventListener('click', () => goHome($('b-career')));   // back on Career, the box that opened it (a bare goHome took the click for the focus: the page's body had it)
 $('cn-change').addEventListener('click', () => careerClubOpen());
 $('cn-look-go').addEventListener('click', () => careerLookOpen());
 
@@ -35683,7 +35683,7 @@ $('cr-table').addEventListener('click', () => {
   if (careerDrawOn(career)) { renderCareerDraw(); careerShow('s-career-draw'); return; }   // a cup's Table is its draw
   if (!career.season) return; renderCareerTable(); careerShow('s-career-table');
 });
-$('cr-back').addEventListener('click', goHome);
+$('cr-back').addEventListener('click', () => goHome($('b-career')));   // back on Career, as New's Back
 $('cr-reset').addEventListener('click', () => {
   if (!careerResetArmed) { careerResetArmed = true; confirmArm(); $('cr-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;                               // a quick double tap only asks (CONFIRM, ui-menus.js)
@@ -36186,7 +36186,7 @@ function renderHcNew() {
   hkDraft.cat = cat; if (!hcNations(cat).some(t => t.id === hkDraft.nat)) hkDraft.nat = (hcDefaultNation(cat) || {}).id;   // Tonga or Samoa have no Women's side here: the union's own instead
   renderHcNew();
 }));
-$('hj-back').addEventListener('click', goHome);
+$('hj-back').addEventListener('click', () => goHome($('b-manage')));   // back on Manage, the box that opened it (a bare goHome took the click for the focus: the page's body had it)
 function hcNewGo() {                                   // Take the Job: the job as picked, its first Squad Day
   if (!hkDraft || headCoach || !hcStart({ nat:hkDraft.nat, cat:hkDraft.cat })) return false;
   hkDraft = null;
@@ -36234,7 +36234,7 @@ function renderHc() {
 $('hk-play').addEventListener('click', () => { if (headCoach && headCoach.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); });
 $('hk-squad').addEventListener('click', () => hcSquadOpen('view'));
 $('hk-table').addEventListener('click', hcTableOpen);
-$('hk-back').addEventListener('click', goHome);
+$('hk-back').addEventListener('click', () => goHome($('b-manage')));   // back on Manage, as New's Back
 $('hk-reset').addEventListener('click', () => {         // a second tap ends the job, as Career's Start Fresh
   if (!hkResetArmed) { hkResetArmed = true; confirmArm(); $('hk-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;
@@ -36391,7 +36391,7 @@ function hcSimGo() {
   hkFix = hcFixNow();
   const card = hcSim();
   if (!card) return false;
-  if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // a simmed Test is the job played last too (hcArm marks a played one)
+  if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // a simmed Test is the job played last too (hcArm marks a played one; kept only so the save round-trips: the home reads it nowhere since 20 Dec 2026)
   renderHcResult(); careerShow('s-coach-result');
   return true;
 }

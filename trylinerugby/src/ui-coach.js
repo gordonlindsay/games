@@ -95,7 +95,7 @@ function renderHcNew() {
   hkDraft.cat = cat; if (!hcNations(cat).some(t => t.id === hkDraft.nat)) hkDraft.nat = (hcDefaultNation(cat) || {}).id;   // Tonga or Samoa have no Women's side here: the union's own instead
   renderHcNew();
 }));
-$('hj-back').addEventListener('click', goHome);
+$('hj-back').addEventListener('click', () => goHome($('b-manage')));   // back on Manage, the box that opened it (a bare goHome took the click for the focus: the page's body had it)
 function hcNewGo() {                                   // Take the Job: the job as picked, its first Squad Day
   if (!hkDraft || headCoach || !hcStart({ nat:hkDraft.nat, cat:hkDraft.cat })) return false;
   hkDraft = null;
@@ -143,7 +143,7 @@ function renderHc() {
 $('hk-play').addEventListener('click', () => { if (headCoach && headCoach.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); });
 $('hk-squad').addEventListener('click', () => hcSquadOpen('view'));
 $('hk-table').addEventListener('click', hcTableOpen);
-$('hk-back').addEventListener('click', goHome);
+$('hk-back').addEventListener('click', () => goHome($('b-manage')));   // back on Manage, as New's Back
 $('hk-reset').addEventListener('click', () => {         // a second tap ends the job, as Career's Start Fresh
   if (!hkResetArmed) { hkResetArmed = true; confirmArm(); $('hk-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;
@@ -300,7 +300,7 @@ function hcSimGo() {
   hkFix = hcFixNow();
   const card = hcSim();
   if (!card) return false;
-  if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // a simmed Test is the job played last too (hcArm marks a played one)
+  if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // a simmed Test is the job played last too (hcArm marks a played one; kept only so the save round-trips: the home reads it nowhere since 20 Dec 2026)
   renderHcResult(); careerShow('s-coach-result');
   return true;
 }

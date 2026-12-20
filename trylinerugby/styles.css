@@ -1548,8 +1548,8 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .tc-strip[data-fit="short"] .tc-w{display:none}   /* where the words do not fit: the trophies and their counts */
 /* the five modes (the owner, 20 Dec 2026: "Maybe squashed so quick game along the bottom if so in a different colour"): two even rows of
    equal halves, Play | Career, then Manage | Train, Quick Game a bar across their foot (first in the markup, so first for the keyboard),
-   then Sound | Commentary and the Settings gear in the corner. Each tile alike, its picture and its word and its note's line, so they stand
-   level across each row whatever a tile holds */
+   then Sound | Commentary and the Settings gear in the corner. On the home each tile's picture stands beside its word, centred in the tile
+   (#home-main .bx, below), a note's line under the word only while one is saved; the column layout here is the base the later rules turn */
 .home-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto auto;gap:10px;min-height:0}
 .home-main #b-quickgame{grid-row:3;grid-column:1/-1;height:auto;min-height:52px}
 .home-foot{grid-row:4;grid-column:1/-1;display:flex;gap:inherit;min-width:0}
@@ -2366,14 +2366,24 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 #hp-settings :is(.set-sound,.set-commentary,.set-hints){grid-column:span 4}
 #hp-settings.grown :is(.set-sound,.set-commentary,.set-hints,#b-grown){grid-column:span 3}
 @media(max-width:740px){
- #home-audio .pz-switch{min-height:44px;padding:5px 9px;gap:4px;font-size:14px}
+ #home-audio{grid-template-columns:repeat(2,minmax(max-content,1fr))}   /* halves where both words fit, else the longer its own width (at 667x375 Commentaires ran its switch into the padding since the gear took its room, 20 Dec 2026) */
+ #home-audio .pz-switch{min-height:44px;padding:5px 9px;gap:4px;font-size:14px;white-space:nowrap}
  #home-audio .pz-switch span{width:32px;height:18px}
  #home-audio .pz-switch span:before{width:12px;height:12px}
  #home-audio .pz-switch[aria-pressed="true"] span:before{transform:translateX(14px)}
 }
 @media(max-width:620px){
- #home-audio{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
- #home-audio .pz-switch{font-size:13px;padding-inline:7px}
+ /* 568x320: the gear in the row since 20 Dec 2026 left Sound and Commentary 206px, and a 4 to 5 split broke サウンド (サウン / ド) and ran
+    Commentaires' switch past its button. Each its own words' width now, the rest shared (auto, which may give a little under the words'
+    width, never max-content's spill past the gear), on one line, the gear 46px and the switch a little smaller, so every language's two fit
+    (Comentarios, the longest for its room, with 2px to spare) */
+ .home-foot{gap:8px}
+ .btn.home-gear{width:46px}
+ #home-audio{grid-template-columns:auto auto}
+ #home-audio .pz-switch{font-size:13px;padding-inline:6px;gap:4px}
+ #home-audio .pz-switch span{width:28px;height:16px}
+ #home-audio .pz-switch span:before{width:10px;height:10px}
+ #home-audio .pz-switch[aria-pressed="true"] span:before{transform:translateX(12px)}
 }
 #hp-settings .set-age,#hp-settings .set-cam,#hp-settings .ver{display:none}
 #hp-settings.settings{background:transparent;border:none;gap:clamp(12px,5vh,30px) 20px;align-content:center;padding:0 3vw}

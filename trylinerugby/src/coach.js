@@ -262,7 +262,7 @@ function hcArm(hc, s, f) {
   M.hc.kickerP = M.players.find(p => p.team === 0 && p.n === kn) || null;
   M.hc.kickNat = { ...M.nat[0], kicking:hcManAbility(men.k, kn, 'kicking') };
   M.pressStats = {};
-  if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // the home's Continue picks up the one played last (src/ui-menus.js)
+  if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // the job played last, kept in the save so it round-trips (persistence.js HOME_LAST); since 20 Dec 2026 (the owner's five-mode menu, no Player or Head Coach chooser) the home reads it nowhere, only homeUnder for the tools, as no Career
   traitsArm();                                         // the stars on the named men (hcStarsOf)
 }
 /* The engine's hooks, read only behind M.hc: the name a man goes by (squadName), and his shirt's stars (traitsArm). */

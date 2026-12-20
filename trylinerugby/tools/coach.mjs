@@ -89,7 +89,7 @@ function playTest(real, kicker) {
   ok(T.names.name(M.players.find(p => p.team === 0 && p.n === 1)) === H.name(H.man(hc, s.xi[0])) && T.names.name(M.players.find(p => p.team === 1)) === '', 'the scorebug names your men, and only yours');
   const stars = H.starsOf(s.xi.map(id => H.man(hc, id)));
   ok(M.players.filter(p => p.team === 0).every(p => (p.tr ? Object.keys(p.tr).sort().join() : '') === (stars.get(p.n) || []).slice().sort().join()), 'the star traits on the named men who have them, and on nobody else of yours: ' + [...stars].map(([n, t]) => n + ' ' + t.join('+')).join(', '));
-  ok(D.settings().last === 'coach', 'Continue on the home picks up the Head Coach Test');
+  ok(D.settings().last === 'coach', 'the save records the Head Coach Test as the job played last');   // reworded 20 Dec 2026, the owner's five-mode menu: no chooser reads it now; kept so saves round-trip (persistence.js HOME_LAST)
   ok(f.kind === 'world' ? M.cup === 'world' && M.cupKO === !!f.ko : !M.cup, 'a World Cup Test is the cup\'s, nothing else is');
   let steps = 0;
   if (real) while (!M.over && steps < 600000) {
