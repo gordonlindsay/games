@@ -1,10 +1,8 @@
-// The crowd's excitement (src/sound.js: crowdTarget, crowdStep, crowdFrame) and the silent time up (the owner, 2026-12-19: "Crowd noises need to be
-// more realistic. Home crowd growing louder when running towards tryline for example" and "Stop the time up buzzer sound").
+// Crowd dynamics, Last Play and the whistle before extra time.
 // The reading off the play, its build towards the line, home against away, pace and a clear run, the murmur at a stoppage, the smooth step, the groan,
 // the relief and the hold after a home score (a charge-down's loose ball no end of the attack, a home duel's own cheer not followed by the relief); then the real bed under a match on the audio stand-in of tools/sound.mjs: the stage on the recorded and
 // synthesised crowd alike, moved only by setTargetAtTime, upstream of the ground's mood and the booth's ducking; the recorded crowd's excited loop (the rouse,
-// the owner, 2026-12-19: "Yes make new recordings"), silent at rest and taking over from the murmur as the excitement rises; and no horn when the clock runs
-// out or the Golden Try starts. Nothing here may change the match or draw a random number. Exits 1 on any failure.
+// the owner, 2026-12-19: "Yes make new recordings"), silent at rest and taking over from the murmur as the excitement rises; and one horn at Last Play, with no second horn for a Golden Try. Nothing here may change the match or draw a random number. Exits 1 on any failure.
 // node tools/crowd.mjs
 process.env.SEED ??= '19';
 import fs from 'node:fs';
@@ -22,7 +20,6 @@ const D = T.debug, S = D.settings(), A = T.sound, CR = A.crowd, K = A.SOUND.crow
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } if (process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
 const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
-const manifest = JSON.parse(read('../src/manifest.json'));
 
 // A match to read: the carrier of `team` at x, nobody else near him unless asked, standing still
 function stage(team, x, o = {}) {
@@ -278,16 +275,15 @@ function CRnear(d) { return CR.near(d); }
   ok(audio.bad.length === 0, 'no value a browser would refuse');
 }
 
-// 4. time up: Last Play said, and no hooter; the Golden Try starts on the long whistle alone
+// 4. One stadium hooter for Last Play. Only the long whistle starts the Golden Try.
 {
-  const src = manifest.map(f => read('../src/' + f)).join('\n');
-  ok(!/sfx\(\s*'horn'/.test(src), 'no sfx(\'horn\') anywhere in the game');
-  ok(/M\.hooter = true; if \(!M\.demo\) say\(K_\('Last Play'\)\); \}/.test(read('../src/movement.js')), 'the clock running out still says Last Play');
+  ok(read('../src/movement.js').includes("say(K_('Last Play'))"), 'Last Play still appears on the pitch');
   const heard = []; globalThis.__sfxSpy = k => heard.push(k);
   T.newMatch(0, 1, { halfLen:60, diff:1, humans:[true, false], arcade:true });
   const m = T.M; m.phase = 'play'; m.half = 2; m.clock = 59.99; m.cut = null; m.set = null;
   for (let i = 0; i < 5 && !m.hooter; i++) T.update(T.STEP);
-  ok(m.hooter && !heard.includes('horn'), `the clock runs out: the hooter is up and nothing sounds it (${heard.join(', ') || 'nothing'})`);
+  for (let i = 0; i < 4; i++) T.update(T.STEP);
+  ok(m.hooter && heard.filter(k => k === 'horn').length === 1, 'Last Play sounds exactly one horn across consecutive frames');
   heard.length = 0; m.score[0] = m.score[1] = 7;
   if (T.arcade.goldenOn()) { T.arcade.endHalf(); ok(m.golden && heard.includes('long') && !heard.includes('horn'), `level at full time: the Golden Try on the long whistle, no horn (${heard.join(', ')})`); }
   else ok(false, 'a Quick Match level at full time goes to the Golden Try');

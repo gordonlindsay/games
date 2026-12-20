@@ -119,7 +119,7 @@ function resolveScrum(c) {
   const mx = clamp(c.x + p, 15, 105), y = c.y;
   if (res === 'dom0' || res === 'dom1') {
     const t = res === 'dom0' ? 0 : 1, over = Math.abs(oppLine(t) - mx) <= 8;
-    say(over ? T_('Pushover##a scrum shoved over the try line') : T_('Scrum Penalty {0}##a side code', M.nat[t].id), '', t); sfx('whistle');
+    say(over ? T_('Pushover##a scrum shoved over the try line') : T_('Scrum Penalty {0}##a side code', M.nat[t].id), '', t);   // scoreTry or penalty supplies the whistle once the ruling stands
     finishCut(() => {
       if (over) { const q = nearestFree(t, mx, y) || M.players.find(p => p.team === t); q.x = oppLine(t) + dirOf(t)*0.8; q.y = y; scoreTry(q); }
       else restart('scrumPenalty', t, mx, y);

@@ -667,6 +667,34 @@ function pageScenes(T, H) {
       }
       if (left.size) throw Error('never came up: ' + [...left].join());
     },
+    /* The career path's stories (src/career-path.js) on the full-screen dilemma card (20 Dec 2026, the owner: "Dilemma elements should be more
+       obvious and larger with pictures reflecting the scenarios"): each kind once, its context line in the language, two choices or three
+       (the calls at a French club, the dinners), the international story (first cap, back in camp), then the hub after an answer. Named
+       career-story so --only career takes it too */
+    'career-story': async () => {
+      const W = T.careerLife, P = { bond:'mate', route:'club' };
+      const at = (name, club, k, path, q, then) => { const cr = C.start({ name:'Alfie', pos:'B', num:7, club:team(club) }); Object.assign(cr.path, path); cr.totals.matches = k; if (then) then(cr); C.open();
+        const d = W.dilemma(cr); if (!d || d.q !== q) throw Error(name + ': ' + (d ? d.q : 'no story') + ', not ' + q); return cr; };
+      const lang = l => ({ calls:{ [l]:{ code:'lessons', due:0 } }, interviews:[l] });
+      const S = [['bond', 'BTH', 0, {}, 'Who gets your time?'], ['interview', 'BTH', 2, { bond:'mate' }, 'The club interview'], ['clash', 'BTH', 4, { bond:'mate' }, 'A clash on Sunday'],
+        ['lead', 'BTH', 8, { ...P, trust:2 }, 'Lead the side?'], ['chips', 'BTH', 5, P, 'Do you like fish and chips?'], ['translate', 'TLS', 5, P, 'Lost in translation'],
+        ['paper', 'TLS', 5, { ...P, calls:{ fr:{ code:'lessons', due:0 } } }, 'The local paper calls'], ['snails', 'TLS', 5, { ...P, ...lang('fr') }, 'Do you like snails?'],
+        ['sushi', 'TOK', 5, { ...P, ...lang('ja') }, 'A knife and fork for sushi?'], ['pizza', 'TRE', 5, { ...P, ...lang('it') }, 'Pineapple on pizza?'],
+        ['trial', 'BTH', 3, { ...P, meals:['eng'], suggest:4 }, 'Try a new position?'], ['captain', 'BTH', 6, { ...P, captain:true, meals:['eng'] }, 'Captain’s call'],
+        ['selectors', 'BTH', 9, { bond:'mate', route:'camp', meals:['eng'] }, 'Selectors are watching', cr => rounds(cr, 4)]];
+      for (const [name, club, k, path, q, then] of S) { at(name, club, k, path, q, then); await cap(name, ['s-career', 'cr-dilemma']); }
+      for (const [name, cat, caps, q] of [['first-cap', 'men', 0, 'Your first cap'], ['back-in-camp', 'women', 3, 'Back in camp']]) {   // the international story, in the national side's kit (20 Dec 2026, the review)
+        const cr = C.start({ name:'Alfie', pos:'B', num:7, club:team('BTH'), cat }); Object.assign(cr.path, { ...P, meals:['eng'] }); cr.year = 3;
+        for (const [sk] of C.skills()) cr.skills[sk] = 82;
+        finish(cr, 2); C.advance('ENG'); cr.path.caps = caps; cr.path.choice = -1; C.open();
+        const d = W.dilemma(cr); if (!d || d.q !== q) throw Error(name + ': ' + (d ? d.q : 'no story') + ', not ' + q);
+        await cap(name, ['s-career', 'cr-dilemma']);
+      }
+      const cr = at('review', 'BTH', 3, { ...P, meals:['eng'], suggest:4 }, 'Try a new position?'); W.pick(0);   // Try Scrum-half, a match, then the review
+      Object.assign(cr.path, { review:true, choice:-1, last:'Target met · 412 m · 9 passes · 6 tackles · 1 tries · 0 goals' }); C.open();
+      if (W.dilemma(cr).q !== 'Keep the new shirt?') throw Error('review: ' + W.dilemma(cr).q);
+      await cap('review', ['s-career', 'cr-dilemma']); click(all('#cr-dilemma [data-o]')[1]); await cap('review-answered', ['s-career', 'cr-play']);
+    },
     'career-train': async () => { const cr = mk(); answered(cr); C.open(); click('cr-train'); await cap('adult', 's-career-train'); T.profile.set({ age:'junior', gender:null, look:null }); C.renderTrain(); await cap('junior', 's-career-train'); T.profile.set({ age:'mini', gender:null, look:null }); C.renderTrain(); await cap('mini', 's-career-train');
       T.profile.set({ age:null, gender:null, look:null }); C.open(); click('cr-train'); click(all('#ct-list [data-drill]')[0]); await cap('ready', 'm-practice'); click('pr-retry'); play(20); T.practice.finish(true, say('All Tags Kept'), 3); await cap('result', 'm-practice'); click('pr-select'); await cap('gained', 's-career'); },
     'career-table': async () => { const cr = mk(); answered(cr); C.open(); click('cr-table'); await cap('start', 's-career-table'); rounds(cr, 3); answered(cr); C.open(); click('cr-table'); await cap('round-4', 's-career-table'); $('s-career-table').scrollTop = 9999; await cap('results', 's-career-table'); },

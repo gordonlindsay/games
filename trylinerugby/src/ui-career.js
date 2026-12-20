@@ -146,7 +146,7 @@ function careerNewGo() {                            // Start Career: the player 
   if (!nameOk($('cn-name').value)) { $('cn-note').textContent = T_(NAME_SAY); $('cn-note').hidden = false; if ($('cn-name').focus) $('cn-name').focus(); return false; }   // the name check (src/names.js)
   $('cn-note').hidden = true;
   if (!careerStart({ name:$('cn-name').value, pos:d.pos, num:d.num, club:d.club, league:d.league, cat:d.cat, proMode:d.proMode, look:d.look })) return false;
-  careerOpen();
+  careerOpen(true);
   return true;
 }
 $('cn-go').addEventListener('click', careerNewGo);
@@ -258,12 +258,21 @@ function careerClubPick(t, list) {                   // a club picked: his, with
   renderCareerNew(); careerShow('s-career-new');
 }
 /* ---------- the hub ---------- */
-function careerOpen() {
+// A new player, a finished match or a change of phase can bring news. Back buttons also call this, with a click event.
+function careerOpen(advanced = false) {
   if (!storeSeasonFree() && !storeGate('career', careerOpen)) return;   // the first season is free, the rest of Career the Full Game's (src/store.js); a career under way stays saved
   if (!career) { careerNewOpen(); return; }
   if (careerRepair(career)) save();                        // a season or a window's offers dropped on load: drawn again now
-  if (!careerAhead(career)) { renderCareerEnd(); careerShow('s-career-end'); return; }
-  renderCareer(); careerShow('s-career');
+  let decision;
+  if (!careerAhead(career)) {
+    decision = renderCareerEnd(); careerShow('s-career-end');
+  } else {
+    renderCareer(); careerShow('s-career');
+    decision = !$('cr-dilemma').hidden;
+  }
+  if (advanced !== true) return;
+  if (careerLast?.kind === 'match' && career.phase === 'intl' && career.path?.caps === 1) menuSound('applause', 0);
+  else if (decision) menuSound('message');
 }
 function careerCardHtml(cr, team) {
   const ovr = careerOverall(cr.skills), g = (careerLast && careerLast.gains) || {};
@@ -316,7 +325,8 @@ function renderCareer() {
   $('cr-player').textContent=cr.path?.trial ? T_('Position Trial') : T_('My Career');                              // the bars on the card, and this round's dilemma (src/career-life.js)
 }
 $('b-career').addEventListener('click', () => { ac(); careerOpen(); });
-$('cr-play').addEventListener('click', () => { careerLast = null; careerPlay(); });
+$('cr-play').addEventListener('click', () => { if (careerLifeFresh()) return; careerLast = null; careerPlay(); });   // not the second tap of an answer (src/career-life.js)
+$('cr-play').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.preventDefault) e.preventDefault(); });   // nor Enter held on from a choice
 $('cr-train').addEventListener('click', () => { if (careerCanTrain(career)) { renderCareerTrain(); careerShow('s-career-train'); } });
 $('cr-table').addEventListener('click', () => {
   if (careerDrawOn(career)) { renderCareerDraw(); careerShow('s-career-draw'); return; }   // a cup's Table is its draw
@@ -390,7 +400,8 @@ function careerNextTile(cr, next) {                  // what comes next, with th
    the Unlock card opens over the screen, saying the career is saved, and a purchase carries straight on. */
 function careerOn(country) {
   if (!storeHas('career')) { storeOpen({ mode:'unlock', feature:'career', then:() => careerOn(country), msg:STORE_MSG.season, backTo:'Career' }); return; }
-  careerAdvance(country); careerOpen();
+  const advanced = careerAdvance(country);
+  careerOpen(advanced);
 }
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
@@ -411,7 +422,7 @@ function renderCareerEnd() {
       <div class="cr-nations">${careerCallUps(cr).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
     for (const b of body.querySelectorAll('[data-n]')) { storeMark(b, 'career'); b.addEventListener('click', () => careerOn(b.dataset.n)); }
     act.innerHTML = '';
-    return;
+    return true;   // the first call-up asks the player to pick a country
   }
   act.innerHTML = `<button class="btn primary" id="ce-go">${T_('Continue')}</button>`;
   storeMark($('ce-go'), 'career');
@@ -429,7 +440,7 @@ function renderCareerMove() {
   $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills));
   const offers = (cr.offers || []).map(careerClubById).filter(Boolean);
   body.innerHTML = `<div class="cr-offers" style="--n:${offers.length + 1}">${offers.map(t => careerOfferHtml(catSide(t, cat), t.id, T_(careerLeagueName(careerListOf(t).key)))).join('')}${careerOfferHtml(team, '', T_('Stay'))}</div>`;
-  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', () => { careerSign(b.dataset.sign); careerOpen(); });
+  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', () => careerOpen(careerSign(b.dataset.sign)));
   $('ce-act').innerHTML = '';
 }
 /* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. */
@@ -463,7 +474,7 @@ function sevenOpen(journal=false,pick=0){
   split?.classList.toggle('awards-open',journal===2||journal===3);
   split?.classList.toggle('reading',journal===3);
   if(journal===3){
-    scrapbook(cr,list);box.innerHTML='';careerShow('s-seven');return;
+    const story=scrapbook(cr,list);box.innerHTML='';careerShow('s-seven');openCutting(a,story);return;
   }
   if(journal===2){
     awardPanel(list);box.innerHTML='';careerShow('s-seven');return;

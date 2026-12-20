@@ -15,7 +15,7 @@ if (flags.has('--help')) {
 const cwd = fileURLToPath(new URL('../', import.meta.url));
 const jobs = [
   ['Build', ['tools/build.mjs', '--check']],
-  ...['offline-core', 'offline-ui', 'practice', 'polish', 'feedback', 'transitions', 'input-lifecycle', 'tutorial', 'hints', 'howto', 'postmatch', 'season-data', 'season-ui', 'season-flow', 'arcade', 'camera', 'stamina', 'career', 'career-pro', 'traits', 'cups', 'county', 'local', 'importer', 'import-service', 'drills', 'drilldemo', 'training', 'tagchase', 'together', 'kids', 'store', 'listing', 'native', 'ratings', 'yourteam', 'sides', 'sound', 'crowd', 'clarity'].map(name => [name, [`tools/${name}.mjs`]]),
+  ...['offline-core', 'offline-ui', 'practice', 'polish', 'feedback', 'transitions', 'input-lifecycle', 'tutorial', 'hints', 'howto', 'postmatch', 'season-data', 'season-ui', 'season-flow', 'arcade', 'camera', 'stamina', 'career', 'career-pro', 'traits', 'cups', 'county', 'local', 'importer', 'import-service', 'drills', 'drilldemo', 'training', 'tagchase', 'together', 'kids', 'store', 'listing', 'native', 'ratings', 'yourteam', 'sides', 'sound', 'career-audio', 'crowd', 'clarity'].map(name => [name, [`tools/${name}.mjs`]]),
   ['career-life', ['tools/career-life.mjs']],               // the career's Energy, Morale, Team Spirit and dilemmas
   ['locker', ['tools/locker.mjs']],                         // medals, balls and boots, the Legends (its browser part runs where Playwright is installed)
   ['coach', ['tools/coach.mjs']],                           // Head Coach (Stage 1): every nation's first seven calibrated, a whole four-year cycle headless with the save read back at every step, growth capped, Kids, the free first Championship and the lock after it, no money

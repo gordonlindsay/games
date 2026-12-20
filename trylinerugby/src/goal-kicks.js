@@ -1,7 +1,7 @@
 /* ---------- penalties and goal kicks ---------- */
 function penalty(team, x, y) {
   M.stats.pens++;
-  sfx('whistle');
+  sfx('penalty');
   placeBall(x, y);
   M.poss = team;
   startSet({ kind:'penalty', team, x, y, t:1.1, snap:true, label:T_('Penalty {0}##a side code', M.nat[team].id), then:s => {

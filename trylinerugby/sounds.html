@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Sound Test</title>
+<title>TryLine Rugby | Sound Test</title>
 <style>
 :root{--night:#0b130e;--panel:#17271d;--rule:#3a5242;--chalk:#f1eee4;--dim:#a7b4a9;--flood:#ffcf3d;--ink:#1c1500;color-scheme:dark}
 *{box-sizing:border-box}
@@ -19,6 +19,15 @@ p{margin:0 0 12px;color:var(--dim)}
 .pair{display:flex;gap:8px}
 .pair button{flex:1;min-width:0}
 .sound small{display:block;color:var(--dim);font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+.takes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:8px}
+.take{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);border-radius:10px;padding:8px}
+.take h3{margin:0;font-size:15px;line-height:1.2}
+.take button{min-width:44px;background:var(--night)}
+.take .pair{gap:4px}
+.player{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;background:var(--night);padding:10px 0;border-bottom:1px solid var(--rule)}
+.player p{margin:0 0 6px;font-size:14px}
+.player audio{flex:1;min-width:0;width:100%;height:48px}
+.player button{flex:none}
 button{font:inherit;font-weight:700;color:var(--chalk);background:var(--panel);border:1px solid var(--rule);border-radius:10px;min-height:48px;padding:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .grid button{min-height:64px}
 button:active{background:var(--rule)}
@@ -33,8 +42,21 @@ th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
 </head>
 <body>
 <main>
-  <h1>Sound Test</h1>
-  <p>Tap a button to hear it. On an iPhone, the silent switch on the side turns all of this off.</p>
+  <h1>TryLine Rugby</h1>
+  <p>Tap a letter to hear that recording, or play the full set in order.</p>
+  <div class="player" data-native-audio>
+    <p id="now" role="status">Choose a take below.</p>
+    <div class="pair">
+      <button class="act" id="playset">Play all</button>
+      <audio id="clip" playsinline controls preload="none" aria-label="Selected take"></audio>
+    </div>
+  </div>
+  <h2>Match</h2>
+  <div class="takes" data-native-audio id="match"></div>
+  <h2>Head Coach and Career</h2>
+  <div class="takes" data-native-audio id="career"></div>
+  <h2>In-game mix</h2>
+  <p>Compare the game’s mix with its synthesised fallback. If the recordings are still loading, both buttons play the fallback. Check Silent Mode and media volume if the game is quiet.</p>
   <p id="status">Recordings In: 0</p>
   <div class="list" id="sounds"></div>
   <h2>Together</h2>
@@ -56,10 +78,9 @@ var settings = { sound:true }, M = {};
 /* Each recording's sources and licence (assets/sounds/LICENCES.md has the pages): written by tools/sound-make.py */
 /* sound-make: credits from here */
 var CREDITS = {
-  'tackle-0.3630d97b0e.m4a':'impact-sounds by Kenney (kenney.nl); rpg-audio by Kenney (kenney.nl); fantozzis-footsteps-grasssand-stone by Fantozzi (OpenGameArt) · CC0',
-  'tackle-1.2b7e735d9b.m4a':'impact-sounds by Kenney (kenney.nl); rpg-audio by Kenney (kenney.nl); fantozzis-footsteps-grasssand-stone by Fantozzi (OpenGameArt) · CC0',
-  'tackle-2.a1516b3697.m4a':'impact-sounds by Kenney (kenney.nl); rpg-audio by Kenney (kenney.nl); fantozzis-footsteps-grasssand-stone by Fantozzi (OpenGameArt) · CC0',
-  'tackle-3.260731cb99.m4a':'impact-sounds by Kenney (kenney.nl); rpg-audio by Kenney (kenney.nl); fantozzis-footsteps-grasssand-stone by Fantozzi (OpenGameArt) · CC0',
+  'tackle-0.94ebd990d0.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'tackle-1.bbbd884213.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'tackle-2.b310d80a3d.m4a':'made with ElevenLabs Sound Effects v2 for this game',
   'pass-0.eda535ea0d.m4a':'swishes-sound-pack by artisticdude (OpenGameArt); thwack-sounds by AntumDeluge (OpenGameArt) · CC0',
   'pass-1.7d682e84aa.m4a':'swishes-sound-pack by artisticdude (OpenGameArt); thwack-sounds by AntumDeluge (OpenGameArt) · CC0',
   'pass-2.db65b252be.m4a':'swishes-sound-pack by artisticdude (OpenGameArt); thwack-sounds by AntumDeluge (OpenGameArt) · CC0',
@@ -75,10 +96,32 @@ var CREDITS = {
   'whoosh-0.95de910210.m4a':'swishes-sound-pack by artisticdude (OpenGameArt) · CC0',
   'whoosh-1.a734fa8a5b.m4a':'swishes-sound-pack by artisticdude (OpenGameArt) · CC0',
   'whoosh-2.ff9a60a1b9.m4a':'swishes-sound-pack by artisticdude (OpenGameArt) · CC0',
-  'whiff-0.5f1336e665.m4a':'swishes-sound-pack by artisticdude (OpenGameArt) · CC0',
-  'whiff-1.33f1aa3c5a.m4a':'swishes-sound-pack by artisticdude (OpenGameArt) · CC0',
-  'hit-0.7c02e02f4d.m4a':'impact-sounds by Kenney (kenney.nl); punch by qubodup (OpenGameArt); rpg-audio by Kenney (kenney.nl) · CC0',
-  'hit-1.76444026bb.m4a':'impact-sounds by Kenney (kenney.nl); punch by qubodup (OpenGameArt); rpg-audio by Kenney (kenney.nl) · CC0',
+  'whistle-0.67c69302ac.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'whistle-1.53bace36f8.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'whistle-2.8f8bd798fb.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'penalty-0.585a4775cb.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'penalty-1.41d3f63118.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'penalty-2.f75c3ec07d.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'long-0.1240b940b6.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'long-1.9cf7028420.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'fulltime-0.da955762dc.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'fulltime-1.ae57c858da.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'horn-0.5e853d6325.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'horn-1.7645b61949.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'hit-0.f8d1db3a62.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'hit-1.3c01e0fe72.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'hit-2.adc29b1ccc.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'trip-0.3dc5215935.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'trip-1.e895eb10ec.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'whiff-0.4a9624762e.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'whiff-1.654ebb1e1e.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'magnet-0.e54654ff90.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'magnet-1.f5df56e12d.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'teamsheet-0.daae1652a9.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'message-0.b82f0cfab5.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'press-0.35774eb4d6.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'applause-0.c3c5e9423c.m4a':'made with ElevenLabs Sound Effects v2 for this game',
+  'applause-1.613545be8f.m4a':'made with ElevenLabs Sound Effects v2 for this game',
   'bed-0.b941174b4f.m4a':'made with ElevenLabs Sound Effects for this game by the owner · ElevenLabs paid plan, commercial use',
   'rouse-0.3ea284e6c9.m4a':'made with ElevenLabs Sound Effects for this game by the owner · ElevenLabs paid plan, commercial use',
   'roar-0.ae5bd64390.m4a':'made with ElevenLabs Sound Effects for this game by the owner · ElevenLabs paid plan, commercial use',
@@ -101,6 +144,65 @@ var CREDITS = {
 var bedOn = false, bedSynth = false;
 var $ = function (id) { return document.getElementById(id); };
 var mk = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+/* Play the exact take from the tap. No waiting for the game to decode its whole bank,
+   no random pitch changes, and no synthesised substitute if the recording fails. */
+var player = $('clip'), playlist = [], current = -1, playingSet = false;
+function previewStop(message) {
+  playingSet = false;
+  $('playset').textContent = 'Play all';
+  if (current >= 0) playlist[current].button.classList.toggle('on', false);
+  if (message) $('now').textContent = message;
+}
+function previewTake(i, all) {
+  previewStop();
+  if (bedOn) { bedOn = false; bedButtons(); bedStop(); }
+  var t = playlist[i];
+  current = i;
+  playingSet = all;
+  $('playset').textContent = all ? 'Stop' : 'Play all';
+  $('now').textContent = (i + 1) + ' / ' + playlist.length + ' · ' + t.label;
+  t.button.classList.toggle('on', true);
+  /* Let Safari request byte ranges directly from the host. The game cache serves whole files. */
+  player.src = SOUND_BASE + t.file + '?preview';
+  var started = player.play();
+  if (started) started.catch(function (error) {
+    if (i !== current || error.name === 'AbortError') return;
+    previewStop(t.label + (error.name === 'NotAllowedError' ? ' · Tap play on the audio controls.' : ' · Could not load. Tap the letter to retry.'));
+  });
+}
+function previewGroup(id, keys) {
+  keys.forEach(function (k) {
+    var files = SOUND_FILES[k];
+    if (!files) return;
+    var card = mk('div', 'take'), row = mk('div', 'pair');
+    card.appendChild(mk('h3', '', SOUND_NAMES[k]));
+    files.forEach(function (file, j) {
+      var letter = String.fromCharCode(65 + j), button = mk('button', 'act', letter), i = playlist.length;
+      button.ariaLabel = SOUND_NAMES[k] + ' · Take ' + letter;
+      playlist.push({ file:file[0], label:button.ariaLabel, button:button });
+      button.addEventListener('click', function () { previewTake(i, false); });
+      row.appendChild(button);
+    });
+    card.appendChild(row);
+    $(id).appendChild(card);
+  });
+}
+previewGroup('match', ['whistle','penalty','long','fulltime','horn','hit','tackle','trip','whiff']);
+previewGroup('career', ['magnet','teamsheet','message','press','applause']);
+$('playset').addEventListener('click', function () {
+  if (playingSet) { player.pause(); previewStop('Stopped.'); }
+  else if (playlist.length) previewTake(0, true);
+});
+player.addEventListener('ended', function () {
+  if (playingSet && current + 1 < playlist.length) previewTake(current + 1, true);
+  else previewStop();
+});
+document.addEventListener('click', function (e) {
+  if (current >= 0 && e.target.closest?.('button') && !e.target.closest('.player, .takes')) { player.pause(); previewStop(); }
+}, true);
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden && current >= 0) { player.pause(); previewStop(); }
+});
 Object.keys(SOUND_NAMES).forEach(function (k) {
   var files = SOUND_FILES[k] || [], card = mk('div', 'sound'), pair = mk('div', 'pair');
   card.appendChild(mk('h3', '', SOUND_NAMES[k]));
