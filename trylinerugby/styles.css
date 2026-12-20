@@ -1014,6 +1014,9 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
   .hr-fix{padding:10px 14px}
   .hr-fix .fx-team{font-size:24px}
 }
+@media (orientation:landscape) and (max-height:340px){
+  .hr-news p{padding-block:5px}   /* Safari's 320 tall: the player of the match and two news lines (or a knockout's verdict, the player and a line) under the score, and Next, with no scroll. At 8px a line it was 11px over in every language, English too (20 Dec 2026, lang-screens head-coach/world-result) */
+}
 @media (max-width:620px){
   .hk-newtop,.hn-grid,.hy-lists{grid-template-columns:1fr}
   .hq-cols{grid-template-columns:1fr}
