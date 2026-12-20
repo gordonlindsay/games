@@ -81,7 +81,17 @@ const DUMMY = { drift:[0.35, 0.40, 0.45], fake:[0, 0.15, 0.30] };               
 const MOVES = {
   step:{ win:4, rise:0.45, L:0.45, mag:0.6, rearm:0.3, range:4, since:0.10, side:0.35, push:5, odds:0.65, cpuPush:4 },
   dummy:{ fwd:0.7, hold:0.20, back:0.3, drop:0.15, ret:0.30, on:0.6, range:[1.5, 9], cd:2.5, bite:[0.9, 0.75, 0.6], drift:0.6, wf:0.5, tcd:0.4, shove:3, cpu:[0, 0, 0.04], cpuRange:[2.5, 7] },
+  past:{ on:true, ahead:0.5, sep:1.0, ramp:0.5, fwd:true },
 };
+/* MOVES.past: how a won Get Past hands back (19 Dec 2026, the owner, build 14: "Line breaks jolt the player too far forward from the
+   line"; his fix, "put him back just past the tackler and build the burst of speed up over about half a second, instead of placing him
+   well ahead and snapping his speed"). The tackler goes down where the close-up met him, as before; the runner comes back on his own
+   run line `ahead` m past him and at least `sep` m to the open side of him (clear of a man on the ground, CONTACT.downR), and the
+   burst's extra pace builds over `ramp` s from the pace he ran in at (setBoost's ramp, this exit only). Before, he came back 1.3m on
+   along the line to the tackler and 1.2m aside, 2.9 to 4.7m from where he went in, sideways too when the tackler came from the side,
+   at full burst pace on the first step. MOVES='{"past":{"on":false}}' is that exit exactly, draw for draw. `fwd` (the review of PR 64,
+   20 Dec 2026): on a slanting run, stepping across it could put him back behind the tackler along it, so he is taken on upfield until
+   he is past him again; MOVES='{"past":{"fwd":false}}' is the exit without that, draw for draw. */
 // CONTACT_TUNE
 /* Two player only (never read on a one-player path). DUEL_LOCK: how long before the plain window the chooser's choice locks, by
    the timer's level (Normal's 0.32 is when the CPU shows its feint, drift or step; an Easy timer gets longer to read it). TWO.tackle:
@@ -102,9 +112,10 @@ function tackleChance(q, c, mode, stepped) {
   if (edge) p *= EDGE.hold;
   return clamp(p, 0.08, 0.95);
 }
-function setBoost(p, mul, secs) {
+function setBoost(p, mul, secs, ramp) {                   // ramp (a won Get Past's exit only, MOVES.past): the extra pace builds over ramp s from the pace he has, rather than snapping to it
   p.boostMul = mul; p.boost = secs; p.autoDir = 0;
-  const sp = maxSpeed(p), m = hyp(p.fx, p.fy) || 1;
+  if (ramp > 0) { p.boostRamp = ramp; p.boost0 = secs; } else if (p.boostRamp) p.boostRamp = 0;   // set only when used, so every other burst is the burst it was
+  const sp = ramp > 0 ? hyp(p.vx, p.vy) : maxSpeed(p), m = hyp(p.fx, p.fy) || 1;
   p.vx = p.fx/m*sp; p.vy = p.fy/m*sp;
 }
 function duelGate(kind, owner) {                           // owner: the side that would own it. One player keeps the shared log; two player gives each owner his own quota and "never the same kind twice running", with the gap and the Last Play bonus shared
@@ -423,12 +434,21 @@ function applyDuel(c) {
   if (R && c.kind !== 'block') { R.x += R.vx*c.dtau; R.y += R.vy*c.dtau; }
   switch (c.kind + ':' + c.out) {
     case 'past:break': {
-      const o = c.open;
-      put(U, at(1.3, 1.2*o), true); put(O, at(0, -0.6*o));
+      const o = c.open, X = MOVES.past;
+      if (X.on) {                                         // MOVES.past: just past the tackler on his own run line, clear to the open side of him
+        const u = c.u0, s = hyp(u.vx, u.vy), rx = s > 1 ? u.vx/s : 1, ry = s > 1 ? u.vy/s : 0, Tx = K.x, Ty = K.y - 0.6*o;   // the tackler's spot, in the frame
+        const along = Math.max(0, (Tx - u.x)*rx + (Ty - u.y)*ry + X.ahead);
+        let x = u.x + rx*along, y = u.y + ry*along;
+        if ((y - Ty)*o < X.sep) y = Ty + X.sep*o;
+        const short = X.ahead - ((x - Tx)*rx + (y - Ty)*ry);   // on a slanting run, stepping across it can take him back behind the tackler along it: on upfield until he is past him again (the side stays clear, as only x moves)
+        if (X.fwd && short > 0) x += rx > 0.2 ? short/rx : short;
+        put(U, toWorld(own, x, y), true);
+      } else put(U, at(1.3, 1.2*o), true);
+      put(O, at(0, -0.6*o));
       O.down = 0.9; O.tcd = 1; O.vx = O.vy = 0;
       U.side = 0.35; artStepped(U, frameVec(own, { x:0, y:o }).y);   // he comes out of the close-up on the art's feint: render-only
       const m = hyp(1, 0.3); face(U, 1/m, 0.3*o/m);
-      setBoost(U, ...(c.res === 'perfect' ? BURST.perfect : BURST.ok));
+      setBoost(U, ...(c.res === 'perfect' ? BURST.perfect : BURST.ok), X.on ? X.ramp : 0);
       U.autoDir = o;
       edgeBroke(U);                                       // Easy: the verdict's Line Break is the carry's, never called twice (src/edge.js)
       break;
