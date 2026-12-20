@@ -916,6 +916,24 @@ async function browserChecks() {
         ok(!reach.union.length && !reach.name.length && !reach.age.length && !reach.level.length && !reach.look.length && !reach.profile.length && reach.back === 's-home', `${kind}: a controller's ring reaches every button on Your Union, Your Name, Age Group, Difficulty, Your Look (its Body row among them) and My Profile, and B is Back (${json(reach)})`);
         ok(reach.club.includes('t-skip') && reach.club.includes('t-sback'), `${kind}: on the Club, from the Filter's rows the ring reaches Back and Skip along the top (${json(reach.club)})`);
         await ctx4.close();
+        // Tab and Enter only (20 Dec 2026, the review): neither is a game key, so neither ever set the keyboard's hints (lastDev), and the setup
+        // read only those: each step's focus went to the screen, not its first choice, and the Club's Filter opened for a finger. As on main,
+        // and more often with a union in another language, whose page loads again. The setup reads the last press now, as the team screen's
+        // Filter does (profileDev). A union in French by Tab and Enter, Tab to Your Name's box, a name and Enter: Age Group's first card
+        // focused, Enter; Difficulty's focused, Enter; the Club's Filter at the top, the focus in its Search
+        const ctx7 = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, serviceWorkers:'block' });
+        const p7 = await ctx7.newPage(); await p7.addInitScript(PERSON); await p7.goto(base + 'index.html', { waitUntil:'load' });
+        const at7 = () => p7.evaluate(() => { const T = window.__tryline, a = document.activeElement, r = T.profile.run(); return { screen:[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, step:r && T.profile.STEPS[r.step].id, act:a && (a.dataset && a.dataset.v || a.id), filter:!document.getElementById('m-filter').hidden, lang:document.documentElement.lang }; });
+        const fra = await p7.evaluate(() => window.__tryline.lang.UNIONS.find(u => u.lang === 'fr').id);
+        for (let i = 0; i < 60 && !(await p7.evaluate(u => !!document.activeElement && document.activeElement.dataset.v === u, fra)); i++) await p7.keyboard.press('Tab');
+        await Promise.all([p7.waitForEvent('load'), p7.keyboard.press('Enter')]); const e0 = await at7();
+        for (let i = 0; i < 20 && !(await p7.evaluate(() => !!document.activeElement && document.activeElement.id === 'su-name')); i++) await p7.keyboard.press('Tab');
+        await p7.keyboard.type('sam'); await p7.keyboard.press('Enter'); const e1 = await at7();
+        await p7.keyboard.press('Enter'); const e2 = await at7();
+        await p7.keyboard.press('Enter'); const e3 = await at7();
+        ok(e0.lang === 'fr' && e0.step === 'name' && e1.step === 'age' && e1.act === 'mini' && e2.step === 'level' && !!e2.act && e2.act !== 's-setup' && e3.screen === 's-teams' && e3.step === 'club' && e3.filter && e3.act === 'fl-q',
+          `${kind}: Tab and Enter only, a union in French (the page loads again): Age Group's first card focused, Enter; Difficulty's level focused, Enter; the Club's Filter with the focus in its Search (${json([e0, e1, e2, e3])})`);
+        await ctx7.close();
       }
       await ctx.close();
     }

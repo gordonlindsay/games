@@ -35736,8 +35736,7 @@ function profileStep(i, focus) {
   if (st.id === 'club') {
     openTeams('setup');
     if (profileSetupClub()) { profileFocus(null, pickEl(0, 'pick')); return; }   // from the keyboard on the card, so the arrow keys step the clubs and Enter picks (the team screen's own keys)
-    const dev = typeof lastDev !== 'undefined' && lastDev !== 'touch' ? lastDev : 'touch';
-    pickFilter(0, '', { dev:dev === 'kb' ? 'kb' : dev === 'pad' ? 'pad' : 'touch', from:'sheet', top:true });   // nothing to open on: the Filter at its top, in the step (Search Clubs, then Area | Country | League | Clubs)
+    pickFilter(0, '', { dev:profileDev(), from:'sheet', top:true });   // nothing to open on: the Filter at its top, in the step (Search Clubs, then Area | Country | League | Clubs)
     return;
   }
   if (st.id === 'look') {
@@ -35814,10 +35813,19 @@ function profileNameTake(R) {
 function profileDots(i) {
   return `<span class="su-dots" role="img" aria-label="${T_('{0} of {1}', i + 1, PROFILE_STEPS.length)}">${PROFILE_STEPS.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('')}</span>`;
 }
+/* The device the setup answers to: a controller where it was the last ('pad'), the keyboard where it was ('kb'), or where the last press was
+   a key, as the team screen's own Filter reads it (pickFilter); else a finger. 20 Dec 2026, the review: Enter and Tab are no game keys, so
+   someone using only Enter left the hints on touch (lastDev, src/input-touch.js), each step's focus went to the screen, not its first choice,
+   and the setup's Club opened the Filter for a finger, not with the cursor in Search Clubs. As on main, and more often with a union in
+   another language, whose page loads again (lastDev starts at touch) */
+function profileDev() {
+  const dev = typeof lastDev !== 'undefined' ? lastDev : 'touch';
+  return dev === 'pad' ? 'pad' : dev === 'kb' || (typeof lastPress !== 'undefined' && lastPress === 'key') ? 'kb' : 'touch';
+}
 /* A screen of the profile's shown: the keyboard's focus on its first choice where the keyboard was used last (a controller's ring too, where
    it was the controller), else on the screen itself, so the arrow keys work from the start and nothing looks chosen for a finger. */
 function profileFocus(scr, to) {
-  const dev = typeof lastDev !== 'undefined' ? lastDev : 'touch';
+  const dev = profileDev();
   if (to && dev !== 'touch' && typeof to.focus === 'function') { to.focus({ preventScroll:true }); if (dev === 'pad') setFocus(to); return; }
   if (scr && typeof scr.focus === 'function') scr.focus({ preventScroll:true });
 }
