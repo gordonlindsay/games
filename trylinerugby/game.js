@@ -11459,7 +11459,11 @@ function restart(why, team, x, y) {
 }
 function restartNow(why, team, x, y) {                     // the restart with no look at the hooter: for a caller that settled the dead ball earlier (knockBeat, src/contact.js)
   const r = M.rules.restarts[why];
-  if (r.kind === 'scrum' && why !== 'maulHeldUp') sfx('whistle');   // a held maul has already been whistled
+  // The pea for the ball going into touch, here and once, and never when the hooter has ended the half instead (restart), where the long whistle
+  // alone is heard. Not for a penalty kicked to touch: the penalty blew, and the boot is the cue. The owner, 2026-12-20: "Lacking whistle when there
+  // is kick off half time etc or a penalty or try etc"; then, offered a whistle at every stoppage, "Don't for every stoppage it's excessive", and he
+  // picked the ball into touch alone. Kick-offs, penalties, tries, half time and full time have their own; scrums, a held maul and drop-outs are quiet
+  if (r.kind === 'lineout' && why !== 'penaltyTouch') sfx('whistle');
   RESTART_KIND[r.kind](team, x, y, r.label);
 }
 function kickoffFormation(kTeam, kx) {
@@ -11583,8 +11587,8 @@ function pickUp(p) {
   if (b.x < 10 || b.x > 110) {
     const defTeam = b.x < 10 ? 0 : 1;
     if (p.team !== defTeam) { scoreTry(p); return; }
-    placeBall(b.x, b.y); sfx('whistle');
-    restart('groundedInGoal', defTeam);
+    placeBall(b.x, b.y);
+    restart('groundedInGoal', defTeam);   // the whistle is restartNow's
     return;
   }
   const turn = p.team !== b.last && !b.kickInfo;
@@ -12387,8 +12391,8 @@ function sprintTick(dt) {                                  // after the close-up
 function carrierChecks(c) {
   const d = dirOf(c.team);
   if (c.y < 0 || c.y > 70) {
-    placeBall(c.x, clamp(c.y,0,70)); sfx('whistle');
-    restart('touchCarried', 1-c.team, c.x, c.y);
+    placeBall(c.x, clamp(c.y,0,70));
+    restart('touchCarried', 1-c.team, c.x, c.y);   // the whistle is restartNow's (src/match.js)
     return true;
   }
   if ((c.x-oppLine(c.team))*d >= 0.3) { scoreTry(c); return true; }
@@ -12917,8 +12921,8 @@ function updateG3d(dt) {                                   // the g3d ball in th
       const res = judgeCross(X);
       if (scores(res)) { if (f.drop) M.stats.dg.made[team]++; dropGoal(team); return; }
       if (res === 'post' || res === 'bar') { looseOffWood({ team, X }); sfx('post'); return; }
-      placeBall(clamp(b.x, 0, 120), clamp(b.y, 0, 70)); sfx('whistle');
-      restart('goalMissed', 1 - team);
+      placeBall(clamp(b.x, 0, 120), clamp(b.y, 0, 70));
+      restart('goalMissed', 1 - team);   // the whistle is restartNow's (src/match.js)
       return;
     }
     b.state = 'loose'; b.f = null; b.vx = v.x*0.32; b.vy = v.y*0.32; b.vz = 3.2; b.z = 0.01;
@@ -13380,10 +13384,10 @@ function maulResult(C, res) {
     placeBall(bx, by); M.phaseCount++;
     startSet({ kind:'ruck', team:att, x:bx, y:by, t:MAUL.useT, maul:true, then:s => { releaseTo(att, s.x, s.y, 'ruck', s.picker, s); if (strong) surge(att, MAUL.surge); } });   // Use It: the ball back to the scrum-half, quick
   };
-  if (!C.cut) { if (res === 'use') tag(K_('Use It'), ex, ey); else if (res === 'held') tag(K_('Held Up'), ex, ey); apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself)
+  if (!C.cut) { if (res === 'use') tag(K_('Use It'), ex, ey); else if (res === 'held') tag(K_('Held Up'), ex, ey); apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself). No whistle for a held maul: the owner, 2026-12-20
   if (res === 'held') matchdayEvent('held');
   say(res === 'try' ? K_('Maul Try') : res === 'use' ? K_('Use It') : K_('Held Up'), res === 'use' && !strong ? 'small' : '', res === 'held' ? def : att);
-  if (res === 'held') sfx('whistle'); else if (res === 'try') sfx('roar');
+  if (res === 'try') sfx('roar');   // a held maul is quiet: the owner, 2026-12-20, "Don't for every stoppage it's excessive"
   finishCut(apply, res === 'try' ? 0.6 : 0.8);
 }
 function maulResume(C) { if (!C.engaged) C.t = Math.max(CUT_IN, C.t - 0.6); }   // a pause before the Drive gives the thumb a moment, as the scrum's
@@ -14624,14 +14628,14 @@ function updateLoose(dt) {
     let t = 1-b.last, why = 'touchLoose';
     if (ki && ki.ownHalf && (ki.team === 0 ? b.x >= 88 : b.x <= 32)) { t = ki.team; why = 'fiftyTwentyTwo'; }
     const x = b.x, y = b.y;
-    placeBall(x, clamp(y,0,70)); sfx('whistle');
-    restart(why, t, x, y);
+    placeBall(x, clamp(y,0,70));
+    restart(why, t, x, y);   // the whistle is restartNow's (src/match.js)
     return;
   }
   if (b.x < 0 || b.x > 120) {
     const defTeam = b.x < 0 ? 0 : 1;
-    placeBall(clamp(b.x,0,120), b.y); sfx('whistle');
-    restart('deadBallLoose', defTeam);
+    placeBall(clamp(b.x,0,120), b.y);
+    restart('deadBallLoose', defTeam);   // the whistle is restartNow's (src/match.js)
     return;
   }
   if (b.z < (b.egg ? PRESSURE.egg.reach : 1.0)) {          // an egg on the hop is gathered only once it is down by the knees
@@ -23739,6 +23743,9 @@ const SOUND = {
   // loaded, or well, some of them have ... the sounds I'm not really hearing": the bed sat about 20 dB under the effects, near silent on a phone speaker.
   // The roar went from 0.6 to 0.85 with it, so a try still stands 6 dB over the crowd at full cry (tools/browser.mjs measures both)
   bed:{ peak:3.2, fadeIn:1.6, fadeOut:0.35 },
+  // the recipe only, where its recording came in louder: dB up, so a cold cache or a failed file sounds as loud as the recording it stands in for.
+  // The owner's takes of 2026-12-20 (61ecceb) measured 2.4 to 3.9 dB over their recipes, the magnet 8.4 to 10.4, in tools/browser.mjs (local Chrome, then CI)
+  lift:{ tackle:10**(3.1/20), trip:10**(2.8/20), whiff:10**(3.45/20), magnet:10**(9.4/20) },
   // the fewest seconds between two of the same sound: past this they only pile up. Unlisted: 0.03
   gap:{ penalty:0.6, fulltime:1, applause:1, message:0.35, magnet:0.07, roar:0.9, cheer:0.6, groan:0.6, long:0.5, horn:0.5, whistle:0.12, post:0.1, tick:0.05, tap:0.04, catch:0.05, bounce:0.05, pass:0.04, gather:0.25 },
   // which sound gives way when there are too many: the lowest first, then the oldest. A voice is never cut for a lesser one
@@ -24164,7 +24171,7 @@ function sndRoom(rank) {                                     // room for one mor
 }
 function sndStart(a, into, k, amt, synth, take) {                  // the one way a sound becomes a voice, heard or measured: its recording if one is in (synth: the recipe all the same), else its recipe
   const V = sndVoice(a, into, k), how = amt == null ? 1 : Math.max(0, Math.min(1, amt));
-  try { if (synth || !sndSample(V, k, how, take)) SND[k](V, how); } catch (e) { sndKill(V); return null; }   // a sound that fails is a silence, never a stopped game
+  try { if (synth || !sndSample(V, k, how, take)) { if (SOUND.lift[k]) V.out.gain.value *= SOUND.lift[k]; SND[k](V, how); } } catch (e) { sndKill(V); return null; }   // a sound that fails is a silence, never a stopped game
   return V;
 }
 function soundPlay(k, amt, synth, take) {
