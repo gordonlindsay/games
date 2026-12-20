@@ -26,7 +26,7 @@ Please try: a Quick Match in aeroplane mode, a Career season, the Championship, 
 On a real iPhone with build 5 from TestFlight. Note the iPhone model and iOS version, and tick each line or write what happened.
 
 ### First launch
-- [ ] Delete any earlier build first. Install build 5 and open it: the age group cards (Mini, Junior, Adult) appear, landscape, no status bar.
+- [ ] Delete any earlier build first. Install build 5 and open it: the age group cards (Mini, Junior, Adult) appear, landscape, no status bar. (From the build with several players on one phone, 20 Dec 2026, Your Union comes first, then Your Name, then the age group cards.)
 - [ ] Skip works on every setup step. Play a Quick Match from the setup starts a match at once.
 - [ ] An earlier build's save: install build 4, play a match, then install build 5 over it. The save, club and profile are kept, and no result line or "Last Season" label appears anywhere.
 
