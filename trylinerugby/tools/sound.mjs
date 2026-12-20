@@ -100,7 +100,9 @@ ok(S.SYNTH.includes('kickoff') && !S.FILES.kickoff && S.FILES.kick.length > 0, '
   heard.length = 0; T.chase.restart('ruckPenalty',0,50,35);
   ok(heard.join() === 'penalty', 'one firm whistle on a penalty');
   heard.length = 0; T.chase.restart('heldInGoal',1,20,35);
-  ok(heard.join() === 'whistle', 'one short whistle on a scrum');
+  ok(heard.join() === '', 'no whistle on a scrum (the owner, 2026-12-20: "Don\'t for every stoppage it\'s excessive"; the ball into touch alone of the set pieces)');
+  heard.length = 0; T.chase.restart('touchLoose',1,40,0);
+  ok(heard.join() === 'whistle', 'one short whistle for the ball into touch');
   heard.length = 0; T.arcade.endHalf();
   ok(heard.join() === 'long', 'single long whistle at half-time');
   T.M.half = 2; T.M.score = [7,0]; heard.length = 0; T.arcade.endHalf();

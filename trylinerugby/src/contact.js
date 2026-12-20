@@ -471,8 +471,8 @@ function sprintTick(dt) {                                  // after the close-up
 function carrierChecks(c) {
   const d = dirOf(c.team);
   if (c.y < 0 || c.y > 70) {
-    placeBall(c.x, clamp(c.y,0,70)); sfx('whistle');
-    restart('touchCarried', 1-c.team, c.x, c.y);
+    placeBall(c.x, clamp(c.y,0,70));
+    restart('touchCarried', 1-c.team, c.x, c.y);   // the whistle is restartNow's (src/match.js)
     return true;
   }
   if ((c.x-oppLine(c.team))*d >= 0.3) { scoreTry(c); return true; }

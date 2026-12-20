@@ -323,7 +323,11 @@ function restart(why, team, x, y) {
 }
 function restartNow(why, team, x, y) {                     // the restart with no look at the hooter: for a caller that settled the dead ball earlier (knockBeat, src/contact.js)
   const r = M.rules.restarts[why];
-  if (r.kind === 'scrum' && why !== 'maulHeldUp') sfx('whistle');   // a held maul has already been whistled
+  // The pea for the ball going into touch, here and once, and never when the hooter has ended the half instead (restart), where the long whistle
+  // alone is heard. Not for a penalty kicked to touch: the penalty blew, and the boot is the cue. The owner, 2026-12-20: "Lacking whistle when there
+  // is kick off half time etc or a penalty or try etc"; then, offered a whistle at every stoppage, "Don't for every stoppage it's excessive", and he
+  // picked the ball into touch alone. Kick-offs, penalties, tries, half time and full time have their own; scrums, a held maul and drop-outs are quiet
+  if (r.kind === 'lineout' && why !== 'penaltyTouch') sfx('whistle');
   RESTART_KIND[r.kind](team, x, y, r.label);
 }
 function kickoffFormation(kTeam, kx) {
@@ -447,8 +451,8 @@ function pickUp(p) {
   if (b.x < 10 || b.x > 110) {
     const defTeam = b.x < 10 ? 0 : 1;
     if (p.team !== defTeam) { scoreTry(p); return; }
-    placeBall(b.x, b.y); sfx('whistle');
-    restart('groundedInGoal', defTeam);
+    placeBall(b.x, b.y);
+    restart('groundedInGoal', defTeam);   // the whistle is restartNow's
     return;
   }
   const turn = p.team !== b.last && !b.kickInfo;
