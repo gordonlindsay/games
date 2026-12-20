@@ -413,8 +413,12 @@ begin('two player');
   c1.hold = 1; inputs[1].aPressed = true; inputs[1].aDown = true; T.update(STEP);
   ok(S.side(1).pass && S.side(1).pass.mode === 'hold' && !S.side(0).pass, 'a held A on seat 1 starts side 1\'s pass charge, and side 0 has none');
   steps(12); ok(S.side(1).pass && S.side(1).pass.t > C.LONG.arm && M().ball.state === 'held', 'past 0.18s it is still in hand, charging');
-  const shown = C.shownPass(c1); ok(shown.gold && shown.to && shown.to.team === 1 && (shown.to.x - c1.x) > 0, `the ring is gold on the next man out, behind him in his own direction (${shown.to && shown.to.x.toFixed(1)} v ${c1.x.toFixed(1)})`);
-  steps(30); ok(M().ball.state === 'air' && M().ball.f.long && M().ball.f.team === 1 && !S.side(1).pass, 'at 0.6s it throws itself as a long pass by team 1');
+  // (20 Dec 2026, ee1c4fd: the hold sets the pass's length, PASS_LEN in src/passing.js) the ring steps out man by man after LONG.arm and goes
+  // gold only once the length reaches past the nearest man (11m here; 0.45s on this staging, so it is looked at 0.52s), and a full hold throws
+  // itself at PASS_LEN.full (0.75s), not LONG.auto's 0.6s. Before it the ring was gold at 0.2s and the ball left at 0.6s
+  steps(18); const shown = C.shownPass(c1); ok(shown.gold && shown.to && shown.to.team === 1 && (shown.to.x - c1.x) > 0 && M().ball.state === 'held', `held on, the ring is gold on the next man out, behind him in his own direction (${shown.to && shown.to.x.toFixed(1)} v ${c1.x.toFixed(1)})`);
+  { let n = 31; while (S.side(1).pass && n < 90) { T.update(STEP); n++; }
+    ok(M().ball.state === 'air' && M().ball.f.long && M().ball.f.team === 1 && !S.side(1).pass && Math.abs(n*STEP - C.PASS_LEN.full) <= STEP + 1e-9, `at ${C.PASS_LEN.full}s it throws itself as a long pass by team 1 (${(n*STEP).toFixed(3)}s)`); }
   inputs[1].aDown = false;
   // the kick charge is each side's own, and a team 1 kick goes -x
   pair({ duels:'off' }); K.stageDrop({ x:60, y:35 }, [], 1);
@@ -451,6 +455,10 @@ begin('two player');
   for (const poss of [0, 1]) {
     pair({ duels:'off' }); K.stageDrop({ x:60, y:35 }, [{ x:62, y:35 }], poss);
     const pc = S.ctrlOf(poss), tk = S.ctrlOf(1 - poss); pc.hold = 1;
+    // (20 Dec 2026, ee1c4fd) since the hold set the pass's length a tap goes only to a man within a tap's reach (Juniors, team 0's level
+    // here, 9.5m and 1.5m of give); the staged line's nearest man is 11.01m off, so team 0's tap was No Support and the dive met a carrier.
+    // His nearest man stands 8m back, so the pass is there to be thrown and the order is what is tested
+    { const sup = M().players.filter(p => p.team === poss && p !== pc).sort((a, b) => Math.hypot(a.x - pc.x, a.y - pc.y) - Math.hypot(b.x - pc.x, b.y - pc.y))[0]; sup.x = pc.x + (poss ? 8 : -8); sup.y = pc.y; }
     ok(C.canDive(tk), `team ${poss} carries and team ${1 - poss}'s man can dive`);
     const ta0 = M().stats.tackles, ig0 = M().stats.ignored || 0;
     inputs[poss].aPressed = true; inputs[1 - poss].aPressed = true;
@@ -687,8 +695,9 @@ begin('marks');
   ok(C.canDive(S.ctrlOf(1)) && D.cueOf(1) === 'Tackle' && D.cueOf(0) === null, `a defender within reach: Player 2's chip reads Tackle (${D.cueOf(1)})`);
   d = draw(); ok(d.texts.some(([t, f]) => t === '/ · TACKLE' && f === '#ff5fd2'), 'drawn as / · TACKLE');
   pair(); D.setTwo(true); K.stageDrop({ x:60, y:35 }, [], 1);
-  { const c1 = S.ctrlOf(1); c1.hold = 1; inputs[1].aPressed = true; inputs[1].aDown = true; T.update(STEP); steps(12); }
-  ok(S.side(1).pass && S.side(1).pass.t > C.LONG.arm && D.cueOf(1) === 'Long', `past the arm a held Pass reads Long (${D.cueOf(1)})`);
+  // (20 Dec 2026, ee1c4fd) Long reads once the hold's length is past the nearest man (shownPass gold, PASS_LEN), 0.37s here, not at LONG.arm
+  { const c1 = S.ctrlOf(1); c1.hold = 1; inputs[1].aPressed = true; inputs[1].aDown = true; T.update(STEP); steps(30); }
+  ok(S.side(1).pass && S.side(1).pass.t > C.LONG.arm && S.side(1).pass.t < C.PASS_LEN.full && D.cueOf(1) === 'Long', `held past the nearest man, Pass reads Long (${D.cueOf(1)})`);
   d = draw(); ok(d.texts.some(([t]) => t === 'LONG'), 'Long is a state, drawn without a key');
   inputs[1].aDown = false; steps(2);
   pair(); D.setTwo(true); K.stageDrop({ x:60, y:35 }, [{ x:61.2, y:35, vx:-6 }], 0);
