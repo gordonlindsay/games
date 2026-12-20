@@ -27376,8 +27376,8 @@ const navLog = [];                                         // the tools read who
 const logNav = (fn, seat) => { navLog.push([fn, seat, navOwner(seat)]); if (navLog.length > 40) navLog.shift(); };
 function navLayer() {                                      // the top layer: the pause card over anything (it can sit over the penalty card), then an open card, then the visible screen
   const pg = $('m-gate'); if (pg && !pg.hidden) return pg;   // the grown-up check (kids.js) sits over everything, another card included
-  const mn = $('m-minis'); if (mn && !mn.hidden) return mn;
-  const rm = $('m-remove'); if (rm && !rm.hidden) return rm;   // Remove {0}? (src/ui-players.js), over Who's Playing?   // then Leave Minis? (kids.js), over any card it was asked from
+  const mn = $('m-minis'); if (mn && !mn.hidden) return mn;   // then Leave Minis? (kids.js), over any card it was asked from
+  const rm = $('m-remove'); if (rm && !rm.hidden) return rm;   // Remove {0}? (src/ui-players.js), over Who's Playing?
   const pz = $('m-pause'); if (pz && !pz.hidden) return pz;
   for (const m of document.querySelectorAll('.modal')) if (!m.hidden) return m;
   for (const s of document.querySelectorAll('.screen')) if (!s.hidden) return s;
@@ -37278,7 +37278,9 @@ Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $
      With several players (20 Dec 2026, src/players.js) every key of theirs is copied too: the parked saves (tryline.p.*) and the backup
      first, then tryline.v1, then the index (tryline.players), then any removal, each waiting on the one before, so the copy in Preferences
      is at every moment one a launch can settle (tryline.v1 names its player and is the newest). A key is put back one at a time, only where
-     localStorage lacks it or cannot read it, tryline.v1 last. A phone with one player makes exactly the calls it made before. No Swift or
+     localStorage lacks it or cannot read it, tryline.v1 last. A phone with one player copies its save with exactly the calls it made before;
+     where the web view has lost tryline.v1, the start asks Preferences for tryline.players too (one more get), to know whether there were
+     several players to put back (nativePlayersSaved). No Swift or
      Android change: PrivacyInfo's UserDefaults reason (CA92.1) and Android's allowBackup false hold as they were.
    - Android's Back drives the game's own: Pause and Resume in play, else the open card's or screen's Back, and on the home
      menu the app goes to the background with the game as it was.
