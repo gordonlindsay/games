@@ -184,7 +184,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   players:{ KEY:PLAYERS_KEY, BAK:PLAYERS_BAK, BAD:PLAYERS_BAD, BROKEN:PLAYERS_BROKEN, saveKey:playersSaveKey, MAX:PLAYERS_MAX, NAME:PLAYER_NAME, PHONE:PLAYERS_PHONE, COLOURS:PLAYERS_COLOURS, INK:PLAYERS_INK, BUDGET:PLAYERS_BUDGET,
     boot:playersBoot, ensure:playersEnsure, add:playersAdd, switch:playersSwitch, cancel:playersCancel, remove:playersRemove, setupDone:playersSetupDone, list:() => players, saves:playersSaves, clean:cleanPlayers, carry:playersCarry, room:playersRoom, rebuild:playersRebuild,
     on:playersOn, fresh:playersFresh, ready:playersReady, quiet:playersQuiet, quietTaken:playersQuietTaken, initial:playerInitial, badge:playerBadge, setReload:f => { playersReload = f; }, leaving:() => playersLeaving,
-    reset:() => { players = null; playersLeaving = false; playersShown = false; }, setSay:f => { playersSay = f; },
+    reset:() => { players = null; playersLeaving = false; playersShown = false; playersSeen = ''; }, setSay:f => { playersSay = f; }, stale:playersStale, gone:playersGone, storage:playersStorage,
     open:playersOpen, close:playersClose, manage:playersManage, removeAsk:playersRemoveAsk, removeClose:playersRemoveClose, home:playersHome, start:playersStart, ask:playersAsk, from:() => playersFrom, removing:() => playersRmCard },   // several players on one phone (src/players.js, src/ui-players.js)
   GAME_VERSION,
   get M() { return M; } };

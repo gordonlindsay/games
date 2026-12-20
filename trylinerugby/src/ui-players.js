@@ -148,6 +148,17 @@ window.addEventListener('keydown', e => {                  // while the card is 
   if (e.preventDefault) e.preventDefault();
 }, true);
 
+/* Another tab or window of the game changed player, added or removed one (20 Dec 2026, the review): this one loads again at once into the
+   game storage holds, and is asked Who's Playing? there, rather than play on as a player who is no longer the one in tryline.v1. Mid-match
+   or mid-drill it waits: the first save after is refused and loads the page again (saveWith, src/persistence.js). The browser tells only
+   the other pages, never the one that wrote. */
+function playersStorage(e) {
+  if (!e || (e.key != null && e.key !== PLAYERS_KEY && e.key !== STORE)) return;
+  if (playersLeaving || (typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return;
+  if (playersStale()) playersGone();
+}
+window.addEventListener('storage', playersStorage);
+
 /* ---------- the home and the Team tab ---------- */
 /* renderHome calls this: the badge beside the gear with two players or more, and the Team tab's row. */
 function playersHome() {

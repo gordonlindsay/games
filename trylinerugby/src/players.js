@@ -37,6 +37,7 @@ let players = null;                                          // the index, or nu
 let playersLeaving = false;                                  // a change is committed: tryline.v1 holds the next player, so nothing may be saved before the reload
 let playersShown = false;                                    // Who's Playing? has been shown this launch
 let playersReload = () => { try { location.reload(); } catch (e) { /* no page: the tools swap this */ } };
+let playersSeen = '';                                        // the index as this page last read or wrote it (playersSig): another tab's change shows as a difference
 
 /* ---------- storage, every call guarded ---------- */
 function playersGet(k) { try { const v = localStorage.getItem(k); return typeof v === 'string' ? v : null; } catch (e) { return null; } }
@@ -92,7 +93,27 @@ function cleanPlayers(o) {
 }
 const playersText = p => JSON.stringify({ v:1, on:p.on, n:p.n, list:p.list, gone:p.gone });
 function playersParse(text) { try { return cleanPlayers(JSON.parse(text)); } catch (e) { return null; } }
-function playersWrite() { return !!players && playersPut(PLAYERS_KEY, playersText(players)); }
+function playersWrite() { const ok = !!players && playersPut(PLAYERS_KEY, playersText(players)); playersLook(); return ok; }
+/* Two tabs, or the installed web app and a browser tab, on one phone (20 Dec 2026, the review: Switch Player in one, then any save in the
+   other, wrote Ann's game over Ben's, and the next launch dropped Ben with nothing left of him). Each page keeps what the index said when it
+   last read or wrote it: the active player and the players listed. Where storage now says otherwise, or tryline.v1 names a player this page
+   is not, another page has changed player, added or removed one since, and a write from here would put one player's game over another's. So
+   nothing more is written and the page loads again, into the game storage holds (saveWith, and every player action). A phone with one player
+   and one tab reads one small key a save, which it lacks. The iPhone app has one web view, so there it never happens. */
+const playersSig = p => (p ? p.on + ':' + p.list.map(e => e.id).join() : '');
+function playersLook() { playersSeen = playersSig(playersParse(playersGet(PLAYERS_KEY) || '')); }
+function playersStale() {
+  if (playersSig(playersParse(playersGet(PLAYERS_KEY) || '')) !== playersSeen) return true;
+  if (!players) return false;
+  const who = playersWho(playersGet(STORE));
+  return !!who && who !== players.on;
+}
+function playersGone() {                                     // a stale page: nothing more saved (playersLeaving), and loaded again
+  if (playersLeaving) return;
+  playersLeaving = true;
+  playersReload();
+}
+const playersFine = () => { if (!playersStale()) return true; playersGone(); return false; };   // a player action's first check
 const playersFree = list => [0, 1, 2, 3, 4, 5].find(c => !list.some(e => e.c === c));
 /* An index made again from what storage holds: every readable parked save, and tryline.v1 (its who, or a new id where it has none). null
    with nothing to make one from. Used for an index that cannot be read, and where parked saves are found with no index at all. */
@@ -123,12 +144,12 @@ function playersReady() {
 /* load() calls this first, before tryline.v1 is read. With no index it does nothing and writes nothing. */
 function playersBoot() {
   const text = playersGet(PLAYERS_KEY);
-  if (text == null) { players = null; return; }
+  if (text == null) { players = null; playersSeen = ''; return; }
   let v1 = playersGet(STORE), p = playersParse(text);
   if (!p) {                                                  // an index that cannot be read: set aside once, and made again from the saves
     if (playersGet(PLAYERS_BAD) == null) playersPut(PLAYERS_BAD, text);
     p = playersRebuild(v1);
-    if (!p) { players = null; return; }
+    if (!p) { players = null; playersLook(); return; }
   }
   if (!playersSaveOf(v1)) {                                  // tryline.v1 unreadable or missing: the active player's parked copy put back, else the first one readable
     if (v1 != null && playersGet(PLAYERS_BROKEN) == null) playersPut(PLAYERS_BROKEN, v1);
@@ -152,7 +173,7 @@ function playersBoot() {
   }
   p.list = p.list.filter(e => e.id === p.on || playersGet(playersSaveKey(e.id)) != null);   // an Add Player cut short before its save was written
   players = p;
-  if (playersText(p) !== text) playersWrite();
+  if (playersText(p) !== text) playersWrite(); else playersLook();
 }
 
 /* ---------- the first Add Player: today's one save becomes player 1 ---------- */
@@ -163,7 +184,7 @@ function playersEnsure() {
   if (playersGet(PLAYERS_BAK) == null && playersSaveOf(v1) && !playersPut(PLAYERS_BAK, v1)) return false;
   const p = playersRebuild(v1) || { v:1, on:'p1', n:1, list:[{ id:'p1', c:0 }], gone:[] };   // parked saves already here (an index lost) are kept as players
   if (!playersPut(PLAYERS_KEY, playersText(p))) return false;
-  players = p;
+  players = p; playersLook();
   save();
   return true;
 }
@@ -185,6 +206,7 @@ function playersFail() { playersSay(T_('Couldn’t change player. Nothing was lo
 function playersSwitch(id, opts) {
   if (!players || playersLeaving || id === players.on || !players.list.some(e => e.id === id)) return false;
   if (!playersReady() || (typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  if (!playersFine()) return false;                          // another tab has changed player since: this page loads again first
   save();
   const old = players.on, cur = playersGet(STORE);
   if (!playersSaveOf(cur) || playersWho(cur) !== old) return playersFail();
@@ -217,6 +239,7 @@ function playersRoom() {
 /* Add Player: a fresh, empty player made, then the change to it, so the first launch's setup runs in that player's own game. */
 function playersAdd() {
   if (playersLeaving || !playersReady() || (typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  if (!playersFine()) return false;
   if (players && players.list.length >= PLAYERS_MAX) return false;
   if (!playersRoom()) { playersSay(T_('Not Enough Space on This Device')); return false; }
   if (!playersEnsure() || playersWho(playersGet(STORE)) !== players.on) return playersFail();
@@ -241,14 +264,14 @@ function playersCancel() {
 /* The setup ended (Done, Skip, Play a Quick Match, or the home): the new player is a player like any other. */
 function playersSetupDone() {
   const e = playersEntry();
-  if (!e || !e.fresh) return;
+  if (!e || !e.fresh || !playersFine()) return;
   delete e.fresh; delete e.prev;
   playersWrite();
 }
 /* A player removed, never the active one nor the last; asked for behind the grown-up check and the card (src/ui-players.js). The index
    first (gone), then the save, then the index again once the app's copy has let go of it. A crash at any point is finished at the launch. */
 function playersRemove(id) {
-  if (!players || playersLeaving || id === players.on || players.list.length < 2 || !players.list.some(e => e.id === id)) return null;
+  if (!players || playersLeaving || id === players.on || players.list.length < 2 || !players.list.some(e => e.id === id) || !playersFine()) return null;
   const was = { list:players.list.slice(), gone:players.gone.slice() };
   players.list = players.list.filter(e => e.id !== id);
   if (!players.gone.includes(id)) players.gone.push(id);

@@ -13,7 +13,8 @@
 //     phone with one player making exactly the calls it made before
 //  9. (with the setup) a new player's setup, its Cancel, the home and Play a Quick Match ending it, a union in another language
 //  10. Remove: never the active player or the last, finished at the next launch, an unlisted key never deleted
-//  11. the index's guard; 12. names; 13. badges; 15. the size budget
+//  11. the index's guard; 12. names; 13. badges; 15. the size budget; 17. two tabs on one phone (one changes player, the other must not
+//     write its game over the new one's)
 // Each launch of the game it needs runs in a Node process of its own (--page), as a reload gives a page of its own: nothing of one
 // player's can be left in the next one's globals there. node tools/players.mjs   Exits 1 on any failure.
 import fs from 'node:fs';
@@ -292,6 +293,51 @@ function addPlayer(mem, name, steps = []) {
     ok(mem.get('tryline.v1.broken') === '{cut sho' && P.list().on === 'p2' && nameIn(mem.get(V1)) === 'Ben' && !mem.has(K('p2')), 'tryline.v1 that cannot be read: set aside, and the first readable parked save put in its place');
   }
 
+  // 17. two tabs (20 Dec 2026, the review): tab B open on Ann; tab A changes player, makes the first Add Player, or removes a player;
+  //     then tab B saves, changes player or removes one. Nothing of tab B's may be written, it loads again, and every player is kept.
+  {
+    const tabA = steps => { const a = page(Object.fromEntries(mem), steps); mem = new Map(Object.entries(a.mem)); return a; };
+    let reloaded = 0; P.setReload(() => { reloaded++; });
+    mem = three(); P.reset(); X.load(); reloaded = 0;           // tab B on Ann
+    const a = tabA(["out.ok = T.players.switch('p2');"]);
+    ok(a.ok === true && nameIn(mem.get(V1)) === 'Ben' && nameIn(mem.get(K('p1'))) === 'Ann', 'tab A: Switch Player to Ben');
+    const before = json([...mem]);
+    ok(P.stale() === true, 'tab B sees it has gone stale');
+    T.debug.settings().diff = 3; X.save();
+    ok(json([...mem]) === before && reloaded === 1 && P.leaving() === true, 'tab B\'s save after it writes nothing, and tab B loads again');
+    X.save(); ok(json([...mem]) === before && reloaded === 1, 'nor any save after that, and it loads again once');
+    P.reset(); X.load(); P.reset(); X.load();
+    ok(nameIn(mem.get(V1)) === 'Ben' && nameIn(mem.get(K('p1'))) === 'Ann' && nameIn(mem.get(K('p3'))) === 'Cat' && same(P.list().list.map(e => e.id), ['p1', 'p2', 'p3']) && P.list().on === 'p2', 'two launches after: Ben active, Ann and Cat parked, all three listed');
+    // the first Add Player in tab A, tab B a phone with one player
+    mem = new Map([[V1, save('Ann')]]); P.reset(); X.load(); reloaded = 0;
+    ok(P.list() === null, 'tab B: one player');
+    const b = tabA(['out.ok = T.players.add();']), mid = json([...mem]);
+    T.debug.settings().diff = 1; X.save();
+    ok(b.ok === true && json([...mem]) === mid && reloaded === 1, 'tab A\'s first Add Player, then tab B\'s save: nothing written, and tab B loads again');
+    P.reset(); X.load();
+    ok(nameIn(mem.get(K('p1'))) === 'Ann' && mem.get(BAK) === save('Ann') && P.list().on === 'p2' && P.list().list.length === 2 && P.fresh(), 'Ann parked and backed up, the new player\'s setup still to run');
+    // tab B, stale, tries a change, Add Player and Remove: each refused before anything is written, and it loads again
+    for (const [what, act] of [['Switch Player', () => P.switch('p3')], ['Add Player', () => P.add()], ['Remove', () => P.remove('p3')]]) {
+      mem = three(); P.reset(); X.load(); reloaded = 0;
+      tabA(["out.ok = T.players.switch('p2');"]);
+      const was = json([...mem]), r = act();
+      ok(!r && json([...mem]) === was && reloaded === 1, `${what} in tab B after tab A changed player: refused, nothing written, and it loads again`);
+    }
+    // a removal in tab A: tab B stale too (its list is not storage's), so its index is never written over tab A's
+    mem = three(); P.reset(); X.load(); reloaded = 0;
+    const r3 = tabA(["T.players.remove('p3');"]);
+    ok(!mem.has(K('p3')) && P.stale() === true, 'tab A removes Cat: tab B is stale');
+    const was3 = json([...mem]); X.save();
+    ok(json([...mem]) === was3 && reloaded === 1, 'and tab B\'s save writes nothing');
+    // the browser's storage event: another page's change loads this one again at once; a save of the same player's does not
+    mem = three(); P.reset(); X.load(); reloaded = 0;
+    mem.set(V1, mem.get(V1)); P.storage({ key:V1 });
+    ok(reloaded === 0 && P.leaving() === false, 'another tab saving Ann\'s game: no reload');
+    tabA(["out.ok = T.players.switch('p2');"]); P.storage({ key:IDX });
+    ok(reloaded === 1 && P.leaving() === true, 'another tab changing player: this one loads again');
+    P.reset(); P.setReload(() => {});
+  }
+
   // 12. names, 13. badges
   {
     const nm = v => T.profile.clean({ name:v }).name || null;
@@ -525,6 +571,23 @@ await (async () => {
     ok(await page.evaluate(() => document.getElementById('b-player').hidden && localStorage.getItem('tryline.v1').includes('"who":"p1"')), 'and the home has no badge: one player again, her save as it was');
     ok(!errors.length, 'no page errors (' + errors.slice(0, 3).join(' | ') + ')');
     await ctx.close();
+    // 17. two tabs on one phone, in a real browser: tab A changes player; tab B, told by the browser, loads again into the game storage holds
+    {
+      const c2 = await browser.newContext({ viewport:{ width:667, height:375 } }); await c2.addInitScript(PERSON);
+      const A = await c2.newPage(), B = await c2.newPage(), errs = [];
+      for (const pg of [A, B]) pg.on('pageerror', e => errs.push(e.message));
+      await A.goto(base, { waitUntil:'load' });
+      await A.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, family(3));
+      await A.reload({ waitUntil:'load' }); await B.goto(base, { waitUntil:'load' }); await A.waitForTimeout(300);
+      await A.click('#pl-grid [aria-current="true"]'); await B.click('#pl-grid [aria-current="true"]');
+      await B.evaluate(() => { window.__tabB = 1; window.__tryline.debug.settings().diff = 3; });
+      await Promise.all([A.waitForEvent('load'), A.evaluate(() => window.__tryline.players.switch('p2'))]);
+      await B.waitForTimeout(800);
+      const b = await B.evaluate(() => [window.__tabB || 0, [...document.querySelectorAll('.screen')].find(x => !x.hidden).id, JSON.parse(localStorage.getItem('tryline.v1')).who, JSON.parse(localStorage.getItem('tryline.v1')).profile.name, JSON.parse(localStorage.getItem('tryline.p.p1')).profile.name]);
+      ok(json(b) === json([0, 's-players', 'p2', 'Ben', 'Ann']), 'tab A changes to Ben: tab B loads again at once, on Who\'s Playing?, Ben\'s game in tryline.v1 and Ann\'s parked (' + b.join(' | ') + ')');
+      ok(!errs.length, 'no page errors in either tab (' + errs.slice(0, 3).join(' | ') + ')');
+      await c2.close();
+    }
     // six players and Add Player, and Manage Players, at every size
     for (const [w, h] of [[844, 390], [667, 375], [844, 340], [667, 320], [568, 320]]) for (const touch of [true, false]) {
       const kind = `${w}x${h} ${touch ? 'touch' : 'desk'}`;
