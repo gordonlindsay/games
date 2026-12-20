@@ -99,13 +99,13 @@ $('hj-back').addEventListener('click', () => goHome($('b-manage')));   // back o
 function hcNewGo() {                                   // Take the Job: the job as picked, its first Squad Day
   if (!hkDraft || headCoach || !hcStart({ nat:hkDraft.nat, cat:hkDraft.cat })) return false;
   hkDraft = null;
-  hcHubOpen();
+  hcHubOpen(true);
   return true;
 }
 $('hk-go').addEventListener('click', hcNewGo);
 
 /* ---------- the hub ---------- */
-function hcHubOpen() {
+function hcHubOpen(advanced = false) {
   const hc = headCoach;
   if (!hc) { hcNewOpen(); return; }   // a new job is always free (storeCoachFree)
   if (!storeCoachFree() && !storeGate('coach', hcHubOpen)) return;   // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
@@ -113,8 +113,13 @@ function hcHubOpen() {
   if (fixed || kids) save();
   hkShirt = 0; hkResetArmed = false;
   if (hc.stage === 'done') { renderHcEnd(); careerShow('s-coach-end'); return; }
-  if (hc.stage === 'close') { renderHcClose(); careerShow('s-coach-close'); return; }
+  if (hc.stage === 'close') {
+    renderHcClose(); careerShow('s-coach-close');
+    if (advanced === true && hc.report?.retired?.length) menuSound('applause', 1);
+    return;
+  }
   renderHc(); careerShow('s-coach');
+  if (advanced === true && hc.stage === 'squad' && hc.target) menuSound('message');
 }
 const hcEyebrow = hc => sideName(hkMe(hc)) + ' · ' + T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ);
 /* The window's own draw: a Championship's table, the Summer Tests' three, or the World Cup's pools and knockouts. */
@@ -183,10 +188,15 @@ function hcSquadTap(id) {
   if (hkKids()) return;
   if (hkSel.has(id)) hkSel.delete(id); else hkSel.add(id);
   if (hkSel.size === HC.squad) hcSquadSet([...hkSel]);   // kept as it is picked, so leaving and coming back finds it
+  menuSound('magnet');
   renderHcSquad();
 }
 $('hq-auto').addEventListener('click', () => { const hc = headCoach; if (!hc || hkSquadMode !== 'pick') return; hkSel = new Set(hcSquadPick(hc)); hcSquadSet([...hkSel]); renderHcSquad(); });
-$('hq-go').addEventListener('click', () => { if (hkSquadMode === 'pick' && hkSel && hkSel.size === HC.squad && hcAnnounce([...hkSel])) hcHubOpen(); });
+$('hq-go').addEventListener('click', () => {
+  if (hkSquadMode !== 'pick' || !hkSel || hkSel.size !== HC.squad || !hcAnnounce([...hkSel])) return;
+  hcHubOpen();
+  menuSound('teamsheet');
+});
 $('hq-back').addEventListener('click', () => hcHubOpen());
 
 /* ---------- a man, and his name ---------- */
@@ -252,7 +262,12 @@ function renderHcSheet() {
   const kicker = `<div class="hz-card hz-kick${hkShirt === 8 ? ' open' : ''}"><button class="hz-shirt" data-s="8"${kids ? ' disabled' : ''}><span class="hz-txt"><span class="lbl" data-fit>${T_('Goal Kicker')}</span><span class="nm" data-fit>${esc(k ? hcName(k) : '')}</span><span class="hz-meta"><span data-fit>${T_('Kicking')} <b>${kv ?? ''}</b></span></span></span></button></div>`;
   $('hz-grid').innerHTML = [1, 2, 3].map(card).join('') + kicker + [4, 5, 6, 7].map(card).join('');
   for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-s]') : []) b.addEventListener('click', () => { hkShirt = hkShirt === +b.dataset.s ? 0 : +b.dataset.s; renderHcSheet(); });
-  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-c]') : []) b.addEventListener('click', () => { if (hcCaptainSet(+b.dataset.c)) renderHcSheet(); });
+  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-c]') : []) b.addEventListener('click', () => {
+    const id = +b.dataset.c;
+    if (!hcCaptainSet(id)) return;
+    if (id !== s.c) menuSound('magnet');
+    renderHcSheet();
+  });
   renderHcPanel(s, men);
   careerFit($('s-coach-sheet'));
 }
@@ -275,8 +290,9 @@ function renderHcPanel(s, men) {
   }
   panel.innerHTML = `<p class="lbl hz-ph" data-fit>${esc(head)}</p><div class="hz-opts">${opts.map(o => `<button class="btn hz-opt" data-id="${o.m.id}" aria-pressed="${o.on}"><span class="nm" data-fit>${esc(hcName(o.m))}</span><span class="hz-meta"><b>${o.v}</b>${hkForm(o.m)}${o.sub ? `<em data-fit>${esc(o.sub)}</em>` : ''}</span></button>`).join('')}</div><button class="btn hz-done" id="hz-done">${T_('Done')}</button>`;
   for (const b of panel.querySelectorAll ? panel.querySelectorAll('[data-id]') : []) b.addEventListener('click', () => {
-    const id = +b.dataset.id;
-    if (hkShirt === 8) hcKickerSet(id); else hcSwap(hkShirt, id);   // the man already there: nothing to change
+    const id = +b.dataset.id, was = hkShirt === 8 ? s.k : s.xi[hkShirt - 1];
+    const picked = hkShirt === 8 ? hcKickerSet(id) : hcSwap(hkShirt, id);
+    if (picked && id !== was) menuSound('magnet');
     hkShirt = 0; renderHcSheet();
   });
   $('hz-done').addEventListener('click', () => { hkShirt = 0; renderHcSheet(); });
@@ -302,6 +318,7 @@ function hcSimGo() {
   if (!card) return false;
   if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // a simmed Test is the job played last too (hcArm marks a played one; kept only so the save round-trips: the home reads it nowhere since 20 Dec 2026)
   renderHcResult(); careerShow('s-coach-result');
+  if (card.res) menuSound(card.res > 0 ? 'cheer' : 'groan');   // only the Test the user just simulated, including a tie-break
   return true;
 }
 $('hz-play').addEventListener('click', hcPlayGo);
@@ -346,7 +363,7 @@ function renderHcEnd() {
 function hcOn() {                                      // Continue at a window's end: past year 1's Championship, the Full Game's
   if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcOn, msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
   if (!hcAdvance()) return false;
-  hcHubOpen();
+  hcHubOpen(true);
   return true;
 }
 $('hv-go').addEventListener('click', hcOn);
@@ -369,7 +386,7 @@ function renderHcClose() {
 function hcYearGo() {
   if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcYearGo, msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
   if (!hcNewYear()) return false;
-  hcHubOpen();
+  hcHubOpen(true);
   return true;
 }
 $('hy-go').addEventListener('click', hcYearGo);

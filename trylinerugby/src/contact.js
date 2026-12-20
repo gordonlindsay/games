@@ -198,7 +198,7 @@ function tackle(c, q, o) {
   if (o.tier == null) {                                      // the duels' tackles and Big Hit, and the drop-goal smother: the old body, with no new random draw
     c.down = 1.25; c.vx *= 0.2; c.vy *= 0.2; c.drop = null;
     q.down = 1.0; q.tcd = 1.0;
-    sfx('tackle'); buzz(30);
+    if (!o.heard) { sfx('tackle'); buzz(30); }
     if ((c.x-ownLine(team))*d < 0) {
       placeBall(c.x, c.y);
       restart('heldInGoal', 1-team, c.x, c.y);
@@ -350,7 +350,7 @@ function knockBeat(p) {                                    // a knock-on in a ma
   b.z = 1.0; b.vx = d*2.2 + 0.25*p.vx; b.vy = 0.25*p.vy; b.vz = 1.2;   // forward out of his hands, on along his run: that is what a knock-on is. No draw until it lands: the hops are the egg's
   eggStart(b, p.team, false, (p.vy >= 0 ? 1 : -1)*(K.spin[0] + K.spin[1])/2);
   const late = M.hooter && !M.demo;                        // the dead ball is decided at the knock-on, as deadBall does without the beat: one before the hooter keeps its scrum if the hooter goes in the beat
-  startSet({ kind:'knock', team, x, y, t:PRESSURE.knock, then:() => { sfx('whistle'); if (late) endHalf(); else restartNow('knockOn', team, x, y); } });
+  startSet({ kind:'knock', team, x, y, t:PRESSURE.knock, then:() => { if (late) endHalf(); else restartNow('knockOn', team, x, y); } });
   return true;
 }
 function eggLead(b) {                                      // where the chase runs for a hopping ball: where this hop comes down, or a little ahead of a roll; any other ball, where it is

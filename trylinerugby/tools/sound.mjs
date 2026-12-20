@@ -17,8 +17,9 @@ globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memo
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } if (process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
 const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
-const CROWD = ['bed', 'rouse', 'roar', 'cheer', 'groan'];   // made with ElevenLabs on the owner's plan (2026-12-19, and the owner's own takes on 2026-12-20); every other recording is CC0
+const CROWD = ['bed', 'rouse', 'roar', 'cheer', 'groan'];   // made with ElevenLabs on the owner's plan (2026-12-19, and the owner's own takes on 2026-12-20)
 const OWNED = ['bed', 'rouse', 'roar'];                      // the owner's own takes since 2026-12-20 (Ambient, Rising, Celebrating), picked by ear after build 14
+const NEW_TAKES = { whistle:3, penalty:3, long:2, fulltime:2, horn:2, hit:3, tackle:3, trip:2, whiff:2, magnet:2, teamsheet:1, message:1, press:1, applause:2 };
 const manifest = JSON.parse(read('../src/manifest.json'));
 
 const bad = [];
@@ -61,7 +62,8 @@ const advance = (c, s) => { c.currentTime += s; };
   for (const k of used) { ok(!!S.SND[k] && !!S.NAMES[k], `sfx('${k}') has a recipe and a name`); }
   const OLD = ['whistle', 'long', 'kick', 'pass', 'tackle', 'roar', 'cheer', 'whoosh', 'tick', 'strike', 'post', 'groan', 'hit', 'whiff', 'trip'], NEW = ['bounce', 'catch', 'fumble', 'tap', 'kickoff'];
   for (const k of [...OLD, ...NEW]) ok(typeof S.SND[k] === 'function' && used.has(k), `${k} is a recipe the game plays`);
-  ok(typeof S.SND.horn === 'function' && !used.has('horn'), 'the Horn is a recipe the sound test page keeps, and nothing in the game plays it (the owner, 2026-12-19: "Stop the time up buzzer sound")');
+  for (const k of ['horn','penalty','fulltime']) ok(used.has(k), k + ' has a match trigger');
+  for (const [k, n] of Object.entries(NEW_TAKES)) ok(S.FILES[k]?.length === n, k + ' has ' + n + ' takes');
   ok(Object.keys(S.SND).join() === Object.keys(S.NAMES).join(), 'the recipes and the names match, in order');
   ok(Object.keys(S.SND).every(k => S.SOUND.level[k] > 0), 'every sound has a level');
   const seen = []; globalThis.__sfxSpy = (k, t) => seen.push([k, t]);
@@ -89,6 +91,22 @@ for (const [reason, team, expected] of [['halfStart', 0, 'kickoff'], ['halfStart
   ok(seen.filter(k => k === 'kick' || k === 'kickoff').join() === expected, reason + ': one ' + expected + ' sound at contact');
 }
 ok(S.SYNTH.includes('kickoff') && !S.FILES.kickoff && S.FILES.kick.length > 0, 'loading ordinary kick samples cannot replace the kick-off sound');
+
+{
+  const heard = []; globalThis.__sfxSpy = k => heard.push(k);
+  T.newMatch(0, 1, { halfLen:60, diff:0, humans:[true, false] });
+  for (let i = 0; i < 100; i++) T.update(STEP);
+  ok(heard.filter(k => k === 'whistle' || k === 'kickoff').join() === 'whistle,kickoff', 'one whistle before the boot at kick-off');
+  heard.length = 0; T.chase.restart('ruckPenalty',0,50,35);
+  ok(heard.join() === 'penalty', 'one firm whistle on a penalty');
+  heard.length = 0; T.chase.restart('heldInGoal',1,20,35);
+  ok(heard.join() === 'whistle', 'one short whistle on a scrum');
+  heard.length = 0; T.arcade.endHalf();
+  ok(heard.join() === 'long', 'single long whistle at half-time');
+  T.M.half = 2; T.M.score = [7,0]; heard.length = 0; T.arcade.endHalf();
+  ok(heard.includes('fulltime') && !heard.includes('long'), 'the full-time sequence replaces the single blast at the end of the game');
+  globalThis.__sfxSpy = null;
+}
 
 // 2. the real flows make the new sounds, and in the order the game plays them
 {
@@ -346,15 +364,17 @@ function loadAlone(html) {
   const { sandbox, L, W, made } = loadAlone();
   const code = read('../src/sound.js');
   vm.createContext(sandbox);
-  vm.runInContext('var settings = { sound:true }, M = null;\n' + code + '\nthis.api = { sfx, SND, ac, VOICES };', sandbox);
+  vm.runInContext('var settings = { sound:true }, M = null;\n' + code + '\nthis.api = { sfx, SND, ac, VOICES, menuSound, SAMPLE, SOUND_FILES };', sandbox);
   const A = sandbox.api;
   ok(typeof A.sfx === 'function' && !!W.pagehide && !!W.pageshow && !!L.visibilitychange, 'the file runs alone, with no game round it');
-  for (const fn of L.click) fn({ target:{ closest:() => ({ classList:{ contains:c => c === 'act' } }) } });
+  for (const fn of L.click) fn({ target:{ closest:q => q === '[data-native-audio]' ? {} : null } });
+  ok(made.made.length === 0, 'a mobile preview tap leaves the game mixer asleep');
+  for (const fn of L.click) fn({ target:{ closest:q => q === 'button, summary' ? { classList:{ contains:c => c === 'act' } } : null } });
   A.ac();
   const ctx = made.made[0];
   ok(!!ctx, 'a gesture makes a context');
   const clicks = L.click.slice();
-  const press = el => { for (const fn of clicks) fn({ target:{ closest:() => el } }); };
+  const press = el => { for (const fn of clicks) fn({ target:{ closest:q => q === 'button, summary' ? el : null } }); };
   const n0 = ctx.nodes.length;
   press({ classList:{ contains:c => c === 'act' } });
   ok(ctx.nodes.length === n0, 'the three action buttons make no menu tap');
@@ -367,6 +387,18 @@ function loadAlone(html) {
   vm.runInContext('M = { demo:true }', sandbox);
   A.sfx('kick'); ok(A.VOICES.every(v => v.key !== 'kick'), 'nor over the demo');
   ctx.currentTime += 5; A.sfx('tap'); ok(A.VOICES.some(v => v.key === 'tap'), 'but the menu tap does');
+  const takes = A.SOUND_FILES.applause;
+  for (const [file] of takes) A.SAMPLE.bufs[file] = { buf:{ file }, lead:0 };
+  for (const take of [0,1]) {
+    ctx.currentTime += 5;
+    const event = { target:{ closest:q => q === 'button, summary' ? { classList:{ contains:() => false } } : null } };
+    for (const capture of clicks.slice(0,-1)) capture(event);
+    A.menuSound('applause', take);
+    clicks.at(-1)(event);
+    ok(A.VOICES.length === 1 && A.VOICES[0].srcs[0].buffer.file === takes[take][0], 'one menu cue replaces the tap, correct applause take ' + take);
+  }
+  ctx.currentTime += 5; press({ classList:{ contains:() => false } });
+  ok(A.VOICES.length === 1 && A.VOICES[0].key === 'tap', 'the following plain click taps again');
   vm.runInContext('M = { }', sandbox);
   A.sfx('kick'); ok(A.VOICES.some(v => v.key === 'kick'), 'and a match plays it');
 }
@@ -396,6 +428,15 @@ function loadAlone(html) {
   const scripts = [...page.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)].map(m => (m[1] ? fs.readFileSync(new URL(m[1], root), 'utf8') : m[2]));
   ok(scripts.length === 3, 'the page is its settings, the sound file and its buttons');
   vm.runInContext(scripts.join('\n'), sandbox);
+  // The phone preview must play the exact file tapped, without waiting for the game audio context.
+  const picks = [...els.match.children, ...els.career.children].flatMap(c => c.children[1].children);
+  const links = Object.keys(NEW_TAKES).flatMap(k => S.FILES[k].map(([f]) => 'assets/sounds/' + f + '?preview'));
+  const plays = []; els.clip.play = () => { plays.push(els.clip.src); }; els.clip.pause = () => {};
+  for (const b of picks) b.click();
+  ok(picks.length === 29 && plays.join() === links.join(), 'mobile preview exposes all 29 distinct takes in order');
+  plays.length = 0; els.playset.click();
+  for (let i=0; i<29; i++) els.clip.L.ended[0]();
+  ok(plays.join() === links.join() && els.playset.textContent === 'Play all', 'Play all stops after the last take');
   const cards = els.sounds.children, names = Object.values(S.NAMES), keys = Object.keys(S.NAMES), pairs = cards.map(c => c.children[1].children);
   ok(cards.length === keys.length && cards.every((c, i) => c.children[0].textContent === names[i]), `one card for each of the ${keys.length} sounds, with its name`);
   ok(keys.every((k, i) => S.FILES[k] ? pairs[i].map(b => b.textContent).join() === 'Recording,Synth' : pairs[i].map(b => b.textContent).join() === 'Synth')
@@ -406,7 +447,7 @@ function loadAlone(html) {
   const A = sandbox.api, lic = read('../assets/sounds/LICENCES.md');
   ok(keys.every((k, i) => { const lines = cards[i].children.slice(2).map(c => c.textContent); return S.FILES[k] ? lines.length === S.FILES[k].length && S.FILES[k].every(([f], j) => lines[j] === 'Take ' + (j + 1) + ': ' + A.CREDITS[f]) : lines.join() === 'Synth Only'; }), 'under each, every take\'s sources and licence, or Synth Only');
   const madeCredit = 'made with ElevenLabs Sound Effects for this game · ElevenLabs paid plan, commercial use', ownCredit = madeCredit.replace(' · ', ' by the owner · ');
-  ok(Object.entries(S.FILES).every(([k, t]) => t.every(([f]) => CROWD.includes(k) ? A.CREDITS[f] === (OWNED.includes(k) ? ownCredit : madeCredit)
+  ok(Object.entries(S.FILES).every(([k, t]) => t.every(([f]) => NEW_TAKES[k] ? A.CREDITS[f] === 'made with ElevenLabs Sound Effects v2 for this game' : CROWD.includes(k) ? A.CREDITS[f] === (OWNED.includes(k) ? ownCredit : madeCredit)
     : /^[^']+ by [^']+ \((?:OpenGameArt|kenney\.nl)\)(?:; [^']+ by [^']+ \((?:OpenGameArt|kenney\.nl)\))* · CC0$/.test(A.CREDITS[f] || '')
     && A.CREDITS[f].split(' · ')[0].split('; ').every(c => { const m = c.match(/^(.+?) by (.+) \((?:OpenGameArt|kenney\.nl)\)$/); return !!m && lic.includes('/' + m[1] + ' (' + m[2] + ')'); }))),
     'each credit names its pages and authors as LICENCES.md does, and CC0; the crowd\'s, ElevenLabs on the owner\'s plan');
@@ -454,7 +495,14 @@ function loadAlone(html) {
   const OWN = 'Made by the owner with ElevenLabs Sound Effects on 2026-12-20 for this game and picked by ear, on the owner\'s paid plan, which grants commercial use';
   for (const f of listed) {
     const row = rows.find(l => l.startsWith('| `' + f + '` |')) || '', cells = row.split(' | '), crowd = CROWD.includes(f.split('-')[0]);
-    if (crowd && OWNED.includes(f.split('-')[0])) ok(cells[2] === OWN && cells[1] === 'ElevenLabs Sound Effects (made by the owner for this game)' && cells[3] === '2026-12-20' && /Stereo take mixed to mono/.test(cells[4] || '') && /mono, 48 kHz, AAC/.test(cells[4] || ''), `${f}: in LICENCES.md, the owner's own ElevenLabs take on the owner's plan, 2026-12-20, and what was done`);
+    if (NEW_TAKES[f.split('-')[0]]) {
+      const [k, take] = f.split('.')[0].split('-'), id = k + '-' + 'abc'[+take];
+      const origin = rows.find(l => l.startsWith('| `sfx-' + id + '` |')) || '';
+      ok(cells[1] === 'ElevenLabs Sound Effects v2 (generated for this game)' && cells[2] === 'Generated with ElevenLabs Sound Effects v2 for TryLine Rugby' &&
+        cells[3] === '2026-12-20' && cells[4].includes('sfx-' + id + '.') && cells[4].includes('mono, 48 kHz, AAC') &&
+        origin.includes('| ' + id + '.mp3 | "') && origin.endsWith('" |'), f + ': source MP3, prompt and production notes');
+    }
+    else if (crowd && OWNED.includes(f.split('-')[0])) ok(cells[2] === OWN && cells[1] === 'ElevenLabs Sound Effects (made by the owner for this game)' && cells[3] === '2026-12-20' && /Stereo take mixed to mono/.test(cells[4] || '') && /mono, 48 kHz, AAC/.test(cells[4] || ''), `${f}: in LICENCES.md, the owner's own ElevenLabs take on the owner's plan, 2026-12-20, and what was done`);
     else if (crowd) ok(cells[2] === ELEVEN && cells[1] === 'ElevenLabs Sound Effects (eleven_text_to_sound_v3) (generated for this game)' && cells[3] === '2026-12-19' && /Stereo take mixed to mono/.test(cells[4] || '') && /mono, 48 kHz, AAC/.test(cells[4] || ''), `${f}: in LICENCES.md, generated with ElevenLabs on the owner's plan on 2026-12-19, and what was done`);
     else ok(cells[2] === 'CC0' && /https:\/\/(?:opengameart\.org\/content|kenney\.nl\/assets)\/[a-z0-9-]+ \([^)]+\)/.test(cells[1]) && /^20\d\d-\d\d-\d\d$/.test(cells[3]) && /mono, 48 kHz, AAC/.test(cells[4] || ''), `${f}: in LICENCES.md, CC0, its source pages and authors, the day fetched and what was done`);
   }
@@ -463,9 +511,11 @@ function loadAlone(html) {
   ok(srcRows.length >= 10 && srcRows.every(l => l.split(' | ')[3] === 'CC0'), `every downloaded source is CC0 (${srcRows.length} sources)`);
   // 4 takes of 2026-12-19 since 2026-12-20 (9 before, when the bed, the rouse and three voice-led roars were theirs too): the voice-led cheer and the first set's
   // cheer-a, two groans. And the owner's three takes of 2026-12-20, each once: Ambient (the bed), Rising (the rouse) and Celebrating (the roars), their prompts not given with the takes
+  const generated = rows.filter(l => l.startsWith('| `sfx-'));
+  ok(generated.length === 29 && new Set(generated).size === 29, '29 unique match, coach and career sources');
   ok(madeRows.length === 4 && madeRows.every(l => l.split(' | ')[3] === ELEVEN && /\| "Rugby stadium crowd|\| "Excited rugby stadium crowd|\| "Huge rugby stadium crowd/.test(l))
     && ownRows.length === 3 && ownRows.every(l => l.split(' | ')[3] === OWN && /\(the owner's take, saved as (?:Ambient|Rising|Celebrating)\) \|$/.test(l))
-    && rows.filter(l => /^\| `[^`]+` \| /.test(l) && !/\.m4a`/.test(l)).length === srcRows.length + madeRows.length + ownRows.length,
+    && rows.filter(l => /^\| `[^`]+` \| /.test(l) && !/\.m4a`/.test(l)).length === srcRows.length + madeRows.length + ownRows.length + generated.length,
     `and every other source is one of the crowd's ElevenLabs takes: ${madeRows.length} with their prompts, and the owner's ${ownRows.length}`);
   ok(!/crowd_shouting|applause-clapping|Well Done|oooooooooo/.test(lic), 'the old crowd\'s CC0 sources, used by nothing now, are gone from the list');
   ok(!/CC-BY|CC BY|GPL|OGA-BY|personal use|non-?commercial/i.test(lic), 'and no other licence is named');
@@ -488,7 +538,7 @@ function loadAlone(html) {
   ok(net.urls.length === 0, 'no audio: a tap fetches nothing');
   { const f = makeFake(); globalThis.AudioContext = f.Ctx; reseed(77); T.newMatch(0, 3, { halfLen:60, diff:0, auto:true, headless:true }); for (let i = 0; i < 3000 && !T.M.over; i++) T.update(STEP);
     ok(net.urls.length === 0, 'a headless match with a context there: nothing fetched'); }
-  // the first tap: everything fetched and decoded once, one at a time, in the background
+  // the first tap: everything fetched and decoded once, in bounded parallel batches in the background
   let { c } = freshAudio(); decoder(c); forget();
   T.newMatch(0, 1, { halfLen:60, diff:0, humans:[true, false] });
   S.unlock();
@@ -497,7 +547,10 @@ function loadAlone(html) {
   ok(!!early && early.srcs.length >= 2, 'until a recording is in, its recipe plays');
   await settle();
   ok(S.SAMPLE.state === 'done' && net.urls.length === listed.length && net.decodes === listed.length && Object.keys(S.SAMPLE.bufs).length === listed.length, `then all ${listed.length} are in: each fetched and decoded once`);
-  ok(net.log === 'fd'.repeat(listed.length), 'one at a time: each decoded before the next is fetched');
+  let waiting = 0, peak = 0;
+  for (const e of net.log) { waiting += e === 'f' ? 1 : -1; peak = Math.max(peak, waiting); }
+  ok(peak === 4 && waiting === 0, 'up to four loads in flight, with every decode completed');
+  ok(net.urls.slice(0, Object.keys(FILES).length).every(u => u.includes('-0.')), 'one of every sound before alternate takes');
   ok(net.urls.every(u => /^assets\/sounds\/[a-z]+-\d+\.[0-9a-f]{10}\.m4a$/.test(u)) && net.urls.slice(0, 4).every(u => /\/(tackle|pass|catch|kick)-/.test(u)), 'from assets/sounds, the most frequent first');
   S.unlock(); S.unlock(); await settle();
   ok(net.urls.length === listed.length, 'later taps fetch nothing more');
@@ -611,7 +664,7 @@ function loadAlone(html) {
   ok(heard === silent, 'AI v AI and the demo, seeded: the same with every recording in as with no audio, draw for draw');
   S.off(); forget();
   const code = read('../src/sound.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-  ok((code.match(/\bfetch\(/g) || []).length === 1 && /function soundUnlock\(\) \{[\s\S]*?if \(soundUnlocked\) sndLoad\(\);/.test(code) && (code.match(/(?<!function )\bsndLoad\(\)/g) || []).length === 1, 'one fetch in the file, reached only from a tap');
+  ok((code.match(/\bfetch\(/g) || []).length === 1 && /function soundUnlock\(event\) \{[\s\S]*?if \(soundUnlocked\) sndLoad\(\);/.test(code) && (code.match(/(?<!function )\bsndLoad\(\)/g) || []).length === 1, 'one fetch in the file, reached only from a tap');
 }
 
 // 10. the notes
