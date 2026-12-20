@@ -2617,6 +2617,22 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .pl-badge{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--pc,#5fd38a);color:#0b1a12;font:900 19px/1 var(--display);text-transform:none;box-shadow:0 0 0 2px var(--night)}
 .btn.home-gear.pl-me{background:#102a22}
 .btn.home-gear.pl-me .pl-badge{width:32px;height:32px;font-size:18px}
+/* The badge in the home's foot takes its width and a gap from Sound and Commentary (20 Dec 2026: with two players Commentaires' switch ran
+   into its padding at 844x390, Comentarios ran under the badge at 667x375, and at 568x320 Commentary's switch was out of its button in four
+   languages). So with the badge: each its own words' width at the least; from 740px down the smaller sizes the gear row has from 620px; and
+   from 660px down the switch under its word, as no language's two fit side by side there (Comentarios was 50px short at 568x320, and still
+   short at 640x360 with the smaller sizes) */
+.home-foot:has(#b-player:not([hidden])) #home-audio{grid-template-columns:repeat(2,minmax(max-content,1fr))}
+@media(max-width:740px){
+ .home-foot:has(#b-player:not([hidden])) #home-audio .pz-switch{font-size:13px;padding-inline:6px;gap:4px}
+ .home-foot:has(#b-player:not([hidden])) #home-audio .pz-switch span{width:28px;height:16px}
+ .home-foot:has(#b-player:not([hidden])) #home-audio .pz-switch span:before{width:10px;height:10px}
+ .home-foot:has(#b-player:not([hidden])) #home-audio .pz-switch[aria-pressed="true"] span:before{transform:translateX(12px)}
+}
+@media(max-width:660px){
+ .home-foot:has(#b-player:not([hidden])) #home-audio{grid-template-columns:auto auto}
+ .home-foot:has(#b-player:not([hidden])) #home-audio .pz-switch{flex-direction:column;justify-content:center;gap:3px;padding-block:4px}
+}
 .ts-pl{min-height:60px;padding-block:6px}
 .ts-pl .btn{width:auto;flex:none;min-height:44px;min-width:96px;padding:4px 18px}
 .ts-pl-badge .pl-badge{width:40px;height:40px;font-size:22px}

@@ -1153,29 +1153,39 @@ async function browserChecks() {
       // Sound and Commentary in every language: each word on one line and its switch inside its button, the gear beside them (20 Dec 2026, the
       // owner's five-mode menu: the gear took its place in the row, and at 568x320 サウンド broke サウン / ド, and at 667x375 Commentaires' switch
       // ran into its button's padding; the fit checks above measured cut words, not wrapped ones). A page of its own for each language, its union
-      // saved (the union sets the language), as a choice of union loads the game again (the words are put in once, from the English)
+      // saved (the union sets the language), as a choice of union loads the game again (the words are put in once, from the English).
+      // And again with two players, the player's badge between Commentary and the gear (20 Dec 2026, several players: with the badge in the
+      // row Commentary's switch was out of its button at 568x320 in four languages and Comentarios ran under the badge at 667x375, and this
+      // pass had only measured one player, whose badge is hidden). From 660px down with the badge the switch sits under its word
       const foot = [];
-      for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+      for (const two of [false, true]) for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
         const lp = await ctx.newPage(); lp.on('pageerror', e => errors.push(lang + ': ' + e.message));
-        await lp.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, { ...SAVE, settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } });
+        await lp.addInitScript(([s, two]) => { try {
+          localStorage.setItem('tryline.v1', JSON.stringify(two ? { ...s, who:'p1', profile:{ age:'adult', gender:null, look:null, name:'Alexandra-Lo' } } : s));
+          if (two) { localStorage.setItem('tryline.p.p2', JSON.stringify({ settings:{ myClub:'BTH' }, profile:{ age:'adult', gender:null, look:null, name:'Sam' }, who:'p2' }));
+            localStorage.setItem('tryline.players', JSON.stringify({ v:1, on:'p1', n:2, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }], gone:[] })); }
+        } catch (e) { /* blocked */ } }, [{ ...SAVE, settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } }, two]);
         await lp.goto(base + 'index.html', { waitUntil:'load' }); await lp.evaluate(() => document.fonts.ready);
-        foot.push(...await lp.evaluate(([lang, desk]) => {
-          const T = window.__tryline, $ = id => document.getElementById(id), out = [];
+        foot.push(...await lp.evaluate(([lang, desk, two]) => {
+          const T = window.__tryline, $ = id => document.getElementById(id), out = [], who = lang + (two ? ' two players' : '');
           document.body.classList.toggle('desk', desk); T.debug.goHome();
           if (T.lang && T.lang.get() !== lang) return [`${lang} not spoken`];
+          if ($('b-player').hidden !== !two) return [`${who}: the badge ${two ? 'hidden' : 'shown'}`];
           for (const id of ['home-sound', 'home-commentary']) {
             const b = $(id), t = [...b.childNodes].find(n => n.nodeType === 3), r = document.createRange(); r.selectNodeContents(t);
             const lines = new Set([...r.getClientRects()].filter(q => q.width > 0).map(q => Math.round(q.top))).size, cs = getComputedStyle(b), q = b.getBoundingClientRect();
-            const right = q.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight) + 0.5, sw = b.querySelector('span').getBoundingClientRect();
-            if (lines !== 1 || sw.right > right || r.getBoundingClientRect().right > sw.left) out.push(`${lang} ${id} (${t.textContent}) ${lines} lines, its switch ${Math.round(sw.right - right + 0.5)}px out`);
+            const right = q.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight) + 0.5, sw = b.querySelector('span').getBoundingClientRect(), wd = r.getBoundingClientRect();
+            const bottom = q.bottom - parseFloat(cs.borderBottomWidth) + 0.5, under = sw.top >= wd.top + wd.height / 2 && sw.left < wd.right;   // under its word (the badge's row from 660px), else beside it
+            if (lines !== 1 || sw.right > right || sw.bottom > bottom || wd.right > right || (!under && wd.right > sw.left)) out.push(`${who} ${id} (${t.textContent}) ${lines} lines, its switch ${Math.max(0, Math.round(sw.right - right + 0.5))}px out to the right and ${Math.max(0, Math.round(sw.bottom - bottom + 0.5))}px below${!under && wd.right > sw.left ? ', its word on it' : ''}`);
           }
-          const g = $('b-set').getBoundingClientRect(), c = $('home-commentary').getBoundingClientRect();
-          if (g.width < 43.5 || g.left < c.right || g.right > innerWidth) out.push(`${lang} the gear ${Math.round(g.width)}px, at ${Math.round(g.left)} by Commentary's ${Math.round(c.right)}`);
+          const g = $('b-set').getBoundingClientRect(), c = $('home-commentary').getBoundingClientRect(), p = two ? $('b-player').getBoundingClientRect() : null;
+          if (g.width < 43.5 || g.left < (p ? p.right : c.right) || g.right > innerWidth) out.push(`${who} the gear ${Math.round(g.width)}px, at ${Math.round(g.left)} by ${p ? 'the badge' : 'Commentary'}'s ${Math.round(p ? p.right : c.right)}`);
+          if (p && (p.width < 43.5 || p.height < 43.5 || p.left < c.right + 3.5)) out.push(`${who} the badge ${Math.round(p.width)}x${Math.round(p.height)}px, ${Math.round((p.left - c.right)*10)/10}px from Commentary`);
           return out;
-        }, [lang, !touch]));
+        }, [lang, !touch, two]));
         await lp.close();
       }
-      ok(!foot.length, `${kind}: Sound and Commentary each on one line with its switch inside its button, the gear 44px beside them, in every language (${foot.join('; ') || 'all'})`);
+      ok(!foot.length, `${kind}: Sound and Commentary each on one line with its switch inside its button, the gear 44px beside them, in every language; and with two players the badge 44px between Commentary and the gear (${foot.join('; ') || 'all'})`);
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
