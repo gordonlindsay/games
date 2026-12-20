@@ -1,8 +1,9 @@
 // node tools/whistles.mjs
 // The referee's whistles at every stoppage, from AI v AI matches played headless (the spy hears every cue request; sfx() itself is silent headless).
 // The owner, 2026-12-20: "Lacking whistle when there is kick off half time etc or a penalty or try etc". A probe of 12 matches on 61ecceb found 77 of
-// 85 lineouts, every Held Up scrum in open play and the 22 drop-out with no whistle. Each set piece now gets one pea from restartNow (src/match.js),
-// a penalty its own blast, half time the long whistle, and no step ever plays two whistles at once.
+// 85 lineouts with no whistle. Offered a whistle at every stoppage: "Don't for every stoppage it's excessive", and he picked the ball into touch alone.
+// So the ball into touch gets one pea from restartNow (src/match.js), a penalty its own blast, kick-offs and tries a pea, half time the long whistle;
+// scrums, a held maul and drop-outs are quiet; and no step ever plays two whistles at once.
 import assert from 'node:assert/strict';
 process.env.SEED ??= '7';
 const { T } = await import('./harness.mjs');
@@ -42,12 +43,13 @@ const one = k => w => w.filter(x => x === k).length >= 1;
 ok(overs === 12, 'every match finished');
 ok(doubles === 0, `no step plays two whistles at once (${doubles})`);
 each('lineout:Into Touch', one('whistle'), 'a pea when the ball goes into touch');
-each('scrum:Knock-On', one('whistle'), 'a pea for a knock-on scrum');
-each('scrum:Held Up', one('whistle'), 'a pea for a maul held up');
+const none = w => !w.includes('whistle');
+each('scrum:Knock-On', none, 'no pea for a knock-on scrum');
+each('scrum:Held Up', none, 'no pea for a maul held up');
 each('penalty', one('penalty'), 'a penalty blast for every penalty');
 each('kickoff', one('whistle'), 'a pea before every kick-off');
 each('try', one('whistle'), 'a pea for every try');
-each('dropout', one('whistle'), 'a pea for every 22 drop-out');
+each('dropout', none, 'no pea for a 22 drop-out');
 ok(all('lineout:Kick to Touch').every(w => !w.includes('whistle')), 'no second whistle for a penalty kicked to touch: the penalty blew, the boot is the cue');
 ok(halves.length === 12 && halves.every(w => w.length === 1 && w[0] === 'long'), `half time: the long whistle alone (${JSON.stringify(halves)})`);
 

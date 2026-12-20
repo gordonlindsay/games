@@ -323,11 +323,11 @@ function restart(why, team, x, y) {
 }
 function restartNow(why, team, x, y) {                     // the restart with no look at the hooter: for a caller that settled the dead ball earlier (knockBeat, src/contact.js)
   const r = M.rules.restarts[why];
-  // The pea for every dead ball that restarts with a set piece: here, once, and never when the hooter has ended the half instead (restart), where
-  // the long whistle alone is heard. Not for a held maul (its verdict blew it) or a penalty kicked to touch (the penalty blew; the boot is the cue).
-  // The owner, 2026-12-20: "Lacking whistle when there is kick off half time etc or a penalty or try etc"; a probe of 12 AI matches on 61ecceb
-  // found 77 of 85 lineouts and every 22 drop-out silent
-  if (((r.kind === 'scrum' || r.kind === 'dropOut') && why !== 'maulHeldUp') || (r.kind === 'lineout' && why !== 'penaltyTouch')) sfx('whistle');
+  // The pea for the ball going into touch, here and once, and never when the hooter has ended the half instead (restart), where the long whistle
+  // alone is heard. Not for a penalty kicked to touch: the penalty blew, and the boot is the cue. The owner, 2026-12-20: "Lacking whistle when there
+  // is kick off half time etc or a penalty or try etc"; then, offered a whistle at every stoppage, "Don't for every stoppage it's excessive", and he
+  // picked the ball into touch alone. Kick-offs, penalties, tries, half time and full time have their own; scrums, a held maul and drop-outs are quiet
+  if (r.kind === 'lineout' && why !== 'penaltyTouch') sfx('whistle');
   RESTART_KIND[r.kind](team, x, y, r.label);
 }
 function kickoffFormation(kTeam, kx) {
