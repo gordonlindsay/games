@@ -113,18 +113,20 @@ export function casualStep(P, S) {
    verdict is Line Break in every build. Once a carry. LB is EDGE.brk's rule, and tools/edge.mjs holds the two together. */
 /* A tackle side 0's carrier breaks at a sprint (20 Dec 2026, the owner's "Also weaken sprint fends"), watched from outside the game like
    the Line Break: broken0 counting up in a step with your carrier sprinting, a Fend if fend0 counts up with it. Carry on is how far he
-   runs from there until that carry ends (a tackle, a pass, a kick, a stoppage or a try); a try in it counts. pre is the step's start
+   runs from there until that carry ends (a tackle, a pass, a kick, a stoppage or a try); a try in it counts. A second break in the same
+   carry opens its own count and leaves the first open, so each runs to the carry's end (the PR 69 review). pre is the step's start
    (pre.end: the match is over). It changes no draw */
 export function sprWatch(X, pre) {
   const M = T.M, b = M.ball, s = M.stats;
-  const close = () => { const o = X.open; X.open = null; const d = o.c.x - o.x0; if (o.spr) { X.sprDist += d; X.sprN++; if (M.tries[0] > o.tr) X.sprTry++; } else { X.oDist += d; X.oN++; } };
+  const close = () => { for (const o of X.open) { const d = o.c.x - o.x0; if (o.spr) { X.sprDist += d; X.sprN++; if (M.tries[0] > o.tr) X.sprTry++; } else { X.oDist += d; X.oN++; } } X.open = []; };
   if (pre.c && (s.broken0 || 0) > pre.br) {
     const c = pre.c, spr = !!c.sprinting;
-    if (X.open) close();
+    if (X.open.length && X.open[0].c !== c) close();       // another carrier's carry: shut (the end of a carry is caught below, so this is only a guard)
     X.brk++; if (spr) { X.spr++; if ((s.fend0 || 0) > pre.f) X.sprFend++; }
-    X.open = { c, x0:c.x, spr, tr:M.tries[0] };
+    X.open.push({ c, x0:c.x, spr, tr:M.tries[0] });
   }
-  if (X.open && (pre.end || M.phase !== 'play' || b.state !== 'held' || b.carrier !== X.open.c || X.open.c.bind)) close();
+  const o = X.open[0];
+  if (o && (pre.end || M.phase !== 'play' || b.state !== 'held' || b.carrier !== o.c || o.c.bind)) close();
 }
 export const LB = { lane:15, cone:1, clear:3, fwd:2.5, line:5 };
 export function lbWatch(W) {
@@ -157,7 +159,7 @@ export function profileMatch(who, diff, half, seed, arc) {
   T.newMatch(a, b, { halfLen:half, diff, headless:true, duels:'live', arcade:arc });
   const S = { wobT:0, defT:0, lag:0 }, W = { c:null, n:0, hold:0 };
   let n = 0;
-  const X = { brk:0, spr:0, sprFend:0, sprDist:0, sprTry:0, sprN:0, oDist:0, oN:0, open:null }, pre = {};
+  const X = { brk:0, spr:0, sprFend:0, sprDist:0, sprTry:0, sprN:0, oDist:0, oN:0, open:[] }, pre = {};
   while (!T.M.over && n < 400000) {
     if (P) casualStep(P, S); else bot(0);
     { const b = T.M.ball, st = T.M.stats; pre.c = b.state === 'held' && b.carrier && b.carrier.team === 0 ? b.carrier : null; pre.br = st.broken0 || 0; pre.f = st.fend0 || 0; }
@@ -167,7 +169,7 @@ export function profileMatch(who, diff, half, seed, arc) {
   for (const inp of T.inputs) { inp.jx = inp.jy = 0; inp.aPressed = inp.bPressed = inp.cPressed = false; inp.aDown = inp.bDown = inp.cDown = false; inp.flick = 0; }
   const M = T.M, s = M.stats;
   return { score:M.score.slice(), tries:M.tries.slice(), lb:W.n, lbGame:s.lineBreak0 == null ? null : s.lineBreak0, broken:s.broken0 || 0, brokenThem:s.broken1 || 0, fend:s.fend0 || 0, fire:s.fire0 || 0, fireThem:s.fire1 || 0,
-    steps:s.steps0 || 0, dum:s.dummies0 || 0, sold:s.sold0 || 0, gain:s.gain[0], done:M.over, X:{ ...X, open:null } };
+    steps:s.steps0 || 0, dum:s.dummies0 || 0, sold:s.sold0 || 0, gain:s.gain[0], done:M.over, X:{ ...X, open:[] } };
 }
 
 const self = fileURLToPath(import.meta.url), run = !!process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url;   // run, not imported (an analysis can import the casual adult)

@@ -627,11 +627,11 @@ The trim is about feel more than results: the casual adult wins about 91% at eve
 
 | Easy, Quick Match | Won | Score | Tries | Line Breaks | Broken tackles | Fends | At a sprint | Fends at a sprint | Carry on after one | A try from it |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Casual adult, before / after | 91.7% / 91.6% | 18.2-2.6 / 18.0-2.7 | 2.58 / 2.55 | 1.66 / 1.66 | 41.2 / 41.1 | 6.36 / 6.15 | 0.25 / 0.26 | 0.25 / 0.04 | 14.7m / 9.8m | 26% / 17% |
-| Holding Sprint into contact, before / after | 92.6% / 89.2% | 18.7-2.5 / 17.7-2.6 | 2.67 / 2.51 | 1.72 / 1.58 | 41.5 / 40.9 | 17.34 / 5.95 | 13.0 / 13.0 | 13.0 / 1.9 | 3.3m / 2.5m | 2% / 1% |
-| The scripted bot, before / after | 99.5% / 99.6% | 38.1-1.4 / 37.0-1.5 | 5.62 / 5.46 | 3.48 / 3.36 | 36.7 / 37.0 | 6.61 / 5.43 | 1.39 / 1.58 | 1.39 / 0.26 | 18.0m / 12.3m | 32% / 21% |
+| Casual adult, before / after | 91.7% / 91.6% | 18.2-2.6 / 18.0-2.7 | 2.58 / 2.55 | 1.66 / 1.66 | 41.2 / 41.1 | 6.36 / 6.15 | 0.25 / 0.26 | 0.25 / 0.04 | 17.1m / 13.0m | 34% / 28% |
+| Holding Sprint into contact, before / after | 92.6% / 89.2% | 18.7-2.5 / 17.7-2.6 | 2.67 / 2.51 | 1.72 / 1.58 | 41.5 / 40.9 | 17.34 / 5.95 | 13.0 / 13.0 | 13.0 / 1.9 | 4.7m / 3.5m | 3% / 3% |
+| The scripted bot, before / after | 99.5% / 99.6% | 38.1-1.4 / 37.0-1.5 | 5.62 / 5.46 | 3.48 / 3.36 | 36.7 / 37.0 | 6.61 / 5.43 | 1.39 / 1.58 | 1.39 / 0.26 | 23.3m / 18.3m | 51% / 39% |
 
-A tackle broken at a sprint now carries him about a third less far, and a try straight from one falls from about a quarter to a sixth (casual adult) and from a third to a fifth (the bot). The child holding Sprint into contact loses his Fends at a sprint (13.0 a match to 1.9) and wins 89% where he won 93%. Easy's balance hardly moves: broken tackles stay at about 41 a match, and never sprinting with the ball leaves them at 41.7, so they are not the sprint's. What changes is how a sprint into a tackle feels.
+A tackle broken at a sprint now carries him about a quarter less far, and a try from that carry falls from 34% to 28% (casual adult) and from 51% to 39% (the bot). Carry on runs from each break to the end of its carry, a second break in the same carry included (the PR 69 review found the first count stopping at the second break; corrected 20 Dec 2026). The child holding Sprint into contact loses his Fends at a sprint (13.0 a match to 1.9) and wins 89% where he won 93%. Easy's balance hardly moves: broken tackles stay at about 41 a match, and never sprinting with the ball leaves them at 41.7, so they are not the sprint's. What changes is how a sprint into a tackle feels.
 
 ## Adults
 
