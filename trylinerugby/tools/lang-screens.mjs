@@ -416,6 +416,10 @@ function pageScenes(T, H) {
       const R = T.profile;
       R.open(); await cap('union', ['s-setup', 'su-why']);
       R.step(R.at('name')); await cap('name', ['s-setup', 'su-name', 'su-why']);
+      // in the iPhone app the line says the phone, on the web the device (20 Dec 2026, the owner: "Say Kept on This Phone"): the app is
+      // Capacitor's bridge saying it is native (nativeOn), stubbed for this moment alone
+      window.Capacitor = { isNativePlatform:() => true, Plugins:{} };
+      try { R.step(R.at('name')); await cap('name-app', ['s-setup', 'su-name', 'su-why']); } finally { delete window.Capacitor; }
       $('su-name').value = 'Alexandra-Lo'; R.run().name = 'Alexandra-Lo'; R.step(R.at('name')); await cap('name-typed', ['s-setup', 'su-name']);
       // a player just added (as Add Player leaves storage, without its reload): Cancel on the first step
       T.players.reset(); T.players.ensure();
@@ -423,6 +427,8 @@ function pageScenes(T, H) {
       localStorage.setItem('tryline.players', JSON.stringify({ v:1, on:'p1', n:2, list:[{ id:'p2', c:0 }, { id:'p1', c:1, fresh:1, prev:'p2' }], gone:[] }));
       T.players.reset(); T.players.boot(); R.open(); await cap('union-added', ['s-setup', 'su-back']);
       R.end(false); own('FAR'); T.profile.set({ age:'junior', gender:null, look:null, name:'Alexandra-Lo' }); T.profile.profileOpen(); await cap('profile-name', ['s-profile', 'pf-name']);
+      window.Capacitor = { isNativePlatform:() => true, Plugins:{} };
+      try { T.profile.profileOpen(); await cap('profile-name-app', ['s-profile', 'pf-name', 'pf-name-why']); } finally { delete window.Capacitor; }
     },
     'profile': async () => {
       own('FAR'); T.profile.set({ age:'adult', gender:'male', look:null }); T.profile.profileOpen(); await cap('adult', 's-profile');

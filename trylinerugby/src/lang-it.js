@@ -2129,5 +2129,6 @@ LANG_WORDS.it = {
   "New Player##a player just added to the phone, not yet set up":"Nuovo giocatore",
   "Your Name":"Il tuo nome",
   "First Name or Nickname":"Nome o soprannome",
-  "Kept on This Device Only":"Salvato solo su questo dispositivo",
+  "Kept on This Phone":"Salvato su questo telefono",
+  "Kept on This Device":"Salvato su questo dispositivo",
 };

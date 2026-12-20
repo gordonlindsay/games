@@ -587,13 +587,19 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   ok(!$('su-why').hidden && $('su-why').textContent === 'Sets the game\'s language, the wind in miles or kilometres, and the advice in For Grown-Ups.', 'and what it sets, in Settings\' Union card\'s words');
   F.answer(L.union());
   ok(R().step === 1 && R().union === L.union() && reloads === 0 && $('su-title').textContent === 'Your Name' && /aria-label="2 of 6"/.test($('su-step').innerHTML) && $('su-back').disabled === false, 'the game\'s union: on to Your Name at once, 2 of 6, Back there');
-  ok(/<input id="su-name" class="inp" type="text" maxlength="12"[^>]*placeholder="First Name or Nickname">/.test($('su-opts').innerHTML) && $('su-why').textContent === 'Kept on This Device Only' && $('su-skip').textContent === 'Skip', 'Your Name: one box, First Name or Nickname, Kept on This Device Only, Skip');
+  ok(/<input id="su-name" class="inp" type="text" maxlength="12"[^>]*placeholder="First Name or Nickname">/.test($('su-opts').innerHTML) && $('su-why').textContent === 'Kept on This Device' && $('su-skip').textContent === 'Skip', 'Your Name: one box, First Name or Nickname, Kept on This Device (the web), Skip');
+  // Say Kept on This Phone (20 Dec 2026, the owner: the save goes into the phone's own backup, so never "Only"): in the iPhone app the phone,
+  // on the web, where it may be a computer, the device. The app is Capacitor's bridge saying it is native (nativeOn), stubbed here a moment
+  globalThis.Capacitor = { isNativePlatform:() => true, Plugins:{} };
+  try { F.step(1); ok($('su-why').textContent === 'Kept on This Phone' && !/Only/.test($('su-why').textContent), 'in the app: Kept on This Phone under Your Name\'s box'); }
+  finally { delete globalThis.Capacitor; }
+  F.step(1); ok($('su-why').textContent === 'Kept on This Device', 'and on the web again: Kept on This Device');
   // the name check, as Career's First Name has (the review, 20 Dec 2026): a name it refuses stays on the step, saying so, and is not kept
   $('su-name').value = 'Arse'; F.skip();
-  ok(R().step === 1 && R().name === null && $('su-why').textContent === 'Let\'s try a different name.', 'a name the check refuses and Next: still on Your Name, Let\'s try a different name. in place of Kept on This Device Only, nothing kept');
+  ok(R().step === 1 && R().name === null && $('su-why').textContent === 'Let\'s try a different name.', 'a name the check refuses and Next: still on Your Name, Let\'s try a different name. in place of Kept on This Device, nothing kept');
   $('su-name').value = '  Zo\u00eb-Ann 2 <b>  '; F.skip();
   ok(R().step === 2 && R().name === 'Zo\u00eb-Ann b' && $('su-title').textContent === 'Age Group', `a name typed and Next: cleaned as Career's First Name (letters, spaces, hyphens; no digits or markup) (${R().name})`);
-  F.back(); ok(R().step === 1 && $('su-name').value === 'Zo\u00eb-Ann b' && $('su-skip').textContent === 'Next' && $('su-why').textContent === 'Kept on This Device Only', 'Back: the name kept in its box, and Next');
+  F.back(); ok(R().step === 1 && $('su-name').value === 'Zo\u00eb-Ann b' && $('su-skip').textContent === 'Next' && $('su-why').textContent === 'Kept on This Device', 'Back: the name kept in its box, and Next');
   F.back(); ok(R().step === 0 && /aria-pressed="true"/.test($('su-opts').innerHTML), 'Back again: Your Union, the union kept');
   F.skip(); F.skip(); F.answer('adult'); F.skip(); $('t-skip').click(); $('ck-skip').click();
   ok(shown() === 's-home' && F.get().name === 'Zo\u00eb-Ann b' && saved().profile.name === 'Zo\u00eb-Ann b' && !('union' in st) && reloads === 0, 'the end: the name kept in the save, the device\'s own union kept as no choice, nothing to load again');
@@ -634,7 +640,11 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   F.nameSet('Alfie'); D.goHome(); C.newOpen(); ok($('cn-name').value === 'Alfie', 'Career\'s New Player: the First Name the player\'s own, there to change');
   $('b-my').click(); F.nameSet('Arse');
   ok(F.get().name === 'Alfie' && saved().profile.name === 'Alfie' && $('pf-name').value === 'Alfie' && $('pf-name-why').textContent === 'Let\'s try a different name.', 'a name the check refuses on My Profile: the name as it was, and the note');
-  F.nameSet('Alf'); ok(F.get().name === 'Alf' && $('pf-name-why').textContent === 'Kept on This Device Only', 'a good one after it: kept, and the note gone');
+  F.nameSet('Alf'); ok(F.get().name === 'Alf' && $('pf-name-why').textContent === 'Kept on This Device', 'a good one after it: kept, and the note gone (Kept on This Device, the web)');
+  globalThis.Capacitor = { isNativePlatform:() => true, Plugins:{} };   // the app a moment: My Profile's Name row says the phone (the owner's "Say Kept on This Phone")
+  try { F.nameSet('Alf'); const app = $('pf-name-why').textContent; D.goHome(); $('b-my').click(); ok(app === 'Kept on This Phone' && $('pf-name-why').textContent === 'Kept on This Phone', `in the app, My Profile's Name: Kept on This Phone, set and drawn (${app})`); }
+  finally { delete globalThis.Capacitor; }
+  D.goHome(); $('b-my').click(); ok($('pf-name-why').textContent === 'Kept on This Device', 'and on the web again: Kept on This Device');
   F.get().name = 'Arse'; D.goHome(); C.newOpen(); ok($('cn-name').value === '', 'a refused name from elsewhere (an older save) is never put in Career\'s First Name, where Start Career would refuse it');
   L.setReload(() => {}); fresh();
 }

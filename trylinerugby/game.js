@@ -2351,7 +2351,8 @@ LANG_WORDS.fr = {
   "New Player##a player just added to the phone, not yet set up":"Nouveau joueur",
   "Your Name":"Ton prénom",
   "First Name or Nickname":"Prénom ou surnom",
-  "Kept on This Device Only":"Gardé sur cet appareil uniquement",
+  "Kept on This Phone":"Gardé sur ce téléphone",
+  "Kept on This Device":"Gardé sur cet appareil",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4484,7 +4485,8 @@ LANG_WORDS.es = {
   "New Player##a player just added to the phone, not yet set up":"Nuevo jugador",
   "Your Name":"Tu nombre",
   "First Name or Nickname":"Nombre o apodo",
-  "Kept on This Device Only":"Solo se guarda en este dispositivo",
+  "Kept on This Phone":"Se guarda en este teléfono",
+  "Kept on This Device":"Se guarda en este dispositivo",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6617,7 +6619,8 @@ LANG_WORDS.it = {
   "New Player##a player just added to the phone, not yet set up":"Nuovo giocatore",
   "Your Name":"Il tuo nome",
   "First Name or Nickname":"Nome o soprannome",
-  "Kept on This Device Only":"Salvato solo su questo dispositivo",
+  "Kept on This Phone":"Salvato su questo telefono",
+  "Kept on This Device":"Salvato su questo dispositivo",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8750,7 +8753,8 @@ LANG_WORDS.ja = {
   "New Player##a player just added to the phone, not yet set up":"新しいプレーヤー",
   "Your Name":"あなたの名前",
   "First Name or Nickname":"名前またはニックネーム",
-  "Kept on This Device Only":"この端末にのみ保存されます",
+  "Kept on This Phone":"このスマホに保存されます",
+  "Kept on This Device":"この端末に保存されます",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -16540,7 +16544,7 @@ function careerName(v) { return Array.from(String(v == null ? '' : v).normalize(
    views and the art (src/looks.js, src/render-art.js). Its body (g: 0 male, 1 female) is not a choice of its own: it is the career's
    Men | Women, the one control, so a women's career is always a female player. Every field is there, so a saved look never depends on
    the team's deal; a career saved before it, or a broken look, takes CAREER_LOOK on the career's own body. No height: his is the
-   shirt's, as every man's is. Kept on this device only, as the name is (PRIVACY.md). */
+   shirt's, as every man's is. Kept on this device, as the name is (PRIVACY.md: with the phone's own backup, if it has one). */
 const CAREER_LOOK = { g:0, skin:2, hair:1, style:0, b:1 };
 const CAREER_BUILDS = [0.92, 1, 1.12];                // Small | Medium | Big: the art's three bodies (slim, medium, stocky), the only builds the picker gives
 function careerLook(l, cat) {
@@ -35757,11 +35761,15 @@ function profileHead(R) {
 }
 /* A player's name as typed, cleaned (nameText), and whether it may be kept: the name check Career's First Name has (nameOk, src/names.js).
    20 Dec 2026, the review: with none here, a name Career refuses was kept, shown on Who's Playing? and the Team tab, and then put in
-   Career's First Name only for Start Career to refuse it. A name refused says Let's try a different name. where Kept on This Device Only
-   was, as Career's does, and is not kept. */
+   Career's First Name only for Start Career to refuse it. A name refused says Let's try a different name. where Kept on This Phone (or
+   Kept on This Device: profileKept) was, as Career's does, and is not kept. */
+/* Where the name is kept, the line under Your Name's box and My Profile's Name (20 Dec 2026, the owner: "Say Kept on This Phone". The
+   save goes into the phone's own backup, iCloud or a computer, with everything else on it, so the old Kept on This Device Only was
+   untrue). In the iPhone app (nativeOn, src/native.js) it is the phone; on the web, where it may be a computer, the device. */
+function profileKept() { return typeof nativeOn === 'function' && nativeOn() ? T_('Kept on This Phone') : T_('Kept on This Device'); }
 function profileNameOf(v) { const n = nameText(v, PLAYER_NAME); return { n, ok:!n || typeof nameOk !== 'function' || nameOk(n) }; }
 /* Your Union: the unions as Settings' card has them, each in its own shirt and its own name (never a crest or a flag), the one the game is
-   in marked. Your Name: one box for a first name or a nickname, kept on this device only, and nothing else asked. */
+   in marked. Your Name: one box for a first name or a nickname, kept on this phone or device (profileKept), and nothing else asked. */
 function profileStepWords(R, id, focus) {
   const o = $('su-opts');
   o.classList.remove('su-lvl'); o.classList.toggle('su-unions', id === 'union'); o.classList.toggle('su-named', id === 'name');
@@ -35772,12 +35780,12 @@ function profileStepWords(R, id, focus) {
     o.innerHTML = UNIONS.map(u => `<button class="btn su-opt su-union" data-v="${u.id}" lang="${u.lang}" translate="no" aria-pressed="${u.id === now}">${jersey(unionKit(u))}<span>${esc(u.name)}</span></button>`).join('');
     for (const b of o.querySelectorAll('[data-v]')) b.addEventListener('click', () => { if (!confirmSoon()) profileAnswer(b.dataset.v); });
   } else {
-    $('su-why').textContent = T_('Kept on This Device Only');
+    $('su-why').textContent = profileKept();
     o.innerHTML = `<input id="su-name" class="inp" type="text" maxlength="12" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-labelledby="su-title" aria-describedby="su-why" placeholder="${esc(T_('First Name or Nickname'))}">`;
     const inp = $('su-name');
     inp.value = R.name || (typeof profile !== 'undefined' && profile.name) || '';
     const keep = () => { if (profileRun !== R) return true; const k = profileNameTake(R); profileHead(R); return k; };
-    inp.addEventListener('input', () => { if (!inp.isComposing) { $('su-skip').textContent = inp.value.trim() ? T_('Next') : T_('Skip'); $('su-why').textContent = T_('Kept on This Device Only'); } });
+    inp.addEventListener('input', () => { if (!inp.isComposing) { $('su-skip').textContent = inp.value.trim() ? T_('Next') : T_('Skip'); $('su-why').textContent = profileKept(); } });
     inp.addEventListener('change', keep);
     inp.addEventListener('compositionend', keep);
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (keep() && profileRun === R) profileStep(R.step + 1); } });
@@ -35785,7 +35793,7 @@ function profileStepWords(R, id, focus) {
   showScreen('s-setup'); $('s-setup').scrollTop = 0;
   profileFocus($('s-setup'), focus || DEFAULT_FOCUS['s-setup']());
 }
-/* Your Name's box read into the setup: true when the name may be kept (none is fine), else the note in place of Kept on This Device Only,
+/* Your Name's box read into the setup: true when the name may be kept (none is fine), else the note in place of Kept on This Phone,
    the box focused, and no name kept. */
 function profileNameTake(R) {
   const inp = $('su-name'); if (!inp) return true;
@@ -35928,7 +35936,7 @@ function profileOpen(focus) {
 DEFAULT_FOCUS['s-profile'] = () => ($('pf-age').querySelector && $('pf-age').querySelector('[aria-pressed="true"]')) || $('pf-back');
 function profileRender() {
   const club = myClubTeam(), c = club || MY_PLAIN, n = myNatTeam(null);   // no club (1.10): the row reads Pick Your Club, the look in a plain kit
-  if (document.activeElement !== $('pf-name')) { $('pf-name').value = profile.name || ''; $('pf-name-why').textContent = T_('Kept on This Device Only'); }   // never under a thumb that is typing
+  if (document.activeElement !== $('pf-name')) { $('pf-name').value = profile.name || ''; $('pf-name-why').textContent = profileKept(); }   // never under a thumb that is typing
   profileSeg('pf-age', true);
   $('pf-club').innerHTML = `${jersey(c)}<span class="pf-names"><b>${esc(club ? listName(c) : T_('My Team'))}</b><span>${esc(listName(n))}</span></span>`;
   $('pf-team').textContent = club ? T_('Change') : T_('Pick Your Club');   // no club: My Team, and Pick Your Club, as on the home's box
@@ -35972,7 +35980,7 @@ function profileGender(v) {
 function profileNameSet(v) {
   const { n, ok } = profileNameOf(v);
   if (!ok) { $('pf-name').value = profile.name || ''; $('pf-name-why').textContent = T_(NAME_SAY); return; }   // the name check, as Career's: the name as it was, and the note
-  $('pf-name-why').textContent = T_('Kept on This Device Only');
+  $('pf-name-why').textContent = profileKept();
   if ((profile.name || '') === n) { $('pf-name').value = n; return; }
   if (n) profile.name = n; else delete profile.name;
   $('pf-name').value = n;
@@ -35980,7 +35988,7 @@ function profileNameSet(v) {
   if (typeof playersHome === 'function') playersHome();     // the badge and the Team tab's row say the new name
 }
 $('pf-name').addEventListener('change', () => profileNameSet($('pf-name').value));
-$('pf-name').addEventListener('input', () => { $('pf-name-why').textContent = T_('Kept on This Device Only'); });
+$('pf-name').addEventListener('input', () => { $('pf-name-why').textContent = profileKept(); });
 $('pf-name').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); profileNameSet($('pf-name').value); if (e.target.blur) e.target.blur(); } });
 $('pf-back').addEventListener('click', () => goHome($('b-my')));
 $('pf-team').addEventListener('click', () => openTeams('my', null, { from:$('pf-team') }));   // My Team's picker, its old job: the club, then the country; back here after

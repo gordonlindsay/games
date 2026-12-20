@@ -2129,5 +2129,6 @@ LANG_WORDS.ja = {
   "New Player##a player just added to the phone, not yet set up":"新しいプレーヤー",
   "Your Name":"あなたの名前",
   "First Name or Nickname":"名前またはニックネーム",
-  "Kept on This Device Only":"この端末にのみ保存されます",
+  "Kept on This Phone":"このスマホに保存されます",
+  "Kept on This Device":"この端末に保存されます",
 };
