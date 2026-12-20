@@ -36042,6 +36042,11 @@ const dkParcel = (x, y) => `<rect x="${x - 11}" y="${y - 8}" width="22" height="
 const dkNigiri = (x, y, s = 1, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-7" y="-2.5" width="14" height="6" rx="3" fill="${DK.chalk}"/><path fill="${DK.alert}" d="M-8.4-1q8.4-6.4 16.8 0q-8.4 2.6-16.8 0z"/><path fill="none" stroke="${DK.chalk}" stroke-width=".8" d="M-3-3.6l1.6 2.4M1.4-4l1.6 2.6"/></g>`;   // salmon on rice
 const dkSnail = (x, y, s = 1, walk) => `<g transform="translate(${x} ${y}) scale(${s})">${walk ? `<path fill="${DK.sand}" d="M-10 0q0-3 5-3h11q2-7 5-7q3 0 3 4v6z"/><path fill="none" stroke-width="1" d="M12-9l-1-5M15-9l2-4"/>` : ''}<circle cy="-7" r="6" fill="${DK.woodHi}"/><path fill="none" stroke-width="1" d="M0-7m-3 0a3 3 0 1 1 3 3a1.5 1.5 0 0 1-1.4-2.4"/></g>`;   // a shell; walk: on its way
 const dkPlate = (x, y, rx = 22) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="4.6" fill="${DK.chalk}"/>`;
+/* (20 Dec 2026) the review: the chip-shop pictures sat on a bare dusk, emptier than the rest. A chip shop's front behind them now, from x1 to
+   x2: a striped awning, its lit window (the scene's warm light) and its counter. No sign: a picture has no letters */
+const dkShop = (x1, x2) => { const w = x2 - x1; let a = ''; for (let x = x1, k = 0; x < x2; x += 8, k++) a += `<path stroke="none" fill="${k % 2 ? DK.chalk : DK.alert}" d="M${x} 10h${Math.min(8, x2 - x)}v9h-${Math.min(8, x2 - x)}z"/>`;
+  return `<path fill="${DK.room}" d="M${x1 + 2} 19h${w - 4}v45h-${w - 4}z"/><rect x="${x1 + 7}" y="25" width="${w - 14}" height="27" rx="2" fill="${DK.flood}" fill-opacity=".3"/><path fill="${DK.woodHi}" d="M${x1 + 7} 46h${w - 14}v6h-${w - 14}z"/>`
+    + a + `<path fill="none" d="M${x1} 10h${w}v9h-${w}z"/>`; };
 const dkShirt = (x, y, s, c, t) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="${c}" d="M-6-10l-8 4 3 7 5-2v13h12V-1l5 2 3-7-8-4q-6 4-12 0z"/><path fill="none" stroke="${t}" stroke-width="1.4" d="M-4-9.6l4 4 4-4"/></g>`;   // a shirt held up, plain
 const dkPine = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="${DK.grass}" d="M0-9l-4-7 3 2 1-5 1 5 3-2z"/><ellipse cy="-2" rx="5" ry="7" fill="${DK.gold}"/><path fill="none" stroke-width=".8" d="M-4-6l7 7M-3.6 1l3.6 3.6M-1-8.6l5 5M4-6l-7 7M3.6 1L0 4.6M1-8.6l-5 5"/></g>`;   // a pineapple
 const dkHouse = (x, y, w) => `<path fill="${DK.wood}" d="M${x} ${y}v-22h${w}v22z"/><path fill="${DK.coach}" d="M${x - 5} ${y - 22}l${w/2 + 5}-14l${w/2 + 5} 14z"/><rect x="${x + 7}" y="${y - 16}" width="14" height="9" fill="${DK.flood}" stroke-width="1.2"/><path fill="${DK.ink}" d="M${x + w - 18} ${y}v-14h9v14z"/>`;   // the clubhouse, its window lit
@@ -36165,13 +36170,13 @@ const DILEMMA_ART = {
   'path.bring-a-teammate':() => dkIn(62) + dkYou(76, 104, { cut:1, pose:'cheer', s:1.2, mouth:'open' })      // Bring a teammate: two of you at the press table, laughing
     + dkMate(134, 104, { cut:1, s:1.15, f:-1, skin:0, hair:4, style:'tied', mouth:'open' }) + dkTable(80)
     + `<path fill="none" stroke-width="2" d="M98 80V69M110 80V69"/>` + dkMic(98, 66, -35) + dkMic(110, 66, 35) + dkSpark(30, 26, DK.spirit) + dkSpark(176, 30, DK.spirit),
-  'path.yes-salt-and-vinegar':() => dkNight(64) + dkYou(96, 94, { pose:'hold', s:1.25, mouth:'open', hold:(x, y) => dkChips(x + 9, y + 1) })   // Salt and vinegar: a shake over your chips
+  'path.yes-salt-and-vinegar':() => dkNight(64) + dkShop(8, 74) + dkYou(96, 94, { pose:'hold', s:1.25, mouth:'open', hold:(x, y) => dkChips(x + 9, y + 1) })   // Salt and vinegar: a shake over your chips
     + `<g transform="translate(132 20) rotate(150)"><rect x="-4" y="-7" width="8" height="12" rx="2" fill="${DK.chalk}"/><path fill="${DK.dim}" d="M-4-7h8v-3h-8z"/></g><g stroke="none" fill="${DK.chalk}"><circle cx="128" cy="30" r="1"/><circle cx="124" cy="33" r="1"/><circle cx="129" cy="35" r="1"/></g>`
-    + dkHeart(52, 32, DK.morale, 1.3),
-  'path.get-a-round-of-chips':() => dkNight(64) + dkMate(40, 92, { pose:'cheer', s:1.05, skin:0, hair:5, style:'tied', mouth:'open' })   // a round of chips: a stack of them for the whole bus
+    + dkHeart(172, 44, DK.morale, 1.3),
+  'path.get-a-round-of-chips':() => dkNight(64) + dkShop(62, 138) + dkMate(40, 92, { pose:'cheer', s:1.05, skin:0, hair:5, style:'tied', mouth:'open' })   // a round of chips: a stack of them for the whole bus
     + dkMate(162, 92, { pose:'cheer', f:-1, s:1.05, skin:5, hair:0, style:'big', mouth:'open' }) + dkYou(100, 94, { pose:'carry', s:1.2 })
-    + dkParcel(116, 78) + dkParcel(116, 70) + dkParcel(116, 62) + dkChips(116, 58) + dkSpark(70, 20, DK.spirit, 1.2),
-  'path.just-a-battered-sausage':() => dkNight(64) + dkSpark(150, 30, DK.energy, 1.4)                        // a battered sausage, lying in its open chip paper, held out flat
+    + dkParcel(116, 78) + dkParcel(116, 70) + dkParcel(116, 62) + dkChips(116, 58) + dkSpark(180, 22, DK.spirit, 1.2),
+  'path.just-a-battered-sausage':() => dkNight(64) + dkShop(8, 74) + dkSpark(150, 30, DK.energy, 1.4)                        // a battered sausage, lying in its open chip paper, held out flat
     + dkYou(94, 94, { pose:'tray', s:1.25, mouth:'open', hold:(x, y) => `<g transform="translate(${x + 11} ${y + 5}) scale(1.05)"><rect x="-15" y="-9.5" width="30" height="8" rx="4" fill="${DK.gold}"/><path fill="none" stroke="${DK.woodHi}" stroke-width="1" d="M-9-7.5l2 4M-3-7.5l2 4M3-7.5l2 4M9-7.5l2 4"/><path fill="${DK.chalk}" d="M-19-4h38l-4 7h-30z"/></g>` }),
   'path.use-chopsticks':() => dkIn(60) + dkYou(96, 104, { cut:1, pose:'hold', s:1.25, mouth:'open', hold:(x, y) => `<path stroke-width="3.4" d="M${x - 4} ${y + 3}l20-11M${x - 3} ${y + 6}l20-9"/><path stroke="${DK.woodHi}" stroke-width="1.4" d="M${x - 4} ${y + 3}l20-11M${x - 3} ${y + 6}l20-9"/>` + dkNigiri(x + 19, y - 9, .8, -20) })   // Use chopsticks: a careful first go
     + dkTable(80) + `<ellipse cx="54" cy="80" rx="10" ry="3.4" fill="${DK.ink}"/>` + dkPlate(150, 80) + dkNigiri(140, 77) + dkNigiri(160, 77) + dkHeart(44, 32, DK.morale, 1.2),
