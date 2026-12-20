@@ -654,8 +654,14 @@ await (async () => {
     //     Who's Playing? in every language at every size, never cut and never on two lines, at 12px or more (careerFit's floor for a name);
     //     three players (the owner's 568x320), and six at 568x320 and 667x375, where a column gives way to make the room (playersFit)
     const LONG = ['WWWWWWWWWWWW', '\u30ef'.repeat(12), 'Sam', 'MMMMMMMMMMMM', 'Alexandra-Lo', '\u30e0'.repeat(12)];
-    const NAMES = () => [...document.querySelectorAll('#pl-grid .pl-name')].map(e => { const k = getComputedStyle(e), r = e.getBoundingClientRect(), px = parseFloat(k.fontSize); return { t:e.textContent, cut:e.scrollWidth > e.clientWidth + 0.5, px, lines:Math.round(r.height/(parseFloat(k.lineHeight) || px)), w:e.scrollWidth, room:e.clientWidth }; });
-    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h, n] of [[568, 320, 3], [667, 320, 3], [667, 375, 3], [844, 340, 3], [844, 390, 3], [568, 320, 6], [667, 375, 6]]) {
+    //     The text itself is measured, to a hundredth of a pixel (the review: scrollWidth's whole pixels passed MMMMMMMMMMMM at 17px at 736x414,
+    //     0.03px too wide and drawn with its ellipsis)
+    const NAMES = () => [...document.querySelectorAll('#pl-grid .pl-name')].map(e => {
+      const k = getComputedStyle(e), r = e.getBoundingClientRect(), px = parseFloat(k.fontSize), g = document.createRange(); g.selectNodeContents(e);
+      const t = g.getBoundingClientRect(), pad = n => parseFloat(k[n]) || 0;
+      return { t:e.textContent, cut:t.width > r.width - pad('paddingLeft') - pad('paddingRight') + 0.01, px, lines:Math.round(r.height/(parseFloat(k.lineHeight) || px)), w:+t.width.toFixed(2), room:+(r.width - pad('paddingLeft') - pad('paddingRight')).toFixed(2) };
+    });
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h, n] of [[568, 320, 3], [667, 320, 3], [667, 375, 3], [736, 414, 3], [844, 340, 3], [844, 390, 3], [568, 320, 6], [667, 375, 6], [736, 414, 6]]) {
       const c = await browser.newContext({ viewport:{ width:w, height:h } }); await c.addInitScript(PERSON);
       const p = await c.newPage(); await p.goto(base, { waitUntil:'load' });
       const more = lang === 'en' ? {} : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }, m = {}, list = [];
@@ -671,6 +677,24 @@ await (async () => {
         const names2 = await p.evaluate(NAMES), b = await p.evaluate(MEASURE), bad2 = names2.filter(x => x.cut || x.px < 12 || x.lines !== 1);
         ok(!bad2.length && b.scroll <= 0 && !b.small.length && !b.off.length && b.n === 12, `${w}x${h} ${lang}: Manage Players the same, a Remove under five (${json(b)}${bad2.length ? '; cut: ' + bad2.map(x => x.t).join(', ') : ''})`);
       }
+      await c.close();
+    }
+    // every width a phone in landscape may be, 568 to 932 in 4s, at six heights, the page turned and fitted again as it goes (resize): the
+    // widest names in English and in Japanese, three players and six, none drawn wider than its box, none under 12px
+    for (const [lang, n] of [['en', 3], ['en', 6], ['ja', 3], ['ja', 6]]) for (const h of [320, 340, 375, 390, 414, 430]) {
+      const c = await browser.newContext({ viewport:{ width:568, height:h } }); await c.addInitScript(PERSON);
+      const p = await c.newPage(); await p.goto(base, { waitUntil:'load' });
+      const more = lang === 'en' ? {} : { lang, union:'JPN' }, m = {}, list = [];
+      for (let i = 1; i <= n; i++) { m[i === 1 ? V1 : K('p' + i)] = save(LONG[i - 1], 'p' + i, more); list.push({ id:'p' + i, c:i - 1 }); }
+      m[IDX] = json({ v:1, on:'p1', n, list, gone:[] });
+      await p.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, m);
+      await p.reload({ waitUntil:'load' }); await p.waitForTimeout(300);
+      const bad = []; let seen = 0;
+      for (let w = 568; w <= 932; w += 4) {
+        await p.setViewportSize({ width:w, height:h }); await p.waitForTimeout(20);
+        for (const x of await p.evaluate(NAMES)) { seen++; if (x.cut || x.px < 12 || x.lines !== 1) bad.push(`${w}: ${x.t} ${x.px}px ${x.w}/${x.room}`); }
+      }
+      ok(seen > 0 && !bad.length, `${lang}, ${n} players, ${h} tall, 568 to 932 wide: ${seen} names, every one whole on one line at 12px or more${bad.length ? ' (cut: ' + bad.slice(0, 6).join(', ') + ')' : ''}`);
       await c.close();
     }
   } finally { await browser.close(); server.close(); }

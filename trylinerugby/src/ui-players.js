@@ -40,10 +40,10 @@ function playersRender() {
     const name = playersName(p), age = playersAgeWord(p), label = [name, age, p.on ? T_('Playing Now') : ''].filter(Boolean).join(', ');
     const rm = playersManaging && !p.on && list.length > 1 ? `<button class="btn pl-rm" data-rm="${p.id}" aria-label="${esc(T_('Remove {0}', name))}">${esc(T_('Remove'))}</button>` : '';
     return `<div class="pl-slot"><button class="btn pl-card" data-id="${p.id}" aria-label="${esc(label)}"${p.on ? ' aria-current="true"' : ''} style="--pc:${PLAYERS_COLOURS[p.c] || PLAYERS_COLOURS[0]}">`
-      + `<span class="pl-pic" data-pic="${p.id}" aria-hidden="true"></span>${playerBadge(p.c, p.name, p.num)}<span class="pl-name" translate="no" data-fit>${esc(name)}</span>`
+      + `<span class="pl-pic" data-pic="${p.id}" aria-hidden="true"></span>${playerBadge(p.c, p.name, p.num)}<span class="pl-name" translate="no" data-fit="whole">${esc(name)}</span>`
       + `<span class="pl-age">${esc(age)}</span>${p.on ? `<span class="pl-now">${esc(T_('Playing Now'))}</span>` : ''}</button>${rm}</div>`;
   };
-  const add = list.length < PLAYERS_MAX && !playersManaging ? `<div class="pl-slot"><button class="btn pl-card pl-add" id="pl-add"><span class="pl-plus" aria-hidden="true">+</span><span class="pl-name" data-fit>${esc(T_('Add Player'))}</span></button></div>` : '';
+  const add = list.length < PLAYERS_MAX && !playersManaging ? `<div class="pl-slot"><button class="btn pl-card pl-add" id="pl-add"><span class="pl-plus" aria-hidden="true">+</span><span class="pl-name" data-fit="whole">${esc(T_('Add Player'))}</span></button></div>` : '';
   grid.innerHTML = list.map(slot).join('') + add;
   if (grid.classList) grid.classList.toggle('pl-managing', playersManaging);
   $('pl-back').hidden = playersFrom === 'start';           // at a launch a card is the way in: nothing to go back to
@@ -57,8 +57,9 @@ function playersRender() {
    (careerFit, ui-career.js: a name to 12px, the floor it keeps for names). A name still too wide at 12px (twelve wide letters such as
    WWWWWWWWWWWW, or twelve Japanese kana, four cards across 568 or 667) takes a column away, three across and then two, the cards on more
    rows (three at most, and two in Manage Players, where a Remove stands under each card), and is fitted again from its full size.
-   Run as the grid is drawn and shown, and again when the room changes (a turn of the phone, the fonts arriving). tools/players.mjs
-   measures it at 568x320 in every language. */
+   The text itself is measured (fitOver, ui-career.js): scrollWidth's whole pixels let a name up to 0.75px too wide through, drawn with
+   its ellipsis. Run as the grid is drawn and shown, and again when the room changes (a turn of the phone, the fonts arriving).
+   tools/players.mjs measures it at 568x320 and 736x414 in every language, and at every width from 568 to 932. */
 function playersFit() {
   const grid = $('pl-grid');
   if (!grid.getClientRects || !grid.getClientRects().length || !grid.querySelectorAll || !grid.style.setProperty) return;   // hidden, or the tools' stand-in page
@@ -66,7 +67,7 @@ function playersFit() {
   for (let cols = 4; ; cols--) {
     grid.style.setProperty('--pl-cols', cols); grid.style.setProperty('--pl-rows', rows(cols));
     careerFit(grid);
-    const whole = [...grid.querySelectorAll('.pl-name')].every(el => el.scrollWidth <= el.clientWidth + 0.5);
+    const whole = ![...grid.querySelectorAll('.pl-name')].some(fitOver);   // the text itself, to a hundredth of a pixel (fitOver, ui-career.js)
     if (whole || cols <= 2 || rows(cols - 1) > most) return;
   }
 }
