@@ -17314,18 +17314,21 @@ function proMark(r) {
      with a real player of the side he plays for, or of any other. A pool name on this list is never drawn (hcNameOk), and the gate's check
      (tools/coach-names.mjs) fails while one is listed in a pool at all. Every pool name also passes nameOk. Japanese and Pacific names
      collide most easily: a native speaker checks these lists before launch (the plan's Risks).
-   - No list here names a club, a competition, a sponsor or a union: surnames only (the iPhone rules, 2026-12-16).
-   Append to a pool freely; never reorder one (a seed's draw would change for a new job, never for a saved one).
+   - No list here names a club, a competition, a sponsor or a union: surnames only (the iPhone rules, 2026-12-16). A surname that is also
+     the company behind a professional club (Kubota, Shimizu: Japan's League One) is on HC_NAME_SPONSOR, never drawn, as the deny-list.
+   Append to a pool freely; never reorder one (a seed's draw would change for a new job, never for a saved one). A name found on a list
+   is replaced where it stands, so no other draw moves (the review, 2026-12-20: Morse, Wessels, Nkosi, Halafihi, Fa'amausili, Holloway,
+   Hohaia, Pomare and Waaka, then Dunbar, Fujita, Noguchi, Dreyer and Vaa'i; Kubota and Shimizu as sponsors).
    ========================================================= */
 const HC_NAME_POOLS = {
   eng:['Ashdown', 'Pemberton', 'Whitlock', 'Hargreaves', 'Ellery', 'Fairbank', 'Thornley', 'Ridgeway', 'Calloway', 'Haddon', 'Brackley', 'Oakes',
-    'Penhale', 'Rushby', 'Stannard', 'Tolley', 'Billingham', 'Dunmore', 'Fenwick', 'Gresley', 'Holloway', 'Iveson', 'Jessop', 'Kemble', 'Mayhew',
+    'Penhale', 'Rushby', 'Stannard', 'Tolley', 'Billingham', 'Dunmore', 'Fenwick', 'Gresley', 'Hollinshead', 'Iveson', 'Jessop', 'Kemble', 'Mayhew',
     'Netherwood', 'Ormerod', 'Pilbeam', 'Rendell', 'Sherwin', 'Tatham', 'Upton', 'Wakelin', 'Yardley', 'Aldridge', 'Bramall', 'Coldwell', 'Danby',
     'Eastwood', 'Fothergill', 'Garside', 'Hebden', 'Kirkby', 'Lambden', 'Midgley', 'Norbury', 'Pickersgill', 'Rowbotham', 'Tranter', 'Walmsley'],
   wal:['Bebb', 'Cadwallader', 'Dafis', 'Eynon', 'Ffoulkes', 'Gwilym', 'Gwynne', 'Haddock', 'Hopkin', 'Howells', 'Iorwerth', 'Jenkyn', 'Leyshon',
-    'Llywelyn', 'Maddox', 'Meredith', 'Morse', 'Penry', 'Prothero', 'Probert', 'Prosser', 'Pugh', 'Rhydderch', 'Rosser', 'Tudor', 'Upjohn', 'Vaughan',
+    'Llywelyn', 'Maddox', 'Meredith', 'Mabbett', 'Penry', 'Prothero', 'Probert', 'Prosser', 'Pugh', 'Rhydderch', 'Rosser', 'Tudor', 'Upjohn', 'Vaughan',
     'Gittins', 'Pritchard', 'Mostyn', 'Bowden', 'Cadogan', 'Gethin', 'Kemeys', 'Lougher', 'Nicholl', 'Parfitt', 'Rumsey', 'Treharne', 'Wigley'],
-  sco:['Abernethy', 'Buchanan', 'Cairncross', 'Craigie', 'Drummond', 'Dunbar', 'Fordyce', 'Galbraith', 'Guthrie', 'Haldane', 'Inglis', 'Kinnaird',
+  sco:['Abernethy', 'Buchanan', 'Cairncross', 'Craigie', 'Drummond', 'Dunnett', 'Fordyce', 'Galbraith', 'Guthrie', 'Haldane', 'Inglis', 'Kinnaird',
     'Lennox', 'Lockhart', 'Macaulay', 'MacInnes', 'Mackintosh', 'Moncrieff', 'Munro', 'Ogilvie', 'Rattray', 'Sinclair', 'Strachan',
     'Tennant', 'Urquhart', 'Wardlaw', 'Balfour', 'Colquhoun', 'Farquhar', 'Gillies', 'Lumsden', 'Pringle', 'Sangster', 'Baillie', 'Dalgleish',
     'Erskine', 'Kilgour', 'Rennie'],
@@ -17345,26 +17348,26 @@ const HC_NAME_POOLS = {
     'Lucero', 'Olmedo', 'Otero', 'Peralta', 'Quiroga', 'Rivarola', 'Salaberry', 'Sosa', 'Urquiza', 'Villafañe', 'Zabala', 'Acuña',
     'Barrionuevo', 'Centurión', 'Domínguez', 'Figueroa', 'Godoy', 'Miranda', 'Navarro', 'Paz', 'Toledo', 'Vega', 'Bustamante',
     'Saravia'],
-  jpn:['Aoki', 'Endo', 'Fujita', 'Hasegawa', 'Hayashi', 'Ikeda', 'Imai', 'Kikuchi', 'Kondo', 'Maeda', 'Murakami', 'Nishimura', 'Noguchi',
-    'Ogawa', 'Okada', 'Sakamoto', 'Shimizu', 'Takeda', 'Ueda', 'Yamaguchi', 'Yoshida', 'Arai', 'Hirano', 'Ishikawa', 'Kubota', 'Miura',
+  jpn:['Aoki', 'Endo', 'Fujimura', 'Hasegawa', 'Hayashi', 'Ikeda', 'Imai', 'Kikuchi', 'Kondo', 'Maeda', 'Murakami', 'Nishimura', 'Nozaki',
+    'Ogawa', 'Okada', 'Sakamoto', 'Shiraishi', 'Takeda', 'Ueda', 'Yamaguchi', 'Yoshida', 'Arai', 'Hirano', 'Ishikawa', 'Kurokawa', 'Miura',
     'Nakano', 'Otsuka', 'Sugawara', 'Tanabe', 'Uchida', 'Wada', 'Yokoyama', 'Hamada', 'Kawaguchi', 'Morita', 'Nomura', 'Sekiguchi'],
-  nzl:['Tamihana', 'Hohaia', 'Kereama', 'Paewai', 'Rewiti', 'Tahuri', 'Tawhiri', 'Waaka', 'Hapimana', 'Karaka', 'Manihera', 'Pomare', 'Rapana',
+  nzl:['Tamihana', 'Hetaraka', 'Kereama', 'Paewai', 'Rewiti', 'Tahuri', 'Tawhiri', 'Whatuira', 'Hapimana', 'Karaka', 'Manihera', 'Potaka', 'Rapana',
     'Tipene', 'Turei', 'Horomona', 'Ruatapu', 'Pohatu', 'Takerei', 'Te Huia', 'Ashby', 'Batchelor', 'Dowling', 'Gillanders', 'Mitchinson',
     'Perrott', 'Te Kani', 'Wihongi', 'Harawira', 'Kawhia', 'Maihi', 'Ngarimu', 'Paraone', 'Ratapu', 'Tautahi', 'Whaanga', 'Arbuckle',
     'Duthie', 'Kingsbury'],
-  saf:['Brink', 'Delport', 'Engelbrecht', 'Grobler', 'Heunis', 'Lategan', 'Scholtz', 'Theron', 'Uys', 'Vorster', 'Wessels', 'Zeelie', 'Blignaut',
-    'Cilliers', 'Dreyer', 'Geldenhuys', 'Hattingh', 'Kotze', 'Lubbe', 'Meintjies', 'Rademeyer', 'Visagie', 'Wolmarans', 'Mokoena',
-    'Ndlovu', 'Khumalo', 'Mthembu', 'Nkosi', 'Mahlangu', 'Ntuli', 'Mabaso', 'Gumede', 'Mngadi', 'Zungu', 'Majola', 'Shezi', 'Bezuidenhout',
+  saf:['Brink', 'Delport', 'Engelbrecht', 'Grobler', 'Heunis', 'Lategan', 'Scholtz', 'Theron', 'Uys', 'Vorster', 'Welgemoed', 'Zeelie', 'Blignaut',
+    'Cilliers', 'Danhauser', 'Geldenhuys', 'Hattingh', 'Kotze', 'Lubbe', 'Meintjies', 'Rademeyer', 'Visagie', 'Wolmarans', 'Mokoena',
+    'Ndlovu', 'Khumalo', 'Mthembu', 'Nzimande', 'Mahlangu', 'Ntuli', 'Mabaso', 'Gumede', 'Mngadi', 'Zungu', 'Majola', 'Shezi', 'Bezuidenhout',
     'Strydom'],
   fij:['Bainivalu', 'Cakau', 'Koroi', 'Lagilagi', 'Lutumailagi', 'Qalovaki', 'Raikadroka', 'Savu', 'Seruvatu', 'Tabua', 'Tamani',
     'Tikoisuva', 'Tuivaga', 'Vakaloloma', 'Vakarau', 'Vosailagi', 'Waqavesi', 'Yavala', 'Bulivou', 'Drauna', 'Kubuabola', 'Lesuma', 'Raikuna',
     'Taleniwesi', 'Uluibau', 'Vatubua', 'Waqaliti', 'Baleiverata', 'Delairewa', 'Kaloumaira', 'Nakaunicina', 'Rokotuiwai',
     'Seniloli', 'Tuilevuka'],
-  tga:['Afeaki', 'Fusimalohi', 'Hufanga', 'Mahe', 'Paea', 'Pongi', 'Taione', "Tuku'aho", 'Vea', "Fe'ao", 'Halafihi', 'Kioa', 'Lavaka', 'Maka',
+  tga:['Afeaki', 'Fusimalohi', 'Hufanga', 'Mahe', 'Paea', 'Pongi', 'Taione', "Tuku'aho", 'Vea', "Fe'ao", 'Mateaki', 'Kioa', 'Lavaka', 'Maka',
     'Moengangongo', 'Pahulu', 'Taufa', "Tu'akalau", 'Ulufonua', 'Vaka', 'Hingano', 'Kauvaka', 'Lolo', "Ma'ake", 'Niukapu', 'Otai', 'Palelei',
     'Sikalu', 'Vakameilalo', 'Fakaosi', 'Havea', 'Kaufana', 'Lisiate'],
-  sam:['Aiono', "Fa'alogo", 'Fuimaono', 'Pouono', 'Seiuli', 'Tapusoa', 'Tupuola', 'Vaifale', "Fa'amausili", 'Galuvao', 'Lemalu', 'Masoe', 'Pele',
-    'Ulugia', 'Afamasaga', 'Lealaiauloto', 'Moefaauo', "Pa'u", 'Soliai', 'Tuiasosopo', 'Vaai', 'Laulu', 'Alapati', 'Leavai',
+  sam:['Aiono', "Fa'alogo", 'Fuimaono', 'Pouono', 'Seiuli', 'Tapusoa', 'Tupuola', 'Vaifale', 'Faleolo', 'Galuvao', 'Lemalu', 'Masoe', 'Pele',
+    'Ulugia', 'Afamasaga', 'Lealaiauloto', 'Moefaauo', "Pa'u", 'Soliai', 'Tuiasosopo', 'Tuiloma', 'Laulu', 'Alapati', 'Leavai',
     'Matagi', 'Pulotu', 'Sefo', 'Taito', 'Vaega', 'Lefiti'],
 };
 /* Each nation's pools by weight: its own, then the names its rugby really has beside them. Canada and the USA (the women's twelve) draw
@@ -17386,12 +17389,12 @@ const HC_NAME_DENY = {
     + 'muir jones sanderson macdonald infante leah hipwood perry adeoye mckenna burnfield bourne thompson jaques millard wright aldcroft cornborough',
   WAL:'jones williams davies evans thomas lewis lydiate biggar halfpenny north adams tompkins faletau wainwright rees-zammit dyer morgan tipuric lake '
     + 'elias owens francis beard rowlands jenkins basham reffell botham plumtree carre assiratti hawkins grady costelow cuthbert winnett mee llewellyn '
-    + 'murray dee lloyd hardy edwards bevington anscombe watkin hook priestland tshiunza sheedy kelly mann lynn hamer-webb roberts webb '
+    + 'murray dee lloyd hardy edwards bevington anscombe watkin hook priestland tshiunza sheedy kelly mann lynn hamer-webb roberts webb morse '
     + 'navidi shingler hale kift callender neumann harries rose snowsill bevan lane keight powell hughes',
   SCO:'russell hogg gray kinghorn graham van_der_merwe tuipulotu jones harris ritchie darge watson fagerson schoeman sutherland turner ashman cherry '
     + 'gilchrist skinner cummings christie crosbie price white horne dempsey steyn mcdowall redpath hutchison bradbury kebble hepburn sykes rowe '
     + 'steele bayliss fife lang mcinally brown barclay laidlaw seymour maitland hastings mcconnell rollie konkel bonar nelson orr mclachlan '
-    + 'gallagher rettie thomson wassell smith wilson musgrove law sharp orr malcolm gregor costelloe mcmillan',
+    + 'gallagher rettie thomson wassell smith wilson musgrove law sharp orr malcolm gregor costelloe mcmillan dunbar',
   IRE:'sexton murray ringrose aki henshaw lowe keenan hansen o\'mahony van_der_flier doris furlong porter sheehan kelleher herring beirne ryan baird '
     + 'henderson conan gibson-park crowley prendergast byrne healy bealham mccarthy stockdale earls kearney larmour o\'brien frawley osborne nash '
     + 'mccloskey timoney treadwell connors casey hume gavin clarkson molony kenny best toner stander heaslip zebo mcgrath ruddock o\'connell '
@@ -17404,26 +17407,27 @@ const HC_NAME_DENY = {
   ITA:'garbisi capuozzo brex menoncello ioane lamaro cannone negri fischetti nicotera ferrari riccioni zilocchi ruzza varney allan polledri '
     + 'zuliani page-relo mori odiase lucchesi faiva spagnolo bigi vintcent gesi marin pani trulla lynagh pettinelli favretto quaglio parisse '
     + 'bergamasco barbieri ghiraldini castrogiovanni minozzi padovani bellini canna steyn sisi bortolami zanon franco sillari rigoni d\'inca turani '
-    + 'fedrighi madia ostuni_minuzzi muzzo gai vecchini stefan seye magatti',
+    + 'fedrighi madia ostuni_minuzzi muzzo gai vecchini stefan seye magatti halafihi',
   ARG:'montoya kremer matera isa sclavi gallo creevy cubelli bertranou sanchez carreras moroni chocobares cordero mallia boffelli imhoff moyano delguy '
     + 'petti lavanini rubiolo alemanno oviedo gonzalez grondona bruni ruiz gomez_kodela ledesma bazan_velez leguizamon lavanini tetaz chaparro '
     + 'medrano urdapilleta albornoz de_la_fuente orlando senatore figallo agulla tuculet herrera garcia botta pagadizabal',
   JPN:'himeno lemeki leitch matsushima nakamura tamura nagare saito inagaki horie sakate ishida fukui matsuda labuschagne fukuoka yamanaka kubo '
     + 'ishii dearns gunter takeuchi sakai iwamura watanabe yamamoto takahashi kimura ono koga hiroyama tupou tatafu moore lafaele nakajima '
-    + 'mori kato tanaka suzuki nagata sugimoto komaki ise ito sato yamazawa fukui sasaki',
+    + 'mori kato tanaka suzuki nagata sugimoto komaki ise ito sato yamazawa fukui sasaki fujita noguchi',
   NZL:'barrett savea ioane jordan mo\'unga smith retallick whitelock cane frizell papali\'i taylor taukei\'aho lomax tu\'ungafasi laulala clarke '
     + 'proctor reece telea mckenzie perenara roigard christie ratima jacobson kirifi narawa tele\'a aumua de_groot williams tuipulotu darry lord '
     + 'parata love holland read carter mccaw crotty havili lienert-brown tuivasa-sheck fainga\'anuku sititi tavatavanawai woodman fluhler demant '
-    + 'holmes tui ponsonby bremner rule ngata-aerengamate blyde natua murphy tuilagi hirini kaipo wickliffe roberts brazier',
+    + 'holmes tui ponsonby bremner rule ngata-aerengamate blyde natua murphy tuilagi hirini kaipo wickliffe roberts brazier hohaia waaka '
+    + 'fa\'amausili vaa\'i',
   RSA:'kolisi etzebeth de_klerk pollard kolbe arendse am de_allende libbok willemse le_roux kitshoff nche malherbe marx mbonambi mostert snyman '
     + 'du_toit smith wiese vermeulen kriel moodie reinach hendrikse mapimpi fassi steyn nortje de_jager louw koch moerat van_staden williams '
     + 'feinberg-mngomezulu gans esterhuizen kleyn lombard coetzee jantjies nyakane notshe mvovo fourie joubert kruger pretorius rossouw steenkamp '
     + 'venter erasmus jacobs potgieter swanepoel du_preez habana matfield burger bekker cronje odendaal van_der_merwe dweba ntsila nel mohapi '
-    + 'nyembezi sithole',
+    + 'nyembezi sithole wessels nkosi dreyer',
   AUS:'wright kerevi ikitau koroibete jorgensen valetini skelton hooper wilson salakaia-loto leota frost arnold porecki slipper alaalatoa tupou bell '
     + 'nonggorr gordon mcdermott white lonergan donaldson lolesio o\'connor beale kellaway petaia hodge paisami swinton gleeson gamble williams '
     + 'bowen cale foketi suaalii mcreight fines-leleiwasa tizzano hunter pocock genia folau foley kuridrani haylett-petty uelese caslick '
-    + 'chancellor tafuna halloran',
+    + 'chancellor tafuna halloran holloway fa\'amausili pomare',
   FIJ:'radradra botia nayacalevu tuisova habosi mata kuruvoli tagitagivalu ravai mawi tuqiri murimurivalu volavola muntz matavesi nakarawa kunatani '
     + 'lomani veitokani wainiqolo waqanibau nadolo goneva masirewa naqelevuki vakatawa yato kalounivale mocenacagi ratu tuwai turaga dolokoto '
     + 'kuruvoli derenalagi tamanivalu doge drasavuli',
@@ -17436,6 +17440,9 @@ const HC_NAME_DENY = {
   USA:'kelter rosa sedrick rios asahina kemmner tauai cantorna mcbride sullivan peterson brache thompson iosefo quill lamositele helt perry '
     + 'tafua nicholson',
 };
+/* Surnames that are also the companies behind professional clubs (Japan's League One sides carry their owners' names: Kubota Spears,
+   Shimizu's Blue Sharks, Toyota, Honda, Yamaha, Kurita, Mazda, Hino): never drawn, as the deny-list (hcDeny), though no international's. */
+const HC_NAME_SPONSOR = 'kubota shimizu toyota honda yamaha kurita mazda hino ricoh suntory toshiba kobelco';
 /* =========================================================
    Head Coach's men: the pool, its men and what changes them (src/coach.js runs the job). Plain functions on plain objects, so the save
    is the men as they are (cleanCoach).
@@ -17453,7 +17460,9 @@ const HC_NAME_DENY = {
      squad's mood (its form, the captain's counted twice) a little more (HC.mood).
    - Calibration (hcCalibrate): the first seven a job starts with, Fresh and level, blend back to the nation's own row within HC.cal (0.2)
      on every ability, so every nation stays above every club (src/data.js) and the Easy edge is as it was. A full-strength side in form,
-     with its captain and a happy squad, is at most 0.16 above it.
+     with its captain and a happy squad, is at most 0.16 above it. An ability at the engine's ceiling (5) is the one exception: fresh and
+     level it blends to HC.top (0.15) under it, and in form with its captain it is back at 5. Blending to a full 5 fresh needed every man
+     at 99, a prop kicking at 99 and the hooker taking England's goal kicks (the review, 2026-12-20); this way each shirt keeps its lean.
    - Development (hcDevelop, each close season): a man under 24 grows by HC.dev.pts skill points a skill a year, half that from 24 to 29, at 1x
      uncapped, 2x capped, 3x with three or more starts this year, never past his potential and never more than HC.over (a pip) above the
      nation's row in a skill (the plan's growth runaway: rival nations never change). From 30 he declines, faster from 32; he retires
@@ -17464,7 +17473,9 @@ const HC_NAME_DENY = {
 const HC = {
   pool:21, perShirt:3, squad:12, xi:7, max:24,        // the pool, three a shirt; the squad for a window; the seven; the most the pool may hold after an academy intake
   cal:0.2,                                            // the calibration rule: a fresh first seven blends back to the nation's row within this, on every ability (the gate checks it)
+  top:0.15,                                           // where the row is the engine's 5, a fresh first seven blends to this under it (in form, with a captain, back at 5): every man at 99 otherwise
   form:[-0.08, 0, 0.08],                              // a man's ability by form: down, level, up
+  played:{ res:3, step:4 },                           // form from a played Test: his count against the seven's mean, the result's weight, and how far from it moves him
   fit:[0, -0.15, -0.35],                              // by fitness: Fresh, Tired, Spent
   out:{ alt:0.1, unit:0.25, far:0.5 },                // out of position: at his second shirt, elsewhere in his unit, in the other unit (Stamina never)
   captain:0.04, mood:0.04,                            // the captain's lift on every ability; the mood's at its best (or worst)
@@ -17492,6 +17503,7 @@ const HC_PROFILE = [null,
   [-0.6, 0.4, -0.2, -0.8, 0.1], [-0.4, 0.3, 0.1, -0.7, 0.1], [-0.7, 0.5, -0.3, -0.9, 0.1],   // the front row
   [0.2, -0.6, 0.4, 0, 0.2], [0, -0.6, 0.3, 0.5, 0], [0.1, 0.1, 0.1, -0.2, 0], [0.4, -0.4, -0.1, -0.3, 0]];   // scrum-half, fly-half, centre, wing
 const HC_ALT = [null, [3], [1, 3], [1], [5], [6, 4], [7, 5], [6]];   // a man's possible second shirt
+const HC_LEAD = HC_KEYS.map((k, i) => [1, 2, 3, 4, 5, 6, 7].reduce((a, sh) => (HC_PROFILE[sh][i] > HC_PROFILE[a][i] ? sh : a), 1));   // each ability's own shirt: the most of it in HC_PROFILE (pace the wing, power the tighthead, handling and stamina the scrum-half, kicking the fly-half)
 const HC_FIT_NAMES = [K_('Fresh'), K_('Tired'), K_('Spent')];
 const hcFwd = s => s >= 1 && s <= 3;
 const hcPts = a => 1 + (clamp(a, 1, 5) - 1)*98/4;    // a team ability (1 to 5) as a career rating (1 to 99): careerAbil the other way
@@ -17507,7 +17519,7 @@ const hcInt = (R, lo, hi) => lo + Math.floor(R()*(hi - lo + 1));
 const hcNameKey = s => String(s == null ? '' : s).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z' -]/g, '').replace(/\s+/g, ' ').trim();
 let hcDenySet = null;
 function hcDeny() {                                   // every nation's list as one set: a name is never a real international's, of any side
-  if (!hcDenySet) hcDenySet = new Set(Object.values(HC_NAME_DENY).flatMap(v => v.split(/\s+/)).filter(Boolean).map(w => hcNameKey(w.replace(/_/g, ' '))));
+  if (!hcDenySet) hcDenySet = new Set(Object.values(HC_NAME_DENY).concat(typeof HC_NAME_SPONSOR === 'string' ? HC_NAME_SPONSOR : '').flatMap(v => v.split(/\s+/)).filter(Boolean).map(w => hcNameKey(w.replace(/_/g, ' '))));   // the sponsors' names too (src/coach-names.js)
   return hcDenySet;
 }
 /* A surname a squad may have: nameOk's, and neither it nor any run of its words a real international's. A listed name of two words or
@@ -17566,14 +17578,16 @@ function hcBlendOf(xi, captain, mood) {
   }
   return out;
 }
-/* The calibration: the seven moved, ability by ability, until fresh and level they blend to the row (each skill kept 1 to 99). */
+/* The calibration: the seven moved, ability by ability, until fresh and level they blend to the row (each skill kept 1 to 99), or at the
+   engine's 5 to HC.top under it. */
+const hcCalTarget = v => Math.min(v, 5 - HC.top);
 function hcCalibrate(seven, row) {
   const flat = seven.map(m => ({ ...m, form:0, fit:0 }));
   for (let n = 0; n < 40; n++) {
     const b = hcBlendOf(flat, null, 0);
     let worst = 0;
     HC_KEYS.forEach((k, i) => {
-      const d = row[i] - b[k]; worst = Math.max(worst, Math.abs(d));
+      const d = hcCalTarget(row[i]) - b[k]; worst = Math.max(worst, Math.abs(d));
       if (Math.abs(d) > 0.005) for (const m of flat) m.sk[i] = clamp(m.sk[i] + d*98/4, 1, 99);
     });
     if (worst <= 0.005) break;
@@ -17600,6 +17614,10 @@ function hcPoolNew(nat, seed) {
     const age = hcInt(R, 25, 30);
     first.push(hcManMake(R, { id:++id, s:hcNameDraw(R, nat.id, used), age, pos:s, sk, pot:hcInt(R, 0, 10), caps:Math.max(8, (age - 21)*6 + hcInt(R, -6, 10)) }));
   }
+  HC_KEYS.forEach((k, i) => {                          // each ability's own shirt (HC_LEAD) keeps the seven's best of it: a man's jitter never puts the
+    const L = first[HC_LEAD[i] - 1], top = first.reduce((a, m) => (m.sk[i] > a.sk[i] ? m : a), L);   // centre above the wing for pace, nor at the engine's ceiling the
+    if (top !== L) [top.sk[i], L.sk[i]] = [L.sk[i], top.sk[i]];   // scrum-half above the fly-half for kicking; the calibration moves all seven alike, so it stays so
+  });
   hcCalibrate(first, row);
   for (let s = 1; s <= HC.xi; s++) {
     const top = first[s - 1];
@@ -17653,9 +17671,17 @@ function hcPickSquad(men) {
   while (out.length < HC.squad && left().length) out.push(left().sort((a, b) => hcOverall(b) - hcOverall(a))[0]);
   return out;
 }
-/* The captain (the most caps, then the oldest) and the kicker (the best kicker) of a seven. */
+/* The captain (the most caps, then the oldest) and the kicker (the best kicker) of a seven, by shirt. The kicker by his Kicking as he
+   kicks today (hcManAbility: his form, his fitness and the shirt he wears, which is what the goal kick reads, hcArm), level ones by the
+   shirt that kicks most (the fly-half first), never by the skill on his page alone: a Spent fly-half is not the side's best kicker. */
 const hcPickCaptain = xi => xi.filter(Boolean).slice().sort((a, b) => b.caps - a.caps || b.age - a.age || a.id - b.id)[0] || null;
-const hcPickKicker = xi => xi.filter(Boolean).slice().sort((a, b) => b.sk[3] - a.sk[3] || a.id - b.id)[0] || null;
+const hcKicking = (m, shirt) => hcManAbility(m, shirt, 'kicking');
+/* The seven's kickers, best first: [{ m, shirt, v }], v his Kicking today on the 1 to 99 of his page. */
+function hcKickers(xi) {
+  return xi.map((m, i) => (m ? { m, shirt:i + 1, a:hcKicking(m, i + 1) } : null)).filter(Boolean)
+    .sort((x, y) => y.a - x.a || HC_W.kicking[y.shirt - 1] - HC_W.kicking[x.shirt - 1] || x.m.id - y.m.id).map(x => ({ m:x.m, shirt:x.shirt, v:Math.round(hcPts(x.a)) }));
+}
+const hcPickKicker = xi => (hcKickers(xi)[0] || {}).m || null;
 /* The two or three men a shirt can have from these, best first (the team sheet's shirt picker). */
 const hcShirtMen = (men, shirt, n = 3) => men.filter(hcFree).sort((a, b) => hcRating(b, shirt) - hcRating(a, shirt)).slice(0, n);
 
@@ -17666,21 +17692,28 @@ function hcFormStep(m, score) {
   if (score >= 5) m.form = Math.min(1, m.form + 1);
   else if (score <= 1) m.form = Math.max(-1, m.form - 1);
 }
+/* A played Test's count is read against the seven's own mean: every man makes tackles (AI team-mates' are counted too, careerDeed), so a
+   count alone put nearly every starter in form after one Test and nobody out of it, even in a defeat (the review, 2026-12-20). His count
+   over the mean, plus HC.played.res for a win (less for a defeat), moves him up at HC.played.step or more and down at as far under. */
 function hcFormPlayed(xi, stats, result) {            // result: 1 won, 0 drawn, -1 lost
-  xi.forEach((m, i) => { const row = stats && stats['0-' + (i + 1)], pts = row ? 5*row.tries + 2*row.goals + row.tackles : 0; hcFormStep(m, pts + 2*result); });
+  const pts = xi.map((m, i) => { const row = stats && stats['0-' + (i + 1)]; return row ? 5*row.tries + 2*row.goals + row.tackles : 0; });
+  const n = xi.filter(Boolean).length, mean = n ? pts.reduce((a, v, i) => a + (xi[i] ? v : 0), 0)/n : 0;
+  xi.forEach((m, i) => { if (!m) return; const s = pts[i] - mean + HC.played.res*result; hcFormStep(m, s >= HC.played.step ? 5 : s <= -HC.played.step ? 1 : 3); });
 }
 function hcFormSimmed(xi, result) {
   xi.forEach((m, i) => { const r = rnd(), lean = (hcRating(m, i + 1) - 75)/100 + 0.15*result; hcFormStep(m, r < 0.3 + lean ? 6 : r > 0.7 + lean ? 0 : 3); });
 }
 /* Fitness: each start costs a step, a man in the squad left out gets one back. Knocks: the ones from the last Test are served; each
-   starter then has HC.knock of a new one (none on Kids, and nobody Spent there). Returns the men knocked. */
-function hcFitness(squad, xi) {
+   starter then has HC.knock of a new one (none on Kids, and nobody Spent there), and none in a window's last Test (more false): the break
+   before the next window serves every knock (hcRest), so the news line that he misses the next Test would not be true. Returns the men
+   knocked. */
+function hcFitness(squad, xi, more = true) {
   const kids = typeof kidsLevel === 'function' && kidsLevel(), top = kids ? 1 : 2, knocked = [];
   for (const m of squad) {
     m.knock = false;
     if (xi.includes(m)) m.fit = Math.min(top, m.fit + 1); else m.fit = Math.max(0, m.fit - 1);
   }
-  if (!kids) for (const m of xi) if (rnd() < HC.knock) { m.knock = true; m.fit = 2; knocked.push(m); }
+  if (!kids && more) for (const m of xi) if (rnd() < HC.knock) { m.knock = true; m.fit = 2; knocked.push(m); }
   return knocked;
 }
 const hcRest = men => { for (const m of men) { m.fit = 0; m.knock = false; } };   // between windows: every man fresh, every knock served
@@ -17759,7 +17792,8 @@ function hcStarsOf(xi) {
      'tests' (each Test: the team sheet, then Play or Sim), 'done' (the window's last screen: the table or the cup's end), then hcAdvance
      to the next window's Squad Day, or 'close' (the close season: everyone a year older, retirements and the academy, one screen), then
      hcNewYear to Start Year N.
-   - A Test: the seven, a captain and a goal kicker from the 12 (hc.sheet, or Pick For Me's when none is set). Play starts the match with
+   - A Test: the seven, a captain and a goal kicker from the 12 (hc.sheet, or Pick For Me's when none is set, with the captain and the
+     kicker you last picked yourself kept while they are in its seven: hc.pref, until Pick For Me is pressed). Play starts the match with
      the side's five abilities set at kick-off to the seven's blend (hcBlend, coach-squad.js), the whole match as Whole Team plays now; Sim
      plays it by simMatch on the same blend. The engine reads the blend as any side's abilities, so nothing else changes in it. In a played
      Test (M.hc) only: the kicker you pick takes your goal kicks at his own Kicking (careerKicker, careerGoalNat), the star traits go to the
@@ -17769,7 +17803,10 @@ function hcStarsOf(xi) {
      rounds to whole pips), and the save keeps the men.
    - After a Test: caps, starts, form, fitness and knocks (coach-squad.js), and at most two news lines (a first cap, a knock, a 25th or 50th
      cap, a man in form). On Kids there are no knocks and nobody is Spent; a simmed Test never moves the Kids rating (kidsAdapt is a played
-     match's only). The news never names a dropped player.
+     match's only). The news never names a dropped player. Kids is Pick For Me from the moment it is on (hcKids: a knock or a Spent man
+     from a grown-up's Test, and a 12 or a sheet picked by hand, are put right as the job's screens open and before a Test).
+   - A World Cup knockout simmed level is settled as the cups engine settles it (cupDecide: on tries, then the toss), and the Test counts
+     as won or lost by that (form, the record, the card's Through or Out).
    - Success: each window has a soft target from where the nation stands (hcTargetFor: by rating in its six, against the three Summer
      opponents, in the World Cup's twelve), and the press says whether it was met. No sacking in Stage 1.
    - Honours: the existing kinds, 'league' for the Championship, 'triple' and 'world', with the Locker's existing events (champ, triple,
@@ -17815,7 +17852,7 @@ function hcNew(o) {
   if (!nat) return null;
   const seed = o && Number.isInteger(o.seed) ? o.seed >>> 0 : Math.floor(rnd()*4294967296) >>> 0;
   const { men, nid } = hcPoolNew(nat, seed);
-  const hc = { cat, nat:nat.id, seed, year:1, win:'champ', stage:'squad', pool:men, nid, squad:null, sheet:null, season:null, tests:null, cup:null,
+  const hc = { cat, nat:nat.id, seed, year:1, win:'champ', stage:'squad', pool:men, nid, squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null,
     target:null, history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null };
   hcOpenWindow(hc);
   return hc;
@@ -17876,6 +17913,20 @@ function hcAhead(hc) {
   return f;
 }
 
+/* ---------- Kids ---------- */
+/* Kids is Pick For Me, no knocks and nobody Spent from the moment it is switched on, not from the next Test (the review, 2026-12-20): every
+   knock served, nobody past Tired, a sheet picked by hand dropped and, on Squad Day, the 12 Pick For Me's. True when anything changed. */
+const hcKidsOn = () => typeof kidsLevel === 'function' && !!kidsLevel();
+function hcKids(hc) {
+  hc = hc || headCoach;
+  if (!hc || !hcKidsOn() || !Array.isArray(hc.pool)) return false;
+  let moved = false;
+  for (const m of hc.pool) { if (m.knock) { m.knock = false; moved = true; } if (m.fit > 1) { m.fit = 1; moved = true; } }
+  if (hc.sheet) { hc.sheet = null; moved = true; }
+  if (hc.stage === 'squad') { const pick = hcSquadPick(hc); if (!hc.squad || pick.join() !== hc.squad.join()) { hc.squad = pick; moved = true; } }
+  return moved;
+}
+
 /* ---------- Squad Day ---------- */
 function hcSquadOk(hc, ids) {
   return Array.isArray(ids) && ids.length === HC.squad && new Set(ids).size === HC.squad && ids.every(id => !!hcMan(hc, id));
@@ -17892,7 +17943,8 @@ function hcAnnounce(ids) {                             // Announce Squad: the 12
   const hc = headCoach;
   if (practice || !hc || hc.stage !== 'squad' || !hcOpen()) return false;
   if (ids != null && !hcSquadOk(hc, ids)) return false;
-  if (ids) hc.squad = ids.slice();
+  if (ids && !hcKidsOn()) hc.squad = ids.slice();
+  hcKids(hc);
   if (!hcSquadOk(hc, hc.squad)) hc.squad = hcSquadPick(hc);
   hc.stage = hcAhead(hc) ? 'tests' : 'done';
   hc.sheet = null;
@@ -17914,7 +17966,24 @@ function hcPickForMe(hc) {                             // the seven, captain and
   const ids = xi.map(m => m && m.id);
   return { xi:ids, c:(hcPickCaptain(xi) || {}).id, k:(hcPickKicker(xi) || {}).id };
 }
-function hcSheet(hc) { hc = hc || headCoach; return hc && hc.sheet && hcSheetOk(hc, hc.sheet) ? { xi:hc.sheet.xi.slice(), c:hc.sheet.c, k:hc.sheet.k } : hc ? hcPickForMe(hc) : null; }
+/* The sheet for the next Test: the one set, else Pick For Me's with the captain and kicker you last picked yourself where they are in its
+   seven (hc.pref: a choice made once stays for every Test, the review, 2026-12-20). On Kids, Pick For Me's alone. */
+function hcSheet(hc) {
+  hc = hc || headCoach;
+  if (!hc) return null;
+  const kids = hcKidsOn();
+  if (!kids && hc.sheet && hcSheetOk(hc, hc.sheet)) return { xi:hc.sheet.xi.slice(), c:hc.sheet.c, k:hc.sheet.k };
+  const s = hcPickForMe(hc), p = hc.pref;
+  if (!kids && p) { if (s.xi.includes(p.c)) s.c = p.c; if (s.xi.includes(p.k)) s.k = p.k; }
+  return s;
+}
+/* Pick For Me on the team sheet: its seven, captain and kicker, and your own picks of captain and kicker forgotten. */
+function hcAuto() {
+  const hc = headCoach;
+  if (practice || !hc || hc.stage !== 'tests') return false;
+  hc.pref = { c:null, k:null };
+  return hcSheetSet(hcPickForMe(hc));
+}
 function hcSheetMen(hc, s) { return { xi:s.xi.map(id => hcMan(hc, id)), c:hcMan(hc, s.c), k:hcMan(hc, s.k) }; }
 function hcSheetSet(s) {
   const hc = headCoach;
@@ -17935,8 +18004,8 @@ function hcSwap(shirt, id) {
   if (!s.xi.includes(s.k)) s.k = hcPickKicker(men).id;
   return hcSheetSet(s);
 }
-function hcCaptainSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.c = id; return hcSheetSet(s); }
-function hcKickerSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.k = id; return hcSheetSet(s); }
+function hcCaptainSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.c = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), c:id }; save(); return true; }
+function hcKickerSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.k = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), k:id }; save(); return true; }
 /* The two or three men a shirt can have from the 12, best first, with their rating there: the shirt picker. */
 function hcShirtOptions(shirt, hc = headCoach) { return hc ? hcShirtMen(hcSquadMen(hc), shirt).map(m => ({ id:m.id, rating:hcRating(m, shirt) })) : []; }
 /* The squad's mood, -1 to 1: its form, the captain's counted twice. */
@@ -17953,6 +18022,7 @@ const hcSideFor = (hc, f, s) => ({ ...f.teams[f.user], ...hcBlend(hc, s), hc:tru
 function hcPlay() {                                    // Play on the team sheet
   const hc = headCoach, f = hcAhead(hc);
   if (practice || !f || hc.stage !== 'tests' || !hcOpen()) return false;
+  hcKids(hc);
   const s = hcSheet(hc);
   if (startMatch(hcSideFor(hc, f, s), f.teams[f.opp], false, f.kind === 'world' ? { cup:'world', cupKO:f.ko } : undefined) === false) return false;
   hcArm(hc, s, f);
@@ -17986,6 +18056,7 @@ function hcRecordResult() {
 function hcSim() {
   const hc = headCoach, f = hcAhead(hc);
   if (practice || !f || hc.stage !== 'tests' || !hcOpen()) return null;
+  hcKids(hc);
   const s = hcSheet(hc), teams = f.teams.slice();
   teams[f.user] = hcSideFor(hc, f, s);
   const m = simMatch({ teams }, f.home, f.away), home = f.home === f.user;
@@ -18004,7 +18075,12 @@ function hcRecord(hc, f, r, o) {
   } else if (f.kind === 'summer') {
     const t = hc.tests; t.results.push({ h:f.home, a:f.away, hs, as, ht, at }); t.round++;
   } else careerCups().cupRecord(hc.cup, { score:[hs, as], tries:[ht, at] });
-  const men = hcSheetMen(hc, o.s), xi = men.xi.filter(Boolean), res = r.us > r.them ? 1 : r.us < r.them ? -1 : 0;
+  let res = r.us > r.them ? 1 : r.us < r.them ? -1 : 0, by = null;
+  if (f.kind === 'world' && f.ko && !res) {            // a knockout simmed level: through or out as cupDecide settled it (tries, then the toss)
+    const m = (hc.cup.results[f.round] || []).find(x => (x.h === f.user || x.a === f.user) && x.w != null);
+    if (m) { res = m.w === f.user ? 1 : -1; by = m.by || null; }
+  }
+  const men = hcSheetMen(hc, o.s), xi = men.xi.filter(Boolean);
   const lines = { debut:[], knock:[], caps:[], form:[] }, upBefore = new Set(xi.filter(m => m.form === 1));
   for (const m of xi) {
     m.caps++; m.st++;
@@ -18013,11 +18089,11 @@ function hcRecord(hc, f, r, o) {
   }
   if (o.stats) hcFormPlayed(men.xi, o.stats, res); else hcFormSimmed(men.xi, res);
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
-  for (const m of hcFitness(hcSquadMen(hc), xi)) lines.knock.push(pressLine(HC_NEWS_LINES.knock, hcName(m)));
+  for (const m of hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(HC_NEWS_LINES.knock, hcName(m)));   // no knock in the window's last Test: the break serves it
   const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
   hc.sheet = null;
   if (!hcAhead(hc)) hc.stage = 'done';
-  hcLast = { kind:f.kind, label:f.label, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, opp:f.teams[f.opp].name, sim:!o.stats,
+  hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats,
     pom:hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name), news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS) };
   return hcLast;
 }
@@ -18135,6 +18211,7 @@ function hcYearEnd(hc) {
     retired.push({ s:hcName(m), age:m.age + 1, caps:m.caps, pos:m.pos }); hc.pool.splice(hc.pool.indexOf(m), 1);
   }
   for (const m of hc.pool) hcDevelop(m, row);
+  if (hc.pref) for (const k of ['c', 'k']) if (!hcMan(hc, hc.pref[k])) hc.pref[k] = null;   // your captain or kicker retired: Pick For Me's again
   const fresh = n > 0 ? hcAcademy(hc, nat, n) : [];
   hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:fresh.map(m => m.id) };
   hc.stage = 'close'; hc.season = hc.tests = hc.cup = null; hc.squad = null; hc.sheet = null; hc.target = null;
@@ -18214,8 +18291,10 @@ function cleanCoach(c) {
     const win = ['champ', 'summer', 'world'].includes(c.win) ? c.win : 'champ', K = careerCups();
     let stage = HC_STAGES.includes(c.stage) ? c.stage : 'squad';
     const hc = { cat, nat:nat.id, seed:Number.isInteger(c.seed) && c.seed >= 0 ? c.seed >>> 0 : 0, year:hcIntOf(c.year, 1, 9999) ?? 1, win, stage, pool,
-      nid:Math.max(hcIntOf(c.nid, 0, 1e6) ?? 0, ...pool.map(m => m.id)), squad:null, sheet:null, season:null, tests:null, cup:null, target:null,
+      nid:Math.max(hcIntOf(c.nid, 0, 1e6) ?? 0, ...pool.map(m => m.id)), squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null, target:null,
       history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null };
+    const P = c.pref && typeof c.pref === 'object' ? c.pref : {};
+    hc.pref = { c:ids.has(P.c) ? P.c : null, k:ids.has(P.k) ? P.k : null };   // the captain and kicker you picked, while they are in the pool
     if (stage !== 'close') {
       if (win === 'champ' && c.season != null) { const s = cleanChamp(c.season); hc.season = s && s.user === 0 && s.teams[0].id === nat.id ? s : null; }
       if (win === 'summer' && c.tests != null) hc.tests = hcTestsClean(c.tests, nat.id);
@@ -36007,6 +36086,9 @@ function careerLifePick(i) {                         // a tap on an option: its 
    - The Career tile: a Player career alone opens it as before; a Head Coach job alone opens the job; both open the chooser (s-coach-pick),
      the one played last first, and the tile's note follows the one played last (settings.last). careerOpen asks hcTile first. A player
      with a career starts a job from My Career's Head Coach button, and a coach starts a career from the hub's Player Career button.
+     A run that is locked (the Full Game's, past its free start) with none of the other kind opens the chooser too, its card locked and
+     the other kind's card New, so a locked job never hides a Player career's free first season, nor a locked career Head Coach's free
+     first Championship (the review, 2026-12-20). Its locked card opens the Unlock card.
    - The hub (s-coach): the next fixture, one button (Pick Squad on Squad Day, then Pick Team for each Test), Squad and Table under it,
      and the job on the left: the nation, the year, the target and the record. A window's end (s-coach-end) and the close season
      (s-coach-close) take the hub's place while they are due.
@@ -36039,13 +36121,21 @@ function hkPot(m) {
   return `<span class="hk-pot" role="img" aria-label="${T_('Potential {0} of 3', n)}">${'<i class="on">★</i>'.repeat(n)}${'<i>★</i>'.repeat(3 - n)}</span>`;
 }
 const hkShirtName = s => T_(SEVEN[s][0]);
+/* A women's side's name in Japanese may go over two lines only before 女子 (イングランド / 女子): the rest is kept whole (word-break:keep-all,
+   styles.css) and made smaller, never broken mid-word (イングラン / ド女子, the review, 2026-12-20). n: the name, already escaped. */
+const hkWbr = n => String(n).replace(/(.)女子$/, '$1<wbr>女子');
 
 /* ---------- the Career tile ---------- */
-/* careerOpen asks this first: with a job saved and no career, the job; with both, from the home, the chooser. True when it opened one. */
+/* careerOpen asks this first: with a job saved and no career, the job; with both, from the home, the chooser; from the home, a locked run
+   with none of the other kind, the chooser with a New card for the other. True when it opened one. */
+const hcJobLocked = () => !!headCoach && storeLive() && !storeCoachFree() && !storeHas('coach');
+const hcCareerLocked = () => !!career && storeLive() && !storeSeasonFree() && !storeHas('career');
 function hcTile() {
-  if (!headCoach || practice) return false;
-  if (!career) { hcHubOpen(); return true; }
-  if (!$('s-home').hidden) { hcPickOpen(); return true; }
+  if (practice) return false;
+  const home = !$('s-home').hidden;
+  if (!headCoach) { if (home && hcCareerLocked()) { hcPickOpen(); return true; } return false; }
+  if (!career) { if (home && hcJobLocked()) hcPickOpen(); else hcHubOpen(); return true; }
+  if (home) { hcPickOpen(); return true; }
   return false;
 }
 /* The tile's lock: open while the run it would open is (both saved: either). */
@@ -36084,17 +36174,22 @@ function hcResultWord(hc, out) {
   return out.won ? T_('Winners') : K && K.cupFinish && hc.cup ? T_(K.cupFinish(hc.cup)) : T_('Knocked Out');
 }
 
-/* ---------- the chooser: both saved ---------- */
+/* ---------- the chooser: both saved, or one locked ---------- */
+/* Each kind's card: Continue and where it stands, or with none saved, New (Start Career, Take the Job: its free start). The one played last
+   first, or the saved one where the other is New. */
 function hcPickOpen() {
-  const cr = career, hc = headCoach, coachFirst = settings.last === 'coach';
-  const ct = careerTeamNow(cr), me = hkMe(hc);
-  const card = (id, lbl, name, fix, first, shirt) => `<button class="team hw-card${first ? ' first' : ''}" id="${id}">${shirt}<span class="hw-txt"><span class="lbl" data-fit>${lbl}</span><span class="tname" data-fit>${esc(name)}</span><span class="hw-fix" data-fit>${esc(T_('Continue') + ' · ' + fix)}</span></span></button>`;
-  const a = card('hw-career', T_('Player##a player career'), cr.name || sideName(ct), homeCareerFix(cr), !coachFirst, careerShirt(ct, cr.num));
-  const b = card('hw-coach', T_('Head Coach'), sideName(me), hcFix(hc), coachFirst, `<span class="cr-shirt">${jersey(me)}</span>`);
+  const cr = career, hc = headCoach, coachFirst = hc && (settings.last === 'coach' || !cr);
+  const card = (id, lbl, name, fix, first, shirt) => `<button class="team hw-card${first ? ' first' : ''}" id="${id}">${shirt}<span class="hw-txt"><span class="lbl" data-fit>${lbl}</span><span class="tname" data-fit>${esc(name)}</span>${fix ? `<span class="hw-fix" data-fit>${esc(fix)}</span>` : ''}</span></button>`;
+  const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men', fresh = catSide(hcDefaultNation(cat) || hcNationOf('ENG', 'men'), cat);
+  const ct = cr ? careerTeamNow(cr) : null, me = hc ? hkMe(hc) : null;
+  const a = cr ? card('hw-career', T_('Player##a player career'), cr.name || sideName(ct), T_('Continue') + ' · ' + homeCareerFix(cr), !coachFirst, careerShirt(ct, cr.num))
+    : card('hw-career', T_('Player##a player career'), T_('Start Career'), '', false, `<span class="cr-shirt">${jersey(fresh)}</span>`);
+  const b = hc ? card('hw-coach', T_('Head Coach'), sideName(me), T_('Continue') + ' · ' + hcFix(hc), coachFirst, `<span class="cr-shirt">${jersey(me)}</span>`)
+    : card('hw-coach', T_('Head Coach'), T_('Take the Job'), '', false, `<span class="cr-shirt">${jersey(fresh)}</span>`);
   $('hw-cards').innerHTML = coachFirst ? b + a : a + b;
   storeMark($('hw-career'), 'career', storeSeasonFree()); storeMark($('hw-coach'), 'coach', storeCoachFree());
-  $('hw-career').addEventListener('click', () => careerOpen());   // not from the home: the career's own hub (hcTile lets it through)
-  $('hw-coach').addEventListener('click', hcHubOpen);
+  $('hw-career').addEventListener('click', () => (cr ? careerOpen() : hcNewOpen('player')));   // not from the home: the career's own hub (hcTile lets it through), or New on Player
+  $('hw-coach').addEventListener('click', () => (hc ? hcHubOpen() : hcNewOpen('coach')));
   careerShow('s-coach-pick');
 }
 $('hw-back').addEventListener('click', goHome);
@@ -36117,7 +36212,7 @@ function renderHcNew() {
   if (!coach) return;
   const d = hkDraft;
   [...$('hk-cat').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === (d.cat === 'women'))));
-  $('hk-nations').innerHTML = hcNations(d.cat).map(t => { const s = catSide(t, d.cat); return `<button class="team hk-nat" data-n="${t.id}" aria-pressed="${t.id === d.nat}">${jerseyRated(s)}<span class="tname" data-fit="wrap">${esc(sideName(t))}</span></button>`; }).join('');
+  $('hk-nations').innerHTML = hcNations(d.cat).map(t => { const s = catSide(t, d.cat); return `<button class="team hk-nat" data-n="${t.id}" aria-pressed="${t.id === d.nat}">${jerseyRated(s)}<span class="tname" data-fit="wrap">${hkWbr(esc(sideName(t)))}</span></button>`; }).join('');
   for (const b of $('hk-nations').querySelectorAll ? $('hk-nations').querySelectorAll('[data-n]') : []) b.addEventListener('click', () => { hkDraft.nat = b.dataset.n; for (const x of $('hk-nations').querySelectorAll('[data-n]')) x.setAttribute('aria-pressed', String(x === b)); });
   if (!$('s-career-new').hidden) careerFit($('cn-coach'));
 }
@@ -36142,7 +36237,8 @@ function hcHubOpen() {
   const hc = headCoach;
   if (!hc) { hcNewOpen('coach'); return; }
   if (!storeCoachFree() && !storeGate('coach', hcHubOpen)) return;   // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
-  if (hcRepair(hc)) save();                            // a window dropped on load: drawn again now
+  const fixed = hcRepair(hc), kids = hcKids(hc);       // a window dropped on load: drawn again now; Kids switched on: its rules now
+  if (fixed || kids) save();
   hkShirt = 0; hkResetArmed = false;
   if (hc.stage === 'done') { renderHcEnd(); careerShow('s-coach-end'); return; }
   if (hc.stage === 'close') { renderHcClose(); careerShow('s-coach-close'); return; }
@@ -36169,7 +36265,7 @@ function renderHc() {
   $('hk-title').textContent = squad ? T_('Squad Day') : f ? f.label : T_('Year {0}', hc.year);
   const line = hc.cup ? careerCupLine({ cup:hc.cup }) : hc.season && hc.season.round ? ordinal(careerPlace(hc.season)) : '';
   $('hk-line').textContent = line; $('hk-line').hidden = !line;
-  $('hk-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>/g, 'data-fit="wrap">') : '';   // smaller on one line first, イングランド whole, then two lines
+  $('hk-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>([^<]*)</g, (x, n) => `data-fit="wrap">${hkWbr(n)}<`) : '';   // smaller on one line first, イングランド whole, then two lines (at 女子 only, hkWbr)
   $('hk-play').textContent = squad ? T_('Pick Squad') : T_('Pick Team');
   $('hk-table').textContent = hcTableName(hc);
   $('hk-reset').textContent = T_('Start Fresh'); hkResetArmed = false;
@@ -36188,6 +36284,7 @@ $('hk-reset').addEventListener('click', () => {         // a second tap ends the
 /* mode 'pick' on Squad Day: the 12 picked, a tap in or out, Announce Squad at 12. 'view' from the hub: the pool, a tap opens a man. */
 function hcSquadOpen(mode) {
   const hc = headCoach; if (!hc) return;
+  if (hcKids(hc)) save();
   hkSquadMode = mode === 'pick' && hc.stage === 'squad' ? 'pick' : 'view';
   hkSel = hkSquadMode === 'pick' ? new Set(hc.squad || hcSquadPick(hc)) : null;
   renderHcSquad(); careerShow('s-coach-squad');
@@ -36254,6 +36351,7 @@ for (const id of ['hn-s', 'hn-k']) { $(id).addEventListener('keydown', e => { if
 /* ---------- the team sheet ---------- */
 function hcSheetOpen() {
   const hc = headCoach; if (!hc || hc.stage !== 'tests' || !hcAhead(hc)) { hcHubOpen(); return; }
+  if (hcKids(hc)) save();
   hkShirt = 0; renderHcSheet(); careerShow('s-coach-sheet');
 }
 /* The man Pick For Me would start at each shirt were everyone fresh: where he is Tired, Spent or knocked and another stands in, the shirt
@@ -36280,8 +36378,8 @@ function renderHcSheet() {
       ${kick ? `<span class="hz-k" role="img" aria-label="${T_('Goal Kicker')}" title="${T_('Goal Kicker')}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h4v4.5h4.2a1.3 1.3 0 0 1 0 2.6H2z"/></svg></span>` : ''}
     </div>`;
   };
-  const k = men.k;
-  const kicker = `<div class="hz-card hz-kick${hkShirt === 8 ? ' open' : ''}"><button class="hz-shirt" data-s="8"${kids ? ' disabled' : ''}><span class="hz-txt"><span class="lbl" data-fit>${T_('Goal Kicker')}</span><span class="nm" data-fit>${esc(k ? hcName(k) : '')}</span><span class="hz-meta"><span data-fit>${T_('Kicking')} <b>${k ? k.sk[3] : ''}</b></span></span></span></button></div>`;
+  const k = men.k, kv = k ? (hcKickers(men.xi).find(x => x.m === k) || {}).v : '';   // his Kicking as he kicks today (form, fitness, shirt), as the kick reads it
+  const kicker = `<div class="hz-card hz-kick${hkShirt === 8 ? ' open' : ''}"><button class="hz-shirt" data-s="8"${kids ? ' disabled' : ''}><span class="hz-txt"><span class="lbl" data-fit>${T_('Goal Kicker')}</span><span class="nm" data-fit>${esc(k ? hcName(k) : '')}</span><span class="hz-meta"><span data-fit>${T_('Kicking')} <b>${kv ?? ''}</b></span></span></span></button></div>`;
   $('hz-grid').innerHTML = [1, 2, 3].map(card).join('') + kicker + [4, 5, 6, 7].map(card).join('');
   for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-s]') : []) b.addEventListener('click', () => { hkShirt = hkShirt === +b.dataset.s ? 0 : +b.dataset.s; renderHcSheet(); });
   for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-c]') : []) b.addEventListener('click', () => { if (hcCaptainSet(+b.dataset.c)) renderHcSheet(); });
@@ -36296,7 +36394,7 @@ function renderHcPanel(s, men) {
   let head, opts;
   if (hkShirt === 8) {
     head = T_('Goal Kicker');
-    opts = men.xi.filter(Boolean).sort((a, b) => b.sk[3] - a.sk[3] || a.id - b.id).slice(0, 3).map(m => ({ m, on:m.id === s.k, v:m.sk[3], sub:T_('Kicking') }));
+    opts = hcKickers(men.xi).slice(0, 3).map(x => ({ m:x.m, on:x.m.id === s.k, v:x.v, sub:T_('Kicking') }));   // best first by Kicking today, as Pick For Me picks
   } else {
     const cur = men.xi[hkShirt - 1], others = hcShirtOptions(hkShirt, hc).filter(o => o.id !== (cur && cur.id)).slice(0, 2);
     head = T_('No. {0}##shirt', hkShirt) + ' · ' + hkShirtName(hkShirt);
@@ -36313,12 +36411,12 @@ function renderHcPanel(s, men) {
   });
   $('hz-done').addEventListener('click', () => { hkShirt = 0; renderHcSheet(); });
 }
-$('hz-auto').addEventListener('click', () => { const hc = headCoach; if (hc && hcSheetSet(hcPickForMe(hc))) { hkShirt = 0; renderHcSheet(); } });
+$('hz-auto').addEventListener('click', () => { if (hcAuto()) { hkShirt = 0; renderHcSheet(); } });   // Pick For Me: its captain and kicker too, yours forgotten
 $('hz-back').addEventListener('click', () => hcHubOpen());
 /* Play and Sim: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
 function hcGate(then) {
   if (hcOpen()) return true;
-  storeOpen({ mode:'unlock', feature:'coach', then, msg:STORE_MSG.coach });
+  storeOpen({ mode:'unlock', feature:'coach', then, msg:STORE_MSG.coach, backTo:'Career' });   // Back to Career: the card closes onto Head Coach's screen, in the Career tile (as careerOn)
   return false;
 }
 function hcFixNow() { const hc = headCoach, f = hcAhead(hc); return f ? { me:f.teams[f.user], opp:f.teams[f.opp] } : null; }
@@ -36346,14 +36444,15 @@ function hcAfterMatch() {
   if (headCoach) hcHubOpen(); else goHome();
 }
 function renderHcResult() {
-  const r = hcLast, fx = hkFix || {}, won = r.us > r.them, lost = r.us < r.them;
+  const r = hcLast, fx = hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ) + ' · ' + r.label;
-  $('hr-title').textContent = won ? T_('Won') : lost ? T_('Lost') : T_('Drawn');
+  $('hr-title').textContent = won ? T_('Won') : lost ? T_('Lost') : settled ? (r.res > 0 ? T_('Through##qualified') : T_('Out##eliminated')) : T_('Drawn');
   $('hr-title').classList.toggle('gold', won);
   const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;
   $('hr-score').innerHTML = `<div class="fixture hr-fix">${side(fx.me, '')}<span class="hr-sc">${r.us} – ${r.them}</span>${side(fx.opp, r.opp).replace('class="fx-team"', 'class="fx-team r"')}</div>`;
-  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS);
-  $('hr-news').innerHTML = lines.map((l, i) => `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`).join('');
+  const how = settled && headCoach && headCoach.cup && typeof cupVerdict === 'function' ? cupVerdict(headCoach.cup, r.round).text : '';   // Through to the Semi-Finals on Tries, Out on the Toss
+  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0));
+  $('hr-news').innerHTML = (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`).join('');
   careerFit($('s-coach-result'));
 }
 $('hr-go').addEventListener('click', () => { hcLast = null; hcHubOpen(); });
@@ -36375,7 +36474,7 @@ function renderHcEnd() {
   $('he-table').textContent = hcTableName(hc);
 }
 function hcOn() {                                      // Continue at a window's end: past year 1's Championship, the Full Game's
-  if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcOn, msg:STORE_MSG.coach }); return false; }
+  if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcOn, msg:STORE_MSG.coach, backTo:'Career' }); return false; }
   if (!hcAdvance()) return false;
   hcHubOpen();
   return true;
@@ -36398,7 +36497,7 @@ function renderHcClose() {
   storeMark($('hy-go'), 'coach');
 }
 function hcYearGo() {
-  if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcYearGo, msg:STORE_MSG.coach }); return false; }
+  if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcYearGo, msg:STORE_MSG.coach, backTo:'Career' }); return false; }
   if (!hcNewYear()) return false;
   hcHubOpen();
   return true;
@@ -37001,10 +37100,10 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     watch:dayStartReplay, watching:dayWatching, stop:dayStopReplay, watchFrame:dayWatchFrame,
     skip:daySkipIntro, cue:dayCue, tuning:DAY_TUNE },
   coach:{ HC, W:HC_W, KEYS:HC_KEYS, PROFILE:HC_PROFILE, ALT:HC_ALT, FIT_NAMES:HC_FIT_NAMES, WINDOWS:HC_WINDOWS, STAGES:HC_STAGES, SUMMER:HC_SUMMER, TARGET:HC_TARGET, NEWS:HC_NEWS_LINES, EVERY:HC_EVERY,
-    POOLS:HC_NAME_POOLS, FROM:HC_NAME_FROM, DENY:HC_NAME_DENY, nameOk:hcNameOk, nameKey:hcNameKey, deny:hcDeny, nameDraw:hcNameDraw, name:hcName, rng:hcRng, row:hcRow, pts:hcPts, cap:hcCap,
-    poolNew:hcPoolNew, calibrate:hcCalibrate, firstSeven:hcFirstSeven, blendOf:hcBlendOf, manAbility:hcManAbility, rating:hcRating, overall:hcOverall, pickSeven:hcPickSeven, pickSquad:hcPickSquad, starsOf:hcStarsOf, develop:hcDevelop, academy:hcAcademy, fitness:hcFitness, careerKicker, careerGoalNat,
+    POOLS:HC_NAME_POOLS, FROM:HC_NAME_FROM, DENY:HC_NAME_DENY, SPONSOR:HC_NAME_SPONSOR, nameOk:hcNameOk, nameKey:hcNameKey, deny:hcDeny, nameDraw:hcNameDraw, name:hcName, rng:hcRng, row:hcRow, pts:hcPts, cap:hcCap,
+    poolNew:hcPoolNew, calibrate:hcCalibrate, firstSeven:hcFirstSeven, blendOf:hcBlendOf, manAbility:hcManAbility, rating:hcRating, overall:hcOverall, pickSeven:hcPickSeven, pickSquad:hcPickSquad, starsOf:hcStarsOf, develop:hcDevelop, academy:hcAcademy, fitness:hcFitness, formPlayed:hcFormPlayed, kickers:hcKickers, pickKicker:hcPickKicker, calTarget:hcCalTarget, careerKicker, careerGoalNat,
     get:() => headCoach, set:v => { headCoach = v; }, clean:cleanCoach, nations:hcNations, nation:hcNation, defaultNation:hcDefaultNation, calendar:hcCalendar, create:hcNew, start:hcStart, end:hcEnd, open:hcOpen, locked:hcLocked, free:storeCoachFree,
-    ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, swap:hcSwap, captain:hcCaptainSet, kicker:hcKickerSet,
+    ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, auto:hcAuto, kids:hcKids, swap:hcSwap, captain:hcCaptainSet, kicker:hcKickerSet, recordAs:hcRecord, openWindow:hcOpenWindow,
     shirtOptions:hcShirtOptions, mood:hcMood, blend:hcBlend, sideFor:hcSideFor, play:hcPlay, arm:hcArm, sim:hcSim, record:hcRecordResult, last:() => hcLast, outcome:hcOutcome, target:hcTargetFor, targetLine:hcTargetLine, targetText:hcTargetText,
     advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
     hub:hcHubOpen, newOpen:hcNewOpen, kindSet:hcKindSet, kind:() => hkKind, draft:() => hkDraft, newGo:hcNewGo, pickOpen:hcPickOpen, tile:hcTile, tileFix:hcTileFix, tileFree:hcTileFree, fix:hcFix,

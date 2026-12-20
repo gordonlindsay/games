@@ -17,7 +17,8 @@
      'tests' (each Test: the team sheet, then Play or Sim), 'done' (the window's last screen: the table or the cup's end), then hcAdvance
      to the next window's Squad Day, or 'close' (the close season: everyone a year older, retirements and the academy, one screen), then
      hcNewYear to Start Year N.
-   - A Test: the seven, a captain and a goal kicker from the 12 (hc.sheet, or Pick For Me's when none is set). Play starts the match with
+   - A Test: the seven, a captain and a goal kicker from the 12 (hc.sheet, or Pick For Me's when none is set, with the captain and the
+     kicker you last picked yourself kept while they are in its seven: hc.pref, until Pick For Me is pressed). Play starts the match with
      the side's five abilities set at kick-off to the seven's blend (hcBlend, coach-squad.js), the whole match as Whole Team plays now; Sim
      plays it by simMatch on the same blend. The engine reads the blend as any side's abilities, so nothing else changes in it. In a played
      Test (M.hc) only: the kicker you pick takes your goal kicks at his own Kicking (careerKicker, careerGoalNat), the star traits go to the
@@ -27,7 +28,10 @@
      rounds to whole pips), and the save keeps the men.
    - After a Test: caps, starts, form, fitness and knocks (coach-squad.js), and at most two news lines (a first cap, a knock, a 25th or 50th
      cap, a man in form). On Kids there are no knocks and nobody is Spent; a simmed Test never moves the Kids rating (kidsAdapt is a played
-     match's only). The news never names a dropped player.
+     match's only). The news never names a dropped player. Kids is Pick For Me from the moment it is on (hcKids: a knock or a Spent man
+     from a grown-up's Test, and a 12 or a sheet picked by hand, are put right as the job's screens open and before a Test).
+   - A World Cup knockout simmed level is settled as the cups engine settles it (cupDecide: on tries, then the toss), and the Test counts
+     as won or lost by that (form, the record, the card's Through or Out).
    - Success: each window has a soft target from where the nation stands (hcTargetFor: by rating in its six, against the three Summer
      opponents, in the World Cup's twelve), and the press says whether it was met. No sacking in Stage 1.
    - Honours: the existing kinds, 'league' for the Championship, 'triple' and 'world', with the Locker's existing events (champ, triple,
@@ -73,7 +77,7 @@ function hcNew(o) {
   if (!nat) return null;
   const seed = o && Number.isInteger(o.seed) ? o.seed >>> 0 : Math.floor(rnd()*4294967296) >>> 0;
   const { men, nid } = hcPoolNew(nat, seed);
-  const hc = { cat, nat:nat.id, seed, year:1, win:'champ', stage:'squad', pool:men, nid, squad:null, sheet:null, season:null, tests:null, cup:null,
+  const hc = { cat, nat:nat.id, seed, year:1, win:'champ', stage:'squad', pool:men, nid, squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null,
     target:null, history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null };
   hcOpenWindow(hc);
   return hc;
@@ -134,6 +138,20 @@ function hcAhead(hc) {
   return f;
 }
 
+/* ---------- Kids ---------- */
+/* Kids is Pick For Me, no knocks and nobody Spent from the moment it is switched on, not from the next Test (the review, 2026-12-20): every
+   knock served, nobody past Tired, a sheet picked by hand dropped and, on Squad Day, the 12 Pick For Me's. True when anything changed. */
+const hcKidsOn = () => typeof kidsLevel === 'function' && !!kidsLevel();
+function hcKids(hc) {
+  hc = hc || headCoach;
+  if (!hc || !hcKidsOn() || !Array.isArray(hc.pool)) return false;
+  let moved = false;
+  for (const m of hc.pool) { if (m.knock) { m.knock = false; moved = true; } if (m.fit > 1) { m.fit = 1; moved = true; } }
+  if (hc.sheet) { hc.sheet = null; moved = true; }
+  if (hc.stage === 'squad') { const pick = hcSquadPick(hc); if (!hc.squad || pick.join() !== hc.squad.join()) { hc.squad = pick; moved = true; } }
+  return moved;
+}
+
 /* ---------- Squad Day ---------- */
 function hcSquadOk(hc, ids) {
   return Array.isArray(ids) && ids.length === HC.squad && new Set(ids).size === HC.squad && ids.every(id => !!hcMan(hc, id));
@@ -150,7 +168,8 @@ function hcAnnounce(ids) {                             // Announce Squad: the 12
   const hc = headCoach;
   if (practice || !hc || hc.stage !== 'squad' || !hcOpen()) return false;
   if (ids != null && !hcSquadOk(hc, ids)) return false;
-  if (ids) hc.squad = ids.slice();
+  if (ids && !hcKidsOn()) hc.squad = ids.slice();
+  hcKids(hc);
   if (!hcSquadOk(hc, hc.squad)) hc.squad = hcSquadPick(hc);
   hc.stage = hcAhead(hc) ? 'tests' : 'done';
   hc.sheet = null;
@@ -172,7 +191,24 @@ function hcPickForMe(hc) {                             // the seven, captain and
   const ids = xi.map(m => m && m.id);
   return { xi:ids, c:(hcPickCaptain(xi) || {}).id, k:(hcPickKicker(xi) || {}).id };
 }
-function hcSheet(hc) { hc = hc || headCoach; return hc && hc.sheet && hcSheetOk(hc, hc.sheet) ? { xi:hc.sheet.xi.slice(), c:hc.sheet.c, k:hc.sheet.k } : hc ? hcPickForMe(hc) : null; }
+/* The sheet for the next Test: the one set, else Pick For Me's with the captain and kicker you last picked yourself where they are in its
+   seven (hc.pref: a choice made once stays for every Test, the review, 2026-12-20). On Kids, Pick For Me's alone. */
+function hcSheet(hc) {
+  hc = hc || headCoach;
+  if (!hc) return null;
+  const kids = hcKidsOn();
+  if (!kids && hc.sheet && hcSheetOk(hc, hc.sheet)) return { xi:hc.sheet.xi.slice(), c:hc.sheet.c, k:hc.sheet.k };
+  const s = hcPickForMe(hc), p = hc.pref;
+  if (!kids && p) { if (s.xi.includes(p.c)) s.c = p.c; if (s.xi.includes(p.k)) s.k = p.k; }
+  return s;
+}
+/* Pick For Me on the team sheet: its seven, captain and kicker, and your own picks of captain and kicker forgotten. */
+function hcAuto() {
+  const hc = headCoach;
+  if (practice || !hc || hc.stage !== 'tests') return false;
+  hc.pref = { c:null, k:null };
+  return hcSheetSet(hcPickForMe(hc));
+}
 function hcSheetMen(hc, s) { return { xi:s.xi.map(id => hcMan(hc, id)), c:hcMan(hc, s.c), k:hcMan(hc, s.k) }; }
 function hcSheetSet(s) {
   const hc = headCoach;
@@ -193,8 +229,8 @@ function hcSwap(shirt, id) {
   if (!s.xi.includes(s.k)) s.k = hcPickKicker(men).id;
   return hcSheetSet(s);
 }
-function hcCaptainSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.c = id; return hcSheetSet(s); }
-function hcKickerSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.k = id; return hcSheetSet(s); }
+function hcCaptainSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.c = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), c:id }; save(); return true; }
+function hcKickerSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.k = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), k:id }; save(); return true; }
 /* The two or three men a shirt can have from the 12, best first, with their rating there: the shirt picker. */
 function hcShirtOptions(shirt, hc = headCoach) { return hc ? hcShirtMen(hcSquadMen(hc), shirt).map(m => ({ id:m.id, rating:hcRating(m, shirt) })) : []; }
 /* The squad's mood, -1 to 1: its form, the captain's counted twice. */
@@ -211,6 +247,7 @@ const hcSideFor = (hc, f, s) => ({ ...f.teams[f.user], ...hcBlend(hc, s), hc:tru
 function hcPlay() {                                    // Play on the team sheet
   const hc = headCoach, f = hcAhead(hc);
   if (practice || !f || hc.stage !== 'tests' || !hcOpen()) return false;
+  hcKids(hc);
   const s = hcSheet(hc);
   if (startMatch(hcSideFor(hc, f, s), f.teams[f.opp], false, f.kind === 'world' ? { cup:'world', cupKO:f.ko } : undefined) === false) return false;
   hcArm(hc, s, f);
@@ -244,6 +281,7 @@ function hcRecordResult() {
 function hcSim() {
   const hc = headCoach, f = hcAhead(hc);
   if (practice || !f || hc.stage !== 'tests' || !hcOpen()) return null;
+  hcKids(hc);
   const s = hcSheet(hc), teams = f.teams.slice();
   teams[f.user] = hcSideFor(hc, f, s);
   const m = simMatch({ teams }, f.home, f.away), home = f.home === f.user;
@@ -262,7 +300,12 @@ function hcRecord(hc, f, r, o) {
   } else if (f.kind === 'summer') {
     const t = hc.tests; t.results.push({ h:f.home, a:f.away, hs, as, ht, at }); t.round++;
   } else careerCups().cupRecord(hc.cup, { score:[hs, as], tries:[ht, at] });
-  const men = hcSheetMen(hc, o.s), xi = men.xi.filter(Boolean), res = r.us > r.them ? 1 : r.us < r.them ? -1 : 0;
+  let res = r.us > r.them ? 1 : r.us < r.them ? -1 : 0, by = null;
+  if (f.kind === 'world' && f.ko && !res) {            // a knockout simmed level: through or out as cupDecide settled it (tries, then the toss)
+    const m = (hc.cup.results[f.round] || []).find(x => (x.h === f.user || x.a === f.user) && x.w != null);
+    if (m) { res = m.w === f.user ? 1 : -1; by = m.by || null; }
+  }
+  const men = hcSheetMen(hc, o.s), xi = men.xi.filter(Boolean);
   const lines = { debut:[], knock:[], caps:[], form:[] }, upBefore = new Set(xi.filter(m => m.form === 1));
   for (const m of xi) {
     m.caps++; m.st++;
@@ -271,11 +314,11 @@ function hcRecord(hc, f, r, o) {
   }
   if (o.stats) hcFormPlayed(men.xi, o.stats, res); else hcFormSimmed(men.xi, res);
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
-  for (const m of hcFitness(hcSquadMen(hc), xi)) lines.knock.push(pressLine(HC_NEWS_LINES.knock, hcName(m)));
+  for (const m of hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(HC_NEWS_LINES.knock, hcName(m)));   // no knock in the window's last Test: the break serves it
   const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
   hc.sheet = null;
   if (!hcAhead(hc)) hc.stage = 'done';
-  hcLast = { kind:f.kind, label:f.label, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, opp:f.teams[f.opp].name, sim:!o.stats,
+  hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats,
     pom:hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name), news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS) };
   return hcLast;
 }
@@ -393,6 +436,7 @@ function hcYearEnd(hc) {
     retired.push({ s:hcName(m), age:m.age + 1, caps:m.caps, pos:m.pos }); hc.pool.splice(hc.pool.indexOf(m), 1);
   }
   for (const m of hc.pool) hcDevelop(m, row);
+  if (hc.pref) for (const k of ['c', 'k']) if (!hcMan(hc, hc.pref[k])) hc.pref[k] = null;   // your captain or kicker retired: Pick For Me's again
   const fresh = n > 0 ? hcAcademy(hc, nat, n) : [];
   hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:fresh.map(m => m.id) };
   hc.stage = 'close'; hc.season = hc.tests = hc.cup = null; hc.squad = null; hc.sheet = null; hc.target = null;
@@ -472,8 +516,10 @@ function cleanCoach(c) {
     const win = ['champ', 'summer', 'world'].includes(c.win) ? c.win : 'champ', K = careerCups();
     let stage = HC_STAGES.includes(c.stage) ? c.stage : 'squad';
     const hc = { cat, nat:nat.id, seed:Number.isInteger(c.seed) && c.seed >= 0 ? c.seed >>> 0 : 0, year:hcIntOf(c.year, 1, 9999) ?? 1, win, stage, pool,
-      nid:Math.max(hcIntOf(c.nid, 0, 1e6) ?? 0, ...pool.map(m => m.id)), squad:null, sheet:null, season:null, tests:null, cup:null, target:null,
+      nid:Math.max(hcIntOf(c.nid, 0, 1e6) ?? 0, ...pool.map(m => m.id)), squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null, target:null,
       history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null };
+    const P = c.pref && typeof c.pref === 'object' ? c.pref : {};
+    hc.pref = { c:ids.has(P.c) ? P.c : null, k:ids.has(P.k) ? P.k : null };   // the captain and kicker you picked, while they are in the pool
     if (stage !== 'close') {
       if (win === 'champ' && c.season != null) { const s = cleanChamp(c.season); hc.season = s && s.user === 0 && s.teams[0].id === nat.id ? s : null; }
       if (win === 'summer' && c.tests != null) hc.tests = hcTestsClean(c.tests, nat.id);

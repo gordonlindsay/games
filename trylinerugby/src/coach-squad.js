@@ -15,7 +15,9 @@
      squad's mood (its form, the captain's counted twice) a little more (HC.mood).
    - Calibration (hcCalibrate): the first seven a job starts with, Fresh and level, blend back to the nation's own row within HC.cal (0.2)
      on every ability, so every nation stays above every club (src/data.js) and the Easy edge is as it was. A full-strength side in form,
-     with its captain and a happy squad, is at most 0.16 above it.
+     with its captain and a happy squad, is at most 0.16 above it. An ability at the engine's ceiling (5) is the one exception: fresh and
+     level it blends to HC.top (0.15) under it, and in form with its captain it is back at 5. Blending to a full 5 fresh needed every man
+     at 99, a prop kicking at 99 and the hooker taking England's goal kicks (the review, 2026-12-20); this way each shirt keeps its lean.
    - Development (hcDevelop, each close season): a man under 24 grows by HC.dev.pts skill points a skill a year, half that from 24 to 29, at 1x
      uncapped, 2x capped, 3x with three or more starts this year, never past his potential and never more than HC.over (a pip) above the
      nation's row in a skill (the plan's growth runaway: rival nations never change). From 30 he declines, faster from 32; he retires
@@ -26,7 +28,9 @@
 const HC = {
   pool:21, perShirt:3, squad:12, xi:7, max:24,        // the pool, three a shirt; the squad for a window; the seven; the most the pool may hold after an academy intake
   cal:0.2,                                            // the calibration rule: a fresh first seven blends back to the nation's row within this, on every ability (the gate checks it)
+  top:0.15,                                           // where the row is the engine's 5, a fresh first seven blends to this under it (in form, with a captain, back at 5): every man at 99 otherwise
   form:[-0.08, 0, 0.08],                              // a man's ability by form: down, level, up
+  played:{ res:3, step:4 },                           // form from a played Test: his count against the seven's mean, the result's weight, and how far from it moves him
   fit:[0, -0.15, -0.35],                              // by fitness: Fresh, Tired, Spent
   out:{ alt:0.1, unit:0.25, far:0.5 },                // out of position: at his second shirt, elsewhere in his unit, in the other unit (Stamina never)
   captain:0.04, mood:0.04,                            // the captain's lift on every ability; the mood's at its best (or worst)
@@ -54,6 +58,7 @@ const HC_PROFILE = [null,
   [-0.6, 0.4, -0.2, -0.8, 0.1], [-0.4, 0.3, 0.1, -0.7, 0.1], [-0.7, 0.5, -0.3, -0.9, 0.1],   // the front row
   [0.2, -0.6, 0.4, 0, 0.2], [0, -0.6, 0.3, 0.5, 0], [0.1, 0.1, 0.1, -0.2, 0], [0.4, -0.4, -0.1, -0.3, 0]];   // scrum-half, fly-half, centre, wing
 const HC_ALT = [null, [3], [1, 3], [1], [5], [6, 4], [7, 5], [6]];   // a man's possible second shirt
+const HC_LEAD = HC_KEYS.map((k, i) => [1, 2, 3, 4, 5, 6, 7].reduce((a, sh) => (HC_PROFILE[sh][i] > HC_PROFILE[a][i] ? sh : a), 1));   // each ability's own shirt: the most of it in HC_PROFILE (pace the wing, power the tighthead, handling and stamina the scrum-half, kicking the fly-half)
 const HC_FIT_NAMES = [K_('Fresh'), K_('Tired'), K_('Spent')];
 const hcFwd = s => s >= 1 && s <= 3;
 const hcPts = a => 1 + (clamp(a, 1, 5) - 1)*98/4;    // a team ability (1 to 5) as a career rating (1 to 99): careerAbil the other way
@@ -69,7 +74,7 @@ const hcInt = (R, lo, hi) => lo + Math.floor(R()*(hi - lo + 1));
 const hcNameKey = s => String(s == null ? '' : s).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z' -]/g, '').replace(/\s+/g, ' ').trim();
 let hcDenySet = null;
 function hcDeny() {                                   // every nation's list as one set: a name is never a real international's, of any side
-  if (!hcDenySet) hcDenySet = new Set(Object.values(HC_NAME_DENY).flatMap(v => v.split(/\s+/)).filter(Boolean).map(w => hcNameKey(w.replace(/_/g, ' '))));
+  if (!hcDenySet) hcDenySet = new Set(Object.values(HC_NAME_DENY).concat(typeof HC_NAME_SPONSOR === 'string' ? HC_NAME_SPONSOR : '').flatMap(v => v.split(/\s+/)).filter(Boolean).map(w => hcNameKey(w.replace(/_/g, ' '))));   // the sponsors' names too (src/coach-names.js)
   return hcDenySet;
 }
 /* A surname a squad may have: nameOk's, and neither it nor any run of its words a real international's. A listed name of two words or
@@ -128,14 +133,16 @@ function hcBlendOf(xi, captain, mood) {
   }
   return out;
 }
-/* The calibration: the seven moved, ability by ability, until fresh and level they blend to the row (each skill kept 1 to 99). */
+/* The calibration: the seven moved, ability by ability, until fresh and level they blend to the row (each skill kept 1 to 99), or at the
+   engine's 5 to HC.top under it. */
+const hcCalTarget = v => Math.min(v, 5 - HC.top);
 function hcCalibrate(seven, row) {
   const flat = seven.map(m => ({ ...m, form:0, fit:0 }));
   for (let n = 0; n < 40; n++) {
     const b = hcBlendOf(flat, null, 0);
     let worst = 0;
     HC_KEYS.forEach((k, i) => {
-      const d = row[i] - b[k]; worst = Math.max(worst, Math.abs(d));
+      const d = hcCalTarget(row[i]) - b[k]; worst = Math.max(worst, Math.abs(d));
       if (Math.abs(d) > 0.005) for (const m of flat) m.sk[i] = clamp(m.sk[i] + d*98/4, 1, 99);
     });
     if (worst <= 0.005) break;
@@ -162,6 +169,10 @@ function hcPoolNew(nat, seed) {
     const age = hcInt(R, 25, 30);
     first.push(hcManMake(R, { id:++id, s:hcNameDraw(R, nat.id, used), age, pos:s, sk, pot:hcInt(R, 0, 10), caps:Math.max(8, (age - 21)*6 + hcInt(R, -6, 10)) }));
   }
+  HC_KEYS.forEach((k, i) => {                          // each ability's own shirt (HC_LEAD) keeps the seven's best of it: a man's jitter never puts the
+    const L = first[HC_LEAD[i] - 1], top = first.reduce((a, m) => (m.sk[i] > a.sk[i] ? m : a), L);   // centre above the wing for pace, nor at the engine's ceiling the
+    if (top !== L) [top.sk[i], L.sk[i]] = [L.sk[i], top.sk[i]];   // scrum-half above the fly-half for kicking; the calibration moves all seven alike, so it stays so
+  });
   hcCalibrate(first, row);
   for (let s = 1; s <= HC.xi; s++) {
     const top = first[s - 1];
@@ -215,9 +226,17 @@ function hcPickSquad(men) {
   while (out.length < HC.squad && left().length) out.push(left().sort((a, b) => hcOverall(b) - hcOverall(a))[0]);
   return out;
 }
-/* The captain (the most caps, then the oldest) and the kicker (the best kicker) of a seven. */
+/* The captain (the most caps, then the oldest) and the kicker (the best kicker) of a seven, by shirt. The kicker by his Kicking as he
+   kicks today (hcManAbility: his form, his fitness and the shirt he wears, which is what the goal kick reads, hcArm), level ones by the
+   shirt that kicks most (the fly-half first), never by the skill on his page alone: a Spent fly-half is not the side's best kicker. */
 const hcPickCaptain = xi => xi.filter(Boolean).slice().sort((a, b) => b.caps - a.caps || b.age - a.age || a.id - b.id)[0] || null;
-const hcPickKicker = xi => xi.filter(Boolean).slice().sort((a, b) => b.sk[3] - a.sk[3] || a.id - b.id)[0] || null;
+const hcKicking = (m, shirt) => hcManAbility(m, shirt, 'kicking');
+/* The seven's kickers, best first: [{ m, shirt, v }], v his Kicking today on the 1 to 99 of his page. */
+function hcKickers(xi) {
+  return xi.map((m, i) => (m ? { m, shirt:i + 1, a:hcKicking(m, i + 1) } : null)).filter(Boolean)
+    .sort((x, y) => y.a - x.a || HC_W.kicking[y.shirt - 1] - HC_W.kicking[x.shirt - 1] || x.m.id - y.m.id).map(x => ({ m:x.m, shirt:x.shirt, v:Math.round(hcPts(x.a)) }));
+}
+const hcPickKicker = xi => (hcKickers(xi)[0] || {}).m || null;
 /* The two or three men a shirt can have from these, best first (the team sheet's shirt picker). */
 const hcShirtMen = (men, shirt, n = 3) => men.filter(hcFree).sort((a, b) => hcRating(b, shirt) - hcRating(a, shirt)).slice(0, n);
 
@@ -228,21 +247,28 @@ function hcFormStep(m, score) {
   if (score >= 5) m.form = Math.min(1, m.form + 1);
   else if (score <= 1) m.form = Math.max(-1, m.form - 1);
 }
+/* A played Test's count is read against the seven's own mean: every man makes tackles (AI team-mates' are counted too, careerDeed), so a
+   count alone put nearly every starter in form after one Test and nobody out of it, even in a defeat (the review, 2026-12-20). His count
+   over the mean, plus HC.played.res for a win (less for a defeat), moves him up at HC.played.step or more and down at as far under. */
 function hcFormPlayed(xi, stats, result) {            // result: 1 won, 0 drawn, -1 lost
-  xi.forEach((m, i) => { const row = stats && stats['0-' + (i + 1)], pts = row ? 5*row.tries + 2*row.goals + row.tackles : 0; hcFormStep(m, pts + 2*result); });
+  const pts = xi.map((m, i) => { const row = stats && stats['0-' + (i + 1)]; return row ? 5*row.tries + 2*row.goals + row.tackles : 0; });
+  const n = xi.filter(Boolean).length, mean = n ? pts.reduce((a, v, i) => a + (xi[i] ? v : 0), 0)/n : 0;
+  xi.forEach((m, i) => { if (!m) return; const s = pts[i] - mean + HC.played.res*result; hcFormStep(m, s >= HC.played.step ? 5 : s <= -HC.played.step ? 1 : 3); });
 }
 function hcFormSimmed(xi, result) {
   xi.forEach((m, i) => { const r = rnd(), lean = (hcRating(m, i + 1) - 75)/100 + 0.15*result; hcFormStep(m, r < 0.3 + lean ? 6 : r > 0.7 + lean ? 0 : 3); });
 }
 /* Fitness: each start costs a step, a man in the squad left out gets one back. Knocks: the ones from the last Test are served; each
-   starter then has HC.knock of a new one (none on Kids, and nobody Spent there). Returns the men knocked. */
-function hcFitness(squad, xi) {
+   starter then has HC.knock of a new one (none on Kids, and nobody Spent there), and none in a window's last Test (more false): the break
+   before the next window serves every knock (hcRest), so the news line that he misses the next Test would not be true. Returns the men
+   knocked. */
+function hcFitness(squad, xi, more = true) {
   const kids = typeof kidsLevel === 'function' && kidsLevel(), top = kids ? 1 : 2, knocked = [];
   for (const m of squad) {
     m.knock = false;
     if (xi.includes(m)) m.fit = Math.min(top, m.fit + 1); else m.fit = Math.max(0, m.fit - 1);
   }
-  if (!kids) for (const m of xi) if (rnd() < HC.knock) { m.knock = true; m.fit = 2; knocked.push(m); }
+  if (!kids && more) for (const m of xi) if (rnd() < HC.knock) { m.knock = true; m.fit = 2; knocked.push(m); }
   return knocked;
 }
 const hcRest = men => { for (const m of men) { m.fit = 0; m.knock = false; } };   // between windows: every man fresh, every knock served

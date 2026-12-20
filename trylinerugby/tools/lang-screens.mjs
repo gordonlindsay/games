@@ -592,9 +592,16 @@ function pageScenes(T, H) {
       HC.squadOpen('view'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-man');
       while (HC.get().stage === 'tests') HC.sim(); HC.hub(); await cap('end', 's-coach-end');
       HC.advance(); HC.announce(); while (HC.get().stage === 'tests') HC.sim(); HC.advance(); HC.hub(); await cap('close', 's-coach-close');
-      HC.newYear(); HC.get().year = 3; HC.newYear(); HC.advance(); HC.announce(); while (HC.get().stage === 'tests') HC.sim(); HC.advance(); HC.announce(); HC.hub();
-      await cap('world-hub', 's-coach'); click('hk-table'); await cap('world-pools', 's-coach-table');
+      // on to year 4's World Cup through the game's own calls (newYear only at a close season: setting the year by hand left the job on year 3's
+      // Summer Tests, the review, 2026-12-20), then its hub, pools, team sheet, a result and its end; then England Women's World Cup hub
+      for (let g = 0; g < 400 && !(HC.get().year === 4 && HC.get().win === 'world'); g++) { const j = HC.get(); if (j.stage === 'close') HC.newYear(); else if (j.stage === 'squad') HC.announce(); else if (j.stage === 'tests') HC.sim(); else HC.advance(); }
+      if (HC.get().win !== 'world') throw Error('no World Cup in year 4');
+      HC.announce(); HC.hub(); await cap('world-hub', 's-coach'); click('hk-table'); await cap('world-pools', 's-coach-table');
+      HC.sheetOpen(); await cap('world-sheet', 's-coach-sheet'); click('hz-sim'); await cap('world-result', 's-coach-result');
+      while (HC.get().stage === 'tests') HC.sim(); HC.hub(); await cap('world-end', 's-coach-end');
+      HC.end(); const w = HC.create({ nat:'ENG', cat:'women', seed:3 }); w.win = 'world'; HC.openWindow(w); HC.set(w); HC.announce(); HC.hub(); await cap('world-women-hub', 's-coach');
       mk(); st().last = 'coach'; home(); click('b-career'); await cap('chooser', 's-coach-pick');
+      C.set(null); const L = HC.create({ nat:'NZL', cat:'women', seed:3 }); L.year = 2; HC.set(L); T.store.setTier('free'); home(); click('b-career'); await cap('chooser-locked', 's-coach-pick'); T.store.setTier(null);   // a locked job, no career: Player's card New
     },
     'career-hub': async () => {
       let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career');

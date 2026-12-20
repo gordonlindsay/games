@@ -11,18 +11,21 @@
      with a real player of the side he plays for, or of any other. A pool name on this list is never drawn (hcNameOk), and the gate's check
      (tools/coach-names.mjs) fails while one is listed in a pool at all. Every pool name also passes nameOk. Japanese and Pacific names
      collide most easily: a native speaker checks these lists before launch (the plan's Risks).
-   - No list here names a club, a competition, a sponsor or a union: surnames only (the iPhone rules, 2026-12-16).
-   Append to a pool freely; never reorder one (a seed's draw would change for a new job, never for a saved one).
+   - No list here names a club, a competition, a sponsor or a union: surnames only (the iPhone rules, 2026-12-16). A surname that is also
+     the company behind a professional club (Kubota, Shimizu: Japan's League One) is on HC_NAME_SPONSOR, never drawn, as the deny-list.
+   Append to a pool freely; never reorder one (a seed's draw would change for a new job, never for a saved one). A name found on a list
+   is replaced where it stands, so no other draw moves (the review, 2026-12-20: Morse, Wessels, Nkosi, Halafihi, Fa'amausili, Holloway,
+   Hohaia, Pomare and Waaka, then Dunbar, Fujita, Noguchi, Dreyer and Vaa'i; Kubota and Shimizu as sponsors).
    ========================================================= */
 const HC_NAME_POOLS = {
   eng:['Ashdown', 'Pemberton', 'Whitlock', 'Hargreaves', 'Ellery', 'Fairbank', 'Thornley', 'Ridgeway', 'Calloway', 'Haddon', 'Brackley', 'Oakes',
-    'Penhale', 'Rushby', 'Stannard', 'Tolley', 'Billingham', 'Dunmore', 'Fenwick', 'Gresley', 'Holloway', 'Iveson', 'Jessop', 'Kemble', 'Mayhew',
+    'Penhale', 'Rushby', 'Stannard', 'Tolley', 'Billingham', 'Dunmore', 'Fenwick', 'Gresley', 'Hollinshead', 'Iveson', 'Jessop', 'Kemble', 'Mayhew',
     'Netherwood', 'Ormerod', 'Pilbeam', 'Rendell', 'Sherwin', 'Tatham', 'Upton', 'Wakelin', 'Yardley', 'Aldridge', 'Bramall', 'Coldwell', 'Danby',
     'Eastwood', 'Fothergill', 'Garside', 'Hebden', 'Kirkby', 'Lambden', 'Midgley', 'Norbury', 'Pickersgill', 'Rowbotham', 'Tranter', 'Walmsley'],
   wal:['Bebb', 'Cadwallader', 'Dafis', 'Eynon', 'Ffoulkes', 'Gwilym', 'Gwynne', 'Haddock', 'Hopkin', 'Howells', 'Iorwerth', 'Jenkyn', 'Leyshon',
-    'Llywelyn', 'Maddox', 'Meredith', 'Morse', 'Penry', 'Prothero', 'Probert', 'Prosser', 'Pugh', 'Rhydderch', 'Rosser', 'Tudor', 'Upjohn', 'Vaughan',
+    'Llywelyn', 'Maddox', 'Meredith', 'Mabbett', 'Penry', 'Prothero', 'Probert', 'Prosser', 'Pugh', 'Rhydderch', 'Rosser', 'Tudor', 'Upjohn', 'Vaughan',
     'Gittins', 'Pritchard', 'Mostyn', 'Bowden', 'Cadogan', 'Gethin', 'Kemeys', 'Lougher', 'Nicholl', 'Parfitt', 'Rumsey', 'Treharne', 'Wigley'],
-  sco:['Abernethy', 'Buchanan', 'Cairncross', 'Craigie', 'Drummond', 'Dunbar', 'Fordyce', 'Galbraith', 'Guthrie', 'Haldane', 'Inglis', 'Kinnaird',
+  sco:['Abernethy', 'Buchanan', 'Cairncross', 'Craigie', 'Drummond', 'Dunnett', 'Fordyce', 'Galbraith', 'Guthrie', 'Haldane', 'Inglis', 'Kinnaird',
     'Lennox', 'Lockhart', 'Macaulay', 'MacInnes', 'Mackintosh', 'Moncrieff', 'Munro', 'Ogilvie', 'Rattray', 'Sinclair', 'Strachan',
     'Tennant', 'Urquhart', 'Wardlaw', 'Balfour', 'Colquhoun', 'Farquhar', 'Gillies', 'Lumsden', 'Pringle', 'Sangster', 'Baillie', 'Dalgleish',
     'Erskine', 'Kilgour', 'Rennie'],
@@ -42,26 +45,26 @@ const HC_NAME_POOLS = {
     'Lucero', 'Olmedo', 'Otero', 'Peralta', 'Quiroga', 'Rivarola', 'Salaberry', 'Sosa', 'Urquiza', 'Villafañe', 'Zabala', 'Acuña',
     'Barrionuevo', 'Centurión', 'Domínguez', 'Figueroa', 'Godoy', 'Miranda', 'Navarro', 'Paz', 'Toledo', 'Vega', 'Bustamante',
     'Saravia'],
-  jpn:['Aoki', 'Endo', 'Fujita', 'Hasegawa', 'Hayashi', 'Ikeda', 'Imai', 'Kikuchi', 'Kondo', 'Maeda', 'Murakami', 'Nishimura', 'Noguchi',
-    'Ogawa', 'Okada', 'Sakamoto', 'Shimizu', 'Takeda', 'Ueda', 'Yamaguchi', 'Yoshida', 'Arai', 'Hirano', 'Ishikawa', 'Kubota', 'Miura',
+  jpn:['Aoki', 'Endo', 'Fujimura', 'Hasegawa', 'Hayashi', 'Ikeda', 'Imai', 'Kikuchi', 'Kondo', 'Maeda', 'Murakami', 'Nishimura', 'Nozaki',
+    'Ogawa', 'Okada', 'Sakamoto', 'Shiraishi', 'Takeda', 'Ueda', 'Yamaguchi', 'Yoshida', 'Arai', 'Hirano', 'Ishikawa', 'Kurokawa', 'Miura',
     'Nakano', 'Otsuka', 'Sugawara', 'Tanabe', 'Uchida', 'Wada', 'Yokoyama', 'Hamada', 'Kawaguchi', 'Morita', 'Nomura', 'Sekiguchi'],
-  nzl:['Tamihana', 'Hohaia', 'Kereama', 'Paewai', 'Rewiti', 'Tahuri', 'Tawhiri', 'Waaka', 'Hapimana', 'Karaka', 'Manihera', 'Pomare', 'Rapana',
+  nzl:['Tamihana', 'Hetaraka', 'Kereama', 'Paewai', 'Rewiti', 'Tahuri', 'Tawhiri', 'Whatuira', 'Hapimana', 'Karaka', 'Manihera', 'Potaka', 'Rapana',
     'Tipene', 'Turei', 'Horomona', 'Ruatapu', 'Pohatu', 'Takerei', 'Te Huia', 'Ashby', 'Batchelor', 'Dowling', 'Gillanders', 'Mitchinson',
     'Perrott', 'Te Kani', 'Wihongi', 'Harawira', 'Kawhia', 'Maihi', 'Ngarimu', 'Paraone', 'Ratapu', 'Tautahi', 'Whaanga', 'Arbuckle',
     'Duthie', 'Kingsbury'],
-  saf:['Brink', 'Delport', 'Engelbrecht', 'Grobler', 'Heunis', 'Lategan', 'Scholtz', 'Theron', 'Uys', 'Vorster', 'Wessels', 'Zeelie', 'Blignaut',
-    'Cilliers', 'Dreyer', 'Geldenhuys', 'Hattingh', 'Kotze', 'Lubbe', 'Meintjies', 'Rademeyer', 'Visagie', 'Wolmarans', 'Mokoena',
-    'Ndlovu', 'Khumalo', 'Mthembu', 'Nkosi', 'Mahlangu', 'Ntuli', 'Mabaso', 'Gumede', 'Mngadi', 'Zungu', 'Majola', 'Shezi', 'Bezuidenhout',
+  saf:['Brink', 'Delport', 'Engelbrecht', 'Grobler', 'Heunis', 'Lategan', 'Scholtz', 'Theron', 'Uys', 'Vorster', 'Welgemoed', 'Zeelie', 'Blignaut',
+    'Cilliers', 'Danhauser', 'Geldenhuys', 'Hattingh', 'Kotze', 'Lubbe', 'Meintjies', 'Rademeyer', 'Visagie', 'Wolmarans', 'Mokoena',
+    'Ndlovu', 'Khumalo', 'Mthembu', 'Nzimande', 'Mahlangu', 'Ntuli', 'Mabaso', 'Gumede', 'Mngadi', 'Zungu', 'Majola', 'Shezi', 'Bezuidenhout',
     'Strydom'],
   fij:['Bainivalu', 'Cakau', 'Koroi', 'Lagilagi', 'Lutumailagi', 'Qalovaki', 'Raikadroka', 'Savu', 'Seruvatu', 'Tabua', 'Tamani',
     'Tikoisuva', 'Tuivaga', 'Vakaloloma', 'Vakarau', 'Vosailagi', 'Waqavesi', 'Yavala', 'Bulivou', 'Drauna', 'Kubuabola', 'Lesuma', 'Raikuna',
     'Taleniwesi', 'Uluibau', 'Vatubua', 'Waqaliti', 'Baleiverata', 'Delairewa', 'Kaloumaira', 'Nakaunicina', 'Rokotuiwai',
     'Seniloli', 'Tuilevuka'],
-  tga:['Afeaki', 'Fusimalohi', 'Hufanga', 'Mahe', 'Paea', 'Pongi', 'Taione', "Tuku'aho", 'Vea', "Fe'ao", 'Halafihi', 'Kioa', 'Lavaka', 'Maka',
+  tga:['Afeaki', 'Fusimalohi', 'Hufanga', 'Mahe', 'Paea', 'Pongi', 'Taione', "Tuku'aho", 'Vea', "Fe'ao", 'Mateaki', 'Kioa', 'Lavaka', 'Maka',
     'Moengangongo', 'Pahulu', 'Taufa', "Tu'akalau", 'Ulufonua', 'Vaka', 'Hingano', 'Kauvaka', 'Lolo', "Ma'ake", 'Niukapu', 'Otai', 'Palelei',
     'Sikalu', 'Vakameilalo', 'Fakaosi', 'Havea', 'Kaufana', 'Lisiate'],
-  sam:['Aiono', "Fa'alogo", 'Fuimaono', 'Pouono', 'Seiuli', 'Tapusoa', 'Tupuola', 'Vaifale', "Fa'amausili", 'Galuvao', 'Lemalu', 'Masoe', 'Pele',
-    'Ulugia', 'Afamasaga', 'Lealaiauloto', 'Moefaauo', "Pa'u", 'Soliai', 'Tuiasosopo', 'Vaai', 'Laulu', 'Alapati', 'Leavai',
+  sam:['Aiono', "Fa'alogo", 'Fuimaono', 'Pouono', 'Seiuli', 'Tapusoa', 'Tupuola', 'Vaifale', 'Faleolo', 'Galuvao', 'Lemalu', 'Masoe', 'Pele',
+    'Ulugia', 'Afamasaga', 'Lealaiauloto', 'Moefaauo', "Pa'u", 'Soliai', 'Tuiasosopo', 'Tuiloma', 'Laulu', 'Alapati', 'Leavai',
     'Matagi', 'Pulotu', 'Sefo', 'Taito', 'Vaega', 'Lefiti'],
 };
 /* Each nation's pools by weight: its own, then the names its rugby really has beside them. Canada and the USA (the women's twelve) draw
@@ -83,12 +86,12 @@ const HC_NAME_DENY = {
     + 'muir jones sanderson macdonald infante leah hipwood perry adeoye mckenna burnfield bourne thompson jaques millard wright aldcroft cornborough',
   WAL:'jones williams davies evans thomas lewis lydiate biggar halfpenny north adams tompkins faletau wainwright rees-zammit dyer morgan tipuric lake '
     + 'elias owens francis beard rowlands jenkins basham reffell botham plumtree carre assiratti hawkins grady costelow cuthbert winnett mee llewellyn '
-    + 'murray dee lloyd hardy edwards bevington anscombe watkin hook priestland tshiunza sheedy kelly mann lynn hamer-webb roberts webb '
+    + 'murray dee lloyd hardy edwards bevington anscombe watkin hook priestland tshiunza sheedy kelly mann lynn hamer-webb roberts webb morse '
     + 'navidi shingler hale kift callender neumann harries rose snowsill bevan lane keight powell hughes',
   SCO:'russell hogg gray kinghorn graham van_der_merwe tuipulotu jones harris ritchie darge watson fagerson schoeman sutherland turner ashman cherry '
     + 'gilchrist skinner cummings christie crosbie price white horne dempsey steyn mcdowall redpath hutchison bradbury kebble hepburn sykes rowe '
     + 'steele bayliss fife lang mcinally brown barclay laidlaw seymour maitland hastings mcconnell rollie konkel bonar nelson orr mclachlan '
-    + 'gallagher rettie thomson wassell smith wilson musgrove law sharp orr malcolm gregor costelloe mcmillan',
+    + 'gallagher rettie thomson wassell smith wilson musgrove law sharp orr malcolm gregor costelloe mcmillan dunbar',
   IRE:'sexton murray ringrose aki henshaw lowe keenan hansen o\'mahony van_der_flier doris furlong porter sheehan kelleher herring beirne ryan baird '
     + 'henderson conan gibson-park crowley prendergast byrne healy bealham mccarthy stockdale earls kearney larmour o\'brien frawley osborne nash '
     + 'mccloskey timoney treadwell connors casey hume gavin clarkson molony kenny best toner stander heaslip zebo mcgrath ruddock o\'connell '
@@ -101,26 +104,27 @@ const HC_NAME_DENY = {
   ITA:'garbisi capuozzo brex menoncello ioane lamaro cannone negri fischetti nicotera ferrari riccioni zilocchi ruzza varney allan polledri '
     + 'zuliani page-relo mori odiase lucchesi faiva spagnolo bigi vintcent gesi marin pani trulla lynagh pettinelli favretto quaglio parisse '
     + 'bergamasco barbieri ghiraldini castrogiovanni minozzi padovani bellini canna steyn sisi bortolami zanon franco sillari rigoni d\'inca turani '
-    + 'fedrighi madia ostuni_minuzzi muzzo gai vecchini stefan seye magatti',
+    + 'fedrighi madia ostuni_minuzzi muzzo gai vecchini stefan seye magatti halafihi',
   ARG:'montoya kremer matera isa sclavi gallo creevy cubelli bertranou sanchez carreras moroni chocobares cordero mallia boffelli imhoff moyano delguy '
     + 'petti lavanini rubiolo alemanno oviedo gonzalez grondona bruni ruiz gomez_kodela ledesma bazan_velez leguizamon lavanini tetaz chaparro '
     + 'medrano urdapilleta albornoz de_la_fuente orlando senatore figallo agulla tuculet herrera garcia botta pagadizabal',
   JPN:'himeno lemeki leitch matsushima nakamura tamura nagare saito inagaki horie sakate ishida fukui matsuda labuschagne fukuoka yamanaka kubo '
     + 'ishii dearns gunter takeuchi sakai iwamura watanabe yamamoto takahashi kimura ono koga hiroyama tupou tatafu moore lafaele nakajima '
-    + 'mori kato tanaka suzuki nagata sugimoto komaki ise ito sato yamazawa fukui sasaki',
+    + 'mori kato tanaka suzuki nagata sugimoto komaki ise ito sato yamazawa fukui sasaki fujita noguchi',
   NZL:'barrett savea ioane jordan mo\'unga smith retallick whitelock cane frizell papali\'i taylor taukei\'aho lomax tu\'ungafasi laulala clarke '
     + 'proctor reece telea mckenzie perenara roigard christie ratima jacobson kirifi narawa tele\'a aumua de_groot williams tuipulotu darry lord '
     + 'parata love holland read carter mccaw crotty havili lienert-brown tuivasa-sheck fainga\'anuku sititi tavatavanawai woodman fluhler demant '
-    + 'holmes tui ponsonby bremner rule ngata-aerengamate blyde natua murphy tuilagi hirini kaipo wickliffe roberts brazier',
+    + 'holmes tui ponsonby bremner rule ngata-aerengamate blyde natua murphy tuilagi hirini kaipo wickliffe roberts brazier hohaia waaka '
+    + 'fa\'amausili vaa\'i',
   RSA:'kolisi etzebeth de_klerk pollard kolbe arendse am de_allende libbok willemse le_roux kitshoff nche malherbe marx mbonambi mostert snyman '
     + 'du_toit smith wiese vermeulen kriel moodie reinach hendrikse mapimpi fassi steyn nortje de_jager louw koch moerat van_staden williams '
     + 'feinberg-mngomezulu gans esterhuizen kleyn lombard coetzee jantjies nyakane notshe mvovo fourie joubert kruger pretorius rossouw steenkamp '
     + 'venter erasmus jacobs potgieter swanepoel du_preez habana matfield burger bekker cronje odendaal van_der_merwe dweba ntsila nel mohapi '
-    + 'nyembezi sithole',
+    + 'nyembezi sithole wessels nkosi dreyer',
   AUS:'wright kerevi ikitau koroibete jorgensen valetini skelton hooper wilson salakaia-loto leota frost arnold porecki slipper alaalatoa tupou bell '
     + 'nonggorr gordon mcdermott white lonergan donaldson lolesio o\'connor beale kellaway petaia hodge paisami swinton gleeson gamble williams '
     + 'bowen cale foketi suaalii mcreight fines-leleiwasa tizzano hunter pocock genia folau foley kuridrani haylett-petty uelese caslick '
-    + 'chancellor tafuna halloran',
+    + 'chancellor tafuna halloran holloway fa\'amausili pomare',
   FIJ:'radradra botia nayacalevu tuisova habosi mata kuruvoli tagitagivalu ravai mawi tuqiri murimurivalu volavola muntz matavesi nakarawa kunatani '
     + 'lomani veitokani wainiqolo waqanibau nadolo goneva masirewa naqelevuki vakatawa yato kalounivale mocenacagi ratu tuwai turaga dolokoto '
     + 'kuruvoli derenalagi tamanivalu doge drasavuli',
@@ -133,3 +137,6 @@ const HC_NAME_DENY = {
   USA:'kelter rosa sedrick rios asahina kemmner tauai cantorna mcbride sullivan peterson brache thompson iosefo quill lamositele helt perry '
     + 'tafua nicholson',
 };
+/* Surnames that are also the companies behind professional clubs (Japan's League One sides carry their owners' names: Kubota Spears,
+   Shimizu's Blue Sharks, Toyota, Honda, Yamaha, Kurita, Mazda, Hino): never drawn, as the deny-list (hcDeny), though no international's. */
+const HC_NAME_SPONSOR = 'kubota shimizu toyota honda yamaha kurita mazda hino ricoh suntory toshiba kobelco';

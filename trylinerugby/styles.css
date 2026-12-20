@@ -915,6 +915,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .team.hk-nat{grid-template-columns:auto minmax(0,1fr);gap:6px;padding:5px 6px;min-height:48px}
 .hk-nat .jersey{width:28px;height:28px}
 .hk-nat .tname{font:700 14px/1.1 var(--body);text-transform:none;letter-spacing:0;white-space:nowrap;overflow-wrap:normal}   /* one line, smaller if it must (data-fit); ニュージーランド on two */
+:root:lang(ja) .hk-nat .tname,:root:lang(ja) .hk-hub .fx-team span{word-break:keep-all;overflow-wrap:normal}   /* a nation's name never broken mid-word (スコットラ / ンド, イングラン / ド女子, the review, 2026-12-20): kept whole and made smaller, a women's side over two lines only before 女子 (hkWbr, src/ui-coach.js) */
 .hk-nat[aria-pressed="true"],.hw-card.first{border-color:var(--flood);box-shadow:inset 0 0 0 1.5px var(--flood)}
 .head > .hk-headbtns{display:flex;flex-direction:row;gap:8px;align-items:center;margin-left:auto}
 .hk-wide{max-width:900px}

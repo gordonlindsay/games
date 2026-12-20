@@ -49,7 +49,7 @@ const reload = where => {                              // saved, dropped, read b
     const { men } = H.poolNew(nat, seed), row = H.row(nat), seven = H.firstSeven(men);
     const fresh = H.blendOf(seven, null, 0), best = H.blendOf(seven.map(m => ({ ...m, form:1 })), { ...seven[0], form:1 }, 1);
     if (men.length !== H.HC.pool || new Set(men.map(m => m.s)).size !== men.length || !men.every(m => H.nameOk(m.s))) ok(false, `${cat} ${nat.id} ${seed}: 21 men, each a different name that passes`);
-    if (H.KEYS.some((k, i) => Math.abs(fresh[k] - row[i]) > 0.05 || Math.abs(best[k] - row[i]) > H.HC.cal + 1e-9)) ok(false, `${cat} ${nat.id} ${seed}: the first seven at the nation's row (fresh), and fit, in form, with a captain and a happy squad within ${H.HC.cal}`); else calib++;
+    if (H.KEYS.some((k, i) => Math.abs(fresh[k] - H.calTarget(row[i])) > 0.05 || Math.abs(fresh[k] - row[i]) > H.HC.cal || Math.abs(best[k] - row[i]) > H.HC.cal + 1e-9)) ok(false, `${cat} ${nat.id} ${seed}: the first seven at the nation's row (fresh, or ${H.HC.top} under the engine's 5), and fit, in form, with a captain and a happy squad within ${H.HC.cal}`); else calib++;
     const a = [...T.traits.teamStars(nat).values()].flat().sort().join(), b = [...H.starsOf(seven).values()].flat().sort().join();
     if (a !== b) ok(false, `${cat} ${nat.id} ${seed}: the nation's stars (${a}) on its named men (${b})`); else stars++;
     for (const [shirt, ids] of H.starsOf(seven)) {   // his trait goes with him: his shirt's third man (a young one, half a pip under) in for him has none of it unless his own skill is there
@@ -306,6 +306,118 @@ function playTest(real, kicker) {
   ok(cycleSave && keys.size > 20 && ![...keys].some(k => MONEY.test(k.replace(/([a-z])([A-Z])/g, '$1 $2'))), 'no money in the job as saved: ' + [...keys].filter(k => k.length > 2).slice(0, 30).join(' '));
   ok(!/[\u{1F1E6}-\u{1F1FF}\u{1F3F4}]/u.test(src + screens) && !/\b(flag|crest|emblem|badge)s?\b/i.test(said.join('\n') + shown), 'no flag or crest in Head Coach\'s screens or words');
   ok(!/\u2014/.test(screens) && !/Six Nations|Rugby Championship|Pacific Nations|Autumn Nations|Lions|Sevens Series|World Series/i.test(said.join('\n') + shown), 'no em dash and no professional competition\'s name on its screens');
+}
+
+// 10. the review's fixes (2026-12-20), each where a check can catch it
+{
+  const st = D.settings(), was = [st.kids, st.diff], knock0 = H.HC.knock;
+  // a. each ability's own shirt leads it after the calibration (the fly-half the best kicker, the wing the quickest, the tighthead the
+  // strongest), Pick For Me's kicker the fly-half, and no front-row man kicking or running like a back (England's prop was at Kicking 97)
+  const lead = [], front = [];
+  for (const cat of ['men', 'women']) for (const nat of H.nations(cat)) for (const seed of [1, 2, 3, 99, 12345, 7, 8]) {
+    const xi = H.firstSeven(H.poolNew(nat, seed).men);
+    H.KEYS.forEach((k, i) => { const best = Math.max(...xi.map(m => m.sk[i])), shirt = 1 + [0, 1, 2, 3, 4, 5, 6].reduce((a, s) => (H.PROFILE[s + 1][i] > H.PROFILE[a + 1][i] ? s : a), 0); if (xi[shirt - 1].sk[i] < best) lead.push(`${cat} ${nat.id} ${seed} ${k}`); });
+    if (H.pickKicker(xi) !== xi[4]) lead.push(`${cat} ${nat.id} ${seed}: Pick For Me's kicker No. ${H.pickKicker(xi).pos}`);
+    for (const m of xi.slice(0, 3)) if (m.sk[0] > 90 || m.sk[3] > 90) front.push(`${cat} ${nat.id} ${seed} No. ${m.pos} ${m.sk}`);
+  }
+  ok(!lead.length, `every nation, seven seeds: each ability's own shirt the seven's best at it, and Pick For Me's kicker the fly-half${lead.length ? ': ' + lead.slice(0, 12).join('; ') : ''}`);
+  ok(!front.length, `no front-row man over 90 at Kicking or Pace${front.length ? ': ' + front.slice(0, 12).join('; ') : ''}`);
+
+  // b. the goal kicker by his Kicking today: a Spent fly-half below a fresh centre three points worse on his page
+  const xi = H.firstSeven(H.poolNew(H.nations('men').find(t => t.id === 'WAL'), 4).men).map(m => ({ ...m, sk:m.sk.slice() }));
+  xi[5].sk[3] = xi[4].sk[3] - 3; xi[4].fit = 2;
+  ok(H.pickKicker(xi) === xi[5] && H.kickers(xi)[0].m === xi[5] && H.kickers(xi)[0].v === Math.round(H.pts(H.manAbility(xi[5], 6, 'kicking'))), 'Pick For Me\'s kicker and the kickers\' order by Kicking as he kicks today: a Spent fly-half after a fresh centre');
+
+  // c. form in a played Test: the count against the seven's mean, so a tackle each is no reason to be in form, and played Tests move men
+  // both ways (every starter in form after one Test, before)
+  const flat = H.firstSeven(H.poolNew(H.nations('men')[0], 2).men).map(m => ({ ...m })), stats = {};
+  flat.forEach((m, i) => { stats['0-' + (i + 1)] = { team:0, n:i + 1, tries:0, goals:0, tackles:8 }; });
+  H.formPlayed(flat, stats, 1); ok(flat.every(m => m.form === 0), 'a win with eight tackles each: nobody in form for it');
+  stats['0-7'].tries = 2; stats['0-2'].tackles = 0; H.formPlayed(flat, stats, 0);
+  ok(flat[6].form === 1 && flat[1].form === -1 && flat.filter(m => m.form).length === 2, 'a draw: two tries over the rest in form, no tackles out of it, the others level');
+  st.kids = false; st.diff = 1;
+  const moves = { up:0, down:0, level:0 };
+  for (const nat of ['ENG', 'JPN', 'ITA']) {
+    H.start({ nat, cat:'men', seed:3 }); H.announce();
+    for (let t = 0; t < 3; t++) {
+      const hc = H.get(), s = H.sheet(hc), before = s.xi.map(id => H.man(hc, id).form);
+      reseed(700 + t); H.play(); const M = T.M; let steps = 0;
+      while (!M.over && steps < 600000) { if (M.phase === 'break') { $('br-go').click(); continue; } if (M.phase === 'menu' && !$('m-pen').hidden) { ($('p-goal').disabled ? $('p-tap') : $('p-goal')).click(); continue; } bot(0); T.update(T.STEP); steps++; }
+      $('br-go').click();
+      s.xi.forEach((id, i) => { const d = H.man(H.get(), id).form - before[i]; moves[d > 0 ? 'up' : d < 0 ? 'down' : 'level']++; });
+    }
+    H.end();
+  }
+  const n = moves.up + moves.down + moves.level;
+  ok(moves.up > 0 && moves.down > 0 && moves.up < 0.5*n, `played Tests move form both ways: ${moves.up} up, ${moves.down} down, ${moves.level} level of ${n}`);
+
+  // d. no knock in a window's last Test (the break serves it, so "misses the next Test" would not be true); knocks before it
+  H.HC.knock = 1;
+  H.start({ nat:'ENG', cat:'men', seed:4 }); H.announce();
+  for (let i = 0; i < 3; i++) H.sim();
+  const mid = H.sim(), midKnocked = H.get().pool.filter(m => m.knock).length;
+  const lastCard = H.sim();
+  ok(midKnocked > 0 && mid.news.some(l => l.k === H.NEWS.knock), `a knock in round 4 of 5, with its news line (${midKnocked} knocked)`);
+  ok(H.get().stage === 'done' && !H.get().pool.some(m => m.knock) && !lastCard.news.some(l => l.k === H.NEWS.knock), 'none in round 5, the window\'s last: no man knocked, no news line saying he misses the next Test');
+  H.HC.knock = knock0;
+
+  // e. the captain and kicker you pick stay for the next Test while they are in the seven, and Pick For Me forgets them
+  H.advance(); H.announce();
+  const s1 = H.sheet(H.get()), alt = s1.xi.find(id => id !== s1.c && id !== s1.k);
+  ok(H.captain(alt) && H.kicker(alt), 'a captain and a kicker picked on the team sheet');
+  reload('a captain and kicker picked'); H.sim();
+  const s2 = H.sheet(H.get());
+  ok(!s2.xi.includes(alt) || (s2.c === alt && s2.k === alt), `the next Test: your captain and kicker kept (${s2.c === alt}, ${s2.k === alt})`);
+  ok(H.auto() && H.sheet(H.get()).c === H.pickForMe(H.get()).c && H.get().pref.c === null && H.get().pref.k === null, 'Pick For Me: its own captain and kicker, yours forgotten');
+
+  // f. Kids from the moment it is on: a knock and a Spent man from a grown-up's Test, a sheet picked by hand and a Squad Day's 12 changed
+  // by hand put right as the job's screens open
+  H.HC.knock = 1; H.sim(); H.HC.knock = knock0;
+  const j = H.get(), s3 = H.sheet(j); H.captain(s3.xi.find(id => id !== s3.c));
+  ok(j.pool.some(m => m.knock) && j.pool.some(m => m.fit > 1) && j.sheet, 'a grown-up\'s Test: knocks, Spent men and a sheet picked by hand');
+  st.kids = true; st.diff = 0; H.hub();
+  ok(!j.pool.some(m => m.knock || m.fit > 1) && !j.sheet && canon(H.sheet(j)) === canon(H.pickForMe(j)), 'Kids switched on: at the hub every knock served, nobody past Tired, and the sheet Pick For Me\'s');
+  st.kids = false; st.diff = 1; H.end();
+  H.start({ nat:'IRE', cat:'men', seed:2 });
+  const out = H.get().pool.find(m => !H.get().squad.includes(m.id)), hand = H.get().squad.slice(1).concat(out.id);
+  ok(H.squadSet(hand) && canon(H.get().squad) === canon(hand), 'Squad Day: a 12 changed by hand');
+  st.kids = true; st.diff = 0; T.coach.squadOpen('pick');
+  ok(canon(H.get().squad) === canon(H.squadPick(H.get())) && canon([...T.coach.sel()].sort()) === canon(H.squadPick(H.get()).slice().sort()), 'Kids switched on: Squad Day\'s 12 Pick For Me\'s');
+  H.announce(); ok(canon(H.get().squad) === canon(H.squadPick(H.get())), 'and announced as Pick For Me\'s');
+  st.kids = false; st.diff = 1; H.end();
+
+  // g. a World Cup knockout simmed level is through or out as the cups engine settled it, never a draw
+  const w = H.create({ nat:'ENG', cat:'men', seed:6 }); w.win = 'world'; H.openWindow(w); w.stage = 'tests'; H.set(w);
+  for (let g = 0; g < 8 && H.ahead(w) && !H.ahead(w).ko; g++) H.recordAs(w, H.ahead(w), { us:40, them:0, ut:6, tt:0 }, { s:H.sheet(w), stats:null });
+  const f = H.ahead(w), drawn0 = w.totals.drawn, tests0 = w.totals.tests;
+  ok(f && f.ko, 'through the pools to a knockout: ' + (f && f.label));
+  const card = f && f.ko ? H.recordAs(w, f, { us:17, them:17, ut:2, tt:2 }, { s:H.sheet(w), stats:null }) : null;
+  const m = card && w.cup.results[f.round].find(x => x.h === f.user || x.a === f.user);
+  ok(card && m && m.by === 'toss' && card.res === (m.w === f.user ? 1 : -1) && card.by === 'toss' && w.totals.drawn === drawn0 && w.totals.tests === tests0 + 1 && w.totals[card.res > 0 ? 'won' : 'lost'] >= 1, `17 - 17 on two tries each: settled on the toss, counted ${card && card.res > 0 ? 'won' : 'lost'}, not drawn`);
+  T.coach.setLast({ ...card, sim:false }); T.coach.afterMatch();
+  ok($('hr-title').textContent === (card.res > 0 ? 'Through' : 'Out') && /on the Toss/.test($('hr-news').innerHTML), `the card: ${$('hr-title').textContent}, ${$('hr-news').textContent.slice(0, 60)}`);
+  H.set(null);
+
+  // h. a locked run never hides the other kind's free start: the chooser, its card locked and the other's New; the Unlock cards of the
+  // job's screens close back to them (Back to Career, as careerOn's)
+  S.setTier(null);
+  H.start({ nat:'WAL', cat:'men', seed:9 }); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance();
+  T.career.set(null); S.setTier('free'); D.goHome();
+  $('b-career').click();
+  ok(!$('s-coach-pick').hidden && $('m-store').hidden && $('hw-coach').classList.contains('locked') && !$('hw-career').classList.contains('locked') && /id="hw-career"[\s\S]*Start Career/.test($('hw-cards').innerHTML), 'a locked job and no career: the chooser, the job locked, Player\'s card New');
+  $('hw-career').click(); ok(!$('s-career-new').hidden && T.coach.kind() === 'player', 'and its New card: the New screen on Player, a free first season');
+  D.goHome(); $('b-career').click(); $('hw-coach').click();
+  ok(!$('m-store').hidden && S.ui().feature === 'coach', 'the locked job\'s card: the Unlock card');
+  S.close(); H.end();
+  const cr = T.career.create({ name:'Sam', pos:'B', num:5, club:X.CLUBS[0] }); cr.year = 2; T.career.set(cr); D.goHome(); $('b-career').click();
+  ok(!$('s-coach-pick').hidden && $('m-store').hidden && $('hw-career').classList.contains('locked') && /id="hw-coach"[\s\S]*Take the Job/.test($('hw-cards').innerHTML), 'a locked career and no job: the chooser, the career locked, Head Coach\'s card New');
+  $('hw-coach').click(); ok(!$('s-career-new').hidden && T.coach.kind() === 'coach', 'and its New card: the New screen on Head Coach, a free first Championship');
+  T.career.set(null); H.start({ nat:'WAL', cat:'men', seed:9 }); H.announce(); while (H.get().stage === 'tests') H.sim();
+  H.hub(); $('he-go').click();
+  ok(!$('m-store').hidden && S.ui().feature === 'coach' && $('st-back').textContent === 'Back to Career' && $('st-msg').textContent === 'Your job is saved.', `Continue after year 1's Championship: the Unlock card, ${$('st-back').textContent}`);
+  S.close(); ok(!$('s-coach-end').hidden, 'and closed, back on the window\'s end');
+  S.setTier(null); H.end();
+  st.kids = was[0]; st.diff = was[1]; st.last = null; D.goHome();
 }
 
 console.log(`Head Coach: ${passed} passed, ${failed} failed`);

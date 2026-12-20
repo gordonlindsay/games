@@ -266,7 +266,7 @@ const fresh = (club = 'FAR') => {
   X.setChamp(null); C.start({ name:'Sam', pos:'B', num:7, club:X.CLUBS[0] }); D.goHome();
   ok(!$('b-career').classList.contains('locked') && /^Continue · /.test($('career-note').textContent), 'a career in its first season: Career open, its note kept');
   C.get().year = 2; D.goHome();
-  ok($('b-career').classList.contains('locked') && /^Continue · /.test($('career-note').textContent), 'a career past it likewise: Career locked, its note kept'); $('b-career').click(); ok(!$('m-store').hidden && S.ui().feature === 'career', 'its Unlock card'); S.close();
+  ok($('b-career').classList.contains('locked') && /^Continue · /.test($('career-note').textContent), 'a career past it likewise: Career locked, its note kept'); $('b-career').click(); ok($('m-store').hidden && !$('s-coach-pick').hidden && $('hw-career').classList.contains('locked'), 'the chooser, the career locked beside Head Coach\'s free first Championship (since Head Coach, 2026-12-20)'); $('hw-career').click(); ok(!$('m-store').hidden && S.ui().feature === 'career', 'its Unlock card'); S.close();
   C.set(null); S.setTier(null); D.goHome();
   ok(['b-comps', 'b-career', 'b-import', 'b-champ'].every(id => !$(id).classList.contains('locked')), 'the web as shipped (STORE_WEB_TIER full): no lock anywhere');
   fresh();

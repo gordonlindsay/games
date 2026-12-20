@@ -65,6 +65,10 @@ const title = w => w.replace(/(^|[ '-])(\p{L})/gu, (m, a, b) => a + b.toUpperCas
   ok(!bad.length, `every listed surname refused as typed, in capitals, in lower case and double-barrelled${bad.length ? ': ' + bad.slice(0, 20).join(', ') : ''}`);
   ok(!H.nameOk('Médard') && !H.nameOk('MÉDARD') && !H.nameOk("O'Mahony") && !H.nameOk('Van Der Merwe'), 'accents, apostrophes and spaces read as the list has them');
   ok(H.nameOk('Ashdown') && !H.nameOk('') && LISTED.length > 20 && LISTED.every(w => !H.nameOk(title(w))), 'hcNameOk is nameOk too: a plain surname passes, nothing and every word nameOk turns away are refused');
+  const spons = H.SPONSOR.split(/\s+/).filter(Boolean), pooled = new Set(Object.values(H.POOLS).flat().map(key));
+  ok(spons.includes('kubota') && spons.includes('shimizu') && spons.every(w => !H.nameOk(title(w)) && !pooled.has(w)), `the companies behind professional clubs (${spons.join(', ')}): never drawn, in no pool`);
+  const found = ['morse', 'wessels', 'nkosi', 'halafihi', "fa'amausili", 'holloway', 'hohaia', 'pomare', 'waaka', 'dunbar', 'fujita', 'noguchi', 'dreyer', "vaa'i"];   // the review, 2026-12-20
+  ok(found.every(w => deny.has(w) && !pooled.has(w) && !H.nameOk(title(w))), 'the internationals the review found in the pools: on the deny-list, out of the pools, refused');
 }
 
 // 3. every name the game draws

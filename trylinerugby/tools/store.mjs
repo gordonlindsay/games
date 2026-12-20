@@ -171,8 +171,10 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   ok($('st-eyebrow').textContent === 'Unlock' && $('st-title').textContent === 'Championship', 'Unlock · Championship');
   ok($('st-offers').innerHTML === '' && $('st-restore').hidden, 'with no App Store link yet: nothing to buy here and no Restore Purchases on the web');
   S.close();
-  C.open();
-  ok(!$('m-store').hidden && S.ui().feature === 'career' && !$('s-home').hidden, 'Career opens the Unlock card, not the career');
+  C.open();   // since Head Coach (2026-12-20): a locked career with no job opens the chooser, so Head Coach's free first Championship is still in reach; the career's card is the Unlock card
+  ok($('m-store').hidden && !$('s-coach-pick').hidden && $('hw-career').classList.contains('locked') && /id="hw-coach"[\s\S]*Take the Job/.test($('hw-cards').innerHTML), 'Career opens the chooser, the career locked and Head Coach\'s card New, not the career');
+  $('hw-career').click();
+  ok(!$('m-store').hidden && S.ui().feature === 'career' && S.ui().mode === 'unlock', 'and the career\'s card opens the Unlock card, not the career');
   S.close();
   ok(JSON.stringify(X.champ()) === c0 && JSON.stringify(C.get()) === cr0, 'the championship and the career are untouched in memory');
   X.save();
@@ -297,7 +299,7 @@ for (const where of ['the app', 'the free web']) {
     ok(S.has('career') && $('m-store').hidden && C.get().history.length === 1 && C.get().phase !== 'league', 'bought from there: the card closes and the career carries straight on, the season in its history');
     S.setBought([]); D.goHome();
     ok(!S.seasonFree() && $('b-career').classList.contains('locked'), 'a purchase taken back past the first season: Career is locked again');
-    C.open();
+    C.open(); $('hw-career').click();   // the chooser first (a locked career with no job, since Head Coach), its career card
     ok(!$('m-store').hidden && S.ui().feature === 'career' && !!C.get(), 'and opens the Unlock card, the career kept');
     S.close();
   }
