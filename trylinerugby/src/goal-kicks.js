@@ -528,8 +528,8 @@ function updateG3d(dt) {                                   // the g3d ball in th
       const res = judgeCross(X);
       if (scores(res)) { if (f.drop) M.stats.dg.made[team]++; dropGoal(team); return; }
       if (res === 'post' || res === 'bar') { looseOffWood({ team, X }); sfx('post'); return; }
-      placeBall(clamp(b.x, 0, 120), clamp(b.y, 0, 70)); sfx('whistle');
-      restart('goalMissed', 1 - team);
+      placeBall(clamp(b.x, 0, 120), clamp(b.y, 0, 70));
+      restart('goalMissed', 1 - team);   // the whistle is restartNow's (src/match.js)
       return;
     }
     b.state = 'loose'; b.f = null; b.vx = v.x*0.32; b.vy = v.y*0.32; b.vz = 3.2; b.z = 0.01;
