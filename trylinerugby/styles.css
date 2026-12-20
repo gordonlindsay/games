@@ -1573,7 +1573,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
    an ellipsis */
 .bx-sub:is(#game-note,#career-note,#manage-note){display:block;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .bx-sub:is(#game-note,#career-note,#manage-note).two{white-space:normal;overflow-wrap:normal;text-wrap:balance}   /* the opponent alone still too wide: two lines, never cut */
-:root:lang(ja) .bx-sub:is(#game-note,#career-note,#manage-note).two{word-break:keep-all}   /* (20 Dec 2026) a nation's name never broken mid-word (対 スコッ / トランド at 568x320, text-wrap:balance splitting it): kept whole, it breaks only at the space after 対, and one too long for the line is made smaller (src/lang.js) */
+:root:lang(ja) .bx-sub:is(#game-note,#career-note,#manage-note).two:not(.any){word-break:keep-all}   /* (20 Dec 2026) a nation's name never broken mid-word (対 スコッ / トランド at 568x320, text-wrap:balance splitting it): kept whole, it breaks only at the space after 対, and one too long for the line is made smaller (src/lang.js). A name too long for the line even at 10px (a side typed or imported) breaks where it must rather than be cut (.any, homeNotesFit) */
 .bx-sub .nw{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .bx-sub .cup-trophy{width:14px;height:14px;margin:0 5px -2px 0}
 .btn.bx.locked::after{position:absolute;top:8px;right:10px;margin:0;width:11px;height:14px}

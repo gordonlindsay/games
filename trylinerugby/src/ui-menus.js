@@ -765,11 +765,15 @@ function homeNotesFit() {
   for (const note of [$('game-note'), $('career-note'), $('manage-note')]) {
     if (!note || note.hidden || !note.style || !note.dataset || !note.dataset.fix || !note.getBoundingClientRect || note.getBoundingClientRect().width === 0) continue;
     const fix = note.dataset.fix, wide = () => note.scrollWidth > note.clientWidth + 0.5, vs = fix.match(new RegExp('(?:^| )(' + T_('v {0}', '\n').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\n', '.+') + ')$'));
-    note.style.fontSize = ''; note.classList.remove('two'); note.textContent = T_('Continue') + ' · ' + fix;
+    note.style.fontSize = ''; note.classList.remove('two'); note.classList.remove('any'); note.textContent = T_('Continue') + ' · ' + fix;
     for (let n = parseFloat(getComputedStyle(note).fontSize) || 14; wide() && n > 13; ) { n -= 1; note.style.fontSize = n + 'px'; }
     if (wide()) note.textContent = fix;
     if (wide() && vs) note.textContent = vs[1];
     if (wide()) note.classList.add('two');
+    /* (20 Dec 2026) Japanese keeps a word whole on its two lines (styles.css, keep-all) and the language fitter makes it smaller, to 10px
+       (src/lang.js); a name still too long for the line at 10px (a side typed or imported, 東京ラグビーフットボールクラブ) would be cut, so
+       it breaks where it must instead (.any), every character shown */
+    if (langCode === 'ja' && note.classList.contains('two')) { const was = note.style.fontSize; note.style.fontSize = '10px'; if (wide()) note.classList.add('any'); note.style.fontSize = was; }
   }
 }
 $('b-my').addEventListener('click', () => { ac(); profileOpen(); });   // My Profile (src/profile.js): the age group and look, and My Team's picker, its old job, one press on
