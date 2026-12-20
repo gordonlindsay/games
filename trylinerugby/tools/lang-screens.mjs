@@ -602,6 +602,7 @@ function pageScenes(T, H) {
       while (HC.get().stage === 'tests') HC.sim(); HC.hub(); await cap('world-end', 's-coach-end');
       HC.end(); const w = HC.create({ nat:'ENG', cat:'women', seed:3 }); w.win = 'world'; HC.openWindow(w); HC.set(w); HC.announce(); HC.hub(); await cap('world-women-hub', 's-coach');
       mk(); st().last = 'coach'; home(); await cap('home-both', 'home-main');   // Career's note and Manage's, each its own
+      champ(team('FAR'), ['WIM', 'OAE', 'BRC', 'TWE', 'QUI'].map(team), 'WL'); home(); await cap('home-all', 'home-main'); X.setChamp(null);   // and Play's with them: all three notes at once (20 Dec 2026, for the owner's words on the tiles)
       C.set(null); const L = HC.create({ nat:'NZL', cat:'women', seed:3 }); L.year = 2; HC.set(L); T.store.setTier('free'); home(); await cap('home-locked', 'home-main'); click('b-manage'); await cap('manage-locked', 'm-store'); T.store.close(); T.store.setTier(null);   // a locked job: Manage's lock, and its Unlock card
     },
     'career-hub': async () => {

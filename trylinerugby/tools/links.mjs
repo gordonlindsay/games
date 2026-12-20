@@ -61,7 +61,7 @@ const flHeads = () => FL().cols.map(c => c.head).join();
   ok(st.myClub === 'BTH' && H.myClub().id === 'BTH' && !FL().open, 'one tap on a club in the A to Z column picks it: Bath is My Team');
   fresh();
   // Quick Match opens on the fixture. Change opens the full filter.
-  $('b-quickgame').click();   // the home's Quick Game (Play, then Quick Match, before 20 Dec 2026, the owner's five-mode menu)
+  $('b-quickgame').click();   // the home's Quick Match bar (Play, then Quick Match, before 20 Dec 2026, the owner's five-mode menu)
   ok(!FL().open, 'Quick Match shows the two sides first'); P.filter(0,'',{dev:'touch'});
   ok(shown() === 's-teams' && D.pickMode() === 'quick' && FL().open && FL().top && FL().s === 0 && !P.state().sides[0].set && P.state().sides[0].top, 'Quick Match with no club and no last pick: Your Team\'s Filter at the top, nothing set');
   P.filterClose(); ok(!FL().open && !P.state().sides[0].set && !/gap mine/.test($('t-side0').innerHTML), 'closed: the card on the ladder\'s first side, unset, nothing marked My Team');
@@ -391,7 +391,7 @@ async function browserChecks() {
       // (openTeams leaves it to 'quick'; the plain part's 'Quick Match shows the two sides first'), and Your Team's Change opens it at its
       // top: Enter on Change puts the focus in Search; A on Change puts the ring in its rows
       const filterNow = () => { const f = document.getElementById('m-filter'), s = [...document.querySelectorAll('.screen')].find(x => !x.hidden); return [s.id, !f.hidden && f.classList.contains('fl-top')]; };
-      await page.evaluate(() => { const T = window.__tryline; T.debug.goHome(); document.getElementById('b-quickgame').focus(); });   // Quick Game on the home since 20 Dec 2026
+      await page.evaluate(() => { const T = window.__tryline; T.debug.goHome(); document.getElementById('b-quickgame').focus(); });   // the Quick Match bar on the home since 20 Dec 2026 (Quick Game until later that day)
       await page.keyboard.press('Enter'); await page.waitForTimeout(150);
       const kbSides = await page.evaluate(filterNow);
       await page.evaluate(() => document.querySelector('#t-side0 .pk-group[data-act="sheet"]').focus());
@@ -417,7 +417,7 @@ async function browserChecks() {
       });
       // Play's step with a championship saved: Continue Championship across its top, the focus on it, a controller's moves in and out of it.
       // Since #45 the row under it was Quick Match | Competitions | Skills Duel in thirds; re-pinned 20 Dec 2026, the owner's five-mode menu:
-      // Competitions | Skills Duel in halves (Quick Match is the home's Quick Game), Up from either on it, Down from it on Competitions (ui-menus.js)
+      // Competitions | Skills Duel in halves (Quick Match is the home's Quick Match bar), Up from either on it, Down from it on Competitions (ui-menus.js)
       const gstep = await page.evaluate(() => {
         const T = window.__tryline, X = T.teams, $ = id => document.getElementById(id), r = el => el.getBoundingClientRect();
         X.newChamp(X.CLUBS[0], X.CLUBS.slice(1, 6)); T.debug.goHome(); $('b-match').click();

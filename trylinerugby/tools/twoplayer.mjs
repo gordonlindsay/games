@@ -563,8 +563,8 @@ begin('join');
   const fs = (await import('fs')).default, S = T.sides, X = T.teams;
   const src = readGameSource();
   ok(!/id="b-two"/.test(src) && !/\$\('b-two'\)/.test(src) && /\nfunction openJoin\(\) \{\n  resetSeats\(\); setTwo\(true\);/.test(src) && typeof D.openJoin === 'function', 'the home has no 2 Players button on any device; Two Player\'s entry is openJoin, kept and exported (debug.openJoin)');
-  // re-pinned 20 Dec 2026, the owner's five-mode menu: Quick Game is the first mode with the focus, Quick Match no longer inside Play
-  ok(/<button class="btn bx" id="b-quickgame" autofocus>/.test(src) && !src.includes('id="b-continue"') && !src.includes('id="b-quick"') && src.indexOf('id="b-quickgame"') < src.indexOf('id="b-match"') && src.indexOf('id="b-match"') < src.indexOf('id="b-champ"') && src.indexOf('id="b-champ"') < src.indexOf('id="b-help"'), 'Quick Game is the first mode with the focus (1.10: Continue, the gold box, gone); then Play and its steps: Competitions, and Skill Games');
+  // re-pinned 20 Dec 2026, the owner's five-mode menu: the Quick Match bar (Quick Game until later that day) is the first mode with the focus, Quick Match no longer inside Play
+  ok(/<button class="btn bx" id="b-quickgame" autofocus>/.test(src) && !src.includes('id="b-continue"') && !src.includes('id="b-quick"') && src.indexOf('id="b-quickgame"') < src.indexOf('id="b-match"') && src.indexOf('id="b-match"') < src.indexOf('id="b-champ"') && src.indexOf('id="b-champ"') < src.indexOf('id="b-help"'), 'the Quick Match bar is the first mode with the focus (1.10: Continue, the gold box, gone); then Play and its steps: Competitions, and Skill Games');
   const matchStep = src.match(/<div class="hs-panel hp-match" id="hp-match"[^>]*>([\s\S]*?)<\/div>/);
   const drillPanel = src.match(/<div class="hs-panel hp-drills" id="hp-drills"[^>]*>([\s\S]*?)<button class="btn drill" id="b-help">/);
   const boxes = src.match(/<nav class="home-main" id="home-main" aria-label="Menu">([\s\S]*?)<\/nav>/);

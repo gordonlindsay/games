@@ -1547,7 +1547,8 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .tc-it .cup-trophy{width:16px;height:16px}
 .tc-strip[data-fit="short"] .tc-w{display:none}   /* where the words do not fit: the trophies and their counts */
 /* the five modes (the owner, 20 Dec 2026: "Maybe squashed so quick game along the bottom if so in a different colour"): two even rows of
-   equal halves, Play | Career, then Manage | Train, Quick Game a bar across their foot (first in the markup, so first for the keyboard),
+   equal halves, Play | Career, then Manage | Train Skills, the Quick Match bar across their foot (Quick Game until 20 Dec 2026, the owner's
+   call; first in the markup, so first for the keyboard),
    then Sound | Commentary and the Settings gear in the corner. On the home each tile's picture stands beside its word, centred in the tile
    (#home-main .bx, below), a note's line under the word only while one is saved; the column layout here is the base the later rules turn */
 .home-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto auto;gap:10px;min-height:0}
@@ -2178,7 +2179,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
    size it is measured against (cqi), so the longest word fits its card at every width. Before container units, the old viewport size. */
 .su-opts.su-lvl .btn.su-opt{container-type:inline-size}
 .su-lvl .su-word{font-size:clamp(13px,2.5vw,30px);font-size:min(30px,16cqi);white-space:nowrap}
-/* Skills Duel (src/duel.js): its tile in Play, beside Competitions (Quick Match left Play for the home's Quick Game, the owner, 20 Dec 2026),
+/* Skills Duel (src/duel.js): its tile in Play, beside Competitions (Quick Match left Play for the home's Quick Match bar, the owner, 20 Dec 2026),
    and its screen: the setup, the pass screen and the result card, each fitting 844x390, 667x375 and 568x320 with no scroll, every button
    44px tall or more. Each name sized to its tile (cqi). */
 .hp-match .btn.bx{container-type:inline-size}
@@ -2356,7 +2357,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 #home-main .bx svg{align-self:center;color:#8bd4b2}
 #home-main .bx-name{font-size:clamp(23px,3.8vw,40px);white-space:normal;text-wrap:balance}   /* two lines where a tile needs them, as Team and Settings had: at 568x320 Skill Games was cut to Skill Ga... */
 #home-main .bx-text::after{display:none}
-#home-main #b-quickgame{background:var(--flood);color:var(--night);border-color:transparent;justify-content:center}   /* Quick Game: the floodlight's yellow, the primary action's (12.8:1 for its word), the other four green */
+#home-main #b-quickgame{background:var(--flood);color:var(--night);border-color:transparent;justify-content:center}   /* the Quick Match bar: the floodlight's yellow, the primary action's (12.8:1 for its word), the other four green */
 #home-main #b-quickgame svg{color:inherit}
 /* Shortcuts below the modes: Sound | Commentary, and the Settings gear in the corner. */
 #home-audio{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:inherit}

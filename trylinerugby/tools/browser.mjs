@@ -183,8 +183,8 @@ try {
   const order = [await pg.ev(`document.activeElement.id`)];
   for (let i = 0; i < 2; i++) { await pg.send('Input.dispatchKeyEvent', { type:'keyDown', key:'Tab', code:'Tab', windowsVirtualKeyCode:9, modifiers:8 }); await pg.send('Input.dispatchKeyEvent', { type:'keyUp', key:'Tab', code:'Tab', windowsVirtualKeyCode:9, modifiers:8 }); order.push(await pg.ev(`document.activeElement.id`)); }
   console.log('Shift+Tab from the start: ' + order.join(', '));
-  // re-pinned 20 Dec 2026, the owner's five-mode menu: the focus starts on Quick Game, the first mode in the markup (a bar at the modes' foot on the screen)
-  ok(order.join() === 'b-quickgame,my-box,b-install', 'Tab order: back from Quick Game (the first mode; Play before 20 Dec 2026, Continue before 1.10) goes to My Team\'s box, one button since its row left for the Team tab, then Install Game beside the wordmark (the fixture shows it) (' + order.join(', ') + ')');
+  // re-pinned 20 Dec 2026, the owner's five-mode menu: the focus starts on the Quick Match bar, the first mode in the markup (a bar at the modes' foot on the screen)
+  ok(order.join() === 'b-quickgame,my-box,b-install', 'Tab order: back from the Quick Match bar (the first mode, Quick Game until 20 Dec 2026, the owner\'s call; Play before 20 Dec 2026, Continue before 1.10) goes to My Team\'s box, one button since its row left for the Team tab, then Install Game beside the wordmark (the fixture shows it) (' + order.join(', ') + ')');
   await pg.close();
   // the two cues, rendered through the real bus: the loudest 50 ms, whole and above 300 Hz (roughly what a phone speaker plays). The numbers, not the ear
   const snd = await open(844, 390, false); await snd.send('Page.navigate', { url:site + '/sounds.html' }); await wait(1200);

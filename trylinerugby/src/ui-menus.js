@@ -177,11 +177,12 @@ if (uprightPhone.addEventListener) uprightPhone.addEventListener('change', onOri
 else if (uprightPhone.addListener) uprightPhone.addListener(onOrientation);
 
 /* home. The left column: the wordmark and My Team's box; the right: the five modes (the owner, 20 Dec 2026), Play | Career, then Manage |
-   Train, in two even rows of halves, and Quick Game a bar across their foot in the floodlight's yellow ("Maybe squashed so quick game along
-   the bottom if so in a different colour"); then Sound | Commentary and the Settings gear in the corner. Quick Game is first in the markup,
+   Train Skills, in two even rows of halves, and the Quick Match bar across their foot in the floodlight's yellow ("Maybe squashed so quick game
+   along the bottom if so in a different colour"; it said Quick Game until later that day, the owner's call: "Quick match", "Train skills on
+   the menu"); then Sound | Commentary and the Settings gear in the corner. The Quick Match bar is first in the markup,
    so the focus and a controller's first press land on it, and a press opens Pick Your Team for one match. Play opens its step (Continue
    Championship while one is saved, Competitions, Skills Duel) and carries a one-line note while a championship or a cup is saved (Continue
-   · Round 3 v Wimbledon); Career (the Player career) and Manage (Head Coach, src/ui-coach.js) carry theirs while one is saved. Train opens
+   · Round 3 v Wimbledon); Career (the Player career) and Manage (Head Coach, src/ui-coach.js) carry theirs while one is saved. Train Skills opens
    Skill Games, and the gear Team and Settings on its Game tab. My Team's box is one button, to Team and Settings' Team tab; with no club it
    is My Team and Pick Your Club and nothing else. Each step shows in the home's place (HOME_STEPS), Back at its top left; Team and Settings
    has two tabs, Team | Game, in its top bar in place of the title. The arrow keys move between the modes as a controller's ring does. Two
@@ -257,7 +258,7 @@ function homeNote(el, text, name) {
 }
 const homeSay = (el, k, v) => { const key = 'said' + k; if (!el.dataset || el.dataset[key] === v) return; el.dataset[key] = v; el.setAttribute(k === 'Label' ? 'aria-label' : k === 'Role' ? 'role' : 'tabindex', v); };   // an attribute set only when it changes, so a home drawn again touches no control (tools/store.mjs)
 const homeLive = b => !!b && !b.hidden && !b.disabled && !(b.closest && b.closest('[hidden]')) && (!b.getBoundingClientRect || b.getBoundingClientRect().width > 0 || !b.closest);
-/* Where the focus and a controller's first press land: Quick Game on the modes; a step's first button that can be pressed. */
+/* Where the focus and a controller's first press land: the Quick Match bar on the modes; a step's first button that can be pressed. */
 function homeFirst() {
   if (!homeStep) return $('b-quickgame');
   const p = homePanel(homeStep), all = sel => (p && p.querySelectorAll ? [...p.querySelectorAll(sel)] : []);
@@ -319,7 +320,8 @@ function homeBack() {
 }
 /* The home on a step (Competitions, after New Championship or a cup put away), or on the modes. */
 function homeShow(k, focus) { goHome(focus); if (HOME_STEPS[k] && homeStep !== k) homeOpen(k, focus); }
-/* Quick Game: Pick Your Team for one match, Back to Menu returning to it (the owner, 20 Dec 2026: Quick Match was inside Play until then). */
+/* The Quick Match bar: Pick Your Team for one match, Back to Menu returning to it (the owner, 20 Dec 2026: Quick Match was inside Play until then;
+   the bar said Quick Game until later that day, the owner's call, and now uses the team screen's own Quick Match key). */
 $('b-quickgame').addEventListener('click', () => { ac(); openTeams('quick', null, { from:$('b-quickgame') }); });
 /* Play: its step, Competitions | Skills Duel (src/duel.js). While a championship or a cup is saved (Play's note says Continue), Continue
    Championship on top of it, across the row, as Competitions has it (champHome), and the focus on it: picking it up is one press from the
@@ -341,8 +343,8 @@ $('my-box').addEventListener('click', e => { if (e && e.target && typeof e.targe
 $('my-box').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === $('my-box')) { if (e.preventDefault) e.preventDefault(); homeBoxGo(); } });
 $('b-mypick').addEventListener('click', () => { ac(); myClubOpen($('b-mypick')); });
 /* The home's own moves, for the arrow keys and a controller's ring alike (navMove asks it first); undefined leaves the move to the nearest
-   button that way (navNearest). On the modes: Down from Manage or Train is Quick Game's bar and Up from Sound, Commentary or the gear is the bar; Up from the bar goes
-   back to the tile Down came from (else Manage) and Down to Sound. Left from the modes' first column (Quick Game's bar and Sound among them) goes to My Team's box (or its Pick Your Club), and
+   button that way (navNearest). On the modes: Down from Manage or Train Skills is the Quick Match bar and Up from Sound, Commentary or the gear is the bar; Up from the bar goes
+   back to the tile Down came from (else Manage) and Down to Sound. Left from the modes' first column (the Quick Match bar and Sound among them) goes to My Team's box (or its Pick Your Club), and
    Right from it goes back to the tile Left came from (homeNavLeft), else the tile level with it, so Left then Right is where it started;
    Up and Down from the box go nowhere. On a step, Down from Back (or from Team and Settings' tabs) lands on the step's first row
    (Competitions' tiers, which sit to its right), and Up from that row goes back up (Team and Settings: to the tab on show); Down from Play's Continue Championship, across its top, is Competitions, and Up from either half is it; in Team and
@@ -350,8 +352,8 @@ $('b-mypick').addEventListener('click', () => { ac(); myClubOpen($('b-mypick'));
    with Grown-Ups a fourth on the app; Age Group and Camera are hidden there), the last row's Down to nothing, and Left and Right stay in their row, nothing past either end; along the top bar, Left
    and Right go Back, Team, Game. */
 let homeNavLeft = null;                                      // the last Left from a tile into My Team's column: { at:the button it landed on, box:the tile it left }
-let homeNavBar = null;                                       // the tile (Manage or Train) the last Down into Quick Game's bar came from, where Up from the bar goes back
-const HOME_ABOVE_BAR = ['b-manage', 'b-drills'], HOME_FOOT = ['home-sound', 'home-commentary', 'b-set'];   // the row over Quick Game's bar, and the row under it
+let homeNavBar = null;                                       // the tile (Manage or Train) the last Down into the Quick Match bar came from, where Up from the bar goes back
+const HOME_ABOVE_BAR = ['b-manage', 'b-drills'], HOME_FOOT = ['home-sound', 'home-commentary', 'b-set'];   // the row over the Quick Match bar, and the row under it
 function homeNavTo(from, dx, dy, cands) {
   if (!from || $('s-home').hidden) return undefined;
   const to = homeNavPick(from, dx, dy, cands);
@@ -389,7 +391,7 @@ function homeNavPick(from, dx, dy, cands) {
     if (homeStep === 'match' && (from === $('b-comps') || from === $('b-duel')) && !dx && dy < 0 && cands.includes($('b-gcont'))) return $('b-gcont');   // and Up from either half on it, never past it to Back
     return undefined;
   }
-  const bar = $('b-quickgame');                                     // Quick Game's bar, across the modes' foot: the rows over and under it go to it, never past it
+  const bar = $('b-quickgame');                                     // the Quick Match bar, across the modes' foot: the rows over and under it go to it, never past it
   if (bar && cands.includes(bar) && !dx && dy > 0 && HOME_ABOVE_BAR.includes(from.id)) return bar;
   if (bar && cands.includes(bar) && !dx && dy < 0 && HOME_FOOT.includes(from.id)) return bar;
   if (from === bar && !dx && dy < 0) return homeNavBar && cands.includes(homeNavBar) ? homeNavBar : cands.includes($('b-manage')) ? $('b-manage') : undefined;   // Up: back to the tile Down came from, else Manage
@@ -408,7 +410,7 @@ function homeNavPick(from, dx, dy, cands) {
   return undefined;
 }
 /* The arrow keys on the home move the focus to the nearest button that way, as a controller's ring moves (navNearest, src/input-devices.js):
-   Down from Play to Manage, Right from Play to Career, Up from Quick Game to Manage or Train. Escape on a step is Back. */
+   Down from Play to Manage, Right from Play to Career, Up from the Quick Match bar to Manage or Train Skills. Escape on a step is Back. */
 $('s-home').addEventListener('keydown', e => {
   if (e.key === 'Tab' && focusEl && lastDev === 'pad' && !e.altKey && !e.ctrlKey && !e.metaKey) { setFocus(null); setDev('kb'); }   // Tab after a controller: the keyboard's, and its focus the one outline again (Settings hides any other while a ring shows)
   if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

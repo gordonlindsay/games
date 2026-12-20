@@ -363,7 +363,7 @@ for (const step of ['count', 'answer']) {
   const quick = { hidden:false, disabled:false };
   const candidates = [quick, t.elements['b-install'], t.elements['offline-update']];
   candidates.forEach((el, i) => {
-    const id = ['b-quickgame', 'b-install', 'offline-update'][i];   // the home's first mode (Quick Game since 20 Dec 2026, the owner's five-mode menu; Play before, Continue before 1.10), Install Game, Updating
+    const id = ['b-quickgame', 'b-install', 'offline-update'][i];   // the home's first mode (the Quick Match bar since 20 Dec 2026, the owner's five-mode menu, Quick Game until later that day; Play before, Continue before 1.10), Install Game, Updating
     const tag = html.match(new RegExp('<(?:button|span)[^>]*id="' + id + '"[^>]*>'))[0];
     const classes = (tag.match(/class="([^"]+)"/) || [0, ''])[1].split(/\s+/);
     el.matches = selector => selector.startsWith('.') && classes.includes(selector.slice(1));
@@ -386,7 +386,7 @@ for (const step of ['count', 'answer']) {
   ok(Array.from(nav.navCands(layer)).length === 1 && nav.navCands(layer)[0] === quick, 'hidden install is not a pad candidate, nor is Updating');
   t.window.emit('beforeinstallprompt', t.installEvent());
   ok(Array.from(nav.navCands(layer)).length === 2 && nav.navCands(layer)[1] === t.elements['b-install'], 'visible install uses the production selector');
-  ok(nav.navMove(0, 0, 0) === quick, 'the ring starts on Quick Game (the first mode since 20 Dec 2026; Play before it, where Continue was before 1.10)');
+  ok(nav.navMove(0, 0, 0) === quick, 'the ring starts on the Quick Match bar (the first mode since 20 Dec 2026; Play before it, where Continue was before 1.10)');
   ok(nav.navMove(0, 0, 1) === t.elements['b-install'], 'down to Install Game');
   ok(nav.navPress(0) === true, 'pressed'); await tick();
   ok(t.installs === 1, 'pad confirm invokes the real install handler');
@@ -592,7 +592,7 @@ async function browserChecks() {
     await read(page, () => { sessionStorage.removeItem('tl-said'); window.__ctl = navigator.serviceWorker.controller; return true; });
     const sw = await context.newCDPSession(page);
     await sw.send('ServiceWorker.enable'); await sw.send('ServiceWorker.stopAllWorkers');
-    await read(page, () => { window.__onSay = m => { if (m.type !== 'GAME_WINDOWS') return; window.__onSay = null; document.getElementById('b-quickgame').click(); }; return true; });   // the home's Quick Game (Play's Quick Match before 20 Dec 2026)
+    await read(page, () => { window.__onSay = m => { if (m.type !== 'GAME_WINDOWS') return; window.__onSay = null; document.getElementById('b-quickgame').click(); }; return true; });   // the home's Quick Match bar (Play's Quick Match before 20 Dec 2026)
     check(await until(page, () => !document.getElementById('s-teams').hidden, 15000), 'Play pressed as the page asks for the count');
     await wait(3000);
     const off = await read(page, () => ({ said:sessionStorage.getItem('tl-said'), same:navigator.serviceWorker.controller === window.__ctl, home:!document.getElementById('s-home').hidden }));
