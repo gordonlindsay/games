@@ -2127,4 +2127,7 @@ LANG_WORDS.es = {
   "Keep {0}":"Mantener a {0}",
   "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"La carrera, el puesto de seleccionador, los campeonatos, las copas, el vestuario y los récords de {0} se borrarán de este dispositivo. No se puede deshacer.",
   "New Player##a player just added to the phone, not yet set up":"Nuevo jugador",
+  "Your Name":"Tu nombre",
+  "First Name or Nickname":"Nombre o apodo",
+  "Kept on This Device Only":"Solo se guarda en este dispositivo",
 };

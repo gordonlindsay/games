@@ -2650,3 +2650,21 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .ts-pl{min-height:52px;padding-block:4px}
   .ts-pl-badge .pl-badge{width:34px;height:34px;font-size:19px}
 }
+/* The setup's Your Union and Your Name (20 Dec 2026): the line under the title saying what the step sets, the unions in a grid of shirts
+   with their own names (Settings' Union card's), and the one box for a name */
+.su-why{flex:none;margin:-4px 0 0;font:700 15px/1.25 var(--body);color:var(--chalk-dim)}
+.su-opts.su-unions{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr);gap:8px}
+.btn.su-opt.su-union{flex-direction:column;justify-content:center;gap:4px;padding:4px;border-radius:10px;font:700 14px/1.1 var(--body);text-transform:none}   /* the shirt over the name, as on Settings' Union card, so the longest names (New Zealand, South Africa) fit whole */
+.su-union .jersey{flex:none;width:24px;height:24px}
+.su-union span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su-opts.su-named{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px}
+.su-named .inp{max-width:460px;min-height:52px;font-size:22px;text-align:center}
+.pf-why{font:700 12px/1.2 var(--body);color:var(--chalk-dim)}
+@media (orientation:landscape) and (max-height:440px){
+  .su-opts.su-unions{gap:6px}
+  .su-why{font-size:13px}
+}
+@media (orientation:landscape) and (max-height:350px){
+  .btn.su-opt.su-union{padding:2px;gap:2px;font-size:12px}
+  .su-union .jersey{width:20px;height:20px}
+}

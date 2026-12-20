@@ -102,7 +102,7 @@ function careerNewOpen() {
   const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men';   // the profile's gender (src/profile.js): Women for Female, Men for Male, none following the category
   const mine = myClubTeam();
   careerDraft = { club:careerHomeFits(mine) ? mine : null, league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
-  $('cn-name').value = ''; $('cn-note').hidden = true;
+  $('cn-name').value = careerName(profile.name || ''); $('cn-note').hidden = true;   // the player's own name (Your Name, src/profile.js, 20 Dec 2026) as the career's First Name, there to change
   renderCareerNew(); careerShow('s-career-new');
   const pending = ART.state === 'idle' ? artLoad() : ART.state === 'loading' ? ART.promise : null;
   if (pending) pending.then(() => {

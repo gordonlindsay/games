@@ -2127,4 +2127,7 @@ LANG_WORDS.ja = {
   "Keep {0}":"{0}を残す",
   "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"{0}のキャリア、ヘッドコーチ、選手権、カップ、ロッカー、記録がこの端末から削除されます。元に戻せません。",
   "New Player##a player just added to the phone, not yet set up":"新しいプレーヤー",
+  "Your Name":"あなたの名前",
+  "First Name or Nickname":"名前またはニックネーム",
+  "Kept on This Device Only":"この端末にのみ保存されます",
 };

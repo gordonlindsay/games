@@ -471,6 +471,32 @@ await (async () => {
     await Promise.all([page.waitForEvent('load'), page.click('#b-players')]); await page.waitForTimeout(300);
     const added = await page.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, JSON.parse(localStorage.getItem('tryline.players')).list.length, JSON.parse(localStorage.getItem('tryline.v1')).who, !!localStorage.getItem('tryline.v1.before-players')]);
     ok(json(added) === json(['s-setup', 2, 'p2', true]), 'Add Player: the page loads again into the new player\'s setup, Ann kept (' + added.join(' | ') + ')');
+    // 9. the new player's setup: Cancel on its first step puts back the player who added them; a union in another language goes on in it
+    const su = () => page.evaluate(() => { const T = window.__tryline, r = T.profile.run(); return [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, r && T.profile.STEPS[r.step].id, document.getElementById('su-back').textContent, document.getElementById('su-back').disabled, document.documentElement.lang]; });
+    const first0 = await su();
+    ok(json(first0) === json(['s-setup', 'union', 'Cancel', false, 'en']), 'the new player\'s setup opens on Your Union, with Cancel where Back would be (' + first0.join(' | ') + ')');
+    await Promise.all([page.waitForEvent('load'), page.click('#su-back')]); await page.waitForTimeout(300);
+    const back = await page.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, window.__tryline.profile.get().name, JSON.parse(localStorage.getItem('tryline.players')).list.length, localStorage.getItem('tryline.p.p2'), JSON.parse(localStorage.getItem('tryline.v1')).who]);
+    ok(json(back) === json(['s-home', 'Ann', 1, null, 'p1']), 'Cancel: back on Ann\'s home, the new player gone with nothing left of them (' + back.join(' | ') + ')');
+    await page.evaluate(() => { window.__tryline.home.open('settings', null, 'team'); });
+    await Promise.all([page.waitForEvent('load'), page.click('#b-players')]); await page.waitForTimeout(300);
+    const fra = await page.evaluate(() => window.__tryline.lang.UNIONS.find(u => u.lang === 'fr').id);
+    await Promise.all([page.waitForEvent('load'), page.click(`#su-opts [data-v="${fra}"]`)]); await page.waitForTimeout(300);
+    const fr = await su();
+    ok(json(fr) === json(['s-setup', 'name', 'Retour', false, 'fr']), `${fra}: the page loads again in French, on at Your Name, Back there (` + fr.join(' | ') + ')');
+    await page.fill('#su-name', 'B\u00e9a'); await page.press('#su-name', 'Enter');
+    await page.evaluate(() => { const T = window.__tryline; T.profile.answer('junior'); T.profile.skip(); });
+    await page.click('#t-skip'); await page.click('#ck-skip'); await page.waitForTimeout(200);
+    const done = await page.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, window.__tryline.profile.get().name, JSON.parse(localStorage.getItem('tryline.v1')).settings.union, JSON.parse(localStorage.getItem('tryline.players')).list.map(e => e.id + (e.fresh ? '*' : '')).join(), document.getElementById('b-player').getAttribute('aria-label'), sessionStorage.getItem('tryline.setup')]);
+    ok(json(done) === json(['s-home', 'B\u00e9a', fra, 'p1,p3', 'Changer de joueur : B\u00e9a', null]), 'the end: B\u00e9a, her union kept, set up (no longer new; p3, as an id is never used twice), the badge in French (' + done.join(' | ') + ')');
+    await page.reload({ waitUntil:'load' }); await page.waitForTimeout(300);
+    const pick = await page.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, document.documentElement.lang, [...document.querySelectorAll('#pl-grid .pl-card')].map(b => b.getAttribute('aria-label')).join(' / ')]);
+    ok(pick[0] === 's-players' && pick[1] === 'fr' && /^Ann, Junior \/ B\u00e9a, Junior, En jeu \/ /.test(pick[2]), 'the next launch: Who\'s Playing? in the playing player\'s language, both named (' + pick.join(' | ') + ')');
+    // the home during a new player's setup ends it: a player like any other
+    await Promise.all([page.waitForEvent('load'), page.click('#pl-add')]); await page.waitForTimeout(300);
+    await page.evaluate(() => window.__tryline.debug.goHome()); await page.waitForTimeout(100);
+    const ended = await page.evaluate(() => JSON.parse(localStorage.getItem('tryline.players')).list.map(e => e.id + (e.fresh ? '*' : '')).join());
+    ok(ended === 'p1,p3,p4', 'the home during a new player\'s setup: they are a player from there (' + ended + ')');
     ok(!errors.length, 'no page errors (' + errors.slice(0, 3).join(' | ') + ')');
     await ctx.close();
     // six players and Add Player, and Manage Players, at every size

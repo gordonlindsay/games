@@ -279,7 +279,12 @@ const homeTabOf = el => (el && ((typeof el.closest === 'function' && el.closest(
    the focus there. */
 function goHome(focus) {
   if (typeof nativePutBack === 'function') nativePutBack();   // the app: a save Preferences gave back late goes in first (native.js)
-  if (typeof profileRun !== 'undefined') profileRun = null;   // a first launch's setup under way ends with nothing set (src/profile.js): the home is for a game that is set up, the app's late copy of a save included
+  if (typeof profileRun !== 'undefined' && profileRun) {   // a first launch's setup under way ends with nothing set (src/profile.js): the home is for a game that is set up, the app's late copy of a save included
+    const R = profileRun; profileRun = null;
+    if (typeof playersSetupDone === 'function') playersSetupDone();   // a player just added is a player from here (20 Dec 2026): no Cancel at their next setup, as there is none
+    if (R.unionLive) { profileAbandon(); return; }         // the page in a union picked but not kept: loaded again in the save's own language, quietly
+    if (R.union) unionSet(settings.union);                 // likewise a union in the same language: the save's own put back, nothing to load
+  }
   navOnly = null;
   homeStep = homeStepOf(focus);
   if (homeStep === 'settings') homeTab = homeTabOf(focus);

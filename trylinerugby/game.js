@@ -2349,6 +2349,9 @@ LANG_WORDS.fr = {
   "Keep {0}":"Garder {0}",
   "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"La carrière, le poste de sélectionneur, les championnats, les coupes, le vestiaire et les records de {0} seront effacés de cet appareil. Action irréversible.",
   "New Player##a player just added to the phone, not yet set up":"Nouveau joueur",
+  "Your Name":"Ton prénom",
+  "First Name or Nickname":"Prénom ou surnom",
+  "Kept on This Device Only":"Gardé sur cet appareil uniquement",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4479,6 +4482,9 @@ LANG_WORDS.es = {
   "Keep {0}":"Mantener a {0}",
   "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"La carrera, el puesto de seleccionador, los campeonatos, las copas, el vestuario y los récords de {0} se borrarán de este dispositivo. No se puede deshacer.",
   "New Player##a player just added to the phone, not yet set up":"Nuevo jugador",
+  "Your Name":"Tu nombre",
+  "First Name or Nickname":"Nombre o apodo",
+  "Kept on This Device Only":"Solo se guarda en este dispositivo",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6609,6 +6615,9 @@ LANG_WORDS.it = {
   "Keep {0}":"Tieni {0}",
   "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"Carriera, incarico da commissario tecnico, campionati, coppe, armadietto e record di {0} verranno cancellati da questo dispositivo. L’operazione non si può annullare.",
   "New Player##a player just added to the phone, not yet set up":"Nuovo giocatore",
+  "Your Name":"Il tuo nome",
+  "First Name or Nickname":"Nome o soprannome",
+  "Kept on This Device Only":"Salvato solo su questo dispositivo",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8739,6 +8748,9 @@ LANG_WORDS.ja = {
   "Keep {0}":"{0}を残す",
   "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"{0}のキャリア、ヘッドコーチ、選手権、カップ、ロッカー、記録がこの端末から削除されます。元に戻せません。",
   "New Player##a player just added to the phone, not yet set up":"新しいプレーヤー",
+  "Your Name":"あなたの名前",
+  "First Name or Nickname":"名前またはニックネーム",
+  "Kept on This Device Only":"この端末にのみ保存されます",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -19223,7 +19235,8 @@ function lockerFeet(col, r, p) {
   ctx.fillStyle = col;                                       // the outline and its width are the body's, already set
   for (const [s, y] of [[1, -0.32], [-1, 0.32]]) { ellipse(r*(0.32 + s*a), r*y, r*0.3, r*0.18); ctx.fill(); ctx.stroke(); }
 }
-// Device-wide personal bests. Only confirmed full-time results count for match feats.
+// Personal bests, kept in the save: each player's own where a phone has several (src/players.js, 20 Dec 2026), the phone's where it has
+// one. Only confirmed full-time results count for match feats.
 // Names are phrases (K_), shown with T_. Each line is drawn in the language when it is read (a.line), with its goal in it.
 const ACH = [
   ['carry',[15,30,50,80],[K_('First break'),K_('Into space'),K_('Half the pitch'),K_('From deep')],n=>T_('Gain {0} m in one carry',n)],
@@ -28591,7 +28604,12 @@ const homeTabOf = el => (el && ((typeof el.closest === 'function' && el.closest(
    the focus there. */
 function goHome(focus) {
   if (typeof nativePutBack === 'function') nativePutBack();   // the app: a save Preferences gave back late goes in first (native.js)
-  if (typeof profileRun !== 'undefined') profileRun = null;   // a first launch's setup under way ends with nothing set (src/profile.js): the home is for a game that is set up, the app's late copy of a save included
+  if (typeof profileRun !== 'undefined' && profileRun) {   // a first launch's setup under way ends with nothing set (src/profile.js): the home is for a game that is set up, the app's late copy of a save included
+    const R = profileRun; profileRun = null;
+    if (typeof playersSetupDone === 'function') playersSetupDone();   // a player just added is a player from here (20 Dec 2026): no Cancel at their next setup, as there is none
+    if (R.unionLive) { profileAbandon(); return; }         // the page in a union picked but not kept: loaded again in the save's own language, quietly
+    if (R.union) unionSet(settings.union);                 // likewise a union in the same language: the save's own put back, nothing to load
+  }
   navOnly = null;
   homeStep = homeStepOf(focus);
   if (homeStep === 'settings') homeTab = homeTabOf(focus);
@@ -35370,7 +35388,10 @@ const PROFILE_GENDERS = ['male', 'female', 'na'];           // what a save may h
 const PROFILE_BODIES = [K_('Male'), K_('Female')];                 // Your Look's Body row: look.g 0 or 1, and the gender with it (profileSexOf)
 const profileSexOf = look => PROFILE_GENDERS[look && look.g === 1 ? 1 : 0];
 const PROFILE_NUM = 5;                                      // the shirt that wears your look in a match: the fly-half, at the heart of the play (traits.js names the sevens shirts)
-const PROFILE_STEPS = [{ id:'age', title:K_('Age Group') }, { id:'level', title:K_('Difficulty') }, { id:'club', title:K_('Pick Your Club') }, { id:'look', title:K_('Your Look') }];
+/* Your Union and Your Name first (20 Dec 2026, the owner's choice for several players: "Player name" and "Language and union" steps, so
+   each player's setup starts in their own language and the picker can tell them apart). Your Union is Settings' Union card's words and
+   jerseys; a union in another language loads the page again there and goes on at Your Name (profileDraft). */
+const PROFILE_STEPS = [{ id:'union', title:K_('Your Union##the rugby union the player plays under') }, { id:'name', title:K_('Your Name') }, { id:'age', title:K_('Age Group') }, { id:'level', title:K_('Difficulty') }, { id:'club', title:K_('Pick Your Club') }, { id:'look', title:K_('Your Look') }];
 const profileAt = id => PROFILE_STEPS.findIndex(s => s.id === id);   // a step's place by its name, so Back, Skip and the dots follow the order
 /* The setup's Difficulty (1.10, the owner, 2026-11-16: "Difficulty level needs setting at the start too"; on the mock-ups, Build With Hard):
    Kids | Easy | Normal | Hard, the Difficulty row's four in its order (kidsSegSet's index), in equal quarters. Every level on one ground
@@ -35518,12 +35539,45 @@ const profileAuto = () => {                                // a person's first l
   try { return !!(document.body && !(typeof navigator !== 'undefined' && navigator.webdriver)); } catch (e) { return false; }
 };
 /* boot.js asks this as the game starts: the setup, only with no save at all and only for a person. */
-function profileBoot() { if (profileFirst && profileAuto()) profileSetupOpen(); }
-function profileSetupOpen() {
-  profileRun = { step:0, age:null, gender:null, level:null, club:null, nat:null, link:typeof linkPending !== 'undefined' ? linkPending : null, lookDraft:null, lookBegun:false };   // link: a team link's club (linkBoot, src/ui-menus.js), the Club step's card until a club is picked
+function profileBoot() {
+  const d = profileDraftTake();
+  if (d && profileAuto()) { profileSetupOpen(d); return; }  // the setup under way, loaded again in its union's language: on at Your Name
+  if (profileFirst && profileAuto()) profileSetupOpen();
+}
+function profileSetupOpen(d) {
+  profileRun = { step:0, union:d ? d.union : null, unionLive:!!d, name:null, age:null, gender:null, level:null, club:null, nat:null, link:typeof linkPending !== 'undefined' ? linkPending : null, lookDraft:null, lookBegun:false };   // link: a team link's club (linkBoot, src/ui-menus.js), the Club step's card until a club is picked. unionLive: the page is in the union picked, not yet kept
   if (typeof linkPending !== 'undefined') linkPending = null;
   profileFirst = false;                                    // the one time is spent: a link after this (hashchange, same tab) is asked as after any setup (linkBoot)
-  profileStep(0);
+  profileStep(d ? profileAt('name') : 0);
+}
+/* Your Union in another language (20 Dec 2026): the setup is not kept anywhere but here, so before the page loads again in that language a
+   draft of it goes into this tab's sessionStorage (tryline.setup: whose setup, the step to go on at, the union), never into the save. The
+   next start takes it once (profileDraftTake); boot.js reads its union first (profileDraftUnion), so the page is in that language from the
+   start. Nothing is kept of a setup left for the home (profileAbandon). With no sessionStorage the union is kept to the setup's end. */
+const PROFILE_DRAFT = 'tryline.setup';
+function profileDraftRead() {
+  const raw = typeof playersSession === 'function' ? playersSession(PROFILE_DRAFT) : null;
+  let d = null; try { d = raw ? JSON.parse(raw) : null; } catch (e) { d = null; }
+  const who = typeof playersOn === 'function' ? playersOn() || null : null;
+  return d && typeof d === 'object' && unionOf(d.union) && (d.who || null) === who ? { union:d.union } : null;   // another player's draft (a change since) is no draft
+}
+const profileDraftUnion = () => { const d = profileDraftRead(); return d ? d.union : null; };
+function profileDraftTake() {
+  const d = profileDraftRead();
+  if (typeof playersSession === 'function') playersSession(PROFILE_DRAFT, null);
+  return d;
+}
+function profileDraftWrite(union) {
+  if (typeof playersSession !== 'function') return false;
+  const who = typeof playersOn === 'function' ? playersOn() || null : null;
+  const text = JSON.stringify({ who, step:'name', union });
+  return playersSession(PROFILE_DRAFT, text) === text && playersSession(PROFILE_DRAFT) === text;   // read back: a full or refused sessionStorage is none
+}
+/* The setup left for the home with its union's language on the page but not kept: the page loads again in the save's own (quietly). */
+function profileAbandon() {
+  if (typeof playersSession === 'function') playersSession(PROFILE_DRAFT, null);
+  if (typeof playersQuiet === 'function') playersQuiet();
+  langReload();
 }
 const profileSetupCat = () => (profileRun ? profileCat(profileRun.age, profileRun.gender, settings.cat) || settings.cat : settings.cat);   // the team screen's category while it is the setup's Club
 /* The setup's Club opens on the club picked (coming back to it), else a team link's (#club=farnham: linkBoot, src/ui-menus.js), on its card
@@ -35545,14 +35599,49 @@ function profileStep(i, focus) {
     careerLookOpen('setup');
     return;
   }
+  profileHead(R);
+  if (st.id === 'union' || st.id === 'name') { profileStepWords(R, st.id, focus); return; }
+  $('su-why').hidden = true; $('su-opts').classList.remove('su-unions', 'su-named');
   const opts = st.id === 'age' ? PROFILE_AGES : PROFILE_LEVELS, now = st.id === 'level' ? R.level || profileSuggest(R.age) : R[st.id];   // the level the age group suggests is the card marked, until one is picked
   $('su-opts').classList.toggle('su-lvl', st.id === 'level');   // the levels: four quarters, chalk balls
+  $('su-opts').innerHTML = opts.map(o => `<button class="btn su-opt" data-v="${o.id}" aria-pressed="${o.id === now}" style="--k:${o.k}"><span class="su-pic">${profilePic(st.id, o)}</span><span class="su-word">${esc(T_(o.name))}</span>${o.line ? `<span class="su-line">${esc(o.line)}</span>` : ''}</button>`).join('');
+  for (const b of $('su-opts').querySelectorAll('[data-v]')) { b.addEventListener('click', () => profileAnswer(b.dataset.v)); if (['hard', 'international'].includes(b.dataset.v) && typeof storeMark === 'function') storeMark(b, 'hard'); }   // Hard: the game's lock on the free tier
+  showScreen('s-setup'); $('s-setup').scrollTop = 0;
+  profileFocus($('s-setup'), focus || DEFAULT_FOCUS['s-setup']());
+}
+/* The setup's top, on every step drawn here: where it is, the title, Back (none before the first step; for a player just added, Cancel there,
+   which puts back the player who added them: playersCancel, src/players.js), and Skip (Next once a name is typed). */
+function profileHead(R) {
+  const st = PROFILE_STEPS[R.step], fresh = typeof playersFresh === 'function' && playersFresh();
   $('su-step').innerHTML = profileDots(R.step);
   $('su-title').textContent = T_(st.title);
   $('su-quick').hidden = st.id !== 'level';
-  $('su-back').disabled = !R.step;                       // nothing before the first step: its slot kept empty (the title stands where it does on every step), and Skip the one way on
-  $('su-opts').innerHTML = opts.map(o => `<button class="btn su-opt" data-v="${o.id}" aria-pressed="${o.id === now}" style="--k:${o.k}"><span class="su-pic">${profilePic(st.id, o)}</span><span class="su-word">${esc(T_(o.name))}</span>${o.line ? `<span class="su-line">${esc(o.line)}</span>` : ''}</button>`).join('');
-  for (const b of $('su-opts').querySelectorAll('[data-v]')) { b.addEventListener('click', () => profileAnswer(b.dataset.v)); if (['hard', 'international'].includes(b.dataset.v) && typeof storeMark === 'function') storeMark(b, 'hard'); }   // Hard: the game's lock on the free tier
+  $('su-back').disabled = !R.step && !fresh;               // nothing before the first step: its slot kept empty (the title stands where it does on every step), and Skip the one way on
+  $('su-back').textContent = !R.step && fresh ? T_('Cancel') : T_('Back');
+  $('su-skip').textContent = st.id === 'name' && R.name ? T_('Next') : T_('Skip');
+}
+/* Your Union: the unions as Settings' card has them, each in its own shirt and its own name (never a crest or a flag), the one the game is
+   in marked. Your Name: one box for a first name or a nickname, kept on this device only, and nothing else asked. */
+function profileStepWords(R, id, focus) {
+  const o = $('su-opts');
+  o.classList.remove('su-lvl'); o.classList.toggle('su-unions', id === 'union'); o.classList.toggle('su-named', id === 'name');
+  $('su-why').hidden = false;
+  if (id === 'union') {
+    const now = R.union || unionId;
+    $('su-why').textContent = T_('Sets the game\'s language, the wind in miles or kilometres, and the advice in For Grown-Ups.');   // Settings' Union card's own line (index.html .lang-why)
+    o.innerHTML = UNIONS.map(u => `<button class="btn su-opt su-union" data-v="${u.id}" lang="${u.lang}" translate="no" aria-pressed="${u.id === now}">${jersey(unionKit(u))}<span>${esc(u.name)}</span></button>`).join('');
+    for (const b of o.querySelectorAll('[data-v]')) b.addEventListener('click', () => { if (!confirmSoon()) profileAnswer(b.dataset.v); });
+  } else {
+    $('su-why').textContent = T_('Kept on This Device Only');
+    o.innerHTML = `<input id="su-name" class="inp" type="text" maxlength="24" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-labelledby="su-title" aria-describedby="su-why" placeholder="${esc(T_('First Name or Nickname'))}">`;
+    const inp = $('su-name');
+    inp.value = R.name || (typeof profile !== 'undefined' && profile.name) || '';
+    const keep = () => { if (profileRun !== R) return; R.name = nameText(inp.value, PLAYER_NAME) || null; profileHead(R); };
+    inp.addEventListener('input', () => { if (!inp.isComposing) $('su-skip').textContent = inp.value.trim() ? T_('Next') : T_('Skip'); });
+    inp.addEventListener('change', keep);
+    inp.addEventListener('compositionend', keep);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); keep(); if (profileRun === R) profileStep(R.step + 1); } });
+  }
   showScreen('s-setup'); $('s-setup').scrollTop = 0;
   profileFocus($('s-setup'), focus || DEFAULT_FOCUS['s-setup']());
 }
@@ -35568,10 +35657,11 @@ function profileFocus(scr, to) {
   if (to && dev !== 'touch' && typeof to.focus === 'function') { to.focus({ preventScroll:true }); if (dev === 'pad') setFocus(to); return; }
   if (scr && typeof scr.focus === 'function') scr.focus({ preventScroll:true });
 }
-DEFAULT_FOCUS['s-setup'] = () => ($('su-opts').querySelector && ($('su-opts').querySelector('[aria-pressed="true"]') || $('su-opts').querySelector('[data-v]'))) || $('su-skip');
+DEFAULT_FOCUS['s-setup'] = () => ($('su-opts').querySelector && ($('su-opts').querySelector('[aria-pressed="true"]') || $('su-opts').querySelector('[data-v]') || $('su-opts').querySelector('#su-name'))) || $('su-skip');
 function profileAnswer(v) {
   const R = profileRun; if (!R) return;
   const st = PROFILE_STEPS[R.step];
+  if (st.id === 'union') { profileUnion(R, v); return; }
   if (st.id === 'age' && profileKnows(PROFILE_AGES, v)) { if (R.age !== v) R.level = null; R.age = v; }   // a new age group: its own level suggested again, a level picked for the old one cleared
   else if (st.id === 'level' && profileKnows(PROFILE_LEVELS, v)) {
     const go = () => { if (profileRun !== R) return; R.level = v; profileStep(R.step + 1); };
@@ -35582,16 +35672,29 @@ function profileAnswer(v) {
   else return;
   profileStep(R.step + 1);
 }
+/* A union picked on Your Union: the one the game is in, or another in the same language, goes on at once (unionSet: the wind's units and
+   the advice with it, the words the same); one in another language loads the page again in it, on at Your Name (profileDraft). */
+function profileUnion(R, v) {
+  const u = unionOf(v); if (!u) return;
+  if (v === unionId || u.lang === union().lang) { R.union = v; if (v !== unionId) unionSet(v); profileStep(R.step + 1); return; }
+  R.union = v;
+  if (profileDraftWrite(v)) { if (typeof playersQuiet === 'function') playersQuiet(); profileRun = null; langReload(); return; }
+  profileStep(R.step + 1);                                 // no sessionStorage: kept to the setup's end, and the page loads again in it then
+}
 function profileSkip() {                                   // this step left unanswered: what it would set stays as it was
   const R = profileRun; if (!R) return;
   const st = PROFILE_STEPS[R.step];
   if (st.id === 'look') { profileSetupEnd(!!R.lookBegun); return; }   // a look begun is never thrown away (Skip is not shown once it is: profileLookPicked)
   if (st.id === 'club') { R.club = null; R.nat = null; }
+  else if (st.id === 'name') { const inp = $('su-name'); R.name = inp ? nameText(inp.value, PLAYER_NAME) || null : R.name; }   // Next with a name typed, Skip with none
+  else if (st.id === 'union') { R.union = R.union || null; }   // Skip: the union the game is in, kept as no choice
   else R[st.id] = null;
   profileStep(R.step + 1);
 }
-function profileBack() {                                   // the step before, its answer kept; none before the first
-  const R = profileRun; if (!R || !R.step) return;
+function profileBack() {                                   // the step before, its answer kept; none before the first, but Cancel for a player just added
+  const R = profileRun; if (!R) return;
+  if (!R.step) { if (typeof playersFresh === 'function' && playersFresh() && playersCancel()) { profileRun = null; playersSession(PROFILE_DRAFT, null); } return; }   // refused (playersSay says so): the setup stays
+  if (PROFILE_STEPS[R.step].id === 'name') { const inp = $('su-name'); if (inp) R.name = nameText(inp.value, PLAYER_NAME) || null; }
   profileStep(R.step - 1, null);
 }
 /* The setup's Club (the team screen, pickMode 'setup'): the club picked, its country with it where the ladder knows it, then Your Look. */
@@ -35602,8 +35705,16 @@ function profileClubPick(t, group) {
 }
 /* The setup's answers set, then then(): every one given, the player made with them (withLook), whose sex is the gender. With no player
    made there is no gender, so the side stays as it was: Men, or Minis for a Mini. */
-function profileSetupSet(R, withLook, then) {
+function profileSetupSet(R, withLook, then, stay) {
   profileRun = null;
+  if (R.name) profile.name = R.name;                       // Your Name: kept on this device (the save), never asked again
+  let reload = false;
+  if (R.union && unionOf(R.union)) {                       // Your Union, as Settings' card keeps it: the device's own is no choice at all
+    if (R.union === unionDevice()) delete settings.union; else settings.union = R.union;
+    reload = !stay && unionOf(R.union).lang !== langCode;  // another language not yet on the page (no sessionStorage): the page loads again in it at the end
+  }
+  if (typeof playersSetupDone === 'function') playersSetupDone();   // a player just added is set up now: Cancel is gone, the picker names them
+  if (reload) { const go = then; then = () => { go(); if (typeof playersQuiet === 'function') playersQuiet(); langReload(); }; }
   if (R.club) { settings.myClub = keyOf(R.club); if (R.nat) settings.myNat = R.nat; }
   const made = !!(withLook && R.lookDraft), gender = made ? profileSexOf(R.lookDraft) : null;
   profile.look = made ? profileLookClean(R.lookDraft, gender) : null;
@@ -35626,7 +35737,7 @@ function profileQuickMatch() {
     const home = picked && !picked.legend && !isNation(picked) ? picked : weybridge;
     const away = keyOf(home) === keyOf(cobham) ? weybridge : cobham;
     startMatch(catTeam(home, settings.cat), catTeam(away, settings.cat), false);
-  });
+  }, true);                                                // never a reload into a match: a union in another language is in the page from its next start
 }
 $('su-quick').addEventListener('click', profileQuickMatch);
 $('su-back').addEventListener('click', profileBack);
@@ -35668,6 +35779,7 @@ function profileOpen(focus) {
 DEFAULT_FOCUS['s-profile'] = () => ($('pf-age').querySelector && $('pf-age').querySelector('[aria-pressed="true"]')) || $('pf-back');
 function profileRender() {
   const club = myClubTeam(), c = club || MY_PLAIN, n = myNatTeam(null);   // no club (1.10): the row reads Pick Your Club, the look in a plain kit
+  if (document.activeElement !== $('pf-name')) $('pf-name').value = profile.name || '';   // never under a thumb that is typing
   profileSeg('pf-age', true);
   $('pf-club').innerHTML = `${jersey(c)}<span class="pf-names"><b>${esc(club ? listName(c) : T_('My Team'))}</b><span>${esc(listName(n))}</span></span>`;
   $('pf-team').textContent = club ? T_('Change') : T_('Pick Your Club');   // no club: My Team, and Pick Your Club, as on the home's box
@@ -35706,6 +35818,18 @@ function profileGender(v) {
   if (!PROFILE_GENDERS.includes(v) || v === profile.gender) return;
   profileSet(profile.age, v, { level:false, then:profileShown });   // the gender moves the category, never the level
 }
+/* My Profile's Name (20 Dec 2026): a first name or nickname, cleaned as Career's First Name is (nameText: letters, spaces, hyphens and
+   apostrophes, twelve at most), kept as it is left (a change, Enter, the end of a Japanese word being composed); none is no name. */
+function profileNameSet(v) {
+  const n = nameText(v, PLAYER_NAME);
+  if ((profile.name || '') === n) { $('pf-name').value = n; return; }
+  if (n) profile.name = n; else delete profile.name;
+  $('pf-name').value = n;
+  save();
+  if (typeof playersHome === 'function') playersHome();     // the badge and the Team tab's row say the new name
+}
+$('pf-name').addEventListener('change', () => profileNameSet($('pf-name').value));
+$('pf-name').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); profileNameSet($('pf-name').value); if (e.target.blur) e.target.blur(); } });
 $('pf-back').addEventListener('click', () => goHome($('b-my')));
 $('pf-team').addEventListener('click', () => openTeams('my', null, { from:$('pf-team') }));   // My Team's picker, its old job: the club, then the country; back here after
 $('pf-look').addEventListener('click', () => {
@@ -36029,7 +36153,7 @@ function careerNewOpen() {
   const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men';   // the profile's gender (src/profile.js): Women for Female, Men for Male, none following the category
   const mine = myClubTeam();
   careerDraft = { club:careerHomeFits(mine) ? mine : null, league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
-  $('cn-name').value = ''; $('cn-note').hidden = true;
+  $('cn-name').value = careerName(profile.name || ''); $('cn-note').hidden = true;   // the player's own name (Your Name, src/profile.js, 20 Dec 2026) as the career's First Name, there to change
   renderCareerNew(); careerShow('s-career-new');
   const pending = ART.state === 'idle' ? artLoad() : ART.state === 'loading' ? ART.promise : null;
   if (pending) pending.then(() => {
@@ -37710,7 +37834,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   picker:{ PICK, paid:pickPaid, PICK_HEMI, PICK_HEMI_SHORT, ladder:pickLadder, ladderOf:pickLadderOf, countries:pickCountries, clubGroups:pickClubGroups, homeLine:pickHomeLine, find:pickFind, state:() => pick, view:s => pickView[s], build:pickBuild, step:pickStep, at:pickAt, group:pickGroupStep, country:pickCountry, set:pickSet, go:pickGo, primary:pickPrimary, ready:pickReady, kickOff:pickKickOff, fav:pickFav, nav:pickNav, press:pickPress, back:pickBack, shoulder:pickShoulder, lift:pickLift, lifted:pickLifted, hint:pickHint, hintState:pickHintState, first:() => DEFAULT_FOCUS['s-teams'](), key:pickKeyDown,
     filter:pickFilter, filterHow:pickFilterHow, lastPress:() => lastPress, touchFirst, fieldMayFocus, filterClose:pickFilterClose, filterShut:pickFilterShut, filterPick:pickFilterPick, filterTap:pickFilterTap, filterSel, filterType:pickFilterType, filterStep, filterNav:pickFilterNav, filterRoot, filterSearch, filterKb:pickFilterKb, filterable:pickFilterable, findWord:pickFindWord, filterState:() => FL, filterFirst:() => DEFAULT_FOCUS['m-filter'](), resize:pickResize, click:pickClick, one:pickOne, who:pickWho, where:pickWhere, panel:pickPanel, fit:pickFit, made:pickMade, league:pickLeague, HEMI:NATION_HEMI, LIST_HOME, URC_HOME, LIST_LOCAL, LEAGUE_SHORT, LIST_GROUP, PICK_RECENT, PICK_FAV, PICK_KEY, PICK_GROUP },   // the team screen (src/ui-menus.js)
   profile:{ AGES:PROFILE_AGES, GENDERS:PROFILE_GENDERS, LEVELS:PROFILE_LEVELS, at:profileAt, suggest:profileSuggest, setupClub:profileSetupClub, lookClub:profileLookClub, BODIES:PROFILE_BODIES, NUM:PROFILE_NUM, STEPS:PROFILE_STEPS, get:() => profile, set:v => { profile = v; }, clean:cleanProfile, saved:profileSaved, lookClean:profileLookClean, cat:profileCat, level:profileLevel, apply:profileSet, natOf:profileNatOf, careerCat:profileCareerCat, careerLook:profileCareerLook, you:profileYou,
-    first:() => profileFirst, setFirst:v => { profileFirst = !!v; }, auto:profileAuto, boot:profileBoot, open:profileSetupOpen, run:() => profileRun, step:profileStep, answer:profileAnswer, skip:profileSkip, back:profileBack, clubPick:profileClubPick, end:profileSetupEnd, setupCat:profileSetupCat,
+    first:() => profileFirst, setFirst:v => { profileFirst = !!v; }, auto:profileAuto, boot:profileBoot, open:profileSetupOpen, draftUnion:profileDraftUnion, draftTake:profileDraftTake, draftWrite:profileDraftWrite, abandon:profileAbandon, nameSet:profileNameSet, union:profileUnion, run:() => profileRun, step:profileStep, answer:profileAnswer, skip:profileSkip, back:profileBack, clubPick:profileClubPick, end:profileSetupEnd, setupCat:profileSetupCat,
     profileOpen, render:profileRender, age:profileAge, gender:profileGender, settings:profileSettings, decides:profileDecides, catFixed:() => pickCatFixed(), homePic:profileHomePic, draw:profileDraw, artIn:profileArtIn, lookFor:() => lookFor, lookDraft, lookOpen:careerLookOpen, lookSet:careerLookSet },
   lang:{ LANGS, UNIONS, ADVICE:UNION_ADVICE, says:unionSays, union:() => unionId, setUnion:unionSet, unionDevice, mph:windMph, WORDS:LANG_WORDS, set:langSet, get:() => langCode, device:langDevice, page:langPage, T:T_, TN:TN_, side:sideName, num:langNum, listen:v => { langMissed = v; }, missed:() => langMissed, open:langOpen, close:langClose, choose:langChoose, card:() => langCard, setReload:f => { langReload = f; }, watching:() => !!langWatching },   // src/lang.js
   opposition:{ plan:cpuPlan, identity:cpuIdentity, choice:cpuPlanChoice, styles:CPU_PLANS },
@@ -37741,7 +37865,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
 function start(data) {
   load();
   if (data && ('champ' in data || data.settings || data.custom || 'champHistory' in data || 'seasonSerial' in data || 'career' in data || 'importLeague' in data || 'store' in data || 'cup' in data || 'locker' in data || 'profile' in data || 'form' in data)) restore(data);
-  unionSet(settings.union);                                 // before anything is drawn: the save's union and its language, or the device's (src/lang.js)
+  unionSet((typeof profileDraftUnion === 'function' ? profileDraftUnion() : null) ?? settings.union);   // before anything is drawn: the save's union and its language, or the device's (src/lang.js); a setup under way loaded again in the union it picked, that one (src/profile.js, 20 Dec 2026)
   if(career&&!career.path)sevenMigrate(career);
   resize(); setDesk();
   setTimeout(artLoad, 0);                                   // in every case: the demo behind the menu uses them, whatever camera is saved. In the background: an empty pitch or the code-drawn men until they are in, or if they never come

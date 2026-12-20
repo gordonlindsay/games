@@ -1,4 +1,5 @@
-// Device-wide personal bests. Only confirmed full-time results count for match feats.
+// Personal bests, kept in the save: each player's own where a phone has several (src/players.js, 20 Dec 2026), the phone's where it has
+// one. Only confirmed full-time results count for match feats.
 // Names are phrases (K_), shown with T_. Each line is drawn in the language when it is read (a.line), with its goal in it.
 const ACH = [
   ['carry',[15,30,50,80],[K_('First break'),K_('Into space'),K_('Half the pitch'),K_('From deep')],n=>T_('Gain {0} m in one carry',n)],

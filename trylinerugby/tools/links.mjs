@@ -17,6 +17,9 @@ import { fileURLToPath } from 'node:url';
 process.env.SEED ??= '73';
 const { T, rndCalls, fire } = await import('./harness.mjs');
 const F = T.profile, D = T.debug, X = T.teams, H = T.home, C = T.career, K = T.cups, P = T.picker, S = T.store, $ = id => document.getElementById(id);
+// re-pinned 20 Dec 2026 (several players on one phone): the setup opens on Your Union, then Your Name, before the Age Group these checks
+// begin at; F.open skips both (tools/profile.mjs checks the two steps)
+{ const open0 = F.open; F.open = d => { open0(d); if (F.run() && F.STEPS[F.run().step].id === 'union') { F.skip(); F.skip(); } }; }
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } if (process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
 const json = JSON.stringify;
@@ -165,10 +168,11 @@ const flHeads = () => FL().cols.map(c => c.head).join();
 // 4. The setup's Difficulty step: second of four, the age group's level marked, Hard locked on the free tier, Leave Minis? for a Mini
 {
   fresh();
-  ok(json(F.STEPS.map(s => s.id)) === json(['age', 'level', 'club', 'look']) && F.STEPS[1].title === 'Difficulty' && json(F.LEVELS.map(l => l.name)) === json(['Minis', 'Juniors', 'Adults', 'Professional', 'International']) && json(F.LEVELS.map(l => l.n)) === json([1, 2, 3, 4, 5]), 'the second setup step shows all five named difficulty levels');
+  // re-pinned 20 Dec 2026 (several players): Your Union and Your Name come first, so Difficulty is the fourth of six, straight after Age Group
+  ok(json(F.STEPS.map(s => s.id)) === json(['union', 'name', 'age', 'level', 'club', 'look']) && F.STEPS[F.at('level')].title === 'Difficulty' && F.at('level') === F.at('age') + 1 && json(F.LEVELS.map(l => l.name)) === json(['Minis', 'Juniors', 'Adults', 'Professional', 'International']) && json(F.LEVELS.map(l => l.n)) === json([1, 2, 3, 4, 5]), 'the step after Age Group shows all five named difficulty levels');
   for (const [age, want] of [['mini', 'kids'], ['junior', 'easy'], ['adult', 'normal'], [null, 'normal']]) ok(F.suggest(age) === want, `${age || 'no age group'}: ${want} suggested`);
   F.open(); F.answer('junior');
-  ok(F.STEPS[F.run().step].id === 'level' && F.run().level === null && $('su-title').textContent === 'Difficulty' && /aria-label="2 of 4"/.test($('su-step').innerHTML), 'a Junior: the Difficulty step, 2 of 4, nothing picked yet (Easy marked: measured in the browser part)');
+  ok(F.STEPS[F.run().step].id === 'level' && F.run().level === null && $('su-title').textContent === 'Difficulty' && /aria-label="4 of 6"/.test($('su-step').innerHTML), 'a Junior: the Difficulty step, 4 of 6, nothing picked yet (Easy marked: measured in the browser part)');
   F.skip(); ok(F.STEPS[F.run().step].id === 'club' && F.run().level === null, 'Skip keeps the age group\'s level');
   F.skip(); T.sidesOf.careerLookSet('g', 1); F.end(true);
   ok(st.diff === 0 && !st.kids && st.cat === 'women', `the setup ended: a Junior's Easy (diff ${st.diff}, kids ${st.kids}), her player made, Women`);
@@ -321,7 +325,7 @@ async function browserChecks() {
       // five balls), the suggestion marked, Hard's and International's lock on the free tier (profileStep's storeMark)
       const lvl = await page.evaluate(MEASURE => {
         const T = window.__tryline, $ = id => document.getElementById(id), out = {};
-        T.store.setTier('free'); T.profile.open(); T.profile.answer('junior');
+        T.store.setTier('free'); T.profile.open(); T.profile.skip(); T.profile.skip(); T.profile.answer('junior');   // Your Union and Your Name skipped (20 Dec 2026)
         const cards = [...$('su-opts').querySelectorAll('[data-v]')], r = cards.map(c => c.getBoundingClientRect());
         out.cards = cards.map(c => c.dataset.v).join(); out.marked = (cards.find(c => c.getAttribute('aria-pressed') === 'true') || {}).dataset?.v;
         out.even = r.every(q => Math.abs(q.width - r[0].width) < 1 && Math.abs(q.top - r[0].top) < 1) && r[0].width > 0;

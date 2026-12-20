@@ -298,6 +298,7 @@
 <section class="screen" id="s-setup" tabindex="-1" aria-labelledby="su-step su-title" hidden>
   <div class="su">
     <div class="su-head"><button class="btn su-back" id="su-back" data-back disabled>Back</button><div class="su-name"><p class="eyebrow" id="su-step"></p><h2 class="title" id="su-title">Age Group</h2></div><button class="btn su-skip" id="su-skip">Skip</button></div>
+    <p class="su-why" id="su-why" hidden></p>
     <div class="su-opts" id="su-opts" role="group" aria-labelledby="su-title"></div>
     <button type="button" class="btn primary su-quick" id="su-quick" hidden>Play a Quick Match</button>
   </div>
@@ -320,6 +321,7 @@
         <button class="btn" id="pf-look">Change Look</button>
       </div>
       <div class="pf-rows">
+        <div class="field"><span class="lbl" id="pf-name-l">Name</span><input class="inp" id="pf-name" type="text" maxlength="24" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-labelledby="pf-name-l" aria-describedby="pf-name-why" placeholder="First Name or Nickname"><span class="pf-why" id="pf-name-why">Kept on This Device Only</span></div>
         <div class="field"><span class="lbl" id="pf-age-l">Age Group</span><div class="seg pf-age" id="pf-age" role="group" aria-labelledby="pf-age-l"></div></div>
         <div class="field"><span class="lbl">My Team</span><div class="pf-team"><span class="pf-club" id="pf-club"></span><button class="btn" id="pf-team">Change</button></div></div>
       </div>

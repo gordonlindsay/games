@@ -402,7 +402,7 @@ function pageScenes(T, H) {
     /* ---------- the first launch ---------- */
     'setup': async () => {
       const R = T.profile;
-      R.open(); await cap('age', 's-setup');
+      R.open(); R.step(R.at('age')); await cap('age', 's-setup');   // Your Union and Your Name first since 20 Dec 2026: the setup-who scene
       // #56: the setup has no gender question, and Play a Quick Match moved to the Difficulty step
       for (const age of ['mini', 'junior', 'adult']) { R.step(R.at('age')); R.answer(age); R.step(R.at('level')); await cap('level-' + age, ['s-setup', 'su-quick']); }
       R.step(R.at('club')); await cap('club', 'm-filter');
@@ -411,6 +411,18 @@ function pageScenes(T, H) {
       R.step(R.at('look')); await cap('look', ['s-career-look', 'ck-skip', 'ck-body-f']);   // #56: Your Look's Male | Female row, always there, sets the teams
       click($('ck-tab-hair')); click($('ck-hair').children[3]); await cap('look-begun', ['s-career-look', 'ck-done']);   // Hair Colour's tab first: one grid at a time (2026-12-19)
       click($('ck-body').children[1]); await cap('look-female', ['s-career-look', 'ck-body-f']);
+    },
+    'setup-who': async () => {                                // Your Union and Your Name (20 Dec 2026, several players on one phone)
+      const R = T.profile;
+      R.open(); await cap('union', ['s-setup', 'su-why']);
+      R.step(R.at('name')); await cap('name', ['s-setup', 'su-name', 'su-why']);
+      $('su-name').value = 'Alexandra-Lo'; R.run().name = 'Alexandra-Lo'; R.step(R.at('name')); await cap('name-typed', ['s-setup', 'su-name']);
+      // a player just added (as Add Player leaves storage, without its reload): Cancel on the first step
+      T.players.reset(); T.players.ensure();
+      localStorage.setItem('tryline.p.p2', JSON.stringify({ settings:{ myClubLegacy:false }, profile:{ age:'adult', gender:null, look:null, name:'Ann' }, who:'p2' }));
+      localStorage.setItem('tryline.players', JSON.stringify({ v:1, on:'p1', n:2, list:[{ id:'p2', c:0 }, { id:'p1', c:1, fresh:1, prev:'p2' }], gone:[] }));
+      T.players.reset(); T.players.boot(); R.open(); await cap('union-added', ['s-setup', 'su-back']);
+      R.end(false); own('FAR'); T.profile.set({ age:'junior', gender:null, look:null, name:'Alexandra-Lo' }); T.profile.profileOpen(); await cap('profile-name', ['s-profile', 'pf-name']);
     },
     'profile': async () => {
       own('FAR'); T.profile.set({ age:'adult', gender:'male', look:null }); T.profile.profileOpen(); await cap('adult', 's-profile');
