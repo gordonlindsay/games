@@ -415,7 +415,9 @@ begin('two player');
   steps(12); ok(S.side(1).pass && S.side(1).pass.t > C.LONG.arm && M().ball.state === 'held', 'past 0.18s it is still in hand, charging');
   // (20 Dec 2026, ee1c4fd: the hold sets the pass's length, PASS_LEN in src/passing.js) the ring steps out man by man after LONG.arm and goes
   // gold only once the length reaches past the nearest man (11m here; 0.45s on this staging, so it is looked at 0.52s), and a full hold throws
-  // itself at PASS_LEN.full (0.75s), not LONG.auto's 0.6s. Before it the ring was gold at 0.2s and the ball left at 0.6s
+  // itself at PASS_LEN.full (0.75s), not LONG.auto's 0.6s. Before it the ring was gold at 0.2s and the ball left at 0.6s, so at 0.22s, past
+  // the arm but short of the nearest man, it is not gold yet
+  ok(!C.shownPass(c1).gold, `past the arm but short of the nearest man, the ring is not gold yet (${S.side(1).pass.t.toFixed(3)}s)`);
   steps(18); const shown = C.shownPass(c1); ok(shown.gold && shown.to && shown.to.team === 1 && (shown.to.x - c1.x) > 0 && M().ball.state === 'held', `held on, the ring is gold on the next man out, behind him in his own direction (${shown.to && shown.to.x.toFixed(1)} v ${c1.x.toFixed(1)})`);
   { let n = 31; while (S.side(1).pass && n < 90) { T.update(STEP); n++; }
     ok(M().ball.state === 'air' && M().ball.f.long && M().ball.f.team === 1 && !S.side(1).pass && Math.abs(n*STEP - C.PASS_LEN.full) <= STEP + 1e-9, `at ${C.PASS_LEN.full}s it throws itself as a long pass by team 1 (${(n*STEP).toFixed(3)}s)`); }
@@ -695,8 +697,10 @@ begin('marks');
   ok(C.canDive(S.ctrlOf(1)) && D.cueOf(1) === 'Tackle' && D.cueOf(0) === null, `a defender within reach: Player 2's chip reads Tackle (${D.cueOf(1)})`);
   d = draw(); ok(d.texts.some(([t, f]) => t === '/ · TACKLE' && f === '#ff5fd2'), 'drawn as / · TACKLE');
   pair(); D.setTwo(true); K.stageDrop({ x:60, y:35 }, [], 1);
-  // (20 Dec 2026, ee1c4fd) Long reads once the hold's length is past the nearest man (shownPass gold, PASS_LEN), 0.37s here, not at LONG.arm
-  { const c1 = S.ctrlOf(1); c1.hold = 1; inputs[1].aPressed = true; inputs[1].aDown = true; T.update(STEP); steps(30); }
+  // (20 Dec 2026, ee1c4fd) Long reads once the hold's length is past the nearest man (shownPass gold, PASS_LEN), 0.45s here, not at LONG.arm:
+  // at 0.22s, past the arm, it is not Long yet, and at 0.52s it is
+  { const c1 = S.ctrlOf(1); c1.hold = 1; inputs[1].aPressed = true; inputs[1].aDown = true; T.update(STEP); steps(12);
+    ok(S.side(1).pass && S.side(1).pass.t > C.LONG.arm && D.cueOf(1) !== 'Long', `past the arm but short of the nearest man, Pass does not read Long yet (${D.cueOf(1)})`); steps(18); }
   ok(S.side(1).pass && S.side(1).pass.t > C.LONG.arm && S.side(1).pass.t < C.PASS_LEN.full && D.cueOf(1) === 'Long', `held past the nearest man, Pass reads Long (${D.cueOf(1)})`);
   d = draw(); ok(d.texts.some(([t]) => t === 'LONG'), 'Long is a state, drawn without a key');
   inputs[1].aDown = false; steps(2);
