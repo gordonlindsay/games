@@ -681,6 +681,7 @@ async function browserChecks() {
         const T = window.__tryline, C = T.career, X = T.teams, K = T.cups;
         const cr = C.create({ name:'Alfie', pos:'B', num:7, club:X.NATIONAL.flat().find(t => t.id === 'BTH') }); C.set(cr); cr.year = 9;
         cr.trophies = [].concat(...C.KINDS.map(k => Array.from({ length:12 }, (_, i) => ({ kind:k, year:i + 1, name:'Bath' }))));
+        cr.life.done = cr.season.id + ':0';   // round 1's dilemma answered (20 Dec 2026): a waiting one is its own full-screen card, and the hub with the row is behind it
         C.open(); await window.__frames();
         const cab = document.querySelector('#cr-card .cr-cab'), cups = [...cab.querySelectorAll('.cr-cup')];
         return { kinds:cups.map(c => c.dataset.kind).join(), shape:cups.every(c => getComputedStyle(c.querySelector('i')).webkitMaskImage === K.trophyMask(c.dataset.kind) && getComputedStyle(c.querySelector('i')).maskImage === K.trophyMask(c.dataset.kind)),

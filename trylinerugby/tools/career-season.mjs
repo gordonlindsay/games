@@ -577,6 +577,9 @@ async function browserChecks() {
     'look':`C.newOpen(); window.__wait = T.behind.ART.state === 'ready' ? null : T.behind.ART.promise || T.behind.artLoad(); $('cn-look-go').click();`,
     'look-women':`C.newOpen(); C.catPick(1); window.__wait = T.behind.ART.state === 'ready' ? null : T.behind.ART.promise || T.behind.artLoad(); $('cn-look-go').click(); C.lookSet('style', 10); C.lookSet('b', 1.12);`,
     'hub-dilemma':`var cr = mk({}); cr.year = 2; C.open();`,
+    // the full-screen dilemma card (20 Dec 2026) with a career story: its context line, two choices, then three (a French club's calls)
+    'hub-story':`var cr = C.start({ name:'Alfie', pos:'B', num:7, club:club('BTH') }); C.open();`,
+    'hub-story-three':`var cr = C.start({ name:'Alfie', pos:'B', num:7, club:X.FRANCE[0] }); cr.path.bond = 'mate'; cr.path.route = 'club'; cr.totals.matches = 5; C.open();`,
     'hub-league':`var cr = mk({}); cr.year = 9; rounds(cr, 2); cr.life.done = cr.season.id + ':2'; cr.trophies = [].concat(...['league', 'euro', 'world', 'tour', 'triple'].map(k => Array.from({ length:12 }, (_, i) => ({ kind:k, year:i + 1, name:'Bath' })))); C.open();`,
     'end-league':`var cr = mk({}); cr.year = 2; finish(cr, 1); C.open();`,
     'hub-euro':`var cr = euro({}); C.open();`,
@@ -643,7 +646,7 @@ async function browserChecks() {
             const jb = box(j), nb = box(nm), gap = t.classList.contains('r') ? jb.left - nb.right : nb.left - jb.right;
             if (jb.width < 33.5 || gap < 8) cut.push(`${nm.textContent.trim().slice(0, 16)} jersey ${Math.round(jb.width)}px, gap ${Math.round(gap)}px`);
           }
-          const act = s.querySelector('#cr-play:not([hidden]), #ce-go, #br-go, #cd-back, #cn-go, #ck-back');
+          const act = s.querySelector('#cr-play:not([hidden]), #cr-ask:not([hidden]) .cr-opt, #ce-go, #br-go, #cd-back, #cn-go, #ck-back');   // the card's first choice while a dilemma waits (20 Dec 2026)
           const a = act && box(act);
           const pic = s.id === 's-career-look' ? { art:!document.getElementById('ck-pic').hidden, shirt:!document.getElementById('ck-shirt').hidden } : null;   // Your Look: the art's picture, or his shirt
           return { name:s.id, scroll:s.scrollHeight - s.clientHeight, over:over.slice(0, 4), small:small.slice(0, 4), cut:cut.slice(0, 4), act:a ? a.bottom <= innerHeight + 0.5 && a.top >= 0 : true, pic };
@@ -670,6 +673,25 @@ async function browserChecks() {
         return out;
       }, PRELUDE + '\n' + STATES['draw-world']);
       ok(json(pad) === json(['cd-back', 's-career']), `${w}x${h}: a controller on the draw lands on Back to Career, and Back goes to the hub (${json(pad)})`);
+      // the dilemma card (20 Dec 2026): it opens with a picture on every choice; a controller's first press lands on the first choice and
+      // pressing it answers and brings the hub back with the ring on Play Match; B on the card goes to the menu, never into a match; and the
+      // keyboard's Enter on a choice answers it too, its focus then on Play Match
+      const card = await page.evaluate(src => {
+        (0, eval)(src);
+        const T = window.__tryline, $ = id => document.getElementById(id), screen = () => [...document.querySelectorAll('.screen')].find(x => !x.hidden).id, out = {};
+        out.open = !$('cr-ask').hidden && $('cr-hub').hidden && [...document.querySelectorAll('#cr-dilemma .cr-opt')].every(b => b.querySelector('svg.dk-art') && b.querySelector('svg.dk-art').getBoundingClientRect().height >= 60);
+        const first = T.navMove(0, 0, 0); out.first = first && first.dataset.o;
+        T.navPress(0); out.after = [screen(), !$('cr-ask').hidden, !$('cr-play').hidden, T.debug.focus() && T.debug.focus().id];
+        T.career.set(null); T.debug.goHome(); (0, eval)(src);
+        T.navBack(0); out.back = [screen(), !!T.debug.focus() && T.debug.focus().id];
+        return out;
+      }, PRELUDE + '\n' + STATES['hub-dilemma']);
+      ok(card.open && card.first === '0' && json(card.after) === json(['s-career', false, true, 'cr-play']) && card.back[0] === 's-home', `${w}x${h}: the dilemma card: a picture on each choice, the first press on the first choice, pressed it answers and the hub is back with the ring on Play Match, B goes to the menu (${json(card)})`);
+      await page.evaluate(src => { (0, eval)(src); document.querySelector('#cr-dilemma .cr-opt').focus(); }, PRELUDE + '\n' + STATES['hub-dilemma']);
+      await page.keyboard.press('Enter');
+      const keys = await page.evaluate(() => [document.activeElement && document.activeElement.id, document.getElementById('cr-ask').hidden, document.getElementById('cr-play').hidden]);
+      ok(json(keys) === json(['cr-play', true, false]), `${w}x${h}: the keyboard: Enter on a choice answers it, the hub is back and the focus on Play Match (${json(keys)})`);
+      await page.evaluate(() => { const T = window.__tryline; T.career.set(null); T.debug.goHome(); });
       // New Player and Your Look with a controller or the keyboard: every button reached by moving the ring, Change Look into Your Look,
       // and Back (B, Escape) from Your Look to New Player with the picks kept
       for (const st of ['new', 'look']) {
