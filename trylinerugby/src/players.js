@@ -33,7 +33,7 @@ const PLAYERS_MAX = 6;                                       // six players a ph
 /* An index is read with more (20 Dec 2026, the review: a newer build's seven had one player dropped, and that player's tryline.v1 was then
    kept under another's id, so the next change overwrote a save). This build never adds past six, but never drops a player it finds. */
 const PLAYERS_READ = 99;
-const PLAYER_NAME = 12;                                      // a first name or nickname, as Career's First Name (careerName): enough to tell a family apart
+const PLAYER_NAME = 12;                                      // a first name or nickname, as Career's First Name (careerName): enough to tell a family apart. The boxes' maxlength is 12 too (#su-name, #pf-name: the review, 20 Dec 2026, found 24 cut Isabella-Rose to Isabella-Ros without a word)
 const PLAYERS_PHONE = ['sound', 'commentary', 'cam', 'camPick', 'twoHints', 'twoDiff', 'sduel'];   // the settings that belong to the phone, not a player
 const PLAYERS_COLOURS = ['#5fd38a', '#5fb8ff', '#ff9f43', '#ff7a9a', '#c39bff', '#f2d14a'], PLAYERS_INK = '#0b1a12';   // a badge's fill, one a player, with dark ink (tools/players.mjs: 4.5:1 at least)
 /* What the saves may take, in characters, before Add Player says there is no room. An assumption, not a measurement: WebKit's quota is not

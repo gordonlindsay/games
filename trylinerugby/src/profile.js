@@ -283,7 +283,7 @@ function profileStepWords(R, id, focus) {
     for (const b of o.querySelectorAll('[data-v]')) b.addEventListener('click', () => { if (!confirmSoon()) profileAnswer(b.dataset.v); });
   } else {
     $('su-why').textContent = T_('Kept on This Device Only');
-    o.innerHTML = `<input id="su-name" class="inp" type="text" maxlength="24" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-labelledby="su-title" aria-describedby="su-why" placeholder="${esc(T_('First Name or Nickname'))}">`;
+    o.innerHTML = `<input id="su-name" class="inp" type="text" maxlength="12" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-labelledby="su-title" aria-describedby="su-why" placeholder="${esc(T_('First Name or Nickname'))}">`;
     const inp = $('su-name');
     inp.value = R.name || (typeof profile !== 'undefined' && profile.name) || '';
     const keep = () => { if (profileRun !== R) return; R.name = nameText(inp.value, PLAYER_NAME) || null; profileHead(R); };
