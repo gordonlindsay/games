@@ -87,7 +87,7 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   // index.html: every new element starts hidden, so the page is as it was before a line of script runs
   ok(/<button class="btn" id="b-grown" hidden>Grown-Ups<\/button>/.test(html) && /<span class="my-fan" id="st-fan" hidden><\/span>/.test(html) && /<div class="modal" id="m-store" hidden>/.test(html) && /<span id="st-locked" hidden>Locked<\/span>/.test(html), 'Grown-Ups, the badge, the card and the Locked note start hidden');
   // the home: storeRender changes nothing while the store is not live
-  const els = ['b-champ', 'b-career', 'b-grown', 'st-fan', 'my-box', 'hp-settings', 't-go', 'b-comps', 'b-set', 'b-import'].map($);   // the team screen's primary carries its entry's lock (Create Team, Add Your Team) since the side-by-side screen
+  const els = ['b-champ', 'b-career', 'b-manage', 'b-quickgame', 'b-grown', 'st-fan', 'my-box', 'hp-settings', 't-go', 'b-comps', 'b-set', 'b-import'].map($);   // the team screen's primary carries its entry's lock (Create Team, Add Your Team) since the side-by-side screen
   const seg = document.querySelectorAll('.seg[data-key]').find(g => g.dataset.key === 'diff');
   const look = () => JSON.stringify([...els, ...seg.children].map(e => [e.hidden, e.classList.contains('locked'), e.classList.contains('grown'), e.classList.contains('note')]));
   $('b-grown').hidden = true; $('st-fan').hidden = true;
@@ -165,14 +165,14 @@ const SHARE_WORDS = '% of what we receive for every Super Fan unlock goes to the
   ok($('b-champ').classList.contains('locked') && $('b-champ').textContent === 'Continue Championship' && !$('champ-note').hidden, 'Continue Championship keeps its label and its note, with a lock');
   ok($('b-career').classList.contains('locked') && !$('b-match').classList.contains('locked') && /^Continue · /.test($('game-note').textContent) && /^Continue · /.test($('career-note').textContent), 'the Career tile likewise, its note kept; Game free, its note the championship\'s (1.10: Continue gone from the home, a championship and a career under way)');
   const seg = document.querySelectorAll('.seg[data-key]').find(g => g.dataset.key === 'diff');
-  ok(!$('b-grown').hidden && $('hp-settings').classList.contains('grown') && $('b-comps').classList.contains('locked') && $('b-career').classList.contains('locked') && !$('b-match').classList.contains('locked') && !$('b-quick').classList.contains('locked') && !$('b-drills').classList.contains('locked') && !$('b-set').classList.contains('locked'), 'Grown-Ups in Settings beside Sound and Match Help; Competitions and the Career box carry the lock, Match, Quick Match, Skill Games and Settings none');
+  ok(!$('b-grown').hidden && $('hp-settings').classList.contains('grown') && $('b-comps').classList.contains('locked') && $('b-career').classList.contains('locked') && !$('b-match').classList.contains('locked') && !$('b-quickgame').classList.contains('locked') && !$('b-manage').classList.contains('locked') && !$('b-drills').classList.contains('locked') && !$('b-set').classList.contains('locked'), 'Grown-Ups in Settings beside Sound and Match Help; Competitions and Career carry the lock, Play, the Quick Match bar, Manage (no job: a new one is free), Train Skills and the Settings gear none (b-quickgame and b-manage since 20 Dec 2026, the owner\'s five-mode menu)');
   $('b-champ').click();
   ok(!$('m-store').hidden && S.ui().mode === 'unlock' && S.ui().feature === 'champ' && $('s-hub').hidden && !$('s-home').hidden, 'Championship opens the Unlock card, not the hub');
   ok($('st-eyebrow').textContent === 'Unlock' && $('st-title').textContent === 'Championship', 'Unlock · Championship');
   ok($('st-offers').innerHTML === '' && $('st-restore').hidden, 'with no App Store link yet: nothing to buy here and no Restore Purchases on the web');
   S.close();
-  C.open();
-  ok(!$('m-store').hidden && S.ui().feature === 'career' && !$('s-home').hidden, 'Career opens the Unlock card, not the career');
+  C.open();   // as on main again since 20 Dec 2026, the owner's five-mode menu: Head Coach is Manage's, so Career has no chooser in front of it
+  ok(!$('m-store').hidden && S.ui().feature === 'career' && S.ui().mode === 'unlock' && !$('s-home').hidden, 'Career opens the Unlock card, not the career');
   S.close();
   ok(JSON.stringify(X.champ()) === c0 && JSON.stringify(C.get()) === cr0, 'the championship and the career are untouched in memory');
   X.save();
@@ -297,7 +297,7 @@ for (const where of ['the app', 'the free web']) {
     ok(S.has('career') && $('m-store').hidden && C.get().history.length === 1 && C.get().phase !== 'league', 'bought from there: the card closes and the career carries straight on, the season in its history');
     S.setBought([]); D.goHome();
     ok(!S.seasonFree() && $('b-career').classList.contains('locked'), 'a purchase taken back past the first season: Career is locked again');
-    C.open();
+    C.open();   // straight to the Unlock card, as on main (20 Dec 2026, the owner's five-mode menu: no chooser in front of Career)
     ok(!$('m-store').hidden && S.ui().feature === 'career' && !!C.get(), 'and opens the Unlock card, the career kept');
     S.close();
   }

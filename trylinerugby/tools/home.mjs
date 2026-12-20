@@ -90,7 +90,7 @@ const saved = () => JSON.parse(memory['tryline.v1']);
 const MORE = ['s-cup', 's-cabinet', 's-career-new', 's-career-club', 's-career', 's-locker', 's-profile'];   // screens the stand-in DOM does not list: showScreen hides and shows them too
 { const qsa = document.querySelectorAll; document.querySelectorAll = sel => (sel === '.screen' ? qsa(sel).concat(MORE.map(id => $(id))) : qsa(sel)); for (const id of MORE) $(id).hidden = true; }
 const shown = () => ['s-home', 's-teams', 's-hub', 's-help', 's-join', 's-build', ...MORE].find(id => !$(id).hidden);
-for (const id of ['b-set', 'b-match', 'b-career', 'my-box', 'b-cabinet', 'b-my', 'my-form', 'my-nat', 'b-grown', 'ts-tab-team', 'ts-tab-game']) {   // the stand-in DOM keeps no attributes: these few remember theirs, for the words read out
+for (const id of ['b-set', 'b-match', 'b-career', 'b-manage', 'b-quickgame', 'my-box', 'b-cabinet', 'b-my', 'my-form', 'my-nat', 'b-grown', 'ts-tab-team', 'ts-tab-game']) {   // the stand-in DOM keeps no attributes: these few remember theirs, for the words read out
   const e = $(id), at = {}; e.setAttribute = (k, v) => { at[k] = String(v); }; e.getAttribute = k => (k in at ? at[k] : null);
 }
 /* A new game on the web as shipped, the home on its four tiles. My Team's club is Farnham, set explicitly: since 1.10 a new game has no club
@@ -109,10 +109,14 @@ const fresh = (club = 'FAR') => {
   const boxes = [...home.slice(home.indexOf('id="home-main"'), home.indexOf('id="home-step"')).matchAll(/<button class="btn bx(?: bx-go)?" id="(b-[a-z]+)"(?: autofocus)?><svg viewBox="0 0 24 24" aria-hidden="true">[\s\S]*?<\/svg><span class="bx-text"><span class="bx-name"(?: id="cont-name")?>([^<]+)<\/span>/g)].map(m => [m[1], m[2]]);
   // 1.10 (the owner, 2026-11-16: "remove the main play quick game yellow button and just have the 4 ... Match ... change to Game", and Settings
   // as "game settings and team management"): the five boxes' pin, Continue | Match | Career | Skill Games | Settings, is now four tiles
-  ok(json(boxes) === json([['b-match', 'Play'], ['b-career', 'Career'], ['b-drills', 'Skill Games'], ['b-set', 'Settings']]), `the four tiles in order, each a drawn picture and a big word: Play | Career | Skill Games | Settings (${boxes.map(b => b[1]).join(' | ')})`);
-  ok(/<nav class="home-main" id="home-main" aria-label="Menu">\s*<button class="btn bx" id="b-match" autofocus>/.test(home) && /<span class="bx-name">Play<\/span><span class="bx-sub" id="game-note">Quick Match<\/span>/.test(home) && home.indexOf('id="home-main"') > home.indexOf('id="home-side"') && !/id="b-continue"|id="cont-note"|id="cont-name"|bx-go/.test(html + css + menus), 'Play (Game until 2026-12-09) first, focused before a line of script runs, with its one line (Quick Match); no yellow primary, Continue gone from the markup, the styles and the code; the tiles after My Team\'s column');
-  ok(/\.home-main\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);grid-template-rows:minmax\(0,1fr\) minmax\(0,1fr\);/.test(css) && /\.home-main \.btn\.bx\{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px\}/.test(css) && /\.home-main \.btn\.bx \.bx-text:not\(:has\(\.bx-sub:not\(\[hidden\]\)\)\)::after\{content:"\\a0"/.test(css), 'two even rows of equal halves, Game | Career and Skill Games | Team and Settings, each tile\'s picture at its top and its word and note\'s line at its foot (the line kept with no note), so they stand level across a row');
-  ok(/<button class="btn bx" id="b-career">[\s\S]*?<span class="bx-name">Career<\/span><span class="bx-sub" id="career-note" hidden><\/span>/.test(home) && /\.bx-sub:is\(#game-note,#career-note\)\{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip\}/.test(css), 'Career, with its note while a career is saved; Game\'s and Career\'s notes one line each, never an ellipsis (homeNotesFit fits them)');
+  // re-pinned 20 Dec 2026, the owner's five-mode menu ("Maybe squashed so quick game along the bottom if so in a different colour"): the four tiles, Play | Career |
+  // Skill Games | Settings, are five modes, Quick Match | Play | Career | Manage | Train Skills, Settings a gear by Sound and Commentary.
+  // Re-pinned again (20 Dec 2026, the owner's words: Quick Match, Train Skills): the bar said Quick Game and the tile Train (Train##verb, still Career's Train button) until then
+  ok(json(boxes) === json([['b-quickgame', 'Quick Match'], ['b-match', 'Play'], ['b-career', 'Career'], ['b-manage', 'Manage'], ['b-drills', 'Train Skills']]), `the five modes in order, each a drawn picture and a big word: Quick Match | Play | Career | Manage | Train Skills (${boxes.map(b => b[1]).join(' | ')})`);
+  ok(/<nav class="home-main" id="home-main" aria-label="Menu">\s*<button class="btn bx" id="b-quickgame" autofocus>/.test(home) && /<span class="bx-name">Play<\/span><span class="bx-sub" id="game-note" hidden><\/span>/.test(home) && home.indexOf('id="home-main"') > home.indexOf('id="home-side"') && !/id="b-continue"|id="cont-note"|id="cont-name"|bx-go/.test(html + css + menus), 'Quick Match first, focused before a line of script runs; Play with a note only while a championship is saved (re-pinned 20 Dec 2026, the owner\'s five-mode menu: its note was Quick Match); Continue gone from the markup, the styles and the code; the modes after My Team\'s column');
+  ok(/\.home-main\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);grid-template-rows:minmax\(0,1fr\) minmax\(0,1fr\) auto auto;/.test(css) && /\.home-main #b-quickgame\{grid-row:3;grid-column:1\/-1;/.test(css) && /\.home-foot\{grid-row:4;grid-column:1\/-1;display:flex;/.test(css) && /\.home-main \.btn\.bx\{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px\}/.test(css) && /\.home-main \.btn\.bx \.bx-text:not\(:has\(\.bx-sub:not\(\[hidden\]\)\)\)::after\{content:"\\a0"/.test(css), 'two even rows of equal halves, Play | Career and Manage | Train Skills, the Quick Match bar across their foot, then Sound | Commentary and the gear (re-pinned 20 Dec 2026, the owner\'s five-mode menu: two rows of four tiles)');
+  ok(/<button class="btn bx" id="b-career">[\s\S]*?<span class="bx-name">Career<\/span><span class="bx-sub" id="career-note" hidden><\/span>/.test(home) && /<button class="btn bx" id="b-manage">[\s\S]*?<span class="bx-name">Manage<\/span><span class="bx-sub" id="manage-note" hidden><\/span>/.test(home) && /\.bx-sub:is\(#game-note,#career-note,#manage-note\)\{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip\}/.test(css), 'Career and Manage, each with its note while one is saved; Play\'s, Career\'s and Manage\'s notes one line each, never an ellipsis (homeNotesFit fits them)');
+  ok(/<div class="home-foot" id="home-foot">\s*<div id="home-audio" role="group" aria-label="Game audio">[\s\S]*?<\/div>\s*<button class="btn home-gear" type="button" id="b-set" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true">/.test(home) && /<\/nav>/.test(home.slice(home.indexOf('id="b-set"'))), 'Settings: a small gear in the corner after Sound and Commentary, named Settings, with a title, still in the menu (added 20 Dec 2026, the owner\'s five-mode menu)');
   ok(/<header class="mark" id="home-mark">\s*<h1 class="word" aria-label="Try Line" translate="no"><span class="try">Try<\/span><span class="line">Line<span class="posts"><\/span><\/span><\/h1>\s*<div class="app-tools" id="app-tools" hidden>\s*<span id="offline-status" role="status" hidden>Offline Ready<\/span>\s*<button class="app-action" id="b-install" hidden>Install Game<\/button>\s*<span id="offline-update" role="status" hidden>Updating<\/span>\s*<\/div>\s*<\/header>/.test(side) && /\.home \.word\{flex:none;flex-direction:row;[^}]*font-size:58px/.test(css), 'the wordmark on one line at the top of My Team\'s column, big, with Offline Ready, Install Game and Updating beside it');
   ok(/<section class="my-box" id="my-box" aria-label="My Team" role="button" tabindex="0">\s*<div class="my-none" id="my-none" hidden><h2 class="my-none-t">My club<\/h2><button class="btn primary my-pick" id="b-mypick">Choose my club<\/button><\/div>\s*<div class="my-marks" id="my-marks"><span class="my-fan" id="st-fan" hidden><\/span><\/div>\s*<div class="my-head">\s*<span class="my-shirt" id="my-shirt"><\/span>\s*<div class="my-id">\s*<h2 class="my-name" id="my-name"><\/h2>\s*<div class="my-line"><span id="my-stars"><\/span><span class="my-nat" id="my-nat"><\/span><\/div>\s*<span class="my-league" id="my-league"><\/span>\s*<\/div>\s*<\/div>\s*<div class="my-real" id="my-real" hidden><\/div>\s*<p class="my-last" id="my-last" hidden><\/p>\s*<p class="my-sub" id="my-sub" hidden>Your Games<\/p>\s*<dl class="my-rec" id="my-rec"><\/dl>\s*<ol class="my-form" id="my-form" aria-label="Last Five Results"><\/ol>\s*<\/section>/.test(side), 'My Team\'s box, one button (role and tab stop: 1.10): with no club My Team and Pick Your Club alone; else a row for a tier\'s marks (the Super Fan badge), the shirt, the name, the stars and the country, the league line, the club\'s real result, your last game\'s score (hidden with none saved), and Your Games (hidden with no results file: src/results.js, tools/results-game.mjs), the games played and the last five results, and nothing else');
   // 1.10: My Team's three buttons (#my-acts) and the Trophy Cabinet's strip left the home for Team and Settings' Team tab: one card of rows
@@ -122,7 +126,8 @@ const fresh = (club = 'FAR') => {
   ok(!home.includes('id="md-open"'), 'the menu has no Matchday button');
   const steps = [...home.matchAll(/<div class="hs-panel hp-([a-z]+)[^"]*" id="hp-\1" data-step="\1"(?: role="tabpanel" aria-labelledby="ts-tab-game")? hidden>/g)].map(m => m[1]);
   ok(json(steps) === json(['match', 'champ', 'drills', 'settings']) && json(steps) === json(Object.keys(H.STEPS)) && /id="hp-settings" data-step="settings" role="tabpanel" aria-labelledby="ts-tab-game" hidden>/.test(home), `four steps, each hidden until opened: ${steps.join(', ')} (Team and Settings' Game tab is the settings step's own panel)`);
-  ok(/<div class="hs-panel hp-match" id="hp-match" data-step="match" hidden>\s*<button class="btn primary hm-go" id="b-gcont" hidden>Continue Championship<\/button>\s*<button class="btn bx" id="b-quick">[\s\S]*?<span class="bx-name">Quick Match<\/span><\/span><\/button>\s*<button class="btn bx" id="b-comps">[\s\S]*?<span class="bx-name">Competitions<\/span><\/span><\/button>\s*<button class="btn bx" id="b-duel">[\s\S]*?<span class="bx-name">Skills Duel<\/span><\/span><\/button>\s*<\/div>/.test(home) && /\.hp-match\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/.test(css), 'Play: three big boxes, Quick Match | Competitions | Skills Duel, in thirds (the owner, 2026-12-09), Continue Championship over them (hidden until one is saved)');
+  // re-pinned 20 Dec 2026, the owner's five-mode menu: Quick Match left Play for the home's Quick Match bar; Play is Competitions | Skills Duel in halves (it was thirds)
+  ok(!/id="b-quick"/.test(home) && /<div class="hs-panel hp-match" id="hp-match" data-step="match" hidden>\s*<button class="btn primary hm-go" id="b-gcont" hidden>Continue Championship<\/button>\s*<button class="btn bx" id="b-comps">[\s\S]*?<span class="bx-name">Competitions<\/span><\/span><\/button>\s*<button class="btn bx" id="b-duel">[\s\S]*?<span class="bx-name">Skills Duel<\/span><\/span><\/button>\s*<\/div>/.test(home) && !/\.hp-match\{grid-template-columns:repeat\(3,/.test(css) && /\.hp-match\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(css), 'Play: two big boxes, Competitions | Skills Duel, in halves, Continue Championship over them (hidden until one is saved)');
   ok(!/id="b-two"|2 Players|Two Player/.test(home) && !/\$\('b-two'\)/.test(menus) && /^function openJoin\(\) \{/m.test(menus) && typeof D.openJoin === 'function', '2 Players has left the home on every device: no button, no listener; Two Player keeps its way in, openJoin (window.__tryline.debug.openJoin)');
   ok(/<div class="hs-panel hp-champ" id="hp-champ" data-step="champ" hidden>\s*<div class="hl-go" id="hc-go" hidden>\s*<button class="btn primary" id="b-champ">Continue Championship<\/button>\s*<p class="resume-note" id="champ-note" hidden><\/p>\s*<button class="btn" id="hc-fresh">New Championship<\/button>\s*<\/div>\s*<div class="hc-new" id="hc-new">\s*<div class="seg" id="hc-tier"><\/div>\s*<div class="hc-comps" id="hc-comps"><\/div>\s*<\/div>\s*<\/div>/.test(home), 'Competitions: Continue Championship (when one is saved) first, New Championship under it, else the tiers and their competitions');
   const drills = [...home.matchAll(/<button class="btn drill" id="pr-([a-z]+)">/g)].map(m => m[1]);
@@ -179,14 +184,14 @@ const fresh = (club = 'FAR') => {
   $('pr-grown-back').click(); ok(!$('hs-back').hidden && $('pr-grownups').hidden, 'Back to Skill Games shuts it, the step\'s Back again');
   D.goHome(); ok(H.step() === null, 'going home is the five boxes');
   D.goHome($('pr-cones')); ok(H.step() === 'drills', 'going home to a button inside a step (a drill just played) is that step');
-  D.goHome($('b-quick')); ok(H.step() === 'match', 'Quick Match\'s is Match');
+  D.goHome($('b-quickgame')); ok(H.step() === null, 'the Quick Match bar\'s is the modes (re-pinned 20 Dec 2026, the owner\'s five-mode menu: Quick Match\'s was Play\'s step)');
   D.goHome($('hc-int')); ok(H.step() === 'champ', 'a competition\'s is Competitions');
   D.goHome($('b-grown')); ok(H.step() === 'settings' && H.tab() === 'game', 'Grown-Ups\' is Team and Settings, on its Game tab');
   D.goHome($('b-my')); ok(H.step() === 'settings' && H.tab() === 'team' && !$('ts-team').hidden && $('hp-settings').hidden, 'and My Team\'s Change is Team and Settings, on its Team tab (1.10: My Profile\'s and My Team\'s pickers come back there)');
   for (const id of ['b-locker', 'b-cabinet', 'b-import']) { D.goHome($(id)); ok(H.step() === 'settings' && H.tab() === 'team', `${id}'s is the Team tab too`); }
   H.show('champ'); ok(H.step() === 'champ' && shown() === 's-home', 'the home on Competitions (New Championship, a cup put away)');
   D.goHome();
-  ok(H.first() === $('b-match') && /DEFAULT_FOCUS\['s-home'\] = homeFirst;/.test(menus), 'the focus and a controller\'s first press: Game, the first tile (measured in the browser part)');
+  ok(H.first() === $('b-quickgame') && /DEFAULT_FOCUS\['s-home'\] = homeFirst;/.test(menus), 'the focus and a controller\'s first press: the Quick Match bar, the first mode (re-pinned 20 Dec 2026, the owner\'s five-mode menu: it was Play; measured in the browser part)');
   fresh();
   X.restore({ settings:{ hl:'settings', sound:false } });
   ok(!('hl' in D.settings()) && D.settings().sound === false && (D.goHome(), H.step() === null), 'an old save\'s headline (hl) is dropped and the rest kept: the home opens on its four tiles');
@@ -200,11 +205,11 @@ const fresh = (club = 'FAR') => {
 // 3. every button goes where it did
 {
   fresh();
-  $('b-match').click(); $('b-quick').click();
-  ok(shown() === 's-teams' && D.pickMode() === 'quick' && $('t-title').textContent === 'Choose teams' && $('t-eyebrow').textContent === 'Quick Match' && !T.picker.state().sides[0].set, 'Game, Quick Match: Pick Your Team, nothing set for you');
-  $('t-back').click(); ok(shown() === 's-home' && H.step() === 'match', 'its Back to Menu comes back to Game');
+  $('b-quickgame').click();   // re-pinned 20 Dec 2026, the owner's five-mode menu: the Quick Match bar on the home, one press shorter than Play then Quick Match
+  ok(shown() === 's-teams' && D.pickMode() === 'quick' && $('t-title').textContent === 'Choose teams' && $('t-eyebrow').textContent === 'Quick Match' && !T.picker.state().sides[0].set, 'the Quick Match bar: Pick Your Team, nothing set for you');
+  $('t-back').click(); ok(shown() === 's-home' && H.step() === null, 'its Back to Menu comes back to the modes (the focus on the Quick Match bar: this file\'s browser part)');
   D.goHome(); $('b-match').click();
-  ok(shown() === 's-home' && H.step() === 'match', 'Game with nothing saved (1.10, Play\'s place): its step, Quick Match first (its focus measured in the browser part)');
+  ok(shown() === 's-home' && H.step() === 'match', 'Play with nothing saved: its step, Competitions first (its focus measured in the browser part)');
   $('hs-back').click(); ok(shown() === 's-home' && H.step() === null, 'its Back to Menu comes back to the tiles');
   D.goHome(); D.openJoin(); ok(shown() === 's-join', 'Two Player\'s own entry, openJoin, still opens the join screen'); $('j-back').click();
   $('b-drills').click();
@@ -234,19 +239,19 @@ const fresh = (club = 'FAR') => {
   ok(!$('b-grown').hidden && $('hp-settings').classList.contains('grown'), 'in the app Grown-Ups shares Sound and Match Help\'s row');
   $('b-grown').click(); ok(!$('m-store').hidden && S.ui().mode === 'grown', 'and opens the Grown-Ups panel, as it did'); S.close();
   const s = D.settings(); s.kids = true; s.diff = 0; s.kidsR = 1; s.kidsTop = 9; D.goHome();
-  ok(T.kids.ready() && $('b-grown').classList.contains('note') && $('b-set').classList.contains('note') && $('b-set').getAttribute('aria-label') === 'Team and Settings, a suggestion waiting', 'Move Up to Easy waiting: its dot on Grown-Ups and on the Team and Settings tile, read out');
+  ok(T.kids.ready() && $('b-grown').classList.contains('note') && $('b-set').classList.contains('note') && $('b-set').getAttribute('aria-label') === 'Settings, a suggestion waiting', 'Move Up to Easy waiting: its dot on Grown-Ups and on the Settings gear, read out (re-pinned 20 Dec 2026, the owner\'s five-mode menu: the tile was Team and Settings)');
   s.kids = false; s.diff = 1; s.kidsR = 0; s.kidsTop = 0; D.goHome();
   ok(!$('b-set').classList.contains('note'), 'and gone with it');
   L.set(L.clean({ n:{ hat:10, sharp:10 } })); D.goHome();
-  ok(L.isNew() && $('b-locker').classList.contains('note') && $('b-set').classList.contains('note') && $('b-set').getAttribute('aria-label') === 'Team and Settings, a new medal', 'a new medal in the Locker (1.10): its dot on Locker and on the Team and Settings tile, read out');
-  L.set(L.clean(null)); D.goHome(); ok(!$('b-set').classList.contains('note') && $('b-set').getAttribute('aria-label') === 'Team and Settings', 'and gone with it');
+  ok(L.isNew() && $('b-locker').classList.contains('note') && $('b-set').classList.contains('note') && $('b-set').getAttribute('aria-label') === 'Settings, a new medal', 'a new medal in the Locker (1.10): its dot on Locker and on the Settings gear, read out');
+  L.set(L.clean(null)); D.goHome(); ok(!$('b-set').classList.contains('note') && $('b-set').getAttribute('aria-label') === 'Settings', 'and gone with it');
   fresh();
 }
 
 // 4. the gates: every paid entry keeps its Full Game gate and lock; Quick Match, Skill Games, Settings, the Locker and My Team stay free
 {
   fresh(); S.setTier('free'); D.goHome();
-  ok(['b-comps', 'b-gcont'].every(id => $(id).classList.contains('locked')) && ['b-match', 'b-career', 'b-drills', 'b-set', 'b-quick', 'b-my', 'b-locker', 'b-help'].every(id => !$(id).classList.contains('locked')) && !/id="b-two"/.test(html), 'free: Competitions locked; Game, Career (its first season is free, 2026-12-17), Quick Match, Skill Games, Team and Settings, My Team\'s Change and the Locker not (and no 2 Players to lock)');
+  ok(['b-comps', 'b-gcont'].every(id => $(id).classList.contains('locked')) && ['b-quickgame', 'b-match', 'b-career', 'b-manage', 'b-drills', 'b-set', 'b-my', 'b-locker', 'b-help'].every(id => !$(id).classList.contains('locked')) && !/id="b-two"/.test(html), 'free: Competitions locked; the Quick Match bar, Play, Career (its first season is free, 2026-12-17), Manage (a new job is free), Train Skills, Settings, My Team\'s Change and the Locker not (and no 2 Players to lock)');
   ok($('b-import').hidden, 'Add Your Team not shown while it is not on sale (STORE_IMPORT): no lock the app cannot open');
   S.setImport(true); D.goHome(); ok(!$('b-import').hidden && $('b-import').classList.contains('locked'), 'once on sale: shown, with the Full Game\'s lock');
   ok(/seg\.children\]\.slice\(3\)\) storeMark\(b, 'hard'\)/.test(fs.readFileSync(new URL('../src/ui-store.js', import.meta.url), 'utf8')) && /if \(key === 'diff' && i >= 3 && !storeGate\('hard'/.test(menus), 'Professional and International keep the Full Game lock in Settings');
@@ -254,7 +259,7 @@ const fresh = (club = 'FAR') => {
   H.champPick('eng'); ok(!$('m-store').hidden && S.ui().feature === 'champ' && shown() === 's-home', 'a competition opens the Unlock card, not the team screen'); S.close();
   $('b-career').click(); ok($('m-store').hidden && shown() === 's-career-new', 'Career opens New Career, no Unlock card: the first season is free'); D.goHome();
   $('b-import').click(); ok(!$('m-store').hidden && S.ui().feature === 'import' && $('m-import').hidden && $('st-title').textContent === 'Add Your Team', 'Add Your Team opens the Unlock card, named Add Your Team'); S.close(); S.setImport(null);
-  $('b-quick').click(); ok($('m-store').hidden && shown() === 's-teams', 'Quick Match is free'); D.goHome();
+  $('b-quickgame').click(); ok($('m-store').hidden && shown() === 's-teams', 'the Quick Match bar is free'); D.goHome();
   $('b-match').click(); ok($('m-store').hidden && shown() === 's-home' && H.step() === 'match', 'Game is free (Play\'s place, 1.10)'); D.goHome();
   $('b-my').click(); $('pf-team').click(); ok($('m-store').hidden && shown() === 's-teams' && D.pickMode() === 'my', 'My Team is free (My Profile, then its picker)'); D.goHome();
   $('b-locker').click(); ok($('m-store').hidden && shown() === 's-locker', 'the Locker is free'); D.goHome();
@@ -266,7 +271,7 @@ const fresh = (club = 'FAR') => {
   X.setChamp(null); C.start({ name:'Sam', pos:'B', num:7, club:X.CLUBS[0] }); D.goHome();
   ok(!$('b-career').classList.contains('locked') && /^Continue · /.test($('career-note').textContent), 'a career in its first season: Career open, its note kept');
   C.get().year = 2; D.goHome();
-  ok($('b-career').classList.contains('locked') && /^Continue · /.test($('career-note').textContent), 'a career past it likewise: Career locked, its note kept'); $('b-career').click(); ok(!$('m-store').hidden && S.ui().feature === 'career', 'its Unlock card'); S.close();
+  ok($('b-career').classList.contains('locked') && /^Continue · /.test($('career-note').textContent), 'a career past it likewise: Career locked, its note kept'); $('b-career').click(); ok(!$('m-store').hidden && S.ui().feature === 'career', 'its Unlock card'); S.close();   // as on main again since 20 Dec 2026, the owner's five-mode menu (Head Coach's chooser stood here)
   C.set(null); S.setTier(null); D.goHome();
   ok(['b-comps', 'b-career', 'b-import', 'b-champ'].every(id => !$(id).classList.contains('locked')), 'the web as shipped (STORE_WEB_TIER full): no lock anywhere');
   fresh();
@@ -360,11 +365,12 @@ const fresh = (club = 'FAR') => {
 //     Quick Match, or Continue and what a press there picks up while a championship or a cup is saved; Career's, while a career is saved
 {
   fresh();
-  ok(H.under() === null && $('game-note').textContent === 'Quick Match' && !$('game-note').hidden && $('career-note').hidden && $('b-match').getAttribute('aria-label') === 'Play, Quick Match' && $('b-career').getAttribute('aria-label') === 'Career', 'nothing saved: Play\'s note Quick Match, read with its name; no note on Career');
+  // re-pinned 20 Dec 2026, the owner's five-mode menu: with nothing saved Play has no note (it said Quick Match, now a mode of its own)
+  ok(H.under() === null && $('game-note').hidden && $('career-note').hidden && $('manage-note').hidden && $('b-match').getAttribute('aria-label') === 'Play' && $('b-career').getAttribute('aria-label') === 'Career' && $('b-manage').dataset.saidLabel === 'Manage', 'nothing saved: no note on Play, Career or Manage, each read by its name');
   // Play's pre-fill went with the primary: Quick Match keeps each side's last pick, so Kick Off is a press away as Play made it
   const P = T.picker;
   ok(typeof H.playOpen === 'undefined' && !/pickPlay|play:true|b-continue/.test(menus), 'Play (the yellow primary) and its pre-fill are gone from the code');
-  D.settings().pick = [{ id:'FAR', cat:'men', g:'sur' }, { id:'GLO', cat:'men', g:'eng' }]; D.goHome(); $('b-match').click(); $('b-quick').click();
+  D.settings().pick = [{ id:'FAR', cat:'men', g:'sur' }, { id:'GLO', cat:'men', g:'eng' }]; D.goHome(); $('b-quickgame').click();
   ok(shown() === 's-teams' && D.pickMode() === 'quick' && P.view(0).team.id === 'FAR' && P.state().sides[0].set && P.view(1).team.id === 'GLO' && P.state().sides[1].set && $('t-go').textContent === 'Kick off', 'Quick Match: the last picks set again, Farnham and Gloucester, Kick Off one press away');
   const demo = T.M;
   ok(T.M === demo && T.M.demo, 'nothing started until Kick Off');
@@ -376,7 +382,7 @@ const fresh = (club = 'FAR') => {
   ok(H.under() === 'champ' && $('game-note').textContent === 'Continue · Round 1 v ' + opp.name && $('game-note').dataset.fix === 'Round 1 v ' + opp.name && $('b-match').getAttribute('aria-label') === 'Play, Continue · Round 1 v ' + opp.name, `a championship: Play's note Continue · Round 1 v ${opp.name}, read with its name (${$('game-note').textContent})`);
   ok(H.contLine('champ') === 'Championship · Round 1 v ' + opp.name, 'what is under way, in full (the tools\' line): Championship · Round 1 v ' + opp.name);
   ok(H.chunks('Quick Match') === '<span class="nw">Quick Match</span>' && H.chunks('Career · Transfer Window') === '<span class="nw">Career ·</span> <span class="nw">Transfer Window</span>' && H.chunks('World Cup · Pool A v <b>') === '<span class="nw">World Cup ·</span> <span class="nw">Pool A</span> <span class="nw">v &lt;b&gt;</span>' && H.chunks('v France') === '<span class="nw">v France</span>', 'the parts: a line without a fixture is one or two, a name escaped');
-  $('b-match').click(); ok(shown() === 's-home' && H.step() === 'match' && !$('b-gcont').hidden && $('b-gcont').textContent === 'Continue Championship' && H.first() === $('b-gcont') && !$('b-quick').hidden && !$('b-comps').hidden && $('hp-match').classList.contains('go') && $('hs-back').textContent === 'Back to Menu', 'Game opens its step with Continue Championship on top, as Competitions has it (one press from the step), the focus on it, Quick Match | Competitions under it');
+  $('b-match').click(); ok(shown() === 's-home' && H.step() === 'match' && !$('b-gcont').hidden && $('b-gcont').textContent === 'Continue Championship' && H.first() === $('b-gcont') && !$('b-comps').hidden && !$('b-duel').hidden && $('hp-match').classList.contains('go') && $('hs-back').textContent === 'Back to Menu', 'Play opens its step with Continue Championship on top, as Competitions has it (one press from the step), the focus on it, Competitions | Skills Duel under it');
   $('b-gcont').click(); ok(shown() === 's-hub', 'Continue Championship opens its hub');
   D.goHome(); $('b-match').click(); $('b-comps').click(); ok(H.step() === 'champ' && !$('hc-go').hidden && $('b-champ').textContent === 'Continue Championship' && $('hs-back').textContent === 'Back to Play', 'Competitions still has its own Continue Championship first, its Back to Play');
   $('hs-back').click(); ok(H.step() === 'match' && !$('b-gcont').hidden, 'and Back to Game is Game\'s step again, Continue on top');
@@ -393,7 +399,7 @@ const fresh = (club = 'FAR') => {
   K.set(null);
   C.start({ name:'Sam', pos:'B', num:7, club:X.CLUBS[0] }); D.goHome();
   const f = C.ahead(C.get()), copp = f.teams[f.home === f.user ? f.away : f.home];
-  ok(H.under() === 'career' && $('career-note').textContent === 'Continue · Round 1 v ' + copp.name && !$('career-note').hidden && $('b-career').getAttribute('aria-label') === 'Career, Continue · Round 1 v ' + copp.name && $('game-note').textContent === 'Quick Match', `a career: Career's note Continue · Round 1 v ${copp.name}, Game's still Quick Match (${$('career-note').textContent})`);
+  ok(H.under() === 'career' && $('career-note').textContent === 'Continue · Round 1 v ' + copp.name && !$('career-note').hidden && $('b-career').getAttribute('aria-label') === 'Career, Continue · Round 1 v ' + copp.name && $('game-note').hidden, `a career: Career's note Continue · Round 1 v ${copp.name}, none on Play (${$('career-note').textContent})`);
   $('b-career').click(); ok(shown() === 's-career', 'the Career tile opens the career\'s hub');
   // both: each on its own tile, whichever was played last
   X.newChamp(X.CLUBS[0], X.CLUBS.slice(1, 6)); D.settings().last = null; D.goHome();
@@ -454,10 +460,10 @@ const fresh = (club = 'FAR') => {
   H.myPick(I.league().teams[0]); ok(D.settings().myClub === I.league().teams[0].key && H.myPool() === 'my', 'a side of My League can be My Team');
   I.setLeague(null); ok(H.myClub() === null, 'its league removed: no club (1.10)'); D.settings().myClubLegacy = true; ok(H.myClub() === X.CLUBS[0], 'or Farnham, in a game from before 1.10'); D.settings().myClubLegacy = false;
   fresh();
-  // Quick Match (from Match): offered first in Player 1's list, marked, never picked or started
+  // Quick Match (the home's Quick Match bar since 20 Dec 2026, the owner's five-mode menu; it said Quick Game until later that day): offered first in Player 1's list, marked, never picked or started
   D.settings().myClub = 'BTH'; D.settings().myNat = 'WAL';
   const demo = T.M;
-  $('b-quick').click();
+  $('b-quickgame').click();
   ok(T.M === demo && T.M.demo && $('t-title').textContent === 'Choose teams' && !P6.state().sides[0].set && $('t-go').textContent === 'Kick off' && v6().group.key === 'eng', 'Quick Match: Pick Your Team on My Team\'s group, nothing set, Pick (never Play as), nothing started');
   ok(v6().group.teams[0].id === 'BTH' && v6().team.id === 'BTH' && mineTag(0) && !mineTag(1) && !P6.state().sides[0].set, 'Bath first, marked My Team, not picked');
   to6(0, 'nat.wal');
@@ -808,7 +814,7 @@ async function browserChecks() {
             const btns = [...s.querySelectorAll('button')].filter(vis);
             const small = btns.filter(b => box(b).height < 43.5 || box(b).width < 43.5).map(b => b.id || b.textContent.trim());
             const clipped = [...s.querySelectorAll('.bx-name, .my-name, .tc-name, .hs-title, .hc-comp span, .dc-name, .my-league > span, .my-nat b, .ts-id b, .ts-id span, .ts-tabs button')].filter(vis).filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)
-              .concat([$('game-note'), $('career-note')].filter(vis).filter(e => (e.classList.contains('two') ? e.scrollHeight > 2.6*parseFloat(cs(e).fontSize) : e.scrollWidth > e.clientWidth + 0.5) || parseFloat(cs(e).fontSize) < 13).map(e => e.id + ' cut or under 13px'))
+              .concat([$('game-note'), $('career-note'), $('manage-note')].filter(vis).filter(e => (e.classList.contains('two') ? e.scrollHeight > 2.6*parseFloat(cs(e).fontSize) : e.scrollWidth > e.clientWidth + 0.5) || parseFloat(cs(e).fontSize) < 13).map(e => e.id + ' cut or under 13px'))
               .concat([...s.querySelectorAll('.locked')].filter(vis).filter(e => { const c = cs(e, '::after'); return c.position !== 'absolute' && parseFloat(c.width) < 0.7*parseFloat(c.fontSize) - 0.5; }).map(e => e.id + "'s lock squeezed"));
             const panel = step && T.home.panel(step), pr = panel && box(panel), clip = !!panel && cs(panel).overflowY !== 'visible';
             const seen = b => { const q = box(b); return clip && panel.contains(b) ? { left:Math.max(q.left, pr.left), right:Math.min(q.right, pr.right), top:Math.max(q.top, pr.top), bottom:Math.min(q.bottom, pr.bottom) } : q; };
@@ -816,8 +822,9 @@ async function browserChecks() {
             const off = btns.filter(b => { const q = box(b); return (!clip || !panel.contains(b)) && (q.top < -0.5 || q.bottom > innerHeight + 0.5 || q.left < -0.5 || q.right > innerWidth + 0.5); }).map(b => b.id || b.textContent.trim());
             const inner = step ? 0 : Math.max(0, my.scrollHeight - my.clientHeight);   // My Team's box holds everything it shows (homeFit)
             let themed = true, words = [], why = '', tab = true;
-            // build 11's home: Play the one yellow tile (the flood, its words 4.5:1 on it), the other tiles their own green, a Super Fan's box or not
-            const playOk = () => cs(game).backgroundColor === rgb(cs(document.documentElement).getPropertyValue('--flood').trim()) && ratio(cs(game).color, cs(game).backgroundColor) >= 4.5 && ['b-career', 'b-drills', 'b-set'].every(b => cs($(b)).backgroundColor === 'rgb(25, 54, 45)' && ratio(cs($(b)).color, 'rgb(25, 54, 45)') >= 4.5);
+            // build 11's home: one yellow mode (the flood, its words 4.5:1 on it), the others their own green, a Super Fan's box or not. Re-pinned
+            // 20 Dec 2026, the owner's five-mode menu ("quick game along the bottom ... in a different colour"): the yellow is the Quick Match bar, Play is green
+            const quick = $('b-quickgame'), playOk = () => cs(quick).backgroundColor === rgb(cs(document.documentElement).getPropertyValue('--flood').trim()) && ratio(cs(quick).color, cs(quick).backgroundColor) >= 4.5 && ['b-match', 'b-career', 'b-manage', 'b-drills'].every(b => cs($(b)).backgroundColor === 'rgb(25, 54, 45)' && ratio(cs($(b)).color, 'rgb(25, 54, 45)') >= 4.5);
             if (!step) {
               const v = k => cs(s).getPropertyValue('--fan-' + k).trim(), marks = $('my-marks');
               words = [...my.querySelectorAll('.my-name, .my-league, .my-rec dt, .my-rec dd, .my-nat b')].filter(vis).map(e => ratio(cs(e).color, cs(my).backgroundColor));
@@ -835,7 +842,7 @@ async function browserChecks() {
               }
             }
             const gn = $('game-note'), cn = $('career-note'), fixed = n => { const f = n.dataset.fix || '', vs = (f.match(/(?:^| )(v .+)$/) || [])[1]; return ['Continue · ' + f, f, vs].includes(n.textContent); };   // a note fitted to its line: whole, without Continue ·, or the opponent alone
-            const want = busy === 'none' ? gn.textContent === 'Quick Match' && !gn.dataset.fix : busy === 'career' ? gn.textContent === 'Quick Match' : busy === 'cup' ? /^Semi-Final v /.test(gn.dataset.fix) && fixed(gn) : /^Round 1 v /.test(gn.dataset.fix) && fixed(gn);
+            const want = busy === 'none' || busy === 'career' ? !vis(gn) && !gn.dataset.fix : busy === 'cup' ? /^Semi-Final v /.test(gn.dataset.fix) && fixed(gn) : /^Round 1 v /.test(gn.dataset.fix) && fixed(gn);
             const cwant = busy === 'career' || busy === 'both' ? vis(cn) && /^Round 1 v /.test(cn.dataset.fix) && fixed(cn) : !vis(cn);
             out.push({ why, tab, state:[desk ? 'desk' : 'phone', app ? 'app' : 'web', tools ? 'tools' : '', cab ? 'cab' : '', busy, free ? 'free' : '', fan ? buy : '', step ? step + (tier != null ? tier : '') + (pane === 'team' ? 'team' : '') : 'boxes'].filter(Boolean).join('+'), step, fan:fan && vis($('st-fan')), themed, words:words.length,
               fits:s.scrollHeight <= s.clientHeight + 1 && s.scrollWidth <= s.clientWidth && document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight, inner, small, clipped, overlap, off,
@@ -856,12 +863,12 @@ async function browserChecks() {
       ok(states.length === 160*VIEWS.length && states.every(r => r.fits), `${kind}: the page never scrolls in every state, on the five boxes and every step (${bad(r => !r.fits).slice(0, 6).join(', ') || states.length + ' states'})`);
       ok(states.every(r => !r.inner && !r.off.length), `${kind}: My Team's box holds all it shows, and nothing is off the screen (${states.filter(r => r.inner || r.off.length).slice(0, 4).map(r => r.state + ': ' + r.inner + 'px ' + r.off.join('/')).join('; ') || 'all'})`);
       ok(states.filter(r => r.fan).length === 40, `${kind}: 40 of the boxes' states with the Super Fan badge in My Team's box, its plain shield or a club's crest (${states.filter(r => r.fan).length})`);
-      ok(states.every(r => r.themed), `${kind}: a Super Fan's box in the club's colours (its ground and edge, every word on it 4.5:1 and more; the tiles still their own ground, Play's the yellow and the rest their green since build 11, 1.10's Continue gone) with its shield or crest in the Super Fan tab (the tab in the edge's colour, its words 4.5:1 and more on it), the stars and every result's chip 3:1 on the ground (by fill or ring), the shirt on the plain panel's tile; every other home in the plain dark style, no tab, every word in the box 4.5:1 and more (${states.filter(r => !r.themed).slice(0, 4).map(r => r.state + ' ' + r.why).join(', ') || 'all'})`);
+      ok(states.every(r => r.themed), `${kind}: a Super Fan's box in the club's colours (its ground and edge, every word on it 4.5:1 and more; the modes still their own ground, the Quick Match bar the yellow and the rest their green since 20 Dec 2026, the owner\'s five-mode menu (Play was the yellow from build 11), 1.10's Continue gone) with its shield or crest in the Super Fan tab (the tab in the edge's colour, its words 4.5:1 and more on it), the stars and every result's chip 3:1 on the ground (by fill or ring), the shirt on the plain panel's tile; every other home in the plain dark style, no tab, every word in the box 4.5:1 and more (${states.filter(r => !r.themed).slice(0, 4).map(r => r.state + ' ' + r.why).join(', ') || 'all'})`);
       ok(states.every(r => r.tab), `${kind}: the Super Fan tab sits on the box's top edge, clear of the wordmark above it and of the shirt and the name inside (${bad(r => !r.tab).slice(0, 4).join(', ') || 'all'})`);
       ok(states.every(r => !r.small.length), `${kind}: every button at least 44px (${states.filter(r => r.small.length).slice(0, 3).map(r => r.state + ': ' + r.small.join('/')).join('; ') || 'all'})`);
       ok(states.every(r => !r.clipped.length && !r.overlap), `${kind}: no name cut off nor lock squeezed, no button over another (${states.filter(r => r.clipped.length || r.overlap).slice(0, 3).map(r => r.state + ': ' + r.clipped.join('/') + (r.overlap ? ' overlap' : '')).join('; ') || 'none'})`);
       ok(states.every(r => r.tools), `${kind}: Offline Ready, Install Game and Updating beside the wordmark, and at a step's top right, showing wherever the home is (${bad(r => !r.tools).slice(0, 4).join(', ') || 'all'})`);
-      ok(states.every(r => r.two && r.line && r.grown && r.note && r.cabBtn && r.lock), `${kind}: no 2 Players on any device, Game's note saying what a press there picks up (Quick Match with nothing or a career alone; Continue · Round 1 v ... with a championship or a cup, fitted to one line, the opponent never cut) and Career's while a career is saved, Game never locked and no Continue anywhere (1.10), Grown-Ups in Settings where the store is live, its dot on the Team and Settings tile, the Trophy Cabinet's row on the Team tab with a finished season or a Super Fan trophy (${bad(r => !(r.two && r.line && r.grown && r.note && r.cabBtn && r.lock)).slice(0, 4).join(', ') || 'all'})`);
+      ok(states.every(r => r.two && r.line && r.grown && r.note && r.cabBtn && r.lock), `${kind}: no 2 Players on any device, Play's note saying what a press there picks up (none with nothing or a career alone, re-pinned 20 Dec 2026, the owner\'s five-mode menu: it said Quick Match; Continue · Round 1 v ... with a championship or a cup, fitted to one line, the opponent never cut) and Career's while a career is saved, Game never locked and no Continue anywhere (1.10), Grown-Ups in Settings where the store is live, its dot on the Team and Settings tile, the Trophy Cabinet's row on the Team tab with a finished season or a Super Fan trophy (${bad(r => !(r.two && r.line && r.grown && r.note && r.cabBtn && r.lock)).slice(0, 4).join(', ') || 'all'})`);
       const crest = await page.evaluate(async () => {           // the crest itself: loaded, drawn at the shield's size
         const T = window.__tryline, S = T.store; S.FAN_CLUBS[0].crest = 'crests/test.svg'; S.FAN_CLUBS[0].agreed = true; S.setNative(true); S.setStarted(true); S.setBought(['tryline.fan.farnham']); T.debug.goHome();
         const img = document.querySelector('#st-fan img.fan-shield'); if (img) await img.decode().catch(() => {});
@@ -994,14 +1001,15 @@ async function browserChecks() {
         K.setHistory([]); X.newChamp(X.NATIONS[0], X.NATIONS.slice(1)); { const c = X.champ(); for (let i = 0; i < 5; i++) { c.results.push(c.fixtures[i].map(p => ({ h:p[0], a:p[1], hs:20, as:10, ht:3, at:1 }))); c.round++; } X.save(); X.load(); X.setChamp(null); }   // the Trophy Cabinet's row showing
         T.debug.goHome(); T.home.ring(null);
         out.first = id(T.navMove(0, 0, 0));
-        out.moves = [[0, 1], [0, 1], [1, 0], [0, -1], [0, -1], [1, 0], [-1, 0], [-1, 0], [1, 0], [0, 1]].map(([dx, dy]) => id(T.navMove(0, dx, dy)));
+        out.moves = [[0, -1], [1, 0], [0, -1], [0, -1], [-1, 0], [-1, 0], [1, 0], [0, 1], [0, 1], [0, 1], [1, 0], [1, 0], [1, 0], [0, -1], [0, -1]].map(([dx, dy]) => id(T.navMove(0, dx, dy)));
         T.home.ring($('my-box')); out.moves.push(id(T.navMove(0, 0, 1)), id(T.navMove(0, 0, -1)), id(T.navMove(0, -1, 0)));   // My Team's column: one button, nothing up, down or left
         out.right = [];
-        for (const b of ['b-match', 'b-drills']) { T.home.ring($(b)); const left = T.navMove(0, -1, 0); const back = T.navMove(0, 1, 0); if (left !== $('my-box') || back !== $(b)) out.right.push(b + '<' + id(left) + '>' + id(back)); }
-        // main (6d20a8b): Sound and Commentary (#home-audio) a row under the tiles, reached by Down from the second row
-        const rows = [['b-match', 'b-career'], ['b-drills', 'b-set'], ['home-sound', 'home-commentary']], rowOf = el => rows.findIndex(r => r.includes(el && el.id));
+        for (const b of ['b-match', 'b-manage', 'b-quickgame', 'home-sound']) { T.home.ring($(b)); const left = T.navMove(0, -1, 0); const back = T.navMove(0, 1, 0); if (left !== $('my-box') || back !== $(b)) out.right.push(b + '<' + id(left) + '>' + id(back)); }
+        // main (6d20a8b): Sound and Commentary (#home-audio) a row under the tiles; re-pinned 20 Dec 2026, the owner's five-mode menu: Quick
+        // Game's bar between the second row and Sound | Commentary | the Settings gear
+        const rows = [['b-match', 'b-career'], ['b-manage', 'b-drills'], ['b-quickgame'], ['home-sound', 'home-commentary', 'b-set']], rowOf = el => rows.findIndex(r => r.includes(el && el.id));
         out.down = [];
-        for (const r of [0, 1, 2]) for (const b of rows[r]) { T.home.ring($(b)); const to = T.navMove(0, 0, 1); if (r === 2 ? to !== null : rowOf(to) !== r + 1) out.down.push(b + '>' + id(to)); T.home.ring($(b)); const up = T.navMove(0, 0, -1); if (r === 0 ? up !== null : rowOf(up) !== r - 1) out.down.push(b + '^' + id(up)); }
+        for (const r of [0, 1, 2, 3]) for (const b of rows[r]) { T.home.ring($(b)); const to = T.navMove(0, 0, 1); if (r === 3 ? to !== null : rowOf(to) !== r + 1) out.down.push(b + '>' + id(to)); T.home.ring($(b)); const up = T.navMove(0, 0, -1); if (r === 0 ? up !== null : rowOf(up) !== r - 1) out.down.push(b + '^' + id(up)); }
         // the Team tab: Change, Add Your Team, Locker, the Trophy Cabinet, a row at a time; Up from Change to Team; along the top Back, Team, Game
         T.debug.goHome(); T.home.open('settings', null, 'team'); T.home.ring(null);
         out.team = [id(T.navMove(0, 0, 0)), ...[[0, 1], [0, 1], [0, 1], [0, 1], [0, -1], [0, -1], [0, -1], [0, -1], [-1, 0], [1, 0], [1, 0], [1, 0], [1, 0], [0, 1]].map(([dx, dy]) => id(T.navMove(0, dx, dy)))];
@@ -1030,25 +1038,27 @@ async function browserChecks() {
         T.home.setTier(null); T.home.ring(null); K.setHistory([]); T.debug.goHome();
         return out;
       }, VIEWS);
-      ok(pad.first === 'b-match' && json(pad.moves) === json(['b-drills', 'home-sound', 'home-commentary', 'b-set', 'b-career', 'none', 'b-match', 'my-box', 'b-match', 'b-drills', 'none', 'none', 'none']), `${kind}: a controller: the first press on Game; Down Skill Games, then Sound under it (main's switches, 6d20a8b), Right Commentary, Up Team and Settings, Up Career (nothing to its right), Left Game, Left My Team's box, Right back to Game, Down Skill Games; My Team's box alone in its column (${pad.first} ${pad.moves.join(' ')})`);
-      ok(!pad.right.length, `${kind}: Left from Game and from Skill Games into My Team's box, and Right again back where it started (${pad.right.join(', ') || 'all'})`);
+      // re-pinned 20 Dec 2026, the owner\'s five-mode menu: the first press on the Quick Match bar (it was Play), the bar between the tiles and the switches
+      ok(pad.first === 'b-quickgame' && json(pad.moves) === json(['b-manage', 'b-drills', 'b-career', 'none', 'b-match', 'my-box', 'b-match', 'b-manage', 'b-quickgame', 'home-sound', 'home-commentary', 'b-set', 'none', 'b-quickgame', 'b-manage', 'none', 'none', 'none']), `${kind}: a controller: the first press on the Quick Match bar; Up Manage, Right Train Skills, Up Career, nothing over it, Left Play, Left My Team's box, Right back to Play, Down Manage, Down the Quick Match bar, Down Sound, Right Commentary, Right the Settings gear, nothing past it, Up the Quick Match bar, Up the tile Down came from; My Team's box alone in its column (${pad.first} ${pad.moves.join(' ')})`);
+      ok(!pad.right.length, `${kind}: Left from Play, Manage, the Quick Match bar and Sound into My Team's box, and Right again back where it started (${pad.right.join(', ') || 'all'})`);
       ok(json(pad.team) === json(['b-my', 'b-import', 'b-locker', 'b-cabinet', 'none', 'b-locker', 'b-import', 'b-my', 'ts-tab-team', 'hs-back', 'ts-tab-team', 'ts-tab-game', 'none', 'none', 'b-my']) && pad.tabUp === 'none', `${kind}: the Team tab: the first press on Change, Down Add Your Team, Locker, Trophy Cabinet, nothing; Up again to Change and on to the Team tab, nothing over it; Left Back to Menu, Right Team then Game, nothing past it (main's 6d20a8b took build 11's Matchday off the top bar's end), Down from the top bar into the tab on show (${pad.team.join(' ')}; Up from the tab: ${pad.tabUp})`);
       ok(pad.tabbed[0] === 'game' && pad.tabbed[1] === 'ts-tab-game' && pad.tabbed[2] !== 'none', `${kind}: A on Game shows its tab, the ring staying on it, and Down goes into its rows (${pad.tabbed.join(' ')})`);
       ok(!pad.up.length, `${kind}: on every step (Competitions on each tier, Team and Settings on each tab) Up from the first row goes back up (Back, or the tab on show), and Down from Back or a tab to that row (${pad.up.slice(0, 6).join(', ') || 'all'})`);
-      ok(!pad.down.length, `${kind}: Down from every tile lands on the row below, the second row's on Sound and Commentary (nothing under them), Up on the row above (nothing over the first) (${pad.down.slice(0, 6).join(', ') || 'all'})`);
+      ok(!pad.down.length, `${kind}: Down from every mode lands on the row below, the second row's on the Quick Match bar, the bar's on Sound (nothing under that row), Up on the row above (nothing over the first) (${pad.down.slice(0, 6).join(', ') || 'all'})`);
       ok(!pad.unreached.length, `${kind}: every button on the tiles, on every step and on each tab is reached by moving the ring, My Team's box included (${pad.unreached.slice(0, 8).join(', ') || 'all'})`);
       ok(!pad.skipped.length, `${kind}: on every step Down from a button never skips a row (${pad.skipped.slice(0, 6).join(', ') || 'none'})`);
       rowsOk(kind, await page.evaluate(settingsRows));
       // the keyboard: the arrow keys move as the ring does, Enter presses, Escape is Back, Tab reaches every box
       await page.evaluate(() => { const T = window.__tryline, X = T.teams, K = T.cups; K.setHistory([]); X.setChamp(null); T.home.ring(null); T.debug.goHome(); });
       const keyed = [await page.evaluate(() => document.activeElement.id)];
-      for (const k of ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowLeft']) { await page.keyboard.press(k); keyed.push(await page.evaluate(() => document.activeElement.id)); }
-      await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('Enter');   // from Sound up to Skill Games, then Game
+      for (const k of ['ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowRight']) { await page.keyboard.press(k); keyed.push(await page.evaluate(() => document.activeElement.id)); }
+      for (const k of ['ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'Enter']) await page.keyboard.press(k);   // from Commentary up to the Quick Match bar, Train Skills (where Down came from), Manage, Play, and Enter
       const opened = await page.evaluate(() => [window.__tryline.home.step(), document.activeElement.id]);
       const stepKeys = [];
       for (const k of ['ArrowRight', 'ArrowUp', 'ArrowDown']) { await page.keyboard.press(k); stepKeys.push(await page.evaluate(() => document.activeElement.id)); }
       await page.keyboard.press('Escape'); const esc = await page.evaluate(() => [window.__tryline.home.step(), document.activeElement.id]);
-      ok(json(keyed) === json(['b-match', 'b-drills', 'b-set', 'b-career', 'b-match', 'my-box', 'b-match', 'b-career', 'b-set', 'home-commentary', 'home-sound']) && json(opened) === json(['match', 'b-quick']) && json(stepKeys) === json(['b-comps', 'hs-back', 'b-quick']) && json(esc) === json([null, 'b-match']), `${kind}: the keyboard: the focus starts on Game, the arrows move between the tiles and into My Team's box and back, Enter opens Game on Quick Match, the arrows move on the step (Up to Back, Down to its row), Escape is Back, back on Game (${keyed.join(' ')} | ${opened.join(' ')} | ${stepKeys.join(' ')} | ${esc.join(' ')})`);
+      // re-pinned 20 Dec 2026, the owner\'s five-mode menu: the focus starts on the Quick Match bar, and Play's step opens on Competitions (Quick Match left it)
+      ok(json(keyed) === json(['b-quickgame', 'b-manage', 'b-match', 'b-career', 'b-match', 'my-box', 'b-match', 'b-manage', 'b-drills', 'b-quickgame', 'home-sound', 'home-commentary']) && json(opened) === json(['match', 'b-comps']) && json(stepKeys) === json(['b-duel', 'hs-back', 'b-comps']) && json(esc) === json([null, 'b-match']), `${kind}: the keyboard: the focus starts on the Quick Match bar, the arrows move between the modes and into My Team's box and back, Enter opens Play on Competitions, the arrows move on the step (Up to Back, Down to its row), Escape is Back, back on Play (${keyed.join(' ')} | ${opened.join(' ')} | ${stepKeys.join(' ')} | ${esc.join(' ')})`);
       await page.evaluate(() => { document.getElementById('my-box').focus(); });
       await page.keyboard.press('Enter'); const boxed = await page.evaluate(() => [window.__tryline.home.step(), window.__tryline.home.tab(), document.activeElement.id]);
       await page.keyboard.press('Escape'); const unboxed = await page.evaluate(() => [window.__tryline.home.step(), document.activeElement.id]);
@@ -1056,12 +1066,26 @@ async function browserChecks() {
       await page.evaluate(() => { document.activeElement && document.activeElement.blur(); });
       const tabbed = new Set();
       for (let i = 0; i < 14; i++) { await page.keyboard.press('Tab'); tabbed.add(await page.evaluate(() => document.activeElement.id)); }
-      ok(['my-box', 'b-match', 'b-career', 'b-drills', 'b-set'].every(id => tabbed.has(id)) && !['b-my', 'b-import', 'b-locker'].some(id => tabbed.has(id)), `${kind}: Tab reaches My Team's box and every tile, and nothing of the Team tab's while it is shut (${[...tabbed].filter(Boolean).join(' ')})`);
+      ok(['my-box', 'b-quickgame', 'b-match', 'b-career', 'b-manage', 'b-drills', 'b-set'].every(id => tabbed.has(id)) && !['b-my', 'b-import', 'b-locker'].some(id => tabbed.has(id)), `${kind}: Tab reaches My Team's box, every mode and the Settings gear, and nothing of the Team tab's while it is shut (${[...tabbed].filter(Boolean).join(' ')})`);
       await page.evaluate(() => { const T = window.__tryline; T.debug.goHome(); T.home.open('settings', null, 'team'); document.activeElement && document.activeElement.blur(); });
       const tabbedTeam = new Set();
       for (let i = 0; i < 10; i++) { await page.keyboard.press('Tab'); tabbedTeam.add(await page.evaluate(() => document.activeElement.id)); }
       ok(['hs-back', 'ts-tab-team', 'b-my', 'b-import', 'b-locker'].every(id => tabbedTeam.has(id)) && !tabbedTeam.has('ts-tab-game'), `${kind}: on the Team tab Tab reaches Back, the tab on show (the other by the arrows, one stop for the two), Change, Add Your Team and the Locker (${[...tabbedTeam].filter(Boolean).join(' ')})`);
       await page.evaluate(() => window.__tryline.debug.goHome());
+      // Back to Menu puts the focus back on the box that opened the screen, so Tab and the arrows go on from there (20 Dec 2026, the owner's
+      // five-mode menu: Manage's New and its hub, and Career's, had passed the click to goHome as the focus, and the page's body had it)
+      const backs = await page.evaluate(() => {
+        const T = window.__tryline, $ = id => document.getElementById(id), shown = () => (document.querySelector('.screen:not([hidden])') || {}).id;
+        const out = [];
+        for (const [box, backs] of [['b-quickgame', { 's-teams':'t-back' }], ['b-manage', { 's-coach-new':'hj-back', 's-coach':'hk-back' }], ['b-career', { 's-career-new':'cn-back', 's-career':'cr-back' }]]) {
+          T.debug.goHome(); $(box).click(); const at = shown(), back = backs[at];
+          if (back) $(back).click();
+          out.push([box, at, back || 'none', shown(), document.activeElement && document.activeElement.id]);
+        }
+        T.debug.goHome();
+        return out;
+      });
+      ok(backs.every(([box, , back, at, focus]) => back !== 'none' && at === 's-home' && focus === box), `${kind}: Back to Menu from the Quick Match bar's team screen, Manage's and Career's comes back to the home with the focus on the box that opened it (${backs.map(b => b.join(' ')).join(' | ')})`);
       // Skill Games for each player: Men the ten, How to Play, Contact Games (U9 and Up) and For Grown-Ups; the Kids level, Minis and a Mini (the
       // profile's age group, on Normal and Men) the seven, How to Play and For Grown-Ups; a Junior the nine, Tackling and Ball Back in equal halves
       // of the contact three's places, For Grown-Ups still under How to Play (the owner, 2026-11-14: "Same for scrums until adult"). The seven, How
@@ -1125,6 +1149,32 @@ async function browserChecks() {
         });
         ok(ringed.every(r => r.endsWith('true')), `${kind}: a step that scrolls inside itself brings the ring's button into view (${ringed.join(' ')})`);
       }
+      // Sound and Commentary in every language: each word on one line and its switch inside its button, the gear beside them (20 Dec 2026, the
+      // owner's five-mode menu: the gear took its place in the row, and at 568x320 サウンド broke サウン / ド, and at 667x375 Commentaires' switch
+      // ran into its button's padding; the fit checks above measured cut words, not wrapped ones). A page of its own for each language, its union
+      // saved (the union sets the language), as a choice of union loads the game again (the words are put in once, from the English)
+      const foot = [];
+      for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+        const lp = await ctx.newPage(); lp.on('pageerror', e => errors.push(lang + ': ' + e.message));
+        await lp.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, { ...SAVE, settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } });
+        await lp.goto(base + 'index.html', { waitUntil:'load' }); await lp.evaluate(() => document.fonts.ready);
+        foot.push(...await lp.evaluate(([lang, desk]) => {
+          const T = window.__tryline, $ = id => document.getElementById(id), out = [];
+          document.body.classList.toggle('desk', desk); T.debug.goHome();
+          if (T.lang && T.lang.get() !== lang) return [`${lang} not spoken`];
+          for (const id of ['home-sound', 'home-commentary']) {
+            const b = $(id), t = [...b.childNodes].find(n => n.nodeType === 3), r = document.createRange(); r.selectNodeContents(t);
+            const lines = new Set([...r.getClientRects()].filter(q => q.width > 0).map(q => Math.round(q.top))).size, cs = getComputedStyle(b), q = b.getBoundingClientRect();
+            const right = q.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight) + 0.5, sw = b.querySelector('span').getBoundingClientRect();
+            if (lines !== 1 || sw.right > right || r.getBoundingClientRect().right > sw.left) out.push(`${lang} ${id} (${t.textContent}) ${lines} lines, its switch ${Math.round(sw.right - right + 0.5)}px out`);
+          }
+          const g = $('b-set').getBoundingClientRect(), c = $('home-commentary').getBoundingClientRect();
+          if (g.width < 43.5 || g.left < c.right || g.right > innerWidth) out.push(`${lang} the gear ${Math.round(g.width)}px, at ${Math.round(g.left)} by Commentary's ${Math.round(c.right)}`);
+          return out;
+        }, [lang, !touch]));
+        await lp.close();
+      }
+      ok(!foot.length, `${kind}: Sound and Commentary each on one line with its switch inside its button, the gear 44px beside them, in every language (${foot.join('; ') || 'all'})`);
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }

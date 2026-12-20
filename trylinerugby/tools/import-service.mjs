@@ -446,7 +446,7 @@ async function browserChecks() {
       ok(await shown('b-import'), `${w}x${h}: the home offers Add Your Team on the web (Team and Settings' Team tab)`);
       await page.tap('#hs-back');
       // from the team screen, so the league it brings is there when the card closes: Game, Quick Match, your side's group, My League, Add Your Team
-      await page.tap('#b-match'); await page.tap('#b-quick');
+      await page.tap('#b-quickgame');   // the home's Quick Match bar (Play, then Quick Match, before 20 Dec 2026)
       await page.waitForFunction(() => !document.getElementById('s-teams').hidden);
       await page.locator('#s-teams .pk-group').first().tap();
       await page.waitForFunction(() => !document.getElementById('m-filter').hidden);

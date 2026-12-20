@@ -323,6 +323,7 @@ function restart(why, team, x, y) {
 }
 function restartNow(why, team, x, y) {                     // the restart with no look at the hooter: for a caller that settled the dead ball earlier (knockBeat, src/contact.js)
   const r = M.rules.restarts[why];
+  if (r.kind === 'scrum' && why !== 'maulHeldUp') sfx('whistle');   // a held maul has already been whistled
   RESTART_KIND[r.kind](team, x, y, r.label);
 }
 function kickoffFormation(kTeam, kx) {
@@ -439,7 +440,6 @@ function knockOn(p, why) {                                 // why: 'catch' (the 
   placeBall(p.x, p.y);
   sfx('fumble');
   if (knockBeat(p)) return;                                // PRESSURE: it hops for a beat before the whistle (src/contact.js)
-  sfx('whistle');
   restart('knockOn', 1-p.team, p.x, p.y);
 }
 function pickUp(p) {

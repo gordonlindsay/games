@@ -50,17 +50,17 @@ async function open(w, h, touch) {
     if (r.error || x) throw Error('in the page: ' + (r.error ? r.error.message : (x.exception && x.exception.description) || x.text) + '\n  evaluating: ' + expr.slice(0, 160)); return r.result.result.value; };
   return { send, ev, close };
 }
-// a season under way, its line in the game's own mid-season format, on the four tiles (1.10: Game's and Career's notes), on Team and
+// a season under way, its line in the game's own mid-season format, on the five modes (Play's, Career's and Manage's notes), on Team and
 // Settings' Team tab (the Trophy Cabinet's row) and on Competitions (Continue Championship, its note and New Championship), with the whole tools row: Install Game and Updating, Offline
 // Ready giving way to Updating (re-pinned 2026-11-11: Updating takes its place, so the wordmark keeps its size). Shown, not saved, so the next page opens on the save as it was. It returns what does not show, so a fixture that stops matching the
 // page fails rather than measures the plain home
 const SEASON = view => `(() => { const T = window.__tryline, $ = i => document.getElementById(i), on = e => !e.hidden && !e.closest('[hidden]') && e.getBoundingClientRect().height > 0;
   T.debug.goHome(); if ('${view}' === 'champ') T.home.open('champ'); if ('${view}' === 'team') T.home.open('settings', null, 'team');
-  const n1 = $('champ-note'); n1.textContent = 'Guildfordians · 2nd · Round 3 of 5'; n1.hidden = false; T.home.noteSet($('game-note'), 'Round 3 v Guildfordians'); T.home.noteSet($('career-note'), 'Round 3 v Guildfordians');
+  const n1 = $('champ-note'); n1.textContent = 'Guildfordians · 2nd · Round 3 of 5'; n1.hidden = false; T.home.noteSet($('game-note'), 'Round 3 v Guildfordians'); T.home.noteSet($('career-note'), 'Round 3 v Guildfordians'); T.home.noteSet($('manage-note'), 'Round 2 v New Zealand');
   $('hc-go').hidden = false; $('hc-new').hidden = true; $('b-champ').textContent = 'Continue Championship'; $('b-cabinet').hidden = false;
   for (const id of ['app-tools', 'offline-update', 'offline-status', 'b-install']) $(id).hidden = false;
   T.home.fit();
-  return ['b-install', 'offline-update', ...('${view}' === 'champ' ? ['b-champ', 'champ-note', 'hc-fresh'] : '${view}' === 'team' ? ['b-cabinet', 'b-locker', 'b-my'] : ['game-note', 'career-note'])].filter(id => !on($(id))).concat(on($('offline-status')) ? ['Offline Ready beside Updating'] : []).join(); })()`;
+  return ['b-install', 'offline-update', ...('${view}' === 'champ' ? ['b-champ', 'champ-note', 'hc-fresh'] : '${view}' === 'team' ? ['b-cabinet', 'b-locker', 'b-my'] : ['game-note', 'career-note', 'manage-note'])].filter(id => !on($(id))).concat(on($('offline-status')) ? ['Offline Ready beside Updating'] : []).join(); })()`;
 const FIT = `(() => { const s = document.getElementById('s-home'); return JSON.stringify([s.scrollHeight, s.clientHeight]); })()`;
 try {
   for (const [w, h, touch] of [[844, 390, false], [844, 390, true], [667, 375, false], [667, 375, true]]) {
@@ -70,9 +70,9 @@ try {
     const mid = [];
     for (const view of ['boxes', 'champ', 'team']) {
       const missing = await pg.ev(SEASON(view));
-      ok(missing === '', `${name}: ${view === 'champ' ? 'Competitions' : view === 'team' ? 'the Team tab' : 'the four tiles'}: the fixture shows ${view === 'champ' ? 'Continue Championship, its note and New Championship' : view === 'team' ? 'My Team, the Locker and the Trophy Cabinet' : 'Game\'s and Career\'s notes'}, Install Game and Updating in Offline Ready's place (missing: ${missing || 'none'})`);
+      ok(missing === '', `${name}: ${view === 'champ' ? 'Competitions' : view === 'team' ? 'the Team tab' : 'the five modes'}: the fixture shows ${view === 'champ' ? 'Continue Championship, its note and New Championship' : view === 'team' ? 'My Team, the Locker and the Trophy Cabinet' : 'Play\'s, Career\'s and Manage\'s notes (Manage\'s since 20 Dec 2026, the owner\'s five-mode menu)'}, Install Game and Updating in Offline Ready's place (missing: ${missing || 'none'})`);
       const [b0, b1] = JSON.parse(await pg.ev(FIT));
-      ok(b0 <= b1, `${name}: a championship and a career under way, ${view === 'champ' ? 'on Competitions' : view === 'team' ? 'on the Team tab with the Trophy Cabinet' : 'on the four tiles'}, Install Game and Updating: the home does not scroll (${b0} of ${b1})`);
+      ok(b0 <= b1, `${name}: a championship and a career under way, ${view === 'champ' ? 'on Competitions' : view === 'team' ? 'on the Team tab with the Trophy Cabinet' : 'on the five modes'}, Install Game and Updating: the home does not scroll (${b0} of ${b1})`);
       mid.push(`${view} ${b0} of ${b1}`);
     }
     console.log(`${name}: ${a0} of ${a1}, mid-season ${mid.join(', ')}`);
@@ -183,7 +183,8 @@ try {
   const order = [await pg.ev(`document.activeElement.id`)];
   for (let i = 0; i < 2; i++) { await pg.send('Input.dispatchKeyEvent', { type:'keyDown', key:'Tab', code:'Tab', windowsVirtualKeyCode:9, modifiers:8 }); await pg.send('Input.dispatchKeyEvent', { type:'keyUp', key:'Tab', code:'Tab', windowsVirtualKeyCode:9, modifiers:8 }); order.push(await pg.ev(`document.activeElement.id`)); }
   console.log('Shift+Tab from the start: ' + order.join(', '));
-  ok(order.join() === 'b-match,my-box,b-install', 'Tab order follows the screen: back from Game (1.10: the first tile, where Continue was) goes to My Team\'s box, one button since its row left for the Team tab, then Install Game beside the wordmark (the fixture shows it) (' + order.join(', ') + ')');
+  // re-pinned 20 Dec 2026, the owner's five-mode menu: the focus starts on the Quick Match bar, the first mode in the markup (a bar at the modes' foot on the screen)
+  ok(order.join() === 'b-quickgame,my-box,b-install', 'Tab order: back from the Quick Match bar (the first mode, Quick Game until 20 Dec 2026, the owner\'s call; Play before 20 Dec 2026, Continue before 1.10) goes to My Team\'s box, one button since its row left for the Team tab, then Install Game beside the wordmark (the fixture shows it) (' + order.join(', ') + ')');
   await pg.close();
   // the two cues, rendered through the real bus: the loudest 50 ms, whole and above 300 Hz (roughly what a phone speaker plays). The numbers, not the ear
   const snd = await open(844, 390, false); await snd.send('Page.navigate', { url:site + '/sounds.html' }); await wait(1200);

@@ -2,8 +2,8 @@
    Sound: recordings where there are good ones, and every effect also built here from layers of Web Audio oscillators and
    filtered noise. It starts after a tap.
 
-   A sound is a voice: a small graph with its own gain, gone when its time is up. The recordings (assets/sounds: the crowd made
-   with ElevenLabs on the owner's paid plan, the rest CC0, each listed with its sources in assets/sounds/LICENCES.md) are fetched
+   A sound is a voice: a small graph with its own gain, gone when its time is up. The recordings (assets/sounds: ElevenLabs and CC0, with sources
+   listed in assets/sounds/LICENCES.md) are fetched
    and decoded once, after the first tap, in the background.
    Until a sound's recording is in, or if it cannot be had (offline on a first visit, a failed fetch or decode), its recipe in
    SND plays instead, so nothing goes silent. Every voice runs into one bus (a low cut for what a phone speaker cannot play,
@@ -18,18 +18,18 @@ const SOUND = {
   trim:0.62,                                                 // takes back the make-up gain a compressor adds by itself. Every level below sits under this
   ceiling:[0.62, 0.89],                                      // the curve after it: straight up to the first, bending so nothing passes the second
   maxNodes:120, maxVoices:14, reserve:24,                    // live nodes the voices may hold (the bus's six are not counted), and room kept for the largest recipe
-  level:{ whistle:1, long:1, horn:0.55, kick:1.2, kickoff:1.55, strike:1.2, post:1.25, pass:2, catch:0.9, fumble:0.45, bounce:1, tackle:0.72, hit:1.35, whiff:1.25, trip:1.5, whoosh:0.6, tick:6.5, tap:1.7, gather:1.6, roar:0.85, cheer:0.55, groan:0.58 },   // one number a sound: what the ears ask for goes here
+  level:{ whistle:1, penalty:1, long:1, fulltime:1, magnet:1, teamsheet:1, message:1, press:1, applause:1, horn:0.55, kick:1.2, kickoff:1.55, strike:1.2, post:1.25, pass:2, catch:0.9, fumble:0.45, bounce:1, tackle:0.72, hit:1.35, whiff:1.25, trip:1.5, whoosh:0.6, tick:6.5, tap:1.7, gather:1.6, roar:0.85, cheer:0.55, groan:0.58 },   // one number a sound: what the ears ask for goes here
   wakeTries:3, wakeGap:0.4, pendAge:0.25,                    // taps a stuck context gets before it is rebuilt (iOS can leave one stuck), their spacing, and how stale a held sound may be
   // the crowd's loudness, recording and recipe alike. 3.2 (1 before, about 10 dB quieter) since the owner played build 13 on 2026-12-19: "the new sounds have
   // loaded, or well, some of them have ... the sounds I'm not really hearing": the bed sat about 20 dB under the effects, near silent on a phone speaker.
   // The roar went from 0.6 to 0.85 with it, so a try still stands 6 dB over the crowd at full cry (tools/browser.mjs measures both)
   bed:{ peak:3.2, fadeIn:1.6, fadeOut:0.35 },
   // the fewest seconds between two of the same sound: past this they only pile up. Unlisted: 0.03
-  gap:{ roar:0.9, cheer:0.6, groan:0.6, long:0.5, horn:0.5, whistle:0.12, post:0.1, tick:0.05, tap:0.04, catch:0.05, bounce:0.05, pass:0.04, gather:0.25 },
+  gap:{ penalty:0.6, fulltime:1, applause:1, message:0.35, magnet:0.07, roar:0.9, cheer:0.6, groan:0.6, long:0.5, horn:0.5, whistle:0.12, post:0.1, tick:0.05, tap:0.04, catch:0.05, bounce:0.05, pass:0.04, gather:0.25 },
   // which sound gives way when there are too many: the lowest first, then the oldest. A voice is never cut for a lesser one
-  rank:{ whistle:3, long:3, horn:3, roar:2, cheer:2, groan:2, strike:2, post:2, hit:2, kick:2, kickoff:2, tackle:2 },
+  rank:{ whistle:3, penalty:3, fulltime:3, applause:2, long:3, horn:3, roar:2, cheer:2, groan:2, strike:2, post:2, hit:2, kick:2, kickoff:2, tackle:2 },
   // a recording each time: how far its speed may move either way (pitch with it). Unlisted: 0.04
-  vary:{ pass:0.07, whoosh:0.07, whiff:0.07, bounce:0.05, roar:0.02, cheer:0.02, groan:0.02, post:0.015 },
+  vary:{ fulltime:0.01, long:0.02, penalty:0.02, message:0, pass:0.07, whoosh:0.07, whiff:0.07, bounce:0.05, roar:0.02, cheer:0.02, groan:0.02, post:0.015 },
   // the crowd bed under a roar or a cheer: [up, hold, back, full]. It goes to up from a crowd at rest and to full from a crowd at full cry (the excitement at 1),
   // in between by the excitement (bedSwellTo), over a quarter of a second; holds so many seconds; settles back to 1 over so many.
   // The roar's up was 2.2 until 2026-12-19: over a bed 10 dB louder it brought the crowd's own loops level with the roar, the wash the owner heard as "a white
@@ -58,26 +58,37 @@ const SOUND = {
 };
 // the key every sfx() call uses, and the name on the sound test page, in the page's order
 const SOUND_NAMES = {
-  whistle:'Pea Whistle', long:'Long Whistle', horn:'Horn', kick:'Kick', kickoff:'Kick-off', strike:'Goal Strike', post:'Post Clang',
+  whistle:'Pea Whistle', penalty:'Penalty', long:'Half Time', fulltime:'Full Time', horn:'Stadium Hooter', kick:'Kick', kickoff:'Kick-off', strike:'Goal Strike', post:'Post Clang',
   pass:'Pass', catch:'Catch', fumble:'Fumble', bounce:'Ball Bounce', tackle:'Tackle', hit:'Big Hit', whiff:'Whiff', trip:'Trip', whoosh:'Whoosh',
   tick:'Tick', tap:'Menu Tap', gather:'Gather', roar:'Crowd Roar', cheer:'Cheer', groan:'Groan',
+  magnet:'Selection Magnet', teamsheet:'Team Sheet', message:'New Message', press:'Newspaper', applause:'Changing Room Applause',
 };
-// Always their recipes: no CC0 referee's whistle or stadium hooter could be found, and Trip, Tick, Menu Tap and Gather are cues made to carry on a phone speaker
-// Kick-offs have their own dry boot contact, even when the general kick recordings are loaded.
-const SOUND_SYNTH = ['whistle', 'long', 'horn', 'kickoff', 'trip', 'tick', 'tap', 'gather'];
+// These cues use synthesis only. All other effects keep a recipe for a cold cache or a failed decode.
+const SOUND_SYNTH = ['kickoff', 'tick', 'tap', 'gather'];
 // The recordings, by key: [file in assets/sounds, seconds of sound in it, and for the crowd's loops the seconds of margin either side of it], a take each.
 // rouse is no sound of its own: the excited crowd's loop, layered over the bed's recording as a home attack nears the line (bedRouse).
 // Written by tools/sound-make.py
 // sound-make: files from here
 const SOUND_FILES = {
-  tackle:[['tackle-0.3630d97b0e.m4a', 0.32], ['tackle-1.2b7e735d9b.m4a', 0.32], ['tackle-2.a1516b3697.m4a', 0.32], ['tackle-3.260731cb99.m4a', 0.32]],
+  tackle:[['tackle-0.94ebd990d0.m4a', 0.512], ['tackle-1.bbbd884213.m4a', 0.512], ['tackle-2.b310d80a3d.m4a', 0.512]],
   pass:[['pass-0.eda535ea0d.m4a', 0.149333], ['pass-1.7d682e84aa.m4a', 0.128], ['pass-2.db65b252be.m4a', 0.106667]],
   catch:[['catch-0.346604bd67.m4a', 0.128], ['catch-1.5eccddc419.m4a', 0.149333], ['catch-2.c43b8d2ef3.m4a', 0.149333]],
   kick:[['kick-0.9a118871ed.m4a', 0.256], ['kick-1.706e4e8a8c.m4a', 0.256], ['kick-2.47e47014a3.m4a', 0.256]],
   bounce:[['bounce-0.c8f19a6d27.m4a', 0.213333], ['bounce-1.bb9ee801f9.m4a', 0.213333], ['bounce-2.cc6b8ddeb1.m4a', 0.213333]],
   whoosh:[['whoosh-0.95de910210.m4a', 0.106667], ['whoosh-1.a734fa8a5b.m4a', 0.106667], ['whoosh-2.ff9a60a1b9.m4a', 0.170667]],
-  whiff:[['whiff-0.5f1336e665.m4a', 0.106667], ['whiff-1.33f1aa3c5a.m4a', 0.149333]],
-  hit:[['hit-0.7c02e02f4d.m4a', 0.618667], ['hit-1.76444026bb.m4a', 0.618667]],
+  whistle:[['whistle-0.67c69302ac.m4a', 0.704], ['whistle-1.53bace36f8.m4a', 0.704], ['whistle-2.8f8bd798fb.m4a', 0.704]],
+  penalty:[['penalty-0.585a4775cb.m4a', 1.216], ['penalty-1.41d3f63118.m4a', 1.216], ['penalty-2.f75c3ec07d.m4a', 1.216]],
+  long:[['long-0.1240b940b6.m4a', 2.005333], ['long-1.9cf7028420.m4a', 2.005333]],
+  fulltime:[['fulltime-0.da955762dc.m4a', 3.008], ['fulltime-1.ae57c858da.m4a', 3.008]],
+  horn:[['horn-0.5e853d6325.m4a', 1.514667], ['horn-1.7645b61949.m4a', 1.514667]],
+  hit:[['hit-0.f8d1db3a62.m4a', 0.704], ['hit-1.3c01e0fe72.m4a', 0.704], ['hit-2.adc29b1ccc.m4a', 0.704]],
+  trip:[['trip-0.3dc5215935.m4a', 0.512], ['trip-1.e895eb10ec.m4a', 0.512]],
+  whiff:[['whiff-0.4a9624762e.m4a', 0.405333], ['whiff-1.654ebb1e1e.m4a', 0.405333]],
+  magnet:[['magnet-0.e54654ff90.m4a', 0.512], ['magnet-1.f5df56e12d.m4a', 0.512]],
+  teamsheet:[['teamsheet-0.daae1652a9.m4a', 0.704]],
+  message:[['message-0.b82f0cfab5.m4a', 0.618667]],
+  press:[['press-0.35774eb4d6.m4a', 0.917333]],
+  applause:[['applause-0.c3c5e9423c.m4a', 2.517333], ['applause-1.613545be8f.m4a', 2.517333]],
   bed:[['bed-0.b941174b4f.m4a', 10.048, 0.042667]],
   rouse:[['rouse-0.3ea284e6c9.m4a', 12.394667, 0.042667]],
   roar:[['roar-0.ae5bd64390.m4a', 4.8], ['roar-1.b456386e7f.m4a', 4.608]],
@@ -222,27 +233,52 @@ function sndDecode(a, ab) {                                  // the promise form
 // Where the sound starts. Each file is AAC with 1024 samples of the encoder's priming at 48 kHz, and a whole number of 1024-sample frames
 // long, so a decoder that kept the priming (one that ignores the MP4's edit list) hands back exactly one frame more than the table's length
 const sndLead = (buf, d) => (buf.duration - d > 512/48000 ? 1024/48000 : 0);
-function sndLoad() {                                         // after the first tap, in the background: each file fetched and decoded once, one at a time, and kept
+function sndLoad() {                                         // the first gesture starts the load, later gestures retry only missing files
   const a = AC;
   if (!a || SAMPLE.state !== 'idle' || typeof fetch !== 'function' || typeof a.decodeAudioData !== 'function') return;
-  const todo = [], len = {};
-  for (const k in SOUND_FILES) for (const [f, d, m] of SOUND_FILES[k]) { len[f] = d + 2*(m || 0); if (!SAMPLE.bufs[f]) todo.push(f); }
+  const todo = [], len = {}, priority = {};
+  for (const rows of Object.values(SOUND_FILES)) rows.forEach(([f, d, m], i) => {
+    if (SAMPLE.bufs[f]) return;
+    len[f] = d + 2*(m || 0);
+    priority[f] = i;
+    todo.push(f);
+  });
   if (!todo.length) { SAMPLE.state = 'done'; return; }
   const now = performance.now();
   if (SAMPLE.tries >= SOUND.loadTries || now - SAMPLE.at < SOUND.loadGap*1000) return;   // offline, say: the recipes play, and a later tap asks again
   SAMPLE.state = 'loading'; SAMPLE.tries++; SAMPLE.at = now;
-  const one = f => Promise.resolve().then(() => fetch(SOUND_BASE + f))
-    .then(r => { if (!r.ok) throw new Error('no ' + f); return r.arrayBuffer(); })
-    .then(ab => sndDecode(a, ab)).then(buf => { SAMPLE.bufs[f] = { buf, lead:sndLead(buf, len[f]) }; }, () => { /* this one stays its recipe */ });
-  todo.reduce((p, f) => p.then(() => one(f)), Promise.resolve())
-    .then(() => { SAMPLE.state = todo.every(f => SAMPLE.bufs[f]) ? 'done' : 'idle'; });
+  // Give each effect one take before fetching alternates. A slow file must not block all the other cues on a phone.
+  todo.sort((x, y) => priority[x] - priority[y]);
+  async function loadNext() {
+    while (todo.length) {
+      const f = todo.shift();
+      let timer;
+      const abort = typeof AbortController === 'function' ? new AbortController() : null;
+      try {
+        const deadline = new Promise((_, reject) => {
+          timer = setTimeout(() => { if (abort) abort.abort(); reject(new Error('Audio timed out')); }, 12000);
+        });
+        const load = fetch(SOUND_BASE + f, abort ? { signal:abort.signal } : {})
+          .then(r => { if (!r.ok) throw new Error('no ' + f); return r.arrayBuffer(); })
+          .then(ab => sndDecode(a, ab));
+        const buf = await Promise.race([load, deadline]);
+        SAMPLE.bufs[f] = { buf, lead:sndLead(buf, len[f]) };
+      } catch (_) { /* This take stays on its fallback until the next retry. */ }
+      finally { clearTimeout(timer); }
+    }
+  }
+  Promise.all(Array.from({ length:Math.min(4, todo.length) }, () => Promise.resolve().then(loadNext)))
+    .then(() => { SAMPLE.state = Object.keys(len).every(f => SAMPLE.bufs[f]) ? 'done' : 'idle'; });
 }
 const soundTakes = k => (SOUND_FILES[k] || []).filter(([f]) => SAMPLE.bufs[f]).map(([f, d, m]) => [SAMPLE.bufs[f], d, m || 0]);
 const sndHas = k => (SOUND_FILES[k] || []).some(([f]) => SAMPLE.bufs[f]);
-function sndSample(V, k, amt) {                              // a recording: one of its takes, a little faster or slower, louder or softer, each time. False when none is in
+function sndSample(V, k, amt, take) {                              // a recording: one of its takes, a little faster or slower, louder or softer, each time. False when none is in
   const takes = soundTakes(k);
   if (!takes.length) return false;
-  const [b, d] = takes[Math.floor(Math.random()*takes.length)], src = sndAdd(V, V.a.createBufferSource());
+  // A debut and a farewell have distinct applause. Match by file, even if an earlier take has yet to decode.
+  const specific = take != null && SOUND_FILES[k][take];
+  const [b, d] = (specific && takes.find(([b]) => b === SAMPLE.bufs[specific[0]])) || takes[Math.floor(Math.random()*takes.length)];
+  const src = sndAdd(V, V.a.createBufferSource());
   let rate = sndVary(1, SOUND.vary[k] == null ? 0.04 : SOUND.vary[k]), gain = sndVary(1, 0.08);
   if (k === 'bounce') { gain *= 0.45 + 0.55*amt; rate *= 1 + (1 - amt)*0.15; }   // a smaller hop: softer and a little higher, as the recipe
   src.buffer = b.buf; src.playbackRate.value = rate; V.out.gain.value *= gain;
@@ -254,8 +290,10 @@ function sndSample(V, k, amt) {                              // a recording: one
 /* ---------- the recipes. V is the voice, amt how hard (only the bounce uses it) ---------- */
 const SND = {
   whistle(V) { sndPea(V, [[0, sndVary(0.3, 0.1)]], 0.13); },
-  long(V) { sndPea(V, [[0, 0.17], [0.25, 0.17], [0.5, sndVary(1.05, 0.05)]], 0.13); },
-  horn(V) {                                                  // a stadium hooter: two detuned reeds and a fifth, opening up as it sounds. No match plays it since 2026-12-19 (time up is silent): the sound test page keeps it
+  penalty(V) { sndPea(V, [[0, sndVary(0.94, 0.04)]], 0.15); },
+  long(V) { sndPea(V, [[0, sndVary(1.48, 0.05)]], 0.13); },
+  fulltime(V) { sndPea(V, [[0, 0.21], [0.4, 0.25], [0.96, sndVary(1.5, 0.04)]], 0.13); },
+  horn(V) {                                                  // a stadium hooter: two detuned reeds and a fifth, opening up as it sounds
     const f = sndVary(185, 0.02), T = sndVary(1, 0.04), form = sndFilter(V, 'lowpass', 600, 0.9), curve = [[0, 0], [0.07, 1], [T*0.82, 0.86], [T, 0.01]];
     form.frequency.setValueAtTime(600, V.t); form.frequency.exponentialRampToValueAtTime(1500, V.t + 0.14);
     sndTone(V, { type:'sawtooth', f:f*0.97, to:f, glide:0.08, dur:T, peak:0.15, curve, dest:form });
@@ -366,6 +404,24 @@ const SND = {
     sndCrowd(V, { peak:0.75, wobble:[2.6, 0.1], curve:[[0, 0], [0.18, 1], [0.6, 0.74], [1.8, 0.012]],
       bands:[[420, 250, 1, 0.72], [900, 520, 1.4, 0.32]], voices:[218, 150], formant:[520, 340, 1.8], voice:0.11 });
   },
+  magnet(V) {
+    sndPat(V, 0, 650, 0.09);
+    sndBurst(V, { white:true, f:3100, dur:0.055, peak:0.04 });
+  },
+  teamsheet(V) {
+    sndBurst(V, { white:true, f:3500, dur:0.25, att:0.035, peak:0.10 });
+    sndPat(V, 0.08, 870, 0.135);
+  },
+  message(V) {
+    sndTone(V, { type:'triangle', f:210, dur:0.43, peak:0.055, curve:[[0, 0], [0.03, 1], [0.34, 0.9], [0.43, 0.01]] });
+    sndTone(V, { f:420, dur:0.36, att:0.04, peak:0.02 });
+  },
+  press(V) {
+    for (const at of [0, 0.13, 0.29]) sndBurst(V, { white:true, f:3200, to:1500, at, att:0.038, dur:0.26, peak:0.115 });
+  },
+  applause(V) {
+    for (let i = 0; i < 7; i++) sndBurst(V, { white:true, f:sndVary(1600, 0.3), at:i*0.16, dur:0.18, peak:i < 5 ? 0.37 : 0.18 });
+  },
 };
 
 /* ---------- playing them ---------- */
@@ -391,16 +447,16 @@ function sndRoom(rank) {                                     // room for one mor
   }
   return true;
 }
-function sndStart(a, into, k, amt, synth) {                  // the one way a sound becomes a voice, heard or measured: its recording if one is in (synth: the recipe all the same), else its recipe
+function sndStart(a, into, k, amt, synth, take) {                  // the one way a sound becomes a voice, heard or measured: its recording if one is in (synth: the recipe all the same), else its recipe
   const V = sndVoice(a, into, k), how = amt == null ? 1 : Math.max(0, Math.min(1, amt));
-  try { if (synth || !sndSample(V, k, how)) SND[k](V, how); } catch (e) { sndKill(V); return null; }   // a sound that fails is a silence, never a stopped game
+  try { if (synth || !sndSample(V, k, how, take)) SND[k](V, how); } catch (e) { sndKill(V); return null; }   // a sound that fails is a silence, never a stopped game
   return V;
 }
-function soundPlay(k, amt, synth) {
+function soundPlay(k, amt, synth, take) {
   if (!SND[k]) return;
   const a = ac(); if (!a || document.hidden) return;
   if (a.state !== 'running') {                               // not awake yet (the first tap is often this): held a moment. Scheduled now, they would all go off together when it wakes
-    if (soundPend.length < 4) soundPend.push({ k, amt, synth, at:performance.now() });
+    if (soundPend.length < 4) soundPend.push({ k, amt, synth, take, at:performance.now() });
     return;
   }
   soundSweep();
@@ -408,14 +464,14 @@ function soundPlay(k, amt, synth) {
   if (soundLast[k] != null && now - soundLast[k] < gap) return;
   if (!sndRoom(SOUND.rank[k] || 1)) return;
   soundLast[k] = now;
-  const V = sndStart(a, BUS.input, k, amt, synth);
+  const V = sndStart(a, BUS.input, k, amt, synth, take);
   if (V) { VOICES.push(V); if (SOUND.swell[k]) bedSwell(k); }
 }
 function sndWoke() {                                         // the context is running: what was held plays if it is still fresh
   if (!AC || AC.state !== 'running') return;
   soundWakes = 0;
   const fresh = soundPend.splice(0).filter(p => performance.now() - p.at <= SOUND.pendAge*1000);
-  for (const p of fresh) soundPlay(p.k, p.amt, p.synth);
+  for (const p of fresh) soundPlay(p.k, p.amt, p.synth, p.take);
 }
 function ac() {
   if (!settings.sound) return null;
@@ -437,6 +493,16 @@ function sfx(k, amt, synth) {                                // synth: the recip
   if (k !== 'tap' && (!M || M.demo || M.headless)) return;   // a menu tap plays over the demo; nothing else does
   soundPlay(k, amt, synth);
 }
+
+// Only an explicit menu action may play over the demo. This keeps the background match silent.
+let menuCuePlayed = false;
+function menuSound(k, take) {
+  if (!['magnet', 'teamsheet', 'message', 'press', 'applause', 'cheer', 'groan'].includes(k)) return;
+  menuCuePlayed = true;
+  if (globalThis.__sfxSpy) globalThis.__sfxSpy(k, null, take);
+  soundPlay(k, null, false, take);
+}
+document.addEventListener('click', () => { menuCuePlayed = false; }, true);
 
 /* ---------- the crowd under a match ---------- */
 // The bed runs: its sources, then the crowd stage (a low-pass for its tone and a gain for its level, both moved by the excitement), then the swell a roar or a
@@ -639,8 +705,8 @@ function soundHidden() {                                     // a hidden page pl
 }
 function soundShown() { if (settings.sound && AC && AC.state !== 'running') { const p = AC.resume(); if (p && p.then) p.then(sndWoke, () => {}); } }   // iOS may refuse until the next tap: soundUnlock asks again
 function soundOff() { soundCut(); if (AC && AC.state === 'running') { const p = AC.suspend(); if (p && p.catch) p.catch(() => {}); } }   // Sound Off: silent now, and the phone's audio let go
-function soundUnlock() {                                     // every tap and key: iOS only starts or restarts audio inside one
-  if (!settings.sound) return;
+function soundUnlock(event) {                                     // every tap and key: iOS only starts or restarts audio inside one
+  if (!settings.sound || event?.target?.closest?.('[data-native-audio]')) return;
   const a = ac(); if (!a) return;
   if (!soundUnlocked) {                                      // the first tap plays one silent sample, the old iOS unlock
     try { const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, a.sampleRate); s.connect(a.destination); s.start(0); soundUnlocked = true; } catch (e) { /* the next tap tries again */ }
@@ -664,7 +730,7 @@ window.addEventListener('pageshow', soundShown);
 // A press on anything in the menus. It listens after the button's own handler, so pressing Sound On is heard and Sound Off is not. The match's three action buttons make their own sounds
 document.addEventListener('click', e => {
   const b = e.target && e.target.closest ? e.target.closest('button, summary') : null;
-  if (b && !b.classList.contains('act')) sfx('tap');
+  if (b && !menuCuePlayed && !b.classList.contains('act')) sfx('tap');
 });
 
 /* ---------- measuring: the same recipes through the same bus, into an OfflineAudioContext ---------- */

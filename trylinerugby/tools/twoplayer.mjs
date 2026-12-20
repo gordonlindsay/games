@@ -413,8 +413,14 @@ begin('two player');
   c1.hold = 1; inputs[1].aPressed = true; inputs[1].aDown = true; T.update(STEP);
   ok(S.side(1).pass && S.side(1).pass.mode === 'hold' && !S.side(0).pass, 'a held A on seat 1 starts side 1\'s pass charge, and side 0 has none');
   steps(12); ok(S.side(1).pass && S.side(1).pass.t > C.LONG.arm && M().ball.state === 'held', 'past 0.18s it is still in hand, charging');
-  const shown = C.shownPass(c1); ok(shown.gold && shown.to && shown.to.team === 1 && (shown.to.x - c1.x) > 0, `the ring is gold on the next man out, behind him in his own direction (${shown.to && shown.to.x.toFixed(1)} v ${c1.x.toFixed(1)})`);
-  steps(30); ok(M().ball.state === 'air' && M().ball.f.long && M().ball.f.team === 1 && !S.side(1).pass, 'at 0.6s it throws itself as a long pass by team 1');
+  // (20 Dec 2026, ee1c4fd: the hold sets the pass's length, PASS_LEN in src/passing.js) the ring steps out man by man after LONG.arm and goes
+  // gold only once the length reaches past the nearest man (11m here; 0.45s on this staging, so it is looked at 0.52s), and a full hold throws
+  // itself at PASS_LEN.full (0.75s), not LONG.auto's 0.6s. Before it the ring was gold at 0.2s and the ball left at 0.6s, so at 0.22s, past
+  // the arm but short of the nearest man, it is not gold yet
+  ok(!C.shownPass(c1).gold, `past the arm but short of the nearest man, the ring is not gold yet (${S.side(1).pass.t.toFixed(3)}s)`);
+  steps(18); const shown = C.shownPass(c1); ok(shown.gold && shown.to && shown.to.team === 1 && (shown.to.x - c1.x) > 0 && M().ball.state === 'held', `held on, the ring is gold on the next man out, behind him in his own direction (${shown.to && shown.to.x.toFixed(1)} v ${c1.x.toFixed(1)})`);
+  { let n = 31; while (S.side(1).pass && n < 90) { T.update(STEP); n++; }
+    ok(M().ball.state === 'air' && M().ball.f.long && M().ball.f.team === 1 && !S.side(1).pass && Math.abs(n*STEP - C.PASS_LEN.full) <= STEP + 1e-9, `at ${C.PASS_LEN.full}s it throws itself as a long pass by team 1 (${(n*STEP).toFixed(3)}s)`); }
   inputs[1].aDown = false;
   // the kick charge is each side's own, and a team 1 kick goes -x
   pair({ duels:'off' }); K.stageDrop({ x:60, y:35 }, [], 1);
@@ -451,6 +457,10 @@ begin('two player');
   for (const poss of [0, 1]) {
     pair({ duels:'off' }); K.stageDrop({ x:60, y:35 }, [{ x:62, y:35 }], poss);
     const pc = S.ctrlOf(poss), tk = S.ctrlOf(1 - poss); pc.hold = 1;
+    // (20 Dec 2026, ee1c4fd) since the hold set the pass's length a tap goes only to a man within a tap's reach (Juniors, team 0's level
+    // here, 9.5m and 1.5m of give); the staged line's nearest man is 11.01m off, so team 0's tap was No Support and the dive met a carrier.
+    // His nearest man stands 8m back, so the pass is there to be thrown and the order is what is tested
+    { const sup = M().players.filter(p => p.team === poss && p !== pc).sort((a, b) => Math.hypot(a.x - pc.x, a.y - pc.y) - Math.hypot(b.x - pc.x, b.y - pc.y))[0]; sup.x = pc.x + (poss ? 8 : -8); sup.y = pc.y; }
     ok(C.canDive(tk), `team ${poss} carries and team ${1 - poss}'s man can dive`);
     const ta0 = M().stats.tackles, ig0 = M().stats.ignored || 0;
     inputs[poss].aPressed = true; inputs[1 - poss].aPressed = true;
@@ -563,11 +573,12 @@ begin('join');
   const fs = (await import('fs')).default, S = T.sides, X = T.teams;
   const src = readGameSource();
   ok(!/id="b-two"/.test(src) && !/\$\('b-two'\)/.test(src) && /\nfunction openJoin\(\) \{\n  resetSeats\(\); setTwo\(true\);/.test(src) && typeof D.openJoin === 'function', 'the home has no 2 Players button on any device; Two Player\'s entry is openJoin, kept and exported (debug.openJoin)');
-  ok(/<button class="btn bx" id="b-match" autofocus>/.test(src) && !src.includes('id="b-continue"') && src.indexOf('id="b-match"') < src.indexOf('id="b-quick"') && src.indexOf('id="b-quick"') < src.indexOf('id="b-champ"') && src.indexOf('id="b-champ"') < src.indexOf('id="b-help"'), 'Game is the first tile with the focus (1.10: Continue, the gold box, gone); then the steps: Game\'s Quick Match, Competitions, and Skill Games');
+  // re-pinned 20 Dec 2026, the owner's five-mode menu: the Quick Match bar (Quick Game until later that day) is the first mode with the focus, Quick Match no longer inside Play
+  ok(/<button class="btn bx" id="b-quickgame" autofocus>/.test(src) && !src.includes('id="b-continue"') && !src.includes('id="b-quick"') && src.indexOf('id="b-quickgame"') < src.indexOf('id="b-match"') && src.indexOf('id="b-match"') < src.indexOf('id="b-champ"') && src.indexOf('id="b-champ"') < src.indexOf('id="b-help"'), 'the Quick Match bar is the first mode with the focus (1.10: Continue, the gold box, gone); then Play and its steps: Competitions, and Skill Games');
   const matchStep = src.match(/<div class="hs-panel hp-match" id="hp-match"[^>]*>([\s\S]*?)<\/div>/);
   const drillPanel = src.match(/<div class="hs-panel hp-drills" id="hp-drills"[^>]*>([\s\S]*?)<button class="btn drill" id="b-help">/);
   const boxes = src.match(/<nav class="home-main" id="home-main" aria-label="Menu">([\s\S]*?)<\/nav>/);
-  ok(matchStep && /id="b-quick"/.test(matchStep[1]) && /id="b-comps"/.test(matchStep[1]) && !/id="b-two"|2 Players/.test(matchStep[1] + (boxes ? boxes[1] : '')) && boxes && (boxes[1].match(/<button class="btn bx"/g) || []).length === 4 && (boxes[1].match(/<button/g) || []).length === 6 && /id="home-sound"/.test(boxes[1]) && /id="home-commentary"/.test(boxes[1]) && drillPanel && /id="pr-grid"/.test(drillPanel[1]) && /\.row2\{display:grid;grid-template-columns:1fr 1fr;/.test(src) && /\.home-main\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(src) && /\.desk-only\{display:none\}/.test(src), 'the home\'s four tiles, two audio switches and Game\'s step (Quick Match | Competitions) with no 2 Players on any device; How to Play sits with the drills under Skill Games');
+  ok(matchStep && /id="b-comps"/.test(matchStep[1]) && /id="b-duel"/.test(matchStep[1]) && !/id="b-two"|2 Players/.test(matchStep[1] + (boxes ? boxes[1] : '')) && boxes && (boxes[1].match(/<button class="btn bx"/g) || []).length === 5 && (boxes[1].match(/<button/g) || []).length === 8 && /id="b-set"/.test(boxes[1]) && /id="home-sound"/.test(boxes[1]) && /id="home-commentary"/.test(boxes[1]) && drillPanel && /id="pr-grid"/.test(drillPanel[1]) && /\.row2\{display:grid;grid-template-columns:1fr 1fr;/.test(src) && /\.home-main\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(src) && /\.desk-only\{display:none\}/.test(src), 'the home\'s five modes, two audio switches and the Settings gear (re-pinned 20 Dec 2026: four tiles and two switches), and Play\'s step (Competitions) with no 2 Players on any device; How to Play sits with the drills under Skill Games');
   ok(/b\.classList\.toggle\('desk', PADS\.size > 0 \|\| !!\(deskQuery && deskQuery\.matches\)\)/.test(src) && /PADS\.delete\(index\);\n  setDesk\(\);/.test(src) && /function padConnected\(gp\) \{\n  padsOn = true;\n  if \(gp\) padOf\(gp\);\n  setDesk\(\);/.test(src), 'body.desk follows the pointer or the pads connected right now: a phone that had a pad goes back to its own layout when it is unplugged');
   // labels on the join screen are Title Case, with no arrow glyph anywhere in the markup
   const small = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'on', 'to', 'in', 'for', 'as', 'at', 'by']);
@@ -686,8 +697,11 @@ begin('marks');
   ok(C.canDive(S.ctrlOf(1)) && D.cueOf(1) === 'Tackle' && D.cueOf(0) === null, `a defender within reach: Player 2's chip reads Tackle (${D.cueOf(1)})`);
   d = draw(); ok(d.texts.some(([t, f]) => t === '/ · TACKLE' && f === '#ff5fd2'), 'drawn as / · TACKLE');
   pair(); D.setTwo(true); K.stageDrop({ x:60, y:35 }, [], 1);
-  { const c1 = S.ctrlOf(1); c1.hold = 1; inputs[1].aPressed = true; inputs[1].aDown = true; T.update(STEP); steps(12); }
-  ok(S.side(1).pass && S.side(1).pass.t > C.LONG.arm && D.cueOf(1) === 'Long', `past the arm a held Pass reads Long (${D.cueOf(1)})`);
+  // (20 Dec 2026, ee1c4fd) Long reads once the hold's length is past the nearest man (shownPass gold, PASS_LEN), 0.45s here, not at LONG.arm:
+  // at 0.22s, past the arm, it is not Long yet, and at 0.52s it is
+  { const c1 = S.ctrlOf(1); c1.hold = 1; inputs[1].aPressed = true; inputs[1].aDown = true; T.update(STEP); steps(12);
+    ok(S.side(1).pass && S.side(1).pass.t > C.LONG.arm && D.cueOf(1) !== 'Long', `past the arm but short of the nearest man, Pass does not read Long yet (${D.cueOf(1)})`); steps(18); }
+  ok(S.side(1).pass && S.side(1).pass.t > C.LONG.arm && S.side(1).pass.t < C.PASS_LEN.full && D.cueOf(1) === 'Long', `held past the nearest man, Pass reads Long (${D.cueOf(1)})`);
   d = draw(); ok(d.texts.some(([t]) => t === 'LONG'), 'Long is a state, drawn without a key');
   inputs[1].aDown = false; steps(2);
   pair(); D.setTwo(true); K.stageDrop({ x:60, y:35 }, [{ x:61.2, y:35, vx:-6 }], 0);

@@ -581,6 +581,30 @@ function pageScenes(T, H) {
       // My Team a club of the union's country: kept to start. Spain's union has no club in the game, so any club starts as before (careerHomeFits)
       if (C.UNION) { C.UNION.on = true; const u = T.lang.union(), at = X.ALL_TEAMS.find(t => !t.legend && C.clubHome(t) === u); if (at) { own(at.key || at.id); C.newOpen(); await cap('union-club', 's-career-new'); } }
     },
+    /* Head Coach (src/ui-coach.js): Manage's New screen, the hub, Squad Day, the team sheet and a shirt's choices, a Test's result, the
+       table, a man's page, a window's end, the close season, the World Cup's hub and pools, and the home with a job and a career, Manage
+       locked (20 Dec 2026, the owner's five-mode menu: the chooser and Career's Player | Head Coach went) */
+    'head-coach': async () => {
+      const HC = T.coach;
+      home(); click('b-manage'); await cap('new', 's-coach-new'); click($('hk-cat').children[1]); await cap('new-women', 's-coach-new'); click($('hk-cat').children[0]);
+      click('hk-go'); await cap('hub', 's-coach'); click('hk-play'); await cap('squad-day', 's-coach-squad'); click('hq-go'); await cap('hub-tests', 's-coach');
+      click('hk-play'); await cap('sheet', 's-coach-sheet'); HC.shirtTap(6); await cap('sheet-shirt', 'hz-panel'); HC.shirtTap(8); await cap('sheet-kicker', 'hz-panel'); HC.shirtTap(0);
+      click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go'); click('hk-table'); await cap('table', 's-coach-table');
+      HC.squadOpen('view'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-player');
+      while (HC.get().stage === 'tests') HC.sim(); HC.hub(); await cap('end', 's-coach-end');
+      HC.advance(); HC.announce(); while (HC.get().stage === 'tests') HC.sim(); HC.advance(); HC.hub(); await cap('close', 's-coach-close');
+      // on to year 4's World Cup through the game's own calls (newYear only at a close season: setting the year by hand left the job on year 3's
+      // Summer Tests, the review, 2026-12-20), then its hub, pools, team sheet, a result and its end; then England Women's World Cup hub
+      for (let g = 0; g < 400 && !(HC.get().year === 4 && HC.get().win === 'world'); g++) { const j = HC.get(); if (j.stage === 'close') HC.newYear(); else if (j.stage === 'squad') HC.announce(); else if (j.stage === 'tests') HC.sim(); else HC.advance(); }
+      if (HC.get().win !== 'world') throw Error('no World Cup in year 4');
+      HC.announce(); HC.hub(); await cap('world-hub', 's-coach'); click('hk-table'); await cap('world-pools', 's-coach-table');
+      HC.sheetOpen(); await cap('world-sheet', 's-coach-sheet'); click('hz-sim'); await cap('world-result', 's-coach-result');
+      while (HC.get().stage === 'tests') HC.sim(); HC.hub(); await cap('world-end', 's-coach-end');
+      HC.end(); const w = HC.create({ nat:'ENG', cat:'women', seed:3 }); w.win = 'world'; HC.openWindow(w); HC.set(w); HC.announce(); HC.hub(); await cap('world-women-hub', 's-coach');
+      mk(); st().last = 'coach'; home(); await cap('home-both', 'home-main');   // Career's note and Manage's, each its own
+      champ(team('FAR'), ['WIM', 'OAE', 'BRC', 'TWE', 'QUI'].map(team), 'WL'); home(); await cap('home-all', 'home-main'); X.setChamp(null);   // and Play's with them: all three notes at once (20 Dec 2026, for the owner's words on the tiles)
+      C.set(null); const L = HC.create({ nat:'NZL', cat:'women', seed:3 }); L.year = 2; HC.set(L); T.store.setTier('free'); home(); await cap('home-locked', 'home-main'); click('b-manage'); await cap('manage-locked', 'm-store'); T.store.close(); T.store.setTier(null);   // a locked job: Manage's lock, and its Unlock card
+    },
     'career-hub': async () => {
       let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career');
       // build 11: My Career and its four tabs (Position, Journal, Achievements, Scrapbook); Start Fresh moved to the Journal
@@ -603,6 +627,34 @@ function pageScenes(T, H) {
         C.open(); await cap(d.id, ['s-career', 'cr-dilemma']); for (const i of [0, 1]) { if (i) { const c2 = mk(); c2.year = year; c2.season.id = cr.season.id; C.open(); } click(all('#cr-dilemma [data-o]')[i]); await cap(d.id + '-' + (i + 1), ['s-career', 'cr-play']); }
       }
       if (left.size) throw Error('never came up: ' + [...left].join());
+    },
+    /* The career path's stories (src/career-path.js) on the full-screen dilemma card (20 Dec 2026, the owner: "Dilemma elements should be more
+       obvious and larger with pictures reflecting the scenarios"): each kind once, its context line in the language, two choices or three
+       (the calls at a French club, the dinners), the international story (first cap, back in camp), then the hub after an answer. Named
+       career-story so --only career takes it too */
+    'career-story': async () => {
+      const W = T.careerLife, P = { bond:'mate', route:'club' };
+      const at = (name, club, k, path, q, then) => { const cr = C.start({ name:'Alfie', pos:'B', num:7, club:team(club) }); Object.assign(cr.path, path); cr.totals.matches = k; if (then) then(cr); C.open();
+        const d = W.dilemma(cr); if (!d || d.q !== q) throw Error(name + ': ' + (d ? d.q : 'no story') + ', not ' + q); return cr; };
+      const lang = l => ({ calls:{ [l]:{ code:'lessons', due:0 } }, interviews:[l] });
+      const S = [['bond', 'BTH', 0, {}, 'Who gets your time?'], ['interview', 'BTH', 2, { bond:'mate' }, 'The club interview'], ['clash', 'BTH', 4, { bond:'mate' }, 'A clash on Sunday'],
+        ['lead', 'BTH', 8, { ...P, trust:2 }, 'Lead the side?'], ['chips', 'BTH', 5, P, 'Do you like fish and chips?'], ['translate', 'TLS', 5, P, 'Lost in translation'],
+        ['paper', 'TLS', 5, { ...P, calls:{ fr:{ code:'lessons', due:0 } } }, 'The local paper calls'], ['snails', 'TLS', 5, { ...P, ...lang('fr') }, 'Do you like snails?'],
+        ['sushi', 'TOK', 5, { ...P, ...lang('ja') }, 'A knife and fork for sushi?'], ['pizza', 'TRE', 5, { ...P, ...lang('it') }, 'Pineapple on pizza?'],
+        ['trial', 'BTH', 3, { ...P, meals:['eng'], suggest:4 }, 'Try a new position?'], ['captain', 'BTH', 6, { ...P, captain:true, meals:['eng'] }, 'Captain’s call'],
+        ['selectors', 'BTH', 9, { bond:'mate', route:'camp', meals:['eng'] }, 'Selectors are watching', cr => rounds(cr, 4)]];
+      for (const [name, club, k, path, q, then] of S) { at(name, club, k, path, q, then); await cap(name, ['s-career', 'cr-dilemma']); }
+      for (const [name, cat, caps, q] of [['first-cap', 'men', 0, 'Your first cap'], ['back-in-camp', 'women', 3, 'Back in camp']]) {   // the international story, in the national side's kit (20 Dec 2026, the review)
+        const cr = C.start({ name:'Alfie', pos:'B', num:7, club:team('BTH'), cat }); Object.assign(cr.path, { ...P, meals:['eng'] }); cr.year = 3;
+        for (const [sk] of C.skills()) cr.skills[sk] = 82;
+        finish(cr, 2); C.advance('ENG'); cr.path.caps = caps; cr.path.choice = -1; C.open();
+        const d = W.dilemma(cr); if (!d || d.q !== q) throw Error(name + ': ' + (d ? d.q : 'no story') + ', not ' + q);
+        await cap(name, ['s-career', 'cr-dilemma']);
+      }
+      const cr = at('review', 'BTH', 3, { ...P, meals:['eng'], suggest:4 }, 'Try a new position?'); W.pick(0);   // Try Scrum-half, a match, then the review
+      Object.assign(cr.path, { review:true, choice:-1, last:'Target met · 412 m · 9 passes · 6 tackles · 1 tries · 0 goals' }); C.open();
+      if (W.dilemma(cr).q !== 'Keep the new shirt?') throw Error('review: ' + W.dilemma(cr).q);
+      await cap('review', ['s-career', 'cr-dilemma']); click(all('#cr-dilemma [data-o]')[1]); await cap('review-answered', ['s-career', 'cr-play']);
     },
     'career-train': async () => { const cr = mk(); answered(cr); C.open(); click('cr-train'); await cap('adult', 's-career-train'); T.profile.set({ age:'junior', gender:null, look:null }); C.renderTrain(); await cap('junior', 's-career-train'); T.profile.set({ age:'mini', gender:null, look:null }); C.renderTrain(); await cap('mini', 's-career-train');
       T.profile.set({ age:null, gender:null, look:null }); C.open(); click('cr-train'); click(all('#ct-list [data-drill]')[0]); await cap('ready', 'm-practice'); click('pr-retry'); play(20); T.practice.finish(true, say('All Tags Kept'), 3); await cap('result', 'm-practice'); click('pr-select'); await cap('gained', 's-career'); },

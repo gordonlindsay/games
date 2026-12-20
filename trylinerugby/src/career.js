@@ -430,14 +430,15 @@ function careerAbility(p, k) {
 }
 const careerTeamStamina = t => (typeof staminaOf === 'function' ? staminaOf(t) : +t.stamina || 3);   // a side without Stamina reads 3
 function careerGoalNat(team, kicker, kind) {         // your side's goal kicks are his; a drop goal is whoever drops it
+  if (M.hc) { const his = kicker ? kicker === M.hc.kickerP : team === 0 && kind !== 'drop'; return his && M.hc.kickNat ? M.hc.kickNat : M.nat[team]; }   // a Head Coach Test: the kicker you picked, at his own Kicking (src/coach.js)
   const his = kicker ? kicker === M.careerP : team === 0 && kind !== 'drop';
   return M.career && his ? M.careerNat : M.nat[team];
 }
-function careerKicker(team) { return M.career && team === 0 && M.careerP ? M.careerP : null; }
+function careerKicker(team) { if (M.hc) return team === 0 ? M.hc.kickerP || null : null; return M.career && team === 0 && M.careerP ? M.careerP : null; }   // a Head Coach Test: the goal kicker on the team sheet
 function careerStamina(p) { return M.career && p === M.careerP ? M.careerNat.stamina - careerTeamStamina(M.nat[p.team]) : 0; }   // his stamina against the team's, ability points: an extra term on him, the side's own fade and sprint length are the side's
 function careerFade(p) { const d = careerStamina(p); return d ? 1 + d*CAREER_FADE*clamp(M.clock/M.halfLen, 0, 1) : 1; }   // nothing at the kick-off, the full shade at the hooter
 function careerSprintDrain(p) { const d = careerStamina(p); return d ? clamp(1 - d*CAREER_SPRINT, 0.7, 1.3) : 1; }
-function careerDeed(kind, p) { if(M.career)pressCredit(kind,p); if (M.career && M.careerDeeds && p && p === M.careerP) M.careerDeeds[kind]++; }
+function careerDeed(kind, p) { if(M.career||M.hc)pressCredit(kind,p); if (M.career && M.careerDeeds && p && p === M.careerP) M.careerDeeds[kind]++; }
 function careerKickoff() { if (M.career && M.careerP && isHuman(0)) setCtrl(0, M.careerP); }
 function careerDeedGains(deeds) {
   const gains = {}, keys = careerSkillKeys();

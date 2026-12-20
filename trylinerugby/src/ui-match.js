@@ -93,11 +93,16 @@ function startMatch(u, c, isChamp, o) {
 }
 function exitMatch() {
   if (practice) { practiceLeave(); return; }
-  const wasChamp = M && M.champ, wasCareer = M && M.career, wasCup = M && M.cup;
+  const wasChamp = M && M.champ, wasCareer = M && M.career, wasCup = M && M.cup, wasHc = !!(M && M.hc);
+  const completed = !!(M && !M.auto && !M.headless && !M.demo && (wasCareer ? M.careerDone : M.hc?.done));
   setTwo(false);                                           // the menus are one player's again; the join screen switches the seats back on
   series = { w:[0, 0], d:0 }; navOnly = null;              // a two-player series ends with the visit to the menu
   startDemo();
-  if (wasCareer && career) careerOpen();
+  if (wasHc && typeof hcBack === 'function') {
+    hcBack();
+    if (completed && hcLast?.news.some(line => line.k === HC_NEWS_LINES.debut)) menuSound('applause', 0);
+  }
+  else if (wasCareer && career) careerOpen(completed);   // after startDemo quietens the pitch, and only a finished match advances the player
   else if (wasChamp && champ) { renderHub(); showScreen('s-hub'); }
   else if (wasCup && cup) { renderCup(); showScreen('s-cup'); }   // a cup in Championship mode (src/ui-cups.js)
   else goHome();
