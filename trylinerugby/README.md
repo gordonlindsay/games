@@ -2679,10 +2679,15 @@ centre-screen. Every kick at goal is a drop kick, as sevens law requires. The ca
   maybe of the arrow. Hard, you don't get any", and Arrow While Steering for how you know the aim). The numbers are
   `KICK.show` and one helper, `arrowShow(level, since the aim was yours, since the stick last moved it)`, reads them.
   Holding Kick shows nothing new, so Power is no way to peek; a pause resumes with Normal's 3 seconds afresh; a drop
-  goal is the same, on the chargers' clock. On Easy (Kids too) the arrow starts on the wind-corrected line, always
-  shows, and the aid is the real flight path, 16 dots ending in a gold dot where the ball would cross, or a chalk
-  cross where it would land short. While you hold, the path follows the live meter: you watch it fall short, clear
-  the bar, then hook left.
+  goal is the same, on the chargers' clock. On Easy the arrow starts on the posts too, but always shows, and the aid
+  is the real flight path, 16 dots ending in a gold dot where the ball would cross, or a chalk cross where it would
+  land short. The path bends with this kick's wind, so you see the drift and aim off yourself, and it follows the
+  arrow as you steer (the owner, 20 Dec 2026, passing on a 9 year old tester's verdict: "the conversions being a bit
+  too easy because the arrow is set up perfectly for the wind"; until then Easy's arrow started on the wind-corrected
+  line). The band follows the arrow too (`aimAt`), so the gold is honest for the aim you have; a drop's gold stays
+  where it opened, set for the kick aimed off along the path, because its meter fills while you steer. Kids keeps the
+  arrow set for him on the wind-corrected line, as before. While you hold, the path follows the live meter: you watch
+  it fall short, clear the bar, then hook left.
 - **Power.** Hold **Kick**. The meter beside the ball fills in about a second, chalk below the band, gold inside it,
   coral above. Let go in the gold. Under the band the ball is slower, flies lower and fades right; over it hooks
   left. The band is derived from the flight for this spot, kicker and wind, so it moves up, narrows and fills faster
@@ -2744,18 +2749,42 @@ Normal / Hard.
 | Spot | You | CPU |
 |---|---|---|
 | Conversion, in front | 100 / 100 / 100 | 100 / 100 / 100 |
-| Conversion, on the 15m line | 80 / 62 / 53 | 56 / 63 / 66 |
-| Conversion, touchline | 55 / 41 / 34 | 37 / 44 / 45 |
+| Conversion, on the 15m line | 79 / 62 / 53 | 56 / 63 / 66 |
+| Conversion, touchline | 51 / 41 / 34 | 37 / 44 / 45 |
 | Penalty 22m, in front | 89 / 83 / 75 | 76 / 81 / 84 |
-| Penalty 30m, 15m off centre | 79 / 64 / 54 | 57 / 65 / 68 |
-| Penalty on the 15m line, 30m out | 67 / 54 / 46 | 48 / 56 / 57 |
-| Penalty touchline, 22m out | 57 / 44 / 37 | 39 / 46 / 49 |
-| Penalty 40m, in front | 76 / 61 / 47 | 54 / 61 / 65 |
-| Penalty 45m, 10m off centre | 64 / 50 / 43 | 45 / 51 / 55 |
+| Penalty 30m, 15m off centre | 78 / 64 / 54 | 57 / 65 / 68 |
+| Penalty on the 15m line, 30m out | 66 / 54 / 46 | 48 / 56 / 57 |
+| Penalty touchline, 22m out | 54 / 44 / 37 | 39 / 46 / 49 |
+| Penalty 40m, in front | 74 / 61 / 47 | 54 / 61 / 65 |
+| Penalty 45m, 10m off centre | 63 / 50 / 43 | 45 / 51 / 55 |
 
-You are 2.1 points rms from the build spec's bot column and the CPU 1.1 from its. Easy runs about 5 points above the
-spec on wide kicks: its band is derived at the preset aim, so the arrow it hands you really does score with a
-band-centre release. The levers are all in `KICK` in `index.html`, and
+You are 2.1 points rms from the build spec's bot column and the CPU 1.1 from its. Easy runs a few points above the
+spec on wide kicks: its band follows the aim you steer to, so a kick aimed off along the path really does score with a
+band-centre release. Since 20 Dec 2026 Easy's arrow starts on the posts and the Easy column is a person reading the
+bent path (`kickBot`: he steers until the path's end dot is between 20% and 80% of the way in from the near post, with
+half a degree of thumb); it was 100 / 80 / 55 / 89 / 79 / 67 / 57 / 76 / 64 with the arrow handed to him.
+
+**Easy's arrow on the posts (20 Dec 2026).** The aim is now his job. A player who reads the path loses little; one who
+never steers pays in the wind. Easy, kicking 3, 3,000 kicks a spot at SEED 11 (`kickBot`'s release, the arrow never
+moved), against the same kicker before, when the arrow he never moved was already aimed off:
+
+| Easy, never steering | Before | After | After, by wind under 4 / 4 to 11 / 11 mph and over |
+|---|---|---|---|
+| Conversion, on the 15m line | 80 | 67 | 81 / 73 / 40 |
+| Conversion, touchline | 54 | 35 | 52 / 32 / 18 |
+| Penalty 22m, in front | 88 | 87 | 89 / 88 / 84 |
+| Penalty 30m, 15m off centre | 80 | 70 | 79 / 77 / 47 |
+| Penalty on the 15m line, 30m out | 68 | 56 | 67 / 62 / 32 |
+| Penalty touchline, 22m out | 59 | 40 | 58 / 39 / 20 |
+| Penalty 40m, in front | 76 | 64 | 76 / 68 / 39 |
+
+In a match, the casual adult on Easy (`PROFILE=casual`'s open play, 480 Quick Matches of 2-minute halves at SEED 7,
+arcade, live duels) converted 84.6% and kicked 85.6% of his penalties before. After, reading the path, 85.0% and 81.7%
+(about 180 penalties a run, so ±3 points is noise); never steering, 73.7% and 79.8%, his wide conversions (22m or
+more off centre) down from 72% to 51%. He won 90% and 91% of those matches, and 87% never steering. In the Kicking
+drill (600 runs) the mean stars go from 2.60 to 2.52 reading the path, and to 1.70 never steering, so never steering
+the arrow costs about a star, as the drill's card says. Kids, its aim still set for him, plays exactly as before:
+`kidbots.mjs` prints the same lines, digit for digit. The levers are all in `KICK` in `index.html`, and
 `GKTUNE='{"band":[0.15,0.13,0.10]}' node tools/goalkicks.mjs --rates 2000` tries values without an edit: `band` is
 the main dial (±0.01 is about ±3 points at 30m), `bandMin` floors the width on long and wide kicks, `fill` is the
 meter speed, `hook` and `push` the curl, `kw` the wind's pull, `cpuSig` and `cpuAim` the CPU.
@@ -2945,9 +2974,10 @@ a charger.
   - **`node tools/goalkicks.mjs [--rates N]`:** about 700 asserts (699 at SEED 11; one line counts its retries). It checks:
     - the closed-form flight against a 1ms integration, the judge's fixtures, and the mirror for the CPU's end;
     - that band-centre strikes score, the band is honest at its edges, over hooks left and under fades right;
-    - the wind's drift, headwind and tailwind, and that the Easy aid's preset aim scores in any wind; the first kick ever
-      on Normal and Hard starts on the posts with the line, its band at aim 0 and its random draws those of any kick, and
-      Easy and Kids keep the path;
+    - the wind's drift, headwind and tailwind, and that a kick steered off along the Easy path to `aimFor`, its band
+      following, scores in any wind; the first kick ever on Normal and Hard starts on the posts with the line, its band
+      at aim 0 and its random draws those of any kick; Easy starts on the posts with the path, the path's end outside
+      the posts in a 15 mph crosswind, and Kids keeps the path and the aim set for him;
     - the live close-up end to end in a headless user match, the input guards (a finger already down, a release under
       12%, a cancelled touch, pause and resume), and that no random number is drawn between the release and the verdict;
     - the CPU's watch cut, that Skip gives the same result as watching, the instant path under the menu demo's flags for
@@ -2984,7 +3014,7 @@ a charger.
       out of the set and the cut alike (the `shoulder` lever); the CPU's offer on its strike's clock (your man standing 5m off is offered and charges
       it down by sprinting; 3m, or 8m sprinting, is not), with nothing random drawn; no hand-back is a turnover and a
       tactical kick's charge-down leaves the defender where he stood; and the first drop on a device starts on the posts
-      with the line on Normal and Hard (Easy the path and the preset aim), its cut-in marking the tutorial's drop moment
+      with the line on Normal and Hard (Easy the path, the arrow on the posts), its cut-in marking the tutorial's drop moment
       seen;
     - one step count and the lens (groups 36–38): the press opens the cut on `holdSteps()` and the label projects
       exactly the steps before it, bit for bit, at holds of 0.20, 0.205, 0.22 and 0.25s; a charger 10m behind (staged

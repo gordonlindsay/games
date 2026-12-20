@@ -10,6 +10,14 @@ let js = html.match(/<script>([\s\S]*)<\/script>/)[1];
 if (process.env.BURST) js = js.replace(/const BURST = \{[^}]*\};/, `const BURST = ${process.env.BURST};`);
 // GKTUNE='{"band":[0.15,0.13,0.10]}' tries other goal-kick levers the same way
 if (process.env.GKTUNE) js = js.replace('// GKTUNE', 'Object.assign(KICK, ' + process.env.GKTUNE + ');');
+// EASY_AIM=preset: Easy's arrow handed the wind-corrected aim with its band fixed there, as before 20 Dec 2026 (the arrow on the posts), so
+// kickBot kicks it as handed (below): the proof behind every fingerprint re-pinned for it, which gives each old pin back exactly. An older
+// build (GAME=) already hands it, and kickBot reads that from the aim, so its pins need no flag
+if (process.env.EASY_AIM === 'preset' && js.includes("if (g.aid === 'path' && M.kids) {")) {
+  const cut = js.replace("if (g.aid === 'path' && M.kids) {", "if (g.aid === 'path') {").replace("if (g.aid === 'path' && g.type !== 'drop' && !g.cpu) bandOf(g, aim);", '');
+  if (cut.includes('!g.cpu) bandOf(g, aim)')) throw new Error('EASY_AIM=preset: the Easy band line is not in the build');
+  js = cut;
+}
 // CLUB_RATED=off rates no club from its table (every list's own abilities, as before the teams builder), the proof behind a re-pin;
 // CLUB_RATED=band is the table as the teams builder left it (5e0aa24: main's band, 61 to 75, Farnham 75, Scotland and Quins as written),
 // the proof behind the real order's re-pins; CLUB_RATED='{"HAS":67}' tries other club ratings the same way
@@ -243,15 +251,24 @@ export function duelBot(d, sigma = +process.env.DUEL_SIGMA || 0.095) {
 // Kick and lets go near the band's centre with a 60ms spread; 4% of releases
 // are fumbles at a random moment. CPU kicks are watched, never skipped.
 // o.m / o.aim force the release level or the aim target (tests).
+// Easy (20 Dec 2026, the arrow now starts on the posts): he reads the bent path. He steers until its end dot sits inside the posts,
+// stopping somewhere between 20% and 80% of the way from the centre to the near post's allowance, with half a degree of thumb; a dot
+// already that far in he leaves alone. An arrow handed to him already aimed (Kids, EASY_AIM=preset, a build before it) he kicks with
+// the old spread and the old draws exactly.
 export function kickBot(c, o = {}) {
   const g = c.g, inp = c.inp || T.input;              // the kicker's slot
   if (g.watch || c.after || c.t <= 0.22) return;
   let b = g.bot;
   if (!b) {
-    const ideal = T.kick.aimFor(g, g.ctr), line = g.aid !== 'path';
-    const comp = !line ? 1 : g.di >= 2 ? 0.55 + 0.35*gauss() : 0.75 + 0.25*gauss();
-    const sA = !line ? 0.35 : g.di >= 2 ? 0.9 : 0.7;
-    const aim = o.aim != null ? o.aim : Math.max(-30*D2R, Math.min(30*D2R, ideal*comp + sA*D2R*gauss()));
+    const line = g.aid !== 'path', reader = !line && g.aim === 0 && o.aim == null;   // the arrow on the posts: never exactly 0 when aimFor set it
+    let aim;
+    if (reader) aim = readPath(g);
+    else {
+      const ideal = T.kick.aimFor(g, g.ctr);
+      const comp = !line ? 1 : g.di >= 2 ? 0.55 + 0.35*gauss() : 0.75 + 0.25*gauss();
+      const sA = !line ? 0.35 : g.di >= 2 ? 0.9 : 0.7;
+      aim = o.aim != null ? o.aim : Math.max(-30*D2R, Math.min(30*D2R, ideal*comp + sA*D2R*gauss()));
+    }
     b = g.bot = { aim, tRel: 0 };
   }
   if (g.stage === 'aim') {
@@ -262,6 +279,20 @@ export function kickBot(c, o = {}) {
   } else if (g.stage === 'power') {
     if (g.pt + 1.5*T.STEP >= b.tRel) inp.aDown = false;   // update adds a step before it sees the release, so this strikes on the step nearest tRel
   }
+}
+// Easy's path reader: the aim at which the band-centre path's end dot (what the close-up draws while aiming) is inside by u of the half gap
+function readPath(g) {
+  const K = T.kick, k = K.KICK, half = (k.upR - k.upL)/2 - k.R;
+  const endY = a => K.crossOf(K.launchOf(g, g.ctr, a, 0)).y;
+  const y0 = endY(g.aim), lim = (0.2 + 0.6*Math.random())*half;
+  let a = g.aim;
+  if (Math.abs(y0 - 35) > lim) {                        // steer until the dot comes in to 35 +- lim, on the side it drifts to
+    const want = 35 + Math.sign(y0 - 35)*lim;
+    let lo = -0.6, hi = 0.6;
+    for (let i = 0; i < 30; i++) { const mid = (lo + hi)/2; if (endY(mid) < want) lo = mid; else hi = mid; }
+    a = (lo + hi)/2;
+  }
+  return Math.max(-30*D2R, Math.min(30*D2R, a + 0.5*D2R*gauss()));
 }
 function planRelease(g, o, sig) {
   if (o.m != null) return o.m * g.fill + 1e-6;

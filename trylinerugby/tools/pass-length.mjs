@@ -30,8 +30,9 @@ const play = (seed, o) => { reseed(seed); const r = rndCalls(); T.newMatch(X.NAT
 const pins = () => [play(61, { diff:0, arcade:true }), play(62, { diff:1, arcade:true }), play(63, { diff:2 }), play(64, { diff:0, arcade:true, kids:true, kidsR:0.5 }),
   play(65, { arcade:true, duels:'off', humans:[true, true], levels:[1, 1] }), play(66, { auto:true, humans:[false, false], diff:1 })].join(' ');   // Juniors, Adults, Professional (a tool's match), Minis, Two Player, AI v AI
 if (process.argv.includes('--pins')) { if (P) { P.on = true; console.log(`ON '${pins()}'`); P.on = false; } console.log(`OFF '${pins()}'`); process.exit(0); }
-const OFF = 'tum1p1 58ottf supju7 3tzz0f q8qzyn dj7tym';   // GAME=<32643fa>/index.html node tools/pass-length.mjs --pins
-const ON = '1fsgbxg s8eoij e5mahk snuaob i2rxf2 1r19laj';   // the same six with PASS_LEN on, as this build ships (ee1c4fd's review): the other tools pin their matches with it off, so these are the shipped game's. Re-pin only from a change that moves them on purpose
+// Re-pinned 20 Dec 2026 for Easy's arrow on the posts (src/goal-kicks.js makeGoal and aimAt, kickBot reading the path): the Juniors entry moved, every other entry held; EASY_AIM=preset gives every old pin back exactly
+const OFF = '1xecnic 58ottf supju7 3tzz0f q8qzyn dj7tym';   // GAME=<32643fa>/index.html node tools/pass-length.mjs --pins
+const ON = '1wr2zic s8eoij e5mahk snuaob i2rxf2 1r19laj';   // the same six with PASS_LEN on, as this build ships (ee1c4fd's review): the other tools pin their matches with it off, so these are the shipped game's. Re-pin only from a change that moves them on purpose
 // Re-pinned when an ordinary pass's arc was capped at PASS_LEN.top (the review of 2026-12-19, 5b): Adults (62) and AI v AI (66) each have an
 // ordinary pass (18.0m and 13.8m) that the uncapped arc carried over a defender's 2.3m reach and the capped one does not, so he gets his roll
 // there. With the cap lifted (PASS_LEN='{"top":99}' node tools/pass-length.mjs --pins) this build gives the pin before it,

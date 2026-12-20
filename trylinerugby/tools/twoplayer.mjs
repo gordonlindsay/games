@@ -1084,7 +1084,7 @@ begin('handicap');
     const e0 = winOf(kind, 0, [0, 0]), e1 = winOf(kind, 1, [0, 0]), h0 = winOf(kind, 0, [2, 2]), h1 = winOf(kind, 1, [2, 2]);
     ok(near(e0.wid, e1.wid, 1e-9) && near(h0.wid, h1.wid, 1e-9) && near(e0.lock - e0.win[0], e1.lock - e1.win[0], 1e-9), `${kind}: Easy v Easy and Hard v Hard give identical windows and leads on both sides`);
   }
-  // goal aids by each player's own level (2026-11-11): Easy the path with the arrow preset into the wind, Normal and Hard the line from the posts, the first
+  // goal aids by each player's own level (2026-11-11): Easy the path with the arrow on the posts (20 Dec 2026; until then preset into the wind), Normal and Hard the line from the posts, the first
   // kick of the match too (until then each player's first kick had the path, kept in M.side[t].kickFirst, now gone). The arrow shows by the kicker's level
   pairL([0, 2]);
   { const gE = K.makeGoal(0, 88, 35, 'penalty', null), gH = K.makeGoal(1, 32, 35, 'penalty', null);

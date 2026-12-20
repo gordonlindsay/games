@@ -41,10 +41,11 @@ const SPOTS = [
 // YOU and CPU are what this build measures, averaged over `--rates 4000` at SEED 11, 42 and 3
 // (12,000 kicks a cell, so each is good to about half a point; a single 4,000 run left one cell
 // 3 standard errors out). The _SPEC tables are the build spec's columns, from a prototype bot with
-// no step quantising and the Easy band at aim 0. Easy sits about 5pp above the spec on wide kicks
-// because its band is derived at the preset aim, so the arrow it hands you scores (test 8). Test 14
+// no step quantising and the Easy band at aim 0. Easy sits up to about 5pp above the spec on wide kicks
+// because its band follows the aim he steers to (aimAt), so a kick aimed off along the path scores (test 8).
+// Since 20 Dec 2026 Easy's arrow starts on the posts and kickBot reads the bent path there (tools/harness.mjs). Test 14
 // pins each cell to the measured table within the sampling noise, and holds each spec table to 3.5pp rms.
-const YOU      = [[100,100,100],[80,62,53],[55,41,34],[89,83,75],[79,64,54],[67,54,46],[57,44,37],[76,61,47],[64,50,43]];
+const YOU      = [[100,100,100],[79,62,53],[51,41,34],[89,83,75],[78,64,54],[66,54,46],[54,44,37],[74,61,47],[63,50,43]];   // Easy re-measured 20 Dec 2026 (the arrow on the posts, kickBot reading the path; it was 100,80,55,89,79,67,57,76,64)
 const YOU_SPEC = [[100,100,100],[76,62,53],[48,41,34],[89,83,75],[75,65,54],[66,52,47],[53,45,36],[73,60,49],[64,50,42]];
 const CPU      = [[100,100,100],[56,63,66],[37,44,45],[76,81,84],[57,65,68],[48,56,57],[39,46,49],[54,61,65],[45,51,55]];
 const CPU_SPEC = [[100,100,100],[55,63,67],[37,42,44],[76,83,84],[55,65,67],[47,53,57],[39,47,49],[55,62,64],[45,52,55]];
@@ -167,13 +168,14 @@ begin('wind');
 }
 done('7 wind');
 
-// 8. the Easy aid is correct: the preset aim scores in any wind
+// 8. the Easy aid is honest: steered along the path to aimFor at the band's centre, a kick scores in any wind. aimAt re-derives the band at
+// each aim, as steering does, so the second aimFor is the reader's last nudge once the gold has moved (the order Kids' set aim is made in)
 begin('easy aid');
 for (const [name, s, kind] of SPOTS) {
   const D = Math.hypot(110 - s.x, 35 - s.y); if (D > 37.3) continue;
   let n = 0;
-  for (let i = 0; i < 200; i++) { fresh(0); const g = K.makeGoal(0, s.x, s.y, kind, null); if (K.strikeGoal(g, g.ctr, K.aimFor(g, g.ctr)).ok) n++; }
-  ok(n >= 196, `${name}: aim = aimFor(g, ctr) at m = ctr scores at least 98% across match winds (${n/2}%)`);
+  for (let i = 0; i < 200; i++) { fresh(0); const g = K.makeGoal(0, s.x, s.y, kind, null); K.aimAt(g, K.aimFor(g, g.ctr)); K.aimAt(g, K.aimFor(g, g.ctr)); if (K.strikeGoal(g, g.ctr, g.aim).ok) n++; }
+  ok(n >= 196, `${name}: steered to aimFor(g, ctr), the band following, m = ctr scores at least 98% across match winds (${n/2}%)`);
 }
 {
   // 2026-11-11 (the owner: "Normal and hard difficulty shouldn't have the kick aligned with the wind. It should just be aiming at the posts"): the first kick
@@ -191,13 +193,18 @@ for (const [name, s, kind] of SPOTS) {
     ok(a.g.ctr === b.g.ctr && a.g.lo === b.g.lo && a.g.hi === b.g.hi && a.g.mClear === b.g.mClear, `${name}: the first kick's band is the band at aim 0, as every other kick's (${a.g.lo.toFixed(3)}-${a.g.hi.toFixed(3)})`);
     ok(a.n === b.n && a.n > 0 && JSON.stringify(a.g.W) === JSON.stringify(b.g.W), `${name}: the first kick draws the same random numbers as any other (${a.n} and ${b.n}) and gets the same wind`);
   }
+  // 20 Dec 2026 (the owner, from a 9 year old tester's games: "the conversions being a bit too easy because the arrow is set up perfectly for the
+  // wind"): Easy's arrow starts on the posts, with the band at aim 0 as Normal's, and the path bends, so he sees the drift; steered off along it, it scores
   for (const seen of [false, true]) {
-    const e = make(0, seen), ideal = K.aimFor(e.g, e.g.ctr);
-    ok(e.g.aid === 'path' && e.g.aim !== 0 && Math.abs(e.g.aim - ideal) < 1e-12, `Easy ${seen ? 'after the first kick' : 'on the first kick ever'}: the path, the arrow preset into the wind (aim ${(e.g.aim/D2R).toFixed(2)}deg)`);
+    const e = make(0, seen), n0 = K.bandOf({ ...e.g }, 0), drift = K.crossOf(K.launchOf(e.g, e.g.ctr, 0, 0)).y - 35, half = (KICK.upR - KICK.upL)/2 - KICK.R;
+    ok(e.g.aid === 'path' && e.g.aim === 0 && e.g.ctr === n0.ctr && e.g.lo === n0.lo && Math.abs(drift) > half, `Easy ${seen ? 'after the first kick' : 'on the first kick ever'}: the path, the arrow on the posts, the band at aim 0, the path's end ${drift.toFixed(1)}m off centre in the crosswind (outside the posts, ${half.toFixed(2)}m)`);
+    const s = { ...e.g }; K.aimAt(s, K.aimFor(s, s.ctr)); K.aimAt(s, K.aimFor(s, s.ctr));
+    const a = { ...e.g, aim:s.aim }; K.bandOf(a, s.aim);
+    ok(s.aim !== 0 && s.ctr === a.ctr && s.lo === a.lo && s.hi === a.hi && K.strikeGoal(s, s.ctr, s.aim).ok, `and steered off along the path (${(s.aim/D2R).toFixed(2)}deg) the band follows the aim (${s.lo.toFixed(3)}-${s.hi.toFixed(3)}) and a band-centre strike scores`);
   }
   S.tut = T.debug.TUT_IDS.slice(); reseed(+process.env.SEED);   // back to this run's own sequence
   fresh(0, 3, { kids:true }); const gk = K.makeGoal(0, spot.x, spot.y, 'penalty', null);
-  ok(M().kids && gk.aid === 'path' && gk.di === 0, 'Kids keeps the path');
+  ok(M().kids && gk.aid === 'path' && gk.di === 0 && gk.aim !== 0 && gk.aim === K.aimFor(gk, gk.ctr), `Kids keeps the path and the aim set for him (${(gk.aim/D2R).toFixed(2)}deg)`);
   fresh(1, 3, { headless:false }); const gc = stage(1, { x:88, y:35 }, 'penalty');
   ok(gc.watch && gc.aid === 'line' && gc.cpu, 'the CPU\'s kick is unchanged: watched, with its own inputs');
 }
@@ -1159,7 +1166,8 @@ begin('hand-back possession');
 done('34 hand-back possession');
 
 // 35. the first drop goal on this device: on Normal and Hard it starts on the posts with the line, as every drop after it (until 2026-11-11 it had the
-// Easy aids); Easy keeps the path and the preset aim; its cut-in marks the tutorial's drop moment seen
+// Easy aids); Easy keeps the path, and since 20 Dec 2026 its arrow starts on the posts as a placed kick's does, its gold fixed for the kick aimed off
+// along the path; its cut-in marks the tutorial's drop moment seen
 begin('first drop aids');
 {
   const atCut = (spot, di) => {                            // the drop's aim and aid as its close-up opens, before the stick has touched it; then dropBot plays it out
@@ -1180,7 +1188,7 @@ begin('first drop aids');
   }
   T.debug.settings().tut = T.debug.TUT_IDS.filter(id => id !== 'drop');
   const e = atCut({ x:90, y:30 }, 0);
-  ok(e && e.aid === 'path' && e.aim !== 0 && Math.abs(e.aim - K.aimFor(e.g, e.g.ctr)) < 1e-12, `Easy's first drop: the path, the arrow preset into the wind (${e && e.aid}, ${e && (e.aim/D2R).toFixed(2)}deg)`);
+  ok(e && e.aid === 'path' && e.aim === 0, `Easy's first drop: the path, the arrow on the posts (${e && e.aid}, ${e && (e.aim/D2R).toFixed(2)}deg)`);
   T.debug.settings().tut = T.debug.TUT_IDS.filter(id => id !== 'drop');
   const r = tryDrop({ x:90, y:35 }, 1, []);
   ok(r.off && r.g.aid === 'line', `a whole first-time drop on Normal through dropBot plays with the line (${r.g.aid})`);
