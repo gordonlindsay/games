@@ -2112,4 +2112,7 @@ LANG_WORDS.es = {
   "Announce Squad":"Anunciar convocados",
   "Sim":"Simular",
   "Save Name":"Guardar nombre",
+  // players.js and ui-players.js: several players on one phone (20 Dec 2026)
+  "Couldn’t change player. Nothing was lost.":"No se pudo cambiar de jugador. No se ha perdido nada.",
+  "Not Enough Space on This Device":"No hay espacio suficiente en este dispositivo",
 };

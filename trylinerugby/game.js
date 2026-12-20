@@ -2334,6 +2334,9 @@ LANG_WORDS.fr = {
   "Announce Squad":"Annoncer l’effectif",
   "Sim":"Simuler",
   "Save Name":"Enregistrer le nom",
+  // players.js and ui-players.js: several players on one phone (20 Dec 2026)
+  "Couldn’t change player. Nothing was lost.":"Impossible de changer de joueur. Rien n’a été perdu.",
+  "Not Enough Space on This Device":"Pas assez d’espace sur cet appareil",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4449,6 +4452,9 @@ LANG_WORDS.es = {
   "Announce Squad":"Anunciar convocados",
   "Sim":"Simular",
   "Save Name":"Guardar nombre",
+  // players.js and ui-players.js: several players on one phone (20 Dec 2026)
+  "Couldn’t change player. Nothing was lost.":"No se pudo cambiar de jugador. No se ha perdido nada.",
+  "Not Enough Space on This Device":"No hay espacio suficiente en este dispositivo",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6564,6 +6570,9 @@ LANG_WORDS.it = {
   "Announce Squad":"Annuncia i convocati",
   "Sim":"Simula",
   "Save Name":"Salva il nome",
+  // players.js and ui-players.js: several players on one phone (20 Dec 2026)
+  "Couldn’t change player. Nothing was lost.":"Impossibile cambiare giocatore. Non è andato perso nulla.",
+  "Not Enough Space on This Device":"Spazio insufficiente su questo dispositivo",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8679,6 +8688,9 @@ LANG_WORDS.ja = {
   "Announce Squad":"メンバーを発表",
   "Sim":"シミュレート",
   "Save Name":"名前を保存",
+  // players.js and ui-players.js: several players on one phone (20 Dec 2026)
+  "Couldn’t change player. Nothing was lost.":"プレイヤーを切り替えられませんでした。データは失われていません。",
+  "Not Enough Space on This Device":"この端末の空き容量が足りません",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -10482,7 +10494,10 @@ const STORE = 'tryline.v1';
    by keyboard half like twoDiff. tut: the tutorial moments this device has seen (TUT_IDS), each shown once; tutReset empties it (only
    the tools call it since How to Play lost Replay Tutorial, 2026-11-09).
    It replaces the old duelSeen and kickSeen flags: the first-duel window aid and the first-kick path aid key off it too.
-   coach: Coach Tips on the home row, on for a new game. tips: the coach lines this device has already heard (COACH_IDS), each once. */
+   coach: Coach Tips on the home row, on for a new game. tips: the coach lines this device has already heard (COACH_IDS), each once.
+   Since several players can share a phone (20 Dec 2026, src/players.js), tut, tips and drillSeen are each player's own, kept in their save:
+   a child added after a parent sees the tutorial moments, the coach lines and Watch How again. Sound, Commentary, the camera, the two player
+   rows and the last Skills Duel are the phone's (PLAYERS_PHONE), carried from one player's save to the next. */
 const TUT_IDS = ['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop', 'maul'];   // appended only: a save's list is kept in this order
 const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend', 'pass', 'tag', 'back'];   // drillSeen: the drills whose Watch How has played on this device, each opened with it once (drill-demo.js)
 const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
@@ -10517,7 +10532,9 @@ let importLeague = null;   // an imported league's other sides, { teams }, clean
 /* The profile (src/profile.js): the age group, the gender (the player's sex, set with the look) and the look, asked once on a new game's first launch and changed from My
    Team's Change. { age:'mini'|'junior'|'adult'|null, gender:'male'|'female'|'na'|null, look:{ g, skin, hair, style, b }|null }, each checked
    as a save loads (cleanProfile); saved as profile only once something is set, so a save from before it is as it was, and loads as one with
-   none. No name, nothing else. profileFirst: this launch found no save at all (load), the one time the setup may run. */
+   none. Since 20 Dec 2026 (several players, src/players.js) it may hold a name too, an optional first name or nickname to tell players
+   apart, kept only once one is given, so a save without one writes as it did. profileFirst: this launch found no save at all (load), or the
+   active player is one Add Player has just made (playersFresh): the times the setup may run. */
 let profile = { age:null, gender:null, look:null }, profileFirst = false;
 let storeBought = [];   // the app's purchases, product ids in the order bought (src/store.js); saved as store:{ owned } only once there is one, so a web save is as it was
 const SEASON_LIMIT = 10;
@@ -10786,18 +10803,21 @@ function restore(s) {
   if (!hadPlayed && (settings.tut.length > 0 || champ)) settings.played = EARLY.games;   // a save from before the gentler start has already been played
 }
 function load() {
+  try { if (typeof playersBoot === 'function') playersBoot(); } catch (e) { /* the index is settled at the next launch */ }   // several players (src/players.js): any change cut short settled first, from tryline.v1's own who
   try {
     const raw = localStorage.getItem(STORE);
     profileFirst = !raw;                                     // no save at all: a first launch (storage that throws is not one: nothing could be kept)
+    if (!profileFirst && typeof playersFresh === 'function' && playersFresh()) profileFirst = true;   // an added player not yet set up (src/players.js)
     if (raw) restore(JSON.parse(raw));
   } catch (e) { /* missing, blocked, or not JSON: keep a fresh game */ }
   settings.duels = true;
 }
 /* The write itself, with the settings to keep: save()'s own, or a drill's snapshot (drill-demo.js: Watch How seen, written while save() stands down). */
 function saveWith(s) {
+  if (typeof playersLeaving !== 'undefined' && playersLeaving) return;   // a change of player is committed: the next player's save is in, and this page's globals are the last player's (src/players.js)
   if (!M?.career || !M.careerDone || M.lockerDone) careerBests(career);
   if (typeof nativeMirror === 'function') nativeMirror();   // the Try Line app copies this save into Preferences once it is written (native.js)
-  try { localStorage.setItem(STORE, JSON.stringify({ records:Object.keys(records).length?records:undefined, settings:s, champ, custom, champHistory, seasonSerial, career, importLeague, cup:cup || undefined, cupTurn:cupTurn || undefined, coach:headCoach || undefined, store:storeBought.length ? { owned:storeBought } : undefined, locker:typeof lockerSaved === 'function' ? lockerSaved() : undefined, form:formRec.length ? formRec : undefined, profile:typeof profileSaved === 'function' ? profileSaved() : undefined })); } catch (e) { /* private mode, or full */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ records:Object.keys(records).length?records:undefined, settings:s, champ, custom, champHistory, seasonSerial, career, importLeague, cup:cup || undefined, cupTurn:cupTurn || undefined, coach:headCoach || undefined, store:storeBought.length ? { owned:storeBought } : undefined, locker:typeof lockerSaved === 'function' ? lockerSaved() : undefined, form:formRec.length ? formRec : undefined, profile:typeof profileSaved === 'function' ? profileSaved() : undefined, who:typeof playersOn === 'function' ? playersOn() || undefined : undefined })); } catch (e) { /* private mode, or full */ }   // who: the player this save is, once a phone has several (src/players.js); none on a phone with one, so its save is as it was
 }
 function save() {
   if (practice) return; // practice never writes settings, tutorial progress or a championship
@@ -10812,6 +10832,300 @@ function tutReset() { settings.tut = []; save(); }
 const tipSeen = id => settings.tips.includes(id);          // has this device already heard this coach line?
 function coachMark(id) { if (!tipSeen(id)) { settings.tips.push(id); save(); } }
 
+/* =========================================================
+   Players: several on one phone (20 Dec 2026). The owner: "Separate branch needed for player setup with new game or new profile on
+   existing saves. This allows selecting minis, gender, appearance, difficulty etc". He chose "Several players": a parent and a 9 year
+   old, say, each with their own age group, difficulty, look, club, career and records on the same phone, a Who's Playing? at the start,
+   and Add Player running the setup, whose steps he set as today's four with "Player name, Language and union" added (src/profile.js).
+
+   How it is kept, and why:
+   - tryline.v1 (STORE) stays the active player's save, in today's shape, so save(), the app's copy (native.js) and every tool keep
+     working on it. A phone that never adds a player keeps its storage byte for byte: no index, no who, no badge, no picker.
+   - The first Add Player writes tryline.v1.before-players, the exact text of the save at that moment, read back before anything else
+     is written, and never overwritten or removed by this build: whatever goes wrong later, the one save a family had is still there.
+   - From then on tryline.players is the index ({ v, on, n, list, gone }: the active player, the last id given, the players in the order
+     made, and any being removed), tryline.v1 carries who (the active player's id), and each other player's save is parked under
+     tryline.p.<id>, the exact text it had. Names, ages and looks live in each save's own profile, never in the index, so they can never
+     drift from the save they describe.
+   - A player change happens in storage, one key a write, each read back, and then the page loads again: nothing is ever restored over a
+     live game, so no value of the last player can be left behind. tryline.v1 names its own player and is always the newest copy, so a
+     launch settles any sequence cut short from that one fact (playersBoot). Nothing is deleted but a parked copy tryline.v1 provably
+     supersedes (its who is that player) or the save of a player marked gone; a tryline.p.* key the index does not list is never deleted.
+   - Once tryline.v1 holds the next player, a save() before the reload would write the last player's game over it: playersLeaving stops
+     every save from that point, and the page always reloads.
+   - The phone's, carried on every change: Sound, Commentary, the camera, the two player rows and the last Skills Duel (PLAYERS_PHONE),
+     the purchases (store.owned, the current list, never merged, so a refund is never brought back) and the grown-up check's rest.
+     Everything else is the player's, the union (language, units and advice) included.
+   ========================================================= */
+const PLAYERS_KEY = 'tryline.players', PLAYERS_BAK = 'tryline.v1.before-players', PLAYERS_BAD = 'tryline.players.bad', PLAYERS_BROKEN = 'tryline.v1.broken';
+const playersSaveKey = id => 'tryline.p.' + id;
+const PLAYERS_ID = /^p[1-9]\d{0,2}$/, PLAYERS_PARKED = /^tryline\.p\.(p[1-9]\d{0,2})$/;
+const PLAYERS_MAX = 6;                                       // six players a phone: two rows of the picker with Add Player, no scroll at 568x320
+const PLAYER_NAME = 12;                                      // a first name or nickname, as Career's First Name (careerName): enough to tell a family apart
+const PLAYERS_PHONE = ['sound', 'commentary', 'cam', 'camPick', 'twoHints', 'twoDiff', 'sduel'];   // the settings that belong to the phone, not a player
+const PLAYERS_COLOURS = ['#5fd38a', '#5fb8ff', '#ff9f43', '#ff7a9a', '#c39bff', '#f2d14a'], PLAYERS_INK = '#0b1a12';   // a badge's fill, one a player, with dark ink (tools/players.mjs: 4.5:1 at least)
+/* What the saves may take, in characters, before Add Player says there is no room. An assumption, not a measurement: WebKit's quota is not
+   measured here. tools/players.mjs checks a large save (ten seasons of cabinet, a long career, Head Coach) seven times over fits it. */
+const PLAYERS_BUDGET = 2500000;
+let players = null;                                          // the index, or null on a phone with one player (the usual)
+let playersLeaving = false;                                  // a change is committed: tryline.v1 holds the next player, so nothing may be saved before the reload
+let playersShown = false;                                    // Who's Playing? has been shown this launch
+let playersReload = () => { try { location.reload(); } catch (e) { /* no page: the tools swap this */ } };
+
+/* ---------- storage, every call guarded ---------- */
+function playersGet(k) { try { const v = localStorage.getItem(k); return typeof v === 'string' ? v : null; } catch (e) { return null; } }
+/* A write read back: true only when storage now holds exactly v. */
+function playersPut(k, v) { try { localStorage.setItem(k, v); } catch (e) { return false; } return playersGet(k) === v; }
+/* A key removed here, and from the app's copy after the keys written before it (nativeForget). A promise, settled once both are done. */
+function playersDrop(k) {
+  try { if (typeof localStorage.removeItem === 'function') localStorage.removeItem(k); } catch (e) { /* kept: tried again at the next launch */ }
+  return typeof nativeForget === 'function' ? nativeForget(k) : Promise.resolve();
+}
+/* Every key in storage, or null where storage cannot list them (some stand-ins). */
+function playersStored() {
+  try {
+    if (typeof localStorage.key !== 'function' || typeof localStorage.length !== 'number') return null;
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (typeof k === 'string') out.push(k); }
+    return out;
+  } catch (e) { return null; }
+}
+function playersSaveOf(text) {                               // a save's object, or null where the text does not read as one
+  if (typeof text !== 'string' || !text) return null;
+  try { const s = JSON.parse(text); return s && typeof s === 'object' && !Array.isArray(s) ? s : null; } catch (e) { return null; }
+}
+function playersWho(text) { const s = playersSaveOf(text); return s && typeof s.who === 'string' && PLAYERS_ID.test(s.who) ? s.who : null; }
+const playersNum = id => +String(id).slice(1);
+function playersSession(k, v) {                              // sessionStorage, where there is one: v undefined reads, null removes
+  try {
+    if (typeof sessionStorage === 'undefined' || !sessionStorage) return null;
+    if (v === undefined) return sessionStorage.getItem(k);
+    if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v);
+    return v;
+  } catch (e) { return null; }
+}
+
+/* ---------- the index ---------- */
+/* The index read back: null unless every part holds, so a save's JSON (the tools' stand-ins answer every key with one) or junk is never taken
+   for it. gone: players being removed, finished at the next launch. */
+function cleanPlayers(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o) || o.v !== 1 || !Array.isArray(o.list) || o.list.length < 1 || o.list.length > PLAYERS_MAX) return null;
+  const list = [], ids = new Set(), cs = new Set();
+  for (const e of o.list) {
+    if (!e || typeof e !== 'object' || !PLAYERS_ID.test(e.id) || ids.has(e.id) || !Number.isInteger(e.c) || e.c < 0 || e.c > 5 || cs.has(e.c)) return null;
+    ids.add(e.id); cs.add(e.c);
+    const x = { id:e.id, c:e.c };
+    if (e.fresh === 1 && PLAYERS_ID.test(e.prev) && e.prev !== e.id) { x.fresh = 1; x.prev = e.prev; }   // made by Add Player, its setup not yet ended
+    list.push(x);
+  }
+  if (typeof o.on !== 'string' || !ids.has(o.on)) return null;
+  const gone = Array.isArray(o.gone) ? [...new Set(o.gone.filter(id => typeof id === 'string' && PLAYERS_ID.test(id)))] : [];
+  const top = Math.max(...list.map(e => playersNum(e.id)), ...gone.map(playersNum));
+  if (!Number.isInteger(o.n) || o.n < top || o.n > 999) return null;
+  return { v:1, on:o.on, n:o.n, list, gone };
+}
+const playersText = p => JSON.stringify({ v:1, on:p.on, n:p.n, list:p.list, gone:p.gone });
+function playersParse(text) { try { return cleanPlayers(JSON.parse(text)); } catch (e) { return null; } }
+function playersWrite() { return !!players && playersPut(PLAYERS_KEY, playersText(players)); }
+const playersFree = list => [0, 1, 2, 3, 4, 5].find(c => !list.some(e => e.c === c));
+/* An index made again from what storage holds: every readable parked save, and tryline.v1 (its who, or a new id where it has none). null
+   with nothing to make one from. Used for an index that cannot be read, and where parked saves are found with no index at all. */
+function playersRebuild(v1) {
+  const keys = playersStored() || [], ids = [];
+  for (const k of keys) { const m = PLAYERS_PARKED.exec(k); if (m && playersSaveOf(playersGet(k)) && !ids.includes(m[1])) ids.push(m[1]); }
+  const who = playersWho(v1);
+  if (who && !ids.includes(who)) ids.push(who);
+  ids.sort((a, b) => playersNum(a) - playersNum(b));
+  let n = ids.length ? Math.max(...ids.map(playersNum)) : 0;
+  let on = who;
+  if (!on && playersSaveOf(v1)) { if (!ids.length) return null; on = 'p' + (++n); ids.push(on); }   // tryline.v1 with no who: a player of its own, never taken for a parked one
+  if (!ids.length) return null;
+  const list = ids.slice(0, PLAYERS_MAX).map((id, i) => ({ id, c:i }));
+  if (!on || !list.some(e => e.id === on)) on = list[0].id;
+  if (!list.some(e => e.id === on)) return null;
+  return { v:1, on, n:Math.max(n, ...list.map(e => playersNum(e.id))), list, gone:[] };
+}
+const playersOn = () => (players ? players.on : null);
+const playersEntry = () => (players ? players.list.find(e => e.id === players.on) || null : null);
+const playersFresh = () => !!(playersEntry() && playersEntry().fresh);
+/* Player actions wait in the app until its copy has settled: Preferences has answered at the start, and no copy that came late is waiting. */
+function playersReady() {
+  return typeof nativeOn !== 'function' || !nativeOn() || (nativeApp.ready && !nativeApp.hold && !nativeApp.late);
+}
+
+/* ---------- a launch: every half-finished sequence settled ---------- */
+/* load() calls this first, before tryline.v1 is read. With no index it does nothing and writes nothing. */
+function playersBoot() {
+  const text = playersGet(PLAYERS_KEY);
+  if (text == null) { players = null; return; }
+  let v1 = playersGet(STORE), p = playersParse(text);
+  if (!p) {                                                  // an index that cannot be read: set aside once, and made again from the saves
+    if (playersGet(PLAYERS_BAD) == null) playersPut(PLAYERS_BAD, text);
+    p = playersRebuild(v1);
+    if (!p) { players = null; return; }
+  }
+  if (!playersSaveOf(v1)) {                                  // tryline.v1 unreadable or missing: the active player's parked copy put back, else the first one readable
+    if (v1 != null && playersGet(PLAYERS_BROKEN) == null) playersPut(PLAYERS_BROKEN, v1);
+    for (const id of [p.on, ...p.list.map(e => e.id).filter(id => id !== p.on)]) {
+      const t = playersGet(playersSaveKey(id));
+      if (!playersSaveOf(t)) continue;
+      if (playersPut(STORE, t)) { p.on = id; v1 = t; playersDrop(playersSaveKey(id)); }
+      break;
+    }
+  }
+  const who = playersWho(v1);
+  if (who && who !== p.on) {                                 // tryline.v1 is the newest copy: its player is the active one
+    if (!p.list.some(e => e.id === who) && p.list.length < PLAYERS_MAX) p.list.push({ id:who, c:playersFree(p.list) });
+    if (p.list.some(e => e.id === who)) { p.on = who; p.n = Math.max(p.n, playersNum(who)); }
+  }
+  if (who && who === p.on && playersGet(playersSaveKey(p.on)) != null) playersDrop(playersSaveKey(p.on));   // a parked copy tryline.v1 supersedes
+  for (const id of p.gone.slice()) {                         // removals cut short: finished, never for the active player
+    if (id === p.on || id === who) { p.gone = p.gone.filter(x => x !== id); continue; }
+    playersDrop(playersSaveKey(id));
+    if (playersGet(playersSaveKey(id)) == null) { p.gone = p.gone.filter(x => x !== id); p.list = p.list.filter(e => e.id !== id); }
+  }
+  p.list = p.list.filter(e => e.id === p.on || playersGet(playersSaveKey(e.id)) != null);   // an Add Player cut short before its save was written
+  players = p;
+  if (playersText(p) !== text) playersWrite();
+}
+
+/* ---------- the first Add Player: today's one save becomes player 1 ---------- */
+/* Idempotent. The backup first, read back; then the index; then a save, which stamps who. On any failure nothing more is written. */
+function playersEnsure() {
+  if (players) return true;
+  const v1 = playersGet(STORE);
+  if (playersGet(PLAYERS_BAK) == null && playersSaveOf(v1) && !playersPut(PLAYERS_BAK, v1)) return false;
+  const p = playersRebuild(v1) || { v:1, on:'p1', n:1, list:[{ id:'p1', c:0 }], gone:[] };   // parked saves already here (an index lost) are kept as players
+  if (!playersPut(PLAYERS_KEY, playersText(p))) return false;
+  players = p;
+  save();
+  return true;
+}
+
+/* ---------- a change of player ---------- */
+/* The next player's save as it goes into tryline.v1: the phone's settings and purchases carried over from this one, and its who. */
+function playersCarry(text, id) {
+  const s = JSON.parse(text);
+  if (!s.settings || typeof s.settings !== 'object' || Array.isArray(s.settings)) s.settings = {};
+  for (const k of PLAYERS_PHONE) { if (settings[k] !== undefined) s.settings[k] = JSON.parse(JSON.stringify(settings[k])); else delete s.settings[k]; }
+  if (storeBought.length) s.store = { owned:storeBought.slice() }; else delete s.store;   // the current list, never merged: a refund is never brought back
+  s.who = id;
+  return JSON.stringify(s);
+}
+let playersSay = () => {};                                   // a short line on Who's Playing? (src/ui-players.js)
+function playersFail() { playersSay(T_('Couldn’t change player. Nothing was lost.')); return false; }
+/* To player id, by storage then a reload. opts.drop: the player left is removed (Cancel on a new player's first step). Refused while a
+   match or a drill is under way, or while the app's copy has not settled. */
+function playersSwitch(id, opts) {
+  if (!players || playersLeaving || id === players.on || !players.list.some(e => e.id === id)) return false;
+  if (!playersReady() || (typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  save();
+  const old = players.on, cur = playersGet(STORE);
+  if (!playersSaveOf(cur) || playersWho(cur) !== old) return playersFail();
+  const next = playersGet(playersSaveKey(id));
+  if (!playersSaveOf(next)) return playersFail();
+  if (!playersPut(playersSaveKey(old), cur)) { playersBoot(); return playersFail(); }
+  playersLeaving = true;
+  let carried = null;
+  try { carried = playersCarry(next, id); } catch (e) { carried = null; }
+  if (!carried || !playersPut(STORE, carried)) {
+    if (playersGet(STORE) !== cur) playersPut(STORE, cur);
+    playersLeaving = false; playersBoot();
+    return playersFail();
+  }
+  // Committed: tryline.v1 is the next player's. Each write below in its own try, and the page always loads again.
+  try { playersDrop(playersSaveKey(id)); } catch (e) { /* settled at the next launch */ }
+  try { players.on = id; if (opts && opts.drop && !players.gone.includes(old)) players.gone.push(old); playersWrite(); } catch (e) { /* settled at the next launch */ }
+  playersQuiet();
+  const go = () => playersReload();
+  try { (typeof nativeFlush === 'function' ? nativeFlush(1500) : Promise.resolve()).then(go, go); } catch (e) { go(); }
+  return true;
+}
+/* Room for one more: what the saves hold, with the largest once more (a change keeps two copies of a save for a moment), under the budget. */
+function playersRoom() {
+  const keys = playersStored() || [STORE, PLAYERS_KEY, PLAYERS_BAK, ...(players ? players.list.map(e => playersSaveKey(e.id)) : [])];
+  let used = 0, big = 0;
+  for (const k of keys) { const v = playersGet(k); if (v == null) continue; used += k.length + v.length; if (/^tryline\.(v1|p\.)/.test(k)) big = Math.max(big, v.length); }
+  return used + big + 4096 <= PLAYERS_BUDGET;
+}
+/* Add Player: a fresh, empty player made, then the change to it, so the first launch's setup runs in that player's own game. */
+function playersAdd() {
+  if (playersLeaving || !playersReady() || (typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  if (players && players.list.length >= PLAYERS_MAX) return false;
+  if (!playersRoom()) { playersSay(T_('Not Enough Space on This Device')); return false; }
+  if (!playersEnsure() || playersWho(playersGet(STORE)) !== players.on) return playersFail();
+  let n = players.n + 1;
+  while (playersGet(playersSaveKey('p' + n)) != null && n < 999) n++;   // never over a parked save the index does not list
+  const id = 'p' + n, was = { n:players.n, list:players.list.slice() };
+  players.n = n; players.list.push({ id, c:playersFree(players.list), fresh:1, prev:players.on });
+  if (!playersWrite()) { players.n = was.n; players.list = was.list; playersBoot(); return playersFail(); }   // the index first: a crash after leaves an entry with no save, which the next launch drops
+  const seed = { settings:{ myClubLegacy:false } };          // a settings object with no myClubLegacy reads as a save from before 1.10 (Farnham)
+  if (typeof settings.union === 'string' && unionOf(settings.union)) seed.settings.union = settings.union;   // a family's language: Skip on Your Union keeps it
+  seed.who = id;
+  if (!playersPut(playersSaveKey(id), JSON.stringify(seed))) { playersBoot(); return playersFail(); }
+  return playersSwitch(id);
+}
+/* Back on a new player's first step: to the player who added them, the new one removed. No grown-up check: nothing has been played. */
+function playersCancel() {
+  const e = playersEntry();
+  if (!e || !e.fresh) return false;
+  const to = players.list.some(x => x.id === e.prev) ? e.prev : (players.list.find(x => x.id !== e.id) || {}).id;
+  return !!to && playersSwitch(to, { drop:true });
+}
+/* The setup ended (Done, Skip, Play a Quick Match, or the home): the new player is a player like any other. */
+function playersSetupDone() {
+  const e = playersEntry();
+  if (!e || !e.fresh) return;
+  delete e.fresh; delete e.prev;
+  playersWrite();
+}
+/* A player removed, never the active one nor the last; asked for behind the grown-up check and the card (src/ui-players.js). The index
+   first (gone), then the save, then the index again once the app's copy has let go of it. A crash at any point is finished at the launch. */
+function playersRemove(id) {
+  if (!players || playersLeaving || id === players.on || players.list.length < 2 || !players.list.some(e => e.id === id)) return null;
+  const was = { list:players.list.slice(), gone:players.gone.slice() };
+  players.list = players.list.filter(e => e.id !== id);
+  if (!players.gone.includes(id)) players.gone.push(id);
+  if (!playersWrite()) { players.list = was.list; players.gone = was.gone; return null; }
+  const done = () => { if (!players) return; if (playersGet(playersSaveKey(id)) == null) { players.gone = players.gone.filter(x => x !== id); playersWrite(); } };
+  return playersDrop(playersSaveKey(id)).then(done, done);
+}
+/* The next launch opens on the home, not Who's Playing?: set before the game's own reloads (a change, a union, an update). */
+function playersQuiet() { playersSession('tryline.quiet', '1'); }
+function playersQuietTaken() { const q = playersSession('tryline.quiet') === '1'; if (q) playersSession('tryline.quiet', null); return q; }
+
+/* ---------- what the picker shows ---------- */
+/* Each player in the index's order: the active one from the game as it is, the rest from their parked saves. Nothing is cached. */
+function playersSaves() {
+  if (!players) return [];
+  return players.list.map((e, i) => {
+    const out = { id:e.id, c:e.c, pos:i + 1, name:null, age:null, look:null, club:null, fresh:!!e.fresh, on:e.id === players.on };
+    try {
+      if (out.on) { out.name = profile.name || null; out.age = profile.age; out.look = profile.look; out.club = typeof myClubTeam === 'function' ? myClubTeam() : null; }
+      else {
+        const s = playersSaveOf(playersGet(playersSaveKey(e.id))) || {}, pf = typeof cleanProfile === 'function' ? cleanProfile(s.profile) : {}, g = s.settings && typeof s.settings === 'object' ? s.settings : {};
+        out.name = pf.name || null; out.age = pf.age || null; out.look = pf.look || null;
+        const key = typeof g.myClub === 'string' ? g.myClub : null;
+        // as myClubTeam reads it: the club by its key (a team that player made is in their save, not this game's, so it falls back), the
+        // Super Fan's club (the phone's), Farnham for a save from before 1.10 (cleanSettings: no myClubLegacy reads as true), else none
+        out.club = (key && typeof myClubFind === 'function' ? myClubFind(key) : null) || (typeof storeHomeTeam === 'function' ? storeHomeTeam() : null) || (g.myClubLegacy !== false && typeof DEFAULT_TEAM !== 'undefined' ? DEFAULT_TEAM : null);
+      }
+    } catch (err) { /* shown as Player N */ }
+    return out;
+  });
+}
+/* The first letter of a name, in capitals (a whole grapheme, so an accent or a Japanese character stays whole), or the player's place. */
+function playerInitial(name, pos) {
+  const n = String(name || '').trim();
+  if (!n) return String(pos);
+  let first = '';
+  try { if (typeof Intl !== 'undefined' && Intl.Segmenter) { const s = new Intl.Segmenter(undefined, { granularity:'grapheme' }).segment(n)[Symbol.iterator]().next(); first = s.value ? s.value.segment : ''; } } catch (e) { first = ''; }
+  if (!first) first = Array.from(n)[0] || '';
+  try { return first.toLocaleUpperCase(typeof langCode === 'string' && langCode !== 'xx' ? langCode : undefined); } catch (e) { return first.toUpperCase(); }
+}
+function playerBadge(c, name, pos) {
+  return `<span class="pl-badge" aria-hidden="true" style="--pc:${PLAYERS_COLOURS[c] || PLAYERS_COLOURS[0]}">${esc(playerInitial(name, pos))}</span>`;
+}
 /* =========================================================
    Store: the one-off unlocks, who has them, and the adapter to the app stores.
 
@@ -35028,9 +35342,16 @@ function cleanProfile(p) {
   if (profileKnows(PROFILE_AGES, p.age)) out.age = p.age;
   if (PROFILE_GENDERS.includes(p.gender)) out.gender = p.gender;
   if (p.look && typeof p.look === 'object' && !Array.isArray(p.look)) out.look = profileLookClean(p.look, out.gender);
+  const name = typeof p.name === 'string' && typeof nameText === 'function' ? nameText(p.name, PLAYER_NAME) : '';
+  if (name) out.name = name;                                 // the player's first name or nickname (20 Dec 2026, several players): only where one was given, so a profile without one reads as it did
   return out;
 }
-const profileSaved = () => (profile.age || profile.gender || profile.look ? { age:profile.age, gender:profile.gender, look:profile.look ? { ...profile.look } : null } : undefined);   // saved only once something is set
+const profileSaved = () => {                                 // saved only once something is set; the name only once there is one, so a save without one writes as it did
+  if (!(profile.age || profile.gender || profile.look || profile.name)) return undefined;
+  const out = { age:profile.age, gender:profile.gender, look:profile.look ? { ...profile.look } : null };
+  if (profile.name) out.name = profile.name;
+  return out;
+};
 /* The category an answer gives: Minis for a Mini (mixed, whoever plays), else Women for Female and Men for Male and Not Say; null with
    neither known. An answer missing keeps the side the player is on (cur, settings.cat), so a category picked is never overwritten by a
    question left blank: with no age group, Minis stays Minis (they are mixed, so a gender alone never moves a side off them, nor brings
@@ -36536,12 +36857,17 @@ Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $
    - the save (tryline.v1) copied into Preferences after every save, and put back at start when localStorage has none:
      iOS can clear a web view's storage when the phone runs short of space, and Preferences lives in the app's own data.
      Nothing is copied until Preferences has answered, so a slow answer never has a fresh game written over the copy.
+     With several players (20 Dec 2026, src/players.js) every key of theirs is copied too: the parked saves (tryline.p.*) and the backup
+     first, then tryline.v1, then the index (tryline.players), then any removal, each waiting on the one before, so the copy in Preferences
+     is at every moment one a launch can settle (tryline.v1 names its player and is the newest). A key is put back one at a time, only where
+     localStorage lacks it or cannot read it, tryline.v1 last. A phone with one player makes exactly the calls it made before. No Swift or
+     Android change: PrivacyInfo's UserDefaults reason (CA92.1) and Android's allowBackup false hold as they were.
    - Android's Back drives the game's own: Pause and Resume in play, else the open card's or screen's Back, and on the home
      menu the app goes to the background with the game as it was.
    Every plugin is optional: one missing, or one that fails, leaves the web behaviour in its place. In a browser nativeOn()
    is false and none of this runs, so the web build behaves as before. tools/native.mjs checks it under a stubbed Capacitor.
    ========================================================= */
-const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that
+const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that (lateMore: the players' keys with it); copied: each other key's text as Preferences holds it; forget: removals queued; chain: the copies under way, one after another
 /* True only inside the app: Capacitor's bridge says it is native. A browser has no window.Capacitor, and Capacitor's own
    web runtime answers false. Others ask it as typeof nativeOn === 'function' && nativeOn(). */
 function nativeOn() {
@@ -36571,25 +36897,30 @@ function nativeBoot(go) {
   nativeStart();
   nativeApp.hold = true;
   let done = false;
-  const finish = saved => {
+  const finish = (saved, extra) => {
     if (done) return;
     done = true;
+    if (extra) nativePutMore(extra);                         // several players: their parked saves, the backup and the index first, tryline.v1 last
     if (typeof saved === 'string') { try { localStorage.setItem(STORE, saved); nativeApp.restored = true; nativeApp.mirrored = saved; } catch (e) { /* storage refused: a fresh game */ } }   // mirrored: the copy is that text already
     nativeApp.ready = true;
     go();
     nativeMirror();
   };
   setTimeout(() => finish(null), nativeApp.wait);
-  nativeSaved().then(saved => {
-    if (!done) { nativeApp.hold = false; finish(saved); } else nativeLate(saved);
-  }, () => { nativeApp.hold = false; finish(null); });
+  const more = nativePlayersSaved();                         // asked alongside, and never fails (null)
+  nativeSaved().then(saved => more.then(extra => {
+    if (!done) { nativeApp.hold = false; finish(saved, extra); } else nativeLate(saved, extra);
+  }), () => { nativeApp.hold = false; finish(null); });
 }
 /* Preferences answered after the game had started without it. No copy there: copying starts now. A copy: the game started fresh only
    because the phone was slow to answer, so the copy goes back, at once unless a match or a drill is under way, else at the next
    goHome (nativePutBack), and until then nothing is copied over it. */
-function nativeLate(saved) {
-  if (typeof saved !== 'string') { nativeApp.hold = false; nativeApp.mirrored = null; nativeMirror(); return; }   // Preferences holds nothing, so the game's save is copied whatever was copied before
-  nativeApp.late = saved;
+function nativeLate(saved, extra) {
+  if (typeof saved !== 'string') {                          // Preferences holds no tryline.v1 the web view lacks, so the game's save is copied whatever was copied before
+    if (extra) { nativePutMore(extra); try { if (typeof playersBoot === 'function') playersBoot(); } catch (e) { /* settled at the next launch */ } }   // parked saves the web view lacked: back at once, as nothing plays them
+    nativeApp.hold = false; nativeApp.mirrored = null; nativeMirror(); return;
+  }
+  nativeApp.late = saved; nativeApp.lateMore = extra || null;
   if (!playing() && !practice) goHome();
 }
 /* goHome calls this first: the late copy into storage and into the game. A purchase made meanwhile is kept with it. */
@@ -36597,12 +36928,16 @@ function nativePutBack() {
   const text = nativeApp.late;
   if (!text || practice) return false;
   nativeApp.late = null;
+  const extra = nativeApp.lateMore; nativeApp.lateMore = null;
   const bought = storeBought.slice();
+  if (extra) nativePutMore(extra);                           // several players: their keys the web view lacks, then tryline.v1
   try { localStorage.setItem(STORE, text); } catch (e) { /* storage refused: the game still takes the copy */ }
   nativeApp.restored = true; nativeApp.mirrored = text; nativeApp.hold = false;
-  restore(JSON.parse(text));
+  restore(JSON.parse(text));                                 // over a fresh game, so nothing of another player's is left
+  try { if (typeof playersBoot === 'function') playersBoot(); } catch (e) { /* settled at the next launch */ }
   const more = bought.filter(id => !storeBought.includes(id));
   if (more.length) { storeBought.push(...more); save(); }
+  if (typeof players !== 'undefined' && players && players.list.length > 1 && typeof playersShown !== 'undefined' && !playersShown && typeof playersOpen === 'function') setTimeout(() => { if (!playersShown && !$('s-home').hidden && !playing()) playersOpen('start'); }, 0);   // the picker this launch never showed, now there are players to pick from
   return true;
 }
 function nativeStart() {
@@ -36646,7 +36981,9 @@ function nativeSaved() {
   });
 }
 /* save() calls this: once the save is written, its exact text goes to Preferences. Saves in one turn of the event loop make
-   one copy, an unchanged save none, and nothing is copied before Preferences has answered at the start, or that is not a save. */
+   one copy, an unchanged save none, and nothing is copied before Preferences has answered at the start, or that is not a save.
+   With several players one pass copies, each set waiting on the one before: every changed parked save and the backup, then tryline.v1,
+   then the index, then the removals queued (nativeForget). A copy that fails stops the pass; the next save tries again. */
 function nativeMirror() {
   if (!nativeApp.ready || nativeApp.hold || nativeApp.queued) return;
   const prefs = nativePlugin('Preferences');
@@ -36656,9 +36993,86 @@ function nativeMirror() {
     nativeApp.queued = false;
     let text = null;
     try { text = localStorage.getItem(STORE); } catch (e) { text = null; }
+    if (nativeMany()) { nativeChain(prefs, text); return; }
     if (!nativeIsSave(text) || text === nativeApp.mirrored) return;
     try { Promise.resolve(prefs.set({ key:STORE, value:text })).then(() => { nativeApp.mirrored = text; }, () => {}); } catch (e) { /* tried again at the next save */ }
   });
+}
+/* Several players' keys to copy, or removals queued: the chained pass. A phone with one player never has either. */
+const nativeMany = () => !!((typeof players !== 'undefined' && players) || nativeApp.forget.length || Object.keys(nativeApp.copied).length);
+function nativeChain(prefs, text) {
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, steps = [];
+  const idx = typeof players !== 'undefined' && players ? players : null;
+  for (const k of (idx ? idx.list.filter(e => e.id !== idx.on).map(e => playersSaveKey(e.id)) : []).concat(typeof PLAYERS_BAK === 'string' ? [PLAYERS_BAK] : [])) {
+    const v = get(k); if (nativeIsSave(v) && v !== nativeApp.copied[k]) steps.push([k, v]);
+  }
+  if (nativeIsSave(text) && text !== nativeApp.mirrored) steps.push([STORE, text]);
+  const list = typeof PLAYERS_KEY === 'string' ? get(PLAYERS_KEY) : null;
+  if (list && list !== nativeApp.copied[PLAYERS_KEY] && typeof playersParse === 'function' && playersParse(list)) steps.push([PLAYERS_KEY, list]);
+  const gone = nativeApp.forget.splice(0);
+  if (!steps.length && !gone.length) return;
+  let chain = nativeApp.chain || Promise.resolve();
+  for (const [k, v] of steps) chain = chain.then(() => Promise.resolve(prefs.set({ key:k, value:v })).then(() => { if (k === STORE) nativeApp.mirrored = v; else nativeApp.copied[k] = v; }));
+  for (const g of gone) chain = chain.then(() => Promise.resolve(typeof prefs.remove === 'function' ? prefs.remove({ key:g.key }) : null).then(() => { delete nativeApp.copied[g.key]; g.done = true; g.res(); }));
+  nativeApp.chain = chain.catch(() => { for (const g of gone) if (!g.done) nativeApp.forget.push(g); });   // stopped: what is left goes with the next pass
+}
+/* A key gone from localStorage, gone from Preferences too, after the keys copied before it. A promise, settled once Preferences has let go
+   (at once on the web, or with no Preferences). */
+function nativeForget(key) {
+  const prefs = nativePlugin('Preferences');
+  if (!prefs || typeof prefs.set !== 'function') return Promise.resolve();
+  return new Promise(res => { nativeApp.forget.push({ key, res, done:false }); nativeMirror(); });
+}
+/* Every copy under way finished, or ms gone by: a change of player waits on this before the page loads again. */
+function nativeFlush(ms) {
+  if (!nativeOn()) return Promise.resolve();
+  nativeMirror();
+  return new Promise(res => {
+    const t = setTimeout(res, ms);
+    const end = () => { clearTimeout(t); res(); };
+    Promise.resolve().then(() => Promise.resolve()).then(() => nativeApp.chain).then(end, end);   // after the pass nativeMirror queued has made its chain
+  });
+}
+/* Several players' keys in Preferences, asked for only where the web view lacks tryline.v1, or a parked save its index lists: the index,
+   then every save it lists and the backup, at once. null where there is nothing of theirs, or anything fails. */
+function nativePlayersSaved() {
+  try {
+    if (typeof PLAYERS_KEY !== 'string' || typeof playersParse !== 'function') return Promise.resolve(null);
+    const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const local = playersParse(get(PLAYERS_KEY) || ''), missing = local ? local.list.filter(e => e.id !== local.on && !nativeIsSave(get(playersSaveKey(e.id)))) : [];
+    if (nativeIsSave(get(STORE)) && !missing.length) return Promise.resolve(null);
+    return nativeCall('Preferences', 'get', { key:PLAYERS_KEY }).then(r => {
+      const text = r && typeof r.value === 'string' ? r.value : '', remote = text ? playersParse(text) : null;
+      if (!remote && !local) return null;
+      const ids = [...new Set([...(remote ? remote.list : []), ...(local ? local.list : [])].map(e => e.id))];
+      const keys = ids.map(playersSaveKey).concat(PLAYERS_BAK);
+      return Promise.all(keys.map(k => nativeCall('Preferences', 'get', { key:k }).then(x => [k, x && typeof x.value === 'string' ? x.value : null]))).then(pairs => {
+        const out = { players:remote ? text : null, keys:{} };
+        for (const [k, v] of pairs) if (nativeIsSave(v)) out.keys[k] = v;
+        return out;
+      });
+    }).catch(() => null);
+  } catch (e) { return Promise.resolve(null); }
+}
+/* Those keys into the web view: only where it lacks one or cannot read it, never over a key it can read. The parked saves, the backup, the
+   index (merged with the web view's own, its players and its active one kept), in that order; tryline.v1 after, by the caller. */
+function nativePutMore(extra) {
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const put = (k, v) => { if (nativeIsSave(get(k))) return; try { localStorage.setItem(k, v); } catch (e) { /* storage refused */ } };
+  const keys = extra && extra.keys ? extra.keys : {};
+  for (const [k, v] of Object.entries(keys)) { nativeApp.copied[k] = v; if (k !== PLAYERS_BAK) put(k, v); }
+  if (keys[PLAYERS_BAK]) put(PLAYERS_BAK, keys[PLAYERS_BAK]);
+  if (!extra || !extra.players) return;
+  nativeApp.copied[PLAYERS_KEY] = extra.players;
+  const local = playersParse(get(PLAYERS_KEY) || ''), remote = playersParse(extra.players);
+  if (!remote) return;
+  if (!local) { try { localStorage.setItem(PLAYERS_KEY, extra.players); } catch (e) { /* storage refused */ } return; }
+  let changed = false;                                       // the web view's index, with any player Preferences holds whose save is now here
+  for (const e of remote.list) {
+    if (local.list.some(x => x.id === e.id) || local.list.length >= PLAYERS_MAX || !nativeIsSave(get(playersSaveKey(e.id)))) continue;
+    local.list.push({ id:e.id, c:local.list.some(x => x.c === e.c) ? playersFree(local.list) : e.c }); local.n = Math.max(local.n, remote.n); changed = true;
+  }
+  if (changed) { try { localStorage.setItem(PLAYERS_KEY, playersText(local)); } catch (e) { /* storage refused */ } }
 }
 
 /* ---------- haptics ---------- */
@@ -37096,6 +37510,10 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
     squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, shirtTap:n => { hkShirt = n; renderHcSheet(); }, playGo:hcPlayGo, simGo:hcSimGo,
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; } },   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
+  players:{ KEY:PLAYERS_KEY, BAK:PLAYERS_BAK, BAD:PLAYERS_BAD, BROKEN:PLAYERS_BROKEN, saveKey:playersSaveKey, MAX:PLAYERS_MAX, NAME:PLAYER_NAME, PHONE:PLAYERS_PHONE, COLOURS:PLAYERS_COLOURS, INK:PLAYERS_INK, BUDGET:PLAYERS_BUDGET,
+    boot:playersBoot, ensure:playersEnsure, add:playersAdd, switch:playersSwitch, cancel:playersCancel, remove:playersRemove, setupDone:playersSetupDone, list:() => players, saves:playersSaves, clean:cleanPlayers, carry:playersCarry, room:playersRoom, rebuild:playersRebuild,
+    on:playersOn, fresh:playersFresh, ready:playersReady, quiet:playersQuiet, quietTaken:playersQuietTaken, initial:playerInitial, badge:playerBadge, setReload:f => { playersReload = f; }, leaving:() => playersLeaving,
+    reset:() => { players = null; playersLeaving = false; playersShown = false; }, setSay:f => { playersSay = f; } },   // several players on one phone (src/players.js)
   GAME_VERSION,
   get M() { return M; } };
 

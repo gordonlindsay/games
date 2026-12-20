@@ -2112,4 +2112,7 @@ LANG_WORDS.ja = {
   "Announce Squad":"メンバーを発表",
   "Sim":"シミュレート",
   "Save Name":"名前を保存",
+  // players.js and ui-players.js: several players on one phone (20 Dec 2026)
+  "Couldn’t change player. Nothing was lost.":"プレイヤーを切り替えられませんでした。データは失われていません。",
+  "Not Enough Space on This Device":"この端末の空き容量が足りません",
 };

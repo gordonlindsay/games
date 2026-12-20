@@ -12,12 +12,17 @@
    - the save (tryline.v1) copied into Preferences after every save, and put back at start when localStorage has none:
      iOS can clear a web view's storage when the phone runs short of space, and Preferences lives in the app's own data.
      Nothing is copied until Preferences has answered, so a slow answer never has a fresh game written over the copy.
+     With several players (20 Dec 2026, src/players.js) every key of theirs is copied too: the parked saves (tryline.p.*) and the backup
+     first, then tryline.v1, then the index (tryline.players), then any removal, each waiting on the one before, so the copy in Preferences
+     is at every moment one a launch can settle (tryline.v1 names its player and is the newest). A key is put back one at a time, only where
+     localStorage lacks it or cannot read it, tryline.v1 last. A phone with one player makes exactly the calls it made before. No Swift or
+     Android change: PrivacyInfo's UserDefaults reason (CA92.1) and Android's allowBackup false hold as they were.
    - Android's Back drives the game's own: Pause and Resume in play, else the open card's or screen's Back, and on the home
      menu the app goes to the background with the game as it was.
    Every plugin is optional: one missing, or one that fails, leaves the web behaviour in its place. In a browser nativeOn()
    is false and none of this runs, so the web build behaves as before. tools/native.mjs checks it under a stubbed Capacitor.
    ========================================================= */
-const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that
+const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that (lateMore: the players' keys with it); copied: each other key's text as Preferences holds it; forget: removals queued; chain: the copies under way, one after another
 /* True only inside the app: Capacitor's bridge says it is native. A browser has no window.Capacitor, and Capacitor's own
    web runtime answers false. Others ask it as typeof nativeOn === 'function' && nativeOn(). */
 function nativeOn() {
@@ -47,25 +52,30 @@ function nativeBoot(go) {
   nativeStart();
   nativeApp.hold = true;
   let done = false;
-  const finish = saved => {
+  const finish = (saved, extra) => {
     if (done) return;
     done = true;
+    if (extra) nativePutMore(extra);                         // several players: their parked saves, the backup and the index first, tryline.v1 last
     if (typeof saved === 'string') { try { localStorage.setItem(STORE, saved); nativeApp.restored = true; nativeApp.mirrored = saved; } catch (e) { /* storage refused: a fresh game */ } }   // mirrored: the copy is that text already
     nativeApp.ready = true;
     go();
     nativeMirror();
   };
   setTimeout(() => finish(null), nativeApp.wait);
-  nativeSaved().then(saved => {
-    if (!done) { nativeApp.hold = false; finish(saved); } else nativeLate(saved);
-  }, () => { nativeApp.hold = false; finish(null); });
+  const more = nativePlayersSaved();                         // asked alongside, and never fails (null)
+  nativeSaved().then(saved => more.then(extra => {
+    if (!done) { nativeApp.hold = false; finish(saved, extra); } else nativeLate(saved, extra);
+  }), () => { nativeApp.hold = false; finish(null); });
 }
 /* Preferences answered after the game had started without it. No copy there: copying starts now. A copy: the game started fresh only
    because the phone was slow to answer, so the copy goes back, at once unless a match or a drill is under way, else at the next
    goHome (nativePutBack), and until then nothing is copied over it. */
-function nativeLate(saved) {
-  if (typeof saved !== 'string') { nativeApp.hold = false; nativeApp.mirrored = null; nativeMirror(); return; }   // Preferences holds nothing, so the game's save is copied whatever was copied before
-  nativeApp.late = saved;
+function nativeLate(saved, extra) {
+  if (typeof saved !== 'string') {                          // Preferences holds no tryline.v1 the web view lacks, so the game's save is copied whatever was copied before
+    if (extra) { nativePutMore(extra); try { if (typeof playersBoot === 'function') playersBoot(); } catch (e) { /* settled at the next launch */ } }   // parked saves the web view lacked: back at once, as nothing plays them
+    nativeApp.hold = false; nativeApp.mirrored = null; nativeMirror(); return;
+  }
+  nativeApp.late = saved; nativeApp.lateMore = extra || null;
   if (!playing() && !practice) goHome();
 }
 /* goHome calls this first: the late copy into storage and into the game. A purchase made meanwhile is kept with it. */
@@ -73,12 +83,16 @@ function nativePutBack() {
   const text = nativeApp.late;
   if (!text || practice) return false;
   nativeApp.late = null;
+  const extra = nativeApp.lateMore; nativeApp.lateMore = null;
   const bought = storeBought.slice();
+  if (extra) nativePutMore(extra);                           // several players: their keys the web view lacks, then tryline.v1
   try { localStorage.setItem(STORE, text); } catch (e) { /* storage refused: the game still takes the copy */ }
   nativeApp.restored = true; nativeApp.mirrored = text; nativeApp.hold = false;
-  restore(JSON.parse(text));
+  restore(JSON.parse(text));                                 // over a fresh game, so nothing of another player's is left
+  try { if (typeof playersBoot === 'function') playersBoot(); } catch (e) { /* settled at the next launch */ }
   const more = bought.filter(id => !storeBought.includes(id));
   if (more.length) { storeBought.push(...more); save(); }
+  if (typeof players !== 'undefined' && players && players.list.length > 1 && typeof playersShown !== 'undefined' && !playersShown && typeof playersOpen === 'function') setTimeout(() => { if (!playersShown && !$('s-home').hidden && !playing()) playersOpen('start'); }, 0);   // the picker this launch never showed, now there are players to pick from
   return true;
 }
 function nativeStart() {
@@ -122,7 +136,9 @@ function nativeSaved() {
   });
 }
 /* save() calls this: once the save is written, its exact text goes to Preferences. Saves in one turn of the event loop make
-   one copy, an unchanged save none, and nothing is copied before Preferences has answered at the start, or that is not a save. */
+   one copy, an unchanged save none, and nothing is copied before Preferences has answered at the start, or that is not a save.
+   With several players one pass copies, each set waiting on the one before: every changed parked save and the backup, then tryline.v1,
+   then the index, then the removals queued (nativeForget). A copy that fails stops the pass; the next save tries again. */
 function nativeMirror() {
   if (!nativeApp.ready || nativeApp.hold || nativeApp.queued) return;
   const prefs = nativePlugin('Preferences');
@@ -132,9 +148,86 @@ function nativeMirror() {
     nativeApp.queued = false;
     let text = null;
     try { text = localStorage.getItem(STORE); } catch (e) { text = null; }
+    if (nativeMany()) { nativeChain(prefs, text); return; }
     if (!nativeIsSave(text) || text === nativeApp.mirrored) return;
     try { Promise.resolve(prefs.set({ key:STORE, value:text })).then(() => { nativeApp.mirrored = text; }, () => {}); } catch (e) { /* tried again at the next save */ }
   });
+}
+/* Several players' keys to copy, or removals queued: the chained pass. A phone with one player never has either. */
+const nativeMany = () => !!((typeof players !== 'undefined' && players) || nativeApp.forget.length || Object.keys(nativeApp.copied).length);
+function nativeChain(prefs, text) {
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, steps = [];
+  const idx = typeof players !== 'undefined' && players ? players : null;
+  for (const k of (idx ? idx.list.filter(e => e.id !== idx.on).map(e => playersSaveKey(e.id)) : []).concat(typeof PLAYERS_BAK === 'string' ? [PLAYERS_BAK] : [])) {
+    const v = get(k); if (nativeIsSave(v) && v !== nativeApp.copied[k]) steps.push([k, v]);
+  }
+  if (nativeIsSave(text) && text !== nativeApp.mirrored) steps.push([STORE, text]);
+  const list = typeof PLAYERS_KEY === 'string' ? get(PLAYERS_KEY) : null;
+  if (list && list !== nativeApp.copied[PLAYERS_KEY] && typeof playersParse === 'function' && playersParse(list)) steps.push([PLAYERS_KEY, list]);
+  const gone = nativeApp.forget.splice(0);
+  if (!steps.length && !gone.length) return;
+  let chain = nativeApp.chain || Promise.resolve();
+  for (const [k, v] of steps) chain = chain.then(() => Promise.resolve(prefs.set({ key:k, value:v })).then(() => { if (k === STORE) nativeApp.mirrored = v; else nativeApp.copied[k] = v; }));
+  for (const g of gone) chain = chain.then(() => Promise.resolve(typeof prefs.remove === 'function' ? prefs.remove({ key:g.key }) : null).then(() => { delete nativeApp.copied[g.key]; g.done = true; g.res(); }));
+  nativeApp.chain = chain.catch(() => { for (const g of gone) if (!g.done) nativeApp.forget.push(g); });   // stopped: what is left goes with the next pass
+}
+/* A key gone from localStorage, gone from Preferences too, after the keys copied before it. A promise, settled once Preferences has let go
+   (at once on the web, or with no Preferences). */
+function nativeForget(key) {
+  const prefs = nativePlugin('Preferences');
+  if (!prefs || typeof prefs.set !== 'function') return Promise.resolve();
+  return new Promise(res => { nativeApp.forget.push({ key, res, done:false }); nativeMirror(); });
+}
+/* Every copy under way finished, or ms gone by: a change of player waits on this before the page loads again. */
+function nativeFlush(ms) {
+  if (!nativeOn()) return Promise.resolve();
+  nativeMirror();
+  return new Promise(res => {
+    const t = setTimeout(res, ms);
+    const end = () => { clearTimeout(t); res(); };
+    Promise.resolve().then(() => Promise.resolve()).then(() => nativeApp.chain).then(end, end);   // after the pass nativeMirror queued has made its chain
+  });
+}
+/* Several players' keys in Preferences, asked for only where the web view lacks tryline.v1, or a parked save its index lists: the index,
+   then every save it lists and the backup, at once. null where there is nothing of theirs, or anything fails. */
+function nativePlayersSaved() {
+  try {
+    if (typeof PLAYERS_KEY !== 'string' || typeof playersParse !== 'function') return Promise.resolve(null);
+    const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const local = playersParse(get(PLAYERS_KEY) || ''), missing = local ? local.list.filter(e => e.id !== local.on && !nativeIsSave(get(playersSaveKey(e.id)))) : [];
+    if (nativeIsSave(get(STORE)) && !missing.length) return Promise.resolve(null);
+    return nativeCall('Preferences', 'get', { key:PLAYERS_KEY }).then(r => {
+      const text = r && typeof r.value === 'string' ? r.value : '', remote = text ? playersParse(text) : null;
+      if (!remote && !local) return null;
+      const ids = [...new Set([...(remote ? remote.list : []), ...(local ? local.list : [])].map(e => e.id))];
+      const keys = ids.map(playersSaveKey).concat(PLAYERS_BAK);
+      return Promise.all(keys.map(k => nativeCall('Preferences', 'get', { key:k }).then(x => [k, x && typeof x.value === 'string' ? x.value : null]))).then(pairs => {
+        const out = { players:remote ? text : null, keys:{} };
+        for (const [k, v] of pairs) if (nativeIsSave(v)) out.keys[k] = v;
+        return out;
+      });
+    }).catch(() => null);
+  } catch (e) { return Promise.resolve(null); }
+}
+/* Those keys into the web view: only where it lacks one or cannot read it, never over a key it can read. The parked saves, the backup, the
+   index (merged with the web view's own, its players and its active one kept), in that order; tryline.v1 after, by the caller. */
+function nativePutMore(extra) {
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const put = (k, v) => { if (nativeIsSave(get(k))) return; try { localStorage.setItem(k, v); } catch (e) { /* storage refused */ } };
+  const keys = extra && extra.keys ? extra.keys : {};
+  for (const [k, v] of Object.entries(keys)) { nativeApp.copied[k] = v; if (k !== PLAYERS_BAK) put(k, v); }
+  if (keys[PLAYERS_BAK]) put(PLAYERS_BAK, keys[PLAYERS_BAK]);
+  if (!extra || !extra.players) return;
+  nativeApp.copied[PLAYERS_KEY] = extra.players;
+  const local = playersParse(get(PLAYERS_KEY) || ''), remote = playersParse(extra.players);
+  if (!remote) return;
+  if (!local) { try { localStorage.setItem(PLAYERS_KEY, extra.players); } catch (e) { /* storage refused */ } return; }
+  let changed = false;                                       // the web view's index, with any player Preferences holds whose save is now here
+  for (const e of remote.list) {
+    if (local.list.some(x => x.id === e.id) || local.list.length >= PLAYERS_MAX || !nativeIsSave(get(playersSaveKey(e.id)))) continue;
+    local.list.push({ id:e.id, c:local.list.some(x => x.c === e.c) ? playersFree(local.list) : e.c }); local.n = Math.max(local.n, remote.n); changed = true;
+  }
+  if (changed) { try { localStorage.setItem(PLAYERS_KEY, playersText(local)); } catch (e) { /* storage refused */ } }
 }
 
 /* ---------- haptics ---------- */

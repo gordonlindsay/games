@@ -63,9 +63,16 @@ function cleanProfile(p) {
   if (profileKnows(PROFILE_AGES, p.age)) out.age = p.age;
   if (PROFILE_GENDERS.includes(p.gender)) out.gender = p.gender;
   if (p.look && typeof p.look === 'object' && !Array.isArray(p.look)) out.look = profileLookClean(p.look, out.gender);
+  const name = typeof p.name === 'string' && typeof nameText === 'function' ? nameText(p.name, PLAYER_NAME) : '';
+  if (name) out.name = name;                                 // the player's first name or nickname (20 Dec 2026, several players): only where one was given, so a profile without one reads as it did
   return out;
 }
-const profileSaved = () => (profile.age || profile.gender || profile.look ? { age:profile.age, gender:profile.gender, look:profile.look ? { ...profile.look } : null } : undefined);   // saved only once something is set
+const profileSaved = () => {                                 // saved only once something is set; the name only once there is one, so a save without one writes as it did
+  if (!(profile.age || profile.gender || profile.look || profile.name)) return undefined;
+  const out = { age:profile.age, gender:profile.gender, look:profile.look ? { ...profile.look } : null };
+  if (profile.name) out.name = profile.name;
+  return out;
+};
 /* The category an answer gives: Minis for a Mini (mixed, whoever plays), else Women for Female and Men for Male and Not Say; null with
    neither known. An answer missing keeps the side the player is on (cur, settings.cat), so a category picked is never overwritten by a
    question left blank: with no age group, Minis stays Minis (they are mixed, so a gender alone never moves a side off them, nor brings

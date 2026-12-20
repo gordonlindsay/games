@@ -1,0 +1,412 @@
+// Several players on one phone (src/players.js, 20 Dec 2026: the owner's "Separate branch needed for player setup with new game or new profile on
+// existing saves", and his choice, "Several players"). What is checked, and why: nothing of a family's saves may ever be lost or mixed.
+//  1. a phone with one player keeps its storage byte for byte: a launch and a save write tryline.v1 alone, the same text, with no who
+//  2. today's save into player 1 (real-shaped saves, each made by the game: a fresh phone, a career, a Head Coach job, a championship, Kids
+//     with a rating, a Full Game purchase, an old Not Say): the backup the exact text, every field equal, and doing it twice changes nothing
+//  3. p1, p2, p1: every player's field as it was, the phone's settings and purchases carried, a refund never brought back
+//  4. two players kept apart: a new player's game is a new phone's, with the union of the player who added them
+//  5. a crash after every write, and a full phone at every write, in each sequence (the first Add Player, a change, Add Player, Cancel and
+//     Remove): no player lost, the active one the one tryline.v1 names, and a second launch changing nothing
+//  6. nothing saved once a change is committed; 7. no change mid-match, mid-drill or before the app's copy has settled
+//  8. the app's copy: the order (parked saves, tryline.v1, the index, removals), every point of that order put back into an empty web view,
+//     a key put back only where the web view lacks it, tryline.v1 last, the copy that comes late, nothing before Preferences answers, and a
+//     phone with one player making exactly the calls it made before
+//  9. (with the setup) a new player's setup, its Cancel, the home and Play a Quick Match ending it, a union in another language
+//  10. Remove: never the active player or the last, finished at the next launch, an unlisted key never deleted
+//  11. the index's guard; 12. names; 13. badges; 15. the size budget
+// Each launch of the game it needs runs in a Node process of its own (--page), as a reload gives a page of its own: nothing of one
+// player's can be left in the next one's globals there. node tools/players.mjs   Exits 1 on any failure.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const SELF = fileURLToPath(import.meta.url);
+const json = JSON.stringify;
+
+/* ---------- a page: one launch of the game in a process of its own ---------- */
+if (process.argv[2] === '--page') {
+  const job = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
+  process.env.SEED ??= '71';
+  const { T } = await import('./harness.mjs');
+  const mem = new Map(Object.entries(job.mem || {})), ses = new Map(Object.entries(job.session || {})), writes = [];
+  globalThis.localStorage = {
+    getItem:k => (mem.has(k) ? mem.get(k) : null),
+    setItem:(k, v) => { if (job.refuse && job.refuse.includes(k)) throw new Error('QuotaExceededError'); writes.push(['set', k]); mem.set(k, String(v)); },
+    removeItem:k => { writes.push(['rm', k]); mem.delete(k); },
+    key:i => [...mem.keys()][i] ?? null, get length() { return mem.size; },
+  };
+  globalThis.sessionStorage = { getItem:k => (ses.has(k) ? ses.get(k) : null), setItem:(k, v) => { ses.set(k, String(v)); }, removeItem:k => { ses.delete(k); } };
+  let reloads = 0;
+  T.players.setReload(() => { reloads++; }); T.lang.setReload(() => { reloads++; });
+  const said = []; T.players.setSay(s => said.push(s));
+  T.players.reset();
+  { const s = T.debug.settings(); s.tut = []; s.tips = []; s.drillSeen = []; }   // the game's own defaults: the harness plays as someone who has seen every tutorial, and a page here is a new launch
+  T.teams.load();                                            // as start() does first
+  T.lang.setUnion(T.debug.settings().union);                 // then the save's union, as start() does
+  const out = {};
+  for (const step of job.steps || []) await new Function('T', 'out', `return (async () => { ${step} })();`)(T, out);
+  for (let i = 0; i < 6; i++) await new Promise(r => setImmediate(r));
+  const D = T.debug, X = T.teams, own = o => JSON.parse(json(o ?? null));
+  out.mem = Object.fromEntries(mem); out.session = Object.fromEntries(ses); out.reloads = reloads; out.writes = writes; out.said = said;
+  out.state = { settings:own({ ...D.settings() }), champ:own(X.champ()), career:own(T.career.get()), coach:own(T.coach.get()), cup:own(T.cups.get()),
+    locker:own(T.locker.state()), form:own(T.home.form.get()), profile:own(T.profile.get()), custom:own(X.custom()), bought:own(T.store.bought()), records:own(T.awards.values()),
+    players:own(T.players.list()), first:T.profile.first(), union:T.lang.union() };
+  process.stdout.write('\n@@' + json(out) + '\n');
+  process.exit(0);
+}
+
+let passed = 0, failed = 0;
+const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } if (process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tl-players-'));
+let pageN = 0;
+/* One launch: storage in, the steps run (JavaScript with T, the game's handle, and out to report into), storage and the game's state out. */
+function page(mem, steps = [], o = {}) {
+  const f = path.join(tmp, `page-${++pageN}.json`);
+  fs.writeFileSync(f, json({ mem:mem || {}, steps, session:o.session || {}, refuse:o.refuse || null }));
+  const r = spawnSync(process.execPath, [SELF, '--page', f], { encoding:'utf8', env:{ ...process.env, SEED:'71' }, maxBuffer:256*1024*1024 });
+  const at = (r.stdout || '').lastIndexOf('\n@@');
+  if (at < 0) { console.log('FAIL a page did not run:', (r.stderr || r.stdout || '').slice(-1500)); failed++; return { mem:{}, state:{}, writes:[], said:[], session:{} }; }
+  return JSON.parse(r.stdout.slice(at + 3));
+}
+const V1 = 'tryline.v1', IDX = 'tryline.players', BAK = 'tryline.v1.before-players', K = id => 'tryline.p.' + id;
+const same = (a, b) => json(a) === json(b);
+const parse = t => { try { return JSON.parse(t); } catch (e) { return null; } };
+const minusWho = t => { const s = parse(t); if (s) delete s.who; return s; };
+const keysOf = mem => Object.keys(mem).sort().join();
+
+/* ---------- the fixtures: real-shaped saves, each made by the game in a launch of its own ---------- */
+/* A save the game made, then read and written back once by a launch: a phone's save has been through many, and a fresh championship's
+   fields come back in cleanChamp's order (its id last), so only a save read back once is the same text at every launch after. */
+const made = steps => page(page({}, [...steps, 'T.teams.save();']).mem, ['T.teams.save();']).mem[V1];
+const FIX = {
+  'a fresh phone':null,
+  'a career':made(["T.career.start({ name:'Sam', pos:'B', num:7, club:T.teams.CLUBS[0] });"]),
+  'a Head Coach job':made(["T.coach.start({ nat:'ENG', cat:'men', seed:5 });"]),
+  'a championship':made(['T.teams.newChamp(T.teams.CLUBS[0], T.teams.CLUBS.slice(1, 6));']),
+  'Kids with a rating':made(['const s = T.debug.settings(); s.kids = true; s.diff = 0; s.kidsR = 0.42; s.kidsTop = 2; s.played = 6;']),
+  'a Full Game purchase':made(["T.store.setBought(['tryline.full']);"]),
+  'an old Not Say':made(["T.profile.set({ age:'junior', gender:'na', look:null }); T.debug.settings().cat = 'men';"]),
+};
+ok(Object.entries(FIX).every(([k, v]) => k === 'a fresh phone' || (typeof v === 'string' && v.length > 20)), 'every fixture was made by the game: ' + Object.entries(FIX).map(([k, v]) => k + ' ' + (v ? v.length : 0)).join(', '));
+ok(parse(FIX['a career']).career && parse(FIX['a Head Coach job']).coach && parse(FIX['a championship']).champ && parse(FIX['Kids with a rating']).settings.kidsR === 0.42 && parse(FIX['a Full Game purchase']).store.owned[0] === 'tryline.full' && parse(FIX['an old Not Say']).profile.gender === 'na', 'each fixture holds what it is named for');
+
+// ---------- 1. a phone with one player: its storage as it was, byte for byte ----------
+for (const [what, text] of Object.entries(FIX)) {
+  if (!text) continue;
+  const a = page({ [V1]:text }, ['T.teams.save();']);
+  ok(keysOf(a.mem) === V1 && a.mem[V1] === text && a.writes.every(([, k]) => k === V1), `${what}: a launch and a save write tryline.v1 alone, the same text (${a.writes.length} writes)`);
+  ok(!('who' in parse(a.mem[V1])) && a.state.players === null, `${what}: no who and no index`);
+  const b = page(a.mem, ['T.teams.save();']);
+  ok(same(b.mem, a.mem), `${what}: and a second launch the same again`);
+}
+{
+  const a = page({}, ['T.teams.save();']), named = page(a.mem, ["T.profile.set({ ...T.profile.get(), name:'Ann' }); T.teams.save();"]);
+  const was = parse(a.mem[V1]), now = parse(named.mem[V1]);
+  ok(keysOf(named.mem) === V1 && same(now.profile, { age:null, gender:null, look:null, name:'Ann' }) && same({ ...now, profile:undefined }, { ...was, profile:undefined }), 'a name given adds the profile field with the name, and nothing else changes');
+  ok(!('profile' in was) && page(named.mem, []).state.profile.name === 'Ann', 'a save with no name has no profile field still, and one with a name reads it back');
+}
+
+// ---------- 2. today's one save into player 1 ----------
+const IDX1 = json({ v:1, on:'p1', n:1, list:[{ id:'p1', c:0 }], gone:[] });
+for (const [what, text] of Object.entries(FIX)) {
+  const mem = text ? { [V1]:text } : {};
+  const a = page(mem, ['out.ok = T.players.ensure();']);
+  ok(a.ok === true && a.mem[IDX] === IDX1, `${what}: player 1 made, the index exact`);
+  if (text) {
+    ok(a.mem[BAK] === text, `${what}: the backup is the save's exact text`);
+    ok(a.mem[V1] === text.slice(0, -1) + ',"who":"p1"}', `${what}: tryline.v1 is the same text with who added at its end`);
+    ok(same(minusWho(a.mem[V1]), parse(text)), `${what}: every field equal`);
+    const before = page(mem, []).state, after = page(a.mem, []).state;
+    ok(same({ ...before, players:null, first:null }, { ...after, players:null, first:null }), `${what}: the game the save gives is the same in every part (settings, championship, career, Head Coach, cup, Locker, form, profile, teams, purchases, records)`);
+  } else ok(!(BAK in a.mem) && parse(a.mem[V1]).who === 'p1', `${what}: no backup (there was no save), and its first save is player 1's`);
+  const b = page(a.mem, ['out.ok = T.players.ensure(); T.teams.save();']), c = page(b.mem, ['T.teams.save();']);
+  ok(b.ok === true && same(b.mem, a.mem) && same(c.mem, a.mem), `${what}: done twice, and launched and saved twice more, nothing changes`);
+}
+{
+  const text = FIX['a career'], a = page({ [V1]:text }, ['out.ok = T.players.ensure();'], { refuse:[BAK] });
+  ok(a.ok === false && keysOf(a.mem) === V1 && a.mem[V1] === text, 'a backup that cannot be written: nothing is changed, and player 1 is not made');
+  const b = page({ [V1]:text }, ['out.ok = T.players.ensure();'], { refuse:[IDX] });
+  ok(b.ok === false && b.mem[V1] === text && b.mem[BAK] === text && !(IDX in b.mem), 'an index that cannot be written: the save as it was, its backup kept');
+}
+
+/* ---------- a family: Ann (p1), Ben (p2) and Cat (p3), each with something of their own ---------- */
+const named = (name, more) => `T.profile.set({ ...T.profile.get(), age:'adult', name:'${name}' }); ${more || ''}`;
+const ANN = made([named('Ann', "T.career.start({ name:'Ann', pos:'B', num:7, club:T.teams.CLUBS[0] }); T.debug.settings().union = 'FRA'; T.debug.settings().diff = 2;")]);
+/* Add Player from a page: the new player's save and the change to it, then that new page; then its setup ended with a name. */
+function addPlayer(mem, name, steps = []) {
+  const a = page(mem, ['out.ok = T.players.add();']);
+  const b = page(a.mem, [`out.first = T.profile.first(); T.players.setupDone(); ${named(name)} ${steps.join(' ')} T.teams.save();`], { session:a.session });
+  return { add:a, page:b };
+}
+
+// ---------- 3 and 4. two players kept apart, and a round trip ----------
+{
+  const fresh = page({}, []).state;
+  const A = page({ [V1]:ANN }, [
+    'T.teams.newChamp(T.teams.CLUBS[0], T.teams.CLUBS.slice(1, 6));',
+    "T.coach.start({ nat:'ENG', cat:'men', seed:5 });",
+    "T.cups.set(T.cups.cupNew('world', { user:T.teams.NATIONS[0] }));",
+    "T.home.form.set([{ k:'c:FAR', w:2, d:0, l:1, last:'WLW' }]);",
+    "T.teams.custom().push({ key:'my0', name:'Farnham Minis', id:'FAN', kit:'#123456', trim:'#abcdef', custom:true, pace:3, power:3, handling:3, kicking:3, stamina:3 });",
+    'T.awards.read({ [T.awards.all[0].key]:5 });',
+    "const L = T.locker.state(); L.drills = ['egg']; L.ball = T.locker.BALLS[1] ? T.locker.BALLS[1].id : L.ball;",
+    "T.store.setBought(['tryline.full']); const s = T.debug.settings(); s.sound = false; s.cam = 3; s.camPick = true; s.tut = ['pass', 'tackle']; s.tips = ['step']; s.drillSeen = ['egg']; s.played = 9;",
+    'T.teams.save();']);
+  A.mem = page(A.mem, ['T.teams.save();']).mem;               // read back once, as a phone's save has been
+  const sA = page(A.mem, []).state;                          // Ann's game as a launch reads it back
+  ok(sA.champ && sA.career && sA.coach && sA.cup && sA.form.length && sA.custom.length && Object.keys(sA.records).length && sA.locker.drills.length && sA.bought.length, 'Ann has a championship, a career, Head Coach, a cup, form, a team made, a record, a Locker and the Full Game');
+  const { add, page:B } = addPlayer(A.mem, 'Ben');
+  ok(add.ok === true && add.reloads === 1 && add.session['tryline.quiet'] === '1', 'Add Player: made, and the page loads again (Who\'s Playing? not asked after it)');
+  ok(add.mem[BAK] === A.mem[V1] && parse(add.mem[V1]).who === 'p2' && parse(add.mem[K('p1')]).who === 'p1' && minusWho(add.mem[K('p1')]) && same(minusWho(add.mem[K('p1')]), minusWho(A.mem[V1])), 'Ann\'s save parked as it was, the backup her exact text, Ben\'s in tryline.v1');
+  ok(B.first === true, 'the new player is a first launch: the setup runs in their own game');
+  const sB = B.state, mine = ['champ', 'career', 'coach', 'cup', 'form', 'custom', 'records', 'locker'];
+  ok(mine.every(k => same(sB[k], fresh[k])), 'nothing of Ann\'s is in Ben\'s game: ' + mine.filter(k => !same(sB[k], fresh[k])).join(', '));
+  ok(sB.settings.played === 0 && sB.settings.tut.length === 0 && sB.settings.tips.length === 0 && sB.settings.drillSeen.length === 0 && sB.settings.myClubLegacy === false && sB.settings.myClub === null && sB.settings.diff === fresh.settings.diff && !sB.settings.kids, 'Ben starts as a new phone does: the gentler start, every tutorial, no club, no Farnham');
+  ok(sB.settings.union === 'FRA' && sB.union === 'FRA', 'Ann\'s union seeded for Ben, so a family\'s language carries over (Skip on Your Union keeps it)');
+  ok(sB.settings.sound === false && sB.settings.cam === 3 && sB.settings.camPick === true && same(sB.bought, ['tryline.full']), 'the phone\'s Sound, camera and the Full Game carried to Ben');
+  ok(sB.profile.name === 'Ben' && sB.players.list.length === 2 && sB.players.on === 'p2' && !sB.players.list[1].fresh, 'Ben is player 2, his setup ended');
+  // Ben plays, then a refund comes, then back to Ann
+  const B2 = page(B.mem, ["const s = T.debug.settings(); s.diff = 0; s.commentary = true; s.sound = true; T.store.setBought([]); T.teams.newChamp(T.teams.CLUBS[2], T.teams.CLUBS.slice(3, 8)); T.teams.save(); out.ok = T.players.switch('p1');"]);
+  ok(B2.ok === true && B2.reloads === 1 && parse(B2.mem[V1]).who === 'p1' && parse(B2.mem[K('p2')]).who === 'p2' && !(K('p1') in B2.mem), 'Switch Player to Ann: hers in tryline.v1, Ben\'s parked, her parked copy gone');
+  const A2 = page(B2.mem, []).state;
+  ok(['champ', 'career', 'coach', 'cup', 'form', 'custom', 'records', 'locker', 'profile'].every(k => same(A2[k], sA[k])), 'back on Ann: every field of hers as she left it');
+  const own = s => { const o = { ...s }; for (const k of ['sound', 'commentary', 'cam', 'camPick', 'twoHints', 'twoDiff', 'sduel']) delete o[k]; return o; };
+  ok(same(own(A2.settings), own(sA.settings)), 'her settings as she left them, but the phone\'s');
+  ok(A2.settings.sound === true && A2.settings.commentary === true && A2.settings.cam === 3, 'the phone\'s Sound and Commentary, set while Ben played, carried back');
+  ok(same(A2.bought, []), 'a refund while Ben played is not brought back by Ann\'s save');
+  const B3 = page(page(page(B2.mem, ["out.ok = T.players.switch('p2');"]).mem, []).mem, []).state;
+  ok(B3.champ && B3.champ.teams[B3.champ.user].id === page({}, ['out.id = T.teams.CLUBS[2].id;']).id && B3.settings.diff === 0 && B3.profile.name === 'Ben' && B3.career === null, 'and Ben again: his championship and Difficulty, and no career of Ann\'s');
+}
+
+// ---------- 5. a crash after every write, and a full phone at every write ----------
+/* In this process: the game's storage frozen after N writes (the phone switched off: nothing after it is kept), or refusing only write N
+   (full), then two launches. Each player is known by a mark in their save (their name), wherever their save is. */
+{
+  const { T } = await import('./harness.mjs');
+  const P = T.players, X = T.teams;
+  let mem = new Map(), n = 0, freeze = Infinity, full = -1;
+  const w = () => { n++; if (n === full) throw new Error('QuotaExceededError'); if (n > freeze) throw new Error('off'); };
+  globalThis.localStorage = { getItem:k => (mem.has(k) ? mem.get(k) : null), setItem:(k, v) => { w(); mem.set(k, String(v)); }, removeItem:k => { w(); mem.delete(k); }, key:i => [...mem.keys()][i] ?? null, get length() { return mem.size; } };
+  P.setReload(() => {}); P.setSay(() => {});
+  const save = (name, who) => json({ settings:{ myClubLegacy:false, played:3 }, champ:null, custom:[], champHistory:[], seasonSerial:0, career:null, importLeague:null, profile:{ age:'adult', gender:null, look:null, name }, ...(who ? { who } : {}) });
+  const three = () => new Map([[V1, save('Ann', 'p1')], [K('p2'), save('Ben', 'p2')], [K('p3'), save('Cat', 'p3')], [IDX, json({ v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }], gone:[] })]]);
+  const BASES = {
+    'the first Add Player':{ mem:() => new Map([[V1, save('Ann')]]), act:() => P.add(), keep:['Ann'] },
+    'the first player made alone':{ mem:() => new Map([[V1, save('Ann')]]), act:() => P.ensure(), keep:['Ann'] },
+    'a change':{ mem:three, act:() => P.switch('p2'), keep:['Ann', 'Ben', 'Cat'] },
+    'Add Player':{ mem:three, act:() => P.add(), keep:['Ann', 'Ben', 'Cat'] },
+    'Cancel':{ mem:() => { const m = three(); m.set(K('p1'), save('Ann', 'p1')); m.set(V1, json({ settings:{ myClubLegacy:false }, profile:{ age:null, gender:null, look:null }, who:'p4' })); m.set(IDX, json({ v:1, on:'p4', n:4, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }, { id:'p4', c:3, fresh:1, prev:'p1' }], gone:[] })); return m; }, act:() => P.cancel(), keep:['Ann', 'Ben', 'Cat'] },
+    'Remove':{ mem:three, act:() => P.remove('p3'), keep:['Ann', 'Ben'] },
+  };
+  const nameIn = t => { const s = parse(t); return s && s.profile && s.profile.name; };
+  const where = name => [...mem.keys()].filter(k => (k === V1 || /^tryline\.p\./.test(k)) && nameIn(mem.get(k)) === name);
+  const run = async (b, f, q) => { mem = b.mem(); P.reset(); n = 0; freeze = Infinity; full = -1; X.load(); n = 0; freeze = f; full = q; try { b.act(); } catch (e) { /* the phone went off */ } for (let i = 0; i < 4; i++) await new Promise(r => setImmediate(r)); freeze = Infinity; full = -1; };
+  const settle = () => { P.reset(); X.load(); const once = json([...mem]); P.reset(); X.load(); return once === json([...mem]); };
+  let cases = 0;
+  for (const [what, b] of Object.entries(BASES)) {
+    await run(b, Infinity, -1);
+    const total = n, bad = [];
+    for (let f = 0; f <= total; f++) for (const q of [-1, f + 1]) {
+      if (q > total) continue;
+      await run(b, q > 0 ? Infinity : f, q);
+      const twice = settle(), list = P.list(), who = parse(mem.get(V1)) && parse(mem.get(V1)).who;
+      const lost = b.keep.filter(nm => !where(nm).length), listed = !list || list.list.every(e => e.id === list.on || mem.has(K(e.id)));
+      const onOk = !list || !who || who === list.on, parkedNames = list ? list.list.filter(e => e.id !== list.on).map(e => nameIn(mem.get(K(e.id)))) : [];
+      const everyone = !list || b.keep.every(nm => (nameIn(mem.get(V1)) === nm) || parkedNames.includes(nm));
+      cases++;
+      if (!(twice && !lost.length && listed && onOk && everyone)) bad.push(`${q > 0 ? 'full at' : 'off after'} write ${q > 0 ? q : f}: ${!twice ? 'a second launch changed storage; ' : ''}${lost.length ? 'lost ' + lost.join() + '; ' : ''}${!listed ? 'a listed player with no save; ' : ''}${!onOk ? 'the active player not tryline.v1\'s; ' : ''}${!everyone ? 'a player not in the index; ' : ''}`);
+    }
+    ok(!bad.length, `${what}: ${total} writes; the phone off after each, and full at each: no player lost, each listed, the active one tryline.v1's, a second launch changing nothing${bad.length ? ' (' + bad.join(' | ') + ')' : ''}`);
+  }
+  ok(cases > 60, `${cases} cases`);
+
+  // 6. the leaving guard: once tryline.v1 is the next player's, nothing is saved before the reload
+  {
+    mem = three(); P.reset(); X.load(); n = 0;
+    let reloaded = 0; P.setReload(() => { reloaded++; });
+    ok(P.switch('p2') === true && P.leaving() === true, 'a change committed');
+    const text = mem.get(V1); X.save(); T.debug.settings().diff = 2; X.save();
+    ok(mem.get(V1) === text && nameIn(text) === 'Ben', 'save() after it writes nothing: Ben\'s save is not overwritten with Ann\'s game');
+    await new Promise(r => setImmediate(r));
+    ok(reloaded === 1, 'and the page loads again');
+    P.reset(); P.setReload(() => {});
+  }
+  // 7. refused mid-match, mid-drill, and before the app's copy has settled
+  {
+    mem = three(); P.reset(); X.load();
+    T.debug.startMatch(X.CLUBS[0], X.CLUBS[1], false);
+    ok(P.switch('p2') === false && P.add() === false && nameIn(mem.get(V1)) === 'Ann', 'no change and no Add Player in a match');
+    T.debug.exitMatch(); T.debug.goHome();
+    T.practice.start('defend');
+    ok(P.switch('p2') === false && P.add() === false && nameIn(mem.get(V1)) === 'Ann', 'nor in a drill');
+    T.practice.leave(); T.debug.goHome();
+    const N = T.native.state(), was = { ...N };
+    globalThis.Capacitor = { isNativePlatform:() => true, Plugins:{} };
+    N.ready = true; N.hold = true;
+    ok(P.ready() === false && P.switch('p2') === false && P.add() === false, 'nor in the app before Preferences has answered');
+    N.hold = false; N.late = '{}';
+    ok(P.ready() === false && P.switch('p2') === false, 'nor while a copy that came late waits to go back');
+    N.late = null;
+    ok(P.ready() === true, 'and once it has settled, a change may go ahead');
+    delete globalThis.Capacitor; Object.assign(N, was);
+    ok(P.ready() === true && P.switch('p2') === true, 'in a browser, ready at once');
+    P.reset();
+  }
+
+  // 10. Remove: never the active player nor the last; gone finished at the next launch; an unlisted key never deleted
+  {
+    mem = three(); mem.set('tryline.p.p9', save('Zed', 'p9')); P.reset(); X.load();
+    ok(P.remove('p1') === null && mem.has(V1) && P.list().list.length === 3, 'the active player cannot be removed');
+    const done = P.remove('p3');
+    ok(done && typeof done.then === 'function' && !mem.has(K('p3')) && !P.list().list.some(e => e.id === 'p3'), 'another player removed: their save gone, and out of the index');
+    await done;
+    ok(P.list().gone.length === 0 && parse(mem.get(IDX)).gone.length === 0, 'and the index, once the copy has let go, with no gone');
+    P.remove('p2'); await new Promise(r => setImmediate(r));
+    ok(P.list().list.length === 1 && P.remove('p1') === null, 'never the last');
+    ok(mem.has('tryline.p.p9'), 'a parked save the index does not list is never deleted');
+    mem = three(); mem.set(IDX, json({ v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }], gone:['p3'] })); P.reset(); X.load();
+    ok(!mem.has(K('p3')) && same(P.list().gone, []) && P.list().list.length === 2, 'a removal cut short is finished at the launch');
+    mem = three(); mem.set(IDX, json({ v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }], gone:['p1'] })); P.reset(); X.load();
+    ok(mem.has(V1) && nameIn(mem.get(V1)) === 'Ann' && P.list().gone.length === 0, 'and never for the active player: that removal is cancelled');
+  }
+
+  // 11. the index's guard
+  {
+    const C = P.clean;
+    ok(C(parse(save('Ann'))) === null && C(null) === null && C([]) === null && C({ v:1, on:'p1', n:1, list:[] }) === null && C({ v:2, on:'p1', n:1, list:[{ id:'p1', c:0 }] }) === null, 'a save\'s JSON, nothing, a list and an empty or unknown index are refused');
+    ok(C({ v:1, on:'p2', n:1, list:[{ id:'p1', c:0 }] }) === null && C({ v:1, on:'p1', n:1, list:[{ id:'p1', c:0 }, { id:'p1', c:1 }] }) === null && C({ v:1, on:'p1', n:2, list:[{ id:'p1', c:0 }, { id:'p2', c:0 }] }) === null && C({ v:1, on:'p1', n:1, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }] }) === null && C({ v:1, on:'x', n:1, list:[{ id:'x', c:0 }] }) === null, 'an active player not listed, an id twice, a colour twice, an id past n, a bad id: refused');
+    ok(C({ v:1, on:'p1', n:7, list:Array.from({ length:7 }, (_, i) => ({ id:'p' + (i + 1), c:i % 6 })) }) === null, 'more than six: refused');
+    ok(same(C({ v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p3', c:5, fresh:1, prev:'p1', junk:1 }], gone:['p2', 'bad'] }), { v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p3', c:5, fresh:1, prev:'p1' }], gone:['p2'] }), 'a good one read back, anything else dropped');
+    mem = three(); mem.set(IDX, '{broken'); P.reset(); X.load();
+    ok(mem.get('tryline.players.bad') === '{broken' && P.list() && P.list().on === 'p1' && same(P.list().list.map(e => e.id), ['p1', 'p2', 'p3']), 'an index that cannot be read: set aside, and made again from the saves, the active one tryline.v1\'s');
+    mem.set(IDX, 'junk again'); P.reset(); X.load();
+    ok(mem.get('tryline.players.bad') === '{broken', 'set aside once, never overwritten');
+    mem = new Map([[V1, save('Ann')], [IDX, save('Ann')]]); P.reset(); X.load();
+    ok(P.list() === null && mem.get(V1) === save('Ann'), 'a save\'s JSON where the index should be (a stand-in that answers every key with one): no players made, the save untouched');
+    mem = three(); mem.set(V1, '{cut sho'); P.reset(); X.load();
+    ok(mem.get('tryline.v1.broken') === '{cut sho' && P.list().on === 'p2' && nameIn(mem.get(V1)) === 'Ben' && !mem.has(K('p2')), 'tryline.v1 that cannot be read: set aside, and the first readable parked save put in its place');
+  }
+
+  // 12. names, 13. badges
+  {
+    const nm = v => T.profile.clean({ name:v }).name || null;
+    ok(nm('Alexandra-Louise Smith') === 'Alexandra-Lo' && nm('  Sam  ') === 'Sam' && nm('Zoë') === 'Zoë' && nm('さくら') === 'さくら' && nm('R2-D2 \u{1F3C9}') === 'R-D' && nm('12345') === null && nm('') === null && nm(42) === null, 'names: twelve letters at most, spaces tidied, accents and Japanese kept, digits and emoji dropped, nothing left is no name');
+    ok(T.profile.clean({ age:'adult', name:'<b>Sam</b>' }).name === 'bSamb', 'markup is never kept (no < or >)');
+    ok(P.initial('', 3) === '3' && P.initial('sam', 1) === 'S' && P.initial('élodie', 1) === 'É' && P.initial('さくら', 2) === 'さ', 'the badge: a blank name shows the player\'s place, else the first letter in capitals, whole');
+    ok(/style="--pc:#5fd38a">S<\/span>/.test(P.badge(0, 'sam', 1)) && /aria-hidden="true"/.test(P.badge(0, 'sam', 1)) && /&amp;/.test(P.badge(1, '&', 1)), 'the badge\'s markup: hidden from a screen reader, escaped');
+    const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2]; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    const worst = Math.min(...P.COLOURS.map(c => ratio(c, P.INK)));
+    ok(new Set(P.COLOURS).size === 6 && P.COLOURS.length === P.MAX && worst >= 4.5, `six badge colours, each different, the ink on each at least 4.5:1 (the lowest ${worst.toFixed(2)})`);
+  }
+}
+
+// ---------- 15. the size budget ----------
+{
+  const big = page({}, [
+    "const C = T.career, X = T.teams; const cr = C.create({ name:'Alfie', pos:'B', num:7, club:X.CLUBS[0] }); C.set(cr);" +
+    // ten years of a career, each season's league, county cup and transfer window played through as career-season.mjs scripts them
+    'for (let i = 0; i < 30; i++) { const c = cr.season; if (c && c.fixtures && c.round < 5) { c.results = c.fixtures.map(rd => rd.map(([h, a]) => ({ h, a, hs:20, as:7, ht:3, at:1 }))); c.round = 5; }' +
+    ' if (cr.cup && cr.phase !== "league") { let k = 0; while (C.ahead(cr) && k++ < 20) { const f = C.ahead(cr), home = f.home === f.user; T.cups.cupRecord(cr.cup, home ? { score:[20, 3], tries:[3, 0] } : { score:[3, 20], tries:[0, 3] }); } }' +
+    ' if (cr.phase === "transfer") { C.sign(null); continue; } try { C.advance(); } catch (e) { out.err = String(e); } }' +
+    "T.coach.start({ nat:'ENG', cat:'men', seed:5 });" +
+    'const hist = []; for (let i = 0; i < 10; i++) { X.newChamp(X.CLUBS[0], X.CLUBS.slice(1, 6)); const c = X.champ(); c.results = c.fixtures.map(rd => rd.map(([h, a]) => ({ h, a, hs:21, as:14, ht:3, at:2 }))); c.round = 5; c.id = "s" + i; hist.push(JSON.parse(JSON.stringify(c))); }' +
+    'T.cups.setHistory(hist); X.setChamp(null); X.save(); out.years = cr.year;']);
+  const text = big.mem[V1] || '', s = parse(text) || {};
+  const P = { BUDGET:page({}, ['out.b = T.players.BUDGET;']).b };
+  ok(s.champHistory && s.champHistory.length === 10 && s.career && s.career.year >= 10 && s.coach, `a large save: ten seasons in the cabinet, a career (year ${big.years}), Head Coach (${text.length} characters)`);
+  ok(text.length*7 + 7*30 + 400 <= P.BUDGET, `seven of it fit the budget (${text.length*7} of ${P.BUDGET} characters; the budget is an assumption, WebKit's quota is not measured here)`);
+}
+
+// ---------- 8. the app's copy ----------
+{
+  const { T } = await import('./harness.mjs');
+  const P = T.players, X = T.teams, N = T.native, A = N.state();
+  let mem = new Map(); const sets = [];
+  globalThis.localStorage = { getItem:k => (mem.has(k) ? mem.get(k) : null), setItem:(k, v) => { sets.push(k); mem.set(k, String(v)); }, removeItem:k => { mem.delete(k); }, key:i => [...mem.keys()][i] ?? null, get length() { return mem.size; } };
+  const prefs = new Map(), log = [];
+  let getGate = null;
+  const Preferences = {
+    get:({ key }) => { log.push(['get', key]); const v = prefs.has(key) ? prefs.get(key) : null; return getGate ? getGate.then(() => ({ value:v })) : Promise.resolve({ value:v }); },
+    set:({ key, value }) => { log.push(['set', key]); prefs.set(key, value); return Promise.resolve(); },
+    remove:({ key }) => { log.push(['remove', key]); prefs.delete(key); return Promise.resolve(); },
+  };
+  globalThis.Capacitor = { isNativePlatform:() => true, Plugins:{ Preferences } };
+  const flush = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
+  const fresh = () => Object.assign(A, { started:true, ready:false, restored:false, queued:false, mirrored:null, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null });
+  const save = (name, who) => json({ settings:{ myClubLegacy:false }, champ:null, custom:[], profile:{ age:'adult', gender:null, look:null, name }, ...(who ? { who } : {}) });
+  const nameIn = t => { const s = parse(t); return s && s.profile && s.profile.name; };
+  const launch = async () => { fresh(); P.reset(); let went = 0; N.boot(() => { went++; X.load(); }); await flush(); return went; };
+  let reloads = 0; P.setReload(() => { reloads++; }); P.setSay(() => {});
+
+  // one player: exactly the calls it made before
+  mem = new Map([[V1, save('Ann')]]); await launch(); X.save(); await flush();   // the save as the game writes it back
+  prefs.clear(); log.length = 0;
+  await launch();
+  X.save(); await flush();
+  ok(json(log) === json([['set', V1]]) && prefs.get(V1) === mem.get(V1), 'a phone with one player: no get with its save in the web view, and one copy, of tryline.v1 alone, as before (' + json(log) + ')');
+  mem.clear(); log.length = 0; await launch();
+  ok(log.filter(([m]) => m === 'get').map(([, k]) => k).sort().join() === [IDX, V1].sort().join() && nameIn(mem.get(V1)) === 'Ann' && !mem.has(IDX), 'its web view emptied: tryline.v1 and the index asked for, the save put back, nothing else written');
+
+  // several players: the order of one change
+  mem = new Map([[V1, save('Ann', 'p1')], [K('p2'), save('Ben', 'p2')], [K('p3'), save('Cat', 'p3')], [BAK, save('Ann')], [IDX, json({ v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }], gone:[] })]]);
+  prefs.clear(); log.length = 0;
+  await launch(); X.save(); await flush();
+  ok([V1, IDX, BAK, K('p2'), K('p3')].every(k => prefs.get(k) === mem.get(k)), 'the first copy after a launch heals every key: each parked save, the backup, tryline.v1 and the index');
+  const start = new Map(prefs); log.length = 0;
+  ok(P.switch('p2') === true, 'a change in the app');
+  await flush();
+  const ops = log.filter(([m]) => m !== 'get');
+  const at = k => ops.findIndex(([, x]) => x === k);
+  ok(ops.length >= 4 && at(K('p1')) < at(V1) && at(V1) < at(IDX) && at(IDX) < ops.findIndex(([m]) => m === 'remove') && ops.filter(([m]) => m === 'remove').every(([, k]) => k === K('p2')), 'the copy\'s order: the parked save, tryline.v1, the index, then the removal (' + ops.map(o => o.join(' ')).join(', ') + ')');
+  ok(reloads === 1, 'the page loads again once the copy has gone');
+  // every point of that order, put back into an empty web view
+  const bad = [], end = new Map(prefs);                      // each key was copied once in the change, so its value then is its value now
+  ok(new Set(ops.map(([, k]) => k)).size === ops.length, 'each key copied once in the change');
+  for (let i = 0; i <= ops.length; i++) {
+    const state = new Map(start);
+    for (const [m, k] of ops.slice(0, i)) { if (m === 'set') state.set(k, end.get(k)); else state.delete(k); }
+    prefs.clear(); for (const [k, v] of state) prefs.set(k, v);
+    mem = new Map(); P.reset(); log.length = 0;
+    await launch();
+    const list = P.list(), who = parse(mem.get(V1)) && parse(mem.get(V1)).who;
+    const names = new Set([nameIn(mem.get(V1)), ...(list ? list.list.filter(e => e.id !== list.on).map(e => nameIn(mem.get(K(e.id)))) : [])]);
+    if (!['Ann', 'Ben', 'Cat'].every(x => names.has(x)) || !list || who !== list.on) bad.push(`after ${i}: ${[...names].join()} on ${list && list.on} who ${who}`);
+  }
+  ok(!bad.length, `every point of the copy's order put back into an empty web view: everyone there, the active one tryline.v1's (${ops.length + 1} points${bad.length ? '; ' + bad.join(' | ') : ''})`);
+  // a key put back only where the web view lacks it, tryline.v1 last
+  {
+    prefs.clear(); for (const [k, v] of start) prefs.set(k, v);
+    const ownV1 = save('Ann', 'p1').replace('"adult"', '"junior"');
+    mem = new Map([[V1, ownV1], [IDX, start.get(IDX)], [K('p3'), start.get(K('p3'))]]); sets.length = 0;
+    await launch();
+    ok(mem.get(V1) === ownV1 && mem.get(K('p2')) === start.get(K('p2')) && !sets.includes(V1), 'a parked save the web view lacks is put back; its own readable tryline.v1 never replaced');
+    mem = new Map(); sets.length = 0;
+    await launch();
+    const iv = sets.indexOf(V1);
+    ok(iv > 0 && [K('p2'), K('p3'), BAK, IDX].every(k => sets.indexOf(k) >= 0 && sets.indexOf(k) < iv) && !sets.slice(iv + 1).some(k => k !== IDX), 'put back into an empty web view: the parked saves, the backup and the index first, tryline.v1 last (' + sets.join(', ') + ')');
+    ok(nameIn(mem.get(V1)) === 'Ann' && nameIn(mem.get(K('p2'))) === 'Ben' && nameIn(mem.get(K('p3'))) === 'Cat' && mem.get(BAK) === start.get(BAK), 'and everyone is back');
+  }
+  // nothing copied before Preferences answers; the copy that comes late
+  {
+    prefs.clear(); for (const [k, v] of start) prefs.set(k, v);
+    mem = new Map(); log.length = 0; A.wait = 5;
+    let open; getGate = new Promise(r => { open = r; });
+    fresh(); P.reset(); let went = 0; N.boot(() => { went++; X.load(); });
+    await new Promise(r => setTimeout(r, 20)); await flush();
+    ok(went === 1 && A.ready && A.hold, 'Preferences slow: the game starts without it');
+    X.save(); await flush();
+    ok(!log.some(([m]) => m === 'set'), 'and nothing is copied over Preferences before it answers');
+    ok(P.ready() === false, 'no player action until it has');
+    getGate = null; open(); await flush(); await new Promise(r => setTimeout(r, 5)); await flush();
+    ok(nameIn(mem.get(V1)) === 'Ann' && nameIn(mem.get(K('p2'))) === 'Ben' && nameIn(mem.get(K('p3'))) === 'Cat' && P.list() && P.list().list.length === 3 && !A.late, 'the copy that came late goes back at the home: tryline.v1, both parked saves and the index');
+    A.wait = 2000;
+  }
+  delete globalThis.Capacitor; P.reset();
+}
+
+fs.rmSync(tmp, { recursive:true, force:true });
+console.log(`Players: ${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

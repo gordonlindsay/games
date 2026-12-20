@@ -141,7 +141,11 @@ export const fire = (type, ev) => { for (const fn of listeners[type] || []) fn(e
 // padStub([gp, ...]) is what navigator.getGamepads() returns from then on: plain objects shaped like a Gamepad ({ index, mapping, buttons:[{ pressed, value }], axes, connected })
 export function padStub(pads) { navigator.getGamepads = () => pads; }
 globalThis.requestAnimationFrame = noop;
-globalThis.localStorage = { getItem: () => process.env.SAVE || null, setItem: noop };   // SAVE='{"settings":{"cam":0}}' boots the game on that save
+// SAVE='{"settings":{"cam":0}}' boots the game on that save. Only tryline.v1 answers (20 Dec 2026, several players: src/players.js reads its index
+// and parked saves under other keys, and a save's JSON for every key would be taken for them); removeItem, key and length as a browser's
+globalThis.localStorage = { getItem: k => (k === 'tryline.v1' ? process.env.SAVE || null : null), setItem: noop, removeItem: noop, key: () => null, length: 0 };
+// sessionStorage (Who's Playing?'s quiet flag and the setup's draft across a language's reload): an empty one of the tools' own, whatever Node has
+{ const mem = new Map(); Object.defineProperty(globalThis, 'sessionStorage', { configurable:true, writable:true, value:{ getItem:k => (mem.has(k) ? mem.get(k) : null), setItem:(k, v) => { mem.set(k, String(v)); }, removeItem:k => { mem.delete(k); }, clear:() => mem.clear() } }); }
 globalThis.getComputedStyle = () => ({ fontSize: "24px" });
 globalThis.matchMedia = () => ({ matches: false, addEventListener: noop, addListener: noop });
 // The tools read the English game whatever this computer speaks. GAME_LANG=fr runs one in another language, GAME_LANG=xx in brackets: ⟦every phrase that went through T_⟧ (src/lang.js)
