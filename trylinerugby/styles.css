@@ -2622,7 +2622,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .pl-name{max-width:100%;font:900 22px/1 var(--display);letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-age{max-width:100%;font:700 13px/1.2 var(--body);color:var(--chalk-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-age:empty{display:none}
-.pl-now{position:absolute;top:10px;right:8px;max-width:calc(100% - 52px);padding:2px 6px;border-radius:6px;background:var(--pc);color:#0b1a12;font:800 11px/1.2 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-now{position:absolute;top:-7px;right:10px;max-width:calc(100% - 60px);padding:1px 6px;border-radius:6px;background:var(--pc);color:#0b1a12;font:800 11px/13px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 0 2px var(--night)}   /* a tab on the card's top edge, over the border, never over the player's head (20 Dec 2026, the review: at 10px down it covered the hair at 667x375); 7px out, inside the 8px between cards */
 .btn.pl-card.pl-add{border-style:dashed;justify-content:center}
 .pl-plus{font:900 44px/1 var(--display);color:var(--chalk-dim)}
 .btn.pl-rm{flex:none;min-height:44px;width:100%;padding:4px 8px;border-color:var(--alert);color:var(--alert)}
