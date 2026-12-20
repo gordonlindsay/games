@@ -11,6 +11,8 @@
 // PROFILE=bot plays the scripted bot the same way, for a like-for-like line. Each reports wins, the scoreline, tries, Line Breaks a
 // match (counted by the rule in src/edge.js, watched from outside, so a build before the edge counts them too; and the game's own
 // count where it has one), broken tackles, Fends, On Fire, Side Steps and Dummies.
+// Tackles your carrier breaks at a sprint are watched too (sprWatch): how many a match, how many were Fends, how far he carried on and
+// how often it was a try. SEEDS=7,11 plays n at each seed as one row; HOLDSPRINT=1 has the casual adult keep Sprint held into contact.
 process.env.PROFILE && (process.env.SEED ??= '7');
 const { T, bot, reseed, kickBot, dropBot, scrumBot, lineBot, maulBot } = await import('./harness.mjs');
 import { spawn } from 'node:child_process';
@@ -42,6 +44,9 @@ const R = () => Math.random();
 // NOSPRINT=1 and NOSPRINTBALL=1 reach the casual adult too (20 Dec 2026: the sprint review found NOSPRINTBALL changed nothing for PROFILE=casual,
 // so the README's never-sprinting-with-the-ball row could not be re-run). They change no draw: with neither set he plays as he did
 const NOSPRINT = !!process.env.NOSPRINT, NOSPRINTBALL = !!process.env.NOSPRINTBALL;
+// HOLDSPRINT=1: the casual adult keeps Sprint held into contact, as a 9 year old tester did (20 Dec 2026, the owner's "Also weaken sprint
+// fends"); without it he lets go once a defender ahead is within 6m. It changes no draw: unset he plays as he did
+const HOLDSPRINT = !!process.env.HOLDSPRINT;
 const gauss = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
 function adultDuel(c, P) {
   const inp = T.input, D = P.duel;
@@ -84,7 +89,7 @@ export function casualStep(P, S) {
       if (S.g) { const g = S.g, n = g.k++; if (n >= 9) S.g = null; else { jx = n < 3 ? 1 - 1.3*(n + 1)/3 : n < 5 ? -0.3 : -0.3 + 1.3*(n - 4)/4; jy = g.L*0.5; } }
       else if (R() < P.pass || (near < 2.6 && c.hold > 0.4 && R() < P.under)) inp.aPressed = true;
       if (!S.g && R() < P.chip) { inp.bPressed = true; inp.bDown = false; }
-      sprint = S.sprint && near > 6 && !S.g && !NOSPRINT && !NOSPRINTBALL;
+      sprint = S.sprint && (HOLDSPRINT || near > 6) && !S.g && !NOSPRINT && !NOSPRINTBALL;
     }
   } else if (S.def) {
     const t = b.state === 'held' ? b.carrier : null, tx = t ? t.x : b.state === 'air' ? b.f.x1 : b.x, ty = t ? t.y : b.state === 'air' ? b.f.y1 : b.y;
@@ -106,6 +111,21 @@ export function casualStep(P, S) {
    15m across beside him that widens a metre for every metre ahead (so the deep cover man counts while he is placed to come across),
    having had one there earlier in the same carry, and none within 3m of him at all; or a Get Past close-up won the right way, whose
    verdict is Line Break in every build. Once a carry. LB is EDGE.brk's rule, and tools/edge.mjs holds the two together. */
+/* A tackle side 0's carrier breaks at a sprint (20 Dec 2026, the owner's "Also weaken sprint fends"), watched from outside the game like
+   the Line Break: broken0 counting up in a step with your carrier sprinting, a Fend if fend0 counts up with it. Carry on is how far he
+   runs from there until that carry ends (a tackle, a pass, a kick, a stoppage or a try); a try in it counts. pre is the step's start
+   (pre.end: the match is over). It changes no draw */
+export function sprWatch(X, pre) {
+  const M = T.M, b = M.ball, s = M.stats;
+  const close = () => { const o = X.open; X.open = null; const d = o.c.x - o.x0; if (o.spr) { X.sprDist += d; X.sprN++; if (M.tries[0] > o.tr) X.sprTry++; } else { X.oDist += d; X.oN++; } };
+  if (pre.c && (s.broken0 || 0) > pre.br) {
+    const c = pre.c, spr = !!c.sprinting;
+    if (X.open) close();
+    X.brk++; if (spr) { X.spr++; if ((s.fend0 || 0) > pre.f) X.sprFend++; }
+    X.open = { c, x0:c.x, spr, tr:M.tries[0] };
+  }
+  if (X.open && (pre.end || M.phase !== 'play' || b.state !== 'held' || b.carrier !== X.open.c || X.open.c.bind)) close();
+}
 export const LB = { lane:15, cone:1, clear:3, fwd:2.5, line:5 };
 export function lbWatch(W) {
   const M = T.M, b = M.ball, k = M.cut;
@@ -137,11 +157,17 @@ export function profileMatch(who, diff, half, seed, arc) {
   T.newMatch(a, b, { halfLen:half, diff, headless:true, duels:'live', arcade:arc });
   const S = { wobT:0, defT:0, lag:0 }, W = { c:null, n:0, hold:0 };
   let n = 0;
-  while (!T.M.over && n < 400000) { if (P) casualStep(P, S); else bot(0); T.update(T.STEP); lbWatch(W); n++; }
+  const X = { brk:0, spr:0, sprFend:0, sprDist:0, sprTry:0, sprN:0, oDist:0, oN:0, open:null }, pre = {};
+  while (!T.M.over && n < 400000) {
+    if (P) casualStep(P, S); else bot(0);
+    { const b = T.M.ball, st = T.M.stats; pre.c = b.state === 'held' && b.carrier && b.carrier.team === 0 ? b.carrier : null; pre.br = st.broken0 || 0; pre.f = st.fend0 || 0; }
+    T.update(T.STEP); lbWatch(W); sprWatch(X, pre); n++;
+  }
+  sprWatch(X, { end:true });                                // a carry still open at the end
   for (const inp of T.inputs) { inp.jx = inp.jy = 0; inp.aPressed = inp.bPressed = inp.cPressed = false; inp.aDown = inp.bDown = inp.cDown = false; inp.flick = 0; }
   const M = T.M, s = M.stats;
   return { score:M.score.slice(), tries:M.tries.slice(), lb:W.n, lbGame:s.lineBreak0 == null ? null : s.lineBreak0, broken:s.broken0 || 0, brokenThem:s.broken1 || 0, fend:s.fend0 || 0, fire:s.fire0 || 0, fireThem:s.fire1 || 0,
-    steps:s.steps0 || 0, dum:s.dummies0 || 0, sold:s.sold0 || 0, gain:s.gain[0], done:M.over };
+    steps:s.steps0 || 0, dum:s.dummies0 || 0, sold:s.sold0 || 0, gain:s.gain[0], done:M.over, X:{ ...X, open:null } };
 }
 
 const self = fileURLToPath(import.meta.url), run = !!process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url;   // run, not imported (an analysis can import the casual adult)
@@ -161,6 +187,8 @@ function report(label, res) {
   const seW = Math.sqrt((w/n)*(1 - w/n)/n), game = res[0].lbGame == null ? '' : ` (the game's own ${f(m => m.lbGame).toFixed(2)})`;
   console.log(`${label.padEnd(30)} won ${pc(w/n)} ± ${pc(seW)}% (W${w} D${n - w - l} L${l})  ${f(m => m.score[0]).toFixed(1)}-${f(m => m.score[1]).toFixed(1)}  tries ${f(m => m.tries[0]).toFixed(2)}-${f(m => m.tries[1]).toFixed(2)}  margin ${mm.toFixed(2)} ± ${(sd/Math.sqrt(n)).toFixed(2)}`);
   console.log(`${''.padEnd(30)} Line Breaks ${f(m => m.lb).toFixed(2)}${game}  broken tackles ${f(m => m.broken).toFixed(2)} (theirs ${f(m => m.brokenThem).toFixed(2)})  Fends ${f(m => m.fend).toFixed(2)}  On Fire ${f(m => m.fire).toFixed(2)} (theirs ${f(m => m.fireThem).toFixed(2)})  Side Steps ${f(m => m.steps).toFixed(2)}  Dummies ${f(m => m.dum).toFixed(2)} sold ${f(m => m.sold).toFixed(2)}  metres ${f(m => m.gain).toFixed(0)}  n=${n}`);
+  const g = k => res.reduce((a, m) => a + m.X[k], 0), X1 = k => Math.max(1, g(k));   // tackles broken at a sprint (sprWatch)
+  console.log(`${''.padEnd(30)} at a sprint: broken ${(g('spr')/n).toFixed(2)}, Fends ${(g('sprFend')/n).toFixed(2)}, carry on ${(g('sprDist')/X1('sprN')).toFixed(1)}m, a try from it ${pc(g('sprTry')/X1('sprN'))}%; not sprinting, carry on ${(g('oDist')/X1('oN')).toFixed(1)}m`);
 }
 
 if (!run) { /* imported: the profiles and the watcher only */ }
@@ -169,7 +197,12 @@ else if (process.env.PROFILE) {
   if (who !== 'bot' && !PROFILES[who]) { console.error(`PROFILE is ${Object.keys(PROFILES).join(' or ')}, or bot`); process.exit(2); }
   const n = +pos[0] || 120, half = +pos[1] || 120, diffs = flag('--diff', '0').split(',').map(Number), jobs = +process.env.JOBS || Math.min(8, os.cpus().length);
   for (const diff of diffs) {
-    const res = await fan(jobs, n, (lo, hi) => ({ who, diff, half, arcade:true, lo, hi }));
+    let res = []; const per = [];
+    for (const sd of (process.env.SEEDS || process.env.SEED).split(',')) {   // SEEDS=7,11: n matches at each seed, reported as one row
+      process.env.SEED = sd; const r = await fan(jobs, n, (lo, hi) => ({ who, diff, half, arcade:true, lo, hi }));
+      per.push(`SEED ${sd} won ${(100*r.filter(m => m.score[0] > m.score[1]).length/r.length).toFixed(1)}%`); res = res.concat(r);
+    }
+    if (per.length > 1) console.log(per.join('  '));
     report(`${who === 'bot' ? 'scripted bot' : PROFILES[who].name} on ${['Easy', 'Normal', 'Hard'][diff]}`, res);
   }
 } else {

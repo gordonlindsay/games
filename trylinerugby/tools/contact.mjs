@@ -1230,6 +1230,47 @@ begin('fend');
   ok(edge.fends > 0 && edge.fends < 0.5*edge.n && edge.tags === edge.fends, `with a clear power edge a few broken tackles are fends, and only those are tagged (${edge.fends} of ${edge.n})`);
   ok(spr.fends === spr.n && spr.tags === spr.n, `at a sprint every broken tackle is a fend (${spr.fends} of ${spr.n})`);
   ok(eq.stumbled === 0 && edge.stumbled === 0 && spr.stumbled === 0, 'a fend keeps his speed; any other broken tackle costs a stumble');
+  /* Easy's sprint Fends (20 Dec 2026, the owner, after a 9 year old tester's "It was able to break through", choosing "Also weaken sprint
+     fends"): a tackle your carrier breaks at a sprint on Easy is a Fend only by the power-and-margin rule, otherwise the harder stumble
+     (CONTACT.fend.easy). Kids, Normal, Hard and a CPU side's carrier keep the Fend at a sprint; both seats of Two Player on Easy have the
+     change; how often he breaks the tackle is unchanged, draw for draw. o: newMatch's options; ct: the carrier's side */
+  const tally = (a, b, sprint, o, ct = 0) => {
+    reseed(1811); T.newMatch(a, b, { halfLen:240, headless:true, duels:'off', ...o });
+    const at = ct === 0 ? { ...FRONT, ctrl:'c' } : { cx:60, cy:35, cvx:-8, qx:58.7, qy:35, qvx:4, ct:1, ctrl:'q' };
+    let fends = 0, n = 0, hard = 0, plain = 0, odd = 0, ratio = 0, r0 = rndCalls();
+    for (let i = 0; i < 6000; i++) {
+      const { c, q } = stage(at); if (sprint) { c.sprinting = true; M().spr[ct].p = c; }
+      const f0 = M().stats.fends || 0;
+      const k = C.commitTackle(q, c, 'ai');
+      if (k.tier !== 'broken') { C.releaseBind(k); continue; }
+      n++;
+      if ((M().stats.fends || 0) > f0) { fends++; if (c.stumble > 0) odd++; continue; }
+      if (c.stumble === CONTACT.fend.easy?.[0] && c.stumbleMul === CONTACT.fend.easy?.[1]) hard++;
+      else if (c.stumble === CONTACT.stumble[0] && c.stumbleMul === CONTACT.stumble[1]) plain++; else odd++;
+      if (!ratio) { const s1 = C.maxSpeed(c), st0 = c.stumble; c.stumble = 0; ratio = s1/C.maxSpeed(c); c.stumble = st0; }
+    }
+    return { n, fends, hard, plain, odd, ratio, draws:rndCalls() - r0, kids:!!M().kids };
+  };
+  const E = CONTACT.fend.easy;
+  ok(Array.isArray(E) && E[0] === 0.35 && E[1] === 0.6 && CONTACT.fend.pow === 1 && CONTACT.fend.margin === 0.35 && CONTACT.stumble.join() === '0.15,0.9', `the table: beaten at a sprint on Easy with no Fend, ${E && E[0]}s at x${E && E[1]}; the Fend rule (power ${CONTACT.fend.pow}, margin ${CONTACT.fend.margin}) and the ordinary stumble (${CONTACT.stumble[0]}s at x${CONTACT.stumble[1]}) as they were`);
+  const ezEq = tally(0, 1, true, { diff:0 }), ezEq0 = tally(0, 1, false, { diff:0 }), ezEdge = tally(0, 3, true, { diff:0 }), ezEdge0 = tally(0, 3, false, { diff:0 });
+  ok(ezEq.n > 1000 && ezEq.fends === 0 && ezEq.hard === ezEq.n, `Easy, your carrier at a sprint with no power edge: no Fend, and every broken tackle the harder stumble (${ezEq.fends} Fends, ${ezEq.hard} of ${ezEq.n} at ${E[0]}s)`);
+  ok(near(ezEq.ratio, E[1], 1e-9), `the harder stumble slows him to x${E[1]} (${ezEq.ratio.toFixed(3)}), his sprint still held`);
+  ok(ezEq0.fends === 0 && ezEq0.plain === ezEq0.n && ezEq0.hard === 0, `Easy, not sprinting: the ordinary stumble, as before (${ezEq0.plain} of ${ezEq0.n})`);
+  ok(ezEdge.fends > 0 && ezEdge.fends === ezEdge0.fends && ezEdge.hard === ezEdge.n - ezEdge.fends && ezEdge.odd === 0, `Easy, at a sprint with a power edge: the Fends are the power-and-margin rule's, as many as without the sprint (${ezEdge.fends} and ${ezEdge0.fends} of ${ezEdge.n}), the rest the harder stumble`);
+  ok(ezEq.n === ezEq0.n && ezEdge.n === ezEdge0.n && ezEq.draws === ezEq0.draws && ezEdge.draws === ezEdge0.draws, `the break is as likely as it was: as many broken tackles at a sprint as without, on the same draws (${ezEq.n} and ${ezEq0.n}; ${ezEdge.n} and ${ezEdge0.n})`);
+  const kd = tally(0, 1, true, { diff:0, kids:true, kidsR:1 }), hd = tally(0, 1, true, { diff:2 }), nm = tally(0, 1, true, { diff:1 }), cpu = tally(0, 1, true, { diff:0 }, 1);
+  ok(kd.kids && kd.n > 500 && kd.fends === kd.n && kd.odd === 0, `Kids, which reads level 0: at a sprint every broken tackle is still a Fend (${kd.fends} of ${kd.n})`);
+  ok(nm.n > 1000 && nm.fends === nm.n && hd.n > 1000 && hd.fends === hd.n, `Normal and Hard: at a sprint every broken tackle is still a Fend (${nm.fends} of ${nm.n}, ${hd.fends} of ${hd.n})`);
+  ok(cpu.n > 1000 && cpu.fends === cpu.n && cpu.odd === 0, `Easy, a CPU side's carrier at a sprint: every broken tackle is still a Fend (${cpu.fends} of ${cpu.n})`);
+  const two0 = tally(0, 1, true, { diff:0, humans:[true, true], levels:[0, 0] }), two1 = tally(0, 1, true, { diff:0, humans:[true, true], levels:[0, 0] }, 1);
+  const twoN = tally(0, 1, true, { diff:1, humans:[true, true], levels:[1, 1] }, 1);
+  ok(two0.n > 1000 && two0.fends === 0 && two0.hard === two0.n && two1.n > 1000 && two1.fends === 0 && two1.hard === two1.n, `Two Player on Easy: both seats' carriers at a sprint, no Fend on its own and the harder stumble (${two0.hard} of ${two0.n}, ${two1.hard} of ${two1.n})`);
+  ok(twoN.fends === twoN.n, `Two Player on Normal: at a sprint every broken tackle is still a Fend (${twoN.fends} of ${twoN.n})`);
+  CONTACT.fend.easy = null;
+  const old = tally(0, 1, true, { diff:0 });
+  ok(old.fends === old.n && old.n === ezEq.n, `fend.easy null is the old rule: Easy, your carrier at a sprint, every broken tackle a Fend (${old.fends} of ${old.n})`);
+  reset();
 }
 done('18 fend');
 

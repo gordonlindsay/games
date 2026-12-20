@@ -621,7 +621,17 @@ By margin the ceiling is at least as easy as Easy for every child; for the 6 yea
 | Casual adult, never sprinting with the ball | 90.6% | 18.0-2.6 | 15.5 | 2.57-0.26 | 1.62 | 41.7 | 6.21 |
 | The scripted bot, x1.06 / x1.03 | 99.6% / 99.5% | 39.4-1.3 / 38.1-1.4 | 38.2 / 36.7 | 5.81 / 5.62 | 3.75 / 3.48 | 36.3 / 36.7 | 6.28 / 6.62 |
 
-The trim is about feel more than results: the casual adult wins about 91% at every value (each share ± about 1 point; never sprinting with the ball, the two seeds give 93% and 88%), x1.03 takes off most of what the with-ball sprint was worth to him (0.7 of 0.85 points a match), and the bot's margin drops by 1.5 points. It does not cut tackle breaks: broken tackles stay at about 41 a match and Fends do not fall. What a child sees as breaking through when he keeps Sprint held into a tackle is likely the Fend: a carrier sprinting as the tackle comes in has every broken tackle counted as a Fend, keeping his speed (`src/contact.js`, `k.cSprint`), and that rule is unchanged.
+The trim is about feel more than results: the casual adult wins about 91% at every value (each share ± about 1 point; never sprinting with the ball, the two seeds give 93% and 88%), x1.03 takes off most of what the with-ball sprint was worth to him (0.7 of 0.85 points a match), and the bot's margin drops by 1.5 points. It does not cut tackle breaks: broken tackles stay at about 41 a match and Fends do not fall. What a child sees as breaking through when he keeps Sprint held into a tackle is likely the Fend: a carrier sprinting as the tackle comes in has every broken tackle counted as a Fend, keeping his speed (`src/contact.js`, `k.cSprint`), and the trim left that rule as it was (the next change takes it on).
+
+**Sprint Fends weakened (20 Dec 2026).** The owner's second choice on the same verdict: "Also weaken sprint fends". On Easy a tackle your carrier breaks at a sprint is no longer always a Fend. It is one only by the rule without the sprint (the roll 0.35 over the odds, with a power edge); otherwise he stumbles for 0.35 seconds at x0.6 (`CONTACT.fend.easy`, `src/duels.js`; an ordinary broken tackle's stumble is 0.15 seconds at x0.9), so the cover can get back to him. How often he breaks the tackle is unchanged. Its reach is the with-ball trim's: yours alone, and both seats of Two Player on Easy; Kids, Normal, Hard and the CPU's carriers keep the Fend at a sprint, and `kidbots.mjs` prints the same lines. It draws no random number of its own, but a stumble moves the match after it, so the pinned matches where a person on Easy breaks a tackle at a sprint moved; `CONTACT='{"fend":{"easy":null}}'` gives every earlier pin back. Measured as the table above (`tools/bot.mjs`, `SEEDS=7,11`, 480 at each, so 960 a row; before is `CONTACT='{"fend":{"easy":null}}'`), with a third player: the casual adult holding Sprint into contact, as a child does (`HOLDSPRINT=1`; without it he lets go once a defender ahead is within 6m, so he breaks a tackle at a sprint about once in four matches). Carry on is how far he runs from the broken tackle until the carry ends; not sprinting, it is 3.6m (casual), 3.8m (holding) and 6.6m (the bot), before and after:
+
+| Easy, Quick Match | Won | Score | Tries | Line Breaks | Broken tackles | Fends | At a sprint | Fends at a sprint | Carry on after one | A try from it |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Casual adult, before / after | 91.7% / 91.6% | 18.2-2.6 / 18.0-2.7 | 2.58 / 2.55 | 1.66 / 1.66 | 41.2 / 41.1 | 6.36 / 6.15 | 0.25 / 0.26 | 0.25 / 0.04 | 14.7m / 9.8m | 26% / 17% |
+| Holding Sprint into contact, before / after | 92.6% / 89.2% | 18.7-2.5 / 17.7-2.6 | 2.67 / 2.51 | 1.72 / 1.58 | 41.5 / 40.9 | 17.34 / 5.95 | 13.0 / 13.0 | 13.0 / 1.9 | 3.3m / 2.5m | 2% / 1% |
+| The scripted bot, before / after | 99.5% / 99.6% | 38.1-1.4 / 37.0-1.5 | 5.62 / 5.46 | 3.48 / 3.36 | 36.7 / 37.0 | 6.61 / 5.43 | 1.39 / 1.58 | 1.39 / 0.26 | 18.0m / 12.3m | 32% / 21% |
+
+A tackle broken at a sprint now carries him about a third less far, and a try straight from one falls from about a quarter to a sixth (casual adult) and from a third to a fifth (the bot). The child holding Sprint into contact loses his Fends at a sprint (13.0 a match to 1.9) and wins 89% where he won 93%. Easy's balance hardly moves: broken tackles stay at about 41 a match, and never sprinting with the ball leaves them at 41.7, so they are not the sprint's. What changes is how a sprint into a tackle feels.
 
 ## Adults
 
@@ -1991,7 +2001,8 @@ Arrays are by level (Easy, Normal, Hard). New engine code reads the two-player s
   facing when he is standing still, or the line from the tackler: never on top of him), down 0.5s (0.75s after a
   dive) with a 1.0s cooldown; the carrier stumbles at x0.9 for 0.15s. Every broken tackle shows a 0.2s fend
   (an arm line in the carrier's trim colour). A **Fend** proper, with no stumble and a tag when it is yours, is a tackle
-  beaten by a clear margin (roll 0.35 over the odds) with a power edge, or beaten at a sprint. 40% of missed Ankle
+  beaten by a clear margin (roll 0.35 over the odds) with a power edge, or beaten at a sprint (not your carrier's on Easy:
+  `CONTACT.fend.easy`, below in Easy). 40% of missed Ankle
   Taps trip the runner (**Tripped**): x0.5 for 0.5s, so a second chaser can finish him.
 - **Offload.** Held in a Soft or Wrap, with a receiver level or behind within 9m, A reads Offload and pulses: 0.85
   (Soft) or 0.70 (Wrap), x(1 + 0.05 a handling point over 3). The label, the press and the dashed ring all use one
@@ -2933,7 +2944,9 @@ a charger.
     `NOSPRINTBALL=1` and `NODIVE=1` turn single habits off. `GAME=path` runs any tool against another copy of the game.
     `--arcade` plays Quick Match's rules (and on Easy the edge). `PROFILE=casual` plays the casual adult on Easy (2026-11-10),
     `PROFILE=bot` the scripted bot the same way: Quick Match's rules, 2-minute halves, each match on its own seed (SEED 7 unless
-    set) over `JOBS` processes, reporting wins, tries, Line Breaks, broken tackles, Fends, On Fire, Side Steps and Dummies (Easy).
+    set) over `JOBS` processes, reporting wins, tries, Line Breaks, broken tackles, Fends, On Fire, Side Steps and Dummies (Easy),
+    and the tackles your carrier breaks at a sprint: how many, how many were Fends, how far he carries on and a try from it (20 Dec
+    2026). `SEEDS=7,11` plays the matches at each seed as one row; `HOLDSPRINT=1` has the casual adult keep Sprint held into contact.
   - **`node tools/edge.mjs`:** the edge on Easy (2026-11-10), in the default gate: who has it, each lever's size, the Line
     Break and its call, On Fire's Easy numbers and the meter, EDGE off drawing exactly as 90353c3 (Easy).
   - **`node tools/knock.mjs`:** the knock-ons (2026-11-11), in the default gate: each lever's size, the Big Hit's spill
