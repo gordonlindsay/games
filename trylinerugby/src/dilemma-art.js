@@ -110,7 +110,10 @@ const dkPad = (x, y) => `<path fill="${DK.dim}" d="M${x - 8} ${y - 3}h16q3.5 0 3
 const dkBowl = (x, y) => `<path fill="${DK.chalk}" d="M${x - 9} ${y - 2}a3.4 3.4 0 0 1 4-4.6a3.6 3.6 0 0 1 6.5-1.4a3.4 3.4 0 0 1 5.5 1.8a3.2 3.2 0 0 1 2 4.2z"/><path fill="${DK.gold}" d="M${x - 11} ${y - 2}h22l-3 9h-16z"/>`;   // a bowl of popcorn
 const dkTee = (x, y) => `<path fill="${DK.alert}" d="M${x - 5} ${y}l2-4.5h6l2 4.5z"/>`;   // a kicking tee, cone orange
 const dkClip = (x, y) => `<rect x="${x - 5}" y="${y - 9}" width="11" height="14" rx="1.5" fill="${DK.woodHi}"/><path fill="${DK.chalk}" stroke-width="1" d="M${x - 3} ${y - 6}h7v9h-7z"/><path fill="none" stroke-width=".9" d="M${x - 1.6} ${y - 3}h4.2M${x - 1.6} ${y}h4.2"/>`;   // a coach's clipboard, lines and no words
-DK_POSE.reach = { ...DK_POSE.run, af:[[11, -30], [20, -31]] };   // running, the front arm straight out: a touch in touch rugby
+DK_POSE.reach = { ...DK_POSE.run, af:[[11, -30], [20, -31]] };
+/* (20 Dec 2026) the review: the battered sausage, held upright from its wrapper, read as a baguette or a torch (and too like the garlic bread);
+   it lies flat in its open chip paper now, held out in front at the chest */
+DK_POSE.tray = { ...DK_POSE.stand, af:[[11, -23], [14, -27]] };   // running, the front arm straight out: a touch in touch rugby
 const dkSun = (x, y, r = 7) => { let d = ''; for (let i = 0; i < 8; i++) { const a = i*Math.PI/4, c = Math.cos(a), s = Math.sin(a); d += `M${(x + c*(r + 3)).toFixed(1)} ${(y + s*(r + 3)).toFixed(1)}l${(c*3.5).toFixed(1)} ${(s*3.5).toFixed(1)}`; }
   return `<path fill="none" stroke="${DK.flood}" stroke-width="2" d="${d}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${DK.flood}"/>`; };   // the sun: the scene's one light
 const dkTree = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="${DK.wood}" d="M-2.5 0v-17h5V0z"/><path fill="${DK.stripe}" d="M-12-15a7 7 0 0 1 2-12a10 10 0 0 1 20 0a7 7 0 0 1 2 12z"/></g>`;   // a tree on the horizon
@@ -270,8 +273,8 @@ const DILEMMA_ART = {
   'path.get-a-round-of-chips':() => dkNight(64) + dkMate(40, 92, { pose:'cheer', s:1.05, skin:0, hair:5, style:'tied', mouth:'open' })   // a round of chips: a stack of them for the whole bus
     + dkMate(162, 92, { pose:'cheer', f:-1, s:1.05, skin:5, hair:0, style:'big', mouth:'open' }) + dkYou(100, 94, { pose:'carry', s:1.2 })
     + dkParcel(116, 78) + dkParcel(116, 70) + dkParcel(116, 62) + dkChips(116, 58) + dkSpark(70, 20, DK.spirit, 1.2),
-  'path.just-a-battered-sausage':() => dkNight(64) + dkSpark(150, 30, DK.energy, 1.4)                        // a battered sausage, a big one
-    + dkYou(94, 94, { pose:'hold', s:1.25, mouth:'open', hold:(x, y) => `<g transform="translate(${x + 3} ${y}) rotate(18)"><rect x="-3.8" y="-27" width="7.6" height="30" rx="3.8" fill="${DK.gold}"/><path fill="none" stroke="${DK.woodHi}" stroke-width="1" d="M-2-20l3 2M-2-12l3 2"/><path fill="${DK.chalk}" d="M-5.5-2h11l-1.5 9h-8z"/></g>` }),
+  'path.just-a-battered-sausage':() => dkNight(64) + dkSpark(150, 30, DK.energy, 1.4)                        // a battered sausage, lying in its open chip paper, held out flat
+    + dkYou(94, 94, { pose:'tray', s:1.25, mouth:'open', hold:(x, y) => `<g transform="translate(${x + 11} ${y + 5}) scale(1.05)"><rect x="-15" y="-9.5" width="30" height="8" rx="4" fill="${DK.gold}"/><path fill="none" stroke="${DK.woodHi}" stroke-width="1" d="M-9-7.5l2 4M-3-7.5l2 4M3-7.5l2 4M9-7.5l2 4"/><path fill="${DK.chalk}" d="M-19-4h38l-4 7h-30z"/></g>` }),
   'path.use-chopsticks':() => dkIn(60) + dkYou(96, 104, { cut:1, pose:'hold', s:1.25, mouth:'open', hold:(x, y) => `<path stroke-width="3.4" d="M${x - 4} ${y + 3}l20-11M${x - 3} ${y + 6}l20-9"/><path stroke="${DK.woodHi}" stroke-width="1.4" d="M${x - 4} ${y + 3}l20-11M${x - 3} ${y + 6}l20-9"/>` + dkNigiri(x + 19, y - 9, .8, -20) })   // Use chopsticks: a careful first go
     + dkTable(80) + `<ellipse cx="54" cy="80" rx="10" ry="3.4" fill="${DK.ink}"/>` + dkPlate(150, 80) + dkNigiri(140, 77) + dkNigiri(160, 77) + dkHeart(44, 32, DK.morale, 1.2),
   'path.pick-up-the-nigiri':() => dkIn(60) + dkYou(100, 104, { cut:1, pose:'eat', s:1.25, mouth:'open', hold:(x, y) => dkNigiri(x + 2, y - 1, 1.1, -25) })   // Pick up the nigiri: in the fingers, safe hands
