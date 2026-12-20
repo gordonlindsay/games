@@ -23743,6 +23743,9 @@ const SOUND = {
   // loaded, or well, some of them have ... the sounds I'm not really hearing": the bed sat about 20 dB under the effects, near silent on a phone speaker.
   // The roar went from 0.6 to 0.85 with it, so a try still stands 6 dB over the crowd at full cry (tools/browser.mjs measures both)
   bed:{ peak:3.2, fadeIn:1.6, fadeOut:0.35 },
+  // the recipe only, where its recording came in louder: dB up, so a cold cache or a failed file sounds as loud as the recording it stands in for.
+  // The owner's takes of 2026-12-20 (61ecceb) measured 2.4 to 3.9 dB over their recipes, the magnet 8.4 to 10.4, in tools/browser.mjs (local Chrome, then CI)
+  lift:{ tackle:10**(3.1/20), trip:10**(2.8/20), whiff:10**(3.45/20), magnet:10**(9.4/20) },
   // the fewest seconds between two of the same sound: past this they only pile up. Unlisted: 0.03
   gap:{ penalty:0.6, fulltime:1, applause:1, message:0.35, magnet:0.07, roar:0.9, cheer:0.6, groan:0.6, long:0.5, horn:0.5, whistle:0.12, post:0.1, tick:0.05, tap:0.04, catch:0.05, bounce:0.05, pass:0.04, gather:0.25 },
   // which sound gives way when there are too many: the lowest first, then the oldest. A voice is never cut for a lesser one
@@ -24168,7 +24171,7 @@ function sndRoom(rank) {                                     // room for one mor
 }
 function sndStart(a, into, k, amt, synth, take) {                  // the one way a sound becomes a voice, heard or measured: its recording if one is in (synth: the recipe all the same), else its recipe
   const V = sndVoice(a, into, k), how = amt == null ? 1 : Math.max(0, Math.min(1, amt));
-  try { if (synth || !sndSample(V, k, how, take)) SND[k](V, how); } catch (e) { sndKill(V); return null; }   // a sound that fails is a silence, never a stopped game
+  try { if (synth || !sndSample(V, k, how, take)) { if (SOUND.lift[k]) V.out.gain.value *= SOUND.lift[k]; SND[k](V, how); } } catch (e) { sndKill(V); return null; }   // a sound that fails is a silence, never a stopped game
   return V;
 }
 function soundPlay(k, amt, synth, take) {
