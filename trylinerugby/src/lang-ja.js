@@ -1311,7 +1311,7 @@ LANG_WORDS.ja = {
   "Abilities":"能力",
   "Save Team":"チームを保存",
   "Keep This Level":"このレベルのまま",
-  "Names stay on this device.":"名前はこの端末にだけ保存されます。",
+  "Names stay on this device.":"名前はこの端末に保存されます。",
   "Shirts":"ジャージ",
   "No. 1 · Forward":"背番号1 · フォワード",
   "Surname":"名字",
