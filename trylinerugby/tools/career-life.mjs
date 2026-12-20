@@ -222,6 +222,9 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
   const art = [...keys].map(k => [k, L.ART[k]()]), banned = art.filter(([, a]) => /<(?!\/?(?:g|path|circle|ellipse|rect)\b)[a-z]|\bid=|url\(|href|NaN|undefined/i.test(a));
   ok(!banned.length && Object.keys(L.ART).length === keys.size, `each picture only paths, circles, ellipses and rects, no text, image, id or link (${banned.map(([k]) => k).join(', ') || 'all ' + art.length}), and no picture without a choice`);
   ok(L.art(Ds[0], 0, { skin:5, hair:4, style:5 }) !== L.art(Ds[0], 0, { skin:0, hair:0, style:0 }), 'you in your own look: the picture follows the career\'s skin and hair');
+  // the picker's styles past the art's twelve (20 Dec 2026): drawn as the match art draws them (lookArtStyle), never all as short hair
+  const sty = st => L.art(Ds[0], 0, { skin:2, hair:1, style:st });
+  ok(sty(13) === sty(2) && sty(15) === sty(11) && sty(17) === sty(8) && sty(13) !== sty(0), 'a style past the art\'s twelve is drawn as the match draws it: an afro is big hair, dreadlocks and braids are long');
   ok(opts.every(o => Object.keys(o.fx).length >= 1 && Object.keys(o.fx).length <= 2 && Object.keys(o.fx).every(k => skillKeys.includes(k) || barKeys.includes(k))), 'one or two effects each, every one a skill or a bar (two chips fit the hub at 667x375)');
   ok(opts.every(o => Object.values(o.fx).some(v => v > 0) && Object.values(o.fx).every(v => Number.isInteger(v) && Math.abs(v) <= 20)), 'every option gives something: no dilemma is a trap');
   ok(opts.every(o => Object.entries(o.fx).every(([k, v]) => v > 0 || k === 'energy')), 'the only cost is Energy');

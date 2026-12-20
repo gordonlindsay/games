@@ -94,7 +94,10 @@ function dkPlayer(x, y, o = {}) {
 /* You, in your own look and your club's kit (the card sets --kit and --trim, as jersey() does); a teammate in the same kit. */
 const DK_STYLE = ['short', 'short', 'big', 'cap', 'short', 'tied', 'tied', 'tied', 'tied', 'tied', 'tied', 'tied'];   // LOOK_STYLES' twelve, as this figure draws them
 let dkLook = { skin:2, hair:1, style:0 };                                          // set from cr.look before a card is drawn
-const dkYou = (x, y, o = {}) => dkPlayer(x, y, { skin:dkLook.skin, hair:dkLook.hair, style:DK_STYLE[dkLook.style] || 'short', ...o });
+/* A style past the art's twelve (the picker's nine: afro, dreadlocks, long straight and the rest) is drawn as the match art draws it,
+   through lookArtStyle (src/looks.js) (20 Dec 2026): read straight, all nine came out short, so a child who picked an afro saw it in a
+   match and short hair on every dilemma card. */
+const dkYou = (x, y, o = {}) => dkPlayer(x, y, { skin:dkLook.skin, hair:dkLook.hair, style:DK_STYLE[lookArtStyle(dkLook.style)] || 'short', ...o });
 const dkMate = dkPlayer;
 function dkSlice(x, y, r) { return `<g transform="translate(${x} ${y}) rotate(${r}) scale(.8)"><path fill="${DK.flood}" d="M-6.5-2h13L0 14z"/><path fill="${DK.gold}" d="M-7.5-5h15v4h-15z"/><g fill="${DK.alert}" stroke-width=".8"><circle cx="-1.5" cy="2.5" r="1.7"/><circle cx="1.5" cy="7.5" r="1.4"/></g></g>`; }   // a slice: crust at his hand, its point away
 /* ---------- more things, shared by every picture: a sofa, a screen, a window, a pad, a tee, a clipboard ---------- */
