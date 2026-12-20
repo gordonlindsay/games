@@ -270,6 +270,11 @@ function profileHead(R) {
   $('su-back').textContent = !R.step && fresh ? T_('Cancel') : T_('Back');
   $('su-skip').textContent = st.id === 'name' && R.name ? T_('Next') : T_('Skip');
 }
+/* A player's name as typed, cleaned (nameText), and whether it may be kept: the name check Career's First Name has (nameOk, src/names.js).
+   20 Dec 2026, the review: with none here, a name Career refuses was kept, shown on Who's Playing? and the Team tab, and then put in
+   Career's First Name only for Start Career to refuse it. A name refused says Let's try a different name. where Kept on This Device Only
+   was, as Career's does, and is not kept. */
+function profileNameOf(v) { const n = nameText(v, PLAYER_NAME); return { n, ok:!n || typeof nameOk !== 'function' || nameOk(n) }; }
 /* Your Union: the unions as Settings' card has them, each in its own shirt and its own name (never a crest or a flag), the one the game is
    in marked. Your Name: one box for a first name or a nickname, kept on this device only, and nothing else asked. */
 function profileStepWords(R, id, focus) {
@@ -286,14 +291,23 @@ function profileStepWords(R, id, focus) {
     o.innerHTML = `<input id="su-name" class="inp" type="text" maxlength="12" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-labelledby="su-title" aria-describedby="su-why" placeholder="${esc(T_('First Name or Nickname'))}">`;
     const inp = $('su-name');
     inp.value = R.name || (typeof profile !== 'undefined' && profile.name) || '';
-    const keep = () => { if (profileRun !== R) return; R.name = nameText(inp.value, PLAYER_NAME) || null; profileHead(R); };
-    inp.addEventListener('input', () => { if (!inp.isComposing) $('su-skip').textContent = inp.value.trim() ? T_('Next') : T_('Skip'); });
+    const keep = () => { if (profileRun !== R) return true; const k = profileNameTake(R); profileHead(R); return k; };
+    inp.addEventListener('input', () => { if (!inp.isComposing) { $('su-skip').textContent = inp.value.trim() ? T_('Next') : T_('Skip'); $('su-why').textContent = T_('Kept on This Device Only'); } });
     inp.addEventListener('change', keep);
     inp.addEventListener('compositionend', keep);
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); keep(); if (profileRun === R) profileStep(R.step + 1); } });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (keep() && profileRun === R) profileStep(R.step + 1); } });
   }
   showScreen('s-setup'); $('s-setup').scrollTop = 0;
   profileFocus($('s-setup'), focus || DEFAULT_FOCUS['s-setup']());
+}
+/* Your Name's box read into the setup: true when the name may be kept (none is fine), else the note in place of Kept on This Device Only,
+   the box focused, and no name kept. */
+function profileNameTake(R) {
+  const inp = $('su-name'); if (!inp) return true;
+  const { n, ok } = profileNameOf(inp.value);
+  R.name = ok ? n || null : null;
+  if (!ok) { $('su-why').textContent = T_(NAME_SAY); if (inp.focus) inp.focus(); }
+  return ok;
 }
 /* Where the setup is: a short bar a step, the steps done dimmer, this one bright, the rest faint; read out as 2 of 4. A picture, not the
    words of a lesson (the game's own rule for what a child reads: tools/training.mjs). */
@@ -336,7 +350,7 @@ function profileSkip() {                                   // this step left una
   const st = PROFILE_STEPS[R.step];
   if (st.id === 'look') { profileSetupEnd(!!R.lookBegun); return; }   // a look begun is never thrown away (Skip is not shown once it is: profileLookPicked)
   if (st.id === 'club') { R.club = null; R.nat = null; }
-  else if (st.id === 'name') { const inp = $('su-name'); R.name = inp ? nameText(inp.value, PLAYER_NAME) || null : R.name; }   // Next with a name typed, Skip with none
+  else if (st.id === 'name') { if (!profileNameTake(R)) { profileHead(R); return; } }   // Next with a name typed, Skip with none; a name refused stays, saying so
   else if (st.id === 'union') { R.union = R.union || null; }   // Skip: the union the game is in, kept as no choice
   else R[st.id] = null;
   profileStep(R.step + 1);
@@ -344,7 +358,7 @@ function profileSkip() {                                   // this step left una
 function profileBack() {                                   // the step before, its answer kept; none before the first, but Cancel for a player just added
   const R = profileRun; if (!R) return;
   if (!R.step) { if (typeof playersFresh === 'function' && playersFresh() && playersCancel()) { profileRun = null; playersSession(PROFILE_DRAFT, null); } return; }   // refused (playersSay says so): the setup stays
-  if (PROFILE_STEPS[R.step].id === 'name') { const inp = $('su-name'); if (inp) R.name = nameText(inp.value, PLAYER_NAME) || null; }
+  if (PROFILE_STEPS[R.step].id === 'name') { const inp = $('su-name'); if (inp) { const { n, ok } = profileNameOf(inp.value); R.name = ok ? n || null : null; } }   // a name refused is not kept going back
   profileStep(R.step - 1, null);
 }
 /* The setup's Club (the team screen, pickMode 'setup'): the club picked, its country with it where the ladder knows it, then Your Look. */
@@ -429,7 +443,7 @@ function profileOpen(focus) {
 DEFAULT_FOCUS['s-profile'] = () => ($('pf-age').querySelector && $('pf-age').querySelector('[aria-pressed="true"]')) || $('pf-back');
 function profileRender() {
   const club = myClubTeam(), c = club || MY_PLAIN, n = myNatTeam(null);   // no club (1.10): the row reads Pick Your Club, the look in a plain kit
-  if (document.activeElement !== $('pf-name')) $('pf-name').value = profile.name || '';   // never under a thumb that is typing
+  if (document.activeElement !== $('pf-name')) { $('pf-name').value = profile.name || ''; $('pf-name-why').textContent = T_('Kept on This Device Only'); }   // never under a thumb that is typing
   profileSeg('pf-age', true);
   $('pf-club').innerHTML = `${jersey(c)}<span class="pf-names"><b>${esc(club ? listName(c) : T_('My Team'))}</b><span>${esc(listName(n))}</span></span>`;
   $('pf-team').textContent = club ? T_('Change') : T_('Pick Your Club');   // no club: My Team, and Pick Your Club, as on the home's box
@@ -471,7 +485,9 @@ function profileGender(v) {
 /* My Profile's Name (20 Dec 2026): a first name or nickname, cleaned as Career's First Name is (nameText: letters, spaces, hyphens and
    apostrophes, twelve at most), kept as it is left (a change, Enter, the end of a Japanese word being composed); none is no name. */
 function profileNameSet(v) {
-  const n = nameText(v, PLAYER_NAME);
+  const { n, ok } = profileNameOf(v);
+  if (!ok) { $('pf-name').value = profile.name || ''; $('pf-name-why').textContent = T_(NAME_SAY); return; }   // the name check, as Career's: the name as it was, and the note
+  $('pf-name-why').textContent = T_('Kept on This Device Only');
   if ((profile.name || '') === n) { $('pf-name').value = n; return; }
   if (n) profile.name = n; else delete profile.name;
   $('pf-name').value = n;
@@ -479,6 +495,7 @@ function profileNameSet(v) {
   if (typeof playersHome === 'function') playersHome();     // the badge and the Team tab's row say the new name
 }
 $('pf-name').addEventListener('change', () => profileNameSet($('pf-name').value));
+$('pf-name').addEventListener('input', () => { $('pf-name-why').textContent = T_('Kept on This Device Only'); });
 $('pf-name').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); profileNameSet($('pf-name').value); if (e.target.blur) e.target.blur(); } });
 $('pf-back').addEventListener('click', () => goHome($('b-my')));
 $('pf-team').addEventListener('click', () => openTeams('my', null, { from:$('pf-team') }));   // My Team's picker, its old job: the club, then the country; back here after
