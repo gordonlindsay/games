@@ -157,7 +157,7 @@ function maxSpeed(p) {
   if (edgeCarry(p)) f *= EDGE.pace;                          // Easy: your carrier, a little quicker with the ball (src/edge.js)
   f *= traitPace(p, staminaPace(p.team));                   // tired legs late in a half (1 outside matches you play); an Engine feels less of it
   const sp = sprintLevel(p);                                 // the bigger of the sprint and the duel's burst applies, never both
-  if (sp > 0) f = Math.max(f, 1 + ((M.ball.carrier === p ? (M.kids ? SPRINT.kidsBall : SPRINT.mulBall[levelOf(p.team)]) : SPRINT.mul[levelOf(p.team)]) - 1)*sp)*traitBurst(p, sp);   // a Burst sprints a little quicker. Kids keeps its own with-ball burst (kidsBall, 20 Dec 2026)
+  if (sp > 0) f = Math.max(f, 1 + ((M.ball.carrier === p ? (M.kids ? SPRINT.kidsBall : (isHuman(p.team) ? SPRINT.mulBall : SPRINT.cpuBall)[levelOf(p.team)]) : SPRINT.mul[levelOf(p.team)]) - 1)*sp)*traitBurst(p, sp);   // a Burst sprints a little quicker. Kids keeps its own with-ball burst (kidsBall), and a CPU carrier the old table (cpuBall, 20 Dec 2026)
   if (p.stumble > 0) f *= p.stumbleMul || CONTACT.stumble[1];
   if (p.wf > 0) f *= RUCK.wf.mul;
   if (M.career) f *= careerFade(p);                         // a career match: your player's stamina, late in the half

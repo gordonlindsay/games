@@ -936,6 +936,13 @@ begin('sprint carrier');
     inp.cDown = false; steps(1);
   }
   ok(SPRINT.mulBall[0] === 1.03 && SPRINT.kidsBall === 1.06 && SPRINT.mulBall[1] === 1.06 && SPRINT.mulBall[2] === 1.05, `with the ball: Easy x${SPRINT.mulBall[0]}, Kids x${SPRINT.kidsBall}, Normal and Hard as they were`);
+  // the trim is yours alone: a CPU carrier who keeps a chase's burst on the ball keeps the old table (cpuBall; the review of 20 Dec 2026 found it trimmed too)
+  ok(SPRINT.cpuBall.join() === '1.06,1.06,1.05', `a CPU carrier's with-ball burst is the old table (x${SPRINT.cpuBall.join(', x')})`);
+  for (const di of [0, 1, 2]) {
+    fresh(di); const { c:k } = stage({ ct:1, cx:60, cy:35, cvx:-8, ctrl:'q' }), b0 = (7.6 + M().nat[1].pace*0.25)*M().diff.cpuSpeed;
+    k.sprinting = true; k.sprint = SPRINT.fade; M().spr[1].p = k;
+    ok(near(C.maxSpeed(k), b0*SPRINT.cpuBall[di], 1e-9), `level ${di}: a CPU carrier at a sprint runs at x${SPRINT.cpuBall[di]} (${(C.maxSpeed(k)/b0).toFixed(3)})`);
+  }
   // a duel zeroes every sprint and keeps the meter
   fresh(1, { duels:'live' }); const st = T.debug.stage('tackle'); const S2 = M().spr[0]; S2.m = 0.7; st.U.sprinting = true; st.U.sprint = 0; S2.p = st.U; st.O.sprinting = true; M().spr[1].p = st.O;
   T.debug.startDuel({ kind:'tackle', U:st.U, O:st.O, how:'force' });
@@ -991,7 +998,7 @@ begin('cpu sprint');
           if (B.state === 'loose' && B.egg) { const dd = dist(S.p, T.press.eggLead(B)); if (dd >= SPRINT.cpu.min - 1 && dd <= SPRINT.cpu.max + 1) eggOk++; else eggBad++; }   // PRESSURE (2026-11-09): a ball spilled in this step, by an offload pressed or a jolt, is run down from 2.5-12m of where it comes down
           else if (c0 && c0.team === 0) { const dd = dist(S.p, c0); if (dd >= SPRINT.cpu.min - 0.5 && dd <= SPRINT.cpu.max + 0.5) chaseOk++; else chaseBad++; } }
         if (S.p && prevP === S.p && phase === 'play' && !fading) { const d1 = STEP/SPRINT.secs*lv, d2 = d1*SPRINT.ballDrain; if (!near(prev - S.m, d1, 1e-6) && !near(prev - S.m, d2, 1e-6) && S.m > 0) bad++; }   // charged by his level: 1, bar a burst picked up again inside its own ease-out, which climbs back from where it was (sprintLevel)
-        if (S.p && phase === 'play') { const sp = C.maxSpeed(S.p), want = base*(M().ball.carrier === S.p ? SPRINT.mulBall[di] : SPRINT.mul[di]); if (sp > want*1.001 && !(S.p.boost > 0) && !M().surge) speedBad++; }
+        if (S.p && phase === 'play') { const sp = C.maxSpeed(S.p), want = base*(M().ball.carrier === S.p ? SPRINT.cpuBall[di] : SPRINT.mul[di]); if (sp > want*1.001 && !(S.p.boost > 0) && !M().surge) speedBad++; }
         if (fading && easing.some(p => p.sprint > 0) && S.m > prev + 1e-9) bad++;   // nothing refills while an ease-out is still running; a tackle this step can cancel it, and that step may refill
         if (!S.p && !prevP && !fading && phase === 'play' && prev < 1 && S.m - prev > STEP/SPRINT.refill[di] + 1e-6) bad++;
         if (!S.p && !prevP && !fading && S.m < prev - 1e-9) bad++;   // and nothing drains with nobody bursting

@@ -59,9 +59,11 @@ const RUCKPICK = { on:true, ahead:0.5, wide:[4,3,2], kidsWide:5, maulWide:[5,4,3
 const rpk = (k, t) => { const v = RUCKPICK[k]; return Array.isArray(v) ? v[levelOf(t)] : v; };
 /* The with-ball burst on Easy (20 Dec 2026, the owner, passing on a 9 year old tester's verdict: "the sprint is maybe just a little bit too
    powerful. The duration's fine. It was able to break through"; his choice, With the Ball): mulBall[0] x1.06 to x1.03, half the burst. The
-   chase (mul), the meter (secs, ballDrain, refill), Normal and Hard stay; Kids, which reads level 0, keeps x1.06 (kidsBall). The CPU never
-   sprints with the ball on Easy (cpu.carry[0] 0), so this is yours alone, both seats of Two Player on Easy included (README.md, Easy) */
-const SPRINT = { mul:[1.25,1.25,1.20], mulBall:[1.03,1.06,1.05], kidsBall:1.06, secs:2.0, ballDrain:1.5, refill:[7,10,10], floor:0.2, fade:0.3, pick:4, cpu:{ chase:[0.1,0.12,0.2], chaseLast:[0,0,0], carry:[0,0.05,0.3], carryLast:[0,0,0], lane:15, min:2.5, max:12, space:6, keep:2.5, think:0.25 } };
+   chase (mul), the meter (secs, ballDrain, refill), Normal and Hard stay; Kids, which reads level 0, keeps x1.06 (kidsBall). It is yours
+   alone, both seats of Two Player on Easy included (README.md, Easy): a CPU side's carrier keeps the old table (cpuBall). The CPU never
+   chooses to sprint with the ball on Easy (cpu.carry[0] 0), but a man who gathers the ball at the end of a chase keeps his burst while the
+   gap is over cpu.keep, and an ease-out can run on with it, so the review of 20 Dec 2026 found the CPU's carriers trimmed too until cpuBall */
+const SPRINT = { mul:[1.25,1.25,1.20], mulBall:[1.03,1.06,1.05], kidsBall:1.06, cpuBall:[1.06,1.06,1.05], secs:2.0, ballDrain:1.5, refill:[7,10,10], floor:0.2, fade:0.3, pick:4, cpu:{ chase:[0.1,0.12,0.2], chaseLast:[0,0,0], carry:[0,0.05,0.3], carryLast:[0,0,0], lane:15, min:2.5, max:12, space:6, keep:2.5, think:0.25 } };
 const INSTANT = [0.85, 0.70, 0.55];
 // Key Pass: how often the defender drifts onto the runner (Dummy is right) and, when he doesn't, how often he fakes a drift first
 const DUMMY = { drift:[0.35, 0.40, 0.45], fake:[0, 0.15, 0.30] };                      // instant-mode win rate by difficulty

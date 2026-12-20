@@ -20,7 +20,9 @@ if (process.argv.includes('--pins')) { if (S) S.SPACE.on = false; console.log(`O
 // with a person carrying on Easy moved, the rest held; SPRINT='{"mulBall":[1.06,1.06,1.05]}' gives the arrow's pins above back exactly
 // Re-pinned again 20 Dec 2026 for the review's fix to kickBot's path reader (tools/harness.mjs readPath: he reads the end dot at the band of
 // each aim he tries, as the game redraws it): OTHERS' Juniors entry moved, the rest held; PATH_READ=aim0 gives the sprint's pins above back exactly
-const OFF = '11r9jho ord6up fys0ea', OTHERS = '7atax5 1fup96j a2zs6s jcsg4b zraoxd iv4ma0';
+// Re-pinned again 20 Dec 2026 for the sprint review's fix (a CPU side's carrier keeps the old with-ball burst, SPRINT.cpuBall, src/duels.js,
+// so the trim to x1.03 is yours alone): OTHERS' Juniors entry moved, the rest held; SPRINT='{"cpuBall":[1.03,1.06,1.05]}' gives the path reader's pins above back exactly
+const OFF = '11r9jho ord6up fys0ea', OTHERS = 'r3ua9w 1fup96j a2zs6s jcsg4b zraoxd iv4ma0';
 const ON = 'y3iijd gk83bg 7lam53';   // re-pin only from a change that is meant to move Adults. Re-pinned 19 Dec 2026 for a won Get Past's hand-back (MOVES.past: just past the tackler, the burst built over 0.5s), which moves the two Adults matches with a won Get Past in them (was y3iijd 10bqsal 1xpnjjx); MOVES='{"past":{"on":false}}' gives the old pin back. Before that, re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt), which moves Adults on purpose (was 1hdjvbj k09eu0 3t74en); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pin back Re-pinned again 20 Dec 2026 for the review of PR 64 (MOVES.past.fwd: a slanting run is taken on past the tackler): was 'y3iijd gk83bg 1o3hsqg'; MOVES='{"past":{"fwd":false}}' gives that back.
 
 // 1. The setting, and SPACE off as the build before it. These pins came before the hold set the pass's length (PASS_LEN, src/passing.js,
