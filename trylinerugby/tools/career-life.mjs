@@ -560,6 +560,11 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
   ok(L.pick(1) && $('cr-dilemma').hidden && !$('cr-play').hidden && !$('cr-next').hidden && $('cr-dilemma').innerHTML === '' && $('cr-ask').hidden && !$('cr-hub').hidden && shown() === 's-career', 'picked: the card goes, the hub is back with the fixture and Play Match');
   ok($('cr-card').innerHTML.includes('<em>+12</em>') && $('cr-card').innerHTML.includes('<em>+6</em>'), 'and the bars show what moved');
   ok(!L.pick(0), 'a second tap does nothing');
+  // (20 Dec 2026) Play Match comes back where the card was: for a moment it takes no press, so a double tap's second or Enter held on
+  // from the choice never starts the match past the hub; L.settle() is that moment gone, as it is for a person
+  const M0 = T.M; $('cr-play').click(); const held = T.M !== M0;
+  ok(!held && L.hold >= 300 && L.hold <= 600 && /\$\('cr-play'\)\.addEventListener\('keydown', e => \{ if \(e\.repeat && \(e\.key === 'Enter' \|\| e\.key === ' '\)/.test(src), `Play Match takes no press for ${L.hold}ms after an answer, nor a held key's repeat`);
+  L.settle();
   cr.trained = false; C.trainDone({ id:'defend', stars:3 });
   ok($('cr-gain').textContent === `+${C.TRAIN[3]} Pace` && $('cr-card').innerHTML.includes(`<em class="dn">−${-LF.energy.train}</em>`), 'after training: the gain line as before, the Energy it cost on its bar');
   ok(/DEFAULT_FOCUS\['s-career'\] = \(\) => \(careerDilemma\(career\) && \$\('cr-dilemma'\)\.querySelectorAll\('\.btn'\)\[0\]\) \|\| base\(\)/.test(src), 'a controller\'s first press lands on the first option while one waits');

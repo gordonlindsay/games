@@ -316,7 +316,8 @@ function renderCareer() {
   $('cr-player').textContent=cr.path?.trial ? T_('Position Trial') : T_('My Career');                              // the bars on the card, and this round's dilemma (src/career-life.js)
 }
 $('b-career').addEventListener('click', () => { ac(); careerOpen(); });
-$('cr-play').addEventListener('click', () => { careerLast = null; careerPlay(); });
+$('cr-play').addEventListener('click', () => { if (careerLifeFresh()) return; careerLast = null; careerPlay(); });   // not the second tap of an answer (src/career-life.js)
+$('cr-play').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.preventDefault) e.preventDefault(); });   // nor Enter held on from a choice
 $('cr-train').addEventListener('click', () => { if (careerCanTrain(career)) { renderCareerTrain(); careerShow('s-career-train'); } });
 $('cr-table').addEventListener('click', () => {
   if (careerDrawOn(career)) { renderCareerDraw(); careerShow('s-career-draw'); return; }   // a cup's Table is its draw

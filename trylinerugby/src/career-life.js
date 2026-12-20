@@ -224,9 +224,16 @@ function careerLifeRender(cr) {
   for (const b of box.querySelectorAll('[data-o]')) b.addEventListener('click', () => careerLifePick(+b.dataset.o));
   if (d) $('cr-ask-back').addEventListener('click', () => goHome($('b-career')));   // back on Career, as the hub's Back to Menu
 }
+/* (20 Dec 2026) The review: Play Match comes back where the card was, so a fast second tap on a choice (568x320, the picture's half)
+   or Enter held on it (the key's repeat, once the focus has moved) started the match, past the hub and the reply. For a moment after
+   an answer Play Match takes no click (careerLifeFresh, ui-career.js), and a repeated key never presses it. */
+const CAREER_PICK_HOLD = 450;                        // ms: longer than a double tap, shorter than a child's look at the hub before pressing
+let careerPickAt = -Infinity;
+const careerLifeFresh = () => performance.now() - careerPickAt < CAREER_PICK_HOLD;   // performance, not Date: a season's id reads Date.now (career-season.mjs counts its calls)
 function careerLifePick(i) {                         // a tap on a choice: its effects, then the hub with the fixture and Play Match back
   const had = !!focusEl, a = document.activeElement, kb = !!(a && a.classList && a.classList.contains('cr-opt'));   // a controller's ring, or the keyboard's focus, on the choice
   if (!careerLifeChoose(i)) return false;
+  careerPickAt = performance.now();
   renderCareer(); $('s-career').scrollTop = 0; careerFit($('s-career'));
   const play = $('cr-play'); if (play.scrollIntoView) play.scrollIntoView({ block:'center' });   // (20 Dec 2026) in the middle of the screen, as it was beside the old dilemma: a tap focuses nothing in Safari, so neither line below scrolls, and at 568x320 Play Match sat under the screen's edge
   if (had) setFocus($('cr-play'));                  // the choice is gone: the ring goes to Play Match

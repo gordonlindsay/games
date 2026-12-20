@@ -85,7 +85,7 @@ function match(run, f, plan) {
   const cr = run.cr, sp = run.spec, cupNow = !cr.season, before = { done:cupNow ? cr.cup.results.length : cr.season.round, n:cr.totals.matches, gp:LK.count('golden') };
   const where = `year ${cr.year} ${cr.phase} ${f.label}`;
   reseed(++seed);
-  $('cr-play').click();
+  L.settle(); $('cr-play').click();                  // (20 Dec 2026) the moment after an answer gone, as it is before a person presses Play Match
   const M = T.M, bad = m => run.bad.push(where + ': ' + m);
   if (!M || !M.career || M.over) { bad('Play Match did not start a career match'); return null; }
   if (M.careerP !== M.players.find(p => p.team === 0 && p.n === cr.num)) bad('his player is not the man in his shirt');
