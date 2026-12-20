@@ -655,11 +655,11 @@ await (async () => {
     //     three players (the owner's 568x320), and six at 568x320 and 667x375, where a column gives way to make the room (playersFit)
     const LONG = ['WWWWWWWWWWWW', '\u30ef'.repeat(12), 'Sam', 'MMMMMMMMMMMM', 'Alexandra-Lo', '\u30e0'.repeat(12)];
     //     The text itself is measured, to a hundredth of a pixel (the review: scrollWidth's whole pixels passed MMMMMMMMMMMM at 17px at 736x414,
-    //     0.03px too wide and drawn with its ellipsis)
+    //     0.03px too wide and drawn with its ellipsis), and its height inside the box (low: the accent over a capital, ÉLODIE's, was cut off the top)
     const NAMES = () => [...document.querySelectorAll('#pl-grid .pl-name')].map(e => {
       const k = getComputedStyle(e), r = e.getBoundingClientRect(), px = parseFloat(k.fontSize), g = document.createRange(); g.selectNodeContents(e);
       const t = g.getBoundingClientRect(), pad = n => parseFloat(k[n]) || 0;
-      return { t:e.textContent, cut:t.width > r.width - pad('paddingLeft') - pad('paddingRight') + 0.01, px, lines:Math.round(r.height/(parseFloat(k.lineHeight) || px)), w:+t.width.toFixed(2), room:+(r.width - pad('paddingLeft') - pad('paddingRight')).toFixed(2) };
+      return { t:e.textContent, cut:t.width > r.width - pad('paddingLeft') - pad('paddingRight') + 0.01, low:t.top < r.top - 0.01 || t.bottom > r.bottom + 0.01, px, lines:Math.round((r.height - pad('paddingTop') - pad('paddingBottom'))/(parseFloat(k.lineHeight) || px)), w:+t.width.toFixed(2), room:+(r.width - pad('paddingLeft') - pad('paddingRight')).toFixed(2) };
     });
     for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h, n] of [[568, 320, 3], [667, 320, 3], [667, 375, 3], [736, 414, 3], [844, 340, 3], [844, 390, 3], [568, 320, 6], [667, 375, 6], [736, 414, 6]]) {
       const c = await browser.newContext({ viewport:{ width:w, height:h } }); await c.addInitScript(PERSON);
@@ -670,11 +670,11 @@ await (async () => {
       await p.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, m);
       await p.reload({ waitUntil:'load' }); await p.waitForTimeout(300);
       const names = await p.evaluate(NAMES), a = await p.evaluate(MEASURE), lng = await p.evaluate(() => document.documentElement.lang);
-      const bad = names.filter(x => x.cut || x.px < 12 || x.lines !== 1);
+      const bad = names.filter(x => x.cut || x.low || x.px < 12 || x.lines !== 1);
       ok(a.id === 's-players' && lng === lang && names.length === n + (n < 6 ? 1 : 0) && !bad.length && a.scroll <= 0 && !a.small.length && !a.off.length, `${w}x${h} ${lang}, ${n} players: every name whole on one line at 12px or more, no scroll, every target 44px (${names.map(x => `${x.t} ${x.px}px ${x.w}/${x.room}`).join(', ')}${bad.length ? '; cut: ' + bad.map(x => x.t).join(', ') : ''})`);
       if (n === 6) {
         await p.evaluate(() => window.__tryline.players.manage(true));
-        const names2 = await p.evaluate(NAMES), b = await p.evaluate(MEASURE), bad2 = names2.filter(x => x.cut || x.px < 12 || x.lines !== 1);
+        const names2 = await p.evaluate(NAMES), b = await p.evaluate(MEASURE), bad2 = names2.filter(x => x.cut || x.low || x.px < 12 || x.lines !== 1);
         ok(!bad2.length && b.scroll <= 0 && !b.small.length && !b.off.length && b.n === 12, `${w}x${h} ${lang}: Manage Players the same, a Remove under five (${json(b)}${bad2.length ? '; cut: ' + bad2.map(x => x.t).join(', ') : ''})`);
       }
       await c.close();
@@ -689,8 +689,22 @@ await (async () => {
       m[IDX] = json({ v:1, on:'p1', n:3, list, gone:[] });
       await p.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, m);
       await p.reload({ waitUntil:'load' }); await p.waitForTimeout(1500);
-      const names = await p.evaluate(NAMES), bad = names.filter(x => x.cut || x.px < 12 || x.lines !== 1);
+      const names = await p.evaluate(NAMES), bad = names.filter(x => x.cut || x.low || x.px < 12 || x.lines !== 1);
       ok(names.length === 4 && !bad.length && names[0].px === names[1].px, `${w}x${h}: ${ext[1]} whole once its letters' face is in, the size of WWWWWWWWWWWW beside it (${names.map(x => `${x.t} ${x.px}px ${x.w}/${x.room}`).join(', ')})`);
+      await c.close();
+    }
+    // accents over and under capitals whole, top and bottom (the review: ÉLODIE, ÅSA and ZOË-ANN lost their marks to the clip at line-height 1),
+    // on the cards with pictures and on the smallest phone's, where the name has the card's top line
+    for (const [w, h] of [[568, 320], [667, 375], [844, 390]]) {
+      const c = await browser.newContext({ viewport:{ width:w, height:h } }); await c.addInitScript(PERSON);
+      const p = await c.newPage(); await p.goto(base, { waitUntil:'load' });
+      const m = {}, list = [], marks = ['\u00c9lodie', '\u00c5sa', 'Zo\u00eb-Ann', '\u00c7a\u011fr\u0131', '\u00c5ngstr\u00f6m-\u0104', 'Sam'];
+      marks.forEach((nm, i) => { m[i ? K('p' + (i + 1)) : V1] = save(nm, 'p' + (i + 1)); list.push({ id:'p' + (i + 1), c:i }); });
+      m[IDX] = json({ v:1, on:'p1', n:6, list, gone:[] });
+      await p.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, m);
+      await p.reload({ waitUntil:'load' }); await p.waitForTimeout(1000);
+      const names = await p.evaluate(NAMES), bad = names.filter(x => x.cut || x.low || x.px < 12 || x.lines !== 1);
+      ok(names.length === 6 && !bad.length, `${w}x${h}: ${names.map(x => x.t).join(', ')}: every mark whole, above and below${bad.length ? ' (cut: ' + bad.map(x => x.t).join(', ') + ')' : ''}`);
       await c.close();
     }
     // every width a phone in landscape may be, 568 to 932 in 4s, at six heights, the page turned and fitted again as it goes (resize): the
@@ -706,7 +720,7 @@ await (async () => {
       const bad = []; let seen = 0;
       for (let w = 568; w <= 932; w += 4) {
         await p.setViewportSize({ width:w, height:h }); await p.waitForTimeout(20);
-        for (const x of await p.evaluate(NAMES)) { seen++; if (x.cut || x.px < 12 || x.lines !== 1) bad.push(`${w}: ${x.t} ${x.px}px ${x.w}/${x.room}`); }
+        for (const x of await p.evaluate(NAMES)) { seen++; if (x.cut || x.low || x.px < 12 || x.lines !== 1) bad.push(`${w}: ${x.t} ${x.px}px ${x.w}/${x.room}`); }
       }
       ok(seen > 0 && !bad.length, `${lang}, ${n} players, ${h} tall, 568 to 932 wide: ${seen} names, every one whole on one line at 12px or more${bad.length ? ' (cut: ' + bad.slice(0, 6).join(', ') + ')' : ''}`);
       await c.close();
