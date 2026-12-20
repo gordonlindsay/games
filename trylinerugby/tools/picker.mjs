@@ -464,7 +464,7 @@ const BRK = T.local.pickLocalOrder(X.TEAM_LISTS.find(l => l.key === 'brk').teams
   ok(walked.length > 100 && walked.every(t => !t.act && !t.legend && !X.isNation(t)) && !P.filterSearch(view(0).ladder, 'eng').some(h => X.isNation(h.t)), `every column of Career's: clubs only, no nation, Legend, Create Team or Add Your Team (${walked.length} rows), and its search the same`);
   P.filterType('zzq'); ok(/<p class="fl-none">No Clubs Found<\/p>/.test($('fl-res').innerHTML), 'no match: No Clubs Found');
   P.filterShut(); C.set(null);
-  T.profile.open(); T.profile.answer('adult'); T.profile.answer('normal');   // 1.10: Difficulty before the Club, which opens its Filter at the top itself (tools/links.mjs)
+  T.profile.open(); T.profile.skip(); T.profile.skip(); T.profile.answer('adult'); T.profile.answer('normal');   // 1.10: Difficulty before the Club, which opens its Filter at the top itself (tools/links.mjs); Your Union and Your Name skipped first (re-pinned 20 Dec 2026, several players: the setup opens on Your Union)
   ok(D.pickMode() === 'setup' && P.filterState().open && P.filterState().top && P.findWord() === 'Clubs' && $('fl-q').placeholder === 'Search Clubs' && cols().every(k => k.kind !== 'team' || k.rows.every(t => t.act || !X.isNation(t))), 'the setup\'s Club: Search Clubs, the clubs only');
   P.filterShut(); D.goHome();
   // fixed lists: no Filter, no icon, no group button
@@ -1000,7 +1000,7 @@ async function browserChecks() {
             T.debug.openTeams('quick'); for (const q of ['ba', 'a', 'Premiership', 'zzq', 'new zealand 19']) { P.filter(0, q, { dev:'touch' }); flCheck('search ' + q); n++; P.filterShut(); }
             // the icon in the top bar: in every mode beside the title and the rest, nothing on anything, nothing off the side
             for (const m of ['quick', 'two', 'my', 'career', 'setup', 'champ']) {
-              if (m === 'career') { T.career.set(null); T.career.newOpen(); T.career.clubOpen(); } else if (m === 'setup') { T.profile.open(); T.profile.answer('adult'); T.profile.answer('normal'); } else if (m === 'champ') T.debug.openTeams('champ', 'eng'); else if (m === 'two') { T.debug.openJoin(); T.debug.openTeams('two'); } else T.debug.openTeams(m);
+              if (m === 'career') { T.career.set(null); T.career.newOpen(); T.career.clubOpen(); } else if (m === 'setup') { T.profile.open(); T.profile.skip(); T.profile.skip(); /* Your Union and Your Name skipped to reach the Club (re-pinned 20 Dec 2026, several players) */ T.profile.answer('adult'); T.profile.answer('normal'); } else if (m === 'champ') T.debug.openTeams('champ', 'eng'); else if (m === 'two') { T.debug.openJoin(); T.debug.openTeams('two'); } else T.debug.openTeams(m);
               const kids = [...document.querySelector('#s-teams .pk-top').children].filter(e => !e.hidden && e.getBoundingClientRect().width), rs = kids.map(e => e.getBoundingClientRect()), nm = document.querySelector('#s-teams .pk-name');
               for (let i = 1; i < rs.length; i++) if (rs[i].left < rs[i - 1].right - 0.5) bad.push(`top bar ${m}: ${kids[i].id || kids[i].className} on ${kids[i - 1].id || kids[i - 1].className}`);
               if (nm.scrollWidth > nm.clientWidth + 1 || rs.some(r => r.right > innerWidth + 0.5)) bad.push(`top bar ${m}: the title or a button cut`);
