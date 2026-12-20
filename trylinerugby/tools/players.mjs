@@ -497,6 +497,32 @@ await (async () => {
     await page.evaluate(() => window.__tryline.debug.goHome()); await page.waitForTimeout(100);
     const ended = await page.evaluate(() => JSON.parse(localStorage.getItem('tryline.players')).list.map(e => e.id + (e.fresh ? '*' : '')).join());
     ok(ended === 'p1,p3,p4', 'the home during a new player\'s setup: they are a player from there (' + ended + ')');
+    // 10. Remove, as a grown-up does it: Manage Players behind the grown-up check, a Remove under every card but the one playing now, the
+    //     card asking first (Keep focused, Escape is Keep, a double tap removes nobody), then gone from storage and from the picker
+    await page.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, family(3));
+    await page.reload({ waitUntil:'load' }); await page.waitForTimeout(300);
+    await page.click('#pl-manage');
+    const gate = await page.evaluate(() => [!document.getElementById('m-gate').hidden, document.querySelectorAll('#pl-grid .pl-rm').length]);
+    ok(gate[0] === true && gate[1] === 0, 'Manage Players: the grown-up check first, nothing to remove before it is answered (' + gate.join(' | ') + ')');
+    for (const d of await page.evaluate(() => window.__tryline.kids.gate().answer)) await page.click('#pg-k' + d);
+    await page.waitForTimeout(100);
+    const rms = await page.evaluate(() => [...document.querySelectorAll('#pl-grid .pl-rm')].map(b => b.dataset.rm + ':' + b.getAttribute('aria-label')).join(', '));
+    ok(rms === 'p2:Remove Ben, p3:Remove Cat' && await page.evaluate(() => document.getElementById('pl-manage').textContent) === 'Done', 'answered: a Remove under Ben and Cat, none under Ann (playing now), and Done (' + rms + ')');
+    await page.click('#pl-grid [data-rm="p3"]'); await page.waitForTimeout(50);
+    const card = await page.evaluate(() => [!document.getElementById('m-remove').hidden, document.getElementById('rm-q').textContent, document.getElementById('rm-line').textContent, document.getElementById('rm-go').textContent, document.getElementById('rm-keep').textContent, document.activeElement && document.activeElement.id, document.getElementById('s-players').inert]);
+    ok(json(card) === json([true, 'Remove Cat?', 'Cat\u2019s career, Head Coach, championships, cups, Locker and records go from this device. This can\u2019t be undone.', 'Remove Cat', 'Keep Cat', 'rm-keep', true]), 'Remove Cat?: what goes, that it cannot be undone, Keep Cat focused, the rest of the page inert (' + card.join(' | ') + ')');
+    await page.click('#rm-go');
+    ok(await page.evaluate(() => !document.getElementById('m-remove').hidden && !!localStorage.getItem('tryline.p.p3')), 'the tap that opened it, read twice, removes nobody');
+    await page.keyboard.press('Escape');
+    ok(await page.evaluate(() => document.getElementById('m-remove').hidden && !!localStorage.getItem('tryline.p.p3') && !document.getElementById('s-players').inert), 'Escape is Keep: Cat kept, the page live again');
+    await page.click('#pl-grid [data-rm="p3"]'); await page.waitForTimeout(600); await page.click('#rm-go'); await page.waitForTimeout(100);
+    const gone = await page.evaluate(() => [localStorage.getItem('tryline.p.p3'), JSON.parse(localStorage.getItem('tryline.players')).list.map(e => e.id).join(), JSON.parse(localStorage.getItem('tryline.players')).gone.length, [...document.querySelectorAll('#pl-grid .pl-card')].map(b => b.dataset.id || 'add').join()]);
+    ok(json(gone) === json([null, 'p1,p2', 0, 'p1,p2']), 'Remove Cat: her save gone, out of the index, and off the picker (' + gone.join(' | ') + ')');
+    await page.click('#pl-grid [data-rm="p2"]'); await page.waitForTimeout(600); await page.click('#rm-go'); await page.waitForTimeout(100);
+    const last = await page.evaluate(() => [document.querySelectorAll('#pl-grid .pl-rm').length, document.getElementById('pl-manage').hidden, JSON.parse(localStorage.getItem('tryline.players')).list.length]);
+    ok(json(last) === json([0, true, 1]), 'Ben too: Ann alone, nothing more to remove, no Manage Players (' + last.join(' | ') + ')');
+    await page.click('#pl-grid [aria-current="true"]'); await page.waitForTimeout(100);
+    ok(await page.evaluate(() => document.getElementById('b-player').hidden && localStorage.getItem('tryline.v1').includes('"who":"p1"')), 'and the home has no badge: one player again, her save as it was');
     ok(!errors.length, 'no page errors (' + errors.slice(0, 3).join(' | ') + ')');
     await ctx.close();
     // six players and Add Player, and Manage Players, at every size
