@@ -36028,9 +36028,11 @@ const dkTalk = (x, y, c = DK.ink) => `<path fill="none" stroke="${c}" stroke-wid
 const dkMic = (x, y, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})"><path fill="${DK.coach}" d="M-1.8 0h3.6l-.8 11h-2z"/><circle cy="-3" r="4" fill="${DK.dim}"/></g>`;   // its head up at r 0
 const dkBoard = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${DK.woodHi}"/><rect stroke="none" x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" fill="${DK.coach}"/>`;   // a chalkboard on the wall
 const dkTent = (x, y, c) => `<path fill="${c}" d="M${x - 13} ${y}L${x} ${y - 17}L${x + 13} ${y}z"/><path fill="${DK.ink}" d="M${x} ${y - 9}L${x - 4} ${y}h8z"/>`;   // a camp's tent on the horizon
+/* (20 Dec 2026) the review: the armband was a thin gold stripe along the arm, about 4 px at card size, and the one held up read as a ring or a
+   halo. It is a band round the arm now, wider than the arm and outlined, and the one held up a gold cuff */
 const dkBand = (x, y, o = {}) => { const e = (DK_POSE[o.pose] || DK_POSE.stand).af[0], s = o.s || 1, p = t => (6.5 + (e[0] - 6.5)*t).toFixed(1) + ' ' + (-30 + (e[1] + 30)*t).toFixed(1);   // the captain's armband: plain gold, on the front arm of
-  return `<path fill="none" stroke="${DK.gold}" stroke-width="3.6" stroke-linecap="butt" transform="translate(${x} ${y}) scale(${s*(o.f || 1)} ${s})" d="M${p(.25)}L${p(.85)}"/>`; };   // the figure drawn with the same x, y and o
-const dkArmband = (x, y) => `<g transform="translate(${x} ${y}) rotate(-15)"><ellipse rx="7.5" ry="3.8" fill="none" stroke-width="5.8"/><ellipse rx="7.5" ry="3.8" fill="none" stroke="${DK.gold}" stroke-width="2.8"/></g>`;   // the armband held up
+  return `<g fill="none" stroke-linecap="butt" transform="translate(${x} ${y}) scale(${s*(o.f || 1)} ${s})"><path stroke="${DK.ink}" stroke-width="9.6" d="M${p(.18)}L${p(.92)}"/><path stroke="${DK.gold}" stroke-width="7" d="M${p(.26)}L${p(.84)}"/></g>`; };   // the figure drawn with the same x, y and o
+const dkArmband = (x, y) => `<g transform="translate(${x} ${y}) rotate(-12)"><path fill="${DK.gold}" d="M-7.5-2.5v5.5a7.5 2.8 0 0 0 15 0v-5.5z"/><ellipse cy="-2.5" rx="7.5" ry="2.8" fill="${DK.gold}"/><ellipse cy="-2.5" rx="5.2" ry="1.6" fill="${DK.ink}" stroke="none"/></g>`;   // the armband held up: a gold cuff
 DK_POSE.ride = { ab:[[5, -24], [13, -21]], af:[[9, -25], [16, -22]], lb:[[7, -6], [1, 1]], lf:[[10, -12], [8, -3]] };   // on a bike (dkBike): hands on the bars, feet on the pedals
 const dkBike = (x, y, s = 1) => { const d = 'M-17-9.5H0L-3-21L12-24L19-9.5M-17-9.5L-3-21M0-9.5L12-24L13-31M10-31h5';   // a plain bike on the ground at y; its rider is dkPlayer(x - 3s, y - 9s, { pose:'ride', s })
   return `<g transform="translate(${x} ${y}) scale(${s})" fill="none"><circle cx="-17" cy="-9.5" r="9.5" stroke-width="2.8"/><circle cx="19" cy="-9.5" r="9.5" stroke-width="2.8"/><path stroke-width="4.4" d="${d}"/><path stroke="${DK.gold}" stroke-width="2" d="${d}"/><path fill="${DK.ink}" d="M-7-23h8v3h-8z"/></g>`; };
@@ -36214,7 +36216,7 @@ const DILEMMA_ART = {
   'path.regional-camp':() => dkOut(58) + dkTent(36, 58, DK.gold) + dkTent(62, 58, DK.water) + dkTent(164, 58, DK.gold)   // Regional camp: training at the camp's tents
     + dkCone(30, 90) + dkCone(176, 92) + dkYou(104, 94, { pose:'carry', s:1.2, mouth:'open', hold:(x, y) => dkBall(x + 2, y - 1, -20) }) + dkDrop(88, 38) + dkDrop(82, 47),
   'path.coach-the-juniors':() => DILEMMA_ART['minis.0'](),                                                   // the same choice as Help Coach
-  'path.take-the-armband':() => dkOut(58) + dkYou(94, 94, { pose:'hold', s:1.2, mouth:'open', hold:(x, y) => dkArmband(x + 1, y - 6) })   // Take the armband: you hold it up
+  'path.take-the-armband':() => dkOut(58) + dkYou(94, 94, { pose:'hold', s:1.2, mouth:'open', hold:(x, y) => dkArmband(x + 4, y - 5) })   // Take the armband: you hold it up
     + dkMate(152, 93, { pose:'cheer', f:-1, s:1.05, skin:0, hair:4, style:'tied', mouth:'open' }) + dkSpark(130, 18, DK.flood, 1.3) + dkSpark(88, 14, DK.flood) + dkHeart(40, 34, DK.morale, 1.3),
   'path.back-a-teammate':() => dkOut(58) + dkMate(140, 93, { pose:'hold', f:-1, s:1.1, skin:5, hair:0, mouth:'open' }) + dkBand(140, 93, { pose:'hold', f:-1, s:1.1 })   // Back a teammate: they take the armband, you cheer them on
     + dkYou(80, 94, { pose:'cheer', s:1.2, mouth:'open' }) + dkSpark(30, 28, DK.spirit, 1.2) + dkSpark(176, 24, DK.spirit),
