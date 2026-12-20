@@ -113,11 +113,11 @@ for (const [what, text] of Object.entries(FIX)) {
 }
 
 // ---------- 2. today's one save into player 1 ----------
-const IDX1 = json({ v:1, on:'p1', n:1, list:[{ id:'p1', c:0 }], gone:[] });
+const IDX1 = json({ v:1, on:'p1', n:1, list:[{ id:'p1', c:0 }], gone:[] }), IDX1B = json({ v:1, on:'p1', n:1, list:[{ id:'p1', c:0 }], gone:[], b:'p1' });
 for (const [what, text] of Object.entries(FIX)) {
   const mem = text ? { [V1]:text } : {};
   const a = page(mem, ['out.ok = T.players.ensure();']);
-  ok(a.ok === true && a.mem[IDX] === IDX1, `${what}: player 1 made, the index exact`);
+  ok(a.ok === true && a.mem[IDX] === (text ? IDX1B : IDX1), `${what}: player 1 made, the index exact${text ? ', the backup theirs (b)' : ''}`);
   if (text) {
     ok(a.mem[BAK] === text, `${what}: the backup is the save's exact text`);
     ok(a.mem[V1] === text.slice(0, -1) + ',"who":"p1"}', `${what}: tryline.v1 is the same text with who added at its end`);
@@ -203,6 +203,7 @@ function addPlayer(mem, name, steps = []) {
     'Add Player':{ mem:three, act:() => P.add(), keep:['Ann', 'Ben', 'Cat'] },
     'Cancel':{ mem:() => { const m = three(); m.set(K('p1'), save('Ann', 'p1')); m.set(V1, json({ settings:{ myClubLegacy:false }, profile:{ age:null, gender:null, look:null }, who:'p4' })); m.set(IDX, json({ v:1, on:'p4', n:4, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }, { id:'p4', c:3, fresh:1, prev:'p1' }], gone:[] })); return m; }, act:() => P.cancel(), keep:['Ann', 'Ben', 'Cat'] },
     'Remove':{ mem:three, act:() => P.remove('p3'), keep:['Ann', 'Ben'] },
+    'Remove with the backup':{ mem:() => { const m = three(); m.set(V1, save('Ben', 'p2')); m.set(K('p1'), save('Ann', 'p1')); m.delete(K('p2')); m.set(BAK, save('Ann')); m.set(IDX, json({ v:1, on:'p2', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }], gone:[], b:'p1' })); return m; }, act:() => P.remove('p1'), keep:['Ben', 'Cat'] },
   };
   const nameIn = t => { const s = parse(t); return s && s.profile && s.profile.name; };
   const where = name => [...mem.keys()].filter(k => (k === V1 || /^tryline\.p\./.test(k)) && nameIn(mem.get(k)) === name);
@@ -280,6 +281,20 @@ function addPlayer(mem, name, steps = []) {
     ok(!mem.has(K('p3')) && same(P.list().gone, []) && P.list().list.length === 2, 'a removal cut short is finished at the launch');
     mem = three(); mem.set(IDX, json({ v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }], gone:['p1'] })); P.reset(); X.load();
     ok(mem.has(V1) && nameIn(mem.get(V1)) === 'Ann' && P.list().gone.length === 0, 'and never for the active player: that removal is cancelled');
+    // the backup goes with the player it was made from, and only with them (the review, 20 Dec 2026: Remove left player 1's game in it)
+    const fam = () => { const m = three(); m.set(V1, save('Ben', 'p2')); m.set(K('p1'), save('Ann', 'p1')); m.delete(K('p2')); m.set(BAK, save('Ann')); m.set(IDX, json({ v:1, on:'p2', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }], gone:[], b:'p1' })); return m; };
+    mem = fam(); P.reset(); X.load();
+    await P.remove('p3');
+    ok(mem.get(BAK) === save('Ann') && P.list().b === 'p1', 'Cat removed: the backup, Ann\'s, stays');
+    await P.remove('p1');
+    ok(!mem.has(BAK) && !mem.has(K('p1')) && !('b' in parse(mem.get(IDX))) && same(Object.keys(parse(mem.get(IDX))), ['v', 'on', 'n', 'list', 'gone']) && !keysOf(mem).includes('Ann') && ![...mem.values()].some(v => v.includes('"Ann"')), 'Ann removed: her parked save and the backup gone, nothing of hers or her name left on the phone');
+    mem = fam(); mem.set(IDX, json({ v:1, on:'p2', n:3, list:[{ id:'p2', c:1 }, { id:'p3', c:2 }], gone:['p1'], b:'p1' })); P.reset(); X.load();
+    ok(!mem.has(BAK) && !mem.has(K('p1')) && same(P.list().gone, []) && !('b' in P.list()), 'a removal of Ann cut short: finished at the launch, the backup with it');
+    mem = fam(); mem.set(IDX, json({ v:1, on:'p2', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }], gone:[] })); P.reset(); X.load();
+    await P.remove('p1');
+    ok(mem.get(BAK) === save('Ann'), 'an index with no b (whose backup it is not known): the backup is never removed');
+    mem = new Map([[V1, save('Ann')], [BAK, save('Zed')]]); P.reset(); X.load(); P.ensure();
+    ok(!('b' in P.list()) && mem.get(BAK) === save('Zed'), 'a backup already here from another save is never taken for this player\'s');
   }
 
   // 11. the index's guard

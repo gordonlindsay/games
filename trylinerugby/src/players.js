@@ -8,15 +8,17 @@
    - tryline.v1 (STORE) stays the active player's save, in today's shape, so save(), the app's copy (native.js) and every tool keep
      working on it. A phone that never adds a player keeps its storage byte for byte: no index, no who, no badge, no picker.
    - The first Add Player writes tryline.v1.before-players, the exact text of the save at that moment, read back before anything else
-     is written, and never overwritten or removed by this build: whatever goes wrong later, the one save a family had is still there.
-   - From then on tryline.players is the index ({ v, on, n, list, gone }: the active player, the last id given, the players in the order
-     made, and any being removed), tryline.v1 carries who (the active player's id), and each other player's save is parked under
+     is written, and never overwritten: whatever goes wrong later, the one save a family had is still there. It goes only with the player
+     it was made from, when a grown-up removes them (the index's b: 20 Dec 2026, the review found Remove left player 1's whole game, name
+     and all, in the backup, where the Remove card and the privacy policy both say their game goes from the device).
+   - From then on tryline.players is the index ({ v, on, n, list, gone, b }: the active player, the last id given, the players in the order
+     made, any being removed, and the player the backup was made from), tryline.v1 carries who (the active player's id), and each other player's save is parked under
      tryline.p.<id>, the exact text it had. Names, ages and looks live in each save's own profile, never in the index, so they can never
      drift from the save they describe.
    - A player change happens in storage, one key a write, each read back, and then the page loads again: nothing is ever restored over a
      live game, so no value of the last player can be left behind. tryline.v1 names its own player and is always the newest copy, so a
      launch settles any sequence cut short from that one fact (playersBoot). Nothing is deleted but a parked copy tryline.v1 provably
-     supersedes (its who is that player) or the save of a player marked gone; a tryline.p.* key the index does not list is never deleted.
+     supersedes (its who is that player) or the save of a player marked gone (and the backup, where it was made from theirs); a tryline.p.* key the index does not list is never deleted.
    - Once tryline.v1 holds the next player, a save() before the reload would write the last player's game over it: playersLeaving stops
      every save from that point, and the page always reloads.
    - The phone's, carried on every change: Sound, Commentary, the camera, the two player rows and the last Skills Duel (PLAYERS_PHONE),
@@ -89,9 +91,13 @@ function cleanPlayers(o) {
   const gone = Array.isArray(o.gone) ? [...new Set(o.gone.filter(id => typeof id === 'string' && PLAYERS_ID.test(id)))] : [];
   const top = Math.max(...list.map(e => playersNum(e.id)), ...gone.map(playersNum));
   if (!Number.isInteger(o.n) || o.n < top || o.n > 999) return null;
-  return { v:1, on:o.on, n:o.n, list, gone };
+  const out = { v:1, on:o.on, n:o.n, list, gone };
+  if (typeof o.b === 'string' && (ids.has(o.b) || gone.includes(o.b))) out.b = o.b;   // the backup's player, while they are a player
+  return out;
 }
-const playersText = p => JSON.stringify({ v:1, on:p.on, n:p.n, list:p.list, gone:p.gone });
+const playersText = p => JSON.stringify({ v:1, on:p.on, n:p.n, list:p.list, gone:p.gone, ...(p.b ? { b:p.b } : {}) });
+/* What a removed player leaves in storage, every key to go: their parked save, and the backup where it was made from their save. */
+const playersOwn = (p, id) => [playersSaveKey(id), ...(p.b === id ? [PLAYERS_BAK] : [])];
 function playersParse(text) { try { return cleanPlayers(JSON.parse(text)); } catch (e) { return null; } }
 function playersWrite() { const ok = !!players && playersPut(PLAYERS_KEY, playersText(players)); playersLook(); return ok; }
 /* Two tabs, or the installed web app and a browser tab, on one phone (20 Dec 2026, the review: Switch Player in one, then any save in the
@@ -168,8 +174,9 @@ function playersBoot() {
   if (who && who === p.on && playersGet(playersSaveKey(p.on)) != null) playersDrop(playersSaveKey(p.on));   // a parked copy tryline.v1 supersedes
   for (const id of p.gone.slice()) {                         // removals cut short: finished, never for the active player
     if (id === p.on || id === who) { p.gone = p.gone.filter(x => x !== id); continue; }
-    playersDrop(playersSaveKey(id));
-    if (playersGet(playersSaveKey(id)) == null) { p.gone = p.gone.filter(x => x !== id); p.list = p.list.filter(e => e.id !== id); }
+    const own = playersOwn(p, id);
+    for (const k of own) playersDrop(k);
+    if (own.every(k => playersGet(k) == null)) { p.gone = p.gone.filter(x => x !== id); p.list = p.list.filter(e => e.id !== id); if (p.b === id) delete p.b; }
   }
   p.list = p.list.filter(e => e.id === p.on || playersGet(playersSaveKey(e.id)) != null);   // an Add Player cut short before its save was written
   players = p;
@@ -180,9 +187,10 @@ function playersBoot() {
 /* Idempotent. The backup first, read back; then the index; then a save, which stamps who. On any failure nothing more is written. */
 function playersEnsure() {
   if (players) return true;
-  const v1 = playersGet(STORE);
-  if (playersGet(PLAYERS_BAK) == null && playersSaveOf(v1) && !playersPut(PLAYERS_BAK, v1)) return false;
+  const v1 = playersGet(STORE), backup = playersGet(PLAYERS_BAK) == null && !!playersSaveOf(v1);
+  if (backup && !playersPut(PLAYERS_BAK, v1)) return false;
   const p = playersRebuild(v1) || { v:1, on:'p1', n:1, list:[{ id:'p1', c:0 }], gone:[] };   // parked saves already here (an index lost) are kept as players
+  if (backup || (playersGet(PLAYERS_BAK) === v1 && playersSaveOf(v1) && !playersWho(v1))) p.b = p.on;   // the backup is this save: it goes if they are removed. One already here from another save is never theirs
   if (!playersPut(PLAYERS_KEY, playersText(p))) return false;
   players = p; playersLook();
   save();
@@ -276,8 +284,13 @@ function playersRemove(id) {
   players.list = players.list.filter(e => e.id !== id);
   if (!players.gone.includes(id)) players.gone.push(id);
   if (!playersWrite()) { players.list = was.list; players.gone = was.gone; return null; }
-  const done = () => { if (!players) return; if (playersGet(playersSaveKey(id)) == null) { players.gone = players.gone.filter(x => x !== id); playersWrite(); } };
-  return playersDrop(playersSaveKey(id)).then(done, done);
+  const own = playersOwn(players, id);                       // their parked save, and the backup where it is theirs
+  const done = () => {
+    if (!players || !own.every(k => playersGet(k) == null)) return;
+    players.gone = players.gone.filter(x => x !== id); if (players.b === id) delete players.b;
+    playersWrite();
+  };
+  return Promise.all(own.map(playersDrop)).then(done, done);
 }
 /* The next launch opens on the home, not Who's Playing?: set before the game's own reloads (a change, a union, an update). */
 function playersQuiet() { playersSession('tryline.quiet', '1'); }
