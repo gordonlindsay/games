@@ -1950,7 +1950,7 @@ summary::-webkit-details-marker{display:none}
 .btn.su-back,.btn.su-skip,.btn.pk-sback,.btn.pk-skip,.btn.ck-pback,.btn.ck-skip{width:auto;flex:none;min-height:44px;min-width:88px;padding:4px 16px}
 .btn.su-back:disabled{visibility:hidden}   /* the first step's: nothing before it, its slot kept so the title stands where it does on every step */
 .su-name{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
-.su-name h2.title{font-size:34px;line-height:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.su-name h2.title{font-size:34px;line-height:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:.14em;margin-top:-.14em}   /* the room over a capital's accent inside the box that cuts a long title short, taken back from the gap above (20 Dec 2026, the review: ¿QUIÉN JUEGA? and TON PRÉNOM lost the accent on É) */
 .su-dots{display:flex;gap:6px;height:14px;align-items:center}   /* where the setup is: a bar a step */
 .su-dots i{width:24px;height:6px;border-radius:3px;background:var(--rule-hi)}
 .su-dots i.done{background:var(--chalk-dim)}
