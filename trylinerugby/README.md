@@ -2777,8 +2777,13 @@ the way in from the near post, with half a degree of thumb); it was 100 / 80 / 5
 arrow handed to him.
 
 **Easy's arrow on the posts (20 Dec 2026).** The aim is now his job. A player who reads the path loses little; one who
-never steers pays in the wind. Easy, kicking 3, 3,000 kicks a spot at SEED 11 (`kickBot`'s release, the arrow never
-moved), against the same kicker before, when the arrow he never moved was already aimed off:
+never steers pays in the wind. A player who steers the path's end dot to the middle of the posts has the aim Easy used to
+hand him, so for him kicks are no harder than before: steering the dot (drawn at the band of each aim) to the middle
+with half a degree of thumb, 3,000 kicks a spot at SEED 11, he makes 79, 54, 89, 79, 66, 57 and 75 at the seven spots
+below, against 80, 55, 90, 79, 66, 57 and 75 for `kickBot` before with the arrow handed to him (scratch runs, the review
+of 20 Dec 2026). The change bites for a child who does not steer, or stops short of the middle. Easy, kicking 3, 3,000
+kicks a spot at SEED 11 (`kickBot`'s release, the arrow never moved), against the same kicker before, when the arrow he
+never moved was already aimed off:
 
 | Easy, never steering | Before | After | After, by wind under 4 / 4 to 11 / 11 mph and over |
 |---|---|---|---|
