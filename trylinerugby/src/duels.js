@@ -400,7 +400,8 @@ function settle(c, res, act) {
   M.duelLog.fails = good ? 0 : M.duelLog.fails + 1;
   if (M.two) { const SD = sideOf(c.own).duel; SD.fails = good ? 0 : SD.fails + 1; }   // the catch-up aid counts each owner's own failures
   if (good) sfx('cheer');
-  if (['tackled', 'bighit'].includes(out)) { sfx('tackle'); buzz(25); }
+  if (out === 'tackled' || out === 'bighit') { sfx(out === 'bighit' && !matchMild() ? 'hit' : 'tackle'); buzz(25); }
+  else if (out === 'missed') sfx('whiff');
   say(verdict, good ? '' : 'small', ours ? c.U.team : c.O.team, good && res === 'perfect' && c.kind !== 'block' ? K_('Perfect') : null);
   if (M.duels === 'instant') { applyDuel(c); return; }
   c.skipAt = c.t + DUEL_SKIP;
@@ -454,7 +455,7 @@ function applyDuel(c) {
       break;
     }
     case 'past:tackled': case 'pass:tackled':
-      put(U, at(-0.4), true); put(O, at(0.4)); countTk(O.team, true); tackle(U, O); break;
+      put(U, at(-0.4), true); put(O, at(0.4)); countTk(O.team, true); tackle(U, O, { heard:true }); break;
     case 'past:broken': case 'pass:broken': {
       const lat = c.res === 'early' && c.act ? 0.8*c.act : 0;
       put(U, at(1.0, lat), true); put(O, at(0.4));
@@ -492,11 +493,11 @@ function applyDuel(c) {
     }
     case 'tackle:bighit':
       put(O, at(1.9), true); put(U, at(1.3));
-      countTk(U.team, true); tackle(O, U, { dom:true, domP:DOM_TURN[c.res === 'perfect' ? 1 : 0] }); lockerTally('hits', U.team);   // a Tackle duel's Big Hit, for the Locker (src/locker.js)
+      countTk(U.team, true); tackle(O, U, { heard:true, dom:true, domP:DOM_TURN[c.res === 'perfect' ? 1 : 0] }); lockerTally('hits', U.team);   // a Tackle duel's Big Hit, for the Locker (src/locker.js)
       U.down = 0.4; U.tcd = 0.4;
       break;
     case 'tackle:tackled':
-      put(U, at(0.3)); put(O, at(0.9), true); countTk(U.team, true); tackle(O, U); break;
+      put(U, at(0.3)); put(O, at(0.9), true); countTk(U.team, true); tackle(O, U, { heard:true }); break;
     case 'tackle:missed':
       put(U, toWorld(own, K.x, K.y)); U.down = 0.75; U.vx = U.vy = 0; put(O, at(-1.2), true); M.stats.broken++; countTk(U.team, false); break;
     case 'block:intercept':

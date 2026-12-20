@@ -146,6 +146,16 @@ const pressByline=r=>{                                  // the whole byline: its
   const rest=r.byline.split(' · ').slice(2).join(' · ');
   return pressDate(r.byline)+(rest?' · '+(r.say&&r.say.result?pressSay(r.say.result):rest):'');
 };
+// Kept and recent can have separate copies after loading. Track the story ID without changing the saved career.
+const openedCuttings = new WeakMap();
+function openCutting(a,r){
+  if(!r || (r.type!=='paper' && r.type!=='county'))return;
+  if(!openedCuttings.has(a))openedCuttings.set(a,new Set());
+  const seen=openedCuttings.get(a);
+  if(seen.has(r.id))return;
+  seen.add(r.id);
+  menuSound('press');
+}
 function scrapbook(cr,root,chosen='',saved=false){
   const a=cr.path,all=collectPress(a),items=saved?a.book:all;
   const r=items.find(v=>v.id===chosen)||items[0];
@@ -165,6 +175,7 @@ function scrapbook(cr,root,chosen='',saved=false){
     target.focus({preventScroll:true});
   };
   bind('.book-filter button',i=>redraw('',!!i,'.book-filter [aria-pressed=true]'));
-  bind('[data-clip]',i=>redraw(items[i].id,saved,'[data-clip][aria-pressed=true]'));
+  bind('[data-clip]',i=>{redraw(items[i].id,saved,'[data-clip][aria-pressed=true]');openCutting(a,items[i]);});
   bind('#keep-story',()=>{bookmarkStory(a,r);save();redraw(r.id,saved,'#keep-story');});
+  return r;
 }

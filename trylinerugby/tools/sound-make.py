@@ -7,6 +7,8 @@ RAW_DIR holds the CC0 downloads under their own names, archives unpacked into x-
 LICENCES.md), and the crowd's ElevenLabs takes in elevenlabs/ under the names they were saved as (bed-d.mp3 and so on for the 2026-12-19
 takes, the prompt each was made from in SRC; the owner's own takes of 2026-12-20 under the names ElevenLabs gave them). --only makes just those keys and keeps every other key's files as the table in src/sound.js has them,
 so the crowd can be made again from its takes without the CC0 downloads (and the other way round).
+For the 29 match, Head Coach and Career takes, put the edited <key>-<letter>.mp3 masters in RAW_DIR/elevenlabs/.
+Use --only tackle,whiff,hit,whistle,penalty,long,fulltime,horn,trip,magnet,teamsheet,message,press,applause for this set.
 Nothing here is shipped or run by the game: it is how the files were made, so they can be made again.
 Needs numpy, scipy and ffmpeg. Without --write it prints what it would make and the loudness of each.
 
@@ -15,7 +17,7 @@ list says where the sound starts, so the encoder's 1024 samples of priming are n
 caught by the length: every file is a whole number of 1024-sample frames). Loudness: each file is set so
 that, played at its SOUND.level through the bus, it is as loud as the synthesised recipe it replaces (TARGET: the loudest
 50 ms through the real bus, from soundRender in Chrome; the crowd sounds by their loudest 400 ms, the bed by its RMS).
-CAL holds the small corrections measured afterwards in Chrome, where the bus's limiter takes a loud sound down.
+The new match and menu takes start from the target levels below. CAL contains the corrections for the mixer's processing, from Chrome for the original bank and offline Web Audio renders for the new takes.
 """
 import hashlib, json, os, re, subprocess, sys
 import numpy as np
@@ -96,7 +98,37 @@ for sid, name, what in [('own-ambient', 'Ambient_elevenlabs_audio_GBt8lX9iShL2Ba
                         ('own-rising', 'Rising_elevenlabs_audio_mC3DB0Y4ZrTBIeBycuKh.mp3', 'a crowd rising to a roar and settling (the owner\'s take, saved as Rising)'),
                         ('own-celebrating', 'Celebrating_elevenlabs_audio_qY0o9GECIdaMfGOWwmCF.mp3', 'a crowd erupting and dying away (the owner\'s take, saved as Celebrating)')]:
   SRC[sid] = (OWN_PAGE, OWN_BY, OWN, f'elevenlabs/{name}', what)
-MADE_BY = {ELEVEN:MADE, OWN:OWN_MADE}
+# Match, Head Coach and Career. The packer reads the prepared MP3s, including the two edited full-time whistles.
+SFX_PAGE, SFX_DATE = 'ElevenLabs Sound Effects v2', '2026-12-20'
+SFX_SOURCE = 'Generated with ElevenLabs Sound Effects v2 for TryLine Rugby'
+SFX = {  # length of the edited take, number of takes, original prompt
+  'whistle': (0.7, 3, "Single short sharp blast of a referee's pea whistle, outdoor rugby pitch, close, no crowd, no music, no voice"),
+  'penalty': (1.2, 3, "One firm, loud referee's pea whistle blast for a penalty, held about one second, outdoor rugby pitch, close, no crowd, no music, no voice"),
+  'long': (2, 2, "One long referee's whistle blast to end the half, outdoor rugby pitch, close, no crowd, no music, no voice"),
+  'fulltime': (3, 2, "Referee blows full time: two short whistle blasts then one long blast, outdoor rugby pitch, close, no crowd, no music, no voice"),
+  'horn': (1.5, 2, "Stadium hooter sounding once at the end of time in a rugby match, outdoor, no crowd, no music, no voice"),
+  'hit': (0.7, 3, "Heavy rugby tackle, shoulder slamming into a player's torso, deep body thud with padding and shirt rustle, short grunt, outdoor grass, no crowd, no music"),
+  'tackle': (0.5, 3, "Rugby tackle, two players colliding and going down on grass, muffled body thud, no crowd, no music, no voice"),
+  'trip': (0.5, 2, "Rugby player tripped by an ankle tap, boot clipping a heel and a stumble on grass, short, no crowd, no music, no voice"),
+  'whiff': (0.4, 2, "Missed tackle, quick rush of air and boots sliding on grass as a player dives and misses, no crowd, no music, no voice"),
+  'magnet': (0.5, 2, "One small rubber-backed player magnet sliding a few centimetres across a white rugby tactics board and settling with a soft dry click, close, quiet room, no squeak, no music, no voice"),
+  'teamsheet': (0.7, 1, "One sheet of paper slides under the spring clip of a coach’s clipboard, one firm muted snap and a brief paper rustle, close, dry, no echo, no music, no voice"),
+  'message': (0.6, 1, "A phone vibrates once briefly on a wooden changing-room bench, soft low buzz with a tiny wooden rattle, close, no notification chime, no music, no voice"),
+  'press': (0.9, 1, "One folded local newspaper opened by hand, a crisp newsprint flutter then a soft page settling on a table, close, quiet room, no music, no voice"),
+  'applause': (2.5, 2, "A small group of rugby teammates giving a short spontaneous round of warm applause in a tiled changing room, a few boots tapping the floor, natural room reflections, quick decay, no stadium crowd, no cheering, no music, no speech"),
+}
+
+def takes(key):
+  dur, count, prompt = SFX[key]
+  out = []
+  for letter in 'abc'[:count]:
+    take = f'{key}-{letter}'
+    sid = 'sfx-' + take
+    SRC[sid] = (SFX_PAGE, ELEVEN_BY, SFX_SOURCE, f'elevenlabs/{take}.mp3', f'"{prompt}"')
+    out.append(dict(dur=dur, fadeout=0.012, layers=[L(sid)]))
+  return out
+
+MADE_BY = {ELEVEN:MADE, OWN:OWN_MADE, SFX_SOURCE:SFX_DATE}
 EL = (ELEVEN, OWN)                                            # the crowd's licences: every take was made with ElevenLabs
 fetched = lambda sid: MADE_BY.get(SRC[sid][2], FETCHED)
 NOTES = {   # what a source's own page says that its download does not
@@ -113,22 +145,25 @@ def BODY(src, db, **o): return L(src, hp=150, lp=380, db=db, **o)   # a crowd ta
 # the loudest-window target through the bus (dB), from soundRender in Chrome, 2026-11-09: what the recipes measure. The roar's again on 2026-12-19, at its
 # new level of 0.85 (0.6 before: raised so the try stands 6 dB over the louder crowd at full cry); the limiter takes 0.4 dB of the 3 the level adds
 TARGET = { 'kick':-20.2, 'strike':-19.4, 'post':-20.5, 'pass':-41.0, 'catch':-37.8, 'fumble':-29.8, 'bounce':-28.1, 'tackle':-26.0,
+  'whistle':-22, 'penalty':-21, 'long':-22, 'fulltime':-22, 'horn':-23, 'trip':-26,
+  'magnet':-32, 'teamsheet':-29, 'message':-30, 'press':-32, 'applause':-26,
   'hit':-17.8, 'whiff':-38.3, 'whoosh':-35.3, 'roar':-18.6, 'cheer':-26.3, 'groan':-26.2, 'bed':-44.2,
   'rouse':-38.2 }   # rouse has no recipe: the excited crowd's file is set 6 dB over the murmur's (src/sound.js, SOUND.crowd.rouse sets how much of it is heard at full cry)
 # SOUND.level, and the bed's peak (the rouse's with it) as 1: the bed and the rouse are made as loud as the recipe at a peak of 1, and SOUND.bed.peak
 # (3.2 since 2026-12-19) lifts the recording and the recipe alike, so the two still match and these numbers keep their meaning
 LEVEL = { 'kick':1.2, 'strike':1.2, 'post':1.25, 'pass':2, 'catch':0.9, 'fumble':0.45, 'bounce':1, 'tackle':0.72, 'hit':1.35, 'whiff':1.25,
+  'whistle':1, 'penalty':1, 'long':1, 'fulltime':1, 'horn':0.55, 'trip':1.5, 'magnet':1, 'teamsheet':1, 'message':1, 'press':1, 'applause':1,
   'whoosh':0.6, 'roar':0.85, 'cheer':0.55, 'groan':0.58, 'bed':1, 'rouse':1 }
 WINDOW = { 'roar':0.4, 'cheer':0.4, 'groan':0.4 }                     # seconds; the rest 0.05, and a loop (the bed, the rouse) its RMS
 # roar -5.0 since 2026-12-20 (-5.4 before): the owner's Celebrating measured 0.4 dB under the recipe in Chrome at -5.4
 CAL = {'tackle': 0.9, 'pass': 2.4, 'catch': 3.4, 'kick': 2.4, 'bounce': 1.7, 'whoosh': -0.1, 'whiff': -0.5, 'hit': -0.5, 'bed': -4.9, 'roar': -5.0, 'cheer': -5.4, 'groan': -5.9, 'strike': -0.7, 'post': 0.8, 'fumble': -5.3, 'rouse': -4.9}                                                              # dB, measured in Chrome afterwards (the limiter)
+# Loudest 50 ms compared with the fallback through the same Web Audio graph (eight renders per cue).
+CAL.update(whistle=-5.6, penalty=-5.2, long=-5.0, fulltime=-5.0, horn=-3.6,
+           magnet=-6.1, teamsheet=-5.0, message=-4.5, press=-5.0, applause=-5.5)
 TRIM = 0.62                                                           # SOUND.trim: below the limiter, what the bus does to a level
 
 OUTS = {   # in the order the game fetches them: the most frequent first
-  'tackle':[dict(dur=0.32, layers=[L('kpm0', start=0.01), L('cloth2', start=0.08, db=-5), L('sand1', at=0.04, db=-16, dur=0.12)]),
-            dict(dur=0.32, layers=[L('kpm1', start=0.015), L('cloth4', start=0.06, db=-6), L('sand2', at=0.04, db=-16, dur=0.12)]),
-            dict(dur=0.32, layers=[L('kpm2', start=0.02), L('cloth1', start=0.17, db=-5), L('sand1', at=0.05, db=-17, dur=0.12)]),
-            dict(dur=0.32, layers=[L('kpm3', start=0.015), L('cloth3', start=0.13, db=-5), L('sand2', at=0.05, db=-17, dur=0.12)])],
+  'tackle':takes('tackle'),
   'pass':  [dict(dur=0.14, layers=[L('swish10', start=0.005), L('thwack2', db=-14, rate=1.3)]),
             dict(dur=0.12, layers=[L('swish11', start=0.01), L('thwack2', db=-14, rate=1.4)]),
             dict(dur=0.1, layers=[L('swish13', start=0.005), L('thwack2', db=-14, rate=1.2)])],
@@ -140,9 +175,7 @@ OUTS = {   # in the order the game fetches them: the most frequent first
             dict(dur=0.2, layers=[L('grass4', rate=1.1), L('ksm4', db=-6), L('sand2', db=-16, dur=0.06)])],
   'whoosh':[dict(dur=0.2, layers=[L('swish5', start=0.01, rate=1.25)]), dict(dur=0.2, layers=[L('swish6', start=0.01, rate=1.2)]),
             dict(dur=0.22, layers=[L('swish7', start=0.01, rate=1.15)])],
-  'whiff': [dict(dur=0.15, layers=[L('swish4', start=0.02, rate=1.4)]), dict(dur=0.15, layers=[L('swish9', start=0.02, rate=1.35)])],
-  'hit':   [dict(dur=0.6, layers=[L('kph1', start=0.01), L('punch2', db=-5), L('cloth4', start=0.06, db=-4), L('grass1', at=0.09, db=-6)]),
-            dict(dur=0.6, layers=[L('kph3', start=0.01), L('punch3', db=-5), L('cloth2', start=0.08, db=-4), L('grass2', at=0.1, db=-6)])],
+  **{k:takes(k) for k in SFX if k != 'tackle'},
   # The crowd: ElevenLabs takes, each its own shape kept (a roar does not build: it erupts at once, and the build before a try is the crowd's excitement
   # and the rouse under it). The bed is cut under 200 Hz (100 until 2026-12-19): it is set by its RMS, so what a phone speaker cannot play no longer takes up its level, and raising it
   # (SOUND.bed.peak) makes it clearer, not boomier.
@@ -350,6 +383,9 @@ def credits(made):
   lines = ['var CREDITS = {']
   for key, files in made.items():
     for fn, d, m, spec in files:
+      if key in SFX:
+        lines.append(f"  '{fn}':'made with {SFX_PAGE} for this game',")
+        continue
       by = []
       for sid, _ in spec['layers']:
         page, author = SRC[sid][0], SRC[sid][1]
@@ -388,7 +424,8 @@ def did(spec):
   elif 'fadein' in spec or 'fadeout' in spec: s += f". Trimmed to {spec['dur']:g} s, its own shape kept, faded in over {spec.get('fadein', 0.001)*1000:g} ms and out over {spec.get('fadeout', 0.06):g} s"
   else: s += f". Trimmed to {spec['dur']:g} s, faded"
   if spec.get('even'): s += f". Levelled slowly ({spec['even'][0]:g} s, {int(spec['even'][1]*100)}% of the way to even), so the take's swells are gentler"
-  if any(SRC[sid][2] in EL for sid, _ in spec['layers']): s += '. Stereo take mixed to mono'
+  if any(SRC[sid][2] in MADE_BY for sid, _ in spec['layers']): s += '. Stereo take mixed to mono'
+  if SRC[spec['layers'][0][0]][2] == SFX_SOURCE: return s + '. Gain set to the game target, mono, 48 kHz, AAC in .m4a'
   return s + ('. Gain set 6 dB over the bed\'s' if spec is OUTS.get('rouse', [None])[0] else '. Gain set to match the recipe through the bus') + '; mono, 48 kHz, AAC in .m4a'
 
 def licences(made):
@@ -402,14 +439,13 @@ def licences(made):
     f'commercial use. The bed, the rouse and the roars are three takes the owner made and picked by ear on {OWN_MADE} (Ambient, Rising and',
     f'Celebrating; their prompts were not given with the takes). The cheers and groans are from {MADE} (model eleven_text_to_sound_v3): each take\'s prompt',
     'is listed below, three or four takes of each prompt were made, and the ones used were picked by measurement.',
-    'Every other recording in this folder is CC0 (public domain): no attribution is',
-    f'needed and nothing can be withdrawn. Each of those is made from the sources listed for it, checked on its own page on {FETCHED},',
-    'the day they were fetched. Kenney\'s packs are CC0 as a whole (their License.txt says so too). Neither the downloads nor the takes',
-    'are in the repository. `tools/sound-make.py` makes these files again from them.', '',
-    'Synthesised in `src/sound.js`, with no recording: Pea Whistle and Long Whistle (no CC0 referee\'s whistle on OpenGameArt or Kenney,',
-    'and Freesound refused the requests), Horn (no CC0 stadium hooter), Trip, Tick and Menu Tap (short cues made to be heard on a phone',
-    'speaker). Every recorded sound keeps its recipe too, which plays until the recording is in or if it cannot be had. The rouse (the',
-    'excited crowd, layered over the bed as a home attack nears the line) has no recipe: without it the bed alone follows the play.', '',
+    '', f'The 29 match, Head Coach and Career takes were generated with {SFX_PAGE} on {SFX_DATE}.',
+    'The source rows quote the original prompts. The packer uses edited stereo MP3s. The whistles and hooters were retimed,',
+    'including two short blasts and a long one for full time. Missed tackles were trimmed from the 0.5 s generation setting to 0.4 s.',
+    'The other recordings use the CC0 sources below, checked on their source pages on ' + FETCHED + '.',
+    'The original downloads and MP3s are kept outside the repository. `tools/sound-make.py` builds the game assets from them.', '',
+    'Kick-off, Tick, Menu Tap and Gather are synthesised in `src/sound.js`. If a recording is unavailable the game can',
+    'play its synthesised version. The rouse adds a second layer to the crowd and is optional.', '',
     '## Sources', '', '| Source | Page | Author | Licence | Its file | What it is |', '|---|---|---|---|---|---|']
   for sid in sorted(used):
     page, by, lic, path, what = SRC[sid]

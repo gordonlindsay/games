@@ -11459,6 +11459,7 @@ function restart(why, team, x, y) {
 }
 function restartNow(why, team, x, y) {                     // the restart with no look at the hooter: for a caller that settled the dead ball earlier (knockBeat, src/contact.js)
   const r = M.rules.restarts[why];
+  if (r.kind === 'scrum' && why !== 'maulHeldUp') sfx('whistle');   // a held maul has already been whistled
   RESTART_KIND[r.kind](team, x, y, r.label);
 }
 function kickoffFormation(kTeam, kx) {
@@ -11575,7 +11576,6 @@ function knockOn(p, why) {                                 // why: 'catch' (the 
   placeBall(p.x, p.y);
   sfx('fumble');
   if (knockBeat(p)) return;                                // PRESSURE: it hops for a beat before the whistle (src/contact.js)
-  sfx('whistle');
   restart('knockOn', 1-p.team, p.x, p.y);
 }
 function pickUp(p) {
@@ -12114,7 +12114,7 @@ function tackle(c, q, o) {
   if (o.tier == null) {                                      // the duels' tackles and Big Hit, and the drop-goal smother: the old body, with no new random draw
     c.down = 1.25; c.vx *= 0.2; c.vy *= 0.2; c.drop = null;
     q.down = 1.0; q.tcd = 1.0;
-    sfx('tackle'); buzz(30);
+    if (!o.heard) { sfx('tackle'); buzz(30); }
     if ((c.x-ownLine(team))*d < 0) {
       placeBall(c.x, c.y);
       restart('heldInGoal', 1-team, c.x, c.y);
@@ -12266,7 +12266,7 @@ function knockBeat(p) {                                    // a knock-on in a ma
   b.z = 1.0; b.vx = d*2.2 + 0.25*p.vx; b.vy = 0.25*p.vy; b.vz = 1.2;   // forward out of his hands, on along his run: that is what a knock-on is. No draw until it lands: the hops are the egg's
   eggStart(b, p.team, false, (p.vy >= 0 ? 1 : -1)*(K.spin[0] + K.spin[1])/2);
   const late = M.hooter && !M.demo;                        // the dead ball is decided at the knock-on, as deadBall does without the beat: one before the hooter keeps its scrum if the hooter goes in the beat
-  startSet({ kind:'knock', team, x, y, t:PRESSURE.knock, then:() => { sfx('whistle'); if (late) endHalf(); else restartNow('knockOn', team, x, y); } });
+  startSet({ kind:'knock', team, x, y, t:PRESSURE.knock, then:() => { if (late) endHalf(); else restartNow('knockOn', team, x, y); } });
   return true;
 }
 function eggLead(b) {                                      // where the chase runs for a hopping ball: where this hop comes down, or a little ahead of a roll; any other ball, where it is
@@ -12403,7 +12403,7 @@ function carrierChecks(c) {
 /* ---------- penalties and goal kicks ---------- */
 function penalty(team, x, y) {
   M.stats.pens++;
-  sfx('whistle');
+  sfx('penalty');
   placeBall(x, y);
   M.poss = team;
   startSet({ kind:'penalty', team, x, y, t:1.1, snap:true, label:T_('Penalty {0}##a side code', M.nat[team].id), then:s => {
@@ -13107,7 +13107,7 @@ function resolveScrum(c) {
   const mx = clamp(c.x + p, 15, 105), y = c.y;
   if (res === 'dom0' || res === 'dom1') {
     const t = res === 'dom0' ? 0 : 1, over = Math.abs(oppLine(t) - mx) <= 8;
-    say(over ? T_('Pushover##a scrum shoved over the try line') : T_('Scrum Penalty {0}##a side code', M.nat[t].id), '', t); sfx('whistle');
+    say(over ? T_('Pushover##a scrum shoved over the try line') : T_('Scrum Penalty {0}##a side code', M.nat[t].id), '', t);   // scoreTry or penalty supplies the whistle once the ruling stands
     finishCut(() => {
       if (over) { const q = nearestFree(t, mx, y) || M.players.find(p => p.team === t); q.x = oppLine(t) + dirOf(t)*0.8; q.y = y; scoreTry(q); }
       else restart('scrumPenalty', t, mx, y);
@@ -13797,7 +13797,8 @@ function settle(c, res, act) {
   M.duelLog.fails = good ? 0 : M.duelLog.fails + 1;
   if (M.two) { const SD = sideOf(c.own).duel; SD.fails = good ? 0 : SD.fails + 1; }   // the catch-up aid counts each owner's own failures
   if (good) sfx('cheer');
-  if (['tackled', 'bighit'].includes(out)) { sfx('tackle'); buzz(25); }
+  if (out === 'tackled' || out === 'bighit') { sfx(out === 'bighit' && !matchMild() ? 'hit' : 'tackle'); buzz(25); }
+  else if (out === 'missed') sfx('whiff');
   say(verdict, good ? '' : 'small', ours ? c.U.team : c.O.team, good && res === 'perfect' && c.kind !== 'block' ? K_('Perfect') : null);
   if (M.duels === 'instant') { applyDuel(c); return; }
   c.skipAt = c.t + DUEL_SKIP;
@@ -13851,7 +13852,7 @@ function applyDuel(c) {
       break;
     }
     case 'past:tackled': case 'pass:tackled':
-      put(U, at(-0.4), true); put(O, at(0.4)); countTk(O.team, true); tackle(U, O); break;
+      put(U, at(-0.4), true); put(O, at(0.4)); countTk(O.team, true); tackle(U, O, { heard:true }); break;
     case 'past:broken': case 'pass:broken': {
       const lat = c.res === 'early' && c.act ? 0.8*c.act : 0;
       put(U, at(1.0, lat), true); put(O, at(0.4));
@@ -13889,11 +13890,11 @@ function applyDuel(c) {
     }
     case 'tackle:bighit':
       put(O, at(1.9), true); put(U, at(1.3));
-      countTk(U.team, true); tackle(O, U, { dom:true, domP:DOM_TURN[c.res === 'perfect' ? 1 : 0] }); lockerTally('hits', U.team);   // a Tackle duel's Big Hit, for the Locker (src/locker.js)
+      countTk(U.team, true); tackle(O, U, { heard:true, dom:true, domP:DOM_TURN[c.res === 'perfect' ? 1 : 0] }); lockerTally('hits', U.team);   // a Tackle duel's Big Hit, for the Locker (src/locker.js)
       U.down = 0.4; U.tcd = 0.4;
       break;
     case 'tackle:tackled':
-      put(U, at(0.3)); put(O, at(0.9), true); countTk(U.team, true); tackle(O, U); break;
+      put(U, at(0.3)); put(O, at(0.9), true); countTk(U.team, true); tackle(O, U, { heard:true }); break;
     case 'tackle:missed':
       put(U, toWorld(own, K.x, K.y)); U.down = 0.75; U.vx = U.vy = 0; put(O, at(-1.2), true); M.stats.broken++; countTk(U.team, false); break;
     case 'block:intercept':
@@ -15267,7 +15268,10 @@ function matchUpdate(dt) {
   const clockOn = M.phase === 'play' || (M.phase === 'set' && M.set.kind !== 'try' && M.set.kind !== 'score');
   if (clockOn) {
     M.clock += dt; M.dclock += dt;
-    if (!M.hooter && M.clock >= periodLen()) { M.hooter = true; if (!M.demo) say(K_('Last Play')); }   // no hooter sound (the owner, 2026-12-19: "Stop the time up buzzer sound"): the banner says it
+    if (!M.hooter && M.clock >= periodLen()) {
+      M.hooter = true;
+      if (!M.demo) { say(K_('Last Play')); sfx('horn'); }
+    }
   }
   handleUser(dt);
   if (M.phase === 'cut') return;                           // a drop goal's close-up opened on this step: the world is frozen from here
@@ -15285,6 +15289,8 @@ function matchUpdate(dt) {
     if (M.phase === 'play' && M.hooter && !M.demo && M.clock > periodLen() + 45) endHalf();
   } else if (M.phase === 'set') {
     ruckPlace(M.set, dt);                              // a picker in front lengthens it; set and square on the mark shortens it
+    // Blow once during the run-up, leaving the boot strike on contact. The pre-match intro can hold the clock.
+    if (M.set.kind === 'kickoff' && M.set.t > 0.75 && M.set.t - dt <= 0.75) sfx('whistle');
     M.set.t -= dt;
     if (M.set.t <= 0 && !ruckWait(M.set, dt)) { const s = M.set; M.set = null; M.phase = 'play'; s.then(s); }   // RUCKPICK: a human side's ball waits at the base for its picker
   } else if (M.phase === 'goal') updateGoal(dt);
@@ -15298,13 +15304,15 @@ function endHalf() {
   placeBall(M.ball.x, M.ball.y);
   for (const s of M.side) s.charging = false;
   if (M.demo) { M.clock = 0; M.hooter = false; restart('halfStart', rnd() < 0.5 ? 0 : 1); return; }
-  sfx('long');
   if (M.half === 1) {
+    sfx('long');
     if (M.headless) { secondHalf(); return; }
     M.phase = 'break'; showBreak('half');
   } else if (M.half === 2 && goldenOn() && M.score[0] === M.score[1]) {
+    sfx('long');
     startGolden();                                         // level: sudden death, straight from the hooter
   } else {
+    sfx('fulltime');
     M.phase = 'break'; M.over = true;
     if (!M.headless) finishMatch();
   }
@@ -17003,6 +17011,16 @@ const pressByline=r=>{                                  // the whole byline: its
   const rest=r.byline.split(' · ').slice(2).join(' · ');
   return pressDate(r.byline)+(rest?' · '+(r.say&&r.say.result?pressSay(r.say.result):rest):'');
 };
+// Kept and recent can have separate copies after loading. Track the story ID without changing the saved career.
+const openedCuttings = new WeakMap();
+function openCutting(a,r){
+  if(!r || (r.type!=='paper' && r.type!=='county'))return;
+  if(!openedCuttings.has(a))openedCuttings.set(a,new Set());
+  const seen=openedCuttings.get(a);
+  if(seen.has(r.id))return;
+  seen.add(r.id);
+  menuSound('press');
+}
 function scrapbook(cr,root,chosen='',saved=false){
   const a=cr.path,all=collectPress(a),items=saved?a.book:all;
   const r=items.find(v=>v.id===chosen)||items[0];
@@ -17022,8 +17040,9 @@ function scrapbook(cr,root,chosen='',saved=false){
     target.focus({preventScroll:true});
   };
   bind('.book-filter button',i=>redraw('',!!i,'.book-filter [aria-pressed=true]'));
-  bind('[data-clip]',i=>redraw(items[i].id,saved,'[data-clip][aria-pressed=true]'));
+  bind('[data-clip]',i=>{redraw(items[i].id,saved,'[data-clip][aria-pressed=true]');openCutting(a,items[i]);});
   bind('#keep-story',()=>{bookmarkStory(a,r);save();redraw(r.id,saved,'#keep-story');});
+  return r;
 }
 /* The press is kept as what it says, never as words in a language: each line is its English phrase (marked K_) and the values that fill it,
    kept with the cutting in the save (cutting.say), and put into the game's language only as it is shown (pressSay), so a new language changes
@@ -23698,8 +23717,8 @@ function cueOf(t) {                                        // the word the big o
    Sound: recordings where there are good ones, and every effect also built here from layers of Web Audio oscillators and
    filtered noise. It starts after a tap.
 
-   A sound is a voice: a small graph with its own gain, gone when its time is up. The recordings (assets/sounds: the crowd made
-   with ElevenLabs on the owner's paid plan, the rest CC0, each listed with its sources in assets/sounds/LICENCES.md) are fetched
+   A sound is a voice: a small graph with its own gain, gone when its time is up. The recordings (assets/sounds: ElevenLabs and CC0, with sources
+   listed in assets/sounds/LICENCES.md) are fetched
    and decoded once, after the first tap, in the background.
    Until a sound's recording is in, or if it cannot be had (offline on a first visit, a failed fetch or decode), its recipe in
    SND plays instead, so nothing goes silent. Every voice runs into one bus (a low cut for what a phone speaker cannot play,
@@ -23714,18 +23733,18 @@ const SOUND = {
   trim:0.62,                                                 // takes back the make-up gain a compressor adds by itself. Every level below sits under this
   ceiling:[0.62, 0.89],                                      // the curve after it: straight up to the first, bending so nothing passes the second
   maxNodes:120, maxVoices:14, reserve:24,                    // live nodes the voices may hold (the bus's six are not counted), and room kept for the largest recipe
-  level:{ whistle:1, long:1, horn:0.55, kick:1.2, kickoff:1.55, strike:1.2, post:1.25, pass:2, catch:0.9, fumble:0.45, bounce:1, tackle:0.72, hit:1.35, whiff:1.25, trip:1.5, whoosh:0.6, tick:6.5, tap:1.7, gather:1.6, roar:0.85, cheer:0.55, groan:0.58 },   // one number a sound: what the ears ask for goes here
+  level:{ whistle:1, penalty:1, long:1, fulltime:1, magnet:1, teamsheet:1, message:1, press:1, applause:1, horn:0.55, kick:1.2, kickoff:1.55, strike:1.2, post:1.25, pass:2, catch:0.9, fumble:0.45, bounce:1, tackle:0.72, hit:1.35, whiff:1.25, trip:1.5, whoosh:0.6, tick:6.5, tap:1.7, gather:1.6, roar:0.85, cheer:0.55, groan:0.58 },   // one number a sound: what the ears ask for goes here
   wakeTries:3, wakeGap:0.4, pendAge:0.25,                    // taps a stuck context gets before it is rebuilt (iOS can leave one stuck), their spacing, and how stale a held sound may be
   // the crowd's loudness, recording and recipe alike. 3.2 (1 before, about 10 dB quieter) since the owner played build 13 on 2026-12-19: "the new sounds have
   // loaded, or well, some of them have ... the sounds I'm not really hearing": the bed sat about 20 dB under the effects, near silent on a phone speaker.
   // The roar went from 0.6 to 0.85 with it, so a try still stands 6 dB over the crowd at full cry (tools/browser.mjs measures both)
   bed:{ peak:3.2, fadeIn:1.6, fadeOut:0.35 },
   // the fewest seconds between two of the same sound: past this they only pile up. Unlisted: 0.03
-  gap:{ roar:0.9, cheer:0.6, groan:0.6, long:0.5, horn:0.5, whistle:0.12, post:0.1, tick:0.05, tap:0.04, catch:0.05, bounce:0.05, pass:0.04, gather:0.25 },
+  gap:{ penalty:0.6, fulltime:1, applause:1, message:0.35, magnet:0.07, roar:0.9, cheer:0.6, groan:0.6, long:0.5, horn:0.5, whistle:0.12, post:0.1, tick:0.05, tap:0.04, catch:0.05, bounce:0.05, pass:0.04, gather:0.25 },
   // which sound gives way when there are too many: the lowest first, then the oldest. A voice is never cut for a lesser one
-  rank:{ whistle:3, long:3, horn:3, roar:2, cheer:2, groan:2, strike:2, post:2, hit:2, kick:2, kickoff:2, tackle:2 },
+  rank:{ whistle:3, penalty:3, fulltime:3, applause:2, long:3, horn:3, roar:2, cheer:2, groan:2, strike:2, post:2, hit:2, kick:2, kickoff:2, tackle:2 },
   // a recording each time: how far its speed may move either way (pitch with it). Unlisted: 0.04
-  vary:{ pass:0.07, whoosh:0.07, whiff:0.07, bounce:0.05, roar:0.02, cheer:0.02, groan:0.02, post:0.015 },
+  vary:{ fulltime:0.01, long:0.02, penalty:0.02, message:0, pass:0.07, whoosh:0.07, whiff:0.07, bounce:0.05, roar:0.02, cheer:0.02, groan:0.02, post:0.015 },
   // the crowd bed under a roar or a cheer: [up, hold, back, full]. It goes to up from a crowd at rest and to full from a crowd at full cry (the excitement at 1),
   // in between by the excitement (bedSwellTo), over a quarter of a second; holds so many seconds; settles back to 1 over so many.
   // The roar's up was 2.2 until 2026-12-19: over a bed 10 dB louder it brought the crowd's own loops level with the roar, the wash the owner heard as "a white
@@ -23754,26 +23773,37 @@ const SOUND = {
 };
 // the key every sfx() call uses, and the name on the sound test page, in the page's order
 const SOUND_NAMES = {
-  whistle:'Pea Whistle', long:'Long Whistle', horn:'Horn', kick:'Kick', kickoff:'Kick-off', strike:'Goal Strike', post:'Post Clang',
+  whistle:'Pea Whistle', penalty:'Penalty', long:'Half Time', fulltime:'Full Time', horn:'Stadium Hooter', kick:'Kick', kickoff:'Kick-off', strike:'Goal Strike', post:'Post Clang',
   pass:'Pass', catch:'Catch', fumble:'Fumble', bounce:'Ball Bounce', tackle:'Tackle', hit:'Big Hit', whiff:'Whiff', trip:'Trip', whoosh:'Whoosh',
   tick:'Tick', tap:'Menu Tap', gather:'Gather', roar:'Crowd Roar', cheer:'Cheer', groan:'Groan',
+  magnet:'Selection Magnet', teamsheet:'Team Sheet', message:'New Message', press:'Newspaper', applause:'Changing Room Applause',
 };
-// Always their recipes: no CC0 referee's whistle or stadium hooter could be found, and Trip, Tick, Menu Tap and Gather are cues made to carry on a phone speaker
-// Kick-offs have their own dry boot contact, even when the general kick recordings are loaded.
-const SOUND_SYNTH = ['whistle', 'long', 'horn', 'kickoff', 'trip', 'tick', 'tap', 'gather'];
+// These cues use synthesis only. All other effects keep a recipe for a cold cache or a failed decode.
+const SOUND_SYNTH = ['kickoff', 'tick', 'tap', 'gather'];
 // The recordings, by key: [file in assets/sounds, seconds of sound in it, and for the crowd's loops the seconds of margin either side of it], a take each.
 // rouse is no sound of its own: the excited crowd's loop, layered over the bed's recording as a home attack nears the line (bedRouse).
 // Written by tools/sound-make.py
 // sound-make: files from here
 const SOUND_FILES = {
-  tackle:[['tackle-0.3630d97b0e.m4a', 0.32], ['tackle-1.2b7e735d9b.m4a', 0.32], ['tackle-2.a1516b3697.m4a', 0.32], ['tackle-3.260731cb99.m4a', 0.32]],
+  tackle:[['tackle-0.94ebd990d0.m4a', 0.512], ['tackle-1.bbbd884213.m4a', 0.512], ['tackle-2.b310d80a3d.m4a', 0.512]],
   pass:[['pass-0.eda535ea0d.m4a', 0.149333], ['pass-1.7d682e84aa.m4a', 0.128], ['pass-2.db65b252be.m4a', 0.106667]],
   catch:[['catch-0.346604bd67.m4a', 0.128], ['catch-1.5eccddc419.m4a', 0.149333], ['catch-2.c43b8d2ef3.m4a', 0.149333]],
   kick:[['kick-0.9a118871ed.m4a', 0.256], ['kick-1.706e4e8a8c.m4a', 0.256], ['kick-2.47e47014a3.m4a', 0.256]],
   bounce:[['bounce-0.c8f19a6d27.m4a', 0.213333], ['bounce-1.bb9ee801f9.m4a', 0.213333], ['bounce-2.cc6b8ddeb1.m4a', 0.213333]],
   whoosh:[['whoosh-0.95de910210.m4a', 0.106667], ['whoosh-1.a734fa8a5b.m4a', 0.106667], ['whoosh-2.ff9a60a1b9.m4a', 0.170667]],
-  whiff:[['whiff-0.5f1336e665.m4a', 0.106667], ['whiff-1.33f1aa3c5a.m4a', 0.149333]],
-  hit:[['hit-0.7c02e02f4d.m4a', 0.618667], ['hit-1.76444026bb.m4a', 0.618667]],
+  whistle:[['whistle-0.67c69302ac.m4a', 0.704], ['whistle-1.53bace36f8.m4a', 0.704], ['whistle-2.8f8bd798fb.m4a', 0.704]],
+  penalty:[['penalty-0.585a4775cb.m4a', 1.216], ['penalty-1.41d3f63118.m4a', 1.216], ['penalty-2.f75c3ec07d.m4a', 1.216]],
+  long:[['long-0.1240b940b6.m4a', 2.005333], ['long-1.9cf7028420.m4a', 2.005333]],
+  fulltime:[['fulltime-0.da955762dc.m4a', 3.008], ['fulltime-1.ae57c858da.m4a', 3.008]],
+  horn:[['horn-0.5e853d6325.m4a', 1.514667], ['horn-1.7645b61949.m4a', 1.514667]],
+  hit:[['hit-0.f8d1db3a62.m4a', 0.704], ['hit-1.3c01e0fe72.m4a', 0.704], ['hit-2.adc29b1ccc.m4a', 0.704]],
+  trip:[['trip-0.3dc5215935.m4a', 0.512], ['trip-1.e895eb10ec.m4a', 0.512]],
+  whiff:[['whiff-0.4a9624762e.m4a', 0.405333], ['whiff-1.654ebb1e1e.m4a', 0.405333]],
+  magnet:[['magnet-0.e54654ff90.m4a', 0.512], ['magnet-1.f5df56e12d.m4a', 0.512]],
+  teamsheet:[['teamsheet-0.daae1652a9.m4a', 0.704]],
+  message:[['message-0.b82f0cfab5.m4a', 0.618667]],
+  press:[['press-0.35774eb4d6.m4a', 0.917333]],
+  applause:[['applause-0.c3c5e9423c.m4a', 2.517333], ['applause-1.613545be8f.m4a', 2.517333]],
   bed:[['bed-0.b941174b4f.m4a', 10.048, 0.042667]],
   rouse:[['rouse-0.3ea284e6c9.m4a', 12.394667, 0.042667]],
   roar:[['roar-0.ae5bd64390.m4a', 4.8], ['roar-1.b456386e7f.m4a', 4.608]],
@@ -23918,27 +23948,52 @@ function sndDecode(a, ab) {                                  // the promise form
 // Where the sound starts. Each file is AAC with 1024 samples of the encoder's priming at 48 kHz, and a whole number of 1024-sample frames
 // long, so a decoder that kept the priming (one that ignores the MP4's edit list) hands back exactly one frame more than the table's length
 const sndLead = (buf, d) => (buf.duration - d > 512/48000 ? 1024/48000 : 0);
-function sndLoad() {                                         // after the first tap, in the background: each file fetched and decoded once, one at a time, and kept
+function sndLoad() {                                         // the first gesture starts the load, later gestures retry only missing files
   const a = AC;
   if (!a || SAMPLE.state !== 'idle' || typeof fetch !== 'function' || typeof a.decodeAudioData !== 'function') return;
-  const todo = [], len = {};
-  for (const k in SOUND_FILES) for (const [f, d, m] of SOUND_FILES[k]) { len[f] = d + 2*(m || 0); if (!SAMPLE.bufs[f]) todo.push(f); }
+  const todo = [], len = {}, priority = {};
+  for (const rows of Object.values(SOUND_FILES)) rows.forEach(([f, d, m], i) => {
+    if (SAMPLE.bufs[f]) return;
+    len[f] = d + 2*(m || 0);
+    priority[f] = i;
+    todo.push(f);
+  });
   if (!todo.length) { SAMPLE.state = 'done'; return; }
   const now = performance.now();
   if (SAMPLE.tries >= SOUND.loadTries || now - SAMPLE.at < SOUND.loadGap*1000) return;   // offline, say: the recipes play, and a later tap asks again
   SAMPLE.state = 'loading'; SAMPLE.tries++; SAMPLE.at = now;
-  const one = f => Promise.resolve().then(() => fetch(SOUND_BASE + f))
-    .then(r => { if (!r.ok) throw new Error('no ' + f); return r.arrayBuffer(); })
-    .then(ab => sndDecode(a, ab)).then(buf => { SAMPLE.bufs[f] = { buf, lead:sndLead(buf, len[f]) }; }, () => { /* this one stays its recipe */ });
-  todo.reduce((p, f) => p.then(() => one(f)), Promise.resolve())
-    .then(() => { SAMPLE.state = todo.every(f => SAMPLE.bufs[f]) ? 'done' : 'idle'; });
+  // Give each effect one take before fetching alternates. A slow file must not block all the other cues on a phone.
+  todo.sort((x, y) => priority[x] - priority[y]);
+  async function loadNext() {
+    while (todo.length) {
+      const f = todo.shift();
+      let timer;
+      const abort = typeof AbortController === 'function' ? new AbortController() : null;
+      try {
+        const deadline = new Promise((_, reject) => {
+          timer = setTimeout(() => { if (abort) abort.abort(); reject(new Error('Audio timed out')); }, 12000);
+        });
+        const load = fetch(SOUND_BASE + f, abort ? { signal:abort.signal } : {})
+          .then(r => { if (!r.ok) throw new Error('no ' + f); return r.arrayBuffer(); })
+          .then(ab => sndDecode(a, ab));
+        const buf = await Promise.race([load, deadline]);
+        SAMPLE.bufs[f] = { buf, lead:sndLead(buf, len[f]) };
+      } catch (_) { /* This take stays on its fallback until the next retry. */ }
+      finally { clearTimeout(timer); }
+    }
+  }
+  Promise.all(Array.from({ length:Math.min(4, todo.length) }, () => Promise.resolve().then(loadNext)))
+    .then(() => { SAMPLE.state = Object.keys(len).every(f => SAMPLE.bufs[f]) ? 'done' : 'idle'; });
 }
 const soundTakes = k => (SOUND_FILES[k] || []).filter(([f]) => SAMPLE.bufs[f]).map(([f, d, m]) => [SAMPLE.bufs[f], d, m || 0]);
 const sndHas = k => (SOUND_FILES[k] || []).some(([f]) => SAMPLE.bufs[f]);
-function sndSample(V, k, amt) {                              // a recording: one of its takes, a little faster or slower, louder or softer, each time. False when none is in
+function sndSample(V, k, amt, take) {                              // a recording: one of its takes, a little faster or slower, louder or softer, each time. False when none is in
   const takes = soundTakes(k);
   if (!takes.length) return false;
-  const [b, d] = takes[Math.floor(Math.random()*takes.length)], src = sndAdd(V, V.a.createBufferSource());
+  // A debut and a farewell have distinct applause. Match by file, even if an earlier take has yet to decode.
+  const specific = take != null && SOUND_FILES[k][take];
+  const [b, d] = (specific && takes.find(([b]) => b === SAMPLE.bufs[specific[0]])) || takes[Math.floor(Math.random()*takes.length)];
+  const src = sndAdd(V, V.a.createBufferSource());
   let rate = sndVary(1, SOUND.vary[k] == null ? 0.04 : SOUND.vary[k]), gain = sndVary(1, 0.08);
   if (k === 'bounce') { gain *= 0.45 + 0.55*amt; rate *= 1 + (1 - amt)*0.15; }   // a smaller hop: softer and a little higher, as the recipe
   src.buffer = b.buf; src.playbackRate.value = rate; V.out.gain.value *= gain;
@@ -23950,8 +24005,10 @@ function sndSample(V, k, amt) {                              // a recording: one
 /* ---------- the recipes. V is the voice, amt how hard (only the bounce uses it) ---------- */
 const SND = {
   whistle(V) { sndPea(V, [[0, sndVary(0.3, 0.1)]], 0.13); },
-  long(V) { sndPea(V, [[0, 0.17], [0.25, 0.17], [0.5, sndVary(1.05, 0.05)]], 0.13); },
-  horn(V) {                                                  // a stadium hooter: two detuned reeds and a fifth, opening up as it sounds. No match plays it since 2026-12-19 (time up is silent): the sound test page keeps it
+  penalty(V) { sndPea(V, [[0, sndVary(0.94, 0.04)]], 0.15); },
+  long(V) { sndPea(V, [[0, sndVary(1.48, 0.05)]], 0.13); },
+  fulltime(V) { sndPea(V, [[0, 0.21], [0.4, 0.25], [0.96, sndVary(1.5, 0.04)]], 0.13); },
+  horn(V) {                                                  // a stadium hooter: two detuned reeds and a fifth, opening up as it sounds
     const f = sndVary(185, 0.02), T = sndVary(1, 0.04), form = sndFilter(V, 'lowpass', 600, 0.9), curve = [[0, 0], [0.07, 1], [T*0.82, 0.86], [T, 0.01]];
     form.frequency.setValueAtTime(600, V.t); form.frequency.exponentialRampToValueAtTime(1500, V.t + 0.14);
     sndTone(V, { type:'sawtooth', f:f*0.97, to:f, glide:0.08, dur:T, peak:0.15, curve, dest:form });
@@ -24062,6 +24119,24 @@ const SND = {
     sndCrowd(V, { peak:0.75, wobble:[2.6, 0.1], curve:[[0, 0], [0.18, 1], [0.6, 0.74], [1.8, 0.012]],
       bands:[[420, 250, 1, 0.72], [900, 520, 1.4, 0.32]], voices:[218, 150], formant:[520, 340, 1.8], voice:0.11 });
   },
+  magnet(V) {
+    sndPat(V, 0, 650, 0.09);
+    sndBurst(V, { white:true, f:3100, dur:0.055, peak:0.04 });
+  },
+  teamsheet(V) {
+    sndBurst(V, { white:true, f:3500, dur:0.25, att:0.035, peak:0.10 });
+    sndPat(V, 0.08, 870, 0.135);
+  },
+  message(V) {
+    sndTone(V, { type:'triangle', f:210, dur:0.43, peak:0.055, curve:[[0, 0], [0.03, 1], [0.34, 0.9], [0.43, 0.01]] });
+    sndTone(V, { f:420, dur:0.36, att:0.04, peak:0.02 });
+  },
+  press(V) {
+    for (const at of [0, 0.13, 0.29]) sndBurst(V, { white:true, f:3200, to:1500, at, att:0.038, dur:0.26, peak:0.115 });
+  },
+  applause(V) {
+    for (let i = 0; i < 7; i++) sndBurst(V, { white:true, f:sndVary(1600, 0.3), at:i*0.16, dur:0.18, peak:i < 5 ? 0.37 : 0.18 });
+  },
 };
 
 /* ---------- playing them ---------- */
@@ -24087,16 +24162,16 @@ function sndRoom(rank) {                                     // room for one mor
   }
   return true;
 }
-function sndStart(a, into, k, amt, synth) {                  // the one way a sound becomes a voice, heard or measured: its recording if one is in (synth: the recipe all the same), else its recipe
+function sndStart(a, into, k, amt, synth, take) {                  // the one way a sound becomes a voice, heard or measured: its recording if one is in (synth: the recipe all the same), else its recipe
   const V = sndVoice(a, into, k), how = amt == null ? 1 : Math.max(0, Math.min(1, amt));
-  try { if (synth || !sndSample(V, k, how)) SND[k](V, how); } catch (e) { sndKill(V); return null; }   // a sound that fails is a silence, never a stopped game
+  try { if (synth || !sndSample(V, k, how, take)) SND[k](V, how); } catch (e) { sndKill(V); return null; }   // a sound that fails is a silence, never a stopped game
   return V;
 }
-function soundPlay(k, amt, synth) {
+function soundPlay(k, amt, synth, take) {
   if (!SND[k]) return;
   const a = ac(); if (!a || document.hidden) return;
   if (a.state !== 'running') {                               // not awake yet (the first tap is often this): held a moment. Scheduled now, they would all go off together when it wakes
-    if (soundPend.length < 4) soundPend.push({ k, amt, synth, at:performance.now() });
+    if (soundPend.length < 4) soundPend.push({ k, amt, synth, take, at:performance.now() });
     return;
   }
   soundSweep();
@@ -24104,14 +24179,14 @@ function soundPlay(k, amt, synth) {
   if (soundLast[k] != null && now - soundLast[k] < gap) return;
   if (!sndRoom(SOUND.rank[k] || 1)) return;
   soundLast[k] = now;
-  const V = sndStart(a, BUS.input, k, amt, synth);
+  const V = sndStart(a, BUS.input, k, amt, synth, take);
   if (V) { VOICES.push(V); if (SOUND.swell[k]) bedSwell(k); }
 }
 function sndWoke() {                                         // the context is running: what was held plays if it is still fresh
   if (!AC || AC.state !== 'running') return;
   soundWakes = 0;
   const fresh = soundPend.splice(0).filter(p => performance.now() - p.at <= SOUND.pendAge*1000);
-  for (const p of fresh) soundPlay(p.k, p.amt, p.synth);
+  for (const p of fresh) soundPlay(p.k, p.amt, p.synth, p.take);
 }
 function ac() {
   if (!settings.sound) return null;
@@ -24133,6 +24208,16 @@ function sfx(k, amt, synth) {                                // synth: the recip
   if (k !== 'tap' && (!M || M.demo || M.headless)) return;   // a menu tap plays over the demo; nothing else does
   soundPlay(k, amt, synth);
 }
+
+// Only an explicit menu action may play over the demo. This keeps the background match silent.
+let menuCuePlayed = false;
+function menuSound(k, take) {
+  if (!['magnet', 'teamsheet', 'message', 'press', 'applause', 'cheer', 'groan'].includes(k)) return;
+  menuCuePlayed = true;
+  if (globalThis.__sfxSpy) globalThis.__sfxSpy(k, null, take);
+  soundPlay(k, null, false, take);
+}
+document.addEventListener('click', () => { menuCuePlayed = false; }, true);
 
 /* ---------- the crowd under a match ---------- */
 // The bed runs: its sources, then the crowd stage (a low-pass for its tone and a gain for its level, both moved by the excitement), then the swell a roar or a
@@ -24335,8 +24420,8 @@ function soundHidden() {                                     // a hidden page pl
 }
 function soundShown() { if (settings.sound && AC && AC.state !== 'running') { const p = AC.resume(); if (p && p.then) p.then(sndWoke, () => {}); } }   // iOS may refuse until the next tap: soundUnlock asks again
 function soundOff() { soundCut(); if (AC && AC.state === 'running') { const p = AC.suspend(); if (p && p.catch) p.catch(() => {}); } }   // Sound Off: silent now, and the phone's audio let go
-function soundUnlock() {                                     // every tap and key: iOS only starts or restarts audio inside one
-  if (!settings.sound) return;
+function soundUnlock(event) {                                     // every tap and key: iOS only starts or restarts audio inside one
+  if (!settings.sound || event?.target?.closest?.('[data-native-audio]')) return;
   const a = ac(); if (!a) return;
   if (!soundUnlocked) {                                      // the first tap plays one silent sample, the old iOS unlock
     try { const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, a.sampleRate); s.connect(a.destination); s.start(0); soundUnlocked = true; } catch (e) { /* the next tap tries again */ }
@@ -24360,7 +24445,7 @@ window.addEventListener('pageshow', soundShown);
 // A press on anything in the menus. It listens after the button's own handler, so pressing Sound On is heard and Sound Off is not. The match's three action buttons make their own sounds
 document.addEventListener('click', e => {
   const b = e.target && e.target.closest ? e.target.closest('button, summary') : null;
-  if (b && !b.classList.contains('act')) sfx('tap');
+  if (b && !menuCuePlayed && !b.classList.contains('act')) sfx('tap');
 });
 
 /* ---------- measuring: the same recipes through the same bus, into an OfflineAudioContext ---------- */
@@ -27188,11 +27273,15 @@ function startMatch(u, c, isChamp, o) {
 function exitMatch() {
   if (practice) { practiceLeave(); return; }
   const wasChamp = M && M.champ, wasCareer = M && M.career, wasCup = M && M.cup, wasHc = !!(M && M.hc);
+  const completed = !!(M && !M.auto && !M.headless && !M.demo && (wasCareer ? M.careerDone : M.hc?.done));
   setTwo(false);                                           // the menus are one player's again; the join screen switches the seats back on
   series = { w:[0, 0], d:0 }; navOnly = null;              // a two-player series ends with the visit to the menu
   startDemo();
-  if (wasHc && typeof hcBack === 'function') hcBack();   // a Head Coach Test: back to the job (src/coach.js)
-  else if (wasCareer && career) careerOpen();
+  if (wasHc && typeof hcBack === 'function') {
+    hcBack();
+    if (completed && hcLast?.news.some(line => line.k === HC_NEWS_LINES.debut)) menuSound('applause', 0);
+  }
+  else if (wasCareer && career) careerOpen(completed);   // after startDemo quietens the pitch, and only a finished match advances the player
   else if (wasChamp && champ) { renderHub(); showScreen('s-hub'); }
   else if (wasCup && cup) { renderCup(); showScreen('s-cup'); }   // a cup in Championship mode (src/ui-cups.js)
   else goHome();
@@ -35533,7 +35622,7 @@ function careerNewGo() {                            // Start Career: the player 
   if (!nameOk($('cn-name').value)) { $('cn-note').textContent = T_(NAME_SAY); $('cn-note').hidden = false; if ($('cn-name').focus) $('cn-name').focus(); return false; }   // the name check (src/names.js)
   $('cn-note').hidden = true;
   if (!careerStart({ name:$('cn-name').value, pos:d.pos, num:d.num, club:d.club, league:d.league, cat:d.cat, proMode:d.proMode, look:d.look })) return false;
-  careerOpen();
+  careerOpen(true);
   return true;
 }
 $('cn-go').addEventListener('click', careerNewGo);
@@ -35645,12 +35734,21 @@ function careerClubPick(t, list) {                   // a club picked: his, with
   renderCareerNew(); careerShow('s-career-new');
 }
 /* ---------- the hub ---------- */
-function careerOpen() {
+// A new player, a finished match or a change of phase can bring news. Back buttons also call this, with a click event.
+function careerOpen(advanced = false) {
   if (!storeSeasonFree() && !storeGate('career', careerOpen)) return;   // the first season is free, the rest of Career the Full Game's (src/store.js); a career under way stays saved
   if (!career) { careerNewOpen(); return; }
   if (careerRepair(career)) save();                        // a season or a window's offers dropped on load: drawn again now
-  if (!careerAhead(career)) { renderCareerEnd(); careerShow('s-career-end'); return; }
-  renderCareer(); careerShow('s-career');
+  let decision;
+  if (!careerAhead(career)) {
+    decision = renderCareerEnd(); careerShow('s-career-end');
+  } else {
+    renderCareer(); careerShow('s-career');
+    decision = !$('cr-dilemma').hidden;
+  }
+  if (advanced !== true) return;
+  if (careerLast?.kind === 'match' && career.phase === 'intl' && career.path?.caps === 1) menuSound('applause', 0);
+  else if (decision) menuSound('message');
 }
 function careerCardHtml(cr, team) {
   const ovr = careerOverall(cr.skills), g = (careerLast && careerLast.gains) || {};
@@ -35777,7 +35875,8 @@ function careerNextTile(cr, next) {                  // what comes next, with th
    the Unlock card opens over the screen, saying the career is saved, and a purchase carries straight on. */
 function careerOn(country) {
   if (!storeHas('career')) { storeOpen({ mode:'unlock', feature:'career', then:() => careerOn(country), msg:STORE_MSG.season, backTo:'Career' }); return; }
-  careerAdvance(country); careerOpen();
+  const advanced = careerAdvance(country);
+  careerOpen(advanced);
 }
 function renderCareerEnd() {
   const cr = career, title = $('ce-title'), body = $('ce-body'), act = $('ce-act');
@@ -35798,7 +35897,7 @@ function renderCareerEnd() {
       <div class="cr-nations">${careerCallUps(cr).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
     for (const b of body.querySelectorAll('[data-n]')) { storeMark(b, 'career'); b.addEventListener('click', () => careerOn(b.dataset.n)); }
     act.innerHTML = '';
-    return;
+    return true;   // the first call-up asks the player to pick a country
   }
   act.innerHTML = `<button class="btn primary" id="ce-go">${T_('Continue')}</button>`;
   storeMark($('ce-go'), 'career');
@@ -35816,7 +35915,7 @@ function renderCareerMove() {
   $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills));
   const offers = (cr.offers || []).map(careerClubById).filter(Boolean);
   body.innerHTML = `<div class="cr-offers" style="--n:${offers.length + 1}">${offers.map(t => careerOfferHtml(catSide(t, cat), t.id, T_(careerLeagueName(careerListOf(t).key)))).join('')}${careerOfferHtml(team, '', T_('Stay'))}</div>`;
-  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', () => { careerSign(b.dataset.sign); careerOpen(); });
+  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', () => careerOpen(careerSign(b.dataset.sign)));
   $('ce-act').innerHTML = '';
 }
 /* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. */
@@ -35850,7 +35949,7 @@ function sevenOpen(journal=false,pick=0){
   split?.classList.toggle('awards-open',journal===2||journal===3);
   split?.classList.toggle('reading',journal===3);
   if(journal===3){
-    scrapbook(cr,list);box.innerHTML='';careerShow('s-seven');return;
+    const story=scrapbook(cr,list);box.innerHTML='';careerShow('s-seven');openCutting(a,story);return;
   }
   if(journal===2){
     awardPanel(list);box.innerHTML='';careerShow('s-seven');return;
@@ -36216,13 +36315,13 @@ $('hj-back').addEventListener('click', () => goHome($('b-manage')));   // back o
 function hcNewGo() {                                   // Take the Job: the job as picked, its first Squad Day
   if (!hkDraft || headCoach || !hcStart({ nat:hkDraft.nat, cat:hkDraft.cat })) return false;
   hkDraft = null;
-  hcHubOpen();
+  hcHubOpen(true);
   return true;
 }
 $('hk-go').addEventListener('click', hcNewGo);
 
 /* ---------- the hub ---------- */
-function hcHubOpen() {
+function hcHubOpen(advanced = false) {
   const hc = headCoach;
   if (!hc) { hcNewOpen(); return; }   // a new job is always free (storeCoachFree)
   if (!storeCoachFree() && !storeGate('coach', hcHubOpen)) return;   // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
@@ -36230,8 +36329,13 @@ function hcHubOpen() {
   if (fixed || kids) save();
   hkShirt = 0; hkResetArmed = false;
   if (hc.stage === 'done') { renderHcEnd(); careerShow('s-coach-end'); return; }
-  if (hc.stage === 'close') { renderHcClose(); careerShow('s-coach-close'); return; }
+  if (hc.stage === 'close') {
+    renderHcClose(); careerShow('s-coach-close');
+    if (advanced === true && hc.report?.retired?.length) menuSound('applause', 1);
+    return;
+  }
   renderHc(); careerShow('s-coach');
+  if (advanced === true && hc.stage === 'squad' && hc.target) menuSound('message');
 }
 const hcEyebrow = hc => sideName(hkMe(hc)) + ' · ' + T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ);
 /* The window's own draw: a Championship's table, the Summer Tests' three, or the World Cup's pools and knockouts. */
@@ -36300,10 +36404,15 @@ function hcSquadTap(id) {
   if (hkKids()) return;
   if (hkSel.has(id)) hkSel.delete(id); else hkSel.add(id);
   if (hkSel.size === HC.squad) hcSquadSet([...hkSel]);   // kept as it is picked, so leaving and coming back finds it
+  menuSound('magnet');
   renderHcSquad();
 }
 $('hq-auto').addEventListener('click', () => { const hc = headCoach; if (!hc || hkSquadMode !== 'pick') return; hkSel = new Set(hcSquadPick(hc)); hcSquadSet([...hkSel]); renderHcSquad(); });
-$('hq-go').addEventListener('click', () => { if (hkSquadMode === 'pick' && hkSel && hkSel.size === HC.squad && hcAnnounce([...hkSel])) hcHubOpen(); });
+$('hq-go').addEventListener('click', () => {
+  if (hkSquadMode !== 'pick' || !hkSel || hkSel.size !== HC.squad || !hcAnnounce([...hkSel])) return;
+  hcHubOpen();
+  menuSound('teamsheet');
+});
 $('hq-back').addEventListener('click', () => hcHubOpen());
 
 /* ---------- a man, and his name ---------- */
@@ -36369,7 +36478,12 @@ function renderHcSheet() {
   const kicker = `<div class="hz-card hz-kick${hkShirt === 8 ? ' open' : ''}"><button class="hz-shirt" data-s="8"${kids ? ' disabled' : ''}><span class="hz-txt"><span class="lbl" data-fit>${T_('Goal Kicker')}</span><span class="nm" data-fit>${esc(k ? hcName(k) : '')}</span><span class="hz-meta"><span data-fit>${T_('Kicking')} <b>${kv ?? ''}</b></span></span></span></button></div>`;
   $('hz-grid').innerHTML = [1, 2, 3].map(card).join('') + kicker + [4, 5, 6, 7].map(card).join('');
   for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-s]') : []) b.addEventListener('click', () => { hkShirt = hkShirt === +b.dataset.s ? 0 : +b.dataset.s; renderHcSheet(); });
-  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-c]') : []) b.addEventListener('click', () => { if (hcCaptainSet(+b.dataset.c)) renderHcSheet(); });
+  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-c]') : []) b.addEventListener('click', () => {
+    const id = +b.dataset.c;
+    if (!hcCaptainSet(id)) return;
+    if (id !== s.c) menuSound('magnet');
+    renderHcSheet();
+  });
   renderHcPanel(s, men);
   careerFit($('s-coach-sheet'));
 }
@@ -36392,8 +36506,9 @@ function renderHcPanel(s, men) {
   }
   panel.innerHTML = `<p class="lbl hz-ph" data-fit>${esc(head)}</p><div class="hz-opts">${opts.map(o => `<button class="btn hz-opt" data-id="${o.m.id}" aria-pressed="${o.on}"><span class="nm" data-fit>${esc(hcName(o.m))}</span><span class="hz-meta"><b>${o.v}</b>${hkForm(o.m)}${o.sub ? `<em data-fit>${esc(o.sub)}</em>` : ''}</span></button>`).join('')}</div><button class="btn hz-done" id="hz-done">${T_('Done')}</button>`;
   for (const b of panel.querySelectorAll ? panel.querySelectorAll('[data-id]') : []) b.addEventListener('click', () => {
-    const id = +b.dataset.id;
-    if (hkShirt === 8) hcKickerSet(id); else hcSwap(hkShirt, id);   // the man already there: nothing to change
+    const id = +b.dataset.id, was = hkShirt === 8 ? s.k : s.xi[hkShirt - 1];
+    const picked = hkShirt === 8 ? hcKickerSet(id) : hcSwap(hkShirt, id);
+    if (picked && id !== was) menuSound('magnet');
     hkShirt = 0; renderHcSheet();
   });
   $('hz-done').addEventListener('click', () => { hkShirt = 0; renderHcSheet(); });
@@ -36419,6 +36534,7 @@ function hcSimGo() {
   if (!card) return false;
   if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // a simmed Test is the job played last too (hcArm marks a played one; kept only so the save round-trips: the home reads it nowhere since 20 Dec 2026)
   renderHcResult(); careerShow('s-coach-result');
+  if (card.res) menuSound(card.res > 0 ? 'cheer' : 'groan');   // only the Test the user just simulated, including a tie-break
   return true;
 }
 $('hz-play').addEventListener('click', hcPlayGo);
@@ -36463,7 +36579,7 @@ function renderHcEnd() {
 function hcOn() {                                      // Continue at a window's end: past year 1's Championship, the Full Game's
   if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcOn, msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
   if (!hcAdvance()) return false;
-  hcHubOpen();
+  hcHubOpen(true);
   return true;
 }
 $('hv-go').addEventListener('click', hcOn);
@@ -36486,7 +36602,7 @@ function renderHcClose() {
 function hcYearGo() {
   if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcYearGo, msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
   if (!hcNewYear()) return false;
-  hcHubOpen();
+  hcHubOpen(true);
   return true;
 }
 $('hy-go').addEventListener('click', hcYearGo);

@@ -625,7 +625,10 @@ function matchUpdate(dt) {
   const clockOn = M.phase === 'play' || (M.phase === 'set' && M.set.kind !== 'try' && M.set.kind !== 'score');
   if (clockOn) {
     M.clock += dt; M.dclock += dt;
-    if (!M.hooter && M.clock >= periodLen()) { M.hooter = true; if (!M.demo) say(K_('Last Play')); }   // no hooter sound (the owner, 2026-12-19: "Stop the time up buzzer sound"): the banner says it
+    if (!M.hooter && M.clock >= periodLen()) {
+      M.hooter = true;
+      if (!M.demo) { say(K_('Last Play')); sfx('horn'); }
+    }
   }
   handleUser(dt);
   if (M.phase === 'cut') return;                           // a drop goal's close-up opened on this step: the world is frozen from here
@@ -643,6 +646,8 @@ function matchUpdate(dt) {
     if (M.phase === 'play' && M.hooter && !M.demo && M.clock > periodLen() + 45) endHalf();
   } else if (M.phase === 'set') {
     ruckPlace(M.set, dt);                              // a picker in front lengthens it; set and square on the mark shortens it
+    // Blow once during the run-up, leaving the boot strike on contact. The pre-match intro can hold the clock.
+    if (M.set.kind === 'kickoff' && M.set.t > 0.75 && M.set.t - dt <= 0.75) sfx('whistle');
     M.set.t -= dt;
     if (M.set.t <= 0 && !ruckWait(M.set, dt)) { const s = M.set; M.set = null; M.phase = 'play'; s.then(s); }   // RUCKPICK: a human side's ball waits at the base for its picker
   } else if (M.phase === 'goal') updateGoal(dt);
@@ -656,13 +661,15 @@ function endHalf() {
   placeBall(M.ball.x, M.ball.y);
   for (const s of M.side) s.charging = false;
   if (M.demo) { M.clock = 0; M.hooter = false; restart('halfStart', rnd() < 0.5 ? 0 : 1); return; }
-  sfx('long');
   if (M.half === 1) {
+    sfx('long');
     if (M.headless) { secondHalf(); return; }
     M.phase = 'break'; showBreak('half');
   } else if (M.half === 2 && goldenOn() && M.score[0] === M.score[1]) {
+    sfx('long');
     startGolden();                                         // level: sudden death, straight from the hooter
   } else {
+    sfx('fulltime');
     M.phase = 'break'; M.over = true;
     if (!M.headless) finishMatch();
   }
