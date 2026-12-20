@@ -36439,10 +36439,15 @@ function careerLifeBarsHtml(cr) {                    // under the skill bars: En
 /* The dilemma card (20 Dec 2026): the owner, "Dilemma elements should be more obvious and larger with pictures reflecting the scenarios".
    The question, a career story's context, then a big button a choice: its picture (src/dilemma-art.js, you in your own look and your
    club's kit), its name and its chips; Back to Menu last, so the first press and Tab land on a choice, and CSS puts it beside the question. */
+/* Japanese on the card (20 Dec 2026): the review found Chromium breaking a choice's name anywhere, mid-word (全員にポテ / トをおごる,
+   チームメ / イトに聞く, アウェージャー / ジの柄にならいい). The question and the names are kept whole (word-break:keep-all, styles.css),
+   with a place to break after a phrase's particle: after を, after 、 or 。, and after に, で, は, が, と, の, へ or も when a kanji or
+   katakana word comes before it. A name with no such place is made smaller to fit (careerFit), as the other Japanese buttons are. */
+const careerWbr = s => (langCode === 'ja' ? s.replace(/(を|[、。]|[\u3005\u4e00-\u9fff\u30a0-\u30ff][にではがとのへも])(?=.)/g, '$1<wbr>') : s);
 function careerDilemmaHtml(d, cr) {                  // a career path's context, and a choice's shown name, come already in the language (src/career-path.js)
   const look = cr ? careerLook(cr.look, careerCat(cr)) : null;
-  return `<h3 class="cr-q" data-fit>${esc(T_(d.q))}</h3>${d.context?'<p class="seven-context">'+esc(d.context)+'</p>':''}<div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
-    `<button class="btn cr-opt" data-o="${i}">${dilemmaArt(d, i, look)}<span class="nm" data-fit>${esc(o.shown || T_(o.name))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div><button class="btn cr-headback" id="cr-ask-back" data-back>${T_('Back to Menu')}</button>`;
+  return `<h3 class="cr-q" data-fit>${careerWbr(esc(T_(d.q)))}</h3>${d.context?'<p class="seven-context">'+esc(d.context)+'</p>':''}<div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
+    `<button class="btn cr-opt" data-o="${i}">${dilemmaArt(d, i, look)}<span class="nm" data-fit>${careerWbr(esc(o.shown || T_(o.name)))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div><button class="btn cr-headback" id="cr-ask-back" data-back>${T_('Back to Menu')}</button>`;
 }
 /* renderCareer's last step: the bars on the card, and this round's dilemma, its own full-screen card (#cr-ask) in place of the hub and
    Play Match until it is answered. Back goes to the menu, as the hub's does: no way into a match without an answer. */
