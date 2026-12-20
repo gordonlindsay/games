@@ -14,7 +14,7 @@
 //  9. (with the setup) a new player's setup, its Cancel, the home and Play a Quick Match ending it, a union in another language
 //  10. Remove: never the active player or the last, finished at the next launch, an unlisted key never deleted
 //  11. the index's guard; 12. names; 13. badges; 15. the size budget; 17. two tabs on one phone (one changes player, the other must not
-//     write its game over the new one's)
+//     write its game over the new one's); 18. a long name (twelve wide letters, twelve kana) whole on Who's Playing? in every language
 // Each launch of the game it needs runs in a Node process of its own (--page), as a reload gives a page of its own: nothing of one
 // player's can be left in the next one's globals there. node tools/players.mjs   Exits 1 on any failure.
 import fs from 'node:fs';
@@ -648,6 +648,29 @@ await (async () => {
       await p.evaluate(() => window.__tryline.players.manage(true));
       const b = await p.evaluate(MEASURE);
       ok(b.scroll <= 0 && b.wide <= 0 && !b.small.length && !b.off.length && b.n === 12, `${kind}: Manage Players, a Remove under five: the same (${json(b)})`);
+      await c.close();
+    }
+    // 18. Shrink names to fit (20 Dec 2026, the owner: "Shrink names to fit"): a name of twelve wide letters, and twelve Japanese kana, whole on
+    //     Who's Playing? in every language at every size, never cut and never on two lines, at 12px or more (careerFit's floor for a name);
+    //     three players (the owner's 568x320), and six at 568x320 and 667x375, where a column gives way to make the room (playersFit)
+    const LONG = ['WWWWWWWWWWWW', '\u30ef'.repeat(12), 'Sam', 'MMMMMMMMMMMM', 'Alexandra-Lo', '\u30e0'.repeat(12)];
+    const NAMES = () => [...document.querySelectorAll('#pl-grid .pl-name')].map(e => { const k = getComputedStyle(e), r = e.getBoundingClientRect(), px = parseFloat(k.fontSize); return { t:e.textContent, cut:e.scrollWidth > e.clientWidth + 0.5, px, lines:Math.round(r.height/(parseFloat(k.lineHeight) || px)), w:e.scrollWidth, room:e.clientWidth }; });
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h, n] of [[568, 320, 3], [667, 320, 3], [667, 375, 3], [844, 340, 3], [844, 390, 3], [568, 320, 6], [667, 375, 6]]) {
+      const c = await browser.newContext({ viewport:{ width:w, height:h } }); await c.addInitScript(PERSON);
+      const p = await c.newPage(); await p.goto(base, { waitUntil:'load' });
+      const more = lang === 'en' ? {} : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }, m = {}, list = [];
+      for (let i = 1; i <= n; i++) { m[i === 1 ? V1 : K('p' + i)] = save(LONG[i - 1], 'p' + i, more); list.push({ id:'p' + i, c:i - 1 }); }
+      m[IDX] = json({ v:1, on:'p1', n, list, gone:[] });
+      await p.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, m);
+      await p.reload({ waitUntil:'load' }); await p.waitForTimeout(300);
+      const names = await p.evaluate(NAMES), a = await p.evaluate(MEASURE), lng = await p.evaluate(() => document.documentElement.lang);
+      const bad = names.filter(x => x.cut || x.px < 12 || x.lines !== 1);
+      ok(a.id === 's-players' && lng === lang && names.length === n + (n < 6 ? 1 : 0) && !bad.length && a.scroll <= 0 && !a.small.length && !a.off.length, `${w}x${h} ${lang}, ${n} players: every name whole on one line at 12px or more, no scroll, every target 44px (${names.map(x => `${x.t} ${x.px}px ${x.w}/${x.room}`).join(', ')}${bad.length ? '; cut: ' + bad.map(x => x.t).join(', ') : ''})`);
+      if (n === 6) {
+        await p.evaluate(() => window.__tryline.players.manage(true));
+        const names2 = await p.evaluate(NAMES), b = await p.evaluate(MEASURE), bad2 = names2.filter(x => x.cut || x.px < 12 || x.lines !== 1);
+        ok(!bad2.length && b.scroll <= 0 && !b.small.length && !b.off.length && b.n === 12, `${w}x${h} ${lang}: Manage Players the same, a Remove under five (${json(b)}${bad2.length ? '; cut: ' + bad2.map(x => x.t).join(', ') : ''})`);
+      }
       await c.close();
     }
   } finally { await browser.close(); server.close(); }
