@@ -242,8 +242,8 @@ const DILEMMA_ART = {
   'school.0':() => dkIn(62) + `<path fill="none" stroke-width="4.4" d="M14 8v50M42 8v50M14 18h28M14 30h28M14 42h28"/><path fill="none" stroke="${DK.woodHi}" stroke-width="2" d="M14 8v50M42 8v50M14 18h28M14 30h28M14 42h28"/>`   // Sign Autographs: on a fan's ball, in the school hall
     + dkMate(172, 94, { pose:'cheer', f:-1, s:0.75, skin:0, hair:5, style:'tied', shirt:DK.water, mouth:'open' })
     + dkMate(144, 94, { pose:'hold', f:-1, s:0.75, skin:4, hair:0, shirt:DK.gold, hold:(x, y) => dkBall(x + 9, y - 6, 20, 1.9) })
-    + `<path fill="none" stroke-width="1.1" d="M120 63q2-3 3 0t3 0t3-1"/>`
-    + dkYou(88, 94, { pose:'point', s:1.2, hold:(x, y) => `<path stroke-width="3" d="M${x - 1} ${y + 1}l7 2"/>` }) + dkHeart(150, 26, DK.morale, 1.3),
+    + `<path fill="none" stroke-width="1.6" d="M121 62q2-4 3.5 0t3.5 0t3.5-1.5"/>`   // (20 Dec 2026) the review: the pen merged into the arm's outline, so the picture read as
+    + dkYou(88, 94, { pose:'point', s:1.2, hold:(x, y) => `<path stroke-width="4" d="M${x - 1} ${y + 1}l8.5 2.6"/><path stroke="${DK.alert}" stroke-width="2.2" d="M${x - 1} ${y + 1}l7 2.1"/>` }) + dkHeart(150, 26, DK.morale, 1.3),   // handing over a ball: a coloured pen now, and a bolder signature on the ball
   'school.1':() => dkOut(58) + `<path fill="none" stroke="${DK.chalk}" stroke-width="1.4" d="M8 74h184M8 90h184M24 66v28M176 66v28"/>`   // Extra Sprints: flat out, against the watch
     + `<path fill="none" stroke="${DK.chalk}" stroke-width="1.6" d="M48 46h18M40 57h22M48 68h14"/>`
     + dkYou(104, 92, { pose:'run', s:1.25, mouth:'open' }) + dkWatch(166, 26) + dkDrop(88, 30) + dkDrop(82, 40),
