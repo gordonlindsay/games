@@ -581,6 +581,21 @@ function pageScenes(T, H) {
       // My Team a club of the union's country: kept to start. Spain's union has no club in the game, so any club starts as before (careerHomeFits)
       if (C.UNION) { C.UNION.on = true; const u = T.lang.union(), at = X.ALL_TEAMS.find(t => !t.legend && C.clubHome(t) === u); if (at) { own(at.key || at.id); C.newOpen(); await cap('union-club', 's-career-new'); } }
     },
+    /* Head Coach (src/ui-coach.js): Career's New screen on Head Coach, the hub, Squad Day, the team sheet and a shirt's choices, a Test's
+       result, the table, a man's page, a window's end, the close season, the World Cup's hub and pools, and the chooser with a career too */
+    'head-coach': async () => {
+      const HC = T.coach;
+      C.newOpen(); HC.kindSet('coach'); await cap('new', 's-career-new'); click($('hk-cat').children[1]); await cap('new-women', 's-career-new'); click($('hk-cat').children[0]);
+      click('hk-go'); await cap('hub', 's-coach'); click('hk-play'); await cap('squad-day', 's-coach-squad'); click('hq-go'); await cap('hub-tests', 's-coach');
+      click('hk-play'); await cap('sheet', 's-coach-sheet'); HC.shirtTap(6); await cap('sheet-shirt', 'hz-panel'); HC.shirtTap(8); await cap('sheet-kicker', 'hz-panel'); HC.shirtTap(0);
+      click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go'); click('hk-table'); await cap('table', 's-coach-table');
+      HC.squadOpen('view'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-man');
+      while (HC.get().stage === 'tests') HC.sim(); HC.hub(); await cap('end', 's-coach-end');
+      HC.advance(); HC.announce(); while (HC.get().stage === 'tests') HC.sim(); HC.advance(); HC.hub(); await cap('close', 's-coach-close');
+      HC.newYear(); HC.get().year = 3; HC.newYear(); HC.advance(); HC.announce(); while (HC.get().stage === 'tests') HC.sim(); HC.advance(); HC.announce(); HC.hub();
+      await cap('world-hub', 's-coach'); click('hk-table'); await cap('world-pools', 's-coach-table');
+      mk(); st().last = 'coach'; home(); click('b-career'); await cap('chooser', 's-coach-pick');
+    },
     'career-hub': async () => {
       let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career');
       // build 11: My Career and its four tabs (Position, Journal, Achievements, Scrapbook); Start Fresh moved to the Journal

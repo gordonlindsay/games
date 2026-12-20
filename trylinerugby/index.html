@@ -316,8 +316,15 @@
 
 <section class="screen" id="s-career-new" hidden>
   <div class="wrap">
-    <div class="head"><div><p class="eyebrow">Career</p><h2 class="title">New Player</h2></div><button class="btn cr-headback" id="cn-back" data-back>Back to Menu</button></div>
-    <div class="cr-newgrid">
+    <div class="head cn-head"><div><p class="eyebrow">Career</p><div class="seg cn-kind" id="cn-kind" role="group" aria-label="Career"><button data-note="a player career">Player</button><button>Head Coach</button></div></div><button class="btn cr-headback" id="cn-back" data-back>Back to Menu</button></div>
+    <div class="hk-newgrid" id="cn-coach" hidden>
+      <div class="hk-newtop">
+        <div class="field"><span class="lbl">Team</span><div class="seg" id="hk-cat"><button>Men</button><button>Women</button></div></div>
+        <button class="btn primary" id="hk-go">Take the Job</button>
+      </div>
+      <div class="field"><span class="lbl">Pick Your Nation</span><div class="hk-nations" id="hk-nations" role="group" aria-label="Pick Your Nation"></div></div>
+    </div>
+    <div class="cr-newgrid" id="cn-player">
       <div class="cr-left">
         <div class="field"><span class="lbl">Your Player</span><div class="yours cr-yours"><canvas id="cn-preview" width="126" height="158" aria-hidden="true" hidden></canvas><span class="cr-mineline" id="cn-mine"></span><div class="cr-yourbtns"><button class="btn" id="cn-change">Change Club</button><button class="btn" id="cn-look-go">Change Look</button></div></div></div>
         <div class="field"><span class="lbl">Team</span><div class="seg" id="cn-cat"><button>Men</button><button>Women</button></div></div>
@@ -370,7 +377,7 @@
 
 <section class="screen" id="s-seven" hidden>
   <div class="wrap seven-wrap">
-    <div class="head"><div><p class="eyebrow" id="seven-head"></p><h2 class="title">My Career</h2></div><button class="btn cr-headback" id="seven-back" data-back>Back to Career</button></div>
+    <div class="head"><div><p class="eyebrow" id="seven-head"></p><h2 class="title">My Career</h2></div><div class="hk-headbtns"><button class="btn cr-headback" id="seven-coach" hidden>Head Coach</button><button class="btn cr-headback" id="seven-back" data-back>Back to Career</button></div></div>
     <div class="seven-split"><div>
       <div class="seg" id="seven-tabs"><button>Position</button><button>Journal</button><button>Achievements</button><button>Scrapbook</button></div>
       <div id="seven-list"></div>
@@ -415,6 +422,92 @@
     <div class="cr-end" id="ce-body"></div>
     <div id="ce-act"></div>
     <div class="row2"><button class="btn" id="ce-back" data-back>Back to Menu</button><button class="btn warn" id="ce-new">Start New Career</button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-coach-pick" hidden>
+  <div class="wrap hw-wrap">
+    <div class="head"><div><p class="eyebrow">Career</p><h2 class="title">Continue</h2></div><button class="btn cr-headback" id="hw-back" data-back>Back to Menu</button></div>
+    <div class="hw-cards" id="hw-cards"></div>
+  </div>
+</section>
+
+<section class="screen" id="s-coach" hidden>
+  <div class="wrap cr-hub hk-hub">
+    <div class="cr-card hk-card" id="hk-card"></div>
+    <div class="cr-main">
+      <div class="head"><div><p class="eyebrow" id="hk-eyebrow">Head Coach</p><h2 class="title" id="hk-title">Squad Day</h2><p class="chase" id="hk-line"></p></div></div>
+      <div id="hk-next"></div>
+      <button class="btn primary" id="hk-play">Pick Team</button>
+      <div class="row2"><button class="btn" id="hk-squad">Squad</button><button class="btn" id="hk-table" data-note="league">Table</button></div>
+      <div class="row2"><button class="btn" id="hk-back" data-back>Back to Menu</button><button class="btn warn" id="hk-reset">Start Fresh</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-coach-squad" hidden>
+  <div class="wrap hk-wide">
+    <div class="head"><div><p class="eyebrow" id="hq-eyebrow">Head Coach</p><h2 class="title" id="hq-title">Squad Day</h2><p class="chase" id="hq-line"></p></div><div class="hk-headbtns"><button class="btn cr-headback" id="hq-auto">Pick For Me</button><button class="btn cr-headback" id="hq-back" data-back>Back</button></div></div>
+    <div class="hq-cols" id="hq-cols"></div>
+    <button class="btn primary" id="hq-go">Announce Squad</button>
+  </div>
+</section>
+
+<section class="screen" id="s-coach-sheet" hidden>
+  <div class="wrap hk-wide">
+    <div class="head"><div><p class="eyebrow" id="hz-eyebrow">Head Coach</p><h2 class="title" id="hz-title"></h2></div><div class="hz-vs" id="hz-vs"></div><div class="hk-headbtns"><button class="btn cr-headback" id="hz-auto">Pick For Me</button><button class="btn cr-headback" id="hz-back" data-back>Back</button></div></div>
+    <div class="hz-grid" id="hz-grid"></div>
+    <div class="hz-panel" id="hz-panel" hidden></div>
+    <div class="hz-acts" id="hz-acts"><button class="btn primary" id="hz-play">Play</button><button class="btn" id="hz-sim">Sim</button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-coach-result" hidden>
+  <div class="wrap hr-wrap">
+    <div class="head"><div><p class="eyebrow" id="hr-eyebrow">Head Coach</p><h2 class="title" id="hr-title">Won</h2></div></div>
+    <div id="hr-score"></div>
+    <div class="hr-news" id="hr-news"></div>
+    <button class="btn primary" id="hr-go">Next</button>
+  </div>
+</section>
+
+<section class="screen" id="s-coach-end" hidden>
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow" id="he-eyebrow">Head Coach</p><h2 class="title" id="he-title">Champions</h2><p class="chase" id="he-line"></p></div><span id="he-shirt"></span></div>
+    <div class="cr-end" id="he-body"></div>
+    <button class="btn primary" id="he-go">Continue</button>
+    <div class="row2"><button class="btn" id="he-back" data-back>Back to Menu</button><button class="btn" id="he-table" data-note="league">Table</button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-coach-close" hidden>
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow" id="hy-eyebrow">Head Coach</p><h2 class="title">Close Season</h2><p class="chase" id="hy-line"></p></div><span id="hy-shirt"></span></div>
+    <div class="hy-lists" id="hy-body"></div>
+    <button class="btn primary" id="hy-go"></button>
+    <div class="row2"><button class="btn" id="hy-back" data-back>Back to Menu</button><button class="btn" id="hy-squad">Squad</button></div>
+  </div>
+</section>
+
+<section class="screen" id="s-coach-man" hidden>
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow" id="hn-eyebrow">Head Coach</p><h2 class="title" id="hn-title"></h2></div><button class="btn cr-headback" id="hn-back" data-back>Back</button></div>
+    <div class="hn-grid">
+      <div class="cr-card hn-card" id="hn-card"></div>
+      <div class="cr-form">
+        <label class="field"><span class="lbl">Surname</span><input class="inp" id="hn-s" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+        <label class="field"><span class="lbl">Nickname</span><input class="inp" id="hn-k" maxlength="10" placeholder="Optional" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+        <p class="stat-note" id="hn-note" role="status" hidden></p>
+        <button class="btn primary" id="hn-go">Save Name</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="s-coach-table" hidden>
+  <div class="wrap" id="hkt-wrap">
+    <div class="head"><div><p class="eyebrow" id="hkt-eyebrow">Head Coach</p><h2 class="title" id="hkt-title" data-note="league">Table</h2><p class="chase" id="hkt-line" hidden></p></div><button class="btn cr-headback" id="hkt-back" data-back>Back</button></div>
+    <div id="hkt-body"></div>
   </div>
 </section>
 

@@ -416,8 +416,8 @@ function hcRepair(hc) {
   if (hc.stage === 'tests' && !hcAhead(hc)) { hc.stage = 'done'; return true; }
   return false;
 }
-/* Back from a played Test (exitMatch). The job's own screens (a later step) take this over; until then, the home. */
-function hcBack() { goHome(); }
+/* Back from a played Test (exitMatch): the job's screens (hcAfterMatch, src/ui-coach.js: the result, or the hub for a Test quit), else the home. */
+function hcBack() { if (typeof hcAfterMatch === 'function') hcAfterMatch(); else goHome(); }
 /* Rename a man (Name Your Squad's rules: a surname up to 12 letters, a nickname up to 10, each passing nameOk; '' takes it off). */
 function hcRename(id, s, k) {
   const hc = headCoach, m = hcMan(hc, id);

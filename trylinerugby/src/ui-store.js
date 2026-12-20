@@ -26,6 +26,7 @@ const STORE_MSG = {
   kids:K_('Minis level is back to the start.'),
   easy:K_('Difficulty is now Juniors.'),
   season:K_('Your career is saved.'),           // the free first season over (careerOn, src/ui-career.js)
+  coach:K_('Your job is saved.'),              // Head Coach's free first Championship over (hcOn, src/ui-coach.js)
 };
 let storeUi = { mode:'grown', feature:null, then:null, busy:false, msg:'', token:0, back:null };
 
@@ -53,7 +54,7 @@ function storeRender() {
   g.hidden = !live; set.classList.toggle('grown', live);    // Settings: Sound | Match Help | Grown-Ups in thirds
   const ready = live && kidsReady();                        // a dot on Grown-Ups when Move Up to Easy is waiting there (and on the Team and Settings tile: homeSetNote, src/ui-menus.js); touched only when it changes
   if (g.classList.contains('note') !== ready) { g.classList.toggle('note', ready); g.setAttribute('aria-label', ready ? T_('Grown-Ups, a suggestion waiting') : T_('Grown-Ups')); }
-  storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career', storeSeasonFree()); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');
+  storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career', typeof hcTileFree === 'function' ? hcTileFree() : storeSeasonFree()); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');   // the Career tile hosts Head Coach too: open while the run it opens is (hcTileFree, src/ui-coach.js)
   const seg = [...document.querySelectorAll('.seg[data-key]')].find(g => g.dataset.key === 'diff');
   if (seg) for (const b of [...seg.children].slice(3)) storeMark(b, 'hard');
   if (!storeHas('hard')) {

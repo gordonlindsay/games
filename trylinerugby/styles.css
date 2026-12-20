@@ -901,6 +901,140 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
   .cr-hub,.cr-newgrid{grid-template-columns:1fr}
   .cr-tiles,.cr-drills{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* ===== Head Coach (src/ui-coach.js) =====
+   The New screen's Player | Head Coach in the head, in the title's place; the nations five to a row at 667 so Take the Job stays in view;
+   the hub as the career's; Squad Day a column a shirt; the team sheet seven cards and the kicker's in two rows of four, so a phone held
+   sideways (667x375) never scrolls; amber marks a shirt whose man is tired or covering for one who is. */
+.cn-head > div{gap:4px}
+.seg.cn-kind{min-width:min(300px,100%)}
+.seg.cn-kind button{min-height:44px;padding:0 12px;font:900 20px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.seg.cn-kind button[disabled]{opacity:.4;cursor:not-allowed}
+.hk-newgrid{display:flex;flex-direction:column;gap:12px}
+.hk-newtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 20px;align-items:end}
+.hk-nations{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.team.hk-nat{grid-template-columns:auto minmax(0,1fr);gap:6px;padding:5px 6px;min-height:48px}
+.hk-nat .jersey{width:28px;height:28px}
+.hk-nat .tname{font:700 14px/1.1 var(--body);text-transform:none;letter-spacing:0;white-space:nowrap;overflow-wrap:normal}   /* one line, smaller if it must (data-fit); ニュージーランド on two */
+.hk-nat[aria-pressed="true"],.hw-card.first{border-color:var(--flood);box-shadow:inset 0 0 0 1.5px var(--flood)}
+.head > .hk-headbtns{display:flex;flex-direction:row;gap:8px;align-items:center;margin-left:auto}
+.hk-wide{max-width:900px}
+.hw-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.team.hw-card{grid-template-columns:auto minmax(0,1fr);gap:14px;padding:16px;min-height:110px}
+.hw-txt{display:flex;flex-direction:column;gap:5px;min-width:0}
+.hw-card .tname{font:900 30px/.95 var(--display);text-transform:uppercase;overflow-wrap:normal}
+.hw-fix{font:700 14px/1.2 var(--body);color:var(--chalk-dim);white-space:nowrap}
+/* the hub's card: the job */
+.hk-card .cr-shirt .jersey{width:56px;height:56px}
+.hk-target{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:6px;background:var(--panel-hi);min-width:0}
+.hk-target b{font:800 18px/1.15 var(--body);overflow-wrap:normal}
+.hk-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hk-stat{display:flex;flex-direction:column;gap:3px;min-width:0;padding:5px 6px;border:1.5px solid var(--rule);border-radius:6px}
+.hn-card .hk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}   /* a man's four in two rows: Sélections, Forme physique and Fatigué whole */
+.hn-card .hk-stat{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px}
+.hn-card .hk-stat b{font-size:20px}
+.hk-stat .lbl{white-space:nowrap;overflow-wrap:normal;line-height:1.1}
+.hk-stat b{font:900 22px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn.hk-newcareer{min-height:44px}
+.hk-hub .fx-team span[data-fit],.hk-card h3,.hr-fix .fx-team span[data-fit]{white-space:nowrap}   /* data-fit="wrap": a smaller size on one line before two lines */
+.hk-form{display:inline-block;width:11px;height:11px;flex:none;vertical-align:-1px}
+.hk-form.up{fill:#5fd38a}.hk-form.dn{fill:var(--alert)}
+.hk-pot{display:inline-flex;gap:0;font-size:11px;line-height:1;letter-spacing:-.04em;white-space:nowrap}
+.hk-pot i{font-style:normal;color:var(--rule-hi)}.hk-pot i.on{color:var(--flood)}
+/* Squad Day: a column a shirt */
+.hq-cols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:start}
+.hq-col{display:flex;flex-direction:column;gap:4px;min-width:0}
+.hq-head{display:flex;align-items:baseline;gap:4px;margin:0;min-width:0}
+.hq-head b{font:900 18px/1 var(--display)}
+.hq-head{align-items:center;min-height:24px}
+.hq-head .lbl{font-size:10px;line-height:1.05;letter-spacing:.04em;overflow-wrap:normal;min-width:0}   /* LOOSEHEAD PROP on two lines rather than into the hooker's column */
+.hq-man{appearance:none;display:flex;flex-direction:column;gap:2px;min-width:0;min-height:44px;padding:4px 6px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--chalk-dim);text-align:left;cursor:pointer}
+.hq-man.in{border-color:var(--chalk);background:var(--panel-hi);color:var(--chalk)}
+.hq-man.amber{border-color:var(--gold)}
+.hq-man[disabled]{cursor:default}
+.hq-man .nm{font:700 13px/1.1 var(--body);white-space:nowrap;overflow-wrap:normal;min-width:0}
+.hq-meta{display:flex;align-items:center;gap:4px;font:700 12px/1 var(--body);white-space:nowrap}
+.hq-meta b{font:900 15px/1 var(--display);font-variant-numeric:tabular-nums}
+.hq-meta em{font-style:normal;color:var(--gold);font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+.btn.hk-dim[disabled]{opacity:.38}
+/* the team sheet */
+.head > .hz-vs{display:flex;flex-direction:row;align-items:center;gap:8px;margin-left:auto}
+.hz-vs .jersey{width:34px;height:34px}
+.hz-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hz-card{position:relative;min-width:0;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
+.hz-card.amber{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--panel))}
+.hz-card.open{border-color:var(--flood);box-shadow:inset 0 0 0 1.5px var(--flood)}
+.hz-kick{border-style:dashed}
+.hz-shirt{appearance:none;display:flex;align-items:center;gap:8px;width:100%;min-height:70px;padding:6px 8px 6px 10px;border:0;background:none;color:var(--chalk);text-align:left;cursor:pointer}
+.hz-shirt[disabled]{cursor:default}
+.hz-shirt .cr-shirt .jersey{width:44px;height:44px}
+.hz-shirt .cr-shirt b{font-size:19px}
+.hz-txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
+.hz-txt .lbl{font-size:10px;line-height:1.1;letter-spacing:.08em;white-space:nowrap;overflow-wrap:normal}
+.hz-txt .nm{font:900 21px/.95 var(--display);text-transform:uppercase;white-space:nowrap;overflow-wrap:normal}
+.hz-meta{display:flex;align-items:center;gap:5px;min-width:0;font:700 12px/1.1 var(--body);white-space:nowrap}
+.hz-meta b{font:900 16px/1 var(--display);font-variant-numeric:tabular-nums}
+.hz-meta em{font-style:normal;color:var(--gold);min-width:0;overflow-wrap:normal}
+.hz-c{appearance:none;position:absolute;top:2px;left:2px;width:22px;height:22px;padding:0;border:1.5px solid var(--rule-hi);border-radius:50%;background:var(--night);color:var(--chalk-dim);font:900 12px/1 var(--body);cursor:pointer}
+.hz-c::before{content:'';position:absolute;inset:-9px}   /* a 40px target round a small mark */
+.hz-c.on{border-color:var(--flood);background:var(--flood);color:var(--flood-ink)}
+.hz-c[disabled]{cursor:default}
+.hz-c[disabled]:not(.on){display:none}
+.hz-k{position:absolute;left:36px;bottom:4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--chalk);pointer-events:none}
+.hz-k svg{width:11px;height:11px;fill:var(--night)}
+.hz-panel{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border:1.5px solid var(--flood);border-radius:8px;background:var(--panel)}
+.hz-ph{margin:0;max-width:140px;white-space:nowrap;overflow-wrap:normal}
+.hz-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+.btn.hz-opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;min-height:48px;padding:6px 8px;text-align:left}
+.btn.hz-opt[aria-pressed="true"]{border-color:var(--chalk)}
+.hz-opt .nm{font:900 18px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow-wrap:normal;max-width:100%}
+.btn.hz-done{width:auto;min-height:48px}
+.hz-acts{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:10px}
+.hz-acts .btn:not(.primary){min-height:58px}
+/* the result, a window's end, the close season, a man */
+.hr-wrap{max-width:640px}
+.hr-fix{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.hr-fix .fx-team span{overflow-wrap:normal}
+.hr-fix .jw{flex:none}
+.hr-sc{font:900 40px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hr-news{display:flex;flex-direction:column;gap:6px}
+.hr-news p{margin:0;padding:8px 12px;border-radius:6px;background:var(--panel);font:700 15px/1.3 var(--body)}
+.hr-news .hr-pom{color:var(--flood)}
+.he-press{margin:0;color:var(--chalk-dim);font:700 15px/1.3 var(--body)}
+.hy-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hy-list{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
+.hy-list .lbl{margin:0}
+.hy-list ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.hy-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}   /* the name and his line side by side where they fit: three academy men and the buttons in 375 */
+.hy-list li b{font:900 20px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow-wrap:normal}
+.hy-list li span{display:flex;align-items:center;gap:6px;color:var(--chalk-dim);font:700 13px/1.2 var(--body);white-space:nowrap;overflow-wrap:normal}
+.hy-list li span.hk-pot{display:inline-flex;gap:0}
+.hy-none{margin:0;color:var(--chalk-dim);font:700 14px/1.3 var(--body)}
+.hn-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px 20px;align-items:start}
+.hn-alt{margin:0;color:var(--chalk-dim);font:700 13px/1.3 var(--body)}
+.hkt-tests .res{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+@media (orientation:landscape) and (max-height:560px){
+  #s-career-new .seg.cn-kind button{font-size:18px}
+  .cn-head .eyebrow{display:none}   /* the choice says Career's two kinds itself; the eyebrow's line goes back to the form */
+  .hk-hub .cr-card{gap:8px}
+  .hk-card .cr-shirt .jersey{width:48px;height:48px}
+  .hw-wrap,.hr-wrap,#s-coach-end .wrap,#s-coach-close .wrap,#s-coach-man .wrap,#s-coach-table .wrap,.hk-wide{gap:10px}
+  #s-coach-squad h2.title,#s-coach-sheet h2.title,#s-coach-result h2.title,#s-coach-end h2.title,#s-coach-close h2.title,#s-coach-man h2.title,#s-coach-table h2.title,#s-coach-pick h2.title{font-size:36px}
+  #s-coach-squad .btn.primary,#s-coach-sheet .btn.primary,#s-coach-result .btn.primary,#s-coach-end .btn.primary,#s-coach-close .btn.primary,#s-coach-man .btn.primary,#s-career-new #hk-go{min-height:50px}
+  .hz-acts .btn:not(.primary){min-height:50px}
+  .hr-sc{font-size:34px}
+  #hkt-line{display:none}   /* the pools' rule is on the hub already: the four pools in 375 */
+  .hr-fix{padding:10px 14px}
+  .hr-fix .fx-team{font-size:24px}
+}
+@media (max-width:620px){
+  .hk-newtop,.hw-cards,.hn-grid,.hy-lists{grid-template-columns:1fr}
+  .hq-cols{grid-template-columns:1fr}
+  .hq-col{display:grid;grid-template-columns:64px repeat(auto-fill,minmax(86px,1fr));align-items:stretch}
+  .hq-head{flex-direction:column;align-items:flex-start;justify-content:center}
+  .hz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hz-panel{grid-template-columns:1fr}
+  .hz-opts{grid-template-columns:1fr}
+}
 /* ===== import ===== */
 /* the Add Your Team card beside Create Team: a chain link drawn in CSS */
 .team.pk-make .plus.link{border:0;border-radius:0;position:relative}

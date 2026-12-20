@@ -2301,6 +2301,39 @@ LANG_WORDS.fr = {
   "Target missed: {0}":"Objectif manqué : {0}",
   "Win {0} Summer Test":"Gagner {0} Test d’été",
   "Win {0} Summer Tests":"Gagner {0} Tests d’été",
+  "Your job is saved.":"Ton poste est enregistré.",
+  "In Form":"En forme",
+  "Out of Form":"Pas en forme",
+  "Potential {0} of 3":"Potentiel {0} sur 3",
+  "Close Season":"Intersaison",
+  "Player##a player career":"Joueur",
+  "Target":"Objectif",
+  "Tests":"Tests",
+  "Player Career":"Carrière de joueur",
+  "Squad Day":"Annonce de l’effectif",
+  "Pick Squad":"Choisir l’effectif",
+  "Pick Team":"Choisir l’équipe",
+  "{0} of {1} picked":"{0} sur {1} choisis",
+  "Knock":"Touché",
+  "Age {0}":"{0} ans",
+  "Caps":"Sélections",
+  "Fitness":"Forme physique",
+  "Potential":"Potentiel",
+  "Also plays {0}##a second position":"Joue aussi {0}",
+  "In for {0}":"Remplace {0}",
+  "Captain":"Capitaine",
+  "Goal Kicker":"Buteur",
+  "Everyone is a year older.":"Tout le monde a un an de plus.",
+  "Retired":"Retraités",
+  "Nobody retired.":"Personne n’a pris sa retraite.",
+  "Academy":"Académie",
+  "Nobody new this year.":"Personne de nouveau cette année.",
+  "Start Year {0}":"Commencer l’année {0}",
+  "Take the Job":"Accepter le poste",
+  "Pick For Me":"Choisis pour moi",
+  "Announce Squad":"Annoncer l’effectif",
+  "Sim":"Simuler",
+  "Save Name":"Enregistrer le nom",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4383,6 +4416,39 @@ LANG_WORDS.es = {
   "Target missed: {0}":"Objetivo fallado: {0}",
   "Win {0} Summer Test":"Ganar {0} Test de verano",
   "Win {0} Summer Tests":"Ganar {0} Tests de verano",
+  "Your job is saved.":"Tu puesto está guardado.",
+  "In Form":"En forma",
+  "Out of Form":"Sin forma",
+  "Potential {0} of 3":"Potencial {0} de 3",
+  "Close Season":"Entretemporada",
+  "Player##a player career":"Jugador",
+  "Target":"Objetivo",
+  "Tests":"Tests",
+  "Player Career":"Carrera de jugador",
+  "Squad Day":"Convocatoria",
+  "Pick Squad":"Elegir convocados",
+  "Pick Team":"Elegir equipo",
+  "{0} of {1} picked":"{0} de {1} elegidos",
+  "Knock":"Tocado",
+  "Age {0}":"{0} años",
+  "Caps":"Caps",
+  "Fitness":"Estado físico",
+  "Potential":"Potencial",
+  "Also plays {0}##a second position":"También juega de {0}",
+  "In for {0}":"Sustituye a {0}",
+  "Captain":"Capitán",
+  "Goal Kicker":"Pateador",
+  "Everyone is a year older.":"Todos tienen un año más.",
+  "Retired":"Retirados",
+  "Nobody retired.":"Nadie se ha retirado.",
+  "Academy":"Academia",
+  "Nobody new this year.":"Nadie nuevo este año.",
+  "Start Year {0}":"Empezar el año {0}",
+  "Take the Job":"Aceptar el puesto",
+  "Pick For Me":"Elige por mí",
+  "Announce Squad":"Anunciar convocados",
+  "Sim":"Simular",
+  "Save Name":"Guardar nombre",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6465,6 +6531,39 @@ LANG_WORDS.it = {
   "Target missed: {0}":"Obiettivo mancato: {0}",
   "Win {0} Summer Test":"Vincere {0} Test estivo",
   "Win {0} Summer Tests":"Vincere {0} Test estivi",
+  "Your job is saved.":"Il tuo incarico è salvato.",
+  "In Form":"In forma",
+  "Out of Form":"Fuori forma",
+  "Potential {0} of 3":"Potenziale {0} su 3",
+  "Close Season":"Fuori stagione",
+  "Player##a player career":"Giocatore",
+  "Target":"Obiettivo",
+  "Tests":"Test",
+  "Player Career":"Carriera da giocatore",
+  "Squad Day":"Convocazioni",
+  "Pick Squad":"Scegli i convocati",
+  "Pick Team":"Scegli la formazione",
+  "{0} of {1} picked":"{0} su {1} scelti",
+  "Knock":"Acciaccato",
+  "Age {0}":"{0} anni",
+  "Caps":"Presenze",
+  "Fitness":"Condizione",
+  "Potential":"Potenziale",
+  "Also plays {0}##a second position":"Gioca anche da {0}",
+  "In for {0}":"Al posto di {0}",
+  "Captain":"Capitano",
+  "Goal Kicker":"Calciatore",
+  "Everyone is a year older.":"Tutti hanno un anno in più.",
+  "Retired":"Ritirati",
+  "Nobody retired.":"Nessuno si è ritirato.",
+  "Academy":"Accademia",
+  "Nobody new this year.":"Nessun nuovo arrivo quest’anno.",
+  "Start Year {0}":"Inizia l’anno {0}",
+  "Take the Job":"Accetta l’incarico",
+  "Pick For Me":"Scegli per me",
+  "Announce Squad":"Annuncia i convocati",
+  "Sim":"Simula",
+  "Save Name":"Salva il nome",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8547,6 +8646,39 @@ LANG_WORDS.ja = {
   "Target missed: {0}":"目標未達：{0}",
   "Win {0} Summer Test":"夏のテストマッチで{0}勝",
   "Win {0} Summer Tests":"夏のテストマッチで{0}勝",
+  "Your job is saved.":"監督の仕事は保存されています。",
+  "In Form":"好調",
+  "Out of Form":"不調",
+  "Potential {0} of 3":"将来性 {0}/3",
+  "Close Season":"オフシーズン",
+  "Player##a player career":"選手",
+  "Target":"目標",
+  "Tests":"試合",
+  "Player Career":"選手キャリア",
+  "Squad Day":"メンバー発表",
+  "Pick Squad":"メンバーを選ぶ",
+  "Pick Team":"先発を選ぶ",
+  "{0} of {1} picked":"{1}人中{0}人を選択",
+  "Knock":"負傷",
+  "Age {0}":"{0}歳",
+  "Caps":"キャップ",
+  "Fitness":"コンディション",
+  "Potential":"将来性",
+  "Also plays {0}##a second position":"{0}もできる",
+  "In for {0}":"{0}の代わり",
+  "Captain":"キャプテン",
+  "Goal Kicker":"キッカー",
+  "Everyone is a year older.":"全員が1歳年をとった。",
+  "Retired":"引退",
+  "Nobody retired.":"引退した選手はいない。",
+  "Academy":"アカデミー",
+  "Nobody new this year.":"今年の新加入はなし。",
+  "Start Year {0}":"{0}年目を始める",
+  "Take the Job":"就任する",
+  "Pick For Me":"おまかせ",
+  "Announce Squad":"メンバーを発表",
+  "Sim":"シミュレート",
+  "Save Name":"名前を保存",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -18020,8 +18152,8 @@ function hcRepair(hc) {
   if (hc.stage === 'tests' && !hcAhead(hc)) { hc.stage = 'done'; return true; }
   return false;
 }
-/* Back from a played Test (exitMatch). The job's own screens (a later step) take this over; until then, the home. */
-function hcBack() { goHome(); }
+/* Back from a played Test (exitMatch): the job's screens (hcAfterMatch, src/ui-coach.js: the result, or the hub for a Test quit), else the home. */
+function hcBack() { if (typeof hcAfterMatch === 'function') hcAfterMatch(); else goHome(); }
 /* Rename a man (Name Your Squad's rules: a surname up to 12 letters, a nickname up to 10, each passing nameOk; '' takes it off). */
 function hcRename(id, s, k) {
   const hc = headCoach, m = hcMan(hc, id);
@@ -32014,6 +32146,7 @@ const STORE_MSG = {
   kids:K_('Minis level is back to the start.'),
   easy:K_('Difficulty is now Juniors.'),
   season:K_('Your career is saved.'),           // the free first season over (careerOn, src/ui-career.js)
+  coach:K_('Your job is saved.'),              // Head Coach's free first Championship over (hcOn, src/ui-coach.js)
 };
 let storeUi = { mode:'grown', feature:null, then:null, busy:false, msg:'', token:0, back:null };
 
@@ -32041,7 +32174,7 @@ function storeRender() {
   g.hidden = !live; set.classList.toggle('grown', live);    // Settings: Sound | Match Help | Grown-Ups in thirds
   const ready = live && kidsReady();                        // a dot on Grown-Ups when Move Up to Easy is waiting there (and on the Team and Settings tile: homeSetNote, src/ui-menus.js); touched only when it changes
   if (g.classList.contains('note') !== ready) { g.classList.toggle('note', ready); g.setAttribute('aria-label', ready ? T_('Grown-Ups, a suggestion waiting') : T_('Grown-Ups')); }
-  storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career', storeSeasonFree()); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');
+  storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career', typeof hcTileFree === 'function' ? hcTileFree() : storeSeasonFree()); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');   // the Career tile hosts Head Coach too: open while the run it opens is (hcTileFree, src/ui-coach.js)
   const seg = [...document.querySelectorAll('.seg[data-key]')].find(g => g.dataset.key === 'diff');
   if (seg) for (const b of [...seg.children].slice(3)) storeMark(b, 'hard');
   if (!storeHas('hard')) {
@@ -35216,10 +35349,10 @@ function careerCupLine(cr) { const K = careerCups(); return cr.cup && K && K.cup
    (Round 2 v Bath, Transfer Window: homeCareerFix, src/ui-menus.js) on one line, fitted as Game's is (homeNotesFit). My Team's box already
    names the club. */
 function renderCareerHome() {
-  const note = $('career-note');
-  if (typeof homeNoteSet === 'function') homeNoteSet(note, career ? homeCareerFix(career) : null, '');
-  else note.hidden = !career;
-  homeSay($('b-career'), 'Label', career ? T_('Career, Continue · {0}', homeCareerFix(career)) : T_('Career'));   // set only when it changes (src/ui-menus.js)
+  const note = $('career-note'), fix = typeof hcTileFix === 'function' ? hcTileFix() : career ? homeCareerFix(career) : null;   // a Head Coach job's too: the one played last where both are saved (src/ui-coach.js)
+  if (typeof homeNoteSet === 'function') homeNoteSet(note, fix, '');
+  else note.hidden = !fix;
+  homeSay($('b-career'), 'Label', fix ? T_('Career, Continue · {0}', fix) : T_('Career'));   // set only when it changes (src/ui-menus.js)
 }
 
 /* ---------- the new player, and his club ---------- */
@@ -35231,6 +35364,7 @@ function careerNewOpen() {
   const mine = myClubTeam();
   careerDraft = { club:careerHomeFits(mine) ? mine : null, league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
   $('cn-name').value = ''; $('cn-note').hidden = true;
+  if (typeof hcNewFresh === 'function') hcNewFresh();   // Player | Head Coach: Player first, unless a career is saved (src/ui-coach.js)
   renderCareerNew(); careerShow('s-career-new');
   const pending = ART.state === 'idle' ? artLoad() : ART.state === 'loading' ? ART.promise : null;
   if (pending) pending.then(() => {
@@ -35387,6 +35521,7 @@ function careerClubPick(t, list) {                   // a club picked: his, with
 }
 /* ---------- the hub ---------- */
 function careerOpen() {
+  if (typeof hcTile === 'function' && hcTile()) return;   // the Career tile with a Head Coach job saved: the job, or with a career too the chooser (src/ui-coach.js)
   if (!storeSeasonFree() && !storeGate('career', careerOpen)) return;   // the first season is free, the rest of Career the Full Game's (src/store.js); a career under way stays saved
   if (!career) { careerNewOpen(); return; }
   if (careerRepair(career)) save();                        // a season or a window's offers dropped on load: drawn again now
@@ -35856,6 +35991,445 @@ function careerLifePick(i) {                         // a tap on an option: its 
   return true;
 }
 { const base = DEFAULT_FOCUS['s-career']; DEFAULT_FOCUS['s-career'] = () => (careerDilemma(career) && $('cr-dilemma').querySelectorAll('.btn')[0]) || base(); }   // a dilemma waiting: the first press lands on its first option
+/* =========================================================
+   Head Coach's screens (Stage 1; the rules are in src/coach.js and src/coach-squad.js, and nothing here draws a random number except
+   through them). The owner, 2026-12-20: "Start with international only. Slightly different approach with squad management rather than
+   financial transfer", then "Yes, build it". Phone first: each screen has one obvious main action, and fits 667x375 in every language.
+   - New: Career's New screen (s-career-new) is Player | Head Coach. Head Coach picks the category (Men | Women) and the nation, the
+     union's own side first (hcDefaultNation), and Take the Job starts it. A kind already saved can't be started again here: its half of
+     the choice is off (a second career would overwrite the first).
+   - The Career tile: a Player career alone opens it as before; a Head Coach job alone opens the job; both open the chooser (s-coach-pick),
+     the one played last first, and the tile's note follows the one played last (settings.last). careerOpen asks hcTile first. A player
+     with a career starts a job from My Career's Head Coach button, and a coach starts a career from the hub's Player Career button.
+   - The hub (s-coach): the next fixture, one button (Pick Squad on Squad Day, then Pick Team for each Test), Squad and Table under it,
+     and the job on the left: the nation, the year, the target and the record. A window's end (s-coach-end) and the close season
+     (s-coach-close) take the hub's place while they are due.
+   - Squad Day (s-coach-squad): the pool by shirt, the 12 already picked (Pick For Me's), a tap in or out, Announce Squad at 12. The same
+     screen from the hub's Squad shows the pool, and a tap opens a man's page (s-coach-man): his skills, and his name to change.
+   - The team sheet (s-coach-sheet): seven shirt cards, Pick For Me's already, and the goal kicker's card. A shirt whose man is Tired or
+     Spent, or who stands in for a first choice who is (or has a knock), is amber. A tap on a shirt lists the two or three who can wear it;
+     C moves the captain's armband; the kicker's card lists the best kickers in the seven. Play, and a smaller Sim.
+   - The result (s-coach-result): the score, the player of the match, at most two news lines, Next.
+   - Kids (kidsLevel): Pick For Me is on: the 12 and the seven are shown, not changed, and Pick For Me's buttons are gone. No knocks and
+     nobody Spent (coach-squad.js), and no line here names a man left out.
+   - The store: the job is the Full Game's ('coach'), year 1's Championship free (storeCoachFree), as Career's first season is. A locked
+     job stays saved; its Continue opens the Unlock card.
+   ========================================================= */
+let hkKind = 'player', hkDraft = null, hkSel = null, hkSquadMode = 'view', hkShirt = 0, hkManId = null, hkResetArmed = false, hkFix = null;
+const hkKids = () => typeof kidsLevel === 'function' && kidsLevel();
+const hkMe = hc => catSide(hcNation(hc), hcCat(hc));   // the side as shown: named for its category
+const hkFitWord = m => T_(HC_FIT_NAMES[clamp(m.fit, 0, 2)]);
+/* Form as a small arrow, its words for a screen reader (never a glyph from the arrows' block: tools/career.mjs). */
+function hkForm(m) {
+  if (!m || !m.form) return '';
+  const up = m.form > 0;
+  return `<svg class="hk-form ${up ? 'up' : 'dn'}" viewBox="0 0 10 10" role="img" aria-label="${up ? T_('In Form') : T_('Out of Form')}"><path d="${up ? 'M5 1 9.5 8.5H.5z' : 'M5 9 9.5 1.5H.5z'}"/></svg>`;
+}
+/* An uncapped man's potential: one to three stars, fuzzy (his id shifts it), as a scout would guess it. */
+const hkPotOf = m => { const x = m.pot + ((m.id*37) % 21) - 10; return x >= 90 ? 3 : x >= 70 ? 2 : 1; };   // the young come in at 60 to 100 (coach-squad.js): a scout's three bands of them
+function hkPot(m) {
+  if (!m || m.caps) return '';
+  const n = hkPotOf(m);
+  return `<span class="hk-pot" role="img" aria-label="${T_('Potential {0} of 3', n)}">${'<i class="on">★</i>'.repeat(n)}${'<i>★</i>'.repeat(3 - n)}</span>`;
+}
+const hkShirtName = s => T_(SEVEN[s][0]);
+
+/* ---------- the Career tile ---------- */
+/* careerOpen asks this first: with a job saved and no career, the job; with both, from the home, the chooser. True when it opened one. */
+function hcTile() {
+  if (!headCoach || practice) return false;
+  if (!career) { hcHubOpen(); return true; }
+  if (!$('s-home').hidden) { hcPickOpen(); return true; }
+  return false;
+}
+/* The tile's lock: open while the run it would open is (both saved: either). */
+function hcTileFree() {
+  if (!headCoach) return storeSeasonFree();
+  if (!career) return storeCoachFree();
+  return storeSeasonFree() || storeCoachFree();
+}
+/* The fixture's label in English (Round 2 of 5, Test 1 of 3, Pool A), as the home's notes take it (homeVs). */
+function hcFixLabel(hc) {
+  if (hc.season) return 'Round ' + (hc.season.round + 1) + ' of 5';
+  if (hc.tests) return 'Test ' + (hc.tests.round + 1) + ' of ' + HC_SUMMER.tests;
+  const K = careerCups(), x = hc.cup && K ? K.cupFixture(hc.cup) : null;
+  return x ? x.label : '';
+}
+/* What the job says on the tile and the chooser: Round 2 v Wales; once a window's Tests are played, how it ended; the close season. */
+function hcFix(hc) {
+  if (hc.stage === 'close') return T_('Close Season');
+  if (hc.stage === 'done') return hcResultWord(hc, hcOutcome(hc));
+  const f = hcAhead(hc);
+  return f ? homeVs(hcFixLabel(hc), f.teams[f.opp]) : T_('Year {0}', hc.year);
+}
+/* The tile's note: the one played last where both are saved (settings.last), else whichever is. */
+function hcTileFix() {
+  if (!headCoach) return career ? homeCareerFix(career) : null;
+  if (!career || settings.last === 'coach') return hcFix(headCoach);
+  return homeCareerFix(career);
+}
+/* A finished window in a word or two: the championship's own (Champions, Runners-Up, Triple Crown), Series Won or Lost for the Summer
+   Tests, Winners or how far the World Cup went. */
+function hcResultWord(hc, out) {
+  if (!out) return T_('Season Over');
+  if (out.kind === 'champ' && hc.season) return T_(chaseTitle(hc.season, standings(hc.season)));
+  if (out.kind === 'summer') return out.won ? T_('Series Won') : T_('Series Lost');
+  const K = careerCups();
+  return out.won ? T_('Winners') : K && K.cupFinish && hc.cup ? T_(K.cupFinish(hc.cup)) : T_('Knocked Out');
+}
+
+/* ---------- the chooser: both saved ---------- */
+function hcPickOpen() {
+  const cr = career, hc = headCoach, coachFirst = settings.last === 'coach';
+  const ct = careerTeamNow(cr), me = hkMe(hc);
+  const card = (id, lbl, name, fix, first, shirt) => `<button class="team hw-card${first ? ' first' : ''}" id="${id}">${shirt}<span class="hw-txt"><span class="lbl" data-fit>${lbl}</span><span class="tname" data-fit>${esc(name)}</span><span class="hw-fix" data-fit>${esc(T_('Continue') + ' · ' + fix)}</span></span></button>`;
+  const a = card('hw-career', T_('Player##a player career'), cr.name || sideName(ct), homeCareerFix(cr), !coachFirst, careerShirt(ct, cr.num));
+  const b = card('hw-coach', T_('Head Coach'), sideName(me), hcFix(hc), coachFirst, `<span class="cr-shirt">${jersey(me)}</span>`);
+  $('hw-cards').innerHTML = coachFirst ? b + a : a + b;
+  storeMark($('hw-career'), 'career', storeSeasonFree()); storeMark($('hw-coach'), 'coach', storeCoachFree());
+  $('hw-career').addEventListener('click', () => careerOpen());   // not from the home: the career's own hub (hcTile lets it through)
+  $('hw-coach').addEventListener('click', hcHubOpen);
+  careerShow('s-coach-pick');
+}
+$('hw-back').addEventListener('click', goHome);
+
+/* ---------- New: Player | Head Coach ---------- */
+/* The New screen on a kind: careerNewOpen draws the player's half as ever; this the choice and the coach's half. */
+function hcNewOpen(kind) { careerNewOpen(); hcKindSet(kind || 'coach'); }
+function hcKindSet(kind) {
+  const off = { player:!!career, coach:!!headCoach };
+  hkKind = kind === 'coach' && !off.coach ? 'coach' : kind === 'player' && !off.player ? 'player' : !off.player ? 'player' : 'coach';
+  if (hkKind === 'coach' && !hkDraft) { const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men', t = hcDefaultNation(cat); hkDraft = { cat, nat:t ? t.id : 'ENG' }; }
+  renderHcNew();
+}
+/* Called by careerNewOpen each time the New screen opens: Player first, as it always was, unless a career is saved. */
+function hcNewFresh() { hkDraft = null; hkKind = career && !headCoach ? 'coach' : 'player'; if (hkKind === 'coach') hcKindSet('coach'); else renderHcNew(); }
+function renderHcNew() {
+  const coach = hkKind === 'coach', kids = [...$('cn-kind').children];
+  kids.forEach((b, i) => { b.setAttribute('aria-pressed', String((i === 1) === coach)); b.disabled = i === 0 ? !!career : !!headCoach; });
+  $('cn-coach').hidden = !coach; $('cn-player').hidden = coach;
+  if (!coach) return;
+  const d = hkDraft;
+  [...$('hk-cat').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === (d.cat === 'women'))));
+  $('hk-nations').innerHTML = hcNations(d.cat).map(t => { const s = catSide(t, d.cat); return `<button class="team hk-nat" data-n="${t.id}" aria-pressed="${t.id === d.nat}">${jerseyRated(s)}<span class="tname" data-fit="wrap">${esc(sideName(t))}</span></button>`; }).join('');
+  for (const b of $('hk-nations').querySelectorAll ? $('hk-nations').querySelectorAll('[data-n]') : []) b.addEventListener('click', () => { hkDraft.nat = b.dataset.n; for (const x of $('hk-nations').querySelectorAll('[data-n]')) x.setAttribute('aria-pressed', String(x === b)); });
+  if (!$('s-career-new').hidden) careerFit($('cn-coach'));
+}
+[...$('cn-kind').children].forEach((b, i) => b.addEventListener('click', () => { if (!b.disabled) hcKindSet(i === 1 ? 'coach' : 'player'); }));
+[...$('hk-cat').children].forEach((b, i) => b.addEventListener('click', () => {
+  const cat = i === 1 ? 'women' : 'men'; if (hkDraft.cat === cat) return;
+  hkDraft.cat = cat; if (!hcNations(cat).some(t => t.id === hkDraft.nat)) hkDraft.nat = (hcDefaultNation(cat) || {}).id;   // Tonga or Samoa have no Women's side here: the union's own instead
+  renderHcNew();
+}));
+function hcNewGo() {                                   // Take the Job: the job as picked, its first Squad Day
+  if (!hkDraft || headCoach || !hcStart({ nat:hkDraft.nat, cat:hkDraft.cat })) return false;
+  hkDraft = null;
+  hcHubOpen();
+  return true;
+}
+$('hk-go').addEventListener('click', hcNewGo);
+$('seven-coach').addEventListener('click', () => hcNewOpen('coach'));
+$('cr-player').addEventListener('click', () => { $('seven-coach').hidden = !!headCoach; });   // My Career: Head Coach while no job is saved
+
+/* ---------- the hub ---------- */
+function hcHubOpen() {
+  const hc = headCoach;
+  if (!hc) { hcNewOpen('coach'); return; }
+  if (!storeCoachFree() && !storeGate('coach', hcHubOpen)) return;   // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
+  if (hcRepair(hc)) save();                            // a window dropped on load: drawn again now
+  hkShirt = 0; hkResetArmed = false;
+  if (hc.stage === 'done') { renderHcEnd(); careerShow('s-coach-end'); return; }
+  if (hc.stage === 'close') { renderHcClose(); careerShow('s-coach-close'); return; }
+  renderHc(); careerShow('s-coach');
+}
+const hcEyebrow = hc => sideName(hkMe(hc)) + ' · ' + T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ);
+/* The window's own draw: a Championship's table, the Summer Tests' three, or the World Cup's pools and knockouts. */
+const hcTableName = hc => (hc.cup ? careerDrawName(hc.cup) : hc.tests ? T_('Summer Tests') : T_('Table##league'));
+function hcCardHtml(hc) {
+  const me = hkMe(hc), T = hc.totals;
+  const stat = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit>${lbl}</span><b>${v}</b></span>`;
+  return `<div class="cr-id"><span class="cr-shirt">${jersey(me)}</span>
+      <div class="cr-who"><p class="eyebrow" data-fit="wrap">${T_('Head Coach')} · ${T_('Year {0}', hc.year)}</p><h3 data-fit="wrap">${esc(sideName(me))}</h3>${careerCabinetHtml({ trophies:hc.trophies })}</div>
+      <span class="cr-ovr" aria-label="${T_('Overall {0}', overallOf(me))}"><b>${overallOf(me)}</b><span>${T_('Overall')}</span></span></div>
+    ${hc.target ? `<div class="hk-target"><span class="lbl">${T_('Target')}</span><b data-fit="wrap">${esc(hcTargetText(hc.target))}</b></div>` : ''}
+    <div class="hk-stats">${stat(T_('Tests'), T.tests)}${stat(T_('Won'), T.won)}${stat(T_('Drawn'), T.drawn)}${stat(T_('Lost'), T.lost)}</div>
+    ${career ? '' : `<button class="btn hk-newcareer" id="hk-newcareer">${T_('Player Career')}</button>`}`;
+}
+function renderHc() {
+  const hc = headCoach, f = hcAhead(hc), squad = hc.stage === 'squad';
+  $('hk-card').innerHTML = hcCardHtml(hc);
+  if ($('hk-newcareer')) $('hk-newcareer').addEventListener('click', () => hcNewOpen('player'));
+  $('hk-eyebrow').textContent = hcEyebrow(hc);
+  $('hk-title').textContent = squad ? T_('Squad Day') : f ? f.label : T_('Year {0}', hc.year);
+  const line = hc.cup ? careerCupLine({ cup:hc.cup }) : hc.season && hc.season.round ? ordinal(careerPlace(hc.season)) : '';
+  $('hk-line').textContent = line; $('hk-line').hidden = !line;
+  $('hk-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>/g, 'data-fit="wrap">') : '';   // smaller on one line first, イングランド whole, then two lines
+  $('hk-play').textContent = squad ? T_('Pick Squad') : T_('Pick Team');
+  $('hk-table').textContent = hcTableName(hc);
+  $('hk-reset').textContent = T_('Start Fresh'); hkResetArmed = false;
+}
+$('hk-play').addEventListener('click', () => { if (headCoach && headCoach.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); });
+$('hk-squad').addEventListener('click', () => hcSquadOpen('view'));
+$('hk-table').addEventListener('click', hcTableOpen);
+$('hk-back').addEventListener('click', goHome);
+$('hk-reset').addEventListener('click', () => {         // a second tap ends the job, as Career's Start Fresh
+  if (!hkResetArmed) { hkResetArmed = true; confirmArm(); $('hk-reset').textContent = T_('Tap Again to Start Fresh'); return; }
+  if (confirmSoon()) return;
+  hkResetArmed = false; hcEnd(); goHome();
+});
+
+/* ---------- Squad Day, and the squad ---------- */
+/* mode 'pick' on Squad Day: the 12 picked, a tap in or out, Announce Squad at 12. 'view' from the hub: the pool, a tap opens a man. */
+function hcSquadOpen(mode) {
+  const hc = headCoach; if (!hc) return;
+  hkSquadMode = mode === 'pick' && hc.stage === 'squad' ? 'pick' : 'view';
+  hkSel = hkSquadMode === 'pick' ? new Set(hc.squad || hcSquadPick(hc)) : null;
+  renderHcSquad(); careerShow('s-coach-squad');
+}
+function renderHcSquad() {
+  const hc = headCoach, pick = hkSquadMode === 'pick', kids = hkKids(), squad = new Set(hc.squad || []);
+  $('hq-eyebrow').textContent = hc.stage === 'close' ? sideName(hkMe(hc)) + ' · ' + T_('Close Season') : hcEyebrow(hc);
+  $('hq-title').textContent = pick ? T_('Squad Day') : T_('Squad');
+  $('hq-line').textContent = pick ? T_('{0} of {1} picked', hkSel.size, HC.squad) : ''; $('hq-line').hidden = !pick;
+  $('hq-auto').hidden = !pick || kids; $('hq-go').hidden = !pick;
+  $('hq-go').disabled = pick && hkSel.size !== HC.squad;
+  const cols = [];
+  for (let s = 1; s <= HC.xi; s++) {
+    const men = hc.pool.filter(m => m.pos === s).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id);
+    cols.push(`<div class="hq-col"><p class="hq-head"><b>${s}</b><span class="lbl" data-fit>${hkShirtName(s)}</span></p>${men.map(m => {
+      const on = pick ? hkSel.has(m.id) : squad.has(m.id), tired = !pick && (m.fit > 0 || m.knock);
+      return `<button class="hq-man${on ? ' in' : ''}${tired ? ' amber' : ''}" data-id="${m.id}"${pick ? ` aria-pressed="${on}"` : ''}${pick && kids ? ' disabled' : ''}><span class="nm" data-fit>${esc(hcName(m))}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${hkForm(m)}${hkPot(m)}${tired ? `<em>${m.knock ? T_('Knock') : hkFitWord(m)}</em>` : ''}</span></button>`;
+    }).join('')}</div>`);
+  }
+  $('hq-cols').innerHTML = cols.join('');
+  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-id]') : []) b.addEventListener('click', () => hcSquadTap(+b.dataset.id));
+  careerFit($('s-coach-squad'));
+}
+function hcSquadTap(id) {
+  if (hkSquadMode !== 'pick') { hcManOpen(id); return; }
+  if (hkKids()) return;
+  if (hkSel.has(id)) hkSel.delete(id); else hkSel.add(id);
+  if (hkSel.size === HC.squad) hcSquadSet([...hkSel]);   // kept as it is picked, so leaving and coming back finds it
+  renderHcSquad();
+}
+$('hq-auto').addEventListener('click', () => { const hc = headCoach; if (!hc || hkSquadMode !== 'pick') return; hkSel = new Set(hcSquadPick(hc)); hcSquadSet([...hkSel]); renderHcSquad(); });
+$('hq-go').addEventListener('click', () => { if (hkSquadMode === 'pick' && hkSel && hkSel.size === HC.squad && hcAnnounce([...hkSel])) hcHubOpen(); });
+$('hq-back').addEventListener('click', () => hcHubOpen());
+
+/* ---------- a man, and his name ---------- */
+function hcManOpen(id) {
+  const m = hcMan(headCoach, id); if (!m) return;
+  hkManId = id;
+  renderHcMan(m);
+  $('hn-s').value = m.r || m.s; $('hn-k').value = m.k || ''; $('hn-note').hidden = true;
+  careerShow('s-coach-man');
+}
+function renderHcMan(m) {
+  $('hn-eyebrow').textContent = T_('No. {0}##shirt', m.pos) + ' · ' + hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age);
+  $('hn-title').textContent = hcName(m);
+  const chip = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit="wrap">${lbl}</span><b data-fit>${v}</b></span>`;   // Forme physique, Condizione: on two lines
+  $('hn-card').innerHTML = `<div class="cr-skills">${careerSkills().map(([k, l]) => {
+      const v = m.sk[HC_KEYS.indexOf(k)];
+      return `<div class="cr-sk" style="--k:${CAREER_COL[k] || 'var(--chalk)'}"><span class="lbl">${T_(l)}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b><em></em></div>`;
+    }).join('')}</div>
+    <div class="hk-stats">${chip(T_('Overall'), hcOverall(m))}${chip(T_('Caps'), m.caps)}${chip(T_('Fitness'), m.knock ? T_('Knock') : hkFitWord(m))}${m.caps ? '' : chip(T_('Potential'), hkPot(m))}</div>
+    ${m.alt ? `<p class="hn-alt">${esc(T_('Also plays {0}##a second position', hkShirtName(m.alt)))}</p>` : ''}`;
+}
+function hcManSave() {
+  const ok = hcRename(hkManId, $('hn-s').value, $('hn-k').value);
+  if (!ok) { $('hn-note').textContent = T_(NAME_SAY); $('hn-note').hidden = false; return false; }
+  hcSquadOpen('view');
+  return true;
+}
+$('hn-go').addEventListener('click', hcManSave);
+$('hn-back').addEventListener('click', () => hcSquadOpen('view'));
+for (const id of ['hn-s', 'hn-k']) { $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); $(id).addEventListener('input', () => { $('hn-note').hidden = true; }); }
+
+/* ---------- the team sheet ---------- */
+function hcSheetOpen() {
+  const hc = headCoach; if (!hc || hc.stage !== 'tests' || !hcAhead(hc)) { hcHubOpen(); return; }
+  hkShirt = 0; renderHcSheet(); careerShow('s-coach-sheet');
+}
+/* The man Pick For Me would start at each shirt were everyone fresh: where he is Tired, Spent or knocked and another stands in, the shirt
+   says so (In for Ashdown), never on Kids. */
+function hcFirstChoice(hc) {
+  const men = hcSquadMen(hc), copy = men.map(m => ({ ...m, fit:0, knock:false }));
+  return hcPickSeven(copy).map(c => (c ? men.find(m => m.id === c.id) : null));
+}
+function renderHcSheet() {
+  const hc = headCoach, f = hcAhead(hc), s = hcSheet(hc), men = hcSheetMen(hc, s), me = f.teams[f.user], kids = hkKids();
+  const first = kids ? [] : hcFirstChoice(hc);
+  $('hz-eyebrow').textContent = T_(HC_WINDOWS[hc.win]) + ' · ' + f.label;
+  $('hz-title').textContent = T_('v {0}', sideName(f.teams[f.opp]));
+  $('hz-vs').innerHTML = `${jerseyRated(hcSideFor(hc, f, s))}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
+  $('hz-auto').hidden = kids;
+  const card = n => {
+    const m = men.xi[n - 1]; if (!m) return '';
+    const fc = first[n - 1], cover = fc && fc !== m && (fc.fit > 0 || fc.knock) && !men.xi.includes(fc), amber = m.fit > 0 || cover;
+    const note = cover ? T_('In for {0}', hcName(fc)) : m.fit > 0 ? hkFitWord(m) : '';
+    const cap = s.c === m.id, kick = s.k === m.id;
+    return `<div class="hz-card${amber ? ' amber' : ''}${hkShirt === n ? ' open' : ''}">
+      <button class="hz-shirt" data-s="${n}"${kids ? ' disabled' : ''}>${careerShirt(me, n)}<span class="hz-txt"><span class="lbl" data-fit="wrap">${hkShirtName(n)}</span><span class="nm" data-fit>${esc(hcName(m))}</span><span class="hz-meta"><b>${hcRating(m, n)}</b>${hkForm(m)}${note ? `<em data-fit>${esc(note)}</em>` : ''}</span></span></button>
+      <button class="hz-c${cap ? ' on' : ''}" data-c="${m.id}" aria-pressed="${cap}" aria-label="${T_('Captain')}" title="${T_('Captain')}"${kids ? ' disabled' : ''}>C</button>
+      ${kick ? `<span class="hz-k" role="img" aria-label="${T_('Goal Kicker')}" title="${T_('Goal Kicker')}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h4v4.5h4.2a1.3 1.3 0 0 1 0 2.6H2z"/></svg></span>` : ''}
+    </div>`;
+  };
+  const k = men.k;
+  const kicker = `<div class="hz-card hz-kick${hkShirt === 8 ? ' open' : ''}"><button class="hz-shirt" data-s="8"${kids ? ' disabled' : ''}><span class="hz-txt"><span class="lbl" data-fit>${T_('Goal Kicker')}</span><span class="nm" data-fit>${esc(k ? hcName(k) : '')}</span><span class="hz-meta"><span data-fit>${T_('Kicking')} <b>${k ? k.sk[3] : ''}</b></span></span></span></button></div>`;
+  $('hz-grid').innerHTML = [1, 2, 3].map(card).join('') + kicker + [4, 5, 6, 7].map(card).join('');
+  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-s]') : []) b.addEventListener('click', () => { hkShirt = hkShirt === +b.dataset.s ? 0 : +b.dataset.s; renderHcSheet(); });
+  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-c]') : []) b.addEventListener('click', () => { if (hcCaptainSet(+b.dataset.c)) renderHcSheet(); });
+  renderHcPanel(s, men);
+  careerFit($('s-coach-sheet'));
+}
+/* The open shirt's choices: the two or three who can wear it (the man in it first), or the seven's best kickers. Done shuts it. */
+function renderHcPanel(s, men) {
+  const hc = headCoach, open = hkShirt > 0, panel = $('hz-panel');
+  panel.hidden = !open; $('hz-acts').hidden = open;
+  if (!open) { panel.innerHTML = ''; return; }
+  let head, opts;
+  if (hkShirt === 8) {
+    head = T_('Goal Kicker');
+    opts = men.xi.filter(Boolean).sort((a, b) => b.sk[3] - a.sk[3] || a.id - b.id).slice(0, 3).map(m => ({ m, on:m.id === s.k, v:m.sk[3], sub:T_('Kicking') }));
+  } else {
+    const cur = men.xi[hkShirt - 1], others = hcShirtOptions(hkShirt, hc).filter(o => o.id !== (cur && cur.id)).slice(0, 2);
+    head = T_('No. {0}##shirt', hkShirt) + ' · ' + hkShirtName(hkShirt);
+    opts = [cur, ...others.map(o => hcMan(hc, o.id))].filter(Boolean).map(m => {
+      const at = s.xi.indexOf(m.id);
+      return { m, on:m === cur, v:hcRating(m, hkShirt), sub:m === cur ? '' : at >= 0 ? T_('No. {0}##shirt', at + 1) : m.fit > 0 ? hkFitWord(m) : '' };
+    });
+  }
+  panel.innerHTML = `<p class="lbl hz-ph" data-fit>${esc(head)}</p><div class="hz-opts">${opts.map(o => `<button class="btn hz-opt" data-id="${o.m.id}" aria-pressed="${o.on}"><span class="nm" data-fit>${esc(hcName(o.m))}</span><span class="hz-meta"><b>${o.v}</b>${hkForm(o.m)}${o.sub ? `<em data-fit>${esc(o.sub)}</em>` : ''}</span></button>`).join('')}</div><button class="btn hz-done" id="hz-done">${T_('Done')}</button>`;
+  for (const b of panel.querySelectorAll ? panel.querySelectorAll('[data-id]') : []) b.addEventListener('click', () => {
+    const id = +b.dataset.id;
+    if (hkShirt === 8) hcKickerSet(id); else hcSwap(hkShirt, id);   // the man already there: nothing to change
+    hkShirt = 0; renderHcSheet();
+  });
+  $('hz-done').addEventListener('click', () => { hkShirt = 0; renderHcSheet(); });
+}
+$('hz-auto').addEventListener('click', () => { const hc = headCoach; if (hc && hcSheetSet(hcPickForMe(hc))) { hkShirt = 0; renderHcSheet(); } });
+$('hz-back').addEventListener('click', () => hcHubOpen());
+/* Play and Sim: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
+function hcGate(then) {
+  if (hcOpen()) return true;
+  storeOpen({ mode:'unlock', feature:'coach', then, msg:STORE_MSG.coach });
+  return false;
+}
+function hcFixNow() { const hc = headCoach, f = hcAhead(hc); return f ? { me:f.teams[f.user], opp:f.teams[f.opp] } : null; }
+function hcPlayGo() {
+  if (!hcGate(hcPlayGo)) return false;
+  hkFix = hcFixNow(); hcLast = null;
+  return hcPlay();
+}
+function hcSimGo() {
+  if (!hcGate(hcSimGo)) return false;
+  hkFix = hcFixNow();
+  const card = hcSim();
+  if (!card) return false;
+  if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // a simmed Test is the job played last too (hcArm marks a played one)
+  renderHcResult(); careerShow('s-coach-result');
+  return true;
+}
+$('hz-play').addEventListener('click', hcPlayGo);
+$('hz-sim').addEventListener('click', hcSimGo);
+
+/* ---------- the result ---------- */
+/* Back from a played Test (exitMatch, by hcBack): its card when it was played through, else the hub (a Test quit is not played). */
+function hcAfterMatch() {
+  if (hcLast && !hcLast.sim && headCoach) { renderHcResult(); careerShow('s-coach-result'); return; }
+  if (headCoach) hcHubOpen(); else goHome();
+}
+function renderHcResult() {
+  const r = hcLast, fx = hkFix || {}, won = r.us > r.them, lost = r.us < r.them;
+  $('hr-eyebrow').textContent = T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ) + ' · ' + r.label;
+  $('hr-title').textContent = won ? T_('Won') : lost ? T_('Lost') : T_('Drawn');
+  $('hr-title').classList.toggle('gold', won);
+  const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;
+  $('hr-score').innerHTML = `<div class="fixture hr-fix">${side(fx.me, '')}<span class="hr-sc">${r.us} – ${r.them}</span>${side(fx.opp, r.opp).replace('class="fx-team"', 'class="fx-team r"')}</div>`;
+  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS);
+  $('hr-news').innerHTML = lines.map((l, i) => `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`).join('');
+  careerFit($('s-coach-result'));
+}
+$('hr-go').addEventListener('click', () => { hcLast = null; hcHubOpen(); });
+
+/* ---------- a window's end ---------- */
+function renderHcEnd() {
+  const hc = headCoach, out = hcOutcome(hc), me = hkMe(hc);
+  if (!out) return;
+  $('he-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
+  $('he-eyebrow').textContent = sideName(me) + ' · ' + T_('Year {0}', hc.year);
+  $('he-title').textContent = hcResultWord(hc, out);
+  $('he-title').classList.toggle('gold', out.won || out.triple);
+  $('he-line').textContent = out.press.length ? pressSay(out.press[0]) : ''; $('he-line').hidden = !out.press.length;
+  const tiles = (out.place ? careerTile(T_('Place##table'), ordinal(out.place)) : '') + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
+  $('he-body').innerHTML = `<div class="cr-tiles" style="--n:${out.place ? 4 : 3}">${tiles}</div>${out.press[1] ? `<p class="he-press">${esc(pressSay(out.press[1]))}</p>` : ''}`;
+  const cal = hcCalendar(hc.year), at = cal.indexOf(hc.win), next = at >= 0 && at < cal.length - 1 ? T_(HC_WINDOWS[cal[at + 1]]) : T_('Close Season');
+  $('he-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(next)}</span>`;
+  storeMark($('he-go'), 'coach');
+  $('he-table').textContent = hcTableName(hc);
+}
+function hcOn() {                                      // Continue at a window's end: past year 1's Championship, the Full Game's
+  if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcOn, msg:STORE_MSG.coach }); return false; }
+  if (!hcAdvance()) return false;
+  hcHubOpen();
+  return true;
+}
+$('he-go').addEventListener('click', hcOn);
+$('he-back').addEventListener('click', goHome);
+$('he-table').addEventListener('click', hcTableOpen);
+
+/* ---------- the close season ---------- */
+function renderHcClose() {
+  const hc = headCoach, R = hc.report || { year:hc.year, retired:[], academy:[] }, me = hkMe(hc);
+  $('hy-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
+  $('hy-eyebrow').textContent = sideName(me) + ' · ' + T_('Year {0}', R.year);
+  $('hy-line').textContent = T_('Everyone is a year older.');
+  const gone = R.retired.map(r => `<li><b data-fit>${esc(r.s)}</b><span data-fit>${esc(hkShirtName(r.pos) + ' · ' + T_('Age {0}', r.age) + ' · ' + TN_(r.caps, '{0} cap', '{0} caps'))}</span></li>`).join('');
+  const young = R.academy.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<li><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}</span></li>`).join('');
+  $('hy-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Retired')}</p>${gone ? `<ul>${gone}</ul>` : `<p class="hy-none">${T_('Nobody retired.')}</p>`}</div>
+    <div class="hy-list"><p class="lbl">${T_('Academy')}</p>${young ? `<ul>${young}</ul>` : `<p class="hy-none">${T_('Nobody new this year.')}</p>`}</div>`;
+  $('hy-go').textContent = T_('Start Year {0}', hc.year + 1);
+  storeMark($('hy-go'), 'coach');
+}
+function hcYearGo() {
+  if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcYearGo, msg:STORE_MSG.coach }); return false; }
+  if (!hcNewYear()) return false;
+  hcHubOpen();
+  return true;
+}
+$('hy-go').addEventListener('click', hcYearGo);
+$('hy-back').addEventListener('click', goHome);
+$('hy-squad').addEventListener('click', () => hcSquadOpen('view'));
+
+/* ---------- the window's table ---------- */
+function hcTableOpen() {
+  const hc = headCoach; if (!hc || (!hc.season && !hc.tests && !hc.cup)) return;
+  renderHcTable(); careerShow('s-coach-table');
+}
+function renderHcTable() {
+  const hc = headCoach, K = careerCups(), body = $('hkt-body');
+  $('hkt-eyebrow').textContent = hcEyebrow(hc);
+  $('hkt-title').textContent = hcTableName(hc);
+  const line = hc.cup ? careerCupLine({ cup:hc.cup }) : ''; $('hkt-line').textContent = line; $('hkt-line').hidden = !line;
+  if (hc.season) {
+    const c = hc.season, T = c.teams;
+    body.innerHTML = `<div class="tbl"><table><thead><tr><th class="rk">#</th><th class="t">${T_('Team')}</th><th>${T_('P##played')}</th><th>${T_('W##won')}</th><th>${T_('D##drawn')}</th><th>${T_('L##lost')}</th><th>${T_('PD')}</th><th>${T_('BP')}</th><th>${T_('Pts')}</th></tr></thead><tbody>${careerTableRows({ season:c })}</tbody></table></div>
+      <div class="results">${c.results.map((rd, k) => ({ rd, k })).reverse().map(({ rd, k }) => `<div class="rd"><p class="eyebrow">${T_('Round {0}', k + 1)}</p>${rd.map(r => `<div class="res${r.h === c.user || r.a === c.user ? ' me' : ''}"><span class="h">${esc(sideName(T[r.h]))}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(sideName(T[r.a]))}</span></div>`).join('')}</div>`).join('')}</div>`;
+  } else if (hc.tests) {
+    const t = hc.tests, T = t.teams;
+    body.innerHTML = `<div class="results hkt-tests">${t.fixtures.map(([h, a], i) => { const r = t.results[i];
+      return `<div class="rd"><p class="eyebrow">${T_('Test {0} of {1}', i + 1, HC_SUMMER.tests)}</p><div class="res me"><span class="h">${esc(sideName(T[h]))}</span><span class="sc">${r ? r.hs + ' – ' + r.as : T_('V##fixture')}</span><span>${esc(sideName(T[a]))}</span></div></div>`; }).join('')}</div>`;
+  } else if (hc.cup && K) {
+    body.innerHTML = `<div class="cup-side"><div id="hkt-last">${K.cupLastHtml ? K.cupLastHtml(hc.cup) : ''}</div><div id="hkt-draw">${K.cupDrawHtml ? K.cupDrawHtml(hc.cup, 'hkt') : ''}</div></div>`;
+    if (K.cupDrawBind) K.cupDrawBind(hc.cup, 'hkt', 'hkt-draw');
+  }
+  careerFit($('s-coach-table'));
+}
+$('hkt-back').addEventListener('click', () => hcHubOpen());
+
+/* the first controller press lands on the screen's main action */
+Object.assign(DEFAULT_FOCUS, { 's-coach-pick':() => $('hw-cards').querySelector && $('hw-cards').querySelector('.first'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),
+  's-coach-sheet':() => ($('hz-panel').hidden ? $('hz-play') : $('hz-done')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('he-go'), 's-coach-close':() => $('hy-go'), 's-coach-man':() => $('hn-go'), 's-coach-table':() => $('hkt-back') });
 /* =========================================================
    The Try Line app. What the game does differently inside the iOS and Android app (Capacitor, app/ at the repo root):
    - no service worker, and no Install Game, Updating or Offline Ready: the app carries its own files (offlineStart asks
@@ -36426,7 +37000,10 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     get:() => headCoach, set:v => { headCoach = v; }, clean:cleanCoach, nations:hcNations, nation:hcNation, defaultNation:hcDefaultNation, calendar:hcCalendar, create:hcNew, start:hcStart, end:hcEnd, open:hcOpen, locked:hcLocked, free:storeCoachFree,
     ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, swap:hcSwap, captain:hcCaptainSet, kicker:hcKickerSet,
     shirtOptions:hcShirtOptions, mood:hcMood, blend:hcBlend, sideFor:hcSideFor, play:hcPlay, arm:hcArm, sim:hcSim, record:hcRecordResult, last:() => hcLast, outcome:hcOutcome, target:hcTargetFor, targetLine:hcTargetLine, targetText:hcTargetText,
-    advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName },   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
+    advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
+    hub:hcHubOpen, newOpen:hcNewOpen, kindSet:hcKindSet, kind:() => hkKind, draft:() => hkDraft, newGo:hcNewGo, pickOpen:hcPickOpen, tile:hcTile, tileFix:hcTileFix, tileFree:hcTileFree, fix:hcFix,
+    squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, shirtTap:n => { hkShirt = n; renderHcSheet(); }, playGo:hcPlayGo, simGo:hcSimGo,
+    afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; } },   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
   GAME_VERSION,
   get M() { return M; } };
 

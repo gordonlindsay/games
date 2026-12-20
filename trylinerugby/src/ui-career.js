@@ -88,10 +88,10 @@ function careerCupLine(cr) { const K = careerCups(); return cr.cup && K && K.cup
    (Round 2 v Bath, Transfer Window: homeCareerFix, src/ui-menus.js) on one line, fitted as Game's is (homeNotesFit). My Team's box already
    names the club. */
 function renderCareerHome() {
-  const note = $('career-note');
-  if (typeof homeNoteSet === 'function') homeNoteSet(note, career ? homeCareerFix(career) : null, '');
-  else note.hidden = !career;
-  homeSay($('b-career'), 'Label', career ? T_('Career, Continue · {0}', homeCareerFix(career)) : T_('Career'));   // set only when it changes (src/ui-menus.js)
+  const note = $('career-note'), fix = typeof hcTileFix === 'function' ? hcTileFix() : career ? homeCareerFix(career) : null;   // a Head Coach job's too: the one played last where both are saved (src/ui-coach.js)
+  if (typeof homeNoteSet === 'function') homeNoteSet(note, fix, '');
+  else note.hidden = !fix;
+  homeSay($('b-career'), 'Label', fix ? T_('Career, Continue · {0}', fix) : T_('Career'));   // set only when it changes (src/ui-menus.js)
 }
 
 /* ---------- the new player, and his club ---------- */
@@ -103,6 +103,7 @@ function careerNewOpen() {
   const mine = myClubTeam();
   careerDraft = { club:careerHomeFits(mine) ? mine : null, league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
   $('cn-name').value = ''; $('cn-note').hidden = true;
+  if (typeof hcNewFresh === 'function') hcNewFresh();   // Player | Head Coach: Player first, unless a career is saved (src/ui-coach.js)
   renderCareerNew(); careerShow('s-career-new');
   const pending = ART.state === 'idle' ? artLoad() : ART.state === 'loading' ? ART.promise : null;
   if (pending) pending.then(() => {
@@ -259,6 +260,7 @@ function careerClubPick(t, list) {                   // a club picked: his, with
 }
 /* ---------- the hub ---------- */
 function careerOpen() {
+  if (typeof hcTile === 'function' && hcTile()) return;   // the Career tile with a Head Coach job saved: the job, or with a career too the chooser (src/ui-coach.js)
   if (!storeSeasonFree() && !storeGate('career', careerOpen)) return;   // the first season is free, the rest of Career the Full Game's (src/store.js); a career under way stays saved
   if (!career) { careerNewOpen(); return; }
   if (careerRepair(career)) save();                        // a season or a window's offers dropped on load: drawn again now

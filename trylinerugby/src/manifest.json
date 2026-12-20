@@ -88,6 +88,7 @@
   "profile.js",
   "ui-career.js",
   "career-life.js",
+  "ui-coach.js",
   "native.js",
   "offline-client.js",
   "boot.js"

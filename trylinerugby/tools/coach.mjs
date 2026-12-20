@@ -2,7 +2,7 @@
 // nation's first seven within the calibration rule and with the nation's own stars; a whole cycle headless (Squad Day, the team sheet, a
 // played Test and simmed ones, the Championship, the Summer Tests, the World Cup, the close season), the save reloaded at every step and
 // read back exactly; a save without a job loading byte for byte; broken jobs dropped; Kids with no knocks; the store's free first
-// Championship and the lock after it; the engine's hooks only behind M.hc. Exits 1 on any failure.
+// Championship and the lock after it; the engine's hooks only behind M.hc; the screens' wiring (src/ui-coach.js). Exits 1 on any failure.
 // node tools/coach.mjs            (SEED=11 unless set; VERBOSE=1 lists every check)
 process.env.SEED ??= '11';
 import fs from 'node:fs';
@@ -153,9 +153,46 @@ function playTest(real) {
   const files = JSON.parse(read('src/manifest.json')).filter(f => !/^coach|^ui-|^boot\.js$|^lang/.test(f));
   const lines = files.flatMap(f => read('src/' + f).split('\n').filter(l => /headCoach|\bhc[A-Z]\w*\(/.test(l) && !/^\s*(\/\*|\*|\/\/)/.test(l)).map(l => f + ': ' + l.trim()));
   ok(lines.every(l => /M\.hc|typeof hc|cleanCoach|headCoach = null|headCoach \|\| undefined|storeCoachFree|let headCoach/.test(l)), `every read of Head Coach outside its files is behind M.hc or the save${lines.length ? '' : ''}`);
-  const own = ['src/coach.js', 'src/coach-squad.js', 'src/coach-names.js'].map(read).join('\n');
+  const own = ['src/coach.js', 'src/coach-squad.js', 'src/coach-names.js', 'src/ui-coach.js'].map(read).join('\n');
   ok(!/\u2014/.test(own), 'no em dash in Head Coach\'s files');
   ok(!/Six Nations|Rugby Championship|Pacific Nations|Autumn Nations|Lions|Sevens Series|World Series/i.test(own), 'no professional competition\'s name in Head Coach\'s files');
+}
+
+// 8. the screens (src/ui-coach.js), as far as the stand-in page goes (no layout, and only the harness's own screens hide): which screen
+// drew is read from its title, emptied before each step. The Career tile's way to the job, the chooser and its note, the New screen's two
+// kinds, Squad Day, the team sheet's amber, a Test's result card, and Kids with Pick For Me's choices only shown
+{
+  const U = T.coach, C = T.career, st = D.settings(), TITLES = { 's-coach':'hk-title', 's-coach-pick':'hw-cards', 's-coach-squad':'hq-title', 's-coach-sheet':'hz-title', 's-coach-result':'hr-title', 's-coach-end':'he-title' };
+  const clear = () => { for (const id of Object.values(TITLES)) { $(id).textContent = ''; $(id).innerHTML = ''; } };
+  const drew = () => Object.keys(TITLES).filter(k => $(TITLES[k]).textContent || $(TITLES[k]).innerHTML).join();
+  const step = fn => { clear(); fn(); return drew(); };
+  U.set(null); C.set(null); st.last = null; st.kids = false; st.diff = 1; D.goHome();
+  U.start({ nat:'IRE', cat:'men', seed:4 }); D.goHome();
+  ok(/^Continue · /.test($('career-note').textContent) && String($('b-career').dataset.saidLabel).startsWith('Career, Continue · '), 'a job alone: the Career tile\'s note is the job\'s: ' + $('career-note').textContent);
+  ok(step(() => $('b-career').click()) === 's-coach' && $('hk-play').textContent === 'Pick Squad', 'and the tile opens the job\'s hub, Pick Squad on Squad Day');
+  C.newOpen(); ok(U.kind() === 'player', 'with a job saved, New opens on Player (Head Coach\'s half off: one job at a time)');
+  U.kindSet('coach'); ok(U.kind() === 'player', 'and Head Coach can\'t be picked there');
+  const cr = C.create({ name:'Sam', pos:'B', num:5, club:X.CLUBS[0] }); C.set(cr); st.last = 'career'; D.goHome();
+  const crNote = $('career-note').textContent;
+  ok(step(() => $('b-career').click()) === 's-coach-pick' && /hw-career[\s\S]*hw-coach/.test($('hw-cards').innerHTML), 'both saved: the tile opens the chooser, the career first when it was played last');
+  st.last = 'coach'; D.goHome(); ok($('career-note').textContent !== crNote && $('career-note').textContent === 'Continue · ' + U.fix(U.get()), 'the tile\'s note follows the one played last: ' + $('career-note').textContent);
+  ok(step(() => $('b-career').click()) === 's-coach-pick' && /hw-coach[\s\S]*hw-career/.test($('hw-cards').innerHTML), 'and the chooser puts the job first');
+  C.set(null);
+  ok(step(() => U.squadOpen('pick')) === 's-coach-squad' && U.sel().size === U.HC.squad && !$('hq-go').disabled, 'Squad Day: Pick For Me\'s 12 already picked, Announce Squad on');
+  const one = [...U.sel()][0]; U.squadTap(one); ok(U.sel().size === U.HC.squad - 1 && $('hq-go').disabled, 'one out: 11, Announce Squad off'); U.squadTap(one);
+  ok(step(() => $('hq-go').click()) === 's-coach' && U.get().stage === 'tests' && $('hk-play').textContent === 'Pick Team', 'announced: the hub, Pick Team');
+  const hc = U.get(), xi0 = U.sheet(hc).xi.slice(); hc.pool.find(m => m.id === xi0[2]).knock = true; hc.sheet = null;
+  ok(step(() => U.sheetOpen()) === 's-coach-sheet' && /amber/.test($('hz-grid').innerHTML) && /In for /.test($('hz-grid').innerHTML), 'the team sheet: a first choice with a knock left out by Pick For Me, his stand-in amber, In for him');
+  st.last = null;
+  ok(step(() => U.simGo()) === 's-coach-result' && /hr-sc/.test($('hr-score').innerHTML) && st.last === 'coach', 'Sim: the result card, the job played last');
+  ok(step(() => $('hr-go').click()) === 's-coach', 'Next: the hub');
+  U.setLast({ kind:'champ', label:'Round 3 of 5', home:true, us:20, them:10, ut:3, tt:1, opp:'France', sim:false, pom:null, news:[] });
+  ok(step(() => U.afterMatch()) === 's-coach-result' && $('hr-title').textContent === 'Won', 'back from a played Test: its result card');
+  U.setLast(null); ok(step(() => U.afterMatch()) === 's-coach', 'back from a Test quit: the hub');
+  st.kids = true; st.diff = 0; U.end(); U.start({ nat:'IRE', cat:'men', seed:4 }); U.squadOpen('pick');
+  ok($('hq-auto').hidden && /disabled/.test($('hq-cols').innerHTML), 'Kids: Squad Day shows Pick For Me\'s 12, nothing to change');
+  $('hq-go').click(); U.sheetOpen(); ok($('hz-auto').hidden && !/amber/.test($('hz-grid').innerHTML) && /hz-shirt" data-s="1" disabled/.test($('hz-grid').innerHTML), 'Kids: the team sheet as Pick For Me made it, no amber, nothing to change');
+  st.kids = false; st.diff = 1; U.end(); st.last = null; D.goHome();
 }
 
 console.log(`Head Coach: ${passed} passed, ${failed} failed`);
