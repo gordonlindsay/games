@@ -13439,7 +13439,8 @@ const DOM_TURN = [0.25, 0.35], DOM_RUCK = 1.6, LINE_SPEED = 2.5;
    choosing "Also weaken sprint fends"): no longer always a Fend. It is one only by the power-and-margin rule, as without the sprint, and
    otherwise he stumbles fend.easy[0] s at x fend.easy[1], a harder stumble than an ordinary broken tackle's (stumble, 0.15 s at x0.9),
    since he hit it at full tilt. The break itself is as likely as it was. Yours alone, as the with-ball trim (SPRINT.mulBall): Kids,
-   Normal, Hard and a CPU side's carriers keep the Fend at a sprint, both seats of Two Player on Easy have it. fend.easy null is the old
+   Normal, Hard and a CPU side's carriers keep the Fend at a sprint, both seats of Two Player on Easy have it, and so do the Skill Games
+   whatever the Difficulty, since every game plays on Easy (src/practice.js), a Kids game aside. fend.easy null is the old
    rule, draw for draw: CONTACT='{"fend":{"easy":null}}' gives every earlier pin back */
 const CONTACT = { bind:0.25, side:1.10, contact:[0.58,0.42,0.42], dive:[0.66,0.50], ankle:0.55, diveDown:0.75, brokenDown:0.5, stumble:[0.15,0.9], slide:[0.5,0.95], downR:0.95, second:{ r:1.3, toDom:0.35, softToWrap:0.35 }, dom:{ base:0.14, pow:0.04, front:0.03, dive:0.08, sprint:0.10, cpu:[-0.03,0,0.03] }, soft:{ base:0.22, behind:0.25, fast:0.08, pow:0.04 }, fend:{ pow:1, margin:0.35, easy:[0.35,0.6] }, trip:{ p:0.4, t:0.5, mul:0.5 }, jolt:{ dom:0.09, wrap:0.02, soft:0.01, fwd:0.55 }, off:{ soft:0.85, wrap:0.70, range:9, cpu:0.10, hold:0.5, knock:0.55 } };
 const RUCK = { t:{ quick:0.7, normal:1.0, slow:1.5 }, quickLead:0.3, attHead:0.35, gate:3.5, retire:0.6, flatBase:0.11, pen:0.045, wf:{ r:3, t:0.7, mul:0.5 },
