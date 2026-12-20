@@ -17,7 +17,8 @@ globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memo
 let passed = 0, failed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else { failed++; console.log('FAIL', msg); } if (process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
 const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
-const CROWD = ['bed', 'rouse', 'roar', 'cheer', 'groan'];   // made with ElevenLabs on the owner's plan (2026-12-19); every other recording is CC0
+const CROWD = ['bed', 'rouse', 'roar', 'cheer', 'groan'];   // made with ElevenLabs on the owner's plan (2026-12-19, and the owner's own takes on 2026-12-20); every other recording is CC0
+const OWNED = ['bed', 'rouse', 'roar'];                      // the owner's own takes since 2026-12-20 (Ambient, Rising, Celebrating), picked by ear after build 14
 const manifest = JSON.parse(read('../src/manifest.json'));
 
 const bad = [];
@@ -404,8 +405,8 @@ function loadAlone(html) {
   vm.runInContext('this.api = { VOICES, SOUND, SAMPLE, SOUND_FILES, CREDITS, bedOn:() => !!BED, bedSample:() => !!(BED && BED.sample) }', sandbox);
   const A = sandbox.api, lic = read('../assets/sounds/LICENCES.md');
   ok(keys.every((k, i) => { const lines = cards[i].children.slice(2).map(c => c.textContent); return S.FILES[k] ? lines.length === S.FILES[k].length && S.FILES[k].every(([f], j) => lines[j] === 'Take ' + (j + 1) + ': ' + A.CREDITS[f]) : lines.join() === 'Synth Only'; }), 'under each, every take\'s sources and licence, or Synth Only');
-  const madeCredit = 'made with ElevenLabs Sound Effects for this game · ElevenLabs paid plan, commercial use';
-  ok(Object.entries(S.FILES).every(([k, t]) => t.every(([f]) => CROWD.includes(k) ? A.CREDITS[f] === madeCredit
+  const madeCredit = 'made with ElevenLabs Sound Effects for this game · ElevenLabs paid plan, commercial use', ownCredit = madeCredit.replace(' · ', ' by the owner · ');
+  ok(Object.entries(S.FILES).every(([k, t]) => t.every(([f]) => CROWD.includes(k) ? A.CREDITS[f] === (OWNED.includes(k) ? ownCredit : madeCredit)
     : /^[^']+ by [^']+ \((?:OpenGameArt|kenney\.nl)\)(?:; [^']+ by [^']+ \((?:OpenGameArt|kenney\.nl)\))* · CC0$/.test(A.CREDITS[f] || '')
     && A.CREDITS[f].split(' · ')[0].split('; ').every(c => { const m = c.match(/^(.+?) by (.+) \((?:OpenGameArt|kenney\.nl)\)$/); return !!m && lic.includes('/' + m[1] + ' (' + m[2] + ')'); }))),
     'each credit names its pages and authors as LICENCES.md does, and CC0; the crowd\'s, ElevenLabs on the owner\'s plan');
@@ -450,16 +451,22 @@ function loadAlone(html) {
   // the licences
   const lic = read('../assets/sounds/LICENCES.md'), rows = lic.split('\n');
   const ELEVEN = 'Generated with ElevenLabs Sound Effects (eleven_text_to_sound_v3) on 2026-12-19 for this game, on the owner\'s paid plan, which grants commercial use';
+  const OWN = 'Made by the owner with ElevenLabs Sound Effects on 2026-12-20 for this game and picked by ear, on the owner\'s paid plan, which grants commercial use';
   for (const f of listed) {
     const row = rows.find(l => l.startsWith('| `' + f + '` |')) || '', cells = row.split(' | '), crowd = CROWD.includes(f.split('-')[0]);
-    if (crowd) ok(cells[2] === ELEVEN && cells[1] === 'ElevenLabs Sound Effects (eleven_text_to_sound_v3) (generated for this game)' && cells[3] === '2026-12-19' && /Stereo take mixed to mono/.test(cells[4] || '') && /mono, 48 kHz, AAC/.test(cells[4] || ''), `${f}: in LICENCES.md, generated with ElevenLabs on the owner's plan on 2026-12-19, and what was done`);
+    if (crowd && OWNED.includes(f.split('-')[0])) ok(cells[2] === OWN && cells[1] === 'ElevenLabs Sound Effects (made by the owner for this game)' && cells[3] === '2026-12-20' && /Stereo take mixed to mono/.test(cells[4] || '') && /mono, 48 kHz, AAC/.test(cells[4] || ''), `${f}: in LICENCES.md, the owner's own ElevenLabs take on the owner's plan, 2026-12-20, and what was done`);
+    else if (crowd) ok(cells[2] === ELEVEN && cells[1] === 'ElevenLabs Sound Effects (eleven_text_to_sound_v3) (generated for this game)' && cells[3] === '2026-12-19' && /Stereo take mixed to mono/.test(cells[4] || '') && /mono, 48 kHz, AAC/.test(cells[4] || ''), `${f}: in LICENCES.md, generated with ElevenLabs on the owner's plan on 2026-12-19, and what was done`);
     else ok(cells[2] === 'CC0' && /https:\/\/(?:opengameart\.org\/content|kenney\.nl\/assets)\/[a-z0-9-]+ \([^)]+\)/.test(cells[1]) && /^20\d\d-\d\d-\d\d$/.test(cells[3]) && /mono, 48 kHz, AAC/.test(cells[4] || ''), `${f}: in LICENCES.md, CC0, its source pages and authors, the day fetched and what was done`);
   }
-  const srcRows = rows.filter(l => /^\| `[a-z0-9]+` \| https:/.test(l)), madeRows = rows.filter(l => /^\| `eleven-[a-z]+-[a-d]` \| ElevenLabs Sound Effects/.test(l));
+  const srcRows = rows.filter(l => /^\| `[a-z0-9]+` \| https:/.test(l)), madeRows = rows.filter(l => /^\| `eleven-[a-z]+-[a-d]` \| ElevenLabs Sound Effects/.test(l)),
+    ownRows = rows.filter(l => /^\| `own-[a-z]+` \| ElevenLabs Sound Effects \| made by the owner/.test(l));
   ok(srcRows.length >= 10 && srcRows.every(l => l.split(' | ')[3] === 'CC0'), `every downloaded source is CC0 (${srcRows.length} sources)`);
-  // 9 takes since 2026-12-19 (8 before): the bed, the rouse, three voice-led roars (two in roar-0, one in roar-1), the voice-led cheer and the first set's cheer-a, two groans
-  ok(madeRows.length === 9 && madeRows.every(l => l.split(' | ')[3] === ELEVEN && /\| "Rugby stadium crowd|\| "Excited rugby stadium crowd|\| "Huge rugby stadium crowd/.test(l)) && rows.filter(l => /^\| `[^`]+` \| /.test(l) && !/\.m4a`/.test(l)).length === srcRows.length + madeRows.length,
-    `and every other source is one of the crowd's ElevenLabs takes, with its prompt (${madeRows.length} takes)`);
+  // 4 takes of 2026-12-19 since 2026-12-20 (9 before, when the bed, the rouse and three voice-led roars were theirs too): the voice-led cheer and the first set's
+  // cheer-a, two groans. And the owner's three takes of 2026-12-20, each once: Ambient (the bed), Rising (the rouse) and Celebrating (the roars), prompts not kept
+  ok(madeRows.length === 4 && madeRows.every(l => l.split(' | ')[3] === ELEVEN && /\| "Rugby stadium crowd|\| "Excited rugby stadium crowd|\| "Huge rugby stadium crowd/.test(l))
+    && ownRows.length === 3 && ownRows.every(l => l.split(' | ')[3] === OWN && /\(the owner's take, saved as (?:Ambient|Rising|Celebrating)\) \|$/.test(l))
+    && rows.filter(l => /^\| `[^`]+` \| /.test(l) && !/\.m4a`/.test(l)).length === srcRows.length + madeRows.length + ownRows.length,
+    `and every other source is one of the crowd's ElevenLabs takes: ${madeRows.length} with their prompts, and the owner's ${ownRows.length}`);
   ok(!/crowd_shouting|applause-clapping|Well Done|oooooooooo/.test(lic), 'the old crowd\'s CC0 sources, used by nothing now, are gone from the list');
   ok(!/CC-BY|CC BY|GPL|OGA-BY|personal use|non-?commercial/i.test(lic), 'and no other licence is named');
   ok(/assets\/sounds\/LICENCES\.md/.test(read('../README.md')), 'README links the list');

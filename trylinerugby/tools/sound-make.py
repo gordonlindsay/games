@@ -87,7 +87,18 @@ PROMPT = {
 }
 for take in ['bed-d', 'up-d', 'vroar-b', 'vroar-d', 'vroar-c', 'vcheer-b', 'cheer-a', 'groan-b', 'groan-d']:
   SRC['eleven-' + take] = (ELEVEN_PAGE, ELEVEN_BY, ELEVEN, f'elevenlabs/{take}.mp3', f'"{PROMPT[take.split("-")[0]]}"')
-fetched = lambda sid: MADE if SRC[sid][2] == ELEVEN else FETCHED
+# The third set (2026-12-20, after the owner played build 14: "Crowd noises still generic white noise sound"): three takes the owner made and picked by ear
+# in the ElevenLabs app, ten seconds each, saved as Ambient, Rising and Celebrating. Their prompts were not kept. Each id is own-<its name>
+OWN = ('Made by the owner with ElevenLabs Sound Effects on 2026-12-20 for this game and picked by ear, on the owner\'s paid plan, '
+       'which grants commercial use')
+OWN_PAGE, OWN_BY, OWN_MADE = 'ElevenLabs Sound Effects', 'made by the owner for this game', '2026-12-20'
+for sid, name, what in [('own-ambient', 'Ambient_elevenlabs_audio_GBt8lX9iShL2BaHnl4QT.mp3', 'a crowd at rest, murmuring (the owner\'s take, saved as Ambient)'),
+                        ('own-rising', 'Rising_elevenlabs_audio_mC3DB0Y4ZrTBIeBycuKh.mp3', 'a crowd rising to a roar and settling (the owner\'s take, saved as Rising)'),
+                        ('own-celebrating', 'Celebrating_elevenlabs_audio_qY0o9GECIdaMfGOWwmCF.mp3', 'a crowd erupting and dying away (the owner\'s take, saved as Celebrating)')]:
+  SRC[sid] = (OWN_PAGE, OWN_BY, OWN, f'elevenlabs/{name}', what)
+MADE_BY = {ELEVEN:MADE, OWN:OWN_MADE}
+EL = (ELEVEN, OWN)                                            # the crowd's licences: every take was made with ElevenLabs
+fetched = lambda sid: MADE_BY.get(SRC[sid][2], FETCHED)
 NOTES = {   # what a source's own page says that its download does not
   'towel6': 'Its page: "Available under cc0. Ignore the txt info file in the 7z that says otherwise."',
   'towel12': 'Its page: "Available under cc0. Ignore the txt info file in the 7z that says otherwise."',
@@ -109,7 +120,8 @@ TARGET = { 'kick':-20.2, 'strike':-19.4, 'post':-20.5, 'pass':-41.0, 'catch':-37
 LEVEL = { 'kick':1.2, 'strike':1.2, 'post':1.25, 'pass':2, 'catch':0.9, 'fumble':0.45, 'bounce':1, 'tackle':0.72, 'hit':1.35, 'whiff':1.25,
   'whoosh':0.6, 'roar':0.85, 'cheer':0.55, 'groan':0.58, 'bed':1, 'rouse':1 }
 WINDOW = { 'roar':0.4, 'cheer':0.4, 'groan':0.4 }                     # seconds; the rest 0.05, and a loop (the bed, the rouse) its RMS
-CAL = {'tackle': 0.9, 'pass': 2.4, 'catch': 3.4, 'kick': 2.4, 'bounce': 1.7, 'whoosh': -0.1, 'whiff': -0.5, 'hit': -0.5, 'bed': -4.9, 'roar': -5.4, 'cheer': -5.4, 'groan': -5.9, 'strike': -0.7, 'post': 0.8, 'fumble': -5.3, 'rouse': -4.9}                                                              # dB, measured in Chrome afterwards (the limiter)
+# roar -5.0 since 2026-12-20 (-5.4 before): the owner's Celebrating measured 0.4 dB under the recipe in Chrome at -5.4
+CAL = {'tackle': 0.9, 'pass': 2.4, 'catch': 3.4, 'kick': 2.4, 'bounce': 1.7, 'whoosh': -0.1, 'whiff': -0.5, 'hit': -0.5, 'bed': -4.9, 'roar': -5.0, 'cheer': -5.4, 'groan': -5.9, 'strike': -0.7, 'post': 0.8, 'fumble': -5.3, 'rouse': -4.9}                                                              # dB, measured in Chrome afterwards (the limiter)
 TRIM = 0.62                                                           # SOUND.trim: below the limiter, what the bus does to a level
 
 OUTS = {   # in the order the game fetches them: the most frequent first
@@ -139,10 +151,17 @@ OUTS = {   # in the order the game fetches them: the most frequent first
   # 250 Hz octave within about 5 dB of the loudest where the first roars had it 11 to 13 dB down. roar-0 is two takes, the second 1.1 s in, so it holds
   # near its peak for over 2 s; roar-1 is one. The first cheer is the voice-led one; the second keeps the first set's cheer-a (as voiced as any new cheer
   # but vcheer-b) with the same body
-  'bed':   [dict(loop=16.2, xfade=1.6, hp=200, layers=[L('eleven-bed-d', start=1.0, dur=18.0)])],
-  'rouse': [dict(loop=9.2, xfade=1.6, hp=100, layers=[L('eleven-up-d', start=4.6, dur=11.0)])],
-  'roar':  [dict(dur=4.8, fadein=0.02, fadeout=0.5, hp=80, layers=[L('eleven-vroar-b'), BODY('eleven-vroar-b', 15), L('eleven-vroar-d', at=1.1, db=-2), BODY('eleven-vroar-d', 13, at=1.1)]),
-            dict(dur=4.4, fadein=0.02, fadeout=0.4, hp=80, layers=[L('eleven-vroar-c'), BODY('eleven-vroar-c', 15)])],
+  # The bed, the rouse and the roars since 2026-12-20: the owner's own three takes, picked by ear (OWN). Each is ten seconds, too short to loop as it is (the bed
+  # must loop over 10 s or more, so no stretch of it repeats too soon): a loop is the take's steady stretch, then the same stretch again a little slower
+  # (lower and longer, so the two passes are not the same crowd twice), the two overlapping by a second at equal power, and levelled slowly (even) so the
+  # take's own swells do not pulse with the loop. Rising surges 16 dB and settles in its ten seconds: levelled 85% of the way it is an excited crowd that
+  # stays excited. The roars are Celebrating from its start (it erupts in a quarter of a second), the second a little slower and lower
+  'bed':   [dict(loop=10.048, xfade=1.2, hp=200, even=(1.0, 0.6), layers=[L('own-ambient', start=2.6, dur=6.0, fout=1.0),
+              L('own-ambient', start=2.6, dur=6.0, rate=0.93, at=5.0, fin=1.0)])],
+  'rouse': [dict(loop=12.4, xfade=1.2, hp=100, even=(1.0, 0.85), layers=[L('own-rising', start=1.0, dur=7.2, fout=1.0),
+              L('own-rising', start=1.0, dur=7.2, rate=0.94, at=6.2, fin=1.0)])],
+  'roar':  [dict(dur=4.8, fadein=0.02, fadeout=0.5, hp=80, layers=[L('own-celebrating')]),
+            dict(dur=4.6, fadein=0.02, fadeout=0.5, hp=80, layers=[L('own-celebrating', rate=0.95)])],
   'cheer': [dict(dur=2.4, fadein=0.02, fadeout=0.3, hp=80, layers=[L('eleven-vcheer-b'), BODY('eleven-vcheer-b', 12)]),
             dict(dur=2.4, fadein=0.02, fadeout=0.3, hp=80, layers=[L('eleven-cheer-a'), BODY('eleven-cheer-a', 12)])],
   'groan': [dict(dur=2.15, fadein=0.02, fadeout=0.3, hp=80, layers=[L('eleven-groan-b')]), dict(dur=2.15, fadein=0.02, fadeout=0.3, hp=80, layers=[L('eleven-groan-d')])],
@@ -188,6 +207,13 @@ def reverb(x, wet, seed=7):
   y = signal.fftconvolve(x, ir)[:len(x)]
   return x*(1 - wet*0.5) + y*wet
 
+def even(y, secs, k):
+  """a slow leveller: the take's loudness over secs, taken k of the way to its average (0 leaves it, 1 flattens it), so a crowd that surges loops steadily"""
+  w = np.hanning(int(secs*SR)); w /= w.sum()
+  p = signal.fftconvolve(y*y, w, mode='same'); p = np.maximum(p, 1e-12)
+  g = np.clip((np.mean(y*y)/p)**(k/2), 10**(-12/20), 10**(12/20))   # never more than 12 dB either way
+  return y*g
+
 def curve(n, pts):
   t = np.arange(n)/SR; xs = [p[0] for p in pts]; vs = [p[1] for p in pts]
   return np.interp(t, xs, vs)
@@ -202,6 +228,8 @@ def render(raw, spec, cache):
     if o.get('hp'): x = filt(x, 'highpass', o['hp'])
     if o.get('lp'): x = filt(x, 'lowpass', o['lp'])
     x = fades(x, 0.002, o.get('fade', 0.01))*10**(o.get('db', 0)/20)
+    if o.get('fin'): n = int(o['fin']*SR); x[:n] *= np.sin(np.linspace(0, np.pi/2, n))     # equal power: two passes of a crowd overlapping keep its loudness
+    if o.get('fout'): n = int(o['fout']*SR); x[len(x) - n:] *= np.cos(np.linspace(0, np.pi/2, n))
     layers.append((int(o.get('at', 0)*SR), x))
   n = max(a + len(x) for a, x in layers)
   y = np.zeros(n)
@@ -211,6 +239,7 @@ def render(raw, spec, cache):
     y = filt(y, 'lowpass', spec['lp'])
     if spec.get('lp2'): y = filt(y, 'lowpass', spec['lp'])
   y = reverb(y, spec.get('reverb', 0))
+  if spec.get('even'): y = even(y, *spec['even'])
   if 'loop' in spec:                                          # the end crossfades into the start: an equal-power seam, so the loop has none
     L, w = round(spec['loop']*SR/FRAME)*FRAME, int(0.02*SR)
     db = lambda v: 10*np.log10(np.mean(v**2) + 1e-20)
@@ -326,10 +355,10 @@ def credits(made):
       by = []
       for sid, _ in spec['layers']:
         page, author = SRC[sid][0], SRC[sid][1]
-        if SRC[sid][2] == ELEVEN: t = 'made with ElevenLabs Sound Effects for this game'
+        if SRC[sid][2] in EL: t = 'made with ElevenLabs Sound Effects for this game' + (' by the owner' if SRC[sid][2] == OWN else '')
         else: t = f"{page.rstrip('/').split('/')[-1]} by {author} ({'OpenGameArt' if 'opengameart.org' in page else 'kenney.nl'})"
         if t not in by: by.append(t)
-      lic = ' and '.join(sorted({'ElevenLabs paid plan, commercial use' if SRC[sid][2] == ELEVEN else SRC[sid][2] for sid, _ in spec['layers']}))
+      lic = ' and '.join(sorted({'ElevenLabs paid plan, commercial use' if SRC[sid][2] in EL else SRC[sid][2] for sid, _ in spec['layers']}))
       lines.append(f"  '{fn}':'{'; '.join(by)} · {lic}',")
   lines.append('};')
   path = os.path.join(GAME, 'sounds.html'); text = open(path).read()
@@ -346,6 +375,8 @@ def did(spec):
     if o.get('dur'): p += f", {o['dur']} s"
     if o.get('rate', 1) != 1: p += ', rate ' + ('to '.join(f'{r:g} ' for r in o['rate']).strip() if isinstance(o['rate'], list) else f"{o['rate']:g}")
     if o.get('at'): p += f", at {o['at']:g} s"
+    if o.get('fin'): p += f", faded in over {o['fin']:g} s"
+    if o.get('fout'): p += f", faded out over {o['fout']:g} s"
     if o.get('db'): p += f", {o['db']:g} dB"
     if o.get('hp') or o.get('lp'): p += ', ' + ' '.join(x for x in [f"high-pass {o['hp']} Hz" if o.get('hp') else '', f"low-pass {o['lp']} Hz" if o.get('lp') else ''] if x)
     parts.append(p)
@@ -358,7 +389,8 @@ def did(spec):
   elif 'curve' in spec: s += '. Shaped by the recipe\'s own swell'
   elif 'fadein' in spec or 'fadeout' in spec: s += f". Trimmed to {spec['dur']:g} s, its own shape kept, faded in over {spec.get('fadein', 0.001)*1000:g} ms and out over {spec.get('fadeout', 0.06):g} s"
   else: s += f". Trimmed to {spec['dur']:g} s, faded"
-  if any(SRC[sid][2] == ELEVEN for sid, _ in spec['layers']): s += '. Stereo take mixed to mono'
+  if spec.get('even'): s += f". Levelled slowly ({spec['even'][0]:g} s, {int(spec['even'][1]*100)}% of the way to even), so the take's swells are gentler"
+  if any(SRC[sid][2] in EL for sid, _ in spec['layers']): s += '. Stereo take mixed to mono'
   return s + ('. Gain set 6 dB over the bed\'s' if spec is OUTS.get('rouse', [None])[0] else '. Gain set to match the recipe through the bus') + '; mono, 48 kHz, AAC in .m4a'
 
 def licences(made):
@@ -366,11 +398,12 @@ def licences(made):
   for key, files in made.items():
     for fn, d, m, spec in files:
       for sid, _ in spec['layers']: used.setdefault(sid, []).append(fn)
-  crowd = [k for k, files in made.items() if any(SRC[sid][2] == ELEVEN for _, _, _, spec in files for sid, _ in spec['layers'])]
+  crowd = [k for k, files in made.items() if any(SRC[sid][2] in EL for _, _, _, spec in files for sid, _ in spec['layers'])]
   out = ['# Sound Licences', '',
-    f'The crowd ({", ".join(crowd)}) was generated with ElevenLabs Sound Effects (model eleven_text_to_sound_v3) on {MADE} for this game,',
-    'on the owner\'s paid ElevenLabs plan, which grants commercial use. Each take\'s prompt is listed below; three or four takes of each prompt',
-    'were made and the ones used were picked by measurement (the roars and the first cheer from a second, voice-led set of prompts).',
+    f'The crowd ({", ".join(crowd)}) was made with ElevenLabs Sound Effects for this game, on the owner\'s paid ElevenLabs plan, which grants',
+    f'commercial use. The bed, the rouse and the roars are three takes the owner made and picked by ear on {OWN_MADE} (Ambient, Rising and',
+    f'Celebrating; their prompts were not kept). The cheers and groans are from {MADE} (model eleven_text_to_sound_v3): each take\'s prompt',
+    'is listed below, three or four takes of each prompt were made, and the ones used were picked by measurement.',
     'Every other recording in this folder is CC0 (public domain): no attribution is',
     f'needed and nothing can be withdrawn. Each of those is made from the sources listed for it, checked on its own page on {FETCHED},',
     'the day they were fetched. Kenney\'s packs are CC0 as a whole (their License.txt says so too). Neither the downloads nor the takes',
