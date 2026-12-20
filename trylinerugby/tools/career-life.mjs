@@ -200,15 +200,28 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
   ok(Ds.every(d => titled(d.q) && /\?$/.test(d.q) && d.q.length <= 26), `each question is short, Title Case and a question (${Ds.filter(d => !titled(d.q) || !/\?$/.test(d.q)).map(d => d.q)})`);
   const opts = Ds.flatMap(d => d.opts);
   ok(opts.every(o => titled(o.name)), `each option a Title Case name (${opts.filter(o => !titled(o.name)).map(o => o.name)})`);
-  // one line each at 667x375: a name that wraps makes both buttons a line taller and the hub scrolls (Park Touch Rugby did, by 11px).
-  // The widths are each letter of Big Shoulders Display 800 at 20px with the name's .02em, upper case, measured on its own in
-  // headless Chromium (their sums came within half a pixel of every name rendered whole); the room is an option button's inside
-  // at 667x375 (two halves of the hub's right column, less 12px each side). Re-measure both if the CSS changes: render the hub
-  // with a dilemma, read .cr-opt's clientWidth less its padding, and a span of each letter inside it.
+  // One line each, on the card's smallest (20 Dec 2026, re-measured for the full-screen card: a name may now take two lines, and the
+  // picture above it gives way, but a season's names all fit one). The widths are each letter of Big Shoulders Display 800 at 20px with
+  // the name's .02em, upper case, measured on its own in headless Chromium (their sums came within half a pixel of every name rendered
+  // whole); the name is 6.4vh, 20.48px at 568x320, and the room is a choice button's inside there (two halves of the 536px card, less
+  // 8px and a 2px border each side: 242px). Re-measure both if the CSS changes: render the card at 568x320 and read .cr-opt's clientWidth
+  // less its padding. Before the card it was 133px at 667x375, the hub's column.
   const W20 = { A:9.27, B:9.24, C:9.5, D:9.63, E:8.04, F:7.97, G:9.55, H:9.5, I:4.72, J:8.85, K:9.58, L:7.9, M:14.22, N:10.57, O:9.65, P:9.15, Q:9.65, R:9.3, S:9.24, T:8.1, U:9.47, V:9.54, W:15.07, X:9.13, Y:9, Z:8.18, ' ':4.4 };
-  const ROOM = 133, wide = n => [...n.toUpperCase()].reduce((a, ch) => a + (W20[ch] ?? W20.W), 0);
+  const ROOM = 242, PX = 20.48, wide = n => [...n.toUpperCase()].reduce((a, ch) => a + (W20[ch] ?? W20.W), 0)*PX/20;
   const widest = opts.reduce((a, o) => (wide(o.name) > wide(a.name) ? o : a));
-  ok(opts.every(o => wide(o.name) <= ROOM), `each option name fits one line of its button at 667x375 (widest ${widest.name}, ${wide(widest.name).toFixed(1)} of ${ROOM}px; too wide: ${opts.filter(o => wide(o.name) > ROOM).map(o => o.name + ' ' + wide(o.name).toFixed(1))})`);
+  ok(opts.every(o => wide(o.name) <= ROOM), `each option name fits one line of its button at 568x320 (widest ${widest.name}, ${wide(widest.name).toFixed(1)} of ${ROOM}px; too wide: ${opts.filter(o => wide(o.name) > ROOM).map(o => o.name + ' ' + wide(o.name).toFixed(1))})`);
+  // Every choice its picture (20 Dec 2026, drawn in code, src/dilemma-art.js): each season dilemma's, and each career story's in
+  // src/career-path.js, read from its source (a story has no id: its key is the choice's code, or its English name), and every
+  // picture only shapes: no words, numbers, images, ids or links, so nothing is translated, nothing is fetched and two never clash
+  const pathSrc = (await import('node:fs')).default.readFileSync(new URL('../src/career-path.js', import.meta.url), 'utf8');
+  const story = [...pathSrc.matchAll(/\b(?:option|pick|choice|answer)\((?:lang==='fr'\?)?K_\('((?:[^'\\]|\\.)+)'\)/g)].map(m => ({ name:m[1] })).filter(o => !/ lessons$/.test(o.name))
+    .concat(['French', 'Japanese', 'Italian'].map(l => ({ name:l + ' lessons', code:'lessons' })), [{ name:'Back to Hooker', code:'return' }, { name:'Try Hooker', code:'trial' }]);
+  const asked = [...Ds.map(d => d.opts.map((o, i) => [d, i])), story.map(o => [{ opts:[o] }, 0])].flat();
+  const keys = new Set(asked.map(([d, i]) => L.artKey(d, i))), none = asked.filter(([d, i]) => !L.art(d, i, null));
+  ok(story.length >= 36 && keys.size === 58 && !none.length, `every choice its picture: ${Ds.length} season dilemmas' and ${story.length} career story choices, ${keys.size} pictures (none for: ${none.map(([d, i]) => d.opts[i].name).join(', ') || 'none'})`);
+  const art = [...keys].map(k => [k, L.ART[k]()]), banned = art.filter(([, a]) => /<(?!\/?(?:g|path|circle|ellipse|rect)\b)[a-z]|\bid=|url\(|href|NaN|undefined/i.test(a));
+  ok(!banned.length && Object.keys(L.ART).length === keys.size, `each picture only paths, circles, ellipses and rects, no text, image, id or link (${banned.map(([k]) => k).join(', ') || 'all ' + art.length}), and no picture without a choice`);
+  ok(L.art(Ds[0], 0, { skin:5, hair:4, style:5 }) !== L.art(Ds[0], 0, { skin:0, hair:0, style:0 }), 'you in your own look: the picture follows the career\'s skin and hair');
   ok(opts.every(o => Object.keys(o.fx).length >= 1 && Object.keys(o.fx).length <= 2 && Object.keys(o.fx).every(k => skillKeys.includes(k) || barKeys.includes(k))), 'one or two effects each, every one a skill or a bar (two chips fit the hub at 667x375)');
   ok(opts.every(o => Object.values(o.fx).some(v => v > 0) && Object.values(o.fx).every(v => Number.isInteger(v) && Math.abs(v) <= 20)), 'every option gives something: no dilemma is a trap');
   ok(opts.every(o => Object.entries(o.fx).every(([k, v]) => v > 0 || k === 'energy')), 'the only cost is Energy');
@@ -517,21 +530,31 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
 // 10. the hub
 {
   const src = readGameSource(), html = src.slice(src.indexOf('<body>'), src.indexOf('<script>'));
-  ok(/<div class="cr-dilemma" id="cr-dilemma" hidden><\/div>\s*<div id="cr-next"><\/div>\s*<button class="btn primary" id="cr-play">/.test(html), 'the dilemma card sits where the fixture and Play Match are');
+  // re-pinned 20 Dec 2026 for the full-screen card (the owner: "Dilemma elements should be more obvious and larger with pictures reflecting
+  // the scenarios"): the dilemma is its own card on the Career screen (#cr-ask), shown in place of the hub (#cr-hub) and its Play Match
+  ok(/<div class="wrap cr-hub" id="cr-hub">[\s\S]*?<div id="cr-next"><\/div>\s*<button class="btn primary" id="cr-play">[\s\S]*?<\/div>\s*<div class="wrap cr-ask" id="cr-ask" hidden>\s*<div class="cr-dilemma" id="cr-dilemma" hidden><\/div>\s*<\/div>\s*<\/section>/.test(html), 'the dilemma card is its own full-screen card on the Career screen, beside the hub with the fixture and Play Match');
   const cr = C.create({ name:'Isla', pos:'B', num:7, club:X.CLUBS[0] }); C.set(cr);
   for (let i = 0; i < 99 && L.dilemma(cr).id !== 'pizza'; i++) withId(cr, 'career-hub-' + i);
   C.open();
   const card = $('cr-card').innerHTML;
   ok(shown() === 's-career' && L.KEYS.every(([, l]) => card.includes(`>${l}<`)) && /class="cr-life"/.test(card) && card.indexOf('cr-life') > card.indexOf('cr-skills'), 'the card: Energy, Morale and Team Spirit under the skills');
   ok(L.KEYS.every(([k]) => card.includes(`width:${cr.life[k]}%`) && card.includes(`<b>${cr.life[k]}</b>`)), 'each a bar and its value');
-  ok(!$('cr-dilemma').hidden && $('cr-play').hidden && $('cr-next').hidden, 'a dilemma waiting: the card in place of the fixture and Play Match');
+  ok(!$('cr-dilemma').hidden && $('cr-play').hidden && $('cr-next').hidden && !$('cr-ask').hidden && $('cr-hub').hidden, 'a dilemma waiting: the card opens in place of the hub, the fixture and Play Match (20 Dec 2026: the whole screen)');
   const box = $('cr-dilemma').innerHTML;
   ok(/<h3 class="cr-q" data-fit>Training or Pizza Night\?<\/h3>/.test(box) && (box.match(/<button class="btn cr-opt" data-o="/g) || []).length === 2, 'its question as the heading, an option a button');
+  // 20 Dec 2026: a name may take two lines of its big button (balanced, a word never broken) rather than step down; careerFit steps
+  // down only a word wider than the button. Each button opens with its picture, drawn in code (src/dilemma-art.js), for the eye only
   const nmCss = (src.match(/\.cr-opt \.nm\{([^}]*)\}/) || [])[1] || '';
-  ok((box.match(/<span class="nm" data-fit>/g) || []).length === 2 && /white-space:nowrap/.test(nmCss) && /align-self:stretch/.test(nmCss) && /min-width:0/.test(nmCss), 'each name kept to one line, as wide as its button, and stepped down by careerFit if a device draws it wider');
+  ok((box.match(/<span class="nm" data-fit>/g) || []).length === 2 && /text-wrap:balance/.test(nmCss) && /overflow-wrap:normal/.test(nmCss) && !/white-space:nowrap/.test(nmCss) && /align-self:stretch/.test(nmCss) && /min-width:0/.test(nmCss), 'each name as wide as its button, on two lines if it must (never a word broken), stepped down by careerFit only for a word wider than the button');
+  ok((box.match(/<button class="btn cr-opt" data-o="\d"><svg class="dk-art" viewBox="0 0 200 100" aria-hidden="true" focusable="false">/g) || []).length === 2, 'each choice opens with its picture, hidden from a screen reader (the name says the choice)');
+  ok(/<\/div><button class="btn cr-headback" id="cr-ask-back" data-back>Back to Menu<\/button>$/.test(box) && box.indexOf('<button ') === box.indexOf('<button class="btn cr-opt" data-o="0">'), 'Back to Menu on the card, after its choices: the first press and Tab land on the first choice');
+  $('cr-ask-back').click();
+  ok(shown() === 's-home', 'Back on the card goes to the menu, as the hub\'s does: never into a match without an answer');
+  $('b-career').click();
+  ok(shown() === 's-career' && !$('cr-ask').hidden && L.dilemma(cr) && L.dilemma(cr).id === 'pizza', 'and the Career box opens the card again, still waiting');
   ok(box.includes('>Extra Training<') && box.includes('>Handling +2<') && box.includes('>Energy −15<') && box.includes('>Team Spirit +12<') && box.includes('>Morale +6<'), 'names, and chips such as Energy −15 and Team Spirit +12');
   ok(box.includes(`--k:${L.COL.energy}`) && box.includes('--k:#5fd38a'), 'each chip in its bar\'s or skill\'s colour');
-  ok(L.pick(1) && $('cr-dilemma').hidden && !$('cr-play').hidden && !$('cr-next').hidden && $('cr-dilemma').innerHTML === '', 'picked: the fixture and Play Match are back');
+  ok(L.pick(1) && $('cr-dilemma').hidden && !$('cr-play').hidden && !$('cr-next').hidden && $('cr-dilemma').innerHTML === '' && $('cr-ask').hidden && !$('cr-hub').hidden && shown() === 's-career', 'picked: the card goes, the hub is back with the fixture and Play Match');
   ok($('cr-card').innerHTML.includes('<em>+12</em>') && $('cr-card').innerHTML.includes('<em>+6</em>'), 'and the bars show what moved');
   ok(!L.pick(0), 'a second tap does nothing');
   cr.trained = false; C.trainDone({ id:'defend', stars:3 });
@@ -543,9 +566,15 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
   const plan = L.plan(cr);
   for (let r = 1; r < 5; r++) {
     playOut(10, 5); C.open();
-    ok(!$('cr-dilemma').hidden === !!plan[r] && $('cr-play').hidden === !!plan[r], `round ${r + 1}: ${plan[r] ? plan[r].q : 'no dilemma'}`);
+    ok(!$('cr-dilemma').hidden === !!plan[r] && $('cr-play').hidden === !!plan[r] && $('cr-hub').hidden === !!plan[r] && $('cr-ask').hidden === !plan[r], `round ${r + 1}: ${plan[r] ? plan[r].q : 'no dilemma'}`);
     if (plan[r]) L.pick(0);
   }
+  C.set(null);
+  // a career story (src/career-path.js) on the same card (20 Dec 2026): its context under the question, a picture a choice, and the hub back once answered
+  const story = C.start({ name:'Sam', pos:'B', num:7, club:X.CLUBS[0] }); C.open();
+  const sd = L.dilemma(story), sb = $('cr-dilemma').innerHTML;
+  ok(sd && sd.story && !$('cr-ask').hidden && $('cr-hub').hidden && sb.includes(`<p class="seven-context">${sd.context}</p>`) && (sb.match(/<svg class="dk-art"/g) || []).length === sd.opts.length, `a career story waiting (${sd && sd.q}): the same card, its context and a picture a choice`);
+  ok(L.pick(0) && $('cr-ask').hidden && !$('cr-hub').hidden && !$('cr-play').hidden && !L.dilemma(story), 'answered: the hub with Play Match, the story done');
   C.set(null);
 }
 

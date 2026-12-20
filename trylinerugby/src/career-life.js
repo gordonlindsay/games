@@ -7,7 +7,7 @@
    - A dilemma comes before three of a season's five rounds, always including the first, never two rounds running without
      one (CAREER_DILEMMA_PLANS). Which rounds, and which dilemmas, follow from the season's id (a hash, never rnd()), so a
      reload shows the same card. Every option gives something: training a skill for Energy, resting Energy, going out with
-     the team Team Spirit and Morale. The hub shows the card in place of the fixture and Play Match until one is picked;
+     the team Team Spirit and Morale. The card takes the Career screen in place of the hub and Play Match until one is picked;
      the rules themselves never stop a match (a match played without an answer just skips that round's dilemma).
    - Each round, at full time: Energy comes back by a fifth of what is missing (at least 5); Morale goes a fifth of the way
      back to 50, then a win adds 8, a draw 2, a loss takes 6, and each of his tries, tackles and goals adds 1 (3 at most);
@@ -37,8 +37,9 @@ const CAREER_LIFE_KEYS = [['energy', K_('Energy')], ['morale', K_('Morale')], ['
 const CAREER_LIFE_COL = { energy:'#c4e65a', morale:'#ff7eb6', spirit:'#3ad6c0' };   // a colour per bar, on its chips too, never one a skill uses
 /* The dilemmas. from: the first year of a career it can come up in (1, 2 or 3, and every year after). Every option's fx is skill points (Pace to
    Stamina) and bar points; each option has something good in it. The question is the card's heading, the names its buttons.
-   Two options of two chips each, and a name that fits one line of its button at 667x375 (tools/career-life.mjs measures them):
-   a third of either, or a name on two lines, and the hub scrolls there. A name a device renders wider steps down (careerFit). */
+   Two options of two chips each. Since the full-screen card (20 Dec 2026) a name may take two lines of its button, and the picture
+   above it gives way; a name on one line still reads best, and tools/career-life.mjs measures each at 568x320. Each choice has its
+   picture (src/dilemma-art.js, keyed by the dilemma's id and the choice's place). */
 const CAREER_DILEMMAS = [
   { id:'pizza', from:1, q:K_('Training or Pizza Night?'), opts:[{ name:K_('Extra Training'), fx:{ handling:2, energy:-15 } }, { name:K_('Team Pizza Night'), fx:{ spirit:12, morale:6 } }] },
   { id:'captain', from:1, q:K_('Kick With the Captain?'), opts:[{ name:K_('Kicking Practice'), fx:{ kicking:2, energy:-10 } }, { name:K_('Rest'), fx:{ energy:20 } }] },
@@ -197,24 +198,33 @@ function careerLifeBarsHtml(cr) {                    // under the skill bars: En
     return `<div class="cr-lf" style="--k:${CAREER_LIFE_COL[k]}"><span class="lbl" data-fit>${T_(label)}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b><em${dv < 0 ? ' class="dn"' : ''}>${dv ? (dv > 0 ? '+' : '−') + Math.abs(dv) : ''}</em></div>`;
   }).join('')}</div>`;
 }
-function careerDilemmaHtml(d) {                      // a career path's context, and a choice's shown name, come already in the language (src/career-path.js)
+/* The dilemma card (20 Dec 2026): the owner, "Dilemma elements should be more obvious and larger with pictures reflecting the scenarios".
+   The question, a career story's context, then a big button a choice: its picture (src/dilemma-art.js, you in your own look and your
+   club's kit), its name and its chips; Back to Menu last, so the first press and Tab land on a choice, and CSS puts it beside the question. */
+function careerDilemmaHtml(d, cr) {                  // a career path's context, and a choice's shown name, come already in the language (src/career-path.js)
+  const look = cr ? careerLook(cr.look, careerCat(cr)) : null;
   return `<h3 class="cr-q" data-fit>${esc(T_(d.q))}</h3>${d.context?'<p class="seven-context">'+esc(d.context)+'</p>':''}<div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
-    `<button class="btn cr-opt" data-o="${i}"><span class="nm" data-fit>${esc(o.shown || T_(o.name))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>`;
+    `<button class="btn cr-opt" data-o="${i}">${dilemmaArt(d, i, look)}<span class="nm" data-fit>${esc(o.shown || T_(o.name))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div><button class="btn cr-headback" id="cr-ask-back" data-back>${T_('Back to Menu')}</button>`;
 }
-/* renderCareer's last step: the bars on the card, and this round's dilemma in place of the fixture and Play Match until it is answered. */
+/* renderCareer's last step: the bars on the card, and this round's dilemma, its own full-screen card (#cr-ask) in place of the hub and
+   Play Match until it is answered. Back goes to the menu, as the hub's does: no way into a match without an answer. */
 function careerLifeRender(cr) {
   $('cr-card').innerHTML += careerLifeBarsHtml(cr);
-  const d = careerDilemma(cr), box = $('cr-dilemma');
+  const d = careerDilemma(cr), box = $('cr-dilemma'), ask = $('cr-ask'), f = d && careerAhead(cr), t = f && f.teams[f.user];
   box.hidden = !d; $('cr-next').hidden = $('cr-play').hidden = !!d;
-  if (d) $('cr-line').hidden = true;                // the place in the table comes back with Play Match: the card needs the room at 667x375
-  box.innerHTML = d ? careerDilemmaHtml(d) : '';
+  ask.hidden = !d; $('cr-hub').hidden = !!d;
+  if (d) $('cr-line').hidden = true;                // the place in the table comes back with Play Match
+  ask.style.cssText = t ? `--kit:${HEX.test(t.kit) ? t.kit : '#888888'};--trim:${HEX.test(t.trim) ? t.trim : '#f2efe6'}` : '';   // the pictures in his side's kit, as jersey() draws it
+  box.innerHTML = d ? careerDilemmaHtml(d, cr) : '';
   for (const b of box.querySelectorAll('[data-o]')) b.addEventListener('click', () => careerLifePick(+b.dataset.o));
+  if (d) $('cr-ask-back').addEventListener('click', () => goHome($('b-career')));   // back on Career, as the hub's Back to Menu
 }
-function careerLifePick(i) {                         // a tap on an option: its effects, then the hub with the fixture and Play Match back
+function careerLifePick(i) {                         // a tap on a choice: its effects, then the hub with the fixture and Play Match back
+  const had = !!focusEl, a = document.activeElement, kb = !!(a && a.classList && a.classList.contains('cr-opt'));   // a controller's ring, or the keyboard's focus, on the choice
   if (!careerLifeChoose(i)) return false;
-  const had = !!focusEl;
-  renderCareer(); careerFit($('s-career'));
-  if (had) setFocus($('cr-play'));                  // a controller's ring was on the option, which is gone: it goes to Play Match
+  renderCareer(); $('s-career').scrollTop = 0; careerFit($('s-career'));
+  if (had) setFocus($('cr-play'));                  // the choice is gone: the ring goes to Play Match
+  else if (kb) $('cr-play').focus();                // and so does the keyboard's focus
   return true;
 }
 { const base = DEFAULT_FOCUS['s-career']; DEFAULT_FOCUS['s-career'] = () => (careerDilemma(career) && $('cr-dilemma').querySelectorAll('.btn')[0]) || base(); }   // a dilemma waiting: the first press lands on its first option
