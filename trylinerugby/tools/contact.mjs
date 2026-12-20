@@ -928,6 +928,14 @@ begin('sprint carrier');
   run(() => M().ball.state !== 'air', 120);
   ok(M().ball.carrier === r && r.sprinting && S.p === r, 'the new carrier sprints on the same hold');
   inp.cDown = false; steps(1);
+  // Easy's with-ball burst, trimmed (20 Dec 2026, the owner: "the sprint is maybe just a little bit too powerful ... It was able to break through"); Kids keeps its own (kidsBall)
+  for (const [o, want, what] of [[{}, SPRINT.mulBall[0], 'Easy'], [{ kids:true }, SPRINT.kidsBall, 'Kids']]) {
+    fresh(0, o); const { c:k } = stage({ cx:40, cy:35, cvx:8, ctrl:'c' }), b0 = 7.6 + M().nat[0].pace*0.25;
+    inp.jx = 1; inp.cDown = true; inp.cPressed = true; steps(1);
+    ok(k.sprinting && near(C.maxSpeed(k), b0*want, 1e-9), `${what}: your carrier sprints at x${want} (${(C.maxSpeed(k)/b0).toFixed(3)})`);
+    inp.cDown = false; steps(1);
+  }
+  ok(SPRINT.mulBall[0] === 1.03 && SPRINT.kidsBall === 1.06 && SPRINT.mulBall[1] === 1.06 && SPRINT.mulBall[2] === 1.05, `with the ball: Easy x${SPRINT.mulBall[0]}, Kids x${SPRINT.kidsBall}, Normal and Hard as they were`);
   // a duel zeroes every sprint and keeps the meter
   fresh(1, { duels:'live' }); const st = T.debug.stage('tackle'); const S2 = M().spr[0]; S2.m = 0.7; st.U.sprinting = true; st.U.sprint = 0; S2.p = st.U; st.O.sprinting = true; M().spr[1].p = st.O;
   T.debug.startDuel({ kind:'tackle', U:st.U, O:st.O, how:'force' });

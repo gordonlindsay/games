@@ -595,6 +595,17 @@ By margin the ceiling is at least as easy as Easy for every child; for the 6 yea
 
 `node tools/edge.mjs`, in the default gate, checks who has it, each lever's size, the Line Break (its window, its call, once a carry with a won Get Past's own call counted, the On Fire banner it lights carrying the call), On Fire's Easy numbers and the meter, and EDGE off drawing as 90353c3. The meter by each team code fills in thirds: a run of one moment of two shows half.
 
+**Sprint with the ball, trimmed (20 Dec 2026).** The owner, passing on a 9 year old tester's verdict: "the sprint is maybe just a little bit too powerful. The duration's fine. It was able to break through". His choice was With the Ball: your carrier's burst on Easy is x1.03 (`SPRINT.mulBall[0]`, `src/duels.js`), half of the x1.06 it was. The chase sprint (x1.25), the meter (2 seconds, 1.5x the drain with the ball, the refill), Normal and Hard are as they were, and Kids keeps x1.06 (`SPRINT.kidsBall`), draw for draw: `kidbots.mjs` prints the same lines. The CPU never sprints with the ball on Easy, so this is yours alone. It is not an `EDGE` lever, so Two Player on Easy has it too. Quick Match as played (`adaptive`, the team plan, arcade, live duels), 960 matches a row at SEED 7 and 11, 2-minute halves, with this build's goal kicks:
+
+| Easy, Quick Match | Won | Score | Margin | Tries | Line Breaks (at a sprint) |
+|---|---|---|---|---|---|
+| Casual adult, x1.06 (before) | 89.5% | 18.8-2.8 | 16.0 | 2.67-0.28 | 1.67 (0.19) |
+| Casual adult, x1.03 (after) | 89.0% | 18.3-2.9 | 15.4 | 2.60-0.30 | 1.58 (0.14) |
+| Casual adult, never sprinting with the ball | 88.8% | 18.0-2.8 | 15.2 | 2.54-0.29 | 1.58 |
+| The scripted bot, x1.06 / x1.03 | 99.6% / 99.4% | 39.0-1.6 / 37.2-1.8 | 37.4 / 35.4 | 5.74 / 5.48 | 3.61 / 3.34 |
+
+The trim is about feel more than results: the casual adult wins about 89% at every value (each share ± about 1 point, each margin ± 0.4), and x1.03 takes off most of what the with-ball sprint was worth to him (0.6 of 0.8 points a match); the bot's margin drops by 2.0 points. What a child sees as breaking through when he keeps Sprint held into a tackle is likely the Fend: a carrier sprinting as the tackle comes in has every broken tackle counted as a Fend, keeping his speed (`src/contact.js`, `k.cSprint`), and that rule is unchanged.
+
 ## Adults
 
 A moment on the ball after a pick-up (`src/space.js`, 2026-12-16). The owner, playing Adults on his iPhone: "the opposition's almost suffocating ... tackled almost immediately and then having to pick up ... there's no flow to the game".
@@ -1459,7 +1470,7 @@ The ladder would have gone backwards at County, so that is what moved, and only 
   charged to the meter at its level, nothing refills while one runs, and a press inside it climbs back from where it
   is instead of snapping to full speed, so every burst-second costs the same whatever the thumb does (the first build
   gave the ease-out away, and a 5Hz tapper won 88% on Normal against 85% holding). Anyone you control sprints: your
-  chaser at x1.25 (x1.20 on Hard), your carrier at a lower x1.06 (x1.05 on Hard) that drains 1.5x as fast, so it is a
+  chaser at x1.25 (x1.20 on Hard), your carrier at a lower x1.06 (x1.03 on Easy, x1.05 on Hard; Kids keeps x1.06) that drains 1.5x as fast, so it is a
   burst, not a runaway. The button is dim exactly when a press would do nothing, and a press on a dim button does
   nothing, not even a switch. The CPU runs the same meter and the same burst on every level, choosing its moments by
   level: only for a runner who is clean through.
@@ -1793,7 +1804,7 @@ The ladder would have gone backwards at County, so that is what moved, and only 
 | Stick | Run. Flick sideways near a tackler to Side Step. Pull back and push on for a Dummy: the nearest defender drifts to the man in the pass ring | Run. In a ruck, place the teammate who will pick the ball up. Pass, Kick and Tackle stay dead until it is out |
 | Big button | Pass to the ringed teammate. A tap is a short pass to the nearest man on your side; the ring is white when he is free and tints when a defender is on him. Hold for a longer pass: the length fills round your man and the ring steps out man by man, gold once it is past the nearest (it throws itself at 0.75s), with the tint inside the gold when that man is marked. Tilt to pick a side. Held in a tackle it reads Offload on the press, when a man is within 9m, and pulses. At a goal kick, hold to power and let go in the gold | Tackle: a dive at a carrier within 2.8m, an Ankle Tap from behind, a join on a carrier already held. It is dim when a press would do nothing |
 | Small button | Hold to power a kick, release to kick. A tap is a chip. In range it reads Drop Goal: hold it 0.2s for the close-up | Switch to the man in the dashed ring: the defender nearest the ball, or the next one if that is already you. If your man is behind the ball, the nearest teammate still in front. It pulses when he can still meet the ball |
-| Sprint | Hold for a burst of speed (x1.05 with the ball). The ring is the meter: it drains while you hold (and through the ease-out after you let go) and refills when you let go | Hold to run a man down (x1.20). A press moves the ring to the man best placed to chase if yours is down or over 4m further off. It is dim when a press would do nothing, and then it does nothing |
+| Sprint | Hold for a burst of speed (x1.03 to x1.06 with the ball, by level). The ring is the meter: it drains while you hold (and through the ease-out after you let go) and refills when you let go | Hold to run a man down (x1.25, x1.20 on Hard). A press moves the ring to the man best placed to chase if yours is down or over 4m further off. It is dim when a press would do nothing, and then it does nothing |
 
 Keyboard: arrows or WASD, J, K, L (Sprint), P to pause. Tap across near a tackler to Side Step; tap back (the key toward your own line, with forward held or let go) for a Dummy. J tapped is a short pass; held longer, a longer pass. At a goal kick the arrows steer and J is Kick; K held is Drop Goal.
 
@@ -2028,8 +2039,8 @@ Arrays are by level (Easy, Normal, Hard). New engine code reads the two-player s
   0.2 floor to start, a hold that runs it dry must be let go before the next (letting go in a ruck counts), a 0.3s
   ease-out on release. The ease-out is charged to the meter at its level and nothing refills while one runs; a press
   inside it climbs back at the same rate rather than snapping to 1, and a meter run dry ends any ease-out at once, so
-  taps buy exactly what a hold buys. Your chaser runs at x1.25 (x1.20 on Hard), your carrier at x1.06 (x1.05 on
-  Hard); a duel's burst and the surge never stack with it (the bigger one applies). A tackler sprinting at the commit
+  taps buy exactly what a hold buys. Your chaser runs at x1.25 (x1.20 on Hard), your carrier at x1.06 (x1.03 on Easy
+  since 20 Dec 2026, x1.05 on Hard; Kids x1.06, `SPRINT.kidsBall`); a duel's burst and the surge never stack with it (the bigger one applies). A tackler sprinting at the commit
   (the hold itself, not an ease-out) gets +0.10 Big Hit and his sprint ends when he commits; a duel zeroes every
   sprint and keeps the meters; the meters freeze in every close-up and keep filling through rucks. The button is dim
   exactly when a press would do nothing, judged on the man the press would go to (yours, or the best chaser when

@@ -16,7 +16,9 @@ const others = () => [play(84, { diff:0, arcade:true }), play(85, { diff:2, arca
 const had = (t) => S.on(t) && S.SPACE.react[T.sides.levelOf ? T.sides.levelOf(t) : M().side[t].level] > 0;   // side t really gets the moment
 if (process.argv.includes('--pins')) { if (S) S.SPACE.on = false; console.log(`OFF '${adults()}'\nOTHERS '${others()}'`); process.exit(0); }
 // Re-pinned 20 Dec 2026 for Easy's arrow on the posts (src/goal-kicks.js makeGoal and aimAt, kickBot reading the path): OTHERS' Juniors entry moved, every other entry held; EASY_AIM=preset gives every old pin back exactly
-const OFF = '11r9jho ord6up fys0ea', OTHERS = 'rh9wow 1fup96j a2zs6s jcsg4b zraoxd iv4ma0';
+// Re-pinned again 20 Dec 2026 for Easy's with-ball sprint, x1.06 to x1.03 (SPRINT.mulBall[0], src/duels.js; Kids keeps x1.06, SPRINT.kidsBall): every entry
+// with a person carrying on Easy moved, the rest held; SPRINT='{"mulBall":[1.06,1.06,1.05]}' gives the arrow's pins above back exactly
+const OFF = '11r9jho ord6up fys0ea', OTHERS = '10cdfhv 1fup96j a2zs6s jcsg4b zraoxd iv4ma0';
 const ON = 'y3iijd gk83bg 7lam53';   // re-pin only from a change that is meant to move Adults. Re-pinned 19 Dec 2026 for a won Get Past's hand-back (MOVES.past: just past the tackler, the burst built over 0.5s), which moves the two Adults matches with a won Get Past in them (was y3iijd 10bqsal 1xpnjjx); MOVES='{"past":{"on":false}}' gives the old pin back. Before that, re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt), which moves Adults on purpose (was 1hdjvbj k09eu0 3t74en); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pin back Re-pinned again 20 Dec 2026 for the review of PR 64 (MOVES.past.fwd: a slanting run is taken on past the tackler): was 'y3iijd gk83bg 1o3hsqg'; MOVES='{"past":{"fwd":false}}' gives that back.
 
 // 1. The setting, and SPACE off as the build before it. These pins came before the hold set the pass's length (PASS_LEN, src/passing.js,

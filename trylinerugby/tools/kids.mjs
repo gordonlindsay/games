@@ -753,13 +753,15 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
   // Re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the five Quick Matches and Two Player moved (were qhboid
   // 1e7dmru 1agslki mh7jz7 169h1zd 1oe5cq), AI v AI and the demo did not; RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old PIN back
   // Re-pinned 20 Dec 2026 for Easy's arrow on the posts (src/goal-kicks.js makeGoal and aimAt, kickBot reading the path): the plain Easy Quick Match entry here and in PIN moved, every other entry held; EASY_AIM=preset gives every old pin back exactly
-  const BEFORE_RUCKPICK = '1bqphqk 1n0us56 1y5mdbl 1ot51qm kyrlaf o24dg5 ea9xv6 nfmgoa';
-  const PIN = RERATE ? '2jqo3n 6lhahe 9gkumi 47f31n hjy842 1lhhpot ea9xv6 nfmgoa' : '1vqllaj 1qj3xpt fnq60r 1xi86zn 1444x13 1db7d9g ea9xv6 nfmgoa';
-  const BEFORE_LOCAL = '1vqllaj 1qj3xpt fnq60r 1xi86zn 1444x13 1db7d9g ea9xv6 nfmgoa';
-  const WITH_CALLS = '1vqllaj iejj10 1194x0z 1xi86zn 1e5zf6v 1db7d9g 5tbf0v nfmgoa';
-  const WITH_CHASE = '1vqllaj 1j79zmb xrgww6 vveono 1mfvfy 1db7d9g fs1jc3 1j6lmbf';
-  const BEFORE_CALLS_CHASE = '1vqllaj 1j79zmb 1uzyye0 vveono 1mfvfy 1db7d9g fs1jc3 1j6lmbf';
-  const BEFORE_KNOCK = '4eovbv 1ricuck 1v8i4kd 6dhqh3 1i62m7m 1db7d9g jgl3kf d9ntpv';
+  // Re-pinned again 20 Dec 2026 for Easy's with-ball sprint, x1.06 to x1.03 (SPRINT.mulBall[0], src/duels.js; Kids keeps x1.06, SPRINT.kidsBall): every entry
+  // with a person carrying on Easy moved, the rest held; SPRINT='{"mulBall":[1.06,1.06,1.05]}' gives the arrow's pins above back exactly
+  const BEFORE_RUCKPICK = '12su51t 1n0us56 1y5mdbl 1ot51qm kyrlaf o24dg5 ea9xv6 nfmgoa';
+  const PIN = RERATE ? 'w6v9ix 6lhahe 9gkumi 47f31n hjy842 1lhhpot ea9xv6 nfmgoa' : '19lznoi 1qj3xpt fnq60r 1xi86zn 1444x13 1db7d9g ea9xv6 nfmgoa';
+  const BEFORE_LOCAL = '19lznoi 1qj3xpt fnq60r 1xi86zn 1444x13 1db7d9g ea9xv6 nfmgoa';
+  const WITH_CALLS = 'j0gaeo iejj10 1194x0z 1xi86zn 1e5zf6v 1db7d9g 5tbf0v nfmgoa';
+  const WITH_CHASE = '1qp8sq7 1j79zmb xrgww6 vveono 1mfvfy 1db7d9g fs1jc3 1j6lmbf';
+  const BEFORE_CALLS_CHASE = '1suioqy 1j79zmb 1uzyye0 vveono 1mfvfy 1db7d9g fs1jc3 1j6lmbf';
+  const BEFORE_KNOCK = 'xhbt5g 1ricuck 1v8i4kd 6dhqh3 1i62m7m 1db7d9g jgl3kf d9ntpv';
   const pin = withoutSpace(() => {
     const out = [];
     s.played = 99; s.kidsR = 0;
