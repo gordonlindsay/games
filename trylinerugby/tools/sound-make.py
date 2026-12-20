@@ -4,8 +4,8 @@
     python3 tools/sound-make.py RAW_DIR [--write] [--only bed,rouse,roar,cheer,groan]
 
 RAW_DIR holds the CC0 downloads under their own names, archives unpacked into x-<archive name>/ (each source page is in SRC and in
-LICENCES.md), and the crowd's ElevenLabs takes in elevenlabs/ under the names they were saved as (bed-d.mp3 and so on; the prompt
-each was made from is in SRC). --only makes just those keys and keeps every other key's files as the table in src/sound.js has them,
+LICENCES.md), and the crowd's ElevenLabs takes in elevenlabs/ under the names they were saved as (bed-d.mp3 and so on for the 2026-12-19
+takes, the prompt each was made from in SRC; the owner's own takes of 2026-12-20 under the names ElevenLabs gave them). --only makes just those keys and keeps every other key's files as the table in src/sound.js has them,
 so the crowd can be made again from its takes without the CC0 downloads (and the other way round).
 Nothing here is shipped or run by the game: it is how the files were made, so they can be made again.
 Needs numpy, scipy and ffmpeg. Without --write it prints what it would make and the loudness of each.
@@ -81,14 +81,14 @@ PROMPT = {
   'groan': 'Rugby stadium crowd groaning in disappointment, collective ohh as a chance is lost, outdoor, no music, no announcer',
   # the second set, voice-led (2026-12-19, after the owner played build 13: "It still looks like a white noise cheer when I scored the try"): the first roars
   # and cheers were mostly applause and shouting at 600 Hz to 2.4 kHz. Four roars, three cheers and four excited loops; the loops all rise as asked, so none is
-  # steady enough to loop and the rouse keeps up-d. Measures and picks: the note beside the takes (voices-picks.md)
+  # steady enough to loop and the rouse kept up-d (until the owner's Rising, 2026-12-20). Measures and picks: the note beside the takes (voices-picks.md)
   'vroar':  'Huge rugby stadium crowd roar as a try is scored, thousands of deep voices shouting and roaring together, sustained, very little clapping, outdoor, no music, no announcer',
   'vcheer': 'Rugby stadium crowd giving a short loud cheer, thousands of voices shouting yeah together, little clapping, outdoor, no music, no announcer',
 }
 for take in ['bed-d', 'up-d', 'vroar-b', 'vroar-d', 'vroar-c', 'vcheer-b', 'cheer-a', 'groan-b', 'groan-d']:
   SRC['eleven-' + take] = (ELEVEN_PAGE, ELEVEN_BY, ELEVEN, f'elevenlabs/{take}.mp3', f'"{PROMPT[take.split("-")[0]]}"')
 # The third set (2026-12-20, after the owner played build 14: "Crowd noises still generic white noise sound"): three takes the owner made and picked by ear
-# in the ElevenLabs app, ten seconds each, saved as Ambient, Rising and Celebrating. Their prompts were not kept. Each id is own-<its name>
+# in the ElevenLabs app, ten seconds each, saved as Ambient, Rising and Celebrating. Their prompts were not given with the takes. Each id is own-<its name>
 OWN = ('Made by the owner with ElevenLabs Sound Effects on 2026-12-20 for this game and picked by ear, on the owner\'s paid plan, '
        'which grants commercial use')
 OWN_PAGE, OWN_BY, OWN_MADE = 'ElevenLabs Sound Effects', 'made by the owner for this game', '2026-12-20'
@@ -143,19 +143,17 @@ OUTS = {   # in the order the game fetches them: the most frequent first
   'whiff': [dict(dur=0.15, layers=[L('swish4', start=0.02, rate=1.4)]), dict(dur=0.15, layers=[L('swish9', start=0.02, rate=1.35)])],
   'hit':   [dict(dur=0.6, layers=[L('kph1', start=0.01), L('punch2', db=-5), L('cloth4', start=0.06, db=-4), L('grass1', at=0.09, db=-6)]),
             dict(dur=0.6, layers=[L('kph3', start=0.01), L('punch3', db=-5), L('cloth2', start=0.08, db=-4), L('grass2', at=0.1, db=-6)])],
-  # The crowd: ElevenLabs takes, each its own shape kept (none of the roars builds for long: each erupts within half a second, and the build before a
-  # try is the crowd's excitement and the rouse under it). The loops are the steadiest stretch of each take: 3.5 dB from loudest to quietest 400 ms in the bed's, 7 in the rouse's.
-  # The bed is cut under 200 Hz (100 until 2026-12-19): it is set by its RMS, so what a phone speaker cannot play no longer takes up its level, and raising it
+  # The crowd: ElevenLabs takes, each its own shape kept (a roar does not build: it erupts at once, and the build before a try is the crowd's excitement
+  # and the rouse under it). The bed is cut under 200 Hz (100 until 2026-12-19): it is set by its RMS, so what a phone speaker cannot play no longer takes up its level, and raising it
   # (SOUND.bed.peak) makes it clearer, not boomier.
-  # The roars and cheers (2026-12-19) are the voice-led takes with a chest-voice body: the same take again, 150 to 380 Hz, under it (BODY), which puts the
-  # 250 Hz octave within about 5 dB of the loudest where the first roars had it 11 to 13 dB down. roar-0 is two takes, the second 1.1 s in, so it holds
-  # near its peak for over 2 s; roar-1 is one. The first cheer is the voice-led one; the second keeps the first set's cheer-a (as voiced as any new cheer
-  # but vcheer-b) with the same body
+  # The cheers (2026-12-19) have a chest-voice body: the same take again, 150 to 380 Hz, under it (BODY), which puts the 250 Hz octave within about 5 dB
+  # of the loudest. The first cheer is the voice-led one; the second keeps the first set's cheer-a (as voiced as any new cheer but vcheer-b) with the same
+  # body. (The roars of 2026-12-19 were voice-led takes with the same body, two takes in roar-0, until the owner's Celebrating replaced them.)
   # The bed, the rouse and the roars since 2026-12-20: the owner's own three takes, picked by ear (OWN). Each is ten seconds, too short to loop as it is (the bed
   # must loop over 10 s or more, so no stretch of it repeats too soon): a loop is the take's steady stretch, then the same stretch again a little slower
   # (lower and longer, so the two passes are not the same crowd twice), the two overlapping by a second at equal power, and levelled slowly (even) so the
-  # take's own swells do not pulse with the loop. Rising surges 16 dB and settles in its ten seconds: levelled 85% of the way it is an excited crowd that
-  # stays excited. The roars are Celebrating from its start (it erupts in a quarter of a second), the second a little slower and lower
+  # take's own swells do not pulse with the loop. Rising surges about 18 dB and settles in its ten seconds: levelled 85% of the way it is an excited crowd
+  # that stays excited (3.6 dB from loudest to quietest 400 ms in the rouse's loop; 1.8 in the bed's). The roars are Celebrating from its start (it erupts in a quarter of a second), the second a little slower and lower
   'bed':   [dict(loop=10.048, xfade=1.2, hp=200, even=(1.0, 0.6), layers=[L('own-ambient', start=2.6, dur=6.0, fout=1.0),
               L('own-ambient', start=2.6, dur=6.0, rate=0.93, at=5.0, fin=1.0)])],
   'rouse': [dict(loop=12.4, xfade=1.2, hp=100, even=(1.0, 0.85), layers=[L('own-rising', start=1.0, dur=7.2, fout=1.0),
@@ -402,7 +400,7 @@ def licences(made):
   out = ['# Sound Licences', '',
     f'The crowd ({", ".join(crowd)}) was made with ElevenLabs Sound Effects for this game, on the owner\'s paid ElevenLabs plan, which grants',
     f'commercial use. The bed, the rouse and the roars are three takes the owner made and picked by ear on {OWN_MADE} (Ambient, Rising and',
-    f'Celebrating; their prompts were not kept). The cheers and groans are from {MADE} (model eleven_text_to_sound_v3): each take\'s prompt',
+    f'Celebrating; their prompts were not given with the takes). The cheers and groans are from {MADE} (model eleven_text_to_sound_v3): each take\'s prompt',
     'is listed below, three or four takes of each prompt were made, and the ones used were picked by measurement.',
     'Every other recording in this folder is CC0 (public domain): no attribution is',
     f'needed and nothing can be withdrawn. Each of those is made from the sources listed for it, checked on its own page on {FETCHED},',

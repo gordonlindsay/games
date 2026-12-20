@@ -462,7 +462,7 @@ function loadAlone(html) {
     ownRows = rows.filter(l => /^\| `own-[a-z]+` \| ElevenLabs Sound Effects \| made by the owner/.test(l));
   ok(srcRows.length >= 10 && srcRows.every(l => l.split(' | ')[3] === 'CC0'), `every downloaded source is CC0 (${srcRows.length} sources)`);
   // 4 takes of 2026-12-19 since 2026-12-20 (9 before, when the bed, the rouse and three voice-led roars were theirs too): the voice-led cheer and the first set's
-  // cheer-a, two groans. And the owner's three takes of 2026-12-20, each once: Ambient (the bed), Rising (the rouse) and Celebrating (the roars), prompts not kept
+  // cheer-a, two groans. And the owner's three takes of 2026-12-20, each once: Ambient (the bed), Rising (the rouse) and Celebrating (the roars), their prompts not given with the takes
   ok(madeRows.length === 4 && madeRows.every(l => l.split(' | ')[3] === ELEVEN && /\| "Rugby stadium crowd|\| "Excited rugby stadium crowd|\| "Huge rugby stadium crowd/.test(l))
     && ownRows.length === 3 && ownRows.every(l => l.split(' | ')[3] === OWN && /\(the owner's take, saved as (?:Ambient|Rising|Celebrating)\) \|$/.test(l))
     && rows.filter(l => /^\| `[^`]+` \| /.test(l) && !/\.m4a`/.test(l)).length === srcRows.length + madeRows.length + ownRows.length,

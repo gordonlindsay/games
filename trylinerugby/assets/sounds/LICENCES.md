@@ -2,7 +2,7 @@
 
 The crowd (bed, rouse, roar, cheer, groan) was made with ElevenLabs Sound Effects for this game, on the owner's paid ElevenLabs plan, which grants
 commercial use. The bed, the rouse and the roars are three takes the owner made and picked by ear on 2026-12-20 (Ambient, Rising and
-Celebrating; their prompts were not kept). The cheers and groans are from 2026-12-19 (model eleven_text_to_sound_v3): each take's prompt
+Celebrating; their prompts were not given with the takes). The cheers and groans are from 2026-12-19 (model eleven_text_to_sound_v3): each take's prompt
 is listed below, three or four takes of each prompt were made, and the ones used were picked by measurement.
 Every other recording in this folder is CC0 (public domain): no attribution is
 needed and nothing can be withdrawn. Each of those is made from the sources listed for it, checked on its own page on 2026-11-09,
