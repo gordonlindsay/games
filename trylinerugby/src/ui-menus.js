@@ -61,7 +61,7 @@ function showBreak(kind) {
     $('br-tries').textContent = res + ' · ' + T_('Tries {0} – {1}', M.tries[0], M.tries[1]);
     const cupLine = M.cup && M.cupResultDone && typeof cupBreakLine === 'function' ? cupBreakLine() : '';   // a cup match: Through to the Final, Series 1–0 (src/ui-cups.js)
     if (cupLine) { $('br-pts').textContent = cupLine; $('br-pts').hidden = false; }
-    else if (M.champ || M.career) {
+    else if (M.champ || M.career || (M.hc && M.hc.kind === 'champ')) {   // a Head Coach Championship Test too
       const mp = matchPoints(a, b, M.tries[0]);
       $('br-pts').textContent = TN_(mp.p, '+{0} Table Point', '+{0} Table Points') + (mp.why.length ? ' · ' + mp.why.join(', ') : '');
       $('br-pts').hidden = false;
@@ -81,8 +81,9 @@ function showBreak(kind) {
 function finishMatch() {
   if (!M.two && !practice && settings.finished < 99) { settings.finished++; save(); }   // one player's own matches, played right through: quitting doesn't count (the Your Ball sign, ui-match.js)
   if (M.champ && champ) { const was = champ.round; recordChampResult(); if (champ.round > was && typeof cupTripleAfter === 'function') cupTripleAfter(champ); }   // a Triple Crown completed by this result tells the Locker (src/cups.js)
-  if (M.cup && !M.career && cup && typeof cupRecordMatch === 'function') cupRecordMatch();   // a cup in Championship mode (src/ui-cups.js)
+  if (M.cup && !M.career && !M.hc && cup && typeof cupRecordMatch === 'function') cupRecordMatch();   // a cup in Championship mode (src/ui-cups.js)
   if (M.career) careerRecordResult();
+  if (M.hc && typeof hcRecordResult === 'function' && hcRecordResult() && M.cup) M.cupResultDone = true;   // a Head Coach Test (src/coach.js); a World Cup one has the cup's full-time line too (cupBreakLine)
   if (M.kids) kidsAdapt();                                  // a completed Kids match moves the hidden rating (kids.js): Quick Match, Championship and a Whole Team career alike
   formMatch();                                              // the games played as My Team, for the home's box (src/persistence.js)
   lockerMatch();                                            // the Locker: the feats done this match, and a Championship won (src/locker.js)

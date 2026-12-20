@@ -27,7 +27,7 @@ function fireTick(dt) { if (M.arcade) for (const F of M.fire) if (F.t > 0) F.t =
 
 /* The Golden Try: level at the end of the second half, play on until somebody scores. A cup's knockout or Test has it too
    (M.cupKO, src/cups.js), in Championship mode or a career, since it cannot end level; a cup's pool keeps its draws. */
-const goldenOn = () => !!(M && M.arcade && (M.cup ? M.cupKO : !M.champ && !M.career));   // a career season is a league too
+const goldenOn = () => !!(M && M.arcade && (M.cup ? M.cupKO : !M.champ && !M.career && !M.hc));   // a career season is a league too, and a Head Coach Championship or Summer Test can end level
 const periodLen = () => M.golden ? M.halfLen*ARCADE.golden.len : M.halfLen;
 function startGolden() {
   M.half = 3; M.golden = true; M.clock = 0; M.hooter = false;

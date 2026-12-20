@@ -83,6 +83,7 @@ const squadCount = names => (Array.isArray(names) ? names.filter(Boolean).length
 function squadName(p) {
   if (!p || typeof M === 'undefined' || !M || M.demo || M.auto || M.headless || (typeof practice !== 'undefined' && practice)) return '';
   if (M.career && p === M.careerP) return '';
+  if (M.hc) return p.team === 0 && typeof hcManName === 'function' ? hcManName(p.n) : '';   // a Head Coach Test: your seven by the names they go by (src/coach.js), on any tier; the other side has none
   if (typeof storeHas === 'function' && !storeHas('create')) return '';
   const side = M.nat && M.nat[p.team], key = side && side.key;
   if (!key || !Number.isInteger(p.n) || p.n < 1 || p.n > SQUAD_SIZE) return '';

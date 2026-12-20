@@ -282,6 +282,18 @@ One player, club seasons. **New Career** under the home's Career makes your play
 
 The rules and every number are in `src/career.js` (`CAREER_CALL`, `CAREER_MOVE`), the screens in `src/ui-career.js`; `node tools/career.mjs` checks them, the cup phases against a stand-in for the cups engine. Pro Mode's are in `src/career-pro.js` (`PRO`), and `node tools/career-pro.mjs` checks them, Whole Team and every other match playing exactly as before it included. The bars and dilemmas are in `src/career-life.js` (`CAREER_LIFE`, `CAREER_DILEMMAS`); `node tools/career-life.mjs` checks them, and pins AI v AI, a Quick Match, a championship match, the demo, a drill and a career match at rest against the build before them.
 
+## Head Coach (Stage 1, in progress)
+
+You coach a national side over a four-year cycle by picking its players: no money, no transfers (the owner, 2026-12-20: "Start with international only. Slightly different approach with squad management rather than financial transfer"). Its screens are a later step; the rules, the save and the hooks are in.
+
+- **The job.** Men or Women (no Minis), any side the category plays internationally. A pool of 21 made-up men drawn from the job's seed, three to a shirt, centred on the nation's own ratings when the job starts. Surnames come from seeded pools by country (`src/coach-names.js`), each passing the name check (`nameOk`) and a deny-list of current and recent internationals' surnames; never translated, and renamable.
+- **The year.** The Championship every year (the nation's six, the championship's table and bonus points), then three Summer Tests against sides from beyond the six in years 1 to 3, or the World Cup in year 4. Then the close season: everyone a year older, growth by age and starts, decline from 30, retirements from 32, two or three from the academy.
+- **Each window.** Squad Day (12 from the pool, Pick For Me or your own), then each Test's team sheet (the seven, a captain, a goal kicker) and Play or Sim. At kick-off your side's five abilities are the seven's blend: each man's skills weighted by his shirt, with his form, fitness and the captain's lift. A fresh, level first seven matches the nation's own ratings; in form with a captain it is at most 0.2 above in any skill. Nothing else in the match engine changes.
+- **After a Test.** Caps, form, fitness and light knocks (none on Kids), at most two news lines, and a player of the match. Each window has a soft target, and the press says whether it was met. No sacking in Stage 1.
+- **The store and the save.** The Full Game's (`coach`), with year 1's Championship free on every tier. The job is its own save field, `coach`; a save without one loads as it did.
+
+The rules and every number are in `src/coach.js` and `src/coach-squad.js` (`HC`); `node tools/coach.mjs` checks them.
+
 ## Star Traits
 
 A few men with something special, as FIFA's players have traits. A team's 5s bring them and your career player earns them. Like Stamina and the arcade, they only act in matches you play: AI v AI, the demo, practice and the balance tools are unchanged. `node tools/traits.mjs` pins seeded AI v AI, demo and tool matches between star sides to the build before traits (30e13e2), and the same comparison over AI v AI, `simulate()`, the demo, two drills, a tool's match and an arcade match between sides with no star matched that build exactly when traits went in.
