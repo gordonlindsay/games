@@ -36466,6 +36466,7 @@ function careerLifePick(i) {                         // a tap on a choice: its e
   const had = !!focusEl, a = document.activeElement, kb = !!(a && a.classList && a.classList.contains('cr-opt'));   // a controller's ring, or the keyboard's focus, on the choice
   if (!careerLifeChoose(i)) return false;
   renderCareer(); $('s-career').scrollTop = 0; careerFit($('s-career'));
+  const play = $('cr-play'); if (play.scrollIntoView) play.scrollIntoView({ block:'center' });   // (20 Dec 2026) in the middle of the screen, as it was beside the old dilemma: a tap focuses nothing in Safari, so neither line below scrolls, and at 568x320 Play Match sat under the screen's edge
   if (had) setFocus($('cr-play'));                  // the choice is gone: the ring goes to Play Match
   else if (kb) $('cr-play').focus();                // and so does the keyboard's focus
   return true;
