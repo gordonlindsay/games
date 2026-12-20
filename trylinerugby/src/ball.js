@@ -110,14 +110,14 @@ function updateLoose(dt) {
     let t = 1-b.last, why = 'touchLoose';
     if (ki && ki.ownHalf && (ki.team === 0 ? b.x >= 88 : b.x <= 32)) { t = ki.team; why = 'fiftyTwentyTwo'; }
     const x = b.x, y = b.y;
-    placeBall(x, clamp(y,0,70)); sfx('whistle');
-    restart(why, t, x, y);
+    placeBall(x, clamp(y,0,70));
+    restart(why, t, x, y);   // the whistle is restartNow's (src/match.js)
     return;
   }
   if (b.x < 0 || b.x > 120) {
     const defTeam = b.x < 0 ? 0 : 1;
-    placeBall(clamp(b.x,0,120), b.y); sfx('whistle');
-    restart('deadBallLoose', defTeam);
+    placeBall(clamp(b.x,0,120), b.y);
+    restart('deadBallLoose', defTeam);   // the whistle is restartNow's (src/match.js)
     return;
   }
   if (b.z < (b.egg ? PRESSURE.egg.reach : 1.0)) {          // an egg on the hop is gathered only once it is down by the knees

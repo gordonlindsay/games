@@ -11459,7 +11459,11 @@ function restart(why, team, x, y) {
 }
 function restartNow(why, team, x, y) {                     // the restart with no look at the hooter: for a caller that settled the dead ball earlier (knockBeat, src/contact.js)
   const r = M.rules.restarts[why];
-  if (r.kind === 'scrum' && why !== 'maulHeldUp') sfx('whistle');   // a held maul has already been whistled
+  // The pea for every dead ball that restarts with a set piece: here, once, and never when the hooter has ended the half instead (restart), where
+  // the long whistle alone is heard. Not for a held maul (its verdict blew it) or a penalty kicked to touch (the penalty blew; the boot is the cue).
+  // The owner, 2026-12-20: "Lacking whistle when there is kick off half time etc or a penalty or try etc"; a probe of 12 AI matches on 61ecceb
+  // found 77 of 85 lineouts and every 22 drop-out silent
+  if (((r.kind === 'scrum' || r.kind === 'dropOut') && why !== 'maulHeldUp') || (r.kind === 'lineout' && why !== 'penaltyTouch')) sfx('whistle');
   RESTART_KIND[r.kind](team, x, y, r.label);
 }
 function kickoffFormation(kTeam, kx) {
@@ -12387,8 +12391,8 @@ function sprintTick(dt) {                                  // after the close-up
 function carrierChecks(c) {
   const d = dirOf(c.team);
   if (c.y < 0 || c.y > 70) {
-    placeBall(c.x, clamp(c.y,0,70)); sfx('whistle');
-    restart('touchCarried', 1-c.team, c.x, c.y);
+    placeBall(c.x, clamp(c.y,0,70));
+    restart('touchCarried', 1-c.team, c.x, c.y);   // the whistle is restartNow's (src/match.js)
     return true;
   }
   if ((c.x-oppLine(c.team))*d >= 0.3) { scoreTry(c); return true; }
@@ -13380,7 +13384,7 @@ function maulResult(C, res) {
     placeBall(bx, by); M.phaseCount++;
     startSet({ kind:'ruck', team:att, x:bx, y:by, t:MAUL.useT, maul:true, then:s => { releaseTo(att, s.x, s.y, 'ruck', s.picker, s); if (strong) surge(att, MAUL.surge); } });   // Use It: the ball back to the scrum-half, quick
   };
-  if (!C.cut) { if (res === 'use') tag(K_('Use It'), ex, ey); else if (res === 'held') tag(K_('Held Up'), ex, ey); apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself)
+  if (!C.cut) { if (res === 'use') tag(K_('Use It'), ex, ey); else if (res === 'held') { tag(K_('Held Up'), ex, ey); sfx('whistle'); } apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself)
   if (res === 'held') matchdayEvent('held');
   say(res === 'try' ? K_('Maul Try') : res === 'use' ? K_('Use It') : K_('Held Up'), res === 'use' && !strong ? 'small' : '', res === 'held' ? def : att);
   if (res === 'held') sfx('whistle'); else if (res === 'try') sfx('roar');
@@ -14624,14 +14628,14 @@ function updateLoose(dt) {
     let t = 1-b.last, why = 'touchLoose';
     if (ki && ki.ownHalf && (ki.team === 0 ? b.x >= 88 : b.x <= 32)) { t = ki.team; why = 'fiftyTwentyTwo'; }
     const x = b.x, y = b.y;
-    placeBall(x, clamp(y,0,70)); sfx('whistle');
-    restart(why, t, x, y);
+    placeBall(x, clamp(y,0,70));
+    restart(why, t, x, y);   // the whistle is restartNow's (src/match.js)
     return;
   }
   if (b.x < 0 || b.x > 120) {
     const defTeam = b.x < 0 ? 0 : 1;
-    placeBall(clamp(b.x,0,120), b.y); sfx('whistle');
-    restart('deadBallLoose', defTeam);
+    placeBall(clamp(b.x,0,120), b.y);
+    restart('deadBallLoose', defTeam);   // the whistle is restartNow's (src/match.js)
     return;
   }
   if (b.z < (b.egg ? PRESSURE.egg.reach : 1.0)) {          // an egg on the hop is gathered only once it is down by the knees
