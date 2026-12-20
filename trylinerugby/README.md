@@ -2761,7 +2761,7 @@ Normal / Hard.
 |---|---|---|
 | Conversion, in front | 100 / 100 / 100 | 100 / 100 / 100 |
 | Conversion, on the 15m line | 79 / 62 / 53 | 56 / 63 / 66 |
-| Conversion, touchline | 51 / 41 / 34 | 37 / 44 / 45 |
+| Conversion, touchline | 52 / 41 / 34 | 37 / 44 / 45 |
 | Penalty 22m, in front | 89 / 83 / 75 | 76 / 81 / 84 |
 | Penalty 30m, 15m off centre | 78 / 64 / 54 | 57 / 65 / 68 |
 | Penalty on the 15m line, 30m out | 66 / 54 / 46 | 48 / 56 / 57 |
@@ -2772,8 +2772,9 @@ Normal / Hard.
 You are 2.1 points rms from the build spec's bot column and the CPU 1.1 from its. Easy runs a few points above the
 spec on wide kicks: its band follows the aim you steer to, so a kick aimed off along the path really does score with a
 band-centre release. Since 20 Dec 2026 Easy's arrow starts on the posts and the Easy column is a person reading the
-bent path (`kickBot`: he steers until the path's end dot is between 20% and 80% of the way in from the near post, with
-half a degree of thumb); it was 100 / 80 / 55 / 89 / 79 / 67 / 57 / 76 / 64 with the arrow handed to him.
+bent path (`kickBot`: he steers until the path's end dot, drawn at the band of the aim he has, is between 20% and 80% of
+the way in from the near post, with half a degree of thumb); it was 100 / 80 / 55 / 89 / 79 / 67 / 57 / 76 / 64 with the
+arrow handed to him.
 
 **Easy's arrow on the posts (20 Dec 2026).** The aim is now his job. A player who reads the path loses little; one who
 never steers pays in the wind. Easy, kicking 3, 3,000 kicks a spot at SEED 11 (`kickBot`'s release, the arrow never
@@ -2790,12 +2791,14 @@ moved), against the same kicker before, when the arrow he never moved was alread
 | Penalty 40m, in front | 76 | 64 | 76 / 68 / 39 |
 
 In a match, the casual adult on Easy (`PROFILE=casual`'s open play, 480 Quick Matches of 2-minute halves at SEED 7,
-arcade, live duels) converted 84.6% and kicked 85.6% of his penalties before. After, reading the path, 85.0% and 81.7%
-(about 180 penalties a run, so ±3 points is noise); never steering, 73.7% and 79.8%, his wide conversions (22m or
-more off centre) down from 72% to 51%. He won 90% and 91% of those matches, and 87% never steering. In the Kicking
-drill (600 runs) the mean stars go from 2.60 to 2.52 reading the path, and to 1.70 never steering, so never steering
-the arrow costs about a star, as the drill's card says. Kids, its aim still set for him, plays exactly as before:
-`kidbots.mjs` prints the same lines, digit for digit. The levers are all in `KICK` in `index.html`, and
+arcade, live duels) converted 84.6% and kicked 85.6% of his penalties before. After, reading the path, 86.0% and 81.1%
+(about 180 penalties a run, so ±3 points is noise; 85.0% and 81.7% before the review's fix to the reader, which now
+reads the path at the band of each aim, as the game redraws it); never steering, 73.7% and 79.8%, his wide conversions
+(22m or more off centre) down from 72% to 51%. He won 90% of those matches before and after, and 87% never steering. In
+the Kicking drill (600 runs) the mean stars are 2.60 before and 2.60 reading the path (2.52 before the reader's fix),
+and 1.70 never steering, so never steering the arrow costs about a star, as the drill's card says. Kids, its aim still
+set for him, plays exactly as before: `kidbots.mjs` prints the same lines, digit for digit. The levers are all in `KICK`
+in `index.html`, and
 `GKTUNE='{"band":[0.15,0.13,0.10]}' node tools/goalkicks.mjs --rates 2000` tries values without an edit: `band` is
 the main dial (±0.01 is about ±3 points at 30m), `bandMin` floors the width on long and wide kicks, `fill` is the
 meter speed, `hook` and `push` the curl, `kw` the wind's pull, `cpuSig` and `cpuAim` the CPU.

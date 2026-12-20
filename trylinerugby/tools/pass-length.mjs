@@ -33,8 +33,10 @@ if (process.argv.includes('--pins')) { if (P) { P.on = true; console.log(`ON '${
 // Re-pinned 20 Dec 2026 for Easy's arrow on the posts (src/goal-kicks.js makeGoal and aimAt, kickBot reading the path): the Juniors entry moved, every other entry held; EASY_AIM=preset gives every old pin back exactly
 // Re-pinned again 20 Dec 2026 for Easy's with-ball sprint, x1.06 to x1.03 (SPRINT.mulBall[0], src/duels.js; Kids keeps x1.06, SPRINT.kidsBall): every entry
 // with a person carrying on Easy moved, the rest held; SPRINT='{"mulBall":[1.06,1.06,1.05]}' gives the arrow's pins above back exactly
+// Re-pinned again 20 Dec 2026 for the review's fix to kickBot's path reader (tools/harness.mjs readPath: he reads the end dot at the band of
+// each aim he tries, as the game redraws it): the Juniors entry moved, the rest held; PATH_READ=aim0 gives the sprint's pins above back exactly
 const OFF = '1v4fag8 58ottf supju7 3tzz0f q8qzyn dj7tym';   // GAME=<32643fa>/index.html node tools/pass-length.mjs --pins
-const ON = '14dolih s8eoij e5mahk snuaob i2rxf2 1r19laj';   // the same six with PASS_LEN on, as this build ships (ee1c4fd's review): the other tools pin their matches with it off, so these are the shipped game's. Re-pin only from a change that moves them on purpose
+const ON = '1bfui3f s8eoij e5mahk snuaob i2rxf2 1r19laj';   // the same six with PASS_LEN on, as this build ships (ee1c4fd's review): the other tools pin their matches with it off, so these are the shipped game's. Re-pin only from a change that moves them on purpose
 // Re-pinned when an ordinary pass's arc was capped at PASS_LEN.top (the review of 2026-12-19, 5b): Adults (62) and AI v AI (66) each have an
 // ordinary pass (18.0m and 13.8m) that the uncapped arc carried over a defender's 2.3m reach and the capped one does not, so he gets his roll
 // there. With the cap lifted (PASS_LEN='{"top":99}' node tools/pass-length.mjs --pins) this build gives the pin before it,

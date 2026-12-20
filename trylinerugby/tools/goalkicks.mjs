@@ -45,7 +45,7 @@ const SPOTS = [
 // because its band follows the aim he steers to (aimAt), so a kick aimed off along the path scores (test 8).
 // Since 20 Dec 2026 Easy's arrow starts on the posts and kickBot reads the bent path there (tools/harness.mjs). Test 14
 // pins each cell to the measured table within the sampling noise, and holds each spec table to 3.5pp rms.
-const YOU      = [[100,100,100],[79,62,53],[51,41,34],[89,83,75],[78,64,54],[66,54,46],[54,44,37],[74,61,47],[63,50,43]];   // Easy re-measured 20 Dec 2026 (the arrow on the posts, kickBot reading the path; it was 100,80,55,89,79,67,57,76,64)
+const YOU      = [[100,100,100],[79,62,53],[52,41,34],[89,83,75],[78,64,54],[66,54,46],[54,44,37],[74,61,47],[63,50,43]];   // Easy re-measured 20 Dec 2026 (the arrow on the posts, kickBot reading the path; it was 100,80,55,89,79,67,57,76,64), and again the same day for the review's fix to the reader, which reads the path at the band of each aim (the touchline conversion 51 to 52, the rest held)
 const YOU_SPEC = [[100,100,100],[76,62,53],[48,41,34],[89,83,75],[75,65,54],[66,52,47],[53,45,36],[73,60,49],[64,50,42]];
 const CPU      = [[100,100,100],[56,63,66],[37,44,45],[76,81,84],[57,65,68],[48,56,57],[39,46,49],[54,61,65],[45,51,55]];
 const CPU_SPEC = [[100,100,100],[55,63,67],[37,42,44],[76,83,84],[55,65,67],[47,53,57],[39,47,49],[55,62,64],[45,52,55]];

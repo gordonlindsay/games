@@ -252,8 +252,9 @@ export function duelBot(d, sigma = +process.env.DUEL_SIGMA || 0.095) {
 // are fumbles at a random moment. CPU kicks are watched, never skipped.
 // o.m / o.aim force the release level or the aim target (tests).
 // Easy (20 Dec 2026, the arrow now starts on the posts): he reads the bent path. He steers until its end dot sits inside the posts,
-// stopping somewhere between 20% and 80% of the way from the centre to the near post's allowance, with half a degree of thumb; a dot
-// already that far in he leaves alone. An arrow handed to him already aimed (Kids, EASY_AIM=preset, a build before it) he kicks with
+// stopping somewhere between 20% and 80% of the way from the centre to the near post's allowance (short of the middle, where the dot gives
+// back the aim Easy handed him before), with half a degree of thumb; a dot already that far in he leaves alone. He reads the path as the game
+// redraws it at each aim, at the band of that aim (aimAt). An arrow handed to him already aimed (Kids, EASY_AIM=preset, a build before it) he kicks with
 // the old spread and the old draws exactly.
 export function kickBot(c, o = {}) {
   const g = c.g, inp = c.inp || T.input;              // the kicker's slot
@@ -280,10 +281,15 @@ export function kickBot(c, o = {}) {
     if (g.pt + 1.5*T.STEP >= b.tRel) inp.aDown = false;   // update adds a step before it sees the release, so this strikes on the step nearest tRel
   }
 }
-// Easy's path reader: the aim at which the band-centre path's end dot (what the close-up draws while aiming) is inside by u of the half gap
+// Easy's path reader: the aim at which the band-centre path's end dot (what the close-up draws while aiming) is inside by u of the half gap.
+// The dot is read at the band of each aim tried, on a copy (aimAt re-derives the band as he steers, so the game redraws the path there): the
+// review of 20 Dec 2026 found the band at aim 0 read instead, so on a wide kick he could stop with the dot drawn outside the posts
+// (6.7% of touchline conversions) while he thought it was in. PATH_READ=aim0 reads it that way again: the proof behind the pins re-pinned
+// for the fix, which gives each of them back exactly
+const PATH_AIM0 = process.env.PATH_READ === 'aim0';
 function readPath(g) {
   const K = T.kick, k = K.KICK, half = (k.upR - k.upL)/2 - k.R;
-  const endY = a => K.crossOf(K.launchOf(g, g.ctr, a, 0)).y;
+  const endY = a => { const c = PATH_AIM0 ? g : { ...g }; if (!PATH_AIM0) K.aimAt(c, a); return K.crossOf(K.launchOf(c, c.ctr, a, 0)).y; };
   const y0 = endY(g.aim), lim = (0.2 + 0.6*Math.random())*half;
   let a = g.aim;
   if (Math.abs(y0 - 35) > lim) {                        // steer until the dot comes in to 35 +- lim, on the side it drifts to

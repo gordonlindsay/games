@@ -146,8 +146,10 @@ const youngest = fn => { const S = D.settings(), was = { diff:S.diff, kids:S.kid
 { // Kicking: an unaimed run loses about a star
   const aim = stars('kick', null, () => kickBot(), 40), off = stars('kick', null, () => kickBot({ aim:0 }), 40);
   // 20 Dec 2026: Easy's arrow starts on the posts and kickBot reads the bent path (tools/harness.mjs), a little short of the aim it used to be handed,
-  // so the gap is 0.82 of a star over 600 seeded runs (2.52 to 1.70; it was 0.9 and more with the arrow handed to him): about a star, held at 0.75
-  ok(off.mean <= aim.mean - 0.75, 'Kicking: never steering the arrow costs about a star (' + showMean(off) + ' to ' + showMean(aim) + ')'); 
+  // so the gap was 0.82 of a star over 600 seeded runs (2.52 to 1.70; it was 0.9 and more with the arrow handed to him), held at 0.75. The review's
+  // fix to the reader (it reads the path at the band of each aim, as the game redraws it) puts it back to 0.90 over those runs (2.60 to 1.70) and
+  // 0.875 here (2.45 to 1.58), so it is held at 0.8 (20 Dec 2026)
+  ok(off.mean <= aim.mean - 0.8, 'Kicking: never steering the arrow costs about a star (' + showMean(off) + ' to ' + showMean(aim) + ')'); 
   P.start('kick'); $('pr-retry').click(); ok(X.KICKS.spots.slice(1).every(s => s[2] >= 16), 'Kicking: the wind is strong from the second kick on'); for (let i = 0; i < 3; i++) T.update(STEP); ok(Math.abs(Math.cos(T.M.wind.a)) < 1e-6, 'Kicking: and it blows across the kick'); P.leave(); }
 { // Tag Chase: a blind wiggle doesn't keep tags, a late dodge does
   const kept = make => { let k = 0, n = 0; stars('tag', null, make, 20, st => { k += st.tag.kept; n += 3; }); return k/n; };
