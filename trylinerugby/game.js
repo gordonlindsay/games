@@ -10925,6 +10925,9 @@ const playersSaveKey = id => 'tryline.p.' + id;
 const playersBrokenKey = id => PLAYERS_BROKEN + '.' + id;   // a player's tryline.v1 that could not be read, set aside (playersBoot)
 const PLAYERS_ID = /^p[1-9]\d{0,2}$/, PLAYERS_PARKED = /^tryline\.p\.(p[1-9]\d{0,2})$/;
 const PLAYERS_MAX = 6;                                       // six players a phone: two rows of the picker with Add Player, no scroll at 568x320
+/* An index is read with more (20 Dec 2026, the review: a newer build's seven had one player dropped, and that player's tryline.v1 was then
+   kept under another's id, so the next change overwrote a save). This build never adds past six, but never drops a player it finds. */
+const PLAYERS_READ = 99;
 const PLAYER_NAME = 12;                                      // a first name or nickname, as Career's First Name (careerName): enough to tell a family apart
 const PLAYERS_PHONE = ['sound', 'commentary', 'cam', 'camPick', 'twoHints', 'twoDiff', 'sduel'];   // the settings that belong to the phone, not a player
 const PLAYERS_COLOURS = ['#5fd38a', '#5fb8ff', '#ff9f43', '#ff7a9a', '#c39bff', '#f2d14a'], PLAYERS_INK = '#0b1a12';   // a badge's fill, one a player, with dark ink (tools/players.mjs: 4.5:1 at least)
@@ -10974,10 +10977,10 @@ function playersSession(k, v) {                              // sessionStorage, 
 /* The index read back: null unless every part holds, so a save's JSON (the tools' stand-ins answer every key with one) or junk is never taken
    for it. gone: players being removed, finished at the next launch. */
 function cleanPlayers(o) {
-  if (!o || typeof o !== 'object' || Array.isArray(o) || o.v !== 1 || !Array.isArray(o.list) || o.list.length < 1 || o.list.length > PLAYERS_MAX) return null;
+  if (!o || typeof o !== 'object' || Array.isArray(o) || o.v !== 1 || !Array.isArray(o.list) || o.list.length < 1 || o.list.length > PLAYERS_READ) return null;
   const list = [], ids = new Set(), cs = new Set();
   for (const e of o.list) {
-    if (!e || typeof e !== 'object' || !PLAYERS_ID.test(e.id) || ids.has(e.id) || !Number.isInteger(e.c) || e.c < 0 || e.c > 5 || cs.has(e.c)) return null;
+    if (!e || typeof e !== 'object' || !PLAYERS_ID.test(e.id) || ids.has(e.id) || !Number.isInteger(e.c) || e.c < 0 || e.c > 5 || (cs.has(e.c) && cs.size < 6)) return null;   // each colour once; past six they come round again
     ids.add(e.id); cs.add(e.c);
     const x = { id:e.id, c:e.c };
     if (e.fresh === 1 && PLAYERS_ID.test(e.prev) && e.prev !== e.id) { x.fresh = 1; x.prev = e.prev; }   // made by Add Player, its setup not yet ended
@@ -11017,7 +11020,7 @@ function playersGone() {                                     // a stale page: no
   playersReload();
 }
 const playersFine = () => { if (!playersStale()) return true; playersGone(); return false; };   // a player action's first check
-const playersFree = list => [0, 1, 2, 3, 4, 5].find(c => !list.some(e => e.c === c));
+const playersFree = list => [0, 1, 2, 3, 4, 5].find(c => !list.some(e => e.c === c)) ?? list.length % 6;   // all six taken (a newer build's index): round again
 /* An index made again from what storage holds: every readable parked save, and tryline.v1 (its who, or a new id where it has none). null
    with nothing to make one from. Used for an index that cannot be read, and where parked saves are found with no index at all. */
 function playersRebuild(v1) {
@@ -11030,7 +11033,8 @@ function playersRebuild(v1) {
   let on = who;
   if (!on && playersSaveOf(v1)) { if (!ids.length) return null; on = 'p' + (++n); ids.push(on); }   // tryline.v1 with no who: a player of its own, never taken for a parked one
   if (!ids.length) return null;
-  const list = ids.slice(0, PLAYERS_MAX).map((id, i) => ({ id, c:i }));
+  const kept = ids.length > PLAYERS_READ ? ids.filter(id => id === on).concat(ids.filter(id => id !== on).slice(0, PLAYERS_READ - 1)) : ids;   // every player found (tryline.v1's always), past six too
+  const list = kept.map((id, i) => ({ id, c:i % 6 }));
   if (!on || !list.some(e => e.id === on)) on = list[0].id;
   if (!list.some(e => e.id === on)) return null;
   return { v:1, on, n:Math.max(n, ...list.map(e => playersNum(e.id))), list, gone:[] };
@@ -11066,8 +11070,8 @@ function playersBoot() {
   }
   const who = playersWho(v1);
   if (who && who !== p.on) {                                 // tryline.v1 is the newest copy: its player is the active one
-    if (!p.list.some(e => e.id === who) && p.list.length < PLAYERS_MAX) p.list.push({ id:who, c:playersFree(p.list) });
-    if (p.list.some(e => e.id === who)) { p.on = who; p.n = Math.max(p.n, playersNum(who)); }
+    if (!p.list.some(e => e.id === who)) p.list.push({ id:who, c:playersFree(p.list) });   // even past six: tryline.v1 is never kept under another player's id
+    p.on = who; p.n = Math.max(p.n, playersNum(who));
   }
   if (who && who === p.on && playersGet(playersSaveKey(p.on)) != null) playersDrop(playersSaveKey(p.on));   // a parked copy tryline.v1 supersedes
   for (const id of p.gone.slice()) {                         // removals cut short: finished, never for the active player

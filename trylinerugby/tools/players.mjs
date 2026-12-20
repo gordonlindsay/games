@@ -302,7 +302,20 @@ function addPlayer(mem, name, steps = []) {
     const C = P.clean;
     ok(C(parse(save('Ann'))) === null && C(null) === null && C([]) === null && C({ v:1, on:'p1', n:1, list:[] }) === null && C({ v:2, on:'p1', n:1, list:[{ id:'p1', c:0 }] }) === null, 'a save\'s JSON, nothing, a list and an empty or unknown index are refused');
     ok(C({ v:1, on:'p2', n:1, list:[{ id:'p1', c:0 }] }) === null && C({ v:1, on:'p1', n:1, list:[{ id:'p1', c:0 }, { id:'p1', c:1 }] }) === null && C({ v:1, on:'p1', n:2, list:[{ id:'p1', c:0 }, { id:'p2', c:0 }] }) === null && C({ v:1, on:'p1', n:1, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }] }) === null && C({ v:1, on:'x', n:1, list:[{ id:'x', c:0 }] }) === null, 'an active player not listed, an id twice, a colour twice, an id past n, a bad id: refused');
-    ok(C({ v:1, on:'p1', n:7, list:Array.from({ length:7 }, (_, i) => ({ id:'p' + (i + 1), c:i % 6 })) }) === null, 'more than six: refused');
+    // more than six (re-pinned 20 Dec 2026, the review: a newer build's seven lost a save): read, never dropped; colours round again past six only
+    const seven = { v:1, on:'p7', n:7, list:Array.from({ length:7 }, (_, i) => ({ id:'p' + (i + 1), c:i % 6 })), gone:[] };
+    ok(same(C(seven), seven) && C({ ...seven, list:seven.list.map((e, i) => ({ ...e, c:i === 6 ? 2 : e.c })) }) !== null && C({ v:1, on:'p1', n:2, list:[{ id:'p1', c:0 }, { id:'p2', c:0 }] }) === null, 'seven read as they are; a colour again only once all six are used');
+    {
+      const m = new Map([[V1, save('Gus', 'p7')], [IDX, json(seven)]]);
+      for (let i = 1; i <= 6; i++) m.set(K('p' + i), save(['Ann', 'Ben', 'Cat', 'Dee', 'Eve', 'Fay'][i - 1], 'p' + i));
+      mem = m; P.reset(); X.load();
+      ok(P.list().on === 'p7' && P.list().list.length === 7 && parse(mem.get(V1)).who === 'p7', 'a newer build\'s seven, Gus (p7) playing: all seven kept, Gus the one playing');
+      ok(P.add() === false, 'and this build adds no eighth');
+      P.reset(); X.load(); P.switch('p2'); P.reset(); X.load();
+      ok(nameIn(mem.get(K('p7'))) === 'Gus' && nameIn(mem.get(V1)) === 'Ben' && ['Ann', 'Cat', 'Dee', 'Eve', 'Fay'].every((nm, i) => nameIn(mem.get(K('p' + [1, 3, 4, 5, 6][i]))) === nm), 'a change to Ben: Gus parked as himself, every other save where it was (the review\'s case lost Ann)');
+      mem = new Map([...m].filter(([k]) => k !== IDX)); mem.set(IDX, '{lost'); P.reset(); X.load();
+      ok(P.list().on === 'p2' && P.list().list.length === 7 && nameIn(mem.get(V1)) === 'Ben', 'and an index that cannot be read, made again from the seven saves: seven, Ben (tryline.v1\'s) playing');
+    }
     ok(same(C({ v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p3', c:5, fresh:1, prev:'p1', junk:1 }], gone:['p2', 'bad'] }), { v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p3', c:5, fresh:1, prev:'p1' }], gone:['p2'] }), 'a good one read back, anything else dropped');
     mem = three(); mem.set(IDX, '{broken'); P.reset(); X.load();
     ok(mem.get('tryline.players.bad') === '{broken' && P.list() && P.list().on === 'p1' && same(P.list().list.map(e => e.id), ['p1', 'p2', 'p3']), 'an index that cannot be read: set aside, and made again from the saves, the active one tryline.v1\'s');
