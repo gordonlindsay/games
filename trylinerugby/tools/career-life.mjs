@@ -557,6 +557,8 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
   ok(shown() === 's-career' && !$('cr-ask').hidden && L.dilemma(cr) && L.dilemma(cr).id === 'pizza', 'and the Career box opens the card again, still waiting');
   ok(box.includes('>Extra Training<') && box.includes('>Handling +2<') && box.includes('>Energy −15<') && box.includes('>Team Spirit +12<') && box.includes('>Morale +6<'), 'names, and chips such as Energy −15 and Team Spirit +12');
   ok(box.includes(`--k:${L.COL.energy}`) && box.includes('--k:#5fd38a'), 'each chip in its bar\'s or skill\'s colour');
+  // (20 Dec 2026) under the choices, the three bars as they are now: the card hides the hub, and a chip says Energy −15
+  ok(/<div class="cr-ask-life">(<p class="cr-gain" data-fit>[^<]*<\/p>)?<div class="cr-life">/.test(box) && (box.match(/<div class="cr-lf"/g) || []).length === 3 && box.includes(`<i style="width:${cr.life.energy}%">`) && box.includes('<p class="cr-gain" data-fit>+') === !!(C.last() && C.last().kind !== 'dilemma' && Object.values(C.last().gains || {}).some(Boolean)), 'under the choices, Energy, Morale and Team Spirit as they are now, and what the last match gave if anything');
   ok(L.pick(1) && $('cr-dilemma').hidden && !$('cr-play').hidden && !$('cr-next').hidden && $('cr-dilemma').innerHTML === '' && $('cr-ask').hidden && !$('cr-hub').hidden && shown() === 's-career', 'picked: the card goes, the hub is back with the fixture and Play Match');
   ok($('cr-card').innerHTML.includes('<em>+12</em>') && $('cr-card').innerHTML.includes('<em>+6</em>'), 'and the bars show what moved');
   ok(!L.pick(0), 'a second tap does nothing');
@@ -571,12 +573,18 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
   ok(!/[←-↙⇐-⇙]/.test(L.DILEMMAS.map(d => d.q + d.opts.map(o => o.name).join('')).join('')), 'no arrow glyphs');
   ok(L.KEYS.every(([k]) => /^#[0-9a-f]{6}$/.test(L.COL[k])) && new Set(Object.values(L.COL)).size === 3 && Object.values(L.COL).every(c => !['#5fb8ff', '#ff6b5a', '#5fd38a', '#ff9f43', '#c58cff', '#ffcf3d'].includes(c)), 'three colours of their own, none a skill\'s or the floodlight\'s');
   // the rest of the season: no card on a round without one
-  const plan = L.plan(cr);
+  const plan = L.plan(cr); let gainCards = 0;
   for (let r = 1; r < 5; r++) {
-    playOut(10, 5); C.open();
+    playOut(10, 5, { deeds:{ tries:2, tackles:4 } }); C.open();   // deeds, so a match's gains can be seen on the card after it
     ok(!$('cr-dilemma').hidden === !!plan[r] && $('cr-play').hidden === !!plan[r] && $('cr-hub').hidden === !!plan[r] && $('cr-ask').hidden === !plan[r], `round ${r + 1}: ${plan[r] ? plan[r].q : 'no dilemma'}`);
-    if (plan[r]) L.pick(0);
+    if (plan[r]) {   // after a match, its gains on the card too (20 Dec 2026): the answer's reply takes the hub's gain line
+      const g = C.last() && C.last().kind === 'match' ? Object.keys(C.last().gains).filter(k => C.last().gains[k]).length : 0, html = $('cr-dilemma').innerHTML;
+      ok(html.includes('<div class="cr-ask-life">') && html.includes('<p class="cr-gain" data-fit>') === g > 0, `round ${r + 1}: the bars under the choices, and the match's gains (${g}) with them`);
+      gainCards += g > 0;
+      L.pick(0);
+    }
   }
+  ok(gainCards > 0, `a match's gains seen on the card after it (${gainCards} rounds)`);
   C.set(null);
   // a career story (src/career-path.js) on the same card (20 Dec 2026): its context under the question, a picture a choice, and the hub back once answered
   const story = C.start({ name:'Sam', pos:'B', num:7, club:X.CLUBS[0] }); C.open();

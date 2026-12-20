@@ -36448,7 +36448,14 @@ const careerWbr = s => (langCode === 'ja' ? s.replace(/(を|[、。]|[\u3005\u4e
 function careerDilemmaHtml(d, cr) {                  // a career path's context, and a choice's shown name, come already in the language (src/career-path.js)
   const look = cr ? careerLook(cr.look, careerCat(cr)) : null;
   return `<h3 class="cr-q" data-fit>${careerWbr(esc(T_(d.q)))}</h3>${d.context?'<p class="seven-context">'+esc(d.context)+'</p>':''}<div class="cr-opts" style="--n:${d.opts.length}">${d.opts.map((o, i) =>
-    `<button class="btn cr-opt" data-o="${i}">${dilemmaArt(d, i, look)}<span class="nm" data-fit>${careerWbr(esc(o.shown || T_(o.name)))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div><button class="btn cr-headback" id="cr-ask-back" data-back>${T_('Back to Menu')}</button>`;
+    `<button class="btn cr-opt" data-o="${i}">${dilemmaArt(d, i, look)}<span class="nm" data-fit>${careerWbr(esc(o.shown || T_(o.name)))}</span><span class="cr-chips">${Object.entries(o.fx).map(([k, v]) => careerLifeChip(k, v)).join('')}</span></button>`).join('')}</div>${cr ? careerAskLifeHtml(cr) : ''}<button class="btn cr-headback" id="cr-ask-back" data-back>${T_('Back to Menu')}</button>`;
+}
+/* Under the choices (20 Dec 2026): what the last match or session gave (careerLast: the hub's gain line, its skills only), and the three
+   bars as they are now with what last moved them. The review: the card had hidden the hub, so a chip said Energy −15 with his Energy
+   out of sight, and a match's gains were never seen, the answer's own taking their place on the hub. */
+function careerAskLifeHtml(cr) {
+  const g = careerLast && careerLast.kind !== 'dilemma' && careerLast.gains ? careerGainText(careerLast.gains) : '';
+  return `<div class="cr-ask-life">${g ? `<p class="cr-gain" data-fit>${g}</p>` : ''}${careerLifeBarsHtml(cr)}</div>`;
 }
 /* renderCareer's last step: the bars on the card, and this round's dilemma, its own full-screen card (#cr-ask) in place of the hub and
    Play Match until it is answered. Back goes to the menu, as the hub's does: no way into a match without an answer. */
