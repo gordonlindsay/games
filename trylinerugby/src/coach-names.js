@@ -80,7 +80,7 @@ const HC_NAME_DENY = {
     + 'furbank ojomoh lawrence manu vunipola heyes stuart cole hartley haskell youngs may nowell joseph malins dombrandt dingwall '
     + 'roebuck atkinson cunningham-south pollock carpenter obano opoku-fordjour baxter blamire kildunne dow breach scarratt packer '
     + 'kabeya matthews aitchison ward bern cokayne botterman talling rowland atkin-davies clifford cleall hunt feaunati heard harrison galligan '
-    + 'muir jones sanderson macdonald infante leah hipwood perry adeoye mcKenna burnfield bourne thompson jaques millard wright aldcroft cornborough',
+    + 'muir jones sanderson macdonald infante leah hipwood perry adeoye mckenna burnfield bourne thompson jaques millard wright aldcroft cornborough',
   WAL:'jones williams davies evans thomas lewis lydiate biggar halfpenny north adams tompkins faletau wainwright rees-zammit dyer morgan tipuric lake '
     + 'elias owens francis beard rowlands jenkins basham reffell botham plumtree carre assiratti hawkins grady costelow cuthbert winnett mee llewellyn '
     + 'murray dee lloyd hardy edwards bevington anscombe watkin hook priestland tshiunza sheedy kelly mann lynn hamer-webb roberts webb '

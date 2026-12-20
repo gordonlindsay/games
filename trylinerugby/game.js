@@ -17383,7 +17383,7 @@ const HC_NAME_DENY = {
     + 'furbank ojomoh lawrence manu vunipola heyes stuart cole hartley haskell youngs may nowell joseph malins dombrandt dingwall '
     + 'roebuck atkinson cunningham-south pollock carpenter obano opoku-fordjour baxter blamire kildunne dow breach scarratt packer '
     + 'kabeya matthews aitchison ward bern cokayne botterman talling rowland atkin-davies clifford cleall hunt feaunati heard harrison galligan '
-    + 'muir jones sanderson macdonald infante leah hipwood perry adeoye mcKenna burnfield bourne thompson jaques millard wright aldcroft cornborough',
+    + 'muir jones sanderson macdonald infante leah hipwood perry adeoye mckenna burnfield bourne thompson jaques millard wright aldcroft cornborough',
   WAL:'jones williams davies evans thomas lewis lydiate biggar halfpenny north adams tompkins faletau wainwright rees-zammit dyer morgan tipuric lake '
     + 'elias owens francis beard rowlands jenkins basham reffell botham plumtree carre assiratti hawkins grady costelow cuthbert winnett mee llewellyn '
     + 'murray dee lloyd hardy edwards bevington anscombe watkin hook priestland tshiunza sheedy kelly mann lynn hamer-webb roberts webb '
@@ -17510,10 +17510,16 @@ function hcDeny() {                                   // every nation's list as 
   if (!hcDenySet) hcDenySet = new Set(Object.values(HC_NAME_DENY).flatMap(v => v.split(/\s+/)).filter(Boolean).map(w => hcNameKey(w.replace(/_/g, ' '))));
   return hcDenySet;
 }
-/* A surname a squad may have: nameOk's, and neither it nor any word of it a real international's. */
+/* A surname a squad may have: nameOk's, and neither it nor any run of its words a real international's. A listed name of two words or
+   more (cowan-dickie, van der merwe) is read with its hyphens and spaces alike, so it is caught inside a longer name too (tools/coach-names.mjs). */
+let hcDenyRuns = null;
 function hcNameOk(s) {
   const key = hcNameKey(s), deny = hcDeny();
-  return !!key && nameOk(s) && !deny.has(key) && !key.split(/[ -]/).some(w => deny.has(w));
+  if (!key || !nameOk(s) || deny.has(key)) return false;
+  if (!hcDenyRuns) hcDenyRuns = new Set([...deny].map(w => w.replace(/-/g, ' ')));
+  const w = key.split(/[ -]+/).filter(Boolean);
+  for (let i = 0; i < w.length; i++) for (let j = i + 1; j <= w.length; j++) if (hcDenyRuns.has(w.slice(i, j).join(' '))) return false;
+  return true;
 }
 function hcNameDraw(R, natId, used) {                 // a surname from the nation's pools by weight, not yet in the squad
   const from = HC_NAME_FROM[natId] || HC_NAME_FROM.ENG, total = from.reduce((a, [, w]) => a + w, 0);
@@ -17690,7 +17696,7 @@ function hcDevelop(m, row) {
     for (let n = 0; n < 3 && gain > 0; n++) {          // spread by his shirt's weights; what a capped skill cannot take goes to the others
       let used = 0;
       HC_KEYS.forEach((k, i) => {
-        const room = hcCap(row, m.pos, i) - m.sk[i], add = Math.min(Math.max(0, room), Math.round(gain*w[i]/sum));
+        const room = hcCap(row, m.pos, i) - m.sk[i], add = Math.min(Math.max(0, room), Math.round(gain*w[i]/sum), gain - used);   // never more than is left: five roundings up would pass his potential (tools/coach.mjs)
         m.sk[i] += add; used += add;
       });
       added += used; gain -= used;

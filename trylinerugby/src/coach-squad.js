@@ -72,10 +72,16 @@ function hcDeny() {                                   // every nation's list as 
   if (!hcDenySet) hcDenySet = new Set(Object.values(HC_NAME_DENY).flatMap(v => v.split(/\s+/)).filter(Boolean).map(w => hcNameKey(w.replace(/_/g, ' '))));
   return hcDenySet;
 }
-/* A surname a squad may have: nameOk's, and neither it nor any word of it a real international's. */
+/* A surname a squad may have: nameOk's, and neither it nor any run of its words a real international's. A listed name of two words or
+   more (cowan-dickie, van der merwe) is read with its hyphens and spaces alike, so it is caught inside a longer name too (tools/coach-names.mjs). */
+let hcDenyRuns = null;
 function hcNameOk(s) {
   const key = hcNameKey(s), deny = hcDeny();
-  return !!key && nameOk(s) && !deny.has(key) && !key.split(/[ -]/).some(w => deny.has(w));
+  if (!key || !nameOk(s) || deny.has(key)) return false;
+  if (!hcDenyRuns) hcDenyRuns = new Set([...deny].map(w => w.replace(/-/g, ' ')));
+  const w = key.split(/[ -]+/).filter(Boolean);
+  for (let i = 0; i < w.length; i++) for (let j = i + 1; j <= w.length; j++) if (hcDenyRuns.has(w.slice(i, j).join(' '))) return false;
+  return true;
 }
 function hcNameDraw(R, natId, used) {                 // a surname from the nation's pools by weight, not yet in the squad
   const from = HC_NAME_FROM[natId] || HC_NAME_FROM.ENG, total = from.reduce((a, [, w]) => a + w, 0);
@@ -252,7 +258,7 @@ function hcDevelop(m, row) {
     for (let n = 0; n < 3 && gain > 0; n++) {          // spread by his shirt's weights; what a capped skill cannot take goes to the others
       let used = 0;
       HC_KEYS.forEach((k, i) => {
-        const room = hcCap(row, m.pos, i) - m.sk[i], add = Math.min(Math.max(0, room), Math.round(gain*w[i]/sum));
+        const room = hcCap(row, m.pos, i) - m.sk[i], add = Math.min(Math.max(0, room), Math.round(gain*w[i]/sum), gain - used);   // never more than is left: five roundings up would pass his potential (tools/coach.mjs)
         m.sk[i] += add; used += add;
       });
       added += used; gain -= used;
