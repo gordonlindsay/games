@@ -31,7 +31,10 @@ function langChoose(id) {
   if (!unionOf(id)) return;
   if (id === unionDevice()) delete settings.union; else settings.union = id;
   save(); langClose();
-  if (id !== unionId) langReload();
+  if (id === unionId) return;
+  if (typeof playersQuiet === 'function') playersQuiet();   // the game's own reload: Who's Playing? is not asked again after it (src/ui-players.js, 20 Dec 2026)
+  if (typeof nativeOn === 'function' && nativeOn()) nativeFlush(1500).then(() => langReload());   // the app: the copy in Preferences first, so a family's other players' saves are never behind it (native.js)
+  else langReload();
 }
 $('b-lang').addEventListener('click', langOpen);
 $('lang-back').addEventListener('click', langClose);

@@ -2597,3 +2597,56 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .personalised span{position:absolute;bottom:0;left:0;right:0;font:700 13px/1.1 var(--body);padding:5px 6px;background:#04101ae6;color:white;border-left:5px solid var(--club);box-shadow:inset 3px 0 var(--stripe)}
 .tv-copy .station{display:flex;align-items:center;gap:4px}
 .book article:lang(ja) h3{line-height:1.26;letter-spacing:0;font-size:20px}
+
+/* Several players on one phone (20 Dec 2026, src/ui-players.js): a player's badge, Who's Playing?, Remove {0}?, the home's badge and the
+   Team tab's player row. The badge is the player's colour with dark ink (each at least 4.5:1: tools/players.mjs), a letter or a number. */
+.pl-badge{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--pc,#5fd38a);color:#0b1a12;font:900 19px/1 var(--display);text-transform:none;box-shadow:0 0 0 2px var(--night)}
+.btn.home-gear.pl-me{background:#102a22}
+.btn.home-gear.pl-me .pl-badge{width:32px;height:32px;font-size:18px}
+.ts-pl{min-height:60px;padding-block:6px}
+.ts-pl .btn{width:auto;flex:none;min-height:44px;min-width:96px;padding:4px 18px}
+.ts-pl-badge .pl-badge{width:40px;height:40px;font-size:22px}
+#s-players{display:flex;flex-direction:column}
+#s-players:focus{outline:none}
+.pl{flex:1 0 auto;width:100%;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:0}
+.pl-note{margin:0;text-align:center}
+.pl-grid{flex:1 1 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;min-height:0}   /* two rows of four at most (six players and Add Player), each half of what the screen leaves: nothing to scroll */
+.pl-slot{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.btn.pl-card{flex:1 1 auto;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:88px;min-width:0;padding:8px 8px 10px;border-radius:14px;border:2px solid #416054;background:#102a22;text-transform:none}
+.btn.pl-card[aria-current="true"]{border-color:var(--pc);box-shadow:inset 0 0 0 1px var(--pc)}
+.pl-pic{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.pl-pic canvas{display:block;height:100%;max-height:148px;width:auto}
+.pl-pic .jersey{width:56px;height:56px;display:block}
+.btn.pl-card .pl-badge{position:absolute;top:8px;left:8px}
+.pl-name{max-width:100%;font:900 22px/1 var(--display);letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-age{max-width:100%;font:700 13px/1.2 var(--body);color:var(--chalk-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-age:empty{display:none}
+.pl-now{position:absolute;top:10px;right:8px;max-width:calc(100% - 52px);padding:2px 6px;border-radius:6px;background:var(--pc);color:#0b1a12;font:800 11px/1.2 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn.pl-card.pl-add{border-style:dashed;justify-content:center}
+.pl-plus{font:900 44px/1 var(--display);color:var(--chalk-dim)}
+.btn.pl-rm{flex:none;min-height:44px;width:100%;padding:4px 8px;border-color:var(--alert);color:var(--alert)}
+#m-remove{z-index:37}
+#m-remove .card{width:min(460px,100%);gap:12px;padding:18px}
+#m-remove h3{overflow-wrap:anywhere}
+#m-remove .row2 .btn{min-height:48px;padding-inline:10px;line-height:1.1}
+#m-remove:has(.padfocus) .btn:focus-visible:not(.padfocus){outline:none}   /* a controller's ring is the one outline */
+@media (orientation:landscape) and (max-height:440px){
+  .pl{gap:8px}
+  .pl-grid{gap:8px}
+  .pl-name{font-size:19px}
+  .btn.pl-card{padding:6px 6px 8px}
+}
+/* Safari's bars and the smallest phone (340 and 320 tall): the picture gives way, the badge, name and age group stay, each card a 44px
+   target at least, so two rows of four and Manage Players stand in view with nothing to scroll */
+@media (orientation:landscape) and (max-height:340px){
+  .pl-pic{display:none}
+  .btn.pl-card{justify-content:center;min-height:64px;padding:6px 6px 6px 40px;align-items:flex-start;gap:3px}
+  .btn.pl-card.pl-add{padding-left:6px;align-items:center}
+  .btn.pl-card .pl-badge{top:50%;left:6px;width:28px;height:28px;font-size:16px;transform:translateY(-50%)}
+  .pl-name{font-size:17px}
+  .pl-age{font-size:12px}
+  .pl-now{position:static;max-width:100%;padding:1px 4px;font-size:10px}
+  .pl-plus{font-size:30px}
+  .ts-pl{min-height:52px;padding-block:4px}
+  .ts-pl-badge .pl-badge{width:34px;height:34px;font-size:19px}
+}

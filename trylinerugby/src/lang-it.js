@@ -2115,4 +2115,16 @@ LANG_WORDS.it = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossibile cambiare giocatore. Non è andato perso nulla.",
   "Not Enough Space on This Device":"Spazio insufficiente su questo dispositivo",
+  "Who's Playing?":"Chi gioca?",
+  "Add Player":"Aggiungi giocatore",
+  "Switch Player":"Cambia giocatore",
+  "Switch Player: {0}":"Cambia giocatore: {0}",
+  "Playing Now":"In gioco ora",
+  "Manage Players":"Gestisci giocatori",
+  "Remove":"Rimuovi",
+  "Remove {0}":"Rimuovi {0}",
+  "Remove {0}?":"Rimuovere {0}?",
+  "Keep {0}":"Tieni {0}",
+  "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"Carriera, incarico da commissario tecnico, campionati, coppe, armadietto e record di {0} verranno cancellati da questo dispositivo. L’operazione non si può annullare.",
+  "New Player##a player just added to the phone, not yet set up":"Nuovo giocatore",
 };

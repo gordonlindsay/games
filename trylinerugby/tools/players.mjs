@@ -19,8 +19,11 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import http from 'node:http';
+import { createRequire } from 'node:module';
+import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { resultsServe } from './results-serve.mjs';
 
 const SELF = fileURLToPath(import.meta.url);
 const json = JSON.stringify;
@@ -406,6 +409,87 @@ function addPlayer(mem, name, steps = []) {
   }
   delete globalThis.Capacitor; P.reset();
 }
+
+// ---------- 16. in Chromium (where Playwright is installed): Who's Playing? as a family meets it ----------
+/* A launch with two players or more opens on Who's Playing?, never after the game's own reload; the card playing now goes on to the home, another
+   changes player (the page loads again into their game); Add Player from the Team tab goes into the new player's setup; the badge on the home
+   with two players or more only. Six players and Add Player at 844x390, 667x375, 844x340, 667x320 and 568x320, a finger and a computer: no
+   scroll, nothing off the screen, every target 44px, Manage Players' Remove buttons the same. */
+await (async () => {
+  if (process.env.GAME || process.env.NO_BROWSER) { console.log('skip the browser checks (GAME or NO_BROWSER set)'); return; }
+  const chrome = (() => { const require = createRequire(import.meta.url); for (const from of [() => require('playwright'), () => require(path.join(execFileSync('npm', ['root', '-g'], { stdio:['ignore', 'pipe', 'ignore'] }).toString().trim(), 'playwright'))]) { try { return from().chromium; } catch (e) { /* not here */ } } return null; })();
+  if (!chrome) { console.log('skip the browser checks: Playwright is not installed'); return; }
+  let browser;
+  try { browser = await chrome.launch(); } catch (e) { console.log('skip the browser checks: Chromium would not start'); return; }
+  const dir = fileURLToPath(new URL('../', import.meta.url));
+  const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.json':'application/json', '.webp':'image/webp', '.webmanifest':'application/manifest+json' };
+  const server = http.createServer((req, res) => {
+    if (resultsServe(req.url, res)) return;
+    const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
+    if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/index.html`;
+  const PERSON = () => { Object.defineProperty(Navigator.prototype, 'webdriver', { get:() => false }); };
+  const save = (name, who, more) => json({ settings:{ myClubLegacy:false, myClub:'FAR', ...(more || {}) }, profile:{ age:'junior', gender:null, look:{ g:0, skin:2, hair:3, style:4, b:1 }, name }, ...(who ? { who } : {}) });
+  const family = n => { const m = { [V1]:save('Ann', 'p1') }, list = [{ id:'p1', c:0 }]; for (let i = 2; i <= n; i++) { m[K('p' + i)] = save(['Ben', 'Cat', 'Dee', 'Eve', 'Fay'][i - 2], 'p' + i); list.push({ id:'p' + i, c:i - 1 }); } m[IDX] = json({ v:1, on:'p1', n, list, gone:[] }); return m; };
+  const shown = () => [...document.querySelectorAll('.screen')].find(x => !x.hidden).id;
+  const MEASURE = () => {
+    const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden), vis = el => !!el && !el.hidden && !el.closest('[hidden]') && el.getBoundingClientRect().width > 0;
+    const btns = [...s.querySelectorAll('button')].filter(vis), r = el => el.getBoundingClientRect();
+    return { id:s.id, scroll:s.scrollHeight - s.clientHeight, wide:document.documentElement.scrollWidth - innerWidth, n:btns.length,
+      small:btns.filter(b => r(b).height < 43.5 || r(b).width < 43.5).map(b => b.id || b.textContent.trim()),
+      off:btns.filter(b => r(b).top < -0.5 || r(b).bottom > innerHeight + 0.5 || r(b).left < -0.5 || r(b).right > innerWidth + 0.5).map(b => b.id || b.textContent.trim()) };
+  };
+  try {
+    // the launches, at a phone's size
+    const ctx = await browser.newContext({ viewport:{ width:667, height:375 } });
+    await ctx.addInitScript(PERSON);
+    const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.goto(base, { waitUntil:'load' });
+    await page.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, family(3));
+    await page.reload({ waitUntil:'load' }); await page.waitForTimeout(300);
+    const first = await page.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, document.getElementById('pl-back').hidden, document.querySelectorAll('#pl-grid .pl-card').length, (document.querySelector('#pl-grid [aria-current="true"]') || {}).getAttribute?.('aria-label')]);
+    ok(first[0] === 's-players' && first[1] === true && first[2] === 4 && first[3] === 'Ann, Junior, Playing Now', 'a launch with three players: Who\'s Playing? first, no Back, three cards and Add Player, the one playing now named so (' + first.join(' | ') + ')');
+    await page.click('#pl-grid [aria-current="true"]'); await page.waitForTimeout(100);
+    const home = await page.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, document.getElementById('b-player').hidden, document.getElementById('b-player').getAttribute('aria-label')]);
+    ok(home[0] === 's-home' && home[1] === false && home[2] === 'Switch Player: Ann', 'the one playing now picked: the home, with the badge beside the gear (' + home.join(' | ') + ')');
+    await page.click('#b-player'); await page.waitForTimeout(100);
+    ok(await page.evaluate(shown) === 's-players' && await page.evaluate(() => !document.getElementById('pl-back').hidden), 'the badge opens Who\'s Playing?, with Back');
+    await Promise.all([page.waitForEvent('load'), page.click('#pl-grid [data-id="p2"]')]); await page.waitForTimeout(300);
+    const ben = await page.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, window.__tryline.profile.get().name, JSON.parse(localStorage.getItem('tryline.v1')).who, document.getElementById('b-player').getAttribute('aria-label')]);
+    ok(json(ben) === json(['s-home', 'Ben', 'p2', 'Switch Player: Ben']), 'another card: the page loads again into Ben\'s game, on the home, not asked again (' + ben.join(' | ') + ')');
+    await page.reload({ waitUntil:'load' }); await page.waitForTimeout(300);
+    ok(await page.evaluate(shown) === 's-players', 'and the next launch asks again');
+    await page.click('#pl-grid [aria-current="true"]');
+    // Add Player from the Team tab with one player: into the new player's setup
+    await page.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, { [V1]:save('Ann') });
+    await page.reload({ waitUntil:'load' }); await page.waitForTimeout(300);
+    const one = await page.evaluate(() => { const T = window.__tryline; T.home.open('settings', null, 'team'); return [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, document.getElementById('b-players').textContent, document.getElementById('b-player').hidden, document.getElementById('ts-pl-name').textContent]; });
+    ok(json(one) === json(['s-home', 'Add Player', true, 'Ann']), 'one player: no Who\'s Playing?, no badge on the home; the Team tab says Ann and Add Player (' + one.join(' | ') + ')');
+    await Promise.all([page.waitForEvent('load'), page.click('#b-players')]); await page.waitForTimeout(300);
+    const added = await page.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, JSON.parse(localStorage.getItem('tryline.players')).list.length, JSON.parse(localStorage.getItem('tryline.v1')).who, !!localStorage.getItem('tryline.v1.before-players')]);
+    ok(json(added) === json(['s-setup', 2, 'p2', true]), 'Add Player: the page loads again into the new player\'s setup, Ann kept (' + added.join(' | ') + ')');
+    ok(!errors.length, 'no page errors (' + errors.slice(0, 3).join(' | ') + ')');
+    await ctx.close();
+    // six players and Add Player, and Manage Players, at every size
+    for (const [w, h] of [[844, 390], [667, 375], [844, 340], [667, 320], [568, 320]]) for (const touch of [true, false]) {
+      const kind = `${w}x${h} ${touch ? 'touch' : 'desk'}`;
+      const c = await browser.newContext({ viewport:{ width:w, height:h }, hasTouch:touch, isMobile:touch });
+      await c.addInitScript(PERSON);
+      const p = await c.newPage(); await p.goto(base, { waitUntil:'load' });
+      await p.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, family(6));
+      await p.reload({ waitUntil:'load' }); await p.waitForTimeout(300);
+      const a = await p.evaluate(MEASURE);
+      ok(a.id === 's-players' && a.scroll <= 0 && a.wide <= 0 && !a.small.length && !a.off.length && a.n === 7, `${kind}: six players: no scroll, nothing off the screen, every target 44px (${json(a)})`);
+      await p.evaluate(() => window.__tryline.players.manage(true));
+      const b = await p.evaluate(MEASURE);
+      ok(b.scroll <= 0 && b.wide <= 0 && !b.small.length && !b.off.length && b.n === 12, `${kind}: Manage Players, a Remove under five: the same (${json(b)})`);
+      await c.close();
+    }
+  } finally { await browser.close(); server.close(); }
+})();
 
 fs.rmSync(tmp, { recursive:true, force:true });
 console.log(`Players: ${passed} passed, ${failed} failed`);

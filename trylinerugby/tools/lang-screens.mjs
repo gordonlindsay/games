@@ -419,6 +419,33 @@ function pageScenes(T, H) {
       own('FAR'); click('pf-look'); await cap('look', ['s-career-look', 'ck-back']);
     },
 
+    /* ---------- several players on one phone (20 Dec 2026, src/ui-players.js) ---------- */
+    'who-plays': async () => {
+      // a family made in storage as Add Player leaves it: this game player 1, the rest parked, then a launch's own reading of it
+      const LOOK = (g, skin, hair, style) => ({ g, skin, hair, style, b:1 });
+      const fam = (more, me = { name:'Alexandra-Lo', age:'junior', look:LOOK(1, 2, 3, 9) }) => {
+        own('FAR'); T.profile.set({ age:me.age, gender:null, look:me.look, name:me.name }); T.players.reset(); T.players.ensure();
+        const list = [{ id:'p1', c:0 }];
+        more.forEach((m, i) => {
+          const id = 'p' + (i + 2);
+          localStorage.setItem('tryline.p.' + id, JSON.stringify({ settings:{ myClubLegacy:false, myClub:m.club || null }, profile:{ age:m.age || null, gender:null, look:m.look || null, ...(m.name ? { name:m.name } : {}) }, who:id }));
+          list.push({ id, c:i + 1, ...(m.fresh ? { fresh:1, prev:'p1' } : {}) });
+        });
+        localStorage.setItem('tryline.players', JSON.stringify({ v:1, on:'p1', n:list.length, list, gone:[] }));
+        T.players.reset(); T.players.boot();
+      };
+      const KIDS = [{ name:'Sam', age:'mini', club:'BTH', look:LOOK(0, 4, 1, 2) }, { name:'Wiremu', age:'adult', club:'DUB', look:LOOK(0, 5, 0, 14) }];
+      fam(KIDS.slice(0, 1)); home(); await cap('home-badge', ['s-home', 'b-player']);
+      HM.open('settings', null, 'team'); await cap('team-tab', ['ts-team', 'b-players']);
+      T.players.open('start'); await cap('start-two', 's-players');
+      fam(KIDS); T.players.open('home'); await cap('three', ['s-players', 'pl-back']);
+      fam([...KIDS, { name:'', age:null }, { name:'\u3055\u304f\u3089', age:'junior', club:'FAR', look:LOOK(1, 1, 2, 5) }, { fresh:true }]); T.players.open('home'); await cap('six', 's-players');
+      T.players.manage(true); await cap('manage', ['s-players', 'pl-manage']);
+      T.players.removeAsk('p3'); await cap('remove', ['m-remove', 'rm-keep']);
+      T.players.removeClose(false);
+      fam([]); home(); HM.open('settings', null, 'team'); await cap('team-tab-one', ['ts-team', 'b-players']);
+    },
+
     /* ---------- the home ---------- */
     'home': async () => {
       home(); await cap('no-club', ['s-home', 'my-none']);

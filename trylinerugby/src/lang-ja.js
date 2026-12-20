@@ -2115,4 +2115,16 @@ LANG_WORDS.ja = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"プレイヤーを切り替えられませんでした。データは失われていません。",
   "Not Enough Space on This Device":"この端末の空き容量が足りません",
+  "Who's Playing?":"誰がプレーする？",
+  "Add Player":"プレーヤーを追加",
+  "Switch Player":"プレーヤーを切り替え",
+  "Switch Player: {0}":"プレーヤーを切り替え：{0}",
+  "Playing Now":"プレー中",
+  "Manage Players":"プレーヤーを管理",
+  "Remove":"削除",
+  "Remove {0}":"{0}を削除",
+  "Remove {0}?":"{0}を削除しますか？",
+  "Keep {0}":"{0}を残す",
+  "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"{0}のキャリア、ヘッドコーチ、選手権、カップ、ロッカー、記録がこの端末から削除されます。元に戻せません。",
+  "New Player##a player just added to the phone, not yet set up":"新しいプレーヤー",
 };

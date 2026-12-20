@@ -97,7 +97,8 @@ const club = id => X.ALL_TEAMS.find(t => t.id === id);
   fresh(); F.setFirst(true); F.boot(); ok(F.run() === null && shown() === 's-home', 'so boot leaves the home in place');
   F.setFirst(false);
   const boot = readGameSource().match(/function start\(data\) \{[\s\S]*?\n\}/)[0];
-  ok(/goHome\(\);\n  if \(window\.TRYLINE_PREVIEW\) \{if\(!settings\.camPick\)\{[^\n]+\}\}\n  else if \(!\(data && Object\.keys\(data\)\.length\)\) profileBoot\(\);/.test(boot), 'boot asks once the home is up, and never with the hot reload\'s data (a save)');
+  // re-pinned 20 Dec 2026 (several players on one phone): playersStart asks Who's Playing? first with two players or more, else profileBoot as before (src/ui-players.js)
+  ok(/goHome\(\);\n  if \(window\.TRYLINE_PREVIEW\) \{if\(!settings\.camPick\)\{[^\n]+\}\}\n  else if \(!\(data && Object\.keys\(data\)\.length\)\) playersStart\(\);/.test(boot) && /function playersStart\(\) \{\n  const quiet = playersQuietTaken\(\);\n  if \(!quiet && playersAsk\(\)\) playersOpen\('start'\); else profileBoot\(\);/.test(readGameSource()), 'boot asks once the home is up, and never with the hot reload\'s data (a save): Who\'s Playing? first at a cold launch with two players or more, else the setup');
   const src = readGameSource();
   ok(/profileFirst = !raw;/.test(src) && /function profileBoot\(\) \{ if \(profileFirst && profileAuto\(\)\) profileSetupOpen\(\); \}/.test(src) && /navigator\.webdriver/.test(src), 'load marks a first launch only when storage has no save; profileBoot asks for a person (no navigator.webdriver)');
   // re-pinned 20 Dec 2026 (several players): the players' keys are asked alongside the save and put back first, tryline.v1 still last before go()

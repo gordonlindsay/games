@@ -184,7 +184,8 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   players:{ KEY:PLAYERS_KEY, BAK:PLAYERS_BAK, BAD:PLAYERS_BAD, BROKEN:PLAYERS_BROKEN, saveKey:playersSaveKey, MAX:PLAYERS_MAX, NAME:PLAYER_NAME, PHONE:PLAYERS_PHONE, COLOURS:PLAYERS_COLOURS, INK:PLAYERS_INK, BUDGET:PLAYERS_BUDGET,
     boot:playersBoot, ensure:playersEnsure, add:playersAdd, switch:playersSwitch, cancel:playersCancel, remove:playersRemove, setupDone:playersSetupDone, list:() => players, saves:playersSaves, clean:cleanPlayers, carry:playersCarry, room:playersRoom, rebuild:playersRebuild,
     on:playersOn, fresh:playersFresh, ready:playersReady, quiet:playersQuiet, quietTaken:playersQuietTaken, initial:playerInitial, badge:playerBadge, setReload:f => { playersReload = f; }, leaving:() => playersLeaving,
-    reset:() => { players = null; playersLeaving = false; playersShown = false; }, setSay:f => { playersSay = f; } },   // several players on one phone (src/players.js)
+    reset:() => { players = null; playersLeaving = false; playersShown = false; }, setSay:f => { playersSay = f; },
+    open:playersOpen, close:playersClose, manage:playersManage, removeAsk:playersRemoveAsk, removeClose:playersRemoveClose, home:playersHome, start:playersStart, ask:playersAsk, from:() => playersFrom, removing:() => playersRmCard },   // several players on one phone (src/players.js, src/ui-players.js)
   GAME_VERSION,
   get M() { return M; } };
 
@@ -201,7 +202,7 @@ function start(data) {
   startDemo();
   goHome();
   if (window.TRYLINE_PREVIEW) {if(!settings.camPick){settings.cam=4;settings.camPick=true;}}
-  else if (!(data && Object.keys(data).length)) profileBoot();   // a first launch (no save at all): the profile's setup over the home (src/profile.js). Never with a save, the hot reload's included
+  else if (!(data && Object.keys(data).length)) playersStart();   // a first launch (no save at all): the profile's setup over the home (src/profile.js). Never with a save, the hot reload's included. With two players or more, Who's Playing? first at a cold launch (src/ui-players.js, 20 Dec 2026)
   linkBoot();                                               // a team link (#club=farnham): the setup's Club on that club, or Make Farnham My Team? (src/ui-menus.js)
   try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => homeFit()); } catch (e) { /* no font loading API */ }   // My Team's names fitted again in the game's own typeface
   offlineStart();

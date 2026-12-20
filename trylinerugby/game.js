@@ -2337,6 +2337,18 @@ LANG_WORDS.fr = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossible de changer de joueur. Rien n’a été perdu.",
   "Not Enough Space on This Device":"Pas assez d’espace sur cet appareil",
+  "Who's Playing?":"Qui joue ?",
+  "Add Player":"Ajouter un joueur",
+  "Switch Player":"Changer de joueur",
+  "Switch Player: {0}":"Changer de joueur : {0}",
+  "Playing Now":"En jeu",
+  "Manage Players":"Gérer les joueurs",
+  "Remove":"Retirer",
+  "Remove {0}":"Retirer {0}",
+  "Remove {0}?":"Retirer {0} ?",
+  "Keep {0}":"Garder {0}",
+  "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"La carrière, le poste de sélectionneur, les championnats, les coupes, le vestiaire et les records de {0} seront effacés de cet appareil. Action irréversible.",
+  "New Player##a player just added to the phone, not yet set up":"Nouveau joueur",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4455,6 +4467,18 @@ LANG_WORDS.es = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"No se pudo cambiar de jugador. No se ha perdido nada.",
   "Not Enough Space on This Device":"No hay espacio suficiente en este dispositivo",
+  "Who's Playing?":"¿Quién juega?",
+  "Add Player":"Añadir jugador",
+  "Switch Player":"Cambiar de jugador",
+  "Switch Player: {0}":"Cambiar de jugador: {0}",
+  "Playing Now":"Jugando ahora",
+  "Manage Players":"Gestionar jugadores",
+  "Remove":"Quitar",
+  "Remove {0}":"Quitar a {0}",
+  "Remove {0}?":"¿Quitar a {0}?",
+  "Keep {0}":"Mantener a {0}",
+  "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"La carrera, el puesto de seleccionador, los campeonatos, las copas, el vestuario y los récords de {0} se borrarán de este dispositivo. No se puede deshacer.",
+  "New Player##a player just added to the phone, not yet set up":"Nuevo jugador",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6573,6 +6597,18 @@ LANG_WORDS.it = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossibile cambiare giocatore. Non è andato perso nulla.",
   "Not Enough Space on This Device":"Spazio insufficiente su questo dispositivo",
+  "Who's Playing?":"Chi gioca?",
+  "Add Player":"Aggiungi giocatore",
+  "Switch Player":"Cambia giocatore",
+  "Switch Player: {0}":"Cambia giocatore: {0}",
+  "Playing Now":"In gioco ora",
+  "Manage Players":"Gestisci giocatori",
+  "Remove":"Rimuovi",
+  "Remove {0}":"Rimuovi {0}",
+  "Remove {0}?":"Rimuovere {0}?",
+  "Keep {0}":"Tieni {0}",
+  "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"Carriera, incarico da commissario tecnico, campionati, coppe, armadietto e record di {0} verranno cancellati da questo dispositivo. L’operazione non si può annullare.",
+  "New Player##a player just added to the phone, not yet set up":"Nuovo giocatore",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8691,6 +8727,18 @@ LANG_WORDS.ja = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"プレイヤーを切り替えられませんでした。データは失われていません。",
   "Not Enough Space on This Device":"この端末の空き容量が足りません",
+  "Who's Playing?":"誰がプレーする？",
+  "Add Player":"プレーヤーを追加",
+  "Switch Player":"プレーヤーを切り替え",
+  "Switch Player: {0}":"プレーヤーを切り替え：{0}",
+  "Playing Now":"プレー中",
+  "Manage Players":"プレーヤーを管理",
+  "Remove":"削除",
+  "Remove {0}":"{0}を削除",
+  "Remove {0}?":"{0}を削除しますか？",
+  "Keep {0}":"{0}を残す",
+  "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"{0}のキャリア、ヘッドコーチ、選手権、カップ、ロッカー、記録がこの端末から削除されます。元に戻せません。",
+  "New Player##a player just added to the phone, not yet set up":"新しいプレーヤー",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -27269,7 +27317,8 @@ const navLog = [];                                         // the tools read who
 const logNav = (fn, seat) => { navLog.push([fn, seat, navOwner(seat)]); if (navLog.length > 40) navLog.shift(); };
 function navLayer() {                                      // the top layer: the pause card over anything (it can sit over the penalty card), then an open card, then the visible screen
   const pg = $('m-gate'); if (pg && !pg.hidden) return pg;   // the grown-up check (kids.js) sits over everything, another card included
-  const mn = $('m-minis'); if (mn && !mn.hidden) return mn;   // then Leave Minis? (kids.js), over any card it was asked from
+  const mn = $('m-minis'); if (mn && !mn.hidden) return mn;
+  const rm = $('m-remove'); if (rm && !rm.hidden) return rm;   // Remove {0}? (src/ui-players.js), over Who's Playing?   // then Leave Minis? (kids.js), over any card it was asked from
   const pz = $('m-pause'); if (pz && !pz.hidden) return pz;
   for (const m of document.querySelectorAll('.modal')) if (!m.hidden) return m;
   for (const s of document.querySelectorAll('.screen')) if (!s.hidden) return s;
@@ -28458,8 +28507,8 @@ const HOME_STEPS = {                                         // each step: its t
   drills:{ title:K_('Skill Games'), back:K_('Back to Menu'), from:'b-drills' },
   settings:{ title:K_('Team and Settings'), back:K_('Back to Menu'), from:'b-set' },
 };
-const HOME_STEP_IDS = { match:/^b-(gcont|comps|duel)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-lang|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
-const HOME_TAB_IDS = /^(b-my|b-import|b-locker|b-cabinet)$/;   // Team and Settings' Team tab's buttons by id (the rest of the step is its Game tab)
+const HOME_STEP_IDS = { match:/^b-(gcont|comps|duel)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-lang|b-my|b-players|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
+const HOME_TAB_IDS = /^(b-my|b-players|b-import|b-locker|b-cabinet)$/;   // Team and Settings' Team tab's buttons by id (the rest of the step is its Game tab)
 let homeStep = null;                                         // the step on show (a HOME_STEPS key), or null for the modes
 let homeTab = 'game';                                        // Team and Settings' tab on show: 'team' (My Team's box opens it) or 'game' (the tile opens it)
 const homePanel = k => (k === 'settings' && homeTab === 'team' ? $('ts-team') : $('hp-' + k));   // a step's panel on show
@@ -28485,6 +28534,7 @@ function renderHome() {
   lockerHome();                                             // a dot on Locker while a new medal waits (src/ui-locker.js)
   if (typeof importHome === 'function') importHome();      // Add Your Team on the Team tab, where the team screen's Add Your Team card would show (src/import.js)
   homeSetNote();
+  if (typeof playersHome === 'function') playersHome();     // the player's badge beside the gear, and the Team tab's player row (src/ui-players.js)
   homeStepDraw();
   homeNotesFit();                                           // Play's, Career's and Manage's notes, written in full just above, fitted again to their line (a redraw with no homeFit after it: the store's prices, Add Your Team shut, My Profile)
 }
@@ -28616,7 +28666,7 @@ $('b-mypick').addEventListener('click', () => { ac(); myClubOpen($('b-mypick'));
    and Right go Back, Team, Game. */
 let homeNavLeft = null;                                      // the last Left from a tile into My Team's column: { at:the button it landed on, box:the tile it left }
 let homeNavBar = null;                                       // the tile (Manage or Train Skills) the last Down into the Quick Match bar came from, where Up from the bar goes back
-const HOME_ABOVE_BAR = ['b-manage', 'b-drills'], HOME_FOOT = ['home-sound', 'home-commentary', 'b-set'];   // the row over the Quick Match bar, and the row under it
+const HOME_ABOVE_BAR = ['b-manage', 'b-drills'], HOME_FOOT = ['home-sound', 'home-commentary', 'b-player', 'b-set'];   // the row over the Quick Match bar, and the row under it (b-player: the player's badge, with two players or more: src/ui-players.js)
 function homeNavTo(from, dx, dy, cands) {
   if (!from || $('s-home').hidden) return undefined;
   const to = homeNavPick(from, dx, dy, cands);
@@ -31095,7 +31145,10 @@ function langChoose(id) {
   if (!unionOf(id)) return;
   if (id === unionDevice()) delete settings.union; else settings.union = id;
   save(); langClose();
-  if (id !== unionId) langReload();
+  if (id === unionId) return;
+  if (typeof playersQuiet === 'function') playersQuiet();   // the game's own reload: Who's Playing? is not asked again after it (src/ui-players.js, 20 Dec 2026)
+  if (typeof nativeOn === 'function' && nativeOn()) nativeFlush(1500).then(() => langReload());   // the app: the copy in Preferences first, so a family's other players' saves are never behind it (native.js)
+  else langReload();
 }
 $('b-lang').addEventListener('click', langOpen);
 $('lang-back').addEventListener('click', langClose);
@@ -35707,6 +35760,172 @@ document.addEventListener('keydown', e => {
 });
 $('s-career-look').addEventListener('keydown', e => { if (lookFor !== 'career') profileKeys(e); });   // New Player's own Your Look keeps Tab, as ever
 /* =========================================================
+   Who's Playing? and the players' controls (20 Dec 2026; the owner chose "Several players": each player with their own profile on the
+   same phone, a Who's Playing? picker at the start, and Add Player running the setup). Storage and every change are src/players.js's;
+   this is what a family sees and presses:
+   - Who's Playing? (s-players): a card a player, in the order made, each with the player's look in their club's kit (a picture, for a
+     child who cannot read yet), their badge (a colour and an initial), their name or Player 2, and their age group or New Player. The one
+     playing now is marked Playing Now. An Add Player card while there are fewer than six. At a cold launch with two players or more it
+     comes before the home; never after the game's own reloads (a change of player, of union, an update: playersQuiet), for the tools and
+     the demo (profileAuto), or with a hot reload's data. Picking the one playing now goes on to the home (or a new player's setup); any
+     other changes player.
+   - Manage Players, behind the grown-up check (parentGate, kids.js): a Remove under every card but the one playing now, which cannot be
+     removed (change player first, so the game under way is never the one taken), and never the last. Remove asks first (m-remove, built
+     as Leave Minis? is: Keep, the safe answer, focused; Escape and a controller's Back are Keep).
+   - On the home, with two players or more only, the player's badge beside the gear (Switch Player: Sam). On the Team tab, a first row
+     with the badge and the name, and Add Player (one player) or Switch Player (two or more).
+   ========================================================= */
+let playersFrom = null, playersManaging = false;           // where Who's Playing? was opened from ('start', 'home', 'team'), and Manage Players on
+const PLAYERS_NEW = K_('New Player##a player just added to the phone, not yet set up');   // its own words: Career's New Player is a new career in some languages
+/* boot.js asks this as the game starts, where it asked profileBoot: Who's Playing? first at a cold launch with two players or more, else
+   the setup as before (a first launch, or a new player's). The quiet flag is taken whatever is asked, so it is used once. */
+function playersStart() {
+  const quiet = playersQuietTaken();
+  if (!quiet && playersAsk()) playersOpen('start'); else profileBoot();
+}
+const playersAsk = () => !!(players && players.list.length > 1 && !playersShown && profileAuto());
+function playersOpen(from) {
+  if (!players && from !== 'team') return;
+  playersShown = true; playersFrom = from || 'home'; playersManaging = false;
+  $('pl-note').hidden = true;
+  playersRender();
+  showScreen('s-players'); $('s-players').scrollTop = 0;
+  profileFocus($('s-players'), DEFAULT_FOCUS['s-players']());
+}
+const playersName = p => p.name || T_('Player {0}', p.pos);
+const playersAgeWord = p => (p.fresh ? T_(PLAYERS_NEW) : p.age ? T_((PROFILE_AGES.find(a => a.id === p.age) || {}).name || '') : '');
+function playersRender() {
+  const list = playersSaves(), grid = $('pl-grid');
+  const slot = p => {
+    const name = playersName(p), age = playersAgeWord(p), label = [name, age, p.on ? T_('Playing Now') : ''].filter(Boolean).join(', ');
+    const rm = playersManaging && !p.on && list.length > 1 ? `<button class="btn pl-rm" data-rm="${p.id}" aria-label="${esc(T_('Remove {0}', name))}">${esc(T_('Remove'))}</button>` : '';
+    return `<div class="pl-slot"><button class="btn pl-card" data-id="${p.id}" aria-label="${esc(label)}"${p.on ? ' aria-current="true"' : ''} style="--pc:${PLAYERS_COLOURS[p.c] || PLAYERS_COLOURS[0]}">`
+      + `<span class="pl-pic" data-pic="${p.id}" aria-hidden="true"></span>${playerBadge(p.c, p.name, p.pos)}<span class="pl-name" translate="no">${esc(name)}</span>`
+      + `<span class="pl-age">${esc(age)}</span>${p.on ? `<span class="pl-now">${esc(T_('Playing Now'))}</span>` : ''}</button>${rm}</div>`;
+  };
+  const add = list.length < PLAYERS_MAX && !playersManaging ? `<div class="pl-slot"><button class="btn pl-card pl-add" id="pl-add"><span class="pl-plus" aria-hidden="true">+</span><span class="pl-name">${esc(T_('Add Player'))}</span></button></div>` : '';
+  grid.innerHTML = list.map(slot).join('') + add;
+  if (grid.classList) grid.classList.toggle('pl-managing', playersManaging);
+  $('pl-back').hidden = playersFrom === 'start';           // at a launch a card is the way in: nothing to go back to
+  $('pl-manage').hidden = list.length < 2;
+  $('pl-manage').textContent = playersManaging ? T_('Done') : T_('Manage Players');
+  for (const p of list) playersPic(p);
+}
+/* A card's picture: the player's look in their club's kit (the art's standing player), else their club's shirt, else a plain one. */
+function playersPic(p) {
+  const el = $('pl-grid').querySelector ? $('pl-grid').querySelector(`[data-pic="${p.id}"]`) : null;
+  if (!el) return;
+  const kit = p.club || (typeof MY_PLAIN !== 'undefined' ? MY_PLAIN : null);
+  if (p.look && typeof artReady === 'function' && artReady()) {
+    el.innerHTML = '<canvas width="68" height="148"></canvas>';
+    if (profileDraw(el.querySelector('canvas'), kit, p.look)) return;
+  }
+  el.innerHTML = kit ? jersey(kit) : '';
+  if (p.look && typeof ART !== 'undefined' && ART.state === 'idle' && typeof artLoad === 'function') artLoad();   // the picture once the art is in (profileArtIn)
+}
+function playersPick(id) {
+  if (!players) return;
+  if (id === players.on) { playersClose(); return; }
+  playersSwitch(id);                                       // the page loads again into that player's game; a refusal says so (playersSay)
+}
+/* The player playing now picked, or Back: where Who's Playing? was opened from (the home, or the Team tab), and at a launch the home and
+   a new player's setup where it is due (profileFirst: src/persistence.js). */
+function playersClose() {
+  const from = playersFrom;
+  playersManaging = false; playersFrom = null;
+  goHome(from === 'home' ? $('b-player') : from === 'team' ? $('b-players') : undefined);   // the Team tab's button: goHome opens Team and Settings on it (homeStepOf)
+  if (from === 'start') profileBoot();
+}
+function playersManage(on) {
+  playersManaging = !!on;
+  playersRender();
+  const at = on ? ($('pl-grid').querySelector && $('pl-grid').querySelector('.pl-rm')) || $('pl-manage') : $('pl-manage');
+  profileFocus($('s-players'), at);
+}
+/* A change, or Add Player, that could not go ahead: said where it was asked, the storage as it was (src/players.js). */
+playersSay = text => {
+  for (const id of ['pl-note', 'ts-pl-note']) { const n = $(id); n.textContent = text; n.hidden = !text; }
+};
+DEFAULT_FOCUS['s-players'] = () => ($('pl-grid').querySelector && ($('pl-grid').querySelector('.pl-card[aria-current="true"]') || $('pl-grid').querySelector('.pl-card'))) || $('pl-manage');
+$('pl-grid').addEventListener('click', e => {
+  const t = e && e.target && e.target.closest ? e.target.closest('[data-id], [data-rm], #pl-add') : null;
+  if (!t) return;
+  ac();
+  if (t.id === 'pl-add') playersAdd();
+  else if (t.dataset.rm) playersRemoveAsk(t.dataset.rm);
+  else playersPick(t.dataset.id);
+});
+$('pl-back').addEventListener('click', playersClose);
+$('pl-manage').addEventListener('click', () => { if (playersManaging) playersManage(false); else parentGate(() => playersManage(true)); });
+$('s-players').addEventListener('keydown', profileKeys);
+
+/* ---------- Remove {0}?: Keep, the safe answer, focused ---------- */
+let playersRmCard = null;                                  // the open card: { id, back, ring, inert }
+function playersRemoveAsk(id) {
+  const p = playersSaves().find(x => x.id === id);
+  if (!p || p.on || !playersManaging) return;
+  if (playersRmCard) playersRemoveClose(false);
+  const name = playersName(p), pad = lastDev === 'pad', act = document.activeElement || null, ring = pad && focusEl ? focusEl : null;
+  $('rm-q').textContent = T_('Remove {0}?', name);
+  $('rm-line').textContent = T_('{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.', name);
+  $('rm-go').textContent = T_('Remove {0}', name);
+  $('rm-keep').textContent = T_('Keep {0}', name);
+  playersRmCard = { id, back:ring || act, ring:!!ring, inert:[] };
+  const m = $('m-remove'), body = document.body;
+  if (pad && act && act.blur) act.blur();
+  if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; playersRmCard.inert.push(el); }
+  m.hidden = false;
+  confirmArm();                                            // the tap that opened it, read twice, removes nobody
+  if (pad) setFocus($('rm-keep'));
+  else { setFocus(null); const k = $('rm-keep'); if (k && k.focus) k.focus(); }
+}
+function playersRemoveClose(go) {
+  const g = playersRmCard; if (!g) return;
+  playersRmCard = null;
+  $('m-remove').hidden = true; setFocus(null);
+  for (const el of g.inert) el.inert = false;
+  if (go) {
+    const done = playersRemove(g.id);
+    playersRender();
+    if (done && done.then) done.then(playersRender, playersRender);
+    profileFocus($('s-players'), ($('pl-grid').querySelector && $('pl-grid').querySelector('.pl-rm')) || $('pl-manage'));
+    return;
+  }
+  const shown = !!g.back && !(g.back.closest && g.back.closest('[hidden]'));
+  if (g.ring && shown) setFocus(g.back);
+  else if (shown && g.back.focus) g.back.focus();
+}
+$('rm-go').addEventListener('click', () => { if (playersRmCard && !confirmSoon()) playersRemoveClose(true); });
+$('rm-keep').addEventListener('click', () => playersRemoveClose(false));
+$('m-remove').hidden = true;                               // closed until asked for (the test harness's stand-in elements start open)
+DEFAULT_FOCUS['m-remove'] = () => $('rm-keep');
+window.addEventListener('keydown', e => {                  // while the card is open no key reaches the game: Escape is Keep, the arrows go between the two
+  if (!playersRmCard) return;
+  if (e.stopPropagation) e.stopPropagation();
+  const to = { ArrowLeft:'rm-go', ArrowUp:'rm-go', ArrowRight:'rm-keep', ArrowDown:'rm-keep' }[e.key];
+  if (e.key === 'Escape') playersRemoveClose(false);
+  else if (to) { const b = $(to); if (b && b.focus) b.focus(); if (focusEl) setFocus(b); }
+  else return;
+  if (e.preventDefault) e.preventDefault();
+}, true);
+
+/* ---------- the home and the Team tab ---------- */
+/* renderHome calls this: the badge beside the gear with two players or more, and the Team tab's row. */
+function playersHome() {
+  const many = !!(players && players.list.length > 1), e = playersEntry(), pos = e ? players.list.indexOf(e) + 1 : 1;
+  const name = profile.name || null, label = name || T_('Player {0}', pos), b = $('b-player');
+  b.hidden = !many;
+  if (many) { b.innerHTML = playerBadge(e.c, name, pos); b.setAttribute('aria-label', T_('Switch Player: {0}', label)); }
+  $('ts-pl-badge').innerHTML = playerBadge(e ? e.c : 0, name, pos);
+  $('ts-pl-name').textContent = label;
+  $('b-players').textContent = many ? T_('Switch Player') : T_('Add Player');
+}
+$('b-player').addEventListener('click', () => { ac(); playersOpen('home'); });
+$('b-players').addEventListener('click', () => {           // one player: Add Player straight into the new player's setup; two or more: Who's Playing?
+  ac();
+  if (players && players.list.length > 1) playersOpen('team'); else playersAdd();
+});
+/* =========================================================
    Career screens: the new player and his club, the hub, training, the table, and the screen between phases (a season's or a
    cup's end, the call-up, the transfer window). The rules are in src/career.js; nothing here draws a random number except
    through it.
@@ -37125,6 +37344,7 @@ function offlineReload() {
   if (!offlineQuiet()) { offlineSoon(); return; }
   offlineApp.requested = offlineApp.reloaded = true;
   offlineRender();
+  if (typeof playersQuiet === 'function') playersQuiet();   // an update's reload: Who's Playing? is not asked again after it (src/ui-players.js, 20 Dec 2026)
   window.location.reload();
 }
 /* Anything input does: input-devices.js calls this for a controller (polled, so no event reaches the window), on every poll while
@@ -37513,7 +37733,8 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   players:{ KEY:PLAYERS_KEY, BAK:PLAYERS_BAK, BAD:PLAYERS_BAD, BROKEN:PLAYERS_BROKEN, saveKey:playersSaveKey, MAX:PLAYERS_MAX, NAME:PLAYER_NAME, PHONE:PLAYERS_PHONE, COLOURS:PLAYERS_COLOURS, INK:PLAYERS_INK, BUDGET:PLAYERS_BUDGET,
     boot:playersBoot, ensure:playersEnsure, add:playersAdd, switch:playersSwitch, cancel:playersCancel, remove:playersRemove, setupDone:playersSetupDone, list:() => players, saves:playersSaves, clean:cleanPlayers, carry:playersCarry, room:playersRoom, rebuild:playersRebuild,
     on:playersOn, fresh:playersFresh, ready:playersReady, quiet:playersQuiet, quietTaken:playersQuietTaken, initial:playerInitial, badge:playerBadge, setReload:f => { playersReload = f; }, leaving:() => playersLeaving,
-    reset:() => { players = null; playersLeaving = false; playersShown = false; }, setSay:f => { playersSay = f; } },   // several players on one phone (src/players.js)
+    reset:() => { players = null; playersLeaving = false; playersShown = false; }, setSay:f => { playersSay = f; },
+    open:playersOpen, close:playersClose, manage:playersManage, removeAsk:playersRemoveAsk, removeClose:playersRemoveClose, home:playersHome, start:playersStart, ask:playersAsk, from:() => playersFrom, removing:() => playersRmCard },   // several players on one phone (src/players.js, src/ui-players.js)
   GAME_VERSION,
   get M() { return M; } };
 
@@ -37530,7 +37751,7 @@ function start(data) {
   startDemo();
   goHome();
   if (window.TRYLINE_PREVIEW) {if(!settings.camPick){settings.cam=4;settings.camPick=true;}}
-  else if (!(data && Object.keys(data).length)) profileBoot();   // a first launch (no save at all): the profile's setup over the home (src/profile.js). Never with a save, the hot reload's included
+  else if (!(data && Object.keys(data).length)) playersStart();   // a first launch (no save at all): the profile's setup over the home (src/profile.js). Never with a save, the hot reload's included. With two players or more, Who's Playing? first at a cold launch (src/ui-players.js, 20 Dec 2026)
   linkBoot();                                               // a team link (#club=farnham): the setup's Club on that club, or Make Farnham My Team? (src/ui-menus.js)
   try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => homeFit()); } catch (e) { /* no font loading API */ }   // My Team's names fitted again in the game's own typeface
   offlineStart();
