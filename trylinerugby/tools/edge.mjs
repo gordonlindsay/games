@@ -65,7 +65,7 @@ const SHIPS = { same:'1ru8ljp 19l7k0m 1rcgzkw 1bj5ipc g42236 116jagk 11xa0za', e
    did (rerateProofs). Here the edge's own claims are checked again (EDGE on leaves SAME where EDGE off has it, and moves EASY) and the
    world's own pins are R_BASE, R_ON and R_SHIPS. */
 const R_BASE = { same:'1td6t9w i8y4se gu5f0a jkle55 1mvyoyy n6bbc6 rm4uvh', easy:'1m5p7h6 2ljohb awitnr' }, R_ON = 'vu5t2o 2ljohb nqxxg2';
-const R_SHIPS = { same:'1ru8ljp 19l7k0m 1taa7aa 1lc3cca cm2xu9 1thzi6w 13mw3hu', easy:'1bnci5d 1buhxl6 1k6lt4n' };   // re-pinned 19 Dec 2026 for a won Get Past's hand-back (MOVES.past: just past the tackler, the burst built over 0.5s): the tool's balance match, the Hard arcade match, the Easy match and the count of draws moved; AI v AI, the demo, the Normal arcade match, Two Player and the Kids match did not (were same:'1ru8ljp 19l7k0m 1e69ei4 1lc3cca 1ijdt4o 1thzi6w 11b8fdc', easy:'7nbk3s 1buhxl6 18btl5s'); MOVES='{"past":{"on":false}}' gives the old pins back. Before that, re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the tool's balance match, the Normal and Hard arcade matches, Two Player and the Easy match moved, and the count of draws with them; AI v AI, the demo and the Kids match did not (were same:'1ru8ljp 19l7k0m 1lfenv2 1b0t19u 1yfw5ti 3mgif9 xx8etv', easy:'1czisr4 1buhxl6 1eckp2b'); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pins back. Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's balance match and the arcade matches, where the bot plays your side's rucks, moved; AI v AI, the demo, Two Player and the Kids matches did not (the Easy match did not either until the ball was held at the base for the picker, 1.10.1's third cut, which moved it too). With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); BASE, ON and the older pins are builds before it, so they are checked with it off
+const R_SHIPS = { same:'1ru8ljp 19l7k0m 1taa7aa 1lc3cca cm2xu9 1thzi6w 13mw3hu', easy:'uagquv 1buhxl6 1k6lt4n' };   // re-pinned 19 Dec 2026 for a won Get Past's hand-back (MOVES.past: just past the tackler, the burst built over 0.5s): the tool's balance match, the Hard arcade match, the Easy match and the count of draws moved; AI v AI, the demo, the Normal arcade match, Two Player and the Kids match did not (were same:'1ru8ljp 19l7k0m 1e69ei4 1lc3cca 1ijdt4o 1thzi6w 11b8fdc', easy:'7nbk3s 1buhxl6 18btl5s'); MOVES='{"past":{"on":false}}' gives the old pins back. Before that, re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the tool's balance match, the Normal and Hard arcade matches, Two Player and the Easy match moved, and the count of draws with them; AI v AI, the demo and the Kids match did not (were same:'1ru8ljp 19l7k0m 1lfenv2 1b0t19u 1yfw5ti 3mgif9 xx8etv', easy:'1czisr4 1buhxl6 1eckp2b'); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pins back. Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents' shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box): the tool's balance match and the arcade matches, where the bot plays your side's rucks, moved; AI v AI, the demo, Two Player and the Kids matches did not (the Easy match did not either until the ball was held at the base for the picker, 1.10.1's third cut, which moved it too). With RUCKPICK off this build gives R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); BASE, ON and the older pins are builds before it, so they are checked with it off Re-pinned again 20 Dec 2026 for the review of PR 64 (MOVES.past.fwd: a slanting run is taken on past the tackler): was easy '1bnci5d 1buhxl6 1k6lt4n' (the Easy match moved; nothing else); MOVES='{"past":{"fwd":false}}' gives that back.
 const R_SHIPS_RUCK = { same:'1ru8ljp 19l7k0m tl5d1w 1bj5ipc g42236 19zweki 1vs5dye', easy:'1f2t7k7 175bo9x hvo8kh' };   // 8fb3bc0 (1.10)
 const line = (off, on, ships) => [off.same, off.easy, on.easy, ships.same, ships.easy].join(' / ');
 if (process.argv.includes('--pins')) {
@@ -346,11 +346,12 @@ begin('3 Line Break');
      on Easy, won in the gold, both ways: his first spot in the world is just past the tackler on his own run line, clear of him and with
      no big step sideways; from there no step of his is bigger than a stride at top pace; his pace starts at the pace he ran in at and
      builds to the burst's over about 0.5s, never snapping. With MOVES.past off, the old exit: 1.3m on and 1.2m aside, full pace at once */
-  const exitRun = (dir, on = true) => {
+  const exitRun = (dir, on = true, slant = null) => {   // slant: { u:[vx, vy], o:[vx, vy] }, a run in on a diagonal with the tackler coming across
     const XP = T.contact.MOVES.past, was = XP.on; XP.on = on;
     T.newMatch(X.NATIONS[0], X.NATIONS[1], { halfLen:600, headless:true, humans:[true, false], duels:'live', diff:0, arcade:true });
     const { U, O } = D.stage('past');
     for (const p of M().players) if (p.team === 1 && p !== O) { p.x = 30 + 2*p.n; p.y = 5 + p.n*8; p.vx = p.vy = 0; }   // every other man of theirs behind him
+    if (slant) { [U.vx, U.vy] = slant.u; [O.vx, O.vy] = slant.o; const m = Math.hypot(...slant.u); T.input.jx = slant.u[0]/m; T.input.jy = slant.u[1]/m; }
     T.update(STEP);
     const k = M().cut, r = { open:!!(k && k.duel && k.kind === 'past') };
     if (!r.open) { XP.on = was; return r; }
@@ -383,6 +384,13 @@ begin('3 Line Break');
     ok(Math.abs(g.v[0] - g.v0) <= 0.3 && g.rise <= 0.15, `${w}: his pace starts at the pace he ran in at (${g.v0.toFixed(2)} to ${g.v[0].toFixed(2)} m/s) and never jumps (at most ${g.rise.toFixed(3)} m/s a step)`);
     ok(g.top >= 1.08*g.v0 && g.at(0.25) < g.top - 0.4 && g.at(0.6) >= g.top - 0.1, `${w}: the burst builds over about half a second: ${g.v0.toFixed(2)}, ${g.at(0.25).toFixed(2)} at 0.25s, ${g.at(0.6).toFixed(2)} at 0.6s, top ${g.top.toFixed(2)} m/s`);
   }
+  // a slanting run in, stepping against his own drift (the review of PR 64: stepping across the run put him 1m behind the tackler along it)
+  for (const dir of [-1, 1]) {
+    const g = exitRun(dir, true, { u:[5, 6], o:[-6, 0] }), w = dir < 0 ? 'Step Left' : 'Step Right';
+    ok(g.open && g.out === 'break' && g.back, `a slanting run, ${w}: won in the gold, hands back to him (${g.out})`);
+    if (g.open) ok(g.past >= T.contact.MOVES.past.ahead - 0.01 && g.past <= 2 && g.clear >= T.contact.CONTACT.downR && g.side > 0, `a slanting run, ${w}: he comes back past the tackler along his run (${g.past.toFixed(2)}m on) and clear of him on the side he stepped to (${g.clear.toFixed(2)}m apart)`);
+  }
+  T.input.jy = 0;
   const old = exitRun(1, false);
   ok(old.out === 'break' && near(old.past, 1.3, 0.05) && old.dy > 1.0 && old.v[0] >= 1.08*old.v0, `MOVES.past off: the old exit, ${old.past.toFixed(2)}m past him, ${old.dy.toFixed(2)}m aside and ${old.v[0].toFixed(2)} m/s on the first step from ${old.v0.toFixed(2)}`);
   // the ramp is the Get Past exit's alone: a burst set after it, as a sold Dummy's or a Key Pass runner's, is at full pace at once
