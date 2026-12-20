@@ -507,7 +507,7 @@ LANG_WORDS.it = {
   "Back to Play":"Indietro",
   "Skill Games":"Minigiochi",
   "Manage":"Gestisci",
-  "Train Skills":"Allena le abilità",
+  "Train Skills":"Allena le abilità",
   "Team and Settings":"Squadra e opzioni",
   "Version {0}":"Versione {0}",
   "a suggestion waiting":"un suggerimento in attesa",

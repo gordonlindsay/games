@@ -729,7 +729,7 @@ LANG_WORDS.fr = {
   "Back to Play":"Retour",
   "Skill Games":"Mini-jeux",
   "Manage":"Diriger",
-  "Train Skills":"Entraînement",
+  "Train Skills":"S’entraîner",
   "Team and Settings":"Équipe et réglages",
   "Version {0}":"Version {0}",
   "a suggestion waiting":"une suggestion t’attend",
@@ -4959,7 +4959,7 @@ LANG_WORDS.it = {
   "Back to Play":"Indietro",
   "Skill Games":"Minigiochi",
   "Manage":"Gestisci",
-  "Train Skills":"Allena le abilità",
+  "Train Skills":"Allena le abilità",
   "Team and Settings":"Squadra e opzioni",
   "Version {0}":"Versione {0}",
   "a suggestion waiting":"un suggerimento in attesa",
@@ -28281,7 +28281,7 @@ $('b-mypick').addEventListener('click', () => { ac(); myClubOpen($('b-mypick'));
    with Grown-Ups a fourth on the app; Age Group and Camera are hidden there), the last row's Down to nothing, and Left and Right stay in their row, nothing past either end; along the top bar, Left
    and Right go Back, Team, Game. */
 let homeNavLeft = null;                                      // the last Left from a tile into My Team's column: { at:the button it landed on, box:the tile it left }
-let homeNavBar = null;                                       // the tile (Manage or Train) the last Down into the Quick Match bar came from, where Up from the bar goes back
+let homeNavBar = null;                                       // the tile (Manage or Train Skills) the last Down into the Quick Match bar came from, where Up from the bar goes back
 const HOME_ABOVE_BAR = ['b-manage', 'b-drills'], HOME_FOOT = ['home-sound', 'home-commentary', 'b-set'];   // the row over the Quick Match bar, and the row under it
 function homeNavTo(from, dx, dy, cands) {
   if (!from || $('s-home').hidden) return undefined;

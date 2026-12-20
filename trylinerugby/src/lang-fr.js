@@ -507,7 +507,7 @@ LANG_WORDS.fr = {
   "Back to Play":"Retour",
   "Skill Games":"Mini-jeux",
   "Manage":"Diriger",
-  "Train Skills":"Entraînement",
+  "Train Skills":"S’entraîner",
   "Team and Settings":"Équipe et réglages",
   "Version {0}":"Version {0}",
   "a suggestion waiting":"une suggestion t’attend",
