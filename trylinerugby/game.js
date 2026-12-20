@@ -11587,8 +11587,8 @@ function pickUp(p) {
   if (b.x < 10 || b.x > 110) {
     const defTeam = b.x < 10 ? 0 : 1;
     if (p.team !== defTeam) { scoreTry(p); return; }
-    placeBall(b.x, b.y); sfx('whistle');
-    restart('groundedInGoal', defTeam);
+    placeBall(b.x, b.y);
+    restart('groundedInGoal', defTeam);   // the whistle is restartNow's
     return;
   }
   const turn = p.team !== b.last && !b.kickInfo;
@@ -12921,8 +12921,8 @@ function updateG3d(dt) {                                   // the g3d ball in th
       const res = judgeCross(X);
       if (scores(res)) { if (f.drop) M.stats.dg.made[team]++; dropGoal(team); return; }
       if (res === 'post' || res === 'bar') { looseOffWood({ team, X }); sfx('post'); return; }
-      placeBall(clamp(b.x, 0, 120), clamp(b.y, 0, 70)); sfx('whistle');
-      restart('goalMissed', 1 - team);
+      placeBall(clamp(b.x, 0, 120), clamp(b.y, 0, 70));
+      restart('goalMissed', 1 - team);   // the whistle is restartNow's (src/match.js)
       return;
     }
     b.state = 'loose'; b.f = null; b.vx = v.x*0.32; b.vy = v.y*0.32; b.vz = 3.2; b.z = 0.01;
@@ -13384,7 +13384,7 @@ function maulResult(C, res) {
     placeBall(bx, by); M.phaseCount++;
     startSet({ kind:'ruck', team:att, x:bx, y:by, t:MAUL.useT, maul:true, then:s => { releaseTo(att, s.x, s.y, 'ruck', s.picker, s); if (strong) surge(att, MAUL.surge); } });   // Use It: the ball back to the scrum-half, quick
   };
-  if (!C.cut) { if (res === 'use') tag(K_('Use It'), ex, ey); else if (res === 'held') { tag(K_('Held Up'), ex, ey); sfx('whistle'); } apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself)
+  if (!C.cut) { if (res === 'use') tag(K_('Use It'), ex, ey); else if (res === 'held') { tag(K_('Held Up'), ex, ey); if (!M.hooter) sfx('whistle'); } apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself; after the hooter the restart ends the half, the long whistle alone)
   if (res === 'held') matchdayEvent('held');
   say(res === 'try' ? K_('Maul Try') : res === 'use' ? K_('Use It') : K_('Held Up'), res === 'use' && !strong ? 'small' : '', res === 'held' ? def : att);
   if (res === 'held') sfx('whistle'); else if (res === 'try') sfx('roar');

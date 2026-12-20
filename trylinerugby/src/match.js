@@ -451,8 +451,8 @@ function pickUp(p) {
   if (b.x < 10 || b.x > 110) {
     const defTeam = b.x < 10 ? 0 : 1;
     if (p.team !== defTeam) { scoreTry(p); return; }
-    placeBall(b.x, b.y); sfx('whistle');
-    restart('groundedInGoal', defTeam);
+    placeBall(b.x, b.y);
+    restart('groundedInGoal', defTeam);   // the whistle is restartNow's
     return;
   }
   const turn = p.team !== b.last && !b.kickInfo;

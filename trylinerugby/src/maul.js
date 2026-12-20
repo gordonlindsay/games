@@ -189,7 +189,7 @@ function maulResult(C, res) {
     placeBall(bx, by); M.phaseCount++;
     startSet({ kind:'ruck', team:att, x:bx, y:by, t:MAUL.useT, maul:true, then:s => { releaseTo(att, s.x, s.y, 'ruck', s.picker, s); if (strong) surge(att, MAUL.surge); } });   // Use It: the ball back to the scrum-half, quick
   };
-  if (!C.cut) { if (res === 'use') tag(K_('Use It'), ex, ey); else if (res === 'held') { tag(K_('Held Up'), ex, ey); sfx('whistle'); } apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself)
+  if (!C.cut) { if (res === 'use') tag(K_('Use It'), ex, ey); else if (res === 'held') { tag(K_('Held Up'), ex, ey); if (!M.hooter) sfx('whistle'); } apply(); return; }   // driven in the world: its verdict on the pitch (a try says so itself; after the hooter the restart ends the half, the long whistle alone)
   if (res === 'held') matchdayEvent('held');
   say(res === 'try' ? K_('Maul Try') : res === 'use' ? K_('Use It') : K_('Held Up'), res === 'use' && !strong ? 'small' : '', res === 'held' ? def : att);
   if (res === 'held') sfx('whistle'); else if (res === 'try') sfx('roar');

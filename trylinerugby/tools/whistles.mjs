@@ -13,7 +13,7 @@ let passed = 0;
 const ok = (c, m) => { assert.ok(c, m); passed++; };
 const sets = {}, halves = [];
 let doubles = 0, overs = 0;
-for (let g = 0; g < 6; g++) {
+for (let g = 0; g < 12; g++) {
   T.newMatch(g % 6, (g + 1) % 6, { cpuPlan:'team', headless:true, halfLen:240, diff:1, humans:[false, false], duels:'off' });
   const M = T.M; let n = 0, recent = [], cur = null;
   const close = () => { if (cur) (sets[cur.key] ??= []).push(cur.w); cur = null; };
@@ -39,7 +39,7 @@ const each = (pre, test, what) => {
   ok(bad === 0, `${pre}: ${what} (${v.length - bad} of ${v.length})`);
 };
 const one = k => w => w.filter(x => x === k).length >= 1;
-ok(overs === 6, 'every match finished');
+ok(overs === 12, 'every match finished');
 ok(doubles === 0, `no step plays two whistles at once (${doubles})`);
 each('lineout:Into Touch', one('whistle'), 'a pea when the ball goes into touch');
 each('scrum:Knock-On', one('whistle'), 'a pea for a knock-on scrum');
@@ -47,8 +47,9 @@ each('scrum:Held Up', one('whistle'), 'a pea for a maul held up');
 each('penalty', one('penalty'), 'a penalty blast for every penalty');
 each('kickoff', one('whistle'), 'a pea before every kick-off');
 each('try', one('whistle'), 'a pea for every try');
+each('dropout', one('whistle'), 'a pea for every 22 drop-out');
 ok(all('lineout:Kick to Touch').every(w => !w.includes('whistle')), 'no second whistle for a penalty kicked to touch: the penalty blew, the boot is the cue');
-ok(halves.length === 6 && halves.every(w => w.length === 1 && w[0] === 'long'), `half time: the long whistle alone (${JSON.stringify(halves)})`);
+ok(halves.length === 12 && halves.every(w => w.length === 1 && w[0] === 'long'), `half time: the long whistle alone (${JSON.stringify(halves)})`);
 
 // After the hooter a dead ball ends the half: the long whistle, never a pea with it (the audit's "pea and long together")
 T.newMatch(0, 1, { cpuPlan:'team', headless:true, halfLen:240, diff:1, humans:[false, false], duels:'off' });
