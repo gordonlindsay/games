@@ -87,10 +87,12 @@ if (process.env.SEED) { seedState = +process.env.SEED >>> 0; Math.random = mulbe
    checks its 1.6 pin (BEFORE_LOCAL) this way first. { last, fails }: that line, and any FAIL lines the child printed. Every child proves a world
    older than 1.10.1, so it runs with the ruck picker as it was then (RUCKPICK off: 8fb3bc0's, draw for draw) unless env says otherwise, and
    every child proves a world before Tonga and Samoa, so it runs with NAT_MORE off (the fourteen nations) unless env says otherwise, and
-   every child proves a world before the hold set the pass's length, so it runs with PASS_LEN off (32643fa's passing) unless env says otherwise. */
+   every child proves a world before the hold set the pass's length, so it runs with PASS_LEN off (32643fa's passing) unless env says otherwise, and
+   every child proves a world before a won Get Past came back just past the tackler, so it runs with MOVES.past off (the old exit, 19 Dec 2026)
+   unless env says otherwise. */
 export async function offRun(fileUrl, env = {}) {
   const { spawnSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url');
-  const out = spawnSync(process.execPath, [fileURLToPath(fileUrl)], { env:{ ...process.env, LOCAL:'{"on":false}', RUCKPICK:'{"on":false}', NAT_MORE:'{"on":false}', PASS_LEN:'{"on":false}', LOCAL_CHILD:'1', ...env }, encoding:'utf8', maxBuffer:64*1024*1024 });
+  const out = spawnSync(process.execPath, [fileURLToPath(fileUrl)], { env:{ ...process.env, LOCAL:'{"on":false}', RUCKPICK:'{"on":false}', NAT_MORE:'{"on":false}', PASS_LEN:'{"on":false}', MOVES:'{"past":{"on":false}}', LOCAL_CHILD:'1', ...env }, encoding:'utf8', maxBuffer:64*1024*1024 });
   const lines = ((out.stdout || '') + (out.stderr || '')).trim().split('\n').filter(Boolean);
   return { last:(out.stdout || '').trim().split('\n').filter(Boolean).pop() || '', fails:lines.filter(l => /^FAIL|Error/.test(l)), status:out.status };
 }
@@ -173,6 +175,11 @@ export const withoutSpace = fn => withoutPassLen((...a) => { const S = T.space &
    call, so a pin taken from an older build's bundle and claimed draw for draw holds only with the ruck as it was: ruckBeforeUseIt(fn) is fn,
    run with the box at 5/4/3m and no Use It, what RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives. Pins of the game as it ships are re-pinned. */
 export const ruckBeforeUseIt = fn => (...a) => { const R = T.contact && T.contact.RUCKPICK, was = R && { wide:R.wide, useIt:R.useIt }; if (R) { R.wide = [5, 4, 3]; R.useIt = 0; } try { return fn(...a); } finally { if (R) Object.assign(R, was); } };
+/* A won Get Past's hand-back (19 Dec 2026, MOVES.past in src/duels.js: the owner, "Line breaks jolt the player too far forward from the line")
+   puts the runner just past the tackler and builds the burst over 0.5s, so every match with a won Get Past in it moves. A pin taken from an older
+   build and claimed draw for draw holds only with the old exit: getPastBefore(fn) is fn, run with MOVES.past off, what MOVES='{"past":{"on":false}}'
+   gives. Pins of the game as it ships are re-pinned. */
+export const getPastBefore = fn => (...a) => { const X = T.contact && T.contact.MOVES && T.contact.MOVES.past, was = X && X.on; if (X) X.on = false; try { return fn(...a); } finally { if (X) X.on = was; } };
 // The old one-player fingerprints predate team tactics and adaptive cover. Restore those
 // match options after the UI starts a pinned match, before the first tick. Each new match sets its own options.
 export function historicalOpposition() {

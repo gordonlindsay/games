@@ -288,8 +288,8 @@ if (run && !args.length) {
    step down, play three of these matches, so the pins below move with it (R_). With LOCAL off (1.6) and with the rerating off (8089294)
    this build gives the pins as they were exactly (each in a child: rerateProofs). */
 const R_BASE = '16v9b5i 36dzoc niaj6d pbiaeu r2dio8 1nynl85 yuvz5n 14aj7cd 1eq8iw4', R_ON = '1avhm1v nc3l7h 1jhwso5 pbiaeu 1isrhjz elx96l yuvz5n 14aj7cd rtzhmq';
-const R_ON_REACT = '1os82k9 16br1k0 1xd57pm pbiaeu o7c3tm 1a8kuz8 yuvz5n 14aj7cd uv5wng', R_SHIPS = '1pcpegr 1ide1kv 1qjva2w gj1viv u6dlh9 1y23yw2 dy8a40 13sx1wu 1dhqsfk';
-// R_SHIPS re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the tool's match, Easy, Normal and Hard as played and Two Player moved, and the count of draws with them; AI v AI, the demo and Kids did not (was 1pcpegr 1ide1kv rg8a5 ul39m7 15da0a9 1b7yt5j dy8a40 1i7bg4i 1izrrmv); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pin back.
+const R_ON_REACT = '1os82k9 16br1k0 1xd57pm pbiaeu o7c3tm 1a8kuz8 yuvz5n 14aj7cd uv5wng', R_SHIPS = '1pcpegr 1ide1kv jug4hb 79cb33 v4ax03 1y23yw2 dy8a40 13sx1wu kus1be';   // Re-pinned again 20 Dec 2026 for the review of PR 64 (MOVES.past.fwd: a slanting run is taken on past the tackler): was R_SHIPS '1pcpegr 1ide1kv jug4hb 76d330 v4ax03 1y23yw2 dy8a40 13sx1wu aubh1g'; MOVES='{"past":{"fwd":false}}' gives that back.
+// R_SHIPS re-pinned 19 Dec 2026 for a won Get Past's hand-back (MOVES.past: just past the tackler, the burst built over 0.5s): the tool's match, Easy and Normal as played and the count of draws moved; AI v AI, the demo, Hard, Kids and Two Player did not (was 1pcpegr 1ide1kv 1qjva2w gj1viv u6dlh9 1y23yw2 dy8a40 13sx1wu 1dhqsfk); MOVES='{"past":{"on":false}}' gives the old pin back. Before that, re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the tool's match, Easy, Normal and Hard as played and Two Player moved, and the count of draws with them; AI v AI, the demo and Kids did not (was 1pcpegr 1ide1kv rg8a5 ul39m7 15da0a9 1b7yt5j dy8a40 1i7bg4i 1izrrmv); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pin back.
 // Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents'
 // shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box), and at its fifth (19 Nov: the
 // round-the-ruck waypoint `inset` m past `round` aside, so seek never stalls him just short of it; Two Player and the draw count moved,
@@ -300,6 +300,7 @@ const R_SHIPS_RUCK = '1pcpegr 1ide1kv 12taia2 eo3l2n 1mwmw0c 1kmnex7 1i7u7v1 vnv
 begin('0 CHASE off is b4a25d5');
 const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = false;   // Adults' moment on the ball (src/space.js, 2026-12-16) came after every build pinned here, so this section runs with it off; tools/space.mjs pins it on
 const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   // the hold setting the pass's length (PASS_LEN, src/passing.js, 2026-12-19) came after them too: off for this section; tools/pass-length.mjs pins it on
+const GP = T.contact.MOVES.past, GP0 = !!GP.on; GP.on = false;   // a won Get Past's hand-back (MOVES.past, src/duels.js, 2026-12-19) came after them too: off for this section but the pin as the game ships; tools/edge.mjs checks it on
 {
   // the late start at react 0 is a no-op: a build with its line cut (CHASE_LATE=off in the harness) as the chase ships, and at react 0.2;
   // each a --pins on run of its own, beside the three here (a pins run reads nothing the run before it leaves: --pins on gives ON too)
@@ -308,13 +309,13 @@ const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   /
     let s = '', e = ''; p.stdout.on('data', d => { s += d; }); p.stderr.on('data', d => { e += d; });
     p.on('close', code => good(code ? 'failed: ' + e.trim().split('\n').pop() : s.trim()));
   });
-  const NEW_OFF = { SPACE:'{"on":false}', PASS_LEN:'{"on":false}' }, RUCK_OFF = { RUCKPICK:'{"on":false}', ...NEW_OFF };            // the ruck picker (1.10.1): off for every build before it (b4a25d5, wt/chase, 98e11c8), as in the children (offRun)
+  const NEW_OFF = { SPACE:'{"on":false}', PASS_LEN:'{"on":false}' }, RUCK_OFF = { RUCKPICK:'{"on":false}', MOVES:'{"past":{"on":false}}', ...NEW_OFF };            // the ruck picker (1.10.1): off for every build before it (b4a25d5, wt/chase, 98e11c8), as in the children (offRun), and so is a won Get Past's old exit (MOVES.past, 2026-12-19); the 'ships' child keeps it on, as the game ships
   const cut = LOCAL_CHILD ? null : Promise.all([child({ CHASE_LATE:'off', ...RUCK_OFF }), child({ CHASE_LATE:'off', CHASE:'{"react":0.2}', ...RUCK_OFF }), child({ CHASE_LATE:'off', ...NEW_OFF }, 'ships')]);
   const RP = T.contact.RUCKPICK, RP0 = !!(RP && RP.on); if (RP) RP.on = false;
   if (CLS) CLS.on = false;                                // the chase's own proof with the possession calls off: b4a25d5 with both off, wt/chase's pins with the chase alone
   setC({ on:false }); const off = pins(); reset(); const on = pins(); setC({ react:0.2 }); const react = pins(); reset();
   if (CLS) CLS.on = CLS0; const ships0 = pins();
-  if (RP) RP.on = RP0; const ships = RP0 ? pins() : ships0;
+  if (RP) RP.on = RP0; GP.on = GP0; const ships = RP0 || GP0 ? pins() : ships0;
   if (RERATE && RP0) ok(ships0 === R_SHIPS_RUCK, `with the ruck picker as 1.10 (RUCKPICK off), as 8fb3bc0 (${ships0}, pinned ${R_SHIPS_RUCK})`);
   if (LOCAL_CHILD) { console.log([off, on, react, ships].join(' / ')); process.exit(0); }   // the LOCAL children (rerateProofs): their pins, checked against these
   if (LOCAL_ON) await rerateProofs(new URL(import.meta.url), [BASE, ON, ON_REACT, SHIPS].join(' / '), ok);
@@ -332,6 +333,7 @@ const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   /
 }
 if (SP) SP.on = SP0;
 if (PL) PL.on = PL0;
+GP.on = GP0;
 done('0 CHASE off is b4a25d5');
 
 begin('1 the table');
