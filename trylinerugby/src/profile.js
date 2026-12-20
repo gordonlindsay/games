@@ -1,6 +1,6 @@
 /* =========================================================
    The profile: who is playing (the owner, 2026-11-11: "Profile setup for a new user? Allows them to create the avatar, gender
-   (male/female/na), club and set age group (mini, junior, adult)"). Kept on this device only, in the save's own profile field
+   (male/female/na), club and set age group (mini, junior, adult)"). Kept on this device, in the save's own profile field
    (cleanProfile): the age group, the gender and the player's look. The club is My Team's, as ever (settings.myClub and myNat). No name
    and nothing else is asked. The gender is no question of its own (the owner, 2026-12-17: "when the player sets their character, they set
    the sex then, and it's done then, rather than upfront upon registration"): Your Look's Body row, Male | Female, sets it, on the setup
