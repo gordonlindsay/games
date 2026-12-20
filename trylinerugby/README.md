@@ -1606,7 +1606,7 @@ The ladder would have gone backwards at County, so that is what moved, and only 
     0.80 / 0.88: the scoring lever) and an AI interceptor `cpuIntercept` at the passer's level, as the CPU does against a human.
     **AI v AI and the menu demo are now fair:** team 0 used to keep the human terms there because `team === 1` was the test for
     the CPU. `sim.mjs` is re-baselined below.
-  - Checked by `tools/twoplayer.mjs` (713 asserts on seeds 1, 2 and 11, a paired mirrored-bot symmetry run with the set pieces
+  - Checked by `tools/twoplayer.mjs` (717 asserts on seeds 1, 2 and 11, a paired mirrored-bot symmetry run with the set pieces
     contested and the chooser's hand driven through the real key and stick paths, a lock sweep under `--lock`, and the full gate
     under `--sym 400`); every one-player tool's output is byte-identical to `main` (3f11088) on the spec's golden set, `sim.mjs`
     alone moving, by the fairness change.
@@ -3024,7 +3024,7 @@ a charger.
       Normal shown at 1s and gone at 3.5s, on Hard none at rest and shown while steering as you hold; steering drawing
       what resting draws and a drawn frame nothing; and the pulse inside the show with motion on.
   - **`node tools/sim.mjs`:** AI v AI matches, with no duels, both sides' goal-kick rates and the CPU's drop goals.
-  - **`node tools/twoplayer.mjs [--sym N] [--lock]`:** 713 asserts over the input layer, the sides, the roles, the join screen
+  - **`node tools/twoplayer.mjs [--sym N] [--lock]`:** 717 asserts over the input layer, the sides, the roles, the join screen
     and the match head to head, green on seeds 1, 2 and 11 in about 37s. `--sym N` plays N pairs at 4-minute halves (400 by
     default) and adds the away-side, AI v AI and handicap runs (about 12 minutes); `--lock` runs the lock sweep (about 40s). The
     default symmetry sample is 100 pairs at 2-minute halves. It checks:
