@@ -34,7 +34,6 @@
 :root:lang(ja) :not([translate="no"]):not([translate="no"] *){text-transform:none!important;letter-spacing:normal!important}   /* nor the Latin letters' spacing: kana and kanji are set solid. The TryLine wordmark (translate="no") keeps its own */   /* Japanese has no capitals: 22m and 70m stay as written, never 22M */
 :root:lang(ja) .act span,:root:lang(ja) .lk-nat,:root:lang(ja) .lk-name,:root:lang(ja) .lk-iname,:root:lang(ja) .lk-why,:root:lang(ja) .pk-gn,:root:lang(ja) .title{word-break:keep-all;overflow-wrap:normal}   /* a name or a button's word is never broken mid-word (ダッ / シュ); too long, it is made smaller (src/lang.js) */
 :root:lang(ja) #home-main .bx-name{word-break:keep-all;overflow-wrap:normal}   /* a home tile's name the same: at 568x320 キャリア broke キャ / リア (the tiles' names wrap since build 12's home fix); kept whole, it is made smaller */
-:root:lang(ja) #home-main #b-drills .bx-name{word-break:normal}   /* but Skill Games may still go over two lines between its words, スキル / ゲーム, as the English does */
 :root:lang(ja) .fl-r b{word-break:keep-all;overflow-wrap:normal}   /* the Filter's names the same: at 568x320 and 667x375 its Country column broke ニュージー / ランド, オースト / ラリア, アイル / ランド; kept whole, they are made smaller (a Latin name still wraps at its spaces) */
 [hidden]{display:none!important}
 *{box-sizing:border-box}
@@ -902,13 +901,9 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
   .cr-tiles,.cr-drills{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* ===== Head Coach (src/ui-coach.js) =====
-   The New screen's Player | Head Coach in the head, in the title's place; the nations five to a row at 667 so Take the Job stays in view;
+   New (s-coach-new, Manage with no job): the nations five to a row at 667 so Take the Job stays in view;
    the hub as the career's; Squad Day a column a shirt; the team sheet seven cards and the kicker's in two rows of four, so a phone held
    sideways (667x375) never scrolls; amber marks a shirt whose man is tired or covering for one who is. */
-.cn-head > div{gap:4px}
-.seg.cn-kind{min-width:min(300px,100%)}
-.seg.cn-kind button{min-height:44px;padding:0 12px;font:900 20px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
-.seg.cn-kind button[disabled]{opacity:.4;cursor:not-allowed}
 .hk-newgrid{display:flex;flex-direction:column;gap:12px}
 .hk-newtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 20px;align-items:end}
 .hk-nations{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
@@ -916,14 +911,9 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hk-nat .jersey{width:28px;height:28px}
 .hk-nat .tname{font:700 14px/1.1 var(--body);text-transform:none;letter-spacing:0;white-space:nowrap;overflow-wrap:normal}   /* one line, smaller if it must (data-fit); ニュージーランド on two */
 :root:lang(ja) .hk-nat .tname,:root:lang(ja) .hk-hub .fx-team span{word-break:keep-all;overflow-wrap:normal}   /* a nation's name never broken mid-word (スコットラ / ンド, イングラン / ド女子, the review, 2026-12-20): kept whole and made smaller, a women's side over two lines only before 女子 (hkWbr, src/ui-coach.js) */
-.hk-nat[aria-pressed="true"],.hw-card.first{border-color:var(--flood);box-shadow:inset 0 0 0 1.5px var(--flood)}
+.hk-nat[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1.5px var(--flood)}
 .head > .hk-headbtns{display:flex;flex-direction:row;gap:8px;align-items:center;margin-left:auto}
 .hk-wide{max-width:900px}
-.hw-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.team.hw-card{grid-template-columns:auto minmax(0,1fr);gap:14px;padding:16px;min-height:110px}
-.hw-txt{display:flex;flex-direction:column;gap:5px;min-width:0}
-.hw-card .tname{font:900 30px/.95 var(--display);text-transform:uppercase;overflow-wrap:normal}
-.hw-fix{font:700 14px/1.2 var(--body);color:var(--chalk-dim);white-space:nowrap}
 /* the hub's card: the job */
 .hk-card .cr-shirt .jersey{width:56px;height:56px}
 .hk-target{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:6px;background:var(--panel-hi);min-width:0}
@@ -935,7 +925,6 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hn-card .hk-stat b{font-size:20px}
 .hk-stat .lbl{white-space:nowrap;overflow-wrap:normal;line-height:1.1}
 .hk-stat b{font:900 22px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
-.btn.hk-newcareer{min-height:44px}
 .hk-hub .fx-team span[data-fit],.hk-card h3,.hr-fix .fx-team span[data-fit]{white-space:nowrap}   /* data-fit="wrap": a smaller size on one line before two lines */
 .hk-form{display:inline-block;width:11px;height:11px;flex:none;vertical-align:-1px}
 .hk-form.up{fill:#5fd38a}.hk-form.dn{fill:var(--alert)}
@@ -1014,13 +1003,11 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hn-alt{margin:0;color:var(--chalk-dim);font:700 13px/1.3 var(--body)}
 .hkt-tests .res{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 @media (orientation:landscape) and (max-height:560px){
-  #s-career-new .seg.cn-kind button{font-size:18px}
-  .cn-head .eyebrow{display:none}   /* the choice says Career's two kinds itself; the eyebrow's line goes back to the form */
   .hk-hub .cr-card{gap:8px}
   .hk-card .cr-shirt .jersey{width:48px;height:48px}
-  .hw-wrap,.hr-wrap,#s-coach-end .wrap,#s-coach-close .wrap,#s-coach-player .wrap,#s-coach-table .wrap,.hk-wide{gap:10px}
-  #s-coach-squad h2.title,#s-coach-sheet h2.title,#s-coach-result h2.title,#s-coach-end h2.title,#s-coach-close h2.title,#s-coach-player h2.title,#s-coach-table h2.title,#s-coach-pick h2.title{font-size:36px}
-  #s-coach-squad .btn.primary,#s-coach-sheet .btn.primary,#s-coach-result .btn.primary,#s-coach-end .btn.primary,#s-coach-close .btn.primary,#s-coach-player .btn.primary,#s-career-new #hk-go{min-height:50px}
+  .hr-wrap,#s-coach-end .wrap,#s-coach-close .wrap,#s-coach-player .wrap,#s-coach-table .wrap,.hk-wide{gap:10px}
+  #s-coach-squad h2.title,#s-coach-sheet h2.title,#s-coach-result h2.title,#s-coach-end h2.title,#s-coach-close h2.title,#s-coach-player h2.title,#s-coach-table h2.title{font-size:36px}
+  #s-coach-squad .btn.primary,#s-coach-sheet .btn.primary,#s-coach-result .btn.primary,#s-coach-end .btn.primary,#s-coach-close .btn.primary,#s-coach-player .btn.primary,#s-coach-new #hk-go{min-height:50px}
   .hz-acts .btn:not(.primary){min-height:50px}
   .hr-sc{font-size:34px}
   #hkt-line{display:none}   /* the pools' rule is on the hub already: the four pools in 375 */
@@ -1028,7 +1015,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
   .hr-fix .fx-team{font-size:24px}
 }
 @media (max-width:620px){
-  .hk-newtop,.hw-cards,.hn-grid,.hy-lists{grid-template-columns:1fr}
+  .hk-newtop,.hn-grid,.hy-lists{grid-template-columns:1fr}
   .hq-cols{grid-template-columns:1fr}
   .hq-col{display:grid;grid-template-columns:64px repeat(auto-fill,minmax(86px,1fr));align-items:stretch}
   .hq-head{flex-direction:column;align-items:flex-start;justify-content:center}
@@ -1559,28 +1546,32 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .tc-it{display:inline-flex;align-items:center;gap:4px;flex:none;font:800 15px/1 var(--display);letter-spacing:.02em;white-space:nowrap}
 .tc-it .cup-trophy{width:16px;height:16px}
 .tc-strip[data-fit="short"] .tc-w{display:none}   /* where the words do not fit: the trophies and their counts */
-/* the four tiles (1.10): two even rows of equal halves, Game | Career, then Skill Games | Team and Settings; each tile alike, its picture at
-   the top and its word and its note's line at the foot (the line kept where there is no note), so the pictures, the words and the notes
-   stand level across each row whatever a tile holds */
-.home-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:10px;min-height:0}
+/* the five modes (the owner, 20 Dec 2026: "Maybe squashed so quick game along the bottom if so in a different colour"): two even rows of
+   equal halves, Play | Career, then Manage | Train, Quick Game a bar across their foot (first in the markup, so first for the keyboard),
+   then Sound | Commentary and the Settings gear in the corner. Each tile alike, its picture and its word and its note's line, so they stand
+   level across each row whatever a tile holds */
+.home-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto auto;gap:10px;min-height:0}
+.home-main #b-quickgame{grid-row:3;grid-column:1/-1;height:auto;min-height:52px}
+.home-foot{grid-row:4;grid-column:1/-1;display:flex;gap:inherit;min-width:0}
+.btn.home-gear{flex:none;display:grid;place-items:center;width:52px;min-width:44px;min-height:44px;padding:0;border-radius:12px;background:#102a22;border:1px solid #416054;color:#8bd4b2;position:relative}
+.home-gear svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btn.home-gear.note::after{content:"";position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:var(--flood);box-shadow:0 0 0 2px var(--night)}   /* Settings: Move Up to Easy waiting in Grown-Ups, or a new medal in the Locker (homeSetNote) */
 .home-main .btn.bx{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px}
 .home-main .btn.bx > svg{align-self:flex-start}
 .home-main .btn.bx .bx-text{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
 .home-main .btn.bx .bx-text:not(:has(.bx-sub:not([hidden])))::after{content:"\a0";font:700 14px/1.2 var(--body)}
-#b-set .bx-name{white-space:normal;text-wrap:balance}   /* Team and Settings: two lines where the half needs them */
 .btn.bx{display:flex;align-items:center;justify-content:flex-start;gap:14px;min-width:0;min-height:44px;height:100%;padding:10px 18px;border-radius:12px;background:rgba(23,39,29,.94);text-align:left;position:relative;overflow:hidden}
 .btn.bx > svg{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bx-text{display:flex;flex-direction:column;gap:5px;min-width:0}
 .bx-name{max-width:100%;font:800 34px/1 var(--display);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bx-sub{font:700 14px/1.2 var(--body);color:var(--chalk-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* Game's and Career's notes: one line, fitted by homeNotesFit (13px at the least, then Continue · dropped, then the round), never cut with
+/* Play's, Career's and Manage's notes: one line, fitted by homeNotesFit (13px at the least, then Continue · dropped, then the round), never cut with
    an ellipsis */
-.bx-sub:is(#game-note,#career-note){display:block;white-space:nowrap;overflow:hidden;text-overflow:clip}
-.bx-sub:is(#game-note,#career-note).two{white-space:normal;overflow-wrap:normal;text-wrap:balance}   /* the opponent alone still too wide: two lines, never cut */
+.bx-sub:is(#game-note,#career-note,#manage-note){display:block;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.bx-sub:is(#game-note,#career-note,#manage-note).two{white-space:normal;overflow-wrap:normal;text-wrap:balance}   /* the opponent alone still too wide: two lines, never cut */
 .bx-sub .nw{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .bx-sub .cup-trophy{width:14px;height:14px;margin:0 5px -2px 0}
 .btn.bx.locked::after{position:absolute;top:8px;right:10px;margin:0;width:11px;height:14px}
-.btn.bx.note::after{content:"";position:absolute;top:8px;right:10px;width:10px;height:10px;border-radius:50%;background:var(--flood);box-shadow:0 0 0 2px var(--night)}   /* the Team and Settings tile: Move Up to Easy waiting in Grown-Ups, or a new medal in the Locker (homeSetNote) */
 /* a step: Back and its title along the top, its buttons under them, big */
 .home-step{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
 .hs-head{flex:none;display:flex;align-items:center;gap:14px;min-width:0}
@@ -2187,10 +2178,9 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
    size it is measured against (cqi), so the longest word fits its card at every width. Before container units, the old viewport size. */
 .su-opts.su-lvl .btn.su-opt{container-type:inline-size}
 .su-lvl .su-word{font-size:clamp(13px,2.5vw,30px);font-size:min(30px,16cqi);white-space:nowrap}
-/* Skills Duel (src/duel.js): its tile in Play, third beside Quick Match and Competitions (the owner, 2026-12-09), and its screen: the setup,
-   the pass screen and the result card, each fitting 844x390, 667x375 and 568x320 with no scroll, every button 44px tall or more. Three
-   tiles across: each name sized to its tile (cqi), so Competitions fits a third of 568 wide. */
-.hp-match{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Skills Duel (src/duel.js): its tile in Play, beside Competitions (Quick Match left Play for the home's Quick Game, the owner, 20 Dec 2026),
+   and its screen: the setup, the pass screen and the result card, each fitting 844x390, 667x375 and 568x320 with no scroll, every button
+   44px tall or more. Each name sized to its tile (cqi). */
 .hp-match .btn.bx{container-type:inline-size}
 .hp-match .bx-name{font-size:min(46px,15cqi)}
 .btn.bx > svg.bx-duel{stroke-width:2.6}
@@ -2366,11 +2356,10 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 #home-main .bx svg{align-self:center;color:#8bd4b2}
 #home-main .bx-name{font-size:clamp(23px,3.8vw,40px);white-space:normal;text-wrap:balance}   /* two lines where a tile needs them, as Team and Settings had: at 568x320 Skill Games was cut to Skill Ga... */
 #home-main .bx-text::after{display:none}
-#home-main #b-match{background:var(--flood);color:var(--night);border-color:transparent}
-#home-main #b-match :is(svg,.bx-sub){color:inherit}
-#home-main #b-match .bx-sub{font-size:13px}
-/* Shortcuts below the four main options. The gamepad can reach both from the second row. */
-#home-audio{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:inherit}
+#home-main #b-quickgame{background:var(--flood);color:var(--night);border-color:transparent;justify-content:center}   /* Quick Game: the floodlight's yellow, the primary action's (12.8:1 for its word), the other four green */
+#home-main #b-quickgame svg{color:inherit}
+/* Shortcuts below the modes: Sound | Commentary, and the Settings gear in the corner. */
+#home-audio{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:inherit}
 #home-audio .pz-switch{display:flex;align-items:center;justify-content:space-between;min-width:0;min-height:46px;padding:7px clamp(10px,2vw,20px);gap:6px;background:#102a22;border:1px solid #416054;text-transform:none;font:700 16px/1 var(--body)}
 #home-audio .pz-switch:is(:focus-visible,.padfocus){outline:3px solid var(--flood);outline-offset:-3px}
 /* Team and Settings' Game tab: Difficulty across; Half Length | Union; Sound | Commentary | Match Help in thirds, Grown-Ups a fourth on the app */
@@ -2385,7 +2374,6 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 @media(max-width:620px){
  #home-audio{grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
  #home-audio .pz-switch{font-size:13px;padding-inline:7px}
- #home-main #b-drills .bx-name{white-space:normal;text-wrap:balance}
 }
 #hp-settings .set-age,#hp-settings .set-cam,#hp-settings .ver{display:none}
 #hp-settings.settings{background:transparent;border:none;gap:clamp(12px,5vh,30px) 20px;align-content:center;padding:0 3vw}

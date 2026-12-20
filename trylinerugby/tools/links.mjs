@@ -61,7 +61,7 @@ const flHeads = () => FL().cols.map(c => c.head).join();
   ok(st.myClub === 'BTH' && H.myClub().id === 'BTH' && !FL().open, 'one tap on a club in the A to Z column picks it: Bath is My Team');
   fresh();
   // Quick Match opens on the fixture. Change opens the full filter.
-  $('b-match').click(); $('b-quick').click();
+  $('b-quickgame').click();   // the home's Quick Game (Play, then Quick Match, before 20 Dec 2026, the owner's five-mode menu)
   ok(!FL().open, 'Quick Match shows the two sides first'); P.filter(0,'',{dev:'touch'});
   ok(shown() === 's-teams' && D.pickMode() === 'quick' && FL().open && FL().top && FL().s === 0 && !P.state().sides[0].set && P.state().sides[0].top, 'Quick Match with no club and no last pick: Your Team\'s Filter at the top, nothing set');
   P.filterClose(); ok(!FL().open && !P.state().sides[0].set && !/gap mine/.test($('t-side0').innerHTML), 'closed: the card on the ladder\'s first side, unset, nothing marked My Team');
@@ -370,7 +370,7 @@ async function browserChecks() {
       // Quick Match with no club: the Filter at its top, as a card
       const quick = await page.evaluate(MEASURE => {
         const T = window.__tryline, $ = id => document.getElementById(id);
-        T.debug.goHome(); $('b-match').click(); $('b-quick').click(); document.querySelector('#t-side0 .pk-group').click();
+        T.debug.goHome(); $('b-quickgame').click(); document.querySelector('#t-side0 .pk-group').click();
         const f = $('m-filter'), out = { open:!f.hidden && f.classList.contains('fl-top') && !f.classList.contains('fl-embed'), heads:[...f.querySelectorAll('.fl-h')].map(e => e.textContent).join(), close:getComputedStyle($('fl-close')).display !== 'none' };
         out.m = (new Function('return (' + MEASURE + ')()'))();
         T.picker.filterClose(); T.debug.goHome();
@@ -391,20 +391,20 @@ async function browserChecks() {
       // (openTeams leaves it to 'quick'; the plain part's 'Quick Match shows the two sides first'), and Your Team's Change opens it at its
       // top: Enter on Change puts the focus in Search; A on Change puts the ring in its rows
       const filterNow = () => { const f = document.getElementById('m-filter'), s = [...document.querySelectorAll('.screen')].find(x => !x.hidden); return [s.id, !f.hidden && f.classList.contains('fl-top')]; };
-      await page.evaluate(() => { const T = window.__tryline; T.debug.goHome(); T.home.open('match'); document.getElementById('b-quick').focus(); });
+      await page.evaluate(() => { const T = window.__tryline; T.debug.goHome(); document.getElementById('b-quickgame').focus(); });   // Quick Game on the home since 20 Dec 2026
       await page.keyboard.press('Enter'); await page.waitForTimeout(150);
       const kbSides = await page.evaluate(filterNow);
       await page.evaluate(() => document.querySelector('#t-side0 .pk-group[data-act="sheet"]').focus());
       await page.keyboard.press('Enter'); await page.waitForTimeout(150);
       const kb = await page.evaluate(filterNow), kbAt = await page.evaluate(() => { const a = document.activeElement; window.__tryline.picker.filterClose(); return a && a.id; });
       const pad = await page.evaluate(filterNow => {
-        const T = window.__tryline, $ = id => document.getElementById(id), now = new Function('return (' + filterNow + ')()'); T.debug.goHome(); T.debug.setDev('pad'); T.home.open('match'); T.home.ring($('b-quick')); T.navPress(0);
+        const T = window.__tryline, $ = id => document.getElementById(id), now = new Function('return (' + filterNow + ')()'); T.debug.goHome(); T.debug.setDev('pad'); T.home.ring($('b-quickgame')); T.navPress(0);
         const sides = now(); T.home.ring(document.querySelector('#t-side0 .pk-group[data-act="sheet"]')); T.navPress(0);
         const ring = document.querySelector('.padfocus'), r = [sides, now(), !!ring && $('m-filter').contains(ring) && ring.classList.contains('fl-r')];
         T.home.ring(null); T.debug.setDev('touch'); T.picker.filterClose(); T.debug.goHome(); return r;
       }, filterNow.toString());
       ok(json(kbSides) === json(['s-teams', false]) && json(kb) === json(['s-teams', true]) && kbAt === 'fl-q' && json(pad[0]) === json(['s-teams', false]) && json(pad[1]) === json(['s-teams', true]) && pad[2], `${kind}: Quick Match shows the two sides, and Your Team's Change opens the Filter at the top from the keyboard (Enter: the focus in Search) and from a controller (A: the ring on its rows) (${json([kbSides, kb, kbAt, pad])})`);
-      // Game's note fitted after a redraw with no homeFit of its own (the store's prices, Add Your Team shut, My Profile): never cut
+      // Play's note fitted after a redraw with no homeFit of its own (the store's prices, Add Your Team shut, My Profile): never cut
       const note = await page.evaluate(() => {
         const T = window.__tryline, X = T.teams, $ = id => document.getElementById(id), n = $('game-note');
         const c = document.createElement('canvas').getContext('2d'); c.font = getComputedStyle(n).font;
@@ -416,16 +416,17 @@ async function browserChecks() {
         return { them, home, after };
       });
       // Play's step with a championship saved: Continue Championship across its top, the focus on it, a controller's moves in and out of it.
-      // Since #45 the row under it is Quick Match | Competitions | Skills Duel in thirds, and Up from any of the three is on it (ui-menus.js)
+      // Since #45 the row under it was Quick Match | Competitions | Skills Duel in thirds; re-pinned 20 Dec 2026, the owner's five-mode menu:
+      // Competitions | Skills Duel in halves (Quick Match is the home's Quick Game), Up from either on it, Down from it on Competitions (ui-menus.js)
       const gstep = await page.evaluate(() => {
         const T = window.__tryline, X = T.teams, $ = id => document.getElementById(id), r = el => el.getBoundingClientRect();
         X.newChamp(X.CLUBS[0], X.CLUBS.slice(1, 6)); T.debug.goHome(); $('b-match').click();
-        const g = $('b-gcont'), q = $('b-quick'), c = $('b-comps'), d = $('b-duel'), out = { focus:document.activeElement && document.activeElement.id, shown:!g.hidden && r(g).height >= 47.5, across:Math.abs(r(g).left - r(q).left) < 1 && Math.abs(r(g).right - r(d).right) < 1 && r(g).bottom <= r(q).top, thirds:[c, d].every(b => Math.abs(r(b).width - r(q).width) < 1 && Math.abs(r(b).top - r(q).top) < 1) && r(q).right <= r(c).left && r(c).right <= r(d).left };
+        const g = $('b-gcont'), c = $('b-comps'), d = $('b-duel'), out = { focus:document.activeElement && document.activeElement.id, shown:!g.hidden && r(g).height >= 47.5, across:Math.abs(r(g).left - r(c).left) < 1 && Math.abs(r(g).right - r(d).right) < 1 && r(g).bottom <= r(c).top, halves:Math.abs(r(c).width - r(d).width) < 1 && Math.abs(r(c).top - r(d).top) < 1 && r(c).right <= r(d).left };
         T.debug.setDev('pad'); const mv = (from, dx, dy) => { T.home.ring($(from)); const to = T.navMove(0, dx, dy); return to && to.id; };
-        out.moves = [mv('hs-back', 0, 1), mv('b-gcont', 0, 1), mv('b-quick', 0, -1), mv('b-comps', 0, -1), mv('b-duel', 0, -1), mv('b-gcont', 0, -1)];
+        out.moves = [mv('hs-back', 0, 1), mv('b-gcont', 0, 1), mv('b-comps', 0, -1), mv('b-duel', 0, -1), mv('b-gcont', 0, -1)];
         T.home.ring(null); T.debug.setDev('touch'); X.setChamp(null); T.debug.goHome(); return out;
       });
-      ok(gstep.focus === 'b-gcont' && gstep.shown && gstep.across && gstep.thirds && json(gstep.moves) === json(['b-gcont', 'b-quick', 'b-gcont', 'b-gcont', 'b-gcont', 'hs-back']), `${kind}: Play's step with a championship saved: Continue Championship across the top, 48px, the focus on it, Quick Match | Competitions | Skills Duel in thirds under it; Down from Back on it, Down from it on Quick Match, Up from any of the three on it, Up from it on Back (${json(gstep)})`);
+      ok(gstep.focus === 'b-gcont' && gstep.shown && gstep.across && gstep.halves && json(gstep.moves) === json(['b-gcont', 'b-comps', 'b-gcont', 'b-gcont', 'hs-back']), `${kind}: Play's step with a championship saved: Continue Championship across the top, 48px, the focus on it, Competitions | Skills Duel in halves under it; Down from Back on it, Down from it on Competitions, Up from either on it, Up from it on Back (${json(gstep)})`);
       ok(!note.home.over && !note.after.over && note.after.t === note.home.t && note.after.t.endsWith('v ' + note.them), `${kind}: Game's Continue note fitted on the home and again after the store redraws it (the opponent never cut) (${json(note)})`);
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();

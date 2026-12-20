@@ -744,14 +744,16 @@ async function browserChecks() {
           const pair = (a, b) => { const p = box($(a)), q = box($(b)); return Math.abs(p.width - q.width) < 1.5 && Math.abs(p.top - q.top) < 1 && Math.abs(p.height - q.height) < 1.5 && p.height >= 44; };
           out.push({ state:(desk ? 'desk' : 'phone') + (app ? '+app' : '') + (busy ? '+busy' : '') + '+' + (step || 'boxes'), fits:s.scrollHeight <= s.clientHeight + 1 && s.scrollWidth <= s.clientWidth,
             lk:step !== 'team' ? !vis(lk) : vis(lk) && r.height >= 48 && r.width >= 44 && r.bottom <= innerHeight && r.left >= 0 && r.top >= list.top - 0.5 && r.bottom <= list.bottom + 0.5, overlap,
-            rows:step ? true : pair('b-match', 'b-career') && pair('b-drills', 'b-set') && Math.abs(box($('b-match')).height - box($('b-drills')).height) < 1.5 && Math.abs(box($('b-match')).left - box($('b-drills')).left) < 1 && !$('b-continue') });
+            // re-pinned 20 Dec 2026, the owner's five-mode menu: Play | Career over Manage | Train, Quick Game's bar under both rows and as wide, 44px at least
+            rows:step ? true : pair('b-match', 'b-career') && pair('b-manage', 'b-drills') && Math.abs(box($('b-match')).height - box($('b-manage')).height) < 1.5 && Math.abs(box($('b-match')).left - box($('b-manage')).left) < 1
+              && (q => q.height >= 44 && q.top >= box($('b-manage')).bottom - 0.5 && Math.abs(q.left - box($('b-manage')).left) < 1 && Math.abs(q.right - box($('b-drills')).right) < 1)(box($('b-quickgame'))) && !$('b-continue') });
         }
         X.setChamp(null); T.career.set(null); document.body.classList.remove('desk'); T.store.setNative(false); T.store.setStarted(false); T.debug.goHome();
         return out;
       });
       ok(rows.length === 48 && rows.every(r => r.fits), `${w}x${h}: the home fits without a scroll in every state, on the tiles, every step and each of Team and Settings' tabs (${rows.filter(r => !r.fits).map(r => r.state).join(', ') || 'all forty-eight'})`);
       ok(rows.every(r => r.lk && !r.overlap), `${w}x${h}: Locker is a row of Team and Settings' Team tab, in its card with Change and Add Your Team, on screen, 48px, touching no other button, in every state, and put away everywhere else (${rows.filter(r => !r.lk || r.overlap).map(r => r.state).join(', ') || 'all'})`);
-      ok(rows.every(r => r.rows), `${w}x${h}: the four tiles balanced in two even rows, Game | Career and Skill Games | Team and Settings equal and level, 44px at least, no Continue (1.10), in every state (${rows.filter(r => !r.rows).map(r => r.state).join(', ') || 'all'})`);
+      ok(rows.every(r => r.rows), `${w}x${h}: the modes balanced in two even rows, Play | Career and Manage | Train equal and level, Quick Game's bar under them as wide, 44px at least, no Continue (1.10), in every state (${rows.filter(r => !r.rows).map(r => r.state).join(', ') || 'all'})`);
       // the Locker: each tab with nothing, some and everything earned
       const tabs = await page.evaluate(() => {
         const L = window.__tryline.locker, out = [];

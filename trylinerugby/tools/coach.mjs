@@ -255,24 +255,28 @@ function playTest(real, kicker) {
 }
 
 // 8. the screens (src/ui-coach.js), as far as the stand-in page goes (no layout, and only the harness's own screens hide): which screen
-// drew is read from its title, emptied before each step. The Career tile's way to the job, the chooser and its note, the New screen's two
-// kinds, Squad Day, the team sheet's amber, a Test's result card, and Kids with Pick For Me's choices only shown
+// drew is read from its title, emptied before each step. Manage's way to the job and its note, Career and Manage each opening their own
+// (re-pinned 20 Dec 2026, the owner's five-mode menu: the Career tile's chooser and the New screen's Player | Head Coach went), Squad Day, the team sheet's amber, a Test's result card, and Kids with Pick For Me's choices only shown
 {
-  const U = T.coach, C = T.career, st = D.settings(), TITLES = { 's-coach':'hk-title', 's-coach-pick':'hw-cards', 's-coach-squad':'hq-title', 's-coach-sheet':'hz-title', 's-coach-result':'hr-title', 's-coach-end':'hv-title' };
+  const U = T.coach, C = T.career, st = D.settings(), TITLES = { 's-coach':'hk-title', 's-coach-squad':'hq-title', 's-coach-sheet':'hz-title', 's-coach-result':'hr-title', 's-coach-end':'hv-title' };
   const clear = () => { for (const id of Object.values(TITLES)) { $(id).textContent = ''; $(id).innerHTML = ''; } };
   const drew = () => Object.keys(TITLES).filter(k => $(TITLES[k]).textContent || $(TITLES[k]).innerHTML).join();
   const step = fn => { clear(); fn(); return drew(); };
+  const MARK = { 's-career-new':'cn-mine', 's-career':'cr-title', 's-coach-new':'hk-nations' };   // the stand-in page hides only its own screens: which drew is read from what it writes
+  const opens = (fn, id) => { for (const k of Object.values(MARK)) $(k).innerHTML = $(k).textContent = ''; fn(); return Object.keys(MARK).filter(k => $(MARK[k]).innerHTML || $(MARK[k]).textContent).join() === id; };
   U.set(null); C.set(null); st.last = null; st.kids = false; st.diff = 1; D.goHome();
+  ok($('manage-note').hidden && $('b-manage').dataset.saidLabel === 'Manage' && $('career-note').hidden, 'no job: Manage has no note, read as Manage');
+  ok(opens(() => $('b-manage').click(), 's-coach-new') && U.draft() && U.draft().nat && /data-n="/.test($('hk-nations').innerHTML), 'and opens New: the category and the nations, one already picked (no Player | Head Coach choice: Head Coach is Manage\'s alone)');
+  D.goHome();
   U.start({ nat:'IRE', cat:'men', seed:4 }); D.goHome();
-  ok(/^Continue · /.test($('career-note').textContent) && String($('b-career').dataset.saidLabel).startsWith('Career, Continue · '), 'a job alone: the Career tile\'s note is the job\'s: ' + $('career-note').textContent);
-  ok(step(() => $('b-career').click()) === 's-coach' && $('hk-play').textContent === 'Pick Squad', 'and the tile opens the job\'s hub, Pick Squad on Squad Day');
-  C.newOpen(); ok(U.kind() === 'player', 'with a job saved, New opens on Player (Head Coach\'s half off: one job at a time)');
-  U.kindSet('coach'); ok(U.kind() === 'player', 'and Head Coach can\'t be picked there');
-  const cr = C.create({ name:'Sam', pos:'B', num:5, club:X.CLUBS[0] }); C.set(cr); st.last = 'career'; D.goHome();
-  const crNote = $('career-note').textContent;
-  ok(step(() => $('b-career').click()) === 's-coach-pick' && /hw-career[\s\S]*hw-coach/.test($('hw-cards').innerHTML), 'both saved: the tile opens the chooser, the career first when it was played last');
-  st.last = 'coach'; D.goHome(); ok($('career-note').textContent !== crNote && $('career-note').textContent === 'Continue · ' + U.fix(U.get()), 'the tile\'s note follows the one played last: ' + $('career-note').textContent);
-  ok(step(() => $('b-career').click()) === 's-coach-pick' && /hw-coach[\s\S]*hw-career/.test($('hw-cards').innerHTML), 'and the chooser puts the job first');
+  ok(/^Continue · /.test($('manage-note').textContent) && $('manage-note').textContent === 'Continue · ' + U.fix(U.get()) && String($('b-manage').dataset.saidLabel).startsWith('Manage, Continue · ') && $('career-note').hidden && $('b-career').dataset.saidLabel === 'Career', 'a job alone: Manage\'s note is the job\'s, Career has none: ' + $('manage-note').textContent);
+  ok(step(() => $('b-manage').click()) === 's-coach' && $('hk-play').textContent === 'Pick Squad', 'and Manage opens the job\'s hub, Pick Squad on Squad Day');
+  clear(); ok(opens(() => $('b-career').click(), 's-career-new') && drew() === '', 'Career with a job and no career: New Player, the job left alone');
+  const cr = C.create({ name:'Sam', pos:'B', num:5, club:X.CLUBS[0] }); C.set(cr); st.last = 'coach'; D.goHome();
+  ok(/^Continue · /.test($('career-note').textContent) && $('career-note').textContent !== $('manage-note').textContent && $('manage-note').textContent === 'Continue · ' + U.fix(U.get()), 'both saved: each its own note, whichever was played last');
+  D.goHome(); clear(); ok(opens(() => $('b-career').click(), 's-career') && drew() === '', 'both saved: Career opens the career\'s hub');
+  D.goHome(); ok(step(() => $('b-manage').click()) === 's-coach', 'and Manage the job\'s');
+  ok(!/s-coach-pick|hw-cards|cn-kind|seven-coach|hk-newcareer/.test(read('index.html') + read('src/ui-coach.js')), 'no chooser, no Player | Head Coach, no Head Coach button in My Career, no Player Career button in the hub (20 Dec 2026, the owner\'s five-mode menu)');
   C.set(null);
   ok(step(() => U.squadOpen('pick')) === 's-coach-squad' && U.sel().size === U.HC.squad && !$('hq-go').disabled, 'Squad Day: Pick For Me\'s 12 already picked, Announce Squad on');
   const one = [...U.sel()][0]; U.squadTap(one); ok(U.sel().size === U.HC.squad - 1 && $('hq-go').disabled, 'one out: 11, Announce Squad off'); U.squadTap(one);
@@ -398,23 +402,28 @@ function playTest(real, kicker) {
   ok($('hr-title').textContent === (card.res > 0 ? 'Through' : 'Out') && /on the Toss/.test($('hr-news').innerHTML), `the card: ${$('hr-title').textContent}, ${$('hr-news').textContent.slice(0, 60)}`);
   H.set(null);
 
-  // h. a locked run never hides the other kind's free start: the chooser, its card locked and the other's New; the Unlock cards of the
-  // job's screens close back to them (Back to Career, as careerOn's)
+  // h. locks (re-pinned 20 Dec 2026, the owner's five-mode menu: Career and Manage each their own, as a locked Career was on main; the
+  // chooser in front of a locked run went): a locked job marks Manage and Manage opens the Unlock card, Career staying free for a career's
+  // first season; a locked career marks Career, Manage still free for a new job. The Unlock cards of the job's screens close Back to Head
+  // Coach (as careerOn's close Back to Career)
   S.setTier(null);
   H.start({ nat:'WAL', cat:'men', seed:9 }); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance();
   T.career.set(null); S.setTier('free'); D.goHome();
-  $('b-career').click();
-  ok(!$('s-coach-pick').hidden && $('m-store').hidden && $('hw-coach').classList.contains('locked') && !$('hw-career').classList.contains('locked') && /id="hw-career"[\s\S]*Start Career/.test($('hw-cards').innerHTML), 'a locked job and no career: the chooser, the job locked, Player\'s card New');
-  $('hw-career').click(); ok(!$('s-career-new').hidden && T.coach.kind() === 'player', 'and its New card: the New screen on Player, a free first season');
-  D.goHome(); $('b-career').click(); $('hw-coach').click();
-  ok(!$('m-store').hidden && S.ui().feature === 'coach', 'the locked job\'s card: the Unlock card');
-  S.close(); H.end();
-  const cr = T.career.create({ name:'Sam', pos:'B', num:5, club:X.CLUBS[0] }); cr.year = 2; T.career.set(cr); D.goHome(); $('b-career').click();
-  ok(!$('s-coach-pick').hidden && $('m-store').hidden && $('hw-career').classList.contains('locked') && /id="hw-coach"[\s\S]*Take the Job/.test($('hw-cards').innerHTML), 'a locked career and no job: the chooser, the career locked, Head Coach\'s card New');
-  $('hw-coach').click(); ok(!$('s-career-new').hidden && T.coach.kind() === 'coach', 'and its New card: the New screen on Head Coach, a free first Championship');
+  ok($('b-manage').classList.contains('locked') && !$('b-career').classList.contains('locked') && /^Continue · /.test($('manage-note').textContent), 'a locked job: Manage locked, its note kept; Career free (no career: a free first season)');
+  $('b-manage').click();
+  ok(!$('m-store').hidden && S.ui().feature === 'coach' && !$('s-home').hidden && $('st-back').textContent === 'Back to Menu', 'Manage opens the Unlock card on the home, the job kept');
+  S.close(); $('cn-mine').innerHTML = '';
+  $('b-career').click(); ok($('m-store').hidden && !!$('cn-mine').innerHTML && !!T.career.draft(), 'and Career opens New Player, its first season free');
+  D.goHome(); H.end();
+  const cr = T.career.create({ name:'Sam', pos:'B', num:5, club:X.CLUBS[0] }); cr.year = 2; T.career.set(cr); D.goHome();
+  ok($('b-career').classList.contains('locked') && !$('b-manage').classList.contains('locked'), 'a locked career: Career locked, Manage free (a new job is)');
+  $('b-career').click(); ok(!$('m-store').hidden && S.ui().feature === 'career', 'Career opens the Unlock card'); S.close();
+  $('hk-nations').innerHTML = '';
+  $('b-manage').click(); ok($('m-store').hidden && !!$('hk-nations').innerHTML && !!T.coach.draft(), 'and Manage opens New, a free first Championship');
+  D.goHome();
   T.career.set(null); H.start({ nat:'WAL', cat:'men', seed:9 }); H.announce(); while (H.get().stage === 'tests') H.sim();
   H.hub(); $('hv-go').click();
-  ok(!$('m-store').hidden && S.ui().feature === 'coach' && $('st-back').textContent === 'Back to Career' && $('st-msg').textContent === 'Your job is saved.', `Continue after year 1's Championship: the Unlock card, ${$('st-back').textContent}`);
+  ok(!$('m-store').hidden && S.ui().feature === 'coach' && $('st-back').textContent === 'Back to Head Coach' && $('st-msg').textContent === 'Your job is saved.', `Continue after year 1's Championship: the Unlock card, ${$('st-back').textContent}`);
   S.close(); ok(!$('s-coach-end').hidden, 'and closed, back on the window\'s end');
   S.setTier(null); H.end();
   st.kids = was[0]; st.diff = was[1]; st.last = null; D.goHome();
