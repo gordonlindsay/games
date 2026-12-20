@@ -171,6 +171,16 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     record:dayRecord, scoreReplay:dayScoreReplay, replayReady:dayReplayReady, replayDuration:dayReplayDuration, drawReplay:dayDrawReplay,
     watch:dayStartReplay, watching:dayWatching, stop:dayStopReplay, watchFrame:dayWatchFrame,
     skip:daySkipIntro, cue:dayCue, tuning:DAY_TUNE },
+  coach:{ HC, W:HC_W, KEYS:HC_KEYS, PROFILE:HC_PROFILE, ALT:HC_ALT, FIT_NAMES:HC_FIT_NAMES, WINDOWS:HC_WINDOWS, STAGES:HC_STAGES, SUMMER:HC_SUMMER, TARGET:HC_TARGET, NEWS:HC_NEWS_LINES, EVERY:HC_EVERY,
+    POOLS:HC_NAME_POOLS, FROM:HC_NAME_FROM, DENY:HC_NAME_DENY, SPONSOR:HC_NAME_SPONSOR, nameOk:hcNameOk, nameKey:hcNameKey, deny:hcDeny, nameDraw:hcNameDraw, name:hcName, rng:hcRng, row:hcRow, pts:hcPts, cap:hcCap,
+    poolNew:hcPoolNew, calibrate:hcCalibrate, firstSeven:hcFirstSeven, blendOf:hcBlendOf, manAbility:hcManAbility, rating:hcRating, overall:hcOverall, pickSeven:hcPickSeven, pickSquad:hcPickSquad, starsOf:hcStarsOf, develop:hcDevelop, academy:hcAcademy, fitness:hcFitness, formPlayed:hcFormPlayed, kickers:hcKickers, pickKicker:hcPickKicker, calTarget:hcCalTarget, careerKicker, careerGoalNat,
+    get:() => headCoach, set:v => { headCoach = v; }, clean:cleanCoach, nations:hcNations, nation:hcNation, defaultNation:hcDefaultNation, calendar:hcCalendar, create:hcNew, start:hcStart, end:hcEnd, open:hcOpen, locked:hcLocked, free:storeCoachFree,
+    ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, auto:hcAuto, kids:hcKids, swap:hcSwap, captain:hcCaptainSet, kicker:hcKickerSet, recordAs:hcRecord, openWindow:hcOpenWindow,
+    shirtOptions:hcShirtOptions, mood:hcMood, blend:hcBlend, sideFor:hcSideFor, play:hcPlay, arm:hcArm, sim:hcSim, record:hcRecordResult, last:() => hcLast, outcome:hcOutcome, target:hcTargetFor, targetLine:hcTargetLine, targetText:hcTargetText,
+    advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
+    hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
+    squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, shirtTap:n => { hkShirt = n; renderHcSheet(); }, playGo:hcPlayGo, simGo:hcSimGo,
+    afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; } },   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
   GAME_VERSION,
   get M() { return M; } };
 

@@ -89,7 +89,7 @@ export const LISTING_MOMENTS = [
     for (let i = 0; i < 24; i++) T.update(T.STEP);
     M.paused = true;
   }, wait:700 },
-  { id:'teams', name:'Team Picker', stage:() => { document.getElementById('b-quick').click(); }, wait:700 },   // Quick Match's, which is free
+  { id:'teams', name:'Team Picker', stage:() => { document.getElementById('b-quickgame').click(); }, wait:700 },   // the Quick Match bar's (Quick Match's picker), which is free
   { id:'home', name:'Home', stage:() => {}, wait:900 },
   { id:'career', name:'Career', full:true, stage:() => {   // a rookie's first year at his club (club seasons): the card, the year's first round and its dilemma
     const T = window.__tryline, X = T.teams;

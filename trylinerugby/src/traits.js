@@ -68,7 +68,7 @@ function traitsArm() {
   if (!M.arcade) return;
   const mine = M.career && M.careerP ? M.careerP : null;
   for (const t of [0, 1]) {
-    const stars = teamStars(realBase(M.nat[t]), t === 0 && mine ? [mine.n] : null);   // the side as it is: this week's Form brings no star (src/results.js)
+    const stars = t === 0 && M.hc && typeof hcTeamStars === 'function' ? hcTeamStars() : teamStars(realBase(M.nat[t]), t === 0 && mine ? [mine.n] : null);   // the side as it is: this week's Form brings no star (src/results.js). A Head Coach Test's seven: each star on the named man whose own skill brings it (hcStarsOf, src/coach-squad.js), never on the blend
     for (const p of M.players) if (p.team === t && stars.has(p.n)) p.tr = Object.fromEntries(stars.get(p.n).map(id => [id, true]));
   }
   if (mine) { const ids = careerTraitIds(career); mine.tr = ids.length ? Object.fromEntries(ids.map(id => [id, true])) : null; }
@@ -126,7 +126,7 @@ function traitTouch(team, x, y) {                          // metres more on a p
 const traitKicker = team => (M && M.arcade ? M.players.find(q => q.team === team && traitOn(q, 'boot')) || null : null);
 function traitBand(g) {                                    // bandOf's multiplier on the goal kick's band: the man kicking it, or for a place kick the man who will
   if (!M || !M.arcade) return 1;
-  const k = g.kicker || (g.type === 'set' ? (M.career && careerKicker(g.team)) || traitKicker(g.team) : null);
+  const k = g.kicker || (g.type === 'set' ? ((M.career || M.hc) && careerKicker(g.team)) || traitKicker(g.team) : null);
   return traitOn(k, 'boot') ? TRAIT.boot.band : 1;
 }
 

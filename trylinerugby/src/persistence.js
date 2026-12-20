@@ -26,7 +26,7 @@ const COACH_LINE = {
   sprint: K_('Hold Sprint for a burst'),
   ruck: K_('Steer your player to the ball. The referee decides the rest'),
 };
-const HOME_LAST = ['champ', 'career'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last)
+const HOME_LAST = ['champ', 'career', 'coach'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last); coach: a Head Coach Test (src/coach.js), apart from the player career's. Since 20 Dec 2026 (the owner's five-mode menu) each has its own box's note and the home reads this nowhere: kept so saves round-trip, and for the tools (homeUnder)
 const PICK_KEY = /^[A-Za-z0-9-]{1,24}$/, PICK_GROUP = /^[a-z0-9.-]{1,24}$/;   // a team's key (keyOf: a code, a made team's, a My League side's) and a ladder group's (pickLadder)
 const PICK_RECENT = 3, PICK_FAV = 12;   // Recent: a side's last three picks; Favourites: twelve at most, the oldest dropped
 // Keep the saved-value readers usable on their own in season migrations.
@@ -41,6 +41,7 @@ Object.defineProperties(settings, {
 });
 let champ = null, custom = [], champHistory = [], seasonSerial = 0;
 let career = null;   // the player career (src/career.js): its own seasons, never the championship's
+let headCoach = null;   // the Head Coach job (src/coach.js), saved as the field coach: kept apart from the career, and written only while there is one
 let cup = null, cupTurn = 0;   // Championship mode's cup under way (src/cups.js), and how many Home Nations Tours it has started, for the host in turn; saved only once there is one
 let importLeague = null;   // an imported league's other sides, { teams }, cleaned by cleanImportLeague (src/import.js)
 /* The profile (src/profile.js): the age group, the gender (the player's sex, set with the look) and the look, asked once on a new game's first launch and changed from My
@@ -298,6 +299,7 @@ function restore(s) {
   }
   if ('champ' in s) champ = s.champ == null ? null : cleanChamp(s.champ);
   if ('career' in s) career = s.career == null || typeof cleanCareer !== 'function' ? null : cleanCareer(s.career);
+  if ('coach' in s) headCoach = s.coach == null || typeof cleanCoach !== 'function' ? null : cleanCoach(s.coach);   // a save from before Head Coach has none, and loads as it did
   const moved = new Map();                                 // league sides recoded as the league is read (importRecode, once the rest is read too)
   if ('importLeague' in s) importLeague = s.importLeague == null ? null : cleanImportLeague(s.importLeague, moved);
   if ('store' in s) storeBought = typeof cleanStore === 'function' ? cleanStore(s.store) : [];
@@ -325,7 +327,7 @@ function load() {
 function saveWith(s) {
   if (!M?.career || !M.careerDone || M.lockerDone) careerBests(career);
   if (typeof nativeMirror === 'function') nativeMirror();   // the Try Line app copies this save into Preferences once it is written (native.js)
-  try { localStorage.setItem(STORE, JSON.stringify({ records:Object.keys(records).length?records:undefined, settings:s, champ, custom, champHistory, seasonSerial, career, importLeague, cup:cup || undefined, cupTurn:cupTurn || undefined, store:storeBought.length ? { owned:storeBought } : undefined, locker:typeof lockerSaved === 'function' ? lockerSaved() : undefined, form:formRec.length ? formRec : undefined, profile:typeof profileSaved === 'function' ? profileSaved() : undefined })); } catch (e) { /* private mode, or full */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ records:Object.keys(records).length?records:undefined, settings:s, champ, custom, champHistory, seasonSerial, career, importLeague, cup:cup || undefined, cupTurn:cupTurn || undefined, coach:headCoach || undefined, store:storeBought.length ? { owned:storeBought } : undefined, locker:typeof lockerSaved === 'function' ? lockerSaved() : undefined, form:formRec.length ? formRec : undefined, profile:typeof profileSaved === 'function' ? profileSaved() : undefined })); } catch (e) { /* private mode, or full */ }
 }
 function save() {
   if (practice) return; // practice never writes settings, tutorial progress or a championship

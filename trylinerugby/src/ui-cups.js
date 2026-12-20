@@ -68,7 +68,7 @@ function cupEuroStart() {
 
 /* Full time in a cup match in Championship mode: the result into the cup, in the fixture's order. */
 function cupRecordMatch() {
-  if (!cup || !M || M.cup !== cup.id || M.career || M.demo || M.two || practice || M.cupResultDone) return false;
+  if (!cup || !M || M.cup !== cup.id || M.career || M.hc || M.demo || M.two || practice || M.cupResultDone) return false;
   const fx = cupFixture(cup);
   if (!fx) return false;
   const home = fx.home === cup.user;
@@ -149,7 +149,7 @@ function cupVerdict(c, k) {
   return { text:cupHow(m, T_(CUP_THROUGH[cupStage(c, k + 1)])), good:true };
 }
 function cupBreakLine() {                                  // the full-time card, once the result is in (M.cupResultDone)
-  const c = M && M.cup ? (M.career ? career && career.cup : cup) : null;
+  const c = M && M.cup ? (M.hc ? headCoach && headCoach.cup : M.career ? career && career.cup : cup) : null;   // a Head Coach World Cup Test reads the job's cup
   if (!c || !M.cupResultDone || c.id !== M.cup) return '';
   const k = cupLastRound(c);
   return k < 0 ? '' : cupVerdict(c, k).text;

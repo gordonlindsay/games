@@ -93,11 +93,12 @@ function startMatch(u, c, isChamp, o) {
 }
 function exitMatch() {
   if (practice) { practiceLeave(); return; }
-  const wasChamp = M && M.champ, wasCareer = M && M.career, wasCup = M && M.cup;
+  const wasChamp = M && M.champ, wasCareer = M && M.career, wasCup = M && M.cup, wasHc = !!(M && M.hc);
   setTwo(false);                                           // the menus are one player's again; the join screen switches the seats back on
   series = { w:[0, 0], d:0 }; navOnly = null;              // a two-player series ends with the visit to the menu
   startDemo();
-  if (wasCareer && career) careerOpen();
+  if (wasHc && typeof hcBack === 'function') hcBack();   // a Head Coach Test: back to the job (src/coach.js)
+  else if (wasCareer && career) careerOpen();
   else if (wasChamp && champ) { renderHub(); showScreen('s-hub'); }
   else if (wasCup && cup) { renderCup(); showScreen('s-cup'); }   // a cup in Championship mode (src/ui-cups.js)
   else goHome();

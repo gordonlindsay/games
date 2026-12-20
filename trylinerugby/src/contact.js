@@ -193,7 +193,7 @@ function tackle(c, q, o) {
   if (practice && practiceTackle(c, q)) return;
   o = o || {};
   M.stats.tackles++;
-  if (M.career) careerDeed('tackles', q);                  // a career match: a tackle by your player
+  if (M.career || M.hc) careerDeed('tackles', q);         // a career match: a tackle by your player; a Head Coach Test: every man's, for his form
   const team = c.team, d = dirOf(team);
   if (o.tier == null) {                                      // the duels' tackles and Big Hit, and the drop-goal smother: the old body, with no new random draw
     c.down = 1.25; c.vx *= 0.2; c.vy *= 0.2; c.drop = null;

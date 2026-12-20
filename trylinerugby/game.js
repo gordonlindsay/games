@@ -728,6 +728,8 @@ LANG_WORDS.fr = {
   "Competitions":"Compétitions",
   "Back to Play":"Retour",
   "Skill Games":"Mini-jeux",
+  "Manage":"Diriger",
+  "Train Skills":"S’entraîner",
   "Team and Settings":"Équipe et réglages",
   "Version {0}":"Version {0}",
   "a suggestion waiting":"une suggestion t’attend",
@@ -2279,6 +2281,59 @@ LANG_WORDS.fr = {
   "Turn all game audio on or off":"Active ou coupe tout le son du jeu",
   "Play commentary when sound is on":"Écoute les commentaires quand le son est activé",
   "Audio":"Audio",
+  "Head Coach":"Sélectionneur",
+  "Fresh":"Frais",
+  "Tired":"Fatigué",
+  "Spent":"Épuisé",
+  "Summer Tests":"Tests d’été",
+  "Win the Championship":"Gagner le Championnat",
+  "Finish in the top two":"Finir dans les deux premiers",
+  "Finish in the top three":"Finir dans les trois premiers",
+  "Finish in the top four":"Finir dans les quatre premiers",
+  "Avoid the Wooden Spoon":"Éviter la Cuillère de bois",
+  "Reach the Final":"Atteindre la finale",
+  "Reach the Semi-Finals":"Atteindre les demi-finales",
+  "Reach the Quarter-Finals":"Atteindre les quarts",
+  "Win a pool match":"Gagner un match de poule",
+  "First cap for {0}":"Première sélection pour {0}",
+  "{0} reaches {1} caps":"{0} atteint {1} sélections",
+  "{0} takes a knock and misses the next Test":"{0} est touché et manque le prochain Test",
+  "{0} is in form":"{0} est en forme",
+  "Target met: {0}":"Objectif atteint : {0}",
+  "Target missed: {0}":"Objectif manqué : {0}",
+  "Win {0} Summer Test":"Gagner {0} Test d’été",
+  "Win {0} Summer Tests":"Gagner {0} Tests d’été",
+  "Your job is saved.":"Ton poste est enregistré.",
+  "In Form":"En forme",
+  "Out of Form":"En méforme",
+  "Potential {0} of 3":"Potentiel {0} sur 3",
+  "Close Season":"Intersaison",
+  "Target":"Objectif",
+  "Tests":"Tests",
+  "Squad Day":"Annonce de l’effectif",
+  "Pick Squad":"Choisir l’effectif",
+  "Pick Team":"Composer l’équipe",
+  "{0} of {1} picked":"{0} sur {1} choisis",
+  "Knock":"Touché",
+  "Age {0}":"{0} ans",
+  "Caps":"Sélections",
+  "Fitness":"Forme physique",
+  "Potential":"Potentiel",
+  "Also plays {0}##a second position":"Joue aussi {0}",
+  "In for {0}":"Remplace {0}",
+  "Captain":"Capitaine",
+  "Goal Kicker":"Buteur",
+  "Everyone is a year older.":"Tout le monde a un an de plus.",
+  "Retired":"Retraités",
+  "Nobody retired.":"Personne n’a pris sa retraite.",
+  "Academy":"Académie",
+  "Nobody new this year.":"Aucun nouveau cette année.",
+  "Start Year {0}":"Commencer l’année {0}",
+  "Take the Job":"Accepter le poste",
+  "Pick For Me":"Choix auto",
+  "Announce Squad":"Annoncer l’effectif",
+  "Sim":"Simuler",
+  "Save Name":"Enregistrer le nom",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -2788,6 +2843,8 @@ LANG_WORDS.es = {
   "Competitions":"Competencias",
   "Back to Play":"Volver al menú Jugar",
   "Skill Games":"Destrezas",
+  "Manage":"Dirigir",
+  "Train Skills":"Entrenar destrezas",
   "Team and Settings":"Equipo y ajustes",
   "Version {0}":"Versión {0}",
   "a suggestion waiting":"hay una sugerencia",
@@ -4339,6 +4396,59 @@ LANG_WORDS.es = {
   "Turn all game audio on or off":"Activar o desactivar todo el sonido del juego",
   "Play commentary when sound is on":"Escuchar los comentarios con el sonido activado",
   "Audio":"Audio",
+  "Head Coach":"Seleccionador",
+  "Fresh":"Fresco",
+  "Tired":"Cansado",
+  "Spent":"Agotado",
+  "Summer Tests":"Tests de verano",
+  "Win the Championship":"Ganar el Campeonato",
+  "Finish in the top two":"Terminar entre los dos primeros",
+  "Finish in the top three":"Terminar entre los tres primeros",
+  "Finish in the top four":"Terminar entre los cuatro primeros",
+  "Avoid the Wooden Spoon":"Evitar la Cuchara de Madera",
+  "Reach the Final":"Llegar a la final",
+  "Reach the Semi-Finals":"Llegar a semifinales",
+  "Reach the Quarter-Finals":"Llegar a cuartos",
+  "Win a pool match":"Ganar un partido de grupo",
+  "First cap for {0}":"Debut internacional de {0}",
+  "{0} reaches {1} caps":"{0} llega a {1} caps",
+  "{0} takes a knock and misses the next Test":"{0} sufre un golpe y se pierde el próximo Test",
+  "{0} is in form":"{0} está en forma",
+  "Target met: {0}":"Objetivo cumplido: {0}",
+  "Target missed: {0}":"Objetivo fallado: {0}",
+  "Win {0} Summer Test":"Ganar {0} Test de verano",
+  "Win {0} Summer Tests":"Ganar {0} Tests de verano",
+  "Your job is saved.":"Tu puesto está guardado.",
+  "In Form":"En forma",
+  "Out of Form":"Fuera de forma",
+  "Potential {0} of 3":"Potencial {0} de 3",
+  "Close Season":"Entretemporada",
+  "Target":"Objetivo",
+  "Tests":"Tests",
+  "Squad Day":"Convocatoria",
+  "Pick Squad":"Elegir convocados",
+  "Pick Team":"Elegir equipo",
+  "{0} of {1} picked":"{0} de {1} elegidos",
+  "Knock":"Tocado",
+  "Age {0}":"{0} años",
+  "Caps":"Caps",
+  "Fitness":"Estado físico",
+  "Potential":"Potencial",
+  "Also plays {0}##a second position":"También juega de {0}",
+  "In for {0}":"Sustituye a {0}",
+  "Captain":"Capitán",
+  "Goal Kicker":"Pateador",
+  "Everyone is a year older.":"Todos tienen un año más.",
+  "Retired":"Retirados",
+  "Nobody retired.":"Nadie se retiró.",
+  "Academy":"Academia",
+  "Nobody new this year.":"Nadie nuevo este año.",
+  "Start Year {0}":"Empezar el año {0}",
+  "Take the Job":"Aceptar el puesto",
+  "Pick For Me":"Elegir por mí",
+  "Announce Squad":"Anunciar convocados",
+  "Sim":"Simular",
+  "Save Name":"Guardar nombre",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4848,6 +4958,8 @@ LANG_WORDS.it = {
   "Competitions":"Competizioni",
   "Back to Play":"Indietro",
   "Skill Games":"Minigiochi",
+  "Manage":"Gestisci",
+  "Train Skills":"Allena le abilità",
   "Team and Settings":"Squadra e opzioni",
   "Version {0}":"Versione {0}",
   "a suggestion waiting":"un suggerimento in attesa",
@@ -6399,6 +6511,59 @@ LANG_WORDS.it = {
   "Turn all game audio on or off":"Attiva o disattiva tutto l’audio del gioco",
   "Play commentary when sound is on":"Ascolta la telecronaca quando l’audio è attivo",
   "Audio":"Audio",
+  "Head Coach":"Commissario tecnico",
+  "Fresh":"Fresco",
+  "Tired":"Stanco",
+  "Spent":"Sfinito",
+  "Summer Tests":"Test estivi",
+  "Win the Championship":"Vincere il Campionato",
+  "Finish in the top two":"Chiudere tra le prime due",
+  "Finish in the top three":"Chiudere tra le prime tre",
+  "Finish in the top four":"Chiudere tra le prime quattro",
+  "Avoid the Wooden Spoon":"Evitare il Cucchiaio di legno",
+  "Reach the Final":"Arrivare in finale",
+  "Reach the Semi-Finals":"Arrivare in semifinale",
+  "Reach the Quarter-Finals":"Arrivare ai quarti",
+  "Win a pool match":"Vincere una partita del girone",
+  "First cap for {0}":"Prima presenza per {0}",
+  "{0} reaches {1} caps":"{0} arriva a {1} presenze",
+  "{0} takes a knock and misses the next Test":"{0} prende un colpo e salta il prossimo Test",
+  "{0} is in form":"{0} è in forma",
+  "Target met: {0}":"Obiettivo raggiunto: {0}",
+  "Target missed: {0}":"Obiettivo mancato: {0}",
+  "Win {0} Summer Test":"Vincere {0} Test estivo",
+  "Win {0} Summer Tests":"Vincere {0} Test estivi",
+  "Your job is saved.":"Il tuo incarico è salvato.",
+  "In Form":"In forma",
+  "Out of Form":"Fuori forma",
+  "Potential {0} of 3":"Potenziale {0} su 3",
+  "Close Season":"Pausa stagionale",
+  "Target":"Obiettivo",
+  "Tests":"Test",
+  "Squad Day":"Convocazioni",
+  "Pick Squad":"Scegli i convocati",
+  "Pick Team":"Scegli la formazione",
+  "{0} of {1} picked":"{0} su {1} scelti",
+  "Knock":"Acciaccato",
+  "Age {0}":"{0} anni",
+  "Caps":"Presenze",
+  "Fitness":"Condizione",
+  "Potential":"Potenziale",
+  "Also plays {0}##a second position":"Gioca anche da {0}",
+  "In for {0}":"Al posto di {0}",
+  "Captain":"Capitano",
+  "Goal Kicker":"Piazzatore",
+  "Everyone is a year older.":"Tutti hanno un anno in più.",
+  "Retired":"Ritirati",
+  "Nobody retired.":"Nessuno si è ritirato.",
+  "Academy":"Accademia",
+  "Nobody new this year.":"Nessun nuovo arrivo quest’anno.",
+  "Start Year {0}":"Inizia l’anno {0}",
+  "Take the Job":"Accetta l’incarico",
+  "Pick For Me":"Scegli per me",
+  "Announce Squad":"Annuncia i convocati",
+  "Sim":"Simula",
+  "Save Name":"Salva il nome",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6908,6 +7073,8 @@ LANG_WORDS.ja = {
   "Competitions":"大会",
   "Back to Play":"プレーへもどる",
   "Skill Games":"スキルゲーム",
+  "Manage":"監督モード",
+  "Train Skills":"スキル練習",
   "Team and Settings":"チームと設定",
   "Version {0}":"バージョン {0}",
   "a suggestion waiting":"おすすめのお知らせあり",
@@ -8459,6 +8626,59 @@ LANG_WORDS.ja = {
   "Turn all game audio on or off":"ゲームの音をすべてオン・オフ",
   "Play commentary when sound is on":"サウンドがオンのとき実況を流す",
   "Audio":"サウンド",
+  "Head Coach":"ヘッドコーチ",
+  "Fresh":"万全",
+  "Tired":"疲労",
+  "Spent":"限界",
+  "Summer Tests":"夏のテストマッチ",
+  "Win the Championship":"選手権で優勝",
+  "Finish in the top two":"2位以内",
+  "Finish in the top three":"3位以内",
+  "Finish in the top four":"4位以内",
+  "Avoid the Wooden Spoon":"最下位を避ける",
+  "Reach the Final":"決勝進出",
+  "Reach the Semi-Finals":"準決勝進出",
+  "Reach the Quarter-Finals":"準々決勝進出",
+  "Win a pool match":"プール戦で1勝",
+  "First cap for {0}":"{0}が初キャップ",
+  "{0} reaches {1} caps":"{0}が{1}キャップに到達",
+  "{0} takes a knock and misses the next Test":"{0}が負傷、次のテストマッチを欠場",
+  "{0} is in form":"{0}が好調",
+  "Target met: {0}":"目標達成：{0}",
+  "Target missed: {0}":"目標未達：{0}",
+  "Win {0} Summer Test":"夏のテストマッチで{0}勝",
+  "Win {0} Summer Tests":"夏のテストマッチで{0}勝",
+  "Your job is saved.":"ヘッドコーチの仕事は保存されています。",
+  "In Form":"好調",
+  "Out of Form":"不調",
+  "Potential {0} of 3":"将来性 {0}/3",
+  "Close Season":"オフシーズン",
+  "Target":"目標",
+  "Tests":"試合",
+  "Squad Day":"メンバー発表",
+  "Pick Squad":"メンバーを選ぶ",
+  "Pick Team":"先発を選ぶ",
+  "{0} of {1} picked":"{1}人中{0}人を選択",
+  "Knock":"負傷",
+  "Age {0}":"{0}歳",
+  "Caps":"キャップ",
+  "Fitness":"コンディション",
+  "Potential":"将来性",
+  "Also plays {0}##a second position":"{0}もできる",
+  "In for {0}":"{0}の代わり",
+  "Captain":"キャプテン",
+  "Goal Kicker":"キッカー",
+  "Everyone is a year older.":"全員が1歳年をとった。",
+  "Retired":"引退",
+  "Nobody retired.":"引退した選手はいない。",
+  "Academy":"アカデミー",
+  "Nobody new this year.":"今年の新加入はなし。",
+  "Start Year {0}":"{0}年目を始める",
+  "Take the Job":"就任する",
+  "Pick For Me":"おまかせ",
+  "Announce Squad":"メンバーを発表",
+  "Sim":"シミュレート",
+  "Save Name":"名前を保存",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -10093,7 +10313,7 @@ function realDelta(t) {
    card shows +1 on one ability and +0.5 on the other. The fixture says the step (they play a step up this week) so a +1.5 reads as a
    change of level; the points still play, because capping them would drop the half the owner asked to keep. A side at 5 everywhere has nowhere for it, and plays as it is. */
 function realSide(t) {
-  const d = t && typeof t === 'object' ? realDelta(t) : 0;
+  const d = t && typeof t === 'object' && !t.hc ? realDelta(t) : 0;   // a Head Coach side (hc): its men's own form, never its nation's week
   if (!d) return t;
   const base = Object.fromEntries(ABILITIES.map(([k]) => [k, abilityOf(t, k)]));
   const whole = Math.trunc(d), part = d - whole, out = abilitiesFor(base, rateOf(t) + whole);
@@ -10240,6 +10460,7 @@ const squadCount = names => (Array.isArray(names) ? names.filter(Boolean).length
 function squadName(p) {
   if (!p || typeof M === 'undefined' || !M || M.demo || M.auto || M.headless || (typeof practice !== 'undefined' && practice)) return '';
   if (M.career && p === M.careerP) return '';
+  if (M.hc) return p.team === 0 && typeof hcManName === 'function' ? hcManName(p.n) : '';   // a Head Coach Test: your seven by the names they go by (src/coach.js), on any tier; the other side has none
   if (typeof storeHas === 'function' && !storeHas('create')) return '';
   const side = M.nat && M.nat[p.team], key = side && side.key;
   if (!key || !Number.isInteger(p.n) || p.n < 1 || p.n > SQUAD_SIZE) return '';
@@ -10275,7 +10496,7 @@ const COACH_LINE = {
   sprint: K_('Hold Sprint for a burst'),
   ruck: K_('Steer your player to the ball. The referee decides the rest'),
 };
-const HOME_LAST = ['champ', 'career'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last)
+const HOME_LAST = ['champ', 'career', 'coach'];   // what Continue on the home picks up where both are under way: the one whose match started last (settings.last); coach: a Head Coach Test (src/coach.js), apart from the player career's. Since 20 Dec 2026 (the owner's five-mode menu) each has its own box's note and the home reads this nowhere: kept so saves round-trip, and for the tools (homeUnder)
 const PICK_KEY = /^[A-Za-z0-9-]{1,24}$/, PICK_GROUP = /^[a-z0-9.-]{1,24}$/;   // a team's key (keyOf: a code, a made team's, a My League side's) and a ladder group's (pickLadder)
 const PICK_RECENT = 3, PICK_FAV = 12;   // Recent: a side's last three picks; Favourites: twelve at most, the oldest dropped
 // Keep the saved-value readers usable on their own in season migrations.
@@ -10290,6 +10511,7 @@ Object.defineProperties(settings, {
 });
 let champ = null, custom = [], champHistory = [], seasonSerial = 0;
 let career = null;   // the player career (src/career.js): its own seasons, never the championship's
+let headCoach = null;   // the Head Coach job (src/coach.js), saved as the field coach: kept apart from the career, and written only while there is one
 let cup = null, cupTurn = 0;   // Championship mode's cup under way (src/cups.js), and how many Home Nations Tours it has started, for the host in turn; saved only once there is one
 let importLeague = null;   // an imported league's other sides, { teams }, cleaned by cleanImportLeague (src/import.js)
 /* The profile (src/profile.js): the age group, the gender (the player's sex, set with the look) and the look, asked once on a new game's first launch and changed from My
@@ -10547,6 +10769,7 @@ function restore(s) {
   }
   if ('champ' in s) champ = s.champ == null ? null : cleanChamp(s.champ);
   if ('career' in s) career = s.career == null || typeof cleanCareer !== 'function' ? null : cleanCareer(s.career);
+  if ('coach' in s) headCoach = s.coach == null || typeof cleanCoach !== 'function' ? null : cleanCoach(s.coach);   // a save from before Head Coach has none, and loads as it did
   const moved = new Map();                                 // league sides recoded as the league is read (importRecode, once the rest is read too)
   if ('importLeague' in s) importLeague = s.importLeague == null ? null : cleanImportLeague(s.importLeague, moved);
   if ('store' in s) storeBought = typeof cleanStore === 'function' ? cleanStore(s.store) : [];
@@ -10574,7 +10797,7 @@ function load() {
 function saveWith(s) {
   if (!M?.career || !M.careerDone || M.lockerDone) careerBests(career);
   if (typeof nativeMirror === 'function') nativeMirror();   // the Try Line app copies this save into Preferences once it is written (native.js)
-  try { localStorage.setItem(STORE, JSON.stringify({ records:Object.keys(records).length?records:undefined, settings:s, champ, custom, champHistory, seasonSerial, career, importLeague, cup:cup || undefined, cupTurn:cupTurn || undefined, store:storeBought.length ? { owned:storeBought } : undefined, locker:typeof lockerSaved === 'function' ? lockerSaved() : undefined, form:formRec.length ? formRec : undefined, profile:typeof profileSaved === 'function' ? profileSaved() : undefined })); } catch (e) { /* private mode, or full */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ records:Object.keys(records).length?records:undefined, settings:s, champ, custom, champHistory, seasonSerial, career, importLeague, cup:cup || undefined, cupTurn:cupTurn || undefined, coach:headCoach || undefined, store:storeBought.length ? { owned:storeBought } : undefined, locker:typeof lockerSaved === 'function' ? lockerSaved() : undefined, form:formRec.length ? formRec : undefined, profile:typeof profileSaved === 'function' ? profileSaved() : undefined })); } catch (e) { /* private mode, or full */ }
 }
 function save() {
   if (practice) return; // practice never writes settings, tutorial progress or a championship
@@ -10618,7 +10841,7 @@ function coachMark(id) { if (!tipSeen(id)) { settings.tips.push(id); save(); } }
    ========================================================= */
 const STORE_WEB_TIER = 'full';             // the web build: 'full' now, 'free' at launch (trylinerugby/store/README.md)
 const STORE_FULL = 'tryline.full';         // Full Game, £1.99; Super Fan, £3.99 (prices live in App Store Connect and Play Console)
-const STORE_FULL_HAS = ['champ', 'career', 'create', 'hard', 'legends', 'teams', 'import'];   // legends: a Legends side unlocked in the Locker is played with the Full Game (src/locker.js); won on any tier. teams: every side in Quick Match (storeTeamFree)
+const STORE_FULL_HAS = ['champ', 'career', 'coach', 'create', 'hard', 'legends', 'teams', 'import'];   // legends: a Legends side unlocked in the Locker is played with the Full Game (src/locker.js); won on any tier. teams: every side in Quick Match (storeTeamFree). coach: Head Coach (src/coach.js), year 1's Championship free (storeCoachFree)
 /* Add Your Team (the import) is the Full Game's (the owner, 2026-12-17; Super Fan's alone before, so a supporter of a club with no
    partnership had to buy another club's). false keeps it out of the app altogether, bought or not, and out of the Unlock card: it stays
    false until Pitchero's terms are settled and the privacy answers are updated (store-listing/LAUNCH_CHECKLIST.md). The web on 'full' has it either way. */
@@ -10701,6 +10924,9 @@ function storeHas(f) {
    in year 1's league. Continue on that screen is the Full Game's (careerOn, src/ui-career.js), and so is everything after it; the career
    stays saved, only locked. Start New Career gives another first season, as often as he likes. */
 const storeSeasonFree = () => typeof career === 'undefined' || !career || (career.year === 1 && career.phase === 'league');
+/* Head Coach's twin (the plan approved 2026-12-20): a new job, and a job still in year 1's Championship, its Tests and the table that ends
+   it, on every tier. Continue on that screen (hcAdvance) is the Full Game's, and so is everything after it; the job stays saved, only locked. */
+const storeCoachFree = () => typeof headCoach === 'undefined' || !headCoach || (headCoach.year === 1 && headCoach.win === 'champ' && headCoach.stage !== 'close');
 /* ---------- the free tier's teams (the owner, 2026-12-09) ----------
    Quick Match on the free tier plays, on both sides: your own club (My Team's, myClubTeam), every other club in its league, and the
    category's twelve nations. With no club picked, England's top league (the Premiership) stands in for your club's. Everything else
@@ -11883,7 +12109,7 @@ function tackle(c, q, o) {
   if (practice && practiceTackle(c, q)) return;
   o = o || {};
   M.stats.tackles++;
-  if (M.career) careerDeed('tackles', q);                  // a career match: a tackle by your player
+  if (M.career || M.hc) careerDeed('tackles', q);         // a career match: a tackle by your player; a Head Coach Test: every man's, for his form
   const team = c.team, d = dirOf(team);
   if (o.tier == null) {                                      // the duels' tackles and Big Hit, and the drop-goal smother: the old body, with no new random draw
     c.down = 1.25; c.vx *= 0.2; c.vy *= 0.2; c.drop = null;
@@ -12213,7 +12439,7 @@ function scoreTry(p) {
   M.score[team] += M.rules.points.try; M.tries[team]++;
   dayScoreReplay(team);
   matchdayEvent('try',team);
-  if (M.career) careerDeed('tries', p);                    // a career match: a try by your player
+  if (M.career || M.hc) careerDeed('tries', p);           // a career match: a try by your player; a Head Coach Test: every man's, for his form
   heat(team, 'try'); fireOut(1 - team);                    // a try lights the scorers and puts the other side out
   goldenScored();
   placeBall(clamp(p.x,0,120), clamp(p.y,0,70));
@@ -12228,7 +12454,7 @@ function conversion(team, y) {
 function goalKick(team, x, y, kind, g0) {
   placeBall(x, y);
   const d = dirOf(team);
-  const k = (M.career && careerKicker(team)) || traitKicker(team) || nearestFree(team, x, y) || M.players.find(p => p.team === team);   // a career match: your player takes your side's goal kicks; otherwise a Long Boot takes them (src/traits.js)
+  const k = ((M.career || M.hc) && careerKicker(team)) || traitKicker(team) || nearestFree(team, x, y) || M.players.find(p => p.team === team);   // a career match: your player takes your side's goal kicks; otherwise a Long Boot takes them (src/traits.js)
   k.x = x - d*2.2; k.y = y; k.vx = k.vy = 0; k.fx = d; k.fy = 0;
   for (const p of M.players) if (p !== k && hyp(p.x-x, p.y-y) < 5) { p.x -= d*6; }
   const g = g0 || makeGoal(team, x, y, kind, k);
@@ -12284,7 +12510,7 @@ function windNow(team) {                                   // the match wind as 
 function goalOf(team, wx, wy, kind, kicker, W) {          // a kick's geometry and band in the given wind, drawing nothing random
   const f = toFrame(team, wx, wy);
   const g = { team, kind, type:kind === 'drop' ? 'drop' : 'set', wx, wy, x:f.x, y:f.y, beta:Math.atan2(35 - f.y, 110 - f.x), dist:hyp(110 - f.x, 35 - f.y), ang:Math.abs(f.y - 35)/35,
-    kicking:(M.career ? careerGoalNat(team, kicker, kind) : M.nat[team]).kicking, di:isHuman(team) ? levelOf(team) : 1, kicker, W:{ x:W.x, y:W.y, mph:W.mph },
+    kicking:(M.career || M.hc ? careerGoalNat(team, kicker, kind) : M.nat[team]).kicking, di:isHuman(team) ? levelOf(team) : 1, kicker, W:{ x:W.x, y:W.y, mph:W.mph },
     mClear:0, lo:0, hi:0, w:0, ctr:0, fill:1, aid:'line', watch:false, cpu:null, inp:null,   // inp: the kicker's input slot, for a human's kick
     stage:'aim', st:0, aim:0, m:0, pt:0, drain:0, mRel:null, L:null, X:null, res:null, ok:false, grade:null, curl:0,
     tStrike:0, judged:false, skipped:false, t:0, cam:null, pathKey:null, pathPts:null, bot:null,
@@ -12405,7 +12631,7 @@ function scoreGoal(g) {                                    // the verdict moment
     M.score[team] += M.rules.points[kind === 'conversion' ? 'conversion' : kind === 'drop' ? 'dropGoal' : 'penalty']; (kind === 'drop' ? M.stats.dg : M.stats.gk).made[team]++;
     if (kind === 'conversion') M.stats.conv.made[team]++; else if (kind === 'penalty') M.stats.pen.made[team]++;
     dayGoalReplay(g);
-    if (M.career) careerDeed('goals', g.kicker);            // a career match: a goal kicked by your player
+    if (M.career || M.hc) careerDeed('goals', g.kicker);    // a career match: a goal kicked by your player; a Head Coach Test: every man's
     goldenScored();
   }
   matchdayEvent(!ok ? 'miss' : kind === 'conversion' ? 'convert' : kind, team);
@@ -13772,7 +13998,7 @@ function fireTick(dt) { if (M.arcade) for (const F of M.fire) if (F.t > 0) F.t =
 
 /* The Golden Try: level at the end of the second half, play on until somebody scores. A cup's knockout or Test has it too
    (M.cupKO, src/cups.js), in Championship mode or a career, since it cannot end level; a cup's pool keeps its draws. */
-const goldenOn = () => !!(M && M.arcade && (M.cup ? M.cupKO : !M.champ && !M.career));   // a career season is a league too
+const goldenOn = () => !!(M && M.arcade && (M.cup ? M.cupKO : !M.champ && !M.career && !M.hc));   // a career season is a league too, and a Head Coach Championship or Summer Test can end level
 const periodLen = () => M.golden ? M.halfLen*ARCADE.golden.len : M.halfLen;
 function startGolden() {
   M.half = 3; M.golden = true; M.clock = 0; M.hooter = false;
@@ -16199,14 +16425,15 @@ function careerAbility(p, k) {
 }
 const careerTeamStamina = t => (typeof staminaOf === 'function' ? staminaOf(t) : +t.stamina || 3);   // a side without Stamina reads 3
 function careerGoalNat(team, kicker, kind) {         // your side's goal kicks are his; a drop goal is whoever drops it
+  if (M.hc) { const his = kicker ? kicker === M.hc.kickerP : team === 0 && kind !== 'drop'; return his && M.hc.kickNat ? M.hc.kickNat : M.nat[team]; }   // a Head Coach Test: the kicker you picked, at his own Kicking (src/coach.js)
   const his = kicker ? kicker === M.careerP : team === 0 && kind !== 'drop';
   return M.career && his ? M.careerNat : M.nat[team];
 }
-function careerKicker(team) { return M.career && team === 0 && M.careerP ? M.careerP : null; }
+function careerKicker(team) { if (M.hc) return team === 0 ? M.hc.kickerP || null : null; return M.career && team === 0 && M.careerP ? M.careerP : null; }   // a Head Coach Test: the goal kicker on the team sheet
 function careerStamina(p) { return M.career && p === M.careerP ? M.careerNat.stamina - careerTeamStamina(M.nat[p.team]) : 0; }   // his stamina against the team's, ability points: an extra term on him, the side's own fade and sprint length are the side's
 function careerFade(p) { const d = careerStamina(p); return d ? 1 + d*CAREER_FADE*clamp(M.clock/M.halfLen, 0, 1) : 1; }   // nothing at the kick-off, the full shade at the hooter
 function careerSprintDrain(p) { const d = careerStamina(p); return d ? clamp(1 - d*CAREER_SPRINT, 0.7, 1.3) : 1; }
-function careerDeed(kind, p) { if(M.career)pressCredit(kind,p); if (M.career && M.careerDeeds && p && p === M.careerP) M.careerDeeds[kind]++; }
+function careerDeed(kind, p) { if(M.career||M.hc)pressCredit(kind,p); if (M.career && M.careerDeeds && p && p === M.careerP) M.careerDeeds[kind]++; }
 function careerKickoff() { if (M.career && M.careerP && isHuman(0)) setCtrl(0, M.careerP); }
 function careerDeedGains(deeds) {
   const gains = {}, keys = careerSkillKeys();
@@ -17095,6 +17322,1031 @@ function proMark(r) {
   }
 }
 /* =========================================================
+   Head Coach's surnames (Stage 1, the owner, 2026-12-20: "Start with international only. Slightly different approach with squad management
+   rather than financial transfer"). Plain data, read by src/coach-squad.js.
+   - A squad's men are made up: a surname each, drawn from its nation's pools by the job's seed, never a first name, never translated (a
+     surname is a name, not a phrase), and renamable under Name Your Squad's rules (src/names.js). The surname drawn is kept on the man in
+     the save, so a later change to these lists never renames anyone.
+   - HC_NAME_POOLS: surnames by language or region. HC_NAME_FROM: each nation's mix of pools, by weight. A nation's squad is mostly its own
+     pool, with the mix its rugby really has (New Zealand's Pacific and English names beside its Maori ones, South Africa's Afrikaans,
+     English and Nguni names).
+   - HC_NAME_DENY: surnames of current and recent internationals (men's and women's, about 2019 to 2026), so no made-up man shares a name
+     with a real player of the side he plays for, or of any other. A pool name on this list is never drawn (hcNameOk), and the gate's check
+     (tools/coach-names.mjs) fails while one is listed in a pool at all. Every pool name also passes nameOk. Japanese and Pacific names
+     collide most easily: a native speaker checks these lists before launch (the plan's Risks).
+   - No list here names a club, a competition, a sponsor or a union: surnames only (the iPhone rules, 2026-12-16). A surname that is also
+     the company behind a professional club (Kubota, Shimizu: Japan's League One) is on HC_NAME_SPONSOR, never drawn, as the deny-list.
+   Append to a pool freely; never reorder one (a seed's draw would change for a new job, never for a saved one). A name found on a list
+   is replaced where it stands, so no other draw moves (the review, 2026-12-20: Morse, Wessels, Nkosi, Halafihi, Fa'amausili, Holloway,
+   Hohaia, Pomare and Waaka, then Dunbar, Fujita, Noguchi, Dreyer and Vaa'i; Kubota and Shimizu as sponsors).
+   ========================================================= */
+const HC_NAME_POOLS = {
+  eng:['Ashdown', 'Pemberton', 'Whitlock', 'Hargreaves', 'Ellery', 'Fairbank', 'Thornley', 'Ridgeway', 'Calloway', 'Haddon', 'Brackley', 'Oakes',
+    'Penhale', 'Rushby', 'Stannard', 'Tolley', 'Billingham', 'Dunmore', 'Fenwick', 'Gresley', 'Hollinshead', 'Iveson', 'Jessop', 'Kemble', 'Mayhew',
+    'Netherwood', 'Ormerod', 'Pilbeam', 'Rendell', 'Sherwin', 'Tatham', 'Upton', 'Wakelin', 'Yardley', 'Aldridge', 'Bramall', 'Coldwell', 'Danby',
+    'Eastwood', 'Fothergill', 'Garside', 'Hebden', 'Kirkby', 'Lambden', 'Midgley', 'Norbury', 'Pickersgill', 'Rowbotham', 'Tranter', 'Walmsley'],
+  wal:['Bebb', 'Cadwallader', 'Dafis', 'Eynon', 'Ffoulkes', 'Gwilym', 'Gwynne', 'Haddock', 'Hopkin', 'Howells', 'Iorwerth', 'Jenkyn', 'Leyshon',
+    'Llywelyn', 'Maddox', 'Meredith', 'Mabbett', 'Penry', 'Prothero', 'Probert', 'Prosser', 'Pugh', 'Rhydderch', 'Rosser', 'Tudor', 'Upjohn', 'Vaughan',
+    'Gittins', 'Pritchard', 'Mostyn', 'Bowden', 'Cadogan', 'Gethin', 'Kemeys', 'Lougher', 'Nicholl', 'Parfitt', 'Rumsey', 'Treharne', 'Wigley'],
+  sco:['Abernethy', 'Buchanan', 'Cairncross', 'Craigie', 'Drummond', 'Dunnett', 'Fordyce', 'Galbraith', 'Guthrie', 'Haldane', 'Inglis', 'Kinnaird',
+    'Lennox', 'Lockhart', 'Macaulay', 'MacInnes', 'Mackintosh', 'Moncrieff', 'Munro', 'Ogilvie', 'Rattray', 'Sinclair', 'Strachan',
+    'Tennant', 'Urquhart', 'Wardlaw', 'Balfour', 'Colquhoun', 'Farquhar', 'Gillies', 'Lumsden', 'Pringle', 'Sangster', 'Baillie', 'Dalgleish',
+    'Erskine', 'Kilgour', 'Rennie'],
+  iri:['Ahearne', 'Brosnan', 'Cahill', 'Costigan', 'Cullinane', 'Delaney', 'Dunphy', 'Fennessy', 'Finnegan', 'Flanagan', 'Gilhooly', 'Hanlon',
+    'Hennessy', 'Keogh', 'Mangan', 'Moran', 'Mulcahy', 'Rafferty', 'Scanlon', 'Shanahan', 'Sheridan', 'Toomey', 'Twomey', 'Brannigan', 'Coughlan',
+    'Durcan', 'Garvey', 'Lalor', 'Meagher', 'Phelan', 'Spillane', 'Tuohy', 'Cregan', 'Mackey', 'Dolan', 'Fogarty', 'Hegarty', 'Lenahan', 'Mulvihill',
+    'Tobin'],
+  fra:['Babin', 'Bascoul', 'Bellocq', 'Bergès', 'Bonnefous', 'Cazenave', 'Darrieux', 'Delpech', 'Dufourcq', 'Escudé', 'Fabre', 'Garrigues',
+    'Hourcade', 'Labarthe', 'Lacombe', 'Laffargue', 'Larrouy', 'Lassalle', 'Mirande', 'Navarrot', 'Pujol', 'Sarrazin', 'Soubie', 'Taillandier',
+    'Teyssier', 'Vergès', 'Bourdieu', 'Capdeville', 'Duprat', 'Estève', 'Gaillard', 'Lagarde', 'Montaut', 'Peyrot', 'Arrieu', 'Casteran', 'Lartigue',
+    'Massabie', 'Poublan', 'Tarbès'],
+  ita:['Benedetti', 'Castellani', 'Colombo', 'Dalla Torre', 'De Santis', 'Galli', 'Lombardi', 'Marchetti', 'Mazzoleni', 'Montanari', 'Moretti',
+    'Orlandi', 'Pagani', 'Pellegrini', 'Rinaldi', 'Rossetti', 'Sartori', 'Serafini', 'Testa', 'Valenti', 'Vianello', 'Zanetti', 'Benetti', 'Caruso',
+    'Cattaneo', 'Ferraris', 'Greco', 'Leone', 'Mancuso', 'Negroni', 'Piras', 'Russo', 'Tosi', 'Villa', 'Bassi', 'Brambilla', 'Cortese', 'Fumagalli',
+    'Mariani', 'Spadoni'],
+  arg:['Arrieta', 'Aguirre', 'Cabrera', 'Castaño', 'Echeverría', 'Ferreyra', 'Funes', 'Garay', 'Ibarra', 'Iturralde', 'Lacunza', 'Larralde',
+    'Lucero', 'Olmedo', 'Otero', 'Peralta', 'Quiroga', 'Rivarola', 'Salaberry', 'Sosa', 'Urquiza', 'Villafañe', 'Zabala', 'Acuña',
+    'Barrionuevo', 'Centurión', 'Domínguez', 'Figueroa', 'Godoy', 'Miranda', 'Navarro', 'Paz', 'Toledo', 'Vega', 'Bustamante',
+    'Saravia'],
+  jpn:['Aoki', 'Endo', 'Fujimura', 'Hasegawa', 'Hayashi', 'Ikeda', 'Imai', 'Kikuchi', 'Kondo', 'Maeda', 'Murakami', 'Nishimura', 'Nozaki',
+    'Ogawa', 'Okada', 'Sakamoto', 'Shiraishi', 'Takeda', 'Ueda', 'Yamaguchi', 'Yoshida', 'Arai', 'Hirano', 'Ishikawa', 'Kurokawa', 'Miura',
+    'Nakano', 'Otsuka', 'Sugawara', 'Tanabe', 'Uchida', 'Wada', 'Yokoyama', 'Hamada', 'Kawaguchi', 'Morita', 'Nomura', 'Sekiguchi'],
+  nzl:['Tamihana', 'Hetaraka', 'Kereama', 'Paewai', 'Rewiti', 'Tahuri', 'Tawhiri', 'Whatuira', 'Hapimana', 'Karaka', 'Manihera', 'Potaka', 'Rapana',
+    'Tipene', 'Turei', 'Horomona', 'Ruatapu', 'Pohatu', 'Takerei', 'Te Huia', 'Ashby', 'Batchelor', 'Dowling', 'Gillanders', 'Mitchinson',
+    'Perrott', 'Te Kani', 'Wihongi', 'Harawira', 'Kawhia', 'Maihi', 'Ngarimu', 'Paraone', 'Ratapu', 'Tautahi', 'Whaanga', 'Arbuckle',
+    'Duthie', 'Kingsbury'],
+  saf:['Brink', 'Delport', 'Engelbrecht', 'Grobler', 'Heunis', 'Lategan', 'Scholtz', 'Theron', 'Uys', 'Vorster', 'Welgemoed', 'Zeelie', 'Blignaut',
+    'Cilliers', 'Danhauser', 'Geldenhuys', 'Hattingh', 'Kotze', 'Lubbe', 'Meintjies', 'Rademeyer', 'Visagie', 'Wolmarans', 'Mokoena',
+    'Ndlovu', 'Khumalo', 'Mthembu', 'Nzimande', 'Mahlangu', 'Ntuli', 'Mabaso', 'Gumede', 'Mngadi', 'Zungu', 'Majola', 'Shezi', 'Bezuidenhout',
+    'Strydom'],
+  fij:['Bainivalu', 'Cakau', 'Koroi', 'Lagilagi', 'Lutumailagi', 'Qalovaki', 'Raikadroka', 'Savu', 'Seruvatu', 'Tabua', 'Tamani',
+    'Tikoisuva', 'Tuivaga', 'Vakaloloma', 'Vakarau', 'Vosailagi', 'Waqavesi', 'Yavala', 'Bulivou', 'Drauna', 'Kubuabola', 'Lesuma', 'Raikuna',
+    'Taleniwesi', 'Uluibau', 'Vatubua', 'Waqaliti', 'Baleiverata', 'Delairewa', 'Kaloumaira', 'Nakaunicina', 'Rokotuiwai',
+    'Seniloli', 'Tuilevuka'],
+  tga:['Afeaki', 'Fusimalohi', 'Hufanga', 'Mahe', 'Paea', 'Pongi', 'Taione', "Tuku'aho", 'Vea', "Fe'ao", 'Mateaki', 'Kioa', 'Lavaka', 'Maka',
+    'Moengangongo', 'Pahulu', 'Taufa', "Tu'akalau", 'Ulufonua', 'Vaka', 'Hingano', 'Kauvaka', 'Lolo', "Ma'ake", 'Niukapu', 'Otai', 'Palelei',
+    'Sikalu', 'Vakameilalo', 'Fakaosi', 'Havea', 'Kaufana', 'Lisiate'],
+  sam:['Aiono', "Fa'alogo", 'Fuimaono', 'Pouono', 'Seiuli', 'Tapusoa', 'Tupuola', 'Vaifale', 'Faleolo', 'Galuvao', 'Lemalu', 'Masoe', 'Pele',
+    'Ulugia', 'Afamasaga', 'Lealaiauloto', 'Moefaauo', "Pa'u", 'Soliai', 'Tuiasosopo', 'Tuiloma', 'Laulu', 'Alapati', 'Leavai',
+    'Matagi', 'Pulotu', 'Sefo', 'Taito', 'Vaega', 'Lefiti'],
+};
+/* Each nation's pools by weight: its own, then the names its rugby really has beside them. Canada and the USA (the women's twelve) draw
+   from the English-speaking pools; Tonga and Samoa from their own. */
+const HC_NAME_FROM = {
+  ENG:[['eng', 8], ['iri', 1], ['sco', 1]], WAL:[['wal', 8], ['eng', 2]], SCO:[['sco', 8], ['eng', 1], ['iri', 1]], IRE:[['iri', 9], ['sco', 1]],
+  FRA:[['fra', 9], ['fij', 1]], ITA:[['ita', 9], ['arg', 1]], ARG:[['arg', 8], ['ita', 2]], JPN:[['jpn', 8], ['tga', 1], ['nzl', 1]],
+  NZL:[['nzl', 6], ['sam', 2], ['tga', 1], ['eng', 1]], RSA:[['saf', 10]], AUS:[['eng', 4], ['iri', 3], ['sco', 1], ['fij', 1], ['tga', 1]],
+  FIJ:[['fij', 10]], TGA:[['tga', 10]], SAM:[['sam', 10]], CDN:[['eng', 5], ['sco', 3], ['iri', 2]], USA:[['eng', 5], ['iri', 3], ['ita', 2]],
+};
+/* Current and recent internationals' surnames, every nation's men and women together, as lower case with no accents (hcNameKey), a name of more than one word
+   joined by _ (van_der_merwe). Kept as one string a nation, so the list reads as the squads it comes from. */
+const HC_NAME_DENY = {
+  ENG:'smith farrell ford itoje lawes curry underhill earl sinckler genge marler cowan-dickie george mercer ludlam chessum martin coles '
+    + 'ribbans hill isiekwe willis van_poortvliet mitchell randall care spencer slade marchant tuilagi daly freeman feyi-waboso watson steward '
+    + 'furbank ojomoh lawrence manu vunipola heyes stuart cole hartley haskell youngs may nowell joseph malins dombrandt dingwall '
+    + 'roebuck atkinson cunningham-south pollock carpenter obano opoku-fordjour baxter blamire kildunne dow breach scarratt packer '
+    + 'kabeya matthews aitchison ward bern cokayne botterman talling rowland atkin-davies clifford cleall hunt feaunati heard harrison galligan '
+    + 'muir jones sanderson macdonald infante leah hipwood perry adeoye mckenna burnfield bourne thompson jaques millard wright aldcroft cornborough',
+  WAL:'jones williams davies evans thomas lewis lydiate biggar halfpenny north adams tompkins faletau wainwright rees-zammit dyer morgan tipuric lake '
+    + 'elias owens francis beard rowlands jenkins basham reffell botham plumtree carre assiratti hawkins grady costelow cuthbert winnett mee llewellyn '
+    + 'murray dee lloyd hardy edwards bevington anscombe watkin hook priestland tshiunza sheedy kelly mann lynn hamer-webb roberts webb morse '
+    + 'navidi shingler hale kift callender neumann harries rose snowsill bevan lane keight powell hughes',
+  SCO:'russell hogg gray kinghorn graham van_der_merwe tuipulotu jones harris ritchie darge watson fagerson schoeman sutherland turner ashman cherry '
+    + 'gilchrist skinner cummings christie crosbie price white horne dempsey steyn mcdowall redpath hutchison bradbury kebble hepburn sykes rowe '
+    + 'steele bayliss fife lang mcinally brown barclay laidlaw seymour maitland hastings mcconnell rollie konkel bonar nelson orr mclachlan '
+    + 'gallagher rettie thomson wassell smith wilson musgrove law sharp orr malcolm gregor costelloe mcmillan dunbar',
+  IRE:'sexton murray ringrose aki henshaw lowe keenan hansen o\'mahony van_der_flier doris furlong porter sheehan kelleher herring beirne ryan baird '
+    + 'henderson conan gibson-park crowley prendergast byrne healy bealham mccarthy stockdale earls kearney larmour o\'brien frawley osborne nash '
+    + 'mccloskey timoney treadwell connors casey hume gavin clarkson molony kenny best toner stander heaslip zebo mcgrath ruddock o\'connell '
+    + 'djougang parsons moloney fryday wafer monaghan dalton murphy hogan breen mulhall o\'dowd higgins mcnulty corrigan lane o\'connor',
+  FRA:'dupont ntamack jalibert ramos penaud bielle-biarrey fickou moefana danty alldritt ollivon cros jelonch flament woki willemse atonio baille '
+    + 'marchand mauvaka gros le_garrec lucu barassi gailleton boudehent meafou tuilagi attissogbe villiere thomas dumortier jaminet macalou rattez '
+    + 'vakatawa chat dulin fofana serin bamba haouas taofifenua aldegheri wardi colombe jegou depoortere hocquet brennan cretin montagne guillard '
+    + 'gazzotti nouchi tolofua picamoles guirado parra machenaud medard huget lopez boujard drouin menager fall joyeux sochat bourdon arbez ferer '
+    + 'feleu chambon grisez banet sansus jacquet vernier escudero',
+  ITA:'garbisi capuozzo brex menoncello ioane lamaro cannone negri fischetti nicotera ferrari riccioni zilocchi ruzza varney allan polledri '
+    + 'zuliani page-relo mori odiase lucchesi faiva spagnolo bigi vintcent gesi marin pani trulla lynagh pettinelli favretto quaglio parisse '
+    + 'bergamasco barbieri ghiraldini castrogiovanni minozzi padovani bellini canna steyn sisi bortolami zanon franco sillari rigoni d\'inca turani '
+    + 'fedrighi madia ostuni_minuzzi muzzo gai vecchini stefan seye magatti halafihi',
+  ARG:'montoya kremer matera isa sclavi gallo creevy cubelli bertranou sanchez carreras moroni chocobares cordero mallia boffelli imhoff moyano delguy '
+    + 'petti lavanini rubiolo alemanno oviedo gonzalez grondona bruni ruiz gomez_kodela ledesma bazan_velez leguizamon lavanini tetaz chaparro '
+    + 'medrano urdapilleta albornoz de_la_fuente orlando senatore figallo agulla tuculet herrera garcia botta pagadizabal',
+  JPN:'himeno lemeki leitch matsushima nakamura tamura nagare saito inagaki horie sakate ishida fukui matsuda labuschagne fukuoka yamanaka kubo '
+    + 'ishii dearns gunter takeuchi sakai iwamura watanabe yamamoto takahashi kimura ono koga hiroyama tupou tatafu moore lafaele nakajima '
+    + 'mori kato tanaka suzuki nagata sugimoto komaki ise ito sato yamazawa fukui sasaki fujita noguchi',
+  NZL:'barrett savea ioane jordan mo\'unga smith retallick whitelock cane frizell papali\'i taylor taukei\'aho lomax tu\'ungafasi laulala clarke '
+    + 'proctor reece telea mckenzie perenara roigard christie ratima jacobson kirifi narawa tele\'a aumua de_groot williams tuipulotu darry lord '
+    + 'parata love holland read carter mccaw crotty havili lienert-brown tuivasa-sheck fainga\'anuku sititi tavatavanawai woodman fluhler demant '
+    + 'holmes tui ponsonby bremner rule ngata-aerengamate blyde natua murphy tuilagi hirini kaipo wickliffe roberts brazier hohaia waaka '
+    + 'fa\'amausili vaa\'i',
+  RSA:'kolisi etzebeth de_klerk pollard kolbe arendse am de_allende libbok willemse le_roux kitshoff nche malherbe marx mbonambi mostert snyman '
+    + 'du_toit smith wiese vermeulen kriel moodie reinach hendrikse mapimpi fassi steyn nortje de_jager louw koch moerat van_staden williams '
+    + 'feinberg-mngomezulu gans esterhuizen kleyn lombard coetzee jantjies nyakane notshe mvovo fourie joubert kruger pretorius rossouw steenkamp '
+    + 'venter erasmus jacobs potgieter swanepoel du_preez habana matfield burger bekker cronje odendaal van_der_merwe dweba ntsila nel mohapi '
+    + 'nyembezi sithole wessels nkosi dreyer',
+  AUS:'wright kerevi ikitau koroibete jorgensen valetini skelton hooper wilson salakaia-loto leota frost arnold porecki slipper alaalatoa tupou bell '
+    + 'nonggorr gordon mcdermott white lonergan donaldson lolesio o\'connor beale kellaway petaia hodge paisami swinton gleeson gamble williams '
+    + 'bowen cale foketi suaalii mcreight fines-leleiwasa tizzano hunter pocock genia folau foley kuridrani haylett-petty uelese caslick '
+    + 'chancellor tafuna halloran holloway fa\'amausili pomare',
+  FIJ:'radradra botia nayacalevu tuisova habosi mata kuruvoli tagitagivalu ravai mawi tuqiri murimurivalu volavola muntz matavesi nakarawa kunatani '
+    + 'lomani veitokani wainiqolo waqanibau nadolo goneva masirewa naqelevuki vakatawa yato kalounivale mocenacagi ratu tuwai turaga dolokoto '
+    + 'kuruvoli derenalagi tamanivalu doge drasavuli',
+  TGA:'piutau fifita fonua pulu halaholo moala lolohea kata taumoepeau fa\'anunu takulua havili tu\'ipulotu ma\'afu halaleva talitui kautai tupou '
+    + 'faleafa lokotui funaki fakatava kaufusi latu tonga\'uiha vaipulu folau mafi vainikolo kapeli tu\'inukuafe',
+  SAM:'lam leiataua ioane seuteni matu\'u tuala leavasa paia\'aua fonotia lalomilo fusitu\'a taetuna alofa leota mata\'utia nanai salave\'a sapolu '
+    + 'toleafoa sopoaga taavao mulipola tuilagi faleafaga sapolu-tiatia faasalele pesamino',
+  CDN:'kaljuvee tessier ardron hamilton macphee svoboda rolheiser tuttle mckenna corrigan kaljuvee senft phillips mckinnon asselin furlotte '
+    + 'menzies kirkpatrick lee',
+  USA:'kelter rosa sedrick rios asahina kemmner tauai cantorna mcbride sullivan peterson brache thompson iosefo quill lamositele helt perry '
+    + 'tafua nicholson',
+};
+/* Surnames that are also the companies behind professional clubs (Japan's League One sides carry their owners' names: Kubota Spears,
+   Shimizu's Blue Sharks, Toyota, Honda, Yamaha, Kurita, Mazda, Hino): never drawn, as the deny-list (hcDeny), though no international's. */
+const HC_NAME_SPONSOR = 'kubota shimizu toyota honda yamaha kurita mazda hino ricoh suntory toshiba kobelco';
+/* =========================================================
+   Head Coach's men: the pool, its men and what changes them (src/coach.js runs the job). Plain functions on plain objects, so the save
+   is the men as they are (cleanCoach).
+
+   The rules, all of them here:
+   - A pool of HC.pool (21): three men a shirt across the seven (SEVEN, src/career-path.js), made from a seed as the job starts
+     (hcPoolNew), centred on the nation's abilities as the game rates them at run time, never on written numbers, since the iPhone build
+     reseeds every nation's abilities (app/scripts/standalone.mjs).
+   - A man: a surname (src/coach-names.js), an age (19 to 34), his shirt and maybe a second one, five skills on the career player's 1 to 99
+     scale (careerAbil maps them onto the team's 1 to 5), caps, form (down, level or up: -1, 0, 1), fitness (Fresh, Tired, Spent: 0, 1, 2),
+     a knock (out of the next Test), his starts this year, and a hidden potential (pot: the skill points he can still gain).
+   - The blend (hcBlend): the seven on the team sheet make the side's five abilities at kick-off. Each ability is a weighted sum over the
+     shirts (HC_W: Power leans on 1 to 3, Kicking on the fly-half, Pace on the wing, Handling on 4 to 6), each man's own ability shaded by
+     his form and fitness, and a man out of position loses part of it (HC.out). The captain lifts the side a little (HC.captain), and the
+     squad's mood (its form, the captain's counted twice) a little more (HC.mood).
+   - Calibration (hcCalibrate): the first seven a job starts with, Fresh and level, blend back to the nation's own row within HC.cal (0.2)
+     on every ability, so every nation stays above every club (src/data.js) and the Easy edge is as it was. A full-strength side in form,
+     with its captain and a happy squad, is at most 0.16 above it. An ability at the engine's ceiling (5) is the one exception: fresh and
+     level it blends to HC.top (0.15) under it, and in form with its captain it is back at 5. Blending to a full 5 fresh needed every man
+     at 99, a prop kicking at 99 and the hooker taking England's goal kicks (the review, 2026-12-20); this way each shirt keeps its lean.
+   - Development (hcDevelop, each close season): a man under 24 grows by HC.dev.pts skill points a skill a year, half that from 24 to 29, at 1x
+     uncapped, 2x capped, 3x with three or more starts this year, never past his potential and never more than HC.over (a pip) above the
+     nation's row in a skill (the plan's growth runaway: rival nations never change). From 30 he declines, faster from 32; he retires
+     between 32 and 34 (HC.retire). Two or three academy players (19 to 21) join each close season, more if the pool is short; where the
+     pool would pass HC.max, the oldest men with the fewest starts that year retire to make room (players leave only by retiring).
+   - Kids (kidsLevel): no knocks, and nobody is ever Spent.
+   ========================================================= */
+const HC = {
+  pool:21, perShirt:3, squad:12, xi:7, max:24,        // the pool, three a shirt; the squad for a window; the seven; the most the pool may hold after an academy intake
+  cal:0.2,                                            // the calibration rule: a fresh first seven blends back to the nation's row within this, on every ability (the gate checks it)
+  top:0.15,                                           // where the row is the engine's 5, a fresh first seven blends to this under it (in form, with a captain, back at 5): every man at 99 otherwise
+  form:[-0.08, 0, 0.08],                              // a man's ability by form: down, level, up
+  played:{ res:3, step:4 },                           // form from a played Test: his count against the seven's mean, the result's weight, and how far from it moves him
+  fit:[0, -0.15, -0.35],                              // by fitness: Fresh, Tired, Spent
+  out:{ alt:0.1, unit:0.25, far:0.5 },                // out of position: at his second shirt, elsewhere in his unit, in the other unit (Stamina never)
+  captain:0.04, mood:0.04,                            // the captain's lift on every ability; the mood's at its best (or worst)
+  knock:0.04,                                         // the chance a starter takes a knock in a Test: out of the next one, Spent (never on Kids)
+  star:95,                                            // a man's own skill for his shirt's star trait: careerAbil 4.8, a full side's star within HC.cal (TRAIT.star is 5)
+  over:1,                                             // the most a man may grow above the nation's row in a skill, in pips
+  dev:{ pts:4, rate:[1, 2, 3], prime:0.5, starts:3, decline:[3, 1, 0, 0, 2], late:32 },   // a year's growth under 24, skill points a skill on average (spread by his shirt's weights; prime: the share from 24 to 29); 1x, 2x, 3x; the starts for 3x; the decline from 30 by skill, doubled from late
+  peak:24, old:30,                                    // growth until peak, decline from old
+  retire:{ 32:0.35, 33:0.6, 34:1 },                   // the chance he retires at each age at the close season (34 always)
+  academy:[2, 3], youth:[19, 21],                     // academy players a close season, and their ages
+  caps:[25, 50, 75, 100],                             // the caps the news marks
+  gap:[0, 0.25, 0.5],                                 // the second and third man at a shirt, below the first, in pips
+};
+const HC_KEYS = ['pace', 'power', 'handling', 'kicking', 'stamina'];   // a man's skills, in ABILITIES order
+/* Each ability's weight on each shirt, 1 to 7; every row sums to 1. */
+const HC_W = {
+  pace:    [0.06, 0.06, 0.06, 0.14, 0.14, 0.18, 0.36],
+  power:   [0.22, 0.22, 0.22, 0.06, 0.06, 0.12, 0.10],
+  handling:[0.08, 0.10, 0.08, 0.24, 0.22, 0.20, 0.08],
+  kicking: [0.03, 0.03, 0.03, 0.15, 0.50, 0.12, 0.14],
+  stamina: [0.16, 0.14, 0.16, 0.14, 0.12, 0.14, 0.14],
+};
+/* A shirt's man against the side's row as he is made, in pips, in HC_KEYS order (the calibration then moves every shirt alike). */
+const HC_PROFILE = [null,
+  [-0.6, 0.4, -0.2, -0.8, 0.1], [-0.4, 0.3, 0.1, -0.7, 0.1], [-0.7, 0.5, -0.3, -0.9, 0.1],   // the front row
+  [0.2, -0.6, 0.4, 0, 0.2], [0, -0.6, 0.3, 0.5, 0], [0.1, 0.1, 0.1, -0.2, 0], [0.4, -0.4, -0.1, -0.3, 0]];   // scrum-half, fly-half, centre, wing
+const HC_ALT = [null, [3], [1, 3], [1], [5], [6, 4], [7, 5], [6]];   // a man's possible second shirt
+const HC_LEAD = HC_KEYS.map((k, i) => [1, 2, 3, 4, 5, 6, 7].reduce((a, sh) => (HC_PROFILE[sh][i] > HC_PROFILE[a][i] ? sh : a), 1));   // each ability's own shirt: the most of it in HC_PROFILE (pace the wing, power the tighthead, handling and stamina the scrum-half, kicking the fly-half)
+const HC_FIT_NAMES = [K_('Fresh'), K_('Tired'), K_('Spent')];
+const hcFwd = s => s >= 1 && s <= 3;
+const hcPts = a => 1 + (clamp(a, 1, 5) - 1)*98/4;    // a team ability (1 to 5) as a career rating (1 to 99): careerAbil the other way
+const hcRow = nat => HC_KEYS.map(k => abilityOf(nat, k));   // the nation's row as the game rates it now
+/* A seeded stream for the pool and the academy (mulberry32), so a seed is always the same men; the season's draws are the game's rnd. */
+function hcRng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0)/4294967296; };
+}
+const hcInt = (R, lo, hi) => lo + Math.floor(R()*(hi - lo + 1));
+
+/* ---------- names ---------- */
+const hcNameKey = s => String(s == null ? '' : s).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z' -]/g, '').replace(/\s+/g, ' ').trim();
+let hcDenySet = null;
+function hcDeny() {                                   // every nation's list as one set: a name is never a real international's, of any side
+  if (!hcDenySet) hcDenySet = new Set(Object.values(HC_NAME_DENY).concat(typeof HC_NAME_SPONSOR === 'string' ? HC_NAME_SPONSOR : '').flatMap(v => v.split(/\s+/)).filter(Boolean).map(w => hcNameKey(w.replace(/_/g, ' '))));   // the sponsors' names too (src/coach-names.js)
+  return hcDenySet;
+}
+/* A surname a squad may have: nameOk's, and neither it nor any run of its words a real international's. A listed name of two words or
+   more (cowan-dickie, van der merwe) is read with its hyphens and spaces alike, so it is caught inside a longer name too (tools/coach-names.mjs). */
+let hcDenyRuns = null;
+function hcNameOk(s) {
+  const key = hcNameKey(s), deny = hcDeny();
+  if (!key || !nameOk(s) || deny.has(key)) return false;
+  if (!hcDenyRuns) hcDenyRuns = new Set([...deny].map(w => w.replace(/-/g, ' ')));
+  const w = key.split(/[ -]+/).filter(Boolean);
+  for (let i = 0; i < w.length; i++) for (let j = i + 1; j <= w.length; j++) if (hcDenyRuns.has(w.slice(i, j).join(' '))) return false;
+  return true;
+}
+function hcNameDraw(R, natId, used) {                 // a surname from the nation's pools by weight, not yet in the squad
+  const from = HC_NAME_FROM[natId] || HC_NAME_FROM.ENG, total = from.reduce((a, [, w]) => a + w, 0);
+  for (let tries = 0; tries < 60; tries++) {
+    let r = R()*total, key = from[0][0];
+    for (const [k, w] of from) { r -= w; if (r < 0) { key = k; break; } }
+    const pool = HC_NAME_POOLS[key], s = pool[Math.floor(R()*pool.length)];
+    if (!used.has(hcNameKey(s)) && hcNameOk(s)) { used.add(hcNameKey(s)); return s; }
+  }
+  for (const pool of Object.values(HC_NAME_POOLS)) for (const s of pool) if (!used.has(hcNameKey(s)) && hcNameOk(s)) { used.add(hcNameKey(s)); return s; }
+  return 'Player';                                    // never reached with the pools as they are
+}
+const hcName = m => (m ? m.k || m.r || m.s : '');   // the name he goes by: a nickname, else a rename, else the surname drawn
+
+/* ---------- a man ---------- */
+const hcAbil = v => careerAbil(v);                    // a 1 to 99 skill on the team's 1 to 5
+function hcOut(m, shirt) {                            // what being at this shirt costs him, in pips
+  if (shirt === m.pos) return 0;
+  if (shirt === m.alt) return HC.out.alt;
+  return hcFwd(shirt) === hcFwd(m.pos) ? HC.out.unit : HC.out.far;
+}
+/* His ability k at shirt s, as he plays today: his own, his form and fitness, and the cost of the shirt. */
+function hcManAbility(m, shirt, k) {
+  const i = HC_KEYS.indexOf(k);
+  const a = hcAbil(m.sk[i]) + HC.form[clamp(m.form, -1, 1) + 1] + HC.fit[clamp(m.fit, 0, 2)] - (k === 'stamina' ? 0 : hcOut(m, shirt));
+  return clamp(a, 1, 5);
+}
+/* His rating at a shirt, on the team cards' 40 to 99: the shirt's weights over his five abilities. */
+function hcRating(m, shirt) {
+  let a = 0, w = 0;
+  for (const k of HC_KEYS) { const x = HC_W[k][shirt - 1]; a += x*hcManAbility(m, shirt, k); w += x; }
+  return Math.round(40 + (a/w - 1)*59/4);
+}
+const hcOverall = m => hcRating({ ...m, form:0, fit:0 }, m.pos);   // his own rating, at his own shirt, fresh and level
+
+/* ---------- the blend ---------- */
+/* The side's five abilities from seven men (xi: men by shirt, 1 to 7 at 0 to 6), the captain's lift when he is one of them, and the mood. */
+function hcBlendOf(xi, captain, mood) {
+  const out = {};
+  for (const k of HC_KEYS) {
+    let a = 0;
+    xi.forEach((m, i) => { a += HC_W[k][i]*hcManAbility(m, i + 1, k); });
+    out[k] = clamp(a + (captain && xi.includes(captain) ? HC.captain : 0) + clamp(+mood || 0, -1, 1)*HC.mood, 1, 5);
+  }
+  return out;
+}
+/* The calibration: the seven moved, ability by ability, until fresh and level they blend to the row (each skill kept 1 to 99), or at the
+   engine's 5 to HC.top under it. */
+const hcCalTarget = v => Math.min(v, 5 - HC.top);
+function hcCalibrate(seven, row) {
+  const flat = seven.map(m => ({ ...m, form:0, fit:0 }));
+  for (let n = 0; n < 40; n++) {
+    const b = hcBlendOf(flat, null, 0);
+    let worst = 0;
+    HC_KEYS.forEach((k, i) => {
+      const d = hcCalTarget(row[i]) - b[k]; worst = Math.max(worst, Math.abs(d));
+      if (Math.abs(d) > 0.005) for (const m of flat) m.sk[i] = clamp(m.sk[i] + d*98/4, 1, 99);
+    });
+    if (worst <= 0.005) break;
+  }
+  flat.forEach((m, i) => { seven[i].sk = m.sk.map(v => clamp(Math.round(v), 1, 99)); });
+}
+/* The most he may reach in skill k: HC.over above the nation's row, his shirt's lean kept. */
+const hcCap = (row, pos, i) => Math.round(Math.min(99, hcPts(Math.min(5, row[i] + HC.over + HC_PROFILE[pos][i]))));
+
+/* ---------- the pool ---------- */
+function hcManMake(R, o) {
+  const m = { id:o.id, s:o.s, age:o.age, pos:o.pos, alt:0, sk:o.sk, pot:o.pot, caps:o.caps, form:0, fit:0, knock:false, st:0 };
+  if (R() < 0.6) { const alts = HC_ALT[o.pos]; m.alt = alts[Math.floor(R()*alts.length)]; }
+  return m;
+}
+/* A new pool for a nation (its row now), from a seed: the first man at each shirt about the row, the second a quarter of a pip under,
+   the third, a young man, half a pip under with most to come. Then the first seven are calibrated. */
+function hcPoolNew(nat, seed) {
+  const R = hcRng(seed), row = hcRow(nat), used = new Set(), men = [];
+  let id = 0;
+  const first = [];
+  for (let s = 1; s <= HC.xi; s++) {
+    const sk = HC_KEYS.map((k, i) => hcPts(row[i] + HC_PROFILE[s][i]) + (R()*6 - 3));
+    const age = hcInt(R, 25, 30);
+    first.push(hcManMake(R, { id:++id, s:hcNameDraw(R, nat.id, used), age, pos:s, sk, pot:hcInt(R, 0, 10), caps:Math.max(8, (age - 21)*6 + hcInt(R, -6, 10)) }));
+  }
+  HC_KEYS.forEach((k, i) => {                          // each ability's own shirt (HC_LEAD) keeps the seven's best of it: a man's jitter never puts the
+    const L = first[HC_LEAD[i] - 1], top = first.reduce((a, m) => (m.sk[i] > a.sk[i] ? m : a), L);   // centre above the wing for pace, nor at the engine's ceiling the
+    if (top !== L) [top.sk[i], L.sk[i]] = [L.sk[i], top.sk[i]];   // scrum-half above the fly-half for kicking; the calibration moves all seven alike, so it stays so
+  });
+  hcCalibrate(first, row);
+  for (let s = 1; s <= HC.xi; s++) {
+    const top = first[s - 1];
+    men.push(top);
+    for (let r = 1; r < HC.perShirt; r++) {
+      const young = r === 2, age = young ? hcInt(R, 19, 22) : hcInt(R, 22, 31);
+      const sk = top.sk.map((v, i) => clamp(Math.round(v - HC.gap[r]*98/4 + (R()*6 - 3)), 1, Math.min(99, hcCap(row, s, i))));
+      const pot = young ? hcInt(R, 60, 100) : age < HC.peak + 1 ? hcInt(R, 20, 45) : hcInt(R, 0, 8);   // in skill points, all five together
+      const caps = young ? (R() < 0.6 ? 0 : hcInt(R, 1, 3)) : hcInt(R, 0, 4) + Math.max(0, age - 22)*hcInt(R, 1, 3);
+      men.push(hcManMake(R, { id:++id, s:hcNameDraw(R, nat.id, used), age, pos:s, sk, pot, caps }));
+    }
+  }
+  return { men, nid:id };
+}
+/* The pool's first seven, by shirt: the best man whose own shirt it is. */
+const hcFirstSeven = men => Array.from({ length:HC.xi }, (_, i) => men.filter(m => m.pos === i + 1).sort((a, b) => hcOverall(b) - hcOverall(a))[0] || null);
+
+/* ---------- Pick For Me ---------- */
+const hcFree = m => !!m && !m.knock;                  // a man who can be picked for the next Test
+/* The seven from these men: each shirt's own best first, then the rest by rating at the shirt, then any swap of two that helps. */
+function hcPickSeven(men) {
+  const can = men.filter(hcFree), xi = Array(HC.xi).fill(null), taken = new Set();
+  for (let s = 1; s <= HC.xi; s++) {
+    const own = can.filter(m => m.pos === s && !taken.has(m.id)).sort((a, b) => hcRating(b, s) - hcRating(a, s))[0];
+    if (own) { xi[s - 1] = own; taken.add(own.id); }
+  }
+  for (let s = 1; s <= HC.xi; s++) if (!xi[s - 1]) {
+    const best = can.filter(m => !taken.has(m.id)).sort((a, b) => hcRating(b, s) - hcRating(a, s))[0];
+    if (best) { xi[s - 1] = best; taken.add(best.id); }
+  }
+  for (let pass = 0; pass < 3; pass++) {               // a swap with a man left out, or between two shirts, that adds up to more
+    let better = false;
+    for (let s = 1; s <= HC.xi; s++) {
+      const cur = xi[s - 1]; if (!cur) continue;
+      for (const m of can) {
+        if (m === cur) continue;
+        const at = xi.indexOf(m);
+        const now = hcRating(cur, s) + (at >= 0 ? hcRating(m, at + 1) : 0), then = hcRating(m, s) + (at >= 0 ? hcRating(cur, at + 1) : 0);
+        if (then > now) { xi[s - 1] = m; if (at >= 0) xi[at] = cur; better = true; break; }
+      }
+    }
+    if (!better) break;
+  }
+  return xi;
+}
+/* The squad of HC.squad for a window: the best seven, then cover (a scrum-half, a fly-half, two forwards and a back). */
+function hcPickSquad(men) {
+  const xi = hcPickSeven(men).filter(Boolean), out = [...xi], left = () => men.filter(m => hcFree(m) && !out.includes(m));
+  const best = shirts => left().sort((a, b) => Math.max(...shirts.map(s => hcRating(b, s))) - Math.max(...shirts.map(s => hcRating(a, s))))[0];
+  for (const shirts of [[4], [5], [1, 2, 3], [1, 2, 3], [6, 7]]) { const m = best(shirts); if (m && out.length < HC.squad) out.push(m); }
+  while (out.length < HC.squad && left().length) out.push(left().sort((a, b) => hcOverall(b) - hcOverall(a))[0]);
+  return out;
+}
+/* The captain (the most caps, then the oldest) and the kicker (the best kicker) of a seven, by shirt. The kicker by his Kicking as he
+   kicks today (hcManAbility: his form, his fitness and the shirt he wears, which is what the goal kick reads, hcArm), level ones by the
+   shirt that kicks most (the fly-half first), never by the skill on his page alone: a Spent fly-half is not the side's best kicker. */
+const hcPickCaptain = xi => xi.filter(Boolean).slice().sort((a, b) => b.caps - a.caps || b.age - a.age || a.id - b.id)[0] || null;
+const hcKicking = (m, shirt) => hcManAbility(m, shirt, 'kicking');
+/* The seven's kickers, best first: [{ m, shirt, v }], v his Kicking today on the 1 to 99 of his page. */
+function hcKickers(xi) {
+  return xi.map((m, i) => (m ? { m, shirt:i + 1, a:hcKicking(m, i + 1) } : null)).filter(Boolean)
+    .sort((x, y) => y.a - x.a || HC_W.kicking[y.shirt - 1] - HC_W.kicking[x.shirt - 1] || x.m.id - y.m.id).map(x => ({ m:x.m, shirt:x.shirt, v:Math.round(hcPts(x.a)) }));
+}
+const hcPickKicker = xi => (hcKickers(xi)[0] || {}).m || null;
+/* The two or three men a shirt can have from these, best first (the team sheet's shirt picker). */
+const hcShirtMen = (men, shirt, n = 3) => men.filter(hcFree).sort((a, b) => hcRating(b, shirt) - hcRating(a, shirt)).slice(0, n);
+
+/* ---------- after a Test ---------- */
+/* Form from a played Test: his tries, goals and tackles (pressCredit's count, src/career-path.js) and the result. A simmed Test rolls it,
+   weighted by his rating and the result. */
+function hcFormStep(m, score) {
+  if (score >= 5) m.form = Math.min(1, m.form + 1);
+  else if (score <= 1) m.form = Math.max(-1, m.form - 1);
+}
+/* A played Test's count is read against the seven's own mean: every man makes tackles (AI team-mates' are counted too, careerDeed), so a
+   count alone put nearly every starter in form after one Test and nobody out of it, even in a defeat (the review, 2026-12-20). His count
+   over the mean, plus HC.played.res for a win (less for a defeat), moves him up at HC.played.step or more and down at as far under. */
+function hcFormPlayed(xi, stats, result) {            // result: 1 won, 0 drawn, -1 lost
+  const pts = xi.map((m, i) => { const row = stats && stats['0-' + (i + 1)]; return row ? 5*row.tries + 2*row.goals + row.tackles : 0; });
+  const n = xi.filter(Boolean).length, mean = n ? pts.reduce((a, v, i) => a + (xi[i] ? v : 0), 0)/n : 0;
+  xi.forEach((m, i) => { if (!m) return; const s = pts[i] - mean + HC.played.res*result; hcFormStep(m, s >= HC.played.step ? 5 : s <= -HC.played.step ? 1 : 3); });
+}
+function hcFormSimmed(xi, result) {
+  xi.forEach((m, i) => { const r = rnd(), lean = (hcRating(m, i + 1) - 75)/100 + 0.15*result; hcFormStep(m, r < 0.3 + lean ? 6 : r > 0.7 + lean ? 0 : 3); });
+}
+/* Fitness: each start costs a step, a man in the squad left out gets one back. Knocks: the ones from the last Test are served; each
+   starter then has HC.knock of a new one (none on Kids, and nobody Spent there), and none in a window's last Test (more false): the break
+   before the next window serves every knock (hcRest), so the news line that he misses the next Test would not be true. Returns the men
+   knocked. */
+function hcFitness(squad, xi, more = true) {
+  const kids = typeof kidsLevel === 'function' && kidsLevel(), top = kids ? 1 : 2, knocked = [];
+  for (const m of squad) {
+    m.knock = false;
+    if (xi.includes(m)) m.fit = Math.min(top, m.fit + 1); else m.fit = Math.max(0, m.fit - 1);
+  }
+  if (!kids && more) for (const m of xi) if (rnd() < HC.knock) { m.knock = true; m.fit = 2; knocked.push(m); }
+  return knocked;
+}
+const hcRest = men => { for (const m of men) { m.fit = 0; m.knock = false; } };   // between windows: every man fresh, every knock served
+
+/* ---------- the close season ---------- */
+/* A year on for one man: his growth (or decline) by age and starts, then a year older. */
+function hcDevelop(m, row) {
+  const rate = m.caps === 0 ? HC.dev.rate[0] : m.st >= HC.dev.starts ? HC.dev.rate[2] : HC.dev.rate[1];
+  if (m.age < HC.old) {
+    let gain = Math.min(m.pot, Math.round(HC.dev.pts*HC_KEYS.length*rate*(m.age < HC.peak ? 1 : HC.dev.prime)));
+    const w = HC_KEYS.map(k => HC_W[k][m.pos - 1]), sum = w.reduce((a, b) => a + b, 0);
+    let added = 0;
+    for (let n = 0; n < 3 && gain > 0; n++) {          // spread by his shirt's weights; what a capped skill cannot take goes to the others
+      let used = 0;
+      HC_KEYS.forEach((k, i) => {
+        const room = hcCap(row, m.pos, i) - m.sk[i], add = Math.min(Math.max(0, room), Math.round(gain*w[i]/sum), gain - used);   // never more than is left: five roundings up would pass his potential (tools/coach.mjs)
+        m.sk[i] += add; used += add;
+      });
+      added += used; gain -= used;
+      if (!used) break;
+    }
+    m.pot = Math.max(0, m.pot - added);
+  } else {
+    const x = m.age >= HC.dev.late ? 2 : 1;
+    HC_KEYS.forEach((k, i) => { m.sk[i] = clamp(m.sk[i] - HC.dev.decline[i]*x, 1, 99); });
+  }
+  m.age++; m.st = 0; m.form = 0; m.fit = 0; m.knock = false;
+}
+const hcRetires = m => rnd() < (m.age >= 34 ? 1 : HC.retire[m.age] || 0);
+/* Academy players: young men at the shirts the pool is thinnest at, a pip under the shirt's men now, with the most to come. */
+function hcAcademy(hc, nat, n) {
+  const R = hcRng((hc.seed ^ Math.imul(hc.year + 1, 2654435761)) >>> 0), row = hcRow(nat), used = new Set(hc.pool.map(m => hcNameKey(m.s))), out = [];
+  for (let j = 0; j < n; j++) {
+    const count = s => hc.pool.filter(m => m.pos === s).length;
+    const shirt = [1, 2, 3, 4, 5, 6, 7].sort((a, b) => count(a) - count(b) || a - b)[0];
+    const same = hc.pool.filter(m => m.pos === shirt);
+    const sk = HC_KEYS.map((k, i) => {
+      const at = same.length ? same.reduce((a, m) => a + m.sk[i], 0)/same.length : hcPts(row[i] + HC_PROFILE[shirt][i]);
+      return clamp(Math.round(at - 0.7*98/4 + (R()*6 - 3)), 1, hcCap(row, shirt, i));
+    });
+    const m = hcManMake(R, { id:++hc.nid, s:hcNameDraw(R, nat.id, used), age:hcInt(R, HC.youth[0], HC.youth[1]), pos:shirt, sk, pot:hcInt(R, 70, 110), caps:0 });
+    m.yr = hc.year + 1;
+    hc.pool.push(m); out.push(m);
+  }
+  return out;
+}
+
+/* ---------- star traits to named men ---------- */
+/* A seven's stars: each trait goes to the man at one of its shirts whose own skill reaches HC.star, the best of them first and a man
+   not yet starred before one who is; with nobody there, the side has no such star (so dropping him costs it). Shirt to trait ids. */
+function hcStarsOf(xi) {
+  const out = new Map();
+  for (const tr of TRAITS) {
+    const i = HC_KEYS.indexOf(tr.skill);
+    const can = tr.shirts.filter(s => xi[s - 1] && xi[s - 1].sk[i] >= HC.star).sort((a, b) => (out.has(a) - out.has(b)) || xi[b - 1].sk[i] - xi[a - 1].sk[i] || a - b);
+    if (can.length) out.set(can[0], [...(out.get(can[0]) || []), tr.id]);
+  }
+  return out;
+}
+/* =========================================================
+   Head Coach (Stage 1): you run a national side over a four-year cycle by picking its players, and nothing else (the owner, 2026-12-20:
+   "Start with international only. Slightly different approach with squad management rather than financial transfer", then "Yes, build
+   it"). No money anywhere: no fees, wages or transfers. The men and what changes them are in src/coach-squad.js, their names in
+   src/coach-names.js. The state is `headCoach` (persistence.js), saved as the save's own field `coach` and cleaned by cleanCoach.
+
+   The rules, all of them here:
+   - The job: one nation of Men or Women (no Minis), any side in natPlays (Men's twelve and Tonga and Samoa; Women's twelve). A coach is not
+     bound by residence: the default is the union's own side where the category has it (as careerOwnSide), else England.
+   - A year (hc.year, from 1) has two windows (hcCalendar): the Championship every year (hc.win 'champ': the nation's six in natGroup, five
+     rounds, the championship's table, bonus points and honours, src/championship.js), then three Summer Tests in years 1 to 3 ('summer':
+     single Tests against three sides from natPlays outside the six, home, away, home, weakest first), or in year 4 the World Cup ('world':
+     cupNew('world'), 12 sides, pools of three, then the knockouts, src/cups.js). Then the cycle again. Tonga or Samoa take the World Cup's
+     twelfth place, so Japan is left out on Men (cupNew's rule for a side not on the list: a known, written choice).
+     cupNew('tour') is not reused: a non-host there is the Home Nations composite, not your side.
+   - Each window runs in stages (hc.stage): 'squad' (Squad Day: the 12 already picked, Pick For Me, change them or Announce Squad),
+     'tests' (each Test: the team sheet, then Play or Sim), 'done' (the window's last screen: the table or the cup's end), then hcAdvance
+     to the next window's Squad Day, or 'close' (the close season: everyone a year older, retirements and the academy, one screen), then
+     hcNewYear to Start Year N.
+   - A Test: the seven, a captain and a goal kicker from the 12 (hc.sheet, or Pick For Me's when none is set, with the captain and the
+     kicker you last picked yourself kept while they are in its seven: hc.pref, until Pick For Me is pressed). Play starts the match with
+     the side's five abilities set at kick-off to the seven's blend (hcBlend, coach-squad.js), the whole match as Whole Team plays now; Sim
+     plays it by simMatch on the same blend. The engine reads the blend as any side's abilities, so nothing else changes in it. In a played
+     Test (M.hc) only: the kicker you pick takes your goal kicks at his own Kicking (careerKicker, careerGoalNat), the star traits go to the
+     named men (hcStarsOf, traitsArm), each man's tries, tackles and goals are counted for his form (pressCredit), and the scorebug's names
+     are your men's (squadName). Every such hook reads M.hc, which only a Head Coach Test sets.
+   - The blend is rebuilt at every kick-off from the squad and never saved: the season and cup copies keep the nation's own side (cleanSide
+     rounds to whole pips), and the save keeps the men.
+   - After a Test: caps, starts, form, fitness and knocks (coach-squad.js), and at most two news lines (a first cap, a knock, a 25th or 50th
+     cap, a man in form). On Kids there are no knocks and nobody is Spent; a simmed Test never moves the Kids rating (kidsAdapt is a played
+     match's only). The news never names a dropped player. Kids is Pick For Me from the moment it is on (hcKids: a knock or a Spent man
+     from a grown-up's Test, and a 12 or a sheet picked by hand, are put right as the job's screens open and before a Test).
+   - A World Cup knockout simmed level is settled as the cups engine settles it (cupDecide: on tries, then the toss), and the Test counts
+     as won or lost by that (form, the record, the card's Through or Out).
+   - Success: each window has a soft target from where the nation stands (hcTargetFor: by rating in its six, against the three Summer
+     opponents, in the World Cup's twelve), and the press says whether it was met. No sacking in Stage 1.
+   - Honours: the existing kinds, 'league' for the Championship, 'triple' and 'world', with the Locker's existing events (champ, triple,
+     world: cupRecord tells the World Cup's). No new medals in Stage 1.
+   - The store: Head Coach is the Full Game's ('coach', src/store.js), year 1's Championship free on every tier (storeCoachFree); the job is
+     then saved but locked, as Career is.
+   ========================================================= */
+const HC_WINDOWS = { champ:K_('Championship'), summer:K_('Summer Tests'), world:K_('World Cup') };
+const HC_STAGES = ['squad', 'tests', 'done', 'close'];
+const HC_EVERY = 4;                                    // a World Cup every fourth year (4, 8, 12), in place of the Summer Tests
+const HC_SUMMER = { tests:3, fixtures:[[0, 1], [2, 0], [0, 3]] };   // home, away, home: teams[0] is your side, 1 to 3 the opponents weakest first
+const HC_KINDS = ['league', 'triple', 'world'];       // a trophy's kind (career.js's names), in the cabinet's order
+const HC_HISTORY = 40, HC_TROPHIES = 60, HC_NEWS = 2;
+/* The soft targets. A Championship's by the nation's rating among its six; the Summer Tests' a number of wins (TN_); the World Cup's by
+   its rating among the twelve. */
+const HC_TARGET = {
+  win:K_('Win the Championship'), two:K_('Finish in the top two'), three:K_('Finish in the top three'), four:K_('Finish in the top four'),
+  spoon:K_('Avoid the Wooden Spoon'), final:K_('Reach the Final'), semi:K_('Reach the Semi-Finals'), quarter:K_('Reach the Quarter-Finals'),
+  pool:K_('Win a pool match'),
+};
+const HC_PLACE = { win:1, two:2, three:3, four:4, spoon:5 }, HC_REACH = { pool:0, quarter:3, semi:4, final:5 };   // the place a target needs; the World Cup round (cupStage's k)
+const HC_NEWS_LINES = { debut:K_('First cap for {0}'), caps:K_('{0} reaches {1} caps'), knock:K_('{0} takes a knock and misses the next Test'),
+  form:K_('{0} is in form'), met:K_('Target met: {0}'), missed:K_('Target missed: {0}') };
+let hcLast = null;                                     // the last Test's card, for the result screen: never saved (as careerLast)
+const hcLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id); };
+
+/* ---------- the job ---------- */
+const hcCat = hc => (hc && hc.cat === 'women' ? 'women' : 'men');
+const hcNations = cat => natPlays(cat === 'women' ? 'women' : 'men').filter(t => !t.legend);   // Men's twelve and the sides beyond it, or Women's twelve
+const hcNationOf = (id, cat) => hcNations(cat).find(t => t.id === id) || null;
+const hcNation = hc => (hc ? hcNationOf(hc.nat, hcCat(hc)) : null);   // the side as the game rates it now (the iPhone build's too)
+const hcDefaultNation = cat => hcNationOf(typeof unionId === 'string' ? unionId : 'ENG', cat) || hcNationOf('ENG', cat);
+const hcCalendar = year => ['champ', year % HC_EVERY === 0 ? 'world' : 'summer'];
+const hcSide = (t, cat) => catSide(cleanSide(t), cat);   // a side for the window's copy: whole pips, named for its category
+const hcMan = (hc, id) => (hc && Array.isArray(hc.pool) ? hc.pool.find(m => m.id === id) || null : null);
+const hcSquadMen = hc => (hc && Array.isArray(hc.squad) ? hc.squad.map(id => hcMan(hc, id)).filter(Boolean) : []);
+const hcOpen = () => typeof storeHas !== 'function' || storeHas('coach') || (typeof storeCoachFree === 'function' && storeCoachFree());   // the Full Game's, or year 1's Championship
+const hcLocked = () => typeof storeLive === 'function' && storeLive() && !hcOpen();
+/* A new job (not yet saved): o = { nat, cat, seed }. The pool is made from the seed; its first window opens at Squad Day. */
+function hcNew(o) {
+  const cat = o && o.cat === 'women' ? 'women' : 'men';
+  const nat = hcNationOf(o && o.nat, cat) || hcDefaultNation(cat);
+  if (!nat) return null;
+  const seed = o && Number.isInteger(o.seed) ? o.seed >>> 0 : Math.floor(rnd()*4294967296) >>> 0;
+  const { men, nid } = hcPoolNew(nat, seed);
+  const hc = { cat, nat:nat.id, seed, year:1, win:'champ', stage:'squad', pool:men, nid, squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null,
+    target:null, history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null };
+  hcOpenWindow(hc);
+  return hc;
+}
+function hcStart(o) {                                  // Start on the new job's screen
+  if (practice) return null;
+  const hc = hcNew(o); if (!hc) return null;
+  headCoach = hc; hcLast = null;
+  save();
+  return hc;
+}
+function hcEnd() { if (practice) return; headCoach = null; hcLast = null; save(); }   // a new job, or Start Fresh
+
+/* ---------- a window ---------- */
+function hcChampNew(hc, me) {                          // the nation's six as a season: the weakest first and the strongest last, as newChamp
+  const cat = hcCat(hc), five = natGroup(hc.nat, cat).filter(t => t.id !== hc.nat && !t.legend).map(t => hcSide(t, cat)).slice(0, 5);
+  if (five.length < 5) return null;
+  const ranked = five.map((t, i) => ({ i:i + 1, r:rateOf(t) })).sort((a, b) => a.r - b.r || a.i - b.i);
+  const order = [0, ranked[4].i, ranked[3].i, ranked[2].i, ranked[1].i, ranked[0].i];
+  return { user:0, teams:[me, ...five], round:0, fixtures:roundRobin(order), results:[], id:'coach-' + Date.now().toString(36) + '-' + hc.year.toString(36) };
+}
+function hcTestsNew(hc, me) {                          // three sides from beyond the six, drawn now, weakest first
+  const cat = hcCat(hc), six = new Set(natGroup(hc.nat, cat).map(t => t.id));
+  const three = shuffle(hcNations(cat).filter(t => !six.has(t.id) && t.id !== hc.nat)).slice(0, HC_SUMMER.tests).map(t => hcSide(t, cat))
+    .sort((a, b) => rateOf(a) - rateOf(b));
+  if (three.length < HC_SUMMER.tests) return null;
+  return { teams:[me, ...three], fixtures:HC_SUMMER.fixtures.map(p => p.slice()), results:[], round:0 };
+}
+/* Into a window: its fixtures drawn now, once, and saved; every man fresh; the 12 picked (Pick For Me); its target set; Squad Day. */
+function hcOpenWindow(hc) {
+  const nat = hcNation(hc), me = hcSide(nat, hcCat(hc)), K = careerCups();
+  hc.season = hc.tests = hc.cup = null; hc.sheet = null; hc.report = null;
+  hcRest(hc.pool);
+  if (hc.win === 'champ') hc.season = hcChampNew(hc, me);
+  else if (hc.win === 'world') hc.cup = K ? K.cupNew('world', { user:me, cat:hcCat(hc), year:hc.year }) : null;
+  if (hc.win === 'world' && !hc.cup) hc.win = 'summer';   // a build without the cups: the Summer Tests instead
+  if (hc.win === 'summer') hc.tests = hcTestsNew(hc, me);
+  hc.squad = hcPickSquad(hc.pool).map(m => m.id);
+  hc.target = hcTargetFor(hc);
+  hc.stage = 'squad';
+}
+/* The next Test: { kind, teams, home, away, user, opp, round, label, ko }, or null (no Test to come in this window, or not in one). Reads
+   the window, draws nothing. */
+function hcAhead(hc) {
+  if (!hc || (hc.stage !== 'squad' && hc.stage !== 'tests')) return null;
+  let f = null;
+  if (hc.season) {
+    const c = hc.season;
+    if (c.round < 5) { const { pair } = userFixture(c); f = { kind:'champ', teams:c.teams, home:pair[0], away:pair[1], user:c.user, round:c.round, label:T_('Round {0} of 5', c.round + 1), ko:false }; }
+  } else if (hc.tests) {
+    const t = hc.tests;
+    if (t.round < t.fixtures.length) { const p = t.fixtures[t.round]; f = { kind:'summer', teams:t.teams, home:p[0], away:p[1], user:0, round:t.round, label:T_('Test {0} of {1}', t.round + 1, HC_SUMMER.tests), ko:false }; }
+  } else if (hc.cup) {
+    const K = careerCups(), x = K ? K.cupFixture(hc.cup) : null;
+    if (x) f = { kind:'world', teams:hc.cup.teams, home:x.home, away:x.away, user:careerCupUser(hc.cup), round:x.round, label:typeof cupSay === 'function' ? cupSay(x.label) : T_(x.label), ko:!!x.ko };
+  }
+  if (f) f.opp = f.home === f.user ? f.away : f.home;
+  return f;
+}
+
+/* ---------- Kids ---------- */
+/* Kids is Pick For Me, no knocks and nobody Spent from the moment it is switched on, not from the next Test (the review, 2026-12-20): every
+   knock served, nobody past Tired, a sheet picked by hand dropped and, on Squad Day, the 12 Pick For Me's. True when anything changed. */
+const hcKidsOn = () => typeof kidsLevel === 'function' && !!kidsLevel();
+function hcKids(hc) {
+  hc = hc || headCoach;
+  if (!hc || !hcKidsOn() || !Array.isArray(hc.pool)) return false;
+  let moved = false;
+  for (const m of hc.pool) { if (m.knock) { m.knock = false; moved = true; } if (m.fit > 1) { m.fit = 1; moved = true; } }
+  if (hc.sheet) { hc.sheet = null; moved = true; }
+  if (hc.stage === 'squad') { const pick = hcSquadPick(hc); if (!hc.squad || pick.join() !== hc.squad.join()) { hc.squad = pick; moved = true; } }
+  return moved;
+}
+
+/* ---------- Squad Day ---------- */
+function hcSquadOk(hc, ids) {
+  return Array.isArray(ids) && ids.length === HC.squad && new Set(ids).size === HC.squad && ids.every(id => !!hcMan(hc, id));
+}
+function hcSquadSet(ids) {                             // the 12 changed on Squad Day
+  const hc = headCoach;
+  if (practice || !hc || hc.stage !== 'squad' || !hcSquadOk(hc, ids)) return false;
+  hc.squad = ids.slice(); hc.sheet = null;
+  save();
+  return true;
+}
+const hcSquadPick = hc => hcPickSquad(hc.pool).map(m => m.id);   // Pick For Me's 12
+function hcAnnounce(ids) {                             // Announce Squad: the 12 (as given, or as they are), and on to the Tests
+  const hc = headCoach;
+  if (practice || !hc || hc.stage !== 'squad' || !hcOpen()) return false;
+  if (ids != null && !hcSquadOk(hc, ids)) return false;
+  if (ids && !hcKidsOn()) hc.squad = ids.slice();
+  hcKids(hc);
+  if (!hcSquadOk(hc, hc.squad)) hc.squad = hcSquadPick(hc);
+  hc.stage = hcAhead(hc) ? 'tests' : 'done';
+  hc.sheet = null;
+  save();
+  return true;
+}
+
+/* ---------- the team sheet ---------- */
+/* A sheet: { xi:[seven ids, shirts 1 to 7], c, k } from the 12, nobody knocked, the captain and the kicker among the seven. */
+function hcSheetOk(hc, s) {
+  if (!s || typeof s !== 'object' || !Array.isArray(s.xi) || s.xi.length !== HC.xi || new Set(s.xi).size !== HC.xi) return false;
+  const squad = new Set(hc.squad || []);
+  return s.xi.every(id => squad.has(id) && hcFree(hcMan(hc, id)) || (squad.has(id) && hcFreeCount(hc) < HC.xi)) && s.xi.includes(s.c) && s.xi.includes(s.k);
+}
+const hcFreeCount = hc => hcSquadMen(hc).filter(hcFree).length;
+function hcPickForMe(hc) {                             // the seven, captain and kicker Pick For Me makes from the 12
+  const men = hcSquadMen(hc), xi = hcPickSeven(men);
+  for (let s = 1; s <= HC.xi; s++) if (!xi[s - 1]) xi[s - 1] = men.filter(m => !xi.includes(m)).sort((a, b) => hcRating(b, s) - hcRating(a, s))[0] || null;   // more knocked than the 12 can cover: one plays on
+  const ids = xi.map(m => m && m.id);
+  return { xi:ids, c:(hcPickCaptain(xi) || {}).id, k:(hcPickKicker(xi) || {}).id };
+}
+/* The sheet for the next Test: the one set, else Pick For Me's with the captain and kicker you last picked yourself where they are in its
+   seven (hc.pref: a choice made once stays for every Test, the review, 2026-12-20). On Kids, Pick For Me's alone. */
+function hcSheet(hc) {
+  hc = hc || headCoach;
+  if (!hc) return null;
+  const kids = hcKidsOn();
+  if (!kids && hc.sheet && hcSheetOk(hc, hc.sheet)) return { xi:hc.sheet.xi.slice(), c:hc.sheet.c, k:hc.sheet.k };
+  const s = hcPickForMe(hc), p = hc.pref;
+  if (!kids && p) { if (s.xi.includes(p.c)) s.c = p.c; if (s.xi.includes(p.k)) s.k = p.k; }
+  return s;
+}
+/* Pick For Me on the team sheet: its seven, captain and kicker, and your own picks of captain and kicker forgotten. */
+function hcAuto() {
+  const hc = headCoach;
+  if (practice || !hc || hc.stage !== 'tests') return false;
+  hc.pref = { c:null, k:null };
+  return hcSheetSet(hcPickForMe(hc));
+}
+function hcSheetMen(hc, s) { return { xi:s.xi.map(id => hcMan(hc, id)), c:hcMan(hc, s.c), k:hcMan(hc, s.k) }; }
+function hcSheetSet(s) {
+  const hc = headCoach;
+  if (practice || !hc || hc.stage !== 'tests' || !hcSheetOk(hc, s)) return false;
+  hc.sheet = { xi:s.xi.slice(), c:s.c, k:s.k };
+  save();
+  return true;
+}
+/* Man id into shirt (1 to 7): swapped with the shirt he had, else in for the man there. A captain or kicker left out is replaced by Pick
+   For Me's choice among the new seven. */
+function hcSwap(shirt, id) {
+  const hc = headCoach, s = hc && hcSheet(hc);
+  if (!s || hc.stage !== 'tests' || !Number.isInteger(shirt) || shirt < 1 || shirt > HC.xi || !(hc.squad || []).includes(id) || !hcFree(hcMan(hc, id))) return false;
+  const at = s.xi.indexOf(id), was = s.xi[shirt - 1];
+  s.xi[shirt - 1] = id; if (at >= 0) s.xi[at] = was;
+  const men = s.xi.map(x => hcMan(hc, x));
+  if (!s.xi.includes(s.c)) s.c = hcPickCaptain(men).id;
+  if (!s.xi.includes(s.k)) s.k = hcPickKicker(men).id;
+  return hcSheetSet(s);
+}
+function hcCaptainSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.c = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), c:id }; save(); return true; }
+function hcKickerSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.k = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), k:id }; save(); return true; }
+/* The two or three men a shirt can have from the 12, best first, with their rating there: the shirt picker. */
+function hcShirtOptions(shirt, hc = headCoach) { return hc ? hcShirtMen(hcSquadMen(hc), shirt).map(m => ({ id:m.id, rating:hcRating(m, shirt) })) : []; }
+/* The squad's mood, -1 to 1: its form, the captain's counted twice. */
+function hcMood(hc, s) {
+  const men = hcSquadMen(hc), c = s ? hcMan(hc, s.c) : null;
+  return men.length ? (men.reduce((a, m) => a + m.form, 0) + (c ? c.form : 0))/(men.length + (c ? 1 : 0)) : 0;
+}
+function hcBlend(hc, s) { hc = hc || headCoach; s = s || hcSheet(hc); const men = hcSheetMen(hc, s); return hcBlendOf(men.xi, men.c, hcMood(hc, s)); }
+/* Your side for this Test: the window's copy (its name, kit and code) with the seven's abilities. hc marks it, so this week's real Form
+   (realSide, src/results.js) never moves a squad of made-up men. */
+const hcSideFor = (hc, f, s) => ({ ...f.teams[f.user], ...hcBlend(hc, s), hc:true });
+
+/* ---------- a Test ---------- */
+function hcPlay() {                                    // Play on the team sheet
+  const hc = headCoach, f = hcAhead(hc);
+  if (practice || !f || hc.stage !== 'tests' || !hcOpen()) return false;
+  hcKids(hc);
+  const s = hcSheet(hc);
+  if (startMatch(hcSideFor(hc, f, s), f.teams[f.opp], false, f.kind === 'world' ? { cup:'world', cupKO:f.ko } : undefined) === false) return false;
+  hcArm(hc, s, f);
+  return true;
+}
+/* Straight after startMatch: this match is a Head Coach Test. The kicker and his own Kicking, the named men's stars, a fresh count of
+   each man's deeds, and the home's Continue on the one played last. */
+function hcArm(hc, s, f) {
+  if (!M || !hc) return;
+  const men = hcSheetMen(hc, s), kn = s.xi.indexOf(s.k) + 1;
+  M.hc = { ids:s.xi.slice(), c:s.c, k:s.k, kind:f.kind, round:f.round, names:men.xi.map(hcName), stars:hcStarsOf(men.xi), done:false };
+  M.hc.kickerP = M.players.find(p => p.team === 0 && p.n === kn) || null;
+  M.hc.kickNat = { ...M.nat[0], kicking:hcManAbility(men.k, kn, 'kicking') };
+  M.pressStats = {};
+  if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // the job played last, kept in the save so it round-trips (persistence.js HOME_LAST); since 20 Dec 2026 (the owner's five-mode menu, no Player or Head Coach chooser) the home reads it nowhere, only homeUnder for the tools, as no Career
+  traitsArm();                                         // the stars on the named men (hcStarsOf)
+}
+/* The engine's hooks, read only behind M.hc: the name a man goes by (squadName), and his shirt's stars (traitsArm). */
+const hcManName = n => (M && M.hc && Array.isArray(M.hc.names) ? M.hc.names[n - 1] || '' : '');
+const hcTeamStars = () => (M && M.hc && M.hc.stars instanceof Map ? M.hc.stars : new Map());
+/* Full time in a played Test (finishMatch): the result in, the men moved on. */
+function hcRecordResult() {
+  const hc = headCoach, f = hcAhead(hc);
+  if (!hc || !f || !M || !M.hc || M.demo || M.two || practice || M.hc.done || hc.stage !== 'tests' || f.kind !== M.hc.kind || f.round !== M.hc.round) return false;
+  M.hc.done = true;
+  hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {} });
+  save();
+  return true;
+}
+/* Sim on the team sheet: the Test by simMatch on the seven's blend, recorded as a played one is. The card, or null. */
+function hcSim() {
+  const hc = headCoach, f = hcAhead(hc);
+  if (practice || !f || hc.stage !== 'tests' || !hcOpen()) return null;
+  hcKids(hc);
+  const s = hcSheet(hc), teams = f.teams.slice();
+  teams[f.user] = hcSideFor(hc, f, s);
+  const m = simMatch({ teams }, f.home, f.away), home = f.home === f.user;
+  const card = hcRecord(hc, f, home ? { us:m.hs, them:m.as, ut:m.ht, tt:m.at } : { us:m.as, them:m.hs, ut:m.at, tt:m.ht }, { s, stats:null });
+  save();
+  return card;
+}
+/* A Test's result (r: { us, them, ut, tt }, your side first) into the window, then the men: caps and starts, form, fitness and knocks,
+   the player of the match and the news. o.stats: the played Test's count by shirt (pressCredit), or null for a simmed one. */
+function hcRecord(hc, f, r, o) {
+  const home = f.home === f.user, hs = home ? r.us : r.them, as = home ? r.them : r.us, ht = home ? r.ut : r.tt, at = home ? r.tt : r.ut;
+  if (f.kind === 'champ') {
+    const c = hc.season, { pair } = userFixture(c), rd = [{ h:pair[0], a:pair[1], hs, as, ht, at }];
+    for (const p of c.fixtures[c.round]) if (p !== pair) rd.push(simMatch(c, p[0], p[1]));
+    c.results.push(rd); c.round++;
+  } else if (f.kind === 'summer') {
+    const t = hc.tests; t.results.push({ h:f.home, a:f.away, hs, as, ht, at }); t.round++;
+  } else careerCups().cupRecord(hc.cup, { score:[hs, as], tries:[ht, at] });
+  let res = r.us > r.them ? 1 : r.us < r.them ? -1 : 0, by = null;
+  if (f.kind === 'world' && f.ko && !res) {            // a knockout simmed level: through or out as cupDecide settled it (tries, then the toss)
+    const m = (hc.cup.results[f.round] || []).find(x => (x.h === f.user || x.a === f.user) && x.w != null);
+    if (m) { res = m.w === f.user ? 1 : -1; by = m.by || null; }
+  }
+  const men = hcSheetMen(hc, o.s), xi = men.xi.filter(Boolean);
+  const lines = { debut:[], knock:[], caps:[], form:[] }, upBefore = new Set(xi.filter(m => m.form === 1));
+  for (const m of xi) {
+    m.caps++; m.st++;
+    if (m.caps === 1) { lines.debut.push(pressLine(HC_NEWS_LINES.debut, hcName(m))); hc.totals.debuts++; }
+    else if (HC.caps.includes(m.caps)) lines.caps.push(pressLine(HC_NEWS_LINES.caps, hcName(m), m.caps));
+  }
+  if (o.stats) hcFormPlayed(men.xi, o.stats, res); else hcFormSimmed(men.xi, res);
+  for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
+  for (const m of hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(HC_NEWS_LINES.knock, hcName(m)));   // no knock in the window's last Test: the break serves it
+  const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
+  hc.sheet = null;
+  if (!hcAhead(hc)) hc.stage = 'done';
+  hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats,
+    pom:hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name), news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS) };
+  return hcLast;
+}
+/* The player of the match: in a played Test the clear best by the press's count (5 a try, 2 a goal, 1 a tackle, either side); in a simmed
+   one, on a win or a draw one of your seven by his rating, on a loss one of theirs. A line (pressLine, shown with pressSay), or null. */
+function hcPom(hc, xi, stats, res, oppName) {
+  if (stats) {
+    const pts = p => 5*p.tries + 2*p.goals + p.tackles, rows = Object.values(stats).sort((a, b) => pts(b) - pts(a)), top = rows[0];
+    if (!top || pts(top) < (rows[1] ? pts(rows[1]) + 1 : 1)) return null;
+    const m = top.team === 0 ? xi[top.n - 1] : null;
+    return m ? pressLine(K_('Player of the match · {0}'), hcName(m)) : pressLine(K_('Player of the match · {0}'), pressLine(K_('{0} No. {1}##a side’s player, by shirt number'), pressSide(oppName), top.n));
+  }
+  if (res < 0) return pressLine(K_('Player of the match · {0}'), pressLine(K_('{0} No. {1}##a side’s player, by shirt number'), pressSide(oppName), 1 + Math.floor(rnd()*HC.xi)));
+  const w = xi.map((m, i) => (m ? Math.max(1, hcRating(m, i + 1) - 55) : 0)), sum = w.reduce((a, b) => a + b, 0);
+  let x = rnd()*sum, i = 0;
+  while (i < w.length - 1 && (x -= w[i]) >= 0) i++;
+  return xi[i] ? pressLine(K_('Player of the match · {0}'), hcName(xi[i])) : null;
+}
+
+/* ---------- the target ---------- */
+function hcTargetFor(hc) {
+  const me = hcNation(hc); if (!me) return null;
+  const above = list => list.filter(t => t.id !== me.id && rateOf(t) > rateOf(me)).length;
+  if (hc.season) { const rank = above(hc.season.teams) + 1; return { id:rank === 1 ? 'win' : rank === 2 ? 'two' : rank === 3 ? 'three' : rank === 4 ? 'four' : 'spoon' }; }
+  if (hc.tests) { const r = rateOf(me), o = hc.tests.teams.slice(1); return { id:'summer', n:Math.max(1, o.filter(t => rateOf(t) < r).length + Math.floor(o.filter(t => rateOf(t) === r).length/2)) }; }   // a win for each side rated below, one for every two level
+  if (hc.cup) { const rank = above(hc.cup.teams) + 1; return { id:rank <= 2 ? 'final' : rank <= 4 ? 'semi' : rank <= 8 ? 'quarter' : 'pool' }; }
+  return null;
+}
+/* The target as a line (pressLine, shown with pressSay or hcTargetText). */
+function hcTargetLine(t) {
+  if (!t) return '';
+  return t.id === 'summer' ? pressCount(t.n, K_('Win {0} Summer Test'), K_('Win {0} Summer Tests')) : pressLine(HC_TARGET[t.id] || HC_TARGET.spoon);
+}
+const hcTargetText = t => pressSay(hcTargetLine(t));
+/* The furthest World Cup round your side played (cupStage's k: 0 to 2 the pools, 3 the Quarter-Finals, 4 the Semi-Finals, 5 the Final),
+   and whether it won a pool match. */
+function hcCupReach(c) {
+  let last = -1, poolWin = false;
+  c.results.forEach((rd, k) => rd.forEach(m => {
+    if (m.h !== c.user && m.a !== c.user) return;
+    last = k;
+    if (k < 3 && ((m.h === c.user && m.hs > m.as) || (m.a === c.user && m.as > m.hs))) poolWin = true;
+  }));
+  return { last, poolWin };
+}
+
+/* ---------- the window's end ---------- */
+/* The window just finished, for its last screen: { kind, year, place, won, slam, triple, finish, w, d, l, target, met, press }, or null
+   while a Test is still to play. press: at most two lines (pressLine), the target met or missed first. */
+function hcOutcome(hc) {
+  hc = hc || headCoach;
+  if (!hc || hc.stage !== 'done') return null;
+  const out = { kind:hc.win, year:hc.year, place:null, won:false, slam:false, triple:false, finish:null, w:0, d:0, l:0, target:hc.target, met:false, press:[] };
+  const K = careerCups(), name = hcNation(hc) ? hcNation(hc).name : hc.nat;
+  if (hc.season) {
+    const c = hc.season, rows = standings(c), me = rows.find(r => r.i === c.user), s = seasonSummary(c);
+    out.place = rows.indexOf(me) + 1; out.won = out.place === 1; out.slam = !!me.gs; out.triple = careerTriple(c);
+    Object.assign(out, { w:s.won, d:s.drawn, l:s.lost });
+    out.met = !!hc.target && out.place <= (HC_PLACE[hc.target.id] || 6);
+  } else if (hc.tests) {
+    for (const m of hc.tests.results) { const us = m.h === 0 ? m.hs : m.as, them = m.h === 0 ? m.as : m.hs; out[us > them ? 'w' : us < them ? 'l' : 'd']++; }
+    out.won = out.w >= 2;
+    out.met = !!hc.target && out.w >= (hc.target.n || 1);
+  } else if (hc.cup && K) {
+    const c = hc.cup, rec = typeof cupRecordOf === 'function' ? cupRecordOf(c) : { won:0, drawn:0, lost:0 }, reach = hcCupReach(c);
+    out.won = K.cupWinner(c) === careerCupUser(c);
+    out.finish = K.cupFinish ? K.cupFinish(c) : null;
+    Object.assign(out, { w:rec.won, d:rec.drawn, l:rec.lost });
+    const t = hc.target && hc.target.id;
+    out.met = t === 'pool' ? reach.poolWin || reach.last >= 3 : reach.last >= (HC_REACH[t] ?? 6) || out.won;
+  } else return null;
+  if (hc.target) out.press.push(pressLine(out.met ? HC_NEWS_LINES.met : HC_NEWS_LINES.missed, hcTargetLine(hc.target)));
+  if (out.won && out.kind !== 'summer') out.press.push(pressLine(K_('{0} win the {1}'), pressSide(name), pressLine(HC_WINDOWS[out.kind])));
+  return out;
+}
+function hcTrophy(hc, kind, name) {
+  hc.trophies.push({ kind, year:hc.year, name:String(name).slice(0, 24) });
+  hc.trophies = hc.trophies.slice(-HC_TROPHIES);
+}
+function hcBank(hc, out) {                             // the window into the history and the cabinet, and the Locker's events
+  const name = hcNation(hc) ? hcNation(hc).name : hc.nat;
+  hc.history.push({ year:hc.year, kind:out.kind, place:out.place, w:out.w, d:out.d, l:out.l, won:out.won, met:out.met, ...(out.slam ? { slam:true } : null) });
+  hc.history = hc.history.slice(-HC_HISTORY);
+  if (out.kind === 'champ' && out.won) { hcTrophy(hc, 'league', name); hcLocker('champ'); }
+  if (out.triple) { hcTrophy(hc, 'triple', name); hcLocker('triple'); }
+  if (out.kind === 'world' && out.won) hcTrophy(hc, 'world', name);   // its medal is the cups engine's (cupRecord)
+}
+/* Continue on the window's last screen: banked, then the next window's Squad Day, or the close season. False while locked (the Full Game's
+   after year 1's Championship) or with nothing finished. */
+function hcAdvance() {
+  const hc = headCoach, out = hcOutcome(hc);
+  if (practice || !out || (typeof storeHas === 'function' && !storeHas('coach'))) return false;
+  hcBank(hc, out);
+  const cal = hcCalendar(hc.year), at = cal.indexOf(hc.win);
+  if (at >= 0 && at < cal.length - 1) { hc.win = cal[at + 1]; hcOpenWindow(hc); }
+  else hcYearEnd(hc);
+  hcLast = null;
+  save();
+  return true;
+}
+/* The close season: retirements decided on the year just played (age, and no start this year at 30 or more while the pool is full, and
+   room made for the academy), then everyone grows or declines and is a year older, then the academy (two or three, more if the pool is
+   short). The report is for its one screen. */
+function hcYearEnd(hc) {
+  const nat = hcNation(hc), row = hcRow(nat), retired = [];
+  const crowded = () => hc.pool.length > HC.pool;
+  for (const m of hc.pool.slice()) {
+    const age = m.age + 1, go = rnd() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && crowded() && rnd() < 0.5);
+    if (go && hc.pool.length > HC.xi) { retired.push({ s:hcName(m), age, caps:m.caps, pos:m.pos }); hc.pool.splice(hc.pool.indexOf(m), 1); }
+  }
+  let n = Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), HC.pool - hc.pool.length);
+  while (hc.pool.length + n > HC.max) {                // no room for the academy: the oldest of those with the fewest starts this year retires
+    const m = hc.pool.filter(x => x.age + 1 >= HC.peak + 5).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
+    if (!m) { n = Math.max(0, HC.max - hc.pool.length); break; }
+    retired.push({ s:hcName(m), age:m.age + 1, caps:m.caps, pos:m.pos }); hc.pool.splice(hc.pool.indexOf(m), 1);
+  }
+  for (const m of hc.pool) hcDevelop(m, row);
+  if (hc.pref) for (const k of ['c', 'k']) if (!hcMan(hc, hc.pref[k])) hc.pref[k] = null;   // your captain or kicker retired: Pick For Me's again
+  const fresh = n > 0 ? hcAcademy(hc, nat, n) : [];
+  hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:fresh.map(m => m.id) };
+  hc.stage = 'close'; hc.season = hc.tests = hc.cup = null; hc.squad = null; hc.sheet = null; hc.target = null;
+}
+function hcNewYear() {                                 // Start Year N on the close season's screen
+  const hc = headCoach;
+  if (practice || !hc || hc.stage !== 'close' || (typeof storeHas === 'function' && !storeHas('coach'))) return false;
+  hc.year++; hc.win = 'champ';
+  hcOpenWindow(hc);
+  hcLast = null;
+  save();
+  return true;
+}
+/* A window with nothing drawn (dropped on load): drawn again as the hub opens; a Test stage with no Test left is the window's end. */
+function hcRepair(hc) {
+  hc = hc || headCoach;
+  if (!hc) return false;
+  if (hc.stage === 'close') return false;
+  if (!hc.season && !hc.tests && !hc.cup) { const stage = hc.stage; hcOpenWindow(hc); if (stage === 'tests') hc.stage = hcAhead(hc) ? 'tests' : 'done'; return true; }
+  if (!hcSquadOk(hc, hc.squad)) { hc.squad = hcSquadPick(hc); return true; }
+  if (hc.stage === 'tests' && !hcAhead(hc)) { hc.stage = 'done'; return true; }
+  return false;
+}
+/* Back from a played Test (exitMatch): the job's screens (hcAfterMatch, src/ui-coach.js: the result, or the hub for a Test quit), else the home. */
+function hcBack() { if (typeof hcAfterMatch === 'function') hcAfterMatch(); else goHome(); }
+/* Rename a man (Name Your Squad's rules: a surname up to 12 letters, a nickname up to 10, each passing nameOk; '' takes it off). */
+function hcRename(id, s, k) {
+  const hc = headCoach, m = hcMan(hc, id);
+  if (practice || !m) return false;
+  const r = nameText(s, SQUAD_SURNAME), n = nameText(k, SQUAD_NICK);
+  if ((r && !nameOk(r)) || (n && !nameOk(n))) return false;
+  if (r && r !== m.s) m.r = r; else delete m.r;
+  if (n) m.k = n; else delete m.k;
+  save();
+  return true;
+}
+
+/* ---------- the save ---------- */
+const hcIntOf = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : null);
+function hcManClean(m) {
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
+  const id = hcIntOf(m.id, 1, 1e6), pos = hcIntOf(m.pos, 1, 7), s = nameText(m.s, SQUAD_SURNAME);
+  if (id == null || pos == null || !s || !Array.isArray(m.sk) || m.sk.length !== HC_KEYS.length || !m.sk.every(v => Number.isFinite(v))) return null;
+  const out = { id, s, age:hcIntOf(m.age, 15, 45) ?? 25, pos, alt:(hcIntOf(m.alt, 1, 7) ?? 0) === pos ? 0 : hcIntOf(m.alt, 1, 7) ?? 0,
+    sk:m.sk.map(v => clamp(Math.round(v), 1, 99)), pot:hcIntOf(m.pot, 0, 500) ?? 0, caps:hcIntOf(m.caps, 0, 9999) ?? 0, form:hcIntOf(m.form, -1, 1) ?? 0,
+    fit:hcIntOf(m.fit, 0, 2) ?? 0, knock:m.knock === true, st:hcIntOf(m.st, 0, 99) ?? 0 };
+  const r = nameText(m.r, SQUAD_SURNAME), k = nameText(m.k, SQUAD_NICK);
+  if (r) out.r = r;
+  if (k) out.k = k;
+  if (hcIntOf(m.yr, 1, 9999) != null) out.yr = m.yr;
+  return out;
+}
+function hcTestsClean(t, nat) {
+  if (!t || typeof t !== 'object' || !Array.isArray(t.teams) || t.teams.length !== HC_SUMMER.tests + 1 || !Array.isArray(t.results)) return null;
+  const teams = t.teams.map(cleanSide);
+  if (teams.some(x => !x) || teams[0].id !== nat || t.results.length > HC_SUMMER.tests || t.round !== t.results.length) return null;
+  const fixtures = HC_SUMMER.fixtures.map(p => p.slice()), results = [];
+  for (let i = 0; i < t.results.length; i++) {
+    const m = t.results[i], [h, a] = fixtures[i];
+    if (!m || m.h !== h || m.a !== a) return null;
+    const hs = ptsOf(m.hs), as = ptsOf(m.as), ht = ptsOf(m.ht), at = ptsOf(m.at);
+    if (hs == null || as == null || ht == null || at == null) return null;
+    results.push({ h, a, hs, as, ht, at });
+  }
+  return { teams, fixtures, results, round:results.length };
+}
+/* A saved job, rebuilt and checked; null for one that cannot be played (no nation of its category, too few men). Never throws: anything
+   else broken is put right (a window dropped is drawn again as the hub opens, hcRepair). A save without one loads as it did. */
+function cleanCoach(c) {
+  try {
+    if (!c || typeof c !== 'object' || Array.isArray(c)) return null;
+    const cat = c.cat === 'women' ? 'women' : 'men', nat = hcNationOf(c.nat, cat);
+    if (!nat || !Array.isArray(c.pool)) return null;
+    const pool = [], ids = new Set();
+    for (const raw of c.pool.slice(0, 40)) { const m = hcManClean(raw); if (m && !ids.has(m.id)) { ids.add(m.id); pool.push(m); } }
+    if (pool.length < HC.xi) return null;
+    const win = ['champ', 'summer', 'world'].includes(c.win) ? c.win : 'champ', K = careerCups();
+    let stage = HC_STAGES.includes(c.stage) ? c.stage : 'squad';
+    const hc = { cat, nat:nat.id, seed:Number.isInteger(c.seed) && c.seed >= 0 ? c.seed >>> 0 : 0, year:hcIntOf(c.year, 1, 9999) ?? 1, win, stage, pool,
+      nid:Math.max(hcIntOf(c.nid, 0, 1e6) ?? 0, ...pool.map(m => m.id)), squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null, target:null,
+      history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null };
+    const P = c.pref && typeof c.pref === 'object' ? c.pref : {};
+    hc.pref = { c:ids.has(P.c) ? P.c : null, k:ids.has(P.k) ? P.k : null };   // the captain and kicker you picked, while they are in the pool
+    if (stage !== 'close') {
+      if (win === 'champ' && c.season != null) { const s = cleanChamp(c.season); hc.season = s && s.user === 0 && s.teams[0].id === nat.id ? s : null; }
+      if (win === 'summer' && c.tests != null) hc.tests = hcTestsClean(c.tests, nat.id);
+      if (win === 'world' && c.cup != null && K && K.cleanCup) { const x = K.cleanCup(c.cup); hc.cup = x && x.id === 'world' && x.teams[careerCupUser(x)].id === nat.id ? x : null; }
+      if (hcSquadOk(hc, c.squad)) hc.squad = c.squad.slice();
+      if (hc.squad && c.sheet && hcSheetOk(hc, c.sheet)) hc.sheet = { xi:c.sheet.xi.slice(), c:c.sheet.c, k:c.sheet.k };
+      const t = c.target;
+      if (t && typeof t === 'object' && (t.id in HC_TARGET || t.id === 'summer')) hc.target = t.id === 'summer' ? { id:'summer', n:hcIntOf(t.n, 1, HC_SUMMER.tests) ?? 1 } : { id:t.id };
+    } else if (c.report && typeof c.report === 'object') {
+      const R = c.report;
+      hc.report = { year:hcIntOf(R.year, 1, 9999) ?? hc.year, retired:(Array.isArray(R.retired) ? R.retired : []).slice(0, 12).map(x => x && typeof x === 'object' ? { s:nameText(x.s, SQUAD_SURNAME), age:hcIntOf(x.age, 15, 50) ?? 33, caps:hcIntOf(x.caps, 0, 9999) ?? 0, pos:hcIntOf(x.pos, 1, 7) ?? 1 } : null).filter(x => x && x.s),
+        academy:(Array.isArray(R.academy) ? R.academy : []).filter(id => ids.has(id)).slice(0, 12) };
+    }
+    if (Array.isArray(c.history)) for (const h of c.history.slice(-HC_HISTORY)) {
+      if (!h || typeof h !== 'object' || !['champ', 'summer', 'world'].includes(h.kind)) continue;
+      const e = { year:hcIntOf(h.year, 1, 9999), kind:h.kind, place:hcIntOf(h.place, 1, 6), w:hcIntOf(h.w, 0, 9), d:hcIntOf(h.d, 0, 9), l:hcIntOf(h.l, 0, 9), won:h.won === true, met:h.met === true };
+      if (e.year == null || e.w == null || e.d == null || e.l == null) continue;
+      if (h.slam === true) e.slam = true;
+      hc.history.push(e);
+    }
+    if (Array.isArray(c.trophies)) for (const t of c.trophies.slice(-HC_TROPHIES)) {
+      if (!t || typeof t !== 'object' || !HC_KINDS.includes(t.kind)) continue;
+      const year = hcIntOf(t.year, 1, 9999), name = String(t.name || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+      if (year != null && name) hc.trophies.push({ kind:t.kind, year, name });
+    }
+    const T = c.totals && typeof c.totals === 'object' ? c.totals : {};
+    for (const k of Object.keys(hc.totals)) hc.totals[k] = hcIntOf(T[k], 0, 1e6) ?? 0;
+    if (stage === 'close' && !hc.report) hc.report = { year:hc.year, retired:[], academy:[] };
+    return hc;
+  } catch (e) { return null; }
+}
+/* =========================================================
    Star traits: a few men with something special, as FIFA's players have traits.
 
    The rules, all of them here:
@@ -17164,7 +18416,7 @@ function traitsArm() {
   if (!M.arcade) return;
   const mine = M.career && M.careerP ? M.careerP : null;
   for (const t of [0, 1]) {
-    const stars = teamStars(realBase(M.nat[t]), t === 0 && mine ? [mine.n] : null);   // the side as it is: this week's Form brings no star (src/results.js)
+    const stars = t === 0 && M.hc && typeof hcTeamStars === 'function' ? hcTeamStars() : teamStars(realBase(M.nat[t]), t === 0 && mine ? [mine.n] : null);   // the side as it is: this week's Form brings no star (src/results.js). A Head Coach Test's seven: each star on the named man whose own skill brings it (hcStarsOf, src/coach-squad.js), never on the blend
     for (const p of M.players) if (p.team === t && stars.has(p.n)) p.tr = Object.fromEntries(stars.get(p.n).map(id => [id, true]));
   }
   if (mine) { const ids = careerTraitIds(career); mine.tr = ids.length ? Object.fromEntries(ids.map(id => [id, true])) : null; }
@@ -17222,7 +18474,7 @@ function traitTouch(team, x, y) {                          // metres more on a p
 const traitKicker = team => (M && M.arcade ? M.players.find(q => q.team === team && traitOn(q, 'boot')) || null : null);
 function traitBand(g) {                                    // bandOf's multiplier on the goal kick's band: the man kicking it, or for a place kick the man who will
   if (!M || !M.arcade) return 1;
-  const k = g.kicker || (g.type === 'set' ? (M.career && careerKicker(g.team)) || traitKicker(g.team) : null);
+  const k = g.kicker || (g.type === 'set' ? ((M.career || M.hc) && careerKicker(g.team)) || traitKicker(g.team) : null);
   return traitOn(k, 'boot') ? TRAIT.boot.band : 1;
 }
 
@@ -25029,7 +26281,7 @@ function drawMatchdayIntro() {
   ctx.translate(left,H*0.865-s*(86-12*(1-reveal)));
   ctx.scale(s,s);
   ctx.globalAlpha = reveal*fade;
-  const subtitle = M.career ? T_('Career') : M.cup ? T_('Cup match') : M.champ ? T_('Championship') : M.two ? T_('Two player##match for two players') : T_('Rugby sevens');
+  const subtitle = M.hc ? T_('Head Coach') : M.career ? T_('Career') : M.cup ? T_('Cup match') : M.champ ? T_('Championship') : M.two ? T_('Two player##match for two players') : T_('Rugby sevens');
   const venue = typeof dayVenue === 'function' ? dayVenue()?.label : null;   // K_ in grounds.js
   const weather = T_({day:K_('Daylight'),night:K_('Under the lights'),rain:K_('Rain')}[d.weather]);
   rect(0,0,560,86,'#07191df0');
@@ -25728,7 +26980,7 @@ function setFocus(el) {
   }
   if (typeof pickHint === 'function') pickHint();          // the team screen's hint for the lift follows the ring (src/ui-menus.js)
 }
-const DEFAULT_FOCUS = { 's-home':() => $('b-match'), 's-join':() => $('j-go'), 'm-pen':() => ($('p-goal').disabled ? $('p-touch') : $('p-goal')), 'm-break':() => $('br-go'), 'm-pause':() => $('pz-resume') };
+const DEFAULT_FOCUS = { 's-home':() => $('b-quickgame'), 's-join':() => $('j-go'), 'm-pen':() => ($('p-goal').disabled ? $('p-touch') : $('p-goal')), 'm-break':() => $('br-go'), 'm-pause':() => $('pz-resume') };
 let navOnly = null;                                        // two player: the one seat that may act on the top layer (the team pick, the penalty card), or null for either
 function navOwner(seat) { return (M && M.paused) || navOnly == null || seat == null || seat === navOnly; }   // the pause card is anyone's, whatever card it covers
 function navSide(seat) {                                   // the one button a restricted seat may still press: none since the team screen gave each seat its own side (2026-11-11)
@@ -25935,11 +27187,12 @@ function startMatch(u, c, isChamp, o) {
 }
 function exitMatch() {
   if (practice) { practiceLeave(); return; }
-  const wasChamp = M && M.champ, wasCareer = M && M.career, wasCup = M && M.cup;
+  const wasChamp = M && M.champ, wasCareer = M && M.career, wasCup = M && M.cup, wasHc = !!(M && M.hc);
   setTwo(false);                                           // the menus are one player's again; the join screen switches the seats back on
   series = { w:[0, 0], d:0 }; navOnly = null;              // a two-player series ends with the visit to the menu
   startDemo();
-  if (wasCareer && career) careerOpen();
+  if (wasHc && typeof hcBack === 'function') hcBack();   // a Head Coach Test: back to the job (src/coach.js)
+  else if (wasCareer && career) careerOpen();
   else if (wasChamp && champ) { renderHub(); showScreen('s-hub'); }
   else if (wasCup && cup) { renderCup(); showScreen('s-cup'); }   // a cup in Championship mode (src/ui-cups.js)
   else goHome();
@@ -26757,7 +28010,7 @@ function showBreak(kind) {
     $('br-tries').textContent = res + ' · ' + T_('Tries {0} – {1}', M.tries[0], M.tries[1]);
     const cupLine = M.cup && M.cupResultDone && typeof cupBreakLine === 'function' ? cupBreakLine() : '';   // a cup match: Through to the Final, Series 1–0 (src/ui-cups.js)
     if (cupLine) { $('br-pts').textContent = cupLine; $('br-pts').hidden = false; }
-    else if (M.champ || M.career) {
+    else if (M.champ || M.career || (M.hc && M.hc.kind === 'champ')) {   // a Head Coach Championship Test too
       const mp = matchPoints(a, b, M.tries[0]);
       $('br-pts').textContent = TN_(mp.p, '+{0} Table Point', '+{0} Table Points') + (mp.why.length ? ' · ' + mp.why.join(', ') : '');
       $('br-pts').hidden = false;
@@ -26777,8 +28030,9 @@ function showBreak(kind) {
 function finishMatch() {
   if (!M.two && !practice && settings.finished < 99) { settings.finished++; save(); }   // one player's own matches, played right through: quitting doesn't count (the Your Ball sign, ui-match.js)
   if (M.champ && champ) { const was = champ.round; recordChampResult(); if (champ.round > was && typeof cupTripleAfter === 'function') cupTripleAfter(champ); }   // a Triple Crown completed by this result tells the Locker (src/cups.js)
-  if (M.cup && !M.career && cup && typeof cupRecordMatch === 'function') cupRecordMatch();   // a cup in Championship mode (src/ui-cups.js)
+  if (M.cup && !M.career && !M.hc && cup && typeof cupRecordMatch === 'function') cupRecordMatch();   // a cup in Championship mode (src/ui-cups.js)
   if (M.career) careerRecordResult();
+  if (M.hc && typeof hcRecordResult === 'function' && hcRecordResult() && M.cup) M.cupResultDone = true;   // a Head Coach Test (src/coach.js); a World Cup one has the cup's full-time line too (cupBreakLine)
   if (M.kids) kidsAdapt();                                  // a completed Kids match moves the hidden rating (kids.js): Quick Match, Championship and a Whole Team career alike
   formMatch();                                              // the games played as My Team, for the home's box (src/persistence.js)
   lockerMatch();                                            // the Locker: the feats done this match, and a Championship won (src/locker.js)
@@ -26871,15 +28125,18 @@ function onOrientation() { if (uprightPhone.matches) phoneUpright(); }
 if (uprightPhone.addEventListener) uprightPhone.addEventListener('change', onOrientation);
 else if (uprightPhone.addListener) uprightPhone.addListener(onOrientation);
 
-/* home. The left column: the wordmark and My Team's box; the right: four big tiles in two even rows of halves, Game | Career, then Skill
-   Games | Team and Settings (1.10, the owner, 2026-11-16: "remove the main play quick game yellow button and just have the 4 ... Match ...
-   change to Game", and of My Team's buttons, "Put those within settings ... Maybe change settings to game settings and team management").
-   Game carries a one-line note, Quick Match, or what a press there picks up while a championship or a cup is saved (Continue · Round 3 v
-   Wimbledon); Career carries its own while a career is saved. My Team's box is one button, to Team and Settings' Team tab; with no club it
-   is My Team and Pick Your Club and nothing else. Play (Game until 2026-12-09), Competitions, Skill Games and Team and Settings each open a step in the home's place
-   (HOME_STEPS), Back at its top left; Team and Settings has two tabs, Team | Game, in its top bar in place of the title. The focus and a
-   controller's first press land on Play, and the arrow keys move between the tiles as a controller's ring does. Two Player has no button
-   here (the owner: "take out 2 player from the menu. doesn't work for mobile"): openJoin is its way in, kept with the mode. */
+/* home. The left column: the wordmark and My Team's box; the right: the five modes (the owner, 20 Dec 2026), Play | Career, then Manage |
+   Train Skills, in two even rows of halves, and the Quick Match bar across their foot in the floodlight's yellow ("Maybe squashed so quick game
+   along the bottom if so in a different colour"; it said Quick Game until later that day, the owner's call: "Quick match", "Train skills on
+   the menu"); then Sound | Commentary and the Settings gear in the corner. The Quick Match bar is first in the markup,
+   so the focus and a controller's first press land on it, and a press opens Pick Your Team for one match. Play opens its step (Continue
+   Championship while one is saved, Competitions, Skills Duel) and carries a one-line note while a championship or a cup is saved (Continue
+   · Round 3 v Wimbledon); Career (the Player career) and Manage (Head Coach, src/ui-coach.js) carry theirs while one is saved. Train Skills opens
+   Skill Games, and the gear Team and Settings on its Game tab. My Team's box is one button, to Team and Settings' Team tab; with no club it
+   is My Team and Pick Your Club and nothing else. Each step shows in the home's place (HOME_STEPS), Back at its top left; Team and Settings
+   has two tabs, Team | Game, in its top bar in place of the title. The arrow keys move between the modes as a controller's ring does. Two
+   Player has no button here (the owner: "take out 2 player from the menu. doesn't work for mobile"): openJoin is its way in, kept with the
+   mode. Before 20 Dec 2026 the four tiles were Play (Quick Match inside it) | Career (Player or Head Coach) and Skill Games | Settings. */
 const BOOL = { hints:1, coach:1 };
 const HOME_STEPS = {                                         // each step: its title, its Back's words, the box it opened from, and the step Back goes to
   match:{ title:K_('Play'), back:K_('Back to Menu'), from:'b-match' },   // the owner, 2026-12-09: "Game should be "play"" (the tile, its step and Competitions' Back; Team and Settings' Game tab is another thing and keeps its name)
@@ -26887,9 +28144,9 @@ const HOME_STEPS = {                                         // each step: its t
   drills:{ title:K_('Skill Games'), back:K_('Back to Menu'), from:'b-drills' },
   settings:{ title:K_('Team and Settings'), back:K_('Back to Menu'), from:'b-set' },
 };
-const HOME_STEP_IDS = { match:/^b-(gcont|quick|comps|duel)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-lang|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
+const HOME_STEP_IDS = { match:/^b-(gcont|comps|duel)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-lang|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
 const HOME_TAB_IDS = /^(b-my|b-import|b-locker|b-cabinet)$/;   // Team and Settings' Team tab's buttons by id (the rest of the step is its Game tab)
-let homeStep = null;                                         // the step on show (a HOME_STEPS key), or null for the four tiles
+let homeStep = null;                                         // the step on show (a HOME_STEPS key), or null for the modes
 let homeTab = 'game';                                        // Team and Settings' tab on show: 'team' (My Team's box opens it) or 'game' (the tile opens it)
 const homePanel = k => (k === 'settings' && homeTab === 'team' ? $('ts-team') : $('hp-' + k));   // a step's panel on show
 function renderHome() {
@@ -26909,22 +28166,23 @@ function renderHome() {
   champHome();
   homeGame();
   renderCareerHome();
+  if (typeof renderManageHome === 'function') renderManageHome();   // Manage's note: Head Coach's job (src/ui-coach.js)
   practiceGroups();                                         // Skill Games: the contact games hidden for the youngest and Driving for a Junior, the grown-ups' panel shut (practice.js)
   lockerHome();                                             // a dot on Locker while a new medal waits (src/ui-locker.js)
   if (typeof importHome === 'function') importHome();      // Add Your Team on the Team tab, where the team screen's Add Your Team card would show (src/import.js)
   homeSetNote();
   homeStepDraw();
-  homeNotesFit();                                           // Game's and Career's notes, written in full just above, fitted again to their line (a redraw with no homeFit after it: the store's prices, Add Your Team shut, My Profile)
+  homeNotesFit();                                           // Play's, Career's and Manage's notes, written in full just above, fitted again to their line (a redraw with no homeFit after it: the store's prices, Add Your Team shut, My Profile)
 }
-/* The Team and Settings tile's dot: Move Up to Easy waiting in Grown-Ups (the Game tab), or a new medal in the Locker (the Team tab), said
-   in its name. Touched only when it changes. */
+/* The Settings gear's dot: Move Up to Easy waiting in Grown-Ups (the Game tab), or a new medal in the Locker (the Team tab), said in its
+   name. Touched only when it changes. */
 function homeSetNote() {
   const b = $('b-set'), ready = typeof storeLive === 'function' && storeLive() && typeof kidsReady === 'function' && kidsReady(), fresh = typeof lockerNew === 'function' && lockerNew();
-  const label = T_('Team and Settings') + (ready ? ', ' + T_('a suggestion waiting') : '') + (fresh ? ', ' + T_('a new medal') : '');
+  const label = T_('Settings') + (ready ? ', ' + T_('a suggestion waiting') : '') + (fresh ? ', ' + T_('a new medal') : '');
   if (b.classList.contains('note') !== (ready || fresh)) b.classList.toggle('note', ready || fresh);
   homeSay(b, 'Label', label);
 }
-/* The four tiles, or one step in their place with its title and Back (hidden while For Grown-Ups, which has its own Back to Skill Games, is
+/* The modes, or one step in their place with its title and Back (hidden while For Grown-Ups, which has its own Back to Skill Games, is
    open), Offline Ready, Install Game and Updating going with whichever shows. Team and Settings shows its tabs in the title's place and the
    tab chosen's panel. */
 function homeStepDraw() {
@@ -26949,23 +28207,23 @@ function homeNote(el, text, name) {
 }
 const homeSay = (el, k, v) => { const key = 'said' + k; if (!el.dataset || el.dataset[key] === v) return; el.dataset[key] = v; el.setAttribute(k === 'Label' ? 'aria-label' : k === 'Role' ? 'role' : 'tabindex', v); };   // an attribute set only when it changes, so a home drawn again touches no control (tools/store.mjs)
 const homeLive = b => !!b && !b.hidden && !b.disabled && !(b.closest && b.closest('[hidden]')) && (!b.getBoundingClientRect || b.getBoundingClientRect().width > 0 || !b.closest);
-/* Where the focus and a controller's first press land: Game on the four tiles; a step's first button that can be pressed. */
+/* Where the focus and a controller's first press land: the Quick Match bar on the modes; a step's first button that can be pressed. */
 function homeFirst() {
-  if (!homeStep) return $('b-match');
+  if (!homeStep) return $('b-quickgame');
   const p = homePanel(homeStep), all = sel => (p && p.querySelectorAll ? [...p.querySelectorAll(sel)] : []);
   if (homeStep === 'match' && homeLive($('b-gcont'))) return $('b-gcont');   // Play: Continue Championship on top while one is saved
   return (homeStep === 'champ' ? all('.btn').find(homeLive) : null)   // Competitions: Continue Championship, or the tier's first competition, before the tiers
     || all('.btn, .seg button').find(homeLive) || $('hs-back');
 }
 DEFAULT_FOCUS['s-home'] = homeFirst;
-function homeStepOf(el) {                                    // the step a button is in, or null for the four tiles and My Team's box
+function homeStepOf(el) {                                    // the step a button is in, or null for the modes and My Team's box
   if (!el) return null;
   const at = typeof el.closest === 'function' ? el.closest('[data-step]') : null;
   if (at && at.dataset) return at.dataset.step;
   return Object.keys(HOME_STEP_IDS).find(k => HOME_STEP_IDS[k].test(el.id || '')) || null;
 }
 const homeTabOf = el => (el && ((typeof el.closest === 'function' && el.closest('#ts-team')) || HOME_TAB_IDS.test(el.id || '')) ? 'team' : 'game');   // the Team and Settings tab a button is on
-/* The home: on the four tiles, or, for focus inside a step (a drill just played, How to Play, the Locker), on that step (and its tab) with
+/* The home: on the modes, or, for focus inside a step (a drill just played, How to Play, the Locker), on that step (and its tab) with
    the focus there. */
 function goHome(focus) {
   if (typeof nativePutBack === 'function') nativePutBack();   // the app: a save Preferences gave back late goes in first (native.js)
@@ -26977,7 +28235,7 @@ function goHome(focus) {
   renderHome();
   showScreen('s-home');
   homeFit();
-  const b = homeLive(focus) ? focus : homeFirst();
+  const b = homeLive(focus) && typeof focus.focus === 'function' ? focus : homeFirst();   // a click's Event passed in as goHome's handler is no button: the first one then, never the page's body
   if (b && typeof b.focus === 'function') b.focus();
   if (linkWait) linkLater();                                 // a team link that came while the home was not showing (linkBoot)
 }
@@ -27001,7 +28259,7 @@ function homeTabPick(tab) {
   homeTab = tab; renderHome(); homeFit();
   homeFocus(b, ring);
 }
-/* Back: Competitions to Play, any other step to the four tiles, the focus on what opened it (Team and Settings' Team tab: My Team's box). */
+/* Back: Competitions to Play, any other step to the modes, the focus on what opened it (Team and Settings' Team tab: My Team's box). */
 function homeBack() {
   const st = HOME_STEPS[homeStep]; if (!st) return;
   if (st.up) { homeOpen(st.up, $(st.from)); return; }
@@ -27009,16 +28267,19 @@ function homeBack() {
   homeStep = null; renderHome(); homeFit();
   homeFocus(box ? $('my-box') : $(st.from), ring);
 }
-/* The home on a step (Competitions, after New Championship or a cup put away), or on the four tiles. */
+/* The home on a step (Competitions, after New Championship or a cup put away), or on the modes. */
 function homeShow(k, focus) { goHome(focus); if (HOME_STEPS[k] && homeStep !== k) homeOpen(k, focus); }
-/* Play: its step, Quick Match | Competitions | Skills Duel (src/duel.js). While a championship or a cup is saved (Play's note says Continue), Continue Championship
-   on top of it, across the row, as Competitions has it (champHome), and the focus on it: picking it up is one press from the step Play
-   opens, and Quick Match is still there. */
+/* The Quick Match bar: Pick Your Team for one match, Back to Menu returning to it (the owner, 20 Dec 2026: Quick Match was inside Play until then;
+   the bar said Quick Game until later that day, the owner's call, and now uses the team screen's own Quick Match key). */
+$('b-quickgame').addEventListener('click', () => { ac(); openTeams('quick', null, { from:$('b-quickgame') }); });
+/* Play: its step, Competitions | Skills Duel (src/duel.js). While a championship or a cup is saved (Play's note says Continue), Continue
+   Championship on top of it, across the row, as Competitions has it (champHome), and the focus on it: picking it up is one press from the
+   step Play opens. */
 $('b-match').addEventListener('click', () => { ac(); homeOpen('match'); });
 $('b-gcont').addEventListener('click', () => $('b-champ').click());   // Competitions' own Continue: its lock, the cup's or the championship's hub
 $('b-comps').addEventListener('click', () => { ac(); homeOpen('champ'); });   // locked on the free tier, as Championship's headline was: each competition opens the Unlock card
 $('b-drills').addEventListener('click', () => { ac(); homeOpen('drills'); });
-$('b-set').addEventListener('click', () => { ac(); homeOpen('settings', null, 'game'); });   // the tile: the Game tab, the settings one press away as before
+$('b-set').addEventListener('click', () => { ac(); homeOpen('settings', null, 'game'); });   // the gear: the Game tab, the settings one press away as before
 $('hs-back').addEventListener('click', () => homeBack());
 $('pr-grown').addEventListener('click', () => { $('hs-back').hidden = true; });          // For Grown-Ups: its own Back to Skill Games (practice.js)
 $('pr-grown-back').addEventListener('click', () => { $('hs-back').hidden = false; });
@@ -27031,18 +28292,22 @@ $('my-box').addEventListener('click', e => { if (e && e.target && typeof e.targe
 $('my-box').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === $('my-box')) { if (e.preventDefault) e.preventDefault(); homeBoxGo(); } });
 $('b-mypick').addEventListener('click', () => { ac(); myClubOpen($('b-mypick')); });
 /* The home's own moves, for the arrow keys and a controller's ring alike (navMove asks it first); undefined leaves the move to the nearest
-   button that way (navNearest). On the four tiles: Left from the tiles' first column goes to My Team's box (or its Pick Your Club), and
+   button that way (navNearest). On the modes: Down from Manage or Train Skills is the Quick Match bar and Up from Sound, Commentary or the gear is the bar; Up from the bar goes
+   back to the tile Down came from (else Manage) and Down to Sound. Left from the modes' first column (the Quick Match bar and Sound among them) goes to My Team's box (or its Pick Your Club), and
    Right from it goes back to the tile Left came from (homeNavLeft), else the tile level with it, so Left then Right is where it started;
    Up and Down from the box go nowhere. On a step, Down from Back (or from Team and Settings' tabs) lands on the step's first row
-   (Competitions' tiers, which sit to its right), and Up from that row goes back up (Team and Settings: to the tab on show); Down from Game's Continue Championship, across its top, is Quick Match, and Up from either half is it; in Team and
+   (Competitions' tiers, which sit to its right), and Up from that row goes back up (Team and Settings: to the tab on show); Down from Play's Continue Championship, across its top, is Competitions, and Up from either half is it; in Team and
    Settings' Game tab Up and Down go a row at a time, to the button nearest across (Difficulty, Half Length | Union, Sound | Commentary | Match Help
    with Grown-Ups a fourth on the app; Age Group and Camera are hidden there), the last row's Down to nothing, and Left and Right stay in their row, nothing past either end; along the top bar, Left
    and Right go Back, Team, Game. */
 let homeNavLeft = null;                                      // the last Left from a tile into My Team's column: { at:the button it landed on, box:the tile it left }
+let homeNavBar = null;                                       // the tile (Manage or Train Skills) the last Down into the Quick Match bar came from, where Up from the bar goes back
+const HOME_ABOVE_BAR = ['b-manage', 'b-drills'], HOME_FOOT = ['home-sound', 'home-commentary', 'b-set'];   // the row over the Quick Match bar, and the row under it
 function homeNavTo(from, dx, dy, cands) {
   if (!from || $('s-home').hidden) return undefined;
   const to = homeNavPick(from, dx, dy, cands);
   if (dx < 0 && !dy && to && $('home-main').contains(from) && $('home-side').contains(to)) homeNavLeft = { at:to, box:from };
+  if (dy > 0 && !dx && to === $('b-quickgame') && HOME_ABOVE_BAR.includes(from.id)) homeNavBar = from;
   return to;
 }
 function homeNavPick(from, dx, dy, cands) {
@@ -27071,24 +28336,30 @@ function homeNavPick(from, dx, dy, cands) {
       return way.filter(el => Math.abs(foot(el) - foot(near)) <= 8).sort((a, b) => Math.abs(mid(a, 'x') - mid(from, 'x')) - Math.abs(mid(b, 'x') - mid(from, 'x')))[0];
     }
     if (homeStep === 'settings' && homeTab === 'team' && dx && !dy && inside.includes(from)) return null;   // the Team tab's rows: one control a row
-    if (homeStep === 'match' && from === $('b-gcont') && !dx && dy > 0 && cands.includes($('b-quick'))) return $('b-quick');   // Game's Continue across the top: Down on Quick Match, the first half, at any width
-    if (homeStep === 'match' && (from === $('b-quick') || from === $('b-comps') || from === $('b-duel')) && !dx && dy < 0 && cands.includes($('b-gcont'))) return $('b-gcont');   // and Up from any of the three on it, never past it to Back
+    if (homeStep === 'match' && from === $('b-gcont') && !dx && dy > 0 && cands.includes($('b-comps'))) return $('b-comps');   // Play's Continue across the top: Down on Competitions, the first half, at any width
+    if (homeStep === 'match' && (from === $('b-comps') || from === $('b-duel')) && !dx && dy < 0 && cands.includes($('b-gcont'))) return $('b-gcont');   // and Up from either half on it, never past it to Back
     return undefined;
   }
+  const bar = $('b-quickgame');                                     // the Quick Match bar, across the modes' foot: the rows over and under it go to it, never past it
+  if (bar && cands.includes(bar) && !dx && dy > 0 && HOME_ABOVE_BAR.includes(from.id)) return bar;
+  if (bar && cands.includes(bar) && !dx && dy < 0 && HOME_FOOT.includes(from.id)) return bar;
+  if (from === bar && !dx && dy < 0) return homeNavBar && cands.includes(homeNavBar) ? homeNavBar : cands.includes($('b-manage')) ? $('b-manage') : undefined;   // Up: back to the tile Down came from, else Manage
+  if (from === bar && !dx && dy > 0) return cands.includes($('home-sound')) ? $('home-sound') : undefined;   // Down: Sound, the row's first
+  if (from === bar && dx > 0 && !dy) return null;                    // the bar is the row: nothing to its right
   if (side.contains(from) && dy && !dx) return null;               // My Team's column holds one button: Up and Down go nowhere
   if (dx > 0 && !dy && side.contains(from)) {                        // Right from My Team's column: back to the tile Left came from, else the tile level with it
     if (homeNavLeft && homeNavLeft.at === from && cands.includes(homeNavLeft.box)) return homeNavLeft.box;
     const y = mid(from, 'y'), boxes = cands.filter(el => main.contains(el)).sort((a, b) => Math.abs(mid(a, 'y') - y) - Math.abs(mid(b, 'y') - y) || r(a).left - r(b).left);
     return boxes[0] || null;
   }
-  if (dx < 0 && !dy && main.contains(from) && r(from).left - r(main).left < 2) {   // Left from the tiles' first column: My Team's box, or its Pick Your Club
+  if (dx < 0 && !dy && main.contains(from) && r(from).left - r(main).left < 2) {   // Left from the modes' first column: My Team's box, or its Pick Your Club
     const left = cands.filter(el => side.contains(el));
     return left[0] || null;
   }
   return undefined;
 }
 /* The arrow keys on the home move the focus to the nearest button that way, as a controller's ring moves (navNearest, src/input-devices.js):
-   Down from Game to Skill Games, Right from Game to Career. Escape on a step is Back. */
+   Down from Play to Manage, Right from Play to Career, Up from the Quick Match bar to Manage or Train Skills. Escape on a step is Back. */
 $('s-home').addEventListener('keydown', e => {
   if (e.key === 'Tab' && focusEl && lastDev === 'pad' && !e.altKey && !e.ctrlKey && !e.metaKey) { setFocus(null); setDev('kb'); }   // Tab after a controller: the keyboard's, and its focus the one outline again (Settings hides any other while a ring shows)
   if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -27167,12 +28438,13 @@ function homeNoteSet(el, fix, plain) {
   if (el.style) el.style.fontSize = '';
   el.hidden = !fix && !plain;
 }
-/* Play's tile: Quick Match, or Continue · Round 3 v Wimbledon while a championship or a cup is saved (a press then opens Play's step with
-   Continue Championship on top: champHome), read out with the tile's name. */
+/* Play's tile: Continue · Round 3 v Wimbledon while a championship or a cup is saved (a press then opens Play's step with Continue
+   Championship on top: champHome), read out with the tile's name; no note otherwise (it said Quick Match until 20 Dec 2026, when Quick
+   Game became a mode of its own). */
 function homeGame() {
   const ch = !!cup || !!(champ && champ.teams && champ.teams[champ.user]), n = $('game-note');
-  homeNoteSet(n, ch ? homeContinueLine('champ').split(' · ').slice(1).join(' · ') : null, T_('Quick Match'));
-  homeSay($('b-match'), 'Label', T_('Play') + ', ' + n.textContent);
+  homeNoteSet(n, ch ? homeContinueLine('champ').split(' · ').slice(1).join(' · ') : null, '');
+  homeSay($('b-match'), 'Label', ch ? T_('Play') + ', ' + n.textContent : T_('Play'));
 }
 
 /* My Team: your club and your country, picked on the team screen (openTeams('my')) and kept as settings.myClub and myNat. A club is any side
@@ -27435,18 +28707,22 @@ function homeFit() {
   const rr = box.querySelector('.rr-line');   // real results: a long opponent (v United Services, Portsmouth) steps the result line down, to 13px (the floor) at the least, before its end goes
   if (rr && rr.style) { rr.style.fontSize = ''; for (let n = parseFloat(getComputedStyle(rr).fontSize) || 20; cut(rr) && n > 13; ) { n -= 1; rr.style.fontSize = n + 'px'; } }
 }
-/* Game's and Career's notes, one line each: Continue · Round 3 v Wimbledon where it fits; else a pixel at a time down to 13px (the floor);
+/* Play's, Career's and Manage's notes, one line each: Continue · Round 3 v Wimbledon where it fits; else a pixel at a time down to 13px (the floor);
    then without Continue ·; then without the round, v Wimbledon, the opponent never the part cut. A county club too long for the half even
    so (v Old Caterhamians at 568 wide) takes a second line rather than lose its end (.two). A line that already fits keeps its size. */
 function homeNotesFit() {
-  for (const note of [$('game-note'), $('career-note')]) {
+  for (const note of [$('game-note'), $('career-note'), $('manage-note')]) {
     if (!note || note.hidden || !note.style || !note.dataset || !note.dataset.fix || !note.getBoundingClientRect || note.getBoundingClientRect().width === 0) continue;
     const fix = note.dataset.fix, wide = () => note.scrollWidth > note.clientWidth + 0.5, vs = fix.match(new RegExp('(?:^| )(' + T_('v {0}', '\n').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('\n', '.+') + ')$'));
-    note.style.fontSize = ''; note.classList.remove('two'); note.textContent = T_('Continue') + ' · ' + fix;
+    note.style.fontSize = ''; note.classList.remove('two'); note.classList.remove('any'); note.textContent = T_('Continue') + ' · ' + fix;
     for (let n = parseFloat(getComputedStyle(note).fontSize) || 14; wide() && n > 13; ) { n -= 1; note.style.fontSize = n + 'px'; }
     if (wide()) note.textContent = fix;
     if (wide() && vs) note.textContent = vs[1];
     if (wide()) note.classList.add('two');
+    /* (20 Dec 2026) Japanese keeps a word whole on its two lines (styles.css, keep-all) and the language fitter makes it smaller, to 10px
+       (src/lang.js); a name still too long for the line at 10px (a side typed or imported, 東京ラグビーフットボールクラブ) would be cut, so
+       it breaks where it must instead (.any), every character shown */
+    if (langCode === 'ja' && note.classList.contains('two')) { const was = note.style.fontSize; note.style.fontSize = '10px'; if (wide()) note.classList.add('any'); note.style.fontSize = was; }
   }
 }
 $('b-my').addEventListener('click', () => { ac(); profileOpen(); });   // My Profile (src/profile.js): the age group and look, and My Team's picker, its old job, one press on
@@ -27532,7 +28808,6 @@ $('hc-fresh').addEventListener('click', () => {
 });
 $('b-cabinet').addEventListener('click', () => { renderCabinet('home-history'); showScreen('s-cabinet'); $('s-cabinet').scrollTop = 0; });
 $('cab-back').addEventListener('click', () => goHome($('b-cabinet')));
-$('b-quick').addEventListener('click', () => { ac(); openTeams('quick', null, { from:$('b-quick') }); });   // Quick Match: Pick Your Team
 $('b-help').addEventListener('click', () => { renderHowTo(); showScreen('s-help'); });
 $('h-back').addEventListener('click', () => goHome($('b-help')));
 
@@ -29244,7 +30519,7 @@ function cupEuroStart() {
 
 /* Full time in a cup match in Championship mode: the result into the cup, in the fixture's order. */
 function cupRecordMatch() {
-  if (!cup || !M || M.cup !== cup.id || M.career || M.demo || M.two || practice || M.cupResultDone) return false;
+  if (!cup || !M || M.cup !== cup.id || M.career || M.hc || M.demo || M.two || practice || M.cupResultDone) return false;
   const fx = cupFixture(cup);
   if (!fx) return false;
   const home = fx.home === cup.user;
@@ -29325,7 +30600,7 @@ function cupVerdict(c, k) {
   return { text:cupHow(m, T_(CUP_THROUGH[cupStage(c, k + 1)])), good:true };
 }
 function cupBreakLine() {                                  // the full-time card, once the result is in (M.cupResultDone)
-  const c = M && M.cup ? (M.career ? career && career.cup : cup) : null;
+  const c = M && M.cup ? (M.hc ? headCoach && headCoach.cup : M.career ? career && career.cup : cup) : null;   // a Head Coach World Cup Test reads the job's cup
   if (!c || !M.cupResultDone || c.id !== M.cup) return '';
   const k = cupLastRound(c);
   return k < 0 ? '' : cupVerdict(c, k).text;
@@ -30984,7 +32259,7 @@ window.addEventListener('keydown', e => {                  // while the card is 
      Grown-Ups panel. The grown-up check, then Are you 18 or over? and How Your Name Appears; Continue opens the grown-up's own mail app
      with the request written out (storeWallMail, src/store.js). The game sends nothing and keeps no name.
    ========================================================= */
-const STORE_NAMES = { champ:K_('Championship'), career:K_('Career'), create:K_('Create Team'), hard:K_('Professional and International'), import:K_('Add Your Team'), legends:K_('Legends'), teams:K_('All Teams') };
+const STORE_NAMES = { champ:K_('Championship'), career:K_('Career'), coach:K_('Head Coach'), create:K_('Create Team'), hard:K_('Professional and International'), import:K_('Add Your Team'), legends:K_('Legends'), teams:K_('All Teams') };
 const STORE_LINE = { full:K_('Career · Championship · International · Create Team · Professional and International Levels · Legends · All Teams'), fan:K_('Full Game · Club Colours · Super Fan Badge') };   // the Full Game's in the store's own order (Career, Championship and International modes)
 const storeLineFull = () => (T_(STORE_LINE.full) + (storeImportOn() ? ' · ' + T_(STORE_NAMES.import) : '')).split(' · ').map(x => (x.split(' ').length <= 2 ? x.split(' ').join('\u00a0') : x)).join(' · ');   // a short item kept on one line (All Teams, never All at a line's end)
 const STORE_MSG = {
@@ -30997,6 +32272,7 @@ const STORE_MSG = {
   kids:K_('Minis level is back to the start.'),
   easy:K_('Difficulty is now Juniors.'),
   season:K_('Your career is saved.'),           // the free first season over (careerOn, src/ui-career.js)
+  coach:K_('Your job is saved.'),              // Head Coach's free first Championship over (hcOn, src/ui-coach.js)
 };
 let storeUi = { mode:'grown', feature:null, then:null, busy:false, msg:'', token:0, back:null };
 
@@ -31022,9 +32298,9 @@ function storeRender() {
   const live = storeLive();
   const g = $('b-grown'), set = $('hp-settings');
   g.hidden = !live; set.classList.toggle('grown', live);    // Settings: Sound | Match Help | Grown-Ups in thirds
-  const ready = live && kidsReady();                        // a dot on Grown-Ups when Move Up to Easy is waiting there (and on the Team and Settings tile: homeSetNote, src/ui-menus.js); touched only when it changes
+  const ready = live && kidsReady();                        // a dot on Grown-Ups when Move Up to Easy is waiting there (and on the home's Settings gear: homeSetNote, src/ui-menus.js); touched only when it changes
   if (g.classList.contains('note') !== ready) { g.classList.toggle('note', ready); g.setAttribute('aria-label', ready ? T_('Grown-Ups, a suggestion waiting') : T_('Grown-Ups')); }
-  storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career', storeSeasonFree()); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');
+  storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career', storeSeasonFree()); storeMark($('b-manage'), 'coach', storeCoachFree()); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');   // Manage: Head Coach, open while a new job or its free first Championship is (storeCoachFree, src/store.js)
   const seg = [...document.querySelectorAll('.seg[data-key]')].find(g => g.dataset.key === 'diff');
   if (seg) for (const b of [...seg.children].slice(3)) storeMark(b, 'hard');
   if (!storeHas('hard')) {
@@ -31199,7 +32475,7 @@ function storeCardRender() {
   $('st-easy').hidden = !kidsEasy; $('st-links').classList.toggle('four', kidsReset && kidsEasy);   // the two Kids buttons share their row in halves   // Privacy | Support, then Reset Kids Level across the row
   $('st-restore').hidden = !app; $('st-restore').disabled = u.busy;
   $('st-row').classList.toggle('one', !app);
-  $('st-back').textContent = u.backTo === 'Career' ? T_('Back to Career') : !$('s-teams').hidden ? T_('Back to Teams') : !$('s-join').hidden ? T_('Back to Players') : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? T_('Back to {0}', $('su-title').textContent || T_('Setup'))
+  $('st-back').textContent = u.backTo === 'Career' ? T_('Back to Career') : u.backTo === 'Head Coach' ? T_('Back to {0}', T_('Head Coach')) : !$('s-teams').hidden ? T_('Back to Teams') : !$('s-join').hidden ? T_('Back to Players') : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? T_('Back to {0}', $('su-title').textContent || T_('Setup'))
     : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? T_('Back to Team') : T_('Back to Menu');   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
   const card = $('m-store').querySelector ? $('m-store').querySelector('.card') : null;
   if (card) { card.classList.toggle('solo', !$('st-offers').innerHTML); if (!$('m-store').hidden) careerFit(card); }   // nothing on offer: one column; a long title steps down to fit (careerFit, ui-career.js)
@@ -34261,7 +35537,7 @@ function careerNewGo() {                            // Start Career: the player 
   return true;
 }
 $('cn-go').addEventListener('click', careerNewGo);
-$('cn-back').addEventListener('click', goHome);
+$('cn-back').addEventListener('click', () => goHome($('b-career')));   // back on Career, the box that opened it (a bare goHome took the click for the focus: the page's body had it)
 $('cn-change').addEventListener('click', () => careerClubOpen());
 $('cn-look-go').addEventListener('click', () => careerLookOpen());
 
@@ -34433,7 +35709,7 @@ $('cr-table').addEventListener('click', () => {
   if (careerDrawOn(career)) { renderCareerDraw(); careerShow('s-career-draw'); return; }   // a cup's Table is its draw
   if (!career.season) return; renderCareerTable(); careerShow('s-career-table');
 });
-$('cr-back').addEventListener('click', goHome);
+$('cr-back').addEventListener('click', () => goHome($('b-career')));   // back on Career, as New's Back
 $('cr-reset').addEventListener('click', () => {
   if (!careerResetArmed) { careerResetArmed = true; confirmArm(); $('cr-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;                               // a quick double tap only asks (CONFIRM, ui-menus.js)
@@ -34839,6 +36115,413 @@ function careerLifePick(i) {                         // a tap on an option: its 
   return true;
 }
 { const base = DEFAULT_FOCUS['s-career']; DEFAULT_FOCUS['s-career'] = () => (careerDilemma(career) && $('cr-dilemma').querySelectorAll('.btn')[0]) || base(); }   // a dilemma waiting: the first press lands on its first option
+/* =========================================================
+   Head Coach's screens (Stage 1; the rules are in src/coach.js and src/coach-squad.js, and nothing here draws a random number except
+   through them). The owner, 2026-12-20: "Start with international only. Slightly different approach with squad management rather than
+   financial transfer", then "Yes, build it". Phone first: each screen has one obvious main action, and fits 667x375 in every language.
+   - Manage (the owner, 20 Dec 2026: the home's five modes, src/ui-menus.js): the home's Manage tile is Head Coach's only way in. With a
+     job saved it opens the hub; with none, New (s-coach-new): the category (Men | Women) and the nation, the union's own side first
+     (hcDefaultNation), and Take the Job starts it. Its note is the job's fixture (renderManageHome). Career is the Player career alone,
+     as before Head Coach; until 20 Dec 2026 Career's New screen was Player | Head Coach and a chooser sat in front of both.
+   - The hub (s-coach): the next fixture, one button (Pick Squad on Squad Day, then Pick Team for each Test), Squad and Table under it,
+     and the job on the left: the nation, the year, the target and the record. A window's end (s-coach-end) and the close season
+     (s-coach-close) take the hub's place while they are due.
+   - Squad Day (s-coach-squad): the pool by shirt, the 12 already picked (Pick For Me's), a tap in or out, Announce Squad at 12. The same
+     screen from the hub's Squad shows the pool, and a tap opens a man's page (s-coach-player): his skills, and his name to change.
+   - The team sheet (s-coach-sheet): seven shirt cards, Pick For Me's already, and the goal kicker's card. A shirt whose man is Tired or
+     Spent, or who stands in for a first choice who is (or has a knock), is amber. A tap on a shirt lists the two or three who can wear it;
+     C moves the captain's armband; the kicker's card lists the best kickers in the seven. Play, and a smaller Sim.
+   - The result (s-coach-result): the score, the player of the match, at most two news lines, Next.
+   - Kids (kidsLevel): Pick For Me is on: the 12 and the seven are shown, not changed, and Pick For Me's buttons are gone. No knocks and
+     nobody Spent (coach-squad.js), and no line here names a man left out.
+   - The store: the job is the Full Game's ('coach'), year 1's Championship free (storeCoachFree), as Career's first season is. A locked
+     job stays saved, Manage marked locked, and Manage opens the Unlock card, as a locked Career does; a new job is always free. The
+     card closes Back to Head Coach.
+   ========================================================= */
+let hkDraft = null, hkSel = null, hkSquadMode = 'view', hkShirt = 0, hkManId = null, hkResetArmed = false, hkFix = null;
+const hkKids = () => typeof kidsLevel === 'function' && kidsLevel();
+const hkMe = hc => catSide(hcNation(hc), hcCat(hc));   // the side as shown: named for its category
+const hkFitWord = m => T_(HC_FIT_NAMES[clamp(m.fit, 0, 2)]);
+/* Form as a small arrow, its words for a screen reader (never a glyph from the arrows' block: tools/career.mjs). */
+function hkForm(m) {
+  if (!m || !m.form) return '';
+  const up = m.form > 0;
+  return `<svg class="hk-form ${up ? 'up' : 'dn'}" viewBox="0 0 10 10" role="img" aria-label="${up ? T_('In Form') : T_('Out of Form')}"><path d="${up ? 'M5 1 9.5 8.5H.5z' : 'M5 9 9.5 1.5H.5z'}"/></svg>`;
+}
+/* An uncapped man's potential: one to three stars, fuzzy (his id shifts it), as a scout would guess it. */
+const hkPotOf = m => { const x = m.pot + ((m.id*37) % 21) - 10; return x >= 90 ? 3 : x >= 70 ? 2 : 1; };   // the young come in at 60 to 100 (coach-squad.js): a scout's three bands of them
+function hkPot(m) {
+  if (!m || m.caps) return '';
+  const n = hkPotOf(m);
+  return `<span class="hk-pot" role="img" aria-label="${T_('Potential {0} of 3', n)}">${'<i class="on">★</i>'.repeat(n)}${'<i>★</i>'.repeat(3 - n)}</span>`;
+}
+const hkShirtName = s => T_(SEVEN[s][0]);
+/* A women's side's name in Japanese may go over two lines only before 女子 (イングランド / 女子): the rest is kept whole (word-break:keep-all,
+   styles.css) and made smaller, never broken mid-word (イングラン / ド女子, the review, 2026-12-20). n: the name, already escaped. */
+const hkWbr = n => String(n).replace(/(.)女子$/, '$1<wbr>女子');
+
+/* ---------- Manage, on the home ---------- */
+/* Manage's note: the job's fixture while one is saved (Continue · Round 2 v Wales), read out with the tile's name, fitted as Play's and
+   Career's are (homeNotesFit, src/ui-menus.js). Its lock: storeMark (src/ui-store.js). */
+function renderManageHome() {
+  const note = $('manage-note'), fix = headCoach ? hcFix(headCoach) : null;
+  homeNoteSet(note, fix, '');
+  homeSay($('b-manage'), 'Label', fix ? T_('Manage') + ', ' + note.textContent : T_('Manage'));
+}
+$('b-manage').addEventListener('click', () => { ac(); hcHubOpen(); });
+/* The fixture's label in English (Round 2 of 5, Test 1 of 3, Pool A), as the home's notes take it (homeVs). */
+function hcFixLabel(hc) {
+  if (hc.season) return 'Round ' + (hc.season.round + 1) + ' of 5';
+  if (hc.tests) return 'Test ' + (hc.tests.round + 1) + ' of ' + HC_SUMMER.tests;
+  const K = careerCups(), x = hc.cup && K ? K.cupFixture(hc.cup) : null;
+  return x ? x.label : '';
+}
+/* What the job says on Manage's tile: Round 2 v Wales; once a window's Tests are played, how it ended; the close season. */
+function hcFix(hc) {
+  if (hc.stage === 'close') return T_('Close Season');
+  if (hc.stage === 'done') return hcResultWord(hc, hcOutcome(hc));
+  const f = hcAhead(hc);
+  return f ? homeVs(hcFixLabel(hc), f.teams[f.opp]) : T_('Year {0}', hc.year);
+}
+/* A finished window in a word or two: the championship's own (Champions, Runners-Up, Triple Crown), Series Won or Lost for the Summer
+   Tests, Winners or how far the World Cup went. */
+function hcResultWord(hc, out) {
+  if (!out) return T_('Season Over');
+  if (out.kind === 'champ' && hc.season) return T_(chaseTitle(hc.season, standings(hc.season)));
+  if (out.kind === 'summer') return out.won ? T_('Series Won') : T_('Series Lost');
+  const K = careerCups();
+  return out.won ? T_('Winners') : K && K.cupFinish && hc.cup ? T_(K.cupFinish(hc.cup)) : T_('Knocked Out');
+}
+
+/* ---------- New: the category and the nation ---------- */
+/* Manage with no job: its own screen, the union's side first (hcDefaultNation) in the profile's category. */
+function hcNewOpen() {
+  const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men', t = hcDefaultNation(cat);
+  hkDraft = { cat, nat:t ? t.id : 'ENG' };
+  renderHcNew(); careerShow('s-coach-new');
+}
+function renderHcNew() {
+  const d = hkDraft;
+  [...$('hk-cat').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === (d.cat === 'women'))));
+  $('hk-nations').innerHTML = hcNations(d.cat).map(t => { const s = catSide(t, d.cat); return `<button class="team hk-nat" data-n="${t.id}" aria-pressed="${t.id === d.nat}">${jerseyRated(s)}<span class="tname" data-fit="wrap">${hkWbr(esc(sideName(t)))}</span></button>`; }).join('');
+  for (const b of $('hk-nations').querySelectorAll ? $('hk-nations').querySelectorAll('[data-n]') : []) b.addEventListener('click', () => { hkDraft.nat = b.dataset.n; for (const x of $('hk-nations').querySelectorAll('[data-n]')) x.setAttribute('aria-pressed', String(x === b)); });
+  if (!$('s-coach-new').hidden) careerFit($('s-coach-new'));
+}
+[...$('hk-cat').children].forEach((b, i) => b.addEventListener('click', () => {
+  const cat = i === 1 ? 'women' : 'men'; if (!hkDraft || hkDraft.cat === cat) return;
+  hkDraft.cat = cat; if (!hcNations(cat).some(t => t.id === hkDraft.nat)) hkDraft.nat = (hcDefaultNation(cat) || {}).id;   // Tonga or Samoa have no Women's side here: the union's own instead
+  renderHcNew();
+}));
+$('hj-back').addEventListener('click', () => goHome($('b-manage')));   // back on Manage, the box that opened it (a bare goHome took the click for the focus: the page's body had it)
+function hcNewGo() {                                   // Take the Job: the job as picked, its first Squad Day
+  if (!hkDraft || headCoach || !hcStart({ nat:hkDraft.nat, cat:hkDraft.cat })) return false;
+  hkDraft = null;
+  hcHubOpen();
+  return true;
+}
+$('hk-go').addEventListener('click', hcNewGo);
+
+/* ---------- the hub ---------- */
+function hcHubOpen() {
+  const hc = headCoach;
+  if (!hc) { hcNewOpen(); return; }   // a new job is always free (storeCoachFree)
+  if (!storeCoachFree() && !storeGate('coach', hcHubOpen)) return;   // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
+  const fixed = hcRepair(hc), kids = hcKids(hc);       // a window dropped on load: drawn again now; Kids switched on: its rules now
+  if (fixed || kids) save();
+  hkShirt = 0; hkResetArmed = false;
+  if (hc.stage === 'done') { renderHcEnd(); careerShow('s-coach-end'); return; }
+  if (hc.stage === 'close') { renderHcClose(); careerShow('s-coach-close'); return; }
+  renderHc(); careerShow('s-coach');
+}
+const hcEyebrow = hc => sideName(hkMe(hc)) + ' · ' + T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ);
+/* The window's own draw: a Championship's table, the Summer Tests' three, or the World Cup's pools and knockouts. */
+const hcTableName = hc => (hc.cup ? careerDrawName(hc.cup) : hc.tests ? T_('Summer Tests') : T_('Table##league'));
+function hcCardHtml(hc) {
+  const me = hkMe(hc), T = hc.totals;
+  const stat = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit>${lbl}</span><b>${v}</b></span>`;
+  return `<div class="cr-id"><span class="cr-shirt">${jersey(me)}</span>
+      <div class="cr-who"><p class="eyebrow" data-fit="wrap">${T_('Head Coach')} · ${T_('Year {0}', hc.year)}</p><h3 data-fit="wrap">${esc(sideName(me))}</h3>${careerCabinetHtml({ trophies:hc.trophies })}</div>
+      <span class="cr-ovr" aria-label="${T_('Overall {0}', overallOf(me))}"><b>${overallOf(me)}</b><span>${T_('Overall')}</span></span></div>
+    ${hc.target ? `<div class="hk-target"><span class="lbl">${T_('Target')}</span><b data-fit="wrap">${esc(hcTargetText(hc.target))}</b></div>` : ''}
+    <div class="hk-stats">${stat(T_('Tests'), T.tests)}${stat(T_('Won'), T.won)}${stat(T_('Drawn'), T.drawn)}${stat(T_('Lost'), T.lost)}</div>`;
+}
+function renderHc() {
+  const hc = headCoach, f = hcAhead(hc), squad = hc.stage === 'squad';
+  $('hk-card').innerHTML = hcCardHtml(hc);
+  $('hk-eyebrow').textContent = hcEyebrow(hc);
+  $('hk-title').textContent = squad ? T_('Squad Day') : f ? f.label : T_('Year {0}', hc.year);
+  const line = hc.cup ? careerCupLine({ cup:hc.cup }) : hc.season && hc.season.round ? ordinal(careerPlace(hc.season)) : '';
+  $('hk-line').textContent = line; $('hk-line').hidden = !line;
+  $('hk-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>([^<]*)</g, (x, n) => `data-fit="wrap">${hkWbr(n)}<`) : '';   // smaller on one line first, イングランド whole, then two lines (at 女子 only, hkWbr)
+  $('hk-play').textContent = squad ? T_('Pick Squad') : T_('Pick Team');
+  $('hk-table').textContent = hcTableName(hc);
+  $('hk-reset').textContent = T_('Start Fresh'); hkResetArmed = false;
+}
+$('hk-play').addEventListener('click', () => { if (headCoach && headCoach.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); });
+$('hk-squad').addEventListener('click', () => hcSquadOpen('view'));
+$('hk-table').addEventListener('click', hcTableOpen);
+$('hk-back').addEventListener('click', () => goHome($('b-manage')));   // back on Manage, as New's Back
+$('hk-reset').addEventListener('click', () => {         // a second tap ends the job, as Career's Start Fresh
+  if (!hkResetArmed) { hkResetArmed = true; confirmArm(); $('hk-reset').textContent = T_('Tap Again to Start Fresh'); return; }
+  if (confirmSoon()) return;
+  hkResetArmed = false; hcEnd(); goHome();
+});
+
+/* ---------- Squad Day, and the squad ---------- */
+/* mode 'pick' on Squad Day: the 12 picked, a tap in or out, Announce Squad at 12. 'view' from the hub: the pool, a tap opens a man. */
+function hcSquadOpen(mode) {
+  const hc = headCoach; if (!hc) return;
+  if (hcKids(hc)) save();
+  hkSquadMode = mode === 'pick' && hc.stage === 'squad' ? 'pick' : 'view';
+  hkSel = hkSquadMode === 'pick' ? new Set(hc.squad || hcSquadPick(hc)) : null;
+  renderHcSquad(); careerShow('s-coach-squad');
+}
+function renderHcSquad() {
+  const hc = headCoach, pick = hkSquadMode === 'pick', kids = hkKids(), squad = new Set(hc.squad || []);
+  $('hq-eyebrow').textContent = hc.stage === 'close' ? sideName(hkMe(hc)) + ' · ' + T_('Close Season') : hcEyebrow(hc);
+  $('hq-title').textContent = pick ? T_('Squad Day') : T_('Squad');
+  $('hq-line').textContent = pick ? T_('{0} of {1} picked', hkSel.size, HC.squad) : ''; $('hq-line').hidden = !pick;
+  $('hq-auto').hidden = !pick || kids; $('hq-go').hidden = !pick;
+  $('hq-go').disabled = pick && hkSel.size !== HC.squad;
+  const cols = [];
+  for (let s = 1; s <= HC.xi; s++) {
+    const men = hc.pool.filter(m => m.pos === s).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id);
+    cols.push(`<div class="hq-col"><p class="hq-head"><b>${s}</b><span class="lbl" data-fit>${hkShirtName(s)}</span></p>${men.map(m => {
+      const on = pick ? hkSel.has(m.id) : squad.has(m.id), tired = !pick && (m.fit > 0 || m.knock);
+      return `<button class="hq-man${on ? ' in' : ''}${tired ? ' amber' : ''}" data-id="${m.id}"${pick ? ` aria-pressed="${on}"` : ''}${pick && kids ? ' disabled' : ''}><span class="nm" data-fit>${esc(hcName(m))}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${hkForm(m)}${hkPot(m)}${tired ? `<em>${m.knock ? T_('Knock') : hkFitWord(m)}</em>` : ''}</span></button>`;
+    }).join('')}</div>`);
+  }
+  $('hq-cols').innerHTML = cols.join('');
+  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-id]') : []) b.addEventListener('click', () => hcSquadTap(+b.dataset.id));
+  careerFit($('s-coach-squad'));
+}
+function hcSquadTap(id) {
+  if (hkSquadMode !== 'pick') { hcManOpen(id); return; }
+  if (hkKids()) return;
+  if (hkSel.has(id)) hkSel.delete(id); else hkSel.add(id);
+  if (hkSel.size === HC.squad) hcSquadSet([...hkSel]);   // kept as it is picked, so leaving and coming back finds it
+  renderHcSquad();
+}
+$('hq-auto').addEventListener('click', () => { const hc = headCoach; if (!hc || hkSquadMode !== 'pick') return; hkSel = new Set(hcSquadPick(hc)); hcSquadSet([...hkSel]); renderHcSquad(); });
+$('hq-go').addEventListener('click', () => { if (hkSquadMode === 'pick' && hkSel && hkSel.size === HC.squad && hcAnnounce([...hkSel])) hcHubOpen(); });
+$('hq-back').addEventListener('click', () => hcHubOpen());
+
+/* ---------- a man, and his name ---------- */
+function hcManOpen(id) {
+  const m = hcMan(headCoach, id); if (!m) return;
+  hkManId = id;
+  renderHcMan(m);
+  $('hn-s').value = m.r || m.s; $('hn-k').value = m.k || ''; $('hn-note').hidden = true;
+  careerShow('s-coach-player');
+}
+function renderHcMan(m) {
+  $('hn-eyebrow').textContent = T_('No. {0}##shirt', m.pos) + ' · ' + hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age);
+  $('hn-title').textContent = hcName(m);
+  const chip = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit="wrap">${lbl}</span><b data-fit>${v}</b></span>`;   // Forme physique, Condizione: on two lines
+  $('hn-card').innerHTML = `<div class="cr-skills">${careerSkills().map(([k, l]) => {
+      const v = m.sk[HC_KEYS.indexOf(k)];
+      return `<div class="cr-sk" style="--k:${CAREER_COL[k] || 'var(--chalk)'}"><span class="lbl">${T_(l)}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b><em></em></div>`;
+    }).join('')}</div>
+    <div class="hk-stats">${chip(T_('Overall'), hcOverall(m))}${chip(T_('Caps'), m.caps)}${chip(T_('Fitness'), m.knock ? T_('Knock') : hkFitWord(m))}${m.caps ? '' : chip(T_('Potential'), hkPot(m))}</div>
+    ${m.alt ? `<p class="hn-alt">${esc(T_('Also plays {0}##a second position', hkShirtName(m.alt)))}</p>` : ''}`;
+}
+function hcManSave() {
+  const ok = hcRename(hkManId, $('hn-s').value, $('hn-k').value);
+  if (!ok) { $('hn-note').textContent = T_(NAME_SAY); $('hn-note').hidden = false; return false; }
+  hcSquadOpen('view');
+  return true;
+}
+$('hn-go').addEventListener('click', hcManSave);
+$('hn-back').addEventListener('click', () => hcSquadOpen('view'));
+for (const id of ['hn-s', 'hn-k']) { $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); $(id).addEventListener('input', () => { $('hn-note').hidden = true; }); }
+
+/* ---------- the team sheet ---------- */
+function hcSheetOpen() {
+  const hc = headCoach; if (!hc || hc.stage !== 'tests' || !hcAhead(hc)) { hcHubOpen(); return; }
+  if (hcKids(hc)) save();
+  hkShirt = 0; renderHcSheet(); careerShow('s-coach-sheet');
+}
+/* The man Pick For Me would start at each shirt were everyone fresh: where he is Tired, Spent or knocked and another stands in, the shirt
+   says so (In for Ashdown), never on Kids. */
+function hcFirstChoice(hc) {
+  const men = hcSquadMen(hc), copy = men.map(m => ({ ...m, fit:0, knock:false }));
+  return hcPickSeven(copy).map(c => (c ? men.find(m => m.id === c.id) : null));
+}
+function renderHcSheet() {
+  const hc = headCoach, f = hcAhead(hc), s = hcSheet(hc), men = hcSheetMen(hc, s), me = f.teams[f.user], kids = hkKids();
+  const first = kids ? [] : hcFirstChoice(hc);
+  $('hz-eyebrow').textContent = T_(HC_WINDOWS[hc.win]) + ' · ' + f.label;
+  $('hz-title').textContent = T_('v {0}', sideName(f.teams[f.opp]));
+  $('hz-vs').innerHTML = `${jerseyRated(hcSideFor(hc, f, s))}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
+  $('hz-auto').hidden = kids;
+  const card = n => {
+    const m = men.xi[n - 1]; if (!m) return '';
+    const fc = first[n - 1], cover = fc && fc !== m && (fc.fit > 0 || fc.knock) && !men.xi.includes(fc), amber = m.fit > 0 || cover;
+    const note = cover ? T_('In for {0}', hcName(fc)) : m.fit > 0 ? hkFitWord(m) : '';
+    const cap = s.c === m.id, kick = s.k === m.id;
+    return `<div class="hz-card${amber ? ' amber' : ''}${hkShirt === n ? ' open' : ''}">
+      <button class="hz-shirt" data-s="${n}"${kids ? ' disabled' : ''}>${careerShirt(me, n)}<span class="hz-txt"><span class="lbl" data-fit="wrap">${hkShirtName(n)}</span><span class="nm" data-fit>${esc(hcName(m))}</span><span class="hz-meta"><b>${hcRating(m, n)}</b>${hkForm(m)}${note ? `<em data-fit>${esc(note)}</em>` : ''}</span></span></button>
+      <button class="hz-c${cap ? ' on' : ''}" data-c="${m.id}" aria-pressed="${cap}" aria-label="${T_('Captain')}" title="${T_('Captain')}"${kids ? ' disabled' : ''}>C</button>
+      ${kick ? `<span class="hz-k" role="img" aria-label="${T_('Goal Kicker')}" title="${T_('Goal Kicker')}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h4v4.5h4.2a1.3 1.3 0 0 1 0 2.6H2z"/></svg></span>` : ''}
+    </div>`;
+  };
+  const k = men.k, kv = k ? (hcKickers(men.xi).find(x => x.m === k) || {}).v : '';   // his Kicking as he kicks today (form, fitness, shirt), as the kick reads it
+  const kicker = `<div class="hz-card hz-kick${hkShirt === 8 ? ' open' : ''}"><button class="hz-shirt" data-s="8"${kids ? ' disabled' : ''}><span class="hz-txt"><span class="lbl" data-fit>${T_('Goal Kicker')}</span><span class="nm" data-fit>${esc(k ? hcName(k) : '')}</span><span class="hz-meta"><span data-fit>${T_('Kicking')} <b>${kv ?? ''}</b></span></span></span></button></div>`;
+  $('hz-grid').innerHTML = [1, 2, 3].map(card).join('') + kicker + [4, 5, 6, 7].map(card).join('');
+  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-s]') : []) b.addEventListener('click', () => { hkShirt = hkShirt === +b.dataset.s ? 0 : +b.dataset.s; renderHcSheet(); });
+  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-c]') : []) b.addEventListener('click', () => { if (hcCaptainSet(+b.dataset.c)) renderHcSheet(); });
+  renderHcPanel(s, men);
+  careerFit($('s-coach-sheet'));
+}
+/* The open shirt's choices: the two or three who can wear it (the man in it first), or the seven's best kickers. Done shuts it. */
+function renderHcPanel(s, men) {
+  const hc = headCoach, open = hkShirt > 0, panel = $('hz-panel');
+  panel.hidden = !open; $('hz-acts').hidden = open;
+  if (!open) { panel.innerHTML = ''; return; }
+  let head, opts;
+  if (hkShirt === 8) {
+    head = T_('Goal Kicker');
+    opts = hcKickers(men.xi).slice(0, 3).map(x => ({ m:x.m, on:x.m.id === s.k, v:x.v, sub:T_('Kicking') }));   // best first by Kicking today, as Pick For Me picks
+  } else {
+    const cur = men.xi[hkShirt - 1], others = hcShirtOptions(hkShirt, hc).filter(o => o.id !== (cur && cur.id)).slice(0, 2);
+    head = T_('No. {0}##shirt', hkShirt) + ' · ' + hkShirtName(hkShirt);
+    opts = [cur, ...others.map(o => hcMan(hc, o.id))].filter(Boolean).map(m => {
+      const at = s.xi.indexOf(m.id);
+      return { m, on:m === cur, v:hcRating(m, hkShirt), sub:m === cur ? '' : at >= 0 ? T_('No. {0}##shirt', at + 1) : m.fit > 0 ? hkFitWord(m) : '' };
+    });
+  }
+  panel.innerHTML = `<p class="lbl hz-ph" data-fit>${esc(head)}</p><div class="hz-opts">${opts.map(o => `<button class="btn hz-opt" data-id="${o.m.id}" aria-pressed="${o.on}"><span class="nm" data-fit>${esc(hcName(o.m))}</span><span class="hz-meta"><b>${o.v}</b>${hkForm(o.m)}${o.sub ? `<em data-fit>${esc(o.sub)}</em>` : ''}</span></button>`).join('')}</div><button class="btn hz-done" id="hz-done">${T_('Done')}</button>`;
+  for (const b of panel.querySelectorAll ? panel.querySelectorAll('[data-id]') : []) b.addEventListener('click', () => {
+    const id = +b.dataset.id;
+    if (hkShirt === 8) hcKickerSet(id); else hcSwap(hkShirt, id);   // the man already there: nothing to change
+    hkShirt = 0; renderHcSheet();
+  });
+  $('hz-done').addEventListener('click', () => { hkShirt = 0; renderHcSheet(); });
+}
+$('hz-auto').addEventListener('click', () => { if (hcAuto()) { hkShirt = 0; renderHcSheet(); } });   // Pick For Me: its captain and kicker too, yours forgotten
+$('hz-back').addEventListener('click', () => hcHubOpen());
+/* Play and Sim: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
+function hcGate(then) {
+  if (hcOpen()) return true;
+  storeOpen({ mode:'unlock', feature:'coach', then, msg:STORE_MSG.coach, backTo:'Head Coach' });   // Back to Head Coach: the card closes onto Head Coach's screen (as careerOn's Back to Career)
+  return false;
+}
+function hcFixNow() { const hc = headCoach, f = hcAhead(hc); return f ? { me:f.teams[f.user], opp:f.teams[f.opp] } : null; }
+function hcPlayGo() {
+  if (!hcGate(hcPlayGo)) return false;
+  hkFix = hcFixNow(); hcLast = null;
+  return hcPlay();
+}
+function hcSimGo() {
+  if (!hcGate(hcSimGo)) return false;
+  hkFix = hcFixNow();
+  const card = hcSim();
+  if (!card) return false;
+  if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // a simmed Test is the job played last too (hcArm marks a played one; kept only so the save round-trips: the home reads it nowhere since 20 Dec 2026)
+  renderHcResult(); careerShow('s-coach-result');
+  return true;
+}
+$('hz-play').addEventListener('click', hcPlayGo);
+$('hz-sim').addEventListener('click', hcSimGo);
+
+/* ---------- the result ---------- */
+/* Back from a played Test (exitMatch, by hcBack): its card when it was played through, else the hub (a Test quit is not played). */
+function hcAfterMatch() {
+  if (hcLast && !hcLast.sim && headCoach) { renderHcResult(); careerShow('s-coach-result'); return; }
+  if (headCoach) hcHubOpen(); else goHome();
+}
+function renderHcResult() {
+  const r = hcLast, fx = hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
+  $('hr-eyebrow').textContent = T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ) + ' · ' + r.label;
+  $('hr-title').textContent = won ? T_('Won') : lost ? T_('Lost') : settled ? (r.res > 0 ? T_('Through##qualified') : T_('Out##eliminated')) : T_('Drawn');
+  $('hr-title').classList.toggle('gold', won);
+  const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;
+  $('hr-score').innerHTML = `<div class="fixture hr-fix">${side(fx.me, '')}<span class="hr-sc">${r.us} – ${r.them}</span>${side(fx.opp, r.opp).replace('class="fx-team"', 'class="fx-team r"')}</div>`;
+  const how = settled && headCoach && headCoach.cup && typeof cupVerdict === 'function' ? cupVerdict(headCoach.cup, r.round).text : '';   // Through to the Semi-Finals on Tries, Out on the Toss
+  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0));
+  $('hr-news').innerHTML = (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`).join('');
+  careerFit($('s-coach-result'));
+}
+$('hr-go').addEventListener('click', () => { hcLast = null; hcHubOpen(); });
+
+/* ---------- a window's end ---------- */
+function renderHcEnd() {
+  const hc = headCoach, out = hcOutcome(hc), me = hkMe(hc);
+  if (!out) return;
+  $('hv-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
+  $('hv-eyebrow').textContent = sideName(me) + ' · ' + T_('Year {0}', hc.year);
+  $('hv-title').textContent = hcResultWord(hc, out);
+  $('hv-title').classList.toggle('gold', out.won || out.triple);
+  $('hv-line').textContent = out.press.length ? pressSay(out.press[0]) : ''; $('hv-line').hidden = !out.press.length;
+  const tiles = (out.place ? careerTile(T_('Place##table'), ordinal(out.place)) : '') + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
+  $('hv-body').innerHTML = `<div class="cr-tiles" style="--n:${out.place ? 4 : 3}">${tiles}</div>${out.press[1] ? `<p class="hv-press">${esc(pressSay(out.press[1]))}</p>` : ''}`;
+  const cal = hcCalendar(hc.year), at = cal.indexOf(hc.win), next = at >= 0 && at < cal.length - 1 ? T_(HC_WINDOWS[cal[at + 1]]) : T_('Close Season');
+  $('hv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(next)}</span>`;
+  storeMark($('hv-go'), 'coach');
+  $('hv-table').textContent = hcTableName(hc);
+}
+function hcOn() {                                      // Continue at a window's end: past year 1's Championship, the Full Game's
+  if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcOn, msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
+  if (!hcAdvance()) return false;
+  hcHubOpen();
+  return true;
+}
+$('hv-go').addEventListener('click', hcOn);
+$('hv-back').addEventListener('click', goHome);
+$('hv-table').addEventListener('click', hcTableOpen);
+
+/* ---------- the close season ---------- */
+function renderHcClose() {
+  const hc = headCoach, R = hc.report || { year:hc.year, retired:[], academy:[] }, me = hkMe(hc);
+  $('hy-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
+  $('hy-eyebrow').textContent = sideName(me) + ' · ' + T_('Year {0}', R.year);
+  $('hy-line').textContent = T_('Everyone is a year older.');
+  const gone = R.retired.map(r => `<li><b data-fit>${esc(r.s)}</b><span data-fit>${esc(hkShirtName(r.pos) + ' · ' + T_('Age {0}', r.age) + ' · ' + TN_(r.caps, '{0} cap', '{0} caps'))}</span></li>`).join('');
+  const young = R.academy.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<li><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}</span></li>`).join('');
+  $('hy-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Retired')}</p>${gone ? `<ul>${gone}</ul>` : `<p class="hy-none">${T_('Nobody retired.')}</p>`}</div>
+    <div class="hy-list"><p class="lbl">${T_('Academy')}</p>${young ? `<ul>${young}</ul>` : `<p class="hy-none">${T_('Nobody new this year.')}</p>`}</div>`;
+  $('hy-go').textContent = T_('Start Year {0}', hc.year + 1);
+  storeMark($('hy-go'), 'coach');
+}
+function hcYearGo() {
+  if (!storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcYearGo, msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
+  if (!hcNewYear()) return false;
+  hcHubOpen();
+  return true;
+}
+$('hy-go').addEventListener('click', hcYearGo);
+$('hy-back').addEventListener('click', goHome);
+$('hy-squad').addEventListener('click', () => hcSquadOpen('view'));
+
+/* ---------- the window's table ---------- */
+function hcTableOpen() {
+  const hc = headCoach; if (!hc || (!hc.season && !hc.tests && !hc.cup)) return;
+  renderHcTable(); careerShow('s-coach-table');
+}
+function renderHcTable() {
+  const hc = headCoach, K = careerCups(), body = $('hkt-body');
+  $('hkt-eyebrow').textContent = hcEyebrow(hc);
+  $('hkt-title').textContent = hcTableName(hc);
+  const line = hc.cup ? careerCupLine({ cup:hc.cup }) : ''; $('hkt-line').textContent = line; $('hkt-line').hidden = !line;
+  if (hc.season) {
+    const c = hc.season, T = c.teams;
+    body.innerHTML = `<div class="tbl"><table><thead><tr><th class="rk">#</th><th class="t">${T_('Team')}</th><th>${T_('P##played')}</th><th>${T_('W##won')}</th><th>${T_('D##drawn')}</th><th>${T_('L##lost')}</th><th>${T_('PD')}</th><th>${T_('BP')}</th><th>${T_('Pts')}</th></tr></thead><tbody>${careerTableRows({ season:c })}</tbody></table></div>
+      <div class="results">${c.results.map((rd, k) => ({ rd, k })).reverse().map(({ rd, k }) => `<div class="rd"><p class="eyebrow">${T_('Round {0}', k + 1)}</p>${rd.map(r => `<div class="res${r.h === c.user || r.a === c.user ? ' me' : ''}"><span class="h">${esc(sideName(T[r.h]))}</span><span class="sc">${r.hs} – ${r.as}</span><span>${esc(sideName(T[r.a]))}</span></div>`).join('')}</div>`).join('')}</div>`;
+  } else if (hc.tests) {
+    const t = hc.tests, T = t.teams;
+    body.innerHTML = `<div class="results hkt-tests">${t.fixtures.map(([h, a], i) => { const r = t.results[i];
+      return `<div class="rd"><p class="eyebrow">${T_('Test {0} of {1}', i + 1, HC_SUMMER.tests)}</p><div class="res me"><span class="h">${esc(sideName(T[h]))}</span><span class="sc">${r ? r.hs + ' – ' + r.as : T_('V##fixture')}</span><span>${esc(sideName(T[a]))}</span></div></div>`; }).join('')}</div>`;
+  } else if (hc.cup && K) {
+    body.innerHTML = `<div class="cup-side"><div id="hkt-last">${K.cupLastHtml ? K.cupLastHtml(hc.cup) : ''}</div><div id="hkt-draw">${K.cupDrawHtml ? K.cupDrawHtml(hc.cup, 'hkt') : ''}</div></div>`;
+    if (K.cupDrawBind) K.cupDrawBind(hc.cup, 'hkt', 'hkt-draw');
+  }
+  careerFit($('s-coach-table'));
+}
+$('hkt-back').addEventListener('click', () => hcHubOpen());
+
+/* the first controller press lands on the screen's main action */
+Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),
+  's-coach-sheet':() => ($('hz-panel').hidden ? $('hz-play') : $('hz-done')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => $('hn-go'), 's-coach-table':() => $('hkt-back') });
 /* =========================================================
    The Try Line app. What the game does differently inside the iOS and Android app (Capacitor, app/ at the repo root):
    - no service worker, and no Install Game, Updating or Offline Ready: the app carries its own files (offlineStart asks
@@ -35403,6 +37086,16 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     record:dayRecord, scoreReplay:dayScoreReplay, replayReady:dayReplayReady, replayDuration:dayReplayDuration, drawReplay:dayDrawReplay,
     watch:dayStartReplay, watching:dayWatching, stop:dayStopReplay, watchFrame:dayWatchFrame,
     skip:daySkipIntro, cue:dayCue, tuning:DAY_TUNE },
+  coach:{ HC, W:HC_W, KEYS:HC_KEYS, PROFILE:HC_PROFILE, ALT:HC_ALT, FIT_NAMES:HC_FIT_NAMES, WINDOWS:HC_WINDOWS, STAGES:HC_STAGES, SUMMER:HC_SUMMER, TARGET:HC_TARGET, NEWS:HC_NEWS_LINES, EVERY:HC_EVERY,
+    POOLS:HC_NAME_POOLS, FROM:HC_NAME_FROM, DENY:HC_NAME_DENY, SPONSOR:HC_NAME_SPONSOR, nameOk:hcNameOk, nameKey:hcNameKey, deny:hcDeny, nameDraw:hcNameDraw, name:hcName, rng:hcRng, row:hcRow, pts:hcPts, cap:hcCap,
+    poolNew:hcPoolNew, calibrate:hcCalibrate, firstSeven:hcFirstSeven, blendOf:hcBlendOf, manAbility:hcManAbility, rating:hcRating, overall:hcOverall, pickSeven:hcPickSeven, pickSquad:hcPickSquad, starsOf:hcStarsOf, develop:hcDevelop, academy:hcAcademy, fitness:hcFitness, formPlayed:hcFormPlayed, kickers:hcKickers, pickKicker:hcPickKicker, calTarget:hcCalTarget, careerKicker, careerGoalNat,
+    get:() => headCoach, set:v => { headCoach = v; }, clean:cleanCoach, nations:hcNations, nation:hcNation, defaultNation:hcDefaultNation, calendar:hcCalendar, create:hcNew, start:hcStart, end:hcEnd, open:hcOpen, locked:hcLocked, free:storeCoachFree,
+    ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, auto:hcAuto, kids:hcKids, swap:hcSwap, captain:hcCaptainSet, kicker:hcKickerSet, recordAs:hcRecord, openWindow:hcOpenWindow,
+    shirtOptions:hcShirtOptions, mood:hcMood, blend:hcBlend, sideFor:hcSideFor, play:hcPlay, arm:hcArm, sim:hcSim, record:hcRecordResult, last:() => hcLast, outcome:hcOutcome, target:hcTargetFor, targetLine:hcTargetLine, targetText:hcTargetText,
+    advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
+    hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
+    squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, shirtTap:n => { hkShirt = n; renderHcSheet(); }, playGo:hcPlayGo, simGo:hcSimGo,
+    afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; } },   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
   GAME_VERSION,
   get M() { return M; } };
 

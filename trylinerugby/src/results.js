@@ -149,7 +149,7 @@ function realDelta(t) {
    card shows +1 on one ability and +0.5 on the other. The fixture says the step (they play a step up this week) so a +1.5 reads as a
    change of level; the points still play, because capping them would drop the half the owner asked to keep. A side at 5 everywhere has nowhere for it, and plays as it is. */
 function realSide(t) {
-  const d = t && typeof t === 'object' ? realDelta(t) : 0;
+  const d = t && typeof t === 'object' && !t.hc ? realDelta(t) : 0;   // a Head Coach side (hc): its men's own form, never its nation's week
   if (!d) return t;
   const base = Object.fromEntries(ABILITIES.map(([k]) => [k, abilityOf(t, k)]));
   const whole = Math.trunc(d), part = d - whole, out = abilitiesFor(base, rateOf(t) + whole);

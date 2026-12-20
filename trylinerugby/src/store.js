@@ -27,7 +27,7 @@
    ========================================================= */
 const STORE_WEB_TIER = 'full';             // the web build: 'full' now, 'free' at launch (trylinerugby/store/README.md)
 const STORE_FULL = 'tryline.full';         // Full Game, £1.99; Super Fan, £3.99 (prices live in App Store Connect and Play Console)
-const STORE_FULL_HAS = ['champ', 'career', 'create', 'hard', 'legends', 'teams', 'import'];   // legends: a Legends side unlocked in the Locker is played with the Full Game (src/locker.js); won on any tier. teams: every side in Quick Match (storeTeamFree)
+const STORE_FULL_HAS = ['champ', 'career', 'coach', 'create', 'hard', 'legends', 'teams', 'import'];   // legends: a Legends side unlocked in the Locker is played with the Full Game (src/locker.js); won on any tier. teams: every side in Quick Match (storeTeamFree). coach: Head Coach (src/coach.js), year 1's Championship free (storeCoachFree)
 /* Add Your Team (the import) is the Full Game's (the owner, 2026-12-17; Super Fan's alone before, so a supporter of a club with no
    partnership had to buy another club's). false keeps it out of the app altogether, bought or not, and out of the Unlock card: it stays
    false until Pitchero's terms are settled and the privacy answers are updated (store-listing/LAUNCH_CHECKLIST.md). The web on 'full' has it either way. */
@@ -110,6 +110,9 @@ function storeHas(f) {
    in year 1's league. Continue on that screen is the Full Game's (careerOn, src/ui-career.js), and so is everything after it; the career
    stays saved, only locked. Start New Career gives another first season, as often as he likes. */
 const storeSeasonFree = () => typeof career === 'undefined' || !career || (career.year === 1 && career.phase === 'league');
+/* Head Coach's twin (the plan approved 2026-12-20): a new job, and a job still in year 1's Championship, its Tests and the table that ends
+   it, on every tier. Continue on that screen (hcAdvance) is the Full Game's, and so is everything after it; the job stays saved, only locked. */
+const storeCoachFree = () => typeof headCoach === 'undefined' || !headCoach || (headCoach.year === 1 && headCoach.win === 'champ' && headCoach.stage !== 'close');
 /* ---------- the free tier's teams (the owner, 2026-12-09) ----------
    Quick Match on the free tier plays, on both sides: your own club (My Team's, myClubTeam), every other club in its league, and the
    category's twelve nations. With no club picked, England's top league (the Premiership) stands in for your club's. Everything else

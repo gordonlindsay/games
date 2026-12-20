@@ -842,7 +842,7 @@ C.setCups(false);                                    // no cups unless a section
   ok($('career-note').hidden, 'home: the Career box with no note before a career starts');
   const cr = C.create({ name:'Isla', pos:'B', num:7, club:{ id:'XSS', name:'<img src=x>', kit:'#123456', trim:'#abcdef', custom:true, pace:3, power:3, handling:3, kicking:3 } });
   C.set(cr); X.renderHome();
-  ok(!$('career-note').hidden && /^Continue · Round 1 v /.test($('career-note').textContent) && $('game-note').textContent === 'Quick Match', 'with one and nothing else under way: the Career tile\'s own note says it (Continue · Round 1 v ...; 1.10, Continue having left the home), Game\'s still Quick Match');
+  ok(!$('career-note').hidden && /^Continue · Round 1 v /.test($('career-note').textContent) && $('game-note').hidden, 'with one and nothing else under way: the Career tile\'s own note says it (Continue · Round 1 v ...; 1.10, Continue having left the home), Play\'s none (it said Quick Match until 20 Dec 2026, the owner\'s five-mode menu');
   T.debug.settings().last = 'champ'; X.newChamp(X.NATIONS[0], X.NATIONS.slice(1, 6)); X.renderHome();
   { const f = C.ahead(cr), opp = f.teams[f.home === f.user ? f.away : f.home].name, safe = opp.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const menusSrc = unwrapped(fs.readFileSync(new URL('../src/ui-menus.js', import.meta.url), 'utf8'));

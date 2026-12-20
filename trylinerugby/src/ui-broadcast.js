@@ -89,7 +89,7 @@ function drawMatchdayIntro() {
   ctx.translate(left,H*0.865-s*(86-12*(1-reveal)));
   ctx.scale(s,s);
   ctx.globalAlpha = reveal*fade;
-  const subtitle = M.career ? T_('Career') : M.cup ? T_('Cup match') : M.champ ? T_('Championship') : M.two ? T_('Two player##match for two players') : T_('Rugby sevens');
+  const subtitle = M.hc ? T_('Head Coach') : M.career ? T_('Career') : M.cup ? T_('Cup match') : M.champ ? T_('Championship') : M.two ? T_('Two player##match for two players') : T_('Rugby sevens');
   const venue = typeof dayVenue === 'function' ? dayVenue()?.label : null;   // K_ in grounds.js
   const weather = T_({day:K_('Daylight'),night:K_('Under the lights'),rain:K_('Rain')}[d.weather]);
   rect(0,0,560,86,'#07191df0');
