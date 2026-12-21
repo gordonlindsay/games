@@ -565,6 +565,19 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
   ok(back({ detail:0 }) === 's-career', 'nor a tap whose finger went down after the card came up, whatever its click says (iOS)');
   L.settle(); ok(back({ detail:1 }) === 's-home', 'the moment gone, a tap on it goes to the menu');
   $('b-career').click(); ok(back({ detail:0 }) === 's-home', 'Enter or a controller on it the moment the card is up goes at once');
+  // (21 Dec 2026, the review of that fix) a press that went down inside the hold and was lifted after it is held by where it went down
+  // (a finger resting 400ms answered the card); and a mash is held for as long as it goes on, a tap within the hold of a held one held too
+  {
+    const now0 = performance.now; let clock = now0.call(performance); const at = clock; performance.now = () => clock;
+    $('b-career').click();
+    clock = at + 100; fireDoc('pointerdown', { pointerType:'touch' }); clock = at + 500;
+    ok(back({ detail:1 }) === 's-career' && !$('cr-ask').hidden, 'a finger down 100ms after the card came up and lifted 400ms later: held, as it went down inside the hold');
+    clock = at + 780; fireDoc('pointerdown', { pointerType:'touch' }); clock = at + 800;
+    ok(back({ detail:1 }) === 's-career', 'a mash: a tap 300ms after a held one is held too, though 800ms after the card came up');
+    clock = at + 1380; fireDoc('pointerdown', { pointerType:'touch' }); clock = at + 1400;
+    ok(back({ detail:1 }) === 's-home', 'a tap after a 600ms pause counts');
+    performance.now = now0; L.settle();
+  }
   ok(/b\.addEventListener\('click', e => \{ if \(!careerTapEarly\(e, careerAskAt\)\) careerLifePick\(\+b\.dataset\.o\); \}\)/.test(src) && /if \(decision\) careerAskAt = performance\.now\(\)/.test(src), 'each choice held the same way, from the moment careerOpen shows the card');
   $('b-career').click(); L.settle();
   ok(box.includes('>Extra Training<') && box.includes('>Handling +2<') && box.includes('>Energy −15<') && box.includes('>Team Spirit +12<') && box.includes('>Morale +6<'), 'names, and chips such as Energy −15 and Team Spirit +12');

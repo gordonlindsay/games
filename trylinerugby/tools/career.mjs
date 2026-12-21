@@ -1174,7 +1174,9 @@ async function browserChecks() {
    with Captain, stamina 34 to 36, saved), or Back to Menu took him home. At 844x390, 667x375 and 568x320, a real touch double tap 100ms
    apart, at a point on both the button and a button of the card that takes its place, changes nothing: his skills, Energy, Morale and Team
    Spirit, a story's answer, careerLast, the screen and the save. The same tap 500ms on answers. A mouse's double click is held too.
-   Enter held on Start Career answers nothing, and Enter or a controller's press on a choice the moment the card is up answers it at once. */
+   Enter held on Start Career answers nothing, and Enter or a controller's press on a choice the moment the card is up answers it at once.
+   The review of that fix (21 Dec 2026): a second press that goes down 100ms after the card and is lifted 400ms later (a finger resting, or a
+   mouse held) is held too. */
 async function tapThrough(browser, base, SAVE) {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const START = { name:'Sam', pos:'B', num:10, league:'sur', cat:'men', proMode:false };
@@ -1216,6 +1218,14 @@ async function tapThrough(browser, base, SAVE) {
     ok(pt.on === '#cr-ask-back' ? after[4] === 's-home' : after[3] === 'dilemma', `${kind}: the same tap 500ms on counts (${on}: ${after[4]}, ${after[3]})`);
     ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
     await ctx.close();
+    // a second press down 100ms after the first tap, lifted 400ms later
+    ({ ctx, page, errors } = await open(w, h, touch)); await F.setup(page); await box(page, F.btn);
+    await tap(page, touch, pt); await wait(30); const held0 = await read(page); await wait(70);
+    if (touch) { const cdp = await ctx.newCDPSession(page); await cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{ x:pt.x, y:pt.y }] }); await wait(400); await cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] }); }
+    else { await page.mouse.move(pt.x, pt.y); await page.mouse.down(); await wait(400); await page.mouse.up(); }
+    await wait(250); const held1 = await read(page);
+    ok(held1 === held0, `${kind}: a second press down 100ms after the first and lifted 400ms later, on ${on}, is held too (${held0 === held1 ? 'unchanged' : held0 + ' -> ' + held1})`);
+    await ctx.close();
   }
   // the keyboard and a controller: never held, and neither presses through
   for (const how of ['Enter', 'pad']) {
@@ -1228,7 +1238,7 @@ async function tapThrough(browser, base, SAVE) {
     if (how === 'Enter') { await page.evaluate(() => document.querySelector('#cr-dilemma .cr-opt').focus()); await page.keyboard.press('Enter'); }
     else await page.evaluate(() => window.__tryline.navPress(0));
     await wait(60);
-    ok(await page.evaluate(() => window.__tryline.career.last()?.kind === 'dilemma'), `${how} on a choice the moment the card is up answers it at once`);
+    ok(await page.evaluate(() => window.__tryline.career.last()?.kind === 'dilemma'), `${how} on a choice the moment the card is up answers it at once`)
     ok(!errors.length, `${how}: no page errors (${errors.join('; ')})`);
     await ctx.close();
   }
