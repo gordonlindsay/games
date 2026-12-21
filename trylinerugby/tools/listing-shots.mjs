@@ -36,7 +36,7 @@ export const LISTING_FEATURE = { id:'play-feature', file:'play-feature-graphic.p
 export const LISTING_MOMENTS = [
   { id:'match', name:'Live Match', stage:() => {
     const T = window.__tryline, X = T.teams;
-    T.debug.startMatch(X.CLUBS[0], X.CLUBS[1], false);
+    T.debug.startMatch(X.CLUBS[0], X.CLUBS[1], false); T.matchday.skip();   // past the pre-match intro: the shot is of play, its HUD and controls
     const M = T.M;
     M.side[0].human = false;                                  // the computer plays your side to set the scene; yours again for the shot
     const n = window.__listingPlay(T, M, 8, b => b.x > 40 && b.x < 96 && b.y > 16 && b.y < 54);
@@ -45,7 +45,7 @@ export const LISTING_MOMENTS = [
   }, wait:1200 },
   { id:'fire', name:'On Fire', stage:() => {
     const T = window.__tryline, X = T.teams;
-    T.debug.startMatch(X.CLUBS[0], X.CLUBS[1], false);
+    T.debug.startMatch(X.CLUBS[0], X.CLUBS[1], false); T.matchday.skip();   // past the pre-match intro: the shot is of play, its HUD and controls
     const M = T.M;
     M.side[0].human = false;
     const n = window.__listingPlay(T, M, 8, b => b.x > 46 && b.x < 96 && b.y > 18 && b.y < 52);
@@ -56,7 +56,7 @@ export const LISTING_MOMENTS = [
   }, wait:450 },
   { id:'lineout', name:'Set Piece', stage:() => {
     const T = window.__tryline, X = T.teams;
-    T.debug.startMatch(X.CLUBS[0], X.CLUBS[1], false);
+    T.debug.startMatch(X.CLUBS[0], X.CLUBS[1], false); T.matchday.skip();   // past the pre-match intro: the shot is of play, its HUD and controls
     const M = T.M;
     for (let i = 0; i < 60*2; i++) T.update(T.STEP);
     T.lineout(1, 62, 0, 'Into Touch');
@@ -65,7 +65,7 @@ export const LISTING_MOMENTS = [
   }, wait:700 },
   { id:'goal', name:'Goal Kick', stage:() => {
     const T = window.__tryline, X = T.teams;
-    T.debug.startMatch(X.CLUBS[0], X.CLUBS[1], false);
+    T.debug.startMatch(X.CLUBS[0], X.CLUBS[1], false); T.matchday.skip();   // past the pre-match intro: the shot is of play, its HUD and controls
     const M = T.M;
     for (let i = 0; i < 60*2; i++) T.update(T.STEP);
     T.debug.goalKick(0, 98, 24, 'conversion');
@@ -175,6 +175,9 @@ async function shoot(browser, base, size, moment, out, bare = false) {   // bare
   await page.waitForTimeout(600);
   const info = await page.evaluate(`(${moment.stage.toString()})()`);
   if (info && info.n === -1) throw new Error(`${moment.id} at ${size.id}: the scene never came up; try another SEED`);
+  // The pre-match intro (src/matchday.js) hides the HUD and controls behind Skip intro: a shot taken under it shows the wrong screen
+  // (the PR 71 review, 21 Dec 2026, found 01 to 04 taken that way since the intro arrived)
+  if (await page.evaluate(() => document.body.classList.contains('md-intro') || !document.getElementById('md-skip')?.hidden)) throw new Error(`${moment.id} at ${size.id}: the pre-match intro is still showing`);
   if (bare) await page.addStyleTag({ content:'#hud,#controls,#b-pause,.hc,#banner{display:none!important}' });
   await page.waitForTimeout(moment.wait);
   const png = await page.screenshot({ path:out || undefined, type:'png' });
