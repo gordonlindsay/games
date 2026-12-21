@@ -915,6 +915,31 @@ await (async () => {
       ok(!errors.length, `${at}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
+    // (21 Dec 2026, the review of Head Coach v2) no man's sheet could be opened with a controller: the ring never reached Squad Day's rows or
+    // tick boxes, the team sheet's shirts, the player of the match or the close season's names. Now it walks to each, and A on a row opens
+    // his sheet, where Make Captain and Rename are in reach
+    {
+      const { ctx, page, errors } = await open(844, 390, false);
+      const walk = () => page.evaluate(() => { const T = window.__tryline, seen = new Set(); for (const [dx, dy] of [[0, 1], [1, 0], [0, 1], [1, 0], [0, 1], [-1, 0], [0, 1], [1, 0], [1, 0], [0, 1], [0, -1], [1, 0], [1, 0], [0, 1], [-1, 0], [0, 1], [0, 1], [1, 0], [0, -1], [0, -1], [-1, 0], [0, 1], [1, 0], [0, 1]]) { const el = T.navMove(0, dx, dy); if (el) seen.add(el.id || [...el.classList].filter(c => c !== 'padfocus' && c !== 'btn').join('.')); } return [...seen]; });
+      await page.evaluate(() => { const U = window.__tryline.coach; U.squadOpen('pick'); });
+      await wait(500); const squad = await walk();
+      await page.evaluate(() => window.__tryline.home.ring(document.querySelector('#hq-cols [data-id]'))); await page.evaluate(() => window.__tryline.navPress(0)); await wait(150);
+      const opened = await page.evaluate(() => !document.getElementById('s-coach-player').hidden);
+      await wait(500); const sheet = await walk();
+      await page.evaluate(() => { const U = window.__tryline.coach; document.getElementById('hn-back').click(); U.announce(); U.sheetOpen(); });
+      await wait(500); const team = await walk();
+      const pom = await page.evaluate(() => { const U = window.__tryline.coach; let b = null; for (let i = 0; i < 6 && !b && U.get().stage === 'tests'; i++) { U.sheetOpen(); U.simGo(); b = document.querySelector('#hr-news [data-man]'); } return !!b; });
+      await wait(500); const result = pom ? await walk() : [];
+      await page.evaluate(() => { const U = window.__tryline.coach; while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim(); U.advance(); U.hub(); });
+      await wait(500); const close = await walk();
+      ok(squad.some(c => /hq-row/.test(c)) && squad.some(c => /hq-tick/.test(c)) && opened, `a controller on Squad Day reaches the rows and tick boxes, and A on a row opens his sheet (${squad.join(' ')}; opened ${opened})`);
+      ok(sheet.includes('hn-cap') || sheet.includes('hn-rename'), `on his sheet: Rename${sheet.includes('hn-cap') ? ' and Make Captain' : ''} in reach (${sheet.join(' ')})`);
+      ok(team.some(c => /hz-shirt/.test(c)), `on the team sheet: the shirts (${team.join(' ')})`);
+      ok(!pom || result.some(c => /hr-man/.test(c)), `on the result: the player of the match (${pom ? result.join(' ') : 'none of ours in six Tests'})`);
+      ok(close.some(c => /hy-man/.test(c)), `on the close season: the names (${close.join(' ')})`);
+      ok(!errors.length, `the controller's ring: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
     // (21 Dec 2026, the review of Head Coach v2) at 568x320 Back from a man's sheet put Squad Day back at its top, the wingers he was opened
     // from below the fold (and the team sheet's open winger's picker): now each comes back scrolled as it was, the row or the picker in sight
     {
