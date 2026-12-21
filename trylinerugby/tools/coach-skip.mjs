@@ -1,0 +1,149 @@
+// Head Coach's Skip Ahead (Stage 2 of Head Coach v2, the owner's decisions of 21 Dec 2026; src/coach.js hcSkip, src/ui-coach.js): Instant in
+// bulk, Pick For Me picking every squad and seven, close seasons running themselves. Headless, seeded (SEED=11 unless set):
+//   1. eight years in one go with every stop off: every window played in the calendar's order, every Test counted, the summary's numbers
+//      the job's own, the save read back key for key, and the time it took (printed; a Mac's, not a phone's)
+//   2. the same seed, the same eight years: the same summary and the same job, to the byte (Instant is seeded per fixture)
+//   3. where it stops: the next Test, the window's end, the year's end, 1 to 5 years; and each stop switched on: a World Cup Squad Day,
+//      a man earning a star trait, the captain retiring, a target missed in two windows running, and each switched off not stopping
+//   4. the Full Game's refusals: on the free tier it plays year 1's Championship and stops at its end, the job kept; past it nothing moves
+//   5. never while a Test is under way (hc.live), never in practice, never with a bad target
+//   6. it saves once a year and once at the end (the steps' own saves stand down), and the choices are the job's, kept in the save
+// node tools/coach-skip.mjs       (VERBOSE=1 lists every check)
+process.env.SEED ??= '11';
+const { T, reseed } = await import('./harness.mjs');
+const H = T.coach, X = T.teams, D = T.debug, S = T.store;
+let failed = 0, passed = 0;
+const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
+const memory = {}; let writes = 0;
+globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { writes++; memory[k] = v; } };
+let now = 0; const clock = () => { now = Date.UTC(2026, 11, 21); }; clock(); Date.now = () => (now += 997);   // a season's id reads the clock: each run from the same moment
+const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
+const reload = where => { X.save(); const was = canon(H.get()); H.set(null); X.restore(JSON.parse(memory['tryline.v1'])); ok(canon(H.get()) === was, 'the job reloads exactly: ' + where); };
+const settings = D.settings(); settings.played = 99; settings.half = 0; settings.diff = 1; settings.kids = false;
+const OFF = { world:false, star:false, captain:false, target:false };
+const only = id => ({ ...OFF, [id]:true });
+const fresh = (nat = 'ENG', seed = 5, cat = 'men') => { H.end(); return H.start({ nat, cat, seed }); };
+
+// 1. eight years in one go
+let eight = null, eightJob = null;
+{
+  reseed(101); clock(); fresh();
+  const t0 = performance.now(), out = H.skip(5, OFF), out2 = H.skip(3, OFF), ms = performance.now() - t0;
+  const j = H.get();
+  ok(out && out2 && !out.stop && !out2.stop && j.year === 9 && j.stage === 'squad' && j.win === 'champ', `5 then 3 years from year 1's Squad Day: year 9's Squad Day (year ${j.year} ${j.win} ${j.stage})`);
+  const wins = [...out.windows, ...out2.windows];
+  ok(canon(wins.map(w => w.year + ':' + w.kind)) === canon([1, 2, 3, 4, 5, 6, 7, 8].flatMap(y => [y + ':champ', y + ':' + (y % 4 ? 'summer' : 'world')])), 'every window in the calendar\'s order: ' + wins.map(w => w.year + w.kind[0]).join(' '));
+  ok(out.tests + out2.tests === j.totals.tests && j.totals.tests === j.totals.won + j.totals.drawn + j.totals.lost && out.w + out2.w === j.totals.won && out.l + out2.l === j.totals.lost, `every Test counted: ${j.totals.tests} (${j.totals.won}-${j.totals.drawn}-${j.totals.lost})`);
+  ok(j.history.length === 16 && canon(j.history.map(h => [h.year, h.kind, h.w, h.d, h.l, h.met])) === canon(wins.map(w => [w.year, w.kind, w.w, w.d, w.l, w.met])), 'the summary\'s windows are the job\'s history');
+  ok(wins.reduce((a, w) => a + w.w + w.d + w.l, 0) === j.totals.tests, 'the windows\' results add up to the Tests');
+  const trophies = [...out.trophies, ...out2.trophies];
+  ok(canon(trophies.map(t => t.kind + t.year)) === canon(j.trophies.map(t => t.kind + t.year)), `the summary's trophies are the cabinet's: ${trophies.map(t => t.kind + ' ' + t.year).join(', ') || 'none'}`);
+  ok([...out.risers, ...out2.risers].every(r => r.to > r.from) && out.risers.length <= 3 && out.risers.every((r, i) => !i || r.to - r.from <= out.risers[i - 1].to - out.risers[i - 1].from), 'the biggest risers: at most three, biggest first, each up');
+  ok(out.retired.length + out2.retired.length > 0 && out.debuts.length + out2.debuts.length > 0, `retirements (${out.retired.length + out2.retired.length}) and debuts (${out.debuts.length + out2.debuts.length}) listed`);
+  ok(j.pool.length >= H.HC.pool && j.pool.length <= H.HC.max && !j.live, 'the pool within its limits, nothing left under way');
+  console.log(`8 years skipped: ${ms.toFixed(1)} ms (${(out.ms + out2.ms).toFixed(1)} ms by its own count), ${j.totals.tests} Tests`);
+  ok(ms < 1500, `eight years in under 1.5s on this machine (${ms.toFixed(0)} ms)`);
+  reload('eight years skipped');
+  eight = canon([out, out2].map(o => ({ ...o, ms:0 }))); eightJob = canon(H.get());
+}
+
+// 2. the same seed, the same eight years
+{
+  reseed(101); clock(); fresh();
+  const out = H.skip(5, OFF), out2 = H.skip(3, OFF);
+  ok(canon([out, out2].map(o => ({ ...o, ms:0 }))) === eight && canon(H.get()) === eightJob, 'the same seed and the same eight years: the same summary and the same job');
+  reseed(202); fresh();
+  const a = H.skip('window', OFF);
+  reseed(303); fresh();
+  const b = H.skip('window', OFF);
+  ok(canon(a.windows) === canon(b.windows) && a.w === b.w && a.l === b.l, 'every Instant drawn from its fixture\'s own seed: the Championship the same whatever else has drawn before it');
+}
+
+// 3. where it stops
+{
+  fresh(); let o = H.skip('test', OFF), j = H.get();
+  ok(o.tests === 1 && j.stage === 'tests' && H.ahead(j).round === 1 && !o.stop, 'Next Test: one Test, the next one\'s team sheet');
+  o = H.skip('window', OFF); j = H.get();
+  ok(o.tests === 4 && j.stage === 'done' && j.win === 'champ' && o.windows.length === 0, 'End of Window from there: the Championship\'s other four, its last screen');
+  o = H.skip('window', OFF); j = H.get();
+  ok(j.stage === 'done' && j.win === 'summer' && o.tests === 3 && o.windows.length === 1, 'End of Window at a window\'s end: on to the next window\'s end');
+  fresh(); o = H.skip('year', OFF); j = H.get();
+  ok(j.stage === 'close' && j.year === 1 && o.windows.length === 2 && o.retired.length === j.report.retired.length, 'End of Year: the close season of year 1, its retirements in the summary');
+  o = H.skip('year', OFF); j = H.get();
+  ok(j.stage === 'close' && j.year === 2 && o.windows.length === 2, 'End of Year at a close season: the next one');
+  for (const n of [1, 2, 3]) { fresh(); o = H.skip(n, OFF); j = H.get(); ok(j.year === 1 + n && j.stage === 'squad' && j.win === 'champ' && o.windows.length === 2*n, `${n} year${n > 1 ? 's' : ''}: year ${1 + n}'s Squad Day`); }
+  fresh(); o = H.skip(5, only('world')); j = H.get();
+  ok(o.stop && o.stop.id === 'world' && j.year === 4 && j.win === 'world' && j.stage === 'squad' && o.windows.length === 7, `the World Cup's Squad Day stops it (year ${j.year} ${j.win} ${j.stage}): ${T.lang.T(o.stop.line.k)}`);
+  o = H.skip(1, only('world')); j = H.get();
+  ok(!o.stop && j.year === 5 && j.stage === 'squad', 'started at the World Cup\'s Squad Day, it goes on from it');
+  fresh(); o = H.skip(5, OFF); ok(!o.stop && H.get().year === 6, 'switched off: no stop at the World Cup');
+  // a star: a young fly-half a point under the star's Kicking, with the potential to pass it, earns it in the close season
+  fresh('NZL', 7); const j0 = H.get(), fh = j0.pool.filter(m => m.pos === 5).sort((a, b) => H.overall(b) - H.overall(a))[0];
+  fh.sk[H.KEYS.indexOf('kicking')] = H.HC.star - 1; fh.age = 20; fh.pot = 60; fh.caps = 5;
+  ok(!H.starIds(fh).includes('boot'), 'the fly-half has no Long Boot yet');
+  const had = new Map(j0.pool.map(m => [m.id, H.starIds(m).length]));
+  o = H.skip(3, only('star')); j = H.get();
+  const who = o.stop && o.stop.line.v ? j.pool.find(m => H.name(m) === o.stop.line.v[0]) : null;
+  ok(o.stop && o.stop.id === 'star' && j.stage === 'close' && j.year === 1 && who && H.starIds(who).length > had.get(who.id), `a man earning a star stops it at the close season: ${o.stop && T.lang.T(o.stop.line.k, ...(o.stop.line.v || []))} (${who ? H.starIds(who).join('+') : ''})`);
+  fresh('NZL', 7); const fh2 = H.get().pool.find(m => m.id === fh.id); fh2.sk[H.KEYS.indexOf('kicking')] = H.HC.star - 1; fh2.age = 20; fh2.pot = 60; fh2.caps = 5;
+  o = H.skip(1, OFF); ok(!o.stop && H.get().year === 2 && H.starIds(H.man(H.get(), fh.id)).length > 0, 'switched off: the star is earned and it goes on');
+  // the captain retiring: the seven's captain made 33 (retiring at 34 is certain)
+  fresh(); H.announce(); const s = H.sheet(H.get()), cap = H.man(H.get(), s.c); cap.age = 33; cap.caps = 999;
+  o = H.skip(3, only('captain')); j = H.get();
+  ok(o.stop && o.stop.id === 'captain' && j.stage === 'close' && !H.man(j, cap.id) && o.retired.some(r => r.s === H.name(cap)), `the captain retiring stops it at the close season: ${o.stop && T.lang.T(o.stop.line.k, ...(o.stop.line.v || []))}`);
+  fresh(); H.announce(); const cap2 = H.man(H.get(), H.sheet(H.get()).c); cap2.age = 33; cap2.caps = 999;
+  o = H.skip(1, OFF); ok(!o.stop && H.get().year === 2 && !H.man(H.get(), cap2.id), 'switched off: the captain retires and it goes on');
+  // a target missed twice running: the weakest of the Women's twelve, whose targets are modest but whose results are not
+  let fired = 0, quiet = 0, tries = 0;
+  for (const [nat, cat] of [['ITA', 'men'], ['SCO', 'men'], ['JPN', 'men'], ['WAL', 'men'], ['ITA', 'women'], ['ESP', 'women'], ['SCO', 'women']]) for (const seed of [1, 2, 3]) {
+    if (!H.nations(cat).some(t => t.id === nat)) continue;
+    tries++; fresh(nat, seed, cat); o = H.skip(5, only('target'));
+    if (o.stop && o.stop.id === 'target') { const w = o.windows.slice(-2); if (w.length === 2 && w.every(x => !x.met)) fired++; else ok(false, `${cat} ${nat} ${seed}: stopped for a target missed twice with ${canon(w)}`); }
+    else if (!o.stop && o.windows.every((w, i) => i === 0 || w.met || o.windows[i - 1].met)) quiet++;
+    else ok(false, `${cat} ${nat} ${seed}: two missed running and no stop (${canon(o.windows.map(w => w.met))})`);
+  }
+  ok(fired >= 3 && fired + quiet === tries, `a target missed in two windows running stops it (${fired} of ${tries} jobs), and only then (${quiet} went the five years)`);
+}
+
+// 4. the Full Game's refusals
+{
+  S.setTier('free');
+  fresh('WAL', 9); let o = H.skip(3, OFF), j = H.get();
+  ok(o.stop && o.stop.id === 'locked' && j.stage === 'done' && j.win === 'champ' && j.year === 1 && o.tests === 5 && o.windows.length === 0, 'on the free tier: year 1\'s Championship played, stopped at its end, the job kept');
+  const still = () => canon({ ...H.get(), skip:null });   // the choices are kept as Skip Ahead is pressed; nothing else may move
+  const before = still(); o = H.skip(1, OFF);
+  ok(o.stop && o.stop.id === 'locked' && o.tests === 0 && still() === before, 'and again: nothing moves');
+  S.setTier(null); ok(H.advance(), 'with the Full Game: on'); S.setTier('free');
+  const before2 = still(); o = H.skip('window', OFF);
+  ok(o.stop && o.stop.id === 'locked' && o.tests === 0 && still() === before2, 'back on the free tier past year 1\'s Championship: the Summer Tests\' Squad Day refused, nothing moves');
+  S.setTier(null);
+}
+
+// 5. never while a Test is under way, in practice, or with a bad target
+{
+  fresh(); H.announce(); const f = H.ahead(H.get());
+  H.get().live = { kind:f.kind, round:f.round, us:0, them:0, ut:0, tt:0, t:0.2, s:null };
+  ok(H.skip(1, OFF) === null && H.get().live && H.ahead(H.get()).round === 0, 'a Test under way (hc.live): Skip Ahead refused, the Test left as it is');
+  H.get().live = null;
+  ok(H.skip(6, OFF) === null && H.skip('decade', OFF) === null && H.skip(0, OFF) === null, 'only the next Test, the window\'s end, the year\'s end, or 1 to 5 years');
+}
+
+// 6. saves: once a year and once at the end; the choices kept in the save
+{
+  fresh(); X.save(); writes = 0;
+  const o = H.skip(4, OFF);
+  ok(writes <= 4 + 1 + o.trophies.length + 2, `four years: ${writes} writes (once a year, once at the end, a Locker medal's own)`);
+  fresh(); writes = 0; H.skip('test', OFF);
+  ok(writes === 1, `one Test: one write (${writes})`);
+  fresh(); H.skip('test', { world:false, star:true, captain:false, target:true });
+  reload('the choices kept');
+  ok(canon(H.get().skip) === canon({ to:'test', stops:{ world:false, star:true, captain:false, target:true } }), 'Skip Ahead\'s choices are the job\'s, kept in the save');
+  const old = JSON.parse(JSON.stringify(H.get())); delete old.skip; delete old.layer; delete old.live;
+  const c = H.clean(old);
+  ok(c && canon(c.skip) === canon({ to:'window', stops:{ world:true, star:true, captain:true, target:true } }) && c.layer === 'play' && c.live === null, 'a job saved before Stage 2: End of Window, every stop on, Play, nothing under way');
+  ok(H.clean({ ...old, skip:{ to:'forever', stops:{ world:'no', star:false } } }).skip.to === 'window' && H.clean({ ...old, skip:{ to:3, stops:{ star:false } } }).skip.stops.star === false, 'a broken choice put right, a stop switched off kept off');
+  H.end();
+}
+
+console.log(`Head Coach Skip Ahead: ${passed} passed, ${failed} failed`);
+process.exitCode = failed ? 1 : 0;

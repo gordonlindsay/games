@@ -21,6 +21,7 @@ const said = []; document.createTextNode = t => { said.push(String(t)); return {
 const made = [], mk = document.createElement; document.createElement = t => { const e = mk(t); made.push(e); return e; };   // and its parts: a banner's grade is a span over it
 const heard = []; globalThis.__sfxSpy = k => { heard.push(k); };                         // every sound it asks for
 const settings = D.settings();
+const levelOf0 = () => T.sides.levelOf(0);   // the level your side plays at
 const ready = (diff = 0) => { settings.played = 99; settings.diff = diff; settings.kids = false; settings.half = 0; };   // no gentler start, 2-minute halves
 
 /* 0. EDGE off: the build before it, draw for draw. SAME never moves, edge or no edge: AI v AI on Easy, the demo, a tool's balance match
@@ -161,7 +162,14 @@ begin('1 who');
   D.exitMatch();
   ready(0); C.set(C.create({ pos:'B', num:5, club:X.CLUBS[0], proMode:true })); C.play();
   ok(M().careerPro && E.on(0) && E.man(M().careerP) && M().players.filter(p => p.team === 0 && p !== M().careerP).every(p => !E.man(p)), 'Pro Mode on Easy: his own player, never a teammate the computer runs');
-  D.exitMatch(); C.set(null); ready(1);
+  D.exitMatch(); C.set(null);
+  // Head Coach v2 (the owner, 21 Dec 2026: "Off in Head Coach"): a played Head Coach Test on Easy has no edge, the chosen difficulty kept;
+  // a Quick Match on Easy straight after it still has it
+  ready(0); const HC = T.coach; HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce();
+  ok(HC.play() && M().hc && M().arcade && levelOf0() === 0 && !E.on(0) && !E.on(1) && M().players.every(p => !E.man(p)), 'a Head Coach Test on Easy: no edge, on Easy still');
+  D.exitMatch(); HC.end();
+  ready(0); D.startMatch(X.CLUBS[0], X.CLUBS[1], false); ok(M().arcade && !M().hc && E.on(0), 'and a Quick Match on Easy after it: the edge'); D.exitMatch();
+  ready(1);
 }
 done('1 who');
 

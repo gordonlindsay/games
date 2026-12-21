@@ -2818,3 +2818,51 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .btn.su-opt.su-union{padding:2px;gap:2px;font-size:12px}
   .su-union .jersey{width:20px;height:20px}
 }
+
+/* Head Coach, Stage 2 (21 Dec 2026): the hub's three buttons under Pick Team, Skip Ahead's choices and its summary */
+.row2.hk-row3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hk-row3 .btn{padding-inline:8px;line-height:1.1}
+.hf-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}
+.hf-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.hf-col .lbl{margin:0}
+.hf-to{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hf-yrs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.btn.hf-opt{min-height:44px;padding:4px 6px;line-height:1.1;font-size:14px}
+.hf-yrs .btn.hf-opt{font:900 22px/1 var(--display)}
+.btn.hf-opt[aria-pressed="true"],.btn.hf-stop[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 2px var(--flood)}
+.hf-stops{display:grid;grid-template-columns:1fr;gap:6px}
+.btn.hf-stop{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;text-align:left;justify-content:flex-start;line-height:1.15;font-size:14px}
+.hf-stop i{flex:none;width:20px;height:20px;border:2px solid var(--chalk-dim);border-radius:4px}
+.hf-stop[aria-pressed="true"] i{border-color:var(--flood);background:var(--flood) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.6 3.4' fill='none' stroke='%2308110b' stroke-width='2'/%3E%3C/svg%3E") center/14px no-repeat}
+.hg-row{margin:0;min-width:0;font:700 14px/1.3 var(--body);color:var(--chalk)}
+.hg-row .lbl{margin:0 4px 0 0}
+.hg-row .hy-none{font-size:14px}
+.hg-res{width:100%;border-collapse:collapse;font:700 13px/1.2 var(--body);font-variant-numeric:tabular-nums}
+.hg-res td{padding:2px 5px 2px 0;white-space:nowrap;overflow-wrap:normal}
+.hg-res td:first-child{color:var(--chalk-dim)}
+.hg-res td:last-child{text-align:right;padding-right:0}
+.hg-res td:nth-child(2){width:100%}
+.hg-res tr.miss td:nth-child(3){color:#ff8a65}
+
+.hr-news .hr-left{color:var(--chalk-dim)}
+@media (orientation:landscape) and (max-height:560px){
+  #s-coach-skip h2.title,#s-coach-skipped h2.title{font-size:36px}
+  #s-coach-skip .wrap,#s-coach-skipped .wrap{gap:10px}
+  #s-coach-skip .btn.primary,#s-coach-skipped .btn.primary{min-height:50px}
+}
+@media (max-width:620px){
+  .hf-grid{grid-template-columns:1fr}
+}
+@media (max-width:620px) and (min-width:540px){
+  .hy-lists.hg-lists,.hf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}   /* 568x320: the summary's two columns and Continue, and the choices beside the stops, with no scroll */
+}
+@media (orientation:landscape) and (max-height:560px){
+  .hf-stops{grid-template-columns:repeat(2,minmax(0,1fr))}   /* a phone on its side: the four stops two by two, so Skip Ahead is on the screen at 375 and 320 */
+  .btn.hf-stop{gap:6px;padding-inline:6px;font-size:13px}
+}
+@media (orientation:landscape) and (max-height:340px){
+  .hg-res{font-size:12px}
+  #s-coach-skip h2.title,#s-coach-skipped h2.title{font-size:30px}
+  #s-coach-skip .wrap,#s-coach-skipped .wrap{gap:8px}
+  .hg-lists .hy-list{padding:6px 10px;gap:4px}
+}
