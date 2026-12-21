@@ -38090,6 +38090,7 @@ function careerLifePick(i) {                         // a tap on a choice: its e
    ========================================================= */
 let hkDraft = null, hkSel = null, hkSquadMode = 'view', hkShirt = 0, hkManId = null, hkResetArmed = false, hkFix = null;
 let hkManFrom = null, hkMan = null, hkManAt = -Infinity, hkPanelAt = -Infinity, hkResultAt = -Infinity, hkCloseAt = -Infinity, hkKeyAt = -Infinity, hkKeyBack = null;   // the sheet's caller and its man (a retired one is not in the pool); when each screen or panel last came up (careerTapEarly)
+let hkHubAt = -Infinity, hkSheetAt = -Infinity, hkEndAt = -Infinity;   // when the hub, the team sheet and a window's end last came up: a double tap on whatever opened them (Continue, Back, Pick Team) never lands on their own buttons (careerTapEarly)
 const hkKids = () => typeof kidsLevel === 'function' && kidsLevel();
 const hkMe = hc => catSide(hcNation(hc), hcCat(hc));   // the side as shown: named for its category
 const hkFitWord = m => T_(HC_FIT_NAMES[clamp(m.fit, 0, 2)]);
@@ -38184,7 +38185,7 @@ function hcHubOpen(advanced = false) {
     if (hcLast && hcLast.left) { hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
   }
   hkShirt = 0; hkResetArmed = false;
-  if (hc.stage === 'done') { renderHcEnd(); careerShow('s-coach-end'); return; }
+  if (hc.stage === 'done') { hkEndAt = performance.now(); renderHcEnd(); careerShow('s-coach-end'); return; }
   if (hc.stage === 'close') {
     hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close');
     if (advanced === true && hc.report?.retired?.length) menuSound('applause', 1);
@@ -38217,13 +38218,16 @@ function renderHc() {
   $('hk-table').textContent = hcTableName(hc);
   $('hk-reset').textContent = T_('Start Fresh'); hkResetArmed = false;
 }
-$('hk-play').addEventListener('click', () => { if (headCoach && headCoach.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); });
-$('hk-squad').addEventListener('click', () => hcSquadOpen('view'));
-$('hk-table').addEventListener('click', hcTableOpen);
-let hkHubAt = -Infinity;                               // when the hub last came up: a double tap on Next or Continue never lands on Skip Ahead (careerTapEarly)
-$('hk-skip').addEventListener('click', e => { if (!careerTapEarly(e, hkHubAt)) hcSkipOpen(); });
-$('hk-back').addEventListener('click', () => goHome($('b-manage')));   // back on Manage, as New's Back
-$('hk-reset').addEventListener('click', () => {         // a second tap ends the job, as Career's Start Fresh
+/* Every button of the hub held for a moment after it comes up (hkHubAt): a double tap on Next, Continue or Announce Squad never lands on
+   Pick Team, Squad, Skip Ahead or Back (the review of Head Coach v2, 21 Dec 2026: Skip Ahead's Continue tapped twice opened the team sheet). */
+const hkHub = f => e => { if (!careerTapEarly(e, hkHubAt)) f(e); };
+$('hk-play').addEventListener('click', hkHub(() => { if (headCoach && headCoach.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); }));
+$('hk-squad').addEventListener('click', hkHub(() => hcSquadOpen('view')));
+$('hk-table').addEventListener('click', hkHub(hcTableOpen));
+$('hk-skip').addEventListener('click', hkHub(hcSkipOpen));
+$('hk-back').addEventListener('click', hkHub(() => goHome($('b-manage'))));   // back on Manage, as New's Back
+$('hk-reset').addEventListener('click', e => {          // a second tap ends the job, as Career's Start Fresh
+  if (careerTapEarly(e, hkHubAt)) return;
   if (!hkResetArmed) { hkResetArmed = true; confirmArm(); $('hk-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;
   hkResetArmed = false; hcEnd(); goHome();
@@ -38420,13 +38424,13 @@ function hcKeyClose() {
 }
 $('hk-keyclose').addEventListener('click', e => { if (!careerTapEarly(e, hkKeyAt)) hcKeyClose(); });
 $('m-hkey').hidden = true;                                 // closed until asked for (the test harness's stand-in elements start open)
-for (const id of ['hq-key', 'hz-key']) $(id).addEventListener('click', e => { if (!careerTapEarly(e, id === 'hq-key' ? hkSquadAt : -Infinity)) hcKeyOpen($(id)); });
+for (const id of ['hq-key', 'hz-key']) $(id).addEventListener('click', e => { if (!careerTapEarly(e, id === 'hq-key' ? hkSquadAt : hkSheetAt)) hcKeyOpen($(id)); });
 
 /* ---------- the team sheet ---------- */
 function hcSheetOpen(open = 0) {                       // open: a shirt's picker left open (Back from a man's sheet opened from it)
   const hc = headCoach; if (!hc || hc.stage !== 'tests' || !hcAhead(hc)) { hcHubOpen(); return; }
   if (hcKids(hc)) save();
-  hkShirt = Number.isInteger(open) && open >= 0 && open <= 8 && !hkKids() ? open : 0; renderHcSheet(); careerShow('s-coach-sheet');
+  hkShirt = Number.isInteger(open) && open >= 0 && open <= 8 && !hkKids() ? open : 0; hkSheetAt = performance.now(); renderHcSheet(); careerShow('s-coach-sheet');
 }
 /* The man Pick For Me would start at each shirt were everyone fresh: where he is Tired, Spent or knocked and another stands in, the shirt
    says so (In for Ashdown), never on Kids. */
@@ -38457,7 +38461,7 @@ function renderHcSheet() {
   const k = men.k, kv = k ? (hcKickers(men.xi).find(x => x.m === k) || {}).v : '';   // his Kicking as he kicks today (form, fitness, shirt), as the kick reads it
   const kicker = `<div class="hz-card hz-kick${hkShirt === 8 ? ' open' : ''}"><button class="hz-shirt" data-s="8"${kids ? ' disabled' : ''}><span class="hz-txt"><span class="lbl" data-fit>${T_('Goal Kicker')}</span><span class="nm" data-fit>${esc(k ? hcName(k) : '')}</span><span class="hz-meta"><span data-fit>${T_('Kicking')} <b>${kv ?? ''}</b></span></span></span></button></div>`;
   $('hz-grid').innerHTML = [1, 2, 3].map(card).join('') + kicker + [4, 5, 6, 7].map(card).join('');
-  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-s]') : []) b.addEventListener('click', () => { hkShirt = hkShirt === +b.dataset.s ? 0 : +b.dataset.s; if (hkShirt) hkPanelAt = performance.now(); renderHcSheet(); });
+  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-s]') : []) b.addEventListener('click', e => { if (careerTapEarly(e, hkSheetAt)) return; hkShirt = hkShirt === +b.dataset.s ? 0 : +b.dataset.s; if (hkShirt) hkPanelAt = performance.now(); renderHcSheet(); });
   $('hz-legend').innerHTML = `<span><span class="hk-arm hk-mini" aria-hidden="true"></span>${T_('Captain')}</span><span><span class="hz-k">${hkBoot}</span>${T_('Goal Kicker')}</span><span><svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg>${T_('Form')}</span><span>${hkStar}${T_('Special Skill')}</span>`;
   renderHcPanel(s, men);
   const inst = hc.layer === 'instant';                 // the button last pressed is the yellow one (hc.layer)
@@ -38501,8 +38505,8 @@ function renderHcPanel(s, men) {
   });
   $('hz-done').addEventListener('click', e => { if (careerTapEarly(e, hkPanelAt)) return; hkShirt = 0; renderHcSheet(); });
 }
-$('hz-auto').addEventListener('click', () => { if (hcAuto()) { hkShirt = 0; renderHcSheet(); } });   // Pick For Me: its captain and kicker too, yours forgotten
-$('hz-back').addEventListener('click', () => hcHubOpen());
+$('hz-auto').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt) && hcAuto()) { hkShirt = 0; renderHcSheet(); } });   // Pick For Me: its captain and kicker too, yours forgotten
+$('hz-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcHubOpen(); });   // held as the sheet comes up: a double tap on a man's sheet's Back never takes the team sheet away too
 /* Play and Instant: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
 function hcGate(then) {
   if (hcOpen()) return true;
@@ -38525,8 +38529,8 @@ function hcSimGo() {                                  // Instant (Sim until Stag
   if (card.res) menuSound(card.res > 0 ? 'cheer' : 'groan');   // only the Test the user just simulated, including a tie-break
   return true;
 }
-$('hz-play').addEventListener('click', hcPlayGo);
-$('hz-sim').addEventListener('click', hcSimGo);
+$('hz-play').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcPlayGo(); });   // a double tap on Pick Team never kicks off or plays the Test
+$('hz-sim').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcSimGo(); });
 
 /* ---------- the result ---------- */
 /* Back from a played Test (exitMatch, by hcBack): its card when it was played through or, quit, finished without you; else the hub. */
@@ -38572,9 +38576,9 @@ function hcOn() {                                      // Continue at a window's
   hcHubOpen(true);
   return true;
 }
-$('hv-go').addEventListener('click', hcOn);
-$('hv-back').addEventListener('click', goHome);
-$('hv-table').addEventListener('click', hcTableOpen);
+$('hv-go').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) hcOn(); });   // held as it comes up: Skip Ahead's Continue tapped twice never skips the window's end
+$('hv-back').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) goHome(); });
+$('hv-table').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) hcTableOpen(); });
 
 /* ---------- the close season ---------- */
 function renderHcClose() {
@@ -38596,9 +38600,9 @@ function hcYearGo() {
   hcHubOpen(true);
   return true;
 }
-$('hy-go').addEventListener('click', hcYearGo);
-$('hy-back').addEventListener('click', goHome);
-$('hy-squad').addEventListener('click', () => hcSquadOpen('view'));
+$('hy-go').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcYearGo(); });   // held as it comes up: Skip Ahead's Continue tapped twice never starts the next year unseen
+$('hy-back').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) goHome(); });
+$('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcSquadOpen('view'); });
 
 /* ---------- Skip Ahead ---------- */
 /* The hub's Skip Ahead: where to (the next Test, the window's end, the year's end, or 1 to 5 years) and the stops, each a tap; Skip Ahead

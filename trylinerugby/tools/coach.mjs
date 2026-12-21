@@ -721,6 +721,7 @@ await (async () => {
     await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
     await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => { const T = window.__tryline; T.coach.start({ nat:'ENG', cat:'men' }); T.coach.hub(); });
+    await wait(500);                                     // the hub's own buttons are held for a moment as it comes up (hkHubAt): Pick Squad is tapped after it
     const b = await page.evaluate(() => { const e = document.getElementById('hk-play'); e.scrollIntoView({ block:'nearest' }); const r = e.getBoundingClientRect(); return { l:r.left, t:r.top, w:r.width, h:r.height }; });
     return { ctx, page, errors, b };
   };
@@ -845,6 +846,33 @@ await (async () => {
       ok(f.result === 's-coach-player' && f.resultBack === 's-coach-result', `the player of the match opens his sheet, Back to the result (${f.result}, ${f.resultBack}${f.pomFallback ? ', after five Tests lost' : ''})`);
       ok(J(f.retired) === J(['s-coach-player', true, true]) && f.retiredBack === 's-coach-close' && J(f.academy) === J(['s-coach-player', true]) && f.academyBack === 's-coach-close', `the close season's retired and academy names open their sheets, Back to the close season (${J(f.retired)} ${f.retiredBack} ${J(f.academy)} ${f.academyBack})`);
       ok(!errors.length, `the sheet's ways in and out: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, the review of Head Coach v2) a double tap, real touches 120ms apart, on Skip Ahead's Continue and on a man's sheet's Back
+    // went through to what came up under it: Start Year 2 past the close season, the window's end skipped for the next Squad Day, the team
+    // sheet opened from the hub, the hub in place of the team sheet's open picker. At 844x390, 667x375 and 568x320 the second tap is held
+    for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+      for (const [to, screen, stage] of [['test', 's-coach', 'tests'], ['window', 's-coach-end', 'done'], ['year', 's-coach-close', 'close']]) {
+        const { ctx, page, errors } = await open(w, h, true), at = `${w}x${h} touch, Skip Ahead to ${to}`;
+        const was = await page.evaluate(to => { const U = window.__tryline.coach; U.skipOpen(); U.skipState().to = to; for (const k in U.skipState().stops) U.skipState().stops[k] = false; U.skipGo(); const j = U.get(); return { year:j.year, tests:j.totals.tests, stage:j.stage }; }, to);
+        await wait(500);
+        const p = await page.evaluate(() => { const r = document.getElementById('hg-go').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+        await page.touchscreen.tap(p.x, p.y); await wait(120);
+        const under = await page.evaluate(p => { const e = document.elementFromPoint(p.x, p.y), b = e && e.closest('button'); return b ? b.id || b.className : ''; }, p);
+        await page.touchscreen.tap(p.x, p.y); await wait(300);
+        const now = await page.evaluate(() => { const U = window.__tryline.coach, j = U.get(); return { on:[...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join(), year:j.year, tests:j.totals.tests, stage:j.stage }; });
+        ok(now.on === screen && now.stage === stage && now.stage === was.stage && now.year === was.year && now.tests === was.tests, `${at}: Continue tapped twice: ${screen} and nothing more (the second tap on ${under || 'nothing'}; ${now.on}, ${now.stage}, year ${now.year}, ${now.tests} Tests)`);
+        ok(!errors.length, `${at}: no page errors (${errors.join('; ')})`);
+        await ctx.close();
+      }
+      const { ctx, page, errors } = await open(w, h, true), at = `${w}x${h} touch, a man's sheet from the shirt picker`;
+      await page.evaluate(() => { const U = window.__tryline.coach; U.announce(); U.sheetOpen(); U.shirtTap(3); document.querySelector('#hz-panel [data-man]').click(); });
+      await wait(500);
+      const p = await page.evaluate(() => { const r = document.getElementById('hn-back').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+      await page.touchscreen.tap(p.x, p.y); await wait(120); await page.touchscreen.tap(p.x, p.y); await wait(300);
+      const now = await page.evaluate(() => ({ on:[...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join(), panel:!document.getElementById('hz-panel').hidden }));
+      ok(now.on === 's-coach-sheet' && now.panel, `${at}: Back tapped twice: the team sheet with its picker open, not the hub (${now.on}, picker open ${now.panel})`);
+      ok(!errors.length, `${at}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
   } finally { await browser.close(); server.close(); }
