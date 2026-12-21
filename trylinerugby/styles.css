@@ -1104,10 +1104,11 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .card.hk-key{width:min(560px,100%);gap:8px;padding:12px 16px}
 .hk-key h3{font-size:28px}
 .hk-keylist{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
-.hk-keylist li{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;min-width:0}
+.hk-keylist li{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:6px;min-width:0}   /* 64px: the armband's CAPITAINE whole at 10px (62px) */
 .hk-km{display:flex;align-items:center;justify-content:center;gap:3px;min-height:22px}
 .hk-km .hz-k{position:static}
 .hk-km .hk-star{width:16px;height:16px}
+.hk-km .hk-arm{padding:2px 3px;letter-spacing:.02em}   /* the armband at 10px, set close: CAPITAINE inside the mark's column */
 .hk-kt{display:flex;flex-direction:column;gap:1px;min-width:0}
 .hk-kt b{font:800 14px/1.15 var(--body);white-space:nowrap;overflow-wrap:normal}
 .hk-kt > span{color:var(--chalk-dim);font:700 12px/1.2 var(--body)}
@@ -1144,6 +1145,8 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
   .cr-ovr.hn-ovr b{font-size:26px}   /* a man's sheet in 320 tall: his column with no scroll, or very little with Make Captain and a second shirt */
   .hr-news p{padding-block:3px}   /* Safari's 320 tall: the player of the match and two news lines (or a knockout's verdict, the player and a line) under the score, and Next, with no scroll. At 8px a line it was 11px over in every language, English too (20 Dec 2026, lang-screens head-coach/world-result); 3px and a 4px gap since the player of the match became a 44px button to his sheet (21 Dec 2026, Head Coach v2) */
   .hr-news .hr-man{padding-block:4px}
+  .hk-keylist{row-gap:4px}
+  .card.hk-key{gap:6px;padding-block:10px}   /* the Key in 320 tall with the armband at 10px: its Close on the screen in French (it was 3px under, 21 Dec 2026) */
 }
 @media (max-width:620px){
   .hk-newtop,.hn-grid,.hy-lists{grid-template-columns:1fr}

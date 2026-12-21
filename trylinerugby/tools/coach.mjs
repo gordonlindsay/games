@@ -1074,13 +1074,16 @@ await (async () => {
         if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
         const look = where => { for (const el of document.querySelectorAll('.screen:not([hidden]) *, .modal:not([hidden]) *')) { if (el.closest('[hidden]') || el.closest('svg') || !el.getClientRects().length || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const px = parseFloat(getComputedStyle(el).fontSize); if (px < 10) small.push(`${where} ${px}px "${el.textContent.trim().slice(0, 16)}"`); } };
         U.start({ nat:'ENG', cat:'men', seed:5 }); U.squadOpen('pick'); look('Squad Day');
-        U.manOpen(U.sel().values().next().value, { to:'squad' }); U.keyOpen($('hn-key')); look('the Key'); U.keyClose();
+        U.manOpen(U.sel().values().next().value, { to:'squad' }); U.keyOpen($('hn-key')); look('the Key');
+        const kc = $('hk-keyclose').getBoundingClientRect(), arm = document.querySelector('#hk-keylist .hk-arm').getBoundingClientRect(), col = document.querySelector('#hk-keylist .hk-km').getBoundingClientRect();
+        const keyFit = { close:Math.round(kc.bottom), vh:innerHeight, arm:Math.round(arm.width), col:Math.round(col.width), inCol:arm.left >= col.left - 1 && arm.right <= col.right + 1 }; U.keyClose();
         U.announce(); U.sheetOpen(); look('the team sheet');
         const j = U.get(), s = U.sheet(j), p = U.man(j, s.xi[0]); p.sk[1] = 99; U.sheetOpen();
         const star = document.querySelector('.hz-star'), label = star ? star.getAttribute('aria-label') : '';
         U.simGo(); U.hub(); look('the hub');
-        return { lang:T.lang ? T.lang.get() : 'en', small, label };
+        return { lang:T.lang ? T.lang.get() : 'en', small, label, keyFit };
       }, lang);
+      ok(r.keyFit.close <= r.keyFit.vh && r.keyFit.inCol, `${lang} ${w}x${h}: the Key's Close on the screen (ends at ${r.keyFit.close} of ${r.keyFit.vh}), the 10px armband inside its column (${r.keyFit.arm} of ${r.keyFit.col}px)`);
       const colon = { en:/^Special Skill: \S/, fr:/^Atout : \S/, es:/^Punto fuerte: \S/, it:/^Dote: \S/, ja:/^スター能力：\S/ }[lang];
       ok(r.lang === lang && !r.small.length, `${lang} ${w}x${h}: nothing under 10px on Squad Day, the Key, the team sheet or the hub (${r.small.join('; ') || 'none'})`);
       ok(colon.test(r.label), `${lang} ${w}x${h}: the shirt's star read as "${r.label}"`);
