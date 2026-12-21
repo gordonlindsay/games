@@ -129,12 +129,19 @@ const LOCAL_BAND = LOCAL_RERATE ? [[/^National League 1\b/, [61, 61]], [/^Nation
    - A country's amateur top flight, Scotland's Premiership's 61 or 58 (the game's own amateur top flight): Spain's División de Honor, Italy's
      Serie A Elite (under the United Rugby Championship's Treviso and Parma, 67), Argentina's URBA Top 14 and Torneo del Interior A.
    - The amateur level under it, Regional 1's 58 or 55: Spain's División de Honor B and Italy's Serie A.
+   South Africa's (the owner, 21 Dec 2026), all under the Currie Cup's 67:
+   - Its amateur top flight at Scotland's 61 or 58: Western Province's Super League A, the Gold Cup (the national club championship, its
+     place the stage reached) and the Varsity Cup (the universities' top flight).
+   - The Varsity Shield, the universities' second tier, at Regional 1's 58 or 55.
+   - The schools' 1st XVs, under-19 sides, in a band of their own at the scale's floor, 43 or 40 (as Counties 3 and Counties 5's lowest),
+     under every adult club in South Africa: the top seven twelfths of the 2025 ranking's top 50 at 43.
    Every nation stays above every club, and no world club is above a professional side of its own country. Not stepped by LOCAL rerate:
    these were never rated on 8089294's ladder. */
 const WORLD_BAND = [[/^Pro D2$/, [64, 61]], [/^League One Division 2$/, [64, 61]], [/^Nationale$/, [61, 61]], [/^League One Division 3$/, [61, 61]],
   [/^Nationale 2 Pool \d$/, [61, 58]], [/^Top (?:East League A|West A League|Kyushu League)$/, [61, 58]],
   [/^División de Honor$/, [61, 58]], [/^Serie A Elite$/, [61, 58]], [/^URBA Top 14$/, [61, 58]], [/^Torneo del Interior A Zona \d$/, [61, 58]],
-  [/^División de Honor B Grupo [A-C]$/, [58, 55]], [/^Serie A Girone \d$/, [58, 55]]];
+  [/^División de Honor B Grupo [A-C]$/, [58, 55]], [/^Serie A Girone \d$/, [58, 55]],
+  [/^Super League A$/, [61, 58]], [/^Gold Cup$/, [61, 58]], [/^Varsity Cup$/, [61, 58]], [/^Varsity Shield$/, [58, 55]], [/^South Africa Schools$/, [43, 40]]];
 function localRated(t) {                           // a club's overall from its league and place, or null for a league with no band here
   const w = t && t.league && WORLD_DATA.sizes[t.league] != null, b = t && t.league && (w ? WORLD_BAND : LOCAL_BAND).find(([re]) => re.test(t.league)), n = b && (w ? WORLD_DATA.sizes : LOCAL_DATA.sizes)[t.league];
   return b && n && Number.isInteger(t.place) ? (t.place <= Math.round(7*n/12) ? b[1][0] : b[1][1]) : null;
