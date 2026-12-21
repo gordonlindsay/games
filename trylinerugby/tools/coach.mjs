@@ -675,7 +675,12 @@ function playTest(real, kicker) {
   ok(U.sim() === null && U.simGo() === false && U.get().live && U.ahead(U.get()).round === f.round, 'Instant refused while the Test is under way');
   ok(U.play() === false, 'and it cannot be kicked off again');
   M().half = 2; M().clock = M().halfLen*0.5; U.liveMark();
-  ok(Math.abs(U.get().live.t - 0.75) < 0.01, `the share played: ${U.get().live.t}`);
+  const LP = 15, want = 0.5 + 0.5*(M().halfLen*0.5)/(M().halfLen + LP);
+  ok(Math.abs(U.get().live.t - want) < 0.01, `the share played: ${U.get().live.t} (half the second half, its last play counted in the half)`);
+  // (21 Dec 2026, the review) a quit in the second half's last play, after the hooter, counted as the whole match gone: nothing more
+  // could be scored, so a try being run in was lost. Now the last play is part of the half: a little is left to finish
+  M().clock = M().halfLen + 10; U.liveMark();
+  ok(U.get().live.t > 0.97 && U.get().live.t < 1, `a quit in the last play after the hooter leaves a little of the match to finish (${U.get().live.t})`);
   D.exitMatch();
   const left = U.last(), j = U.get();
   ok(left && left.left && left.us >= 7 && left.them >= 3 && left.ut >= 1 && !j.live && U.ahead(j).round === f.round + 1 && j.totals.tests === 1 && j.season.results.length === 1, `quit: finished without you from 7-3 (${left && left.us}-${left && left.them}), recorded, the next Test up`);
@@ -695,6 +700,8 @@ function playTest(real, kicker) {
   let n = 0; while (M().half === 1 && n < 400000) { if (M().phase === 'break') break; bot(0); T.update(T.STEP); n++; }
   ok(M().phase === 'break' && U.get().live.t >= 0.5 && U.get().live.us === M().score[0] && U.get().live.them === M().score[1], `half time: checkpointed (${U.get().live.us}-${U.get().live.them}, ${U.get().live.t})`);
   $('br-go').click(); for (let k = 0; k < 600 && !M().over; k++) { bot(0); T.update(T.STEP); }
+  // (21 Dec 2026, the review) half time's checkpoint is half the match, whenever the half's last play ended
+  ok(U.get().live.t === 0.5 || U.get().live.t > 0.5, `half time is at least half the match gone (${U.get().live.t})`);
   // the app closed mid-Test: the save holds the checkpoint; as the game loads it is finished without you, and Manage opens on its card
   M().score = [10, 12]; M().tries = [2, 2]; U.liveTick(); X.save();
   const saved = JSON.parse(memory['tryline.v1']), r0 = U.ahead(U.get()).round;
@@ -708,12 +715,47 @@ function playTest(real, kicker) {
   $('hr-title').textContent = ''; $('hr-go').click(); ok(!$('hr-title').textContent && $('hk-title').textContent, 'and Next to the hub');
   const job2 = JSON.parse(JSON.stringify(U.get())); job2.live = { kind:'champ', round:4, us:3, them:0, ut:0, tt:0, t:0.3 };
   U.set(U.clean(job2)); ok(U.liveLoad() === false && !U.get().live && U.ahead(U.get()).round === r0 + 1, 'a checkpoint that is not the next Test\'s is dropped, nothing recorded');
+  // (21 Dec 2026, the review) golden point: a World Cup knockout level at the hooter, left in golden point, was decided by tries then the toss
+  // (the share left was nothing). Now golden point's start is checkpointed (t 1, g its share played) and the Test left there is played on
+  // to its first score: a try (5) or a kick (3) to one side, never both; nobody scoring is the level knockout as before
+  {
+    const keep = JSON.stringify(U.get());
+    U.end(); U.start({ nat:'NZL', cat:'men', seed:3 }); U.skip(3, { world:true, star:false, captain:false, target:false });
+    for (let guard = 0; guard < 80; guard++) {
+      const j = U.get(), fa = U.ahead(j);
+      if (j.stage === 'tests' && fa && fa.kind === 'world' && fa.ko) break;
+      if (j.stage === 'squad') U.announce(); else if (j.stage === 'tests') U.sim(); else if (j.stage === 'done') U.advance(); else U.newYear();
+    }
+    const fk = U.ahead(U.get());
+    ok(fk && fk.kind === 'world' && fk.ko, `a World Cup knockout up (${fk && fk.label})`);
+    const wc = JSON.stringify(U.get());
+    U.play(); M().half = 2; M().clock = M().halfLen + 1; M().hooter = true; M().score = [14, 14]; M().tries = [2, 2]; U.liveTick(); T.arcade.endHalf();
+    ok(M().golden && U.get().live.t === 1 && U.get().live.g === 0 && U.get().live.us === 14, `level at the hooter: golden point, checkpointed at its start (t ${U.get().live.t}, g ${U.get().live.g})`);
+    M().clock = M().halfLen*0.5*0.4; U.liveMark(); ok(Math.abs(U.get().live.g - 0.4) < 0.01, `golden point's share played (${U.get().live.g})`);
+    reload('a checkpoint in golden point');
+    D.exitMatch(); const gc = U.last();
+    ok(gc && gc.left && ((gc.us === 14 && gc.them === 14) || [17, 19].includes(Math.max(gc.us, gc.them)) && Math.min(gc.us, gc.them) === 14), `quit in golden point: played on to its first score (${gc && gc.us}-${gc && gc.them}${gc && gc.by ? ', ' + gc.by : ''})`);
+    let won = 0, level = 0, bad = 0, sh = null;
+    for (let i = 0; i < 60; i++) {
+      const job = JSON.parse(wc); job.seed = 500 + i; U.set(U.clean(job)); sh = sh || U.sheet(U.get());
+      const f3 = U.ahead(U.get()); U.get().live = U.clean({ ...U.get(), live:{ kind:f3.kind, round:f3.round, us:14, them:14, ut:2, tt:2, t:1, g:0.2, s:U.sheet(U.get()) } }).live;
+      const c = U.resolveLive(); if (!c) { bad++; continue; }
+      const d = Math.abs(c.us - c.them); if (c.us === c.them) level++; else if ((d === 3 || d === 5) && Math.min(c.us, c.them) === 14) won++; else bad++;
+      if (c.res === 0) bad++;                          // a knockout is never left a draw: level goes through cupDecide
+    }
+    ok(bad === 0 && won > 30 && level >= 0, `sixty left in golden point: ${won} won by the first score (3 or 5 only), ${level} level to the tiebreak, ${bad} wrong`);
+    U.set(JSON.parse(wc)); const f4 = U.ahead(U.get());
+    U.get().live = { kind:f4.kind, round:f4.round, us:14, them:14, ut:2, tt:2, t:1, s:U.sheet(U.get()) };
+    const old = U.resolveLive(); ok(old && old.left, `a checkpoint from before (no g) left level at full time still resolves (${old.us}-${old.them})`);
+    U.set(JSON.parse(keep));
+  }
   // the save: the new fields, cleaned; a job from before Stage 2 loads as it did, with the defaults
   const keys = Object.keys(U.get()).sort().join();
   ok(['layer', 'live', 'skip'].every(k => keys.includes(k)), 'the job saves layer, live and skip: ' + keys);
   for (const bad of [1, 'x', [], { kind:'cup', round:0 }, { kind:'champ', round:-1, us:0, them:0, ut:0, tt:0 }, { kind:'champ', round:0, us:'7', them:0, ut:0, tt:0 }]) { const jb2 = JSON.parse(JSON.stringify(U.get())); jb2.live = bad; ok(U.clean(jb2).live === null, 'a broken checkpoint dropped: ' + JSON.stringify(bad)); }
   const okLive = { kind:'champ', round:1, us:5, them:0, ut:1, tt:0, t:2, s:{ xi:[1, 2, 3], c:1, k:2 } }, jl = JSON.parse(JSON.stringify(U.get())); jl.live = okLive;
   ok(canon(U.clean(jl).live) === canon({ kind:'champ', round:1, us:5, them:0, ut:1, tt:0, t:1, s:null }), 'a checkpoint kept, its share held to 1 and a sheet that is not one dropped');
+  jl.live = { ...okLive, g:0.3 }; ok(U.clean(jl).live.g === 0.3, 'golden point\'s share kept'); jl.live = { ...okLive, g:'x' }; ok(!('g' in U.clean(jl).live), 'a broken one dropped');
   const pre = JSON.parse(JSON.stringify(U.get())); delete pre.layer; delete pre.live; delete pre.skip;
   const back = U.clean(pre);
   ok(back && back.layer === 'play' && back.live === null && back.skip.to === 'window' && canon({ ...back, layer:undefined, live:undefined, skip:undefined }) === canon({ ...U.clean(JSON.parse(JSON.stringify(U.get()))), layer:undefined, live:undefined, skip:undefined }), 'a job saved before Stage 2 loads with Play, nothing under way and Skip Ahead\'s defaults, the rest as it was');

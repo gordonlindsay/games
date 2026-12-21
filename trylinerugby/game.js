@@ -16078,12 +16078,13 @@ function endHalf() {
   if (M.demo) { M.clock = 0; M.hooter = false; restart('halfStart', rnd() < 0.5 ? 0 : 1); return; }
   if (M.half === 1) {
     sfx('long');
-    if (M.hc && typeof hcLiveMark === 'function') hcLiveMark();   // a Head Coach Test's checkpoint at half time (src/coach.js)
+    if (M.hc && typeof hcLiveMark === 'function') hcLiveMark(0.5);   // a Head Coach Test's checkpoint at half time: half of it gone, whatever the last play's length (src/coach.js)
     if (M.headless) { secondHalf(); return; }
     M.phase = 'break'; showBreak('half');
   } else if (M.half === 2 && goldenOn() && M.score[0] === M.score[1]) {
     sfx('long');
     startGolden();                                         // level: sudden death, straight from the hooter
+    if (M.hc && typeof hcLiveMark === 'function') hcLiveMark(1);   // a Head Coach Test's checkpoint: the 80 done, golden point begun (src/coach.js)
   } else {
     sfx('fulltime');
     M.phase = 'break'; M.over = true;
@@ -18989,19 +18990,23 @@ function hcSeeded(seed, fn) {
 }
 
 /* ---------- a Test left early: finished without you ---------- */
-/* The share of a played Test gone: each half is half of it, extra time counts as the end. */
+/* The share of a played Test gone: each half is half of it, its last play past the hooter included (HC_LAST_PLAY), so a quit as the
+   hooter goes still leaves that play to be finished; golden point counts as the end of the 80 (its own share is L.g, hcLiveMark). */
+const HC_LAST_PLAY = 15;                                // match seconds a half runs past its hooter, about (it may run to 45: movement.js)
 function hcLiveShare() {
   if (!M) return 0;
-  if (M.half >= 3 || M.over) return 1;
-  const len = typeof periodLen === 'function' ? periodLen() : M.halfLen;
+  if (M.half >= 3 || M.golden || M.over) return 1;
+  const len = M.halfLen + HC_LAST_PLAY;
   return clamp((M.half - 1)*0.5 + 0.5*clamp(len > 0 ? M.clock/len : 0, 0, 1), 0, 1);
 }
 /* The checkpoint (hc.live) brought up to the match as it stands: at each score (hcLiveTick), half time, the app going to the back and a
-   quit. Saved. Only a Head Coach Test that is still this job's next one and not yet recorded. */
-function hcLiveMark() {
+   quit. at: the least share it may say (half time's 0.5, golden point's start 1), as the half's last play can end a little short of its
+   share. In golden point L.g is the share of it played. Saved. Only a Head Coach Test that is still this job's next one and not yet recorded. */
+function hcLiveMark(at) {
   const hc = headCoach, L = hc && hc.live;
   if (!M || !M.hc || M.hc.done || M.demo || M.two || practice || !L || L.kind !== M.hc.kind || L.round !== M.hc.round) return false;
-  Object.assign(L, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1], t:Math.max(L.t, Math.round(hcLiveShare()*1000)/1000) });
+  Object.assign(L, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1], t:Math.max(L.t, +at || 0, Math.round(hcLiveShare()*1000)/1000) });
+  if (M.golden) L.g = Math.max(L.g || 0, Math.round(clamp(M.clock/(M.halfLen*ARCADE.golden.len), 0, 1)*1000)/1000);
   save();
   return true;
 }
@@ -19022,10 +19027,19 @@ function hcResolveLive(hc) {
   const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc), teams = f.teams.slice(), left = clamp(1 - L.t, 0, 1);
   teams[f.user] = hcSideFor(hc, f, s);
   hc.live = null;
+  const golden = L.g != null && f.kind === 'world' && f.ko && L.us === L.them;   // left level in golden point: played on to its first score
   const card = hcSeeded(hcSeedFor(hc, f.kind, f.round) ^ 0x5bd1e995, () => {
-    const m = simMatch({ teams }, f.home, f.away, left), home = f.home === f.user;
+    const m = simMatch({ teams }, f.home, f.away, golden ? ARCADE.golden.len*0.5*clamp(1 - L.g, 0, 1) : left), home = f.home === f.user;
     const r = home ? { us:m.hs, them:m.as, ut:m.ht, tt:m.at } : { us:m.as, them:m.hs, ut:m.at, tt:m.ht };
-    return hcRecord(hc, f, { us:L.us + r.us, them:L.them + r.them, ut:L.ut + r.ut, tt:L.tt + r.tt }, { s, stats:null });
+    if (!golden) return hcRecord(hc, f, { us:L.us + r.us, them:L.them + r.them, ut:L.ut + r.ut, tt:L.tt + r.tt }, { s, stats:null });
+    // the first score wins it: whoever scored the more in what was left is the likelier to have scored first, a try (5) as likely as
+    // its share of his points; nobody scoring is level at its hooter, settled as a level knockout is (cupDecide, by tries then the toss)
+    const g = { us:L.us, them:L.them, ut:L.ut, tt:L.tt };
+    if (r.us + r.them > 0) {
+      const we = rnd()*(r.us + r.them) < r.us, pts = we ? r.us : r.them, tries = we ? r.ut : r.tt, isTry = rnd()*pts < tries*5;
+      if (we) { g.us += isTry ? 5 : 3; g.ut += isTry ? 1 : 0; } else { g.them += isTry ? 5 : 3; g.tt += isTry ? 1 : 0; }
+    }
+    return hcRecord(hc, f, g, { s, stats:null });
   });
   card.left = true;
   save();
@@ -19356,7 +19370,8 @@ function hcLiveClean(L, hc) {
   const round = hcIntOf(L.round, 0, 99), us = ptsOf(L.us), them = ptsOf(L.them), ut = ptsOf(L.ut), tt = ptsOf(L.tt), t = Number.isFinite(L.t) ? clamp(L.t, 0, 1) : 0;
   if (round == null || us == null || them == null || ut == null || tt == null) return null;
   const S = L.s && typeof L.s === 'object' ? L.s : null, s = S && Array.isArray(S.xi) && hcSheetOk(hc, S) ? { xi:S.xi.slice(), c:S.c, k:S.k } : null;
-  return { kind:L.kind, round, us, them, ut, tt, t, s };
+  const g = Number.isFinite(L.g) ? clamp(L.g, 0, 1) : null;   // golden point's share played, when it was left in golden point
+  return { kind:L.kind, round, us, them, ut, tt, t, s, ...(g == null ? null : { g }) };
 }
 /* A saved job, rebuilt and checked; null for one that cannot be played (no nation of its category, too few men). Never throws: anything
    else broken is put right (a window dropped is drawn again as the hub opens, hcRepair). A save without one loads as it did. */

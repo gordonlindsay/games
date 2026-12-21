@@ -664,12 +664,13 @@ function endHalf() {
   if (M.demo) { M.clock = 0; M.hooter = false; restart('halfStart', rnd() < 0.5 ? 0 : 1); return; }
   if (M.half === 1) {
     sfx('long');
-    if (M.hc && typeof hcLiveMark === 'function') hcLiveMark();   // a Head Coach Test's checkpoint at half time (src/coach.js)
+    if (M.hc && typeof hcLiveMark === 'function') hcLiveMark(0.5);   // a Head Coach Test's checkpoint at half time: half of it gone, whatever the last play's length (src/coach.js)
     if (M.headless) { secondHalf(); return; }
     M.phase = 'break'; showBreak('half');
   } else if (M.half === 2 && goldenOn() && M.score[0] === M.score[1]) {
     sfx('long');
     startGolden();                                         // level: sudden death, straight from the hooter
+    if (M.hc && typeof hcLiveMark === 'function') hcLiveMark(1);   // a Head Coach Test's checkpoint: the 80 done, golden point begun (src/coach.js)
   } else {
     sfx('fulltime');
     M.phase = 'break'; M.over = true;
