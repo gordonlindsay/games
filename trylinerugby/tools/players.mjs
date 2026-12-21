@@ -517,6 +517,7 @@ function addPlayer(mem, name, steps = []) {
     ok(lists(prefs.get(IDX)) === 'p1,p2,p3' && prefs.get(K('p2')) === start.get(K('p2')) && !log.some(([m]) => m === 'remove'), 'and the copy still lists Ben, his save there, nothing removed (' + lists(prefs.get(IDX)) + ')');
     ok(parse(prefs.get(V1)).settings.diff === diff && prefs.get(V1) === mem.get(V1), 'Ann\'s save copied meanwhile: nothing she does waits on the answer');
     ok(P.ready() === false && P.switch('p2') === false && P.list().on === 'p1', 'no player action until it has answered');
+    { const said = []; P.setSay(t => said.push(t)); ok(P.switch('p3') === false && P.add() === false && said.length === 2 && said.every(t => t === 'Players are still loading. Try again in a moment.') && ids() === 'p1,p2,p3', 'each refusal says why: ' + json(said)); P.setSay(() => {}); }
     ok(P.remove('p2') === null && P.remove('p3') === null && ids() === 'p1,p2,p3' && mem.has(K('p3')) && prefs.get(K('p2')) === start.get(K('p2')) && !log.some(([m]) => m === 'remove'), 'nor a removal: Ben, whose only copy is Preferences\', and Cat both kept (' + ids() + ')');
     getGate = null; b.open(); await flush(); await new Promise(r => setTimeout(r, 5)); await flush();
     ok(nameIn(mem.get(K('p2'))) === 'Ben' && ids() === 'p1,p2,p3' && lists(prefs.get(IDX)) === 'p1,p2,p3' && P.ready() === true && !A.asking, 'it answers: Ben back in the web view, listed in both, player actions open again');
@@ -696,31 +697,52 @@ await (async () => {
         await c.close();
       }
     }
-    // in the app, Ben's parked save lost and Preferences slow past the start (the review, 21 Dec 2026): a keyboard player on Ben's card when it
-    // answers keeps their place, his card drawn again with his name, and the arrow keys still go on from it
+    // in the app, Ben's parked save lost and Preferences slow past the start (the review, 21 Dec 2026): a card, Add Player or Remove tapped
+    // meanwhile says why nothing happens, and the line goes once it answers; a keyboard player on Ben's card when it answers keeps their
+    // place, his card drawn again with his name, and the arrow keys still go on from it
     {
       const LOOK = { g:0, skin:2, hair:3, style:4, b:1 }, LK = (name, who) => json({ settings:{ myClubLegacy:false, myClub:'FAR' }, profile:{ age:'junior', gender:null, look:LOOK, name }, who });
       const all = { [V1]:LK('Ann', 'p1'), [K('p2')]:LK('Ben', 'p2'), [K('p3')]:LK('Cat', 'p3'), [IDX]:json({ v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }], gone:[] }) };
-      const c = await browser.newContext({ viewport:{ width:667, height:375 } }); await c.addInitScript(PERSON);
-      await c.addInitScript(prefsAt => {
-        const prefs = new Map(Object.entries(prefsAt)); let open; const gate = new Promise(r => { open = r; }); window.__answer = () => open();
-        window.Capacitor = { isNativePlatform:() => true, Plugins:{ Preferences:{ get:({ key }) => gate.then(() => ({ value:prefs.has(key) ? prefs.get(key) : null })),
-          set:({ key, value }) => { prefs.set(key, value); return Promise.resolve(); }, remove:({ key }) => { prefs.delete(key); return Promise.resolve(); } } } };
-      }, all);
-      const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
-      await p.goto(base, { waitUntil:'load' });
-      const lost = { ...all }; delete lost[K('p2')];
-      await p.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, lost);
-      await p.reload({ waitUntil:'load' }); await p.waitForTimeout(2600);   // past the start's wait (nativeApp.wait, 2000ms)
-      await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight');
+      const WAIT = 'Players are still loading. Try again in a moment.';
+      const slowApp = async () => {
+        const c = await browser.newContext({ viewport:{ width:667, height:375 } }); await c.addInitScript(PERSON);
+        await c.addInitScript(prefsAt => {
+          const prefs = new Map(Object.entries(prefsAt)); let open; const gate = new Promise(r => { open = r; }); window.__answer = () => open();
+          window.Capacitor = { isNativePlatform:() => true, Plugins:{ Preferences:{ get:({ key }) => gate.then(() => ({ value:prefs.has(key) ? prefs.get(key) : null })),
+            set:({ key, value }) => { prefs.set(key, value); return Promise.resolve(); }, remove:({ key }) => { prefs.delete(key); return Promise.resolve(); } } } };
+        }, all);
+        const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+        await p.goto(base, { waitUntil:'load' });
+        const lost = { ...all }; delete lost[K('p2')];
+        await p.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, lost);
+        await p.reload({ waitUntil:'load' }); await p.waitForTimeout(2600);   // past the start's wait (nativeApp.wait, 2000ms)
+        return { c, p, errs };
+      };
+      const NOTE = () => { const n = document.getElementById('pl-note'); return n.hidden ? 'hidden' : n.textContent; };
       const AT = () => { const a = document.activeElement; return [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, a && a.isConnected ? (a.dataset.id || a.id || a.tagName) : 'gone', (document.querySelector('#pl-grid [data-id="p2"]') || {}).getAttribute?.('aria-label')]; };
-      const waiting = await p.evaluate(AT);
-      await p.evaluate(() => window.__answer()); await p.waitForTimeout(500);
-      const answered = await p.evaluate(AT);
-      await p.keyboard.press('ArrowRight');
-      const next = await p.evaluate(AT);
-      ok(json(waiting) === json(['s-players', 'p2', 'Player 2']) && json(answered) === json(['s-players', 'p2', 'Ben, Junior']) && next[1] === 'p3' && !errs.length, `Preferences answers while the keyboard is on Ben's card: the card drawn again with his name, the focus still on it, and the arrow keys go on (${waiting.join(' | ')} / ${answered.join(' | ')} / ${next[1]}${errs.length ? '; ' + errs[0] : ''})`);
-      await c.close();
+      {
+        const { c, p, errs } = await slowApp();
+        await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
+        const waiting = await p.evaluate(AT), said = await p.evaluate(NOTE);
+        const add = await p.evaluate(() => { document.getElementById('pl-note').hidden = true; return [window.__tryline.players.add(), document.getElementById('pl-note').textContent, JSON.parse(localStorage.getItem('tryline.players')).list.length]; });
+        ok(json(waiting) === json(['s-players', 'p2', 'Player 2']) && said === WAIT && add[0] === false && add[1] === WAIT && add[2] === 3, `Preferences slow: Ben's card, Enter on it, and Add Player each say why nothing happens (${said} | ${add.join(' | ')})`);
+        await p.evaluate(() => { document.getElementById('pl-note').hidden = false; window.__answer(); }); await p.waitForTimeout(500);
+        const answered = await p.evaluate(AT), gone = await p.evaluate(NOTE);
+        await p.keyboard.press('ArrowRight');
+        const next = await p.evaluate(AT);
+        ok(json(answered) === json(['s-players', 'p2', 'Ben, Junior']) && next[1] === 'p3' && !errs.length, `Preferences answers while the keyboard is on Ben's card: the card drawn again with his name, the focus still on it, and the arrow keys go on (${waiting.join(' | ')} / ${answered.join(' | ')} / ${next[1]}${errs.length ? '; ' + errs[0] : ''})`);
+        ok(gone === 'hidden', 'and the line saying why goes (' + gone + ')');
+        await c.close();
+      }
+      {
+        const { c, p, errs } = await slowApp();
+        await p.click('#pl-manage');
+        for (const d of await p.evaluate(() => window.__tryline.kids.gate().answer)) await p.click('#pg-k' + d);
+        await p.click('#pl-grid [data-rm="p3"]'); await p.waitForTimeout(100);
+        const rm = await p.evaluate(() => [document.getElementById('m-remove').hidden, document.getElementById('pl-note').hidden ? 'hidden' : document.getElementById('pl-note').textContent, !!localStorage.getItem('tryline.p.p3')]);
+        ok(json(rm) === json([true, WAIT, true]) && !errs.length, `Preferences slow: Manage Players' Remove opens no card, says why, and Cat is kept (${rm.join(' | ')})`);
+        await c.close();
+      }
     }
     // a removal by keyboard: once it has finished and Who's Playing? is drawn again, the focus is on the next Remove, not lost to the page
     {

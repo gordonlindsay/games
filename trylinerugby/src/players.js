@@ -218,11 +218,16 @@ function playersCarry(text, id) {
 }
 let playersSay = () => {};                                   // a short line on Who's Playing? (src/ui-players.js)
 function playersFail() { playersSay(T_('Couldn’t change player. Nothing was lost.')); return false; }
+/* Refused only because the app's copy has not settled (playersReady): said, so a tap on a card, Add Player or Remove never does nothing
+   unexplained (the review, 21 Dec 2026), and taken away once it has (playersSettled, src/ui-players.js). */
+const playersWaitLine = () => T_('Players are still loading. Try again in a moment.');
+function playersWait() { playersSay(playersWaitLine()); return false; }
 /* To player id, by storage then a reload. opts.drop: the player left is removed (Cancel on a new player's first step). Refused while a
    match or a drill is under way, or while the app's copy has not settled. */
 function playersSwitch(id, opts) {
   if (!players || playersLeaving || id === players.on || !players.list.some(e => e.id === id)) return false;
-  if (!playersReady() || (typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  if ((typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  if (!playersReady()) return playersWait();
   if (!playersFine()) return false;                          // another tab has changed player since: this page loads again first
   save();
   const old = players.on, cur = playersGet(STORE);
@@ -255,7 +260,8 @@ function playersRoom() {
 }
 /* Add Player: a fresh, empty player made, then the change to it, so the first launch's setup runs in that player's own game. */
 function playersAdd() {
-  if (playersLeaving || !playersReady() || (typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  if (playersLeaving || (typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  if (!playersReady()) return playersWait();
   if (!playersFine()) return false;
   if (players && players.list.length >= PLAYERS_MAX) return false;
   if (!playersRoom()) { playersSay(T_('Not Enough Space on This Device')); return false; }

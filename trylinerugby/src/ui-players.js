@@ -132,6 +132,10 @@ function playersManage(on) {
 playersSay = text => {
   for (const id of ['pl-note', 'ts-pl-note']) { const n = $(id); n.textContent = text; n.hidden = !text; }
 };
+/* The app's copy has settled (nativeLate, nativePutBack): Players are still loading taken away where it was said, nothing else. */
+function playersSettled() {
+  for (const id of ['pl-note', 'ts-pl-note']) { const n = $(id); if (n && n.textContent === playersWaitLine()) { n.textContent = ''; n.hidden = true; } }
+}
 DEFAULT_FOCUS['s-players'] = () => ($('pl-grid').querySelector && ($('pl-grid').querySelector('.pl-card[aria-current="true"]') || $('pl-grid').querySelector('.pl-card'))) || $('pl-manage');
 $('pl-grid').addEventListener('click', e => {
   const t = e && e.target && e.target.closest ? e.target.closest('[data-id], [data-rm], #pl-add') : null;
@@ -149,7 +153,8 @@ $('s-players').addEventListener('keydown', profileKeys);
 let playersRmCard = null;                                  // the open card: { id, back, ring, inert }
 function playersRemoveAsk(id) {
   const p = playersSaves().find(x => x.id === id);
-  if (!p || p.on || !playersManaging || !playersReady()) return;   // the card only where Remove could go ahead (playersRemove)
+  if (!p || p.on || !playersManaging) return;
+  if (!playersReady()) { playersWait(); return; }            // the card only where Remove could go ahead (playersRemove)
   if (playersRmCard) playersRemoveClose(false);
   const name = playersName(p), pad = lastDev === 'pad', act = document.activeElement || null, ring = pad && focusEl ? focusEl : null;
   const q = T_('Remove {0}?', name), at = langCode === 'ja' ? q.indexOf(name) : -1;

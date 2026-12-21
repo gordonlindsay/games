@@ -2114,6 +2114,7 @@ LANG_WORDS.it = {
   "Save Name":"Salva il nome",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossibile cambiare giocatore. Non è andato perso nulla.",
+  "Players are still loading. Try again in a moment.":"I giocatori si stanno ancora caricando. Riprova tra un momento.",
   "Not Enough Space on This Device":"Spazio insufficiente su questo dispositivo",
   "Who's Playing?":"Chi gioca?",
   "Add Player":"Aggiungi giocatore",

@@ -2336,6 +2336,7 @@ LANG_WORDS.fr = {
   "Save Name":"Enregistrer le nom",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossible de changer de joueur. Rien n’a été perdu.",
+  "Players are still loading. Try again in a moment.":"Les joueurs sont encore en chargement. Réessaie dans un instant.",
   "Not Enough Space on This Device":"Pas assez d’espace sur cet appareil",
   "Who's Playing?":"Qui joue ?",
   "Add Player":"Ajouter un joueur",
@@ -4470,6 +4471,7 @@ LANG_WORDS.es = {
   "Save Name":"Guardar nombre",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"No se pudo cambiar de jugador. No se ha perdido nada.",
+  "Players are still loading. Try again in a moment.":"Los jugadores aún se están cargando. Se puede probar otra vez en un momento.",
   "Not Enough Space on This Device":"No hay espacio suficiente en este dispositivo",
   "Who's Playing?":"¿Quién juega?",
   "Add Player":"Añadir jugador",
@@ -6604,6 +6606,7 @@ LANG_WORDS.it = {
   "Save Name":"Salva il nome",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossibile cambiare giocatore. Non è andato perso nulla.",
+  "Players are still loading. Try again in a moment.":"I giocatori si stanno ancora caricando. Riprova tra un momento.",
   "Not Enough Space on This Device":"Spazio insufficiente su questo dispositivo",
   "Who's Playing?":"Chi gioca?",
   "Add Player":"Aggiungi giocatore",
@@ -8738,6 +8741,7 @@ LANG_WORDS.ja = {
   "Save Name":"名前を保存",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"プレーヤーを切り替えられませんでした。データは失われていません。",
+  "Players are still loading. Try again in a moment.":"プレーヤーを読みこみ中です。少ししてからもう一度ためしてください。",
   "Not Enough Space on This Device":"この端末の空き容量が足りません",
   "Who's Playing?":"誰がプレーする？",
   "Add Player":"プレーヤーを追加",
@@ -11117,11 +11121,16 @@ function playersCarry(text, id) {
 }
 let playersSay = () => {};                                   // a short line on Who's Playing? (src/ui-players.js)
 function playersFail() { playersSay(T_('Couldn’t change player. Nothing was lost.')); return false; }
+/* Refused only because the app's copy has not settled (playersReady): said, so a tap on a card, Add Player or Remove never does nothing
+   unexplained (the review, 21 Dec 2026), and taken away once it has (playersSettled, src/ui-players.js). */
+const playersWaitLine = () => T_('Players are still loading. Try again in a moment.');
+function playersWait() { playersSay(playersWaitLine()); return false; }
 /* To player id, by storage then a reload. opts.drop: the player left is removed (Cancel on a new player's first step). Refused while a
    match or a drill is under way, or while the app's copy has not settled. */
 function playersSwitch(id, opts) {
   if (!players || playersLeaving || id === players.on || !players.list.some(e => e.id === id)) return false;
-  if (!playersReady() || (typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  if ((typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  if (!playersReady()) return playersWait();
   if (!playersFine()) return false;                          // another tab has changed player since: this page loads again first
   save();
   const old = players.on, cur = playersGet(STORE);
@@ -11154,7 +11163,8 @@ function playersRoom() {
 }
 /* Add Player: a fresh, empty player made, then the change to it, so the first launch's setup runs in that player's own game. */
 function playersAdd() {
-  if (playersLeaving || !playersReady() || (typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  if (playersLeaving || (typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  if (!playersReady()) return playersWait();
   if (!playersFine()) return false;
   if (players && players.list.length >= PLAYERS_MAX) return false;
   if (!playersRoom()) { playersSay(T_('Not Enough Space on This Device')); return false; }
@@ -36225,6 +36235,10 @@ function playersManage(on) {
 playersSay = text => {
   for (const id of ['pl-note', 'ts-pl-note']) { const n = $(id); n.textContent = text; n.hidden = !text; }
 };
+/* The app's copy has settled (nativeLate, nativePutBack): Players are still loading taken away where it was said, nothing else. */
+function playersSettled() {
+  for (const id of ['pl-note', 'ts-pl-note']) { const n = $(id); if (n && n.textContent === playersWaitLine()) { n.textContent = ''; n.hidden = true; } }
+}
 DEFAULT_FOCUS['s-players'] = () => ($('pl-grid').querySelector && ($('pl-grid').querySelector('.pl-card[aria-current="true"]') || $('pl-grid').querySelector('.pl-card'))) || $('pl-manage');
 $('pl-grid').addEventListener('click', e => {
   const t = e && e.target && e.target.closest ? e.target.closest('[data-id], [data-rm], #pl-add') : null;
@@ -36242,7 +36256,8 @@ $('s-players').addEventListener('keydown', profileKeys);
 let playersRmCard = null;                                  // the open card: { id, back, ring, inert }
 function playersRemoveAsk(id) {
   const p = playersSaves().find(x => x.id === id);
-  if (!p || p.on || !playersManaging || !playersReady()) return;   // the card only where Remove could go ahead (playersRemove)
+  if (!p || p.on || !playersManaging) return;
+  if (!playersReady()) { playersWait(); return; }            // the card only where Remove could go ahead (playersRemove)
   if (playersRmCard) playersRemoveClose(false);
   const name = playersName(p), pad = lastDev === 'pad', act = document.activeElement || null, ring = pad && focusEl ? focusEl : null;
   const q = T_('Remove {0}?', name), at = langCode === 'ja' ? q.indexOf(name) : -1;
@@ -37952,7 +37967,9 @@ function nativeBoot(go) {
 function nativeLate(saved, extra) {
   if (typeof saved !== 'string') {                          // Preferences holds no tryline.v1 the web view lacks, so the game's save is copied whatever was copied before
     if (extra) { nativePutMore(extra); try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersRedraw === 'function') playersRedraw(); } catch (e) { /* settled at the next launch */ } }   // parked saves the web view lacked: back at once, as nothing plays them, and on Who's Playing? with their names
-    nativeApp.hold = false; nativeApp.mirrored = null; nativeMirror(); return;
+    nativeApp.hold = false; nativeApp.mirrored = null; nativeMirror();
+    if (typeof playersSettled === 'function') playersSettled();   // player actions open again: no Players are still loading left up
+    return;
   }
   nativeApp.late = saved; nativeApp.lateMore = extra || null;
   if (!playing() && !practice) goHome();
@@ -37968,7 +37985,7 @@ function nativePutBack() {
   try { localStorage.setItem(STORE, text); } catch (e) { /* storage refused: the game still takes the copy */ }
   nativeApp.restored = true; nativeApp.mirrored = text; nativeApp.hold = false;
   restore(JSON.parse(text));                                 // over a fresh game, so nothing of another player's is left
-  try { if (typeof playersBoot === 'function') playersBoot(); } catch (e) { /* settled at the next launch */ }
+  try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersSettled === 'function') playersSettled(); } catch (e) { /* settled at the next launch */ }
   const more = bought.filter(id => !storeBought.includes(id));
   if (more.length) { storeBought.push(...more); save(); }
   if (typeof players !== 'undefined' && players && players.list.length > 1 && typeof playersShown !== 'undefined' && !playersShown && typeof playersOpen === 'function') setTimeout(() => { if (!playersShown && !$('s-home').hidden && !playing()) playersOpen('start'); }, 0);   // the picker this launch never showed, now there are players to pick from

@@ -2114,6 +2114,7 @@ LANG_WORDS.ja = {
   "Save Name":"名前を保存",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"プレーヤーを切り替えられませんでした。データは失われていません。",
+  "Players are still loading. Try again in a moment.":"プレーヤーを読みこみ中です。少ししてからもう一度ためしてください。",
   "Not Enough Space on This Device":"この端末の空き容量が足りません",
   "Who's Playing?":"誰がプレーする？",
   "Add Player":"プレーヤーを追加",
