@@ -381,6 +381,16 @@ function hcKeyClose() {
   return true;
 }
 $('hk-keyclose').addEventListener('click', e => { if (!careerTapEarly(e, hkKeyAt)) hcKeyClose(); });
+/* While the Key is open no key reaches the screen behind it: Escape closes it, and Tab stays on its Close (the review, 21 Dec 2026: Escape
+   left it open, and Tab went on to the sheet's buttons behind it), as the language card (src/ui-lang.js) and the Kids checks do. */
+window.addEventListener('keydown', e => {
+  if ($('m-hkey').hidden) return;
+  if (e.stopPropagation) e.stopPropagation();
+  if (e.key === 'Escape') hcKeyClose();
+  else if (e.key === 'Tab') { const c = $('hk-keyclose'); if (c && c.focus) c.focus(); }
+  else return;
+  if (e.preventDefault) e.preventDefault();
+}, true);
 $('m-hkey').hidden = true;                                 // closed until asked for (the test harness's stand-in elements start open)
 for (const id of ['hq-key', 'hz-key']) $(id).addEventListener('click', e => { if (!careerTapEarly(e, id === 'hq-key' ? hkSquadAt : hkSheetAt)) hcKeyOpen($(id)); });
 

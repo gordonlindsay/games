@@ -915,6 +915,26 @@ await (async () => {
       ok(!errors.length, `${at}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
+    // (21 Dec 2026, the review of Head Coach v2) the Key and the keyboard: Escape left it open, and Tab went on to the buttons behind it. Now
+    // the keyboard's Escape closes it (the focus back on the ? that opened it), and Tab stays on its Close
+    {
+      const { ctx, page, errors } = await open(844, 390, false);
+      await page.evaluate(() => { const U = window.__tryline.coach; U.squadOpen('pick'); document.querySelector('#hq-cols [data-id]').click(); });
+      await wait(500); const k = await page.evaluate(() => { const r = document.getElementById('hn-key').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+      await page.mouse.click(k.x, k.y); await wait(500);
+      const opened = await page.evaluate(() => !document.getElementById('m-hkey').hidden);
+      await page.keyboard.press('Escape'); await wait(100);
+      const esc = await page.evaluate(() => [document.getElementById('m-hkey').hidden, document.activeElement && document.activeElement.id, [...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join()]);
+      await page.mouse.click(k.x, k.y); await wait(500);
+      const tabs = []; for (let i = 0; i < 4; i++) { await page.keyboard.press(i % 2 ? 'Shift+Tab' : 'Tab'); tabs.push(await page.evaluate(() => document.activeElement && document.activeElement.id)); }
+      const still = await page.evaluate(() => !document.getElementById('m-hkey').hidden);
+      await page.keyboard.press('Enter'); await wait(100);
+      const shut = await page.evaluate(() => document.getElementById('m-hkey').hidden);
+      ok(opened && esc[0] === true && esc[1] === 'hn-key' && esc[2] === 's-coach-player', `the Key from a man's sheet: the keyboard's Escape closes it, the focus back on its ?, his sheet still up (${JSON.stringify(esc)})`);
+      ok(still && tabs.every(id => id === 'hk-keyclose') && shut, `Tab and Shift+Tab stay on the Key's Close (${tabs.join(', ')}), and Enter closes it (${shut})`);
+      ok(!errors.length, `the Key and the keyboard: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
     // (21 Dec 2026, the review of Head Coach v2) no man's sheet could be opened with a controller: the ring never reached Squad Day's rows or
     // tick boxes, the team sheet's shirts, the player of the match or the close season's names. Now it walks to each, and A on a row opens
     // his sheet, where Make Captain and Rename are in reach
