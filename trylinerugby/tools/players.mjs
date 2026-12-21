@@ -554,7 +554,8 @@ function addPlayer(mem, name, steps = []) {
       const said = []; P.setSay(t => said.push(t));
       T.debug.settings().diff = 3; X.save(); await flush();
       ok(ids() === 'p1,p2,p3' && lists(mem.get(IDX)) === 'p1,p2,p3' && lists(prefs.get(IDX)) === 'p1,p2,p3' && prefs.get(K('p2')) === start.get(K('p2')) && !log.some(([m]) => m === 'remove'), `Preferences.get failing (${how}): Ben still listed, in the web view's index and in the copy (${ids()}; ${lists(mem.get(IDX))}; ${lists(prefs.get(IDX))})`);
-      ok(P.ready() === false && P.switch('p3') === false && P.add() === false && said.length === 2 && said.every(t => t === 'Players are still loading. Try again in a moment.'), `and player actions wait, saying why (${json(said)})`);
+      // (21 Dec 2026, the review) answered, a read failed: nothing asks again until the next launch, so never "in a moment"
+      ok(P.ready() === false && P.switch('p3') === false && P.add() === false && said.length === 2 && said.every(t => t === 'Some players couldn’t be loaded. Close the game and open it again to change player.'), `and player actions wait, saying why and that the game must be opened again (${json(said)})`);
       ok(parse(prefs.get(V1)).settings.diff === 3 && prefs.get(V1) === mem.get(V1), 'and Ann\'s save is copied as ever');
       P.setSay(() => {}); Preferences.get = get0; log.length = 0;
       await launch();
@@ -618,6 +619,9 @@ function addPlayer(mem, name, steps = []) {
     A.wait = 2000; X.save(); await flush();
     ok(nameIn(mem.get(K('p2'))) === 'Ben' && nameIn(mem.get(K('p3'))) === 'Cat' && ids() === 'p1,p2,p3' && lists(mem.get(IDX)) === 'p1,p2,p3', `the answer late, tryline.v1's read failing: Ben and Cat back at once and listed (${nameIn(mem.get(K('p2')))}, ${nameIn(mem.get(K('p3')))}; ${ids()}; ${lists(mem.get(IDX))})`);
     ok(prefs.get(V1) === start.get(V1) && A.hold && !log.some(([m, k]) => m === 'set' && k === V1) && json(parse(mem.get(UNREAD))) === json([V1]) && P.ready() === false, `and the fresh game is never copied over Ann's save, tryline.v1 marked to ask again (${mem.get(UNREAD)}; hold ${A.hold})`);
+    // (21 Dec 2026, the review of that fix) Ben and Cat listed but not to be picked until the next launch: a tap on one said "Try again in
+    // a moment", never true this launch. It says to open the game again
+    { const said = []; P.setSay(t => said.push(t)); ok(P.switch('p2') === false && json(said) === json(['Some players couldn’t be loaded. Close the game and open it again to change player.']) && P.list().on === 'p1', `and a tap on Ben says to open the game again, not to wait (${json(said)})`); P.setSay(() => {}); }
     Preferences.get = get0; log.length = 0; await launch(); X.save(); await flush();
     ok(asked(V1) && nameIn(mem.get(V1)) === 'Ann' && nameIn(prefs.get(V1)) === 'Ann' && ids() === 'p1,p2,p3' && lists(prefs.get(IDX)) === 'p1,p2,p3' && !mem.has(UNREAD), `and the next launch brings Ann's save back, everyone listed in both (${ids()}; ${lists(prefs.get(IDX))})`);
     // e.

@@ -2115,6 +2115,7 @@ LANG_WORDS.it = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossibile cambiare giocatore. Non è andato perso nulla.",
   "Players are still loading. Try again in a moment.":"I giocatori si stanno ancora caricando. Riprova tra un momento.",
+  "Some players couldn’t be loaded. Close the game and open it again to change player.":"Non è stato possibile caricare alcuni giocatori. Chiudi il gioco e riaprilo per cambiare giocatore.",
   "Not Enough Space on This Device":"Spazio insufficiente su questo dispositivo",
   "Who's Playing?":"Chi gioca?",
   "Add Player":"Aggiungi giocatore",

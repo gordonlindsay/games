@@ -2337,6 +2337,7 @@ LANG_WORDS.fr = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossible de changer de joueur. Rien n’a été perdu.",
   "Players are still loading. Try again in a moment.":"Les joueurs sont encore en chargement. Réessaie dans un instant.",
+  "Some players couldn’t be loaded. Close the game and open it again to change player.":"Certains joueurs n’ont pas pu être chargés. Ferme le jeu et rouvre-le pour changer de joueur.",
   "Not Enough Space on This Device":"Pas assez d’espace sur cet appareil",
   "Who's Playing?":"Qui joue ?",
   "Add Player":"Ajouter un joueur",
@@ -4472,6 +4473,7 @@ LANG_WORDS.es = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"No se pudo cambiar de jugador. No se ha perdido nada.",
   "Players are still loading. Try again in a moment.":"Los jugadores aún se están cargando. Se puede probar otra vez en un momento.",
+  "Some players couldn’t be loaded. Close the game and open it again to change player.":"No se han podido cargar algunos jugadores. Hay que cerrar el juego y volver a abrirlo para cambiar de jugador.",
   "Not Enough Space on This Device":"No hay espacio suficiente en este dispositivo",
   "Who's Playing?":"¿Quién juega?",
   "Add Player":"Añadir jugador",
@@ -6607,6 +6609,7 @@ LANG_WORDS.it = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossibile cambiare giocatore. Non è andato perso nulla.",
   "Players are still loading. Try again in a moment.":"I giocatori si stanno ancora caricando. Riprova tra un momento.",
+  "Some players couldn’t be loaded. Close the game and open it again to change player.":"Non è stato possibile caricare alcuni giocatori. Chiudi il gioco e riaprilo per cambiare giocatore.",
   "Not Enough Space on This Device":"Spazio insufficiente su questo dispositivo",
   "Who's Playing?":"Chi gioca?",
   "Add Player":"Aggiungi giocatore",
@@ -8742,6 +8745,7 @@ LANG_WORDS.ja = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"プレーヤーを切り替えられませんでした。データは失われていません。",
   "Players are still loading. Try again in a moment.":"プレーヤーを読みこみ中です。少ししてからもう一度ためしてください。",
+  "Some players couldn’t be loaded. Close the game and open it again to change player.":"読みこめなかったプレーヤーがいます。プレーヤーを切り替えるには、ゲームをとじて、もう一度ひらいてください。",
   "Not Enough Space on This Device":"この端末の空き容量が足りません",
   "Who's Playing?":"誰がプレーする？",
   "Add Player":"プレーヤーを追加",
@@ -11123,7 +11127,9 @@ let playersSay = () => {};                                   // a short line on 
 function playersFail() { playersSay(T_('Couldn’t change player. Nothing was lost.')); return false; }
 /* Refused only because the app's copy has not settled (playersReady): said, so a tap on a card, Add Player or Remove never does nothing
    unexplained (the review, 21 Dec 2026), and taken away once it has (playersSettled, src/ui-players.js). */
-const playersWaitLine = () => T_('Players are still loading. Try again in a moment.');
+/* (21 Dec 2026, the review) Preferences answered but could not read a save: nothing asks again until the next launch, so "in a moment"
+   would never come true. The line says so, and how. */
+const playersWaitLine = () => (typeof nativeApp !== 'undefined' && nativeApp.stuck ? T_('Some players couldn’t be loaded. Close the game and open it again to change player.') : T_('Players are still loading. Try again in a moment.'));
 function playersWait() { playersSay(playersWaitLine()); return false; }
 /* To player id, by storage then a reload. opts.drop: the player left is removed (Cancel on a new player's first step). Refused while a
    match or a drill is under way, or while the app's copy has not settled. */
@@ -37971,7 +37977,7 @@ Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $
    Every plugin is optional: one missing, or one that fails, leaves the web behaviour in its place. In a browser nativeOn()
    is false and none of this runs, so the web build behaves as before. tools/native.mjs checks it under a stubbed Capacitor.
    ========================================================= */
-const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null, asking:null, failed:[], asked:[] };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that (lateMore: the players' keys with it); copied: each other key's text as Preferences holds it; forget: removals queued; chain: the copies under way, one after another; asking: the players whose parked saves the start is still asking Preferences for; failed: the keys whose read at the start failed; asked: every key the start asked for
+const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null, asking:null, failed:[], asked:[], stuck:false };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that (lateMore: the players' keys with it); copied: each other key's text as Preferences holds it; forget: removals queued; chain: the copies under way, one after another; asking: the players whose parked saves the start is still asking Preferences for; failed: the keys whose read at the start failed; asked: every key the start asked for; stuck: it answered, but a read failed, so player actions wait for the next launch
 /* True only inside the app: Capacitor's bridge says it is native. A browser has no window.Capacitor, and Capacitor's own
    web runtime answers false. Others ask it as typeof nativeOn === 'function' && nativeOn(). */
 function nativeOn() {
@@ -38036,7 +38042,7 @@ function nativeBoot(go) {
   nativeStart();
   nativeApp.hold = true;
   let done = false;
-  nativeApp.failed = []; nativeApp.asked = [];
+  nativeApp.failed = []; nativeApp.asked = []; nativeApp.stuck = false;
   const finish = (saved, extra) => {
     if (done) return;
     done = true;
@@ -38051,6 +38057,7 @@ function nativeBoot(go) {
   nativeSaved().then(saved => more.then(extra => {
     const fail = nativeFailed();                             // keys Preferences could not read: for those it has not answered (nativeAsk)
     nativeUnreadSet(fail);                                   // tryline.v1 or the index unread: the next launch asks again; else nothing left to ask
+    nativeApp.stuck = fail.length > 0;                      // nothing asks again this launch: Players are still loading would never come true (playersWaitLine)
     if (!fail.length) nativeApp.asking = null;               // answered: a player still without a save is dropped now (playersBoot), not before
     else nativeAskingFailed();                               // a player whose save could not be read stays listed, in the web view and the copy
     if (done) { if (!fail.includes(STORE)) nativeLate(saved, extra); else nativeLateMore(extra); return; }   // late: what it did read goes back (tryline.v1 and every save it could read); a player it could not stays listed
