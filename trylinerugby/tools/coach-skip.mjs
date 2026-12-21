@@ -103,6 +103,27 @@ let eight = null, eightJob = null;
     else ok(false, `${cat} ${nat} ${seed}: two missed running and no stop (${canon(o.windows.map(w => w.met))})`);
   }
   ok(fired >= 3 && fired + quiet === tries, `a target missed in two windows running stops it (${fired} of ${tries} jobs), and only then (${quiet} went the five years)`);
+  // (21 Dec 2026, the review) the stops count what came before the skip: a window at a time stops where five years in one go stop, for a
+  // target missed twice running; and a skip from a window's end stops for the captain retiring though it played no Test with him
+  let same = 0, sameTries = 0;
+  for (const [nat, cat] of [['ITA', 'men'], ['SCO', 'men'], ['JPN', 'men'], ['ITA', 'women'], ['ESP', 'women']]) for (const seed of [1, 2, 3]) {
+    if (!H.nations(cat).some(t => t.id === nat)) continue;
+    reseed(9); clock(); fresh(nat, seed, cat); const whole = H.skip(5, only('target'));
+    if (!whole.stop || whole.stop.id !== 'target') continue;
+    sameTries++; reseed(9); clock(); fresh(nat, seed, cat); let w = null;
+    for (let k = 0; k < 20; k++) { w = H.skip('window', only('target')); if (w.stop) break; const jj = H.get(); if (jj.stage === 'done') H.advance(); if (H.get().stage === 'close') H.newYear(); }
+    const last = whole.windows[whole.windows.length - 1];
+    if (w && w.stop && w.stop.id === 'target' && last && last.year === w.at.year && last.kind === w.at.win) same++;
+    else ok(false, `${cat} ${nat} ${seed}: five years stopped for the target after ${canon(last)}, a window at a time at ${canon(w && w.at)} (${w && w.stop && w.stop.id})`);
+  }
+  ok(sameTries >= 3 && same === sameTries, `a window at a time stops for a target missed twice where five years in one go do (${same} of ${sameTries})`);
+  fresh('ENG', 5); H.skip('window', OFF); H.skip('window', OFF);
+  const jc = H.get();
+  ok(jc.stage === 'done' && jc.win === 'summer', `at the Summer Tests' end (year ${jc.year} ${jc.win} ${jc.stage})`);
+  const oldCap = jc.pool.find(m => jc.squad && jc.squad.includes(m.id)) || jc.pool[0];
+  jc.pref = { ...(jc.pref || {}), c:oldCap.id }; oldCap.age = 40;
+  const oc = H.skip('year', only('captain'));
+  ok(oc.stop && oc.stop.id === 'captain' && oc.stop.line && !H.man(H.get(), oldCap.id), `from a window's end, no Test played: the captain retiring stops it (${oc.stop && oc.stop.id})`);
 }
 
 // 4. the Full Game's refusals

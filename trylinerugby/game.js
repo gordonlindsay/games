@@ -19272,6 +19272,12 @@ function hcSkip(to, stops) {
   const out = { to, from:{ year:hc.year, win:hc.win }, at:null, stop:null, tests:0, w:0, d:0, l:0, windows:[], trophies:[], debuts:[], retired:[], risers:[], ms:0 };
   const stopAt = (id, name) => { out.stop = { id, line:name == null ? pressLine(HC_STOP_LINES[id]) : pressLine(HC_STOP_LINES[id], name) }; };
   let steps = 0, years = 0, captain = null, capName = '', missed = 0;
+  // the stops see what came before this skip (the review, 21 Dec 2026: a skip a window at a time never stopped for a target missed twice
+  // running, and a skip from a window's end never for the captain retiring, as neither counted what it had not played itself): the
+  // windows missed running at the end of the history, and the captain as he stands (yours, else the one Pick For Me would name)
+  for (let i = hc.history.length - 1; i >= 0 && hc.history[i].met === false; i--) missed++;
+  const c0 = hc.pref && hcMan(hc, hc.pref.c) ? hc.pref.c : hc.squad && hc.stage !== 'close' ? (hcSheet(hc) || {}).c : null;
+  if (c0 != null && hcMan(hc, c0)) { captain = c0; capName = hcName(hcMan(hc, c0)); }
   hcHush = true;
   try {
     for (let guard = 0; guard < 2000 && !out.stop; guard++) {
@@ -19287,7 +19293,11 @@ function hcSkip(to, stops) {
         out.tests++; out[card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd']++;
         if (to === 'test') { steps++; break; }
       } else if (hc.stage === 'done') {
-        if (to === 'window' && steps) break;
+        if (to === 'window' && steps) {                  // the window's end: stopped here, and for a target missed twice running if it was
+          const o = hcOutcome(hc);
+          if (on.target && o && o.target && !o.met && missed + 1 >= 2) stopAt('target');
+          break;
+        }
         const o = hcOutcome(hc);
         out.windows.push({ year:o.year, kind:o.kind, place:o.place, w:o.w, d:o.d, l:o.l, won:o.won, met:o.met, ...(o.finish ? { finish:o.finish } : null) });   // the window as it ended (a World Cup's how far), even where the Full Game stops the skip on its last screen
         if (o.kind === 'champ' && o.won) out.trophies.push({ kind:'league', year:o.year });
