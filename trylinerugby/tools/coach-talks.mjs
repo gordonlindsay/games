@@ -83,14 +83,14 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
       worst = Math.max(worst, maxGap(M().nat[0], sideOf(men, c, 0)));
       if (Math.abs(maxGap(M().nat[0], sideOf(men, c, H.mood))) > 1e-9) ok(false, `${id} ${fit} ${i}: the side after the talk is the seven blended with its new mood`);
       if (H.kickNat && Math.abs(H.kickNat.kicking - kickNat0.kicking) > 1e-12) kickerKept = false;
-      if (Math.abs(hc.live.ht - r.d) > 1e-9) liveKept = false;
+      if (Math.abs(hc.live.hm - H.mood) > 1e-12 || maxGap(U.sideFor(hc, U.ahead(hc), hc.live.s, hc.live.hm), M().nat[0]) > 1e-9) liveKept = false;
     }
   }
   for (const [k, t] of Object.entries(tally)) ok(t.down > 0 && t.up > 0, `half time, ${k}: it can backfire (${t.up} up, ${t.down} down, ${t.none} nothing in ${t.n})`);
   for (const id of Object.keys(U.HALF)) ok(tally[id + ' wrong'].down > tally[id + ' right'].down*2 && tally[id + ' right'].up > tally[id + ' wrong'].up*2, `half time, ${id}: the wrong moment backfires far more often (${pct(tally[id + ' wrong'].down, 300)} against ${pct(tally[id + ' right'].down, 300)}) and lands far less (${pct(tally[id + ' wrong'].up, 300)} against ${pct(tally[id + ' right'].up, 300)})`);
   ok(worst <= HC.mood + 1e-9, `the mood cap: ${n} half-time talks, no ability ever more than ${HC.mood} from the side with no mood (worst ${Math.round(worst*10000)/10000})`);
   ok(kickerKept, 'the goal kicker keeps his own Kicking through the talk');
-  ok(liveKept, 'the checkpoint keeps the talk (hc.live.ht), so a Test left after it is finished with it');
+  ok(liveKept, 'the checkpoint keeps the mood the second half is played with (hc.live.hm), so a Test left after the talk is finished with the same side');
   // the same words in the same Test land the same way
   reset(); hc.seed = 777; M().score = [7, 14]; const a = U.halfTalk('lift'); reset(); hc.seed = 777; M().score = [7, 14]; reseed(99); const b = U.halfTalk('lift');
   ok(a && b && a.out === b.out && a.d === b.d, `the same talk in the same Test lands the same way whatever was drawn before (${a && a.out})`);
@@ -105,15 +105,28 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   ok(twiceSeen === 200 && full > 0 && half > 0 && Math.abs(half - full/2) < 1e-9, `Keep Going straight after praise counts for half (${half} against ${full}) and says so`);
   // the mood cap at the extremes: every player in form, the carry and the talk all at their most
   const bare = () => U.blendOf(U.sheet(hc).xi.map(id => U.man(hc, id)), U.man(hc, U.sheet(hc).c), 0);   // the same players, the same form, no mood at all
-  reset(); for (const m of men) m.form = 1; hc.talk.v = 1; const top = U.blend(hc, U.sheet(hc), 1), none = bare();
-  reset(); for (const m of men) m.form = -1; hc.talk.v = -1; const low = U.blend(hc, U.sheet(hc), -5), none2 = bare();
-  ok(maxGap(top, none) <= HC.mood + 1e-9 && maxGap(low, none2) <= HC.mood + 1e-9 && Math.abs(U.moodNow(hc, U.sheet(hc), 9)) <= 1, `stacked to the extreme either way (every player in form or out of it, the carry and the talk at their most), the mood still moves no ability more than ${HC.mood} (${Math.round(maxGap(top, none)*1e4)/1e4}, ${Math.round(maxGap(low, none2)*1e4)/1e4})`);
+  reset(); for (const m of men) m.form = 1; hc.talk.v = 1; const top = U.blend(hc, U.sheet(hc), 9), none = bare(), topK = U.blend(hc, U.sheet(hc));
+  reset(); for (const m of men) m.form = -1; hc.talk.v = -1; const low = U.blend(hc, U.sheet(hc), -9), none2 = bare(), lowK = U.blend(hc, U.sheet(hc));
+  ok(maxGap(top, none) <= HC.mood + 1e-9 && maxGap(low, none2) <= HC.mood + 1e-9 && maxGap(topK, none) <= HC.mood + 1e-9 && maxGap(lowK, none2) <= HC.mood + 1e-9 && Math.abs(U.moodNow(hc, U.sheet(hc))) <= 1, `stacked to the extreme either way (every player in form or out of it, the carry and the talk at their most), the mood still moves no ability more than ${HC.mood} (${Math.round(maxGap(top, none)*1e4)/1e4}, ${Math.round(maxGap(low, none2)*1e4)/1e4})`);
   for (const m of men) m.form = 0;
   // a Test left after its talk: finished without you with it, held to the cap too
-  reset(); hc.live.ht = 7; const cl = U.clean(JSON.parse(JSON.stringify(hc))).live;
-  ok(cl.ht === 2 && U.clean({ ...JSON.parse(JSON.stringify(hc)), live:{ ...hc.live, ht:'x' } }).live.ht === undefined, 'the checkpoint\'s talk is cleaned as it loads (held to 2, a broken one dropped)');
+  reset(); hc.live.hm = 7; const cl = U.clean(JSON.parse(JSON.stringify(hc))).live;
+  ok(cl.hm === 1 && U.clean({ ...JSON.parse(JSON.stringify(hc)), live:{ ...hc.live, hm:'x' } }).live.hm === undefined, 'the checkpoint\'s half-time mood is cleaned as it loads (held to 1, a broken one dropped)');
   const f = U.ahead(hc), s = U.sheet(hc), side = U.sideFor(hc, f, s, 7);
   ok(maxGap(side, U.blendOf(s.xi.map(id => U.man(hc, id)), U.man(hc, s.c), 0)) <= HC.mood + 1e-9, 'a Test finished without you after its talk: its side within the cap as well');
+  // a backfire with the kick-off mood already held at the top: a Test left at once is finished with the backfire, never without it (the
+  // review of Stage 3, 21 Dec 2026: the change was added again to the unheld sum, +0.02 on every ability for quitting)
+  let tried = 0, same = 0, gain = 0;
+  for (let i = 0; i < 300; i++) {
+    reset(); for (const m of hc.pool) m.form = 1; hc.talk.v = 0.5; H.mood = U.moodNow(hc, U.sheet(hc)); hc.seed = 20000 + i; M().score = [21, 0];
+    const kick = U.blendOf(men, c, H.mood); for (const k of KEYS) M().nat[0][k] = kick[k];
+    const r = U.halfTalk('demand'); if (!r || r.out >= 0) continue;
+    tried++;
+    const quit = U.sideFor(hc, U.ahead(hc), hc.live.s, hc.live.hm), d = Math.max(...KEYS.map(k => quit[k] - M().nat[0][k]));
+    gain = Math.max(gain, d); if (Math.abs(d) < 1e-9) same++;
+  }
+  ok(tried > 20 && same === tried, `a backfire at half time with the mood held at its top (squad in form, words carried): a Test left at once plays on with the same side as one played on (${same} of ${tried}, the most a quit gains ${Math.round(gain*1e4)/1e4})`);
+  for (const m of hc.pool) m.form = 0; hc.talk.v = 0;
   reset();
 }
 
@@ -300,7 +313,7 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   ok(back && canon(back.talk) === canon({ v:0, last:null, id:null }) && back.pool.every(m => m.sp === 0 && m.sw === 0 && canon(m.dl) === '[0,0,0,0,0]' && canon(m.dc) === '[0,0,0,0,0]' && canon(m.t) === '[0,0,0,0]'), 'a job saved before Stage 3 loads: no words carried, every player with no starts counted, no change kept and no tallies');
   ok(canon(strip(back)) === canon(strip(now)), 'and the rest exactly as it was');
   const pre2 = JSON.parse(JSON.stringify(saved)); pre2.live = { kind:'champ', round:U.ahead(U.get()).round, us:3, them:0, ut:0, tt:0, t:0.4 };
-  ok(U.clean(pre2).live && U.clean(pre2).live.ht === undefined, 'a checkpoint from before Stage 3 (no talk in it) loads as it was');
+  ok(U.clean(pre2).live && U.clean(pre2).live.hm === undefined, 'a checkpoint from before Stage 3 (no talk in it) loads as it was');
   for (const bad of [1, 'x', [], { v:'x' }, { v:9, last:'shout', id:'x' }]) { const j = JSON.parse(JSON.stringify(saved)); j.talk = bad; const c = U.clean(j).talk; if (!(Number.isFinite(c.v) && Math.abs(c.v) <= 1 && (c.last === null || ['praise', 'push', 'word', 'lift', 'demand'].includes(c.last)))) ok(false, 'a broken talk cleaned: ' + JSON.stringify(bad)); }
   ok(true, 'broken talks cleaned to the defaults');
   const j3 = JSON.parse(JSON.stringify(saved)); j3.pool[0].sp = 50; j3.pool[0].sw = 50; j3.pool[0].dl = [1, 2]; j3.pool[0].t = [1, 2, 3, -4];

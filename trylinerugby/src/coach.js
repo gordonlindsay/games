@@ -291,13 +291,15 @@ function hcMood(hc, s) {
   const men = hcSquadMen(hc), c = s ? hcMan(hc, s.c) : null;
   return men.length ? (men.reduce((a, m) => a + m.form, 0) + (c ? c.form : 0))/(men.length + (c ? 1 : 0)) : 0;
 }
-/* The mood a Test kicks off with: the squad's (hcMood), the carry from your last full-time words (hc.talk.v) and, for what is left of a Test
-   left after its half-time talk, that talk (extra), one sum held to -1 to 1, so its part in every ability stays within HC.mood. */
-const hcMoodNow = (hc, s, extra = 0) => clamp(hcMood(hc, s) + hcTalkV(hc) + (+extra || 0), -1, 1);
-function hcBlend(hc, s, extra = 0) { hc = hc || headCoach; s = s || hcSheet(hc); const men = hcSheetMen(hc, s); return hcBlendOf(men.xi, men.c, hcMoodNow(hc, s, extra)); }
+/* The mood a Test kicks off with: the squad's (hcMood) and the carry from your last full-time words (hc.talk.v), one sum held to -1 to 1,
+   so its part in every ability stays within HC.mood. */
+const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc), -1, 1);
+/* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
+   of a Test left after it (hcResolveLive). */
+function hcBlend(hc, s, mood = null) { hc = hc || headCoach; s = s || hcSheet(hc); const men = hcSheetMen(hc, s); return hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)); }
 /* Your side for this Test: the window's copy (its name, kit and code) with the seven's abilities. hc marks it, so this week's real Form
    (realSide, src/results.js) never moves a squad of made-up men. */
-const hcSideFor = (hc, f, s, extra = 0) => ({ ...f.teams[f.user], ...hcBlend(hc, s, extra), hc:true });
+const hcSideFor = (hc, f, s, mood = null) => ({ ...f.teams[f.user], ...hcBlend(hc, s, mood), hc:true });
 /* The side as the seven you have picked would play now, for the hub's Overall (the nation's own row was shown until Head Coach v2): the
    next Test's sheet while there is a 12, else Pick For Me's seven from the whole pool with its captain, the squad's mood level. */
 function hcSevenSide(hc) {
@@ -417,8 +419,8 @@ function hcHalfTalkOn() {
   return !!(H && !H.done && !H.talk && !M.demo && !M.two && !practice && M.phase === 'break' && M.half === 1 && L && L.kind === H.kind && L.round === H.round);
 }
 /* The half-time talk (id: HC_HALF's). Its mood for the second half: the side's abilities blended again from the seven as they kicked off,
-   with the mood moved (half as far for Keep Going straight after praise), the whole of it held within HC.mood. The checkpoint keeps it
-   (ht), so a Test left later is finished with it. { id, out, fit, twice, d }, or null. */
+   with the mood moved (half as far for Keep Going straight after praise), the whole of it held within HC.mood. The checkpoint keeps the
+   mood the second half is played with (hm), so a Test left later is finished with that same mood. { id, out, fit, twice, d }, or null. */
 function hcHalfTalk(id) {
   if (!hcHalfTalkOn() || !HC_HALF[id]) return null;
   const hc = headCoach, H = M.hc;
@@ -439,7 +441,9 @@ function hcHalfTalk(id) {
   // the full-time words' memory (last, id) is left as it was: every played Test has a half-time talk between two full-time ones, so
   // writing it here wiped it, and praise after praise, or a second quiet word with the same player, counted in full (the review of
   // Stage 3, 21 Dec 2026). Keep Going reads it, and is halved straight after Praise
-  hc.live.ht = Math.round(((hc.live.ht || 0) + d)*1000)/1000;
+  // the mood itself, not its change: the change was taken after the kick-off mood was held to -1 to 1, so adding it to the unheld sum
+  // again let a backfire vanish for a Test left at once (the review of Stage 3, 21 Dec 2026: +0.02 on every ability for quitting)
+  hc.live.hm = m1;
   save();
   return H.talk;
 }
@@ -532,7 +536,7 @@ function hcResolveLive(hc) {
   if (!L) return null;
   if (practice || !f || hc.stage !== 'tests' || f.kind !== L.kind || f.round !== L.round) { hc.live = null; return null; }
   const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc), teams = f.teams.slice(), left = clamp(1 - L.t, 0, 1);
-  teams[f.user] = hcSideFor(hc, f, s, L.ht);           // a half-time talk's mood for what is left, all of it the second half or later (Stage 3)
+  teams[f.user] = hcSideFor(hc, f, s, L.hm);           // a half-time talk's mood for what is left, all of it the second half or later (Stage 3)
   hc.live = null;
   const golden = L.g != null && f.kind === 'world' && f.ko && L.us === L.them;   // left level in golden point: played on to its first score
   // what is left, each side's: the other side's all of it; yours stops at the hooter of the half (or golden point) you left, its last play
@@ -949,8 +953,8 @@ function hcLiveClean(L, hc) {
   const S = L.s && typeof L.s === 'object' ? L.s : null, s = S && Array.isArray(S.xi) && hcSheetOk(hc, S) ? { xi:S.xi.slice(), c:S.c, k:S.k } : null;
   const g = Number.isFinite(L.g) ? clamp(L.g, 0, 1) : null;   // golden point's share played, when it was left in golden point
   const len = Number.isFinite(L.len) && L.len > 0 ? Math.min(L.len, 3600) : null;   // a half's length in seconds, for the last play's share
-  const ht = Number.isFinite(L.ht) && L.ht ? clamp(L.ht, -2, 2) : null;   // the half-time talk's mood (Stage 3), for what is left
-  return { kind:L.kind, round, us, them, ut, tt, t, s, ...(g == null ? null : { g }), ...(len == null ? null : { len }), ...(ht == null ? null : { ht }) };
+  const hm = Number.isFinite(L.hm) ? clamp(L.hm, -1, 1) : null;   // the mood after the half-time talk (Stage 3), for what is left
+  return { kind:L.kind, round, us, them, ut, tt, t, s, ...(g == null ? null : { g }), ...(len == null ? null : { len }), ...(hm == null ? null : { hm }) };
 }
 /* A saved job, rebuilt and checked; null for one that cannot be played (no nation of its category, too few men). Never throws: anything
    else broken is put right (a window dropped is drawn again as the hub opens, hcRepair). A save without one loads as it did. */
