@@ -699,6 +699,28 @@ function loadAlone(html) {
   globalThis.__sfxSpy = null; D.exitMatch();
 }
 
+// 13. the lineout is heard as the ball is thrown, once, whenever (or whether) you jump: build 17 sounded your Jump instead, 0.85s early with an
+// early press and not at all with none. The close-up on your throw and theirs, over three seeds, and the lineout played for the team
+{
+  const cues = []; globalThis.__sfxSpy = (k, ct) => cues.push({ k, ct, cut:T.M && T.M.cut ? T.M.cut.kind : null });
+  const up = () => T.update(STEP), until = (p, n = 3000) => { for (let i = 0; i < n && !p(); i++) up(); return p(); };
+  for (const team of [0, 1]) for (const [label, off] of [['Jump 0.85s early', -0.85], ['Jump on time', 0], ['Jump 0.3s late', 0.3], ['no Jump', null]]) for (const seed of [1, 2, 3]) {
+    reseed(seed*7 + team); set.kids = false; T.newMatch(0, 1, { halfLen:240, diff:1, headless:false, duels:'off' });
+    for (let i = 0; i < 120; i++) up();
+    T.lineout(team, 60, 5, ''); until(() => T.M.phase === 'cut', 400);
+    const c = T.M.cut; cues.length = 0;
+    const at = off == null ? null : c.arrive - 0.57 + off;
+    while (T.M.cut === c && c.winner == null) { if (at != null && c.jump[0] == null && c.t >= at) T.input.aPressed = true; up(); }
+    until(() => T.M.phase !== 'cut');
+    const p = cues.filter(e => e.k === 'pass' && e.cut === 'lineout');
+    ok(p.length === 1 && Math.abs(p[0].ct - c.throwT) <= STEP + 1e-9, `a lineout, ${team ? 'their' : 'your'} throw, ${label} (seed ${seed}): one sound, as the ball is thrown (${p.map(e => (e.ct - c.throwT).toFixed(3) + 's from it').join(', ') || 'none'})`);
+  }
+  { reseed(9); T.newMatch(0, 1, { halfLen:240, diff:1, headless:true, duels:'off' }); for (let i = 0; i < 120; i++) up(); cues.length = 0;
+    T.lineout(0, 60, 5, ''); until(() => T.M.phase === 'play' && T.M.ball.state === 'held', 400);
+    ok(T.M.cut == null && cues.filter(e => e.k === 'pass').length === 1, `a lineout played for the team (autoLineout, as Pro Mode plays one): one sound for the throw (${cues.filter(e => e.k === 'pass').length})`); }
+  globalThis.__sfxSpy = null; D.exitMatch();
+}
+
 ok(bad.length === 0, `no recipe asked an AudioParam for a value a browser refuses (${JSON.stringify(bad.slice(0, 3))})`);
 console.log(`Sound: ${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;

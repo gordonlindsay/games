@@ -13616,7 +13616,8 @@ function startLineout(s) {
 function handAt(c, team, t) { return c.reach[team] + liftAt(c.jump[team] == null ? null : t - c.jump[team]); }
 function updateLineout(c, dt) {
   const t = c.t;
-  for (const s of [0, 1]) { const inp = inputOf(s); if (inp && inp.aPressed && c.jump[s] == null && t > CUT_IN) { c.jump[s] = t; sfx('pass'); } }   // each human side's Jump
+  for (const s of [0, 1]) { const inp = inputOf(s); if (inp && inp.aPressed && c.jump[s] == null && t > CUT_IN) c.jump[s] = t; }   // each human side's Jump
+  if (!c.thrown && t >= c.throwT) { c.thrown = true; sfx('pass'); }   // the throw, heard once as the ball leaves his hands (the picture throws it at throwT), jump or no jump
   if (c.outcome == null && t >= c.arrive) {
     const u = handAt(c, 0, t), k = handAt(c, 1, t), need = c.catchH - 0.2;
     const okU = u >= need, okK = k >= need;
@@ -13642,6 +13643,7 @@ function autoLineout(s) {
   const T = s.team, o = 1-T, edge = (M.nat[T].handling - M.nat[o].handling)*0.03;
   const w = rnd() < clamp(0.84 + edge, 0.7, 0.93) ? T : o;
   if (w !== T) { say(K_('Lineout Steal'), 'small', w); selectedPlayCue('14'); }
+  sfx('pass');                                             // the throw, as the close-up's
   releaseTo(w, s.x, s.y, 'lineout');
 }
 
