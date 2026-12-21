@@ -2183,7 +2183,7 @@ LANG_WORDS.it = {
   "At {0}, {1} counts most.":"Da {0}, conta di più: {1}.",
   "Retired after {0} cap.":"Ha smesso dopo {0} presenza.",
   "Retired after {0} caps.":"Ha smesso dopo {0} presenze.",
-  "At {0}.##where he has a special skill":"Da {0}.",
+  "At {0}.##the shirt a special skill belongs to":"Da {0}.",
   "{0} {1}, needs {2}":"{0} {1}, serve {2}",
   "Special Skills":"Doti",
   "None yet.##special skills":"Nessuna per ora.",

@@ -2183,7 +2183,7 @@ LANG_WORDS.es = {
   "At {0}, {1} counts most.":"En {0}, lo que más cuenta: {1}.",
   "Retired after {0} cap.":"Se retiró tras {0} cap.",
   "Retired after {0} caps.":"Se retiró tras {0} caps.",
-  "At {0}.##where he has a special skill":"De {0}.",
+  "At {0}.##the shirt a special skill belongs to":"De {0}.",
   "{0} {1}, needs {2}":"{0} {1}, necesita {2}",
   "Special Skills":"Puntos fuertes",
   "None yet.##special skills":"Ninguno por ahora.",

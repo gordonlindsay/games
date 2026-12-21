@@ -583,10 +583,10 @@ function playTest(real, kicker) {
     const shirt = s0.xi.findIndex(id => id !== s0.c) + 1, other = s0.xi[shirt - 1];
     U.shirtTap(shirt);
     const panel = $('hz-panel').innerHTML, opts = (panel.match(/data-id="/g) || []).length;
-    ok(opts >= 2 && (panel.match(/data-man="/g) || []).length === opts && panel.includes(`data-cap="${other}"`) && /Make Captain/.test(panel), `the shirt picker: an info button by each of its ${opts} men, and Make Captain for the man in the shirt`);
+    ok(opts >= 2 && (panel.match(/data-player="/g) || []).length === opts && panel.includes(`data-cap="${other}"`) && /Make Captain/.test(panel), `the shirt picker: an info button by each of its ${opts} men, and Make Captain for the man in the shirt`);
     ok(drew(() => U.manOpen(other, { to:'sheet', shirt })) === 's-coach-player' && /id="hn-cap"/.test($('hn-card').innerHTML), 'his info button: his sheet, Make Captain on it (he is in the seven)');
     ok(U.manCaptain() && H.sheet(U.get()).c === other && !/id="hn-cap"/.test($('hn-card').innerHTML) && /hk-arm hn-arm/.test($('hn-card').innerHTML) && !U.manCaptain(), 'Make Captain on his sheet: the armband his, the button gone');
-    ok(drew(() => U.manBack()) === 's-coach-sheet' && !$('hz-panel').hidden && $('hz-panel').innerHTML.includes(`data-man="${other}"`) && !$('hz-panel').innerHTML.includes(`data-cap="${other}"`), 'Back: the team sheet with the shirt picker he was opened from still open, no Make Captain for its captain');
+    ok(drew(() => U.manBack()) === 's-coach-sheet' && !$('hz-panel').hidden && $('hz-panel').innerHTML.includes(`data-player="${other}"`) && !$('hz-panel').innerHTML.includes(`data-cap="${other}"`), 'Back: the team sheet with the shirt picker he was opened from still open, no Make Captain for its captain');
     ok(capCard().length === 1 && capCard()[0].includes(`>${H.name(H.man(U.get(), other))}<`), 'and the one armband on the sheet on his card');
     U.shirtTap(0);
     const bench = U.get().squad.find(id => !H.sheet(U.get()).xi.includes(id));
@@ -605,7 +605,7 @@ function playTest(real, kicker) {
     ok(a1 < a0 && a1 === T.teams.overallOf(U.sevenSide(U.get())), `and the hub's Overall follows him: ${a0} to ${a1}`);
     // the result: your player of the match a button to his sheet, Back to the result
     let card1 = null; for (let i = 0; i < 6 && !(card1 && card1.pomId); i++) { H.auto(); U.simGo(); card1 = H.last(); if (!card1.pomId) { $('hr-go').click(); } }
-    ok(card1 && card1.pomId && $('hr-news').innerHTML.includes(`data-man="${card1.pomId}"`), 'the result: your player of the match a button to his sheet');
+    ok(card1 && card1.pomId && $('hr-news').innerHTML.includes(`data-player="${card1.pomId}"`), 'the result: your player of the match a button to his sheet');
     ok(drew(() => U.manOpen(card1.pomId, { to:'result' })) === 's-coach-player' && drew(() => U.manBack()) === 's-coach-result', 'his sheet from the result, and Back to the result');
     $('hr-go').click();
     // the close season: a man who retires (his skills kept in the list for his sheet) and the academy's, each to his sheet and Back
@@ -614,7 +614,7 @@ function playTest(real, kicker) {
     const old = U.get().pool.slice().sort((x, y) => y.caps - x.caps)[0]; old.age = 34;   // he goes at 35
     H.advance();
     const R = U.get().report, ri = R.retired.findIndex(x => x.s === H.name(old));
-    ok(drew(() => U.hub()) === 's-coach-close' && /data-ret="0"/.test($('hy-body').innerHTML) && R.academy.every(id => $('hy-body').innerHTML.includes(`data-man="${id}"`)), 'the close season\'s names: each a button to his sheet');
+    ok(drew(() => U.hub()) === 's-coach-close' && /data-ret="0"/.test($('hy-body').innerHTML) && R.academy.every(id => $('hy-body').innerHTML.includes(`data-player="${id}"`)), 'the close season\'s names: each a button to his sheet');
     ok(drew(() => U.manOpen(0, { to:'close', ret:ri })) === 's-coach-player' && /Retired/.test($('hn-eyebrow').textContent) && $('hn-rename').hidden && $('hn-card').innerHTML.includes(`<b>${H.overall({ ...old, age:35 })}</b>`), `a retired man's sheet: ${$('hn-eyebrow').textContent}, his Overall, no Rename`);
     ok(drew(() => U.manBack()) === 's-coach-close', 'Back: the close season');
     const kid = H.man(U.get(), R.academy[0]);
@@ -920,18 +920,18 @@ await (async () => {
         row.click(); out.squad = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), +row.dataset.id))];
         $('hn-key').click(); out.key = [!$('m-hkey').hidden, document.querySelectorAll('#hk-keylist li').length]; T.navBack(0, true); out.keyEsc = $('m-hkey').hidden;
         $('hn-back').click(); out.squadBack = [on(), U.sel().size === n]; q('#hq-cols [data-tick]').click(); $('hq-go').click();
-        $('hk-play').click(); const sh = T.coach.sheet(U.get()), n6 = sh.xi.findIndex(id => id !== sh.c) + 1; q(`#hz-grid [data-s="${n6}"]`).click(); const info = q('#hz-panel [data-man]'), him = +info.dataset.man; info.click(); out.sheet = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), him))];
-        $('hn-back').click(); out.sheetBack = [on(), !$('hz-panel').hidden, !!q('#hz-panel [data-man]')];
+        $('hk-play').click(); const sh = T.coach.sheet(U.get()), n6 = sh.xi.findIndex(id => id !== sh.c) + 1; q(`#hz-grid [data-s="${n6}"]`).click(); const info = q('#hz-panel [data-player]'), him = +info.dataset.player; info.click(); out.sheet = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), him))];
+        $('hn-back').click(); out.sheetBack = [on(), !$('hz-panel').hidden, !!q('#hz-panel [data-player]')];
         const cap = q('#hz-cap'), to = cap && +cap.dataset.cap; if (cap) cap.click(); out.panelCap = [!!cap, T.coach.sheet(U.get()).c === to, $('hz-panel').hidden, document.querySelectorAll('#hz-grid .hz-arm').length];
         $('hz-key').click(); out.sheetKey = !$('m-hkey').hidden; $('hk-keyclose').click(); out.sheetKeyClose = $('m-hkey').hidden;
         out.legend = document.querySelectorAll('#hz-legend > span').length;
-        let pom = null; for (let i = 0; i < 5 && !pom && U.get().stage === 'tests'; i++) { U.sheetOpen(); $('hz-sim').click(); pom = q('#hr-news [data-man]'); if (!pom) $('hr-go').click(); }
-        if (!pom && U.last()) { const xi = T.coach.sheet(U.get()).xi; U.setLast({ ...U.last(), sim:false, pomId:xi[3] }); U.afterMatch(); pom = q('#hr-news [data-man]'); out.pomFallback = true; }   // five Tests lost (the other side's man each time): the card as a win's would be
+        let pom = null; for (let i = 0; i < 5 && !pom && U.get().stage === 'tests'; i++) { U.sheetOpen(); $('hz-sim').click(); pom = q('#hr-news [data-player]'); if (!pom) $('hr-go').click(); }
+        if (!pom && U.last()) { const xi = T.coach.sheet(U.get()).xi; U.setLast({ ...U.last(), sim:false, pomId:xi[3] }); U.afterMatch(); pom = q('#hr-news [data-player]'); out.pomFallback = true; }   // five Tests lost (the other side's man each time): the card as a win's would be
         if (pom) { pom.click(); out.result = on(); $('hn-back').click(); out.resultBack = on(); $('hr-go').click(); }
         while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim();
         const old = U.get().pool.slice().sort((a, b) => b.caps - a.caps)[0]; old.age = 34; U.advance(); U.hub();
         const ret = q('#hy-body [data-ret]'); if (ret) { ret.click(); out.retired = [on(), /Retired/.test($('hn-eyebrow').textContent), $('hn-rename').hidden]; $('hn-back').click(); out.retiredBack = on(); }
-        const kid = q('#hy-body [data-man]'); if (kid) { kid.click(); out.academy = [on(), !!q('#hn-card .hk-pot')]; $('hn-back').click(); out.academyBack = on(); }
+        const kid = q('#hy-body [data-player]'); if (kid) { kid.click(); out.academy = [on(), !!q('#hn-card .hk-pot')]; $('hn-back').click(); out.academyBack = on(); }
         return out;
       });
       const f = flow, J = JSON.stringify;
@@ -963,7 +963,7 @@ await (async () => {
         await ctx.close();
       }
       const { ctx, page, errors } = await open(w, h, true), at = `${w}x${h} touch, a man's sheet from the shirt picker`;
-      await page.evaluate(() => { const U = window.__tryline.coach; U.announce(); U.sheetOpen(); U.shirtTap(3); document.querySelector('#hz-panel [data-man]').click(); });
+      await page.evaluate(() => { const U = window.__tryline.coach; U.announce(); U.sheetOpen(); U.shirtTap(3); document.querySelector('#hz-panel [data-player]').click(); });
       await wait(500);
       const p = await page.evaluate(() => { const r = document.getElementById('hn-back').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
       await page.touchscreen.tap(p.x, p.y); await wait(120); await page.touchscreen.tap(p.x, p.y); await wait(300);
@@ -1005,15 +1005,15 @@ await (async () => {
       await wait(500); const sheet = await walk();
       await page.evaluate(() => { const U = window.__tryline.coach; document.getElementById('hn-back').click(); U.announce(); U.sheetOpen(); });
       await wait(500); const team = await walk();
-      const pom = await page.evaluate(() => { const U = window.__tryline.coach; let b = null; for (let i = 0; i < 6 && !b && U.get().stage === 'tests'; i++) { U.sheetOpen(); U.simGo(); b = document.querySelector('#hr-news [data-man]'); } return !!b; });
+      const pom = await page.evaluate(() => { const U = window.__tryline.coach; let b = null; for (let i = 0; i < 6 && !b && U.get().stage === 'tests'; i++) { U.sheetOpen(); U.simGo(); b = document.querySelector('#hr-news [data-player]'); } return !!b; });
       await wait(500); const result = pom ? await walk() : [];
       await page.evaluate(() => { const U = window.__tryline.coach; while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim(); U.advance(); U.hub(); });
       await wait(500); const close = await walk();
       ok(squad.some(c => /hq-row/.test(c)) && squad.some(c => /hq-tick/.test(c)) && opened, `a controller on Squad Day reaches the rows and tick boxes, and A on a row opens his sheet (${squad.join(' ')}; opened ${opened})`);
       ok(sheet.includes('hn-cap') || sheet.includes('hn-rename'), `on his sheet: Rename${sheet.includes('hn-cap') ? ' and Make Captain' : ''} in reach (${sheet.join(' ')})`);
       ok(team.some(c => /hz-shirt/.test(c)), `on the team sheet: the shirts (${team.join(' ')})`);
-      ok(!pom || result.some(c => /hr-man/.test(c)), `on the result: the player of the match (${pom ? result.join(' ') : 'none of ours in six Tests'})`);
-      ok(close.some(c => /hy-man/.test(c)), `on the close season: the names (${close.join(' ')})`);
+      ok(!pom || result.some(c => /hr-player/.test(c)), `on the result: the player of the match (${pom ? result.join(' ') : 'none of ours in six Tests'})`);
+      ok(close.some(c => /hy-player/.test(c)), `on the close season: the names (${close.join(' ')})`);
       ok(!errors.length, `the controller's ring: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
@@ -1029,7 +1029,7 @@ await (async () => {
         out.squad = { y0, y1:sq.scrollTop, on:!sq.hidden, top:Math.round(back.top), bottom:Math.round(back.bottom), vh:innerHeight };
         document.querySelector('#hq-cols [data-tick]').click(); document.querySelector('#hq-cols [data-tick]').click(); U.announce(); U.sheetOpen();
         const sh = $('s-coach-sheet'); U.shirtTap(7); $('hz-panel').scrollIntoView({ block:'end' }); const z0 = sh.scrollTop;
-        document.querySelector('#hz-panel [data-man]').click(); $('hn-back').click();
+        document.querySelector('#hz-panel [data-player]').click(); $('hn-back').click();
         const pr = $('hz-panel').getBoundingClientRect();
         out.sheet = { z0, z1:sh.scrollTop, on:!sh.hidden, open:!$('hz-panel').hidden, top:Math.round(pr.top), vh:innerHeight };
         return out;

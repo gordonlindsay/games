@@ -2183,7 +2183,7 @@ LANG_WORDS.fr = {
   "At {0}, {1} counts most.":"Pour {0}, ce qui compte le plus : {1}.",
   "Retired after {0} cap.":"À la retraite après {0} sélection.",
   "Retired after {0} caps.":"À la retraite après {0} sélections.",
-  "At {0}.##where he has a special skill":"Au poste de {0}.",
+  "At {0}.##the shirt a special skill belongs to":"Au poste de {0}.",
   "{0} {1}, needs {2}":"{0} {1}, il faut {2}",
   "Special Skills":"Atouts",
   "None yet.##special skills":"Aucun pour l’instant.",

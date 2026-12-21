@@ -2183,7 +2183,7 @@ LANG_WORDS.ja = {
   "At {0}, {1} counts most.":"{0}では{1}が最も大事。",
   "Retired after {0} cap.":"{0}キャップで引退。",
   "Retired after {0} caps.":"{0}キャップで引退。",
-  "At {0}.##where he has a special skill":"{0}で。",
+  "At {0}.##the shirt a special skill belongs to":"{0}で。",
   "{0} {1}, needs {2}":"{0} {1}（{2}で獲得）",
   "Special Skills":"スター能力",
   "None yet.##special skills":"まだなし。",
