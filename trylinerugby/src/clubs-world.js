@@ -137,7 +137,7 @@ function worldLeagues() {
         { id:'MJC', name:'Montjuïc', kit:'#000000', trim:'#ffffff', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'División de Honor B Grupo B', place:4, w:9, d:0, l:5, pf:447, pa:338 },
         { id:'CVI', name:'Calvià', kit:'#000000', trim:'#ffffff', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'División de Honor B Grupo B', place:5, w:4, d:0, l:10, pf:308, pa:386 },
         { id:'SIT', name:'Sitges', kit:'#02a724', trim:'#01008a', hoops:true, pace:2, power:4, handling:3, kicking:3, stamina:3, league:'División de Honor B Grupo B', place:6, w:3, d:0, l:11, pf:292, pa:529 },
-        { id:'PMA', name:'Palma', kit:'#008f39', trim:'#ffffff', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'División de Honor B Grupo B', place:7, w:3, d:0, l:11, pf:182, pa:535 },
+        { id:'PLM', name:'Palma', kit:'#008f39', trim:'#ffffff', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'División de Honor B Grupo B', place:7, w:3, d:0, l:11, pf:182, pa:535 },
         { id:'LHO', name:'L\'Hospitalet', kit:'#ff7f00', trim:'#000080', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'División de Honor B Grupo B', place:8, w:2, d:0, l:12, pf:232, pa:559 },
         { id:'SDR', name:'Soto del Real', kit:'#008000', trim:'#ffffff', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'División de Honor B Grupo C', place:1, w:12, d:0, l:2, pf:530, pa:216 },
         { id:'SPB', name:'San Pablo', kit:'#b30000', trim:'#013220', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'División de Honor B Grupo C', place:2, w:11, d:0, l:3, pf:515, pa:236 },

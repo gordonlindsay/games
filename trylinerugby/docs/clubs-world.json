@@ -3216,7 +3216,7 @@
       }
     },
     {
-      "id": "PMA",
+      "id": "PLM",
       "name": "Palma",
       "town": "Palma (Mallorca)",
       "country": "ESP",
@@ -3263,7 +3263,8 @@
         },
         "kitReads": "green shirt, white shorts",
         "note": "Formed July 2025 when Rugby Club Ponent and Shamrock Rugby Club joined forces (es.wikipedia season page, citing Diario de Mallorca, 30 Jul 2025); iSquad registers it under Rugby Club Ponent. Bottom of Grupo B Descenso; the es.wikipedia season page shows its relegation struck through (kept up), source not given."
-      }
+      },
+      "idNote": "Was PMA until the review of 21 Dec 2026: PMA is Parma's code in PR #14's data, which tools/ratings.mjs's pending block 3 still reads (by('PMA'))."
     },
     {
       "id": "LHO",

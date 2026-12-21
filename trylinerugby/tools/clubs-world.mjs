@@ -37,7 +37,7 @@ const PICK_GROUP = /^[a-z0-9.-]{1,24}$/;                          // the save's 
 const MIN_LIST = 6;                                               // a championship is your side and five from the list
 const hex = /^#[0-9a-f]{6}$/;
 const WORDS = /^(?:he|his|him|she|her|man|men|guy|lad)$/i;        // a code is on the scoreboard (tools/clubs-local.mjs)
-const RESERVED = { SEV:'the importer\'s own (Sevenoaks: tools/local.mjs)', TUN:'the importer\'s own (Tunbridge Wells: tools/local.mjs)', FUK:'a word the name filter turns away (tools/names.mjs)' };
+const RESERVED = { SEV:'the importer\'s own (Sevenoaks: tools/local.mjs)', TUN:'the importer\'s own (Tunbridge Wells: tools/local.mjs)', FUK:'a word the name filter turns away (tools/names.mjs)', PMA:'Parma\'s in PR #14\'s data, read by tools/ratings.mjs\'s pending block 3 (by(\'PMA\'))' };
 const ABIL = ['pace', 'power', 'handling', 'kicking', 'stamina'];
 const SOURCED = /https?:\/\/\S+/, READ = /accessed \d{4}-\d{2}-\d{2}/;
 /* The iPhone game names no professional club or competition and no company or sponsor (the owner, 16 Dec 2026; 18 Dec for these leagues:
