@@ -242,6 +242,15 @@ function hcBlend(hc, s) { hc = hc || headCoach; s = s || hcSheet(hc); const men 
 /* Your side for this Test: the window's copy (its name, kit and code) with the seven's abilities. hc marks it, so this week's real Form
    (realSide, src/results.js) never moves a squad of made-up men. */
 const hcSideFor = (hc, f, s) => ({ ...f.teams[f.user], ...hcBlend(hc, s), hc:true });
+/* The side as the seven you have picked would play now, for the hub's Overall (the nation's own row was shown until Head Coach v2): the
+   next Test's sheet while there is a 12, else Pick For Me's seven from the whole pool with its captain, the squad's mood level. */
+function hcSevenSide(hc) {
+  const me = hcNation(hc); if (!me) return null;
+  const side = catSide(me, hcCat(hc));
+  if (hc.squad && hcSquadOk(hc, hc.squad)) return { ...side, ...hcBlend(hc, hcSheet(hc)), hc:true };
+  const xi = hcPickSeven(hc.pool);
+  return { ...side, ...hcBlendOf(xi, hcPickCaptain(xi), 0), hc:true };
+}
 
 /* ---------- a Test ---------- */
 function hcPlay() {                                    // Play on the team sheet
@@ -318,24 +327,27 @@ function hcRecord(hc, f, r, o) {
   const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
   hc.sheet = null;
   if (!hcAhead(hc)) hc.stage = 'done';
+  const pom = hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name);
   hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats,
-    pom:hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name), news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS) };
+    pom:pom.line, pomId:pom.id, news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS) };
   return hcLast;
 }
 /* The player of the match: in a played Test the clear best by the press's count (5 a try, 2 a goal, 1 a tackle, either side); in a simmed
-   one, on a win or a draw one of your seven by his rating, on a loss one of theirs. A line (pressLine, shown with pressSay), or null. */
+   one, on a win or a draw one of your seven by his rating, on a loss one of theirs. { line, id }: the line (pressLine, shown with pressSay)
+   or null, and your man's id when he is yours (his sheet opens from the result), else null. */
 function hcPom(hc, xi, stats, res, oppName) {
+  const ours = m => ({ line:pressLine(K_('Player of the match · {0}'), hcName(m)), id:m.id }), theirs = n => ({ line:pressLine(K_('Player of the match · {0}'), pressLine(K_('{0} No. {1}##a side’s player, by shirt number'), pressSide(oppName), n)), id:null });
   if (stats) {
     const pts = p => 5*p.tries + 2*p.goals + p.tackles, rows = Object.values(stats).sort((a, b) => pts(b) - pts(a)), top = rows[0];
-    if (!top || pts(top) < (rows[1] ? pts(rows[1]) + 1 : 1)) return null;
+    if (!top || pts(top) < (rows[1] ? pts(rows[1]) + 1 : 1)) return { line:null, id:null };
     const m = top.team === 0 ? xi[top.n - 1] : null;
-    return m ? pressLine(K_('Player of the match · {0}'), hcName(m)) : pressLine(K_('Player of the match · {0}'), pressLine(K_('{0} No. {1}##a side’s player, by shirt number'), pressSide(oppName), top.n));
+    return m ? ours(m) : theirs(top.n);
   }
-  if (res < 0) return pressLine(K_('Player of the match · {0}'), pressLine(K_('{0} No. {1}##a side’s player, by shirt number'), pressSide(oppName), 1 + Math.floor(rnd()*HC.xi)));
+  if (res < 0) return theirs(1 + Math.floor(rnd()*HC.xi));
   const w = xi.map((m, i) => (m ? Math.max(1, hcRating(m, i + 1) - 55) : 0)), sum = w.reduce((a, b) => a + b, 0);
   let x = rnd()*sum, i = 0;
   while (i < w.length - 1 && (x -= w[i]) >= 0) i++;
-  return xi[i] ? pressLine(K_('Player of the match · {0}'), hcName(xi[i])) : null;
+  return xi[i] ? ours(xi[i]) : { line:null, id:null };
 }
 
 /* ---------- the target ---------- */
@@ -422,18 +434,21 @@ function hcAdvance() {
 /* The close season: retirements decided on the year just played (age, and no start this year at 30 or more while the pool is full, and
    room made for the academy), then everyone grows or declines and is a year older, then the academy (two or three, more if the pool is
    short). The report is for its one screen. */
+/* A man who retires, as the close season lists him: his name, the age he goes at, caps, shirt, and his skills and second shirt for his sheet
+   (an older save's list has no skills: his sheet then shows who he was without the breakdown). */
+const hcRetiredOf = (m, age) => ({ s:hcName(m), age, caps:m.caps, pos:m.pos, ...(m.alt && m.alt !== m.pos ? { alt:m.alt } : null), sk:m.sk.slice() });
 function hcYearEnd(hc) {
   const nat = hcNation(hc), row = hcRow(nat), retired = [];
   const crowded = () => hc.pool.length > HC.pool;
   for (const m of hc.pool.slice()) {
     const age = m.age + 1, go = rnd() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && crowded() && rnd() < 0.5);
-    if (go && hc.pool.length > HC.xi) { retired.push({ s:hcName(m), age, caps:m.caps, pos:m.pos }); hc.pool.splice(hc.pool.indexOf(m), 1); }
+    if (go && hc.pool.length > HC.xi) { retired.push(hcRetiredOf(m, age)); hc.pool.splice(hc.pool.indexOf(m), 1); }
   }
   let n = Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), HC.pool - hc.pool.length);
   while (hc.pool.length + n > HC.max) {                // no room for the academy: the oldest of those with the fewest starts this year retires
     const m = hc.pool.filter(x => x.age + 1 >= HC.peak + 5).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
     if (!m) { n = Math.max(0, HC.max - hc.pool.length); break; }
-    retired.push({ s:hcName(m), age:m.age + 1, caps:m.caps, pos:m.pos }); hc.pool.splice(hc.pool.indexOf(m), 1);
+    retired.push(hcRetiredOf(m, m.age + 1)); hc.pool.splice(hc.pool.indexOf(m), 1);
   }
   for (const m of hc.pool) hcDevelop(m, row);
   if (hc.pref) for (const k of ['c', 'k']) if (!hcMan(hc, hc.pref[k])) hc.pref[k] = null;   // your captain or kicker retired: Pick For Me's again
@@ -489,6 +504,16 @@ function hcManClean(m) {
   if (hcIntOf(m.yr, 1, 9999) != null) out.yr = m.yr;
   return out;
 }
+/* A retired man in the close season's list: { s, age, caps, pos } as every save has it, and his second shirt and skills where it has them
+   (Head Coach v2's sheet; an older save's man loads as he was, with neither). */
+function hcRetiredClean(x) {
+  if (!x || typeof x !== 'object') return null;
+  const out = { s:nameText(x.s, SQUAD_SURNAME), age:hcIntOf(x.age, 15, 50) ?? 33, caps:hcIntOf(x.caps, 0, 9999) ?? 0, pos:hcIntOf(x.pos, 1, 7) ?? 1 };
+  const alt = hcIntOf(x.alt, 1, 7);
+  if (alt && alt !== out.pos) out.alt = alt;
+  if (Array.isArray(x.sk) && x.sk.length === HC_KEYS.length && x.sk.every(v => Number.isFinite(v))) out.sk = x.sk.map(v => clamp(Math.round(v), 1, 99));
+  return out;
+}
 function hcTestsClean(t, nat) {
   if (!t || typeof t !== 'object' || !Array.isArray(t.teams) || t.teams.length !== HC_SUMMER.tests + 1 || !Array.isArray(t.results)) return null;
   const teams = t.teams.map(cleanSide);
@@ -530,7 +555,7 @@ function cleanCoach(c) {
       if (t && typeof t === 'object' && (t.id in HC_TARGET || t.id === 'summer')) hc.target = t.id === 'summer' ? { id:'summer', n:hcIntOf(t.n, 1, HC_SUMMER.tests) ?? 1 } : { id:t.id };
     } else if (c.report && typeof c.report === 'object') {
       const R = c.report;
-      hc.report = { year:hcIntOf(R.year, 1, 9999) ?? hc.year, retired:(Array.isArray(R.retired) ? R.retired : []).slice(0, 12).map(x => x && typeof x === 'object' ? { s:nameText(x.s, SQUAD_SURNAME), age:hcIntOf(x.age, 15, 50) ?? 33, caps:hcIntOf(x.caps, 0, 9999) ?? 0, pos:hcIntOf(x.pos, 1, 7) ?? 1 } : null).filter(x => x && x.s),
+      hc.report = { year:hcIntOf(R.year, 1, 9999) ?? hc.year, retired:(Array.isArray(R.retired) ? R.retired : []).slice(0, 12).map(hcRetiredClean).filter(x => x && x.s),
         academy:(Array.isArray(R.academy) ? R.academy : []).filter(id => ids.has(id)).slice(0, 12) };
     }
     if (Array.isArray(c.history)) for (const h of c.history.slice(-HC_HISTORY)) {

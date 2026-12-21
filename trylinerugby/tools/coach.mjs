@@ -496,6 +496,23 @@ function playTest(real, kicker) {
     ok(!bad.length && on > 500 && off > 500, `special skills: earned at ${H.HC.star} at a shirt he plays (${on}), his shirt's close ones from ${H.HC.near} dimmed (${off}), as a Test's stars give them${bad.length ? ': ' + bad.join('; ') : ''}`);
     ok([19, 23, 24, 29, 30, 35].map(a => U.stageOf({ age:a })).join() === 'grow,grow,prime,prime,decline,decline', 'his stage: Growing under 24, Prime 24 to 29, Declining from 30');
   }
+  // c2. the save (Head Coach v2 adds nothing a save must have): the close season's list keeps a retired man's skills and second shirt for
+  //     his sheet; an older save's list (neither) loads as it was; skills that are not five are dropped; the player of the match's id is
+  //     on the result card only (never saved)
+  {
+    st.kids = false; st.diff = 1; T.career.set(null); H.set(null);
+    H.start({ nat:'WAL', cat:'men', seed:7 }); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); H.announce(); while (H.get().stage === 'tests') H.sim();
+    const old = H.get().pool.slice().sort((x, y) => y.caps - x.caps)[0]; old.age = 34;   // he goes at 35
+    H.advance(); ok(H.get().stage === 'close' && H.get().report.retired.some(x => x.s === H.name(old) && x.sk && x.sk.join() === old.sk.join() && (x.alt || 0) === (old.alt !== old.pos ? old.alt : 0)), 'the close season: a man who retires, his skills and second shirt kept in its list');
+    reload('the close season, a retired man\'s skills in its list');
+    const j = JSON.parse(JSON.stringify(H.get()));
+    j.report.retired = [{ s:'Ashdown', age:33, caps:40, pos:2 }, { s:'Brackley', age:34, caps:12, pos:5, alt:6, sk:[70, 50, 75, 85, 65] }, { s:'Corbett', age:35, caps:3, pos:7, sk:[1, 2] }];
+    const c = H.clean(j);
+    ok(c && canon(c.report.retired[0]) === canon({ s:'Ashdown', age:33, caps:40, pos:2 }) && canon(c.report.retired[1]) === canon({ s:'Brackley', age:34, caps:12, pos:5, alt:6, sk:[70, 50, 75, 85, 65] }) && canon(c.report.retired[2]) === canon({ s:'Corbett', age:35, caps:3, pos:7 }), 'the save: an older close-season list loads as it was, a new one keeps a man\'s skills and second shirt, skills that are not five dropped');
+    H.set(null); H.start({ nat:'WAL', cat:'men', seed:7 }); H.announce(); const card = H.sim(); X.save();
+    ok(!/pomId/.test(memory['tryline.v1']) && 'pomId' in card, 'the player of the match\'s id on the result card, not in the save');
+    H.end();
+  }
 }
 
 // 11. in Chromium (where Playwright is installed; 21 Dec 2026, the build 17 playtest, T3): a quick double tap on Pick Squad took a man out
