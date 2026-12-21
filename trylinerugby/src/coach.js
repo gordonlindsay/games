@@ -630,16 +630,21 @@ const hcStarIds = m => (typeof TRAITS === 'undefined' ? [] : TRAITS.filter(tr =>
    stopping at the Full Game's refusals and at each stop switched on. Saves once a year and once at the end. The summary, or null when
    it cannot start (a Test under way, practice, no job, a bad `to`):
    { to, from:{ year, win }, at:{ year, win, stage }, stop:{ id, line } | null, tests, w, d, l, windows:[{ year, kind, place, w, d, l, won, met, finish }],
-     trophies:[{ kind, year }], debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms } */
+     trophies:[{ kind, year }], debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms }
+   Each window whose end the skip reached having played Tests in it, its w, d and l those Tests (so the windows add up to the skip's own),
+   its place, won, met and finish the window's as it ended; its trophies with it. */
 function hcSkip(to, stops) {
   const hc = headCoach;
   if (practice || !hc || hc.live || !HC_SKIP_TO.includes(to)) return null;
   hc.skip = hcSkipClean({ to, stops:stops || (hc.skip && hc.skip.stops) });
   const on = hc.skip.stops, t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
-  const before = new Map(hc.pool.map(m => [m.id, { ovr:hcOverall(m), caps:m.caps, stars:hcStarIds(m).length }]));
+  const before = new Map(hc.pool.map(m => [m.id, { ovr:hcOverall(m), caps:m.caps }]));
+  // each man's special skills as the stop counts them: the pool's as the skip starts, and an academy recruit's as he joins (the Codex
+  // review of PR 74, 21 Dec 2026: a man who joined during the skip and earned one later never stopped it), so joining with one does not stop it
+  const stars = new Map(hc.pool.map(m => [m.id, hcStarIds(m).length]));
   const out = { to, from:{ year:hc.year, win:hc.win }, at:null, stop:null, tests:0, w:0, d:0, l:0, windows:[], trophies:[], debuts:[], retired:[], risers:[], ms:0 };
   const stopAt = (id, name) => { out.stop = { id, line:name == null ? pressLine(HC_STOP_LINES[id]) : pressLine(HC_STOP_LINES[id], name) }; };
-  let steps = 0, years = 0, captain = null, capName = '', missed = 0;
+  let steps = 0, years = 0, captain = null, capName = '', missed = 0, mine = { w:0, d:0, l:0 };   // mine: this skip's Tests in the window under way
   // the stops see what came before this skip (the review, 21 Dec 2026: a skip a window at a time never stopped for a target missed twice
   // running, and a skip from a window's end never for the captain retiring, as neither counted what it had not played itself): the
   // windows missed running at the end of the history, and the captain as he stands (yours, else the one Pick For Me would name)
@@ -658,31 +663,41 @@ function hcSkip(to, stops) {
         if (s && hcMan(hc, s.c)) { captain = s.c; capName = hcName(hcMan(hc, s.c)); }
         const card = hcSim();
         if (!card) { stopAt('locked'); break; }
-        out.tests++; out[card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd']++;
-        if (to === 'test') { steps++; break; }
+        const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd';
+        out.tests++; out[res]++; mine[res]++;
+        if (to === 'test' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there
       } else if (hc.stage === 'done') {
-        if (to === 'window' && steps) {                  // the window's end: stopped here, and for a target missed twice running if it was
-          const o = hcOutcome(hc);
-          if (on.target && o && o.target && !o.met && missed + 1 >= 2) stopAt('target');
+        // the window's end: in the summary when this skip played Tests in it, with those Tests, and only then (the Codex review of PR 74,
+        // 21 Dec 2026: End of Window stopped here before counting it, so its summary had no window and the next skip's had this one, a
+        // Championship listed for three Summer Tests). Its place, trophy and target are the window's own, as it ended (a World Cup's how
+        // far), even where the Full Game stops the skip on its last screen. A window ended before the skip (its last screen already seen)
+        // is banked and counted towards the target, but neither listed again nor stopped for: a target missed twice stops the skip once
+        const o = hcOutcome(hc), played = mine.w + mine.d + mine.l > 0, miss = o.target && !o.met ? missed + 1 : 0;
+        if (played) {
+          out.windows.push({ year:o.year, kind:o.kind, place:o.place, w:mine.w, d:mine.d, l:mine.l, won:o.won, met:o.met, ...(o.finish ? { finish:o.finish } : null) });
+          if (o.kind === 'champ' && o.won) out.trophies.push({ kind:'league', year:o.year });
+          if (o.triple) out.trophies.push({ kind:'triple', year:o.year });
+          if (o.kind === 'world' && o.won) out.trophies.push({ kind:'world', year:o.year });
+        }
+        mine = { w:0, d:0, l:0 };
+        if ((to === 'window' || to === 'test') && steps) {   // stopped on its last screen, and for a target missed twice running if it was
+          if (on.target && played && miss >= 2) stopAt('target');
           break;
         }
-        const o = hcOutcome(hc);
-        out.windows.push({ year:o.year, kind:o.kind, place:o.place, w:o.w, d:o.d, l:o.l, won:o.won, met:o.met, ...(o.finish ? { finish:o.finish } : null) });   // the window as it ended (a World Cup's how far), even where the Full Game stops the skip on its last screen
-        if (o.kind === 'champ' && o.won) out.trophies.push({ kind:'league', year:o.year });
-        if (o.triple) out.trophies.push({ kind:'triple', year:o.year });
-        if (o.kind === 'world' && o.won) out.trophies.push({ kind:'world', year:o.year });
         if (!hcAdvance()) { stopAt('locked'); break; }
-        missed = o.target && !o.met ? missed + 1 : 0;
+        missed = miss;
+        const targetStop = on.target && played && missed >= 2;
         if (hc.stage === 'close') {                     // the year's end: its retirements, and who has earned a star
           const R = hc.report || { retired:[] };
           out.retired.push(...R.retired);
-          const capGone = captain != null && !hcMan(hc, captain), starMan = hc.pool.find(m => before.has(m.id) && hcStarIds(m).length > (before.get(m.id).stars || 0));
-          for (const m of hc.pool) if (before.has(m.id)) before.get(m.id).stars = Math.max(before.get(m.id).stars, hcStarIds(m).length);
-          if (on.target && missed >= 2) { stopAt('target'); break; }
+          for (const m of hc.pool) if (!stars.has(m.id)) stars.set(m.id, hcStarIds(m).length);   // the academy's, as they join
+          const capGone = captain != null && !hcMan(hc, captain), starMan = hc.pool.find(m => hcStarIds(m).length > stars.get(m.id));
+          for (const m of hc.pool) stars.set(m.id, Math.max(stars.get(m.id), hcStarIds(m).length));
+          if (targetStop) { stopAt('target'); break; }
           if (on.captain && capGone) { stopAt('captain', capName); break; }
           if (on.star && starMan) { stopAt('star', hcName(starMan)); break; }
           if (to === 'year') { steps++; break; }
-        } else if (on.target && missed >= 2) { stopAt('target'); break; }
+        } else if (targetStop) { stopAt('target'); break; }
       } else if (hc.stage === 'close') {
         if (to === 'year' && steps) break;
         if (!hcNewYear()) { stopAt('locked'); break; }

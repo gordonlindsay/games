@@ -63,10 +63,14 @@ let eight = null, eightJob = null;
 {
   fresh(); let o = H.skip('test', OFF), j = H.get();
   ok(o.tests === 1 && j.stage === 'tests' && H.ahead(j).round === 1 && !o.stop, 'Next Test: one Test, the next one\'s team sheet');
+  // (21 Dec 2026, the Codex review of PR 74) End of Window stopped on the window's last screen before counting it: the summary showed no
+  // window, and the next End of Window showed the one before (the Championship again for three Summer Tests). Now the window it reached is
+  // in its summary, with the Tests that skip played in it, and only there
+  const wdl = ws => ws.reduce((a, w) => ({ w:a.w + w.w, d:a.d + w.d, l:a.l + w.l }), { w:0, d:0, l:0 }), sums = (ws, o) => canon(wdl(ws)) === canon({ w:o.w, d:o.d, l:o.l });
   o = H.skip('window', OFF); j = H.get();
-  ok(o.tests === 4 && j.stage === 'done' && j.win === 'champ' && o.windows.length === 0, 'End of Window from there: the Championship\'s other four, its last screen');
+  ok(o.tests === 4 && j.stage === 'done' && j.win === 'champ' && o.windows.length === 1 && o.windows[0].year === 1 && o.windows[0].kind === 'champ' && sums(o.windows, o), `End of Window from there: the Championship's other four, its last screen, and the Championship in the summary with those four (${canon(o.windows)})`);
   o = H.skip('window', OFF); j = H.get();
-  ok(j.stage === 'done' && j.win === 'summer' && o.tests === 3 && o.windows.length === 1, 'End of Window at a window\'s end: on to the next window\'s end');
+  ok(j.stage === 'done' && j.win === 'summer' && o.tests === 3 && o.windows.length === 1 && o.windows[0].kind === 'summer' && sums(o.windows, o), `End of Window at a window's end: on to the next window's end, the Summer Tests in the summary and not the Championship again (${canon(o.windows)})`);
   fresh(); o = H.skip('year', OFF); j = H.get();
   ok(j.stage === 'close' && j.year === 1 && o.windows.length === 2 && o.retired.length === j.report.retired.length, 'End of Year: the close season of year 1, its retirements in the summary');
   o = H.skip('year', OFF); j = H.get();
@@ -124,6 +128,65 @@ let eight = null, eightJob = null;
   jc.pref = { ...(jc.pref || {}), c:oldCap.id }; oldCap.age = 40;
   const oc = H.skip('year', only('captain'));
   ok(oc.stop && oc.stop.id === 'captain' && oc.stop.line && !H.man(H.get(), oldCap.id), `from a window's end, no Test played: the captain retiring stops it (${oc.stop && oc.stop.id})`);
+}
+
+// 3b. (21 Dec 2026, the Codex review of PR 74) every destination's summary shows exactly the Tests that skip played: a run of Next Test, End
+// of Window, End of Year and N years with nothing pressed between them, each window in the summary of the skip that reached its end and in
+// no other, its record the Tests that skip played in it; a Next Test inside a window lists no window, only its Test
+{
+  const wdl = ws => ws.reduce((a, w) => ({ w:a.w + w.w, d:a.d + w.d, l:a.l + w.l }), { w:0, d:0, l:0 });
+  reseed(31); clock(); fresh('FRA', 4);
+  const seen = [], cups = [], bad = []; let tests = 0;
+  for (const to of ['test', 'test', 'window', 'window', 'test', 'year', 'test', 'test', 'window', 'year', 1, 'window', 'test', 'test', 'test', 'test', 'test', 'window', 2, 'year', 'test', 'year']) {
+    const o = H.skip(to, OFF), j = H.get(), s = wdl(o.windows);
+    tests += o.tests; seen.push(...o.windows.map(w => w.year + ':' + w.kind)); cups.push(...o.trophies.map(t => t.kind + t.year));
+    if (o.stop) bad.push(to + ': stopped ' + o.stop.id);
+    else if (j.stage === 'tests' ? !(to === 'test' && o.tests === 1 && !o.windows.length) : !(s.w === o.w && s.d === o.d && s.l === o.l && s.w + s.d + s.l === o.tests)) bad.push(`${to}: ${o.tests} Tests, the windows ${canon(o.windows)} (${j.year} ${j.win} ${j.stage})`);
+  }
+  const j = H.get(), hist = j.history.map(h => h.year + ':' + h.kind);
+  ok(!bad.length, 'each skip\'s summary is its own Tests: ' + (bad.join('; ') || 'all ' + 22));
+  ok(j.stage === 'close' && canon(seen) === canon(hist) && tests === j.totals.tests, `every window in one summary only, in the calendar's order (${seen.length}: ${seen.join(' ')}), and every Test in one (${tests} of ${j.totals.tests})`);
+  ok(canon(cups) === canon(j.trophies.map(t => t.kind + t.year)), `every trophy in one summary only: ${cups.join(', ') || 'none'}`);
+  // and a target missed twice running stops it once: End of Window again from that last screen goes on, never stopping at once for the
+  // same two misses (before, it banked the window and stopped at the next Squad Day with no Test played)
+  let stops = 0, wrong = [];
+  for (const [nat, cat] of [['ITA', 'men'], ['SCO', 'men'], ['JPN', 'men'], ['ITA', 'women'], ['ESP', 'women'], ['SCO', 'women']]) for (const seed of [1, 2, 3]) {
+    if (!H.nations(cat).some(t => t.id === nat)) continue;
+    reseed(9); clock(); fresh(nat, seed, cat);
+    for (let k = 0; k < 12 && H.get().year <= 5; k++) {
+      const o = H.skip('window', only('target'));
+      if (!o.stop) continue;
+      stops++;
+      const last = o.windows[o.windows.length - 1];
+      if (o.stop.id !== 'target' || !o.tests || !last || last.met || H.get().stage !== 'done') wrong.push(`${cat} ${nat} ${seed}: ${o.stop.id} after ${o.tests} Tests (${canon(last)}, ${H.get().stage})`);
+    }
+  }
+  ok(stops >= 3 && !wrong.length, `a target missed twice stops End of Window on the window that missed it, after its Tests, and only there (${stops} stops${wrong.length ? ': ' + wrong.join('; ') : ''})`);
+}
+
+// 3c. (21 Dec 2026, the Codex review of PR 74) a man who joins from the academy during a skip and later earns a special skill stops it, as
+// a man there from the start does: the stop's count of each man's special skills takes in a recruit as he joins, with the skills he joins with
+{
+  let recruits = 0, jobs = 0; const wrong = [];
+  for (const [nat, cat, seed] of [['RSA', 'women', 1], ['FIJ', 'men', 3], ['JPN', 'men', 3], ['SCO', 'women', 3], ['FIJ', 'women', 4], ['FIJ', 'women', 8]]) {
+    reseed(9); clock(); fresh(nat, seed, cat);
+    const base = new Map(H.get().pool.map(m => [m.id, H.starIds(m).length])), want = [];
+    for (let y = 0; y < 5; y++) {                      // the reference: a year at a time, nothing stopping; who has more than he began or joined with
+      H.skip('year', OFF); const j = H.get(); let earned = false;
+      for (const m of j.pool) { const n = H.starIds(m).length; if (!base.has(m.id)) base.set(m.id, n); else if (n > base.get(m.id)) { earned = true; base.set(m.id, n); } }
+      if (earned) want.push(j.year);
+    }
+    reseed(9); clock(); fresh(nat, seed, cat);
+    const got = [];
+    for (let k = 0; k < 10 && H.get().year <= 5; k++) {
+      const at = new Set(H.get().pool.map(m => m.id)), o = H.skip(5, only('star')), j = H.get();
+      if (!o.stop || j.year > 5) break;
+      const who = j.pool.find(m => H.name(m) === o.stop.line.v[0]);
+      got.push(j.year); if (who && !at.has(who.id)) recruits++;
+    }
+    jobs++; if (canon(got) !== canon(want)) wrong.push(`${cat} ${nat} ${seed}: stopped at ${got.join(', ') || 'none'}, earned at ${want.join(', ')}`);
+  }
+  ok(!wrong.length && recruits >= 2, `five years: a special skill stops it at every close season one is earned, in ${jobs} jobs, ${recruits} of the stops for a man who joined during the skip${wrong.length ? ': ' + wrong.join('; ') : ''}`);
 }
 
 // 4. the Full Game's refusals
