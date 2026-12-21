@@ -13493,6 +13493,7 @@ function updateCut(dt) {
   if (rate >= 1) c.t += dt;
   else { c.acc += rate*dt; if (c.acc >= STEP - 1e-9) { c.acc -= STEP; c.t += dt; } }   // slow motion: whole frames only, so nothing judged on c.t moves
   if (c.after) {
+    if (c.duel && c.kind === 'block' && c.t >= c.rel && c.lastEvt < c.rel) { c.lastEvt = c.rel; sfx('pass'); }   // a Block judged before the release (an early tap): the outro still throws the ball at c.rel (render-duels.js), so it is heard then, and play's pass is not heard again (doPass heard)
     if ((c.duel || c.kind === 'goal') && c.t >= c.skipAt && humanSlots().some(i => i.aPressed || i.bPressed || i.flick)) c.hold = 0;   // tap to skip, from either seat
     if (c.hold > 0) c.hold -= dt;
     else {

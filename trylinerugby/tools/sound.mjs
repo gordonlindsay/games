@@ -678,7 +678,7 @@ function loadAlone(html) {
 
 // 12. one thing, one sound: a pass is heard once however it is played
 {
-  const cues = []; globalThis.__sfxSpy = (k, ct) => cues.push(k);
+  const cues = [], heardAt = []; globalThis.__sfxSpy = (k, ct) => { cues.push(k); if (k === 'pass') heardAt.push(ct); };   // ct: the close-up's clock, null in play
   const up = () => T.update(STEP), until = (p, n = 3000) => { for (let i = 0; i < n && !p(); i++) up(); return p(); };
   const passes = () => cues.filter(k => k === 'pass').length;
   // A Block close-up the defender loses: the release is heard in the close-up, and the same pass thrown in play is not heard again (build 17
@@ -687,12 +687,14 @@ function loadAlone(html) {
     reseed(31 + diff); set.kids = false; T.newMatch(0, 1, { halfLen:240, diff, headless:false, duels:'live' });
     D.stage('block'); const c = T.forceDuel('block');
     if (dummy && !c.dummy) { c.dummy = true; c.rel = 1.05; c.tk = c.rel + 0.30; c.centre = c.tk; c.win = [c.centre - c.wid/2, c.centre + c.wid/2]; c.endT = c.centre + 0.45; }
-    cues.length = 0;
+    cues.length = 0; heardAt.length = 0;
     const when = at === 'win' ? c.centre : at === 'late' ? c.win[1] + 0.02 : at;
     until(() => c.res || (when != null && c.t >= when), 400);
     if (!c.res && when != null) { T.input.aPressed = true; up(); }
     until(() => T.M.phase !== 'cut'); until(() => T.M.ball.state !== 'air', 400);
     ok(passes() === 1, `a Block close-up on ${['Easy', 'Normal', 'Hard'][diff]}, ${label}${c.dummy ? ', after a dummy' : ''}: the one pass is heard once (${passes()}, verdict ${c.out})`);
+    // and as the close-up draws it thrown (c.rel), an early tap included: the review of A1 found that one heard in play, 1.0s after the picture threw it
+    ok(heardAt.length === 1 && heardAt[0] != null && Math.abs(heardAt[0] - c.rel) <= STEP + 1e-9, `and heard as the close-up throws it (${heardAt.map(t => t == null ? 'in play' : (t - c.rel).toFixed(3) + 's from the throw').join(', ')})`);
   }
   { reseed(40); T.newMatch(0, 1, { halfLen:240, diff:1, headless:false, duels:'instant' }); D.stage('block'); cues.length = 0; const c = T.forceDuel('block'); until(() => T.M.ball.state !== 'air', 400);
     ok(passes() === (['pass', 'intercept', 'knock'].includes(c.out) ? 1 : 0), `a Block played instantly: one pass sound or none (${passes()}, ${c.out})`); }
