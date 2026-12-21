@@ -686,10 +686,10 @@ await (async () => {
     await page.reload({ waitUntil:'load' }); await page.waitForTimeout(300);
     const first = await page.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, document.getElementById('pl-back').hidden, document.querySelectorAll('#pl-grid .pl-card').length, (document.querySelector('#pl-grid [aria-current="true"]') || {}).getAttribute?.('aria-label')]);
     ok(first[0] === 's-players' && first[1] === true && first[2] === 4 && first[3] === 'Ann, Junior, Playing Now', 'a launch with three players: Who\'s Playing? first, no Back, three cards and Add Player, the one playing now named so (' + first.join(' | ') + ')');
-    await page.click('#pl-grid [aria-current="true"]'); await page.waitForTimeout(100);
+    await page.click('#pl-grid [aria-current="true"]'); await page.waitForTimeout(500);   // (21 Dec 2026) a look at the home before the next tap: for a moment it takes none (tapUp, src/career-life.js)
     const home = await page.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, document.getElementById('b-player').hidden, document.getElementById('b-player').getAttribute('aria-label')]);
     ok(home[0] === 's-home' && home[1] === false && home[2] === 'Switch Player: Ann', 'the one playing now picked: the home, with the badge beside the gear (' + home.join(' | ') + ')');
-    await page.click('#b-player'); await page.waitForTimeout(100);
+    await page.click('#b-player'); await page.waitForTimeout(500);   // a look before the next tap, as above
     ok(await page.evaluate(shown) === 's-players' && await page.evaluate(() => !document.getElementById('pl-back').hidden), 'the badge opens Who\'s Playing?, with Back');
     await Promise.all([page.waitForEvent('load'), page.click('#pl-grid [data-id="p2"]')]); await page.waitForTimeout(300);
     const ben = await page.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, window.__tryline.profile.get().name, JSON.parse(localStorage.getItem('tryline.v1')).who, document.getElementById('b-player').getAttribute('aria-label')]);
@@ -720,7 +720,7 @@ await (async () => {
     ok(json(fr) === json(['s-setup', 'name', 'Retour', false, 'fr']), `${fra}: the page loads again in French, on at Your Name, Back there (` + fr.join(' | ') + ')');
     await page.fill('#su-name', 'B\u00e9a'); await page.press('#su-name', 'Enter');
     await page.evaluate(() => { const T = window.__tryline; T.profile.answer('junior'); T.profile.skip(); });
-    await page.click('#t-skip'); await page.click('#ck-skip'); await page.waitForTimeout(200);
+    await page.click('#t-skip'); await page.waitForTimeout(500); await page.click('#ck-skip'); await page.waitForTimeout(200);   // a look at the next step first, as above
     const done = await page.evaluate(() => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, window.__tryline.profile.get().name, JSON.parse(localStorage.getItem('tryline.v1')).settings.union, JSON.parse(localStorage.getItem('tryline.players')).list.map(e => e.id + (e.fresh ? '*' : '')).join(), document.getElementById('b-player').getAttribute('aria-label'), sessionStorage.getItem('tryline.setup')]);
     ok(json(done) === json(['s-home', 'B\u00e9a', fra, 'p1,p3', 'Changer de joueur : B\u00e9a', null]), 'the end: B\u00e9a, her union kept, set up (no longer new; p3, as an id is never used twice), the badge in French (' + done.join(' | ') + ')');
     await page.reload({ waitUntil:'load' }); await page.waitForTimeout(300);
@@ -735,11 +735,11 @@ await (async () => {
     //     card asking first (Keep focused, Escape is Keep, a double tap removes nobody), then gone from storage and from the picker
     await page.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, family(3));
     await page.reload({ waitUntil:'load' }); await page.waitForTimeout(300);
-    await page.click('#pl-manage');
+    await page.click('#pl-manage'); await page.waitForTimeout(500);   // a look at the grown-up check before its first key, as above
     const gate = await page.evaluate(() => [!document.getElementById('m-gate').hidden, document.querySelectorAll('#pl-grid .pl-rm').length]);
     ok(gate[0] === true && gate[1] === 0, 'Manage Players: the grown-up check first, nothing to remove before it is answered (' + gate.join(' | ') + ')');
     for (const d of await page.evaluate(() => window.__tryline.kids.gate().answer)) await page.click('#pg-k' + d);
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(500);   // the check put away: a look at the page under it before the next tap (tapUp, src/career-life.js)
     const rms = await page.evaluate(() => [...document.querySelectorAll('#pl-grid .pl-rm')].map(b => b.dataset.rm + ':' + b.getAttribute('aria-label')).join(', '));
     ok(rms === 'p2:Remove Ben, p3:Remove Cat' && await page.evaluate(() => document.getElementById('pl-manage').textContent) === 'Done', 'answered: a Remove under Ben and Cat, none under Ann (playing now), and Done (' + rms + ')');
     await page.click('#pl-grid [data-rm="p3"]'); await page.waitForTimeout(50);
@@ -747,12 +747,12 @@ await (async () => {
     ok(json(card) === json([true, 'Remove Cat?', 'Cat\u2019s career, Head Coach, championships, cups, Locker and records go from this device. This can\u2019t be undone.', 'Remove Cat', 'Keep Cat', 'rm-keep', true]), 'Remove Cat?: what goes, that it cannot be undone, Keep Cat focused, the rest of the page inert (' + card.join(' | ') + ')');
     await page.click('#rm-go');
     ok(await page.evaluate(() => !document.getElementById('m-remove').hidden && !!localStorage.getItem('tryline.p.p3')), 'the tap that opened it, read twice, removes nobody');
-    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(500);   // and a look after each card goes, below
     ok(await page.evaluate(() => document.getElementById('m-remove').hidden && !!localStorage.getItem('tryline.p.p3') && !document.getElementById('s-players').inert), 'Escape is Keep: Cat kept, the page live again');
-    await page.click('#pl-grid [data-rm="p3"]'); await page.waitForTimeout(600); await page.click('#rm-go'); await page.waitForTimeout(100);
+    await page.click('#pl-grid [data-rm="p3"]'); await page.waitForTimeout(600); await page.click('#rm-go'); await page.waitForTimeout(500);
     const gone = await page.evaluate(() => [localStorage.getItem('tryline.p.p3'), JSON.parse(localStorage.getItem('tryline.players')).list.map(e => e.id).join(), JSON.parse(localStorage.getItem('tryline.players')).gone.length, [...document.querySelectorAll('#pl-grid .pl-card')].map(b => b.dataset.id || 'add').join()]);
     ok(json(gone) === json([null, 'p1,p2', 0, 'p1,p2']), 'Remove Cat: her save gone, out of the index, and off the picker (' + gone.join(' | ') + ')');
-    await page.click('#pl-grid [data-rm="p2"]'); await page.waitForTimeout(600); await page.click('#rm-go'); await page.waitForTimeout(100);
+    await page.click('#pl-grid [data-rm="p2"]'); await page.waitForTimeout(600); await page.click('#rm-go'); await page.waitForTimeout(500);
     const last = await page.evaluate(() => [document.querySelectorAll('#pl-grid .pl-rm').length, document.getElementById('pl-manage').hidden, JSON.parse(localStorage.getItem('tryline.players')).list.length]);
     ok(json(last) === json([0, true, 1]), 'Ben too: Ann alone, nothing more to remove, no Manage Players (' + last.join(' | ') + ')');
     await page.click('#pl-grid [aria-current="true"]'); await page.waitForTimeout(100);
@@ -842,8 +842,9 @@ await (async () => {
       }
       {
         const { c, p, errs } = await slowApp();
-        await p.click('#pl-manage');
+        await p.click('#pl-manage'); await p.waitForTimeout(500);   // a look before each tap after a card comes or goes, as above
         for (const d of await p.evaluate(() => window.__tryline.kids.gate().answer)) await p.click('#pg-k' + d);
+        await p.waitForTimeout(500);
         await p.click('#pl-grid [data-rm="p3"]'); await p.waitForTimeout(100);
         const rm = await p.evaluate(() => [document.getElementById('m-remove').hidden, document.getElementById('pl-note').hidden ? 'hidden' : document.getElementById('pl-note').textContent, !!localStorage.getItem('tryline.p.p3')]);
         ok(json(rm) === json([true, WAIT, true]) && !errs.length, `Preferences slow: Manage Players' Remove opens no card, says why, and Cat is kept (${rm.join(' | ')})`);
@@ -857,8 +858,9 @@ await (async () => {
       await p.goto(base, { waitUntil:'load' });
       await p.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, family(3));
       await p.reload({ waitUntil:'load' }); await p.waitForTimeout(300);
-      await p.click('#pl-manage');
+      await p.click('#pl-manage'); await p.waitForTimeout(500);   // a look before each tap after a card comes or goes, as above
       for (const d of await p.evaluate(() => window.__tryline.kids.gate().answer)) await p.click('#pg-k' + d);
+      await p.waitForTimeout(500);
       await p.focus('#pl-grid [data-rm="p3"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(700);
       await p.keyboard.press('ArrowLeft'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
       const at = await p.evaluate(() => { const a = document.activeElement; return [a && a.isConnected ? (a.dataset.rm ? 'Remove ' + a.dataset.rm : a.id || a.tagName) : 'gone', localStorage.getItem('tryline.p.p3')]; });

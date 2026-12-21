@@ -1593,8 +1593,9 @@ async function browserChecks() {
             for (let n = 0; n < 5; n++) T.navMove(0, 0, -1); out.push(id(f()));   // up the League column, past its top: Close (the field passed over)
             T.navMove(0, 0, 1); out.push(id(f()));
             T.navMove(0, -1, 0); T.navMove(0, -1, 0); T.navMove(0, -1, 0); out.push(id(f()));   // Left to the areas
-            T.navMove(0, 0, 1); T.navPress(0); out.push(id(f()));               // Southern Hemisphere, A: into its countries
-            T.navMove(0, 1, 0); T.navMove(0, 1, 0); out.push(id(f())); T.navPress(0);
+            const look = () => T.careerLife.settle();   // (21 Dec 2026) the Filter a while up before the next A, as for a person: just up, it takes no press (tapUp, src/career-life.js)
+            look(); T.navMove(0, 0, 1); T.navPress(0); out.push(id(f()));               // Southern Hemisphere, A: into its countries
+            T.navMove(0, 1, 0); T.navMove(0, 1, 0); out.push(id(f())); look(); T.navPress(0);
             out.push(!$('m-filter').hidden ? 'open' : 'shut', P.view(0).team.id, P.state().sides[0].set, id(f()));
             P.filter(1, '', { dev:'pad' }); out.push(id(f())); T.navBack(0); out.push(!$('m-filter').hidden ? 'open' : 'shut', id(f()));
             T.home.ring(null); D.goHome();

@@ -1,0 +1,214 @@
+// A quick double tap on a button that changes screen never presses what comes up under it (21 Dec 2026, the owner: "fix it now").
+// The playtest found it on Head Coach's Pick Team (the second tap moved the captain's armband on the team sheet), Take the Job (Pick
+// Squad), Squad (a man's page), the My Career page's own buttons and Announce Squad; the card and Squad Day had their own hold (PR 72).
+// Now one hold covers every screen, card and home step that comes up after a press (tapUp, src/career-life.js). This tool:
+//   1. maps every button that changes screen, from the home, each of its steps and each mode's first screen, two presses deep, by
+//      pressing each control on each screen it reaches (at 844x390) and noting where it goes;
+//   2. at 844x390, 667x375 and 568x320, by touch and by mouse, taps each of those buttons, then taps again 30 to 300ms later on what
+//      came up there: on the control now under the finger, or, where nothing is, on the new screen's nearest control. The second tap
+//      must press nothing (no click reaches any control) and leave the screen as the first tap brought it;
+//   3. the same control tapped 500ms after that second tap must be pressed (a click reaches it), so a deliberate tap still works.
+// Needs Playwright and Chromium, and says so and passes where there are none. TAPS_ONLY=<text> tests the buttons whose screen, name or
+// selector contains it; TAPS_PAR sets how many pages work at once (4).
+import { serve } from './listing-shots.mjs';
+import { createRequire } from 'node:module';
+
+let chromium = null; try { chromium = createRequire(import.meta.url)('playwright').chromium; } catch (e) { /* not installed here */ }
+if (process.env.NO_BROWSER || !chromium) { console.log(`Taps: skipped, ${chromium ? 'NO_BROWSER set' : 'Playwright is not installed'}. 0 passed, 0 failed`); process.exit(0); }
+let browser; try { browser = await chromium.launch(); } catch (e) { console.log('Taps: skipped, Chromium would not start (' + e.message.split('\n')[0] + '). 0 passed, 0 failed'); process.exit(0); }
+const server = await serve();
+const url = `http://127.0.0.1:${server.address().port}/trylinerugby/index.html`;
+let passed = 0, failed = 0;
+const ok = (c, msg) => { if (c) passed++; else { failed++; console.log('FAIL ' + msg); } };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const PAR = +(process.env.TAPS_PAR || 4), ONLY = process.env.TAPS_ONLY || '';
+
+// a player past the first match's teaching, on Easy, in England
+const SAVE = { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } };
+const START = "{ name:'Sam', pos:'B', num:10, league:'sur', cat:'men', proMode:false, club:T.teams.CLUBS[3] }";
+// where the map starts: each set up by the game's own calls, which press nothing, so no hold is waiting on any of them
+const SEEDS = {
+  home:'T.debug.goHome()',
+  play:"T.debug.goHome(); T.home.open('match')",
+  comps:"T.debug.goHome(); T.home.open('champ')",
+  drills:"T.debug.goHome(); T.home.open('drills')",
+  settings:"T.debug.goHome(); T.home.open('settings', null, 'game')",
+  team:"T.debug.goHome(); T.home.open('settings', null, 'team')",
+  quick:"T.debug.openTeams('quick')",
+  careerNew:'T.career.set(null); T.career.newOpen()',
+  careerCard:`T.career.start(${START}); T.career.open()`,
+  careerHub:`T.career.start(${START}); T.career.open(); if (T.careerLife.dilemma(T.career.get())) T.careerLife.pick(0); T.careerLife.settle()`,
+  coachNew:'T.coach.set(null); T.coach.newOpen()',
+  coachHub:"T.coach.start({ nat:'ENG', cat:'men' }); T.coach.hub()",
+  coachTeam:"T.coach.start({ nat:'ENG', cat:'men' }); T.coach.announce(T.coach.squadPick(T.coach.get())); T.coach.hub()",
+  coachSheet:"T.coach.start({ nat:'ENG', cat:'men' }); T.coach.announce(T.coach.squadPick(T.coach.get())); T.coach.hub(); T.coach.sheetOpen()",
+  twoPlayer:'T.debug.openJoin()',
+  profile:'T.profile.profileOpen()',
+  duel:'T.sduel.open()',
+  store:"T.debug.goHome(); T.store.gate('hard', () => {})",
+  pause:"T.debug.openTeams('quick'); document.getElementById('t-go').click(); await new Promise(r => setTimeout(r, 1500)); T.debug.pause()",
+};
+const SIZES = [[844, 390], [667, 375], [568, 320]], DELAYS = [30, 120, 210, 300];
+const LEAVE = /Language|Privacy|Support|Install|Delete|Remove|Reset|Restore|Buy|Unlock|Restore Purchases|£/i;   // leaves the page, pays, or wipes a save: not pressed here
+
+// in the page before the game: every press and every click that reaches the window (a click the hold stops goes no further than the document)
+const LOG = () => {
+  window.__taps = [];
+  const CTRL = 'button, a[href], [role=button], [role=tab], summary, label, input, select, [data-id], [data-o], [data-v]';
+  addEventListener('pointerdown', () => window.__taps.push(['down', performance.now()]), true);
+  addEventListener('click', e => { const t = e.target; e.tapsOn = t && t.closest ? t.closest(CTRL) : null; }, true);   // the control as pressed, before its listener redraws it
+  addEventListener('click', e => { const c = e.tapsOn; if (c) window.__taps.push(['click', performance.now(), c.id || c.className || c.tagName]); });
+};
+const FP = `(() => { if (!window.__tryline || window.__tapsMark !== 1) return 'reloaded'; const T = window.__tryline, scr = [...document.querySelectorAll('.screen')].find(s => !s.hidden), mods = [...document.querySelectorAll('.modal')].filter(m => !m.hidden).map(m => m.id);
+  const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-squad' ? (document.getElementById('hq-go').hidden ? 'view' : 'pick') : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its squad to pick or to look at
+  return [scr ? scr.id : '-', step, mods.join('+'), T.M && !T.M.demo ? 'match' : ''].join('|'); })()`;
+const VIS = `const vis = e => !e.hidden && !e.closest('[hidden]') && !e.disabled && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const CTRL = 'button, a[href], [role=button], [role=tab], summary, label, input[type=checkbox], input[type=radio], [data-id], [data-o], [data-v]';
+  const layerOf = () => window.__tryline.debug.navLayer() || [...document.querySelectorAll('.screen')].find(s => !s.hidden);`;
+const CANDS = `(() => { ${VIS} const layer = layerOf(); if (!layer) return [];
+  const sel = e => { if (e.id) return '#' + CSS.escape(e.id); const p = []; let x = e; while (x && !x.id) { p.unshift(':nth-child(' + ([...x.parentNode.children].indexOf(x) + 1) + ')'); x = x.parentNode; } return '#' + CSS.escape(x.id) + ' > ' + p.join(' > '); };
+  const all = [...layer.querySelectorAll(CTRL)].filter(vis), top = all.filter(e => !all.some(o => o !== e && o.contains(e)));
+  return [...new Set(top.map(sel))].map(s => { const e = document.querySelector(s); return [s, (e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 40)]; }); })()`;
+
+async function at(page, seed, path, settle = false) {   // a fresh page, the seed, then the path's buttons pressed by the game's own click (no pointer: nothing held)
+  await page.goto(url, { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(s => new Function('T', 'return (async () => { ' + s + ' })()')(window.__tryline), SEEDS[seed]);
+  for (const s of path) { if (!await page.evaluate(s => { const e = document.querySelector(s); if (!e) return false; e.click(); return true; }, s)) return false; await wait(60); }
+  await page.evaluate(() => { window.__tapsMark = 1; });   // gone if a press reloads the page (a language, another player)
+  await wait(settle ? 600 : 80);   // as a person looks before pressing: the card's and Squad Day's own holds (careerAskAt, hkSquadAt) start with any call
+  return true;
+}
+async function pool(jobs, run, contexts) {   // jobs run PAR at a time, each worker with a page per context
+  let i = 0;
+  await Promise.all(Array.from({ length:Math.min(PAR, jobs.length) }, async () => {
+    const pages = new Map();
+    const pageFor = async k => { if (!pages.has(k)) { const p = await contexts[k].newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message)); pages.set(k, p); } return pages.get(k); };
+    while (i < jobs.length) { const job = jobs[i++]; try { await run(job, pageFor); } catch (e) { job.error = e.message.split('\n')[0]; } }
+    for (const p of pages.values()) await p.close();
+  }));
+}
+const contexts = {};
+for (const [w, h] of SIZES) for (const touch of [true, false]) {
+  const c = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
+  await c.addInitScript(s => { try { localStorage.clear(); localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
+  await c.addInitScript(LOG);
+  contexts[`${w}x${h} ${touch ? 'touch' : 'mouse'}`] = c;
+}
+const MAP = '844x390 mouse';
+
+try {
+  // 1. the map: each screen reached, each control on it pressed once, where it went
+  const t0 = Date.now(), seen = new Map(), map = [], queue = Object.keys(SEEDS).map(seed => ({ seed, path:[], depth:0 }));
+  let active = 0;
+  await Promise.all(Array.from({ length:PAR }, async () => {
+    const page = await contexts[MAP].newPage();
+    for (;;) {
+      if (!queue.length) { if (!active) break; await wait(100); continue; }
+      const st = queue.shift(); active++;
+      try {
+        if (!await at(page, st.seed, st.path)) continue;
+        const from = await page.evaluate(FP);
+        if (seen.has(from)) continue;
+        seen.set(from, st);
+        for (const [sel, name] of await page.evaluate(CANDS)) {
+          if (LEAVE.test(name)) continue;
+          if (!await at(page, st.seed, st.path)) break;
+          const u0 = page.url();
+          if (!await page.evaluate(s => { const e = document.querySelector(s); if (!e) return false; e.click(); return true; }, sel).catch(() => false)) continue;
+          await wait(250);
+          if (page.url() !== u0) continue;
+          const to = await page.evaluate(FP).catch(() => null);
+          if (!to || to === from || to === 'reloaded') continue;   // the page itself again (a language, another player): not a screen of this one
+          map.push({ from, seed:st.seed, path:st.path, sel, name, to });
+          if (st.depth < 2 && !seen.has(to)) queue.push({ seed:st.seed, path:[...st.path, sel], depth:st.depth + 1 });
+        }
+      } catch (e) { /* a screen that would not come up again: its buttons are not mapped */ } finally { active--; }
+    }
+    await page.close();
+  }));
+  map.sort((a, b) => (a.from + a.sel).localeCompare(b.from + b.sel));
+  const screens = new Set(map.flatMap(t => [t.from, t.to]));
+  console.log(`The map: ${map.length} buttons that change screen, across ${screens.size} screens, cards and steps (${((Date.now() - t0)/1000).toFixed(0)}s)`);
+  for (const t of map) console.log(`  ${t.from.replace(/\|+$/, '')}  [${t.name}]  ->  ${t.to.replace(/\|+$/, '')}`);
+  for (const want of ['s-coach|squad||  #hk-play', 's-coach|tests||  #hk-play', 's-coach-new|||  #hk-go', 's-coach|squad||  #hk-squad', 's-coach-squad|pick||  #hq-go', 's-career|||  #cr-player', 's-seven|||  #seven-back'])
+    ok(map.some(t => `${t.from}  ${t.sel}` === want), `the map has ${want.replace(/\|+/, ' ').replace(/\|/g, '')}, one the playtest found`);
+  ok(map.some(t => t.from === 's-coach-squad|view||' && t.to.startsWith('s-coach-player')), 'the map has Head Coach\'s Squad opening a man\'s page, one the playtest found');
+  // a long list of like buttons (the Filter's clubs, the training games) tested by its first, a middle and its last
+  const groups = new Map();
+  for (const t of map) { const k = t.from + ' ' + t.sel.replace(/:nth-child\(\d+\)/g, 'n') + ' ' + t.to; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
+  const tested = [...groups.values()].flatMap(g => [...new Set([g[0], g[Math.floor(g.length/2)], g[g.length - 1]])])
+    .filter(t => !ONLY || (t.from + t.name + t.sel).includes(ONLY));
+  console.log(`Tested: ${tested.length} of them (each long list of like buttons by its first, middle and last), at ${SIZES.map(s => s.join('x')).join(', ')}, by touch and by mouse`);
+
+  // 2 and 3. the double tap, and the deliberate tap after it
+  const jobs = [];
+  tested.forEach((t, i) => Object.keys(contexts).forEach((k, j) => jobs.push({ t, k, d:DELAYS[(i + j) % DELAYS.length] })));
+  await pool(jobs, async (job, pageFor) => {
+    const { t, k, d } = job, page = await pageFor(k), touch = k.endsWith('touch');
+    const tap = q => (touch ? page.touchscreen.tap(q.x, q.y) : page.mouse.click(q.x, q.y));
+    for (let attempt = 0; attempt < 3; attempt++) {   // a busy machine can be slower than a finger: a try whose second press came too late is tried again
+      page.errors.length = 0; job.third = null;
+      if (!await at(page, t.seed, t.path, true)) { job.skip = 'its screen would not come up'; return; }
+      const p = await page.evaluate(s => {   // a point on the button the finger can reach: its middle, or the first point on it that is not covered
+        const e = document.querySelector(s); if (!e) return null; e.scrollIntoView({ block:'nearest', inline:'nearest' });
+        const r = e.getBoundingClientRect();
+        for (const [fx, fy] of [[0.5, 0.5], [0.3, 0.5], [0.7, 0.5], [0.5, 0.3], [0.5, 0.7]]) { const x = r.left + r.width*fx, y = r.top + r.height*fy, h = document.elementFromPoint(x, y); if (h && e.contains(h) && x >= 0 && y >= 0 && x < innerWidth && y < innerHeight) return { x, y }; }
+        return null; }, t.sel);
+      if (!p) { job.skip = 'not on the screen at this size'; return; }
+      await page.evaluate(() => { window.__taps.length = 0; });
+      await tap(p); const t1 = Date.now();
+      job.fp1 = await page.evaluate(FP).catch(() => 'reloaded');   // where the first tap went
+      await wait(Math.max(0, d - (Date.now() - t1)));
+      await tap(p); const t2 = Date.now();   // the second tap of the double tap, at the same point
+      await wait(150);
+      const r = await page.evaluate(`(() => { ${VIS} const fp = ${FP}, log = window.__taps.slice(), p = ${JSON.stringify(p)}, layer = layerOf();
+        const under = document.elementFromPoint(p.x, p.y), u = under && under.closest(CTRL);
+        let q = null, on = null;
+        if (u && vis(u) && layer && layer.contains(u)) { q = p; on = u.id || u.className; }
+        else { let bd = Infinity;   // nothing under the finger: the new screen's nearest control a tap can reach, for the deliberate tap
+          for (const e of layer ? layer.querySelectorAll(CTRL) : []) { if (!vis(e)) continue; const b = e.getBoundingClientRect(), x = b.left + b.width/2, y = b.top + b.height/2, h = document.elementFromPoint(x, y);
+            if (!h || !e.contains(h) || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue; const dd = Math.hypot(x - p.x, y - p.y); if (dd < bd) { bd = dd; q = { x, y }; on = e.id || e.className; } } }
+        return { fp, log, q, on, under:q === p }; })()`).catch(() => ({ fp:'reloaded', log:[], q:null, on:null, under:false }));
+      const downs = r.log.filter(e => e[0] === 'down'), clicks = r.log.filter(e => e[0] === 'click');
+      const first = clicks.find(e => !downs[1] || e[1] < downs[1][1]);   // the first tap's click, logged once its listeners have run: the new screen is up
+      job.gap = downs[1] && first ? downs[1][1] - first[1] : null;
+      if (job.gap != null && job.gap > 320 && attempt < 2) continue;
+      job.fp2 = r.fp; job.on = r.on; job.under = r.under;
+      job.landed = clicks.filter(e => downs[1] && e[1] > downs[1][1]).map(e => e[2]);
+      if (job.fp1 === t.from) { job.skip = 'no screen change at this size'; return; }
+      if (r.q && job.fp2 === job.fp1 && job.fp1 !== 'reloaded') {   // 500ms after the second tap, a deliberate tap on the new screen's control: it counts
+        await wait(Math.max(0, 500 - (Date.now() - t2)));
+        await page.evaluate(() => { window.__taps.length = 0; });
+        await tap(r.q); await wait(150);
+        job.third = await page.evaluate(`(() => ${FP} === 'reloaded' ? ['the page reloaded'] : window.__taps.filter(e => e[0] === 'click').map(e => e[2]))()`).catch(() => ['the page reloaded']);   // a language pressed loads the page again
+      }
+      break;
+    }
+    job.errors = page.errors.slice();
+  }, contexts);
+
+  const byButton = new Map();
+  for (const j of jobs) { const key = `${j.t.from.replace(/\|+$/, '')} [${j.t.name}]`; if (!byButton.has(key)) byButton.set(key, []); byButton.get(key).push(j); }
+  let collisions = 0, nearest = 0, skipped = 0, slow = 0, gaps = [];
+  for (const [key, js] of byButton) {
+    const bad = [], late = [];
+    for (const j of js) {
+      if (j.error) { bad.push(`${j.k}: ${j.error}`); continue; }
+      if (j.skip) { skipped++; continue; }
+      if (j.gap != null && j.gap > 320) { slow++; continue; }
+      if (j.gap != null) gaps.push(j.gap);
+      if (j.on) { if (j.under) collisions++; else nearest++; }
+      if (j.landed.length || j.fp2 !== j.fp1) bad.push(`${j.k}, ${Math.round(j.gap)}ms: the second tap pressed ${j.landed.join(', ') || 'nothing'}${j.fp2 !== j.fp1 ? ` and went on to ${j.fp2}` : ''}`);
+      if (j.third && !j.third.length) late.push(`${j.k}: ${j.on}`);
+      if (j.errors.length) bad.push(`${j.k}: page errors ${j.errors.join('; ')}`);
+    }
+    const went = js.find(j => j.fp1);
+    ok(!bad.length, `${key} -> ${went ? went.fp1.replace(/\|+$/, '') : '?'}: a double tap's second presses nothing (${bad.join('; ') || js.filter(j => !j.skip).map(j => `${j.k} ${Math.round(j.gap)}ms on ${j.on || 'nothing'}`).join('; ')})`);
+    ok(!late.length, `${key}: the same tap 500ms after the second is pressed (${late.join('; ') || 'all'})`);
+  }
+  gaps.sort((a, b) => a - b);
+  console.log(`Double taps: ${jobs.length - skipped - slow} (${skipped} not on the screen or no screen change at that size, ${slow} too slow three times on a busy machine); the second landing on a control of the new screen ${collisions} times (the rest on bare screen, the deliberate tap then on its nearest control: ${nearest}); from the new screen up to the second press ${Math.round(gaps[0])} to ${Math.round(gaps[gaps.length - 1])}ms`);
+} finally { await browser.close(); server.close(); }
+
+console.log(`Taps: ${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

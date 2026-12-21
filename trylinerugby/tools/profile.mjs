@@ -854,10 +854,11 @@ async function browserChecks() {
             T.navMove(0, 0, 0); T.home.ring($('b-set')); T.navPress(0); T.navMove(0, 0, 1); T.navMove(0, 0, 1);
             const a = document.activeElement, f = T.debug.focus();
             out.rings = { active:nm(a), activeLine:a === f ? 'same' : line(a), ring:nm(f), ringLine:line(f) };
-            T.home.open('settings', null, 'team'); T.home.ring($('b-my')); T.navPress(0); out.screen = [...document.querySelectorAll('.screen')].find(x => !x.hidden).id;   // build 11: the Age Group is My Profile's (Settings hides its row)
-            T.home.ring($('pf-age').querySelector('[data-v="junior"]')); T.navPress(0); out.ask = [!$('m-minis').hidden, nm(T.debug.focus()), !$('m-gate').hidden];
-            T.navBack(0); out.cancel = [!$('m-minis').hidden, nm(T.debug.focus()), T.profile.get().age];
-            T.navPress(0); out.again = !$('m-minis').hidden; T.navMove(0, -1, 0); out.left = nm(T.debug.focus()); T.debug.CONFIRM.at = 0; T.navPress(0);
+            const look = () => T.careerLife.settle();   // (21 Dec 2026) each screen and card up a while before the next press, as for a person: just up, it takes none (tapUp, src/career-life.js)
+            look(); T.home.open('settings', null, 'team'); T.home.ring($('b-my')); T.navPress(0); out.screen = [...document.querySelectorAll('.screen')].find(x => !x.hidden).id;   // build 11: the Age Group is My Profile's (Settings hides its row)
+            look(); T.home.ring($('pf-age').querySelector('[data-v="junior"]')); T.navPress(0); out.ask = [!$('m-minis').hidden, nm(T.debug.focus()), !$('m-gate').hidden];
+            look(); T.navBack(0); out.cancel = [!$('m-minis').hidden, nm(T.debug.focus()), T.profile.get().age];
+            look(); T.navPress(0); out.again = !$('m-minis').hidden; T.navMove(0, -1, 0); out.left = nm(T.debug.focus()); T.debug.CONFIRM.at = 0; look(); T.navPress(0);
             if (!$('m-minis').hidden) $('mn-keep').click(); out.pass = [!$('m-minis').hidden, nm(T.debug.focus()), T.profile.get().age, line(T.debug.focus())];
             T.debug.setDev('kb'); T.home.ring(null); T.profile.set({ age:null, gender:null, look:null }); T.kids.segSet(2); T.debug.goHome();
             return out;
