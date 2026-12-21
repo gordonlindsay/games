@@ -370,10 +370,13 @@ function hcLiveMark(at) {
   save();
   return true;
 }
-/* Once a step in a played Test (matchUpdate): a score since the checkpoint, checkpointed. Draws nothing. */
+/* Once a step in a played Test (matchUpdate): a score since the checkpoint, or another twentieth of the match gone without one,
+   checkpointed. A crash or a killed app (no pagehide) loses at most that much: before, a scoreless spell was lost back to the last score or
+   half time, and that time was played again by the sim (the review, 21 Dec 2026). Draws nothing. */
+const HC_LIVE_STEP = 0.05;
 function hcLiveTick() {
   const L = headCoach && headCoach.live;
-  if (L && M && M.hc && !M.hc.done && (M.score[0] !== L.us || M.score[1] !== L.them || M.tries[0] !== L.ut || M.tries[1] !== L.tt)) hcLiveMark();
+  if (L && M && M.hc && !M.hc.done && (M.score[0] !== L.us || M.score[1] !== L.them || M.tries[0] !== L.ut || M.tries[1] !== L.tt || hcLiveShare() - L.t >= HC_LIVE_STEP)) hcLiveMark();
 }
 /* A played Test left before full time, finished without you: the fixture's seeded simMatch with each side's scoring scaled to the share of
    the match left, added to the checkpointed score, then recorded as Instant records (the round's other fixtures, form, fitness, the player

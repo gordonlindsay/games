@@ -700,6 +700,18 @@ function playTest(real, kicker) {
   let n = 0; while (M().half === 1 && n < 400000) { if (M().phase === 'break') break; bot(0); T.update(T.STEP); n++; }
   ok(M().phase === 'break' && U.get().live.t >= 0.5 && U.get().live.us === M().score[0] && U.get().live.them === M().score[1], `half time: checkpointed (${U.get().live.us}-${U.get().live.them}, ${U.get().live.t})`);
   $('br-go').click(); for (let k = 0; k < 600 && !M().over; k++) { bot(0); T.update(T.STEP); }
+  // (21 Dec 2026, the review) a crash with no score for a while lost the time back to the last checkpoint: now each twentieth of the match
+  // is checkpointed as it goes, score or not, so the save is never more than that behind
+  {
+    const L = U.get().live; let worst = 0, marks = 0, was = L.t;
+    for (let k = 0; k < 4000 && !M().over && M().phase !== 'break'; k++) {
+      bot(0); T.update(T.STEP);
+      const saved = JSON.parse(memory['tryline.v1']).coach.live;
+      if (saved && saved.t !== was) { marks++; was = saved.t; }
+      if (saved && M().half === 2) worst = Math.max(worst, (0.5 + 0.5*Math.min(1, M().clock/(M().halfLen + 15))) - saved.t);
+    }
+    ok(marks >= 3 && worst <= 0.051, `the second half checkpointed as it goes: ${marks} saves, never more than ${Math.round(worst*1000)/1000} of the match behind`);
+  }
   // (21 Dec 2026, the review) half time's checkpoint is half the match, whenever the half's last play ended
   ok(U.get().live.t === 0.5 || U.get().live.t > 0.5, `half time is at least half the match gone (${U.get().live.t})`);
   // the app closed mid-Test: the save holds the checkpoint; as the game loads it is finished without you, and Manage opens on its card
