@@ -258,14 +258,19 @@ const CT = CH ? CH.CHASE : {}, C0 = { ...CT }, setC = o => Object.assign(CT, C0,
 /* 0. CHASE off is b4a25d5, draw for draw: AI v AI, the demo, a tool's balance match (the bot, no arcade), the bot's arcade Quick
    Match on Easy, Normal and Hard, a Kids match at its ceiling and Two Player, with their random draws. The harness's bot never
    kicks, so a match it plays moves only where the CPU kicks. BASE: GAME=<b4a25d5>/index.html node tools/chase.mjs --pins */
-const BASE = '16v9b5i 36dzoc hgk5p5 pbiaeu r2dio8 1nynl85 1gmmzj4 1hnylb6 1ws92oo';   // GAME=<b4a25d5>/index.html node tools/chase.mjs --pins (2026-11-13), and this build with CHASE off
-const ON = '1avhm1v nc3l7h 1mwkncr pbiaeu 1isrhjz elx96l 1gmmzj4 1hnylb6 1tzag9d';       // the same with the chase as it ships, pace alone (react 0, the owner's choice, 2026-11-13): re-pin only from a change to the chase, on purpose
-const ON_REACT = '1os82k9 16br1k0 l1do23 pbiaeu o7c3tm 1a8kuz8 1gmmzj4 1hnylb6 x5w7tc';   // CHASE='{"react":0.2}': 98e11c8's ON, the late start it shipped with, the proof that the path is kept and still tunable
+// Re-pinned 20 Dec 2026 for Easy's arrow on the posts (src/goal-kicks.js makeGoal and aimAt, kickBot reading the path): the Easy entries moved, every other entry held; EASY_AIM=preset gives every old pin back exactly
+// Re-pinned again 20 Dec 2026 for Easy's with-ball sprint, x1.06 to x1.03 (SPRINT.mulBall[0], src/duels.js; Kids keeps x1.06, SPRINT.kidsBall): every entry
+// with a person carrying on Easy moved, the rest held; SPRINT='{"mulBall":[1.06,1.06,1.05]}' gives the arrow's pins above back exactly
+// Re-pinned again 20 Dec 2026 for Easy's sprint Fends (the owner: "Also weaken sprint fends"; CONTACT.fend.easy, src/duels.js and src/contact.js: a tackle
+// your carrier breaks at a sprint on Easy is a Fend only by the power-and-margin rule, otherwise a 0.35s stumble at x0.6): the Easy as played entry and the count of draws moved, the rest held; CONTACT='{"fend":{"easy":null}}' gives the pins before it back exactly
+const BASE = '16v9b5i 36dzoc hgk5p5 19yjbxd r2dio8 1nynl85 1gmmzj4 1hnylb6 46yjwe';   // GAME=<b4a25d5>/index.html node tools/chase.mjs --pins (2026-11-13), and this build with CHASE off
+const ON = '1avhm1v nc3l7h 1mwkncr zye5dq 1isrhjz elx96l 1gmmzj4 1hnylb6 qv65jz';       // the same with the chase as it ships, pace alone (react 0, the owner's choice, 2026-11-13): re-pin only from a change to the chase, on purpose
+const ON_REACT = '1os82k9 16br1k0 l1do23 dc5pol o7c3tm 1a8kuz8 1gmmzj4 1hnylb6 f7as3s';   // CHASE='{"react":0.2}': 98e11c8's ON, the late start it shipped with, the proof that the path is kept and still tunable
 // The possession calls (CALLS, src/calls.js, 2026-11-13, merged at 1.6) act everywhere: BASE, ON and ON_REACT are run with them off (BASE
 // b4a25d5 exactly, ON and ON_REACT the chase alone as wt/chase and 98e11c8 pinned them), and SHIPS is the game as it ships at 1.6, both on
 // (2026-11-14): re-pin only from a change to the chase or the calls, on purpose
 const CLS = T.calls && T.calls.CALLS, CLS0 = !!(CLS && CLS.on);
-const SHIPS = '1pcpegr 1ide1kv 10b04pm eo3l2n 1mwmw0c 1kmnex7 gc2qwu fy8x9m 1o5qivl';
+const SHIPS = '1pcpegr 1ide1kv 10b04pm 9pwz65 1mwmw0c 1kmnex7 gc2qwu fy8x9m 33eyq6';
 const play = (seed, a, b, o, two) => { reseed(seed); T.newMatch(a, b, { halfLen:120, headless:true, humans:two ? [true, true] : [true, false], ...o }); let n = 0; while (!M().over && n < 200000) { bot(0); if (two) bot(1); T.update(STEP); n++; } return json([M().score, M().tries, M().stats, n]); };
 function pins() {
   const out = [], r0 = rndCalls();
@@ -287,8 +292,8 @@ if (run && !args.length) {
 /* The owner's rerating (LOCAL, 14 Nov 2026: "rerate the lower clubs - farnham shouldnt be as high as they are"): Farnham and Wimbledon, a
    step down, play three of these matches, so the pins below move with it (R_). With LOCAL off (1.6) and with the rerating off (8089294)
    this build gives the pins as they were exactly (each in a child: rerateProofs). */
-const R_BASE = '16v9b5i 36dzoc niaj6d pbiaeu r2dio8 1nynl85 yuvz5n 14aj7cd 1eq8iw4', R_ON = '1avhm1v nc3l7h 1jhwso5 pbiaeu 1isrhjz elx96l yuvz5n 14aj7cd rtzhmq';
-const R_ON_REACT = '1os82k9 16br1k0 1xd57pm pbiaeu o7c3tm 1a8kuz8 yuvz5n 14aj7cd uv5wng', R_SHIPS = '1pcpegr 1ide1kv jug4hb 79cb33 v4ax03 1y23yw2 dy8a40 13sx1wu kus1be';   // Re-pinned again 20 Dec 2026 for the review of PR 64 (MOVES.past.fwd: a slanting run is taken on past the tackler): was R_SHIPS '1pcpegr 1ide1kv jug4hb 76d330 v4ax03 1y23yw2 dy8a40 13sx1wu aubh1g'; MOVES='{"past":{"fwd":false}}' gives that back.
+const R_BASE = '16v9b5i 36dzoc niaj6d 19yjbxd r2dio8 1nynl85 yuvz5n 14aj7cd 1565edc', R_ON = '1avhm1v nc3l7h 1jhwso5 zye5dq 1isrhjz elx96l yuvz5n 14aj7cd 1rmbpif';
+const R_ON_REACT = '1os82k9 16br1k0 1xd57pm dc5pol o7c3tm 1a8kuz8 yuvz5n 14aj7cd ye394w', R_SHIPS = '1pcpegr 1ide1kv jug4hb 11sbwh9 v4ax03 1y23yw2 dy8a40 13sx1wu 110njtp';   // Re-pinned again 20 Dec 2026 for the review of PR 64 (MOVES.past.fwd: a slanting run is taken on past the tackler): was R_SHIPS '1pcpegr 1ide1kv jug4hb 76d330 v4ax03 1y23yw2 dy8a40 13sx1wu aubh1g'; MOVES='{"past":{"fwd":false}}' gives that back.
 // R_SHIPS re-pinned 19 Dec 2026 for a won Get Past's hand-back (MOVES.past: just past the tackler, the burst built over 0.5s): the tool's match, Easy and Normal as played and the count of draws moved; AI v AI, the demo, Hard, Kids and Two Player did not (was 1pcpegr 1ide1kv 1qjva2w gj1viv u6dlh9 1y23yw2 dy8a40 13sx1wu 1dhqsfk); MOVES='{"past":{"on":false}}' gives the old pin back. Before that, re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the tool's match, Easy, Normal and Hard as played and Two Player moved, and the count of draws with them; AI v AI, the demo and Kids did not (was 1pcpegr 1ide1kv rg8a5 ul39m7 15da0a9 1b7yt5j dy8a40 1i7bg4i 1izrrmv); RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old pin back.
 // Before that, re-pinned at the ruck picker (1.10.1, RUCKPICK, src/duels.js), and again at its fourth cut (19 Nov: the picker shielded from opponents'
 // shoves while the ruck is down, and the ball no longer held for a man a shove nudged just out of the box), and at its fifth (19 Nov: the
@@ -296,7 +301,7 @@ const R_ON_REACT = '1os82k9 16br1k0 1xd57pm pbiaeu o7c3tm 1a8kuz8 yuvz5n 14aj7cd
 // 1aam3so 1x0hn4n before): the tool's match, Easy, Normal and Hard as played, Kids and Two Player, where
 // your side's rucks have a picker, moved, and the count of draws with them; AI v AI and the demo did not. With RUCKPICK off this build gives
 // R_SHIPS_RUCK, 8fb3bc0's pin, exactly (checked below); R_BASE, R_ON, R_ON_REACT and the older pins are builds before it, so they are checked with it off
-const R_SHIPS_RUCK = '1pcpegr 1ide1kv 12taia2 eo3l2n 1mwmw0c 1kmnex7 1i7u7v1 vnviae 1lm2c2';   // 8fb3bc0 (1.10)
+const R_SHIPS_RUCK = '1pcpegr 1ide1kv 12taia2 9pwz65 1mwmw0c 1kmnex7 1i7u7v1 vnviae 1kfvbtp';   // 8fb3bc0 (1.10)
 begin('0 CHASE off is b4a25d5');
 const SP = T.space && T.space.SPACE, SP0 = !!(SP && SP.on); if (SP) SP.on = false;   // Adults' moment on the ball (src/space.js, 2026-12-16) came after every build pinned here, so this section runs with it off; tools/space.mjs pins it on
 const PL = T.contact.PASS_LEN, PL0 = !!(PL && PL.on); if (PL) PL.on = false;   // the hold setting the pass's length (PASS_LEN, src/passing.js, 2026-12-19) came after them too: off for this section; tools/pass-length.mjs pins it on

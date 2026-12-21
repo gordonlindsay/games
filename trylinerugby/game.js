@@ -11717,7 +11717,7 @@ function maxSpeed(p) {
   if (edgeCarry(p)) f *= EDGE.pace;                          // Easy: your carrier, a little quicker with the ball (src/edge.js)
   f *= traitPace(p, staminaPace(p.team));                   // tired legs late in a half (1 outside matches you play); an Engine feels less of it
   const sp = sprintLevel(p);                                 // the bigger of the sprint and the duel's burst applies, never both
-  if (sp > 0) f = Math.max(f, 1 + ((M.ball.carrier === p ? SPRINT.mulBall : SPRINT.mul)[levelOf(p.team)] - 1)*sp)*traitBurst(p, sp);   // a Burst sprints a little quicker
+  if (sp > 0) f = Math.max(f, 1 + ((M.ball.carrier === p ? (M.kids ? SPRINT.kidsBall : (isHuman(p.team) ? SPRINT.mulBall : SPRINT.cpuBall)[levelOf(p.team)]) : SPRINT.mul[levelOf(p.team)]) - 1)*sp)*traitBurst(p, sp);   // a Burst sprints a little quicker. Kids keeps its own with-ball burst (kidsBall), and a CPU carrier the old table (cpuBall, 20 Dec 2026)
   if (p.stumble > 0) f *= p.stumbleMul || CONTACT.stumble[1];
   if (p.wf > 0) f *= RUCK.wf.mul;
   if (M.career) f *= careerFade(p);                         // a career match: your player's stamina, late in the half
@@ -12490,12 +12490,13 @@ function resolveContact(k) {                               // the end of the bin
     const s = (q.x - c.x)*uy - (q.y - c.y)*ux >= 0 ? 1 : -1;
     slide(q, c.x - ux*CONTACT.slide[0] + uy*CONTACT.slide[1]*s, c.y - uy*CONTACT.slide[0] - ux*CONTACT.slide[1]*s, 0.12, s);   // off the hip: beside and behind, out of his path
     q.down = (k.mode === 'dive' || k.mode === 'ankle') ? CONTACT.diveDown : CONTACT.brokenDown; q.tcd = 1.0; q.vx = q.vy = 0;
-    const fend0 = k.cSprint || (Math.round(-k.dp) >= CONTACT.fend.pow && k.margin0 >= CONTACT.fend.margin);   // beaten by a clear margin with the power edge, or at a sprint: he keeps his speed. The edge to the nearest point, so the Stamina fade moves it only once the two sides have faded half a point apart. The margin a Hand-Off would have had without him: his own break is a Fend below anyway
+    const ez = !!CONTACT.fend.easy && isHuman(c.team) && levelOf(c.team) === 0 && !M.kids;   // Easy, your carrier: a sprint is no Fend on its own (CONTACT.fend.easy, src/duels.js, 20 Dec 2026)
+    const fend0 = (k.cSprint && !ez) || (Math.round(-k.dp) >= CONTACT.fend.pow && k.margin0 >= CONTACT.fend.margin);   // beaten by a clear margin with the power edge, or at a sprint (not your carrier's on Easy, ez above): he keeps his speed. The edge to the nearest point, so the Stamina fade moves it only once the two sides have faded half a point apart. The margin a Hand-Off would have had without him: his own break is a Fend below anyway
     const fend = fend0 || traitFend(c, k.mode);              // a Hand-Off: every tackle he breaks is a Fend, an ankle tap from behind aside
     c.fend = 0.2; c.fendA = Math.atan2(q.y - c.y, q.x - c.x);
     let tripped = false;
     if (k.mode === 'ankle' && rnd() < CONTACT.trip.p) { c.stumble = CONTACT.trip.t; c.stumbleMul = CONTACT.trip.mul; st('trip'); tripped = true; }
-    else if (!fend) { c.stumble = CONTACT.stumble[0]; c.stumbleMul = CONTACT.stumble[1]; }
+    else if (!fend) { const sb = k.cSprint && ez ? CONTACT.fend.easy : CONTACT.stumble; c.stumble = sb[0]; c.stumbleMul = sb[1]; }   // beaten at a sprint on Easy with no Fend: the harder stumble
     if (fend) { st('fends'); st('fend' + c.team); if (!traitBroke(c, k, fend0) && ringed(c)) tag(K_('Fend'), c.x, c.y); }   // a Hand-Off says so instead, when he decided it
     if (tripped) { sfx('trip'); if (ringed(q)) { tag(K_('Tripped'), c.x, c.y); buzz(20, q.team); } } else sfx('whiff');
     st('broken' + c.team); M.stats.broken++; heat(c.team, 'break');
@@ -12950,8 +12951,14 @@ function makeGoal(team, wx, wy, kind, kicker) {
   const g = goalOf(team, wx, wy, kind, kicker, kickWind(team));
   if (!isHuman(team) || proRun(kicker)) g.cpu = cpuKickInputs(g);   // Pro Mode: a teammate's drop goal is the CPU's kick
   else {
-    g.aid = levelOf(team) === 0 ? 'path' : 'line';        // Easy (Kids too): the wind-corrected aim and the flight path. Normal and Hard start on the posts with the line, the first kick ever too (until 2026-11-11 it had the Easy aids)
-    if (g.aid === 'path') { g.aim = aimFor(g, g.ctr); bandOf(g, g.aim); g.aim = aimFor(g, g.ctr); }   // a wide kick aimed off is a longer kick
+    g.aid = levelOf(team) === 0 ? 'path' : 'line';        // Easy (Kids too): the flight path. Normal and Hard start on the posts with the line, the first kick ever too (until 2026-11-11 it had the Easy aids)
+    // Easy's arrow starts on the posts, as on Normal and Hard, and the path bends with this kick's wind, so he sees the drift and aims off
+    // himself (20 Dec 2026, the owner, from a 9 year old tester's games: "the conversions being a bit too easy because the arrow is set up
+    // perfectly for the wind"). Its band is goalOf's, at aim 0, and aimAt re-derives it as he steers, so the gold is always honest for the
+    // aim he has. One rule for every Easy kick: drops too (README.md says a drop follows the placed kick's arrow rules), and the Kicking
+    // drill, which plays at Easy for everyone, so its "Aim the arrow" is now true. Kids keeps the aim set for him, as before
+    if (g.aid === 'path' && M.kids) { g.aim = aimFor(g, g.ctr); bandOf(g, g.aim); g.aim = aimFor(g, g.ctr); }   // a wide kick aimed off is a longer kick
+    else if (g.aid === 'path' && g.type === 'drop') bandOf(g, aimFor(g, g.ctr));   // a drop's meter fills while he steers, so its gold stays put: honest for the kick aimed off along the path
   }
   return g;
 }
@@ -13014,7 +13021,7 @@ function aimFor(g, m) {                                    // the aim that sends
   for (let i = 0; i < 30; i++) { const mid = (a + b)/2; if (crossOf(launchOf(g, m, mid, 0)).y < 35) a = mid; else b = mid; }
   return (a + b)/2;
 }
-function bandOf(g, aim) {                                  // at aim 0, except the Easy path's band, which is honest for the arrow it hands you
+function bandOf(g, aim) {                                  // at aim 0, except the Easy path's: at the aim he has (aimAt), at the aim Kids is handed, and at the aimed-off kick for a drop
   const k = KICK, di = g.di, kk = g.kicking - 3;
   const w0 = clamp(k.band[di] - k.bandD*(g.dist - 12) - k.bandA*g.ang + k.bandK*kk, k.bandMin + k.minK*kk, k.bandMax);
   g.w = (g.type === 'drop' ? w0*k.dropBand : w0)*traitBand(g);   // a Long Boot's band is wider (src/traits.js)
@@ -13128,7 +13135,14 @@ function steerAim(g, dt, inp) {
   if (!rate) return;
   g.steerT = g.t;                                          // steering shows the arrow on Normal and Hard (arrowShow), at the limit too
   const lim = 85*D2R;
-  g.aim = clamp(clamp(g.aim + rate*D2R*dt, -k.aimMax*D2R, k.aimMax*D2R), -lim - g.beta, lim - g.beta);
+  aimAt(g, clamp(clamp(g.aim + rate*D2R*dt, -k.aimMax*D2R, k.aimMax*D2R), -lim - g.beta, lim - g.beta));
+}
+// sets the arrow; on Easy's path a placed kick's band follows it, so the gold and the path's band-centre flight are honest for the aim he has
+// (20 Dec 2026: the arrow now starts on the posts there). Only in Aim: steerAim is not called once the meter runs. A drop's band stays put
+function aimAt(g, aim) {
+  if (aim === g.aim) return;
+  g.aim = aim;
+  if (g.aid === 'path' && g.type !== 'drop' && !g.cpu) bandOf(g, aim);
 }
 function backToAim(g) { g.stage = 'aim'; g.mRel = g.m; g.drain = 0.2; g.pt = 0; }   // the meter drains over 0.2s
 function verdict(c, hold) { const g = c.g; scoreGoal(g); c.skipAt = c.t + 0.25; finishCut(() => g.type === 'drop' ? applyDrop(c) : settleGoal(g), hold); }
@@ -13849,7 +13863,15 @@ const BURST = { ok:[1.09, 2.0], perfect:[1.14, 2.5], knock:[1.06, 1.2] };   // m
 const DOM_TURN = [0.25, 0.35], DOM_RUCK = 1.6, LINE_SPEED = 2.5;
 /* Contact, the ruck and Sprint. Every lever is here, one line each, so the harness can override them:
    CONTACT='{"bind":0.3}' SPRINT='{"mul":[1.25,1.25,1.2]}' node tools/bot.mjs tries values without an edit. Arrays are by level (Easy, Normal, Hard). */
-const CONTACT = { bind:0.25, side:1.10, contact:[0.58,0.42,0.42], dive:[0.66,0.50], ankle:0.55, diveDown:0.75, brokenDown:0.5, stumble:[0.15,0.9], slide:[0.5,0.95], downR:0.95, second:{ r:1.3, toDom:0.35, softToWrap:0.35 }, dom:{ base:0.14, pow:0.04, front:0.03, dive:0.08, sprint:0.10, cpu:[-0.03,0,0.03] }, soft:{ base:0.22, behind:0.25, fast:0.08, pow:0.04 }, fend:{ pow:1, margin:0.35 }, trip:{ p:0.4, t:0.5, mul:0.5 }, jolt:{ dom:0.09, wrap:0.02, soft:0.01, fwd:0.55 }, off:{ soft:0.85, wrap:0.70, range:9, cpu:0.10, hold:0.5, knock:0.55 } };
+/* A tackle your carrier breaks at a sprint on Easy (20 Dec 2026, the owner, after a 9 year old tester's "It was able to break through",
+   choosing "Also weaken sprint fends"): no longer always a Fend. It is one only by the power-and-margin rule, as without the sprint, and
+   otherwise he stumbles fend.easy[0] s at x fend.easy[1], a harder stumble than an ordinary broken tackle's (stumble, 0.15 s at x0.9),
+   since he hit it at full tilt. The break itself is as likely as it was. Yours alone, as the with-ball trim (SPRINT.mulBall): Kids,
+   Normal, Hard and a CPU side's carriers keep the Fend at a sprint, both seats of Two Player on Easy have it, and so do the Skill Games
+   whatever the Difficulty, since every game plays on Easy (src/practice.js), a Kids game aside, and a Kids child's My Player career,
+   which plays as Easy (careerMatchOpts, src/career.js). fend.easy null is the old
+   rule, draw for draw: CONTACT='{"fend":{"easy":null}}' gives every earlier pin back */
+const CONTACT = { bind:0.25, side:1.10, contact:[0.58,0.42,0.42], dive:[0.66,0.50], ankle:0.55, diveDown:0.75, brokenDown:0.5, stumble:[0.15,0.9], slide:[0.5,0.95], downR:0.95, second:{ r:1.3, toDom:0.35, softToWrap:0.35 }, dom:{ base:0.14, pow:0.04, front:0.03, dive:0.08, sprint:0.10, cpu:[-0.03,0,0.03] }, soft:{ base:0.22, behind:0.25, fast:0.08, pow:0.04 }, fend:{ pow:1, margin:0.35, easy:[0.35,0.6] }, trip:{ p:0.4, t:0.5, mul:0.5 }, jolt:{ dom:0.09, wrap:0.02, soft:0.01, fwd:0.55 }, off:{ soft:0.85, wrap:0.70, range:9, cpu:0.10, hold:0.5, knock:0.55 } };
 const RUCK = { t:{ quick:0.7, normal:1.0, slow:1.5 }, quickLead:0.3, attHead:0.35, gate:3.5, retire:0.6, flatBase:0.11, pen:0.045, wf:{ r:3, t:0.7, mul:0.5 },
   place:{ front:0.45, cut:0.5, floor:0.25, near:0.8, still:1.2, face:0.7, share:0.55 } };   // a picker still in front lengthens the ruck, up to front seconds; set and square on the mark shortens it, up to cut, and the turnover roll is share of itself. The flat roll stays
 /* The ruck picker (1.10.1): a human side's ruck moves the ring to the man who will pick the ball up, and the stick places him while the
@@ -13882,7 +13904,13 @@ const RUCKPICK = { on:true, ahead:0.5, wide:[4,3,2], kidsWide:5, maulWide:[5,4,3
 // wide, wait and waitLast tighten with the human side's level (Easy, Normal, Hard), so Easy is the 1.10.1 pick-up and Normal and Hard give less room and less
 // time (11 Dec 2026). A number in place of an array, as the harness may pass, is used at every level
 const rpk = (k, t) => { const v = RUCKPICK[k]; return Array.isArray(v) ? v[levelOf(t)] : v; };
-const SPRINT = { mul:[1.25,1.25,1.20], mulBall:[1.06,1.06,1.05], secs:2.0, ballDrain:1.5, refill:[7,10,10], floor:0.2, fade:0.3, pick:4, cpu:{ chase:[0.1,0.12,0.2], chaseLast:[0,0,0], carry:[0,0.05,0.3], carryLast:[0,0,0], lane:15, min:2.5, max:12, space:6, keep:2.5, think:0.25 } };
+/* The with-ball burst on Easy (20 Dec 2026, the owner, passing on a 9 year old tester's verdict: "the sprint is maybe just a little bit too
+   powerful. The duration's fine. It was able to break through"; his choice, With the Ball): mulBall[0] x1.06 to x1.03, half the burst. The
+   chase (mul), the meter (secs, ballDrain, refill), Normal and Hard stay; Kids, which reads level 0, keeps x1.06 (kidsBall). It is yours
+   alone, both seats of Two Player on Easy included (README.md, Easy): a CPU side's carrier keeps the old table (cpuBall). The CPU never
+   chooses to sprint with the ball on Easy (cpu.carry[0] 0), but a man who gathers the ball at the end of a chase keeps his burst while the
+   gap is over cpu.keep, and an ease-out can run on with it, so the review of 20 Dec 2026 found the CPU's carriers trimmed too until cpuBall */
+const SPRINT = { mul:[1.25,1.25,1.20], mulBall:[1.03,1.06,1.05], kidsBall:1.06, cpuBall:[1.06,1.06,1.05], secs:2.0, ballDrain:1.5, refill:[7,10,10], floor:0.2, fade:0.3, pick:4, cpu:{ chase:[0.1,0.12,0.2], chaseLast:[0,0,0], carry:[0,0.05,0.3], carryLast:[0,0,0], lane:15, min:2.5, max:12, space:6, keep:2.5, think:0.25 } };
 const INSTANT = [0.85, 0.70, 0.55];
 // Key Pass: how often the defender drifts onto the runner (Dummy is right) and, when he doesn't, how often he fakes a drift first
 const DUMMY = { drift:[0.35, 0.40, 0.45], fake:[0, 0.15, 0.30] };                      // instant-mode win rate by difficulty
@@ -38426,7 +38454,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     maxSpeed, sprintLevel, sprintable, sprintPress, sprintPick, sprintOn, sprintTick, bestChaser, cpuSprintWant, cleanThrough, ahead, gapAhead, offloadTarget, switchTarget, switchUseful, switchPlayer, computeTargets, commitPoint, COVER, drawPos, tag, isHuman, ctrlOf, levelOf, ruckBox, ruckSpot, ruckSet, ruckPlace, ruckJob,
     LONG, PASS_LEN, passLenOn, passReach, passLine, passPlan, passFill, passMax, passSpeedLen, passRoll, ART_ARMS, pickReceiver, pickLong, passAim, shownPass, dummyTo, passOrBlock, doPass, blockSpec, RUNON, PASS_FLIGHT, SUPPORT, openShoulder, shoulderPoint, holdShoulder, runOn, leadPass, runOnTarget, passPace, passSpeed, handleUser, userStep,
     MOVES, setBoost, gestureStep, sideStep, dummyPass, pressure },
-  kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
+  kick:{ KICK, CAM, toFrame, toWorld, frameVec, makeGoal, goalOf, windNow, makeWind, kickWind, launchOf, posAt, velAt, crossOf, judgeCross, scores, curlOf, clearPower, aimFor, aimAt, bandOf, strikeGoal, cpuKickInputs, gradeOf, verdictOf, layoutOf, kickCam, kickPose, ballAt, kickView, verdictLow, pr, cutTitle, goalLabels,
     dropZone, projectHold, holdSteps, holdLead, kickLabel, rushersOf, rushAt, blockedBy, startDropCut, applyDrop, stopSpot, stageDrop, cpuDrop, cpuDropStrike, cpuDropOffer, kickBall, kickScene, arrowShow },
   sidesOf:{ teamSide, sidesMeet, MIXED_THROUGH, careerNewOpen, careerNewGo, careerLookSet, careerLookOpen, careerLook, CAREER_LOOK, CAREER_BUILDS, CAREER_STYLE_NAMES, CAREER_HAIR_NAMES, CAREER_STYLE_ORDER, CAREER_HAIR_ORDER, lookTab:() => lookTab, navTabStep, renderCareerEnd, draft:() => careerDraft, teamList:() => teamList, quickPick:() => quickPick, artPreview, deleteTeam:() => $('bd-del').click(), saveBuilder:() => $('bd-save').click() },
   ratings:{ BUNDLED:RATINGS_BUNDLED, CLUB_RATED, starsOfOverall, starsOf, starsWords, starsHtml, TEAM_LEVELS, teamLevelOf, teamBudget, abilitiesFor, sumOfOverall, sumOfRated, PART_SUM, clean:ratingsClean, sync:ratingsSync, fetch:ratingsFetch, boot:ratingsBoot, line:ratingsLine, now:() => ratingsNow, waiting:() => ratingsWaiting, reset:() => { ratingsNow = RATINGS_BUNDLED; ratingsWaiting = null; } },

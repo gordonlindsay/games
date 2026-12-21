@@ -120,8 +120,14 @@ function makeGoal(team, wx, wy, kind, kicker) {
   const g = goalOf(team, wx, wy, kind, kicker, kickWind(team));
   if (!isHuman(team) || proRun(kicker)) g.cpu = cpuKickInputs(g);   // Pro Mode: a teammate's drop goal is the CPU's kick
   else {
-    g.aid = levelOf(team) === 0 ? 'path' : 'line';        // Easy (Kids too): the wind-corrected aim and the flight path. Normal and Hard start on the posts with the line, the first kick ever too (until 2026-11-11 it had the Easy aids)
-    if (g.aid === 'path') { g.aim = aimFor(g, g.ctr); bandOf(g, g.aim); g.aim = aimFor(g, g.ctr); }   // a wide kick aimed off is a longer kick
+    g.aid = levelOf(team) === 0 ? 'path' : 'line';        // Easy (Kids too): the flight path. Normal and Hard start on the posts with the line, the first kick ever too (until 2026-11-11 it had the Easy aids)
+    // Easy's arrow starts on the posts, as on Normal and Hard, and the path bends with this kick's wind, so he sees the drift and aims off
+    // himself (20 Dec 2026, the owner, from a 9 year old tester's games: "the conversions being a bit too easy because the arrow is set up
+    // perfectly for the wind"). Its band is goalOf's, at aim 0, and aimAt re-derives it as he steers, so the gold is always honest for the
+    // aim he has. One rule for every Easy kick: drops too (README.md says a drop follows the placed kick's arrow rules), and the Kicking
+    // drill, which plays at Easy for everyone, so its "Aim the arrow" is now true. Kids keeps the aim set for him, as before
+    if (g.aid === 'path' && M.kids) { g.aim = aimFor(g, g.ctr); bandOf(g, g.aim); g.aim = aimFor(g, g.ctr); }   // a wide kick aimed off is a longer kick
+    else if (g.aid === 'path' && g.type === 'drop') bandOf(g, aimFor(g, g.ctr));   // a drop's meter fills while he steers, so its gold stays put: honest for the kick aimed off along the path
   }
   return g;
 }
@@ -184,7 +190,7 @@ function aimFor(g, m) {                                    // the aim that sends
   for (let i = 0; i < 30; i++) { const mid = (a + b)/2; if (crossOf(launchOf(g, m, mid, 0)).y < 35) a = mid; else b = mid; }
   return (a + b)/2;
 }
-function bandOf(g, aim) {                                  // at aim 0, except the Easy path's band, which is honest for the arrow it hands you
+function bandOf(g, aim) {                                  // at aim 0, except the Easy path's: at the aim he has (aimAt), at the aim Kids is handed, and at the aimed-off kick for a drop
   const k = KICK, di = g.di, kk = g.kicking - 3;
   const w0 = clamp(k.band[di] - k.bandD*(g.dist - 12) - k.bandA*g.ang + k.bandK*kk, k.bandMin + k.minK*kk, k.bandMax);
   g.w = (g.type === 'drop' ? w0*k.dropBand : w0)*traitBand(g);   // a Long Boot's band is wider (src/traits.js)
@@ -298,7 +304,14 @@ function steerAim(g, dt, inp) {
   if (!rate) return;
   g.steerT = g.t;                                          // steering shows the arrow on Normal and Hard (arrowShow), at the limit too
   const lim = 85*D2R;
-  g.aim = clamp(clamp(g.aim + rate*D2R*dt, -k.aimMax*D2R, k.aimMax*D2R), -lim - g.beta, lim - g.beta);
+  aimAt(g, clamp(clamp(g.aim + rate*D2R*dt, -k.aimMax*D2R, k.aimMax*D2R), -lim - g.beta, lim - g.beta));
+}
+// sets the arrow; on Easy's path a placed kick's band follows it, so the gold and the path's band-centre flight are honest for the aim he has
+// (20 Dec 2026: the arrow now starts on the posts there). Only in Aim: steerAim is not called once the meter runs. A drop's band stays put
+function aimAt(g, aim) {
+  if (aim === g.aim) return;
+  g.aim = aim;
+  if (g.aid === 'path' && g.type !== 'drop' && !g.cpu) bandOf(g, aim);
 }
 function backToAim(g) { g.stage = 'aim'; g.mRel = g.m; g.drain = 0.2; g.pt = 0; }   // the meter drains over 0.2s
 function verdict(c, hold) { const g = c.g; scoreGoal(g); c.skipAt = c.t + 0.25; finishCut(() => g.type === 'drop' ? applyDrop(c) : settleGoal(g), hold); }

@@ -24,7 +24,15 @@ const BURST = { ok:[1.09, 2.0], perfect:[1.14, 2.5], knock:[1.06, 1.2] };   // m
 const DOM_TURN = [0.25, 0.35], DOM_RUCK = 1.6, LINE_SPEED = 2.5;
 /* Contact, the ruck and Sprint. Every lever is here, one line each, so the harness can override them:
    CONTACT='{"bind":0.3}' SPRINT='{"mul":[1.25,1.25,1.2]}' node tools/bot.mjs tries values without an edit. Arrays are by level (Easy, Normal, Hard). */
-const CONTACT = { bind:0.25, side:1.10, contact:[0.58,0.42,0.42], dive:[0.66,0.50], ankle:0.55, diveDown:0.75, brokenDown:0.5, stumble:[0.15,0.9], slide:[0.5,0.95], downR:0.95, second:{ r:1.3, toDom:0.35, softToWrap:0.35 }, dom:{ base:0.14, pow:0.04, front:0.03, dive:0.08, sprint:0.10, cpu:[-0.03,0,0.03] }, soft:{ base:0.22, behind:0.25, fast:0.08, pow:0.04 }, fend:{ pow:1, margin:0.35 }, trip:{ p:0.4, t:0.5, mul:0.5 }, jolt:{ dom:0.09, wrap:0.02, soft:0.01, fwd:0.55 }, off:{ soft:0.85, wrap:0.70, range:9, cpu:0.10, hold:0.5, knock:0.55 } };
+/* A tackle your carrier breaks at a sprint on Easy (20 Dec 2026, the owner, after a 9 year old tester's "It was able to break through",
+   choosing "Also weaken sprint fends"): no longer always a Fend. It is one only by the power-and-margin rule, as without the sprint, and
+   otherwise he stumbles fend.easy[0] s at x fend.easy[1], a harder stumble than an ordinary broken tackle's (stumble, 0.15 s at x0.9),
+   since he hit it at full tilt. The break itself is as likely as it was. Yours alone, as the with-ball trim (SPRINT.mulBall): Kids,
+   Normal, Hard and a CPU side's carriers keep the Fend at a sprint, both seats of Two Player on Easy have it, and so do the Skill Games
+   whatever the Difficulty, since every game plays on Easy (src/practice.js), a Kids game aside, and a Kids child's My Player career,
+   which plays as Easy (careerMatchOpts, src/career.js). fend.easy null is the old
+   rule, draw for draw: CONTACT='{"fend":{"easy":null}}' gives every earlier pin back */
+const CONTACT = { bind:0.25, side:1.10, contact:[0.58,0.42,0.42], dive:[0.66,0.50], ankle:0.55, diveDown:0.75, brokenDown:0.5, stumble:[0.15,0.9], slide:[0.5,0.95], downR:0.95, second:{ r:1.3, toDom:0.35, softToWrap:0.35 }, dom:{ base:0.14, pow:0.04, front:0.03, dive:0.08, sprint:0.10, cpu:[-0.03,0,0.03] }, soft:{ base:0.22, behind:0.25, fast:0.08, pow:0.04 }, fend:{ pow:1, margin:0.35, easy:[0.35,0.6] }, trip:{ p:0.4, t:0.5, mul:0.5 }, jolt:{ dom:0.09, wrap:0.02, soft:0.01, fwd:0.55 }, off:{ soft:0.85, wrap:0.70, range:9, cpu:0.10, hold:0.5, knock:0.55 } };
 const RUCK = { t:{ quick:0.7, normal:1.0, slow:1.5 }, quickLead:0.3, attHead:0.35, gate:3.5, retire:0.6, flatBase:0.11, pen:0.045, wf:{ r:3, t:0.7, mul:0.5 },
   place:{ front:0.45, cut:0.5, floor:0.25, near:0.8, still:1.2, face:0.7, share:0.55 } };   // a picker still in front lengthens the ruck, up to front seconds; set and square on the mark shortens it, up to cut, and the turnover roll is share of itself. The flat roll stays
 /* The ruck picker (1.10.1): a human side's ruck moves the ring to the man who will pick the ball up, and the stick places him while the
@@ -57,7 +65,13 @@ const RUCKPICK = { on:true, ahead:0.5, wide:[4,3,2], kidsWide:5, maulWide:[5,4,3
 // wide, wait and waitLast tighten with the human side's level (Easy, Normal, Hard), so Easy is the 1.10.1 pick-up and Normal and Hard give less room and less
 // time (11 Dec 2026). A number in place of an array, as the harness may pass, is used at every level
 const rpk = (k, t) => { const v = RUCKPICK[k]; return Array.isArray(v) ? v[levelOf(t)] : v; };
-const SPRINT = { mul:[1.25,1.25,1.20], mulBall:[1.06,1.06,1.05], secs:2.0, ballDrain:1.5, refill:[7,10,10], floor:0.2, fade:0.3, pick:4, cpu:{ chase:[0.1,0.12,0.2], chaseLast:[0,0,0], carry:[0,0.05,0.3], carryLast:[0,0,0], lane:15, min:2.5, max:12, space:6, keep:2.5, think:0.25 } };
+/* The with-ball burst on Easy (20 Dec 2026, the owner, passing on a 9 year old tester's verdict: "the sprint is maybe just a little bit too
+   powerful. The duration's fine. It was able to break through"; his choice, With the Ball): mulBall[0] x1.06 to x1.03, half the burst. The
+   chase (mul), the meter (secs, ballDrain, refill), Normal and Hard stay; Kids, which reads level 0, keeps x1.06 (kidsBall). It is yours
+   alone, both seats of Two Player on Easy included (README.md, Easy): a CPU side's carrier keeps the old table (cpuBall). The CPU never
+   chooses to sprint with the ball on Easy (cpu.carry[0] 0), but a man who gathers the ball at the end of a chase keeps his burst while the
+   gap is over cpu.keep, and an ease-out can run on with it, so the review of 20 Dec 2026 found the CPU's carriers trimmed too until cpuBall */
+const SPRINT = { mul:[1.25,1.25,1.20], mulBall:[1.03,1.06,1.05], kidsBall:1.06, cpuBall:[1.06,1.06,1.05], secs:2.0, ballDrain:1.5, refill:[7,10,10], floor:0.2, fade:0.3, pick:4, cpu:{ chase:[0.1,0.12,0.2], chaseLast:[0,0,0], carry:[0,0.05,0.3], carryLast:[0,0,0], lane:15, min:2.5, max:12, space:6, keep:2.5, think:0.25 } };
 const INSTANT = [0.85, 0.70, 0.55];
 // Key Pass: how often the defender drifts onto the runner (Dummy is right) and, when he doesn't, how often he fakes a drift first
 const DUMMY = { drift:[0.35, 0.40, 0.45], fake:[0, 0.15, 0.30] };                      // instant-mode win rate by difficulty

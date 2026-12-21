@@ -928,6 +928,21 @@ begin('sprint carrier');
   run(() => M().ball.state !== 'air', 120);
   ok(M().ball.carrier === r && r.sprinting && S.p === r, 'the new carrier sprints on the same hold');
   inp.cDown = false; steps(1);
+  // Easy's with-ball burst, trimmed (20 Dec 2026, the owner: "the sprint is maybe just a little bit too powerful ... It was able to break through"); Kids keeps its own (kidsBall)
+  for (const [o, want, what] of [[{}, SPRINT.mulBall[0], 'Easy'], [{ kids:true }, SPRINT.kidsBall, 'Kids']]) {
+    fresh(0, o); const { c:k } = stage({ cx:40, cy:35, cvx:8, ctrl:'c' }), b0 = 7.6 + M().nat[0].pace*0.25;
+    inp.jx = 1; inp.cDown = true; inp.cPressed = true; steps(1);
+    ok(k.sprinting && near(C.maxSpeed(k), b0*want, 1e-9), `${what}: your carrier sprints at x${want} (${(C.maxSpeed(k)/b0).toFixed(3)})`);
+    inp.cDown = false; steps(1);
+  }
+  ok(SPRINT.mulBall[0] === 1.03 && SPRINT.kidsBall === 1.06 && SPRINT.mulBall[1] === 1.06 && SPRINT.mulBall[2] === 1.05, `with the ball: Easy x${SPRINT.mulBall[0]}, Kids x${SPRINT.kidsBall}, Normal and Hard as they were`);
+  // the trim is yours alone: a CPU carrier who keeps a chase's burst on the ball keeps the old table (cpuBall; the review of 20 Dec 2026 found it trimmed too)
+  ok(SPRINT.cpuBall.join() === '1.06,1.06,1.05', `a CPU carrier's with-ball burst is the old table (x${SPRINT.cpuBall.join(', x')})`);
+  for (const di of [0, 1, 2]) {
+    fresh(di); const { c:k } = stage({ ct:1, cx:60, cy:35, cvx:-8, ctrl:'q' }), b0 = (7.6 + M().nat[1].pace*0.25)*M().diff.cpuSpeed;
+    k.sprinting = true; k.sprint = SPRINT.fade; M().spr[1].p = k;
+    ok(near(C.maxSpeed(k), b0*SPRINT.cpuBall[di], 1e-9), `level ${di}: a CPU carrier at a sprint runs at x${SPRINT.cpuBall[di]} (${(C.maxSpeed(k)/b0).toFixed(3)})`);
+  }
   // a duel zeroes every sprint and keeps the meter
   fresh(1, { duels:'live' }); const st = T.debug.stage('tackle'); const S2 = M().spr[0]; S2.m = 0.7; st.U.sprinting = true; st.U.sprint = 0; S2.p = st.U; st.O.sprinting = true; M().spr[1].p = st.O;
   T.debug.startDuel({ kind:'tackle', U:st.U, O:st.O, how:'force' });
@@ -983,7 +998,7 @@ begin('cpu sprint');
           if (B.state === 'loose' && B.egg) { const dd = dist(S.p, T.press.eggLead(B)); if (dd >= SPRINT.cpu.min - 1 && dd <= SPRINT.cpu.max + 1) eggOk++; else eggBad++; }   // PRESSURE (2026-11-09): a ball spilled in this step, by an offload pressed or a jolt, is run down from 2.5-12m of where it comes down
           else if (c0 && c0.team === 0) { const dd = dist(S.p, c0); if (dd >= SPRINT.cpu.min - 0.5 && dd <= SPRINT.cpu.max + 0.5) chaseOk++; else chaseBad++; } }
         if (S.p && prevP === S.p && phase === 'play' && !fading) { const d1 = STEP/SPRINT.secs*lv, d2 = d1*SPRINT.ballDrain; if (!near(prev - S.m, d1, 1e-6) && !near(prev - S.m, d2, 1e-6) && S.m > 0) bad++; }   // charged by his level: 1, bar a burst picked up again inside its own ease-out, which climbs back from where it was (sprintLevel)
-        if (S.p && phase === 'play') { const sp = C.maxSpeed(S.p), want = base*(M().ball.carrier === S.p ? SPRINT.mulBall[di] : SPRINT.mul[di]); if (sp > want*1.001 && !(S.p.boost > 0) && !M().surge) speedBad++; }
+        if (S.p && phase === 'play') { const sp = C.maxSpeed(S.p), want = base*(M().ball.carrier === S.p ? SPRINT.cpuBall[di] : SPRINT.mul[di]); if (sp > want*1.001 && !(S.p.boost > 0) && !M().surge) speedBad++; }
         if (fading && easing.some(p => p.sprint > 0) && S.m > prev + 1e-9) bad++;   // nothing refills while an ease-out is still running; a tackle this step can cancel it, and that step may refill
         if (!S.p && !prevP && !fading && phase === 'play' && prev < 1 && S.m - prev > STEP/SPRINT.refill[di] + 1e-6) bad++;
         if (!S.p && !prevP && !fading && S.m < prev - 1e-9) bad++;   // and nothing drains with nobody bursting
@@ -1215,6 +1230,47 @@ begin('fend');
   ok(edge.fends > 0 && edge.fends < 0.5*edge.n && edge.tags === edge.fends, `with a clear power edge a few broken tackles are fends, and only those are tagged (${edge.fends} of ${edge.n})`);
   ok(spr.fends === spr.n && spr.tags === spr.n, `at a sprint every broken tackle is a fend (${spr.fends} of ${spr.n})`);
   ok(eq.stumbled === 0 && edge.stumbled === 0 && spr.stumbled === 0, 'a fend keeps his speed; any other broken tackle costs a stumble');
+  /* Easy's sprint Fends (20 Dec 2026, the owner, after a 9 year old tester's "It was able to break through", choosing "Also weaken sprint
+     fends"): a tackle your carrier breaks at a sprint on Easy is a Fend only by the power-and-margin rule, otherwise the harder stumble
+     (CONTACT.fend.easy). Kids, Normal, Hard and a CPU side's carrier keep the Fend at a sprint; both seats of Two Player on Easy have the
+     change; how often he breaks the tackle is unchanged, draw for draw. o: newMatch's options; ct: the carrier's side */
+  const tally = (a, b, sprint, o, ct = 0) => {
+    reseed(1811); T.newMatch(a, b, { halfLen:240, headless:true, duels:'off', ...o });
+    const at = ct === 0 ? { ...FRONT, ctrl:'c' } : { cx:60, cy:35, cvx:-8, qx:58.7, qy:35, qvx:4, ct:1, ctrl:'q' };
+    let fends = 0, n = 0, hard = 0, plain = 0, odd = 0, ratio = 0, r0 = rndCalls();
+    for (let i = 0; i < 6000; i++) {
+      const { c, q } = stage(at); if (sprint) { c.sprinting = true; M().spr[ct].p = c; }
+      const f0 = M().stats.fends || 0;
+      const k = C.commitTackle(q, c, 'ai');
+      if (k.tier !== 'broken') { C.releaseBind(k); continue; }
+      n++;
+      if ((M().stats.fends || 0) > f0) { fends++; if (c.stumble > 0) odd++; continue; }
+      if (c.stumble === CONTACT.fend.easy?.[0] && c.stumbleMul === CONTACT.fend.easy?.[1]) hard++;
+      else if (c.stumble === CONTACT.stumble[0] && c.stumbleMul === CONTACT.stumble[1]) plain++; else odd++;
+      if (!ratio) { const s1 = C.maxSpeed(c), st0 = c.stumble; c.stumble = 0; ratio = s1/C.maxSpeed(c); c.stumble = st0; }
+    }
+    return { n, fends, hard, plain, odd, ratio, draws:rndCalls() - r0, kids:!!M().kids };
+  };
+  const E = CONTACT.fend.easy;
+  ok(Array.isArray(E) && E[0] === 0.35 && E[1] === 0.6 && CONTACT.fend.pow === 1 && CONTACT.fend.margin === 0.35 && CONTACT.stumble.join() === '0.15,0.9', `the table: beaten at a sprint on Easy with no Fend, ${E && E[0]}s at x${E && E[1]}; the Fend rule (power ${CONTACT.fend.pow}, margin ${CONTACT.fend.margin}) and the ordinary stumble (${CONTACT.stumble[0]}s at x${CONTACT.stumble[1]}) as they were`);
+  const ezEq = tally(0, 1, true, { diff:0 }), ezEq0 = tally(0, 1, false, { diff:0 }), ezEdge = tally(0, 3, true, { diff:0 }), ezEdge0 = tally(0, 3, false, { diff:0 });
+  ok(ezEq.n > 1000 && ezEq.fends === 0 && ezEq.hard === ezEq.n, `Easy, your carrier at a sprint with no power edge: no Fend, and every broken tackle the harder stumble (${ezEq.fends} Fends, ${ezEq.hard} of ${ezEq.n} at ${E[0]}s)`);
+  ok(near(ezEq.ratio, E[1], 1e-9), `the harder stumble slows him to x${E[1]} (${ezEq.ratio.toFixed(3)}), his sprint still held`);
+  ok(ezEq0.fends === 0 && ezEq0.plain === ezEq0.n && ezEq0.hard === 0, `Easy, not sprinting: the ordinary stumble, as before (${ezEq0.plain} of ${ezEq0.n})`);
+  ok(ezEdge.fends > 0 && ezEdge.fends === ezEdge0.fends && ezEdge.hard === ezEdge.n - ezEdge.fends && ezEdge.odd === 0, `Easy, at a sprint with a power edge: the Fends are the power-and-margin rule's, as many as without the sprint (${ezEdge.fends} and ${ezEdge0.fends} of ${ezEdge.n}), the rest the harder stumble`);
+  ok(ezEq.n === ezEq0.n && ezEdge.n === ezEdge0.n && ezEq.draws === ezEq0.draws && ezEdge.draws === ezEdge0.draws, `the break is as likely as it was: as many broken tackles at a sprint as without, on the same draws (${ezEq.n} and ${ezEq0.n}; ${ezEdge.n} and ${ezEdge0.n})`);
+  const kd = tally(0, 1, true, { diff:0, kids:true, kidsR:1 }), hd = tally(0, 1, true, { diff:2 }), nm = tally(0, 1, true, { diff:1 }), cpu = tally(0, 1, true, { diff:0 }, 1);
+  ok(kd.kids && kd.n > 500 && kd.fends === kd.n && kd.odd === 0, `Kids, which reads level 0: at a sprint every broken tackle is still a Fend (${kd.fends} of ${kd.n})`);
+  ok(nm.n > 1000 && nm.fends === nm.n && hd.n > 1000 && hd.fends === hd.n, `Normal and Hard: at a sprint every broken tackle is still a Fend (${nm.fends} of ${nm.n}, ${hd.fends} of ${hd.n})`);
+  ok(cpu.n > 1000 && cpu.fends === cpu.n && cpu.odd === 0, `Easy, a CPU side's carrier at a sprint: every broken tackle is still a Fend (${cpu.fends} of ${cpu.n})`);
+  const two0 = tally(0, 1, true, { diff:0, humans:[true, true], levels:[0, 0] }), two1 = tally(0, 1, true, { diff:0, humans:[true, true], levels:[0, 0] }, 1);
+  const twoN = tally(0, 1, true, { diff:1, humans:[true, true], levels:[1, 1] }, 1);
+  ok(two0.n > 1000 && two0.fends === 0 && two0.hard === two0.n && two1.n > 1000 && two1.fends === 0 && two1.hard === two1.n, `Two Player on Easy: both seats' carriers at a sprint, no Fend on its own and the harder stumble (${two0.hard} of ${two0.n}, ${two1.hard} of ${two1.n})`);
+  ok(twoN.fends === twoN.n, `Two Player on Normal: at a sprint every broken tackle is still a Fend (${twoN.fends} of ${twoN.n})`);
+  CONTACT.fend.easy = null;
+  const old = tally(0, 1, true, { diff:0 });
+  ok(old.fends === old.n && old.n === ezEq.n, `fend.easy null is the old rule: Easy, your carrier at a sprint, every broken tackle a Fend (${old.fends} of ${old.n})`);
+  reset();
 }
 done('18 fend');
 
