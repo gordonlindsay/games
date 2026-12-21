@@ -91,6 +91,8 @@ const WORLD = X.TEAM_LISTS.filter(l => l.world), CLUBS = WORLD.flatMap(l => l.te
 // 7. In Chromium, in English, French, Spanish, Italian and Japanese at 844x390, 667x375 and 568x320: every world group's button and every
 //    world club's card on Quick Match (Your Team, and beside it the Opponent on another world group), the Filter's every world country and
 //    league with its Teams, and the Competitions tier with a world club as My Team: nothing cut, nothing under 44px, no scroll, no page error.
+//    Then the same in the iPhone game (app/scripts/standalone.mjs's game.js, served from the same page), whose plain league names the web
+//    never shows: League 2 Buenos Aires in Japanese was cut there and nowhere else (21 Dec 2026).
 //    Where Playwright is installed (tools/lang-screens.mjs says how); NO_BROWSER=1 skips it.
 await browserChecks();
 
@@ -112,7 +114,13 @@ async function browserChecks() {
   try { browser = await chrome.launch(); } catch (e) { console.log('skip the browser checks: Chromium would not start (' + e.message.split('\n')[0] + ')'); return; }
   const dir = fileURLToPath(new URL('../', import.meta.url));
   const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.webmanifest':'application/manifest+json', '.json':'application/json' };
+  /* The iPhone game too (app/scripts/standalone.mjs): its game.js, from the same page, where the leagues have their plain names (Argentina
+     League 2 Buenos Aires) that the web game never shows, so its cards and Filter are measured as the web's are. */
+  let iphone = null;
+  try { iphone = (await import('../../app/scripts/standalone.mjs')).standalone(); } catch (e) { console.log('the iPhone game not built (' + e.message.split('\n')[0] + '): its screens unchecked'); }
+  let build = 'web';
   const server = http.createServer((req, res) => {
+    if (build === 'iphone' && new URL(req.url, 'http://x').pathname === '/game.js') { res.writeHead(200, { 'content-type':'text/javascript' }); res.end(iphone); return; }
     if (resultsServe(req.url, res)) return;
     const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
     if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -122,8 +130,8 @@ async function browserChecks() {
   const base = `http://127.0.0.1:${server.address().port}/index.html`;
   const UNION = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' };
   try {
-    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
-      const at = `${lang} ${w}x${h}`;
+    for (build of iphone ? ['web', 'iphone'] : ['web']) for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+      const at = `${build === 'iphone' ? 'iPhone ' : ''}${lang} ${w}x${h}`;
       const SAVE = { settings:{ tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop', 'maul'], coach:false, played:5, myClub:'BEZ', myNat:'FRA', ...(lang === 'en' ? {} : { lang }), union:UNION[lang] }, profile:{ age:'adult', gender:'male', look:null } };
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, hasTouch:true });
       await ctx.addInitScript(v => { try { localStorage.setItem('tryline.v1', v); } catch (e) { /* none */ } }, JSON.stringify(SAVE));

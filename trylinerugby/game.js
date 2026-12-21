@@ -8256,7 +8256,7 @@ LANG_WORDS.ja = {
   "Japan Kyushu League":"九州リーグ",
   "Kyushu League":"九州リーグ",
   "Argentina League 2 Buenos Aires":"アルゼンチン2部リーグ・ブエノスアイレス",
-  "League 2 Buenos Aires":"2部リーグ・ブエノスアイレス",
+  "League 2 Buenos Aires":"ブエノス・アイレス",
   "Argentina League 2 Interior Zone 1":"アルゼンチン2部リーグ・地方ゾーン1",
   "Interior Zone 1":"地方ゾーン1",
   "Argentina League 2 Interior Zone 2":"アルゼンチン2部リーグ・地方ゾーン2",
