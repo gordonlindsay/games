@@ -1081,6 +1081,7 @@ C.setCups(false);                                    // no cups unless a section
 //     every target 44px, nothing over anything and no name cut off, the open games then Contact Games for the grown-up levels only, a
 //     controller's ring and the keyboard's Tab reaching every game and Back to Career, and a game pressed with the ring opening its card;
 //     16b, a quick double tap on Start Career, the Career box or full time's Continue answering nothing on the card it opens (tapThrough)
+//     16c, a double tap or a mash on the last round's full time Continue and the season's end Continue doing what one tap does (seasonEndThrough)
 await browserChecks();
 
 console.log(`Career: ${passed} passed, ${failed} failed`);
@@ -1167,7 +1168,60 @@ async function browserChecks() {
       await ctx.close();
     }
     await tapThrough(browser, base, SAVE);
+    await seasonEndThrough(browser, base, SAVE);
   } finally { await browser.close(); server.close(); }
+}
+/* 16c. (21 Dec 2026, the review of the T1 and T2 fix) careerOpen's other screens. After the last league round full time's Continue brings the
+   season's end, whose Start New Career sits under its right half at 844x390 and 667x375: a mash (a tap every 150ms) armed it and then wiped
+   the career, and a double tap landed on its Back to Menu or Continue; and the season's end's Continue brings the hub, whose Training or
+   Draw took the second tap. At 844x390, 667x375 and 568x320, touch, at three points across each button: a double tap 100ms apart and a mash
+   of six taps 150ms apart leave the screen and the career as one tap does. Then, after a pause, Start New Career still takes two taps. */
+async function seasonEndThrough(browser, base, SAVE) {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const START = { name:'Sam', pos:'B', num:10, league:'sur', cat:'men', proMode:false };
+  const lastRound = page => page.evaluate(S0 => { const T = window.__tryline; T.store.setTier('full'); T.career.start({ ...S0, club:T.teams.CLUBS[3] }); const cr = T.career.get(), c = cr.season;
+    const order = [1, 2, 3, 4, 5]; order.splice(0, 0, c.user); const rk = i => order.indexOf(i);
+    c.results = c.fixtures.slice(0, 4).map(rd => rd.map(([h, a]) => (rk(h) < rk(a) ? { h, a, hs:20, as:0, ht:4, at:0 } : { h, a, hs:0, as:20, ht:0, at:4 }))); c.round = 4;
+    T.career.open(); if (T.careerLife.dilemma(cr)) T.careerLife.pick(0); T.careerLife.settle(); T.career.play(); }, START);
+  const FLOWS = {
+    'the last round\'s full time Continue': { btn:'#br-go', setup:async page => {
+      await lastRound(page);
+      await wait(300); await page.evaluate(() => { const T = window.__tryline, M = T.kits.M(); M.score[0] = 30; M.score[1] = 0; M.tries[0] = 6; M.tries[1] = 0; T.clarity.finishMatch(); }); await wait(300);
+    } },
+    'the season\'s end Continue': { btn:'#ce-go', setup:page => page.evaluate(S0 => { const T = window.__tryline; T.store.setTier('full'); T.career.start({ ...S0, club:T.teams.CLUBS[3] }); const cr = T.career.get(), c = cr.season;
+      const order = [1, 2, 3, 4, 5]; order.splice(0, 0, c.user); const rk = i => order.indexOf(i);
+      c.results = c.fixtures.map(rd => rd.map(([h, a]) => (rk(h) < rk(a) ? { h, a, hs:20, as:0, ht:4, at:0 } : { h, a, hs:0, as:20, ht:0, at:4 }))); c.round = 5;
+      for (const k in cr.skills) cr.skills[k] = 50; T.career.open(); }, START) },
+  };
+  const read = page => page.evaluate(() => { const T = window.__tryline, c = T.career.get(), s = JSON.parse(localStorage.getItem('tryline.v1') || '{}');
+    return JSON.stringify([[...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join(), c && [c.name, c.year, c.phase, c.club && c.club.id], s.career ? [s.career.name, s.career.year, s.career.phase] : null, document.getElementById('ce-new').textContent]); });
+  const open = async (w, h) => {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+    const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(s => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('tryline.v1', JSON.stringify(s)); sessionStorage.setItem('seeded', '1'); } } catch (e) { /* blocked */ } }, SAVE);
+    await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(300);
+    return { ctx, page, errors };
+  };
+  const box = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); e.scrollIntoView({ block:'nearest' }); const r = e.getBoundingClientRect(); return { l:r.left, t:r.top, w:r.width, h:r.height }; }, sel);
+  for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) for (const [name, F] of Object.entries(FLOWS)) for (const fx of [0.2, 0.5, 0.85]) {
+    const kind = `${w}x${h} ${name} at ${Math.round(fx*100)}% across`, at = b => ({ x:b.l + b.w*fx, y:b.t + b.h/2 });
+    let { ctx, page, errors } = await open(w, h); await F.setup(page); let p = at(await box(page, F.btn));
+    await page.touchscreen.tap(p.x, p.y); await wait(700); const one = await read(page); await ctx.close();
+    for (const [how, n, gap] of [['a double tap 100ms apart', 2, 100], ['a mash of six taps 150ms apart', 6, 150]]) {
+      ({ ctx, page, errors } = await open(w, h)); await F.setup(page); p = at(await box(page, F.btn));
+      for (let i = 0; i < n; i++) { await page.touchscreen.tap(p.x, p.y); await wait(gap); }
+      await wait(700 - gap); const got = await read(page);
+      ok(got === one, `${kind}: ${how} does what one tap does (${got === one ? JSON.parse(one)[0] : one + ' -> ' + got})`);
+      if (n === 6 && JSON.parse(one)[0] === 's-career-end') {   // a pause, then Start New Career still takes two taps
+        const b = await box(page, '#ce-new'), q = { x:b.l + b.w/2, y:b.t + b.h/2 };
+        await page.touchscreen.tap(q.x, q.y); await wait(700); const armed = JSON.parse(await read(page));
+        await page.touchscreen.tap(q.x, q.y); await wait(500); const gone = JSON.parse(await read(page));
+        ok(/^Tap Again/.test(armed[3]) && armed[1] && gone[0] === 's-career-new', `${kind}: after a pause Start New Career asks again, then starts a new career (${armed[3]}; ${gone[0]})`);
+      }
+      ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+  }
 }
 /* 16b. (21 Dec 2026, the build 17 playtest, T1 and T2) One tap read twice across a screen change: Start Career, the home's Career box and
    full time's Continue each bring the dilemma card up where the button was, so the second tap of a quick double tap answered it (Train

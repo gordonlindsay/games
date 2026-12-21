@@ -36608,12 +36608,19 @@ function careerClubPick(t, list) {                   // a club picked: his, with
   renderCareerNew(); careerShow('s-career-new');
 }
 /* ---------- the hub ---------- */
+/* (21 Dec 2026, the review of T1 and T2) careerOpen's screens come up where the last screen's button was: full time's Continue after the last
+   round brings the season's end, whose Start New Career sits under it (a mash armed it, then wiped the career), Back to Menu or Continue;
+   and the season's end's Continue brings the hub, whose Training, Draw or Play Match took the second tap. Every button careerOpen puts up
+   holds a pointer's or a controller's press for CAREER_PICK_HOLD, and a mash for as long as it goes on (careerTapEarly, src/career-life.js). */
+let careerOpenAt = -Infinity;
+const careerHeld = e => careerTapEarly(e, careerOpenAt);
 // A new player, a finished match or a change of phase can bring news. Back buttons also call this, with a click event.
 function careerOpen(advanced = false) {
   if (!storeSeasonFree() && !storeGate('career', careerOpen)) return;   // the first season is free, the rest of Career the Full Game's (src/store.js); a career under way stays saved
   if (!career) { careerNewOpen(); return; }
   if (careerRepair(career)) save();                        // a season or a window's offers dropped on load: drawn again now
   let decision;
+  careerOpenAt = performance.now();                        // the hub or the screen between phases, just up: the tap that brought it, read twice, presses nothing (careerTapEarly)
   if (!careerAhead(career)) {
     decision = renderCareerEnd(); careerShow('s-career-end');
   } else {
@@ -36676,15 +36683,17 @@ function renderCareer() {
   $('cr-player').textContent=cr.path?.trial ? T_('Position Trial') : T_('My Career');                              // the bars on the card, and this round's dilemma (src/career-life.js)
 }
 $('b-career').addEventListener('click', () => { ac(); careerOpen(); });
-$('cr-play').addEventListener('click', () => { if (careerLifeFresh()) return; careerLast = null; careerPlay(); });   // not the second tap of an answer (src/career-life.js)
+$('cr-play').addEventListener('click', e => { if (careerLifeFresh() || careerHeld(e)) return; careerLast = null; careerPlay(); });   // not the second tap of an answer (src/career-life.js), nor of the button that opened the hub
 $('cr-play').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.preventDefault) e.preventDefault(); });   // nor Enter held on from a choice
-$('cr-train').addEventListener('click', () => { if (careerCanTrain(career)) { renderCareerTrain(); careerShow('s-career-train'); } });
-$('cr-table').addEventListener('click', () => {
+$('cr-train').addEventListener('click', e => { if (!careerHeld(e) && careerCanTrain(career)) { renderCareerTrain(); careerShow('s-career-train'); } });
+$('cr-table').addEventListener('click', e => {
+  if (careerHeld(e)) return;
   if (careerDrawOn(career)) { renderCareerDraw(); careerShow('s-career-draw'); return; }   // a cup's Table is its draw
   if (!career.season) return; renderCareerTable(); careerShow('s-career-table');
 });
-$('cr-back').addEventListener('click', () => goHome($('b-career')));   // back on Career, as New's Back
-$('cr-reset').addEventListener('click', () => {
+$('cr-back').addEventListener('click', e => { if (!careerHeld(e)) goHome($('b-career')); });   // back on Career, as New's Back
+$('cr-reset').addEventListener('click', e => {
+  if (careerHeld(e)) return;
   if (!careerResetArmed) { careerResetArmed = true; confirmArm(); $('cr-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;                               // a quick double tap only asks (CONFIRM, ui-menus.js)
   careerEnd(); goHome();
@@ -36771,13 +36780,13 @@ function renderCareerEnd() {
   if (first) {                                       // his first call-up: the country is the choice, and the choice starts the window (no tiles: Called Up and the twelve fill the screen)
     body.innerHTML += `<p class="lbl cr-pick">${T_('Pick Your Country')}</p>
       <div class="cr-nations">${careerCallUps(cr).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
-    for (const b of body.querySelectorAll('[data-n]')) { storeMark(b, 'career'); b.addEventListener('click', () => careerOn(b.dataset.n)); }
+    for (const b of body.querySelectorAll('[data-n]')) { storeMark(b, 'career'); b.addEventListener('click', e => { if (!careerHeld(e)) careerOn(b.dataset.n); }); }
     act.innerHTML = '';
     return true;   // the first call-up asks the player to pick a country
   }
   act.innerHTML = `<button class="btn primary" id="ce-go">${T_('Continue')}</button>`;
   storeMark($('ce-go'), 'career');
-  $('ce-go').addEventListener('click', () => careerOn());
+  $('ce-go').addEventListener('click', e => { if (!careerHeld(e)) careerOn(); });
 }
 /* The transfer window: each offer a club's card (its kit, name, rating, stars and league), and his own club's card to Stay, in equal parts. */
 function careerOfferHtml(t, id, lbl) {
@@ -36791,7 +36800,7 @@ function renderCareerMove() {
   $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills));
   const offers = (cr.offers || []).map(careerClubById).filter(Boolean);
   body.innerHTML = `<div class="cr-offers" style="--n:${offers.length + 1}">${offers.map(t => careerOfferHtml(catSide(t, cat), t.id, T_(careerLeagueName(careerListOf(t).key)))).join('')}${careerOfferHtml(team, '', T_('Stay'))}</div>`;
-  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', () => careerOpen(careerSign(b.dataset.sign)));
+  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', e => { if (!careerHeld(e)) careerOpen(careerSign(b.dataset.sign)); });
   $('ce-act').innerHTML = '';
 }
 /* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. */
@@ -36801,8 +36810,11 @@ function careerRestart() {
   careerRestartArmed = false; careerEnd(); careerNewOpen();
   return true;
 }
-$('ce-new').addEventListener('click', careerRestart);
-$('ce-back').addEventListener('click', goHome);
+$('ce-new').addEventListener('click', e => {
+  if (!careerHeld(e)) { careerRestart(); return; }
+  if (careerRestartArmed) { careerRestartArmed = false; $('ce-new').textContent = T_('Start New Career'); }   // a held press never leaves it armed
+});
+$('ce-back').addEventListener('click', e => { if (!careerHeld(e)) goHome(); });
 
 /* the first controller press lands on the screen's main action: his own club on the club screen, Stay in the transfer window (a
    mashed button never signs him anywhere), the first country at a call-up */
@@ -36866,7 +36878,7 @@ function sevenOpen(journal=false,pick=0){
   careerShow('s-seven');
   if(pick){const target=list.querySelector('[aria-pressed="true"]');if(target)setFocus(target);}
 }
-$('cr-player').addEventListener('click',()=>sevenOpen());
+$('cr-player').addEventListener('click',e=>{if(!careerHeld(e))sevenOpen();});
 $('seven-back').addEventListener('click',careerOpen);
 [...$('seven-tabs').children].forEach((el,i)=>el.addEventListener('click',()=>sevenOpen(i)));
 DEFAULT_FOCUS['s-seven']=()=>$('seven-list').querySelector('[aria-pressed="true"]')||$('seven-back');
@@ -38605,7 +38617,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   career:{ UNION:CAREER_UNION, homeFits:careerHomeFits, clubHome, callUps:careerCallUps, create:careerCreate, start:careerStart, clean:cleanCareer, get:() => career, set:c => { career = c; }, newSeason:careerNewSeason, ahead:careerAhead, outcome:careerOutcome, next:careerNext, advance:careerAdvance, sign:careerSign, offers:careerOffers, target:careerTarget, repair:careerRepair, league:careerLeague, leagueKey:careerLeagueKey, nations:careerNations, end:careerEnd, trainDone:careerTrainDone, train:careerTrain, drills:careerDrills, play:careerPlay, matchOpts:careerMatchOpts, arm:careerArm, record:careerRecordResult, natOf:careerNatOf, ability:careerAbility, natFor:careerNatFor, overall:careerOverall, skills:careerSkills, teamFor:careerTeamFor, opponents:careerOpponents, deedGains:careerDeedGains, fade:careerFade, sprintDrain:careerSprintDrain, open:careerOpen, newOpen:careerNewOpen, newGo:careerNewGo, lookOpen:careerLookOpen, lookSet:careerLookSet, look:careerLook, LOOK:CAREER_LOOK, BUILDS:CAREER_BUILDS, clubOpen:careerClubOpen, clubPick:careerClubPick, render:renderCareer, renderEnd:renderCareerEnd, restart:careerRestart, catPick:careerCatPick, draft:() => careerDraft, cat:careerCat, eyebrow:careerEyebrow, renderTrain:renderCareerTrain, renderTable:renderCareerTable, renderHome:renderCareerHome, last:() => careerLast, drillIds:() => PRACTICE_DRILLS.map(d => d.id), scoreGoal, mark:careerMark, cups:careerCups, setCups:v => { careerCupsHook = v; }, PHASES:CAREER_PHASES, CALL:CAREER_CALL, MOVE:CAREER_MOVE, EURO:CAREER_EURO, HOME:CAREER_HOME, KINDS:CAREER_KINDS, CUP_NAME:CAREER_CUP_NAME, START:CAREER_START, TRAIN:CAREER_TRAIN, DRILL_SKILL:CAREER_DRILL_SKILL, DEED_CAP:CAREER_DEED_CAP, POS:CAREER_POS, SHADE:CAREER_SHADE, DIFF, diffOf },
   seven:{migrate:sevenMigrate,assessment:sevenAssessment,roles:SEVEN,change:sevenChange,decide:sevenDecide,ready:sevenReady,story:sevenStory,open:sevenOpen,status:sevenStatus},
   careerPro:{ PRO, pinned:proPinned, run:proRun, spirit:proSpirit, open:proOpen, pass:proPass, carrier:proCarrier, canCall:proCanCall, call:proCall, calling:proCalling, skip:proSkip, mark:proMark, modePick:careerModePick, draft:() => careerDraft },
-  careerLife:{ ART:DILEMMA_ART, art:dilemmaArt, artKey:dilemmaArtKey, LIFE:CAREER_LIFE, KEYS:CAREER_LIFE_KEYS, COL:CAREER_LIFE_COL, DILEMMAS:CAREER_DILEMMAS, PLANS:CAREER_DILEMMA_PLANS, fresh:careerLifeNew, clean:careerLifeClean, spirit:careerSpirit, morale:careerMorale, energy:careerEnergy, tired:careerLifeTired, plan:careerDilemmaPlan, dilemma:careerDilemma, key:careerDilemmaKey, choose:careerLifeChoose, pick:careerLifePick, settle:() => { careerPickAt = careerAskAt = careerHeldAt = -Infinity; }, hold:CAREER_PICK_HOLD, train:careerLifeTrain, round:careerLifeRound, arm:careerLifeArm, hands:careerLifeHands, pass:careerLifePass, support:careerLifeSupport, chip:careerLifeChip, barsHtml:careerLifeBarsHtml, dilemmaHtml:careerDilemmaHtml, render:careerLifeRender, hash:careerLifeHash },
+  careerLife:{ ART:DILEMMA_ART, art:dilemmaArt, artKey:dilemmaArtKey, LIFE:CAREER_LIFE, KEYS:CAREER_LIFE_KEYS, COL:CAREER_LIFE_COL, DILEMMAS:CAREER_DILEMMAS, PLANS:CAREER_DILEMMA_PLANS, fresh:careerLifeNew, clean:careerLifeClean, spirit:careerSpirit, morale:careerMorale, energy:careerEnergy, tired:careerLifeTired, plan:careerDilemmaPlan, dilemma:careerDilemma, key:careerDilemmaKey, choose:careerLifeChoose, pick:careerLifePick, settle:() => { careerPickAt = careerAskAt = careerHeldAt = careerOpenAt = -Infinity; }, hold:CAREER_PICK_HOLD, train:careerLifeTrain, round:careerLifeRound, arm:careerLifeArm, hands:careerLifeHands, pass:careerLifePass, support:careerLifeSupport, chip:careerLifeChip, barsHtml:careerLifeBarsHtml, dilemmaHtml:careerDilemmaHtml, render:careerLifeRender, hash:careerLifeHash },
   traits:{ TRAITS, TRAIT, teamStars, teamTraitNames, careerTraitIds, arm:traitsArm, on:traitOn, call:traitCall, marks:traitMarks, kicker:traitKicker, band:traitBand, hash:traitHash, chips:careerTraitChips, doKick, penChoice, catchBall, updateBallAir, goalKick, steer },
   importer:{ levelFrom:importLevelFrom, level:importLevel, top:importTop, levelStep:importLevelStep, url:importUrl, parse:importParse, read:importRead, fetch:importRequest, fetchWith:importFetch, service:importService, cleanWeb:importClean, body:importBody, nav:importNav, SERVICE:IMPORT_SERVICE, WEB:IMPORT_WEB, serviceUrl:() => importServiceUrl, setService:u => { importServiceUrl = typeof u === 'string' && u ? u : IMPORT_SERVICE; }, doc:importDoc, fit:importFit, focusEl:importFocusEl, ABILITIES, name:importName, personal:importPersonal, short:importShort, same:importSame, sides:importSides, save:importSave, clean:cleanImportLeague, others:importOthers, teams:importTeams, shown:importShown, open:importOpen, go:importGo, run:importRun, alt:importAlt, render:importRender, state:() => importUi, league:() => importLeague, setLeague:v => { importLeague = v; }, http:importHttp, gate:importGate, setGate:f => { importGateHook = f; }, POOL:IMPORT_POOL, MAX_REQUESTS:IMPORT_MAX_REQUESTS, MAX_SIDES:IMPORT_MAX_SIDES, UA:IMPORT_UA, SOURCES:IMPORT_SOURCES, MSG:IMPORT_MSG },
   sduel:{ SDUEL, state:() => sduel, open:sduelOpen, begin:sduelBegin, fresh:sduelFresh, turn:sduelTurn, leave:sduelLeave, rematch:sduelRematch, back:sduelBack, view:sduelView, pool:sduelPool, draw:sduelDraw, beat:sduelBeat, points:sduelPoints, state2:sduelState, winner:sduelWinner, who:sduelWho, name:sduelName, stream:sduelStream, hash:sduelHash, deal:sduelDeal, measure:sduelMeasure, half:sduelHalf, rnd:() => rnd, RND_BASE, len:() => sduelLen, tap:v => { sduelTap = v; } },   // the Skills Duel (src/duel.js)
