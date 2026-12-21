@@ -573,6 +573,7 @@ function addPlayer(mem, name, steps = []) {
   // d. the answer late, Ben's read failing: the whole answer was thrown away, so Ann played a fresh game and Cat stayed away
   // e. every read failing, then a launch where Preferences works: that launch trusted the fresh game and copied it over Ann's save.
   //    The same with Preferences never answering at all. A purchase made in the fresh game is kept with her save
+  // f. (Codex's review of 84e4988) the answer late, only tryline.v1's read failing: the index and parked saves it read were thrown away
   {
     const UNREAD = 'tryline.native.unread';
     const ids = () => (P.list() ? P.list().list.map(e => e.id).join() : '');
@@ -607,6 +608,18 @@ function addPlayer(mem, name, steps = []) {
     ok(nameIn(mem.get(V1)) === 'Ann' && nameIn(prefs.get(V1)) === 'Ann' && nameIn(mem.get(K('p3'))) === 'Cat' && ids() === 'p1,p2,p3' && lists(prefs.get(IDX)) === 'p1,p2,p3' && !A.late && P.ready() === false, `the answer late, Ben's read failing: Ann's save and Cat back, Ben still listed in both (${nameIn(mem.get(V1))}; ${ids()}; ${lists(prefs.get(IDX))})`);
     Preferences.get = get0; log.length = 0; await launch();
     ok(asked(K('p2')) && nameIn(mem.get(K('p2'))) === 'Ben' && ids() === 'p1,p2,p3' && nameIn(prefs.get(V1)) === 'Ann', 'and the next launch brings Ben back');
+    // f. (21 Dec 2026, Codex's review of 84e4988) the answer late, tryline.v1's read failing, every other read answered: the index and the
+    //    parked saves it did read were thrown away, so Ben and Cat stayed missing for the launch. Now they are back at once, listed, and
+    //    the fresh game Ann plays meanwhile is still never copied over her save, tryline.v1 marked to ask again
+    reset(); mem = new Map(); failOn(k => k === V1); A.wait = 5;
+    { let open; getGate = new Promise(r => { open = r; }); fresh(); P.reset(); N.boot(() => { X.load(); });
+      await new Promise(r => setTimeout(r, 20)); await flush();
+      getGate = null; open(); await flush(); await new Promise(r => setTimeout(r, 20)); await flush(); }
+    A.wait = 2000; X.save(); await flush();
+    ok(nameIn(mem.get(K('p2'))) === 'Ben' && nameIn(mem.get(K('p3'))) === 'Cat' && ids() === 'p1,p2,p3' && lists(mem.get(IDX)) === 'p1,p2,p3', `the answer late, tryline.v1's read failing: Ben and Cat back at once and listed (${nameIn(mem.get(K('p2')))}, ${nameIn(mem.get(K('p3')))}; ${ids()}; ${lists(mem.get(IDX))})`);
+    ok(prefs.get(V1) === start.get(V1) && A.hold && !log.some(([m, k]) => m === 'set' && k === V1) && json(parse(mem.get(UNREAD))) === json([V1]) && P.ready() === false, `and the fresh game is never copied over Ann's save, tryline.v1 marked to ask again (${mem.get(UNREAD)}; hold ${A.hold})`);
+    Preferences.get = get0; log.length = 0; await launch(); X.save(); await flush();
+    ok(asked(V1) && nameIn(mem.get(V1)) === 'Ann' && nameIn(prefs.get(V1)) === 'Ann' && ids() === 'p1,p2,p3' && lists(prefs.get(IDX)) === 'p1,p2,p3' && !mem.has(UNREAD), `and the next launch brings Ann's save back, everyone listed in both (${ids()}; ${lists(prefs.get(IDX))})`);
     // e.
     for (const how of ['fail', 'silent']) {
       reset(); mem = new Map();

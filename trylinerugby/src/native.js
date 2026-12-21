@@ -106,7 +106,7 @@ function nativeBoot(go) {
     nativeUnreadSet(fail);                                   // tryline.v1 or the index unread: the next launch asks again; else nothing left to ask
     if (!fail.length) nativeApp.asking = null;               // answered: a player still without a save is dropped now (playersBoot), not before
     else nativeAskingFailed();                               // a player whose save could not be read stays listed, in the web view and the copy
-    if (done) { if (!fail.includes(STORE)) nativeLate(saved, extra); return; }   // late: what it did read goes back (tryline.v1 and every save it could read); a player it could not stays listed
+    if (done) { if (!fail.includes(STORE)) nativeLate(saved, extra); else nativeLateMore(extra); return; }   // late: what it did read goes back (tryline.v1 and every save it could read); a player it could not stays listed
     if (!fail.includes(STORE)) nativeApp.hold = false;       // tryline.v1's own copy unread: nothing copied over it, as when Preferences is slow
     finish(saved, extra);
   }), () => { nativeApp.hold = false; finish(null); });
@@ -116,13 +116,21 @@ function nativeBoot(go) {
    goHome (nativePutBack), and until then nothing is copied over it. */
 function nativeLate(saved, extra) {
   if (typeof saved !== 'string') {                          // Preferences holds no tryline.v1 the web view lacks, so the game's save is copied whatever was copied before
-    if (extra) { nativePutMore(extra); try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersRedraw === 'function') playersRedraw(); } catch (e) { /* settled at the next launch */ } }   // parked saves the web view lacked: back at once, as nothing plays them, and on Who's Playing? with their names
+    nativeLateMore(extra);
     nativeApp.hold = false; nativeApp.mirrored = null; nativeMirror();
     if (typeof playersSettled === 'function') playersSettled();   // player actions open again: no Players are still loading left up
     return;
   }
   nativeApp.late = saved; nativeApp.lateMore = extra || null;
   if (!playing() && !practice) goHome();
+}
+/* Parked saves, the backup and the index the web view lacked, read late: back at once, as nothing plays them, and on Who's Playing? with
+   their names. Also where tryline.v1's own read failed (Codex's review, 21 Dec 2026: those were thrown away, so the other players stayed
+   missing for the launch); its copy stays held then, nothing copied over it, and the next launch asks for it again (NATIVE_UNREAD). */
+function nativeLateMore(extra) {
+  if (!extra) return;
+  nativePutMore(extra);
+  try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersRedraw === 'function') playersRedraw(); } catch (e) { /* settled at the next launch */ }
 }
 /* goHome calls this first: the late copy into storage and into the game. A purchase made meanwhile is kept with it. */
 function nativePutBack() {
