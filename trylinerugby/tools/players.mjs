@@ -569,6 +569,7 @@ function addPlayer(mem, name, steps = []) {
   // The review of that fix (21 Dec 2026), each case of a web view wiped by iOS and a Preferences read failing:
   // a. only Ben's save unread, Preferences on time: Ben was dropped from both indexes, as he was in no index the web view still had
   // b. the same with an older index in the web view that lacks him: he keeps the place Preferences' index gives him
+  // c. only the backup unread: nothing of a player's is unread, so player actions open as ever
   {
     const UNREAD = 'tryline.native.unread';
     const ids = () => (P.list() ? P.list().list.map(e => e.id).join() : '');
@@ -590,6 +591,10 @@ function addPlayer(mem, name, steps = []) {
     ok(ids() === 'p1,p3,p2' && lists(prefs.get(IDX)).split(',').sort().join() === 'p1,p2,p3' && prefs.get(K('p2')) === start.get(K('p2')), `an older index in the web view without Ben, his save unread: he keeps his place, in both (${ids()}; ${lists(prefs.get(IDX))})`);
     Preferences.get = get0; log.length = 0; await launch();
     ok(asked(K('p2')) && nameIn(mem.get(K('p2'))) === 'Ben', 'and the next launch brings his save back');
+    // c.
+    reset(); mem = new Map([[V1, start.get(V1)], [BAK, start.get(BAK)], [IDX, start.get(IDX)], [K('p3'), start.get(K('p3'))]]); failOn(k => k === BAK);
+    await launch(); X.save(); await flush();
+    ok(nameIn(mem.get(K('p2'))) === 'Ben' && ids() === 'p1,p2,p3' && P.ready() === true && !A.asking && prefs.get(BAK) === start.get(BAK), `only the backup unread: Ben back and player actions open (ready ${P.ready()}, asking ${json(A.asking)})`);
     Preferences.get = get0;
   }
   delete globalThis.Capacitor; P.reset();

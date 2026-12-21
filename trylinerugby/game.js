@@ -37957,6 +37957,9 @@ function nativeAsk(key) {
   const no = () => { nativeApp.failed.push(key); return null; };
   try { return Promise.resolve(p.get({ key })).catch(no); } catch (e) { return Promise.resolve(no()); }
 }
+/* The keys whose failed read holds the start unanswered: every one but the backup, which only Remove reads and which is never copied over
+   while the web view lacks it, so a failed read of it never holds a player back (the review, 21 Dec 2026). */
+const nativeFailed = () => nativeApp.failed.filter(k => typeof PLAYERS_BAK !== 'string' || k !== PLAYERS_BAK);
 /* The players whose parked save Preferences could not read: kept in the index (playersBoot), and their place in it kept (nativePutMore). */
 function nativeAskingFailed() {
   const ids = nativeApp.failed.map(k => (typeof PLAYERS_PARKED !== 'undefined' ? PLAYERS_PARKED.exec(k) : null)).filter(Boolean).map(m => m[1]);
@@ -37988,7 +37991,7 @@ function nativeBoot(go) {
   setTimeout(() => finish(null), nativeApp.wait);
   const more = nativePlayersSaved();                         // asked alongside, and never rejects (null; a failed read noted on nativeApp.failed)
   nativeSaved().then(saved => more.then(extra => {
-    const fail = nativeApp.failed;                           // keys Preferences could not read: for those it has not answered (nativeAsk)
+    const fail = nativeFailed();                             // keys Preferences could not read: for those it has not answered (nativeAsk)
     if (!fail.length) nativeApp.asking = null;               // answered: a player still without a save is dropped now (playersBoot), not before
     else nativeAskingFailed();                               // a player whose save could not be read stays listed, in the web view and the copy
     if (done) { if (!fail.length) nativeLate(saved, extra); return; }   // a late answer with a failed read is no answer, as one that never came
