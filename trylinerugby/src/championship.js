@@ -13,15 +13,15 @@ function roundRobin(teams) {
 }
 function poisson(l) { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k-1; }
 /* share: the part of a match to play (1, the whole of it, unless given): each side's tries and penalties expected in proportion, the draws
-   the same in number and order, so a whole match is exactly as it always was. Head Coach's Test left early is finished with the share left
-   (hcResolveLive, src/coach.js). */
-function simMatch(c, h, a, share = 1) {                   // pace, power, handling and kicking only: Stamina is left out on purpose, so simulated fixtures read as they always have
+   the same in number and order, so a whole match is exactly as it always was. shareA: the away side's, when it is not the home's (a Head
+   Coach Test left early gives the side that left none of its half's last play: hcResolveLive, src/coach.js). */
+function simMatch(c, h, a, share = 1, shareA = share) {   // pace, power, handling and kicking only: Stamina is left out on purpose, so simulated fixtures read as they always have
   const H = c.teams[h], A = c.teams[a];
   const atk = n => (n.pace + n.handling)/2, def = n => (n.power + n.handling)/2;
   const ht = poisson(clamp(2.5 + (atk(H)-def(A))*0.6 + 0.25, 0.5, 5)*share);
-  const at = poisson(clamp(2.5 + (atk(A)-def(H))*0.6, 0.5, 5)*share);
-  const pts = (n, t) => { let s = t*5; for (let i = 0; i < t; i++) if (rnd() < 0.5 + n.kicking*0.06) s += 2; return s + poisson((1.2 + n.kicking*0.2)*share)*3; };
-  return { h, a, hs:pts(H, ht), as:pts(A, at), ht, at };
+  const at = poisson(clamp(2.5 + (atk(A)-def(H))*0.6, 0.5, 5)*shareA);
+  const pts = (n, t, sh) => { let s = t*5; for (let i = 0; i < t; i++) if (rnd() < 0.5 + n.kicking*0.06) s += 2; return s + poisson((1.2 + n.kicking*0.2)*sh)*3; };
+  return { h, a, hs:pts(H, ht, share), as:pts(A, at, shareA), ht, at };
 }
 /* Six teams: yours and five others. The championship keeps its own copy, so editing a team later can't change one under way.
    The five are whoever was passed in (a random draw, at the team screen). You play the weakest of them first and the

@@ -16108,15 +16108,15 @@ function roundRobin(teams) {
 }
 function poisson(l) { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k-1; }
 /* share: the part of a match to play (1, the whole of it, unless given): each side's tries and penalties expected in proportion, the draws
-   the same in number and order, so a whole match is exactly as it always was. Head Coach's Test left early is finished with the share left
-   (hcResolveLive, src/coach.js). */
-function simMatch(c, h, a, share = 1) {                   // pace, power, handling and kicking only: Stamina is left out on purpose, so simulated fixtures read as they always have
+   the same in number and order, so a whole match is exactly as it always was. shareA: the away side's, when it is not the home's (a Head
+   Coach Test left early gives the side that left none of its half's last play: hcResolveLive, src/coach.js). */
+function simMatch(c, h, a, share = 1, shareA = share) {   // pace, power, handling and kicking only: Stamina is left out on purpose, so simulated fixtures read as they always have
   const H = c.teams[h], A = c.teams[a];
   const atk = n => (n.pace + n.handling)/2, def = n => (n.power + n.handling)/2;
   const ht = poisson(clamp(2.5 + (atk(H)-def(A))*0.6 + 0.25, 0.5, 5)*share);
-  const at = poisson(clamp(2.5 + (atk(A)-def(H))*0.6, 0.5, 5)*share);
-  const pts = (n, t) => { let s = t*5; for (let i = 0; i < t; i++) if (rnd() < 0.5 + n.kicking*0.06) s += 2; return s + poisson((1.2 + n.kicking*0.2)*share)*3; };
-  return { h, a, hs:pts(H, ht), as:pts(A, at), ht, at };
+  const at = poisson(clamp(2.5 + (atk(A)-def(H))*0.6, 0.5, 5)*shareA);
+  const pts = (n, t, sh) => { let s = t*5; for (let i = 0; i < t; i++) if (rnd() < 0.5 + n.kicking*0.06) s += 2; return s + poisson((1.2 + n.kicking*0.2)*sh)*3; };
+  return { h, a, hs:pts(H, ht, share), as:pts(A, at, shareA), ht, at };
 }
 /* Six teams: yours and five others. The championship keeps its own copy, so editing a team later can't change one under way.
    The five are whoever was passed in (a random draw, at the team screen). You play the weakest of them first and the
@@ -18686,8 +18686,8 @@ const hcStageOf = m => (m.age < HC.peak ? 'grow' : m.age < HC.old ? 'prime' : 'd
      from that stream too. The result is locked at kick-off: a Test once started can never be played again, nor simmed instead.
    - A played Test writes hc.live at kick-off ({ kind, round, us, them, ut, tt, t, s }: the score so far, your side first, t the share of the
      match played, s the sheet), checkpointed at each score, at half time, when the app goes to the back and on a quit. Leaving it early
-     (Quit, the app closed, a crash) finishes it without you (hcResolveLive): the fixture's seeded simMatch scaled to the time left, added to
-     the checkpointed score, recorded as Instant is, with a line on its card saying so. On quit at once; otherwise as the game next loads.
+     (Quit, the app closed, a crash) finishes it without you (hcResolveLive): the fixture's seeded simMatch scaled to the time left (the
+     last play of the half left the other side's alone), added to the checkpointed score, recorded as Instant is, with a line on its card saying so. On quit at once; otherwise as the game next loads.
      Instant is refused while hc.live stands.
    - The Easy edge is off in a Head Coach Test (edgeOn, src/edge.js): the chosen difficulty still applies.
    - Skip Ahead (hcSkip): to the next Test, the end of the window, the end of the year, or 1 to 5 years, as Instant in bulk. Pick For Me
@@ -18998,8 +18998,11 @@ function hcSeeded(seed, fn) {
    narrowly ahead could quit as the other attacked and keep the win.
    HC_LAST_PLAY is what the last play is worth in match seconds, its scoring counted: Tests played by the harness's bot put 15 to 17% of a
    120s half's scores in its last play (tools/coach.mjs measures it), 7.5% of a 240s half's and 5% of a 360s half's (about 13s of play,
-   scored in faster than the rest), so 24 leaves a quit there at least that share of the half: never the better bet on average than
-   playing on. */
+   scored in faster than the rest), so 24 leaves a quit there at least that share of the half.
+   The last play of the half you leave is the other side's alone (hcResolveLive): from the hooter a side ahead with the ball plays for time
+   (closeHalf, src/movement.js), so a Test played on is all but lost when the computer leads and has the ball, while a quit there with both
+   sides scoring in what is left gave the side behind a whole last play to come back in (the review of the fix, 21 Dec 2026: 19 quits won
+   of 79 such moments 5s past the hooter, 2 played on). The half's time before its hooter is shared as ever, and later halves in full. */
 const HC_LAST_PLAY = 24;
 const hcPeriodShare = len => (len > 0 ? clamp(Math.min(M.clock, len)/(len + HC_LAST_PLAY), 0, 1) : 0);   // the share of a period gone, held at its hooter's through the last play
 function hcLiveShare() {
@@ -19013,7 +19016,7 @@ function hcLiveShare() {
 function hcLiveMark(at) {
   const hc = headCoach, L = hc && hc.live;
   if (!M || !M.hc || M.hc.done || M.demo || M.two || practice || !L || L.kind !== M.hc.kind || L.round !== M.hc.round) return false;
-  Object.assign(L, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1], t:Math.max(L.t, +at || 0, Math.round(hcLiveShare()*1000)/1000) });
+  Object.assign(L, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1], t:Math.max(L.t, +at || 0, Math.round(hcLiveShare()*1000)/1000), len:M.halfLen });   // len: a half's length, for the last play's share (hcResolveLive)
   if (M.golden) L.g = Math.max(L.g || 0, Math.round(hcPeriodShare(M.halfLen*ARCADE.golden.len)*1000)/1000);   // its last play counted in it, as a half's
   save();
   return true;
@@ -19024,7 +19027,7 @@ function hcLiveMark(at) {
 const HC_LIVE_STEP = 0.05;
 function hcLiveTick() {
   const L = headCoach && headCoach.live;
-  if (L && M && M.hc && !M.hc.done && (M.score[0] !== L.us || M.score[1] !== L.them || M.tries[0] !== L.ut || M.tries[1] !== L.tt || hcLiveShare() - L.t >= HC_LIVE_STEP)) hcLiveMark();
+  if (L && M && M.hc && !M.hc.done && (L.len == null || M.score[0] !== L.us || M.score[1] !== L.them || M.tries[0] !== L.ut || M.tries[1] !== L.tt || hcLiveShare() - L.t >= HC_LIVE_STEP)) hcLiveMark();   // the first step marks the half's length too
 }
 /* A played Test left before full time, finished without you: the fixture's seeded simMatch with each side's scoring scaled to the share of
    the match left, added to the checkpointed score, then recorded as Instant records (the round's other fixtures, form, fitness, the player
@@ -19039,8 +19042,13 @@ function hcResolveLive(hc) {
   teams[f.user] = hcSideFor(hc, f, s);
   hc.live = null;
   const golden = L.g != null && f.kind === 'world' && f.ko && L.us === L.them;   // left level in golden point: played on to its first score
+  // what is left, each side's: the other side's all of it; yours stops at the hooter of the half (or golden point) you left, its last play
+  // theirs alone (HC_LAST_PLAY), later halves in full. A checkpoint without the half's length (before 21 Dec 2026) shares it all
+  const lp = L.len > 0 ? 0.5*HC_LAST_PLAY/(L.len + HC_LAST_PLAY) : 0, glp = L.len > 0 ? HC_LAST_PLAY/(L.len*ARCADE.golden.len + HC_LAST_PLAY) : 0;
+  const theirs = golden ? ARCADE.golden.len*0.5*clamp(1 - L.g, 0, 1) : left;
+  const mine = golden ? ARCADE.golden.len*0.5*clamp(1 - L.g - glp, 0, 1) : L.t < 0.5 ? Math.max(0, 0.5 - lp - L.t) + 0.5 : Math.max(0, 1 - lp - L.t);
   const card = hcSeeded(hcSeedFor(hc, f.kind, f.round) ^ 0x5bd1e995, () => {
-    const m = simMatch({ teams }, f.home, f.away, golden ? ARCADE.golden.len*0.5*clamp(1 - L.g, 0, 1) : left), home = f.home === f.user;
+    const home = f.home === f.user, m = simMatch({ teams }, f.home, f.away, home ? mine : theirs, home ? theirs : mine);
     const r = home ? { us:m.hs, them:m.as, ut:m.ht, tt:m.at } : { us:m.as, them:m.hs, ut:m.at, tt:m.ht };
     if (!golden) return hcRecord(hc, f, { us:L.us + r.us, them:L.them + r.them, ut:L.ut + r.ut, tt:L.tt + r.tt }, { s, stats:null });
     // the first score wins it: whoever scored the more in what was left is the likelier to have scored first, a try (5) as likely as
@@ -19407,7 +19415,8 @@ function hcLiveClean(L, hc) {
   if (round == null || us == null || them == null || ut == null || tt == null) return null;
   const S = L.s && typeof L.s === 'object' ? L.s : null, s = S && Array.isArray(S.xi) && hcSheetOk(hc, S) ? { xi:S.xi.slice(), c:S.c, k:S.k } : null;
   const g = Number.isFinite(L.g) ? clamp(L.g, 0, 1) : null;   // golden point's share played, when it was left in golden point
-  return { kind:L.kind, round, us, them, ut, tt, t, s, ...(g == null ? null : { g }) };
+  const len = Number.isFinite(L.len) && L.len > 0 ? Math.min(L.len, 3600) : null;   // a half's length in seconds, for the last play's share
+  return { kind:L.kind, round, us, them, ut, tt, t, s, ...(g == null ? null : { g }), ...(len == null ? null : { len }) };
 }
 /* A saved job, rebuilt and checked; null for one that cannot be played (no nation of its category, too few men). Never throws: anything
    else broken is put right (a window dropped is drawn again as the hub opens, hcRepair). A save without one loads as it did. */

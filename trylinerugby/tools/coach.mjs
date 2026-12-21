@@ -763,6 +763,17 @@ function playTest(real, kicker) {
       if (c.res === 0) bad++;                          // a knockout is never left a draw: level goes through cupDecide
     }
     ok(bad === 0 && won > 30 && level >= 0, `sixty left in golden point: ${won} won by the first score (3 or 5 only), ${level} level to the tiebreak, ${bad} wrong`);
+    // (21 Dec 2026, the review of the fix above) golden point's last play is the other side's alone too: level, behind on tries, a quit
+    // past its hooter never wins (a score of yours, or the tiebreak); before, it drew both sides' first score
+    {
+      let wins = 0;
+      for (let i = 0; i < 200; i++) {
+        const job = JSON.parse(wc); job.seed = 500 + i; U.set(U.clean(job));
+        const f3 = U.ahead(U.get()); U.get().live = U.clean({ ...U.get(), live:{ kind:f3.kind, round:f3.round, us:14, them:14, ut:2, tt:3, t:1, g:gs[0], len:gLen*2, s:U.sheet(U.get()) } }).live;
+        const c = U.resolveLive(); if (c && c.res > 0) wins++;
+      }
+      ok(wins === 0, `left level in golden point's last play, behind on tries: ${wins} of 200 won`);
+    }
     U.set(JSON.parse(wc)); const f4 = U.ahead(U.get());
     U.get().live = { kind:f4.kind, round:f4.round, us:14, them:14, ut:2, tt:2, t:1, s:U.sheet(U.get()) };
     const old = U.resolveLive(); ok(old && old.left, `a checkpoint from before (no g) left level at full time still resolves (${old.us}-${old.them})`);
@@ -784,7 +795,7 @@ function playTest(real, kicker) {
     const ts = [0, 15, 30, 44].map(d => { M().clock = len + d; U.liveMark(); return U.get().live.t; });
     ok(ts.every(t => t === ts[0]) && ts[0] < 1, `the second half's last play: the same share gone at its hooter and 15s, 30s and 44s past (${ts.join(', ')})`);
     const tq = ts[ts.length - 1]; D.exitMatch();
-    const quit = seed => { const job = JSON.parse(snap); job.seed = seed; U.set(U.clean(job)); U.get().live = { kind:fq.kind, round:fq.round, us:12, them:10, ut:2, tt:2, t:tq, s:sq }; return U.resolveLive(); };
+    const quit = seed => { const job = JSON.parse(snap); job.seed = seed; U.set(U.clean(job)); U.get().live = { kind:fq.kind, round:fq.round, us:12, them:10, ut:2, tt:2, t:tq, len, s:sq }; return U.resolveLive(); };
     let won = 0, drew = 0, lost = 0, same = 0;
     const n = 400;
     for (let i = 0; i < n; i++) {
@@ -793,6 +804,36 @@ function playTest(real, kicker) {
     }
     ok(same === 20, `no re-roll: the same Test left at the same moment twice, the same result (${same} of 20)`);
     ok(drew + lost >= n*0.1, `quitting 12-10 up, 44s into the last play, never locks the win: ${won} won, ${drew} drawn, ${lost} lost of ${n}`);
+    // (21 Dec 2026, the review of the fix above) held at the hooter's share, a quit in the last play gave the side behind a whole last play
+    // to come back in, both sides scoring in it. But from the hooter a side ahead with the ball plays for time (closeHalf, movement.js), so
+    // played on that Test was all but lost: quitting was the better bet. Now the last play of the half left is the other side's alone; the
+    // time before its hooter is shared as ever
+    {
+      const lq = U.get().live && U.get().live.len || len, behind = (seed, t) => { const job = JSON.parse(snap); job.seed = seed; U.set(U.clean(job)); U.get().live = U.clean({ ...U.get(), live:{ kind:fq.kind, round:fq.round, us:10, them:12, ut:2, tt:2, t, len:lq, s:sq } }).live; return U.resolveLive(); };
+      const tally = t => { const r = { w:0, d:0, l:0 }; for (let i = 0; i < 300; i++) { const c = behind(7500 + i, t); r[c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd']++; } return r; };
+      const past = tally(tq), before2 = tally(Math.round((0.5 + 0.5*(lq - 2)/(lq + LP))*1000)/1000);
+      ok(past.w === 0 && past.d === 0, `quitting 10-12 down in the last play: never won or drawn (${past.w} won, ${past.d} drawn, ${past.l} lost of 300)`);
+      ok(before2.w + before2.d <= 9, `quitting 10-12 down 2s before the hooter: only those 2s to come back in (${before2.w} won, ${before2.d} drawn of 300)`);
+      // and against playing on, in Tests played by the bot: at the first moment the computer has the ball 2s before the hooter, at it and
+      // 5s past it, 10-12 down, played on to full time and quit from that moment's checkpoint
+      const S = { reached:0, playW:0, quitW:0 };
+      for (let i = 0; i < 40; i++) for (const d of [-2, 0, 5]) {
+        { const j0 = JSON.parse(snap); j0.seed = 900 + i; U.set(U.clean(j0)); } reseed(900 + i); U.play();   // each its own fixture seed, so each quit draws its own remainder
+        let job = null;
+        for (let k = 0; k < 400000 && !M().over && !M().golden; k++) {
+          if (M().phase === 'break') { $('br-go').click(); continue; }
+          if (M().phase === 'menu' && !$('m-pen').hidden) { ($('p-goal').disabled ? $('p-tap') : $('p-goal')).click(); continue; }
+          if (!job && M().half === 2 && (d >= 0) === !!M().hooter && M().clock >= len + d && M().phase === 'play' && M().ball.state === 'held' && M().ball.carrier && M().ball.carrier.team === 1) {
+            M().score = [10, 12]; M().tries = [2, 2]; U.liveMark(); job = JSON.stringify(U.get());
+          }
+          bot(0); T.update(T.STEP);
+        }
+        if (!job) continue;
+        S.reached++; if (M().score[0] > M().score[1]) S.playW++;
+        U.set(JSON.parse(job)); const c = U.resolveLive(); if (c.res > 0) S.quitW++;
+      }
+      ok(S.reached >= 30 && S.quitW <= S.playW, `10-12 down with the computer on the ball at the hooter: quitting won ${S.quitW}, playing on ${S.playW}, of ${S.reached}`);
+    }
     // what the last play is worth: Tests played by the bot, each score counted as in a half's last play or before it. A quit there must
     // leave at least the share of the scoring the last plays held, so quitting is never the better bet on average than playing on
     let lp = 0, all = 0;
