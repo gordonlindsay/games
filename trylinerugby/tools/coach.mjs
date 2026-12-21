@@ -439,6 +439,65 @@ function playTest(real, kicker) {
   st.kids = was[0]; st.diff = was[1]; st.last = null; D.goHome();
 }
 
+// 12. Head Coach v2, Stage 1 (21 Dec 2026, the owner: "when I press on a player I should see his ratings breakdown and special skills"):
+//     the numbers behind a man's sheet: his rating as five parts that add up to it, today's number and why it differs, his special skills
+//     earned and close, his stage
+{
+  const U = T.coach, st = D.settings(), KEYS = H.KEYS, was = [st.kids, st.diff];
+  let seed = 20261221; const r = () => ((seed = (seed*16807) % 2147483647) - 1)/2147483646, int = (a, b) => a + Math.floor(r()*(b - a + 1));
+  const man = o => ({ id:1, s:'Ashdown', age:25, pos:1, alt:0, sk:[50, 50, 50, 50, 50], pot:0, caps:0, form:0, fit:0, knock:false, st:0, ...o });
+  // a. the parts add up: every shirt, ten thousand random men (any skills, any second shirt, any form and fitness), five whole parts, one a
+  //    skill, none below nought, biggest first, each with his skill, adding up to his rating there fresh: his Overall at his own shirt
+  {
+    let n = 0, own = 0; const bad = [];
+    for (let i = 0; i < 10000; i++) {
+      const pos = int(1, 7), m = man({ id:i + 1, pos, alt:r() < 0.5 ? 0 : int(1, 7), sk:KEYS.map(() => int(1, 99)), form:int(-1, 1), fit:int(0, 2) });
+      for (let s = 1; s <= H.HC.xi; s++) {
+        const p = U.breakdown(m, s), sum = p.reduce((a, x) => a + x.add, 0), want = H.rating({ ...m, form:0, fit:0 }, s);
+        if (p.length !== KEYS.length || new Set(p.map(x => x.k)).size !== KEYS.length || sum !== want || p.some((x, j) => !Number.isInteger(x.add) || x.add < 0 || x.v !== m.sk[KEYS.indexOf(x.k)] || (j && x.add > p[j - 1].add))) { if (bad.length < 6) bad.push(`shirt ${s} ${m.sk} (No. ${pos}): ${p.map(x => x.k + ' ' + x.add).join(', ')} for ${want}`); } else n++;
+        if (s === pos && sum === H.overall(m)) own++;
+      }
+    }
+    ok(n === 70000 && !bad.length, `a man's rating as five parts, every shirt for ten thousand random men: whole, none below nought, biggest first, adding up to his rating there (${n} of 70000)${bad.length ? ': ' + bad.join('; ') : ''}`);
+    ok(own === 10000, `and at his own shirt to his Overall, as Squad Day shows it (${own} of 10000)`);
+    // the design's worked examples (Head Coach v2 design, its appendix), from the game's own formula
+    const fly = U.breakdown(man({ pos:5, sk:[70, 50, 75, 85, 65] })), wing = U.breakdown(man({ pos:7, sk:[88, 60, 62, 55, 70] }));
+    ok(fly.map(x => x.k + ' ' + x.add).join() === 'kicking 43,handling 18,pace 11,stamina 9,power 4' && H.overall(man({ pos:5, sk:[70, 50, 75, 85, 65] })) === 85, 'the fly-half 70/50/75/85/65: 85, Kicking 43, Handling 18, Pace 11, Stamina 9, Power 4: ' + fly.map(x => x.k + ' ' + x.add).join(', '));
+    ok(wing.map(x => x.k + ' ' + x.add).join() === 'pace 41,stamina 14,kicking 12,power 9,handling 8' && H.overall(man({ pos:7, sk:[88, 60, 62, 55, 70] })) === 84, 'the wing 88/60/62/55/70: 84, Pace 41, Stamina 14, Kicking 12, Power 9, Handling 8: ' + wing.map(x => x.k + ' ' + x.add).join(', '));
+    ok([1, 4, 5, 6, 7].map(U.shirtLean).join() === 'power,handling,kicking,handling,pace', 'the skill each shirt leans on: ' + [1, 2, 3, 4, 5, 6, 7].map(U.shirtLean).join(', '));
+  }
+  // b. today and why: today his rating as he is at that shirt (the team sheet's number), his Overall and the reasons adding up to it, each
+  //    reason there only when it moves him (out of position only away from his shirt, form only when he is in or out of it)
+  {
+    const bad = []; let n = 0, seen = { out:0, form:0, fit:0 };
+    for (let i = 0; i < 5000; i++) {
+      const pos = int(1, 7), m = man({ id:i + 1, pos, alt:r() < 0.5 ? 0 : int(1, 7), sk:KEYS.map(() => int(20, 99)), form:int(-1, 1), fit:int(0, 2) }), s = r() < 0.5 ? pos : int(1, 7);
+      const w = U.reasons(m, s), add = w.parts.reduce((a, p) => a + p.d, 0);
+      for (const p of w.parts) seen[p.id]++;
+      if (w.today !== H.rating(m, s) || H.overall(m) + add !== w.today || w.parts.some(p => !p.d) || (s === pos && w.parts.some(p => p.id === 'out')) || (!m.form && w.parts.some(p => p.id === 'form')) || (!m.fit && w.parts.some(p => p.id === 'fit'))) { if (bad.length < 5) bad.push(JSON.stringify([m.sk, pos, s, m.form, m.fit, w])); } else n++;
+    }
+    ok(n === 5000 && seen.out && seen.form && seen.fit, `Today and why, five thousand men: today his rating as the team sheet reads it, his Overall and the reasons adding up to it (${n} of 5000; out of position ${seen.out}, form ${seen.form}, fitness ${seen.fit})${bad.length ? ': ' + bad.join('; ') : ''}`);
+  }
+  // c. special skills: earned at HC.star in a trait's skill at a shirt it fits that he plays (his own or his second), as a Test's stars
+  //    give them; his own shirt's close ones from HC.near, dimmed; nothing else
+  {
+    const bad = []; let on = 0, off = 0;
+    for (let i = 0; i < 5000; i++) {
+      const pos = int(1, 7), m = man({ id:i + 1, pos, alt:r() < 0.5 ? 0 : int(1, 7), sk:KEYS.map(() => int(70, 99)) }), got = U.traitsOf(m);
+      for (const tr of T.traits.TRAITS) {
+        const v = m.sk[KEYS.indexOf(tr.skill)], at = [m.pos, m.alt].find(s => s && tr.shirts.includes(s)), g = got.find(x => x.tr.id === tr.id);
+        const want = at && v >= H.HC.star ? 'on' : tr.shirts.includes(pos) && v >= H.HC.near && v < H.HC.star ? 'off' : '';
+        if ((g ? (g.on ? 'on' : 'off') : '') !== want || (g && g.v !== v)) { if (bad.length < 5) bad.push(`${tr.id} No. ${pos}/${m.alt} ${tr.skill} ${v}: ${g ? g.on : 'none'}`); }
+        else if (want === 'on') on++; else if (want === 'off') off++;
+      }
+      const xi = Array.from({ length:7 }, (_, s) => s + 1 === pos ? m : null), stars = (H.starsOf(xi).get(pos) || []).sort().join();
+      if (stars !== got.filter(x => x.on && x.shirt === pos).map(x => x.tr.id).sort().join()) { if (bad.length < 5) bad.push(`No. ${pos} ${m.sk}: a Test's stars ${stars}`); }
+    }
+    ok(!bad.length && on > 500 && off > 500, `special skills: earned at ${H.HC.star} at a shirt he plays (${on}), his shirt's close ones from ${H.HC.near} dimmed (${off}), as a Test's stars give them${bad.length ? ': ' + bad.join('; ') : ''}`);
+    ok([19, 23, 24, 29, 30, 35].map(a => U.stageOf({ age:a })).join() === 'grow,grow,prime,prime,decline,decline', 'his stage: Growing under 24, Prime 24 to 29, Declining from 30');
+  }
+}
+
 // 11. in Chromium (where Playwright is installed; 21 Dec 2026, the build 17 playtest, T3): a quick double tap on Pick Squad took a man out
 //     (12 to 11) or put one in (13) on the squad screen that comes up where Pick Squad was. At 844x390, 667x375 and 568x320, a real touch
 //     double tap 100ms apart, and a mouse's double click at 844x390, at a point on both Pick Squad and a man, leave the 12 as they were; the

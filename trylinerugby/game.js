@@ -17999,6 +17999,7 @@ const HC = {
   captain:0.04, mood:0.04,                            // the captain's lift on every ability; the mood's at its best (or worst)
   knock:0.04,                                         // the chance a starter takes a knock in a Test: out of the next one, Spent (never on Kids)
   star:95,                                            // a man's own skill for his shirt's star trait: careerAbil 4.8, a full side's star within HC.cal (TRAIT.star is 5)
+  near:85,                                            // his sheet shows his shirt's trait dimmed from here (needs HC.star): close enough to be a goal
   over:1,                                             // the most a man may grow above the nation's row in a skill, in pips
   dev:{ pts:4, rate:[1, 2, 3], prime:0.5, starts:3, decline:[3, 1, 0, 0, 2], late:32 },   // a year's growth under 24, skill points a skill on average (spread by his shirt's weights; prime: the share from 24 to 29); 1x, 2x, 3x; the starts for 3x; the decline from 30 by skill, doubled from late
   peak:24, old:30,                                    // growth until peak, decline from old
@@ -18291,6 +18292,44 @@ function hcStarsOf(xi) {
   }
   return out;
 }
+
+/* ---------- a man's sheet (src/ui-coach.js, renderHcMan) ----------
+   How his rating is made: each skill's part of it at a shirt, fresh and level. hcRating divides by the shirt's column sum (HC_W's columns do
+   not sum to 1), so skill k's part is (w_ks/Σw_s) × (40 + (ability_k − 1) × 59/4), and the five parts, rounded by the largest remainder,
+   add up exactly to the rating hcRating gives (hcOverall at his own shirt; tools/coach.mjs checks every shirt over ten thousand men).
+   [{ k, v, add }]: the skill, his 1 to 99 in it, the whole points it adds; the biggest part first. */
+function hcBreakdown(m, shirt = m.pos) {
+  const flat = { ...m, form:0, fit:0 }, sum = HC_KEYS.reduce((a, k) => a + HC_W[k][shirt - 1], 0), total = hcRating(flat, shirt);
+  const parts = HC_KEYS.map((k, i) => { const x = HC_W[k][shirt - 1]/sum*(40 + (hcManAbility(flat, shirt, k) - 1)*59/4); return { k, v:m.sk[i], add:Math.floor(x), r:x - Math.floor(x), i }; });
+  let left = total - parts.reduce((a, p) => a + p.add, 0);
+  for (const p of parts.slice().sort((a, b) => b.r - a.r || a.i - b.i)) { if (left <= 0) break; p.add++; left--; }
+  return parts.sort((a, b) => b.add - a.add || a.i - b.i).map(({ k, v, add }) => ({ k, v, add }));
+}
+/* The skill a shirt leans on most (HC_W): the fly-half's Kicking, the wing's Pace, the front row's Power, 4 and 6's Handling. */
+const hcShirtLean = shirt => HC_KEYS.reduce((a, k) => (HC_W[k][shirt - 1] > HC_W[a][shirt - 1] ? k : a), HC_KEYS[0]);
+/* Today against fresh: his rating at this shirt as he is now (hcRating), and why it differs from his Overall, in rating points, each step on
+   the last so they add up: the shirt (out of position), then his form, then his fitness. { today, parts:[{ id:'out'|'form'|'fit', d }] },
+   a step that moves nothing left out. */
+function hcReasons(m, shirt = m.pos) {
+  const base = hcOverall(m), at = hcRating({ ...m, form:0, fit:0 }, shirt), formed = hcRating({ ...m, fit:0 }, shirt), today = hcRating(m, shirt);
+  const parts = [{ id:'out', d:at - base }, { id:'form', d:formed - at }, { id:'fit', d:today - formed }].filter(p => p.d);
+  return { today, parts };
+}
+/* His special skills (TRAITS): every trait he has earned (his skill at HC.star at a shirt it fits that he plays, his own or his second, as
+   hcStarsOf gives them in a Test), and his own shirt's traits he is close to (HC.near or more, not yet HC.star), dimmed with what they need.
+   [{ tr, v, on, shirt }]: the trait, his skill for it, earned or not, the shirt it is his at. */
+function hcTraitsOf(m) {
+  const out = [];
+  for (const tr of TRAITS) {
+    const v = m.sk[HC_KEYS.indexOf(tr.skill)], shirt = [m.pos, m.alt].find(s => s && tr.shirts.includes(s));
+    if (!shirt) continue;
+    if (v >= HC.star) out.push({ tr, v, on:true, shirt });
+    else if (shirt === m.pos && v >= HC.near) out.push({ tr, v, on:false, shirt });
+  }
+  return out;
+}
+/* Where he is in his career, by age (hcDevelop's own bands): Growing under HC.peak, Prime to HC.old, then Declining. */
+const hcStageOf = m => (m.age < HC.peak ? 'grow' : m.age < HC.old ? 'prime' : 'decline');
 /* =========================================================
    Head Coach (Stage 1): you run a national side over a four-year cycle by picking its players, and nothing else (the owner, 2026-12-20:
    "Start with international only. Slightly different approach with squad management rather than financial transfer", then "Yes, build
@@ -38691,7 +38730,8 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
     hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
     squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, shirtTap:n => { hkShirt = n; renderHcSheet(); }, playGo:hcPlayGo, simGo:hcSimGo,
-    afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; } },   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
+    afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; },
+    breakdown:hcBreakdown, reasons:hcReasons, traitsOf:hcTraitsOf, stageOf:hcStageOf, shirtLean:hcShirtLean },   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
   players:{ KEY:PLAYERS_KEY, BAK:PLAYERS_BAK, BAD:PLAYERS_BAD, BROKEN:PLAYERS_BROKEN, saveKey:playersSaveKey, MAX:PLAYERS_MAX, NAME:PLAYER_NAME, PHONE:PLAYERS_PHONE, COLOURS:PLAYERS_COLOURS, INK:PLAYERS_INK, BUDGET:PLAYERS_BUDGET,
     boot:playersBoot, ensure:playersEnsure, add:playersAdd, switch:playersSwitch, cancel:playersCancel, remove:playersRemove, setupDone:playersSetupDone, list:() => players, saves:playersSaves, clean:cleanPlayers, carry:playersCarry, room:playersRoom, rebuild:playersRebuild,
     on:playersOn, fresh:playersFresh, ready:playersReady, quiet:playersQuiet, quietTaken:playersQuietTaken, initial:playerInitial, badge:playerBadge, setReload:f => { playersReload = f; }, leaving:() => playersLeaving,
