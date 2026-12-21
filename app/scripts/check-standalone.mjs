@@ -23,9 +23,14 @@ for (const team of [...X.ALL_TEAMS,...X.natList('women'),...X.natList('minis')])
 }
 // no professional club's or competition's name on any side, list or group
 const shown=[...X.ALL_TEAMS.flatMap(t=>[t.name,t.full,t.league]),...X.TEAM_LISTS.flatMap(l=>[l.name,l.county])].filter(Boolean);
-// a real name gone, unless it is another side's place here (South Africa's: the school Rondebosch's web name is UCT's place) or a league already plain (South Africa Schools)
-const places=new Set(Object.values(CLUB_NAMES).map(n=>n[1])), jsq=s=>s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-for (const was of [...Object.keys(LEAGUE_NAMES).filter(k=>LEAGUE_NAMES[k][0]!==k),...Object.values(CLUB_NAMES).map(n=>n[0])]) if (!places.has(was)) assert(!shown.includes(was) && !js.includes("'"+jsq(was)+"'"),'Still named: '+was);
+// a real name gone, unless it is another side's place here (South Africa's: the school Rondebosch's web name is UCT's place) or a league already plain (South Africa Schools).
+// No string in the bundle may even start with it (a leftover 'Wasps RFC' fails), save the full name of a side the game shows (Middelburg Tech, Pirates Amateurs, Dings Crusaders)
+const places=new Set(Object.values(CLUB_NAMES).map(n=>n[1])), jsq=s=>s.replace(/\\/g,'\\\\').replace(/'/g,"\\'"), req=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const sideNames=new Set(X.ALL_TEAMS.map(t=>jsq(t.name)));
+for (const was of [...Object.keys(LEAGUE_NAMES).filter(k=>LEAGUE_NAMES[k][0]!==k),...Object.values(CLUB_NAMES).map(n=>n[0])]) if (!places.has(was)) {
+  assert(!shown.includes(was),'Still named: '+was);
+  for (const [str] of js.matchAll(new RegExp("'"+req(jsq(was))+"(?:[^'\\\\]|\\\\.)*'",'g'))) assert(str!=="'"+jsq(was)+"'" && sideNames.has(str.slice(1,-1)),'Still named: '+was+' (in '+str+')');
+}
 assert(!shown.some(n=>/wasps|saracens|premiership|top 14|united rugby|currie cup|super rugby|\bADM\b/i.test(n)),'A professional name is left');
 for (const [id,[,now]] of Object.entries(CLUB_NAMES)) assert.equal(X.ALL_TEAMS.find(t=>t.id===id).name,now);
 // the world's amateur leagues: every list and league by its plain name, and no club by a company's, a sponsor's or a professional club's word
