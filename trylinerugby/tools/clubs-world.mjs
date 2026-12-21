@@ -45,8 +45,9 @@ const SOURCED = /https?:\/\/\S+/, READ = /accessed \d{4}-\d{2}-\d{2}/;
    names' words that are not its town's or area's), which its shown name may not use unless the research gives a reason (nameOk). */
 const COMPANY = /\b(?:toyota|industries|shimizu|construction|kintetsu|nec|kyuden|voltex|electric|ntt|docomo|nippon|steel|hino|mazda|secom|kurita|chugoku|yakult|momotaro'?s?|maruwa|logistar'?z|gas|meiji|yasuda|hitachi|chubu|daigas|jr|shimadzu|tsusho|yaskawa|ffg|mitsubishi|heavy|bank|niterra|sparktec|wks|motors?|holdings|corporation|company|inc|ltd|plc|sa|spa|s\.?p\.?a|quesos|entrepinares|recoletas|caja|rural|silicius|societe|generale|inversus|huesitos|ampo|inexo|vulcanizados|steelphalt|gesalaga|okelan|freund|hermo|asentida|cajasol|bar[cç]a|servette|lazio|fiamme|valorugby|benetton|zebre|wasps|saracens|newman|hind[uú]|alumni|casi|sic|cuba|champagnat|matreros|tilos|regatas|curne|marista|tala|duendes|jockey)\b/i;
 const PRO = /premiership|top 14|united rugby|currie cup|super rugby|league one|pro d2/i;   // a professional competition's name, never a plain one
-const GENERIC = new Set(['rugby', 'club', 'rc', 'de', 'del', 'la', 'el', 'les', 'le', 'los', 'las', 'du', 'di', 'da', 'des', 'the', 'and', 'y', 'e', 'et', 'of', 'union', 'unione', 'unió', 'football', 'fc', 'f', 'c', 'cd', 'asd', 'a', 's', 'd', 'us', 'as', 'cs', 'ca', 'sc', 'su', 'so', 'ur', 'rt', 'xv', 'rfc', 'deportivo', 'asociación', 'association', 'associazione', 'sportiva', 'sporting', 'stade', 'olympique', 'racing', 'athletic', 'atlético', 'cercle', 'amical', 'avenir', 'polisportiva', 'universitario', 'universitari', 'elkartea', 'taldea', 'kirol', 'esportiva', 'sport', 'athlétique', 'sportive', 'amatori', 'ruggers', 'cus', 'red', 'blue', 'green', 'black', 'white', 'a.s.d.', 'ss', 'u.r.', 'l', 'd\'']);
+const GENERIC_WORDS = ['rugby', 'club', 'rc', 'de', 'del', 'la', 'el', 'les', 'le', 'los', 'las', 'du', 'di', 'da', 'des', 'the', 'and', 'y', 'e', 'et', 'of', 'union', 'unione', 'unió', 'football', 'fc', 'f', 'c', 'cd', 'asd', 'a', 's', 'd', 'us', 'as', 'cs', 'ca', 'sc', 'su', 'so', 'ur', 'rt', 'xv', 'rfc', 'deportivo', 'asociación', 'association', 'associazione', 'sportiva', 'sporting', 'stade', 'olympique', 'racing', 'athletic', 'atlético', 'cercle', 'amical', 'avenir', 'polisportiva', 'universitario', 'universitari', 'elkartea', 'taldea', 'kirol', 'esportiva', 'sport', 'athlétique', 'sportive', 'amatori', 'ruggers', 'cus', 'red', 'blue', 'green', 'black', 'white', 'a.s.d.', 'ss', 'u.r.', 'l', 'd\''];
 const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe');
+const GENERIC = new Set(GENERIC_WORDS.map(w => fold(w)));   // folded as the words they are matched with are (atlético, asociación, unió)
 // a name's words that tell it apart: a year counts (Piacenza Rugby Club 1947's 1947 is the club's own, never a place's: the review, 21 Dec 2026)
 const tokens = s => fold(s).split(/[^a-z0-9']+/).map(w => w.replace(/^'+|'+$/g, '')).filter(w => w && !GENERIC.has(w));
 // how a club plays (its flavour): the game's own, not the club's. 3 in each, one up and one down, from the code (as tools/clubs-local.mjs)
@@ -110,7 +111,10 @@ for (const x of clubs) {
   if (used.length && !x.nameOk) fail(`${tag}: name uses the club's own words (${used.join(', ')}), not its town's: give nameOk a reason or change it`);
   if (x.nameOk && !used.length) fail(`${tag}: nameOk on a name that needs none`);
   if (x.country === 'ARG') {                                       // Argentina: by town, suburb or district, never the club's own name
-    if (fold(x.name) === fold(x.realName)) fail(`${tag}: Argentina: the club's own name`);
+    // nor its own name less its generic words (Club Atlético San Isidro as San Isidro, Belgrano Athletic Club as Belgrano or Belgrano R:
+    // the review, 21 Dec 2026). A town that is only part of the club's name stays a town (Club de Regatas Bella Vista as Bella Vista).
+    const clubWords = tokens(String(x.realName || '').replace(/\([^)]*\)/g, ' ')), shown = new Set(tokens(x.name));
+    if (fold(x.name) === fold(x.realName) || (clubWords.length && clubWords.every(w => shown.has(w)))) fail(`${tag}: Argentina: the club's own name (${x.realName})`);
     if (!fold(x.town).includes(tokens(x.name)[0] || '#')) fail(`${tag}: Argentina: ${x.name} is not in its town (${x.town})`);
     if (x.nameOk) fail(`${tag}: Argentina takes no nameOk`);
   }

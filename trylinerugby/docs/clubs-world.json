@@ -6708,8 +6708,8 @@
     },
     {
       "id": "SIS",
-      "name": "San Isidro",
-      "town": "San Isidro, Buenos Aires",
+      "name": "Acassuso",
+      "town": "Acassuso, San Isidro Partido, Buenos Aires",
       "country": "ARG",
       "list": "ar1",
       "league": "URBA Top 14",
@@ -6732,7 +6732,7 @@
         "Club: https://en.wikipedia.org/wiki/Club_Atl%C3%A9tico_San_Isidro (accessed 2026-12-21); es: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_de_San_Isidro (accessed 2026-12-21)",
         "Kit: en and es infobox: body1 000000 with _whitehoops, arms white with black hoops, shorts white, socks white with black hoops. en prose: the black and white shirt was adopted for 1918, chosen by president Rafael Cullen (cites a CASI page, casi.org.ar, \"Breve reseña de la camiseta alternativa 2022\", but the sentence on 1918 is Wikipedia's).",
         "Kit reads: black and white hoops, white shorts",
-        "Town: en infobox location San Isidro; es gives the stadium La Catedral at Roque Sáenz Peña 499, Acassuso (a locality of San Isidro Partido). \"San Isidro\" is the place name; SIC, also of San Isidro Partido, is shown as Boulogne."
+        "Town: en infobox location San Isidro; es gives the stadium La Catedral at Roque Sáenz Peña 499, Acassuso (a locality of San Isidro Partido), https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_de_San_Isidro (accessed 2026-12-21). Shown as Acassuso, its ground's locality: \"San Isidro\" is the club's own name (Club Atlético San Isidro). SIC, also of San Isidro Partido, is shown as Boulogne."
       ],
       "research": {
         "union": "URBA",
@@ -6740,7 +6740,8 @@
         "zone": null,
         "finish": "Semi-final (lost 12-16 to Hindú)",
         "nameConfidence": "confirmed"
-      }
+      },
+      "nameNote": "Was San Isidro until the review of 21 Dec 2026: the club's own name less its generic words, which Argentina may not show."
     },
     {
       "id": "DTO",
@@ -6888,8 +6889,8 @@
     },
     {
       "id": "BLG",
-      "name": "Belgrano",
-      "town": "Belgrano, Buenos Aires City",
+      "name": "Virrey del Pino",
+      "town": "Virrey del Pino and Superí, Belgrano, Buenos Aires City",
       "country": "ARG",
       "list": "ar1",
       "league": "URBA Top 14",
@@ -6912,15 +6913,17 @@
         "Club: https://en.wikipedia.org/wiki/Belgrano_Athletic_Club (accessed 2026-12-21); es: https://es.wikipedia.org/wiki/Belgrano_Athletic_Club (accessed 2026-12-21)",
         "Kit: es prose \"Uniforme Titular: Camiseta marrón y amarilla a rayas horizontales, pantalón blanco y medias marrón y amarilla\"; en prose: brown (\"chocolate\") and gold adopted in 1919. en infobox body1 601B27 with _goldhoops; es infobox and en kit box draw ffcc00 with maroon hoops. Which colour leads is a free choice; the en infobox's brown base is kept.",
         "Kit reads: brown and gold hoops, white shorts",
-        "Town: en infobox location Belgrano, Buenos Aires (a barrio of the city)"
+        "Town: en infobox location Belgrano, Buenos Aires (a barrio of the city); its ground, Estadio Belgrano Athletic, \"popularly called Virrey del Pino\", is on Virrey del Pino and Superí streets in Belgrano (https://en.wikipedia.org/wiki/Belgrano_Athletic_Club, accessed 2026-12-21); es infobox Localización Belgrano R (https://es.wikipedia.org/wiki/Belgrano_Athletic_Club, accessed 2026-12-21). Shown as Virrey del Pino, its ground's popular name: \"Belgrano\" and \"Belgrano R\" carry the club's own name (Belgrano Athletic Club)."
       ],
       "research": {
         "union": "URBA",
         "code": "URBA",
         "zone": null,
         "finish": "Seventh",
-        "nameConfidence": "confirmed"
-      }
+        "nameConfidence": "confirmed",
+        "nameFlag": "Named by its ground's popular name, Virrey del Pino (a street name). Belgrano, its barrio, is the club's own name. Owner's call."
+      },
+      "nameNote": "Was Belgrano until the review of 21 Dec 2026: the club's own name less its generic words, which Argentina may not show."
     },
     {
       "id": "BVI",
@@ -6996,8 +6999,8 @@
     },
     {
       "id": "RSR",
-      "name": "Rosario",
-      "town": "Rosario, Santa Fe",
+      "name": "Plaza Jewell",
+      "town": "Plaza Jewell, Pasaje Gould 865, Rosario, Santa Fe",
       "country": "ARG",
       "list": "ar1",
       "league": "URBA Top 14",
@@ -7020,15 +7023,17 @@
         "Club: https://en.wikipedia.org/wiki/Club_Atl%C3%A9tico_del_Rosario (accessed 2026-12-21); es: https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_del_Rosario (accessed 2026-12-21); ground https://en.wikipedia.org/wiki/Plaza_Jewell (accessed 2026-12-21)",
         "Kit: en prose \"In April 1892, Atlético del Rosario adopted claret and light blue as its official colors in a general meeting\" (cites newspapers); en and es infobox body1 AF003D with _skyhoops, shorts white, socks AF003D with sky hoops.",
         "Kit reads: claret with light blue hoops, white shorts",
-        "Town: Plaza Jewell, Pasaje Gould 865, Rosario (near Rosario Norte station). Plays in URBA though based in Rosario. Shown as plain Rosario; the five Rosario clubs in the Torneo del Interior are shown by district."
+        "Town: Plaza Jewell, Pasaje Gould 865, Rosario (near Rosario Norte station): es infobox Estadio Plaza Jewell and Localización Pasaje Gould 865 (https://es.wikipedia.org/wiki/Club_Atl%C3%A9tico_del_Rosario, accessed 2026-12-21; \"En 1889 se inauguró la actual Plaza Jewell\"). Plays in URBA though based in Rosario. Shown as Plaza Jewell, its ground: \"Rosario\" is the club's own name (Club Atlético del Rosario), and no source names its district. The five Rosario clubs in the Torneo del Interior are shown by district."
       ],
       "research": {
         "union": "URBA",
         "code": "URBA",
         "zone": null,
         "finish": "Tenth",
-        "nameConfidence": "confirmed"
-      }
+        "nameConfidence": "confirmed",
+        "nameFlag": "Named by its ground, Plaza Jewell. The club's barrio was not found in a source. Owner's call."
+      },
+      "nameNote": "Was Rosario until the review of 21 Dec 2026: the club's own name less its generic words, which Argentina may not show."
     },
     {
       "id": "GNT",
