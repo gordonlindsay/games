@@ -7943,7 +7943,7 @@
       "kitConfidence": "guess",
       "realName": "Durbanville-Bellville RFC (\"Durbell\")",
       "area": "Western Province (WP)",
-      "nameNote": "The club is Durbanville-Bellville (\"Durbell\"); Durbanville from its own name, its ground's suburb not checked. Durbanville from the club's own name (a merger of Durbanville and Bellville); its ground's suburb not checked. Bellville RFC is a separate club (Super League B).",
+      "nameNote": "The club is Durbanville-Bellville (\"Durbell\"); Durbanville from its own name, its ground's suburb not checked.",
       "sources": [
         "League: https://gametime.wpclubrugby.co.za/FPLogs?embed=1 (accessed 2026-12-21) (WPRFU \"Super League A 1st\" log, Footprint 2026 match centre, league phase complete)",
         "Season end: https://wpclubrugby.co.za/super-league-season-concludes-as-villager-collegians-and-rangers-finish-on-top/ (accessed 2026-12-21) (Villager 71, Durbanville-Bellville 65, Hamiltons 61; UCT 8th over Kuilsrivier on points difference)",
@@ -7970,6 +7970,7 @@
             "SF at College Rovers 11-48"
           ]
         },
+        "nameNoteResearch": "Durbanville from the club's own name (a merger of Durbanville and Bellville); its ground's suburb not checked. Bellville RFC is a separate club (Super League B).",
         "nameConfidence": "inferred"
       },
       "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
@@ -8422,7 +8423,7 @@
       "kitConfidence": "guess",
       "realName": "College Rovers (sponsor prefix \"C. Steinweg\" not used)",
       "area": "KZN (Sharks)",
-      "nameNote": "Kings Park, the sports precinct of its ground (KP3); also the professional stadium's name: owner to check. Kings Park is the sports precinct of its home ground (KP3, Kings Park, Durban: https://www.citizen.co.za/vaalweekblad/sport/2026/09/23/gold-cup-kicks-off-saturday/). Durban is the URC side's name. Kings Park is also the professional stadium's name: owner to check.",
+      "nameNote": "Kings Park, the sports precinct of its ground (KP3); also the professional stadium's name: owner to check.",
       "sources": [
         "League and line: https://www.vftt.co.za/post/golden-future-beckons-for-pick-n-pay-gold-cup (accessed 2026-12-21) (SA Rugby release \"Golden future beckons\", every match round of 32 to final; the Rhinos' 220-106 and Rovers' 265-43 totals agree)",
         "Gold Cup 2026 venues and first round: https://www.citizen.co.za/vaalweekblad/sport/2026/09/23/gold-cup-kicks-off-saturday/ (accessed 2026-12-21)",
@@ -8455,6 +8456,7 @@
           "seed": "South 1",
           "stage": "lost the semi-final to Villager (score not found)"
         },
+        "nameNoteResearch": "Kings Park is the sports precinct of its home ground (KP3, Kings Park, Durban: https://www.citizen.co.za/vaalweekblad/sport/2026/09/23/gold-cup-kicks-off-saturday/). Durban is the URC side's name. Kings Park is also the professional stadium's name: owner to check.",
         "nameConfidence": "disputed"
       },
       "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
@@ -8842,7 +8844,7 @@
       "kitConfidence": "guess",
       "realName": "Crusaders (Durban; \"Northwood Crusaders\")",
       "area": "KZN (Sharks)",
-      "nameNote": "SA Rugby lists them as Northwood Crusaders; Crusaders is also a professional side's name, so the iPhone shows Northwood. SA Rugby lists them as Northwood Crusaders (https://springboks.rugby/news-features/articles/2025/09/29/high-drama-in-opening-round-of-pick-n-pay-gold-cup).",
+      "nameNote": "SA Rugby lists them as Northwood Crusaders; Crusaders is also a professional side's name, so the iPhone shows Northwood.",
       "sources": [
         "League and line: https://www.vftt.co.za/post/golden-future-beckons-for-pick-n-pay-gold-cup (accessed 2026-12-21) (SA Rugby release \"Golden future beckons\", every match round of 32 to final; the Rhinos' 220-106 and Rovers' 265-43 totals agree)",
         "Gold Cup 2026 venues and first round: https://www.citizen.co.za/vaalweekblad/sport/2026/09/23/gold-cup-kicks-off-saturday/ (accessed 2026-12-21)",
@@ -8871,6 +8873,7 @@
           "seed": "South 9",
           "stage": "lost in the round of 16, 3-19 at College Rovers"
         },
+        "nameNoteResearch": "SA Rugby lists them as Northwood Crusaders (https://springboks.rugby/news-features/articles/2025/09/29/high-drama-in-opening-round-of-pick-n-pay-gold-cup).",
         "nameConfidence": "inferred"
       },
       "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
@@ -8947,7 +8950,7 @@
       "kitConfidence": "guess",
       "realName": "Sibanye-Stillwater RFC",
       "area": "Leopards",
-      "nameNote": "Rustenburg from a 2025 local blog (low authority); the club's own name is a mining company's, never shown. The club's own name is a mining company's: never shown. Rustenburg from a 2025 local blog (https://wolmaransstadlink.blogspot.com/2025/06/resilience-on-field-sibanye-rugby-play.html, search snippet). Rustenburg Impala is a separate, older club.",
+      "nameNote": "Rustenburg from a 2025 local blog (low authority, read in a search snippet: https://wolmaransstadlink.blogspot.com/2025/06/resilience-on-field-sibanye-rugby-play.html); the club's own name is a mining company's, never shown. Rustenburg Impala is a separate, older club.",
       "sources": [
         "League and line: https://www.vftt.co.za/post/golden-future-beckons-for-pick-n-pay-gold-cup (accessed 2026-12-21) (SA Rugby release \"Golden future beckons\", every match round of 32 to final; the Rhinos' 220-106 and Rovers' 265-43 totals agree)",
         "Gold Cup 2026 venues and first round: https://www.citizen.co.za/vaalweekblad/sport/2026/09/23/gold-cup-kicks-off-saturday/ (accessed 2026-12-21)",
@@ -8975,6 +8978,7 @@
           "seed": "North 12",
           "stage": "lost in the round of 32, 8-48 at Northam Wolves"
         },
+        "nameNoteResearch": "The club's own name is a mining company's: never shown. Rustenburg from a 2025 local blog (https://wolmaransstadlink.blogspot.com/2025/06/resilience-on-field-sibanye-rugby-play.html, search snippet). Rustenburg Impala is a separate, older club.",
         "nameConfidence": "disputed"
       },
       "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
@@ -9149,7 +9153,7 @@
       "kitConfidence": "guess",
       "realName": "PE Harlequins",
       "area": "Eastern Province (EP)",
-      "nameNote": "Gqeberha from the club's own \"PE\" (Port Elizabeth, Gqeberha since 2021). Gqeberha from the club's own \"PE\" (Port Elizabeth, now Gqeberha). Pretoria Harlequins is another club.",
+      "nameNote": "Gqeberha from the club's own \"PE\" (Port Elizabeth, Gqeberha since 2021).",
       "sources": [
         "League and line: https://www.vftt.co.za/post/golden-future-beckons-for-pick-n-pay-gold-cup (accessed 2026-12-21) (SA Rugby release \"Golden future beckons\", every match round of 32 to final; the Rhinos' 220-106 and Rovers' 265-43 totals agree)",
         "Gold Cup 2026 venues and first round: https://www.citizen.co.za/vaalweekblad/sport/2026/09/23/gold-cup-kicks-off-saturday/ (accessed 2026-12-21)",
@@ -9171,6 +9175,7 @@
             "R32 at Bloemfontein Police 14-17"
           ]
         },
+        "nameNoteResearch": "Gqeberha from the club's own \"PE\" (Port Elizabeth, now Gqeberha). Pretoria Harlequins is another club.",
         "nameConfidence": "inferred"
       },
       "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
@@ -9445,7 +9450,7 @@
       "kitConfidence": "guess",
       "realName": "Nelspruit RFC",
       "area": "Pumas",
-      "nameNote": "Nelspruit is the former name of Mbombela, the Currie Cup side's name in the game (MBO): owner to check the two read apart. Nelspruit is the old name of Mbombela, already the Pumas' name in the game (MBO): owner to check the two read apart.",
+      "nameNote": "Nelspruit is the former name of Mbombela, the Currie Cup side's name in the game (MBO): owner to check the two read apart.",
       "sources": [
         "League and line: https://www.vftt.co.za/post/golden-future-beckons-for-pick-n-pay-gold-cup (accessed 2026-12-21) (SA Rugby release \"Golden future beckons\", every match round of 32 to final; the Rhinos' 220-106 and Rovers' 265-43 totals agree)",
         "Gold Cup 2026 venues and first round: https://www.citizen.co.za/vaalweekblad/sport/2026/09/23/gold-cup-kicks-off-saturday/ (accessed 2026-12-21)",
@@ -9473,6 +9478,7 @@
           "seed": "North 14",
           "stage": "lost in the round of 32, 31-64 at Pretoria Harlequins"
         },
+        "nameNoteResearch": "Nelspruit is the old name of Mbombela, already the Pumas' name in the game (MBO): owner to check the two read apart.",
         "nameConfidence": "disputed"
       },
       "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (hooped: every plain colour of the free set is worn there already)."
@@ -9543,7 +9549,7 @@
       "kitConfidence": "guess",
       "realName": "University of Pretoria (UP Tuks)",
       "area": "Gauteng (GP)",
-      "nameNote": "Pretoria is the URC side (PRE); Hatfield is the suburb of the university's main campus (inferred, not read on a source). Pretoria is taken (PRE, the URC side). Hatfield is the suburb of UP's main campus: inferred, not read on a source; owner to check.",
+      "nameNote": "Pretoria is the URC side (PRE); Hatfield is the suburb of the university's main campus (inferred, not read on a source). Owner to check.",
       "sources": [
         "League: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21) (pool log: places, W-D-L, log points)",
         "Line: https://api.sofascore.com/api/v1/unique-tournament/2073/season/88461/standings/total (accessed 2026-12-21) (scoresFor, scoresAgainst; balances, 1987 each)",
@@ -9559,6 +9565,7 @@
         "kitBasis": "striped jersey: team source; stripe colours: the university's (navy, gold), not checked against the rugby kit",
         "ageBand": "adult (a university first XV)",
         "researchWebName": "Tuks",
+        "nameNoteResearch": "Pretoria is taken (PRE, the URC side). Hatfield is the suburb of UP's main campus: inferred, not read on a source; owner to check.",
         "nameConfidence": "inferred",
         "lineCheck": {
           "line": "Sofascore standings, as first read (pf 287, pa 154); balances 1987 each",
@@ -9717,7 +9724,7 @@
       "kitConfidence": "reported",
       "realName": "University of Johannesburg (UJ, \"Orange Army\")",
       "area": "Gauteng (GP)",
-      "nameNote": "Johannesburg is the URC side (JHB); Auckland Park is the suburb of UJ's main campus (inferred). Johannesburg is taken (JHB, the URC side). Auckland Park is the suburb of UJ's Kingsway campus, where UJ Stadium stands: inferred, owner to check.",
+      "nameNote": "Johannesburg is the URC side (JHB); Auckland Park is the suburb of UJ's main campus (inferred).",
       "sources": [
         "League: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21) (pool log: places, W-D-L, log points)",
         "Line: https://api.sofascore.com/api/v1/unique-tournament/2073/season/88461/standings/total (accessed 2026-12-21) (scoresFor, scoresAgainst; balances, 1987 each)",
@@ -9734,6 +9741,7 @@
         "kitBasis": "orange: the team is called the Orange Army in the press and the university's own news; hex the university's orange (#F26522); white trim a university colour",
         "ageBand": "adult (a university first XV)",
         "researchWebName": "UJ",
+        "nameNoteResearch": "Johannesburg is taken (JHB, the URC side). Auckland Park is the suburb of UJ's Kingsway campus, where UJ Stadium stands: inferred, owner to check.",
         "nameConfidence": "inferred",
         "lineCheck": {
           "line": "Sofascore standings, as first read (pf 223, pa 278); balances 1987 each",
@@ -10001,7 +10009,7 @@
       "kitConfidence": "reported",
       "realName": "University of the Witwatersrand (Wits)",
       "area": "Gauteng (GP)",
-      "nameNote": "Johannesburg is the URC side: Braamfontein, the suburb of Wits' main campus (inferred). Johannesburg is taken (JHB). Braamfontein is the suburb of Wits' main campus: inferred, owner to check.",
+      "nameNote": "Johannesburg is the URC side: Braamfontein, the suburb of Wits' main campus (inferred).",
       "sources": [
         "League: https://en.wikipedia.org/wiki/2026_Varsity_Shield (accessed 2026-12-21) (pool log: places, W-D-L, PD, log points)",
         "Line: pf and pa summed from the 28 pool results on https://en.wikipedia.org/wiki/2026_Varsity_Shield (accessed 2026-12-21) (each sum agrees with that log's PD)",
@@ -10018,6 +10026,7 @@
         "kitBasis": "blue: the team is called the Blues in the press; the university's colours are blue and gold; hexes the game's own",
         "ageBand": "adult (a university first XV)",
         "researchWebName": "Wits",
+        "nameNoteResearch": "Johannesburg is taken (JHB). Braamfontein is the suburb of Wits' main campus: inferred, owner to check.",
         "nameConfidence": "inferred"
       }
     },
@@ -10042,7 +10051,7 @@
       "kitConfidence": "reported",
       "realName": "Walter Sisulu University (WSU All Blacks)",
       "area": "Eastern Cape (EC)",
-      "nameNote": "East London is an English club in the game: Buffalo City, the metro (and its ground's name). The web name is the university's, Walter Sisulu, not \"WSU All Blacks\" (a national side's nickname). East London is taken (an English county club in the game). Buffalo City is the metro and the name of the team's ground (Buffalo City Stadium, Wikipedia's team table): owner to check.",
+      "nameNote": "East London is an English club in the game: Buffalo City, the metro (and its ground's name). The web name is the university's, Walter Sisulu, not \"WSU All Blacks\" (a national side's nickname).",
       "sources": [
         "League: https://en.wikipedia.org/wiki/2026_Varsity_Shield (accessed 2026-12-21) (pool log: places, W-D-L, PD, log points)",
         "Line: pf and pa summed from the 28 pool results on https://en.wikipedia.org/wiki/2026_Varsity_Shield (accessed 2026-12-21) (each sum agrees with that log's PD)",
@@ -10058,6 +10067,7 @@
         "kitBasis": "black: the team's name and the university's colours (black, white)",
         "ageBand": "adult (a university first XV)",
         "researchWebName": "WSU All Blacks",
+        "nameNoteResearch": "East London is taken (an English county club in the game). Buffalo City is the metro and the name of the team's ground (Buffalo City Stadium, Wikipedia's team table): owner to check.",
         "nameConfidence": "disputed"
       }
     },
@@ -10398,7 +10408,7 @@
       "kitConfidence": "guess",
       "realName": "Grey College, Bloemfontein",
       "area": "Free State",
-      "nameNote": "Bloemfontein is the Currie Cup side (BLM): Bloem, the city's common short name, plus its gold (Bloemfontein Gold is over 16). Bloemfontein is the Currie Cup side BLM: town plus colour",
+      "nameNote": "Bloemfontein is the Currie Cup side (BLM): Bloem, the city's common short name, plus its gold (Bloemfontein Gold is over 16).",
       "sources": [
         "League (rank): SA School Sports First XV rankings, 24 August 2025 (rank 3, 15 matches, average bonus points 20.16): https://saschoolsports.co.za/fairtree-first-xv-rugby-rankings-24-08-2025/ (accessed 2026-12-21)",
         "Kit: school colours \"Gold, Navy, White\" from the infobox: https://en.wikipedia.org/wiki/Grey_College,_Bloemfontein (accessed 2026-12-21)",
@@ -10412,6 +10422,7 @@
         "matches": 15,
         "avgPoints": 20.16,
         "researchPlainName": "Bloemfontein Gold",
+        "nameNoteResearch": "Bloemfontein is the Currie Cup side BLM: town plus colour",
         "nameConfidence": "coined",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
@@ -10433,7 +10444,7 @@
       "kitConfidence": "guess",
       "realName": "Afrikaanse Hoër Seunskool",
       "area": "Gauteng",
-      "nameNote": "Pretoria is the URC side (PRE): town plus its red. Pretoria is the URC side PRE: town plus colour; address 1 Lynnwood Road",
+      "nameNote": "Pretoria is the URC side (PRE): town plus its red.",
       "sources": [
         "League (rank): SA School Sports First XV rankings, 24 August 2025 (rank 4, 16 matches, average bonus points 19.906): https://saschoolsports.co.za/fairtree-first-xv-rugby-rankings-24-08-2025/ (accessed 2026-12-21)",
         "Kit: school colours \"Red, Yellow, Green (en); af hex #AF2600 #355832 #BBA700\" from the infobox: https://en.wikipedia.org/wiki/Afrikaanse_Hoër_Seunskool (accessed 2026-12-21)",
@@ -10447,6 +10458,7 @@
         "matches": 16,
         "avgPoints": 19.906,
         "researchPlainName": "Pretoria Red",
+        "nameNoteResearch": "Pretoria is the URC side PRE: town plus colour; address 1 Lynnwood Road",
         "nameConfidence": "coined",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
@@ -10852,7 +10864,7 @@
       "realName": "Hoërskool Noordheuwel",
       "area": "Gauteng",
       "nameOk": "Noordheuwel taken as a Krugersdorp suburb (unchecked)",
-      "nameNote": "Noordheuwel taken as a Krugersdorp suburb: not checked against a source. Noordheuwel taken as a Krugersdorp suburb name: not checked against a source",
+      "nameNote": "Noordheuwel taken as a Krugersdorp suburb: not checked against a source.",
       "sources": [
         "League (rank): SA School Sports First XV rankings, 24 August 2025 (rank 16, 20 matches, average bonus points 15.005): https://saschoolsports.co.za/fairtree-first-xv-rugby-rankings-24-08-2025/ (accessed 2026-12-21)",
         "Kit: school colours \"Blue (sky), Navy, White\" from the infobox: https://en.wikipedia.org/wiki/Hoërskool_Noordheuwel (accessed 2026-12-21)",
@@ -10866,6 +10878,7 @@
         "matches": 20,
         "avgPoints": 15.005,
         "researchPlainName": "Noordheuwel",
+        "nameNoteResearch": "Noordheuwel taken as a Krugersdorp suburb name: not checked against a source",
         "nameConfidence": "disputed",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
@@ -10957,7 +10970,7 @@
       "kitConfidence": "guess",
       "realName": "Hoër Landbouskool Boland",
       "area": "Western Cape",
-      "nameNote": "Third school in Paarl: town plus its green. kit set green over the gold, black left out; third school in Paarl: town plus colour",
+      "nameNote": "Third school in Paarl: town plus its green.",
       "sources": [
         "League (rank): SA School Sports First XV rankings, 24 August 2025 (rank 19, 15 matches, average bonus points 14.347): https://saschoolsports.co.za/fairtree-first-xv-rugby-rankings-24-08-2025/ (accessed 2026-12-21)",
         "Kit: school colours \"af hex #000000 #2C4A22 #978529 (black, green, gold-brown)\" from the infobox: https://af.wikipedia.org/wiki/Hoër_Landbouskool_Boland (accessed 2026-12-21)",
@@ -10971,6 +10984,7 @@
         "matches": 15,
         "avgPoints": 14.347,
         "researchPlainName": "Paarl Green",
+        "nameNoteResearch": "kit set green over the gold, black left out; third school in Paarl: town plus colour",
         "nameConfidence": "coined",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
@@ -11132,7 +11146,7 @@
       "kitConfidence": "guess",
       "realName": "Graeme College",
       "area": "Eastern Cape",
-      "nameNote": "Second school in Makhanda: town plus its gold. second school in Makhanda: town plus colour",
+      "nameNote": "Second school in Makhanda: town plus its gold.",
       "sources": [
         "League (rank): SA School Sports First XV rankings, 24 August 2025 (rank 24, 18 matches, average bonus points 13.333): https://saschoolsports.co.za/fairtree-first-xv-rugby-rankings-24-08-2025/ (accessed 2026-12-21)",
         "Kit: school colours \"Gold, Navy, White\" from the infobox: https://en.wikipedia.org/wiki/Graeme_College (accessed 2026-12-21)",
@@ -11146,6 +11160,7 @@
         "matches": 18,
         "avgPoints": 13.333,
         "researchPlainName": "Makhanda Gold",
+        "nameNoteResearch": "second school in Makhanda: town plus colour",
         "nameConfidence": "coined",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
@@ -11270,7 +11285,7 @@
       "kitConfidence": "guess",
       "realName": "Hoër Tegniese Skool Drostdy (Drostdy Technical High School)",
       "area": "Western Cape",
-      "nameNote": "Worcester is an English club in the game (WOR): the town plus Tech, as HTS (Hoër Tegniese Skool) is a technical high school. kit not found; \"Worcester\" is already an English club in the game, so named by the Drostdy (a place name in Worcester): check",
+      "nameNote": "Worcester is an English club in the game (WOR): the town plus Tech, as HTS (Hoër Tegniese Skool) is a technical high school.",
       "sources": [
         "League (rank): SA School Sports First XV rankings, 24 August 2025 (rank 29, 16 matches, average bonus points 12.713): https://saschoolsports.co.za/fairtree-first-xv-rugby-rankings-24-08-2025/ (accessed 2026-12-21)",
         "Town: https://en.wikipedia.org/wiki/Drostdy_Technical_High_School (accessed 2026-12-21)",
@@ -11284,6 +11299,7 @@
         "matches": 16,
         "avgPoints": 12.713,
         "researchPlainName": "Drostdy",
+        "nameNoteResearch": "kit not found; \"Worcester\" is already an English club in the game, so named by the Drostdy (a place name in Worcester): check",
         "nameConfidence": "coined",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
@@ -11482,7 +11498,7 @@
       "realName": "Hoërskool Waterkloof",
       "area": "Gauteng",
       "nameOk": "Waterkloof is a Pretoria suburb",
-      "nameNote": "Waterkloof is a Pretoria suburb; the school's address is in Erasmuskloof. Waterkloof is a Pretoria suburb, though the school's address is in Erasmuskloof",
+      "nameNote": "Waterkloof is a Pretoria suburb; the school's address is in Erasmuskloof.",
       "sources": [
         "League (rank): SA School Sports First XV rankings, 24 August 2025 (rank 35, 18 matches, average bonus points 12.344): https://saschoolsports.co.za/fairtree-first-xv-rugby-rankings-24-08-2025/ (accessed 2026-12-21)",
         "Kit: school colours \"Blue, Yellow (gold box), White\" from the infobox: https://en.wikipedia.org/wiki/Hoërskool_Waterkloof (accessed 2026-12-21)",
@@ -11496,6 +11512,7 @@
         "matches": 18,
         "avgPoints": 12.344,
         "researchPlainName": "Waterkloof",
+        "nameNoteResearch": "Waterkloof is a Pretoria suburb, though the school's address is in Erasmuskloof",
         "nameConfidence": "disputed",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
@@ -11517,7 +11534,7 @@
       "kitConfidence": "guess",
       "realName": "Selborne College",
       "area": "Eastern Cape",
-      "nameNote": "East London is an English club in the game; Wikipedia gives the city as KuGompo City: owner to check. \"East London\" is already a club in the game; Wikipedia gives the city as KuGompo City: check",
+      "nameNote": "East London is an English club in the game; Wikipedia gives the city as KuGompo City: owner to check.",
       "sources": [
         "League (rank): SA School Sports First XV rankings, 24 August 2025 (rank 36, 17 matches, average bonus points 12.324): https://saschoolsports.co.za/fairtree-first-xv-rugby-rankings-24-08-2025/ (accessed 2026-12-21)",
         "Kit: school colours \"Black, White\" from the infobox: https://en.wikipedia.org/wiki/Selborne_College (accessed 2026-12-21)",
@@ -11531,6 +11548,7 @@
         "matches": 17,
         "avgPoints": 12.324,
         "researchPlainName": "KuGompo City",
+        "nameNoteResearch": "\"East London\" is already a club in the game; Wikipedia gives the city as KuGompo City: check",
         "nameConfidence": "disputed",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
@@ -11655,7 +11673,7 @@
       "realName": "Hoërskool Diamantveld",
       "area": "Northern Cape",
       "nameOk": "Diamantveld names the Kimberley diamond fields",
-      "nameNote": "Kimberley is the Currie Cup side (KIM); Diamantveld (the diamond fields) kept as the area's name: owner to check. Kimberley is the Currie Cup side KIM; Diamantveld (\"diamond field\") kept as a plain word: check",
+      "nameNote": "Kimberley is the Currie Cup side (KIM); Diamantveld (the diamond fields) kept as the area's name: owner to check.",
       "sources": [
         "League (rank): SA School Sports First XV rankings, 24 August 2025 (rank 40, 17 matches, average bonus points 11.935): https://saschoolsports.co.za/fairtree-first-xv-rugby-rankings-24-08-2025/ (accessed 2026-12-21)",
         "Kit: school colours \"Blue, White, Yellow\" from the infobox: https://en.wikipedia.org/wiki/Diamantveld_High_School (accessed 2026-12-21)",
@@ -11669,6 +11687,7 @@
         "matches": 17,
         "avgPoints": 11.935,
         "researchPlainName": "Diamantveld",
+        "nameNoteResearch": "Kimberley is the Currie Cup side KIM; Diamantveld (\"diamond field\") kept as a plain word: check",
         "nameConfidence": "disputed",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
@@ -11898,7 +11917,7 @@
       "kitConfidence": "guess",
       "realName": "Diocesan College (Bishops)",
       "area": "Western Cape",
-      "nameNote": "Shares Rondebosch with Rondebosch Boys' High: town plus its sky blue. shares Rondebosch with Rondebosch Boys' High: town plus colour",
+      "nameNote": "Shares Rondebosch with Rondebosch Boys' High: town plus its sky blue.",
       "sources": [
         "League (rank): SA School Sports First XV rankings, 24 August 2025 (rank 48, 18 matches, average bonus points 11.256): https://saschoolsports.co.za/fairtree-first-xv-rugby-rankings-24-08-2025/ (accessed 2026-12-21)",
         "Kit: school colours \"Blue (sky), Navy, White\" from the infobox: https://en.wikipedia.org/wiki/Diocesan_College (accessed 2026-12-21)",
@@ -11912,6 +11931,7 @@
         "matches": 18,
         "avgPoints": 11.256,
         "researchPlainName": "Rondebosch Sky",
+        "nameNoteResearch": "shares Rondebosch with Rondebosch Boys' High: town plus colour",
         "nameConfidence": "coined",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
@@ -11933,7 +11953,7 @@
       "kitConfidence": "guess",
       "realName": "Kingswood College",
       "area": "Eastern Cape",
-      "nameNote": "Third school in Makhanda: town plus its red. third school in Makhanda: town plus colour",
+      "nameNote": "Third school in Makhanda: town plus its red.",
       "sources": [
         "League (rank): SA School Sports First XV rankings, 24 August 2025 (rank 49, 13 matches, average bonus points 11.069): https://saschoolsports.co.za/fairtree-first-xv-rugby-rankings-24-08-2025/ (accessed 2026-12-21)",
         "Kit: school colours \"Red, Black, Gold\" from the infobox: https://en.wikipedia.org/wiki/Kingswood_College_(South_Africa) (accessed 2026-12-21)",
@@ -11948,6 +11968,7 @@
         "avgPoints": 11.069,
         "researchPlainName": "Makhanda Red",
         "researchName": "Kingswood College",
+        "nameNoteResearch": "third school in Makhanda: town plus colour",
         "nameConfidence": "coined",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
@@ -12946,22 +12967,22 @@
       "scope": "South Africa below its professional sides (the URC four and the Currie Cup three already in the game): the top provincial club league with a published table (Western Province Super League A), the national club championship (Gold Cup), the universities (Varsity Cup and Shield) and the schools' top 1st XVs.",
       "season": "Clubs and universities 2026; schools 2025 (the 2026 schools ranking's full list was not read as text).",
       "notes": [
-        "South African club rugby for TryLine (the owner, 21 Dec 2026: club rugby, the top provincial club leagues and the Gold Cup). Research only: shaped like docs/clubs-world.json's lists and clubs, plus sources. Not written into the worktree.",
+        "South African club rugby for TryLine (the owner, 21 Dec 2026: club rugby, the top provincial club leagues and the Gold Cup). Its research, integrated here on 21 Dec 2026.",
         "SEASON CONFLICT: the brief says 'latest completed season (2025)', but today (21 Dec 2026) the 2026 season is complete: the Western Province log shown is 2026 and the 2026 Gold Cup ended on 25 Oct 2026. This file uses 2026 as the latest completed season, as the world leagues did for Argentina (2026). The 2025 Gold Cup is kept in goldCup2025 (every entrant, union and stage) so the owner can choose 2025 instead; no 2025 provincial log was found.",
         "Lists: za1, Western Province Super League A 2026, the only provincial top-league table found in full (league phase, 15 rounds, 1st XV log; place by log points). zagc, the 2026 Gold Cup (national knockout for non-university clubs, 32 sides: each union's two qualifiers, the holders and a wildcard): every entrant not already on za1, its line the Gold Cup matches it played (w, d, l, pf, pa), place by stage reached, then points difference, then points for. Villager, Durbanville-Bellville and SK Walmers played both: they sit on za1 and carry goldCup2026 in research.",
-        "level is left null: the coordinator to set it against WORLD_BAND (suggestion: a country's amateur top flight, 61 or 58, like the URBA Top 14; the Gold Cup is the national knockout of those same clubs).",
-        "name is a proposed place (suburb, town or ground), never the club's, a sponsor's or a company's; null where none was found (a gap). realName is the club's own name for the web game, sponsor prefixes stripped. Kits: only two sourced (Villager, Hamiltons); every other kit is a gap (kit null, kitConfidence 'gap').",
+        "level: 3 for Super League A and the Gold Cup (South Africa 3, under the URC and the Currie Cup); the rating comes from WORLD_BAND (src/ratings.js), 61 to 58, as the URBA Top 14.",
+        "name is the place the iPhone game shows (suburb, town or ground), never the club's, a sponsor's or a company's; a side with no place found is left out and counted in its table (countedNotListed). webName is the club's usual name on the web game, sponsor prefixes stripped; realName its own full name, for reference. Kits: only two sourced (Villager, Hamiltons); every other kit is a free choice (kitConfidence guess, kitNote, and a \"Kit: GAP\" source).",
         "South Africa's university rugby: the Varsity Cup and Varsity Shield, 2026 season (the latest completed: pool stage February to March, finals April, promotion play-off 6 May 2026). First XVs only; Young Guns (second XVs) left out.",
         "Shaped like docs/clubs-world.json's lists and clubs. name is the place name (iPhone, CLUB_NAMES); webName the team's usual name for the web, with no sponsor prefix (every team is entered as \"FNB ...\" in the competition); realName the institution, for reference.",
-        "level is null: university rugby sits outside the club pyramid. The rating band is the generator's call (no source ranks the Varsity Cup against club leagues).",
+        "level: university rugby sits outside the club pyramid; the game sets the Varsity Cup at 3 and the Varsity Shield at 4, rated from WORLD_BAND (61 to 58 and 58 to 55). No source ranks the Varsity Cup against club leagues: the band is a judgement.",
         "kitConfidence as clubs-world: confirmed (the club), reported (Wikipedia or the press), guess (a free choice). kitBasis says what the colours rest on: several are the university's colours only, which is marked guess.",
-        "South Africa's top schools 1st XVs (under-19), for the owner's schools list (21 Dec 2026). Research only: not yet in docs/clubs-world.json.",
+        "South Africa's top schools 1st XVs (under-19), for the owner's schools list (21 Dec 2026).",
         "Ranking: SA School Sports' First XV rankings, the last 2025 edition (24 August 2025), a weekly points-based table (matches played and average bonus points per match) published through the season since at least March 2025. Top 50 taken. Its sponsor prefix is never shown.",
         "No body runs an official national schools ranking (KEO, below). Season records (w, d, l, pf, pa) are not published with this ranking: null, a gap. matches and avgPoints are the ranking's own figures.",
-        "name: the school's usual name (web). plainName: a proposed iPhone name (a place, or a place plus a colour word where two schools share a town), every one for the owner to check. realName: the school's full name.",
-        "Kit: school colours from Wikipedia infoboxes (reported); kit is the first or most fitting listed colour, trim the next; not checked as the 1st XV jersey. Null where no source was found (a gap).",
-        "Ratings: proposed schools band [43, 40] (localRated: top 7/12 of the list 43, the rest 40), under Counties 1 (49 or 46), the game's lowest adult band. Under-19 sides: they suit the Juniors age band.",
-        "ids: proposed, three letters, checked against the ids in src/ and docs/ of the worktree on 2026-12-21; not checked against the clubs and universities research running alongside."
+        "webName: the school's usual name (web). name: its iPhone name, a place, or a place plus a colour or plain word where two sides share a town (the research's plainName, changed where noted), for the owner to check where not confirmed. realName: the school's full name.",
+        "Kit: school colours from Wikipedia infoboxes; kit is the first or most fitting listed colour, trim the next; not checked as the 1st XV jersey, so each is a free choice resting on them (kitConfidence guess). Where no source was found, a free choice (a \"Kit: GAP\" source), following the research's hint where it has one (Oakdale, Garsfontein).",
+        "Ratings: the schools' band in WORLD_BAND, 43 to 40 (localRated: the top seven twelfths of the list 43, the rest 40), the scale's floor: under every adult South African club, level with England's Counties 3 to 5 (40 is as low as the scale goes). Under-19 sides: they suit the Juniors age band, which is not wired to them.",
+        "ids: three letters, checked against the ids in src/ and docs/ on 2026-12-21, then against the clubs' and universities' research at integration: STB, DBV, NLS and KES became SBG, DVH, NHS and KEV (idNote on each)."
       ],
       "goldCup2025": {
         "champion": "Naka Bulls",
