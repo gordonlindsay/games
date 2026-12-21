@@ -650,6 +650,30 @@ function pageScenes(T, H) {
       champ(team('FAR'), ['WIM', 'OAE', 'BRC', 'TWE', 'QUI'].map(team), 'WL'); home(); await cap('home-all', 'home-main'); X.setChamp(null);   // and Play's with them: all three notes at once (20 Dec 2026, for the owner's words on the tiles)
       C.set(null); const L = HC.create({ nat:'NZL', cat:'women', seed:3 }); L.year = 2; HC.set(L); T.store.setTier('free'); home(); await cap('home-locked', 'home-main'); click('b-manage'); await cap('manage-locked', 'm-store'); T.store.close(); T.store.setTier(null);   // a locked job: Manage's lock, and its Unlock card
     },
+    /* Head Coach v2, Stage 1 (21 Dec 2026, the owner): a man's sheet from each place it opens (a Squad Day row, the shirt picker's info
+       button, the player of the match, the close season's retired and academy names), a man with special skills earned and close, his
+       sheet with Make Captain and with the armband, Rename, the Key, and Back to the shirt picker it was opened from */
+    'head-coach-man': async () => {
+      const HC = T.coach;
+      HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.squadOpen('pick'); await cap('squad-ticks', 's-coach-squad');
+      click(all('#hq-cols [data-id]')[0]); await cap('man-from-squad-day', 's-coach-player');
+      click('hn-key'); await cap('key', 'm-hkey'); click('hk-keyclose');
+      click('hn-rename'); await cap('man-rename', 'hn-name'); click('hn-rename'); click('hn-back');
+      HC.announce(); HC.sheetOpen(); await cap('sheet-legend', 'hz-legend'); click('hz-key'); await cap('key-from-sheet', 'm-hkey'); click('hk-keyclose');
+      const j = HC.get(), s = HC.sheet(j), fly = HC.man(j, s.xi[4]), prop = HC.man(j, s.xi[0]);
+      fly.fit = 1; fly.form = 1; prop.sk[1] = 96; prop.sk[4] = 90; prop.form = -1;   // today's reasons on the fly-half; Crunch earned and Engine close on the loosehead
+      HC.shirtTap(5); await cap('sheet-panel', 'hz-panel'); click(all('#hz-panel [data-man]')[0]); await cap('man-from-sheet', 's-coach-player');
+      click('hn-back'); await cap('sheet-back', 'hz-panel'); HC.shirtTap(1); click(all('#hz-panel [data-man]')[0]); await cap('man-traits', 's-coach-player');
+      if ($('hn-cap')) { click('hn-cap'); await cap('man-captain', 's-coach-player'); }
+      const tight = HC.sheet(HC.get()).xi[2]; HC.swap(2, tight); HC.manOpen(tight, { to:'view' }); await cap('man-out-of-position', 's-coach-player');   // the tighthead at hooker
+      HC.sheetOpen(); click('hz-sim'); const pom = all('#hr-news [data-man]')[0]; if (pom) { click(pom); await cap('man-from-result', 's-coach-player'); click('hn-back'); }
+      for (let g = 0; g < 60 && HC.get().stage !== 'close'; g++) { const st0 = HC.get().stage; if (st0 === 'squad') HC.announce(); else if (st0 === 'tests') HC.sim(); else if (st0 === 'done') { HC.get().pool.slice().sort((x, y) => y.caps - x.caps)[0].age = 34; HC.advance(); } else HC.advance(); }   // the most capped man 34 at the year's end, so he retires and his sheet shows
+      HC.hub(); const ret = all('#hy-body [data-ret]')[0];
+      if (ret) { click(ret); await cap('man-retired', 's-coach-player'); click('hn-back'); }
+      const kid = all('#hy-body [data-man]')[0];   // asked again: Back draws the close season afresh
+      if (kid) { click(kid); await cap('man-academy', 's-coach-player'); click('hn-back'); }
+      HC.end();
+    },
     'career-hub': async () => {
       let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career');
       // build 11: My Career and its four tabs (Position, Journal, Achievements, Scrapbook); Start Fresh moved to the Journal
