@@ -281,6 +281,7 @@ function careerOpen(advanced = false) {
   } else {
     renderCareer(); careerShow('s-career');
     decision = !$('cr-dilemma').hidden;
+    if (decision) careerAskAt = performance.now();   // the card, just up: the tap that brought it, read twice, answers nothing (careerTapEarly, src/career-life.js)
   }
   if (advanced !== true) return;
   if (careerLast?.kind === 'match' && career.phase === 'intl' && career.path?.caps === 1) menuSound('applause', 0);

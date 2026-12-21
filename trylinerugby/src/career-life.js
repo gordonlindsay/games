@@ -228,9 +228,18 @@ function careerLifeRender(cr) {
   if (d) $('cr-line').hidden = true;                // the place in the table comes back with Play Match
   ask.style.cssText = t ? `--kit:${HEX.test(t.kit) ? t.kit : '#888888'};--trim:${HEX.test(t.trim) ? t.trim : '#f2efe6'}` : '';   // the pictures in his side's kit, as jersey() draws it
   box.innerHTML = d ? careerDilemmaHtml(d, cr) : '';
-  for (const b of box.querySelectorAll('[data-o]')) b.addEventListener('click', () => careerLifePick(+b.dataset.o));
-  if (d) $('cr-ask-back').addEventListener('click', () => goHome($('b-career')));   // back on Career, as the hub's Back to Menu
+  for (const b of box.querySelectorAll('[data-o]')) b.addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) careerLifePick(+b.dataset.o); });
+  if (d) $('cr-ask-back').addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) goHome($('b-career')); });   // back on Career, as the hub's Back to Menu
 }
+/* (21 Dec 2026) One tap read twice across a screen change (the build 17 playtest, T1 and T2): the card comes up where Start Career, the
+   home's Career box or full time's Continue was, so the second tap of a quick double tap answered it, or took him back to the menu. For
+   CAREER_PICK_HOLD after the card comes up a pointer's tap on it does nothing. A pointer's tap is a click with a count (detail 1 and up),
+   or one whose finger went down after the screen came up (careerDownAt, in case a phone's click carries no count). The keyboard's Enter
+   and a controller's press (el.click()) are neither, so they are never held; neither can press through anyway (showScreen blurs the
+   focus, a held key's repeat presses nothing, and a pad's first press on a new screen only places the ring). */
+let careerAskAt = -Infinity, careerDownAt = -Infinity;   // when the card last came up (careerOpen); when a finger or a button last went down
+document.addEventListener('pointerdown', () => { careerDownAt = performance.now(); }, true);
+const careerTapEarly = (e, at) => performance.now() - at < CAREER_PICK_HOLD && (!!(e && e.detail) || careerDownAt > at);
 /* (20 Dec 2026) The review: Play Match comes back where the card was, so a fast second tap on a choice (568x320, the picture's half)
    or Enter held on it (the key's repeat, once the focus has moved) started the match, past the hub and the reply. For a moment after
    an answer Play Match takes no click (careerLifeFresh, ui-career.js), and a repeated key never presses it. */

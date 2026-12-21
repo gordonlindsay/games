@@ -4,7 +4,7 @@
 // node tools/career-life.mjs   Exits 1 on any failure.
 // GAME=/path/to/an/older/index.html node tools/career-life.mjs --pins   prints that build's fingerprints, to re-pin BASE below
 process.env.SEED ??= '41';
-const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace } = await import('./harness.mjs');
+const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace, fireDoc } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const C = T.career, X = T.teams, D = T.debug, L = T.careerLife, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
@@ -555,6 +555,18 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
   ok(shown() === 's-home', 'Back on the card goes to the menu, as the hub\'s does: never into a match without an answer');
   $('b-career').click();
   ok(shown() === 's-career' && !$('cr-ask').hidden && L.dilemma(cr) && L.dilemma(cr).id === 'pizza', 'and the Career box opens the card again, still waiting');
+  // (21 Dec 2026, the build 17 playtest, T1 and T2) the card comes up where Start Career, the Career box or full time's Continue was: for
+  // L.hold a pointer's tap on it (a click with a count, or one whose finger went down after the card came up) does nothing, so the second
+  // tap of a double tap neither answers it nor goes back to the menu. The keyboard's Enter and a controller's press (no count, no finger)
+  // are never held. Here Back to Menu; each choice is held the same way (tools/career.mjs presses them with a finger in Chromium)
+  const back = ev => { $('cr-ask-back').fire('click', ev); return shown(); };
+  ok(back({ detail:1 }) === 's-career' && back({ detail:2 }) === 's-career' && !$('cr-ask').hidden && L.dilemma(cr).id === 'pizza', `just up, a tap on Back to Menu does nothing for ${L.hold}ms (the second tap of the one that brought the card)`);
+  fireDoc('pointerdown', { pointerType:'touch' });
+  ok(back({ detail:0 }) === 's-career', 'nor a tap whose finger went down after the card came up, whatever its click says (iOS)');
+  L.settle(); ok(back({ detail:1 }) === 's-home', 'the moment gone, a tap on it goes to the menu');
+  $('b-career').click(); ok(back({ detail:0 }) === 's-home', 'Enter or a controller on it the moment the card is up goes at once');
+  ok(/b\.addEventListener\('click', e => \{ if \(!careerTapEarly\(e, careerAskAt\)\) careerLifePick\(\+b\.dataset\.o\); \}\)/.test(src) && /if \(decision\) careerAskAt = performance\.now\(\)/.test(src), 'each choice held the same way, from the moment careerOpen shows the card');
+  $('b-career').click(); L.settle();
   ok(box.includes('>Extra Training<') && box.includes('>Handling +2<') && box.includes('>Energy −15<') && box.includes('>Team Spirit +12<') && box.includes('>Morale +6<'), 'names, and chips such as Energy −15 and Team Spirit +12');
   ok(box.includes(`--k:${L.COL.energy}`) && box.includes('--k:#5fd38a'), 'each chip in its bar\'s or skill\'s colour');
   // (20 Dec 2026) under the choices, the three bars as they are now: the card hides the hub, and a chip says Energy −15

@@ -1079,7 +1079,8 @@ C.setCups(false);                                    // no cups unless a section
 
 // 16. in Chromium (where Playwright is installed): Train at 844x390 and 667x375, for Men, Women, the Kids level and Minis: no scroll,
 //     every target 44px, nothing over anything and no name cut off, the open games then Contact Games for the grown-up levels only, a
-//     controller's ring and the keyboard's Tab reaching every game and Back to Career, and a game pressed with the ring opening its card
+//     controller's ring and the keyboard's Tab reaching every game and Back to Career, and a game pressed with the ring opening its card;
+//     16b, a quick double tap on Start Career, the Career box or full time's Continue answering nothing on the card it opens (tapThrough)
 await browserChecks();
 
 console.log(`Career: ${passed} passed, ${failed} failed`);
@@ -1165,5 +1166,70 @@ async function browserChecks() {
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
+    await tapThrough(browser, base, SAVE);
   } finally { await browser.close(); server.close(); }
+}
+/* 16b. (21 Dec 2026, the build 17 playtest, T1 and T2) One tap read twice across a screen change: Start Career, the home's Career box and
+   full time's Continue each bring the dilemma card up where the button was, so the second tap of a quick double tap answered it (Train
+   with Captain, stamina 34 to 36, saved), or Back to Menu took him home. At 844x390, 667x375 and 568x320, a real touch double tap 100ms
+   apart, at a point on both the button and a button of the card that takes its place, changes nothing: his skills, Energy, Morale and Team
+   Spirit, a story's answer, careerLast, the screen and the save. The same tap 500ms on answers. A mouse's double click is held too.
+   Enter held on Start Career answers nothing, and Enter or a controller's press on a choice the moment the card is up answers it at once. */
+async function tapThrough(browser, base, SAVE) {
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const START = { name:'Sam', pos:'B', num:10, league:'sur', cat:'men', proMode:false };
+  const FLOWS = {
+    'Start Career': { btn:'#cn-go', setup:page => page.evaluate(() => { const T = window.__tryline, C = T.career; C.set(null); C.newOpen(); C.draft().club = T.teams.CLUBS[3]; document.getElementById('cn-name').value = 'Sam'; C.catPick(C.draft().cat === 'women' ? 1 : 0); }) },
+    'the Career box': { btn:'#b-career', setup:page => page.evaluate(s => { const T = window.__tryline; T.career.start({ ...s, club:T.teams.CLUBS[3] }); T.debug.goHome(); }, START) },
+    'full time\'s Continue': { btn:'#br-go', setup:async page => {
+      await page.evaluate(s => { const T = window.__tryline, L = T.careerLife; T.career.start({ ...s, club:T.teams.CLUBS[3] }); T.career.open(); L.pick(0); L.settle(); T.career.play(); }, START);
+      await wait(300); await page.evaluate(() => { const T = window.__tryline, M = T.kits.M(); M.score[0] = 14; M.score[1] = 7; M.tries[0] = 2; M.tries[1] = 1; T.clarity.finishMatch(); }); await wait(200);
+    } },
+  };
+  const read = page => page.evaluate(() => { const T = window.__tryline, c = T.career.get(), l = T.career.last(), s = JSON.parse(localStorage.getItem('tryline.v1') || '{}');
+    return JSON.stringify([c && c.skills, c && c.life, c && c.path && c.path.choice, l && l.kind, [...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join(), s.career && s.career.life, s.career && s.career.skills]); });
+  const open = async (w, h, touch) => {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
+    const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(s => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('tryline.v1', JSON.stringify(s)); sessionStorage.setItem('seeded', '1'); } } catch (e) { /* blocked */ } }, SAVE);
+    await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(300);
+    return { ctx, page, errors };
+  };
+  const box = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); e.scrollIntoView({ block:'nearest' }); const r = e.getBoundingClientRect(); return { l:r.left, t:r.top, w:r.width, h:r.height }; }, sel);
+  const tap = (page, touch, p) => (touch ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y));
+  for (const [w, h, touch] of [[844, 390, true], [667, 375, true], [568, 320, true], [844, 390, false]]) for (const [name, F] of Object.entries(FLOWS)) {
+    const kind = `${w}x${h} ${touch ? 'touch' : 'mouse'} ${name}`;
+    // where the card's buttons come up under the button: a dry run in a page of its own
+    let { ctx, page, errors } = await open(w, h, touch); await F.setup(page);
+    const b = await box(page, F.btn); await tap(page, touch, { x:b.l + b.w/2, y:b.t + b.h/2 }); await wait(500);
+    const pt = await page.evaluate(b => { for (const sel of ['#cr-dilemma [data-o]', '#cr-ask-back']) for (let j = 0; j < 5; j++) for (let i = 0; i < 9; i++) { const x = b.l + b.w*(i + 0.5)/9, y = b.t + b.h*(j + 0.5)/5, e = document.elementFromPoint(x, y); if (e && e.closest(sel)) return { x, y, on:sel }; } return null; }, b);
+    await ctx.close();
+    if (!pt) { console.log(`${kind}: none of the card's buttons comes up under the button at this size, nothing to tap through`); continue; }
+    ({ ctx, page, errors } = await open(w, h, touch)); await F.setup(page); await box(page, F.btn);
+    await tap(page, touch, pt); await wait(30); const before = await read(page);
+    await wait(70); await tap(page, touch, pt); await wait(250);
+    const mid = await read(page);
+    const on = pt.on === '#cr-ask-back' ? 'Back to Menu' : 'a choice';
+    ok(mid === before && JSON.parse(mid)[4] === 's-career' && JSON.parse(mid)[3] !== 'dilemma', `${kind}: a double tap 100ms apart, the second on ${on}, answers nothing on the card it opens, nor leaves it (${before === mid ? 'unchanged' : before + ' -> ' + mid})`);
+    await wait(400); await tap(page, touch, pt); await wait(250);
+    const after = JSON.parse(await read(page));
+    ok(pt.on === '#cr-ask-back' ? after[4] === 's-home' : after[3] === 'dilemma', `${kind}: the same tap 500ms on counts (${on}: ${after[4]}, ${after[3]})`);
+    ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
+    await ctx.close();
+  }
+  // the keyboard and a controller: never held, and neither presses through
+  for (const how of ['Enter', 'pad']) {
+    const { ctx, page, errors } = await open(844, 390, false); await FLOWS['Start Career'].setup(page);
+    if (how === 'Enter') { await page.focus('#cn-go'); await page.keyboard.down('Enter'); for (let i = 0; i < 4; i++) { await wait(35); await page.keyboard.down('Enter'); } await page.keyboard.up('Enter'); }
+    else await page.evaluate(() => { const T = window.__tryline; T.home.ring(document.getElementById('cn-go')); T.navPress(0); T.navPress(0); });
+    await wait(100);
+    const held = await page.evaluate(() => ({ up:!document.getElementById('cr-ask').hidden, last:window.__tryline.career.last()?.kind || null }));
+    ok(held.up && held.last !== 'dilemma', `${how === 'Enter' ? 'Enter held on Start Career (its repeats)' : 'a controller\'s second press after Start Career'}: the card is up, unanswered (${JSON.stringify(held)})`);
+    if (how === 'Enter') { await page.evaluate(() => document.querySelector('#cr-dilemma .cr-opt').focus()); await page.keyboard.press('Enter'); }
+    else await page.evaluate(() => window.__tryline.navPress(0));
+    await wait(60);
+    ok(await page.evaluate(() => window.__tryline.career.last()?.kind === 'dilemma'), `${how} on a choice the moment the card is up answers it at once`);
+    ok(!errors.length, `${how}: no page errors (${errors.join('; ')})`);
+    await ctx.close();
+  }
 }
