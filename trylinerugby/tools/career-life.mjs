@@ -591,6 +591,12 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
     clock = at + 9000; $('b-career').click();
     clock = at + 9100; fireDoc('pointerdown', { pointerType:'touch' }); clock = at + 9200; fireDoc('pointerup', { pointerType:'touch' }); clock = at + 10300;
     ok(back({ detail:0 }) === 's-home', 'a press lifted with no click of its own (dragged off), then a click with neither 1.1s on: counts');
+    // and a key going down while a finger rests on the card (Shift, say) leaves that finger's press its own: still held by where it went down
+    clock = at + 12000; $('b-career').click();
+    clock = at + 12100; fireDoc('pointerdown', { pointerType:'touch' }); clock = at + 12250; fireDoc('keydown', { key:'Shift' }); clock = at + 12600; fireDoc('pointerup', { pointerType:'touch' });
+    ok(back({ detail:1 }) === 's-career' && !$('cr-ask').hidden, 'a finger down 100ms after the card came up, a key tapped while it rests, lifted at 600ms: held');
+    clock = at + 13000; fireDoc('keydown', { key:'Enter' });
+    ok(back({ detail:0 }) === 's-home', 'and Enter after it has been lifted is the keyboard\'s: it counts');
     performance.now = now0; L.settle();
   }
   ok(/b\.addEventListener\('click', e => \{ if \(!careerTapEarly\(e, careerAskAt\)\) careerLifePick\(\+b\.dataset\.o\); \}\)/.test(src) && /if \(decision\) careerAskAt = performance\.now\(\)/.test(src), 'each choice held the same way, from the moment careerOpen shows the card');

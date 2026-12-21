@@ -1332,6 +1332,19 @@ async function tapThrough(browser, base, SAVE) {
     ok(!errors.length, `${name}, after a tap: no page errors (${errors.join('; ')})`);
     await ctx.close();
   }
+  // a key tapped while a finger rests on a choice (down 100ms after the card, Shift 150ms on, lifted at 600ms): the press is still held
+  for (const touch of [true, false]) {
+    const { ctx, page, errors } = await open(844, 390, touch); await FLOWS['Start Career'].setup(page);
+    await page.evaluate(() => document.getElementById('cn-go').click()); await wait(100);
+    const q = await page.evaluate(() => { const r = document.querySelector('#cr-dilemma .cr-opt').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+    if (touch) { const cdp = await ctx.newCDPSession(page); await cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{ x:q.x, y:q.y }] }); await wait(150); await page.keyboard.down('Shift'); await page.keyboard.up('Shift'); await wait(350); await cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] }); }
+    else { await page.mouse.move(q.x, q.y); await page.mouse.down(); await wait(150); await page.keyboard.down('Shift'); await page.keyboard.up('Shift'); await wait(350); await page.mouse.up(); }
+    await wait(150);
+    const got = await page.evaluate(() => ({ l:window.__tryline.career.last()?.kind || null, card:!document.getElementById('cr-ask').hidden }));
+    ok(got.l !== 'dilemma' && got.card, `${touch ? 'a finger' : 'a mouse button'} down on a choice 100ms after the card, Shift tapped while it rests, lifted at 600ms: held (${JSON.stringify(got)})`);
+    ok(!errors.length, `a key while ${touch ? 'a finger' : 'a mouse button'} rests: no page errors (${errors.join('; ')})`);
+    await ctx.close();
+  }
   for (const [name, act] of [['a controller\'s B', 'window.__tryline.navBack(0)'], ['Android\'s Back', 'window.__tryline.native.back()']]) {
     const { ctx, page, errors } = await open(844, 390, false); await FLOWS['Start Career'].setup(page);
     await page.evaluate(() => { const T = window.__tryline; T.home.ring(document.getElementById('cn-go')); T.navPress(0); });   // Start Career with a controller
