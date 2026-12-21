@@ -10617,7 +10617,7 @@ function worldLeagues() {
         { id:'MLP', name:'Menlopark', kit:'#14235a', trim:'#c8102e', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'South Africa Schools', place:27 },   // colours a free choice
         { id:'HDR', name:'HTS Drostdy', kit:'#e8731c', trim:'#1c1c1c', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'South Africa Schools', place:29 },   // colours a free choice
         { id:'DVH', name:'Durbanville', kit:'#c8102e', trim:'#f2c500', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'South Africa Schools', place:30 },   // colours a free choice
-        { id:'STS', name:'St Stithians', kit:'#6cace4', trim:'#14235a', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'South Africa Schools', place:31 },   // colours a free choice
+        { id:'SSC', name:'St Stithians', kit:'#6cace4', trim:'#14235a', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'South Africa Schools', place:31 },   // colours a free choice
         { id:'PBY', name:'PBHS', kit:'#c8102e', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'South Africa Schools', place:32 },   // colours a free choice
         { id:'MNM', name:'Monument', kit:'#14235a', trim:'#d8a823', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'South Africa Schools', place:33 },   // colours a free choice
         { id:'KEV', name:'KES', kit:'#c8102e', trim:'#1f5a32', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'South Africa Schools', place:34 },   // colours a free choice

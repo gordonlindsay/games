@@ -36,6 +36,9 @@ const WORLD = X.TEAM_LISTS.filter(l => l.world), CLUBS = WORLD.flatMap(l => l.te
   ok(json(['FRA', 'ESP', 'ITA', 'JPN', 'ARG', 'RSA'].map(per)) === json([52, 34, 46, 34, 30, 99]), `by country: France 52, Spain 34, Italy 46, Japan 34, Argentina 30, South Africa 99 (${['FRA', 'ESP', 'ITA', 'JPN', 'ARG', 'RSA'].map(per).join(', ')})`);
   const ids = X.ALL_TEAMS.map(t => t.id);
   ok(X.ALL_TEAMS.length === 866 && new Set(ids).size === ids.length && CLUBS.every(t => /^[A-Z]{3}$/.test(t.id)), `every code once in the game's ${X.ALL_TEAMS.length} sides, 295 of them new`);
+  // no team code is a county code (England's counties, src/clubs-local.js): St Stithians was STS, Staffordshire's, and is SSC
+  const countyCodes = [...fs.readFileSync(new URL('../src/clubs-local.js', import.meta.url), 'utf8').matchAll(/code:'([A-Z]{3})'/g)].map(m => m[1]), both = ids.filter(id => countyCodes.includes(id));
+  ok(countyCodes.length >= 20 && !both.length, `no team code a county code (${both.join(', ') || countyCodes.length + ' county codes'})`);
   // a South African side by its usual name here, the web game (webName), and by its place in the iPhone game (app/scripts/standalone.mjs)
   ok(RES.clubs.every(c => { const t = CLUBS.find(x => x.id === c.id); return t && t.name === (c.webName || c.name) && t.kit === c.kit && t.trim === c.trim && !!t.hoops === !!c.hoops && t.league === c.league && t.place === c.place && ['w', 'd', 'l', 'pf', 'pa'].every(k => t[k] === c[k]); }), 'each club as the research has it: name, kit, trim, hoops, league, place and line');
   ok(CLUBS.every(t => !('full' in t) && !RES.clubs.some(c => c.realName && t.name === c.realName && c.country === 'ARG')), 'no club carries its real name into the game (no full name; Argentina by place)');

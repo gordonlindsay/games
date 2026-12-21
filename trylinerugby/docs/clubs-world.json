@@ -11342,7 +11342,7 @@
       "kitNote": "Colours a free choice resting on the school's colours as Wikipedia's infobox lists them (its Kit source): whether they are the 1st XV jersey, and which is its main colour, is not checked."
     },
     {
-      "id": "STS",
+      "id": "SSC",
       "name": "Lyme Park",
       "webName": "St Stithians",
       "town": "Johannesburg (Lyme Park, Sandton)",
@@ -11374,6 +11374,7 @@
         "nameConfidence": "inferred",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
+      "idNote": "STS in the research: STS is Staffordshire's county code (src/clubs-local.js): no team code is a county code, so SSC (St Stithians College)",
       "kitNote": "Colours a free choice resting on the school's colours as Wikipedia's infobox lists them (its Kit source): whether they are the 1st XV jersey, and which is its main colour, is not checked."
     },
     {
@@ -12982,7 +12983,7 @@
         "webName: the school's usual name (web). name: its iPhone name, a place, or a place plus a colour or plain word where two sides share a town (the research's plainName, changed where noted), for the owner to check where not confirmed. realName: the school's full name.",
         "Kit: school colours from Wikipedia infoboxes; kit is the first or most fitting listed colour, trim the next; not checked as the 1st XV jersey, so each is a free choice resting on them (kitConfidence guess). Where no source was found, a free choice (a \"Kit: GAP\" source), following the research's hint where it has one (Oakdale, Garsfontein).",
         "Ratings: the schools' band in WORLD_BAND, 43 to 40 (localRated: the top seven twelfths of the list 43, the rest 40), the scale's floor: under every adult South African club, level with England's Counties 3 to 5 (40 is as low as the scale goes). Under-19 sides: they suit the Juniors age band, which is not wired to them.",
-        "ids: three letters, checked against the ids in src/ and docs/ on 2026-12-21, then against the clubs' and universities' research at integration: STB, DBV, NLS and KES became SBG, DVH, NHS and KEV (idNote on each)."
+        "ids: three letters, checked against the ids in src/ and docs/ on 2026-12-21, then against the clubs' and universities' research at integration: STB, DBV, NLS and KES became SBG, DVH, NHS and KEV, and STS (Staffordshire's county code) SSC (idNote on each)."
       ],
       "goldCup2025": {
         "champion": "Naka Bulls",
