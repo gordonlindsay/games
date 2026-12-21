@@ -2034,7 +2034,9 @@ summary::-webkit-details-marker{display:none}
   .pf-age button{min-height:48px}
 }
 /* Safari's bars and the smallest phone (340 and 320 tall, 568 wide): Your Look in two columns, as on the larger phones, its title
-   smaller, the picture's column narrower, so the grids of 44px buttons and its Done (or Back) stand in view */
+   smaller, so the grids of 44px buttons and its Done (or Back) stand in view. The picture's column may give up room (down to 132px) but
+   grows to the larger phones' 168px: its Body and Build rows need it, Spanish Masculino and Femenino, Pequeño, Mediano and Grande whole,
+   French Petite 44px wide (build 17's playtest, 21 Dec 2026: at 150px Femenino was cut by 5px and Grande by 13px) */
 @media (orientation:landscape) and (max-height:350px){
   .su,.pf{gap:8px}
   .su-name h2.title,.pf-head h2.title{font-size:26px}
@@ -2048,7 +2050,7 @@ summary::-webkit-details-marker{display:none}
   #s-career-look .wrap{gap:8px;max-width:none}
   #s-career-look .head > div{gap:3px}
   #s-career-look h2.title{font-size:26px}
-  #s-career-look .cr-lookgrid{grid-template-columns:minmax(132px,150px) minmax(0,1fr);gap:6px 12px}
+  #s-career-look .cr-lookgrid{grid-template-columns:minmax(132px,168px) minmax(0,1fr);gap:6px 12px}
   #s-career-look .cr-lookcol{gap:6px}
   #s-career-look .cr-lookpic{min-height:60px}
   #s-career-look .cr-lookpic canvas{height:100%;width:auto}
@@ -2057,7 +2059,7 @@ summary::-webkit-details-marker{display:none}
   #s-career-look #ck-back{font-size:15px}
 }
 @media (orientation:landscape) and (max-width:620px){
-  #s-career-look .cr-lookgrid{grid-template-columns:minmax(132px,150px) minmax(0,1fr);gap:6px 10px}
+  #s-career-look .cr-lookgrid{grid-template-columns:minmax(132px,168px) minmax(0,1fr);gap:6px 10px}
   #s-career-look .cr-lookpic{flex:1;padding:0}
   .pf-body{grid-template-columns:minmax(120px,150px) minmax(0,1fr)}
 }
