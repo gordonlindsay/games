@@ -676,6 +676,66 @@ function loadAlone(html) {
   ok(/sounds\.html/.test(readme) && /## Sound/.test(readme), 'README describes the sound and the page');
 }
 
+// 12. one thing, one sound: a pass is heard once however it is played
+{
+  const cues = [], heardAt = []; globalThis.__sfxSpy = (k, ct) => { cues.push(k); if (k === 'pass') heardAt.push(ct); };   // ct: the close-up's clock, null in play
+  const up = () => T.update(STEP), until = (p, n = 3000) => { for (let i = 0; i < n && !p(); i++) up(); return p(); };
+  const passes = () => cues.filter(k => k === 'pass').length;
+  // A Block close-up the defender loses: the release is heard in the close-up, and the same pass thrown in play is not heard again (build 17
+  // played it twice, 1.2s apart). With no tap, an early tap, a tap in the window or after it, with and without the passer's dummy, on each level
+  for (const diff of [0, 1, 2]) for (const [label, at] of [['no tap', null], ['an early tap', 0.40], ['a tap in the window', 'win'], ['a tap after the window', 'late']]) for (const dummy of [false, true]) {
+    reseed(31 + diff); set.kids = false; T.newMatch(0, 1, { halfLen:240, diff, headless:false, duels:'live' });
+    D.stage('block'); const c = T.forceDuel('block');
+    if (dummy && !c.dummy) { c.dummy = true; c.rel = 1.05; c.tk = c.rel + 0.30; c.centre = c.tk; c.win = [c.centre - c.wid/2, c.centre + c.wid/2]; c.endT = c.centre + 0.45; }
+    cues.length = 0; heardAt.length = 0;
+    const when = at === 'win' ? c.centre : at === 'late' ? c.win[1] + 0.02 : at;
+    until(() => c.res || (when != null && c.t >= when), 400);
+    if (!c.res && when != null) { T.input.aPressed = true; up(); }
+    until(() => T.M.phase !== 'cut'); until(() => T.M.ball.state !== 'air', 400);
+    ok(passes() === 1, `a Block close-up on ${['Easy', 'Normal', 'Hard'][diff]}, ${label}${c.dummy ? ', after a dummy' : ''}: the one pass is heard once (${passes()}, verdict ${c.out})`);
+    // and as the close-up draws it thrown (c.rel), an early tap included: the review of A1 found that one heard in play, 1.0s after the picture threw it
+    ok(heardAt.length === 1 && heardAt[0] != null && Math.abs(heardAt[0] - c.rel) <= STEP + 1e-9, `and heard as the close-up throws it (${heardAt.map(t => t == null ? 'in play' : (t - c.rel).toFixed(3) + 's from the throw').join(', ')})`);
+  }
+  { reseed(40); T.newMatch(0, 1, { halfLen:240, diff:1, headless:false, duels:'instant' }); D.stage('block'); cues.length = 0; const c = T.forceDuel('block'); until(() => T.M.ball.state !== 'air', 400);
+    ok(passes() === (['pass', 'intercept', 'knock'].includes(c.out) ? 1 : 0), `a Block played instantly: one pass sound or none (${passes()}, ${c.out})`); }
+  globalThis.__sfxSpy = null; D.exitMatch();
+}
+
+// 13. the lineout is heard as the ball is thrown, once, whenever (or whether) you jump: build 17 sounded your Jump instead, 0.85s early with an
+// early press and not at all with none. The close-up on your throw and theirs, over three seeds, and the lineout played for the team
+{
+  const cues = []; globalThis.__sfxSpy = (k, ct) => cues.push({ k, ct, cut:T.M && T.M.cut ? T.M.cut.kind : null });
+  const up = () => T.update(STEP), until = (p, n = 3000) => { for (let i = 0; i < n && !p(); i++) up(); return p(); };
+  for (const team of [0, 1]) for (const [label, off] of [['Jump 0.85s early', -0.85], ['Jump on time', 0], ['Jump 0.3s late', 0.3], ['no Jump', null]]) for (const seed of [1, 2, 3]) {
+    reseed(seed*7 + team); set.kids = false; T.newMatch(0, 1, { halfLen:240, diff:1, headless:false, duels:'off' });
+    for (let i = 0; i < 120; i++) up();
+    T.lineout(team, 60, 5, ''); until(() => T.M.phase === 'cut', 400);
+    const c = T.M.cut; cues.length = 0;
+    const at = off == null ? null : c.arrive - 0.57 + off;
+    while (T.M.cut === c && c.winner == null) { if (at != null && c.jump[0] == null && c.t >= at) T.input.aPressed = true; up(); }
+    until(() => T.M.phase !== 'cut');
+    const p = cues.filter(e => e.k === 'pass' && e.cut === 'lineout');
+    ok(p.length === 1 && Math.abs(p[0].ct - c.throwT) <= STEP + 1e-9, `a lineout, ${team ? 'their' : 'your'} throw, ${label} (seed ${seed}): one sound, as the ball is thrown (${p.map(e => (e.ct - c.throwT).toFixed(3) + 's from it').join(', ') || 'none'})`);
+  }
+  // paused and resumed (the review of A2): a resume within 0.6s of the throw takes the scene back to the hooker's hands (resume, ui-menus.js)
+  // and the picture throws again, so the throw is heard again with it; paused before the throw, or long after it, there is one throw and one sound
+  for (const [label, at, want] of [['before the throw', -0.2, 1], ['0.3s into the flight', 0.3, 2], ['0.8s into the flight', 0.8, 1]]) {
+    reseed(14); set.kids = false; T.newMatch(0, 1, { halfLen:240, diff:1, headless:false, duels:'off' });
+    for (let i = 0; i < 120; i++) up();
+    T.lineout(0, 60, 5, ''); until(() => T.M.phase === 'cut', 400);
+    const c = T.M.cut; cues.length = 0;
+    if (c.throwT + at >= c.arrive) { ok(false, `the lineout's flight is shorter than ${at}s`); continue; }
+    until(() => c.t >= c.throwT + at, 400); D.pause(); D.resume();
+    until(() => T.M.phase !== 'cut');
+    const p = cues.filter(e => e.k === 'pass' && e.cut === 'lineout');
+    ok(p.length === want && p.every(e => Math.abs(e.ct - c.throwT) <= STEP + 1e-9), `a lineout paused ${label}: ${want === 2 ? 'the throw the picture plays again is heard again' : 'one throw, one sound'} (${p.map(e => (e.ct - c.throwT).toFixed(3) + 's from it').join(', ') || 'none'})`);
+  }
+  { reseed(9); T.newMatch(0, 1, { halfLen:240, diff:1, headless:true, duels:'off' }); for (let i = 0; i < 120; i++) up(); cues.length = 0;
+    T.lineout(0, 60, 5, ''); until(() => T.M.phase === 'play' && T.M.ball.state === 'held', 400);
+    ok(T.M.cut == null && cues.filter(e => e.k === 'pass').length === 1, `a lineout played for the team (autoLineout, as Pro Mode plays one): one sound for the throw (${cues.filter(e => e.k === 'pass').length})`); }
+  globalThis.__sfxSpy = null; D.exitMatch();
+}
+
 ok(bad.length === 0, `no recipe asked an AudioParam for a value a browser refuses (${JSON.stringify(bad.slice(0, 3))})`);
 console.log(`Sound: ${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;

@@ -228,8 +228,44 @@ function careerLifeRender(cr) {
   if (d) $('cr-line').hidden = true;                // the place in the table comes back with Play Match
   ask.style.cssText = t ? `--kit:${HEX.test(t.kit) ? t.kit : '#888888'};--trim:${HEX.test(t.trim) ? t.trim : '#f2efe6'}` : '';   // the pictures in his side's kit, as jersey() draws it
   box.innerHTML = d ? careerDilemmaHtml(d, cr) : '';
-  for (const b of box.querySelectorAll('[data-o]')) b.addEventListener('click', () => careerLifePick(+b.dataset.o));
-  if (d) $('cr-ask-back').addEventListener('click', () => goHome($('b-career')));   // back on Career, as the hub's Back to Menu
+  for (const b of box.querySelectorAll('[data-o]')) b.addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) careerLifePick(+b.dataset.o); });
+  if (d) $('cr-ask-back').addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) goHome($('b-career')); });   // back on Career, as the hub's Back to Menu
+}
+/* (21 Dec 2026) One tap read twice across a screen change (the build 17 playtest, T1 and T2): the card comes up where Start Career, the
+   home's Career box or full time's Continue was, so the second tap of a quick double tap answered it, or took him back to the menu; and
+   Head Coach's squad screen where Pick Squad was, which took a man out (T3, hkSquadAt in ui-coach.js). For CAREER_PICK_HOLD after such a
+   screen comes up a pointer's tap on it does nothing. A pointer's tap is a click with a count (detail 1 and up), or one whose finger
+   went down after the screen came up (careerDownAt, in case a phone's click carries no count). The keyboard's Enter is neither, so it is
+   never held; it cannot press through anyway (showScreen blurs the focus, and a held key's repeat presses nothing).
+   The review of that fix (21 Dec 2026) found two ways round it, both now held:
+   - a press that went down inside the hold and was lifted after it (a finger resting 400ms): held by where it went down, not where it lifted;
+   - a controller mashed (navPress, every 100 or 200ms): its first press on a new screen only places the ring, and the next ones answered
+     the card or announced the squad. A controller's press inside the hold is held now, as Play Match holds every input after an answer.
+   And a mash (a child's thumb, finger or button, again and again) is held for as long as it goes on: a press that comes within the hold of
+   a held one is held too, so only a press after a pause counts. The first that counts ends it, so men picked in quick succession on Squad
+   Day are each picked.
+   The review of the hold (21 Dec 2026): a click inside the hold, then Tab and Enter, had Enter read as that click's press, seconds later,
+   so no key press counted on the card, the hub or Squad Day until the next tap. A key going down forgets the last press: Enter's click,
+   which has no count, is then the keyboard's, never held.
+   The review of that (21 Dec 2026): a controller's B, Android's Back, or a click with neither a pointer nor a key behind it (a screen
+   reader's), seconds after such a tap, was still read as the tap's press and held for good. A press is now only ever its own click's:
+   the first click after it goes down (careerTapN), within CAREER_TAP_LATE of its lift, never a later one; a press the browser cancels
+   (a scroll) has none. And B and Android's Back are a controller's presses (navBack clicks through navClick), held as A is.
+   A key forgets a press only once it has been lifted: a key tapped while a finger rested on a choice had let that finger's press count. */
+const CAREER_TAP_LATE = 1000;                        // ms from a finger's lift to its click: a phone's click comes at once, never this late
+let careerAskAt = -Infinity, careerDownAt = -Infinity, careerHeldAt = -Infinity;   // when the card last came up (careerOpen); when a finger or a button last went down; when a press was last held
+let careerUpAt = -Infinity, careerOwn = false, careerClicks = 0, careerTapN = -1;   // when it was lifted (Infinity while down); a press waiting for its click; clicks so far; which of them was a press's own
+document.addEventListener('pointerdown', () => { careerDownAt = performance.now(); careerUpAt = Infinity; careerOwn = true; }, true);
+document.addEventListener('pointerup', () => { careerUpAt = performance.now(); }, true);
+document.addEventListener('pointercancel', () => { careerUpAt = performance.now(); careerOwn = false; }, true);
+document.addEventListener('keydown', () => { if (careerUpAt !== Infinity) careerOwn = false; }, true);   // a key while a finger is still down (Shift, say) leaves that finger's press its own click's
+window.addEventListener('click', () => { careerClicks++; careerTapN = careerOwn && performance.now() - careerUpAt < CAREER_TAP_LATE ? careerClicks : -1; careerOwn = false; }, true);   // the window's, before any button's own listener
+function careerTapEarly(e, at) {
+  const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing, down = !pad && careerTapN === careerClicks && careerDownAt > at;
+  if (!pad && !(e && e.detail) && !down) return false;        // the keyboard's Enter: never held
+  const held = now - at < CAREER_PICK_HOLD || (down && careerDownAt - at < CAREER_PICK_HOLD) || (careerHeldAt > at && now - careerHeldAt < CAREER_PICK_HOLD);
+  if (held) careerHeldAt = now;
+  return held;
 }
 /* (20 Dec 2026) The review: Play Match comes back where the card was, so a fast second tap on a choice (568x320, the picture's half)
    or Enter held on it (the key's repeat, once the focus has moved) started the match, past the hub and the reply. For a moment after

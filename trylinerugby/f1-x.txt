@@ -1,0 +1,29 @@
+844x390 mouse A card: double tap then controller B 1.5s on (expect s-home) => {"pre":{"l":null,"on":"s-career","ask":true},"post":{"l":null,"on":"s-home","ask":true}}
+844x390 mouse B card: double tap then detail-0 click 1.5s on (expect l=dilemma) => {"l":"dilemma","on":"s-career","ask":false}
+844x390 mouse C hub: double tap then controller B 1.5s on (expect s-home) => {"pre":{"l":"dilemma","on":"s-career","ask":false},"post":{"l":"dilemma","on":"s-home","ask":false}}
+844x390 mouse D card: double tap then Tab Enter 1.5s on (expect dilemma) => {"found":true,"l":"dilemma","on":"s-career","ask":false}
+844x390 mouse E card: second tap on a choice 100ms after (expect not answered) => {"l":null,"on":"s-career","ask":true}
+844x390 touch A card: double tap then controller B 1.5s on (expect s-home) => {"pre":{"l":null,"on":"s-career","ask":true},"post":{"l":null,"on":"s-home","ask":true}}
+844x390 touch B card: double tap then detail-0 click 1.5s on (expect l=dilemma) => {"l":"dilemma","on":"s-career","ask":false}
+844x390 touch C hub: double tap then controller B 1.5s on (expect s-home) => {"pre":{"l":"dilemma","on":"s-career","ask":false},"post":{"l":"dilemma","on":"s-home","ask":false}}
+844x390 touch D card: double tap then Tab Enter 1.5s on (expect dilemma) => {"found":true,"l":"dilemma","on":"s-career","ask":false}
+844x390 touch E card: second tap on a choice 100ms after (expect not answered) => {"l":null,"on":"s-career","ask":true}
+667x375 touch A card: double tap then controller B 1.5s on (expect s-home) => {"pre":{"l":null,"on":"s-career","ask":true},"post":{"l":null,"on":"s-home","ask":true}}
+667x375 touch B card: double tap then detail-0 click 1.5s on (expect l=dilemma) => {"l":"dilemma","on":"s-career","ask":false}
+667x375 touch C hub: double tap then controller B 1.5s on (expect s-home) => {"pre":{"l":"dilemma","on":"s-career","ask":false},"post":{"l":"dilemma","on":"s-home","ask":false}}
+667x375 touch D card: double tap then Tab Enter 1.5s on (expect dilemma) => {"found":true,"l":"dilemma","on":"s-career","ask":false}
+667x375 touch E card: second tap on a choice 100ms after (expect not answered) => {"l":null,"on":"s-career","ask":true}
+568x320 touch A card: double tap then controller B 1.5s on (expect s-home) => {"pre":{"l":null,"on":"s-career","ask":true},"post":{"l":null,"on":"s-home","ask":true}}
+568x320 touch B card: double tap then detail-0 click 1.5s on (expect l=dilemma) => {"l":"dilemma","on":"s-career","ask":false}
+568x320 touch C hub: double tap then controller B 1.5s on (expect s-home) => {"pre":{"l":"dilemma","on":"s-career","ask":false},"post":{"l":"dilemma","on":"s-home","ask":false}}
+568x320 touch D card: double tap then Tab Enter 1.5s on (expect dilemma) => {"found":true,"l":"dilemma","on":"s-career","ask":false}
+568x320 touch E card: second tap on a choice 100ms after (expect not answered) => {"l":null,"on":"s-career","ask":true}
+F drag off inside the hold, then B 1.5s on => {"l":null,"on":"s-home","ask":true}
+F drag off inside the hold, then Enter 1.5s on => {"l":"dilemma","on":"s-career","ask":false}
+F drag off inside the hold, then click 1.5s on => {"l":"dilemma","on":"s-career","ask":false}
+G long press from inside the hold (expect held), then Enter (expect answered) => {"mid":{"l":null,"on":"s-career","ask":true},"post":{"l":"dilemma","on":"s-career","ask":false}}
+H touch press down 100ms after card, Shift tapped while down, lifted at 600ms (design: held) => {"l":"dilemma","on":"s-career","ask":false}
+H mouse press down 100ms after card, Shift tapped while down, lifted at 600ms (design: held) => {"l":"dilemma","on":"s-career","ask":false}
+I mash 6x150ms then Enter at once (mid: card up; post: answered, Enter never held) => {"mid":{"l":null,"on":"s-career","ask":true},"post":{"l":"dilemma","on":"s-career","ask":false}}
+J Enter on Start Career then tap a choice 100ms later (expect held) => {"l":null,"on":"s-career","ask":true}
+K double tap then controller A on a choice 1.5s on (expect answered) => {"l":"dilemma","on":"s-career","ask":false}

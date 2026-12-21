@@ -220,7 +220,9 @@ let playersSay = () => {};                                   // a short line on 
 function playersFail() { playersSay(T_('Couldn’t change player. Nothing was lost.')); return false; }
 /* Refused only because the app's copy has not settled (playersReady): said, so a tap on a card, Add Player or Remove never does nothing
    unexplained (the review, 21 Dec 2026), and taken away once it has (playersSettled, src/ui-players.js). */
-const playersWaitLine = () => T_('Players are still loading. Try again in a moment.');
+/* (21 Dec 2026, the review) Preferences answered but could not read a save: nothing asks again until the next launch, so "in a moment"
+   would never come true. The line says so, and how. */
+const playersWaitLine = () => (typeof nativeApp !== 'undefined' && nativeApp.stuck ? T_('Some players couldn’t be loaded. Close the game and open it again to change player.') : T_('Players are still loading. Try again in a moment.'));
 function playersWait() { playersSay(playersWaitLine()); return false; }
 /* To player id, by storage then a reload. opts.drop: the player left is removed (Cancel on a new player's first step). Refused while a
    match or a drill is under way, or while the app's copy has not settled. */

@@ -279,6 +279,16 @@ function playTest(real, kicker) {
   ok(!/s-coach-pick|hw-cards|cn-kind|seven-coach|hk-newcareer/.test(read('index.html') + read('src/ui-coach.js')), 'no chooser, no Player | Head Coach, no Head Coach button in My Career, no Player Career button in the hub (20 Dec 2026, the owner\'s five-mode menu)');
   C.set(null);
   ok(step(() => U.squadOpen('pick')) === 's-coach-squad' && U.sel().size === U.HC.squad && !$('hq-go').disabled, 'Squad Day: Pick For Me\'s 12 already picked, Announce Squad on');
+  // (21 Dec 2026, the build 17 playtest, T3) the squad screen comes up where Pick Squad was: for a moment (T.careerLife.hold) a pointer's
+  // tap on it does nothing, so a double tap's second neither announces, picks for him nor goes back (the men: section 11, in Chromium).
+  // The keyboard's Enter (a click with no count, no finger) is never held; a controller's press is (section 11).
+  const hold = T.careerLife.hold, stage0 = U.get().stage, job0 = JSON.stringify(U.get());
+  ok(step(() => { for (const id of ['hq-go', 'hq-auto', 'hq-back']) $(id).fire('click', { detail:1 }); }) === '' && U.get().stage === stage0 && U.sel().size === U.HC.squad, `just up, a tap on Announce Squad, Pick For Me or Back does nothing for ${hold}ms`);
+  if (U.get().stage !== stage0) U.set(JSON.parse(job0));   // a failure here leaves the rest to run on Squad Day
+  await new Promise(r => setTimeout(r, hold + 30));
+  ok(step(() => $('hq-back').fire('click', { detail:1 })) === 's-coach', 'the moment gone, a tap on Back goes to the hub');
+  ok(step(() => U.squadOpen('pick')) === 's-coach-squad' && step(() => $('hq-back').fire('click', { detail:0 })) === 's-coach', 'Enter on Back the moment the screen is up goes at once');
+  U.squadOpen('pick');
   const one = [...U.sel()][0]; U.squadTap(one); ok(U.sel().size === U.HC.squad - 1 && $('hq-go').disabled, 'one out: 11, Announce Squad off'); U.squadTap(one);
   ok(step(() => $('hq-go').click()) === 's-coach' && U.get().stage === 'tests' && $('hk-play').textContent === 'Pick Team', 'announced: the hub, Pick Team');
   const hc = U.get(), xi0 = U.sheet(hc).xi.slice(); hc.pool.find(m => m.id === xi0[2]).knock = true; hc.sheet = null;
@@ -428,6 +438,99 @@ function playTest(real, kicker) {
   S.setTier(null); H.end();
   st.kids = was[0]; st.diff = was[1]; st.last = null; D.goHome();
 }
+
+// 11. in Chromium (where Playwright is installed; 21 Dec 2026, the build 17 playtest, T3): a quick double tap on Pick Squad took a man out
+//     (12 to 11) or put one in (13) on the squad screen that comes up where Pick Squad was. At 844x390, 667x375 and 568x320, a real touch
+//     double tap 100ms apart, and a mouse's double click at 844x390, at a point on both Pick Squad and a man, leave the 12 as they were; the
+//     same tap 500ms on takes the man out. The review of that fix (21 Dec 2026): a controller mashed on Pick Squad, a press every 100ms,
+//     reached Announce Squad (the screen's first focus) and announced the squad; now nothing is pressed until a pause.
+await (async () => {
+  const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default;
+  const { fileURLToPath } = await import('node:url'), { resultsServe } = await import('./results-serve.mjs');
+  let chrome = null; try { chrome = createRequire(import.meta.url)('playwright').chromium; } catch (e) { /* not here */ }
+  if (process.env.NO_BROWSER || !chrome) { console.log('skip the browser checks' + (chrome ? ' (NO_BROWSER set)' : ': Playwright is not installed')); return; }
+  let browser; try { browser = await chrome.launch(); } catch (e) { console.log('skip the browser checks: Chromium would not start (' + e.message.split('\n')[0] + ')'); return; }
+  const dir = fileURLToPath(new URL('../', import.meta.url)), wait = ms => new Promise(r => setTimeout(r, ms));
+  const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.json':'application/json', '.webmanifest':'application/manifest+json' };
+  const server = http.createServer((req, res) => {
+    if (resultsServe(req.url, res)) return;
+    const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
+    if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const SAVE = { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } };
+  const open = async (w, h, touch) => {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
+    const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
+    await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => { const T = window.__tryline; T.coach.start({ nat:'ENG', cat:'men' }); T.coach.hub(); });
+    const b = await page.evaluate(() => { const e = document.getElementById('hk-play'); e.scrollIntoView({ block:'nearest' }); const r = e.getBoundingClientRect(); return { l:r.left, t:r.top, w:r.width, h:r.height }; });
+    return { ctx, page, errors, b };
+  };
+  const tap = (page, touch, p) => (touch ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y));
+  const read = page => page.evaluate(() => { const s = window.__tryline.coach.sel(), on = [...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join(); return JSON.stringify([s ? [...s].sort((a, b) => a - b) : null, on, window.__tryline.coach.get().stage]); });
+  try {
+    for (const [w, h, touch] of [[844, 390, true], [667, 375, true], [568, 320, true], [844, 390, false]]) {
+      const kind = `${w}x${h} ${touch ? 'touch' : 'mouse'}`;
+      let { ctx, page, b } = await open(w, h, touch);   // the dry run: where a man comes up under Pick Squad
+      await tap(page, touch, { x:b.l + b.w/2, y:b.t + b.h/2 }); await wait(300);
+      const pt = await page.evaluate(b => { for (let j = 0; j < 5; j++) for (let i = 0; i < 9; i++) { const x = b.l + b.w*(i + 0.5)/9, y = b.t + b.h*(j + 0.5)/5, e = document.elementFromPoint(x, y); if (e && e.closest('#hq-cols [data-id]')) return { x, y }; } return null; }, b);
+      await ctx.close();
+      if (!pt) { console.log(`${kind}: no man comes up under Pick Squad at this size, nothing to tap through`); continue; }
+      let errors; ({ ctx, page, errors } = await open(w, h, touch));
+      await tap(page, touch, pt); await wait(30); const before = await read(page);
+      await wait(70); await tap(page, touch, pt); await wait(250);
+      const mid = await read(page), m = JSON.parse(mid);
+      ok(mid === before && m[1] === 's-coach-squad' && m[0].length === H.HC.squad, `${kind}: a double tap 100ms apart on Pick Squad leaves Squad Day's 12 as they were (${m[0] && m[0].length} picked)`);
+      await wait(400); await tap(page, touch, pt); await wait(250);
+      const after = JSON.parse(await read(page));
+      ok(after[0] && after[0].length !== H.HC.squad, `${kind}: the same tap 500ms on counts (${after[0] && after[0].length} picked)`);
+      ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    {
+      const { ctx, page, errors } = await open(844, 390, false);
+      await page.evaluate(() => { const T = window.__tryline; T.home.ring(document.getElementById('hk-play')); });
+      for (let i = 0; i < 7; i++) { await page.evaluate(() => window.__tryline.navPress(0)); await wait(100); }
+      const mash = JSON.parse(await read(page));
+      ok(mash[1] === 's-coach-squad' && mash[2] === 'squad' && mash[0] && mash[0].length === H.HC.squad, `a controller mashed on Pick Squad, a press every 100ms: the squad screen, the 12 as they were, nothing announced (${mash[1]}, ${mash[2]}, ${mash[0] && mash[0].length})`);
+      await wait(500); await page.evaluate(() => window.__tryline.navPress(0)); await wait(100);
+      const then = JSON.parse(await read(page));
+      ok(then[2] === 'tests' && then[1] === 's-coach', `and a press after a pause counts: Announce Squad (${then[1]}, ${then[2]})`);
+      ok(!errors.length, `the controller: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, the review of the hold) a click inside the hold, then the keyboard: the click's press was still read as Tab and Enter's,
+    // seconds later, so no key press on Squad Day counted until the next tap. The keyboard is never held: Enter on a man 1.5s on counts
+    {
+      const { ctx, page, errors, b } = await open(844, 390, false), p = { x:b.l + b.w/2, y:b.t + b.h/2 };
+      await page.mouse.click(p.x, p.y); await wait(100); await page.mouse.click(p.x, p.y);   // a double click on Pick Squad: its second inside the hold
+      await wait(1500); const before = JSON.parse(await read(page));
+      let found = false;
+      for (let i = 0; i < 40 && !found; i++) { await page.keyboard.press('Tab'); found = await page.evaluate(() => !!document.activeElement && document.activeElement.matches('#hq-cols [data-id]')); }
+      await page.keyboard.press('Enter'); await wait(150);
+      const after = JSON.parse(await read(page));
+      ok(before[1] === 's-coach-squad' && before[0].length === H.HC.squad && found && after[0] && after[0].length !== H.HC.squad, `Squad Day: a click inside the hold, then Tab and Enter on a man 1.5s on: Enter counts (Tab reached a man: ${found}; ${before[0] && before[0].length} picked, then ${after[0] && after[0].length})`);
+      ok(!errors.length, `Squad Day, the keyboard after a click: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, the review of the keyboard fix) a tap inside the hold was still read as the press of whatever clicked next, if not a key:
+    // a controller's B, or a click on a man with neither a pointer nor a key (a screen reader's), was held for good. Now each counts 1.5s on
+    for (const [name, act, done] of [["a controller's B", 'window.__tryline.navBack(0)', a => a[1] === 's-coach'], ['a click on a man with neither a pointer nor a key', 'document.querySelector("#hq-cols [data-id]").click()', a => a[0] && a[0].length !== H.HC.squad]]) {
+      const { ctx, page, errors, b } = await open(844, 390, true), p = { x:b.l + b.w/2, y:b.t + b.h/2 };
+      await page.touchscreen.tap(p.x, p.y); await wait(100); await page.touchscreen.tap(p.x, p.y);   // a double tap on Pick Squad: its second inside the hold
+      await wait(1500); const before = JSON.parse(await read(page));
+      await page.evaluate(a => new Function(a)(), act); await wait(150);
+      const after = JSON.parse(await read(page));
+      ok(before[1] === 's-coach-squad' && before[0].length === H.HC.squad && done(after), `Squad Day: a double tap on Pick Squad, then ${name} 1.5s on: it counts (${before[1]}, ${before[0] && before[0].length} picked; then ${after[1]}, ${after[0] && after[0].length})`);
+      ok(!errors.length, `Squad Day, ${name} after a tap: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+  } finally { await browser.close(); server.close(); }
+})();
 
 console.log(`Head Coach: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

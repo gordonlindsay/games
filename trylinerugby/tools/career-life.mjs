@@ -4,7 +4,7 @@
 // node tools/career-life.mjs   Exits 1 on any failure.
 // GAME=/path/to/an/older/index.html node tools/career-life.mjs --pins   prints that build's fingerprints, to re-pin BASE below
 process.env.SEED ??= '41';
-const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace } = await import('./harness.mjs');
+const { T, reseed, rndCalls, bot, offRun, ruckpickProof, LOCAL_CHILD, withoutSpace, fireDoc, fire } = await import('./harness.mjs');
 const { readGameSource } = await import('./source.mjs');
 const C = T.career, X = T.teams, D = T.debug, L = T.careerLife, $ = id => document.getElementById(id);
 let passed = 0, failed = 0;
@@ -555,6 +555,52 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
   ok(shown() === 's-home', 'Back on the card goes to the menu, as the hub\'s does: never into a match without an answer');
   $('b-career').click();
   ok(shown() === 's-career' && !$('cr-ask').hidden && L.dilemma(cr) && L.dilemma(cr).id === 'pizza', 'and the Career box opens the card again, still waiting');
+  // (21 Dec 2026, the build 17 playtest, T1 and T2) the card comes up where Start Career, the Career box or full time's Continue was: for
+  // L.hold a pointer's tap on it (a click with a count, or one whose finger went down after the card came up) does nothing, so the second
+  // tap of a double tap neither answers it nor goes back to the menu. The keyboard's Enter (no count, no finger) is never held; a
+  // controller's press is (the review of that fix: a pad mashed answered it, tools/career.mjs). Here Back to Menu; each choice is held the
+  // same way (tools/career.mjs presses them with a finger in Chromium)
+  const back = ev => { fire('click', {}); $('cr-ask-back').fire('click', ev); return shown(); };   // the window's click listener first, as in a page
+  ok(back({ detail:1 }) === 's-career' && back({ detail:2 }) === 's-career' && !$('cr-ask').hidden && L.dilemma(cr).id === 'pizza', `just up, a tap on Back to Menu does nothing for ${L.hold}ms (the second tap of the one that brought the card)`);
+  fireDoc('pointerdown', { pointerType:'touch' }); fireDoc('pointerup', { pointerType:'touch' });
+  ok(back({ detail:0 }) === 's-career', 'nor a tap whose finger went down after the card came up, whatever its click says (iOS)');
+  L.settle(); ok(back({ detail:1 }) === 's-home', 'the moment gone, a tap on it goes to the menu');
+  $('b-career').click(); ok(back({ detail:0 }) === 's-home', 'Enter on it the moment the card is up goes at once');
+  // (21 Dec 2026, the review of that fix) a press that went down inside the hold and was lifted after it is held by where it went down
+  // (a finger resting 400ms answered the card); and a mash is held for as long as it goes on, a tap within the hold of a held one held too
+  {
+    const now0 = performance.now; let clock = now0.call(performance); const at = clock; performance.now = () => clock;
+    $('b-career').click();
+    clock = at + 100; fireDoc('pointerdown', { pointerType:'touch' }); clock = at + 500; fireDoc('pointerup', { pointerType:'touch' });
+    ok(back({ detail:1 }) === 's-career' && !$('cr-ask').hidden, 'a finger down 100ms after the card came up and lifted 400ms later: held, as it went down inside the hold');
+    clock = at + 780; fireDoc('pointerdown', { pointerType:'touch' }); clock = at + 800; fireDoc('pointerup', { pointerType:'touch' });
+    ok(back({ detail:1 }) === 's-career', 'a mash: a tap 300ms after a held one is held too, though 800ms after the card came up');
+    clock = at + 1380; fireDoc('pointerdown', { pointerType:'touch' }); clock = at + 1400; fireDoc('pointerup', { pointerType:'touch' });
+    ok(back({ detail:1 }) === 's-home', 'a tap after a 600ms pause counts');
+    // (21 Dec 2026, the review of the keyboard fix) a press is only ever its own click's: after a tap held inside the hold, a click with
+    // neither a pointer nor a key (a screen reader's) seconds on was read as the tap's and held for good; and so after a press the browser
+    // cancelled (a scroll), which has no click
+    clock = at + 3000; $('b-career').click();
+    clock = at + 3100; fireDoc('pointerdown', { pointerType:'touch' }); clock = at + 3150; fireDoc('pointerup', { pointerType:'touch' });
+    ok(back({ detail:1 }) === 's-career', 'a tap 100ms after the card came up: held');
+    clock = at + 4650;
+    ok(back({ detail:0 }) === 's-home', 'and a click with neither a pointer nor a key 1.5s on counts: the tap was its own click, never this one');
+    clock = at + 6000; $('b-career').click();
+    clock = at + 6100; fireDoc('pointerdown', { pointerType:'touch' }); clock = at + 6300; fireDoc('pointercancel', { pointerType:'touch' }); clock = at + 7600;
+    ok(back({ detail:0 }) === 's-home', 'a press the browser cancelled inside the hold (a scroll) has no click: a click with neither 1.5s on counts');
+    clock = at + 9000; $('b-career').click();
+    clock = at + 9100; fireDoc('pointerdown', { pointerType:'touch' }); clock = at + 9200; fireDoc('pointerup', { pointerType:'touch' }); clock = at + 10300;
+    ok(back({ detail:0 }) === 's-home', 'a press lifted with no click of its own (dragged off), then a click with neither 1.1s on: counts');
+    // and a key going down while a finger rests on the card (Shift, say) leaves that finger's press its own: still held by where it went down
+    clock = at + 12000; $('b-career').click();
+    clock = at + 12100; fireDoc('pointerdown', { pointerType:'touch' }); clock = at + 12250; fireDoc('keydown', { key:'Shift' }); clock = at + 12600; fireDoc('pointerup', { pointerType:'touch' });
+    ok(back({ detail:1 }) === 's-career' && !$('cr-ask').hidden, 'a finger down 100ms after the card came up, a key tapped while it rests, lifted at 600ms: held');
+    clock = at + 13000; fireDoc('keydown', { key:'Enter' });
+    ok(back({ detail:0 }) === 's-home', 'and Enter after it has been lifted is the keyboard\'s: it counts');
+    performance.now = now0; L.settle();
+  }
+  ok(/b\.addEventListener\('click', e => \{ if \(!careerTapEarly\(e, careerAskAt\)\) careerLifePick\(\+b\.dataset\.o\); \}\)/.test(src) && /if \(decision\) careerAskAt = performance\.now\(\)/.test(src), 'each choice held the same way, from the moment careerOpen shows the card');
+  $('b-career').click(); L.settle();
   ok(box.includes('>Extra Training<') && box.includes('>Handling +2<') && box.includes('>Energy −15<') && box.includes('>Team Spirit +12<') && box.includes('>Morale +6<'), 'names, and chips such as Energy −15 and Team Spirit +12');
   ok(box.includes(`--k:${L.COL.energy}`) && box.includes('--k:#5fd38a'), 'each chip in its bar\'s or skill\'s colour');
   // (20 Dec 2026) under the choices, the three bars as they are now: the card hides the hub, and a chip says Energy −15

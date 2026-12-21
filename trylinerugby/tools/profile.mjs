@@ -657,7 +657,8 @@ process.exitCode = failed ? 1 : 0;
 // 10. In Chromium (where Playwright is installed): a person's first launch (navigator.webdriver false, no save) opens the setup over the home;
 //     a save, or automation, never does. Every step and My Profile at 844x390, 667x375, 844x340, 667x320 and 568x320, a finger and a computer:
 //     no scroll, nothing off the screen or cut short, every target 44px. The keyboard (the arrows, Enter, Escape) and a controller's ring
-//     reach every button. My Team's box with your player in it holds everything at every size.
+//     reach every button. My Team's box with your player in it holds everything at every size. Your Look's Body and Build rows whole in
+//     en, fr, es, it and ja at those sizes and 956x440, from the setup and from My Profile.
 async function browserChecks() {
   if (process.env.GAME || process.env.NO_BROWSER) { console.log('skip the browser checks (GAME or NO_BROWSER set)'); return; }
   if (!chrome) { console.log('skip the browser checks: Playwright is not installed (npm i -g playwright && npx playwright install chromium)'); return; }
@@ -961,6 +962,48 @@ async function browserChecks() {
       }
       ok(!bad.length, `Settings whole at every height from 320 to 400, 568 to 874 wide, the web and the app: no scroll, every row inside its panel, every target 44px (${bad.slice(0, 4).join('; ') || '810 sizes'})`);
       await ctx6.close();
+    }
+    // Your Look's Body and Build rows whole in every language (build 17's playtest, 21 Dec 2026: Spanish "Femenino" cut by 5px and "Grande" by
+    // 13px at 844x340, 667x320 and 568x320, clipped by the row, not by their own button, so the cut test above never saw it; French "Petite"
+    // squeezed under 44px there too). From the setup and from My Profile, in en, fr, es, it and ja at the six landscape sizes: each word
+    // inside its button and inside the row, each button 44px, and no scroll.
+    {
+      const UNION = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }, LOOK = [[956, 440], [844, 390], [667, 375], [844, 340], [667, 320], [568, 320]], bad = [];
+      let rows = 0;
+      for (const lang of Object.keys(UNION)) {
+        const ctx8 = await browser.newContext({ viewport:{ width:956, height:440 }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+        const p8 = await ctx8.newPage(); const errs = []; p8.on('pageerror', e => errs.push(e.message));
+        await p8.addInitScript(PERSON);
+        await p8.addInitScript(s => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('tryline.v1', s); } }, json({ settings:{ myClubLegacy:false, myClub:'FAR', lang, union:UNION[lang], tut:[], tips:[] }, profile:{ age:'junior', gender:null, look:null } }));
+        await p8.goto(base + 'index.html', { waitUntil:'load' }); await p8.evaluate(() => document.fonts.ready);
+        for (const [w, h] of LOOK) for (const how of ['setup', 'profile']) {
+          await p8.setViewportSize({ width:w, height:h });
+          const m = await p8.evaluate(async how => {
+            const T = window.__tryline, $ = id => document.getElementById(id), r = el => el.getBoundingClientRect();
+            T.debug.goHome();
+            if (how === 'setup') { const R = T.profile; R.open(); R.step(R.at('look')); } else { T.profile.profileOpen(); $('pf-look').click(); }
+            await new Promise(done => setTimeout(done, 120));
+            const s = $('s-career-look'), out = { lang:T.lang.get(), shown:!s.hidden, scroll:s.scrollHeight - s.clientHeight, wide:document.documentElement.scrollWidth - innerWidth, cut:[], small:[], n:0 };
+            for (const id of ['ck-body', 'ck-build']) {
+              const seg = $(id), sk = getComputedStyle(seg), sr = r(seg), inL = sr.left + parseFloat(sk.borderLeftWidth), inR = sr.right - parseFloat(sk.borderRightWidth);
+              for (const b of seg.children) {
+                const br = r(b); if (!br.width) continue;
+                out.n++;
+                const rg = document.createRange(); rg.selectNodeContents(b); const tr = rg.getBoundingClientRect();
+                const past = Math.max(inL - tr.left, tr.right - inR, br.left - tr.left, tr.right - br.right);   // the word past the row's edge, or past its own button
+                if (past > 0.5) out.cut.push(`${b.textContent.trim()} ${past.toFixed(1)}px`);
+                if (br.width < 43.5 || br.height < 43.5) out.small.push(`${b.textContent.trim()} ${br.width.toFixed(1)}x${br.height.toFixed(1)}`);
+              }
+            }
+            return out;
+          }, how);
+          rows++;
+          if (m.lang !== lang || !m.shown || m.n < 5 || m.cut.length || m.small.length || m.scroll > 0 || m.wide > 0) bad.push(`${lang} ${w}x${h} ${how} ${json(m)}`);
+        }
+        if (errs.length) bad.push(`${lang}: ${errs[0]}`);
+        await ctx8.close();
+      }
+      ok(!bad.length && rows === 60, `Your Look's Body and Build whole in en, fr, es, it and ja at 956x440 to 568x320, from the setup and My Profile: every word inside its button and its row, every button 44px, no scroll (${bad.length ? bad.length + ' faulty, the first in each language: ' + bad.filter((b, i) => bad.findIndex(x => x.slice(0, 3) === b.slice(0, 3)) === i).join('; ') : rows + ' screens'})`);
     }
   } finally { await browser.close(); server.close(); }
 }

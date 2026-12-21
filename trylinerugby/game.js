@@ -2337,6 +2337,7 @@ LANG_WORDS.fr = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossible de changer de joueur. Rien n’a été perdu.",
   "Players are still loading. Try again in a moment.":"Les joueurs sont encore en chargement. Réessaie dans un instant.",
+  "Some players couldn’t be loaded. Close the game and open it again to change player.":"Certains joueurs n’ont pas pu être chargés. Ferme le jeu et rouvre-le pour changer de joueur.",
   "Not Enough Space on This Device":"Pas assez d’espace sur cet appareil",
   "Who's Playing?":"Qui joue ?",
   "Add Player":"Ajouter un joueur",
@@ -4472,6 +4473,7 @@ LANG_WORDS.es = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"No se pudo cambiar de jugador. No se ha perdido nada.",
   "Players are still loading. Try again in a moment.":"Los jugadores aún se están cargando. Se puede probar otra vez en un momento.",
+  "Some players couldn’t be loaded. Close the game and open it again to change player.":"No se han podido cargar algunos jugadores. Hay que cerrar el juego y volver a abrirlo para cambiar de jugador.",
   "Not Enough Space on This Device":"No hay espacio suficiente en este dispositivo",
   "Who's Playing?":"¿Quién juega?",
   "Add Player":"Añadir jugador",
@@ -6607,6 +6609,7 @@ LANG_WORDS.it = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossibile cambiare giocatore. Non è andato perso nulla.",
   "Players are still loading. Try again in a moment.":"I giocatori si stanno ancora caricando. Riprova tra un momento.",
+  "Some players couldn’t be loaded. Close the game and open it again to change player.":"Non è stato possibile caricare alcuni giocatori. Chiudi il gioco e riaprilo per cambiare giocatore.",
   "Not Enough Space on This Device":"Spazio insufficiente su questo dispositivo",
   "Who's Playing?":"Chi gioca?",
   "Add Player":"Aggiungi giocatore",
@@ -8742,6 +8745,7 @@ LANG_WORDS.ja = {
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"プレーヤーを切り替えられませんでした。データは失われていません。",
   "Players are still loading. Try again in a moment.":"プレーヤーを読みこみ中です。少ししてからもう一度ためしてください。",
+  "Some players couldn’t be loaded. Close the game and open it again to change player.":"読みこめなかったプレーヤーがいます。プレーヤーを切り替えるには、ゲームをとじて、もう一度ひらいてください。",
   "Not Enough Space on This Device":"この端末の空き容量が足りません",
   "Who's Playing?":"誰がプレーする？",
   "Add Player":"プレーヤーを追加",
@@ -11123,7 +11127,9 @@ let playersSay = () => {};                                   // a short line on 
 function playersFail() { playersSay(T_('Couldn’t change player. Nothing was lost.')); return false; }
 /* Refused only because the app's copy has not settled (playersReady): said, so a tap on a card, Add Player or Remove never does nothing
    unexplained (the review, 21 Dec 2026), and taken away once it has (playersSettled, src/ui-players.js). */
-const playersWaitLine = () => T_('Players are still loading. Try again in a moment.');
+/* (21 Dec 2026, the review) Preferences answered but could not read a save: nothing asks again until the next launch, so "in a moment"
+   would never come true. The line says so, and how. */
+const playersWaitLine = () => (typeof nativeApp !== 'undefined' && nativeApp.stuck ? T_('Some players couldn’t be loaded. Close the game and open it again to change player.') : T_('Players are still loading. Try again in a moment.'));
 function playersWait() { playersSay(playersWaitLine()); return false; }
 /* To player id, by storage then a reload. opts.drop: the player left is removed (Cancel on a new player's first step). Refused while a
    match or a drill is under way, or while the app's copy has not settled. */
@@ -12289,7 +12295,7 @@ function doPass(from, to, o) {
   if (M.career) careerLifePass(from, to);                  // a career match: a pass to or from your player, for Team Spirit
   if (o.long) { st('long'); st('long' + from.team); }
   if (isHuman(from.team)) setCtrl(from.team, to);
-  sfx('pass');
+  if (!o.heard) sfx('pass');                               // o.heard: a Block close-up already played this release
 }
 function kickBall(team, x0, y0, x1, y1, T, H, kind) {
   const b = M.ball, d = dirOf(team);
@@ -12519,7 +12525,7 @@ function resolveContact(k) {                               // the end of the bin
   if (tier === 'dom') {
     st('dom' + q.team);
     if (matchMild()) {                                       // the youngest: a plain word, no freeze, no shake and no praise for hitting hard (no Crunch call either). It draws no random number, so the match plays the same
-      sfx('tackle'); buzz(20); if (M.arcade) heat(q.team, 'hit');
+      buzz(20); if (M.arcade) heat(q.team, 'hit');          // no second thud: the bind's 'tackle' (commitTackle) is this tackle's sound
       if (ringed(q)) tag(K_('Stopped'), c.x, c.y);
     } else { impact(c.x, c.y); sfx('hit'); buzz(45); if (k.hit) traitCall(q, 'crunch', c.x, c.y);   // a Big Hit his Crunch made
     if (M.arcade) {                                          // arcade: the whole screen knows. Yours freezes and shakes hard; one on your carrier shakes too
@@ -13331,7 +13337,7 @@ function dropStop(c, how, q, hitT) {                       // Smothered before t
 function applyDrop(c) {
   const g = c.g, team = g.team, kk = g.kicker, q = g.outQ, inp = inputOf(team);
   if (inp) inp.restore();
-  if (g.out === 'smothered') { put(q, stopSpot(g, q, 0.5)); q.vx = q.vy = 0; countTk(q.team, true); tackle(kk, q); return; }
+  if (g.out === 'smothered') { put(q, stopSpot(g, q, 0.5)); q.vx = q.vy = 0; countTk(q.team, true); tackle(kk, q, { heard:true }); return; }   // heard: dropStop's thud and buzz were the tackle, so play does not sound it again
   if (g.out === 'charged') { chargeDownBy(kk, q, true, stopSpot(g, q, 1.2)); return; }
   const w = toWorld(team, g.X.x, g.X.y);
   if (g.ok) { placeBall(clamp(w.x, 0, 120), clamp(w.y, 0, 70)); dropGoal(team, true); return; }
@@ -13493,6 +13499,7 @@ function updateCut(dt) {
   if (rate >= 1) c.t += dt;
   else { c.acc += rate*dt; if (c.acc >= STEP - 1e-9) { c.acc -= STEP; c.t += dt; } }   // slow motion: whole frames only, so nothing judged on c.t moves
   if (c.after) {
+    if (c.duel && c.kind === 'block' && c.t >= c.rel && c.lastEvt < c.rel) { c.lastEvt = c.rel; sfx('pass'); }   // a Block judged before the release (an early tap): the outro still throws the ball at c.rel (render-duels.js), so it is heard then, and play's pass is not heard again (doPass heard)
     if ((c.duel || c.kind === 'goal') && c.t >= c.skipAt && humanSlots().some(i => i.aPressed || i.bPressed || i.flick)) c.hold = 0;   // tap to skip, from either seat
     if (c.hold > 0) c.hold -= dt;
     else {
@@ -13616,7 +13623,8 @@ function startLineout(s) {
 function handAt(c, team, t) { return c.reach[team] + liftAt(c.jump[team] == null ? null : t - c.jump[team]); }
 function updateLineout(c, dt) {
   const t = c.t;
-  for (const s of [0, 1]) { const inp = inputOf(s); if (inp && inp.aPressed && c.jump[s] == null && t > CUT_IN) { c.jump[s] = t; sfx('pass'); } }   // each human side's Jump
+  for (const s of [0, 1]) { const inp = inputOf(s); if (inp && inp.aPressed && c.jump[s] == null && t > CUT_IN) c.jump[s] = t; }   // each human side's Jump
+  if (!c.thrown && t >= c.throwT) { c.thrown = true; sfx('pass'); }   // the throw, heard once as the ball leaves his hands (the picture throws it at throwT), jump or no jump
   if (c.outcome == null && t >= c.arrive) {
     const u = handAt(c, 0, t), k = handAt(c, 1, t), need = c.catchH - 0.2;
     const okU = u >= need, okK = k >= need;
@@ -13642,6 +13650,7 @@ function autoLineout(s) {
   const T = s.team, o = 1-T, edge = (M.nat[T].handling - M.nat[o].handling)*0.03;
   const w = rnd() < clamp(0.84 + edge, 0.7, 0.93) ? T : o;
   if (w !== T) { say(K_('Lineout Steal'), 'small', w); selectedPlayCue('14'); }
+  sfx('pass');                                             // the throw, as the close-up's
   releaseTo(w, s.x, s.y, 'lineout');
 }
 
@@ -14384,7 +14393,7 @@ function applyDuel(c) {
       break;
     }
     case 'block:pass':
-      doPass(O, R, { skip:[U] }); break;
+      doPass(O, R, { skip:[U], heard:c.lastEvt >= c.rel }); break;   // the close-up sounded its release: the same pass, not heard again
   }
 }
 function duelResume(c) {
@@ -27350,7 +27359,7 @@ function navKey(r, e) {                                    // two player only: t
   const [s, act] = r;
   if (act === 'm') { const d = KEYDIR[e.code]; navMove(s, d[0], d[1]); }
   else if (act === 'a') navPress(s);
-  else if (act === 'b' || act === 'pause') navBack(s);
+  else if (act === 'b' || act === 'pause') navBack(s, true);
   else if (act === 'c' && typeof pickShoulder === 'function') pickShoulder(s, 1);   // Sprint, a pad's shoulder on the keyboard: the team screen's next country
   if (e.preventDefault) e.preventDefault();
 }
@@ -27613,16 +27622,18 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (best) setFocus(best);
   return best;
 }
+let navPressing = false;                                   // a controller's press is clicking: careerTapEarly (src/career-life.js) holds one that comes too soon
+function navClick(el) { navPressing = true; try { el.click(); } finally { navPressing = false; } }
 function navPress(seat) {
   logNav('press', seat);
-  if (!navOwner(seat)) { const el = navSide(seat); if (el && el.click) { el.click(); return true; } return false; }
+  if (!navOwner(seat)) { const el = navSide(seat); if (el && el.click) { navClick(el); return true; } return false; }
   const layer = navLayer(); if (!layer) return false;
   if (layer.id === 's-teams' && typeof pickPress === 'function' && pickPress(seat)) return true;   // 2 Players: each seat sets its own side, then Kick Off
   if (!focusEl || !navCands(layer).includes(focusEl)) { navMove(seat, 0, 0); return false; }
-  if (focusEl.click) focusEl.click();
+  if (focusEl.click) navClick(focusEl);
   return true;
 }
-function navBack(seat) {
+function navBack(seat, key) {                             // key: Escape from the keyboard, never held (careerTapEarly); a controller's B and Android's Back are presses, as A is
   if (demoOn()) { demoSkip(); return true; }
   if (practice && (practice.done || practice.ready)) { practiceChoose(); return true; }
   logNav('back', seat);
@@ -27630,7 +27641,7 @@ function navBack(seat) {
   if (!navOwner(seat) && !(layer && layer.id === 'm-filter')) return false;   // the team screen's Filter: either seat's B closes it, though only its side's seat drives it (src/ui-menus.js)
   if (!layer) return false;
   if (layer.id === 's-teams' && typeof pickBack === 'function' && pickBack(seat)) return true;   // 2 Players: B frees the seat's own side first
-  for (const el of layer.querySelectorAll('[data-back]')) if (!el.hidden && !(el.closest && el.closest('[hidden]'))) { if (el.click) el.click(); return true; }
+  for (const el of layer.querySelectorAll('[data-back]')) if (!el.hidden && !(el.closest && el.closest('[hidden]'))) { if (el.click) { if (key) el.click(); else navClick(el); } return true; }
   return false;
 }
 
@@ -28663,7 +28674,7 @@ function resume() {
   if (c && c.duel && !c.after) duelResume(c);
   else if (c && c.kind === 'goal' && !c.after) goalResume(c);
   // scrums and lineouts give the thumb a moment too, without replaying a throw backwards
-  else if (c && c.kind === 'lineout' && c.outcome == null) c.t = Math.max(CUT_IN, c.t >= c.throwT ? c.throwT : 0, c.t - 0.6);
+  else if (c && c.kind === 'lineout' && c.outcome == null) { c.t = Math.max(CUT_IN, c.t >= c.throwT ? c.throwT : 0, c.t - 0.6); if (c.t <= c.throwT) c.thrown = false; }   // back to the hooker's hands: the picture throws again, and the throw is heard again with it (src/set-pieces.js)
   else if (c && c.kind === 'scrum' && !c.engaged) c.t = Math.max(CUT_IN, c.t - 0.6);
   else if (c && c.kind === 'maul' && !c.after) maulResume(c);   // src/maul.js
 }
@@ -36603,17 +36614,25 @@ function careerClubPick(t, list) {                   // a club picked: his, with
   renderCareerNew(); careerShow('s-career-new');
 }
 /* ---------- the hub ---------- */
+/* (21 Dec 2026, the review of T1 and T2) careerOpen's screens come up where the last screen's button was: full time's Continue after the last
+   round brings the season's end, whose Start New Career sits under it (a mash armed it, then wiped the career), Back to Menu or Continue;
+   and the season's end's Continue brings the hub, whose Training, Draw or Play Match took the second tap. Every button careerOpen puts up
+   holds a pointer's or a controller's press for CAREER_PICK_HOLD, and a mash for as long as it goes on (careerTapEarly, src/career-life.js). */
+let careerOpenAt = -Infinity;
+const careerHeld = e => careerTapEarly(e, careerOpenAt);
 // A new player, a finished match or a change of phase can bring news. Back buttons also call this, with a click event.
 function careerOpen(advanced = false) {
   if (!storeSeasonFree() && !storeGate('career', careerOpen)) return;   // the first season is free, the rest of Career the Full Game's (src/store.js); a career under way stays saved
   if (!career) { careerNewOpen(); return; }
   if (careerRepair(career)) save();                        // a season or a window's offers dropped on load: drawn again now
   let decision;
+  careerOpenAt = performance.now();                        // the hub or the screen between phases, just up: the tap that brought it, read twice, presses nothing (careerTapEarly)
   if (!careerAhead(career)) {
     decision = renderCareerEnd(); careerShow('s-career-end');
   } else {
     renderCareer(); careerShow('s-career');
     decision = !$('cr-dilemma').hidden;
+    if (decision) careerAskAt = performance.now();   // the card, just up: the tap that brought it, read twice, answers nothing (careerTapEarly, src/career-life.js)
   }
   if (advanced !== true) return;
   if (careerLast?.kind === 'match' && career.phase === 'intl' && career.path?.caps === 1) menuSound('applause', 0);
@@ -36670,15 +36689,17 @@ function renderCareer() {
   $('cr-player').textContent=cr.path?.trial ? T_('Position Trial') : T_('My Career');                              // the bars on the card, and this round's dilemma (src/career-life.js)
 }
 $('b-career').addEventListener('click', () => { ac(); careerOpen(); });
-$('cr-play').addEventListener('click', () => { if (careerLifeFresh()) return; careerLast = null; careerPlay(); });   // not the second tap of an answer (src/career-life.js)
+$('cr-play').addEventListener('click', e => { if (careerLifeFresh() || careerHeld(e)) return; careerLast = null; careerPlay(); });   // not the second tap of an answer (src/career-life.js), nor of the button that opened the hub
 $('cr-play').addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.preventDefault) e.preventDefault(); });   // nor Enter held on from a choice
-$('cr-train').addEventListener('click', () => { if (careerCanTrain(career)) { renderCareerTrain(); careerShow('s-career-train'); } });
-$('cr-table').addEventListener('click', () => {
+$('cr-train').addEventListener('click', e => { if (!careerHeld(e) && careerCanTrain(career)) { renderCareerTrain(); careerShow('s-career-train'); } });
+$('cr-table').addEventListener('click', e => {
+  if (careerHeld(e)) return;
   if (careerDrawOn(career)) { renderCareerDraw(); careerShow('s-career-draw'); return; }   // a cup's Table is its draw
   if (!career.season) return; renderCareerTable(); careerShow('s-career-table');
 });
-$('cr-back').addEventListener('click', () => goHome($('b-career')));   // back on Career, as New's Back
-$('cr-reset').addEventListener('click', () => {
+$('cr-back').addEventListener('click', e => { if (!careerHeld(e)) goHome($('b-career')); });   // back on Career, as New's Back
+$('cr-reset').addEventListener('click', e => {
+  if (careerHeld(e)) return;
   if (!careerResetArmed) { careerResetArmed = true; confirmArm(); $('cr-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;                               // a quick double tap only asks (CONFIRM, ui-menus.js)
   careerEnd(); goHome();
@@ -36765,13 +36786,13 @@ function renderCareerEnd() {
   if (first) {                                       // his first call-up: the country is the choice, and the choice starts the window (no tiles: Called Up and the twelve fill the screen)
     body.innerHTML += `<p class="lbl cr-pick">${T_('Pick Your Country')}</p>
       <div class="cr-nations">${careerCallUps(cr).map(t => `<button class="team cr-club" data-n="${t.id}">${jersey(t)}<span class="tid"><span class="tname" data-fit>${esc(listName(t))}</span>${ratedStars(t)}</span></button>`).join('')}</div>`;
-    for (const b of body.querySelectorAll('[data-n]')) { storeMark(b, 'career'); b.addEventListener('click', () => careerOn(b.dataset.n)); }
+    for (const b of body.querySelectorAll('[data-n]')) { storeMark(b, 'career'); b.addEventListener('click', e => { if (!careerHeld(e)) careerOn(b.dataset.n); }); }
     act.innerHTML = '';
     return true;   // the first call-up asks the player to pick a country
   }
   act.innerHTML = `<button class="btn primary" id="ce-go">${T_('Continue')}</button>`;
   storeMark($('ce-go'), 'career');
-  $('ce-go').addEventListener('click', () => careerOn());
+  $('ce-go').addEventListener('click', e => { if (!careerHeld(e)) careerOn(); });
 }
 /* The transfer window: each offer a club's card (its kit, name, rating, stars and league), and his own club's card to Stay, in equal parts. */
 function careerOfferHtml(t, id, lbl) {
@@ -36785,7 +36806,7 @@ function renderCareerMove() {
   $('ce-line').textContent = T_('Overall {0}', careerOverall(cr.skills));
   const offers = (cr.offers || []).map(careerClubById).filter(Boolean);
   body.innerHTML = `<div class="cr-offers" style="--n:${offers.length + 1}">${offers.map(t => careerOfferHtml(catSide(t, cat), t.id, T_(careerLeagueName(careerListOf(t).key)))).join('')}${careerOfferHtml(team, '', T_('Stay'))}</div>`;
-  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', () => careerOpen(careerSign(b.dataset.sign)));
+  for (const b of body.querySelectorAll('[data-sign]')) b.addEventListener('click', e => { if (!careerHeld(e)) careerOpen(careerSign(b.dataset.sign)); });
   $('ce-act').innerHTML = '';
 }
 /* Start New Career wipes the career and its trophies, so it takes a second tap, as Start Fresh does. */
@@ -36795,8 +36816,11 @@ function careerRestart() {
   careerRestartArmed = false; careerEnd(); careerNewOpen();
   return true;
 }
-$('ce-new').addEventListener('click', careerRestart);
-$('ce-back').addEventListener('click', goHome);
+$('ce-new').addEventListener('click', e => {
+  if (!careerHeld(e)) { careerRestart(); return; }
+  if (careerRestartArmed) { careerRestartArmed = false; $('ce-new').textContent = T_('Start New Career'); }   // a held press never leaves it armed
+});
+$('ce-back').addEventListener('click', e => { if (!careerHeld(e)) goHome(); });
 
 /* the first controller press lands on the screen's main action: his own club on the club screen, Stay in the transfer window (a
    mashed button never signs him anywhere), the first country at a call-up */
@@ -36860,7 +36884,7 @@ function sevenOpen(journal=false,pick=0){
   careerShow('s-seven');
   if(pick){const target=list.querySelector('[aria-pressed="true"]');if(target)setFocus(target);}
 }
-$('cr-player').addEventListener('click',()=>sevenOpen());
+$('cr-player').addEventListener('click',e=>{if(!careerHeld(e))sevenOpen();});
 $('seven-back').addEventListener('click',careerOpen);
 [...$('seven-tabs').children].forEach((el,i)=>el.addEventListener('click',()=>sevenOpen(i)));
 DEFAULT_FOCUS['s-seven']=()=>$('seven-list').querySelector('[aria-pressed="true"]')||$('seven-back');
@@ -37445,8 +37469,44 @@ function careerLifeRender(cr) {
   if (d) $('cr-line').hidden = true;                // the place in the table comes back with Play Match
   ask.style.cssText = t ? `--kit:${HEX.test(t.kit) ? t.kit : '#888888'};--trim:${HEX.test(t.trim) ? t.trim : '#f2efe6'}` : '';   // the pictures in his side's kit, as jersey() draws it
   box.innerHTML = d ? careerDilemmaHtml(d, cr) : '';
-  for (const b of box.querySelectorAll('[data-o]')) b.addEventListener('click', () => careerLifePick(+b.dataset.o));
-  if (d) $('cr-ask-back').addEventListener('click', () => goHome($('b-career')));   // back on Career, as the hub's Back to Menu
+  for (const b of box.querySelectorAll('[data-o]')) b.addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) careerLifePick(+b.dataset.o); });
+  if (d) $('cr-ask-back').addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) goHome($('b-career')); });   // back on Career, as the hub's Back to Menu
+}
+/* (21 Dec 2026) One tap read twice across a screen change (the build 17 playtest, T1 and T2): the card comes up where Start Career, the
+   home's Career box or full time's Continue was, so the second tap of a quick double tap answered it, or took him back to the menu; and
+   Head Coach's squad screen where Pick Squad was, which took a man out (T3, hkSquadAt in ui-coach.js). For CAREER_PICK_HOLD after such a
+   screen comes up a pointer's tap on it does nothing. A pointer's tap is a click with a count (detail 1 and up), or one whose finger
+   went down after the screen came up (careerDownAt, in case a phone's click carries no count). The keyboard's Enter is neither, so it is
+   never held; it cannot press through anyway (showScreen blurs the focus, and a held key's repeat presses nothing).
+   The review of that fix (21 Dec 2026) found two ways round it, both now held:
+   - a press that went down inside the hold and was lifted after it (a finger resting 400ms): held by where it went down, not where it lifted;
+   - a controller mashed (navPress, every 100 or 200ms): its first press on a new screen only places the ring, and the next ones answered
+     the card or announced the squad. A controller's press inside the hold is held now, as Play Match holds every input after an answer.
+   And a mash (a child's thumb, finger or button, again and again) is held for as long as it goes on: a press that comes within the hold of
+   a held one is held too, so only a press after a pause counts. The first that counts ends it, so men picked in quick succession on Squad
+   Day are each picked.
+   The review of the hold (21 Dec 2026): a click inside the hold, then Tab and Enter, had Enter read as that click's press, seconds later,
+   so no key press counted on the card, the hub or Squad Day until the next tap. A key going down forgets the last press: Enter's click,
+   which has no count, is then the keyboard's, never held.
+   The review of that (21 Dec 2026): a controller's B, Android's Back, or a click with neither a pointer nor a key behind it (a screen
+   reader's), seconds after such a tap, was still read as the tap's press and held for good. A press is now only ever its own click's:
+   the first click after it goes down (careerTapN), within CAREER_TAP_LATE of its lift, never a later one; a press the browser cancels
+   (a scroll) has none. And B and Android's Back are a controller's presses (navBack clicks through navClick), held as A is.
+   A key forgets a press only once it has been lifted: a key tapped while a finger rested on a choice had let that finger's press count. */
+const CAREER_TAP_LATE = 1000;                        // ms from a finger's lift to its click: a phone's click comes at once, never this late
+let careerAskAt = -Infinity, careerDownAt = -Infinity, careerHeldAt = -Infinity;   // when the card last came up (careerOpen); when a finger or a button last went down; when a press was last held
+let careerUpAt = -Infinity, careerOwn = false, careerClicks = 0, careerTapN = -1;   // when it was lifted (Infinity while down); a press waiting for its click; clicks so far; which of them was a press's own
+document.addEventListener('pointerdown', () => { careerDownAt = performance.now(); careerUpAt = Infinity; careerOwn = true; }, true);
+document.addEventListener('pointerup', () => { careerUpAt = performance.now(); }, true);
+document.addEventListener('pointercancel', () => { careerUpAt = performance.now(); careerOwn = false; }, true);
+document.addEventListener('keydown', () => { if (careerUpAt !== Infinity) careerOwn = false; }, true);   // a key while a finger is still down (Shift, say) leaves that finger's press its own click's
+window.addEventListener('click', () => { careerClicks++; careerTapN = careerOwn && performance.now() - careerUpAt < CAREER_TAP_LATE ? careerClicks : -1; careerOwn = false; }, true);   // the window's, before any button's own listener
+function careerTapEarly(e, at) {
+  const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing, down = !pad && careerTapN === careerClicks && careerDownAt > at;
+  if (!pad && !(e && e.detail) && !down) return false;        // the keyboard's Enter: never held
+  const held = now - at < CAREER_PICK_HOLD || (down && careerDownAt - at < CAREER_PICK_HOLD) || (careerHeldAt > at && now - careerHeldAt < CAREER_PICK_HOLD);
+  if (held) careerHeldAt = now;
+  return held;
 }
 /* (20 Dec 2026) The review: Play Match comes back where the card was, so a fast second tap on a choice (568x320, the picture's half)
    or Enter held on it (the key's repeat, once the focus has moved) started the match, past the hub and the reply. For a moment after
@@ -37624,11 +37684,13 @@ $('hk-reset').addEventListener('click', () => {         // a second tap ends the
 
 /* ---------- Squad Day, and the squad ---------- */
 /* mode 'pick' on Squad Day: the 12 picked, a tap in or out, Announce Squad at 12. 'view' from the hub: the pool, a tap opens a man. */
+let hkSquadAt = -Infinity;                             // when the squad screen last came up: a double tap on Pick Squad takes nobody out (careerTapEarly, src/career-life.js)
 function hcSquadOpen(mode) {
   const hc = headCoach; if (!hc) return;
   if (hcKids(hc)) save();
   hkSquadMode = mode === 'pick' && hc.stage === 'squad' ? 'pick' : 'view';
   hkSel = hkSquadMode === 'pick' ? new Set(hc.squad || hcSquadPick(hc)) : null;
+  hkSquadAt = performance.now();
   renderHcSquad(); careerShow('s-coach-squad');
 }
 function renderHcSquad() {
@@ -37647,7 +37709,7 @@ function renderHcSquad() {
     }).join('')}</div>`);
   }
   $('hq-cols').innerHTML = cols.join('');
-  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-id]') : []) b.addEventListener('click', () => hcSquadTap(+b.dataset.id));
+  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-id]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcSquadTap(+b.dataset.id); });
   careerFit($('s-coach-squad'));
 }
 function hcSquadTap(id) {
@@ -37658,13 +37720,13 @@ function hcSquadTap(id) {
   menuSound('magnet');
   renderHcSquad();
 }
-$('hq-auto').addEventListener('click', () => { const hc = headCoach; if (!hc || hkSquadMode !== 'pick') return; hkSel = new Set(hcSquadPick(hc)); hcSquadSet([...hkSel]); renderHcSquad(); });
-$('hq-go').addEventListener('click', () => {
-  if (hkSquadMode !== 'pick' || !hkSel || hkSel.size !== HC.squad || !hcAnnounce([...hkSel])) return;
+$('hq-auto').addEventListener('click', e => { const hc = headCoach; if (!hc || hkSquadMode !== 'pick' || careerTapEarly(e, hkSquadAt)) return; hkSel = new Set(hcSquadPick(hc)); hcSquadSet([...hkSel]); renderHcSquad(); });
+$('hq-go').addEventListener('click', e => {
+  if (careerTapEarly(e, hkSquadAt) || hkSquadMode !== 'pick' || !hkSel || hkSel.size !== HC.squad || !hcAnnounce([...hkSel])) return;
   hcHubOpen();
   menuSound('teamsheet');
 });
-$('hq-back').addEventListener('click', () => hcHubOpen());
+$('hq-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcHubOpen(); });
 
 /* ---------- a man, and his name ---------- */
 function hcManOpen(id) {
@@ -37915,7 +37977,7 @@ Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $
    Every plugin is optional: one missing, or one that fails, leaves the web behaviour in its place. In a browser nativeOn()
    is false and none of this runs, so the web build behaves as before. tools/native.mjs checks it under a stubbed Capacitor.
    ========================================================= */
-const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null, asking:null };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that (lateMore: the players' keys with it); copied: each other key's text as Preferences holds it; forget: removals queued; chain: the copies under way, one after another; asking: the players whose parked saves the start is still asking Preferences for
+const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null, asking:null, failed:[], asked:[], stuck:false };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that (lateMore: the players' keys with it); copied: each other key's text as Preferences holds it; forget: removals queued; chain: the copies under way, one after another; asking: the players whose parked saves the start is still asking Preferences for; failed: the keys whose read at the start failed; asked: every key the start asked for; stuck: it answered, but a read failed, so player actions wait for the next launch
 /* True only inside the app: Capacitor's bridge says it is native. A browser has no window.Capacitor, and Capacitor's own
    web runtime answers false. Others ask it as typeof nativeOn === 'function' && nativeOn(). */
 function nativeOn() {
@@ -37934,17 +37996,53 @@ function nativeCall(name, method, options) {
   if (!p || typeof p[method] !== 'function') return Promise.resolve(null);
   try { return Promise.resolve(p[method](options)).catch(() => null); } catch (e) { return Promise.resolve(null); }
 }
+/* A Preferences read at the start. One that fails (rejects or throws) is no answer, never an empty one: its key goes on nativeApp.failed,
+   and nativeBoot treats the start as one Preferences has not answered yet, as if it were slow. null with no key there, or no Preferences. */
+function nativeAsk(key) {
+  const p = nativePlugin('Preferences');
+  if (!p || typeof p.get !== 'function') return Promise.resolve(null);
+  nativeApp.asked.push(key);
+  const no = () => { nativeApp.failed.push(key); return null; };
+  try { return Promise.resolve(p.get({ key })).catch(no); } catch (e) { return Promise.resolve(no()); }
+}
+/* tryline.v1 and the index, where a start asked Preferences for them and went on without its answer (too slow, or a read that failed): kept
+   in localStorage (NATIVE_UNREAD) until a start hears the answer, so the next launch asks again rather than trusting the web view's tryline.v1,
+   which is then a fresh game made without the answer, or its index, which may lack players only Preferences holds (the review, 21 Dec 2026:
+   a web view wiped and every read failing had the next launch copy the fresh game over the player's save). Never written on a phone whose
+   start is answered, so its storage is as it was. */
+const NATIVE_UNREAD = 'tryline.native.unread';
+function nativeUnread() {
+  try { const t = localStorage.getItem(NATIVE_UNREAD); const a = t ? JSON.parse(t) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function nativeUnreadSet(keys) {
+  const k = [...new Set(keys.filter(x => x === STORE || (typeof PLAYERS_KEY === 'string' && x === PLAYERS_KEY)))];
+  try {
+    if (k.length) localStorage.setItem(NATIVE_UNREAD, JSON.stringify(k));
+    else if (localStorage.getItem(NATIVE_UNREAD) != null) localStorage.removeItem(NATIVE_UNREAD);
+  } catch (e) { /* storage refused: the next launch trusts the web view, as before */ }
+}
+/* The keys whose failed read holds the start unanswered: every one but the backup, which only Remove reads and which is never copied over
+   while the web view lacks it, so a failed read of it never holds a player back (the review, 21 Dec 2026). */
+const nativeFailed = () => nativeApp.failed.filter(k => typeof PLAYERS_BAK !== 'string' || k !== PLAYERS_BAK);
+/* The players whose parked save Preferences could not read: kept in the index (playersBoot), and their place in it kept (nativePutMore). */
+function nativeAskingFailed() {
+  const ids = nativeApp.failed.map(k => (typeof PLAYERS_PARKED !== 'undefined' ? PLAYERS_PARKED.exec(k) : null)).filter(Boolean).map(m => m[1]);
+  if (!ids.length) return;
+  nativeApp.asking = [...new Set([...(nativeApp.asking || []), ...ids])];
+}
 
 /* ---------- start ---------- */
 /* boot.js starts the game through this. In a browser go() runs at once, exactly as before. In the app the plugins are set
    up first, then the save is put back if the web view lost it, then the game starts, and its save is copied once.
    Preferences that never answers costs nativeApp.wait at most: the game starts fresh, and nothing is copied over Preferences
-   until it answers (nativeLate). */
+   until it answers (nativeLate). A read that fails counts as no answer, the same: a player whose save it could not read stays listed,
+   and the next launch asks again (for tryline.v1 and the index too: NATIVE_UNREAD). What it did read is put back, on time or late. */
 function nativeBoot(go) {
   if (!nativeOn()) { go(); return; }
   nativeStart();
   nativeApp.hold = true;
   let done = false;
+  nativeApp.failed = []; nativeApp.asked = []; nativeApp.stuck = false;
   const finish = (saved, extra) => {
     if (done) return;
     done = true;
@@ -37954,11 +38052,17 @@ function nativeBoot(go) {
     go();
     nativeMirror();
   };
-  setTimeout(() => finish(null), nativeApp.wait);
-  const more = nativePlayersSaved();                         // asked alongside, and never fails (null)
+  setTimeout(() => { if (!done) nativeUnreadSet(nativeApp.asked.concat(nativeUnread())); finish(null); }, nativeApp.wait);   // gone on without the answer: asked again at the next launch
+  const more = nativePlayersSaved();                         // asked alongside, and never rejects (null; a failed read noted on nativeApp.failed)
   nativeSaved().then(saved => more.then(extra => {
-    nativeApp.asking = null;                                 // answered: a player still without a save is dropped now (playersBoot), not before
-    if (!done) { nativeApp.hold = false; finish(saved, extra); } else nativeLate(saved, extra);
+    const fail = nativeFailed();                             // keys Preferences could not read: for those it has not answered (nativeAsk)
+    nativeUnreadSet(fail);                                   // tryline.v1 or the index unread: the next launch asks again; else nothing left to ask
+    nativeApp.stuck = fail.length > 0;                      // nothing asks again this launch: Players are still loading would never come true (playersWaitLine)
+    if (!fail.length) nativeApp.asking = null;               // answered: a player still without a save is dropped now (playersBoot), not before
+    else nativeAskingFailed();                               // a player whose save could not be read stays listed, in the web view and the copy
+    if (done) { if (!fail.includes(STORE)) nativeLate(saved, extra); else nativeLateMore(extra); return; }   // late: what it did read goes back (tryline.v1 and every save it could read); a player it could not stays listed
+    if (!fail.includes(STORE)) nativeApp.hold = false;       // tryline.v1's own copy unread: nothing copied over it, as when Preferences is slow
+    finish(saved, extra);
   }), () => { nativeApp.hold = false; finish(null); });
 }
 /* Preferences answered after the game had started without it. No copy there: copying starts now. A copy: the game started fresh only
@@ -37966,13 +38070,21 @@ function nativeBoot(go) {
    goHome (nativePutBack), and until then nothing is copied over it. */
 function nativeLate(saved, extra) {
   if (typeof saved !== 'string') {                          // Preferences holds no tryline.v1 the web view lacks, so the game's save is copied whatever was copied before
-    if (extra) { nativePutMore(extra); try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersRedraw === 'function') playersRedraw(); } catch (e) { /* settled at the next launch */ } }   // parked saves the web view lacked: back at once, as nothing plays them, and on Who's Playing? with their names
+    nativeLateMore(extra);
     nativeApp.hold = false; nativeApp.mirrored = null; nativeMirror();
     if (typeof playersSettled === 'function') playersSettled();   // player actions open again: no Players are still loading left up
     return;
   }
   nativeApp.late = saved; nativeApp.lateMore = extra || null;
   if (!playing() && !practice) goHome();
+}
+/* Parked saves, the backup and the index the web view lacked, read late: back at once, as nothing plays them, and on Who's Playing? with
+   their names. Also where tryline.v1's own read failed (Codex's review, 21 Dec 2026: those were thrown away, so the other players stayed
+   missing for the launch); its copy stays held then, nothing copied over it, and the next launch asks for it again (NATIVE_UNREAD). */
+function nativeLateMore(extra) {
+  if (!extra) return;
+  nativePutMore(extra);
+  try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersRedraw === 'function') playersRedraw(); } catch (e) { /* settled at the next launch */ }
 }
 /* goHome calls this first: the late copy into storage and into the game. A purchase made meanwhile is kept with it. */
 function nativePutBack() {
@@ -38025,11 +38137,23 @@ function nativeIsSave(text) {
 function nativeSaved() {
   let have = null;
   try { have = localStorage.getItem(STORE); } catch (e) { have = null; }
-  if (nativeIsSave(have)) { nativeApp.hold = false; return Promise.resolve(null); }   // the web view's own save is the latest: the copy may follow it
-  return nativeCall('Preferences', 'get', { key:STORE }).then(r => {
+  const again = nativeUnread().includes(STORE);              // the last start went on without Preferences' answer: the web view's save is the fresh game it made
+  if (nativeIsSave(have) && !again) { nativeApp.hold = false; return Promise.resolve(null); }   // the web view's own save is the latest: the copy may follow it
+  return nativeAsk(STORE).then(r => {
     const text = r && typeof r.value === 'string' ? r.value : '';
-    return nativeIsSave(text) ? text : null;
+    if (!nativeIsSave(text)) return null;                    // none in Preferences: the web view's save stands
+    return nativeIsSave(have) ? nativeBoughtKept(text, have) : text;   // the copy goes back over the fresh game, as a late copy does (nativePutBack), a purchase made meanwhile kept
   });
+}
+/* A save's text with the purchases of another kept: those it lacks added, in the order bought. */
+function nativeBoughtKept(text, have) {
+  try {
+    const s = JSON.parse(text), h = JSON.parse(have);
+    const own = s.store && Array.isArray(s.store.owned) ? s.store.owned : [], more = h.store && Array.isArray(h.store.owned) ? h.store.owned.filter(id => !own.includes(id)) : [];
+    if (!more.length) return text;
+    s.store = Object.assign({}, s.store, { owned:own.concat(more) });
+    return JSON.stringify(s);
+  } catch (e) { return text; }
 }
 /* save() calls this: once the save is written, its exact text goes to Preferences. Saves in one turn of the event loop make
    one copy, an unchanged save none, and nothing is copied before Preferences has answered at the start, or that is not a save.
@@ -38059,7 +38183,7 @@ function nativeChain(prefs, text) {
   }
   if (nativeIsSave(text) && text !== nativeApp.mirrored) steps.push([STORE, text]);
   const list = typeof PLAYERS_KEY === 'string' ? get(PLAYERS_KEY) : null;
-  if (list && list !== nativeApp.copied[PLAYERS_KEY] && typeof playersParse === 'function' && playersParse(list)) steps.push([PLAYERS_KEY, list]);
+  if (list && list !== nativeApp.copied[PLAYERS_KEY] && !nativeApp.failed.includes(PLAYERS_KEY) && typeof playersParse === 'function' && playersParse(list)) steps.push([PLAYERS_KEY, list]);   // the copy's index unread: never written over, as it may list players the web view's lacks
   const gone = nativeApp.forget.splice(0);
   if (!steps.length && !gone.length) return;
   let chain = nativeApp.chain || Promise.resolve();
@@ -38085,7 +38209,8 @@ function nativeFlush(ms) {
   });
 }
 /* Several players' keys in Preferences, asked for only where the web view lacks tryline.v1, or a parked save its index lists: the index,
-   then every save it lists and the backup, at once. null where there is nothing of theirs, or anything fails. Until it answers, the players
+   then every save it lists and the backup, at once. null where there is nothing of theirs, or anything fails (a failed read noted on
+   nativeApp.failed, so the start counts as unanswered, never as an empty answer: 21 Dec 2026). Until it answers, the players
    whose saves it is asking for stay in the index (nativeApp.asking, playersBoot) and player actions wait (playersReady): a start that goes on
    without it (nativeApp.wait) never drops them, so neither the web view's index nor the copy of it loses them, and a launch after the app
    closed asks again (the review, 21 Dec 2026). The game's own saves are copied meanwhile, as ever: nothing waits on an answer that never comes. */
@@ -38094,20 +38219,21 @@ function nativePlayersSaved() {
     if (typeof PLAYERS_KEY !== 'string' || typeof playersParse !== 'function') return Promise.resolve(null);
     const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const local = playersParse(get(PLAYERS_KEY) || ''), missing = local ? local.list.filter(e => e.id !== local.on && !nativeIsSave(get(playersSaveKey(e.id)))) : [];
-    if (nativeIsSave(get(STORE)) && !missing.length) return Promise.resolve(null);
+    const again = nativeUnread();                             // the last start went on without the answer for tryline.v1 or the index: asked again
+    if (nativeIsSave(get(STORE)) && !missing.length && !again.length) return Promise.resolve(null);
     nativeApp.asking = missing.map(e => e.id);
-    return nativeCall('Preferences', 'get', { key:PLAYERS_KEY }).then(r => {
+    return nativeAsk(PLAYERS_KEY).then(r => {
       const text = r && typeof r.value === 'string' ? r.value : '', remote = text ? playersParse(text) : null;
       if (!remote && !local) return null;
       const ids = [...new Set([...(remote ? remote.list : []), ...(local ? local.list : [])].map(e => e.id))];
       const keys = ids.map(playersSaveKey).concat(PLAYERS_BAK);
-      return Promise.all(keys.map(k => nativeCall('Preferences', 'get', { key:k }).then(x => [k, x && typeof x.value === 'string' ? x.value : null]))).then(pairs => {
+      return Promise.all(keys.map(k => nativeAsk(k).then(x => [k, x && typeof x.value === 'string' ? x.value : null]))).then(pairs => {
         const out = { players:remote ? text : null, keys:{} };
         for (const [k, v] of pairs) if (nativeIsSave(v)) out.keys[k] = v;
         return out;
       });
-    }).catch(() => null);
-  } catch (e) { return Promise.resolve(null); }
+    }).catch(() => { nativeApp.failed.push(PLAYERS_KEY); return null; });
+  } catch (e) { nativeApp.failed.push(PLAYERS_KEY); return Promise.resolve(null); }
 }
 /* Those keys into the web view: only where it lacks one or cannot read it, never over a key it can read. The parked saves, the backup, the
    index (merged with the web view's own, its players and its active one kept), in that order; tryline.v1 after, by the caller. */
@@ -38124,7 +38250,7 @@ function nativePutMore(extra) {
   if (!local) { try { localStorage.setItem(PLAYERS_KEY, extra.players); } catch (e) { /* storage refused */ } return; }
   let changed = false;                                       // the web view's index, with any player Preferences holds whose save is now here
   for (const e of remote.list) {
-    if (local.list.some(x => x.id === e.id) || local.list.length >= PLAYERS_MAX || !nativeIsSave(get(playersSaveKey(e.id)))) continue;
+    if (local.list.some(x => x.id === e.id) || local.list.length >= PLAYERS_MAX || (!nativeIsSave(get(playersSaveKey(e.id))) && !nativeApp.failed.includes(playersSaveKey(e.id)))) continue;   // a player whose save could not be read keeps his place, asked for again
     local.list.push({ id:e.id, c:local.list.some(x => x.c === e.c) ? playersFree(local.list) : e.c }); local.n = Math.max(local.n, remote.n); changed = true;
   }
   if (changed) { try { localStorage.setItem(PLAYERS_KEY, playersText(local)); } catch (e) { /* storage refused */ } }
@@ -38520,7 +38646,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   career:{ UNION:CAREER_UNION, homeFits:careerHomeFits, clubHome, callUps:careerCallUps, create:careerCreate, start:careerStart, clean:cleanCareer, get:() => career, set:c => { career = c; }, newSeason:careerNewSeason, ahead:careerAhead, outcome:careerOutcome, next:careerNext, advance:careerAdvance, sign:careerSign, offers:careerOffers, target:careerTarget, repair:careerRepair, league:careerLeague, leagueKey:careerLeagueKey, nations:careerNations, end:careerEnd, trainDone:careerTrainDone, train:careerTrain, drills:careerDrills, play:careerPlay, matchOpts:careerMatchOpts, arm:careerArm, record:careerRecordResult, natOf:careerNatOf, ability:careerAbility, natFor:careerNatFor, overall:careerOverall, skills:careerSkills, teamFor:careerTeamFor, opponents:careerOpponents, deedGains:careerDeedGains, fade:careerFade, sprintDrain:careerSprintDrain, open:careerOpen, newOpen:careerNewOpen, newGo:careerNewGo, lookOpen:careerLookOpen, lookSet:careerLookSet, look:careerLook, LOOK:CAREER_LOOK, BUILDS:CAREER_BUILDS, clubOpen:careerClubOpen, clubPick:careerClubPick, render:renderCareer, renderEnd:renderCareerEnd, restart:careerRestart, catPick:careerCatPick, draft:() => careerDraft, cat:careerCat, eyebrow:careerEyebrow, renderTrain:renderCareerTrain, renderTable:renderCareerTable, renderHome:renderCareerHome, last:() => careerLast, drillIds:() => PRACTICE_DRILLS.map(d => d.id), scoreGoal, mark:careerMark, cups:careerCups, setCups:v => { careerCupsHook = v; }, PHASES:CAREER_PHASES, CALL:CAREER_CALL, MOVE:CAREER_MOVE, EURO:CAREER_EURO, HOME:CAREER_HOME, KINDS:CAREER_KINDS, CUP_NAME:CAREER_CUP_NAME, START:CAREER_START, TRAIN:CAREER_TRAIN, DRILL_SKILL:CAREER_DRILL_SKILL, DEED_CAP:CAREER_DEED_CAP, POS:CAREER_POS, SHADE:CAREER_SHADE, DIFF, diffOf },
   seven:{migrate:sevenMigrate,assessment:sevenAssessment,roles:SEVEN,change:sevenChange,decide:sevenDecide,ready:sevenReady,story:sevenStory,open:sevenOpen,status:sevenStatus},
   careerPro:{ PRO, pinned:proPinned, run:proRun, spirit:proSpirit, open:proOpen, pass:proPass, carrier:proCarrier, canCall:proCanCall, call:proCall, calling:proCalling, skip:proSkip, mark:proMark, modePick:careerModePick, draft:() => careerDraft },
-  careerLife:{ ART:DILEMMA_ART, art:dilemmaArt, artKey:dilemmaArtKey, LIFE:CAREER_LIFE, KEYS:CAREER_LIFE_KEYS, COL:CAREER_LIFE_COL, DILEMMAS:CAREER_DILEMMAS, PLANS:CAREER_DILEMMA_PLANS, fresh:careerLifeNew, clean:careerLifeClean, spirit:careerSpirit, morale:careerMorale, energy:careerEnergy, tired:careerLifeTired, plan:careerDilemmaPlan, dilemma:careerDilemma, key:careerDilemmaKey, choose:careerLifeChoose, pick:careerLifePick, settle:() => { careerPickAt = -Infinity; }, hold:CAREER_PICK_HOLD, train:careerLifeTrain, round:careerLifeRound, arm:careerLifeArm, hands:careerLifeHands, pass:careerLifePass, support:careerLifeSupport, chip:careerLifeChip, barsHtml:careerLifeBarsHtml, dilemmaHtml:careerDilemmaHtml, render:careerLifeRender, hash:careerLifeHash },
+  careerLife:{ ART:DILEMMA_ART, art:dilemmaArt, artKey:dilemmaArtKey, LIFE:CAREER_LIFE, KEYS:CAREER_LIFE_KEYS, COL:CAREER_LIFE_COL, DILEMMAS:CAREER_DILEMMAS, PLANS:CAREER_DILEMMA_PLANS, fresh:careerLifeNew, clean:careerLifeClean, spirit:careerSpirit, morale:careerMorale, energy:careerEnergy, tired:careerLifeTired, plan:careerDilemmaPlan, dilemma:careerDilemma, key:careerDilemmaKey, choose:careerLifeChoose, pick:careerLifePick, settle:() => { careerPickAt = careerAskAt = careerHeldAt = careerOpenAt = -Infinity; }, hold:CAREER_PICK_HOLD, train:careerLifeTrain, round:careerLifeRound, arm:careerLifeArm, hands:careerLifeHands, pass:careerLifePass, support:careerLifeSupport, chip:careerLifeChip, barsHtml:careerLifeBarsHtml, dilemmaHtml:careerDilemmaHtml, render:careerLifeRender, hash:careerLifeHash },
   traits:{ TRAITS, TRAIT, teamStars, teamTraitNames, careerTraitIds, arm:traitsArm, on:traitOn, call:traitCall, marks:traitMarks, kicker:traitKicker, band:traitBand, hash:traitHash, chips:careerTraitChips, doKick, penChoice, catchBall, updateBallAir, goalKick, steer },
   importer:{ levelFrom:importLevelFrom, level:importLevel, top:importTop, levelStep:importLevelStep, url:importUrl, parse:importParse, read:importRead, fetch:importRequest, fetchWith:importFetch, service:importService, cleanWeb:importClean, body:importBody, nav:importNav, SERVICE:IMPORT_SERVICE, WEB:IMPORT_WEB, serviceUrl:() => importServiceUrl, setService:u => { importServiceUrl = typeof u === 'string' && u ? u : IMPORT_SERVICE; }, doc:importDoc, fit:importFit, focusEl:importFocusEl, ABILITIES, name:importName, personal:importPersonal, short:importShort, same:importSame, sides:importSides, save:importSave, clean:cleanImportLeague, others:importOthers, teams:importTeams, shown:importShown, open:importOpen, go:importGo, run:importRun, alt:importAlt, render:importRender, state:() => importUi, league:() => importLeague, setLeague:v => { importLeague = v; }, http:importHttp, gate:importGate, setGate:f => { importGateHook = f; }, POOL:IMPORT_POOL, MAX_REQUESTS:IMPORT_MAX_REQUESTS, MAX_SIDES:IMPORT_MAX_SIDES, UA:IMPORT_UA, SOURCES:IMPORT_SOURCES, MSG:IMPORT_MSG },
   sduel:{ SDUEL, state:() => sduel, open:sduelOpen, begin:sduelBegin, fresh:sduelFresh, turn:sduelTurn, leave:sduelLeave, rematch:sduelRematch, back:sduelBack, view:sduelView, pool:sduelPool, draw:sduelDraw, beat:sduelBeat, points:sduelPoints, state2:sduelState, winner:sduelWinner, who:sduelWho, name:sduelName, stream:sduelStream, hash:sduelHash, deal:sduelDeal, measure:sduelMeasure, half:sduelHalf, rnd:() => rnd, RND_BASE, len:() => sduelLen, tap:v => { sduelTap = v; } },   // the Skills Duel (src/duel.js)

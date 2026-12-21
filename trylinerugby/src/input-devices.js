@@ -87,7 +87,7 @@ function navKey(r, e) {                                    // two player only: t
   const [s, act] = r;
   if (act === 'm') { const d = KEYDIR[e.code]; navMove(s, d[0], d[1]); }
   else if (act === 'a') navPress(s);
-  else if (act === 'b' || act === 'pause') navBack(s);
+  else if (act === 'b' || act === 'pause') navBack(s, true);
   else if (act === 'c' && typeof pickShoulder === 'function') pickShoulder(s, 1);   // Sprint, a pad's shoulder on the keyboard: the team screen's next country
   if (e.preventDefault) e.preventDefault();
 }
@@ -350,16 +350,18 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (best) setFocus(best);
   return best;
 }
+let navPressing = false;                                   // a controller's press is clicking: careerTapEarly (src/career-life.js) holds one that comes too soon
+function navClick(el) { navPressing = true; try { el.click(); } finally { navPressing = false; } }
 function navPress(seat) {
   logNav('press', seat);
-  if (!navOwner(seat)) { const el = navSide(seat); if (el && el.click) { el.click(); return true; } return false; }
+  if (!navOwner(seat)) { const el = navSide(seat); if (el && el.click) { navClick(el); return true; } return false; }
   const layer = navLayer(); if (!layer) return false;
   if (layer.id === 's-teams' && typeof pickPress === 'function' && pickPress(seat)) return true;   // 2 Players: each seat sets its own side, then Kick Off
   if (!focusEl || !navCands(layer).includes(focusEl)) { navMove(seat, 0, 0); return false; }
-  if (focusEl.click) focusEl.click();
+  if (focusEl.click) navClick(focusEl);
   return true;
 }
-function navBack(seat) {
+function navBack(seat, key) {                             // key: Escape from the keyboard, never held (careerTapEarly); a controller's B and Android's Back are presses, as A is
   if (demoOn()) { demoSkip(); return true; }
   if (practice && (practice.done || practice.ready)) { practiceChoose(); return true; }
   logNav('back', seat);
@@ -367,7 +369,7 @@ function navBack(seat) {
   if (!navOwner(seat) && !(layer && layer.id === 'm-filter')) return false;   // the team screen's Filter: either seat's B closes it, though only its side's seat drives it (src/ui-menus.js)
   if (!layer) return false;
   if (layer.id === 's-teams' && typeof pickBack === 'function' && pickBack(seat)) return true;   // 2 Players: B frees the seat's own side first
-  for (const el of layer.querySelectorAll('[data-back]')) if (!el.hidden && !(el.closest && el.closest('[hidden]'))) { if (el.click) el.click(); return true; }
+  for (const el of layer.querySelectorAll('[data-back]')) if (!el.hidden && !(el.closest && el.closest('[hidden]'))) { if (el.click) { if (key) el.click(); else navClick(el); } return true; }
   return false;
 }
 
