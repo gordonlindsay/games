@@ -232,11 +232,12 @@ function careerLifeRender(cr) {
   if (d) $('cr-ask-back').addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) goHome($('b-career')); });   // back on Career, as the hub's Back to Menu
 }
 /* (21 Dec 2026) One tap read twice across a screen change (the build 17 playtest, T1 and T2): the card comes up where Start Career, the
-   home's Career box or full time's Continue was, so the second tap of a quick double tap answered it, or took him back to the menu. For
-   CAREER_PICK_HOLD after the card comes up a pointer's tap on it does nothing. A pointer's tap is a click with a count (detail 1 and up),
-   or one whose finger went down after the screen came up (careerDownAt, in case a phone's click carries no count). The keyboard's Enter
-   and a controller's press (el.click()) are neither, so they are never held; neither can press through anyway (showScreen blurs the
-   focus, a held key's repeat presses nothing, and a pad's first press on a new screen only places the ring). */
+   home's Career box or full time's Continue was, so the second tap of a quick double tap answered it, or took him back to the menu; and
+   Head Coach's squad screen where Pick Squad was, which took a man out (T3, hkSquadAt in ui-coach.js). For CAREER_PICK_HOLD after such a
+   screen comes up a pointer's tap on it does nothing. A pointer's tap is a click with a count (detail 1 and up), or one whose finger
+   went down after the screen came up (careerDownAt, in case a phone's click carries no count). The keyboard's Enter and a controller's
+   press (el.click()) are neither, so they are never held; neither can press through anyway (showScreen blurs the focus, a held key's
+   repeat presses nothing, and a pad's first press on a new screen only places the ring). */
 let careerAskAt = -Infinity, careerDownAt = -Infinity;   // when the card last came up (careerOpen); when a finger or a button last went down
 document.addEventListener('pointerdown', () => { careerDownAt = performance.now(); }, true);
 const careerTapEarly = (e, at) => performance.now() - at < CAREER_PICK_HOLD && (!!(e && e.detail) || careerDownAt > at);

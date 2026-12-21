@@ -37450,11 +37450,12 @@ function careerLifeRender(cr) {
   if (d) $('cr-ask-back').addEventListener('click', e => { if (!careerTapEarly(e, careerAskAt)) goHome($('b-career')); });   // back on Career, as the hub's Back to Menu
 }
 /* (21 Dec 2026) One tap read twice across a screen change (the build 17 playtest, T1 and T2): the card comes up where Start Career, the
-   home's Career box or full time's Continue was, so the second tap of a quick double tap answered it, or took him back to the menu. For
-   CAREER_PICK_HOLD after the card comes up a pointer's tap on it does nothing. A pointer's tap is a click with a count (detail 1 and up),
-   or one whose finger went down after the screen came up (careerDownAt, in case a phone's click carries no count). The keyboard's Enter
-   and a controller's press (el.click()) are neither, so they are never held; neither can press through anyway (showScreen blurs the
-   focus, a held key's repeat presses nothing, and a pad's first press on a new screen only places the ring). */
+   home's Career box or full time's Continue was, so the second tap of a quick double tap answered it, or took him back to the menu; and
+   Head Coach's squad screen where Pick Squad was, which took a man out (T3, hkSquadAt in ui-coach.js). For CAREER_PICK_HOLD after such a
+   screen comes up a pointer's tap on it does nothing. A pointer's tap is a click with a count (detail 1 and up), or one whose finger
+   went down after the screen came up (careerDownAt, in case a phone's click carries no count). The keyboard's Enter and a controller's
+   press (el.click()) are neither, so they are never held; neither can press through anyway (showScreen blurs the focus, a held key's
+   repeat presses nothing, and a pad's first press on a new screen only places the ring). */
 let careerAskAt = -Infinity, careerDownAt = -Infinity;   // when the card last came up (careerOpen); when a finger or a button last went down
 document.addEventListener('pointerdown', () => { careerDownAt = performance.now(); }, true);
 const careerTapEarly = (e, at) => performance.now() - at < CAREER_PICK_HOLD && (!!(e && e.detail) || careerDownAt > at);
@@ -37634,11 +37635,13 @@ $('hk-reset').addEventListener('click', () => {         // a second tap ends the
 
 /* ---------- Squad Day, and the squad ---------- */
 /* mode 'pick' on Squad Day: the 12 picked, a tap in or out, Announce Squad at 12. 'view' from the hub: the pool, a tap opens a man. */
+let hkSquadAt = -Infinity;                             // when the squad screen last came up: a double tap on Pick Squad takes nobody out (careerTapEarly, src/career-life.js)
 function hcSquadOpen(mode) {
   const hc = headCoach; if (!hc) return;
   if (hcKids(hc)) save();
   hkSquadMode = mode === 'pick' && hc.stage === 'squad' ? 'pick' : 'view';
   hkSel = hkSquadMode === 'pick' ? new Set(hc.squad || hcSquadPick(hc)) : null;
+  hkSquadAt = performance.now();
   renderHcSquad(); careerShow('s-coach-squad');
 }
 function renderHcSquad() {
@@ -37657,7 +37660,7 @@ function renderHcSquad() {
     }).join('')}</div>`);
   }
   $('hq-cols').innerHTML = cols.join('');
-  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-id]') : []) b.addEventListener('click', () => hcSquadTap(+b.dataset.id));
+  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-id]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcSquadTap(+b.dataset.id); });
   careerFit($('s-coach-squad'));
 }
 function hcSquadTap(id) {
@@ -37668,13 +37671,13 @@ function hcSquadTap(id) {
   menuSound('magnet');
   renderHcSquad();
 }
-$('hq-auto').addEventListener('click', () => { const hc = headCoach; if (!hc || hkSquadMode !== 'pick') return; hkSel = new Set(hcSquadPick(hc)); hcSquadSet([...hkSel]); renderHcSquad(); });
-$('hq-go').addEventListener('click', () => {
-  if (hkSquadMode !== 'pick' || !hkSel || hkSel.size !== HC.squad || !hcAnnounce([...hkSel])) return;
+$('hq-auto').addEventListener('click', e => { const hc = headCoach; if (!hc || hkSquadMode !== 'pick' || careerTapEarly(e, hkSquadAt)) return; hkSel = new Set(hcSquadPick(hc)); hcSquadSet([...hkSel]); renderHcSquad(); });
+$('hq-go').addEventListener('click', e => {
+  if (careerTapEarly(e, hkSquadAt) || hkSquadMode !== 'pick' || !hkSel || hkSel.size !== HC.squad || !hcAnnounce([...hkSel])) return;
   hcHubOpen();
   menuSound('teamsheet');
 });
-$('hq-back').addEventListener('click', () => hcHubOpen());
+$('hq-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcHubOpen(); });
 
 /* ---------- a man, and his name ---------- */
 function hcManOpen(id) {

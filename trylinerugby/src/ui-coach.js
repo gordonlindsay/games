@@ -157,11 +157,13 @@ $('hk-reset').addEventListener('click', () => {         // a second tap ends the
 
 /* ---------- Squad Day, and the squad ---------- */
 /* mode 'pick' on Squad Day: the 12 picked, a tap in or out, Announce Squad at 12. 'view' from the hub: the pool, a tap opens a man. */
+let hkSquadAt = -Infinity;                             // when the squad screen last came up: a double tap on Pick Squad takes nobody out (careerTapEarly, src/career-life.js)
 function hcSquadOpen(mode) {
   const hc = headCoach; if (!hc) return;
   if (hcKids(hc)) save();
   hkSquadMode = mode === 'pick' && hc.stage === 'squad' ? 'pick' : 'view';
   hkSel = hkSquadMode === 'pick' ? new Set(hc.squad || hcSquadPick(hc)) : null;
+  hkSquadAt = performance.now();
   renderHcSquad(); careerShow('s-coach-squad');
 }
 function renderHcSquad() {
@@ -180,7 +182,7 @@ function renderHcSquad() {
     }).join('')}</div>`);
   }
   $('hq-cols').innerHTML = cols.join('');
-  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-id]') : []) b.addEventListener('click', () => hcSquadTap(+b.dataset.id));
+  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-id]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcSquadTap(+b.dataset.id); });
   careerFit($('s-coach-squad'));
 }
 function hcSquadTap(id) {
@@ -191,13 +193,13 @@ function hcSquadTap(id) {
   menuSound('magnet');
   renderHcSquad();
 }
-$('hq-auto').addEventListener('click', () => { const hc = headCoach; if (!hc || hkSquadMode !== 'pick') return; hkSel = new Set(hcSquadPick(hc)); hcSquadSet([...hkSel]); renderHcSquad(); });
-$('hq-go').addEventListener('click', () => {
-  if (hkSquadMode !== 'pick' || !hkSel || hkSel.size !== HC.squad || !hcAnnounce([...hkSel])) return;
+$('hq-auto').addEventListener('click', e => { const hc = headCoach; if (!hc || hkSquadMode !== 'pick' || careerTapEarly(e, hkSquadAt)) return; hkSel = new Set(hcSquadPick(hc)); hcSquadSet([...hkSel]); renderHcSquad(); });
+$('hq-go').addEventListener('click', e => {
+  if (careerTapEarly(e, hkSquadAt) || hkSquadMode !== 'pick' || !hkSel || hkSel.size !== HC.squad || !hcAnnounce([...hkSel])) return;
   hcHubOpen();
   menuSound('teamsheet');
 });
-$('hq-back').addEventListener('click', () => hcHubOpen());
+$('hq-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcHubOpen(); });
 
 /* ---------- a man, and his name ---------- */
 function hcManOpen(id) {
