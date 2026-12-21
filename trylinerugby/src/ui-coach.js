@@ -614,7 +614,8 @@ $('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) 
 function renderHcSkipped() {
   const hc = headCoach, o = hkSkipped, me = hkMe(hc);
   $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Year {0}', o.at.year) : T_('Year {0} to Year {1}', o.from.year, o.at.year));
-  $('hg-line').textContent = o.stop ? pressSay(o.stop.line) : ''; $('hg-line').hidden = !o.stop;
+  const why = (o.stops && o.stops.length ? o.stops : o.stop ? [o.stop] : []).map(x => pressSay(x.line));   // every stop that came at once (hcSkip)
+  $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
   const place = w => (w.place ? ordinal(w.place) : w.kind === 'summer' ? (w.won ? T_('Series Won') : T_('Series Lost')) : w.won ? T_('Winners') : w.finish ? T_(w.finish) : '');   // a World Cup's how far (Quarter-Finalists)
   const wdl = w => `${w.w}-${w.d}-${w.l}`, add = (a, w) => ({ w:a.w + w.w, d:a.d + w.d, l:a.l + w.l }), none = { w:0, d:0, l:0 };
   // the results a year a row (the review, 21 Dec 2026: a window a row ran past six, so a 5-year skip lost its first two years, and was too

@@ -189,6 +189,52 @@ let eight = null, eightJob = null;
   ok(!wrong.length && recruits >= 2, `five years: a special skill stops it at every close season one is earned, in ${jobs} jobs, ${recruits} of the stops for a man who joined during the skip${wrong.length ? ': ' + wrong.join('; ') : ''}`);
 }
 
+// 3d. (21 Dec 2026, the review of the Codex fixes) a special skill earned in a close season where the skip stops for a target missed twice
+// or the captain retiring was never told: the stop's count moved past it, only one stop's line was shown, and the next skip counted from
+// there. Now every stop that comes at once is in the summary (o.stops, each with its line), so no special skill passes unannounced
+{
+  const ALL = { world:false, star:true, captain:true, target:true };
+  const said = o => (o.stops || (o.stop ? [o.stop] : [])).some(x => x.id === 'star'), masked = [];
+  let both = 0, earned = 0, jobs = 0, lines = 0, shown = null;
+  for (let job = 0; job < 24; job++) {
+    reseed(800 + job); clock(); fresh(['ENG', 'FRA', 'NZL', 'JPN', 'FIJ', 'ITA', 'WAL', 'ARG'][job % 8], job + 21, job % 2 ? 'women' : 'men'); jobs++;
+    const base = new Map(H.get().pool.map(m => [m.id, H.starIds(m).length]));   // the reference: each man's as he began or joined
+    for (let k = 0; k < 12 && H.get().year <= 6; k++) {
+      const snap = JSON.stringify(H.get()), o = H.skip('year', ALL), j = H.get(); let got = false;
+      if (!shown && (o.stops || []).length > 1) {              // the summary screen, by Skip Ahead's own button: every stop's line, the first no longer alone
+        const was = JSON.stringify(j); H.set(H.clean(JSON.parse(snap))); H.skipOpen(); Object.assign(H.skipState(), { to:'year', stops:{ ...ALL } }); H.skipGo();
+        const u = H.skipped(), el = document.getElementById('hg-line'), want = u && (u.stops || []).map(x => T.lang.T(x.line.k, ...(x.line.v || []))).join(' · ');
+        if (u && (u.stops || []).length > 1) shown = { text:el.textContent, ok:!el.hidden && el.textContent === want };
+        H.set(H.clean(JSON.parse(was)));
+      }
+      for (const m of j.pool) { const n = H.starIds(m).length; if (!base.has(m.id)) base.set(m.id, n); else if (n > base.get(m.id)) { got = true; base.set(m.id, n); } }
+      if (j.stage !== 'close') continue;
+      if (got) { earned++; if (!said(o)) masked.push(`job ${job} year ${j.year}: stopped for ${o.stop ? o.stop.id : 'nothing'}`); }
+      if (o.stops && o.stops.length > 1) { both++; if (o.stops.every(x => x.line && x.line.k)) lines++; }
+    }
+  }
+  ok(!masked.length && earned > 20, `every close season a special skill is earned says so, whatever else stopped it (${earned} in ${jobs} jobs, ${masked.length} untold${masked.length ? ': ' + masked.slice(0, 4).join('; ') : ''})`);
+  ok(both > 0 && lines === both, `two stops at once: both in the summary, each with its line (${both} times)`);
+  ok(shown && shown.ok, `and both on its screen: "${shown && shown.text}"`);
+}
+
+// 3e. (21 Dec 2026, the review of the Codex fixes) 1 Year from the close season played no Test: the new year it opened counted as the year
+// skipped, so it stopped at the next Squad Day. The close season is a year's end already, as a Squad Day is its start: 1 Year from it
+// plays the next year, as End of Year from there does, and stops at the Squad Day after
+{
+  const wrong = [];
+  for (const [nat, seed] of [['ENG', 5], ['NZL', 7], ['FRA', 4]]) {
+    reseed(51); clock(); fresh(nat, seed); H.skip('year', OFF);
+    const y = H.get().year, snap = JSON.stringify(H.get());
+    const a = H.skip(1, OFF), ja = H.get();
+    H.set(H.clean(JSON.parse(snap))); const b = H.skip('year', OFF);
+    if (!(a.tests > 0 && a.tests === b.tests && ja.year === y + 2 && ja.stage === 'squad' && a.windows.length === 2)) wrong.push(`${nat}: 1 Year ${a.tests} Tests to year ${ja.year} ${ja.stage}, End of Year ${b.tests}`);
+    H.set(H.clean(JSON.parse(snap))); const c = H.skip(2, OFF), jc = H.get();
+    if (!(jc.year === y + 3 && jc.stage === 'squad' && c.windows.length === 4 && c.tests > b.tests)) wrong.push(`${nat}: 2 Years to year ${jc.year} (${c.tests} Tests)`);
+  }
+  ok(!wrong.length, `1 Year from a close season plays the next year, as End of Year does, to the Squad Day after${wrong.length ? ': ' + wrong.join('; ') : ' (3 jobs; 2 Years two)'}`);
+}
+
 // 4. the Full Game's refusals
 {
   S.setTier('free');

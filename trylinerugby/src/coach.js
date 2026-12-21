@@ -637,10 +637,11 @@ const hcStarIds = m => (typeof TRAITS === 'undefined' ? [] : TRAITS.filter(tr =>
 /* Skip Ahead: Instant in bulk, to `to` (HC_SKIP_TO), Pick For Me picking every squad and every seven, close seasons running themselves,
    stopping at the Full Game's refusals and at each stop switched on. Saves once a year and once at the end. The summary, or null when
    it cannot start (a Test under way, practice, no job, a bad `to`):
-   { to, from:{ year, win }, at:{ year, win, stage }, stop:{ id, line } | null, tests, w, d, l, windows:[{ year, kind, place, w, d, l, won, met, finish }],
+   { to, from:{ year, win }, at:{ year, win, stage }, stop:{ id, line } | null, stops:[{ id, line }], tests, w, d, l, windows:[{ year, kind, place, w, d, l, won, met, finish }],
      trophies:[{ kind, year }], debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms }
    Each window whose end the skip reached having played Tests in it, its w, d and l those Tests (so the windows add up to the skip's own),
-   its place, won, met and finish the window's as it ended; its trophies with it. */
+   its place, won, met and finish the window's as it ended; its trophies with it. stop: the first of stops, every stop that came at once
+   (a close season can see a target missed twice, the captain retiring and a special skill earned together: each is told). */
 function hcSkip(to, stops) {
   const hc = headCoach;
   if (practice || !hc || hc.live || !HC_SKIP_TO.includes(to)) return null;
@@ -650,8 +651,11 @@ function hcSkip(to, stops) {
   // each man's special skills as the stop counts them: the pool's as the skip starts, and an academy recruit's as he joins (the Codex
   // review of PR 74, 21 Dec 2026: a man who joined during the skip and earned one later never stopped it), so joining with one does not stop it
   const stars = new Map(hc.pool.map(m => [m.id, hcStarIds(m).length]));
-  const out = { to, from:{ year:hc.year, win:hc.win }, at:null, stop:null, tests:0, w:0, d:0, l:0, windows:[], trophies:[], debuts:[], retired:[], risers:[], ms:0 };
-  const stopAt = (id, name) => { out.stop = { id, line:name == null ? pressLine(HC_STOP_LINES[id]) : pressLine(HC_STOP_LINES[id], name) }; };
+  const out = { to, from:{ year:hc.year, win:hc.win }, at:null, stop:null, stops:[], tests:0, w:0, d:0, l:0, windows:[], trophies:[], debuts:[], retired:[], risers:[], ms:0 };
+  const stopAt = (id, name) => { out.stops.push({ id, line:name == null ? pressLine(HC_STOP_LINES[id]) : pressLine(HC_STOP_LINES[id], name) }); out.stop = out.stops[0]; };
+  // N years from the close season: it is a year's end already, as a Squad Day is a year's start, so the new year it opens is not one of
+  // them (the review, 21 Dec 2026: 1 Year from there played no Test, stopping at the next Squad Day; End of Year from there plays the year)
+  const fromClose = hc.stage === 'close';
   let steps = 0, years = 0, captain = null, capName = '', missed = 0, mine = { w:0, d:0, l:0 };   // mine: this skip's Tests in the window under way
   // the stops see what came before this skip (the review, 21 Dec 2026: a skip a window at a time never stopped for a target missed twice
   // running, and a skip from a window's end never for the captain retiring, as neither counted what it had not played itself): the
@@ -701,15 +705,18 @@ function hcSkip(to, stops) {
           for (const m of hc.pool) if (!stars.has(m.id)) stars.set(m.id, hcStarIds(m).length);   // the academy's, as they join
           const capGone = captain != null && !hcMan(hc, captain), starMan = hc.pool.find(m => hcStarIds(m).length > stars.get(m.id));
           for (const m of hc.pool) stars.set(m.id, Math.max(stars.get(m.id), hcStarIds(m).length));
-          if (targetStop) { stopAt('target'); break; }
-          if (on.captain && capGone) { stopAt('captain', capName); break; }
-          if (on.star && starMan) { stopAt('star', hcName(starMan)); break; }
+          // every stop that comes here, each told (the review, 21 Dec 2026: a target or the captain stopping it hid a special skill earned
+          // the same close season, as the count above has moved past it and the next skip counts from there)
+          if (targetStop) stopAt('target');
+          if (on.captain && capGone) stopAt('captain', capName);
+          if (on.star && starMan) stopAt('star', hcName(starMan));
+          if (out.stop) break;
           if (to === 'year') { steps++; break; }
         } else if (targetStop) { stopAt('target'); break; }
       } else if (hc.stage === 'close') {
         if (to === 'year' && steps) break;
         if (!hcNewYear()) { stopAt('locked'); break; }
-        years++;
+        if (!(fromClose && !steps)) years++;
         save();                                        // once a year
       }
       steps++;
