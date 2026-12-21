@@ -250,9 +250,9 @@ function addPlayer(mem, name, steps = []) {
     const N = T.native.state(), was = { ...N };
     globalThis.Capacitor = { isNativePlatform:() => true, Plugins:{} };
     N.ready = true; N.hold = true;
-    ok(P.ready() === false && P.switch('p2') === false && P.add() === false, 'nor in the app before Preferences has answered');
+    ok(P.ready() === false && P.switch('p2') === false && P.add() === false && P.remove('p3') === null && mem.has(K('p3')), 'nor in the app before Preferences has answered, nor a removal');
     N.hold = false; N.late = '{}';
-    ok(P.ready() === false && P.switch('p2') === false, 'nor while a copy that came late waits to go back');
+    ok(P.ready() === false && P.switch('p2') === false && P.remove('p3') === null && mem.has(K('p3')), 'nor while a copy that came late waits to go back');
     N.late = null;
     ok(P.ready() === true, 'and once it has settled, a change may go ahead');
     delete globalThis.Capacitor; Object.assign(N, was);
@@ -517,6 +517,7 @@ function addPlayer(mem, name, steps = []) {
     ok(lists(prefs.get(IDX)) === 'p1,p2,p3' && prefs.get(K('p2')) === start.get(K('p2')) && !log.some(([m]) => m === 'remove'), 'and the copy still lists Ben, his save there, nothing removed (' + lists(prefs.get(IDX)) + ')');
     ok(parse(prefs.get(V1)).settings.diff === diff && prefs.get(V1) === mem.get(V1), 'Ann\'s save copied meanwhile: nothing she does waits on the answer');
     ok(P.ready() === false && P.switch('p2') === false && P.list().on === 'p1', 'no player action until it has answered');
+    ok(P.remove('p2') === null && P.remove('p3') === null && ids() === 'p1,p2,p3' && mem.has(K('p3')) && prefs.get(K('p2')) === start.get(K('p2')) && !log.some(([m]) => m === 'remove'), 'nor a removal: Ben, whose only copy is Preferences\', and Cat both kept (' + ids() + ')');
     getGate = null; b.open(); await flush(); await new Promise(r => setTimeout(r, 5)); await flush();
     ok(nameIn(mem.get(K('p2'))) === 'Ben' && ids() === 'p1,p2,p3' && lists(prefs.get(IDX)) === 'p1,p2,p3' && P.ready() === true && !A.asking, 'it answers: Ben back in the web view, listed in both, player actions open again');
     // the app closed before the answer: the next launch asks again

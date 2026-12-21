@@ -137,7 +137,7 @@ $('s-players').addEventListener('keydown', profileKeys);
 let playersRmCard = null;                                  // the open card: { id, back, ring, inert }
 function playersRemoveAsk(id) {
   const p = playersSaves().find(x => x.id === id);
-  if (!p || p.on || !playersManaging) return;
+  if (!p || p.on || !playersManaging || !playersReady()) return;   // the card only where Remove could go ahead (playersRemove)
   if (playersRmCard) playersRemoveClose(false);
   const name = playersName(p), pad = lastDev === 'pad', act = document.activeElement || null, ring = pad && focusEl ? focusEl : null;
   const q = T_('Remove {0}?', name), at = langCode === 'ja' ? q.indexOf(name) : -1;

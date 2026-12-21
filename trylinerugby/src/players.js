@@ -286,9 +286,11 @@ function playersSetupDone() {
   playersWrite();
 }
 /* A player removed, never the active one nor the last; asked for behind the grown-up check and the card (src/ui-players.js). The index
-   first (gone), then the save, then the index again once the app's copy has let go of it. A crash at any point is finished at the launch. */
+   first (gone), then the save, then the index again once the app's copy has let go of it. A crash at any point is finished at the launch.
+   Refused, as a change is, until the app's copy has settled (playersReady): while the start still asks Preferences for a parked save the web
+   view lost, that player is listed with no save here, and a removal then would delete the only copy, Preferences' (the review, 21 Dec 2026). */
 function playersRemove(id) {
-  if (!players || playersLeaving || id === players.on || players.list.length < 2 || !players.list.some(e => e.id === id) || !playersFine()) return null;
+  if (!players || playersLeaving || !playersReady() || id === players.on || players.list.length < 2 || !players.list.some(e => e.id === id) || !playersFine()) return null;
   const was = { list:players.list.slice(), gone:players.gone.slice() };
   players.list = players.list.filter(e => e.id !== id);
   if (!players.gone.includes(id)) players.gone.push(id);
