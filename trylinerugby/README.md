@@ -612,6 +612,27 @@ By margin the ceiling is at least as easy as Easy for every child; for the 6 yea
 
 `node tools/edge.mjs`, in the default gate, checks who has it, each lever's size, the Line Break (its window, its call, once a carry with a won Get Past's own call counted, the On Fire banner it lights carrying the call), On Fire's Easy numbers and the meter, and EDGE off drawing as 90353c3. The meter by each team code fills in thirds: a run of one moment of two shows half.
 
+**Sprint with the ball, trimmed (20 Dec 2026).** The owner, passing on a 9 year old tester's verdict: "the sprint is maybe just a little bit too powerful. The duration's fine. It was able to break through". His choice was With the Ball: your carrier's burst on Easy is x1.03 (`SPRINT.mulBall[0]`, `src/duels.js`), half of the x1.06 it was. The chase sprint (x1.25), the meter (2 seconds, 1.5x the drain with the ball, the refill), Normal and Hard are as they were, and Kids keeps x1.06 (`SPRINT.kidsBall`), draw for draw: `kidbots.mjs` prints the same lines. It is yours alone: a CPU side's carrier keeps the old table (`SPRINT.cpuBall`, x1.06 / x1.06 / x1.05). The CPU never chooses to sprint with the ball on Easy, but a man who gathers the ball at the end of a chase keeps his burst while the gap is over 2.5m, and an ease-out can run on with it; the review of 20 Dec 2026 found those carriers trimmed too, so `cpuBall` was added. It is not an `EDGE` lever, so Two Player on Easy has it too, and Two Player chosen on Kids plays as Easy (`M.kids` is never set for two players), so both seats there get x1.03. So does a Kids child's My Player career, which plays as Easy (`{ easy:true }` in `careerMatchOpts`, `src/career.js`, the owner's call); A Kids Quick Match, and a Kids career that is not My Player, keep x1.06. Quick Match's rules as `tools/bot.mjs` plays them (arcade, live duels, 2-minute halves), 480 matches at each of SEED 7 and 11, so 960 a row, with this build's goal kicks and `SPRINT.cpuBall` (re-run 20 Dec 2026 after the review, which found the first table came from a scratch runner no tool could repeat): `PROFILE=casual node tools/bot.mjs 480 120 --diff 0`, with `SPRINT='{"mulBall":[1.06,1.06,1.05]}'` for x1.06 and `NOSPRINTBALL=1` for never sprinting with the ball, and `PROFILE=bot` for the scripted bot:
+
+| Easy, Quick Match | Won | Score | Margin | Tries | Line Breaks | Broken tackles | Fends |
+|---|---|---|---|---|---|---|---|
+| Casual adult, x1.06 (before) | 90.6% | 19.1-2.8 | 16.3 | 2.70-0.28 | 1.73 | 41.3 | 6.09 |
+| Casual adult, x1.03 (after) | 91.7% | 18.3-2.7 | 15.6 | 2.59-0.26 | 1.67 | 41.3 | 6.36 |
+| Casual adult, never sprinting with the ball | 90.6% | 18.0-2.6 | 15.5 | 2.57-0.26 | 1.62 | 41.7 | 6.21 |
+| The scripted bot, x1.06 / x1.03 | 99.6% / 99.5% | 39.4-1.3 / 38.1-1.4 | 38.2 / 36.7 | 5.81 / 5.62 | 3.75 / 3.48 | 36.3 / 36.7 | 6.28 / 6.62 |
+
+The trim is about feel more than results: the casual adult wins about 91% at every value (each share ± about 1 point; never sprinting with the ball, the two seeds give 93% and 88%), x1.03 takes off most of what the with-ball sprint was worth to him (0.7 of 0.85 points a match), and the bot's margin drops by 1.5 points. It does not cut tackle breaks: broken tackles stay at about 41 a match and Fends do not fall. What a child sees as breaking through when he keeps Sprint held into a tackle is likely the Fend: a carrier sprinting as the tackle comes in has every broken tackle counted as a Fend, keeping his speed (`src/contact.js`, `k.cSprint`), and the trim left that rule as it was (the next change takes it on).
+
+**Sprint Fends weakened (20 Dec 2026).** The owner's second choice on the same verdict: "Also weaken sprint fends". On Easy a tackle your carrier breaks at a sprint is no longer always a Fend. It is one only by the rule without the sprint (the roll 0.35 over the odds, with a power edge); otherwise he stumbles for 0.35 seconds at x0.6 (`CONTACT.fend.easy`, `src/duels.js`; an ordinary broken tackle's stumble is 0.15 seconds at x0.9), so the cover can get back to him. How often he breaks the tackle is unchanged. Its reach is the with-ball trim's: yours alone, and both seats of Two Player on Easy; Kids, Normal, Hard and the CPU's carriers keep the Fend at a sprint, and `kidbots.mjs` prints the same lines. Kids here is a Kids Quick Match and a Kids career that is not My Player: a Kids child's My Player career plays as Easy (`{ easy:true }`, the owner's call), so it has the change, as it has the trim (`tools/career-pro.mjs` checks both careers). The Skill Games have it whatever the Difficulty, as they have the trim, since every game plays on Easy (`src/practice.js`); a Kids game keeps the Fend. Create a Gap is the one where your carrier sprints into a tackle (`tools/drills.mjs` checks it from a Hard player's settings). It draws no random number of its own, but a stumble moves the match after it, so the pinned matches where a person on Easy breaks a tackle at a sprint moved; `CONTACT='{"fend":{"easy":null}}'` gives every earlier pin back. Measured as the table above (`tools/bot.mjs`, `SEEDS=7,11`, 480 at each, so 960 a row; before is `CONTACT='{"fend":{"easy":null}}'`), with a third player: the casual adult holding Sprint into contact, as a child does (`HOLDSPRINT=1`; without it he lets go once a defender ahead is within 6m, so he breaks a tackle at a sprint about once in four matches). Carry on is how far he runs from the broken tackle until the carry ends; not sprinting, it is 3.6m (casual), 3.8m (holding) and 6.6m (the bot), before and after:
+
+| Easy, Quick Match | Won | Score | Tries | Line Breaks | Broken tackles | Fends | At a sprint | Fends at a sprint | Carry on after one | A try from it |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Casual adult, before / after | 91.7% / 91.6% | 18.2-2.6 / 18.0-2.7 | 2.58 / 2.55 | 1.66 / 1.66 | 41.2 / 41.1 | 6.36 / 6.15 | 0.25 / 0.26 | 0.25 / 0.04 | 17.1m / 13.0m | 34% / 28% |
+| Holding Sprint into contact, before / after | 92.6% / 89.2% | 18.7-2.5 / 17.7-2.6 | 2.67 / 2.51 | 1.72 / 1.58 | 41.5 / 40.9 | 17.34 / 5.95 | 13.0 / 13.0 | 13.0 / 1.9 | 4.7m / 3.5m | 3% / 3% |
+| The scripted bot, before / after | 99.5% / 99.6% | 38.1-1.4 / 37.0-1.5 | 5.62 / 5.46 | 3.48 / 3.36 | 36.7 / 37.0 | 6.61 / 5.43 | 1.39 / 1.58 | 1.39 / 0.26 | 23.3m / 18.3m | 51% / 39% |
+
+A tackle broken at a sprint now carries him about a quarter less far, and a try from that carry falls from 34% to 28% (casual adult) and from 51% to 39% (the bot). Carry on runs from each break to the end of its carry, a second break in the same carry included (the PR 69 review found the first count stopping at the second break; corrected 20 Dec 2026). The child holding Sprint into contact loses his Fends at a sprint (13.0 a match to 1.9) and wins 89% where he won 93%. Easy's balance hardly moves: broken tackles stay at about 41 a match, and never sprinting with the ball leaves them at 41.7, so they are not the sprint's. What changes is how a sprint into a tackle feels.
+
 ## Adults
 
 A moment on the ball after a pick-up (`src/space.js`, 2026-12-16). The owner, playing Adults on his iPhone: "the opposition's almost suffocating ... tackled almost immediately and then having to pick up ... there's no flow to the game".
@@ -1480,7 +1501,7 @@ The ladder would have gone backwards at County, so that is what moved, and only 
   charged to the meter at its level, nothing refills while one runs, and a press inside it climbs back from where it
   is instead of snapping to full speed, so every burst-second costs the same whatever the thumb does (the first build
   gave the ease-out away, and a 5Hz tapper won 88% on Normal against 85% holding). Anyone you control sprints: your
-  chaser at x1.25 (x1.20 on Hard), your carrier at a lower x1.06 (x1.05 on Hard) that drains 1.5x as fast, so it is a
+  chaser at x1.25 (x1.20 on Hard), your carrier at a lower x1.06 (x1.03 on Easy, x1.05 on Hard; Kids keeps x1.06) that drains 1.5x as fast, so it is a
   burst, not a runaway. The button is dim exactly when a press would do nothing, and a press on a dim button does
   nothing, not even a switch. The CPU runs the same meter and the same burst on every level, choosing its moments by
   level: only for a runner who is clean through.
@@ -1814,7 +1835,7 @@ The ladder would have gone backwards at County, so that is what moved, and only 
 | Stick | Run. Flick sideways near a tackler to Side Step. Pull back and push on for a Dummy: the nearest defender drifts to the man in the pass ring | Run. In a ruck, place the teammate who will pick the ball up. Pass, Kick and Tackle stay dead until it is out |
 | Big button | Pass to the ringed teammate. A tap is a short pass to the nearest man on your side; the ring is white when he is free and tints when a defender is on him. Hold for a longer pass: the length fills round your man and the ring steps out man by man, gold once it is past the nearest (it throws itself at 0.75s), with the tint inside the gold when that man is marked. Tilt to pick a side. Held in a tackle it reads Offload on the press, when a man is within 9m, and pulses. At a goal kick, hold to power and let go in the gold | Tackle: a dive at a carrier within 2.8m, an Ankle Tap from behind, a join on a carrier already held. It is dim when a press would do nothing |
 | Small button | Hold to power a kick, release to kick. A tap is a chip. In range it reads Drop Goal: hold it 0.2s for the close-up | Switch to the man in the dashed ring: the defender nearest the ball, or the next one if that is already you. If your man is behind the ball, the nearest teammate still in front. It pulses when he can still meet the ball |
-| Sprint | Hold for a burst of speed (x1.05 with the ball). The ring is the meter: it drains while you hold (and through the ease-out after you let go) and refills when you let go | Hold to run a man down (x1.20). A press moves the ring to the man best placed to chase if yours is down or over 4m further off. It is dim when a press would do nothing, and then it does nothing |
+| Sprint | Hold for a burst of speed (x1.03 to x1.06 with the ball, by level). The ring is the meter: it drains while you hold (and through the ease-out after you let go) and refills when you let go | Hold to run a man down (x1.25, x1.20 on Hard). A press moves the ring to the man best placed to chase if yours is down or over 4m further off. It is dim when a press would do nothing, and then it does nothing |
 
 Keyboard: arrows or WASD, J, K, L (Sprint), P to pause. Tap across near a tackler to Side Step; tap back (the key toward your own line, with forward held or let go) for a Dummy. J tapped is a short pass; held longer, a longer pass. At a goal kick the arrows steer and J is Kick; K held is Drop Goal.
 
@@ -1980,7 +2001,8 @@ Arrays are by level (Easy, Normal, Hard). New engine code reads the two-player s
   facing when he is standing still, or the line from the tackler: never on top of him), down 0.5s (0.75s after a
   dive) with a 1.0s cooldown; the carrier stumbles at x0.9 for 0.15s. Every broken tackle shows a 0.2s fend
   (an arm line in the carrier's trim colour). A **Fend** proper, with no stumble and a tag when it is yours, is a tackle
-  beaten by a clear margin (roll 0.35 over the odds) with a power edge, or beaten at a sprint. 40% of missed Ankle
+  beaten by a clear margin (roll 0.35 over the odds) with a power edge, or beaten at a sprint (not your carrier's on Easy:
+  `CONTACT.fend.easy`, below in Easy). 40% of missed Ankle
   Taps trip the runner (**Tripped**): x0.5 for 0.5s, so a second chaser can finish him.
 - **Offload.** Held in a Soft or Wrap, with a receiver level or behind within 9m, A reads Offload and pulses: 0.85
   (Soft) or 0.70 (Wrap), x(1 + 0.05 a handling point over 3). The label, the press and the dashed ring all use one
@@ -2049,8 +2071,8 @@ Arrays are by level (Easy, Normal, Hard). New engine code reads the two-player s
   0.2 floor to start, a hold that runs it dry must be let go before the next (letting go in a ruck counts), a 0.3s
   ease-out on release. The ease-out is charged to the meter at its level and nothing refills while one runs; a press
   inside it climbs back at the same rate rather than snapping to 1, and a meter run dry ends any ease-out at once, so
-  taps buy exactly what a hold buys. Your chaser runs at x1.25 (x1.20 on Hard), your carrier at x1.06 (x1.05 on
-  Hard); a duel's burst and the surge never stack with it (the bigger one applies). A tackler sprinting at the commit
+  taps buy exactly what a hold buys. Your chaser runs at x1.25 (x1.20 on Hard), your carrier at x1.06 (x1.03 on Easy
+  since 20 Dec 2026, x1.05 on Hard; Kids x1.06, `SPRINT.kidsBall`; a CPU carrier x1.06, `SPRINT.cpuBall`); a duel's burst and the surge never stack with it (the bigger one applies). A tackler sprinting at the commit
   (the hold itself, not an ease-out) gets +0.10 Big Hit and his sprint ends when he commits; a duel zeroes every
   sprint and keeps the meters; the meters freeze in every close-up and keep filling through rucks. The button is dim
   exactly when a press would do nothing, judged on the man the press would go to (yours, or the best chaser when
@@ -2700,10 +2722,15 @@ centre-screen. Every kick at goal is a drop kick, as sevens law requires. The ca
   maybe of the arrow. Hard, you don't get any", and Arrow While Steering for how you know the aim). The numbers are
   `KICK.show` and one helper, `arrowShow(level, since the aim was yours, since the stick last moved it)`, reads them.
   Holding Kick shows nothing new, so Power is no way to peek; a pause resumes with Normal's 3 seconds afresh; a drop
-  goal is the same, on the chargers' clock. On Easy (Kids too) the arrow starts on the wind-corrected line, always
-  shows, and the aid is the real flight path, 16 dots ending in a gold dot where the ball would cross, or a chalk
-  cross where it would land short. While you hold, the path follows the live meter: you watch it fall short, clear
-  the bar, then hook left.
+  goal is the same, on the chargers' clock. On Easy the arrow starts on the posts too, but always shows, and the aid
+  is the real flight path, 16 dots ending in a gold dot where the ball would cross, or a chalk cross where it would
+  land short. The path bends with this kick's wind, so you see the drift and aim off yourself, and it follows the
+  arrow as you steer (the owner, 20 Dec 2026, passing on a 9 year old tester's verdict: "the conversions being a bit
+  too easy because the arrow is set up perfectly for the wind"; until then Easy's arrow started on the wind-corrected
+  line). The band follows the arrow too (`aimAt`), so the gold is honest for the aim you have; a drop's gold stays
+  where it opened, set for the kick aimed off along the path, because its meter fills while you steer. Kids keeps the
+  arrow set for him on the wind-corrected line, as before. While you hold, the path follows the live meter: you watch
+  it fall short, clear the bar, then hook left.
 - **Power.** Hold **Kick**. The meter beside the ball fills in about a second, chalk below the band, gold inside it,
   coral above. Let go in the gold. Under the band the ball is slower, flies lower and fades right; over it hooks
   left. The band is derived from the flight for this spot, kicker and wind, so it moves up, narrows and fills faster
@@ -2765,18 +2792,50 @@ Normal / Hard.
 | Spot | You | CPU |
 |---|---|---|
 | Conversion, in front | 100 / 100 / 100 | 100 / 100 / 100 |
-| Conversion, on the 15m line | 80 / 62 / 53 | 56 / 63 / 66 |
-| Conversion, touchline | 55 / 41 / 34 | 37 / 44 / 45 |
+| Conversion, on the 15m line | 79 / 62 / 53 | 56 / 63 / 66 |
+| Conversion, touchline | 52 / 41 / 34 | 37 / 44 / 45 |
 | Penalty 22m, in front | 89 / 83 / 75 | 76 / 81 / 84 |
-| Penalty 30m, 15m off centre | 79 / 64 / 54 | 57 / 65 / 68 |
-| Penalty on the 15m line, 30m out | 67 / 54 / 46 | 48 / 56 / 57 |
-| Penalty touchline, 22m out | 57 / 44 / 37 | 39 / 46 / 49 |
-| Penalty 40m, in front | 76 / 61 / 47 | 54 / 61 / 65 |
-| Penalty 45m, 10m off centre | 64 / 50 / 43 | 45 / 51 / 55 |
+| Penalty 30m, 15m off centre | 78 / 64 / 54 | 57 / 65 / 68 |
+| Penalty on the 15m line, 30m out | 66 / 54 / 46 | 48 / 56 / 57 |
+| Penalty touchline, 22m out | 54 / 44 / 37 | 39 / 46 / 49 |
+| Penalty 40m, in front | 74 / 61 / 47 | 54 / 61 / 65 |
+| Penalty 45m, 10m off centre | 63 / 50 / 43 | 45 / 51 / 55 |
 
-You are 2.1 points rms from the build spec's bot column and the CPU 1.1 from its. Easy runs about 5 points above the
-spec on wide kicks: its band is derived at the preset aim, so the arrow it hands you really does score with a
-band-centre release. The levers are all in `KICK` in `index.html`, and
+You are 2.1 points rms from the build spec's bot column and the CPU 1.1 from its. Easy runs a few points above the
+spec on wide kicks: its band follows the aim you steer to, so a kick aimed off along the path really does score with a
+band-centre release. Since 20 Dec 2026 Easy's arrow starts on the posts and the Easy column is a person reading the
+bent path (`kickBot`: he steers until the path's end dot, drawn at the band of the aim he has, is between 20% and 80% of
+the way in from the near post, with half a degree of thumb); it was 100 / 80 / 55 / 89 / 79 / 67 / 57 / 76 / 64 with the
+arrow handed to him.
+
+**Easy's arrow on the posts (20 Dec 2026).** The aim is now his job. A player who reads the path loses little; one who
+never steers pays in the wind. A player who steers the path's end dot to the middle of the posts has the aim Easy used to
+hand him, so for him kicks are no harder than before: steering the dot (drawn at the band of each aim) to the middle
+with half a degree of thumb, 3,000 kicks a spot at SEED 11, he makes 79, 54, 89, 79, 66, 57 and 75 at the seven spots
+below, against 80, 55, 90, 79, 66, 57 and 75 for `kickBot` before with the arrow handed to him (scratch runs, the review
+of 20 Dec 2026). The change bites for a child who does not steer, or stops short of the middle. Easy, kicking 3, 3,000
+kicks a spot at SEED 11 (`kickBot`'s release, the arrow never moved), against the same kicker before, when the arrow he
+never moved was already aimed off:
+
+| Easy, never steering | Before | After | After, by wind under 4 / 4 to 11 / 11 mph and over |
+|---|---|---|---|
+| Conversion, on the 15m line | 80 | 67 | 81 / 73 / 40 |
+| Conversion, touchline | 54 | 35 | 52 / 32 / 18 |
+| Penalty 22m, in front | 88 | 87 | 89 / 88 / 84 |
+| Penalty 30m, 15m off centre | 80 | 70 | 79 / 77 / 47 |
+| Penalty on the 15m line, 30m out | 68 | 56 | 67 / 62 / 32 |
+| Penalty touchline, 22m out | 59 | 40 | 58 / 39 / 20 |
+| Penalty 40m, in front | 76 | 64 | 76 / 68 / 39 |
+
+In a match, the casual adult on Easy (`PROFILE=casual`'s open play, 480 Quick Matches of 2-minute halves at SEED 7,
+arcade, live duels) converted 84.6% and kicked 85.6% of his penalties before. After, reading the path, 86.0% and 81.1%
+(about 180 penalties a run, so ±3 points is noise; 85.0% and 81.7% before the review's fix to the reader, which now
+reads the path at the band of each aim, as the game redraws it); never steering, 73.7% and 79.8%, his wide conversions
+(22m or more off centre) down from 72% to 51%. He won 90% of those matches before and after, and 87% never steering. In
+the Kicking drill (600 runs) the mean stars are 2.60 before and 2.60 reading the path (2.52 before the reader's fix),
+and 1.70 never steering, so never steering the arrow costs about a star, as the drill's card says. Kids, its aim still
+set for him, plays exactly as before: `kidbots.mjs` prints the same lines, digit for digit. The levers are all in `KICK`
+in `index.html`, and
 `GKTUNE='{"band":[0.15,0.13,0.10]}' node tools/goalkicks.mjs --rates 2000` tries values without an edit: `band` is
 the main dial (±0.01 is about ±3 points at 30m), `bandMin` floors the width on long and wide kicks, `fill` is the
 meter speed, `hook` and `push` the curl, `kw` the wind's pull, `cpuSig` and `cpuAim` the CPU.
@@ -2885,7 +2944,9 @@ a charger.
     `NOSPRINTBALL=1` and `NODIVE=1` turn single habits off. `GAME=path` runs any tool against another copy of the game.
     `--arcade` plays Quick Match's rules (and on Easy the edge). `PROFILE=casual` plays the casual adult on Easy (2026-11-10),
     `PROFILE=bot` the scripted bot the same way: Quick Match's rules, 2-minute halves, each match on its own seed (SEED 7 unless
-    set) over `JOBS` processes, reporting wins, tries, Line Breaks, broken tackles, Fends, On Fire, Side Steps and Dummies (Easy).
+    set) over `JOBS` processes, reporting wins, tries, Line Breaks, broken tackles, Fends, On Fire, Side Steps and Dummies (Easy),
+    and the tackles your carrier breaks at a sprint: how many, how many were Fends, how far he carries on and a try from it (20 Dec
+    2026). `SEEDS=7,11` plays the matches at each seed as one row; `HOLDSPRINT=1` has the casual adult keep Sprint held into contact.
   - **`node tools/edge.mjs`:** the edge on Easy (2026-11-10), in the default gate: who has it, each lever's size, the Line
     Break and its call, On Fire's Easy numbers and the meter, EDGE off drawing exactly as 90353c3 (Easy).
   - **`node tools/knock.mjs`:** the knock-ons (2026-11-11), in the default gate: each lever's size, the Big Hit's spill
@@ -2966,9 +3027,10 @@ a charger.
   - **`node tools/goalkicks.mjs [--rates N]`:** about 700 asserts (699 at SEED 11; one line counts its retries). It checks:
     - the closed-form flight against a 1ms integration, the judge's fixtures, and the mirror for the CPU's end;
     - that band-centre strikes score, the band is honest at its edges, over hooks left and under fades right;
-    - the wind's drift, headwind and tailwind, and that the Easy aid's preset aim scores in any wind; the first kick ever
-      on Normal and Hard starts on the posts with the line, its band at aim 0 and its random draws those of any kick, and
-      Easy and Kids keep the path;
+    - the wind's drift, headwind and tailwind, and that a kick steered off along the Easy path to `aimFor`, its band
+      following, scores in any wind; the first kick ever on Normal and Hard starts on the posts with the line, its band
+      at aim 0 and its random draws those of any kick; Easy starts on the posts with the path, the path's end outside
+      the posts in a 15 mph crosswind, and Kids keeps the path and the aim set for him;
     - the live close-up end to end in a headless user match, the input guards (a finger already down, a release under
       12%, a cancelled touch, pause and resume), and that no random number is drawn between the release and the verdict;
     - the CPU's watch cut, that Skip gives the same result as watching, the instant path under the menu demo's flags for
@@ -3005,7 +3067,7 @@ a charger.
       out of the set and the cut alike (the `shoulder` lever); the CPU's offer on its strike's clock (your man standing 5m off is offered and charges
       it down by sprinting; 3m, or 8m sprinting, is not), with nothing random drawn; no hand-back is a turnover and a
       tactical kick's charge-down leaves the defender where he stood; and the first drop on a device starts on the posts
-      with the line on Normal and Hard (Easy the path and the preset aim), its cut-in marking the tutorial's drop moment
+      with the line on Normal and Hard (Easy the path, the arrow on the posts), its cut-in marking the tutorial's drop moment
       seen;
     - one step count and the lens (groups 36–38): the press opens the cut on `holdSteps()` and the label projects
       exactly the steps before it, bit for bit, at holds of 0.20, 0.205, 0.22 and 0.25s; a charger 10m behind (staged

@@ -465,6 +465,37 @@ const steps = n => { for (let i = 0; i < n; i++) T.update(T.STEP); };
   ok(!a.kids && a.over && a.r === 0.3, `Kids, My Player: the match plays at Easy, not Kids (${a.score}), and leaves the Kids rating at 0.3 (${a.r})`);
   ok(b.kids && b.over && b.r !== 0.3, `Kids, Whole Team: the match (${b.score}) moves it, as before (0.3 to ${b.r})`);
 }
+// Kids, My Player: the match plays at Easy, so a tackle your side breaks at a sprint has Easy's rule (CONTACT.fend.easy: 20 Dec 2026, the
+// owner's "Also weaken sprint fends"), as it has the with-ball trim (SPRINT.mulBall[0]); a Whole Team career on Kids keeps the Fend at a
+// sprint. Staged on the started match, a man of yours against one of theirs, on the same draws each time: at a sprint his Fends are the
+// power-and-margin rule's (the career's ratings give him a power edge on some), as many as without the sprint; fend.easy null gives the rest back
+{
+  const r0 = settings.kidsR, F = K.CONTACT.fend, E = F.easy;
+  const tally = sprinting => {
+    reseed(1811); const m = T.M, c = m.players.find(p => p.team === 0), q = m.players.find(p => p.team === 1);
+    let n = 0, fends = 0, hard = 0;
+    for (let i = 0; i < 4000; i++) {
+      Object.assign(c, { x:60, y:35, vx:8, vy:0, down:0, bind:null, stumble:0, stumbleMul:1, sprinting });
+      Object.assign(q, { x:61.3, y:35, vx:-4, vy:0, down:0, bind:null, tcd:0 });
+      m.phase = 'play'; m.ball.state = 'held'; m.ball.carrier = c; m.contact = null;
+      const f0 = m.stats.fends || 0, k = K.commitTackle(q, c, 'ai');
+      if (k.tier !== 'broken') { K.releaseBind(k); continue; }
+      n++; if ((m.stats.fends || 0) > f0) fends++; else if (c.stumble === E[0] && c.stumbleMul === E[1]) hard++;
+    }
+    return { n, fends, hard };
+  };
+  const sprintBreaks = pro => {
+    reseed(641); ready(); settings.diff = 0; settings.kids = true; settings.kidsR = 0.3;
+    C.set(C.create({ pos:'B', num:5, club:X.CLUBS[0], proMode:pro })); C.play();
+    const kids = !!T.M.kids, now = tally(true), walk = tally(false); F.easy = null; const old = tally(true); F.easy = E;
+    D.exitMatch(); C.set(null); ready(); return { kids, now, walk, old };
+  };
+  const a = sprintBreaks(true), b = sprintBreaks(false);
+  settings.kidsR = r0;
+  ok(!a.kids && a.now.n > 1000 && a.now.n === a.walk.n && a.now.fends === a.walk.fends && a.now.fends < a.now.n && a.now.hard === a.now.n - a.now.fends, `Kids, My Player, at Easy: a tackle broken at a sprint is no Fend on its own (${a.now.fends} of ${a.now.n}, the rule's, as ${a.walk.fends} without the sprint), the rest the harder stumble (${a.now.hard})`);
+  ok(a.old.n === a.now.n && a.old.fends === a.old.n, `and with fend.easy null every one is a Fend again (${a.old.fends} of ${a.old.n})`);
+  ok(b.kids && b.now.n > 1000 && b.now.fends === b.now.n, `Kids, Whole Team: at a sprint every broken tackle is still a Fend (${b.now.fends} of ${b.now.n})`);
+}
 
 // 10. the new player screen
 {

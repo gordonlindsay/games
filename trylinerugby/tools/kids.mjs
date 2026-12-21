@@ -262,6 +262,7 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
   let wide = 0, slow = 0, scored = 0, total = 0, cpu = 0, path = 0;
   for (const [x, y] of SPOTS) for (const mph of [0, 8, 16]) {
     play(false); M().wind = { ...M().wind, mph }; const W = M().wind; reseed(900 + x + y + mph); const gE = KK.makeGoal(0, x, y, 'conversion'); reseed(900 + x + y + mph); const cE = KK.makeGoal(1, 120 - x, y, 'conversion');
+    KK.aimAt(gE, KK.aimFor(gE, gE.ctr));   // Easy's arrow starts on the posts (20 Dec 2026): steered, in its own match, to the aim Kids is handed, its band follows, and Kids' is that band widened
     play(true); M().wind = { ...W }; reseed(900 + x + y + mph); const gK = KK.makeGoal(0, x, y, 'conversion'); reseed(900 + x + y + mph); const cK = KK.makeGoal(1, 120 - x, y, 'conversion');
     if (near(gK.w, Math.min(gE.w*KIDS.kick.band, KIDS.kick.bandMax)) && near(gK.ctr, gE.ctr) && gK.lo < gE.lo && gK.hi >= Math.min(1, gE.hi)) wide++;
     if (near(gK.fill, gE.fill*KIDS.kick.fill)) slow++;
@@ -751,13 +752,18 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
   // no longer held for a man a shove nudged just out of the box); the proof is unchanged
   // Re-pinned 19 Dec 2026 for the ruck's Use It (RUCKPICK.wide 4/3/2, useIt): the five Quick Matches and Two Player moved (were qhboid
   // 1e7dmru 1agslki mh7jz7 169h1zd 1oe5cq), AI v AI and the demo did not; RUCKPICK='{"wide":[5,4,3],"useIt":0}' gives the old PIN back
-  const BEFORE_RUCKPICK = 'd2wr7p 1n0us56 1y5mdbl 1ot51qm kyrlaf o24dg5 ea9xv6 nfmgoa';
-  const PIN = RERATE ? '7oadw9 6lhahe 9gkumi 47f31n hjy842 1lhhpot ea9xv6 nfmgoa' : '1vqllaj 1qj3xpt fnq60r 1xi86zn 1444x13 1db7d9g ea9xv6 nfmgoa';
-  const BEFORE_LOCAL = '1vqllaj 1qj3xpt fnq60r 1xi86zn 1444x13 1db7d9g ea9xv6 nfmgoa';
-  const WITH_CALLS = '1vqllaj iejj10 1194x0z 1xi86zn 1e5zf6v 1db7d9g 5tbf0v nfmgoa';
-  const WITH_CHASE = '1vqllaj 1j79zmb xrgww6 vveono 1mfvfy 1db7d9g fs1jc3 1j6lmbf';
-  const BEFORE_CALLS_CHASE = '1vqllaj 1j79zmb 1uzyye0 vveono 1mfvfy 1db7d9g fs1jc3 1j6lmbf';
-  const BEFORE_KNOCK = '4eovbv 1ricuck 1v8i4kd 6dhqh3 1i62m7m 1db7d9g jgl3kf d9ntpv';
+  // Re-pinned 20 Dec 2026 for Easy's arrow on the posts (src/goal-kicks.js makeGoal and aimAt, kickBot reading the path): the plain Easy Quick Match entry here and in PIN moved, every other entry held; EASY_AIM=preset gives every old pin back exactly
+  // Re-pinned again 20 Dec 2026 for Easy's with-ball sprint, x1.06 to x1.03 (SPRINT.mulBall[0], src/duels.js; Kids keeps x1.06, SPRINT.kidsBall): every entry
+  // with a person carrying on Easy moved, the rest held; SPRINT='{"mulBall":[1.06,1.06,1.05]}' gives the arrow's pins above back exactly
+  // Re-pinned again 20 Dec 2026 for Easy's sprint Fends (the owner: "Also weaken sprint fends"; CONTACT.fend.easy, src/duels.js and src/contact.js: a tackle
+  // your carrier breaks at a sprint on Easy is a Fend only by the power-and-margin rule, otherwise a 0.35s stumble at x0.6): the plain Easy Quick Match entry moved in every pin with LOCAL off (the rerated PIN and BEFORE_RUCKPICK held), and BEFORE_KNOCK's Normal entry with it, a first run's pin (see below); the Kids entries held; CONTACT='{"fend":{"easy":null}}' gives the pins before it back exactly
+  const BEFORE_RUCKPICK = '12su51t 1n0us56 1y5mdbl 1ot51qm kyrlaf o24dg5 ea9xv6 nfmgoa';
+  const PIN = RERATE ? 'w6v9ix 6lhahe 9gkumi 47f31n hjy842 1lhhpot ea9xv6 nfmgoa' : '1r54h8d 1qj3xpt fnq60r 1xi86zn 1444x13 1db7d9g ea9xv6 nfmgoa';
+  const BEFORE_LOCAL = '1r54h8d 1qj3xpt fnq60r 1xi86zn 1444x13 1db7d9g ea9xv6 nfmgoa';
+  const WITH_CALLS = 'ss4fe9 iejj10 1194x0z 1xi86zn 1e5zf6v 1db7d9g 5tbf0v nfmgoa';
+  const WITH_CHASE = 'vcj3x0 1j79zmb xrgww6 vveono 1mfvfy 1db7d9g fs1jc3 1j6lmbf';
+  const BEFORE_CALLS_CHASE = '3mld6k 1j79zmb 1uzyye0 vveono 1mfvfy 1db7d9g fs1jc3 1j6lmbf';
+  const BEFORE_KNOCK = '13qpbhp hsibg7 1v8i4kd 6dhqh3 1i62m7m 1db7d9g jgl3kf d9ntpv';
   const pin = withoutSpace(() => {
     const out = [];
     s.played = 99; s.kidsR = 0;

@@ -474,6 +474,31 @@ ok(calls.length === 1 && calls[0].res.quit === true && calls[0].res.skill === 'p
 P.start('cones'); ok(!P.state().opts && $('pr-select').textContent === 'Back to Skill Games' && $('pr-eyebrow').textContent === 'Skill Games', 'without opts the card reads Skill Games and goes Back to Skill Games');
 $('pr-select').click(); ok(!X.state() && !$('s-home').hidden && T.home.step() === 'drills' && calls.length === 1, 'Back to Skill Games returns to the drill picker (the home\'s Skill Games step) and calls nobody');
 
+// ---- a tackle you break at a sprint in Create a Gap has Easy's rule (CONTACT.fend.easy: 20 Dec 2026, the owner's "Also weaken sprint fends"),
+// whatever the Difficulty: every game plays on Easy (src/practice.js), and the with-ball trim (SPRINT.mulBall[0]) reaches the games the same
+// way. Checked from a Hard player's settings, on the drill's own carrier and a defender; fend.easy null gives the Fend back
+{
+  const S = D.settings(), keep = { diff:S.diff, drillSeen:S.drillSeen.slice() }, CT = T.contact, F = CT.CONTACT.fend, E = F.easy;
+  S.diff = 2; S.drillSeen = X.DRILLS.map(d => d.id); P.start('pass');
+  const m = T.M, c = m.ball.carrier, q = m.players.find(p => p.team === 1), level = T.sides.levelOf(0), human = T.sides.isHuman(0), kids = !!m.kids;
+  const tally = () => {
+    let n = 0, fends = 0, hard = 0;
+    for (let i = 0; i < 4000; i++) {
+      Object.assign(c, { x:60, y:35, vx:8, vy:0, down:0, bind:null, stumble:0, stumbleMul:1, sprinting:true });
+      Object.assign(q, { x:61.3, y:35, vx:-4, vy:0, down:0, bind:null, tcd:0 });
+      m.ball.state = 'held'; m.ball.carrier = c; m.contact = null;
+      const f0 = m.stats.fends || 0, k = CT.commitTackle(q, c, 'ai');
+      if (k.tier !== 'broken') { CT.releaseBind(k); continue; }
+      n++; if ((m.stats.fends || 0) > f0) fends++; else if (c.stumble === E[0] && c.stumbleMul === E[1]) hard++;
+    }
+    return { n, fends, hard };
+  };
+  const now = tally(); F.easy = null; const old = tally(); F.easy = E;
+  P.leave(); Object.assign(D.settings(), keep);
+  ok(level === 0 && human && !kids && now.n > 1000 && now.fends === 0 && now.hard === now.n, `Create a Gap from a Hard player's settings plays at Easy (level ${level}, yours, not Kids): a tackle broken at a sprint is no Fend on its own, the harder stumble (${now.hard} of ${now.n})`);
+  ok(old.n > 1000 && old.fends === old.n, `and with fend.easy null every one is a Fend again (${old.fends} of ${old.n})`);
+}
+
 // ---- isolation
 ok(writes === 0, 'no drill writes the browser save');
 ok(JSON.stringify(D.settings()) === originalSettings, 'every exit restores the settings (tutorial memory and played count included)');
