@@ -707,7 +707,7 @@ function pageScenes(T, H) {
       for (let g = 0; g < 200 && HC.get().stage !== 'close'; g++) { const j = HC.get(); if (j.stage === 'squad') HC.announce(); else if (j.stage === 'tests') HC.sim('play'); else HC.advance(); }   // the year under Play: the coaching's part shows
       HC.hub(); await cap('close-review', 's-coach-close');
       const best = HC.get().pool.filter(m => m.dc.some(Boolean)).sort((a, b) => b.dc.reduce((x, y) => x + y) - a.dc.reduce((x, y) => x + y))[0];
-      const row = best && all('#hy-body .hy-moves [data-player]').find(b => +b.dataset.player === best.id);
+      const row = best && all('#hy-prog .hy-moves [data-player]').find(b => +b.dataset.player === best.id);
       if (!row) throw Error('no player whose coaching showed on the Progress list');
       click(row); await cap('man-growth', 's-coach-player');
       HC.end();

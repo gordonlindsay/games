@@ -359,7 +359,7 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   U.end(); U.start({ nat:'ENG', cat:'men', seed:5 });
   for (let g = 0; g < 200 && U.get().stage !== 'close'; g++) { const j = U.get(); if (j.stage === 'squad') U.announce(); else if (j.stage === 'tests') U.sim('play'); else U.advance(); }
   U.hub();
-  const body = $('hy-body').innerHTML;
+  const body = $('hy-prog').innerHTML;
   ok(/hy-moves/.test(body) && /hk-dl (up|dn)/.test(body) && /role="img" aria-label="(Up|Down) \d+"/.test(body) && /<svg/.test(body) && !/[\u2190-\u21FF\u2B00-\u2BFF]/.test(body), 'the close season lists every player\'s change: an svg arrow and the number, its words for a screen reader, no arrow glyph');
   const coached = U.get().pool.filter(m => m.dc.some(Boolean)).sort((a, b) => b.dc.reduce((x, y) => x + y) - a.dc.reduce((x, y) => x + y))[0];
   ok(coached && body.includes(U.coaching(coached)), `and what the coaching gave: "${coached && U.coaching(coached)}"`);
@@ -457,6 +457,25 @@ await (async () => {
       await page.touchscreen.tap(b.x, b.y); await wait(100);
       const s4 = await state(page);
       ok(s4.said && s4.said.kind === 'word' && s4.said.id === b.id && await page.evaluate(() => /hr-said/.test(document.getElementById('hr-talk').innerHTML)), `${kind}: a tap on a name says the quiet word, and how it landed shows: "${await page.evaluate(() => document.querySelector('#hr-talk .hr-said')?.textContent)}"`);
+      // the close season after a year under Play: the Progress list sits under the buttons, so Start Year is where it was without it and
+      // the controller's first press puts the ring on it in view; down from it reaches the list, each row scrolled into view (the review
+      // of Stage 3, 21 Dec 2026: above the buttons it pushed Start Year 296px below the fold at 844x390)
+      const close = await page.evaluate(() => {
+        const T = window.__tryline, HC = T.coach; document.getElementById('hr-go').click(); HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 });
+        for (let g = 0; g < 400 && HC.get().stage !== 'close'; g++) { const j = HC.get(); if (j.stage === 'squad') HC.announce(); else if (j.stage === 'tests') HC.sim('play'); else HC.advance(); }
+        HC.hub();
+        const go = document.getElementById('hy-go'), prog = document.getElementById('hy-prog'), at = () => Math.round(go.getBoundingClientRect().bottom);
+        const shown = at(), rows = prog.querySelectorAll('.hy-player').length, below = prog.getBoundingClientRect().top >= go.getBoundingClientRect().bottom;
+        prog.hidden = true; const without = at(); prog.hidden = false;
+        return { shown, without, rows, below, open:!document.getElementById('s-coach-close').hidden };
+      });
+      ok(close.open && close.rows > 10 && close.below && close.shown === close.without, `${kind}: the close season's Progress list (${close.rows} players) sits under the buttons and leaves Start Year where it was (bottom ${close.shown}, ${close.without} without it)`);
+      await wait(500);
+      const ring = () => page.evaluate(() => { const f = document.querySelector('.padfocus'); if (!f) return null; const r = f.getBoundingClientRect(); return { id:f.id || (f.closest('#hy-prog') ? 'row' : f.className), seen:r.top >= -1 && r.bottom <= innerHeight + 1 }; });
+      await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); await wait(60);
+      const r0 = await ring();
+      const r1 = []; for (let i = 0; i < 4; i++) { await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); await wait(60); r1.push(await ring()); }
+      ok(r0 && r0.id === 'hy-go' && r0.seen && r1.every(r => r && r.id === 'row' && r.seen), `${kind}: a controller's first press rings Start Year in view, then down walks the Progress list, each row in view (${r1.map(r => r && r.id + (r.seen ? '' : ' unseen')).join(', ')})`);
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
