@@ -355,7 +355,7 @@
           ]
         }
       ],
-      "note": "The 2026 Varsity Cup (the universities' top flight, eight first XVs; pool log). The sponsor prefix (FNB) is never shown. Young Guns (second XVs) left out."
+      "note": "The 2026 Varsity Cup (the universities' top flight, eight first XVs; pool log). The sponsor prefix (FNB) is never shown. Young Guns (second XVs) left out. Points for and against are Sofascore's as first read; Wikipedia's results and its log table each give other figures for seven of the eight (a gap: each side's research.lineCheck)."
     },
     {
       "key": "za4",
@@ -9559,7 +9559,21 @@
         "kitBasis": "striped jersey: team source; stripe colours: the university's (navy, gold), not checked against the rugby kit",
         "ageBand": "adult (a university first XV)",
         "researchWebName": "Tuks",
-        "nameConfidence": "inferred"
+        "nameConfidence": "inferred",
+        "lineCheck": {
+          "line": "Sofascore standings, as first read (pf 287, pa 154); balances 1987 each",
+          "wikipediaResults": {
+            "pf": 287,
+            "pa": 154,
+            "note": "the 28 pool results on the page summed; balances 1983 each"
+          },
+          "wikipediaLog": {
+            "pf": 287,
+            "pa": 154,
+            "note": "the page's log table as written"
+          },
+          "read": "2026-12-21"
+        }
       },
       "kitNote": "Colours a free choice resting on striped jersey: team source; stripe colours: the university's (navy, gold), not checked against the rugby kit."
     },
@@ -9589,7 +9603,8 @@
         "Line: https://api.sofascore.com/api/v1/unique-tournament/2073/season/88461/standings/total (accessed 2026-12-21) (scoresFor, scoresAgainst; balances, 1987 each)",
         "Kit: https://www.thegotoguy.co.za/post/the-purple-storm-rises-nwu-eagles-unleash-their-2026-varsity-cup-ambitions (accessed 2026-12-21) (purple jersey, read in a search snippet; the page itself did not load in full)",
         "Hex: North-West University colours #6c3d91, #00889C, #78848E: https://en.wikipedia.org/wiki/North-West_University (accessed 2026-12-21)",
-        "Name history: https://www.varsitycup.co.za/news/why-nwu-pukke-are-now-called-nwu-eagles (accessed 2026-12-21)"
+        "Name history: https://www.varsitycup.co.za/news/why-nwu-pukke-are-now-called-nwu-eagles (accessed 2026-12-21)",
+        "Line: GAP: sources disagree on points for and against. Sofascore (the line used, as first read) 308-228; Wikipedia's pool results summed 306-228; its log table 308-228. Places and W-D-L agree; Sofascore now refuses agent-local (403), so the line is not re-read: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21)"
       ],
       "research": {
         "ground": "Fanie du Toit Sport Ground",
@@ -9600,7 +9615,21 @@
         "kitBasis": "purple jersey: a promotional preview (press); hex the university's purple; white trim a free choice",
         "ageBand": "adult (a university first XV)",
         "researchWebName": "NWU Eagles",
-        "nameConfidence": "confirmed"
+        "nameConfidence": "confirmed",
+        "lineCheck": {
+          "line": "Sofascore standings, as first read (pf 308, pa 228); balances 1987 each",
+          "wikipediaResults": {
+            "pf": 306,
+            "pa": 228,
+            "note": "the 28 pool results on the page summed; balances 1983 each"
+          },
+          "wikipediaLog": {
+            "pf": 308,
+            "pa": 228,
+            "note": "the page's log table as written"
+          },
+          "read": "2026-12-21"
+        }
       }
     },
     {
@@ -9628,7 +9657,8 @@
       "sources": [
         "League: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21) (pool log: places, W-D-L, log points)",
         "Line: https://api.sofascore.com/api/v1/unique-tournament/2073/season/88461/standings/total (accessed 2026-12-21) (scoresFor, scoresAgainst; balances, 1987 each)",
-        "Kit: https://en.wikipedia.org/wiki/Maties_(rugby_union) infobox kit (body1 660000, pattern _goldcollar) (accessed 2026-12-21)"
+        "Kit: https://en.wikipedia.org/wiki/Maties_(rugby_union) infobox kit (body1 660000, pattern _goldcollar) (accessed 2026-12-21)",
+        "Line: GAP: sources disagree on points for and against. Sofascore (the line used, as first read) 252-178; Wikipedia's pool results summed 252-177; its log table 252-178. Places and W-D-L agree; Sofascore now refuses agent-local (403), so the line is not re-read: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21)"
       ],
       "research": {
         "ground": "Danie Craven Stadium",
@@ -9640,6 +9670,20 @@
         "ageBand": "adult (a university first XV)",
         "researchWebName": "Maties",
         "nameConfidence": "confirmed",
+        "lineCheck": {
+          "line": "Sofascore standings, as first read (pf 252, pa 178); balances 1987 each",
+          "wikipediaResults": {
+            "pf": 252,
+            "pa": 177,
+            "note": "the 28 pool results on the page summed; balances 1983 each"
+          },
+          "wikipediaLog": {
+            "pf": 252,
+            "pa": 178,
+            "note": "the page's log table as written"
+          },
+          "read": "2026-12-21"
+        },
         "clubLeague2026": {
           "league": "Super League A",
           "place": 10,
@@ -9678,7 +9722,8 @@
         "League: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21) (pool log: places, W-D-L, log points)",
         "Line: https://api.sofascore.com/api/v1/unique-tournament/2073/season/88461/standings/total (accessed 2026-12-21) (scoresFor, scoresAgainst; balances, 1987 each)",
         "Kit: https://news.uj.ac.za/news/a-new-chapter-the-orange-army-ready-to-reignite-2026-varsity-cup/ (accessed 2026-12-21)",
-        "Hex: https://en.wikipedia.org/wiki/University_of_Johannesburg colours #F26522, #FFD700, #FFFFFF (accessed 2026-12-21)"
+        "Hex: https://en.wikipedia.org/wiki/University_of_Johannesburg colours #F26522, #FFD700, #FFFFFF (accessed 2026-12-21)",
+        "Line: GAP: sources disagree on points for and against. Sofascore (the line used, as first read) 223-278; Wikipedia's pool results summed 223-277; its log table 223-277. Places and W-D-L agree; Sofascore now refuses agent-local (403), so the line is not re-read: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21)"
       ],
       "research": {
         "ground": "UJ Stadium",
@@ -9689,7 +9734,21 @@
         "kitBasis": "orange: the team is called the Orange Army in the press and the university's own news; hex the university's orange (#F26522); white trim a university colour",
         "ageBand": "adult (a university first XV)",
         "researchWebName": "UJ",
-        "nameConfidence": "inferred"
+        "nameConfidence": "inferred",
+        "lineCheck": {
+          "line": "Sofascore standings, as first read (pf 223, pa 278); balances 1987 each",
+          "wikipediaResults": {
+            "pf": 223,
+            "pa": 277,
+            "note": "the 28 pool results on the page summed; balances 1983 each"
+          },
+          "wikipediaLog": {
+            "pf": 223,
+            "pa": 277,
+            "note": "the page's log table as written"
+          },
+          "read": "2026-12-21"
+        }
       }
     },
     {
@@ -9717,7 +9776,8 @@
       "sources": [
         "League: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21) (pool log: places, W-D-L, log points)",
         "Line: https://api.sofascore.com/api/v1/unique-tournament/2073/season/88461/standings/total (accessed 2026-12-21) (scoresFor, scoresAgainst; balances, 1987 each)",
-        "Kit: https://en.wikipedia.org/wiki/Ikey_Tigers infobox kit (body1 0000CC, pattern _whitehoops) (accessed 2026-12-21)"
+        "Kit: https://en.wikipedia.org/wiki/Ikey_Tigers infobox kit (body1 0000CC, pattern _whitehoops) (accessed 2026-12-21)",
+        "Line: GAP: sources disagree on points for and against. Sofascore (the line used, as first read) 318-240; Wikipedia's pool results summed 317-240; its log table 317-240. Places and W-D-L agree; Sofascore now refuses agent-local (403), so the line is not re-read: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21)"
       ],
       "research": {
         "ground": "UCT Rugby Fields",
@@ -9728,6 +9788,20 @@
         "ageBand": "adult (a university first XV)",
         "researchWebName": "UCT Ikey Tigers",
         "nameConfidence": "inferred",
+        "lineCheck": {
+          "line": "Sofascore standings, as first read (pf 318, pa 240); balances 1987 each",
+          "wikipediaResults": {
+            "pf": 317,
+            "pa": 240,
+            "note": "the 28 pool results on the page summed; balances 1983 each"
+          },
+          "wikipediaLog": {
+            "pf": 317,
+            "pa": 240,
+            "note": "the page's log table as written"
+          },
+          "read": "2026-12-21"
+        },
         "clubLeague2026": {
           "league": "Super League A",
           "place": 8,
@@ -9765,7 +9839,8 @@
       "sources": [
         "League: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21) (pool log: places, W-D-L, log points)",
         "Line: https://api.sofascore.com/api/v1/unique-tournament/2073/season/88461/standings/total (accessed 2026-12-21) (scoresFor, scoresAgainst; balances, 1987 each)",
-        "Kit: https://www.ufs.ac.za/templates/news-archive/campus-news/2025/february/shimlas-ready-to-defend-varsity-cup-title-with-vc-prof-klopper-s-support (accessed 2026-12-21)"
+        "Kit: https://www.ufs.ac.za/templates/news-archive/campus-news/2025/february/shimlas-ready-to-defend-varsity-cup-title-with-vc-prof-klopper-s-support (accessed 2026-12-21)",
+        "Line: GAP: sources disagree on points for and against. Sofascore (the line used, as first read) 250-244; Wikipedia's pool results summed 250-242; its log table 250-244. Places and W-D-L agree; Sofascore now refuses agent-local (403), so the line is not re-read: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21)"
       ],
       "research": {
         "ground": "Shimla Park",
@@ -9775,7 +9850,21 @@
         "kitBasis": "blue and white: the university's news; royal blue in the press (OFM, 2015, seen in a search summary only); hex the game's royal blue",
         "ageBand": "adult (a university first XV)",
         "researchWebName": "UFS Shimlas",
-        "nameConfidence": "disputed"
+        "nameConfidence": "disputed",
+        "lineCheck": {
+          "line": "Sofascore standings, as first read (pf 250, pa 244); balances 1987 each",
+          "wikipediaResults": {
+            "pf": 250,
+            "pa": 242,
+            "note": "the 28 pool results on the page summed; balances 1983 each"
+          },
+          "wikipediaLog": {
+            "pf": 250,
+            "pa": 244,
+            "note": "the page's log table as written"
+          },
+          "read": "2026-12-21"
+        }
       }
     },
     {
@@ -9804,7 +9893,8 @@
         "Line: https://api.sofascore.com/api/v1/unique-tournament/2073/season/88461/standings/total (accessed 2026-12-21) (scoresFor, scoresAgainst; balances, 1987 each)",
         "Club: https://www.emeris.ac.za/life-at-emeris/sports-clubs/emeris-rugby-club (accessed 2026-12-21) (based at the Durban North campus; formerly Varsity College; in the Varsity Cup again in 2027)",
         "Kit colours: https://en.wikipedia.org/wiki/Varsity_College_(South_Africa) (accessed 2026-12-21)",
-        "Rebrand: https://www.advtech.co.za/advtech-introduces-emeris-a-new-era-in-private-higher-education (accessed 2026-12-21)"
+        "Rebrand: https://www.advtech.co.za/advtech-introduces-emeris-a-new-era-in-private-higher-education (accessed 2026-12-21)",
+        "Line: GAP: sources disagree on points for and against. Sofascore (the line used, as first read) 177-281; Wikipedia's pool results summed 177-281; its log table 153-254. Places and W-D-L agree; Sofascore now refuses agent-local (403), so the line is not re-read: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21)"
       ],
       "research": {
         "realNameNote": "Emeris and Varsity College are brands of a listed company (ADvTECH): never on iPhone, and the web may want the place too (owner to decide).",
@@ -9816,7 +9906,21 @@
         "kitBasis": "Varsity College's colours (Wikipedia infobox #005062, #BED630); the Emeris rugby kit not found; the 2025 rebrand may have changed them",
         "ageBand": "adult (a university first XV)",
         "researchWebName": "Emeris",
-        "nameConfidence": "inferred"
+        "nameConfidence": "inferred",
+        "lineCheck": {
+          "line": "Sofascore standings, as first read (pf 177, pa 281); balances 1987 each",
+          "wikipediaResults": {
+            "pf": 177,
+            "pa": 281,
+            "note": "the 28 pool results on the page summed; balances 1983 each"
+          },
+          "wikipediaLog": {
+            "pf": 153,
+            "pa": 254,
+            "note": "the page's log table as written"
+          },
+          "read": "2026-12-21"
+        }
       },
       "kitNote": "Colours a free choice resting on Varsity College's colours (Wikipedia infobox #005062, #BED630); the Emeris rugby kit not found; the 2025 rebrand may have changed them."
     },
@@ -9845,7 +9949,8 @@
       "sources": [
         "League: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21) (pool log: places, W-D-L, log points)",
         "Line: https://api.sofascore.com/api/v1/unique-tournament/2073/season/88461/standings/total (accessed 2026-12-21) (scoresFor, scoresAgainst; balances, 1987 each)",
-        "Kit colours: https://en.wikipedia.org/wiki/Central_University_of_Technology,_Free_State (accessed 2026-12-21)"
+        "Kit colours: https://en.wikipedia.org/wiki/Central_University_of_Technology,_Free_State (accessed 2026-12-21)",
+        "Line: GAP: sources disagree on points for and against. Sofascore (the line used, as first read) 172-384; Wikipedia's pool results summed 171-384; its log table 148-358. Places and W-D-L agree; Sofascore now refuses agent-local (403), so the line is not re-read: https://en.wikipedia.org/wiki/2026_Varsity_Cup (accessed 2026-12-21)"
       ],
       "research": {
         "relegated": "Relegated to the 2027 Varsity Shield",
@@ -9857,7 +9962,21 @@
         "ageBand": "adult (a university first XV)",
         "researchWebName": "CUT Ixias",
         "researchName": "Bloemfontein Tech",
-        "nameConfidence": "coined"
+        "nameConfidence": "coined",
+        "lineCheck": {
+          "line": "Sofascore standings, as first read (pf 172, pa 384); balances 1987 each",
+          "wikipediaResults": {
+            "pf": 171,
+            "pa": 384,
+            "note": "the 28 pool results on the page summed; balances 1983 each"
+          },
+          "wikipediaLog": {
+            "pf": 148,
+            "pa": 358,
+            "note": "the page's log table as written"
+          },
+          "read": "2026-12-21"
+        }
       },
       "kitNote": "Colours a free choice resting on the university's colours (red, yellow, blue: Wikipedia infobox); the rugby kit not found."
     },
