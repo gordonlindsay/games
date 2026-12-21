@@ -2205,4 +2205,5 @@ LANG_WORDS.es = {
   "{1} (Years {2})":"{1} (Años {2})",
   "Press Again to Finish Without You":"Otra vez para terminar sin ti",
   "Tap Again to Finish Without You":"Tocar otra vez para terminar sin ti",
+  "Special Skill: {0}":"Punto fuerte: {0}",
 };

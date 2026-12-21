@@ -940,6 +940,8 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hk-target b{font:800 18px/1.15 var(--body);overflow-wrap:normal}
 .hk-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .hk-stat{display:flex;flex-direction:column;gap:3px;min-width:0;padding:5px 6px;border:1.5px solid var(--rule);border-radius:6px}
+#s-coach .hk-stat{padding:5px 4px}
+#s-coach .hk-stat .lbl{letter-spacing:.02em!important}   /* the hub's four across: VICTORIA and DERROTA whole at 10px at 667x375 (the review, 21 Dec 2026: 9px) */
 .hn-card .hk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}   /* a man's four in two rows: Sélections, Forme physique and Fatigué whole */
 .hn-card .hk-stat{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px}
 .hn-card .hk-stat b{font-size:20px}
@@ -956,7 +958,8 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hq-head{display:flex;align-items:baseline;gap:4px;margin:0;min-width:0}
 .hq-head b{font:900 18px/1 var(--display)}
 .hq-head{align-items:center;min-height:24px}
-.hq-head .lbl{font-size:10px;line-height:1.05;letter-spacing:.04em;overflow-wrap:normal;min-width:0}   /* LOOSEHEAD PROP on two lines rather than into the hooker's column */
+.hq-head .lbl{font-size:10px;line-height:1.05;letter-spacing:.04em;overflow-wrap:normal;min-width:0}
+.hq-head .lbl{letter-spacing:.01em!important}   /* set close (over the fit's .04em), so one long word (TALLONATORE at 667x375) stays whole at 10px rather than 9 (the review, 21 Dec 2026) */   /* LOOSEHEAD PROP on two lines rather than into the hooker's column */
 .hq-man{appearance:none;display:flex;flex-direction:column;gap:2px;min-width:0;min-height:44px;padding:4px 6px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--chalk-dim);text-align:left;cursor:pointer}
 .hq-man.in{border-color:var(--chalk);background:var(--panel-hi);color:var(--chalk)}
 .hq-man.amber{border-color:var(--gold)}
@@ -1023,7 +1026,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .btn.hk-keybtn{width:44px;min-width:44px;padding:0;font:900 22px/1 var(--display)}
 .head > .hk-headbtns:has(.hk-keybtn){gap:6px}   /* the Key's ? beside Pick For Me and Back: the three in the room the two had, so a long title (Contre Pays de Galles) stays on one line with them */
 .hk-headbtns:has(.hk-keybtn) .btn.cr-headback:not(.hk-keybtn){padding-inline:11px}
-.hk-arm{display:inline-block;padding:2px 5px;border-radius:3px;background:var(--flood);color:var(--flood-ink);font:800 9px/1.1 var(--body);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}   /* the Captain armband: the word, on the captain alone */
+.hk-arm{display:inline-block;padding:2px 5px;border-radius:3px;background:var(--flood);color:var(--flood-ink);font:800 10px/1.1 var(--body);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}   /* the Captain armband: the word, on the captain alone */
 .hk-arm.hk-mini{width:16px;height:7px;padding:0;vertical-align:1px}
 .hk-star{width:13px;height:13px;flex:none;fill:var(--gold)}
 .hq-man.hq-pick{position:relative;display:block;padding:0;cursor:default}

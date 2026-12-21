@@ -2427,6 +2427,7 @@ LANG_WORDS.fr = {
   "{1} (Years {2})":"{1} (Années {2})",
   "Press Again to Finish Without You":"Appuie encore pour finir sans toi",
   "Tap Again to Finish Without You":"Appuie encore pour finir sans toi",
+  "Special Skill: {0}":"Atout : {0}",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4635,6 +4636,7 @@ LANG_WORDS.es = {
   "{1} (Years {2})":"{1} (Años {2})",
   "Press Again to Finish Without You":"Otra vez para terminar sin ti",
   "Tap Again to Finish Without You":"Tocar otra vez para terminar sin ti",
+  "Special Skill: {0}":"Punto fuerte: {0}",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6843,6 +6845,7 @@ LANG_WORDS.it = {
   "{1} (Years {2})":"{1} (Anni {2})",
   "Press Again to Finish Without You":"Premi ancora per finire senza di te",
   "Tap Again to Finish Without You":"Tocca ancora per finire senza di te",
+  "Special Skill: {0}":"Dote: {0}",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -9051,6 +9054,7 @@ LANG_WORDS.ja = {
   "{1} (Years {2})":"{1}（{2}年目）",
   "Press Again to Finish Without You":"もう一度押すとあなた抜きで最後まで",
   "Tap Again to Finish Without You":"もう一度タップであなた抜きで最後まで",
+  "Special Skill: {0}":"スター能力：{0}",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -38511,7 +38515,7 @@ function renderHcSheet() {
       <button class="hz-shirt" data-s="${n}"${kids ? ' disabled' : ''}>${careerShirt(me, n)}<span class="hz-txt"><span class="lbl" data-fit="wrap">${hkShirtName(n)}</span><span class="nm" data-fit>${esc(hcName(m))}</span><span class="hz-meta"><b>${hcRating(m, n)}</b>${hkForm(m)}${note ? `<em data-fit>${esc(note)}</em>` : ''}</span></span></button>
       ${cap ? `<span class="hk-arm hz-arm">${T_('Captain')}</span>` : ''}
       ${kick ? `<span class="hz-k" role="img" aria-label="${T_('Goal Kicker')}" title="${T_('Goal Kicker')}">${hkBoot}</span>` : ''}
-      ${star ? `<span class="hz-star" role="img" aria-label="${esc(T_('Special Skill') + ': ' + star)}" title="${esc(star)}">${hkStar}</span>` : ''}
+      ${star ? `<span class="hz-star" role="img" aria-label="${esc(T_('Special Skill: {0}', star))}" title="${esc(star)}">${hkStar}</span>` : ''}
     </div>`;
   };
   const k = men.k, kv = k ? (hcKickers(men.xi).find(x => x.m === k) || {}).v : '';   // his Kicking as he kicks today (form, fitness, shirt), as the kick reads it

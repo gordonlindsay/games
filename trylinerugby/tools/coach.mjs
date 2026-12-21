@@ -1003,6 +1003,33 @@ await (async () => {
       ok(!errors.length, `${lang} ${w}x${h}: the fullest sheet, no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
+    // (21 Dec 2026, the review of Head Coach v2) small text: the Captain armband was 9px everywhere; the hub's VICTORIA and DERROTA (Spanish)
+    // and Squad Day's TALLONATORE (Italian) went to 9px at 667x375; and the shirt's star was read out as "Atout: Plaquage" with an English
+    // colon. Now nothing in Head Coach is under 10px, and the star's name is read in the language's own way (Atout : ...)
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[667, 375], [568, 320]]) {
+      const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+      const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
+      await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, save);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(lang => {
+        const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id), small = [];
+        if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
+        const look = where => { for (const el of document.querySelectorAll('.screen:not([hidden]) *, .modal:not([hidden]) *')) { if (el.closest('[hidden]') || el.closest('svg') || !el.getClientRects().length || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const px = parseFloat(getComputedStyle(el).fontSize); if (px < 10) small.push(`${where} ${px}px "${el.textContent.trim().slice(0, 16)}"`); } };
+        U.start({ nat:'ENG', cat:'men', seed:5 }); U.squadOpen('pick'); look('Squad Day');
+        U.manOpen(U.sel().values().next().value, { to:'squad' }); U.keyOpen($('hn-key')); look('the Key'); U.keyClose();
+        U.announce(); U.sheetOpen(); look('the team sheet');
+        const j = U.get(), s = U.sheet(j), p = U.man(j, s.xi[0]); p.sk[1] = 99; U.sheetOpen();
+        const star = document.querySelector('.hz-star'), label = star ? star.getAttribute('aria-label') : '';
+        U.simGo(); U.hub(); look('the hub');
+        return { lang:T.lang ? T.lang.get() : 'en', small, label };
+      }, lang);
+      const colon = { en:/^Special Skill: \S/, fr:/^Atout : \S/, es:/^Punto fuerte: \S/, it:/^Dote: \S/, ja:/^スター能力：\S/ }[lang];
+      ok(r.lang === lang && !r.small.length, `${lang} ${w}x${h}: nothing under 10px on Squad Day, the Key, the team sheet or the hub (${r.small.join('; ') || 'none'})`);
+      ok(colon.test(r.label), `${lang} ${w}x${h}: the shirt's star read as "${r.label}"`);
+      ok(!errors.length, `${lang} ${w}x${h}: small text, no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
     // (21 Dec 2026, the review of Head Coach v2) Quit in a played Test armed as "Tap Again to Quit", though a second tap does not throw the
     // Test away: it is finished without you from the score as it stands. Now the armed button says so, fits 568x320 in every language, and
     // the second tap brings the result, Finished without you, with the Test counted

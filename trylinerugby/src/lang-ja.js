@@ -2205,4 +2205,5 @@ LANG_WORDS.ja = {
   "{1} (Years {2})":"{1}（{2}年目）",
   "Press Again to Finish Without You":"もう一度押すとあなた抜きで最後まで",
   "Tap Again to Finish Without You":"もう一度タップであなた抜きで最後まで",
+  "Special Skill: {0}":"スター能力：{0}",
 };
