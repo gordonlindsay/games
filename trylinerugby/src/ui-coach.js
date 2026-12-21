@@ -270,24 +270,25 @@ function renderHcMan(m) {
   $('hn-title').textContent = hcName(m);
   $('hn-rename').hidden = retired;
   const ovr = m.sk ? hcOverall(m) : null, chip = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit="wrap">${lbl}</span><b data-fit>${v}</b></span>`;
-  // the left column: his Overall, today's number and why, the counts, his stage, his second shirt, the armband
-  const why = !retired && ovr != null ? hcReasons(m, shirt) : null;
+  // the left column: his Overall, today's number and why, the counts (his fitness among them unless it is already a reason, with its
+  // points), his stage, the armband. Everything else goes to the middle, so the column fits 568x320 with three reasons (the review, 21 Dec 2026)
+  const why = !retired && ovr != null ? hcReasons(m, shirt) : null, fitWhy = !!why && why.parts.some(p => p.id === 'fit');
   const reason = p => `<li><span data-fit>${esc(p.id === 'out' ? T_(HK_REASON.out) : p.id === 'form' ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : m.knock ? T_('Knock') : hkFitWord(m))}</span><b>${hkSign(p.d)}</b></li>`;
   const years = Math.max(1, hc.year - (m.yr || 1) + (hc.stage === 'close' ? 0 : 1));
   const stage = hcStageOf(m), s = !retired && hc.stage === 'tests' && hcAhead(hc) ? hcSheet(hc) : null, inXi = !!s && s.xi.includes(m.id), cap = !!s && s.c === m.id;
   const capBtn = inXi && !hkKids() ? (cap ? `<span class="hk-arm hn-arm">${T_('Captain')}</span>` : `<button class="btn hn-cap" id="hn-cap">${T_('Make Captain')}</button>`) : '';
   const left = `<div class="hn-top">${ovr != null ? `<span class="cr-ovr hn-ovr" aria-label="${T_('Overall {0}', ovr)}"><b>${ovr}</b><span>${T_('Overall')}</span></span>` : ''}
       ${why ? `<div class="hn-today"><p class="hn-tn" data-fit>${T_('Today {0}', why.today)}</p>${why.parts.length ? `<ul>${why.parts.map(reason).join('')}</ul>` : ''}</div>` : ''}</div>
-    <div class="hk-stats">${chip(T_('Caps'), m.caps)}${retired ? '' : chip(T_('Starts This Year'), m.st)}${retired ? '' : chip(T_('Years in Squad'), years)}${retired ? '' : chip(T_('Fitness'), m.knock ? T_('Knock') : hkFitWord(m))}</div>
+    <div class="hk-stats">${chip(T_('Caps'), m.caps)}${retired ? '' : chip(T_('Starts This Year'), m.st)}${retired ? '' : chip(T_('Years in Squad'), years)}${retired || fitWhy ? '' : chip(T_('Fitness'), m.knock ? T_('Knock') : hkFitWord(m))}</div>
     ${retired ? '' : `<p class="hn-line"><b data-fit>${T_(HK_STAGE[stage])}</b>${m.age < HC.peak ? hkPotStars(m) : ''}</p>`}
-    ${m.alt && m.sk ? `<p class="hn-line hn-alt" data-fit>${esc(T_('Also plays {0}##a second position', hkShirtName(m.alt)))} · <b>${hcRating({ ...m, form:0, fit:0 }, m.alt)}</b></p>` : ''}
     ${capBtn}`;
+  const alt = m.alt && m.sk ? `<p class="hn-line hn-alt" data-fit="wrap">${esc(T_('Also plays {0}##a second position', hkShirtName(m.alt)))}\u00a0· <b>${hcRating({ ...m, form:0, fit:0 }, m.alt)}</b></p>` : '';   // his second shirt, under how his first is made
   // the middle: how his Overall is made, five parts adding up to it, biggest first, and the skill his shirt leans on
   const parts = m.sk ? hcBreakdown(m, m.pos) : null, tot = ovr || 1;
   const mid = parts ? `<p class="lbl hn-h" data-fit>${T_('How the {0} Is Made', ovr)}</p>
     <div class="hn-bar" role="img" aria-label="${esc(parts.map(p => T_(skillName[p.k]) + ' ' + p.add).join(', '))}">${parts.map(p => `<i style="--k:${CAREER_COL[p.k]};flex:${p.add} 1 0"></i>`).join('')}</div>
     <ul class="hn-parts">${parts.map(p => `<li style="--k:${CAREER_COL[p.k]}"><span class="lbl" data-fit>${T_(skillName[p.k])}</span><span class="hn-v">${p.v}</span><b>+${p.add}</b></li>`).join('')}</ul>
-    <p class="hn-lean" data-fit="wrap">${esc(T_('At {0}, {1} counts most.', hkShirtName(m.pos), T_(skillName[hcShirtLean(m.pos)])))}</p>` : `<p class="hn-lean">${esc(TN_(m.caps, 'Retired after {0} cap.', 'Retired after {0} caps.'))}</p>`;
+    <p class="hn-lean" data-fit="wrap">${esc(T_('At {0}, {1} counts most.', hkShirtName(m.pos), T_(skillName[hcShirtLean(m.pos)])))}</p>${alt}` : `<p class="hn-lean">${esc(TN_(m.caps, 'Retired after {0} cap.', 'Retired after {0} caps.'))}</p>`;
   // the right: his special skills, earned lit and his shirt's close ones dimmed with what they need
   const traits = m.sk ? hcTraitsOf(m) : [];
   const trait = t => `<li class="hn-trait${t.on ? '' : ' off'}" style="--k:${CAREER_COL[t.tr.skill]}"><span class="cr-trait${t.on ? '' : ' off'}"><b data-fit>${T_(t.tr.name)}</b></span>

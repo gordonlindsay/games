@@ -875,6 +875,27 @@ await (async () => {
       ok(!errors.length, `${at}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
+    // (21 Dec 2026, the review of Head Coach v2) a man's sheet with the most on it, a tighthead at hooker, out of form, Tired and with a second
+    // shirt, scrolled at 568x320 in every language (Make Captain below the fold in English) and at 667x375 in Spanish: now it fits, in all five
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[568, 320], [667, 375]]) {
+      const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+      const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
+      await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, save);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(lang => {
+        const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id);
+        if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
+        U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); U.sheetOpen();
+        const j = U.get(), tight = U.sheet(j).xi[2]; U.swap(2, tight); const m = U.man(j, tight); m.alt = 1; m.form = -1; m.fit = 1;
+        U.manOpen(m.id, { to:'sheet', shirt:2 });
+        const scr = $('s-coach-player'), cap = $('hn-cap');
+        return { lang:T.lang ? T.lang.get() : 'en', reasons:document.querySelectorAll('.hn-today li').length, alt:!!document.querySelector('.hn-alt'), scroll:scr.scrollHeight - scr.clientHeight, cap:cap ? Math.round(cap.getBoundingClientRect().bottom) : null, vh:innerHeight };
+      }, lang);
+      ok(r.lang === lang && r.reasons === 3 && r.alt && r.cap != null && r.scroll <= 1 && r.cap <= r.vh, `${lang} ${w}x${h}: a man's sheet with three reasons, a second shirt and Make Captain fits (scrolls ${r.scroll}, Make Captain ends at ${r.cap} of ${r.vh})`);
+      ok(!errors.length, `${lang} ${w}x${h}: the fullest sheet, no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
 })();
 
