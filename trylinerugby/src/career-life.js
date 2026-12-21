@@ -301,6 +301,15 @@ function tapUp(el) {                                 // and what it is in: a ste
       else if (!was && v && this.classList.contains('modal')) tapUp(typeof navLayer === 'function' ? navLayer() : null);   // a card put away: what it covered is under the finger now (the Filter's, the Language's, Add Your Team's)
     } });
 }
+/* The review of the hold (21 Dec 2026): a controller's first A on a screen that came up under its press only puts the ring on (navPress), with no
+   click to hold, so it started no mash: A mashed 250 to 350ms apart pressed the screen's own button with its third (Pick Team's Play, Pick
+   Squad's Announce Squad, Take the Job's Pick Squad). Such a press is held as a click would be: within the hold, or within a mash's. */
+function tapRing(layer) {
+  if (!layer) return;
+  const now = performance.now(); let m = null;
+  for (const [el, k] of tapShown) if ((!m || k.at > m.at) && !el.hidden && (el.contains(layer) || layer.contains(el))) m = k;   // what the ring would go on, or the card or step over it
+  if (m && (now - m.at < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD))) careerHeldAt = now;
+}
 document.addEventListener('click', e => {           // after the window's count (careerClicks) and a tap's second click eaten (src/input-touch.js), before any button's own
   const t = e && e.target; if (!t || typeof t.closest !== 'function') return;
   let m = null;

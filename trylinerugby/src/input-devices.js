@@ -357,7 +357,7 @@ function navPress(seat) {
   if (!navOwner(seat)) { const el = navSide(seat); if (el && el.click) { navClick(el); return true; } return false; }
   const layer = navLayer(); if (!layer) return false;
   if (layer.id === 's-teams' && typeof pickPress === 'function' && pickPress(seat)) return true;   // 2 Players: each seat sets its own side, then Kick Off
-  if (!focusEl || !navCands(layer).includes(focusEl)) { navMove(seat, 0, 0); return false; }
+  if (!focusEl || !navCands(layer).includes(focusEl)) { if (typeof tapRing === 'function') tapRing(layer); navMove(seat, 0, 0); return false; }   // the ring put on: a press all the same, held in a mash (src/career-life.js)
   if (focusEl.click) navClick(focusEl);
   return true;
 }

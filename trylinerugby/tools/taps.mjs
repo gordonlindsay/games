@@ -7,7 +7,8 @@
 //   2. at 844x390, 667x375 and 568x320, by touch and by mouse, taps each of those buttons, then taps again 30 to 300ms later on what
 //      came up there: on the control now under the finger, or, where nothing is, on the new screen's nearest control. The second tap
 //      must press nothing (no click reaches any control) and leave the screen as the first tap brought it;
-//   3. the same control tapped 500ms after that second tap must be pressed (a click reaches it), so a deliberate tap still works.
+//   3. the same control tapped 500ms after that second tap must be pressed (a click reaches it), so a deliberate tap still works;
+//   4. a controller's A mashed on Pick Team, Pick Squad, Take the Job and My Career presses nothing on what comes up, until a pause.
 // Needs Playwright and Chromium, and says so and passes where there are none. TAPS_ONLY=<text> tests the buttons whose screen, name or
 // selector contains it; TAPS_PAR sets how many pages work at once (4).
 import { serve } from './listing-shots.mjs';
@@ -207,7 +208,34 @@ try {
     ok(!late.length, `${key}: the same tap 500ms after the second is pressed (${late.join('; ') || 'all'})`);
   }
   gaps.sort((a, b) => a - b);
+
   console.log(`Double taps: ${jobs.length - skipped - slow} (${skipped} not on the screen or no screen change at that size, ${slow} too slow three times on a busy machine); the second landing on a control of the new screen ${collisions} times (the rest on bare screen, the deliberate tap then on its nearest control: ${nearest}); from the new screen up to the second press ${Math.round(gaps[0])} to ${Math.round(gaps[gaps.length - 1])}ms`);
+  // 4. a controller mashed (the review of the hold, 21 Dec 2026): A on a button that changes screen, then A again and again, 150 to 350ms
+  //    apart. The first A on the new screen only puts the ring on, with no click to hold, and the third A pressed the screen's own button
+  //    (Pick Team's Play: the match, past the team sheet; Pick Squad's Announce Squad; Take the Job's Pick Squad). Each A after the first
+  //    presses nothing; A after a pause (600ms) presses as it should.
+  const PADS = [['coachTeam', 'hk-play', 'Pick Team'], ['coachHub', 'hk-play', 'Pick Squad'], ['coachNew', 'hk-go', 'Take the Job'], ['careerHub', 'cr-player', 'My Career']]
+    .filter(([seed, id, name]) => !ONLY || (seed + id + name).includes(ONLY));
+  if (PADS.length) { const page = await contexts[MAP].newPage();
+    for (const [seed, id, name] of PADS) {
+      const bad = [];
+      for (const gap of [150, 200, 250, 300, 350]) {
+        await at(page, seed, [], true);
+        if (!await page.evaluate(id => { const T = window.__tryline, e = document.getElementById(id); if (!e || e.hidden) return false; T.debug.setDev('pad'); T.home.ring(e); return T.debug.focus() === e; }, id)) { bad.push(`${gap}ms: ${id} would not take the ring`); continue; }
+        const steps = [], w0 = Date.now();
+        for (let k = 0; k < 5; k++) {
+          await wait(Math.max(0, k*gap + (k === 4 ? 600 : 0) - (Date.now() - w0)));   // the fifth after a pause
+          steps.push(await page.evaluate(() => { const T = window.__tryline, n = window.__taps.length; T.navPress(0); return window.__taps.slice(n).filter(e => e[0] === 'click').map(e => e[2]); }));
+        }
+        const fp = await page.evaluate(FP);
+        if (!steps[0].length) bad.push(`${gap}ms: the first A pressed nothing`);
+        const through = steps.slice(1, 4).flat();
+        if (through.length) bad.push(`${gap}ms: A pressed ${through.join(', ')}`);
+        if (!steps[4].length) bad.push(`${gap}ms: A after a pause pressed nothing (${fp})`);
+      }
+      ok(!bad.length, `${name} by a controller: A mashed 150 to 350ms apart presses nothing on what comes up, A after a pause does (${bad.join('; ') || 'all'})`);
+    }
+    await page.close(); }
 } finally { await browser.close(); server.close(); }
 
 console.log(`Taps: ${passed} passed, ${failed} failed`);
