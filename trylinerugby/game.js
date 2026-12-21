@@ -2332,7 +2332,37 @@ LANG_WORDS.fr = {
   "Take the Job":"Accepter le poste",
   "Pick For Me":"Choix auto",
   "Announce Squad":"Annoncer l’effectif",
-  "Sim":"Simuler",
+  // Head Coach, Stage 2 (21 Dec 2026): Play and Instant, a Test finished without you, Skip Ahead
+  "Instant":"Direct",
+  "Skip Ahead":"Avance rapide",
+  "Skip To":"Aller jusqu’à",
+  "Years##how many to skip ahead":"Années",
+  "Stop For":"S’arrêter pour",
+  "Pick For Me picks and Instant plays every Test.":"Choix auto compose et Direct joue chaque Test.",
+  "Next Test":"Prochain Test",
+  "End of Window":"Fin de la compétition",
+  "End of Year":"Fin de l’année",
+  "{0} Year":"{0} an",
+  "{0} Years":"{0} ans",
+  "World Cup Squad Day":"Effectif de la Coupe du monde",
+  "A Star Trait Earned":"Un nouvel atout",
+  "Captain Retiring":"Retraite du capitaine",
+  "Target Missed Twice":"Objectif manqué deux fois",
+  "Stopped for the World Cup Squad Day":"Arrêt pour l’effectif de la Coupe du monde",
+  "{0} has earned a star trait":"{0} a gagné un atout",
+  "Your captain, {0}, has retired":"Ton capitaine, {0}, a pris sa retraite",
+  "Target missed twice running":"Objectif manqué deux fois de suite",
+  "The Full Game is needed to go on":"Le jeu complet est nécessaire pour continuer",
+  "Finished without you":"Terminé sans toi",
+  "Year {0} to Year {1}":"De l’année {0} à l’année {1}",
+  "Target missed":"Objectif manqué",
+  "{0} Test":"{0} Test",
+  "{0} Tests":"{0} Tests",
+  "Results":"Résultats",
+  "No Tests played.":"Aucun Test joué.",
+  "None this time.":"Aucun cette fois.",
+  "Debuts":"Premières sélections",
+  "Biggest Risers":"Plus fortes progressions",
   "Save Name":"Enregistrer le nom",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossible de changer de joueur. Rien n’a été perdu.",
@@ -4468,7 +4498,37 @@ LANG_WORDS.es = {
   "Take the Job":"Aceptar el puesto",
   "Pick For Me":"Elegir por mí",
   "Announce Squad":"Anunciar convocados",
-  "Sim":"Simular",
+  // Head Coach, Stage 2 (21 Dec 2026): Play and Instant, a Test finished without you, Skip Ahead
+  "Instant":"Directo",
+  "Skip Ahead":"Avanzar",
+  "Skip To":"Avanzar hasta",
+  "Years##how many to skip ahead":"Años",
+  "Stop For":"Parar en",
+  "Pick For Me picks and Instant plays every Test.":"Elegir por mí elige y Directo juega cada Test.",
+  "Next Test":"Próximo Test",
+  "End of Window":"Fin de la competición",
+  "End of Year":"Fin del año",
+  "{0} Year":"{0} año",
+  "{0} Years":"{0} años",
+  "World Cup Squad Day":"Convocatoria del Mundial",
+  "A Star Trait Earned":"Un nuevo punto fuerte",
+  "Captain Retiring":"Retirada del capitán",
+  "Target Missed Twice":"Objetivo fallado dos veces",
+  "Stopped for the World Cup Squad Day":"Parada en la convocatoria del Mundial",
+  "{0} has earned a star trait":"{0} ha ganado un punto fuerte",
+  "Your captain, {0}, has retired":"Tu capitán, {0}, se ha retirado",
+  "Target missed twice running":"Objetivo fallado dos veces seguidas",
+  "The Full Game is needed to go on":"Hace falta el juego completo para seguir",
+  "Finished without you":"Terminado sin ti",
+  "Year {0} to Year {1}":"Del año {0} al año {1}",
+  "Target missed":"Objetivo fallado",
+  "{0} Test":"{0} Test",
+  "{0} Tests":"{0} Tests",
+  "Results":"Resultados",
+  "No Tests played.":"Ningún Test jugado.",
+  "None this time.":"Ninguno esta vez.",
+  "Debuts":"Debuts",
+  "Biggest Risers":"Los que más suben",
   "Save Name":"Guardar nombre",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"No se pudo cambiar de jugador. No se ha perdido nada.",
@@ -6604,7 +6664,37 @@ LANG_WORDS.it = {
   "Take the Job":"Accetta l’incarico",
   "Pick For Me":"Scegli per me",
   "Announce Squad":"Annuncia i convocati",
-  "Sim":"Simula",
+  // Head Coach, Stage 2 (21 Dec 2026): Play and Instant, a Test finished without you, Skip Ahead
+  "Instant":"Diretto",
+  "Skip Ahead":"Vai avanti",
+  "Skip To":"Vai fino a",
+  "Years##how many to skip ahead":"Anni",
+  "Stop For":"Fermati per",
+  "Pick For Me picks and Instant plays every Test.":"Scegli per me sceglie e Diretto gioca ogni Test.",
+  "Next Test":"Prossimo Test",
+  "End of Window":"Fine della competizione",
+  "End of Year":"Fine dell’anno",
+  "{0} Year":"{0} anno",
+  "{0} Years":"{0} anni",
+  "World Cup Squad Day":"Convocazioni Coppa del Mondo",
+  "A Star Trait Earned":"Una nuova dote",
+  "Captain Retiring":"Ritiro del capitano",
+  "Target Missed Twice":"Obiettivo mancato due volte",
+  "Stopped for the World Cup Squad Day":"Fermo per le convocazioni della Coppa del Mondo",
+  "{0} has earned a star trait":"{0} ha conquistato una dote",
+  "Your captain, {0}, has retired":"Il tuo capitano, {0}, si è ritirato",
+  "Target missed twice running":"Obiettivo mancato due volte di fila",
+  "The Full Game is needed to go on":"Serve il gioco completo per continuare",
+  "Finished without you":"Finita senza di te",
+  "Year {0} to Year {1}":"Dall’anno {0} all’anno {1}",
+  "Target missed":"Obiettivo mancato",
+  "{0} Test":"{0} Test",
+  "{0} Tests":"{0} Test",
+  "Results":"Risultati",
+  "No Tests played.":"Nessun Test giocato.",
+  "None this time.":"Nessuno questa volta.",
+  "Debuts":"Esordi",
+  "Biggest Risers":"I più migliorati",
   "Save Name":"Salva il nome",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossibile cambiare giocatore. Non è andato perso nulla.",
@@ -8740,7 +8830,37 @@ LANG_WORDS.ja = {
   "Take the Job":"就任する",
   "Pick For Me":"おまかせ",
   "Announce Squad":"メンバーを発表",
-  "Sim":"シミュレート",
+  // Head Coach, Stage 2 (21 Dec 2026): Play and Instant, a Test finished without you, Skip Ahead
+  "Instant":"即結果",
+  "Skip Ahead":"早送り",
+  "Skip To":"進める先",
+  "Years##how many to skip ahead":"年数",
+  "Stop For":"停止するとき",
+  "Pick For Me picks and Instant plays every Test.":"おまかせで選び、即結果で全試合を進めます。",
+  "Next Test":"次の試合",
+  "End of Window":"大会の終わり",
+  "End of Year":"年末",
+  "{0} Year":"{0}年",
+  "{0} Years":"{0}年",
+  "World Cup Squad Day":"ワールドカップのメンバー発表",
+  "A Star Trait Earned":"スター能力の獲得",
+  "Captain Retiring":"キャプテンの引退",
+  "Target Missed Twice":"目標未達が2回",
+  "Stopped for the World Cup Squad Day":"ワールドカップのメンバー発表で停止",
+  "{0} has earned a star trait":"{0}がスター能力を獲得",
+  "Your captain, {0}, has retired":"キャプテンの{0}が引退",
+  "Target missed twice running":"目標未達が2回続いた",
+  "The Full Game is needed to go on":"続けるには完全版が必要です",
+  "Finished without you":"あなた抜きで試合終了",
+  "Year {0} to Year {1}":"{0}年目から{1}年目",
+  "Target missed":"目標未達",
+  "{0} Test":"{0}試合",
+  "{0} Tests":"{0}試合",
+  "Results":"結果",
+  "No Tests played.":"試合なし。",
+  "None this time.":"今回はなし。",
+  "Debuts":"デビュー",
+  "Biggest Risers":"成長株",
   "Save Name":"名前を保存",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"プレーヤーを切り替えられませんでした。データは失われていません。",
@@ -15739,6 +15859,7 @@ function update(dt) {
 function matchUpdate(dt) {
   if (!M || M.phase === 'break' || M.phase === 'menu' || M.paused || M.over) return;
   M.stepN++;                                               // every step, close-ups included: gestureStep reads it to see a gap in a man's carry
+  if (M.hc && typeof hcLiveTick === 'function') hcLiveTick();   // a Head Coach Test: a score since its checkpoint, checkpointed (src/coach.js); draws nothing
   callsTick();                                             // On Fire after its moment's banner, and the offside men back onside (src/calls.js)
   if (M.phase === 'cut') { updateCut(dt); return; }
   const b = M.ball;
@@ -15785,6 +15906,7 @@ function endHalf() {
   if (M.demo) { M.clock = 0; M.hooter = false; restart('halfStart', rnd() < 0.5 ? 0 : 1); return; }
   if (M.half === 1) {
     sfx('long');
+    if (M.hc && typeof hcLiveMark === 'function') hcLiveMark();   // a Head Coach Test's checkpoint at half time (src/coach.js)
     if (M.headless) { secondHalf(); return; }
     M.phase = 'break'; showBreak('half');
   } else if (M.half === 2 && goldenOn() && M.score[0] === M.score[1]) {
@@ -15812,12 +15934,15 @@ function roundRobin(teams) {
   return rounds;
 }
 function poisson(l) { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k-1; }
-function simMatch(c, h, a) {                              // pace, power, handling and kicking only: Stamina is left out on purpose, so simulated fixtures read as they always have
+/* share: the part of a match to play (1, the whole of it, unless given): each side's tries and penalties expected in proportion, the draws
+   the same in number and order, so a whole match is exactly as it always was. Head Coach's Test left early is finished with the share left
+   (hcResolveLive, src/coach.js). */
+function simMatch(c, h, a, share = 1) {                   // pace, power, handling and kicking only: Stamina is left out on purpose, so simulated fixtures read as they always have
   const H = c.teams[h], A = c.teams[a];
   const atk = n => (n.pace + n.handling)/2, def = n => (n.power + n.handling)/2;
-  const ht = poisson(clamp(2.5 + (atk(H)-def(A))*0.6 + 0.25, 0.5, 5));
-  const at = poisson(clamp(2.5 + (atk(A)-def(H))*0.6, 0.5, 5));
-  const pts = (n, t) => { let s = t*5; for (let i = 0; i < t; i++) if (rnd() < 0.5 + n.kicking*0.06) s += 2; return s + poisson(1.2 + n.kicking*0.2)*3; };
+  const ht = poisson(clamp(2.5 + (atk(H)-def(A))*0.6 + 0.25, 0.5, 5)*share);
+  const at = poisson(clamp(2.5 + (atk(A)-def(H))*0.6, 0.5, 5)*share);
+  const pts = (n, t) => { let s = t*5; for (let i = 0; i < t; i++) if (rnd() < 0.5 + n.kicking*0.06) s += 2; return s + poisson((1.2 + n.kicking*0.2)*share)*3; };
   return { h, a, hs:pts(H, ht), as:pts(A, at), ht, at };
 }
 /* Six teams: yours and five others. The championship keeps its own copy, so editing a team later can't change one under way.
@@ -18331,6 +18456,22 @@ function hcStarsOf(xi) {
      world: cupRecord tells the World Cup's). No new medals in Stage 1.
    - The store: Head Coach is the Full Game's ('coach', src/store.js), year 1's Championship free on every tier (storeCoachFree); the job is
      then saved but locked, as Career is.
+   Stage 2 (Head Coach v2, the owner's decisions of 21 Dec 2026: fair layers and Skip Ahead):
+   - A Test is Play (you play it) or Instant (straight to the score: today's Sim, renamed). The job remembers the last (hc.layer). Watch is
+     not built, and has no button.
+   - Instant is seeded per fixture (hcSeedFor: the job's seed, the year, the window and the round), so the same fixture with the same seven
+     is the same result, every time; the whole of its recording (the round's other fixtures, form, fitness, the player of the match) draws
+     from that stream too. The result is locked at kick-off: a Test once started can never be played again, nor simmed instead.
+   - A played Test writes hc.live at kick-off ({ kind, round, us, them, ut, tt, t, s }: the score so far, your side first, t the share of the
+     match played, s the sheet), checkpointed at each score, at half time, when the app goes to the back and on a quit. Leaving it early
+     (Quit, the app closed, a crash) finishes it without you (hcResolveLive): the fixture's seeded simMatch scaled to the time left, added to
+     the checkpointed score, recorded as Instant is, with a line on its card saying so. On quit at once; otherwise as the game next loads.
+     Instant is refused while hc.live stands.
+   - The Easy edge is off in a Head Coach Test (edgeOn, src/edge.js): the chosen difficulty still applies.
+   - Skip Ahead (hcSkip): to the next Test, the end of the window, the end of the year, or 1 to 5 years, as Instant in bulk. Pick For Me
+     picks, Instant plays, close seasons run themselves, and the Full Game's refusals stop it as they stop a tap (hcAnnounce, hcSim,
+     hcAdvance, hcNewYear). It stops early (each switchable, hc.skip.stops): a World Cup Squad Day, a man earning a star trait, the
+     captain retiring, a target missed in two windows running. It saves once a year and once at the end, and returns its summary.
    ========================================================= */
 const HC_WINDOWS = { champ:K_('Championship'), summer:K_('Summer Tests'), world:K_('World Cup') };
 const HC_STAGES = ['squad', 'tests', 'done', 'close'];
@@ -18349,6 +18490,15 @@ const HC_PLACE = { win:1, two:2, three:3, four:4, spoon:5 }, HC_REACH = { pool:0
 const HC_NEWS_LINES = { debut:K_('First cap for {0}'), caps:K_('{0} reaches {1} caps'), knock:K_('{0} takes a knock and misses the next Test'),
   form:K_('{0} is in form'), met:K_('Target met: {0}'), missed:K_('Target missed: {0}') };
 let hcLast = null;                                     // the last Test's card, for the result screen: never saved (as careerLast)
+const HC_LAYERS = ['play', 'instant'];                 // the team sheet's two buttons; the job remembers the last (hc.layer). Watch comes later
+/* Skip Ahead: where it can go (the next Test, the window's end, the year's end, or 1 to 5 years), and the moments it stops for, each
+   switchable and on to start with. */
+const HC_SKIP_TO = ['test', 'window', 'year', 1, 2, 3, 4, 5];
+const HC_STOPS = { world:K_('World Cup Squad Day'), star:K_('A Star Trait Earned'), captain:K_('Captain Retiring'), target:K_('Target Missed Twice') };
+const HC_STOP_LINES = { world:K_('Stopped for the World Cup Squad Day'), star:K_('{0} has earned a star trait'), captain:K_('Your captain, {0}, has retired'),
+  target:K_('Target missed twice running'), locked:K_('The Full Game is needed to go on') };
+let hcHush = false;                                    // Skip Ahead under way: the steps' saves stand down, and it saves once a year
+const hcSave = () => { if (!hcHush) save(); };
 const hcLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id); };
 
 /* ---------- the job ---------- */
@@ -18371,7 +18521,7 @@ function hcNew(o) {
   const seed = o && Number.isInteger(o.seed) ? o.seed >>> 0 : Math.floor(rnd()*4294967296) >>> 0;
   const { men, nid } = hcPoolNew(nat, seed);
   const hc = { cat, nat:nat.id, seed, year:1, win:'champ', stage:'squad', pool:men, nid, squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null,
-    target:null, history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null };
+    target:null, history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, layer:'play', live:null, skip:hcSkipClean(null) };
   hcOpenWindow(hc);
   return hc;
 }
@@ -18466,7 +18616,7 @@ function hcAnnounce(ids) {                             // Announce Squad: the 12
   if (!hcSquadOk(hc, hc.squad)) hc.squad = hcSquadPick(hc);
   hc.stage = hcAhead(hc) ? 'tests' : 'done';
   hc.sheet = null;
-  save();
+  hcSave();
   return true;
 }
 
@@ -18542,8 +18692,12 @@ function hcPlay() {                                    // Play on the team sheet
   if (practice || !f || hc.stage !== 'tests' || !hcOpen()) return false;
   hcKids(hc);
   const s = hcSheet(hc);
+  if (hc.live) return false;                           // a Test already started is finished without you, never kicked off again (hcResolveLive)
   if (startMatch(hcSideFor(hc, f, s), f.teams[f.opp], false, f.kind === 'world' ? { cup:'world', cupKO:f.ko } : undefined) === false) return false;
   hcArm(hc, s, f);
+  hc.layer = 'play';
+  hc.live = { kind:f.kind, round:f.round, us:0, them:0, ut:0, tt:0, t:0, s:{ xi:s.xi.slice(), c:s.c, k:s.k } };   // locked at kick-off
+  save();
   return true;
 }
 /* Straight after startMatch: this match is a Head Coach Test. The kicker and his own Kicking, the named men's stars, a fresh count of
@@ -18566,21 +18720,95 @@ function hcRecordResult() {
   const hc = headCoach, f = hcAhead(hc);
   if (!hc || !f || !M || !M.hc || M.demo || M.two || practice || M.hc.done || hc.stage !== 'tests' || f.kind !== M.hc.kind || f.round !== M.hc.round) return false;
   M.hc.done = true;
+  hc.live = null;                                      // played through: nothing to finish without you
   hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {} });
   save();
   return true;
 }
-/* Sim on the team sheet: the Test by simMatch on the seven's blend, recorded as a played one is. The card, or null. */
+/* Instant on the team sheet (Sim until Stage 2): the Test by simMatch on the seven's blend, recorded as a played one is, all of it drawn
+   from the fixture's own seeded stream (hcSeeded): the same fixture and the same seven, the same result. Refused while a Test is under
+   way or was left (hc.live: hcResolveLive finishes it). The card, or null. */
 function hcSim() {
   const hc = headCoach, f = hcAhead(hc);
-  if (practice || !f || hc.stage !== 'tests' || !hcOpen()) return null;
+  if (practice || !f || hc.stage !== 'tests' || !hcOpen() || hc.live) return null;
   hcKids(hc);
   const s = hcSheet(hc), teams = f.teams.slice();
   teams[f.user] = hcSideFor(hc, f, s);
-  const m = simMatch({ teams }, f.home, f.away), home = f.home === f.user;
-  const card = hcRecord(hc, f, home ? { us:m.hs, them:m.as, ut:m.ht, tt:m.at } : { us:m.as, them:m.hs, ut:m.at, tt:m.ht }, { s, stats:null });
+  const card = hcSeeded(hcSeedFor(hc, f.kind, f.round), () => {
+    const m = simMatch({ teams }, f.home, f.away), home = f.home === f.user;
+    return hcRecord(hc, f, home ? { us:m.hs, them:m.as, ut:m.ht, tt:m.at } : { us:m.as, them:m.hs, ut:m.at, tt:m.ht }, { s, stats:null });
+  });
+  if (!hcHush) hc.layer = 'instant';                  // Skip Ahead's Instants leave the button you last pressed as it was
+  hcSave();
+  return card;
+}
+/* A fixture's own seed: the job's seed, the year, the window and the round (for a World Cup, the cup's round), mixed. Nothing is saved for
+   it: the same fixture always has the same one. */
+function hcSeedFor(hc, kind, round) {
+  let h = ((hc && hc.seed) ^ 0x9E3779B9) >>> 0;
+  for (const v of [hc ? hc.year : 0, ['champ', 'summer', 'world'].indexOf(kind) + 2, (round | 0) + 1]) {
+    h = Math.imul(h ^ v, 0x85EBCA6B) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xC2B2AE35) >>> 0; h ^= h >>> 16;
+  }
+  return h >>> 0;
+}
+/* fn with every draw the game makes (rnd) from seed's own stream (hcRng), then rnd as it was: the Skills Duel's pattern (sduelDeal). */
+function hcSeeded(seed, fn) {
+  const was = rnd;
+  rnd = hcRng(seed);
+  try { return fn(); } finally { rnd = was; }
+}
+
+/* ---------- a Test left early: finished without you ---------- */
+/* The share of a played Test gone: each half is half of it, extra time counts as the end. */
+function hcLiveShare() {
+  if (!M) return 0;
+  if (M.half >= 3 || M.over) return 1;
+  const len = typeof periodLen === 'function' ? periodLen() : M.halfLen;
+  return clamp((M.half - 1)*0.5 + 0.5*clamp(len > 0 ? M.clock/len : 0, 0, 1), 0, 1);
+}
+/* The checkpoint (hc.live) brought up to the match as it stands: at each score (hcLiveTick), half time, the app going to the back and a
+   quit. Saved. Only a Head Coach Test that is still this job's next one and not yet recorded. */
+function hcLiveMark() {
+  const hc = headCoach, L = hc && hc.live;
+  if (!M || !M.hc || M.hc.done || M.demo || M.two || practice || !L || L.kind !== M.hc.kind || L.round !== M.hc.round) return false;
+  Object.assign(L, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1], t:Math.max(L.t, Math.round(hcLiveShare()*1000)/1000) });
+  save();
+  return true;
+}
+/* Once a step in a played Test (matchUpdate): a score since the checkpoint, checkpointed. Draws nothing. */
+function hcLiveTick() {
+  const L = headCoach && headCoach.live;
+  if (L && M && M.hc && !M.hc.done && (M.score[0] !== L.us || M.score[1] !== L.them || M.tries[0] !== L.ut || M.tries[1] !== L.tt)) hcLiveMark();
+}
+/* A played Test left before full time, finished without you: the fixture's seeded simMatch with each side's scoring scaled to the share of
+   the match left, added to the checkpointed score, then recorded as Instant records (the round's other fixtures, form, fitness, the player
+   of the match). hc.live cleared. The card (left: true), or null with nothing to finish (a checkpoint that is not the next Test's is
+   dropped). */
+function hcResolveLive(hc) {
+  hc = hc || headCoach;
+  const L = hc && hc.live, f = hcAhead(hc);
+  if (!L) return null;
+  if (practice || !f || hc.stage !== 'tests' || f.kind !== L.kind || f.round !== L.round) { hc.live = null; return null; }
+  const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc), teams = f.teams.slice(), left = clamp(1 - L.t, 0, 1);
+  teams[f.user] = hcSideFor(hc, f, s);
+  hc.live = null;
+  const card = hcSeeded(hcSeedFor(hc, f.kind, f.round) ^ 0x5bd1e995, () => {
+    const m = simMatch({ teams }, f.home, f.away, left), home = f.home === f.user;
+    const r = home ? { us:m.hs, them:m.as, ut:m.ht, tt:m.at } : { us:m.as, them:m.hs, ut:m.at, tt:m.ht };
+    return hcRecord(hc, f, { us:L.us + r.us, them:L.them + r.them, ut:L.ut + r.ut, tt:L.tt + r.tt }, { s, stats:null });
+  });
+  card.left = true;
   save();
   return card;
+}
+/* As the game loads (start, src/boot.js): a Test left when the app closed or crashed is finished now. True when one was, so its card can be
+   shown as Manage next opens (hcLeftCard, src/ui-coach.js). */
+let hcLeftNew = false;
+function hcLiveLoad() {
+  if (!headCoach || !headCoach.live) return false;
+  hcLeftNew = !!hcResolveLive(headCoach);
+  if (!hcLeftNew) save();
+  return hcLeftNew;
 }
 /* A Test's result (r: { us, them, ut, tt }, your side first) into the window, then the men: caps and starts, form, fitness and knocks,
    the player of the match and the news. o.stats: the played Test's count by shirt (pressCredit), or null for a simmed one. */
@@ -18611,7 +18839,8 @@ function hcRecord(hc, f, r, o) {
   const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
   hc.sheet = null;
   if (!hcAhead(hc)) hc.stage = 'done';
-  hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats,
+  hc.live = null;
+  hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats, sides:[f.teams[f.user], f.teams[f.opp]],
     pom:hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name), news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS) };
   return hcLast;
 }
@@ -18709,7 +18938,7 @@ function hcAdvance() {
   if (at >= 0 && at < cal.length - 1) { hc.win = cal[at + 1]; hcOpenWindow(hc); }
   else hcYearEnd(hc);
   hcLast = null;
-  save();
+  hcSave();
   return true;
 }
 /* The close season: retirements decided on the year just played (age, and no start this year at 30 or more while the pool is full, and
@@ -18740,7 +18969,7 @@ function hcNewYear() {                                 // Start Year N on the cl
   hc.year++; hc.win = 'champ';
   hcOpenWindow(hc);
   hcLast = null;
-  save();
+  hcSave();
   return true;
 }
 /* A window with nothing drawn (dropped on load): drawn again as the hub opens; a Test stage with no Test left is the window's end. */
@@ -18765,6 +18994,84 @@ function hcRename(id, s, k) {
   if (n) m.k = n; else delete m.k;
   save();
   return true;
+}
+
+/* ---------- Skip Ahead ---------- */
+/* The stops as saved: each of HC_STOPS on unless switched off. */
+function hcSkipClean(k) {
+  const K = k && typeof k === 'object' && !Array.isArray(k) ? k : {}, S = K.stops && typeof K.stops === 'object' ? K.stops : {};
+  return { to:HC_SKIP_TO.includes(K.to) ? K.to : 'window', stops:Object.fromEntries(Object.keys(HC_STOPS).map(id => [id, S[id] !== false])) };
+}
+/* A man's star traits as his own skills earn them: each trait of his shirt (or his second shirt) whose skill is HC.star or more, as
+   hcStarsOf gives a seven theirs. */
+const hcStarIds = m => (typeof TRAITS === 'undefined' ? [] : TRAITS.filter(tr => (tr.shirts.includes(m.pos) || (m.alt && tr.shirts.includes(m.alt))) && m.sk[HC_KEYS.indexOf(tr.skill)] >= HC.star).map(tr => tr.id));
+/* Skip Ahead: Instant in bulk, to `to` (HC_SKIP_TO), Pick For Me picking every squad and every seven, close seasons running themselves,
+   stopping at the Full Game's refusals and at each stop switched on. Saves once a year and once at the end. The summary, or null when
+   it cannot start (a Test under way, practice, no job, a bad `to`):
+   { to, from:{ year, win }, at:{ year, win, stage }, stop:{ id, line } | null, tests, w, d, l, windows:[{ year, kind, place, w, d, l, won, met }],
+     trophies:[{ kind, year }], debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms } */
+function hcSkip(to, stops) {
+  const hc = headCoach;
+  if (practice || !hc || hc.live || !HC_SKIP_TO.includes(to)) return null;
+  hc.skip = hcSkipClean({ to, stops:stops || (hc.skip && hc.skip.stops) });
+  const on = hc.skip.stops, t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const before = new Map(hc.pool.map(m => [m.id, { ovr:hcOverall(m), caps:m.caps, stars:hcStarIds(m).length }]));
+  const out = { to, from:{ year:hc.year, win:hc.win }, at:null, stop:null, tests:0, w:0, d:0, l:0, windows:[], trophies:[], debuts:[], retired:[], risers:[], ms:0 };
+  const stopAt = (id, name) => { out.stop = { id, line:name == null ? pressLine(HC_STOP_LINES[id]) : pressLine(HC_STOP_LINES[id], name) }; };
+  let steps = 0, years = 0, captain = null, capName = '', missed = 0;
+  hcHush = true;
+  try {
+    for (let guard = 0; guard < 2000 && !out.stop; guard++) {
+      if (hc.stage === 'squad') {
+        if (typeof to === 'number' && years >= to) break;
+        if (steps && on.world && hc.win === 'world') { stopAt('world'); break; }
+        if (!hcAnnounce(hcSquadPick(hc))) { stopAt('locked'); break; }
+      } else if (hc.stage === 'tests') {
+        const s = hcSheet(hc);
+        if (s && hcMan(hc, s.c)) { captain = s.c; capName = hcName(hcMan(hc, s.c)); }
+        const card = hcSim();
+        if (!card) { stopAt('locked'); break; }
+        out.tests++; out[card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd']++;
+        if (to === 'test') { steps++; break; }
+      } else if (hc.stage === 'done') {
+        if (to === 'window' && steps) break;
+        const o = hcOutcome(hc);
+        if (!hcAdvance()) { stopAt('locked'); break; }
+        out.windows.push({ year:o.year, kind:o.kind, place:o.place, w:o.w, d:o.d, l:o.l, won:o.won, met:o.met });
+        if (o.kind === 'champ' && o.won) out.trophies.push({ kind:'league', year:o.year });
+        if (o.triple) out.trophies.push({ kind:'triple', year:o.year });
+        if (o.kind === 'world' && o.won) out.trophies.push({ kind:'world', year:o.year });
+        missed = o.target && !o.met ? missed + 1 : 0;
+        if (hc.stage === 'close') {                     // the year's end: its retirements, and who has earned a star
+          const R = hc.report || { retired:[] };
+          out.retired.push(...R.retired);
+          const capGone = captain != null && !hcMan(hc, captain), starMan = hc.pool.find(m => before.has(m.id) && hcStarIds(m).length > (before.get(m.id).stars || 0));
+          for (const m of hc.pool) if (before.has(m.id)) before.get(m.id).stars = Math.max(before.get(m.id).stars, hcStarIds(m).length);
+          if (on.target && missed >= 2) { stopAt('target'); break; }
+          if (on.captain && capGone) { stopAt('captain', capName); break; }
+          if (on.star && starMan) { stopAt('star', hcName(starMan)); break; }
+          if (to === 'year') { steps++; break; }
+        } else if (on.target && missed >= 2) { stopAt('target'); break; }
+      } else if (hc.stage === 'close') {
+        if (to === 'year' && steps) break;
+        if (!hcNewYear()) { stopAt('locked'); break; }
+        years++;
+        save();                                        // once a year
+      }
+      steps++;
+    }
+  } finally { hcHush = false; }
+  for (const m of hc.pool) {
+    const b = before.get(m.id);
+    if (m.caps > 0 && (!b || b.caps === 0)) out.debuts.push(hcName(m));
+    if (b && hcOverall(m) > b.ovr) out.risers.push({ s:hcName(m), pos:m.pos, from:b.ovr, to:hcOverall(m) });
+  }
+  out.risers.sort((a, b) => (b.to - b.from) - (a.to - a.from) || b.to - a.to).splice(3);
+  out.at = { year:hc.year, win:hc.win, stage:hc.stage };
+  out.ms = Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0)*10)/10;
+  hcLast = null;
+  save();
+  return out;
 }
 
 /* ---------- the save ---------- */
@@ -18796,6 +19103,15 @@ function hcTestsClean(t, nat) {
   }
   return { teams, fixtures, results, round:results.length };
 }
+/* A played Test's checkpoint as saved (hcPlay, hcLiveMark), or null: its kind and round, the score so far (your side first), the share of
+   the match played, and the sheet it kicked off with (dropped, Pick For Me's is used, when it is no longer a sheet of the 12). */
+function hcLiveClean(L, hc) {
+  if (!L || typeof L !== 'object' || Array.isArray(L) || !['champ', 'summer', 'world'].includes(L.kind)) return null;
+  const round = hcIntOf(L.round, 0, 99), us = ptsOf(L.us), them = ptsOf(L.them), ut = ptsOf(L.ut), tt = ptsOf(L.tt), t = Number.isFinite(L.t) ? clamp(L.t, 0, 1) : 0;
+  if (round == null || us == null || them == null || ut == null || tt == null) return null;
+  const S = L.s && typeof L.s === 'object' ? L.s : null, s = S && Array.isArray(S.xi) && hcSheetOk(hc, S) ? { xi:S.xi.slice(), c:S.c, k:S.k } : null;
+  return { kind:L.kind, round, us, them, ut, tt, t, s };
+}
 /* A saved job, rebuilt and checked; null for one that cannot be played (no nation of its category, too few men). Never throws: anything
    else broken is put right (a window dropped is drawn again as the hub opens, hcRepair). A save without one loads as it did. */
 function cleanCoach(c) {
@@ -18810,7 +19126,7 @@ function cleanCoach(c) {
     let stage = HC_STAGES.includes(c.stage) ? c.stage : 'squad';
     const hc = { cat, nat:nat.id, seed:Number.isInteger(c.seed) && c.seed >= 0 ? c.seed >>> 0 : 0, year:hcIntOf(c.year, 1, 9999) ?? 1, win, stage, pool,
       nid:Math.max(hcIntOf(c.nid, 0, 1e6) ?? 0, ...pool.map(m => m.id)), squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null, target:null,
-      history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null };
+      history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, layer:HC_LAYERS.includes(c.layer) ? c.layer : 'play', live:null, skip:hcSkipClean(c.skip) };
     const P = c.pref && typeof c.pref === 'object' ? c.pref : {};
     hc.pref = { c:ids.has(P.c) ? P.c : null, k:ids.has(P.k) ? P.k : null };   // the captain and kicker you picked, while they are in the pool
     if (stage !== 'close') {
@@ -18821,6 +19137,7 @@ function cleanCoach(c) {
       if (hc.squad && c.sheet && hcSheetOk(hc, c.sheet)) hc.sheet = { xi:c.sheet.xi.slice(), c:c.sheet.c, k:c.sheet.k };
       const t = c.target;
       if (t && typeof t === 'object' && (t.id in HC_TARGET || t.id === 'summer')) hc.target = t.id === 'summer' ? { id:'summer', n:hcIntOf(t.n, 1, HC_SUMMER.tests) ?? 1 } : { id:t.id };
+      hc.live = hcLiveClean(c.live, hc);              // a Test left mid-match: finished without you as the game loads (hcLiveLoad)
     } else if (c.report && typeof c.report === 'object') {
       const R = c.report;
       hc.report = { year:hcIntOf(R.year, 1, 9999) ?? hc.year, retired:(Array.isArray(R.retired) ? R.retired : []).slice(0, 12).map(x => x && typeof x === 'object' ? { s:nameText(x.s, SQUAD_SURNAME), age:hcIntOf(x.age, 15, 50) ?? 33, caps:hcIntOf(x.caps, 0, 9999) ?? 0, pos:hcIntOf(x.pos, 1, 7) ?? 1 } : null).filter(x => x && x.s),
@@ -27760,10 +28077,12 @@ function exitMatch() {
   if (practice) { practiceLeave(); return; }
   const wasChamp = M && M.champ, wasCareer = M && M.career, wasCup = M && M.cup, wasHc = !!(M && M.hc);
   const completed = !!(M && !M.auto && !M.headless && !M.demo && (wasCareer ? M.careerDone : M.hc?.done));
+  const left = wasHc && !completed && !M.demo && typeof hcLiveMark === 'function' && hcLiveMark();   // a Head Coach Test quit: its score and time now, then finished without you (hcResolveLive), never left open to play again or sim
   setTwo(false);                                           // the menus are one player's again; the join screen switches the seats back on
   series = { w:[0, 0], d:0 }; navOnly = null;              // a two-player series ends with the visit to the menu
   startDemo();
   if (wasHc && typeof hcBack === 'function') {
+    if (left && typeof hcResolveLive === 'function') hcResolveLive();
     hcBack();
     if (completed && hcLast?.news.some(line => line.k === HC_NEWS_LINES.debut)) menuSound('applause', 0);
   }
@@ -28691,7 +29010,7 @@ $('pz-quit').addEventListener('click', () => {
   if (confirmSoon()) return;
   if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });
-function pageHidden() { releaseAll(); pause(); }           // an app switch, the Home swipe, a call or the lock: nothing held can stick, as on a blur (an iPhone may never send the thumb's lift, and a home-screen app may send no blur)
+function pageHidden() { releaseAll(); pause(); if (M && M.hc && typeof hcLiveMark === 'function') hcLiveMark(); }   // a Head Coach Test's checkpoint too: closed from the back, it is finished from here (src/coach.js)           // an app switch, the Home swipe, a call or the lock: nothing held can stick, as on a blur (an iPhone may never send the thumb's lift, and a home-screen app may send no blur)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pageHidden(); });
 window.addEventListener('pagehide', pageHidden);
 const uprightPhone = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
@@ -37547,6 +37866,9 @@ function careerLifePick(i) {                         // a tap on a choice: its e
    - The store: the job is the Full Game's ('coach'), year 1's Championship free (storeCoachFree), as Career's first season is. A locked
      job stays saved, Manage marked locked, and Manage opens the Unlock card, as a locked Career does; a new job is always free. The
      card closes Back to Head Coach.
+   - Stage 2 (21 Dec 2026): the team sheet's Play and Instant (Sim renamed), the one last pressed in yellow (hc.layer). A Test quit, or
+     closed with the app, is finished without you: its card says so, after the quit or as Manage next opens. The hub's Skip Ahead
+     (s-coach-skip: where to, and the stops) and its summary (s-coach-skipped).
    ========================================================= */
 let hkDraft = null, hkSel = null, hkSquadMode = 'view', hkShirt = 0, hkManId = null, hkResetArmed = false, hkFix = null;
 const hkKids = () => typeof kidsLevel === 'function' && kidsLevel();
@@ -37638,6 +37960,10 @@ function hcHubOpen(advanced = false) {
   if (!storeCoachFree() && !storeGate('coach', hcHubOpen)) return;   // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
   const fixed = hcRepair(hc), kids = hcKids(hc);       // a window dropped on load: drawn again now; Kids switched on: its rules now
   if (fixed || kids) save();
+  if (hcLeftNew) {                                     // a Test left when the app closed, finished without you as it loaded (hcLiveLoad): its card first
+    hcLeftNew = false;
+    if (hcLast && hcLast.left) { hkFix = null; renderHcResult(); careerShow('s-coach-result'); return; }
+  }
   hkShirt = 0; hkResetArmed = false;
   if (hc.stage === 'done') { renderHcEnd(); careerShow('s-coach-end'); return; }
   if (hc.stage === 'close') {
@@ -37645,7 +37971,7 @@ function hcHubOpen(advanced = false) {
     if (advanced === true && hc.report?.retired?.length) menuSound('applause', 1);
     return;
   }
-  renderHc(); careerShow('s-coach');
+  renderHc(); careerShow('s-coach'); hkHubAt = performance.now();
   if (advanced === true && hc.stage === 'squad' && hc.target) menuSound('message');
 }
 const hcEyebrow = hc => sideName(hkMe(hc)) + ' · ' + T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ);
@@ -37675,6 +38001,8 @@ function renderHc() {
 $('hk-play').addEventListener('click', () => { if (headCoach && headCoach.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); });
 $('hk-squad').addEventListener('click', () => hcSquadOpen('view'));
 $('hk-table').addEventListener('click', hcTableOpen);
+let hkHubAt = -Infinity;                               // when the hub last came up: a double tap on Next or Continue never lands on Skip Ahead (careerTapEarly)
+$('hk-skip').addEventListener('click', e => { if (!careerTapEarly(e, hkHubAt)) hcSkipOpen(); });
 $('hk-back').addEventListener('click', () => goHome($('b-manage')));   // back on Manage, as New's Back
 $('hk-reset').addEventListener('click', () => {         // a second tap ends the job, as Career's Start Fresh
   if (!hkResetArmed) { hkResetArmed = true; confirmArm(); $('hk-reset').textContent = T_('Tap Again to Start Fresh'); return; }
@@ -37798,6 +38126,8 @@ function renderHcSheet() {
     renderHcSheet();
   });
   renderHcPanel(s, men);
+  const inst = hc.layer === 'instant';                 // the button last pressed is the yellow one (hc.layer)
+  $('hz-play').classList.toggle('primary', !inst); $('hz-sim').classList.toggle('primary', inst);
   careerFit($('s-coach-sheet'));
 }
 /* The open shirt's choices: the two or three who can wear it (the man in it first), or the seven's best kickers. Done shuts it. */
@@ -37828,7 +38158,7 @@ function renderHcPanel(s, men) {
 }
 $('hz-auto').addEventListener('click', () => { if (hcAuto()) { hkShirt = 0; renderHcSheet(); } });   // Pick For Me: its captain and kicker too, yours forgotten
 $('hz-back').addEventListener('click', () => hcHubOpen());
-/* Play and Sim: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
+/* Play and Instant: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
 function hcGate(then) {
   if (hcOpen()) return true;
   storeOpen({ mode:'unlock', feature:'coach', then, msg:STORE_MSG.coach, backTo:'Head Coach' });   // Back to Head Coach: the card closes onto Head Coach's screen (as careerOn's Back to Career)
@@ -37840,7 +38170,7 @@ function hcPlayGo() {
   hkFix = hcFixNow(); hcLast = null;
   return hcPlay();
 }
-function hcSimGo() {
+function hcSimGo() {                                  // Instant (Sim until Stage 2)
   if (!hcGate(hcSimGo)) return false;
   hkFix = hcFixNow();
   const card = hcSim();
@@ -37854,21 +38184,21 @@ $('hz-play').addEventListener('click', hcPlayGo);
 $('hz-sim').addEventListener('click', hcSimGo);
 
 /* ---------- the result ---------- */
-/* Back from a played Test (exitMatch, by hcBack): its card when it was played through, else the hub (a Test quit is not played). */
+/* Back from a played Test (exitMatch, by hcBack): its card when it was played through or, quit, finished without you; else the hub. */
 function hcAfterMatch() {
-  if (hcLast && !hcLast.sim && headCoach) { renderHcResult(); careerShow('s-coach-result'); return; }
+  if (hcLast && (!hcLast.sim || hcLast.left) && headCoach) { renderHcResult(); careerShow('s-coach-result'); return; }
   if (headCoach) hcHubOpen(); else goHome();
 }
 function renderHcResult() {
-  const r = hcLast, fx = hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
+  const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ) + ' · ' + r.label;
   $('hr-title').textContent = won ? T_('Won') : lost ? T_('Lost') : settled ? (r.res > 0 ? T_('Through##qualified') : T_('Out##eliminated')) : T_('Drawn');
   $('hr-title').classList.toggle('gold', won);
   const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;
   $('hr-score').innerHTML = `<div class="fixture hr-fix">${side(fx.me, '')}<span class="hr-sc">${r.us} – ${r.them}</span>${side(fx.opp, r.opp).replace('class="fx-team"', 'class="fx-team r"')}</div>`;
   const how = settled && headCoach && headCoach.cup && typeof cupVerdict === 'function' ? cupVerdict(headCoach.cup, r.round).text : '';   // Through to the Semi-Finals on Tries, Out on the Toss
-  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0));
-  $('hr-news').innerHTML = (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`).join('');
+  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0) - (r.left ? 1 : 0));
+  $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`).join('');
   careerFit($('s-coach-result'));
 }
 $('hr-go').addEventListener('click', () => { hcLast = null; hcHubOpen(); });
@@ -37922,6 +38252,61 @@ $('hy-go').addEventListener('click', hcYearGo);
 $('hy-back').addEventListener('click', goHome);
 $('hy-squad').addEventListener('click', () => hcSquadOpen('view'));
 
+/* ---------- Skip Ahead ---------- */
+/* The hub's Skip Ahead: where to (the next Test, the window's end, the year's end, or 1 to 5 years) and the stops, each a tap; Skip Ahead
+   runs it (hcSkip) and shows its summary. The choices are the job's (hc.skip), kept for next time. */
+let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null;
+const HK_TO = { test:K_('Next Test'), window:K_('End of Window'), year:K_('End of Year') };
+const HK_SKIP_ROWS = 6;                                // the summary's results: the last six windows (three years) in 375, every one of a shorter skip
+function hcSkipOpen() {
+  const hc = headCoach; if (!hc || hc.live) { hcHubOpen(); return; }
+  hkSkip = hcSkipClean(hc.skip);
+  hkSkipAt = performance.now();
+  renderHcSkip(); careerShow('s-coach-skip');
+}
+function renderHcSkip() {
+  const hc = headCoach, d = hkSkip, tap = (sel, f) => { for (const b of $(sel).querySelectorAll ? $(sel).querySelectorAll('button') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) f(b); }); };
+  $('hf-eyebrow').textContent = hcEyebrow(hc);
+  $('hf-to').innerHTML = Object.entries(HK_TO).map(([k, l]) => `<button class="btn hf-opt" data-to="${k}" aria-pressed="${d.to === k}"><span data-fit="wrap">${T_(l)}</span></button>`).join('');
+  $('hf-yrs').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="btn hf-opt" data-to="${n}" aria-pressed="${d.to === n}" aria-label="${esc(TN_(n, '{0} Year', '{0} Years'))}">${n}</button>`).join('');
+  $('hf-stops').innerHTML = Object.entries(HC_STOPS).map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('');
+  tap('hf-to', b => { hkSkip.to = b.dataset.to; renderHcSkip(); });
+  tap('hf-yrs', b => { hkSkip.to = +b.dataset.to; renderHcSkip(); });
+  tap('hf-stops', b => { const k = b.dataset.stop; hkSkip.stops[k] = !hkSkip.stops[k]; renderHcSkip(); });
+  storeMark($('hf-go'), 'coach');
+  careerFit($('s-coach-skip'));
+}
+/* Skip Ahead: the job's choices kept, the skip run, its summary. Locked (past year 1's Championship without the Full Game): the Unlock card
+   first, as Continue is. */
+function hcSkipGo() {
+  const hc = headCoach; if (!hc || !hkSkip) return false;
+  if (!storeCoachFree() && !storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcSkipGo, msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
+  const out = hcSkip(hkSkip.to, hkSkip.stops);
+  if (!out) { hcHubOpen(); return false; }
+  hkSkipped = out; hkSkipAt = performance.now();
+  renderHcSkipped(); careerShow('s-coach-skipped');
+  if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
+  return true;
+}
+$('hf-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcSkipGo(); });
+$('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcHubOpen(); });
+/* The summary: where it got to and why it stopped, the results by window, the trophies, the debuts, the retirements, the biggest risers. */
+function renderHcSkipped() {
+  const hc = headCoach, o = hkSkipped, me = hkMe(hc);
+  $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Year {0}', o.at.year) : T_('Year {0} to Year {1}', o.from.year, o.at.year));
+  $('hg-line').textContent = o.stop ? pressSay(o.stop.line) : ''; $('hg-line').hidden = !o.stop;
+  const place = w => (w.place ? ordinal(w.place) : w.kind === 'summer' ? (w.won ? T_('Series Won') : T_('Series Lost')) : w.won ? T_('Winners') : '');
+  const wdl = w => `${w.w}-${w.d}-${w.l}`;
+  const rows = o.windows.slice(-HK_SKIP_ROWS).map(w => `<tr${w.met ? '' : ` class="miss" title="${esc(T_('Target missed'))}"`}><td data-fit>${esc(T_('Year {0}', w.year))}</td><td data-fit>${esc(T_(HC_WINDOWS[w.kind]))}</td><td data-fit>${esc(place(w))}</td><td>${wdl(w)}</td></tr>`).join('');
+  const tests = o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
+  const line = (lbl, list, none) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, 4).join(', ')) + (list.length > 4 ? ' +' + (list.length - 4) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;   // the label and its names on one line, wrapping
+  const cups = o.trophies.map(t => T_(t.kind === 'league' ? 'Championship' : t.kind === 'world' ? 'World Cup' : 'Triple Crown') + ' ' + t.year);
+  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows || tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}</div>
+    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + ' +' + (r.to - r.from)), T_('None this time.'))}</div>`;
+  careerFit($('s-coach-skipped'));
+}
+$('hg-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) { hkSkipped = null; hcHubOpen(true); } });
+
 /* ---------- the window's table ---------- */
 function hcTableOpen() {
   const hc = headCoach; if (!hc || (!hc.season && !hc.tests && !hc.cup)) return;
@@ -37950,7 +38335,8 @@ $('hkt-back').addEventListener('click', () => hcHubOpen());
 
 /* the first controller press lands on the screen's main action */
 Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),
-  's-coach-sheet':() => ($('hz-panel').hidden ? $('hz-play') : $('hz-done')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => $('hn-go'), 's-coach-table':() => $('hkt-back') });
+  's-coach-sheet':() => ($('hz-panel').hidden ? (headCoach && headCoach.layer === 'instant' ? $('hz-sim') : $('hz-play')) : $('hz-done')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => $('hn-go'), 's-coach-table':() => $('hkt-back') });
+Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-go'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
 /* =========================================================
    The Try Line app. What the game does differently inside the iOS and Android app (Capacitor, app/ at the repo root):
    - no service worker, and no Install Game, Updating or Offline Ready: the app carries its own files (offlineStart asks
@@ -38689,6 +39075,8 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, auto:hcAuto, kids:hcKids, swap:hcSwap, captain:hcCaptainSet, kicker:hcKickerSet, recordAs:hcRecord, openWindow:hcOpenWindow,
     shirtOptions:hcShirtOptions, mood:hcMood, blend:hcBlend, sideFor:hcSideFor, play:hcPlay, arm:hcArm, sim:hcSim, record:hcRecordResult, last:() => hcLast, outcome:hcOutcome, target:hcTargetFor, targetLine:hcTargetLine, targetText:hcTargetText,
     advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
+    LAYERS:HC_LAYERS, SKIP_TO:HC_SKIP_TO, STOPS:HC_STOPS, STOP_LINES:HC_STOP_LINES, seedFor:hcSeedFor, seeded:hcSeeded, liveMark:hcLiveMark, liveTick:hcLiveTick, resolveLive:hcResolveLive, liveLoad:hcLiveLoad, liveClean:hcLiveClean, skip:hcSkip, skipClean:hcSkipClean, starIds:hcStarIds,
+    skipOpen:hcSkipOpen, skipGo:hcSkipGo, skipState:() => hkSkip, leftNew:() => hcLeftNew, first:id => DEFAULT_FOCUS[id](),
     hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
     squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, shirtTap:n => { hkShirt = n; renderHcSheet(); }, playGo:hcPlayGo, simGo:hcSimGo,
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; } },   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
@@ -38703,6 +39091,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
 function start(data) {
   load();
   if (data && ('champ' in data || data.settings || data.custom || 'champHistory' in data || 'seasonSerial' in data || 'career' in data || 'importLeague' in data || 'store' in data || 'cup' in data || 'locker' in data || 'profile' in data || 'form' in data)) restore(data);
+  if (typeof hcLiveLoad === 'function') hcLiveLoad();   // a Head Coach Test left when the app closed or crashed: finished without you now (src/coach.js)
   unionSet((typeof profileDraftUnion === 'function' ? profileDraftUnion() : null) ?? settings.union);   // before anything is drawn: the save's union and its language, or the device's (src/lang.js); a setup under way loaded again in the union it picked, that one (src/profile.js, 20 Dec 2026)
   if(career&&!career.path)sevenMigrate(career);
   resize(); setDesk();

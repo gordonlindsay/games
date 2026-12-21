@@ -439,6 +439,97 @@ function playTest(real, kicker) {
   st.kids = was[0]; st.diff = was[1]; st.last = null; D.goHome();
 }
 
+// 12. Stage 2 (Head Coach v2, the owner's decisions of 21 Dec 2026): Play and Instant (Sim renamed, no Watch button), the button last
+// pressed remembered; Instant seeded per fixture (the same fixture and seven, the same result, the round's other fixtures too); no re-roll:
+// a played Test left early (quit) is finished without you from its checkpoint and recorded, and Instant is refused while one is under way;
+// the checkpoint at each score and at half time; a Test left when the app closed finished as the game loads and its card shown as Manage
+// opens; the new fields in the save, and a save from before them loading as it did; the hub's Skip Ahead and its screens held for a moment
+// after they come up (careerTapEarly)
+{
+  const U = T.coach, st = D.settings(), was = [st.kids, st.diff], M = () => T.M;
+  st.kids = false; st.diff = 1;
+  const html = read('index.html');
+  ok(/<button class="btn" id="hz-sim">Instant<\/button>/.test(html) && !/>Sim</.test(html) && !/Watch/.test((html.match(/<section class="screen" id="s-coach-sheet"[\s\S]*?<\/section>/) || [''])[0]), 'the team sheet: Play and Instant, no Sim and no Watch');
+  // determinism: the same fixture and the same seven, the same Instant, to the byte
+  U.end(); U.start({ nat:'FRA', cat:'men', seed:12 }); U.announce();
+  const snap = JSON.stringify(U.get()), a = U.sim(), ja = canon(U.get());
+  reseed(4242); U.set(JSON.parse(snap)); const b = U.sim(), jb = canon(U.get());
+  ok(a && b && canon({ ...a, sides:null }) === canon({ ...b, sides:null }) && ja === jb, `Instant: the same fixture and seven, the same result and the same job, whatever was drawn before (${a.us}-${a.them} both times)`);
+  U.set(JSON.parse(snap)); const s0 = U.sheet(U.get()), alt = U.get().squad.find(id => !s0.xi.includes(id) && U.man(U.get(), id).pos === 7) || U.get().squad.find(id => !s0.xi.includes(id));
+  const seeds = new Set([1, 2, 3, 4, 5].map(r => U.seedFor(U.get(), 'champ', r)).concat([U.seedFor(U.get(), 'summer', 0), U.seedFor(U.get(), 'world', 0), U.seedFor({ ...U.get(), year:2 }, 'champ', 0), U.seedFor({ ...U.get(), seed:13 }, 'champ', 0)]));
+  ok(seeds.size === 9, 'every fixture its own seed: the round, the window, the year and the job each change it');
+  ok(alt != null, 'a man from the 12 outside the seven');
+  // the layer remembered: Instant pressed, Instant the yellow one and the first focus
+  U.set(JSON.parse(snap)); U.sheetOpen(); U.simGo(); $('hr-go').click(); U.sheetOpen();
+  ok(U.get().layer === 'instant' && $('hz-sim').classList.contains('primary') && !$('hz-play').classList.contains('primary') && U.first('s-coach-sheet') === $('hz-sim'), 'Instant pressed: the job remembers it, Instant in yellow and the first focus');
+  reload('the layer remembered');
+  // no re-roll: Play, a score, Instant refused, quit: the Test finished without you from the score so far, recorded, never played again
+  U.set(JSON.parse(snap)); const f = U.ahead(U.get());
+  ok(U.playGo() && M() && M().hc && U.get().live && U.get().live.kind === f.kind && U.get().live.round === f.round && U.get().layer === 'play', 'Play: the Test under way, its checkpoint written at kick-off (hc.live), Play remembered');
+  ok(JSON.parse(memory['tryline.v1']).coach.live && JSON.parse(memory['tryline.v1']).coach.live.round === f.round, 'the checkpoint is in the save from kick-off');
+  M().score = [7, 3]; M().tries = [1, 0]; U.liveTick();
+  ok(U.get().live.us === 7 && U.get().live.them === 3 && U.get().live.ut === 1 && JSON.parse(memory['tryline.v1']).coach.live.us === 7, 'a score: checkpointed and saved');
+  ok(U.sim() === null && U.simGo() === false && U.get().live && U.ahead(U.get()).round === f.round, 'Instant refused while the Test is under way');
+  ok(U.play() === false, 'and it cannot be kicked off again');
+  M().half = 2; M().clock = M().halfLen*0.5; U.liveMark();
+  ok(Math.abs(U.get().live.t - 0.75) < 0.01, `the share played: ${U.get().live.t}`);
+  D.exitMatch();
+  const left = U.last(), j = U.get();
+  ok(left && left.left && left.us >= 7 && left.them >= 3 && left.ut >= 1 && !j.live && U.ahead(j).round === f.round + 1 && j.totals.tests === 1 && j.season.results.length === 1, `quit: finished without you from 7-3 (${left && left.us}-${left && left.them}), recorded, the next Test up`);
+  ok(!$('s-coach-result').hidden || /hr-sc/.test($('hr-score').innerHTML), 'quit: its card');
+  ok(/Finished without you/.test($('hr-news').innerHTML) && $('hr-title').textContent, 'the card says it was finished without you: ' + $('hr-title').textContent);
+  const next = U.sim(); ok(next && next.round === f.round + 1 && U.get().season.results.length === 2, 'Instant then plays the next Test, never the one left');
+  // the share left: a Test left at the last play scores almost nothing more, one left at kick-off a whole match
+  U.set(JSON.parse(snap)); const f2 = U.ahead(U.get()), sh = U.sheet(U.get());
+  let late = 0, early = 0;
+  for (let i = 0; i < 40; i++) {
+    const job = JSON.parse(snap); job.seed = 1000 + i; U.set(U.clean(job)); U.get().live = { kind:f2.kind, round:f2.round, us:0, them:0, ut:0, tt:0, t:1, s:sh }; const c1 = U.resolveLive(); late += c1.us + c1.them;
+    U.set(U.clean(job)); U.get().live = { kind:f2.kind, round:f2.round, us:0, them:0, ut:0, tt:0, t:0, s:sh }; const c2 = U.resolveLive(); early += c2.us + c2.them;
+  }
+  ok(late === 0 && early > 40*20, `the time left scales it: left at full time ${late} points in 40, at kick-off ${early}`);
+  // half time's checkpoint, in a Test played by the bot
+  U.set(JSON.parse(snap)); reseed(77); U.play();
+  let n = 0; while (M().half === 1 && n < 400000) { if (M().phase === 'break') break; bot(0); T.update(T.STEP); n++; }
+  ok(M().phase === 'break' && U.get().live.t >= 0.5 && U.get().live.us === M().score[0] && U.get().live.them === M().score[1], `half time: checkpointed (${U.get().live.us}-${U.get().live.them}, ${U.get().live.t})`);
+  $('br-go').click(); for (let k = 0; k < 600 && !M().over; k++) { bot(0); T.update(T.STEP); }
+  // the app closed mid-Test: the save holds the checkpoint; as the game loads it is finished without you, and Manage opens on its card
+  M().score = [10, 12]; M().tries = [2, 2]; U.liveTick(); X.save();
+  const saved = JSON.parse(memory['tryline.v1']), r0 = U.ahead(U.get()).round;
+  ok(saved.coach.live && saved.coach.live.us === 10 && saved.coach.live.them === 12, 'closed mid-Test: the save holds the checkpoint');
+  U.set(null); X.restore(saved);
+  ok(U.get().live && U.get().live.us === 10 && U.ahead(U.get()).round === r0, 'loaded: the checkpoint read back, the Test not yet recorded');
+  ok(U.liveLoad() && !U.get().live && U.ahead(U.get()).round === r0 + 1 && U.last().left && U.last().us >= 10 && U.last().them >= 12 && U.leftNew(), `as the game loads: finished without you from 10-12 (${U.last().us}-${U.last().them}), recorded`);
+  ok(!JSON.parse(memory['tryline.v1']).coach.live, 'and saved with nothing under way');
+  $('hr-title').textContent = ''; U.hub();
+  ok($('hr-title').textContent && /Finished without you/.test($('hr-news').innerHTML) && !U.leftNew(), 'Manage then opens on its card');
+  $('hr-title').textContent = ''; $('hr-go').click(); ok(!$('hr-title').textContent && $('hk-title').textContent, 'and Next to the hub');
+  const job2 = JSON.parse(JSON.stringify(U.get())); job2.live = { kind:'champ', round:4, us:3, them:0, ut:0, tt:0, t:0.3 };
+  U.set(U.clean(job2)); ok(U.liveLoad() === false && !U.get().live && U.ahead(U.get()).round === r0 + 1, 'a checkpoint that is not the next Test\'s is dropped, nothing recorded');
+  // the save: the new fields, cleaned; a job from before Stage 2 loads as it did, with the defaults
+  const keys = Object.keys(U.get()).sort().join();
+  ok(['layer', 'live', 'skip'].every(k => keys.includes(k)), 'the job saves layer, live and skip: ' + keys);
+  for (const bad of [1, 'x', [], { kind:'cup', round:0 }, { kind:'champ', round:-1, us:0, them:0, ut:0, tt:0 }, { kind:'champ', round:0, us:'7', them:0, ut:0, tt:0 }]) { const jb2 = JSON.parse(JSON.stringify(U.get())); jb2.live = bad; ok(U.clean(jb2).live === null, 'a broken checkpoint dropped: ' + JSON.stringify(bad)); }
+  const okLive = { kind:'champ', round:1, us:5, them:0, ut:1, tt:0, t:2, s:{ xi:[1, 2, 3], c:1, k:2 } }, jl = JSON.parse(JSON.stringify(U.get())); jl.live = okLive;
+  ok(canon(U.clean(jl).live) === canon({ kind:'champ', round:1, us:5, them:0, ut:1, tt:0, t:1, s:null }), 'a checkpoint kept, its share held to 1 and a sheet that is not one dropped');
+  const pre = JSON.parse(JSON.stringify(U.get())); delete pre.layer; delete pre.live; delete pre.skip;
+  const back = U.clean(pre);
+  ok(back && back.layer === 'play' && back.live === null && back.skip.to === 'window' && canon({ ...back, layer:undefined, live:undefined, skip:undefined }) === canon({ ...U.clean(JSON.parse(JSON.stringify(U.get()))), layer:undefined, live:undefined, skip:undefined }), 'a job saved before Stage 2 loads with Play, nothing under way and Skip Ahead\'s defaults, the rest as it was');
+  ok(U.clean({ ...pre, layer:'watch' }).layer === 'play', 'Watch is not built: a saved Watch is Play');
+  // the hub's Skip Ahead, and its screens held for a moment after they come up
+  const hold = T.careerLife.hold;
+  U.hub(); $('hf-eyebrow').textContent = ''; $('hk-skip').fire('click', { detail:1 });
+  ok(!$('hf-eyebrow').textContent, `just up, a tap on the hub's Skip Ahead does nothing for ${hold}ms`);
+  await new Promise(r => setTimeout(r, hold + 30));
+  $('hk-skip').fire('click', { detail:1 }); ok($('hf-eyebrow').textContent && U.skipState().to === 'window' && /aria-pressed="true"/.test($('hf-to').innerHTML), 'then it opens Skip Ahead, End of Window already chosen');
+  const tests0 = U.get().totals.tests;
+  $('hf-go').fire('click', { detail:1 }); ok(U.get().totals.tests === tests0, 'just up, a tap on Skip Ahead\'s own button does nothing');
+  await new Promise(r => setTimeout(r, hold + 30));
+  U.skipState().to = 1;                                // the choices' buttons are drawn as HTML (the browser's part: tools/lang-screens.mjs head-coach-skip)
+  $('hf-go').fire('click', { detail:1 }); ok(U.get().totals.tests > tests0 && $('hg-eyebrow').textContent, `Skip Ahead: played on (${U.get().totals.tests - tests0} Tests), its summary`);
+  $('hg-go').fire('click', { detail:1 }); ok(U.get().totals.tests > tests0, 'just up, a tap on Continue is held');
+  U.end(); st.kids = was[0]; st.diff = was[1]; st.last = null; D.goHome();
+}
+
 // 11. in Chromium (where Playwright is installed; 21 Dec 2026, the build 17 playtest, T3): a quick double tap on Pick Squad took a man out
 //     (12 to 11) or put one in (13) on the squad screen that comes up where Pick Squad was. At 844x390, 667x375 and 568x320, a real touch
 //     double tap 100ms apart, and a mouse's double click at 844x390, at a point on both Pick Squad and a man, leave the 12 as they were; the

@@ -455,7 +455,7 @@
       <div class="head"><div><p class="eyebrow" id="hk-eyebrow">Head Coach</p><h2 class="title" id="hk-title">Squad Day</h2><p class="chase" id="hk-line"></p></div></div>
       <div id="hk-next"></div>
       <button class="btn primary" id="hk-play">Pick Team</button>
-      <div class="row2"><button class="btn" id="hk-squad">Squad</button><button class="btn" id="hk-table" data-note="league">Table</button></div>
+      <div class="row2 hk-row3"><button class="btn" id="hk-squad">Squad</button><button class="btn" id="hk-table" data-note="league">Table</button><button class="btn" id="hk-skip">Skip Ahead</button></div>
       <div class="row2"><button class="btn" id="hk-back" data-back>Back to Menu</button><button class="btn warn" id="hk-reset">Start Fresh</button></div>
     </div>
   </div>
@@ -474,7 +474,7 @@
     <div class="head"><div><p class="eyebrow" id="hz-eyebrow">Head Coach</p><h2 class="title" id="hz-title"></h2></div><div class="hz-vs" id="hz-vs"></div><div class="hk-headbtns"><button class="btn cr-headback" id="hz-auto">Pick For Me</button><button class="btn cr-headback" id="hz-back" data-back>Back</button></div></div>
     <div class="hz-grid" id="hz-grid"></div>
     <div class="hz-panel" id="hz-panel" hidden></div>
-    <div class="hz-acts" id="hz-acts"><button class="btn primary" id="hz-play">Play</button><button class="btn" id="hz-sim">Sim</button></div>
+    <div class="hz-acts" id="hz-acts"><button class="btn primary" id="hz-play">Play</button><button class="btn" id="hz-sim">Instant</button></div>
   </div>
 </section>
 
@@ -517,6 +517,25 @@
         <button class="btn primary" id="hn-go">Save Name</button>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="screen" id="s-coach-skip" hidden>
+  <div class="wrap hk-wide">
+    <div class="head"><div><p class="eyebrow" id="hf-eyebrow">Head Coach</p><h2 class="title">Skip Ahead</h2><p class="chase" id="hf-line">Pick For Me picks and Instant plays every Test.</p></div><button class="btn cr-headback" id="hf-back" data-back>Back</button></div>
+    <div class="hf-grid">
+      <div class="hf-col"><p class="lbl">Skip To</p><div class="hf-to" id="hf-to" role="group" aria-label="Skip To"></div><p class="lbl" data-note="how many to skip ahead">Years</p><div class="hf-yrs" id="hf-yrs" role="group" aria-label="Years" data-note="how many to skip ahead"></div></div>
+      <div class="hf-col"><p class="lbl">Stop For</p><div class="hf-stops" id="hf-stops" role="group" aria-label="Stop For"></div></div>
+    </div>
+    <button class="btn primary" id="hf-go">Skip Ahead</button>
+  </div>
+</section>
+
+<section class="screen" id="s-coach-skipped" hidden>
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow" id="hg-eyebrow">Head Coach</p><h2 class="title">Skip Ahead</h2><p class="chase" id="hg-line" hidden></p></div></div>
+    <div class="hy-lists hg-lists" id="hg-body"></div>
+    <button class="btn primary" id="hg-go">Continue</button>
   </div>
 </section>
 

@@ -650,6 +650,21 @@ function pageScenes(T, H) {
       champ(team('FAR'), ['WIM', 'OAE', 'BRC', 'TWE', 'QUI'].map(team), 'WL'); home(); await cap('home-all', 'home-main'); X.setChamp(null);   // and Play's with them: all three notes at once (20 Dec 2026, for the owner's words on the tiles)
       C.set(null); const L = HC.create({ nat:'NZL', cat:'women', seed:3 }); L.year = 2; HC.set(L); T.store.setTier('free'); home(); await cap('home-locked', 'home-main'); click('b-manage'); await cap('manage-locked', 'm-store'); T.store.close(); T.store.setTier(null);   // a locked job: Manage's lock, and its Unlock card
     },
+    /* Head Coach, Stage 2 (21 Dec 2026): the hub's Skip Ahead, its choices and two of its summaries (one year with nothing stopping it, and
+       five years stopped at the World Cup's Squad Day), the team sheet with Instant last pressed, and a Test finished without you (quit) */
+    'head-coach-skip': async () => {
+      const HC = T.coach;
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.hub(); await cap('hub', 's-coach');
+      click('hk-skip'); await cap('sheet', 's-coach-skip');
+      click(all('#hf-yrs button')[0]); await cap('one-year', 's-coach-skip');
+      HC.skipGo(); await cap('summary-year', 's-coach-skipped');
+      const on = () => { const j = HC.get(); if (j.stage === 'close') HC.newYear(); else if (j.stage === 'done') HC.advance(); HC.hub(); };   // a stop at the close season or a window's end: on to a hub with Skip Ahead
+      click('hg-go'); on(); click('hk-skip'); click(all('#hf-yrs button')[4]); for (const i of [1, 2, 3]) click(all('#hf-stops button')[i]); await cap('five-years', 's-coach-skip');
+      HC.skipGo(); await cap('summary-world', 's-coach-skipped');
+      click('hg-go'); on(); if (HC.get().stage === 'squad') HC.announce(); HC.hub(); HC.sheetOpen(); click('hz-sim'); click('hr-go'); HC.sheetOpen(); await cap('sheet-instant', 's-coach-sheet');
+      HC.get().live = { kind:HC.ahead(HC.get()).kind, round:HC.ahead(HC.get()).round, us:7, them:3, ut:1, tt:0, t:0.4, s:HC.sheet(HC.get()) }; HC.resolveLive(); HC.afterMatch(); await cap('left', 's-coach-result');
+      HC.end();
+    },
     'career-hub': async () => {
       let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career');
       // build 11: My Career and its four tabs (Position, Journal, Achievements, Scrapbook); Start Fresh moved to the Journal
