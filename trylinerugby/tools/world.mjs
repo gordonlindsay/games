@@ -88,6 +88,16 @@ const WORLD = X.TEAM_LISTS.filter(l => l.world), CLUBS = WORLD.flatMap(l => l.te
   ok(off.n === 571 && off.world === 0 && !off.esp && on.lists === off.lists + ',' + WORLD.map(l => l.key).join() && on.n === 767, `WORLD off: 571 sides, no world list, no Spain; on: the same lists then the twelve (${off.n}, ${on.n})`);
 }
 
+/* The Filter's Area and Country columns as the committed game drew them before the world leagues (0e68eff, measured 21 Dec 2026): what
+   each language already cut, in px over its row. Nothing may be cut that is not here, or by more: Spain as the North's eighth country
+   cut Hemisferio norte by 2px at 667x375 until the narrow columns' count came closer (styles.css, @container max-width 124px). */
+const EARLY_CUT = {
+  'fr 667x375':{ 'Hémisphère nord':8, 'Hémisphère sud':8 },
+  'fr 568x320':{ 'Hémisphère nord':5, 'Hémisphère sud':5, 'Angleterre':4 },
+  'it 568x320':{ 'Inghilterra':5 },
+  'ja 667x375':{ 'ニュージーランド':16 },
+  'ja 568x320':{ 'スコットランド':9, 'ニュージーランド':23, 'オーストラリア':8 },
+};
 // 7. In Chromium, in English, French, Spanish, Italian and Japanese at 844x390, 667x375 and 568x320: every world group's button and every
 //    world club's card on Quick Match (Your Team, and beside it the Opponent on another world group), the Filter's every world country and
 //    league with its Teams, and the Competitions tier with a world club as My Team: nothing cut, nothing under 44px, no scroll, no page error.
@@ -165,8 +175,8 @@ async function browserChecks() {
         });
         const fl = what => {
           const m = $('m-filter');
-          // the League and Teams columns, the world's own words (Area and Country, the hemispheres' and nations' names, are the lists' before:
-          // tools/lang-screens.mjs measures them, and French cuts its hemispheres there as it did before WORLD)
+          // the League and Teams columns, the world's own words, whole (Area and Country, the hemispheres' and nations' names, some of them
+          // cut before WORLD: measured below against EARLY_CUT, never worse)
           const late = e => [...$('fl-cols').children].slice(2).some(c => c.contains(e));
           const c = [...m.querySelectorAll('.fl-r > b, .fl-nm > b, .fl-h, .fl-nm small')].filter(e => vis(e) && late(e) && (cut(e) || e.scrollHeight > e.clientHeight + 1)).map(e => e.textContent); if (c.length) bad.push(`${what}: cut ${c.join(', ')}`);
           const s = [...m.querySelectorAll('.fl-r')].filter(e => vis(e) && e.getBoundingClientRect().height < 43.5).map(e => e.textContent); if (s.length) bad.push(`${what}: under 44px ${s.slice(0, 3).join(', ')}`);
@@ -183,15 +193,27 @@ async function browserChecks() {
             col.rows.forEach((n, li) => { const g = n.gi != null && P.view(0).ladder[n.gi]; if (g && world.has(g.list)) { P.filterSel(2, li); fl(`Filter ${cn} ${n.name}`); leagues++; } });
           }
         }
+        // the Area and Country columns: each row's overflow in px, every area and every country (never a Teams column's row: that picks a side)
+        const early = {};
+        for (let a = 0; a < P.filterState().cols[0].rows.length; a++) {
+          P.filterSel(0, a);
+          const c1 = P.filterState().cols[1], n = c1 && c1.kind !== 'team' ? c1.rows.length : 0;
+          for (let c = -1; c < n; c++) {
+            if (c >= 0) P.filterSel(1, c);
+            for (const col of [...$('fl-cols').children].slice(0, 2)) for (const e of col.querySelectorAll('.fl-r > b')) { const o = e.scrollWidth - e.clientWidth; if (vis(e) && o > 1) early[e.textContent] = Math.max(early[e.textContent] || 0, o); }
+          }
+        }
         P.filterClose();
         D.goHome(); T.home.open('champ'); T.home.setTier(1); T.home.champ();
         const comps = [...document.querySelectorAll('#hc-comps .hc-comp')];
         for (const b of comps) if (cut(b) || b.getBoundingClientRect().height < 43.5) bad.push('Competitions: ' + b.textContent);
-        return { bad, cards, groups:groups.length, leagues, comps:comps.map(b => b.textContent).join('|'), lang:T.lang ? T.lang.get() : 'en' };
+        return { bad, early, cards, groups:groups.length, leagues, comps:comps.map(b => b.textContent).join('|'), lang:T.lang ? T.lang.get() : 'en' };
       }, lang);
       ok(!errors.length && r.lang === lang, `${at}: no page errors, the game in ${r.lang} (${errors.join('; ')})`);
       ok(r.cards === 196 && r.groups === 23 && !r.bad.filter(b => !/^Filter|^Competitions/.test(b)).length, `${at}: every world club's card (${r.cards}) in its group's button (${r.groups}), and an Opponent's beside it, nothing cut, under 44px or scrolled (${r.bad.filter(b => !/^Filter|^Competitions/.test(b)).slice(0, 4).join('; ')})`);
       ok(r.leagues === 23 && !r.bad.filter(b => /^Filter/.test(b)).length, `${at}: the Filter's every world league and its Teams (${r.leagues}) whole and 44px (${r.bad.filter(b => /^Filter/.test(b)).slice(0, 4).join('; ')})`);
+      const was = EARLY_CUT[`${lang} ${w}x${h}`] || {}, worse = Object.entries(r.early).filter(([t, px]) => px > (was[t] || 1));
+      ok(!worse.length, `${at}: the Filter's Area and Country columns cut nothing that was whole before the world leagues, and nothing more (${worse.map(([t, px]) => `${t} +${px}px, was +${was[t] || 0}`).join('; ')})`);
       ok(/\|/.test(r.comps) && !r.bad.filter(b => /^Competitions/.test(b)).length, `${at}: the Competitions tier with Béziers as My Team (${r.comps}) whole`);
       await ctx.close();
     }
