@@ -239,7 +239,8 @@ function hcManOpen(id, from) {
   const f = from && typeof from === 'object' ? from : { to:'view' }, R = hc.report;
   const m = f.ret != null ? (R && R.retired && R.retired[f.ret] ? hkRetiredMan(R.retired[f.ret]) : null) : hcMan(hc, id);
   if (!m) return false;
-  hkManFrom = f; hkMan = m; hkManId = m.retired ? null : m.id; hkManAt = performance.now();
+  const was = HK_MAN_FROM.find(id => !$(id).hidden);   // the screen he was opened from, and how far down it was (Back puts it there again)
+  hkManFrom = { ...f, y:was ? $(was).scrollTop || 0 : 0 }; hkMan = m; hkManId = m.retired ? null : m.id; hkManAt = performance.now();
   $('hn-s').value = m.r || m.s; $('hn-k').value = m.k || ''; $('hn-note').hidden = true;
   hcRenameShow(false);
   renderHcMan(m);
@@ -329,16 +330,19 @@ function hcManSave() {
   hcRenameShow(false); renderHcMan(hkMan);
   return true;
 }
-/* Back: to where the sheet was opened from. */
+/* Back: to where the sheet was opened from, scrolled as it was (the review, 21 Dec 2026: at 568x320 Squad Day came back at its top, the
+   wingers he was opened from out of sight). */
+const HK_MAN_FROM = ['s-coach-squad', 's-coach-sheet', 's-coach-result', 's-coach-close'];
 function hcManBack() {
   const f = hkManFrom || { to:'view' }, hc = headCoach;
   hkManFrom = null; hkMan = null;
   if (!hc) { goHome(); return; }
-  if (f.to === 'squad' && hc.stage === 'squad' && hkSquadMode === 'pick' && hkSel) { hkSquadAt = performance.now(); renderHcSquad(); careerShow('s-coach-squad'); return; }   // Squad Day as it was left: the 12 being picked kept
-  if (f.to === 'sheet' && hc.stage === 'tests' && hcAhead(hc)) { hcSheetOpen(f.shirt || 0); return; }
-  if (f.to === 'result' && hcLast) { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
-  if (f.to === 'close' && hc.stage === 'close') { hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close'); return; }
-  if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); return; }
+  const at = id => { if (f.y && !$(id).hidden) $(id).scrollTop = f.y; };
+  if (f.to === 'squad' && hc.stage === 'squad' && hkSquadMode === 'pick' && hkSel) { hkSquadAt = performance.now(); renderHcSquad(); careerShow('s-coach-squad'); at('s-coach-squad'); return; }   // Squad Day as it was left: the 12 being picked kept
+  if (f.to === 'sheet' && hc.stage === 'tests' && hcAhead(hc)) { hcSheetOpen(f.shirt || 0); at('s-coach-sheet'); return; }
+  if (f.to === 'result' && hcLast) { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); at('s-coach-result'); return; }
+  if (f.to === 'close' && hc.stage === 'close') { hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close'); at('s-coach-close'); return; }
+  if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); at('s-coach-squad'); return; }
   hcHubOpen();
 }
 $('hn-go').addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManSave(); });

@@ -915,6 +915,28 @@ await (async () => {
       ok(!errors.length, `${at}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
+    // (21 Dec 2026, the review of Head Coach v2) at 568x320 Back from a man's sheet put Squad Day back at its top, the wingers he was opened
+    // from below the fold (and the team sheet's open winger's picker): now each comes back scrolled as it was, the row or the picker in sight
+    {
+      const { ctx, page, errors } = await open(568, 320, true);
+      const r = await page.evaluate(() => {
+        const U = window.__tryline.coach, $ = id => document.getElementById(id), out = {};
+        U.squadOpen('pick'); const sq = $('s-coach-squad'), rows = document.querySelectorAll('#hq-cols [data-id]'), row = rows[rows.length - 1];
+        row.scrollIntoView({ block:'center' }); const y0 = sq.scrollTop, id = row.dataset.id; row.click(); $('hn-back').click();
+        const back = document.querySelector(`#hq-cols [data-id="${id}"]`).getBoundingClientRect();
+        out.squad = { y0, y1:sq.scrollTop, on:!sq.hidden, top:Math.round(back.top), bottom:Math.round(back.bottom), vh:innerHeight };
+        document.querySelector('#hq-cols [data-tick]').click(); document.querySelector('#hq-cols [data-tick]').click(); U.announce(); U.sheetOpen();
+        const sh = $('s-coach-sheet'); U.shirtTap(7); $('hz-panel').scrollIntoView({ block:'end' }); const z0 = sh.scrollTop;
+        document.querySelector('#hz-panel [data-man]').click(); $('hn-back').click();
+        const pr = $('hz-panel').getBoundingClientRect();
+        out.sheet = { z0, z1:sh.scrollTop, on:!sh.hidden, open:!$('hz-panel').hidden, top:Math.round(pr.top), vh:innerHeight };
+        return out;
+      });
+      ok(r.squad.on && r.squad.y0 > 0 && Math.abs(r.squad.y1 - r.squad.y0) <= 1 && r.squad.top >= 0 && r.squad.bottom <= r.squad.vh, `568x320: Back from a winger's sheet: Squad Day scrolled as it was (${r.squad.y0} then ${r.squad.y1}), his row in sight (${r.squad.top} to ${r.squad.bottom} of ${r.squad.vh})`);
+      ok(r.sheet.on && r.sheet.open && r.sheet.z0 > 0 && Math.abs(r.sheet.z1 - r.sheet.z0) <= 1 && r.sheet.top < r.sheet.vh, `568x320: Back to the team sheet: scrolled as it was (${r.sheet.z0} then ${r.sheet.z1}), the winger's picker open and in sight (its top at ${r.sheet.top} of ${r.sheet.vh})`);
+      ok(!errors.length, `568x320, Back's scroll: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
     // (21 Dec 2026, the review of Head Coach v2) a man's sheet with the most on it, a tighthead at hooker, out of form, Tired and with a second
     // shirt, scrolled at 568x320 in every language (Make Captain below the fold in English) and at 667x375 in Spanish: now it fits, in all five
     for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[568, 320], [667, 375]]) {
