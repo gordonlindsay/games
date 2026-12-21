@@ -570,6 +570,7 @@ function addPlayer(mem, name, steps = []) {
   // a. only Ben's save unread, Preferences on time: Ben was dropped from both indexes, as he was in no index the web view still had
   // b. the same with an older index in the web view that lacks him: he keeps the place Preferences' index gives him
   // c. only the backup unread: nothing of a player's is unread, so player actions open as ever
+  // d. the answer late, Ben's read failing: the whole answer was thrown away, so Ann played a fresh game and Cat stayed away
   {
     const UNREAD = 'tryline.native.unread';
     const ids = () => (P.list() ? P.list().list.map(e => e.id).join() : '');
@@ -595,6 +596,15 @@ function addPlayer(mem, name, steps = []) {
     reset(); mem = new Map([[V1, start.get(V1)], [BAK, start.get(BAK)], [IDX, start.get(IDX)], [K('p3'), start.get(K('p3'))]]); failOn(k => k === BAK);
     await launch(); X.save(); await flush();
     ok(nameIn(mem.get(K('p2'))) === 'Ben' && ids() === 'p1,p2,p3' && P.ready() === true && !A.asking && prefs.get(BAK) === start.get(BAK), `only the backup unread: Ben back and player actions open (ready ${P.ready()}, asking ${json(A.asking)})`);
+    // d.
+    reset(); mem = new Map(); failOn(k => k === K('p2')); A.wait = 5;
+    { let open; getGate = new Promise(r => { open = r; }); fresh(); P.reset(); N.boot(() => { X.load(); });
+      await new Promise(r => setTimeout(r, 20)); await flush();
+      getGate = null; open(); await flush(); await new Promise(r => setTimeout(r, 20)); await flush(); }
+    A.wait = 2000; X.save(); await flush();
+    ok(nameIn(mem.get(V1)) === 'Ann' && nameIn(prefs.get(V1)) === 'Ann' && nameIn(mem.get(K('p3'))) === 'Cat' && ids() === 'p1,p2,p3' && lists(prefs.get(IDX)) === 'p1,p2,p3' && !A.late && P.ready() === false, `the answer late, Ben's read failing: Ann's save and Cat back, Ben still listed in both (${nameIn(mem.get(V1))}; ${ids()}; ${lists(prefs.get(IDX))})`);
+    Preferences.get = get0; log.length = 0; await launch();
+    ok(asked(K('p2')) && nameIn(mem.get(K('p2'))) === 'Ben' && ids() === 'p1,p2,p3' && nameIn(prefs.get(V1)) === 'Ann', 'and the next launch brings Ben back');
     Preferences.get = get0;
   }
   delete globalThis.Capacitor; P.reset();

@@ -37972,7 +37972,7 @@ function nativeAskingFailed() {
    up first, then the save is put back if the web view lost it, then the game starts, and its save is copied once.
    Preferences that never answers costs nativeApp.wait at most: the game starts fresh, and nothing is copied over Preferences
    until it answers (nativeLate). A read that fails counts as no answer, the same: a player whose save it could not read stays listed,
-   and the next launch asks again. */
+   and the next launch asks again. What it did read is put back, on time or late. */
 function nativeBoot(go) {
   if (!nativeOn()) { go(); return; }
   nativeStart();
@@ -37994,7 +37994,7 @@ function nativeBoot(go) {
     const fail = nativeFailed();                             // keys Preferences could not read: for those it has not answered (nativeAsk)
     if (!fail.length) nativeApp.asking = null;               // answered: a player still without a save is dropped now (playersBoot), not before
     else nativeAskingFailed();                               // a player whose save could not be read stays listed, in the web view and the copy
-    if (done) { if (!fail.length) nativeLate(saved, extra); return; }   // a late answer with a failed read is no answer, as one that never came
+    if (done) { if (!fail.includes(STORE)) nativeLate(saved, extra); return; }   // late: what it did read goes back (tryline.v1 and every save it could read); a player it could not stays listed
     if (!fail.includes(STORE)) nativeApp.hold = false;       // tryline.v1's own copy unread: nothing copied over it, as when Preferences is slow
     finish(saved, extra);
   }), () => { nativeApp.hold = false; finish(null); });
