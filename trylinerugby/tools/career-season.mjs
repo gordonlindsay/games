@@ -675,18 +675,21 @@ async function browserChecks() {
       ok(json(pad) === json(['cd-back', 's-career']), `${w}x${h}: a controller on the draw lands on Back to Career, and Back goes to the hub (${json(pad)})`);
       // the dilemma card (20 Dec 2026): it opens with a picture on every choice; a controller's first press lands on the first choice and
       // pressing it answers and brings the hub back with the ring on Play Match; B on the card goes to the menu, never into a match; and the
-      // keyboard's Enter on a choice answers it too, its focus then on Play Match
-      const card = await page.evaluate(src => {
+      // keyboard's Enter on a choice answers it too, its focus then on Play Match. (21 Dec 2026, the review of the T1 and T2 fix) a controller's
+      // press in the card's first T.careerLife.hold ms is held, as a tap is, so a mash answers nothing: pressed once it has been up, it answers
+      const card = await page.evaluate(async src => {
         (0, eval)(src);
         const T = window.__tryline, $ = id => document.getElementById(id), screen = () => [...document.querySelectorAll('.screen')].find(x => !x.hidden).id, out = {};
         out.open = !$('cr-ask').hidden && $('cr-hub').hidden && [...document.querySelectorAll('#cr-dilemma .cr-opt')].every(b => b.querySelector('svg.dk-art') && b.querySelector('svg.dk-art').getBoundingClientRect().height >= 60);
         const first = T.navMove(0, 0, 0); out.first = first && first.dataset.o;
+        T.navPress(0); out.held = !$('cr-ask').hidden && T.career.last()?.kind !== 'dilemma';
+        await new Promise(r => setTimeout(r, T.careerLife.hold + 50));
         T.navPress(0); out.after = [screen(), !$('cr-ask').hidden, !$('cr-play').hidden, T.debug.focus() && T.debug.focus().id];
         T.career.set(null); T.debug.goHome(); (0, eval)(src);
         T.navBack(0); out.back = [screen(), !!T.debug.focus() && T.debug.focus().id];
         return out;
       }, PRELUDE + '\n' + STATES['hub-dilemma']);
-      ok(card.open && card.first === '0' && json(card.after) === json(['s-career', false, true, 'cr-play']) && card.back[0] === 's-home', `${w}x${h}: the dilemma card: a picture on each choice, the first press on the first choice, pressed it answers and the hub is back with the ring on Play Match, B goes to the menu (${json(card)})`);
+      ok(card.open && card.first === '0' && card.held && json(card.after) === json(['s-career', false, true, 'cr-play']) && card.back[0] === 's-home', `${w}x${h}: the dilemma card: a picture on each choice, the first press on the first choice, pressed it answers and the hub is back with the ring on Play Match, B goes to the menu (${json(card)})`);
       await page.evaluate(src => { (0, eval)(src); document.querySelector('#cr-dilemma .cr-opt').focus(); }, PRELUDE + '\n' + STATES['hub-dilemma']);
       await page.keyboard.press('Enter');
       const keys = await page.evaluate(() => [document.activeElement && document.activeElement.id, document.getElementById('cr-ask').hidden, document.getElementById('cr-play').hidden]);

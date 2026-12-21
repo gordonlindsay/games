@@ -557,14 +557,15 @@ const withId = (cr, id) => { cr.season.id = id; return cr; };
   ok(shown() === 's-career' && !$('cr-ask').hidden && L.dilemma(cr) && L.dilemma(cr).id === 'pizza', 'and the Career box opens the card again, still waiting');
   // (21 Dec 2026, the build 17 playtest, T1 and T2) the card comes up where Start Career, the Career box or full time's Continue was: for
   // L.hold a pointer's tap on it (a click with a count, or one whose finger went down after the card came up) does nothing, so the second
-  // tap of a double tap neither answers it nor goes back to the menu. The keyboard's Enter and a controller's press (no count, no finger)
-  // are never held. Here Back to Menu; each choice is held the same way (tools/career.mjs presses them with a finger in Chromium)
+  // tap of a double tap neither answers it nor goes back to the menu. The keyboard's Enter (no count, no finger) is never held; a
+  // controller's press is (the review of that fix: a pad mashed answered it, tools/career.mjs). Here Back to Menu; each choice is held the
+  // same way (tools/career.mjs presses them with a finger in Chromium)
   const back = ev => { $('cr-ask-back').fire('click', ev); return shown(); };
   ok(back({ detail:1 }) === 's-career' && back({ detail:2 }) === 's-career' && !$('cr-ask').hidden && L.dilemma(cr).id === 'pizza', `just up, a tap on Back to Menu does nothing for ${L.hold}ms (the second tap of the one that brought the card)`);
   fireDoc('pointerdown', { pointerType:'touch' });
   ok(back({ detail:0 }) === 's-career', 'nor a tap whose finger went down after the card came up, whatever its click says (iOS)');
   L.settle(); ok(back({ detail:1 }) === 's-home', 'the moment gone, a tap on it goes to the menu');
-  $('b-career').click(); ok(back({ detail:0 }) === 's-home', 'Enter or a controller on it the moment the card is up goes at once');
+  $('b-career').click(); ok(back({ detail:0 }) === 's-home', 'Enter on it the moment the card is up goes at once');
   // (21 Dec 2026, the review of that fix) a press that went down inside the hold and was lifted after it is held by where it went down
   // (a finger resting 400ms answered the card); and a mash is held for as long as it goes on, a tap within the hold of a held one held too
   {

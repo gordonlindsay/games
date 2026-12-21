@@ -281,13 +281,13 @@ function playTest(real, kicker) {
   ok(step(() => U.squadOpen('pick')) === 's-coach-squad' && U.sel().size === U.HC.squad && !$('hq-go').disabled, 'Squad Day: Pick For Me\'s 12 already picked, Announce Squad on');
   // (21 Dec 2026, the build 17 playtest, T3) the squad screen comes up where Pick Squad was: for a moment (T.careerLife.hold) a pointer's
   // tap on it does nothing, so a double tap's second neither announces, picks for him nor goes back (the men: section 11, in Chromium).
-  // The keyboard's Enter and a controller's press (a click with no count) are never held.
+  // The keyboard's Enter (a click with no count, no finger) is never held; a controller's press is (section 11).
   const hold = T.careerLife.hold, stage0 = U.get().stage, job0 = JSON.stringify(U.get());
   ok(step(() => { for (const id of ['hq-go', 'hq-auto', 'hq-back']) $(id).fire('click', { detail:1 }); }) === '' && U.get().stage === stage0 && U.sel().size === U.HC.squad, `just up, a tap on Announce Squad, Pick For Me or Back does nothing for ${hold}ms`);
   if (U.get().stage !== stage0) U.set(JSON.parse(job0));   // a failure here leaves the rest to run on Squad Day
   await new Promise(r => setTimeout(r, hold + 30));
   ok(step(() => $('hq-back').fire('click', { detail:1 })) === 's-coach', 'the moment gone, a tap on Back goes to the hub');
-  ok(step(() => U.squadOpen('pick')) === 's-coach-squad' && step(() => $('hq-back').fire('click', { detail:0 })) === 's-coach', 'Enter or a controller on Back the moment the screen is up goes at once');
+  ok(step(() => U.squadOpen('pick')) === 's-coach-squad' && step(() => $('hq-back').fire('click', { detail:0 })) === 's-coach', 'Enter on Back the moment the screen is up goes at once');
   U.squadOpen('pick');
   const one = [...U.sel()][0]; U.squadTap(one); ok(U.sel().size === U.HC.squad - 1 && $('hq-go').disabled, 'one out: 11, Announce Squad off'); U.squadTap(one);
   ok(step(() => $('hq-go').click()) === 's-coach' && U.get().stage === 'tests' && $('hk-play').textContent === 'Pick Team', 'announced: the hub, Pick Team');
@@ -442,7 +442,8 @@ function playTest(real, kicker) {
 // 11. in Chromium (where Playwright is installed; 21 Dec 2026, the build 17 playtest, T3): a quick double tap on Pick Squad took a man out
 //     (12 to 11) or put one in (13) on the squad screen that comes up where Pick Squad was. At 844x390, 667x375 and 568x320, a real touch
 //     double tap 100ms apart, and a mouse's double click at 844x390, at a point on both Pick Squad and a man, leave the 12 as they were; the
-//     same tap 500ms on takes the man out.
+//     same tap 500ms on takes the man out. The review of that fix (21 Dec 2026): a controller mashed on Pick Squad, a press every 100ms,
+//     reached Announce Squad (the screen's first focus) and announced the squad; now nothing is pressed until a pause.
 await (async () => {
   const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default;
   const { fileURLToPath } = await import('node:url'), { resultsServe } = await import('./results-serve.mjs');
@@ -488,6 +489,18 @@ await (async () => {
       const after = JSON.parse(await read(page));
       ok(after[0] && after[0].length !== H.HC.squad, `${kind}: the same tap 500ms on counts (${after[0] && after[0].length} picked)`);
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    {
+      const { ctx, page, errors } = await open(844, 390, false);
+      await page.evaluate(() => { const T = window.__tryline; T.home.ring(document.getElementById('hk-play')); });
+      for (let i = 0; i < 7; i++) { await page.evaluate(() => window.__tryline.navPress(0)); await wait(100); }
+      const mash = JSON.parse(await read(page));
+      ok(mash[1] === 's-coach-squad' && mash[2] === 'squad' && mash[0] && mash[0].length === H.HC.squad, `a controller mashed on Pick Squad, a press every 100ms: the squad screen, the 12 as they were, nothing announced (${mash[1]}, ${mash[2]}, ${mash[0] && mash[0].length})`);
+      await wait(500); await page.evaluate(() => window.__tryline.navPress(0)); await wait(100);
+      const then = JSON.parse(await read(page));
+      ok(then[2] === 'tests' && then[1] === 's-coach', `and a press after a pause counts: Announce Squad (${then[1]}, ${then[2]})`);
+      ok(!errors.length, `the controller: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
   } finally { await browser.close(); server.close(); }

@@ -350,13 +350,15 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (best) setFocus(best);
   return best;
 }
+let navPressing = false;                                   // a controller's press is clicking: careerTapEarly (src/career-life.js) holds one that comes too soon
+function navClick(el) { navPressing = true; try { el.click(); } finally { navPressing = false; } }
 function navPress(seat) {
   logNav('press', seat);
-  if (!navOwner(seat)) { const el = navSide(seat); if (el && el.click) { el.click(); return true; } return false; }
+  if (!navOwner(seat)) { const el = navSide(seat); if (el && el.click) { navClick(el); return true; } return false; }
   const layer = navLayer(); if (!layer) return false;
   if (layer.id === 's-teams' && typeof pickPress === 'function' && pickPress(seat)) return true;   // 2 Players: each seat sets its own side, then Kick Off
   if (!focusEl || !navCands(layer).includes(focusEl)) { navMove(seat, 0, 0); return false; }
-  if (focusEl.click) focusEl.click();
+  if (focusEl.click) navClick(focusEl);
   return true;
 }
 function navBack(seat) {

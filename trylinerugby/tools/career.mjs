@@ -1174,9 +1174,9 @@ async function browserChecks() {
    with Captain, stamina 34 to 36, saved), or Back to Menu took him home. At 844x390, 667x375 and 568x320, a real touch double tap 100ms
    apart, at a point on both the button and a button of the card that takes its place, changes nothing: his skills, Energy, Morale and Team
    Spirit, a story's answer, careerLast, the screen and the save. The same tap 500ms on answers. A mouse's double click is held too.
-   Enter held on Start Career answers nothing, and Enter or a controller's press on a choice the moment the card is up answers it at once.
+   Enter held on Start Career answers nothing, and Enter on a choice the moment the card is up answers it at once.
    The review of that fix (21 Dec 2026): a second press that goes down 100ms after the card and is lifted 400ms later (a finger resting, or a
-   mouse held) is held too. */
+   mouse held) is held too; and a controller mashed (a press every 100ms) answers nothing, while a press after a pause answers. */
 async function tapThrough(browser, base, SAVE) {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const START = { name:'Sam', pos:'B', num:10, league:'sur', cat:'men', proMode:false };
@@ -1227,7 +1227,7 @@ async function tapThrough(browser, base, SAVE) {
     ok(held1 === held0, `${kind}: a second press down 100ms after the first and lifted 400ms later, on ${on}, is held too (${held0 === held1 ? 'unchanged' : held0 + ' -> ' + held1})`);
     await ctx.close();
   }
-  // the keyboard and a controller: never held, and neither presses through
+  // the keyboard: never held, and never presses through; a controller: its press held as a tap is, a mash for as long as it goes on
   for (const how of ['Enter', 'pad']) {
     const { ctx, page, errors } = await open(844, 390, false); await FLOWS['Start Career'].setup(page);
     if (how === 'Enter') { await page.focus('#cn-go'); await page.keyboard.down('Enter'); for (let i = 0; i < 4; i++) { await wait(35); await page.keyboard.down('Enter'); } await page.keyboard.up('Enter'); }
@@ -1235,10 +1235,13 @@ async function tapThrough(browser, base, SAVE) {
     await wait(100);
     const held = await page.evaluate(() => ({ up:!document.getElementById('cr-ask').hidden, last:window.__tryline.career.last()?.kind || null }));
     ok(held.up && held.last !== 'dilemma', `${how === 'Enter' ? 'Enter held on Start Career (its repeats)' : 'a controller\'s second press after Start Career'}: the card is up, unanswered (${JSON.stringify(held)})`);
-    if (how === 'Enter') { await page.evaluate(() => document.querySelector('#cr-dilemma .cr-opt').focus()); await page.keyboard.press('Enter'); }
-    else await page.evaluate(() => window.__tryline.navPress(0));
-    await wait(60);
-    ok(await page.evaluate(() => window.__tryline.career.last()?.kind === 'dilemma'), `${how} on a choice the moment the card is up answers it at once`)
+    if (how === 'Enter') { await page.evaluate(() => document.querySelector('#cr-dilemma .cr-opt').focus()); await page.keyboard.press('Enter'); await wait(60); }
+    else {
+      for (let i = 0; i < 6; i++) { await page.evaluate(() => window.__tryline.navPress(0)); await wait(100); }
+      ok(await page.evaluate(() => !document.getElementById('cr-ask').hidden && window.__tryline.career.last()?.kind !== 'dilemma'), 'a controller mashed on the card, a press every 100ms for 600ms: nothing answered');
+      await wait(500); await page.evaluate(() => window.__tryline.navPress(0)); await wait(60);
+    }
+    ok(await page.evaluate(() => window.__tryline.career.last()?.kind === 'dilemma'), how === 'Enter' ? 'Enter on a choice the moment the card is up answers it at once' : 'and a press after a pause answers it')
     ok(!errors.length, `${how}: no page errors (${errors.join('; ')})`);
     await ctx.close();
   }

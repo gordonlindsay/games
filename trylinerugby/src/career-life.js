@@ -235,18 +235,20 @@ function careerLifeRender(cr) {
    home's Career box or full time's Continue was, so the second tap of a quick double tap answered it, or took him back to the menu; and
    Head Coach's squad screen where Pick Squad was, which took a man out (T3, hkSquadAt in ui-coach.js). For CAREER_PICK_HOLD after such a
    screen comes up a pointer's tap on it does nothing. A pointer's tap is a click with a count (detail 1 and up), or one whose finger
-   went down after the screen came up (careerDownAt, in case a phone's click carries no count). The keyboard's Enter and a controller's
-   press (el.click()) are neither, so they are never held; neither can press through anyway (showScreen blurs the focus, a held key's
-   repeat presses nothing, and a pad's first press on a new screen only places the ring).
-   The review of that fix (21 Dec 2026): a press that went down inside the hold and was lifted after it (a finger resting 400ms) is held by
-   where it went down, not where it lifted. And a mash (a child's thumb or finger, again and again) is held for as long as it goes on: a
-   press that comes within the hold of a held one is held too, so only a press after a pause counts. The first that counts ends it, so men
-   picked in quick succession on Squad Day are each picked. */
+   went down after the screen came up (careerDownAt, in case a phone's click carries no count). The keyboard's Enter is neither, so it is
+   never held; it cannot press through anyway (showScreen blurs the focus, and a held key's repeat presses nothing).
+   The review of that fix (21 Dec 2026) found two ways round it, both now held:
+   - a press that went down inside the hold and was lifted after it (a finger resting 400ms): held by where it went down, not where it lifted;
+   - a controller mashed (navPress, every 100 or 200ms): its first press on a new screen only places the ring, and the next ones answered
+     the card or announced the squad. A controller's press inside the hold is held now, as Play Match holds every input after an answer.
+   And a mash (a child's thumb, finger or button, again and again) is held for as long as it goes on: a press that comes within the hold of
+   a held one is held too, so only a press after a pause counts. The first that counts ends it, so men picked in quick succession on Squad
+   Day are each picked. */
 let careerAskAt = -Infinity, careerDownAt = -Infinity, careerHeldAt = -Infinity;   // when the card last came up (careerOpen); when a finger or a button last went down; when a press was last held
 document.addEventListener('pointerdown', () => { careerDownAt = performance.now(); }, true);
 function careerTapEarly(e, at) {
-  const now = performance.now(), down = careerDownAt > at;
-  if (!(e && e.detail) && !down) return false;                // the keyboard's Enter and a controller's press: never held
+  const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing, down = !pad && careerDownAt > at;
+  if (!pad && !(e && e.detail) && !down) return false;        // the keyboard's Enter: never held
   const held = now - at < CAREER_PICK_HOLD || (down && careerDownAt - at < CAREER_PICK_HOLD) || (careerHeldAt > at && now - careerHeldAt < CAREER_PICK_HOLD);
   if (held) careerHeldAt = now;
   return held;
