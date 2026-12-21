@@ -531,7 +531,7 @@ function applyDuel(c) {
       break;
     }
     case 'block:pass':
-      doPass(O, R, { skip:[U] }); break;
+      doPass(O, R, { skip:[U], heard:c.lastEvt >= c.rel }); break;   // the close-up sounded its release: the same pass, not heard again
   }
 }
 function duelResume(c) {

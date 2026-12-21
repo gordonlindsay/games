@@ -676,6 +676,29 @@ function loadAlone(html) {
   ok(/sounds\.html/.test(readme) && /## Sound/.test(readme), 'README describes the sound and the page');
 }
 
+// 12. one thing, one sound: a pass is heard once however it is played
+{
+  const cues = []; globalThis.__sfxSpy = (k, ct) => cues.push(k);
+  const up = () => T.update(STEP), until = (p, n = 3000) => { for (let i = 0; i < n && !p(); i++) up(); return p(); };
+  const passes = () => cues.filter(k => k === 'pass').length;
+  // A Block close-up the defender loses: the release is heard in the close-up, and the same pass thrown in play is not heard again (build 17
+  // played it twice, 1.2s apart). With no tap, an early tap, a tap in the window or after it, with and without the passer's dummy, on each level
+  for (const diff of [0, 1, 2]) for (const [label, at] of [['no tap', null], ['an early tap', 0.40], ['a tap in the window', 'win'], ['a tap after the window', 'late']]) for (const dummy of [false, true]) {
+    reseed(31 + diff); set.kids = false; T.newMatch(0, 1, { halfLen:240, diff, headless:false, duels:'live' });
+    D.stage('block'); const c = T.forceDuel('block');
+    if (dummy && !c.dummy) { c.dummy = true; c.rel = 1.05; c.tk = c.rel + 0.30; c.centre = c.tk; c.win = [c.centre - c.wid/2, c.centre + c.wid/2]; c.endT = c.centre + 0.45; }
+    cues.length = 0;
+    const when = at === 'win' ? c.centre : at === 'late' ? c.win[1] + 0.02 : at;
+    until(() => c.res || (when != null && c.t >= when), 400);
+    if (!c.res && when != null) { T.input.aPressed = true; up(); }
+    until(() => T.M.phase !== 'cut'); until(() => T.M.ball.state !== 'air', 400);
+    ok(passes() === 1, `a Block close-up on ${['Easy', 'Normal', 'Hard'][diff]}, ${label}${c.dummy ? ', after a dummy' : ''}: the one pass is heard once (${passes()}, verdict ${c.out})`);
+  }
+  { reseed(40); T.newMatch(0, 1, { halfLen:240, diff:1, headless:false, duels:'instant' }); D.stage('block'); cues.length = 0; const c = T.forceDuel('block'); until(() => T.M.ball.state !== 'air', 400);
+    ok(passes() === (['pass', 'intercept', 'knock'].includes(c.out) ? 1 : 0), `a Block played instantly: one pass sound or none (${passes()}, ${c.out})`); }
+  globalThis.__sfxSpy = null; D.exitMatch();
+}
+
 ok(bad.length === 0, `no recipe asked an AudioParam for a value a browser refuses (${JSON.stringify(bad.slice(0, 3))})`);
 console.log(`Sound: ${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;

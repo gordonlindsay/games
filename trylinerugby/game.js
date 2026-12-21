@@ -12289,7 +12289,7 @@ function doPass(from, to, o) {
   if (M.career) careerLifePass(from, to);                  // a career match: a pass to or from your player, for Team Spirit
   if (o.long) { st('long'); st('long' + from.team); }
   if (isHuman(from.team)) setCtrl(from.team, to);
-  sfx('pass');
+  if (!o.heard) sfx('pass');                               // o.heard: a Block close-up already played this release
 }
 function kickBall(team, x0, y0, x1, y1, T, H, kind) {
   const b = M.ball, d = dirOf(team);
@@ -14384,7 +14384,7 @@ function applyDuel(c) {
       break;
     }
     case 'block:pass':
-      doPass(O, R, { skip:[U] }); break;
+      doPass(O, R, { skip:[U], heard:c.lastEvt >= c.rel }); break;   // the close-up sounded its release: the same pass, not heard again
   }
 }
 function duelResume(c) {
