@@ -109,7 +109,9 @@ let eight = null, eightJob = null;
 {
   S.setTier('free');
   fresh('WAL', 9); let o = H.skip(3, OFF), j = H.get();
-  ok(o.stop && o.stop.id === 'locked' && j.stage === 'done' && j.win === 'champ' && j.year === 1 && o.tests === 5 && o.windows.length === 0, 'on the free tier: year 1\'s Championship played, stopped at its end, the job kept');
+  ok(o.stop && o.stop.id === 'locked' && j.stage === 'done' && j.win === 'champ' && j.year === 1 && o.tests === 5, 'on the free tier: year 1\'s Championship played, stopped at its end, the job kept');
+  // (21 Dec 2026, the review) the window it played is in the summary, though the Full Game stopped it on that window's last screen
+  ok(o.windows.length === 1 && o.windows[0].year === 1 && o.windows[0].kind === 'champ' && o.windows[0].w + o.windows[0].d + o.windows[0].l === 5 && o.windows[0].place >= 1, `and its summary shows that Championship: ${canon(o.windows)}`);
   const still = () => canon({ ...H.get(), skip:null });   // the choices are kept as Skip Ahead is pressed; nothing else may move
   const before = still(); o = H.skip(1, OFF);
   ok(o.stop && o.stop.id === 'locked' && o.tests === 0 && still() === before, 'and again: nothing moves');
@@ -117,6 +119,17 @@ let eight = null, eightJob = null;
   const before2 = still(); o = H.skip('window', OFF);
   ok(o.stop && o.stop.id === 'locked' && o.tests === 0 && still() === before2, 'back on the free tier past year 1\'s Championship: the Summer Tests\' Squad Day refused, nothing moves');
   S.setTier(null);
+}
+
+// 4b. (21 Dec 2026, the review) the summary covers the whole skip: a World Cup's how far (finish, from the cup), every trophy a kind
+{
+  let seen = 0;
+  for (const nat of ['NZL', 'RSA', 'FRA', 'ENG', 'ITA']) {
+    fresh(nat, 3); const o = H.skip(5, OFF);
+    for (const w of o.windows.filter(w => w.kind === 'world')) { seen++; ok(typeof w.finish === 'string' && w.finish.length > 0 && (w.won ? /Winners/.test(w.finish) : true), `${nat}: the World Cup window says how far (${w.finish}${w.won ? ', won' : ''})`); }
+    ok(o.trophies.every(t => ['league', 'triple', 'world'].includes(t.kind)) && canon(o.trophies.map(t => t.kind + t.year)) === canon(H.get().trophies.map(t => t.kind + t.year)), `${nat}: the summary's trophies are the cabinet's (${o.trophies.map(t => t.kind + ' ' + t.year).join(', ') || 'none'})`);
+  }
+  ok(seen >= 5, `a World Cup in each five-year skip (${seen})`);
 }
 
 // 5. never while a Test is under way, in practice, or with a bad target

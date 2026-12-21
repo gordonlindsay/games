@@ -605,7 +605,7 @@ const hcStarIds = m => (typeof TRAITS === 'undefined' ? [] : TRAITS.filter(tr =>
 /* Skip Ahead: Instant in bulk, to `to` (HC_SKIP_TO), Pick For Me picking every squad and every seven, close seasons running themselves,
    stopping at the Full Game's refusals and at each stop switched on. Saves once a year and once at the end. The summary, or null when
    it cannot start (a Test under way, practice, no job, a bad `to`):
-   { to, from:{ year, win }, at:{ year, win, stage }, stop:{ id, line } | null, tests, w, d, l, windows:[{ year, kind, place, w, d, l, won, met }],
+   { to, from:{ year, win }, at:{ year, win, stage }, stop:{ id, line } | null, tests, w, d, l, windows:[{ year, kind, place, w, d, l, won, met, finish }],
      trophies:[{ kind, year }], debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms } */
 function hcSkip(to, stops) {
   const hc = headCoach;
@@ -633,11 +633,11 @@ function hcSkip(to, stops) {
       } else if (hc.stage === 'done') {
         if (to === 'window' && steps) break;
         const o = hcOutcome(hc);
-        if (!hcAdvance()) { stopAt('locked'); break; }
-        out.windows.push({ year:o.year, kind:o.kind, place:o.place, w:o.w, d:o.d, l:o.l, won:o.won, met:o.met });
+        out.windows.push({ year:o.year, kind:o.kind, place:o.place, w:o.w, d:o.d, l:o.l, won:o.won, met:o.met, ...(o.finish ? { finish:o.finish } : null) });   // the window as it ended (a World Cup's how far), even where the Full Game stops the skip on its last screen
         if (o.kind === 'champ' && o.won) out.trophies.push({ kind:'league', year:o.year });
         if (o.triple) out.trophies.push({ kind:'triple', year:o.year });
         if (o.kind === 'world' && o.won) out.trophies.push({ kind:'world', year:o.year });
+        if (!hcAdvance()) { stopAt('locked'); break; }
         missed = o.target && !o.met ? missed + 1 : 0;
         if (hc.stage === 'close') {                     // the year's end: its retirements, and who has earned a star
           const R = hc.report || { retired:[] };

@@ -1003,6 +1003,33 @@ await (async () => {
       ok(!errors.length, `${lang} ${w}x${h}: the fullest sheet, no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
+    // (21 Dec 2026, the review of Head Coach v2) Skip Ahead's summary over five years showed only the last six windows (Year 1 and 2 left
+    // out), a World Cup's place blank, trophies as "Championship 5", and its records cut to 9px in French at 568x320. Now a year a row: every
+    // year of the skip, how the World Cup ended, "Championship (Years 2, 5)", 12px or more and no scroll, in all five languages
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[568, 320], [667, 375], [844, 390]]) {
+      const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+      const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
+      await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, save);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(lang => {
+        const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id), out = [];
+        if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
+        for (const nat of ['NZL', 'ENG', 'ITA']) {
+          U.end(); U.start({ nat, cat:'men', seed:5 }); U.hub(); U.skipOpen(); U.skipState().to = 5; for (const k in U.skipState().stops) U.skipState().stops[k] = false;
+          const o = U.skipGo() && U.skipped(); if (!o) { out.push({ nat, none:true }); continue; }
+          const scr = $('s-coach-skipped'), tb = document.querySelector('.hg-res'), box = tb.parentNode.getBoundingClientRect(), tds = [...tb.querySelectorAll('td')];
+          const years = new Set(o.windows.map(x => x.year)).size, world = o.windows.find(x => x.kind === 'world');
+          out.push({ nat, rows:tb.querySelectorAll('tr').length, years, small:Math.min(...tds.map(t => parseFloat(getComputedStyle(t).fontSize))), cut:tds.some(t => t.getBoundingClientRect().right > box.right + 1 || t.scrollWidth > t.clientWidth + 1), scroll:scr.scrollHeight - scr.clientHeight,
+            worldText:world ? tb.rows[[...new Set(o.windows.map(x => x.year))].indexOf(world.year)].cells[2].textContent.trim() : '-',
+            trophies:o.trophies.length, cups:$('hg-body').querySelectorAll('.hy-list')[1].querySelector('.hg-row').textContent.trim() });
+        }
+        return { lang:T.lang ? T.lang.get() : 'en', out };
+      }, lang);
+      for (const x of r.out) ok(r.lang === lang && !x.none && x.rows === x.years && x.small >= 12 && !x.cut && x.scroll <= 1 && x.worldText && x.worldText !== '-' && (!x.trophies || /[(（]/.test(x.cups)), `${lang} ${w}x${h} ${x.nat}: five years' summary, a year a row (${x.rows} of ${x.years}), ${x.small}px or more, nothing cut, scrolls ${x.scroll}; the World Cup "${x.worldText}"; ${x.cups}`);
+      ok(!errors.length, `${lang} ${w}x${h}: the summary, no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
 })();
 

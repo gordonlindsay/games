@@ -2423,6 +2423,8 @@ LANG_WORDS.fr = {
   "Rename":"Renommer",
   "{0} has it in this seven.##a special skill":"{0} l’a dans l’équipe de ce Test.",
   "None.##special skills":"Aucun.",
+  "{1} (Year {2})":"{1} (Année {2})",
+  "{1} (Years {2})":"{1} (Années {2})",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4627,6 +4629,8 @@ LANG_WORDS.es = {
   "Rename":"Renombrar",
   "{0} has it in this seven.##a special skill":"{0} lo tiene en el equipo de este Test.",
   "None.##special skills":"Ninguno.",
+  "{1} (Year {2})":"{1} (Año {2})",
+  "{1} (Years {2})":"{1} (Años {2})",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6831,6 +6835,8 @@ LANG_WORDS.it = {
   "Rename":"Rinomina",
   "{0} has it in this seven.##a special skill":"Ce l’ha {0} nella squadra di questo Test.",
   "None.##special skills":"Nessuna.",
+  "{1} (Year {2})":"{1} (Anno {2})",
+  "{1} (Years {2})":"{1} (Anni {2})",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -9035,6 +9041,8 @@ LANG_WORDS.ja = {
   "Rename":"名前を変更",
   "{0} has it in this seven.##a special skill":"この試合のメンバーでは{0}が持っている。",
   "None.##special skills":"なし。",
+  "{1} (Year {2})":"{1}（{2}年目）",
+  "{1} (Years {2})":"{1}（{2}年目）",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -19224,7 +19232,7 @@ const hcStarIds = m => (typeof TRAITS === 'undefined' ? [] : TRAITS.filter(tr =>
 /* Skip Ahead: Instant in bulk, to `to` (HC_SKIP_TO), Pick For Me picking every squad and every seven, close seasons running themselves,
    stopping at the Full Game's refusals and at each stop switched on. Saves once a year and once at the end. The summary, or null when
    it cannot start (a Test under way, practice, no job, a bad `to`):
-   { to, from:{ year, win }, at:{ year, win, stage }, stop:{ id, line } | null, tests, w, d, l, windows:[{ year, kind, place, w, d, l, won, met }],
+   { to, from:{ year, win }, at:{ year, win, stage }, stop:{ id, line } | null, tests, w, d, l, windows:[{ year, kind, place, w, d, l, won, met, finish }],
      trophies:[{ kind, year }], debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms } */
 function hcSkip(to, stops) {
   const hc = headCoach;
@@ -19252,11 +19260,11 @@ function hcSkip(to, stops) {
       } else if (hc.stage === 'done') {
         if (to === 'window' && steps) break;
         const o = hcOutcome(hc);
-        if (!hcAdvance()) { stopAt('locked'); break; }
-        out.windows.push({ year:o.year, kind:o.kind, place:o.place, w:o.w, d:o.d, l:o.l, won:o.won, met:o.met });
+        out.windows.push({ year:o.year, kind:o.kind, place:o.place, w:o.w, d:o.d, l:o.l, won:o.won, met:o.met, ...(o.finish ? { finish:o.finish } : null) });   // the window as it ended (a World Cup's how far), even where the Full Game stops the skip on its last screen
         if (o.kind === 'champ' && o.won) out.trophies.push({ kind:'league', year:o.year });
         if (o.triple) out.trophies.push({ kind:'triple', year:o.year });
         if (o.kind === 'world' && o.won) out.trophies.push({ kind:'world', year:o.year });
+        if (!hcAdvance()) { stopAt('locked'); break; }
         missed = o.target && !o.met ? missed + 1 : 0;
         if (hc.stage === 'close') {                     // the year's end: its retirements, and who has earned a star
           const R = hc.report || { retired:[] };
@@ -38649,7 +38657,7 @@ $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)
    runs it (hcSkip) and shows its summary. The choices are the job's (hc.skip), kept for next time. */
 let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null;
 const HK_TO = { test:K_('Next Test'), window:K_('End of Window'), year:K_('End of Year') };
-const HK_SKIP_ROWS = 6;                                // the summary's results: the last six windows (three years) in 375, every one of a shorter skip
+const HK_SKIP_ROWS = 6;                                // the summary's results: a year a row, six rows in 320 (five years and the one it started in; any earlier summed in the first)
 function hcSkipOpen() {
   const hc = headCoach; if (!hc || hc.live) { hcHubOpen(); return; }
   hkSkip = hcSkipClean(hc.skip);
@@ -38682,19 +38690,29 @@ function hcSkipGo() {
 }
 $('hf-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcSkipGo(); });
 $('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcHubOpen(); });
-/* The summary: where it got to and why it stopped, the results by window, the trophies, the debuts, the retirements, the biggest risers. */
+/* The summary: where it got to and why it stopped, the results by year, the trophies, the debuts, the retirements, the biggest risers. */
 function renderHcSkipped() {
   const hc = headCoach, o = hkSkipped, me = hkMe(hc);
   $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Year {0}', o.at.year) : T_('Year {0} to Year {1}', o.from.year, o.at.year));
   $('hg-line').textContent = o.stop ? pressSay(o.stop.line) : ''; $('hg-line').hidden = !o.stop;
-  const place = w => (w.place ? ordinal(w.place) : w.kind === 'summer' ? (w.won ? T_('Series Won') : T_('Series Lost')) : w.won ? T_('Winners') : '');
-  const wdl = w => `${w.w}-${w.d}-${w.l}`;
-  const rows = o.windows.slice(-HK_SKIP_ROWS).map(w => `<tr${w.met ? '' : ` class="miss" title="${esc(T_('Target missed'))}"`}><td data-fit>${esc(T_('Year {0}', w.year))}</td><td data-fit>${esc(T_(HC_WINDOWS[w.kind]))}</td><td data-fit>${esc(place(w))}</td><td>${wdl(w)}</td></tr>`).join('');
+  const place = w => (w.place ? ordinal(w.place) : w.kind === 'summer' ? (w.won ? T_('Series Won') : T_('Series Lost')) : w.won ? T_('Winners') : w.finish ? T_(w.finish) : '');   // a World Cup's how far (Quarter-Finalists)
+  const wdl = w => `${w.w}-${w.d}-${w.l}`, add = (a, w) => ({ w:a.w + w.w, d:a.d + w.d, l:a.l + w.l }), none = { w:0, d:0, l:0 };
+  // the results a year a row (the review, 21 Dec 2026: a window a row ran past six, so a 5-year skip lost its first two years, and was too
+  // wide in French at 568x320): the Championship's place, then how the Summer Tests or the World Cup ended (Series Won, Quarter-Finalists),
+  // each named for a screen reader and amber where its target was missed, then the year's record. Past HK_SKIP_ROWS years the earlier ones
+  // are summed in the first row (Year 1 to Year 2 · 16 Tests), so the summary always covers the whole skip.
+  const years = [];
+  for (const w of o.windows) { let y = years[years.length - 1]; if (!y || y.year !== w.year) years.push(y = { year:w.year, ws:[] }); y.ws.push(w); }
+  const cell = w => (w ? `<td${w.met ? '' : ' class="miss"'} title="${esc(T_(HC_WINDOWS[w.kind]) + (w.met ? '' : ' · ' + T_('Target missed')))}">${esc(place(w))}</td>` : '<td></td>');
+  const cut = years.length > HK_SKIP_ROWS ? years.slice(0, years.length - HK_SKIP_ROWS + 1) : [], shown = years.slice(cut.length);
+  const sum = cut.flatMap(y => y.ws).reduce(add, none);
+  const early = cut.length ? `<tr class="hg-early"><td colspan="3">${esc(T_('Year {0} to Year {1}', cut[0].year, cut[cut.length - 1].year) + ' · ' + TN_(sum.w + sum.d + sum.l, '{0} Test', '{0} Tests'))}</td><td>${wdl(sum)}</td></tr>` : '';
+  const rows = early + shown.map(y => `<tr><td>${esc(T_('Year {0}', y.year))}</td>${cell(y.ws.find(w => w.kind === 'champ'))}${cell(y.ws.find(w => w.kind !== 'champ'))}<td>${wdl(y.ws.reduce(add, none))}</td></tr>`).join('');
   const tests = o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
   const line = (lbl, list, none) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, 4).join(', ')) + (list.length > 4 ? ' +' + (list.length - 4) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;   // the label and its names on one line, wrapping
-  const cups = o.trophies.map(t => T_(t.kind === 'league' ? 'Championship' : t.kind === 'world' ? 'World Cup' : 'Triple Crown') + ' ' + t.year);
+  const cups = HC_KINDS.map(k => o.trophies.filter(t => t.kind === k).map(t => t.year)).map((ys, i) => (ys.length ? TN_(ys.length, '{1} (Year {2})', '{1} (Years {2})', T_(['Championship', 'Triple Crown', 'World Cup'][i]), ys.join(', ')) : '')).filter(Boolean);   // Championship (Years 2, 5): never "Championship 5", which read as five of them
   $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows || tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}</div>
-    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + ' +' + (r.to - r.from)), T_('None this time.'))}</div>`;
+    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 $('hg-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) { hkSkipped = null; hcHubOpen(true); } });
@@ -39468,7 +39486,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     shirtOptions:hcShirtOptions, mood:hcMood, blend:hcBlend, sideFor:hcSideFor, play:hcPlay, arm:hcArm, sim:hcSim, record:hcRecordResult, last:() => hcLast, outcome:hcOutcome, target:hcTargetFor, targetLine:hcTargetLine, targetText:hcTargetText,
     advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
     LAYERS:HC_LAYERS, SKIP_TO:HC_SKIP_TO, STOPS:HC_STOPS, STOP_LINES:HC_STOP_LINES, seedFor:hcSeedFor, seeded:hcSeeded, liveMark:hcLiveMark, liveTick:hcLiveTick, resolveLive:hcResolveLive, liveLoad:hcLiveLoad, liveClean:hcLiveClean, skip:hcSkip, skipClean:hcSkipClean, starIds:hcStarIds,
-    skipOpen:hcSkipOpen, skipGo:hcSkipGo, skipState:() => hkSkip, leftNew:() => hcLeftNew, first:id => DEFAULT_FOCUS[id](),
+    skipOpen:hcSkipOpen, skipGo:hcSkipGo, skipState:() => hkSkip, skipped:() => hkSkipped, leftNew:() => hcLeftNew, first:id => DEFAULT_FOCUS[id](),
     hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
     squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, shirtTap:n => { hkShirt = n; renderHcSheet(); }, playGo:hcPlayGo, simGo:hcSimGo,
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; },

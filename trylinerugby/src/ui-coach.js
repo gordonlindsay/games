@@ -577,7 +577,7 @@ $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)
    runs it (hcSkip) and shows its summary. The choices are the job's (hc.skip), kept for next time. */
 let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null;
 const HK_TO = { test:K_('Next Test'), window:K_('End of Window'), year:K_('End of Year') };
-const HK_SKIP_ROWS = 6;                                // the summary's results: the last six windows (three years) in 375, every one of a shorter skip
+const HK_SKIP_ROWS = 6;                                // the summary's results: a year a row, six rows in 320 (five years and the one it started in; any earlier summed in the first)
 function hcSkipOpen() {
   const hc = headCoach; if (!hc || hc.live) { hcHubOpen(); return; }
   hkSkip = hcSkipClean(hc.skip);
@@ -610,19 +610,29 @@ function hcSkipGo() {
 }
 $('hf-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcSkipGo(); });
 $('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcHubOpen(); });
-/* The summary: where it got to and why it stopped, the results by window, the trophies, the debuts, the retirements, the biggest risers. */
+/* The summary: where it got to and why it stopped, the results by year, the trophies, the debuts, the retirements, the biggest risers. */
 function renderHcSkipped() {
   const hc = headCoach, o = hkSkipped, me = hkMe(hc);
   $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Year {0}', o.at.year) : T_('Year {0} to Year {1}', o.from.year, o.at.year));
   $('hg-line').textContent = o.stop ? pressSay(o.stop.line) : ''; $('hg-line').hidden = !o.stop;
-  const place = w => (w.place ? ordinal(w.place) : w.kind === 'summer' ? (w.won ? T_('Series Won') : T_('Series Lost')) : w.won ? T_('Winners') : '');
-  const wdl = w => `${w.w}-${w.d}-${w.l}`;
-  const rows = o.windows.slice(-HK_SKIP_ROWS).map(w => `<tr${w.met ? '' : ` class="miss" title="${esc(T_('Target missed'))}"`}><td data-fit>${esc(T_('Year {0}', w.year))}</td><td data-fit>${esc(T_(HC_WINDOWS[w.kind]))}</td><td data-fit>${esc(place(w))}</td><td>${wdl(w)}</td></tr>`).join('');
+  const place = w => (w.place ? ordinal(w.place) : w.kind === 'summer' ? (w.won ? T_('Series Won') : T_('Series Lost')) : w.won ? T_('Winners') : w.finish ? T_(w.finish) : '');   // a World Cup's how far (Quarter-Finalists)
+  const wdl = w => `${w.w}-${w.d}-${w.l}`, add = (a, w) => ({ w:a.w + w.w, d:a.d + w.d, l:a.l + w.l }), none = { w:0, d:0, l:0 };
+  // the results a year a row (the review, 21 Dec 2026: a window a row ran past six, so a 5-year skip lost its first two years, and was too
+  // wide in French at 568x320): the Championship's place, then how the Summer Tests or the World Cup ended (Series Won, Quarter-Finalists),
+  // each named for a screen reader and amber where its target was missed, then the year's record. Past HK_SKIP_ROWS years the earlier ones
+  // are summed in the first row (Year 1 to Year 2 · 16 Tests), so the summary always covers the whole skip.
+  const years = [];
+  for (const w of o.windows) { let y = years[years.length - 1]; if (!y || y.year !== w.year) years.push(y = { year:w.year, ws:[] }); y.ws.push(w); }
+  const cell = w => (w ? `<td${w.met ? '' : ' class="miss"'} title="${esc(T_(HC_WINDOWS[w.kind]) + (w.met ? '' : ' · ' + T_('Target missed')))}">${esc(place(w))}</td>` : '<td></td>');
+  const cut = years.length > HK_SKIP_ROWS ? years.slice(0, years.length - HK_SKIP_ROWS + 1) : [], shown = years.slice(cut.length);
+  const sum = cut.flatMap(y => y.ws).reduce(add, none);
+  const early = cut.length ? `<tr class="hg-early"><td colspan="3">${esc(T_('Year {0} to Year {1}', cut[0].year, cut[cut.length - 1].year) + ' · ' + TN_(sum.w + sum.d + sum.l, '{0} Test', '{0} Tests'))}</td><td>${wdl(sum)}</td></tr>` : '';
+  const rows = early + shown.map(y => `<tr><td>${esc(T_('Year {0}', y.year))}</td>${cell(y.ws.find(w => w.kind === 'champ'))}${cell(y.ws.find(w => w.kind !== 'champ'))}<td>${wdl(y.ws.reduce(add, none))}</td></tr>`).join('');
   const tests = o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
   const line = (lbl, list, none) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, 4).join(', ')) + (list.length > 4 ? ' +' + (list.length - 4) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;   // the label and its names on one line, wrapping
-  const cups = o.trophies.map(t => T_(t.kind === 'league' ? 'Championship' : t.kind === 'world' ? 'World Cup' : 'Triple Crown') + ' ' + t.year);
+  const cups = HC_KINDS.map(k => o.trophies.filter(t => t.kind === k).map(t => t.year)).map((ys, i) => (ys.length ? TN_(ys.length, '{1} (Year {2})', '{1} (Years {2})', T_(['Championship', 'Triple Crown', 'World Cup'][i]), ys.join(', ')) : '')).filter(Boolean);   // Championship (Years 2, 5): never "Championship 5", which read as five of them
   $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows || tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}</div>
-    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + ' +' + (r.to - r.from)), T_('None this time.'))}</div>`;
+    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 $('hg-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) { hkSkipped = null; hcHubOpen(true); } });

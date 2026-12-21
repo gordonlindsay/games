@@ -2201,4 +2201,6 @@ LANG_WORDS.ja = {
   "Rename":"名前を変更",
   "{0} has it in this seven.##a special skill":"この試合のメンバーでは{0}が持っている。",
   "None.##special skills":"なし。",
+  "{1} (Year {2})":"{1}（{2}年目）",
+  "{1} (Years {2})":"{1}（{2}年目）",
 };

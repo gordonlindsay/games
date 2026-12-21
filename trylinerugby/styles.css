@@ -2841,8 +2841,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .hg-res td{padding:2px 5px 2px 0;white-space:nowrap;overflow-wrap:normal}
 .hg-res td:first-child{color:var(--chalk-dim)}
 .hg-res td:last-child{text-align:right;padding-right:0}
-.hg-res td:nth-child(2){width:100%}
-.hg-res tr.miss td:nth-child(3){color:#ff8a65}
+.hg-res td:nth-child(3){width:100%}   /* a year a row: its Championship's place, then the Summer Tests' or the World Cup's end, then the year's record */
+.hg-res td.miss{color:#ff8a65}
 
 .hr-news .hr-left{color:var(--chalk-dim)}
 @media (orientation:landscape) and (max-height:560px){
@@ -2865,4 +2865,5 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #s-coach-skip h2.title,#s-coach-skipped h2.title{font-size:30px}
   #s-coach-skip .wrap,#s-coach-skipped .wrap{gap:8px}
   .hg-lists .hy-list{padding:6px 10px;gap:4px}
+  .hg-row,.hg-row .hy-none{font-size:13px}   /* three trophies and four names a line in French still under Continue at 320 */
 }

@@ -2201,4 +2201,6 @@ LANG_WORDS.es = {
   "Rename":"Renombrar",
   "{0} has it in this seven.##a special skill":"{0} lo tiene en el equipo de este Test.",
   "None.##special skills":"Ninguno.",
+  "{1} (Year {2})":"{1} (Año {2})",
+  "{1} (Years {2})":"{1} (Años {2})",
 };

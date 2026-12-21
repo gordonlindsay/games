@@ -2201,4 +2201,6 @@ LANG_WORDS.it = {
   "Rename":"Rinomina",
   "{0} has it in this seven.##a special skill":"Ce l’ha {0} nella squadra di questo Test.",
   "None.##special skills":"Nessuna.",
+  "{1} (Year {2})":"{1} (Anno {2})",
+  "{1} (Years {2})":"{1} (Anni {2})",
 };
