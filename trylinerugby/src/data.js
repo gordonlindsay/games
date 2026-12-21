@@ -244,13 +244,27 @@ for (const c of LOCAL_DATA.counties) {    // every other county, A to Z
   for (const t of shared) LOCAL_VIEW[t.id] = c.key;
   TEAM_LISTS.push({ key:c.key, tier:2, name:c.label, county:c.county, wraps:c.wraps, teams:[...c.clubs, ...shared] });
 }
+/* The world's amateur leagues (the owner, 2026-12-18: top amateur tiers only, roughly levels 2 to 4: France's Pro D2, Nationale and Nationale 2,
+   Spain's División de Honor and División de Honor B, Italy's Serie A Elite and Serie A, Japan's League One Division 2 and 3 and its top regional
+   leagues, Argentina's URBA Top 14 and Torneo del Interior A). WORLD.on reads src/clubs-world.js (written from docs/clubs-world.json by
+   tools/clubs-world.mjs): one National list per league, after every other list, each club under its country on the team screen's ladder
+   (LIST_HOME: Spain is the one with no nation's side, so its name and hemisphere are written here). A league's pools, groups or zones are
+   its groups on the ladder (slugs: their keys), and a club picked from one plays its whole list. Every name is a place, in the web game and
+   the iPhone game alike. They are off the Championship's National tier but for your own club's list (champComps, src/ui-menus.js), and no
+   career offer comes from them (NATIONAL), as none comes from England's counties. Rated by league and place (WORLD_BAND, src/ratings.js).
+   Keys never change, lists only grow. WORLD='{"on":false}' (tools/harness.mjs) is the game before them, list for list. */
+const WORLD = { on:true };
+// WORLD_TUNE
+const WORLD_DATA = WORLD.on ? worldLeagues() : { sizes:{}, shorts:{}, lists:[] };   // a function declaration in src/clubs-world.js, after this file, hoisted
+const WORLD_NEW = new Set(WORLD_DATA.lists.flatMap(l => l.clubs));   // the new clubs, rated by their league and place (localRated, src/ratings.js)
+for (const w of WORLD_DATA.lists) TEAM_LISTS.push({ key:w.key, tier:1, name:w.name, world:true, home:w.home, slugs:w.slugs, teams:w.clubs });
 /* The sides a list plays: its own, less a club LOCAL_VIEW shows under another county (Aldershot is on Surrey's list for the saves, and plays in
    Hampshire's championship and career leagues, never Surrey's: both reviews of 7c864c2 found it drawn in Surrey's while every screen showed it
    under Hampshire). Every list's own teams with LOCAL off, as 1.6. */
 for (const l of TEAM_LISTS) { const own = l.teams.filter(t => !LOCAL_VIEW[t.id] || LOCAL_VIEW[t.id] === l.key); if (own.length < l.teams.length) l.plays = own; }
 const listPlays = l => (LOCAL.view && l.plays) || l.teams;
 const POOLS = TEAM_LISTS.map(l => l.teams);   // every built-in list
-const NATIONAL = TEAM_LISTS.filter(l => l.tier === 1).map(l => l.teams);   // the national leagues: Career's transfer offers come from these
+const NATIONAL = TEAM_LISTS.filter(l => l.tier === 1 && !l.world).map(l => l.teams);   // the national leagues: Career's transfer offers come from these (never the world's amateur leagues, WORLD)
 /* Saves from before the hierarchy hold an index into the old five lists and My League (International, Local, France, Australia,
    South Africa, My League). Each goes to the list it was; anything else to International, as a bad choice always has. */
 const POOL_OLD = ['int', 'sur', 'fra', 'aus', 'rsa', 'my'];
@@ -270,7 +284,11 @@ const LIST_HOME = { eng:'ENG', en2:'ENG', fra:'FRA', sco:'SCO', rsa:'RSA', aus:'
 const URC_HOME = { DUB:'IRE', LIM:'IRE', BEL:'IRE', GAL:'IRE', EDI:'SCO', GLA:'SCO', CDF:'WAL', SWA:'WAL', LLA:'WAL', NPT:'WAL', TRE:'ITA', PRM:'ITA' };
 const LIST_LOCAL = ['sur', 'cty'];
 for (const l of TEAM_LISTS) if (l.county && !LIST_LOCAL.includes(l.key)) { LIST_HOME[l.key] = 'ENG'; LIST_LOCAL.push(l.key); }   // LOCAL: each county, England's
+for (const l of TEAM_LISTS) if (l.world) LIST_HOME[l.key] = l.home;   // WORLD: each league, its country's
+const COUNTRY_ONLY = { ESP:K_('Spain') };   // a country with clubs and no nation's side (WORLD): its name on the ladder (natName, src/ui-menus.js)
+if (WORLD_DATA.lists.some(l => l.home === 'ESP')) NATION_HEMI.ESP = 'north';
 const LEAGUE_SHORT = { 'English Premiership':K_('Premiership'), 'English Championship':K_('Championship'), 'Top 14':'Top 14', 'United Rugby Championship':'URC', 'Currie Cup':'Currie Cup', 'Super Rugby Pacific':'Super Rugby' };
+for (const [k, v] of Object.entries(WORLD_DATA.shorts || {})) if (!(k in LEAGUE_SHORT)) LEAGUE_SHORT[k] = v;   // WORLD: División de Honor B's groups as DHB, the Torneo del Interior A's zones as Interior A (never over the iPhone's own plain shorts)
 const LIST_GROUP = { sco:K_('Premiership'), nzl:K_('Provinces') };   // sides with no league line: Scotland's are the Scottish Premiership, New Zealand's the provinces
 const DEFAULT_TEAM = CLUBS[0];           // Farnham, as a fixture only since 1.10 (the drills' side, 2 Players' placeholder, an old save's My Team: myClubTeam): no new game starts on it
 /* Men | Women | Minis on the team screen, for the match or championship being set up; Men | Women in Career. Only the name and the
