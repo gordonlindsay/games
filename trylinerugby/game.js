@@ -37930,7 +37930,7 @@ Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $
    Every plugin is optional: one missing, or one that fails, leaves the web behaviour in its place. In a browser nativeOn()
    is false and none of this runs, so the web build behaves as before. tools/native.mjs checks it under a stubbed Capacitor.
    ========================================================= */
-const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null, asking:null };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that (lateMore: the players' keys with it); copied: each other key's text as Preferences holds it; forget: removals queued; chain: the copies under way, one after another; asking: the players whose parked saves the start is still asking Preferences for
+const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null, asking:null, failed:[] };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that (lateMore: the players' keys with it); copied: each other key's text as Preferences holds it; forget: removals queued; chain: the copies under way, one after another; asking: the players whose parked saves the start is still asking Preferences for; failed: the keys whose read at the start failed
 /* True only inside the app: Capacitor's bridge says it is native. A browser has no window.Capacitor, and Capacitor's own
    web runtime answers false. Others ask it as typeof nativeOn === 'function' && nativeOn(). */
 function nativeOn() {
@@ -37949,17 +37949,27 @@ function nativeCall(name, method, options) {
   if (!p || typeof p[method] !== 'function') return Promise.resolve(null);
   try { return Promise.resolve(p[method](options)).catch(() => null); } catch (e) { return Promise.resolve(null); }
 }
+/* A Preferences read at the start. One that fails (rejects or throws) is no answer, never an empty one: its key goes on nativeApp.failed,
+   and nativeBoot treats the start as one Preferences has not answered yet, as if it were slow. null with no key there, or no Preferences. */
+function nativeAsk(key) {
+  const p = nativePlugin('Preferences');
+  if (!p || typeof p.get !== 'function') return Promise.resolve(null);
+  const no = () => { nativeApp.failed.push(key); return null; };
+  try { return Promise.resolve(p.get({ key })).catch(no); } catch (e) { return Promise.resolve(no()); }
+}
 
 /* ---------- start ---------- */
 /* boot.js starts the game through this. In a browser go() runs at once, exactly as before. In the app the plugins are set
    up first, then the save is put back if the web view lost it, then the game starts, and its save is copied once.
    Preferences that never answers costs nativeApp.wait at most: the game starts fresh, and nothing is copied over Preferences
-   until it answers (nativeLate). */
+   until it answers (nativeLate). A read that fails counts as no answer, the same: a player whose save it could not read stays listed,
+   and the next launch asks again. */
 function nativeBoot(go) {
   if (!nativeOn()) { go(); return; }
   nativeStart();
   nativeApp.hold = true;
   let done = false;
+  nativeApp.failed = [];
   const finish = (saved, extra) => {
     if (done) return;
     done = true;
@@ -37970,10 +37980,13 @@ function nativeBoot(go) {
     nativeMirror();
   };
   setTimeout(() => finish(null), nativeApp.wait);
-  const more = nativePlayersSaved();                         // asked alongside, and never fails (null)
+  const more = nativePlayersSaved();                         // asked alongside, and never rejects (null; a failed read noted on nativeApp.failed)
   nativeSaved().then(saved => more.then(extra => {
-    nativeApp.asking = null;                                 // answered: a player still without a save is dropped now (playersBoot), not before
-    if (!done) { nativeApp.hold = false; finish(saved, extra); } else nativeLate(saved, extra);
+    const fail = nativeApp.failed;                           // keys Preferences could not read: for those it has not answered (nativeAsk)
+    if (!fail.length) nativeApp.asking = null;               // answered: a player still without a save is dropped now (playersBoot), not before
+    if (done) { if (!fail.length) nativeLate(saved, extra); return; }   // a late answer with a failed read is no answer, as one that never came
+    if (!fail.includes(STORE)) nativeApp.hold = false;       // tryline.v1's own copy unread: nothing copied over it, as when Preferences is slow
+    finish(saved, extra);
   }), () => { nativeApp.hold = false; finish(null); });
 }
 /* Preferences answered after the game had started without it. No copy there: copying starts now. A copy: the game started fresh only
@@ -38041,7 +38054,7 @@ function nativeSaved() {
   let have = null;
   try { have = localStorage.getItem(STORE); } catch (e) { have = null; }
   if (nativeIsSave(have)) { nativeApp.hold = false; return Promise.resolve(null); }   // the web view's own save is the latest: the copy may follow it
-  return nativeCall('Preferences', 'get', { key:STORE }).then(r => {
+  return nativeAsk(STORE).then(r => {
     const text = r && typeof r.value === 'string' ? r.value : '';
     return nativeIsSave(text) ? text : null;
   });
@@ -38100,7 +38113,8 @@ function nativeFlush(ms) {
   });
 }
 /* Several players' keys in Preferences, asked for only where the web view lacks tryline.v1, or a parked save its index lists: the index,
-   then every save it lists and the backup, at once. null where there is nothing of theirs, or anything fails. Until it answers, the players
+   then every save it lists and the backup, at once. null where there is nothing of theirs, or anything fails (a failed read noted on
+   nativeApp.failed, so the start counts as unanswered, never as an empty answer: 21 Dec 2026). Until it answers, the players
    whose saves it is asking for stay in the index (nativeApp.asking, playersBoot) and player actions wait (playersReady): a start that goes on
    without it (nativeApp.wait) never drops them, so neither the web view's index nor the copy of it loses them, and a launch after the app
    closed asks again (the review, 21 Dec 2026). The game's own saves are copied meanwhile, as ever: nothing waits on an answer that never comes. */
@@ -38111,18 +38125,18 @@ function nativePlayersSaved() {
     const local = playersParse(get(PLAYERS_KEY) || ''), missing = local ? local.list.filter(e => e.id !== local.on && !nativeIsSave(get(playersSaveKey(e.id)))) : [];
     if (nativeIsSave(get(STORE)) && !missing.length) return Promise.resolve(null);
     nativeApp.asking = missing.map(e => e.id);
-    return nativeCall('Preferences', 'get', { key:PLAYERS_KEY }).then(r => {
+    return nativeAsk(PLAYERS_KEY).then(r => {
       const text = r && typeof r.value === 'string' ? r.value : '', remote = text ? playersParse(text) : null;
       if (!remote && !local) return null;
       const ids = [...new Set([...(remote ? remote.list : []), ...(local ? local.list : [])].map(e => e.id))];
       const keys = ids.map(playersSaveKey).concat(PLAYERS_BAK);
-      return Promise.all(keys.map(k => nativeCall('Preferences', 'get', { key:k }).then(x => [k, x && typeof x.value === 'string' ? x.value : null]))).then(pairs => {
+      return Promise.all(keys.map(k => nativeAsk(k).then(x => [k, x && typeof x.value === 'string' ? x.value : null]))).then(pairs => {
         const out = { players:remote ? text : null, keys:{} };
         for (const [k, v] of pairs) if (nativeIsSave(v)) out.keys[k] = v;
         return out;
       });
-    }).catch(() => null);
-  } catch (e) { return Promise.resolve(null); }
+    }).catch(() => { nativeApp.failed.push(PLAYERS_KEY); return null; });
+  } catch (e) { nativeApp.failed.push(PLAYERS_KEY); return Promise.resolve(null); }
 }
 /* Those keys into the web view: only where it lacks one or cannot read it, never over a key it can read. The parked saves, the backup, the
    index (merged with the web view's own, its players and its active one kept), in that order; tryline.v1 after, by the caller. */

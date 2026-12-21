@@ -535,6 +535,37 @@ function addPlayer(mem, name, steps = []) {
     ok(nameIn(mem.get(K('p2'))) === 'Ben' && ids() === 'p1,p2,p3', 'and the next launch it answers brings him back');
     A.wait = 2000;
   }
+  // a Preferences read that fails outright (rejects, or throws) is no answer, never an empty one (build 17's playtest, 21 Dec 2026): Ben,
+  // whose parked save the web view lost, stays listed in the web view's index and in the copy, player actions wait and say why, Ann's
+  // saves are still copied, and the next launch asks again and brings him back. The same with the failure coming after the start's wait,
+  // and with only his own save's read failing.
+  // And a phone whose web view lost tryline.v1: a failed read never has a fresh game copied over the one in Preferences
+  {
+    const ids = () => (P.list() ? P.list().list.map(e => e.id).join() : '');
+    const lists = t => (parse(t) ? parse(t).list.map(e => e.id).join() : '');
+    const get0 = Preferences.get;
+    const failing = { reject:k => Promise.reject(Error('gone')), throw:k => { throw Error('gone'); }, late:k => new Promise((_, no) => setTimeout(() => no(Error('gone')), 30)), ben:k => (k === K('p2') ? Promise.reject(Error('gone')) : Promise.resolve({ value:prefs.has(k) ? prefs.get(k) : null })) };   // ben: only his save's read fails
+    for (const [how, fail] of Object.entries(failing)) {
+      prefs.clear(); for (const [k, v] of start) prefs.set(k, v);
+      mem = new Map([[V1, start.get(V1)], [BAK, start.get(BAK)], [IDX, start.get(IDX)], [K('p3'), start.get(K('p3'))]]); log.length = 0;
+      Preferences.get = ({ key }) => { log.push(['get', key]); return fail(key); };
+      if (how === 'late') A.wait = 5;
+      await launch(); await new Promise(r => setTimeout(r, 200)); await flush(); A.wait = 2000;   // past every late failure: the index's, then each save's, 30ms apiece
+      const said = []; P.setSay(t => said.push(t));
+      T.debug.settings().diff = 3; X.save(); await flush();
+      ok(ids() === 'p1,p2,p3' && lists(mem.get(IDX)) === 'p1,p2,p3' && lists(prefs.get(IDX)) === 'p1,p2,p3' && prefs.get(K('p2')) === start.get(K('p2')) && !log.some(([m]) => m === 'remove'), `Preferences.get failing (${how}): Ben still listed, in the web view's index and in the copy (${ids()}; ${lists(mem.get(IDX))}; ${lists(prefs.get(IDX))})`);
+      ok(P.ready() === false && P.switch('p3') === false && P.add() === false && said.length === 2 && said.every(t => t === 'Players are still loading. Try again in a moment.'), `and player actions wait, saying why (${json(said)})`);
+      ok(parse(prefs.get(V1)).settings.diff === 3 && prefs.get(V1) === mem.get(V1), 'and Ann\'s save is copied as ever');
+      P.setSay(() => {}); Preferences.get = get0; log.length = 0;
+      await launch();
+      ok(log.some(([m, k]) => m === 'get' && k === K('p2')) && nameIn(mem.get(K('p2'))) === 'Ben' && ids() === 'p1,p2,p3', `the next launch asks again and Ben is back (${ids()})`);
+    }
+    prefs.clear(); prefs.set(V1, save('Ann')); mem = new Map(); log.length = 0;
+    Preferences.get = ({ key }) => { log.push(['get', key]); return Promise.reject(Error('gone')); };
+    await launch(); X.save(); await flush();
+    ok(nameIn(prefs.get(V1)) === 'Ann' && !log.some(([m]) => m === 'set'), 'tryline.v1 lost from the web view and Preferences.get failing: the fresh game is never copied over Ann\'s save');
+    Preferences.get = get0;
+  }
   delete globalThis.Capacitor; P.reset();
 }
 
