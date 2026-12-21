@@ -14785,7 +14785,7 @@ function goldenScored() { if (M.golden) M.hooter = true; }   // any score in ext
    Flat: nothing is wrong exactly; I want to feel more powerful: bigger runs, more line breaks, more tries for me".
    Who has it: a side a person plays against the CPU on Easy (levelOf 0, so Kids as well): Quick Match, Championship, Career, and in
    Pro Mode his own player (never a teammate the computer runs, proRun). Never Two Player, AI v AI, the demo, a drill, a tool's
-   balance match, Normal or Hard, nor a Head Coach Test (M.hc: the owner, 21 Dec 2026, the edge off in Head Coach, its difficulty kept): edgeOn reads M.arcade, which only startMatch asks for (AI v AI, the demo, the drills and the
+   balance match, Normal or Hard, nor a Head Coach Test (M.hc: the owner, 21 Dec 2026, the edge off in Head Coach, its difficulty kept; but a Kids Head Coach Test keeps it, the owner's call the same day): edgeOn reads M.arcade, which only startMatch asks for (AI v AI, the demo, the drills and the
    tools' balance matches are never arcade), and the human must face the CPU. Every lever reads edgeOn or edgeMan and draws no random
    number of its own, so with EDGE.on false (EDGE='{"on":false}' in the harness) the game plays exactly as 90353c3, draw for draw.
    - The Line Break. Your carrier gets past the last man in front of him: no standing defender ahead of him inside a window that is
@@ -14821,7 +14821,7 @@ const EDGE = {
   brk:{ lane:15, cone:1, clear:3, fwd:2.5, line:5, stop:110 },   // the Line Break: metres across beside him and the window's widening a metre ahead, metres clear of every man, m/s forward, metres out, the hit-stop in ms
 };
 // EDGE_TUNE
-const edgeOn = t => !!(EDGE.on && M && M.arcade && !M.two && !M.hc && !practice && isHuman(t) && !isHuman(1 - t) && levelOf(t) === 0);   // side t: a person on Easy against the CPU, in a match he plays; never a Head Coach Test (the owner, 21 Dec 2026: the edge off in Head Coach, the chosen difficulty kept)
+const edgeOn = t => !!(EDGE.on && M && M.arcade && !M.two && !(M.hc && !(typeof kidsLevel === 'function' && kidsLevel())) && !practice && isHuman(t) && !isHuman(1 - t) && levelOf(t) === 0);   // side t: a person on Easy against the CPU, in a match he plays; never a Head Coach Test but on Kids (the owner, 21 Dec 2026: the edge off in Head Coach, the chosen difficulty kept; Kids keep the help, with no growth bonus to exploit)
 const edgeMan = p => !!p && edgeOn(p.team) && !proRun(p);   // p is yours: in Pro Mode, your own player only
 const edgeCarry = p => M.ball.state === 'held' && M.ball.carrier === p && edgeMan(p);   // your carrier, for his pace
 const fireNeed = t => (edgeOn(t) ? EDGE.fire.need : ARCADE.fire.need);

@@ -169,6 +169,11 @@ begin('1 who');
   ok(HC.play() && M().hc && M().arcade && levelOf0() === 0 && !E.on(0) && !E.on(1) && M().players.every(p => !E.man(p)), 'a Head Coach Test on Easy: no edge, on Easy still');
   D.exitMatch(); HC.end();
   ready(0); D.startMatch(X.CLUBS[0], X.CLUBS[1], false); ok(M().arcade && !M().hc && E.on(0), 'and a Quick Match on Easy after it: the edge'); D.exitMatch();
+  // Kids keep the help in Head Coach too (the owner, 21 Dec 2026: "Kids keep the help")
+  { const st = D.settings(), was = [st.kids, st.diff]; st.kids = true; st.diff = 0;
+    HC.start({ nat:'ENG', cat:'men', seed:6 }); HC.announce();
+    ok(HC.play() && M().hc && T.kids.kidsLevel() !== false && E.on(0) && !E.on(1), 'a Head Coach Test on Kids: the edge kept');
+    D.exitMatch(); HC.end(); st.kids = was[0]; st.diff = was[1]; }
   ready(1);
 }
 done('1 who');
