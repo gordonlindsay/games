@@ -1971,7 +1971,7 @@ LANG_WORDS.fr = {
   "Choose my club":"Choisir mon club",
   "Settings":"Réglages",
   "My profile":"Mon profil",
-  "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"Les vrais gestes de contact demandent un éducateur de club et des séances préparées et encadrées. Le niveau Enfants et les Minis masquent les Jeux de contact, et le jeu demande confirmation à un Mini avant de quitter les Minis. Le jeu demande une tranche d’âge (Mini, Junior ou Adulte), une question que l’on peut ignorer, pour régler son niveau. Il ne demande pas le genre : créer un joueur ou une joueuse détermine les équipes, Hommes ou Femmes, et ce choix peut aussi être ignoré. Les deux restent sur cet appareil. Mini active le niveau Enfants et les Minis. Mini masque les Jeux de contact à tous les niveaux, et Poussée n’est proposé qu’à la tranche Adulte.",
+  "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. A first name or nickname can be given to tell players apart, and stays on this device too. Mini hides Contact Games at any level, and Driving waits for Adult.":"Les vrais gestes de contact demandent un éducateur de club et des séances préparées et encadrées. Le niveau Enfants et les Minis masquent les Jeux de contact, et le jeu demande confirmation à un Mini avant de quitter les Minis. Le jeu demande une tranche d’âge (Mini, Junior ou Adulte), une question que l’on peut ignorer, pour régler son niveau. Il ne demande pas le genre : créer un joueur ou une joueuse détermine les équipes, Hommes ou Femmes, et ce choix peut aussi être ignoré. Les deux restent sur cet appareil. Mini active le niveau Enfants et les Minis. Un prénom ou un surnom peut être indiqué pour distinguer les joueurs ; il reste lui aussi sur cet appareil. Mini masque les Jeux de contact à tous les niveaux, et Poussée n’est proposé qu’à la tranche Adulte.",
   "Edit profile":"Modifier le profil",
   "Side##camera: the touchline view":"Latérale",
   "Playing Role":"Poste",
@@ -2334,6 +2334,26 @@ LANG_WORDS.fr = {
   "Announce Squad":"Annoncer l’effectif",
   "Sim":"Simuler",
   "Save Name":"Enregistrer le nom",
+  // players.js and ui-players.js: several players on one phone (20 Dec 2026)
+  "Couldn’t change player. Nothing was lost.":"Impossible de changer de joueur. Rien n’a été perdu.",
+  "Players are still loading. Try again in a moment.":"Les joueurs sont encore en chargement. Réessaie dans un instant.",
+  "Not Enough Space on This Device":"Pas assez d’espace sur cet appareil",
+  "Who's Playing?":"Qui joue ?",
+  "Add Player":"Ajouter un joueur",
+  "Switch Player":"Changer de joueur",
+  "Switch Player: {0}":"Changer de joueur : {0}",
+  "Playing Now":"En jeu",
+  "Manage Players":"Gérer les joueurs",
+  "Remove":"Retirer",
+  "Remove {0}":"Retirer {0}",
+  "Remove {0}?":"Retirer {0} ?",
+  "Keep {0}":"Garder {0}",
+  "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"La carrière, le poste de sélectionneur, les championnats, les coupes, le vestiaire et les records de {0} seront effacés de cet appareil. Action irréversible.",
+  "New Player##a player just added to the phone, not yet set up":"Nouveau joueur",
+  "Your Name":"Ton prénom",
+  "First Name or Nickname":"Prénom ou surnom",
+  "Kept on This Phone":"Gardé sur ce téléphone",
+  "Kept on This Device":"Gardé sur cet appareil",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4086,7 +4106,7 @@ LANG_WORDS.es = {
   "Choose my club":"Elegir mi club",
   "Settings":"Ajustes",
   "My profile":"Mi perfil",
-  "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"Las destrezas de contacto reales necesitan un entrenador de club y sesiones planificadas y supervisadas. El nivel Infantil y la categoría Infantil ocultan los juegos de contacto, y con la edad Infantil se pide confirmar antes de salir de la categoría Infantil. El juego pregunta la edad (Infantil, Juvenil o Adulto) para definir el nivel, y la pregunta se puede omitir. No pregunta el género: al crear un jugador o una jugadora se definen los equipos, Masculino o Femenino, y eso también se puede omitir. Las dos cosas quedan en este dispositivo. La edad Infantil activa el nivel Infantil y la categoría Infantil. También oculta los juegos de contacto en cualquier nivel, y Empuje queda para la edad Adulto.",
+  "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. A first name or nickname can be given to tell players apart, and stays on this device too. Mini hides Contact Games at any level, and Driving waits for Adult.":"Las destrezas de contacto reales necesitan un entrenador de club y sesiones planificadas y supervisadas. El nivel Infantil y la categoría Infantil ocultan los juegos de contacto, y con la edad Infantil se pide confirmar antes de salir de la categoría Infantil. El juego pregunta la edad (Infantil, Juvenil o Adulto) para definir el nivel, y la pregunta se puede omitir. No pregunta el género: al crear un jugador o una jugadora se definen los equipos, Masculino o Femenino, y eso también se puede omitir. Las dos cosas quedan en este dispositivo. La edad Infantil activa el nivel Infantil y la categoría Infantil. Se puede poner un nombre o un apodo para distinguir a los jugadores, y también queda en este dispositivo. La edad Infantil también oculta los juegos de contacto en cualquier nivel, y Empuje queda para la edad Adulto.",
   "Edit profile":"Editar perfil",
   "Side##camera: the touchline view":"Lateral",
   "Playing Role":"Puesto",
@@ -4449,6 +4469,26 @@ LANG_WORDS.es = {
   "Announce Squad":"Anunciar convocados",
   "Sim":"Simular",
   "Save Name":"Guardar nombre",
+  // players.js and ui-players.js: several players on one phone (20 Dec 2026)
+  "Couldn’t change player. Nothing was lost.":"No se pudo cambiar de jugador. No se ha perdido nada.",
+  "Players are still loading. Try again in a moment.":"Los jugadores aún se están cargando. Se puede probar otra vez en un momento.",
+  "Not Enough Space on This Device":"No hay espacio suficiente en este dispositivo",
+  "Who's Playing?":"¿Quién juega?",
+  "Add Player":"Añadir jugador",
+  "Switch Player":"Cambiar de jugador",
+  "Switch Player: {0}":"Cambiar de jugador: {0}",
+  "Playing Now":"Jugando ahora",
+  "Manage Players":"Gestionar jugadores",
+  "Remove":"Quitar",
+  "Remove {0}":"Quitar a {0}",
+  "Remove {0}?":"¿Quitar a {0}?",
+  "Keep {0}":"Mantener a {0}",
+  "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"La carrera, el puesto de seleccionador, los campeonatos, las copas, el vestuario y los récords de {0} se borrarán de este dispositivo. No se puede deshacer.",
+  "New Player##a player just added to the phone, not yet set up":"Nuevo jugador",
+  "Your Name":"Tu nombre",
+  "First Name or Nickname":"Nombre o apodo",
+  "Kept on This Phone":"Se guarda en este teléfono",
+  "Kept on This Device":"Se guarda en este dispositivo",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6201,7 +6241,7 @@ LANG_WORDS.it = {
   "Choose my club":"Scegli il tuo club",
   "Settings":"Opzioni",
   "My profile":"Il mio profilo",
-  "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"Le vere tecniche di contatto richiedono un allenatore del club e sedute programmate e sorvegliate. Il livello Mini e le squadre Mini nascondono i Giochi di contatto, e nella fascia d’età Mini si chiede conferma prima di lasciare le squadre Mini. Il gioco chiede una fascia d’età (Mini, Junior o Adulto), che si può saltare, per scegliere il livello. Non chiede il genere: creare un giocatore o una giocatrice imposta le squadre, Maschile o Femminile, e anche questo si può saltare. Entrambe le scelte restano su questo dispositivo. La fascia d’età Mini attiva il livello Mini e le squadre Mini. Nasconde i Giochi di contatto a qualsiasi livello, e Spinta arriva solo con Adulto.",
+  "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. A first name or nickname can be given to tell players apart, and stays on this device too. Mini hides Contact Games at any level, and Driving waits for Adult.":"Le vere tecniche di contatto richiedono un allenatore del club e sedute programmate e sorvegliate. Il livello Mini e le squadre Mini nascondono i Giochi di contatto, e nella fascia d’età Mini si chiede conferma prima di lasciare le squadre Mini. Il gioco chiede una fascia d’età (Mini, Junior o Adulto), che si può saltare, per scegliere il livello. Non chiede il genere: creare un giocatore o una giocatrice imposta le squadre, Maschile o Femminile, e anche questo si può saltare. Entrambe le scelte restano su questo dispositivo. La fascia d’età Mini attiva il livello Mini e le squadre Mini. Si può indicare un nome o un soprannome per distinguere i giocatori, e anche questo resta su questo dispositivo. La fascia d’età Mini nasconde i Giochi di contatto a qualsiasi livello, e Spinta arriva solo con Adulto.",
   "Edit profile":"Modifica profilo",
   "Side##camera: the touchline view":"Laterale",
   "Playing Role":"Ruolo",
@@ -6564,6 +6604,26 @@ LANG_WORDS.it = {
   "Announce Squad":"Annuncia i convocati",
   "Sim":"Simula",
   "Save Name":"Salva il nome",
+  // players.js and ui-players.js: several players on one phone (20 Dec 2026)
+  "Couldn’t change player. Nothing was lost.":"Impossibile cambiare giocatore. Non è andato perso nulla.",
+  "Players are still loading. Try again in a moment.":"I giocatori si stanno ancora caricando. Riprova tra un momento.",
+  "Not Enough Space on This Device":"Spazio insufficiente su questo dispositivo",
+  "Who's Playing?":"Chi gioca?",
+  "Add Player":"Aggiungi giocatore",
+  "Switch Player":"Cambia giocatore",
+  "Switch Player: {0}":"Cambia giocatore: {0}",
+  "Playing Now":"In gioco ora",
+  "Manage Players":"Gestisci giocatori",
+  "Remove":"Rimuovi",
+  "Remove {0}":"Rimuovi {0}",
+  "Remove {0}?":"Rimuovere {0}?",
+  "Keep {0}":"Tieni {0}",
+  "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"Carriera, incarico da commissario tecnico, campionati, coppe, armadietto e record di {0} verranno cancellati da questo dispositivo. L’operazione non si può annullare.",
+  "New Player##a player just added to the phone, not yet set up":"Nuovo giocatore",
+  "Your Name":"Il tuo nome",
+  "First Name or Nickname":"Nome o soprannome",
+  "Kept on This Phone":"Salvato su questo telefono",
+  "Kept on This Device":"Salvato su questo dispositivo",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -7878,7 +7938,7 @@ LANG_WORDS.ja = {
   "Abilities":"能力",
   "Save Team":"チームを保存",
   "Keep This Level":"このレベルのまま",
-  "Names stay on this device.":"名前はこの端末にだけ保存されます。",
+  "Names stay on this device.":"名前はこの端末に保存されます。",
   "Shirts":"ジャージ",
   "No. 1 · Forward":"背番号1 · フォワード",
   "Surname":"名字",
@@ -8316,7 +8376,7 @@ LANG_WORDS.ja = {
   "Choose my club":"マイクラブを選ぶ",
   "Settings":"設定",
   "My profile":"マイプロフィール",
-  "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. Mini hides Contact Games at any level, and Driving waits for Adult.":"本物のコンタクトスキルを身につけるには、クラブのコーチによる、計画的で大人が見守る練習が必要です。難易度がミニのときと、ミニのチームのときは、コンタクトゲームは表示されません。年齢グループがミニの場合、ミニのチームをやめる前に確認が出ます。ゲームは、レベルを決めるために年齢グループ（ミニ、ジュニア、大人）をたずねます。答えずに進むこともできます。性別はたずねません。男子か女子の選手を作ると、チームが男子か女子に決まります。これも選ばずに進めます。どちらもこの端末に保存されます。ミニを選ぶと、難易度もチームもミニになります。ミニでは、どの難易度でもコンタクトゲームは表示されず、「スクラム押し」は年齢グループが大人のときだけ遊べます。",
+  "Real contact skills need a club coach and planned, supervised sessions. The Kids level and Minis hide Contact Games, and a Mini is asked to be sure before leaving Minis. The game asks an age group (Mini, Junior or Adult), which can be skipped, to set its level. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too. Both stay on this device. Mini turns on the Kids level and Minis. A first name or nickname can be given to tell players apart, and stays on this device too. Mini hides Contact Games at any level, and Driving waits for Adult.":"本物のコンタクトスキルを身につけるには、クラブのコーチによる、計画的で大人が見守る練習が必要です。難易度がミニのときと、ミニのチームのときは、コンタクトゲームは表示されません。年齢グループがミニの場合、ミニのチームをやめる前に確認が出ます。ゲームは、レベルを決めるために年齢グループ（ミニ、ジュニア、大人）をたずねます。答えずに進むこともできます。性別はたずねません。男子か女子の選手を作ると、チームが男子か女子に決まります。これも選ばずに進めます。どちらもこの端末に保存されます。ミニを選ぶと、難易度もチームもミニになります。プレーヤーを見分けるために名前やニックネームを入れることもでき、これもこの端末に保存されます。ミニでは、どの難易度でもコンタクトゲームは表示されず、「スクラム押し」は年齢グループが大人のときだけ遊べます。",
   "Edit profile":"プロフィールを編集",
   "Side##camera: the touchline view":"横",
   "Playing Role":"ポジション",
@@ -8679,6 +8739,26 @@ LANG_WORDS.ja = {
   "Announce Squad":"メンバーを発表",
   "Sim":"シミュレート",
   "Save Name":"名前を保存",
+  // players.js and ui-players.js: several players on one phone (20 Dec 2026)
+  "Couldn’t change player. Nothing was lost.":"プレーヤーを切り替えられませんでした。データは失われていません。",
+  "Players are still loading. Try again in a moment.":"プレーヤーを読みこみ中です。少ししてからもう一度ためしてください。",
+  "Not Enough Space on This Device":"この端末の空き容量が足りません",
+  "Who's Playing?":"誰がプレーする？",
+  "Add Player":"プレーヤーを追加",
+  "Switch Player":"プレーヤーを切り替え",
+  "Switch Player: {0}":"プレーヤーを切り替え：{0}",
+  "Playing Now":"プレー中",
+  "Manage Players":"プレーヤーを管理",
+  "Remove":"削除",
+  "Remove {0}":"{0}を削除",
+  "Remove {0}?":"{0}を削除しますか？",
+  "Keep {0}":"{0}を残す",
+  "{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.":"{0}のキャリア、ヘッドコーチ、選手権、カップ、ロッカー、記録がこの端末から削除されます。元に戻せません。",
+  "New Player##a player just added to the phone, not yet set up":"新しいプレーヤー",
+  "Your Name":"あなたの名前",
+  "First Name or Nickname":"名前またはニックネーム",
+  "Kept on This Phone":"このスマホに保存されます",
+  "Kept on This Device":"この端末に保存されます",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -10482,7 +10562,10 @@ const STORE = 'tryline.v1';
    by keyboard half like twoDiff. tut: the tutorial moments this device has seen (TUT_IDS), each shown once; tutReset empties it (only
    the tools call it since How to Play lost Replay Tutorial, 2026-11-09).
    It replaces the old duelSeen and kickSeen flags: the first-duel window aid and the first-kick path aid key off it too.
-   coach: Coach Tips on the home row, on for a new game. tips: the coach lines this device has already heard (COACH_IDS), each once. */
+   coach: Coach Tips on the home row, on for a new game. tips: the coach lines this device has already heard (COACH_IDS), each once.
+   Since several players can share a phone (20 Dec 2026, src/players.js), tut, tips and drillSeen are each player's own, kept in their save:
+   a child added after a parent sees the tutorial moments, the coach lines and Watch How again. Sound, Commentary, the camera, the two player
+   rows and the last Skills Duel are the phone's (PLAYERS_PHONE), carried from one player's save to the next. */
 const TUT_IDS = ['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop', 'maul'];   // appended only: a save's list is kept in this order
 const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend', 'pass', 'tag', 'back'];   // drillSeen: the drills whose Watch How has played on this device, each opened with it once (drill-demo.js)
 const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
@@ -10517,7 +10600,9 @@ let importLeague = null;   // an imported league's other sides, { teams }, clean
 /* The profile (src/profile.js): the age group, the gender (the player's sex, set with the look) and the look, asked once on a new game's first launch and changed from My
    Team's Change. { age:'mini'|'junior'|'adult'|null, gender:'male'|'female'|'na'|null, look:{ g, skin, hair, style, b }|null }, each checked
    as a save loads (cleanProfile); saved as profile only once something is set, so a save from before it is as it was, and loads as one with
-   none. No name, nothing else. profileFirst: this launch found no save at all (load), the one time the setup may run. */
+   none. Since 20 Dec 2026 (several players, src/players.js) it may hold a name too, an optional first name or nickname to tell players
+   apart, kept only once one is given, so a save without one writes as it did. profileFirst: this launch found no save at all (load), or the
+   active player is one Add Player has just made (playersFresh): the times the setup may run. */
 let profile = { age:null, gender:null, look:null }, profileFirst = false;
 let storeBought = [];   // the app's purchases, product ids in the order bought (src/store.js); saved as store:{ owned } only once there is one, so a web save is as it was
 const SEASON_LIMIT = 10;
@@ -10786,18 +10871,22 @@ function restore(s) {
   if (!hadPlayed && (settings.tut.length > 0 || champ)) settings.played = EARLY.games;   // a save from before the gentler start has already been played
 }
 function load() {
+  try { if (typeof playersBoot === 'function') playersBoot(); } catch (e) { /* the index is settled at the next launch */ }   // several players (src/players.js): any change cut short settled first, from tryline.v1's own who
   try {
     const raw = localStorage.getItem(STORE);
     profileFirst = !raw;                                     // no save at all: a first launch (storage that throws is not one: nothing could be kept)
+    if (!profileFirst && typeof playersFresh === 'function' && playersFresh()) profileFirst = true;   // an added player not yet set up (src/players.js)
     if (raw) restore(JSON.parse(raw));
   } catch (e) { /* missing, blocked, or not JSON: keep a fresh game */ }
   settings.duels = true;
 }
 /* The write itself, with the settings to keep: save()'s own, or a drill's snapshot (drill-demo.js: Watch How seen, written while save() stands down). */
 function saveWith(s) {
+  if (typeof playersLeaving !== 'undefined' && playersLeaving) return;   // a change of player is committed: the next player's save is in, and this page's globals are the last player's (src/players.js)
+  if (typeof playersStale === 'function' && playersStale()) { playersGone(); return; }   // another tab or window has changed player since this page read the index: written from here, one player's game would go over another's (src/players.js, 20 Dec 2026)
   if (!M?.career || !M.careerDone || M.lockerDone) careerBests(career);
   if (typeof nativeMirror === 'function') nativeMirror();   // the Try Line app copies this save into Preferences once it is written (native.js)
-  try { localStorage.setItem(STORE, JSON.stringify({ records:Object.keys(records).length?records:undefined, settings:s, champ, custom, champHistory, seasonSerial, career, importLeague, cup:cup || undefined, cupTurn:cupTurn || undefined, coach:headCoach || undefined, store:storeBought.length ? { owned:storeBought } : undefined, locker:typeof lockerSaved === 'function' ? lockerSaved() : undefined, form:formRec.length ? formRec : undefined, profile:typeof profileSaved === 'function' ? profileSaved() : undefined })); } catch (e) { /* private mode, or full */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ records:Object.keys(records).length?records:undefined, settings:s, champ, custom, champHistory, seasonSerial, career, importLeague, cup:cup || undefined, cupTurn:cupTurn || undefined, coach:headCoach || undefined, store:storeBought.length ? { owned:storeBought } : undefined, locker:typeof lockerSaved === 'function' ? lockerSaved() : undefined, form:formRec.length ? formRec : undefined, profile:typeof profileSaved === 'function' ? profileSaved() : undefined, who:typeof playersOn === 'function' ? playersOn() || undefined : undefined })); } catch (e) { /* private mode, or full */ }   // who: the player this save is, once a phone has several (src/players.js); none on a phone with one, so its save is as it was
 }
 function save() {
   if (practice) return; // practice never writes settings, tutorial progress or a championship
@@ -10812,6 +10901,355 @@ function tutReset() { settings.tut = []; save(); }
 const tipSeen = id => settings.tips.includes(id);          // has this device already heard this coach line?
 function coachMark(id) { if (!tipSeen(id)) { settings.tips.push(id); save(); } }
 
+/* =========================================================
+   Players: several on one phone (20 Dec 2026). The owner: "Separate branch needed for player setup with new game or new profile on
+   existing saves. This allows selecting minis, gender, appearance, difficulty etc". He chose "Several players": a parent and a 9 year
+   old, say, each with their own age group, difficulty, look, club, career and records on the same phone, a Who's Playing? at the start,
+   and Add Player running the setup, whose steps he set as today's four with "Player name, Language and union" added (src/profile.js).
+
+   How it is kept, and why:
+   - tryline.v1 (STORE) stays the active player's save, in today's shape, so save(), the app's copy (native.js) and every tool keep
+     working on it. A phone that never adds a player keeps its storage byte for byte: no index, no who, no badge, no picker.
+   - The first Add Player writes tryline.v1.before-players, the exact text of the save at that moment, read back before anything else
+     is written, and never overwritten: whatever goes wrong later, the one save a family had is still there. It goes only with the player
+     it was made from, when a grown-up removes them (the index's b: 20 Dec 2026, the review found Remove left player 1's whole game, name
+     and all, in the backup, where the Remove card and the privacy policy both say their game goes from the device).
+   - From then on tryline.players is the index ({ v, on, n, list, gone, b }: the active player, the last id given, the players in the order
+     made, any being removed, and the player the backup was made from), tryline.v1 carries who (the active player's id), and each other player's save is parked under
+     tryline.p.<id>, the exact text it had. Names, ages and looks live in each save's own profile, never in the index, so they can never
+     drift from the save they describe.
+   - A player change happens in storage, one key a write, each read back, and then the page loads again: nothing is ever restored over a
+     live game, so no value of the last player can be left behind. tryline.v1 names its own player and is always the newest copy, so a
+     launch settles any sequence cut short from that one fact (playersBoot). Nothing is deleted but a parked copy tryline.v1 provably
+     supersedes (its who is that player) or the save of a player marked gone (and the backup, where it was made from theirs); a tryline.p.* key the index does not list is never deleted.
+   - Once tryline.v1 holds the next player, a save() before the reload would write the last player's game over it: playersLeaving stops
+     every save from that point, and the page always reloads.
+   - The phone's, carried on every change: Sound, Commentary, the camera, the two player rows and the last Skills Duel (PLAYERS_PHONE),
+     the purchases (store.owned, the current list, never merged, so a refund is never brought back) and the grown-up check's rest.
+     Everything else is the player's, the union (language, units and advice) included.
+   ========================================================= */
+const PLAYERS_KEY = 'tryline.players', PLAYERS_BAK = 'tryline.v1.before-players', PLAYERS_BAD = 'tryline.players.bad', PLAYERS_BROKEN = 'tryline.v1.broken';
+const playersSaveKey = id => 'tryline.p.' + id;
+const playersBrokenKey = id => PLAYERS_BROKEN + '.' + id;   // a player's tryline.v1 that could not be read, set aside (playersBoot)
+const PLAYERS_ID = /^p[1-9]\d{0,2}$/, PLAYERS_PARKED = /^tryline\.p\.(p[1-9]\d{0,2})$/;
+const PLAYERS_MAX = 6;                                       // six players a phone: two rows of the picker with Add Player, no scroll at 568x320
+/* An index is read with more (20 Dec 2026, the review: a newer build's seven had one player dropped, and that player's tryline.v1 was then
+   kept under another's id, so the next change overwrote a save). This build never adds past six, but never drops a player it finds. */
+const PLAYERS_READ = 99;
+const PLAYER_NAME = 12;                                      // a first name or nickname, as Career's First Name (careerName): enough to tell a family apart. The boxes' maxlength is 12 too (#su-name, #pf-name: the review, 20 Dec 2026, found 24 cut Isabella-Rose to Isabella-Ros without a word)
+const PLAYERS_PHONE = ['sound', 'commentary', 'cam', 'camPick', 'twoHints', 'twoDiff', 'sduel'];   // the settings that belong to the phone, not a player
+const PLAYERS_COLOURS = ['#5fd38a', '#5fb8ff', '#ff9f43', '#ff7a9a', '#c39bff', '#f2d14a'], PLAYERS_INK = '#0b1a12';   // a badge's fill, one a player, with dark ink (tools/players.mjs: 4.5:1 at least)
+/* What the saves may take, in characters, before Add Player says there is no room. An assumption, not a measurement: WebKit's quota is not
+   measured here. tools/players.mjs checks a large save (ten seasons of cabinet, a long career, Head Coach) seven times over fits it. */
+const PLAYERS_BUDGET = 2500000;
+let players = null;                                          // the index, or null on a phone with one player (the usual)
+let playersLeaving = false;                                  // a change is committed: tryline.v1 holds the next player, so nothing may be saved before the reload
+let playersShown = false;                                    // Who's Playing? has been shown this launch
+let playersReload = () => { try { location.reload(); } catch (e) { /* no page: the tools swap this */ } };
+let playersSeen = '';                                        // the index as this page last read or wrote it (playersSig): another tab's change shows as a difference
+
+/* ---------- storage, every call guarded ---------- */
+function playersGet(k) { try { const v = localStorage.getItem(k); return typeof v === 'string' ? v : null; } catch (e) { return null; } }
+/* A write read back: true only when storage now holds exactly v. */
+function playersPut(k, v) { try { localStorage.setItem(k, v); } catch (e) { return false; } return playersGet(k) === v; }
+/* A key removed here, and from the app's copy after the keys written before it (nativeForget). A promise, settled once both are done. */
+function playersDrop(k) {
+  try { if (typeof localStorage.removeItem === 'function') localStorage.removeItem(k); } catch (e) { /* kept: tried again at the next launch */ }
+  return typeof nativeForget === 'function' ? nativeForget(k) : Promise.resolve();
+}
+/* Every key in storage, or null where storage cannot list them (some stand-ins). */
+function playersStored() {
+  try {
+    if (typeof localStorage.key !== 'function' || typeof localStorage.length !== 'number') return null;
+    const out = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (typeof k === 'string') out.push(k); }
+    return out;
+  } catch (e) { return null; }
+}
+function playersSaveOf(text) {                               // a save's object, or null where the text does not read as one
+  if (typeof text !== 'string' || !text) return null;
+  try { const s = JSON.parse(text); return s && typeof s === 'object' && !Array.isArray(s) ? s : null; } catch (e) { return null; }
+}
+function playersWho(text) { const s = playersSaveOf(text); return s && typeof s.who === 'string' && PLAYERS_ID.test(s.who) ? s.who : null; }
+const playersNum = id => +String(id).slice(1);
+function playersSession(k, v) {                              // sessionStorage, where there is one: v undefined reads, null removes
+  try {
+    if (typeof sessionStorage === 'undefined' || !sessionStorage) return null;
+    if (v === undefined) return sessionStorage.getItem(k);
+    if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v);
+    return v;
+  } catch (e) { return null; }
+}
+
+/* ---------- the index ---------- */
+/* The index read back: null unless every part holds, so a save's JSON (the tools' stand-ins answer every key with one) or junk is never taken
+   for it. gone: players being removed, finished at the next launch. */
+function cleanPlayers(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o) || o.v !== 1 || !Array.isArray(o.list) || o.list.length < 1 || o.list.length > PLAYERS_READ) return null;
+  const list = [], ids = new Set(), cs = new Set();
+  for (const e of o.list) {
+    if (!e || typeof e !== 'object' || !PLAYERS_ID.test(e.id) || ids.has(e.id) || !Number.isInteger(e.c) || e.c < 0 || e.c > 5 || (cs.has(e.c) && cs.size < 6)) return null;   // each colour once; past six they come round again
+    ids.add(e.id); cs.add(e.c);
+    const x = { id:e.id, c:e.c };
+    if (e.fresh === 1 && PLAYERS_ID.test(e.prev) && e.prev !== e.id) { x.fresh = 1; x.prev = e.prev; }   // made by Add Player, its setup not yet ended
+    list.push(x);
+  }
+  if (typeof o.on !== 'string' || !ids.has(o.on)) return null;
+  const gone = Array.isArray(o.gone) ? [...new Set(o.gone.filter(id => typeof id === 'string' && PLAYERS_ID.test(id)))] : [];
+  const top = Math.max(...list.map(e => playersNum(e.id)), ...gone.map(playersNum));
+  if (!Number.isInteger(o.n) || o.n < top || o.n > 999) return null;
+  const out = { v:1, on:o.on, n:o.n, list, gone };
+  if (typeof o.b === 'string' && (ids.has(o.b) || gone.includes(o.b))) out.b = o.b;   // the backup's player, while they are a player
+  return out;
+}
+const playersText = p => JSON.stringify({ v:1, on:p.on, n:p.n, list:p.list, gone:p.gone, ...(p.b ? { b:p.b } : {}) });
+/* What a removed player leaves in storage, every key to go: their parked save, a tryline.v1 of theirs set aside, and the backup where it was
+   made from their save. */
+const playersOwn = (p, id) => [playersSaveKey(id), playersBrokenKey(id), ...(p.b === id ? [PLAYERS_BAK] : [])];
+function playersParse(text) { try { return cleanPlayers(JSON.parse(text)); } catch (e) { return null; } }
+function playersWrite() { const ok = !!players && playersPut(PLAYERS_KEY, playersText(players)); playersLook(); return ok; }
+/* Two tabs, or the installed web app and a browser tab, on one phone (20 Dec 2026, the review: Switch Player in one, then any save in the
+   other, wrote Ann's game over Ben's, and the next launch dropped Ben with nothing left of him). Each page keeps what the index said when it
+   last read or wrote it: the active player and the players listed. Where storage now says otherwise, or tryline.v1 names a player this page
+   is not, another page has changed player, added or removed one since, and a write from here would put one player's game over another's. So
+   nothing more is written and the page loads again, into the game storage holds (saveWith, and every player action). A phone with one player
+   and one tab reads one small key a save, which it lacks. The iPhone app has one web view, so there it never happens. */
+const playersSig = p => (p ? p.on + ':' + p.list.map(e => e.id).join() : '');
+function playersLook() { playersSeen = playersSig(playersParse(playersGet(PLAYERS_KEY) || '')); }
+function playersStale() {
+  if (playersSig(playersParse(playersGet(PLAYERS_KEY) || '')) !== playersSeen) return true;
+  if (!players) return false;
+  const who = playersWho(playersGet(STORE));
+  return !!who && who !== players.on;
+}
+function playersGone() {                                     // a stale page: nothing more saved (playersLeaving), and loaded again
+  if (playersLeaving) return;
+  playersLeaving = true;
+  playersReload();
+}
+const playersFine = () => { if (!playersStale()) return true; playersGone(); return false; };   // a player action's first check
+const playersFree = list => [0, 1, 2, 3, 4, 5].find(c => !list.some(e => e.c === c)) ?? list.length % 6;   // all six taken (a newer build's index): round again
+/* An index made again from what storage holds: every readable parked save, and tryline.v1 (its who, or a new id where it has none). null
+   with nothing to make one from. Used for an index that cannot be read, and where parked saves are found with no index at all. */
+function playersRebuild(v1) {
+  const keys = playersStored() || [], ids = [];
+  for (const k of keys) { const m = PLAYERS_PARKED.exec(k); if (m && playersSaveOf(playersGet(k)) && !ids.includes(m[1])) ids.push(m[1]); }
+  const who = playersWho(v1);
+  if (who && !ids.includes(who)) ids.push(who);
+  ids.sort((a, b) => playersNum(a) - playersNum(b));
+  let n = ids.length ? Math.max(...ids.map(playersNum)) : 0;
+  let on = who;
+  if (!on && playersSaveOf(v1)) { if (!ids.length) return null; on = 'p' + (++n); ids.push(on); }   // tryline.v1 with no who: a player of its own, never taken for a parked one
+  if (!ids.length) return null;
+  const kept = ids.length > PLAYERS_READ ? ids.filter(id => id === on).concat(ids.filter(id => id !== on).slice(0, PLAYERS_READ - 1)) : ids;   // every player found (tryline.v1's always), past six too
+  const list = kept.map((id, i) => ({ id, c:i % 6 }));
+  if (!on || !list.some(e => e.id === on)) on = list[0].id;
+  if (!list.some(e => e.id === on)) return null;
+  return { v:1, on, n:Math.max(n, ...list.map(e => playersNum(e.id))), list, gone:[] };
+}
+const playersOn = () => (players ? players.on : null);
+const playersEntry = () => (players ? players.list.find(e => e.id === players.on) || null : null);
+const playersFresh = () => !!(playersEntry() && playersEntry().fresh);
+/* Player actions wait in the app until its copy has settled: Preferences has answered at the start (the players' saves asked for too:
+   nativePlayersSaved), and no copy that came late is waiting. */
+function playersReady() {
+  return typeof nativeOn !== 'function' || !nativeOn() || (nativeApp.ready && !nativeApp.hold && !nativeApp.late && !nativeApp.asking);
+}
+
+/* ---------- a launch: every half-finished sequence settled ---------- */
+/* load() calls this first, before tryline.v1 is read. With no index it does nothing and writes nothing. */
+function playersBoot() {
+  const text = playersGet(PLAYERS_KEY);
+  if (text == null) { players = null; playersSeen = ''; return; }
+  let v1 = playersGet(STORE), p = playersParse(text);
+  if (!p) {                                                  // an index that cannot be read: set aside once, and made again from the saves
+    if (playersGet(PLAYERS_BAD) == null) playersPut(PLAYERS_BAD, text);
+    p = playersRebuild(v1);
+    if (!p) { players = null; playersLook(); return; }
+  }
+  /* tryline.v1 unreadable or missing: its text set aside as the active player's, the first time for each player (never over one already
+     kept, which may hold more of their game), and their own parked copy put back where there is one. Never another player's (20 Dec 2026,
+     the review: a half-written tryline.v1 opened the first readable parked save, so Ben's child played on in Ann's game and Ben dropped
+     off the list). With none of their own the active player plays on from a fresh game, as a phone with one save did when it could not be
+     read, still listed, and every other player stays parked where they were. */
+  if (!playersSaveOf(v1)) {
+    if (v1 != null && playersGet(playersBrokenKey(p.on)) == null) playersPut(playersBrokenKey(p.on), v1);
+    const t = playersGet(playersSaveKey(p.on));
+    if (playersSaveOf(t) && playersPut(STORE, t)) { v1 = t; playersDrop(playersSaveKey(p.on)); }
+  }
+  const who = playersWho(v1);
+  if (who && who !== p.on) {                                 // tryline.v1 is the newest copy: its player is the active one
+    if (!p.list.some(e => e.id === who)) p.list.push({ id:who, c:playersFree(p.list) });   // even past six: tryline.v1 is never kept under another player's id
+    p.on = who; p.n = Math.max(p.n, playersNum(who));
+  }
+  if (who && who === p.on && playersGet(playersSaveKey(p.on)) != null) playersDrop(playersSaveKey(p.on));   // a parked copy tryline.v1 supersedes
+  for (const id of p.gone.slice()) {                         // removals cut short: finished, never for the active player
+    if (id === p.on || id === who) { p.gone = p.gone.filter(x => x !== id); continue; }
+    const own = playersOwn(p, id);
+    for (const k of own) if (k === own[0] || playersGet(k) != null) playersDrop(k);   // the parked save always (the app's copy too), the rest where they are
+    if (own.every(k => playersGet(k) == null)) { p.gone = p.gone.filter(x => x !== id); p.list = p.list.filter(e => e.id !== id); if (p.b === id) delete p.b; }
+  }
+  const asked = typeof nativeApp !== 'undefined' && nativeApp.asking ? nativeApp.asking : [];   // the app still asking Preferences for their save: kept until it answers
+  p.list = p.list.filter(e => e.id === p.on || playersGet(playersSaveKey(e.id)) != null || asked.includes(e.id));   // an Add Player cut short before its save was written
+  players = p;
+  if (playersText(p) !== text) playersWrite(); else playersLook();
+}
+
+/* ---------- the first Add Player: today's one save becomes player 1 ---------- */
+/* Idempotent. The backup first, read back; then the index; then a save, which stamps who. On any failure nothing more is written. */
+function playersEnsure() {
+  if (players) return true;
+  const v1 = playersGet(STORE), backup = playersGet(PLAYERS_BAK) == null && !!playersSaveOf(v1);
+  if (backup && !playersPut(PLAYERS_BAK, v1)) return false;
+  const p = playersRebuild(v1) || { v:1, on:'p1', n:1, list:[{ id:'p1', c:0 }], gone:[] };   // parked saves already here (an index lost) are kept as players
+  if (backup || (playersGet(PLAYERS_BAK) === v1 && playersSaveOf(v1) && !playersWho(v1))) p.b = p.on;   // the backup is this save: it goes if they are removed. One already here from another save is never theirs
+  if (!playersPut(PLAYERS_KEY, playersText(p))) return false;
+  players = p; playersLook();
+  save();
+  return true;
+}
+
+/* ---------- a change of player ---------- */
+/* The next player's save as it goes into tryline.v1: the phone's settings and purchases carried over from this one, and its who. */
+function playersCarry(text, id) {
+  const s = JSON.parse(text);
+  if (!s.settings || typeof s.settings !== 'object' || Array.isArray(s.settings)) s.settings = {};
+  for (const k of PLAYERS_PHONE) { if (settings[k] !== undefined) s.settings[k] = JSON.parse(JSON.stringify(settings[k])); else delete s.settings[k]; }
+  if (storeBought.length) s.store = { owned:storeBought.slice() }; else delete s.store;   // the current list, never merged: a refund is never brought back
+  s.who = id;
+  return JSON.stringify(s);
+}
+let playersSay = () => {};                                   // a short line on Who's Playing? (src/ui-players.js)
+function playersFail() { playersSay(T_('Couldn’t change player. Nothing was lost.')); return false; }
+/* Refused only because the app's copy has not settled (playersReady): said, so a tap on a card, Add Player or Remove never does nothing
+   unexplained (the review, 21 Dec 2026), and taken away once it has (playersSettled, src/ui-players.js). */
+const playersWaitLine = () => T_('Players are still loading. Try again in a moment.');
+function playersWait() { playersSay(playersWaitLine()); return false; }
+/* To player id, by storage then a reload. opts.drop: the player left is removed (Cancel on a new player's first step). Refused while a
+   match or a drill is under way, or while the app's copy has not settled. */
+function playersSwitch(id, opts) {
+  if (!players || playersLeaving || id === players.on || !players.list.some(e => e.id === id)) return false;
+  if ((typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  if (!playersReady()) return playersWait();
+  if (!playersFine()) return false;                          // another tab has changed player since: this page loads again first
+  save();
+  const old = players.on, cur = playersGet(STORE);
+  if (!playersSaveOf(cur) || playersWho(cur) !== old) return playersFail();
+  const next = playersGet(playersSaveKey(id));
+  if (!playersSaveOf(next)) return playersFail();
+  if (!playersPut(playersSaveKey(old), cur)) { playersBoot(); return playersFail(); }
+  playersLeaving = true;
+  let carried = null;
+  try { carried = playersCarry(next, id); } catch (e) { carried = null; }
+  if (!carried || !playersPut(STORE, carried)) {
+    if (playersGet(STORE) !== cur) playersPut(STORE, cur);
+    playersLeaving = false; playersBoot();
+    return playersFail();
+  }
+  // Committed: tryline.v1 is the next player's. Each write below in its own try, and the page always loads again.
+  try { playersDrop(playersSaveKey(id)); } catch (e) { /* settled at the next launch */ }
+  try { players.on = id; if (opts && opts.drop && !players.gone.includes(old)) players.gone.push(old); playersWrite(); } catch (e) { /* settled at the next launch */ }
+  playersQuiet();
+  const go = () => playersReload();
+  try { (typeof nativeFlush === 'function' ? nativeFlush(1500) : Promise.resolve()).then(go, go); } catch (e) { go(); }
+  return true;
+}
+/* Room for one more: what the saves hold, with the largest once more (a change keeps two copies of a save for a moment), under the budget. */
+function playersRoom() {
+  const keys = playersStored() || [STORE, PLAYERS_KEY, PLAYERS_BAK, ...(players ? players.list.map(e => playersSaveKey(e.id)) : [])];
+  let used = 0, big = 0;
+  for (const k of keys) { const v = playersGet(k); if (v == null) continue; used += k.length + v.length; if (/^tryline\.(v1|p\.)/.test(k)) big = Math.max(big, v.length); }
+  return used + big + 4096 <= PLAYERS_BUDGET;
+}
+/* Add Player: a fresh, empty player made, then the change to it, so the first launch's setup runs in that player's own game. */
+function playersAdd() {
+  if (playersLeaving || (typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return false;
+  if (!playersReady()) return playersWait();
+  if (!playersFine()) return false;
+  if (players && players.list.length >= PLAYERS_MAX) return false;
+  if (!playersRoom()) { playersSay(T_('Not Enough Space on This Device')); return false; }
+  if (!playersEnsure() || playersWho(playersGet(STORE)) !== players.on) return playersFail();
+  let n = players.n + 1;
+  while (playersGet(playersSaveKey('p' + n)) != null && n < 999) n++;   // never over a parked save the index does not list
+  const id = 'p' + n, was = { n:players.n, list:players.list.slice() };
+  players.n = n; players.list.push({ id, c:playersFree(players.list), fresh:1, prev:players.on });
+  if (!playersWrite()) { players.n = was.n; players.list = was.list; playersBoot(); return playersFail(); }   // the index first: a crash after leaves an entry with no save, which the next launch drops
+  const seed = { settings:{ myClubLegacy:false } };          // a settings object with no myClubLegacy reads as a save from before 1.10 (Farnham)
+  if (typeof settings.union === 'string' && unionOf(settings.union)) seed.settings.union = settings.union;   // a family's language: Skip on Your Union keeps it
+  seed.who = id;
+  if (!playersPut(playersSaveKey(id), JSON.stringify(seed))) { playersBoot(); return playersFail(); }
+  return playersSwitch(id);
+}
+/* Back on a new player's first step: to the player who added them, the new one removed. No grown-up check: nothing has been played. */
+function playersCancel() {
+  const e = playersEntry();
+  if (!e || !e.fresh) return false;
+  const to = players.list.some(x => x.id === e.prev) ? e.prev : (players.list.find(x => x.id !== e.id) || {}).id;
+  return !!to && playersSwitch(to, { drop:true });
+}
+/* The setup ended (Done, Skip, Play a Quick Match, or the home): the new player is a player like any other. */
+function playersSetupDone() {
+  const e = playersEntry();
+  if (!e || !e.fresh || !playersFine()) return;
+  delete e.fresh; delete e.prev;
+  playersWrite();
+}
+/* A player removed, never the active one nor the last; asked for behind the grown-up check and the card (src/ui-players.js). The index
+   first (gone), then the save, then the index again once the app's copy has let go of it. A crash at any point is finished at the launch.
+   Refused, as a change is, until the app's copy has settled (playersReady): while the start still asks Preferences for a parked save the web
+   view lost, that player is listed with no save here, and a removal then would delete the only copy, Preferences' (the review, 21 Dec 2026). */
+function playersRemove(id) {
+  if (!players || playersLeaving || !playersReady() || id === players.on || players.list.length < 2 || !players.list.some(e => e.id === id) || !playersFine()) return null;
+  const was = { list:players.list.slice(), gone:players.gone.slice() };
+  players.list = players.list.filter(e => e.id !== id);
+  if (!players.gone.includes(id)) players.gone.push(id);
+  if (!playersWrite()) { players.list = was.list; players.gone = was.gone; return null; }
+  const own = playersOwn(players, id);                       // their parked save, and the backup where it is theirs
+  const done = () => {
+    if (!players || !own.every(k => playersGet(k) == null)) return;
+    players.gone = players.gone.filter(x => x !== id); if (players.b === id) delete players.b;
+    playersWrite();
+  };
+  return Promise.all(own.filter(k => k === own[0] || playersGet(k) != null).map(playersDrop)).then(done, done);
+}
+/* The next launch opens on the home, not Who's Playing?: set before the game's own reloads (a change, a union, an update). */
+function playersQuiet() { playersSession('tryline.quiet', '1'); }
+function playersQuietTaken() { const q = playersSession('tryline.quiet') === '1'; if (q) playersSession('tryline.quiet', null); return q; }
+
+/* ---------- what the picker shows ---------- */
+/* Each player in the index's order: the active one from the game as it is, the rest from their parked saves. Nothing is cached. num: the
+   number a player with no name goes by (Player 3, and their badge's 3), from their id, never their place in the list (20 Dec 2026, the
+   review: by place, removing Player 2 made Player 3 into Player 2, and a grown-up tapping Remove Player 2 again removed the other child). */
+function playersSaves() {
+  if (!players) return [];
+  return players.list.map(e => {
+    const out = { id:e.id, c:e.c, num:playersNum(e.id), name:null, age:null, look:null, club:null, fresh:!!e.fresh, on:e.id === players.on };
+    try {
+      if (out.on) { out.name = profile.name || null; out.age = profile.age; out.look = profile.look; out.club = typeof myClubTeam === 'function' ? myClubTeam() : null; }
+      else {
+        const s = playersSaveOf(playersGet(playersSaveKey(e.id))) || {}, pf = typeof cleanProfile === 'function' ? cleanProfile(s.profile) : {}, g = s.settings && typeof s.settings === 'object' ? s.settings : {};
+        out.name = pf.name || null; out.age = pf.age || null; out.look = pf.look || null;
+        const key = typeof g.myClub === 'string' ? g.myClub : null;
+        // as myClubTeam reads it: the club by its key (a team that player made is in their save, not this game's, so it falls back), the
+        // Super Fan's club (the phone's), Farnham for a save from before 1.10 (cleanSettings: no myClubLegacy reads as true), else none
+        out.club = (key && typeof myClubFind === 'function' ? myClubFind(key) : null) || (typeof storeHomeTeam === 'function' ? storeHomeTeam() : null) || (g.myClubLegacy !== false && typeof DEFAULT_TEAM !== 'undefined' ? DEFAULT_TEAM : null);
+      }
+    } catch (err) { /* shown as Player N */ }
+    return out;
+  });
+}
+/* The first letter of a name, in capitals (a whole grapheme, so an accent or a Japanese character stays whole), or the player's number. */
+function playerInitial(name, num) {
+  const n = String(name || '').trim();
+  if (!n) return String(num);
+  let first = '';
+  try { if (typeof Intl !== 'undefined' && Intl.Segmenter) { const s = new Intl.Segmenter(undefined, { granularity:'grapheme' }).segment(n)[Symbol.iterator]().next(); first = s.value ? s.value.segment : ''; } } catch (e) { first = ''; }
+  if (!first) first = Array.from(n)[0] || '';
+  try { return first.toLocaleUpperCase(typeof langCode === 'string' && langCode !== 'xx' ? langCode : undefined); } catch (e) { return first.toUpperCase(); }
+}
+function playerBadge(c, name, num) {
+  return `<span class="pl-badge" aria-hidden="true" style="--pc:${PLAYERS_COLOURS[c] || PLAYERS_COLOURS[0]}">${esc(playerInitial(name, num))}</span>`;
+}
 /* =========================================================
    Store: the one-off unlocks, who has them, and the adapter to the app stores.
 
@@ -16152,7 +16590,7 @@ function careerName(v) { return Array.from(String(v == null ? '' : v).normalize(
    views and the art (src/looks.js, src/render-art.js). Its body (g: 0 male, 1 female) is not a choice of its own: it is the career's
    Men | Women, the one control, so a women's career is always a female player. Every field is there, so a saved look never depends on
    the team's deal; a career saved before it, or a broken look, takes CAREER_LOOK on the career's own body. No height: his is the
-   shirt's, as every man's is. Kept on this device only, as the name is (PRIVACY.md). */
+   shirt's, as every man's is. Kept on this device, as the name is (PRIVACY.md: with the phone's own backup, if it has one). */
 const CAREER_LOOK = { g:0, skin:2, hair:1, style:0, b:1 };
 const CAREER_BUILDS = [0.92, 1, 1.12];                // Small | Medium | Big: the art's three bodies (slim, medium, stocky), the only builds the picker gives
 function careerLook(l, cat) {
@@ -18912,7 +19350,8 @@ function lockerFeet(col, r, p) {
   ctx.fillStyle = col;                                       // the outline and its width are the body's, already set
   for (const [s, y] of [[1, -0.32], [-1, 0.32]]) { ellipse(r*(0.32 + s*a), r*y, r*0.3, r*0.18); ctx.fill(); ctx.stroke(); }
 }
-// Device-wide personal bests. Only confirmed full-time results count for match feats.
+// Personal bests, kept in the save: each player's own where a phone has several (src/players.js, 20 Dec 2026), the phone's where it has
+// one. Only confirmed full-time results count for match feats.
 // Names are phrases (K_), shown with T_. Each line is drawn in the language when it is read (a.line), with its goal in it.
 const ACH = [
   ['carry',[15,30,50,80],[K_('First break'),K_('Into space'),K_('Half the pitch'),K_('From deep')],n=>T_('Gain {0} m in one carry',n)],
@@ -27076,6 +27515,7 @@ const logNav = (fn, seat) => { navLog.push([fn, seat, navOwner(seat)]); if (navL
 function navLayer() {                                      // the top layer: the pause card over anything (it can sit over the penalty card), then an open card, then the visible screen
   const pg = $('m-gate'); if (pg && !pg.hidden) return pg;   // the grown-up check (kids.js) sits over everything, another card included
   const mn = $('m-minis'); if (mn && !mn.hidden) return mn;   // then Leave Minis? (kids.js), over any card it was asked from
+  const rm = $('m-remove'); if (rm && !rm.hidden) return rm;   // Remove {0}? (src/ui-players.js), over Who's Playing?
   const pz = $('m-pause'); if (pz && !pz.hidden) return pz;
   for (const m of document.querySelectorAll('.modal')) if (!m.hidden) return m;
   for (const s of document.querySelectorAll('.screen')) if (!s.hidden) return s;
@@ -28268,8 +28708,8 @@ const HOME_STEPS = {                                         // each step: its t
   drills:{ title:K_('Skill Games'), back:K_('Back to Menu'), from:'b-drills' },
   settings:{ title:K_('Team and Settings'), back:K_('Back to Menu'), from:'b-set' },
 };
-const HOME_STEP_IDS = { match:/^b-(gcont|comps|duel)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-lang|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
-const HOME_TAB_IDS = /^(b-my|b-import|b-locker|b-cabinet)$/;   // Team and Settings' Team tab's buttons by id (the rest of the step is its Game tab)
+const HOME_STEP_IDS = { match:/^b-(gcont|comps|duel)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-lang|b-my|b-players|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
+const HOME_TAB_IDS = /^(b-my|b-players|b-import|b-locker|b-cabinet)$/;   // Team and Settings' Team tab's buttons by id (the rest of the step is its Game tab)
 let homeStep = null;                                         // the step on show (a HOME_STEPS key), or null for the modes
 let homeTab = 'game';                                        // Team and Settings' tab on show: 'team' (My Team's box opens it) or 'game' (the tile opens it)
 const homePanel = k => (k === 'settings' && homeTab === 'team' ? $('ts-team') : $('hp-' + k));   // a step's panel on show
@@ -28295,6 +28735,7 @@ function renderHome() {
   lockerHome();                                             // a dot on Locker while a new medal waits (src/ui-locker.js)
   if (typeof importHome === 'function') importHome();      // Add Your Team on the Team tab, where the team screen's Add Your Team card would show (src/import.js)
   homeSetNote();
+  if (typeof playersHome === 'function') playersHome();     // the player's badge beside the gear, and the Team tab's player row (src/ui-players.js)
   homeStepDraw();
   homeNotesFit();                                           // Play's, Career's and Manage's notes, written in full just above, fitted again to their line (a redraw with no homeFit after it: the store's prices, Add Your Team shut, My Profile)
 }
@@ -28351,7 +28792,12 @@ const homeTabOf = el => (el && ((typeof el.closest === 'function' && el.closest(
    the focus there. */
 function goHome(focus) {
   if (typeof nativePutBack === 'function') nativePutBack();   // the app: a save Preferences gave back late goes in first (native.js)
-  if (typeof profileRun !== 'undefined') profileRun = null;   // a first launch's setup under way ends with nothing set (src/profile.js): the home is for a game that is set up, the app's late copy of a save included
+  if (typeof profileRun !== 'undefined' && profileRun) {   // a first launch's setup under way ends with nothing set (src/profile.js): the home is for a game that is set up, the app's late copy of a save included
+    const R = profileRun; profileRun = null;
+    if (typeof playersSetupDone === 'function') playersSetupDone();   // a player just added is a player from here (20 Dec 2026): no Cancel at their next setup, as there is none
+    if (R.unionLive) { profileAbandon(); return; }         // the page in a union picked but not kept: loaded again in the save's own language, quietly
+    if (R.union) unionSet(settings.union);                 // likewise a union in the same language: the save's own put back, nothing to load
+  }
   navOnly = null;
   homeStep = homeStepOf(focus);
   if (homeStep === 'settings') homeTab = homeTabOf(focus);
@@ -28426,7 +28872,7 @@ $('b-mypick').addEventListener('click', () => { ac(); myClubOpen($('b-mypick'));
    and Right go Back, Team, Game. */
 let homeNavLeft = null;                                      // the last Left from a tile into My Team's column: { at:the button it landed on, box:the tile it left }
 let homeNavBar = null;                                       // the tile (Manage or Train Skills) the last Down into the Quick Match bar came from, where Up from the bar goes back
-const HOME_ABOVE_BAR = ['b-manage', 'b-drills'], HOME_FOOT = ['home-sound', 'home-commentary', 'b-set'];   // the row over the Quick Match bar, and the row under it
+const HOME_ABOVE_BAR = ['b-manage', 'b-drills'], HOME_FOOT = ['home-sound', 'home-commentary', 'b-player', 'b-set'];   // the row over the Quick Match bar, and the row under it (b-player: the player's badge, with two players or more: src/ui-players.js)
 function homeNavTo(from, dx, dy, cands) {
   if (!from || $('s-home').hidden) return undefined;
   const to = homeNavPick(from, dx, dy, cands);
@@ -30905,7 +31351,10 @@ function langChoose(id) {
   if (!unionOf(id)) return;
   if (id === unionDevice()) delete settings.union; else settings.union = id;
   save(); langClose();
-  if (id !== unionId) langReload();
+  if (id === unionId) return;
+  if (typeof playersQuiet === 'function') playersQuiet();   // the game's own reload: Who's Playing? is not asked again after it (src/ui-players.js, 20 Dec 2026)
+  if (typeof nativeOn === 'function' && nativeOn()) nativeFlush(1500).then(() => langReload());   // the app: the copy in Preferences first, so a family's other players' saves are never behind it (native.js)
+  else langReload();
 }
 $('b-lang').addEventListener('click', langOpen);
 $('lang-back').addEventListener('click', langClose);
@@ -35089,7 +35538,7 @@ window.addEventListener('keydown', e => {                  // while the card is 
 });
 /* =========================================================
    The profile: who is playing (the owner, 2026-11-11: "Profile setup for a new user? Allows them to create the avatar, gender
-   (male/female/na), club and set age group (mini, junior, adult)"). Kept on this device only, in the save's own profile field
+   (male/female/na), club and set age group (mini, junior, adult)"). Kept on this device, in the save's own profile field
    (cleanProfile): the age group, the gender and the player's look. The club is My Team's, as ever (settings.myClub and myNat). No name
    and nothing else is asked. The gender is no question of its own (the owner, 2026-12-17: "when the player sets their character, they set
    the sex then, and it's done then, rather than upfront upon registration"): Your Look's Body row, Male | Female, sets it, on the setup
@@ -35127,7 +35576,10 @@ const PROFILE_GENDERS = ['male', 'female', 'na'];           // what a save may h
 const PROFILE_BODIES = [K_('Male'), K_('Female')];                 // Your Look's Body row: look.g 0 or 1, and the gender with it (profileSexOf)
 const profileSexOf = look => PROFILE_GENDERS[look && look.g === 1 ? 1 : 0];
 const PROFILE_NUM = 5;                                      // the shirt that wears your look in a match: the fly-half, at the heart of the play (traits.js names the sevens shirts)
-const PROFILE_STEPS = [{ id:'age', title:K_('Age Group') }, { id:'level', title:K_('Difficulty') }, { id:'club', title:K_('Pick Your Club') }, { id:'look', title:K_('Your Look') }];
+/* Your Union and Your Name first (20 Dec 2026, the owner's choice for several players: "Player name" and "Language and union" steps, so
+   each player's setup starts in their own language and the picker can tell them apart). Your Union is Settings' Union card's words and
+   jerseys; a union in another language loads the page again there and goes on at Your Name (profileDraft). */
+const PROFILE_STEPS = [{ id:'union', title:K_('Your Union##the rugby union the player plays under') }, { id:'name', title:K_('Your Name') }, { id:'age', title:K_('Age Group') }, { id:'level', title:K_('Difficulty') }, { id:'club', title:K_('Pick Your Club') }, { id:'look', title:K_('Your Look') }];
 const profileAt = id => PROFILE_STEPS.findIndex(s => s.id === id);   // a step's place by its name, so Back, Skip and the dots follow the order
 /* The setup's Difficulty (1.10, the owner, 2026-11-16: "Difficulty level needs setting at the start too"; on the mock-ups, Build With Hard):
    Kids | Easy | Normal | Hard, the Difficulty row's four in its order (kidsSegSet's index), in equal quarters. Every level on one ground
@@ -35152,9 +35604,16 @@ function cleanProfile(p) {
   if (profileKnows(PROFILE_AGES, p.age)) out.age = p.age;
   if (PROFILE_GENDERS.includes(p.gender)) out.gender = p.gender;
   if (p.look && typeof p.look === 'object' && !Array.isArray(p.look)) out.look = profileLookClean(p.look, out.gender);
+  const name = typeof p.name === 'string' && typeof nameText === 'function' ? nameText(p.name, PLAYER_NAME) : '';
+  if (name) out.name = name;                                 // the player's first name or nickname (20 Dec 2026, several players): only where one was given, so a profile without one reads as it did
   return out;
 }
-const profileSaved = () => (profile.age || profile.gender || profile.look ? { age:profile.age, gender:profile.gender, look:profile.look ? { ...profile.look } : null } : undefined);   // saved only once something is set
+const profileSaved = () => {                                 // saved only once something is set; the name only once there is one, so a save without one writes as it did
+  if (!(profile.age || profile.gender || profile.look || profile.name)) return undefined;
+  const out = { age:profile.age, gender:profile.gender, look:profile.look ? { ...profile.look } : null };
+  if (profile.name) out.name = profile.name;
+  return out;
+};
 /* The category an answer gives: Minis for a Mini (mixed, whoever plays), else Women for Female and Men for Male and Not Say; null with
    neither known. An answer missing keeps the side the player is on (cur, settings.cat), so a category picked is never overwritten by a
    question left blank: with no age group, Minis stays Minis (they are mixed, so a gender alone never moves a side off them, nor brings
@@ -35257,6 +35716,7 @@ function profileHomePic(c) {
 }
 /* The art came in (artInstall, src/render-art.js): the pictures waiting for it. */
 function profileArtIn() {
+  if (typeof playersArtIn === 'function') playersArtIn();   // Who's Playing?'s cards, any player's look, the one playing now's or not (src/ui-players.js)
   if (!profile.look) return;
   if (!$('s-home').hidden && typeof myHome === 'function') myHome();
   if (!$('s-profile').hidden) profileRender();
@@ -35268,12 +35728,45 @@ const profileAuto = () => {                                // a person's first l
   try { return !!(document.body && !(typeof navigator !== 'undefined' && navigator.webdriver)); } catch (e) { return false; }
 };
 /* boot.js asks this as the game starts: the setup, only with no save at all and only for a person. */
-function profileBoot() { if (profileFirst && profileAuto()) profileSetupOpen(); }
-function profileSetupOpen() {
-  profileRun = { step:0, age:null, gender:null, level:null, club:null, nat:null, link:typeof linkPending !== 'undefined' ? linkPending : null, lookDraft:null, lookBegun:false };   // link: a team link's club (linkBoot, src/ui-menus.js), the Club step's card until a club is picked
+function profileBoot() {
+  const d = profileDraftTake();
+  if (d && profileAuto()) { profileSetupOpen(d); return; }  // the setup under way, loaded again in its union's language: on at Your Name
+  if (profileFirst && profileAuto()) profileSetupOpen();
+}
+function profileSetupOpen(d) {
+  profileRun = { step:0, union:d ? d.union : null, unionLive:!!d, name:null, age:null, gender:null, level:null, club:null, nat:null, link:typeof linkPending !== 'undefined' ? linkPending : null, lookDraft:null, lookBegun:false };   // link: a team link's club (linkBoot, src/ui-menus.js), the Club step's card until a club is picked. unionLive: the page is in the union picked, not yet kept
   if (typeof linkPending !== 'undefined') linkPending = null;
   profileFirst = false;                                    // the one time is spent: a link after this (hashchange, same tab) is asked as after any setup (linkBoot)
-  profileStep(0);
+  profileStep(d ? profileAt('name') : 0);
+}
+/* Your Union in another language (20 Dec 2026): the setup is not kept anywhere but here, so before the page loads again in that language a
+   draft of it goes into this tab's sessionStorage (tryline.setup: whose setup, the step to go on at, the union), never into the save. The
+   next start takes it once (profileDraftTake); boot.js reads its union first (profileDraftUnion), so the page is in that language from the
+   start. Nothing is kept of a setup left for the home (profileAbandon). With no sessionStorage the union is kept to the setup's end. */
+const PROFILE_DRAFT = 'tryline.setup';
+function profileDraftRead() {
+  const raw = typeof playersSession === 'function' ? playersSession(PROFILE_DRAFT) : null;
+  let d = null; try { d = raw ? JSON.parse(raw) : null; } catch (e) { d = null; }
+  const who = typeof playersOn === 'function' ? playersOn() || null : null;
+  return d && typeof d === 'object' && unionOf(d.union) && (d.who || null) === who ? { union:d.union } : null;   // another player's draft (a change since) is no draft
+}
+const profileDraftUnion = () => { const d = profileDraftRead(); return d ? d.union : null; };
+function profileDraftTake() {
+  const d = profileDraftRead();
+  if (typeof playersSession === 'function') playersSession(PROFILE_DRAFT, null);
+  return d;
+}
+function profileDraftWrite(union) {
+  if (typeof playersSession !== 'function') return false;
+  const who = typeof playersOn === 'function' ? playersOn() || null : null;
+  const text = JSON.stringify({ who, step:'name', union });
+  return playersSession(PROFILE_DRAFT, text) === text && playersSession(PROFILE_DRAFT) === text;   // read back: a full or refused sessionStorage is none
+}
+/* The setup left for the home with its union's language on the page but not kept: the page loads again in the save's own (quietly). */
+function profileAbandon() {
+  if (typeof playersSession === 'function') playersSession(PROFILE_DRAFT, null);
+  if (typeof playersQuiet === 'function') playersQuiet();
+  langReload();
 }
 const profileSetupCat = () => (profileRun ? profileCat(profileRun.age, profileRun.gender, settings.cat) || settings.cat : settings.cat);   // the team screen's category while it is the setup's Club
 /* The setup's Club opens on the club picked (coming back to it), else a team link's (#club=farnham: linkBoot, src/ui-menus.js), on its card
@@ -35286,8 +35779,7 @@ function profileStep(i, focus) {
   if (st.id === 'club') {
     openTeams('setup');
     if (profileSetupClub()) { profileFocus(null, pickEl(0, 'pick')); return; }   // from the keyboard on the card, so the arrow keys step the clubs and Enter picks (the team screen's own keys)
-    const dev = typeof lastDev !== 'undefined' && lastDev !== 'touch' ? lastDev : 'touch';
-    pickFilter(0, '', { dev:dev === 'kb' ? 'kb' : dev === 'pad' ? 'pad' : 'touch', from:'sheet', top:true });   // nothing to open on: the Filter at its top, in the step (Search Clubs, then Area | Country | League | Clubs)
+    pickFilter(0, '', { dev:profileDev(), from:'sheet', top:true });   // nothing to open on: the Filter at its top, in the step (Search Clubs, then Area | Country | League | Clubs)
     return;
   }
   if (st.id === 'look') {
@@ -35295,33 +35787,96 @@ function profileStep(i, focus) {
     careerLookOpen('setup');
     return;
   }
+  profileHead(R);
+  if (st.id === 'union' || st.id === 'name') { profileStepWords(R, st.id, focus); return; }
+  $('su-why').hidden = true; $('su-opts').classList.remove('su-unions', 'su-named');
   const opts = st.id === 'age' ? PROFILE_AGES : PROFILE_LEVELS, now = st.id === 'level' ? R.level || profileSuggest(R.age) : R[st.id];   // the level the age group suggests is the card marked, until one is picked
   $('su-opts').classList.toggle('su-lvl', st.id === 'level');   // the levels: four quarters, chalk balls
-  $('su-step').innerHTML = profileDots(R.step);
-  $('su-title').textContent = T_(st.title);
-  $('su-quick').hidden = st.id !== 'level';
-  $('su-back').disabled = !R.step;                       // nothing before the first step: its slot kept empty (the title stands where it does on every step), and Skip the one way on
   $('su-opts').innerHTML = opts.map(o => `<button class="btn su-opt" data-v="${o.id}" aria-pressed="${o.id === now}" style="--k:${o.k}"><span class="su-pic">${profilePic(st.id, o)}</span><span class="su-word">${esc(T_(o.name))}</span>${o.line ? `<span class="su-line">${esc(o.line)}</span>` : ''}</button>`).join('');
   for (const b of $('su-opts').querySelectorAll('[data-v]')) { b.addEventListener('click', () => profileAnswer(b.dataset.v)); if (['hard', 'international'].includes(b.dataset.v) && typeof storeMark === 'function') storeMark(b, 'hard'); }   // Hard: the game's lock on the free tier
   showScreen('s-setup'); $('s-setup').scrollTop = 0;
   profileFocus($('s-setup'), focus || DEFAULT_FOCUS['s-setup']());
+}
+/* The setup's top, on every step drawn here: where it is, the title, Back (none before the first step; for a player just added, Cancel there,
+   which puts back the player who added them: playersCancel, src/players.js), and Skip (Next once a name is typed). */
+function profileHead(R) {
+  const st = PROFILE_STEPS[R.step], fresh = typeof playersFresh === 'function' && playersFresh();
+  $('su-step').innerHTML = profileDots(R.step);
+  $('su-title').textContent = T_(st.title);
+  $('su-quick').hidden = st.id !== 'level';
+  $('su-back').disabled = !R.step && !fresh;               // nothing before the first step: its slot kept empty (the title stands where it does on every step), and Skip the one way on
+  $('su-back').textContent = !R.step && fresh ? T_('Cancel') : T_('Back');
+  $('su-skip').textContent = st.id === 'name' && R.name ? T_('Next') : T_('Skip');
+}
+/* A player's name as typed, cleaned (nameText), and whether it may be kept: the name check Career's First Name has (nameOk, src/names.js).
+   20 Dec 2026, the review: with none here, a name Career refuses was kept, shown on Who's Playing? and the Team tab, and then put in
+   Career's First Name only for Start Career to refuse it. A name refused says Let's try a different name. where Kept on This Phone (or
+   Kept on This Device: profileKept) was, as Career's does, and is not kept. */
+/* Where the name is kept, the line under Your Name's box and My Profile's Name (20 Dec 2026, the owner: "Say Kept on This Phone". The
+   save goes into the phone's own backup, iCloud or a computer, with everything else on it, so the old Kept on This Device Only was
+   untrue). In the iPhone app (nativeOn, src/native.js) it is the phone; on the web, where it may be a computer, the device. */
+function profileKept() { return typeof nativeOn === 'function' && nativeOn() ? T_('Kept on This Phone') : T_('Kept on This Device'); }
+function profileNameOf(v) { const n = nameText(v, PLAYER_NAME); return { n, ok:!n || typeof nameOk !== 'function' || nameOk(n) }; }
+/* Your Union: the unions as Settings' card has them, each in its own shirt and its own name (never a crest or a flag), the one the game is
+   in marked. Your Name: one box for a first name or a nickname, kept on this phone or device (profileKept), and nothing else asked. */
+function profileStepWords(R, id, focus) {
+  const o = $('su-opts');
+  o.classList.remove('su-lvl'); o.classList.toggle('su-unions', id === 'union'); o.classList.toggle('su-named', id === 'name');
+  $('su-why').hidden = false;
+  if (id === 'union') {
+    const now = R.union || unionId;
+    $('su-why').textContent = T_('Sets the game\'s language, the wind in miles or kilometres, and the advice in For Grown-Ups.');   // Settings' Union card's own line (index.html .lang-why)
+    o.innerHTML = UNIONS.map(u => `<button class="btn su-opt su-union" data-v="${u.id}" lang="${u.lang}" translate="no" aria-pressed="${u.id === now}">${jersey(unionKit(u))}<span>${esc(u.name)}</span></button>`).join('');
+    for (const b of o.querySelectorAll('[data-v]')) b.addEventListener('click', () => { if (!confirmSoon()) profileAnswer(b.dataset.v); });
+  } else {
+    $('su-why').textContent = profileKept();
+    o.innerHTML = `<input id="su-name" class="inp" type="text" maxlength="12" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-labelledby="su-title" aria-describedby="su-why" placeholder="${esc(T_('First Name or Nickname'))}">`;
+    const inp = $('su-name');
+    inp.value = R.name || (typeof profile !== 'undefined' && profile.name) || '';
+    const keep = () => { if (profileRun !== R) return true; const k = profileNameTake(R); profileHead(R); return k; };
+    inp.addEventListener('input', () => { if (!inp.isComposing) { $('su-skip').textContent = inp.value.trim() ? T_('Next') : T_('Skip'); $('su-why').textContent = profileKept(); } });
+    inp.addEventListener('change', keep);
+    inp.addEventListener('compositionend', keep);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (keep() && profileRun === R) profileStep(R.step + 1); } });
+  }
+  showScreen('s-setup'); $('s-setup').scrollTop = 0;
+  profileFocus($('s-setup'), focus || DEFAULT_FOCUS['s-setup']());
+}
+/* Your Name's box read into the setup: true when the name may be kept (none is fine), else the note in place of Kept on This Phone,
+   the box focused, and no name kept. */
+function profileNameTake(R) {
+  const inp = $('su-name'); if (!inp) return true;
+  const { n, ok } = profileNameOf(inp.value);
+  R.name = ok ? n || null : null;
+  if (!ok) { $('su-why').textContent = T_(NAME_SAY); if (inp.focus) inp.focus(); }
+  return ok;
 }
 /* Where the setup is: a short bar a step, the steps done dimmer, this one bright, the rest faint; read out as 2 of 4. A picture, not the
    words of a lesson (the game's own rule for what a child reads: tools/training.mjs). */
 function profileDots(i) {
   return `<span class="su-dots" role="img" aria-label="${T_('{0} of {1}', i + 1, PROFILE_STEPS.length)}">${PROFILE_STEPS.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('')}</span>`;
 }
+/* The device the setup answers to: a controller where it was the last ('pad'), the keyboard where it was ('kb'), or where the last press was
+   a key, as the team screen's own Filter reads it (pickFilter); else a finger. 20 Dec 2026, the review: Enter and Tab are no game keys, so
+   someone using only Enter left the hints on touch (lastDev, src/input-touch.js), each step's focus went to the screen, not its first choice,
+   and the setup's Club opened the Filter for a finger, not with the cursor in Search Clubs. As on main, and more often with a union in
+   another language, whose page loads again (lastDev starts at touch) */
+function profileDev() {
+  const dev = typeof lastDev !== 'undefined' ? lastDev : 'touch';
+  return dev === 'pad' ? 'pad' : dev === 'kb' || (typeof lastPress !== 'undefined' && lastPress === 'key') ? 'kb' : 'touch';
+}
 /* A screen of the profile's shown: the keyboard's focus on its first choice where the keyboard was used last (a controller's ring too, where
    it was the controller), else on the screen itself, so the arrow keys work from the start and nothing looks chosen for a finger. */
 function profileFocus(scr, to) {
-  const dev = typeof lastDev !== 'undefined' ? lastDev : 'touch';
+  const dev = profileDev();
   if (to && dev !== 'touch' && typeof to.focus === 'function') { to.focus({ preventScroll:true }); if (dev === 'pad') setFocus(to); return; }
   if (scr && typeof scr.focus === 'function') scr.focus({ preventScroll:true });
 }
-DEFAULT_FOCUS['s-setup'] = () => ($('su-opts').querySelector && ($('su-opts').querySelector('[aria-pressed="true"]') || $('su-opts').querySelector('[data-v]'))) || $('su-skip');
+DEFAULT_FOCUS['s-setup'] = () => ($('su-opts').querySelector && ($('su-opts').querySelector('[aria-pressed="true"]') || $('su-opts').querySelector('[data-v]') || $('su-opts').querySelector('#su-name'))) || $('su-skip');
 function profileAnswer(v) {
   const R = profileRun; if (!R) return;
   const st = PROFILE_STEPS[R.step];
+  if (st.id === 'union') { profileUnion(R, v); return; }
   if (st.id === 'age' && profileKnows(PROFILE_AGES, v)) { if (R.age !== v) R.level = null; R.age = v; }   // a new age group: its own level suggested again, a level picked for the old one cleared
   else if (st.id === 'level' && profileKnows(PROFILE_LEVELS, v)) {
     const go = () => { if (profileRun !== R) return; R.level = v; profileStep(R.step + 1); };
@@ -35332,16 +35887,29 @@ function profileAnswer(v) {
   else return;
   profileStep(R.step + 1);
 }
+/* A union picked on Your Union: the one the game is in, or another in the same language, goes on at once (unionSet: the wind's units and
+   the advice with it, the words the same); one in another language loads the page again in it, on at Your Name (profileDraft). */
+function profileUnion(R, v) {
+  const u = unionOf(v); if (!u) return;
+  if (v === unionId || u.lang === union().lang) { R.union = v; if (v !== unionId) unionSet(v); profileStep(R.step + 1); return; }
+  R.union = v;
+  if (profileDraftWrite(v)) { if (typeof playersQuiet === 'function') playersQuiet(); profileRun = null; langReload(); return; }
+  profileStep(R.step + 1);                                 // no sessionStorage: kept to the setup's end, and the page loads again in it then
+}
 function profileSkip() {                                   // this step left unanswered: what it would set stays as it was
   const R = profileRun; if (!R) return;
   const st = PROFILE_STEPS[R.step];
   if (st.id === 'look') { profileSetupEnd(!!R.lookBegun); return; }   // a look begun is never thrown away (Skip is not shown once it is: profileLookPicked)
   if (st.id === 'club') { R.club = null; R.nat = null; }
+  else if (st.id === 'name') { if (!profileNameTake(R)) { profileHead(R); return; } }   // Next with a name typed, Skip with none; a name refused stays, saying so
+  else if (st.id === 'union') { R.union = R.union || null; }   // Skip: the union the game is in, kept as no choice
   else R[st.id] = null;
   profileStep(R.step + 1);
 }
-function profileBack() {                                   // the step before, its answer kept; none before the first
-  const R = profileRun; if (!R || !R.step) return;
+function profileBack() {                                   // the step before, its answer kept; none before the first, but Cancel for a player just added
+  const R = profileRun; if (!R) return;
+  if (!R.step) { if (typeof playersFresh === 'function' && playersFresh() && playersCancel()) { profileRun = null; playersSession(PROFILE_DRAFT, null); } return; }   // refused (playersSay says so): the setup stays
+  if (PROFILE_STEPS[R.step].id === 'name') { const inp = $('su-name'); if (inp) { const { n, ok } = profileNameOf(inp.value); R.name = ok ? n || null : null; } }   // a name refused is not kept going back
   profileStep(R.step - 1, null);
 }
 /* The setup's Club (the team screen, pickMode 'setup'): the club picked, its country with it where the ladder knows it, then Your Look. */
@@ -35352,8 +35920,16 @@ function profileClubPick(t, group) {
 }
 /* The setup's answers set, then then(): every one given, the player made with them (withLook), whose sex is the gender. With no player
    made there is no gender, so the side stays as it was: Men, or Minis for a Mini. */
-function profileSetupSet(R, withLook, then) {
+function profileSetupSet(R, withLook, then, stay) {
   profileRun = null;
+  if (R.name) profile.name = R.name;                       // Your Name: kept on this device (the save), never asked again
+  let reload = false;
+  if (R.union && unionOf(R.union)) {                       // Your Union, as Settings' card keeps it: the device's own is no choice at all
+    if (R.union === unionDevice()) delete settings.union; else settings.union = R.union;
+    reload = !stay && unionOf(R.union).lang !== langCode;  // another language not yet on the page (no sessionStorage): the page loads again in it at the end
+  }
+  if (typeof playersSetupDone === 'function') playersSetupDone();   // a player just added is set up now: Cancel is gone, the picker names them
+  if (reload) { const go = then; then = () => { go(); if (typeof playersQuiet === 'function') playersQuiet(); langReload(); }; }
   if (R.club) { settings.myClub = keyOf(R.club); if (R.nat) settings.myNat = R.nat; }
   const made = !!(withLook && R.lookDraft), gender = made ? profileSexOf(R.lookDraft) : null;
   profile.look = made ? profileLookClean(R.lookDraft, gender) : null;
@@ -35376,7 +35952,7 @@ function profileQuickMatch() {
     const home = picked && !picked.legend && !isNation(picked) ? picked : weybridge;
     const away = keyOf(home) === keyOf(cobham) ? weybridge : cobham;
     startMatch(catTeam(home, settings.cat), catTeam(away, settings.cat), false);
-  });
+  }, true);                                                // never a reload into a match: a union in another language is in the page from its next start
 }
 $('su-quick').addEventListener('click', profileQuickMatch);
 $('su-back').addEventListener('click', profileBack);
@@ -35418,6 +35994,7 @@ function profileOpen(focus) {
 DEFAULT_FOCUS['s-profile'] = () => ($('pf-age').querySelector && $('pf-age').querySelector('[aria-pressed="true"]')) || $('pf-back');
 function profileRender() {
   const club = myClubTeam(), c = club || MY_PLAIN, n = myNatTeam(null);   // no club (1.10): the row reads Pick Your Club, the look in a plain kit
+  if (document.activeElement !== $('pf-name')) { $('pf-name').value = profile.name || ''; $('pf-name-why').textContent = profileKept(); }   // never under a thumb that is typing
   profileSeg('pf-age', true);
   $('pf-club').innerHTML = `${jersey(c)}<span class="pf-names"><b>${esc(club ? listName(c) : T_('My Team'))}</b><span>${esc(listName(n))}</span></span>`;
   $('pf-team').textContent = club ? T_('Change') : T_('Pick Your Club');   // no club: My Team, and Pick Your Club, as on the home's box
@@ -35456,6 +36033,21 @@ function profileGender(v) {
   if (!PROFILE_GENDERS.includes(v) || v === profile.gender) return;
   profileSet(profile.age, v, { level:false, then:profileShown });   // the gender moves the category, never the level
 }
+/* My Profile's Name (20 Dec 2026): a first name or nickname, cleaned as Career's First Name is (nameText: letters, spaces, hyphens and
+   apostrophes, twelve at most), kept as it is left (a change, Enter, the end of a Japanese word being composed); none is no name. */
+function profileNameSet(v) {
+  const { n, ok } = profileNameOf(v);
+  if (!ok) { $('pf-name').value = profile.name || ''; $('pf-name-why').textContent = T_(NAME_SAY); return; }   // the name check, as Career's: the name as it was, and the note
+  $('pf-name-why').textContent = profileKept();
+  if ((profile.name || '') === n) { $('pf-name').value = n; return; }
+  if (n) profile.name = n; else delete profile.name;
+  $('pf-name').value = n;
+  save();
+  if (typeof playersHome === 'function') playersHome();     // the badge and the Team tab's row say the new name
+}
+$('pf-name').addEventListener('change', () => profileNameSet($('pf-name').value));
+$('pf-name').addEventListener('input', () => { $('pf-name-why').textContent = profileKept(); });
+$('pf-name').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); profileNameSet($('pf-name').value); if (e.target.blur) e.target.blur(); } });
 $('pf-back').addEventListener('click', () => goHome($('b-my')));
 $('pf-team').addEventListener('click', () => openTeams('my', null, { from:$('pf-team') }));   // My Team's picker, its old job: the club, then the country; back here after
 $('pf-look').addEventListener('click', () => {
@@ -35510,6 +36102,236 @@ document.addEventListener('keydown', e => {
 });
 $('s-career-look').addEventListener('keydown', e => { if (lookFor !== 'career') profileKeys(e); });   // New Player's own Your Look keeps Tab, as ever
 /* =========================================================
+   Who's Playing? and the players' controls (20 Dec 2026; the owner chose "Several players": each player with their own profile on the
+   same phone, a Who's Playing? picker at the start, and Add Player running the setup). Storage and every change are src/players.js's;
+   this is what a family sees and presses:
+   - Who's Playing? (s-players): a card a player, in the order made, each with the player's look in their club's kit (a picture, for a
+     child who cannot read yet), their badge (a colour and an initial), their name or Player 2, and their age group or New Player. The one
+     playing now is marked Playing Now. An Add Player card while there are fewer than six. At a cold launch with two players or more it
+     comes before the home; never after the game's own reloads (a change of player, of union, an update: playersQuiet), for the tools and
+     the demo (profileAuto), or with a hot reload's data. Picking the one playing now goes on to the home (or a new player's setup); any
+     other changes player.
+   - Manage Players, behind the grown-up check (parentGate, kids.js): a Remove under every card but the one playing now, which cannot be
+     removed (change player first, so the game under way is never the one taken), and never the last. Remove asks first (m-remove, built
+     as Leave Minis? is: Keep, the safe answer, focused; Escape and a controller's Back are Keep).
+   - On the home, with two players or more only, the player's badge beside the gear (Switch Player: Sam). On the Team tab, a first row
+     with the badge and the name, and Add Player (one player) or Switch Player (two or more).
+   ========================================================= */
+let playersFrom = null, playersManaging = false;           // where Who's Playing? was opened from ('start', 'home', 'team'), and Manage Players on
+const PLAYERS_NEW = K_('New Player##a player just added to the phone, not yet set up');   // its own words: Career's New Player is a new career in some languages
+/* boot.js asks this as the game starts, where it asked profileBoot: Who's Playing? first at a cold launch with two players or more, else
+   the setup as before (a first launch, or a new player's). The quiet flag is taken whatever is asked, so it is used once. */
+function playersStart() {
+  const quiet = playersQuietTaken();
+  if (!quiet && playersAsk()) playersOpen('start'); else profileBoot();
+}
+const playersAsk = () => !!(players && players.list.length > 1 && !playersShown && profileAuto());
+function playersOpen(from) {
+  if (!players && from !== 'team') return;
+  playersShown = true; playersFrom = from || 'home'; playersManaging = false;
+  $('pl-note').hidden = true;
+  playersRender();
+  showScreen('s-players'); $('s-players').scrollTop = 0;
+  playersFit();
+  profileFocus($('s-players'), DEFAULT_FOCUS['s-players']());
+}
+const playersName = p => p.name || T_('Player {0}', p.num);   // by the id's number, which never changes (playersSaves)
+const playersAgeWord = p => (p.fresh ? T_(PLAYERS_NEW) : p.age ? T_((PROFILE_AGES.find(a => a.id === p.age) || {}).name || '') : '');
+function playersRender() {
+  const list = playersSaves(), grid = $('pl-grid');
+  const slot = p => {
+    const name = playersName(p), age = playersAgeWord(p), label = [name, age, p.on ? T_('Playing Now') : ''].filter(Boolean).join(', ');
+    const rm = playersManaging && !p.on && list.length > 1 ? `<button class="btn pl-rm" data-rm="${p.id}" aria-label="${esc(T_('Remove {0}', name))}">${esc(T_('Remove'))}</button>` : '';
+    return `<div class="pl-slot"><button class="btn pl-card" data-id="${p.id}" aria-label="${esc(label)}"${p.on ? ' aria-current="true"' : ''} style="--pc:${PLAYERS_COLOURS[p.c] || PLAYERS_COLOURS[0]}">`
+      + `<span class="pl-pic" data-pic="${p.id}" aria-hidden="true"></span>${playerBadge(p.c, p.name, p.num)}<span class="pl-name" translate="no" data-fit="whole">${esc(name)}</span>`
+      + `<span class="pl-age">${esc(age)}</span>${p.on ? `<span class="pl-now">${esc(T_('Playing Now'))}</span>` : ''}</button>${rm}</div>`;
+  };
+  const add = list.length < PLAYERS_MAX && !playersManaging ? `<div class="pl-slot"><button class="btn pl-card pl-add" id="pl-add"><span class="pl-plus" aria-hidden="true">+</span><span class="pl-name" data-fit="whole">${esc(T_('Add Player'))}</span></button></div>` : '';
+  grid.innerHTML = list.map(slot).join('') + add;
+  if (grid.classList) grid.classList.toggle('pl-managing', playersManaging);
+  $('pl-back').hidden = playersFrom === 'start';           // at a launch a card is the way in: nothing to go back to
+  $('pl-manage').hidden = list.length < 2;
+  $('pl-manage').textContent = playersManaging ? T_('Done') : T_('Manage Players');
+  for (const p of list) playersPic(p);
+  playersFit();
+}
+/* Who's Playing? drawn again while it is up (the app's late answer, nativeLate; a removal once it has finished): the keyboard's focus, or a controller's ring, put back on the
+   same card or button, as the redraw replaced it (the review, 21 Dec 2026: focus fell to the page, where the arrow keys reach nothing). Focus
+   outside the cards, on Back or Manage Players, is left where it is: they are not redrawn. */
+function playersRedraw() {
+  if ($('s-players').hidden) return;
+  const grid = $('pl-grid'), inGrid = el => !!(el && grid.contains && grid.contains(el));
+  const act = typeof document !== 'undefined' ? document.activeElement : null;
+  const was = inGrid(focusEl) ? focusEl : inGrid(act) ? act : null, d = was && was.dataset ? was.dataset : {};
+  const key = !was ? null : d.rm ? `[data-rm="${d.rm}"]` : d.id ? `.pl-card[data-id="${d.id}"]` : was.id ? '#' + was.id : null;
+  playersRender();
+  if (was) profileFocus($('s-players'), (key && grid.querySelector && grid.querySelector(key)) || DEFAULT_FOCUS['s-players']());
+}
+/* A name made smaller until it fits whole, never cut and never on two lines (20 Dec 2026, the owner: "Shrink names to fit". Before it a
+   name of 10 letters or more was cut with an ellipsis at 568x320, where the pictures give way). The game's own fitter steps it down
+   (careerFit, ui-career.js: a name to 12px, the floor it keeps for names). A name still too wide at 12px (twelve wide letters such as
+   WWWWWWWWWWWW, or twelve Japanese kana, four cards across 568 or 667) takes a column away, three across and then two, the cards on more
+   rows (three at most, and two in Manage Players, where a Remove stands under each card), and is fitted again from its full size.
+   The text itself is measured (fitOver, ui-career.js): scrollWidth's whole pixels let a name up to 0.75px too wide through, drawn with
+   its ellipsis. Run as the grid is drawn and shown, and again when the room changes (a turn of the phone, the fonts arriving).
+   tools/players.mjs measures it at 568x320 and 736x414 in every language, and at every width from 568 to 932. */
+function playersFit() {
+  const grid = $('pl-grid');
+  if (!grid.getClientRects || !grid.getClientRects().length || !grid.querySelectorAll || !grid.style.setProperty) return;   // hidden, or the tools' stand-in page
+  const n = grid.children.length, most = playersManaging ? 2 : 3, rows = c => Math.max(2, Math.ceil(n/c));
+  for (let cols = 4; ; cols--) {
+    grid.style.setProperty('--pl-cols', cols); grid.style.setProperty('--pl-rows', rows(cols));
+    careerFit(grid);
+    const whole = ![...grid.querySelectorAll('.pl-name')].some(fitOver);   // the text itself, to a hundredth of a pixel (fitOver, ui-career.js)
+    if (whole || cols <= 2 || rows(cols - 1) > most) return;
+  }
+}
+const playersRefit = () => { if (!$('s-players').hidden) playersFit(); };
+window.addEventListener('resize', playersRefit);
+if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) document.fonts.ready.then(playersRefit, () => {});
+/* and each face that comes later (the review, 20 Dec 2026): the typeface is split by alphabet (fonts.css), and a name's Ŵ or Ł sends for
+   its Latin Extended part only once the name is drawn, after fonts.ready has said yes; fitted in the fallback face, ŴŴŴŴŴŴŴŴŴŴŴŴ at 844x390
+   stayed at 19px with its ellipsis until the phone was turned */
+if (typeof document !== 'undefined' && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', playersRefit);
+/* A card's picture: the player's look in their club's kit (the art's standing player), else their club's shirt, else a plain one. */
+function playersPic(p) {
+  const el = $('pl-grid').querySelector ? $('pl-grid').querySelector(`[data-pic="${p.id}"]`) : null;
+  if (!el) return;
+  const kit = p.club || (typeof MY_PLAIN !== 'undefined' ? MY_PLAIN : null);
+  if (p.look && typeof artReady === 'function' && artReady()) {
+    el.innerHTML = '<canvas width="68" height="148"></canvas>';
+    if (profileDraw(el.querySelector('canvas'), kit, p.look)) return;
+  }
+  el.innerHTML = kit ? jersey(kit) : '';
+  if (p.look && typeof ART !== 'undefined' && ART.state === 'idle' && typeof artLoad === 'function') artLoad();   // the picture once the art is in (profileArtIn)
+}
+/* The art came in (profileArtIn): the cards drawn before it, a shirt where a look was waiting, drawn again with the look (the review, 21 Dec
+   2026: at a cold launch Who's Playing? comes before the art, and every card kept its shirt until the picker was opened again). */
+function playersArtIn() {
+  if (!players || $('s-players').hidden) return;
+  for (const p of playersSaves()) playersPic(p);
+  playersFit();
+}
+function playersPick(id) {
+  if (!players) return;
+  if (id === players.on) { playersClose(); return; }
+  playersSwitch(id);                                       // the page loads again into that player's game; a refusal says so (playersSay)
+}
+/* The player playing now picked, or Back: where Who's Playing? was opened from (the home, or the Team tab), and at a launch the home and
+   a new player's setup where it is due (profileFirst: src/persistence.js). */
+function playersClose() {
+  const from = playersFrom;
+  playersManaging = false; playersFrom = null;
+  goHome(from === 'home' ? $('b-player') : from === 'team' ? $('b-players') : undefined);   // the Team tab's button: goHome opens Team and Settings on it (homeStepOf)
+  if (from === 'start') profileBoot();
+}
+function playersManage(on) {
+  playersManaging = !!on;
+  playersRender();
+  const at = on ? ($('pl-grid').querySelector && $('pl-grid').querySelector('.pl-rm')) || $('pl-manage') : $('pl-manage');
+  profileFocus($('s-players'), at);
+}
+/* A change, or Add Player, that could not go ahead: said where it was asked, the storage as it was (src/players.js). */
+playersSay = text => {
+  for (const id of ['pl-note', 'ts-pl-note']) { const n = $(id); n.textContent = text; n.hidden = !text; }
+};
+/* The app's copy has settled (nativeLate, nativePutBack): Players are still loading taken away where it was said, nothing else. */
+function playersSettled() {
+  for (const id of ['pl-note', 'ts-pl-note']) { const n = $(id); if (n && n.textContent === playersWaitLine()) { n.textContent = ''; n.hidden = true; } }
+}
+DEFAULT_FOCUS['s-players'] = () => ($('pl-grid').querySelector && ($('pl-grid').querySelector('.pl-card[aria-current="true"]') || $('pl-grid').querySelector('.pl-card'))) || $('pl-manage');
+$('pl-grid').addEventListener('click', e => {
+  const t = e && e.target && e.target.closest ? e.target.closest('[data-id], [data-rm], #pl-add') : null;
+  if (!t) return;
+  ac();
+  if (t.id === 'pl-add') playersAdd();
+  else if (t.dataset.rm) playersRemoveAsk(t.dataset.rm);
+  else playersPick(t.dataset.id);
+});
+$('pl-back').addEventListener('click', playersClose);
+$('pl-manage').addEventListener('click', () => { if (playersManaging) playersManage(false); else parentGate(() => playersManage(true)); });
+$('s-players').addEventListener('keydown', profileKeys);
+
+/* ---------- Remove {0}?: Keep, the safe answer, focused ---------- */
+let playersRmCard = null;                                  // the open card: { id, back, ring, inert }
+function playersRemoveAsk(id) {
+  const p = playersSaves().find(x => x.id === id);
+  if (!p || p.on || !playersManaging) return;
+  if (!playersReady()) { playersWait(); return; }            // the card only where Remove could go ahead (playersRemove)
+  if (playersRmCard) playersRemoveClose(false);
+  const name = playersName(p), pad = lastDev === 'pad', act = document.activeElement || null, ring = pad && focusEl ? focusEl : null;
+  const q = T_('Remove {0}?', name), at = langCode === 'ja' ? q.indexOf(name) : -1;
+  $('rm-q').innerHTML = at < 0 ? esc(q) : esc(q.slice(0, at + name.length)) + '<wbr>' + esc(q.slice(at + name.length));   // Japanese keeps 削除 whole (styles.css): a long name may go on a line of its own, never a word broken
+  $('rm-line').textContent = T_('{0}’s career, Head Coach, championships, cups, Locker and records go from this device. This can’t be undone.', name);
+  $('rm-go').textContent = T_('Remove {0}', name);
+  $('rm-keep').textContent = T_('Keep {0}', name);
+  playersRmCard = { id, back:ring || act, ring:!!ring, inert:[] };
+  const m = $('m-remove'), body = document.body;
+  if (pad && act && act.blur) act.blur();
+  if (body && body.children) for (const el of body.children) if (el !== m && el.id !== 'rotate' && !el.inert) { el.inert = true; playersRmCard.inert.push(el); }
+  m.hidden = false;
+  confirmArm();                                            // the tap that opened it, read twice, removes nobody
+  if (pad) setFocus($('rm-keep'));
+  else { setFocus(null); const k = $('rm-keep'); if (k && k.focus) k.focus(); }
+}
+function playersRemoveClose(go) {
+  const g = playersRmCard; if (!g) return;
+  playersRmCard = null;
+  $('m-remove').hidden = true; setFocus(null);
+  for (const el of g.inert) el.inert = false;
+  if (go) {
+    const done = playersRemove(g.id);
+    playersRender();
+    if (done && done.then) done.then(playersRedraw, playersRedraw);   // the removal finished: drawn again, the focus kept on the Remove it was given
+    profileFocus($('s-players'), ($('pl-grid').querySelector && $('pl-grid').querySelector('.pl-rm')) || $('pl-manage'));
+    return;
+  }
+  const shown = !!g.back && !(g.back.closest && g.back.closest('[hidden]'));
+  if (g.ring && shown) setFocus(g.back);
+  else if (shown && g.back.focus) g.back.focus();
+}
+$('rm-go').addEventListener('click', () => { if (playersRmCard && !confirmSoon()) playersRemoveClose(true); });
+$('rm-keep').addEventListener('click', () => playersRemoveClose(false));
+$('m-remove').hidden = true;                               // closed until asked for (the test harness's stand-in elements start open)
+DEFAULT_FOCUS['m-remove'] = () => $('rm-keep');
+window.addEventListener('keydown', e => {                  // while the card is open no key reaches the game: Escape is Keep, the arrows go between the two
+  if (!playersRmCard) return;
+  if (e.stopPropagation) e.stopPropagation();
+  const to = { ArrowLeft:'rm-go', ArrowUp:'rm-go', ArrowRight:'rm-keep', ArrowDown:'rm-keep' }[e.key];
+  if (e.key === 'Escape') playersRemoveClose(false);
+  else if (to) { const b = $(to); if (b && b.focus) b.focus(); if (focusEl) setFocus(b); }
+  else return;
+  if (e.preventDefault) e.preventDefault();
+}, true);
+
+/* Another tab or window of the game changed player, added or removed one (20 Dec 2026, the review): this one loads again at once into the
+   game storage holds, and is asked Who's Playing? there, rather than play on as a player who is no longer the one in tryline.v1. Mid-match
+   or mid-drill it waits: the first save after is refused and loads the page again (saveWith, src/persistence.js). The browser tells only
+   the other pages, never the one that wrote. */
+function playersStorage(e) {
+  if (!e || (e.key != null && e.key !== PLAYERS_KEY && e.key !== STORE)) return;
+  if (playersLeaving || (typeof playing === 'function' && playing()) || (typeof practice !== 'undefined' && practice)) return;
+  if (playersStale()) playersGone();
+}
+window.addEventListener('storage', playersStorage);
+
+/* ---------- the home and the Team tab ---------- */
+/* renderHome calls this: the badge beside the gear with two players or more, and the Team tab's row. */
+function playersHome() {
+  const many = !!(players && players.list.length > 1), e = playersEntry(), num = e ? playersNum(e.id) : 1;   // Player 3 stays Player 3 whoever is removed
+  const name = profile.name || null, label = name || T_('Player {0}', num), b = $('b-player');
+  b.hidden = !many;
+  if (many) { b.innerHTML = playerBadge(e.c, name, num); b.setAttribute('aria-label', T_('Switch Player: {0}', label)); }
+  $('ts-pl-badge').innerHTML = playerBadge(e ? e.c : 0, name, num);
+  $('ts-pl-name').textContent = label;
+  $('b-players').textContent = many ? T_('Switch Player') : T_('Add Player');
+}
+$('b-player').addEventListener('click', () => { ac(); playersOpen('home'); });
+$('b-players').addEventListener('click', () => {           // one player: Add Player straight into the new player's setup; two or more: Who's Playing?
+  ac();
+  if (players && players.list.length > 1) playersOpen('team'); else playersAdd();
+});
+/* =========================================================
    Career screens: the new player and his club, the hub, training, the table, and the screen between phases (a season's or a
    cup's end, the call-up, the transfer window). The rules are in src/career.js; nothing here draws a random number except
    through it.
@@ -35541,7 +36363,8 @@ function careerFit(root) {
 function careerFitEach(root) {
   for (const el of root.querySelectorAll('[data-fit]')) {
     el.style.fontSize = ''; el.style.letterSpacing = ''; el.style.whiteSpace = '';
-    const over = () => el.scrollWidth > el.clientWidth + 0.5, lbl = el.classList.contains('lbl') || el.classList.contains('eyebrow');
+    const whole = el.getAttribute('data-fit') === 'whole', lbl = el.classList.contains('lbl') || el.classList.contains('eyebrow');
+    const over = () => (whole ? fitOver(el) : el.scrollWidth > el.clientWidth + 0.5);
     if (lbl && over()) el.style.letterSpacing = '.04em';
     let px = parseFloat(getComputedStyle(el).fontSize) || 20;
     const floor = lbl || el.classList.contains('cr-cab') ? 10 : 12;
@@ -35553,6 +36376,17 @@ function careerFitEach(root) {
     }
     if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('fx-team')) while (careerLines(el) > 2 && px > 16) { px -= 1; el.style.fontSize = px + 'px'; }
   }
+}
+/* data-fit="whole" (a player's name on Who's Playing?, 20 Dec 2026, the owner: "Shrink names to fit"): the text itself measured, not the
+   whole pixels scrollWidth gives. Chromium rounds scrollWidth, so a name up to 0.75px too wide read as fitting and still showed its
+   ellipsis (MMMMMMMMMMMM at 17px at 736x414, the review). Too wide by more than a hundredth of a pixel is too wide. */
+function fitOver(el) {
+  if (el.scrollWidth > el.clientWidth + 0.5) return true;
+  if (typeof document === 'undefined' || !document.createRange || !el.getBoundingClientRect || !el.firstChild) return false;   // the tools' stand-in page
+  const r = document.createRange(); r.selectNodeContents(el);
+  const k = getComputedStyle(el), side = n => parseFloat(k[n]) || 0;
+  const room = el.getBoundingClientRect().width - side('paddingLeft') - side('paddingRight') - side('borderLeftWidth') - side('borderRightWidth');
+  return r.getBoundingClientRect().width > room + 0.01;
 }
 function careerLines(el) {                           // the lines a name takes: its height against one line's (1 with no layout, as in the tools' DOM)
   const h = el.getBoundingClientRect().height;
@@ -35613,7 +36447,7 @@ function careerNewOpen() {
   const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men';   // the profile's gender (src/profile.js): Women for Female, Men for Male, none following the category
   const mine = myClubTeam();
   careerDraft = { club:careerHomeFits(mine) ? mine : null, league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
-  $('cn-name').value = ''; $('cn-note').hidden = true;
+  $('cn-name').value = careerName(profile.name && nameOk(profile.name) ? profile.name : ''); $('cn-note').hidden = true;   // the player's own name (Your Name, src/profile.js, 20 Dec 2026) as the career's First Name, there to change
   renderCareerNew(); careerShow('s-career-new');
   const pending = ART.state === 'idle' ? artLoad() : ART.state === 'loading' ? ART.promise : null;
   if (pending) pending.then(() => {
@@ -37069,12 +37903,19 @@ Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $
    - the save (tryline.v1) copied into Preferences after every save, and put back at start when localStorage has none:
      iOS can clear a web view's storage when the phone runs short of space, and Preferences lives in the app's own data.
      Nothing is copied until Preferences has answered, so a slow answer never has a fresh game written over the copy.
+     With several players (20 Dec 2026, src/players.js) every key of theirs is copied too: the parked saves (tryline.p.*) and the backup
+     first, then tryline.v1, then the index (tryline.players), then any removal, each waiting on the one before, so the copy in Preferences
+     is at every moment one a launch can settle (tryline.v1 names its player and is the newest). A key is put back one at a time, only where
+     localStorage lacks it or cannot read it, tryline.v1 last. A phone with one player copies its save with exactly the calls it made before;
+     where the web view has lost tryline.v1, the start asks Preferences for tryline.players too (one more get), to know whether there were
+     several players to put back (nativePlayersSaved). No Swift or
+     Android change: PrivacyInfo's UserDefaults reason (CA92.1) and Android's allowBackup false hold as they were.
    - Android's Back drives the game's own: Pause and Resume in play, else the open card's or screen's Back, and on the home
      menu the app goes to the background with the game as it was.
    Every plugin is optional: one missing, or one that fails, leaves the web behaviour in its place. In a browser nativeOn()
    is false and none of this runs, so the web build behaves as before. tools/native.mjs checks it under a stubbed Capacitor.
    ========================================================= */
-const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that
+const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null, asking:null };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that (lateMore: the players' keys with it); copied: each other key's text as Preferences holds it; forget: removals queued; chain: the copies under way, one after another; asking: the players whose parked saves the start is still asking Preferences for
 /* True only inside the app: Capacitor's bridge says it is native. A browser has no window.Capacitor, and Capacitor's own
    web runtime answers false. Others ask it as typeof nativeOn === 'function' && nativeOn(). */
 function nativeOn() {
@@ -37104,25 +37945,33 @@ function nativeBoot(go) {
   nativeStart();
   nativeApp.hold = true;
   let done = false;
-  const finish = saved => {
+  const finish = (saved, extra) => {
     if (done) return;
     done = true;
+    if (extra) nativePutMore(extra);                         // several players: their parked saves, the backup and the index first, tryline.v1 last
     if (typeof saved === 'string') { try { localStorage.setItem(STORE, saved); nativeApp.restored = true; nativeApp.mirrored = saved; } catch (e) { /* storage refused: a fresh game */ } }   // mirrored: the copy is that text already
     nativeApp.ready = true;
     go();
     nativeMirror();
   };
   setTimeout(() => finish(null), nativeApp.wait);
-  nativeSaved().then(saved => {
-    if (!done) { nativeApp.hold = false; finish(saved); } else nativeLate(saved);
-  }, () => { nativeApp.hold = false; finish(null); });
+  const more = nativePlayersSaved();                         // asked alongside, and never fails (null)
+  nativeSaved().then(saved => more.then(extra => {
+    nativeApp.asking = null;                                 // answered: a player still without a save is dropped now (playersBoot), not before
+    if (!done) { nativeApp.hold = false; finish(saved, extra); } else nativeLate(saved, extra);
+  }), () => { nativeApp.hold = false; finish(null); });
 }
 /* Preferences answered after the game had started without it. No copy there: copying starts now. A copy: the game started fresh only
    because the phone was slow to answer, so the copy goes back, at once unless a match or a drill is under way, else at the next
    goHome (nativePutBack), and until then nothing is copied over it. */
-function nativeLate(saved) {
-  if (typeof saved !== 'string') { nativeApp.hold = false; nativeApp.mirrored = null; nativeMirror(); return; }   // Preferences holds nothing, so the game's save is copied whatever was copied before
-  nativeApp.late = saved;
+function nativeLate(saved, extra) {
+  if (typeof saved !== 'string') {                          // Preferences holds no tryline.v1 the web view lacks, so the game's save is copied whatever was copied before
+    if (extra) { nativePutMore(extra); try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersRedraw === 'function') playersRedraw(); } catch (e) { /* settled at the next launch */ } }   // parked saves the web view lacked: back at once, as nothing plays them, and on Who's Playing? with their names
+    nativeApp.hold = false; nativeApp.mirrored = null; nativeMirror();
+    if (typeof playersSettled === 'function') playersSettled();   // player actions open again: no Players are still loading left up
+    return;
+  }
+  nativeApp.late = saved; nativeApp.lateMore = extra || null;
   if (!playing() && !practice) goHome();
 }
 /* goHome calls this first: the late copy into storage and into the game. A purchase made meanwhile is kept with it. */
@@ -37130,12 +37979,16 @@ function nativePutBack() {
   const text = nativeApp.late;
   if (!text || practice) return false;
   nativeApp.late = null;
+  const extra = nativeApp.lateMore; nativeApp.lateMore = null;
   const bought = storeBought.slice();
+  if (extra) nativePutMore(extra);                           // several players: their keys the web view lacks, then tryline.v1
   try { localStorage.setItem(STORE, text); } catch (e) { /* storage refused: the game still takes the copy */ }
   nativeApp.restored = true; nativeApp.mirrored = text; nativeApp.hold = false;
-  restore(JSON.parse(text));
+  restore(JSON.parse(text));                                 // over a fresh game, so nothing of another player's is left
+  try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersSettled === 'function') playersSettled(); } catch (e) { /* settled at the next launch */ }
   const more = bought.filter(id => !storeBought.includes(id));
   if (more.length) { storeBought.push(...more); save(); }
+  if (typeof players !== 'undefined' && players && players.list.length > 1 && typeof playersShown !== 'undefined' && !playersShown && typeof playersOpen === 'function') setTimeout(() => { if (!playersShown && !$('s-home').hidden && !playing()) playersOpen('start'); }, 0);   // the picker this launch never showed, now there are players to pick from
   return true;
 }
 function nativeStart() {
@@ -37179,7 +38032,9 @@ function nativeSaved() {
   });
 }
 /* save() calls this: once the save is written, its exact text goes to Preferences. Saves in one turn of the event loop make
-   one copy, an unchanged save none, and nothing is copied before Preferences has answered at the start, or that is not a save. */
+   one copy, an unchanged save none, and nothing is copied before Preferences has answered at the start, or that is not a save.
+   With several players one pass copies, each set waiting on the one before: every changed parked save and the backup, then tryline.v1,
+   then the index, then the removals queued (nativeForget). A copy that fails stops the pass; the next save tries again. */
 function nativeMirror() {
   if (!nativeApp.ready || nativeApp.hold || nativeApp.queued) return;
   const prefs = nativePlugin('Preferences');
@@ -37189,9 +38044,90 @@ function nativeMirror() {
     nativeApp.queued = false;
     let text = null;
     try { text = localStorage.getItem(STORE); } catch (e) { text = null; }
+    if (nativeMany()) { nativeChain(prefs, text); return; }
     if (!nativeIsSave(text) || text === nativeApp.mirrored) return;
     try { Promise.resolve(prefs.set({ key:STORE, value:text })).then(() => { nativeApp.mirrored = text; }, () => {}); } catch (e) { /* tried again at the next save */ }
   });
+}
+/* Several players' keys to copy, or removals queued: the chained pass. A phone with one player never has either. */
+const nativeMany = () => !!((typeof players !== 'undefined' && players) || nativeApp.forget.length || Object.keys(nativeApp.copied).length);
+function nativeChain(prefs, text) {
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, steps = [];
+  const idx = typeof players !== 'undefined' && players ? players : null;
+  for (const k of (idx ? idx.list.filter(e => e.id !== idx.on).map(e => playersSaveKey(e.id)) : []).concat(typeof PLAYERS_BAK === 'string' ? [PLAYERS_BAK] : [])) {
+    const v = get(k); if (nativeIsSave(v) && v !== nativeApp.copied[k]) steps.push([k, v]);
+  }
+  if (nativeIsSave(text) && text !== nativeApp.mirrored) steps.push([STORE, text]);
+  const list = typeof PLAYERS_KEY === 'string' ? get(PLAYERS_KEY) : null;
+  if (list && list !== nativeApp.copied[PLAYERS_KEY] && typeof playersParse === 'function' && playersParse(list)) steps.push([PLAYERS_KEY, list]);
+  const gone = nativeApp.forget.splice(0);
+  if (!steps.length && !gone.length) return;
+  let chain = nativeApp.chain || Promise.resolve();
+  for (const [k, v] of steps) chain = chain.then(() => Promise.resolve(prefs.set({ key:k, value:v })).then(() => { if (k === STORE) nativeApp.mirrored = v; else nativeApp.copied[k] = v; }));
+  for (const g of gone) chain = chain.then(() => Promise.resolve(typeof prefs.remove === 'function' ? prefs.remove({ key:g.key }) : null).then(() => { delete nativeApp.copied[g.key]; g.done = true; g.res(); }));
+  nativeApp.chain = chain.catch(() => { for (const g of gone) if (!g.done) nativeApp.forget.push(g); });   // stopped: what is left goes with the next pass
+}
+/* A key gone from localStorage, gone from Preferences too, after the keys copied before it. A promise, settled once Preferences has let go
+   (at once on the web, or with no Preferences). */
+function nativeForget(key) {
+  const prefs = nativePlugin('Preferences');
+  if (!prefs || typeof prefs.set !== 'function') return Promise.resolve();
+  return new Promise(res => { nativeApp.forget.push({ key, res, done:false }); nativeMirror(); });
+}
+/* Every copy under way finished, or ms gone by: a change of player waits on this before the page loads again. */
+function nativeFlush(ms) {
+  if (!nativeOn()) return Promise.resolve();
+  nativeMirror();
+  return new Promise(res => {
+    const t = setTimeout(res, ms);
+    const end = () => { clearTimeout(t); res(); };
+    Promise.resolve().then(() => Promise.resolve()).then(() => nativeApp.chain).then(end, end);   // after the pass nativeMirror queued has made its chain
+  });
+}
+/* Several players' keys in Preferences, asked for only where the web view lacks tryline.v1, or a parked save its index lists: the index,
+   then every save it lists and the backup, at once. null where there is nothing of theirs, or anything fails. Until it answers, the players
+   whose saves it is asking for stay in the index (nativeApp.asking, playersBoot) and player actions wait (playersReady): a start that goes on
+   without it (nativeApp.wait) never drops them, so neither the web view's index nor the copy of it loses them, and a launch after the app
+   closed asks again (the review, 21 Dec 2026). The game's own saves are copied meanwhile, as ever: nothing waits on an answer that never comes. */
+function nativePlayersSaved() {
+  try {
+    if (typeof PLAYERS_KEY !== 'string' || typeof playersParse !== 'function') return Promise.resolve(null);
+    const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const local = playersParse(get(PLAYERS_KEY) || ''), missing = local ? local.list.filter(e => e.id !== local.on && !nativeIsSave(get(playersSaveKey(e.id)))) : [];
+    if (nativeIsSave(get(STORE)) && !missing.length) return Promise.resolve(null);
+    nativeApp.asking = missing.map(e => e.id);
+    return nativeCall('Preferences', 'get', { key:PLAYERS_KEY }).then(r => {
+      const text = r && typeof r.value === 'string' ? r.value : '', remote = text ? playersParse(text) : null;
+      if (!remote && !local) return null;
+      const ids = [...new Set([...(remote ? remote.list : []), ...(local ? local.list : [])].map(e => e.id))];
+      const keys = ids.map(playersSaveKey).concat(PLAYERS_BAK);
+      return Promise.all(keys.map(k => nativeCall('Preferences', 'get', { key:k }).then(x => [k, x && typeof x.value === 'string' ? x.value : null]))).then(pairs => {
+        const out = { players:remote ? text : null, keys:{} };
+        for (const [k, v] of pairs) if (nativeIsSave(v)) out.keys[k] = v;
+        return out;
+      });
+    }).catch(() => null);
+  } catch (e) { return Promise.resolve(null); }
+}
+/* Those keys into the web view: only where it lacks one or cannot read it, never over a key it can read. The parked saves, the backup, the
+   index (merged with the web view's own, its players and its active one kept), in that order; tryline.v1 after, by the caller. */
+function nativePutMore(extra) {
+  const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const put = (k, v) => { if (nativeIsSave(get(k))) return; try { localStorage.setItem(k, v); } catch (e) { /* storage refused */ } };
+  const keys = extra && extra.keys ? extra.keys : {};
+  for (const [k, v] of Object.entries(keys)) { nativeApp.copied[k] = v; if (k !== PLAYERS_BAK) put(k, v); }
+  if (keys[PLAYERS_BAK]) put(PLAYERS_BAK, keys[PLAYERS_BAK]);
+  if (!extra || !extra.players) return;
+  nativeApp.copied[PLAYERS_KEY] = extra.players;
+  const local = playersParse(get(PLAYERS_KEY) || ''), remote = playersParse(extra.players);
+  if (!remote) return;
+  if (!local) { try { localStorage.setItem(PLAYERS_KEY, extra.players); } catch (e) { /* storage refused */ } return; }
+  let changed = false;                                       // the web view's index, with any player Preferences holds whose save is now here
+  for (const e of remote.list) {
+    if (local.list.some(x => x.id === e.id) || local.list.length >= PLAYERS_MAX || !nativeIsSave(get(playersSaveKey(e.id)))) continue;
+    local.list.push({ id:e.id, c:local.list.some(x => x.c === e.c) ? playersFree(local.list) : e.c }); local.n = Math.max(local.n, remote.n); changed = true;
+  }
+  if (changed) { try { localStorage.setItem(PLAYERS_KEY, playersText(local)); } catch (e) { /* storage refused */ } }
 }
 
 /* ---------- haptics ---------- */
@@ -37244,6 +38180,7 @@ function offlineReload() {
   if (!offlineQuiet()) { offlineSoon(); return; }
   offlineApp.requested = offlineApp.reloaded = true;
   offlineRender();
+  if (typeof playersQuiet === 'function') playersQuiet();   // an update's reload: Who's Playing? is not asked again after it (src/ui-players.js, 20 Dec 2026)
   window.location.reload();
 }
 /* Anything input does: input-devices.js calls this for a controller (polled, so no event reaches the window), on every poll while
@@ -37609,7 +38546,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   picker:{ PICK, paid:pickPaid, PICK_HEMI, PICK_HEMI_SHORT, ladder:pickLadder, ladderOf:pickLadderOf, countries:pickCountries, clubGroups:pickClubGroups, homeLine:pickHomeLine, find:pickFind, state:() => pick, view:s => pickView[s], build:pickBuild, step:pickStep, at:pickAt, group:pickGroupStep, country:pickCountry, set:pickSet, go:pickGo, primary:pickPrimary, ready:pickReady, kickOff:pickKickOff, fav:pickFav, nav:pickNav, press:pickPress, back:pickBack, shoulder:pickShoulder, lift:pickLift, lifted:pickLifted, hint:pickHint, hintState:pickHintState, first:() => DEFAULT_FOCUS['s-teams'](), key:pickKeyDown,
     filter:pickFilter, filterHow:pickFilterHow, lastPress:() => lastPress, touchFirst, fieldMayFocus, filterClose:pickFilterClose, filterShut:pickFilterShut, filterPick:pickFilterPick, filterTap:pickFilterTap, filterSel, filterType:pickFilterType, filterStep, filterNav:pickFilterNav, filterRoot, filterSearch, filterKb:pickFilterKb, filterable:pickFilterable, findWord:pickFindWord, filterState:() => FL, filterFirst:() => DEFAULT_FOCUS['m-filter'](), resize:pickResize, click:pickClick, one:pickOne, who:pickWho, where:pickWhere, panel:pickPanel, fit:pickFit, made:pickMade, league:pickLeague, HEMI:NATION_HEMI, LIST_HOME, URC_HOME, LIST_LOCAL, LEAGUE_SHORT, LIST_GROUP, PICK_RECENT, PICK_FAV, PICK_KEY, PICK_GROUP },   // the team screen (src/ui-menus.js)
   profile:{ AGES:PROFILE_AGES, GENDERS:PROFILE_GENDERS, LEVELS:PROFILE_LEVELS, at:profileAt, suggest:profileSuggest, setupClub:profileSetupClub, lookClub:profileLookClub, BODIES:PROFILE_BODIES, NUM:PROFILE_NUM, STEPS:PROFILE_STEPS, get:() => profile, set:v => { profile = v; }, clean:cleanProfile, saved:profileSaved, lookClean:profileLookClean, cat:profileCat, level:profileLevel, apply:profileSet, natOf:profileNatOf, careerCat:profileCareerCat, careerLook:profileCareerLook, you:profileYou,
-    first:() => profileFirst, setFirst:v => { profileFirst = !!v; }, auto:profileAuto, boot:profileBoot, open:profileSetupOpen, run:() => profileRun, step:profileStep, answer:profileAnswer, skip:profileSkip, back:profileBack, clubPick:profileClubPick, end:profileSetupEnd, setupCat:profileSetupCat,
+    first:() => profileFirst, setFirst:v => { profileFirst = !!v; }, auto:profileAuto, boot:profileBoot, open:profileSetupOpen, draftUnion:profileDraftUnion, draftTake:profileDraftTake, draftWrite:profileDraftWrite, abandon:profileAbandon, nameSet:profileNameSet, union:profileUnion, run:() => profileRun, step:profileStep, answer:profileAnswer, skip:profileSkip, back:profileBack, clubPick:profileClubPick, end:profileSetupEnd, setupCat:profileSetupCat,
     profileOpen, render:profileRender, age:profileAge, gender:profileGender, settings:profileSettings, decides:profileDecides, catFixed:() => pickCatFixed(), homePic:profileHomePic, draw:profileDraw, artIn:profileArtIn, lookFor:() => lookFor, lookDraft, lookOpen:careerLookOpen, lookSet:careerLookSet },
   lang:{ LANGS, UNIONS, ADVICE:UNION_ADVICE, says:unionSays, union:() => unionId, setUnion:unionSet, unionDevice, mph:windMph, WORDS:LANG_WORDS, set:langSet, get:() => langCode, device:langDevice, page:langPage, T:T_, TN:TN_, side:sideName, num:langNum, listen:v => { langMissed = v; }, missed:() => langMissed, open:langOpen, close:langClose, choose:langChoose, card:() => langCard, setReload:f => { langReload = f; }, watching:() => !!langWatching },   // src/lang.js
   opposition:{ plan:cpuPlan, identity:cpuIdentity, choice:cpuPlanChoice, styles:CPU_PLANS },
@@ -37629,13 +38566,18 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
     squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, shirtTap:n => { hkShirt = n; renderHcSheet(); }, playGo:hcPlayGo, simGo:hcSimGo,
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; } },   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
+  players:{ KEY:PLAYERS_KEY, BAK:PLAYERS_BAK, BAD:PLAYERS_BAD, BROKEN:PLAYERS_BROKEN, saveKey:playersSaveKey, MAX:PLAYERS_MAX, NAME:PLAYER_NAME, PHONE:PLAYERS_PHONE, COLOURS:PLAYERS_COLOURS, INK:PLAYERS_INK, BUDGET:PLAYERS_BUDGET,
+    boot:playersBoot, ensure:playersEnsure, add:playersAdd, switch:playersSwitch, cancel:playersCancel, remove:playersRemove, setupDone:playersSetupDone, list:() => players, saves:playersSaves, clean:cleanPlayers, carry:playersCarry, room:playersRoom, rebuild:playersRebuild,
+    on:playersOn, fresh:playersFresh, ready:playersReady, quiet:playersQuiet, quietTaken:playersQuietTaken, initial:playerInitial, badge:playerBadge, setReload:f => { playersReload = f; }, leaving:() => playersLeaving,
+    reset:() => { players = null; playersLeaving = false; playersShown = false; playersSeen = ''; }, setSay:f => { playersSay = f; }, stale:playersStale, gone:playersGone, storage:playersStorage,
+    open:playersOpen, close:playersClose, manage:playersManage, removeAsk:playersRemoveAsk, removeClose:playersRemoveClose, home:playersHome, start:playersStart, ask:playersAsk, from:() => playersFrom, removing:() => playersRmCard },   // several players on one phone (src/players.js, src/ui-players.js)
   GAME_VERSION,
   get M() { return M; } };
 
 function start(data) {
   load();
   if (data && ('champ' in data || data.settings || data.custom || 'champHistory' in data || 'seasonSerial' in data || 'career' in data || 'importLeague' in data || 'store' in data || 'cup' in data || 'locker' in data || 'profile' in data || 'form' in data)) restore(data);
-  unionSet(settings.union);                                 // before anything is drawn: the save's union and its language, or the device's (src/lang.js)
+  unionSet((typeof profileDraftUnion === 'function' ? profileDraftUnion() : null) ?? settings.union);   // before anything is drawn: the save's union and its language, or the device's (src/lang.js); a setup under way loaded again in the union it picked, that one (src/profile.js, 20 Dec 2026)
   if(career&&!career.path)sevenMigrate(career);
   resize(); setDesk();
   setTimeout(artLoad, 0);                                   // in every case: the demo behind the menu uses them, whatever camera is saved. In the background: an empty pitch or the code-drawn men until they are in, or if they never come
@@ -37645,7 +38587,7 @@ function start(data) {
   startDemo();
   goHome();
   if (window.TRYLINE_PREVIEW) {if(!settings.camPick){settings.cam=4;settings.camPick=true;}}
-  else if (!(data && Object.keys(data).length)) profileBoot();   // a first launch (no save at all): the profile's setup over the home (src/profile.js). Never with a save, the hot reload's included
+  else if (!(data && Object.keys(data).length)) playersStart();   // a first launch (no save at all): the profile's setup over the home (src/profile.js). Never with a save, the hot reload's included. With two players or more, Who's Playing? first at a cold launch (src/ui-players.js, 20 Dec 2026)
   linkBoot();                                               // a team link (#club=farnham): the setup's Club on that club, or Make Farnham My Team? (src/ui-menus.js)
   try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => homeFit()); } catch (e) { /* no font loading API */ }   // My Team's names fitted again in the game's own typeface
   offlineStart();

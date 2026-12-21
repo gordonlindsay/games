@@ -23,6 +23,7 @@ function offlineReload() {
   if (!offlineQuiet()) { offlineSoon(); return; }
   offlineApp.requested = offlineApp.reloaded = true;
   offlineRender();
+  if (typeof playersQuiet === 'function') playersQuiet();   // an update's reload: Who's Playing? is not asked again after it (src/ui-players.js, 20 Dec 2026)
   window.location.reload();
 }
 /* Anything input does: input-devices.js calls this for a controller (polled, so no event reaches the window), on every poll while

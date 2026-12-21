@@ -30,6 +30,10 @@ const MORE = ['s-setup', 's-profile', 's-career-new', 's-career-look', 's-career
 const shown = () => ['s-home', 's-teams', 's-hub', 's-help', 's-join', 's-build', ...MORE].find(id => !$(id).hidden);
 for (const id of ['pf-team', 'b-my']) { const e = $(id), at = {}; e.setAttribute = (k, v) => { at[k] = String(v); }; e.getAttribute = k => (k in at ? at[k] : null); }
 const st = D.settings();
+// re-pinned 20 Dec 2026 (several players on one phone, the owner's "Player name" and "Language and union" steps): the setup opens on Your
+// Union, then Your Name, before the Age Group the checks below begin at. F.open skips both here (the game's union kept, no name); the two
+// steps themselves are checked in section 11
+const openAt0 = F.open; F.open = d => { openAt0(d); if (F.run() && F.STEPS[F.run().step].id === 'union') { F.skip(); F.skip(); } };
 const NONE = { age:null, gender:null, look:null };
 const LOOK = { g:1, skin:5, hair:5, style:11, b:1.12 };   // a look nobody's squad deals: red hair in a Long Bob, the darkest skin, Big
 const fresh = () => {                                   // a new game on its defaults: Normal, Men, no club (1.10; Farnham before) and England, no profile
@@ -72,7 +76,9 @@ const club = id => X.ALL_TEAMS.find(t => t.id === id);
   ok(json(F.clean({ age:'teen', gender:'boy', look:'x' })) === json(NONE) && json(F.clean(null)) === json(NONE) && json(F.clean([1, 2])) === json(NONE) && json(F.clean('mini')) === json(NONE) && json(F.clean({ look:[1] })) === json(NONE), 'unknown answers, a broken look, null, an array and a string read as no profile');
   ok(json(F.clean({ age:'mini', gender:'na', look:{ g:1, skin:99, hair:-3, style:40, b:7 } }).look) === json({ g:1, skin:5, hair:0, style:20, b:1.12 }), 'a look out of range is clamped (skin, hair, style: the twenty-one since 2026-12-19) and its build the nearest of the three; Not Say keeps its own body');
   ok(F.clean({ gender:'male', look:{ g:1 } }).look.g === 0 && F.clean({ gender:null, look:{ g:1 } }).look.g === 1 && F.clean({ look:{ g:7 } }).look.g === 0, 'the body: Male\'s 0 whatever was saved, its own with no gender, 0 for a bad one');
-  ok(json(F.clean({ age:'adult', gender:'male', name:'Sam', email:'x@y', look:{ skin:1, hair:1, style:1, b:1, g:0, name:'Sam' } })) === json({ age:'adult', gender:'male', look:{ g:0, skin:1, hair:1, style:1, b:1 } }), 'nothing else is kept: no name, no email, nothing but the three fields');
+  // re-pinned 20 Dec 2026 (several players, the owner's "Player name" step): a first name or nickname is kept now, cleaned as Career's First Name; still no email, nothing in the look but the look
+  ok(json(F.clean({ age:'adult', gender:'male', name:'Sam', email:'x@y', look:{ skin:1, hair:1, style:1, b:1, g:0, name:'Sam' } })) === json({ age:'adult', gender:'male', look:{ g:0, skin:1, hair:1, style:1, b:1 }, name:'Sam' }), 'nothing else is kept: the name (since 20 Dec 2026), no email, nothing but the three fields and it');
+  ok(json(F.clean({ age:'adult', gender:'male', name:'  ' })) === json({ age:'adult', gender:'male', look:null }) && !('name' in F.clean({ age:'adult' })), 'a blank name is no name, and a profile without one reads as it did');
   X.save(); ok(!('profile' in saved()), 'a game with no profile saves none, so its save is as before');
   F.set({ age:'adult', gender:null, look:null }); X.save(); ok(json(saved().profile) === json({ age:'adult', gender:null, look:null }), 'saved once something is set');
   const raw = saved(); F.set({ ...NONE }); X.restore(raw); ok(json(F.get()) === json({ age:'adult', gender:null, look:null }), 'and read back');
@@ -95,10 +101,13 @@ const club = id => X.ALL_TEAMS.find(t => t.id === id);
   fresh(); F.setFirst(true); F.boot(); ok(F.run() === null && shown() === 's-home', 'so boot leaves the home in place');
   F.setFirst(false);
   const boot = readGameSource().match(/function start\(data\) \{[\s\S]*?\n\}/)[0];
-  ok(/goHome\(\);\n  if \(window\.TRYLINE_PREVIEW\) \{if\(!settings\.camPick\)\{[^\n]+\}\}\n  else if \(!\(data && Object\.keys\(data\)\.length\)\) profileBoot\(\);/.test(boot), 'boot asks once the home is up, and never with the hot reload\'s data (a save)');
+  // re-pinned 20 Dec 2026 (several players on one phone): playersStart asks Who's Playing? first with two players or more, else profileBoot as before (src/ui-players.js)
+  ok(/goHome\(\);\n  if \(window\.TRYLINE_PREVIEW\) \{if\(!settings\.camPick\)\{[^\n]+\}\}\n  else if \(!\(data && Object\.keys\(data\)\.length\)\) playersStart\(\);/.test(boot) && /function playersStart\(\) \{\n  const quiet = playersQuietTaken\(\);\n  if \(!quiet && playersAsk\(\)\) playersOpen\('start'\); else profileBoot\(\);/.test(readGameSource()), 'boot asks once the home is up, and never with the hot reload\'s data (a save): Who\'s Playing? first at a cold launch with two players or more, else the setup');
   const src = readGameSource();
-  ok(/profileFirst = !raw;/.test(src) && /function profileBoot\(\) \{ if \(profileFirst && profileAuto\(\)\) profileSetupOpen\(\); \}/.test(src) && /navigator\.webdriver/.test(src), 'load marks a first launch only when storage has no save; profileBoot asks for a person (no navigator.webdriver)');
-  ok(/nativeSaved\(\)\.then[\s\S]*?finish\(saved\)/.test(src) && /function finish|const finish = saved => \{[\s\S]*?localStorage\.setItem\(STORE, saved\)[\s\S]*?go\(\);/.test(src), 'the app puts its copy of a save into storage before the game starts, so a save restored that way is never a first launch');
+  // re-pinned 20 Dec 2026 (several players): a setup under way loaded again in its union's language goes on (profileDraftTake), and an added player's first launch is one too (playersFresh)
+  ok(/profileFirst = !raw;/.test(src) && /if \(!profileFirst && typeof playersFresh === 'function' && playersFresh\(\)\) profileFirst = true;/.test(src) && /function profileBoot\(\) \{\n  const d = profileDraftTake\(\);\n  if \(d && profileAuto\(\)\) \{ profileSetupOpen\(d\); return; \}[^\n]*\n  if \(profileFirst && profileAuto\(\)\) profileSetupOpen\(\);\n\}/.test(src) && /navigator\.webdriver/.test(src), 'load marks a first launch only when storage has no save (or an added player not yet set up); profileBoot asks for a person (no navigator.webdriver)');
+  // re-pinned 20 Dec 2026 (several players): the players' keys are asked alongside the save and put back first, tryline.v1 still last before go()
+  ok(/const more = nativePlayersSaved\(\);[\s\S]*?nativeSaved\(\)\.then\(saved => more\.then\(extra => \{[\s\S]*?finish\(saved, extra\)/.test(src) && /function finish|const finish = saved => \{[\s\S]*?localStorage\.setItem\(STORE, saved\)[\s\S]*?go\(\);/.test(src), 'the app puts its copy of a save into storage before the game starts, so a save restored that way is never a first launch');
   // a copy that comes back late (Preferences slower than the start): goHome, which puts it in, ends a setup under way with nothing set
   fresh(); F.open(); F.answer('mini'); D.goHome(); ok(F.run() === null && shown() === 's-home' && !st.kids && st.cat === 'men', 'goHome during the setup (the app\'s late copy put back) ends it with nothing set');
 }
@@ -131,32 +140,33 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
     `back to Difficulty from a player begun: Play a Quick Match keeps Bath and her, and plays Women (${json(T.M.nat.map(n => [n.id, n.cat]))})`); D.exitMatch();
 }
 
-// 3. The steps: Age Group, Difficulty, Club (the team screen in its one-side mode), Your Look; each with Skip and Back, none on the first.
+// 3. The steps: Your Union and Your Name (20 Dec 2026: section 11), then Age Group, Difficulty, Club (the team screen in its one-side mode),
+//    Your Look; each with Skip and Back, none on the first (but Cancel for a player just added: section 11).
 //    No gender is asked (the owner, 2026-12-17).
 {
   fresh(); F.open();
-  ok(shown() === 's-setup' && F.run().step === 0 && $('su-title').textContent === 'Age Group' && /aria-label="1 of 4"/.test($('su-step').innerHTML) && ($('su-step').innerHTML.match(/<i /g) || []).length === 4 && $('su-back').disabled === true, 'it opens on Age Group, its place a bar a step (1 of 4, read out), with no Back: nothing is before it (its slot kept empty, no Not Now beside Skip)');
-  $('su-back').click(); F.back(); ok(F.run() && F.run().step === 0 && shown() === 's-setup', 'and Back there does nothing: the setup stays on Age Group');
+  ok(shown() === 's-setup' && F.run().step === 2 && $('su-title').textContent === 'Age Group' && /aria-label="3 of 6"/.test($('su-step').innerHTML) && ($('su-step').innerHTML.match(/<i /g) || []).length === 6 && $('su-back').disabled === false && $('su-back').textContent === 'Back', 'Age Group, its place a bar a step (3 of 6, read out), with Back to Your Name (re-pinned 20 Dec 2026: Your Union and Your Name come first)');
+  $('su-back').click(); ok(F.run() && F.run().step === 1 && $('su-title').textContent === 'Your Name', 'and Back there is Your Name'); F.skip();
   ok(/data-v="mini"[\s\S]*Mini[\s\S]*Up to 11[\s\S]*data-v="junior"[\s\S]*Junior[\s\S]*12 to 17[\s\S]*data-v="adult"[\s\S]*Adult[\s\S]*18 and Over/.test($('su-opts').innerHTML), 'Mini (Up to 11) | Junior (12 to 17) | Adult (18 and Over), in that order');
   ok(F.AGES[0].line === 'Up to ' + T.sidesOf.MIXED_THROUGH && F.AGES[1].line.startsWith(T.sidesOf.MIXED_THROUGH + 1 + ' '), 'the Mini band ends where the mixed game does (MIXED_THROUGH), and Junior starts after it');
   ok((($('su-opts').innerHTML.match(/<svg /g)) || []).length === 3 && (($('su-opts').innerHTML.match(/style="--k:#[0-9a-f]{6}"/g)) || []).length === 3 && new Set(F.AGES.map(a => a.k)).size === 3, 'each card a picture on its own colour');
-  $('su-skip').click(); ok(F.run().step === 1 && F.run().age === null && $('su-title').textContent === 'Difficulty' && /aria-label="2 of 4"/.test($('su-step').innerHTML) && $('su-back').disabled === false, 'Skip: straight on to Difficulty, 2 of 4, no age group, Back there');
-  ok(json(F.STEPS.map(x => x.id)) === json(['age', 'level', 'club', 'look']) && !F.STEPS.some(x => /gender/i.test(x.id + x.title)) && !/data-v="(?:male|female|na)"/.test($('su-opts').innerHTML), 'four steps, none of them a gender');
-  $('su-back').click(); ok(F.run().step === 0 && $('su-title').textContent === 'Age Group', 'Back: Age Group again');
-  F.answer('junior'); ok(F.run().step === 1 && F.run().age === 'junior' && st.diff === 1 && !st.kids, 'an age group picked moves on, and sets nothing yet');
+  $('su-skip').click(); ok(F.run().step === 3 && F.run().age === null && $('su-title').textContent === 'Difficulty' && /aria-label="4 of 6"/.test($('su-step').innerHTML) && $('su-back').disabled === false, 'Skip: straight on to Difficulty, 4 of 6, no age group, Back there');
+  ok(json(F.STEPS.map(x => x.id)) === json(['union', 'name', 'age', 'level', 'club', 'look']) && !F.STEPS.some(x => /gender/i.test(x.id + x.title)) && !/data-v="(?:male|female|na)"/.test($('su-opts').innerHTML), 'six steps (Your Union and Your Name first since 20 Dec 2026), none of them a gender');
+  $('su-back').click(); ok(F.run().step === 2 && $('su-title').textContent === 'Age Group', 'Back: Age Group again');
+  F.answer('junior'); ok(F.run().step === 3 && F.run().age === 'junior' && st.diff === 1 && !st.kids, 'an age group picked moves on, and sets nothing yet');
   $('su-back').click(); ok(/data-v="junior" aria-pressed="true"/.test($('su-opts').innerHTML), 'and is shown picked coming back');
   F.answer('adult');
-  ok(shown() === 's-setup' && F.run().step === 1 && $('su-title').textContent === 'Difficulty' && /aria-label="2 of 4"/.test($('su-step').innerHTML), 'then Difficulty, 2 of 4 (1.10: tools/links.mjs has the rest)');
+  ok(shown() === 's-setup' && F.run().step === 3 && $('su-title').textContent === 'Difficulty' && /aria-label="4 of 6"/.test($('su-step').innerHTML), 'then Difficulty, 4 of 6 (1.10: tools/links.mjs has the rest)');
   F.answer('normal');
-  ok(shown() === 's-teams' && D.pickMode() === 'setup' && F.run().step === 2 && /aria-label="3 of 4"/.test($('t-eyebrow').innerHTML) && $('t-title').textContent === 'Pick Your Club', 'Club: the team screen, 3 of 4, Pick Your Club');
+  ok(shown() === 's-teams' && D.pickMode() === 'setup' && F.run().step === 4 && /aria-label="5 of 6"/.test($('t-eyebrow').innerHTML) && $('t-title').textContent === 'Pick Your Club', 'Club: the team screen, 5 of 6, Pick Your Club');
   ok($('t-cat').hidden && !$('t-sback').hidden && !$('t-skip').hidden && $('t-back').hidden && P.one() && P.filterState().open && P.filterState().top && P.filterState().embed, 'its Back and Skip along the top in place of Men | Women | Minis, one side, its Filter at the top held in the step (1.10: no club offered; Pick Farnham before)');
   const lad = P.view(0).ladder;
   ok(lad.some(g => g.key === 'sur') && lad.some(g => g.key === 'fra') && lad.some(g => g.key === 'mine.made') && !lad.some(g => g.teams.some(t => !t.act && (X.isNation(t) || t.legend))), 'the whole ladder of clubs, My Clubs (Made Teams, My League) and no nation or Legend: the country comes with the club');
   ok(F.setupCat() === 'men' && !X.isNation(P.view(0).team), `the team screen on the game's own side with no player made yet (Men), clubs only (${X.listName(P.view(0).team)})`);
-  $('t-sback').click(); ok(shown() === 's-setup' && F.run().step === 1 && $('su-title').textContent === 'Difficulty' && !P.filterState().open, 'Back: Difficulty, the Filter put away');
-  $('su-back').click(); ok(F.run().step === 0 && /data-v="adult" aria-pressed="true"/.test($('su-opts').innerHTML), 'Back again: Age Group, Adult kept');
+  $('t-sback').click(); ok(shown() === 's-setup' && F.run().step === 3 && $('su-title').textContent === 'Difficulty' && !P.filterState().open, 'Back: Difficulty, the Filter put away');
+  $('su-back').click(); ok(F.run().step === 2 && /data-v="adult" aria-pressed="true"/.test($('su-opts').innerHTML), 'Back again: Age Group, Adult kept');
   F.answer('adult'); $('su-skip').click(); $('t-skip').click();
-  ok(shown() === 's-career-look' && F.run().step === 3 && F.run().club === null && F.lookFor() === 'setup' && !$('ck-pback').hidden && !$('ck-skip').hidden && !$('ck-done').hidden && $('ck-back').hidden, 'Skip: Your Look, with Back and Skip along the top and Done, no club');
+  ok(shown() === 's-career-look' && F.run().step === 5 && F.run().club === null && F.lookFor() === 'setup' && !$('ck-pback').hidden && !$('ck-skip').hidden && !$('ck-done').hidden && $('ck-back').hidden, 'Skip: Your Look, with Back and Skip along the top and Done, no club');
   ok(json(F.lookDraft()) === json({ g:0, skin:2, hair:1, style:0, b:1 }) && !$('ck-body-f').hidden, 'it starts on the default look, with a Body row: Male | Female');
   T.sidesOf.careerLookSet('g', 1); ok(json(F.lookDraft()) === json({ g:1, skin:2, hair:1, style:11, b:1 }), 'Female: her body, and a Long Bob, which reads from the front, while no hair style is picked');
   $('ck-pback').click(); ok(shown() === 's-teams' && D.pickMode() === 'setup' && F.setupCat() === 'women', 'Back: the Club again, on her side now (Women)');
@@ -540,11 +550,15 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   const src = fs.readFileSync(new URL('../src/profile.js', import.meta.url), 'utf8');
   const small = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'on', 'to', 'in', 'for', 'as', 'at', 'by']);
   const titled = s => s.split(/[\s·]+/).filter(Boolean).every((w, i) => (i && small.has(w)) || !/^[a-z]/.test(w));
-  const labels = [...setup.matchAll(/<button[^>]*>([^<]+)<\/button>/g), ...setup.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g), ...setup.matchAll(/<span class="lbl"[^>]*>([^<]+)<\/span>/g)].map(m => m[1].trim()).concat(F.AGES.map(a => a.name), F.BODIES, F.STEPS.map(s => s.title), ['Make Your Look', 'Change Look', 'Back to Profile']);
+  const labels = [...setup.matchAll(/<button[^>]*>([^<]+)<\/button>/g), ...setup.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g), ...setup.matchAll(/<span class="lbl"[^>]*>([^<]+)<\/span>/g)].map(m => m[1].trim()).concat(F.AGES.map(a => a.name), F.BODIES, F.STEPS.map(s => s.title.split('##')[0]), ['Make Your Look', 'Change Look', 'Back to Profile']);   // a title's ##note is for the translators (src/lang.js)
   ok(labels.length >= 14 && labels.every(titled), `every label Title Case (${labels.filter(l => !titled(l)).join(', ') || labels.length + ' labels'})`);
   ok(!/[←-⇿⟵-⟿]/.test(setup + src) && !/—/.test(setup + src), 'no arrow glyph and no em dash on the setup or My Profile, or in the code');
   ok(!/step \d of \d/i.test(setup) && !/'Step ' \+/.test(src), 'no "Step 1 of 4" in words: the game\'s rule for what a child reads (a game, not a lesson: tools/training.mjs), so a bar a step');
-  ok(!/<input/.test(setup) && !/name|email|birth/i.test(setup.replace(/class="[^"]*"|id="[^"]*"/g, '')), 'nothing to type: no name, no birthday, nothing personal');
+  // re-pinned 20 Dec 2026 (the owner's "Player name" step): one box to type in, a first name or nickname, on the setup's Your Name and My Profile, kept on the device; still no email, no birthday
+  const inputs = [...(setup + src).matchAll(/<input[^>]*>/g)].map(m => m[0]);
+  const want = id => new RegExp(`<input (?:class="inp" )?id="${id}" (?:class="inp" )?type="text" maxlength="12" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="(?:next|done)" aria-(?:labelledby|describedby)`);
+  // maxlength 12, PLAYER_NAME's twelve, as Career's First Name has (the review, 20 Dec 2026: at 24 a longer name was cut without a word)
+  ok(inputs.length === 2 && want('su-name').test(inputs.find(t => /su-name/.test(t)) || '') && want('pf-name').test(inputs.find(t => /pf-name/.test(t)) || '') && !/email|birth|date|tel|address/i.test(inputs.join(' ')) && !/email|birth/i.test(setup.replace(/class="[^"]*"|id="[^"]*"/g, '')), `one box each to type in, a first name or nickname, no autofill and no spelling sent anywhere; no email, no birthday, nothing else personal (${inputs.length})`);
   ok(/The game asks an age group \(Mini, Junior or Adult\), which can be skipped, to set its level\. It asks no gender: making a male or female player sets the teams, Men or Women, and that can be skipped too\. Both stay on this device\. Mini turns on the Kids level and Minis\./.test(html) && !/asks only an age group/.test(html) && !/never asks for an age/.test(html), 'For Grown-Ups says what it asks (an age group, no gender), what making a player sets, that each can be skipped, what Mini turns on, and that it stays on the device');
   const md = fs.readFileSync(new URL('../PRIVACY.md', import.meta.url), 'utf8'), store = fs.readFileSync(new URL('../store-listing/APP_STORE.md', import.meta.url), 'utf8'), readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   ok(/age group/i.test(md) && /including whether the player is male or female, which sets whether you play Men's or Women's teams/.test(md) && /earlier versions asked for a gender/.test(md) && /age group/i.test(store) && /Setup asks no gender: the player you make on Your Look is male or female/.test(store) && /## Profile/.test(readme) && /node tools\/profile\.mjs/.test(readme), 'PRIVACY.md and the App Store notes say an age group and a look, male or female, are kept on the device, and that setup asks no gender; README has its section');
@@ -554,6 +568,85 @@ for (const [age, cat, kids, diff] of [['mini','minis',true,0], ['junior','men',f
   ok(says(store) && says(readme), 'the App Review note and README say what Mini shuts off (Contact Games), that leaving it asks no grown-up check but a Mini is asked Leave Minis? first, and Skip, not Not Now, on every step (section 5 pins the behaviour: T.drills.barred)');
   const checks = fs.readFileSync(new URL('./check.mjs', import.meta.url), 'utf8'), howto = fs.readFileSync(new URL('./CHECKS.md', import.meta.url), 'utf8');
   ok(/'profile'/.test(checks) && /tools\/profile\.mjs/.test(howto), 'in the default gate and in CHECKS.md');
+}
+
+// 11. Your Union and Your Name (20 Dec 2026, the owner's choice for several players on one phone: "Player name" and "Language and union"
+//     steps). Your Union first: the unions as Settings' card has them (their own shirts and names, never a crest or a flag), the game's
+//     marked; the same union or one in the same language goes on at once, one in another language loads the page again in it, on at Your
+//     Name, with a draft of the setup in this tab's sessionStorage only. Your Name: one box, Skip or Next, the name cleaned as Career's First
+//     Name. Left for the home, nothing is kept: the save's own union and language put back. My Profile's Name, and Career's First Name from it.
+{
+  const L = T.lang, R = () => F.run();
+  const person = f => { const was = document.body; document.body = { children:[] }; try { f(); } finally { document.body = was; } };   // a person's page (profileAuto): the stand-in has no body
+  let reloads = 0; L.setReload(() => { reloads++; });
+  const dev = L.unionDevice(), devU = L.UNIONS.find(u => u.id === dev), same = L.UNIONS.find(u => u.id !== dev && u.lang === devU.lang), other = L.UNIONS.find(u => u.lang !== devU.lang);
+  fresh(); sessionStorage.clear(); openAt0();
+  const opts = $('su-opts').innerHTML, unions = opts.match(/class="btn su-opt su-union"/g) || [];
+  ok(R().step === 0 && $('su-title').textContent === 'Your Union' && /aria-label="1 of 6"/.test($('su-step').innerHTML) && $('su-back').disabled === true && $('su-skip').textContent === 'Skip', 'the setup opens on Your Union, 1 of 6, no Back before it, Skip');
+  ok(unions.length === L.UNIONS.length && L.UNIONS.every(u => new RegExp(`data-v="${u.id}" lang="${u.lang}" translate="no" aria-pressed="${u.id === L.union()}"><span class="jw[^"]*"><span class="jersey[^"]*" style="--kit:#[0-9a-f]{6};--trim:#[0-9a-f]{6}"></span></span><span>${u.name}</span>`).test(opts)) && !/<img|flag|crest/i.test(opts), `every union, its shirt and its own name in its own language, the game's marked, no crest or flag (${unions.length})`);
+  ok(!$('su-why').hidden && $('su-why').textContent === 'Sets the game\'s language, the wind in miles or kilometres, and the advice in For Grown-Ups.', 'and what it sets, in Settings\' Union card\'s words');
+  F.answer(L.union());
+  ok(R().step === 1 && R().union === L.union() && reloads === 0 && $('su-title').textContent === 'Your Name' && /aria-label="2 of 6"/.test($('su-step').innerHTML) && $('su-back').disabled === false, 'the game\'s union: on to Your Name at once, 2 of 6, Back there');
+  ok(/<input id="su-name" class="inp" type="text" maxlength="12"[^>]*placeholder="First Name or Nickname">/.test($('su-opts').innerHTML) && $('su-why').textContent === 'Kept on This Device' && $('su-skip').textContent === 'Skip', 'Your Name: one box, First Name or Nickname, Kept on This Device (the web), Skip');
+  // Say Kept on This Phone (20 Dec 2026, the owner: the save goes into the phone's own backup, so never "Only"): in the iPhone app the phone,
+  // on the web, where it may be a computer, the device. The app is Capacitor's bridge saying it is native (nativeOn), stubbed here a moment
+  globalThis.Capacitor = { isNativePlatform:() => true, Plugins:{} };
+  try { F.step(1); ok($('su-why').textContent === 'Kept on This Phone' && !/Only/.test($('su-why').textContent), 'in the app: Kept on This Phone under Your Name\'s box'); }
+  finally { delete globalThis.Capacitor; }
+  F.step(1); ok($('su-why').textContent === 'Kept on This Device', 'and on the web again: Kept on This Device');
+  // the name check, as Career's First Name has (the review, 20 Dec 2026): a name it refuses stays on the step, saying so, and is not kept
+  $('su-name').value = 'Arse'; F.skip();
+  ok(R().step === 1 && R().name === null && $('su-why').textContent === 'Let\'s try a different name.', 'a name the check refuses and Next: still on Your Name, Let\'s try a different name. in place of Kept on This Device, nothing kept');
+  $('su-name').value = '  Zo\u00eb-Ann 2 <b>  '; F.skip();
+  ok(R().step === 2 && R().name === 'Zo\u00eb-Ann b' && $('su-title').textContent === 'Age Group', `a name typed and Next: cleaned as Career's First Name (letters, spaces, hyphens; no digits or markup) (${R().name})`);
+  F.back(); ok(R().step === 1 && $('su-name').value === 'Zo\u00eb-Ann b' && $('su-skip').textContent === 'Next' && $('su-why').textContent === 'Kept on This Device', 'Back: the name kept in its box, and Next');
+  F.back(); ok(R().step === 0 && /aria-pressed="true"/.test($('su-opts').innerHTML), 'Back again: Your Union, the union kept');
+  F.skip(); F.skip(); F.answer('adult'); F.skip(); $('t-skip').click(); $('ck-skip').click();
+  ok(shown() === 's-home' && F.get().name === 'Zo\u00eb-Ann b' && saved().profile.name === 'Zo\u00eb-Ann b' && !('union' in st) && reloads === 0, 'the end: the name kept in the save, the device\'s own union kept as no choice, nothing to load again');
+  // a union in the same language: at once, put back if the setup is left
+  if (same) {
+    fresh(); delete F.get().name; openAt0(); F.answer(same.id);
+    ok(R().step === 1 && L.union() === same.id && reloads === 0, `${same.id}, in the same language: on at once, the game in it (its wind and its advice), nothing to load`);
+    D.goHome(); ok(F.run() === null && L.union() === dev && !('union' in st) && reloads === 0, 'left for the home: nothing kept, the device\'s union put back');
+    openAt0(); F.answer(same.id); F.skip(); F.skip(); F.skip(); $('t-skip').click(); $('ck-skip').click();
+    ok(st.union === same.id && L.union() === same.id && reloads === 0, 'kept at the end, as Settings\' card keeps it');
+    delete st.union; L.setUnion(undefined);
+  }
+  // a union in another language: a draft in sessionStorage, the page loaded again in it, on at Your Name
+  fresh(); sessionStorage.clear(); openAt0(); F.answer(other.id);
+  const draft = JSON.parse(sessionStorage.getItem('tryline.setup') || 'null');
+  ok(reloads === 1 && F.run() === null && json(draft) === json({ who:null, step:'name', union:other.id }) && sessionStorage.getItem('tryline.quiet') === '1' && !('union' in st), `${other.id}, another language: a draft of the setup in this tab only (whose, where, the union), the page loads again quietly, nothing in the save (${json(draft)})`);
+  ok(F.draftUnion() === other.id, 'the next start reads its union first, so the page is in that language from the start (boot.js)');
+  L.setUnion(F.draftUnion()); person(F.boot);
+  ok(R() && R().step === 1 && R().union === other.id && R().unionLive && sessionStorage.getItem('tryline.setup') === null && L.union() === other.id, 'and goes on at Your Name, the draft taken once');
+  D.goHome(); ok(reloads === 2 && F.run() === null && !('union' in st) && sessionStorage.getItem('tryline.quiet') === '1', 'left for the home: nothing kept, the page loaded again (quietly) in the save\'s own language');
+  sessionStorage.clear(); L.setUnion(undefined);
+  sessionStorage.setItem('tryline.setup', json({ who:null, step:'name', union:other.id })); L.setUnion(F.draftUnion()); person(F.boot); F.skip(); F.skip(); F.skip(); $('t-skip').click(); $('ck-skip').click();
+  ok(st.union === other.id && reloads === 2 && shown() === 's-home', 'or ended: the union kept, the page already in its language, nothing more to load');
+  delete st.union; L.setUnion(undefined);
+  sessionStorage.setItem('tryline.setup', json({ who:'p2', step:'name', union:other.id }));
+  ok(F.draftUnion() === null, 'another player\'s draft (a change of player since) is no draft');
+  // no sessionStorage: the union kept to the end, and the page loads again in it then
+  fresh(); sessionStorage.clear(); const ss = sessionStorage.setItem; sessionStorage.setItem = () => { throw new Error('no'); };
+  openAt0(); F.answer(other.id); ok(R() && R().step === 1 && R().union === other.id && reloads === 2, 'with no sessionStorage: on to Your Name, the union kept to the end');
+  F.skip(); F.skip(); F.skip(); $('t-skip').click(); $('ck-skip').click();
+  ok(st.union === other.id && reloads === 3, 'and the page loads again in it at the end');
+  sessionStorage.setItem = ss; delete st.union; L.setUnion(undefined); sessionStorage.clear();
+  // My Profile's Name, and Career's First Name from it
+  fresh(); F.set({ ...NONE, age:'adult' }); $('b-my').click();
+  ok(shown() === 's-profile' && $('pf-name').value === '', 'My Profile: the Name box, empty with no name');
+  F.nameSet('  sam  o\'neil 99 '); ok(F.get().name === 'sam o\'neil' && saved().profile.name === 'sam o\'neil' && $('pf-name').value === 'sam o\'neil', 'a name given there: cleaned and kept at once');
+  F.nameSet(''); ok(!('name' in F.get()) && !('name' in saved().profile), 'taken away: no name kept at all');
+  F.nameSet('Alfie'); D.goHome(); C.newOpen(); ok($('cn-name').value === 'Alfie', 'Career\'s New Player: the First Name the player\'s own, there to change');
+  $('b-my').click(); F.nameSet('Arse');
+  ok(F.get().name === 'Alfie' && saved().profile.name === 'Alfie' && $('pf-name').value === 'Alfie' && $('pf-name-why').textContent === 'Let\'s try a different name.', 'a name the check refuses on My Profile: the name as it was, and the note');
+  F.nameSet('Alf'); ok(F.get().name === 'Alf' && $('pf-name-why').textContent === 'Kept on This Device', 'a good one after it: kept, and the note gone (Kept on This Device, the web)');
+  globalThis.Capacitor = { isNativePlatform:() => true, Plugins:{} };   // the app a moment: My Profile's Name row says the phone (the owner's "Say Kept on This Phone")
+  try { F.nameSet('Alf'); const app = $('pf-name-why').textContent; D.goHome(); $('b-my').click(); ok(app === 'Kept on This Phone' && $('pf-name-why').textContent === 'Kept on This Phone', `in the app, My Profile's Name: Kept on This Phone, set and drawn (${app})`); }
+  finally { delete globalThis.Capacitor; }
+  D.goHome(); $('b-my').click(); ok($('pf-name-why').textContent === 'Kept on This Device', 'and on the web again: Kept on This Device');
+  F.get().name = 'Arse'; D.goHome(); C.newOpen(); ok($('cn-name').value === '', 'a refused name from elsewhere (an older save) is never put in Career\'s First Name, where Start Career would refuse it');
+  L.setReload(() => {}); fresh();
 }
 
 const chrome = (() => { const require = createRequire(import.meta.url); for (const from of [() => require('playwright'), () => require(path.join(execFileSync('npm', ['root', '-g'], { stdio:['ignore', 'pipe', 'ignore'] }).toString().trim(), 'playwright'))]) { try { return from().chromium; } catch (e) { /* not here */ } } return null; })();
@@ -602,7 +695,9 @@ async function browserChecks() {
       const flow = await page.evaluate(async () => {
         const T = window.__tryline, $ = id => document.getElementById(id), out = [];
         const backIs = () => [$('su-back').textContent.trim(), getComputedStyle($('su-back')).visibility];
-        out.push(['boot', window.__measure(), T.profile.run() && T.profile.run().step, backIs()]);
+        out.push(['boot', window.__measure(), T.profile.run() && T.profile.run().step, backIs()]);   // Your Union (20 Dec 2026)
+        $('su-skip').click(); out.push(['name', window.__measure(), backIs(), T.profile.STEPS[T.profile.run().step].id]);   // Your Name
+        $('su-skip').click();
         $('su-skip').click(); out.push(['skipped', window.__measure(), backIs()]);
         $('su-back').click(); document.querySelector('#su-opts [data-v="adult"]').click();
         out.push(['level', window.__measure(), T.profile.STEPS[T.profile.run().step].id]);   // no Gender (2026-12-17): Difficulty, then the Club at the Filter's top
@@ -617,13 +712,14 @@ async function browserChecks() {
         return out;
       });
       const bad = flow.filter(([, m]) => m.scroll > 0 || m.wide > 0 || m.small.length || m.off.length || m.cut.length);
-      ok(flow[0][1].id === 's-setup' && flow[0][2] === 0, `${kind}: a person's first launch opens the setup on Age Group`);
+      // re-pinned 20 Dec 2026 (several players): Your Union first, then Your Name, each measured
+      ok(flow[0][1].id === 's-setup' && flow[0][2] === 0 && flow[1][3] === 'name', `${kind}: a person's first launch opens the setup on Your Union, then Your Name`);
       ok(flow[0][3][1] === 'hidden' && json(flow[1][2]) === json(['Back', 'visible']), `${kind}: no Back on the first step (its slot kept), Back on the second (${json([flow[0][3], flow[1][2]])})`);
-      ok(!bad.length && flow.length === 8, `${kind}: Age Group, Difficulty (Skip from Age Group, and a card), Club (its Filter at the top), Your Look, the home after and My Profile each fit with no scroll, nothing off the screen or cut short, every target 44px (${bad.map(([k, m]) => k + ' ' + json(m)).join('; ') || flow.length + ' screens'})`);
-      ok(flow[2][2] === 'level' && flow[3][2] === 'setup' && flow[4][2] === '4 of 4', `${kind}: Difficulty second, Club the team screen's setup mode, and Your Look, 4 of 4, with its Body row (${flow[4][2]})`);
-      const home = flow[5][2];
+      ok(!bad.length && flow.length === 9, `${kind}: Your Union, Your Name, Age Group, Difficulty (Skip from Age Group, and a card), Club (its Filter at the top), Your Look, the home after and My Profile each fit with no scroll, nothing off the screen or cut short, every target 44px (${bad.map(([k, m]) => k + ' ' + json(m)).join('; ') || flow.length + ' screens'})`);
+      ok(flow[3][2] === 'level' && flow[4][2] === 'setup' && flow[5][2] === '6 of 6', `${kind}: Difficulty, Club the team screen's setup mode, and Your Look, 6 of 6, with its Body row (${flow[5][2]})`);
+      const home = flow[6][2];
       ok(home.me && home.drawn && home.inner <= 0 && json(home.profile) === json({ age:'adult', gender:'female', look:{ g:1, skin:2, hair:5, style:11, b:1 } }) && home.cat === 'women', `${kind}: Done: Female on the Body row made her Female, and Women; your player drawn in My Team's box in the shirt's place, the box holding everything (step ${home.fit}), the profile kept (${json(home)})`);
-      ok(flow[6][2] === true, `${kind}: My Profile draws your player too`);
+      ok(flow[7][2] === true, `${kind}: My Profile draws your player too`);
       // a save, and automation: never the setup
       const p2 = await ctx.newPage(); await p2.addInitScript(PERSON); await p2.addInitScript(() => localStorage.setItem('tryline.v1', '{"settings":{"played":3}}'));
       await p2.goto(base + 'index.html', { waitUntil:'load' }); const withSave = await p2.evaluate(() => [...document.querySelectorAll('.screen')].find(x => !x.hidden).id); await p2.close();
@@ -781,12 +877,17 @@ async function browserChecks() {
         const ctx4 = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, serviceWorkers:'block' });   // its own storage: a first launch again
         const p4 = await ctx4.newPage(); await p4.addInitScript(PERSON);
         await p4.goto(base + 'index.html', { waitUntil:'load' });
-        await p4.keyboard.press('ArrowRight'); const k1 = await p4.evaluate(() => document.activeElement && document.activeElement.dataset.v);
+        // re-pinned 20 Dec 2026 (several players): Your Union first, the game's union focused and Enter keeping it; Your Name's box focused, a
+        // name typed and Enter on to Age Group, its first card focused
+        await p4.keyboard.press('ArrowRight'); const k0 = await p4.evaluate(() => [document.activeElement && document.activeElement.dataset.v, (document.querySelector('#su-opts [aria-pressed="true"]') || {}).dataset?.v]);
+        await p4.keyboard.press('Enter'); const ka = await p4.evaluate(() => document.activeElement && document.activeElement.id);
+        await p4.keyboard.type('sam'); await p4.keyboard.press('Enter');
+        const k1 = await p4.evaluate(() => [document.activeElement && document.activeElement.dataset.v, window.__tryline.profile.run().name]);
         await p4.keyboard.press('ArrowRight'); const k2 = await p4.evaluate(() => document.activeElement && document.activeElement.dataset.v);
         await p4.keyboard.press('Enter'); const k3 = await p4.evaluate(() => [window.__tryline.profile.run().age, window.__tryline.profile.run().step]);
         await p4.keyboard.press('Escape'); const k4 = await p4.evaluate(() => window.__tryline.profile.run().step);
         await p4.keyboard.press('ArrowUp'); const k5 = await p4.evaluate(() => document.activeElement && document.activeElement.id);
-        ok(k1 === 'mini' && k2 === 'junior' && json(k3) === json(['junior', 1]) && k4 === 0 && k5 === 'su-skip', `${kind}: the arrow keys from the start (Mini, then Junior), Enter picks it and moves on, Escape is Back, Up reaches Skip (no Back on the first step) (${json([k1, k2, k3, k4, k5])})`);
+        ok(k0[0] && k0[0] === k0[1] && ka === 'su-name' && json(k1) === json(['mini', 'sam']) && k2 === 'junior' && json(k3) === json(['junior', 3]) && k4 === 2 && k5 === 'su-back', `${kind}: the arrow keys from the start (the game's union, Enter keeps it; the name's box, a name and Enter; Mini, then Junior), Enter picks it and moves on, Escape is Back, Up from Mini reaches Back above it (Age Group is the third step now, so Back is there: re-pinned exactly, the review, 20 Dec 2026) (${json([k0, ka, k1, k2, k3, k4, k5])})`);
         // Difficulty and the Club from the keyboard (1.10): the Junior's Easy focused; the Club's Filter at the top with the focus in its Search,
         // Down into the clubs, Enter picks; Escape on the Filter is the step's Back (to Difficulty); Escape on Your Look back to the Club, the
         // card on the club picked
@@ -797,22 +898,42 @@ async function browserChecks() {
         await p4.keyboard.press('Escape'); const c3 = await at();
         await p4.keyboard.press('Enter'); const c4 = await at(); await p4.keyboard.press('ArrowDown'); await p4.keyboard.press('Enter'); const c5 = await at();
         await p4.keyboard.press('Escape'); const c6 = await at();
-        ok(c0.screen === 's-setup' && c0.step === 1 && c0.act === c0.sug && c1.screen === 's-teams' && c1.step === 2 && c1.filter && c1.act === 'fl-q' && c2.act === 'col3' && c3.screen === 's-setup' && c3.step === 1 && !c3.filter && c4.step === 2 && c4.act === 'fl-q' && c5.screen === 's-career-look' && c5.step === 3 && c6.screen === 's-teams' && c6.step === 2 && c6.act === 'pick' && !c6.filter,
+        ok(c0.screen === 's-setup' && c0.step === 3 && c0.act === c0.sug && c1.screen === 's-teams' && c1.step === 4 && c1.filter && c1.act === 'fl-q' && c2.act === 'col3' && c3.screen === 's-setup' && c3.step === 3 && !c3.filter && c4.step === 4 && c4.act === 'fl-q' && c5.screen === 's-career-look' && c5.step === 5 && c6.screen === 's-teams' && c6.step === 4 && c6.act === 'pick' && !c6.filter,
           `${kind}: Difficulty and the Club from the keyboard: the age group's level focused, Enter on to the Club's Filter at the top (the focus in its Search), Down into the clubs, Escape back to Difficulty, Enter, Down and Enter picks; Escape on Your Look back to the Club on its card (${json([c0, c1, c2, c3, c4, c5, c6])})`);
         const reach = await p4.evaluate(() => {
           const T = window.__tryline, $ = id => document.getElementById(id), res = {};
           const walk = () => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden), all = [...s.querySelectorAll('button')].filter(b => !b.disabled && !b.closest('[hidden]') && b.getBoundingClientRect().width > 0), seen = new Set(), todo = [T.navMove(0, 0, 0)];
             while (todo.length) { const el = todo.pop(); if (!el || seen.has(el)) continue; seen.add(el); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { T.home.ring(el); todo.push(T.navMove(0, dx, dy)); } }
             T.home.ring(null); return all.filter(b => !seen.has(b)).map(b => b.id || b.textContent.trim()); };
-          T.profile.step(0); res.age = walk();
-          T.profile.answer('adult'); res.level = walk(); T.profile.step(3); res.look = walk();
-          T.profile.run().club = null; T.profile.step(2); T.home.ring(null); T.navMove(0, 0, 0); const top = []; for (const d of [[0, -1], [-1, 0], [1, 0], [0, -1]]) { const el = T.navMove(0, d[0], d[1]); top.push(el && el.id); } res.club = top; T.home.ring(null);   // no club picked: the Club's Filter held in the step at the top, its rows, and Back and Skip above it
+          // re-pinned 20 Dec 2026 (several players): the steps by name, Your Union and Your Name walked too
+          T.profile.step(T.profile.at('union')); res.union = walk(); T.profile.step(T.profile.at('name')); res.name = walk();
+          T.profile.step(T.profile.at('age')); res.age = walk();
+          T.profile.answer('adult'); res.level = walk(); T.profile.step(T.profile.at('look')); res.look = walk();
+          T.profile.run().club = null; T.profile.step(T.profile.at('club')); T.home.ring(null); T.navMove(0, 0, 0); const top = []; for (const d of [[0, -1], [-1, 0], [1, 0], [0, -1]]) { const el = T.navMove(0, d[0], d[1]); top.push(el && el.id); } res.club = top; T.home.ring(null);   // no club picked: the Club's Filter held in the step at the top, its rows, and Back and Skip above it
           T.profile.end(false); $('b-my').click(); res.profile = walk(); T.navBack(0); res.back = [...document.querySelectorAll('.screen')].find(x => !x.hidden).id;
           return res;
         });
-        ok(!reach.age.length && !reach.level.length && !reach.look.length && !reach.profile.length && reach.back === 's-home', `${kind}: a controller's ring reaches every button on Age Group, Difficulty, Your Look (its Body row among them) and My Profile, and B is Back (${json(reach)})`);
+        ok(!reach.union.length && !reach.name.length && !reach.age.length && !reach.level.length && !reach.look.length && !reach.profile.length && reach.back === 's-home', `${kind}: a controller's ring reaches every button on Your Union, Your Name, Age Group, Difficulty, Your Look (its Body row among them) and My Profile, and B is Back (${json(reach)})`);
         ok(reach.club.includes('t-skip') && reach.club.includes('t-sback'), `${kind}: on the Club, from the Filter's rows the ring reaches Back and Skip along the top (${json(reach.club)})`);
         await ctx4.close();
+        // Tab and Enter only (20 Dec 2026, the review): neither is a game key, so neither ever set the keyboard's hints (lastDev), and the setup
+        // read only those: each step's focus went to the screen, not its first choice, and the Club's Filter opened for a finger. As on main,
+        // and more often with a union in another language, whose page loads again. The setup reads the last press now, as the team screen's
+        // Filter does (profileDev). A union in French by Tab and Enter, Tab to Your Name's box, a name and Enter: Age Group's first card
+        // focused, Enter; Difficulty's focused, Enter; the Club's Filter at the top, the focus in its Search
+        const ctx7 = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, serviceWorkers:'block' });
+        const p7 = await ctx7.newPage(); await p7.addInitScript(PERSON); await p7.goto(base + 'index.html', { waitUntil:'load' });
+        const at7 = () => p7.evaluate(() => { const T = window.__tryline, a = document.activeElement, r = T.profile.run(); return { screen:[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, step:r && T.profile.STEPS[r.step].id, act:a && (a.dataset && a.dataset.v || a.id), filter:!document.getElementById('m-filter').hidden, lang:document.documentElement.lang }; });
+        const fra = await p7.evaluate(() => window.__tryline.lang.UNIONS.find(u => u.lang === 'fr').id);
+        for (let i = 0; i < 60 && !(await p7.evaluate(u => !!document.activeElement && document.activeElement.dataset.v === u, fra)); i++) await p7.keyboard.press('Tab');
+        await Promise.all([p7.waitForEvent('load'), p7.keyboard.press('Enter')]); const e0 = await at7();
+        for (let i = 0; i < 20 && !(await p7.evaluate(() => !!document.activeElement && document.activeElement.id === 'su-name')); i++) await p7.keyboard.press('Tab');
+        await p7.keyboard.type('sam'); await p7.keyboard.press('Enter'); const e1 = await at7();
+        await p7.keyboard.press('Enter'); const e2 = await at7();
+        await p7.keyboard.press('Enter'); const e3 = await at7();
+        ok(e0.lang === 'fr' && e0.step === 'name' && e1.step === 'age' && e1.act === 'mini' && e2.step === 'level' && !!e2.act && e2.act !== 's-setup' && e3.screen === 's-teams' && e3.step === 'club' && e3.filter && e3.act === 'fl-q',
+          `${kind}: Tab and Enter only, a union in French (the page loads again): Age Group's first card focused, Enter; Difficulty's level focused, Enter; the Club's Filter with the focus in its Search (${json([e0, e1, e2, e3])})`);
+        await ctx7.close();
       }
       await ctx.close();
     }

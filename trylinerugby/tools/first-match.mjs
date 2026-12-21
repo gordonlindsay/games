@@ -19,6 +19,11 @@ try {
       await page.goto(linkedClub ? url + '#club=' + linkedClub : url);
       const play = page.getByRole('button', { name:'Play a Quick Match', exact:true });
       assert.equal(await play.isVisible(), false);
+      // re-pinned 20 Dec 2026 (several players on one phone): the setup opens on Your Union, then Your Name; Skip on each, as a person may
+      await page.locator('#su-opts .su-union').first().waitFor({ state:'visible' });
+      await page.locator('#su-skip').tap();
+      await page.locator('#su-name').waitFor({ state:'visible' });
+      await page.locator('#su-skip').tap();
       await page.locator(`#su-opts [data-v="${age}"]`).tap();
       const box = await play.boundingBox();
       assert.ok(box && box.height >= 44 && box.x >= 0 && box.y >= 0 && box.x+box.width <= width+1 && box.y+box.height <= height+1, 'Quick Match fits the visible screen');

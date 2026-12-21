@@ -161,7 +161,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   picker:{ PICK, paid:pickPaid, PICK_HEMI, PICK_HEMI_SHORT, ladder:pickLadder, ladderOf:pickLadderOf, countries:pickCountries, clubGroups:pickClubGroups, homeLine:pickHomeLine, find:pickFind, state:() => pick, view:s => pickView[s], build:pickBuild, step:pickStep, at:pickAt, group:pickGroupStep, country:pickCountry, set:pickSet, go:pickGo, primary:pickPrimary, ready:pickReady, kickOff:pickKickOff, fav:pickFav, nav:pickNav, press:pickPress, back:pickBack, shoulder:pickShoulder, lift:pickLift, lifted:pickLifted, hint:pickHint, hintState:pickHintState, first:() => DEFAULT_FOCUS['s-teams'](), key:pickKeyDown,
     filter:pickFilter, filterHow:pickFilterHow, lastPress:() => lastPress, touchFirst, fieldMayFocus, filterClose:pickFilterClose, filterShut:pickFilterShut, filterPick:pickFilterPick, filterTap:pickFilterTap, filterSel, filterType:pickFilterType, filterStep, filterNav:pickFilterNav, filterRoot, filterSearch, filterKb:pickFilterKb, filterable:pickFilterable, findWord:pickFindWord, filterState:() => FL, filterFirst:() => DEFAULT_FOCUS['m-filter'](), resize:pickResize, click:pickClick, one:pickOne, who:pickWho, where:pickWhere, panel:pickPanel, fit:pickFit, made:pickMade, league:pickLeague, HEMI:NATION_HEMI, LIST_HOME, URC_HOME, LIST_LOCAL, LEAGUE_SHORT, LIST_GROUP, PICK_RECENT, PICK_FAV, PICK_KEY, PICK_GROUP },   // the team screen (src/ui-menus.js)
   profile:{ AGES:PROFILE_AGES, GENDERS:PROFILE_GENDERS, LEVELS:PROFILE_LEVELS, at:profileAt, suggest:profileSuggest, setupClub:profileSetupClub, lookClub:profileLookClub, BODIES:PROFILE_BODIES, NUM:PROFILE_NUM, STEPS:PROFILE_STEPS, get:() => profile, set:v => { profile = v; }, clean:cleanProfile, saved:profileSaved, lookClean:profileLookClean, cat:profileCat, level:profileLevel, apply:profileSet, natOf:profileNatOf, careerCat:profileCareerCat, careerLook:profileCareerLook, you:profileYou,
-    first:() => profileFirst, setFirst:v => { profileFirst = !!v; }, auto:profileAuto, boot:profileBoot, open:profileSetupOpen, run:() => profileRun, step:profileStep, answer:profileAnswer, skip:profileSkip, back:profileBack, clubPick:profileClubPick, end:profileSetupEnd, setupCat:profileSetupCat,
+    first:() => profileFirst, setFirst:v => { profileFirst = !!v; }, auto:profileAuto, boot:profileBoot, open:profileSetupOpen, draftUnion:profileDraftUnion, draftTake:profileDraftTake, draftWrite:profileDraftWrite, abandon:profileAbandon, nameSet:profileNameSet, union:profileUnion, run:() => profileRun, step:profileStep, answer:profileAnswer, skip:profileSkip, back:profileBack, clubPick:profileClubPick, end:profileSetupEnd, setupCat:profileSetupCat,
     profileOpen, render:profileRender, age:profileAge, gender:profileGender, settings:profileSettings, decides:profileDecides, catFixed:() => pickCatFixed(), homePic:profileHomePic, draw:profileDraw, artIn:profileArtIn, lookFor:() => lookFor, lookDraft, lookOpen:careerLookOpen, lookSet:careerLookSet },
   lang:{ LANGS, UNIONS, ADVICE:UNION_ADVICE, says:unionSays, union:() => unionId, setUnion:unionSet, unionDevice, mph:windMph, WORDS:LANG_WORDS, set:langSet, get:() => langCode, device:langDevice, page:langPage, T:T_, TN:TN_, side:sideName, num:langNum, listen:v => { langMissed = v; }, missed:() => langMissed, open:langOpen, close:langClose, choose:langChoose, card:() => langCard, setReload:f => { langReload = f; }, watching:() => !!langWatching },   // src/lang.js
   opposition:{ plan:cpuPlan, identity:cpuIdentity, choice:cpuPlanChoice, styles:CPU_PLANS },
@@ -181,13 +181,18 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
     squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, shirtTap:n => { hkShirt = n; renderHcSheet(); }, playGo:hcPlayGo, simGo:hcSimGo,
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; } },   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
+  players:{ KEY:PLAYERS_KEY, BAK:PLAYERS_BAK, BAD:PLAYERS_BAD, BROKEN:PLAYERS_BROKEN, saveKey:playersSaveKey, MAX:PLAYERS_MAX, NAME:PLAYER_NAME, PHONE:PLAYERS_PHONE, COLOURS:PLAYERS_COLOURS, INK:PLAYERS_INK, BUDGET:PLAYERS_BUDGET,
+    boot:playersBoot, ensure:playersEnsure, add:playersAdd, switch:playersSwitch, cancel:playersCancel, remove:playersRemove, setupDone:playersSetupDone, list:() => players, saves:playersSaves, clean:cleanPlayers, carry:playersCarry, room:playersRoom, rebuild:playersRebuild,
+    on:playersOn, fresh:playersFresh, ready:playersReady, quiet:playersQuiet, quietTaken:playersQuietTaken, initial:playerInitial, badge:playerBadge, setReload:f => { playersReload = f; }, leaving:() => playersLeaving,
+    reset:() => { players = null; playersLeaving = false; playersShown = false; playersSeen = ''; }, setSay:f => { playersSay = f; }, stale:playersStale, gone:playersGone, storage:playersStorage,
+    open:playersOpen, close:playersClose, manage:playersManage, removeAsk:playersRemoveAsk, removeClose:playersRemoveClose, home:playersHome, start:playersStart, ask:playersAsk, from:() => playersFrom, removing:() => playersRmCard },   // several players on one phone (src/players.js, src/ui-players.js)
   GAME_VERSION,
   get M() { return M; } };
 
 function start(data) {
   load();
   if (data && ('champ' in data || data.settings || data.custom || 'champHistory' in data || 'seasonSerial' in data || 'career' in data || 'importLeague' in data || 'store' in data || 'cup' in data || 'locker' in data || 'profile' in data || 'form' in data)) restore(data);
-  unionSet(settings.union);                                 // before anything is drawn: the save's union and its language, or the device's (src/lang.js)
+  unionSet((typeof profileDraftUnion === 'function' ? profileDraftUnion() : null) ?? settings.union);   // before anything is drawn: the save's union and its language, or the device's (src/lang.js); a setup under way loaded again in the union it picked, that one (src/profile.js, 20 Dec 2026)
   if(career&&!career.path)sevenMigrate(career);
   resize(); setDesk();
   setTimeout(artLoad, 0);                                   // in every case: the demo behind the menu uses them, whatever camera is saved. In the background: an empty pitch or the code-drawn men until they are in, or if they never come
@@ -197,7 +202,7 @@ function start(data) {
   startDemo();
   goHome();
   if (window.TRYLINE_PREVIEW) {if(!settings.camPick){settings.cam=4;settings.camPick=true;}}
-  else if (!(data && Object.keys(data).length)) profileBoot();   // a first launch (no save at all): the profile's setup over the home (src/profile.js). Never with a save, the hot reload's included
+  else if (!(data && Object.keys(data).length)) playersStart();   // a first launch (no save at all): the profile's setup over the home (src/profile.js). Never with a save, the hot reload's included. With two players or more, Who's Playing? first at a cold launch (src/ui-players.js, 20 Dec 2026)
   linkBoot();                                               // a team link (#club=farnham): the setup's Club on that club, or Make Farnham My Team? (src/ui-menus.js)
   try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => homeFit()); } catch (e) { /* no font loading API */ }   // My Team's names fitted again in the game's own typeface
   offlineStart();

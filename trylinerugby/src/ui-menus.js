@@ -195,8 +195,8 @@ const HOME_STEPS = {                                         // each step: its t
   drills:{ title:K_('Skill Games'), back:K_('Back to Menu'), from:'b-drills' },
   settings:{ title:K_('Team and Settings'), back:K_('Back to Menu'), from:'b-set' },
 };
-const HOME_STEP_IDS = { match:/^b-(gcont|comps|duel)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-lang|b-my|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
-const HOME_TAB_IDS = /^(b-my|b-import|b-locker|b-cabinet)$/;   // Team and Settings' Team tab's buttons by id (the rest of the step is its Game tab)
+const HOME_STEP_IDS = { match:/^b-(gcont|comps|duel)$/, champ:/^(b-champ|hc-)/, drills:/^(pr-|b-help$)/, settings:/^(b-grown|b-lang|b-my|b-players|b-import|b-locker|b-cabinet)$/ };   // a step's buttons by id, where an element cannot say (the tools' stand-in DOM)
+const HOME_TAB_IDS = /^(b-my|b-players|b-import|b-locker|b-cabinet)$/;   // Team and Settings' Team tab's buttons by id (the rest of the step is its Game tab)
 let homeStep = null;                                         // the step on show (a HOME_STEPS key), or null for the modes
 let homeTab = 'game';                                        // Team and Settings' tab on show: 'team' (My Team's box opens it) or 'game' (the tile opens it)
 const homePanel = k => (k === 'settings' && homeTab === 'team' ? $('ts-team') : $('hp-' + k));   // a step's panel on show
@@ -222,6 +222,7 @@ function renderHome() {
   lockerHome();                                             // a dot on Locker while a new medal waits (src/ui-locker.js)
   if (typeof importHome === 'function') importHome();      // Add Your Team on the Team tab, where the team screen's Add Your Team card would show (src/import.js)
   homeSetNote();
+  if (typeof playersHome === 'function') playersHome();     // the player's badge beside the gear, and the Team tab's player row (src/ui-players.js)
   homeStepDraw();
   homeNotesFit();                                           // Play's, Career's and Manage's notes, written in full just above, fitted again to their line (a redraw with no homeFit after it: the store's prices, Add Your Team shut, My Profile)
 }
@@ -278,7 +279,12 @@ const homeTabOf = el => (el && ((typeof el.closest === 'function' && el.closest(
    the focus there. */
 function goHome(focus) {
   if (typeof nativePutBack === 'function') nativePutBack();   // the app: a save Preferences gave back late goes in first (native.js)
-  if (typeof profileRun !== 'undefined') profileRun = null;   // a first launch's setup under way ends with nothing set (src/profile.js): the home is for a game that is set up, the app's late copy of a save included
+  if (typeof profileRun !== 'undefined' && profileRun) {   // a first launch's setup under way ends with nothing set (src/profile.js): the home is for a game that is set up, the app's late copy of a save included
+    const R = profileRun; profileRun = null;
+    if (typeof playersSetupDone === 'function') playersSetupDone();   // a player just added is a player from here (20 Dec 2026): no Cancel at their next setup, as there is none
+    if (R.unionLive) { profileAbandon(); return; }         // the page in a union picked but not kept: loaded again in the save's own language, quietly
+    if (R.union) unionSet(settings.union);                 // likewise a union in the same language: the save's own put back, nothing to load
+  }
   navOnly = null;
   homeStep = homeStepOf(focus);
   if (homeStep === 'settings') homeTab = homeTabOf(focus);
@@ -353,7 +359,7 @@ $('b-mypick').addEventListener('click', () => { ac(); myClubOpen($('b-mypick'));
    and Right go Back, Team, Game. */
 let homeNavLeft = null;                                      // the last Left from a tile into My Team's column: { at:the button it landed on, box:the tile it left }
 let homeNavBar = null;                                       // the tile (Manage or Train Skills) the last Down into the Quick Match bar came from, where Up from the bar goes back
-const HOME_ABOVE_BAR = ['b-manage', 'b-drills'], HOME_FOOT = ['home-sound', 'home-commentary', 'b-set'];   // the row over the Quick Match bar, and the row under it
+const HOME_ABOVE_BAR = ['b-manage', 'b-drills'], HOME_FOOT = ['home-sound', 'home-commentary', 'b-player', 'b-set'];   // the row over the Quick Match bar, and the row under it (b-player: the player's badge, with two players or more: src/ui-players.js)
 function homeNavTo(from, dx, dy, cands) {
   if (!from || $('s-home').hidden) return undefined;
   const to = homeNavPick(from, dx, dy, cands);

@@ -12,7 +12,10 @@ const STORE = 'tryline.v1';
    by keyboard half like twoDiff. tut: the tutorial moments this device has seen (TUT_IDS), each shown once; tutReset empties it (only
    the tools call it since How to Play lost Replay Tutorial, 2026-11-09).
    It replaces the old duelSeen and kickSeen flags: the first-duel window aid and the first-kick path aid key off it too.
-   coach: Coach Tips on the home row, on for a new game. tips: the coach lines this device has already heard (COACH_IDS), each once. */
+   coach: Coach Tips on the home row, on for a new game. tips: the coach lines this device has already heard (COACH_IDS), each once.
+   Since several players can share a phone (20 Dec 2026, src/players.js), tut, tips and drillSeen are each player's own, kept in their save:
+   a child added after a parent sees the tutorial moments, the coach lines and Watch How again. Sound, Commentary, the camera, the two player
+   rows and the last Skills Duel are the phone's (PLAYERS_PHONE), carried from one player's save to the next. */
 const TUT_IDS = ['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop', 'maul'];   // appended only: a save's list is kept in this order
 const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend', 'pass', 'tag', 'back'];   // drillSeen: the drills whose Watch How has played on this device, each opened with it once (drill-demo.js)
 const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
@@ -47,7 +50,9 @@ let importLeague = null;   // an imported league's other sides, { teams }, clean
 /* The profile (src/profile.js): the age group, the gender (the player's sex, set with the look) and the look, asked once on a new game's first launch and changed from My
    Team's Change. { age:'mini'|'junior'|'adult'|null, gender:'male'|'female'|'na'|null, look:{ g, skin, hair, style, b }|null }, each checked
    as a save loads (cleanProfile); saved as profile only once something is set, so a save from before it is as it was, and loads as one with
-   none. No name, nothing else. profileFirst: this launch found no save at all (load), the one time the setup may run. */
+   none. Since 20 Dec 2026 (several players, src/players.js) it may hold a name too, an optional first name or nickname to tell players
+   apart, kept only once one is given, so a save without one writes as it did. profileFirst: this launch found no save at all (load), or the
+   active player is one Add Player has just made (playersFresh): the times the setup may run. */
 let profile = { age:null, gender:null, look:null }, profileFirst = false;
 let storeBought = [];   // the app's purchases, product ids in the order bought (src/store.js); saved as store:{ owned } only once there is one, so a web save is as it was
 const SEASON_LIMIT = 10;
@@ -316,18 +321,22 @@ function restore(s) {
   if (!hadPlayed && (settings.tut.length > 0 || champ)) settings.played = EARLY.games;   // a save from before the gentler start has already been played
 }
 function load() {
+  try { if (typeof playersBoot === 'function') playersBoot(); } catch (e) { /* the index is settled at the next launch */ }   // several players (src/players.js): any change cut short settled first, from tryline.v1's own who
   try {
     const raw = localStorage.getItem(STORE);
     profileFirst = !raw;                                     // no save at all: a first launch (storage that throws is not one: nothing could be kept)
+    if (!profileFirst && typeof playersFresh === 'function' && playersFresh()) profileFirst = true;   // an added player not yet set up (src/players.js)
     if (raw) restore(JSON.parse(raw));
   } catch (e) { /* missing, blocked, or not JSON: keep a fresh game */ }
   settings.duels = true;
 }
 /* The write itself, with the settings to keep: save()'s own, or a drill's snapshot (drill-demo.js: Watch How seen, written while save() stands down). */
 function saveWith(s) {
+  if (typeof playersLeaving !== 'undefined' && playersLeaving) return;   // a change of player is committed: the next player's save is in, and this page's globals are the last player's (src/players.js)
+  if (typeof playersStale === 'function' && playersStale()) { playersGone(); return; }   // another tab or window has changed player since this page read the index: written from here, one player's game would go over another's (src/players.js, 20 Dec 2026)
   if (!M?.career || !M.careerDone || M.lockerDone) careerBests(career);
   if (typeof nativeMirror === 'function') nativeMirror();   // the Try Line app copies this save into Preferences once it is written (native.js)
-  try { localStorage.setItem(STORE, JSON.stringify({ records:Object.keys(records).length?records:undefined, settings:s, champ, custom, champHistory, seasonSerial, career, importLeague, cup:cup || undefined, cupTurn:cupTurn || undefined, coach:headCoach || undefined, store:storeBought.length ? { owned:storeBought } : undefined, locker:typeof lockerSaved === 'function' ? lockerSaved() : undefined, form:formRec.length ? formRec : undefined, profile:typeof profileSaved === 'function' ? profileSaved() : undefined })); } catch (e) { /* private mode, or full */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ records:Object.keys(records).length?records:undefined, settings:s, champ, custom, champHistory, seasonSerial, career, importLeague, cup:cup || undefined, cupTurn:cupTurn || undefined, coach:headCoach || undefined, store:storeBought.length ? { owned:storeBought } : undefined, locker:typeof lockerSaved === 'function' ? lockerSaved() : undefined, form:formRec.length ? formRec : undefined, profile:typeof profileSaved === 'function' ? profileSaved() : undefined, who:typeof playersOn === 'function' ? playersOn() || undefined : undefined })); } catch (e) { /* private mode, or full */ }   // who: the player this save is, once a phone has several (src/players.js); none on a phone with one, so its save is as it was
 }
 function save() {
   if (practice) return; // practice never writes settings, tutorial progress or a championship

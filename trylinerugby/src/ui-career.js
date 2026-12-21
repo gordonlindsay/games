@@ -30,7 +30,8 @@ function careerFit(root) {
 function careerFitEach(root) {
   for (const el of root.querySelectorAll('[data-fit]')) {
     el.style.fontSize = ''; el.style.letterSpacing = ''; el.style.whiteSpace = '';
-    const over = () => el.scrollWidth > el.clientWidth + 0.5, lbl = el.classList.contains('lbl') || el.classList.contains('eyebrow');
+    const whole = el.getAttribute('data-fit') === 'whole', lbl = el.classList.contains('lbl') || el.classList.contains('eyebrow');
+    const over = () => (whole ? fitOver(el) : el.scrollWidth > el.clientWidth + 0.5);
     if (lbl && over()) el.style.letterSpacing = '.04em';
     let px = parseFloat(getComputedStyle(el).fontSize) || 20;
     const floor = lbl || el.classList.contains('cr-cab') ? 10 : 12;
@@ -42,6 +43,17 @@ function careerFitEach(root) {
     }
     if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('fx-team')) while (careerLines(el) > 2 && px > 16) { px -= 1; el.style.fontSize = px + 'px'; }
   }
+}
+/* data-fit="whole" (a player's name on Who's Playing?, 20 Dec 2026, the owner: "Shrink names to fit"): the text itself measured, not the
+   whole pixels scrollWidth gives. Chromium rounds scrollWidth, so a name up to 0.75px too wide read as fitting and still showed its
+   ellipsis (MMMMMMMMMMMM at 17px at 736x414, the review). Too wide by more than a hundredth of a pixel is too wide. */
+function fitOver(el) {
+  if (el.scrollWidth > el.clientWidth + 0.5) return true;
+  if (typeof document === 'undefined' || !document.createRange || !el.getBoundingClientRect || !el.firstChild) return false;   // the tools' stand-in page
+  const r = document.createRange(); r.selectNodeContents(el);
+  const k = getComputedStyle(el), side = n => parseFloat(k[n]) || 0;
+  const room = el.getBoundingClientRect().width - side('paddingLeft') - side('paddingRight') - side('borderLeftWidth') - side('borderRightWidth');
+  return r.getBoundingClientRect().width > room + 0.01;
 }
 function careerLines(el) {                           // the lines a name takes: its height against one line's (1 with no layout, as in the tools' DOM)
   const h = el.getBoundingClientRect().height;
@@ -102,7 +114,7 @@ function careerNewOpen() {
   const cat = typeof profileCareerCat === 'function' ? profileCareerCat() : 'men';   // the profile's gender (src/profile.js): Women for Female, Men for Male, none following the category
   const mine = myClubTeam();
   careerDraft = { club:careerHomeFits(mine) ? mine : null, league:pool, pool, nat:poolTier(pool) === 1 ? pool : 'eng', pos:'B', num:CAREER_POS.B[0], numsFor:null, cat, proMode:false, look:typeof profileCareerLook === 'function' ? profileCareerLook(cat) : { ...CAREER_LOOK } };   // My Team's club (the Super Fan's until one is picked; none at all since 1.10, until one is picked here: Pick Your Club, the Filter at its top), changed with Change Club; Men first and picked unless the profile says Women; Whole Team first and picked: Pro Mode is the harder way; the profile's look (else the default) on the career's body, changed with Change Look
-  $('cn-name').value = ''; $('cn-note').hidden = true;
+  $('cn-name').value = careerName(profile.name && nameOk(profile.name) ? profile.name : ''); $('cn-note').hidden = true;   // the player's own name (Your Name, src/profile.js, 20 Dec 2026) as the career's First Name, there to change
   renderCareerNew(); careerShow('s-career-new');
   const pending = ART.state === 'idle' ? artLoad() : ART.state === 'loading' ? ART.promise : null;
   if (pending) pending.then(() => {

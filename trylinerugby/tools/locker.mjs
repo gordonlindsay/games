@@ -555,7 +555,7 @@ function champAt4(userWins) {
     D.exitMatch();
   }
   fresh();
-  ok(/<div class="ts-row ts-my">[\s\S]*?<button class="btn" id="b-my">Edit profile<\/button><\/div>\s*<button class="btn ts-row im-home" id="b-import" hidden>Add Your Team<\/button>\s*<button class="btn ts-row lk-home" id="b-locker">Locker<\/button>/.test(html) && !/my-acts/.test(html), 'the home button reads Locker, a row on Team and Settings\' Team tab under My Team\'s Change and Add Your Team (1.10: off the home\'s box, ui-menus.js)');
+  ok(/<div class="ts-row ts-my">[\s\S]*?<button class="btn" id="b-my">Edit profile<\/button><\/div>\s*<div class="ts-row ts-pl">[\s\S]*?<button class="btn" id="b-players">Add Player<\/button><\/div>\s*<button class="btn ts-row im-home" id="b-import" hidden>Add Your Team<\/button>\s*<button class="btn ts-row lk-home" id="b-locker">Locker<\/button>/.test(html) && !/my-acts/.test(html), 'the home button reads Locker, a row on Team and Settings\' Team tab under My Team\'s Change, the player\'s row and Add Your Team (1.10: off the home\'s box, ui-menus.js; the player\'s row since 20 Dec 2026, several players)');
   ok(/id="lk-back" data-back>Back to Team</.test(html) && /<div class="seg lk-tabs" id="lk-tabs"><button>Medals<\/button><button>Ball<\/button><button>Boots<\/button><button>Legends<\/button><button>Achievements<\/button><\/div>/.test(html), 'Back to Team is the Back button (a pad\'s B, Android\'s Back); the tabs are Title Case');
   ok(![src, css].some(s => /[\u2014\u2190-\u21ff]/.test(s)), 'no em dash and no arrow in the Locker\'s code or styles');
 }

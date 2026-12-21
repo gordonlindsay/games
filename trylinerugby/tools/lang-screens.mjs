@@ -402,7 +402,7 @@ function pageScenes(T, H) {
     /* ---------- the first launch ---------- */
     'setup': async () => {
       const R = T.profile;
-      R.open(); await cap('age', 's-setup');
+      R.open(); R.step(R.at('age')); await cap('age', 's-setup');   // Your Union and Your Name first since 20 Dec 2026: the setup-who scene
       // #56: the setup has no gender question, and Play a Quick Match moved to the Difficulty step
       for (const age of ['mini', 'junior', 'adult']) { R.step(R.at('age')); R.answer(age); R.step(R.at('level')); await cap('level-' + age, ['s-setup', 'su-quick']); }
       R.step(R.at('club')); await cap('club', 'm-filter');
@@ -412,11 +412,56 @@ function pageScenes(T, H) {
       click($('ck-tab-hair')); click($('ck-hair').children[3]); await cap('look-begun', ['s-career-look', 'ck-done']);   // Hair Colour's tab first: one grid at a time (2026-12-19)
       click($('ck-body').children[1]); await cap('look-female', ['s-career-look', 'ck-body-f']);
     },
+    'setup-who': async () => {                                // Your Union and Your Name (20 Dec 2026, several players on one phone)
+      const R = T.profile;
+      R.open(); await cap('union', ['s-setup', 'su-why']);
+      R.step(R.at('name')); await cap('name', ['s-setup', 'su-name', 'su-why']);
+      // in the iPhone app the line says the phone, on the web the device (20 Dec 2026, the owner: "Say Kept on This Phone"): the app is
+      // Capacitor's bridge saying it is native (nativeOn), stubbed for this moment alone
+      window.Capacitor = { isNativePlatform:() => true, Plugins:{} };
+      try { R.step(R.at('name')); await cap('name-app', ['s-setup', 'su-name', 'su-why']); } finally { delete window.Capacitor; }
+      $('su-name').value = 'Alexandra-Lo'; R.run().name = 'Alexandra-Lo'; R.step(R.at('name')); await cap('name-typed', ['s-setup', 'su-name']);
+      // a player just added (as Add Player leaves storage, without its reload): Cancel on the first step
+      T.players.reset(); T.players.ensure();
+      localStorage.setItem('tryline.p.p2', JSON.stringify({ settings:{ myClubLegacy:false }, profile:{ age:'adult', gender:null, look:null, name:'Ann' }, who:'p2' }));
+      localStorage.setItem('tryline.players', JSON.stringify({ v:1, on:'p1', n:2, list:[{ id:'p2', c:0 }, { id:'p1', c:1, fresh:1, prev:'p2' }], gone:[] }));
+      T.players.reset(); T.players.boot(); R.open(); await cap('union-added', ['s-setup', 'su-back']);
+      R.end(false); own('FAR'); T.profile.set({ age:'junior', gender:null, look:null, name:'Alexandra-Lo' }); T.profile.profileOpen(); await cap('profile-name', ['s-profile', 'pf-name']);
+      window.Capacitor = { isNativePlatform:() => true, Plugins:{} };
+      try { T.profile.profileOpen(); await cap('profile-name-app', ['s-profile', 'pf-name', 'pf-name-why']); } finally { delete window.Capacitor; }
+    },
     'profile': async () => {
       own('FAR'); T.profile.set({ age:'adult', gender:'male', look:null }); T.profile.profileOpen(); await cap('adult', 's-profile');
       T.profile.set({ age:'mini', gender:'na', look:null }); T.profile.profileOpen(); await cap('mini', 's-profile');
       st().myClub = null; T.profile.set({ age:null, gender:null, look:null }); T.profile.profileOpen(); await cap('empty', 's-profile');
       own('FAR'); click('pf-look'); await cap('look', ['s-career-look', 'ck-back']);
+    },
+
+    /* ---------- several players on one phone (20 Dec 2026, src/ui-players.js) ---------- */
+    'who-plays': async () => {
+      // a family made in storage as Add Player leaves it: this game player 1, the rest parked, then a launch's own reading of it
+      const LOOK = (g, skin, hair, style) => ({ g, skin, hair, style, b:1 });
+      const fam = (more, me = { name:'Alexandra-Lo', age:'junior', look:LOOK(1, 2, 3, 9) }) => {
+        own('FAR'); T.profile.set({ age:me.age, gender:null, look:me.look, name:me.name }); T.players.reset(); T.players.ensure();
+        const list = [{ id:'p1', c:0 }];
+        more.forEach((m, i) => {
+          const id = 'p' + (i + 2);
+          localStorage.setItem('tryline.p.' + id, JSON.stringify({ settings:{ myClubLegacy:false, myClub:m.club || null }, profile:{ age:m.age || null, gender:null, look:m.look || null, ...(m.name ? { name:m.name } : {}) }, who:id }));
+          list.push({ id, c:i + 1, ...(m.fresh ? { fresh:1, prev:'p1' } : {}) });
+        });
+        localStorage.setItem('tryline.players', JSON.stringify({ v:1, on:'p1', n:list.length, list, gone:[] }));
+        T.players.reset(); T.players.boot();
+      };
+      const KIDS = [{ name:'Sam', age:'mini', club:'BTH', look:LOOK(0, 4, 1, 2) }, { name:'Wiremu', age:'adult', club:'DUB', look:LOOK(0, 5, 0, 14) }];
+      fam(KIDS.slice(0, 1)); home(); await cap('home-badge', ['s-home', 'b-player']);
+      HM.open('settings', null, 'team'); await cap('team-tab', ['ts-team', 'b-players']);
+      T.players.open('start'); await cap('start-two', 's-players');
+      fam(KIDS); T.players.open('home'); await cap('three', ['s-players', 'pl-back']);
+      fam([...KIDS, { name:'', age:null }, { name:'\u3055\u304f\u3089', age:'junior', club:'FAR', look:LOOK(1, 1, 2, 5) }, { fresh:true }]); T.players.open('home'); await cap('six', 's-players');
+      T.players.manage(true); await cap('manage', ['s-players', 'pl-manage']);
+      T.players.removeAsk('p3'); await cap('remove', ['m-remove', 'rm-keep']);
+      T.players.removeClose(false);
+      fam([]); home(); HM.open('settings', null, 'team'); await cap('team-tab-one', ['ts-team', 'b-players']);
     },
 
     /* ---------- the home ---------- */

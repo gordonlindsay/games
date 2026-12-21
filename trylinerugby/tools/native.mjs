@@ -106,7 +106,9 @@ ok(!log.some(([p]) => p === 'ScreenOrientation'), 'the app never locks the orien
 ok(calls('StatusBar', 'hide').length === 1 && calls('SystemBars', 'hide').length === 1, 'the status bar (StatusBar) and the system bars (SystemBars) are hidden at start');
 ok(typeof appListeners.backButton === 'function', 'Android\'s Back is taken by the game');
 ok(webOnly.every(e => e.hidden) && appOnly.every(e => !e.hidden), 'the browser\'s entries (.web-only) are hidden in the app, and the app\'s (.app-only) shown');
-ok(calls('Preferences', 'get').length === 1 && calls('Preferences', 'get')[0][2].key === STORE, 'with the web view\'s save gone, the start asks Preferences for tryline.v1');
+// Re-pinned 20 Dec 2026 (several players, src/players.js): with tryline.v1 gone the start cannot know whether the phone had several players, so it
+// asks for the players' index beside it (one more get, and only then); tools/players.mjs pins the rest of that path
+ok(calls('Preferences', 'get').length === 2 && calls('Preferences', 'get').some(c => c[2].key === STORE) && calls('Preferences', 'get').some(c => c[2].key === 'tryline.players'), 'with the web view\'s save gone, the start asks Preferences for tryline.v1, and the players\' index beside it');
 ok(!N.state().ready, 'the game does not start before Preferences answers');
 
 // 3b. the save comes back from Preferences

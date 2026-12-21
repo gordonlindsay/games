@@ -117,7 +117,7 @@ function careerName(v) { return Array.from(String(v == null ? '' : v).normalize(
    views and the art (src/looks.js, src/render-art.js). Its body (g: 0 male, 1 female) is not a choice of its own: it is the career's
    Men | Women, the one control, so a women's career is always a female player. Every field is there, so a saved look never depends on
    the team's deal; a career saved before it, or a broken look, takes CAREER_LOOK on the career's own body. No height: his is the
-   shirt's, as every man's is. Kept on this device only, as the name is (PRIVACY.md). */
+   shirt's, as every man's is. Kept on this device, as the name is (PRIVACY.md: with the phone's own backup, if it has one). */
 const CAREER_LOOK = { g:0, skin:2, hair:1, style:0, b:1 };
 const CAREER_BUILDS = [0.92, 1, 1.12];                // Small | Medium | Big: the art's three bodies (slim, medium, stocky), the only builds the picker gives
 function careerLook(l, cat) {

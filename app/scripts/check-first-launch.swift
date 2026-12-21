@@ -18,6 +18,13 @@ for orientation: CGImagePropertyOrientation in [.up, .right, .left] {
         print("First-launch setup is visible: \(choices.joined(separator: ", ")).")
         exit(0)
     }
+    // Since 20 Dec 2026 (several players on one phone) the setup opens on Your Union, the unions' shirts with their own names, before
+    // Your Name and the Age Group. This only reads a snapshot and cannot tap Skip, so that first step counts as the setup being visible.
+    let unions = ["england", "scotland", "wales", "ireland", "france", "italia", "españa", "argentina", "canada", "usa"].filter { text.contains($0) }
+    if text.contains("your union") && unions.count >= 3 {
+        print("First-launch setup is visible on Your Union: \(unions.joined(separator: ", ")).")
+        exit(0)
+    }
     if !labels.isEmpty { print("Visible text: \(labels.prefix(18).joined(separator: " | "))") }
 }
 exit(1)
