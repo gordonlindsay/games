@@ -566,6 +566,32 @@ function addPlayer(mem, name, steps = []) {
     ok(nameIn(prefs.get(V1)) === 'Ann' && !log.some(([m]) => m === 'set'), 'tryline.v1 lost from the web view and Preferences.get failing: the fresh game is never copied over Ann\'s save');
     Preferences.get = get0;
   }
+  // The review of that fix (21 Dec 2026), each case of a web view wiped by iOS and a Preferences read failing:
+  // a. only Ben's save unread, Preferences on time: Ben was dropped from both indexes, as he was in no index the web view still had
+  // b. the same with an older index in the web view that lacks him: he keeps the place Preferences' index gives him
+  {
+    const UNREAD = 'tryline.native.unread';
+    const ids = () => (P.list() ? P.list().list.map(e => e.id).join() : '');
+    const lists = t => (parse(t) ? parse(t).list.map(e => e.id).join() : '');
+    const get0 = Preferences.get, real = k => Promise.resolve({ value:prefs.has(k) ? prefs.get(k) : null });
+    const failOn = test => { Preferences.get = ({ key }) => { log.push(['get', key]); return test(key) ? Promise.reject(Error('gone')) : getGate ? getGate.then(() => real(key)) : real(key); }; };
+    const reset = () => { prefs.clear(); for (const [k, v] of start) prefs.set(k, v); log.length = 0; };
+    const asked = k => log.some(([m, x]) => m === 'get' && x === k);
+    // a.
+    reset(); mem = new Map(); failOn(k => k === K('p2'));
+    await launch(); X.save(); await flush();
+    ok(ids() === 'p1,p2,p3' && lists(mem.get(IDX)) === 'p1,p2,p3' && lists(prefs.get(IDX)) === 'p1,p2,p3' && prefs.get(K('p2')) === start.get(K('p2')) && nameIn(mem.get(V1)) === 'Ann' && nameIn(mem.get(K('p3'))) === 'Cat', `a web view wiped, only Ben's save unread: Ben still listed in both indexes, Ann and Cat back (${ids()}; ${lists(mem.get(IDX))}; ${lists(prefs.get(IDX))})`);
+    ok(P.ready() === false && !mem.has(UNREAD), 'and player actions wait; tryline.v1 and the index were read, so nothing is marked to ask again');
+    Preferences.get = get0; log.length = 0; await launch();
+    ok(asked(K('p2')) && nameIn(mem.get(K('p2'))) === 'Ben' && ids() === 'p1,p2,p3' && P.ready() === true, `the next launch asks for Ben again and he is back (${ids()})`);
+    // b.
+    reset(); mem = new Map([[IDX, json({ v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p3', c:2 }], gone:[] })], [K('p3'), start.get(K('p3'))]]); failOn(k => k === K('p2'));
+    await launch(); X.save(); await flush();
+    ok(ids() === 'p1,p3,p2' && lists(prefs.get(IDX)).split(',').sort().join() === 'p1,p2,p3' && prefs.get(K('p2')) === start.get(K('p2')), `an older index in the web view without Ben, his save unread: he keeps his place, in both (${ids()}; ${lists(prefs.get(IDX))})`);
+    Preferences.get = get0; log.length = 0; await launch();
+    ok(asked(K('p2')) && nameIn(mem.get(K('p2'))) === 'Ben', 'and the next launch brings his save back');
+    Preferences.get = get0;
+  }
   delete globalThis.Capacitor; P.reset();
 }
 

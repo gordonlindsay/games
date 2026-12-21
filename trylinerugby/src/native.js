@@ -51,6 +51,12 @@ function nativeAsk(key) {
   const no = () => { nativeApp.failed.push(key); return null; };
   try { return Promise.resolve(p.get({ key })).catch(no); } catch (e) { return Promise.resolve(no()); }
 }
+/* The players whose parked save Preferences could not read: kept in the index (playersBoot), and their place in it kept (nativePutMore). */
+function nativeAskingFailed() {
+  const ids = nativeApp.failed.map(k => (typeof PLAYERS_PARKED !== 'undefined' ? PLAYERS_PARKED.exec(k) : null)).filter(Boolean).map(m => m[1]);
+  if (!ids.length) return;
+  nativeApp.asking = [...new Set([...(nativeApp.asking || []), ...ids])];
+}
 
 /* ---------- start ---------- */
 /* boot.js starts the game through this. In a browser go() runs at once, exactly as before. In the app the plugins are set
@@ -78,6 +84,7 @@ function nativeBoot(go) {
   nativeSaved().then(saved => more.then(extra => {
     const fail = nativeApp.failed;                           // keys Preferences could not read: for those it has not answered (nativeAsk)
     if (!fail.length) nativeApp.asking = null;               // answered: a player still without a save is dropped now (playersBoot), not before
+    else nativeAskingFailed();                               // a player whose save could not be read stays listed, in the web view and the copy
     if (done) { if (!fail.length) nativeLate(saved, extra); return; }   // a late answer with a failed read is no answer, as one that never came
     if (!fail.includes(STORE)) nativeApp.hold = false;       // tryline.v1's own copy unread: nothing copied over it, as when Preferences is slow
     finish(saved, extra);
@@ -247,7 +254,7 @@ function nativePutMore(extra) {
   if (!local) { try { localStorage.setItem(PLAYERS_KEY, extra.players); } catch (e) { /* storage refused */ } return; }
   let changed = false;                                       // the web view's index, with any player Preferences holds whose save is now here
   for (const e of remote.list) {
-    if (local.list.some(x => x.id === e.id) || local.list.length >= PLAYERS_MAX || !nativeIsSave(get(playersSaveKey(e.id)))) continue;
+    if (local.list.some(x => x.id === e.id) || local.list.length >= PLAYERS_MAX || (!nativeIsSave(get(playersSaveKey(e.id))) && !nativeApp.failed.includes(playersSaveKey(e.id)))) continue;   // a player whose save could not be read keeps his place, asked for again
     local.list.push({ id:e.id, c:local.list.some(x => x.c === e.c) ? playersFree(local.list) : e.c }); local.n = Math.max(local.n, remote.n); changed = true;
   }
   if (changed) { try { localStorage.setItem(PLAYERS_KEY, playersText(local)); } catch (e) { /* storage refused */ } }
