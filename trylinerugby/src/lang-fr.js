@@ -2203,4 +2203,6 @@ LANG_WORDS.fr = {
   "None.##special skills":"Aucun.",
   "{1} (Year {2})":"{1} (Année {2})",
   "{1} (Years {2})":"{1} (Années {2})",
+  "Press Again to Finish Without You":"Appuie encore pour finir sans toi",
+  "Tap Again to Finish Without You":"Appuie encore pour finir sans toi",
 };

@@ -163,7 +163,7 @@ let quitArmed = false;
 $('b-pause').addEventListener('click', pause);
 $('pz-resume').addEventListener('click', resume);
 $('pz-quit').addEventListener('click', () => {
-  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : T_('Tap Again to Quit'); return; }
+  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : M.hc ? T_('Press Again to Finish Without You') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : M.hc ? T_('Tap Again to Finish Without You') : T_('Tap Again to Quit'); return; }   // a Head Coach Test is not thrown away by a quit: it is played on to its end without you, from the score as it stands (src/coach.js hcResolveLive), and the second press says so
   if (confirmSoon()) return;
   if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });

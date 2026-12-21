@@ -1003,6 +1003,31 @@ await (async () => {
       ok(!errors.length, `${lang} ${w}x${h}: the fullest sheet, no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
+    // (21 Dec 2026, the review of Head Coach v2) Quit in a played Test armed as "Tap Again to Quit", though a second tap does not throw the
+    // Test away: it is finished without you from the score as it stands. Now the armed button says so, fits 568x320 in every language, and
+    // the second tap brings the result, Finished without you, with the Test counted
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+      const ctx = await browser.newContext({ viewport:{ width:568, height:320 }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+      const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
+      await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, save);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(lang => {
+        const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id);
+        if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
+        U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); U.sheetOpen(); $('hz-play').click(); T.debug.pause();
+        const q = $('pz-quit'); q.click();
+        const b = q.getBoundingClientRect(), card = $('m-pause'), text = q.textContent;
+        return { text, fits:q.scrollWidth <= q.clientWidth + 1 && b.right <= innerWidth && b.bottom <= innerHeight && b.height >= 44, font:parseFloat(getComputedStyle(q).fontSize), scroll:card.scrollHeight - card.clientHeight, h:Math.round(b.height) };
+      }, lang);
+      await wait(700);
+      const done = await page.evaluate(() => { const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id); $('pz-quit').click(); return { result:!$('s-coach-result').hidden, played:U.get().totals.tests, live:U.get().live }; });
+      const want = { en:'Tap Again to Finish Without You' }[lang];
+      ok((!want || r.text === want) && r.text && !/Quit|quitter|salir|abbandonare|終了$/.test(r.text) && r.fits && r.font >= 12 && r.scroll <= 1, `${lang} 568x320: Quit armed in a Head Coach Test says "${r.text}" (${r.font}px, ${r.h}px tall, fits ${r.fits}, the card scrolls ${r.scroll})`);
+      ok(done.result && done.played === 1 && !done.live, `${lang}: the second tap finishes it without you: the result up, the Test counted (${done.played}), nothing left under way`);
+      ok(!errors.length, `${lang}: Quit in a Head Coach Test, no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
     // (21 Dec 2026, the review of Head Coach v2) Skip Ahead's summary over five years showed only the last six windows (Year 1 and 2 left
     // out), a World Cup's place blank, trophies as "Championship 5", and its records cut to 9px in French at 568x320. Now a year a row: every
     // year of the skip, how the World Cup ended, "Championship (Years 2, 5)", 12px or more and no scroll, in all five languages

@@ -2425,6 +2425,8 @@ LANG_WORDS.fr = {
   "None.##special skills":"Aucun.",
   "{1} (Year {2})":"{1} (Année {2})",
   "{1} (Years {2})":"{1} (Années {2})",
+  "Press Again to Finish Without You":"Appuie encore pour finir sans toi",
+  "Tap Again to Finish Without You":"Appuie encore pour finir sans toi",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4631,6 +4633,8 @@ LANG_WORDS.es = {
   "None.##special skills":"Ninguno.",
   "{1} (Year {2})":"{1} (Año {2})",
   "{1} (Years {2})":"{1} (Años {2})",
+  "Press Again to Finish Without You":"Otra vez para terminar sin ti",
+  "Tap Again to Finish Without You":"Tocar otra vez para terminar sin ti",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6837,6 +6841,8 @@ LANG_WORDS.it = {
   "None.##special skills":"Nessuna.",
   "{1} (Year {2})":"{1} (Anno {2})",
   "{1} (Years {2})":"{1} (Anni {2})",
+  "Press Again to Finish Without You":"Premi ancora per finire senza di te",
+  "Tap Again to Finish Without You":"Tocca ancora per finire senza di te",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -9043,6 +9049,8 @@ LANG_WORDS.ja = {
   "None.##special skills":"なし。",
   "{1} (Year {2})":"{1}（{2}年目）",
   "{1} (Years {2})":"{1}（{2}年目）",
+  "Press Again to Finish Without You":"もう一度押すとあなた抜きで最後まで",
+  "Tap Again to Finish Without You":"もう一度タップであなた抜きで最後まで",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -29240,7 +29248,7 @@ let quitArmed = false;
 $('b-pause').addEventListener('click', pause);
 $('pz-resume').addEventListener('click', resume);
 $('pz-quit').addEventListener('click', () => {
-  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : T_('Tap Again to Quit'); return; }
+  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : M.hc ? T_('Press Again to Finish Without You') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : M.hc ? T_('Tap Again to Finish Without You') : T_('Tap Again to Quit'); return; }   // a Head Coach Test is not thrown away by a quit: it is played on to its end without you, from the score as it stands (src/coach.js hcResolveLive), and the second press says so
   if (confirmSoon()) return;
   if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });
