@@ -136,6 +136,7 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   const L = U.last(), hc = U.get();
   ok(L && L.talk && !L.talk.said && !L.sim && U.commentOn(), `a Test played right through (${L && L.us}-${L && L.them}): the full-time words are open`);
   ok(!$('hr-talk').hidden && /data-say="praise"/.test($('hr-talk').innerHTML) && /data-say="push"/.test($('hr-talk').innerHTML) && /data-say="word"/.test($('hr-talk').innerHTML), 'its result card shows the Full-Time Talk: Praise, Demand More and A Quiet Word (Next says nothing)');
+  const men7 = () => U.sheet(hc).xi.map(x => U.man(hc, x));
   const C = L.talk, base = JSON.stringify(C), talk0 = JSON.stringify(hc.talk), forms = Object.fromEntries(C.xi.map(id => [id, U.man(hc, id).form]));
   const reset = () => { Object.assign(C, JSON.parse(base)); hc.talk = JSON.parse(talk0); for (const id of C.xi) U.man(hc, id).form = forms[id]; };
   const RES = { praise:{ right:[10, 1], even:[-5, -1], wrong:[-20, -1] }, push:{ right:[-6, -1], even:[4, 1], wrong:[15, 1] } };
@@ -160,6 +161,21 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
       if (r.fit !== fit || m.form !== Math.max(-1, Math.min(1, form + r.out))) ok(false, `a quiet word ${fit} ${i}: his form moved by how it landed (${m.form})`);
       if (hc.talk.v !== JSON.parse(talk0).v) ok(false, 'a quiet word leaves the squad\'s mood alone');
     }
+  }
+  // a quiet word with a player already as far out of form as he goes: a backfire cannot lower it, so the squad feels it (the review of
+  // Stage 3, 21 Dec 2026: before, 110 backfires in 1,000 and his form never fell)
+  {
+    const t = { up:0, down:0, none:0, cost:0, free:0 }, v0 = JSON.parse(talk0).v;
+    for (let i = 0; i < 1000; i++) {
+      reset(); C.seed = 20000 + i; C.perf = { ...C.perf, [id]:-1 }; m.form = -1;
+      const r = U.comment('word', id); t[r.out > 0 ? 'up' : r.out < 0 ? 'down' : 'none']++;
+      if (r.out < 0) { if (m.form === -1 && r.spill && Math.abs(hc.talk.v - (v0 - U.TALK.spill)) < 1e-9 && U.talkLines(r).length === 2) t.cost++; else t.free++; }
+      else if (hc.talk.v !== v0 || r.spill || m.form !== -1 + Math.max(0, r.out)) t.free++;
+    }
+    ok(t.down > 50 && t.cost === t.down && !t.free, `a quiet word with a player at the bottom of his form: every backfire costs the next Test's mood ${U.TALK.spill} and says so (${t.cost} of ${t.down} backfires; ${t.up} landed, ${t.none} nothing in 1000)`);
+    ok(U.talkLines({ kind:'word', id, out:-1, spill:true }).map(l => l.k).join(' | ') === 'It unsettles {0}. | That went down badly with the squad.', 'and the reaction says so: "It unsettles {0}." then "That went down badly with the squad."');
+    const one = U.blendOf(men7(), U.man(hc, U.sheet(hc).c), 0), spilt = U.blendOf(men7(), U.man(hc, U.sheet(hc).c), -U.TALK.spill);
+    ok(Math.abs(maxGap(one, spilt) - U.TALK.spill*HC.mood) < 1e-9, `its cost: ${U.TALK.spill*HC.mood} on every ability for one Test, about one player's form step (${HC.form[2]}) shared over the seven`);
   }
   for (const [k, t] of Object.entries(tally)) ok(t.down > 0 && t.up > 0, `full time, ${k}: it can backfire (${t.up} up, ${t.down} down, ${t.none} nothing in ${t.n})`);
   for (const kind of ['praise', 'push', 'word']) ok(tally[kind + ' wrong'].down > tally[kind + ' right'].down*2, `full time, ${kind}: the wrong moment backfires far more often (${pct(tally[kind + ' wrong'].down, 300)} against ${pct(tally[kind + ' right'].down, 300)})`);

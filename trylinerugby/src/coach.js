@@ -63,7 +63,8 @@
      fixture's own seed, so the same words in the same Test always land the same way.
    - Full time, after a Test you play right through (Kids too; never Instant, nor a Test finished without you): Praise, Demand More, or A
      Quiet Word with one of the seven (hcComment), or nothing at all. Praise and Demand More set the mood for the next Test (hc.talk.v);
-     a quiet word moves that man's form, judged on how he played. Praise straight after praise counts for half, and so does a second
+     a quiet word moves that man's form, judged on how he played (its backfire, with him already out of form as far as he goes, the
+     next Test's mood). Praise straight after praise counts for half, and so does a second
      quiet word in a row with the same man, Test to Test: the half-time talk in between never resets it (Keep Going straight after Praise
      counts for half too).
    - Growth: each man's starts under Play (sp) and Watch (sw) this year speed his growth (hcGrowth, coach-squad.js); Instant adds nothing,
@@ -99,9 +100,11 @@ const HC_STOP_LINES = { world:K_('Stopped for the World Cup Squad Day'), star:K_
 /* Stage 3: the half-time talk's three choices and the full-time words (Nothing is not a button: Next says nothing). */
 const HC_HALF = { keep:K_('Keep Going'), lift:K_('Lift It'), demand:K_('Not Good Enough') };
 const HC_SAY = { praise:K_('Praise'), push:K_('Demand More'), word:K_('A Quiet Word') };
-/* step: what one talk moves the mood (-1 to 1, so 0.5 is half of HC.mood, 0.02 on every ability); odds: the chance it lands [up, down] as it
+/* step: what one talk moves the mood (-1 to 1, so 0.5 is half of HC.mood, 0.02 on every ability); spill: what a quiet word's backfire with
+   a player already out of form as far as he goes takes off the next Test's mood (0.01 on every ability, about one player's form step
+   shared over the seven); odds: the chance it lands [up, down] as it
    suits the moment, so every choice can backfire, the right one rarely; salt: each choice's own draw from the fixture's seed. */
-const HC_TALK = { step:0.5, odds:{ right:[0.6, 0.1], even:[0.3, 0.25], wrong:[0.1, 0.55] },
+const HC_TALK = { step:0.5, spill:0.25, odds:{ right:[0.6, 0.1], even:[0.3, 0.25], wrong:[0.1, 0.55] },
   salt:{ keep:0x1b873593, lift:0x2c1b3c6d, demand:0x297a2d39, praise:0x5e2d58d9, push:0x6b43a9b5, word:0x165667b1 } };
 const HC_TALK_LINES = { keep:K_('They go back out calm and sure.'), lift:K_('The forwards look fired up.'), demand:K_('That has stung them into life.'),
   praise:K_('The squad liked hearing that.'), push:K_('They know what is needed next time.'), halfDown:K_('Heads have dropped.'), fullDown:K_('That went down badly with the squad.'),
@@ -452,19 +455,25 @@ const hcCommentOn = () => !practice && !!headCoach && !!(hcLast && hcLast.talk &
 /* Full-time words (kind: HC_SAY's; id: one of the seven, for A Quiet Word). Praise and Demand More set the next Test's mood (hc.talk.v),
    half as far for praise straight after praise. A quiet word moves his form a step, judged on how he played: his count against the seven's
    mean (hcDeeds) and his form, a poor game the right time for it and a good one the wrong time; a second in a row with him halves the
-   chance it lands. { kind, id, out, fit, twice }, or null. */
+   chance it lands. A backfire with a man already at the bottom of his form takes HC_TALK.spill off the next Test's mood instead.
+   { kind, id, out, fit, twice, spill }, or null. */
 function hcComment(kind, id) {
   const hc = headCoach, C = hcLast && hcLast.talk;
   if (!hcCommentOn() || !HC_SAY[kind]) return null;
   hc.talk = hcTalkClean(hc.talk);
-  let fit, twice, out;
+  let fit, twice, out, spill = false;
   if (kind === 'word') {
     const m = C.xi.includes(id) ? hcMan(hc, id) : null; if (!m) return null;
     const p = C.perf && Number.isFinite(C.perf[id]) ? C.perf[id] : 0;
     fit = p >= 2 || m.form > 0 ? 'wrong' : p <= -2 || m.form < 0 ? 'right' : 'even';
     twice = hc.talk.last === 'word' && hc.talk.id === id;
     out = hcTalkDraw((C.seed ^ Math.imul(id, 0x9E3779B1)) >>> 0, HC_TALK.salt.word, fit, twice ? HC_TALK.odds[fit][0]/2 : null);
-    if (out) hcFormStep(m, out > 0 ? 5 : 1);
+    // a backfire with a player already as far out of form as he goes cannot lower it, so the squad feels it instead: the next Test's mood
+    // down by HC_TALK.spill, about what one player's form step is worth to the side. Before, the quiet word most natural to give was free
+    // (the review of Stage 3, 21 Dec 2026: 110 backfires in 1,000, his form never fell)
+    spill = out < 0 && m.form <= -1;
+    if (spill) hc.talk.v = clamp(hc.talk.v - HC_TALK.spill, -1, 1);
+    else if (out) hcFormStep(m, out > 0 ? 5 : 1);
     hc.talk.id = id;
   } else {
     fit = hcTalkFit(kind, C.margin, C.res); twice = kind === 'praise' && hc.talk.last === 'praise';
@@ -473,7 +482,7 @@ function hcComment(kind, id) {
     hc.talk.id = null;
   }
   hc.talk.last = kind;
-  C.said = { kind, id:kind === 'word' ? id : null, out, fit, twice };
+  C.said = { kind, id:kind === 'word' ? id : null, out, fit, twice, ...(spill ? { spill } : null) };
   save();
   return C.said;
 }
@@ -483,7 +492,8 @@ function hcTalkLines(said, half) {
   const name = said.id != null ? hcName(hcMan(headCoach, said.id)) : '';
   const first = said.kind === 'word' ? pressLine(said.out > 0 ? HC_TALK_LINES.wordUp : said.out < 0 ? HC_TALK_LINES.wordDown : HC_TALK_LINES.wordNone, name)
     : pressLine(said.out > 0 ? HC_TALK_LINES[half ? said.id : said.kind] : said.out < 0 ? (half ? HC_TALK_LINES.halfDown : HC_TALK_LINES.fullDown) : HC_TALK_LINES.none);
-  return said.twice ? [first, pressLine(said.kind === 'word' ? HC_TALK_LINES.wordTwice : HC_TALK_LINES.twice)] : [first];
+  const lines = said.spill ? [first, pressLine(HC_TALK_LINES.fullDown)] : [first];   // a quiet word's backfire the squad felt
+  return said.twice ? [...lines, pressLine(said.kind === 'word' ? HC_TALK_LINES.wordTwice : HC_TALK_LINES.twice)] : lines;
 }
 
 /* ---------- a Test left early: finished without you ---------- */
