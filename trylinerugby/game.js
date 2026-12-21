@@ -10358,7 +10358,7 @@ function worldLeagues() {
         { id:'ALT', name:'Altichiero', kit:'#55aaff', trim:'#f2efe6', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Serie A Girone 1', place:8, w:7, d:0, l:11, pf:435, pa:574 },
         { id:'SET', name:'Settimo Torinese', kit:'#f6cb00', trim:'#2050b0', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 1', place:10, w:4, d:0, l:14, pf:372, pa:591 },
         { id:'MON', name:'Montanara', kit:'#1e3c94', trim:'#ffff00', hoops:true, pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Serie A Girone 2', place:1, w:14, d:1, l:1, pf:593, pa:354 },
-        { id:'PZA', name:'Piacenza 1947', kit:'#ff0000', trim:'#f2efe6', hoops:true, pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Serie A Girone 2', place:2, w:13, d:1, l:2, pf:548, pa:332 },
+        { id:'PZA', name:'Beltrametti', kit:'#ff0000', trim:'#f2efe6', hoops:true, pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Serie A Girone 2', place:2, w:13, d:1, l:2, pf:548, pa:332 },
         { id:'CSL', name:'Città Studi', kit:'#014da2', trim:'#01915c', pace:4, power:3, handling:2, kicking:3, stamina:3, league:'Serie A Girone 2', place:3, w:12, d:1, l:3, pf:485, pa:324 },
         { id:'SEG', name:'Segrate', kit:'#f2efe6', trim:'#ff0000', hoops:true, pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 2', place:4, w:7, d:2, l:7, pf:463, pa:433 },
         { id:'ALG', name:'Alghero', kit:'#ffff00', trim:'#1c1c1c', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Serie A Girone 2', place:5, w:8, d:0, l:8, pf:472, pa:409 },

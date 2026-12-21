@@ -47,7 +47,8 @@ const COMPANY = /\b(?:toyota|industries|shimizu|construction|kintetsu|nec|kyuden
 const PRO = /premiership|top 14|united rugby|currie cup|super rugby|league one|pro d2/i;   // a professional competition's name, never a plain one
 const GENERIC = new Set(['rugby', 'club', 'rc', 'de', 'del', 'la', 'el', 'les', 'le', 'los', 'las', 'du', 'di', 'da', 'des', 'the', 'and', 'y', 'e', 'et', 'of', 'union', 'unione', 'unió', 'football', 'fc', 'f', 'c', 'cd', 'asd', 'a', 's', 'd', 'us', 'as', 'cs', 'ca', 'sc', 'su', 'so', 'ur', 'rt', 'xv', 'rfc', 'deportivo', 'asociación', 'association', 'associazione', 'sportiva', 'sporting', 'stade', 'olympique', 'racing', 'athletic', 'atlético', 'cercle', 'amical', 'avenir', 'polisportiva', 'universitario', 'universitari', 'elkartea', 'taldea', 'kirol', 'esportiva', 'sport', 'athlétique', 'sportive', 'amatori', 'ruggers', 'cus', 'red', 'blue', 'green', 'black', 'white', 'a.s.d.', 'ss', 'u.r.', 'l', 'd\'']);
 const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe');
-const tokens = s => fold(s).split(/[^a-z0-9']+/).map(w => w.replace(/^'+|'+$/g, '')).filter(w => w && !/^\d+$/.test(w) && !GENERIC.has(w));
+// a name's words that tell it apart: a year counts (Piacenza Rugby Club 1947's 1947 is the club's own, never a place's: the review, 21 Dec 2026)
+const tokens = s => fold(s).split(/[^a-z0-9']+/).map(w => w.replace(/^'+|'+$/g, '')).filter(w => w && !GENERIC.has(w));
 // how a club plays (its flavour): the game's own, not the club's. 3 in each, one up and one down, from the code (as tools/clubs-local.mjs)
 function flavour(id) {
   let h = 2166136261; for (const c of id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }

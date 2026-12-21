@@ -4381,7 +4381,7 @@
     },
     {
       "id": "PZA",
-      "name": "Piacenza 1947",
+      "name": "Beltrametti",
       "town": "Piacenza",
       "country": "ITA",
       "list": "it3",
@@ -4404,7 +4404,7 @@
         "Line: the 2025-26 regular-season table (Classifica) on the league page, girone B",
         "Club: https://it.wikipedia.org/wiki/Piacenza_Rugby_Club (accessed 2026-12-21)",
         "Kit: it.wikipedia infobox body1 FF0000 with _whitehoops, shorts and socks FFFFFF; club-colour icon white and red horizontal.",
-        "Name/town: Town: article lead. Name: \"Piacenza\" goes to the Elite club (Lyons, same town, same stadium); the year is from this club's own registered name (Piacenza Rugby Club 1947)",
+        "Name/town: Town: article lead. Name: its ground, the Stadio Walter Beltrametti (it.wikipedia infobox Stadio, https://it.wikipedia.org/wiki/Piacenza_Rugby_Club, accessed 2026-12-21). \"Piacenza\" goes to the Elite club (Lyons, same town, same stadium); \"Piacenza 1947\" used the year in its own registered name (Piacenza Rugby Club 1947), not a place",
         "Region: inferred from the town (FIR regional committees follow the regions); not checked against a FIR page"
       ],
       "research": {
@@ -4414,8 +4414,10 @@
         "tablePoints": 67,
         "bonusPoints": 13,
         "penalty": 0,
-        "regionConfidence": "inferred"
-      }
+        "regionConfidence": "inferred",
+        "nameFlag": "Named by its ground, the Stadio Walter Beltrametti, which it shares with Lyons (Piacenza, PCZ); the ground is named after a person. No other place was found: the club's seat is c/o C.S. Mazzoni, viale Agricoltura (it.wikipedia infobox Sede). Owner's call."
+      },
+      "nameNote": "Was Piacenza 1947 until the review of 21 Dec 2026: 1947 is the year in the club's own name, not a place."
     },
     {
       "id": "CSL",
