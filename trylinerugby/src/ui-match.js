@@ -95,10 +95,12 @@ function exitMatch() {
   if (practice) { practiceLeave(); return; }
   const wasChamp = M && M.champ, wasCareer = M && M.career, wasCup = M && M.cup, wasHc = !!(M && M.hc);
   const completed = !!(M && !M.auto && !M.headless && !M.demo && (wasCareer ? M.careerDone : M.hc?.done));
+  const left = wasHc && !completed && !M.demo && typeof hcLiveMark === 'function' && hcLiveMark();   // a Head Coach Test quit: its score and time now, then finished without you (hcResolveLive), never left open to play again or sim
   setTwo(false);                                           // the menus are one player's again; the join screen switches the seats back on
   series = { w:[0, 0], d:0 }; navOnly = null;              // a two-player series ends with the visit to the menu
   startDemo();
   if (wasHc && typeof hcBack === 'function') {
+    if (left && typeof hcResolveLive === 'function') hcResolveLive();
     hcBack();
     if (completed && hcLast?.news.some(line => line.k === HC_NEWS_LINES.debut)) menuSound('applause', 0);
   }

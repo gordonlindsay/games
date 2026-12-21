@@ -9,19 +9,34 @@
    - The hub (s-coach): the next fixture, one button (Pick Squad on Squad Day, then Pick Team for each Test), Squad and Table under it,
      and the job on the left: the nation, the year, the target and the record. A window's end (s-coach-end) and the close season
      (s-coach-close) take the hub's place while they are due.
-   - Squad Day (s-coach-squad): the pool by shirt, the 12 already picked (Pick For Me's), a tap in or out, Announce Squad at 12. The same
-     screen from the hub's Squad shows the pool, and a tap opens a man's page (s-coach-player): his skills, and his name to change.
+   - Squad Day (s-coach-squad): the pool by shirt, the 12 already picked (Pick For Me's), each man's tick box picking or dropping him, a
+     tap anywhere else on his row opening his sheet, Announce Squad at 12. The same screen from the hub's Squad shows the pool, and a tap
+     opens his sheet.
+   - A man's sheet (s-coach-player, Head Coach v2 Stage 1, the owner, 2026-12-21): his rating as five parts that add up to it (hcBreakdown),
+     today's number and why it differs (hcReasons), his second shirt, his special skills (hcTraitsOf: earned lit, his shirt's close ones
+     dimmed with what they need), his stage (Growing, Prime, Declining) and a young man's potential, Make Captain where he is in the next
+     Test's seven, and his name to change behind Rename. It opens from a Squad Day row, the shirt picker's info buttons, the player of the
+     match and the close season's names, and Back returns to where it was opened (hkManFrom).
+   - The Key (m-hkey): every mark on the job's screens named, from the ? on Squad Day, the team sheet and a man's sheet; a one-line legend
+     under the team sheet.
    - The team sheet (s-coach-sheet): seven shirt cards, Pick For Me's already, and the goal kicker's card. A shirt whose man is Tired or
-     Spent, or who stands in for a first choice who is (or has a knock), is amber. A tap on a shirt lists the two or three who can wear it;
-     C moves the captain's armband; the kicker's card lists the best kickers in the seven. Play, and a smaller Sim.
+     Spent, or who stands in for a first choice who is (or has a knock), is amber. A tap on a shirt lists the two or three who can wear it,
+     each with an info button to his sheet, and Make Captain for the man in it; the captain's card alone wears the Captain armband (until
+     Head Coach v2 every card had a C to tap); a gold star marks a man with a special skill; the kicker's card lists the best kickers in the
+     seven. Play, and a smaller Sim.
    - The result (s-coach-result): the score, the player of the match, at most two news lines, Next.
    - Kids (kidsLevel): Pick For Me is on: the 12 and the seven are shown, not changed, and Pick For Me's buttons are gone. No knocks and
      nobody Spent (coach-squad.js), and no line here names a man left out.
    - The store: the job is the Full Game's ('coach'), year 1's Championship free (storeCoachFree), as Career's first season is. A locked
      job stays saved, Manage marked locked, and Manage opens the Unlock card, as a locked Career does; a new job is always free. The
      card closes Back to Head Coach.
+   - Stage 2 (21 Dec 2026): the team sheet's Play and Instant (Sim renamed), the one last pressed in yellow (hc.layer). A Test quit, or
+     closed with the app, is finished without you: its card says so, after the quit or as Manage next opens. The hub's Skip Ahead
+     (s-coach-skip: where to, and the stops) and its summary (s-coach-skipped).
    ========================================================= */
 let hkDraft = null, hkSel = null, hkSquadMode = 'view', hkShirt = 0, hkManId = null, hkResetArmed = false, hkFix = null;
+let hkManFrom = null, hkMan = null, hkManAt = -Infinity, hkPanelAt = -Infinity, hkResultAt = -Infinity, hkCloseAt = -Infinity, hkKeyAt = -Infinity, hkKeyBack = null;   // the sheet's caller and its man (a retired one is not in the pool); when each screen or panel last came up (careerTapEarly)
+let hkHubAt = -Infinity, hkSheetAt = -Infinity, hkEndAt = -Infinity;   // when the hub, the team sheet and a window's end last came up: a double tap on whatever opened them (Continue, Back, Pick Team) never lands on their own buttons (careerTapEarly)
 const hkKids = () => typeof kidsLevel === 'function' && kidsLevel();
 const hkMe = hc => catSide(hcNation(hc), hcCat(hc));   // the side as shown: named for its category
 const hkFitWord = m => T_(HC_FIT_NAMES[clamp(m.fit, 0, 2)]);
@@ -111,25 +126,29 @@ function hcHubOpen(advanced = false) {
   if (!storeCoachFree() && !storeGate('coach', hcHubOpen)) return;   // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
   const fixed = hcRepair(hc), kids = hcKids(hc);       // a window dropped on load: drawn again now; Kids switched on: its rules now
   if (fixed || kids) save();
+  if (hcLeftNew) {                                     // a Test left when the app closed, finished without you as it loaded (hcLiveLoad): its card first
+    hcLeftNew = false;
+    if (hcLast && hcLast.left) { hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
+  }
   hkShirt = 0; hkResetArmed = false;
-  if (hc.stage === 'done') { renderHcEnd(); careerShow('s-coach-end'); return; }
+  if (hc.stage === 'done') { hkEndAt = performance.now(); renderHcEnd(); careerShow('s-coach-end'); return; }
   if (hc.stage === 'close') {
-    renderHcClose(); careerShow('s-coach-close');
+    hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close');
     if (advanced === true && hc.report?.retired?.length) menuSound('applause', 1);
     return;
   }
-  renderHc(); careerShow('s-coach');
+  renderHc(); careerShow('s-coach'); hkHubAt = performance.now();
   if (advanced === true && hc.stage === 'squad' && hc.target) menuSound('message');
 }
 const hcEyebrow = hc => sideName(hkMe(hc)) + ' · ' + T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ);
 /* The window's own draw: a Championship's table, the Summer Tests' three, or the World Cup's pools and knockouts. */
 const hcTableName = hc => (hc.cup ? careerDrawName(hc.cup) : hc.tests ? T_('Summer Tests') : T_('Table##league'));
 function hcCardHtml(hc) {
-  const me = hkMe(hc), T = hc.totals;
+  const me = hkMe(hc), T = hc.totals, ovr = overallOf(hcSevenSide(hc) || me);   // the seven you have picked, as the team sheet's shirt shows it (the nation's own row until Head Coach v2)
   const stat = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit>${lbl}</span><b>${v}</b></span>`;
   return `<div class="cr-id"><span class="cr-shirt">${jersey(me)}</span>
       <div class="cr-who"><p class="eyebrow" data-fit="wrap">${T_('Head Coach')} · ${T_('Year {0}', hc.year)}</p><h3 data-fit="wrap">${esc(sideName(me))}</h3>${careerCabinetHtml({ trophies:hc.trophies })}</div>
-      <span class="cr-ovr" aria-label="${T_('Overall {0}', overallOf(me))}"><b>${overallOf(me)}</b><span>${T_('Overall')}</span></span></div>
+      <span class="cr-ovr" aria-label="${T_('Overall {0}', ovr)}"><b>${ovr}</b><span>${T_('Overall')}</span></span></div>
     ${hc.target ? `<div class="hk-target"><span class="lbl">${T_('Target')}</span><b data-fit="wrap">${esc(hcTargetText(hc.target))}</b></div>` : ''}
     <div class="hk-stats">${stat(T_('Tests'), T.tests)}${stat(T_('Won'), T.won)}${stat(T_('Drawn'), T.drawn)}${stat(T_('Lost'), T.lost)}</div>`;
 }
@@ -145,18 +164,24 @@ function renderHc() {
   $('hk-table').textContent = hcTableName(hc);
   $('hk-reset').textContent = T_('Start Fresh'); hkResetArmed = false;
 }
-$('hk-play').addEventListener('click', () => { if (headCoach && headCoach.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); });
-$('hk-squad').addEventListener('click', () => hcSquadOpen('view'));
-$('hk-table').addEventListener('click', hcTableOpen);
-$('hk-back').addEventListener('click', () => goHome($('b-manage')));   // back on Manage, as New's Back
-$('hk-reset').addEventListener('click', () => {         // a second tap ends the job, as Career's Start Fresh
+/* Every button of the hub held for a moment after it comes up (hkHubAt): a double tap on Next, Continue or Announce Squad never lands on
+   Pick Team, Squad, Skip Ahead or Back (the review of Head Coach v2, 21 Dec 2026: Skip Ahead's Continue tapped twice opened the team sheet). */
+const hkHub = f => e => { if (!careerTapEarly(e, hkHubAt)) f(e); };
+$('hk-play').addEventListener('click', hkHub(() => { if (headCoach && headCoach.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); }));
+$('hk-squad').addEventListener('click', hkHub(() => hcSquadOpen('view')));
+$('hk-table').addEventListener('click', hkHub(hcTableOpen));
+$('hk-skip').addEventListener('click', hkHub(hcSkipOpen));
+$('hk-back').addEventListener('click', hkHub(() => goHome($('b-manage'))));   // back on Manage, as New's Back
+$('hk-reset').addEventListener('click', e => {          // a second tap ends the job, as Career's Start Fresh
+  if (careerTapEarly(e, hkHubAt)) return;
   if (!hkResetArmed) { hkResetArmed = true; confirmArm(); $('hk-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;
   hkResetArmed = false; hcEnd(); goHome();
 });
 
 /* ---------- Squad Day, and the squad ---------- */
-/* mode 'pick' on Squad Day: the 12 picked, a tap in or out, Announce Squad at 12. 'view' from the hub: the pool, a tap opens a man. */
+/* mode 'pick' on Squad Day: the 12 picked, each man's tick box in or out, Announce Squad at 12; a tap anywhere else on his row opens his
+   sheet (the owner, 2026-12-21). 'view' from the hub: the pool, a tap opens a man. */
 let hkSquadAt = -Infinity;                             // when the squad screen last came up: a double tap on Pick Squad takes nobody out (careerTapEarly, src/career-life.js)
 function hcSquadOpen(mode) {
   const hc = headCoach; if (!hc) return;
@@ -177,16 +202,20 @@ function renderHcSquad() {
   for (let s = 1; s <= HC.xi; s++) {
     const men = hc.pool.filter(m => m.pos === s).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id);
     cols.push(`<div class="hq-col"><p class="hq-head"><b>${s}</b><span class="lbl" data-fit>${hkShirtName(s)}</span></p>${men.map(m => {
-      const on = pick ? hkSel.has(m.id) : squad.has(m.id), tired = !pick && (m.fit > 0 || m.knock);
-      return `<button class="hq-man${on ? ' in' : ''}${tired ? ' amber' : ''}" data-id="${m.id}"${pick ? ` aria-pressed="${on}"` : ''}${pick && kids ? ' disabled' : ''}><span class="nm" data-fit>${esc(hcName(m))}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${hkForm(m)}${hkPot(m)}${tired ? `<em>${m.knock ? T_('Knock') : hkFitWord(m)}</em>` : ''}</span></button>`;
+      const on = pick ? hkSel.has(m.id) : squad.has(m.id), tired = !pick && (m.fit > 0 || m.knock), name = esc(hcName(m));
+      const row = `<span class="nm" data-fit>${name}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${hkForm(m)}${hkPot(m)}${tired ? `<em>${m.knock ? T_('Knock') : hkFitWord(m)}</em>` : ''}</span>`;
+      if (!pick) return `<button class="hq-man hq-row${on ? ' in' : ''}${tired ? ' amber' : ''}" data-id="${m.id}">${row}</button>`;
+      return `<div class="hq-man hq-pick${on ? ' in' : ''}"><button class="hq-row" data-id="${m.id}">${row}</button><button class="hq-tick" data-tick="${m.id}" aria-pressed="${on}" aria-label="${esc(T_('Pick {0}', hcName(m)))}"${kids ? ' disabled' : ''}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div>`;
     }).join('')}</div>`);
   }
   $('hq-cols').innerHTML = cols.join('');
-  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-id]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcSquadTap(+b.dataset.id); });
+  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-id]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcManOpen(+b.dataset.id, { to:pick ? 'squad' : 'view' }); });
+  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-tick]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcSquadTap(+b.dataset.tick); });
   careerFit($('s-coach-squad'));
 }
+/* A man's tick box on Squad Day: in or out of the 12 (from the hub's Squad, where there is none, his sheet). */
 function hcSquadTap(id) {
-  if (hkSquadMode !== 'pick') { hcManOpen(id); return; }
+  if (hkSquadMode !== 'pick') { hcManOpen(id, { to:'view' }); return; }
   if (hkKids()) return;
   if (hkSel.has(id)) hkSel.delete(id); else hkSel.add(id);
   if (hkSel.size === HC.squad) hcSquadSet([...hkSel]);   // kept as it is picked, so leaving and coming back finds it
@@ -201,40 +230,175 @@ $('hq-go').addEventListener('click', e => {
 });
 $('hq-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcHubOpen(); });
 
-/* ---------- a man, and his name ---------- */
-function hcManOpen(id) {
-  const m = hcMan(headCoach, id); if (!m) return;
-  hkManId = id;
-  renderHcMan(m);
+/* ---------- a man's sheet, and his name ---------- */
+/* Open a man's sheet. from: where Back goes ({ to:'squad' | 'view' | 'sheet' | 'result' | 'close', shirt }): Squad Day as it was left (the
+   12 being picked kept), the hub's Squad, the team sheet with its shirt picker open, the result, the close season. A retired man (the close
+   season's list, not in the pool) by his place in the list: { to:'close', ret:i }. */
+function hcManOpen(id, from) {
+  const hc = headCoach; if (!hc) return false;
+  const f = from && typeof from === 'object' ? from : { to:'view' }, R = hc.report;
+  const m = f.ret != null ? (R && R.retired && R.retired[f.ret] ? hkRetiredMan(R.retired[f.ret]) : null) : hcMan(hc, id);
+  if (!m) return false;
+  const was = HK_MAN_FROM.find(id => !$(id).hidden);   // the screen he was opened from, and how far down it was (Back puts it there again)
+  hkManFrom = { ...f, y:was ? $(was).scrollTop || 0 : 0 }; hkMan = m; hkManId = m.retired ? null : m.id; hkManAt = performance.now();
   $('hn-s').value = m.r || m.s; $('hn-k').value = m.k || ''; $('hn-note').hidden = true;
+  hcRenameShow(false);
+  renderHcMan(m);
   careerShow('s-coach-player');
-}
-function renderHcMan(m) {
-  $('hn-eyebrow').textContent = T_('No. {0}##shirt', m.pos) + ' · ' + hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age);
-  $('hn-title').textContent = hcName(m);
-  const chip = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit="wrap">${lbl}</span><b data-fit>${v}</b></span>`;   // Forme physique, Condizione: on two lines
-  $('hn-card').innerHTML = `<div class="cr-skills">${careerSkills().map(([k, l]) => {
-      const v = m.sk[HC_KEYS.indexOf(k)];
-      return `<div class="cr-sk" style="--k:${CAREER_COL[k] || 'var(--chalk)'}"><span class="lbl">${T_(l)}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b><em></em></div>`;
-    }).join('')}</div>
-    <div class="hk-stats">${chip(T_('Overall'), hcOverall(m))}${chip(T_('Caps'), m.caps)}${chip(T_('Fitness'), m.knock ? T_('Knock') : hkFitWord(m))}${m.caps ? '' : chip(T_('Potential'), hkPot(m))}</div>
-    ${m.alt ? `<p class="hn-alt">${esc(T_('Also plays {0}##a second position', hkShirtName(m.alt)))}</p>` : ''}`;
-}
-function hcManSave() {
-  const ok = hcRename(hkManId, $('hn-s').value, $('hn-k').value);
-  if (!ok) { $('hn-note').textContent = T_(NAME_SAY); $('hn-note').hidden = false; return false; }
-  hcSquadOpen('view');
   return true;
 }
-$('hn-go').addEventListener('click', hcManSave);
-$('hn-back').addEventListener('click', () => hcSquadOpen('view'));
+/* A retired man as the sheet reads one: the close season's entry, fresh and level, with no potential left (an older save's entry has no
+   skills, so no breakdown). */
+const hkRetiredMan = r => ({ id:0, s:r.s, age:r.age, pos:r.pos, alt:r.alt || 0, sk:Array.isArray(r.sk) ? r.sk.slice() : null, caps:r.caps, pot:0, form:0, fit:0, knock:false, st:0, retired:true });
+/* The shirt his numbers are read at: the one he was opened from in the shirt picker, else his shirt in the next Test's seven, else his own. */
+function hkManShirt(m) {
+  const f = hkManFrom || {}, hc = headCoach;
+  if (f.shirt >= 1 && f.shirt <= HC.xi) return f.shirt;
+  const s = !m.retired && hc && hc.stage === 'tests' && hcAhead(hc) ? hcSheet(hc) : null, at = s ? s.xi.indexOf(m.id) : -1;
+  return at >= 0 ? at + 1 : m.pos;
+}
+const hkSign = d => (d > 0 ? '+' : '\u2212') + Math.abs(d);   // +1, −3 (a minus sign, never a dash)
+const HK_REASON = { out:K_('Out of Position') };
+const HK_STAGE = { grow:K_('Growing'), prime:K_('Prime'), decline:K_('Declining') };
+/* Each special skill in a line (traits.js has the numbers behind them). */
+const HK_TRAIT_SAY = { burst:K_('A sudden burst of pace.'), crunch:K_('Big hits in the tackle.'), handoff:K_('Fends off tacklers.'),
+  safe:K_('Rarely drops a pass.'), boot:K_('Longer kicks, wider goal kicks.'), engine:K_('Tires slowly.') };
+/* A young man's potential on his sheet: the stars for every man under HC.peak, capped or not (Squad Day shows them on the uncapped). */
+const hkPotStars = m => { const n = hkPotOf(m); return `<span class="hk-pot" role="img" aria-label="${T_('Potential {0} of 3', n)}">${'<i class="on">★</i>'.repeat(n)}${'<i>★</i>'.repeat(3 - n)}</span>`; };
+function renderHcMan(m) {
+  const hc = headCoach, retired = !!m.retired, skillName = Object.fromEntries(careerSkills()), shirt = hkManShirt(m);
+  $('hn-eyebrow').textContent = T_('No. {0}##shirt', m.pos) + ' · ' + hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age) + (retired ? ' · ' + T_('Retired##a player who has stopped playing') : '');
+  $('hn-title').textContent = hcName(m);
+  $('hn-rename').hidden = retired;
+  const ovr = m.sk ? hcOverall(m) : null, chip = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit="wrap">${lbl}</span><b data-fit>${v}</b></span>`;
+  // the left column: his Overall, today's number and why, the counts (his fitness among them unless it is already a reason, with its
+  // points), his stage, the armband. Everything else goes to the middle, so the column fits 568x320 with three reasons (the review, 21 Dec 2026)
+  const why = !retired && ovr != null ? hcReasons(m, shirt) : null, fitWhy = !!why && why.parts.some(p => p.id === 'fit');
+  const reason = p => `<li><span data-fit>${esc(p.id === 'out' ? T_(HK_REASON.out) : p.id === 'form' ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : m.knock ? T_('Knock') : hkFitWord(m))}</span><b>${hkSign(p.d)}</b></li>`;
+  const years = Math.max(1, hc.year - (m.yr || 1) + (hc.stage === 'close' ? 0 : 1));
+  const stage = hcStageOf(m), s = !retired && hc.stage === 'tests' && hcAhead(hc) ? hcSheet(hc) : null, inXi = !!s && s.xi.includes(m.id), cap = !!s && s.c === m.id;
+  const capBtn = inXi && !hkKids() ? (cap ? `<span class="hk-arm hn-arm">${T_('Captain')}</span>` : `<button class="btn hn-cap" id="hn-cap">${T_('Make Captain')}</button>`) : '';
+  const left = `<div class="hn-top">${ovr != null ? `<span class="cr-ovr hn-ovr" aria-label="${T_('Overall {0}', ovr)}"><b>${ovr}</b><span>${T_('Overall')}</span></span>` : ''}
+      ${why ? `<div class="hn-today"><p class="hn-tn" data-fit>${T_('Today {0}', why.today)}</p>${why.parts.length ? `<ul>${why.parts.map(reason).join('')}</ul>` : ''}</div>` : ''}</div>
+    <div class="hk-stats">${chip(T_('Caps'), m.caps)}${retired ? '' : chip(T_('Starts This Year'), m.st)}${retired ? '' : chip(T_('Years in Squad'), years)}${retired || fitWhy ? '' : chip(T_('Fitness'), m.knock ? T_('Knock') : hkFitWord(m))}</div>
+    ${retired ? '' : `<p class="hn-line"><b data-fit>${T_(HK_STAGE[stage])}</b>${m.age < HC.peak ? hkPotStars(m) : ''}</p>`}
+    ${capBtn}`;
+  const alt = m.alt && m.sk ? `<p class="hn-line hn-alt" data-fit="wrap">${esc(T_('Also plays {0}##a second position', hkShirtName(m.alt)))}\u00a0· <b>${hcRating({ ...m, form:0, fit:0 }, m.alt)}</b></p>` : '';   // his second shirt, under how his first is made
+  // the middle: how his Overall is made, five parts adding up to it, biggest first, and the skill his shirt leans on
+  const parts = m.sk ? hcBreakdown(m, m.pos) : null, tot = ovr || 1;
+  const mid = parts ? `<p class="lbl hn-h" data-fit>${T_('How the {0} Is Made', ovr)}</p>
+    <div class="hn-bar" role="img" aria-label="${esc(parts.map(p => T_(skillName[p.k]) + ' ' + p.add).join(', '))}">${parts.map(p => `<i style="--k:${CAREER_COL[p.k]};flex:${p.add} 1 0"></i>`).join('')}</div>
+    <ul class="hn-parts">${parts.map(p => `<li style="--k:${CAREER_COL[p.k]}"><span class="lbl" data-fit>${T_(skillName[p.k])}</span><span class="hn-v">${p.v}</span><b>+${p.add}</b></li>`).join('')}</ul>
+    <p class="hn-lean" data-fit="wrap">${esc(T_('At {0}, {1} counts most.', hkShirtName(m.pos), T_(skillName[hcShirtLean(m.pos)])))}</p>${alt}` : `<p class="hn-lean">${esc(TN_(m.caps, 'Retired after {0} cap.', 'Retired after {0} caps.'))}</p>`;
+  // the right: his special skills as his card has them (in the next Test's seven, as hcStarsOf shares them out), earned lit, one another
+  // man in the seven holds dimmed with his name, his shirt's close ones dimmed with what they need; then what earns each of his shirt's
+  // others (the centre's Hand-Off is Power's, the front row's Engine Stamina's: the review, 21 Dec 2026)
+  const seven = inXi ? hcSheetMen(hc, s).xi : null, here = inXi ? s.xi.indexOf(m.id) + 1 : m.pos;
+  const traits = m.sk ? hcTraitsOf(m, seven) : [];
+  const say = t => (t.on ? esc(T_(HK_TRAIT_SAY[t.tr.id])) + (t.shirt !== here ? ' ' + esc(T_('At {0}.##the shirt a special skill belongs to', hkShirtName(t.shirt))) : '')
+    : t.held != null ? esc(T_('{0} has it in this seven.##a special skill', hcName(hcMan(hc, t.held) || { s:'' })))
+    : esc(T_('{0} {1}, needs {2}', T_(skillName[t.tr.skill]), t.v, HC.star)));
+  const trait = t => `<li class="hn-trait${t.on ? '' : ' off'}" style="--k:${CAREER_COL[t.tr.skill]}"><span class="cr-trait${t.on ? '' : ' off'}"><b data-fit>${T_(t.tr.name)}</b></span>
+      <span class="hn-say" data-fit="wrap">${say(t)}</span></li>`;
+  const rest = retired ? [] : TRAITS.filter(tr => tr.shirts.includes(m.pos) && !traits.some(t => t.tr === tr));
+  const right = !m.sk ? '' : `<p class="lbl hn-h" data-fit>${T_('Special Skills')}</p>${traits.length ? `<ul class="hn-traits">${traits.map(trait).join('')}</ul>` : `<p class="hn-none">${retired ? T_('None.##special skills') : T_('None yet.##special skills')}</p>`}
+    ${rest.length ? `<p class="hn-rule">${rest.map(tr => `<span data-fit="wrap">${esc(T_('{0}: earned with {1} {2}.', T_(tr.name), T_(skillName[tr.skill]), HC.star))}</span>`).join('')}</p>` : ''}`;
+  $('hn-card').innerHTML = `<div class="hn-col hn-id">${left}</div><div class="hn-col hn-bd">${mid}</div>${right ? `<div class="hn-col hn-tr">${right}</div>` : ''}`;
+  const cb = $('hn-cap'); if (cb) cb.addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManCaptain(); });
+  if (!$('s-coach-player').hidden) careerFit($('s-coach-player'));
+}
+/* Make Captain on his sheet: the armband to him for the next Test (hcCaptainSet), and the sheet says so. Not on Kids (Pick For Me's
+   captain), and not for the man who has it. */
+function hcManCaptain() {
+  const m = hkMan, s = headCoach && headCoach.stage === 'tests' ? hcSheet(headCoach) : null;
+  if (!m || m.retired || hkKids() || !s || s.c === m.id || !hcCaptainSet(m.id)) return false;
+  menuSound('magnet');
+  renderHcMan(m); careerFit($('s-coach-player'));
+  return true;
+}
+/* Rename behind its own button: the name fields in place of the sheet, Save Name back to the sheet with the new name. */
+function hcRenameShow(on) {
+  $('hn-name').hidden = !on; $('hn-card').hidden = on;
+  $('hn-rename').setAttribute('aria-pressed', String(!!on));
+  if (!$('s-coach-player').hidden) careerFit($('s-coach-player'));
+}
+function hcManSave() {
+  if (!hkMan || hkMan.retired) return false;
+  const ok = hcRename(hkManId, $('hn-s').value, $('hn-k').value);
+  if (!ok) { $('hn-note').textContent = T_(NAME_SAY); $('hn-note').hidden = false; return false; }
+  hkMan = hcMan(headCoach, hkManId) || hkMan;
+  hcRenameShow(false); renderHcMan(hkMan);
+  return true;
+}
+/* Back: to where the sheet was opened from, scrolled as it was (the review, 21 Dec 2026: at 568x320 Squad Day came back at its top, the
+   wingers he was opened from out of sight). */
+const HK_MAN_FROM = ['s-coach-squad', 's-coach-sheet', 's-coach-result', 's-coach-close'];
+function hcManBack() {
+  const f = hkManFrom || { to:'view' }, hc = headCoach;
+  hkManFrom = null; hkMan = null;
+  if (!hc) { goHome(); return; }
+  const at = id => { if (f.y && !$(id).hidden) $(id).scrollTop = f.y; };
+  if (f.to === 'squad' && hc.stage === 'squad' && hkSquadMode === 'pick' && hkSel) { hkSquadAt = performance.now(); renderHcSquad(); careerShow('s-coach-squad'); at('s-coach-squad'); return; }   // Squad Day as it was left: the 12 being picked kept
+  if (f.to === 'sheet' && hc.stage === 'tests' && hcAhead(hc)) { hcSheetOpen(f.shirt || 0); at('s-coach-sheet'); return; }
+  if (f.to === 'result' && hcLast) { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); at('s-coach-result'); return; }
+  if (f.to === 'close' && hc.stage === 'close') { hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close'); at('s-coach-close'); return; }
+  if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); at('s-coach-squad'); return; }
+  hcHubOpen();
+}
+$('hn-go').addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManSave(); });
+$('hn-back').addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManBack(); });
+$('hn-rename').addEventListener('click', e => { if (careerTapEarly(e, hkManAt) || !hkMan || hkMan.retired) return; hcRenameShow($('hn-name').hidden); if (!$('hn-name').hidden) $('hn-note').hidden = true; });
+$('hn-key').addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcKeyOpen($('hn-key')); });
 for (const id of ['hn-s', 'hn-k']) { $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); $(id).addEventListener('input', () => { $('hn-note').hidden = true; }); }
 
+/* ---------- the Key ---------- */
+/* Every mark on the job's screens, named in the game's language: the armband, the kicker's boot, form's arrows, a special skill's star, a
+   young man's potential, and fitness's amber. From the ? on Squad Day, the team sheet and a man's sheet; Close (or a controller's B) back. */
+const hkBoot = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h4v4.5h4.2a1.3 1.3 0 0 1 0 2.6H2z"/></svg>`;
+const hkStar = `<svg class="hk-star" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 7.6 4.2 11.3 4.6 8.5 7.1 9.3 10.8 6 8.9 2.7 10.8 3.5 7.1.7 4.6 4.4 4.2z"/></svg>`;
+function hcKeyHtml() {
+  const row = (mark, name, say) => `<li><span class="hk-km">${mark}</span><span class="hk-kt"><b data-fit>${name}</b><span>${say}</span></span></li>`;
+  return [row(`<span class="hk-arm">${T_('Captain')}</span>`, T_('Captain'), T_('Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.')),
+    row(`<span class="hz-k">${hkBoot}</span>`, T_('Goal Kicker'), T_('Takes the conversions and penalties.')),
+    row(`<svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg><svg class="hk-form dn" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9 9.5 1.5H.5z"/></svg>`, T_('Form'), T_('In form, a little better; out of form, a little worse.')),
+    row(hkStar, T_('Special Skill'), T_('Earned with {0} in the skill it needs, in a shirt that has it.', HC.star)),
+    row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.')),
+    row(`<em class="hk-amber">${T_('Tired')}</em>`, T_('Fitness'), T_('Tired and Spent play below their best. A Knock misses the next Test.'))].join('');
+}
+function hcKeyOpen(from) {
+  hkKeyBack = from || null; hkKeyAt = performance.now();
+  $('hk-keylist').innerHTML = hcKeyHtml();
+  $('m-hkey').hidden = false;
+  careerFit($('m-hkey'));
+  if (typeof lastDev !== 'undefined' && lastDev === 'pad') setFocus($('hk-keyclose')); else { const c = $('hk-keyclose'); if (c && c.focus) c.focus(); }
+  return true;
+}
+function hcKeyClose() {
+  if ($('m-hkey').hidden) return false;
+  $('m-hkey').hidden = true; setFocus(null);
+  const b = hkKeyBack; hkKeyBack = null;
+  if (b && b.focus && !(b.closest && b.closest('[hidden]'))) b.focus();
+  return true;
+}
+$('hk-keyclose').addEventListener('click', e => { if (!careerTapEarly(e, hkKeyAt)) hcKeyClose(); });
+/* While the Key is open no key reaches the screen behind it: Escape closes it, and Tab stays on its Close (the review, 21 Dec 2026: Escape
+   left it open, and Tab went on to the sheet's buttons behind it), as the language card (src/ui-lang.js) and the Kids checks do. */
+window.addEventListener('keydown', e => {
+  if ($('m-hkey').hidden) return;
+  if (e.stopPropagation) e.stopPropagation();
+  if (e.key === 'Escape') hcKeyClose();
+  else if (e.key === 'Tab') { const c = $('hk-keyclose'); if (c && c.focus) c.focus(); }
+  else return;
+  if (e.preventDefault) e.preventDefault();
+}, true);
+$('m-hkey').hidden = true;                                 // closed until asked for (the test harness's stand-in elements start open)
+for (const id of ['hq-key', 'hz-key']) $(id).addEventListener('click', e => { if (!careerTapEarly(e, id === 'hq-key' ? hkSquadAt : hkSheetAt)) hcKeyOpen($(id)); });
+
 /* ---------- the team sheet ---------- */
-function hcSheetOpen() {
+function hcSheetOpen(open = 0) {                       // open: a shirt's picker left open (Back from a man's sheet opened from it)
   const hc = headCoach; if (!hc || hc.stage !== 'tests' || !hcAhead(hc)) { hcHubOpen(); return; }
   if (hcKids(hc)) save();
-  hkShirt = 0; renderHcSheet(); careerShow('s-coach-sheet');
+  hkShirt = Number.isInteger(open) && open >= 0 && open <= 8 && !hkKids() ? open : 0; hkSheetAt = performance.now(); renderHcSheet(); careerShow('s-coach-sheet');
 }
 /* The man Pick For Me would start at each shirt were everyone fresh: where he is Tired, Spent or knocked and another stands in, the shirt
    says so (In for Ashdown), never on Kids. */
@@ -249,28 +413,27 @@ function renderHcSheet() {
   $('hz-title').textContent = T_('v {0}', sideName(f.teams[f.opp]));
   $('hz-vs').innerHTML = `${jerseyRated(hcSideFor(hc, f, s))}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
   $('hz-auto').hidden = kids;
+  const stars = hcStarsOf(men.xi), skillName = Object.fromEntries(careerSkills());
   const card = n => {
     const m = men.xi[n - 1]; if (!m) return '';
     const fc = first[n - 1], cover = fc && fc !== m && (fc.fit > 0 || fc.knock) && !men.xi.includes(fc), amber = m.fit > 0 || cover;
     const note = cover ? T_('In for {0}', hcName(fc)) : m.fit > 0 ? hkFitWord(m) : '';
-    const cap = s.c === m.id, kick = s.k === m.id;
+    const cap = s.c === m.id, kick = s.k === m.id, star = (stars.get(n) || []).map(id => T_(TRAIT_BY[id].name)).join(', ');
     return `<div class="hz-card${amber ? ' amber' : ''}${hkShirt === n ? ' open' : ''}">
       <button class="hz-shirt" data-s="${n}"${kids ? ' disabled' : ''}>${careerShirt(me, n)}<span class="hz-txt"><span class="lbl" data-fit="wrap">${hkShirtName(n)}</span><span class="nm" data-fit>${esc(hcName(m))}</span><span class="hz-meta"><b>${hcRating(m, n)}</b>${hkForm(m)}${note ? `<em data-fit>${esc(note)}</em>` : ''}</span></span></button>
-      <button class="hz-c${cap ? ' on' : ''}" data-c="${m.id}" aria-pressed="${cap}" aria-label="${T_('Captain')}" title="${T_('Captain')}"${kids ? ' disabled' : ''}>C</button>
-      ${kick ? `<span class="hz-k" role="img" aria-label="${T_('Goal Kicker')}" title="${T_('Goal Kicker')}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h4v4.5h4.2a1.3 1.3 0 0 1 0 2.6H2z"/></svg></span>` : ''}
+      ${cap ? `<span class="hk-arm hz-arm">${T_('Captain')}</span>` : ''}
+      ${kick ? `<span class="hz-k" role="img" aria-label="${T_('Goal Kicker')}" title="${T_('Goal Kicker')}">${hkBoot}</span>` : ''}
+      ${star ? `<span class="hz-star" role="img" aria-label="${esc(T_('Special Skill: {0}', star))}" title="${esc(star)}">${hkStar}</span>` : ''}
     </div>`;
   };
   const k = men.k, kv = k ? (hcKickers(men.xi).find(x => x.m === k) || {}).v : '';   // his Kicking as he kicks today (form, fitness, shirt), as the kick reads it
   const kicker = `<div class="hz-card hz-kick${hkShirt === 8 ? ' open' : ''}"><button class="hz-shirt" data-s="8"${kids ? ' disabled' : ''}><span class="hz-txt"><span class="lbl" data-fit>${T_('Goal Kicker')}</span><span class="nm" data-fit>${esc(k ? hcName(k) : '')}</span><span class="hz-meta"><span data-fit>${T_('Kicking')} <b>${kv ?? ''}</b></span></span></span></button></div>`;
   $('hz-grid').innerHTML = [1, 2, 3].map(card).join('') + kicker + [4, 5, 6, 7].map(card).join('');
-  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-s]') : []) b.addEventListener('click', () => { hkShirt = hkShirt === +b.dataset.s ? 0 : +b.dataset.s; renderHcSheet(); });
-  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-c]') : []) b.addEventListener('click', () => {
-    const id = +b.dataset.c;
-    if (!hcCaptainSet(id)) return;
-    if (id !== s.c) menuSound('magnet');
-    renderHcSheet();
-  });
+  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-s]') : []) b.addEventListener('click', e => { if (careerTapEarly(e, hkSheetAt)) return; hkShirt = hkShirt === +b.dataset.s ? 0 : +b.dataset.s; if (hkShirt) hkPanelAt = performance.now(); renderHcSheet(); });
+  $('hz-legend').innerHTML = `<span><span class="hk-arm hk-mini" aria-hidden="true"></span>${T_('Captain')}</span><span><span class="hz-k">${hkBoot}</span>${T_('Goal Kicker')}</span><span><svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg>${T_('Form')}</span><span>${hkStar}${T_('Special Skill')}</span>`;
   renderHcPanel(s, men);
+  const inst = hc.layer === 'instant';                 // the button last pressed is the yellow one (hc.layer)
+  $('hz-play').classList.toggle('primary', !inst); $('hz-sim').classList.toggle('primary', inst);
   careerFit($('s-coach-sheet'));
 }
 /* The open shirt's choices: the two or three who can wear it (the man in it first), or the seven's best kickers. Done shuts it. */
@@ -290,18 +453,29 @@ function renderHcPanel(s, men) {
       return { m, on:m === cur, v:hcRating(m, hkShirt), sub:m === cur ? '' : at >= 0 ? T_('No. {0}##shirt', at + 1) : m.fit > 0 ? hkFitWord(m) : '' };
     });
   }
-  panel.innerHTML = `<p class="lbl hz-ph" data-fit>${esc(head)}</p><div class="hz-opts">${opts.map(o => `<button class="btn hz-opt" data-id="${o.m.id}" aria-pressed="${o.on}"><span class="nm" data-fit>${esc(hcName(o.m))}</span><span class="hz-meta"><b>${o.v}</b>${hkForm(o.m)}${o.sub ? `<em data-fit>${esc(o.sub)}</em>` : ''}</span></button>`).join('')}</div><button class="btn hz-done" id="hz-done">${T_('Done')}</button>`;
-  for (const b of panel.querySelectorAll ? panel.querySelectorAll('[data-id]') : []) b.addEventListener('click', () => {
+  const cur = hkShirt === 8 ? null : men.xi[hkShirt - 1], capOk = !!cur && s.c !== cur.id;   // Make Captain: the man in this shirt (the armband moves to him)
+  panel.innerHTML = `<p class="lbl hz-ph" data-fit>${esc(head)}</p><div class="hz-opts">${opts.map(o => `<div class="hz-optw"><button class="btn hz-opt" data-id="${o.m.id}" aria-pressed="${o.on}"><span class="nm" data-fit>${esc(hcName(o.m))}</span><span class="hz-meta"><b>${o.v}</b>${hkForm(o.m)}${s.c === o.m.id ? `<span class="hk-arm hk-mini" role="img" aria-label="${T_('Captain')}"></span>` : ''}${o.sub ? `<em data-fit>${esc(o.sub)}</em>` : ''}</span></button><button class="btn hz-info" data-player="${o.m.id}" aria-label="${esc(T_('Player Sheet: {0}', hcName(o.m)))}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3.6" r="1.6"/><path d="M6 6.6h3v6.2h1.6V15H5.4v-2.2H7V8.8H6z"/></svg></button></div>`).join('')}</div>
+    <div class="hz-pacts">${capOk ? `<button class="btn hz-cap" id="hz-cap" data-cap="${cur.id}">${T_('Make Captain')}</button>` : ''}<button class="btn hz-done" id="hz-done">${T_('Done')}</button></div>`;
+  for (const b of panel.querySelectorAll ? panel.querySelectorAll('[data-id]') : []) b.addEventListener('click', e => {
+    if (careerTapEarly(e, hkPanelAt)) return;
     const id = +b.dataset.id, was = hkShirt === 8 ? s.k : s.xi[hkShirt - 1];
     const picked = hkShirt === 8 ? hcKickerSet(id) : hcSwap(hkShirt, id);
     if (picked && id !== was) menuSound('magnet');
     hkShirt = 0; renderHcSheet();
   });
-  $('hz-done').addEventListener('click', () => { hkShirt = 0; renderHcSheet(); });
+  for (const b of panel.querySelectorAll ? panel.querySelectorAll('[data-player]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkPanelAt)) hcManOpen(+b.dataset.player, { to:'sheet', shirt:hkShirt }); });
+  const cb = $('hz-cap'); if (cb) cb.addEventListener('click', e => {
+    if (careerTapEarly(e, hkPanelAt)) return;
+    const id = +cb.dataset.cap;
+    if (!hcCaptainSet(id)) return;
+    menuSound('magnet');
+    hkShirt = 0; renderHcSheet();
+  });
+  $('hz-done').addEventListener('click', e => { if (careerTapEarly(e, hkPanelAt)) return; hkShirt = 0; renderHcSheet(); });
 }
-$('hz-auto').addEventListener('click', () => { if (hcAuto()) { hkShirt = 0; renderHcSheet(); } });   // Pick For Me: its captain and kicker too, yours forgotten
-$('hz-back').addEventListener('click', () => hcHubOpen());
-/* Play and Sim: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
+$('hz-auto').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt) && hcAuto()) { hkShirt = 0; renderHcSheet(); } });   // Pick For Me: its captain and kicker too, yours forgotten
+$('hz-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcHubOpen(); });   // held as the sheet comes up: a double tap on a man's sheet's Back never takes the team sheet away too
+/* Play and Instant: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
 function hcGate(then) {
   if (hcOpen()) return true;
   storeOpen({ mode:'unlock', feature:'coach', then, msg:STORE_MSG.coach, backTo:'Head Coach' });   // Back to Head Coach: the card closes onto Head Coach's screen (as careerOn's Back to Career)
@@ -313,38 +487,40 @@ function hcPlayGo() {
   hkFix = hcFixNow(); hcLast = null;
   return hcPlay();
 }
-function hcSimGo() {
+function hcSimGo() {                                  // Instant (Sim until Stage 2)
   if (!hcGate(hcSimGo)) return false;
   hkFix = hcFixNow();
   const card = hcSim();
   if (!card) return false;
   if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // a simmed Test is the job played last too (hcArm marks a played one; kept only so the save round-trips: the home reads it nowhere since 20 Dec 2026)
-  renderHcResult(); careerShow('s-coach-result');
+  hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
   if (card.res) menuSound(card.res > 0 ? 'cheer' : 'groan');   // only the Test the user just simulated, including a tie-break
   return true;
 }
-$('hz-play').addEventListener('click', hcPlayGo);
-$('hz-sim').addEventListener('click', hcSimGo);
+$('hz-play').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcPlayGo(); });   // a double tap on Pick Team never kicks off or plays the Test
+$('hz-sim').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcSimGo(); });
 
 /* ---------- the result ---------- */
-/* Back from a played Test (exitMatch, by hcBack): its card when it was played through, else the hub (a Test quit is not played). */
+/* Back from a played Test (exitMatch, by hcBack): its card when it was played through or, quit, finished without you; else the hub. */
 function hcAfterMatch() {
-  if (hcLast && !hcLast.sim && headCoach) { renderHcResult(); careerShow('s-coach-result'); return; }
+  if (hcLast && (!hcLast.sim || hcLast.left) && headCoach) { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
   if (headCoach) hcHubOpen(); else goHome();
 }
 function renderHcResult() {
-  const r = hcLast, fx = hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
+  const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ) + ' · ' + r.label;
   $('hr-title').textContent = won ? T_('Won') : lost ? T_('Lost') : settled ? (r.res > 0 ? T_('Through##qualified') : T_('Out##eliminated')) : T_('Drawn');
   $('hr-title').classList.toggle('gold', won);
   const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;
   $('hr-score').innerHTML = `<div class="fixture hr-fix">${side(fx.me, '')}<span class="hr-sc">${r.us} – ${r.them}</span>${side(fx.opp, r.opp).replace('class="fx-team"', 'class="fx-team r"')}</div>`;
   const how = settled && headCoach && headCoach.cup && typeof cupVerdict === 'function' ? cupVerdict(headCoach.cup, r.round).text : '';   // Through to the Semi-Finals on Tries, Out on the Toss
-  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0));
-  $('hr-news').innerHTML = (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`).join('');
+  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0) - (r.left ? 1 : 0));
+  const pomMan = r.pomId && headCoach ? hcMan(headCoach, r.pomId) : null;   // your man: his sheet opens from the line
+  $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('');
+  for (const b of $('hr-news').querySelectorAll ? $('hr-news').querySelectorAll('[data-player]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkResultAt)) hcManOpen(+b.dataset.player, { to:'result' }); });
   careerFit($('s-coach-result'));
 }
-$('hr-go').addEventListener('click', () => { hcLast = null; hcHubOpen(); });
+$('hr-go').addEventListener('click', e => { if (careerTapEarly(e, hkResultAt)) return; hcLast = null; hcHubOpen(); });
 
 /* ---------- a window's end ---------- */
 function renderHcEnd() {
@@ -368,9 +544,9 @@ function hcOn() {                                      // Continue at a window's
   hcHubOpen(true);
   return true;
 }
-$('hv-go').addEventListener('click', hcOn);
-$('hv-back').addEventListener('click', goHome);
-$('hv-table').addEventListener('click', hcTableOpen);
+$('hv-go').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) hcOn(); });   // held as it comes up: Skip Ahead's Continue tapped twice never skips the window's end
+$('hv-back').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) goHome(); });
+$('hv-table').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) hcTableOpen(); });
 
 /* ---------- the close season ---------- */
 function renderHcClose() {
@@ -378,10 +554,11 @@ function renderHcClose() {
   $('hy-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
   $('hy-eyebrow').textContent = sideName(me) + ' · ' + T_('Year {0}', R.year);
   $('hy-line').textContent = T_('Everyone is a year older.');
-  const gone = R.retired.map(r => `<li><b data-fit>${esc(r.s)}</b><span data-fit>${esc(hkShirtName(r.pos) + ' · ' + T_('Age {0}', r.age) + ' · ' + TN_(r.caps, '{0} cap', '{0} caps'))}</span></li>`).join('');
-  const young = R.academy.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<li><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}</span></li>`).join('');
+  const gone = R.retired.map((r, i) => `<li><button class="hy-player" data-ret="${i}"><b data-fit>${esc(r.s)}</b><span data-fit>${esc(hkShirtName(r.pos) + ' · ' + T_('Age {0}', r.age) + ' · ' + TN_(r.caps, '{0} cap', '{0} caps'))}</span></button></li>`).join('');
+  const young = R.academy.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<li><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}</span></button></li>`).join('');
   $('hy-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Retired')}</p>${gone ? `<ul>${gone}</ul>` : `<p class="hy-none">${T_('Nobody retired.')}</p>`}</div>
     <div class="hy-list"><p class="lbl">${T_('Academy')}</p>${young ? `<ul>${young}</ul>` : `<p class="hy-none">${T_('Nobody new this year.')}</p>`}</div>`;
+  for (const b of $('hy-body').querySelectorAll ? $('hy-body').querySelectorAll('.hy-player') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcManOpen(+b.dataset.player || 0, b.dataset.ret != null ? { to:'close', ret:+b.dataset.ret } : { to:'close' }); });
   $('hy-go').textContent = T_('Start Year {0}', hc.year + 1);
   storeMark($('hy-go'), 'coach');
 }
@@ -391,9 +568,75 @@ function hcYearGo() {
   hcHubOpen(true);
   return true;
 }
-$('hy-go').addEventListener('click', hcYearGo);
-$('hy-back').addEventListener('click', goHome);
-$('hy-squad').addEventListener('click', () => hcSquadOpen('view'));
+$('hy-go').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcYearGo(); });   // held as it comes up: Skip Ahead's Continue tapped twice never starts the next year unseen
+$('hy-back').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) goHome(); });
+$('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcSquadOpen('view'); });
+
+/* ---------- Skip Ahead ---------- */
+/* The hub's Skip Ahead: where to (the next Test, the window's end, the year's end, or 1 to 5 years) and the stops, each a tap; Skip Ahead
+   runs it (hcSkip) and shows its summary. The choices are the job's (hc.skip), kept for next time. */
+let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null;
+const HK_TO = { test:K_('Next Test'), window:K_('End of Window'), year:K_('End of Year') };
+const HK_SKIP_ROWS = 6;                                // the summary's results: a year a row, six rows in 320 (five years and the one it started in; any earlier summed in the first)
+function hcSkipOpen() {
+  const hc = headCoach; if (!hc || hc.live) { hcHubOpen(); return; }
+  hkSkip = hcSkipClean(hc.skip);
+  hkSkipAt = performance.now();
+  renderHcSkip(); careerShow('s-coach-skip');
+}
+function renderHcSkip() {
+  const hc = headCoach, d = hkSkip, tap = (sel, f) => { for (const b of $(sel).querySelectorAll ? $(sel).querySelectorAll('button') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) f(b); }); };
+  $('hf-eyebrow').textContent = hcEyebrow(hc);
+  $('hf-to').innerHTML = Object.entries(HK_TO).map(([k, l]) => `<button class="btn hf-opt" data-to="${k}" aria-pressed="${d.to === k}"><span data-fit="wrap">${T_(l)}</span></button>`).join('');
+  $('hf-yrs').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="btn hf-opt" data-to="${n}" aria-pressed="${d.to === n}" aria-label="${esc(TN_(n, '{0} Year', '{0} Years'))}">${n}</button>`).join('');
+  $('hf-stops').innerHTML = Object.entries(HC_STOPS).map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('');
+  tap('hf-to', b => { hkSkip.to = b.dataset.to; renderHcSkip(); });
+  tap('hf-yrs', b => { hkSkip.to = +b.dataset.to; renderHcSkip(); });
+  tap('hf-stops', b => { const k = b.dataset.stop; hkSkip.stops[k] = !hkSkip.stops[k]; renderHcSkip(); });
+  storeMark($('hf-go'), 'coach');
+  careerFit($('s-coach-skip'));
+}
+/* Skip Ahead: the job's choices kept, the skip run, its summary. Locked (past year 1's Championship without the Full Game): the Unlock card
+   first, as Continue is. */
+function hcSkipGo() {
+  const hc = headCoach; if (!hc || !hkSkip) return false;
+  if (!storeCoachFree() && !storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcSkipGo, msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
+  const out = hcSkip(hkSkip.to, hkSkip.stops);
+  if (!out) { hcHubOpen(); return false; }
+  hkSkipped = out; hkSkipAt = performance.now();
+  renderHcSkipped(); careerShow('s-coach-skipped');
+  if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
+  return true;
+}
+$('hf-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcSkipGo(); });
+$('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcHubOpen(); });
+/* The summary: where it got to and why it stopped, the results by year, the trophies, the debuts, the retirements, the biggest risers. */
+function renderHcSkipped() {
+  const hc = headCoach, o = hkSkipped, me = hkMe(hc);
+  $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Year {0}', o.at.year) : T_('Year {0} to Year {1}', o.from.year, o.at.year));
+  const why = (o.stops && o.stops.length ? o.stops : o.stop ? [o.stop] : []).map(x => pressSay(x.line));   // every stop that came at once (hcSkip)
+  $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
+  const place = w => (w.place ? ordinal(w.place) : w.kind === 'summer' ? (w.won ? T_('Series Won') : T_('Series Lost')) : w.won ? T_('Winners') : w.finish ? T_(w.finish) : '');   // a World Cup's how far (Quarter-Finalists)
+  const wdl = w => `${w.w}-${w.d}-${w.l}`, add = (a, w) => ({ w:a.w + w.w, d:a.d + w.d, l:a.l + w.l }), none = { w:0, d:0, l:0 };
+  // the results a year a row (the review, 21 Dec 2026: a window a row ran past six, so a 5-year skip lost its first two years, and was too
+  // wide in French at 568x320): the Championship's place, then how the Summer Tests or the World Cup ended (Series Won, Quarter-Finalists),
+  // each named for a screen reader and amber where its target was missed, then the year's record. Past HK_SKIP_ROWS years the earlier ones
+  // are summed in the first row (Year 1 to Year 2 · 16 Tests), so the summary always covers the whole skip.
+  const years = [];
+  for (const w of o.windows) { let y = years[years.length - 1]; if (!y || y.year !== w.year) years.push(y = { year:w.year, ws:[] }); y.ws.push(w); }
+  const cell = w => (w ? `<td${w.met ? '' : ' class="miss"'} title="${esc(T_(HC_WINDOWS[w.kind]) + (w.met ? '' : ' · ' + T_('Target missed')))}">${esc(place(w))}</td>` : '<td></td>');
+  const cut = years.length > HK_SKIP_ROWS ? years.slice(0, years.length - HK_SKIP_ROWS + 1) : [], shown = years.slice(cut.length);
+  const sum = cut.flatMap(y => y.ws).reduce(add, none);
+  const early = cut.length ? `<tr class="hg-early"><td colspan="3">${esc(T_('Year {0} to Year {1}', cut[0].year, cut[cut.length - 1].year) + ' · ' + TN_(sum.w + sum.d + sum.l, '{0} Test', '{0} Tests'))}</td><td>${wdl(sum)}</td></tr>` : '';
+  const rows = early + shown.map(y => `<tr><td>${esc(T_('Year {0}', y.year))}</td>${cell(y.ws.find(w => w.kind === 'champ'))}${cell(y.ws.find(w => w.kind !== 'champ'))}<td>${wdl(y.ws.reduce(add, none))}</td></tr>`).join('');
+  const tests = o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
+  const line = (lbl, list, none) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, 4).join(', ')) + (list.length > 4 ? ' +' + (list.length - 4) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;   // the label and its names on one line, wrapping
+  const cups = HC_KINDS.map(k => o.trophies.filter(t => t.kind === k).map(t => t.year)).map((ys, i) => (ys.length ? TN_(ys.length, '{1} (Year {2})', '{1} (Years {2})', T_(['Championship', 'Triple Crown', 'World Cup'][i]), ys.join(', ')) : '')).filter(Boolean);   // Championship (Years 2, 5): never "Championship 5", which read as five of them
+  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows || tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}</div>
+    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+  careerFit($('s-coach-skipped'));
+}
+$('hg-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) { hkSkipped = null; hcHubOpen(true); } });
 
 /* ---------- the window's table ---------- */
 function hcTableOpen() {
@@ -423,4 +666,5 @@ $('hkt-back').addEventListener('click', () => hcHubOpen());
 
 /* the first controller press lands on the screen's main action */
 Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),
-  's-coach-sheet':() => ($('hz-panel').hidden ? $('hz-play') : $('hz-done')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => $('hn-go'), 's-coach-table':() => $('hkt-back') });
+  's-coach-sheet':() => ($('hz-panel').hidden ? (headCoach && headCoach.layer === 'instant' ? $('hz-sim') : $('hz-play')) : $('hz-done')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });
+Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-go'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
