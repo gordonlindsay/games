@@ -28666,7 +28666,7 @@ function resume() {
   if (c && c.duel && !c.after) duelResume(c);
   else if (c && c.kind === 'goal' && !c.after) goalResume(c);
   // scrums and lineouts give the thumb a moment too, without replaying a throw backwards
-  else if (c && c.kind === 'lineout' && c.outcome == null) c.t = Math.max(CUT_IN, c.t >= c.throwT ? c.throwT : 0, c.t - 0.6);
+  else if (c && c.kind === 'lineout' && c.outcome == null) { c.t = Math.max(CUT_IN, c.t >= c.throwT ? c.throwT : 0, c.t - 0.6); if (c.t <= c.throwT) c.thrown = false; }   // back to the hooker's hands: the picture throws again, and the throw is heard again with it (src/set-pieces.js)
   else if (c && c.kind === 'scrum' && !c.engaged) c.t = Math.max(CUT_IN, c.t - 0.6);
   else if (c && c.kind === 'maul' && !c.after) maulResume(c);   // src/maul.js
 }

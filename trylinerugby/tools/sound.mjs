@@ -717,6 +717,19 @@ function loadAlone(html) {
     const p = cues.filter(e => e.k === 'pass' && e.cut === 'lineout');
     ok(p.length === 1 && Math.abs(p[0].ct - c.throwT) <= STEP + 1e-9, `a lineout, ${team ? 'their' : 'your'} throw, ${label} (seed ${seed}): one sound, as the ball is thrown (${p.map(e => (e.ct - c.throwT).toFixed(3) + 's from it').join(', ') || 'none'})`);
   }
+  // paused and resumed (the review of A2): a resume within 0.6s of the throw takes the scene back to the hooker's hands (resume, ui-menus.js)
+  // and the picture throws again, so the throw is heard again with it; paused before the throw, or long after it, there is one throw and one sound
+  for (const [label, at, want] of [['before the throw', -0.2, 1], ['0.3s into the flight', 0.3, 2], ['0.8s into the flight', 0.8, 1]]) {
+    reseed(14); set.kids = false; T.newMatch(0, 1, { halfLen:240, diff:1, headless:false, duels:'off' });
+    for (let i = 0; i < 120; i++) up();
+    T.lineout(0, 60, 5, ''); until(() => T.M.phase === 'cut', 400);
+    const c = T.M.cut; cues.length = 0;
+    if (c.throwT + at >= c.arrive) { ok(false, `the lineout's flight is shorter than ${at}s`); continue; }
+    until(() => c.t >= c.throwT + at, 400); D.pause(); D.resume();
+    until(() => T.M.phase !== 'cut');
+    const p = cues.filter(e => e.k === 'pass' && e.cut === 'lineout');
+    ok(p.length === want && p.every(e => Math.abs(e.ct - c.throwT) <= STEP + 1e-9), `a lineout paused ${label}: ${want === 2 ? 'the throw the picture plays again is heard again' : 'one throw, one sound'} (${p.map(e => (e.ct - c.throwT).toFixed(3) + 's from it').join(', ') || 'none'})`);
+  }
   { reseed(9); T.newMatch(0, 1, { halfLen:240, diff:1, headless:true, duels:'off' }); for (let i = 0; i < 120; i++) up(); cues.length = 0;
     T.lineout(0, 60, 5, ''); until(() => T.M.phase === 'play' && T.M.ball.state === 'held', 400);
     ok(T.M.cut == null && cues.filter(e => e.k === 'pass').length === 1, `a lineout played for the team (autoLineout, as Pro Mode plays one): one sound for the throw (${cues.filter(e => e.k === 'pass').length})`); }
