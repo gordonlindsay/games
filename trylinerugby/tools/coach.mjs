@@ -503,6 +503,20 @@ await (async () => {
       ok(!errors.length, `the controller: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
+    // (21 Dec 2026, the review of the hold) a click inside the hold, then the keyboard: the click's press was still read as Tab and Enter's,
+    // seconds later, so no key press on Squad Day counted until the next tap. The keyboard is never held: Enter on a man 1.5s on counts
+    {
+      const { ctx, page, errors, b } = await open(844, 390, false), p = { x:b.l + b.w/2, y:b.t + b.h/2 };
+      await page.mouse.click(p.x, p.y); await wait(100); await page.mouse.click(p.x, p.y);   // a double click on Pick Squad: its second inside the hold
+      await wait(1500); const before = JSON.parse(await read(page));
+      let found = false;
+      for (let i = 0; i < 40 && !found; i++) { await page.keyboard.press('Tab'); found = await page.evaluate(() => !!document.activeElement && document.activeElement.matches('#hq-cols [data-id]')); }
+      await page.keyboard.press('Enter'); await wait(150);
+      const after = JSON.parse(await read(page));
+      ok(before[1] === 's-coach-squad' && before[0].length === H.HC.squad && found && after[0] && after[0].length !== H.HC.squad, `Squad Day: a click inside the hold, then Tab and Enter on a man 1.5s on: Enter counts (Tab reached a man: ${found}; ${before[0] && before[0].length} picked, then ${after[0] && after[0].length})`);
+      ok(!errors.length, `Squad Day, the keyboard after a click: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
 })();
 

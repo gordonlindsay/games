@@ -37478,9 +37478,13 @@ function careerLifeRender(cr) {
      the card or announced the squad. A controller's press inside the hold is held now, as Play Match holds every input after an answer.
    And a mash (a child's thumb, finger or button, again and again) is held for as long as it goes on: a press that comes within the hold of
    a held one is held too, so only a press after a pause counts. The first that counts ends it, so men picked in quick succession on Squad
-   Day are each picked. */
+   Day are each picked.
+   The review of the hold (21 Dec 2026): a click inside the hold, then Tab and Enter, had Enter read as that click's press, seconds later,
+   so no key press counted on the card, the hub or Squad Day until the next tap. A key going down forgets the last press: Enter's click,
+   which has no count, is then the keyboard's, never held. */
 let careerAskAt = -Infinity, careerDownAt = -Infinity, careerHeldAt = -Infinity;   // when the card last came up (careerOpen); when a finger or a button last went down; when a press was last held
 document.addEventListener('pointerdown', () => { careerDownAt = performance.now(); }, true);
+document.addEventListener('keydown', () => { careerDownAt = -Infinity; }, true);
 function careerTapEarly(e, at) {
   const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing, down = !pad && careerDownAt > at;
   if (!pad && !(e && e.detail) && !down) return false;        // the keyboard's Enter: never held

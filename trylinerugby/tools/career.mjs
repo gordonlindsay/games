@@ -1299,4 +1299,20 @@ async function tapThrough(browser, base, SAVE) {
     ok(!errors.length, `${how}: no page errors (${errors.join('; ')})`);
     await ctx.close();
   }
+  // (21 Dec 2026, the review of the hold) a click inside the hold, then the keyboard: the pointer's press was still read as Tab and Enter's,
+  // seconds later, so every key press on the card or the hub was held until the next tap. The keyboard is never held: Enter 1.5s on counts
+  const HUB = { btn:'#b-career', setup:page => page.evaluate(s => { const T = window.__tryline, L = T.careerLife; T.career.start({ ...s, club:T.teams.CLUBS[3] }); T.career.open(); L.pick(0); L.settle(); T.debug.goHome(); }, START) };
+  for (const [name, F, key, done] of [['the dilemma card (Start Career)', FLOWS['Start Career'], '#cr-dilemma .cr-opt', 'l === "dilemma"'], ['the Career hub (the Career box)', HUB, '#cr-back', 'on === "s-home"']]) {
+    const { ctx, page, errors } = await open(844, 390, false); await F.setup(page);
+    const b = await box(page, F.btn), p = { x:b.l + b.w/2, y:b.t + b.h/2 };
+    await page.mouse.click(p.x, p.y); await wait(100); await page.mouse.click(p.x, p.y);   // a double click: its second inside the hold
+    await wait(1500);
+    let found = false;
+    for (let i = 0; i < 30 && !found; i++) { await page.keyboard.press('Tab'); found = await page.evaluate(k => !!document.activeElement && document.activeElement.matches(k), key); }
+    await page.keyboard.press('Enter'); await wait(150);
+    const got = await page.evaluate(d => { const l = window.__tryline.career.last()?.kind || null, on = [...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join(); return { l, on, done:new Function('l', 'on', 'return ' + d)(l, on) }; }, done);
+    ok(found && got.done, `${name}: a click inside the hold, then Tab and Enter 1.5s on: Enter counts (Tab reached ${key}: ${found}; ${JSON.stringify(got)})`);
+    ok(!errors.length, `${name}, the keyboard after a click: no page errors (${errors.join('; ')})`);
+    await ctx.close();
+  }
 }
