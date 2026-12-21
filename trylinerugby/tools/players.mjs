@@ -431,7 +431,7 @@ function addPlayer(mem, name, steps = []) {
   };
   globalThis.Capacitor = { isNativePlatform:() => true, Plugins:{ Preferences } };
   const flush = async () => { for (let i = 0; i < 12; i++) await new Promise(r => setImmediate(r)); };
-  const fresh = () => Object.assign(A, { started:true, ready:false, restored:false, queued:false, mirrored:null, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null });
+  const fresh = () => Object.assign(A, { started:true, ready:false, restored:false, queued:false, mirrored:null, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null, asking:null });
   const save = (name, who) => json({ settings:{ myClubLegacy:false }, champ:null, custom:[], profile:{ age:'adult', gender:null, look:null, name }, ...(who ? { who } : {}) });
   const nameIn = t => { const s = parse(t); return s && s.profile && s.profile.name; };
   const launch = async () => { fresh(); P.reset(); let went = 0; N.boot(() => { went++; X.load(); }); await flush(); return went; };
@@ -498,6 +498,39 @@ function addPlayer(mem, name, steps = []) {
     ok(P.ready() === false, 'no player action until it has');
     getGate = null; open(); await flush(); await new Promise(r => setTimeout(r, 5)); await flush();
     ok(nameIn(mem.get(V1)) === 'Ann' && nameIn(mem.get(K('p2'))) === 'Ben' && nameIn(mem.get(K('p3'))) === 'Cat' && P.list() && P.list().list.length === 3 && !A.late, 'the copy that came late goes back at the home: tryline.v1, both parked saves and the index');
+    A.wait = 2000;
+  }
+  // a parked save the web view lost, and Preferences slow to give it back (the review, 21 Dec 2026): the game starts without it and Ann plays
+  // on, her saves copied as ever, but Ben stays listed, in the web view's index and in the copy, until Preferences answers; then he is back.
+  // The app closed before it answers: the next launch asks again and he is back. Preferences that never answers holds nothing back but Ben's
+  // place: Ann's saves still reach it, and no player action is taken meanwhile
+  {
+    const ids = () => (P.list() ? P.list().list.map(e => e.id).join() : '');
+    const lists = t => (parse(t) ? parse(t).list.map(e => e.id).join() : '');
+    const lost = () => new Map([[V1, start.get(V1)], [BAK, start.get(BAK)], [IDX, start.get(IDX)], [K('p3'), start.get(K('p3'))]]);   // tryline.v1 readable, Ben's parked save gone
+    const slow = () => { prefs.clear(); for (const [k, v] of start) prefs.set(k, v); mem = lost(); log.length = 0; A.wait = 5; let open; getGate = new Promise(r => { open = r; }); fresh(); P.reset(); let went = 0; N.boot(() => { went++; X.load(); }); return { open, went:() => went }; };
+    const past = async () => { await new Promise(r => setTimeout(r, 20)); await flush(); };
+    // answered late, in the same launch
+    let b = slow(); await past();
+    const diff = T.debug.settings().diff === 1 ? 2 : 1; T.debug.settings().diff = diff; X.save(); await flush();
+    ok(b.went() === 1 && !mem.has(K('p2')) && ids() === 'p1,p2,p3' && lists(mem.get(IDX)) === 'p1,p2,p3', 'a parked save lost and Preferences slow past the start: the game starts, Ben still listed (' + ids() + '; the web view\'s index ' + lists(mem.get(IDX)) + ')');
+    ok(lists(prefs.get(IDX)) === 'p1,p2,p3' && prefs.get(K('p2')) === start.get(K('p2')) && !log.some(([m]) => m === 'remove'), 'and the copy still lists Ben, his save there, nothing removed (' + lists(prefs.get(IDX)) + ')');
+    ok(parse(prefs.get(V1)).settings.diff === diff && prefs.get(V1) === mem.get(V1), 'Ann\'s save copied meanwhile: nothing she does waits on the answer');
+    ok(P.ready() === false && P.switch('p2') === false && P.list().on === 'p1', 'no player action until it has answered');
+    getGate = null; b.open(); await flush(); await new Promise(r => setTimeout(r, 5)); await flush();
+    ok(nameIn(mem.get(K('p2'))) === 'Ben' && ids() === 'p1,p2,p3' && lists(prefs.get(IDX)) === 'p1,p2,p3' && P.ready() === true && !A.asking, 'it answers: Ben back in the web view, listed in both, player actions open again');
+    // the app closed before the answer: the next launch asks again
+    b = slow(); await past(); X.save(); await flush();
+    getGate = null; A.wait = 2000; log.length = 0;           // that launch's answer never comes; a new one, Preferences at once
+    await launch(); X.save(); await flush();
+    ok(log.some(([m, k]) => m === 'get' && k === K('p2')) && nameIn(mem.get(K('p2'))) === 'Ben' && ids() === 'p1,p2,p3' && lists(prefs.get(IDX)) === 'p1,p2,p3', 'the app closed before Preferences answered: the next launch asks for Ben again and he is back (' + ids() + ')');
+    // Preferences that never answers: Ann's saves still go to it, Ben's place kept, and a later launch that is answered brings him back
+    b = slow(); await past();
+    const keep = prefs.get(K('p2'));
+    for (const d of [3, 0]) { T.debug.settings().diff = d; X.save(); await flush(); }
+    ok(parse(prefs.get(V1)).settings.diff === 0 && prefs.get(V1) === mem.get(V1) && !A.hold && lists(prefs.get(IDX)) === 'p1,p2,p3' && prefs.get(K('p2')) === keep, 'Preferences never answering: every save of Ann\'s still copied, Ben listed and his copy kept');
+    getGate = null; A.wait = 2000; await launch();
+    ok(nameIn(mem.get(K('p2'))) === 'Ben' && ids() === 'p1,p2,p3', 'and the next launch it answers brings him back');
     A.wait = 2000;
   }
   delete globalThis.Capacitor; P.reset();

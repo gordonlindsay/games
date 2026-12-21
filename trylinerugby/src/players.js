@@ -147,9 +147,10 @@ function playersRebuild(v1) {
 const playersOn = () => (players ? players.on : null);
 const playersEntry = () => (players ? players.list.find(e => e.id === players.on) || null : null);
 const playersFresh = () => !!(playersEntry() && playersEntry().fresh);
-/* Player actions wait in the app until its copy has settled: Preferences has answered at the start, and no copy that came late is waiting. */
+/* Player actions wait in the app until its copy has settled: Preferences has answered at the start (the players' saves asked for too:
+   nativePlayersSaved), and no copy that came late is waiting. */
 function playersReady() {
-  return typeof nativeOn !== 'function' || !nativeOn() || (nativeApp.ready && !nativeApp.hold && !nativeApp.late);
+  return typeof nativeOn !== 'function' || !nativeOn() || (nativeApp.ready && !nativeApp.hold && !nativeApp.late && !nativeApp.asking);
 }
 
 /* ---------- a launch: every half-finished sequence settled ---------- */
@@ -185,7 +186,8 @@ function playersBoot() {
     for (const k of own) if (k === own[0] || playersGet(k) != null) playersDrop(k);   // the parked save always (the app's copy too), the rest where they are
     if (own.every(k => playersGet(k) == null)) { p.gone = p.gone.filter(x => x !== id); p.list = p.list.filter(e => e.id !== id); if (p.b === id) delete p.b; }
   }
-  p.list = p.list.filter(e => e.id === p.on || playersGet(playersSaveKey(e.id)) != null);   // an Add Player cut short before its save was written
+  const asked = typeof nativeApp !== 'undefined' && nativeApp.asking ? nativeApp.asking : [];   // the app still asking Preferences for their save: kept until it answers
+  p.list = p.list.filter(e => e.id === p.on || playersGet(playersSaveKey(e.id)) != null || asked.includes(e.id));   // an Add Player cut short before its save was written
   players = p;
   if (playersText(p) !== text) playersWrite(); else playersLook();
 }

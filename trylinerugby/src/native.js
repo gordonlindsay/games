@@ -24,7 +24,7 @@
    Every plugin is optional: one missing, or one that fails, leaves the web behaviour in its place. In a browser nativeOn()
    is false and none of this runs, so the web build behaves as before. tools/native.mjs checks it under a stubbed Capacitor.
    ========================================================= */
-const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that (lateMore: the players' keys with it); copied: each other key's text as Preferences holds it; forget: removals queued; chain: the copies under way, one after another
+const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null, asking:null };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that (lateMore: the players' keys with it); copied: each other key's text as Preferences holds it; forget: removals queued; chain: the copies under way, one after another; asking: the players whose parked saves the start is still asking Preferences for
 /* True only inside the app: Capacitor's bridge says it is native. A browser has no window.Capacitor, and Capacitor's own
    web runtime answers false. Others ask it as typeof nativeOn === 'function' && nativeOn(). */
 function nativeOn() {
@@ -66,6 +66,7 @@ function nativeBoot(go) {
   setTimeout(() => finish(null), nativeApp.wait);
   const more = nativePlayersSaved();                         // asked alongside, and never fails (null)
   nativeSaved().then(saved => more.then(extra => {
+    nativeApp.asking = null;                                 // answered: a player still without a save is dropped now (playersBoot), not before
     if (!done) { nativeApp.hold = false; finish(saved, extra); } else nativeLate(saved, extra);
   }), () => { nativeApp.hold = false; finish(null); });
 }
@@ -74,7 +75,7 @@ function nativeBoot(go) {
    goHome (nativePutBack), and until then nothing is copied over it. */
 function nativeLate(saved, extra) {
   if (typeof saved !== 'string') {                          // Preferences holds no tryline.v1 the web view lacks, so the game's save is copied whatever was copied before
-    if (extra) { nativePutMore(extra); try { if (typeof playersBoot === 'function') playersBoot(); } catch (e) { /* settled at the next launch */ } }   // parked saves the web view lacked: back at once, as nothing plays them
+    if (extra) { nativePutMore(extra); try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersRender === 'function' && !$('s-players').hidden) playersRender(); } catch (e) { /* settled at the next launch */ } }   // parked saves the web view lacked: back at once, as nothing plays them, and on Who's Playing? with their names
     nativeApp.hold = false; nativeApp.mirrored = null; nativeMirror(); return;
   }
   nativeApp.late = saved; nativeApp.lateMore = extra || null;
@@ -191,13 +192,17 @@ function nativeFlush(ms) {
   });
 }
 /* Several players' keys in Preferences, asked for only where the web view lacks tryline.v1, or a parked save its index lists: the index,
-   then every save it lists and the backup, at once. null where there is nothing of theirs, or anything fails. */
+   then every save it lists and the backup, at once. null where there is nothing of theirs, or anything fails. Until it answers, the players
+   whose saves it is asking for stay in the index (nativeApp.asking, playersBoot) and player actions wait (playersReady): a start that goes on
+   without it (nativeApp.wait) never drops them, so neither the web view's index nor the copy of it loses them, and a launch after the app
+   closed asks again (the review, 21 Dec 2026). The game's own saves are copied meanwhile, as ever: nothing waits on an answer that never comes. */
 function nativePlayersSaved() {
   try {
     if (typeof PLAYERS_KEY !== 'string' || typeof playersParse !== 'function') return Promise.resolve(null);
     const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const local = playersParse(get(PLAYERS_KEY) || ''), missing = local ? local.list.filter(e => e.id !== local.on && !nativeIsSave(get(playersSaveKey(e.id)))) : [];
     if (nativeIsSave(get(STORE)) && !missing.length) return Promise.resolve(null);
+    nativeApp.asking = missing.map(e => e.id);
     return nativeCall('Preferences', 'get', { key:PLAYERS_KEY }).then(r => {
       const text = r && typeof r.value === 'string' ? r.value : '', remote = text ? playersParse(text) : null;
       if (!remote && !local) return null;
