@@ -440,8 +440,9 @@ function playTest(real, kicker) {
 }
 
 // 12. Head Coach v2, Stage 1 (21 Dec 2026, the owner: "when I press on a player I should see his ratings breakdown and special skills"):
-//     the numbers behind a man's sheet: his rating as five parts that add up to it, today's number and why it differs, his special skills
-//     earned and close, his stage
+//     a man's rating as five parts that add up to it, today's number and why it differs, his special skills earned and close, his stage;
+//     the sheet from Squad Day, the hub's Squad, the shirt picker, the result and the close season, and Back to each; Make Captain; the
+//     armband on the captain alone, no C; the Key and the legend; the hub's Overall the seven you picked; the close season's list in the save
 {
   const U = T.coach, st = D.settings(), KEYS = H.KEYS, was = [st.kids, st.diff];
   let seed = 20261221; const r = () => ((seed = (seed*16807) % 2147483647) - 1)/2147483646, int = (a, b) => a + Math.floor(r()*(b - a + 1));
@@ -513,6 +514,92 @@ function playTest(real, kicker) {
     ok(!/pomId/.test(memory['tryline.v1']) && 'pomId' in card, 'the player of the match\'s id on the result card, not in the save');
     H.end();
   }
+  // d. the screens, as far as the stand-in page goes: which screen drew is read from its title, emptied first
+  {
+    const TITLES = { 's-coach':'hk-title', 's-coach-squad':'hq-title', 's-coach-sheet':'hz-title', 's-coach-result':'hr-title', 's-coach-close':'hy-eyebrow', 's-coach-player':'hn-title' };
+    const clear = () => { for (const id of Object.values(TITLES)) { $(id).textContent = ''; $(id).innerHTML = ''; } };
+    const drew = fn => { clear(); fn(); return Object.keys(TITLES).filter(k => $(TITLES[k]).textContent || $(TITLES[k]).innerHTML).join(); };
+    st.kids = false; st.diff = 1; T.career.set(null); U.set(null);
+    U.start({ nat:'ENG', cat:'men', seed:5 });
+    ok(drew(() => U.squadOpen('pick')) === 's-coach-squad' && /data-tick="\d+" aria-pressed="true"/.test($('hq-cols').innerHTML) && /class="hq-row" data-id="\d+"/.test($('hq-cols').innerHTML), 'Squad Day: each man a row to his sheet and a tick box to pick him');
+    ok(($('hq-cols').innerHTML.match(/data-tick=/g) || []).length === U.get().pool.length && ($('hq-cols').innerHTML.match(/data-tick="\d+" aria-pressed="true"/g) || []).length === U.HC.squad, 'a tick box for every man, the 12 ticked');
+    const one = [...U.sel()][0], him = H.man(U.get(), one);
+    U.squadTap(one); ok(U.sel().size === U.HC.squad - 1 && !U.sel().has(one), 'his tick box: out of the 12 (11)');
+    ok(drew(() => U.manOpen(one, { to:'squad' })) === 's-coach-player' && $('hn-title').textContent === H.name(him) && U.sel().size === U.HC.squad - 1, 'a tap on his row: his sheet, the 11 left as they were');
+    const card = $('hn-card').innerHTML, parts = U.breakdown(him);
+    ok(card.includes(`<b>${H.overall(him)}</b>`) && parts.every(p => card.includes(`<b>+${p.add}</b>`)) && card.includes('How the ' + H.overall(him) + ' Is Made') && /Today \d+/.test(card), `his sheet: his Overall, how it is made (${parts.map(p => p.k + ' ' + p.add).join(', ')}) and Today`);
+    ok(/Growing|Prime|Declining/.test(card) && /Special Skills/.test(card) && /Starts This Year/.test(card) && /Years in Squad/.test(card) && /Caps/.test(card), 'his stage, special skills, caps, starts this year and years in the squad');
+    ok(drew(() => U.manBack()) === 's-coach-squad' && U.sel().size === U.HC.squad - 1 && !U.sel().has(one), 'Back: Squad Day as it was left, the 11 kept');
+    U.squadTap(one); ok(U.sel().size === U.HC.squad && U.sel().has(one), 'his tick box again: back in, 12');
+    ok(U.keyOpen($('hq-key')) && !$('m-hkey').hidden && ($('hk-keylist').innerHTML.match(/<li>/g) || []).length === 6 && ['Captain', 'Goal Kicker', 'Form', 'Special Skill', 'Potential', 'Fitness'].every(w => $('hk-keylist').innerHTML.includes(`<b data-fit>${w}</b>`)), 'the Key from Squad Day: Captain, Goal Kicker, Form, Special Skill, Potential and Fitness, each with what it means');
+    ok(U.keyClose() && $('m-hkey').hidden && !U.keyClose(), 'Close: the Key gone');
+    ok(H.announce() && U.get().stage === 'tests', 'Announce Squad');
+    // the team sheet: the armband on the captain alone (the C on every card went), the legend, the shirt picker's info buttons and Make Captain
+    ok(drew(() => U.sheetOpen()) === 's-coach-sheet', 'the team sheet');
+    const grid = () => $('hz-grid').innerHTML, s0 = H.sheet(U.get());
+    const capCard = () => grid().split('<div class="hz-card').filter(c => c.includes('hk-arm hz-arm'));
+    ok(capCard().length === 1 && capCard()[0].includes(`>${H.name(H.man(U.get(), s0.c))}<`) && capCard()[0].includes('>Captain<') && !/hz-c\b|data-c=|>C</.test(grid()), 'the Captain armband on the captain\'s card alone, and no C on every card');
+    ok(['Captain', 'Goal Kicker', 'Form', 'Special Skill'].every(w => $('hz-legend').innerHTML.includes(w)), 'the legend under the team sheet: Captain, Goal Kicker, Form, Special Skill');
+    const shirt = s0.xi.findIndex(id => id !== s0.c) + 1, other = s0.xi[shirt - 1];
+    U.shirtTap(shirt);
+    const panel = $('hz-panel').innerHTML, opts = (panel.match(/data-id="/g) || []).length;
+    ok(opts >= 2 && (panel.match(/data-man="/g) || []).length === opts && panel.includes(`data-cap="${other}"`) && /Make Captain/.test(panel), `the shirt picker: an info button by each of its ${opts} men, and Make Captain for the man in the shirt`);
+    ok(drew(() => U.manOpen(other, { to:'sheet', shirt })) === 's-coach-player' && /id="hn-cap"/.test($('hn-card').innerHTML), 'his info button: his sheet, Make Captain on it (he is in the seven)');
+    ok(U.manCaptain() && H.sheet(U.get()).c === other && !/id="hn-cap"/.test($('hn-card').innerHTML) && /hk-arm hn-arm/.test($('hn-card').innerHTML) && !U.manCaptain(), 'Make Captain on his sheet: the armband his, the button gone');
+    ok(drew(() => U.manBack()) === 's-coach-sheet' && !$('hz-panel').hidden && $('hz-panel').innerHTML.includes(`data-man="${other}"`) && !$('hz-panel').innerHTML.includes(`data-cap="${other}"`), 'Back: the team sheet with the shirt picker he was opened from still open, no Make Captain for its captain');
+    ok(capCard().length === 1 && capCard()[0].includes(`>${H.name(H.man(U.get(), other))}<`), 'and the one armband on the sheet on his card');
+    U.shirtTap(0);
+    const bench = U.get().squad.find(id => !H.sheet(U.get()).xi.includes(id));
+    ok(drew(() => U.manOpen(bench, { to:'view' })) === 's-coach-player' && !/id="hn-cap"/.test($('hn-card').innerHTML), 'a man not in the seven: no Make Captain');
+    // Rename behind its own button, and the sheet again with the new name
+    U.renameShow(true); ok(!$('hn-name').hidden && $('hn-card').hidden, 'Rename: the name fields in place of the sheet');
+    $('hn-s').value = 'Brackley'; $('hn-k').value = ''; ok(U.manSave() && $('hn-name').hidden && !$('hn-card').hidden && $('hn-title').textContent === 'Brackley', 'Save Name: back on his sheet, with the new name');
+    ok(drew(() => U.manBack()) === 's-coach-squad', 'Back from a man opened from the hub\'s Squad: the squad');
+    // the hub's Overall: the seven you picked, as the team sheet's shirt shows it, not the nation's own row
+    const hubOvr = () => { U.hub(); return +($('hk-card').innerHTML.match(/class="cr-ovr"[^>]*><b>(\d+)<\/b>/) || [])[1]; };
+    const a0 = hubOvr(), side0 = U.sevenSide(U.get()), nat = T.teams.overallOf(T.teams.catSide(H.nation(U.get()), 'men'));
+    ok(a0 === T.teams.overallOf(side0) && a0 === T.teams.overallOf(H.sideFor(U.get(), H.ahead(U.get()), H.sheet(U.get()))), `the hub's Overall the seven picked, as the team sheet's shirt shows it: ${a0} (the nation's row: ${nat})`);
+    const s1 = H.sheet(U.get()), weak = U.get().squad.map(id => H.man(U.get(), id)).filter(m => !s1.xi.includes(m.id)).sort((x, y) => H.overall(x) - H.overall(y))[0];
+    ok(weak && H.swap(weak.pos, weak.id), `a weaker man picked at No. ${weak && weak.pos}`);
+    const a1 = hubOvr();
+    ok(a1 < a0 && a1 === T.teams.overallOf(U.sevenSide(U.get())), `and the hub's Overall follows him: ${a0} to ${a1}`);
+    // the result: your player of the match a button to his sheet, Back to the result
+    let card1 = null; for (let i = 0; i < 6 && !(card1 && card1.pomId); i++) { H.auto(); U.simGo(); card1 = H.last(); if (!card1.pomId) { $('hr-go').click(); } }
+    ok(card1 && card1.pomId && $('hr-news').innerHTML.includes(`data-man="${card1.pomId}"`), 'the result: your player of the match a button to his sheet');
+    ok(drew(() => U.manOpen(card1.pomId, { to:'result' })) === 's-coach-player' && drew(() => U.manBack()) === 's-coach-result', 'his sheet from the result, and Back to the result');
+    $('hr-go').click();
+    // the close season: a man who retires (his skills kept in the list for his sheet) and the academy's, each to his sheet and Back
+    while (U.get().stage === 'tests') H.sim();
+    H.advance(); H.announce(); while (U.get().stage === 'tests') H.sim();
+    const old = U.get().pool.slice().sort((x, y) => y.caps - x.caps)[0]; old.age = 34;   // he goes at 35
+    H.advance();
+    const R = U.get().report, ri = R.retired.findIndex(x => x.s === H.name(old));
+    ok(drew(() => U.hub()) === 's-coach-close' && /data-ret="0"/.test($('hy-body').innerHTML) && R.academy.every(id => $('hy-body').innerHTML.includes(`data-man="${id}"`)), 'the close season\'s names: each a button to his sheet');
+    ok(drew(() => U.manOpen(0, { to:'close', ret:ri })) === 's-coach-player' && /Retired/.test($('hn-eyebrow').textContent) && $('hn-rename').hidden && $('hn-card').innerHTML.includes(`<b>${H.overall({ ...old, age:35 })}</b>`), `a retired man's sheet: ${$('hn-eyebrow').textContent}, his Overall, no Rename`);
+    ok(drew(() => U.manBack()) === 's-coach-close', 'Back: the close season');
+    const kid = H.man(U.get(), R.academy[0]);
+    ok(drew(() => U.manOpen(kid.id, { to:'close' })) === 's-coach-player' && /Growing/.test($('hn-card').innerHTML) && /hk-pot/.test($('hn-card').innerHTML) && !$('hn-rename').hidden, `an academy man's sheet: Growing, his potential (age ${kid.age})`);
+    ok(drew(() => U.manBack()) === 's-coach-close', 'Back: the close season');
+    // an older save's retired man (no skills in its list): who he was, no breakdown
+    const j = JSON.parse(JSON.stringify(U.get())); j.report.retired = [{ s:'Ashdown', age:33, caps:40, pos:2 }]; U.set(H.clean(j)); ok(drew(() => U.manOpen(0, { to:'close', ret:0 })) === 's-coach-player' && !/How the/.test($('hn-card').innerHTML) && /Retired after 40 caps/.test($('hn-card').innerHTML), 'an older save\'s retired man: who he was, no breakdown');
+    // Kids: Pick For Me's 12 shown with their tick boxes off, no Make Captain
+    U.end(); st.kids = true; st.diff = 0; U.start({ nat:'IRE', cat:'men', seed:4 }); U.squadOpen('pick');
+    const ticks = $('hq-cols').innerHTML.match(/<button class="hq-tick"[^>]*>/g) || [];
+    ok(ticks.length === U.get().pool.length && ticks.every(t => / disabled/.test(t)), `Kids: every tick box off (${ticks.length})`);
+    const sel0 = U.sel().size; U.squadTap([...U.sel()][0]); ok(U.sel().size === sel0, 'Kids: a tick box picks nobody');
+    H.announce(); const s2 = H.sheet(U.get()), notCap = s2.xi.find(id => id !== s2.c);
+    U.manOpen(notCap, { to:'view' }); ok(!/id="hn-cap"/.test($('hn-card').innerHTML) && !U.manCaptain(), 'Kids: no Make Captain on a sheet');
+    U.end(); st.kids = was[0]; st.diff = was[1]; D.goHome();
+  }
+  // e. the words: every one of the sheet's and the Key's translated, none of them money or a dash (section 9 reads them all)
+  {
+    const ui = read('src/ui-coach.js');
+    ok(!/>C<\/button>|data-c="/.test(ui) && /K_\('Growing'\)/.test(ui) && /K_\('Prime'\)/.test(ui) && /K_\('Declining'\)/.test(ui) && /T_\('\{0\} \{1\}, needs \{2\}'/.test(ui), 'the sheet\'s words: no C, the stage Growing, Prime or Declining, a close skill "Kicking 92, needs 95"');
+    ok(!/\b(his|him|man)\b/i.test([...ui.matchAll(/\b(?:K_|T_|TN_)\(\s*'((?:\\.|[^'])*)'/g)].map(m => m[1].replace(/##.*/, '')).filter(p => /Key|Captain|sheet|skill|young|Made/.test(p)).join('\n')), 'the Key and the sheet in words for a men\'s side and a women\'s alike');
+    const LANGS = ['fr', 'es', 'it', 'ja'].map(l => read(`src/lang-${l}.js`));
+    const mine = ['Make Captain', 'Today {0}', 'How the {0} Is Made', 'Special Skills', '{0} {1}, needs {2}', 'Growing', 'Prime', 'Declining', 'Key', 'Rename', 'Player Sheet: {0}'];
+    ok(mine.every(p => LANGS.every(f => f.includes(JSON.stringify(p) + ':'))), 'each of them in French, Spanish, Italian and Japanese (tools/lang.mjs checks every phrase)');
+  }
 }
 
 // 11. in Chromium (where Playwright is installed; 21 Dec 2026, the build 17 playtest, T3): a quick double tap on Pick Squad took a man out
@@ -553,17 +640,17 @@ await (async () => {
       const kind = `${w}x${h} ${touch ? 'touch' : 'mouse'}`;
       let { ctx, page, b } = await open(w, h, touch);   // the dry run: where a man comes up under Pick Squad
       await tap(page, touch, { x:b.l + b.w/2, y:b.t + b.h/2 }); await wait(300);
-      const pt = await page.evaluate(b => { for (let j = 0; j < 5; j++) for (let i = 0; i < 9; i++) { const x = b.l + b.w*(i + 0.5)/9, y = b.t + b.h*(j + 0.5)/5, e = document.elementFromPoint(x, y); if (e && e.closest('#hq-cols [data-id]')) return { x, y }; } return null; }, b);
+      const pt = await page.evaluate(b => { for (const sel of ['#hq-cols [data-tick]', '#hq-cols [data-id]']) for (let j = 0; j < 5; j++) for (let i = 0; i < 9; i++) { const x = b.l + b.w*(i + 0.5)/9, y = b.t + b.h*(j + 0.5)/5, e = document.elementFromPoint(x, y); if (e && e.closest(sel)) return { x, y, tick:sel.includes('tick') }; } return null; }, b);   // a man's tick box first (Head Coach v2: the rest of his row opens his sheet)
       await ctx.close();
       if (!pt) { console.log(`${kind}: no man comes up under Pick Squad at this size, nothing to tap through`); continue; }
       let errors; ({ ctx, page, errors } = await open(w, h, touch));
       await tap(page, touch, pt); await wait(30); const before = await read(page);
       await wait(70); await tap(page, touch, pt); await wait(250);
       const mid = await read(page), m = JSON.parse(mid);
-      ok(mid === before && m[1] === 's-coach-squad' && m[0].length === H.HC.squad, `${kind}: a double tap 100ms apart on Pick Squad leaves Squad Day's 12 as they were (${m[0] && m[0].length} picked)`);
+      ok(mid === before && m[1] === 's-coach-squad' && m[0].length === H.HC.squad, `${kind}: a double tap 100ms apart on Pick Squad, a man's ${pt.tick ? 'tick box' : 'row'} under it, leaves Squad Day's 12 as they were (${m[0] && m[0].length} picked, ${m[1]})`);
       await wait(400); await tap(page, touch, pt); await wait(250);
       const after = JSON.parse(await read(page));
-      ok(after[0] && after[0].length !== H.HC.squad, `${kind}: the same tap 500ms on counts (${after[0] && after[0].length} picked)`);
+      ok(pt.tick ? after[0] && after[0].length !== H.HC.squad : after[1] === 's-coach-player', `${kind}: the same tap 500ms on counts (${after[0] && after[0].length} picked, ${after[1]})`);
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
@@ -586,7 +673,7 @@ await (async () => {
       await page.mouse.click(p.x, p.y); await wait(100); await page.mouse.click(p.x, p.y);   // a double click on Pick Squad: its second inside the hold
       await wait(1500); const before = JSON.parse(await read(page));
       let found = false;
-      for (let i = 0; i < 40 && !found; i++) { await page.keyboard.press('Tab'); found = await page.evaluate(() => !!document.activeElement && document.activeElement.matches('#hq-cols [data-id]')); }
+      for (let i = 0; i < 40 && !found; i++) { await page.keyboard.press('Tab'); found = await page.evaluate(() => !!document.activeElement && document.activeElement.matches('#hq-cols [data-tick]')); }
       await page.keyboard.press('Enter'); await wait(150);
       const after = JSON.parse(await read(page));
       ok(before[1] === 's-coach-squad' && before[0].length === H.HC.squad && found && after[0] && after[0].length !== H.HC.squad, `Squad Day: a click inside the hold, then Tab and Enter on a man 1.5s on: Enter counts (Tab reached a man: ${found}; ${before[0] && before[0].length} picked, then ${after[0] && after[0].length})`);
@@ -595,7 +682,7 @@ await (async () => {
     }
     // (21 Dec 2026, the review of the keyboard fix) a tap inside the hold was still read as the press of whatever clicked next, if not a key:
     // a controller's B, or a click on a man with neither a pointer nor a key (a screen reader's), was held for good. Now each counts 1.5s on
-    for (const [name, act, done] of [["a controller's B", 'window.__tryline.navBack(0)', a => a[1] === 's-coach'], ['a click on a man with neither a pointer nor a key', 'document.querySelector("#hq-cols [data-id]").click()', a => a[0] && a[0].length !== H.HC.squad]]) {
+    for (const [name, act, done] of [["a controller's B", 'window.__tryline.navBack(0)', a => a[1] === 's-coach'], ['a click on a man\'s tick box with neither a pointer nor a key', 'document.querySelector("#hq-cols [data-tick]").click()', a => a[0] && a[0].length !== H.HC.squad]]) {
       const { ctx, page, errors, b } = await open(844, 390, true), p = { x:b.l + b.w/2, y:b.t + b.h/2 };
       await page.touchscreen.tap(p.x, p.y); await wait(100); await page.touchscreen.tap(p.x, p.y);   // a double tap on Pick Squad: its second inside the hold
       await wait(1500); const before = JSON.parse(await read(page));
@@ -603,6 +690,70 @@ await (async () => {
       const after = JSON.parse(await read(page));
       ok(before[1] === 's-coach-squad' && before[0].length === H.HC.squad && done(after), `Squad Day: a double tap on Pick Squad, then ${name} 1.5s on: it counts (${before[1]}, ${before[0] && before[0].length} picked; then ${after[1]}, ${after[0] && after[0].length})`);
       ok(!errors.length, `Squad Day, ${name} after a tap: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, Head Coach v2, Stage 1) Squad Day's tick box picks, the rest of his row opens his sheet. At 844x390, 667x375 and 568x320,
+    // a touch's double tap, Pick Squad then 100ms on a man's tick box or his row, wherever it is: nothing (the 12 as they were, Squad Day up);
+    // the tick box 500ms on picks; his row 500ms on opens his sheet, and a second tap there 100ms later does nothing more; a double tap on the
+    // sheet's Back is Squad Day as it was, not the hub (Squad Day's own Back comes up where the sheet's was)
+    for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) for (const kind of ['tick box', 'row']) {
+      const { ctx, page, errors, b } = await open(w, h, true), at = `${w}x${h} touch, his ${kind}`;
+      await page.touchscreen.tap(b.l + b.w/2, b.t + b.h/2); await wait(60);
+      const p = await page.evaluate(k => { const e = document.querySelectorAll(k === 'row' ? '#hq-cols [data-id]' : '#hq-cols [data-tick]')[4]; e.scrollIntoView({ block:'nearest' }); const r = e.getBoundingClientRect(); return k === 'row' ? { x:r.left + 14, y:r.top + 10 } : { x:r.left + r.width/2, y:r.top + r.height/2 }; }, kind);
+      const hit = await page.evaluate(([k, x, y]) => { const e = document.elementFromPoint(x, y); return !!e && !!e.closest(k === 'row' ? '#hq-cols [data-id]' : '#hq-cols [data-tick]'); }, [kind, p.x, p.y]);
+      const before = JSON.parse(await read(page)); await page.touchscreen.tap(p.x, p.y); await wait(200);
+      const mid = JSON.parse(await read(page));
+      ok(hit && before[1] === 's-coach-squad' && JSON.stringify(mid) === JSON.stringify(before), `${at}: Pick Squad, then 100ms on his ${kind}: nothing (${mid[0] && mid[0].length} picked, ${mid[1]})`);
+      await wait(400);
+      if (kind === 'tick box') {
+        await page.touchscreen.tap(p.x, p.y); await wait(200);
+        const after = JSON.parse(await read(page));
+        ok(after[1] === 's-coach-squad' && after[0].length !== H.HC.squad, `${at}: 500ms on, his tick box picks or drops him (${after[0].length} picked)`);
+      } else {
+        await page.touchscreen.tap(p.x, p.y); await wait(100); await page.touchscreen.tap(p.x, p.y); await wait(200);
+        const after = JSON.parse(await read(page));
+        ok(after[1] === 's-coach-player' && after[0].length === H.HC.squad, `${at}: 500ms on, a double tap on his row: his sheet, nothing else (${after[1]}, ${after[0].length} picked)`);
+        await wait(500); const bb = await page.evaluate(() => { const r = document.getElementById('hn-back').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+        await page.touchscreen.tap(bb.x, bb.y); await wait(100); await page.touchscreen.tap(bb.x, bb.y); await wait(200);
+        const back = JSON.parse(await read(page));
+        ok(back[1] === 's-coach-squad' && back[0].length === H.HC.squad, `${at}: a double tap on his sheet's Back: Squad Day as it was, not the hub (${back[1]}, ${back[0].length} picked)`);
+      }
+      ok(!errors.length, `${at}: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, Head Coach v2, Stage 1) the sheet from each place, by the game's own buttons, and Back to each; the Key and Escape
+    {
+      const { ctx, page, errors } = await open(844, 390, false);
+      const flow = await page.evaluate(() => {
+        const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id), q = s => document.querySelector(s), out = {};
+        const on = () => [...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join();
+        U.squadOpen('pick'); q('#hq-cols [data-tick]').click(); const n = U.sel().size, row = document.querySelectorAll('#hq-cols [data-id]')[2];
+        row.click(); out.squad = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), +row.dataset.id))];
+        $('hn-key').click(); out.key = [!$('m-hkey').hidden, document.querySelectorAll('#hk-keylist li').length]; T.navBack(0, true); out.keyEsc = $('m-hkey').hidden;
+        $('hn-back').click(); out.squadBack = [on(), U.sel().size === n]; q('#hq-cols [data-tick]').click(); $('hq-go').click();
+        $('hk-play').click(); const sh = T.coach.sheet(U.get()), n6 = sh.xi.findIndex(id => id !== sh.c) + 1; q(`#hz-grid [data-s="${n6}"]`).click(); const info = q('#hz-panel [data-man]'), him = +info.dataset.man; info.click(); out.sheet = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), him))];
+        $('hn-back').click(); out.sheetBack = [on(), !$('hz-panel').hidden, !!q('#hz-panel [data-man]')];
+        const cap = q('#hz-cap'), to = cap && +cap.dataset.cap; if (cap) cap.click(); out.panelCap = [!!cap, T.coach.sheet(U.get()).c === to, $('hz-panel').hidden, document.querySelectorAll('#hz-grid .hz-arm').length];
+        $('hz-key').click(); out.sheetKey = !$('m-hkey').hidden; $('hk-keyclose').click(); out.sheetKeyClose = $('m-hkey').hidden;
+        out.legend = document.querySelectorAll('#hz-legend > span').length;
+        let pom = null; for (let i = 0; i < 5 && !pom && U.get().stage === 'tests'; i++) { U.sheetOpen(); $('hz-sim').click(); pom = q('#hr-news [data-man]'); if (!pom) $('hr-go').click(); }
+        if (!pom && U.last()) { const xi = T.coach.sheet(U.get()).xi; U.setLast({ ...U.last(), sim:false, pomId:xi[3] }); U.afterMatch(); pom = q('#hr-news [data-man]'); out.pomFallback = true; }   // five Tests lost (the other side's man each time): the card as a win's would be
+        if (pom) { pom.click(); out.result = on(); $('hn-back').click(); out.resultBack = on(); $('hr-go').click(); }
+        while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim();
+        const old = U.get().pool.slice().sort((a, b) => b.caps - a.caps)[0]; old.age = 34; U.advance(); U.hub();
+        const ret = q('#hy-body [data-ret]'); if (ret) { ret.click(); out.retired = [on(), /Retired/.test($('hn-eyebrow').textContent), $('hn-rename').hidden]; $('hn-back').click(); out.retiredBack = on(); }
+        const kid = q('#hy-body [data-man]'); if (kid) { kid.click(); out.academy = [on(), !!q('#hn-card .hk-pot')]; $('hn-back').click(); out.academyBack = on(); }
+        return out;
+      });
+      const f = flow, J = JSON.stringify;
+      ok(J(f.squad) === J(['s-coach-player', true]) && J(f.squadBack) === J(['s-coach-squad', true]), `Chromium: a man's row on Squad Day opens his sheet, Back to Squad Day with the picks kept (${J(f.squad)} ${J(f.squadBack)})`);
+      ok(J(f.key) === J([true, 6]) && f.keyEsc === true, `the Key from his sheet: six marks; Escape closes it (${J(f.key)}, ${f.keyEsc})`);
+      ok(J(f.sheet) === J(['s-coach-player', true]) && J(f.sheetBack) === J(['s-coach-sheet', true, true]), `the shirt picker's info button opens his sheet, Back to the team sheet with the picker open (${J(f.sheet)} ${J(f.sheetBack)})`);
+      ok(J(f.panelCap) === J([true, true, true, 1]), `the shirt picker's Make Captain: the armband his, one armband on the sheet (${J(f.panelCap)})`);
+      ok(f.sheetKey === true && f.sheetKeyClose === true && f.legend === 4, `the team sheet's Key and its legend of four (${f.sheetKey}, ${f.sheetKeyClose}, ${f.legend})`);
+      ok(f.result === 's-coach-player' && f.resultBack === 's-coach-result', `the player of the match opens his sheet, Back to the result (${f.result}, ${f.resultBack}${f.pomFallback ? ', after five Tests lost' : ''})`);
+      ok(J(f.retired) === J(['s-coach-player', true, true]) && f.retiredBack === 's-coach-close' && J(f.academy) === J(['s-coach-player', true]) && f.academyBack === 's-coach-close', `the close season's retired and academy names open their sheets, Back to the close season (${J(f.retired)} ${f.retiredBack} ${J(f.academy)} ${f.academyBack})`);
+      ok(!errors.length, `the sheet's ways in and out: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
   } finally { await browser.close(); server.close(); }

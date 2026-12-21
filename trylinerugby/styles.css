@@ -984,11 +984,6 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hz-meta{display:flex;align-items:center;gap:5px;min-width:0;font:700 12px/1.1 var(--body);white-space:nowrap}
 .hz-meta b{font:900 16px/1 var(--display);font-variant-numeric:tabular-nums}
 .hz-meta em{font-style:normal;color:var(--gold);min-width:0;overflow-wrap:normal}
-.hz-c{appearance:none;position:absolute;top:2px;left:2px;width:22px;height:22px;padding:0;border:1.5px solid var(--rule-hi);border-radius:50%;background:var(--night);color:var(--chalk-dim);font:900 12px/1 var(--body);cursor:pointer}
-.hz-c::before{content:'';position:absolute;inset:-9px}   /* a 40px target round a small mark */
-.hz-c.on{border-color:var(--flood);background:var(--flood);color:var(--flood-ink)}
-.hz-c[disabled]{cursor:default}
-.hz-c[disabled]:not(.on){display:none}
 .hz-k{position:absolute;left:36px;bottom:4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--chalk);pointer-events:none}
 .hz-k svg{width:11px;height:11px;fill:var(--night)}
 .hz-panel{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border:1.5px solid var(--flood);border-radius:8px;background:var(--panel)}
@@ -1022,6 +1017,99 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hn-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px 20px;align-items:start}
 .hn-alt{margin:0;color:var(--chalk-dim);font:700 13px/1.3 var(--body)}
 .hkt-tests .res{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+/* Head Coach v2, Stage 1 (the owner, 2026-12-21): the Key's ?, Squad Day's tick box, the Captain armband, a special skill's star and the
+   team sheet's legend, the shirt picker's info buttons and Make Captain, and a man's sheet (s-coach-player) in three columns that fit
+   667x375 and 568x320 in every language (tools/lang-screens.mjs --only head-coach --size 844x390,667x375,568x320) */
+.btn.hk-keybtn{width:44px;min-width:44px;padding:0;font:900 22px/1 var(--display)}
+.head > .hk-headbtns:has(.hk-keybtn){gap:6px}   /* the Key's ? beside Pick For Me and Back: the three in the room the two had, so a long title (Contre Pays de Galles) stays on one line with them */
+.hk-headbtns:has(.hk-keybtn) .btn.cr-headback:not(.hk-keybtn){padding-inline:11px}
+.hk-arm{display:inline-block;padding:2px 5px;border-radius:3px;background:var(--flood);color:var(--flood-ink);font:800 9px/1.1 var(--body);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}   /* the Captain armband: the word, on the captain alone */
+.hk-arm.hk-mini{width:16px;height:7px;padding:0;vertical-align:1px}
+.hk-star{width:13px;height:13px;flex:none;fill:var(--gold)}
+.hq-man.hq-pick{position:relative;display:block;padding:0;cursor:default}
+.hq-pick .hq-row{appearance:none;display:flex;flex-direction:column;justify-content:space-between;gap:2px;width:100%;min-width:0;min-height:52px;padding:4px 6px 5px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.hq-pick .hq-row .hq-meta{min-height:16px;padding-right:24px}   /* clear of the tick's box */
+.hq-tick{appearance:none;position:absolute;right:0;bottom:0;display:grid;place-items:end;width:44px;height:44px;padding:0 4px 4px 0;border:0;background:none;cursor:pointer;touch-action:manipulation}   /* the tick box: a 44 by 44 target in the row's corner, its box drawn smaller in the corner of that, under the name */
+.hq-tick svg{width:22px;height:22px;padding:3px;border:1.5px solid var(--rule-hi);border-radius:5px;background:var(--night);fill:none;stroke:transparent;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hq-tick[aria-pressed="true"] svg{border-color:var(--flood);background:var(--flood);stroke:var(--flood-ink)}
+.hq-tick[disabled]{cursor:default}
+.hz-arm{position:absolute;top:-7px;left:8px;pointer-events:none}
+.hz-star{position:absolute;top:5px;left:40px;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--night);pointer-events:none}
+.hz-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin:0;color:var(--chalk-dim);font:700 12px/1.2 var(--body)}
+.hz-legend > span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.hz-legend .hz-k{position:static;width:15px;height:15px}
+.hz-legend .hz-k svg{width:9px;height:9px}
+.hz-panel{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head head" "opts acts";row-gap:4px}
+.hz-ph{grid-area:head;max-width:none}
+.hz-opts{grid-area:opts}
+.hz-optw{display:flex;gap:4px;min-width:0}
+.hz-optw .hz-opt{flex:1 1 auto;min-width:0;padding-inline:6px}
+.btn.hz-info{flex:none;width:44px;min-width:44px;min-height:48px;padding:0;display:grid;place-items:center}
+.hz-info svg{width:16px;height:16px;fill:currentColor}
+.hz-pacts{grid-area:acts;display:flex;gap:6px}
+.btn.hz-cap{width:auto;max-width:7.6em;min-height:48px;padding-inline:10px;white-space:normal;line-height:1.1}   /* Nommer capitaine on two lines, so the three men keep their room */
+.hz-meta .hk-arm.hk-mini{flex:none}
+.hr-news .hr-man{appearance:none;display:block;width:100%;min-height:44px;margin:0;padding:8px 12px;border:1.5px solid color-mix(in srgb,var(--flood) 40%,transparent);border-radius:6px;background:var(--panel);color:var(--flood);font:700 15px/1.3 var(--body);text-align:left;cursor:pointer}
+.hy-man{appearance:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;width:100%;min-height:44px;margin:0;padding:4px 6px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel-hi);color:var(--chalk);text-align:left;cursor:pointer}
+.hy-man b{font:900 20px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow-wrap:normal}
+.hy-man > span{display:flex;align-items:center;gap:6px;color:var(--chalk-dim);font:700 13px/1.2 var(--body);white-space:nowrap;overflow-wrap:normal}
+.hy-list ul{gap:4px}
+/* a man's sheet */
+.hn-wrap > .head{flex-wrap:nowrap}   /* a man's sheet: his buttons beside his name always; a long line above it (No. 5 · Mediano d’apertura · 35 anni · Ha smesso) wraps instead */
+.hn-wrap > .head > div:first-child{flex:1 1 auto;min-width:0}
+.hn-wrap > .head .eyebrow{white-space:normal}
+.hn-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:8px;align-items:stretch}
+.hn-col{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px 10px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
+.hn-top{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.cr-ovr.hn-ovr{flex:none;min-width:56px;padding:4px 6px}
+.cr-ovr.hn-ovr b{font-size:30px}
+.hn-today{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.hn-tn{margin:0;font:900 18px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow-wrap:normal}
+.hn-today ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:1px}
+.hn-today li{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0;color:var(--chalk-dim);font:700 12px/1.1 var(--body)}
+.hn-today li span{min-width:0;overflow-wrap:normal}
+.hn-today li b{font-variant-numeric:tabular-nums;color:var(--chalk)}
+.hn-id .hk-stats{grid-template-columns:1fr;gap:2px}   /* his four counts a line each: Titulaire cette année whole */
+.hn-id .hk-stat{flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:4px;padding:2px 6px}
+.hn-id .hk-stat .lbl{font-size:10px;letter-spacing:.06em;white-space:normal;line-height:1.05;min-width:0}
+.hn-id .hk-stat b{font-size:15px}
+.hn-line{display:flex;align-items:center;gap:6px;margin:0;min-width:0;font:700 13px/1.2 var(--body);white-space:nowrap;overflow-wrap:normal}
+.hn-line > b{white-space:nowrap}
+.hn-alt{display:block;white-space:normal;color:var(--chalk-dim)}
+.hn-alt b{color:var(--chalk)}
+.btn.hn-cap{min-height:44px;padding:6px;margin-top:auto;line-height:1.1}
+.hn-arm{align-self:flex-start;margin-top:auto;font-size:11px;padding:4px 8px}
+.hn-h{margin:0;white-space:nowrap;overflow-wrap:normal}
+.hn-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.hn-bar i{display:block;background:var(--k);min-width:2px}
+.hn-parts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.hn-parts li{display:grid;grid-template-columns:minmax(0,1fr) 2.2em 2.4em;align-items:center;gap:6px;min-height:19px}
+.hn-parts .lbl{color:var(--k);font-size:11px;white-space:nowrap;overflow-wrap:normal;min-width:0}
+.hn-v{color:var(--chalk-dim);font:700 13px/1 var(--body);text-align:right;font-variant-numeric:tabular-nums}
+.hn-parts b{font:900 17px/1 var(--display);text-align:right;font-variant-numeric:tabular-nums}
+.hn-lean,.hn-rule,.hn-none{margin:0;color:var(--chalk-dim);font:700 12px/1.25 var(--body)}
+.hn-lean{color:var(--chalk);white-space:nowrap;overflow-wrap:normal}
+.hn-rule{margin-top:auto;white-space:nowrap;overflow-wrap:normal}
+.hn-traits{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.hn-trait{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hn-trait .cr-trait{align-self:flex-start;min-height:24px;padding:3px 6px;max-width:100%}
+.hn-trait .cr-trait.off{align-items:center;padding-bottom:3px}
+.hn-say{color:var(--chalk-dim);font:700 12px/1.2 var(--body);white-space:nowrap;overflow-wrap:normal;min-width:0}
+.hn-trait.off .hn-say{color:var(--k)}
+#hn-name .cr-form{max-width:420px}
+/* the Key */
+.card.hk-key{width:min(560px,100%);gap:8px;padding:12px 16px}
+.hk-key h3{font-size:28px}
+.hk-keylist{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.hk-keylist li{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:8px;min-width:0}
+.hk-km{display:flex;align-items:center;justify-content:center;gap:3px;min-height:22px}
+.hk-km .hz-k{position:static}
+.hk-km .hk-star{width:16px;height:16px}
+.hk-kt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.hk-kt b{font:800 14px/1.15 var(--body);white-space:nowrap;overflow-wrap:normal}
+.hk-kt > span{color:var(--chalk-dim);font:700 12px/1.2 var(--body)}
+.hk-amber{font-style:normal;color:var(--gold);font:700 10px/1 var(--body);letter-spacing:.04em;text-transform:uppercase}
+.btn#hk-keyclose{min-height:44px}
 @media (orientation:landscape) and (max-height:560px){
   .hk-hub .cr-card{gap:8px}
   .hk-card .cr-shirt .jersey{width:48px;height:48px}
@@ -1033,9 +1121,26 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
   #hkt-line{display:none}   /* the pools' rule is on the hub already: the four pools in 375 */
   .hr-fix{padding:10px 14px}
   .hr-fix .fx-team{font-size:24px}
+  #hy-line{display:none}   /* (21 Dec 2026, Head Coach v2) the close season's names are buttons to their sheets, 44px each: Everyone is a year older goes at this height (the ages say it), and the lists are closer, so three academy men and the buttons still fit 375 */
+  .hy-list{gap:4px;padding:6px 10px}
+  .hy-list ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}   /* two names to a row, each line free to wrap under its name */
+  .hy-man{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding-block:3px}
+  .hy-list .hy-man > span{white-space:normal;flex-wrap:wrap;gap:0 4px;font-size:12px;line-height:1.15}
+  .hz-legend{margin-top:-4px}   /* the legend close under the team sheet: Contre Pays de Galles's two-line head and the legend in 375 */
+  .hz-panel:not([hidden]) ~ .hz-legend{display:none}   /* while a shirt's picker is open it has the legend's room */
+}
+@media (orientation:landscape) and (max-height:560px) and (min-width:621px){
+  .hz-panel{grid-template-areas:"opts acts"}   /* the open card says which shirt: the picker in one row, as it was before its info buttons */
+  .hz-ph{display:none}
 }
 @media (orientation:landscape) and (max-height:340px){
-  .hr-news p{padding-block:5px}   /* Safari's 320 tall: the player of the match and two news lines (or a knockout's verdict, the player and a line) under the score, and Next, with no scroll. At 8px a line it was 11px over in every language, English too (20 Dec 2026, lang-screens head-coach/world-result) */
+  .hr-news{gap:4px}
+  .hn-col{gap:3px;padding:5px 8px}
+  .hn-id .hk-stats{gap:1px}
+  .cr-ovr.hn-ovr{padding:3px 6px}
+  .cr-ovr.hn-ovr b{font-size:26px}   /* a man's sheet in 320 tall: his column with no scroll, or very little with Make Captain and a second shirt */
+  .hr-news p{padding-block:3px}   /* Safari's 320 tall: the player of the match and two news lines (or a knockout's verdict, the player and a line) under the score, and Next, with no scroll. At 8px a line it was 11px over in every language, English too (20 Dec 2026, lang-screens head-coach/world-result); 3px and a 4px gap since the player of the match became a 44px button to his sheet (21 Dec 2026, Head Coach v2) */
+  .hr-news .hr-man{padding-block:4px}
 }
 @media (max-width:620px){
   .hk-newtop,.hn-grid,.hy-lists{grid-template-columns:1fr}
@@ -1043,8 +1148,14 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
   .hq-col{display:grid;grid-template-columns:64px repeat(auto-fill,minmax(86px,1fr));align-items:stretch}
   .hq-head{flex-direction:column;align-items:flex-start;justify-content:center}
   .hz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hz-panel{grid-template-columns:1fr}
+  .hz-panel{grid-template-columns:1fr;grid-template-areas:"head" "opts" "acts"}
   .hz-opts{grid-template-columns:1fr}
+  .btn.hn-cap{font-size:14px}   /* Nommer capitaine on one line in the sheet's narrow column */
+  .hq-col:has(.hq-pick){grid-template-columns:64px repeat(auto-fit,minmax(118px,1fr))}   /* Squad Day: a shirt's three across the width, each wide enough for his name and his tick box beside it */
+  .hq-man.hq-pick{display:flex;flex-direction:row;align-items:stretch}
+  .hq-pick .hq-row{flex:1 1 auto;width:auto;min-height:44px;justify-content:center;padding:4px 0 4px 6px}
+  .hq-pick .hq-row .hq-meta{padding-right:0}
+  .hq-tick{position:static;flex:none;place-items:center;padding:0}
 }
 /* ===== import ===== */
 /* the Add Your Team card beside Create Team: a chain link drawn in CSS */
