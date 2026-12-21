@@ -13331,7 +13331,7 @@ function dropStop(c, how, q, hitT) {                       // Smothered before t
 function applyDrop(c) {
   const g = c.g, team = g.team, kk = g.kicker, q = g.outQ, inp = inputOf(team);
   if (inp) inp.restore();
-  if (g.out === 'smothered') { put(q, stopSpot(g, q, 0.5)); q.vx = q.vy = 0; countTk(q.team, true); tackle(kk, q); return; }
+  if (g.out === 'smothered') { put(q, stopSpot(g, q, 0.5)); q.vx = q.vy = 0; countTk(q.team, true); tackle(kk, q, { heard:true }); return; }   // heard: dropStop's thud and buzz were the tackle, so play does not sound it again
   if (g.out === 'charged') { chargeDownBy(kk, q, true, stopSpot(g, q, 1.2)); return; }
   const w = toWorld(team, g.X.x, g.X.y);
   if (g.ok) { placeBall(clamp(w.x, 0, 120), clamp(w.y, 0, 70)); dropGoal(team, true); return; }

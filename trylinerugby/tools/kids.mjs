@@ -904,6 +904,21 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
   }
   globalThis.__sfxSpy = null; s.kids = keep.kids; s.played = keep.played; X.save(); D.exitMatch();
 }
+// 15b. (the review of 15, 21 Dec 2026) a drop goal Smothered is one tackle: the close-up's thud, and none again when play takes the tackle
+//      on (build 17 played 'tackle' in the close-up and again 1.17s later in play, in Kids and for adults). It still buzzes once, in the close-up
+{
+  const s = S(), keep = s.kids, cues = []; globalThis.__sfxSpy = (k, ct) => cues.push({ k, cut:!!(M() && M().cut) });
+  for (const kids of [true, false]) {
+    reseed(5); s.kids = kids;
+    T.newMatch(0, 1, { halfLen:240, diff:kids ? 0 : 1, headless:false, duels:'off', kids });
+    const c = KK.stageDrop({ x:90, y:35 }, [{ x:98, y:35, vx:-6, vy:0 }]); inp.bDown = false; KK.startDropCut(c);
+    const g = M().cut && M().cut.g; cues.length = 0;
+    run(() => g && g.out, 3000); run(() => M().phase !== 'cut', 400); for (let i = 0; i < 30; i++) T.update(STEP);
+    const imp = cues.filter(e => e.k === 'tackle' || e.k === 'hit');
+    ok(g && g.out === 'smothered' && imp.length === 1 && imp[0].cut, `${kids ? 'Kids' : 'adults'}: a drop goal Smothered is heard once, in the close-up (${g && g.out}: ${imp.map(e => e.k + (e.cut ? ' in the close-up' : ' in play')).join(', ')})`);
+  }
+  globalThis.__sfxSpy = null; s.kids = keep; D.exitMatch();
+}
 
 console.log(`${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
