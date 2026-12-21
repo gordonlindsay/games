@@ -10558,14 +10558,14 @@ function worldLeagues() {
         { id:'KTH', name:'Kathu', kit:'#f2b01e', trim:'#1b2747', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Gold Cup', place:18, w:0, d:0, l:1, pf:14, pa:15 },   // colours a free choice
         { id:'PEV', name:'Evergreens', kit:'#2050b0', trim:'#f2b01e', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Gold Cup', place:19, w:0, d:0, l:1, pf:30, pa:32 },   // colours a free choice
         { id:'LTR', name:'Louis Trichardt', kit:'#1b2747', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Gold Cup', place:20, w:0, d:0, l:1, pf:39, pa:42 },   // colours a free choice
-        { id:'PEH', name:'PE Harlequins', kit:'#1b2747', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Gold Cup', place:21, w:0, d:0, l:1, pf:14, pa:17 },   // colours a free choice
-        { id:'GRZ', name:'Grizzlies', kit:'#1b2747', trim:'#f2efe6', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Gold Cup', place:23, w:0, d:0, l:1, pf:16, pa:25 },   // colours a free choice
-        { id:'GBR', name:'Groot-Brakrivier', kit:'#1b2747', trim:'#f2efe6', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Gold Cup', place:25, w:0, d:0, l:1, pf:21, pa:48 },   // colours a free choice
-        { id:'PIR', name:'Pirates', kit:'#1b2747', trim:'#f2efe6', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Gold Cup', place:26, w:0, d:0, l:1, pf:17, pa:44 },   // colours a free choice
-        { id:'WKM', name:'Welkom', kit:'#1b2747', trim:'#f2efe6', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Gold Cup', place:27, w:0, d:0, l:1, pf:21, pa:49 },   // colours a free choice
-        { id:'YLP', name:'Young Leopards', kit:'#1b2747', trim:'#f2efe6', pace:4, power:3, handling:2, kicking:3, stamina:3, league:'Gold Cup', place:28, w:0, d:0, l:1, pf:18, pa:66 },   // colours a free choice
-        { id:'NLS', name:'Nelspruit', kit:'#1b2747', trim:'#f2efe6', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Gold Cup', place:29, w:0, d:0, l:1, pf:7, pa:62 },   // colours a free choice
-        { id:'BOS', name:'Bethlehem', kit:'#1b2747', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Gold Cup', place:32, w:0, d:0, l:1, pf:3, pa:105 },   // colours a free choice
+        { id:'PEH', name:'PE Harlequins', kit:'#00827f', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Gold Cup', place:21, w:0, d:0, l:1, pf:14, pa:17 },   // colours a free choice
+        { id:'GRZ', name:'Grizzlies', kit:'#5a5f66', trim:'#f2b01e', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Gold Cup', place:23, w:0, d:0, l:1, pf:16, pa:25 },   // colours a free choice
+        { id:'GBR', name:'Groot-Brakrivier', kit:'#6b3e1f', trim:'#f2efe6', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Gold Cup', place:25, w:0, d:0, l:1, pf:21, pa:48 },   // colours a free choice
+        { id:'PIR', name:'Pirates', kit:'#a3c93a', trim:'#1c1c1c', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Gold Cup', place:26, w:0, d:0, l:1, pf:17, pa:44 },   // colours a free choice
+        { id:'WKM', name:'Welkom', kit:'#1d4fa0', trim:'#f2efe6', hoops:true, pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Gold Cup', place:27, w:0, d:0, l:1, pf:21, pa:49 },   // colours a free choice
+        { id:'YLP', name:'Young Leopards', kit:'#0f5a32', trim:'#f2b01e', hoops:true, pace:4, power:3, handling:2, kicking:3, stamina:3, league:'Gold Cup', place:28, w:0, d:0, l:1, pf:18, pa:66 },   // colours a free choice
+        { id:'NLS', name:'Nelspruit', kit:'#7c1431', trim:'#f2efe6', hoops:true, pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Gold Cup', place:29, w:0, d:0, l:1, pf:7, pa:62 },   // colours a free choice
+        { id:'BOS', name:'Bethlehem', kit:'#14235a', trim:'#d8a823', hoops:true, pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Gold Cup', place:32, w:0, d:0, l:1, pf:3, pa:105 },   // colours a free choice
       ] },
       { key:'za3', name:K_('Universities'), home:'RSA', level:3, slugs:null, clubs:[
         { id:'HTF', name:'Tuks', kit:'#16166b', trim:'#f5af00', hoops:true, pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Varsity Cup', place:1, w:6, d:0, l:1, pf:287, pa:154 },   // colours a free choice

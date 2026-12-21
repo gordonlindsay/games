@@ -7972,7 +7972,7 @@
         },
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "HSP",
@@ -8050,7 +8050,7 @@
         "played": 15,
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "SKW",
@@ -8099,7 +8099,7 @@
         },
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "TYG",
@@ -8133,7 +8133,7 @@
         "played": 15,
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "FBY",
@@ -8169,7 +8169,7 @@
         "played": 15,
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "KRV",
@@ -8203,7 +8203,7 @@
         "played": 15,
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "BRF",
@@ -8237,7 +8237,7 @@
         "played": 15,
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "PMR",
@@ -8273,7 +8273,7 @@
         "played": 15,
         "nameConfidence": "disputed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "FHK",
@@ -8307,7 +8307,7 @@
         "played": 15,
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "UML",
@@ -8342,7 +8342,7 @@
         "played": 15,
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "NRH",
@@ -8399,7 +8399,7 @@
         },
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "CRV",
@@ -8457,7 +8457,7 @@
         },
         "nameConfidence": "disputed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "BKP",
@@ -8510,7 +8510,7 @@
         },
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "GDS",
@@ -8566,7 +8566,7 @@
         },
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "RDF",
@@ -8614,7 +8614,7 @@
         },
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "VRN",
@@ -8667,7 +8667,7 @@
         },
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "CEN",
@@ -8720,7 +8720,7 @@
         "nameConfidence": "confirmed"
       },
       "idNote": "CNT in the research: a code the name filter turns away (tools/names.mjs), so CEN",
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "NWV",
@@ -8773,7 +8773,7 @@
         },
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "SDH",
@@ -8819,7 +8819,7 @@
         },
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "NWC",
@@ -8873,7 +8873,7 @@
         },
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "WRV",
@@ -8925,7 +8925,7 @@
         },
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "SBN",
@@ -8977,7 +8977,7 @@
         },
         "nameConfidence": "disputed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "KTH",
@@ -9029,7 +9029,7 @@
         },
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "PEV",
@@ -9075,7 +9075,7 @@
         },
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "LTR",
@@ -9126,7 +9126,7 @@
         },
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "PEH",
@@ -9143,7 +9143,7 @@
       "l": 1,
       "pf": 14,
       "pa": 17,
-      "kit": "#1b2747",
+      "kit": "#00827f",
       "trim": "#f2efe6",
       "hoops": false,
       "kitConfidence": "guess",
@@ -9173,7 +9173,7 @@
         },
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "GRZ",
@@ -9190,8 +9190,8 @@
       "l": 1,
       "pf": 16,
       "pa": 25,
-      "kit": "#1b2747",
-      "trim": "#f2efe6",
+      "kit": "#5a5f66",
+      "trim": "#f2b01e",
       "hoops": false,
       "kitConfidence": "guess",
       "realName": "Grizzlies Rugby Club (Tuine Sport Club)",
@@ -9220,7 +9220,7 @@
         },
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "GBR",
@@ -9236,7 +9236,7 @@
       "l": 1,
       "pf": 21,
       "pa": 48,
-      "kit": "#1b2747",
+      "kit": "#6b3e1f",
       "trim": "#f2efe6",
       "hoops": false,
       "kitConfidence": "guess",
@@ -9271,7 +9271,7 @@
         },
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "PIR",
@@ -9288,8 +9288,8 @@
       "l": 1,
       "pf": 17,
       "pa": 44,
-      "kit": "#1b2747",
-      "trim": "#f2efe6",
+      "kit": "#a3c93a",
+      "trim": "#1c1c1c",
       "hoops": false,
       "kitConfidence": "guess",
       "realName": "Pirates RFC (Johannesburg)",
@@ -9324,7 +9324,7 @@
         },
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "WKM",
@@ -9340,9 +9340,9 @@
       "l": 1,
       "pf": 21,
       "pa": 49,
-      "kit": "#1b2747",
+      "kit": "#1d4fa0",
       "trim": "#f2efe6",
-      "hoops": false,
+      "hoops": true,
       "kitConfidence": "guess",
       "realName": "Welkom Rugby Club",
       "area": "Griffons",
@@ -9375,7 +9375,7 @@
         },
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (hooped: every plain colour of the free set is worn there already)."
     },
     {
       "id": "YLP",
@@ -9392,9 +9392,9 @@
       "l": 1,
       "pf": 18,
       "pa": 66,
-      "kit": "#1b2747",
-      "trim": "#f2efe6",
-      "hoops": false,
+      "kit": "#0f5a32",
+      "trim": "#f2b01e",
+      "hoops": true,
       "kitConfidence": "guess",
       "realName": "Young Leopards (\"Amahobohobo\")",
       "area": "Border",
@@ -9423,7 +9423,7 @@
         },
         "nameConfidence": "inferred"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (hooped: every plain colour of the free set is worn there already)."
     },
     {
       "id": "NLS",
@@ -9439,9 +9439,9 @@
       "l": 1,
       "pf": 7,
       "pa": 62,
-      "kit": "#1b2747",
+      "kit": "#7c1431",
       "trim": "#f2efe6",
-      "hoops": false,
+      "hoops": true,
       "kitConfidence": "guess",
       "realName": "Nelspruit RFC",
       "area": "Pumas",
@@ -9475,7 +9475,7 @@
         },
         "nameConfidence": "disputed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (hooped: every plain colour of the free set is worn there already)."
     },
     {
       "id": "BOS",
@@ -9491,9 +9491,9 @@
       "l": 1,
       "pf": 3,
       "pa": 105,
-      "kit": "#1b2747",
-      "trim": "#f2efe6",
-      "hoops": false,
+      "kit": "#14235a",
+      "trim": "#d8a823",
+      "hoops": true,
       "kitConfidence": "guess",
       "realName": "Bethlehem Oud-Skoliere (old boys)",
       "area": "Griffons (inferred)",
@@ -9520,7 +9520,7 @@
         },
         "nameConfidence": "confirmed"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (hooped: every plain colour of the free set is worn there already)."
     },
     {
       "id": "HTF",
@@ -10465,7 +10465,7 @@
         "nameConfidence": "confirmed",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "GAR",
@@ -10499,7 +10499,7 @@
         "nameConfidence": "confirmed",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "HLC",
@@ -10772,7 +10772,7 @@
         "nameConfidence": "coined",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "QCO",
@@ -10976,7 +10976,7 @@
         "nameConfidence": "confirmed",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "GRM",
@@ -11145,7 +11145,7 @@
         "nameConfidence": "coined",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "DVH",
@@ -11488,7 +11488,7 @@
         "nameConfidence": "confirmed",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "DMV",
@@ -11624,7 +11624,7 @@
         "nameConfidence": "inferred",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "RTB",
@@ -11659,7 +11659,7 @@
         "nameConfidence": "coined",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "MDB",
@@ -11693,7 +11693,7 @@
         "nameConfidence": "coined",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "EGJ",
@@ -11728,7 +11728,7 @@
         "nameConfidence": "confirmed",
         "ageBand": "under-19 (a school 1st XV): the Juniors age band"
       },
-      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list."
+      "kitNote": "Colours a free choice: no kit source found. Picked to stand apart from its list (a shirt colour no other side of the list wears)."
     },
     {
       "id": "BSH",

@@ -40,6 +40,10 @@ const WORLD = X.TEAM_LISTS.filter(l => l.world), CLUBS = WORLD.flatMap(l => l.te
   ok(RES.clubs.every(c => { const t = CLUBS.find(x => x.id === c.id); return t && t.name === (c.webName || c.name) && t.kit === c.kit && t.trim === c.trim && !!t.hoops === !!c.hoops && t.league === c.league && t.place === c.place && ['w', 'd', 'l', 'pf', 'pa'].every(k => t[k] === c[k]); }), 'each club as the research has it: name, kit, trim, hoops, league, place and line');
   ok(CLUBS.every(t => !('full' in t) && !RES.clubs.some(c => c.realName && t.name === c.realName && c.country === 'ARG')), 'no club carries its real name into the game (no full name; Argentina by place)');
   ok(CLUBS.every(t => /^#[0-9a-f]{6}$/.test(t.kit) && /^#[0-9a-f]{6}$/.test(t.trim) && t.kit !== t.trim), 'every club a kit and a trim, two colours');
+  // a free kit (no source at all) stands apart: no two in a list alike, none as a sourced side's of its list (the Gold Cup's 23 free kits once fell on one navy for nine)
+  const kitOf = c => `${c.kit} ${c.trim} ${!!c.hoops}`, freeKit = c => c.kitConfidence === 'guess' && /^Colours a free choice: no kit source found/.test(c.kitNote || '');
+  const alike = [...new Set(RES.clubs.map(c => c.list))].filter(k => { const cs = RES.clubs.filter(c => c.list === k), fr = cs.filter(freeKit).map(kitOf); return new Set(fr).size !== fr.length || cs.some(c => !freeKit(c) && fr.includes(kitOf(c))); });
+  ok(!alike.length, `no two free kits alike in a list, and none as a sourced kit there (${alike.join(', ') || RES.clubs.filter(freeKit).length + ' free kits'})`);
   ok(WORLD.map(l => l.name).join() === 'France 2,France 3,France 4,Spain,Spain 3,Italy 2,Italy 3,Japan 2,Japan 3,Japan 4,Buenos Aires,Argentina Interior,Western Cape,South Africa 3,Universities,Universities 2,Schools', 'each list named by its country and level, as England 2 is (Buenos Aires and Western Cape by their region, Universities and Schools plainly), never by a competition');
   // South Africa (21 Dec 2026): its schools by their 2025 rank alone, no line; and the sides its tables count that are not on its lists
   const za5 = X.TEAM_LISTS.find(l => l.key === 'za5').teams;
