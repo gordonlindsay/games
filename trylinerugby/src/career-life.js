@@ -246,12 +246,21 @@ function careerLifeRender(cr) {
    Day are each picked.
    The review of the hold (21 Dec 2026): a click inside the hold, then Tab and Enter, had Enter read as that click's press, seconds later,
    so no key press counted on the card, the hub or Squad Day until the next tap. A key going down forgets the last press: Enter's click,
-   which has no count, is then the keyboard's, never held. */
+   which has no count, is then the keyboard's, never held.
+   The review of that (21 Dec 2026): a controller's B, Android's Back, or a click with neither a pointer nor a key behind it (a screen
+   reader's), seconds after such a tap, was still read as the tap's press and held for good. A press is now only ever its own click's:
+   the first click after it goes down (careerTapN), within CAREER_TAP_LATE of its lift, never a later one; a press the browser cancels
+   (a scroll) has none. And B and Android's Back are a controller's presses (navBack clicks through navClick), held as A is. */
+const CAREER_TAP_LATE = 1000;                        // ms from a finger's lift to its click: a phone's click comes at once, never this late
 let careerAskAt = -Infinity, careerDownAt = -Infinity, careerHeldAt = -Infinity;   // when the card last came up (careerOpen); when a finger or a button last went down; when a press was last held
-document.addEventListener('pointerdown', () => { careerDownAt = performance.now(); }, true);
-document.addEventListener('keydown', () => { careerDownAt = -Infinity; }, true);
+let careerUpAt = -Infinity, careerOwn = false, careerClicks = 0, careerTapN = -1;   // when it was lifted (Infinity while down); a press waiting for its click; clicks so far; which of them was a press's own
+document.addEventListener('pointerdown', () => { careerDownAt = performance.now(); careerUpAt = Infinity; careerOwn = true; }, true);
+document.addEventListener('pointerup', () => { careerUpAt = performance.now(); }, true);
+document.addEventListener('pointercancel', () => { careerUpAt = performance.now(); careerOwn = false; }, true);
+document.addEventListener('keydown', () => { careerOwn = false; }, true);
+window.addEventListener('click', () => { careerClicks++; careerTapN = careerOwn && performance.now() - careerUpAt < CAREER_TAP_LATE ? careerClicks : -1; careerOwn = false; }, true);   // the window's, before any button's own listener
 function careerTapEarly(e, at) {
-  const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing, down = !pad && careerDownAt > at;
+  const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing, down = !pad && careerTapN === careerClicks && careerDownAt > at;
   if (!pad && !(e && e.detail) && !down) return false;        // the keyboard's Enter: never held
   const held = now - at < CAREER_PICK_HOLD || (down && careerDownAt - at < CAREER_PICK_HOLD) || (careerHeldAt > at && now - careerHeldAt < CAREER_PICK_HOLD);
   if (held) careerHeldAt = now;

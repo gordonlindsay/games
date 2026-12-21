@@ -1314,5 +1314,32 @@ async function tapThrough(browser, base, SAVE) {
     ok(found && got.done, `${name}: a click inside the hold, then Tab and Enter 1.5s on: Enter counts (Tab reached ${key}: ${found}; ${JSON.stringify(got)})`);
     ok(!errors.length, `${name}, the keyboard after a click: no page errors (${errors.join('; ')})`);
     await ctx.close();
+  }  // (21 Dec 2026, the review of the keyboard fix) a tap inside the hold was still read as the press of whatever clicked next, if not a key:
+  // a controller's B, Android's Back and a click with neither a pointer nor a key (a screen reader's) were held for good, seconds on. A press
+  // is now only its own click's, and B and Android's Back are a controller's presses: held the moment the card is up, counted 1.5s on
+  for (const [name, F, act, done] of [
+    ['the dilemma card, a controller\'s B', FLOWS['Start Career'], 'window.__tryline.navBack(0)', 'on === "s-home"'],
+    ['the dilemma card, Android\'s Back', FLOWS['Start Career'], 'window.__tryline.native.back()', 'on === "s-home"'],
+    ['the dilemma card, a click with neither a pointer nor a key on a choice', FLOWS['Start Career'], 'document.querySelector("#cr-dilemma .cr-opt").click()', 'l === "dilemma"'],
+    ['the Career hub, a controller\'s B', HUB, 'window.__tryline.navBack(0)', 'on === "s-home"'],
+  ]) {
+    const { ctx, page, errors } = await open(844, 390, true); await F.setup(page);
+    const b = await box(page, F.btn), p = { x:b.l + b.w/2, y:b.t + b.h/2 };
+    await page.touchscreen.tap(p.x, p.y); await wait(100); await page.touchscreen.tap(p.x, p.y);   // a double tap: its second inside the hold
+    await wait(1500);
+    const got = await page.evaluate(([a, d]) => { new Function(a)(); const l = window.__tryline.career.last()?.kind || null, on = [...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join(); return { l, on, done:new Function('l', 'on', 'return ' + d)(l, on) }; }, [act, done]);
+    ok(got.done, `${name}: a double tap, its second inside the hold, then 1.5s on: it counts (${JSON.stringify(got)})`);
+    ok(!errors.length, `${name}, after a tap: no page errors (${errors.join('; ')})`);
+    await ctx.close();
+  }
+  for (const [name, act] of [['a controller\'s B', 'window.__tryline.navBack(0)'], ['Android\'s Back', 'window.__tryline.native.back()']]) {
+    const { ctx, page, errors } = await open(844, 390, false); await FLOWS['Start Career'].setup(page);
+    await page.evaluate(() => { const T = window.__tryline; T.home.ring(document.getElementById('cn-go')); T.navPress(0); });   // Start Career with a controller
+    const at = () => page.evaluate(() => { const on = [...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join(); return on + (on === 's-career' && !document.getElementById('cr-ask').hidden ? ' card' : ''); });
+    await wait(100); await page.evaluate(a => new Function(a)(), act); const held = await at();
+    await wait(550); await page.evaluate(a => new Function(a)(), act); const then = await at();
+    ok(held === 's-career card' && then === 's-home', `${name} 100ms after the card comes up is held, as A is; 550ms on it goes to the menu (${held}; ${then})`);
+    ok(!errors.length, `${name} on the card: no page errors (${errors.join('; ')})`);
+    await ctx.close();
   }
 }

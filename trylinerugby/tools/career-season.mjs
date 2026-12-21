@@ -686,10 +686,12 @@ async function browserChecks() {
         await new Promise(r => setTimeout(r, T.careerLife.hold + 50));
         T.navPress(0); out.after = [screen(), !$('cr-ask').hidden, !$('cr-play').hidden, T.debug.focus() && T.debug.focus().id];
         T.career.set(null); T.debug.goHome(); (0, eval)(src);
+        T.navBack(0); out.backHeld = screen() === 's-career' && !$('cr-ask').hidden;   // B is a controller's press too (21 Dec 2026): held as A is, the card just up
+        await new Promise(r => setTimeout(r, T.careerLife.hold + 50));
         T.navBack(0); out.back = [screen(), !!T.debug.focus() && T.debug.focus().id];
         return out;
       }, PRELUDE + '\n' + STATES['hub-dilemma']);
-      ok(card.open && card.first === '0' && card.held && json(card.after) === json(['s-career', false, true, 'cr-play']) && card.back[0] === 's-home', `${w}x${h}: the dilemma card: a picture on each choice, the first press on the first choice, pressed it answers and the hub is back with the ring on Play Match, B goes to the menu (${json(card)})`);
+      ok(card.open && card.first === '0' && card.held && json(card.after) === json(['s-career', false, true, 'cr-play']) && card.backHeld && card.back[0] === 's-home', `${w}x${h}: the dilemma card: a picture on each choice, the first press on the first choice, pressed it answers and the hub is back with the ring on Play Match, B held the card just up, then goes to the menu (${json(card)})`);
       await page.evaluate(src => { (0, eval)(src); document.querySelector('#cr-dilemma .cr-opt').focus(); }, PRELUDE + '\n' + STATES['hub-dilemma']);
       await page.keyboard.press('Enter');
       const keys = await page.evaluate(() => [document.activeElement && document.activeElement.id, document.getElementById('cr-ask').hidden, document.getElementById('cr-play').hidden]);

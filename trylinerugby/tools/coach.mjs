@@ -517,6 +517,18 @@ await (async () => {
       ok(!errors.length, `Squad Day, the keyboard after a click: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
+    // (21 Dec 2026, the review of the keyboard fix) a tap inside the hold was still read as the press of whatever clicked next, if not a key:
+    // a controller's B, or a click on a man with neither a pointer nor a key (a screen reader's), was held for good. Now each counts 1.5s on
+    for (const [name, act, done] of [["a controller's B", 'window.__tryline.navBack(0)', a => a[1] === 's-coach'], ['a click on a man with neither a pointer nor a key', 'document.querySelector("#hq-cols [data-id]").click()', a => a[0] && a[0].length !== H.HC.squad]]) {
+      const { ctx, page, errors, b } = await open(844, 390, true), p = { x:b.l + b.w/2, y:b.t + b.h/2 };
+      await page.touchscreen.tap(p.x, p.y); await wait(100); await page.touchscreen.tap(p.x, p.y);   // a double tap on Pick Squad: its second inside the hold
+      await wait(1500); const before = JSON.parse(await read(page));
+      await page.evaluate(a => new Function(a)(), act); await wait(150);
+      const after = JSON.parse(await read(page));
+      ok(before[1] === 's-coach-squad' && before[0].length === H.HC.squad && done(after), `Squad Day: a double tap on Pick Squad, then ${name} 1.5s on: it counts (${before[1]}, ${before[0] && before[0].length} picked; then ${after[1]}, ${after[0] && after[0].length})`);
+      ok(!errors.length, `Squad Day, ${name} after a tap: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
   } finally { await browser.close(); server.close(); }
 })();
 
