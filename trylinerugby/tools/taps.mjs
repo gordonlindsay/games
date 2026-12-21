@@ -49,6 +49,17 @@ const SEEDS = {
   duel:'T.sduel.open()',
   store:"T.debug.goHome(); T.store.gate('hard', () => {})",
   pause:"T.debug.openTeams('quick'); document.getElementById('t-go').click(); await new Promise(r => setTimeout(r, 1500)); T.debug.pause()",
+  // (the review of the hold, 21 Dec 2026: the map never reached these) the setup, Players, Create Team and Name Your Squad, a cup, the Trophy
+  // Cabinet, Head Coach's season's end and its close, and half time's card
+  setup:'T.profile.open()',
+  players:"T.players.open('team')",
+  build:'T.stamina.openBuilder(null)',
+  squad:'T.stamina.openBuilder(null); T.names.open()',
+  cup:"T.debug.goHome(); const K = T.cups; K.set(K.cupNew('world', { user:T.teams.natList('men').find(t => t.id === 'ENG'), cat:'men' })); K.render(); for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== 's-cup'",
+  cabinet:"T.debug.goHome(); T.cups.renderCabinet('home-history'); for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== 's-cabinet'",
+  coachEnd:"const H = T.coach; H.start({ nat:'ENG', cat:'men' }); H.announce(H.squadPick(H.get())); while (H.get().stage === 'tests') H.sim(); H.hub()",
+  coachClose:"const H = T.coach; H.start({ nat:'ENG', cat:'men' }); H.announce(H.squadPick(H.get())); while (H.get().stage === 'tests') H.sim(); H.advance(); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); H.hub()",
+  half:"T.debug.openTeams('quick'); document.getElementById('t-go').click(); await new Promise(r => setTimeout(r, 1500)); document.getElementById('md-skip').click(); T.debug.showBreak('half')",   // the intro over, as it is 40 minutes in (its Skip intro, 3.8s long, was still up)
 };
 const SIZES = [[844, 390], [667, 375], [568, 320]], DELAYS = [30, 120, 210, 300];
 const LEAVE = /Language|Privacy|Support|Install|Delete|Remove|Reset|Restore|Buy|Unlock|Restore Purchases|£/i;   // leaves the page, pays, or wipes a save: not pressed here
@@ -62,7 +73,7 @@ const LOG = () => {
   addEventListener('click', e => { const c = e.tapsOn; if (c) window.__taps.push(['click', performance.now(), c.id || c.className || c.tagName]); });
 };
 const FP = `(() => { if (!window.__tryline || window.__tapsMark !== 1) return 'reloaded'; const T = window.__tryline, scr = [...document.querySelectorAll('.screen')].find(s => !s.hidden), mods = [...document.querySelectorAll('.modal')].filter(m => !m.hidden).map(m => m.id);
-  const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-squad' ? (document.getElementById('hq-go').hidden ? 'view' : 'pick') : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its squad to pick or to look at
+  const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-squad' ? (document.getElementById('hq-go').hidden ? 'view' : 'pick') : scr && scr.id === 's-setup' && T.profile.run() ? 'step' + T.profile.run().step : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its squad to pick or to look at; the setup's step
   return [scr ? scr.id : '-', step, mods.join('+'), T.M && !T.M.demo ? 'match' : ''].join('|'); })()`;
 const VIS = `const vis = e => !e.hidden && !e.closest('[hidden]') && !e.disabled && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';
   const CTRL = 'button, a[href], [role=button], [role=tab], summary, label, input[type=checkbox], input[type=radio], [data-id], [data-o], [data-v]';
@@ -148,7 +159,7 @@ try {
   await pool(jobs, async (job, pageFor) => {
     const { t, k, d } = job, page = await pageFor(k), touch = k.endsWith('touch');
     const tap = q => (touch ? page.touchscreen.tap(q.x, q.y) : page.mouse.click(q.x, q.y));
-    for (let attempt = 0; attempt < 3; attempt++) {   // a busy machine can be slower than a finger: a try whose second press came too late is tried again
+    for (let attempt = 0; attempt < 5; attempt++) {   // a busy machine can be slower than a finger: a try whose second press came too late is tried again
       page.errors.length = 0; job.third = null;
       if (!await at(page, t.seed, t.path, true)) { job.skip = 'its screen would not come up'; return; }
       const p = await page.evaluate(s => {   // a point on the button the finger can reach: its middle, or the first point on it that is not covered
@@ -174,7 +185,7 @@ try {
       const downs = r.log.filter(e => e[0] === 'down'), clicks = r.log.filter(e => e[0] === 'click');
       const first = clicks.find(e => !downs[1] || e[1] < downs[1][1]);   // the first tap's click, logged once its listeners have run: the new screen is up
       job.gap = downs[1] && first ? downs[1][1] - first[1] : null;
-      if (job.gap != null && job.gap > 320 && attempt < 2) continue;
+      if (job.gap != null && job.gap > 320 && attempt < 4) continue;
       job.fp2 = r.fp; job.on = r.on; job.under = r.under;
       job.landed = clicks.filter(e => downs[1] && e[1] > downs[1][1]).map(e => e[2]);
       if (job.fp1 === t.from) { job.skip = 'no screen change at this size'; return; }
@@ -204,13 +215,16 @@ try {
       if (j.third && !j.third.length) late.push(`${j.k}: ${j.on}`);
       if (j.errors.length) bad.push(`${j.k}: page errors ${j.errors.join('; ')}`);
     }
+    // (the review of the hold, 21 Dec 2026) a button whose every try was skipped or too slow would pass untested: at least one of its six must count
+    const counted = js.filter(j => !j.error && !j.skip && !(j.gap != null && j.gap > 320)).length;
+    ok(counted > 0, `${key}: double-tapped at least once (${counted} of ${js.length}: ${js.filter(j => j.skip || j.gap > 320).map(j => `${j.k} ${j.skip || 'too slow five times'}`).join('; ') || 'none skipped'})`);
     const went = js.find(j => j.fp1);
     ok(!bad.length, `${key} -> ${went ? went.fp1.replace(/\|+$/, '') : '?'}: a double tap's second presses nothing (${bad.join('; ') || js.filter(j => !j.skip).map(j => `${j.k} ${Math.round(j.gap)}ms on ${j.on || 'nothing'}`).join('; ')})`);
     ok(!late.length, `${key}: the same tap 500ms after the second is pressed (${late.join('; ') || 'all'})`);
   }
   gaps.sort((a, b) => a - b);
 
-  console.log(`Double taps: ${jobs.length - skipped - slow} (${skipped} not on the screen or no screen change at that size, ${slow} too slow three times on a busy machine); the second landing on a control of the new screen ${collisions} times (the rest on bare screen, the deliberate tap then on its nearest control: ${nearest}); from the new screen up to the second press ${Math.round(gaps[0])} to ${Math.round(gaps[gaps.length - 1])}ms`);
+  console.log(`Double taps: ${jobs.length - skipped - slow} (${skipped} not on the screen or no screen change at that size, ${slow} too slow five times on a busy machine); the second landing on a control of the new screen ${collisions} times (the rest on bare screen, the deliberate tap then on its nearest control: ${nearest}); from the new screen up to the second press ${Math.round(gaps[0])} to ${Math.round(gaps[gaps.length - 1])}ms`);
   // 4. a controller mashed (the review of the hold, 21 Dec 2026): A on a button that changes screen, then A again and again, 150 to 350ms
   //    apart. The first A on the new screen only puts the ring on, with no click to hold, and the third A pressed the screen's own button
   //    (Pick Team's Play: the match, past the team sheet; Pick Squad's Announce Squad; Take the Job's Pick Squad). Each A after the first
