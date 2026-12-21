@@ -23,6 +23,9 @@
      nation's row in a skill (the plan's growth runaway: rival nations never change). From 30 he declines, faster from 32; he retires
      between 32 and 34 (HC.retire). Two or three academy players (19 to 21) join each close season, more if the pool is short; where the
      pool would pass HC.max, the oldest men with the fewest starts that year retire to make room (players leave only by retiring).
+   - Your coaching (Head Coach v2 Stage 3, the owner's decisions of 21 Dec 2026): the year's growth rate x (1 + 0.10 sp/st + 0.05 sw/st), his
+     starts under Play (sp) and Watch (sw) over all his starts (hcGrowth), before his potential and the cap: faster, never higher. Each man
+     keeps last year's change (dl) and the part of it his coaching gave (dc), shown as "From Your Coaching: +1 Pace".
    - Kids (kidsLevel): no knocks, and nobody is ever Spent.
    ========================================================= */
 const HC = {
@@ -43,6 +46,7 @@ const HC = {
   retire:{ 32:0.35, 33:0.6, 34:1 },                   // the chance he retires at each age at the close season (34 always)
   academy:[2, 3], youth:[19, 21],                     // academy players a close season, and their ages
   caps:[25, 50, 75, 100],                             // the caps the news marks
+  grow:{ play:0.10, watch:0.05 },                     // the year's growth rate for each start under Play and under Watch, over all his starts (hcGrowth): Instant adds nothing
   gap:[0, 0.25, 0.5],                                 // the second and third man at a shirt, below the first, in pips
 };
 const HC_KEYS = ['pace', 'power', 'handling', 'kicking', 'stamina'];   // a man's skills, in ABILITIES order
@@ -154,8 +158,12 @@ function hcCalibrate(seven, row) {
 const hcCap = (row, pos, i) => Math.round(Math.min(99, hcPts(Math.min(5, row[i] + HC.over + HC_PROFILE[pos][i]))));
 
 /* ---------- the pool ---------- */
+/* Head Coach v2 Stage 3's fields on every man, as he is made and as an older save's man loads (hcManClean): his starts this year under Play
+   (sp) and under Watch (sw), last close season's change in each skill (dl) and the part of it his coaching gave (dc), and his Tests' tallies
+   (t: tries, tackles, goals, player of the match). */
+const hcManNew = () => ({ sp:0, sw:0, dl:[0, 0, 0, 0, 0], dc:[0, 0, 0, 0, 0], t:[0, 0, 0, 0] });
 function hcManMake(R, o) {
-  const m = { id:o.id, s:o.s, age:o.age, pos:o.pos, alt:0, sk:o.sk, pot:o.pot, caps:o.caps, form:0, fit:0, knock:false, st:0 };
+  const m = { id:o.id, s:o.s, age:o.age, pos:o.pos, alt:0, sk:o.sk, pot:o.pot, caps:o.caps, form:0, fit:0, knock:false, st:0, ...hcManNew() };
   if (R() < 0.6) { const alts = HC_ALT[o.pos]; m.alt = alts[Math.floor(R()*alts.length)]; }
   return m;
 }
@@ -275,28 +283,52 @@ function hcFitness(squad, xi, more = true) {
 const hcRest = men => { for (const m of men) { m.fit = 0; m.knock = false; } };   // between windows: every man fresh, every knock served
 
 /* ---------- the close season ---------- */
-/* A year on for one man: his growth (or decline) by age and starts, then a year older. */
-function hcDevelop(m, row) {
-  const rate = m.caps === 0 ? HC.dev.rate[0] : m.st >= HC.dev.starts ? HC.dev.rate[2] : HC.dev.rate[1];
-  if (m.age < HC.old) {
-    let gain = Math.min(m.pot, Math.round(HC.dev.pts*HC_KEYS.length*rate*(m.age < HC.peak ? 1 : HC.dev.prime)));
-    const w = HC_KEYS.map(k => HC_W[k][m.pos - 1]), sum = w.reduce((a, b) => a + b, 0);
-    let added = 0;
-    for (let n = 0; n < 3 && gain > 0; n++) {          // spread by his shirt's weights; what a capped skill cannot take goes to the others
-      let used = 0;
-      HC_KEYS.forEach((k, i) => {
-        const room = hcCap(row, m.pos, i) - m.sk[i], add = Math.min(Math.max(0, room), Math.round(gain*w[i]/sum), gain - used);   // never more than is left: five roundings up would pass his potential (tools/coach.mjs)
-        m.sk[i] += add; used += add;
-      });
-      added += used; gain -= used;
-      if (!used) break;
+/* The coaching's part in a year's growth (Head Coach v2 Stage 3, the owner's decisions of 21 Dec 2026): each Test he started under Play adds
+   HC.grow.play to the year's rate, each under Watch HC.grow.watch, over all his starts that year, so rate x (1 + 0.10 sp/st + 0.05 sw/st).
+   Instant adds nothing, and a start on Kids is never counted under either (hcRecord), so Kids grows at today's rate. */
+function hcGrowth(m) {
+  const st = m.st | 0, sp = Math.min(st, m.sp | 0), sw = Math.min(st - sp, m.sw | 0);   // never more of them than his starts
+  return st > 0 ? 1 + (HC.grow.play*sp + HC.grow.watch*sw)/st : 1;
+}
+/* A year's growth for a man under HC.old, at the rate times mult: skill points spread by his shirt's weights. The rate is multiplied before
+   his potential and the cap (hcCap) are applied, so the coaching makes him grow faster, never past either: a higher speed, not a higher
+   ceiling (tools/coach-talks.mjs). */
+function hcGrow(m, row, mult) {
+  const rate = (m.caps === 0 ? HC.dev.rate[0] : m.st >= HC.dev.starts ? HC.dev.rate[2] : HC.dev.rate[1])*mult;
+  let gain = Math.min(m.pot, Math.round(HC.dev.pts*HC_KEYS.length*rate*(m.age < HC.peak ? 1 : HC.dev.prime)));
+  const w = HC_KEYS.map(k => HC_W[k][m.pos - 1]), sum = w.reduce((a, b) => a + b, 0);
+  let added = 0;
+  for (let n = 0; n < 3 && gain > 0; n++) {            // spread by his shirt's weights; what a capped skill cannot take goes to the others
+    let used = 0;
+    HC_KEYS.forEach((k, i) => {
+      const room = hcCap(row, m.pos, i) - m.sk[i], add = Math.min(Math.max(0, room), Math.round(gain*w[i]/sum), gain - used);   // never more than is left: five roundings up would pass his potential (tools/coach.mjs)
+      m.sk[i] += add; used += add;
+    });
+    if (!used) for (const i of HC_KEYS.map((k, i) => i).sort((x, y) => w[y] - w[x])) {   // a remainder too small to spread (each share rounds to 0): to his shirt's most weighted skills with room, so none is left over for good, and a faster year never ends at a different ceiling (tools/coach-talks.mjs)
+      const add = Math.min(Math.max(0, hcCap(row, m.pos, i) - m.sk[i]), gain - used);
+      m.sk[i] += add; used += add;
     }
-    m.pot = Math.max(0, m.pot - added);
+    added += used; gain -= used;
+    if (!used) break;
+  }
+  m.pot = Math.max(0, m.pot - added);
+}
+/* A year on for one man: his growth (or decline) by age and starts, then a year older. His change in each skill is kept for his sheet and
+   the close season's list (dl), and the part of it his coaching gave (dc: the same year grown again at today's rate, the difference, never
+   more than he grew). */
+function hcDevelop(m, row) {
+  const before = m.sk.slice(), mult = hcGrowth(m);
+  let plain = null;
+  if (m.age < HC.old) {
+    if (mult > 1) { const c = { ...m, sk:m.sk.slice() }; hcGrow(c, row, 1); plain = c.sk; }
+    hcGrow(m, row, mult);
   } else {
     const x = m.age >= HC.dev.late ? 2 : 1;
     HC_KEYS.forEach((k, i) => { m.sk[i] = clamp(m.sk[i] - HC.dev.decline[i]*x, 1, 99); });
   }
-  m.age++; m.st = 0; m.form = 0; m.fit = 0; m.knock = false;
+  m.dl = m.sk.map((v, i) => v - before[i]);
+  m.dc = m.sk.map((v, i) => (plain ? Math.max(0, Math.min(v - plain[i], m.dl[i])) : 0));
+  m.age++; m.st = 0; m.sp = 0; m.sw = 0; m.form = 0; m.fit = 0; m.knock = false;
 }
 const hcRetires = m => rnd() < (m.age >= 34 ? 1 : HC.retire[m.age] || 0);
 /* Academy players: young men at the shirts the pool is thinnest at, a pip under the shirt's men now, with the most to come. */

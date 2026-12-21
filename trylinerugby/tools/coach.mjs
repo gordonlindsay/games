@@ -857,7 +857,8 @@ function playTest(real, kicker) {
   // reads the save itself, whole keys, and the values as saved come back through clean
   X.save();
   const savedJob = JSON.parse(memory['tryline.v1']).coach, keys = Object.keys(savedJob);
-  ok(['layer', 'live', 'skip'].every(k => keys.includes(k)) && canon(U.clean(JSON.parse(JSON.stringify(savedJob))).skip) === canon(savedJob.skip) && U.clean(JSON.parse(JSON.stringify(savedJob))).layer === savedJob.layer, 'the save holds layer, live and skip, as whole keys, and reads them back: ' + keys.sort().join());
+  ok(['layer', 'live', 'skip', 'talk'].every(k => keys.includes(k)) && canon(U.clean(JSON.parse(JSON.stringify(savedJob))).skip) === canon(savedJob.skip) && U.clean(JSON.parse(JSON.stringify(savedJob))).layer === savedJob.layer && canon(U.clean(JSON.parse(JSON.stringify(savedJob))).talk) === canon(savedJob.talk), 'the save holds layer, live, skip and talk (Stage 3), as whole keys, and reads them back: ' + keys.sort().join());
+  { const manKeys = Object.keys(savedJob.pool[0] || {}); ok(['sp', 'sw', 'dl', 't'].every(k => manKeys.includes(k)), 'each man as saved holds sp, sw, dl and t (Stage 3: tools/coach-talks.mjs checks them): ' + manKeys.sort().join()); }
   for (const bad of [1, 'x', [], { kind:'cup', round:0 }, { kind:'champ', round:-1, us:0, them:0, ut:0, tt:0 }, { kind:'champ', round:0, us:'7', them:0, ut:0, tt:0 }]) { const jb2 = JSON.parse(JSON.stringify(U.get())); jb2.live = bad; ok(U.clean(jb2).live === null, 'a broken checkpoint dropped: ' + JSON.stringify(bad)); }
   const okLive = { kind:'champ', round:1, us:5, them:0, ut:1, tt:0, t:2, s:{ xi:[1, 2, 3], c:1, k:2 } }, jl = JSON.parse(JSON.stringify(U.get())); jl.live = okLive;
   ok(canon(U.clean(jl).live) === canon({ kind:'champ', round:1, us:5, them:0, ut:1, tt:0, t:1, s:null }), 'a checkpoint kept, its share held to 1 and a sheet that is not one dropped');

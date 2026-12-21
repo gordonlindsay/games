@@ -74,6 +74,7 @@ function showBreak(kind) {
   $('br-series').hidden = !pair || series.w[0] + series.w[1] + series.d < 2; $('br-row').hidden = !pair;   // a series needs two matches
   fillMatchStats();
   halfReview(kind);
+  halfTalkShow(kind);                                      // a Head Coach Test you play: the half-time team talk (src/half-review.js)
   lockerCard(kind);                                        // full time: a row for each medal won (src/ui-locker.js)
   setFocus(null);
   $('m-break').hidden = false;

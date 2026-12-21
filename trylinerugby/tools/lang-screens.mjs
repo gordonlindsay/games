@@ -691,6 +691,27 @@ function pageScenes(T, H) {
       HC.get().live = { kind:HC.ahead(HC.get()).kind, round:HC.ahead(HC.get()).round, us:7, them:3, ut:1, tt:0, t:0.4, s:HC.sheet(HC.get()) }; HC.resolveLive(); HC.afterMatch(); await cap('left', 's-coach-result');
       HC.end();
     },
+    /* Head Coach, Stage 3 (the owner's decisions of 21 Dec 2026): the half-time team talk on the break card and how it landed, the result's
+       Full-Time Talk, A Quiet Word's list of the seven and the reaction, the close season's Progress list and a player's year on his sheet
+       with From Your Coaching */
+    'head-coach-talks': async () => {
+      const HC = T.coach, M = () => T.M;
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); click('hz-play');
+      M().score = [5, 12]; M().tries = [1, 2]; T.arcade.endHalf(); await cap('half-talk', ['m-break', 'br-talk']);
+      click('br-tk-demand'); await cap('half-talk-said', ['m-break', 'br-talk-said']);
+      click('br-go'); M().half = 2; M().score = [19, 17]; M().tries = [3, 3]; T.arcade.endHalf(); click('br-go');
+      await cap('full-talk', ['s-coach-result', 'hr-talk']);
+      click(all('#hr-talk [data-say="word"]')[0]); await cap('full-talk-word', ['s-coach-result', 'hr-talk']);
+      click(all('#hr-talk [data-word]')[0]); await cap('full-talk-said', ['s-coach-result', 'hr-talk']);
+      click('hr-go');
+      for (let g = 0; g < 200 && HC.get().stage !== 'close'; g++) { const j = HC.get(); if (j.stage === 'squad') HC.announce(); else if (j.stage === 'tests') HC.sim('play'); else HC.advance(); }   // the year under Play: the coaching's part shows
+      HC.hub(); await cap('close-review', 's-coach-close');
+      const best = HC.get().pool.filter(m => m.dc.some(Boolean)).sort((a, b) => b.dc.reduce((x, y) => x + y) - a.dc.reduce((x, y) => x + y))[0];
+      const row = best && all('#hy-body .hy-moves [data-player]').find(b => +b.dataset.player === best.id);
+      if (!row) throw Error('no player whose coaching showed on the Progress list');
+      click(row); await cap('man-growth', 's-coach-player');
+      HC.end();
+    },
     'career-hub': async () => {
       let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career');
       // build 11: My Career and its four tabs (Position, Journal, Achievements, Scrapbook); Start Fresh moved to the Journal
