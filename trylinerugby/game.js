@@ -1641,6 +1641,60 @@ LANG_WORDS.fr = {
   "Counties 1 Lancashire & Cheshire":"Comtés 1 Lancashire & Cheshire",
   "South Africa League 1":"Afrique du Sud, Division 1",
   "TryLine Game Ratings":"Notes du jeu TryLine",
+  // the world's amateur leagues (WORLD): Spain on the ladder, each list by its country and level (France 2), and the iPhone game's plain league names (docs/clubs-world.json)
+  "France 2":"France 2",
+  "France 3":"France 3",
+  "France 4":"France 4",
+  "Spain 3":"Espagne 3",
+  "Italy 2":"Italie 2",
+  "Italy 3":"Italie 3",
+  "Japan 2":"Japon 2",
+  "Japan 3":"Japon 3",
+  "Japan 4":"Japon 4",
+  "Buenos Aires":"Buenos Aires",
+  "Argentina Interior":"Argentine, Intérieur",
+  "Spain":"Espagne",
+  "France League 2":"France, Division 2",
+  "France League 3":"France, Division 3",
+  "League 3":"Division 3",
+  "France League 4 Pool 1":"France, Division 4, poule 1",
+  "League 4 Pool 1":"Division 4, poule 1",
+  "France League 4 Pool 2":"France, Division 4, poule 2",
+  "League 4 Pool 2":"Division 4, poule 2",
+  "Spain League 1":"Espagne, Division 1",
+  "Spain League 3 Group A":"Espagne, Division 3, groupe A",
+  "League 3 Group A":"Division 3, groupe A",
+  "Spain League 3 Group B":"Espagne, Division 3, groupe B",
+  "League 3 Group B":"Division 3, groupe B",
+  "Spain League 3 Group C":"Espagne, Division 3, groupe C",
+  "League 3 Group C":"Division 3, groupe C",
+  "Italy League 2":"Italie, Division 2",
+  "Italy League 3 Group 1":"Italie, Division 3, groupe 1",
+  "League 3 Group 1":"Division 3, groupe 1",
+  "Italy League 3 Group 2":"Italie, Division 3, groupe 2",
+  "League 3 Group 2":"Division 3, groupe 2",
+  "Italy League 3 Group 3":"Italie, Division 3, groupe 3",
+  "League 3 Group 3":"Division 3, groupe 3",
+  "Italy League 3 Group 4":"Italie, Division 3, groupe 4",
+  "League 3 Group 4":"Division 3, groupe 4",
+  "Japan League 2":"Japon, Division 2",
+  "Japan League 3":"Japon, Division 3",
+  "Japan East League":"Japon, Ligue de l'Est",
+  "East League":"Ligue de l'Est",
+  "Japan West League":"Japon, Ligue de l'Ouest",
+  "West League":"Ligue de l'Ouest",
+  "Japan Kyushu League":"Japon, Ligue de Kyushu",
+  "Kyushu League":"Ligue de Kyushu",
+  "Argentina League 2 Buenos Aires":"Argentine, Division 2, Buenos Aires",
+  "League 2 Buenos Aires":"Division 2, Buenos Aires",
+  "Argentina League 2 Interior Zone 1":"Argentine, Division 2, Intérieur, zone 1",
+  "Interior Zone 1":"Intérieur, zone 1",
+  "Argentina League 2 Interior Zone 2":"Argentine, Division 2, Intérieur, zone 2",
+  "Interior Zone 2":"Intérieur, zone 2",
+  "Argentina League 2 Interior Zone 3":"Argentine, Division 2, Intérieur, zone 3",
+  "Interior Zone 3":"Intérieur, zone 3",
+  "Argentina League 2 Interior Zone 4":"Argentine, Division 2, Intérieur, zone 4",
+  "Interior Zone 4":"Intérieur, zone 4",
   // data.js nations
   "Ireland":"Irlande",
   "Italy":"Italie",
@@ -3850,6 +3904,60 @@ LANG_WORDS.es = {
   "Counties 1 Lancashire & Cheshire":"Condados 1 Lancashire y Cheshire",
   "South Africa League 1":"Liga 1 de Sudáfrica",
   "TryLine Game Ratings":"Valoraciones de TryLine",
+  // the world's amateur leagues (WORLD): Spain on the ladder, each list by its country and level (France 2), and the iPhone game's plain league names (docs/clubs-world.json)
+  "France 2":"Francia 2",
+  "France 3":"Francia 3",
+  "France 4":"Francia 4",
+  "Spain 3":"España 3",
+  "Italy 2":"Italia 2",
+  "Italy 3":"Italia 3",
+  "Japan 2":"Japón 2",
+  "Japan 3":"Japón 3",
+  "Japan 4":"Japón 4",
+  "Buenos Aires":"Buenos Aires",
+  "Argentina Interior":"Interior de Argentina",
+  "Spain":"España",
+  "France League 2":"Liga 2 de Francia",
+  "France League 3":"Liga 3 de Francia",
+  "League 3":"Liga 3",
+  "France League 4 Pool 1":"Liga 4 de Francia, grupo 1",
+  "League 4 Pool 1":"Liga 4, grupo 1",
+  "France League 4 Pool 2":"Liga 4 de Francia, grupo 2",
+  "League 4 Pool 2":"Liga 4, grupo 2",
+  "Spain League 1":"Liga 1 de España",
+  "Spain League 3 Group A":"Liga 3 de España, grupo A",
+  "League 3 Group A":"Liga 3, grupo A",
+  "Spain League 3 Group B":"Liga 3 de España, grupo B",
+  "League 3 Group B":"Liga 3, grupo B",
+  "Spain League 3 Group C":"Liga 3 de España, grupo C",
+  "League 3 Group C":"Liga 3, grupo C",
+  "Italy League 2":"Liga 2 de Italia",
+  "Italy League 3 Group 1":"Liga 3 de Italia, grupo 1",
+  "League 3 Group 1":"Liga 3, grupo 1",
+  "Italy League 3 Group 2":"Liga 3 de Italia, grupo 2",
+  "League 3 Group 2":"Liga 3, grupo 2",
+  "Italy League 3 Group 3":"Liga 3 de Italia, grupo 3",
+  "League 3 Group 3":"Liga 3, grupo 3",
+  "Italy League 3 Group 4":"Liga 3 de Italia, grupo 4",
+  "League 3 Group 4":"Liga 3, grupo 4",
+  "Japan League 2":"Liga 2 de Japón",
+  "Japan League 3":"Liga 3 de Japón",
+  "Japan East League":"Liga del Este de Japón",
+  "East League":"Liga del Este",
+  "Japan West League":"Liga del Oeste de Japón",
+  "West League":"Liga del Oeste",
+  "Japan Kyushu League":"Liga de Kyushu de Japón",
+  "Kyushu League":"Liga de Kyushu",
+  "Argentina League 2 Buenos Aires":"Liga 2 de Argentina, Buenos Aires",
+  "League 2 Buenos Aires":"Liga 2, Buenos Aires",
+  "Argentina League 2 Interior Zone 1":"Liga 2 de Argentina, Interior, zona 1",
+  "Interior Zone 1":"Interior, zona 1",
+  "Argentina League 2 Interior Zone 2":"Liga 2 de Argentina, Interior, zona 2",
+  "Interior Zone 2":"Interior, zona 2",
+  "Argentina League 2 Interior Zone 3":"Liga 2 de Argentina, Interior, zona 3",
+  "Interior Zone 3":"Interior, zona 3",
+  "Argentina League 2 Interior Zone 4":"Liga 2 de Argentina, Interior, zona 4",
+  "Interior Zone 4":"Interior, zona 4",
   // data.js nations
   "Ireland":"Irlanda",
   "Italy":"Italia",
@@ -6059,6 +6167,60 @@ LANG_WORDS.it = {
   "Counties 1 Lancashire & Cheshire":"Contee 1 Lancashire & Cheshire",
   "South Africa League 1":"Campionato sudafricano 1",
   "TryLine Game Ratings":"Valori di gioco TryLine",
+  // the world's amateur leagues (WORLD): Spain on the ladder, each list by its country and level (France 2), and the iPhone game's plain league names (docs/clubs-world.json)
+  "France 2":"Francia 2",
+  "France 3":"Francia 3",
+  "France 4":"Francia 4",
+  "Spain 3":"Spagna 3",
+  "Italy 2":"Italia 2",
+  "Italy 3":"Italia 3",
+  "Japan 2":"Giappone 2",
+  "Japan 3":"Giappone 3",
+  "Japan 4":"Giappone 4",
+  "Buenos Aires":"Buenos Aires",
+  "Argentina Interior":"Argentina, Interno",
+  "Spain":"Spagna",
+  "France League 2":"Campionato francese 2",
+  "France League 3":"Campionato francese 3",
+  "League 3":"Campionato 3",
+  "France League 4 Pool 1":"Campionato francese 4, girone 1",
+  "League 4 Pool 1":"Campionato 4, girone 1",
+  "France League 4 Pool 2":"Campionato francese 4, girone 2",
+  "League 4 Pool 2":"Campionato 4, girone 2",
+  "Spain League 1":"Campionato spagnolo 1",
+  "Spain League 3 Group A":"Campionato spagnolo 3, girone A",
+  "League 3 Group A":"Campionato 3, girone A",
+  "Spain League 3 Group B":"Campionato spagnolo 3, girone B",
+  "League 3 Group B":"Campionato 3, girone B",
+  "Spain League 3 Group C":"Campionato spagnolo 3, girone C",
+  "League 3 Group C":"Campionato 3, girone C",
+  "Italy League 2":"Campionato italiano 2",
+  "Italy League 3 Group 1":"Campionato italiano 3, girone 1",
+  "League 3 Group 1":"Campionato 3, girone 1",
+  "Italy League 3 Group 2":"Campionato italiano 3, girone 2",
+  "League 3 Group 2":"Campionato 3, girone 2",
+  "Italy League 3 Group 3":"Campionato italiano 3, girone 3",
+  "League 3 Group 3":"Campionato 3, girone 3",
+  "Italy League 3 Group 4":"Campionato italiano 3, girone 4",
+  "League 3 Group 4":"Campionato 3, girone 4",
+  "Japan League 2":"Campionato giapponese 2",
+  "Japan League 3":"Campionato giapponese 3",
+  "Japan East League":"Campionato giapponese dell'Est",
+  "East League":"Campionato dell'Est",
+  "Japan West League":"Campionato giapponese dell'Ovest",
+  "West League":"Campionato dell'Ovest",
+  "Japan Kyushu League":"Campionato giapponese del Kyushu",
+  "Kyushu League":"Campionato del Kyushu",
+  "Argentina League 2 Buenos Aires":"Campionato argentino 2, Buenos Aires",
+  "League 2 Buenos Aires":"Campionato 2, Buenos Aires",
+  "Argentina League 2 Interior Zone 1":"Campionato argentino 2, Interno, zona 1",
+  "Interior Zone 1":"Interno, zona 1",
+  "Argentina League 2 Interior Zone 2":"Campionato argentino 2, Interno, zona 2",
+  "Interior Zone 2":"Interno, zona 2",
+  "Argentina League 2 Interior Zone 3":"Campionato argentino 2, Interno, zona 3",
+  "Interior Zone 3":"Interno, zona 3",
+  "Argentina League 2 Interior Zone 4":"Campionato argentino 2, Interno, zona 4",
+  "Interior Zone 4":"Interno, zona 4",
   // data.js nations
   "Ireland":"Irlanda",
   "Italy":"Italia",
@@ -8268,6 +8430,60 @@ LANG_WORDS.ja = {
   "Counties 1 Lancashire & Cheshire":"カウンティ1部（Lancashire・Cheshire）",
   "South Africa League 1":"南アフリカ1部リーグ",
   "TryLine Game Ratings":"TryLineゲーム評価",
+  // the world's amateur leagues (WORLD): Spain on the ladder, each list by its country and level (France 2), and the iPhone game's plain league names (docs/clubs-world.json)
+  "France 2":"フランス2部",
+  "France 3":"フランス3部",
+  "France 4":"フランス4部",
+  "Spain 3":"スペイン3部",
+  "Italy 2":"イタリア2部",
+  "Italy 3":"イタリア3部",
+  "Japan 2":"日本2部",
+  "Japan 3":"日本3部",
+  "Japan 4":"日本4部",
+  "Buenos Aires":"ブエノスアイレス",
+  "Argentina Interior":"アルゼンチン地方",
+  "Spain":"スペイン",
+  "France League 2":"フランス2部リーグ",
+  "France League 3":"フランス3部リーグ",
+  "League 3":"3部リーグ",
+  "France League 4 Pool 1":"フランス4部リーグ・プール1",
+  "League 4 Pool 1":"4部リーグ・プール1",
+  "France League 4 Pool 2":"フランス4部リーグ・プール2",
+  "League 4 Pool 2":"4部リーグ・プール2",
+  "Spain League 1":"スペイン1部リーグ",
+  "Spain League 3 Group A":"スペイン3部リーグ・グループA",
+  "League 3 Group A":"3部リーグ・グループA",
+  "Spain League 3 Group B":"スペイン3部リーグ・グループB",
+  "League 3 Group B":"3部リーグ・グループB",
+  "Spain League 3 Group C":"スペイン3部リーグ・グループC",
+  "League 3 Group C":"3部リーグ・グループC",
+  "Italy League 2":"イタリア2部リーグ",
+  "Italy League 3 Group 1":"イタリア3部リーグ・グループ1",
+  "League 3 Group 1":"3部リーグ・グループ1",
+  "Italy League 3 Group 2":"イタリア3部リーグ・グループ2",
+  "League 3 Group 2":"3部リーグ・グループ2",
+  "Italy League 3 Group 3":"イタリア3部リーグ・グループ3",
+  "League 3 Group 3":"3部リーグ・グループ3",
+  "Italy League 3 Group 4":"イタリア3部リーグ・グループ4",
+  "League 3 Group 4":"3部リーグ・グループ4",
+  "Japan League 2":"日本2部リーグ",
+  "Japan League 3":"日本3部リーグ",
+  "Japan East League":"東日本リーグ",
+  "East League":"東日本リーグ",
+  "Japan West League":"西日本リーグ",
+  "West League":"西日本リーグ",
+  "Japan Kyushu League":"九州リーグ",
+  "Kyushu League":"九州リーグ",
+  "Argentina League 2 Buenos Aires":"アルゼンチン2部リーグ・ブエノスアイレス",
+  "League 2 Buenos Aires":"ブエノス・アイレス",
+  "Argentina League 2 Interior Zone 1":"アルゼンチン2部リーグ・地方ゾーン1",
+  "Interior Zone 1":"地方ゾーン1",
+  "Argentina League 2 Interior Zone 2":"アルゼンチン2部リーグ・地方ゾーン2",
+  "Interior Zone 2":"地方ゾーン2",
+  "Argentina League 2 Interior Zone 3":"アルゼンチン2部リーグ・地方ゾーン3",
+  "Interior Zone 3":"地方ゾーン3",
+  "Argentina League 2 Interior Zone 4":"アルゼンチン2部リーグ・地方ゾーン4",
+  "Interior Zone 4":"地方ゾーン4",
   // data.js nations
   "Ireland":"アイルランド",
   "Italy":"イタリア",
@@ -9363,13 +9579,27 @@ for (const c of LOCAL_DATA.counties) {    // every other county, A to Z
   for (const t of shared) LOCAL_VIEW[t.id] = c.key;
   TEAM_LISTS.push({ key:c.key, tier:2, name:c.label, county:c.county, wraps:c.wraps, teams:[...c.clubs, ...shared] });
 }
+/* The world's amateur leagues (the owner, 2026-12-18: top amateur tiers only, roughly levels 2 to 4: France's Pro D2, Nationale and Nationale 2,
+   Spain's División de Honor and División de Honor B, Italy's Serie A Elite and Serie A, Japan's League One Division 2 and 3 and its top regional
+   leagues, Argentina's URBA Top 14 and Torneo del Interior A). WORLD.on reads src/clubs-world.js (written from docs/clubs-world.json by
+   tools/clubs-world.mjs): one National list per league, after every other list, each club under its country on the team screen's ladder
+   (LIST_HOME: Spain is the one with no nation's side, so its name and hemisphere are written here). A league's pools, groups or zones are
+   its groups on the ladder (slugs: their keys), and a club picked from one plays its whole list. Every name is a place, in the web game and
+   the iPhone game alike. They are off the Championship's National tier but for your own club's list (champComps, src/ui-menus.js), and no
+   career offer comes from them (NATIONAL), as none comes from England's counties. Rated by league and place (WORLD_BAND, src/ratings.js).
+   Keys never change, lists only grow. WORLD='{"on":false}' (tools/harness.mjs) is the game before them, list for list. */
+const WORLD = { on:true };
+// WORLD_TUNE
+const WORLD_DATA = WORLD.on ? worldLeagues() : { sizes:{}, shorts:{}, lists:[] };   // a function declaration in src/clubs-world.js, after this file, hoisted
+const WORLD_NEW = new Set(WORLD_DATA.lists.flatMap(l => l.clubs));   // the new clubs, rated by their league and place (localRated, src/ratings.js)
+for (const w of WORLD_DATA.lists) TEAM_LISTS.push({ key:w.key, tier:1, name:w.name, world:true, home:w.home, slugs:w.slugs, teams:w.clubs });
 /* The sides a list plays: its own, less a club LOCAL_VIEW shows under another county (Aldershot is on Surrey's list for the saves, and plays in
    Hampshire's championship and career leagues, never Surrey's: both reviews of 7c864c2 found it drawn in Surrey's while every screen showed it
    under Hampshire). Every list's own teams with LOCAL off, as 1.6. */
 for (const l of TEAM_LISTS) { const own = l.teams.filter(t => !LOCAL_VIEW[t.id] || LOCAL_VIEW[t.id] === l.key); if (own.length < l.teams.length) l.plays = own; }
 const listPlays = l => (LOCAL.view && l.plays) || l.teams;
 const POOLS = TEAM_LISTS.map(l => l.teams);   // every built-in list
-const NATIONAL = TEAM_LISTS.filter(l => l.tier === 1).map(l => l.teams);   // the national leagues: Career's transfer offers come from these
+const NATIONAL = TEAM_LISTS.filter(l => l.tier === 1 && !l.world).map(l => l.teams);   // the national leagues: Career's transfer offers come from these (never the world's amateur leagues, WORLD)
 /* Saves from before the hierarchy hold an index into the old five lists and My League (International, Local, France, Australia,
    South Africa, My League). Each goes to the list it was; anything else to International, as a bad choice always has. */
 const POOL_OLD = ['int', 'sur', 'fra', 'aus', 'rsa', 'my'];
@@ -9389,7 +9619,11 @@ const LIST_HOME = { eng:'ENG', en2:'ENG', fra:'FRA', sco:'SCO', rsa:'RSA', aus:'
 const URC_HOME = { DUB:'IRE', LIM:'IRE', BEL:'IRE', GAL:'IRE', EDI:'SCO', GLA:'SCO', CDF:'WAL', SWA:'WAL', LLA:'WAL', NPT:'WAL', TRE:'ITA', PRM:'ITA' };
 const LIST_LOCAL = ['sur', 'cty'];
 for (const l of TEAM_LISTS) if (l.county && !LIST_LOCAL.includes(l.key)) { LIST_HOME[l.key] = 'ENG'; LIST_LOCAL.push(l.key); }   // LOCAL: each county, England's
+for (const l of TEAM_LISTS) if (l.world) LIST_HOME[l.key] = l.home;   // WORLD: each league, its country's
+const COUNTRY_ONLY = { ESP:K_('Spain') };   // a country with clubs and no nation's side (WORLD): its name on the ladder (natName, src/ui-menus.js)
+if (WORLD_DATA.lists.some(l => l.home === 'ESP')) NATION_HEMI.ESP = 'north';
 const LEAGUE_SHORT = { 'English Premiership':K_('Premiership'), 'English Championship':K_('Championship'), 'Top 14':'Top 14', 'United Rugby Championship':'URC', 'Currie Cup':'Currie Cup', 'Super Rugby Pacific':'Super Rugby' };
+for (const [k, v] of Object.entries(WORLD_DATA.shorts || {})) if (!(k in LEAGUE_SHORT)) LEAGUE_SHORT[k] = v;   // WORLD: División de Honor B's groups as DHB, the Torneo del Interior A's zones as Interior A (never over the iPhone's own plain shorts)
 const LIST_GROUP = { sco:K_('Premiership'), nzl:K_('Provinces') };   // sides with no league line: Scotland's are the Scottish Premiership, New Zealand's the provinces
 const DEFAULT_TEAM = CLUBS[0];           // Farnham, as a fixture only since 1.10 (the drills' side, 2 Players' placeholder, an old save's My Team: myClubTeam): no new game starts on it
 /* Men | Women | Minis on the team screen, for the match or championship being set up; Men | Women in Career. Only the name and the
@@ -10245,6 +10479,282 @@ function localCounties() {
     },
   };
 }
+/* =========================================================
+   The world's amateur leagues: written by tools/clubs-world.mjs from docs/clubs-world.json, the research (version 1, 2026-12-21).
+   Never edited by hand: change the research and run node tools/clubs-world.mjs (its --check proves this file is what the research gives).
+   The top amateur tiers of France, Spain, Italy, Japan and Argentina (the owner, 2026-12-18: roughly levels 2 to 4), first XVs only, one
+   list per league (named by its country and level, as England 2: France 2; Buenos Aires by its region), a league's pools, groups or zones its leagues: France 52, Spain 34, Italy 46, Japan 34, Argentina 30.
+   - A club is written as data.js writes one: its kit and trim, how it plays (3 in each ability, one up and one down from its code: the
+     game's own, not the club's), and its line (2025-26; Argentina's 2026). Its rating comes from its league and place (localRated and
+     WORLD_BAND, src/ratings.js), never from the abilities here.
+   - A name is a place (a town, suburb, district or ground), in the web game and the iPhone game alike: never a company, a sponsor or a
+     professional club, and in Argentina never the club's own name. The clubs' own names stay in the research, never in the game.
+   - A kit marked a free choice has no source (or, trim, no source for its trim); every other is the club's colours as the research found
+     them, with the source of each. Sourced kits that look alike stay as sourced, as England's do.
+   - sizes: each league's table, second XVs counted, for localRated. shorts: a league's name on the web's team screen where its own is too
+     long (LEAGUE_SHORT, src/data.js). slugs: a pool's group key on the team screen.
+   One function declaration, after data.js in src/manifest.json (data.js holds 'use strict'): hoisted, so data.js calls it.
+   ========================================================= */
+function worldLeagues() {
+  return {
+    sizes:{
+      'Pro D2':16,
+      'Nationale':12,
+      'Nationale 2 Pool 1':12,
+      'Nationale 2 Pool 2':12,
+      'División de Honor':11,
+      'División de Honor B Grupo A':8,
+      'División de Honor B Grupo B':8,
+      'División de Honor B Grupo C':8,
+      'Serie A Elite':9,
+      'Serie A Girone 1':10,
+      'Serie A Girone 2':9,
+      'Serie A Girone 3':10,
+      'Serie A Girone 4':10,
+      'League One Division 2':8,
+      'League One Division 3':6,
+      'Top East League A':5,
+      'Top West A League':7,
+      'Top Kyushu League':8,
+      'URBA Top 14':14,
+      'Torneo del Interior A Zona 1':4,
+      'Torneo del Interior A Zona 2':4,
+      'Torneo del Interior A Zona 3':4,
+      'Torneo del Interior A Zona 4':4,
+    },
+    shorts:{
+      'División de Honor B Grupo A':'DHB Grupo A',
+      'División de Honor B Grupo B':'DHB Grupo B',
+      'División de Honor B Grupo C':'DHB Grupo C',
+      'Torneo del Interior A Zona 1':'Interior A Zona 1',
+      'Torneo del Interior A Zona 2':'Interior A Zona 2',
+      'Torneo del Interior A Zona 3':'Interior A Zona 3',
+      'Torneo del Interior A Zona 4':'Interior A Zona 4',
+    },
+    lists:[
+      { key:'fr2', name:K_('France 2'), home:'FRA', level:2, slugs:null, clubs:[
+        { id:'VAN', name:'Vannes', kit:'#18116e', trim:'#f2efe6', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Pro D2', place:1, w:24, d:1, l:5, pf:1092, pa:543 },
+        { id:'CLM', name:'Colomiers', kit:'#00137f', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Pro D2', place:2, w:21, d:0, l:9, pf:847, pa:522 },
+        { id:'AIX', name:'Aix-en-Provence', kit:'#1c1c1c', trim:'#f2efe6', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Pro D2', place:3, w:19, d:0, l:11, pf:905, pa:726 },
+        { id:'OYO', name:'Oyonnax', kit:'#1c1c1c', trim:'#ed2c2c', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Pro D2', place:4, w:17, d:0, l:13, pf:953, pa:659 },
+        { id:'VRO', name:'Valence Romans', kit:'#f2efe6', trim:'#1c1c1c', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Pro D2', place:5, w:19, d:0, l:11, pf:803, pa:760 },
+        { id:'BRV', name:'Brive', kit:'#f2efe6', trim:'#1c1c1c', hoops:true, pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Pro D2', place:6, w:17, d:1, l:12, pf:906, pa:642 },
+        { id:'AGE', name:'Agen', kit:'#000b4c', trim:'#f2efe6', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Pro D2', place:7, w:15, d:0, l:15, pf:796, pa:750 },
+        { id:'GRE', name:'Grenoble', kit:'#0000ff', trim:'#ff0000', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Pro D2', place:8, w:14, d:0, l:16, pf:739, pa:829 },
+        { id:'SAX', name:'Soyaux Angoulême', kit:'#59084e', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Pro D2', place:9, w:13, d:0, l:17, pf:576, pa:770 },
+        { id:'BIA', name:'Biarritz', kit:'#ff1100', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Pro D2', place:10, w:12, d:1, l:17, pf:762, pa:879 },
+        { id:'DAX', name:'Dax', kit:'#e2001a', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Pro D2', place:11, w:14, d:0, l:16, pf:706, pa:742 },
+        { id:'BEZ', name:'Béziers', kit:'#e2001a', trim:'#22427c', pace:3, power:4, handling:3, kicking:2, stamina:3, league:'Pro D2', place:12, w:12, d:0, l:18, pf:657, pa:804 },
+        { id:'NEV', name:'Nevers', kit:'#ffdb00', trim:'#1b2d52', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Pro D2', place:13, w:11, d:1, l:18, pf:760, pa:1024 },
+        { id:'AUR', name:'Aurillac', kit:'#be082e', trim:'#1b2747', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Pro D2', place:14, w:11, d:0, l:19, pf:718, pa:908 },
+        { id:'MDM', name:'Mont-de-Marsan', kit:'#ffe600', trim:'#1c1c1c', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Pro D2', place:15, w:11, d:1, l:18, pf:701, pa:950 },
+        { id:'CCS', name:'Carcassonne', kit:'#ffff00', trim:'#1c1c1c', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Pro D2', place:16, w:7, d:1, l:22, pf:572, pa:985 },
+      ] },
+      { key:'fr3', name:K_('France 3'), home:'FRA', level:3, slugs:null, clubs:[
+        { id:'ALB', name:'Albi', kit:'#f7e400', trim:'#1c1c1c', hoops:true, pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Nationale', place:1, w:21, d:0, l:5, pf:641, pa:391 },
+        { id:'NIC', name:'Nice', kit:'#eb1d26', trim:'#1c1c1c', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Nationale', place:2, w:19, d:0, l:7, pf:736, pa:451 },
+        { id:'CHB', name:'Chambéry', kit:'#1c1c1c', trim:'#ffde00', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Nationale', place:3, w:18, d:0, l:8, pf:652, pa:393 },
+        { id:'MAS', name:'Massy', kit:'#56a5ec', trim:'#1c1c1c', hoops:true, pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Nationale', place:4, w:20, d:0, l:6, pf:638, pa:438 },
+        { id:'NAR', name:'Narbonne', kit:'#ff6300', trim:'#1c1c1c', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Nationale', place:5, w:17, d:1, l:8, pf:701, pa:456 },
+        { id:'PER', name:'Périgueux', kit:'#4169e1', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Nationale', place:6, w:18, d:0, l:8, pf:625, pa:443 },
+        { id:'RNN', name:'Rouen', kit:'#1c1c1c', trim:'#d01f2e', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Nationale', place:7, w:12, d:1, l:13, pf:552, pa:458 },
+        { id:'BBR', name:'Bourg-en-Bresse', kit:'#640064', trim:'#f2efe6', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Nationale', place:8, w:10, d:3, l:13, pf:502, pa:539 },
+        { id:'BGJ', name:'Bourgoin-Jallieu', kit:'#a9dcf7', trim:'#7a003c', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Nationale', place:9, w:12, d:0, l:14, pf:496, pa:540 },
+        { id:'SRS', name:'Suresnes', kit:'#0c6a31', trim:'#1c1c1c', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Nationale', place:10, w:11, d:2, l:13, pf:534, pa:512 },
+        { id:'REN', name:'Rennes', kit:'#1c1c1c', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Nationale', place:11, w:10, d:1, l:15, pf:437, pa:528 },
+        { id:'MCQ', name:'Marcq-en-Barœul', kit:'#f6e100', trim:'#0a263d', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Nationale', place:12, w:8, d:0, l:18, pf:473, pa:638 },
+      ] },
+      { key:'fr4', name:K_('France 4'), home:'FRA', level:4, slugs:{ 'Nationale 2 Pool 1':'pool-1', 'Nationale 2 Pool 2':'pool-2' }, clubs:[
+        { id:'ORL', name:'Orléans', kit:'#1c1c1c', trim:'#fff000', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Nationale 2 Pool 1', place:1, w:15, d:0, l:7, pf:661, pa:395 },
+        { id:'LGN', name:'Langon', kit:'#e31613', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Nationale 2 Pool 1', place:2, w:15, d:0, l:7, pf:523, pa:411 },
+        { id:'SLS', name:'Salles', kit:'#e2001a', trim:'#f2efe6', hoops:true, pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Nationale 2 Pool 1', place:3, w:14, d:1, l:7, pf:541, pa:511 },
+        { id:'TYR', name:'Tyrosse', kit:'#e62418', trim:'#16304f', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Nationale 2 Pool 1', place:4, w:12, d:0, l:10, pf:541, pa:442 },
+        { id:'NTS', name:'Nantes', kit:'#f2efe6', trim:'#00703c', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Nationale 2 Pool 1', place:5, w:12, d:0, l:10, pf:521, pa:488 },
+        { id:'VDA', name:'Valence-d\'Agen', kit:'#72c0dc', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'Nationale 2 Pool 1', place:6, w:12, d:0, l:10, pf:522, pa:544 },
+        { id:'SJL', name:'St-Jean-de-Luz', kit:'#009900', trim:'#ff0000', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Nationale 2 Pool 1', place:7, w:11, d:0, l:11, pf:448, pa:481 },
+        { id:'MLN', name:'Mauléon', kit:'#ff0000', trim:'#f2efe6', pace:3, power:4, handling:3, kicking:3, stamina:2, league:'Nationale 2 Pool 1', place:8, w:10, d:2, l:10, pf:371, pa:441 },
+        { id:'GRL', name:'Graulhet', kit:'#1c1c1c', trim:'#df002b', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Nationale 2 Pool 1', place:9, w:8, d:1, l:13, pf:449, pa:522 },
+        { id:'DSD', name:'Drancy St-Denis', kit:'#0000ff', trim:'#f5c400', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Nationale 2 Pool 1', place:10, w:10, d:0, l:12, pf:481, pa:523 },
+        { id:'MMD', name:'Marmande', kit:'#0064a6', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Nationale 2 Pool 1', place:11, w:6, d:0, l:16, pf:486, pa:537 },
+        { id:'ANG', name:'Anglet', kit:'#0219b9', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Nationale 2 Pool 1', place:12, w:5, d:0, l:17, pf:372, pa:621 },
+        { id:'VIE', name:'Vienne', kit:'#87ceeb', trim:'#f2efe6', hoops:true, pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Nationale 2 Pool 2', place:1, w:14, d:0, l:8, pf:533, pa:395 },
+        { id:'MCN', name:'Mâcon', kit:'#4169e1', trim:'#d01f2e', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Nationale 2 Pool 2', place:2, w:14, d:0, l:7, pf:563, pa:429 },
+        { id:'AUC', name:'Auch', kit:'#f70007', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Nationale 2 Pool 2', place:3, w:12, d:2, l:8, pf:585, pa:405 },
+        { id:'RUM', name:'Rumilly', kit:'#ff0800', trim:'#1c1c1c', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Nationale 2 Pool 2', place:4, w:12, d:0, l:10, pf:556, pa:421 },
+        { id:'AUB', name:'Aubenas', kit:'#ffff00', trim:'#255aa6', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Nationale 2 Pool 2', place:5, w:12, d:0, l:10, pf:546, pa:487 },
+        { id:'GEN', name:'Geneva', kit:'#6e0b14', trim:'#f2efe6', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'Nationale 2 Pool 2', place:6, w:12, d:0, l:10, pf:471, pa:480 },
+        { id:'FLE', name:'Fleurance', kit:'#87ceeb', trim:'#f2efe6', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Nationale 2 Pool 2', place:7, w:12, d:0, l:10, pf:478, pa:521 },
+        { id:'NIM', name:'Nîmes', kit:'#008000', trim:'#d01f2e', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Nationale 2 Pool 2', place:8, w:10, d:1, l:11, pf:523, pa:499 },
+        { id:'VIL', name:'Villeurbanne', kit:'#74acdf', trim:'#f2efe6', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Nationale 2 Pool 2', place:9, w:10, d:0, l:12, pf:456, pa:517 },
+        { id:'LSY', name:'La Seyne-sur-Mer', kit:'#c50011', trim:'#1b2747', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Nationale 2 Pool 2', place:10, w:7, d:1, l:13, pf:397, pa:543 },
+        { id:'TRI', name:'Tricastin', kit:'#f0d000', trim:'#0000ff', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Nationale 2 Pool 2', place:11, w:7, d:0, l:15, pf:451, pa:613 },
+        { id:'LMZ', name:'Lannemezan', kit:'#ff0000', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Nationale 2 Pool 2', place:12, w:7, d:0, l:15, pf:361, pa:610 },
+      ] },
+      { key:'es1', name:K_('Spain'), home:'ESP', level:1, slugs:null, clubs:[
+        { id:'VLD', name:'Valladolid', kit:'#000080', trim:'#ffffff', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'División de Honor', place:1, w:12, d:0, l:3, pf:493, pa:301 },
+        { id:'BGS', name:'Burgos', kit:'#eecc00', trim:'#000000', hoops:true, pace:3, power:4, handling:3, kicking:2, stamina:3, league:'División de Honor', place:2, w:9, d:2, l:4, pf:540, pa:334 },
+        { id:'ACB', name:'Alcobendas', kit:'#800000', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'División de Honor', place:3, w:10, d:1, l:4, pf:430, pa:368 },   // trim a free choice
+        { id:'MCA', name:'Moncloa-Aravaca', kit:'#c2dfff', trim:'#0000ff', hoops:true, pace:2, power:3, handling:3, kicking:3, stamina:4, league:'División de Honor', place:4, w:7, d:1, l:7, pf:447, pa:390 },
+        { id:'HZA', name:'Hortaleza', kit:'#ffffff', trim:'#0000cd', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'División de Honor', place:5, w:8, d:0, l:7, pf:423, pa:426 },
+        { id:'LVJ', name:'La Vila Joiosa', kit:'#3349ff', trim:'#ffffff', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'División de Honor', place:6, w:5, d:0, l:10, pf:390, pa:547 },
+        { id:'ORZ', name:'Ordizia', kit:'#00008b', trim:'#ff0000', hoops:true, pace:2, power:4, handling:3, kicking:3, stamina:3, league:'División de Honor', place:7, w:6, d:1, l:7, pf:340, pa:362 },
+        { id:'ESL', name:'El Salvador', kit:'#ffffff', trim:'#000000', hoops:true, pace:3, power:2, handling:4, kicking:3, stamina:3, league:'División de Honor', place:8, w:7, d:0, l:7, pf:324, pa:339 },
+        { id:'SBO', name:'Sant Boi', kit:'#007eff', trim:'#ffffff', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'División de Honor', place:9, w:5, d:0, l:9, pf:313, pa:332 },
+        { id:'SVL', name:'Sevilla', kit:'#0000a5', trim:'#ffffff', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'División de Honor', place:10, w:5, d:1, l:8, pf:336, pa:461 },
+        { id:'HGU', name:'Horta-Guinardó', kit:'#00009f', trim:'#bf0030', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'División de Honor', place:11, w:3, d:0, l:11, pf:231, pa:407 },
+      ] },
+      { key:'es3', name:K_('Spain 3'), home:'ESP', level:3, slugs:{ 'División de Honor B Grupo A':'grupo-a', 'División de Honor B Grupo B':'grupo-b', 'División de Honor B Grupo C':'grupo-c' }, clubs:[
+        { id:'GTX', name:'Getxo', kit:'#ffff00', trim:'#000000', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'División de Honor B Grupo A', place:1, w:14, d:0, l:0, pf:719, pa:98 },
+        { id:'ZRZ', name:'Zarautz', kit:'#000000', trim:'#ff5d8c', pace:3, power:4, handling:3, kicking:3, stamina:2, league:'División de Honor B Grupo A', place:2, w:12, d:0, l:2, pf:498, pa:207 },
+        { id:'BLB', name:'Bilbao', kit:'#ffffff', trim:'#ff0000', hoops:true, pace:3, power:4, handling:3, kicking:2, stamina:3, league:'División de Honor B Grupo A', place:3, w:10, d:0, l:4, pf:420, pa:243 },
+        { id:'VIT', name:'Vitoria-Gasteiz', kit:'#000000', trim:'#ff0000', hoops:true, pace:3, power:2, handling:4, kicking:3, stamina:3, league:'División de Honor B Grupo A', place:4, w:6, d:0, l:8, pf:338, pa:415 },
+        { id:'STD', name:'Santander', kit:'#6fb7e6', trim:'#1b2747', pace:3, power:4, handling:3, kicking:3, stamina:2, league:'División de Honor B Grupo A', place:5, w:6, d:0, l:8, pf:296, pa:394 },   // colours a free choice
+        { id:'ARN', name:'Aranda de Duero', kit:'#f2efe6', trim:'#2050b0', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'División de Honor B Grupo A', place:6, w:4, d:0, l:10, pf:230, pa:477 },   // colours a free choice
+        { id:'PMP', name:'Pamplona', kit:'#006633', trim:'#ffffff', hoops:true, pace:3, power:3, handling:4, kicking:2, stamina:3, league:'División de Honor B Grupo A', place:7, w:3, d:0, l:11, pf:244, pa:432 },
+        { id:'OVI', name:'Oviedo', kit:'#0033cc', trim:'#ffffff', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'División de Honor B Grupo A', place:8, w:1, d:0, l:13, pf:173, pa:652 },
+        { id:'VLC', name:'Valencia', kit:'#000000', trim:'#ff0000', hoops:true, pace:4, power:3, handling:3, kicking:2, stamina:3, league:'División de Honor B Grupo B', place:1, w:13, d:0, l:1, pf:487, pa:178 },
+        { id:'AND', name:'Andorra la Vella', kit:'#0000ff', trim:'#ffff00', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'División de Honor B Grupo B', place:2, w:12, d:0, l:2, pf:532, pa:225 },
+        { id:'PBN', name:'Poblenou', kit:'#2050b0', trim:'#f2b01e', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'División de Honor B Grupo B', place:3, w:10, d:0, l:4, pf:521, pa:251 },   // colours a free choice
+        { id:'MJC', name:'Montjuïc', kit:'#000000', trim:'#ffffff', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'División de Honor B Grupo B', place:4, w:9, d:0, l:5, pf:447, pa:338 },
+        { id:'CVI', name:'Calvià', kit:'#000000', trim:'#ffffff', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'División de Honor B Grupo B', place:5, w:4, d:0, l:10, pf:308, pa:386 },
+        { id:'SIT', name:'Sitges', kit:'#02a724', trim:'#01008a', hoops:true, pace:2, power:4, handling:3, kicking:3, stamina:3, league:'División de Honor B Grupo B', place:6, w:3, d:0, l:11, pf:292, pa:529 },
+        { id:'PLM', name:'Palma', kit:'#008f39', trim:'#ffffff', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'División de Honor B Grupo B', place:7, w:3, d:0, l:11, pf:182, pa:535 },
+        { id:'LHO', name:'L\'Hospitalet', kit:'#ff7f00', trim:'#000080', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'División de Honor B Grupo B', place:8, w:2, d:0, l:12, pf:232, pa:559 },
+        { id:'SDR', name:'Soto del Real', kit:'#008000', trim:'#ffffff', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'División de Honor B Grupo C', place:1, w:12, d:0, l:2, pf:530, pa:216 },
+        { id:'SPB', name:'San Pablo', kit:'#b30000', trim:'#013220', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'División de Honor B Grupo C', place:2, w:11, d:0, l:3, pf:515, pa:236 },
+        { id:'ALH', name:'Alcalá', kit:'#ff0000', trim:'#ffffff', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'División de Honor B Grupo C', place:3, w:11, d:0, l:3, pf:425, pa:237 },
+        { id:'VKS', name:'Vallecas', kit:'#ffffff', trim:'#ff0000', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'División de Honor B Grupo C', place:4, w:8, d:0, l:6, pf:414, pa:405 },
+        { id:'JAE', name:'Jaén', kit:'#013220', trim:'#008000', hoops:true, pace:3, power:3, handling:3, kicking:4, stamina:2, league:'División de Honor B Grupo C', place:6, w:5, d:0, l:9, pf:337, pa:422 },
+        { id:'MAJ', name:'Majadahonda', kit:'#000067', trim:'#ff0000', hoops:true, pace:4, power:2, handling:3, kicking:3, stamina:3, league:'División de Honor B Grupo C', place:7, w:4, d:0, l:10, pf:312, pa:366 },
+        { id:'MAG', name:'Málaga', kit:'#2d572c', trim:'#ff69b4', hoops:true, pace:3, power:3, handling:2, kicking:3, stamina:4, league:'División de Honor B Grupo C', place:8, w:0, d:0, l:14, pf:116, pa:809 },
+      ] },
+      { key:'it2', name:K_('Italy 2'), home:'ITA', level:2, slugs:null, clubs:[
+        { id:'REM', name:'Reggio Emilia', kit:'#960018', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Elite', place:1, w:14, d:0, l:2, pf:518, pa:209 },
+        { id:'ROV', name:'Rovigo', kit:'#026ce4', trim:'#ff2832', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Serie A Elite', place:2, w:12, d:1, l:3, pf:568, pa:210 },
+        { id:'PDV', name:'Padova', kit:'#1c1c1c', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Elite', place:3, w:12, d:0, l:4, pf:507, pa:269 },
+        { id:'VIA', name:'Viadana', kit:'#f8ea1b', trim:'#1c1c1c', pace:3, power:4, handling:3, kicking:3, stamina:2, league:'Serie A Elite', place:4, w:11, d:0, l:5, pf:456, pa:310 },
+        { id:'PGA', name:'Ponte Galeria', kit:'#990066', trim:'#6fb7e6', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Serie A Elite', place:5, w:8, d:1, l:7, pf:485, pa:399 },
+        { id:'MOG', name:'Mogliano', kit:'#003366', trim:'#f2efe6', hoops:true, pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Serie A Elite', place:6, w:6, d:0, l:10, pf:339, pa:393 },
+        { id:'VIC', name:'Vicenza', kit:'#dd0000', trim:'#f2efe6', hoops:true, pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Serie A Elite', place:7, w:3, d:0, l:13, pf:336, pa:516 },
+        { id:'PCZ', name:'Piacenza', kit:'#1c1c1c', trim:'#f2efe6', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Serie A Elite', place:8, w:4, d:0, l:12, pf:231, pa:610 },
+        { id:'BLL', name:'Biella', kit:'#47a868', trim:'#ffc926', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Serie A Elite', place:9, w:1, d:0, l:15, pf:309, pa:833 },
+      ] },
+      { key:'it3', name:K_('Italy 3'), home:'ITA', level:3, slugs:{ 'Serie A Girone 1':'girone-1', 'Serie A Girone 2':'girone-2', 'Serie A Girone 3':'girone-3', 'Serie A Girone 4':'girone-4' }, clubs:[
+        { id:'PBG', name:'Parabiago', kit:'#0000aa', trim:'#ff0000', hoops:true, pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Serie A Girone 1', place:1, w:14, d:0, l:4, pf:516, pa:294 },
+        { id:'CAV', name:'Calvisano', kit:'#1c1c1c', trim:'#f5c400', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'Serie A Girone 1', place:2, w:13, d:1, l:4, pf:483, pa:358 },
+        { id:'GRU', name:'Grugliasco', kit:'#0434b1', trim:'#f2efe6', hoops:true, pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Serie A Girone 1', place:3, w:12, d:0, l:6, pf:535, pa:389 },
+        { id:'VER', name:'Verona', kit:'#555555', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 1', place:4, w:10, d:0, l:8, pf:491, pa:402 },
+        { id:'AVZ', name:'Avezzano', kit:'#f9f608', trim:'#1c1c1c', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Serie A Girone 1', place:5, w:10, d:0, l:8, pf:431, pa:433 },
+        { id:'FLA', name:'Flaminio', kit:'#00002f', trim:'#820004', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'Serie A Girone 1', place:6, w:8, d:1, l:9, pf:440, pa:490 },
+        { id:'LIV', name:'Livorno', kit:'#f2efe6', trim:'#20b010', hoops:true, pace:3, power:4, handling:3, kicking:3, stamina:2, league:'Serie A Girone 1', place:7, w:6, d:0, l:12, pf:426, pa:480 },
+        { id:'ALT', name:'Altichiero', kit:'#55aaff', trim:'#f2efe6', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Serie A Girone 1', place:8, w:7, d:0, l:11, pf:435, pa:574 },
+        { id:'SET', name:'Settimo Torinese', kit:'#f6cb00', trim:'#2050b0', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 1', place:10, w:4, d:0, l:14, pf:372, pa:591 },
+        { id:'MON', name:'Montanara', kit:'#1e3c94', trim:'#ffff00', hoops:true, pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Serie A Girone 2', place:1, w:14, d:1, l:1, pf:593, pa:354 },
+        { id:'PZA', name:'Beltrametti', kit:'#ff0000', trim:'#f2efe6', hoops:true, pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Serie A Girone 2', place:2, w:13, d:1, l:2, pf:548, pa:332 },
+        { id:'CSL', name:'Città Studi', kit:'#014da2', trim:'#01915c', pace:4, power:3, handling:2, kicking:3, stamina:3, league:'Serie A Girone 2', place:3, w:12, d:1, l:3, pf:485, pa:324 },
+        { id:'SEG', name:'Segrate', kit:'#f2efe6', trim:'#ff0000', hoops:true, pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 2', place:4, w:7, d:2, l:7, pf:463, pa:433 },
+        { id:'ALG', name:'Alghero', kit:'#ffff00', trim:'#1c1c1c', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Serie A Girone 2', place:5, w:8, d:0, l:8, pf:472, pa:409 },
+        { id:'AMU', name:'Milano', kit:'#1c1c1c', trim:'#f9dc29', hoops:true, pace:3, power:4, handling:3, kicking:3, stamina:2, league:'Serie A Girone 2', place:6, w:5, d:1, l:10, pf:392, pa:479 },
+        { id:'MOD', name:'Modena', kit:'#008000', trim:'#000080', hoops:true, pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Serie A Girone 2', place:7, w:4, d:1, l:11, pf:387, pa:442 },
+        { id:'LEC', name:'Lecco', kit:'#1699f3', trim:'#192464', hoops:true, pace:3, power:4, handling:3, kicking:2, stamina:3, league:'Serie A Girone 2', place:8, w:4, d:0, l:12, pf:314, pa:489 },
+        { id:'AOS', name:'Aosta', kit:'#f5c400', trim:'#1c1c1c', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Serie A Girone 2', place:9, w:1, d:1, l:14, pf:279, pa:671 },
+        { id:'PAE', name:'Paese', kit:'#0434b1', trim:'#ff221a', hoops:true, pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Serie A Girone 3', place:1, w:17, d:0, l:1, pf:529, pa:306 },
+        { id:'CSS', name:'Casale sul Sile', kit:'#ff0000', trim:'#f2efe6', hoops:true, pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 3', place:2, w:14, d:0, l:4, pf:509, pa:339 },
+        { id:'PES', name:'Pesaro', kit:'#f2b01e', trim:'#c8102e', hoops:true, pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Serie A Girone 3', place:3, w:13, d:1, l:4, pf:429, pa:361 },
+        { id:'SGI', name:'San Giuseppe', kit:'#e31818', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'Serie A Girone 3', place:4, w:8, d:0, l:10, pf:456, pa:456 },
+        { id:'VAL', name:'Valpolicella', kit:'#1c1c1c', trim:'#dd0000', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Serie A Girone 3', place:5, w:8, d:0, l:10, pf:467, pa:426 },
+        { id:'VLL', name:'Villorba', kit:'#f5c400', trim:'#2050b0', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Serie A Girone 3', place:6, w:7, d:0, l:11, pf:424, pa:434 },
+        { id:'RAV', name:'Ravenna', kit:'#bb0000', trim:'#1c1c1c', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Serie A Girone 3', place:8, w:5, d:0, l:13, pf:440, pa:501 },
+        { id:'BDP', name:'Badia Polesine', kit:'#01b7e6', trim:'#f2efe6', hoops:true, pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Serie A Girone 3', place:9, w:6, d:0, l:12, pf:414, pa:495 },
+        { id:'FLT', name:'Feltre', kit:'#7b1c20', trim:'#f2efe6', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Serie A Girone 3', place:10, w:4, d:1, l:13, pf:364, pa:573 },
+        { id:'CVV', name:'Civitavecchia', kit:'#f2efe6', trim:'#ff0000', pace:4, power:3, handling:2, kicking:3, stamina:3, league:'Serie A Girone 4', place:1, w:17, d:0, l:1, pf:791, pa:373 },
+        { id:'PRS', name:'Prato Sesto', kit:'#1c1c1c', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Serie A Girone 4', place:2, w:17, d:0, l:1, pf:766, pa:349 },
+        { id:'SBT', name:'San Benedetto', kit:'#ff0000', trim:'#0e3091', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Serie A Girone 4', place:3, w:11, d:0, l:7, pf:576, pa:382 },
+        { id:'LAQ', name:'L\'Aquila', kit:'#006600', trim:'#1c1c1c', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Serie A Girone 4', place:4, w:9, d:1, l:8, pf:469, pa:485 },
+        { id:'TPG', name:'Tor Pagnotta', kit:'#f2efe6', trim:'#1c1c1c', hoops:true, pace:3, power:4, handling:3, kicking:2, stamina:3, league:'Serie A Girone 4', place:5, w:8, d:2, l:8, pf:361, pa:399 },
+        { id:'FIR', name:'Firenze', kit:'#f2efe6', trim:'#5b2a86', hoops:true, pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 4', place:6, w:9, d:0, l:9, pf:415, pa:370 },
+        { id:'PGC', name:'Paganica', kit:'#c8102e', trim:'#1c1c1c', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 4', place:7, w:6, d:2, l:10, pf:352, pa:443 },
+        { id:'NAF', name:'Napoli Afragola', kit:'#2050b0', trim:'#c8102e', hoops:true, pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 4', place:8, w:5, d:0, l:13, pf:374, pa:591 },
+        { id:'ACQ', name:'Acqua Acetosa', kit:'#6bc7f9', trim:'#f2efe6', hoops:true, pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 4', place:9, w:3, d:1, l:14, pf:348, pa:549 },
+        { id:'ROM', name:'Roma', kit:'#f5c400', trim:'#2050b0', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Serie A Girone 4', place:10, w:2, d:0, l:16, pf:266, pa:777 },
+      ] },
+      { key:'jp2', name:K_('Japan 2'), home:'JPN', level:2, slugs:null, clubs:[
+        { id:'KRY', name:'Kariya', kit:'#0ea8e5', trim:'#ef7b00', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'League One Division 2', place:1, w:11, d:0, l:3, pf:667, pa:340 },
+        { id:'KOT', name:'Koto', kit:'#0c306b', trim:'#f2efe6', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'League One Division 2', place:2, w:10, d:0, l:4, pf:379, pa:339 },   // trim a free choice
+        { id:'HGO', name:'Higashiosaka', kit:'#a02939', trim:'#233b6c', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'League One Division 2', place:3, w:10, d:0, l:4, pf:552, pa:423 },
+        { id:'TKT', name:'Tokatsu', kit:'#008000', trim:'#f2efe6', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'League One Division 2', place:4, w:8, d:0, l:6, pf:430, pa:336 },   // trim a free choice
+        { id:'FKO', name:'Fukuoka', kit:'#8c243c', trim:'#f5c400', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'League One Division 2', place:5, w:7, d:0, l:7, pf:385, pa:417 },
+        { id:'OSK', name:'Osaka', kit:'#ed1a3d', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'League One Division 2', place:6, w:6, d:0, l:8, pf:322, pa:454 },   // trim a free choice
+        { id:'KMI', name:'Kamaishi', kit:'#d3030c', trim:'#7f0a13', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'League One Division 2', place:7, w:3, d:0, l:11, pf:344, pa:485 },
+        { id:'HNO', name:'Shinmachi', kit:'#bf012a', trim:'#f2efe6', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'League One Division 2', place:8, w:1, d:0, l:13, pf:290, pa:575 },   // trim a free choice
+      ] },
+      { key:'jp3', name:K_('Japan 3'), home:'JPN', level:3, slugs:null, clubs:[
+        { id:'HIR', name:'Hiroshima', kit:'#ff0000', trim:'#1c1c1c', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'League One Division 3', place:1, w:14, d:0, l:1, pf:658, pa:350 },
+        { id:'SYM', name:'Sayama', kit:'#023793', trim:'#f2efe6', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'League One Division 3', place:2, w:12, d:1, l:2, pf:712, pa:246 },
+        { id:'AKS', name:'Akishima', kit:'#89c4e2', trim:'#002c75', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'League One Division 3', place:3, w:6, d:0, l:9, pf:426, pa:546 },
+        { id:'CKG', name:'Chikugo', kit:'#2a5caa', trim:'#f2efe6', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'League One Division 3', place:4, w:5, d:2, l:8, pf:377, pa:513 },   // trim a free choice
+        { id:'SKA', name:'Saka', kit:'#ea0015', trim:'#f2efe6', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'League One Division 3', place:5, w:3, d:1, l:11, pf:327, pa:572 },
+        { id:'TDA', name:'Toda', kit:'#1b3162', trim:'#ffd700', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'League One Division 3', place:6, w:3, d:0, l:12, pf:263, pa:536 },
+      ] },
+      { key:'jp4', name:K_('Japan 4'), home:'JPN', level:4, slugs:{ 'Top East League A':'east', 'Top West A League':'west', 'Top Kyushu League':'kyushu' }, clubs:[
+        { id:'KSW', name:'Kashiwa', kit:'#f2efe6', trim:'#2050b0', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Top East League A', place:1, w:8, d:0, l:0, pf:394, pa:113 },   // colours a free choice
+        { id:'OMR', name:'Omori', kit:'#0000ff', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'Top East League A', place:2, w:6, d:0, l:2, pf:297, pa:124 },   // trim a free choice
+        { id:'YMN', name:'Yamanashi', kit:'#470a22', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Top East League A', place:3, w:3, d:0, l:5, pf:119, pa:322 },   // trim a free choice
+        { id:'HCJ', name:'Hachioji', kit:'#6fb7e6', trim:'#1b2747', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Top East League A', place:4, w:2, d:0, l:6, pf:170, pa:323 },   // colours a free choice
+        { id:'IBK', name:'Ibaraki', kit:'#ff710a', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Top East League A', place:5, w:1, d:0, l:7, pf:126, pa:224 },   // trim a free choice
+        { id:'NSN', name:'Nisshin', kit:'#e8731c', trim:'#f2efe6', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Top West A League', place:1, w:5, d:0, l:1, pf:215, pa:109 },   // trim a free choice
+        { id:'OSC', name:'Osaka City', kit:'#f2b01e', trim:'#1b2747', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Top West A League', place:2, w:5, d:0, l:1, pf:208, pa:115 },   // colours a free choice
+        { id:'OSP', name:'Osaka Police', kit:'#1c1c1c', trim:'#f2efe6', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Top West A League', place:3, w:4, d:0, l:2, pf:242, pa:126 },   // trim a free choice
+        { id:'SUM', name:'Suma', kit:'#0a3890', trim:'#1c1c1c', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'Top West A League', place:4, w:3, d:0, l:3, pf:141, pa:130 },
+        { id:'KYO', name:'Kyoto', kit:'#fc0391', trim:'#1c1c1c', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Top West A League', place:5, w:2, d:0, l:4, pf:152, pa:137 },
+        { id:'NKG', name:'Nakagyo', kit:'#c2185b', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Top West A League', place:6, w:2, d:0, l:4, pf:165, pa:192 },   // colours a free choice
+        { id:'FJO', name:'Fujioka', kit:'#102040', trim:'#2050a0', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Top West A League', place:7, w:0, d:0, l:6, pf:44, pa:358 },
+        { id:'YWT', name:'Yawata', kit:'#2050b0', trim:'#e8731c', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Top Kyushu League', place:1, w:4, d:0, l:1, pf:342, pa:99 },
+        { id:'KKY', name:'Kitakyushu', kit:'#109a52', trim:'#1c1c1c', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Top Kyushu League', place:2, w:4, d:0, l:1, pf:328, pa:96 },   // colours a free choice
+        { id:'MNK', name:'Munakata', kit:'#ed1a3d', trim:'#f2efe6', pace:3, power:4, handling:3, kicking:2, stamina:3, league:'Top Kyushu League', place:3, w:4, d:0, l:1, pf:292, pa:96 },   // trim a free choice
+        { id:'KGA', name:'Koga', kit:'#5e2a84', trim:'#f2efe6', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Top Kyushu League', place:4, w:2, d:0, l:3, pf:205, pa:188 },   // colours a free choice
+        { id:'NGS', name:'Nagasaki', kit:'#1c1c1c', trim:'#f2efe6', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Top Kyushu League', place:5, w:3, d:0, l:2, pf:199, pa:148 },   // trim a free choice
+        { id:'KGS', name:'Kagoshima', kit:'#1b2747', trim:'#6fb7e6', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'Top Kyushu League', place:6, w:2, d:0, l:3, pf:109, pa:243 },   // colours a free choice
+        { id:'HKT', name:'Hakata', kit:'#e8731c', trim:'#1c1c1c', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Top Kyushu League', place:7, w:1, d:0, l:4, pf:65, pa:318 },   // colours a free choice
+        { id:'STM', name:'Satsuma', kit:'#0f5a32', trim:'#f2efe6', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Top Kyushu League', place:8, w:0, d:0, l:5, pf:43, pa:395 },   // colours a free choice
+      ] },
+      { key:'ar1', name:K_('Buenos Aires'), home:'ARG', level:2, slugs:null, clubs:[
+        { id:'BNV', name:'Benavídez', kit:'#7d1222', trim:'#ff8000', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'URBA Top 14', place:1, w:24, d:1, l:1, pf:938, pa:563 },
+        { id:'SIS', name:'Acassuso', kit:'#1c1c1c', trim:'#ffffff', hoops:true, pace:2, power:3, handling:3, kicking:3, stamina:4, league:'URBA Top 14', place:2, w:20, d:0, l:6, pf:868, pa:620 },
+        { id:'DTO', name:'Don Torcuato', kit:'#0199e4', trim:'#ffcc00', hoops:true, pace:3, power:3, handling:3, kicking:2, stamina:4, league:'URBA Top 14', place:3, w:19, d:0, l:7, pf:951, pa:678 },
+        { id:'TTG', name:'Tortuguitas', kit:'#ffffff', trim:'#ff0000', hoops:true, pace:3, power:2, handling:3, kicking:4, stamina:3, league:'URBA Top 14', place:4, w:17, d:0, l:9, pf:946, pa:608 },
+        { id:'BOL', name:'Boulogne', kit:'#ffffff', trim:'#6fb7e6', hoops:true, pace:2, power:3, handling:4, kicking:3, stamina:3, league:'URBA Top 14', place:5, w:18, d:0, l:8, pf:925, pa:654 },
+        { id:'TOL', name:'Tolosa', kit:'#009900', trim:'#ffd700', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'URBA Top 14', place:6, w:15, d:1, l:10, pf:773, pa:781 },
+        { id:'BLG', name:'Virrey del Pino', kit:'#601b27', trim:'#ffcc00', hoops:true, pace:3, power:3, handling:3, kicking:4, stamina:2, league:'URBA Top 14', place:7, w:11, d:1, l:14, pf:804, pa:808 },
+        { id:'BVI', name:'Bella Vista', kit:'#ffcc00', trim:'#000080', hoops:true, pace:3, power:3, handling:3, kicking:4, stamina:2, league:'URBA Top 14', place:8, w:11, d:0, l:15, pf:648, pa:656 },
+        { id:'VDM', name:'Villa de Mayo', kit:'#0099ff', trim:'#1c1c1c', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'URBA Top 14', place:9, w:9, d:1, l:16, pf:858, pa:844 },
+        { id:'RSR', name:'Plaza Jewell', kit:'#af003d', trim:'#87cefa', hoops:true, pace:4, power:2, handling:3, kicking:3, stamina:3, league:'URBA Top 14', place:10, w:9, d:0, l:17, pf:777, pa:983 },
+        { id:'GNT', name:'Manuel B. Gonnet', kit:'#ffdd00', trim:'#000066', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'URBA Top 14', place:11, w:8, d:0, l:18, pf:632, pa:826 },
+        { id:'VCT', name:'Victoria', kit:'#1a2d69', trim:'#ffffff', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'URBA Top 14', place:12, w:8, d:0, l:18, pf:637, pa:852 },
+        { id:'MRN', name:'Morón', kit:'#ffffff', trim:'#ff0000', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'URBA Top 14', place:13, w:8, d:0, l:18, pf:656, pa:1038 },
+        { id:'PLR', name:'Pilar', kit:'#043464', trim:'#ffffff', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'URBA Top 14', place:14, w:3, d:0, l:23, pf:493, pa:995 },
+      ] },
+      { key:'ar2', name:K_('Argentina Interior'), home:'ARG', level:2, slugs:{ 'Torneo del Interior A Zona 1':'zona-1', 'Torneo del Interior A Zona 2':'zona-2', 'Torneo del Interior A Zona 3':'zona-3', 'Torneo del Interior A Zona 4':'zona-4' }, clubs:[
+        { id:'YBU', name:'Yerba Buena', kit:'#008000', trim:'#1c1c1c', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Torneo del Interior A Zona 1', place:1, w:5, d:0, l:1, pf:189, pa:112 },
+        { id:'LDC', name:'Luján de Cuyo', kit:'#ffffff', trim:'#00008b', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Torneo del Interior A Zona 1', place:2, w:3, d:0, l:3, pf:151, pa:127 },
+        { id:'RCE', name:'Rosario Centro', kit:'#000099', trim:'#ffff00', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Torneo del Interior A Zona 1', place:3, w:3, d:0, l:3, pf:147, pa:159 },
+        { id:'EBE', name:'El Bermejo', kit:'#ffffff', trim:'#1c1c1c', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Torneo del Interior A Zona 1', place:4, w:1, d:0, l:5, pf:94, pa:183 },   // trim a free choice
+        { id:'VWA', name:'Villa Warcalde', kit:'#ffffff', trim:'#1c1c1c', hoops:true, pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Torneo del Interior A Zona 2', place:1, w:6, d:0, l:0, pf:299, pa:68 },
+        { id:'PNA', name:'Paraná', kit:'#ffffff', trim:'#1c1c1c', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Torneo del Interior A Zona 2', place:2, w:4, d:0, l:2, pf:198, pa:83 },
+        { id:'RCU', name:'Río Cuarto', kit:'#a9a9a9', trim:'#000080', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'Torneo del Interior A Zona 2', place:3, w:1, d:0, l:5, pf:113, pa:206 },
+        { id:'RES', name:'Resistencia', kit:'#f2b01e', trim:'#1c1c1c', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Torneo del Interior A Zona 2', place:4, w:1, d:0, l:5, pf:44, pa:297 },   // colours a free choice
+        { id:'FIS', name:'Fisherton', kit:'#337700', trim:'#ffffff', hoops:true, pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Torneo del Interior A Zona 3', place:1, w:5, d:0, l:1, pf:232, pa:148 },
+        { id:'SVJ', name:'Sauce Viejo', kit:'#ffffff', trim:'#063871', hoops:true, pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Torneo del Interior A Zona 3', place:2, w:3, d:0, l:3, pf:192, pa:200 },
+        { id:'JSP', name:'Jardín Espinosa', kit:'#ff0000', trim:'#1c1c1c', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'Torneo del Interior A Zona 3', place:3, w:2, d:0, l:4, pf:156, pa:194 },
+        { id:'AAL', name:'Alto Alberdi', kit:'#ffffff', trim:'#e31c2e', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Torneo del Interior A Zona 3', place:4, w:2, d:0, l:4, pf:169, pa:207 },
+        { id:'BJA', name:'Barrio Jardín', kit:'#ffffff', trim:'#ad0312', hoops:true, pace:3, power:4, handling:3, kicking:3, stamina:2, league:'Torneo del Interior A Zona 4', place:1, w:6, d:0, l:0, pf:211, pa:123 },
+        { id:'LDE', name:'Las Delicias', kit:'#339900', trim:'#1c1c1c', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Torneo del Interior A Zona 4', place:2, w:4, d:0, l:2, pf:187, pa:112 },
+        { id:'ROE', name:'Rosario Oeste', kit:'#ffffff', trim:'#ff0000', hoops:true, pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Torneo del Interior A Zona 4', place:3, w:1, d:0, l:5, pf:153, pa:265 },
+        { id:'EBO', name:'El Bosque', kit:'#ee0000', trim:'#000066', hoops:true, pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Torneo del Interior A Zona 4', place:4, w:1, d:0, l:5, pf:129, pa:180 },
+      ] },
+    ],
+  };
+}
 /* ---------- kit designs and a third colour (1.8) ----------
    The owner, 14 Nov 2026: "Quad sections are ok and add a third colour too for completeness". A club's kit is { kit, trim, design?, third? }:
    design one of KIT_DESIGNS, third an optional third colour (a hex). hoops:true with no design reads as 'hoops', so every 1.7 save, every
@@ -10481,12 +10991,28 @@ const sumOfRated = ov => PART_SUM[ov] ?? sumOfOverall(ov);   // a rated side's a
    (61, its foot, is National League's top). LOCAL_RATED is filled before CLUB_TUNE, so CLUB_RATED=off clears it too. */
 const LOCAL_BAND = LOCAL_RERATE ? [[/^National League 1\b/, [61, 61]], [/^National League 2\b/, [61, 58]], [/^Regional 1\b/, [58, 55]], [/^Regional 2\b/, [52, 49]], [/^Counties 1\b/, [49, 46]]]
   : [[/^National League [12]\b/, [61, 61]], [/^Regional 1\b/, [61, 58]], [/^Regional 2\b/, [55, 52]], [/^Counties 1\b/, [52, 49]]];   // rerate off: 8089294's
+/* The world's amateur leagues (WORLD, src/data.js) by the same rule, each league a band under its country's professional sides and level with
+   England's band for a league of its standing (the leagues' own levels differ: Spain's top flight is amateur, Italy's and Argentina's sit
+   under professional sides the game has or has not). n is a pool's own table where a league has pools (a zone of four: its top two).
+   - A professional second tier, England 2's 64 or 61: France's Pro D2 (under the Top 14's 67 and up) and Japan's League One Division 2
+     (under its Division 1, written 67 to 75).
+   - National League 1's 61: France's Nationale and Japan's League One Division 3.
+   - National League 2's 61 or 58: France's Nationale 2 and Japan's top regional leagues (Top East, Top West, Top Kyushu).
+   - A country's amateur top flight, Scotland's Premiership's 61 or 58 (the game's own amateur top flight): Spain's División de Honor, Italy's
+     Serie A Elite (under the United Rugby Championship's Treviso and Parma, 67), Argentina's URBA Top 14 and Torneo del Interior A.
+   - The amateur level under it, Regional 1's 58 or 55: Spain's División de Honor B and Italy's Serie A.
+   Every nation stays above every club, and no world club is above a professional side of its own country. Not stepped by LOCAL rerate:
+   these were never rated on 8089294's ladder. */
+const WORLD_BAND = [[/^Pro D2$/, [64, 61]], [/^League One Division 2$/, [64, 61]], [/^Nationale$/, [61, 61]], [/^League One Division 3$/, [61, 61]],
+  [/^Nationale 2 Pool \d$/, [61, 58]], [/^Top (?:East League A|West A League|Kyushu League)$/, [61, 58]],
+  [/^División de Honor$/, [61, 58]], [/^Serie A Elite$/, [61, 58]], [/^URBA Top 14$/, [61, 58]], [/^Torneo del Interior A Zona \d$/, [61, 58]],
+  [/^División de Honor B Grupo [A-C]$/, [58, 55]], [/^Serie A Girone \d$/, [58, 55]]];
 function localRated(t) {                           // a club's overall from its league and place, or null for a league with no band here
-  const b = t && t.league && LOCAL_BAND.find(([re]) => re.test(t.league)), n = b && LOCAL_DATA.sizes[t.league];
+  const w = t && t.league && WORLD_DATA.sizes[t.league] != null, b = t && t.league && (w ? WORLD_BAND : LOCAL_BAND).find(([re]) => re.test(t.league)), n = b && (w ? WORLD_DATA.sizes : LOCAL_DATA.sizes)[t.league];
   return b && n && Number.isInteger(t.place) ? (t.place <= Math.round(7*n/12) ? b[1][0] : b[1][1]) : null;
 }
 const LOCAL_RATED = {};
-for (const t of LOCAL_NEW) LOCAL_RATED[t.id] = localRated(t);
+for (const t of [...LOCAL_NEW, ...WORLD_NEW]) LOCAL_RATED[t.id] = localRated(t);
 // CLUB_TUNE
 for (const t of ALL_TEAMS) { const ov = CLUB_RATED[t.id] ?? LOCAL_RATED[t.id]; if (ov != null) Object.assign(t, abilitiesFor(TEAM_FLAVOUR.get(t.id), sumOfRated(ov))); }
 
@@ -29946,7 +30472,7 @@ $('b-my').addEventListener('click', () => { ac(); profileOpen(); });   // My Pro
    Counties and My League. Each goes to the team screen with only that competition's sides. All of it is the Full Game's (src/store.js). */
 let homeTier = null;                                       // the tier on show, while the game runs: first the one My Team's club is on
 const champComps = tier => (tier === 0 ? [['int', K_('Championship')], ['world', K_('World Cup')], ['tour', K_('Home Nations Tour')]]
-  : tier === 1 ? TEAM_LISTS.filter(l => l.tier === 1).map(l => [l.key, l.name])
+  : tier === 1 ? TEAM_LISTS.filter(l => l.tier === 1 && (!l.world || l.key === myPool())).map(l => [l.key, l.name])   // the world's amateur leagues (WORLD): only your own club's
   : LOCAL.on ? [...(myCounty() ? [[myCounty(), TEAM_LISTS.find(l => l.key === myCounty()).name], ['county', K_('Other County')]] : [['county', K_('Pick Your County')]]), ...(importLeague ? [[IMPORT_POOL, K_('My League')]] : [])]   // no club (1.10): Pick Your County, the Filter on the County column
   : [...TEAM_LISTS.filter(l => l.tier === 2).map(l => [l.key, l.name]), ...(importLeague ? [[IMPORT_POOL, K_('My League')]] : [])]);
 /* LOCAL (the owner, 14 Nov 2026, Build): Local's competitions are your county, Other County and My League. Your county is the one My Team's
@@ -30144,7 +30670,7 @@ const pickKey = t => (!t ? '' : t.act ? '+' + t.act : keyOf(t));
 /* A side Quick Match does not play on this tier (storeTeamFree, src/store.js): shown with the lock, and its Pick opens the Unlock card (All Teams). */
 const pickPaid = t => pickMode === 'quick' && typeof storeTeamFree === 'function' && !storeTeamFree(t, pickCat());
 const motionOn = () => { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-const natName = id => (NATIONS.find(n => n.id === id) || { name:String(id) }).name;
+const natName = id => (NATIONS.find(n => n.id === id) || { name:COUNTRY_ONLY[id] || String(id) }).name;   // Spain, which has clubs and no nation's side (WORLD), by COUNTRY_ONLY's name
 const pickSlug = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const pickHome = (list, t) => (list === 'cel' ? URC_HOME[t.id] : LIST_HOME[list]) || null;   // a club's country
 /* The countries with something to show, in the category's own table order, then any with clubs only (Japan, for the women). One with
@@ -30158,7 +30684,9 @@ function pickCountries(cat, every) {
 /* A country's club groups, in TEAM_LISTS order (so Local's Surrey and Counties come last): each list's sides from that country, cut by
    league where every side has one and they differ (South Africa), named for the competition they all share, else LIST_GROUP's name, else
    Clubs; Local's lists keep their own names. LOCAL: Surrey, then every other county A to Z, each named by its label, Counties hidden (its
-   sides are Surrey's), a club under the county LOCAL_VIEW gives it (Aldershot, Hampshire), each county in its pyramid's order (pickLevel). */
+   sides are Surrey's), a club under the county LOCAL_VIEW gives it (Aldershot, Hampshire), each county in its pyramid's order (pickLevel).
+   WORLD: a world league's pools, groups or zones are its groups (Nationale 2's two pools), keyed by the list's own slugs, which fit a save's
+   group key where the pool's name would not. */
 const pickLevel = t => (t.league ? compOwnLevel(t) || 99 : 5.5);   // a club's level for a county's order; one with no line (Quins, rated with Farnham) after Regional 1
 const pickLocalOrder = ts => ts.map((t, i) => ({ t, i })).sort((a, b) => pickLevel(a.t) - pickLevel(b.t) || (a.t.place || 0) - (b.t.place || 0) || a.i - b.i).map(x => x.t);
 function pickClubGroups(home) {
@@ -30172,7 +30700,7 @@ function pickClubGroups(home) {
     for (const lg of split ? leagues : ['']) {
       const ts = split ? teams.filter(t => t.league === lg) : teams;
       const name = local ? l.name : ts.every(t => t.league && t.league === ts[0].league) ? LEAGUE_SHORT[ts[0].league] || ts[0].league : LIST_GROUP[l.key] || K_('Clubs');
-      out.push({ key:[l.key, ...(l.key === 'cel' ? [home.toLowerCase()] : []), ...(split ? [pickSlug(name)] : [])].join('.'), list:l.key, home, local, name, ...(l.county ? { county:l.county, wraps:!!l.wraps } : {}), teams:ts });
+      out.push({ key:[l.key, ...(l.key === 'cel' ? [home.toLowerCase()] : []), ...(split ? [(l.slugs && l.slugs[lg]) || pickSlug(name)] : [])].join('.'), list:l.key, home, local, name, ...(l.county ? { county:l.county, wraps:!!l.wraps } : {}), teams:ts });
     }
   }
   return out;
@@ -39515,7 +40043,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     recordChampResult, chaseLine, fixtureStake, chaseTitle, champNote, renderHub, renderHome, champ:() => champ, custom:() => custom, setChamp:c => { champ = c; }, load, save },
   comp:{ COMP_LEAGUES, CLUB_LEVEL, CLUB_COUNTY, COUNTY_CUPS, COUNTY_CUP_NAMES, levelOf:compLevelOf, ownLevel:compOwnLevel, countyOf:compCountyOf, cupFor:compCupFor, rivals:compCupRivals, local:compLocal },
   kits:{ KITS, KIT_DESIGNS, KIT_DESIGN_NAMES, KIT_ASYM, KIT_TRIM_HALF, designOf:kitDesignOf, thirdOf:kitThirdOf, edgeOf:kitEdgeOf, paint:kitPaint, css:kitCss, accent:kitAccent, flash:kitFlash, painted:kitPainted, sleeve:kitSleeve, paintBox:kitPaintBox, clean:kitClean, jersey, awayKit, kitOf, fig, figFB, paintMan, frame:artDesignFrame, edgeFrame:artEdgeFrame, geom:artDesignGeom, palette:artPaletteOf, blit:artBlit, scratch:artScratch, sprite:artSprite, body:artBody, asym:artAsym, cell:artCell, lookOf, preview:artPreview, ART:() => ART, M:() => M, setCtx:g => { const k = ctx; ctx = g; return k; } },   // kit designs and a third colour (src/kit-design.js; tools/kits.mjs)
-  local:{ LOCAL, LOCAL_DATA, LOCAL_NEW, LOCAL_VIEW, listPlays, LOCAL_BAND, LOCAL_RATED, localRated, localKey, listHomeOf, myCounty, pickLevel, pickLocalOrder, FL_CAP, champCounty:() => champCounty },   // the county clubs (src/data.js, src/clubs-local.js)
+  local:{ LOCAL, LOCAL_DATA, LOCAL_NEW, LOCAL_VIEW, listPlays, LOCAL_BAND, LOCAL_RATED, localRated, WORLD, WORLD_DATA, WORLD_NEW, WORLD_BAND, COUNTRY_ONLY, localKey, listHomeOf, myCounty, pickLevel, pickLocalOrder, FL_CAP, champCounty:() => champCounty },   // the county clubs (src/data.js, src/clubs-local.js)
   cups:{ CUPS, cupTitle, CUP_TRIPLE, CUP_POOL, TROPHY_METAL, trophyMetal, TROPHY_SHAPE, trophyShape, trophyMask, trophyShapeCss, shapesOn:trophyShapesOn, cupNew, cupFixture, cupRecord, cupDone, cupWinner, cupUserOut, cupLabel, cupFinish, cleanCup, cleanCupEntry, cupTriple, cupTripleAfter, cupTourSide, cupTourHost, cupListOf, cupTwelve, cupSeries, cupPoolRows, cupNext, cupKO, cupStage, cupRecordOf, get:() => cup, set:c => { cup = c; }, turn:() => cupTurn, setTurn:n => { cupTurn = n; }, history:() => champHistory, setHistory:h => { champHistory = h; }, cabinetKind, cabinetTrim, cabinetClean, savedHonours, renderCabinet, comp:() => champComp, compSet:cupCompSet, euroLeague:cupEuroLeague, poolsOn:() => cupPoolsOn, teamsView:cupTeamsView, begin:cupBegin, euroOn:cupEuroOn, euroStart:cupEuroStart, euroSkip:() => cupEuroSkip, recordMatch:cupRecordMatch, play:cupPlay, retain:cupRetain, render:renderCup, fixtureHtml:cupFixtureHtml, winHtml:cupWinHtml, note:cupNote, verdict:cupVerdict, breakLine:cupBreakLine, line:cupLine },
   arcade:{ ARCADE, heat, fireOut, onFire, fireTick, startGolden, goldenOn, periodLen, endHalf, scoreTry, dropGoal, maxSpeed },
   press:{ PRESSURE, pressJolt, pressTackle, pressTick, pressReset, knockOn, knockBeat, eggStart, eggLead, eggChaser, hopMove, hopBounce, updateLoose, pickUp, surge },   // pressure, the spill and the egg's hop (src/contact.js, src/ball.js)

@@ -369,6 +369,11 @@ span.pk-group{flex:0 1 auto;min-width:0;font:800 16px/1.1 var(--body);text-align
 @container (max-width:124px){
   .fl-r .hx{display:none}
 }
+/* the same narrow column: the count closer (8px at 667, 6px at 568), so Hemisferio norte is whole beside its 8 at 667 with Spain the
+   North's eighth country (WORLD: an 8 is a pixel wider than a 7), and French's hemispheres no more cut than before it (tools/world.mjs) */
+@container (max-width:124px){
+  .fl-col .fl-r{gap:5px}
+}
 /* a narrow Teams column (568 wide, or the last of four at 667): the stars under the name, so neither is cut */
 @container (max-width:250px){
   .fl-t{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:2px;padding-block:5px}

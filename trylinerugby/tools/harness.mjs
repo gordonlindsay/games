@@ -45,6 +45,10 @@ if (process.env.NEW_LISTS === 'off') js = js.replace(/\n  \{ key:'en2'[^\n]*/, '
 // LOCAL='{"rerate":false}' keeps the county clubs and puts back 8089294's ratings (National League 61 with Regional 1's top, Farnham 61),
 // before the owner's rerating of 14 Nov 2026 (src/ratings.js, LOCAL_RERATE): the proof behind the rerating's re-pins (BEFORE_RERATE)
 if (process.env.LOCAL) { const cut = js.replace('// LOCAL_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(LOCAL, ${process.env.LOCAL}); }`); if (cut === js && !process.env.GAME) throw new Error('LOCAL: no LOCAL_TUNE in the build'); js = cut; }
+// WORLD='{"on":false}' builds the game without the world's amateur leagues (src/data.js, src/clubs-world.js: France's, Spain's, Italy's, Japan's
+// and Argentina's, 21 Dec 2026): the team lists, the ladder, the ratings and every draw as they were before them. It acts as the game loads,
+// so a proof runs a spawned copy. Deep-merged, as the levers below
+if (process.env.WORLD) { const cut = js.replace('// WORLD_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(WORLD, ${process.env.WORLD}); }`); if (cut === js && !process.env.GAME) throw new Error('WORLD: no WORLD_TUNE in the build'); js = cut; }
 // KITS='{"on":false}' draws every side plain or hooped exactly as 1.7 (02b9700): no design or third colour on any club, icon, sprite or
 // close-up (src/data.js, src/kit-design.js; the proof behind tools/kits.mjs's BEFORE_KITS, run as KITS_CHILD with GAME=<02b9700's index.html>).
 // It acts as the game loads, so a proof runs a spawned copy. Deep-merged, as the levers below
@@ -97,10 +101,11 @@ if (process.env.SEED) { seedState = +process.env.SEED >>> 0; Math.random = mulbe
    every child proves a world before Tonga and Samoa, so it runs with NAT_MORE off (the fourteen nations) unless env says otherwise, and
    every child proves a world before the hold set the pass's length, so it runs with PASS_LEN off (32643fa's passing) unless env says otherwise, and
    every child proves a world before a won Get Past came back just past the tackler, so it runs with MOVES.past off (the old exit, 19 Dec 2026)
+   unless env says otherwise, and every child proves a world before the world's amateur leagues, so it runs with WORLD off (21 Dec 2026)
    unless env says otherwise. */
 export async function offRun(fileUrl, env = {}) {
   const { spawnSync } = await import('node:child_process'), { fileURLToPath } = await import('node:url');
-  const out = spawnSync(process.execPath, [fileURLToPath(fileUrl)], { env:{ ...process.env, LOCAL:'{"on":false}', RUCKPICK:'{"on":false}', NAT_MORE:'{"on":false}', PASS_LEN:'{"on":false}', MOVES:'{"past":{"on":false}}', LOCAL_CHILD:'1', ...env }, encoding:'utf8', maxBuffer:64*1024*1024 });
+  const out = spawnSync(process.execPath, [fileURLToPath(fileUrl)], { env:{ ...process.env, LOCAL:'{"on":false}', RUCKPICK:'{"on":false}', NAT_MORE:'{"on":false}', PASS_LEN:'{"on":false}', MOVES:'{"past":{"on":false}}', WORLD:'{"on":false}', LOCAL_CHILD:'1', ...env }, encoding:'utf8', maxBuffer:64*1024*1024 });
   const lines = ((out.stdout || '') + (out.stderr || '')).trim().split('\n').filter(Boolean);
   return { last:(out.stdout || '').trim().split('\n').filter(Boolean).pop() || '', fails:lines.filter(l => /^FAIL|Error/.test(l)), status:out.status };
 }
