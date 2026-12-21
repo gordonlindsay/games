@@ -571,6 +571,8 @@ function addPlayer(mem, name, steps = []) {
   // b. the same with an older index in the web view that lacks him: he keeps the place Preferences' index gives him
   // c. only the backup unread: nothing of a player's is unread, so player actions open as ever
   // d. the answer late, Ben's read failing: the whole answer was thrown away, so Ann played a fresh game and Cat stayed away
+  // e. every read failing, then a launch where Preferences works: that launch trusted the fresh game and copied it over Ann's save.
+  //    The same with Preferences never answering at all. A purchase made in the fresh game is kept with her save
   {
     const UNREAD = 'tryline.native.unread';
     const ids = () => (P.list() ? P.list().list.map(e => e.id).join() : '');
@@ -605,6 +607,21 @@ function addPlayer(mem, name, steps = []) {
     ok(nameIn(mem.get(V1)) === 'Ann' && nameIn(prefs.get(V1)) === 'Ann' && nameIn(mem.get(K('p3'))) === 'Cat' && ids() === 'p1,p2,p3' && lists(prefs.get(IDX)) === 'p1,p2,p3' && !A.late && P.ready() === false, `the answer late, Ben's read failing: Ann's save and Cat back, Ben still listed in both (${nameIn(mem.get(V1))}; ${ids()}; ${lists(prefs.get(IDX))})`);
     Preferences.get = get0; log.length = 0; await launch();
     ok(asked(K('p2')) && nameIn(mem.get(K('p2'))) === 'Ben' && ids() === 'p1,p2,p3' && nameIn(prefs.get(V1)) === 'Ann', 'and the next launch brings Ben back');
+    // e.
+    for (const how of ['fail', 'silent']) {
+      reset(); mem = new Map();
+      if (how === 'fail') failOn(() => true); else { A.wait = 5; getGate = new Promise(() => {}); failOn(() => false); }
+      await launch(); if (how === 'silent') await new Promise(r => setTimeout(r, 20));
+      T.store.setBought([T.store.FULL]); X.save(); await flush();
+      ok(nameIn(prefs.get(V1)) === 'Ann' && !parse(mem.get(V1)).who && (parse(mem.get(UNREAD)) || []).slice().sort().join() === [V1, IDX].sort().join(), `every read ${how === 'fail' ? 'failing' : 'unanswered'}, the web view wiped: the fresh game plays, nothing copied over Ann, tryline.v1 and the index marked to ask again (${mem.get(UNREAD)})`);
+      getGate = null; A.wait = 2000; Preferences.get = get0; log.length = 0; T.store.setBought([]);
+      await launch(); X.save(); await flush();
+      ok(asked(V1) && asked(IDX) && parse(mem.get(V1)).who === 'p1' && nameIn(mem.get(V1)) === 'Ann' && nameIn(prefs.get(V1)) === 'Ann' && ids() === 'p1,p2,p3' && lists(prefs.get(IDX)) === 'p1,p2,p3' && !mem.has(UNREAD), `the next launch, Preferences working: it asks again, and Ann's save and every player are back in both (${json(log.filter(([m]) => m === 'get').map(([, k]) => k))}; ${ids()})`);
+      ok(json(T.store.bought()) === json([T.store.FULL]), 'and the purchase made in the fresh game is kept (' + json(T.store.bought()) + ')');
+    }
+    // a phone where nothing ever failed is never marked
+    reset(); mem = new Map(); await launch(); X.save(); await flush();
+    ok(!mem.has(UNREAD) && nameIn(mem.get(V1)) === 'Ann', 'answered at once: nothing marked');
     Preferences.get = get0;
   }
   delete globalThis.Capacitor; P.reset();

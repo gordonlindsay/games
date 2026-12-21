@@ -24,7 +24,7 @@
    Every plugin is optional: one missing, or one that fails, leaves the web behaviour in its place. In a browser nativeOn()
    is false and none of this runs, so the web build behaves as before. tools/native.mjs checks it under a stubbed Capacitor.
    ========================================================= */
-const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null, asking:null, failed:[] };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that (lateMore: the players' keys with it); copied: each other key's text as Preferences holds it; forget: removals queued; chain: the copies under way, one after another; asking: the players whose parked saves the start is still asking Preferences for; failed: the keys whose read at the start failed
+const nativeApp = { started:false, ready:false, restored:false, queued:false, mirrored:null, wait:2000, hold:true, late:null, lateMore:null, copied:{}, forget:[], chain:null, asking:null, failed:[], asked:[] };   // wait: ms the start gives Preferences before going on without it; hold: no copy until it has answered; late: a copy it gave after that (lateMore: the players' keys with it); copied: each other key's text as Preferences holds it; forget: removals queued; chain: the copies under way, one after another; asking: the players whose parked saves the start is still asking Preferences for; failed: the keys whose read at the start failed; asked: every key the start asked for
 /* True only inside the app: Capacitor's bridge says it is native. A browser has no window.Capacitor, and Capacitor's own
    web runtime answers false. Others ask it as typeof nativeOn === 'function' && nativeOn(). */
 function nativeOn() {
@@ -48,8 +48,25 @@ function nativeCall(name, method, options) {
 function nativeAsk(key) {
   const p = nativePlugin('Preferences');
   if (!p || typeof p.get !== 'function') return Promise.resolve(null);
+  nativeApp.asked.push(key);
   const no = () => { nativeApp.failed.push(key); return null; };
   try { return Promise.resolve(p.get({ key })).catch(no); } catch (e) { return Promise.resolve(no()); }
+}
+/* tryline.v1 and the index, where a start asked Preferences for them and went on without its answer (too slow, or a read that failed): kept
+   in localStorage (NATIVE_UNREAD) until a start hears the answer, so the next launch asks again rather than trusting the web view's tryline.v1,
+   which is then a fresh game made without the answer, or its index, which may lack players only Preferences holds (the review, 21 Dec 2026:
+   a web view wiped and every read failing had the next launch copy the fresh game over the player's save). Never written on a phone whose
+   start is answered, so its storage is as it was. */
+const NATIVE_UNREAD = 'tryline.native.unread';
+function nativeUnread() {
+  try { const t = localStorage.getItem(NATIVE_UNREAD); const a = t ? JSON.parse(t) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function nativeUnreadSet(keys) {
+  const k = [...new Set(keys.filter(x => x === STORE || (typeof PLAYERS_KEY === 'string' && x === PLAYERS_KEY)))];
+  try {
+    if (k.length) localStorage.setItem(NATIVE_UNREAD, JSON.stringify(k));
+    else if (localStorage.getItem(NATIVE_UNREAD) != null) localStorage.removeItem(NATIVE_UNREAD);
+  } catch (e) { /* storage refused: the next launch trusts the web view, as before */ }
 }
 /* The keys whose failed read holds the start unanswered: every one but the backup, which only Remove reads and which is never copied over
    while the web view lacks it, so a failed read of it never holds a player back (the review, 21 Dec 2026). */
@@ -66,13 +83,13 @@ function nativeAskingFailed() {
    up first, then the save is put back if the web view lost it, then the game starts, and its save is copied once.
    Preferences that never answers costs nativeApp.wait at most: the game starts fresh, and nothing is copied over Preferences
    until it answers (nativeLate). A read that fails counts as no answer, the same: a player whose save it could not read stays listed,
-   and the next launch asks again. What it did read is put back, on time or late. */
+   and the next launch asks again (for tryline.v1 and the index too: NATIVE_UNREAD). What it did read is put back, on time or late. */
 function nativeBoot(go) {
   if (!nativeOn()) { go(); return; }
   nativeStart();
   nativeApp.hold = true;
   let done = false;
-  nativeApp.failed = [];
+  nativeApp.failed = []; nativeApp.asked = [];
   const finish = (saved, extra) => {
     if (done) return;
     done = true;
@@ -82,10 +99,11 @@ function nativeBoot(go) {
     go();
     nativeMirror();
   };
-  setTimeout(() => finish(null), nativeApp.wait);
+  setTimeout(() => { if (!done) nativeUnreadSet(nativeApp.asked.concat(nativeUnread())); finish(null); }, nativeApp.wait);   // gone on without the answer: asked again at the next launch
   const more = nativePlayersSaved();                         // asked alongside, and never rejects (null; a failed read noted on nativeApp.failed)
   nativeSaved().then(saved => more.then(extra => {
     const fail = nativeFailed();                             // keys Preferences could not read: for those it has not answered (nativeAsk)
+    nativeUnreadSet(fail);                                   // tryline.v1 or the index unread: the next launch asks again; else nothing left to ask
     if (!fail.length) nativeApp.asking = null;               // answered: a player still without a save is dropped now (playersBoot), not before
     else nativeAskingFailed();                               // a player whose save could not be read stays listed, in the web view and the copy
     if (done) { if (!fail.includes(STORE)) nativeLate(saved, extra); return; }   // late: what it did read goes back (tryline.v1 and every save it could read); a player it could not stays listed
@@ -157,11 +175,23 @@ function nativeIsSave(text) {
 function nativeSaved() {
   let have = null;
   try { have = localStorage.getItem(STORE); } catch (e) { have = null; }
-  if (nativeIsSave(have)) { nativeApp.hold = false; return Promise.resolve(null); }   // the web view's own save is the latest: the copy may follow it
+  const again = nativeUnread().includes(STORE);              // the last start went on without Preferences' answer: the web view's save is the fresh game it made
+  if (nativeIsSave(have) && !again) { nativeApp.hold = false; return Promise.resolve(null); }   // the web view's own save is the latest: the copy may follow it
   return nativeAsk(STORE).then(r => {
     const text = r && typeof r.value === 'string' ? r.value : '';
-    return nativeIsSave(text) ? text : null;
+    if (!nativeIsSave(text)) return null;                    // none in Preferences: the web view's save stands
+    return nativeIsSave(have) ? nativeBoughtKept(text, have) : text;   // the copy goes back over the fresh game, as a late copy does (nativePutBack), a purchase made meanwhile kept
   });
+}
+/* A save's text with the purchases of another kept: those it lacks added, in the order bought. */
+function nativeBoughtKept(text, have) {
+  try {
+    const s = JSON.parse(text), h = JSON.parse(have);
+    const own = s.store && Array.isArray(s.store.owned) ? s.store.owned : [], more = h.store && Array.isArray(h.store.owned) ? h.store.owned.filter(id => !own.includes(id)) : [];
+    if (!more.length) return text;
+    s.store = Object.assign({}, s.store, { owned:own.concat(more) });
+    return JSON.stringify(s);
+  } catch (e) { return text; }
 }
 /* save() calls this: once the save is written, its exact text goes to Preferences. Saves in one turn of the event loop make
    one copy, an unchanged save none, and nothing is copied before Preferences has answered at the start, or that is not a save.
@@ -191,7 +221,7 @@ function nativeChain(prefs, text) {
   }
   if (nativeIsSave(text) && text !== nativeApp.mirrored) steps.push([STORE, text]);
   const list = typeof PLAYERS_KEY === 'string' ? get(PLAYERS_KEY) : null;
-  if (list && list !== nativeApp.copied[PLAYERS_KEY] && typeof playersParse === 'function' && playersParse(list)) steps.push([PLAYERS_KEY, list]);
+  if (list && list !== nativeApp.copied[PLAYERS_KEY] && !nativeApp.failed.includes(PLAYERS_KEY) && typeof playersParse === 'function' && playersParse(list)) steps.push([PLAYERS_KEY, list]);   // the copy's index unread: never written over, as it may list players the web view's lacks
   const gone = nativeApp.forget.splice(0);
   if (!steps.length && !gone.length) return;
   let chain = nativeApp.chain || Promise.resolve();
@@ -227,7 +257,8 @@ function nativePlayersSaved() {
     if (typeof PLAYERS_KEY !== 'string' || typeof playersParse !== 'function') return Promise.resolve(null);
     const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const local = playersParse(get(PLAYERS_KEY) || ''), missing = local ? local.list.filter(e => e.id !== local.on && !nativeIsSave(get(playersSaveKey(e.id)))) : [];
-    if (nativeIsSave(get(STORE)) && !missing.length) return Promise.resolve(null);
+    const again = nativeUnread();                             // the last start went on without the answer for tryline.v1 or the index: asked again
+    if (nativeIsSave(get(STORE)) && !missing.length && !again.length) return Promise.resolve(null);
     nativeApp.asking = missing.map(e => e.id);
     return nativeAsk(PLAYERS_KEY).then(r => {
       const text = r && typeof r.value === 'string' ? r.value : '', remote = text ? playersParse(text) : null;
