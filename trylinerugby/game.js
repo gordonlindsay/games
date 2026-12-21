@@ -29793,6 +29793,7 @@ function pickGo() {
   }
   if (pickReady()) { pickKickOff(); return; }
   pickSet(pickTarget());
+  if (typeof tapHold === 'function') tapHold($('t-go'));   // now Pick the other side, or Kick Off: the tap that set this side presses neither (src/career-life.js)
 }
 /* Kick Off: each side's pick kept (its team, its category, its group) and put first in its Recent, then the match. */
 function pickKickOff() {
@@ -37527,14 +37528,21 @@ const TAP_NEAR = 48;                                 // px: as near as a double 
 let tapDown = null;                                  // where the last finger or mouse press began
 document.addEventListener('pointerdown', e => { tapDown = { x:+e.clientX || 0, y:+e.clientY || 0 }; }, true);
 const TAP_LAYERS = '.screen, .modal, #home-main, #home-side, #home-step, #ts-team, [id^="hp-"], #cr-ask, #cr-hub, #md-skip, #md-replay-close, #demo-skip';   // what comes up in a screen's place or over it: Career's card and its hub back after an answer, the match's Skip intro where Kick Off was
-function tapUp(el) {                                 // and what it is in: a step of the home is the whole home new (its Back and its tabs say new things)
-  if (!el) return;
+function tapMark() {                                // a press behind what has just come up: when, and where it began; none, no press
   const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing;
   const finger = now - careerDownAt < CAREER_PICK_HOLD || (careerUpAt !== Infinity && now - careerUpAt < CAREER_PICK_HOLD);
-  if (!pad && !finger) { tapShown.delete(el); return; }
-  const mark = { at:now, from:pad || !tapDown ? null : { x:tapDown.x, y:tapDown.y } };
+  return pad || finger ? { at:now, from:pad || !tapDown ? null : { x:tapDown.x, y:tapDown.y } } : null;
+}
+function tapUp(el) {                                 // and what it is in: a step of the home is the whole home new (its Back and its tabs say new things)
+  if (!el) return;
+  const mark = tapMark();
+  if (!mark) { tapShown.delete(el); return; }
   for (let x = el; x; x = x.parentElement) if (typeof x.matches === 'function' && x.matches(TAP_LAYERS)) tapShown.set(x, mark);
 }
+/* The review of the hold (21 Dec 2026): a button that stays where it is but says a new thing is a new button under the finger too. Two
+   Player's team screen: Pick Farnham, then Pick Wimbledon, then Kick Off, all one button, so three quick taps picked both sides and kicked
+   off before the second player chose. Such a button is held as a screen that has just come up is (pickGo, src/ui-menus.js). */
+function tapHold(el) { const mark = el && tapMark(); if (mark) tapShown.set(el, mark); }
 { const H = typeof HTMLElement === 'function' && Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
   if (H && H.set && typeof document !== 'undefined' && document.querySelectorAll)   // each one's hidden, as the browser has it, and tapUp the moment it goes false
     for (const el of document.querySelectorAll(TAP_LAYERS)) Object.defineProperty(el, 'hidden', { configurable:true, get() { return H.get.call(this); }, set(v) {

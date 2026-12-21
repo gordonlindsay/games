@@ -1268,6 +1268,7 @@ function pickGo() {
   }
   if (pickReady()) { pickKickOff(); return; }
   pickSet(pickTarget());
+  if (typeof tapHold === 'function') tapHold($('t-go'));   // now Pick the other side, or Kick Off: the tap that set this side presses neither (src/career-life.js)
 }
 /* Kick Off: each side's pick kept (its team, its category, its group) and put first in its Recent, then the match. */
 function pickKickOff() {

@@ -8,7 +8,8 @@
 //      came up there: on the control now under the finger, or, where nothing is, on the new screen's nearest control. The second tap
 //      must press nothing (no click reaches any control) and leave the screen as the first tap brought it;
 //   3. the same control tapped 500ms after that second tap must be pressed (a click reaches it), so a deliberate tap still works;
-//   4. a controller's A mashed on Pick Team, Pick Squad, Take the Job and My Career presses nothing on what comes up, until a pause.
+//   4. a controller's A mashed on Pick Team, Pick Squad, Take the Job and My Career presses nothing on what comes up, until a pause;
+//   5. Two Player's one button (Pick Farnham, Pick Wimbledon, Kick Off) tapped three times quickly sets only the first side.
 // Needs Playwright and Chromium, and says so and passes where there are none. TAPS_ONLY=<text> tests the buttons whose screen, name or
 // selector contains it; TAPS_PAR sets how many pages work at once (4).
 import { serve } from './listing-shots.mjs';
@@ -236,6 +237,31 @@ try {
       ok(!bad.length, `${name} by a controller: A mashed 150 to 350ms apart presses nothing on what comes up, A after a pause does (${bad.join('; ') || 'all'})`);
     }
     await page.close(); }
+
+  // 5. a button that stays but says a new thing (the review of the hold, 21 Dec 2026): Two Player's team screen, whose one button is Pick
+  //    Farnham, then Pick Wimbledon, then Kick Off. Three quick taps picked both sides and kicked off before the second player chose; now the
+  //    second and third press nothing, and a tap after a pause picks the second side as it should.
+  if (!ONLY || 'Two Player Pick'.includes(ONLY) || ONLY === 't-go') for (const k of ['844x390 touch', '844x390 mouse', '568x320 touch']) {
+    const page = await contexts[k].newPage(), touch = k.endsWith('touch'), bad = [];
+    for (const gap of [100, 150, 250, 350]) {
+      await at(page, 'twoPlayer', ['#j-go'], true);
+      const p = await page.evaluate(() => { const b = document.getElementById('t-go'); if (!b || b.hidden) return null; b.scrollIntoView({ block:'nearest' }); const r = b.getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+      if (!p) { bad.push(`${gap}ms: no Pick button`); continue; }
+      const label = () => page.evaluate(() => document.getElementById('t-go').textContent.trim());
+      const l0 = await label(), w0 = Date.now(), n0 = await page.evaluate(() => window.__taps.length);
+      for (let j = 0; j < 3; j++) { await wait(Math.max(0, j*gap - (Date.now() - w0))); await (touch ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y)); }
+      await wait(150);
+      const c = await page.evaluate(n => window.__taps.slice(n).filter(e => e[0] === 'click').map(e => e[2]), n0), fp = await page.evaluate(FP), l1 = await label();
+      if (c.length !== 1 || !fp.startsWith('s-teams') || l1 === l0) bad.push(`${gap}ms: "${l0}" tapped three times pressed ${c.length} (${c.join(', ')}), now ${fp.replace(/\|+$/, '')} "${l1}"`);
+      await wait(600);
+      const n1 = await page.evaluate(() => window.__taps.length);
+      await (touch ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y)); await wait(150);
+      const c2 = await page.evaluate(n => window.__taps.slice(n).filter(e => e[0] === 'click').map(e => e[2]), n1);
+      if (c2.length !== 1) bad.push(`${gap}ms: "${l1}" tapped after a pause pressed ${c2.length}`);
+    }
+    ok(!bad.length, `Two Player's team screen at ${k}: Pick, Pick and Kick Off tapped 100 to 350ms apart sets only the first side, a tap after a pause the second (${bad.join('; ') || 'all'})`);
+    await page.close();
+  }
 } finally { await browser.close(); server.close(); }
 
 console.log(`Taps: ${passed} passed, ${failed} failed`);
