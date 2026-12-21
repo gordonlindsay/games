@@ -1,6 +1,7 @@
 // The world's amateur leagues (WORLD, src/data.js and src/clubs-world.js, 21 Dec 2026): France's Pro D2, Nationale and Nationale 2, Spain's
 // División de Honor and División de Honor B, Italy's Serie A Elite and Serie A, Japan's League One Division 2 and 3 and its top regional
-// leagues, Argentina's URBA Top 14 and Torneo del Interior A. The research and its generator (tools/clubs-world.mjs --check: every club
+// leagues, Argentina's URBA Top 14 and Torneo del Interior A; and South Africa's clubs, universities and schools (21 Dec 2026: Western
+// Province's Super League A, the Gold Cup, the Varsity Cup and Shield, the schools' top 1st XVs). The research and its generator (tools/clubs-world.mjs --check: every club
 // sourced, kitted and named by place), every club once, the lists and their names, the ratings in their bands under each country's
 // professional sides, the ladder and its group keys, Championship and Career, and the game with WORLD off exactly as before them.
 // The screens are tools/lang-screens.mjs's (team picker scenes); the iPhone names app/scripts/check-standalone.mjs's.
@@ -29,16 +30,22 @@ const WORLD = X.TEAM_LISTS.filter(l => l.world), CLUBS = WORLD.flatMap(l => l.te
 
 // 2. the lists and their clubs
 {
-  ok(WORLD.length === 12 && WORLD.map(l => l.key).join() === 'fr2,fr3,fr4,es1,es3,it2,it3,jp2,jp3,jp4,ar1,ar2' && WORLD.every(l => l.tier === 1 && l.teams.length >= 6), `twelve lists, National, each of six or more (${WORLD.map(l => l.key + ' ' + l.teams.length).join(', ')})`);
-  ok(CLUBS.length === RES.clubs.length && CLUBS.length === 196 && LO.WORLD_NEW.size === 196 && CLUBS.every(t => LO.WORLD_NEW.has(t)), `every club of the research once (${CLUBS.length})`);
+  ok(WORLD.length === 17 && WORLD.map(l => l.key).join() === 'fr2,fr3,fr4,es1,es3,it2,it3,jp2,jp3,jp4,ar1,ar2,za1,za2,za3,za4,za5' && WORLD.every(l => l.tier === 1 && l.teams.length >= 6), `seventeen lists, National, each of six or more (${WORLD.map(l => l.key + ' ' + l.teams.length).join(', ')})`);
+  ok(CLUBS.length === RES.clubs.length && CLUBS.length === 295 && LO.WORLD_NEW.size === 295 && CLUBS.every(t => LO.WORLD_NEW.has(t)), `every club of the research once (${CLUBS.length})`);
   const per = c => CLUBS.filter(t => X.TEAM_LISTS.find(l => l.teams.includes(t)).home === c).length;
-  ok(json(['FRA', 'ESP', 'ITA', 'JPN', 'ARG'].map(per)) === json([52, 34, 46, 34, 30]), `by country: France 52, Spain 34, Italy 46, Japan 34, Argentina 30 (${['FRA', 'ESP', 'ITA', 'JPN', 'ARG'].map(per).join(', ')})`);
+  ok(json(['FRA', 'ESP', 'ITA', 'JPN', 'ARG', 'RSA'].map(per)) === json([52, 34, 46, 34, 30, 99]), `by country: France 52, Spain 34, Italy 46, Japan 34, Argentina 30, South Africa 99 (${['FRA', 'ESP', 'ITA', 'JPN', 'ARG', 'RSA'].map(per).join(', ')})`);
   const ids = X.ALL_TEAMS.map(t => t.id);
-  ok(X.ALL_TEAMS.length === 767 && new Set(ids).size === ids.length && CLUBS.every(t => /^[A-Z]{3}$/.test(t.id)), `every code once in the game's ${X.ALL_TEAMS.length} sides, 196 of them new`);
-  ok(RES.clubs.every(c => { const t = CLUBS.find(x => x.id === c.id); return t && t.name === c.name && t.kit === c.kit && t.trim === c.trim && !!t.hoops === !!c.hoops && t.league === c.league && t.place === c.place && ['w', 'd', 'l', 'pf', 'pa'].every(k => t[k] === c[k]); }), 'each club as the research has it: name, kit, trim, hoops, league, place and line');
+  ok(X.ALL_TEAMS.length === 866 && new Set(ids).size === ids.length && CLUBS.every(t => /^[A-Z]{3}$/.test(t.id)), `every code once in the game's ${X.ALL_TEAMS.length} sides, 295 of them new`);
+  // a South African side by its usual name here, the web game (webName), and by its place in the iPhone game (app/scripts/standalone.mjs)
+  ok(RES.clubs.every(c => { const t = CLUBS.find(x => x.id === c.id); return t && t.name === (c.webName || c.name) && t.kit === c.kit && t.trim === c.trim && !!t.hoops === !!c.hoops && t.league === c.league && t.place === c.place && ['w', 'd', 'l', 'pf', 'pa'].every(k => t[k] === c[k]); }), 'each club as the research has it: name, kit, trim, hoops, league, place and line');
   ok(CLUBS.every(t => !('full' in t) && !RES.clubs.some(c => c.realName && t.name === c.realName && c.country === 'ARG')), 'no club carries its real name into the game (no full name; Argentina by place)');
   ok(CLUBS.every(t => /^#[0-9a-f]{6}$/.test(t.kit) && /^#[0-9a-f]{6}$/.test(t.trim) && t.kit !== t.trim), 'every club a kit and a trim, two colours');
-  ok(WORLD.map(l => l.name).join() === 'France 2,France 3,France 4,Spain,Spain 3,Italy 2,Italy 3,Japan 2,Japan 3,Japan 4,Buenos Aires,Argentina Interior', 'each list named by its country and level, as England 2 is (Buenos Aires by its region), never by a competition');
+  ok(WORLD.map(l => l.name).join() === 'France 2,France 3,France 4,Spain,Spain 3,Italy 2,Italy 3,Japan 2,Japan 3,Japan 4,Buenos Aires,Argentina Interior,Western Cape,South Africa 3,Universities,Universities 2,Schools', 'each list named by its country and level, as England 2 is (Buenos Aires and Western Cape by their region, Universities and Schools plainly), never by a competition');
+  // South Africa (21 Dec 2026): its schools by their 2025 rank alone, no line; and the sides its tables count that are not on its lists
+  const za5 = X.TEAM_LISTS.find(l => l.key === 'za5').teams;
+  ok(za5.length === 48 && za5.every(t => Number.isInteger(t.place) && !['w', 'd', 'l', 'pf', 'pa'].some(k => k in t)) && CLUBS.filter(t => !za5.includes(t)).every(t => ['w', 'd', 'l', 'pf', 'pa'].every(k => Number.isInteger(t[k]))), `South Africa's schools by rank, nothing invented for a line (${za5.length}); every other club a whole line`);
+  const counted = RES.countedNotListed || [], tables = ['Super League A', 'Gold Cup', 'South Africa Schools'].map(lg => `${lg} ${CLUBS.filter(t => t.league === lg).length}+${counted.filter(x => x.league === lg).length}=${LO.WORLD_DATA.sizes[lg]}`).join(', ');
+  ok(tables === 'Super League A 12+4=16, Gold Cup 23+9=32, South Africa Schools 48+2=50' && counted.every(x => x.on == null ? !X.ALL_TEAMS.some(t => t.id === x.id) : CLUBS.some(t => t.id === x.on)), `each table's size its listed sides and those counted elsewhere or left out (${tables})`);
   ok(!X.NATIONAL.flat().some(t => LO.WORLD_NEW.has(t)), 'no world club among NATIONAL: Career\'s offers come from the national leagues alone, as none comes from England\'s counties');
 }
 
@@ -49,8 +56,10 @@ const WORLD = X.TEAM_LISTS.filter(l => l.world), CLUBS = WORLD.flatMap(l => l.te
   ok(!off.length, `every club at its league's band by its place, the top seven twelfths the band's top (${off.map(t => `${t.id} ${ov(t)}`).join(', ') || CLUBS.length + ' clubs'})`);
   const range = key => { const r = X.TEAM_LISTS.find(l => l.key === key).teams.map(ov); return `${Math.min(...r)}-${Math.max(...r)}`; };
   const got = WORLD.map(l => `${l.key} ${range(l.key)}`).join(', ');
-  ok(got === 'fr2 61-64, fr3 61-61, fr4 58-61, es1 58-61, es3 55-58, it2 58-61, it3 55-58, jp2 61-64, jp3 61-61, jp4 58-61, ar1 58-61, ar2 58-61', `each list's range: England 2's for a professional second tier, National League's and Scotland's below, Regional 1's at the foot (${got})`);
-  const pro = { FRA:X.FRANCE, ITA:['TRE', 'PRM'].map(id => X.ALL_TEAMS.find(t => t.id === id)), JPN:X.JAPAN };
+  ok(got === 'fr2 61-64, fr3 61-61, fr4 58-61, es1 58-61, es3 55-58, it2 58-61, it3 55-58, jp2 61-64, jp3 61-61, jp4 58-61, ar1 58-61, ar2 58-61, za1 58-61, za2 58-61, za3 58-61, za4 55-58, za5 40-43', `each list's range: England 2's for a professional second tier, National League's and Scotland's below, Regional 1's at the foot, South Africa's schools at the floor (${got})`);
+  const pro = { FRA:X.FRANCE, ITA:['TRE', 'PRM'].map(id => X.ALL_TEAMS.find(t => t.id === id)), JPN:X.JAPAN, RSA:X.SOUTH_AFRICA };
+  const rsa = WORLD.filter(l => l.home === 'RSA'), adult = rsa.filter(l => l.key !== 'za5').flatMap(l => l.teams), schools = rsa.find(l => l.key === 'za5').teams;
+  ok(Math.max(...schools.map(ov)) < Math.min(...adult.map(ov)), `South Africa's schools (under-19) under every adult South African club (${Math.min(...schools.map(ov))}-${Math.max(...schools.map(ov))} under ${Math.min(...adult.map(ov))})`);
   const above = Object.entries(pro).filter(([c, sides]) => Math.max(...WORLD.filter(l => l.home === c).flatMap(l => l.teams).map(ov)) >= Math.min(...sides.map(ov))).map(([c]) => c);
   ok(!above.length, `no club at or above a professional side of its own country (France's Top 14, Treviso and Parma, Japan's clubs: ${above.join() || 'none'})`);
   ok(Math.max(...CLUBS.map(ov)) < Math.min(...X.NATIONS.map(ov)) && Math.max(...CLUBS.map(ov)) <= Math.min(...X.ENGLAND_TWO.map(ov)) + 3, 'every nation above every world club, and none above England 2\'s band');
@@ -60,7 +69,8 @@ const WORLD = X.TEAM_LISTS.filter(l => l.world), CLUBS = WORLD.flatMap(l => l.te
 {
   const L = P.ladder('men', { nations:true, clubs:true });
   const groups = L.filter(g => WORLD.some(l => l.key === g.list));
-  ok(groups.length === 23 && groups.length === Object.keys(LO.WORLD_DATA.sizes).length && groups.every(g => /^[a-z0-9.-]{1,24}$/.test(g.key)), `23 groups, a league or a pool each, every key a save keeps (${groups.map(g => g.key).join(' ')})`);
+  ok(groups.length === 28 && groups.length === Object.keys(LO.WORLD_DATA.sizes).length && groups.every(g => /^[a-z0-9.-]{1,24}$/.test(g.key)), `28 groups, a league or a pool each, every key a save keeps (${groups.map(g => g.key).join(' ')})`);
+  ok(groups.filter(g => g.home === 'RSA').map(g => `${g.key} ${g.name} ${g.teams.length}`).join() === 'za1 Super League 12,za2 Gold Cup 23,za3 Varsity Cup 8,za4 Varsity Shield 8,za5 Schools 48', `South Africa's five, each a group under South Africa after its URC and Currie Cup, Super League A as Super League and South Africa Schools as Schools on the web (shorts) (${groups.filter(g => g.home === 'RSA').map(g => g.key + ' ' + g.name).join(', ')})`);
   ok(groups.every(g => g.home === WORLD.find(l => l.key === g.list).home && g.teams.every(t => (LO.WORLD_DATA.shorts[t.league] || t.league) === g.name)), 'each group under its list\'s country, named for its league (DHB Grupo A, Interior A Zona 1: its short name), its clubs only');
   ok(groups.filter(g => g.list === 'fr4').map(g => g.key + ' ' + g.teams.length).join() === 'fr4.pool-1 12,fr4.pool-2 12' && groups.filter(g => g.list === 'jp4').map(g => g.key).join() === 'jp4.east,jp4.west,jp4.kyushu', 'Nationale 2 in its two pools, Japan\'s regional leagues East, West and Kyushu, by the list\'s own slugs');
   ok(P.countries('men').includes('ESP') && P.countries('women').includes('ARG') && P.HEMI.ESP === 'north' && T.local.COUNTRY_ONLY.ESP === 'Spain', 'Spain on the ladder with its clubs alone, in the North; Argentina\'s clubs on Women too');
@@ -73,6 +83,7 @@ const WORLD = X.TEAM_LISTS.filter(l => l.world), CLUBS = WORLD.flatMap(l => l.te
   s.myClub = 'BEZ'; T.home.open('champ'); const tier1 = T.home.comps(1).map(c => c[0]);
   ok(tier1.includes('fr2') && !tier1.some(k => k !== 'fr2' && WORLD.some(l => l.key === k)), `Championship's National tier: your own club's world list only (Béziers: ${tier1})`);
   s.myClub = was;
+  ok(['VLG', 'NRH', 'STB', 'BRA', 'PBH'].every(id => C.clubHome(X.ALL_TEAMS.find(t => t.id === id)) === 'RSA' && C.homeFits(X.ALL_TEAMS.find(t => t.id === id), 'RSA')), 'South Africa\'s clubs, universities and schools are South Africa\'s for Career\'s union');
   ok(C.clubHome(X.ALL_TEAMS.find(t => t.id === 'BEZ')) === 'FRA' && C.clubHome(CLUBS.find(t => X.TEAM_LISTS.find(l => l.key === 'es1').teams.includes(t))) === 'ESP' && C.clubHome(CLUBS.find(t => X.TEAM_LISTS.find(l => l.key === 'ar1').teams.includes(t))) === 'ARG', 'each club\'s country for Career\'s union (France, Spain, Argentina)');
   const es = X.TEAM_LISTS.find(l => l.key === 'es1').teams[0], fr = X.FRANCE[0];
   ok(C.homeFits(es, 'ESP') && !C.homeFits(fr, 'ESP') && C.homeFits(fr, 'FRA') && C.homeFits(X.TEAM_LISTS.find(l => l.key === 'fr4').teams[0], 'FRA'), 'a Spanish union\'s career starts at a Spanish club, now the game has them; a French one\'s at any French club, Nationale 2\'s too');
@@ -85,7 +96,7 @@ const WORLD = X.TEAM_LISTS.filter(l => l.world), CLUBS = WORLD.flatMap(l => l.te
   const code = `const { T } = await import(${json(new URL('./harness.mjs', import.meta.url).href)}); console.log(JSON.stringify({ n:T.teams.ALL_TEAMS.length, lists:T.teams.TEAM_LISTS.map(l => l.key).join(), world:T.local.WORLD_NEW.size, esp:'ESP' in T.picker.HEMI }));`;
   const run = env => JSON.parse(spawnSync(process.execPath, ['--input-type=module', '-e', code], { env:{ ...process.env, ...env }, encoding:'utf8' }).stdout.trim().split('\n').pop());
   const off = run({ WORLD:'{"on":false}' }), on = run({});
-  ok(off.n === 571 && off.world === 0 && !off.esp && on.lists === off.lists + ',' + WORLD.map(l => l.key).join() && on.n === 767, `WORLD off: 571 sides, no world list, no Spain; on: the same lists then the twelve (${off.n}, ${on.n})`);
+  ok(off.n === 571 && off.world === 0 && !off.esp && on.lists === off.lists + ',' + WORLD.map(l => l.key).join() && on.n === 866, `WORLD off: 571 sides, no world list, no Spain; on: the same lists then the seventeen (${off.n}, ${on.n})`);
 }
 
 /* The Filter's Area and Country columns as the committed game drew them before the world leagues (0e68eff, measured 21 Dec 2026): what
@@ -210,8 +221,8 @@ async function browserChecks() {
         return { bad, early, cards, groups:groups.length, leagues, comps:comps.map(b => b.textContent).join('|'), lang:T.lang ? T.lang.get() : 'en' };
       }, lang);
       ok(!errors.length && r.lang === lang, `${at}: no page errors, the game in ${r.lang} (${errors.join('; ')})`);
-      ok(r.cards === 196 && r.groups === 23 && !r.bad.filter(b => !/^Filter|^Competitions/.test(b)).length, `${at}: every world club's card (${r.cards}) in its group's button (${r.groups}), and an Opponent's beside it, nothing cut, under 44px or scrolled (${r.bad.filter(b => !/^Filter|^Competitions/.test(b)).slice(0, 4).join('; ')})`);
-      ok(r.leagues === 23 && !r.bad.filter(b => /^Filter/.test(b)).length, `${at}: the Filter's every world league and its Teams (${r.leagues}) whole and 44px (${r.bad.filter(b => /^Filter/.test(b)).slice(0, 4).join('; ')})`);
+      ok(r.cards === 295 && r.groups === 28 && !r.bad.filter(b => !/^Filter|^Competitions/.test(b)).length, `${at}: every world club's card (${r.cards}) in its group's button (${r.groups}), and an Opponent's beside it, nothing cut, under 44px or scrolled (${r.bad.filter(b => !/^Filter|^Competitions/.test(b)).slice(0, 4).join('; ')})`);
+      ok(r.leagues === 28 && !r.bad.filter(b => /^Filter/.test(b)).length, `${at}: the Filter's every world league and its Teams (${r.leagues}) whole and 44px (${r.bad.filter(b => /^Filter/.test(b)).slice(0, 4).join('; ')})`);
       const was = EARLY_CUT[`${lang} ${w}x${h}`] || {}, worse = Object.entries(r.early).filter(([t, px]) => px > (was[t] || 1));
       ok(!worse.length, `${at}: the Filter's Area and Country columns cut nothing that was whole before the world leagues, and nothing more (${worse.map(([t, px]) => `${t} +${px}px, was +${was[t] || 0}`).join('; ')})`);
       ok(/\|/.test(r.comps) && !r.bad.filter(b => /^Competitions/.test(b)).length, `${at}: the Competitions tier with Béziers as My Team (${r.comps}) whole`);
