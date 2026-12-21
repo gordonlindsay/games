@@ -64,7 +64,8 @@
    - Full time, after a Test you play right through (Kids too; never Instant, nor a Test finished without you): Praise, Demand More, or A
      Quiet Word with one of the seven (hcComment), or nothing at all. Praise and Demand More set the mood for the next Test (hc.talk.v);
      a quiet word moves that man's form, judged on how he played. Praise straight after praise counts for half, and so does a second
-     quiet word in a row with the same man.
+     quiet word in a row with the same man, Test to Test: the half-time talk in between never resets it (Keep Going straight after Praise
+     counts for half too).
    - Growth: each man's starts under Play (sp) and Watch (sw) this year speed his growth (hcGrowth, coach-squad.js); Instant adds nothing,
      Kids counts neither. Watch is not built: hcSim('watch') is the seeded Test Watch will show (watching with no input is the Instant
      result), credited as Watch, so the rate is wired and checked for Stage 5.
@@ -384,11 +385,11 @@ function hcSeeded(seed, fn) {
 
 /* ---------- Stage 3: your words at half time and full time ---------- */
 /* The job's talk as saved: v the mood your last full-time words set for the next Test (-1 to 1, used by it), last the kind of the last
-   words you gave ('praise' for Praise or Keep Going, else the choice's own id) and id the man of the last quiet word, so a repeat counts for
+   full-time words you gave (HC_SAY's; the half-time talk never writes it) and id the man of the last quiet word, so a repeat counts for
    half. */
 function hcTalkClean(t) {
   const T = t && typeof t === 'object' && !Array.isArray(t) ? t : {};
-  const last = ['praise', 'push', 'word', 'lift', 'demand'].includes(T.last) ? T.last : null;
+  const last = Object.prototype.hasOwnProperty.call(HC_SAY, T.last) ? T.last : null;
   return { v:Number.isFinite(T.v) ? clamp(Math.round(T.v*1000)/1000, -1, 1) : 0, last, id:last === 'word' ? hcIntOf(T.id, 1, 1e6) : null };
 }
 const hcTalkV = hc => (hc && hc.talk && Number.isFinite(hc.talk.v) ? hc.talk.v : 0);
@@ -435,7 +436,9 @@ function hcHalfTalk(id) {
   }
   H.mood = m1;
   H.talk = { id, out, fit, twice, d };
-  hc.talk.last = id === 'keep' ? 'praise' : id; hc.talk.id = null;
+  // the full-time words' memory (last, id) is left as it was: every played Test has a half-time talk between two full-time ones, so
+  // writing it here wiped it, and praise after praise, or a second quiet word with the same player, counted in full (the review of
+  // Stage 3, 21 Dec 2026). Keep Going reads it, and is halved straight after Praise
   hc.live.ht = Math.round(((hc.live.ht || 0) + d)*1000)/1000;
   save();
   return H.talk;

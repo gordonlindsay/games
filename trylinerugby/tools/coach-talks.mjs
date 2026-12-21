@@ -3,7 +3,8 @@
 // where Playwright is installed:
 //   1. every choice can backfire: Keep Going, Lift It and Not Good Enough at half time, Praise, Demand More and A Quiet Word at full time,
 //      each drawn over many fixtures whether it suits the moment or not; the wrong one backfires more often than the right one
-//   2. praise straight after praise counts for half, and so does a second quiet word in a row with the same player
+//   2. praise straight after praise counts for half, and so does a second quiet word in a row with the same player, also in played Tests
+//      one after another, the half-time talk between them never resetting it
 //   3. the mood cap: a talk, the carry from the last full-time words and the squad's own mood together never move an ability more than
 //      HC.mood (0.04) from the side with no mood at all, in a played Test, in a Test finished without you and at the extremes
 //   4. growth is speed, not ceiling: a young player started under Play grows faster, never past his potential or the cap, and in the end
@@ -36,6 +37,10 @@ const HC = U.HC, KEYS = U.KEYS;
 /* A Test played by the harness's bot to its half-time break (src/movement.js endHalf), the checkpoint written. */
 function toHalf(nat = 'ENG', seed = 5, quick = false) {
   U.end(); U.start({ nat, cat:'men', seed }); U.announce();
+  return nextHalf(quick);
+}
+/* The job's next Test kicked off and played to half time, the job as it stands. */
+function nextHalf(quick = false) {
   if (!U.playGo()) return false;
   if (quick) { M().score = [10, 5]; M().tries = [2, 1]; T.arcade.endHalf(); return M().phase === 'break' && M().half === 1; }   // Kids: the whistle at once (the harness's bot does not play Kids' kicks)
   for (let n = 0; n < 400000 && M().half === 1 && M().phase !== 'break'; n++) {
@@ -169,6 +174,31 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   ok(carried > 0 && Math.abs(moodNext - Math.max(-1, Math.min(1, U.mood(hc, sNext) + carried))) < 1e-9, `the words' mood carried into the next Test's kick-off (${carried}, kick-off mood ${Math.round(moodNext*1000)/1000})`);
   U.sim(); ok(U.get().talk.v === 0, 'and spent on it: the Test after starts from the squad\'s own mood');
   ok(!U.last().talk && !U.commentOn(), 'Instant: no full-time words');
+}
+
+// 2, in the real order, Test to Test: every played Test has its half-time talk between two sets of full-time words, and it never resets
+// the repeat (the review of Stage 3, 21 Dec 2026: a Lift It at half time let praise after praise, and a second quiet word with the same
+// player, count in full)
+{
+  U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce();
+  const hc = U.get(), seen = [];
+  const test = (ht, ft, who) => {
+    if (!nextHalf()) return null;
+    const h = ht ? U.halfTalk(ht) : null;
+    if (!toEnd()) return null;
+    $('br-go').click();
+    const C = U.last().talk, id = who === 'same' ? seen[0] : who === 'first' ? C.xi[2] : null;
+    if (who && !C.xi.includes(id)) return { skip:true };
+    const r = U.comment(ft, id); if (ft === 'word' && !seen.length) seen.push(id);
+    return { h, r };
+  };
+  const t1 = test(null, 'word', 'first'), t2 = test('lift', 'word', 'same');
+  ok(t1 && t1.r && !t1.r.twice && t2 && !t2.skip && t2.h && t2.r && t2.r.twice, `played Tests: a quiet word, then Lift It at half time and a quiet word with the same player: still a repeat (${t2 && (t2.skip ? 'not in the seven' : t2.r && t2.r.twice)})`);
+  const t3 = test('demand', 'praise'), t4 = test('lift', 'praise');
+  ok(t3 && t3.r && !t3.r.twice && t4 && t4.h && t4.r && t4.r.twice, `Praise, then Lift It at half time of the next and Praise again: counts for half (${t4 && t4.r && t4.r.twice})`);
+  const t5 = test('keep', 'push');
+  ok(t5 && t5.h && t5.h.twice && t5.r && !t5.r.twice, `Keep Going at half time straight after Praise counts for half (${t5 && t5.h && t5.h.twice}), and Demand More after it is not a repeat`);
+  ok(hc.talk.last === 'push' && hc.talk.id === null, `the job keeps the last full-time words only (${hc.talk.last})`);
 }
 
 // 9. the screens, headless: the break card held, the result after Instant, the half-time card in two-player or a Quick Match
