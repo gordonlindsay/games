@@ -876,5 +876,34 @@ const run = (until, max, each) => { for (let n = 0; n < max; n++) { if (until())
   K.segSet(1); s.half = keep.half; s.played = keep.played; s.kidsR = keep.kidsR; s.finished = keep.finished; X.save();
 }
 
+// 15. one tackle, one thud: in Kids and Minis (matchMild) a dominant tackle played the bind's 'tackle' and then 'tackle' again 0.25s later
+//     (build 17), heard as two hits for one. Each committed tackle, from the commit to the ruck, now asks for one impact sound, a second
+//     defender joining included; the adults' Big Hit keeps its 'hit' after the bind's 'tackle'. CONTACT.dom.base is raised so dominant
+//     tackles are common, four bot matches each
+{
+  const s = S(), keep = { kids:s.kids, played:s.played }, CT = C.CONTACT, dom0 = JSON.stringify(CT.dom);
+  const cues = []; globalThis.__sfxSpy = k => cues.push(k);
+  for (const kind of ['kids', 'adult']) {
+    CT.dom.base = 0.5;
+    const per = {};
+    for (let seed = 1; seed <= 4; seed++) {
+      reseed(100 + seed); s.played = 99; s.kids = kind === 'kids';
+      T.newMatch(0, 1, { halfLen:120, diff:0, headless:false, kids:kind === 'kids', duels:'instant' });
+      let open = null, n = 0; cues.length = 0;
+      while (!M().over && n++ < 100000) {
+        bot(0); const before = M().contact, mark = cues.length; T.update(STEP); const k = M().contact;
+        if (k && k !== before) open = { k, from:mark, q2:false };
+        if (open && open.k.q2) open.q2 = true;
+        if (open && M().contact !== open.k) { const imp = cues.slice(open.from).filter(c => c === 'tackle' || c === 'hit').join('+'), key = open.k.tier + (open.q2 ? '+2nd' : '') + ': ' + (imp || 'none'); per[key] = (per[key] || 0) + 1; open = null; }
+      }
+    }
+    Object.assign(CT.dom, JSON.parse(dom0));
+    const keys = Object.keys(per), mild = kind === 'kids';
+    if (mild) ok(keys.some(k => /^dom/.test(k)) && keys.every(k => /: tackle$/.test(k)), `Kids: every tackle, dominant ones (Stopped) included, is heard once (${JSON.stringify(per)})`);
+    else ok(keys.some(k => /^dom.*: tackle\+hit$/.test(k)) && keys.every(k => /: tackle(\+hit)?$/.test(k)), `adults: a Big Hit keeps the bind's 'tackle' then its 'hit', and nothing else doubles (${JSON.stringify(per)})`);
+  }
+  globalThis.__sfxSpy = null; s.kids = keep.kids; s.played = keep.played; X.save(); D.exitMatch();
+}
+
 console.log(`${passed} passed, ${failed} failed`);
 process.exitCode = failed ? 1 : 0;
