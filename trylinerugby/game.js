@@ -18991,22 +18991,30 @@ function hcSeeded(seed, fn) {
 
 /* ---------- a Test left early: finished without you ---------- */
 /* The share of a played Test gone: each half is half of it, its last play past the hooter included (HC_LAST_PLAY), so a quit as the
-   hooter goes still leaves that play to be finished; golden point counts as the end of the 80 (its own share is L.g, hcLiveMark). */
-const HC_LAST_PLAY = 15;                                // match seconds a half runs past its hooter, about (it may run to 45: movement.js)
+   hooter goes still leaves that play to be finished; golden point counts as the end of the 80 (its own share is L.g, hcLiveMark).
+   The last play runs until the ball is dead, up to 45s past the hooter (matchUpdate, src/movement.js), so the share stays at the hooter's
+   until the half (or golden point) actually ends: endHalf's own mark (0.5, 1) moves it on. Before (the Codex review of PR 74, 21 Dec
+   2026) it ran on to the whole half 15s past the hooter, so a Test left later in its last play had nothing left to score in, and a side
+   narrowly ahead could quit as the other attacked and keep the win.
+   HC_LAST_PLAY is what the last play is worth in match seconds, its scoring counted: Tests played by the harness's bot put 15 to 17% of a
+   120s half's scores in its last play (tools/coach.mjs measures it), 7.5% of a 240s half's and 5% of a 360s half's (about 13s of play,
+   scored in faster than the rest), so 24 leaves a quit there at least that share of the half: never the better bet on average than
+   playing on. */
+const HC_LAST_PLAY = 24;
+const hcPeriodShare = len => (len > 0 ? clamp(Math.min(M.clock, len)/(len + HC_LAST_PLAY), 0, 1) : 0);   // the share of a period gone, held at its hooter's through the last play
 function hcLiveShare() {
   if (!M) return 0;
   if (M.half >= 3 || M.golden || M.over) return 1;
-  const len = M.halfLen + HC_LAST_PLAY;
-  return clamp((M.half - 1)*0.5 + 0.5*clamp(len > 0 ? M.clock/len : 0, 0, 1), 0, 1);
+  return clamp((M.half - 1)*0.5 + 0.5*hcPeriodShare(M.halfLen), 0, 1);
 }
 /* The checkpoint (hc.live) brought up to the match as it stands: at each score (hcLiveTick), half time, the app going to the back and a
-   quit. at: the least share it may say (half time's 0.5, golden point's start 1), as the half's last play can end a little short of its
-   share. In golden point L.g is the share of it played. Saved. Only a Head Coach Test that is still this job's next one and not yet recorded. */
+   quit. at: the least share it may say (half time's 0.5, golden point's start 1), as the share is held at the hooter's through the last
+   play (hcPeriodShare). In golden point L.g is the share of it played. Saved. Only a Head Coach Test that is still this job's next one and not yet recorded. */
 function hcLiveMark(at) {
   const hc = headCoach, L = hc && hc.live;
   if (!M || !M.hc || M.hc.done || M.demo || M.two || practice || !L || L.kind !== M.hc.kind || L.round !== M.hc.round) return false;
   Object.assign(L, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1], t:Math.max(L.t, +at || 0, Math.round(hcLiveShare()*1000)/1000) });
-  if (M.golden) L.g = Math.max(L.g || 0, Math.round(clamp(M.clock/(M.halfLen*ARCADE.golden.len), 0, 1)*1000)/1000);
+  if (M.golden) L.g = Math.max(L.g || 0, Math.round(hcPeriodShare(M.halfLen*ARCADE.golden.len)*1000)/1000);   // its last play counted in it, as a half's
   save();
   return true;
 }
@@ -39526,7 +39534,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, auto:hcAuto, kids:hcKids, swap:hcSwap, captain:hcCaptainSet, kicker:hcKickerSet, recordAs:hcRecord, openWindow:hcOpenWindow,
     shirtOptions:hcShirtOptions, mood:hcMood, blend:hcBlend, sideFor:hcSideFor, play:hcPlay, arm:hcArm, sim:hcSim, record:hcRecordResult, last:() => hcLast, outcome:hcOutcome, target:hcTargetFor, targetLine:hcTargetLine, targetText:hcTargetText,
     advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
-    LAYERS:HC_LAYERS, SKIP_TO:HC_SKIP_TO, STOPS:HC_STOPS, STOP_LINES:HC_STOP_LINES, seedFor:hcSeedFor, seeded:hcSeeded, liveMark:hcLiveMark, liveTick:hcLiveTick, resolveLive:hcResolveLive, liveLoad:hcLiveLoad, liveClean:hcLiveClean, skip:hcSkip, skipClean:hcSkipClean, starIds:hcStarIds,
+    LAYERS:HC_LAYERS, SKIP_TO:HC_SKIP_TO, STOPS:HC_STOPS, STOP_LINES:HC_STOP_LINES, seedFor:hcSeedFor, seeded:hcSeeded, liveMark:hcLiveMark, liveTick:hcLiveTick, LAST_PLAY:HC_LAST_PLAY, resolveLive:hcResolveLive, liveLoad:hcLiveLoad, liveClean:hcLiveClean, skip:hcSkip, skipClean:hcSkipClean, starIds:hcStarIds,
     skipOpen:hcSkipOpen, skipGo:hcSkipGo, skipState:() => hkSkip, skipped:() => hkSkipped, leftNew:() => hcLeftNew, first:id => DEFAULT_FOCUS[id](),
     hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
     squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, shirtTap:n => { hkShirt = n; renderHcSheet(); }, playGo:hcPlayGo, simGo:hcSimGo,

@@ -675,12 +675,13 @@ function playTest(real, kicker) {
   ok(U.sim() === null && U.simGo() === false && U.get().live && U.ahead(U.get()).round === f.round, 'Instant refused while the Test is under way');
   ok(U.play() === false, 'and it cannot be kicked off again');
   M().half = 2; M().clock = M().halfLen*0.5; U.liveMark();
-  const LP = 15, want = 0.5 + 0.5*(M().halfLen*0.5)/(M().halfLen + LP);
+  const LP = U.LAST_PLAY, want = 0.5 + 0.5*(M().halfLen*0.5)/(M().halfLen + LP);
   ok(Math.abs(U.get().live.t - want) < 0.01, `the share played: ${U.get().live.t} (half the second half, its last play counted in the half)`);
   // (21 Dec 2026, the review) a quit in the second half's last play, after the hooter, counted as the whole match gone: nothing more
-  // could be scored, so a try being run in was lost. Now the last play is part of the half: a little is left to finish
+  // could be scored, so a try being run in was lost. Now the last play is part of the half: what it is worth is left to finish, held at
+  // the hooter's share until the half ends (the Codex review of PR 74, below)
   M().clock = M().halfLen + 10; U.liveMark();
-  ok(U.get().live.t > 0.97 && U.get().live.t < 1, `a quit in the last play after the hooter leaves a little of the match to finish (${U.get().live.t})`);
+  ok(Math.abs(U.get().live.t - (0.5 + 0.5*M().halfLen/(M().halfLen + LP))) < 0.001 && U.get().live.t < 1, `a quit in the last play after the hooter leaves the last play to finish (${U.get().live.t})`);
   D.exitMatch();
   const left = U.last(), j = U.get();
   ok(left && left.left && left.us >= 7 && left.them >= 3 && left.ut >= 1 && !j.live && U.ahead(j).round === f.round + 1 && j.totals.tests === 1 && j.season.results.length === 1, `quit: finished without you from 7-3 (${left && left.us}-${left && left.them}), recorded, the next Test up`);
@@ -708,7 +709,7 @@ function playTest(real, kicker) {
       bot(0); T.update(T.STEP);
       const saved = JSON.parse(memory['tryline.v1']).coach.live;
       if (saved && saved.t !== was) { marks++; was = saved.t; }
-      if (saved && M().half === 2) worst = Math.max(worst, (0.5 + 0.5*Math.min(1, M().clock/(M().halfLen + 15))) - saved.t);
+      if (saved && M().half === 2) worst = Math.max(worst, (0.5 + 0.5*Math.min(M().clock, M().halfLen)/(M().halfLen + U.LAST_PLAY)) - saved.t);
     }
     ok(marks >= 3 && worst <= 0.051, `the second half checkpointed as it goes: ${marks} saves, never more than ${Math.round(worst*1000)/1000} of the match behind`);
   }
@@ -743,7 +744,13 @@ function playTest(real, kicker) {
     const wc = JSON.stringify(U.get());
     U.play(); M().half = 2; M().clock = M().halfLen + 1; M().hooter = true; M().score = [14, 14]; M().tries = [2, 2]; U.liveTick(); T.arcade.endHalf();
     ok(M().golden && U.get().live.t === 1 && U.get().live.g === 0 && U.get().live.us === 14, `level at the hooter: golden point, checkpointed at its start (t ${U.get().live.t}, g ${U.get().live.g})`);
-    M().clock = M().halfLen*0.5*0.4; U.liveMark(); ok(Math.abs(U.get().live.g - 0.4) < 0.01, `golden point's share played (${U.get().live.g})`);
+    const gLen = M().halfLen*0.5;
+    M().clock = gLen*0.4; U.liveMark(); ok(Math.abs(U.get().live.g - gLen*0.4/(gLen + U.LAST_PLAY)) < 0.01, `golden point's share played, its last play counted in it (${U.get().live.g})`);
+    // (21 Dec 2026, the Codex review of PR 74) golden point's last play: past its hooter g reached 1 and a Test left there had no time
+    // left to score in, so a side ahead on tries could quit as the other side attacked and take the tiebreak. Held at the hooter's share
+    // until golden point ends, as a half's last play is
+    const gs = [0, 20, 44].map(d => { M().clock = gLen + d; U.liveMark(); return U.get().live.g; });
+    ok(gs.every(g => g === gs[0]) && gs[0] < 1 && gs[0] > 0.5, `golden point's last play: the same share of it left at its hooter, 20s and 44s past (${gs.join(', ')})`);
     reload('a checkpoint in golden point');
     D.exitMatch(); const gc = U.last();
     ok(gc && gc.left && ((gc.us === 14 && gc.them === 14) || [17, 19].includes(Math.max(gc.us, gc.them)) && Math.min(gc.us, gc.them) === 14), `quit in golden point: played on to its first score (${gc && gc.us}-${gc && gc.them}${gc && gc.by ? ', ' + gc.by : ''})`);
@@ -759,6 +766,49 @@ function playTest(real, kicker) {
     U.set(JSON.parse(wc)); const f4 = U.ahead(U.get());
     U.get().live = { kind:f4.kind, round:f4.round, us:14, them:14, ut:2, tt:2, t:1, s:U.sheet(U.get()) };
     const old = U.resolveLive(); ok(old && old.left, `a checkpoint from before (no g) left level at full time still resolves (${old.us}-${old.them})`);
+    U.set(JSON.parse(keep));
+  }
+  // (21 Dec 2026, the Codex review of PR 74) a half's last play runs until the ball is dead, up to 45s past its hooter (movement.js), but
+  // the checkpoint counted it as 15s: from 15s past the second half's hooter the match was all gone (t 1), so a Test left there had nothing
+  // left to score in and a side narrowly ahead could quit as the other attacked and keep the win. Now the share gone stays at the hooter's
+  // until the half ends, the last play worth what the game scores in one; and what is left is drawn from the fixture's seed, so quitting
+  // again never re-rolls it
+  {
+    const keep = JSON.stringify(U.get()), LP = U.LAST_PLAY;
+    U.set(JSON.parse(snap)); const fq = U.ahead(U.get()), sq = U.sheet(U.get()); U.play();
+    const len = M().halfLen;
+    M().clock = len + 20; M().hooter = true; U.liveMark();
+    const t1 = U.get().live.t;
+    ok(t1 < 0.5 && Math.abs(t1 - 0.5*len/(len + LP)) < 0.001, `the first half's last play, 20s past its hooter: ${t1} of the match gone, its last play still to finish`);
+    M().half = 2; M().score = [12, 10]; M().tries = [2, 2];
+    const ts = [0, 15, 30, 44].map(d => { M().clock = len + d; U.liveMark(); return U.get().live.t; });
+    ok(ts.every(t => t === ts[0]) && ts[0] < 1, `the second half's last play: the same share gone at its hooter and 15s, 30s and 44s past (${ts.join(', ')})`);
+    const tq = ts[ts.length - 1]; D.exitMatch();
+    const quit = seed => { const job = JSON.parse(snap); job.seed = seed; U.set(U.clean(job)); U.get().live = { kind:fq.kind, round:fq.round, us:12, them:10, ut:2, tt:2, t:tq, s:sq }; return U.resolveLive(); };
+    let won = 0, drew = 0, lost = 0, same = 0;
+    const n = 400;
+    for (let i = 0; i < n; i++) {
+      const c = quit(7000 + i); if (c.res > 0) won++; else if (c.res < 0) lost++; else drew++;
+      if (i < 20 && canon({ ...c, sides:null }) === canon({ ...quit(7000 + i), sides:null })) same++;
+    }
+    ok(same === 20, `no re-roll: the same Test left at the same moment twice, the same result (${same} of 20)`);
+    ok(drew + lost >= n*0.1, `quitting 12-10 up, 44s into the last play, never locks the win: ${won} won, ${drew} drawn, ${lost} lost of ${n}`);
+    // what the last play is worth: Tests played by the bot, each score counted as in a half's last play or before it. A quit there must
+    // leave at least the share of the scoring the last plays held, so quitting is never the better bet on average than playing on
+    let lp = 0, all = 0;
+    for (let i = 0; i < 16; i++) {
+      U.set(JSON.parse(snap)); reseed(600 + i); U.play();
+      let prev = M().score.slice();
+      for (let k = 0; k < 400000 && !M().over && !M().golden; k++) {
+        if (M().phase === 'break') { $('br-go').click(); continue; }
+        if (M().phase === 'menu' && !$('m-pen').hidden) { ($('p-goal').disabled ? $('p-tap') : $('p-goal')).click(); continue; }
+        bot(0); T.update(T.STEP);
+        for (const t of [0, 1]) if (M().score[t] !== prev[t]) { all++; if (M().hooter) lp++; }
+        prev = M().score.slice();
+      }
+    }
+    const q = lp/all, leftHalf = 2*(1 - ts[0]);
+    ok(all > 100 && leftHalf >= 0.9*q, `a half's last play is worth ${Math.round(leftHalf*1000)/1000} of the half as a quit leaves it, the last plays held ${Math.round(q*1000)/1000} of the scoring (${lp} of ${all} scores, 16 Tests, ${len}s halves)`);
     U.set(JSON.parse(keep));
   }
   // the save: the new fields, cleaned; a job from before Stage 2 loads as it did, with the defaults
