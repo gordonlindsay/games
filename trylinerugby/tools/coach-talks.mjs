@@ -417,6 +417,11 @@ await (async () => {
       const { ctx, page, errors } = await open(w, h, true), kind = `${w}x${h}`;
       ok(await half(page), `${kind}: half time in a played Test, the team talk on the break card`);
       ok(!(await fits(page)).length, `${kind}: the half-time talk fits (${(await fits(page)).join(', ')})`);
+      // the card whole with Second Half in view and no scroll, as before the talk (the review of Stage 3, 21 Dec 2026: at 568x320 the
+      // talk pushed Second Half 4px below the fold; at 844x390, 7px)
+      const card = () => page.evaluate(() => { const g = document.getElementById('br-go').getBoundingClientRect(), m = document.getElementById('m-break'); return { go:Math.round(g.bottom), h:innerHeight, scroll:m.scrollHeight - m.clientHeight }; });
+      const c0 = await card();
+      ok(c0.go <= c0.h && c0.scroll <= 0, `${kind}: with the talk on it the break card fits, Second Half in view (bottom ${c0.go} of ${c0.h}, scroll ${c0.scroll})`);
       const p = await page.evaluate(() => { const r = document.getElementById('br-tk-keep').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
       await page.touchscreen.tap(p.x, p.y); await wait(60);
       ok((await state(page)).talk === null, `${kind}: a tap on Keep Going as the card comes up is held`);
@@ -428,6 +433,8 @@ await (async () => {
       ok(!!reached, `${kind}: a controller reaches the talk from Second Half (${reached})`);
       await page.evaluate(() => window.__tryline.navPress(0)); await wait(80);
       const s1 = await state(page);
+      const c1 = await card();
+      ok(c1.go <= c1.h && c1.scroll <= 0, `${kind}: and with how it landed (bottom ${c1.go} of ${c1.h}, scroll ${c1.scroll})`);
       ok(s1.talk === reached.replace('br-tk-', '') && s1.focus === 'br-go' && await page.evaluate(() => !document.getElementById('br-talk-said').hidden && document.getElementById('br-talk-opts').hidden), `${kind}: A gives it, how it landed shows and the ring moves on to Second Half (${s1.talk}, ${s1.focus})`);
       // full time: the result's Full-Time Talk
       await page.evaluate(() => { const T = window.__tryline; document.getElementById('br-go').click(); T.M.half = 2; T.M.score = [19, 17]; T.M.tries = [3, 3]; T.arcade.endHalf(); });
