@@ -36145,6 +36145,18 @@ function playersRender() {
   for (const p of list) playersPic(p);
   playersFit();
 }
+/* Who's Playing? drawn again while it is up (the app's late answer, nativeLate; a removal once it has finished): the keyboard's focus, or a controller's ring, put back on the
+   same card or button, as the redraw replaced it (the review, 21 Dec 2026: focus fell to the page, where the arrow keys reach nothing). Focus
+   outside the cards, on Back or Manage Players, is left where it is: they are not redrawn. */
+function playersRedraw() {
+  if ($('s-players').hidden) return;
+  const grid = $('pl-grid'), inGrid = el => !!(el && grid.contains && grid.contains(el));
+  const act = typeof document !== 'undefined' ? document.activeElement : null;
+  const was = inGrid(focusEl) ? focusEl : inGrid(act) ? act : null, d = was && was.dataset ? was.dataset : {};
+  const key = !was ? null : d.rm ? `[data-rm="${d.rm}"]` : d.id ? `.pl-card[data-id="${d.id}"]` : was.id ? '#' + was.id : null;
+  playersRender();
+  if (was) profileFocus($('s-players'), (key && grid.querySelector && grid.querySelector(key)) || DEFAULT_FOCUS['s-players']());
+}
 /* A name made smaller until it fits whole, never cut and never on two lines (20 Dec 2026, the owner: "Shrink names to fit". Before it a
    name of 10 letters or more was cut with an ellipsis at 568x320, where the pictures give way). The game's own fitter steps it down
    (careerFit, ui-career.js: a name to 12px, the floor it keeps for names). A name still too wide at 12px (twelve wide letters such as
@@ -36255,7 +36267,7 @@ function playersRemoveClose(go) {
   if (go) {
     const done = playersRemove(g.id);
     playersRender();
-    if (done && done.then) done.then(playersRender, playersRender);
+    if (done && done.then) done.then(playersRedraw, playersRedraw);   // the removal finished: drawn again, the focus kept on the Remove it was given
     profileFocus($('s-players'), ($('pl-grid').querySelector && $('pl-grid').querySelector('.pl-rm')) || $('pl-manage'));
     return;
   }
@@ -37939,7 +37951,7 @@ function nativeBoot(go) {
    goHome (nativePutBack), and until then nothing is copied over it. */
 function nativeLate(saved, extra) {
   if (typeof saved !== 'string') {                          // Preferences holds no tryline.v1 the web view lacks, so the game's save is copied whatever was copied before
-    if (extra) { nativePutMore(extra); try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersRender === 'function' && !$('s-players').hidden) playersRender(); } catch (e) { /* settled at the next launch */ } }   // parked saves the web view lacked: back at once, as nothing plays them, and on Who's Playing? with their names
+    if (extra) { nativePutMore(extra); try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersRedraw === 'function') playersRedraw(); } catch (e) { /* settled at the next launch */ } }   // parked saves the web view lacked: back at once, as nothing plays them, and on Who's Playing? with their names
     nativeApp.hold = false; nativeApp.mirrored = null; nativeMirror(); return;
   }
   nativeApp.late = saved; nativeApp.lateMore = extra || null;

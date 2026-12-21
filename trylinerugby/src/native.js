@@ -75,7 +75,7 @@ function nativeBoot(go) {
    goHome (nativePutBack), and until then nothing is copied over it. */
 function nativeLate(saved, extra) {
   if (typeof saved !== 'string') {                          // Preferences holds no tryline.v1 the web view lacks, so the game's save is copied whatever was copied before
-    if (extra) { nativePutMore(extra); try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersRender === 'function' && !$('s-players').hidden) playersRender(); } catch (e) { /* settled at the next launch */ } }   // parked saves the web view lacked: back at once, as nothing plays them, and on Who's Playing? with their names
+    if (extra) { nativePutMore(extra); try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersRedraw === 'function') playersRedraw(); } catch (e) { /* settled at the next launch */ } }   // parked saves the web view lacked: back at once, as nothing plays them, and on Who's Playing? with their names
     nativeApp.hold = false; nativeApp.mirrored = null; nativeMirror(); return;
   }
   nativeApp.late = saved; nativeApp.lateMore = extra || null;

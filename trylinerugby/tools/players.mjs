@@ -696,6 +696,47 @@ await (async () => {
         await c.close();
       }
     }
+    // in the app, Ben's parked save lost and Preferences slow past the start (the review, 21 Dec 2026): a keyboard player on Ben's card when it
+    // answers keeps their place, his card drawn again with his name, and the arrow keys still go on from it
+    {
+      const LOOK = { g:0, skin:2, hair:3, style:4, b:1 }, LK = (name, who) => json({ settings:{ myClubLegacy:false, myClub:'FAR' }, profile:{ age:'junior', gender:null, look:LOOK, name }, who });
+      const all = { [V1]:LK('Ann', 'p1'), [K('p2')]:LK('Ben', 'p2'), [K('p3')]:LK('Cat', 'p3'), [IDX]:json({ v:1, on:'p1', n:3, list:[{ id:'p1', c:0 }, { id:'p2', c:1 }, { id:'p3', c:2 }], gone:[] }) };
+      const c = await browser.newContext({ viewport:{ width:667, height:375 } }); await c.addInitScript(PERSON);
+      await c.addInitScript(prefsAt => {
+        const prefs = new Map(Object.entries(prefsAt)); let open; const gate = new Promise(r => { open = r; }); window.__answer = () => open();
+        window.Capacitor = { isNativePlatform:() => true, Plugins:{ Preferences:{ get:({ key }) => gate.then(() => ({ value:prefs.has(key) ? prefs.get(key) : null })),
+          set:({ key, value }) => { prefs.set(key, value); return Promise.resolve(); }, remove:({ key }) => { prefs.delete(key); return Promise.resolve(); } } } };
+      }, all);
+      const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+      await p.goto(base, { waitUntil:'load' });
+      const lost = { ...all }; delete lost[K('p2')];
+      await p.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, lost);
+      await p.reload({ waitUntil:'load' }); await p.waitForTimeout(2600);   // past the start's wait (nativeApp.wait, 2000ms)
+      await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight');
+      const AT = () => { const a = document.activeElement; return [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, a && a.isConnected ? (a.dataset.id || a.id || a.tagName) : 'gone', (document.querySelector('#pl-grid [data-id="p2"]') || {}).getAttribute?.('aria-label')]; };
+      const waiting = await p.evaluate(AT);
+      await p.evaluate(() => window.__answer()); await p.waitForTimeout(500);
+      const answered = await p.evaluate(AT);
+      await p.keyboard.press('ArrowRight');
+      const next = await p.evaluate(AT);
+      ok(json(waiting) === json(['s-players', 'p2', 'Player 2']) && json(answered) === json(['s-players', 'p2', 'Ben, Junior']) && next[1] === 'p3' && !errs.length, `Preferences answers while the keyboard is on Ben's card: the card drawn again with his name, the focus still on it, and the arrow keys go on (${waiting.join(' | ')} / ${answered.join(' | ')} / ${next[1]}${errs.length ? '; ' + errs[0] : ''})`);
+      await c.close();
+    }
+    // a removal by keyboard: once it has finished and Who's Playing? is drawn again, the focus is on the next Remove, not lost to the page
+    {
+      const c = await browser.newContext({ viewport:{ width:667, height:375 } }); await c.addInitScript(PERSON);
+      const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+      await p.goto(base, { waitUntil:'load' });
+      await p.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, family(3));
+      await p.reload({ waitUntil:'load' }); await p.waitForTimeout(300);
+      await p.click('#pl-manage');
+      for (const d of await p.evaluate(() => window.__tryline.kids.gate().answer)) await p.click('#pg-k' + d);
+      await p.focus('#pl-grid [data-rm="p3"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(700);
+      await p.keyboard.press('ArrowLeft'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+      const at = await p.evaluate(() => { const a = document.activeElement; return [a && a.isConnected ? (a.dataset.rm ? 'Remove ' + a.dataset.rm : a.id || a.tagName) : 'gone', localStorage.getItem('tryline.p.p3')]; });
+      ok(json(at) === json(['Remove p2', null]) && !errs.length, `Remove Cat by keyboard: Cat gone, the focus on Ben's Remove once the picker is drawn again (${at[0]}${errs.length ? '; ' + errs[0] : ''})`);
+      await c.close();
+    }
     // six players and Add Player, and Manage Players, at every size
     for (const [w, h] of [[844, 390], [667, 375], [844, 340], [667, 320], [568, 320]]) for (const touch of [true, false]) {
       const kind = `${w}x${h} ${touch ? 'touch' : 'desk'}`;
