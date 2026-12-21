@@ -289,13 +289,20 @@ function renderHcMan(m) {
     <div class="hn-bar" role="img" aria-label="${esc(parts.map(p => T_(skillName[p.k]) + ' ' + p.add).join(', '))}">${parts.map(p => `<i style="--k:${CAREER_COL[p.k]};flex:${p.add} 1 0"></i>`).join('')}</div>
     <ul class="hn-parts">${parts.map(p => `<li style="--k:${CAREER_COL[p.k]}"><span class="lbl" data-fit>${T_(skillName[p.k])}</span><span class="hn-v">${p.v}</span><b>+${p.add}</b></li>`).join('')}</ul>
     <p class="hn-lean" data-fit="wrap">${esc(T_('At {0}, {1} counts most.', hkShirtName(m.pos), T_(skillName[hcShirtLean(m.pos)])))}</p>${alt}` : `<p class="hn-lean">${esc(TN_(m.caps, 'Retired after {0} cap.', 'Retired after {0} caps.'))}</p>`;
-  // the right: his special skills, earned lit and his shirt's close ones dimmed with what they need
-  const traits = m.sk ? hcTraitsOf(m) : [];
+  // the right: his special skills as his card has them (in the next Test's seven, as hcStarsOf shares them out), earned lit, one another
+  // man in the seven holds dimmed with his name, his shirt's close ones dimmed with what they need; then what earns each of his shirt's
+  // others (the centre's Hand-Off is Power's, the front row's Engine Stamina's: the review, 21 Dec 2026)
+  const seven = inXi ? hcSheetMen(hc, s).xi : null, here = inXi ? s.xi.indexOf(m.id) + 1 : m.pos;
+  const traits = m.sk ? hcTraitsOf(m, seven) : [];
+  const say = t => (t.on ? esc(T_(HK_TRAIT_SAY[t.tr.id])) + (t.shirt !== here ? ' ' + esc(T_('At {0}.##where he has a special skill', hkShirtName(t.shirt))) : '')
+    : t.held != null ? esc(T_('{0} has it in this seven.##a special skill', hcName(hcMan(hc, t.held) || { s:'' })))
+    : esc(T_('{0} {1}, needs {2}', T_(skillName[t.tr.skill]), t.v, HC.star)));
   const trait = t => `<li class="hn-trait${t.on ? '' : ' off'}" style="--k:${CAREER_COL[t.tr.skill]}"><span class="cr-trait${t.on ? '' : ' off'}"><b data-fit>${T_(t.tr.name)}</b></span>
-      <span class="hn-say" data-fit="wrap">${t.on ? esc(T_(HK_TRAIT_SAY[t.tr.id])) + (t.shirt !== m.pos ? ' ' + esc(T_('At {0}.##where he has a special skill', hkShirtName(t.shirt))) : '') : esc(T_('{0} {1}, needs {2}', T_(skillName[t.tr.skill]), t.v, HC.star))}</span></li>`;
-  const right = `<p class="lbl hn-h" data-fit>${T_('Special Skills')}</p>${traits.length ? `<ul class="hn-traits">${traits.map(trait).join('')}</ul>` : `<p class="hn-none">${T_('None yet.##special skills')}</p>`}
-    <p class="hn-rule" data-fit="wrap">${T_('Each shirt has its special skill, earned at {0} in its skill.', HC.star)}</p>`;
-  $('hn-card').innerHTML = `<div class="hn-col hn-id">${left}</div><div class="hn-col hn-bd">${mid}</div><div class="hn-col hn-tr">${right}</div>`;
+      <span class="hn-say" data-fit="wrap">${say(t)}</span></li>`;
+  const rest = retired ? [] : TRAITS.filter(tr => tr.shirts.includes(m.pos) && !traits.some(t => t.tr === tr));
+  const right = !m.sk ? '' : `<p class="lbl hn-h" data-fit>${T_('Special Skills')}</p>${traits.length ? `<ul class="hn-traits">${traits.map(trait).join('')}</ul>` : `<p class="hn-none">${retired ? T_('None.##special skills') : T_('None yet.##special skills')}</p>`}
+    ${rest.length ? `<p class="hn-rule">${rest.map(tr => `<span data-fit="wrap">${esc(T_('{0}: earned with {1} {2}.', T_(tr.name), T_(skillName[tr.skill]), HC.star))}</span>`).join('')}</p>` : ''}`;
+  $('hn-card').innerHTML = `<div class="hn-col hn-id">${left}</div><div class="hn-col hn-bd">${mid}</div>${right ? `<div class="hn-col hn-tr">${right}</div>` : ''}`;
   const cb = $('hn-cap'); if (cb) cb.addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManCaptain(); });
   if (!$('s-coach-player').hidden) careerFit($('s-coach-player'));
 }
@@ -350,7 +357,7 @@ function hcKeyHtml() {
   return [row(`<span class="hk-arm">${T_('Captain')}</span>`, T_('Captain'), T_('Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.')),
     row(`<span class="hz-k">${hkBoot}</span>`, T_('Goal Kicker'), T_('Takes the conversions and penalties.')),
     row(`<svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg><svg class="hk-form dn" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9 9.5 1.5H.5z"/></svg>`, T_('Form'), T_('In form, a little better; out of form, a little worse.')),
-    row(hkStar, T_('Special Skill'), T_('Earned at {0} in the skill the shirt needs most.', HC.star)),
+    row(hkStar, T_('Special Skill'), T_('Earned with {0} in the skill it needs, in a shirt that has it.', HC.star)),
     row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.')),
     row(`<em class="hk-amber">${T_('Tired')}</em>`, T_('Fitness'), T_('Tired and Spent play below their best. A Knock misses the next Test.'))].join('');
 }

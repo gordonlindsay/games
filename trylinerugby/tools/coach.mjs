@@ -497,6 +497,46 @@ function playTest(real, kicker) {
     ok(!bad.length && on > 500 && off > 500, `special skills: earned at ${H.HC.star} at a shirt he plays (${on}), his shirt's close ones from ${H.HC.near} dimmed (${off}), as a Test's stars give them${bad.length ? ': ' + bad.join('; ') : ''}`);
     ok([19, 23, 24, 29, 30, 35].map(a => U.stageOf({ age:a })).join() === 'grow,grow,prime,prime,decline,decline', 'his stage: Growing under 24, Prime 24 to 29, Declining from 30');
   }
+  // c3. (21 Dec 2026, the review of Head Coach v2) the sheet and the card agree: a man in the next Test's seven has lit on his sheet, at his
+  //     shirt there, exactly the stars his card has (hcStarsOf gives each trait to one man), every starter of 40 jobs; an earned one another
+  //     man holds is dimmed with that man's name. The words say what earns each: the centre's Hand-Off Power's, the front row's Engine
+  //     Stamina's (the Key said "the skill the shirt needs most", which is Handling at centre). A retired man's sheet never says "None yet."
+  {
+    st.kids = false; st.diff = 1; T.career.set(null);
+    let men = 0, lit = 0, held = 0; const bad = [];
+    for (const nat of H.nations('men').slice(0, 8)) for (let sd = 1; sd <= 5; sd++) {
+      U.set(null); U.start({ nat:nat.id, cat:'men', seed:sd }); H.announce();
+      const sh = H.sheet(U.get()), xi = sh.xi.map(id => H.man(U.get(), id)), stars = H.starsOf(xi);
+      xi.forEach((m, i) => {
+        men++;
+        const got = U.traitsOf(m, xi), on = got.filter(t => t.on && t.shirt === i + 1).map(t => t.tr.id).sort().join(), card = (stars.get(i + 1) || []).slice().sort().join();
+        lit += card ? card.split(',').length : 0;
+        for (const t of got.filter(x => x.held != null)) { held++; if (!(stars.get(sh.xi.indexOf(t.held) + 1) || []).includes(t.tr.id)) bad.push(`${nat.id}/${sd} No. ${i + 1} ${t.tr.id} held by ${t.held}, not on his card`); }
+        if (on !== card) bad.push(`${nat.id}/${sd} No. ${i + 1} ${H.name(m)}: sheet ${on || 'none'}, card ${card || 'none'}`);
+      });
+    }
+    ok(men === 280 && !bad.length && lit > 20, `the sheet's lit special skills are his card's stars: ${men} starters of 40 jobs, ${lit} stars, ${held} held by another man${bad.length ? ': ' + bad.slice(0, 4).join('; ') : ''}`);
+    // a seven whose two props both have Power 95: Crunch goes to one of them (hcStarsOf), and the other's sheet dims it with his name
+    U.set(null); U.start({ nat:'FRA', cat:'men', seed:1 }); H.announce();
+    const s7 = H.sheet(U.get()), p1 = H.man(U.get(), s7.xi[0]), p3 = H.man(U.get(), s7.xi[2]), PW = KEYS.indexOf('power');
+    p1.sk[PW] = 96; p3.sk[PW] = 98;
+    const st7 = H.starsOf(s7.xi.map(id => H.man(U.get(), id))), hn = [...st7].find(([, ids]) => ids.includes('crunch'))[0], has = H.man(U.get(), s7.xi[hn - 1]), not = has === p1 ? p3 : p1, nShirt = s7.xi.indexOf(not.id) + 1;
+    U.manOpen(not.id, { to:'view' }); const c1 = $('hn-card').innerHTML;
+    ok(!(st7.get(nShirt) || []).includes('crunch') && /hn-trait off[^]*?Crunch[^]*?has it in this seven/.test(c1) && c1.includes(`${H.name(has)} has it in this seven.`), `the front row's Power at 95 or more: Crunch on No. ${hn}'s card, dimmed on No. ${nShirt}'s sheet, "${H.name(has)} has it in this seven.", and no star for it on his card`);
+    U.manOpen(has.id, { to:'view' }); ok(/<li class="hn-trait" [^>]*><span class="cr-trait"><b data-fit>Crunch<\/b>/.test($('hn-card').innerHTML), 'and lit on the sheet of the man whose card has it');
+    // the words: what earns each special skill, by its own skill
+    const centre = H.man(U.get(), s7.xi[5]); centre.sk[PW] = 70; centre.sk[KEYS.indexOf('handling')] = 97; U.manOpen(centre.id, { to:'view' });
+    ok($('hn-card').innerHTML.includes('Hand-Off: earned with Power 95.') && !/Hand-Off<\/b>/.test($('hn-card').innerHTML), 'a centre with Handling 97 and Power 70: "Hand-Off: earned with Power 95.", not lit');
+    p1.sk[PW] = 60; p1.sk[KEYS.indexOf('stamina')] = 60; U.manOpen(p1.id, { to:'view' });
+    ok($('hn-card').innerHTML.includes('Crunch: earned with Power 95.') && $('hn-card').innerHTML.includes('Engine: earned with Stamina 95.'), 'a loosehead: "Crunch: earned with Power 95." and "Engine: earned with Stamina 95."');
+    U.keyOpen($('hn-key')); ok($('hk-keylist').innerHTML.includes('Earned with 95 in the skill it needs, in a shirt that has it.') && !/needs most/.test($('hk-keylist').innerHTML), 'the Key: a special skill is "Earned with 95 in the skill it needs, in a shirt that has it."'); U.keyClose();
+    // a retired man: "None." when he had none, nothing about skills when an older save never kept them
+    const j = JSON.parse(JSON.stringify(U.get())); j.stage = 'close'; j.report = { year:1, retired:[{ s:'Ashdown', age:34, caps:40, pos:2, sk:[60, 60, 60, 60, 60] }, { s:'Corbett', age:33, caps:20, pos:5 }], academy:[] }; U.set(H.clean(j));
+    U.manOpen(0, { to:'close', ret:0 }); const r0 = $('hn-card').innerHTML; U.manOpen(0, { to:'close', ret:1 }); const r1 = $('hn-card').innerHTML;
+    ok(/None\./.test(r0) && !/None yet/.test(r0) && !/earned with/.test(r0) && !/Special Skills|None yet/.test(r1), 'a retired man\'s sheet: "None." with no skills earned, and nothing about them when an older save never kept his');
+    ok(H.STOPS.star === 'A Special Skill Earned' && H.STOP_LINES.star === '{0} has earned a special skill', 'Skip Ahead\'s stop: "A Special Skill Earned", the words the rest of the game uses');
+    U.end();
+  }
   // c2. the save (Head Coach v2 adds nothing a save must have): the close season's list keeps a retired man's skills and second shirt for
   //     his sheet; an older save's list (neither) loads as it was; skills that are not five are dropped; the player of the match's id is
   //     on the result card only (never saved)

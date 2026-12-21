@@ -1089,7 +1089,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hn-parts b{font:900 17px/1 var(--display);text-align:right;font-variant-numeric:tabular-nums}
 .hn-lean,.hn-rule,.hn-none{margin:0;color:var(--chalk-dim);font:700 12px/1.25 var(--body)}
 .hn-lean{color:var(--chalk);white-space:nowrap;overflow-wrap:normal}
-.hn-rule{margin-top:auto;white-space:nowrap;overflow-wrap:normal}
+.hn-rule{margin-top:auto;white-space:nowrap;overflow-wrap:normal;display:flex;flex-direction:column;gap:2px}   /* what earns each of his shirt's special skills, a line each */
 .hn-traits{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
 .hn-trait{display:flex;flex-direction:column;gap:2px;min-width:0}
 .hn-trait .cr-trait{align-self:flex-start;min-height:24px;padding:3px 6px;max-width:100%}

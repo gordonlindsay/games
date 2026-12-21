@@ -76,8 +76,8 @@ const HC_LAYERS = ['play', 'instant'];                 // the team sheet's two b
 /* Skip Ahead: where it can go (the next Test, the window's end, the year's end, or 1 to 5 years), and the moments it stops for, each
    switchable and on to start with. */
 const HC_SKIP_TO = ['test', 'window', 'year', 1, 2, 3, 4, 5];
-const HC_STOPS = { world:K_('World Cup Squad Day'), star:K_('A Star Trait Earned'), captain:K_('Captain Retiring'), target:K_('Target Missed Twice') };
-const HC_STOP_LINES = { world:K_('Stopped for the World Cup Squad Day'), star:K_('{0} has earned a star trait'), captain:K_('Your captain, {0}, has retired'),
+const HC_STOPS = { world:K_('World Cup Squad Day'), star:K_('A Special Skill Earned'), captain:K_('Captain Retiring'), target:K_('Target Missed Twice') };
+const HC_STOP_LINES = { world:K_('Stopped for the World Cup Squad Day'), star:K_('{0} has earned a special skill'), captain:K_('Your captain, {0}, has retired'),
   target:K_('Target missed twice running'), locked:K_('The Full Game is needed to go on') };
 let hcHush = false;                                    // Skip Ahead under way: the steps' saves stand down, and it saves once a year
 const hcSave = () => { if (!hcHush) save(); };

@@ -352,13 +352,23 @@ function hcReasons(m, shirt = m.pos) {
   const parts = [{ id:'out', d:at - base }, { id:'form', d:formed - at }, { id:'fit', d:today - formed }].filter(p => p.d);
   return { today, parts };
 }
-/* His special skills (TRAITS): every trait he has earned (his skill at HC.star at a shirt it fits that he plays, his own or his second, as
-   hcStarsOf gives them in a Test), and his own shirt's traits he is close to (HC.near or more, not yet HC.star), dimmed with what they need.
-   [{ tr, v, on, shirt }]: the trait, his skill for it, earned or not, the shirt it is his at. */
-function hcTraitsOf(m) {
-  const out = [];
+/* His special skills (TRAITS): every trait he has earned (his skill at HC.star at a shirt it fits that he plays, his own or his second), and
+   his own shirt's traits he is close to (HC.near or more, not yet HC.star), dimmed with what they need. xi (optional): the next Test's seven
+   as men, when he is in it; then they are as hcStarsOf gives the seven theirs, so his sheet and his card agree (the review, 21 Dec 2026: a
+   loosehead's sheet lit Crunch while his card had no star, Crunch being his tighthead's): one the seven gives him lit at his shirt there,
+   an earned one that fits his shirt there but went to another man dimmed with that man (held: his id).
+   [{ tr, v, on, shirt, held }]: the trait, his skill for it, earned (and his in the seven) or not, the shirt it is his at. */
+function hcTraitsOf(m, xi) {
+  const out = [], n = Array.isArray(xi) ? xi.indexOf(m) + 1 : 0, stars = n ? hcStarsOf(xi) : null;
   for (const tr of TRAITS) {
-    const v = m.sk[HC_KEYS.indexOf(tr.skill)], shirt = [m.pos, m.alt].find(s => s && tr.shirts.includes(s));
+    const v = m.sk[HC_KEYS.indexOf(tr.skill)], mine = !!stars && (stars.get(n) || []).includes(tr.id);
+    if (mine) { out.push({ tr, v, on:true, shirt:n }); continue; }
+    const shirt = [m.pos, m.alt].find(s => s && tr.shirts.includes(s));
+    if (v >= HC.star && n && tr.shirts.includes(n)) {     // earned, and his shirt in the seven has it, but another man there holds it
+      const at = [...stars].find(([, ids]) => ids.includes(tr.id)), other = at ? xi[at[0] - 1] : null;
+      out.push({ tr, v, on:false, shirt:n, held:other ? other.id : null });
+      continue;
+    }
     if (!shirt) continue;
     if (v >= HC.star) out.push({ tr, v, on:true, shirt });
     else if (shirt === m.pos && v >= HC.near) out.push({ tr, v, on:false, shirt });

@@ -2345,11 +2345,11 @@ LANG_WORDS.fr = {
   "{0} Year":"{0} an",
   "{0} Years":"{0} ans",
   "World Cup Squad Day":"Effectif de la Coupe du monde",
-  "A Star Trait Earned":"Un nouvel atout",
+  "A Special Skill Earned":"Un nouvel atout",
   "Captain Retiring":"Retraite du capitaine",
   "Target Missed Twice":"Objectif manqué deux fois",
   "Stopped for the World Cup Squad Day":"Arrêt pour l’effectif de la Coupe du monde",
-  "{0} has earned a star trait":"{0} a gagné un atout",
+  "{0} has earned a special skill":"{0} a gagné un atout",
   "Your captain, {0}, has retired":"Ton capitaine, {0}, a pris sa retraite",
   "Target missed twice running":"Objectif manqué deux fois de suite",
   "The Full Game is needed to go on":"Le jeu complet est nécessaire pour continuer",
@@ -2409,18 +2409,20 @@ LANG_WORDS.fr = {
   "{0} {1}, needs {2}":"{0} {1}, il faut {2}",
   "Special Skills":"Atouts",
   "None yet.##special skills":"Aucun pour l’instant.",
-  "Each shirt has its special skill, earned at {0} in its skill.":"Chaque poste a son atout, obtenu à {0} dans sa qualité clé.",
+  "{0}: earned with {1} {2}.":"{0} : obtenu avec {1} {2}.",
   "Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.":"Fait un peu progresser toute l’équipe. Nommer capitaine depuis une fiche ou le choix du poste.",
   "Takes the conversions and penalties.":"Tire les transformations et les pénalités.",
   "Form":"Forme",
   "In form, a little better; out of form, a little worse.":"En forme, un peu meilleur ; en méforme, un peu moins bon.",
   "Special Skill":"Atout",
-  "Earned at {0} in the skill the shirt needs most.":"Obtenu à {0} dans la qualité dont le poste a le plus besoin.",
+  "Earned with {0} in the skill it needs, in a shirt that has it.":"Obtenu avec {0} dans la qualité qu’il demande, à un poste qui l’a.",
   "How good a young player could become.":"Le niveau qu’un jeune peut atteindre.",
   "Tired and Spent play below their best. A Knock misses the next Test.":"Fatigué et Épuisé jouent sous leur niveau. Touché manque le prochain Test.",
   "Player Sheet: {0}":"Fiche du joueur : {0}",
   "Key":"Légende",
   "Rename":"Renommer",
+  "{0} has it in this seven.##a special skill":"{0} l’a dans l’équipe de ce Test.",
+  "None.##special skills":"Aucun.",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4547,11 +4549,11 @@ LANG_WORDS.es = {
   "{0} Year":"{0} año",
   "{0} Years":"{0} años",
   "World Cup Squad Day":"Convocatoria del Mundial",
-  "A Star Trait Earned":"Un nuevo punto fuerte",
+  "A Special Skill Earned":"Un nuevo punto fuerte",
   "Captain Retiring":"Retirada del capitán",
   "Target Missed Twice":"Objetivo fallado dos veces",
   "Stopped for the World Cup Squad Day":"Parada en la convocatoria del Mundial",
-  "{0} has earned a star trait":"{0} ha ganado un punto fuerte",
+  "{0} has earned a special skill":"{0} ha ganado un punto fuerte",
   "Your captain, {0}, has retired":"Tu capitán, {0}, se ha retirado",
   "Target missed twice running":"Objetivo fallado dos veces seguidas",
   "The Full Game is needed to go on":"Hace falta el juego completo para seguir",
@@ -4611,18 +4613,20 @@ LANG_WORDS.es = {
   "{0} {1}, needs {2}":"{0} {1}, necesita {2}",
   "Special Skills":"Puntos fuertes",
   "None yet.##special skills":"Ninguno por ahora.",
-  "Each shirt has its special skill, earned at {0} in its skill.":"Cada puesto tiene su punto fuerte: se gana con {0} en su habilidad clave.",
+  "{0}: earned with {1} {2}.":"{0}: se gana con {1} {2}.",
   "Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.":"Mejora un poco a todo el equipo. Hacer capitán desde una ficha o al elegir el puesto.",
   "Takes the conversions and penalties.":"Patea las conversiones y los golpes de castigo.",
   "Form":"Forma",
   "In form, a little better; out of form, a little worse.":"En forma, algo mejor; fuera de forma, algo peor.",
   "Special Skill":"Punto fuerte",
-  "Earned at {0} in the skill the shirt needs most.":"Se gana con {0} en la habilidad que más necesita el puesto.",
+  "Earned with {0} in the skill it needs, in a shirt that has it.":"Se gana con {0} en la habilidad que pide, en un puesto que lo tiene.",
   "How good a young player could become.":"Hasta dónde puede llegar un joven.",
   "Tired and Spent play below their best. A Knock misses the next Test.":"Cansado y Agotado rinden por debajo de su nivel. Tocado se pierde el próximo Test.",
   "Player Sheet: {0}":"Ficha del jugador: {0}",
   "Key":"Leyenda",
   "Rename":"Renombrar",
+  "{0} has it in this seven.##a special skill":"{0} lo tiene en el equipo de este Test.",
+  "None.##special skills":"Ninguno.",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -6749,11 +6753,11 @@ LANG_WORDS.it = {
   "{0} Year":"{0} anno",
   "{0} Years":"{0} anni",
   "World Cup Squad Day":"Convocazioni Coppa del Mondo",
-  "A Star Trait Earned":"Una nuova dote",
+  "A Special Skill Earned":"Una nuova dote",
   "Captain Retiring":"Ritiro del capitano",
   "Target Missed Twice":"Obiettivo mancato due volte",
   "Stopped for the World Cup Squad Day":"Fermo per le convocazioni della Coppa del Mondo",
-  "{0} has earned a star trait":"{0} ha conquistato una dote",
+  "{0} has earned a special skill":"{0} ha conquistato una dote",
   "Your captain, {0}, has retired":"Il tuo capitano, {0}, si è ritirato",
   "Target missed twice running":"Obiettivo mancato due volte di fila",
   "The Full Game is needed to go on":"Serve il gioco completo per continuare",
@@ -6813,18 +6817,20 @@ LANG_WORDS.it = {
   "{0} {1}, needs {2}":"{0} {1}, serve {2}",
   "Special Skills":"Doti",
   "None yet.##special skills":"Nessuna per ora.",
-  "Each shirt has its special skill, earned at {0} in its skill.":"Ogni ruolo ha la sua dote: si ottiene con {0} nell’abilità chiave.",
+  "{0}: earned with {1} {2}.":"{0}: si ottiene con {1} {2}.",
   "Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.":"Migliora un po’ tutta la squadra. Nomina capitano da una scheda o nella scelta del ruolo.",
   "Takes the conversions and penalties.":"Calcia trasformazioni e punizioni.",
   "Form":"Forma",
   "In form, a little better; out of form, a little worse.":"In forma, un po’ meglio; fuori forma, un po’ peggio.",
   "Special Skill":"Dote",
-  "Earned at {0} in the skill the shirt needs most.":"Si ottiene con {0} nell’abilità che serve di più al ruolo.",
+  "Earned with {0} in the skill it needs, in a shirt that has it.":"Si ottiene con {0} nell’abilità che richiede, in un ruolo che la prevede.",
   "How good a young player could become.":"Quanto può crescere un giovane.",
   "Tired and Spent play below their best. A Knock misses the next Test.":"Stanco e Sfinito rendono sotto il loro livello. Acciaccato salta il prossimo Test.",
   "Player Sheet: {0}":"Scheda del giocatore: {0}",
   "Key":"Legenda",
   "Rename":"Rinomina",
+  "{0} has it in this seven.##a special skill":"Ce l’ha {0} nella squadra di questo Test.",
+  "None.##special skills":"Nessuna.",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8951,11 +8957,11 @@ LANG_WORDS.ja = {
   "{0} Year":"{0}年",
   "{0} Years":"{0}年",
   "World Cup Squad Day":"ワールドカップのメンバー発表",
-  "A Star Trait Earned":"スター能力の獲得",
+  "A Special Skill Earned":"スター能力の獲得",
   "Captain Retiring":"キャプテンの引退",
   "Target Missed Twice":"目標未達が2回",
   "Stopped for the World Cup Squad Day":"ワールドカップのメンバー発表で停止",
-  "{0} has earned a star trait":"{0}がスター能力を獲得",
+  "{0} has earned a special skill":"{0}がスター能力を獲得",
   "Your captain, {0}, has retired":"キャプテンの{0}が引退",
   "Target missed twice running":"目標未達が2回続いた",
   "The Full Game is needed to go on":"続けるには完全版が必要です",
@@ -9015,18 +9021,20 @@ LANG_WORDS.ja = {
   "{0} {1}, needs {2}":"{0} {1}（{2}で獲得）",
   "Special Skills":"スター能力",
   "None yet.##special skills":"まだなし。",
-  "Each shirt has its special skill, earned at {0} in its skill.":"ポジションごとにスター能力があり、その能力が{0}で身につく。",
+  "{0}: earned with {1} {2}.":"{0}：{1}{2}で身につく。",
   "Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.":"チーム全体を少し底上げする。選手シートかポジション選択でキャプテンにする。",
   "Takes the conversions and penalties.":"コンバージョンとペナルティゴールを蹴る。",
   "Form":"調子",
   "In form, a little better; out of form, a little worse.":"好調なら少し上がり、不調なら少し下がる。",
   "Special Skill":"スター能力",
-  "Earned at {0} in the skill the shirt needs most.":"ポジションで最も大事な能力が{0}で身につく。",
+  "Earned with {0} in the skill it needs, in a shirt that has it.":"必要な能力が{0}に達すると、そのスター能力があるポジションで身につく。",
   "How good a young player could become.":"若手がどこまで伸びるか。",
   "Tired and Spent play below their best. A Knock misses the next Test.":"疲労と限界は本来の力を出せない。負傷は次のテストマッチを欠場。",
   "Player Sheet: {0}":"選手シート：{0}",
   "Key":"記号の説明",
   "Rename":"名前を変更",
+  "{0} has it in this seven.##a special skill":"この試合のメンバーでは{0}が持っている。",
+  "None.##special skills":"なし。",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -18584,13 +18592,23 @@ function hcReasons(m, shirt = m.pos) {
   const parts = [{ id:'out', d:at - base }, { id:'form', d:formed - at }, { id:'fit', d:today - formed }].filter(p => p.d);
   return { today, parts };
 }
-/* His special skills (TRAITS): every trait he has earned (his skill at HC.star at a shirt it fits that he plays, his own or his second, as
-   hcStarsOf gives them in a Test), and his own shirt's traits he is close to (HC.near or more, not yet HC.star), dimmed with what they need.
-   [{ tr, v, on, shirt }]: the trait, his skill for it, earned or not, the shirt it is his at. */
-function hcTraitsOf(m) {
-  const out = [];
+/* His special skills (TRAITS): every trait he has earned (his skill at HC.star at a shirt it fits that he plays, his own or his second), and
+   his own shirt's traits he is close to (HC.near or more, not yet HC.star), dimmed with what they need. xi (optional): the next Test's seven
+   as men, when he is in it; then they are as hcStarsOf gives the seven theirs, so his sheet and his card agree (the review, 21 Dec 2026: a
+   loosehead's sheet lit Crunch while his card had no star, Crunch being his tighthead's): one the seven gives him lit at his shirt there,
+   an earned one that fits his shirt there but went to another man dimmed with that man (held: his id).
+   [{ tr, v, on, shirt, held }]: the trait, his skill for it, earned (and his in the seven) or not, the shirt it is his at. */
+function hcTraitsOf(m, xi) {
+  const out = [], n = Array.isArray(xi) ? xi.indexOf(m) + 1 : 0, stars = n ? hcStarsOf(xi) : null;
   for (const tr of TRAITS) {
-    const v = m.sk[HC_KEYS.indexOf(tr.skill)], shirt = [m.pos, m.alt].find(s => s && tr.shirts.includes(s));
+    const v = m.sk[HC_KEYS.indexOf(tr.skill)], mine = !!stars && (stars.get(n) || []).includes(tr.id);
+    if (mine) { out.push({ tr, v, on:true, shirt:n }); continue; }
+    const shirt = [m.pos, m.alt].find(s => s && tr.shirts.includes(s));
+    if (v >= HC.star && n && tr.shirts.includes(n)) {     // earned, and his shirt in the seven has it, but another man there holds it
+      const at = [...stars].find(([, ids]) => ids.includes(tr.id)), other = at ? xi[at[0] - 1] : null;
+      out.push({ tr, v, on:false, shirt:n, held:other ? other.id : null });
+      continue;
+    }
     if (!shirt) continue;
     if (v >= HC.star) out.push({ tr, v, on:true, shirt });
     else if (shirt === m.pos && v >= HC.near) out.push({ tr, v, on:false, shirt });
@@ -18677,8 +18695,8 @@ const HC_LAYERS = ['play', 'instant'];                 // the team sheet's two b
 /* Skip Ahead: where it can go (the next Test, the window's end, the year's end, or 1 to 5 years), and the moments it stops for, each
    switchable and on to start with. */
 const HC_SKIP_TO = ['test', 'window', 'year', 1, 2, 3, 4, 5];
-const HC_STOPS = { world:K_('World Cup Squad Day'), star:K_('A Star Trait Earned'), captain:K_('Captain Retiring'), target:K_('Target Missed Twice') };
-const HC_STOP_LINES = { world:K_('Stopped for the World Cup Squad Day'), star:K_('{0} has earned a star trait'), captain:K_('Your captain, {0}, has retired'),
+const HC_STOPS = { world:K_('World Cup Squad Day'), star:K_('A Special Skill Earned'), captain:K_('Captain Retiring'), target:K_('Target Missed Twice') };
+const HC_STOP_LINES = { world:K_('Stopped for the World Cup Squad Day'), star:K_('{0} has earned a special skill'), captain:K_('Your captain, {0}, has retired'),
   target:K_('Target missed twice running'), locked:K_('The Full Game is needed to go on') };
 let hcHush = false;                                    // Skip Ahead under way: the steps' saves stand down, and it saves once a year
 const hcSave = () => { if (!hcHush) save(); };
@@ -38343,13 +38361,20 @@ function renderHcMan(m) {
     <div class="hn-bar" role="img" aria-label="${esc(parts.map(p => T_(skillName[p.k]) + ' ' + p.add).join(', '))}">${parts.map(p => `<i style="--k:${CAREER_COL[p.k]};flex:${p.add} 1 0"></i>`).join('')}</div>
     <ul class="hn-parts">${parts.map(p => `<li style="--k:${CAREER_COL[p.k]}"><span class="lbl" data-fit>${T_(skillName[p.k])}</span><span class="hn-v">${p.v}</span><b>+${p.add}</b></li>`).join('')}</ul>
     <p class="hn-lean" data-fit="wrap">${esc(T_('At {0}, {1} counts most.', hkShirtName(m.pos), T_(skillName[hcShirtLean(m.pos)])))}</p>${alt}` : `<p class="hn-lean">${esc(TN_(m.caps, 'Retired after {0} cap.', 'Retired after {0} caps.'))}</p>`;
-  // the right: his special skills, earned lit and his shirt's close ones dimmed with what they need
-  const traits = m.sk ? hcTraitsOf(m) : [];
+  // the right: his special skills as his card has them (in the next Test's seven, as hcStarsOf shares them out), earned lit, one another
+  // man in the seven holds dimmed with his name, his shirt's close ones dimmed with what they need; then what earns each of his shirt's
+  // others (the centre's Hand-Off is Power's, the front row's Engine Stamina's: the review, 21 Dec 2026)
+  const seven = inXi ? hcSheetMen(hc, s).xi : null, here = inXi ? s.xi.indexOf(m.id) + 1 : m.pos;
+  const traits = m.sk ? hcTraitsOf(m, seven) : [];
+  const say = t => (t.on ? esc(T_(HK_TRAIT_SAY[t.tr.id])) + (t.shirt !== here ? ' ' + esc(T_('At {0}.##where he has a special skill', hkShirtName(t.shirt))) : '')
+    : t.held != null ? esc(T_('{0} has it in this seven.##a special skill', hcName(hcMan(hc, t.held) || { s:'' })))
+    : esc(T_('{0} {1}, needs {2}', T_(skillName[t.tr.skill]), t.v, HC.star)));
   const trait = t => `<li class="hn-trait${t.on ? '' : ' off'}" style="--k:${CAREER_COL[t.tr.skill]}"><span class="cr-trait${t.on ? '' : ' off'}"><b data-fit>${T_(t.tr.name)}</b></span>
-      <span class="hn-say" data-fit="wrap">${t.on ? esc(T_(HK_TRAIT_SAY[t.tr.id])) + (t.shirt !== m.pos ? ' ' + esc(T_('At {0}.##where he has a special skill', hkShirtName(t.shirt))) : '') : esc(T_('{0} {1}, needs {2}', T_(skillName[t.tr.skill]), t.v, HC.star))}</span></li>`;
-  const right = `<p class="lbl hn-h" data-fit>${T_('Special Skills')}</p>${traits.length ? `<ul class="hn-traits">${traits.map(trait).join('')}</ul>` : `<p class="hn-none">${T_('None yet.##special skills')}</p>`}
-    <p class="hn-rule" data-fit="wrap">${T_('Each shirt has its special skill, earned at {0} in its skill.', HC.star)}</p>`;
-  $('hn-card').innerHTML = `<div class="hn-col hn-id">${left}</div><div class="hn-col hn-bd">${mid}</div><div class="hn-col hn-tr">${right}</div>`;
+      <span class="hn-say" data-fit="wrap">${say(t)}</span></li>`;
+  const rest = retired ? [] : TRAITS.filter(tr => tr.shirts.includes(m.pos) && !traits.some(t => t.tr === tr));
+  const right = !m.sk ? '' : `<p class="lbl hn-h" data-fit>${T_('Special Skills')}</p>${traits.length ? `<ul class="hn-traits">${traits.map(trait).join('')}</ul>` : `<p class="hn-none">${retired ? T_('None.##special skills') : T_('None yet.##special skills')}</p>`}
+    ${rest.length ? `<p class="hn-rule">${rest.map(tr => `<span data-fit="wrap">${esc(T_('{0}: earned with {1} {2}.', T_(tr.name), T_(skillName[tr.skill]), HC.star))}</span>`).join('')}</p>` : ''}`;
+  $('hn-card').innerHTML = `<div class="hn-col hn-id">${left}</div><div class="hn-col hn-bd">${mid}</div>${right ? `<div class="hn-col hn-tr">${right}</div>` : ''}`;
   const cb = $('hn-cap'); if (cb) cb.addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManCaptain(); });
   if (!$('s-coach-player').hidden) careerFit($('s-coach-player'));
 }
@@ -38404,7 +38429,7 @@ function hcKeyHtml() {
   return [row(`<span class="hk-arm">${T_('Captain')}</span>`, T_('Captain'), T_('Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.')),
     row(`<span class="hz-k">${hkBoot}</span>`, T_('Goal Kicker'), T_('Takes the conversions and penalties.')),
     row(`<svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg><svg class="hk-form dn" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9 9.5 1.5H.5z"/></svg>`, T_('Form'), T_('In form, a little better; out of form, a little worse.')),
-    row(hkStar, T_('Special Skill'), T_('Earned at {0} in the skill the shirt needs most.', HC.star)),
+    row(hkStar, T_('Special Skill'), T_('Earned with {0} in the skill it needs, in a shirt that has it.', HC.star)),
     row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.')),
     row(`<em class="hk-amber">${T_('Tired')}</em>`, T_('Fitness'), T_('Tired and Spent play below their best. A Knock misses the next Test.'))].join('');
 }
