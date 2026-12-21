@@ -90,6 +90,13 @@ function playersPic(p) {
   el.innerHTML = kit ? jersey(kit) : '';
   if (p.look && typeof ART !== 'undefined' && ART.state === 'idle' && typeof artLoad === 'function') artLoad();   // the picture once the art is in (profileArtIn)
 }
+/* The art came in (profileArtIn): the cards drawn before it, a shirt where a look was waiting, drawn again with the look (the review, 21 Dec
+   2026: at a cold launch Who's Playing? comes before the art, and every card kept its shirt until the picker was opened again). */
+function playersArtIn() {
+  if (!players || $('s-players').hidden) return;
+  for (const p of playersSaves()) playersPic(p);
+  playersFit();
+}
 function playersPick(id) {
   if (!players) return;
   if (id === players.on) { playersClose(); return; }

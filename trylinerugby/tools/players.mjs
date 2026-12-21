@@ -635,6 +635,33 @@ await (async () => {
       ok(!errs.length, 'no page errors in either tab (' + errs.slice(0, 3).join(' | ') + ')');
       await c2.close();
     }
+    // the art late at a cold launch (the review, 21 Dec 2026): Who's Playing? comes first, its cards in shirts while the players' art loads;
+    // once it is in, every card with a saved look shows it, the one playing now's and the others', and an inactive player's alone too
+    {
+      const LOOK = { g:0, skin:2, hair:3, style:4, b:1 }, LK = (name, who, look) => json({ settings:{ myClubLegacy:false, myClub:'FAR' }, profile:{ age:'junior', gender:null, look, name }, who });
+      for (const [what, looks] of [['three players, each with a look', [LOOK, LOOK, LOOK]], ['two players, only Ben (not playing) with a look', [null, LOOK]]]) {
+        const c = await browser.newContext({ viewport:{ width:667, height:375 } }); await c.addInitScript(PERSON);
+        const p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+        await p.goto(base, { waitUntil:'load' });
+        const m = {}, list = [];
+        looks.forEach((look, i) => { m[i ? K('p' + (i + 1)) : V1] = LK(['Ann', 'Ben', 'Cat'][i], 'p' + (i + 1), look); list.push({ id:'p' + (i + 1), c:i }); });
+        m[IDX] = json({ v:1, on:'p1', n:looks.length, list, gone:[] });
+        await p.evaluate(m => { localStorage.clear(); sessionStorage.clear(); for (const [k, v] of Object.entries(m)) localStorage.setItem(k, v); }, m);
+        let release; const held = new Promise(r => { release = r; });
+        await p.route('**/assets/players/players.json', async r => { await held; await r.continue(); });
+        await p.reload({ waitUntil:'load' }); await p.waitForTimeout(400);
+        const PICS = () => [[...document.querySelectorAll('.screen')].find(x => !x.hidden).id, window.__tryline.behind.ART.state, [...document.querySelectorAll('#pl-grid [data-pic]')].map(e => e.dataset.pic + ':' + (e.querySelectorAll('canvas').length === 1 && !e.querySelector('.jersey') ? 'look' : e.querySelector('.jersey') && !e.querySelector('canvas') ? 'shirt' : 'other')).join()];
+        const want = after => looks.map((l, i) => 'p' + (i + 1) + ':' + (l && after ? 'look' : 'shirt')).join();
+        const before = await p.evaluate(PICS);
+        release();
+        await p.waitForFunction(() => window.__tryline.behind.ART.state !== 'loading', null, { timeout:15000 }).catch(() => {});
+        await p.waitForTimeout(200);
+        const after = await p.evaluate(PICS);
+        ok(before[0] === 's-players' && before[1] === 'loading' && before[2] === want(false), `${what}: Who's Playing? at a cold launch while the art loads, every card in its shirt (${before.join(' | ')})`);
+        ok(after[0] === 's-players' && after[1] === 'ready' && after[2] === want(true) && !errs.length, `${what}: the art in, each saved look on its card, once, the rest in their shirts (${after.join(' | ')}${errs.length ? '; ' + errs[0] : ''})`);
+        await c.close();
+      }
+    }
     // six players and Add Player, and Manage Players, at every size
     for (const [w, h] of [[844, 390], [667, 375], [844, 340], [667, 320], [568, 320]]) for (const touch of [true, false]) {
       const kind = `${w}x${h} ${touch ? 'touch' : 'desk'}`;

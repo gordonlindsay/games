@@ -178,6 +178,7 @@ function profileHomePic(c) {
 }
 /* The art came in (artInstall, src/render-art.js): the pictures waiting for it. */
 function profileArtIn() {
+  if (typeof playersArtIn === 'function') playersArtIn();   // Who's Playing?'s cards, any player's look, the one playing now's or not (src/ui-players.js)
   if (!profile.look) return;
   if (!$('s-home').hidden && typeof myHome === 'function') myHome();
   if (!$('s-profile').hidden) profileRender();

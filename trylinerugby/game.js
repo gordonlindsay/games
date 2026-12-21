@@ -35702,6 +35702,7 @@ function profileHomePic(c) {
 }
 /* The art came in (artInstall, src/render-art.js): the pictures waiting for it. */
 function profileArtIn() {
+  if (typeof playersArtIn === 'function') playersArtIn();   // Who's Playing?'s cards, any player's look, the one playing now's or not (src/ui-players.js)
   if (!profile.look) return;
   if (!$('s-home').hidden && typeof myHome === 'function') myHome();
   if (!$('s-profile').hidden) profileRender();
@@ -36177,6 +36178,13 @@ function playersPic(p) {
   }
   el.innerHTML = kit ? jersey(kit) : '';
   if (p.look && typeof ART !== 'undefined' && ART.state === 'idle' && typeof artLoad === 'function') artLoad();   // the picture once the art is in (profileArtIn)
+}
+/* The art came in (profileArtIn): the cards drawn before it, a shirt where a look was waiting, drawn again with the look (the review, 21 Dec
+   2026: at a cold launch Who's Playing? comes before the art, and every card kept its shirt until the picker was opened again). */
+function playersArtIn() {
+  if (!players || $('s-players').hidden) return;
+  for (const p of playersSaves()) playersPic(p);
+  playersFit();
 }
 function playersPick(id) {
   if (!players) return;
