@@ -137,6 +137,16 @@ for (const x of clubs) {
   if (!src.some(s => /^(?:Line|League)\b/.test(s))) fail(`${tag}: no source for its line or league`);
   if (x.kitConfidence !== 'guess' && !src.some(s => /^Kit\b/.test(s))) fail(`${tag}: a sourced kit with no Kit source`);
 }
+/* The names for the owner: every name the research inferred, found disputed or flagged, or let use a word of the club's own (nameOk), said
+   on every run so none goes unraised (the review, 21 Dec 2026, found five the integration report left out). */
+const OWNER = clubs.map(x => {
+  const r = x.research || {}, why = [];
+  if (r.nameConfidence && r.nameConfidence !== 'confirmed') why.push(r.nameConfidence === 'conflict' ? 'sources disagree' : r.nameConfidence);
+  else if (r.townConfidence && r.townConfidence !== 'confirmed') why.push(`town ${r.townConfidence}`);
+  if (r.nameFlag) why.push('flagged');
+  if (x.nameOk) why.push('uses a word of its own');
+  return why.length ? `${x.id} ${x.name} (${why.join(', ')})` : null;
+}).filter(Boolean);
 for (const l of lists) {
   const own = clubs.filter(x => x.list === l.key);
   if (own.length < MIN_LIST) fail(`list ${l.key}: ${own.length} clubs, under ${MIN_LIST}`);
@@ -186,6 +196,7 @@ for (const l of lists) {
 }
 out += '    ],\n  };\n}\n';
 const total = clubs.length;
+console.log(`clubs-world: ${OWNER.length} names for the owner (inferred, disputed, flagged or using a word of the club's own; the research says why): ${OWNER.join('; ')}`);
 if (args.has('--check')) {
   const now = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
   if (now !== out) { console.error('src/clubs-world.js is out of date: run node tools/clubs-world.mjs'); process.exit(1); }
