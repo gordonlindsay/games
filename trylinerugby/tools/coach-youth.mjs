@@ -462,8 +462,10 @@ await (async () => {
         // other checks, the second tap read as part of a held mash): each click as the page saw it, the second tap only once the hold is
         // past the first, and the whole tried again where the machine was too slow to tap within the hold at all
         const hold = await page.evaluate(() => window.__tryline.careerLife.hold);
+        // a tap with no click: a machine so busy that the touch's down and up came too far apart to be a tap (seen under a load of 350), so again
+        const clicked = n => page.waitForFunction(k => window.__clicks.length >= k, n, { timeout:15000 }).then(() => true, () => false);
         let p = null, held = null, took = null, slow = 0;
-        for (let t = 0; t < 4 && !took; t++) {
+        for (let t = 0; t < 6 && !took; t++) {
           p = await page.evaluate(() => {
             const C = window.__tryline.coach; C.get().report.up = [];
             if (!window.__clicks) { window.__clicks = []; window.addEventListener('click', () => window.__clicks.push(performance.now()), true); }   // before the document's hold
@@ -473,16 +475,16 @@ await (async () => {
             return { x:r.left + r.width/2, y:r.top + r.height/2, id:+b.dataset.up };
           });
           await page.touchscreen.tap(p.x, p.y);
-          await page.waitForFunction(() => window.__clicks.length >= 1);
+          if (!(await clicked(1))) { slow++; continue; }
           const first = await page.evaluate(() => ({ dt:window.__clicks[0] - window.__shown, up:window.__tryline.coach.get().report.up.length }));
           if (first.dt >= hold) { slow++; continue; }    // the first tap came after the hold: not "as it comes up", so again
           held = first.up;
-          await page.waitForFunction(h => performance.now() - window.__clicks[0] > h + 120, hold);
+          await page.waitForFunction(h => performance.now() - window.__clicks[0] > h + 120, hold, { timeout:60000 });
           await page.touchscreen.tap(p.x, p.y);
-          await page.waitForFunction(() => window.__clicks.length >= 2);
+          if (!(await clicked(2))) { slow++; continue; }
           took = await page.evaluate(() => ({ up:window.__tryline.coach.get().report.up.slice(), pressed:document.querySelector('#hy-prog .hy-up').getAttribute('aria-pressed'), text:document.querySelector('#hy-prog .hy-up').textContent, gap:Math.round(window.__clicks[1] - window.__clicks[0]) }));
         }
-        ok(took && held === 0 && took.up.length === 1 && took.up[0] === p.id && took.pressed === 'true' && took.text === 'Promoted', `${kind}: a tap on Promote as the close season comes up is held, then counts: ${JSON.stringify(took)}${slow ? ` (${slow} tried again, too slow to tap within the hold)` : ''}`);
+        ok(took && held === 0 && took.up.length === 1 && took.up[0] === p.id && took.pressed === 'true' && took.text === 'Promoted', `${kind}: a tap on Promote as the close season comes up is held, then counts: ${JSON.stringify(took)}${slow ? ` (${slow} tried again: the machine too slow for a tap within the hold, or for a tap at all)` : ''}`);
         await page.evaluate(() => { const C = window.__tryline.coach; C.get().report.up = []; C.hub(); window.scrollTo(0, 0); document.querySelector('#s-coach-close').scrollTop = 0; });
       }
       await wait(500);
