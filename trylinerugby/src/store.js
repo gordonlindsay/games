@@ -113,6 +113,10 @@ const storeSeasonFree = () => typeof career === 'undefined' || !career || (caree
 /* Head Coach's twin (the plan approved 2026-12-20): a new job, and a job still in year 1's Championship, its Tests and the table that ends
    it, on every tier. Continue on that screen (hcAdvance) is the Full Game's, and so is everything after it; the job stays saved, only locked. */
 const storeCoachFree = () => typeof headCoach === 'undefined' || !headCoach || (headCoach.year === 1 && headCoach.win === 'champ' && headCoach.stage !== 'close');
+/* Club mode's (Club 2, the owner's decisions of 21 Dec 2026): on iPhone the first 6 league games of season 1 are free, then the Full Game,
+   the club kept. A new club, and a club in its first season with fewer than six of its games played; the sixth's result and the hub after
+   it are free, the seventh game is the Full Game's. Start Fresh gives another six, as a career's first season does. */
+const storeClubFree = () => typeof clubJob === 'undefined' || !clubJob || (clubJob.year === 1 && clubJob.stage === 'tests' && Object.keys(clubJob.mine || {}).length < 6);
 /* ---------- the free tier's teams (the owner, 2026-12-09) ----------
    Quick Match on the free tier plays, on both sides: your own club (My Team's, myClubTeam), every other club in its league, and the
    category's twelve nations. With no club picked, England's top league (the Premiership) stands in for your club's. Everything else
