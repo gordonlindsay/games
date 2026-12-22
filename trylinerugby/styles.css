@@ -1092,6 +1092,8 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hy-list li span{display:flex;align-items:center;gap:6px;color:var(--chalk-dim);font:700 13px/1.2 var(--body);white-space:nowrap;overflow-wrap:normal}
 .hy-list li span.hk-pot{display:inline-flex;gap:0}
 .hy-none{margin:0;color:var(--chalk-dim);font:700 14px/1.3 var(--body)}
+.hy-list.hy-rivals ul{display:flex}   /* one line a row at every size: each is a sentence */
+.hy-list li.hy-news span{white-space:normal;color:var(--chalk);font:700 14px/1.3 var(--body)}   /* Stage 6b: the rivals' lines, a sentence each, free to wrap */
 .hn-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px 20px;align-items:start}
 .hn-alt{margin:0;color:var(--chalk-dim);font:700 13px/1.3 var(--body)}
 .hkt-tests .res{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}

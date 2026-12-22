@@ -693,7 +693,7 @@ function pageScenes(T, H) {
     },
     /* Head Coach, Stage 3 (the owner's decisions of 21 Dec 2026): the half-time team talk on the break card and how it landed, the result's
        Full-Time Talk, A Quiet Word's list of the seven and the reaction, the close season's Progress list and a player's year on his sheet
-       with From Your Coaching */
+       with From Your Coaching; and (Stage 6b) the close season's Rivals, each kind of line */
     'head-coach-talks': async () => {
       const HC = T.coach, M = () => T.M;
       HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); click('hz-play');
@@ -706,6 +706,9 @@ function pageScenes(T, H) {
       click('hr-go');
       for (let g = 0; g < 200 && HC.get().stage !== 'close'; g++) { const j = HC.get(); if (j.stage === 'squad') HC.announce(); else if (j.stage === 'tests') HC.sim('play'); else HC.advance(); }   // the year under Play: the coaching's part shows
       HC.hub(); await cap('close-review', 's-coach-close');
+      // Stage 6b: the rivals a year on, every kind of line with the longest names (the screen's own render)
+      HC.get().report.world = [{ id:'NZL', k:'up', v:96 }, { id:'RSA', k:'down', v:90 }, { id:'ARG', k:'crop' }, { id:'AUS', k:'thin' }];
+      HC.hub(); await cap('close-rivals', 's-coach-close');
       const best = HC.get().pool.filter(m => m.dc.some(Boolean)).sort((a, b) => b.dc.reduce((x, y) => x + y) - a.dc.reduce((x, y) => x + y))[0];
       const row = best && all('#hy-prog .hy-moves [data-player]').find(b => +b.dataset.player === best.id);
       if (!row) throw Error('no player whose coaching showed on the Progress list');

@@ -5,7 +5,8 @@
 // team sheet's seven, captain and kicker, Tests played by the harness's bot, quick-finished and simmed, the Championship's six, the Summer
 // Tests' three from beyond them, the World Cup in year 4, each close season's ageing, retirements and academy with growth capped), the
 // save written and read back at every step; the goal kicker you pick taking the kicks at his own Kicking; the star traits on the named
-// men in a played Test; every nation's rating untouched by four years; growth to the cap and no further, then decline; a save without a
+// men in a played Test; every nation's rating as the game gives it untouched by four years, the rivals' drift in the job bounded (Stage 6b,
+// section 3c: the rivals rise and fall, their own youth, never under 78, the save, realSide still leaving your side alone); growth to the cap and no further, then decline; a save without a
 // job loading byte for byte and broken jobs dropped; Kids with no knocks and nobody Spent, a simmed Championship included; the store's
 // free first Championship and the lock on everything after it; the engine's hooks only behind M.hc; the screens' wiring; no money, flag,
 // crest, em dash or professional competition's name in anything it says or saves. Exits 1 on any failure.
@@ -163,7 +164,12 @@ function playTest(real, kicker) {
   }
   ok(canon(windows) === canon(['1:champ', '1:summer', '1:close', '2:champ', '2:summer', '2:close', '3:champ', '3:summer', '3:close', '4:champ', '4:world', '4:close']), 'the four years: the Championship every year, the Summer Tests in years 1 to 3, the World Cup in year 4: ' + windows.join(' '));
   ok(sheets > 30 && !sheetBad.length, `every team sheet (${sheets}): seven from the 12, nobody twice, the captain and kicker among them, nobody knocked while the 12 can cover${sheetBad.length ? ': ' + sheetBad.join(', ') : ''}`);
-  ok(canon(allNat.map(t => H.row(t))) === rows0, 'every nation as the game rates it, yours too, the same after four years: only the squad\'s men grow');
+  ok(canon(allNat.map(t => H.row(t))) === rows0, 'every nation as the game rates it (Quick Match, Career, ALL_TEAMS), yours too, the same after four years: only the squad\'s men grow, and the rivals in the job alone');
+  {                                                   // Stage 6b re-pinned "every nation's rating the same after four years" as bounded drift
+    const jw = H.get(), riv = H.rivals(jw), at = riv.map(t => ({ id:t.id, own:X.overallOf(t), now:X.overallOf(H.worldOf(jw, t)), d:X.rateOf(H.worldOf(jw, t)) - X.rateOf(t) }));
+    ok(at.every(x => x.now >= Math.min(78, x.own) && Math.abs(x.d) <= H.WORLD.span) && at.some(x => x.d) && !riv.some(t => t.id === jw.nat),
+      `four years on, the rivals in the job within ${H.WORLD.span} pips of their own rating and never under 78: ${at.filter(x => x.d).map(x => `${x.id} ${x.own} to ${x.now}`).join(', ')}; ${at.filter(x => !x.d).length} where they started`);
+  }
   X.save(); cycleSave = JSON.parse(memory['tryline.v1']).coach;
   ok(['champ', 'summer', 'world'].every(k => kinds.has(k)), 'the cycle: the Championship, the Summer Tests and the World Cup');
   ok(news.size >= 2, `the news: ${[...news].join(' / ')}`);
@@ -194,6 +200,74 @@ function playTest(real, kicker) {
   ok(m.sk.reduce((a, v) => a + v, 0) === 256 && m.pot === 0, 'a man with little potential gains it and no more');
 }
 
+// 3c. the rivals rise and fall (Stage 6b, the owner's decisions of 21 Dec 2026; the plan's PR 5): each close season every rival nation of the
+// job drifts (driftRow, src/drift.js) back towards its own rating, by its academy (0 to 2, drawn from the seed, again after a World Cup
+// year) and a year's seeded luck; its window copy whole pips on its own shape, never under 78, within HC_WORLD.span; the save
+{
+  const rows0 = canon(X.ALL_TEAMS.map(t => [t.id, ...H.KEYS.map(k => t[k])])), nats0 = canon(['men', 'women'].map(c => X.natPlays(c).map(t => H.row(t))));
+  // a new job: every rival's academy drawn, 0 to 2, the seed's alone; your own nation has none
+  const a = H.create({ nat:'WAL', cat:'men', seed:9 }), b = H.create({ nat:'WAL', cat:'men', seed:9 });
+  ok(canon(a.world) === canon(b.world) && canon(a.world.dr) === '{}' && !('WAL' in a.world.ac) && Object.keys(a.world.ac).length === H.nations('men').length - 1, `a new job: ${Object.keys(a.world.ac).length} rivals' academies, the seed's alone, nobody drifted, yours not among them`);
+  const tally = [0, 0, 0];
+  for (let seed = 0; seed < 60; seed++) for (const v of Object.values(H.create({ nat:'ENG', cat:'men', seed }).world.ac)) tally[v]++;
+  const n = tally.reduce((x, y) => x + y, 0);
+  ok(tally.every(v => v/n > 0.27 && v/n < 0.40), `the academies 0, 1 and 2 about as likely each: ${tally.map(v => (100*v/n).toFixed(0) + '%').join(', ')}`);
+  // forty years of close seasons for twenty jobs on each category, straight through the drift (H.worldYear)
+  const bad = [], byAc = [[0, 0], [0, 0], [0, 0]], home = [0, 0], moved = new Set(), kinds = new Set();
+  let lo = 99, hi = 0, steps = 0;
+  for (const cat of ['men', 'women']) for (let seed = 0; seed < 20; seed++) {
+    const hc = H.create({ nat:cat === 'men' ? 'ITA' : 'SCO', cat, seed:500 + seed });
+    for (let y = 1; y <= 40; y++) {
+      hc.year = y; const ac = { ...hc.world.ac }, lines = H.worldYear(hc);
+      for (const l of lines) kinds.add(l.k);
+      if (lines.length > H.WORLD.news || lines.some(l => !H.WORLD_LINES[l.k] || !H.rivals(hc).some(t => t.id === l.id))) bad.push(`${cat} ${seed} year ${y}: lines ${JSON.stringify(lines)}`);
+      for (const t of H.rivals(hc)) {
+        const c = H.worldOf(hc, t), r = X.rateOf(c), own = X.rateOf(t), dr = hc.world.dr[t.id] || 0;
+        lo = Math.min(lo, X.overallOf(c)); hi = Math.max(hi, X.overallOf(c)); steps++;
+        if (X.overallOf(c) < Math.min(78, X.overallOf(t)) || Math.abs(r - own) > H.WORLD.span || !Number.isInteger(r) || H.KEYS.some(k => !Number.isInteger(c[k]) || c[k] < 1 || c[k] > 5)) bad.push(`${cat} ${t.id} year ${y}: ${H.KEYS.map(k => c[k])} (${r} against ${own})`);
+        if (H.KEYS.some((k, i) => H.KEYS.some((q, j) => t[k] > t[q] && c[k] < c[q]))) bad.push(`${cat} ${t.id} year ${y}: its shape lost (${H.KEYS.map(k => t[k])} to ${H.KEYS.map(k => c[k])})`);
+        if (r !== own) moved.add(cat + t.id);
+        if (y > 4) { byAc[ac[t.id]][0] += dr; byAc[ac[t.id]][1]++; if (X.overallOf(t) > 78) { home[0] += dr; home[1]++; } }
+      }
+    }
+  }
+  const m = byAc.map(([x, k]) => x/k);
+  ok(!bad.length, `${steps} rival-years: every copy whole pips 1 to 5 on its own shape, at 78 or more, within ${H.WORLD.span} pips of its own rating (${lo} to ${hi} on the cards); the lines known${bad.slice(0, 4).map(x => '; ' + x).join('')}`);
+  ok(m[0] < m[1] - 0.15 && m[1] < m[2] - 0.15 && m[2] - m[0] > 0.45, `their own youth: a rival with academy 0 drifts ${m[0].toFixed(2)} pips on average, 1 ${m[1].toFixed(2)}, 2 ${m[2].toFixed(2)} (0.83 a step once settled; a crop lasts a cycle, so a nation is still on its way when the next is drawn, and the floor holds the weakest up)`);
+  ok(Math.abs(home[0]/home[1]) < 0.5, `rising and falling about their own rating: a rival above the floor ${(home[0]/home[1]).toFixed(2)} pips from it on average over 36 years`);
+  ok(moved.size >= H.nations('men').length + H.nations('women').length - 4 && ['up', 'down', 'crop', 'thin'].every(k => kinds.has(k)), `${moved.size} rivals moved at some point; the lines: ${[...kinds].join(', ')}`);
+  ok(canon(X.ALL_TEAMS.map(t => [t.id, ...H.KEYS.map(k => t[k])])) === rows0 && canon(['men', 'women'].map(c => X.natPlays(c).map(t => H.row(t)))) === nats0, 'ALL_TEAMS and every nation as Quick Match and Career have it, unchanged');
+  // a copy round-trips through a saved season (cleanSide keeps whole pips)
+  const hc = H.create({ nat:'ENG', cat:'men', seed:31 }); hc.world.dr = { FRA:2.4, IRE:-0.6 };
+  const fra = H.rival(hc, H.nations('men').find(t => t.id === 'FRA'), 'men'), wal = H.rival({ ...hc, world:{ dr:{ WAL:-2 }, ac:{} } }, H.nations('men').find(t => t.id === 'WAL'), 'men');
+  ok(X.rateOf(fra) === 23 && canon(X.cleanSide(fra)) === canon(X.cleanSide({ ...fra })) && H.KEYS.every(k => X.cleanSide(fra)[k] === fra[k]) && X.rateOf(wal) === 18, `a rival's copy: France +2.4 is 87 to ${X.overallOf(fra)} (${H.KEYS.map(k => fra[k])}), kept as it is by a saved season; Wales -2 held at ${X.overallOf(wal)}`);
+  // the World Cup's twelve take the job's rivals; one outside the job does not
+  const K = T.cups, me = X.cleanSide(H.nations('men').find(t => t.id === 'ENG'));
+  const cup = K.cupNew('world', { user:me, cat:'men', year:4, rival:t => H.worldOf(hc, t) }), plain = K.cupNew('world', { user:me, cat:'men', year:4 });
+  const at = (c, id) => c.teams.find(t => t.id === id);
+  ok(X.rateOf(at(cup, 'FRA')) === 23 && X.rateOf(at(plain, 'FRA')) === 21 && X.rateOf(at(cup, 'ENG')) === X.rateOf(me), 'the World Cup in the job has its France at 23; outside it, 21; yours as you are');
+  // the save: read back exactly; an older job (no world) gets a fresh one, the same every time; a broken one cleaned
+  const sv = JSON.parse(JSON.stringify(hc)), back = H.clean(sv);
+  ok(canon(back.world) === canon(hc.world), 'the world read back key for key');
+  delete sv.world;
+  ok(canon(H.clean(sv).world) === canon(H.clean(JSON.parse(JSON.stringify(sv))).world) && canon(H.clean(sv).world) === canon(H.worldNew(hc)), 'a job saved before Stage 6b: its rivals where the game rates them, its academies from the seed, the same every load');
+  sv.world = { dr:{ FRA:'x', IRE:null, WAL:-99, NZL:99, SCO:1.23456, ENG:2, ZZZ:1 }, ac:{ FRA:7, IRE:2, SCO:'2', ZZZ:1 } };
+  const cw = H.clean(sv).world;
+  ok(canon(cw.dr) === canon({ NZL:2, SCO:1.235 }) && cw.ac.IRE === 2 && cw.ac.FRA === H.worldNew(hc).ac.FRA && cw.ac.SCO === H.worldNew(hc).ac.SCO && !('ZZZ' in cw.ac) && !('ENG' in cw.ac),
+    `a broken world cleaned: junk dropped, NZL held to its 25, Wales at its floor, your own nation and an unknown one out (${canon(cw)})`);
+  for (const w of [1, 'x', [], { dr:[], ac:'x' }]) ok(canon(H.clean({ ...sv, world:w }).world) === canon(H.worldNew(hc)), 'a world that is not one: a fresh one: ' + JSON.stringify(w));
+  const cl = { ...JSON.parse(JSON.stringify(hc)), stage:'close', report:{ year:1, retired:[], academy:[], world:[{ id:'FRA', k:'up', v:90 }, { id:'FRA', k:'up', v:'90' }, { id:'ENG', k:'down', v:80 }, { id:'IRE', k:'crop' }, { id:'IRE', k:'boom' }, null] } };
+  ok(canon(H.clean(cl).report.world) === canon([{ id:'FRA', k:'up', v:90 }, { id:'IRE', k:'crop' }]), 'the close season\'s lines read back, broken ones dropped (your own nation never a rival)');
+  // realSide (src/results.js) still leaves a Head Coach side alone and gives a rival its week's form on top of its drift
+  const R = T.real, src = read('src/results.js');
+  ok(/function realSide\(t\) \{\n\s*const d = t && typeof t === 'object' && !t\.hc \?/.test(src), 'realSide still skips t.hc');
+  R.set(JSON.parse(read('tools/fixtures/results-game/results.json')), '2026-11-17');
+  const hc2 = H.create({ nat:'FRA', cat:'men', seed:2 }); hc2.world.dr = { ENG:1 };
+  const eng = H.rival(hc2, H.nations('men').find(t => t.id === 'ENG'), 'men'), mine = { ...eng, hc:true };
+  ok(X.rateOf(eng) === 21 && X.rateOf(R.side(eng)) === 22.5 && R.side(mine) === mine, `a rival England drifted to 21 plays its week's +1.5 on top (${X.rateOf(R.side(eng))}); a Head Coach side (hc) none`);
+  R.set(null);
+}
+
 // 4. the save
 {
   H.set(null); X.save(); const a = memory['tryline.v1'];
@@ -207,11 +281,12 @@ function playTest(real, kicker) {
   // in cleanCoach and hcManClean is noticed here (Stage 3 added the job's talk and each player's sp, sw, dl, dc and t, Stage 4 his rs)
   H.set(null); H.start({ nat:'FRA', cat:'women', seed:3 }); X.save();
   const sj = JSON.parse(memory['tryline.v1']).coach, list = o => Object.keys(o || {}).sort().join();
-  const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,year';
+  const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,world,year';   // world: Stage 6b's rivals
   const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pos,pot,rs,s,sk,sp,st,sw,t', TALK = 'id,last,v';   // rs: Stage 4's starts in a row (tools/coach-model.mjs)
   ok(list(sj) === JOB, 'the job as saved has exactly its keys: ' + list(sj));
   ok(sj.pool.every(m => list(m) === MAN), 'each player as saved has exactly his keys: ' + list(sj.pool[0]));
   ok(list(sj.talk) === TALK && canon(sj.talk) === canon({ v:0, last:null, id:null }), 'and the talk: ' + list(sj.talk));
+  ok(list(sj.world) === 'ac,dr' && canon(sj.world.dr) === '{}' && Object.keys(sj.world.ac).length === H.rivals(sj).length, 'and the world: every rival\'s academy, nobody drifted yet');
   const back = H.clean(JSON.parse(JSON.stringify(sj)));
   ok(list(back) === JOB && back.pool.every(m => list(m) === MAN) && list(back.talk) === TALK, 'and they come back through clean, the same keys');
   H.end();
@@ -627,6 +702,7 @@ function playTest(real, kicker) {
     H.advance();
     const R = U.get().report, ri = R.retired.findIndex(x => x.s === H.name(old));
     ok(drew(() => U.hub()) === 's-coach-close' && /data-ret="0"/.test($('hy-body').innerHTML) && R.academy.every(id => $('hy-body').innerHTML.includes(`data-player="${id}"`)), 'the close season\'s names: each a button to his sheet');
+    ok(R.world.length >= 1 && (R.world.length === ($('hy-prog').innerHTML.match(/class="hy-news"/g) || []).length) && /hy-rivals/.test($('hy-prog').innerHTML) && !$('hy-prog').hidden, `the close season's rivals (Stage 6b): ${R.world.length} lines beside Progress (${$('hy-prog').innerHTML.split('class="hy-list hy-moves"')[0].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()})`);
     ok(drew(() => U.manOpen(0, { to:'close', ret:ri })) === 's-coach-player' && /Retired/.test($('hn-eyebrow').textContent) && $('hn-rename').hidden && $('hn-card').innerHTML.includes(`<b>${H.overall({ ...old, age:35 })}</b>`), `a retired man's sheet: ${$('hn-eyebrow').textContent}, his Overall, no Rename`);
     ok(drew(() => U.manBack()) === 's-coach-close', 'Back: the close season');
     const kid = H.man(U.get(), R.academy[0]);

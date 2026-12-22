@@ -643,7 +643,10 @@ function renderHcClose() {
     <div class="hy-list"><p class="lbl">${T_('Academy')}</p>${young ? `<ul>${young}</ul>` : `<p class="hy-none">${T_('Nobody new this year.')}</p>`}</div>`;
   // the Progress list under the buttons, so Start Year stays where it was, in view at every size with the ring on it (the review of
   // Stage 3, 21 Dec 2026: above them it pushed Start Year below the fold even at 844x390)
-  $('hy-prog').innerHTML = progress; $('hy-prog').hidden = !progress;
+  // the rivals a year on (Stage 6b): who moved a point on the cards and a line of youth news, beside Progress; none before Stage 6b's saves
+  const world = (R.world || []).map(x => { const t = hcNationOf(x.id, hcCat(hc)); return t ? `<li class="hy-news"><span data-fit="wrap">${esc(T_(HC_WORLD_LINES[x.k], sideName(catSide(t, hcCat(hc))), x.v))}</span></li>` : ''; }).join('');
+  const rivals = world ? `<div class="hy-list hy-rivals"><p class="lbl">${T_('Rivals##the other nations over the year')}</p><ul>${world}</ul></div>` : '';
+  $('hy-prog').innerHTML = rivals + progress; $('hy-prog').hidden = !(rivals || progress);
   for (const el of [$('hy-body'), $('hy-prog')]) for (const b of el.querySelectorAll ? el.querySelectorAll('.hy-player') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcManOpen(+b.dataset.player || 0, b.dataset.ret != null ? { to:'close', ret:+b.dataset.ret } : { to:'close' }); });
   $('hy-go').textContent = T_('Start Year {0}', hc.year + 1);
   storeMark($('hy-go'), 'coach');

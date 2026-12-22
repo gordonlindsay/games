@@ -2344,4 +2344,9 @@ LANG_WORDS.it = {
   "Finish Now":"Finisci ora",
   "The pitch from above":"Il campo dall’alto",
   "Not changed: two changes a half":"Nessun cambio: due cambi per tempo",
+  "Rivals##the other nations over the year":"Rivali",
+  "{0} up to {1}##a rival nation’s rating on the cards":"{0} sale a {1}",
+  "{0} down to {1}##a rival nation’s rating on the cards":"{0} scende a {1}",
+  "{0} have a fine crop of young players coming through":"{0}: in arrivo una bella generazione di giovani",
+  "{0} have few young players coming through":"{0}: pochi giovani in arrivo",
 };
