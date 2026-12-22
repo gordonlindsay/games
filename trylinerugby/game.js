@@ -31188,7 +31188,7 @@ $('pz-quit').addEventListener('click', () => {
   if (confirmSoon()) return;
   if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });
-function pageHidden() { releaseAll(); pause(); if (M && M.hc && typeof hcLiveMark === 'function') hcLiveMark(); }   // a Head Coach Test's checkpoint too: closed from the back, it is finished from here (src/coach.js)           // an app switch, the Home swipe, a call or the lock: nothing held can stick, as on a blur (an iPhone may never send the thumb's lift, and a home-screen app may send no blur)
+function pageHidden() { releaseAll(); pause(); if (M && M.hc && typeof hcLiveMark === 'function') hcLiveMark(); if (typeof hcWatchPageHidden === 'function') hcWatchPageHidden(); }   // a Head Coach Test's checkpoint too, played or watched (src/ui-coach-watch.js): closed from the back, it is finished from here (src/coach.js)           // an app switch, the Home swipe, a call or the lock: nothing held can stick, as on a blur (an iPhone may never send the thumb's lift, and a home-screen app may send no blur)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pageHidden(); });
 window.addEventListener('pagehide', pageHidden);
 const uprightPhone = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
@@ -40860,13 +40860,15 @@ const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   
 /* A scene held before what comes at its moment (hwHold): the model gives a try and its conversion one moment (and a penalty goal and the
    kick-off after it, a penalty missed and the kick that clears it, golden point's call and its kick-off, the last play and the whistle), and
    the frame took them all before drawing, so the ticker went straight to the conversion and the dots to the kicker (the review). Seconds on
-   the screen at Normal (Key Moments is Normal there) and at Fast; the line break that scored and the last play before the whistle, half as
-   long. Not held: a carry before the turnover or penalty at its breakdown, a kick to touch before its lineout, a set piece before what it
-   gave (the later line says the same play, and a beat at each would add minutes at Fast). Past a half's hooter the model's clock stops at
+   the screen at Normal (Key Moments is Normal there) and at Fast; the line break that scored, the last play before the whistle and a kick to
+   touch before its lineout, half as long (0.8s, and 0.5s at Fast: every kick to touch has its lineout at its moment, so Kick to touch was
+   never on the screen, 1,618 of 1,618 in the third review). Not held: a carry before the turnover or penalty at its breakdown, a set piece
+   before what it gave (the later line says the same play, and a beat at each would add minutes at Fast). Past a half's hooter the model's clock stops at
    the half's end (its last play fitted in, hcmShare), so every phase played on comes at that one moment: each is held half a beat there,
    or eight carries and the try they made went by in one frame (the second review: 29 of 200 Tests showed a phase there for no time at
    all). Display only: the events, and so the result, are the model's. */
-const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, whistle:0.5 };
+const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, touch:0.5, whistle:0.5 };
+const HW_HELD_BEFORE = { break:'try', touch:'lineout' };   // held only before this
 const HW_SPEEDS = { key:K_('Key Moments'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
 const HW_LINES = { ko:K_('Kick-off · {0}'), tackle:K_('Carry · {0}'), break:K_('Line break · {0}'), error:K_('Knock-on · {0}'), turnover:K_('Turnover · {0}'),
   kick:K_('Kick for territory · {0}'), scrum:K_('Scrum · {0}'), lineout:K_('Lineout · {0}'), penalty:K_('Penalty · {0}'), touch:K_('Kick to touch · {0}'),
@@ -40935,11 +40937,11 @@ function hcWatchFrame(dt) {
   if (typeof crowdWatch === 'function') crowdWatch(hcWatchBed() ? hwExcite(W) : 0);
 }
 /* How long to hold a scene (a share of the beat; 0 for none) before the next event, when that one comes at the same moment: a try, a kick at
-   goal, golden point's call, the line break that scored, the last play before the whistle, and any phase past a half's hooter (its clock
-   stopped, hwCapped). */
+   goal, golden point's call, the line break that scored, a kick to touch before its lineout, the last play before the whistle, and any
+   phase past a half's hooter (its clock stopped, hwCapped). */
 function hwHold(e, next) {
   if (!next || next.t > e.t + 1e-9) return 0;
-  if (HW_HELD[e.k] && (e.k !== 'break' || next.k === 'try')) return HW_HELD[e.k];
+  if (HW_HELD[e.k] && (!HW_HELD_BEFORE[e.k] || next.k === HW_HELD_BEFORE[e.k])) return HW_HELD[e.k];
   return next.k === 'half' || next.k === 'full' || hwCapped(e) ? HW_HELD.whistle : 0;
 }
 /* An event at its period's last moment: the model's clock past the hooter (the half's end, or golden point's), as it rounds it. */
@@ -41281,13 +41283,18 @@ function hwSecondHalf() {
 }
 /* The game's pause (ui-menus.js pause: the window losing the focus, the page hidden or left, the phone turned upright under Turn Your Phone
    Sideways) stops Watch as its own Pause does, Resume on the button, and it stays stopped till Resume is pressed, as Play's pause card
-   does; the half-time break and full time are stops already. The page going to the back saves the checkpoint, as Play's does. True when
-   Watch is the screen (the game's pause then has nothing else to stop). */
+   does; the half-time break and full time are stops already. True when Watch is the screen (the game's pause then has nothing else to
+   stop). */
 function hcWatchHold() {
   const W = hkW; if (!hwShown()) return false;
   if (!W.paused && !W.brk && W.mode !== 'full') { W.paused = true; hwRender(); }
-  if (typeof document !== 'undefined' && document.hidden && W.mode !== 'full') hcWatchMark(W.at);
   return true;
+}
+/* The page hidden or left (ui-menus.js pageHidden, on visibilitychange and on pagehide, as Play's checkpoint is saved): the checkpoint at
+   the event shown. Before, only a hidden document saved it, and an iPhone may send pagehide alone (the third review). */
+function hcWatchPageHidden() {
+  const W = hkW; if (!hwShown() || W.mode === 'full') return false;
+  return hcWatchMark(W.at);
 }
 function hwPauseTap() { const W = hkW; if (!W || W.brk || W.mode === 'full') return; W.paused = !W.paused; hwRender(); }
 function hwSpeedTap() { const W = hkW; if (!W) return; const k = Object.keys(HW_SPEEDS); W.speed = k[(k.indexOf(W.speed) + 1) % k.length]; hwRender(); }

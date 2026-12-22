@@ -21,9 +21,10 @@
 //      (frames running) never starts the second half behind it, and Back (or Escape) returns to the card with its talk still to give;
 //      the break is a stop of its own, so Pause goes (B and Android's Back press nothing there) and Second Half always plays on
 //      Watch stops on a lost focus, a page hidden or left and the phone upright (the game's pause), Resume on its button, and stays stopped
-//      till Resume, as Play does; nothing changes at the break or full time. A score is shown for a beat before what comes at its moment
-//      (a try before its conversion, the line break that scored, a penalty goal or miss before the next kick, golden point's call, the last
-//      play before the whistle, each phase played on past a half's hooter, where the model's clock has stopped) at Key Moments, Normal and
+//      till Resume, as Play does, a page hidden or left saving the checkpoint at the event shown; nothing changes at the break or full
+//      time. A score is shown for a beat before what comes at its moment (a try before its conversion, the line break that scored, a
+//      penalty goal or miss before the next kick, golden point's call, the last play before the whistle, each phase played on past a
+//      half's hooter, where the model's clock has stopped), and a kick to touch half a beat before its lineout, at Key Moments, Normal and
 //      Fast: the ticker on it, the scorer's dot over the line, the crowd up
 //   8. no substitutions offered anywhere: nothing on the screen, in its markup or in its words
 //   9. Kids: Watch with the half-time talk and no Tactics; no plan taken; no start counted for growth
@@ -324,6 +325,17 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   stops('the window loses the focus', () => fire('blur'), () => fire('focus'));
   stops('the page goes to the back', () => { document.hidden = true; fireDoc('visibilitychange'); }, () => { document.hidden = false; fireDoc('visibilitychange'); });
   stops('the page is left', () => fire('pagehide'), null);
+  // the page left (pagehide: an iPhone closing a home-screen app may send it with document.hidden still false) saves the checkpoint as the
+  // page hidden does, as Play's pageHidden does (the review of PR 80: only a hidden document saved it, so a pagehide lost the play since the
+  // last twentieth of the match)
+  for (const [how, go] of [['the page is left', () => fire('pagehide')], ['the page goes to the back', () => { document.hidden = true; fireDoc('visibilitychange'); document.hidden = false; }]]) {
+    fresh(snap); U.watchGo(); until(w => w.at >= 6);
+    const W = U.watchState(); until(w => w.at > U.watchLive().w.at);
+    const at = W.at, before = U.watchLive().w.at; go();
+    const kept = JSON.parse(memory['tryline.v1'] || '{}').coach, w = kept && kept.live && kept.live.w;
+    ok(before < at && U.watchLive().w.at === at && w && w.at === at, `${how}: the checkpoint saved at the event shown (${at}; it stood at ${before}, saved ${w ? w.at : 'none'})`);
+    U.watchFinishTap();
+  }
   // the break and full time are stops of their own: nothing changes there; and Watch off the screen is left alone
   fresh(snap); U.watchGo(); until(w => w.mode === 'half');
   { const W = U.watchState(); fire('blur'); ok(W.brk && !W.paused && $('hw-pause').hidden, 'at half time a lost focus changes nothing (the break is already a stop, Pause hidden)'); U.watchSecond(); ok(!W.brk && !W.paused, 'and Second Half still plays on'); }
@@ -339,6 +351,9 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
 // moment, is on the screen before it at every speed
 {
   const look = {}, worst = {}, least = {}, need = { try:0.8, goal:0.8, wide:0.8, golden:0.8, break:0.4, whistle:0.4, hooter:0.4 }, pens = {}, left = {};
+  // a kick to touch and its lineout come at one moment in the model, so the line was drawn over in the same frame (the review of PR 80: 1,618
+  // of 1,618 never on the screen): half a beat on it, 0.8s at Key Moments and Normal, 0.5s at Fast
+  const needs = (kind, speed) => kind === 'touch' ? (speed === 'fast' ? 0.5 : 0.8) - 1e-6 : need[kind];
   // past a half's hooter the model's clock stops at the half's end (its last play fitted in, hcmShare), so every phase played on after that
   // comes at one moment: eight carries and the try they made, all in one frame (the second review: 29 of 200 Tests showed a phase there for
   // no time at all, one of them eight in a row)
@@ -361,12 +376,12 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
       const e = ev[i], nx = ev[i + 1];
       if (e.k === 'penalty' && ['goal', 'wide', 'touch'].includes(nx.k)) { const g = held[i] || 0; pens[speed] = Math.min(pens[speed] ?? Infinity, g); }   // a penalty, then the kick at its own later moment
       if (nx.t > e.t + 1e-9) continue;
-      const kind = ['try', 'goal', 'wide', 'golden'].includes(e.k) ? e.k : e.k === 'break' && nx.k === 'try' ? 'break' : nx.k === 'half' || nx.k === 'full' ? 'whistle' : capped(e) && e.k !== 'half' ? 'hooter' : null;
+      const kind = ['try', 'goal', 'wide', 'golden'].includes(e.k) ? e.k : e.k === 'break' && nx.k === 'try' ? 'break' : e.k === 'touch' && nx.k === 'lineout' ? 'touch' : nx.k === 'half' || nx.k === 'full' ? 'whistle' : capped(e) && e.k !== 'half' ? 'hooter' : null;
       if (!kind) { left[e.k + ' then ' + nx.k] = (left[e.k + ' then ' + nx.k] || 0) + 1; continue; }
       const key = `${speed} ${kind === 'whistle' ? 'last play (' + e.k + ')' : kind === 'hooter' ? 'past the hooter (' + e.k + ')' : kind}${e.h >= 3 ? ' (golden point)' : ''} before ${nx.k}`, got = held[i] || 0, s = seen[i] || {};
       const words = s.said === U.watchLine(e), over = kind !== 'try' || (s.x != null && (e.s === 0 ? s.x > 110 : s.x < 10) && s.car === `${e.s},${e.n}`);
       look[key] = (look[key] || 0) + 1; least[key] = Math.min(least[key] ?? Infinity, got);
-      if (!(got >= need[kind] && words && over && (kind === 'golden' || s.bed))) worst[key] = `${got.toFixed(2)}s, "${s.said || ''}"${over ? '' : ', the scorer not over the line'}`;
+      if (!(got >= needs(kind, speed) && words && over && (kind === 'golden' || s.bed))) worst[key] = `${got.toFixed(2)}s, "${s.said || ''}"${over ? '' : ', the scorer not over the line'}`;
     }
     U.watchFinishTap();
   };
@@ -383,7 +398,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
     }
   }
   const kinds = Object.keys(look);
-  ok(['try', 'goal', 'wide', 'golden', 'break', 'last play', 'past the hooter'].every(k => ['key', 'normal', 'fast'].every(sp => kinds.some(x => x.startsWith(sp + ' ' + k)))), `every kind seen at every speed: ${kinds.map(k => `${k} ${look[k]}`).join(', ')}`);
+  ok(['try', 'goal', 'wide', 'golden', 'break', 'touch', 'last play', 'past the hooter'].every(k => ['key', 'normal', 'fast'].every(sp => kinds.some(x => x.startsWith(sp + ' ' + k)))), `every kind seen at every speed: ${kinds.map(k => `${k} ${look[k]}`).join(', ')}`);
   for (const k of kinds) ok(!worst[k], `${k}: each of ${look[k]} held at least ${least[k].toFixed(2)}s, in words, ${k.includes('try before') ? 'the scorer over the line, ' : ''}the crowd up${worst[k] ? ' (one ' + worst[k] + ')' : ''}`);
   ok(['key', 'normal', 'fast'].every(sp => pens[sp] >= 0.1), `a penalty, its kick at its own later moment, is on the screen before the kick at every speed (at least ${['key', 'normal', 'fast'].map(sp => sp + ' ' + (pens[sp] ?? 0).toFixed(2) + 's').join(', ')})`);
   if (process.env.VERBOSE) console.log('     not held (one set piece, the later line says it):', Object.entries(left).map(([k, n]) => `${k} ${n}`).join(', '));
