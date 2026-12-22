@@ -349,17 +349,19 @@ function renderClubSkipped() {
   careerFit($('s-coach-skipped'));
 }
 
-/* Escape is Back on club mode's own screens, as a controller's B is (navBack): the one Back in view. In the club's name fields it leaves the
-   field first; a card over the screen (the store's, the grown-up check) keeps its own Escape. */
+/* Escape is Back on club mode's own screens and on Head Coach's screens (a club's and a nation's), as a controller's B is (navBack): the one
+   Back in view (the review of Club 2: on the table, Skip Ahead, the team sheet and the squad Escape did nothing, though B went back). In the
+   club's name fields it leaves the field first; a card over the screen (the store's, the grown-up check, the Key) keeps its own Escape. A
+   game's result and Skip Ahead's summary have no Back: Escape there is left alone (the talks' list of the seven takes it, src/ui-coach.js). */
 const CLUB_SCREENS = ['s-manage', 's-club-new', 's-club', 's-club-end', 's-club-info'];
+const HC_BACK_SCREENS = ['s-coach-new', 's-coach', 's-coach-squad', 's-coach-sheet', 's-coach-end', 's-coach-close', 's-coach-player', 's-coach-skip', 's-coach-table'];
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return;
-  const on = CLUB_SCREENS.find(id => $(id).hidden === false); if (!on || [...document.querySelectorAll('.modal')].some(m => m.hidden === false)) return;
-  if (e.preventDefault) e.preventDefault();
+  const on = [...CLUB_SCREENS, ...HC_BACK_SCREENS].find(id => $(id) && $(id).hidden === false); if (!on || [...document.querySelectorAll('.modal')].some(m => m.hidden === false)) return;
   const a = document.activeElement;
-  if (a && (a.id === 'cw-name' || a.id === 'cw-code')) { if (a.blur) a.blur(); return; }
+  if (a && (a.id === 'cw-name' || a.id === 'cw-code')) { if (e.preventDefault) e.preventDefault(); if (a.blur) a.blur(); return; }
   const back = [...$(on).querySelectorAll('[data-back]')].find(b => !b.hidden && !(b.closest && b.closest('[hidden]')));
-  if (back) back.click();
+  if (back) { if (e.preventDefault) e.preventDefault(); back.click(); }
 });
 
 /* the first controller press lands on the screen's main action */

@@ -383,6 +383,21 @@ await (async () => {
       ok(L0.over && L.end, `${w}x${h}: the club's page, ${L0.n} seasons: a controller's Down scrolls the list to its end (${presses} presses)`);
       await ctx.close();
     }
+    // Escape is Back on Head Coach's screens opened from a club, and the nation's, as a controller's B is (the review of Club 2: Escape did
+    // nothing on the table, Skip Ahead, the team sheet and the squad)
+    {
+      const ctx = await browser.newContext({ viewport:{ width:568, height:320 }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(); await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => window.__tryline.debug.goHome());
+      await tap(page, 'b-manage'); await tap(page, 'mg-club'); await tap(page, 'cw-go');
+      const esc = async () => { await wait(650); await page.keyboard.press('Escape'); await wait(200); return shown(page); };
+      const went = [];
+      for (const [id, want] of [['cb-table', 's-club'], ['cb-skip', 's-club'], ['cb-squad', 's-club'], ['cb-play', 's-club']]) { await tap(page, id); const from = await shown(page); const to = await esc(); went.push(`${from}>${to}`); if (to !== want) went.push('!'); }
+      await tap(page, 'cb-back'); await tap(page, 'mg-nation'); const from = await shown(page); went.push(`${from}>${await esc()}`);
+      ok(!went.includes('!') && went[went.length - 1] === 's-coach-new>s-manage', `Escape on Head Coach's screens goes Back: ${went.join(' ')}`);
+      await ctx.close();
+    }
     // Create Your Own Club with no name at 568x320: Found the Club says why, in view (the review of Club 2: the note sat 100px above the
     // window, so the tap looked like nothing)
     {
