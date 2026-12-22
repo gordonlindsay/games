@@ -26,7 +26,17 @@
 //      reaching every Promote button and pressing one (A), the keyboard's Tab and Enter doing the same, B leaving the screen, nothing wider
 //      than the screen or cut, the buttons and rows 44px; a tap on Promote as the screen comes up held (careerTapEarly); a warned player's
 //      sheet showing Thinking of Retiring on the screen. (Escape on a one-player menu is the browser's own, as on every other menu.)
-// node tools/coach-youth.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips part 12). Exits 1 on any failure.
+//  13. the swap (the owner's decisions of 22 Dec 2026, "Offer a swap"): with the squad full, a promotion only with a senior released for it,
+//      the senior once, three at most whatever is released, a second tap taking back both, Start Year releasing each as his youngster joins
+//      (the pool still 24, the captain's armband back to Pick For Me's); Make Room on the screen (every senior a row, the oldest first then
+//      the weakest, age, Overall, stars, Thinking of Retiring), Cancel changing nothing, a row releasing him, who goes said under the list;
+//      Pick For Me's three-star youngster with the squad full (the weakest senior neither the best at his shirt nor the captain released),
+//      the skip summary's Released line; saves; Kids (no swap, nobody released, the list paused and resuming where it left off)
+//      and in Chromium at the three sizes in English and French: Make Room's title, line and Cancel on the screen with the list scrolling
+//      inside it, every row 44px, nothing cut or wider than the screen, a tap on a row as it comes up held, a controller reaching every row
+//      and Cancel with B cancelling and A releasing, Escape cancelling, Tab kept inside it and Enter releasing. SHOTS=<folder> saves a
+//      picture of Make Room at 844x390 and 568x320 in each language.
+// node tools/coach-youth.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser). Exits 1 on any failure.
 process.env.SEED ??= '11';
 import fs from 'node:fs';
 const { T, reseed } = await import('./harness.mjs');
@@ -164,7 +174,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   ok(H.youthPick(ids[0]) && H.youthPick(ids[1]) && H.youthPick(ids[2]) && !H.youthPick(ids[3]) && j.report.up.length === 3, 'Promote: three picked, a fourth refused');
   ok(H.youthPick(ids[1]) && canon(j.report.up) === canon([ids[0], ids[2]]) && H.youthPick(ids[3]), 'a second tap takes one back, and another can be picked');
   j.report.up = []; while (j.pool.length < H.HC.max - 1) j.pool.push({ ...j.pool[0], id:++j.nid, s:'Spare' + j.nid });
-  ok(H.youthPick(ids[0]) && !H.youthPick(ids[1]) && !H.youthCan(j), `with room in the pool for one (${j.pool.length} of ${H.HC.max}), only one`);
+  ok(H.youthPick(ids[0]) && !H.youthPick(ids[1]) && !H.youthCan(j), `with room in the pool for one (${j.pool.length} of ${H.HC.max}), only one with nobody released (part 13: the swap)`);
   ok(!H.youthPick(j.pool[0].id) && !H.youthPick(424242), 'nobody off the list');
   // the academy where the pool is short
   reseed(8); clock(); fresh('NZL', 6); until('close'); j = H.get();
@@ -204,7 +214,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   ok(sj.pool.every(m => m.pk === H.peakOf(sj.seed, m.id)) && sj.youth.every(m => m.pk === H.peakOf(sj.seed, m.id)), 'every peak age is the seed\'s and the id\'s');
   reload('a new job');
   // an older save: no peak ages, no warnings, no Under-20s, an old close season's report
-  const strip = o => { const c = JSON.parse(JSON.stringify(o)); delete c.youth; for (const m of c.pool) { delete m.pk; delete m.rt; delete m.pz; } if (c.report) { delete c.report.fresh; delete c.report.up; delete c.report.u20; } return c; };
+  const strip = o => { const c = JSON.parse(JSON.stringify(o)); delete c.youth; for (const m of c.pool) { delete m.pk; delete m.rt; delete m.pz; } if (c.report) { delete c.report.fresh; delete c.report.up; delete c.report.rel; delete c.report.u20; } return c; };
   const old = H.clean(strip(sj));
   ok(old && list(old) === JOB && old.youth.length === 0 && old.pool.every(m => list(m) === MAN), 'an older save loads with exactly the keys, no Under-20s');
   ok(old.pool.every((m, i) => m.pk === sj.pool[i].pk), 'each player\'s peak age the same as the new job gave him (from the seed and his id)');
@@ -216,7 +226,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   // at the close season
   clock(); H.start({ nat:'WAL', cat:'men', seed:7 }); until('close'); const cj = JSON.parse(JSON.stringify(H.get()));
   const oc = H.clean(strip(cj));
-  ok(oc && oc.stage === 'close' && canon(oc.report.fresh) === '[]' && canon(oc.report.up) === '[]' && oc.report.u20 === null && oc.youth.length === 0, 'an older save at the close season: its report with no intake, picks or Under-20s season');
+  ok(oc && oc.stage === 'close' && canon(oc.report.fresh) === '[]' && canon(oc.report.up) === '[]' && canon(oc.report.rel) === '[]' && oc.report.u20 === null && oc.youth.length === 0, 'an older save at the close season: its report with no intake, picks, swaps or Under-20s season');
   // the academy an older save's close season had already brought into the pool (the review of Stage 6a, from saves made by 90b49f2: it was
   // on no list, and the panel said only "Nobody in the Under-20s.")
   { const k = JSON.parse(JSON.stringify(cj)); const added = H.academy(k, H.nation(k), 3); k.report.academy = added.map(m => m.id);
@@ -362,19 +372,19 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   const picked = j.report.up.slice();
   ok(H.yearGo() && picked.length === 3 && picked.every(id => H.get().pool.some(p => p.id === id)) && !H.get().youth.some(m => picked.includes(m.id)), 'Start Year: the three picked in the squad, off the list');
   // the rule as the squad stands (the review of Stage 6a: with the pool full every Promote was off and the line still said "Promote up to 3
-  // below", so nothing said why)
+  // below", so nothing said why; since the swap, 22 Dec 2026, every Promote stays on and the rule says a promotion means releasing a player)
   reseed(5); clock(); fresh('ENG', 5); until('close');
   const f = H.get(), spare = () => { const c = JSON.parse(JSON.stringify(f.pool[0])); c.id = ++f.nid; c.s = 'Spare' + c.id; return c; };
   while (f.youth.length < 3) H.youthIntake(f, { n:1, row:H.row(H.nation(f)), nat:f.nat, seed:f.youth.length + 70 });
   while (f.pool.length < H.HC.max) f.pool.push(spare());
   H.hub();
   const lbl = () => (prog().match(/hy-u20s"><p class="lbl">([^<]*)</) || [])[1], offs = () => [...prog().matchAll(/data-up="\d+" aria-pressed="(?:true|false)"( disabled)?>/g)].map(x => !!x[1]);
-  ok(body().includes(`The squad is full (${H.HC.max}): nobody can be promoted. At 21, any not promoted leave.`) && !/Promote up to/.test(body()) && lbl() === 'Squad Full' && offs().length === f.youth.length && offs().every(Boolean) && !H.youthPick(f.youth[0].id),
-    `the pool full (${f.pool.length}): the rule says so, "${lbl()}" over the list, every Promote off (${offs().length}) and none taken`);
+  ok(body().includes(`The squad is full (${H.HC.max}): each promotion means releasing a player. At 21, any not promoted leave.`) && !/Promote up to/.test(body()) && lbl() === 'Promote up to 3' && offs().length === f.youth.length && offs().every(v => !v) && !H.youthPick(f.youth[0].id),
+    `the pool full (${f.pool.length}): the rule says a promotion means releasing a player, "${lbl()}" over the list, every Promote on (${offs().length}), none taken with nobody released`);
   f.pool.pop(); H.hub();
-  ok(body().includes('The squad has room for 1 more. At 21, any not promoted leave.') && lbl() === 'Promote up to 1' && offs().every(v => !v), `room for one (${f.pool.length}): "${lbl()}", every Promote on until one is picked`);
+  ok(body().includes('The squad has room for 1 more, then each promotion means releasing a player. At 21, any not promoted leave.') && lbl() === 'Promote up to 3' && offs().every(v => !v), `room for one (${f.pool.length}): "${lbl()}", every Promote on`);
   H.promoteTap(f.youth[0].id); H.hub();
-  ok(offs().filter(Boolean).length === f.youth.length - 1 && !H.youthPick(f.youth[1].id), 'one picked: the others off');
+  ok(offs().every(v => !v) && !H.youthPick(f.youth[1].id) && f.report.up.length === 1, 'one picked: the others still on, a second only with someone released (part 13)');
   f.pool.splice(-2); f.report.up = []; H.hub();
   ok(/Promote up to 3 below/.test(body()) && lbl() === 'Promote up to 3', `room for three or more (${f.pool.length}): "${lbl()}" as before`);
   // Start Year's academy said before it comes (the review of Stage 6a: the players it brought were announced nowhere)
@@ -401,10 +411,14 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   const GENDER = /\b(?:he|his|him|himself|she|her|hers|herself|man|men|guy|guys|lad|lads|chap|boys?|girls?)\b/i;
   const NEW = [H.STOPS.youth, H.STOP_LINES.youth, 'Under-20s', 'Thinking of Retiring', 'Thinking of Retiring: {0}', 'Won {0} of {1}##the Under-20s’ season', 'Player of the Year: {0}',
     'Promote up to 3 below. At 21, any not promoted leave.', 'Nobody in the Under-20s.', 'Last Chance', 'Promote up to {0}', 'Promote', 'Promoted##the Promote button, pressed', 'Promoted##players moved up from the Under-20s',
-    'The squad has room for {0} more. At 21, any not promoted leave.', 'The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.', 'Squad Full##no room to promote',
-    'The academy adds {0} at Start Year, to make {1}.'];   // the last four: the review of Stage 6a
+    'The academy adds {0} at Start Year, to make {1}.',   // the review of Stage 6a
+    // the swap (22 Dec 2026): the rule past the room, Make Room's title and line, who goes at Start Year, the skip summary's line
+    'The squad has room for {0} more, then each promotion means releasing a player. At 21, any not promoted leave.', 'The squad is full ({0}): each promotion means releasing a player. At 21, any not promoted leave.',
+    'Make Room for {0}', 'The squad is full ({0}). Pick a player to release at Start Year.', 'Released at Start Year: {0}', 'Released##players let go to make room for the Under-20s'];
+  const GONE = ['The squad has room for {0} more. At 21, any not promoted leave.', 'The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.', 'Squad Full##no room to promote'];   // the swap's: no longer said
   const plain = NEW.map(p => p.replace(/##.*/, ''));
-  ok(NEW.length === 18, `Stage 6a's ${NEW.length} new phrases`);
+  ok(NEW.length === 21, `Stage 6a's ${NEW.length} new phrases (the swap's six among them)`);
+  for (const code of ['fr', 'es', 'it', 'ja']) { const src = read(`src/lang-${code}.js`), left = GONE.filter(p => src.includes(JSON.stringify(p) + ':')); ok(!left.length, `${code}: the three phrases the swap retired are gone${left.length ? ' (still ' + left.join(', ') + ')' : ''}`); }
   ok(!plain.some(p => MONEY.test(p)), `no money word${plain.filter(p => MONEY.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => GENDER.test(p)), `nothing gendered${plain.filter(p => GENDER.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => /\u2014/.test(p)), 'no em dash');
@@ -415,6 +429,118 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   const was = T.lang.get(); T.lang.set('fr'); reseed(5); clock(); fresh('ENG', 5); until('close'); H.hub();
   ok(/Moins de 20 ans/.test($('hy-body').innerHTML) && /Promouvoir/.test($('hy-prog').innerHTML) && !/Promote|Under-20s/.test($('hy-body').innerHTML + $('hy-prog').innerHTML), 'the close season\'s Under-20s in French');
   T.lang.set(was);
+}
+
+// 13. the swap (the owner's decisions of 22 Dec 2026, "Offer a swap"), headless; in Chromium in part 12
+{
+  // a close season with the squad full (24) and at least five on the list, none of them 21
+  const full = (nat = 'ENG', seed = 5) => {
+    reseed(seed + 900); clock(); fresh(nat, seed); until('close'); const j = H.get();
+    while (j.youth.length < 5) H.youthIntake(j, { n:1, row:H.row(H.nation(j)), nat:j.nat, seed:j.youth.length + 120 });
+    for (const m of j.youth) m.age = Math.min(m.age, U20.out - 1);
+    if (j.pool.length < H.HC.max) H.academy(j, H.nation(j), H.HC.max - j.pool.length);
+    j.report.up = []; j.report.rel = []; return j;
+  };
+  // the model
+  let j = full(), ids = j.youth.map(m => m.id);
+  const rel = H.releasable(j), [a, b, c, d] = rel;
+  ok(j.pool.length === H.HC.max && H.youthRoom(j) === 0 && !H.youthCan(j) && !H.youthPick(ids[0]) && !j.report.up.length, `the squad full (${j.pool.length}): nobody promoted with nobody released`);
+  ok(rel.length === H.HC.max && rel.every((m, i) => !i || rel[i - 1].age > m.age || (rel[i - 1].age === m.age && H.overall(rel[i - 1]) <= H.overall(m))), `who may be released: every senior, the oldest first and then the weakest (${rel.slice(0, 4).map(m => `${H.name(m)} ${m.age} ${H.overall(m)}`).join(', ')}...)`);
+  ok(H.youthPick(ids[0], a.id) && canon(j.report.up) === canon([ids[0]]) && canon(j.report.rel) === canon([[ids[0], a.id]]), 'a senior released for him: picked, the pair kept');
+  ok(!H.releasable(j).some(m => m.id === a.id) && !H.youthPick(ids[1], a.id), 'the same senior never released twice');
+  ok(!H.youthPick(ids[1], 424242) && !H.youthPick(ids[1], ids[2]), 'nobody released who is not a senior (an Under-20 included)');
+  ok(H.youthPick(ids[1], b.id) && H.youthPick(ids[2], c.id) && !H.youthPick(ids[3], d.id) && j.report.up.length === 3 && j.report.rel.length === 3, 'three at most, whatever is released: a fourth refused');
+  ok(H.youthPick(ids[1]) && canon(j.report.up) === canon([ids[0], ids[2]]) && !j.report.rel.some(p => p[0] === ids[1]) && H.releasable(j).some(m => m.id === b.id), 'a second tap takes back the promotion and its release: the senior stays');
+  ok(H.youthPick(ids[3], b.id) && j.report.up.length === 3, 'and the place can go to another');
+  j.pref.c = c.id;                                    // your captain among those released
+  const pool0 = j.pool.length, up = j.report.up.slice(), gone = j.report.rel.map(p => p[1]), year = j.year;
+  reload('the close season with three swaps');
+  ok(canon(H.get().report.rel) === canon(j.report.rel) && H.get().pref.c === c.id, 'the swaps and the captain in the save');
+  ok(H.newYear(), 'Start Year with three swaps'); let k = H.get();
+  ok(k.pool.length === pool0 && up.every(id => H.man(k, id) && H.man(k, id).yr === year + 1) && gone.every(id => !H.man(k, id) && !H.youthMan(k, id)) && k.pref.c === null,
+    `Start Year: the three promoted (${up.map(id => H.name(H.man(k, id))).join(', ')}), the three released gone (${gone.length}), the pool still ${k.pool.length}, the captain's armband Pick For Me's again`);
+  // room for one: the first with nobody released, the next only with someone
+  j = full('NZL', 6); j.pool.pop(); ids = j.youth.map(m => m.id);
+  ok(H.youthRoom(j) === 1 && H.youthPick(ids[0]) && !H.youthPick(ids[1]) && H.youthPick(ids[1], H.releasable(j)[0].id) && j.report.rel.length === 1, 'room for one: the first with nobody released, the second only with a senior released');
+  ok(H.youthPick(ids[0]) && H.youthRoom(j) === 1 && H.youthPick(ids[2]) && j.report.rel.length === 1 && j.report.up.length === 2, 'the first taken back: his place free for another with nobody released, the swap kept');
+  { const p0 = j.pool.length; H.newYear(); k = H.get(); ok(k.pool.length === p0 + 1 && k.pool.length === H.HC.max, `Start Year: ${p0} + 2 promoted - 1 released = ${k.pool.length}`); }
+  // saves cleaned: a pair for a senior not in the squad, a senior twice, a pair for no pick, a pick past the room with nobody released
+  j = full('FRA', 4); ids = j.youth.map(m => m.id); const [s0, s1] = H.releasable(j);
+  const bad = JSON.parse(JSON.stringify(j)); bad.report.up = [ids[0], ids[1], ids[2], ids[3]]; bad.report.rel = [[ids[0], s0.id], [ids[1], s0.id], [ids[2], 999999], [ids[4], s1.id], [ids[3], ids[4]], 'x', [ids[0]]];
+  const bc = H.clean(bad);
+  ok(bc && canon(bc.report.up) === canon([ids[0]]) && canon(bc.report.rel) === canon([[ids[0], s0.id]]), `broken swaps cleaned: ${canon(bc && bc.report.rel)} for ${canon(bc && bc.report.up)}`);
+  // the screen: Make Room
+  j = full(); const warn = H.releasable(j)[0]; warn.rt = true;
+  const star = j.pool.find(m => m !== warn && !H.starIds(m).length); star.sk = star.sk.map(() => 99);
+  H.hub(); const kid = j.youth[0], prog = () => $('hy-prog').innerHTML;
+  ok(H.promoteTap(kid.id) && !$('m-hswap').hidden && H.swapFor() === kid.id && !j.report.up.length, 'Promote with the squad full: Make Room comes up, nobody picked yet');
+  const html = $('hs-list').innerHTML, rows = [...html.matchAll(/data-rel="(\d+)"/g)].map(x => +x[1]);
+  ok($('hs-q').textContent === `Make Room for ${H.name(kid)}` && $('hs-line').textContent === `The squad is full (${H.HC.max}). Pick a player to release at Start Year.`, `its title and line: "${$('hs-q').textContent}" "${$('hs-line').textContent}"`);
+  ok(rows.length === H.HC.max && canon(rows) === canon(H.releasable(j).map(m => m.id)), `every senior a row (${rows.length}), the oldest first and then the weakest`);
+  const rowOf = id => (html.match(new RegExp(`data-rel="${id}">([\\s\\S]*?)</button>`)) || [])[1] || '';
+  ok(j.pool.every(m => rowOf(m.id).includes(H.name(m)) && rowOf(m.id).includes(`Age ${m.age}`) && rowOf(m.id).includes(`Overall ${H.overall(m)}`)), 'each row: the name, the shirt, the age and the Overall');
+  ok(rowOf(warn.id).includes('Thinking of Retiring') && j.pool.filter(m => !m.rt).every(m => !rowOf(m.id).includes('Thinking of Retiring')), `Thinking of Retiring on the warned one's row only (${H.name(warn)}, first: the oldest)`);
+  const starred = j.pool.filter(m => H.starIds(m).length);
+  ok(starred.includes(star) && starred.every(m => (rowOf(m.id).match(/class="hk-star"/g) || []).length === H.starIds(m).length) && j.pool.filter(m => !H.starIds(m).length).every(m => !rowOf(m.id).includes('hs-stars')), `a special skill's star on each row for each one earned (${starred.length} with any)`);
+  ok(H.swapClose() && $('m-hswap').hidden && !j.report.up.length && !j.report.rel.length && j.pool.length === H.HC.max && $('hy-rel').hidden, 'Cancel: nobody promoted, nobody released, everything as it was');
+  H.promoteTap(kid.id);
+  ok(H.swapPick(warn.id) && $('m-hswap').hidden && canon(j.report.up) === canon([kid.id]) && canon(j.report.rel) === canon([[kid.id, warn.id]]) && H.man(j, warn.id), 'a row picked: the youngster promoted, the senior to go at Start Year (in the squad until then)');
+  ok(!$('hy-rel').hidden && $('hy-rel').textContent === `Released at Start Year: ${H.name(warn)}`, `who goes, under the list: "${$('hy-rel').textContent}"`);
+  H.hub();
+  ok(prog().includes(`data-up="${kid.id}" aria-pressed="true">Promoted<`) && $('hy-rel').textContent === `Released at Start Year: ${H.name(warn)}` && !$('hy-rel').hidden, 'drawn again: Promoted, and who goes still said');
+  ok(H.promoteTap(kid.id) && !j.report.up.length && !j.report.rel.length && $('hy-rel').hidden && $('m-hswap').hidden, 'a second tap on Promoted takes back both, with no Make Room');
+  for (const m of j.youth.slice(0, 3)) { H.promoteTap(m.id); H.swapPick(H.releasable(j)[0].id); }
+  ok(j.report.up.length === 3 && !H.promoteTap(j.youth[3].id) && $('m-hswap').hidden, 'three promoted: a fourth Promote brings up no Make Room');
+  H.hub(); ok(prog().includes(`data-up="${j.youth[3].id}" aria-pressed="false" disabled>`), 'and is off');
+  ok($('hy-rel').textContent === `Released at Start Year: ${j.report.rel.map(p => H.name(H.man(j, p[1]))).join(', ')}`, `three released, named: "${$('hy-rel').textContent}"`);
+  // Pick For Me: a three-star youngster with the squad full
+  j = full('ENG', 7); const y3 = j.youth[0]; y3.age = U20.out - 1; y3.pz = 150;   // three stars, exact at 20
+  for (const m of j.youth.slice(1)) m.pz = 60;        // the rest one star: Pick For Me promotes none of them into a full squad
+  const best = new Set(H.firstSeven(j.pool).filter(Boolean).map(m => m.id));
+  const cands = j.pool.filter(m => !best.has(m.id)).sort((x, y) => H.overall(x) - H.overall(y) || y.age - x.age || x.id - y.id);
+  j.pref.c = cands[0].id;                              // the weakest of them is your captain: never released
+  const auto = H.youthAuto(j), pair = j.report.rel.find(p => p[0] === y3.id);
+  ok(H.youthStars(y3) === 3 && canon(auto) === canon([y3.id]) && pair && pair[1] === cands[1].id && !best.has(pair[1]),
+    `Pick For Me, the squad full: the three-star youngster ${H.name(y3)} promoted and ${pair ? H.name(H.man(j, pair[1])) + ' (Overall ' + H.overall(H.man(j, pair[1])) + ')' : 'nobody'} released, the weakest who is neither the best at a shirt nor the captain (${H.name(H.man(j, cands[0].id))}, Overall ${H.overall(H.man(j, cands[0].id))})`);
+  j.pref.c = null; j.report.up = []; j.report.rel = [];
+  const relName = H.name(H.man(j, cands[0].id)), kidName = H.name(y3);
+  H.skipOpen(); Object.assign(H.skipState(), { to:1, stops:{ ...OFF } }); H.skipGo();
+  const o = H.skipped() || {}, sum = $('hg-body').innerHTML;
+  ok((o.promoted || []).includes(kidName) && (o.released || [])[0] === relName && !H.man(H.get(), cands[0].id) && H.get().pool.some(m => m.id === y3.id),
+    `Skip Ahead a year from there: ${kidName} promoted, ${relName} released first (the summary, over its two close seasons: promoted ${canon(o.promoted)}, released ${canon(o.released)})`);
+  ok(/<span class="lbl">Released<\/span> <span class="hg-names">[^<]*/.test(sum) && sum.includes(relName), `the summary's Released line: "${(sum.match(/<span class="lbl">Released<\/span> <span class="hg-names">([^<]*)/) || [])[1]}"`);
+  reseed(6); clock(); fresh('ENG', 5); H.skipOpen(); Object.assign(H.skipState(), { to:1, stops:{ ...OFF } }); H.skipGo();
+  ok(!(H.skipped().released || []).length && !/>Released</.test($('hg-body').innerHTML), 'a skip that released nobody: no Released line');
+  // long skips: the squad in its limits, every release one Pick For Me's rule allows, counted
+  { let rels = 0, ups = 0, threes = 0, badPool = [], badRel = [];
+    for (const [nat, seed] of [['ENG', 1], ['FRA', 2], ['NZL', 3], ['RSA', 4], ['IRE', 5], ['WAL', 6], ['SCO', 7], ['JPN', 8]]) {
+      reseed(500 + seed); clock(); fresh(nat, seed);
+      for (let y = 1; y <= 8; y++) {
+        until('close'); const J = H.get(); H.youthAuto(J);
+        const bestNow = new Set(H.firstSeven(J.pool).filter(Boolean).map(m => m.id));
+        for (const [u, s] of J.report.rel) { rels++; if (bestNow.has(s) || H.youthStars(H.youthMan(J, u)) !== 3) badRel.push(`${nat} y${J.year}: ${H.name(H.man(J, s))}`); }
+        ups += J.report.up.length; threes += J.youth.filter(m => H.youthStars(m) === 3).length;
+        H.newYear(); const K = H.get(); if (K.pool.length < H.HC.pool || K.pool.length > H.HC.max) badPool.push(`${nat} y${K.year}: ${K.pool.length}`);
+      }
+    }
+    ok(!badPool.length && !badRel.length, `8 years on 8 jobs by Pick For Me: ${ups} promoted, ${rels} of them with a senior released (${threes} three-star youngsters seen at close seasons), the pool ${H.HC.pool} to ${H.HC.max} at every Start Year, every release a three-star youngster's and never the best at a shirt${badPool.concat(badRel).length ? ': ' + badPool.concat(badRel).slice(0, 5).join('; ') : ''}`); }
+  // Kids: no Make Room, nobody released, the list paused and resuming where it left off
+  j = full('WAL', 3); ids = j.youth.map(m => m.id); const r0 = H.releasable(j)[0];
+  H.youthPick(ids[0], r0.id);
+  st.kids = true; st.diff = 0; H.hub();
+  ok(!H.promoteTap(ids[1]) && $('m-hswap').hidden && j.report.up.length === 1, 'Kids: Promote brings up no Make Room');
+  H.newYear(); k = H.get();
+  ok(H.man(k, r0.id) && H.youthMan(k, ids[0]) && !H.man(k, ids[0]) && k.pool.length === H.HC.max, 'Start Year on Kids with a swap picked before Kids came on: nobody promoted and nobody released');
+  st.kids = false; st.diff = 1; reseed(31); clock(); fresh('ENG', 9);
+  const held = H.get().youth.map(m => ({ id:m.id, age:m.age, sk:m.sk.slice(), pz:m.pz }));
+  st.kids = true; st.diff = 0;
+  for (let y = 0; y < 2; y++) { until('close'); ok(canon(H.get().youth.map(m => ({ id:m.id, age:m.age, sk:m.sk.slice(), pz:m.pz }))) === canon(held) && !H.get().report.fresh.length && H.get().report.u20 === null, `Kids, close season ${y + 1}: the list paused as it was (${held.length}, aged ${held.map(m => m.age).join(', ')})`); H.newYear(); }
+  ok(canon(H.get().youth.map(m => m.id)) === canon(held.map(m => m.id)), 'and through two Start Years on Kids');
+  st.kids = false; st.diff = 1; until('close'); k = H.get();
+  const back = held.map(h => ({ h, m:H.youthMan(k, h.id) }));
+  ok(back.every(({ h, m }) => m && m.age === h.age + 1 && m.sk.reduce((x, v) => x + v, 0) >= h.sk.reduce((x, v) => x + v, 0)) && back.some(({ h, m }) => m.sk.some((v, i) => v > h.sk[i])) && k.report.fresh.length >= 1 && k.report.u20,
+    `Kids off: the list resumes where it left off, each a year older (${back.map(({ m }) => m.age).join(', ')}), growing again, the intake (${k.report.fresh.length}) and the Under-20s' season (${canon(k.report.u20)}) back`);
+  ok(H.youthPick(held[0].id) && k.report.up.length === 1, 'and Promote works again');
 }
 
 // 12. in Chromium
@@ -524,6 +650,91 @@ await (async () => {
         return { has:!!el, seen:!!r && !clipped && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1, text:el ? el.textContent : '', scroll:(s.scrollHeight - s.clientHeight) };
       });
       ok(sheet.has && sheet.seen, `${kind}: a warned player's sheet shows "${sheet.text}" whole, on the screen and cut by nothing (scroll ${sheet.scroll}px)`);
+      // 13, the swap: Make Room over a full squad's close season
+      const C0 = await page.evaluate(() => {
+        const C = window.__tryline.coach; C.end(); C.start({ nat:'ENG', cat:'men', seed:5 });
+        for (let g = 0; g < 400 && C.get().stage !== 'close'; g++) { const j = C.get(); if (j.stage === 'squad') C.announce(); else if (j.stage === 'tests') C.sim(); else C.advance(); }
+        const j = C.get(); C.academy(j, C.nation(j), C.HC.max - j.pool.length); j.report.up = []; j.report.rel = [];
+        C.releasable(j)[0].rt = true;                    // the first row warned: Thinking of Retiring on it
+        const star = j.pool.find(m => !C.starIds(m).length && m.pos === 7); star.sk = star.sk.map(() => 99);
+        if (!window.__clicks) { window.__clicks = []; window.addEventListener('click', () => window.__clicks.push(performance.now()), true); }
+        C.hub(); window.scrollTo(0, 0); return { kid:j.youth[0].id, n:j.pool.length };
+      });
+      const shut = () => page.evaluate(() => { const C = window.__tryline.coach; C.swapClose(); C.get().report.up = []; C.get().report.rel = []; C.hub(); });
+      const open = () => page.evaluate(k => { const C = window.__tryline.coach; C.promoteTap(k); window.__opened = performance.now(); return !document.getElementById('m-hswap').hidden; }, C0.kid);
+      ok(await open(), `${kind}: Promote with the squad full (${C0.n}) brings up Make Room`);
+      await wait(300);
+      const lay = await page.evaluate(() => {
+        const m = document.getElementById('m-hswap'), card = m.querySelector('.card'), list = document.getElementById('hs-list'), inView = e => { const r = e.getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; };
+        const rows = [...list.querySelectorAll('[data-rel]')], cut = [...m.querySelectorAll('[data-fit], .hy-last, .hs-row > span')].filter(e => e.getBoundingClientRect().width > 0 && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent).slice(0, 3);
+        const wide = [...m.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).map(e => e.className || e.tagName).slice(0, 3);
+        const spill = rows.filter(b => [...b.children].some(c => { const r = c.getBoundingClientRect(), br = b.getBoundingClientRect(); return r.right > br.right + 1 || r.bottom > br.bottom + 1; })).length;
+        return { title:document.getElementById('hs-q').textContent, seen:['hs-q', 'hs-line', 'hs-cancel'].every(id => inView(document.getElementById(id))), card:inView(card), scrolls:list.scrollHeight > list.clientHeight + 4,
+          rows:rows.length, short:rows.filter(b => b.getBoundingClientRect().height < 44).length, cancel:document.getElementById('hs-cancel').getBoundingClientRect().height, cut, wide, spill, warned:/hy-last/.test(rows[0].innerHTML), stars:list.querySelectorAll('.hs-stars').length };
+      });
+      ok(lay.card && lay.seen && lay.scrolls && lay.rows === C0.n, `${kind}: Make Room ("${lay.title}") on the screen, its title, line and Cancel in view, the ${lay.rows} rows scrolling inside it`);
+      ok(!lay.short && lay.cancel >= 44 && !lay.wide.length && !lay.cut.length && !lay.spill, `${kind}: every row 44px and Cancel ${Math.round(lay.cancel)}px, nothing wider than the screen, cut or spilling out of its row${lay.wide.concat(lay.cut).length ? ': ' + lay.wide.concat(lay.cut).join(' | ') : ''}`);
+      ok(lay.warned && lay.stars >= 1, `${kind}: the first row (the oldest) says Thinking of Retiring, a special skill's star on ${lay.stars}`);
+      if (process.env.SHOTS && (w === 844 || w === 568)) { fs.mkdirSync(process.env.SHOTS, { recursive:true }); await page.screenshot({ path:path.join(process.env.SHOTS, `make-room-${w}x${h}-${lang}.png`) }); }
+      // a tap on a row as Make Room comes up (Promote tapped) is held; one after the hold releases him
+      if (lang === 'en') {
+        const hold = await page.evaluate(() => window.__tryline.careerLife.hold), clicked = n => page.waitForFunction(k => window.__clicks.length >= k, n, { timeout:15000 }).then(() => true, () => false);
+        let res = null, slow = 0;
+        for (let t = 0; t < 6 && !res; t++) {
+          await shut(); await page.evaluate(() => { window.__hub = performance.now(); });
+          await page.waitForFunction(h => performance.now() - window.__hub > h + 150, hold, { timeout:60000 });   // the close season's own hold past (hkCloseAt)
+          const p = await page.evaluate(k => { window.__clicks.length = 0; const b = document.querySelector(`#hy-prog .hy-up[data-up="${k}"]`); b.scrollIntoView({ block:'center' }); const r = b.getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; }, C0.kid);
+          await page.touchscreen.tap(p.x, p.y);
+          if (!(await clicked(1))) { slow++; continue; }
+          const q = await page.evaluate(() => { const m = document.getElementById('m-hswap'); if (m.hidden) return null; const b = document.querySelector('#hs-list [data-rel]'), r = b.getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2, id:+b.dataset.rel }; });
+          if (!q) { slow++; continue; }
+          await page.touchscreen.tap(q.x, q.y);
+          if (!(await clicked(2))) { slow++; continue; }
+          const r1 = await page.evaluate(() => ({ dt:window.__clicks[1] - window.__clicks[0], up:window.__tryline.coach.get().report.up.length, open:!document.getElementById('m-hswap').hidden }));
+          if (r1.dt >= hold) { slow++; continue; }    // the second tap came after the hold: not "as it comes up", so again
+          await page.waitForFunction(h => performance.now() - window.__clicks[1] > h + 120, hold, { timeout:60000 });
+          await page.touchscreen.tap(q.x, q.y);
+          if (!(await clicked(3))) { slow++; continue; }
+          res = { held:r1.up === 0 && r1.open, dt:Math.round(r1.dt), ...(await page.evaluate(() => { const R = window.__tryline.coach.get().report; return { up:R.up.slice(), rel:R.rel.map(p => p.slice()), open:!document.getElementById('m-hswap').hidden }; })), id:q.id };
+        }
+        ok(res && res.held && !res.open && canon(res.up) === canon([C0.kid]) && canon(res.rel) === canon([[C0.kid, res.id]]), `${kind}: a tap on a row as Make Room comes up is held (${res && res.dt} ms after Promote), one after the hold releases him: ${JSON.stringify(res)}${slow ? ` (${slow} tried again: the machine too slow)` : ''}`);
+      }
+      // a controller: the ring on the first row, every row and Cancel reached, B cancels, A releases
+      await shut(); await open();
+      await page.waitForFunction(h => performance.now() - window.__opened > h + 150, await page.evaluate(() => window.__tryline.careerLife.hold), { timeout:60000 });
+      const pad = await page.evaluate(() => {
+        const T = window.__tryline, key = el => el.id || (el.dataset.rel ? 'r' + el.dataset.rel : el.className);
+        T.navMove(0, 0, 0); const first = document.querySelector('.padfocus'), firstOk = first && first === document.querySelector('#hs-list [data-rel]');
+        const seen = new Map([[key(first), first]]), q = [first];
+        while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { T.home.ring(el); T.navMove(0, dx, dy); const f = document.querySelector('.padfocus'); if (f && !seen.has(key(f))) { seen.set(key(f), f); q.push(f); } } }
+        const rows = [...document.querySelectorAll('#hs-list [data-rel]')];
+        return { firstOk, reached:rows.filter(b => seen.has(key(b))).length, n:rows.length, cancel:seen.has('hs-cancel'), outside:[...seen.values()].filter(e => !e.closest('#m-hswap')).length };
+      });
+      ok(pad.firstOk && pad.reached === pad.n && pad.cancel && !pad.outside, `${kind}: a controller's first press rings the first row; it reaches every row (${pad.reached} of ${pad.n}) and Cancel, nothing behind the card`);
+      const bk = await page.evaluate(() => { window.__tryline.navBack(0); const R = window.__tryline.coach.get().report; return { open:!document.getElementById('m-hswap').hidden, up:R.up.length, rel:R.rel.length }; });
+      ok(!bk.open && !bk.up && !bk.rel, `${kind}: B is Cancel: nobody promoted, nobody released (${JSON.stringify(bk)})`);
+      await open();
+      await page.waitForFunction(h => performance.now() - window.__opened > h + 150, await page.evaluate(() => window.__tryline.careerLife.hold), { timeout:60000 });
+      const pa = await page.evaluate(k => {
+        const T = window.__tryline; T.navMove(0, 0, 0); T.navMove(0, 0, 1); const f = document.querySelector('.padfocus'), id = f && +f.dataset.rel;
+        T.navPress(0); const R = T.coach.get().report, a = document.activeElement;
+        return { id, up:R.up.slice(), rel:R.rel.map(p => p.slice()), open:!document.getElementById('m-hswap').hidden, back:!!a && a.classList.contains('hy-up') && +a.dataset.up === k };
+      }, C0.kid);
+      ok(pa.id && !pa.open && canon(pa.up) === canon([C0.kid]) && canon(pa.rel) === canon([[C0.kid, pa.id]]) && pa.back, `${kind}: A on a row releases that senior and promotes the youngster, back on his Promote button (${JSON.stringify(pa)})`);
+      // the keyboard: Escape is Cancel; Tab stays in the card; Enter on a row releases him (never held)
+      await shut(); await open(); await wait(80);
+      await page.keyboard.press('Escape'); await wait(80);
+      const esc = await page.evaluate(() => { const R = window.__tryline.coach.get().report; return { open:!document.getElementById('m-hswap').hidden, up:R.up.length, rel:R.rel.length }; });
+      ok(!esc.open && !esc.up && !esc.rel, `${kind}: Escape is Cancel (${JSON.stringify(esc)})`);
+      await open(); await wait(80);
+      let inside = true;
+      for (let i = 0; i < 30; i++) { await page.keyboard.press(i % 7 === 6 ? 'Shift+Tab' : 'Tab'); inside = inside && await page.evaluate(() => !!document.activeElement && !!document.activeElement.closest('#m-hswap')); }
+      let onRow = await page.evaluate(() => { const a = document.activeElement; return a && a.dataset.rel ? +a.dataset.rel : null; });
+      if (!onRow) { await page.keyboard.press('Tab'); onRow = await page.evaluate(() => { const a = document.activeElement; return a && a.dataset.rel ? +a.dataset.rel : null; }); }
+      await page.keyboard.press('Enter'); await wait(80);
+      const kb = await page.evaluate(() => { const R = window.__tryline.coach.get().report; return { up:R.up.slice(), rel:R.rel.map(p => p.slice()), open:!document.getElementById('m-hswap').hidden }; });
+      ok(inside && onRow && !kb.open && canon(kb.up) === canon([C0.kid]) && canon(kb.rel) === canon([[C0.kid, onRow]]), `${kind}: Tab kept inside Make Room over 30 presses, Enter on a row releases him (${JSON.stringify(kb)})`);
+      if (process.env.SHOTS && (w === 844 || w === 568)) { await page.evaluate(() => { const r = document.getElementById('hy-rel'); r.scrollIntoView({ block:'center' }); }); await wait(100); await page.screenshot({ path:path.join(process.env.SHOTS, `released-${w}x${h}-${lang}.png`) }); }
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }

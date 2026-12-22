@@ -714,7 +714,8 @@ function pageScenes(T, H) {
     },
     /* Head Coach v2, Stage 6a (the owner's decisions of 21 Dec 2026): the close season with the Under-20s' season and Thinking of Retiring,
        the list of eight under the buttons with a Last Chance row, three Promoted and the rest off, a warned player's sheet and an
-       Under-20's, Skip Ahead's five stops, and a skip stopped for a three-star youngster with its Promoted line */
+       Under-20's, Skip Ahead's five stops, and a skip stopped for a three-star youngster with its Promoted line; the swap (the owner's
+       decisions of 22 Dec 2026): Make Room over a full squad, scrolled to its end, who goes said under the list, and a skip's Released line */
     'head-coach-youth': async () => {
       const HC = T.coach, OFF = { world:false, star:false, captain:false, target:false, youth:false };
       HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 });
@@ -729,6 +730,12 @@ function pageScenes(T, H) {
       // the pool full (the review of Stage 6a): the rule says why every Promote is off
       j.report.up = []; HC.academy(j, HC.nation(j), HC.HC.max - j.pool.length); HC.hub(); await cap('close-full', 's-coach-close');
       $('hy-prog').scrollIntoView(); await cap('close-full-list', 'hy-prog');
+      // the swap: Promote with the squad full brings up Make Room, the warned (the oldest) first; one picked, who goes is said under the list
+      HC.promoteTap(j.youth[1].id); await cap('close-swap', ['m-hswap']);
+      $('hs-list').scrollTop = $('hs-list').scrollHeight; await cap('close-swap-end', ['m-hswap']);
+      HC.swapPick(warn.id); HC.promoteTap(j.youth[2].id); HC.swapPick(HC.releasable(j)[0].id);
+      $('hy-rel').scrollIntoView(); await cap('close-swapped', ['hy-prog', 'hy-rel']);
+      j.report.up = []; j.report.rel = [];
       HC.manOpen(warn.id, { to:'close' }); await cap('man-retiring', 's-coach-player'); click('hn-back');
       HC.manOpen(j.youth[4].id, { to:'close' }); await cap('man-under-20', 's-coach-player'); click('hn-back');
       // the academy under the Under-20s (the review of Stage 6a): an older save's three, a row each, and Start Year's two said
@@ -739,6 +746,13 @@ function pageScenes(T, H) {
       Object.assign(HC.skipState(), { to:4, stops:{ ...OFF, youth:true } }); HC.skipGo();
       if (!HC.skipped() || !HC.skipped().stop || HC.skipped().stop.id !== 'youth') throw Error('no three-star youngster stopped the skip');
       await cap('skip-youngster', 's-coach-skipped');
+      // a year skipped from a full squad's close season with a three-star youngster: Pick For Me releases a senior for him
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 });
+      for (let g = 0; g < 400 && HC.get().stage !== 'close'; g++) { const k = HC.get(); if (k.stage === 'squad') HC.announce(); else if (k.stage === 'tests') HC.sim(); else HC.advance(); }
+      const f = HC.get(); HC.academy(f, HC.nation(f), HC.HC.max - f.pool.length); f.report.up = []; f.report.rel = []; Object.assign(f.youth[0], { age:HC.HC.u20.out - 1, pz:150 });
+      HC.hub(); HC.skipOpen(); Object.assign(HC.skipState(), { to:1, stops:{ ...OFF } }); HC.skipGo();
+      if (!HC.skipped() || !(HC.skipped().released || []).length) throw Error('nobody released by Pick For Me');
+      await cap('skip-released', 's-coach-skipped');
       HC.end();
     },
     'career-hub': async () => {

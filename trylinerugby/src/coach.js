@@ -89,10 +89,13 @@
    - The Under-20s (hc.youth): up to 8 young players aged 17 to 20, outside the pool, so never in a squad. A new job starts with four (17 to
      20). Each close season they grow half as fast again as an uncapped senior, play a season of their own (five games: one line, "Won 3 of
      5", and their player of the year, hcYouthSeason), and up to three new ones join, aged 17 or 18, while the list has room.
-   - Promotion: on the close season's screen you pick up to three to promote (hc.report.up, hcYouthPick), while the pool has room (HC.max);
-     at 21 a player not promoted leaves. Both happen as you press Start Year (hcYouthOn), and then, if the pool is still short of HC.pool,
+   - Promotion: on the close season's screen you pick up to three to promote (hc.report.up, hcYouthPick); at 21 a player not promoted
+     leaves. With the pool full (HC.max, picks counted), a promotion releases a senior of your choice (the owner's "Offer a swap", 22 Dec
+     2026: hc.report.rel, [[his id, the senior's id]], the chooser in src/ui-coach.js; Cancel picks nobody). All of it happens as you press
+     Start Year (hcYouthOn: each one released as the player paired with him joins), and then, if the pool is still short of HC.pool,
      today's academy fills the gap. Skip Ahead promotes as Pick For Me would (hcYouthAuto: the gap first, then anyone who would be one of
-     his shirt's three), unless you have picked already.
+     his shirt's three, then any three-star youngster, with the pool full releasing for him the weakest senior who is neither the best at
+     his shirt nor your captain), unless you have picked already; its summary lists who was released.
    - Retirement: each player has a hidden peak age (pk, 31 to 33). At each close season, after everyone is a year older, retireRoll decides
      who retires at the end of the coming season, and his sheet says "Thinking of Retiring" (rt) all season; at the next close season he goes.
      35% after the season he plays at pk, 60% after pk+1, always after pk+2, and nobody plays past 35. A man forced out by his age with no
@@ -861,7 +864,7 @@ function hcYearEnd(hc) {
   }
   if (hc.talk) hc.talk.v = 0;                          // a new year: no words carried into it
   if (hc.pref) for (const k of ['c', 'k']) if (!hcMan(hc, hc.pref[k])) hc.pref[k] = null;   // your captain or kicker retired: Pick For Me's again
-  hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:academy.map(m => m.id), fresh:fresh.map(m => m.id), up:[], u20 };
+  hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:academy.map(m => m.id), fresh:fresh.map(m => m.id), up:[], rel:[], u20 };
   hc.stage = 'close'; hc.season = hc.tests = hc.cup = null; hc.squad = null; hc.sheet = null; hc.target = null;
 }
 /* The Under-20s' season (Stage 6a): five games against the nation's Championship rivals' young sides, won more often the stronger the
@@ -879,29 +882,52 @@ function hcYouthSeason(hc, R) {
   return { w, s:hcName(best) };
 }
 const hcYouthMan = (hc, id) => (hc && Array.isArray(hc.youth) ? hc.youth.find(m => m.id === id) || null : null);
-/* Whether one more can be promoted this close season: fewer than HC.u20.promote picked, and room in the pool for him (HC.max). */
-const hcYouthCan = hc => { const up = (hc.report && hc.report.up) || []; return up.length < HC.u20.promote && hc.pool.length + up.length < HC.max; };
-/* Promote on the close season's screen: picks him for the pool as Start Year is pressed, or a second tap takes it back. Not on Kids. */
-function hcYouthPick(id) {
+/* The places left in the pool this close season: HC.max, less the pool, less those picked, plus those released for them (the swap). */
+const hcYouthRoom = hc => { const R = hc.report || {}; return HC.max - hc.pool.length - (R.up || []).length + (R.rel || []).length; };
+/* Whether one more can be promoted this close season with no one released: fewer than HC.u20.promote picked, and a place left for him. */
+const hcYouthCan = hc => { const up = (hc.report && hc.report.up) || []; return up.length < HC.u20.promote && hcYouthRoom(hc) > 0; };
+/* The seniors who may be released for a promotion (the swap): the pool, less those already released for another, the oldest first and
+   then the weakest (the owner's decisions of 22 Dec 2026: "the oldest or weakest first is fine"). */
+const hcReleasable = hc => { const gone = new Set(((hc.report && hc.report.rel) || []).map(p => p[1])); return hc.pool.filter(m => !gone.has(m.id)).sort((a, b) => b.age - a.age || hcOverall(a) - hcOverall(b) || a.id - b.id); };
+/* Promote on the close season's screen: picks him for the pool as Start Year is pressed, or a second tap takes it back (and the senior
+   released for him, if any, stays). With the pool full (HC.max, the picks counted) he needs a senior released for him (rel, the chooser's
+   pick, src/ui-coach.js): without one he is refused. Not on Kids. */
+function hcYouthPick(id, rel) {
   const hc = headCoach, R = hc && hc.report;
   if (practice || !hc || hc.stage !== 'close' || !R || hcKidsOn() || !hcYouthMan(hc, id)) return false;
   if (!Array.isArray(R.up)) R.up = [];
+  if (!Array.isArray(R.rel)) R.rel = [];
   const at = R.up.indexOf(id);
-  if (at >= 0) R.up.splice(at, 1);
+  if (at >= 0) { R.up.splice(at, 1); R.rel = R.rel.filter(p => p[0] !== id); }
   else if (hcYouthCan(hc)) R.up.push(id);
+  else if (R.up.length < HC.u20.promote && rel != null && hcReleasable(hc).some(m => m.id === rel)) { R.up.push(id); R.rel.push([id, rel]); }
   else return false;
   hcSave();
   return true;
 }
+/* Pick For Me's choice of who to release for a three-star youngster (the owner's decisions of 22 Dec 2026): the weakest senior who is
+   neither the best at his shirt (hcFirstSeven) nor your captain, nor released already; the older first on a tie. null with nobody. */
+function hcReleaseAuto(hc) {
+  const best = new Set(hcFirstSeven(hc.pool).filter(Boolean).map(m => m.id)), cap = hc.pref && hc.pref.c;
+  return hcReleasable(hc).filter(m => !best.has(m.id) && m.id !== cap).sort((a, b) => hcOverall(a) - hcOverall(b) || b.age - a.age || a.id - b.id)[0] || null;
+}
 /* Pick For Me's promotions (Skip Ahead): the best first, as many as the pool is short of HC.pool, then anyone who would be one of his shirt's
-   three, up to HC.u20.promote and the room in the pool. Sets hc.report.up and returns it. */
+   three, up to HC.u20.promote and the room in the pool; then any three-star youngster left, up to HC.u20.promote, with the pool full a
+   senior released for him (hcReleaseAuto). Sets hc.report.up and .rel and returns the picks. None on Kids. */
 function hcYouthAuto(hc) {
   const R = hc && hc.report;
-  if (!R || !Array.isArray(hc.youth)) return [];
+  if (!R || !Array.isArray(hc.youth) || hcKidsOn()) return [];
   const room = Math.min(HC.u20.promote, HC.max - hc.pool.length), short = HC.pool - hc.pool.length, up = [];
   const third = s => { const at = hc.pool.filter(m => m.pos === s).map(hcOverall).sort((a, b) => b - a); return at.length < HC.perShirt ? -Infinity : at[HC.perShirt - 1]; };
-  for (const m of hc.youth.slice().sort((a, b) => hcOverall(b) - hcOverall(a) || b.age - a.age || a.id - b.id)) if (up.length < room && (up.length < short || hcOverall(m) >= third(m.pos))) up.push(m.id);
-  R.up = up;
+  const order = hc.youth.slice().sort((a, b) => hcOverall(b) - hcOverall(a) || b.age - a.age || a.id - b.id);
+  for (const m of order) if (up.length < room && (up.length < short || hcOverall(m) >= third(m.pos))) up.push(m.id);
+  R.up = up; R.rel = [];
+  for (const m of order) {
+    if (up.length >= HC.u20.promote || up.includes(m.id) || hcYouthStars(m) !== 3) continue;
+    if (hcYouthRoom(hc) > 0) { up.push(m.id); continue; }
+    const g = hcReleaseAuto(hc); if (!g) break;
+    up.push(m.id); R.rel.push([m.id, g.id]);
+  }
   return up;
 }
 /* Start Year's part for the Under-20s (Stage 6a): those picked into the pool, anyone on the list at 21 gone, and today's academy where the
@@ -910,10 +936,12 @@ function hcYouthOn(hc) {
   if (!Array.isArray(hc.youth)) hc.youth = [];
   // on Kids nobody is promoted, whatever was picked before Kids came on (the review of Stage 6a: a Kids Start Year promoted them); a
   // 21-year-old still goes, as the close season told him
-  const up = hcKidsOn() ? [] : youthPromote(hc, (hc.report && hc.report.up) || []), gone = hc.youth.filter(m => m.age >= HC.u20.out), nat = hcNation(hc);
+  // on Kids nobody released either: a senior goes only as the player he made room for joins (the swap)
+  const left = [], up = hcKidsOn() ? [] : youthPromote(hc, (hc.report && hc.report.up) || [], { rel:(hc.report && hc.report.rel) || [], left }), gone = hc.youth.filter(m => m.age >= HC.u20.out), nat = hcNation(hc);
   hc.youth = hc.youth.filter(m => m.age < HC.u20.out);
+  if (hc.pref) for (const k of ['c', 'k']) if (left.some(m => m.id === hc.pref[k])) hc.pref[k] = null;   // your captain or kicker released: Pick For Me's again
   const n = HC.pool - hc.pool.length, academy = n > 0 && nat ? hcAcademy(hc, nat, n) : [];
-  return { up, gone, academy };
+  return { up, gone, academy, left };
 }
 function hcNewYear() {                                 // Start Year N on the close season's screen
   const hc = headCoach;
@@ -962,7 +990,7 @@ const hcStarIds = m => (typeof TRAITS === 'undefined' ? [] : TRAITS.filter(tr =>
    stopping at the Full Game's refusals and at each stop switched on. Saves once a year and once at the end. The summary, or null when
    it cannot start (a Test under way, practice, no job, a bad `to`):
    { to, from:{ year, win }, at:{ year, win, stage }, stop:{ id, line } | null, stops:[{ id, line }], tests, w, d, l, windows:[{ year, kind, place, w, d, l, won, met, finish }],
-     trophies:[{ kind, year }], debuts:[names], retired:[{ s, age, caps, pos }], promoted:[names], risers:[{ s, pos, from, to }], ms }
+     trophies:[{ kind, year }], debuts:[names], retired:[{ s, age, caps, pos }], promoted:[names], released:[names], risers:[{ s, pos, from, to }], ms }
    Each window whose end the skip reached having played Tests in it, its w, d and l those Tests (so the windows add up to the skip's own),
    its place, won, met and finish the window's as it ended; its trophies with it. stop: the first of stops, every stop that came at once
    (a close season can see a target missed twice, the captain retiring and a special skill earned together: each is told). */
@@ -975,7 +1003,7 @@ function hcSkip(to, stops) {
   // each man's special skills as the stop counts them: the pool's as the skip starts, and an academy recruit's as he joins (the Codex
   // review of PR 74, 21 Dec 2026: a man who joined during the skip and earned one later never stopped it), so joining with one does not stop it
   const stars = new Map(hc.pool.map(m => [m.id, hcStarIds(m).length]));
-  const out = { to, from:{ year:hc.year, win:hc.win }, at:null, stop:null, stops:[], tests:0, w:0, d:0, l:0, windows:[], trophies:[], debuts:[], retired:[], promoted:[], risers:[], ms:0 };
+  const out = { to, from:{ year:hc.year, win:hc.win }, at:null, stop:null, stops:[], tests:0, w:0, d:0, l:0, windows:[], trophies:[], debuts:[], retired:[], promoted:[], released:[], risers:[], ms:0 };
   const stopAt = (id, name) => { out.stops.push({ id, line:name == null ? pressLine(HC_STOP_LINES[id]) : pressLine(HC_STOP_LINES[id], name) }); out.stop = out.stops[0]; };
   // N years from the close season: it is a year's end already, as a Squad Day is a year's start, so the new year it opens is not one of
   // them (the review, 21 Dec 2026: 1 Year from there played no Test, stopping at the next Squad Day; End of Year from there plays the year)
@@ -1050,9 +1078,11 @@ function hcSkip(to, stops) {
         if (to === 'year' && steps) break;
         // Stage 6a: Pick For Me's promotions, unless you picked on the close season's screen; who they were for the summary
         if (hc.report && !hcKidsOn() && !(hc.report.up || []).length) hcYouthAuto(hc);
-        const ups = ((hc.report && hc.report.up) || []).map(id => hcYouthMan(hc, id)).filter(Boolean).map(hcName);
+        const ups = ((hc.report && hc.report.up) || []).map(id => hcYouthMan(hc, id)).filter(Boolean).map(m => [m.id, hcName(m)]);
+        const rels = ((hc.report && hc.report.rel) || []).map(p => hcMan(hc, p[1])).filter(Boolean).map(m => [m.id, hcName(m)]);   // the swap: those released for them
         if (!hcNewYear()) { stopAt('locked'); break; }
-        out.promoted.push(...ups.filter(n => hc.pool.some(m => hcName(m) === n)));
+        out.promoted.push(...ups.filter(([id]) => hcMan(hc, id)).map(x => x[1]));
+        out.released.push(...rels.filter(([id]) => !hcMan(hc, id)).map(x => x[1]));
         for (const m of hc.pool) if (!stars.has(m.id)) stars.set(m.id, hcStarIds(m).length);   // the promoted and the academy's, as they join
         if (!(fromClose && !steps)) years++;
         save();                                        // once a year
@@ -1137,6 +1167,15 @@ function hcLiveClean(L, hc) {
 }
 /* A saved job, rebuilt and checked; null for one that cannot be played (no nation of its category, too few men). Never throws: anything
    else broken is put right (a window dropped is drawn again as the hub opens, hcRepair). A save without one loads as it did. */
+/* A saved close season's picks and swaps: at most HC.u20.promote picks, each on the list; a swap [his id, a senior's id] only for a pick and
+   a senior in the pool, each of them once; a pick with no swap only while the pool has a place for him. { up, rel } */
+function hcUpClean(R, inYouth, pool) {
+  const up0 = [...new Set(Array.isArray(R.up) ? R.up : [])].filter(inYouth).slice(0, HC.u20.promote), rel = [];
+  for (const p of Array.isArray(R.rel) ? R.rel : []) if (Array.isArray(p) && p.length === 2 && up0.includes(p[0]) && pool.some(m => m.id === p[1]) && !rel.some(q => q[0] === p[0] || q[1] === p[1])) rel.push([p[0], p[1]]);
+  let free = HC.max - pool.length;
+  const up = up0.filter(id => rel.some(p => p[0] === id) || free-- > 0);
+  return { up, rel:rel.filter(p => up.includes(p[0])) };
+}
 function cleanCoach(c) {
   try {
     if (!c || typeof c !== 'object' || Array.isArray(c)) return null;
@@ -1174,8 +1213,9 @@ function cleanCoach(c) {
       const inYouth = id => youth.some(m => m.id === id), U = R.u20 && typeof R.u20 === 'object' ? R.u20 : null, poy = U ? nameText(U.s, SQUAD_SURNAME) : '';
       hc.report = { year:hcIntOf(R.year, 1, 9999) ?? hc.year, retired:(Array.isArray(R.retired) ? R.retired : []).slice(0, 12).map(hcRetiredClean).filter(x => x && x.s),
         academy:(Array.isArray(R.academy) ? R.academy : []).filter(id => ids.has(id) && !inYouth(id)).slice(0, 12),
-        // Stage 6a: the intake, your promotions so far (at most three, while the pool has room) and the Under-20s' season; none in an older save
-        fresh:(Array.isArray(R.fresh) ? R.fresh : []).filter(inYouth).slice(0, HC.u20.max), up:[...new Set(Array.isArray(R.up) ? R.up : [])].filter(inYouth).slice(0, Math.max(0, Math.min(HC.u20.promote, HC.max - pool.length))),
+        // Stage 6a: the intake, your promotions so far (at most three, while the pool has room, or with a senior released for each past it:
+        // the swap, 22 Dec 2026) and the Under-20s' season; none in an older save
+        fresh:(Array.isArray(R.fresh) ? R.fresh : []).filter(inYouth).slice(0, HC.u20.max), ...hcUpClean(R, inYouth, pool),
         u20:U && hcIntOf(U.w, 0, HC_U20_GAMES) != null && poy ? { w:U.w, s:poy } : null };
     }
     if (Array.isArray(c.history)) for (const h of c.history.slice(-HC_HISTORY)) {
@@ -1192,7 +1232,7 @@ function cleanCoach(c) {
     }
     const T = c.totals && typeof c.totals === 'object' ? c.totals : {};
     for (const k of Object.keys(hc.totals)) hc.totals[k] = hcIntOf(T[k], 0, 1e6) ?? 0;
-    if (stage === 'close' && !hc.report) hc.report = { year:hc.year, retired:[], academy:[], fresh:[], up:[], u20:null };
+    if (stage === 'close' && !hc.report) hc.report = { year:hc.year, retired:[], academy:[], fresh:[], up:[], rel:[], u20:null };
     return hc;
   } catch (e) { return null; }
 }

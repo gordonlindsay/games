@@ -2964,3 +2964,22 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .hy-rule{font-size:12px;line-height:1.2}
   .btn.hy-up{font-size:13px;padding-inline:6px}
 }
+/* The swap (the owner's decisions of 22 Dec 2026): Make Room over the close season, the seniors two to a row in a list that scrolls inside
+   the card, so its title, line and Cancel stay on the screen at 568x320; each row 44px, Thinking of Retiring in amber under the line */
+.card.hs-card{width:min(640px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);gap:8px;padding:12px 16px}
+.hs-card h3{font-size:26px;line-height:1.05;white-space:nowrap;overflow-wrap:normal}
+.hs-line{margin:0;color:var(--chalk-dim);font:700 14px/1.3 var(--body)}
+.hs-list{flex:1 1 auto;min-height:0;margin:0;padding:2px;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:4px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.hs-list li{min-width:0}
+.hs-row{height:100%;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+.hs-row b{font-size:18px;max-width:100%}
+.hs-row > span{white-space:normal;flex-wrap:wrap;gap:0 4px;max-width:100%;font-size:12px;line-height:1.2}
+.hs-stars{display:inline-flex;gap:1px}
+.hs-row .hy-last{margin-top:1px}
+.hs-card > .btn{flex:none;min-height:44px}
+@media (orientation:landscape) and (max-height:430px){
+  .card.hs-card{gap:6px;padding:10px 14px}
+  .hs-card h3{font-size:22px}
+  .hs-line{font-size:12px;line-height:1.2}
+  .hs-row b{font-size:16px}
+}

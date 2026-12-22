@@ -33,7 +33,9 @@
        8, kept outside the pool), at the shirts the pool and the list are thinnest at, HC.u20.gap (0.8) of a pip under the shirt's players
        now, with a potential of potLo to potHi (pz, kept: the scout's stars read it, hcYouthStars). Drawn from the job's own seed and year;
        never a name in the pool, the list or avoid (the names of those just retired).
-     - youthPromote(job, ids): up to HC.u20.promote (3) of them into the pool, while it has room (HC.max).
+     - youthPromote(job, ids, { rel, left }): up to HC.u20.promote (3) of them into the pool, while it has room (HC.max); one paired in rel
+       ([[his id, a senior's id]], the owner's "Offer a swap" of 22 Dec 2026) releases that senior from the pool as he joins, so a full
+       pool still takes him (those released pushed to left).
      - retireRoll(player, seed): whether a player retires at the end of the season he is about to play, from his hidden peak age (pk, 31 to
        33, from the job's seed and his id, hcPeakOf): 35% after the season he plays at pk (he goes at pk+1), 60% after pk+1, always after
        pk+2, and nobody plays past HC.last (35). Rolled a season ahead: it is his warning (rt), "Thinking of Retiring".
@@ -411,13 +413,15 @@ function youthIntake(job, o = {}) {
   return out;
 }
 /* Up to HC.u20.promote of the Under-20s (by id, in the order given) into the pool, while it has room (HC.max): each keeps his skills,
-   potential and stars (pz), with his first year in the squad (yr) the next. Returns those moved. */
+   potential and stars (pz), with his first year in the squad (yr) the next. o.rel ([[his id, a senior's id]]): the senior paired with him
+   leaves the pool as he joins (the swap, 22 Dec 2026), into o.left when given, so he is promoted with the pool full. Returns those moved. */
 function youthPromote(job, ids, o = {}) {
-  const out = [], max = o.max ?? HC.max;
+  const out = [], max = o.max ?? HC.max, rel = new Map((Array.isArray(o.rel) ? o.rel : []).filter(p => Array.isArray(p) && p.length === 2));
   for (const id of Array.isArray(ids) ? ids : []) {
-    if (out.length >= HC.u20.promote || job.pool.length >= max) break;
-    const at = (job.youth || []).findIndex(m => m.id === id);
-    if (at < 0) continue;
+    if (out.length >= HC.u20.promote) break;
+    const at = (job.youth || []).findIndex(m => m.id === id), s = rel.has(id) ? job.pool.findIndex(m => m.id === rel.get(id)) : -1;
+    if (at < 0 || job.pool.length - (s >= 0 ? 1 : 0) >= max) continue;
+    if (s >= 0) { const g = job.pool.splice(s, 1)[0]; if (Array.isArray(o.left)) o.left.push(g); }
     const m = job.youth.splice(at, 1)[0];
     m.yr = o.yr ?? job.year + 1; m.rt = false;
     job.pool.push(m); out.push(m);
