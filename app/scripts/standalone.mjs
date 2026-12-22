@@ -32,7 +32,8 @@ function clubBase(group,line) {
   if (/league:'Regional 2/.test(line)) return 8;
   if (/league:'Regional 1/.test(line)) return 10;
   if (/league:'National League/.test(line) || ['SCOTLAND','ENGLAND_TWO'].includes(group)) return 11;
-  if (group==='WORLD') return /league:'(?:Serie A Girone|División de Honor B Grupo)/.test(line) ? 10 : 11;   // the world's amateur leagues: Regional 1's points a level under each country's amateur top flight, else National League's (WORLD_BAND, src/ratings.js)
+  if (group==='WORLD' && /league:'South Africa Schools'/.test(line)) return 5;   // South Africa's schools (under-19): the scale's floor, as Counties 3 to 5 (WORLD_BAND, src/ratings.js)
+  if (group==='WORLD') return /league:'(?:Serie A Girone|División de Honor B Grupo|Varsity Shield)/.test(line) ? 10 : 11;   // the world's amateur leagues: Regional 1's points a level under each country's amateur top flight, else National League's (WORLD_BAND, src/ratings.js)
   if (['CLUBS','COUNTIES','LOCAL'].includes(group)) return 8;
   return 14;
 }
@@ -55,6 +56,9 @@ export const LEAGUE_NAMES = {   // the real name: its plain name, then its short
 const WORLD = JSON.parse(fs.readFileSync(path.join(root,'docs/clubs-world.json'),'utf8'));
 for (const l of WORLD.lists) for (const g of l.leagues) LEAGUE_NAMES[g.league]=g.plain.slice();
 export const WORLD_CLUBS = WORLD.clubs.length;
+/* South Africa's clubs, universities and schools (the owner, 21 Dec 2026): the web game shows a side's usual name (webName), the iPhone game
+   its place (name), a town, suburb or ground, or a town and a plain word where two share it (Paarl Gold, Rondebosch High). */
+for (const c of WORLD.clubs) if (c.webName) CLUB_NAMES[c.id]=[c.webName,c.name];
 const SOUTH_AFRICA_TOP = ['South Africa League 1','League 1'];   // its four sides of the United Rugby Championship: still one league with Dublin's for the free tier and the rivals (leagueKin)
 /* The parts of the build, for measuring each alone (the full build has them all): data rewrites the teams' abilities, removes their
    last-season places and records, and empties the bundled rankings and club ratings; feeds turns the results and
@@ -103,7 +107,8 @@ export function standalone({ data = true, feeds = true, names = true, testers = 
     if (js.replace(/LANG_WORDS\.\w+ = \{[^]*?\n\};/g, '').includes('Last Season')) throw Error('Check remaining historic labels');   // the languages' tables keep the phrase as a key only
   }
   if (names) {
-    for (const [id,[was,now]] of Object.entries(CLUB_NAMES)) change(new RegExp("\\{ id:'"+id+"', name:'"+was+"',(?: full:'[^']*',)?"),"{ id:'"+id+"', name:'"+now+"',");
+    const jsq=s=>s.replace(/\\/g,'\\\\').replace(/'/g,"\\'"), req=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');   // a name as the source writes it (Paarl Boys\' High), and as a pattern
+    for (const [id,[was,now]] of Object.entries(CLUB_NAMES)) change(new RegExp("\\{ id:'"+id+"', name:'"+req(jsq(was))+"',(?: full:'[^']*',)?"),"{ id:'"+id+"', name:'"+jsq(now)+"',");
     change(/const SOUTH_AFRICA = \[[^]*?\n\];/,js.match(/const SOUTH_AFRICA = \[[^]*?\n\];/)[0].replaceAll("league:'United Rugby Championship'","league:'"+SOUTH_AFRICA_TOP[0]+"'"));
     change(/t\.league === lg\) out\.add\(keyOf\(t\)\)/,'leagueKin(t.league) === leagueKin(lg)) out.add(keyOf(t))');
     change(/rival = t => !!lg && t\.league === lg;/,'rival = t => !!lg && leagueKin(t.league) === leagueKin(lg);');

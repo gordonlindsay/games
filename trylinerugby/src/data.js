@@ -246,11 +246,12 @@ for (const c of LOCAL_DATA.counties) {    // every other county, A to Z
 }
 /* The world's amateur leagues (the owner, 2026-12-18: top amateur tiers only, roughly levels 2 to 4: France's Pro D2, Nationale and Nationale 2,
    Spain's División de Honor and División de Honor B, Italy's Serie A Elite and Serie A, Japan's League One Division 2 and 3 and its top regional
-   leagues, Argentina's URBA Top 14 and Torneo del Interior A). WORLD.on reads src/clubs-world.js (written from docs/clubs-world.json by
+   leagues, Argentina's URBA Top 14 and Torneo del Interior A; and, 2026-12-21, South Africa's clubs, universities and schools: Western
+   Province's Super League A, the Gold Cup, the Varsity Cup and Shield, and the top schools' 1st XVs). WORLD.on reads src/clubs-world.js (written from docs/clubs-world.json by
    tools/clubs-world.mjs): one National list per league, after every other list, each club under its country on the team screen's ladder
    (LIST_HOME: Spain is the one with no nation's side, so its name and hemisphere are written here). A league's pools, groups or zones are
    its groups on the ladder (slugs: their keys), and a club picked from one plays its whole list. Every name is a place, in the web game and
-   the iPhone game alike. They are off the Championship's National tier but for your own club's list (champComps, src/ui-menus.js), and no
+   the iPhone game alike, but South Africa's, whose usual names the web game shows (the iPhone game, its places: CLUB_NAMES). They are off the Championship's National tier but for your own club's list (champComps, src/ui-menus.js), and no
    career offer comes from them (NATIONAL), as none comes from England's counties. Rated by league and place (WORLD_BAND, src/ratings.js).
    Keys never change, lists only grow. WORLD='{"on":false}' (tools/harness.mjs) is the game before them, list for list. */
 const WORLD = { on:true };
