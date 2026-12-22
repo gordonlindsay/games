@@ -726,6 +726,7 @@ function pageScenes(T, H) {
       click('hw-back'); click(all('#hw-side [data-unit]')[1]); await cap('unit', ['s-coach-watch', 'hw-back']); click('hw-back');
       click('hw-pause'); await cap('paused', 'hw-pause'); click('hw-pause');
       to('half'); await cap('half-time', ['s-coach-watch', 'hw-chart']);
+      click('hw-tac'); await cap('half-tactics', ['s-coach-watch', 'hw-back']); click('hw-back');   // Tactics at the break: the break holds, Pause gone
       click(all('#hw-side [data-talk]')[2]); await cap('half-talk-said', ['s-coach-watch', 'hw-go']);
       click('hw-go'); to('full'); await cap('full-time', ['s-coach-watch', 'hw-chart']);
       click('hw-go'); await cap('result', ['s-coach-result', 'hr-talk']);
