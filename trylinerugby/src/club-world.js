@@ -15,6 +15,11 @@
    - A league's name is read from the data (clubLeagueName: no sponsor's word), never written here, so the iPhone game's plain names show.
    - Strength is read at run time (abilityOf, the rows as this build has them: the web's from last season, the iPhone's generated), never
      from a club's place or record. A level's norm is the mean row of every club of its tier in its pyramid, as the game loads.
+   - Each division stands at least half a pip (CLUB.step) above every division under it and the level under it, a tenth in each ability,
+     so going up is always harder: where the rows give less, every club of that division carries the difference (its lift, clubBaseOf) in
+     club mode only. The iPhone's
+     generated rows give National League 2, National League 1 and England 2 the same points (and France's and Japan's middle levels), so
+     there the lift does the climbing. Quick Match and Career never see it.
 
    A season (the owner: adults home and away, 22 games in a 12-club league and 26 in a 14-club one; Kids each club once):
    - clubRounds(n, single): a Berger table, every club once a round (an odd league a bye), each pair once at home and once away, the second
@@ -44,7 +49,7 @@
    retireRoll) give your own club its youth in Club 2, and a rival's academy here stands for its youth; Tests in the calendar (Club 3)
    read clubRounds' length to place the weeks; money (Club 4) reads a club's tier, never its strength.
    ========================================================= */
-const CLUB = { up:2, down:2, startMin:6, min:6, max:16, history:40 };
+const CLUB = { up:2, down:2, startMin:6, min:6, max:16, history:40, step:0.5 };   // step: the least a level stands above the one under it, in pips
 const CLUB_UNION = { ENG:'eng', FRA:'fra', ESP:'esp', ITA:'ita', JPN:'jpn', ARG:'arg', RSA:'rsa' };   // a union with its own pyramid; every other starts in England's
 /* A league's name as the game shows it in club mode: a sponsor's word after the tier's (an all-capitals word) left out. */
 const clubLeagueName = name => String(name || '').replace(/^([A-Z][a-z]+ \d+) [A-Z]{2,5}(?= )/, '$1');
@@ -70,16 +75,43 @@ function clubWorld() {
     divs.set(d.k, { k:d.k, p:d.p, t:d.t, up:d.up, name, ids, n:ids.length, kids:[] });
   }
   for (const d of divs.values()) if (d.up && divs.has(d.up)) divs.get(d.up).kids.push(d.k);
-  const norms = new Map(), of = new Map();
+  const of = new Map(), tiers = new Map();
   for (const d of divs.values()) for (const id of d.ids) if (!of.has(id)) of.set(id, d.k);
-  for (const d of divs.values()) {
-    const key = d.p + '/' + d.t;
-    if (norms.has(key)) continue;
-    const ids = [...divs.values()].filter(e => e.p === d.p && e.t === d.t).flatMap(e => e.ids), row = {};
-    for (const [k] of ABILITIES) row[k] = ids.reduce((a, id) => a + abilityOf(byId.get(id), k), 0)/Math.max(1, ids.length);
-    norms.set(key, row);
+  for (const d of divs.values()) { const key = d.p + '/' + d.t; tiers.set(key, [...(tiers.get(key) || []), ...d.ids]); }
+  // the lift: each division at least CLUB.step above every division under it and above the level under it, from the floor up, and in
+  // every ability (a fifth of the step each), so a promotion is always to stronger sides whatever a match reads (simMatch leaves Stamina
+  // out). The iPhone's generated rows give National League 2, National League 1 and England 2 the same points, its England 2 the least
+  // Handling of the three, so without it a promotion there made the games easier. Worked out on the rows as club mode reads them (each
+  // ability kept within 1 to 5), so the step holds where one is full. Every club of a division carries its lift wherever it plays.
+  const W = { byId, divs, norms:new Map(), of, lift:new Map() };
+  const mean = (ids, k) => ids.reduce((a, id) => a + clubBaseOf(W, id)[k], 0)/Math.max(1, ids.length);
+  const step = CLUB.step/ABILITIES.length;
+  for (const p of new Set([...divs.values()].map(d => d.p))) {
+    let below = null;
+    for (const t of [...new Set([...divs.values()].filter(d => d.p === p).map(d => d.t))].sort((a, b) => b - a)) {
+      for (const d of [...divs.values()].filter(e => e.p === p && e.t === t)) {
+        const up = {};
+        W.lift.set(d.k, up);
+        for (const [k] of ABILITIES) {
+          up[k] = 0;
+          const want = Math.max(below ? below[k] : -Infinity, ...d.kids.map(c => mean(divs.get(c).ids, k))) + step;
+          for (let i = 0, m = mean(d.ids, k); i < 20 && m < want - 1e-9; i++, m = mean(d.ids, k)) up[k] += want - m;
+        }
+      }
+      const ids = tiers.get(p + '/' + t);
+      below = Object.fromEntries(ABILITIES.map(([k]) => [k, mean(ids, k)]));
+      W.norms.set(p + '/' + t, below);
+    }
   }
-  return (clubWorldCache = { byId, divs, norms, of });
+  W.base = new Map([...of.keys()].map(id => [id, clubBaseOf(W, id)]));   // read once a season per fixture: kept
+  return (clubWorldCache = W);
+}
+/* A club's row in club mode before any drift: its row as this build has it, plus its own division's lift. */
+function clubBaseOf(W, id) {
+  if (W.base && W.base.has(id)) return W.base.get(id);
+  const t = W.byId.get(id), up = W.lift.get(W.of.get(id)) || {}, out = {};
+  for (const [k] of ABILITIES) out[k] = clamp(abilityOf(t || {}, k) + (up[k] || 0), 1, 5);
+  return out;
 }
 const clubDiv = k => clubWorld().divs.get(k) || null;
 const clubNorm = k => { const d = clubDiv(k); return d ? clubWorld().norms.get(d.p + '/' + d.t) : null; };
@@ -145,7 +177,7 @@ function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, se
 }
 /* ---------- strength ---------- */
 function clubRowOf(job, id) {
-  const base = job.made && job.made.id === id ? job.made.row : clubWorld().byId.get(id);
+  const base = job.made && job.made.id === id ? job.made.row : clubBaseOf(clubWorld(), id);
   const d = (job.drift && +job.drift[id]) || 0, out = { id };
   for (const [k] of ABILITIES) out[k] = clamp(abilityOf(base || {}, k) + d/ABILITIES.length, 1, 5);
   return out;
@@ -236,7 +268,8 @@ function clubPool(job) {
   let pool = [];
   for (let a = floor.up ? clubDiv(floor.up) : floor; a && !pool.length; a = a.up ? clubDiv(a.up) : null)
     pool = [...new Set(clubFloorsUnder(a.k).flatMap(d => d.ids).filter(id => !inChain.has(id)))];
-  return pool.sort((a, b) => rateOf(clubRowOf(job, b)) - rateOf(clubRowOf(job, a)) || (a < b ? -1 : 1));
+  const rate = new Map(pool.map(id => [id, rateOf(clubRowOf(job, id))]));
+  return pool.sort((a, b) => rate.get(b) - rate.get(a) || (a < b ? -1 : 1));
 }
 function clubSeasonEnd(job) {
   const n = job.chain.length, tables = job.chain.map((c, i) => clubTable(job, i));

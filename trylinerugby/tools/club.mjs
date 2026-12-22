@@ -75,6 +75,32 @@ if (!CHILD) {
   ok(sc === 'c1-surrey-sussex' && ke === 'c1-kent' && yk === 'c1-yorkshire', `${tag}a county's own Counties 1: Surrey ${sc}, Kent ${ke}, Yorkshire ${yk}`);
   const herts = C.div('c1-hertfordshire').ids[0], east = C.div('jp4-1');
   ok(C.create({ union:'ENG', id:herts }) === null && (east.n >= 6 || C.create({ union:'JPN', id:east.ids[0] }) === null) && C.create({ union:'ENG', id:'NOPE' }) === null, `${tag}no job starts in a league too small (Counties 1 Hertfordshire's ${C.div('c1-hertfordshire').n}, ${C.divName('jp4-1')}'s ${east.n}) or with a club in no pyramid`);
+  // every level at least CLUB.step above the one under it on this build (the iPhone's rows give three of England's levels the same points:
+  // the lift makes the climb), and what a promoted side feels: a side at National League 2 East's norm, in place of each division's weakest
+  const tiers = new Map(); for (const d of DIVS) if (!tiers.has(d.p + '/' + d.t)) tiers.set(d.p + '/' + d.t, d.k);
+  const flat = [], lifts = [], none = { drift:{}, made:null }, dm = (k, a) => C.div(k).ids.reduce((x, id) => x + C.rowOf(none, id)[a], 0)/C.div(k).n;
+  for (const [key, k] of tiers) {
+    const [p, t] = key.split('/'), under = tiers.get(p + '/' + (+t + 1));
+    if (under && KEYS.some(a => C.norm(k)[a] < C.norm(under)[a] + C.CLUB.step/5 - 1e-6)) flat.push(`level ${C.divName(under)} to ${C.divName(k)}: ${KEYS.map(a => a + ' ' + C.norm(under)[a].toFixed(2) + ' to ' + C.norm(k)[a].toFixed(2)).join(', ')}`);
+  }
+  for (const d of DIVS) {
+    if (sum(W.lift.get(d.k)) > 1e-9) lifts.push(`${C.divName(d.k)} +${sum(W.lift.get(d.k)).toFixed(2)}`);
+    for (const c of d.kids) if (KEYS.some(a => dm(d.k, a) < dm(c, a) + C.CLUB.step/5 - 1e-6)) flat.push(`${C.divName(c)} to ${C.divName(d.k)}: ${KEYS.map(a => a + ' ' + dm(c, a).toFixed(2) + ' to ' + dm(d.k, a).toFixed(2)).join(', ')}`);
+  }
+  ok(!flat.length, `${tag}every division and every level at least ${C.CLUB.step} pips above each one under it, ${C.CLUB.step/5} in each of the five, in every pyramid${flat.length ? ': ' + flat.slice(0, 4).join('; ') : ''}; lifted in club mode (${lifts.length} of ${DIVS.length} divisions): ${lifts.slice(0, 12).join(', ') || 'none'}${lifts.length > 12 ? ' and more' : ''}`);
+  const feel = k => {
+    let w = 0, dr = 0, n = 0;
+    for (let s = 1; s <= (CHILD ? 100 : 200); s++) {
+      const j = C.create({ union:'ENG', county:'SUR', made:{ name:'Test', id:'YOU', row:C.norm('nl2-east') }, seed:s }), i = j.chain.findIndex(c => c.k === k), you = j.id;
+      const weak = j.chain[i].ids.filter(x => x !== you).sort((a, b) => X.rateOf(C.rowOf(j, a)) - X.rateOf(C.rowOf(j, b)) || (a < b ? -1 : 1))[0];
+      j.chain[0].ids = j.chain[0].ids.filter(x => x !== you).concat(weak); j.chain[i].ids = j.chain[i].ids.filter(x => x !== weak).concat(you);
+      const fx = C.fixtures(j, i);
+      fx.forEach((rd, r) => rd.forEach((p, f) => { if (!p.includes(you)) return; const m = C.result(j, i, r, f, fx), us = p[0] === you ? m.hs : m.as, th = p[0] === you ? m.as : m.hs; n++; if (us > th) w++; else if (us === th) dr++; }));
+    }
+    return 100*(w + dr/2)/n;
+  };
+  const fe = ['nl2-east', 'nl1', 'en2'].map(feel);
+  ok(fe[0] > fe[1] && fe[1] > fe[2], `${tag}going up is harder (one level and two): a side at National League 2 East's norm wins ${fe.map((x, i) => `${x.toFixed(1)}% in ${C.divName(['nl2-east', 'nl1', 'en2'][i])}`).join(', ')}`);
   const offers = C.offers({ union:'ENG', county:'SUR', seed:4 }), sd = C.div(sc);
   const weak = sd.ids.slice().sort((a, b) => X.rateOf(W.byId.get(a)) - X.rateOf(W.byId.get(b)) || (a < b ? -1 : 1)).slice(0, Math.ceil(sd.n/2));
   ok(offers.length === 3 && new Set(offers).size === 3 && offers.every(id => weak.includes(id)) && JSON.stringify(offers) === JSON.stringify(C.offers({ union:'ENG', county:'SUR', seed:4 })), `${tag}three offers from the bottom half of the county's Counties 1, the same for the same seed: ${offers.join(', ')}`);
