@@ -268,8 +268,16 @@ function hcSheetOk(hc, s) {
   return s.xi.every(id => squad.has(id) && hcFree(hcMan(hc, id)) || (squad.has(id) && hcFreeCount(hc) < HC.xi)) && s.xi.includes(s.c) && s.xi.includes(s.k);
 }
 const hcFreeCount = hc => hcSquadMen(hc).filter(hcFree).length;
+/* The window's last Test is next: a Championship's 5th round, the Summer Tests' last, a World Cup final. */
+function hcLastTest(hc) {
+  const f = hcAhead(hc); if (!f) return false;
+  if (f.kind === 'champ') return f.round >= 4;
+  if (f.kind === 'summer') return f.round >= hc.tests.fixtures.length - 1;
+  const K = careerCups(), x = K && hc.cup ? K.cupFixture(hc.cup) : null;
+  return !!(x && x.ko && x.label === 'Final');
+}
 function hcPickForMe(hc) {                             // the seven, captain and kicker Pick For Me makes from the 12
-  const men = hcSquadMen(hc), xi = hcPickSeven(men);
+  const men = hcSquadMen(hc), xi = hcPickSeven(men, !hcLastTest(hc));   // no rest margin in a window's last Test
   for (let s = 1; s <= HC.xi; s++) if (!xi[s - 1]) xi[s - 1] = men.filter(m => !xi.includes(m)).sort((a, b) => hcRating(b, s) - hcRating(a, s))[0] || null;   // more knocked than the 12 can cover: one plays on
   const ids = xi.map(m => m && m.id);
   return { xi:ids, c:(hcPickCaptain(xi) || {}).id, k:(hcPickKicker(xi) || {}).id };

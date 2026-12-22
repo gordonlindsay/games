@@ -215,17 +215,20 @@ const hcFree = m => !!m && !m.knock;                  // a man who can be picked
 const hcFitOf = rs => ((rs | 0) >= HC.run[1] ? 2 : (rs | 0) >= HC.run[0] ? 1 : 0);
 /* What Pick For Me reads him as at a shirt: his rating there today, less HC.rest when he is Tired or Spent, so a fresh man close to him
    plays and he rests. Who is picked only: the side plays at their ratings (hcBlend). */
-const hcPickVal = (m, shirt) => hcRating(m, shirt) - HC.rest[clamp(m.fit | 0, 0, 2)];
+const hcPickVal = (m, shirt, rest = true) => hcRating(m, shirt) - (rest ? HC.rest[clamp(m.fit | 0, 0, 2)] : 0);
 /* The seven from these men: each shirt's own best first, then the rest by rating at the shirt, then any swap of two that helps, each man
-   read as Pick For Me reads him (hcPickVal: a tired man rested where cover is close). */
-function hcPickSeven(men) {
+   read as Pick For Me reads him (hcPickVal: a tired man rested where cover is close). rest false (a window's last Test, hcLastTest): no
+   margin, each man at his rating today, Tired and Spent costs and all. A rest is worth its margin only for the Tests after it (a Tired man
+   played on is Spent next time, his run going on); after a window's last Test everyone is Fresh again anyway (the review of 22 Dec 2026:
+   a Tired 87 benched for an 84 in a Test with nothing after it). */
+function hcPickSeven(men, rest = true) {
   const can = men.filter(hcFree), xi = Array(HC.xi).fill(null), taken = new Set();
   for (let s = 1; s <= HC.xi; s++) {
-    const own = can.filter(m => m.pos === s && !taken.has(m.id)).sort((a, b) => hcPickVal(b, s) - hcPickVal(a, s))[0];
+    const own = can.filter(m => m.pos === s && !taken.has(m.id)).sort((a, b) => hcPickVal(b, s, rest) - hcPickVal(a, s, rest))[0];
     if (own) { xi[s - 1] = own; taken.add(own.id); }
   }
   for (let s = 1; s <= HC.xi; s++) if (!xi[s - 1]) {
-    const best = can.filter(m => !taken.has(m.id)).sort((a, b) => hcPickVal(b, s) - hcPickVal(a, s))[0];
+    const best = can.filter(m => !taken.has(m.id)).sort((a, b) => hcPickVal(b, s, rest) - hcPickVal(a, s, rest))[0];
     if (best) { xi[s - 1] = best; taken.add(best.id); }
   }
   for (let pass = 0; pass < 3; pass++) {               // a swap with a man left out, or between two shirts, that adds up to more
@@ -235,7 +238,7 @@ function hcPickSeven(men) {
       for (const m of can) {
         if (m === cur) continue;
         const at = xi.indexOf(m);
-        const now = hcPickVal(cur, s) + (at >= 0 ? hcPickVal(m, at + 1) : 0), then = hcPickVal(m, s) + (at >= 0 ? hcPickVal(cur, at + 1) : 0);
+        const now = hcPickVal(cur, s, rest) + (at >= 0 ? hcPickVal(m, at + 1, rest) : 0), then = hcPickVal(m, s, rest) + (at >= 0 ? hcPickVal(cur, at + 1, rest) : 0);
         if (then > now) { xi[s - 1] = m; if (at >= 0) xi[at] = cur; better = true; break; }
       }
     }

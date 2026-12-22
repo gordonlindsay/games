@@ -64,6 +64,24 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   ok(rested >= 10 && kept >= 1 && !wrong, `a starter made Tired: Pick For Me rests him for close cover (${rested} of 30), keeps him where none is close (${kept}), never rests one far better than the cover (${wrong})`);
 }
 
+// 2b. the window's last Test (the review of 22 Dec 2026: a Tired 87 benched for an 84): no rest margin, nothing after it to rest for
+{
+  let tried = 0, wrong = 0, rest = 0;
+  for (let seed = 1; seed <= 24; seed++) {
+    fresh(['ENG', 'FRA', 'IRE', 'SCO'][seed % 4], seed);
+    while (H.ahead(hc()) && H.ahead(hc()).round < 4) { hc().sheet = null; H.sim(); }
+    if (!H.ahead(hc()) || !H.lastTest(hc())) continue;
+    hc().sheet = null;
+    const s = sheet(), n = 1 + (seed % 7), id = s.xi[n - 1], m = man(id);
+    m.rs = 3; m.fit = 1; tried++;
+    const pf = H.pickForMe(hc()).xi, flat = H.pickSeven(H.squadMen(hc()), false).map(x => x && x.id);
+    if (JSON.stringify(pf) !== JSON.stringify(flat)) wrong++;
+    if (!pf.includes(id)) rest++;
+    m.rs = 0; m.fit = 0;
+  }
+  ok(tried >= 20 && !wrong, `the window's last Test: Pick For Me picks on ratings today alone (${tried} Tests, ${wrong} otherwise; a Tired starter left out ${rest} times, only where cover is better today)`);
+}
+
 // 3. the places, and every swap keeping seven
 {
   fresh('IRE', 7); hc().sheet = null;
