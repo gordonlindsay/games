@@ -14,7 +14,8 @@
 //   5. the event timeline: its tally is the result (score, tries, deeds); the same seed the same match to the byte; the global random
 //      never touched (rnd and Math.random)
 //   6. levers (Stage 5's tactics): none is the Instant match exactly, the match before the first lever unchanged, at most two plans a
-//      half each (a third ignored), a plan moves what it says (Kick for Territory kicks more)
+//      half each (a third ignored), a plan moves what it says (Kick for Territory kicks more), and G4: each plan held by one of two equal
+//      sides wins within half a point of Balanced at 4 a pip, from kick-off and from half time, and within a point at 3 and at 5
 //   7. speed: under 2 ms a match (a Mac's)
 //   8. G9 (the design doc): a 12-year all-Instant run for six nations over 50 seeds, each nation's finishing place and the blend against
 //      its row; the model no further from rating rank than simMatch was (pinned below), the blend unchanged (the growth engine's); and
@@ -236,7 +237,26 @@ const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, sid
   }
   ok(k1 > k0*1.5, `Kick for Territory kicks more: ${(k1/4000).toFixed(2)} kicks a match against ${(k0/4000).toFixed(2)}`);
   ok(Object.keys(H.PLANS).join() === 'standard,direct,wide,territory' && canon(H.PLANS.standard) === '{}', 'the plans: Balanced moves nothing, Keep It Tight, Play Wide, Kick for Territory');
-
+  // G4 (the design doc, Stage 5's gate, held from now: the plans ship here as its hook): each plan, held by one of two equal sides from
+  // kick-off (or from half time), wins within half a point of Balanced (the bounds below). Each plan for side a and for side b on the
+  // same seeds, so the draw's own lean cancels. The review of 22 Dec 2026 found Keep It Tight +4 and Kick for Territory -10 to -15
+  const g4 = (plan, lv, t, n = 15000) => {
+    const S = { row:row({ pace:lv, power:lv, handling:lv, kicking:lv, stamina:lv }) };
+    let pts = 0;
+    for (let i = 0; i < n; i++) {
+      const a = H.model(S, S, { seed:i, levers:[{ t, side:0, plan }] }), b = H.model(S, S, { seed:i, levers:[{ t, side:1, plan }] });
+      pts += (a.score[0] > a.score[1]) + (a.score[0] === a.score[1])/2 + (b.score[1] > b.score[0]) + (b.score[1] === b.score[0])/2;
+    }
+    return pts/(2*n);
+  };
+  // at 4 a pip (from kick-off and from half time) within half a point, over 20,000 pairs; at 3 and at 5 (where both sides have all six
+  // stars) within a point, over 15,000: a measure's own spread is about 0.3 points at 15,000 pairs, and a plan's worth moves a little with
+  // the level (Kick for Territory about -0.5 at 3 and at 5, +0.3 at 4, over 60,000 pairs: kicking's metres against the ball's worth)
+  const pts = x => (x >= 0.5 ? '+' : '') + (100*(x - 0.5)).toFixed(2);
+  for (const plan of ['direct', 'wide', 'territory']) {
+    const four = [g4(plan, 4, 0, 20000), g4(plan, 4, 0.5, 20000)], ends = [g4(plan, 3, 0, 15000), g4(plan, 5, 0, 15000)];
+    ok(four.every(x => Math.abs(x - 0.5) <= 0.005) && ends.every(x => Math.abs(x - 0.5) <= 0.01), `G4 ${plan} against Balanced: ${four.map(pts).join(' and ')} points at 4 a pip from kick-off and from half time (within 0.5), ${ends.map(pts).join(' and ')} at 3 and at 5 (within 1)`);
+  }
 }
 
 // 7. speed

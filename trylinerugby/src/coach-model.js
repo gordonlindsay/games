@@ -86,13 +86,17 @@ const HCM = {
   levers:2,                                            // tactics changes a half for each side (Stage 5)
 };
 const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
-/* The plans Stage 5's Tactics offers (CPU_PLANS' own names, src/opposition.js), each a trade-off: a lift and its cost, in logits on the
-   contests above, the chance of a kick and the carriers' lean. Balanced is the default and moves nothing. */
+/* The plans Stage 5's Tactics offers (CPU_PLANS' own names, src/opposition.js), each a trade-off that nets out (G4: held all match by one
+   of two equal sides, each wins within half a point of Balanced at 4 a pip and within a point at 3 and 5, tools/coach-model.mjs): a lift
+   and its cost, in logits on the contests above (lb a line break, err a knock-on, to a turnover), kick the chance of a kick for territory
+   (zone: from inside this), gain its metres, fwd the forwards' share of the carries (none uses it: a lean to the backs or the forwards
+   moved the carries onto or off a side's starred men, so the plan's worth followed its stars). Balanced is the default and moves nothing.
+   A kick for territory is worth about the ball it gives away (HCM.kick.gain), so kicking more or less is no lever on its own. */
 const HCM_PLANS = {
   standard:{},
-  direct:{ lb:-0.15, err:-0.2, to:-0.12, kick:0.6, fwd:1.4 },        // Keep It Tight
-  wide:{ lb:0.2, err:0.18, to:0.08, kick:0.8, fwd:0.7 },            // Play Wide
-  territory:{ kick:2.2, zone:50, lb:-0.05 },                         // Kick for Territory
+  direct:{ lb:-0.24, err:-0.2, to:-0.12 },                // Keep It Tight: fewer knock-ons and turnovers, fewer line breaks
+  wide:{ lb:0.2, err:0.22, to:0.08 },                      // Play Wide: more line breaks, more knock-ons and turnovers
+  territory:{ kick:2.2, zone:50, gain:2.45 },              // Kick for Territory: kicks more, from further out, a little longer
 };
 const HCM_CARRY = [1.0, 0.9, 1.0, 0.55, 0.7, 1.0, 0.9];   // who carries, by shirt (forwards' share moved by a plan's fwd)
 const HCM_TACKLE = [1.0, 1.0, 1.0, 0.8, 0.7, 1.0, 0.8];   // who makes the tackle
@@ -202,7 +206,7 @@ function modelMatch(a, b, o = {}) {
     const s = att, A = sides[s], B = sides[1 - s], P = A.plan;
     const zone = P.zone || HCM.kick.zone;
     if (x < zone && R() < HCM.kick.p*(P.kick || 1)) {                       // a kick for territory: the ball to the other side
-      const f = HCM.kick.by - 1, kick = A.ab[3][f] - fat(A, f)*0.5, gain = HCM.kick.gain + HCM.kick.per*(kick - 3) + (A.boot[f] ? HCM.kick.boot : 0) + (R() - 0.5)*HCM.kick.spread;
+      const f = HCM.kick.by - 1, kick = A.ab[3][f] - fat(A, f)*0.5, gain = HCM.kick.gain + HCM.kick.per*(kick - 3) + (A.boot[f] ? HCM.kick.boot : 0) + (P.gain || 0) + (R() - 0.5)*HCM.kick.spread;
       ev('kick', s, f + 1, null);
       x = clamp(x + gain, x + 5, 95); turnOver(); c += HCM.dt.kick;
       return 'dead';
