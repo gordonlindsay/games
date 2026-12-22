@@ -2535,6 +2535,10 @@ LANG_WORDS.fr = {
   "Best Fit":"Meilleur choix",
   "{0} and {1} swap shirts.":"{0} et {1} échangent leurs maillots.",
   "{0} on, {1} off.":"{0} entre, {1} sort.",
+  "Your seven from the last Test.":"Votre sept du dernier Test.",
+  "Knock: {0} off, {1} on.":"Touché : {0} sort, {1} entre.",
+  "Tired: {0}":"Fatigué : {0}",
+  "Spent: {0}":"Épuisé : {0}",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4851,6 +4855,10 @@ LANG_WORDS.es = {
   "Best Fit":"Mejor opción",
   "{0} and {1} swap shirts.":"{0} y {1} cambian de camiseta.",
   "{0} on, {1} off.":"Entra {0}, sale {1}.",
+  "Your seven from the last Test.":"Tu siete del último Test.",
+  "Knock: {0} off, {1} on.":"Tocado: sale {0}, entra {1}.",
+  "Tired: {0}":"Cansado: {0}",
+  "Spent: {0}":"Agotado: {0}",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -7167,6 +7175,10 @@ LANG_WORDS.it = {
   "Best Fit":"Scelta migliore",
   "{0} and {1} swap shirts.":"{0} e {1} si scambiano la maglia.",
   "{0} on, {1} off.":"Entra {0}, esce {1}.",
+  "Your seven from the last Test.":"Il tuo sette dell’ultimo Test.",
+  "Knock: {0} off, {1} on.":"Acciaccato: esce {0}, entra {1}.",
+  "Tired: {0}":"Stanco: {0}",
+  "Spent: {0}":"Sfinito: {0}",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -9483,6 +9495,10 @@ LANG_WORDS.ja = {
   "Best Fit":"最適",
   "{0} and {1} swap shirts.":"{0}と{1}が背番号を交換。",
   "{0} on, {1} off.":"{0}が入り、{1}が下がる。",
+  "Your seven from the last Test.":"前のテストマッチと同じ先発7人。",
+  "Knock: {0} off, {1} on.":"負傷：{0}に代わり{1}。",
+  "Tired: {0}":"疲労：{0}",
+  "Spent: {0}":"限界：{0}",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -19999,10 +20015,13 @@ function modelTally(events, win) {
      his 4th), Spent from his 4th, Fresh again after a Test off; slight (HC.fit). Before, one start made a man Tired, so after one Test
      nearly the whole seven was, and Pick For Me kept them (Tired cost less than the next man's gap); now Pick For Me rests a Tired or
      Spent man for a fresh one close to him (HC.rest).
-   - Every Test opens on Pick For Me's seven (hc.sheet is dropped after each Test, as before), resting the tired, with your captain and
-     kicker kept while in it (hc.pref). Changes by hand last for the Test they are made for: fitness and knocks move after every Test, so a
-     seven carried on is the one most likely to field a player you did not mean to. The sheet says who was rested (hcRested), and Pick For
-     Me always answers how many changes it made.
+   - Two ways to pick, and the sheet shows which: Pick For Me (its button pressed, no sheet set) picks the seven afresh for every Test,
+     resting the tired, with your captain and kicker kept while in it (hc.pref); a seven you change by hand (hc.sheet) stays yours from Test
+     to Test in the window until you press Pick For Me (hcCarry). The review of 22 Dec 2026 found the first build put a hand-picked seven
+     back to Pick For Me's after every Test, saying so only to a screen reader and tagging the player taken out Rested, which is the owner's
+     own complaint ("I select ... but then on match days"). Nothing changes unseen: a carried seven loses a player with a knock to the
+     bench's best fit at that shirt, and the sheet opens saying so, and who in it is Tired or Spent; Pick For Me's seven says who it rested
+     (hcRested: only the Tired and Spent), and Pick For Me always answers how many changes it made.
    - Changes are swaps that keep seven (hcSwapMen): two starters trade shirts, or a bench player comes on for a starter.
    ========================================================= */
 const HC_WINDOWS = { champ:K_('Championship'), summer:K_('Summer Tests'), world:K_('World Cup') };
@@ -20191,12 +20210,36 @@ function hcSheet(hc) {
   if (!kids && p) { if (s.xi.includes(p.c)) s.c = p.c; if (s.xi.includes(p.k)) s.k = p.k; }
   return s;
 }
-/* Pick For Me on the team sheet: its seven, captain and kicker, and your own picks of captain and kicker forgotten. */
+/* Pick For Me on the team sheet: its seven, captain and kicker, picked afresh for every Test from now (no sheet set), and your own picks of
+   captain and kicker forgotten. */
 function hcAuto() {
   const hc = headCoach;
   if (practice || !hc || hc.stage !== 'tests') return false;
-  hc.pref = { c:null, k:null };
-  return hcSheetSet(hcPickForMe(hc));
+  hc.pref = { c:null, k:null }; hc.sheet = null; hcCarried = null;
+  save();
+  return true;
+}
+/* After a Test (hcRecord): a seven set by hand carries into the window's next Test (Pick For Me's is picked afresh). A player in it with a
+   knock goes off for the fittest cover, the bench's best at that shirt today, the captain and kicker following as a swap's do (yours kept
+   while in the seven; else the armband stays, and the boot goes to the best kicker). hcCarried says what it did, for the sheet's note: the
+   Test it is for, and each [off, on]. On Kids, at a window's end, or with no cover, no sheet: Pick For Me's. */
+let hcCarried = null;
+function hcCarry(hc) {
+  hcCarried = null;
+  const s = hc.sheet, f = hcAhead(hc);
+  hc.sheet = null;
+  if (!s || !f || hcKidsOn()) return;
+  const xi = s.xi.slice(), ko = [];
+  for (let i = 0; i < xi.length; i++) {
+    if (hcFree(hcMan(hc, xi[i]))) continue;
+    const b = hcSquadMen(hc).filter(m => hcFree(m) && !xi.includes(m.id)).sort((x, y) => hcRating(y, i + 1) - hcRating(x, i + 1) || x.id - y.id)[0];
+    if (b) { ko.push([xi[i], b.id]); xi[i] = b.id; }
+  }
+  const men = xi.map(id => hcMan(hc, id)), p = hc.pref || {};
+  const next = { xi, c:p.c != null && xi.includes(p.c) ? p.c : xi.includes(s.c) ? s.c : hcPickCaptain(men).id, k:p.k != null && xi.includes(p.k) ? p.k : hcPickKicker(men).id };
+  if (!hcSheetOk(hc, next)) return;
+  hc.sheet = next;
+  hcCarried = { at:f.kind + ':' + f.round, ko };
 }
 function hcSheetMen(hc, s) { return { xi:s.xi.map(id => hcMan(hc, id)), c:hcMan(hc, s.c), k:hcMan(hc, s.k) }; }
 function hcSheetSet(s) {
@@ -20258,15 +20301,24 @@ function hcBench(hc, s) {
   s = s || hcSheet(hc);
   return hcSquadMen(hc).filter(m => !s.xi.includes(m.id)).sort((x, y) => x.pos - y.pos || hcRating(y, y.pos) - hcRating(x, x.pos) || x.id - y.id);
 }
-/* Who started the last Test and is not in this seven, fit to play: rested (their run of starts in a row says who started it, hcRecord). On
-   Kids nobody's run counts, so nobody. */
+/* Who is resting: Tired or Spent (a run of starts in a row, so they started the last Test), fit, and not in this seven. Never a player
+   who is Fresh: one left out for someone better is not resting (the review of 22 Dec 2026: a player brought on by hand and back on the
+   bench next Test was tagged Rested after one start). On Kids nobody's run counts, so nobody. */
 function hcRested(hc, s) {
   hc = hc || headCoach; s = s || hcSheet(hc);
   if (!hc || !s || hcKidsOn()) return [];
-  return hcSquadMen(hc).filter(m => (m.rs | 0) > 0 && !s.xi.includes(m.id) && hcFree(m));
+  return hcSquadMen(hc).filter(m => (m.fit | 0) > 0 && !s.xi.includes(m.id) && hcFree(m));
 }
-function hcCaptainSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.c = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), c:id }; save(); return true; }
-function hcKickerSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.k = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), k:id }; save(); return true; }
+/* The armband or the boot to one of the seven, kept for every Test while they are in it (hc.pref). Under Pick For Me (no sheet set) it is
+   only that: the seven stays Pick For Me's, picked afresh each Test; with a seven of your own it is set on it too. */
+function hcLeaderSet(id, key) {
+  const hc = headCoach, s = hc && hc.stage === 'tests' && !practice ? hcSheet(hc) : null;
+  if (!s || !s.xi.includes(id)) return false;
+  if (hc.sheet) { s[key] = id; if (!hcSheetSet(s)) return false; }
+  hc.pref = { c:null, k:null, ...(hc.pref || {}), [key]:id }; save();
+  return true;
+}
+const hcCaptainSet = id => hcLeaderSet(id, 'c'), hcKickerSet = id => hcLeaderSet(id, 'k');
 /* The two or three men a shirt can have from the 12, best first, with their rating there: the shirt picker. */
 function hcShirtOptions(shirt, hc = headCoach) { return hc ? hcShirtMen(hcSquadMen(hc), shirt).map(m => ({ id:m.id, rating:hcRating(m, shirt) })) : []; }
 /* The squad's mood, -1 to 1: its form, the captain's counted twice. */
@@ -20626,7 +20678,7 @@ function hcRecord(hc, f, r, o) {
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
   for (const m of hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(HC_NEWS_LINES.knock, hcName(m)));   // no knock in the window's last Test: the break serves it
   const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
-  hc.sheet = null;
+  hcCarry(hc);                                         // a seven of your own carries to the next Test, a knock covered; Pick For Me's is picked afresh
   if (!hcAhead(hc)) hc.stage = 'done';
   hc.live = null;
   const pom = hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name, o.model);
@@ -20864,6 +20916,7 @@ function hcSkip(to, stops) {
           if (captain == null || !led.has(captain) || led.get(s.c) >= led.get(captain)) { captain = s.c; capName = hcName(hcMan(hc, s.c)); }
         }
         const card = hcSim();
+        hc.sheet = null;                               // Pick For Me picks every seven a skip plays after its first (a seven of your own carries only Test by Test)
         if (!card) { stopAt('locked'); break; }
         const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd';
         out.tests++; out[res]++; mine[res]++;
@@ -40289,10 +40342,24 @@ function hcSheetOpen(open = 0) {                       // open: a player to have
   const s = hcSheet(hc), keep = open && typeof open === 'object' ? open : null;
   hkPick = keep && keep.pick && !hkKids() && hcSquadMen(hc).some(m => m.id === keep.pick && hcFree(m)) ? keep.pick : null;
   hkCmp = null; hkLead = null; hkDrag = null; hkDown = null; hkFlash = [];
-  hkNote = keep && keep.note ? keep.note : null;
+  hkNote = keep && keep.note ? keep.note : hzOpenNote(hc, s);
   hkSheetAt = performance.now(); renderHcSheet(); careerShow('s-coach-sheet'); hzLayout();
-  const rested = hcRested(hc, s);
-  if (!keep && rested.length) hzSay(T_('Rested: {0}', rested.map(hcName).join(', ')));
+  if (!keep && hkNote) hzSay(hkNote.text);
+}
+/* What the sheet says as it opens, in the note on the pitch (the review of 22 Dec 2026: a seven changed by hand was put back after the
+   Test with no word on screen). A seven of your own carried from the last Test says so, and each knock it covered; then who in it is
+   Tired or Spent (yours to rest: Pick For Me would). Pick For Me's own seven says who it rested. Nothing on Kids. */
+function hzOpenNote(hc, s) {
+  if (hkKids()) return null;
+  const f = hcAhead(hc), C = hc.sheet && hcCarried && f && hcCarried.at === f.kind + ':' + f.round ? hcCarried : null, say = [];
+  const names = men => men.map(hcName).join(', '), name = id => hcName(hcMan(hc, id));
+  if (C) say.push(T_('Your seven from the last Test.'), ...C.ko.map(([off, on]) => T_('Knock: {0} off, {1} on.', name(off), name(on))));
+  if (hc.sheet) {
+    const men = s.xi.map(id => hcMan(hc, id)).filter(Boolean), tired = men.filter(m => m.fit === 1), spent = men.filter(m => m.fit === 2);
+    if (tired.length) say.push(T_('Tired: {0}', names(tired)));
+    if (spent.length) say.push(T_('Spent: {0}', names(spent)));
+  } else { const r = hcRested(hc, s); if (r.length) say.push(T_('Rested: {0}', names(r))); }
+  return say.length ? { text:say.join(' '), undo:null } : null;
 }
 /* The fitness chip: bars, a word and a colour (Fresh, Tired, Spent, Knock). */
 function hzFit(m) {
@@ -40328,7 +40395,7 @@ function renderHcSheet() {
   $('hz-title').textContent = T_('v {0}', sideName(f.teams[f.opp]));
   $('hz-vs').innerHTML = `${jerseyRated(hcSideFor(hc, f, S.s))}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
   $('hz-auto').hidden = kids;
-  const own = !kids && S.s.xi.join() === hcPickForMe(hc).xi.join();   // the seven is Pick For Me's own: its button pressed
+  const own = !kids && !hc.sheet;                     // Pick For Me picks the seven for every Test (no seven of your own set): its button pressed
   $('hz-auto').setAttribute('aria-pressed', String(own)); $('hz-auto').classList.toggle('on', own);
   $('hz-pitch').innerHTML = S.men.xi.map((m, i) => (m ? hzCard(m, i + 1, S, me) : '')).join('') + `<div class="hz-note" id="hz-note">${hzNoteHtml(S)}</div>`;
   $('hz-pitch').setAttribute('aria-label', T_('Your Seven'));
@@ -41629,7 +41696,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     POOLS:HC_NAME_POOLS, FROM:HC_NAME_FROM, DENY:HC_NAME_DENY, SPONSOR:HC_NAME_SPONSOR, nameOk:hcNameOk, nameKey:hcNameKey, deny:hcDeny, nameDraw:hcNameDraw, name:hcName, rng:hcRng, row:hcRow, pts:hcPts, cap:hcCap,
     poolNew:hcPoolNew, calibrate:hcCalibrate, firstSeven:hcFirstSeven, blendOf:hcBlendOf, manAbility:hcManAbility, rating:hcRating, overall:hcOverall, pickSeven:hcPickSeven, pickSquad:hcPickSquad, starsOf:hcStarsOf, develop:hcDevelop, academy:hcAcademy, fitness:hcFitness, formPlayed:hcFormPlayed, kickers:hcKickers, pickKicker:hcPickKicker, pickCaptain:hcPickCaptain, calTarget:hcCalTarget, careerKicker, careerGoalNat,
     get:() => headCoach, set:v => { headCoach = v; }, clean:cleanCoach, nations:hcNations, nation:hcNation, defaultNation:hcDefaultNation, calendar:hcCalendar, create:hcNew, start:hcStart, end:hcEnd, open:hcOpen, locked:hcLocked, free:storeCoachFree,
-    ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, auto:hcAuto, kids:hcKids, swap:hcSwap, swapMen:hcSwapMen, places:hcPlaces, sheetPlaces:hcSheetPlaces, bench:hcBench, rested:hcRested, fitOf:hcFitOf, pickVal:hcPickVal, sheetSnap:hcSheetSnap, sheetRestore:hcSheetRestore, captain:hcCaptainSet, kicker:hcKickerSet, recordAs:hcRecord, openWindow:hcOpenWindow,
+    ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, auto:hcAuto, kids:hcKids, swap:hcSwap, swapMen:hcSwapMen, places:hcPlaces, sheetPlaces:hcSheetPlaces, bench:hcBench, rested:hcRested, fitOf:hcFitOf, pickVal:hcPickVal, carry:hcCarry, carried:() => hcCarried, sheetSnap:hcSheetSnap, sheetRestore:hcSheetRestore, captain:hcCaptainSet, kicker:hcKickerSet, recordAs:hcRecord, openWindow:hcOpenWindow,
     shirtOptions:hcShirtOptions, mood:hcMood, blend:hcBlend, sideFor:hcSideFor, play:hcPlay, arm:hcArm, sim:hcSim, record:hcRecordResult, last:() => hcLast, outcome:hcOutcome, target:hcTargetFor, targetLine:hcTargetLine, targetText:hcTargetText,
     advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
     LAYERS:HC_LAYERS, SKIP_TO:HC_SKIP_TO, STOPS:HC_STOPS, STOP_LINES:HC_STOP_LINES, seedFor:hcSeedFor, seeded:hcSeeded, liveMark:hcLiveMark, liveTick:hcLiveTick, LAST_PLAY:HC_LAST_PLAY, resolveLive:hcResolveLive, liveLoad:hcLiveLoad, liveClean:hcLiveClean, skip:hcSkip, skipClean:hcSkipClean, starIds:hcStarIds,

@@ -2313,4 +2313,8 @@ LANG_WORDS.ja = {
   "Best Fit":"最適",
   "{0} and {1} swap shirts.":"{0}と{1}が背番号を交換。",
   "{0} on, {1} off.":"{0}が入り、{1}が下がる。",
+  "Your seven from the last Test.":"前のテストマッチと同じ先発7人。",
+  "Knock: {0} off, {1} on.":"負傷：{0}に代わり{1}。",
+  "Tired: {0}":"疲労：{0}",
+  "Spent: {0}":"限界：{0}",
 };

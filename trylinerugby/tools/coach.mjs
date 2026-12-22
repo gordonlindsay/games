@@ -400,7 +400,7 @@ function playTest(real, kicker) {
   // by hand put right as the job's screens open
   for (const id of H.sheet(H.get()).xi) H.man(H.get(), id).rs = 4;   // (22 Dec 2026) Spent comes from a run of starts now: the seven on their 5th running
   H.HC.knock = 1; H.sim(); H.HC.knock = knock0;
-  const j = H.get(), s3 = H.sheet(j); H.captain(s3.xi.find(id => id !== s3.c));
+  const j = H.get(), s3 = H.sheet(j); H.swapMen(s3.xi[1], s3.xi[2]); H.captain(H.sheet(j).xi.find(id => id !== H.sheet(j).c));   // a seven of your own (a captain alone leaves Pick For Me's since 22 Dec 2026)
   ok(j.pool.some(m => m.knock) && j.pool.some(m => m.fit > 1) && j.sheet, 'a grown-up\'s Test: knocks, Spent men and a sheet picked by hand');
   st.kids = true; st.diff = 0; H.hub();
   ok(!j.pool.some(m => m.knock || m.fit > 1) && !j.sheet && canon(H.sheet(j)) === canon(H.pickForMe(j)), 'Kids switched on: at the hub every knock served, nobody past Tired (nobody Tired at all since the match-day sheet), and the sheet Pick For Me\'s');

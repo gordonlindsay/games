@@ -114,13 +114,46 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   ok(!H.sheetRestore(u), 'an Undo never reaches past the Test it was for');
 }
 
-// 4. the carried-sheet rule: a hand change lasts one Test, then Pick For Me's seven again
+// 4. the carried-sheet rule (the review of 22 Dec 2026: a seven changed by hand went back to Pick For Me's after the Test, said only to a
+// screen reader, and the player taken out was tagged Rested): a seven of your own stays yours from Test to Test until Pick For Me is
+// pressed, a knock in it covered by the bench's best at that shirt, and the sheet says so on screen as it opens; Pick For Me's own seven
+// is picked afresh for each Test; only the Tired and Spent are ever Rested
 {
+  const k0 = HC.knock; HC.knock = 0;
   fresh('FRA', 2); hc().sheet = null;
-  const b = H.bench(hc())[0].id; H.swapMen(b, sheet().xi[1]);
+  const b = H.bench(hc())[0].id, off = sheet().xi[1]; H.swapMen(b, off);
+  const mine = JSON.stringify(sheet().xi);
   ok(hc().sheet && sheet().xi.includes(b), 'a hand change: the sheet set by hand');
   H.sim();
-  ok(hc().sheet === null && JSON.stringify(sheet().xi) === JSON.stringify(H.pickForMe(hc()).xi), 'after the Test: no sheet carried, the next opens on Pick For Me\'s seven (resting whoever is Tired)');
+  ok(hc().sheet && JSON.stringify(sheet().xi) === mine, 'after the Test: your seven carried into the next, the player you brought on still on');
+  ok(!H.rested(hc(), sheet()).some(m => m.id === off) && man(off).fit === 0, 'the player you took off, Fresh after one start, is not tagged Rested');
+  H.sheetOpen();
+  const note = H.sheetState().note, shown = $('hz-pitch').innerHTML;
+  ok(note && /^Your seven from the last Test\./.test(note.text) && shown.includes('Your seven from the last Test.'), `the sheet opens saying so, on the pitch: "${note && note.text}"`);
+  // a knock in your seven: off for the bench's best at that shirt, the sheet saying who
+  const s1 = sheet(), hurt = s1.xi[3], cover = H.bench(hc(), s1).filter(m => !m.knock).sort((x, y) => H.rating(y, 4) - H.rating(x, 4) || x.id - y.id)[0];
+  hc().sheet = { ...s1, xi:s1.xi.slice() }; man(hurt).knock = true; H.carry(hc());
+  ok(hc().sheet && sheet().xi[3] === cover.id && !sheet().xi.includes(hurt) && seven(sheet()), `a knock in your seven: off for the bench's best at that shirt (${H.name(cover)})`);
+  H.sheetOpen();
+  ok(new RegExp(`Knock: ${H.name(man(hurt))} off, ${H.name(cover)} on\\.`).test(H.sheetState().note.text) && $('hz-pitch').innerHTML.includes(H.name(cover)), `and says so: "${H.sheetState().note.text}"`);
+  man(hurt).knock = false;
+  // who in your seven is Tired or Spent, said as the sheet opens (yours to rest)
+  const t = sheet().xi[0], sp = sheet().xi[6]; man(t).fit = 1; man(sp).fit = 2; H.sheetOpen();
+  ok(H.sheetState().note.text.includes(`Tired: ${H.name(man(t))}`) && H.sheetState().note.text.includes(`Spent: ${H.name(man(sp))}`), `your seven's Tired and Spent named: "${H.sheetState().note.text}"`);
+  man(t).fit = 0; man(sp).fit = 0;
+  // Pick For Me pressed: no sheet of your own, its seven picked afresh for every Test, its button pressed
+  ok(H.auto() && hc().sheet === null && JSON.stringify(sheet().xi) === JSON.stringify(H.pickForMe(hc()).xi), 'Pick For Me pressed: no seven of your own, Pick For Me\'s');
+  H.sim(); ok(hc().sheet === null && JSON.stringify(sheet().xi) === JSON.stringify(H.pickForMe(hc()).xi), 'after the Test: Pick For Me\'s seven again, picked afresh');
+  // a captain chosen under Pick For Me leaves the seven Pick For Me's (it rests the tired next Test still)
+  const cap = sheet().xi.find(id => id !== sheet().c); H.captain(cap);
+  ok(hc().sheet === null && sheet().c === cap, 'a captain chosen under Pick For Me: the armband theirs, the seven still Pick For Me\'s');
+  // Pick For Me's seven names only the Tired and Spent it rested
+  const r = H.rested(hc(), sheet());
+  ok(r.every(m => m.fit > 0 && !sheet().xi.includes(m.id)), `Rested: only the Tired and Spent left out (${r.map(H.name).join(', ') || 'nobody'})`);
+  // Skip Ahead: Pick For Me picks every seven after the first, a seven of your own or not
+  fresh('ENG', 6); H.swapMen(H.bench(hc())[0].id, sheet().xi[2]); H.skip('test');
+  ok(hc().sheet === null, 'a skip: no seven of your own carried past it');
+  HC.knock = k0;
 }
 
 // 5. Pick For Me on the sheet always answers, and Squad Day's too
@@ -269,6 +302,15 @@ await (async () => {
         ok(!o.errors.length, `${w}x${h} the places and the tray: no page errors (${o.errors.join('; ')})`);
         await o.ctx.close();
       }
+    }
+    // the carried seven said on screen as the sheet opens (the review of 22 Dec 2026: only a screen reader heard it)
+    {
+      const o = await open(568, 320, true), { page } = o;
+      const r = await page.evaluate(() => { const U = window.__tryline.coach, hc = U.get(), H0 = U.HC.knock; U.HC.knock = 0; U.swapMen(U.bench(hc)[0].id, U.sheet(hc).xi[2]); U.sim(); U.HC.knock = H0; U.sheetOpen();
+        const n = document.getElementById('hz-note'), b = n.getBoundingClientRect(), say = n.querySelector('.hz-say');
+        return { text:n.textContent, on:!!say && say.offsetParent !== null && b.width > 0 && b.height > 0, inside:b.bottom <= innerHeight && b.right <= innerWidth }; });
+      ok(/Your seven from the last Test\./.test(r.text) && r.on && r.inside, `568x320: the sheet opens on your carried seven saying so on the pitch ("${r.text.trim().slice(0, 60)}")`);
+      await o.ctx.close();
     }
     // the mouse's hover, the controller's ring and the keyboard's focus compare; B, Escape and × put down
     {

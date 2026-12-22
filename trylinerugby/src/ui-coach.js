@@ -452,10 +452,24 @@ function hcSheetOpen(open = 0) {                       // open: a player to have
   const s = hcSheet(hc), keep = open && typeof open === 'object' ? open : null;
   hkPick = keep && keep.pick && !hkKids() && hcSquadMen(hc).some(m => m.id === keep.pick && hcFree(m)) ? keep.pick : null;
   hkCmp = null; hkLead = null; hkDrag = null; hkDown = null; hkFlash = [];
-  hkNote = keep && keep.note ? keep.note : null;
+  hkNote = keep && keep.note ? keep.note : hzOpenNote(hc, s);
   hkSheetAt = performance.now(); renderHcSheet(); careerShow('s-coach-sheet'); hzLayout();
-  const rested = hcRested(hc, s);
-  if (!keep && rested.length) hzSay(T_('Rested: {0}', rested.map(hcName).join(', ')));
+  if (!keep && hkNote) hzSay(hkNote.text);
+}
+/* What the sheet says as it opens, in the note on the pitch (the review of 22 Dec 2026: a seven changed by hand was put back after the
+   Test with no word on screen). A seven of your own carried from the last Test says so, and each knock it covered; then who in it is
+   Tired or Spent (yours to rest: Pick For Me would). Pick For Me's own seven says who it rested. Nothing on Kids. */
+function hzOpenNote(hc, s) {
+  if (hkKids()) return null;
+  const f = hcAhead(hc), C = hc.sheet && hcCarried && f && hcCarried.at === f.kind + ':' + f.round ? hcCarried : null, say = [];
+  const names = men => men.map(hcName).join(', '), name = id => hcName(hcMan(hc, id));
+  if (C) say.push(T_('Your seven from the last Test.'), ...C.ko.map(([off, on]) => T_('Knock: {0} off, {1} on.', name(off), name(on))));
+  if (hc.sheet) {
+    const men = s.xi.map(id => hcMan(hc, id)).filter(Boolean), tired = men.filter(m => m.fit === 1), spent = men.filter(m => m.fit === 2);
+    if (tired.length) say.push(T_('Tired: {0}', names(tired)));
+    if (spent.length) say.push(T_('Spent: {0}', names(spent)));
+  } else { const r = hcRested(hc, s); if (r.length) say.push(T_('Rested: {0}', names(r))); }
+  return say.length ? { text:say.join(' '), undo:null } : null;
 }
 /* The fitness chip: bars, a word and a colour (Fresh, Tired, Spent, Knock). */
 function hzFit(m) {
@@ -491,7 +505,7 @@ function renderHcSheet() {
   $('hz-title').textContent = T_('v {0}', sideName(f.teams[f.opp]));
   $('hz-vs').innerHTML = `${jerseyRated(hcSideFor(hc, f, S.s))}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
   $('hz-auto').hidden = kids;
-  const own = !kids && S.s.xi.join() === hcPickForMe(hc).xi.join();   // the seven is Pick For Me's own: its button pressed
+  const own = !kids && !hc.sheet;                     // Pick For Me picks the seven for every Test (no seven of your own set): its button pressed
   $('hz-auto').setAttribute('aria-pressed', String(own)); $('hz-auto').classList.toggle('on', own);
   $('hz-pitch').innerHTML = S.men.xi.map((m, i) => (m ? hzCard(m, i + 1, S, me) : '')).join('') + `<div class="hz-note" id="hz-note">${hzNoteHtml(S)}</div>`;
   $('hz-pitch').setAttribute('aria-label', T_('Your Seven'));

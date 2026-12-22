@@ -2313,4 +2313,8 @@ LANG_WORDS.fr = {
   "Best Fit":"Meilleur choix",
   "{0} and {1} swap shirts.":"{0} et {1} échangent leurs maillots.",
   "{0} on, {1} off.":"{0} entre, {1} sort.",
+  "Your seven from the last Test.":"Votre sept du dernier Test.",
+  "Knock: {0} off, {1} on.":"Touché : {0} sort, {1} entre.",
+  "Tired: {0}":"Fatigué : {0}",
+  "Spent: {0}":"Épuisé : {0}",
 };

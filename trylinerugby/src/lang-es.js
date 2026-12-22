@@ -2313,4 +2313,8 @@ LANG_WORDS.es = {
   "Best Fit":"Mejor opción",
   "{0} and {1} swap shirts.":"{0} y {1} cambian de camiseta.",
   "{0} on, {1} off.":"Entra {0}, sale {1}.",
+  "Your seven from the last Test.":"Tu siete del último Test.",
+  "Knock: {0} off, {1} on.":"Tocado: sale {0}, entra {1}.",
+  "Tired: {0}":"Cansado: {0}",
+  "Spent: {0}":"Agotado: {0}",
 };
