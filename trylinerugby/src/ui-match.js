@@ -14,6 +14,7 @@ function showScreen(id) {
   if (id === 's-teams') fitNames();
   if (id === 's-cup' && typeof cupFit === 'function') cupFit($('s-cup'));   // the cup hub's long names, once it has a size (src/ui-cups.js)
   if (id !== 's-home') { const a = document.activeElement; if (a && typeof a.blur === 'function') a.blur(); }   // a focused menu button must not fire on Enter once it is hidden
+  if (id && typeof tapUp === 'function') tapUp(document.getElementById(id));   // just up, even if it was up already (the setup's next step): the tap that brought it presses nothing on it (src/career-life.js)
 }
 function clearBanner() { clearTimeout(bannerTimer); const el = document.getElementById('banner'); if (el) el.innerHTML = ''; }
 function say(text, size, team, grade, low, who) {   // who: the named man's name under the word (Name Your Squad, src/names.js), or nothing
