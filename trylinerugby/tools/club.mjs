@@ -4,17 +4,21 @@
 //   0. src/club-pyramid.js is what tools/club-pyramid.mjs gives (England's parents by county, checked against the real 2026-27 moves)
 //   1. the pyramids: one parent per league, one top each, every Counties 1 chain reaching National League 1 and the Premiership, no club in
 //      two divisions, every start league 6 to 16 clubs (Counties 1 Hertfordshire's five never one), every union's own or England's, every
-//      division named from the data with no sponsor's word (no ADM)
+//      division named from the data with no sponsor's word (no ADM); every division and level half a pip (a tenth in each ability) above
+//      each one under it, and going up harder (a side at National League 2 East's norm wins less a level up and less again); a county too
+//      small to start in starting next door; a club given by its code only in its union's own pyramid
 //   2. the fixtures, 4 to 16 clubs: nobody plays itself, every club once a round (a bye when odd), each pair once at home and once away
 //      (22 games in a 12-club league, 26 in a 14), home games n-1 each; Kids each pair once (11 and 13), home games within one of half
 //   3. 20 seasons x 50 seeds for England (from every start league) and every world pyramid, adults and Kids: every division the same size
 //      every season, no club in two divisions, yours in one and never put out of the floor, promotion and relegation 2 and 2, level means
-//      within 1.5 pips of their norms; a club of your own starts at the bottom of its union's chain; rivals rise and fall; the same seed the
-//      same 20 seasons to the byte; a season under 20 ms; ALL_TEAMS never changes; no Math.random or rnd drawn
+//      within 1.5 pips of their norms; no club of a chain's own leagues lost to the world; a club of your own starts at the bottom of its
+//      union's chain; rivals rise and fall; the same seed the same 20 seasons to the byte; a season under 20 ms of processor time; ALL_TEAMS
+//      never changes; no Math.random or rnd drawn
 //   4. drift (src/drift.js, driftRow): 30% towards the norm, 0.25 a step of academy, seeded noise, the row handed in untouched
 //   5. parity (the plan's Q3): a side at a division's norm row does as well over a season with its games on the match model (coach-model.js)
 //      as on simMatch, as a row and as a seven (rested every fourth game); a seven that never rests a little worse (the season's tiredness)
-//   6. women the same clubs; a world read back (clubWorldClean) is the world; your own results recorded are the ones the table counts; broken saves give null
+//   6. women the same clubs; a world read back (clubWorldClean) is the world, every season of a hundred too; your own results recorded are
+//      the ones the table counts; broken and impossible saves give null; a club of your own always under a code no side has
 //   7. the source: club-world.js and drift.js draw nothing from Math.random or rnd, call no Head Coach code, read no money field, write no league's name
 //   8. the iPhone game (app/scripts/standalone.mjs, built into a scratch folder): sections 1 to 3 again on its rows, and no professional
 //      club's or competition's name, nor a sponsor's, on any division or club in any chain
@@ -158,6 +162,8 @@ if (!CHILD) {
 
 // 3. twenty seasons
 const SEEDS = CHILD ? 12 : 50, YEARS = 20;
+// a season's time as the processor's own time in this process (user and system), so other work on the machine never counts against it
+const cpu = () => { const u = process.cpuUsage(); return (u.user + u.system)/1000; };
 const snapAll = () => JSON.stringify(X.ALL_TEAMS.map(t => [t.id, ...KEYS.map(k => t[k])]));
 {
   const before = snapAll(), r0 = rndCalls();
@@ -182,7 +188,7 @@ const snapAll = () => JSON.stringify(X.ALL_TEAMS.map(t => [t.id, ...KEYS.map(k =
     const sizes = job.chain.map(c => c.ids.length), base = new Map(job.chain.flatMap((c, i) => c.ids.map(id => [id, i])));
     const natives = job.chain.flatMap(c => C.div(c.k).ids);
     for (let y = 0; y < YEARS; y++) {
-      const t0 = performance.now(), r = C.seasonEnd(job); times.push(performance.now() - t0); seasons++;
+      const t0 = cpu(), r = C.seasonEnd(job); times.push(cpu() - t0); seasons++;
       const now = job.chain.map(c => c.ids.length);
       if (now.join() !== sizes.join()) sizeBad.push(`${job.chain[0].k} seed ${seed} year ${y + 1}: ${now.join(',')}`);
       const all = job.chain.flatMap(c => c.ids);
@@ -218,10 +224,11 @@ const snapAll = () => JSON.stringify(X.ALL_TEAMS.map(t => [t.id, ...KEYS.map(k =
   times.sort((a, b) => a - b);
   const big = C.create({ union:'ENG', county:'SUR', id:'COB', seed:99 }), own = [];
   for (let y = 0; y < 20; y++) C.seasonEnd(big);
-  for (let y = 0; y < 200; y++) { const t0 = performance.now(); C.seasonEnd(big); own.push(performance.now() - t0); }
+  const wall = []; for (let y = 0; y < 200; y++) { const t0 = cpu(), w0 = performance.now(); C.seasonEnd(big); own.push(cpu() - t0); wall.push(performance.now() - w0); }
+  wall.sort((a, b) => a - b);
   own.sort((a, b) => a - b);
   const q = (a, f) => a[Math.min(a.length - 1, Math.floor(a.length*f))].toFixed(2);
-  ok(+q(own, 0.5) < 20 && +q(own, 0.95) < 20, `${tag}a season under 20 ms: England's whole chain (${big.chain.reduce((a, c) => a + c.ids.length, 0)} clubs) median ${q(own, 0.5)} ms, 95th ${q(own, 0.95)} ms, slowest ${q(own, 1)} ms of 200; over the ${times.length} seasons above median ${q(times, 0.5)} ms, 99th ${q(times, 0.99)} ms`);
+  ok(+q(own, 0.5) < 20 && +q(own, 0.95) < 20, `${tag}a season under 20 ms: England's whole chain (${big.chain.reduce((a, c) => a + c.ids.length, 0)} clubs) median ${q(own, 0.5)} ms, 95th ${q(own, 0.95)} ms, slowest ${q(own, 1)} ms of 200 (processor time; by the clock median ${q(wall, 0.5)} ms); over the ${times.length} seasons above median ${q(times, 0.5)} ms, 99th ${q(times, 0.99)} ms`);
   ok(snapAll() === before, `${tag}ALL_TEAMS never changes (Quick Match and Career read it)`);
   ok(rndCalls() === r0, `${tag}nothing drawn from Math.random or the game's rnd (${rndCalls() - r0})`);
   // the same seed the same twenty years, to the byte; another seed another
