@@ -213,10 +213,14 @@ function playTest(real, kicker) {
   const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pk,pos,pot,rs,rt,s,sk,sp,st,sw,t', TALK = 'id,last,v';   // rs: Stage 4's starts in a row (tools/coach-model.mjs); pk and rt: Stage 6a's peak age and warning (tools/coach-youth.mjs)
   ok(list(sj) === JOB, 'the job as saved has exactly its keys: ' + list(sj));
   ok(sj.pool.every(m => list(m) === MAN), 'each player as saved has exactly his keys: ' + list(sj.pool[0]));
-  ok(sj.youth.length === H.HC.u20.start && sj.youth.every(m => list(m) === MAN + ',pz'.replace(/^/, '').slice(0, 0) + '' || list(m) === [...MAN.split(','), 'pz'].sort().join()), 'and each of the Under-20s his, with pz: ' + list(sj.youth[0]));
+  // an Under-20's keys: his and pz, exactly (the review of Stage 6a: a first alternative here came out as MAN itself, so one saved without
+  // pz passed); the check itself refuses a list without pz and one with a key too many
+  const KID = [...MAN.split(','), 'pz'].sort().join(), { pz:_pz, ...nopz } = sj.youth[0];
+  ok(list(nopz) !== KID && list({ ...sj.youth[0], extra:1 }) !== KID && list(sj.youth[0]) === KID, 'the Under-20s\' key check refuses one without pz or with a key too many');
+  ok(sj.youth.length === H.HC.u20.start && sj.youth.every(m => list(m) === KID), 'and each of the Under-20s his, with pz: ' + list(sj.youth[0]));
   ok(list(sj.talk) === TALK && canon(sj.talk) === canon({ v:0, last:null, id:null }), 'and the talk: ' + list(sj.talk));
   const back = H.clean(JSON.parse(JSON.stringify(sj)));
-  ok(list(back) === JOB && back.pool.every(m => list(m) === MAN) && list(back.talk) === TALK && back.youth.every(m => list(m) === [...MAN.split(','), 'pz'].sort().join()), 'and they come back through clean, the same keys');
+  ok(list(back) === JOB && back.pool.every(m => list(m) === MAN) && list(back.talk) === TALK && back.youth.every(m => list(m) === KID), 'and they come back through clean, the same keys');
   H.end();
 }
 
