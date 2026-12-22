@@ -54,6 +54,24 @@
      picks, Instant plays, close seasons run themselves, and the Full Game's refusals stop it as they stop a tap (hcAnnounce, hcSim,
      hcAdvance, hcNewYear). It stops early (each switchable, hc.skip.stops): a World Cup Squad Day, a man earning a star trait, the
      captain retiring, a target missed in two windows running. It saves once a year and once at the end, and returns its summary.
+   Stage 3 (the owner's decisions of 21 Dec 2026: talks, comments and growth; the plan's PR 1, docs/head-coach/):
+   - Your words move form and mood, never the result directly. The mood's whole part in the side's abilities stays within HC.mood (0.04)
+     either way: the squad's form, the carry from your last full-time words (hc.talk.v) and a half-time talk all go through hcBlendOf's
+     one clamp.
+   - Half time, in a Test you play (Kids too): one of Keep Going, Lift It or Not Good Enough (hcHalfTalk). The score decides which suits
+     (hcTalkFit): the right one usually lifts the second half, the wrong one usually costs it, and any of them can backfire. Drawn from the
+     fixture's own seed, so the same words in the same Test always land the same way.
+   - Full time, after a Test you play right through (Kids too; never Instant, nor a Test finished without you): Praise, Demand More, or A
+     Quiet Word with one of the seven (hcComment), or nothing at all. Praise and Demand More set the mood for the next Test (hc.talk.v);
+     a quiet word moves that man's form, judged on how he played (its backfire, with him already out of form as far as he goes, the
+     next Test's mood). Praise straight after praise counts for half, and so does a second
+     quiet word in a row with the same man, Test to Test: the half-time talk in between never resets it (Keep Going straight after Praise
+     counts for half too).
+   - Growth: each man's starts under Play (sp) and Watch (sw) this year speed his growth (hcGrowth, coach-squad.js); Instant adds nothing,
+     Kids counts neither. Watch is not built: hcSim('watch') is the seeded Test Watch will show (watching with no input is the Instant
+     result), credited as Watch, so the rate is wired and checked for Stage 5.
+   - Each man's tallies (t: tries, tackles, goals, player of the match) from his Tests: the deeds of a played one (pressCredit), the player
+     of the match of any.
    ========================================================= */
 const HC_WINDOWS = { champ:K_('Championship'), summer:K_('Summer Tests'), world:K_('World Cup') };
 const HC_STAGES = ['squad', 'tests', 'done', 'close'];
@@ -79,6 +97,19 @@ const HC_SKIP_TO = ['test', 'window', 'year', 1, 2, 3, 4, 5];
 const HC_STOPS = { world:K_('World Cup Squad Day'), star:K_('A Special Skill Earned'), captain:K_('Captain Retiring'), target:K_('Target Missed Twice') };
 const HC_STOP_LINES = { world:K_('Stopped for the World Cup Squad Day'), star:K_('{0} has earned a special skill'), captain:K_('Your captain, {0}, has retired'),
   target:K_('Target missed twice running'), locked:K_('The Full Game is needed to go on') };
+/* Stage 3: the half-time talk's three choices and the full-time words (Nothing is not a button: Next says nothing). */
+const HC_HALF = { keep:K_('Keep Going'), lift:K_('Lift It'), demand:K_('Not Good Enough') };
+const HC_SAY = { praise:K_('Praise'), push:K_('Demand More'), word:K_('A Quiet Word') };
+/* step: what one talk moves the mood (-1 to 1, so 0.5 is half of HC.mood, 0.02 on every ability); spill: what a quiet word's backfire with
+   a player already out of form as far as he goes takes off the next Test's mood (0.01 on every ability, about one player's form step
+   shared over the seven); odds: the chance it lands [up, down] as it
+   suits the moment, so every choice can backfire, the right one rarely; salt: each choice's own draw from the fixture's seed. */
+const HC_TALK = { step:0.5, spill:0.25, odds:{ right:[0.6, 0.1], even:[0.3, 0.25], wrong:[0.1, 0.55] },
+  salt:{ keep:0x1b873593, lift:0x2c1b3c6d, demand:0x297a2d39, praise:0x5e2d58d9, push:0x6b43a9b5, word:0x165667b1 } };
+const HC_TALK_LINES = { keep:K_('They go back out calm and sure.'), lift:K_('The forwards look fired up.'), demand:K_('That has stung them into life.'),
+  praise:K_('The squad liked hearing that.'), push:K_('They know what is needed next time.'), halfDown:K_('Heads have dropped.'), fullDown:K_('That went down badly with the squad.'),
+  none:K_('It hardly seems to register.'), twice:K_('Praise twice running counts for half.'), wordUp:K_('{0} takes it on board.'), wordDown:K_('It unsettles {0}.'),
+  wordNone:K_('{0} just nods.'), wordTwice:K_('A second quiet word in a row counts for half.') };
 let hcHush = false;                                    // Skip Ahead under way: the steps' saves stand down, and it saves once a year
 const hcSave = () => { if (!hcHush) save(); };
 const hcLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id); };
@@ -103,7 +134,7 @@ function hcNew(o) {
   const seed = o && Number.isInteger(o.seed) ? o.seed >>> 0 : Math.floor(rnd()*4294967296) >>> 0;
   const { men, nid } = hcPoolNew(nat, seed);
   const hc = { cat, nat:nat.id, seed, year:1, win:'champ', stage:'squad', pool:men, nid, squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null,
-    target:null, history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, layer:'play', live:null, skip:hcSkipClean(null) };
+    target:null, history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, layer:'play', live:null, skip:hcSkipClean(null), talk:hcTalkClean(null) };
   hcOpenWindow(hc);
   return hc;
 }
@@ -263,10 +294,15 @@ function hcMood(hc, s) {
   const men = hcSquadMen(hc), c = s ? hcMan(hc, s.c) : null;
   return men.length ? (men.reduce((a, m) => a + m.form, 0) + (c ? c.form : 0))/(men.length + (c ? 1 : 0)) : 0;
 }
-function hcBlend(hc, s) { hc = hc || headCoach; s = s || hcSheet(hc); const men = hcSheetMen(hc, s); return hcBlendOf(men.xi, men.c, hcMood(hc, s)); }
+/* The mood a Test kicks off with: the squad's (hcMood) and the carry from your last full-time words (hc.talk.v), one sum held to -1 to 1,
+   so its part in every ability stays within HC.mood. */
+const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc), -1, 1);
+/* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
+   of a Test left after it (hcResolveLive). */
+function hcBlend(hc, s, mood = null) { hc = hc || headCoach; s = s || hcSheet(hc); const men = hcSheetMen(hc, s); return hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)); }
 /* Your side for this Test: the window's copy (its name, kit and code) with the seven's abilities. hc marks it, so this week's real Form
    (realSide, src/results.js) never moves a squad of made-up men. */
-const hcSideFor = (hc, f, s) => ({ ...f.teams[f.user], ...hcBlend(hc, s), hc:true });
+const hcSideFor = (hc, f, s, mood = null) => ({ ...f.teams[f.user], ...hcBlend(hc, s, mood), hc:true });
 /* The side as the seven you have picked would play now, for the hub's Overall (the nation's own row was shown until Head Coach v2): the
    next Test's sheet while there is a 12, else Pick For Me's seven from the whole pool with its captain, the squad's mood level. */
 function hcSevenSide(hc) {
@@ -296,7 +332,7 @@ function hcPlay() {                                    // Play on the team sheet
 function hcArm(hc, s, f) {
   if (!M || !hc) return;
   const men = hcSheetMen(hc, s), kn = s.xi.indexOf(s.k) + 1;
-  M.hc = { ids:s.xi.slice(), c:s.c, k:s.k, kind:f.kind, round:f.round, names:men.xi.map(hcName), stars:hcStarsOf(men.xi), done:false };
+  M.hc = { ids:s.xi.slice(), c:s.c, k:s.k, kind:f.kind, round:f.round, names:men.xi.map(hcName), stars:hcStarsOf(men.xi), done:false, mood:hcMoodNow(hc, s), talk:null };   // mood: the one it kicked off with (a half-time talk moves it, hcHalfTalk)
   M.hc.kickerP = M.players.find(p => p.team === 0 && p.n === kn) || null;
   M.hc.kickNat = { ...M.nat[0], kicking:hcManAbility(men.k, kn, 'kicking') };
   M.pressStats = {};
@@ -312,24 +348,27 @@ function hcRecordResult() {
   if (!hc || !f || !M || !M.hc || M.demo || M.two || practice || M.hc.done || hc.stage !== 'tests' || f.kind !== M.hc.kind || f.round !== M.hc.round) return false;
   M.hc.done = true;
   hc.live = null;                                      // played through: nothing to finish without you
-  hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {} });
+  hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {}, layer:'play' });
   save();
   return true;
 }
 /* Instant on the team sheet (Sim until Stage 2): the Test by simMatch on the seven's blend, recorded as a played one is, all of it drawn
    from the fixture's own seeded stream (hcSeeded): the same fixture and the same seven, the same result. Refused while a Test is under
-   way or was left (hc.live: hcResolveLive finishes it). The card, or null. */
-function hcSim() {
-  const hc = headCoach, f = hcAhead(hc);
+   way or was left (hc.live: hcResolveLive finishes it). The card, or null.
+   as: the layer the Test is credited to for growth (Stage 3): 'instant' (the default, the team sheet's Instant and Skip Ahead), or 'watch',
+   Watch's own Test (Stage 5 shows this same seeded Test: watching with no input is the Instant result), or 'play', the tools' stand-in for a
+   Test played right through (tools/coach-talks.mjs's growth gate; the team sheet's Play plays the match itself). Nothing else differs. */
+function hcSim(as = 'instant') {
+  const hc = headCoach, f = hcAhead(hc), layer = ['play', 'watch'].includes(as) ? as : 'instant';
   if (practice || !f || hc.stage !== 'tests' || !hcOpen() || hc.live) return null;
   hcKids(hc);
   const s = hcSheet(hc), teams = f.teams.slice();
   teams[f.user] = hcSideFor(hc, f, s);
   const card = hcSeeded(hcSeedFor(hc, f.kind, f.round), () => {
     const m = simMatch({ teams }, f.home, f.away), home = f.home === f.user;
-    return hcRecord(hc, f, home ? { us:m.hs, them:m.as, ut:m.ht, tt:m.at } : { us:m.as, them:m.hs, ut:m.at, tt:m.ht }, { s, stats:null });
+    return hcRecord(hc, f, home ? { us:m.hs, them:m.as, ut:m.ht, tt:m.at } : { us:m.as, them:m.hs, ut:m.at, tt:m.ht }, { s, stats:null, layer });
   });
-  if (!hcHush) hc.layer = 'instant';                  // Skip Ahead's Instants leave the button you last pressed as it was
+  if (!hcHush && layer === 'instant') hc.layer = 'instant';                  // Skip Ahead's Instants leave the button you last pressed as it was
   hcSave();
   return card;
 }
@@ -347,6 +386,114 @@ function hcSeeded(seed, fn) {
   const was = rnd;
   rnd = hcRng(seed);
   try { return fn(); } finally { rnd = was; }
+}
+
+/* ---------- Stage 3: your words at half time and full time ---------- */
+/* The job's talk as saved: v the mood your last full-time words set for the next Test (-1 to 1, used by it), last the kind of the last
+   full-time words you gave (HC_SAY's; the half-time talk never writes it) and id the man of the last quiet word, so a repeat counts for
+   half. */
+function hcTalkClean(t) {
+  const T = t && typeof t === 'object' && !Array.isArray(t) ? t : {};
+  const last = Object.prototype.hasOwnProperty.call(HC_SAY, T.last) ? T.last : null;
+  return { v:Number.isFinite(T.v) ? clamp(Math.round(T.v*1000)/1000, -1, 1) : 0, last, id:last === 'word' ? hcIntOf(T.id, 1, 1e6) : null };
+}
+const hcTalkV = hc => (hc && hc.talk && Number.isFinite(hc.talk.v) ? hc.talk.v : 0);
+/* How well words suit the moment: 'right', 'even' or 'wrong', by the margin (your side's points less theirs) and, at full time, the result.
+   Half time: Keep Going suits a lead or level and not a deficit past a converted try; Lift It a close game or one slipping away, not a big
+   lead; Not Good Enough a side behind, never one ahead. Full time: Praise a win, not a heavy defeat; Demand More a defeat, not a clear win. */
+function hcTalkFit(id, margin, res = 0) {
+  if (id === 'keep') return margin >= 0 ? 'right' : margin <= -8 ? 'wrong' : 'even';
+  if (id === 'lift') return margin >= 15 ? 'wrong' : margin >= -14 && margin <= 4 ? 'right' : 'even';
+  if (id === 'demand') return margin >= 1 ? 'wrong' : margin <= -5 ? 'right' : 'even';
+  if (id === 'praise') return res > 0 ? 'right' : margin < -14 ? 'wrong' : 'even';
+  if (id === 'push') return res < 0 ? 'right' : margin > 7 ? 'wrong' : 'even';
+  return 'even';
+}
+/* Whether words land: 1 up, 0 nothing, -1 backfired, from the fixture's seed and the choice's own salt (and the man, for a quiet word), so
+   the same words in the same Test always land the same way, and nothing the match draws (rnd) is touched. up: a repeat's lower chance. */
+function hcTalkDraw(seed, salt, fit, up) {
+  const [u, d] = HC_TALK.odds[fit] || HC_TALK.odds.even, x = hcRng((seed ^ salt) >>> 0)();
+  const pu = up == null ? u : up;
+  return x < pu ? 1 : x < pu + d ? -1 : 0;
+}
+/* The half-time talk is open: a Test you are playing (hc.live is this Test), at its half-time break, not yet given. Kids too. */
+function hcHalfTalkOn() {
+  const hc = headCoach, H = M && M.hc, L = hc && hc.live;
+  return !!(H && !H.done && !H.talk && !M.demo && !M.two && !practice && M.phase === 'break' && M.half === 1 && L && L.kind === H.kind && L.round === H.round);
+}
+/* The half-time talk (id: HC_HALF's). Its mood for the second half: the side's abilities blended again from the seven as they kicked off,
+   with the mood moved (half as far for Keep Going straight after praise), the whole of it held within HC.mood. The checkpoint keeps the
+   mood the second half is played with (hm), so a Test left later is finished with that same mood. { id, out, fit, twice, d }, or null. */
+function hcHalfTalk(id) {
+  if (!hcHalfTalkOn() || !HC_HALF[id]) return null;
+  const hc = headCoach, H = M.hc;
+  hc.talk = hcTalkClean(hc.talk);
+  const fit = hcTalkFit(id, M.score[0] - M.score[1]), twice = id === 'keep' && hc.talk.last === 'praise';
+  const out = hcTalkDraw(hcSeedFor(hc, H.kind, H.round), HC_TALK.salt[id], fit);
+  const m1 = clamp(H.mood + out*HC_TALK.step*(twice ? 0.5 : 1), -1, 1), d = Math.round((m1 - H.mood)*1000)/1000;
+  if (d) {
+    const men = H.ids.map(x => hcMan(hc, x)), c = hcMan(hc, H.c);
+    if (men.every(Boolean)) {
+      const b = hcBlendOf(men, c, m1);
+      for (const k of HC_KEYS) M.nat[0][k] = b[k];
+      if (H.kickNat) H.kickNat = { ...M.nat[0], kicking:H.kickNat.kicking };   // the kicker's own Kicking as before; the rest as the side's now
+    }
+  }
+  H.mood = m1;
+  H.talk = { id, out, fit, twice, d };
+  // the full-time words' memory (last, id) is left as it was: every played Test has a half-time talk between two full-time ones, so
+  // writing it here wiped it, and praise after praise, or a second quiet word with the same player, counted in full (the review of
+  // Stage 3, 21 Dec 2026). Keep Going reads it, and is halved straight after Praise
+  // the mood itself, not its change: the change was taken after the kick-off mood was held to -1 to 1, so adding it to the unheld sum
+  // again let a backfire vanish for a Test left at once (the review of Stage 3, 21 Dec 2026: +0.02 on every ability for quitting)
+  hc.live.hm = m1;
+  save();
+  return H.talk;
+}
+/* The full-time words are open: the last Test's card is one you played right through (or watched), and nothing said yet. */
+const hcCommentOn = () => !practice && !!headCoach && !!(hcLast && hcLast.talk && !hcLast.talk.said);
+/* Full-time words (kind: HC_SAY's; id: one of the seven, for A Quiet Word). Praise and Demand More set the next Test's mood (hc.talk.v),
+   half as far for praise straight after praise. A quiet word moves his form a step, judged on how he played: his count against the seven's
+   mean (hcDeeds) and his form, a poor game the right time for it and a good one the wrong time; a second in a row with him halves the
+   chance it lands. A backfire with a man already at the bottom of his form takes HC_TALK.spill off the next Test's mood instead.
+   { kind, id, out, fit, twice, spill }, or null. */
+function hcComment(kind, id) {
+  const hc = headCoach, C = hcLast && hcLast.talk;
+  if (!hcCommentOn() || !HC_SAY[kind]) return null;
+  hc.talk = hcTalkClean(hc.talk);
+  let fit, twice, out, spill = false;
+  if (kind === 'word') {
+    const m = C.xi.includes(id) ? hcMan(hc, id) : null; if (!m) return null;
+    const p = C.perf && Number.isFinite(C.perf[id]) ? C.perf[id] : 0;
+    fit = p >= 2 || m.form > 0 ? 'wrong' : p <= -2 || m.form < 0 ? 'right' : 'even';
+    twice = hc.talk.last === 'word' && hc.talk.id === id;
+    out = hcTalkDraw((C.seed ^ Math.imul(id, 0x9E3779B1)) >>> 0, HC_TALK.salt.word, fit, twice ? HC_TALK.odds[fit][0]/2 : null);
+    // a backfire with a player already as far out of form as he goes cannot lower it, so the squad feels it instead: the next Test's mood
+    // down by HC_TALK.spill, about what one player's form step is worth to the side. Before, the quiet word most natural to give was free
+    // (the review of Stage 3, 21 Dec 2026: 110 backfires in 1,000, his form never fell)
+    spill = out < 0 && m.form <= -1;
+    if (spill) hc.talk.v = clamp(hc.talk.v - HC_TALK.spill, -1, 1);
+    else if (out) hcFormStep(m, out > 0 ? 5 : 1);
+    hc.talk.id = id;
+  } else {
+    fit = hcTalkFit(kind, C.margin, C.res); twice = kind === 'praise' && hc.talk.last === 'praise';
+    out = hcTalkDraw(C.seed, HC_TALK.salt[kind], fit);
+    hc.talk.v = clamp(out*HC_TALK.step*(twice ? 0.5 : 1), -1, 1);
+    hc.talk.id = null;
+  }
+  hc.talk.last = kind;
+  C.said = { kind, id:kind === 'word' ? id : null, out, fit, twice, ...(spill ? { spill } : null) };
+  save();
+  return C.said;
+}
+/* What a talk's reaction line says (pressLine, shown with pressSay): how it landed, and a repeat's note. half: the half-time talk's. */
+function hcTalkLines(said, half) {
+  if (!said) return [];
+  const name = said.id != null ? hcName(hcMan(headCoach, said.id)) : '';
+  const first = said.kind === 'word' ? pressLine(said.out > 0 ? HC_TALK_LINES.wordUp : said.out < 0 ? HC_TALK_LINES.wordDown : HC_TALK_LINES.wordNone, name)
+    : pressLine(said.out > 0 ? HC_TALK_LINES[half ? said.id : said.kind] : said.out < 0 ? (half ? HC_TALK_LINES.halfDown : HC_TALK_LINES.fullDown) : HC_TALK_LINES.none);
+  const lines = said.spill ? [first, pressLine(HC_TALK_LINES.fullDown)] : [first];   // a quiet word's backfire the squad felt
+  return said.twice ? [...lines, pressLine(said.kind === 'word' ? HC_TALK_LINES.wordTwice : HC_TALK_LINES.twice)] : lines;
 }
 
 /* ---------- a Test left early: finished without you ---------- */
@@ -399,7 +546,7 @@ function hcResolveLive(hc) {
   if (!L) return null;
   if (practice || !f || hc.stage !== 'tests' || f.kind !== L.kind || f.round !== L.round) { hc.live = null; return null; }
   const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc), teams = f.teams.slice(), left = clamp(1 - L.t, 0, 1);
-  teams[f.user] = hcSideFor(hc, f, s);
+  teams[f.user] = hcSideFor(hc, f, s, L.hm);           // a half-time talk's mood for what is left, all of it the second half or later (Stage 3)
   hc.live = null;
   const golden = L.g != null && f.kind === 'world' && f.ko && L.us === L.them;   // left level in golden point: played on to its first score
   // what is left, each side's: the other side's all of it; yours stops at the hooter of the half (or golden point) you left, its last play
@@ -449,14 +596,18 @@ function hcRecord(hc, f, r, o) {
     const m = (hc.cup.results[f.round] || []).find(x => (x.h === f.user || x.a === f.user) && x.w != null);
     if (m) { res = m.w === f.user ? 1 : -1; by = m.by || null; }
   }
-  const men = hcSheetMen(hc, o.s), xi = men.xi.filter(Boolean);
+  const men = hcSheetMen(hc, o.s), xi = men.xi.filter(Boolean), layer = o.layer || 'instant', kids = hcKidsOn();
   const lines = { debut:[], knock:[], caps:[], form:[] }, upBefore = new Set(xi.filter(m => m.form === 1));
   for (const m of xi) {
     m.caps++; m.st++;
+    if (!kids && layer === 'play') m.sp = (m.sp | 0) + 1;   // a start under Play or Watch speeds his growth (hcGrowth); never on Kids
+    if (!kids && layer === 'watch') m.sw = (m.sw | 0) + 1;
     if (m.caps === 1) { lines.debut.push(pressLine(HC_NEWS_LINES.debut, hcName(m))); hc.totals.debuts++; }
     else if (HC.caps.includes(m.caps)) lines.caps.push(pressLine(HC_NEWS_LINES.caps, hcName(m), m.caps));
   }
+  const perf = o.stats ? hcDeeds(men.xi, o.stats) : null;   // each man's count against the seven's mean, for a quiet word (hcComment)
   if (o.stats) hcFormPlayed(men.xi, o.stats, res); else hcFormSimmed(men.xi, res);
+  if (o.stats) men.xi.forEach((m, i) => { const row = m && o.stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
   for (const m of hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(HC_NEWS_LINES.knock, hcName(m)));   // no knock in the window's last Test: the break serves it
   const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
@@ -464,9 +615,26 @@ function hcRecord(hc, f, r, o) {
   if (!hcAhead(hc)) hc.stage = 'done';
   hc.live = null;
   const pom = hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name);
+  if (pom.id != null) hcTally(hcMan(hc, pom.id), [0, 0, 0, 1]);
+  hc.talk = hcTalkClean(hc.talk); hc.talk.v = 0;        // your last full-time words were for this Test: used
   hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats, sides:[f.teams[f.user], f.teams[f.opp]],
     pom:pom.line, pomId:pom.id, news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS) };
+  if (layer !== 'instant') hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, said:null };   // the full-time words are open (hcComment)
   return hcLast;
+}
+/* Each man's count in a played Test (pressCredit: 5 a try, 2 a goal, 1 a tackle) against the seven's mean, by id: how he played, for a quiet
+   word (hcComment). */
+function hcDeeds(xi, stats) {
+  const pts = xi.map((m, i) => { const row = stats && stats['0-' + (i + 1)]; return row ? 5*row.tries + 2*row.goals + row.tackles : 0; });
+  const n = xi.filter(Boolean).length, mean = n ? pts.reduce((a, v, i) => a + (xi[i] ? v : 0), 0)/n : 0, out = {};
+  xi.forEach((m, i) => { if (m) out[m.id] = Math.round((pts[i] - mean)*10)/10; });
+  return out;
+}
+/* His tallies (t: tries, tackles, goals, player of the match) moved on. */
+function hcTally(m, add) {
+  if (!m) return;
+  if (!Array.isArray(m.t) || m.t.length !== 4) m.t = [0, 0, 0, 0];
+  add.forEach((v, i) => { m.t[i] = Math.min(99999, m.t[i] + (v | 0)); });
 }
 /* The player of the match: in a played Test the clear best by the press's count (5 a try, 2 a goal, 1 a tackle, either side); in a simmed
    one, on a win or a draw one of your seven by his rating, on a loss one of theirs. { line, id }: the line (pressLine, shown with pressSay)
@@ -587,6 +755,7 @@ function hcYearEnd(hc) {
     retired.push(hcRetiredOf(m, m.age + 1)); hc.pool.splice(hc.pool.indexOf(m), 1);
   }
   for (const m of hc.pool) hcDevelop(m, row);
+  if (hc.talk) hc.talk.v = 0;                          // a new year: no words carried into it
   if (hc.pref) for (const k of ['c', 'k']) if (!hcMan(hc, hc.pref[k])) hc.pref[k] = null;   // your captain or kicker retired: Pick For Me's again
   const fresh = n > 0 ? hcAcademy(hc, nat, n) : [];
   hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:fresh.map(m => m.id) };
@@ -663,6 +832,9 @@ function hcSkip(to, stops) {
   for (let i = hc.history.length - 1; i >= 0 && hc.history[i].met === false; i--) missed++;
   const c0 = hc.pref && hcMan(hc, hc.pref.c) ? hc.pref.c : hc.squad && hc.stage !== 'close' ? (hcSheet(hc) || {}).c : null;
   if (c0 != null && hcMan(hc, c0)) { captain = c0; capName = hcName(hcMan(hc, c0)); }
+  // the captain is the one who led the most of this year's Tests in the skip, the latest of them on a tie (Stage 3: a stand-in who had the
+  // armband for the year's last Test, the captain rested, hid the captain's retirement, tools/coach-skip.mjs)
+  const led = new Map();
   hcHush = true;
   try {
     for (let guard = 0; guard < 2000 && !out.stop; guard++) {
@@ -672,7 +844,10 @@ function hcSkip(to, stops) {
         if (!hcAnnounce(hcSquadPick(hc))) { stopAt('locked'); break; }
       } else if (hc.stage === 'tests') {
         const s = hcSheet(hc);
-        if (s && hcMan(hc, s.c)) { captain = s.c; capName = hcName(hcMan(hc, s.c)); }
+        if (s && hcMan(hc, s.c)) {
+          led.set(s.c, (led.get(s.c) || 0) + 1);
+          if (captain == null || !led.has(captain) || led.get(s.c) >= led.get(captain)) { captain = s.c; capName = hcName(hcMan(hc, s.c)); }
+        }
         const card = hcSim();
         if (!card) { stopAt('locked'); break; }
         const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd';
@@ -710,6 +885,7 @@ function hcSkip(to, stops) {
           if (targetStop) stopAt('target');
           if (on.captain && capGone) stopAt('captain', capName);
           if (on.star && starMan) stopAt('star', hcName(starMan));
+          led.clear();                                  // a new year: its own captain
           if (out.stop) break;
           if (to === 'year') { steps++; break; }
         } else if (targetStop) { stopAt('target'); break; }
@@ -743,7 +919,11 @@ function hcManClean(m) {
   if (id == null || pos == null || !s || !Array.isArray(m.sk) || m.sk.length !== HC_KEYS.length || !m.sk.every(v => Number.isFinite(v))) return null;
   const out = { id, s, age:hcIntOf(m.age, 15, 45) ?? 25, pos, alt:(hcIntOf(m.alt, 1, 7) ?? 0) === pos ? 0 : hcIntOf(m.alt, 1, 7) ?? 0,
     sk:m.sk.map(v => clamp(Math.round(v), 1, 99)), pot:hcIntOf(m.pot, 0, 500) ?? 0, caps:hcIntOf(m.caps, 0, 9999) ?? 0, form:hcIntOf(m.form, -1, 1) ?? 0,
-    fit:hcIntOf(m.fit, 0, 2) ?? 0, knock:m.knock === true, st:hcIntOf(m.st, 0, 99) ?? 0 };
+    fit:hcIntOf(m.fit, 0, 2) ?? 0, knock:m.knock === true, st:hcIntOf(m.st, 0, 99) ?? 0, ...hcManNew() };
+  // Stage 3's fields: an older save's man loads with none of them (hcManNew's zeros)
+  out.sp = Math.min(out.st, hcIntOf(m.sp, 0, 99) ?? 0); out.sw = Math.min(out.st - out.sp, hcIntOf(m.sw, 0, 99) ?? 0);
+  const ints = (v, n, lo, hi) => (Array.isArray(v) && v.length === n && v.every(x => Number.isInteger(x)) ? v.map(x => clamp(x, lo, hi)) : null);
+  out.dl = ints(m.dl, 5, -98, 98) || out.dl; out.dc = ints(m.dc, 5, 0, 98) || out.dc; out.t = ints(m.t, 4, 0, 99999) || out.t;
   const r = nameText(m.r, SQUAD_SURNAME), k = nameText(m.k, SQUAD_NICK);
   if (r) out.r = r;
   if (k) out.k = k;
@@ -783,7 +963,8 @@ function hcLiveClean(L, hc) {
   const S = L.s && typeof L.s === 'object' ? L.s : null, s = S && Array.isArray(S.xi) && hcSheetOk(hc, S) ? { xi:S.xi.slice(), c:S.c, k:S.k } : null;
   const g = Number.isFinite(L.g) ? clamp(L.g, 0, 1) : null;   // golden point's share played, when it was left in golden point
   const len = Number.isFinite(L.len) && L.len > 0 ? Math.min(L.len, 3600) : null;   // a half's length in seconds, for the last play's share
-  return { kind:L.kind, round, us, them, ut, tt, t, s, ...(g == null ? null : { g }), ...(len == null ? null : { len }) };
+  const hm = Number.isFinite(L.hm) ? clamp(L.hm, -1, 1) : null;   // the mood after the half-time talk (Stage 3), for what is left
+  return { kind:L.kind, round, us, them, ut, tt, t, s, ...(g == null ? null : { g }), ...(len == null ? null : { len }), ...(hm == null ? null : { hm }) };
 }
 /* A saved job, rebuilt and checked; null for one that cannot be played (no nation of its category, too few men). Never throws: anything
    else broken is put right (a window dropped is drawn again as the hub opens, hcRepair). A save without one loads as it did. */
@@ -799,7 +980,8 @@ function cleanCoach(c) {
     let stage = HC_STAGES.includes(c.stage) ? c.stage : 'squad';
     const hc = { cat, nat:nat.id, seed:Number.isInteger(c.seed) && c.seed >= 0 ? c.seed >>> 0 : 0, year:hcIntOf(c.year, 1, 9999) ?? 1, win, stage, pool,
       nid:Math.max(hcIntOf(c.nid, 0, 1e6) ?? 0, ...pool.map(m => m.id)), squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null, target:null,
-      history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, layer:HC_LAYERS.includes(c.layer) ? c.layer : 'play', live:null, skip:hcSkipClean(c.skip) };
+      history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, layer:HC_LAYERS.includes(c.layer) ? c.layer : 'play', live:null, skip:hcSkipClean(c.skip),
+      talk:hcTalkClean(c.talk) };                     // Stage 3's talk: an older save's job has none (no words carried, no repeat)
     const P = c.pref && typeof c.pref === 'object' ? c.pref : {};
     hc.pref = { c:ids.has(P.c) ? P.c : null, k:ids.has(P.k) ? P.k : null };   // the captain and kicker you picked, while they are in the pool
     if (stage !== 'close') {

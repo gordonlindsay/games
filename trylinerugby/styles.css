@@ -2878,3 +2878,66 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .hg-lists .hy-list{padding:6px 10px;gap:4px}
   .hg-row,.hg-row .hy-none{font-size:13px}   /* three trophies and four names a line in French still under Continue at 320 */
 }
+
+/* Head Coach v2 Stage 3 (21 Dec 2026): the half-time team talk on the break card, the result's Full-Time Talk beside the score, a man's year
+   on his sheet (each skill's change with an arrow, From Your Coaching) and the close season's Progress list */
+#br-talk{display:flex;flex-direction:column;gap:6px;padding:8px 0 2px;border-top:1px solid var(--rule-hi)}
+#br-talk .eyebrow{margin:0}
+#br-talk-opts{display:flex;gap:6px}
+#br-talk-opts .btn{flex:1 1 0;min-width:0;min-height:44px;padding:4px 6px;font-size:15px;line-height:1.1}
+#br-talk-said{margin:0;font:700 15px/1.3 var(--body);color:var(--flood)}
+#s-coach-result.hr-talking .hr-wrap{max-width:880px;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,34%);grid-template-rows:auto auto auto 1fr;column-gap:16px;align-items:start}
+#s-coach-result.hr-talking .hr-wrap > *{grid-column:1}
+#s-coach-result.hr-talking #hr-go{align-self:start}
+#s-coach-result.hr-talking .hr-talk{grid-column:2;grid-row:1 / span 4}
+.hr-talk{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
+.hr-talk .lbl{margin:0}
+.hr-say{display:flex;flex-direction:column;gap:6px}
+.hr-talk .btn{min-height:44px;padding:4px 8px;font-size:16px;line-height:1.1}
+.hr-who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.hr-who .btn{font-size:14px;padding-inline:4px}
+.hr-who .btn span{white-space:nowrap;overflow-wrap:normal}
+.hr-said{margin:0;font:700 15px/1.3 var(--body);color:var(--flood)}
+.hr-said.dim{color:var(--chalk-dim);font-size:13px}
+.hk-dl{display:inline-flex;align-items:center;gap:2px;font:700 12px/1 var(--body);color:var(--chalk-dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hk-dl svg{width:9px;height:9px;flex:none}
+.hk-dl.up{color:#5fd38a}.hk-dl.up svg{fill:#5fd38a}
+.hk-dl.dn{color:var(--alert)}.hk-dl.dn svg{fill:var(--alert)}
+.hn-parts.grew li{grid-template-columns:minmax(0,1fr) 2.2em 2em 2.4em;gap:3px}   /* the year's change beside each skill: the gaps closer, so Jeu au pied keeps its line at 568 wide */
+.hn-parts .hn-dl{display:flex;justify-content:flex-end}
+.hn-last{flex-wrap:wrap;row-gap:2px;color:var(--chalk-dim)}
+.hn-coach{flex-basis:100%;color:var(--flood);white-space:normal}
+.hy-moves{grid-column:1 / -1}
+.hy-moves ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.hy-moves .hy-player > span{gap:4px;color:var(--chalk)}
+.hy-moves .hy-player small{flex-basis:100%;color:var(--flood);font:700 11px/1.2 var(--body)}
+@media (orientation:landscape) and (max-height:430px){
+  /* a landscape phone: Team Talk beside its three buttons (and beside how it landed), not over them, so the break card and Second Half
+     fit 844x390 and 568x320 with no scroll, as they did before the talk (the review of Stage 3, 21 Dec 2026) */
+  #br-talk{flex-direction:row;align-items:center;gap:8px;margin-top:-2px;padding:4px 0 0}
+  #br-talk:not([hidden]) + #br-analysis{margin-top:-2px}   /* the card's gaps either side of it 2px closer */
+  #br-talk .eyebrow{flex:0 1 auto;max-width:6.5em;white-space:normal;overflow-wrap:normal;line-height:1.15}
+  #br-talk-opts,#br-talk-said{flex:1 1 0;min-width:0}
+}
+@media (orientation:landscape) and (max-height:340px){
+  /* a man's sheet with last year's change in 320 tall: the skill rows closer, the lines under them a size smaller, and Last Year and From
+     Your Coaching in one paragraph, so the coaching's line is on the screen in every language (the review of Stage 3, 21 Dec 2026: it
+     was 15px below in French, 31px in Spanish) */
+  .hn-bd.grew .hn-parts{gap:1px}
+  .hn-bd.grew .hn-parts li{min-height:17px}
+  .hn-bd.grew .hn-lean,.hn-bd.grew .hn-alt,.hn-bd.grew .hn-last{font-size:11px;line-height:1.15}
+  .hn-bd.grew .hn-last{display:block;white-space:normal}
+  .hn-bd.grew .hn-last .hk-dl{display:inline-flex;vertical-align:-1px}
+  .hn-bd.grew .hn-coach{display:inline}
+  .hn-bd.grew .hn-coach::before{content:"\00a0\b7  ";color:var(--chalk-dim)}
+  #br-talk{gap:6px;margin-top:-1px;padding-top:3px}
+  #br-talk:not([hidden]) + #br-analysis{margin-top:-1px}
+  #br-talk-opts .btn{font-size:14px}
+  .hr-talk{gap:4px;padding:6px 8px}
+  .hr-say{gap:4px}
+}
+@media (max-width:620px){
+  .hy-moves ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #s-coach-result.hr-talking .hr-wrap{grid-template-columns:minmax(0,1fr) minmax(156px,32%);column-gap:10px}
+  #s-coach-result.hr-talking .hr-fix .fx-team{font-size:20px}   /* the score beside the talk: Angleterre and Inghilterra on their line at 568 wide */
+}
