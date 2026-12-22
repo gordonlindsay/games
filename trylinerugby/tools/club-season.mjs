@@ -274,6 +274,8 @@ const botRuns = {};
   ok(g === C.J.free && Object.keys(j.mine).length === 6 && j.stage === 'tests' && !C.free() && !C.open(), `the free tier: ${g} league games, then locked (the club kept at round ${j.round + 1})`);
   ok(C.skip('season', OFF) === null || C.skip('season', OFF).stop, 'Skip Ahead plays nothing past them');
   X.save(); const kept = JSON.parse(memory['tryline.v1']).club; ok(kept && kept.id === j.id && Object.keys(kept.mine).length === 6, 'the club saved as it stands');
+  H.homeNote(); const note = document.getElementById('manage-note');
+  ok(!H.get() && !note.hidden && /Round 7 v /.test(note.textContent), `with only a club, the home's Manage tile says its next game (${note.textContent})`);   // the review of Club 2: it showed only a nation's
   D.goHome(); C.manageOpen(); ok(document.getElementById('mg-club').classList.contains('locked'), 'Manage\'s Coach a Club shows the lock');
   C.hubOpen(); ok(S.ui().mode === 'unlock' && S.ui().feature === 'coach', 'and opens the Unlock card, the Full Game');
   // the sixth game's Next (and Skip Ahead's Continue) opens the hub from a screen whose only way on is locked: the card comes up over
@@ -396,6 +398,11 @@ await (async () => {
       for (const [id, want] of [['cb-table', 's-club'], ['cb-skip', 's-club'], ['cb-squad', 's-club'], ['cb-play', 's-club']]) { await tap(page, id); const from = await shown(page); const to = await esc(); went.push(`${from}>${to}`); if (to !== want) went.push('!'); }
       await tap(page, 'cb-back'); await tap(page, 'mg-nation'); const from = await shown(page); went.push(`${from}>${await esc()}`);
       ok(!went.includes('!') && went[went.length - 1] === 's-coach-new>s-manage', `Escape on Head Coach's screens goes Back: ${went.join(' ')}`);
+      // the close season's Back is Back to Manage, the club's card in focus (the review of Club 2: it went to the home)
+      await page.evaluate(() => { const C = window.__tryline.club; C.mode = true; let g = 0; while (C.job.stage === 'tests' && g++ < 80) window.__tryline.coach.sim(); C.advance(); C.hubOpen(); });
+      const close = await shown(page), label = await page.evaluate(() => document.getElementById('hy-back').textContent); await tap(page, 'hy-back');
+      const back = await shown(page), on = await page.evaluate(() => (document.querySelector('.padfocus') || {}).id);   // the ring, where a controller's next press lands
+      ok(close === 's-coach-close' && label === 'Back to Manage' && back === 's-manage' && on === 'mg-club', `the close season's "${label}" goes to ${back}, on ${on}`);
       await ctx.close();
     }
     // Create Your Own Club with no name at 568x320: Found the Club says why, in view (the review of Club 2: the note sat 100px above the

@@ -81,8 +81,8 @@ const hkWbr = n => String(n).replace(/(.)女子$/, '$1<wbr>女子');
 /* ---------- Manage, on the home ---------- */
 /* Manage's note: the job's fixture while one is saved (Continue · Round 2 v Wales), read out with the tile's name, fitted as Play's and
    Career's are (homeNotesFit, src/ui-menus.js). Its lock: storeMark (src/ui-store.js). */
-function renderManageHome() {
-  const note = $('manage-note'), fix = headCoach ? hcFix(headCoach) : null;
+function renderManageHome() {                          // the nation's fixture, or with only a club the club's (the review of Club 2: a club alone showed none)
+  const note = $('manage-note'), fix = headCoach ? hcFix(headCoach) : typeof clubJob !== 'undefined' && clubJob && typeof clubFix === 'function' ? clubFix(clubJob) : null;
   homeNoteSet(note, fix, '');
   homeSay($('b-manage'), 'Label', fix ? T_('Manage') + ', ' + note.textContent : T_('Manage'));
 }
@@ -626,7 +626,7 @@ function hcOn() {                                      // Continue at a window's
   return true;
 }
 $('hv-go').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) hcOn(); });   // held as it comes up: Skip Ahead's Continue tapped twice never skips the window's end
-$('hv-back').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) goHome(); });
+$('hv-back').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) manageOpen('nation'); });   // Back to Manage, as the hub's (the review of Club 2)
 $('hv-table').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) hcTableOpen(); });
 
 /* ---------- the close season ---------- */
@@ -660,7 +660,7 @@ function hcYearGo() {
   return true;
 }
 $('hy-go').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcYearGo(); });   // held as it comes up: Skip Ahead's Continue tapped twice never starts the next year unseen
-$('hy-back').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) goHome(); });   // Back to Menu, a club's close season too
+$('hy-back').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) manageOpen(hcClubMode ? 'club' : 'nation'); });   // Back to Manage, a club's close season and a nation's, its job's card in focus (the review of Club 2: it went to the home)
 $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcSquadOpen('view'); });
 
 /* ---------- Skip Ahead ---------- */
