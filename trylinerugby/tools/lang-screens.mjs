@@ -726,6 +726,9 @@ function pageScenes(T, H) {
       $('hy-prog').scrollIntoView(); await cap('close-list', 'hy-prog');
       for (const m of j.youth.slice(0, 3)) HC.promoteTap(m.id);
       await cap('close-promoted', 'hy-prog');
+      // the pool full (the review of Stage 6a): the rule says why every Promote is off
+      j.report.up = []; HC.academy(j, HC.nation(j), HC.HC.max - j.pool.length); HC.hub(); await cap('close-full', 's-coach-close');
+      $('hy-prog').scrollIntoView(); await cap('close-full-list', 'hy-prog');
       HC.manOpen(warn.id, { to:'close' }); await cap('man-retiring', 's-coach-player'); click('hn-back');
       HC.manOpen(j.youth[4].id, { to:'close' }); await cap('man-under-20', 's-coach-player'); click('hn-back');
       HC.end(); HC.start({ nat:'ENG', cat:'men', seed:1 }); HC.hub(); click('hk-skip'); await cap('skip-stops', 's-coach-skip');

@@ -2533,8 +2533,11 @@ LANG_WORDS.fr = {
   "Player of the Year: {0}":"Révélation de l’année : {0}",
   "Promote up to 3 below. At 21, any not promoted leave.":"Promeus-en jusqu’à 3 ci-dessous. À 21 ans, les autres partent.",
   "Nobody in the Under-20s.":"Personne chez les moins de 20 ans.",
+  "The squad has room for {0} more. At 21, any not promoted leave.":"Place pour {0} de plus dans le groupe. Sans promotion, départ à 21 ans.",
+  "The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.":"Groupe complet ({0}) : aucune promotion possible. Sans promotion, départ à 21 ans.",
+  "Squad Full##no room to promote":"Groupe complet",
   "Last Chance":"Dernière chance",
-  "Promote up to 3":"Promouvoir jusqu’à 3",
+  "Promote up to {0}":"Promouvoir jusqu’à {0}",
   "Promote":"Promouvoir",
   "Promoted##the Promote button, pressed":"Promotion",
   "Promoted##players moved up from the Under-20s":"Promotions",
@@ -4852,8 +4855,11 @@ LANG_WORDS.es = {
   "Player of the Year: {0}":"Figura del año: {0}",
   "Promote up to 3 below. At 21, any not promoted leave.":"Asciende hasta 3 abajo. A los 21, quien no suba se va.",
   "Nobody in the Under-20s.":"Nadie en la sub-20.",
+  "The squad has room for {0} more. At 21, any not promoted leave.":"Hay sitio para {0} más en el grupo. A los 21, quien no suba se va.",
+  "The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.":"Grupo completo ({0}): no se puede ascender a nadie. A los 21, quien no suba se va.",
+  "Squad Full##no room to promote":"Grupo completo",
   "Last Chance":"Última ocasión",
-  "Promote up to 3":"Asciende hasta 3",
+  "Promote up to {0}":"Asciende hasta {0}",
   "Promote":"Ascender",
   "Promoted##the Promote button, pressed":"Ascenso",
   "Promoted##players moved up from the Under-20s":"Ascensos",
@@ -7171,8 +7177,11 @@ LANG_WORDS.it = {
   "Player of the Year: {0}":"Rivelazione dell’anno: {0}",
   "Promote up to 3 below. At 21, any not promoted leave.":"Promuovine fino a 3 qui sotto. A 21 anni chi non sale se ne va.",
   "Nobody in the Under-20s.":"Nessuno nell’Under 20.",
+  "The squad has room for {0} more. At 21, any not promoted leave.":"In rosa c’è posto ancora per {0}. A 21 anni chi non sale se ne va.",
+  "The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.":"Rosa al completo ({0}): nessuna promozione possibile. A 21 anni chi non sale se ne va.",
+  "Squad Full##no room to promote":"Rosa al completo",
   "Last Chance":"Ultima occasione",
-  "Promote up to 3":"Promuovine fino a 3",
+  "Promote up to {0}":"Promuovine fino a {0}",
   "Promote":"Promuovi",
   "Promoted##the Promote button, pressed":"Promozione",
   "Promoted##players moved up from the Under-20s":"Promozioni",
@@ -9490,8 +9499,11 @@ LANG_WORDS.ja = {
   "Player of the Year: {0}":"年間最優秀選手：{0}",
   "Promote up to 3 below. At 21, any not promoted leave.":"下から3人まで昇格できる。21歳で昇格しなければ退団。",
   "Nobody in the Under-20s.":"U20に選手はいない。",
+  "The squad has room for {0} more. At 21, any not promoted leave.":"スカッドの空きはあと{0}人。21歳で昇格しなければ退団。",
+  "The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.":"スカッドは{0}人で満員。昇格はできない。21歳で昇格しなければ退団。",
+  "Squad Full##no room to promote":"スカッド満員",
   "Last Chance":"最後の機会",
-  "Promote up to 3":"3人まで昇格",
+  "Promote up to {0}":"{0}人まで昇格",
   "Promote":"昇格させる",
   "Promoted##the Promote button, pressed":"昇格決定",
   "Promoted##players moved up from the Under-20s":"昇格",
@@ -40592,13 +40604,15 @@ function renderHcClose() {
     right = `<div class="hy-list"><p class="lbl">${T_('Academy')}</p>${young ? `<ul>${young}</ul>` : `<p class="hy-none">${T_('Nobody new this year.')}</p>`}</div>`;
   } else {                                             // the Under-20s: their season, their player of the year, and the rule; the list is under the buttons
     const U = R.u20, season = U ? `<p class="hy-u20" data-fit="wrap">${esc(T_('Won {0} of {1}##the Under-20s’ season', U.w, HC_U20_GAMES) + ' · ' + T_('Player of the Year: {0}', U.s))}</p>` : '';
-    const rule = youth.length ? `<p class="hy-none hy-rule" data-fit="wrap">${esc(T_('Promote up to 3 below. At 21, any not promoted leave.'))}</p>` : `<p class="hy-none">${T_('Nobody in the Under-20s.')}</p>`;
+    // the rule as it stands for this squad (the review of Stage 6a: with the pool full every Promote was off and the line still said up to 3)
+    const room = hkRoom(hc), say = room >= HC.u20.promote ? T_('Promote up to 3 below. At 21, any not promoted leave.') : room > 0 ? T_('The squad has room for {0} more. At 21, any not promoted leave.', room) : T_('The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.', HC.max);
+    const rule = youth.length ? `<p class="hy-none hy-rule" data-fit="wrap">${esc(say)}</p>` : `<p class="hy-none">${T_('Nobody in the Under-20s.')}</p>`;
     right = `<div class="hy-list"><p class="lbl">${T_('Under-20s')}</p>${season}${rule}</div>`;
   }
   $('hy-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Retired')}</p>${gone ? `<ul>${gone}</ul>` : `<p class="hy-none">${T_('Nobody retired.')}</p>`}${thinking}</div>${right}`;
   // the Under-20s a row each, youngest last, a Promote button beside each (Stage 6a)
   const rows = youth.slice().sort((a, b) => b.age - a.age || a.pos - b.pos || a.id - b.id).map(m => `<li class="hy-yrow"><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}${m.age >= HC.u20.out ? `<em class="hy-last">${T_('Last Chance')}</em>` : ''}</span></button><button class="btn hy-up" data-up="${m.id}" aria-pressed="${up.has(m.id)}"${!up.has(m.id) && !can ? ' disabled' : ''}>${up.has(m.id) ? T_('Promoted##the Promote button, pressed') : T_('Promote')}</button></li>`).join('');
-  const list = rows ? `<div class="hy-list hy-moves hy-u20s"><p class="lbl">${T_('Promote up to 3')}</p><ul>${rows}</ul></div>` : '';
+  const list = rows ? `<div class="hy-list hy-moves hy-u20s"><p class="lbl">${hkRoom(hc) > 0 ? T_('Promote up to {0}', hkRoom(hc)) : T_('Squad Full##no room to promote')}</p><ul>${rows}</ul></div>` : '';
   // every man's year (Stage 3): his Overall now and its change with an arrow, the biggest riser first, and what his coaching gave; hidden
   // while no change is kept (a close season saved before Stage 3)
   const moved = hc.pool.filter(m => !(R.academy || []).includes(m.id) && Array.isArray(m.dl)).map(m => ({ m, d:hkYearChange(m), c:hkCoaching(m) }));
@@ -40614,6 +40628,8 @@ function renderHcClose() {
   $('hy-go').textContent = T_('Start Year {0}', hc.year + 1);
   storeMark($('hy-go'), 'coach');
 }
+/* How many the close season can promote into this squad: HC.u20.promote, or fewer with the pool near HC.max (0 with it full). */
+const hkRoom = hc => Math.max(0, Math.min(HC.u20.promote, HC.max - hc.pool.length));
 /* Each Promote button as it stands: Promoted (pressed) for those picked, off for the rest once three are picked or the pool is full. In
    place, so the ring stays on the button pressed. */
 function hkUpMark() {
