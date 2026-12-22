@@ -242,6 +242,15 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
   ok(M().hc.talk && M().hc.talk.id === 'lift' && !$('br-talk-said').hidden && $('br-talk-said').textContent.length > 5 && $('br-talk-opts').hidden, `then it counts: Lift It given, the buttons gone and how it landed in a line: "${$('br-talk-said').textContent}"`);
   $('br-tk-keep').fire('click', { detail:1 }); ok(M().hc.talk.id === 'lift', 'and a second talk is refused');
   U.halfTalkShow('full'); ok($('br-talk').hidden, 'no talk on the full-time card');
+  // both lines of how it landed in the player's language: Keep Going straight after Praise in French (before, the second line came out in
+  // English: map(pressSay) handed pressSay its index as en)
+  if (T.lang) {
+    const was = T.lang.get(); T.lang.set('fr');
+    M().hc.talk = { id:'keep', out:0, fit:'right', twice:true, d:0 }; U.halfTalkShow('half');
+    const said = $('br-talk-said').textContent;
+    ok(said.includes('Ça ne semble pas faire grand effet.') && said.includes('Féliciter deux fois de suite compte pour moitié.') && !/Praise/.test(said), `the half-time talk's two lines both in French: "${said}"`);
+    T.lang.set(was); M().hc.talk = null;
+  }
   D.exitMatch(); U.hub();
   U.sheetOpen(); U.simGo(); ok($('hr-talk').hidden && !U.commentOn(), 'Instant\'s result: no Full-Time Talk');
 }

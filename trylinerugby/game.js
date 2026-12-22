@@ -29493,7 +29493,7 @@ function halfTalkShow(kind) {
   for (const id of Object.keys(HC_HALF)) $('br-tk-' + id).textContent = T_(HC_HALF[id]);
   $('br-talk-opts').hidden = !!said;
   const lines = said && M.hc ? hcTalkLines({ ...said, kind:'half' }, true) : [];
-  $('br-talk-said').textContent = lines.map(pressSay).join(' ');
+  $('br-talk-said').textContent = lines.map(l => pressSay(l)).join(' ');   // never map(pressSay): its index is pressSay's en, so the second line came out in English
   $('br-talk-said').hidden = !said;
 }
 for (const id of ['keep', 'lift', 'demand']) $('br-tk-' + id).addEventListener('click', e => {
