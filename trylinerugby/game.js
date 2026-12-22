@@ -30902,13 +30902,46 @@ function navLayer() {                                      // the top layer: the
 }
 function navCands(layer) {
   const out = [];
-  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-shirt, .hr-player, .hy-player')) {   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the team sheet's shirts, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
+  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-shirt, .hr-player, .hy-player, [data-scroll]')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the team sheet's shirts, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
     if (el.disabled || el.hidden || el.getAttribute('aria-disabled') === 'true' || (el.closest && el.closest('[hidden]'))) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+    if (el.hasAttribute && el.hasAttribute('data-scroll') && !navScrolls(el) && r.top >= 0 && r.bottom <= (typeof innerHeight === "number" ? innerHeight : Infinity)) continue;   // a short list all in view: nothing to scroll or bring into view, so never a stop
     out.push(el);
   }
   if (layer.id === 'm-filter' && layer.classList && layer.classList.contains('fl-embed')) for (const id of ['t-sback', 't-skip']) { const b = $(id); if (b && !b.hidden && b.getBoundingClientRect().width) out.push(b); }   // the setup's Club holds its Filter in the step: the step's Back and Skip are in reach (src/ui-menus.js)
   return out;
+}
+/* A list that scrolls ([data-scroll]: club mode's table, its results and its page's lists): Up and Down scroll it while it has room that way,
+   in its own box, or, a list taller than the window, its screen, until its end is in view; then the ring moves on as usual. The keyboard's
+   Tab reaches it (tabindex), and the browser's own arrows, Page Down and End scroll it. */
+const navScrolls = el => el.scrollHeight > el.clientHeight + 1;
+function navScroll(el, dy) {
+  if (!dy || !el || !el.hasAttribute || !el.hasAttribute('data-scroll')) return false;
+  const step = h => Math.max(24, Math.round(h*0.6));
+  if (navScrolls(el)) {
+    const room = dy > 0 ? el.scrollHeight - el.clientHeight - el.scrollTop : el.scrollTop;
+    if (room > 1) { el.scrollTop += Math.sign(dy)*Math.min(room, step(el.clientHeight)); return true; }
+  }
+  const r = el.getBoundingClientRect(), H = innerHeight, past = dy > 0 ? r.bottom - H : -r.top;
+  if (past <= 1) return false;
+  let p = el.parentElement;
+  while (p && !(navScrolls(p) && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
+  if (!p) return false;
+  const was = p.scrollTop; p.scrollTop += Math.sign(dy)*Math.min(past, step(H));
+  return p.scrollTop !== was;
+}
+/* Up or Down never passes over a list on the way: the nearest list that way, nearer than the ring's next stop, is the stop (a list wide
+   and below a Back in the corner sits outside the ring's 60 degrees). */
+function navListBetween(cands, el, dy, best) {
+  if (!dy || !el) return best;
+  const cy = r => r.top + r.height/2, y0 = cy(el.getBoundingClientRect()), lim = best ? (cy(best.getBoundingClientRect()) - y0)*dy : Infinity;
+  let pick = best, at = lim;
+  for (const c of cands) {
+    if (c === el || !c.hasAttribute || !c.hasAttribute('data-scroll')) continue;
+    const a = (cy(c.getBoundingClientRect()) - y0)*dy;
+    if (a > 0 && a < at) { at = a; pick = c; }
+  }
+  return pick;
 }
 function setFocus(el) {
   if (focusEl && focusEl !== el) focusEl.classList.remove('padfocus');
@@ -30955,6 +30988,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   const cands = navCands(layer); if (!cands.length) return null;
   if (!focusEl || !cands.includes(focusEl)) { const d = DEFAULT_FOCUS[layer.id], el = d && d(); setFocus(el && cands.includes(el) ? el : cands[0]); return focusEl; }   // the first press puts the ring on the default button
   if (!dx && !dy) return focusEl;
+  if (navScroll(focusEl, dy)) return focusEl;              // a list in its own box: scrolled while it has room that way
   // The two switches form a row between Resume and the selected Hints button.
   if (layer.id === 'm-pause' && dy && !layer.classList.contains('cam-preview')) {
     const audio = focusEl.id === 'pz-sound' || focusEl.id === 'pz-commentary';
@@ -30989,6 +31023,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
     const strip = best.closest('#bd-design'), sel = !strip.contains(focusEl) && strip.querySelector('[aria-pressed="true"]');
     if (sel && cands.includes(sel)) best = sel;
   }
+  if (!dx) best = navListBetween(cands, focusEl, dy, best);
   if (best) setFocus(best);
   return best;
 }
@@ -41996,8 +42031,8 @@ function renderClubTable() {
     const g = clubResult(job, i, r, f), p = fx[r][f];
     if (g) res.push(`<div class="res me"><span class="h">${esc(sideName(team(p[0])))}</span><span class="sc">${g.hs} – ${g.as}</span><span>${esc(sideName(team(p[1])))}</span></div>`);
   }
-  $('hkt-body').innerHTML = `<div class="tbl cb-tbl"><table><thead><tr><th class="rk">#</th><th class="t">${T_('Team')}</th><th>${T_('P##played')}</th><th>${T_('W##won')}</th><th>${T_('D##drawn')}</th><th>${T_('L##lost')}</th><th>${T_('PD')}</th><th>${T_('BP')}</th><th>${T_('Pts')}</th></tr></thead><tbody>${body}</tbody></table></div>`
-    + (res.length ? `<div class="results"><div class="rd"><p class="eyebrow">${T_('Results')}</p>${res.join('')}</div></div>` : '');
+  $('hkt-body').innerHTML = `<div class="tbl cb-tbl" data-scroll tabindex="0" role="region" aria-label="${esc(clubLeague(job))}"><table><thead><tr><th class="rk">#</th><th class="t">${T_('Team')}</th><th>${T_('P##played')}</th><th>${T_('W##won')}</th><th>${T_('D##drawn')}</th><th>${T_('L##lost')}</th><th>${T_('PD')}</th><th>${T_('BP')}</th><th>${T_('Pts')}</th></tr></thead><tbody>${body}</tbody></table></div>`
+    + (res.length ? `<div class="results" data-scroll tabindex="0" role="region" aria-label="${T_('Results')}"><div class="rd"><p class="eyebrow">${T_('Results')}</p>${res.join('')}</div></div>` : '');
   careerFit($('s-coach-table'));
 }
 
@@ -42017,8 +42052,9 @@ function renderClubInfo() {
   const hist = (job.history || []).slice().reverse().map(h => `<li><span>${esc(T_('Season {0}', h.year))}</span><span class="ci-l" data-fit>${esc(clubDivName(h.k))}</span><b>${h.place ? ordinal(h.place) : '–'}${h.move > 0 ? ' ▲' : h.move < 0 ? ' ▼' : ''}</b></li>`).join('');
   const cups = (job.trophies || []).slice().reverse().map(t => `<li><span>${esc(T_('Season {0}', t.year))}</span><b data-fit>${esc(T_(t.name))}</b></li>`).join('');
   const jobs = [...(job.jobs || []).map(j => ({ name:j.name, from:j.from, to:j.to })), { name:sideName(me), from:job.from || 1, to:null }].reverse().map(j => `<li><span data-fit>${esc(j.name)}</span><b data-fit>${esc(j.to ? T_('Seasons {0} to {1}', j.from, j.to) : T_('From Season {0}', j.from))}</b></li>`).join('');
-  $('ci-body').innerHTML = `${board}<div class="hy-list"><p class="lbl">${T_('Seasons')}</p>${hist ? `<ul class="ci-rows ci-hist">${hist}</ul>` : `<p class="hy-none">${T_('Your first season.')}</p>`}</div>
-    <div class="hy-list"><p class="lbl">${T_('Trophies')}</p>${cups ? `<ul class="ci-rows ci-hist">${cups}</ul>` : `<p class="hy-none">${T_('None yet.##trophies')}</p>`}<p class="lbl ci-h2">${T_('Clubs Coached')}</p><ul class="ci-rows ci-hist">${jobs}</ul></div>`;
+  const list = (lbl, rows) => `<ul class="ci-rows ci-hist" data-scroll tabindex="0" aria-label="${lbl}">${rows}</ul>`;   // each a scroll away past about 12 rows: a controller's ring and the keyboard's Tab land on it to scroll it
+  $('ci-body').innerHTML = `${board}<div class="hy-list"><p class="lbl">${T_('Seasons')}</p>${hist ? list(T_('Seasons'), hist) : `<p class="hy-none">${T_('Your first season.')}</p>`}</div>
+    <div class="hy-list"><p class="lbl">${T_('Trophies')}</p>${cups ? list(T_('Trophies'), cups) : `<p class="hy-none">${T_('None yet.##trophies')}</p>`}<p class="lbl ci-h2">${T_('Clubs Coached')}</p>${list(T_('Clubs Coached'), jobs)}</div>`;
   careerFit($('s-club-info'));
 }
 clubTap('ci-back', () => ciAt, () => clubHubOpen());

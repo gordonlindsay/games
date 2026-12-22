@@ -2991,6 +2991,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .hy-list .ci-rows li span{white-space:normal;overflow-wrap:anywhere;min-width:0}   /* a long club or league (Aranda de Duero, División de Honor B Grupo A) wraps, its place or season under it */
 .ci-rows li span{min-width:0}
 .ci-hist{max-height:calc(12 * 24px);overflow-y:auto}   /* about 12 seasons in view, the rest a scroll away */
+[data-scroll]:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}   /* a list in its own box, Tab's stop to scroll it (club mode) */
 .ci-l{flex:1 1 auto;justify-content:flex-start}
 .ci-h2{margin-top:6px!important}
 .ci-rule{margin:0;color:var(--chalk-dim);font:700 13px/1.3 var(--body)}

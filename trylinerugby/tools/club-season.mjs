@@ -329,7 +329,19 @@ await (async () => {
       await step('cw-go', 's-club');
       const job0 = await page.evaluate(() => { const j = window.__tryline.club.job; return j && { id:j.id, year:j.year, round:j.round }; });
       for (let g = 0; g < 2; g++) { await step('cb-play', 's-coach-sheet'); await step('hz-sim', 's-coach-result'); await step('hr-go', 's-club'); }
-      await step('cb-table', 's-coach-table'); await step('hkt-back', 's-club');
+      await step('cb-table', 's-coach-table');
+      // the table scrolls in its own box: a controller's Down lands on it and scrolls it to the bottom two places, then on to the results; the
+      // keyboard's Tab reaches it and End scrolls it (the review of Club 2: neither could, so the relegation places were never seen)
+      const tbl = () => page.evaluate(() => { const b = document.querySelector('.cb-tbl'), rows = [...b.querySelectorAll('tbody tr')], br = b.getBoundingClientRect(), q = rows[rows.length - 1].getBoundingClientRect();
+        const res = [...document.querySelectorAll('#hkt-body .results .res')].pop(), rr = res && res.getBoundingClientRect();
+        return { over:b.scrollHeight > b.clientHeight + 1, last:q.top >= br.top - 1 && q.bottom <= br.bottom + 1 && q.bottom <= innerHeight + 1, res:!!rr && rr.top >= 0 && rr.bottom <= innerHeight + 1, top:b.scrollTop }; });
+      let seen = await tbl(), presses = 0; const t0 = seen;
+      while (!(seen.last && seen.res) && presses < 14) { await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); presses++; await wait(40); seen = await tbl(); }
+      await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); window.__tryline.navMove && document.querySelectorAll('.padfocus').forEach(e => e.classList.remove('padfocus')); document.querySelector('.cb-tbl').scrollTop = 0; });
+      let tabs = 0; for (; tabs < 6 && !(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('cb-tbl'))); tabs++) await page.keyboard.press('Tab');
+      await page.keyboard.press('End'); await wait(200); const kb = await tbl();
+      ok(t0.over && !t0.last && seen.last && seen.res && tabs < 6 && kb.last, `${kind}: the table's last places and the results, by a controller's Down (${presses} presses) and by Tab then End (${tabs} Tabs)`);
+      await step('hkt-back', 's-club');
       await step('cb-info', 's-club-info'); await step('ci-back', 's-club');
       await step('cb-skip', 's-coach-skip');
       await tap(page, '#hf-to [data-to="season"]');
@@ -349,6 +361,20 @@ await (async () => {
       await page.keyboard.press('Escape'); await wait(200);
       ok((await shown(page)).includes('s-manage'), `${kind}: Escape on the club's hub goes Back to Manage`);
       ok(!errors.length, `${kind}: no page errors${errors.length ? ': ' + errors.slice(0, 3).join('; ') : ''}`);
+      await ctx.close();
+    }
+    // the club's page after nine seasons: a controller's Down lands on the seasons' list and scrolls it to its end (the review of Club 2:
+    // seasons past the sixth were never seen with a controller)
+    for (const [w, h] of [[844, 390], [568, 320]]) {
+      const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(); await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => { const C = window.__tryline.club; window.__tryline.debug.goHome(); C.start({ union:'ENG', county:'SUR', seed:5, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } }); const off = { move:false, star:false, youth:false }; C.skip(5, off); C.skip(4, off); C.hubOpen(); });
+      await tap(page, 'cb-info'); await wait(650);
+      const list = () => page.evaluate(() => { const b = document.querySelector('#ci-body .ci-hist'); return { n:b.children.length, over:b.scrollHeight > b.clientHeight + 1, end:b.scrollTop >= b.scrollHeight - b.clientHeight - 1 }; });
+      let L = await list(), presses = 0; const L0 = L;
+      while (!L.end && presses < 10) { await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); presses++; await wait(40); L = await list(); }
+      ok(L0.over && L.end, `${w}x${h}: the club's page, ${L0.n} seasons: a controller's Down scrolls the list to its end (${presses} presses)`);
       await ctx.close();
     }
     // the free tier at 568x320, by touch: six games, the sixth's Next, the Unlock card over Manage; its Back, Escape and a controller's B each
