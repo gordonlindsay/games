@@ -451,6 +451,7 @@ function hcSheetOpen(open = 0) {                       // open: a player to have
   if (hcKids(hc)) save();
   const s = hcSheet(hc), keep = open && typeof open === 'object' ? open : null;
   hkPick = keep && keep.pick && !hkKids() && hcSquadMen(hc).some(m => m.id === keep.pick && hcFree(m)) ? keep.pick : null;
+  if (hkDrag && hkDrag.ghost && hkDrag.ghost.remove) hkDrag.ghost.remove();   // a ghost never outlives its sheet
   hkCmp = null; hkLead = null; hkDrag = null; hkDown = null; hkFlash = [];
   hkNote = keep && keep.note ? keep.note : hzOpenNote(hc, s);
   hkSheetAt = performance.now(); renderHcSheet(); careerShow('s-coach-sheet'); hzLayout();
@@ -732,8 +733,8 @@ function hzLeadOpen(which) {
   hzRefresh();
   return true;
 }
-/* B, Escape or ×: what is picked up or being chosen put down first; then Back. */
-function hzCancel() { return hzPutDown(); }
+/* B, Escape or ×: a drag dropped where it began, then what is picked up or being chosen put down; then Back. */
+function hzCancel() { const drag = hzDragEnd(); return hzPutDown() || drag; }
 /* The player sheet from the sheet: the one under the controller's ring or the keyboard's focus, else the one picked up. */
 function hzInfoOpen(el) {
   const c = el && el.closest ? el.closest('.hz-pl, [data-player]') : null, id = c ? +(c.dataset.id || c.dataset.player) : hkPick;
@@ -759,6 +760,7 @@ function hkPadInfo() {
      and a controller's A still click.
    - A press that leaves its card is a drag, a lit place's too (it could not be dragged): the card picked up follows the pointer, and
      dropped on a place it swaps; dropped back on itself it stays picked up, as a tap leaves it; dropped where nothing can go, nothing moves.
+   - Escape, B or × mid-drag drop the dragged card where it was, the ghost gone (one stayed over the hub).
    - The sheet's own hold (CAREER_PICK_HOLD from hkSheetAt, and a mash for as long as it goes on, careerHeldAt) leaves a press to the
      click, which the screens' one hold (careerTapEarly) then holds. */
 function hzDragEnd() {                                 // the ghost away and nothing dragged; the press forgotten, its click eaten
@@ -805,7 +807,7 @@ function hzDragEnd() {                                 // the ghost away and not
     return true;
   };
   document.addEventListener('pointermove', e => {
-    if (sheet.hidden) return;
+    if (sheet.hidden) { if (hkDrag || hkDown) hzDragEnd(); return; }
     if (!hkDown) {                                      // the mouse over a lit place compares it
       if (hkPick && !hkDrag && e.pointerType === 'mouse') { const { card } = cardAt(e.clientX, e.clientY); hzCompare(card ? +card.dataset.id : null); }
       return;

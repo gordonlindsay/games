@@ -356,6 +356,14 @@ await (async () => {
         t = await state(page);
         ok(t.xi[1] === q.id && t.st.pick === null, `${who}: a long press on a lit place, lifted there: the swap, and nothing picked up after it`);
       }
+      await draw(); s = await state(page);
+      await drag(o, await centre(page, cardSel(page, s.xi[1])), await centre(page, cardSel(page, s.xi[4])), { release:false });
+      const mid = await ghosts(page);
+      await page.keyboard.press('Escape'); await wait(30);
+      const left = await ghosts(page);
+      if (o.cdp) await o.cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] }); else await page.mouse.up();
+      await wait(30); t = await state(page);
+      ok(mid === 1 && !left && !(await ghosts(page)) && JSON.stringify(t.xi) === JSON.stringify(s.xi) && t.st.pick === null && await page.evaluate(() => !document.getElementById('s-coach-sheet').hidden), `${who}: Escape mid-drag: the ghost gone at once (${mid} then ${left}), nothing moved, the sheet still up`);
       if (!touch) {
         await draw(); s = await state(page);
         const m0 = await centre(page, cardSel(page, s.xi[1]));
