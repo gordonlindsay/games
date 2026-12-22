@@ -546,9 +546,20 @@ function hcLiveMark(at) {
   const hc = headCoach, L = hc && hc.live;
   if (!M || !M.hc || M.hc.done || M.demo || M.two || practice || !L || L.kind !== M.hc.kind || L.round !== M.hc.round) return false;
   Object.assign(L, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1], t:Math.max(L.t, +at || 0, Math.round(hcLiveShare()*1000)/1000), len:M.halfLen });   // len: a half's length, for the last play's share (hcResolveLive)
+  L.ps = hcLivePlayed(M.pressStats);                   // what each man has done so far (pressCredit), so a Test left is judged on all of it
   if (M.golden) L.g = Math.max(L.g || 0, Math.round(hcPeriodShare(M.halfLen*ARCADE.golden.len)*1000)/1000);   // its last play counted in it, as a half's
   save();
   return true;
+}
+/* The played part's count by shirt (pressCredit's rows: tries, tackles, goals) as the checkpoint keeps it: { '0-3':[tries, tackles, goals] },
+   a man who has done nothing left out. */
+function hcLivePlayed(stats) {
+  const out = {};
+  for (const [key, r] of Object.entries(stats || {})) {
+    const v = r ? [r.tries, r.tackles, r.goals].map(x => (Number.isInteger(x) ? clamp(x, 0, 999) : 0)) : null;
+    if (/^[01]-[1-7]$/.test(key) && v && v.some(Boolean)) out[key] = v;
+  }
+  return out;
 }
 /* Once a step in a played Test (matchUpdate): a score since the checkpoint, or another twentieth of the match gone without one,
    checkpointed. A crash or a killed app (no pagehide) loses at most that much: before, a scoreless spell was lost back to the last score or
@@ -561,9 +572,9 @@ function hcLiveTick() {
 /* A played Test left before full time, finished without you: the fixture's own match model (another stream of its seed, so it is never the
    Instant result) played on from the checkpoint (its share of the match and its score, so the score decides who kicks out at a hooter and
    whether golden point comes), and what each side scored in the time left added to the checkpointed score (hcResolveLive's shares, below),
-   then recorded as Instant records (the round's other fixtures, form and the tallies from what each player did in the time left, fitness,
-   the player of the match). A knockout level at full time goes to golden point, the model's own or, when your score was cut at your
-   hooter, played whole from another stream. hc.live cleared. The card (left: true), or null with nothing to finish (a checkpoint that is
+   then recorded as Instant records (the round's other fixtures, form and the tallies from what each player did, the checkpoint's count
+   before you left and the model's in the time left, fitness, the player of the match on all of it). A knockout level at full time goes
+   to golden point, the model's own or, when your score was cut at your hooter, played whole from another stream. hc.live cleared. The card (left: true), or null with nothing to finish (a checkpoint that is
    not the next Test's is dropped). */
 function hcResolveLive(hc) {
   hc = hc || headCoach;
@@ -594,6 +605,8 @@ function hcResolveLive(hc) {
       g.us += x.score[0]; g.them += x.score[1]; g.ut += x.tries[0]; g.tt += x.tries[1];
       for (const k of Object.keys(r.deeds)) for (const q of ['tries', 'tackles', 'goals', 'breaks', 'turnovers', 'carries', 'metres', 'errors']) r.deeds[k][q] += x.deeds[k][q];
     }
+    // and what each man did before you left (the checkpoint's count), so form, the tallies and the player of the match read the whole Test
+    for (const [key, v] of Object.entries(L.ps || {})) if (r.deeds[key]) { r.deeds[key].tries += v[0]; r.deeds[key].tackles += v[1]; r.deeds[key].goals += v[2]; }
     return hcRecord(hc, f, g, { s, stats:null, model:{ deeds:r.deeds, pom:hcmPom(r.deeds) } });
   });
   card.left = true;
@@ -999,7 +1012,8 @@ function hcLiveClean(L, hc) {
   const g = Number.isFinite(L.g) ? clamp(L.g, 0, 1) : null;   // golden point's share played, when it was left in golden point
   const len = Number.isFinite(L.len) && L.len > 0 ? Math.min(L.len, 3600) : null;   // a half's length in seconds, for the last play's share
   const hm = Number.isFinite(L.hm) ? clamp(L.hm, -1, 1) : null;   // the mood after the half-time talk (Stage 3), for what is left
-  return { kind:L.kind, round, us, them, ut, tt, t, s, ...(g == null ? null : { g }), ...(len == null ? null : { len }), ...(hm == null ? null : { hm }) };
+  const ps = L.ps && typeof L.ps === 'object' && !Array.isArray(L.ps) ? Object.fromEntries(Object.entries(L.ps).filter(([k, v]) => /^[01]-[1-7]$/.test(k) && Array.isArray(v) && v.length === 3 && v.every(x => Number.isInteger(x) && x >= 0 && x <= 999))) : null;   // the played part's count (hcLivePlayed); none before 22 Dec 2026
+  return { kind:L.kind, round, us, them, ut, tt, t, s, ...(g == null ? null : { g }), ...(len == null ? null : { len }), ...(hm == null ? null : { hm }), ...(ps == null ? null : { ps }) };
 }
 /* A saved job, rebuilt and checked; null for one that cannot be played (no nation of its category, too few men). Never throws: anything
    else broken is put right (a window dropped is drawn again as the hub opens, hcRepair). A save without one loads as it did. */

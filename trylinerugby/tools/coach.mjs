@@ -862,6 +862,27 @@ function playTest(real, kicker) {
     }
     const q = lp/all, leftHalf = 2*(1 - ts[0]);
     ok(all > 100 && leftHalf >= 0.9*q, `a half's last play is worth ${Math.round(leftHalf*1000)/1000} of the half as a quit leaves it, the last plays held ${Math.round(q*1000)/1000} of the scoring (${lp} of ${all} scores, 16 Tests, ${len}s halves)`);
+    // (22 Dec 2026, the review of Stage 4) a Test left late is judged on all of it: the checkpoint keeps what each man has done so far
+    // (pressCredit's count, hcLivePlayed) and the player of the match, form and the tallies read it with the model's time left. Before, they
+    // read the time left alone: 28-0 up at the last hooter, nobody or their man was the player of the match
+    {
+      U.set(JSON.parse(snap)); U.play();
+      M().pressStats = { '0-7':{ team:0, n:7, tries:2, tackles:1, goals:0 }, '1-2':{ team:1, n:2, tries:0, tackles:3, goals:0 }, '0-1':{ team:0, n:1, tries:0, tackles:0, goals:0 } };
+      U.liveMark();
+      const L = U.get().live, kept = U.clean(JSON.parse(JSON.stringify(U.get()))).live;
+      ok(canon(L.ps) === canon({ '0-7':[2, 1, 0], '1-2':[0, 3, 0] }) && canon(kept.ps) === canon(L.ps), 'the checkpoint keeps what each man has done so far, as saved and read back: ' + JSON.stringify(L.ps));
+      D.exitMatch();
+      const jb = JSON.parse(JSON.stringify(U.get())); jb.live = { kind:fq.kind, round:fq.round, us:0, them:0, ut:0, tt:0, t:0.2, ps:{ '0-7':[1, 2, 'x'], '0-9':[1, 0, 0], x:[1, 1, 1], '1-3':[0, 4, 0] } };
+      ok(canon(U.clean(jb).live.ps) === canon({ '1-3':[0, 4, 0] }), 'a broken count in a checkpoint dropped, row by row');
+      let wing = 0, n = 100;
+      for (let i = 0; i < n; i++) {
+        const job = JSON.parse(snap); job.seed = 3000 + i; U.set(U.clean(job));
+        U.get().live = U.clean({ ...U.get(), live:{ kind:fq.kind, round:fq.round, us:28, them:0, ut:4, tt:0, t:tq, len, s:sq, ps:{ '0-7':[4, 3, 0], '0-5':[0, 2, 4], '1-1':[0, 6, 0] } } }).live;
+        const c = U.resolveLive();
+        if (c && c.pomId === sq.xi[6]) wing++;
+      }
+      ok(wing === n, `28-0 up, quit at the last hooter, your wing with four tries before it: the player of the match ${wing} of ${n}`);
+    }
     U.set(JSON.parse(keep));
   }
   // the save: the new fields, cleaned; a job from before Stage 2 loads as it did, with the defaults
