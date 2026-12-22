@@ -1,0 +1,297 @@
+/* =========================================================
+   Club mode, Club 1: the league engine (the plan's PR 6 in docs/head-coach/, as the owner's decisions of 21 Dec 2026 amend it). Headless:
+   nothing on screen yet. Club 2 puts a season on screen from it (src/club.js, the hub, the Table), Club 3 weaves the Tests into its
+   calendar, Club 4 adds the money; none of that is here.
+
+   The world (CLUB_PYRAMID, src/club-pyramid.js, written by tools/club-pyramid.mjs):
+   - A pyramid is a country's leagues from the top: England's Premiership and England 2 (the owner: "clubs climb through the professional
+     leagues as well", by their plain names on the iPhone, as the data already has them), National League 1 and 2, Regional 1 and 2 and
+     Counties 1; France, Spain, Italy, Japan, Argentina and South Africa from the world's lists (src/clubs-world.js), and South Africa's
+     universities their own. A player of a union with one starts in it (France, Spain, Italy, Japan, Argentina, South Africa); every
+     other union's player starts in England's (CLUB_UNION).
+   - Your chain is one division at each tier, from the floor (index 0) to the top: your floor, its parent, that one's parent and so on.
+     For a Surrey club: Counties 1 Surrey/Sussex, Regional 2 South Central, Regional 1 South Central, National League 2 East, National
+     League 1, England 2, the Premiership. Only the chain plays; every other division stands still until a club of its is needed.
+   - A league's name is read from the data (clubLeagueName: no sponsor's word), never written here, so the iPhone game's plain names show.
+   - Strength is read at run time (abilityOf, the rows as this build has them: the web's from last season, the iPhone's generated), never
+     from a club's place or record. A level's norm is the mean row of every club of its tier in its pyramid, as the game loads.
+
+   A season (the owner: adults home and away, 22 games in a 12-club league and 26 in a 14-club one; Kids each club once):
+   - clubRounds(n, single): a Berger table, every club once a round (an odd league a bye), each pair once at home and once away, the second
+     half the first's mirror; single, the first half alone, home games split as evenly as they go (5 or 6 of 11). Never roundRobin
+     (src/championship.js), which pairs a side with itself for an odd number.
+   - Each division's order is shuffled by the job's seed and the year, so the fixtures change each season and stay the same on reload.
+   - Every fixture is its own seeded simMatch (the job's seed, the year, the division, the round and the fixture: clubSeedFor), so any
+     table at any round can be worked out again and the save keeps only your own results (job.mine), whatever played them (Club 2: Play,
+     Watch or Instant on the match model). A fixture of yours with no result recorded plays by simMatch like the rest (the headless runs).
+   - The table as the Championship's (src/championship.js standings): 4 a win, 2 a draw, a bonus point for 4 tries and for losing by 7
+     or fewer; points, then difference, then tries, then the code.
+
+   The close season (clubSeasonEnd):
+   - 2 up and 2 down between each pair of neighbours in the chain (CLUB.up), so every division keeps its size. The top has nowhere to go.
+   - The floor (plan: "Counties 1 is the floor"): its bottom 2 leave the chain and the best of its sibling leagues (the floors under the
+     same parent, Counties 1's from the same Regional 2; its own clubs that left before; nearer floors first when those run out: clubPool)
+     come in, by their rows as they now are. You are never put out: in the bottom 2 at the floor you stay, and only the other goes.
+   - Every club in play drifts (driftRow, src/drift.js) towards the norm of the level it plays at next, with its own academy (0 to 2,
+     seeded from the job and the club: rival clubs' own youth, until Stage 6a's youth helpers reach them) and a year's luck. Your own club
+     never drifts: its strength is your squad's (Club 2). Drift is kept as pips off the club's row (job.drift), only for the clubs in play.
+
+   The job's world here (Club 2 keeps it in the save's club job; no version field, clubWorldClean tolerant):
+   { union, p, cat, kids, seed, year, id, made:{ id, row } | null, chain:[{ k, ids }], drift:{ id:pips }, mine:{ round:{ hs, as, ht, at } },
+     history:[{ year, k, i, place, n, move }] }
+   cat: 'men' or 'women', the same clubs either way (the owner: women's sides of the same clubs first). kids: each club once.
+   Seams for later stages: Watch (Stage 5) and Play record your result with clubRecord; the Under-20s (Stage 6a: youthIntake, youthPromote,
+   retireRoll) give your own club its youth in Club 2, and a rival's academy here stands for its youth; Tests in the calendar (Club 3)
+   read clubRounds' length to place the weeks; money (Club 4) reads a club's tier, never its strength.
+   ========================================================= */
+const CLUB = { up:2, down:2, startMin:6, min:6, max:16, history:40 };
+const CLUB_UNION = { ENG:'eng', FRA:'fra', ESP:'esp', ITA:'ita', JPN:'jpn', ARG:'arg', RSA:'rsa' };   // a union with its own pyramid; every other starts in England's
+/* A league's name as the game shows it in club mode: a sponsor's word after the tier's (an all-capitals word) left out. */
+const clubLeagueName = name => String(name || '').replace(/^([A-Z][a-z]+ \d+) [A-Z]{2,5}(?= )/, '$1');
+let clubWorldCache = null;
+function clubWorld() {
+  if (clubWorldCache) return clubWorldCache;
+  const byId = new Map();
+  for (const t of ALL_TEAMS) if (!t.custom && !byId.has(t.id)) byId.set(t.id, t);
+  const divs = new Map();
+  for (const d of CLUB_PYRAMID) {
+    let ids = [], name = '';
+    if (d.list) {
+      const l = TEAM_LISTS.find(x => x.key === d.list);
+      ids = l ? listPlays(l).map(t => t.id) : [];
+      const lgs = new Set(l ? l.teams.map(t => t.league || '') : []);
+      name = lgs.size === 1 && [...lgs][0] ? clubLeagueName([...lgs][0]) : l ? l.name : '';
+    } else {
+      const of = byId.get(d.of), lg = of && of.league;
+      ids = lg ? ALL_TEAMS.filter(t => !t.custom && t.league === lg).map(t => t.id) : [];
+      name = clubLeagueName(lg);
+    }
+    ids = [...new Set(ids)].sort();
+    divs.set(d.k, { k:d.k, p:d.p, t:d.t, up:d.up, name, ids, n:ids.length, kids:[] });
+  }
+  for (const d of divs.values()) if (d.up && divs.has(d.up)) divs.get(d.up).kids.push(d.k);
+  const norms = new Map(), of = new Map();
+  for (const d of divs.values()) for (const id of d.ids) if (!of.has(id)) of.set(id, d.k);
+  for (const d of divs.values()) {
+    const key = d.p + '/' + d.t;
+    if (norms.has(key)) continue;
+    const ids = [...divs.values()].filter(e => e.p === d.p && e.t === d.t).flatMap(e => e.ids), row = {};
+    for (const [k] of ABILITIES) row[k] = ids.reduce((a, id) => a + abilityOf(byId.get(id), k), 0)/Math.max(1, ids.length);
+    norms.set(key, row);
+  }
+  return (clubWorldCache = { byId, divs, norms, of });
+}
+const clubDiv = k => clubWorld().divs.get(k) || null;
+const clubNorm = k => { const d = clubDiv(k); return d ? clubWorld().norms.get(d.p + '/' + d.t) : null; };
+const clubDivName = k => { const d = clubDiv(k); return d ? T_(d.name) : ''; };
+const clubPyramidOf = union => CLUB_UNION[union] || 'eng';
+const clubFloors = p => [...clubWorld().divs.values()].filter(d => d.p === p && !d.kids.length);
+const clubStartOk = k => { const d = clubDiv(k); return !!d && !d.kids.length && d.n >= CLUB.startMin && d.n <= CLUB.max; };
+/* The floor a club's chain stands on: its own division if that is a floor, else down through the children (the one with most clubs of its
+   county, then the larger, then the key) to one. A county with no club in any floor takes the pyramid's largest. */
+function clubFloorOf(k, county) {
+  const W = clubWorld();
+  let d = W.divs.get(k);
+  while (d && d.kids.length) {
+    const kids = d.kids.map(c => W.divs.get(c)).filter(c => c.n >= CLUB.startMin || !d.kids.some(o => W.divs.get(o).n >= CLUB.startMin));
+    const near = c => (county ? c.ids.filter(id => CLUB_COUNTY[id] === county).length : 0);
+    d = kids.sort((a, b) => near(b) - near(a) || b.n - a.n || (a.k < b.k ? -1 : 1))[0];
+  }
+  return d ? d.k : null;
+}
+/* Where a new job starts: the union's pyramid, the floor with most clubs of the county (England's), else the largest. Never a league too
+   small to start in (Counties 1 Hertfordshire's five). */
+function clubFloorFor({ union, county } = {}) {
+  const p = clubPyramidOf(union), floors = clubFloors(p).filter(d => clubStartOk(d.k));
+  const near = d => (county ? d.ids.filter(id => CLUB_COUNTY[id] === county).length : 0);
+  const best = floors.sort((a, b) => near(b) - near(a) || b.n - a.n || (a.k < b.k ? -1 : 1))[0];
+  return best ? best.k : null;
+}
+const clubChainKeys = floor => { const out = []; for (let d = clubDiv(floor); d; d = d.up ? clubDiv(d.up) : null) out.push(d.k); return out; };
+/* The three clubs that ask you to take over (the plan): from the bottom half of the floor by strength, drawn by the seed. */
+function clubOffers({ union, county, seed = 1, n = 3 } = {}) {
+  const k = clubFloorFor({ union, county }), d = clubDiv(k);
+  if (!d) return [];
+  const W = clubWorld(), half = d.ids.slice().sort((a, b) => rateOf(W.byId.get(a)) - rateOf(W.byId.get(b)) || (a < b ? -1 : 1)).slice(0, Math.ceil(d.n/2));
+  const R = driftRng(clubSeedFor(seed, 0, 7, 0, 0)), out = [];
+  while (out.length < Math.min(n, half.length)) { const id = half[Math.floor(R()*half.length)]; if (!out.includes(id)) out.push(id); }
+  return out;
+}
+/* A new job's world. id: a club of a pyramid (its chain the one under its own division, down to a floor); or made: a club of your own
+   ({ id, row }: its code and its five abilities), which starts at the bottom of its union's pyramid in place of that floor's weakest club.
+   null for a club in no pyramid, or whose floor is too small to start in. p is the chain's pyramid (a union's own, or England's). */
+function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, seed = 1, kids = false, cat = 'men' } = {}) {
+  const W = clubWorld();
+  let floor, mine = id;
+  if (made && made.id) {
+    floor = clubFloorFor({ union, county });
+    mine = String(made.id);
+  } else {
+    const home = W.of.get(id);
+    if (!home) return null;
+    floor = clubFloorOf(home, county || CLUB_COUNTY[id] || null);
+  }
+  if (!floor || !clubStartOk(floor)) return null;   // never a league too small to start in (a club of Counties 1 Hertfordshire's five)
+  const keys = clubChainKeys(floor);
+  const chain = keys.map(k => ({ k, ids:clubDiv(k).ids.slice() }));
+  if (made && made.id) {
+    if (chain.some(c => c.ids.includes(mine))) return null;   // a code of your own must be nobody else's
+    const row = {}; for (const [k] of ABILITIES) row[k] = clamp(+made.row?.[k] || 1, 1, 5);
+    const ids = chain[0].ids, out = ids.slice().sort((a, b) => rateOf(W.byId.get(a)) - rateOf(W.byId.get(b)) || (a < b ? -1 : 1))[0];
+    ids[ids.indexOf(out)] = mine;
+    made = { id:mine, row };
+  } else made = null;
+  return { union, p:clubDiv(floor).p, cat:cat === 'women' ? 'women' : 'men', kids:!!kids, seed:seed >>> 0, year:1, id:mine, made, chain, drift:{}, mine:{}, history:[] };
+}
+/* ---------- strength ---------- */
+function clubRowOf(job, id) {
+  const base = job.made && job.made.id === id ? job.made.row : clubWorld().byId.get(id);
+  const d = (job.drift && +job.drift[id]) || 0, out = { id };
+  for (const [k] of ABILITIES) out[k] = clamp(abilityOf(base || {}, k) + d/ABILITIES.length, 1, 5);
+  return out;
+}
+const clubIdHash = id => { let h = 0x811C9DC5; for (const ch of String(id)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0; return h; };
+/* A rival's academy, 0 to 2 (a quarter 0, half 1, a quarter 2): its own youth, from the job's seed and its code, never saved. */
+const clubAcademy = (job, id) => { const x = (clubSeedFor(job.seed, 0, 11, clubIdHash(id), 0) >>> 8)/16777216; return x < 0.25 ? 0 : x < 0.75 ? 1 : 2; };
+/* ---------- fixtures ---------- */
+/* A seed for each fixture: the job's, the year, the division's place in the chain, the round and the fixture, mixed (hcSeedFor's way). */
+function clubSeedFor(seed, year, i, round, f) {
+  let h = ((seed >>> 0) ^ 0x7F4A7C15) >>> 0;
+  for (const v of [year | 0, (i | 0) + 3, (round | 0) + 1, (f | 0) + 1]) { h = Math.imul(h ^ v, 0x85EBCA6B) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xC2B2AE35) >>> 0; h ^= h >>> 16; }
+  return h >>> 0;
+}
+/* Berger's table for n clubs (indexes): rounds of [home, away], every club once a round (a bye for an odd n), each pair once; single
+   gives that, the home games within one of half; otherwise the second half is the first's mirror, each pair once at home and once away. */
+function clubRounds(n, single = false) {
+  const m = n % 2 ? n + 1 : n, half = [];
+  for (let r = 0; r < m - 1; r++) {
+    const pr = [];
+    for (let i = 0; i < m/2; i++) {
+      const a = (r + i) % (m - 1), b = i === 0 ? m - 1 : (m - 1 - i + r) % (m - 1);
+      if (a >= n || b >= n) continue;   // the bye
+      const home = i === 0 ? (r % 2 ? b : a) : (i % 2 ? a : b);
+      pr.push(home === a ? [a, b] : [b, a]);
+    }
+    half.push(pr);
+  }
+  return single ? half : half.concat(half.map(rd => rd.map(([h, a]) => [a, h])));
+}
+/* A division's fixtures this season, by club code: its order shuffled by the job's seed, the year and the division. */
+function clubFixtures(job, i) {
+  const c = job.chain[i];
+  if (!c) return [];
+  const R = driftRng(clubSeedFor(job.seed, job.year, i, 99, 0)), ids = c.ids.slice();
+  for (let j = ids.length - 1; j > 0; j--) { const x = Math.floor(R()*(j + 1)); [ids[j], ids[x]] = [ids[x], ids[j]]; }
+  return clubRounds(ids.length, job.kids).map(rd => rd.map(([h, a]) => [ids[h], ids[a]]));
+}
+const clubYour = job => job.chain.findIndex(c => c.ids.includes(job.id));
+/* fn with every draw the game makes (rnd) from the seed's own stream, then rnd as it was (the Skills Duel's pattern, as Head Coach's). */
+function clubSeeded(seed, fn) {
+  const was = rnd;
+  rnd = driftRng(seed);
+  try { return fn(); } finally { rnd = was; }
+}
+/* A fixture's result: yours as recorded (job.mine, your division only), else its own seeded simMatch on the clubs' rows. */
+function clubResult(job, i, r, f, fx = clubFixtures(job, i)) {
+  const [h, a] = fx[r][f];
+  if (i === clubYour(job) && (h === job.id || a === job.id) && job.mine && job.mine[r]) return { h, a, ...job.mine[r] };
+  const H = clubRowOf(job, h), A = clubRowOf(job, a);
+  const m = clubSeeded(clubSeedFor(job.seed, job.year, i, r, f), () => simMatch({ teams:[H, A] }, 0, 1));
+  return { h, a, hs:m.hs, as:m.as, ht:m.ht, at:m.at };
+}
+/* Record your own result for a round (Club 2's Play, Watch or Instant): { hs, as, ht, at } as the fixture stands, home first. */
+function clubRecord(job, r, res) {
+  const i = clubYour(job), fx = clubFixtures(job, i);
+  if (!fx[r] || !fx[r].some(p => p.includes(job.id))) return false;
+  const n = v => clamp(Math.round(+v || 0), 0, 999);
+  job.mine = { ...(job.mine || {}), [r]:{ hs:n(res.hs), as:n(res.as), ht:n(res.ht), at:n(res.at) } };
+  return true;
+}
+/* The table after `upTo` rounds (all of them unless given). */
+function clubTable(job, i, upTo) {
+  const c = job.chain[i];
+  if (!c) return [];
+  const fx = clubFixtures(job, i), rows = new Map(c.ids.map(id => [id, { id, P:0, W:0, D:0, L:0, PF:0, PA:0, TF:0, BP:0, Pts:0 }]));
+  const last = upTo == null ? fx.length : clamp(upTo | 0, 0, fx.length);
+  for (let r = 0; r < last; r++) fx[r].forEach((p, f) => {
+    const m = clubResult(job, i, r, f, fx), H = rows.get(m.h), A = rows.get(m.a);
+    H.P++; A.P++; H.PF += m.hs; H.PA += m.as; A.PF += m.as; A.PA += m.hs; H.TF += m.ht; A.TF += m.at;
+    if (m.hs > m.as) { H.W++; A.L++; H.Pts += 4; if (m.hs - m.as <= 7) A.BP++; }
+    else if (m.hs < m.as) { A.W++; H.L++; A.Pts += 4; if (m.as - m.hs <= 7) H.BP++; }
+    else { H.D++; A.D++; H.Pts += 2; A.Pts += 2; }
+    if (m.ht >= 4) H.BP++;
+    if (m.at >= 4) A.BP++;
+  });
+  const out = [...rows.values()];
+  for (const r of out) { r.Pts += r.BP; r.PD = r.PF - r.PA; }
+  return out.sort((a, b) => b.Pts - a.Pts || b.PD - a.PD || b.TF - a.TF || (a.id < b.id ? -1 : 1));
+}
+/* ---------- the close season ---------- */
+/* The floor's replacements: the floors under the floor's parent (its own included), less every club in the chain, best row first. When
+   they have none to spare, the floors under the grandparent, and so on up: Counties 1 Surrey/Sussex takes Hampshire's first, then the
+   rest of Regional 1 South Central's, never a club from the far end of the country while a nearer one is left. */
+const clubFloorsUnder = k => { const d = clubDiv(k); return !d ? [] : d.kids.length ? d.kids.flatMap(clubFloorsUnder) : [d]; };
+function clubPool(job) {
+  const floor = clubDiv(job.chain[0].k), inChain = new Set(job.chain.flatMap(c => c.ids));
+  let pool = [];
+  for (let a = floor.up ? clubDiv(floor.up) : floor; a && !pool.length; a = a.up ? clubDiv(a.up) : null)
+    pool = [...new Set(clubFloorsUnder(a.k).flatMap(d => d.ids).filter(id => !inChain.has(id)))];
+  return pool.sort((a, b) => rateOf(clubRowOf(job, b)) - rateOf(clubRowOf(job, a)) || (a < b ? -1 : 1));
+}
+function clubSeasonEnd(job) {
+  const n = job.chain.length, tables = job.chain.map((c, i) => clubTable(job, i));
+  const you = clubYour(job), youPlace = you >= 0 ? tables[you].findIndex(r => r.id === job.id) + 1 : 0;
+  const next = job.chain.map(c => c.ids.slice()), up = job.chain.map(() => []), down = job.chain.map(() => []);
+  for (let i = 0; i < n - 1; i++) {
+    const rise = tables[i].slice(0, CLUB.up).map(r => r.id), fall = tables[i + 1].slice(-CLUB.down).map(r => r.id);
+    up[i] = rise; down[i + 1] = fall;
+  }
+  for (let i = 0; i < n; i++) next[i] = next[i].filter(id => !up[i].includes(id) && !down[i].includes(id)).concat(i > 0 ? up[i - 1] : [], i < n - 1 ? down[i + 1] : []);
+  // the floor: its bottom two out (never you), the best spare floor clubs in
+  const pool = clubPool(job), out = tables[0].slice(-CLUB.down).map(r => r.id).filter(id => id !== job.id && !up[0].includes(id)), inn = pool.slice(0, out.length);
+  next[0] = next[0].filter(id => !out.slice(0, inn.length).includes(id)).concat(inn);
+  const left = out.slice(0, inn.length);
+  // the history line, before the year moves on
+  const move = you < 0 ? 0 : up[you].includes(job.id) ? 1 : down[you].includes(job.id) ? -1 : 0;
+  const line = { year:job.year, k:job.chain[Math.max(0, you)].k, i:you, place:youPlace, n:you >= 0 ? job.chain[you].ids.length : 0, move };
+  // drift: every club in play next season, and the spare floor clubs, towards next year's level; never yours
+  const drift = {}, keep = new Set([...next.flat(), ...pool.filter(id => !inn.includes(id)), ...left]);
+  for (const id of keep) {
+    if (id === job.id) continue;
+    const at = next.findIndex(ids => ids.includes(id)), k = job.chain[Math.max(0, at)].k, now = clubRowOf(job, id);
+    const to = driftRow(now, { norm:clubNorm(k), academy:clubAcademy(job, id), seed:clubSeedFor(job.seed, job.year, 50, clubIdHash(id), 0) });
+    const d = (+(job.drift || {})[id] || 0) + (rateOf(to) - rateOf(now));
+    if (Math.abs(d) > 1e-9) drift[id] = Math.round(d*1000)/1000;
+  }
+  const result = { year:job.year, tables, up, down, out:left, in:inn, you:line };
+  job.chain = job.chain.map((c, i) => ({ k:c.k, ids:next[i].sort() }));
+  job.drift = drift;
+  job.history = [...(job.history || []), line].slice(-CLUB.history);
+  job.year++;
+  job.mine = {};
+  return result;
+}
+/* The world as a save reads back: anything broken gives null, a stray field goes, a division's ids are kept only as clubs it can play. */
+function clubWorldClean(w) {
+  if (!w || typeof w !== 'object' || Array.isArray(w) || !Array.isArray(w.chain) || !w.chain.length) return null;
+  const W = clubWorld(), id = typeof w.id === 'string' ? w.id.slice(0, 8) : null;
+  const made = w.made && typeof w.made === 'object' && w.made.id === id ? { id, row:Object.fromEntries(ABILITIES.map(([k]) => [k, clamp(+w.made.row?.[k] || 1, 1, 5)])) } : null;
+  const seen = new Set(), chain = [];
+  for (const [i, c] of w.chain.entries()) {
+    const d = c && W.divs.get(c.k);
+    if (!d || !Array.isArray(c.ids) || (i > 0 && chain[i - 1] && clubDiv(chain[i - 1].k).up !== d.k)) return null;
+    const ids = c.ids.filter(x => typeof x === 'string' && (W.byId.has(x) || (made && x === made.id)) && !seen.has(x));
+    if (ids.length < 2 || ids.length > CLUB.max) return null;
+    ids.forEach(x => seen.add(x));
+    chain.push({ k:d.k, ids:ids.sort() });
+  }
+  if (!id || !seen.has(id)) return null;
+  const drift = {};
+  for (const [k, v] of Object.entries(w.drift || {})) if (seen.has(k) || W.byId.has(k)) { const x = +v; if (Number.isFinite(x)) drift[k] = clamp(x, -10, 10); }
+  const mine = {};
+  for (const [r, v] of Object.entries(w.mine || {})) if (/^\d+$/.test(r) && v && typeof v === 'object') mine[r] = Object.fromEntries(['hs', 'as', 'ht', 'at'].map(k => [k, clamp(Math.round(+v[k] || 0), 0, 999)]));
+  const history = (Array.isArray(w.history) ? w.history : []).filter(h => h && typeof h === 'object').slice(-CLUB.history)
+    .map(h => ({ year:Math.max(1, h.year | 0), k:W.divs.has(h.k) ? h.k : chain[0].k, i:h.i | 0, place:Math.max(0, h.place | 0), n:Math.max(0, h.n | 0), move:clamp(h.move | 0, -1, 1) }));
+  const union = typeof w.union === 'string' ? w.union.slice(0, 3) : 'ENG';
+  return { union, p:clubDiv(chain[0].k).p, cat:w.cat === 'women' ? 'women' : 'men', kids:!!w.kids, seed:(+w.seed >>> 0), year:clamp(w.year | 0, 1, 999), id, made, chain, drift, mine, history };
+}
