@@ -304,7 +304,7 @@ function playTest(real, kicker) {
   const one = [...U.sel()][0]; U.squadTap(one); ok(U.sel().size === U.HC.squad - 1 && $('hq-go').disabled, 'one out: 11, Announce Squad off'); U.squadTap(one);
   ok(step(() => $('hq-go').click()) === 's-coach' && U.get().stage === 'tests' && $('hk-play').textContent === 'Pick Team', 'announced: the hub, Pick Team');
   const hc = U.get(), xi0 = U.sheet(hc).xi.slice(); hc.pool.find(m => m.id === xi0[2]).knock = true; hc.sheet = null;
-  ok(step(() => U.sheetOpen()) === 's-coach-sheet' && !U.sheet(hc).xi.includes(xi0[2]) && new RegExp(`class="hz-pl hz-onb knock[^"]*" data-id="${xi0[2]}"[^>]*aria-disabled="true"`).test($('hz-blist').innerHTML), 'the team sheet (the match-day sheet since 22 Dec 2026): a first choice with a knock left out by Pick For Me, on the bench hatched and unavailable');
+  ok(step(() => U.sheetOpen()) === 's-coach-sheet' && !U.sheet(hc).xi.includes(xi0[2]) && new RegExp(`class="hz-pl hz-onb knock[^"]*" data-id="${xi0[2]}"[^>]*aria-label="[^"]*A Knock misses the next Test\\.`).test($('hz-blist').innerHTML), 'the team sheet (the match-day sheet since 22 Dec 2026): a first choice with a knock left out by Pick For Me, on the bench hatched and named unavailable');
   st.last = null;
   ok(step(() => U.simGo()) === 's-coach-result' && /hr-sc/.test($('hr-score').innerHTML) && st.last === 'coach', 'Sim: the result card, the job played last');
   ok(step(() => $('hr-go').click()) === 's-coach', 'Next: the hub');

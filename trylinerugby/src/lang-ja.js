@@ -2302,7 +2302,7 @@ LANG_WORDS.ja = {
   "Pick For Me: {0} change.":"おまかせ：{0}か所変更。",
   "Pick For Me: {0} changes.":"おまかせ：{0}か所変更。",
   "Pick For Me: no changes.":"おまかせ：変更なし。",
-  "Tired after three Tests in a row. A Test off and they are Fresh again.":"テストマッチ3連続で疲労。1試合休めば万全に戻る。",
+  "Tired after three Tests in a row, Fresh after a Test off. A Knock misses the next Test.":"テストマッチ3連続で疲労、1試合休めば万全。負傷は次のテストマッチを欠場。",
   "Rested: {0}":"休養：{0}",
   "Bench: {0}":"ベンチ：{0}",
   "Rested":"休養",
@@ -2317,4 +2317,5 @@ LANG_WORDS.ja = {
   "Knock: {0} off, {1} on.":"負傷：{0}に代わり{1}。",
   "Tired: {0}":"疲労：{0}",
   "Spent: {0}":"限界：{0}",
+  "A Knock misses the next Test.":"負傷：次のテストマッチを欠場。",
 };

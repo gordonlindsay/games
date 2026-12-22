@@ -2302,7 +2302,7 @@ LANG_WORDS.es = {
   "Pick For Me: {0} change.":"Elegir por mí: {0} cambio.",
   "Pick For Me: {0} changes.":"Elegir por mí: {0} cambios.",
   "Pick For Me: no changes.":"Elegir por mí: sin cambios.",
-  "Tired after three Tests in a row. A Test off and they are Fresh again.":"Cansado tras tres Tests seguidos. Un Test de descanso y vuelve a estar Fresco.",
+  "Tired after three Tests in a row, Fresh after a Test off. A Knock misses the next Test.":"Cansado tras tres Tests seguidos, Fresco tras un Test de descanso. Tocado: se pierde el siguiente Test.",
   "Rested: {0}":"Descansa: {0}",
   "Bench: {0}":"Banquillo: {0}",
   "Rested":"Descansa",
@@ -2317,4 +2317,5 @@ LANG_WORDS.es = {
   "Knock: {0} off, {1} on.":"Tocado: sale {0}, entra {1}.",
   "Tired: {0}":"Cansado: {0}",
   "Spent: {0}":"Agotado: {0}",
+  "A Knock misses the next Test.":"Tocado: se pierde el siguiente Test.",
 };

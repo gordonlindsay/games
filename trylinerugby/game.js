@@ -2524,7 +2524,7 @@ LANG_WORDS.fr = {
   "Pick For Me: {0} change.":"Choix auto : {0} changement.",
   "Pick For Me: {0} changes.":"Choix auto : {0} changements.",
   "Pick For Me: no changes.":"Choix auto : aucun changement.",
-  "Tired after three Tests in a row. A Test off and they are Fresh again.":"Fatigué après trois Tests de suite. Un Test de repos et c’est Frais à nouveau.",
+  "Tired after three Tests in a row, Fresh after a Test off. A Knock misses the next Test.":"Fatigué après trois Tests de suite, Frais après un Test de repos. Touché : absent au Test suivant.",
   "Rested: {0}":"Au repos : {0}",
   "Bench: {0}":"Banc : {0}",
   "Rested":"Au repos",
@@ -2539,6 +2539,7 @@ LANG_WORDS.fr = {
   "Knock: {0} off, {1} on.":"Touché : {0} sort, {1} entre.",
   "Tired: {0}":"Fatigué : {0}",
   "Spent: {0}":"Épuisé : {0}",
+  "A Knock misses the next Test.":"Touché : absent pour le Test suivant.",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4844,7 +4845,7 @@ LANG_WORDS.es = {
   "Pick For Me: {0} change.":"Elegir por mí: {0} cambio.",
   "Pick For Me: {0} changes.":"Elegir por mí: {0} cambios.",
   "Pick For Me: no changes.":"Elegir por mí: sin cambios.",
-  "Tired after three Tests in a row. A Test off and they are Fresh again.":"Cansado tras tres Tests seguidos. Un Test de descanso y vuelve a estar Fresco.",
+  "Tired after three Tests in a row, Fresh after a Test off. A Knock misses the next Test.":"Cansado tras tres Tests seguidos, Fresco tras un Test de descanso. Tocado: se pierde el siguiente Test.",
   "Rested: {0}":"Descansa: {0}",
   "Bench: {0}":"Banquillo: {0}",
   "Rested":"Descansa",
@@ -4859,6 +4860,7 @@ LANG_WORDS.es = {
   "Knock: {0} off, {1} on.":"Tocado: sale {0}, entra {1}.",
   "Tired: {0}":"Cansado: {0}",
   "Spent: {0}":"Agotado: {0}",
+  "A Knock misses the next Test.":"Tocado: se pierde el siguiente Test.",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -7164,7 +7166,7 @@ LANG_WORDS.it = {
   "Pick For Me: {0} change.":"Scegli per me: {0} cambio.",
   "Pick For Me: {0} changes.":"Scegli per me: {0} cambi.",
   "Pick For Me: no changes.":"Scegli per me: nessun cambio.",
-  "Tired after three Tests in a row. A Test off and they are Fresh again.":"Stanco dopo tre Test di fila. Un Test di riposo e torna Fresco.",
+  "Tired after three Tests in a row, Fresh after a Test off. A Knock misses the next Test.":"Stanco dopo tre Test di fila, Fresco dopo un Test di riposo. Acciaccato: salta il Test successivo.",
   "Rested: {0}":"A riposo: {0}",
   "Bench: {0}":"Panchina: {0}",
   "Rested":"A riposo",
@@ -7179,6 +7181,7 @@ LANG_WORDS.it = {
   "Knock: {0} off, {1} on.":"Acciaccato: esce {0}, entra {1}.",
   "Tired: {0}":"Stanco: {0}",
   "Spent: {0}":"Sfinito: {0}",
+  "A Knock misses the next Test.":"Acciaccato: salta il Test successivo.",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -9484,7 +9487,7 @@ LANG_WORDS.ja = {
   "Pick For Me: {0} change.":"おまかせ：{0}か所変更。",
   "Pick For Me: {0} changes.":"おまかせ：{0}か所変更。",
   "Pick For Me: no changes.":"おまかせ：変更なし。",
-  "Tired after three Tests in a row. A Test off and they are Fresh again.":"テストマッチ3連続で疲労。1試合休めば万全に戻る。",
+  "Tired after three Tests in a row, Fresh after a Test off. A Knock misses the next Test.":"テストマッチ3連続で疲労、1試合休めば万全。負傷は次のテストマッチを欠場。",
   "Rested: {0}":"休養：{0}",
   "Bench: {0}":"ベンチ：{0}",
   "Rested":"休養",
@@ -9499,6 +9502,7 @@ LANG_WORDS.ja = {
   "Knock: {0} off, {1} on.":"負傷：{0}に代わり{1}。",
   "Tired: {0}":"疲労：{0}",
   "Spent: {0}":"限界：{0}",
+  "A Knock misses the next Test.":"負傷：次のテストマッチを欠場。",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -40289,11 +40293,11 @@ const hkStar = `<svg class="hk-star" viewBox="0 0 12 12" aria-hidden="true"><pat
 function hcKeyHtml() {
   const row = (mark, name, say) => `<li><span class="hk-km">${mark}</span><span class="hk-kt"><b data-fit>${name}</b><span>${say}</span></span></li>`;
   return [row(`<span class="hk-arm">${T_('Captain')}</span>`, T_('Captain'), T_('Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.')),
+    row(`<span class="hz-fit f1"><i aria-hidden="true"><b></b><b></b><b></b></i>${T_('Tired')}</span>`, T_('Fitness'), T_('Tired after three Tests in a row, Fresh after a Test off. A Knock misses the next Test.')),   /* (22 Dec 2026) the rule now, and what a Knock means (the review: the first build's Key had lost it); beside the armband, the other four-line row, so the two-column Key keeps its height at 568x320 in French */
     row(`<span class="hz-k">${hkBoot}</span>`, T_('Goal Kicker'), T_('Takes the conversions and penalties.')),
     row(`<svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg><svg class="hk-form dn" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9 9.5 1.5H.5z"/></svg>`, T_('Form'), T_('In form, a little better; out of form, a little worse.')),
     row(hkStar, T_('Special Skill'), T_('Earned with {0} in the skill it needs, in a shirt that has it.', HC.star)),
-    row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.')),
-    row(`<span class="hz-fit f1"><i aria-hidden="true"><b></b><b></b><b></b></i>${T_('Tired')}</span>`, T_('Fitness'), T_('Tired after three Tests in a row. A Test off and they are Fresh again.'))   /* (22 Dec 2026) the rule now; the old line (Tired and Spent play below their best, a Knock misses the next Test) went so the Key still fits 568x320 in French */].join('');
+    row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.'))].join('');
 }
 function hcKeyOpen(from) {
   hkKeyBack = from || null; hkKeyAt = performance.now();
@@ -40388,7 +40392,7 @@ function hzState() {
 function hzSay0(m, n, S) {
   const stars = n ? (S.stars.get(n) || []).map(id => T_(TRAIT_BY[id].name)) : [];
   const who = n ? T_('No. {0}##shirt', n) + ' ' + hkShirtName(n) + ': ' + hcName(m) : T_('Bench: {0}', hcName(m)) + ', ' + hkShirtName(m.pos);
-  return [who, String(hcRating(m, n || m.pos)), m.knock ? T_('Knock') : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
+  return [who, String(hcRating(m, n || m.pos)), m.knock ? T_('A Knock misses the next Test.') : T_(HC_FIT_NAMES[hkKids() ? 0 : clamp(m.fit, 0, 2)]),
     m.form ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : '', stars.length ? T_('Special Skill: {0}', stars.join(', ')) : '',
     !n && S.rested.has(m.id) ? T_('Rested') : '', S.s.c === m.id ? T_('Captain') : '', S.s.k === m.id ? T_('Goal Kicker') : ''].filter(Boolean).join(', ');
 }
@@ -40399,7 +40403,7 @@ function hzCard(m, n, S, me) {
     ? `<span class="hz-no" aria-hidden="true">${m.pos}</span><span class="hz-nm" data-hfit>${esc(hcName(m))}</span><span class="hz-rt">${hcRating(m, m.pos)}${hkForm(m)}</span>
        <span class="hz-marks">${hzFit(m)}<span class="hz-pos" data-hfit="drop">${hkShirtName(m.pos)}</span></span>${S.rested.has(m.id) ? `<span class="hz-rest" aria-hidden="true">${T_('Rested')}</span>` : ''}`
     : `${careerShirt(me, n)}<span class="hz-nm" data-hfit>${esc(hcName(m))}</span><span class="hz-rt">${hcRating(m, n)}</span><span class="hz-marks">${hzFit(m)}${hkForm(m)}${star}${kick}</span>${S.s.c === m.id ? `<span class="hk-arm hz-armb" aria-hidden="true">${T_('Captain')}</span>` : ''}`;
-  return `<button class="${cls}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${m.knock ? ' aria-disabled="true"' : hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;   // a knocked player cannot come on: a tap opens their sheet
+  return `<button class="${cls}" data-id="${m.id}" data-n="${n}" aria-label="${esc(hzSay0(m, n, S))}"${m.knock || hkKids() ? '' : ' aria-pressed="false"'}>${inner}</button>`;   // a knocked player cannot come on, but is no disabled button: their name says the Knock, and a tap, Enter or a controller's A opens their sheet (the review of 22 Dec 2026: aria-disabled kept the ring off them, so a controller never reached their sheet)
 }
 function renderHcSheet() {
   const hc = headCoach, f = hcAhead(hc), S = hzState(), me = f.teams[f.user], kids = hkKids();

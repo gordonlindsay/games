@@ -319,12 +319,12 @@ await (async () => {
         const c1 = await page.evaluate(id => window.__tryline.coach.sheetPlaces(id)[0].id, id1), p1 = await centre(page, cardSel(page, c1));
         await drag(o, p1, await grass(page)); await wait(40);
         ok(JSON.stringify((await state(page)).xi) === JSON.stringify(s1.xi) && !(await ghosts(page)), `${w}x${h}: a finger pressed on a place and slid off it onto the grass swaps nothing, no ghost left`);
-        // a knocked bench player: hatched, aria-disabled, never lifted
+        // a knocked bench player: hatched, never lifted, but no disabled button (the review of 22 Dec 2026: a controller never reached them)
         await page.evaluate(() => { const U = window.__tryline.coach, hc = U.get(), b = U.bench(hc)[0]; b.knock = true; U.sheetDraw(); });
-        const kn = await page.evaluate(() => { const U = window.__tryline.coach, b = U.get().pool.find(m => m.knock); const e = document.querySelector(`#s-coach-sheet .hz-pl[data-id="${b.id}"]`); return { id:b.id, cls:e.className, dis:e.getAttribute('aria-disabled') }; });
+        const kn = await page.evaluate(() => { const U = window.__tryline.coach, b = U.get().pool.find(m => m.knock); const e = document.querySelector(`#s-coach-sheet .hz-pl[data-id="${b.id}"]`); return { id:b.id, cls:e.className, dis:e.getAttribute('aria-disabled'), name:e.getAttribute('aria-label') }; });
         const k0 = await state(page), kp = await centre(page, cardSel(page, kn.id)), tgt = await centre(page, cardSel(page, k0.xi[0]));
         await drag(o, kp, tgt); await wait(40);
-        ok(/knock/.test(kn.cls) && kn.dis === 'true' && JSON.stringify((await state(page)).xi) === JSON.stringify(k0.xi), `${w}x${h}: a knocked bench player hatched and aria-disabled, and dragged onto a shirt, nothing changes`);
+        ok(/knock/.test(kn.cls) && kn.dis === null && /A Knock misses the next Test\./.test(kn.name) && JSON.stringify((await state(page)).xi) === JSON.stringify(k0.xi), `${w}x${h}: a knocked bench player hatched, named with the Knock ("${kn.name}"), and dragged onto a shirt, nothing changes`);
         ok(!o.errors.length, `${w}x${h} the places and the tray: no page errors (${o.errors.join('; ')})`);
         await o.ctx.close();
       }
@@ -373,6 +373,21 @@ await (async () => {
         ok(t.st.pick === s.xi[3] && JSON.stringify(t.xi) === JSON.stringify(s.xi), `${who}: a drag let go outside the window, then a click at once: the click counts`);
       }
       ok(!o.errors.length, `${who} presses: no page errors (${o.errors.join('; ')})`);
+      await o.ctx.close();
+    }
+    // a controller reaches a knocked player's card, and A there opens their sheet (the review of 22 Dec 2026: aria-disabled kept the ring off)
+    {
+      const o = await open(844, 390, false), { page } = o;
+      const r = await page.evaluate(async () => {
+        const X = window.__tryline, U = X.coach, b = U.bench(U.get())[0]; b.knock = true; U.sheetDraw();
+        const L = document.getElementById('s-coach-sheet'), key = el => (el ? el.dataset.id || el.id || el.className : '');
+        X.navMove(0, 0, 0); const first = document.querySelector('.padfocus'), seen = new Set([key(first)]), q = [first];
+        while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { X.home.ring(el); const to = X.navMove(0, dx, dy); if (to && L.contains(to) && !seen.has(key(to))) { seen.add(key(to)); q.push(to); } } }
+        const card = L.querySelector(`.hz-pl[data-id="${b.id}"]`); X.home.ring(card); X.navPress(0); await new Promise(z => setTimeout(z, 80));
+        return { reached:seen.has(String(b.id)), open:!document.getElementById('s-coach-player').hidden };
+      });
+      ok(r.reached && r.open, `a controller's ring reaches a knocked bench player's card (${r.reached}), and A there opens their sheet (${r.open})`);
+      ok(!o.errors.length, `the knocked card by controller: no page errors (${o.errors.join('; ')})`);
       await o.ctx.close();
     }
     // the carried seven said on screen as the sheet opens (the review of 22 Dec 2026: only a screen reader heard it)

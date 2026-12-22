@@ -2302,7 +2302,7 @@ LANG_WORDS.it = {
   "Pick For Me: {0} change.":"Scegli per me: {0} cambio.",
   "Pick For Me: {0} changes.":"Scegli per me: {0} cambi.",
   "Pick For Me: no changes.":"Scegli per me: nessun cambio.",
-  "Tired after three Tests in a row. A Test off and they are Fresh again.":"Stanco dopo tre Test di fila. Un Test di riposo e torna Fresco.",
+  "Tired after three Tests in a row, Fresh after a Test off. A Knock misses the next Test.":"Stanco dopo tre Test di fila, Fresco dopo un Test di riposo. Acciaccato: salta il Test successivo.",
   "Rested: {0}":"A riposo: {0}",
   "Bench: {0}":"Panchina: {0}",
   "Rested":"A riposo",
@@ -2317,4 +2317,5 @@ LANG_WORDS.it = {
   "Knock: {0} off, {1} on.":"Acciaccato: esce {0}, entra {1}.",
   "Tired: {0}":"Stanco: {0}",
   "Spent: {0}":"Sfinito: {0}",
+  "A Knock misses the next Test.":"Acciaccato: salta il Test successivo.",
 };
