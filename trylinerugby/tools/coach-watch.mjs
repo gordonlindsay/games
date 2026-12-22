@@ -20,6 +20,10 @@
 //      plan again is no change. Half time holds until Second Half whatever panel is open: Tactics opened at the break and thought over
 //      (frames running) never starts the second half behind it, and Back (or Escape) returns to the card with its talk still to give;
 //      the break is a stop of its own, so Pause goes (B and Android's Back press nothing there) and Second Half always plays on
+//      Watch stops on a lost focus, a page hidden or left and the phone upright (the game's pause), Resume on its button, and stays stopped
+//      till Resume, as Play does; nothing changes at the break or full time. A score is shown for a beat before what comes at its moment
+//      (a try before its conversion, the line break that scored, a penalty goal or miss before the next kick, golden point's call, the last
+//      play before the whistle) at Key Moments, Normal and Fast: the ticker on it, the scorer's dot over the line, the crowd up
 //   8. no substitutions offered anywhere: nothing on the screen, in its markup or in its words
 //   9. Kids: Watch with the half-time talk and no Tactics; no plan taken; no start counted for growth
 //  10. the words: no money word, nothing gendered, no em dash, every new phrase in French, Spanish, Italian and Japanese
@@ -27,11 +31,12 @@
 //      and every button 44px, a controller reaches Tactics and a plan, Escape and B close the panel then pause, Tactics at half time
 //      holds the break (frames running), half time's talk by controller after it, full time on to the result and its Full-Time Talk;
 //      the panel moves on in place (a mouse click held across an update lands); no dot covers another's number at 568x320 or 844x390;
-//      the dots and the momentum bar jump with reduced motion; no page errors
+//      the dots and the momentum bar jump with reduced motion; the phone turned upright, the focus lost or the page hidden stops it till
+//      Resume; no page errors
 // node tools/coach-watch.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips part 11). Exits 1 on any failure.
 process.env.SEED ??= '11';
 import fs from 'node:fs';
-const { T, reseed } = await import('./harness.mjs');
+const { T, reseed, fire, fireDoc } = await import('./harness.mjs');
 const U = T.coach, X = T.teams, D = T.debug, $ = id => document.getElementById(id);
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
@@ -296,6 +301,86 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   U.watchFinishTap();
 }
 
+// 7c. the match stops when the window loses the focus, the page goes to the back or the phone is turned upright (the review: the pause they
+// call returned at once under Watch, so the match ran on under Turn Your Phone Sideways and behind another window), as Watch's own Pause
+// stops it, Resume on the button, and it stays stopped till Resume is pressed, as Play's pause card does (Play never plays on by itself)
+{
+  U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce();
+  const snap = JSON.stringify(U.get());
+  const stops = (how, go, back) => {
+    fresh(snap); U.watchGo(); until(w => w.at >= 6);
+    const W = U.watchState(); go();
+    const at = W.at, p = W.p, word = $('hw-pause').textContent, bed = U.watchBed();
+    for (let i = 0; i < 40; i++) U.watchFrame(0.25);   // ten seconds
+    const still = W.at === at && W.p === p;
+    if (back) back();
+    for (let i = 0; i < 40; i++) U.watchFrame(0.25);
+    ok(W.paused && still && W.at === at && W.p === p && word === 'Resume' && !bed, `${how}: Watch stops as its own Pause stops it ("${word}" on the button, the crowd quiet, at event ${at} and ${W.at} twenty seconds on) and stays stopped when it comes back`);
+    U.watchPause(); for (let i = 0; i < 40; i++) U.watchFrame(0.25);
+    ok(!W.paused && W.at > at, `${how}: Resume plays on (at ${at} to ${W.at})`);
+    U.watchFinishTap();
+  };
+  stops('the window loses the focus', () => fire('blur'), () => fire('focus'));
+  stops('the page goes to the back', () => { document.hidden = true; fireDoc('visibilitychange'); }, () => { document.hidden = false; fireDoc('visibilitychange'); });
+  stops('the page is left', () => fire('pagehide'), null);
+  // the break and full time are stops of their own: nothing changes there; and Watch off the screen is left alone
+  fresh(snap); U.watchGo(); until(w => w.mode === 'half');
+  { const W = U.watchState(); fire('blur'); ok(W.brk && !W.paused && $('hw-pause').hidden, 'at half time a lost focus changes nothing (the break is already a stop, Pause hidden)'); U.watchSecond(); ok(!W.brk && !W.paused, 'and Second Half still plays on'); }
+  until(w => w.mode === 'full'); { const W = U.watchState(); fire('blur'); ok(W.mode === 'full' && !W.paused, 'at full time nothing changes'); U.watchFinishTap(); }
+  fresh(snap); U.watchGo(); until(w => w.at >= 6); $('s-coach-watch').hidden = true; fire('blur'); ok(!U.watchState().paused, 'Watch not on the screen: a lost focus leaves it alone'); $('s-coach-watch').hidden = false; U.watchFinishTap();
+  ok(/function pause\(\) \{[^\n]*\n[^\n]*hcWatchHold/.test(read('src/ui-menus.js')), 'the game\'s pause (on a blur, a page hidden or left, the phone upright) stops Watch first');
+}
+// 7d. a score shown before what comes at its moment (the review: the model gives a try and its conversion one moment, and the frame took
+// both before drawing, so the ticker went straight to the conversion and the dots to the kicker; slowing down could not show it). A try
+// holds, the ticker on it, the scorer's dot over the line and the crowd up, before its conversion plays, at every speed; so does the
+// line break that scored it, a penalty goal before the kick-off, a penalty missed before the kick that clears it, golden point's call
+// before its kick-off, a golden try or goal before full time and the last play before the whistle; a penalty, its kick at a later
+// moment, is on the screen before it at every speed
+{
+  const look = {}, worst = {}, least = {}, need = { try:0.8, goal:0.8, wide:0.8, golden:0.8, break:0.4, whistle:0.4 }, pens = {}, left = {};
+  const watchAll = (speed, sub) => {
+    U.watchGo(); while (U.watchState().speed !== speed) U.watchSpeed();
+    const W = U.watchState();
+    if (sub) { W.m = sub; W.at = 0; W.p = sub.events[0].t - 1e-6; W.mark = W.p; W.pos = null; U.watchState().view = U.watchView(sub.events, 0); }
+    const held = {}, seen = {};
+    for (let i = 0; i < 60000 && U.watchState() && W.mode !== 'full'; i++) {
+      if (W.mode === 'half') U.watchSecond();
+      U.watchFrame(0.05);
+      const k = W.at - 1; if (k < 0) continue;
+      held[k] = (held[k] || 0) + 0.05;
+      const e = W.m.events[k], dot = W.pos && e.s != null && e.n >= 1 && e.n <= 7 ? W.pos[e.s][e.n - 1] : null;
+      seen[k] = { said:W.said, car:W.car ? W.car.join() : '', bed:U.watchBed(), x:dot ? dot[0] : null };
+    }
+    const ev = W.m.events;
+    for (let i = 0; i + 1 < ev.length; i++) {
+      const e = ev[i], nx = ev[i + 1];
+      if (e.k === 'penalty' && ['goal', 'wide', 'touch'].includes(nx.k)) { const g = held[i] || 0; pens[speed] = Math.min(pens[speed] ?? Infinity, g); }   // a penalty, then the kick at its own later moment
+      if (nx.t > e.t + 1e-9) continue;
+      const kind = ['try', 'goal', 'wide', 'golden'].includes(e.k) ? e.k : e.k === 'break' && nx.k === 'try' ? 'break' : nx.k === 'half' || nx.k === 'full' ? 'whistle' : null;
+      if (!kind) { left[e.k + ' then ' + nx.k] = (left[e.k + ' then ' + nx.k] || 0) + 1; continue; }
+      const key = `${speed} ${kind === 'whistle' ? 'last play (' + e.k + ')' : kind}${e.h >= 3 ? ' (golden point)' : ''} before ${nx.k}`, got = held[i] || 0, s = seen[i] || {};
+      const words = s.said === U.watchLine(e), over = kind !== 'try' || (s.x != null && (e.s === 0 ? s.x > 110 : s.x < 10) && s.car === `${e.s},${e.n}`);
+      look[key] = (look[key] || 0) + 1; least[key] = Math.min(least[key] ?? Infinity, got);
+      if (!(got >= need[kind] && words && over && (kind === 'golden' || s.bed))) worst[key] = `${got.toFixed(2)}s, "${s.said || ''}"${over ? '' : ', the scorer not over the line'}`;
+    }
+    U.watchFinishTap();
+  };
+  for (const speed of ['key', 'normal', 'fast']) {
+    for (const [nat, seed] of [['NZL', 3], ['ENG', 5], ['FRA', 12], ['WAL', 9]]) { U.end(); U.start({ nat, cat:'men', seed }); U.announce(); watchAll(speed); }
+    // golden point, from the model itself: its call and kick-off at one moment, and the score that ends it with the whistle
+    const row = { name:'x', pace:4, power:4, handling:4, kicking:4, stamina:4 };
+    for (const want of ['try', 'goal']) {
+      let lone = null; for (let sd = 1; sd < 400 && !lone; sd++) { const m = U.model({ row }, { row }, { seed:sd, start:'golden' }); if (m.events.some(e => e.k === want)) lone = m; }
+      U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); if (lone) watchAll(speed, lone); else ok(false, `a golden point ${want} found`);
+    }
+  }
+  const kinds = Object.keys(look);
+  ok(['try', 'goal', 'wide', 'golden', 'break', 'last play'].every(k => ['key', 'normal', 'fast'].every(sp => kinds.some(x => x.startsWith(sp + ' ' + k)))), `every kind seen at every speed: ${kinds.map(k => `${k} ${look[k]}`).join(', ')}`);
+  for (const k of kinds) ok(!worst[k], `${k}: each of ${look[k]} held at least ${least[k].toFixed(2)}s, in words, ${k.includes('try before') ? 'the scorer over the line, ' : ''}the crowd up${worst[k] ? ' (one ' + worst[k] + ')' : ''}`);
+  ok(['key', 'normal', 'fast'].every(sp => pens[sp] >= 0.1), `a penalty, its kick at its own later moment, is on the screen before the kick at every speed (at least ${['key', 'normal', 'fast'].map(sp => sp + ' ' + (pens[sp] ?? 0).toFixed(2) + 's').join(', ')})`);
+  if (process.env.VERBOSE) console.log('     not held (one set piece, the later line says it):', Object.entries(left).map(([k, n]) => `${k} ${n}`).join(', '));
+}
+
 // 8. no substitutions anywhere
 {
   const SUB = /\b(sub|subs|substitut\w*|replacement\w*|bench|interchange\w*|swap\w*)\b/i;
@@ -488,6 +573,31 @@ await (async () => {
         ok(tries >= 6 && opened === tries, `a mouse click held 120 ms on ${sel === '#hw-tac' ? 'Tactics' : 'a battle'} at Fast opens it: ${opened} of ${tries}`);
       }
       ok(!errors.length, `the clicks: no page errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
+      await ctx.close();
+    }
+    // the phone turned upright mid-match (the review: Turn Your Phone Sideways covered the screen and Watch ran on under it), the window's
+    // focus lost, the page hidden: the screen's own frames running, Watch stops, Resume on its button, and stays stopped when the phone
+    // comes back sideways, the focus returns or the page shows again, as Play's pause card does; Resume plays on
+    {
+      const { ctx, page, errors } = await open(844, 390);
+      const look = () => page.evaluate(() => { const W = window.__tryline.coach.watchState(); return { at:W.at, p:W.p, paused:W.paused, word:document.getElementById('hw-pause').textContent, cover:getComputedStyle(document.getElementById('rotate')).display }; });
+      const hide = on => page.evaluate(on => { Object.defineProperty(document, 'hidden', { configurable:true, get:() => on }); document.dispatchEvent(new Event('visibilitychange')); }, on);
+      for (const [how, stop, back] of [
+        ['the phone turned upright', () => page.setViewportSize({ width:390, height:844 }), () => page.setViewportSize({ width:844, height:390 })],
+        ['the window\'s focus lost', () => page.evaluate(() => window.dispatchEvent(new Event('blur'))), () => page.evaluate(() => window.dispatchEvent(new Event('focus')))],
+        ['the page hidden', () => hide(true), () => hide(false)],
+      ]) {
+        await page.evaluate(() => { const C = window.__tryline.coach; C.end(); C.start({ nat:'ENG', cat:'men', seed:5 }); C.announce(); C.watchGo(); while (C.watchState().speed !== 'fast') C.watchSpeed(); });
+        await wait(1500); const a = await look();
+        await stop(); await wait(300); const b = await look(); await wait(1500); const c = await look();
+        await back(); await wait(1500); const d = await look();
+        ok(a.at > 0 && !a.paused && b.paused && b.word === 'Resume' && c.at === b.at && c.p === b.p && (how !== 'the phone turned upright' || (c.cover === 'grid' && d.cover === 'none')), `${how}: Watch stops ("${b.word}" on its button${how === 'the phone turned upright' ? ', under the cover' : ''}), at event ${b.at} and still ${c.at} 1.5 seconds on`);
+        ok(d.paused && d.at === b.at, `${how}: back again, it stays stopped till Resume (at ${d.at} after 1.5 seconds)`);
+        const r = await page.evaluate(() => { const b = document.getElementById('hw-pause').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; });
+        await page.touchscreen.tap(r.x, r.y); await wait(1500); const e = await look();
+        ok(!e.paused && e.at > d.at && e.word === 'Pause', `${how}: Resume plays on (at ${d.at} to ${e.at})`);
+      }
+      ok(!errors.length, `stopped and played on: no page errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
       await ctx.close();
     }
     // the dots readable on a small phone (the review: at 568x320 a breakdown's forwards stood 2 metres apart under 5 metres of dot, 3.8 of

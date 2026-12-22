@@ -31139,6 +31139,7 @@ $('pz-cam-back').addEventListener('click', () => {
   else if (selected && lastPress === 'key') selected.focus();
 });
 function pause() {
+  if (typeof hcWatchHold === 'function' && hcWatchHold()) return;   // Head Coach's Watch has its own Pause, and stops by it (src/ui-coach-watch.js)
   if (demoOn()) { demoStop(); return; }                    // Watch How has no pause card: a hidden app, a lost focus or a turned phone ends it on the ready card, so nothing can stay held or paused
   if (practice && (practice.done || practice.ready)) return;
   if (!playing() || M.over || M.phase === 'break') return;
@@ -40856,6 +40857,14 @@ Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-go'), 's-coach-skipped
      or close the open panel, or at full time go on to the result; on the half-time card they do nothing (the talk or Second Half is chosen). With reduced motion asked for (the phone's setting), the dots jump.
    ========================================================= */
 const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   // Normal: the whole 80 in 210s; Fast and Key Moments' fast: x4; the slow window around a key moment (share before, after); a checkpoint every 5% of the match; gap: a dot's width in metres till the pitch is drawn (hwDraw)
+/* A scene held before what comes at its moment (hwHold): the model gives a try and its conversion one moment (and a penalty goal and the
+   kick-off after it, a penalty missed and the kick that clears it, golden point's call and its kick-off, the last play and the whistle), and
+   the frame took them all before drawing, so the ticker went straight to the conversion and the dots to the kicker (the review). Seconds on
+   the screen at Normal (Key Moments is Normal there) and at Fast; the line break that scored and the last play before the whistle, half as
+   long. Not held: a carry before the turnover or penalty at its breakdown, a kick to touch before its lineout, a set piece before what it
+   gave (the later line says the same play, and a beat at each would add minutes at Fast). Display only: the events, and so the result,
+   are the model's. */
+const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, whistle:0.5 };
 const HW_SPEEDS = { key:K_('Key Moments'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
 const HW_LINES = { ko:K_('Kick-off · {0}'), tackle:K_('Carry · {0}'), break:K_('Line break · {0}'), error:K_('Knock-on · {0}'), turnover:K_('Turnover · {0}'),
   kick:K_('Kick for territory · {0}'), scrum:K_('Scrum · {0}'), lineout:K_('Lineout · {0}'), penalty:K_('Penalty · {0}'), touch:K_('Kick to touch · {0}'),
@@ -40879,7 +40888,7 @@ function hcWatchGo() {
 }
 function hwOpen(m) {
   const hc = headCoach, f = hcAhead(hc), L = hc.live, me = f.teams[f.user], opp = f.teams[f.opp];
-  hkW = { m, at:L.w.at || 0, p:0, speed:'key', paused:false, brk:false, mode:'stats', unit:0, kids:hkKids(), me, opp, kit:[{ fill:me.kit, trim:me.trim }, awayKit(me, opp)],
+  hkW = { m, at:L.w.at || 0, p:0, beat:0, speed:'key', paused:false, brk:false, mode:'stats', unit:0, kids:hkKids(), me, opp, kit:[{ fill:me.kit, trim:me.trim }, awayKit(me, opp)],
     names:hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi.map(hcName), pos:null, ball:null, said:'', talk:null, mark:0, lastSaid:null, view:null };
   hkW.p = hkW.at ? m.events[hkW.at - 1].t : 0;
   hwView();
@@ -40904,7 +40913,8 @@ function hwView() { hkW.view = hcWatchView(hkW.m.events, hkW.at); return hkW.vie
 function hcWatchFrame(dt) {
   const W = hkW; if (!W) return;
   const ev = W.m.events, n = ev.length;
-  if (!W.paused && !W.brk && W.mode !== 'full' && W.at < n) {   // the half-time break (brk) holds until Second Half, whatever panel is open
+  if (W.beat > 0 && !W.paused && !W.brk && W.mode !== 'full') W.beat -= dt;   // a scene held (hwHold): the clock and the cursor wait, the dots and the crowd go on
+  else if (!W.paused && !W.brk && W.mode !== 'full' && W.at < n) {   // the half-time break (brk) holds until Second Half, whatever panel is open
     W.p += dt*HW.normal*hwRate(W);
     let changed = false;
     while (W.at < n && ev[W.at].t <= W.p + 1e-9) {
@@ -40912,6 +40922,8 @@ function hcWatchFrame(dt) {
       hwSay(e);
       if (e.k === 'half') { W.mode = 'half'; W.brk = true; W.p = e.t; hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; break; }
       if (e.p || e.t - W.mark >= HW.step) { hcWatchMark(W.at); W.mark = e.t; }   // a score, or another twentieth of the match
+      const hold = hwHold(e, ev[W.at]);
+      if (hold) { W.beat = hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal); W.p = e.t; break; }
     }
     if (W.at >= n) { hwWhistle(); changed = true; }
     if (changed) { hwView(); hwRender(); }
@@ -40919,6 +40931,13 @@ function hcWatchFrame(dt) {
   hwStep(dt);
   hwDraw();
   if (typeof crowdWatch === 'function') crowdWatch(hcWatchBed() ? hwExcite(W) : 0);
+}
+/* How long to hold a scene (a share of the beat; 0 for none) before the next event, when that one comes at the same moment: a try, a kick at
+   goal, golden point's call, the line break that scored, the last play before the whistle. */
+function hwHold(e, next) {
+  if (!next || next.t > e.t + 1e-9) return 0;
+  if (HW_HELD[e.k] && (e.k !== 'break' || next.k === 'try')) return HW_HELD[e.k];
+  return next.k === 'half' || next.k === 'full' ? HW_HELD.whistle : 0;
 }
 /* The speed now: Fast, Normal, or in Key Moments Fast but for the slow window round a key moment. */
 function hwRate(W) {
@@ -41254,6 +41273,16 @@ function hwSecondHalf() {
   const ko = W.m.events[W.at]; if (ko && ko.t > W.p) W.p = ko.t;
   hkWPanelAt = performance.now(); hwRender();
   if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']());
+}
+/* The game's pause (ui-menus.js pause: the window losing the focus, the page hidden or left, the phone turned upright under Turn Your Phone
+   Sideways) stops Watch as its own Pause does, Resume on the button, and it stays stopped till Resume is pressed, as Play's pause card
+   does; the half-time break and full time are stops already. The page going to the back saves the checkpoint, as Play's does. True when
+   Watch is the screen (the game's pause then has nothing else to stop). */
+function hcWatchHold() {
+  const W = hkW; if (!hwShown()) return false;
+  if (!W.paused && !W.brk && W.mode !== 'full') { W.paused = true; hwRender(); }
+  if (typeof document !== 'undefined' && document.hidden && W.mode !== 'full') hcWatchMark(W.at);
+  return true;
 }
 function hwPauseTap() { const W = hkW; if (!W || W.brk || W.mode === 'full') return; W.paused = !W.paused; hwRender(); }
 function hwSpeedTap() { const W = hkW; if (!W) return; const k = Object.keys(HW_SPEEDS); W.speed = k[(k.indexOf(W.speed) + 1) % k.length]; hwRender(); }
