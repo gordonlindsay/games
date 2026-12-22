@@ -163,11 +163,11 @@ let quitArmed = false;
 $('b-pause').addEventListener('click', pause);
 $('pz-resume').addEventListener('click', resume);
 $('pz-quit').addEventListener('click', () => {
-  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : T_('Tap Again to Quit'); return; }
+  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : M.hc ? T_('Press Again to Finish Without You') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : M.hc ? T_('Tap Again to Finish Without You') : T_('Tap Again to Quit'); return; }   // a Head Coach Test is not thrown away by a quit: it is played on to its end without you, from the score as it stands (src/coach.js hcResolveLive), and the second press says so
   if (confirmSoon()) return;
   if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });
-function pageHidden() { releaseAll(); pause(); }           // an app switch, the Home swipe, a call or the lock: nothing held can stick, as on a blur (an iPhone may never send the thumb's lift, and a home-screen app may send no blur)
+function pageHidden() { releaseAll(); pause(); if (M && M.hc && typeof hcLiveMark === 'function') hcLiveMark(); }   // a Head Coach Test's checkpoint too: closed from the back, it is finished from here (src/coach.js)           // an app switch, the Home swipe, a call or the lock: nothing held can stick, as on a blur (an iPhone may never send the thumb's lift, and a home-screen app may send no blur)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pageHidden(); });
 window.addEventListener('pagehide', pageHidden);
 const uprightPhone = window.matchMedia('(orientation: portrait) and (pointer: coarse)');

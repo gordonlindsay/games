@@ -198,6 +198,23 @@ ok(JSON.parse(store.get(STORE)).seasonSerial === 4, 'the save is back in the web
   ok(!prefs.has(STORE), 'still silent: nothing copied');
   late3.resolve({ value:null }); await flush();
   ok(prefs.get(STORE) === store.get(STORE), 'it answers with no copy: the game\'s save is copied at once');
+  // (21 Dec 2026, the review) a late copy holding a Head Coach Test under way (hc.live) came back with it still open: the Test could be
+  // played again from kick-off. Now it is finished without you as it comes back, as at boot
+  {
+    T.store.setBought(['tryline.full']); const U = T.coach;
+    U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce();
+    const f = U.ahead(U.get()); U.get().live = { kind:f.kind, round:f.round, us:12, them:7, ut:2, tt:1, t:0.6, s:U.sheet(U.get()) }; X.save();
+    const hcCopy = store.get(STORE); U.end(); X.save();
+    ok(JSON.parse(hcCopy).coach.live && JSON.parse(hcCopy).coach.totals.tests === 0, 'a copy with a Head Coach Test under way (12-7, six tenths gone)');
+    prefs.set(STORE, hcCopy); store.clear(); D.goHome();
+    const late4 = deferred(); getHold = late4;
+    N.boot(() => {}); await wait(60);
+    late4.resolve({ value:hcCopy }); await flush();
+    const j = U.get(), back4 = JSON.parse(store.get(STORE));
+    ok(j && !j.live && j.totals.tests === 1 && U.last() && U.last().left && U.last().us >= 12 && U.last().them >= 7 && U.leftNew(), `the late copy comes back with that Test finished without you from 12-7 (${U.last() && U.last().us}-${U.last() && U.last().them}), recorded`);
+    ok(back4.coach && !back4.coach.live && back4.coach.totals.tests === 1, 'and saved so, with nothing under way');
+    U.end(); X.save(); await flush();
+  }
   getHold = null; N.state().wait = keep; T.store.setBought([]);
 }
 

@@ -11,6 +11,10 @@ Gordon's games, one folder each, served by GitHub Pages from `main`.
 
 The front page, https://gordonlindsay.github.io/games/, lists them all.
 
+`tryline/` is not a game: it is Tryline Rugby Sevens' showcase page, https://gordonlindsay.github.io/games/tryline/, to share
+with testers. It shows the game and the Head Coach update, and its feedback form sends what people tick and write on
+WhatsApp (a `wa.me` link with no number, so the sender picks the chat). It stores nothing.
+
 `app/` is not a game: it wraps Try Line Rugby as the iPhone app, Tryline Rugby Sevens, with Android to follow
 in phase 2 (see `app/README.md`).
 
