@@ -204,11 +204,11 @@ function playTest(real, kicker) {
   const j = H.create({ nat:'FRA', cat:'women', seed:3 }), c = H.clean(JSON.parse(JSON.stringify({ ...j, season:{ broken:true } })));
   ok(c && !c.season && H.repair(c) && c.season, 'a job with its window broken keeps its men and draws the window again');
   // the key comparison: a new job as saved has exactly these keys, its players and its talk theirs, so a field added without a default
-  // in cleanCoach and hcManClean is noticed here (Stage 3 added the job's talk and each player's sp, sw, dl, dc and t)
+  // in cleanCoach and hcManClean is noticed here (Stage 3 added the job's talk and each player's sp, sw, dl, dc and t, Stage 4 his rs)
   H.set(null); H.start({ nat:'FRA', cat:'women', seed:3 }); X.save();
   const sj = JSON.parse(memory['tryline.v1']).coach, list = o => Object.keys(o || {}).sort().join();
   const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,year';
-  const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pos,pot,s,sk,sp,st,sw,t', TALK = 'id,last,v';
+  const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pos,pot,rs,s,sk,sp,st,sw,t', TALK = 'id,last,v';   // rs: Stage 4's starts in a row (tools/coach-model.mjs)
   ok(list(sj) === JOB, 'the job as saved has exactly its keys: ' + list(sj));
   ok(sj.pool.every(m => list(m) === MAN), 'each player as saved has exactly his keys: ' + list(sj.pool[0]));
   ok(list(sj.talk) === TALK && canon(sj.talk) === canon({ v:0, last:null, id:null }), 'and the talk: ' + list(sj.talk));

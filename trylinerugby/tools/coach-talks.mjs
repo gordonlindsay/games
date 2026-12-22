@@ -289,7 +289,10 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
 // 5. the four-year gate: Play >= Watch >= Instant, Play less Instant at most 3 points on the first seven
 {
   const runs = { play:[], watch:[], instant:[] }, side = { play:[], watch:[], instant:[] }, t0 = performance.now();
-  const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+  // 32 seeds since Stage 4: the match model plays a Test as a run of contests, so a seven a skill point different plays another match from
+  // there and the three runs part ways (simMatch's Poisson draws mostly held); on a first seven near its cap the coaching's lead is a few
+  // hundredths of a point (16 seeds: Play 88.81, Watch 88.82, Instant 88.81; before Stage 4 Play led by 0.01, one seed's 0.14)
+  const SEEDS = Array.from({ length:32 }, (_, i) => i + 1);
   const mean7 = hc => { const xi = U.firstSeven(hc.pool); return xi.reduce((a, m) => a + U.overall(m), 0)/xi.length; };
   for (const seed of SEEDS) for (const layer of ['play', 'watch', 'instant']) {
     reseed(seed*101);

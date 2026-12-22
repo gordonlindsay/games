@@ -1,0 +1,303 @@
+/* =========================================================
+   Head Coach v2 Stage 4: the match model (the owner's decisions of 21 Dec 2026; the plan's PR 2, docs/head-coach/). A Test played as a
+   sequence of possessions, each a run of phases, each phase one contest between the man on the ball and the man who meets him. It is what
+   Instant and Skip Ahead play, what finishes a Test left early (hcResolveLive), and what Stage 5's Watch will draw as dots: watching with
+   no input is this same stream, event for event, so it is exactly the Instant result.
+
+   modelMatch(a, b, { seed, knockout, levers, start }): a and b are sides { men, row, home, k }:
+   - row: the side's five abilities (any object abilityOf reads: a nation, a club, a blend of seven), the only thing a side must have, so a
+     club reuses the model unchanged;
+   - men: the seven by shirt, 1 to 7 (src/coach-squad.js's players), or nothing. With them each man plays as he is today (hcManAbility: his
+     own skills, form, fitness and shirt) and the stars go to the named players (hcStarsOf); without them the seven are made from the row by
+     each shirt's lean (HC_PROFILE) and the stars are the side's own (teamStars). Either way the seven are then moved alike, ability by
+     ability, until their weighted sum (HC_W) is the row exactly: the row is the side, the seven only who does what in it (so a blend's
+     captain and mood, already in its row, reach every player);
+   - home: the home side's small lift (HCM.home); neither is neutral;
+   - k: the goal kicker's shirt (else the seven's best kicker).
+   from (with score and tries): a share of the match already gone and the score then, so a Test left early is finished from where it was
+   (hcResolveLive): play restarts there, the score as it stood deciding who kicks a ball out at a hooter and whether golden point is
+   needed; past 1 it is that far into golden point (level). The events are the time left's alone.
+   seed: the model's own stream (hcRng), never the game's rnd or Math.random, so the same seed and sides are the same match, whatever else
+   has drawn. knockout: level at full time goes to golden point (ARCADE.golden.len, half a half): the first score wins it, a try (no
+   conversion) or a goal; still level at its end, the draw stands and the cups engine settles it (cupDecide), as a played Test. start:
+   'golden' plays golden point alone, from level (from 1). levers: the tactics changes Stage 5's Watch
+   will make, [{ t, side, plan }] with t the share of the match (below) from which that side plays the plan (HCM_PLANS), at most
+   HCM.levers a half each, the rest ignored; [{ t, side, row }] gives a side a new row from t (a half-time talk's mood) and is not counted.
+   None at all is the Instant match.
+
+   It returns { score, tries, events, deeds, pom, golden, seed }:
+   - score and tries by side (a first);
+   - events: the whole match in order, one for each phase and moment, each { t, h, k, s, n, x } and sometimes d: t the share of the match
+     (each half 0.5 of it, its last play inside it: hcmShare; golden point past 1, GOLD_SHARE of it), h the period (1, 2, 3 golden point),
+     k the kind (HCM_KINDS), s the side on the ball (or scoring, or kicking), n his shirt, x where it happened in metres from side a's own
+     try line (0 to 100), d the other side's man (the tackler, the man a turnover or a knock-on went to). A score's event carries p, the
+     points; a carry's (tackle, break) m, its metres, and a line break stopped short tk, the tackle that stopped it. A set piece lost (a
+     scrum or lineout won against the feed or the throw) is a turnover to the hooker who won it;
+   - deeds: what each player did, by side and shirt as the press counts a played Test ('0-1' to '1-7': { team, n, tries, tackles, goals,
+     breaks, turnovers, carries, metres, errors }), so form (hcFormPlayed) and the tallies read an Instant Test as a played one;
+   - pom: the player of the match { s, n } by the press's count (5 a try, 2 a goal, 1 a tackle) and a line break or a turnover worth 2,
+     ties to the more metres then side a then the lower shirt; null when nobody did anything (a Test left at its last whistle);
+   - golden: true when golden point was played.
+
+   How it plays (HCM):
+   - A half is a clock from 0 to its hooter (1), each phase taking a little of it (HCM.dt). The side that does not kick off the first half
+     (a toss, from the seed) kicks off the second; a side that scores kicks off (sevens' rule). Past the hooter the play goes on until the
+     ball is dead (a score, a knock-on, a kick, a penalty, a turnover), a side ahead kicking it out at once (closeHalf, src/movement.js).
+   - A phase: in its own half a side may kick for territory (its kicker's Kicking, Long Boot); otherwise a man carries (by shirt, HCM.carry)
+     into a tackler (HCM.tackle). He breaks the line (his Pace and Handling, and his side's, against the tackler's Pace, Power and
+     Handling and his side's, HCM.lb.w; Burst, Hand-Off), knocks on (his Handling against the pressure), or is tackled for metres (Power), then the breakdown: a
+     turnover (the packs' Power and the sides' Handling, HCM.brk; Crunch on the tackler), a penalty either way, or the next phase. Over the line is a try, the conversion and
+     the goal kicks by the kicker's Kicking (simMatch's own odds for a conversion; Long Boot); a penalty in range is a kick at goal, else to
+     touch and a lineout.
+   - Every contest is a logistic on the difference between the two sides' abilities (HCM.k a pip), so equal sides are even whatever their
+     level, and a side a pip better wins it more often in the same measure everywhere.
+   - Fatigue: each man tires as the half goes on, slowly at first and faster late (the clock squared), less with more Stamina, half as much
+     with Engine, never quite recovering at half time (HCM.tire). Both sides tire, so it is the difference that counts: Stamina matters
+     more late in each half. A season's tiredness is a hook, slight: a man who has started HCM.load.from Tests in a row or more (his rs,
+     src/coach.js) tires HCM.load.per more for each start past it, at most HCM.load.max more; every few games off and it never bites.
+   - No substitutions, ever, in any layer (the owner's decision).
+   ========================================================= */
+const HCM = {
+  k:0.1,                                              // a contest's slope: logit per pip of difference
+  home:0.22,                                           // the home side's lift in every contest, in pips
+  last:0.12,                                           // a half's last play in the share of the match: the clock past its hooter is fitted into the half's 0.5 up to 1 + this
+  dt:{ phase:0.0155, kick:0.03, set:0.03, score:0.045, pen:0.035 },   // the clock a moment takes, a half being 1
+  ko:{ back:-1.9, x:30 },                              // a kick-off: the chance the kicking side wins it back (logit), and where the catchers start
+  kick:{ zone:35, p:0.18, gain:28, per:3, boot:8, spread:16 },   // a kick for territory from inside this, its chance a phase, metres, a pip of Kicking's, Long Boot's, the spread
+  lb:{ base:-2.55, gain:18, spread:42, per:4, burst:0.5, handoff:0.4, w:[0.6, 0.4, 0.4, 0.3, 0.3] },   // a line break: logit, metres and their spread, a pip of Pace's, the stars' lift; the carrier's and his side's Pace and Handling against the tackler's and his side's Pace, Power and Handling
+  err:{ base:-3.0, per:0.75, safe:0.25 },               // a knock-on: logit, a pip of Handling against the pressure; Safe Hands' cut
+  gain:{ base:3, spread:5, per:0.1, min:-2, max:12 },    // a tackle's metres
+  to:{ base:-2.85, crunch:0.45 },                      // a turnover at the breakdown: logit; Crunch on the tackler
+  pen:{ base:-2.8, range:52, shot:0.85, goal:0.65, per:0.55, far:0.035, boot:0.35, touch:18 },   // a penalty either way: logit; a shot at goal from here (metres), its chance taken; a goal's logit, a pip of Kicking's, a metre's cost, Long Boot's; a kick to touch's metres
+  conv:{ base:0.5, per:0.06, boot:0.05 },              // a conversion: simMatch's own odds (0.5 + 0.06 a pip of Kicking) and Long Boot's
+  brk:{ pack:0.5, hands:0.5 },                         // the breakdown and the set pieces: the packs' Power and the sides' Handling, each a share of a pip
+  lineout:0.86, scrum:0.9,                             // the throwing side keeps a lineout, the feeding side a scrum, this often (shaded by the packs' Power)
+  finish:0.55,                                         // a forward's line break: the chance a back runs it in
+  tire:{ per:1.3, carry:[0, 0.2, 0.45], stam:0.35, engine:0.5 },   // fatigue: pips at the hooter for Stamina 3, what carries into each period, a pip of Stamina's share, Engine's
+  load:{ from:3, per:0.1, max:0.3 },                   // a season's tiredness: from the 4th start in a row, 10% more a start, at most 30% more
+  levers:2,                                            // tactics changes a half for each side (Stage 5)
+};
+const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
+/* The plans Stage 5's Tactics offers (CPU_PLANS' own names, src/opposition.js), each a trade-off: a lift and its cost, in logits on the
+   contests above, the chance of a kick and the carriers' lean. Balanced is the default and moves nothing. */
+const HCM_PLANS = {
+  standard:{},
+  direct:{ lb:-0.15, err:-0.2, to:-0.12, kick:0.6, fwd:1.4 },        // Keep It Tight
+  wide:{ lb:0.2, err:0.18, to:0.08, kick:0.8, fwd:0.7 },            // Play Wide
+  territory:{ kick:2.2, zone:50, lb:-0.05 },                         // Kick for Territory
+};
+const HCM_CARRY = [1.0, 0.9, 1.0, 0.55, 0.7, 1.0, 0.9];   // who carries, by shirt (forwards' share moved by a plan's fwd)
+const HCM_TACKLE = [1.0, 1.0, 1.0, 0.8, 0.7, 1.0, 0.8];   // who makes the tackle
+const HCM_SIG = x => 1/(1 + Math.exp(-x));
+const GOLD_SHARE = () => 0.5*(typeof ARCADE === 'object' && ARCADE.golden ? ARCADE.golden.len : 0.5);   // golden point's share of the match
+const hcmShare = (h, c, gold) => (h >= 3 ? 1 + gold*Math.min(c/(2*gold), 1 + HCM.last)/(1 + HCM.last) : (h - 1)*0.5 + 0.5*Math.min(c, 1 + HCM.last)/(1 + HCM.last));
+/* A side as the model plays it: each man's five abilities (moved alike to sum to the row), his stars, how fast he tires. */
+function hcmSide(S) {
+  S = S || {};
+  const row = S.row || {}, men = Array.isArray(S.men) && S.men.length === HC.xi && S.men.every(Boolean) ? S.men : null;
+  const ab = HC_KEYS.map((k, ki) => {
+    const v = new Array(HC.xi); let sum = 0;
+    for (let i = 0; i < HC.xi; i++) { v[i] = men ? hcManAbility(men[i], i + 1, k) : clamp(abilityOf(row, k) + HC_PROFILE[i + 1][ki], 1, 5); sum += HC_W[k][i]*v[i]; }
+    const off = abilityOf(row, k) - sum;
+    for (let i = 0; i < HC.xi; i++) v[i] += off;
+    return v;
+  });
+  const stars = men ? hcStarsOf(men) : (typeof teamStars === 'function' ? teamStars(row) : new Map());
+  const has = id => Array.from({ length:HC.xi }, (_, i) => (stars.get(i + 1) || []).includes(id));
+  const engine = has('engine'), L = HCM.load;
+  const tire = ab[4].map((st, i) => {
+    const rs = men && Number.isInteger(men[i].rs) ? men[i].rs : 0, load = 1 + Math.min(L.max, L.per*Math.max(0, rs - L.from));
+    return clamp(1 + (3 - st)*HCM.tire.stam, 0.3, 2)*(engine[i] ? HCM.tire.engine : 1)*load;
+  });
+  let k = Number.isInteger(S.k) && S.k >= 1 && S.k <= HC.xi ? S.k : 0;
+  if (!k) { k = 5; for (let i = 0; i < HC.xi; i++) if (ab[3][i] > ab[3][k - 1] + 1e-9) k = i + 1; }
+  const mean = HC_KEYS.map((key, ki) => ab[ki].reduce((a, v, i) => a + HC_W[key][i]*v, 0));
+  const tireMean = tire.reduce((a, v) => a + v, 0)/HC.xi, pack = tire.slice(0, 3).reduce((a, v) => a + v, 0)/3;
+  return { ab, mean, tire, tireMean, pack, packPow:(ab[1][0] + ab[1][1] + ab[1][2])/3, k, home:S.home ? 1 : 0, plan:HCM_PLANS.standard, name:row.name || '',
+    burst:has('burst'), crunch:has('crunch'), handoff:has('handoff'), safe:has('safe').some(Boolean), boot:has('boot') };
+}
+/* The match. */
+function modelMatch(a, b, o = {}) {
+  const R = hcRng((o.seed >>> 0) ^ 0x2545F491), gold = GOLD_SHARE();
+  let sides = [hcmSide(a), hcmSide(b)];
+  const rows = [a, b];
+  const levers = (Array.isArray(o.levers) ? o.levers : []).filter(L => L && Number.isFinite(L.t) && (L.side === 0 || L.side === 1) && (HCM_PLANS[L.plan] || L.row)).slice().sort((x, y) => x.t - y.t);
+  const used = {}, events = [], deeds = {};
+  const pts0 = v => (Array.isArray(v) && v.length === 2 && v.every(q => Number.isInteger(q) && q >= 0) ? v.slice() : [0, 0]);
+  const score = pts0(o.score), tries = pts0(o.tries);   // a Test finished from a checkpoint starts from its score
+  for (const s of [0, 1]) for (let n = 1; n <= HC.xi; n++) deeds[s + '-' + n] = { team:s, n, tries:0, tackles:0, goals:0, breaks:0, turnovers:0, carries:0, metres:0, errors:0 };
+  const D = (s, n) => deeds[s + '-' + n];
+  let h = 1, c = 0, att = 0, x = 0, li = 0;   // x: metres from the side on the ball's own line
+  const absX = () => Math.round(att === 0 ? x : 100 - x);
+  const ev = (k, s, n, more) => { const e = { t:Math.round(hcmShare(h, c, gold)*10000)/10000, h, k, s, n, x:absX() }; if (more) Object.assign(e, more); events.push(e); return e; };
+  const pick = (w, extra) => { let sum = 0; for (let i = 0; i < HC.xi; i++) sum += w[i]*(extra && i < 3 ? extra : 1); let r = R()*sum; for (let i = 0; i < HC.xi; i++) { r -= w[i]*(extra && i < 3 ? extra : 1); if (r < 0) return i; } return HC.xi - 1; };
+  const fat = (S, i) => HCM.tire.per*S.tire[i]*(Math.min(c, 1 + HCM.last)**2 + HCM.tire.carry[Math.min(h, 3) - 1]);   // man i's fatigue now, in pips
+  const fatT = S => HCM.tire.per*S.tireMean*(Math.min(c, 1 + HCM.last)**2 + HCM.tire.carry[Math.min(h, 3) - 1]);
+  const fatP = S => HCM.tire.per*S.pack*(Math.min(c, 1 + HCM.last)**2 + HCM.tire.carry[Math.min(h, 3) - 1]);
+  const lift = s => (sides[s].home - sides[1 - s].home)*HCM.home;
+  // the levers due by now, in order: a plan counts towards the half's limit, a row does not
+  const pull = () => {
+    const t = hcmShare(h, c, gold);
+    while (li < levers.length && levers[li].t <= t) {
+      const L = levers[li++], key = L.side + ':' + Math.min(h, 2);
+      if (L.row) { const was = sides[L.side]; sides[L.side] = hcmSide({ ...rows[L.side], row:L.row }); sides[L.side].plan = was.plan; continue; }
+      if ((used[key] = (used[key] || 0) + 1) <= HCM.levers) sides[L.side].plan = HCM_PLANS[L.plan];
+    }
+  };
+  const score3 = (s, n, k, pts) => { score[s] += pts; if (k === 'try') { tries[s]++; D(s, n + 1).tries++; } else D(s, n + 1).goals++; };
+  // a kick-off by side s: the other side catches it, or the kickers win it back
+  const kickOff = s => {
+    const S = sides[s], O = sides[1 - s];
+    att = 1 - s; x = HCM.ko.x;
+    const back = HCM_SIG(HCM.ko.back + HCM.k*(HCM.brk.pack*(S.packPow - fatP(S) - O.packPow + fatP(O)) + HCM.brk.hands*(S.mean[2] - O.mean[2]) + lift(s)));
+    ev('ko', s, S.k, null);
+    if (R() < back) { att = s; x = 100 - HCM.ko.x - 10; }
+    c += HCM.dt.set;
+  };
+  const turnOver = () => { att = 1 - att; x = clamp(100 - x, 5, 95); };
+  // a goal kick by side s's kicker from x metres out (x from his own line); true when it goes over
+  const goalKick = (s, conv, at) => {
+    const S = sides[s], kick = S.ab[3][S.k - 1] - fat(S, S.k - 1)*0.5, boot = S.boot[S.k - 1];
+    const p = conv ? clamp(HCM.conv.base + HCM.conv.per*kick + (boot ? HCM.conv.boot : 0), 0.05, 0.97)
+      : HCM_SIG(HCM.pen.goal + HCM.pen.per*(kick - 3) - HCM.pen.far*Math.max(0, 100 - at - 22) + (boot ? HCM.pen.boot : 0));
+    return R() < p;
+  };
+  const tryScored = (n, golden) => {
+    const s = att; score3(s, n, 'try', 5); ev('try', s, n + 1, { p:5 });
+    if (golden) return true;
+    // the conversion is part of the try: at its moment, so a stretch of the match that holds the try holds its conversion (hcResolveLive)
+    if (goalKick(s, true, 100)) { score3(s, sides[s].k - 1, 'conv', 2); ev('conv', s, sides[s].k, { p:2 }); } else ev('miss', s, sides[s].k, null);
+    c += HCM.dt.score;
+    return false;
+  };
+  // one phase for the side on the ball: 'on' to go on, 'dead' for a dead ball (it may end a half past its hooter), 'score' for a score
+  const phase = () => {
+    const s = att, A = sides[s], B = sides[1 - s], P = A.plan;
+    const zone = P.zone || HCM.kick.zone;
+    if (x < zone && R() < HCM.kick.p*(P.kick || 1)) {                       // a kick for territory: the ball to the other side
+      const kick = A.ab[3][A.k - 1] - fat(A, A.k - 1)*0.5, gain = HCM.kick.gain + HCM.kick.per*(kick - 3) + (A.boot[A.k - 1] ? HCM.kick.boot : 0) + (R() - 0.5)*HCM.kick.spread;
+      ev('kick', s, A.k, null);
+      x = clamp(x + gain, x + 5, 95); turnOver(); c += HCM.dt.kick;
+      return 'dead';
+    }
+    const ci = pick(HCM_CARRY, P.fwd || 1), di = pick(HCM_TACKLE), ab = A.ab, bb = B.ab;
+    const fa = fat(A, ci), fd = fat(B, di), fta = fatT(A), ftb = fatT(B), home = lift(s);
+    const pace = ab[0][ci] - fa, power = ab[1][ci] - fa, hands = ab[2][ci] - fa, dPace = bb[0][di] - fd, dPower = bb[1][di] - fd;
+    const dHands = bb[2][di] - fd;
+    const W = HCM.lb.w, q = 0.5*(W[0]*pace + W[1]*hands) + 0.5*(W[0]*A.mean[0] + W[1]*A.mean[2] - fta);
+    const d = 0.5*(W[2]*dPace + W[3]*dPower + W[4]*dHands) + 0.5*(W[2]*B.mean[0] + W[3]*B.mean[1] + W[4]*B.mean[2] - ftb);
+    D(s, ci + 1).carries++;
+    c += HCM.dt.phase;
+    if (R() < HCM_SIG(HCM.lb.base + HCM.k*(q - d + home) + (A.burst[ci] ? HCM.lb.burst : 0) + (A.handoff[ci] ? HCM.lb.handoff : 0) + (P.lb || 0))) {   // a line break
+      const gain = Math.max(8, HCM.lb.gain + R()*HCM.lb.spread + HCM.lb.per*(pace - dPace));
+      D(s, ci + 1).breaks++;
+      if (x + gain >= 100) {
+        const n = ci < 3 && R() < HCM.finish ? 5 + Math.floor(R()*2) : ci;   // a forward's break run in by the centre or the wing
+        D(s, ci + 1).metres += Math.round(100 - x);
+        ev('break', s, ci + 1, { d:di + 1, m:Math.round(100 - x) }); x = 100;
+        tryScored(n, h >= 3);
+        return 'score';
+      }
+      D(s, ci + 1).metres += Math.round(gain); x += gain;
+      ev('break', s, ci + 1, { d:di + 1, m:Math.round(gain), tk:1 });
+      D(1 - s, di + 1).tackles++;
+      return 'on';
+    }
+    const pres = (dPace + dPower)/2 - home;
+    if (R() < HCM_SIG(HCM.err.base - HCM.err.per*HCM.k*(hands - pres) - (A.safe ? HCM.err.safe : 0) + (P.err || 0))) {   // a knock-on: their scrum
+      D(s, ci + 1).errors++;
+      ev('error', s, ci + 1, { d:di + 1 });
+      turnOver(); c += HCM.dt.set;
+      const keep = HCM_SIG(Math.log(HCM.scrum/(1 - HCM.scrum)) + HCM.k*HCM.brk.pack*(sides[att].packPow - fatP(sides[att]) - sides[1 - att].packPow + fatP(sides[1 - att])));
+      ev('scrum', att, 2, null);
+      if (R() >= keep) { turnOver(); D(att, 2).turnovers++; ev('turnover', att, 2, null); }
+      return 'dead';
+    }
+    const gain = clamp(HCM.gain.base + R()*HCM.gain.spread + HCM.gain.per*(power - dPower + home), HCM.gain.min, HCM.gain.max);
+    x += gain; D(s, ci + 1).metres += Math.round(gain); D(1 - s, di + 1).tackles++;
+    if (x >= 100) { x = 100; ev('tackle', s, ci + 1, { d:di + 1, m:Math.round(gain) }); tryScored(ci, h >= 3); return 'score'; }   // driven over
+    ev('tackle', s, ci + 1, { d:di + 1, m:Math.round(gain) });
+    // the breakdown
+    const packs = HCM.brk.pack*((A.packPow - fatP(A)) - (B.packPow - fatP(B))) + HCM.brk.hands*((A.mean[2] - fta) - (B.mean[2] - ftb)) + home;   // the packs' Power and both sides' Handling
+    const r = R(), pTo = HCM_SIG(HCM.to.base - HCM.k*packs + (B.crunch[di] ? HCM.to.crunch : 0) + (P.to || 0));
+    const pFor = HCM_SIG(HCM.pen.base + 0.5*HCM.k*packs), pAgainst = HCM_SIG(HCM.pen.base - 0.5*HCM.k*packs);
+    if (r < pTo) { D(1 - s, di + 1).turnovers++; ev('turnover', 1 - s, di + 1, { d:ci + 1 }); turnOver(); return 'dead'; }
+    if (r < pTo + pFor) {                                                    // their penalty: a shot at goal, else to touch
+      ev('penalty', s, ci + 1, null); c += HCM.dt.pen;
+      if (x >= HCM.pen.range && R() < HCM.pen.shot) {
+        const at = x;
+        if (goalKick(s, false, at)) { score3(s, A.k - 1, 'pen', 3); ev('goal', s, A.k, { p:3 }); return 'score'; }
+        ev('wide', s, A.k, null); turnOver(); x = 22; return 'dead';
+      }
+      x = Math.min(95, x + HCM.pen.touch); ev('touch', s, A.k, null);
+      const keep = HCM_SIG(Math.log(HCM.lineout/(1 - HCM.lineout)) + HCM.k*packs);
+      ev('lineout', s, 2, null);
+      if (R() >= keep) { turnOver(); D(att, 2).turnovers++; ev('turnover', att, 2, null); }
+      return 'dead';
+    }
+    if (r < pTo + pFor + pAgainst) {                                         // a penalty against them: the other side kicks to touch
+      ev('penalty', 1 - s, di + 1, null); c += HCM.dt.pen;
+      turnOver(); x = Math.min(95, x + HCM.pen.touch); ev('touch', att, sides[att].k, null);
+      ev('lineout', att, 2, null);
+      return 'dead';
+    }
+    return 'on';
+  };
+  // a period: kicked off by side ko, played to its hooter (end, in the clock) and on until the ball is dead
+  const period = (ko, end, c0 = 0) => {
+    c = c0; kickOff(ko);
+    for (let guard = 0; guard < 400; guard++) {
+      pull();
+      if (c >= end && score[att] > score[1 - att] && h < 3) { ev('out', att, sides[att].k, null); return; }   // ahead at the hooter: kicked out
+      const r = phase();
+      if (h >= 3 && r === 'score') return;
+      if (c >= end && r !== 'on') return;
+      if (r === 'score') kickOff(att);
+    }
+  };
+  // where it starts: kick-off, or a share of the match already gone (from: a Test finished from its checkpoint, hcResolveLive), its clock
+  // in that period (golden point's from its own share, its last play counted in it as the checkpoint counts it), the toss's side kicking off
+  const toss = R() < 0.5 ? 0 : 1, from = Number.isFinite(o.from) ? Math.max(0, o.from) : o.start === 'golden' ? 1 : 0;
+  const at = (t0, p) => clamp((t0 - p*0.5)/0.5, 0, 1)*(1 + HCM.last);
+  let golden = false;
+  if (from < 0.5) { period(toss, 1, at(from, 0)); ev('half', 0, 0, null); }
+  if (from < 1) { h = 2; period(from < 0.5 ? 1 - toss : toss, 1, from < 0.5 ? 0 : at(from, 1)); ev('full', 0, 0, null); }
+  if (from >= 1 || (o.knockout && score[0] === score[1])) {
+    const g0 = from > 1 ? clamp((from - 1)/gold, 0, 1)*(1 + HCM.last)*2*gold : 0;
+    golden = true; h = 3; c = g0; ev('golden', 0, 0, null);
+    period(R() < 0.5 ? 0 : 1, 2*gold, g0);   // golden point's hooter: its share of the match in the clock's halves
+    ev('full', 0, 0, null);
+  }
+  return { score, tries, events, deeds, pom:hcmPom(deeds), golden, seed:o.seed >>> 0 };
+}
+/* The player of the match from the deeds (5 a try, 2 a goal, 1 a tackle, 2 a line break or a turnover won), ties to the more metres, then
+   side a, then the lower shirt; null when nobody did anything. */
+function hcmPom(deeds) {
+  let best = null, bs = 0, bm = 0;
+  for (const d of Object.values(deeds)) {
+    const s = 5*d.tries + 2*d.goals + d.tackles + 2*d.breaks + 2*d.turnovers;
+    if (s > bs || (s === bs && s > 0 && d.metres > bm)) { best = d; bs = s; bm = d.metres; }
+  }
+  return best ? { s:best.team, n:best.n } : null;
+}
+/* What the events in a stretch of the match add up to: the points and tries each side scored in it (from < t <= to; mine and theirs each
+   its own stretch where given, as hcResolveLive shares what is left of a Test), and the deeds of that stretch. */
+function modelTally(events, win) {
+  const out = { score:[0, 0], tries:[0, 0], deeds:{} };
+  for (const s of [0, 1]) for (let n = 1; n <= HC.xi; n++) out.deeds[s + '-' + n] = { team:s, n, tries:0, tackles:0, goals:0, breaks:0, turnovers:0, carries:0, metres:0, errors:0 };
+  const inside = (s, t) => (win[s] || []).some(([a, b]) => t > a && t <= b);
+  for (const e of events) {
+    if (!inside(e.s, e.t)) continue;
+    const me = out.deeds[e.s + '-' + e.n], them = e.d ? out.deeds[(1 - e.s) + '-' + e.d] : null;
+    if (e.k === 'try') { out.score[e.s] += 5; out.tries[e.s]++; if (me) me.tries++; }
+    else if (e.k === 'conv') { out.score[e.s] += 2; if (me) me.goals++; }
+    else if (e.k === 'goal') { out.score[e.s] += 3; if (me) me.goals++; }
+    else if (e.k === 'tackle' || e.k === 'break') {
+      if (me) { me.carries++; me.metres += e.m || 0; if (e.k === 'break') me.breaks++; }
+      if (them && (e.k === 'tackle' || e.tk) && inside(1 - e.s, e.t)) them.tackles++;   // a break stopped short (tk) is a tackle too
+    }
+    else if (e.k === 'turnover') { if (me) me.turnovers++; }
+    else if (e.k === 'error') { if (me) { me.carries++; me.errors++; } }
+  }
+  return out;
+}

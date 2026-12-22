@@ -160,8 +160,9 @@ const hcCap = (row, pos, i) => Math.round(Math.min(99, hcPts(Math.min(5, row[i] 
 /* ---------- the pool ---------- */
 /* Head Coach v2 Stage 3's fields on every man, as he is made and as an older save's man loads (hcManClean): his starts this year under Play
    (sp) and under Watch (sw), last close season's change in each skill (dl) and the part of it his coaching gave (dc), and his Tests' tallies
-   (t: tries, tackles, goals, player of the match). */
-const hcManNew = () => ({ sp:0, sw:0, dl:[0, 0, 0, 0, 0], dc:[0, 0, 0, 0, 0], t:[0, 0, 0, 0] });
+   (t: tries, tackles, goals, player of the match). Stage 4's: his starts in a row (rs), for a season's tiredness in the match model
+   (src/coach-model.js HCM.load). */
+const hcManNew = () => ({ sp:0, sw:0, dl:[0, 0, 0, 0, 0], dc:[0, 0, 0, 0, 0], t:[0, 0, 0, 0], rs:0 });
 function hcManMake(R, o) {
   const m = { id:o.id, s:o.s, age:o.age, pos:o.pos, alt:0, sk:o.sk, pot:o.pot, caps:o.caps, form:0, fit:0, knock:false, st:0, ...hcManNew() };
   if (R() < 0.6) { const alts = HC_ALT[o.pos]; m.alt = alts[Math.floor(R()*alts.length)]; }
@@ -250,8 +251,9 @@ const hcPickKicker = xi => (hcKickers(xi)[0] || {}).m || null;
 const hcShirtMen = (men, shirt, n = 3) => men.filter(hcFree).sort((a, b) => hcRating(b, shirt) - hcRating(a, shirt)).slice(0, n);
 
 /* ---------- after a Test ---------- */
-/* Form from a played Test: his tries, goals and tackles (pressCredit's count, src/career-path.js) and the result. A simmed Test rolls it,
-   weighted by his rating and the result. */
+/* Form from a Test: his tries, goals and tackles (pressCredit's count, src/career-path.js, in a played Test; the match model's, in one it
+   played, src/coach-model.js) and the result. Since Head Coach v2 Stage 4 Instant reads it the same way, from what he did; before, it was
+   rolled on his rating and the result, which quietly favoured a strong, winning side. */
 function hcFormStep(m, score) {
   if (score >= 5) m.form = Math.min(1, m.form + 1);
   else if (score <= 1) m.form = Math.max(-1, m.form - 1);
@@ -263,9 +265,6 @@ function hcFormPlayed(xi, stats, result) {            // result: 1 won, 0 drawn,
   const pts = xi.map((m, i) => { const row = stats && stats['0-' + (i + 1)]; return row ? 5*row.tries + 2*row.goals + row.tackles : 0; });
   const n = xi.filter(Boolean).length, mean = n ? pts.reduce((a, v, i) => a + (xi[i] ? v : 0), 0)/n : 0;
   xi.forEach((m, i) => { if (!m) return; const s = pts[i] - mean + HC.played.res*result; hcFormStep(m, s >= HC.played.step ? 5 : s <= -HC.played.step ? 1 : 3); });
-}
-function hcFormSimmed(xi, result) {
-  xi.forEach((m, i) => { const r = rnd(), lean = (hcRating(m, i + 1) - 75)/100 + 0.15*result; hcFormStep(m, r < 0.3 + lean ? 6 : r > 0.7 + lean ? 0 : 3); });
 }
 /* Fitness: each start costs a step, a man in the squad left out gets one back. Knocks: the ones from the last Test are served; each
    starter then has HC.knock of a new one (none on Kids, and nobody Spent there), and none in a window's last Test (more false): the break
@@ -280,7 +279,7 @@ function hcFitness(squad, xi, more = true) {
   if (!kids && more) for (const m of xi) if (rnd() < HC.knock) { m.knock = true; m.fit = 2; knocked.push(m); }
   return knocked;
 }
-const hcRest = men => { for (const m of men) { m.fit = 0; m.knock = false; } };   // between windows: every man fresh, every knock served
+const hcRest = men => { for (const m of men) { m.fit = 0; m.knock = false; m.rs = 0; } };   // between windows: every man fresh, every knock served, no run of starts
 
 /* ---------- the close season ---------- */
 /* The coaching's part in a year's growth (Head Coach v2 Stage 3, the owner's decisions of 21 Dec 2026): each Test he started under Play adds
@@ -328,7 +327,7 @@ function hcDevelop(m, row) {
   }
   m.dl = m.sk.map((v, i) => v - before[i]);
   m.dc = m.sk.map((v, i) => (plain ? Math.max(0, Math.min(v - plain[i], m.dl[i])) : 0));
-  m.age++; m.st = 0; m.sp = 0; m.sw = 0; m.form = 0; m.fit = 0; m.knock = false;
+  m.age++; m.st = 0; m.sp = 0; m.sw = 0; m.form = 0; m.fit = 0; m.knock = false; m.rs = 0;
 }
 const hcRetires = m => rnd() < (m.age >= 34 ? 1 : HC.retire[m.age] || 0);
 /* Academy players: young men at the shirts the pool is thinnest at, a pip under the shirt's men now, with the most to come. */

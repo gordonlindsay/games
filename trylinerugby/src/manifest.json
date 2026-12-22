@@ -43,6 +43,7 @@
   "career-pro.js",
   "coach-names.js",
   "coach-squad.js",
+  "coach-model.js",
   "coach.js",
   "traits.js",
   "locker.js",
