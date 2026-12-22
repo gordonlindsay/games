@@ -7,7 +7,7 @@
 //   3. the right way: more Stamina wins more, and more of it late in each half than early (fatigue within a match); each star trait
 //      helps the side that has it (the same row, the same seven, only the star moved)
 //   4. a season's tiredness, slight: three starts in a row or fewer change nothing at all; a seven on its 8th start running loses a
-//      little (0.5 to 3 points of win share)
+//      little (0.5 to 3 points of win share); never on Kids
 //   5. the event timeline: its tally is the result (score, tries, deeds); the same seed the same match to the byte; the global random
 //      never touched (rnd and Math.random)
 //   6. levers (Stage 5's tactics): none is the Instant match exactly, the match before the first lever unchanged, at most two plans a
@@ -131,6 +131,26 @@ const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, sid
   const fresh = run({ men:with_(0), row:R }, { row:R }), tired = run({ men:with_(8), row:R }, { row:R }), worn = run({ men:with_(20), row:R }, { row:R });
   const drop = fresh.share - tired.share;
   ok(drop >= 0.005 && drop <= 0.03 && Math.abs(worn.share - tired.share) <= 0.01, `the 8th start running: ${pc(tired.share)}% against ${pc(fresh.share)}% fresh (${pc(drop)} points); the 20th ${pc(worn.share)}% (capped)`);
+  // never on Kids (the review of 22 Dec 2026: a seven on a run of starts carried it into a Kids Test): the 8th start running on Kids is
+  // the fresh match to the byte
+  let kid = 0;
+  for (let i = 0; i < 300; i++) if (canon(H.model({ men:with_(8), row:R, kids:true }, { row:R }, { seed:i })) === canon(H.model({ men:with_(0), row:R }, { row:R }, { seed:i }))) kid++;
+  ok(kid === 300, `on Kids the 8th start running is the fresh match to the byte (${kid} of 300)`);
+  // and in the game: Kids switched on after four adult Instants, a starter on a run of four, the Kids Instant is the same Test with every
+  // run of starts at 0 (the review found 9 of 111 differ)
+  let differ = 0, tried = 0;
+  for (const nat of ['ENG', 'FRA', 'IRE', 'ITA', 'SCO', 'WAL']) for (let seed = 1; seed <= 5; seed++) {
+    settings.kids = false; settings.diff = 1; H.end(); H.start({ nat, cat:'men', seed }); H.announce();
+    for (let r = 0; r < 4; r++) H.sim();
+    settings.kids = true; settings.diff = 0;
+    const snap = JSON.stringify(H.get());
+    if (!H.sheet(H.get()).xi.some(id => H.man(H.get(), id).rs > 3)) continue;
+    H.set(H.clean(JSON.parse(snap))); const a = H.sim();
+    const j2 = JSON.parse(snap); for (const m of j2.pool) m.rs = 0; H.set(H.clean(j2)); const b = H.sim();
+    tried++; if (canon({ ...a, sides:null }) !== canon({ ...b, sides:null })) differ++;
+  }
+  settings.kids = false; settings.diff = 1; H.end();
+  ok(tried >= 10 && !differ, `Kids switched on with a starter on his 4th start running: the Kids Instant is the fresh one in ${tried - differ} of ${tried}`);
 }
 
 // 5. the timeline, the seed, the global random

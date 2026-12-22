@@ -19309,7 +19309,7 @@ const hcStageOf = m => (m.age < HC.peak ? 'grow' : m.age < HC.old ? 'prime' : 'd
    Instant and Skip Ahead play, what finishes a Test left early (hcResolveLive), and what Stage 5's Watch will draw as dots: watching with
    no input is this same stream, event for event, so it is exactly the Instant result.
 
-   modelMatch(a, b, { seed, knockout, levers, start }): a and b are sides { men, row, home, k }:
+   modelMatch(a, b, { seed, knockout, levers, start }): a and b are sides { men, row, home, k, kids }:
    - row: the side's five abilities (any object abilityOf reads: a nation, a club, a blend of seven), the only thing a side must have, so a
      club reuses the model unchanged;
    - men: the seven by shirt, 1 to 7 (src/coach-squad.js's players), or nothing. With them each man plays as he is today (hcManAbility: his
@@ -19318,7 +19318,8 @@ const hcStageOf = m => (m.age < HC.peak ? 'grow' : m.age < HC.old ? 'prime' : 'd
      ability, until their weighted sum (HC_W) is the row exactly: the row is the side, the seven only who does what in it (so a blend's
      captain and mood, already in its row, reach every player);
    - home: the home side's small lift (HCM.home); neither is neutral;
-   - k: the goal kicker's shirt (else the seven's best kicker).
+   - k: the goal kicker's shirt (else the seven's best kicker);
+   - kids: true on Kids, where nobody's run of starts counts (a season's tiredness, below).
    from (with score and tries): a share of the match already gone and the score then, so a Test left early is finished from where it was
    (hcResolveLive): play restarts there, the score as it stood deciding who kicks a ball out at a hooter and whether golden point is
    needed; past 1 it is that far into golden point (level). The events are the time left's alone.
@@ -19359,7 +19360,8 @@ const hcStageOf = m => (m.age < HC.peak ? 'grow' : m.age < HC.old ? 'prime' : 'd
    - Fatigue: each man tires as the half goes on, slowly at first and faster late (the clock squared), less with more Stamina, half as much
      with Engine, never quite recovering at half time (HCM.tire). Both sides tire, so it is the difference that counts: Stamina matters
      more late in each half. A season's tiredness is a hook, slight: a man who has started HCM.load.from Tests in a row or more (his rs,
-     src/coach.js) tires HCM.load.per more for each start past it, at most HCM.load.max more; every few games off and it never bites.
+     src/coach.js) tires HCM.load.per more for each start past it, at most HCM.load.max more; every few games off and it never bites, and
+     never on Kids.
    - No substitutions, ever, in any layer (the owner's decision).
    ========================================================= */
 const HCM = {
@@ -19411,7 +19413,7 @@ function hcmSide(S) {
   const has = id => Array.from({ length:HC.xi }, (_, i) => (stars.get(i + 1) || []).includes(id));
   const engine = has('engine'), L = HCM.load;
   const tire = ab[4].map((st, i) => {
-    const rs = men && Number.isInteger(men[i].rs) ? men[i].rs : 0, load = 1 + Math.min(L.max, L.per*Math.max(0, rs - L.from));
+    const rs = men && !S.kids && Number.isInteger(men[i].rs) ? men[i].rs : 0, load = 1 + Math.min(L.max, L.per*Math.max(0, rs - L.from));
     return clamp(1 + (3 - st)*HCM.tire.stam, 0.3, 2)*(engine[i] ? HCM.tire.engine : 1)*load;
   });
   let k = Number.isInteger(S.k) && S.k >= 1 && S.k <= HC.xi ? S.k : 0;
@@ -19993,11 +19995,12 @@ function hcSim(as = 'instant') {
 }
 /* Stage 4: the two sides as the match model (src/coach-model.js) plays them. Yours: the seven as they are today (their own skills, form,
    fitness and shirts, and their starts in a row for a season's tiredness), on the side's row as a played Test kicks off (hcSideFor: the
-   blend with the captain and the mood, or mood where given), the kicker you picked taking the kicks; always the model's side a, so its
-   side 0 is yours. Theirs: the nation's row, its seven made from it. Home as the fixture has it (a World Cup's too, as simMatch had it). */
+   blend with the captain and the mood, or mood where given), the kicker you picked taking the kicks, and on Kids nobody's starts in a row
+   counting (kids); always the model's side a, so its side 0 is yours. Theirs: the nation's row, its seven made from it. Home as the
+   fixture has it (a World Cup's too, as simMatch had it). */
 function hcModelUs(hc, f, s, mood = null) {
   const men = hcSheetMen(hc, s);
-  return { men:men.xi, row:hcSideFor(hc, f, s, mood), k:s.xi.indexOf(s.k) + 1, home:f.home === f.user };
+  return { men:men.xi, row:hcSideFor(hc, f, s, mood), k:s.xi.indexOf(s.k) + 1, home:f.home === f.user, kids:hcKidsOn() };   // kids: no season's tiredness
 }
 const hcModelThem = f => ({ row:f.teams[f.opp], home:f.home === f.opp });
 const hcKO = f => f.kind === 'world' && !!f.ko;   // a World Cup knockout: level at full time goes to golden point

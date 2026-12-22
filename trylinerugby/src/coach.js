@@ -385,11 +385,12 @@ function hcSim(as = 'instant') {
 }
 /* Stage 4: the two sides as the match model (src/coach-model.js) plays them. Yours: the seven as they are today (their own skills, form,
    fitness and shirts, and their starts in a row for a season's tiredness), on the side's row as a played Test kicks off (hcSideFor: the
-   blend with the captain and the mood, or mood where given), the kicker you picked taking the kicks; always the model's side a, so its
-   side 0 is yours. Theirs: the nation's row, its seven made from it. Home as the fixture has it (a World Cup's too, as simMatch had it). */
+   blend with the captain and the mood, or mood where given), the kicker you picked taking the kicks, and on Kids nobody's starts in a row
+   counting (kids); always the model's side a, so its side 0 is yours. Theirs: the nation's row, its seven made from it. Home as the
+   fixture has it (a World Cup's too, as simMatch had it). */
 function hcModelUs(hc, f, s, mood = null) {
   const men = hcSheetMen(hc, s);
-  return { men:men.xi, row:hcSideFor(hc, f, s, mood), k:s.xi.indexOf(s.k) + 1, home:f.home === f.user };
+  return { men:men.xi, row:hcSideFor(hc, f, s, mood), k:s.xi.indexOf(s.k) + 1, home:f.home === f.user, kids:hcKidsOn() };   // kids: no season's tiredness
 }
 const hcModelThem = f => ({ row:f.teams[f.opp], home:f.home === f.opp });
 const hcKO = f => f.kind === 'world' && !!f.ko;   // a World Cup knockout: level at full time goes to golden point
