@@ -42,7 +42,7 @@
      never drifts: its strength is your squad's (Club 2). Drift is kept as pips off the club's row (job.drift), only for the clubs in play.
 
    The job's world here (Club 2 keeps it in the save's club job; no version field, clubWorldClean tolerant):
-   { union, p, cat, kids, seed, year, id, made:{ id, row } | null, chain:[{ k, ids }], drift:{ id:pips }, mine:{ round:{ hs, as, ht, at } },
+   { union, p, cat, kids, seed, year, id, made:{ id, name, row } | null, chain:[{ k, ids }], drift:{ id:pips }, mine:{ round:{ hs, as, ht, at } },
      history:[{ year, k, i, place, n, move }] }
    cat: 'men' or 'women', the same clubs either way (the owner: women's sides of the same clubs first). kids: each club once.
    Seams for later stages: Watch (Stage 5) and Play record your result with clubRecord; the Under-20s (Stage 6a: youthIntake, youthPromote,
@@ -149,15 +149,30 @@ function clubOffers({ union, county, seed = 1, n = 3 } = {}) {
   while (out.length < Math.min(n, half.length)) { const id = half[Math.floor(R()*half.length)]; if (!out.includes(id)) out.push(id); }
   return out;
 }
+/* The code of a club of your own: three capitals no side in the game has (every club and nation, and your own teams), never one the name
+   check turns away (nameOk, src/names.js). The one asked for if it is free, else letters of the name in order (autoCode's way: Farnham
+   Phoenix is FAN, not FAR), else the name's first letter and any two, else any three. Codes are three capitals everywhere (cleanSide). */
+function clubCode(name, wish) {
+  const used = new Set([...ALL_TEAMS, ...(typeof NATIONS !== 'undefined' ? NATIONS : []), ...(Array.isArray(custom) ? custom : [])].map(t => t && t.id));
+  for (const d of clubWorld().divs.values()) for (const id of d.ids) used.add(id);
+  const free = c => /^[A-Z]{3}$/.test(c) && !used.has(c) && (typeof nameOk !== 'function' || nameOk(c, 'code'));
+  const w = String(wish || '').toUpperCase().trim();
+  if (free(w)) return w;
+  const L = String(name || '').toUpperCase().replace(/[^A-Z]/g, '') || 'CLUB', A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for (let j = 1; j < L.length; j++) for (let k = j + 1; k < L.length; k++) if (free(L[0] + L[j] + L[k])) return L[0] + L[j] + L[k];
+  for (const a of L[0] + A) for (const b of A) for (const c of A) if (free(a + b + c)) return a + b + c;
+  return null;
+}
 /* A new job's world. id: a club of a pyramid (its chain the one under its own division, down to a floor); or made: a club of your own
-   ({ id, row }: its code and its five abilities), which starts at the bottom of its union's pyramid in place of that floor's weakest club.
+   ({ name, id, row }: its name, the code asked for and its five abilities), which starts at the bottom of its union's pyramid in place of
+   that floor's weakest club, under a code of its own (clubCode: the one asked for if no side has it, else one made from the name).
    null for a club in no pyramid, or whose floor is too small to start in. p is the chain's pyramid (a union's own, or England's). */
 function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, seed = 1, kids = false, cat = 'men' } = {}) {
   const W = clubWorld();
   let floor, mine = id;
-  if (made && made.id) {
+  if (made && typeof made === 'object') {
     floor = clubFloorFor({ union, county });
-    mine = String(made.id);
+    mine = clubCode(made.name, made.id);
   } else {
     const home = W.of.get(id);
     if (!home) return null;
@@ -166,15 +181,17 @@ function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, se
   if (!floor || !clubStartOk(floor)) return null;   // never a league too small to start in (a club of Counties 1 Hertfordshire's five)
   const keys = clubChainKeys(floor);
   const chain = keys.map(k => ({ k, ids:clubDiv(k).ids.slice() }));
-  if (made && made.id) {
-    if (chain.some(c => c.ids.includes(mine))) return null;   // a code of your own must be nobody else's
+  if (made && typeof made === 'object') {
+    if (!mine) return null;
     const row = {}; for (const [k] of ABILITIES) row[k] = clamp(+made.row?.[k] || 1, 1, 5);
     const ids = chain[0].ids, out = ids.slice().sort((a, b) => rateOf(W.byId.get(a)) - rateOf(W.byId.get(b)) || (a < b ? -1 : 1))[0];
     ids[ids.indexOf(out)] = mine;
-    made = { id:mine, row };
+    ids.sort();   // as every division is kept (and read back), so year 1's fixtures are the same before and after a reload
+    made = { id:mine, name:clubMadeName(made.name, mine), row };
   } else made = null;
   return { union, p:clubDiv(floor).p, cat:cat === 'women' ? 'women' : 'men', kids:!!kids, seed:seed >>> 0, year:1, id:mine, made, chain, drift:{}, mine:{}, history:[] };
 }
+const clubMadeName = (name, id) => String(name || '').replace(/\s+/g, ' ').trim().slice(0, 24) || id;   // as cleanSide keeps a side's name
 /* ---------- strength ---------- */
 function clubRowOf(job, id) {
   const base = job.made && job.made.id === id ? job.made.row : clubBaseOf(clubWorld(), id);
@@ -307,8 +324,9 @@ function clubSeasonEnd(job) {
 /* The world as a save reads back: anything broken gives null, a stray field goes, a division's ids are kept only as clubs it can play. */
 function clubWorldClean(w) {
   if (!w || typeof w !== 'object' || Array.isArray(w) || !Array.isArray(w.chain) || !w.chain.length) return null;
-  const W = clubWorld(), id = typeof w.id === 'string' ? w.id.slice(0, 8) : null;
-  const made = w.made && typeof w.made === 'object' && w.made.id === id ? { id, row:Object.fromEntries(ABILITIES.map(([k]) => [k, clamp(+w.made.row?.[k] || 1, 1, 5)])) } : null;
+  const W = clubWorld(), id = typeof w.id === 'string' && /^[A-Z]{3}$/.test(w.id) ? w.id : null;   // a code as create gives it, never cut
+  const made = w.made && typeof w.made === 'object' && w.made.id === id && id && !W.byId.has(id)
+    ? { id, name:clubMadeName(w.made.name, id), row:Object.fromEntries(ABILITIES.map(([k]) => [k, clamp(+w.made.row?.[k] || 1, 1, 5)])) } : null;
   const seen = new Set(), chain = [];
   for (const [i, c] of w.chain.entries()) {
     const d = c && W.divs.get(c.k);
