@@ -204,11 +204,11 @@ function playTest(real, kicker) {
   const j = H.create({ nat:'FRA', cat:'women', seed:3 }), c = H.clean(JSON.parse(JSON.stringify({ ...j, season:{ broken:true } })));
   ok(c && !c.season && H.repair(c) && c.season, 'a job with its window broken keeps its men and draws the window again');
   // the key comparison: a new job as saved has exactly these keys, its players and its talk theirs, so a field added without a default
-  // in cleanCoach and hcManClean is noticed here (Stage 3 added the job's talk and each player's sp, sw, dl, dc and t)
+  // in cleanCoach and hcManClean is noticed here (Stage 3 added the job's talk and each player's sp, sw, dl, dc and t, Stage 4 his rs)
   H.set(null); H.start({ nat:'FRA', cat:'women', seed:3 }); X.save();
   const sj = JSON.parse(memory['tryline.v1']).coach, list = o => Object.keys(o || {}).sort().join();
   const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,year';
-  const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pos,pot,s,sk,sp,st,sw,t', TALK = 'id,last,v';
+  const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pos,pot,rs,s,sk,sp,st,sw,t', TALK = 'id,last,v';   // rs: Stage 4's starts in a row (tools/coach-model.mjs)
   ok(list(sj) === JOB, 'the job as saved has exactly its keys: ' + list(sj));
   ok(sj.pool.every(m => list(m) === MAN), 'each player as saved has exactly his keys: ' + list(sj.pool[0]));
   ok(list(sj.talk) === TALK && canon(sj.talk) === canon({ v:0, last:null, id:null }), 'and the talk: ' + list(sj.talk));
@@ -862,6 +862,27 @@ function playTest(real, kicker) {
     }
     const q = lp/all, leftHalf = 2*(1 - ts[0]);
     ok(all > 100 && leftHalf >= 0.9*q, `a half's last play is worth ${Math.round(leftHalf*1000)/1000} of the half as a quit leaves it, the last plays held ${Math.round(q*1000)/1000} of the scoring (${lp} of ${all} scores, 16 Tests, ${len}s halves)`);
+    // (22 Dec 2026, the review of Stage 4) a Test left late is judged on all of it: the checkpoint keeps what each man has done so far
+    // (pressCredit's count, hcLivePlayed) and the player of the match, form and the tallies read it with the model's time left. Before, they
+    // read the time left alone: 28-0 up at the last hooter, nobody or their man was the player of the match
+    {
+      U.set(JSON.parse(snap)); U.play();
+      M().pressStats = { '0-7':{ team:0, n:7, tries:2, tackles:1, goals:0 }, '1-2':{ team:1, n:2, tries:0, tackles:3, goals:0 }, '0-1':{ team:0, n:1, tries:0, tackles:0, goals:0 } };
+      U.liveMark();
+      const L = U.get().live, kept = U.clean(JSON.parse(JSON.stringify(U.get()))).live;
+      ok(canon(L.ps) === canon({ '0-7':[2, 1, 0], '1-2':[0, 3, 0] }) && canon(kept.ps) === canon(L.ps), 'the checkpoint keeps what each man has done so far, as saved and read back: ' + JSON.stringify(L.ps));
+      D.exitMatch();
+      const jb = JSON.parse(JSON.stringify(U.get())); jb.live = { kind:fq.kind, round:fq.round, us:0, them:0, ut:0, tt:0, t:0.2, ps:{ '0-7':[1, 2, 'x'], '0-9':[1, 0, 0], x:[1, 1, 1], '1-3':[0, 4, 0] } };
+      ok(canon(U.clean(jb).live.ps) === canon({ '1-3':[0, 4, 0] }), 'a broken count in a checkpoint dropped, row by row');
+      let wing = 0, n = 100;
+      for (let i = 0; i < n; i++) {
+        const job = JSON.parse(snap); job.seed = 3000 + i; U.set(U.clean(job));
+        U.get().live = U.clean({ ...U.get(), live:{ kind:fq.kind, round:fq.round, us:28, them:0, ut:4, tt:0, t:tq, len, s:sq, ps:{ '0-7':[4, 3, 0], '0-5':[0, 2, 4], '1-1':[0, 6, 0] } } }).live;
+        const c = U.resolveLive();
+        if (c && c.pomId === sq.xi[6]) wing++;
+      }
+      ok(wing === n, `28-0 up, quit at the last hooter, your wing with four tries before it: the player of the match ${wing} of ${n}`);
+    }
     U.set(JSON.parse(keep));
   }
   // the save: the new fields, cleaned; a job from before Stage 2 loads as it did, with the defaults

@@ -1,0 +1,328 @@
+// Head Coach's match model (Stage 4 of Head Coach v2, the owner's decisions of 21 Dec 2026; the plan's PR 2; src/coach-model.js): the model
+// Instant, Skip Ahead and a Test left early are played by, and Stage 5's Watch will draw. Headless, seeded (SEED=11 unless set):
+//   1. calibration, 20,000 matches a line: equal sides win 50 +-1.5% and draw 2 to 4%, 5.0 to 5.5 tries a match; home and a better side
+//      lift a side about as simMatch does (printed beside it), one ability at a time too (Pace, Power, Handling and Kicking each within 1.5
+//      points of simMatch's, Stamina, which simMatch leaves out, a little), and the Six Nations' fifteen pairings on neutral ground near
+//      simMatch's (the round's other fixtures play by it: the review of 22 Dec 2026)
+//   2. knockouts: level at full time goes to golden point, its first score (a try with no conversion, or a goal) wins it, a draw only
+//      when golden point ends level
+//   3. the right way: more Stamina wins more, and more of it late in each half than early (fatigue within a match); each star trait
+//      helps the side that has it, by at least 0.4 points of win share, and all six together 3 to 8 (the same row, the same seven, only
+//      the star moved); Safe Hands on his own carries only; Long Boot on the fly-half counts whoever kicks the goals
+//   4. a season's tiredness, slight: three starts in a row or fewer change nothing at all; a seven on its 8th start running loses a
+//      little (0.5 to 3 points of win share); never on Kids
+//   5. the event timeline: its tally is the result (score, tries, deeds); the same seed the same match to the byte; the global random
+//      never touched (rnd and Math.random)
+//   6. levers (Stage 5's tactics): none is the Instant match exactly, the match before the first lever unchanged, at most two plans a
+//      half each (a third ignored), a plan moves what it says (Kick for Territory kicks more), and G4: each plan held by one of two equal
+//      sides wins within half a point of Balanced at 4 a pip, from kick-off and from half time, and within a point at 3 and at 5
+//   7. speed: under 2 ms a match (a Mac's)
+//   8. G9 (the design doc): a 12-year all-Instant run for six nations over 50 seeds, each nation's finishing place and the blend against
+//      its row; the model no further from rating rank than simMatch was (pinned below), the blend unchanged (the growth engine's); and
+//      Skip Ahead's balance no easier: your win share over the 12 years, and over years 3 to 12, within a point and a half of simMatch's
+//   9. money stays out: src/coach-model.js reads no field named funds, wage, staff, ground, board or ledger, and draws nothing from rnd or
+//      Math.random (comments aside)
+// node tools/coach-model.mjs       (VERBOSE=1 lists every check)
+process.env.SEED ??= '11';
+const { T, rndCalls } = await import('./harness.mjs');
+const { readFileSync } = await import('node:fs');
+const H = T.coach, X = T.teams, D = T.debug;
+let failed = 0, passed = 0;
+const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
+const memory = {};
+globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memory[k] = v; } };
+const settings = D.settings(); settings.played = 99; settings.half = 0; settings.diff = 1; settings.kids = false;
+const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
+const pc = x => Math.round(1000*x)/10;
+const row = (d = {}) => ({ name:'x', pace:4, power:4, handling:4, kicking:4, stamina:4, ...d });
+// side a's share (a draw half) over n seeds, and the draws, tries and points a match
+const run = (A, B, n = 20000, o = {}) => {
+  let w = 0, d = 0, tr = 0, pts = 0;
+  for (let i = 0; i < n; i++) {
+    const m = H.model(A, B, { seed:i + (o.from || 0), knockout:o.knockout });
+    if (m.score[0] > m.score[1]) w++; else if (m.score[0] === m.score[1]) d++;
+    tr += m.tries[0] + m.tries[1]; pts += m.score[0] + m.score[1];
+  }
+  return { share:(w + d/2)/n, win:w/n, draw:d/n, tries:tr/n, pts:pts/n };
+};
+const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, side a at home or the home side alternating
+  let w = 0, d = 0;
+  for (let i = 0; i < n; i++) {
+    const flip = !home && (i & 1), m = X.simMatch({ teams:flip ? [B, A] : [A, B] }, 0, 1), a = flip ? m.as : m.hs, b = flip ? m.hs : m.as;
+    if (a > b) w++; else if (a === b) d++;
+  }
+  return (w + d/2)/n;
+};
+
+// 1. calibration
+{
+  const eq = run({ row:row() }, { row:row() });
+  ok(Math.abs(eq.win + eq.draw/2 - 0.5) <= 0.015 && Math.abs(eq.win - (1 - eq.win - eq.draw)) <= 0.03, `equal sides: side a wins ${pc(eq.win)}%, loses ${pc(1 - eq.win - eq.draw)}%, a share of ${pc(eq.share)}% (50 +-1.5)`);
+  ok(eq.draw >= 0.02 && eq.draw <= 0.04, `equal sides draw ${pc(eq.draw)}% (2 to 4)`);
+  ok(eq.tries >= 5 && eq.tries <= 5.5, `${eq.tries.toFixed(2)} tries a match (5.0 to 5.5), ${eq.pts.toFixed(1)} points`);
+  for (const lv of [3, 5]) {
+    const r = run({ row:row({ pace:lv, power:lv, handling:lv, kicking:lv, stamina:lv }) }, { row:row({ pace:lv, power:lv, handling:lv, kicking:lv, stamina:lv }) }, 10000);
+    ok(Math.abs(r.share - 0.5) <= 0.015 && r.draw >= 0.015 && r.draw <= 0.045 && r.tries >= 4.9 && r.tries <= 5.6, `equal sides at ${lv} a pip: ${pc(r.share)}%, draws ${pc(r.draw)}%, ${r.tries.toFixed(2)} tries`);
+  }
+  const home = run({ row:row(), home:true }, { row:row() }), simH = simShare(row(), row(), 20000, true);
+  ok(home.share > 0.51 && Math.abs(home.share - simH) <= 0.03, `at home: ${pc(home.share)}% (simMatch ${pc(simH)}%)`);
+  for (const up of [0.5, 1, 2]) {
+    const A = row({ pace:4 + up/2, power:4 + up/2, handling:4 + up/2, kicking:4 + up/2, stamina:4 + up/2 }), B = row({ pace:4 - up/2, power:4 - up/2, handling:4 - up/2, kicking:4 - up/2, stamina:4 - up/2 });
+    const r = run({ row:A }, { row:B }), s = simShare(A, B);
+    // two pips: the better side is at 5 everywhere, so it has all six stars (teamStars), which simMatch has not: a little more room
+    ok(Math.abs(r.share - s) <= (up === 2 ? 0.045 : 0.025), `a side ${up} a pip better everywhere: ${pc(r.share)}% (simMatch ${pc(s)}%)`);
+  }
+  // one ability at a time, a pip apart (4.5 against 3.5): simMatch's attack is Pace and Handling, its defence Power and Handling, so
+  // Handling counts twice; Stamina it leaves out, the model counts it a little (the owner's fatigue)
+  for (const k of ['pace', 'power', 'handling', 'kicking', 'stamina']) {
+    const A = row({ [k]:4.5 }), B = row({ [k]:3.5 }), r = run({ row:A }, { row:B }), s = simShare(A, B);
+    ok(k === 'stamina' ? r.share >= 0.505 && r.share <= 0.535 : Math.abs(r.share - s) <= 0.015, `a pip more ${k} alone: ${pc(r.share)}% (simMatch ${pc(s)}%)`);
+  }
+  // the Six Nations' fifteen pairings on neutral ground, as nations are rated: the model near simMatch, no favourite turned round
+  const nats = X.natPlays('men'), by = id => X.catSide(X.cleanSide(nats.find(t => t.id === id)), 'men'), six = ['IRE', 'FRA', 'ENG', 'SCO', 'WAL', 'ITA'];
+  let sum = 0, most = 0, flips = 0, pairs = 0, worst = '';
+  for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) {
+    const A = by(six[i]), B = by(six[j]), r = run({ row:A }, { row:B }, 10000), s = simShare(A, B, 10000), d = Math.abs(r.share - s);
+    sum += d; pairs++; if (d > most) { most = d; worst = `${six[i]} v ${six[j]} ${pc(r.share)}% (simMatch ${pc(s)}%)`; }
+    if (Math.abs(s - 0.5) >= 0.03 && Math.sign(r.share - 0.5) !== Math.sign(s - 0.5)) flips++;
+  }
+  ok(sum/pairs <= 0.03 && most <= 0.06 && !flips, `the Six Nations on neutral ground: ${pc(sum/pairs)} points from simMatch on average, at most ${pc(most)} (${worst}), ${flips} favourites turned round`);
+}
+
+// 2. knockouts
+{
+  let gold = 0, level = 0, drawn = 0, bad = 0, n = 20000;
+  for (let i = 0; i < n; i++) {
+    const m = H.model({ row:row() }, { row:row() }, { seed:i, knockout:true }), full = m.events.findIndex(e => e.k === 'full');
+    const ft = m.events.slice(0, full + 1).filter(e => e.p).reduce((a, e) => (a[e.s] += e.p, a), [0, 0]);
+    if (ft[0] === ft[1]) level++;
+    if (m.golden) {
+      gold++;
+      const after = m.events.slice(full + 1).filter(e => e.p);
+      if (ft[0] !== ft[1] || after.length > 1 || (after[0] && ![3, 5].includes(after[0].p)) || !after.every(e => e.t > 1)) bad++;
+      if (!after.length) drawn++;
+    }
+    if (!m.golden && m.score[0] === m.score[1]) bad++;
+  }
+  ok(gold === level && bad === 0, `level at full time: golden point every time (${gold} of ${level}), its first score wins it, 3 or 5 only, past 1 (${bad} wrong)`);
+  ok(drawn/n < 0.01, `a knockout drawn only when golden point ends level: ${pc(drawn/n)}% of them`);
+  const p = run({ row:row() }, { row:row() }, n, { knockout:true });
+  ok(Math.abs(p.share - 0.5) <= 0.015, `equal sides in a knockout: ${pc(p.share)}%`);
+  const lone = H.model({ row:row() }, { row:row() }, { seed:3, start:'golden' });
+  ok(lone.golden && lone.events[0].k === 'golden' && lone.events.every(e => e.t >= 1) && lone.events.filter(e => e.p).length <= 1, 'golden point alone: from level, past 1, one score at most');
+}
+
+// 3. the right way: Stamina, late more than early; the star traits
+{
+  // a pip more Stamina wins more: section 1 (50.5 to 53.5%)
+  // who scores when: the fitter side's share of the points in each quarter of a half
+  const q = [[0, 0], [0, 0], [0, 0], [0, 0]];
+  for (let i = 0; i < 20000; i++) for (const e of H.model({ row:row({ stamina:5 }) }, { row:row({ stamina:3 }) }, { seed:i }).events) {
+    if (!e.p || e.h > 2) continue;
+    const at = Math.min(3, Math.floor(((e.t - (e.h - 1)*0.5)/0.5)*4)); q[at][e.s] += e.p;
+  }
+  const qs = q.map(([a, b]) => a/(a + b));
+  ok(qs[3] > qs[0] + 0.02 && qs[2] > qs[0], `fatigue within a match: Stamina 5 against 3, its share of the points by quarter of a half ${qs.map(pc).join(', ')}%`);
+  // the stars: one seven, every skill under 95 (no star), against the same seven with each star's skill at 95; the row the same. Each
+  // seven plays both ends of the same seeds (side a, then side b), so the draw's own luck cancels: the lift is the star's
+  const nat = X.natPlays('men').find(t => t.id === 'ENG'), side = X.catSide(X.cleanSide(nat), 'men');
+  const xi = H.firstSeven(H.poolNew(nat, 7).men).map(m => ({ ...m, form:0, fit:0, rs:0, sk:m.sk.map(v => Math.min(v, 90)) }));
+  const R = { ...side, ...H.blendOf(xi, null, 0) }, opp = { row:R };
+  ok(H.starsOf(xi).size === 0, 'the plain seven has no star');
+  const both = (men, n = 12000, k) => { let pts = 0; for (let i = 0; i < n; i++) { const a = H.model({ men, row:R, k }, opp, { seed:i }), b = H.model(opp, { men, row:R, k }, { seed:i }); pts += (a.score[0] > a.score[1]) + (a.score[0] === a.score[1])/2 + (b.score[1] > b.score[0]) + (b.score[1] === b.score[0])/2; } return pts/(2*n); };
+  const STAR = { burst:[7, 0], crunch:[1, 1], handoff:[6, 1], safe:[4, 2], boot:[5, 3], engine:[2, 4] };
+  const base = both(xi), copy = () => xi.map(m => ({ ...m, sk:m.sk.slice() })), all = copy();
+  for (const [id, [shirt, ki]] of Object.entries(STAR)) {
+    const one = copy(); one[shirt - 1].sk[ki] = 95; all[shirt - 1].sk[ki] = 95;
+    const has = (H.starsOf(one).get(shirt) || []).includes(id), r = both(one);
+    ok(has && r >= base + 0.004, `${id} (shirt ${shirt}): ${pc(r)}% against ${pc(base)}% without (+${pc(r - base)}, at least 0.4)`);
+  }
+  const r = both(all);
+  ok(r >= base + 0.03 && r <= base + 0.08, `all six stars: ${pc(r)}% against ${pc(base)}% without (+${pc(r - base)}, 3 to 8; the same row, the same seven)`);
+  // Safe Hands is his own: on the scrum-half, his knock-ons a carry fall and nobody else's do (the review of 22 Dec 2026: it covered all seven)
+  const safe = copy(); safe[3].sk[2] = 95;
+  ok(H.modelSide({ men:safe, row:R }).safe.map(Number).join('') === '0001000', 'Safe Hands on the scrum-half is his alone');
+  const errs = men => { const e = Array(7).fill(0), c = Array(7).fill(0); for (let i = 0; i < 6000; i++) { const m = H.model({ men, row:R }, opp, { seed:i }); for (let n = 1; n <= 7; n++) { e[n - 1] += m.deeds['0-' + n].errors; c[n - 1] += m.deeds['0-' + n].carries; } } return e.map((v, i) => v/c[i]); };
+  const e0 = errs(xi), e1 = errs(safe), others = [0, 1, 2, 4, 5, 6].map(i => e1[i]/e0[i]);
+  ok(e1[3] < 0.5*e0[3] && others.every(x => x > 0.85 && x < 1.15), `knock-ons a carry, Safe Hands on the scrum-half: his ${pc(e0[3])} to ${pc(e1[3])}%, the other six moved by ${others.map(x => (x - 1 >= 0 ? '+' : '') + Math.round(100*(x - 1)) + '%').join(' ')}`);
+  // Long Boot on the fly-half counts with another man picked to kick the goals: he kicks from hand (the review: it did nothing unless he
+  // was the kicker)
+  const boot = copy(); boot[4].sk[3] = 95; const nb = copy(); nb[4].sk[3] = 94;
+  const rb = both(boot, 12000, 7), rn = both(nb, 12000, 7), kicks = H.model({ men:boot, row:R, k:7 }, opp, { seed:5, levers:[{ t:0, side:0, plan:'territory' }] }).events.filter(e => e.k === 'kick' && e.s === 0);
+  ok(rb >= rn + 0.004 && kicks.length && kicks.every(e => e.n === 5), `Long Boot on the fly-half, the wing kicking the goals: ${pc(rb)}% against ${pc(rn)}% with 94 (no star); the fly-half kicks from hand (${kicks.length} kicks, shirts ${[...new Set(kicks.map(e => e.n))].join()})`);
+  ok(H.HCM.tire.engine === T.traits.TRAIT.engine.fade, `Engine: he tires at ${H.HCM.tire.engine} the rate, the played game's (TRAIT.engine.fade)`);
+}
+
+// 4. a season's tiredness
+{
+  const nat = X.natPlays('men').find(t => t.id === 'FRA'), side = X.catSide(X.cleanSide(nat), 'men');
+  const xi = H.firstSeven(H.poolNew(nat, 3).men).map(m => ({ ...m, form:0, fit:0, rs:0 }));
+  const R = { ...side, ...H.blendOf(xi, null, 0) }, with_ = rs => xi.map(m => ({ ...m, rs }));
+  let same = 0;
+  for (let i = 0; i < 300; i++) if (canon(H.model({ men:with_(3), row:R }, { row:R }, { seed:i })) === canon(H.model({ men:with_(0), row:R }, { row:R }, { seed:i }))) same++;
+  ok(same === 300, `three starts in a row or fewer: the same match to the byte (${same} of 300)`);
+  const fresh = run({ men:with_(0), row:R }, { row:R }), tired = run({ men:with_(8), row:R }, { row:R }), worn = run({ men:with_(20), row:R }, { row:R });
+  const drop = fresh.share - tired.share;
+  ok(drop >= 0.005 && drop <= 0.03 && Math.abs(worn.share - tired.share) <= 0.01, `the 8th start running: ${pc(tired.share)}% against ${pc(fresh.share)}% fresh (${pc(drop)} points); the 20th ${pc(worn.share)}% (capped)`);
+  // never on Kids (the review of 22 Dec 2026: a seven on a run of starts carried it into a Kids Test): the 8th start running on Kids is
+  // the fresh match to the byte
+  let kid = 0;
+  for (let i = 0; i < 300; i++) if (canon(H.model({ men:with_(8), row:R, kids:true }, { row:R }, { seed:i })) === canon(H.model({ men:with_(0), row:R }, { row:R }, { seed:i }))) kid++;
+  ok(kid === 300, `on Kids the 8th start running is the fresh match to the byte (${kid} of 300)`);
+  // and in the game: Kids switched on after four adult Instants, a starter on a run of four, the Kids Instant is the same Test with every
+  // run of starts at 0 (the review found 9 of 111 differ)
+  let differ = 0, tried = 0;
+  for (const nat of ['ENG', 'FRA', 'IRE', 'ITA', 'SCO', 'WAL']) for (let seed = 1; seed <= 5; seed++) {
+    settings.kids = false; settings.diff = 1; H.end(); H.start({ nat, cat:'men', seed }); H.announce();
+    for (let r = 0; r < 4; r++) H.sim();
+    settings.kids = true; settings.diff = 0;
+    const snap = JSON.stringify(H.get());
+    if (!H.sheet(H.get()).xi.some(id => H.man(H.get(), id).rs > 3)) continue;
+    H.set(H.clean(JSON.parse(snap))); const a = H.sim();
+    const j2 = JSON.parse(snap); for (const m of j2.pool) m.rs = 0; H.set(H.clean(j2)); const b = H.sim();
+    tried++; if (canon({ ...a, sides:null }) !== canon({ ...b, sides:null })) differ++;
+  }
+  settings.kids = false; settings.diff = 1; H.end();
+  ok(tried >= 10 && !differ, `Kids switched on with a starter on his 4th start running: the Kids Instant is the fresh one in ${tried - differ} of ${tried}`);
+}
+
+// 5. the timeline, the seed, the global random
+{
+  const nat = X.natPlays('men').find(t => t.id === 'IRE'), side = X.catSide(X.cleanSide(nat), 'men');
+  const xi = H.firstSeven(H.poolNew(nat, 5).men), R = { ...side, ...H.blendOf(xi, null, 0) };
+  const G = H.goldShare(), whole = [[[-1, 2]], [[-1, 2]]];
+  let replay = 0, kinds = 0, order = 0, deeds = 0, n = 500;
+  const r0 = rndCalls(), m0 = Math.random;
+  let touched = false; Math.random = () => { touched = true; return m0(); };
+  for (let i = 0; i < n; i++) {
+    const m = H.model({ men:xi, row:R, k:5, home:true }, { row:side }, { seed:i, knockout:!!(i & 1) }), t = H.modelTally(m.events, whole);
+    if (canon(t.score) === canon(m.score) && canon(t.tries) === canon(m.tries)) replay++;
+    if (canon(t.deeds) === canon(m.deeds)) deeds++;
+    if (m.events.every(e => H.KINDS.includes(e.k) && e.x >= 0 && e.x <= 100 && e.t >= 0 && e.t <= 1 + G + 1e-9)) kinds++;
+    if (m.events.every((e, j) => !j || e.t >= m.events[j - 1].t)) order++;
+  }
+  Math.random = m0;
+  ok(replay === n && deeds === n, `the timeline tallied is the result: the score and tries ${replay} of ${n}, every player's deeds ${deeds} of ${n}`);
+  ok(kinds === n && order === n, `every event a known kind, on the pitch, in time order (${kinds}, ${order} of ${n})`);
+  ok(!touched && rndCalls() === r0, `the global random never touched: Math.random ${touched ? 'called' : 'not called'}, rnd ${rndCalls() - r0} calls in ${n} matches`);
+  const a = H.model({ men:xi, row:R }, { row:side }, { seed:77 }), b = H.model({ men:xi, row:R }, { row:side }, { seed:77 }), c = H.model({ men:xi, row:R }, { row:side }, { seed:78 });
+  ok(canon(a) === canon(b) && canon(a.events) !== canon(c.events), `the same seed the same match to the byte (${a.score.join('-')}), another seed another (${c.score.join('-')})`);
+  ok(a.pom && canon(a.pom) === canon(H.modelPom(a.deeds)), `the player of the match from the deeds: side ${a.pom && a.pom.s}, shirt ${a.pom && a.pom.n}`);
+  // a Test finished from a checkpoint: the same model, the time left only, from its score
+  const from = H.model({ row:R }, { row:side }, { seed:9, from:0.75, score:[7, 12], tries:[1, 2] });
+  ok(from.events.every(e => e.t >= 0.75) && from.score[0] >= 7 && from.score[1] >= 12 && from.events.filter(e => e.p).reduce((s, e) => s + e.p, 0) === from.score[0] + from.score[1] - 19, `from a checkpoint (0.75, 7-12): only the time left, from its score (${from.score.join('-')})`);
+}
+
+// 6. levers
+{
+  const A = { row:row() }, B = { row:row() };
+  let instant = 0, prefix = 0, capped = 0, n = 300;
+  for (let i = 0; i < n; i++) {
+    const m = H.model(A, B, { seed:i });
+    if (canon(H.model(A, B, { seed:i, levers:[] })) === canon(m)) instant++;
+    const L = H.model(A, B, { seed:i, levers:[{ t:0.3, side:0, plan:'wide' }] });
+    const pre = e => e.filter(q => q.t < 0.3 - 0.02);
+    if (canon(pre(L.events)) === canon(pre(m.events))) prefix++;
+    const two = H.model(A, B, { seed:i, levers:[{ t:0.1, side:0, plan:'territory' }, { t:0.2, side:0, plan:'direct' }] });
+    const three = H.model(A, B, { seed:i, levers:[{ t:0.1, side:0, plan:'territory' }, { t:0.2, side:0, plan:'direct' }, { t:0.3, side:0, plan:'wide' }] });
+    if (canon(two) === canon(three)) capped++;
+  }
+  ok(instant === n, `no levers is the Instant match (${instant} of ${n})`);
+  ok(prefix === n, `a lever at 0.3 leaves the match before it alone (${prefix} of ${n})`);
+  ok(capped === n, `a third plan in a half is ignored (${capped} of ${n})`);
+  let k0 = 0, k1 = 0;
+  for (let i = 0; i < 4000; i++) {
+    k0 += H.model(A, B, { seed:i }).events.filter(e => e.k === 'kick' && e.s === 0).length;
+    k1 += H.model(A, B, { seed:i, levers:[{ t:0, side:0, plan:'territory' }] }).events.filter(e => e.k === 'kick' && e.s === 0).length;
+  }
+  ok(k1 > k0*1.5, `Kick for Territory kicks more: ${(k1/4000).toFixed(2)} kicks a match against ${(k0/4000).toFixed(2)}`);
+  ok(Object.keys(H.PLANS).join() === 'standard,direct,wide,territory' && canon(H.PLANS.standard) === '{}', 'the plans: Balanced moves nothing, Keep It Tight, Play Wide, Kick for Territory');
+  // G4 (the design doc, Stage 5's gate, held from now: the plans ship here as its hook): each plan, held by one of two equal sides from
+  // kick-off (or from half time), wins within half a point of Balanced (the bounds below). Each plan for side a and for side b on the
+  // same seeds, so the draw's own lean cancels. The review of 22 Dec 2026 found Keep It Tight +4 and Kick for Territory -10 to -15
+  const g4 = (plan, lv, t, n = 15000) => {
+    const S = { row:row({ pace:lv, power:lv, handling:lv, kicking:lv, stamina:lv }) };
+    let pts = 0;
+    for (let i = 0; i < n; i++) {
+      const a = H.model(S, S, { seed:i, levers:[{ t, side:0, plan }] }), b = H.model(S, S, { seed:i, levers:[{ t, side:1, plan }] });
+      pts += (a.score[0] > a.score[1]) + (a.score[0] === a.score[1])/2 + (b.score[1] > b.score[0]) + (b.score[1] === b.score[0])/2;
+    }
+    return pts/(2*n);
+  };
+  // at 4 a pip (from kick-off and from half time) within half a point, over 20,000 pairs; at 3 and at 5 (where both sides have all six
+  // stars) within a point, over 15,000: a measure's own spread is about 0.3 points at 15,000 pairs, and a plan's worth moves a little with
+  // the level (Kick for Territory about -0.5 at 3 and at 5, +0.3 at 4, over 60,000 pairs: kicking's metres against the ball's worth)
+  const pts = x => (x >= 0.5 ? '+' : '') + (100*(x - 0.5)).toFixed(2);
+  for (const plan of ['direct', 'wide', 'territory']) {
+    const four = [g4(plan, 4, 0, 20000), g4(plan, 4, 0.5, 20000)], ends = [g4(plan, 3, 0, 15000), g4(plan, 5, 0, 15000)];
+    ok(four.every(x => Math.abs(x - 0.5) <= 0.005) && ends.every(x => Math.abs(x - 0.5) <= 0.01), `G4 ${plan} against Balanced: ${four.map(pts).join(' and ')} points at 4 a pip from kick-off and from half time (within 0.5), ${ends.map(pts).join(' and ')} at 3 and at 5 (within 1)`);
+  }
+}
+
+// 7. speed
+{
+  const nat = X.natPlays('men').find(t => t.id === 'SCO'), side = X.catSide(X.cleanSide(nat), 'men');
+  const xi = H.firstSeven(H.poolNew(nat, 9).men), R = { ...side, ...H.blendOf(xi, null, 0) };
+  for (let i = 0; i < 200; i++) H.model({ men:xi, row:R }, { row:side }, { seed:i });
+  const n = 5000, t0 = performance.now();
+  for (let i = 0; i < n; i++) H.model({ men:xi, row:R, home:true }, { row:side }, { seed:i, knockout:!!(i & 1) });
+  const ms = (performance.now() - t0)/n;
+  ok(ms < 2, `${ms.toFixed(3)} ms a match (under 2), ${n} matches`);
+}
+
+// 8. G9: twelve years of Instant, six nations, 50 seeds. simMatch's figures before Stage 4 (the same run, the build before it, SEED=11):
+// places IRE 2.69 FRA 3.01 ENG 3.84 SCO 2.59 WAL 4.11 ITA 3.72, 1.19 from rating rank on average; the blend over the row +0.19 to +0.29.
+// The literal rule (within 0.5 of rating rank, the blend within 0.25) held for neither, simMatch included: the ratings tie in pairs and the
+// blend's drift is the growth engine's, not the model's. So: the model no further from rating rank than simMatch, the order kept at the
+// ends, the blend unchanged.
+{
+  const OFF = { world:false, star:false, captain:false, target:false };
+  const PIN = { IRE:2.69, FRA:3.01, ENG:3.84, SCO:2.59, WAL:4.11, ITA:3.72 }, PIN_BLEND = { IRE:0.2, FRA:0.215, ENG:0.193, SCO:0.243, WAL:0.265, ITA:0.286 };
+  const six = Object.keys(PIN), rate = Object.fromEntries(six.map(id => [id, X.rateOf(X.natPlays('men').find(t => t.id === id))]));
+  const rank = Object.fromEntries(six.map(id => [id, 1 + six.filter(o => rate[o] > rate[id]).length + (six.filter(o => rate[o] === rate[id]).length - 1)/2]));
+  const out = {}, t0 = performance.now(), won = { early:[0, 0], late:[0, 0] };
+  for (const nat of six) {
+    let place = 0, n = 0, dev = 0, dn = 0;
+    const mine = { early:[0, 0], late:[0, 0] };
+    for (let s = 0; s < 50; s++) {
+      H.end(); H.start({ nat, cat:'men', seed:1000 + s });
+      for (let y = 0; y < 12; y++) {
+        const j = H.get(), r = H.row(H.nation(j)), xi = H.pickSeven(j.pool).map(m => ({ ...m, form:0, fit:0 })), b = H.blendOf(xi, null, 0);
+        H.KEYS.forEach((k, i) => { dev += b[k] - Math.min(r[i], 5 - H.HC.top); dn++; });
+        H.skip(1, OFF);
+      }
+      for (const h of H.get().history) {
+        if (h.kind === 'champ') { place += h.place; n++; }
+        for (const w of [won[h.year <= 2 ? 'early' : 'late'], mine[h.year <= 2 ? 'early' : 'late']]) { w[0] += h.w + h.d/2; w[1] += h.w + h.d + h.l; }
+      }
+    }
+    out[nat] = { place:place/n, blend:dev/dn, share:(mine.early[0] + mine.late[0])/(mine.early[1] + mine.late[1]) };
+  }
+  H.end();
+  const far = six.reduce((a, id) => a + Math.abs(out[id].place - rank[id]), 0)/6, pinFar = six.reduce((a, id) => a + Math.abs(PIN[id] - rank[id]), 0)/6;
+  const line = six.map(id => `${id} ${out[id].place.toFixed(2)} (rank ${rank[id]}, was ${PIN[id]})`).join(', ');
+  ok(far <= pinFar + 0.05, `G9 places: ${line}; ${far.toFixed(2)} from rating rank on average, simMatch ${pinFar.toFixed(2)} (${((performance.now() - t0)/1000).toFixed(1)}s)`);
+  ok(six.filter(id => Math.abs(out[id].place - rank[id]) <= 0.5).length >= six.filter(id => Math.abs(PIN[id] - rank[id]) <= 0.5).length, `G9 within 0.5 of rating rank: ${six.filter(id => Math.abs(out[id].place - rank[id]) <= 0.5).join(', ') || 'none'} (simMatch: ${six.filter(id => Math.abs(PIN[id] - rank[id]) <= 0.5).join(', ') || 'none'})`);
+  const top = (out.IRE.place + out.FRA.place)/2, bottom = (out.WAL.place + out.ITA.place)/2;
+  ok(top + 1 < bottom, `the top-rated pair finish above the bottom pair: ${top.toFixed(2)} against ${bottom.toFixed(2)}`);
+  // Skip Ahead's balance (the brief: no easier than before). simMatch's, the same run on the build before Stage 4: your win share 46.6% in
+  // years 1 and 2, 52.2% in years 3 to 12, 51.3% over the 12 (IRE 59.2, FRA 55.4, ENG 46.0, SCO 59.1, WAL 40.7, ITA 46.8). The review of
+  // 22 Dec 2026 found 57.2% in years 3 to 12, from your seven's stars at their first size; stars on rivals come only at a row of 5
+  const PIN_WON = { early:0.466, late:0.522, all:0.513 }, PIN_NAT = { IRE:0.592, FRA:0.554, ENG:0.46, SCO:0.591, WAL:0.407, ITA:0.468 };
+  const sh = w => w[0]/w[1], whole = (won.early[0] + won.late[0])/(won.early[1] + won.late[1]);
+  ok(Math.abs(whole - PIN_WON.all) <= 0.015 && Math.abs(sh(won.late) - PIN_WON.late) <= 0.015 && Math.abs(sh(won.early) - PIN_WON.early) <= 0.025,
+    `Skip Ahead's balance: your win share ${pc(whole)}% over 12 years (simMatch ${pc(PIN_WON.all)}%), ${pc(sh(won.early))}% in years 1 and 2 (${pc(PIN_WON.early)}%), ${pc(sh(won.late))}% in 3 to 12 (${pc(PIN_WON.late)}%); by nation ${six.map(id => `${id} ${pc(out[id].share)} (${pc(PIN_NAT[id])})`).join(', ')}`);
+  ok(six.every(id => Math.abs(out[id].blend - PIN_BLEND[id]) <= 0.03), `G9 the blend over the row, fresh and level: ${six.map(id => id + ' ' + out[id].blend.toFixed(3)).join(', ')} (unchanged within 0.03; within 0.25: ${six.filter(id => Math.abs(out[id].blend) <= 0.25).length} of 6)`);
+}
+
+// 9. money stays out, the random too
+{
+  const src = readFileSync(new URL('../src/coach-model.js', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const hits = src.match(/\b(funds|wage|wages|staff|ground|board|ledger)\b/gi) || [];
+  ok(!hits.length, `src/coach-model.js reads no funds, wage, staff, ground, board or ledger (${hits.length} found)`);
+  ok(!/\brnd\s*\(|Math\.random/.test(src), 'src/coach-model.js draws nothing from rnd or Math.random');
+  ok(JSON.parse(readFileSync(new URL('../src/manifest.json', import.meta.url), 'utf8')).some(f => (f.file || f) === 'coach-model.js'), 'src/coach-model.js is in the manifest');
+}
+
+console.log(`Head Coach match model: ${passed} passed, ${failed} failed`);
+process.exitCode = failed ? 1 : 0;

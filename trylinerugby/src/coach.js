@@ -20,10 +20,10 @@
    - A Test: the seven, a captain and a goal kicker from the 12 (hc.sheet, or Pick For Me's when none is set, with the captain and the
      kicker you last picked yourself kept while they are in its seven: hc.pref, until Pick For Me is pressed). Play starts the match with
      the side's five abilities set at kick-off to the seven's blend (hcBlend, coach-squad.js), the whole match as Whole Team plays now; Sim
-     plays it by simMatch on the same blend. The engine reads the blend as any side's abilities, so nothing else changes in it. In a played
-     Test (M.hc) only: the kicker you pick takes your goal kicks at his own Kicking (careerKicker, careerGoalNat), the star traits go to the
-     named men (hcStarsOf, traitsArm), each man's tries, tackles and goals are counted for his form (pressCredit), and the scorebug's names
-     are your men's (squadName). Every such hook reads M.hc, which only a Head Coach Test sets.
+     (Instant since Stage 2) played it by simMatch on the same blend, and since Stage 4 by the match model (below). The engine reads the
+     blend as any side's abilities, so nothing else changes in it. In a played Test (M.hc) only: the kicker you pick takes your goal kicks
+     at his own Kicking (careerKicker, careerGoalNat), the star traits go to the named men (hcStarsOf, traitsArm), each man's tries,
+     tackles and goals are counted for his form (pressCredit), and the scorebug's names are your men's (squadName). Every such hook reads M.hc, which only a Head Coach Test sets.
    - The blend is rebuilt at every kick-off from the squad and never saved: the season and cup copies keep the nation's own side (cleanSide
      rounds to whole pips), and the save keeps the men.
    - After a Test: caps, starts, form, fitness and knocks (coach-squad.js), and at most two news lines (a first cap, a knock, a 25th or 50th
@@ -46,8 +46,10 @@
      from that stream too. The result is locked at kick-off: a Test once started can never be played again, nor simmed instead.
    - A played Test writes hc.live at kick-off ({ kind, round, us, them, ut, tt, t, s }: the score so far, your side first, t the share of the
      match played, s the sheet), checkpointed at each score, at half time, when the app goes to the back and on a quit. Leaving it early
-     (Quit, the app closed, a crash) finishes it without you (hcResolveLive): the fixture's seeded simMatch scaled to the time left (the
-     last play of the half left the other side's alone), added to the checkpointed score, recorded as Instant is, with a line on its card saying so. On quit at once; otherwise as the game next loads.
+     (Quit, the app closed, a crash) finishes it without you (hcResolveLive): the fixture's seeded match (simMatch until Stage
+     4; since, the match model played on from the checkpoint and its score), what each side scored in the time left (the last play of the
+     half left the other side's alone) added to the checkpointed score, recorded as Instant is, with a line on its card saying so. On quit
+     at once; otherwise as the game next loads.
      Instant is refused while hc.live stands.
    - The Easy edge is off in a Head Coach Test (edgeOn, src/edge.js): the chosen difficulty still applies.
    - Skip Ahead (hcSkip): to the next Test, the end of the window, the end of the year, or 1 to 5 years, as Instant in bulk. Pick For Me
@@ -72,6 +74,16 @@
      result), credited as Watch, so the rate is wired and checked for Stage 5.
    - Each man's tallies (t: tries, tackles, goals, player of the match) from his Tests: the deeds of a played one (pressCredit), the player
      of the match of any.
+   Stage 4 (the owner's decisions of 21 Dec 2026; the plan's PR 2, docs/head-coach/): the match model behind Instant (src/coach-model.js).
+   - Your own Tests that you do not play right through (Instant, Skip Ahead, Watch's Test, a Test left early) are played by modelMatch: a
+     match of possessions and phases between your seven as they are today and the other nation's row, from the fixture's seed, so it is still
+     the same result for the same fixture and seven, every time (and Stage 5's Watch, with no input, shows that very match). Stamina and the
+     star traits count in it; a World Cup knockout level at full time goes to golden point, its first score winning it. Every other fixture
+     (the round's other matches, the cups engine's) stays on simMatch.
+   - Form, the tallies and the player of the match come from what each player did in it (hcFormPlayed, the rule a played Test uses), not a
+     roll on his rating and the result (hcFormSimmed, gone).
+   - A season's tiredness: each man's starts in a row (rs), reset by a Test off, a new window and the close season; the model tires a man who
+     has started more than HCM.load.from in a row a little faster. Never counted on Kids.
    ========================================================= */
 const HC_WINDOWS = { champ:K_('Championship'), summer:K_('Summer Tests'), world:K_('World Cup') };
 const HC_STAGES = ['squad', 'tests', 'done', 'close'];
@@ -352,9 +364,9 @@ function hcRecordResult() {
   save();
   return true;
 }
-/* Instant on the team sheet (Sim until Stage 2): the Test by simMatch on the seven's blend, recorded as a played one is, all of it drawn
-   from the fixture's own seeded stream (hcSeeded): the same fixture and the same seven, the same result. Refused while a Test is under
-   way or was left (hc.live: hcResolveLive finishes it). The card, or null.
+/* Instant on the team sheet (Sim until Stage 2): the Test by the match model (simMatch until Stage 4) on the seven as they are, recorded as
+   a played one is, all of it drawn from the fixture's own seed (the model's own stream, and hcSeeded for the rest): the same fixture and the
+   same seven, the same result. Refused while a Test is under way or was left (hc.live: hcResolveLive finishes it). The card, or null.
    as: the layer the Test is credited to for growth (Stage 3): 'instant' (the default, the team sheet's Instant and Skip Ahead), or 'watch',
    Watch's own Test (Stage 5 shows this same seeded Test: watching with no input is the Instant result), or 'play', the tools' stand-in for a
    Test played right through (tools/coach-talks.mjs's growth gate; the team sheet's Play plays the match itself). Nothing else differs. */
@@ -362,16 +374,26 @@ function hcSim(as = 'instant') {
   const hc = headCoach, f = hcAhead(hc), layer = ['play', 'watch'].includes(as) ? as : 'instant';
   if (practice || !f || hc.stage !== 'tests' || !hcOpen() || hc.live) return null;
   hcKids(hc);
-  const s = hcSheet(hc), teams = f.teams.slice();
-  teams[f.user] = hcSideFor(hc, f, s);
-  const card = hcSeeded(hcSeedFor(hc, f.kind, f.round), () => {
-    const m = simMatch({ teams }, f.home, f.away), home = f.home === f.user;
-    return hcRecord(hc, f, home ? { us:m.hs, them:m.as, ut:m.ht, tt:m.at } : { us:m.as, them:m.hs, ut:m.at, tt:m.ht }, { s, stats:null, layer });
+  const s = hcSheet(hc), seed = hcSeedFor(hc, f.kind, f.round);
+  const card = hcSeeded(seed, () => {
+    const m = modelMatch(hcModelUs(hc, f, s), hcModelThem(f), { seed, knockout:hcKO(f) });
+    return hcRecord(hc, f, { us:m.score[0], them:m.score[1], ut:m.tries[0], tt:m.tries[1] }, { s, stats:null, model:m, layer });
   });
   if (!hcHush && layer === 'instant') hc.layer = 'instant';                  // Skip Ahead's Instants leave the button you last pressed as it was
   hcSave();
   return card;
 }
+/* Stage 4: the two sides as the match model (src/coach-model.js) plays them. Yours: the seven as they are today (their own skills, form,
+   fitness and shirts, and their starts in a row for a season's tiredness), on the side's row as a played Test kicks off (hcSideFor: the
+   blend with the captain and the mood, or mood where given), the kicker you picked taking the kicks, and on Kids nobody's starts in a row
+   counting (kids); always the model's side a, so its side 0 is yours. Theirs: the nation's row, its seven made from it. Home as the
+   fixture has it (a World Cup's too, as simMatch had it). */
+function hcModelUs(hc, f, s, mood = null) {
+  const men = hcSheetMen(hc, s);
+  return { men:men.xi, row:hcSideFor(hc, f, s, mood), k:s.xi.indexOf(s.k) + 1, home:f.home === f.user, kids:hcKidsOn() };   // kids: no season's tiredness
+}
+const hcModelThem = f => ({ row:f.teams[f.opp], home:f.home === f.opp });
+const hcKO = f => f.kind === 'world' && !!f.ko;   // a World Cup knockout: level at full time goes to golden point
 /* A fixture's own seed: the job's seed, the year, the window and the round (for a World Cup, the cup's round), mixed. Nothing is saved for
    it: the same fixture always has the same one. */
 function hcSeedFor(hc, kind, round) {
@@ -524,9 +546,20 @@ function hcLiveMark(at) {
   const hc = headCoach, L = hc && hc.live;
   if (!M || !M.hc || M.hc.done || M.demo || M.two || practice || !L || L.kind !== M.hc.kind || L.round !== M.hc.round) return false;
   Object.assign(L, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1], t:Math.max(L.t, +at || 0, Math.round(hcLiveShare()*1000)/1000), len:M.halfLen });   // len: a half's length, for the last play's share (hcResolveLive)
+  L.ps = hcLivePlayed(M.pressStats);                   // what each man has done so far (pressCredit), so a Test left is judged on all of it
   if (M.golden) L.g = Math.max(L.g || 0, Math.round(hcPeriodShare(M.halfLen*ARCADE.golden.len)*1000)/1000);   // its last play counted in it, as a half's
   save();
   return true;
+}
+/* The played part's count by shirt (pressCredit's rows: tries, tackles, goals) as the checkpoint keeps it: { '0-3':[tries, tackles, goals] },
+   a man who has done nothing left out. */
+function hcLivePlayed(stats) {
+  const out = {};
+  for (const [key, r] of Object.entries(stats || {})) {
+    const v = r ? [r.tries, r.tackles, r.goals].map(x => (Number.isInteger(x) ? clamp(x, 0, 999) : 0)) : null;
+    if (/^[01]-[1-7]$/.test(key) && v && v.some(Boolean)) out[key] = v;
+  }
+  return out;
 }
 /* Once a step in a played Test (matchUpdate): a score since the checkpoint, or another twentieth of the match gone without one,
    checkpointed. A crash or a killed app (no pagehide) loses at most that much: before, a scoreless spell was lost back to the last score or
@@ -536,36 +569,45 @@ function hcLiveTick() {
   const L = headCoach && headCoach.live;
   if (L && M && M.hc && !M.hc.done && (L.len == null || M.score[0] !== L.us || M.score[1] !== L.them || M.tries[0] !== L.ut || M.tries[1] !== L.tt || hcLiveShare() - L.t >= HC_LIVE_STEP)) hcLiveMark();   // the first step marks the half's length too
 }
-/* A played Test left before full time, finished without you: the fixture's seeded simMatch with each side's scoring scaled to the share of
-   the match left, added to the checkpointed score, then recorded as Instant records (the round's other fixtures, form, fitness, the player
-   of the match). hc.live cleared. The card (left: true), or null with nothing to finish (a checkpoint that is not the next Test's is
-   dropped). */
+/* A played Test left before full time, finished without you: the fixture's own match model (another stream of its seed, so it is never the
+   Instant result) played on from the checkpoint (its share of the match and its score, so the score decides who kicks out at a hooter and
+   whether golden point comes), and what each side scored in the time left added to the checkpointed score (hcResolveLive's shares, below),
+   then recorded as Instant records (the round's other fixtures, form and the tallies from what each player did, the checkpoint's count
+   before you left and the model's in the time left, fitness, the player of the match on all of it). A knockout level at full time goes
+   to golden point, the model's own or, when your score was cut at your hooter, played whole from another stream. hc.live cleared. The card (left: true), or null with nothing to finish (a checkpoint that is
+   not the next Test's is dropped). */
 function hcResolveLive(hc) {
   hc = hc || headCoach;
   const L = hc && hc.live, f = hcAhead(hc);
   if (!L) return null;
   if (practice || !f || hc.stage !== 'tests' || f.kind !== L.kind || f.round !== L.round) { hc.live = null; return null; }
-  const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc), teams = f.teams.slice(), left = clamp(1 - L.t, 0, 1);
-  teams[f.user] = hcSideFor(hc, f, s, L.hm);           // a half-time talk's mood for what is left, all of it the second half or later (Stage 3)
+  const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc);
+  const us = hcModelUs(hc, f, s, L.hm), them = hcModelThem(f);   // a half-time talk's mood for what is left, all of it the second half or later (Stage 3)
   hc.live = null;
-  const golden = L.g != null && f.kind === 'world' && f.ko && L.us === L.them;   // left level in golden point: played on to its first score
+  const golden = L.g != null && hcKO(f) && L.us === L.them;   // left level in golden point: played on to its first score
   // what is left, each side's: the other side's all of it; yours stops at the hooter of the half (or golden point) you left, its last play
-  // theirs alone (HC_LAST_PLAY), later halves in full. A checkpoint without the half's length (before 21 Dec 2026) shares it all
+  // theirs alone (HC_LAST_PLAY), later halves in full. A checkpoint without the half's length (before 21 Dec 2026) shares it all. In the
+  // model's own time (the share of the match each event happened at, src/coach-model.js): the events in each side's stretch count
   const lp = L.len > 0 ? 0.5*HC_LAST_PLAY/(L.len + HC_LAST_PLAY) : 0, glp = L.len > 0 ? HC_LAST_PLAY/(L.len*ARCADE.golden.len + HC_LAST_PLAY) : 0;
-  const theirs = golden ? ARCADE.golden.len*0.5*clamp(1 - L.g, 0, 1) : left;
-  const mine = golden ? ARCADE.golden.len*0.5*clamp(1 - L.g - glp, 0, 1) : L.t < 0.5 ? Math.max(0, 0.5 - lp - L.t) + 0.5 : Math.max(0, 1 - lp - L.t);
-  const card = hcSeeded(hcSeedFor(hc, f.kind, f.round) ^ 0x5bd1e995, () => {
-    const home = f.home === f.user, m = simMatch({ teams }, f.home, f.away, home ? mine : theirs, home ? theirs : mine);
-    const r = home ? { us:m.hs, them:m.as, ut:m.ht, tt:m.at } : { us:m.as, them:m.hs, ut:m.at, tt:m.ht };
-    if (!golden) return hcRecord(hc, f, { us:L.us + r.us, them:L.them + r.them, ut:L.ut + r.ut, tt:L.tt + r.tt }, { s, stats:null });
-    // the first score wins it: whoever scored the more in what was left is the likelier to have scored first, a try (5) as likely as
-    // its share of his points; nobody scoring is level at its hooter, settled as a level knockout is (cupDecide, by tries then the toss)
-    const g = { us:L.us, them:L.them, ut:L.ut, tt:L.tt };
-    if (r.us + r.them > 0) {
-      const we = rnd()*(r.us + r.them) < r.us, pts = we ? r.us : r.them, tries = we ? r.ut : r.tt, isTry = rnd()*pts < tries*5;
-      if (we) { g.us += isTry ? 5 : 3; g.ut += isTry ? 1 : 0; } else { g.them += isTry ? 5 : 3; g.tt += isTry ? 1 : 0; }
+  const seed = (hcSeedFor(hc, f.kind, f.round) ^ 0x5bd1e995) >>> 0, G = GOLD_SHARE();
+  const card = hcSeeded(seed, () => {
+    // the match model from the checkpoint: from the share gone (golden point's, past the 80), from its score, so the score as it stands
+    // decides who kicks a ball out at a hooter and whether golden point is needed; the scoring in each side's stretch counts. A knockout
+    // left level when golden point is not then played (your score cut at your hooter) plays it whole, from its own stream
+    const from = golden ? 1 + G*clamp(L.g, 0, 1) : L.t;
+    const m = modelMatch(us, them, { seed, knockout:hcKO(f), from, score:[L.us, L.them], tries:[L.ut, L.tt] });
+    const mine = golden ? [[from, 1 + G*(1 - glp)]] : L.t < 0.5 ? [[L.t, 0.5 - lp], [0.5, 1]] : [[L.t, 1 - lp]];
+    const r = modelTally(m.events, [mine, [[from, golden ? 1 + G : 1]]]);
+    const g = { us:L.us + r.score[0], them:L.them + r.score[1], ut:L.ut + r.tries[0], tt:L.tt + r.tries[1] };
+    if (!golden && hcKO(f) && g.us === g.them) {
+      // golden point: the model's own if its full time was level too, else golden point played whole from its own stream
+      const x = m.golden ? modelTally(m.events, [[[1, 1 + G]], [[1, 1 + G]]]) : modelTally(modelMatch(us, them, { seed:(seed ^ 0x68e31da4) >>> 0, start:'golden' }).events, [[[1, 1 + G]], [[1, 1 + G]]]);
+      g.us += x.score[0]; g.them += x.score[1]; g.ut += x.tries[0]; g.tt += x.tries[1];
+      for (const k of Object.keys(r.deeds)) for (const q of ['tries', 'tackles', 'goals', 'breaks', 'turnovers', 'carries', 'metres', 'errors']) r.deeds[k][q] += x.deeds[k][q];
     }
-    return hcRecord(hc, f, g, { s, stats:null });
+    // and what each man did before you left (the checkpoint's count), so form, the tallies and the player of the match read the whole Test
+    for (const [key, v] of Object.entries(L.ps || {})) if (r.deeds[key]) { r.deeds[key].tries += v[0]; r.deeds[key].tackles += v[1]; r.deeds[key].goals += v[2]; }
+    return hcRecord(hc, f, g, { s, stats:null, model:{ deeds:r.deeds, pom:hcmPom(r.deeds) } });
   });
   card.left = true;
   save();
@@ -597,24 +639,29 @@ function hcRecord(hc, f, r, o) {
     if (m) { res = m.w === f.user ? 1 : -1; by = m.by || null; }
   }
   const men = hcSheetMen(hc, o.s), xi = men.xi.filter(Boolean), layer = o.layer || 'instant', kids = hcKidsOn();
+  const stats = o.stats || (o.model ? o.model.deeds : null);   // what each player did: a played Test's count (pressCredit), else the match model's (Stage 4)
   const lines = { debut:[], knock:[], caps:[], form:[] }, upBefore = new Set(xi.filter(m => m.form === 1));
+  for (const m of hc.pool) if (!xi.includes(m)) m.rs = 0;   // a Test off (or out of the 12): his run of starts ends
   for (const m of xi) {
     m.caps++; m.st++;
+    m.rs = kids ? 0 : Math.min(99, (m.rs | 0) + 1);   // his starts in a row, for a season's tiredness (the match model's load); never on Kids
     if (!kids && layer === 'play') m.sp = (m.sp | 0) + 1;   // a start under Play or Watch speeds his growth (hcGrowth); never on Kids
     if (!kids && layer === 'watch') m.sw = (m.sw | 0) + 1;
     if (m.caps === 1) { lines.debut.push(pressLine(HC_NEWS_LINES.debut, hcName(m))); hc.totals.debuts++; }
     else if (HC.caps.includes(m.caps)) lines.caps.push(pressLine(HC_NEWS_LINES.caps, hcName(m), m.caps));
   }
-  const perf = o.stats ? hcDeeds(men.xi, o.stats) : null;   // each man's count against the seven's mean, for a quiet word (hcComment)
-  if (o.stats) hcFormPlayed(men.xi, o.stats, res); else hcFormSimmed(men.xi, res);
-  if (o.stats) men.xi.forEach((m, i) => { const row = m && o.stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
+  const perf = stats ? hcDeeds(men.xi, stats) : null;   // each man's count against the seven's mean, for a quiet word (hcComment)
+  // form from what each man did, played or in the match model, by the same rule (Stage 4: hcFormSimmed, which rolled it on his rating and
+  // the result, is gone); the tallies too
+  if (stats) hcFormPlayed(men.xi, stats, res);
+  if (stats) men.xi.forEach((m, i) => { const row = m && stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
   for (const m of hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(HC_NEWS_LINES.knock, hcName(m)));   // no knock in the window's last Test: the break serves it
   const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
   hc.sheet = null;
   if (!hcAhead(hc)) hc.stage = 'done';
   hc.live = null;
-  const pom = hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name);
+  const pom = hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name, o.model);
   if (pom.id != null) hcTally(hcMan(hc, pom.id), [0, 0, 0, 1]);
   hc.talk = hcTalkClean(hc.talk); hc.talk.v = 0;        // your last full-time words were for this Test: used
   hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats, sides:[f.teams[f.user], f.teams[f.opp]],
@@ -636,10 +683,11 @@ function hcTally(m, add) {
   if (!Array.isArray(m.t) || m.t.length !== 4) m.t = [0, 0, 0, 0];
   add.forEach((v, i) => { m.t[i] = Math.min(99999, m.t[i] + (v | 0)); });
 }
-/* The player of the match: in a played Test the clear best by the press's count (5 a try, 2 a goal, 1 a tackle, either side); in a simmed
-   one, on a win or a draw one of your seven by his rating, on a loss one of theirs. { line, id }: the line (pressLine, shown with pressSay)
-   or null, and your man's id when he is yours (his sheet opens from the result), else null. */
-function hcPom(hc, xi, stats, res, oppName) {
+/* The player of the match: in a played Test the clear best by the press's count (5 a try, 2 a goal, 1 a tackle, either side); in one the
+   match model played (Instant, Skip Ahead, a Test left early), the model's own from what each player did (hcmPom: the same count, a line
+   break or a turnover won worth 2, either side), so a man can be it in a defeat and the other side's in a win. { line, id }: the line
+   (pressLine, shown with pressSay) or null, and your man's id when he is yours (his sheet opens from the result), else null. */
+function hcPom(hc, xi, stats, res, oppName, model) {
   const ours = m => ({ line:pressLine(K_('Player of the match · {0}'), hcName(m)), id:m.id }), theirs = n => ({ line:pressLine(K_('Player of the match · {0}'), pressLine(K_('{0} No. {1}##a side’s player, by shirt number'), pressSide(oppName), n)), id:null });
   if (stats) {
     const pts = p => 5*p.tries + 2*p.goals + p.tackles, rows = Object.values(stats).sort((a, b) => pts(b) - pts(a)), top = rows[0];
@@ -647,11 +695,10 @@ function hcPom(hc, xi, stats, res, oppName) {
     const m = top.team === 0 ? xi[top.n - 1] : null;
     return m ? ours(m) : theirs(top.n);
   }
-  if (res < 0) return theirs(1 + Math.floor(rnd()*HC.xi));
-  const w = xi.map((m, i) => (m ? Math.max(1, hcRating(m, i + 1) - 55) : 0)), sum = w.reduce((a, b) => a + b, 0);
-  let x = rnd()*sum, i = 0;
-  while (i < w.length - 1 && (x -= w[i]) >= 0) i++;
-  return xi[i] ? ours(xi[i]) : { line:null, id:null };
+  const p = model && model.pom;
+  if (!p) return { line:null, id:null };
+  if (p.s === 1) return theirs(p.n);
+  return xi[p.n - 1] ? ours(xi[p.n - 1]) : { line:null, id:null };
 }
 
 /* ---------- the target ---------- */
@@ -924,6 +971,7 @@ function hcManClean(m) {
   out.sp = Math.min(out.st, hcIntOf(m.sp, 0, 99) ?? 0); out.sw = Math.min(out.st - out.sp, hcIntOf(m.sw, 0, 99) ?? 0);
   const ints = (v, n, lo, hi) => (Array.isArray(v) && v.length === n && v.every(x => Number.isInteger(x)) ? v.map(x => clamp(x, lo, hi)) : null);
   out.dl = ints(m.dl, 5, -98, 98) || out.dl; out.dc = ints(m.dc, 5, 0, 98) || out.dc; out.t = ints(m.t, 4, 0, 99999) || out.t;
+  out.rs = hcIntOf(m.rs, 0, 99) ?? 0;                  // Stage 4's run of starts: an older save's man has none
   const r = nameText(m.r, SQUAD_SURNAME), k = nameText(m.k, SQUAD_NICK);
   if (r) out.r = r;
   if (k) out.k = k;
@@ -964,7 +1012,8 @@ function hcLiveClean(L, hc) {
   const g = Number.isFinite(L.g) ? clamp(L.g, 0, 1) : null;   // golden point's share played, when it was left in golden point
   const len = Number.isFinite(L.len) && L.len > 0 ? Math.min(L.len, 3600) : null;   // a half's length in seconds, for the last play's share
   const hm = Number.isFinite(L.hm) ? clamp(L.hm, -1, 1) : null;   // the mood after the half-time talk (Stage 3), for what is left
-  return { kind:L.kind, round, us, them, ut, tt, t, s, ...(g == null ? null : { g }), ...(len == null ? null : { len }), ...(hm == null ? null : { hm }) };
+  const ps = L.ps && typeof L.ps === 'object' && !Array.isArray(L.ps) ? Object.fromEntries(Object.entries(L.ps).filter(([k, v]) => /^[01]-[1-7]$/.test(k) && Array.isArray(v) && v.length === 3 && v.every(x => Number.isInteger(x) && x >= 0 && x <= 999))) : null;   // the played part's count (hcLivePlayed); none before 22 Dec 2026
+  return { kind:L.kind, round, us, them, ut, tt, t, s, ...(g == null ? null : { g }), ...(len == null ? null : { len }), ...(hm == null ? null : { hm }), ...(ps == null ? null : { ps }) };
 }
 /* A saved job, rebuilt and checked; null for one that cannot be played (no nation of its category, too few men). Never throws: anything
    else broken is put right (a window dropped is drawn again as the hub opens, hcRepair). A save without one loads as it did. */
