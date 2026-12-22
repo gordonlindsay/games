@@ -155,9 +155,10 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   H.sheetOpen();
   ok(new RegExp(`Knock: ${H.name(man(hurt))} off, ${H.name(cover)} on\\.`).test(H.sheetState().note.text) && $('hz-pitch').innerHTML.includes(H.name(cover)), `and says so: "${H.sheetState().note.text}"`);
   man(hurt).knock = false;
-  // who in your seven is Tired or Spent, said as the sheet opens (yours to rest)
+  // who in your seven is Tired or Spent: on their own cards, the note keeping to what changed
   const t = sheet().xi[0], sp = sheet().xi[6]; man(t).fit = 1; man(sp).fit = 2; H.sheetOpen();
-  ok(H.sheetState().note.text.includes(`Tired: ${H.name(man(t))}`) && H.sheetState().note.text.includes(`Spent: ${H.name(man(sp))}`), `your seven's Tired and Spent named: "${H.sheetState().note.text}"`);
+  const card = id => ($('hz-pitch').innerHTML.match(new RegExp(`data-id="${id}"[^>]*aria-label="([^"]*)"`)) || [])[1] || '';
+  ok(/Tired/.test(card(t)) && /Spent/.test(card(sp)) && !/Tired|Spent/.test(H.sheetState().note.text), `your seven's Tired and Spent on their cards ("${card(t)}"), not in the note`);
   man(t).fit = 0; man(sp).fit = 0;
   // Pick For Me pressed: no sheet of your own, its seven picked afresh for every Test, its button pressed
   ok(H.auto() && hc().sheet === null && JSON.stringify(sheet().xi) === JSON.stringify(H.pickForMe(hc()).xi), 'Pick For Me pressed: no seven of your own, Pick For Me\'s');
@@ -390,13 +391,16 @@ await (async () => {
       ok(!o.errors.length, `the knocked card by controller: no page errors (${o.errors.join('; ')})`);
       await o.ctx.close();
     }
-    // the carried seven said on screen as the sheet opens (the review of 22 Dec 2026: only a screen reader heard it)
-    {
-      const o = await open(568, 320, true), { page } = o;
-      const r = await page.evaluate(() => { const U = window.__tryline.coach, hc = U.get(), H0 = U.HC.knock; U.HC.knock = 0; U.swapMen(U.bench(hc)[0].id, U.sheet(hc).xi[2]); U.sim(); U.HC.knock = H0; U.sheetOpen();
-        const n = document.getElementById('hz-note'), b = n.getBoundingClientRect(), say = n.querySelector('.hz-say');
-        return { text:n.textContent, on:!!say && say.offsetParent !== null && b.width > 0 && b.height > 0, inside:b.bottom <= innerHeight && b.right <= innerWidth }; });
-      ok(/Your seven from the last Test\./.test(r.text) && r.on && r.inside, `568x320: the sheet opens on your carried seven saying so on the pitch ("${r.text.trim().slice(0, 60)}")`);
+    // the carried seven said on screen as the sheet opens (the review of 22 Dec 2026: only a screen reader heard it), every word of it: a
+    // long note (two knocks covered) whole at 10px or more, the leaders stepping aside only where it needs their room
+    for (const [union, w, h] of [['ENG', 568, 320], ['FRA', 568, 320], ['FRA', 667, 375], ['ITA', 667, 375], ['JPN', 667, 375], ['FRA', 844, 390]]) {
+      const o = await open(w, h, true, union), { page } = o;
+      const r = await page.evaluate(() => { const U = window.__tryline.coach, j = U.get(), k0 = U.HC.knock; U.HC.knock = 0; U.swapMen(U.bench(j)[0].id, U.sheet(j).xi[2]); U.sim(); U.HC.knock = k0;
+        const xi = U.sheet(j).xi.slice(); U.man(j, xi[1]).knock = true; U.man(j, xi[4]).knock = true; U.carry(j); U.sheetOpen();
+        const n = document.getElementById('hz-note'), b = n.getBoundingClientRect(), say = n.querySelector('.hz-say > span'), sb = say ? say.getBoundingClientRect() : null;
+        return { text:n.textContent, on:!!say && say.offsetParent !== null && b.width > 0, inside:b.bottom <= innerHeight && b.right <= innerWidth && !!sb && sb.bottom <= b.bottom + 0.5,
+          whole:!!say && say.scrollHeight <= say.clientHeight + 0.5, px:say ? parseFloat(getComputedStyle(say).fontSize) : 0, alone:n.classList.contains('hz-note-only'), knocks:(U.carried() || { ko:[] }).ko.length }; });
+      ok(r.on && r.inside && r.whole && r.px >= 10 && r.knocks === 2 && (union !== 'ENG' || /Your seven from the last Test\./.test(r.text)), `${union} ${w}x${h}: the sheet opens on your carried seven saying so on the pitch, every word at ${r.px}px${r.alone ? ', the leaders aside' : ''} ("${r.text.trim().slice(0, 70)}")`);
       await o.ctx.close();
     }
     // the mouse's hover, the controller's ring and the keyboard's focus compare; B, Escape and × put down

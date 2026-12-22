@@ -2315,7 +2315,5 @@ LANG_WORDS.fr = {
   "{0} on, {1} off.":"{0} entre, {1} sort.",
   "Your seven from the last Test.":"Votre sept du dernier Test.",
   "Knock: {0} off, {1} on.":"Touché : {0} sort, {1} entre.",
-  "Tired: {0}":"Fatigué : {0}",
-  "Spent: {0}":"Épuisé : {0}",
   "A Knock misses the next Test.":"Touché : absent pour le Test suivant.",
 };

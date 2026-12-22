@@ -2315,7 +2315,5 @@ LANG_WORDS.it = {
   "{0} on, {1} off.":"Entra {0}, esce {1}.",
   "Your seven from the last Test.":"Il tuo sette dell’ultimo Test.",
   "Knock: {0} off, {1} on.":"Acciaccato: esce {0}, entra {1}.",
-  "Tired: {0}":"Stanco: {0}",
-  "Spent: {0}":"Sfinito: {0}",
   "A Knock misses the next Test.":"Acciaccato: salta il Test successivo.",
 };

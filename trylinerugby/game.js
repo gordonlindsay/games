@@ -2537,8 +2537,6 @@ LANG_WORDS.fr = {
   "{0} on, {1} off.":"{0} entre, {1} sort.",
   "Your seven from the last Test.":"Votre sept du dernier Test.",
   "Knock: {0} off, {1} on.":"Touché : {0} sort, {1} entre.",
-  "Tired: {0}":"Fatigué : {0}",
-  "Spent: {0}":"Épuisé : {0}",
   "A Knock misses the next Test.":"Touché : absent pour le Test suivant.",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
@@ -4858,8 +4856,6 @@ LANG_WORDS.es = {
   "{0} on, {1} off.":"Entra {0}, sale {1}.",
   "Your seven from the last Test.":"Tu siete del último Test.",
   "Knock: {0} off, {1} on.":"Tocado: sale {0}, entra {1}.",
-  "Tired: {0}":"Cansado: {0}",
-  "Spent: {0}":"Agotado: {0}",
   "A Knock misses the next Test.":"Tocado: se pierde el siguiente Test.",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
@@ -7179,8 +7175,6 @@ LANG_WORDS.it = {
   "{0} on, {1} off.":"Entra {0}, esce {1}.",
   "Your seven from the last Test.":"Il tuo sette dell’ultimo Test.",
   "Knock: {0} off, {1} on.":"Acciaccato: esce {0}, entra {1}.",
-  "Tired: {0}":"Stanco: {0}",
-  "Spent: {0}":"Sfinito: {0}",
   "A Knock misses the next Test.":"Acciaccato: salta il Test successivo.",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
@@ -9500,8 +9494,6 @@ LANG_WORDS.ja = {
   "{0} on, {1} off.":"{0}が入り、{1}が下がる。",
   "Your seven from the last Test.":"前のテストマッチと同じ先発7人。",
   "Knock: {0} off, {1} on.":"負傷：{0}に代わり{1}。",
-  "Tired: {0}":"疲労：{0}",
-  "Spent: {0}":"限界：{0}",
   "A Knock misses the next Test.":"負傷：次のテストマッチを欠場。",
 };
 /* ---------- each union's For Grown-Ups ----------
@@ -40363,19 +40355,16 @@ function hcSheetOpen(open = 0) {                       // open: a player to have
   if (!keep && hkNote) hzSay(hkNote.text);
 }
 /* What the sheet says as it opens, in the note on the pitch (the review of 22 Dec 2026: a seven changed by hand was put back after the
-   Test with no word on screen). A seven of your own carried from the last Test says so, and each knock it covered; then who in it is
-   Tired or Spent (yours to rest: Pick For Me would). Pick For Me's own seven says who it rested. Nothing on Kids. */
+   Test with no word on screen). A seven of your own carried from the last Test says so, and each knock it covered; who in it is Tired or
+   Spent is on their own cards (the fitness word in amber or red), so the note keeps to what changed and fits beside the leaders. Pick For
+   Me's own seven says who it rested. Nothing on Kids. */
 function hzOpenNote(hc, s) {
   if (hkKids()) return null;
   const f = hcAhead(hc), C = hc.sheet && hcCarried && f && hcCarried.at === f.kind + ':' + f.round ? hcCarried : null, say = [];
-  const names = men => men.map(hcName).join(', '), name = id => hcName(hcMan(hc, id));
+  const name = id => hcName(hcMan(hc, id));
   if (C) say.push(T_('Your seven from the last Test.'), ...C.ko.map(([off, on]) => T_('Knock: {0} off, {1} on.', name(off), name(on))));
-  if (hc.sheet) {
-    const men = s.xi.map(id => hcMan(hc, id)).filter(Boolean), tired = men.filter(m => m.fit === 1), spent = men.filter(m => m.fit === 2);
-    if (tired.length) say.push(T_('Tired: {0}', names(tired)));
-    if (spent.length) say.push(T_('Spent: {0}', names(spent)));
-  } else { const r = hcRested(hc, s); if (r.length) say.push(T_('Rested: {0}', names(r))); }
-  return say.length ? { text:say.join(' '), undo:null } : null;
+  if (!hc.sheet) { const r = hcRested(hc, s); if (r.length) say.push(T_('Rested: {0}', r.map(hcName).join(', '))); }
+  return say.length ? { text:say.join(langCode === 'ja' ? '' : ' '), undo:null } : null;   // Japanese sentences run on with no space
 }
 /* The fitness chip: bars, a word and a colour (Fresh, Tired, Spent, Knock). */
 function hzFit(m) {
@@ -40494,6 +40483,7 @@ function hzSay(text) { const el = $('hz-live'); if (el) el.textContent = text; }
    position, the tray's "Bench · Fly-half"): still too wide at 10px, it takes its data-short or, failing that, steps aside. The card's and the
    button's spoken name say it in full either way. */
 function hzFitAll(root) {
+  for (const N of root.querySelectorAll ? root.querySelectorAll('.hz-note-only') : []) N.classList.remove('hz-note-only');   // the leaders back, unless the note needs them away again
   for (const el of root.querySelectorAll ? root.querySelectorAll('[data-hfit]') : []) {
     const how = el.getAttribute('data-hfit');
     el.style.fontSize = '';
@@ -40506,7 +40496,21 @@ function hzFitAll(root) {
     const floor = +how > 0 ? +how : 10;   // nothing in Head Coach under 10px (tools/coach.mjs)
     const over = () => el.scrollWidth > el.clientWidth + 0.5;
     const shrink = () => { let px = parseFloat(getComputedStyle(el).fontSize) || 14; while (over() && px > floor) { px -= 0.5; el.style.fontSize = px + 'px'; } };
-    if (how === 'wrap') { let px = parseFloat(getComputedStyle(el).fontSize) || 14; while (el.scrollHeight > el.clientHeight + 0.5 && px > floor) { px -= 0.5; el.style.fontSize = px + 'px'; } continue; }
+    const say = how === 'wrap' && el.parentElement && el.parentElement.classList && el.parentElement.classList.contains('hz-say') ? el.parentElement : null;
+    const wrap = () => { let px = parseFloat(getComputedStyle(el).fontSize) || 14; while (el.scrollHeight > el.clientHeight + 0.5 && px > floor) { px -= 0.5; el.style.fontSize = px + 'px'; } };
+    if (say && say.parentElement) {                     // the note's words the note's whole height, less what shares it; still too long at 10px, the
+      const N = say.parentElement;                      // leaders step aside for it, as on a short pitch (the review, 22 Dec 2026: a carried seven's
+      const room = () => {                              // note at 568x320 in French ended at "Épuisé :")
+        el.style.maxHeight = ''; el.style.fontSize = '';
+        const rest = [...N.children].filter(c => c !== say && c.offsetParent).reduce((t, c) => t + c.getBoundingClientRect().height + 2, 0);
+        const h = N.clientHeight - rest; if (h > el.clientHeight) el.style.maxHeight = Math.floor(h) + 'px';
+        wrap();
+      };
+      N.classList.remove('hz-note-only'); room();
+      if (el.scrollHeight > el.clientHeight + 0.5 && N.querySelector('.hz-leads')) { N.classList.add('hz-note-only'); room(); }
+      continue;
+    }
+    if (how === 'wrap') { wrap(); continue; }
     shrink();
     if (how !== 'drop' || !over()) continue;
     const short = el.getAttribute('data-short');

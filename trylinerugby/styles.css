@@ -1036,6 +1036,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hz-say > span{flex:1 1 auto;min-width:0;max-height:2.4em;overflow:hidden}
 .btn.hz-undo{flex:none;width:auto;min-height:28px;padding:3px 10px;font-size:12px}
 .hz-pitch.short .hz-say + .hz-leads{display:none}   /* a short pitch: the note in the leaders' place until the next pick-up */
+.hz-note.hz-note-only .hz-leads{display:none}   /* a note too long for its place beside the leaders: the note alone (src/ui-coach.js hzFitAll); the armband and boot are on the cards */
 .hz-pitch.short .hz-lead .hz-dim{display:none}
 .hz-pitch.short .hz-pl{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr auto;row-gap:2px}   /* a short pitch: the shirt beside the name, the marks under it */
 .hz-pitch.short .hz-pl .cr-shirt{grid-row:1;grid-column:1;align-self:center}

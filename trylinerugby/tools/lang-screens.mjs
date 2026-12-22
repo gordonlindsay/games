@@ -642,7 +642,7 @@ function pageScenes(T, H) {
         click('hz-auto'); await cap('sheet-auto', 'hz-note'); }
       click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go'); click('hk-table'); await cap('table', 's-coach-table');
       HC.squadOpen('view'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-player');
-      // the carried seven (the review of 22 Dec 2026): a seven of your own from the last Test, a knock covered and the Tired named, on the pitch
+      // the carried seven (the review of 22 Dec 2026): a seven of your own from the last Test and a knock covered, said on the pitch; a Tired player on their card
       { const j = HC.get(), k0 = HC.HC.knock; HC.HC.knock = 0; HC.swapMen(HC.bench(j)[0].id, HC.sheet(j).xi[3]); HC.sim(); HC.HC.knock = k0;
         if (HC.ahead(j)) { HC.man(j, HC.sheet(j).xi[1]).knock = true; HC.carry(j); const t = HC.man(j, HC.sheet(j).xi[0]), f0 = t.fit; t.fit = 1; HC.sheetOpen(); await cap('sheet-carried', 'hz-note'); await cap('sheet-carried-bench', 'hz-bench'); t.fit = f0; HC.hub(); } }
       while (HC.get().stage === 'tests') HC.sim(); HC.hub(); await cap('end', 's-coach-end');
