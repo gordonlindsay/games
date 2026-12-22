@@ -3025,6 +3025,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 #s-club-call .title{font-size:clamp(22px,3.8vw,38px)}
 .cc-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,32%);gap:12px;align-items:center}
 .cc-btns{display:flex;flex-direction:column;gap:8px}
+.cc-btns .cc-back{min-height:40px;font-size:13px}
+:root:lang(ja) #cc-title{word-break:keep-all;overflow-wrap:normal}
 .cc-body{display:flex;justify-content:center;min-width:0}
 .cc-shirt .jersey{width:88px;height:88px}
 .cc-nats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}

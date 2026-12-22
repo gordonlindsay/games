@@ -75,7 +75,7 @@ function renderClubCall() {
   const side = catSide(t, job.cat), el = $('s-club-call');
   el.style.setProperty('--k', HEX.test(side.kit) ? side.kit : '#2050b0'); el.style.setProperty('--t', HEX.test(side.trim) ? side.trim : '#f2efe6');
   $('cc-eyebrow').textContent = T_('The Call');
-  $('cc-title').textContent = own ? T_('{0} want you as Head Coach.', sideName(side)) : T_('Pick a Nation to Coach');
+  $('cc-title').innerHTML = careerWbr(esc(own ? T_('{0} want you as Head Coach.', sideName(side)) : T_('Pick a Nation to Coach')));   // Japanese breaks after a particle, never mid-word
   $('cc-line').textContent = T_('Take the job alongside {0}?', sideName(clubSide(job)));
   $('cc-body').innerHTML = own ? `<span class="cc-shirt">${jerseyRated(side)}</span>`
     : `<div class="cc-nats" role="group" aria-label="${esc(T_('Pick a Nation to Coach'))}">${opts.map(n => { const s = catSide(n, job.cat); return `<button class="team cc-nat" data-n="${n.id}" aria-pressed="${n.id === t.id}">${jersey(s)}<span class="tname" data-fit>${esc(sideName(s))}</span></button>`; }).join('')}</div>`;
