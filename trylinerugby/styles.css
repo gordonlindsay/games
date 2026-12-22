@@ -1001,8 +1001,77 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .btn.hz-opt[aria-pressed="true"]{border-color:var(--chalk)}
 .hz-opt .nm{font:900 18px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow-wrap:normal;max-width:100%}
 .btn.hz-done{width:auto;min-height:48px}
-.hz-acts{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:10px}
+.hz-acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}   /* Play, Watch and Instant (Stage 5) */
 .hz-acts .btn:not(.primary){min-height:58px}
+/* Watch (Stage 5, src/ui-coach-watch.js): the whole screen, the pitch beside the panel, nothing over the pitch */
+.screen.hw-screen{overflow:hidden;padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px);padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))}
+.hw{height:100%;max-width:1100px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px}
+.hw-top{display:flex;align-items:center;gap:6px;min-width:0}
+.hw-score{display:flex;align-items:center;gap:6px;flex:none;font:900 26px/1 var(--display);font-variant-numeric:tabular-nums}
+.hw-team{display:flex;align-items:center;gap:5px}
+.hw-team .jersey{width:26px;height:26px}
+.hw-dash{color:var(--chalk-dim)}
+.hw-clock{display:flex;flex-direction:column;align-items:flex-start;flex:0 1 auto;min-width:56px;max-width:110px}
+.hw-clock b{font:900 18px/1 var(--display);font-variant-numeric:tabular-nums}
+.hw-clock span{font:700 11px/1.1 var(--body);color:var(--chalk-dim);white-space:nowrap;max-width:100%}
+.hw-mom{position:relative;flex:1 1 60px;min-width:40px;height:10px;border-radius:5px;background:var(--panel-hi);border:1.5px solid var(--rule-hi);overflow:hidden}
+.hw-mom::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--chalk-dim)}
+.hw-mom i{position:absolute;top:0;bottom:0;transition:left .3s,width .3s}
+.btn.hw-tb{width:auto;flex:0 1 auto;min-width:44px;min-height:44px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.btn.hw-speed{min-width:96px;max-width:150px}
+#hw-finish{max-width:150px}
+.hw-tb span{display:block;white-space:nowrap;overflow:hidden}
+.hw-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,32%);gap:8px;min-height:0}
+.hw-left{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:4px;min-height:0;min-width:0}
+#hw-pitch{width:100%;height:100%;min-height:0;display:block;border-radius:6px;background:#0e2414}
+.hw-tick{margin:0;min-height:18px;font:700 13px/1.35 var(--body);color:var(--chalk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hw-side{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0;overflow:hidden}
+.hw-bats{display:flex;flex-direction:column;gap:5px}
+.btn.hw-bat{display:flex;flex-direction:column;gap:3px;min-height:44px;padding:5px 8px;text-align:left}
+.hw-bt{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+.hw-bt .lbl{font-size:11px;letter-spacing:.06em;white-space:nowrap;min-width:0}
+.hw-bt b{font:800 13px/1 var(--body);white-space:nowrap;min-width:0}
+.hw-bat.up .hw-bt b{color:var(--flood)}
+.hw-bat.down .hw-bt b{color:var(--alert)}
+.hw-bb{display:flex;height:4px;border-radius:2px;overflow:hidden;background:var(--rule)}
+.hw-bb i:last-child{flex:1}
+.hw-stats{margin:0;display:flex;flex-direction:column;gap:2px}
+.hw-stats div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:6px}
+.hw-stats dt{font:700 12px/1.2 var(--body);color:var(--chalk-dim);white-space:nowrap;min-width:0}
+.hw-stats dd{margin:0;display:flex;gap:8px;font:700 13px/1.2 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hw-stats dd span{color:var(--chalk-dim)}
+.hw-foot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:auto}
+.hw-foot .btn.primary{font-size:20px}
+.btn.hw-tac{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;padding:5px 10px;text-align:left;min-width:0}
+.hw-tac .lbl{font-size:10px;letter-spacing:.08em;white-space:nowrap}
+.hw-tac b{font:800 14px/1.1 var(--body);white-space:nowrap;max-width:100%}
+.btn.hw-go{min-height:44px;padding:6px 10px}
+.hw-go span{display:block;white-space:nowrap}
+.hw-ph{margin:0;white-space:nowrap}
+.hw-note{margin:0;font:700 12px/1.25 var(--body);color:var(--chalk-dim)}
+.hw-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.btn.hw-plan{min-height:44px;padding:4px 6px;font-size:13px;line-height:1.1}
+.btn.hw-plan[aria-pressed="true"]{background:var(--chalk);color:var(--night);border-color:var(--chalk)}
+.hw-said{margin:0;min-height:16px;font:700 12px/1.3 var(--body);color:var(--flood)}
+.hw-said.dim{color:var(--chalk-dim)}
+.btn.hw-back{min-height:44px;margin-top:auto}
+.hw-unit{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.hw-unit li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 6px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel)}
+.hw-unit b{font:900 16px/1 var(--display);text-align:center}
+.hw-unit span{font:700 13px/1.2 var(--body);white-space:nowrap;min-width:0}
+.hw-unit em{font:900 16px/1 var(--display);font-style:normal;color:var(--flood);font-variant-numeric:tabular-nums}
+.hw-chart{display:block;width:100%;height:44px;border-radius:4px}
+.hw-chart.big{height:auto;flex:1 1 60px;min-height:44px}
+.hw-talk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.btn.hw-tk{min-height:44px;padding:3px 4px;font-size:12px;line-height:1.1}
+.hw-foot .btn{width:auto;min-width:0}
+@media (max-width:620px){
+  .hw-main{grid-template-columns:minmax(0,1fr) 196px}
+  .hw-score{font-size:22px;gap:4px}
+  .hw-team .jersey{width:22px;height:22px}
+  .btn.hw-tb{padding:4px 7px;font-size:13px}
+  .btn.hw-speed{min-width:84px}
+}
 /* the result, a window's end, the close season, a man */
 .hr-wrap{max-width:640px}
 .hr-fix{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}

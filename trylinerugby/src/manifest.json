@@ -45,6 +45,7 @@
   "coach-squad.js",
   "coach-model.js",
   "coach.js",
+  "coach-watch.js",
   "traits.js",
   "locker.js",
   "achievements.js",
@@ -94,6 +95,7 @@
   "dilemma-art.js",
   "career-life.js",
   "ui-coach.js",
+  "ui-coach-watch.js",
   "native.js",
   "offline-client.js",
   "boot.js"

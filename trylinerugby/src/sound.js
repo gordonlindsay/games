@@ -666,6 +666,7 @@ function crowdRouse(e) {                                     // [the rouse's gai
 function crowdReset(C) { Object.assign(C, { e:0, tense:0, t:0, at:null, m:null, home:0, att:null, score:null, hold:-1, sink:-1, appliedAt:-1 }); }
 function crowdFrame(want) {                                  // every frame, with the bed: the step on the audio clock, then the stage moved smoothly toward it
   const C = CROWD_MOOD, m = typeof M === 'undefined' ? null : M;
+  if (typeof hwShown === 'function' && hwShown()) return;   // Head Coach's Watch moves the crowd itself (crowdWatch), whatever match is left behind it
   if (!want || !BED || !BED.tone || !m || !m.ball || m.demo || m.headless) { if (C.m) crowdReset(C); return; }
   const now = BED.a.currentTime;
   if (C.m !== m) { crowdReset(C); C.m = m; C.home = crowdHome(m); C.score = m.score ? m.score.slice() : null; }
@@ -682,6 +683,21 @@ function crowdFrame(want) {                                  // every frame, wit
   if (BED.murmur && BED.rouse) BED.murmur.gain.setTargetAtTime(murmur, now, g);
 }
 const crowdExcitement = () => CROWD_MOOD.e;
+/* Head Coach's Watch (src/ui-coach-watch.js): no match on the pitch, so the crowd is moved straight from the dots' play, e (0 to 1) the
+   ball's nearness to the line it attacks; a few times a second, glided, as crowdFrame moves it. Draws nothing. */
+function crowdWatch(e) {
+  if (!BED || !BED.tone) return;
+  const C = CROWD_MOOD, now = BED.a.currentTime;
+  C.e += (Math.max(0, Math.min(1, e)) - C.e)*0.08;
+  if (C.appliedAt >= 0 && now - C.appliedAt < SOUND.crowd.every) return;
+  C.appliedAt = now;
+  const g = SOUND.crowd.glide;
+  BED.tone.frequency.setTargetAtTime(Math.min(BED.a.sampleRate*0.45, crowdTone(C.e, 0)), now, g);
+  BED.crowd.gain.setTargetAtTime(crowdLevel(BED, { e:C.e, tense:0, t:0, sink:-1 }), now, g);
+  const [rouse, murmur] = crowdRouse(C.e);
+  if (BED.rouse) BED.rouse.gain.setTargetAtTime(rouse, now, g);
+  if (BED.murmur && BED.rouse) BED.murmur.gain.setTargetAtTime(murmur, now, g);
+}
 function soundFrame(want, synth) { try { soundSweep(); bedSync(want, synth); crowdFrame(want); } catch (e) { /* the frame goes on */ } }
 
 /* ---------- quiet, hidden, off, and waking up ---------- */

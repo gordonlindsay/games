@@ -1,0 +1,403 @@
+// Head Coach v2, Stage 5: Watch (the owner's decisions of 21 Dec 2026; the plan's PR 3, docs/head-coach/Club mode plan.md; the design doc's
+// G1, G3 and G4). Headless through the game's own calls (tools/harness.mjs), then in Chromium where Playwright is installed:
+//   1. G1: watching with no input is the Instant result, to the byte (the card and the whole job, Watch's own marks aside: the layer and
+//      the starts under Watch), in the Six Nations and at a World Cup knockout
+//   2. G1: Finish Now from any moment is watching on, the same changes made: the whole match through the screen's own frames against
+//      Finish Now pressed at many moments, before and after half time, with tactics changed and a half-time talk given
+//   3. a Test left mid-Watch (the app closed or crashed): the saved lever log is replayed as the game loads, the result exactly as
+//      watching on would have given, and the hub shows it
+//   4. G3: the best lever bot gains at most +1 win in 100 over Instant: every one of the 64 ways to answer the score (behind, level,
+//      ahead) with a plan, at seven moments, at most two changes a half, the best chosen on one set of matches and measured on fresh ones,
+//      for each side; and a bot that changes at random gains nothing
+//   5. G4: each plan a real trade-off: held from kick-off or from half time it wins within half a point of Balanced at 4 a pip, and it
+//      buys one thing for another (Keep It Tight fewer errors, fewer line breaks; Play Wide more breaks, more errors; Kick for Territory
+//      more territory, less of the ball)
+//   6. the lever cap: no talk moves an ability more than HC.mood (0.04) from the side with no mood; a plan carries no abilities at all
+//   7. at most two changes a half: a third refused, in words on the screen, the plan kept; the second half has its own two; the same
+//      plan again is no change
+//   8. no substitutions offered anywhere: nothing on the screen, in its markup or in its words
+//   9. Kids: Watch with the half-time talk and no Tactics; no plan taken; no start counted for growth
+//  10. the words: no money word, nothing gendered, no em dash, every new phrase in French, Spanish, Italian and Japanese
+//  11. in Chromium at 844x390, 667x375 and 568x320: the team sheet's Watch (held as the sheet comes up), the screen fits with nothing cut
+//      and every button 44px, a controller reaches Tactics and a plan, Escape and B close the panel then pause, half time's talk by
+//      controller, full time on to the result and its Full-Time Talk; the dots jump with reduced motion; no page errors
+// node tools/coach-watch.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips part 11). Exits 1 on any failure.
+process.env.SEED ??= '11';
+import fs from 'node:fs';
+const { T, reseed } = await import('./harness.mjs');
+const U = T.coach, X = T.teams, D = T.debug, $ = id => document.getElementById(id);
+let failed = 0, passed = 0;
+const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
+const memory = {};
+globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memory[k] = v; } };
+{ let now = Date.UTC(2026, 11, 22); Date.now = () => (now += 997); }
+const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
+const st = D.settings(); st.played = 99; st.kids = false; st.diff = 1;
+const t0 = performance.now(), secs = () => Math.round((performance.now() - t0)/100)/10 + 's';
+/* The card as the player sees it, and the job, with Watch's own marks taken out (the layer pressed, the starts under Watch, the card's
+   Finished Without You and its talk), so Watch and Instant can be compared. */
+const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined });
+const job = (j = U.get()) => canon({ ...j, layer:undefined, live:undefined, pool:j.pool.map(m => ({ ...m, sw:undefined })) });
+const fresh = snap => { U.set(U.clean(JSON.parse(snap))); };
+/* The screen's own frames until f holds. Half time waits for Second Half, as Play's break card does: pressed here (it is no lever and no
+   talk), unless half time is what is waited for. */
+const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() && !f(U.watchState()); i++) { if (U.watchState().mode === 'half') U.watchSecond(); else U.watchFrame(0.25); } return U.watchState(); };
+
+// 1. G1: no input is Instant
+{
+  let same = 0, n = 0, jobs = 0;
+  const one = (snap, tag) => {
+    fresh(snap); reseed(1234); const a = U.sim(), ja = job();
+    fresh(snap); reseed(98765); U.watchGo(); const W = until(w => w.mode === 'full'), b = U.last(), jb = job();
+    n++; if (W && card(a) === card(b)) same++; if (ja === jb) jobs++;
+    else ok(false, `${tag}: the job after Watch is the job after Instant`);
+    U.watchFinishTap();
+  };
+  for (const [nat, seed] of [['ENG', 5], ['FRA', 12], ['NZL', 3], ['ITA', 7]]) {
+    U.end(); U.start({ nat, cat:'men', seed }); U.announce();
+    for (let r = 0; r < 3 && U.get().stage === 'tests'; r++) { const snap = JSON.stringify(U.get()); one(snap, `${nat} Test ${r + 1}`); fresh(snap); U.sim(); }
+  }
+  ok(same === n && jobs === n, `G1: ${same} of ${n} Tests watched to the end with no input are the Instant card, and ${jobs} the same job (Watch's marks aside)`);
+  // a World Cup knockout, golden point and all
+  U.end(); U.start({ nat:'ENG', cat:'men', seed:5 });
+  for (let g = 0; g < 600 && !(U.get().win === 'world' && U.get().stage === 'tests' && U.ahead(U.get()).ko); g++) { const j = U.get(); if (j.stage === 'close') U.newYear(); else if (j.stage === 'squad') U.announce(); else if (j.stage === 'tests') U.sim(); else U.advance(); }
+  const ko = U.get().stage === 'tests' && U.ahead(U.get()).ko;
+  ok(ko, 'a World Cup knockout reached');
+  if (ko) { const before = same; one(JSON.stringify(U.get()), 'a knockout'); ok(same === before + 1, `G1 at a knockout: Watch is Instant (${U.last().us}-${U.last().them})`); }
+  const S = U.get(); ok(S.layer === 'watch', 'the button last pressed is remembered: Watch');
+}
+
+// 2. G1: Finish Now from any moment is watching on
+{
+  const runs = [];
+  /* One Test watched: each change made once the screen has shown its event, the talk at half time, Finish Now pressed at `stop`
+     (Infinity: watched to the end). What was done comes back with the result, so watching on can be given the same. */
+  const watch = (snap, stop, changes, talk) => {
+    fresh(snap); U.watchGo(); const done = []; let said = null;
+    for (let i = 0; i < 40000; i++) {
+      const W = U.watchState(); if (!W) break;
+      if (W.at >= stop) { U.watchFinishTap(); return { c:card(U.last()), j:job(), done, said }; }
+      changes.forEach((k, n) => { if (W.at >= k.at && !done.includes(n)) { done.push(n); U.watchPanel('tactics'); U.watchPlanTap(k.plan); U.watchPanel('stats'); } });
+      if (W.mode === 'half') { if (talk && !W.talk) { U.watchTalkTap(talk); said = talk; } U.watchSecond(); }
+      if (W.mode === 'full') break;
+      U.watchFrame(0.25);
+    }
+    const c = card(U.last()), j = job(); U.watchFinishTap(); return { c, j, done, said };
+  };
+  let n = 0, same = 0, moments = 0;
+  for (const [nat, seed] of [['ENG', 5], ['WAL', 9], ['RSA', 4]]) {
+    U.end(); U.start({ nat, cat:'men', seed }); U.announce();
+    const snap = JSON.stringify(U.get());
+    fresh(snap); const n0 = U.watchStart().events.length, half = U.watchMatch().events.findIndex(e => e.k === 'half') + 1; U.get().live = null;
+    for (const [changes, talk] of [[[], null], [[{ at:12, plan:'wide' }, { at:half + 6, plan:'territory' }], 'lift'], [[{ at:3, plan:'direct' }, { at:20, plan:'wide' }, { at:30, plan:'standard' }], 'demand']]) {
+      for (const stop of [0, 1, 5, 13, Math.floor(half/2), half - 1, half, half + 1, half + 7, Math.floor((half + n0)/2), n0 - 3, n0 - 1]) {
+        if (stop > n0) continue;
+        const got = watch(snap, stop, changes, talk), on = watch(snap, Infinity, got.done.map(i => changes[i]), got.said);   // watching on, with the changes made by then
+        n++; moments++; if (got.c === on.c && got.j === on.j) same++; else runs.push(`${nat} stop ${stop}`);
+      }
+    }
+  }
+  ok(same === n, `G1: Finish Now at ${moments} moments (from kick-off to the last event, either side of half time, with changes and talks) is watching on${runs.length ? ': ' + runs.slice(0, 4).join(', ') : ''}`);
+}
+
+// 3. a Test left mid-Watch: the lever log replayed as the game loads
+{
+  U.end(); U.start({ nat:'SCO', cat:'men', seed:6 }); U.announce();
+  const snap = JSON.stringify(U.get());
+  const steps = () => {
+    U.watchGo(); until(w => w.at >= 9); U.watchPanel('tactics'); U.watchPlanTap('wide'); U.watchPanel('stats');
+    until(w => w.mode === 'half'); U.watchTalkTap('demand'); U.watchSecond(); until(w => w.at >= U.watchState().m.events.findIndex(e => e.k === 'half') + 8);
+    U.watchPanel('tactics'); U.watchPlanTap('territory'); U.watchPanel('stats'); until(w => w.at >= U.watchState().m.events.length - 25);
+  };
+  fresh(snap); steps(); until(w => w.mode === 'full'); const want = card(U.last()), wantJob = job(); U.watchFinishTap();
+  fresh(snap); steps(); X.save();
+  const saved = memory['tryline.v1'], live = JSON.parse(saved).coach.live;
+  ok(live && live.w && live.w.lv.length === 2 && live.w.ht && live.w.ht.id === 'demand' && live.w.at > 0, `the save holds the lever log: ${live && live.w ? live.w.lv.map(x => `${x.plan} at ${x.e}`).join(', ') + ', the talk ' + (live.w.ht && live.w.ht.id) + ', shown to ' + live.w.at : 'none'}`);
+  // the app gone: the screen with it, the job read back from the save as the game loads (boot.js and native.js call hcLiveLoad)
+  $('s-coach-watch').hidden = true; U.set(null); X.restore(JSON.parse(saved));
+  ok(U.liveLoad() && !U.get().live, 'as the game loads the Test left is finished and the checkpoint cleared');
+  ok(card(U.last()) === want && job() === wantJob, `the result is exactly watching on's (${U.last().us}-${U.last().them}), the job the same`);
+  ok(U.last().left === true, 'and its card says it was finished without you');
+  U.hub(); ok(U.leftNew() === false && U.last() && U.last().left, 'the hub shows its card first (and only once)');
+  // a Test left with the hub opened (never reloaded): the hub finishes it the same way
+  fresh(snap); steps(); X.save(); const saved2 = memory['tryline.v1'];
+  $('s-coach-watch').hidden = true; U.set(U.clean(JSON.parse(saved2).coach)); U.hub();
+  ok(!U.get().live && card(U.last()) === want, 'left and the hub opened: finished the same way');
+  $('s-coach-watch').hidden = false;
+  // a broken lever log is cleaned, never trusted
+  const bad = JSON.parse(saved).coach;
+  for (const w of [1, 'x', [], { m0:9, lv:'x' }, { m0:0, lv:[{ e:-4, h:1, plan:'wide' }, { e:5, h:1, plan:'shout' }, { e:6, h:3, plan:'wide' }], at:'x' }]) { const j = { ...bad, live:{ ...bad.live, w } }; const c = U.clean(j).live; if (c && c.w && !(Array.isArray(c.w.lv) && c.w.lv.every(x => Number.isInteger(x.e) && x.e >= 0 && (x.h === 1 || x.h === 2) && U.WATCH_PLANS[x.plan]) && Math.abs(c.w.m0) <= 1)) ok(false, 'a broken lever log cleaned: ' + JSON.stringify(w)); }
+  const many = { ...bad, live:{ ...bad.live, w:{ ...bad.live.w, lv:[1, 2, 3, 4, 5].map(e => ({ e, h:1, plan:'wide' })) } } };
+  ok(U.clean(many).live.w.lv.filter(x => x.h === 1).length <= 2, 'a saved log with more than two changes a half is cut to two');
+}
+
+// 4. G3: the best lever bot over Instant
+{
+  const row = (d = {}) => ({ name:'x', pace:4, power:4, handling:4, kicking:4, stamina:4, ...d });
+  const A = { row:row() }, B = { row:row() }, PL = Object.keys(U.WATCH_PLANS), TP = [0.0001, 0.15, 0.3, 0.5, 0.65, 0.8, 0.9];
+  const res = (m, s) => (m.score[s] > m.score[1 - s] ? 1 : m.score[s] === m.score[1 - s] ? 0.5 : 0);
+  const play = (sd, side, pick) => {
+    const lev = []; let m = U.model(A, B, { seed:sd }), cur = 'standard'; const used = [0, 0, 0];
+    for (const tp of TP) {
+      const at = m.events.findIndex(e => e.t >= tp); if (at < 0) break;
+      let mg = 0; for (let i = 0; i < at; i++) { const e = m.events[i]; if (e.p) mg += e.s === side ? e.p : -e.p; }
+      const h = tp < 0.5 ? 1 : 2, want = pick(mg, sd, tp);
+      if (want === cur || used[h] >= U.HCM.levers) continue;
+      used[h]++; cur = want; lev.push({ e:at, h, side, plan:want }); m = U.model(A, B, { seed:sd, levers:lev });
+    }
+    return res(m, side);
+  };
+  const gain = (pick, from, n) => { let s = 0, b = 0; for (let i = from; i < from + n; i++) for (const side of [0, 1]) { b += res(U.model(A, B, { seed:i }), side); s += play(i, side, pick); } return 100*(s - b)/(2*n); };
+  const pols = []; for (const a of PL) for (const b of PL) for (const c of PL) pols.push([a, b, c]);
+  const NT = +process.env.G3_TRAIN || 700, NE = +process.env.G3_TEST || 10000;
+  const scored = pols.map(p => [p, gain(mg => p[mg < 0 ? 0 : mg === 0 ? 1 : 2], 0, NT)]).sort((x, y) => y[1] - x[1]);
+  const best = scored.slice(0, 3).map(([p, g]) => [p, g, gain(mg => p[mg < 0 ? 0 : mg === 0 ? 1 : 2], 200000, NE)]);
+  const top = Math.max(...best.map(b => b[2])), r2 = v => Math.round(v*100)/100;
+  ok(top <= 1, `G3: the best of 64 lever bots gains ${r2(top)} wins in 100 over Instant on ${NE} fresh matches a side (at most +1; picked on ${NT}: ${best.map(([p, g, e]) => p.join('/') + ' ' + r2(g) + ' then ' + r2(e)).join('; ')}) ${secs()}`);
+  let s = 7; const rnd = () => { s = (s*1103515245 + 12345) & 0x7fffffff; return s/0x80000000; };
+  const random = gain(() => PL[Math.floor(rnd()*4)], 300000, NE);
+  ok(random >= -2 && random <= 1, `G3: a bot that changes plan at random gains ${r2(random)} (within -2 and +1: nothing to find by tapping)`);
+}
+
+// 5. G4: each plan a real trade-off
+{
+  const row = (d = {}) => ({ name:'x', pace:4, power:4, handling:4, kicking:4, stamina:4, ...d });
+  const A = { row:row() }, B = { row:row() }, N = +process.env.G4_N || 8000;
+  /* The plan held by one side, from kick-off or half time, against Balanced; each side in turn holds it, so the seeds' lean is gone. Its
+     win share, and its errors, line breaks, possession and territory (the plan's half). */
+  const tally = (plan, fromHalf) => {
+    const z = { win:0, err:0, brk:0, pos:0, ter:0 };
+    for (let i = 0; i < N; i++) for (const side of [0, 1]) {
+      let lv = [];
+      if (plan !== 'standard') { const at = fromHalf ? U.model(A, B, { seed:i }).events.findIndex(e => e.k === 'half') + 1 : 0; lv = [{ e:at, h:fromHalf ? 2 : 1, side, plan }]; }
+      const m = U.model(A, B, { seed:i, levers:lv }), v = U.watchView(m.events, m.events.length);
+      z.win += m.score[side] > m.score[1 - side] ? 1 : m.score[0] === m.score[1] ? 0.5 : 0; z.pos += v.possession[side]; z.ter += v.territory[side];
+      for (const e of m.events) if (e.s === side && (!fromHalf || e.h >= 2)) { if (e.k === 'error') z.err++; if (e.k === 'break') z.brk++; }
+    }
+    for (const k of Object.keys(z)) z[k] /= 2*N; z.win *= 100; return z;
+  };
+  const r1 = v => Math.round(v*10)/10, r2 = v => Math.round(v*100)/100;
+  for (const fromHalf of [false, true]) {
+    const base = tally('standard', fromHalf), when = fromHalf ? 'from half time' : 'from kick-off';
+    for (const plan of ['direct', 'wide', 'territory']) {
+      const z = tally(plan, fromHalf);
+      ok(Math.abs(z.win - base.win) <= 0.5, `G4 ${when}: ${plan} wins ${r1(z.win)} against Balanced's ${r1(base.win)} (within half a point)`);
+      if (fromHalf) continue;
+      const trade = plan === 'direct' ? z.err < base.err - 0.1 && z.brk < base.brk - 0.2 : plan === 'wide' ? z.brk > base.brk + 0.2 && z.err > base.err + 0.1 : z.ter > base.ter + 1 && z.pos < base.pos - 4;
+      ok(trade, `G4: ${plan} is a trade: errors ${r2(z.err)} (Balanced ${r2(base.err)}), line breaks ${r2(z.brk)} (${r2(base.brk)}), possession ${r1(z.pos)}% (${r1(base.pos)}), territory ${r1(z.ter)}% (${r1(base.ter)})`);
+    }
+  }
+  ok(true, `G4 over ${N} matches a line ${secs()}`);
+}
+
+// 6. the lever cap
+{
+  U.end(); U.start({ nat:'IRE', cat:'men', seed:8 }); U.announce();
+  const hc = U.get(), f = U.ahead(hc), s = U.sheet(hc), zero = U.sideFor(hc, f, s, 0);
+  let worst = 0;
+  for (const m of [-1, -0.75, -0.5, -0.25, 0.25, 0.5, 0.75, 1]) { const r = U.sideFor(hc, f, s, m); for (const k of U.KEYS) worst = Math.max(worst, Math.abs(r[k] - zero[k])); }
+  ok(worst <= U.HC.mood + 1e-9, `the lever cap: a talk moves no ability more than ${U.HC.mood} from the side with no mood (at most ${Math.round(worst*10000)/10000})`);
+  // a half-time talk that lands (or backfires), and a plan, in Watch: the levers the model is given
+  let found = null;
+  for (const [nat, seed] of [['IRE', 8], ['ENG', 5], ['FRA', 12], ['WAL', 9], ['SCO', 6], ['ITA', 7]]) {
+    for (const id of ['lift', 'demand', 'keep']) {
+      U.end(); U.start({ nat, cat:'men', seed }); U.announce(); U.watchGo(); until(w => w.mode === 'half'); U.watchTalkTap(id); U.watchPanel('tactics'); U.watchPlanTap('wide');
+      const J = U.get(), L = J.live, s = L.s || U.sheet(J), lv = U.watchLevers(J, U.ahead(J), s, L.w);
+      if (lv.some(x => x.row)) { found = { lv, zero:U.sideFor(J, U.ahead(J), s, 0), m1:L.w.ht.m1, tag:`${nat} ${id}` }; }
+      U.watchFinishTap(); if (found) break;
+    }
+    if (found) break;
+  }
+  ok(!!found, `a half-time talk in Watch that moved the mood (${found && found.tag}, mood ${found && found.m1})`);
+  if (found) {
+    const rows = found.lv.filter(x => x.row), plans = found.lv.filter(x => x.plan);
+    ok(plans.length === 1 && plans.every(x => !x.row && !U.KEYS.some(k => k in x)), 'a plan carries no abilities: only its name and when');
+    const most = Math.max(...rows.flatMap(x => U.KEYS.map(k => Math.abs(x.row[k] - found.zero[k]))));
+    ok(rows.length === 1 && most > 0 && most <= U.HC.mood + 1e-9, `the half-time talk's row moves the side, at most ${U.HC.mood} from no mood (${Math.round(most*10000)/10000})`);
+  }
+  ok(Object.values(U.PLANS).every(p => !U.KEYS.some(k => k in p)), 'and no plan in the model names an ability');
+}
+
+// 7. two changes a half
+{
+  U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); U.watchGo(); until(w => w.at >= 6);
+  U.watchPanel('tactics');
+  const side = () => $('hw-side').innerHTML, at = () => U.watchState().at, said = () => (side().match(/id="hw-said"[^>]*>([^<]*)</) || [])[1] || '', pressed = () => (side().match(/data-plan="(\w+)" aria-pressed="true"/) || [])[1];
+  const a = U.watchPlan('wide', at()), same = U.watchPlan('wide', at()), b = U.watchPlan('direct', at() + 2), c = U.watchPlan('territory', at() + 3);
+  ok(a.ok && a.left === 1 && same.same && same.left === 1 && b.ok && b.left === 0, 'two changes in the first half (the same plan again is no change)');
+  ok(c.refused && U.watchPlanNow(U.get().live.w) === 'direct', 'a third refused, the plan kept');
+  U.watchPanel('stats'); U.watchPanel('tactics'); U.watchPlanTap('standard');
+  ok(/two changes a half/.test(said()) && pressed() === 'direct' && /No changes left this half/.test(side()), `refused visibly: "${said()}", the second change still pressed, "No changes left this half"`);
+  until(w => w.mode === 'half'); U.watchPanel('tactics');
+  ok(/2 changes left this half/.test(side()), 'the second half has its own two (a change at the half-time whistle counts for it)');
+  U.watchPlanTap('territory'); ok(U.watchState().mode === 'tactics' && pressed() === 'territory' && /from the next phase/.test(said()), 'a change at half time made, in words');
+  U.watchFinishTap();
+}
+
+// 8. no substitutions anywhere
+{
+  const SUB = /\b(sub|subs|substitut\w*|replacement\w*|bench|interchange\w*|swap\w*)\b/i;
+  const html = read('index.html'), sec = (html.match(/<section class="screen hw-screen" id="s-coach-watch"[\s\S]*?<\/section>/) || [''])[0];
+  const strings = f => [...read(f).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '').matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)].map(m => m[2]);
+  ok(sec && !SUB.test(sec.replace(/<[^>]*>/g, ' ')) && !/data-sub|hw-sub/.test(sec), 'the Watch screen\'s markup offers no substitution');
+  ok(!['src/ui-coach-watch.js', 'src/coach-watch.js'].some(f => strings(f).some(s => SUB.test(s))), 'and no word of its code does');
+  U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); U.watchGo(); until(w => w.at >= 10);
+  const shown = () => [$('hw-side').innerHTML, $('hw-tick').textContent, $('hw-half').textContent, $('hw-speed').innerHTML].join(' ');
+  const seen = []; for (const mode of ['stats', 'tactics', 'unit']) { U.watchPanel(mode, 1); seen.push(shown()); }
+  until(w => w.mode === 'half'); seen.push(shown()); until(w => w.mode === 'full'); seen.push(shown());
+  ok(!seen.some(h => SUB.test(h.replace(/<[^>]*>/g, ' '))), 'nor any panel as it is drawn: the battles, Tactics, a battle\'s players, half time, full time');
+  U.watchFinishTap();
+}
+
+// 9. Kids
+{
+  st.kids = true; st.diff = 0;
+  U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); const sw0 = U.get().pool.map(m => m.sw).join();
+  U.watchGo(); until(w => w.at >= 8);
+  ok(!/id="hw-tac"|Tactics/.test($('hw-side').innerHTML), 'Kids: no Tactics on the Watch screen');
+  U.watchPanel('tactics'); ok(U.watchState().mode === 'stats' && U.watchPlan('wide', U.watchState().at) === null, 'Kids: Tactics cannot be opened and no plan is taken');
+  until(w => w.mode === 'half');
+  ok(/data-talk=/.test($('hw-side').innerHTML) && !/id="hw-tac"/.test($('hw-side').innerHTML), 'Kids: the half-time talk is there, Tactics is not');
+  U.watchTalkTap('keep'); ok(!!U.watchState().talk, 'Kids: the talk given');
+  until(w => w.mode === 'full'); U.watchFinishTap();
+  ok(U.get().pool.map(m => m.sw).join() === sw0, 'Kids: no start counted under Watch');
+  ok(!/coaching|bonus/i.test($('hr-news').innerHTML), 'Kids: nothing about growth or a bonus on the result');
+  st.kids = false; st.diff = 1;
+}
+
+// 10. the words
+{
+  const MONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|transfers?|contracts?|sponsors?|sponsorship|pay|paid|prices?|buy|sell|sold|bought|coins?|funds?|bonus(es)?|deals?)\b|[£$€¥]\s*\d/i;
+  const GENDER = /\b(?:he|his|him|himself|she|her|hers|herself|man|men|guy|guys|lad|lads|chap)\b/i;
+  const NEW = [];
+  for (const f of ['src/coach-watch.js', 'src/ui-coach-watch.js']) { const s = read(f).replace(/\/\*[\s\S]*?\*\//g, ''); for (const m of s.matchAll(/\b(?:T_|K_)\((['"])((?:\\.|(?!\1).)*)\1/g)) NEW.push(m[2]); for (const m of s.matchAll(/\bTN_\([^,]+,\s*(['"])((?:\\.|(?!\1).)*)\1,\s*(['"])((?:\\.|(?!\3).)*)\3/g)) NEW.push(m[2], m[4]); }
+  for (const m of (read('index.html').match(/<section class="screen hw-screen" id="s-coach-watch"[\s\S]*?<\/section>/) || [''])[0].matchAll(/>([^<]*[A-Za-z][^<]*)</g)) NEW.push(m[1].trim());
+  NEW.push('Watch##a Head Coach Test, from the stand', 'The pitch from above');
+  const words = [...new Set(NEW)], plain = words.map(p => p.replace(/##.*/, ''));
+  ok(words.length >= 40, `Stage 5's ${words.length} phrases found`);
+  ok(!plain.some(p => MONEY.test(p)), `no money word${plain.filter(p => MONEY.test(p)).map(p => ': ' + p).join('')}`);
+  ok(!plain.some(p => GENDER.test(p)), `nothing gendered${plain.filter(p => GENDER.test(p)).map(p => ': ' + p).join('')}`);
+  ok(!words.some(p => /\u2014/.test(p)), 'no em dash');
+  for (const code of ['fr', 'es', 'it', 'ja']) {
+    const W = T.lang.WORDS[code] || {}, miss = words.filter(p => !Object.hasOwn(W, p));
+    ok(!miss.length, `${code}: every phrase translated${miss.length ? ' (missing ' + miss.join(', ') + ')' : ''}`);
+    ok(!Object.entries(W).some(([k, v]) => words.includes(k) && /\u2014/.test(v)), `${code}: no em dash in them`);
+  }
+}
+
+// 11. in Chromium
+await (async () => {
+  const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default;
+  const { fileURLToPath } = await import('node:url'), { resultsServe } = await import('./results-serve.mjs');
+  let chrome = null; try { chrome = createRequire(import.meta.url)('playwright').chromium; } catch (e) { /* not here */ }
+  if (process.env.NO_BROWSER || !chrome) { console.log('skip the browser checks' + (chrome ? ' (NO_BROWSER set)' : ': Playwright is not installed')); return; }
+  let browser; try { browser = await chrome.launch(); } catch (e) { console.log('skip the browser checks: Chromium would not start (' + e.message.split('\n')[0] + ')'); return; }
+  const dir = fileURLToPath(new URL('../', import.meta.url)), wait = ms => new Promise(r => setTimeout(r, ms));
+  const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.json':'application/json', '.webmanifest':'application/manifest+json' };
+  const server = http.createServer((req, res) => {
+    if (resultsServe(req.url, res)) return;
+    const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
+    if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const SAVE = { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } };
+  const open = async (w, h, o = {}) => {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block', reducedMotion:o.calm ? 'reduce' : 'no-preference' });
+    const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
+    await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+    return { ctx, page, errors };
+  };
+  const state = page => page.evaluate(() => { const C = window.__tryline.coach, W = C.watchState(), f = document.querySelector('.padfocus'); return { mode:W && W.mode, paused:W && W.paused, plan:C.watchLive() ? C.watchPlanNow(C.watchLive().w) : null, talk:W && W.talk ? W.talk.id : null, focus:f ? f.id || f.dataset.plan || f.dataset.talk || f.dataset.unit || f.className : null, shown:!document.getElementById('s-coach-watch').hidden, result:!document.getElementById('s-coach-result').hidden }; });
+  const fits = page => page.evaluate(() => {
+    const vis = e => e && !e.hidden && e.offsetParent !== null && e.getBoundingClientRect().width > 0, out = [], S = document.getElementById('s-coach-watch');
+    if (S.scrollHeight - S.clientHeight > 1 || S.scrollWidth - S.clientWidth > 1) out.push('the screen scrolls');
+    for (const e of S.querySelectorAll('.btn, [data-fit], .lbl, .hw-said, .hw-note, .hw-stats dt, .hw-unit span')) {
+      if (!vis(e)) continue; const r = e.getBoundingClientRect();
+      if (e.scrollWidth > e.clientWidth + 1 || r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1) out.push((e.id || e.dataset.plan || e.dataset.talk || e.className) + ' cut');
+      if (e.matches('button') && r.height < 43.5) out.push((e.id || e.dataset.plan || e.dataset.talk || e.dataset.unit) + ' ' + Math.round(r.height) + 'px tall');
+    }
+    const side = document.getElementById('hw-side'); if (side.scrollHeight - side.clientHeight > 1) out.push('the panel overflows');
+    return out;
+  });
+  const frames = (page, n, dt = 0.5) => page.evaluate(([n, dt]) => { const C = window.__tryline.coach; for (let i = 0; i < n && C.watchState(); i++) C.watchFrame(dt); }, [n, dt]);
+  const to = (page, mode) => page.evaluate(mode => { const C = window.__tryline.coach; for (let i = 0; i < 20000 && C.watchState() && C.watchState().mode !== mode; i++) C.watchFrame(0.5); return C.watchState() && C.watchState().mode; }, mode);
+  const reach = async (page, from, want, dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]]) => {
+    await page.evaluate(id => window.__tryline.home.ring(document.getElementById(id) || document.querySelector(id)), from);
+    for (const [dx, dy] of dirs) for (let i = 0; i < 8; i++) { const f = (await state(page)).focus; if (want(f)) return f; await page.evaluate(([dx, dy]) => window.__tryline.navMove(0, dx, dy), [dx, dy]); }
+    const f = (await state(page)).focus; return want(f) ? f : null;
+  };
+  try {
+    for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+      const { ctx, page, errors } = await open(w, h), kind = `${w}x${h}`;
+      await page.evaluate(() => { const C = window.__tryline.coach; C.end(); C.start({ nat:'ENG', cat:'men', seed:5 }); C.announce(); C.sheetOpen(); document.getElementById('hz-acts').scrollIntoView({ block:'end' }); });
+      const acts = await page.evaluate(() => [...document.querySelectorAll('#hz-acts .btn')].map(b => { const r = b.getBoundingClientRect(); return [b.id, Math.round(r.height), b.scrollWidth <= b.clientWidth + 1]; }));
+      ok(acts.map(a => a[0]).join() === 'hz-play,hz-watch,hz-sim' && acts.every(a => a[1] >= 44 && a[2]), `${kind}: the team sheet offers Play, Watch and Instant, each whole and 44px (${acts.map(a => a[1]).join('/')})`);
+      const p = await page.evaluate(() => { const r = document.getElementById('hz-watch').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+      await page.evaluate(() => window.__tryline.coach.sheetOpen()); await page.evaluate(() => document.getElementById('hz-acts').scrollIntoView({ block:'end' }));
+      await page.touchscreen.tap(p.x, p.y); await wait(60);
+      ok(!(await state(page)).shown, `${kind}: a tap on Watch as the sheet comes up is held`);
+      await wait(500); await page.touchscreen.tap(p.x, p.y); await wait(120);
+      const s0 = await state(page);
+      ok(s0.shown && s0.mode === 'stats', `${kind}: Watch opens the pitch from the stand`);
+      const q = await page.evaluate(() => { const r = document.getElementById('hw-tac').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+      await page.touchscreen.tap(q.x, q.y); await wait(60);
+      ok((await state(page)).mode === 'stats', `${kind}: a tap on Tactics as the screen comes up is held`);
+      await wait(500); await frames(page, 30);
+      const f0 = await fits(page); ok(!f0.length, `${kind}: the screen fits, nothing cut, every button 44px${f0.length ? ' (' + f0.join(', ') + ')' : ''}`);
+      // a controller: to Tactics, a plan, A; then Escape (Back) and Escape again (Pause)
+      const tac = await reach(page, '#hw-speed', f => f === 'hw-tac' || /hw-tac/.test(f || ''), [[0, 1], [1, 0], [0, 1]]);
+      ok(!!tac, `${kind}: a controller reaches Tactics`);
+      await page.evaluate(() => window.__tryline.navPress(0)); await wait(80);
+      const s1 = await state(page); ok(s1.mode === 'tactics' && s1.focus === 'standard', `${kind}: A opens Tactics, the ring on the plan in use (${s1.focus})`);
+      const f1 = await fits(page); ok(!f1.length, `${kind}: Tactics fits${f1.length ? ' (' + f1.join(', ') + ')' : ''}`);
+      await wait(500); const wide = await reach(page, '#hw-side [data-plan="standard"]', f => f === 'wide', [[0, 1], [1, 0], [0, -1]]);
+      await page.evaluate(() => window.__tryline.navPress(0)); await wait(80);
+      ok(wide === 'wide' && (await state(page)).plan === 'wide', `${kind}: a controller changes the plan to Play Wide`);
+      await page.keyboard.press('Escape'); await wait(80);
+      ok((await state(page)).mode === 'stats', `${kind}: Escape closes Tactics`);
+      await page.keyboard.press('Escape'); await wait(80);
+      ok((await state(page)).paused === true, `${kind}: Escape then pauses`);
+      await wait(500); await page.evaluate(() => window.__tryline.navBack(0)); await wait(80);
+      ok((await state(page)).paused === false, `${kind}: and B plays on`);
+      await page.evaluate(() => window.__tryline.coach.watchPanel('unit', 0)); await wait(60);
+      const f2 = await fits(page); ok((await state(page)).mode === 'unit' && !f2.length, `${kind}: a battle's players fit${f2.length ? ' (' + f2.join(', ') + ')' : ''}`);
+      await wait(500); await page.evaluate(() => window.__tryline.navBack(0)); await wait(60);
+      ok((await state(page)).mode === 'stats', `${kind}: B closes a battle's players`);
+      // half time: the talk by controller, then Second Half
+      ok(await to(page, 'half') === 'half', `${kind}: half time comes`);
+      const f3 = await fits(page); ok(!f3.length, `${kind}: half time fits${f3.length ? ' (' + f3.join(', ') + ')' : ''}`);
+      await wait(500);
+      const talk = await reach(page, '#hw-go', f => ['keep', 'lift', 'demand'].includes(f), [[0, -1], [-1, 0], [0, -1]]);
+      await page.evaluate(() => window.__tryline.navPress(0)); await wait(80);
+      const s3 = await state(page); ok(!!talk && s3.talk === talk && s3.focus === 'hw-go', `${kind}: a controller gives the half-time talk (${talk}), the ring moves on to Second Half`);
+      const f4 = await fits(page); ok(!f4.length, `${kind}: how it landed fits${f4.length ? ' (' + f4.join(', ') + ')' : ''}`);
+      await wait(500); await page.evaluate(() => window.__tryline.navPress(0)); await wait(80);
+      ok((await state(page)).mode === 'stats', `${kind}: Second Half plays on`);
+      ok(await to(page, 'full') === 'full', `${kind}: full time comes`);
+      const f5 = await fits(page); ok(!f5.length, `${kind}: full time fits${f5.length ? ' (' + f5.join(', ') + ')' : ''}`);
+      await wait(500); await page.keyboard.press('Escape'); await wait(120);
+      const s5 = await state(page); ok(s5.result && await page.evaluate(() => !document.getElementById('hr-talk').hidden), `${kind}: Escape goes on to the result, with the Full-Time Talk`);
+      ok(!errors.length, `${kind}: no page errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
+      await ctx.close();
+    }
+    // reduced motion: the dots jump to their places
+    for (const calm of [true, false]) {
+      const { ctx, page } = await open(844, 390, { calm });
+      const moved = await page.evaluate(() => {
+        const C = window.__tryline.coach; C.end(); C.start({ nat:'ENG', cat:'men', seed:5 }); C.announce(); C.watchGo(); C.watchFrame(0.016);
+        for (let i = 0; i < 400 && C.watchState().at < 6; i++) C.watchFrame(0.25);
+        const W = C.watchState(), before = JSON.stringify(W.pos); C.watchFrame(0.016);
+        const want = C.watchPlace(W.m.events[W.at - 1], W.at).p; return { snap:JSON.stringify(W.pos) === JSON.stringify(want), before };
+      });
+      ok(calm ? moved.snap : !moved.snap, calm ? 'reduced motion asked for: the dots jump to their places' : 'and without it they glide');
+      await ctx.close();
+    }
+  } finally { await browser.close(); server.close(); }
+})();
+
+console.log(`Head Coach Watch: ${passed} passed, ${failed} failed (${secs()})`);
+process.exit(failed ? 1 : 0);
