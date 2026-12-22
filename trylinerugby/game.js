@@ -20069,13 +20069,15 @@ function modelTally(events, win) {
    - Retirement: each player has a hidden peak age (pk, 31 to 33). At each close season, after everyone is a year older, retireRoll decides
      who retires at the end of the coming season, and his sheet says "Thinking of Retiring" (rt) all season; at the next close season he goes.
      35% after the season he plays at pk, 60% after pk+1, always after pk+2, and nobody plays past 35. A man forced out by his age with no
-     warning (a save edited by hand, a season after Kids) still goes. The age the close season shows for a retired player is his last
+     warning (a save edited by hand) still goes. The age the close season shows for a retired player is his last
      season's (before Stage 6a, the age he would have been).
    - Skip Ahead also stops for a three-star youngster joining the Under-20s, and its summary lists who was promoted.
    - All of it from the job's seed and the year (hcYearSeed), so Skip Ahead and a save always give the same intake and the same warnings.
-   - Kids: the owner's decisions say nothing of the Under-20s or retirement on Kids, so Kids stays as it was: no Under-20s and no warnings,
-     today's odds (32 to 34) and today's academy at every close season. A list already held is kept as it is, and Start Year still promotes
-     what was picked and lets a 21-year-old go.
+   - Kids: the owner's decisions say nothing of the Under-20s or retirement on Kids, so Kids stays as it was: no Under-20s and no warnings
+     shown, today's odds (32 to 34) and today's academy at every close season. Kids' odds are rolled a season ahead like the warnings, and
+     a warning is kept either way, so switching Kids on or off mid-career never retires an unwarned player on the adult game nor keeps a
+     warned one (the review of Stage 6a). A list already held waits as it is on Kids (no ageing, growth, intake or promotion); Start Year
+     on Kids promotes nobody, and a 21-year-old still goes.
    - An older save: each player's pk from the seed and his id, the same as a new job's would be; his warning rolled as the last close
      season would have; no Under-20s until the next close season brings its first intake.
    ========================================================= */
@@ -20150,7 +20152,7 @@ function hcNew(o) {
    job's own stream for year 0. On Kids no Under-20s (Kids as it was). */
 function hcYouthStart(hc, nat) {
   const seed = hcYearSeed(hc, 0);
-  for (const m of hc.pool) m.rt = retireRoll(m, seed);
+  for (const m of hc.pool) m.rt = hcWarnRoll(m, seed, hcKidsOn());
   if (!hcKidsOn()) youthIntake(hc, { n:HC.u20.start, row:hcRow(nat), nat:nat.id, ages:[HC.u20.ages[0], HC.u20.out - 1], seed });
 }
 function hcStart(o) {                                  // Start on the new job's screen
@@ -20788,8 +20790,14 @@ function hcAdvance() {
 /* The close season. Since Stage 6a (above): the Under-20s' season on the list as it played it; the players warned last close season retire
    (and anyone his age forces out); everyone grows or declines and is a year older, the Under-20s half as fast again; the warnings for the
    coming season; the Under-20s' intake. Promotion, the 21-year-olds leaving and the academy wait for Start Year (hcYouthOn). On Kids it is
-   as before Stage 6a: retirements by age and room (HC.retire), then the academy, two or three, more if the pool is short. All drawn from
-   the job's stream for the year (hcYearSeed). The report is for its one screen. */
+   as before Stage 6a: retirements by today's odds (32, 33, 34: HC.retire) and room, then the academy, two or three, more if the pool is
+   short; Kids' odds are rolled a season ahead as the warnings are (never shown), so the warned go whichever level the next close season is
+   played on. All drawn from the job's stream for the year (hcYearSeed). The report is for its one screen. */
+/* The warning for the coming season (rt): his own peak age, or on Kids today's odds (35% after the season at 31, 60% at 32, always at 33,
+   which are a peak of 31's), so a player warned is the one who goes whichever of the two the next close season is on (the review of
+   Stage 6a: a season on Kids cleared the warnings, and the season after it retired players nobody had warned). */
+const hcKidsAge = m => ({ id:m.id, age:m.age, pk:HC.pk[0] });
+const hcWarnRoll = (m, seed, kids) => retireRoll(kids ? hcKidsAge(m) : m, seed);
 /* A man who retires, as the close season lists him: his name, his last season's age, caps, shirt, and his skills and second shirt for his
    sheet (an older save's list has no skills: his sheet then shows who he was without the breakdown). */
 const hcRetiredOf = m => ({ s:hcName(m), age:m.age, caps:m.caps, pos:m.pos, ...(m.alt && m.alt !== m.pos ? { alt:m.alt } : null), sk:m.sk.slice() });
@@ -20799,9 +20807,10 @@ function hcYearEnd(hc) {
   let academy = [], fresh = [], u20 = null;
   const out = m => { retired.push(hcRetiredOf(m)); hc.pool.splice(hc.pool.indexOf(m), 1); };
   if (kids) {
+    // the warned go (warned on Kids at today's odds, or before Kids came on at their own), anyone 34 at this close season, and room as before
     const crowded = () => hc.pool.length > HC.pool;
     for (const m of hc.pool.slice()) {
-      const age = m.age + 1, go = R() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && crowded() && R() < 0.5);
+      const go = m.rt || hcRetireOdds(hcKidsAge(m)) >= 1 || (m.age + 1 >= HC.old && m.st === 0 && crowded() && R() < 0.5);
       if (go && hc.pool.length > HC.xi) out(m);
     }
     let n = Math.max(HC.academy[0] + (R() < 0.5 ? 1 : 0), HC.pool - hc.pool.length);
@@ -20810,14 +20819,15 @@ function hcYearEnd(hc) {
       if (!m) { n = Math.max(0, HC.max - hc.pool.length); break; }
       out(m);
     }
-    for (const m of hc.pool) { hcDevelop(m, row); m.rt = false; }
+    for (const m of hc.pool) hcDevelop(m, row);
+    for (const m of hc.pool) m.rt = hcWarnRoll(m, seed, true);   // never shown on Kids: kept so a season after Kids is switched off is warned
     academy = n > 0 ? hcAcademy(hc, nat, n) : [];
   } else {
     u20 = hcYouthSeason(hc, R);
     for (const m of hc.pool.slice()) if ((m.rt || hcRetireOdds(m) >= 1) && hc.pool.length > HC.xi) out(m);
     for (const m of hc.pool) hcDevelop(m, row);
     for (const m of hc.youth) hcDevelop(m, row, HC.u20.grow);
-    for (const m of hc.pool) m.rt = retireRoll(m, seed);
+    for (const m of hc.pool) m.rt = hcWarnRoll(m, seed, false);
     // never a name retired this close season: its screen would seem to list one player twice (a name retired in an earlier year may come
     // back, as surnames do)
     fresh = youthIntake(hc, { row, nat:nat.id, seed, avoid:retired.map(r => r.s) });
@@ -20871,7 +20881,9 @@ function hcYouthAuto(hc) {
    pool is still short of HC.pool. Before the year moves on (the academy's men start in the new year). */
 function hcYouthOn(hc) {
   if (!Array.isArray(hc.youth)) hc.youth = [];
-  const up = youthPromote(hc, (hc.report && hc.report.up) || []), gone = hc.youth.filter(m => m.age >= HC.u20.out), nat = hcNation(hc);
+  // on Kids nobody is promoted, whatever was picked before Kids came on (the review of Stage 6a: a Kids Start Year promoted them); a
+  // 21-year-old still goes, as the close season told him
+  const up = hcKidsOn() ? [] : youthPromote(hc, (hc.report && hc.report.up) || []), gone = hc.youth.filter(m => m.age >= HC.u20.out), nat = hcNation(hc);
   hc.youth = hc.youth.filter(m => m.age < HC.u20.out);
   const n = HC.pool - hc.pool.length, academy = n > 0 && nat ? hcAcademy(hc, nat, n) : [];
   return { up, gone, academy };

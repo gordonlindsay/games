@@ -15,8 +15,9 @@
 //   6. saves: a new job's read back key for key, the close season with picks, an older save (no peak ages, warnings or Under-20s) loading
 //      with the same peak ages a new job has and its keys exactly the list, broken fields cleaned
 //   7. determinism: the same seed the same intake and warnings; the year's end and Start Year drawing nothing from the game's rnd
-//   8. Kids (the owner's decisions say nothing of the Under-20s on Kids, so Kids is as it was): no Under-20s, no warnings, the academy at
-//      every close season, Promote refused, a list already held kept as it is
+//   8. Kids (the owner's decisions say nothing of the Under-20s on Kids, so Kids is as it was): no Under-20s, no warnings shown, the academy
+//      at every close season, Promote refused, a list already held kept as it is; today's odds rolled a season ahead; a season on Kids
+//      mid-career keeping every warning true and every retirement warned; Start Year on Kids promoting nobody
 //   9. Skip Ahead's stop for a three-star youngster, and switched off
 //  10. the screens, headless: the close season's Under-20s line and list, Promote held as it comes up (careerTapEarly), then pressed and
 //      taken back; Thinking of Retiring on the close season and on a player's sheet; an Under-20's sheet; Kids' close season as it was
@@ -254,12 +255,54 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   ok(H.get().youth.length === 0, 'Kids: a new job has no Under-20s');
   until('close'); let j = H.get(), R = j.report;
   const acad = R.academy.map(id => H.man(j, id));
-  ok(!R.fresh.length && R.u20 === null && R.academy.length >= H.HC.academy[0] && acad.every(m => m && m.caps === 0 && m.age >= H.HC.youth[0] && m.age <= H.HC.youth[1]) && j.pool.every(m => !m.rt),
-    `Kids' close season as it was: the academy (${R.academy.length}, aged ${acad.map(m => m.age).join(', ')}), no intake, no Under-20s season, no warnings`);
+  ok(!R.fresh.length && R.u20 === null && R.academy.length >= H.HC.academy[0] && acad.every(m => m && m.caps === 0 && m.age >= H.HC.youth[0] && m.age <= H.HC.youth[1]),
+    `Kids' close season as it was: the academy (${R.academy.length}, aged ${acad.map(m => m.age).join(', ')}), no intake, no Under-20s season`);
   ok(j.pool.length >= H.HC.pool && j.pool.length <= H.HC.max && R.retired.every(r => r.age >= 31 || r.age >= 29), `the pool after it (${j.pool.length}), today's retirements (${R.retired.map(r => r.age).join(', ') || 'none'})`);
   ok(!H.youthPick(1) && H.youthAuto(j).length === 0, 'Kids: no Promote, and Pick For Me promotes nobody');
   H.hub(); const body = $('hy-body').innerHTML;
   ok(/Academy/.test(body) && !/Under-20s/.test(body) && !$('hy-prog').innerHTML.includes('hy-up'), 'Kids: the close season shows the academy, no Under-20s and no Promote');
+  const kw = j.pool.find(m => m.rt) || Object.assign(j.pool[0], { rt:true }); H.hub();
+  ok(!/Thinking of Retiring/.test($('hy-body').innerHTML), 'Kids: no warning on the close season');
+  H.manOpen(kw.id, { to:'close' }); ok(!/Thinking of Retiring/.test($('hn-card').innerHTML), 'Kids: none on a player\'s sheet'); H.manBack();
+  // Kids' odds are today's, rolled a season ahead like the warnings (the review of Stage 6a): on Kids, ten years on 24 jobs, the share
+  // rolled to go by age is 35% at 31, 60% at 32 and all at 33 (today's 32, 33 and 34 at the close season), every one of them goes, and
+  // nobody plays at 34; each share within three standard errors of its odds (on 8 jobs the share at 31 was 47% of 70, by chance; on 48,
+  // 37.6% of 354)
+  { const by = new Map(), add = (a, y) => { const c = by.get(a) || [0, 0]; c[0]++; if (y) c[1]++; by.set(a, c); }; let rolled = 0, went = 0, oldest = 0;
+    for (let seed = 1; seed <= 24; seed++) {
+      reseed(700 + seed); clock(); fresh(['ENG', 'FRA', 'NZL', 'IRE', 'WAL', 'SCO', 'ITA', 'RSA'][seed % 8], seed);
+      for (let y = 1; y <= 10; y++) {
+        let k = H.get(); for (const m of k.pool) { add(m.age, m.rt); oldest = Math.max(oldest, m.age); }
+        const w = k.pool.filter(m => m.rt).map(m => m.id);
+        until('close'); k = H.get(); rolled += w.length; went += w.filter(id => !H.man(k, id)).length; H.newYear();
+      }
+    }
+    const r = a => (by.get(a) || [0, 0]), share = a => r(a)[1]/Math.max(1, r(a)[0]), near = (a, p) => r(a)[0] >= 20 && Math.abs(share(a) - p) <= 3*Math.sqrt(p*(1 - p)/r(a)[0]);   // within three standard errors
+    ok(near(31, 0.35) && near(32, 0.6) && share(33) === 1 && [...by].every(([a, c]) => a >= 31 || !c[1]) && rolled === went && oldest <= 33,
+      `Kids' odds rolled a season ahead: at 31 ${pct(r(31)[1], r(31)[0])} of ${r(31)[0]}, at 32 ${pct(r(32)[1], r(32)[0])} of ${r(32)[0]}, at 33 ${pct(r(33)[1], r(33)[0])} of ${r(33)[0]}, none younger; ${went} of ${rolled} went at the next close season; the oldest ${oldest}`); }
+  // a season on Kids mid-career and back (the review of Stage 6a: Kids cleared the warnings, so 4 warned players stayed and the season after
+  // retired one nobody had warned): every warning still comes true and every retirement is still warned
+  { let w5 = 0, w5gone = 0, after = 0, warnedGone = 0, w6 = 0, w6gone = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      st.kids = false; st.diff = 1; reseed(800 + seed); clock(); fresh('ENG', seed);
+      for (let y = 1; y <= 4; y++) { until('close'); H.youthAuto(H.get()); H.newYear(); }
+      st.kids = true; st.diff = 0;
+      let k = H.get(); const a = k.pool.filter(m => m.rt).map(m => m.id);
+      until('close'); k = H.get(); w5 += a.length; w5gone += a.filter(id => !H.man(k, id)).length;
+      H.newYear(); st.kids = false; st.diff = 1;
+      k = H.get(); const b = new Set(k.pool.filter(m => m.rt).map(m => m.id)), ids = k.pool.map(m => m.id);
+      until('close'); k = H.get(); const gone = ids.filter(id => !H.man(k, id));
+      after += gone.length; warnedGone += gone.filter(id => b.has(id)).length; w6 += b.size; w6gone += [...b].filter(id => !H.man(k, id)).length;
+    }
+    ok(w5 > 0 && w5gone === w5, `Kids on for year 5 of 12 jobs: all ${w5} warned before it went at its close season (${w5gone})`);
+    ok(after > 0 && warnedGone === after && w6gone === w6, `and the adult year after it: ${after} retired, every one warned (${warnedGone}), every warning true (${w6gone} of ${w6})`); }
+  // Start Year on Kids: nobody promoted, whatever was picked before Kids came on; a 21-year-old still goes
+  st.kids = false; st.diff = 1; reseed(3); clock(); fresh('ENG', 3); until('close'); j = H.get();
+  while (j.youth.length < 3) H.youthIntake(j, { n:1, row:H.row(H.nation(j)), nat:j.nat, seed:j.youth.length + 90 });
+  const picks = j.youth.slice(0, 2).map(m => { m.age = U20.out - 2; return m.id; }), last = j.youth[2]; last.age = U20.out; picks.forEach(id => H.youthPick(id));
+  st.kids = true; st.diff = 0; H.newYear(); j = H.get();
+  ok(picks.length === 2 && picks.every(id => H.youthMan(j, id) && !H.man(j, id)) && !H.youthMan(j, last.id) && !H.man(j, last.id),
+    'Start Year on Kids: the two picked before Kids came on stay on the list, the 21-year-old goes');
   st.kids = false; reseed(3); clock(); fresh('IRE', 4); const kept = canon(H.get().youth);
   st.kids = true; until('close');
   ok(canon(H.get().youth) === kept && !H.get().report.fresh.length, 'a list held when Kids comes on: kept as it is');
