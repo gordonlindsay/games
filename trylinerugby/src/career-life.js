@@ -267,6 +267,65 @@ function careerTapEarly(e, at) {
   if (held) careerHeldAt = now;
   return held;
 }
+/* (21 Dec 2026, the owner: "fix it now") The same tap read twice on every other screen: a quick double tap on Head Coach's Pick Team
+   moved the captain's armband on the team sheet that came up under it, Take the Job opened Pick Squad, Squad opened a man's page, and
+   the My Career page's buttons and Announce Squad pressed what came up next. One hold now covers every screen change, by the rule above:
+   each screen (showScreen, src/ui-match.js), each card (.modal) and each of the home's steps, as it comes up, holds a pointer's or a
+   controller's press on itself for CAREER_PICK_HOLD, and a mash for as long as it goes on (careerTapEarly); the keyboard's Enter never.
+   A held click goes no further than the document: no button's listener, no tap sound, no box ticked. The card and Squad Day keep their own
+   checks, the same rule from the same moment. A screen that comes up with no press behind it (the game's own start, a tool's or the app's
+   own call, a key) has no tap to read twice, so it holds nothing: it holds when it comes up within the hold of a finger going down or
+   lifting, or inside a controller's press (a thumb held on the match's stick for longer is no tap, so a card that comes up under it holds
+   nothing). Each is marked the moment it comes up (its hidden set false), not afterwards, so a screen is never put down to a press that
+   came after it; and a card put away marks what it covered, which comes up under the finger. As the Filter has it (FL_TAP, ui-menus.js),
+   a finger's new press only counts as the double tap's second near the first (TAP_NEAR px): one aimed somewhere else at once is meant.
+   tools/taps.mjs double-taps every button that changes screen. */
+const tapShown = new Map();                          // a screen, a card or a home step that came up with a press behind it: when, and where that press began (none: a controller's)
+const TAP_NEAR = 48;                                 // px: as near as a double tap's second lands to its first (FL_TAP.near)
+let tapDown = null;                                  // where the last finger or mouse press began
+document.addEventListener('pointerdown', e => { tapDown = { x:+e.clientX || 0, y:+e.clientY || 0 }; }, true);
+const TAP_LAYERS = '.screen, .modal, #home-main, #home-side, #home-step, #ts-team, [id^="hp-"], #cr-ask, #cr-hub, #md-skip, #md-replay-close, #demo-skip';   // what comes up in a screen's place or over it: Career's card and its hub back after an answer, the match's Skip intro where Kick Off was
+function tapMark() {                                // a press behind what has just come up: when, and where it began; none, no press
+  const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing;
+  const finger = now - careerDownAt < CAREER_PICK_HOLD || (careerUpAt !== Infinity && now - careerUpAt < CAREER_PICK_HOLD);
+  return pad || finger ? { at:now, from:pad || !tapDown ? null : { x:tapDown.x, y:tapDown.y } } : null;
+}
+function tapUp(el) {                                 // and what it is in: a step of the home is the whole home new (its Back and its tabs say new things)
+  if (!el) return;
+  const mark = tapMark();
+  if (!mark) { tapShown.delete(el); return; }
+  for (let x = el; x; x = x.parentElement) if (typeof x.matches === 'function' && x.matches(TAP_LAYERS)) tapShown.set(x, mark);
+}
+/* The review of the hold (21 Dec 2026): a button that stays where it is but says a new thing is a new button under the finger too. Two
+   Player's team screen: Pick Farnham, then Pick Wimbledon, then Kick Off, all one button, so three quick taps picked both sides and kicked
+   off before the second player chose. Such a button is held as a screen that has just come up is (pickGo, src/ui-menus.js). */
+function tapHold(el) { const mark = el && tapMark(); if (mark) tapShown.set(el, mark); }
+{ const H = typeof HTMLElement === 'function' && Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
+  if (H && H.set && typeof document !== 'undefined' && document.querySelectorAll)   // each one's hidden, as the browser has it, and tapUp the moment it goes false
+    for (const el of document.querySelectorAll(TAP_LAYERS)) Object.defineProperty(el, 'hidden', { configurable:true, get() { return H.get.call(this); }, set(v) {
+      const was = H.get.call(this); H.set.call(this, v);
+      if (was && !v) tapUp(this);
+      else if (!was && v && this.classList.contains('modal')) tapUp(typeof navLayer === 'function' ? navLayer() : null);   // a card put away: what it covered is under the finger now (the Filter's, the Language's, Add Your Team's)
+    } });
+}
+/* The review of the hold (21 Dec 2026): a controller's first A on a screen that came up under its press only puts the ring on (navPress), with no
+   click to hold, so it started no mash: A mashed 250 to 350ms apart pressed the screen's own button with its third (Pick Team's Play, Pick
+   Squad's Announce Squad, Take the Job's Pick Squad). Such a press is held as a click would be: within the hold, or within a mash's. */
+function tapRing(layer) {
+  if (!layer) return;
+  const now = performance.now(); let m = null;
+  for (const [el, k] of tapShown) if ((!m || k.at > m.at) && !el.hidden && (el.contains(layer) || layer.contains(el))) m = k;   // what the ring would go on, or the card or step over it
+  if (m && (now - m.at < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD))) careerHeldAt = now;
+}
+document.addEventListener('click', e => {           // after the window's count (careerClicks) and a tap's second click eaten (src/input-touch.js), before any button's own
+  const t = e && e.target; if (!t || typeof t.closest !== 'function') return;
+  let m = null;
+  for (const [el, k] of tapShown) if ((!m || k.at > m.at) && !el.hidden && el.contains(t)) m = k;   // the newest of what it is on: a card over a screen, a step in the home
+  if (!m) return;
+  const pad = typeof navPressing !== 'undefined' && navPressing;
+  if (!pad && m.from && tapDown && careerDownAt > m.at && Math.hypot(tapDown.x - m.from.x, tapDown.y - m.from.y) > TAP_NEAR) return;   // a press begun since, somewhere else: meant
+  if (careerTapEarly(e, m.at)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
 /* (20 Dec 2026) The review: Play Match comes back where the card was, so a fast second tap on a choice (568x320, the picture's half)
    or Enter held on it (the key's repeat, once the focus has moved) started the match, past the hub and the reply. For a moment after
    an answer Play Match takes no click (careerLifeFresh, ui-career.js), and a repeated key never presses it. */

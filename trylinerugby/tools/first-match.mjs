@@ -20,11 +20,16 @@ try {
       const play = page.getByRole('button', { name:'Play a Quick Match', exact:true });
       assert.equal(await play.isVisible(), false);
       // re-pinned 20 Dec 2026 (several players on one phone): the setup opens on Your Union, then Your Name; Skip on each, as a person may
+      // (21 Dec 2026) each step comes up where the last was pressed, so for a moment it takes no tap (the hold, tapUp in src/career-life.js):
+      // a person looks before pressing again, and so does this
+      const look = () => page.waitForTimeout(500);
       await page.locator('#su-opts .su-union').first().waitFor({ state:'visible' });
       await page.locator('#su-skip').tap();
-      await page.locator('#su-name').waitFor({ state:'visible' });
+      await page.locator('#su-name').waitFor({ state:'visible' }); await look();
       await page.locator('#su-skip').tap();
+      await page.locator(`#su-opts [data-v="${age}"]`).waitFor({ state:'visible' }); await look();
       await page.locator(`#su-opts [data-v="${age}"]`).tap();
+      await play.waitFor({ state:'visible' }); await look();
       const box = await play.boundingBox();
       assert.ok(box && box.height >= 44 && box.x >= 0 && box.y >= 0 && box.x+box.width <= width+1 && box.y+box.height <= height+1, 'Quick Match fits the visible screen');
       await play.tap();

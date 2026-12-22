@@ -198,13 +198,26 @@ try {
   ok(lv.trip[1] >= -33, 'Trip can be heard on a small speaker (' + lv.trip[1].toFixed(1) + ' dB above 300 Hz)');
   ok(lv.tick[1] < lv.whistle[1] && lv.trip[1] < lv.whistle[1], 'and neither is louder than the whistle');
   // the recordings: each decoded by the browser itself, and each played through the real bus as loud as the recipe it replaces (so SOUND.level
-  // still means what it did): the loudest 50 ms, the crowd's swells by their loudest 400 ms, the bed by its RMS. Eight renders of each, and none clips
+  // still means what it did): the loudest 50 ms, the crowd's swells by their loudest 400 ms, the bed by its RMS, and none clips. (21 Dec 2026, the owner:
+  // "steady the check") Each side was eight renders with Math.random as it came, so the recording's take, its pitch and gain, and the recipe's own draws
+  // were new every run, and the recipes' white and pink noise (made once a page, from Math.random) too: catch read 2.1, tackle -2.5 and whiff -2.2 under
+  // a busy machine, then 0.3 to 0.6 on a re-run. Now the noise is made again from a fixed seed, every render draws from a seeded Math.random (the same
+  // seeds each run, put back before the render runs, so nothing else on the page draws from it), and the recording is each of its takes in turn, four
+  // seeds each, against the recipe's eight: the same figures every run, the 2 dB limit and the sounds as they were
   await snd.send('Runtime.evaluate', { expression:`window.__rec = (async () => { const rate = 48000;
     ac(); sndLoad(); for (let i = 0; i < 300 && SAMPLE.state !== 'done'; i++) await new Promise(r => setTimeout(r, 100));
     const win = (d, s) => { const n = Math.floor(rate*s); let sum = 0, b = 0; for (let i = 0; i < d.length; i++) { sum += d[i]*d[i]; if (i >= n) sum -= d[i - n]*d[i - n]; if (sum > b) b = sum; } return 10*Math.log10(Math.max(1e-12, b/n)); };
     const how = k => k === 'bed' ? (m => m.rmsDb) : (m => win(m.samples, ['roar', 'cheer', 'groan'].includes(k) ? 0.4 : 0.05));
     const out = { gain:SOUND.crowd.gain, rouse:SOUND.crowd.rouse, state:SAMPLE.state, files:Object.values(SOUND_FILES).flat().map(([f, d, m]) => { const b = SAMPLE.bufs[f]; return b ? [f, b.lead, b.buf.duration - d - 2*(m || 0)] : [f]; }), keys:{} };
-    for (const k of Object.keys(SOUND_FILES).filter(k => k === 'bed' || SOUND_NAMES[k])) { const r = [0, 0], clip = [0, 0]; for (const [j, synth] of [[0, false], [1, true]]) for (let i = 0; i < 8; i++) { const m = await soundRender(k, { secs:k === 'bed' ? 8 : 4, samples:true, rate, synth }); r[j] += how(k)(m)/8; clip[j] += m.clipped; } out.keys[k] = [r[0], r[1], clip[0] + clip[1]]; }
+    const seeded = (s, f) => { let seed = s | 0; const real = Math.random; Math.random = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; }; try { return f(); } finally { Math.random = real; } };
+    NOISE = PINK = null; seeded(0x5eed, () => sndNoiseMake(new OfflineAudioContext(1, 1, rate)));   // the noise every recipe is made of, made once a page (sndNoiseMake): from the same seed too, not from whatever drew first
+    const one = async (k, synth, take, s) => { const a = new OfflineAudioContext(1, Math.floor(rate*(k === 'bed' ? 8 : 4)), rate);   // soundRender's render, its draws seeded and the take named (sndStart's take)
+      seeded(s, () => { sndNoiseMake(a); const bus = sndBus(a); if (k === 'bed') bedBuild(a, bus.input, synth); else sndStart(a, bus.input, k, undefined, synth, take); });
+      const d = (await a.startRendering()).getChannelData(0), m = sndMeasure(d, rate); m.samples = d; return m; };
+    for (const k of Object.keys(SOUND_FILES).filter(k => k === 'bed' || SOUND_NAMES[k])) { const r = [0, 0], clip = [0, 0], takes = k === 'bed' ? [undefined] : SOUND_FILES[k].map((_, t) => t);
+      for (const [j, synth] of [[0, false], [1, true]]) { const runs = synth ? [[undefined, 8]] : takes.map(t => [t, k === 'bed' ? 8 : 4]), n = runs.reduce((a, [, c]) => a + c, 0);
+        for (const [take, count] of runs) for (let i = 0; i < count; i++) { const m = await one(k, synth, take, 1 + i); r[j] += how(k)(m)/n; clip[j] += m.clipped; } }
+      out.keys[k] = [r[0], r[1], clip[0] + clip[1]]; }
     const all = await soundRender(Object.keys(SOUND_NAMES), { secs:4, rate }); out.all = [all.peakDb, all.clipped];
     // the recorded crowd at rest and at full cry, with no matchday director (AI v AI): the stage's gain, and the rouse taking over from the murmur
     const cry = async e => { let db = 0, clip = 0; for (let i = 0; i < 8; i++) { const a = new OfflineAudioContext(1, rate*8, rate); sndNoiseMake(a); const bus = sndBus(a);

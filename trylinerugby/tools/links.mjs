@@ -402,8 +402,8 @@ async function browserChecks() {
       await page.keyboard.press('Enter'); await page.waitForTimeout(150);
       const kb = await page.evaluate(filterNow), kbAt = await page.evaluate(() => { const a = document.activeElement; window.__tryline.picker.filterClose(); return a && a.id; });
       const pad = await page.evaluate(filterNow => {
-        const T = window.__tryline, $ = id => document.getElementById(id), now = new Function('return (' + filterNow + ')()'); T.debug.goHome(); T.debug.setDev('pad'); T.home.ring($('b-quickgame')); T.navPress(0);
-        const sides = now(); T.home.ring(document.querySelector('#t-side0 .pk-group[data-act="sheet"]')); T.navPress(0);
+        const T = window.__tryline, $ = id => document.getElementById(id), now = new Function('return (' + filterNow + ')()'); T.careerLife.settle(); T.debug.goHome(); T.debug.setDev('pad'); T.home.ring($('b-quickgame')); T.navPress(0);   // (21 Dec 2026) settle: the page's first tap long gone, and each screen up a while before the next press, as for a person (tapUp, src/career-life.js)
+        const sides = now(); T.careerLife.settle(); T.home.ring(document.querySelector('#t-side0 .pk-group[data-act="sheet"]')); T.navPress(0);
         const ring = document.querySelector('.padfocus'), r = [sides, now(), !!ring && $('m-filter').contains(ring) && ring.classList.contains('fl-r')];
         T.home.ring(null); T.debug.setDev('touch'); T.picker.filterClose(); T.debug.goHome(); return r;
       }, filterNow.toString());
