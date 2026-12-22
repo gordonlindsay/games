@@ -8,7 +8,10 @@
 //      watching on would have given, and the hub shows it
 //   4. G3: the best lever bot gains at most +1 win in 100 over Instant: every one of the 64 ways to answer the score (behind, level,
 //      ahead) with a plan, at seven moments, at most two changes a half, the best chosen on one set of matches and measured on fresh ones,
-//      for each side; and a bot that changes at random gains nothing
+//      for each side; and a bot that changes at random gains nothing. And with real sides, uneven (the review: G3's equal sides never
+//      show a plan that suits a side's own abilities): a bot that knows both sides picks, for each pairing of six real Test sides, its
+//      kick-off plan and whether to answer the score, and gains at most +1 a pairing on average on fresh matches; Kick for Territory's
+//      worth no longer follows the kicking gap (a side kicking 5 against 2, and 2 against 5, each within a point of Instant)
 //   5. G4: each plan a real trade-off: held from kick-off or from half time it wins within half a point of Balanced at 4 a pip, and it
 //      buys one thing for another (Keep It Tight fewer errors, fewer line breaks; Play Wide more breaks, more errors; Kick for Territory
 //      more territory, less of the ball)
@@ -162,6 +165,42 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   let s = 7; const rnd = () => { s = (s*1103515245 + 12345) & 0x7fffffff; return s/0x80000000; };
   const random = gain(() => PL[Math.floor(rnd()*4)], 300000, NE);
   ok(random >= -2 && random <= 1, `G3: a bot that changes plan at random gains ${r2(random)} (within -2 and +1: nothing to find by tapping)`);
+  // with real sides: the rows the model plays for six Test sides as different as the game has (Instant's, U.sideFor), each against each
+  const rows = {};
+  for (const nat of ['ENG', 'FRA', 'NZL', 'JPN', 'FIJ', 'RSA']) { U.end(); U.start({ nat, cat:'men', seed:5 }); U.announce(); const hc = U.get(); rows[nat] = U.sideFor(hc, U.ahead(hc), U.sheet(hc), 0); }
+  const answer = best[0][0], RT = +process.env.G3_REAL_TRAIN || 600, RE = +process.env.G3_REAL_TEST || 2000;
+  /* side a's bot: its plan from kick-off (Balanced or one of the three), then, if it answers the score, the best equal-side bot's answer at
+     the six moments after kick-off, at most two changes a half in all. Its win share on seeds from..from+n, against Instant's. */
+  const real = (A, B, p0, ans, from, n) => {
+    let s = 0, b = 0;
+    for (let sd = from; sd < from + n; sd++) {
+      const lev = [], used = [0, 0, 0]; let cur = 'standard', m = U.model(A, B, { seed:sd }); b += res(m, 0);
+      if (p0 !== 'standard') { used[1]++; cur = p0; lev.push({ e:0, h:1, side:0, plan:p0 }); m = U.model(A, B, { seed:sd, levers:lev }); }
+      if (ans) for (const tp of TP.slice(1)) {
+        const at = m.events.findIndex(e => e.t >= tp); if (at < 0) break;
+        let mg = 0; for (let i = 0; i < at; i++) { const e = m.events[i]; if (e.p) mg += e.s === 0 ? e.p : -e.p; }
+        const h = tp < 0.5 ? 1 : 2, want = answer[mg < 0 ? 0 : mg === 0 ? 1 : 2];
+        if (want === cur || used[h] >= U.HCM.levers) continue;
+        used[h]++; cur = want; lev.push({ e:at, h, side:0, plan:want }); m = U.model(A, B, { seed:sd, levers:lev });
+      }
+      s += res(m, 0);
+    }
+    return 100*(s - b)/n;
+  };
+  const got = [];
+  for (const u of Object.keys(rows)) for (const t of Object.keys(rows)) {
+    if (u === t) continue;
+    const A = { row:rows[u] }, B = { row:rows[t] }, picks = [];
+    for (const p0 of PL) for (const ans of [false, true]) picks.push([p0, ans, real(A, B, p0, ans, 600000, RT)]);
+    const [p0, ans] = picks.sort((x, y) => y[2] - x[2])[0];
+    got.push([`${u} v ${t}`, p0 + (ans ? ' then answering' : ''), real(A, B, p0, ans, 700000, RE)]);
+  }
+  got.sort((x, y) => y[2] - x[2]);
+  const mean = got.reduce((a, g) => a + g[2], 0)/got.length;
+  ok(mean <= 1, `G3 with real sides: a bot that knows both sides gains ${r2(mean)} wins in 100 over Instant, on average over ${got.length} pairings of six Test sides (at most +1; ${RE} fresh matches each, picked on ${RT}; the most: ${got.slice(0, 3).map(g => `${g[0]} ${g[1]} ${r2(g[2])}`).join(', ')}) ${secs()}`);
+  const kick = (a, b) => { let d = 0; for (let sd = 400000; sd < 400000 + 20000; sd++) d += res(U.model({ row:row(a) }, { row:row(b) }, { seed:sd, levers:[{ e:0, h:1, side:0, plan:'territory' }] }), 0) - res(U.model({ row:row(a) }, { row:row(b) }, { seed:sd }), 0); return d/200; };
+  const k52 = kick({ kicking:5 }, { kicking:2 }), k25 = kick({ kicking:2 }, { kicking:5 });
+  ok(Math.abs(k52) <= 1 && Math.abs(k25) <= 1 && Math.abs(k52 - k25) <= 1.5, `G3: Kick for Territory no longer follows the kicking gap: held from kick-off, a side kicking 5 against 2 gains ${r2(k52)}, one kicking 2 against 5 ${r2(k25)} (each within 1, 20,000 matches; with no cover 1.55 and -2.17)`);
 }
 
 // 5. G4: each plan a real trade-off
