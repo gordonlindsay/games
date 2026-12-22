@@ -18,7 +18,7 @@ function clubNextGo() {
   if (clubNationDue()) {
     hcClubMode = false;                                // the national job's screens (hcJob)
     const hc = headCoach;
-    if (hc.stage === 'squad') hcSquadOpen('pick'); else if (hc.stage === 'tests') hcSheetOpen(); else clubHubOpen();
+    if (hc.stage === 'squad') hcSquadOpen('pick'); else if (hc.stage === 'tests') hcSheetOpen(); else hcHubOpen();   // a window's end or the close season: the nation's own screen
     return;
   }
   hcSheetOpen();

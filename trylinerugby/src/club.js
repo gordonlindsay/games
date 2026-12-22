@@ -310,6 +310,7 @@ function clubNewSeason() {                             // Start Season N on the 
   const job = clubJob;
   if (practice || !job || job.stage !== 'close' || !clubOpen() || (typeof clubSeasonReady === 'function' && !clubSeasonReady(job))) return false;
   const both = typeof clubLinked === 'function' && clubLinked() && headCoach.stage === 'close';   // both jobs: the nation's year starts with it (Club 3)
+  if (both && typeof storeHas === 'function' && !storeHas('coach')) return false;   // never the club's season without the nation's year
   clubSeasonOpen(job); job.offered = false;
   if (both) hcNewYearOwn();
   hcLast = null;

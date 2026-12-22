@@ -2393,7 +2393,7 @@ LANG_WORDS.fr = {
   "Pick a Nation to Coach":"Choisis une nation à entraîner",
   "Take Both Jobs":"Prendre les deux postes",
   "Not Yet":"Pas encore",
-  "Called Up##a club man away with his nation this week":"Appelé",
+  "Called Up##a club player away with the national side this week":"Appelé",
   "Club Game: {0}":"Match du club : {0}",
   "Club Game First":"D’abord le club",
   "The Call has come.":"L’appel est arrivé.",

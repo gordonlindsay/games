@@ -190,6 +190,7 @@ let saveBytes = 0;
   const counts = [];
   for (const to of [1, 2, 5]) for (const at of ['new', 'mid', 'end', 'close']) {
     reseed(520 + to); const k = fresh({ seed:33, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } });   // a club of your own: no warning stops the count
+    H.set(H.create({ nat:'WAL', cat:'men', seed:1 })); C.mode = true;   // nor the Call (Club 3, always a stop: tools/club-call.mjs), which never comes while a nation is coached
     if (at === 'mid') for (let g = 0; g < 5; g++) H.sim();
     if (at === 'end' || at === 'close') season(k);
     if (at === 'close') C.advance();

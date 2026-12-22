@@ -2393,7 +2393,7 @@ LANG_WORDS.ja = {
   "Pick a Nation to Coach":"指揮する代表を選ぶ",
   "Take Both Jobs":"兼任する",
   "Not Yet":"まだ早い",
-  "Called Up##a club man away with his nation this week":"代表招集",
+  "Called Up##a club player away with the national side this week":"代表招集",
   "Club Game: {0}":"クラブの試合：{0}",
   "Club Game First":"先にクラブの試合",
   "The Call has come.":"代表からの打診が来た。",

@@ -2615,7 +2615,7 @@ LANG_WORDS.fr = {
   "Pick a Nation to Coach":"Choisis une nation à entraîner",
   "Take Both Jobs":"Prendre les deux postes",
   "Not Yet":"Pas encore",
-  "Called Up##a club man away with his nation this week":"Appelé",
+  "Called Up##a club player away with the national side this week":"Appelé",
   "Club Game: {0}":"Match du club : {0}",
   "Club Game First":"D’abord le club",
   "The Call has come.":"L’appel est arrivé.",
@@ -5015,7 +5015,7 @@ LANG_WORDS.es = {
   "Pick a Nation to Coach":"Elige una selección",
   "Take Both Jobs":"Aceptar los dos puestos",
   "Not Yet":"Todavía no",
-  "Called Up##a club man away with his nation this week":"Citado",
+  "Called Up##a club player away with the national side this week":"Citado",
   "Club Game: {0}":"Partido del club: {0}",
   "Club Game First":"Primero el club",
   "The Call has come.":"Ha llegado la llamada.",
@@ -7415,7 +7415,7 @@ LANG_WORDS.it = {
   "Pick a Nation to Coach":"Scegli una nazionale",
   "Take Both Jobs":"Accetta i due incarichi",
   "Not Yet":"Non ancora",
-  "Called Up##a club man away with his nation this week":"Chiamato",
+  "Called Up##a club player away with the national side this week":"Chiamato",
   "Club Game: {0}":"Partita del club: {0}",
   "Club Game First":"Prima il club",
   "The Call has come.":"È arrivata la chiamata.",
@@ -9815,7 +9815,7 @@ LANG_WORDS.ja = {
   "Pick a Nation to Coach":"指揮する代表を選ぶ",
   "Take Both Jobs":"兼任する",
   "Not Yet":"まだ早い",
-  "Called Up##a club man away with his nation this week":"代表招集",
+  "Called Up##a club player away with the national side this week":"代表招集",
   "Club Game: {0}":"クラブの試合：{0}",
   "Club Game First":"先にクラブの試合",
   "The Call has come.":"代表からの打診が来た。",
@@ -22110,6 +22110,7 @@ function clubNewSeason() {                             // Start Season N on the 
   const job = clubJob;
   if (practice || !job || job.stage !== 'close' || !clubOpen() || (typeof clubSeasonReady === 'function' && !clubSeasonReady(job))) return false;
   const both = typeof clubLinked === 'function' && clubLinked() && headCoach.stage === 'close';   // both jobs: the nation's year starts with it (Club 3)
+  if (both && typeof storeHas === 'function' && !storeHas('coach')) return false;   // never the club's season without the nation's year
   clubSeasonOpen(job); job.offered = false;
   if (both) hcNewYearOwn();
   hcLast = null;
@@ -41553,7 +41554,7 @@ function renderHcSquad() {
     const men = hc.pool.filter(m => m.pos === s).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id);
     cols.push(`<div class="hq-col"><p class="hq-head"><b>${s}</b><span class="lbl" data-fit>${hkShirtName(s)}</span></p>${men.map(m => {
       const on = pick ? hkSel.has(m.id) : squad.has(m.id), called = !pick && hcIsClub(hc) && hc.stage === 'tests' && !on, tired = !pick && (m.fit > 0 || m.knock || called), name = esc(hcName(m));   // called: away with the nation this week (Club 3)
-      const row = `<span class="nm" data-fit>${name}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${hkForm(m)}${hkPot(m)}${tired ? `<em>${called ? T_('Called Up##a club man away with his nation this week') : m.knock ? T_('Knock') : hkFitWord(m)}</em>` : ''}</span>`;
+      const row = `<span class="nm" data-fit>${name}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${hkForm(m)}${hkPot(m)}${tired ? `<em>${called ? T_('Called Up##a club player away with the national side this week') : m.knock ? T_('Knock') : hkFitWord(m)}</em>` : ''}</span>`;
       if (!pick) return `<button class="hq-man hq-row${on ? ' in' : ''}${tired ? ' amber' : ''}" data-id="${m.id}">${row}</button>`;
       return `<div class="hq-man hq-pick${on ? ' in' : ''}"><button class="hq-row" data-id="${m.id}">${row}</button><button class="hq-tick" data-tick="${m.id}" aria-pressed="${on}" aria-label="${esc(T_('Pick {0}', hcName(m)))}"${kids ? ' disabled' : ''}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div>`;
     }).join('')}</div>`);
@@ -42500,7 +42501,7 @@ function clubNextGo() {
   if (clubNationDue()) {
     hcClubMode = false;                                // the national job's screens (hcJob)
     const hc = headCoach;
-    if (hc.stage === 'squad') hcSquadOpen('pick'); else if (hc.stage === 'tests') hcSheetOpen(); else clubHubOpen();
+    if (hc.stage === 'squad') hcSquadOpen('pick'); else if (hc.stage === 'tests') hcSheetOpen(); else hcHubOpen();   // a window's end or the close season: the nation's own screen
     return;
   }
   hcSheetOpen();
