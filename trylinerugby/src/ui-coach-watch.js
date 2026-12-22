@@ -14,7 +14,7 @@
    - Every button is held for a moment as its panel comes up (careerTapEarly). A controller's ring reaches every button; Escape and B pause,
      or close the open panel, or at full time go on to the result; on the half-time card they do nothing (the talk or Second Half is chosen). With reduced motion asked for (the phone's setting), the dots jump.
    ========================================================= */
-const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05 };   // Normal: the whole 80 in 210s; Fast and Key Moments' fast: x4; the slow window around a key moment (share before, after); a checkpoint every 5% of the match
+const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   // Normal: the whole 80 in 210s; Fast and Key Moments' fast: x4; the slow window around a key moment (share before, after); a checkpoint every 5% of the match; gap: a dot's width in metres till the pitch is drawn (hwDraw)
 const HW_SPEEDS = { key:K_('Key Moments'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
 const HW_LINES = { ko:K_('Kick-off · {0}'), tackle:K_('Carry · {0}'), break:K_('Line break · {0}'), error:K_('Knock-on · {0}'), turnover:K_('Turnover · {0}'),
   kick:K_('Kick for territory · {0}'), scrum:K_('Scrum · {0}'), lineout:K_('Lineout · {0}'), penalty:K_('Penalty · {0}'), touch:K_('Kick to touch · {0}'),
@@ -126,8 +126,36 @@ function hwExcite(W) {
 /* ---------- the dots ---------- */
 /* Where everyone stands for an event, on the game's pitch (0 to 120 along, the try lines at 10 and 110; 0 to 70 across): the side on the
    ball attacking its way (your side, a, to the right), the man on it at the ball, his side spread behind, the other side's line in front,
-   the tackler at the ball; set pieces bound and lined out; kick-offs and the breaks each side in its half. Display only. */
+   the tackler at the ball; set pieces bound and lined out; kick-offs and the breaks each side in its half; then pushed apart so no dot
+   covers another's number (hwSpread). Display only. */
 function hwPlace(e, i) {
+  const r = hwSpot(e, i);
+  hwSpread(r.p, r.car, (hkW && hkW.gap) || HW.gap);
+  return r;
+}
+/* The dots pushed apart until no two overlap at the size they are drawn (gap: a dot's width in metres on this screen), the ball carrier
+   held where the play puts him, all kept on the field. On a small phone a breakdown's forwards and their markers stood about 2 metres
+   apart under 5 metres of dot: 3.8 of the 14 numbers hidden on average at 568x320, the carrier under another dot in 63 of 86 phases
+   (the review). The same event always lands the same way. */
+function hwSpread(p, car, gap) {
+  const all = [];
+  for (const s of [0, 1]) for (let i = 0; i < 7; i++) all.push({ q:p[s][i], fix:!!car && car[0] === s && car[1] === i + 1 });
+  for (let it = 0; it < 40; it++) {
+    let moved = false;
+    for (let a = 0; a < all.length; a++) for (let b = a + 1; b < all.length; b++) {
+      const A = all[a], B = all[b]; if (A.fix && B.fix) continue;
+      let dx = B.q[0] - A.q[0], dy = B.q[1] - A.q[1], d = Math.hypot(dx, dy);
+      if (d >= gap) continue;
+      if (d < 1e-6) { dx = 0; dy = B.q[1] < 35 ? 1 : -1; d = 1; }   // one on the other: apart across the pitch, toward the middle
+      const push = gap - Math.min(d, gap) + 0.02, wa = A.fix ? 0 : B.fix ? 1 : 0.5, n = Math.hypot(dx, dy);
+      A.q[0] -= dx/n*push*wa; A.q[1] -= dy/n*push*wa; B.q[0] += dx/n*push*(1 - wa); B.q[1] += dy/n*push*(1 - wa);
+      moved = true;
+    }
+    for (const o of all) { o.q[0] = clamp(o.q[0], 1, 119); o.q[1] = clamp(o.q[1], 1, 69); }
+    if (!moved) break;
+  }
+}
+function hwSpot(e, i) {
   const X = x => 10 + clamp(x, 0, 100), out = [[], []];
   const lat = 35 + 22*Math.sin(i*0.9 + (hkW ? hkW.m.seed % 7 : 0));
   if (!e || e.k === 'half' || e.k === 'full' || e.k === 'golden' || e.k === 'ko') {
@@ -211,14 +239,22 @@ function hwDraw() {
   for (const px of [10, 110]) line(px, 32.2, px, 37.8);
   if (!W.pos) return;
   const rad = Math.max(7*dpr, 1.9*s), font = Math.round(rad*1.15);
+  W.gap = 2.08*rad/s;                                    // the dots' width in metres here, for hwSpread: none covers another's number
   g.font = `900 ${font}px ${getComputedStyle(document.documentElement).getPropertyValue('--body') || 'sans-serif'}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (const side of [1, 0]) for (let i = 0; i < 7; i++) {
+  const car = W.car ? [W.car[0], W.car[1] - 1] : null, order = [];
+  for (const side of [1, 0]) for (let i = 0; i < 7; i++) if (!car || car[0] !== side || car[1] !== i) order.push([side, i]);
+  if (car) order.push(car);                              // the ball carrier drawn last, on top
+  for (const [side, i] of order) {
     const [x, y] = P(W.pos[side][i][0], W.pos[side][i][1]), fill = W.kit[side].fill;
     g.beginPath(); g.arc(x, y, rad, 0, Math.PI*2); g.fillStyle = fill; g.fill();
-    g.lineWidth = Math.max(1.5, rad*0.18); g.strokeStyle = W.car && W.car[0] === side && W.car[1] === i + 1 ? C.ctrl : C.outline; g.stroke();
+    g.lineWidth = Math.max(1.5, rad*0.18); g.strokeStyle = car && car[0] === side && car[1] === i ? C.ctrl : C.outline; g.stroke();
     g.fillStyle = luma(fill) > 0.55 ? '#111111' : '#ffffff'; g.fillText(String(i + 1), x, y + font*0.05);
   }
-  const [bx, by] = P(W.ball[0], W.ball[1]);
+  let [bx, by] = P(W.ball[0], W.ball[1]);
+  if (car) {                                             // the ball at the carrier's edge, never over his number
+    const [cx, cy] = P(W.pos[car[0]][car[1]][0], W.pos[car[0]][car[1]][1]); let dx = bx - cx, dy = by - cy, d = Math.hypot(dx, dy);
+    if (d < rad*1.05) { if (d < 1e-6) { dx = car[0] === 0 ? 1 : -1; dy = 0; d = 1; } bx = cx + dx/d*rad*1.05; by = cy + dy/d*rad*1.05; }
+  }
   g.beginPath(); g.ellipse(bx, by, rad*0.55, rad*0.36, 0.5, 0, Math.PI*2); g.fillStyle = '#f2e6c8'; g.fill(); g.lineWidth = Math.max(1, rad*0.12); g.strokeStyle = C.outline; g.stroke();
 }
 /* The momentum line, at half time and full time: your side's above the middle, theirs below, the half marked. */

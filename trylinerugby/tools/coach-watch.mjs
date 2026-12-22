@@ -23,7 +23,8 @@
 //  11. in Chromium at 844x390, 667x375 and 568x320: the team sheet's Watch (held as the sheet comes up), the screen fits with nothing cut
 //      and every button 44px, a controller reaches Tactics and a plan, Escape and B close the panel then pause, Tactics at half time
 //      holds the break (frames running), half time's talk by controller after it, full time on to the result and its Full-Time Talk;
-//      the panel moves on in place (a mouse click held across an update lands); the dots jump with reduced motion; no page errors
+//      the panel moves on in place (a mouse click held across an update lands); no dot covers another's number at 568x320 or 844x390;
+//      the dots jump with reduced motion; no page errors
 // node tools/coach-watch.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips part 11). Exits 1 on any failure.
 process.env.SEED ??= '11';
 import fs from 'node:fs';
@@ -450,6 +451,29 @@ await (async () => {
       ok(!errors.length, `the clicks: no page errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
       await ctx.close();
     }
+    // the dots readable on a small phone (the review: at 568x320 a breakdown's forwards stood 2 metres apart under 5 metres of dot, 3.8 of
+    // the 14 numbers hidden on average and the carrier covered in 63 of 86 phases): at every event of a Test, at the size drawn, no dot
+    // within a dot's width of another (so no number covered), the carrier drawn last
+    for (const [w, h, dpr] of [[568, 320, 2], [844, 390, 3]]) {
+      const { ctx, page } = await open(w, h, { dpr });
+      const r = await page.evaluate(() => {
+        const C = window.__tryline.coach; C.end(); C.start({ nat:'ENG', cat:'men', seed:5 }); C.announce(); C.watchGo(); C.watchFrame(0.016);
+        const cv = document.getElementById('hw-pitch'), b = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+        const s = Math.min(b.width*dpr/124, b.height*dpr/74), rad = Math.max(7*dpr, 1.9*s), ev = C.watchState().m.events;
+        let hidden = 0, worst = 0, close = Infinity, car = 0;
+        for (let i = 0; i < ev.length; i++) {
+          const P = C.watchPlace(ev[i], i + 1), dots = [];
+          for (const side of [0, 1]) for (let n = 0; n < 7; n++) dots.push([P.p[side][n][0]*s, P.p[side][n][1]*s]);
+          let hid = 0;
+          dots.forEach((d, k) => { let near = Infinity; dots.forEach((o, j) => { if (j !== k) near = Math.min(near, Math.hypot(o[0] - d[0], o[1] - d[1])); }); close = Math.min(close, near/rad); if (near < 0.9*rad) hid++; });
+          hidden += hid; worst = Math.max(worst, hid); if (P.car) car++;
+        }
+        return { events:ev.length, mean:hidden/ev.length, worst, close:Math.round(close*100)/100, car, px:Math.round(rad/dpr*10)/10, m:Math.round(2*rad/s*10)/10 };
+      });
+      ok(r.worst === 0 && r.close >= 2, `${w}x${h}: over all ${r.events} events no number covered (the nearest two dots ${r.close} radii apart; dots ${r.px}px, ${r.m} metres wide)`);
+      await ctx.close();
+    }
+    ok(/order\.push\(car\)/.test(read('src/ui-coach-watch.js')), 'the ball carrier is drawn last, on top');
     // reduced motion: the dots jump to their places
     for (const calm of [true, false]) {
       const { ctx, page } = await open(844, 390, { calm });
