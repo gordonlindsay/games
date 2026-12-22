@@ -891,14 +891,16 @@ const hcYouthCan = hc => { const up = (hc.report && hc.report.up) || []; return 
 const hcReleasable = hc => { const gone = new Set(((hc.report && hc.report.rel) || []).map(p => p[1])); return hc.pool.filter(m => !gone.has(m.id)).sort((a, b) => b.age - a.age || hcOverall(a) - hcOverall(b) || a.id - b.id); };
 /* Promote on the close season's screen: picks him for the pool as Start Year is pressed, or a second tap takes it back (and the senior
    released for him, if any, stays). With the pool full (HC.max, the picks counted) he needs a senior released for him (rel, the chooser's
-   pick, src/ui-coach.js): without one he is refused. Not on Kids. */
+   pick, src/ui-coach.js): without one he is refused. A take-back that frees a place also drops the latest swap the place now covers: a
+   senior goes only while the pool is full (the review of the swap: taking back a free pick left a swap's senior going for nothing). Not on
+   Kids. */
 function hcYouthPick(id, rel) {
   const hc = headCoach, R = hc && hc.report;
   if (practice || !hc || hc.stage !== 'close' || !R || hcKidsOn() || !hcYouthMan(hc, id)) return false;
   if (!Array.isArray(R.up)) R.up = [];
   if (!Array.isArray(R.rel)) R.rel = [];
   const at = R.up.indexOf(id);
-  if (at >= 0) { R.up.splice(at, 1); R.rel = R.rel.filter(p => p[0] !== id); }
+  if (at >= 0) { R.up.splice(at, 1); R.rel = R.rel.filter(p => p[0] !== id); while (R.rel.length && hcYouthRoom(hc) > 0) R.rel.pop(); }
   else if (hcYouthCan(hc)) R.up.push(id);
   else if (R.up.length < HC.u20.promote && rel != null && hcReleasable(hc).some(m => m.id === rel)) { R.up.push(id); R.rel.push([id, rel]); }
   else return false;
@@ -1168,13 +1170,15 @@ function hcLiveClean(L, hc) {
 /* A saved job, rebuilt and checked; null for one that cannot be played (no nation of its category, too few men). Never throws: anything
    else broken is put right (a window dropped is drawn again as the hub opens, hcRepair). A save without one loads as it did. */
 /* A saved close season's picks and swaps: at most HC.u20.promote picks, each on the list; a swap [his id, a senior's id] only for a pick and
-   a senior in the pool, each of them once; a pick with no swap only while the pool has a place for him. { up, rel } */
+   a senior in the pool, each of them once, and only while the pool, the picks counted, has no place for him (the latest dropped first, as
+   hcYouthPick does); a pick with no swap only while the pool has a place for him. { up, rel } */
 function hcUpClean(R, inYouth, pool) {
   const up0 = [...new Set(Array.isArray(R.up) ? R.up : [])].filter(inYouth).slice(0, HC.u20.promote), rel = [];
   for (const p of Array.isArray(R.rel) ? R.rel : []) if (Array.isArray(p) && p.length === 2 && up0.includes(p[0]) && pool.some(m => m.id === p[1]) && !rel.some(q => q[0] === p[0] || q[1] === p[1])) rel.push([p[0], p[1]]);
   let free = HC.max - pool.length;
-  const up = up0.filter(id => rel.some(p => p[0] === id) || free-- > 0);
-  return { up, rel:rel.filter(p => up.includes(p[0])) };
+  const up = up0.filter(id => rel.some(p => p[0] === id) || free-- > 0), kept = rel.filter(p => up.includes(p[0]));
+  while (kept.length && HC.max - pool.length - up.length + kept.length > 0) kept.pop();
+  return { up, rel:kept };
 }
 function cleanCoach(c) {
   try {

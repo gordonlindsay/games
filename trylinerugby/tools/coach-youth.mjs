@@ -27,7 +27,8 @@
 //      than the screen or cut, the buttons and rows 44px; a tap on Promote as the screen comes up held (careerTapEarly); a warned player's
 //      sheet showing Thinking of Retiring on the screen. (Escape on a one-player menu is the browser's own, as on every other menu.)
 //  13. the swap (the owner's decisions of 22 Dec 2026, "Offer a swap"): with the squad full, a promotion only with a senior released for it,
-//      the senior once, three at most whatever is released, a second tap taking back both, Start Year releasing each as his youngster joins
+//      the senior once, three at most whatever is released, a second tap taking back both, a free pick taken back dropping a swap no longer
+//      needed (in play and in a save), Start Year releasing each as his youngster joins
 //      (the pool still 24, the captain's armband back to Pick For Me's); Make Room on the screen (every senior a row, the oldest first then
 //      the weakest, age, Overall, stars, Thinking of Retiring), Cancel changing nothing, a row releasing him, who goes said under the list;
 //      Pick For Me's three-star youngster with the squad full (the weakest senior neither the best at his shirt nor the captain released),
@@ -462,8 +463,24 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   // room for one: the first with nobody released, the next only with someone
   j = full('NZL', 6); j.pool.pop(); ids = j.youth.map(m => m.id);
   ok(H.youthRoom(j) === 1 && H.youthPick(ids[0]) && !H.youthPick(ids[1]) && H.youthPick(ids[1], H.releasable(j)[0].id) && j.report.rel.length === 1, 'room for one: the first with nobody released, the second only with a senior released');
-  ok(H.youthPick(ids[0]) && H.youthRoom(j) === 1 && H.youthPick(ids[2]) && j.report.rel.length === 1 && j.report.up.length === 2, 'the first taken back: his place free for another with nobody released, the swap kept');
+  // the review of the swap: taking back the free pick left the swap's senior going though the squad now had a place for the second
+  { const g = H.man(j, j.report.rel[0][1]);
+    ok(H.youthPick(ids[0]) && canon(j.report.up) === canon([ids[1]]) && !j.report.rel.length && H.youthRoom(j) === 0 && H.releasable(j).some(m => m.id === g.id),
+      `the free pick taken back: the second takes his place and the swap goes with it (${H.name(g)} stays, nobody released, no room left)`);
+    reload('the free pick taken back after a swap'); j = H.get();
+    ok(!H.youthPick(ids[2]) && H.youthPick(ids[2], H.releasable(j).find(m => m.id !== g.id).id) && j.report.rel.length === 1 && j.report.up.length === 2, 'and a third pick then needs a senior released, as the squad is full again (another this time)');
+    H.hub(); ok($('hy-rel').textContent === `Released at Start Year: ${H.name(H.man(j, j.report.rel[0][1]))}` && !$('hy-rel').textContent.includes(H.name(g)), `who goes, under the list, the new swap only: "${$('hy-rel').textContent}"`); }
   { const p0 = j.pool.length; H.newYear(); k = H.get(); ok(k.pool.length === p0 + 1 && k.pool.length === H.HC.max, `Start Year: ${p0} + 2 promoted - 1 released = ${k.pool.length}`); }
+  // and the same where a promotion with a swap is taken back while another's swap stays needed: the pool full, two swaps, one taken back
+  j = full('IRE', 8); ids = j.youth.map(m => m.id);
+  { const [x, y] = H.releasable(j); H.youthPick(ids[0], x.id); H.youthPick(ids[1], y.id); H.youthPick(ids[0]);
+    ok(canon(j.report.rel) === canon([[ids[1], y.id]]) && H.youthRoom(j) === 0, 'the squad full, one of two swaps taken back: the other is still needed and kept'); }
+  // a save from before this fix, with a swap no longer needed (the reviewer's order of taps): cleaned on load
+  j = full('ITA', 9); j.pool.pop(); ids = j.youth.map(m => m.id);
+  { const g = H.releasable(j)[0], sv = JSON.parse(JSON.stringify(j)); sv.report.up = [ids[1]]; sv.report.rel = [[ids[1], g.id]];
+    const c2 = H.clean(sv); ok(c2 && canon(c2.report.up) === canon([ids[1]]) && !c2.report.rel.length, `a saved swap the pool no longer needs (${sv.pool.length} with one pick): dropped on load, the pick kept`);
+    sv.report.up = [ids[0], ids[1]]; sv.report.rel = [[ids[1], g.id]];
+    const c3 = H.clean(sv); ok(c3 && canon(c3.report.rel) === canon([[ids[1], g.id]]), 'and one it does need, kept'); }
   // saves cleaned: a pair for a senior not in the squad, a senior twice, a pair for no pick, a pick past the room with nobody released
   j = full('FRA', 4); ids = j.youth.map(m => m.id); const [s0, s1] = H.releasable(j);
   const bad = JSON.parse(JSON.stringify(j)); bad.report.up = [ids[0], ids[1], ids[2], ids[3]]; bad.report.rel = [[ids[0], s0.id], [ids[1], s0.id], [ids[2], 999999], [ids[4], s1.id], [ids[3], ids[4]], 'x', [ids[0]]];
