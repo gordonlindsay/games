@@ -791,7 +791,7 @@ $('b-my').addEventListener('click', () => { ac(); profileOpen(); });   // My Pro
    Counties and My League. Each goes to the team screen with only that competition's sides. All of it is the Full Game's (src/store.js). */
 let homeTier = null;                                       // the tier on show, while the game runs: first the one My Team's club is on
 const champComps = tier => (tier === 0 ? [['int', K_('Championship')], ['world', K_('World Cup')], ['tour', K_('Home Nations Tour')]]
-  : tier === 1 ? TEAM_LISTS.filter(l => l.tier === 1).map(l => [l.key, l.name])
+  : tier === 1 ? TEAM_LISTS.filter(l => l.tier === 1 && (!l.world || l.key === myPool())).map(l => [l.key, l.name])   // the world's amateur leagues (WORLD): only your own club's
   : LOCAL.on ? [...(myCounty() ? [[myCounty(), TEAM_LISTS.find(l => l.key === myCounty()).name], ['county', K_('Other County')]] : [['county', K_('Pick Your County')]]), ...(importLeague ? [[IMPORT_POOL, K_('My League')]] : [])]   // no club (1.10): Pick Your County, the Filter on the County column
   : [...TEAM_LISTS.filter(l => l.tier === 2).map(l => [l.key, l.name]), ...(importLeague ? [[IMPORT_POOL, K_('My League')]] : [])]);
 /* LOCAL (the owner, 14 Nov 2026, Build): Local's competitions are your county, Other County and My League. Your county is the one My Team's
@@ -989,7 +989,7 @@ const pickKey = t => (!t ? '' : t.act ? '+' + t.act : keyOf(t));
 /* A side Quick Match does not play on this tier (storeTeamFree, src/store.js): shown with the lock, and its Pick opens the Unlock card (All Teams). */
 const pickPaid = t => pickMode === 'quick' && typeof storeTeamFree === 'function' && !storeTeamFree(t, pickCat());
 const motionOn = () => { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-const natName = id => (NATIONS.find(n => n.id === id) || { name:String(id) }).name;
+const natName = id => (NATIONS.find(n => n.id === id) || { name:COUNTRY_ONLY[id] || String(id) }).name;   // Spain, which has clubs and no nation's side (WORLD), by COUNTRY_ONLY's name
 const pickSlug = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const pickHome = (list, t) => (list === 'cel' ? URC_HOME[t.id] : LIST_HOME[list]) || null;   // a club's country
 /* The countries with something to show, in the category's own table order, then any with clubs only (Japan, for the women). One with
@@ -1003,7 +1003,9 @@ function pickCountries(cat, every) {
 /* A country's club groups, in TEAM_LISTS order (so Local's Surrey and Counties come last): each list's sides from that country, cut by
    league where every side has one and they differ (South Africa), named for the competition they all share, else LIST_GROUP's name, else
    Clubs; Local's lists keep their own names. LOCAL: Surrey, then every other county A to Z, each named by its label, Counties hidden (its
-   sides are Surrey's), a club under the county LOCAL_VIEW gives it (Aldershot, Hampshire), each county in its pyramid's order (pickLevel). */
+   sides are Surrey's), a club under the county LOCAL_VIEW gives it (Aldershot, Hampshire), each county in its pyramid's order (pickLevel).
+   WORLD: a world league's pools, groups or zones are its groups (Nationale 2's two pools), keyed by the list's own slugs, which fit a save's
+   group key where the pool's name would not. */
 const pickLevel = t => (t.league ? compOwnLevel(t) || 99 : 5.5);   // a club's level for a county's order; one with no line (Quins, rated with Farnham) after Regional 1
 const pickLocalOrder = ts => ts.map((t, i) => ({ t, i })).sort((a, b) => pickLevel(a.t) - pickLevel(b.t) || (a.t.place || 0) - (b.t.place || 0) || a.i - b.i).map(x => x.t);
 function pickClubGroups(home) {
@@ -1017,7 +1019,7 @@ function pickClubGroups(home) {
     for (const lg of split ? leagues : ['']) {
       const ts = split ? teams.filter(t => t.league === lg) : teams;
       const name = local ? l.name : ts.every(t => t.league && t.league === ts[0].league) ? LEAGUE_SHORT[ts[0].league] || ts[0].league : LIST_GROUP[l.key] || K_('Clubs');
-      out.push({ key:[l.key, ...(l.key === 'cel' ? [home.toLowerCase()] : []), ...(split ? [pickSlug(name)] : [])].join('.'), list:l.key, home, local, name, ...(l.county ? { county:l.county, wraps:!!l.wraps } : {}), teams:ts });
+      out.push({ key:[l.key, ...(l.key === 'cel' ? [home.toLowerCase()] : []), ...(split ? [(l.slugs && l.slugs[lg]) || pickSlug(name)] : [])].join('.'), list:l.key, home, local, name, ...(l.county ? { county:l.county, wraps:!!l.wraps } : {}), teams:ts });
     }
   }
   return out;

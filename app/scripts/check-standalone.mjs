@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { standalone, CLUB_NAMES, LEAGUE_NAMES } from './standalone.mjs';
+import { standalone, CLUB_NAMES, LEAGUE_NAMES, WORLD_CLUBS } from './standalone.mjs';
 const testers = process.argv.includes('--testers');   // the TestFlight testers' build, with the Full Game open
 const out = path.resolve(process.argv.slice(2).find(a=>a!=='--testers'));
 const js = readFileSync(path.join(out,'game.js'),'utf8');
@@ -11,8 +11,10 @@ for (const file of ['ratings.json','results.json','sw.js']) assert(!existsSync(p
 process.env.GAME=path.join(out,'index.html');
 const {T} = await import('../../trylinerugby/tools/harness.mjs');
 const X=T.teams;
-assert.equal(X.ALL_TEAMS.length,571);
-assert.equal(new Set(X.ALL_TEAMS.map(t=>t.id)).size,571);
+const SIDES=571+WORLD_CLUBS;   // 571, and the world's amateur leagues' clubs (trylinerugby/docs/clubs-world.json: 196)
+assert.equal(WORLD_CLUBS,196);
+assert.equal(X.ALL_TEAMS.length,SIDES);
+assert.equal(new Set(X.ALL_TEAMS.map(t=>t.id)).size,SIDES);
 for (const cat of ['men','women','minis']) assert.equal(X.natList(cat).length,12);
 for (const team of [...X.ALL_TEAMS,...X.natList('women'),...X.natList('minis')]) {
   for (const key of ['place','w','d','l','pf','pa']) assert(!(key in team),team.id+' '+key);
@@ -24,6 +26,13 @@ const shown=[...X.ALL_TEAMS.flatMap(t=>[t.name,t.full,t.league]),...X.TEAM_LISTS
 for (const was of [...Object.keys(LEAGUE_NAMES),...Object.values(CLUB_NAMES).map(n=>n[0])]) assert(!shown.includes(was) && !js.includes("'"+was),'Still named: '+was);
 assert(!shown.some(n=>/wasps|saracens|premiership|top 14|united rugby|currie cup|super rugby|\bADM\b/i.test(n)),'A professional name is left');
 for (const [id,[,now]] of Object.entries(CLUB_NAMES)) assert.equal(X.ALL_TEAMS.find(t=>t.id===id).name,now);
+// the world's amateur leagues: every list and league by its plain name, and no club by a company's, a sponsor's or a professional club's word
+const world=X.TEAM_LISTS.filter(l=>l.world), plain=new Set(Object.values(LEAGUE_NAMES).map(n=>n[0])), worldClubs=world.flatMap(l=>l.teams);
+assert.equal(worldClubs.length,WORLD_CLUBS);
+for (const t of worldClubs) assert(plain.has(t.league) && !t.full,'A world club with its real league or name: '+t.id+' '+t.league);
+for (const l of world) assert(/^(?:France|Spain|Italy|Japan|Buenos Aires|Argentina Interior)(?: \d)?$/.test(l.name),'A world list not by its country and level: '+l.name);
+assert(!shown.some(n=>/pro d2|nationale|divisi[oó]n de honor|serie a|league one|\burba\b|torneo del interior|top (?:east|west|kyushu)/i.test(n)),'A world league by its real name');
+assert(!worldClubs.some(t=>/toyota|kintetsu|docomo|kyuden|mazda|secom|kurita|chugoku|yakult|momotaro|maruwa|meiji|yasuda|hitachi|daigas|shimadzu|tsusho|yaskawa|mitsubishi|niterra|\bbank\b|\bhino\b|\bnec\b|\bntt\b|\bjr\b|\bgas\b|servette|lazio|fiamme|newman|hind[uú]|alumni|\bcasi\b|\bsic\b|champagnat|matreros|tilos|regatas|jockey|duendes|\btala\b|marista|curne/i.test(t.name)),'A world club by a company, a sponsor or its own name');
 assert.equal((js.match(/leagueKin\(t\.league\) === leagueKin\(lg\)/g)||[]).length,2,'South Africa and the Celtic league: one league for the free tier and the rivals');
 for (const cat of X.TEAM_LISTS) assert.equal(new Set(cat.teams.map(t=>t.name)).size,cat.teams.length,'Two sides share a name: '+cat.name);
 assert.equal(T.real.RESULTS.on,false);
@@ -51,4 +60,4 @@ if (!T.store.IMPORT) assert.equal(T.store.offered('import'),false,'Add Your Team
 assert.equal(T.store.seasonFree(),true,"A career's first season is free");
 assert.equal(X.ALL_TEAMS.filter(t=>!t.legend).every(t=>T.store.teamFree(t)),testers);
 assert.equal(T.store.bought().length,0);
-console.log((testers ? 'TESTERS ONLY, not for the App Store. ' : '')+'Standalone checks passed. 571 unique team records, no historical fields, no feed requests or cache reads on boot.');
+console.log((testers ? 'TESTERS ONLY, not for the App Store. ' : '')+'Standalone checks passed. '+SIDES+' unique team records ('+WORLD_CLUBS+' of them in the world\'s amateur leagues), no historical fields, no feed requests or cache reads on boot.');

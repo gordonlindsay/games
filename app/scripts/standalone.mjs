@@ -32,6 +32,7 @@ function clubBase(group,line) {
   if (/league:'Regional 2/.test(line)) return 8;
   if (/league:'Regional 1/.test(line)) return 10;
   if (/league:'National League/.test(line) || ['SCOTLAND','ENGLAND_TWO'].includes(group)) return 11;
+  if (group==='WORLD') return /league:'(?:Serie A Girone|División de Honor B Grupo)/.test(line) ? 10 : 11;   // the world's amateur leagues: Regional 1's points a level under each country's amateur top flight, else National League's (WORLD_BAND, src/ratings.js)
   if (['CLUBS','COUNTIES','LOCAL'].includes(group)) return 8;
   return 14;
 }
@@ -48,6 +49,12 @@ export const LEAGUE_NAMES = {   // the real name: its plain name, then its short
   'Super Rugby Pacific':['Pacific League','Pacific League'],
   'Counties 1 ADM Lancashire & Cheshire':['Counties 1 Lancashire & Cheshire'],
 };
+/* The world's amateur leagues (trylinerugby/docs/clubs-world.json, src/clubs-world.js; the owner, 18 Dec 2026: plain league names on the
+   iPhone, France League 2 and the like): each league by its plain name, the research's own. Their lists are already named by country and
+   level (France 2), and their clubs are places, in both games. */
+const WORLD = JSON.parse(fs.readFileSync(path.join(root,'docs/clubs-world.json'),'utf8'));
+for (const l of WORLD.lists) for (const g of l.leagues) LEAGUE_NAMES[g.league]=g.plain.slice();
+export const WORLD_CLUBS = WORLD.clubs.length;
 const SOUTH_AFRICA_TOP = ['South Africa League 1','League 1'];   // its four sides of the United Rugby Championship: still one league with Dublin's for the free tier and the rivals (leagueKin)
 /* The parts of the build, for measuring each alone (the full build has them all): data rewrites the teams' abilities, removes their
    last-season places and records, and empties the bundled rankings and club ratings; feeds turns the results and
@@ -68,6 +75,7 @@ export function standalone({ data = true, feeds = true, names = true, testers = 
       const match=line.match(/^const ([A-Z_]+) = \[/);
       if (match) group=match[1];
       if (line.startsWith('function localCounties()')) group='LOCAL';
+      if (line.startsWith('function worldLeagues()')) group='WORLD';
       const team=line.match(/^\s*\{ id:'([A-Z]{3})',.*pace:\d/);
       if (!team) return line;
       const v=points(team[1],clubBase(group,line));
@@ -75,7 +83,7 @@ export function standalone({ data = true, feeds = true, names = true, testers = 
       return line.replace(/pace:\d, power:\d, handling:\d, kicking:\d, stamina:\d/,skills.map((s,i)=>s+':'+v[i]).join(', '))
         .replace(/, place:\d+(?:, w:\d+, d:\d+, l:\d+, pf:\d+, pa:\d+)?/g,'');
     }).join('\n');
-    if (count!==571 || /\b(?:place|pf|pa):\d/.test(rows)) throw Error('Check squad coverage and historical fields: '+count);
+    if (count!==571+WORLD_CLUBS || /\b(?:place|pf|pa):\d/.test(rows)) throw Error('Check squad coverage and historical fields: '+count);
     js=js.slice(0,start)+rows+js.slice(end);
     const men=['ARG','AUS','ENG','FIJ','FRA','IRE','ITA','JPN','NZL','RSA','SCO','WAL'];
     const women=['AUS','CDN','ENG','FIJ','FRA','IRE','ITA','NZL','RSA','SCO','USA','WAL'];
