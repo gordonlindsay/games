@@ -731,6 +731,10 @@ function pageScenes(T, H) {
       $('hy-prog').scrollIntoView(); await cap('close-full-list', 'hy-prog');
       HC.manOpen(warn.id, { to:'close' }); await cap('man-retiring', 's-coach-player'); click('hn-back');
       HC.manOpen(j.youth[4].id, { to:'close' }); await cap('man-under-20', 's-coach-player'); click('hn-back');
+      // the academy under the Under-20s (the review of Stage 6a): an older save's three, a row each, and Start Year's two said
+      j.pool.splice(0, j.pool.length - (HC.HC.pool - 2)); j.pool.push(warn); j.report.up = [];
+      j.report.academy = HC.academy(j, HC.nation(j), 3).map(m => m.id); j.pool.splice(0, 4); HC.hub(); await cap('close-academy', 's-coach-close');
+      all('#hy-prog .hy-acads')[0].scrollIntoView(); await cap('close-academy-list', 'hy-prog');
       HC.end(); HC.start({ nat:'ENG', cat:'men', seed:1 }); HC.hub(); click('hk-skip'); await cap('skip-stops', 's-coach-skip');
       Object.assign(HC.skipState(), { to:4, stops:{ ...OFF, youth:true } }); HC.skipGo();
       if (!HC.skipped() || !HC.skipped().stop || HC.skipped().stop.id !== 'youth') throw Error('no three-star youngster stopped the skip');

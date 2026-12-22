@@ -2314,6 +2314,7 @@ LANG_WORDS.es = {
   "The squad has room for {0} more. At 21, any not promoted leave.":"Hay sitio para {0} más en el grupo. A los 21, quien no suba se va.",
   "The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.":"Grupo completo ({0}): no se puede ascender a nadie. A los 21, quien no suba se va.",
   "Squad Full##no room to promote":"Grupo completo",
+  "The academy adds {0} at Start Year, to make {1}.":"La academia suma {0} al empezar el año, hasta llegar a {1}.",
   "Last Chance":"Última ocasión",
   "Promote up to {0}":"Asciende hasta {0}",
   "Promote":"Ascender",

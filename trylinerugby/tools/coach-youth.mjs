@@ -217,6 +217,11 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   clock(); H.start({ nat:'WAL', cat:'men', seed:7 }); until('close'); const cj = JSON.parse(JSON.stringify(H.get()));
   const oc = H.clean(strip(cj));
   ok(oc && oc.stage === 'close' && canon(oc.report.fresh) === '[]' && canon(oc.report.up) === '[]' && oc.report.u20 === null && oc.youth.length === 0, 'an older save at the close season: its report with no intake, picks or Under-20s season');
+  // the academy an older save's close season had already brought into the pool (the review of Stage 6a, from saves made by 90b49f2: it was
+  // on no list, and the panel said only "Nobody in the Under-20s.")
+  { const k = JSON.parse(JSON.stringify(cj)); const added = H.academy(k, H.nation(k), 3); k.report.academy = added.map(m => m.id);
+    const ok2 = H.clean(strip(k)); H.set(ok2); H.hub(); const html = $('hy-prog').innerHTML, names = added.map(m => H.name(m));
+    ok(/hy-acads"><p class="lbl">Academy</.test(html) && added.every(m => html.includes(`data-player="${m.id}"><b data-fit>${H.name(m)}</b>`)), `an older save's close season lists its academy, a row each: ${names.join(', ')}`); }
   H.set(oc); ok(H.newYear() && H.get().pool.length >= H.HC.pool && H.get().youth.length === 0, 'and Start Year from there: the pool filled, no Under-20s until the next close season');
   // the close season with picks, saved and read back
   clock(); H.start({ nat:'WAL', cat:'men', seed:7 }); until('close'); const cs = H.get(); H.youthPick(cs.youth[0].id);
@@ -372,6 +377,18 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   ok(offs().filter(Boolean).length === f.youth.length - 1 && !H.youthPick(f.youth[1].id), 'one picked: the others off');
   f.pool.splice(-2); f.report.up = []; H.hub();
   ok(/Promote up to 3 below/.test(body()) && lbl() === 'Promote up to 3', `room for three or more (${f.pool.length}): "${lbl()}" as before`);
+  // Start Year's academy said before it comes (the review of Stage 6a: the players it brought were announced nowhere)
+  reseed(5); clock(); fresh('ENG', 5); until('close');
+  const g = H.get(); while (g.youth.length < 3) H.youthIntake(g, { n:1, row:H.row(H.nation(g)), nat:g.nat, seed:g.youth.length + 80 });
+  g.pool.splice(0, g.pool.length - (H.HC.pool - 2)); g.report.up = []; H.hub();
+  const fill = () => ($('hy-acad').hidden ? '' : $('hy-acad').textContent);
+  ok(prog().includes(`id="hy-acad" data-fit="wrap">The academy adds 2 at Start Year, to make ${H.HC.pool}.<`) && prog().indexOf('hy-acads') > prog().indexOf('hy-u20s') && fill() === `The academy adds 2 at Start Year, to make ${H.HC.pool}.`, `the pool two short (${g.pool.length}): "${fill()}"`);
+  H.promoteTap(g.youth[0].id);
+  ok(fill() === `The academy adds 1 at Start Year, to make ${H.HC.pool}.`, `one promoted: "${fill()}"`);
+  H.promoteTap(g.youth[1].id);
+  ok(fill() === '', 'two promoted: no academy, the line gone');
+  H.promoteTap(g.youth[1].id); const p1 = g.pool.length; H.yearGo();
+  ok(H.get().pool.length === H.HC.pool && H.get().pool.filter(m => m.caps === 0 && !Number.isFinite(m.pz) && m.yr === H.get().year).length === 1 && p1 + 2 === H.HC.pool, 'Start Year: one promoted and the one the line said from the academy');
   // the skip summary's Promoted line
   reseed(6); clock(); fresh('ENG', 5); H.skipOpen(); Object.assign(H.skipState(), { to:2, stops:{ ...OFF } }); H.skipGo();
   const sum = $('hg-body').innerHTML, got = (H.skipped() || {}).promoted || [];
@@ -384,9 +401,10 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   const GENDER = /\b(?:he|his|him|himself|she|her|hers|herself|man|men|guy|guys|lad|lads|chap|boys?|girls?)\b/i;
   const NEW = [H.STOPS.youth, H.STOP_LINES.youth, 'Under-20s', 'Thinking of Retiring', 'Thinking of Retiring: {0}', 'Won {0} of {1}##the Under-20s’ season', 'Player of the Year: {0}',
     'Promote up to 3 below. At 21, any not promoted leave.', 'Nobody in the Under-20s.', 'Last Chance', 'Promote up to {0}', 'Promote', 'Promoted##the Promote button, pressed', 'Promoted##players moved up from the Under-20s',
-    'The squad has room for {0} more. At 21, any not promoted leave.', 'The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.', 'Squad Full##no room to promote'];   // the last three: the review of Stage 6a
+    'The squad has room for {0} more. At 21, any not promoted leave.', 'The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.', 'Squad Full##no room to promote',
+    'The academy adds {0} at Start Year, to make {1}.'];   // the last four: the review of Stage 6a
   const plain = NEW.map(p => p.replace(/##.*/, ''));
-  ok(NEW.length === 17, `Stage 6a's ${NEW.length} new phrases`);
+  ok(NEW.length === 18, `Stage 6a's ${NEW.length} new phrases`);
   ok(!plain.some(p => MONEY.test(p)), `no money word${plain.filter(p => MONEY.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => GENDER.test(p)), `nothing gendered${plain.filter(p => GENDER.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => /\u2014/.test(p)), 'no em dash');

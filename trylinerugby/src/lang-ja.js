@@ -2314,6 +2314,7 @@ LANG_WORDS.ja = {
   "The squad has room for {0} more. At 21, any not promoted leave.":"スカッドの空きはあと{0}人。21歳で昇格しなければ退団。",
   "The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.":"スカッドは{0}人で満員。昇格はできない。21歳で昇格しなければ退団。",
   "Squad Full##no room to promote":"スカッド満員",
+  "The academy adds {0} at Start Year, to make {1}.":"新年度にアカデミーから{0}人が加わり、{1}人になる。",
   "Last Chance":"最後の機会",
   "Promote up to {0}":"{0}人まで昇格",
   "Promote":"昇格させる",

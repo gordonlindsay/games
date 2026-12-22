@@ -2536,6 +2536,7 @@ LANG_WORDS.fr = {
   "The squad has room for {0} more. At 21, any not promoted leave.":"Place pour {0} de plus dans le groupe. Sans promotion, départ à 21 ans.",
   "The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.":"Groupe complet ({0}) : aucune promotion possible. Sans promotion, départ à 21 ans.",
   "Squad Full##no room to promote":"Groupe complet",
+  "The academy adds {0} at Start Year, to make {1}.":"L’académie en ajoute {0} au début de l’année, pour arriver à {1}.",
   "Last Chance":"Dernière chance",
   "Promote up to {0}":"Promouvoir jusqu’à {0}",
   "Promote":"Promouvoir",
@@ -4858,6 +4859,7 @@ LANG_WORDS.es = {
   "The squad has room for {0} more. At 21, any not promoted leave.":"Hay sitio para {0} más en el grupo. A los 21, quien no suba se va.",
   "The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.":"Grupo completo ({0}): no se puede ascender a nadie. A los 21, quien no suba se va.",
   "Squad Full##no room to promote":"Grupo completo",
+  "The academy adds {0} at Start Year, to make {1}.":"La academia suma {0} al empezar el año, hasta llegar a {1}.",
   "Last Chance":"Última ocasión",
   "Promote up to {0}":"Asciende hasta {0}",
   "Promote":"Ascender",
@@ -7180,6 +7182,7 @@ LANG_WORDS.it = {
   "The squad has room for {0} more. At 21, any not promoted leave.":"In rosa c’è posto ancora per {0}. A 21 anni chi non sale se ne va.",
   "The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.":"Rosa al completo ({0}): nessuna promozione possibile. A 21 anni chi non sale se ne va.",
   "Squad Full##no room to promote":"Rosa al completo",
+  "The academy adds {0} at Start Year, to make {1}.":"L’accademia ne aggiunge {0} a inizio anno, per arrivare a {1}.",
   "Last Chance":"Ultima occasione",
   "Promote up to {0}":"Promuovine fino a {0}",
   "Promote":"Promuovi",
@@ -9502,6 +9505,7 @@ LANG_WORDS.ja = {
   "The squad has room for {0} more. At 21, any not promoted leave.":"スカッドの空きはあと{0}人。21歳で昇格しなければ退団。",
   "The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.":"スカッドは{0}人で満員。昇格はできない。21歳で昇格しなければ退団。",
   "Squad Full##no room to promote":"スカッド満員",
+  "The academy adds {0} at Start Year, to make {1}.":"新年度にアカデミーから{0}人が加わり、{1}人になる。",
   "Last Chance":"最後の機会",
   "Promote up to {0}":"{0}人まで昇格",
   "Promote":"昇格させる",
@@ -40611,8 +40615,8 @@ function renderHcClose() {
   const thinking = warned.length ? `<p class="hy-rt" data-fit="wrap">${esc(T_('Thinking of Retiring: {0}', warned.join(', ')))}</p>` : '';
   const youth = kids ? [] : (hc.youth || []), up = new Set(R.up || []), can = !kids && hcYouthCan(hc);
   let right;
+  const young = (R.academy || []).map(id => hcMan(hc, id)).filter(Boolean).map(m => `<li><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}</span></button></li>`).join('');
   if (kids) {                                          // Kids as it was: the academy's new players
-    const young = (R.academy || []).map(id => hcMan(hc, id)).filter(Boolean).map(m => `<li><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}</span></button></li>`).join('');
     right = `<div class="hy-list"><p class="lbl">${T_('Academy')}</p>${young ? `<ul>${young}</ul>` : `<p class="hy-none">${T_('Nobody new this year.')}</p>`}</div>`;
   } else {                                             // the Under-20s: their season, their player of the year, and the rule; the list is under the buttons
     const U = R.u20, season = U ? `<p class="hy-u20" data-fit="wrap">${esc(T_('Won {0} of {1}##the Under-20s’ season', U.w, HC_U20_GAMES) + ' · ' + T_('Player of the Year: {0}', U.s))}</p>` : '';
@@ -40625,6 +40629,11 @@ function renderHcClose() {
   // the Under-20s a row each, youngest last, a Promote button beside each (Stage 6a)
   const rows = youth.slice().sort((a, b) => b.age - a.age || a.pos - b.pos || a.id - b.id).map(m => `<li class="hy-yrow"><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}${m.age >= HC.u20.out ? `<em class="hy-last">${T_('Last Chance')}</em>` : ''}</span></button><button class="btn hy-up" data-up="${m.id}" aria-pressed="${up.has(m.id)}"${!up.has(m.id) && !can ? ' disabled' : ''}>${up.has(m.id) ? T_('Promoted##the Promote button, pressed') : T_('Promote')}</button></li>`).join('');
   const list = rows ? `<div class="hy-list hy-moves hy-u20s"><p class="lbl">${hkRoom(hc) > 0 ? T_('Promote up to {0}', hkRoom(hc)) : T_('Squad Full##no room to promote')}</p><ul>${rows}</ul></div>` : '';
+  // the academy, under the list (the review of Stage 6a: never told): an older save's close season, whose academy came at the close season
+  // and is in the pool already, a row each as Kids has them; and while the pool would be short of HC.pool after the promotions, how many
+  // Start Year's academy brings (hkUpMark keeps it as the picks change). Under the buttons, so Start Year stays in view at 568x320
+  const fill = kids ? '' : hkFill(hc), acad = !kids && (young || HC.pool - hc.pool.length > 0)
+    ? `<div class="hy-list hy-moves hy-acads"><p class="lbl">${T_('Academy')}</p><p class="hy-none hy-rule" id="hy-acad" data-fit="wrap"${fill ? '' : ' hidden'}>${esc(fill)}</p>${young ? `<ul>${young}</ul>` : ''}</div>` : '';
   // every man's year (Stage 3): his Overall now and its change with an arrow, the biggest riser first, and what his coaching gave; hidden
   // while no change is kept (a close season saved before Stage 3)
   const moved = hc.pool.filter(m => !(R.academy || []).includes(m.id) && Array.isArray(m.dl)).map(m => ({ m, d:hkYearChange(m), c:hkCoaching(m) }));
@@ -40633,7 +40642,7 @@ function renderHcClose() {
   const progress = grew ? `<div class="hy-list hy-moves"><p class="lbl">${T_('Progress##each player’s change over the year')}</p><ul>${moved.map(({ m, d, c }) => `<li><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span>${hcOverall(m)}${hkDelta(d) || `<span class="hk-dl">\u00b10</span>`}</span>${c ? `<small data-fit="wrap">${esc(c)}</small>` : ''}</button></li>`).join('')}</ul></div>` : '';
   // the Under-20s and the Progress list under the buttons, so Start Year stays where it was, in view at every size with the ring on it (the
   // review of Stage 3, 21 Dec 2026: above them it pushed Start Year below the fold even at 844x390)
-  $('hy-prog').innerHTML = list + progress; $('hy-prog').hidden = !(list || progress);
+  $('hy-prog').innerHTML = list + acad + progress; $('hy-prog').hidden = !(list || acad || progress);
   for (const el of [$('hy-body'), $('hy-prog')]) for (const b of el.querySelectorAll ? el.querySelectorAll('.hy-player') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcManOpen(+b.dataset.player || 0, b.dataset.ret != null ? { to:'close', ret:+b.dataset.ret } : { to:'close' }); });
   for (const b of $('hy-prog').querySelectorAll ? $('hy-prog').querySelectorAll('.hy-up') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcPromoteTap(+b.dataset.up); });
   hkUpMark();
@@ -40642,8 +40651,13 @@ function renderHcClose() {
 }
 /* How many the close season can promote into this squad: HC.u20.promote, or fewer with the pool near HC.max (0 with it full). */
 const hkRoom = hc => Math.max(0, Math.min(HC.u20.promote, HC.max - hc.pool.length));
-/* Each Promote button as it stands: Promoted (pressed) for those picked, off for the rest once three are picked or the pool is full. In
-   place, so the ring stays on the button pressed. */
+/* The line for Start Year's academy: how many it adds, with the picks so far, to bring the pool to HC.pool; '' with none to add. */
+function hkFill(hc) {
+  const n = HC.pool - hc.pool.length - ((hc.report && hc.report.up) || []).length;
+  return n > 0 ? T_('The academy adds {0} at Start Year, to make {1}.', n, HC.pool) : '';
+}
+/* Each Promote button as it stands: Promoted (pressed) for those picked, off for the rest once three are picked or the pool is full; and
+   the academy's line. In place, so the ring stays on the button pressed. */
 function hkUpMark() {
   const hc = headCoach, up = new Set((hc && hc.report && hc.report.up) || []), can = !!hc && !!hc.report && hcYouthCan(hc);
   for (const b of $('hy-prog').querySelectorAll ? $('hy-prog').querySelectorAll('.hy-up') : []) {
@@ -40651,6 +40665,8 @@ function hkUpMark() {
     b.setAttribute('aria-pressed', String(on)); b.textContent = on ? T_('Promoted##the Promote button, pressed') : T_('Promote');
     b.disabled = !on && !can;
   }
+  const a = hc && !hkKids() ? $('hy-acad') : null;
+  if (a) { const t = hkFill(hc); a.textContent = t; a.hidden = !t; }
 }
 function hcPromoteTap(id) {
   if (!hcYouthPick(id)) return false;

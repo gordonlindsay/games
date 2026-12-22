@@ -2314,6 +2314,7 @@ LANG_WORDS.fr = {
   "The squad has room for {0} more. At 21, any not promoted leave.":"Place pour {0} de plus dans le groupe. Sans promotion, départ à 21 ans.",
   "The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.":"Groupe complet ({0}) : aucune promotion possible. Sans promotion, départ à 21 ans.",
   "Squad Full##no room to promote":"Groupe complet",
+  "The academy adds {0} at Start Year, to make {1}.":"L’académie en ajoute {0} au début de l’année, pour arriver à {1}.",
   "Last Chance":"Dernière chance",
   "Promote up to {0}":"Promouvoir jusqu’à {0}",
   "Promote":"Promouvoir",

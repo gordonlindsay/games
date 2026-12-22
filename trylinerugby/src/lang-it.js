@@ -2314,6 +2314,7 @@ LANG_WORDS.it = {
   "The squad has room for {0} more. At 21, any not promoted leave.":"In rosa c’è posto ancora per {0}. A 21 anni chi non sale se ne va.",
   "The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.":"Rosa al completo ({0}): nessuna promozione possibile. A 21 anni chi non sale se ne va.",
   "Squad Full##no room to promote":"Rosa al completo",
+  "The academy adds {0} at Start Year, to make {1}.":"L’accademia ne aggiunge {0} a inizio anno, per arrivare a {1}.",
   "Last Chance":"Ultima occasione",
   "Promote up to {0}":"Promuovine fino a {0}",
   "Promote":"Promuovi",
