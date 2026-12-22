@@ -458,15 +458,31 @@ await (async () => {
       ok(setup.ups.length === setup.n && setup.ups.every(v => v >= 44) && setup.rows.every(v => v >= 44), `${kind}: every Promote button and row at least 44px (${setup.ups.map(Math.round).join(', ')})`);
       ok(!setup.cut.length, `${kind}: no text cut${setup.cut.length ? ': ' + setup.cut.join(' | ') : ''}`);
       if (w === 844 && lang === 'en') {                 // a tap on Promote as the close season comes up is held (careerTapEarly), then counts
-        const p = await page.evaluate(() => { window.__tryline.coach.hub(); const r = document.querySelector('#hy-prog .hy-up').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2, id:+document.querySelector('#hy-prog .hy-up').dataset.up }; });
-        const vis = p.y > 0 && p.y < h;
-        if (!vis) await page.evaluate(() => document.querySelector('#hy-prog .hy-up').scrollIntoView({ block:'center' }));
-        const q = vis ? p : await page.evaluate(() => { const r = document.querySelector('#hy-prog .hy-up').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
-        await page.touchscreen.tap(q.x, q.y); await wait(40);
-        const held = await page.evaluate(() => window.__tryline.coach.get().report.up.length);
-        await wait(500); await page.touchscreen.tap(q.x, q.y); await wait(80);
-        const took = await page.evaluate(() => ({ up:window.__tryline.coach.get().report.up.slice(), pressed:document.querySelector('#hy-prog .hy-up').getAttribute('aria-pressed'), text:document.querySelector('#hy-prog .hy-up').textContent }));
-        ok(held === 0 && took.up.length === 1 && took.up[0] === p.id && took.pressed === 'true' && took.text === 'Promoted', `${kind}: a tap on Promote as the close season comes up is held, then counts: ${JSON.stringify(took)}`);
+        // timed by the page's own clock, not the tool's (the review of Stage 6a: with a fixed 500 ms wait it failed once in 8 runs beside five
+        // other checks, the second tap read as part of a held mash): each click as the page saw it, the second tap only once the hold is
+        // past the first, and the whole tried again where the machine was too slow to tap within the hold at all
+        const hold = await page.evaluate(() => window.__tryline.careerLife.hold);
+        let p = null, held = null, took = null, slow = 0;
+        for (let t = 0; t < 4 && !took; t++) {
+          p = await page.evaluate(() => {
+            const C = window.__tryline.coach; C.get().report.up = [];
+            if (!window.__clicks) { window.__clicks = []; window.addEventListener('click', () => window.__clicks.push(performance.now()), true); }   // before the document's hold
+            window.__clicks.length = 0; C.hub(); window.__shown = performance.now();
+            const b = document.querySelector('#hy-prog .hy-up'); let r = b.getBoundingClientRect();
+            if (!(r.top + r.height/2 > 0 && r.top + r.height/2 < innerHeight)) { b.scrollIntoView({ block:'center' }); r = b.getBoundingClientRect(); }
+            return { x:r.left + r.width/2, y:r.top + r.height/2, id:+b.dataset.up };
+          });
+          await page.touchscreen.tap(p.x, p.y);
+          await page.waitForFunction(() => window.__clicks.length >= 1);
+          const first = await page.evaluate(() => ({ dt:window.__clicks[0] - window.__shown, up:window.__tryline.coach.get().report.up.length }));
+          if (first.dt >= hold) { slow++; continue; }    // the first tap came after the hold: not "as it comes up", so again
+          held = first.up;
+          await page.waitForFunction(h => performance.now() - window.__clicks[0] > h + 120, hold);
+          await page.touchscreen.tap(p.x, p.y);
+          await page.waitForFunction(() => window.__clicks.length >= 2);
+          took = await page.evaluate(() => ({ up:window.__tryline.coach.get().report.up.slice(), pressed:document.querySelector('#hy-prog .hy-up').getAttribute('aria-pressed'), text:document.querySelector('#hy-prog .hy-up').textContent, gap:Math.round(window.__clicks[1] - window.__clicks[0]) }));
+        }
+        ok(took && held === 0 && took.up.length === 1 && took.up[0] === p.id && took.pressed === 'true' && took.text === 'Promoted', `${kind}: a tap on Promote as the close season comes up is held, then counts: ${JSON.stringify(took)}${slow ? ` (${slow} tried again, too slow to tap within the hold)` : ''}`);
         await page.evaluate(() => { const C = window.__tryline.coach; C.get().report.up = []; C.hub(); window.scrollTo(0, 0); document.querySelector('#s-coach-close').scrollTop = 0; });
       }
       await wait(500);
