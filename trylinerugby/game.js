@@ -2605,6 +2605,53 @@ LANG_WORDS.fr = {
   "Club##the club's own page":"Club",
   "Next Game##the next league game":"Prochain match",
   "Debuts##first game for the club":"Débuts",
+  // club-money.js, club-boards.js and ui-club.js: club money, Club 4 (22 Dec 2026). The coin keeps its made-up name
+  "Tickets":"Billetterie",
+  "Ad Boards":"Panneaux publicitaires",
+  "Prize Money":"Primes de classement",
+  "Cup":"Coupe",
+  "Players Sold":"Joueurs cédés",
+  "Wages":"Salaires",
+  "Released Early":"Contrats résiliés",
+  "Staff":"Staff",
+  "Ground Upkeep":"Entretien du terrain",
+  "Building":"Travaux",
+  "Players Signed":"Recrues",
+  "Stay Out of the Red":"Rester dans le vert",
+  "{0} Ovals##the club money":"{0} ovales",
+  "A Top-Three Contract Ends":"Fin de contrat d’un top 3",
+  "The season ended in the red":"La saison s’est terminée dans le rouge",
+  "{0}: contract ending":"{0} : fin de contrat",
+  "Money: {0} · This Season {1}":"Finances : {0} · Cette saison {1}",
+  "Money##the club money":"Finances",
+  "Money":"Finances",
+  "This Season":"Cette saison",
+  "Miss a target badly, or end a season in the red, twice and you are out.":"Deux objectifs nettement manqués ou saisons dans le rouge, et c’est le limogeage.",
+  "Always stops for a warning, the sack, a season in the red or the Full Game.":"S’arrête toujours pour un avertissement, un limogeage, une saison dans le rouge ou le Jeu complet.",
+  "Total":"Total",
+  "Asks {0}":"Demande {0}",
+  "Renew {0} Year":"Prolonger {0} an",
+  "Renew {0} Years":"Prolonger {0} ans",
+  "Let Go":"Laisser partir",
+  "The squad needs at least {0} players.":"L’effectif doit compter au moins {0} joueurs.",
+  "Release for {0}":"Résilier pour {0}",
+  "Not enough money.":"Pas assez d’argent.",
+  "Money After: {0}":"Reste ensuite : {0}",
+  "Tap Again to Release":"Touchez encore pour résilier",
+  "{0} Year Left":"{0} an restant",
+  "{0} Years Left":"{0} ans restants",
+  "On Juniors the money never runs out.":"En Junior, l’argent ne manque jamais.",
+  "The board wants the club out of the red at every season’s end.":"Les dirigeants veulent un club dans le vert à chaque fin de saison.",
+  "Back to Club##the club’s hub":"Retour au club",
+  "Wage Bill":"Masse salariale",
+  "{0} a Season":"{0} par saison",
+  "Wage Limit":"Plafond salarial",
+  "No games yet.":"Aucun match pour l’instant.",
+  "Contracts":"Contrats",
+  "{0} Ending":"{0} à échéance",
+  "{0} Ending##contracts":"{0} à échéance",
+  "Previous Season":"Saison précédente",
+  "Contracts Ending":"Contrats à échéance",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -4991,6 +5038,53 @@ LANG_WORDS.es = {
   "Club##the club's own page":"Club",
   "Next Game##the next league game":"Próximo partido",
   "Debuts##first game for the club":"Debuts",
+  // club-money.js, club-boards.js and ui-club.js: club money, Club 4 (22 Dec 2026). The coin keeps its made-up name
+  "Tickets":"Taquilla",
+  "Ad Boards":"Vallas publicitarias",
+  "Prize Money":"Premios",
+  "Cup":"Copa",
+  "Players Sold":"Traspasos",
+  "Wages":"Salarios",
+  "Released Early":"Rescisiones",
+  "Staff":"Cuerpo técnico",
+  "Ground Upkeep":"Mantenimiento del campo",
+  "Building":"Obras",
+  "Players Signed":"Fichajes",
+  "Stay Out of the Red":"Evitar los números rojos",
+  "{0} Ovals##the club money":"{0} óvalos",
+  "A Top-Three Contract Ends":"Vence el contrato de un top 3",
+  "The season ended in the red":"La temporada acabó en números rojos",
+  "{0}: contract ending":"{0}: fin de contrato",
+  "Money: {0} · This Season {1}":"Dinero: {0} · Esta temporada {1}",
+  "Money##the club money":"Dinero",
+  "Money":"Dinero",
+  "This Season":"Esta temporada",
+  "Miss a target badly, or end a season in the red, twice and you are out.":"Dos objetivos muy fallados o temporadas en números rojos, y llega la destitución.",
+  "Always stops for a warning, the sack, a season in the red or the Full Game.":"Siempre para por un aviso, una destitución, números rojos o el Juego completo.",
+  "Total":"Total",
+  "Asks {0}":"Pide {0}",
+  "Renew {0} Year":"Renovar {0} año",
+  "Renew {0} Years":"Renovar {0} años",
+  "Let Go":"Dejar marchar",
+  "The squad needs at least {0} players.":"La plantilla necesita al menos {0} jugadores.",
+  "Release for {0}":"Rescindir por {0}",
+  "Not enough money.":"No hay dinero suficiente.",
+  "Money After: {0}":"Quedará: {0}",
+  "Tap Again to Release":"Toca otra vez para rescindir",
+  "{0} Year Left":"Queda {0} año",
+  "{0} Years Left":"Quedan {0} años",
+  "On Juniors the money never runs out.":"En Juvenil el dinero nunca se acaba.",
+  "The board wants the club out of the red at every season’s end.":"La directiva no quiere números rojos al final de ninguna temporada.",
+  "Back to Club##the club’s hub":"Volver al club",
+  "Wage Bill":"Masa salarial",
+  "{0} a Season":"{0} por temporada",
+  "Wage Limit":"Límite salarial",
+  "No games yet.":"Aún no hay partidos.",
+  "Contracts":"Contratos",
+  "{0} Ending":"{0} acaba",
+  "{0} Ending##contracts":"{0} acaban",
+  "Previous Season":"Temporada anterior",
+  "Contracts Ending":"Contratos que acaban",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -7377,6 +7471,53 @@ LANG_WORDS.it = {
   "Club##the club's own page":"Club",
   "Next Game##the next league game":"Prossima partita",
   "Debuts##first game for the club":"Esordi",
+  // club-money.js, club-boards.js and ui-club.js: club money, Club 4 (22 Dec 2026). The coin keeps its made-up name
+  "Tickets":"Biglietti",
+  "Ad Boards":"Cartelloni",
+  "Prize Money":"Premi",
+  "Cup":"Coppa",
+  "Players Sold":"Cessioni",
+  "Wages":"Stipendi",
+  "Released Early":"Rescissioni",
+  "Staff":"Staff",
+  "Ground Upkeep":"Manutenzione del campo",
+  "Building":"Lavori",
+  "Players Signed":"Acquisti",
+  "Stay Out of the Red":"Restare in attivo",
+  "{0} Ovals##the club money":"{0} ovali",
+  "A Top-Three Contract Ends":"Scade il contratto di un top 3",
+  "The season ended in the red":"La stagione si è chiusa in passivo",
+  "{0}: contract ending":"{0}: contratto in scadenza",
+  "Money: {0} · This Season {1}":"Soldi: {0} · Questa stagione {1}",
+  "Money##the club money":"Soldi",
+  "Money":"Soldi",
+  "This Season":"Questa stagione",
+  "Miss a target badly, or end a season in the red, twice and you are out.":"Due obiettivi mancati di molto o stagioni in passivo, ed è l’esonero.",
+  "Always stops for a warning, the sack, a season in the red or the Full Game.":"Si ferma sempre per avvertimento, esonero, stagione in passivo o Gioco completo.",
+  "Total":"Totale",
+  "Asks {0}":"Chiede {0}",
+  "Renew {0} Year":"Rinnova {0} anno",
+  "Renew {0} Years":"Rinnova {0} anni",
+  "Let Go":"Lascia andare",
+  "The squad needs at least {0} players.":"La rosa deve avere almeno {0} giocatori.",
+  "Release for {0}":"Svincola per {0}",
+  "Not enough money.":"Soldi insufficienti.",
+  "Money After: {0}":"Resteranno: {0}",
+  "Tap Again to Release":"Tocca di nuovo per svincolare",
+  "{0} Year Left":"{0} anno rimasto",
+  "{0} Years Left":"{0} anni rimasti",
+  "On Juniors the money never runs out.":"Con i Junior i soldi non finiscono mai.",
+  "The board wants the club out of the red at every season’s end.":"Il consiglio vuole il club in attivo a ogni fine stagione.",
+  "Back to Club##the club’s hub":"Torna al club",
+  "Wage Bill":"Monte stipendi",
+  "{0} a Season":"{0} a stagione",
+  "Wage Limit":"Tetto salariale",
+  "No games yet.":"Ancora nessuna partita.",
+  "Contracts":"Contratti",
+  "{0} Ending":"{0} in scadenza",
+  "{0} Ending##contracts":"{0} in scadenza",
+  "Previous Season":"Stagione precedente",
+  "Contracts Ending":"Contratti in scadenza",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -9763,6 +9904,53 @@ LANG_WORDS.ja = {
   "Club##the club's own page":"クラブ",
   "Next Game##the next league game":"次の試合",
   "Debuts##first game for the club":"デビュー",
+  // club-money.js, club-boards.js and ui-club.js: club money, Club 4 (22 Dec 2026). The coin keeps its made-up name
+  "Tickets":"チケット",
+  "Ad Boards":"広告看板",
+  "Prize Money":"賞金",
+  "Cup":"カップ",
+  "Players Sold":"選手売却",
+  "Wages":"年俸",
+  "Released Early":"契約解除",
+  "Staff":"スタッフ",
+  "Ground Upkeep":"グラウンド維持費",
+  "Building":"建設",
+  "Players Signed":"選手獲得",
+  "Stay Out of the Red":"赤字を出さない",
+  "{0} Ovals##the club money":"{0}オーバル",
+  "A Top-Three Contract Ends":"主力3人の契約満了",
+  "The season ended in the red":"シーズンが赤字で終了",
+  "{0}: contract ending":"{0}：契約満了",
+  "Money: {0} · This Season {1}":"資金：{0}・今シーズン {1}",
+  "Money##the club money":"資金",
+  "Money":"資金",
+  "This Season":"今シーズン",
+  "Miss a target badly, or end a season in the red, twice and you are out.":"目標を大きく外すか赤字でシーズンを終えるのが2回で解任。",
+  "Always stops for a warning, the sack, a season in the red or the Full Game.":"警告、解任、赤字のシーズン、フルゲームでは必ず停止します。",
+  "Total":"合計",
+  "Asks {0}":"要求 {0}",
+  "Renew {0} Year":"{0}年延長",
+  "Renew {0} Years":"{0}年延長",
+  "Let Go":"契約終了",
+  "The squad needs at least {0} players.":"選手は最低{0}人必要です。",
+  "Release for {0}":"解除費用 {0}",
+  "Not enough money.":"資金が足りません。",
+  "Money After: {0}":"残り資金：{0}",
+  "Tap Again to Release":"もう一度タップで解除",
+  "{0} Year Left":"残り{0}年",
+  "{0} Years Left":"残り{0}年",
+  "On Juniors the money never runs out.":"ジュニアでは資金が尽きません。",
+  "The board wants the club out of the red at every season’s end.":"理事会は毎シーズン末の黒字を求めています。",
+  "Back to Club##the club’s hub":"クラブにもどる",
+  "Wage Bill":"年俸総額",
+  "{0} a Season":"1シーズン {0}",
+  "Wage Limit":"年俸上限",
+  "No games yet.":"まだ試合がありません。",
+  "Contracts":"契約",
+  "{0} Ending":"{0}件満了",
+  "{0} Ending##contracts":"{0}件満了",
+  "Previous Season":"前シーズン",
+  "Contracts Ending":"満了する契約",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -20273,7 +20461,8 @@ function modelTally(events, win) {
 /* =========================================================
    Head Coach (Stage 1): you run a national side over a four-year cycle by picking its players, and nothing else (the owner, 2026-12-20:
    "Start with international only. Slightly different approach with squad management rather than financial transfer", then "Yes, build
-   it"). No money anywhere: no fees, wages or transfers. The men and what changes them are in src/coach-squad.js, their names in
+   it"). No money in the national job: no fees, wages or transfers; club mode's money (the owner, 2026-12-21, a made-up coin) lives only
+   in club files (src/club-money.js; tools/coach.mjs section 9b). The men and what changes them are in src/coach-squad.js, their names in
    src/coach-names.js. The state is `headCoach` (persistence.js), saved as the save's own field `coach` and cleaned by cleanCoach.
 
    The rules, all of them here:
@@ -21731,9 +21920,360 @@ function clubWorldClean(w) {
   return { union, p:clubDiv(chain[0].k).p, cat:w.cat === 'women' ? 'women' : 'men', kids:!!w.kids, seed:(+w.seed >>> 0), year:clamp(w.year | 0, 1, 999), id, made, chain, drift, mine, history };
 }
 /* =========================================================
+   Club mode, Club 4: the ad boards round a club's ground (the plan's PR 9 in docs/head-coach/, as the owner's answers of 21 and 22 Dec
+   2026 amend it: "ad boards, made-up brands only"). Every name here is invented for the game: a made-up word and a plain trade, never a
+   real company, product or sponsor, never a club's or a place's name, never a word a name check refuses. tools/club-money.mjs reads each
+   one against HC_NAME_SPONSOR (src/coach-names.js), tools/teams.mjs's MARKS, its own list of real brands, every club, league and ground
+   the game has, and nameOk (src/names.js). A club shows a few of them (clubBoardsOf, src/club-money.js), drawn by its seed and the season.
+   ========================================================= */
+const CLUB_BOARDS = [
+  'Drizzlebrush Paints', 'Snugfold Blankets', 'Tumblewash Laundry', 'Quillory Print', 'Bramblejar Preserves', 'Fizzlop Drinks',
+  'Gristlewood Timber', 'Ploddle Garden Centre', 'Crumblecrust Pies', 'Zingleberry Juice', 'Spindlecap Hardware', 'Thimblewort Flowers',
+  'Glimmerpane Windows', 'Grippletread Tyres', 'Pebblecart Removals', 'Fernquill Stationery', 'Brisklet Couriers', 'Whiskerpot Pet Care',
+  'Cobblenook Shoes', 'Grumbleweed Landscapes', 'Kipperlark Fish Bar', 'Picklefern Deli', 'Tidyhob Kitchens', 'Jollyspan Roofing',
+];
+/* =========================================================
+   Club mode, Club 4: money (the plan's PR 9 in docs/head-coach/ and its section 2, as the owner's answers of 21 and 22 Dec 2026 amend it).
+   The rules, the owner's:
+   - In-game only. A club's money is a made-up coin, the Oval, never a real currency and never a currency's sign. It can never be bought
+     with real money, earned by watching an ad, or swapped for anything outside the club, and nothing here touches the store (src/store.js):
+     tools/coach.mjs section 9b proves it. One formatter, clubMoney: 950 Ovals, 12.5k Ovals, 1.2m Ovals.
+   - Money buys players, never wins: the match (src/coach-model.js, simMatch) never reads a club's money (tools/club-money.mjs plays the
+     same season with different money and gets the same scores).
+   - By age group (clubMoneyBand): Minis, and the Kids level, no money at all (no money screen, no wages, no contracts to look after: they
+     renew themselves); Juniors a simple game with near-endless money (the money is topped back up as each season opens, no wage limit, and
+     the board sets no money target); everyone else the full game.
+   The full game:
+   - Wages by quality (clubWageOf): a player good enough for a level earns CLUBM.unit Ovals doubled for each level up the chain (500 at the
+     floor, 1,000 a level up and so on), in proportion between levels (read from the levels' rows at run time, never from a club's place),
+     at least CLUBM.fringe of the floor's.
+   - The level unit W (clubUnit): about a fourteenth (CLUBM.ref) of what the division's usual squad earns: the median of its other clubs' wage bills
+     (each club's own row this season, at run time; CLUBM.ref; about 500 Ovals at the floor), so every figure below sits on
+     the wages a club of that division really pays whatever the gaps between the levels' rows are (a stronger league draws more), and
+     each level up roughly doubles crowds, wages, ad boards and prize money. A club stronger than its division's middle pays more than
+     14 W, a weaker one less. Every figure is in W of the level the club plays at (CLUBM).
+   - Income: tickets at each home game (a mid-table season's CLUBM.gate W shared over the home games, a fifth more in the top three, a
+     sixth less in the bottom three; in a smaller league its top and bottom quarter), the ad boards (CLUBM.ads W a season shared over the home games, round more boards the higher the
+     level; their names invented: src/club-boards.js) and prize money at the season's end, sliding evenly from the champions' CLUBM.prize
+     W to nothing for last.
+   - Costs: wages, shared over the season's games; the staff (four at level 1 until Club 6 brings their levels) and the ground's upkeep.
+   - Contracts: 1 to 3 years at a fixed wage (c: seasons left, w: the wage, jn: the season the player joined), 1 year only from 31. At the
+     close season a contract that has run out asks for the wage the player's quality now earns, a tenth more for one who started more than
+     half the games (ask); Renew or Let Go, the assistant's choice ready (clubAssist). Letting a player go is free. Releasing one early costs
+     half the wages left on the contract (clubReleaseCost), never taking the money below nothing.
+   - The wage limit: no renewal takes next season's wage bill past CLUBM.cap of last season's income (a first season: the level's usual).
+   - The board's money target, Stay Out of the Red: a season that ends with the money below nothing is a strike (src/club.js clubOutcome),
+     as a badly missed place is; meeting both targets takes one away.
+   The save (the club job): funds (whole Ovals), ledger (this season), last (last season's, with its end), and on each player c, w, jn and,
+   at the close season, ask and rn (the choice: years to renew, 0 to let go). Cleaned by clubMoneyClean.
+   Seams for later stages: the market (Club 5) books fees under buys and sales and signs players with clubContract; staff and ground
+   (Club 6) replace CLUBM.staff and CLUBM.upkeep with their levels and add build.
+   ========================================================= */
+const CLUBM = {
+  unit:500,                                            // the wage of a player good enough for the floor, in Ovals; doubled at each level up
+  ref:13.6,                                            // W: the wage bill of a squad made for the division's median club, over this (a mid-table season then ends a few per cent up)
+  squad:14,                                            // a squad's usual wage bill at its level, in W (a new club's money covers any more, clubMoneyNew)
+  start:4,                                             // the money a new club starts with, in W of its level
+  fringe:0.5,                                          // the least wage, of the floor's
+  gate:8, top:1.2, low:5/6,                            // a season's tickets at mid-table, in W; the crowd in the top three; in the bottom three
+  ads:5.5, boards:[6, 12],                             // the ad boards' season, in W; 6 boards at the floor and one more a level, at most 12
+  prize:8,                                             // the champions' prize money, in W
+  staff:2, upkeep:1,                                   // a season's staff (four at level 1) and the ground's upkeep, in W
+  cap:0.85,                                            // the wage limit, of last season's income (the plan's 0.8 left a squad at its level's own wages no room)
+  rise:0.1,                                            // the wage asked over the quality's, by a player who started more than half the games
+  years:[1, 3], old:31, assist:2,                      // contracts' years; one year only from this age; the assistant's renewals
+  min:14,                                              // the fewest players a squad keeps (releases stop here; the academy tops it up)
+  simple:100,                                          // Juniors: the money topped back up to this many W as each season opens
+  most:1e9,                                            // the most the money is kept at, either way
+};
+const CLUB_LEDGER_IN = ['gate', 'ads', 'prize', 'cup', 'sales'];
+const CLUB_LEDGER_OUT = ['wages', 'release', 'staff', 'upkeep', 'build', 'buys'];
+const CLUB_LEDGER = [...CLUB_LEDGER_IN, ...CLUB_LEDGER_OUT];
+const CLUB_LEDGER_NAMES = { gate:K_('Tickets'), ads:K_('Ad Boards'), prize:K_('Prize Money'), cup:K_('Cup'), sales:K_('Players Sold'), wages:K_('Wages'),
+  release:K_('Released Early'), staff:K_('Staff'), upkeep:K_('Ground Upkeep'), build:K_('Building'), buys:K_('Players Signed') };
+const CLUB_MONEY_TARGET = K_('Stay Out of the Red');   // the board's money target, every season of the full money game
+const clubLedgerNew = () => Object.fromEntries(CLUB_LEDGER.map(k => [k, 0]));
+
+/* ---------- the money in words ---------- */
+/* Ovals as the game shows them: 950, 12.5k, 125k, 1.2m, in the language's own decimal mark. The one formatter (tools/coach.mjs 9b). */
+function clubMoneyNum(n) {
+  const v = Math.round(+n || 0), a = Math.abs(v), sign = v < 0 ? '-' : '';
+  const one = x => (typeof langNum === 'function' ? langNum(x) : String(x));
+  if (a < 1000) return sign + one(a);
+  if (a < 1e6) { const k = a/1000; return sign + one(k >= 100 ? Math.round(k) : Math.round(k*10)/10) + 'k'; }
+  const m = a/1e6; return sign + one(m >= 100 ? Math.round(m) : Math.round(m*10)/10) + 'm';
+}
+const clubMoney = n => T_('{0} Ovals##the club money', clubMoneyNum(n));
+const clubMoneySigned = n => (Math.round(+n || 0) > 0 ? '+' : '') + clubMoneyNum(n);   // a change: +1.2k, -350
+
+/* ---------- who has money ---------- */
+/* 'none' (Minis, or the Kids level: no money at all), 'simple' (Juniors: near-endless money) or 'full'. Read now, so a family that changes
+   the age group or the level changes it from the next game. */
+function clubMoneyBand(job) {
+  if ((typeof minisOn === 'function' && minisOn()) || hcKidsOn() || (job && job.kids)) return 'none';
+  return typeof profile !== 'undefined' && profile && profile.age === 'junior' ? 'simple' : 'full';
+}
+const clubHasMoney = job => clubMoneyBand(job) !== 'none';
+
+/* ---------- the level unit and wages ---------- */
+const clubLevel = job => Math.max(0, clubYour(job));
+/* A shirt's value at a level: the level's row at that shirt's lean, weighted as the shirt weighs it (in pips), cached by the division's key. */
+const clubNormVals = new Map();
+function clubNormVal(k, pos) {
+  const key = k + '/' + pos;
+  if (!clubNormVals.has(key)) {
+    const norm = clubNorm(k) || {};
+    let a = 0, w = 0;
+    HC_KEYS.forEach((s, i) => { const x = HC_W[s][pos - 1]; a += x*clamp(abilityOf(norm, s) + HC_PROFILE[pos][i], 1, 5); w += x; });
+    clubNormVals.set(key, a/w);
+  }
+  return clubNormVals.get(key);
+}
+const clubManVal = m => { let a = 0, w = 0; HC_KEYS.forEach((s, i) => { const x = HC_W[s][m.pos - 1]; a += x*hcAbil(m.sk[i]); w += x; }); return a/w; };
+/* The level a player is good enough for, as a fraction of the chain's levels (0 the floor's row at his shirt, 1 the next level's), read
+   past either end by the nearest step. */
+function clubManLevel(job, m) {
+  const v = clubManVal(m), n = job.chain.length, vals = job.chain.map(c => clubNormVal(c.k, m.pos));
+  const step = j => Math.max(0.05, vals[j + 1] - vals[j]);
+  if (n < 2) return 0;
+  if (v <= vals[0]) return (v - vals[0])/step(0);
+  for (let j = 0; j < n - 1; j++) if (v <= vals[j + 1]) return j + (v - vals[j])/step(j);
+  return Math.min(n, n - 1 + (v - vals[n - 1])/step(n - 2));
+}
+/* A season's wage for a player's quality now, in Ovals, to the nearest 50: the floor's W at its row, doubled at each level, at least the
+   fringe's. */
+const clubRound = v => Math.round(v/50)*50;
+const clubWageOf = (job, m) => Math.max(clubRound(CLUBM.fringe*CLUBM.unit), clubRound(CLUBM.unit*Math.pow(2, clubManLevel(job, m))));
+/* W at level i of the job's chain this season: the wage bill of a squad hcPoolNew makes (its own seed: no chance of the game's spent) for
+   the division's median club, over CLUBM.ref. The median is read from every other club's bill as hcPoolNew shapes a squad at its row
+   (three at each shirt, the second and third HC.gap under the first in skill points, unjittered; cheap), and the squad then made for that
+   club (for two, when the count is even) has the jitter and the calibration a real squad has: one or two pools a division a season. Cached
+   by the season and the division's clubs. */
+const clubUnits = new Map();
+function clubUnit(job, i = clubLevel(job)) {
+  const chain = job.chain, c = chain[Math.min(i, chain.length - 1)], ids = c.ids.filter(id => id !== job.id);
+  const key = (job.seed >>> 0) + '/' + job.year + '/' + c.k + '/' + ids.join('') + '/' + Object.keys(job.drift || {}).length;
+  if (!clubUnits.has(key)) {
+    if (clubUnits.size > 400) clubUnits.clear();
+    const at = { chain }, bills = ids.map(id => {
+      const row = hcRow(clubNat(job, clubRowOf(job, id))); let sum = 0;
+      for (let pos = 1; pos <= HC.xi; pos++) {
+        const top = row.map((v, j) => hcPts(v + HC_PROFILE[pos][j]));
+        for (let r = 0; r < HC.perShirt; r++) sum += clubWageOf(at, { pos, sk:r ? top.map((v, j) => clamp(Math.round(v - HC.gap[r]*98/4), 1, Math.min(99, hcCap(row, pos, j)))) : top });
+      }
+      return [id, sum];
+    }).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1)), h = bills.length >> 1;
+    const mid = !bills.length ? [] : bills.length % 2 ? [bills[h][0]] : [bills[h - 1][0], bills[h][0]];
+    let sum = 0;
+    mid.forEach((id, n) => { sum += hcPoolNew(clubNat(job, clubRowOf(job, id)), clubSeedFor(job.seed, job.year, 61, i, n)).men.reduce((a, m) => a + clubWageOf(at, m), 0); });
+    clubUnits.set(key, Math.max(1, sum/Math.max(1, mid.length)/CLUBM.ref));
+  }
+  return clubUnits.get(key);
+}
+/* The crowd for the place before a home game: a fifth more in the top three, a sixth less in the bottom three (in a smaller league,
+   its top and bottom quarter). No place yet: the usual. */
+const clubCrowd = (place, size) => { const e = Math.min(3, Math.floor(size/4)); return !place || !e ? 1 : place <= e ? CLUBM.top : place > size - e ? CLUBM.low : 1; };
+/* The wage bill for a season: every player under contract (c above 0), or, at the close season, those staying (renewed at what they ask). */
+function clubBill(job, next = false) {
+  let s = 0;
+  for (const m of job.pool) {
+    if ((m.c | 0) > 0) s += m.w | 0;
+    else if (next && m.rn > 0) s += m.ask | 0;
+  }
+  return s;
+}
+
+/* ---------- a season's money ---------- */
+const clubYourGames = job => { const i = clubYour(job); return i < 0 ? [] : clubFixtures(job, i).map((rd, r) => ({ r, p:rd.find(p => p.includes(job.id)) })).filter(x => x.p); };
+const clubBoardsN = i => Math.min(CLUBM.boards[1], CLUBM.boards[0] + i);
+/* The level's usual season, mid-table, in Ovals: { gate, ads, prize, staff, upkeep, income }, for the wage limit's first season and the
+   money screen. */
+function clubUsual(job, i = clubLevel(job)) {
+  const W = clubUnit(job, i), n = job.chain[i] ? job.chain[i].ids.length : 12;
+  const gate = Math.round(CLUBM.gate*W), ads = Math.round(CLUBM.ads*W), prize = clubPrize(job, i, Math.ceil(n/2), n);
+  return { gate, ads, prize, staff:Math.round(CLUBM.staff*W), upkeep:Math.round(CLUBM.upkeep*W), income:gate + ads + prize };
+}
+const clubPrize = (job, i, place, n) => (n < 2 ? 0 : Math.round(CLUBM.prize*clubUnit(job, i)*(n - place)/(n - 1)));
+/* The wage limit for next season (or this one, mid-season): CLUBM.cap of last season's income, a first season's the level's usual. */
+function clubWageCap(job) {
+  const L = job.last;
+  const income = L ? CLUB_LEDGER_IN.reduce((a, k) => a + (L[k] | 0), 0) : clubUsual(job).income;
+  return Math.round(CLUBM.cap*income);
+}
+function clubBook(job, k, v) {                         // money in (an income key) or out (a cost key), into the ledger and the funds
+  v = Math.round(v); if (!v) return;
+  job.ledger[k] = (job.ledger[k] | 0) + v;
+  job.funds = clamp(job.funds + (CLUB_LEDGER_IN.includes(k) ? v : -v), -CLUBM.most, CLUBM.most);
+}
+const clubShare = (total, k, n) => (n > 0 ? Math.round(total*(k + 1)/n) - Math.round(total*k/n) : 0);   // the k-th of n even shares of total, so the n add up to it
+/* A game of yours: the tickets (home), the ad boards (home), and a share of the wages, the staff and the upkeep. Called as the result is
+   recorded (clubRecordGame, src/club.js), before it is: the crowd is the table's as the game kicked off. */
+function clubMoneyGame(job, f) {
+  if (!clubHasMoney(job)) return;
+  const i = clubLevel(job), W = clubUnit(job, i), games = clubYourGames(job), n = games.length, k = games.findIndex(g => g.r === f.round);
+  if (k < 0) return;
+  const homes = games.filter(g => g.p[0] === job.id), h = homes.findIndex(g => g.r === f.round);
+  if (h >= 0) {
+    const size = job.chain[i].ids.length, place = clubGames(job) ? clubPlaceNow(job, i) : 0;
+    const crowd = clubCrowd(place, size);
+    clubBook(job, 'gate', clubShare(CLUBM.gate*W, h, homes.length)*crowd);
+    clubBook(job, 'ads', clubShare(CLUBM.ads*W, h, homes.length));
+  }
+  clubBook(job, 'wages', clubShare(clubBill(job), k, n));
+  clubBook(job, 'staff', clubShare(CLUBM.staff*W, k, n));
+  clubBook(job, 'upkeep', clubShare(CLUBM.upkeep*W, k, n));
+}
+/* The money as the season will end: the funds now and the prize money for the place (the season's end screen, before Continue). */
+const clubMoneyEndFunds = (job, out) => job.funds + (clubHasMoney(job) ? clubPrize(job, out.i, out.place, out.n) : 0);
+const clubRed = (job, out) => clubMoneyBand(job) === 'full' && clubMoneyEndFunds(job, out) < 0;
+/* The season's end (clubAdvance): the prize money booked, the ledger kept as last season's (with the money it ended on), a new one open. */
+function clubMoneyClose(job, out) {
+  if (clubHasMoney(job)) clubBook(job, 'prize', clubPrize(job, out.i, out.place, out.n));
+  job.last = clubHasMoney(job) ? { ...job.ledger, end:job.funds, year:out.year } : job.last || null;
+  job.ledger = clubLedgerNew();
+}
+/* A new club's money (a new job, or a club taken after the sack): CLUBM.start W of its level, and what the squad it hands you costs over a
+   season over its level's usual wages (CLUBM.squad W), so a squad you did not choose never puts its first season in the red; nothing booked,
+   no last season. */
+function clubMoneyNew(job) {
+  job.ledger = clubLedgerNew(); job.last = null;
+  for (const m of job.pool) clubContract(job, m, null);
+  const W = clubUnit(job);
+  job.funds = Math.round(CLUBM.start*W + Math.max(0, clubBill(job) - CLUBM.squad*W));
+}
+/* A season opens: Juniors' money topped back up (near-endless). */
+function clubMoneyOpen(job) {
+  job.ledger = job.ledger || clubLedgerNew();
+  if (clubMoneyBand(job) === 'simple') job.funds = Math.max(job.funds, Math.round(CLUBM.simple*clubUnit(job)));
+}
+
+/* ---------- contracts ---------- */
+const clubYearsMax = m => (m.age >= CLUBM.old ? 1 : CLUBM.years[1]);
+/* A contract at the wage the player's quality earns: `years` (1 to 3, one from 31), or drawn from the job's seed and the player's id. */
+function clubContract(job, m, years) {
+  const y = years == null ? 1 + ((clubSeedFor(job.seed, job.year, 31, m.id, 0) >>> 8) % 3) : years;
+  m.c = clamp(y | 0, 1, clubYearsMax(m)); m.w = clubWageOf(job, m); m.jn = job.year;
+  delete m.ask; delete m.rn;
+}
+/* The close season, as the season ends (before the players' year, clubYearEnd): a year off every contract, and a contract that has run out
+   marked for what the player started (more than half the games: the ask goes up a tenth). */
+function clubContractsRun(job) {
+  const n = clubYourGames(job).length;
+  for (const m of job.pool) {
+    if (!Number.isInteger(m.c)) clubContract(job, m, null);
+    m.c = Math.max(0, m.c - 1);
+    if (!m.c) m.hf = (m.st | 0)*2 > n ? 1 : 0;
+  }
+}
+/* After the players' year (clubYearEnd): the academy's new players signed for 3 years, each run-out contract's ask at the quality now, and
+   the assistant's choices ready (Renew or Let Go). With no money (Minis, Kids) every run-out contract renews itself. */
+function clubContractsOpen(job) {
+  for (const m of job.pool) if (!Number.isInteger(m.c)) clubContract(job, m, 3);
+  for (const m of job.pool) if (m.c === 0) { m.ask = clubRound(clubWageOf(job, m)*(m.hf ? 1 + CLUBM.rise : 1)); delete m.hf; m.rn = 0; }
+  if (!clubHasMoney(job)) { for (const m of job.pool) if (m.c === 0) m.rn = Math.min(CLUBM.assist, clubYearsMax(m)); return; }
+  clubAssist(job);
+}
+const clubEnding = job => job.pool.filter(m => m.c === 0);
+/* The assistant's choices (Skip Ahead's, and every close season's to start with): the best two at each shirt renewed for CLUBM.assist years
+   (one from 31) while the wage limit allows, the best first; the rest let go. */
+function clubAssist(job) {
+  const end = clubEnding(job), cap = clubMoneyBand(job) === 'full' ? clubWageCap(job) : Infinity;
+  for (const m of end) m.rn = 0;
+  const staying = job.pool.filter(m => m.c > 0);
+  for (const m of end.slice().sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id)) {
+    const better = staying.filter(x => x.pos === m.pos && hcOverall(x) >= hcOverall(m)).length;
+    if (better >= 2 || clubBill(job, true) + m.ask > cap) continue;
+    m.rn = Math.min(CLUBM.assist, clubYearsMax(m)); staying.push(m);
+  }
+}
+/* Renew (years 1 to 3) or let go (0) a run-out contract at the close season. False where the wage limit refuses it. */
+function clubRenewSet(job, id, years) {
+  const m = hcMan(job, id);
+  if (!m || m.c !== 0 || job.stage !== 'close') return false;
+  const y = clamp(years | 0, 0, clubYearsMax(m));
+  if (y > 0 && clubMoneyBand(job) === 'full' && clubBill(job, true) - (m.rn > 0 ? m.ask : 0) + m.ask > clubWageCap(job)) return false;
+  m.rn = y;
+  return true;
+}
+/* The next choice for a run-out contract, a tap at a time: Renew 1, 2, 3 Years (as many as the age allows and the limit takes), Let Go. */
+function clubRenewNext(job, id) {
+  const m = hcMan(job, id); if (!m || m.c !== 0) return false;
+  for (let y = (m.rn | 0) + 1; y <= clubYearsMax(m); y++) if (clubRenewSet(job, id, y)) return true;
+  return clubRenewSet(job, id, 0);
+}
+/* Start Season N (clubNewSeason): the choices made. Renewed at the ask; let go, gone (free). A squad left under CLUBM.min is topped up from
+   the academy. */
+function clubContractsDone(job) {
+  const gone = [];
+  for (const m of job.pool.slice()) {
+    if (m.c !== 0) continue;
+    if (m.rn > 0) { m.c = m.rn; m.w = m.ask | 0; delete m.ask; delete m.rn; continue; }
+    gone.push(hcName(m)); job.pool.splice(job.pool.indexOf(m), 1);
+  }
+  if (job.pref) for (const k of ['c', 'k']) if (!hcMan(job, job.pref[k])) job.pref[k] = null;
+  if (job.pool.length < CLUBM.min) {
+    const fresh = hcSeeded(clubSeedFor(job.seed, job.year, 23, 0, 0), () => hcAcademy(job, clubNat(job, clubDevRow(job)), CLUBM.min - job.pool.length));
+    for (const m of fresh) clubContract(job, m, 3);
+  }
+  return gone;
+}
+/* Releasing a player early: half the wages left on the contract (this season's games still to come and every season after), in Ovals. */
+function clubReleaseCost(job, m) {
+  if (!m || !(m.c > 0)) return 0;
+  const games = clubYourGames(job), n = games.length, left = job.stage === 'tests' ? Math.max(0, n - clubGames(job)) : 0;
+  const seasons = job.stage === 'tests' ? m.c - 1 : job.stage === 'done' ? m.c - 1 : m.c;
+  return clubRound(((m.w | 0)*Math.max(0, seasons) + (n ? (m.w | 0)*left/n : 0))/2);
+}
+/* Why a player cannot be released now, or '' when one can: the squad at its least, a game under way, or the money not there. */
+function clubReleaseWhy(job, m) {
+  if (!m || !(m.c > 0) || job.live || job.stage === 'sacked') return 'no';
+  if (job.pool.length <= CLUBM.min) return 'squad';
+  if (clubMoneyBand(job) === 'full' && job.funds - clubReleaseCost(job, m) < 0) return 'money';
+  return '';
+}
+function clubRelease(id) {
+  const job = clubJob, m = job && hcMan(job, id);
+  if (practice || !m || clubReleaseWhy(job, m)) return false;
+  if (clubHasMoney(job)) clubBook(job, 'release', clubReleaseCost(job, m));
+  job.pool.splice(job.pool.indexOf(m), 1); clubSquadSync(job);
+  if (job.sheet && job.sheet.xi.includes(id)) job.sheet = null;
+  if (job.pref) for (const k of ['c', 'k']) if (job.pref[k] === id) job.pref[k] = null;
+  hcLast = null;
+  save();
+  return true;
+}
+
+/* ---------- the ad boards ---------- */
+/* The boards round the ground this season: as many as the level has, drawn from CLUB_BOARDS by the job's seed and the year. */
+function clubBoardsOf(job) {
+  const R = driftRng(clubSeedFor(job.seed, job.year, 41, 0, 0)), names = CLUB_BOARDS.slice();
+  for (let j = names.length - 1; j > 0; j--) { const x = Math.floor(R()*(j + 1)); [names[j], names[x]] = [names[x], names[j]]; }
+  return names.slice(0, clubBoardsN(clubLevel(job)));
+}
+
+/* ---------- the save ---------- */
+/* The money as a save reads it back (cleanClub): whole Ovals within CLUBM.most, a ledger of the known keys only, and each player's contract
+   (raw: the saved pool, by id) put right: a player with none gets one as a new club's would. */
+function clubMoneyClean(job, c, raw) {
+  const int = (v, lo, hi) => (Number.isFinite(+v) ? clamp(Math.round(+v), lo, hi) : null);
+  const led = L => Object.fromEntries(CLUB_LEDGER.map(k => [k, int(L && L[k], 0, CLUBM.most) ?? 0]));
+  job.funds = int(c.funds, -CLUBM.most, CLUBM.most) ?? Math.round(CLUBM.start*clubUnit(job));
+  job.ledger = c.ledger && typeof c.ledger === 'object' ? led(c.ledger) : clubLedgerNew();
+  const L = c.last && typeof c.last === 'object' && !Array.isArray(c.last) ? c.last : null;
+  job.last = L ? { ...led(L), end:int(L.end, -CLUBM.most, CLUBM.most) ?? 0, year:int(L.year, 1, 9999) ?? Math.max(1, job.year - 1) } : null;
+  const by = new Map((Array.isArray(raw) ? raw : []).filter(m => m && typeof m === 'object').map(m => [m.id, m]));
+  for (const m of job.pool) {
+    const r = by.get(m.id) || {}, cc = int(r.c, 0, 3), w = int(r.w, 0, CLUBM.most);
+    if (cc == null || w == null || (cc === 0 && job.stage !== 'close')) { clubContract(job, m, null); continue; }
+    m.c = cc; m.w = w; m.jn = int(r.jn, 1, 9999) ?? job.year;
+    if (m.c === 0) { m.ask = int(r.ask, 0, CLUBM.most) ?? clubWageOf(job, m); m.rn = clamp(int(r.rn, 0, 3) ?? 0, 0, clubYearsMax(m)); }
+  }
+}
+/* =========================================================
    Club mode, Club 2: a playable season without money (the plan's PR 7 in docs/head-coach/, as the owner's decisions of 21 Dec 2026 amend it).
-   The league engine is Club 1's (src/club-world.js); this is the job that plays it, and src/ui-club.js its screens. No money, transfers,
-   staff or ground yet (Club 4 to 6), and no Tests in the calendar (Club 3).
+   The league engine is Club 1's (src/club-world.js); this is the job that plays it, and src/ui-club.js its screens. The money is Club 4's
+   (src/club-money.js: income, wages, contracts, the board's money target); no transfers, staff or ground yet (Club 5 and 6), and no Tests
+   in the calendar (Club 3).
 
    The job (clubJob, the save's field club, cleaned by cleanClub; null with none) is the world's (clubWorldNew: the union, the pyramid, the
    chain, the drift, your results) and the men's, shaped as the national job is (pool, nid, squad, sheet, pref, layer, live, skip, talk, seed,
@@ -21750,11 +22290,12 @@ function clubWorldClean(w) {
    - Fitness (the owner's decisions: "builds up gradually within a match and over a season ... bites only if a man plays non-stop rather than
      every few games"): a start never makes a club man Tired (clubFitness); his starts in a row (rs) tire him a little faster in the match model
      from the fourth (HCM.load), and Pick For Me rests a man on such a run where another is close (clubPickSeven). Knocks as a Test's.
-   - The board, on results alone (the plan's "The board", no money): a target as the season opens (clubTargetFor: Win the League or Win
+   - The board (the plan's "The board"): a target as the season opens (clubTargetFor: Win the League or Win
      Promotion for one of the two strongest sevens, Top Half, else Stay Up; a club just promoted always Stay Up), then at the season's end
      met or missed. A strike: 3 places or more below the target, relegated when the target was more than staying up, or the floor's bottom
-     two. The first is a warning; a second within two seasons the sack; a target met takes one away. Never on Kids (a board that only
-     praises) and never at a club of your own (the club is yours).
+     two; and (Club 4, the full money game only) a season that ends in the red, the money target missed. The first is a warning; a second
+     within two seasons the sack; both targets met take one away. Never on Kids (a board that only praises) and never at a club of your
+     own (the club is yours).
    - The season's end (clubAdvance): 2 up and 2 down (the engine's clubSeasonEnd), a league won into the cabinet, then the close season (the
      men a year older, retirements, growth and the academy, as the national job's: clubYearEnd), then Start Season N. Sacked: three clubs a
      level down (the same level at the floor) ask you, and you take one; the world goes on, your path with it (jobs).
@@ -21762,13 +22303,14 @@ function clubWorldClean(w) {
      (CLUBJ.ceil, the plan's "club ceiling row", carried up from National League 1 to the top since the owner put the professional leagues on
      the ladder) and never past the weakest nation of his category, so no club seven is ever above a nation.
    - Skip Ahead (clubSkip): to the next game, the season's end, or 1 to 5 seasons, its assistant picking every seven (Pick For Me), Instant
-     playing every game, close seasons running themselves. It stops for the board's warning and the sack (always), the Full Game's
-     refusal (always), and, each switchable, promotion or relegation, a special skill earned, and a 3-star youngster arriving.
+     playing every game, close seasons running themselves (its contracts: clubAssist). It stops for the board's warning and the sack
+     (always), a season ended in the red (always), the Full Game's refusal (always), and, each switchable, promotion or relegation, a
+     special skill earned, a 3-star youngster arriving, and the contract of one of the squad's best three running out.
    - The store: club mode is the Full Game's ('coach'), the first 6 league games of season 1 free on every tier (storeClubFree); the club is
      then kept, locked, as a national job is.
    Seams for later stages: Stage 5's Watch (hcSim('watch')); Stage 6a's Under-20s and retirement (youthIntake, youthPromote, retireRoll
    take clubYearEnd's academy and retirements once merged); Club 3's Tests in the calendar and the Call (the world's clubRounds give the
-   weeks); Club 4's money reads a club's tier, never its strength.
+   weeks). The money reads a club's level and its players' quality, never a result's strength, and no match reads the money.
    ========================================================= */
 const CLUBJ = { free:6, within:2, jobs:10, trophies:60, ceil:0.5, offers:3, dev:1, near:0.25 };   // free: the iPhone's free league games in season 1; within: seasons for a second strike to sack; ceil: the ceiling above the top level's mean row, in pips; dev: how far under the club's row its men's growth tops out, in HC.over (1: at the row, so a bot drifts 0 levels mid-pyramid); near: the board's tie, in rating
 const CLUB_NAMES_OF = { eng:'ENG', fra:'FRA', esp:'ARG', ita:'ITA', jpn:'JPN', arg:'ARG', rsa:'RSA', uni:'RSA' };   // the men's names by the pyramid's country (Spain's from the Spanish names Argentina's draw on)
@@ -21779,9 +22321,10 @@ const CLUB_NEWS = { debut:K_('First game for {0}'), caps:K_('{0} reaches {1} gam
 const CLUB_VERDICT = { met:K_('The board is pleased.'), missed:K_('The board expected more.'), warn:K_('The board has given you a warning.'),
   sack:K_('The board has sacked you.'), kids:K_('The club is proud of the season.'), own:K_('The members want more next season.') };
 const CLUB_SKIP_TO = ['game', 'season', 1, 2, 3, 4, 5];
-const CLUB_STOPS = { move:K_('Promoted or Relegated'), star:K_('A Special Skill Earned'), youth:K_('A 3-Star Youngster Arrives') };
+const CLUB_STOPS = { move:K_('Promoted or Relegated'), star:K_('A Special Skill Earned'), youth:K_('A 3-Star Youngster Arrives'), deal:K_('A Top-Three Contract Ends') };
 const CLUB_STOP_LINES = { move:K_('Stopped for promotion or relegation'), star:K_('{0} has earned a special skill'), youth:K_('{0} has joined, a 3-star youngster'),
-  warn:K_('The board has given you a warning.'), sack:K_('The board has sacked you.'), locked:K_('The Full Game is needed to go on') };
+  warn:K_('The board has given you a warning.'), sack:K_('The board has sacked you.'), locked:K_('The Full Game is needed to go on'),
+  red:K_('The season ended in the red'), deal:K_('{0}: contract ending') };
 const CLUB_STAGES = ['tests', 'done', 'close', 'sacked'];
 let clubLeftNew = false;                               // a game left when the app closed, finished as the game loaded: its card first as the hub opens
 
@@ -21848,6 +22391,7 @@ function clubNew(o = {}) {
     layer:'play', live:null, skip:clubSkipClean(null), talk:hcTalkClean(null), board:{ target:null, strikes:0, since:0 }, report:null, offers:null,
     totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, trophies:[], jobs:[], from:1 };
   clubSquadNew(job);
+  clubMoneyNew(job);
   clubSeasonOpen(job);
   return job;
 }
@@ -21870,6 +22414,7 @@ function clubSeasonOpen(job) {
   hcRest(job.pool); clubSquadSync(job);
   job.kids = hcKidsOn(); job.sheet = null; job.round = 0; job.mine = {}; job.live = null; job.report = null; job.offers = null;
   job.stage = 'tests';
+  clubMoneyOpen(job);
   job.board = { ...(job.board || { strikes:0, since:0 }), target:clubTargetFor(job) };
   if (!clubAhead(job)) job.stage = 'done';
 }
@@ -21890,6 +22435,7 @@ function clubAhead(job) {
 }
 /* Your game's result into the world (hcRecord, src/coach.js): home first as the fixture stands, and the round on. */
 function clubRecordGame(job, f, res) {
+  clubMoneyGame(job, f);                               // the gate, the boards and a share of the costs, the crowd as the game kicked off (src/club-money.js)
   clubRecord(job, f.round, res);
   job.round = f.round + 1;
 }
@@ -21932,6 +22478,7 @@ const clubKindBoard = job => !!job.kids || hcKidsOn();
 function clubMood(job) {
   if (!clubKindBoard(job) && job.board && job.board.strikes > 0 && !clubOwn(job)) return 'warning';
   const t = job.board && job.board.target, played = clubGames(job);
+  if (!clubKindBoard(job) && clubMoneyBand(job) === 'full' && job.funds < 0 && job.stage === 'tests') return 'watching';   // in the red
   if (!t || !played || job.stage !== 'tests') return 'happy';
   const i = clubYour(job), place = clubPlaceNow(job, i);
   return place > t.place ? 'watching' : 'happy';
@@ -21953,11 +22500,13 @@ function clubOutcome(job) {
   const size = tbl.length, top = i === n - 1, up = i < n - 1 && place <= CLUB.up, down = i > 0 && place > size - CLUB.down, low = i === 0 && place > size - CLUB.down;
   const t = (job.board && job.board.target) || { id:'stay', place:clubTargetPlace('stay', size) };
   const met = place <= t.place, kids = clubKindBoard(job), own = clubOwn(job), b = job.board || { strikes:0, since:0 };
-  const strike = !kids && !met && (place - t.place >= 3 || (down && t.id !== 'stay') || low);
+  const o = { i, place, n:size }, red = !kids && clubRed(job, o), money = clubHasMoney(job) ? clubMoneyEndFunds(job, o) : null;   // the money target (Club 4): the full game only
+  const strike = !kids && ((!met && (place - t.place >= 3 || (down && t.id !== 'stay') || low)) || red);
   const verdict = kids ? (met ? 'met' : 'kids') : !strike ? (met ? 'met' : 'missed') : own ? 'own' : b.strikes >= 1 && job.year - b.since <= CLUBJ.within ? 'sack' : 'warn';
   const press = [pressLine(met ? CLUB_NEWS.met : CLUB_NEWS.missed, pressLine(CLUB_TARGET[t.id]))];
+  if (red) press.push(pressLine(CLUB_NEWS.missed, pressLine(CLUB_MONEY_TARGET)));
   return { year:job.year, k:job.chain[i].k, i, league:clubDivName(job.chain[i].k), place, n:size, w:me.W, d:me.D, l:me.L, pts:me.Pts, up, down, low, champion:place === 1, top,
-    target:t, met, strike, verdict, press };
+    target:t, met, red, money, strike, verdict, press };
 }
 /* Continue at the season's end: the board's verdict kept, a league won into the cabinet, the world's close season (2 up and 2 down, the
    floor's swaps, the rivals' drift: clubSeasonEnd), then the men's (clubYearEnd), or, sacked, the three clubs that ask you. False while
@@ -21966,15 +22515,17 @@ function clubAdvance() {
   const job = clubJob, out = clubOutcome(job);
   if (practice || !out || !clubOpen()) return false;
   const b = job.board = clubBoardClean(job.board);     // { target, strikes, since }, in the order a save reads it back
-  if (out.met) b.strikes = Math.max(0, (b.strikes | 0) - 1);
+  if (out.met && !out.red) b.strikes = Math.max(0, (b.strikes | 0) - 1);   // both targets met
   if (out.strike && out.verdict !== 'own') { b.strikes = out.verdict === 'sack' ? 0 : Math.min(9, (b.strikes | 0) + 1); b.since = job.year; }
   if (out.champion) { job.trophies = [...job.trophies, { kind:'league', year:job.year, name:String(clubDiv(out.k).name).slice(0, 24) }].slice(-CLUBJ.trophies); hcLocker('champ'); }
   const was = job.id;
+  clubMoneyClose(job, out);                            // the prize money in, the season's ledger kept as last season's (src/club-money.js)
+  if (out.verdict !== 'sack') clubContractsRun(job);   // a year off every contract
   clubSeasonEnd(job);                                  // the world: the year on, the chain moved, your line in the history
   if (out.verdict === 'sack') {
     job.jobs = [...(job.jobs || []), { id:was, name:clubTeam(job, was).name, from:job.from || 1, to:out.year, why:'sack' }].slice(-CLUBJ.jobs);
     job.offers = clubSackOffers(job); job.stage = 'sacked'; job.report = { year:out.year, retired:[], academy:[] };
-  } else clubYearEnd(job);
+  } else { clubYearEnd(job); clubContractsOpen(job); }   // the players' year, then the contracts that have run out, the assistant's choices ready
   hcLast = null;
   hcSave();
   return true;
@@ -21996,6 +22547,7 @@ function clubTake(id) {
   job.id = id; job.offers = null; job.from = job.year;
   job.board = { target:null, strikes:0, since:0 };
   clubSquadNew(job);
+  clubMoneyNew(job);                                   // the new club's own money
   clubSeasonOpen(job);
   hcLast = null;
   save();
@@ -22030,6 +22582,7 @@ function clubYearEnd(job) {
 function clubNewSeason() {                             // Start Season N on the close season's screen
   const job = clubJob;
   if (practice || !job || job.stage !== 'close' || !clubOpen()) return false;
+  clubContractsDone(job);                              // renewed, or gone
   clubSeasonOpen(job);
   hcLast = null;
   hcSave();
@@ -22094,6 +22647,7 @@ function clubSkip(to, stops) {
         if (!clubAdvance()) { stopAt('locked'); break; }
         if (o.verdict === 'sack') { stopAt('sack'); break; }
         if (o.verdict === 'warn') stopAt('warn');
+        if (o.red) stopAt('red');
         if (on.move && (o.up || o.down)) stopAt('move');
         const R = job.report || { retired:[], academy:[] };
         out.retired.push(...R.retired);
@@ -22102,6 +22656,8 @@ function clubSkip(to, stops) {
         for (const m of job.pool) stars.set(m.id, Math.max(stars.get(m.id), hcStarIds(m).length));
         if (on.star && starMan) stopAt('star', hcName(starMan));
         if (on.youth && kid) stopAt('youth', hcName(kid));
+        const best = job.pool.slice().sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id).slice(0, 3).find(m => m.c === 0);
+        if (on.deal && best && clubHasMoney(job)) stopAt('deal', hcName(best));
         if (out.stop) break;
       } else if (job.stage === 'close') {
         if (to === 'season' && steps) break;
@@ -22169,6 +22725,7 @@ function cleanClub(c) {
       const name = String(j.name || '').replace(/\s+/g, ' ').trim().slice(0, 32) || j.id;
       job.jobs.push({ id:j.id, name, from:hcIntOf(j.from, 1, 9999) ?? 1, to:hcIntOf(j.to, 1, 9999) ?? 1, why:j.why === 'sack' ? 'sack' : 'left' });
     }
+    clubMoneyClean(job, c, c.pool);                    // the money and each player's contract (Club 4; a save from before it: a new club's)
     if (stage === 'tests' || stage === 'done') {
       // the round worked out again from the results: the first game of yours with none, so a save out of step never replays or skips one
       const i = clubYour(job), fx = clubFixtures(job, i);
@@ -41680,10 +42237,11 @@ function renderHcClose() {
   moved.sort((a, b) => b.d - a.d || hcOverall(b.m) - hcOverall(a.m) || a.m.id - b.m.id);
   const progress = grew ? `<div class="hy-list hy-moves"><p class="lbl">${T_('Progress##each player’s change over the year')}</p><ul>${moved.map(({ m, d, c }) => `<li><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span>${hcOverall(m)}${hkDelta(d) || `<span class="hk-dl">\u00b10</span>`}</span>${c ? `<small data-fit="wrap">${esc(c)}</small>` : ''}</button></li>`).join('')}</ul></div>` : '';
   $('hy-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Retired')}</p>${gone ? `<ul>${gone}</ul>` : `<p class="hy-none">${T_('Nobody retired.')}</p>`}</div>
-    <div class="hy-list"><p class="lbl">${T_('Academy')}</p>${young ? `<ul>${young}</ul>` : `<p class="hy-none">${T_('Nobody new this year.')}</p>`}</div>`;
+    <div class="hy-list"><p class="lbl">${T_('Academy')}</p>${young ? `<ul>${young}</ul>` : `<p class="hy-none">${T_('Nobody new this year.')}</p>`}</div>${club ? clubCloseHtml(hc) : ''}`;   // a club's own part (Club 4, src/ui-club.js), kept out of the national job's words
   // the Progress list under the buttons, so Start Year stays where it was, in view at every size with the ring on it (the review of
   // Stage 3, 21 Dec 2026: above them it pushed Start Year below the fold even at 844x390)
   $('hy-prog').innerHTML = progress; $('hy-prog').hidden = !progress;
+  if (club) clubCloseWire();
   for (const el of [$('hy-body'), $('hy-prog')]) for (const b of el.querySelectorAll ? el.querySelectorAll('.hy-player') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcManOpen(+b.dataset.player || 0, b.dataset.ret != null ? { to:'close', ret:+b.dataset.ret } : { to:'close' }); });
   $('hy-go').textContent = club ? T_('Start Season {0}', hc.year) : T_('Start Year {0}', hc.year + 1);   // a club's year is already the next (clubSeasonEnd)
   storeMark($('hy-go'), 'coach');
@@ -41802,7 +42360,7 @@ Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $
 Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-go'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
 /* =========================================================
    Club mode's screens (Club 2, src/club.js): Manage's choice of job, a new club, the club's hub, the season's end, the club's own page,
-   and after the sack the three clubs that ask you. The team sheet, the squad, a man's sheet, a game's result and its talks, the close
+   the club's money and contracts (Club 4, src/club-money.js), and after the sack the three clubs that ask you. The team sheet, the squad, a man's sheet, a game's result and its talks, the close
    season, the table and Skip Ahead are Head Coach's own screens (src/ui-coach.js), reading the club through hcJob() while hcClubMode is on.
    Every button is held for a moment as its screen comes up (careerTapEarly), so a double tap on whatever opened it never presses it; every
    screen has a Back that Escape and a controller's B reach (data-back).
@@ -41967,7 +42525,7 @@ function clubHubOpen(advanced = false) {
   hcClubMode = true;                                   // the job in use is the club's (hcJob) on every screen from here
   const job = clubJob;
   if (!job) { clubNewOpen(); return; }                 // a new club is always free (storeClubFree)
-  if (!storeClubFree() && !storeHas('coach')) {         // season 1's first six league games are free, the rest the Full Game's; the club stays saved
+  if (!clubOpen()) {                                   // season 1's first six league games are free, the rest the Full Game's; the club stays saved (clubOpen: the one reader of the store's purchase)
     manageOpen('club');                                // the card over Manage's choice, whatever opened the hub (the sixth game's Next, Skip Ahead's Continue): its Back to Manage is Manage
     storeOpen({ mode:'unlock', feature:'coach', then:clubHubOpen, msg:STORE_MSG.club, backTo:'Club' });
     return;
@@ -41995,8 +42553,15 @@ function clubCardHtml(job) {
       <div class="cr-who"><p class="eyebrow" data-fit="wrap">${T_('Season {0}', job.year)}</p><h3 data-fit="wrap">${esc(sideName(me))}</h3>${careerCabinetHtml({ trophies:job.trophies })}</div>
       <span class="cr-ovr" aria-label="${T_('Overall {0}', ovr)}"><b>${ovr}</b><span>${T_('Overall')}</span></span></div>
     <div class="cb-board">${t ? `<div class="hk-target"><span class="lbl">${T_('Target')}</span><b data-fit="wrap">${esc(clubTargetText(t))}</b></div>` : ''}
-      <div class="hk-target cb-mood ${mood}"><span class="lbl">${T_('Board')}</span><b data-fit>${T_(CLUB_MOOD[mood])}</b></div></div>
+      <div class="hk-target cb-mood ${mood}"><span class="lbl">${T_('Board')}</span><b data-fit>${T_(CLUB_MOOD[mood])}</b></div>${clubCashHtml(job)}</div>
     <div class="hk-stats">${stat(T_('Played'), T.p)}${stat(T_('Won'), T.w)}${stat(T_('Drawn'), T.d)}${stat(T_('Lost'), T.l)}</div>`;
+}
+/* The money on the hub's card (Club 4): the club's money and how it has moved this season, a button to the Money screen (on the card, not
+   a fifth tile in the hub's row, which had no room in French or Italian at 667x375); nothing with no money (Minis, Kids). */
+function clubCashHtml(job) {
+  if (!clubHasMoney(job)) return '';
+  const moved = clubLedgerNet(job.ledger);
+  return `<button class="hk-target cb-cash${job.funds < 0 ? ' red' : ''}" id="cb-money"><span class="lbl">${T_('Money')}</span><b data-fit>${esc(clubMoney(job.funds))}</b><span class="cb-moved${moved < 0 ? ' down' : ''}" aria-label="${esc(T_('This Season'))}">${esc(clubMoneySigned(moved))}</span></button>`;
 }
 /* This season's record: your games in the results so far. */
 function clubTotals(job) {
@@ -42019,6 +42584,7 @@ clubTap('cb-play', () => cbAt, () => hcSheetOpen());
 clubTap('cb-squad', () => cbAt, () => hcSquadOpen('view'));
 clubTap('cb-table', () => cbAt, () => clubTableOpen());
 clubTap('cb-info', () => cbAt, () => clubInfoOpen());
+$('cb-card').addEventListener('click', e => { if (e.target.closest('#cb-money') && !careerTapEarly(e, cbAt)) clubMoneyShow('hub'); });   // the card's money (drawn with it)
 clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
 clubTap('cb-back', () => cbAt, () => manageOpen('club'));
 $('cb-reset').addEventListener('click', e => {          // a second tap ends the club, as Head Coach's Start Fresh
@@ -42060,10 +42626,10 @@ function renderClubInfo() {
   $('ci-eyebrow').textContent = clubLeague(job) + ' · ' + T_('Season {0}', job.year);
   $('ci-title').textContent = sideName(me);
   const kids = clubKindBoard(job), warn = !kids && !own && b.strikes > 0;
-  const rule = kids ? T_('On Kids the board only cheers.') : own ? T_('Your own club: the board never sacks you.') : warn ? T_('A warning stands: miss badly again and you are out.') : T_('Miss the target badly twice and you are out.');
+  const rule = kids ? T_('On Kids the board only cheers.') : own ? T_('Your own club: the board never sacks you.') : warn ? T_('A warning stands: miss badly again and you are out.') : clubMoneyBand(job) === 'full' ? T_('Miss a target badly, or end a season in the red, twice and you are out.') : T_('Miss the target badly twice and you are out.');
   const board = `<div class="hy-list"><p class="lbl">${T_('Board')}</p><ul class="ci-rows">
       <li><span data-fit>${T_('Target')}</span><b data-fit>${esc(clubTargetText(b.target) || '–')}</b></li>
-      <li><span data-fit>${T_('Mood')}</span><b data-fit>${T_(CLUB_MOOD[clubMood(job)])}</b></li></ul><p class="ci-rule${warn ? ' warn' : ''}" data-fit="wrap">${esc(rule)}</p></div>`;
+      <li><span data-fit>${T_('Mood')}</span><b data-fit>${T_(CLUB_MOOD[clubMood(job)])}</b></li>${!kids && clubMoneyBand(job) === 'full' ? `<li><span data-fit>${T_('Money')}</span><b data-fit>${T_(CLUB_MONEY_TARGET)}</b></li>` : ''}</ul><p class="ci-rule${warn ? ' warn' : ''}" data-fit="wrap">${esc(rule)}</p></div>`;
   const hist = (job.history || []).slice().reverse().map(h => `<li><span>${esc(T_('Season {0}', h.year))}</span><span class="ci-l" data-fit>${esc(clubDivName(h.k))}</span><b>${h.place ? ordinal(h.place) : '–'}${h.move > 0 ? ' ▲' : h.move < 0 ? ' ▼' : ''}</b></li>`).join('');
   const cups = (job.trophies || []).slice().reverse().map(t => `<li><span>${esc(T_('Season {0}', t.year))}</span><b data-fit>${esc(T_(t.name))}</b></li>`).join('');
   const jobs = [...(job.jobs || []).map(j => ({ name:j.name, from:j.from, to:j.to })), { name:sideName(me), from:job.from || 1, to:null }].reverse().map(j => `<li><span data-fit>${esc(j.name)}</span><b data-fit>${esc(j.to ? T_('Seasons {0} to {1}', j.from, j.to) : T_('From Season {0}', j.from))}</b></li>`).join('');
@@ -42087,7 +42653,8 @@ function renderClubEnd() {
   $('cv-line').textContent = T_(CLUB_VERDICT[out.verdict]);
   $('cv-line').classList.toggle('warn', out.verdict === 'warn' || out.verdict === 'sack');
   const tiles = careerTile(T_('Place##table'), ordinal(out.place)) + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
-  $('cv-body').innerHTML = `<p class="hv-press">${esc(out.league)}</p><div class="cr-tiles" style="--n:4">${tiles}</div><p class="hv-press">${esc(pressSay(out.press[0]))}</p>`;
+  const cash = out.money == null ? '' : `<p class="hv-press cv-cash${out.red ? ' warn' : ''}">${esc(T_('Money: {0} · This Season {1}', clubMoney(out.money), clubMoneySigned(clubLedgerNet(job.ledger) + clubPrize(job, out.i, out.place, out.n))))}</p>`;
+  $('cv-body').innerHTML = `<p class="hv-press">${esc(out.league)}</p><div class="cr-tiles" style="--n:4">${tiles}</div>${out.press.map(p => `<p class="hv-press">${esc(pressSay(p))}</p>`).join('')}${cash}`;
   $('cv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(out.verdict === 'sack' ? T_('Find a New Club') : T_('Close Season'))}</span>`;
   storeMark($('cv-go'), 'coach', clubOpen());
   careerFit($('s-club-end'));
@@ -42120,8 +42687,8 @@ function renderClubSkip() {
   $('hf-ylbl').textContent = T_('Seasons##how many to skip ahead');
   $('hf-to').innerHTML = Object.entries(CB_TO).map(([k, l]) => `<button class="btn hf-opt" data-to="${k}" aria-pressed="${d.to === k}"><span data-fit="wrap">${T_(l)}</span></button>`).join('');
   $('hf-yrs').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="btn hf-opt" data-to="${n}" aria-pressed="${d.to === n}" aria-label="${esc(TN_(n, '{0} Season', '{0} Seasons'))}">${n}</button>`).join('');
-  $('hf-stops').innerHTML = Object.entries(CLUB_STOPS).map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('')
-    + `<p class="hf-always" data-fit="wrap">${T_('Always stops for a warning, the sack or the Full Game.')}</p>`;
+  $('hf-stops').innerHTML = Object.entries(CLUB_STOPS).filter(([k]) => k !== 'deal' || clubHasMoney(job)).map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('')
+    + `<p class="hf-always" data-fit="wrap">${clubMoneyBand(job) === 'full' ? T_('Always stops for a warning, the sack, a season in the red or the Full Game.') : T_('Always stops for a warning, the sack or the Full Game.')}</p>`;
   tap('hf-to', b => { hkSkip.to = b.dataset.to; renderClubSkip(); });
   tap('hf-yrs', b => { hkSkip.to = +b.dataset.to; renderClubSkip(); });
   tap('hf-stops', b => { const k = b.dataset.stop; hkSkip.stops[k] = !hkSkip.stops[k]; renderClubSkip(); });
@@ -42151,11 +42718,84 @@ function renderClubSkipped() {
   careerFit($('s-coach-skipped'));
 }
 
+/* ---------- the money (Club 4) ---------- */
+/* The club's money: what it has and how this season has gone, line by line (tickets, ad boards and prize money in; wages, players released
+   early, the staff and the ground's upkeep out); every contract (the wage, the seasons left), each a tap: at the close season a run-out
+   contract's Renew 1, 2 or 3 Years or Let Go, the assistant's choice ready; otherwise Release, the cost and the money after shown first and a
+   second tap to do it; last season's lines and the ad boards round the ground. from: 'hub' or 'close' (Back goes there). Each list at most
+   about 12 rows in view, the rest a scroll away. */
+let cmAt = -Infinity, cmFrom = 'hub', cmArmed = null;
+function clubMoneyShow(from = 'hub') {
+  if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return; }
+  cmFrom = from === 'close' ? 'close' : 'hub'; cmArmed = null; cmAt = performance.now(); renderClubMoney(); careerShow('s-club-money');
+}
+const clubLedgerNet = L => (L ? CLUB_LEDGER_IN.reduce((a, k) => a + (L[k] | 0), 0) - CLUB_LEDGER_OUT.reduce((a, k) => a + (L[k] | 0), 0) : 0);
+function clubLedgerRows(L) {
+  const always = ['gate', 'ads', 'prize', 'wages', 'staff', 'upkeep'];
+  const row = k => { const v = L[k] | 0, out = CLUB_LEDGER_OUT.includes(k); return `<li><span data-fit>${T_(CLUB_LEDGER_NAMES[k])}</span><b data-fit>${esc(clubMoneySigned(out ? -v : v))}</b></li>`; };
+  return CLUB_LEDGER.filter(k => always.includes(k) || (L[k] | 0)).map(row).join('') + `<li class="cm-total"><span data-fit>${T_('Total')}</span><b data-fit>${esc(clubMoneySigned(clubLedgerNet(L)))}</b></li>`;
+}
+function clubManDeal(job, m) {                         // a contract's line: its wage, and the seasons left (or what a run-out one asks)
+  if (m.c === 0) return T_('Asks {0}', clubMoneyNum(m.ask)) + ' · ' + (m.rn > 0 ? TN_(m.rn, 'Renew {0} Year', 'Renew {0} Years') : T_('Let Go'));
+  if (cmArmed === m.id) {
+    const why = clubReleaseWhy(job, m), cost = clubReleaseCost(job, m);
+    if (why === 'squad') return T_('The squad needs at least {0} players.', CLUBM.min);
+    if (why === 'money') return T_('Release for {0}', clubMoneyNum(cost)) + ' · ' + T_('Not enough money.');
+    return T_('Release for {0}', clubMoneyNum(cost)) + ' · ' + T_('Money After: {0}', clubMoneyNum(job.funds - cost)) + ' · ' + T_('Tap Again to Release');
+  }
+  return clubMoneyNum(m.w) + ' · ' + TN_(m.c, '{0} Year Left', '{0} Years Left');
+}
+function renderClubMoney() {
+  const job = clubJob, me = clubSide(job), band = clubMoneyBand(job), close = job.stage === 'close';
+  $('cm-eyebrow').textContent = sideName(me) + ' · ' + T_('Season {0}', job.year);
+  $('cm-line').textContent = band === 'simple' ? T_('On Juniors the money never runs out.') : T_('The board wants the club out of the red at every season’s end.');
+  $('cm-back').textContent = cmFrom === 'close' ? T_('Back') : T_('Back to Club##the club’s hub');
+  const bill = clubBill(job, close), cap = band === 'full' ? clubWageCap(job) : null;
+  const top = `<ul class="ci-rows"><li class="cm-funds${job.funds < 0 ? ' red' : ''}"><span data-fit>${T_('Money')}</span><b data-fit>${esc(clubMoney(job.funds))}</b></li>`
+    + `<li><span data-fit>${T_('Wage Bill')}</span><b data-fit>${esc(T_('{0} a Season', clubMoneyNum(bill)))}</b></li>${cap != null ? `<li><span data-fit>${T_('Wage Limit')}</span><b data-fit>${esc(clubMoneyNum(cap))}</b></li>` : ''}</ul>`;
+  const now = clubGames(job) || Object.values(job.ledger || {}).some(Boolean) ? `<ul class="ci-rows">${clubLedgerRows(job.ledger)}</ul>` : `<p class="hy-none">${T_('No games yet.')}</p>`;
+  const men = job.pool.slice().sort((a, b) => (close ? (a.c === 0) === (b.c === 0) ? 0 : a.c === 0 ? -1 : 1 : 0) || (b.w | 0) - (a.w | 0) || a.pos - b.pos || a.id - b.id);
+  const deals = men.map(m => `<li><button class="hy-player cm-pl${cmArmed === m.id ? ' armed' : ''}${m.c === 0 ? ' ending' : ''}" data-id="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit="wrap">${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}</span><small data-fit="wrap">${esc(clubManDeal(job, m))}</small></button></li>`).join('');
+  const ending = close ? clubEnding(job).length : 0;
+  const L = job.last, last = L ? `<ul class="ci-rows">${clubLedgerRows(L)}</ul>` : `<p class="hy-none">${T_('Your first season.')}</p>`;
+  const boards = clubBoardsOf(job).map(n => `<li class="cm-board"><span>${esc(n)}</span></li>`).join('');
+  $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('This Season')}</p>${now}${band === 'full' ? `<p class="ci-rule${job.funds < 0 ? ' warn' : ''}" data-fit="wrap">${esc(T_('Target') + ': ' + T_(CLUB_MONEY_TARGET))}</p>` : ''}</div>
+    <div class="hy-list"><p class="lbl">${T_('Contracts')}${ending ? ' · ' + esc(TN_(ending, '{0} Ending', '{0} Ending##contracts')) : ''}</p><ul class="ci-rows ci-hist cm-deals" data-scroll tabindex="0" aria-label="${T_('Contracts')}">${deals}</ul></div>
+    <div class="hy-list"><p class="lbl">${T_('Previous Season')}</p>${last}<p class="lbl ci-h2">${T_('Ad Boards')}</p><ul class="ci-rows cm-boards">${boards}</ul></div>`;
+  for (const b of $('cm-body').querySelectorAll ? $('cm-body').querySelectorAll('.cm-pl') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, cmAt)) clubMoneyTap(+b.dataset.id); });
+  careerFit($('s-club-money'));
+}
+/* A tap on a contract: at the close season a run-out one's next choice; otherwise Release, armed by the first tap and done by the second. */
+function clubMoneyTap(id) {
+  const job = clubJob, m = job && hcMan(job, id); if (!m) return false;
+  if (m.c === 0) { const ok = clubRenewNext(job, id); hcSave(); renderClubMoney(); return ok; }
+  if (cmArmed !== id) { cmArmed = id; confirmArm(); renderClubMoney(); return false; }
+  if (confirmSoon() || clubReleaseWhy(job, m)) return false;
+  cmArmed = null;
+  const ok = clubRelease(id);
+  if (ok) menuSound('message');
+  renderClubMoney();
+  return ok;
+}
+clubTap('cm-back', () => cmAt, () => { cmArmed = null; clubHubOpen(); });   // the hub, or at the close season its screen (clubHubOpen opens it)
+/* The close season's money (Head Coach's screen, renderHcClose, src/ui-coach.js): the money, last season's result and the contracts that
+   have run out, and Contracts to see them. Nothing with no money. */
+function clubCloseHtml(job) {
+  if (!clubHasMoney(job)) return '';
+  const L = job.last, n = clubEnding(job).length;
+  return `<div class="hy-list cm-close"><p class="lbl">${T_('Money')}</p><ul class="ci-rows"><li><span data-fit>${T_('Money')}</span><b data-fit>${esc(clubMoney(job.funds))}</b></li>`
+    + (L ? `<li><span data-fit>${T_('Previous Season')}</span><b data-fit>${esc(clubMoneySigned(clubLedgerNet(L)))}</b></li>` : '')
+    + `<li><span data-fit>${T_('Contracts Ending')}</span><b data-fit>${n}</b></li></ul><button class="btn" id="hy-money">${T_('Contracts')}</button></div>`;
+}
+function clubCloseWire() {
+  const b = $('hy-money'); if (b) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) clubMoneyShow('close'); });
+}
+
 /* Escape is Back on club mode's own screens and on Head Coach's screens (a club's and a nation's), as a controller's B is (navBack): the one
    Back in view (the review of Club 2: on the table, Skip Ahead, the team sheet and the squad Escape did nothing, though B went back). In the
    club's name fields it leaves the field first; a card over the screen (the store's, the grown-up check, the Key) keeps its own Escape. A
    game's result and Skip Ahead's summary have no Back: Escape there is left alone (the talks' list of the seven takes it, src/ui-coach.js). */
-const CLUB_SCREENS = ['s-manage', 's-club-new', 's-club', 's-club-end', 's-club-info'];
+const CLUB_SCREENS = ['s-manage', 's-club-new', 's-club', 's-club-end', 's-club-info', 's-club-money'];
 const HC_BACK_SCREENS = ['s-coach-new', 's-coach', 's-coach-squad', 's-coach-sheet', 's-coach-end', 's-coach-close', 's-coach-player', 's-coach-skip', 's-coach-table'];
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return;
@@ -42168,7 +42808,7 @@ document.addEventListener('keydown', e => {
 
 /* the first controller press lands on the screen's main action */
 Object.assign(DEFAULT_FOCUS, { 's-manage':() => $(clubJob || !headCoach ? 'mg-club' : 'mg-nation'), 's-club-new':() => (cnDraft && cnDraft.own ? $('cw-name') : $('cw-go')), 's-club':() => $('cb-play'),
-  's-club-end':() => $('cv-go'), 's-club-info':() => $('ci-back') });
+  's-club-end':() => $('cv-go'), 's-club-info':() => $('ci-back'), 's-club-money':() => $('s-club-money').querySelector('.cm-pl.ending') || $('cm-back') });
 /* =========================================================
    The Try Line app. What the game does differently inside the iOS and Android app (Capacitor, app/ at the repo root):
    - no service worker, and no Install Game, Updating or Offline Ready: the app carries its own files (offlineStart asks
@@ -42922,6 +43562,11 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     sevenSide:clubSevenSide, ceiling:clubCeiling, devRow:clubDevRow, offersAt:clubOffersAt, ahead:clubAhead, games:clubGames, fitness:clubFitness, due:clubDue, pickSeven:clubPickSeven, targetFor:clubTargetFor,
     mood:clubMood, own:clubOwn, placeNow:clubPlaceNow, outcome:clubOutcome, advance:clubAdvance, sackOffers:clubSackOffers, take:clubTake, yearEnd:clubYearEnd, newSeason:clubNewSeason, fix:clubFix,
     star3:clubStar3, skip:clubSkip, skipClean:clubSkipClean, SKIP_TO:CLUB_SKIP_TO, STOPS:CLUB_STOPS, liveLoad:clubLiveLoad, open:clubOpen, locked:clubLocked, free:storeClubFree, TARGET:CLUB_TARGET, MOOD:CLUB_MOOD, VERDICT:CLUB_VERDICT,
+    M:CLUBM, BOARDS:CLUB_BOARDS, LEDGER:CLUB_LEDGER, LEDGER_IN:CLUB_LEDGER_IN, LEDGER_OUT:CLUB_LEDGER_OUT, money:clubMoney, moneyNum:clubMoneyNum, band:clubMoneyBand, hasMoney:clubHasMoney, unit:clubUnit, level:clubLevel,
+    manLevel:clubManLevel, wageOf:clubWageOf, bill:clubBill, usual:clubUsual, prize:clubPrize, wageCap:clubWageCap, moneyGame:clubMoneyGame, moneyClose:clubMoneyClose, moneyNew:clubMoneyNew,
+    contract:clubContract, contractsRun:clubContractsRun, contractsOpen:clubContractsOpen, contractsDone:clubContractsDone, ending:clubEnding, assist:clubAssist, renewSet:clubRenewSet, renewNext:clubRenewNext,
+    releaseCost:clubReleaseCost, releaseWhy:clubReleaseWhy, release:clubRelease, boardsOf:clubBoardsOf, moneyClean:clubMoneyClean, red:clubRed, endFunds:clubMoneyEndFunds, yourGames:clubYourGames, MONEY_TARGET:CLUB_MONEY_TARGET,
+    moneyOpen:clubMoneyOpen, moneyShow:clubMoneyShow, crowd:clubCrowd, moneyTap:clubMoneyTap, ledgerNet:clubLedgerNet, closeHtml:clubCloseHtml, infoRender:renderClubInfo,
     manageOpen, renderManage, newOpen:clubNewOpen, newGo:clubNewGo, draft:() => cnDraft, union:cnUnion, league:cnLeague, hubOpen:clubHubOpen, tableOpen:clubTableOpen, infoOpen:clubInfoOpen, onGo:clubOnGo, seasonGo:clubSeasonGo, skipGo:clubSkipGo },   // club mode's league engine (src/club-world.js, club-pyramid.js, drift.js; Club 1)
   players:{ KEY:PLAYERS_KEY, BAK:PLAYERS_BAK, BAD:PLAYERS_BAD, BROKEN:PLAYERS_BROKEN, saveKey:playersSaveKey, MAX:PLAYERS_MAX, NAME:PLAYER_NAME, PHONE:PLAYERS_PHONE, COLOURS:PLAYERS_COLOURS, INK:PLAYERS_INK, BUDGET:PLAYERS_BUDGET,
     boot:playersBoot, ensure:playersEnsure, add:playersAdd, switch:playersSwitch, cancel:playersCancel, remove:playersRemove, setupDone:playersSetupDone, list:() => players, saves:playersSaves, clean:cleanPlayers, carry:playersCarry, room:playersRoom, rebuild:playersRebuild,

@@ -1,7 +1,8 @@
 /* =========================================================
    Head Coach (Stage 1): you run a national side over a four-year cycle by picking its players, and nothing else (the owner, 2026-12-20:
    "Start with international only. Slightly different approach with squad management rather than financial transfer", then "Yes, build
-   it"). No money anywhere: no fees, wages or transfers. The men and what changes them are in src/coach-squad.js, their names in
+   it"). No money in the national job: no fees, wages or transfers; club mode's money (the owner, 2026-12-21, a made-up coin) lives only
+   in club files (src/club-money.js; tools/coach.mjs section 9b). The men and what changes them are in src/coach-squad.js, their names in
    src/coach-names.js. The state is `headCoach` (persistence.js), saved as the save's own field `coach` and cleaned by cleanCoach.
 
    The rules, all of them here:

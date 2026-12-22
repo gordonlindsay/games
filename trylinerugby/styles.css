@@ -2972,7 +2972,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .cn-own{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
 .cn-ownl,.cn-ownr{display:flex;flex-direction:column;gap:8px;min-width:0}
 .cn-jersey .jersey{width:56px;height:56px}
-.row2.cb-row4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.row2.cb-row4{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}   /* four tiles, each an equal share */
 .cb-row4 .btn{padding-inline:6px;line-height:1.1}
 .cb-board{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px}
 .cb-board > :only-child{grid-column:1 / -1}
@@ -2996,6 +2996,21 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .ci-h2{margin-top:6px!important}
 .ci-rule{margin:0;color:var(--chalk-dim);font:700 13px/1.3 var(--body)}
 .ci-rule.warn{color:var(--alert)}
+.cb-board > .cb-cash{grid-column:1 / -1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid rgba(255,255,255,.16)}
+.cb-board > .cb-cash::after{content:'\203A';margin-left:auto;align-self:center;font-size:1.3em;line-height:1;opacity:.7}   /* the club's money, a line under the target and the mood (Club 4) */
+.cb-cash b{min-width:0}
+.cb-moved{color:var(--flood);font:800 14px/1 var(--body);white-space:nowrap}
+.cb-moved.down,.cb-cash.red b,.cm-funds.red b,.cv-cash.warn{color:var(--alert)}
+.cm-lists .hy-list{min-width:0}
+.cm-deals{max-height:calc(8 * 46px)}
+.cm-pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;width:100%;text-align:left}
+.cm-pl > small{grid-column:1 / -1;color:var(--chalk-dim);font:700 12px/1.25 var(--body);white-space:normal;overflow-wrap:anywhere}
+.cm-pl.ending > small{color:var(--flood)}
+.cm-pl.armed{outline:2px solid var(--alert);outline-offset:1px}
+.cm-pl.armed > small{color:var(--alert)}
+.hy-list .ci-rows li.cm-total{border-top:1px solid var(--rule);padding-top:4px}
+.hy-list .ci-rows li.cm-board span{color:var(--chalk);font-weight:800}
+.cm-close .btn{margin-top:4px}
 .hf-always{margin:0;color:var(--chalk-dim);font:700 12px/1.25 var(--body)}
 @media (orientation:landscape) and (max-height:560px){
   .btn.mg-job{min-height:80px}

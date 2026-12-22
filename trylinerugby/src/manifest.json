@@ -48,6 +48,8 @@
   "coach-model.js",
   "coach.js",
   "club-world.js",
+  "club-boards.js",
+  "club-money.js",
   "club.js",
   "traits.js",
   "locker.js",
