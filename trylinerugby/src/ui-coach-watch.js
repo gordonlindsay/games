@@ -9,10 +9,10 @@
      a third refused in words. Under the pitch, a one-line ticker.
    - Key Moments: Fast between the big moments, Normal for about four seconds around a try, a long line break or a turnover in a 22.
    - Half time: the momentum line so far and the half-time talk (Play's own three, the same draw), then Second Half. The break holds until
-     Second Half is pressed, whatever panel is open (Tactics at half time included). Full time: the whole line, and Result, the result's
-     Full-Time Talk as after Play.
+     Second Half is pressed, whatever panel is open (Tactics at half time included); the break is itself a stop, so Pause goes and Second
+     Half always plays on. Full time: the whole line, and Result, the result's Full-Time Talk as after Play.
    - Every button is held for a moment as its panel comes up (careerTapEarly). A controller's ring reaches every button; Escape and B pause,
-     or close the open panel, or at full time go on to the result. With reduced motion asked for (the phone's setting), the dots jump.
+     or close the open panel, or at full time go on to the result; on the half-time card they do nothing (the talk or Second Half is chosen). With reduced motion asked for (the phone's setting), the dots jump.
    ========================================================= */
 const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05 };   // Normal: the whole 80 in 210s; Fast and Key Moments' fast: x4; the slow window around a key moment (share before, after); a checkpoint every 5% of the match
 const HW_SPEEDS = { key:K_('Key Moments'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
@@ -254,12 +254,12 @@ function hwRender() {
   const mom = clamp(v.mom, -1, 1);
   $('hw-mom-bar').style.cssText = `--a:${W.kit[0].fill};--b:${W.kit[1].fill};left:${mom >= 0 ? 50 : 50 + 50*mom}%;width:${Math.abs(50*mom)}%;background:${mom >= 0 ? W.kit[0].fill : W.kit[1].fill}`;
   $('hw-mom').setAttribute('aria-label', T_('Momentum: {0}', mom > 0.15 ? sideName(W.me) : mom < -0.15 ? sideName(W.opp) : T_('Even##a battle on the pitch')));
-  const pz = $('hw-pause'); pz.textContent = W.paused ? T_('Resume') : T_('Pause'); pz.setAttribute('aria-pressed', String(W.paused)); pz.hidden = W.mode === 'full';
+  const pz = $('hw-pause'); pz.textContent = W.paused ? T_('Resume') : T_('Pause'); pz.setAttribute('aria-pressed', String(W.paused)); pz.hidden = W.brk || W.mode === 'full';
   $('hw-speed').innerHTML = `<span data-fit>${T_(HW_SPEEDS[W.speed])}</span>`; $('hw-speed').hidden = W.mode === 'full';
   $('hw-finish').hidden = W.mode === 'full';
   $('hw-tick').textContent = W.said;
-  // Escape and B: the open panel's Back, else Pause (Result at full time)
-  if (W.mode === 'stats' || W.mode === 'half') pz.dataset.back = ''; else delete pz.dataset.back;
+  // Escape and B: the open panel's Back, else Pause (Result at full time; nothing on the half-time card, the break already a stop)
+  if (W.mode === 'stats') pz.dataset.back = ''; else delete pz.dataset.back;
   // the panel drawn again only when it changed (a button kept while it reads the same), and a controller's ring kept on the same button
   const side = $('hw-side'), html = hwPanel(W, v);
   if (W.drawn !== html) {
@@ -345,8 +345,15 @@ function hwTalk(id) {
   hwRender();
   if (focusEl) setFocus(hwQ('#hw-go'));
 }
-function hwSecondHalf() { const W = hkW; if (!W || !W.brk) return; W.mode = 'stats'; W.brk = false; hkWPanelAt = performance.now(); hwRender(); if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']()); }
-function hwPauseTap() { const W = hkW; if (!W || W.mode === 'full') return; W.paused = !W.paused; hwRender(); }
+/* Second Half: play on at once, never paused, the cursor on to the second half's kick-off (the first half's clock past its hooter is no wait). */
+function hwSecondHalf() {
+  const W = hkW; if (!W || !W.brk) return;
+  W.mode = 'stats'; W.brk = false; W.paused = false;
+  const ko = W.m.events[W.at]; if (ko && ko.t > W.p) W.p = ko.t;
+  hkWPanelAt = performance.now(); hwRender();
+  if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']());
+}
+function hwPauseTap() { const W = hkW; if (!W || W.brk || W.mode === 'full') return; W.paused = !W.paused; hwRender(); }
 function hwSpeedTap() { const W = hkW; if (!W) return; const k = Object.keys(HW_SPEEDS); W.speed = k[(k.indexOf(W.speed) + 1) % k.length]; hwRender(); }
 /* The keyboard's Escape, as a controller's B (navBack): the open panel's Back, else Pause or play on, at full time the result. On menus the
    keyboard's Escape is not routed to Back for one player, so the screen listens for it itself. */
