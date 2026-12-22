@@ -708,7 +708,7 @@ function pageScenes(T, H) {
       HC.hub(); await cap('close-review', 's-coach-close');
       // Stage 6b: the rivals a year on, every kind of line with the longest names (the screen's own render)
       HC.get().report.world = [{ id:'NZL', k:'up', v:96 }, { id:'RSA', k:'down', v:90 }, { id:'ARG', k:'crop' }, { id:'AUS', k:'thin' }];
-      HC.hub(); await cap('close-rivals', 's-coach-close');
+      HC.hub(); document.querySelector('#hy-prog .hy-rivals').scrollIntoView({ block:'center' }); await cap('close-rivals', 's-coach-close');   // scrolled to the Rivals, under the buttons
       const best = HC.get().pool.filter(m => m.dc.some(Boolean)).sort((a, b) => b.dc.reduce((x, y) => x + y) - a.dc.reduce((x, y) => x + y))[0];
       const row = best && all('#hy-prog .hy-moves [data-player]').find(b => +b.dataset.player === best.id);
       if (!row) throw Error('no player whose coaching showed on the Progress list');
