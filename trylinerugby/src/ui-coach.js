@@ -37,7 +37,7 @@
      (Praise, Demand More, A Quiet Word with one of the seven, or Next to say nothing) and the reaction in a line; a man's sheet shows last
      year's change in each skill with arrows and "From Your Coaching: +1 Pace"; the close season lists every man's change with arrows
      (Progress). The half-time talk is on the break card (src/half-review.js).
-   - Stage 6a (the owner's decisions of 21 Dec 2026: the Under-20s and retirement): the close season's right-hand list is the Under-20s
+   - Stage 6a (the owner's decisions of 21 Dec 2026: the Under-20s and retirement): the close season's second list is the Under-20s
      (their season in a line, their player of the year, and the rule), with the list itself and a Promote button for each under the
      buttons, above Progress, so Start Year stays where it was; a 21-year-old's row says Last Chance. Promote picks him (Promoted, pressed)
      and a second tap takes it back; past three the others are off. The Retired list adds who is thinking of retiring next season, and his
