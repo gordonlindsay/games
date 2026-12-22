@@ -134,7 +134,11 @@ function clubNewGo() {
   let o = { union:d.union, county:d.county, cat:d.cat, floor:d.floor, seed:d.seed };
   if (d.own) {
     const name = $('cw-name').value.replace(/\s+/g, ' ').trim(), code = clubCode(name, $('cw-code').value);
-    if (!name || !nameOk(name) || !code) { $('cw-note').textContent = T_(NAME_SAY); $('cw-note').hidden = false; return false; }
+    if (!name || !nameOk(name) || !code) {               // why not, brought into view: on a short phone it sits above the fold (the review of Club 2)
+      const n = $('cw-note'); n.textContent = T_(NAME_SAY); n.hidden = false;
+      if (n.scrollIntoView) n.scrollIntoView({ block:'center' });   // the name field above it in view too
+      return false;
+    }
     o = { ...o, made:{ name, id:code, kit:d.made.kit, trim:d.made.trim, design:d.made.design } };
   } else if (d.pick) o.id = d.pick; else return false;
   if (!clubStart(o)) return false;

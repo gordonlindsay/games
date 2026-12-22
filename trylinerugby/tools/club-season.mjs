@@ -377,6 +377,23 @@ await (async () => {
       ok(L0.over && L.end, `${w}x${h}: the club's page, ${L0.n} seasons: a controller's Down scrolls the list to its end (${presses} presses)`);
       await ctx.close();
     }
+    // Create Your Own Club with no name at 568x320: Found the Club says why, in view (the review of Club 2: the note sat 100px above the
+    // window, so the tap looked like nothing)
+    {
+      const ctx = await browser.newContext({ viewport:{ width:568, height:320 }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(); await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => window.__tryline.debug.goHome());
+      await tap(page, 'b-manage'); await tap(page, 'mg-club'); await tap(page, '#cw-clubs [data-id="own"]');
+      const seen = [];
+      for (const name of ['', 'Fuck City']) {
+        await page.fill('#cw-name', name); await page.evaluate(() => document.getElementById('cw-name').blur());
+        await tap(page, 'cw-go'); await wait(200);
+        seen.push(await page.evaluate(() => { const n = document.getElementById('cw-note'), q = n.getBoundingClientRect(); return { shown:!n.hidden && !!n.textContent, top:Math.round(q.top), inView:q.top >= 0 && q.bottom <= innerHeight, job:!!window.__tryline.club.job }; }));
+      }
+      ok(seen.every(x => x.shown && x.inView && !x.job), `568x320: Found the Club with no name, and with a rude one, says why in view (note at ${seen.map(x => x.top).join(' and ')}px)`);
+      await ctx.close();
+    }
     // the free tier at 568x320, by touch: six games, the sixth's Next, the Unlock card over Manage; its Back, Escape and a controller's B each
     // land on Manage; and Skip Ahead's Continue after the free games the same (the review of Club 2: the card closed onto the result again)
     {
