@@ -313,6 +313,22 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   H.manBack();
   const picked = j.report.up.slice();
   ok(H.yearGo() && picked.length === 3 && picked.every(id => H.get().pool.some(p => p.id === id)) && !H.get().youth.some(m => picked.includes(m.id)), 'Start Year: the three picked in the squad, off the list');
+  // the rule as the squad stands (the review of Stage 6a: with the pool full every Promote was off and the line still said "Promote up to 3
+  // below", so nothing said why)
+  reseed(5); clock(); fresh('ENG', 5); until('close');
+  const f = H.get(), spare = () => { const c = JSON.parse(JSON.stringify(f.pool[0])); c.id = ++f.nid; c.s = 'Spare' + c.id; return c; };
+  while (f.youth.length < 3) H.youthIntake(f, { n:1, row:H.row(H.nation(f)), nat:f.nat, seed:f.youth.length + 70 });
+  while (f.pool.length < H.HC.max) f.pool.push(spare());
+  H.hub();
+  const lbl = () => (prog().match(/hy-u20s"><p class="lbl">([^<]*)</) || [])[1], offs = () => [...prog().matchAll(/data-up="\d+" aria-pressed="(?:true|false)"( disabled)?>/g)].map(x => !!x[1]);
+  ok(body().includes(`The squad is full (${H.HC.max}): nobody can be promoted. At 21, any not promoted leave.`) && !/Promote up to/.test(body()) && lbl() === 'Squad Full' && offs().length === f.youth.length && offs().every(Boolean) && !H.youthPick(f.youth[0].id),
+    `the pool full (${f.pool.length}): the rule says so, "${lbl()}" over the list, every Promote off (${offs().length}) and none taken`);
+  f.pool.pop(); H.hub();
+  ok(body().includes('The squad has room for 1 more. At 21, any not promoted leave.') && lbl() === 'Promote up to 1' && offs().every(v => !v), `room for one (${f.pool.length}): "${lbl()}", every Promote on until one is picked`);
+  H.promoteTap(f.youth[0].id); H.hub();
+  ok(offs().filter(Boolean).length === f.youth.length - 1 && !H.youthPick(f.youth[1].id), 'one picked: the others off');
+  f.pool.splice(-2); f.report.up = []; H.hub();
+  ok(/Promote up to 3 below/.test(body()) && lbl() === 'Promote up to 3', `room for three or more (${f.pool.length}): "${lbl()}" as before`);
   // the skip summary's Promoted line
   reseed(6); clock(); fresh('ENG', 5); H.skipOpen(); Object.assign(H.skipState(), { to:2, stops:{ ...OFF } }); H.skipGo();
   const sum = $('hg-body').innerHTML, got = (H.skipped() || {}).promoted || [];
@@ -324,9 +340,10 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   const MONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|transfers?|contracts?|sponsors?|sponsorship|pay|paid|prices?|buy|sell|sold|bought|coins?|funds?|bonus(es)?|deals?)\b|[£$€¥]\s*\d/i;
   const GENDER = /\b(?:he|his|him|himself|she|her|hers|herself|man|men|guy|guys|lad|lads|chap|boys?|girls?)\b/i;
   const NEW = [H.STOPS.youth, H.STOP_LINES.youth, 'Under-20s', 'Thinking of Retiring', 'Thinking of Retiring: {0}', 'Won {0} of {1}##the Under-20s’ season', 'Player of the Year: {0}',
-    'Promote up to 3 below. At 21, any not promoted leave.', 'Nobody in the Under-20s.', 'Last Chance', 'Promote up to 3', 'Promote', 'Promoted##the Promote button, pressed', 'Promoted##players moved up from the Under-20s'];
+    'Promote up to 3 below. At 21, any not promoted leave.', 'Nobody in the Under-20s.', 'Last Chance', 'Promote up to {0}', 'Promote', 'Promoted##the Promote button, pressed', 'Promoted##players moved up from the Under-20s',
+    'The squad has room for {0} more. At 21, any not promoted leave.', 'The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.', 'Squad Full##no room to promote'];   // the last three: the review of Stage 6a
   const plain = NEW.map(p => p.replace(/##.*/, ''));
-  ok(NEW.length === 14, `Stage 6a's ${NEW.length} new phrases`);
+  ok(NEW.length === 17, `Stage 6a's ${NEW.length} new phrases`);
   ok(!plain.some(p => MONEY.test(p)), `no money word${plain.filter(p => MONEY.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => GENDER.test(p)), `nothing gendered${plain.filter(p => GENDER.test(p)).map(p => ': ' + p).join('')}`);
   ok(!plain.some(p => /\u2014/.test(p)), 'no em dash');

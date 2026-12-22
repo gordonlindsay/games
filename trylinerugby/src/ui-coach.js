@@ -646,13 +646,15 @@ function renderHcClose() {
     right = `<div class="hy-list"><p class="lbl">${T_('Academy')}</p>${young ? `<ul>${young}</ul>` : `<p class="hy-none">${T_('Nobody new this year.')}</p>`}</div>`;
   } else {                                             // the Under-20s: their season, their player of the year, and the rule; the list is under the buttons
     const U = R.u20, season = U ? `<p class="hy-u20" data-fit="wrap">${esc(T_('Won {0} of {1}##the Under-20s’ season', U.w, HC_U20_GAMES) + ' · ' + T_('Player of the Year: {0}', U.s))}</p>` : '';
-    const rule = youth.length ? `<p class="hy-none hy-rule" data-fit="wrap">${esc(T_('Promote up to 3 below. At 21, any not promoted leave.'))}</p>` : `<p class="hy-none">${T_('Nobody in the Under-20s.')}</p>`;
+    // the rule as it stands for this squad (the review of Stage 6a: with the pool full every Promote was off and the line still said up to 3)
+    const room = hkRoom(hc), say = room >= HC.u20.promote ? T_('Promote up to 3 below. At 21, any not promoted leave.') : room > 0 ? T_('The squad has room for {0} more. At 21, any not promoted leave.', room) : T_('The squad is full ({0}): nobody can be promoted. At 21, any not promoted leave.', HC.max);
+    const rule = youth.length ? `<p class="hy-none hy-rule" data-fit="wrap">${esc(say)}</p>` : `<p class="hy-none">${T_('Nobody in the Under-20s.')}</p>`;
     right = `<div class="hy-list"><p class="lbl">${T_('Under-20s')}</p>${season}${rule}</div>`;
   }
   $('hy-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Retired')}</p>${gone ? `<ul>${gone}</ul>` : `<p class="hy-none">${T_('Nobody retired.')}</p>`}${thinking}</div>${right}`;
   // the Under-20s a row each, youngest last, a Promote button beside each (Stage 6a)
   const rows = youth.slice().sort((a, b) => b.age - a.age || a.pos - b.pos || a.id - b.id).map(m => `<li class="hy-yrow"><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}${m.age >= HC.u20.out ? `<em class="hy-last">${T_('Last Chance')}</em>` : ''}</span></button><button class="btn hy-up" data-up="${m.id}" aria-pressed="${up.has(m.id)}"${!up.has(m.id) && !can ? ' disabled' : ''}>${up.has(m.id) ? T_('Promoted##the Promote button, pressed') : T_('Promote')}</button></li>`).join('');
-  const list = rows ? `<div class="hy-list hy-moves hy-u20s"><p class="lbl">${T_('Promote up to 3')}</p><ul>${rows}</ul></div>` : '';
+  const list = rows ? `<div class="hy-list hy-moves hy-u20s"><p class="lbl">${hkRoom(hc) > 0 ? T_('Promote up to {0}', hkRoom(hc)) : T_('Squad Full##no room to promote')}</p><ul>${rows}</ul></div>` : '';
   // every man's year (Stage 3): his Overall now and its change with an arrow, the biggest riser first, and what his coaching gave; hidden
   // while no change is kept (a close season saved before Stage 3)
   const moved = hc.pool.filter(m => !(R.academy || []).includes(m.id) && Array.isArray(m.dl)).map(m => ({ m, d:hkYearChange(m), c:hkCoaching(m) }));
@@ -668,6 +670,8 @@ function renderHcClose() {
   $('hy-go').textContent = T_('Start Year {0}', hc.year + 1);
   storeMark($('hy-go'), 'coach');
 }
+/* How many the close season can promote into this squad: HC.u20.promote, or fewer with the pool near HC.max (0 with it full). */
+const hkRoom = hc => Math.max(0, Math.min(HC.u20.promote, HC.max - hc.pool.length));
 /* Each Promote button as it stands: Promoted (pressed) for those picked, off for the rest once three are picked or the pool is full. In
    place, so the ring stays on the button pressed. */
 function hkUpMark() {
