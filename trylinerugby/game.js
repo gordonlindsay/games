@@ -40735,7 +40735,7 @@ for (const id of ['hq-key', 'hz-key']) $(id).addEventListener('click', e => { if
    subs bench. Allow a drag and drop swap in or out. Hunting which subs or players can play in that position ... When selecting a player and
    then highlighting another ... show the comparison between them in stats". So the sheet is the seven on a pitch in their sevens shape (the
    front row 1, 2, 3 as the scrum, then 4 to 7 as the backline's staircase), the bench (the rest of the 12) on the touchline under it, and
-   Play and Instant under that (#hz-acts, kept whole: Stage 5's Watch joins that row).
+   Play, Watch and Instant under that (#hz-acts, kept whole; Watch since Stage 5, src/ui-coach-watch.js), the one last pressed in yellow.
    - Each card: the shirt (the slot's number), the name, the rating at that shirt today, fitness as bars, a word and a colour (never colour
      alone), form, the Captain armband, the goal kicker's boot and a star where a special skill counts there. A bench card shows the player's
      own shirt and position; a knocked one is hatched and cannot come on.
@@ -40743,7 +40743,7 @@ for (const id of ['hq-key', 'hz-key']) $(id).addEventListener('click', e => { if
      in floodlight, a poor one dimmed but allowed); tap a lit place to swap (hcSwapMen), tap them again to put them down. Or drag (touch or
      mouse) onto a lit place; a starter dropped on the bench's band goes off for the bench's best fit. A drag is never a tap: its click is
      swallowed, so the double tap's hold (careerTapEarly) never reads it as one.
-   - The tray, in Play and Instant's place while a player is picked up: the two side by side, the rating at the shirt in question and the
+   - The tray, in Play, Watch and Instant's place while a player is picked up: the two side by side, the rating at the shirt in question and the
      five skills, the better of each marked; the second is the place under the finger, the mouse or the controller's ring, else the best
      fit, so a phone shows a comparison with no extra screen. Either name opens that player's sheet (and Y on a controller, I on a keyboard).
    - The leaders: the captain and the goal kicker in the pitch's free corner, each a button: tap it, then one of the seven, to move the
@@ -40862,12 +40862,12 @@ function hzMarks(S) {
   }
   hzTray(S, P);
 }
-/* The tray, in Play and Instant's place while a player is picked up (or a leader is being chosen): the two compared, the rating at the shirt
+/* The tray, in Play, Watch and Instant's place while a player is picked up (or a leader is being chosen): the two compared, the rating at the shirt
    in question and the five skills side by side, the better marked; either name opens that player's sheet; × puts the player down. */
 function hzTray(S, P) {
   const tray = $('hz-tray'), on = !hkKids() && (!!hkPick || !!hkLead), was = !tray.hidden;
   tray.hidden = !on; $('hz-acts').hidden = on;
-  if (!on) { tray.innerHTML = ''; if (was && typeof tapHold === 'function') { tapHold($('hz-play')); tapHold($('hz-sim')); } return; }   // Play and Instant come back where × was: a double tap on × never plays the Test
+  if (!on) { tray.innerHTML = ''; if (was && typeof tapHold === 'function') for (const id of ['hz-play', 'hz-watch', 'hz-sim']) tapHold($(id)); return; }   // Play, Watch and Instant come back where × was: a double tap on × never plays or watches the Test
   if (hkLead) {
     tray.setAttribute('aria-label', hkLead === 'c' ? T_('Make Captain') : T_('Goal Kicker'));
     tray.innerHTML = `<p class="hz-tlab">${hkLead === 'c' ? `<span class="hk-arm">${T_('Captain')}</span><span data-hfit>${T_('Make Captain')}</span>` : `<span class="hz-boot">${hkBoot}</span><span data-hfit>${T_('Goal Kicker')}</span>`}</p><button class="btn hz-x" id="hz-x" aria-label="${T_('Cancel')}">\u00d7</button>`;
@@ -40983,7 +40983,7 @@ function hzCompareSay() {
   const A = hcMan(hc, hkPick), B = hcMan(hc, p.id);
   return hcName(A) + ' / ' + hcName(B) + ': ' + T_('No. {0}##shirt', p.shirt) + ' ' + hcRating(A, p.shirt) + ' / ' + hcRating(B, p.shirt);
 }
-/* A swap (hcSwapMen) from the sheet: the note says what happened, with Undo; the two flash; Play and Instant come back. */
+/* A swap (hcSwapMen) from the sheet: the note says what happened, with Undo; the two flash; Play, Watch and Instant come back. */
 function hzSwap(a, b) {
   const hc = headCoach, snap = hcSheetSnap(hc), r = hcSwapMen(a, b);
   if (!r) return false;
@@ -41172,7 +41172,7 @@ function hzDragEnd() {                                 // the ghost away and not
 }
 $('hz-auto').addEventListener('click', () => hzAuto());   // Pick For Me: held as the sheet comes up only by the screens' one hold (careerTapEarly, src/career-life.js), so a deliberate tap on it straight after Pick Team counts
 $('hz-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcHubOpen(); });   // held as the sheet comes up: a double tap on a player's sheet's Back never takes the team sheet away too
-/* Play and Instant: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
+/* Play, Watch and Instant: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
 function hcGate(then) {
   if (hcOpen()) return true;
   storeOpen({ mode:'unlock', feature:'coach', then, msg:STORE_MSG.coach, backTo:'Head Coach' });   // Back to Head Coach: the card closes onto Head Coach's screen (as careerOn's Back to Career)
@@ -41429,7 +41429,7 @@ $('hkt-back').addEventListener('click', () => hcHubOpen());
 
 /* the first controller press lands on the screen's main action */
 Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),
-  's-coach-sheet':() => ($('hz-tray').hidden ? (headCoach && headCoach.layer === 'instant' ? $('hz-sim') : $('hz-play')) : (hkPick && hzCardOf(hkPick)) || $('hz-x')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });
+  's-coach-sheet':() => ($('hz-tray').hidden ? $({ instant:'hz-sim', watch:'hz-watch' }[headCoach && headCoach.layer] || 'hz-play') : (hkPick && hzCardOf(hkPick)) || $('hz-x')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });   // the sheet's ring starts on the yellow one, the last pressed of Play, Watch and Instant
 Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-go'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
 /* =========================================================
    Head Coach's Watch screen (s-coach-watch; Stage 5, the owner's decisions of 21 Dec 2026; the rules in src/coach-watch.js). You look down

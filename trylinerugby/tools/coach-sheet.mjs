@@ -11,7 +11,7 @@
 // node tools/coach-sheet.mjs       (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser part)
 process.env.SEED ??= '11';
 import fs from 'node:fs';
-const { T } = await import('./harness.mjs');
+const { T, reseed } = await import('./harness.mjs');
 const H = T.coach, D = T.debug, $ = id => document.getElementById(id);
 let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
@@ -208,6 +208,54 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   const id = sheet().xi[2]; H.sheetTap(id);
   ok(!$('s-coach-player').hidden && H.sheetState().pick === null, 'Kids: a tap on a player opens their sheet, nothing picked up');
   st.kids = false; st.diff = 1; H.end();
+}
+
+// 7b. Watch from the new sheet (Head Coach Stage 5, merged 22 Dec 2026): it kicks off with the seven the sheet picked, a carried seven and
+// its knock cover included; watched with no input it is Instant to the byte (G1, tools/coach-watch.mjs, here with a seven of your own);
+// and fitness rule B (Tired at the third start running, Fresh after a Test off) is the same after a watched Test as after Instant
+{
+  const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
+  const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined });   // Watch's own marks aside, as G1's
+  const job = (j = hc()) => canon({ ...j, layer:undefined, live:undefined, pool:j.pool.map(m => ({ ...m, sw:undefined })) });
+  const back = snap => H.set(H.clean(JSON.parse(snap)));
+  const watchOut = () => { for (let i = 0; i < 40000 && H.watchState() && H.watchState().mode !== 'full'; i++) { if (H.watchState().mode === 'half') H.watchSecond(); else H.watchFrame(0.25); } const c = H.last(); H.watchFinishTap(); return c; };
+  const k0 = HC.knock; HC.knock = 0;
+  let g1 = 0, n = 0, kicked = 0;
+  const one = (snap, tag) => {
+    back(snap); reseed(1234); const want = JSON.stringify(sheet()), a = H.sim(), ja = job();
+    back(snap); reseed(98765); H.watchGo();
+    const L = hc().live, kept = !!L && JSON.stringify({ xi:L.s.xi, c:L.s.c, k:L.s.k }) === want; if (kept) kicked++; else ok(false, `${tag}: Watch kicks off with the sheet's seven`);
+    const b = watchOut(); n++;
+    if (card(a) === card(b) && ja === job()) g1++; else ok(false, `${tag}: watched with no input, the Instant card and job`);
+  };
+  for (const [nat, seed] of [['ENG', 5], ['FRA', 2], ['WAL', 9]]) {
+    fresh(nat, seed); hc().sheet = null;
+    H.swapMen(H.bench(hc())[0].id, sheet().xi[2]);          // a seven of your own
+    one(JSON.stringify(hc()), `${nat} a hand-picked seven`);
+    back(JSON.stringify(hc())); H.sim();                       // carried into the next Test
+    ok(!!hc().sheet, `${nat}: the hand-picked seven carried into the next Test`);
+    one(JSON.stringify(hc()), `${nat} a carried seven`);
+    const s1 = sheet(), hurt = s1.xi[3]; man(hurt).knock = true; hc().sheet = { ...s1, xi:s1.xi.slice() }; H.carry(hc());   // a knock in it, covered
+    const covered = !sheet().xi.includes(hurt) && seven(sheet()) && H.carried().ko.length === 1;
+    ok(covered, `${nat}: a knock in the carried seven covered from the bench (${H.carried().ko.map(p => p.join(' for ')).join()})`);
+    one(JSON.stringify(hc()), `${nat} a carried seven with a knock covered`);
+    back(JSON.stringify(hc())); H.watchGo(); watchOut();
+    ok(!H.get().pool.find(m => m.id === hurt).rs, `${nat}: the knocked player watched from the bench, his run of starts 0`);
+  }
+  ok(kicked === n && g1 === n, `Watch from the new sheet kicks off with the seven it picked in ${kicked} of ${n} Tests (a hand-picked seven, a carried one, a carried one with a knock covered; three nations), and watched with no input is Instant's card and job in ${g1} of ${n}`);
+  // fitness rule B: the same seven watched three Tests in a row is Tired, Spent at a fourth; a Test off and Fresh again; the same as Instant
+  const runOf = how => {
+    fresh('IRE', 4); hc().sheet = null; H.swapMen(H.bench(hc())[0].id, sheet().xi[5]);
+    const xi = sheet().xi.slice(), seen = [];
+    for (let r = 0; r < 3; r++) { if (how === 'watch') { H.watchGo(); watchOut(); } else H.sim(); seen.push(xi.map(id => man(id).fit).join('')); }
+    const off = xi[0]; H.swapMen(H.bench(hc())[0].id, off);   // his Test off
+    if (how === 'watch') { H.watchGo(); watchOut(); } else H.sim();
+    return { seen, off:[man(off).rs, man(off).fit], rest:xi.slice(1).map(id => man(id).fit).join(''), pool:hc().pool.map(m => [m.id, m.rs, m.fit]).join(';'), layer:hc().layer };
+  };
+  const W = runOf('watch'), I = runOf('instant');
+  ok(W.seen.join() === '0000000,0000000,1111111' && W.off.join() === '0,0' && /^2+$/.test(W.rest) && W.layer === 'watch', `rule B after watched Tests: the seven Fresh, Fresh, then Tired at the third start running (${W.seen.join(' ')}); the one rested Fresh again after a Test off (run ${W.off[0]}), the six who played on Spent (${W.rest})`);
+  ok(W.pool === I.pool, 'and every player\'s run of starts and fitness after those four watched Tests is what four Instants give');
+  HC.knock = k0;
 }
 
 // 8. the browser: the screens themselves
@@ -450,6 +498,47 @@ await (async () => {
       ok(!o.errors.length, `the hover, the ring and the keys: no page errors (${o.errors.join('; ')})`);
       await o.ctx.close();
     }
+    // Watch on the new sheet (Stage 5): the yellow button the last pressed of Play, Watch and Instant, the ring starting on it; a controller
+    // and the keyboard reach it; × then Watch at once never kicks off (the screens' one hold), a tap a moment later does, with the seven
+    // the sheet shows; Kids keeps Watch (talks only)
+    for (const touch of [true, false]) {
+      const o = await open(844, 390, touch), { page } = o, who = touch ? 'a finger' : 'the mouse';
+      const yellow = () => page.evaluate(() => [...document.querySelectorAll('#hz-acts .btn.primary')].map(b => b.id).join());
+      const lays = [];
+      for (const lay of ['watch', 'instant', 'play', 'watch']) lays.push(await page.evaluate(lay => { const U = window.__tryline.coach; U.get().layer = lay; U.sheetDraw(); return [...document.querySelectorAll('#hz-acts .btn.primary')].map(b => b.id).join(); }, lay));
+      ok(lays.join() === 'hz-watch,hz-sim,hz-play,hz-watch', `${who}: the yellow one is the last pressed of Play, Watch and Instant (${lays.join(' ')})`);
+      const ring = await page.evaluate(() => { const X = window.__tryline; X.navMove(0, 0, 0); const f = document.querySelector('.padfocus'); return f ? f.id : ''; });
+      ok(ring === 'hz-watch', `${who}: with Watch last pressed, a controller's ring starts on Watch (${ring})`);
+      const reach = await page.evaluate(() => { const X = window.__tryline, L = document.getElementById('s-coach-sheet'), key = el => (el ? el.dataset.id || el.id || el.className : '');
+        X.home.ring(document.getElementById('hz-play')); const seen = new Set(['hz-play']), q = [document.getElementById('hz-play')];
+        while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { X.home.ring(el); const to = X.navMove(0, dx, dy); if (to && L.contains(to) && !seen.has(key(to))) { seen.add(key(to)); q.push(to); } } }
+        return ['hz-play', 'hz-watch', 'hz-sim'].every(id => seen.has(id)); });
+      const tab = await page.evaluate(() => { const w = document.getElementById('hz-watch'); w.focus(); return document.activeElement === w; });
+      ok(reach && tab, `${who}: a controller's ring reaches Play, Watch and Instant (${reach}), and the keyboard's focus Watch (${tab})`);
+      const s = await state(page), id = s.xi[1], n0 = await page.evaluate(() => window.__tryline.coach.get().totals.tests);
+      await tapAt(o, await centre(page, cardSel(page, id))); await wait(40);
+      const x = await centre(page, '#hz-x'); await tapAt(o, x); await wait(10); await tapAt(o, x); await wait(60);   // a double tap on ×: the second lands on the action row come back under it
+      const early = await page.evaluate(p => { const e = document.elementFromPoint(p.x, p.y), b = e && e.closest('#hz-acts .btn'); return { under:b ? b.id : '', sheet:!document.getElementById('s-coach-sheet').hidden, live:!!window.__tryline.coach.get().live, tests:window.__tryline.coach.get().totals.tests }; }, x);
+      const wb = await centre(page, '#hz-watch');
+      await wait(600); await tapAt(o, wb); await wait(120);
+      const late = await page.evaluate(() => { const U = window.__tryline.coach, L = U.get().live; return { watch:!document.getElementById('s-coach-watch').hidden, xi:L && L.s ? L.s.xi.slice() : null }; });
+      ok(!!early.under && early.sheet && !early.live && early.tests === n0 && late.watch && JSON.stringify(late.xi) === JSON.stringify(s.xi), `${who}: a double tap on × never starts the Test from the button come back under it (${early.under}): the sheet stays; Watch tapped a moment later kicks off with the sheet's seven (${late.watch})`);
+      await page.evaluate(() => { const U = window.__tryline.coach; U.watchFinishTap(); U.sheetOpen && U.get().stage === 'tests' && U.sheetOpen(); });
+      await wait(500);
+      await page.keyboard.press('Escape'); await wait(60);
+      ok(await page.evaluate(() => document.getElementById('s-coach-sheet').hidden && !document.getElementById('s-coach').hidden), `${who}: Escape on the sheet, nothing picked up: Back to the hub`);
+      ok(!o.errors.length, `${who}: Watch on the sheet, no page errors (${o.errors.join('; ')})`);
+      await o.ctx.close();
+    }
+    {
+      const o = await open(568, 320, true), { page } = o;
+      const k = await page.evaluate(async () => { const X = window.__tryline, U = X.coach, st = X.debug.settings(); st.kids = true; st.diff = 0; U.kids(U.get()); U.sheetOpen(); await new Promise(z => setTimeout(z, 500));
+        const ids = [...document.querySelectorAll('#hz-acts .btn')].filter(b => b.offsetParent).map(b => b.id).join(); document.getElementById('hz-watch').click(); await new Promise(z => setTimeout(z, 60));
+        const tac = document.getElementById('hw-tac'); return { ids, watch:!document.getElementById('s-coach-watch').hidden, tactics:!!tac && !!tac.offsetParent }; });
+      ok(k.ids === 'hz-play,hz-watch,hz-sim' && k.watch && !k.tactics, `Kids 568x320: Play, Watch and Instant on the sheet (${k.ids}); Watch kicks off, with no Tactics (talks only)`);
+      ok(!o.errors.length, `Kids Watch: no page errors (${o.errors.join('; ')})`);
+      await o.ctx.close();
+    }
     // Pick For Me pressed straight after the sheet opens, by a tap on Pick Team then one on it; and Squad Day's
     for (const touch of [true, false]) {
       const o = await open(844, 390, touch), { page } = o;
@@ -486,6 +575,8 @@ await (async () => {
         const vis = [...s.querySelectorAll('.hz-pl, #hz-acts:not([hidden]), #hz-tray:not([hidden]), #hz-note')].filter(e => e.offsetParent);
         return { scroll:s.scrollHeight - s.clientHeight, off:vis.filter(e => r(e).bottom > innerHeight + 0.5 || r(e).right > innerWidth + 0.5 || r(e).left < -0.5).length, word:document.getElementById('hz-bname').textContent }; });
       const a = await fit(), ca = await cut()(page);
+      const acts = await page.evaluate(() => [...document.querySelectorAll('#hz-acts .btn')].map(b => { const r = b.getBoundingClientRect(); return [b.id, Math.round(r.height), b.scrollWidth <= b.clientWidth + 1 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5]; }));
+      ok(acts.map(x => x[0]).join() === 'hz-play,hz-watch,hz-sim' && acts.every(x => x[1] >= 44 && x[2]), `${union} ${w}x${h}: Play, Watch and Instant in the action row, each whole, on screen and 44px or more (${acts.map(x => x[1]).join('/')})`);
       const s = await state(page); await tapAt(o, await centre(page, cardSel(page, s.xi[4]))); await wait(60);
       const b = await fit(), cb = await cut()(page);
       ok(a.scroll <= 1 && !a.off && b.scroll <= 1 && !b.off && a.word === word, `${union} ${w}x${h}: the sheet on one screen, idle and with the tray (scroll ${a.scroll}, ${b.scroll}; off-screen ${a.off}, ${b.off}; "${a.word}")`);
