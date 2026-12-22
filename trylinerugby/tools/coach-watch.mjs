@@ -24,7 +24,7 @@
 //      and every button 44px, a controller reaches Tactics and a plan, Escape and B close the panel then pause, Tactics at half time
 //      holds the break (frames running), half time's talk by controller after it, full time on to the result and its Full-Time Talk;
 //      the panel moves on in place (a mouse click held across an update lands); no dot covers another's number at 568x320 or 844x390;
-//      the dots jump with reduced motion; no page errors
+//      the dots and the momentum bar jump with reduced motion; no page errors
 // node tools/coach-watch.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips part 11). Exits 1 on any failure.
 process.env.SEED ??= '11';
 import fs from 'node:fs';
@@ -481,9 +481,11 @@ await (async () => {
         const C = window.__tryline.coach; C.end(); C.start({ nat:'ENG', cat:'men', seed:5 }); C.announce(); C.watchGo(); C.watchFrame(0.016);
         for (let i = 0; i < 400 && C.watchState().at < 6; i++) C.watchFrame(0.25);
         const W = C.watchState(), before = JSON.stringify(W.pos); C.watchFrame(0.016);
-        const want = C.watchPlace(W.m.events[W.at - 1], W.at).p; return { snap:JSON.stringify(W.pos) === JSON.stringify(want), before };
+        const want = C.watchPlace(W.m.events[W.at - 1], W.at).p, bar = getComputedStyle(document.getElementById('hw-mom-bar')).transitionDuration;
+        return { snap:JSON.stringify(W.pos) === JSON.stringify(want), before, bar };
       });
       ok(calm ? moved.snap : !moved.snap, calm ? 'reduced motion asked for: the dots jump to their places' : 'and without it they glide');
+      ok(calm ? /^0s(, 0s)*$/.test(moved.bar) : /0\.3s/.test(moved.bar), calm ? `and the momentum bar jumps too (transition ${moved.bar})` : `and the momentum bar slides (${moved.bar})`);
       await ctx.close();
     }
   } finally { await browser.close(); server.close(); }

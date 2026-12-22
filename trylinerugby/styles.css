@@ -1017,6 +1017,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hw-mom{position:relative;flex:1 1 60px;min-width:40px;height:10px;border-radius:5px;background:var(--panel-hi);border:1.5px solid var(--rule-hi);overflow:hidden}
 .hw-mom::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--chalk-dim)}
 .hw-mom i{position:absolute;top:0;bottom:0;transition:left .3s,width .3s}
+@media (prefers-reduced-motion:reduce){.hw-mom i{transition:none}}   /* the momentum bar jumps, as the dots do */
 .btn.hw-tb{width:auto;flex:0 1 auto;min-width:44px;min-height:44px;padding:4px 10px;font-size:14px;white-space:nowrap}
 .btn.hw-speed{min-width:96px;max-width:150px}
 #hw-finish{max-width:150px}
