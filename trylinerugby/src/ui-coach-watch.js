@@ -8,8 +8,9 @@
      rating each; tackles made of attempted, possession and territory; Tactics (never on Kids): the four plans, at most two changes a half,
      a third refused in words. Under the pitch, a one-line ticker.
    - Key Moments: Fast between the big moments, Normal for about four seconds around a try, a long line break or a turnover in a 22.
-   - Half time: the momentum line so far and the half-time talk (Play's own three, the same draw), then Second Half. Full time: the whole
-     line, and Result, the result's Full-Time Talk as after Play.
+   - Half time: the momentum line so far and the half-time talk (Play's own three, the same draw), then Second Half. The break holds until
+     Second Half is pressed, whatever panel is open (Tactics at half time included). Full time: the whole line, and Result, the result's
+     Full-Time Talk as after Play.
    - Every button is held for a moment as its panel comes up (careerTapEarly). A controller's ring reaches every button; Escape and B pause,
      or close the open panel, or at full time go on to the result. With reduced motion asked for (the phone's setting), the dots jump.
    ========================================================= */
@@ -23,7 +24,7 @@ let hkW = null, hkWatchAt = -Infinity, hkWPanelAt = -Infinity;
 const hwCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const hwShown = () => !!hkW && !$('s-coach-watch').hidden;
 /* The crowd under Watch (boot.js matchBedWanted): while the match runs, never paused or at a break. */
-const hcWatchBed = () => hwShown() && !hkW.paused && ['stats', 'tactics', 'unit'].includes(hkW.mode);
+const hcWatchBed = () => hwShown() && !hkW.paused && !hkW.brk && ['stats', 'tactics', 'unit'].includes(hkW.mode);
 
 /* ---------- in and out ---------- */
 /* Watch on the team sheet: locked past the free year as Play is, then kick-off. */
@@ -37,7 +38,7 @@ function hcWatchGo() {
 }
 function hwOpen(m) {
   const hc = headCoach, f = hcAhead(hc), L = hc.live, me = f.teams[f.user], opp = f.teams[f.opp];
-  hkW = { m, at:L.w.at || 0, p:0, speed:'key', paused:false, mode:'stats', unit:0, kids:hkKids(), me, opp, kit:[{ fill:me.kit, trim:me.trim }, awayKit(me, opp)],
+  hkW = { m, at:L.w.at || 0, p:0, speed:'key', paused:false, brk:false, mode:'stats', unit:0, kids:hkKids(), me, opp, kit:[{ fill:me.kit, trim:me.trim }, awayKit(me, opp)],
     names:hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi.map(hcName), pos:null, ball:null, said:'', talk:null, mark:0, lastSaid:null, view:null };
   hkW.p = hkW.at ? m.events[hkW.at - 1].t : 0;
   hwView();
@@ -62,13 +63,13 @@ function hwView() { hkW.view = hcWatchView(hkW.m.events, hkW.at); return hkW.vie
 function hcWatchFrame(dt) {
   const W = hkW; if (!W) return;
   const ev = W.m.events, n = ev.length;
-  if (!W.paused && W.mode !== 'half' && W.mode !== 'full' && W.at < n) {
+  if (!W.paused && !W.brk && W.mode !== 'full' && W.at < n) {   // the half-time break (brk) holds until Second Half, whatever panel is open
     W.p += dt*HW.normal*hwRate(W);
     let changed = false;
     while (W.at < n && ev[W.at].t <= W.p + 1e-9) {
       const e = ev[W.at++]; changed = true;
       hwSay(e);
-      if (e.k === 'half') { W.mode = 'half'; W.p = e.t; hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; break; }
+      if (e.k === 'half') { W.mode = 'half'; W.brk = true; W.p = e.t; hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; break; }
       if (e.p || e.t - W.mark >= HW.step) { hcWatchMark(W.at); W.mark = e.t; }   // a score, or another twentieth of the match
     }
     if (W.at >= n) { hwWhistle(); changed = true; }
@@ -247,9 +248,9 @@ function hwRender() {
   const v = W.view, last = W.at ? W.m.events[W.at - 1] : null, next = W.m.events[W.at] || last;
   $('hw-score').innerHTML = `<span class="hw-team">${jersey(W.me)}<b>${v.score[0]}</b></span><span class="hw-dash">–</span><span class="hw-team r"><b>${v.score[1]}</b>${jersey(W.opp)}</span>`;
   $('hw-score').setAttribute('aria-label', `${sideName(W.me)} ${v.score[0]}, ${sideName(W.opp)} ${v.score[1]}`);
-  const ck = hcWatchClock(W.mode === 'half' || W.mode === 'full' ? last : { t:W.p, h:next ? (next.k === 'half' ? 1 : next.h) : 1 });
+  const ck = hcWatchClock(W.brk || W.mode === 'full' ? last : { t:W.p, h:next ? (next.k === 'half' ? 1 : next.h) : 1 });
   $('hw-clock').textContent = hcWatchClockText(ck.mins);
-  $('hw-half').textContent = W.mode === 'half' ? T_('Half Time') : W.mode === 'full' ? T_('Full Time') : ck.h >= 3 ? T_('Golden Try') : ck.h === 2 ? T_('2nd Half') : T_('1st Half');
+  $('hw-half').textContent = W.brk ? T_('Half Time') : W.mode === 'full' ? T_('Full Time') : ck.h >= 3 ? T_('Golden Try') : ck.h === 2 ? T_('2nd Half') : T_('1st Half');
   const mom = clamp(v.mom, -1, 1);
   $('hw-mom-bar').style.cssText = `--a:${W.kit[0].fill};--b:${W.kit[1].fill};left:${mom >= 0 ? 50 : 50 + 50*mom}%;width:${Math.abs(50*mom)}%;background:${mom >= 0 ? W.kit[0].fill : W.kit[1].fill}`;
   $('hw-mom').setAttribute('aria-label', T_('Momentum: {0}', mom > 0.15 ? sideName(W.me) : mom < -0.15 ? sideName(W.opp) : T_('Even##a battle on the pitch')));
@@ -310,7 +311,7 @@ function hwWire() {
   const side = $('hw-side'), each = (sel, f) => { for (const b of side.querySelectorAll ? side.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!hwHeld(e)) f(b); }); };
   each('[data-unit]', b => hwPanelSet('unit', +b.dataset.unit));
   each('#hw-tac', () => hwPanelSet('tactics'));
-  each('#hw-back', () => hwPanelSet(hkW.mode === 'tactics' && hkW.atHalf ? 'half' : 'stats'));
+  each('#hw-back', () => hwPanelSet(hkW.brk ? 'half' : 'stats'));
   each('[data-plan]', b => hwPlan(b.dataset.plan));
   each('[data-talk]', b => hwTalk(b.dataset.talk));
   each('#hw-go', () => { if (hkW.mode === 'full') hwFinish(); else hwSecondHalf(); });
@@ -318,7 +319,7 @@ function hwWire() {
 function hwPanelSet(mode, unit) {
   const W = hkW; if (!W) return;
   if (mode === 'tactics' && (W.kids || !hcWatchLive())) return;
-  W.atHalf = mode === 'tactics' ? W.mode === 'half' || (W.atHalf && W.mode === 'tactics') : false;
+  if (W.brk ? mode !== 'half' && mode !== 'tactics' : mode === 'half') mode = W.brk ? 'half' : 'stats';   // at half time only its card or Tactics, till Second Half
   W.mode = mode; if (unit != null) W.unit = unit;
   if (mode !== 'tactics') W.tacSaid = '';
   hkWPanelAt = performance.now();
@@ -344,14 +345,14 @@ function hwTalk(id) {
   hwRender();
   if (focusEl) setFocus(hwQ('#hw-go'));
 }
-function hwSecondHalf() { const W = hkW; if (!W || W.mode !== 'half') return; W.mode = 'stats'; W.atHalf = false; hkWPanelAt = performance.now(); hwRender(); if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']()); }
+function hwSecondHalf() { const W = hkW; if (!W || !W.brk) return; W.mode = 'stats'; W.brk = false; hkWPanelAt = performance.now(); hwRender(); if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']()); }
 function hwPauseTap() { const W = hkW; if (!W || W.mode === 'full') return; W.paused = !W.paused; hwRender(); }
 function hwSpeedTap() { const W = hkW; if (!W) return; const k = Object.keys(HW_SPEEDS); W.speed = k[(k.indexOf(W.speed) + 1) % k.length]; hwRender(); }
 /* The keyboard's Escape, as a controller's B (navBack): the open panel's Back, else Pause or play on, at full time the result. On menus the
    keyboard's Escape is not routed to Back for one player, so the screen listens for it itself. */
 function hwEscape() {
   const W = hkW; if (!W) return false;
-  if (W.mode === 'tactics' || W.mode === 'unit') hwPanelSet(W.atHalf ? 'half' : 'stats');
+  if (W.mode === 'tactics' || W.mode === 'unit') hwPanelSet(W.brk ? 'half' : 'stats');
   else if (W.mode === 'full') hwFinish();
   else if (W.mode === 'stats') hwPauseTap();
   else return false;                                     // half time: the talk or Second Half, chosen

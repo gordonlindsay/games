@@ -14,13 +14,14 @@
 //      more territory, less of the ball)
 //   6. the lever cap: no talk moves an ability more than HC.mood (0.04) from the side with no mood; a plan carries no abilities at all
 //   7. at most two changes a half: a third refused, in words on the screen, the plan kept; the second half has its own two; the same
-//      plan again is no change
+//      plan again is no change. Half time holds until Second Half whatever panel is open: Tactics opened at the break and thought over
+//      (frames running) never starts the second half behind it, and Back (or Escape) returns to the card with its talk still to give
 //   8. no substitutions offered anywhere: nothing on the screen, in its markup or in its words
 //   9. Kids: Watch with the half-time talk and no Tactics; no plan taken; no start counted for growth
 //  10. the words: no money word, nothing gendered, no em dash, every new phrase in French, Spanish, Italian and Japanese
 //  11. in Chromium at 844x390, 667x375 and 568x320: the team sheet's Watch (held as the sheet comes up), the screen fits with nothing cut
-//      and every button 44px, a controller reaches Tactics and a plan, Escape and B close the panel then pause, half time's talk by
-//      controller, full time on to the result and its Full-Time Talk; the dots jump with reduced motion; no page errors
+//      and every button 44px, a controller reaches Tactics and a plan, Escape and B close the panel then pause, Tactics at half time
+//      holds the break (frames running), half time's talk by controller after it, full time on to the result and its Full-Time Talk; the dots jump with reduced motion; no page errors
 // node tools/coach-watch.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips part 11). Exits 1 on any failure.
 process.env.SEED ??= '11';
 import fs from 'node:fs';
@@ -234,6 +235,23 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   U.watchPlanTap('territory'); ok(U.watchState().mode === 'tactics' && pressed() === 'territory' && /from the next phase/.test(said()), 'a change at half time made, in words');
   U.watchFinishTap();
 }
+// 7b. half time holds whatever panel is open (the review: Tactics at the break started the second half behind it and lost the talk)
+{
+  U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); U.watchGo(); until(w => w.mode === 'half');
+  const W = U.watchState(), at = W.at, clock = $('hw-clock').textContent;
+  U.watchPanel('tactics'); for (let i = 0; i < 40; i++) U.watchFrame(0.25);   // ten seconds thinking it over
+  ok(W.at === at && $('hw-clock').textContent === clock && $('hw-half').textContent === 'Half Time' && W.brk, `half time holds with Tactics open: still at ${W.at} of ${at}, ${$('hw-clock').textContent}, "${$('hw-half').textContent}"`);
+  ok(!U.watchBed(), 'and the crowd stays at the break');
+  U.watchPanel('stats'); ok(W.mode === 'half', 'Back from Tactics at half time is the half-time card, never the match');
+  for (let i = 0; i < 40; i++) U.watchFrame(0.25);
+  ok(W.at === at && /data-talk=/.test($('hw-side').innerHTML) && U.watchTalkOn(W.at), 'the card waits, its talk still to give');
+  U.watchPanel('tactics'); U.watchPlanTap('wide'); for (let i = 0; i < 20; i++) U.watchFrame(0.25);
+  U.watchPanel('half'); U.watchTalkTap('lift');
+  ok(W.at === at && !!W.talk && U.get().live.w.ht && U.get().live.w.ht.id === 'lift', `a talk after a change at the break is given and saved (${U.get().live.w.ht && U.get().live.w.ht.id})`);
+  U.watchSecond(); for (let i = 0; i < 20; i++) U.watchFrame(0.25);
+  ok(!W.brk && W.mode === 'stats' && W.at > at, 'Second Half plays on');
+  U.watchFinishTap();
+}
 
 // 8. no substitutions anywhere
 {
@@ -370,6 +388,14 @@ await (async () => {
       // half time: the talk by controller, then Second Half
       ok(await to(page, 'half') === 'half', `${kind}: half time comes`);
       const f3 = await fits(page); ok(!f3.length, `${kind}: half time fits${f3.length ? ' (' + f3.join(', ') + ')' : ''}`);
+      await wait(500);
+      // Tactics opened at the break and thought over, the screen's own frames running: the break holds, Escape back to the card
+      const h0 = await page.evaluate(() => window.__tryline.coach.watchState().at), tq = await page.evaluate(() => { const r = document.getElementById('hw-tac').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+      await page.touchscreen.tap(tq.x, tq.y); await wait(1500);
+      const sT = await state(page), h1 = await page.evaluate(() => window.__tryline.coach.watchState().at);
+      ok(sT.mode === 'tactics' && h1 === h0, `${kind}: Tactics opened at half time holds the break (at ${h1} of ${h0} after 1.5 seconds)`);
+      await page.keyboard.press('Escape'); await wait(80);
+      ok((await state(page)).mode === 'half', `${kind}: Escape goes back to the half-time card`);
       await wait(500);
       const talk = await reach(page, '#hw-go', f => ['keep', 'lift', 'demand'].includes(f), [[0, -1], [-1, 0], [0, -1]]);
       await page.evaluate(() => window.__tryline.navPress(0)); await wait(80);
