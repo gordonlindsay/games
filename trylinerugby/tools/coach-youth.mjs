@@ -31,7 +31,8 @@
 //      needed (in play and in a save), Start Year releasing each as his youngster joins
 //      (the pool still 24, the captain's armband back to Pick For Me's); Make Room on the screen (every senior a row, the oldest first then
 //      the weakest, age, Overall, stars, Thinking of Retiring), Cancel changing nothing, a row releasing him, who goes said under the list;
-//      Pick For Me's three-star youngster with the squad full (the weakest senior neither the best at his shirt nor the captain released),
+//      Pick For Me's three-star youngster with the squad full (the weakest senior neither the best at his shirt nor the captain released,
+//      nor one whose going leaves his shirt below three, the youngsters joining counted),
 //      the skip summary's Released line; saves; Kids (no swap, nobody released, the list paused and resuming where it left off)
 //      and in Chromium at the three sizes in English and French: Make Room's title, line and Cancel on the screen with the list scrolling
 //      inside it, every row 44px, nothing cut or wider than the screen, a tap on a row as it comes up held, a controller reaching every row
@@ -528,19 +529,38 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
   ok(/<span class="lbl">Released<\/span> <span class="hg-names">[^<]*/.test(sum) && sum.includes(relName), `the summary's Released line: "${(sum.match(/<span class="lbl">Released<\/span> <span class="hg-names">([^<]*)/) || [])[1]}"`);
   reseed(6); clock(); fresh('ENG', 5); H.skipOpen(); Object.assign(H.skipState(), { to:1, stops:{ ...OFF } }); H.skipGo();
   ok(!(H.skipped().released || []).length && !/>Released</.test($('hg-body').innerHTML), 'a skip that released nobody: no Released line');
+  // the review of the swap: never a release that leaves his shirt below the pool's three, the youngsters joining counted. Built: the
+  // weakest candidate's shirt brought to three (a spare there moved to another shirt) and him made the weakest by a distance
+  { const J = full('ENG', 7), bs0 = new Set(H.firstSeven(J.pool).filter(Boolean).map(m => m.id));
+    const w0 = J.pool.filter(m => !bs0.has(m.id)).sort((x, z) => H.overall(x) - H.overall(z) || z.age - x.age || x.id - z.id)[0], p = w0.pos;
+    const spare = J.pool.find(m => m.pos === p && m !== w0 && !bs0.has(m.id)), at = q => J.pool.filter(m => m.pos === q).length;
+    spare.pos = [4, 5, 6, 7].find(q => at(q) === H.HC.perShirt); w0.sk = w0.sk.map(v => Math.max(1, v - 25)); J.pref.c = null;
+    const bs = new Set(H.firstSeven(J.pool).filter(Boolean).map(m => m.id));
+    const cs = J.pool.filter(m => !bs.has(m.id)).sort((x, z) => H.overall(x) - H.overall(z) || z.age - x.age || x.id - z.id), next = cs.find(m => at(m.pos) > H.HC.perShirt);
+    for (const m of J.youth) m.pz = 60;
+    const y = J.youth.find(m => m.pos !== p); y.age = U20.out - 1; y.pz = 150;
+    H.youthAuto(J); const p1 = J.report.rel.find(q => q[0] === y.id);
+    ok(cs[0] === w0 && at(p) === H.HC.perShirt && p1 && p1[1] !== w0.id && next && p1[1] === next.id,
+      `Pick For Me, the weakest (${H.name(w0)}, Overall ${H.overall(w0)}) at shirt ${p} with ${at(p)} there: kept, and ${p1 ? H.name(H.man(J, p1[1])) + ' (Overall ' + H.overall(H.man(J, p1[1])) + ', shirt ' + H.man(J, p1[1]).pos + ' with ' + at(H.man(J, p1[1]).pos) + ')' : 'nobody'} released instead`);
+    J.report.up = []; J.report.rel = []; y.pos = p;
+    H.youthAuto(J); const p2 = J.report.rel.find(q => q[0] === y.id);
+    ok(p2 && p2[1] === w0.id, `and with the youngster joining shirt ${p}, ${H.name(w0)} released: the shirt still ${at(p)} after`);
+    H.newYear(); ok(H.get().pool.filter(m => m.pos === p).length === H.HC.perShirt && !H.man(H.get(), w0.id), `Start Year: shirt ${p} at ${H.HC.perShirt}, ${H.name(w0)} gone`);
+  }
   // long skips: the squad in its limits, every release one Pick For Me's rule allows, counted
   { let rels = 0, ups = 0, threes = 0, badPool = [], badRel = [];
     for (const [nat, seed] of [['ENG', 1], ['FRA', 2], ['NZL', 3], ['RSA', 4], ['IRE', 5], ['WAL', 6], ['SCO', 7], ['JPN', 8]]) {
       reseed(500 + seed); clock(); fresh(nat, seed);
       for (let y = 1; y <= 8; y++) {
         until('close'); const J = H.get(); H.youthAuto(J);
-        const bestNow = new Set(H.firstSeven(J.pool).filter(Boolean).map(m => m.id));
+        const bestNow = new Set(H.firstSeven(J.pool).filter(Boolean).map(m => m.id)), relPos = J.report.rel.map(p => H.man(J, p[1]).pos);
         for (const [u, s] of J.report.rel) { rels++; if (bestNow.has(s) || H.youthStars(H.youthMan(J, u)) !== 3) badRel.push(`${nat} y${J.year}: ${H.name(H.man(J, s))}`); }
         ups += J.report.up.length; threes += J.youth.filter(m => H.youthStars(m) === 3).length;
         H.newYear(); const K = H.get(); if (K.pool.length < H.HC.pool || K.pool.length > H.HC.max) badPool.push(`${nat} y${K.year}: ${K.pool.length}`);
+        for (const q of relPos) { const n = K.pool.filter(m => m.pos === q).length; if (n < H.HC.perShirt) badRel.push(`${nat} y${K.year}: shirt ${q} left ${n}`); }
       }
     }
-    ok(!badPool.length && !badRel.length, `8 years on 8 jobs by Pick For Me: ${ups} promoted, ${rels} of them with a senior released (${threes} three-star youngsters seen at close seasons), the pool ${H.HC.pool} to ${H.HC.max} at every Start Year, every release a three-star youngster's and never the best at a shirt${badPool.concat(badRel).length ? ': ' + badPool.concat(badRel).slice(0, 5).join('; ') : ''}`); }
+    ok(!badPool.length && !badRel.length, `8 years on 8 jobs by Pick For Me: ${ups} promoted, ${rels} of them with a senior released (${threes} three-star youngsters seen at close seasons), the pool ${H.HC.pool} to ${H.HC.max} at every Start Year, every release a three-star youngster's, never the best at a shirt and never leaving a shirt below ${H.HC.perShirt}${badPool.concat(badRel).length ? ': ' + badPool.concat(badRel).slice(0, 5).join('; ') : ''}`); }
   // Kids: no Make Room, nobody released, the list paused and resuming where it left off
   j = full('WAL', 3); ids = j.youth.map(m => m.id); const r0 = H.releasable(j)[0];
   H.youthPick(ids[0], r0.id);

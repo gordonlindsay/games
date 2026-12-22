@@ -95,7 +95,8 @@
      Start Year (hcYouthOn: each one released as the player paired with him joins), and then, if the pool is still short of HC.pool,
      today's academy fills the gap. Skip Ahead promotes as Pick For Me would (hcYouthAuto: the gap first, then anyone who would be one of
      his shirt's three, then any three-star youngster, with the pool full releasing for him the weakest senior who is neither the best at
-     his shirt nor your captain), unless you have picked already; its summary lists who was released.
+     his shirt nor your captain, nor one whose going leaves his shirt below three), unless you have picked already; its summary lists who
+     was released.
    - Retirement: each player has a hidden peak age (pk, 31 to 33). At each close season, after everyone is a year older, retireRoll decides
      who retires at the end of the coming season, and his sheet says "Thinking of Retiring" (rt) all season; at the next close season he goes.
      35% after the season he plays at pk, 60% after pk+1, always after pk+2, and nobody plays past 35. A man forced out by his age with no
@@ -908,10 +909,15 @@ function hcYouthPick(id, rel) {
   return true;
 }
 /* Pick For Me's choice of who to release for a three-star youngster (the owner's decisions of 22 Dec 2026): the weakest senior who is
-   neither the best at his shirt (hcFirstSeven) nor your captain, nor released already; the older first on a tie. null with nobody. */
-function hcReleaseAuto(hc) {
-  const best = new Set(hcFirstSeven(hc.pool).filter(Boolean).map(m => m.id)), cap = hc.pref && hc.pref.c;
-  return hcReleasable(hc).filter(m => !best.has(m.id) && m.id !== cap).sort((a, b) => hcOverall(a) - hcOverall(b) || b.age - a.age || a.id - b.id)[0] || null;
+   neither the best at his shirt (hcFirstSeven) nor your captain, nor released already, nor one whose going would leave his shirt below
+   the pool's three (HC.perShirt; the youngsters joining counted, the one the place is made for too: kid); the older first on a tie. null
+   with nobody. (The review of the swap: with no floor a release left a shirt one senior deep in 3 of 57 releases over 12 nations x 12
+   years; with this one, none, and 64 releases.) */
+function hcReleaseAuto(hc, kid) {
+  const best = new Set(hcFirstSeven(hc.pool).filter(Boolean).map(m => m.id)), cap = hc.pref && hc.pref.c, R = hc.report || {};
+  const gone = new Set((R.rel || []).map(p => p[1])), up = (R.up || []).map(id => hcYouthMan(hc, id)).filter(Boolean).concat(kid ? [kid] : []);
+  const at = s => hc.pool.filter(m => m.pos === s && !gone.has(m.id)).length + up.filter(m => m.pos === s).length;
+  return hcReleasable(hc).filter(m => !best.has(m.id) && m.id !== cap && at(m.pos) > HC.perShirt).sort((a, b) => hcOverall(a) - hcOverall(b) || b.age - a.age || a.id - b.id)[0] || null;
 }
 /* Pick For Me's promotions (Skip Ahead): the best first, as many as the pool is short of HC.pool, then anyone who would be one of his shirt's
    three, up to HC.u20.promote and the room in the pool; then any three-star youngster left, up to HC.u20.promote, with the pool full a
@@ -927,7 +933,7 @@ function hcYouthAuto(hc) {
   for (const m of order) {
     if (up.length >= HC.u20.promote || up.includes(m.id) || hcYouthStars(m) !== 3) continue;
     if (hcYouthRoom(hc) > 0) { up.push(m.id); continue; }
-    const g = hcReleaseAuto(hc); if (!g) break;
+    const g = hcReleaseAuto(hc, m); if (!g) continue;
     up.push(m.id); R.rel.push([m.id, g.id]);
   }
   return up;
