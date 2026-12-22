@@ -22,7 +22,8 @@
 //  10. the words: no money word, nothing gendered, no em dash, every new phrase in French, Spanish, Italian and Japanese
 //  11. in Chromium at 844x390, 667x375 and 568x320: the team sheet's Watch (held as the sheet comes up), the screen fits with nothing cut
 //      and every button 44px, a controller reaches Tactics and a plan, Escape and B close the panel then pause, Tactics at half time
-//      holds the break (frames running), half time's talk by controller after it, full time on to the result and its Full-Time Talk; the dots jump with reduced motion; no page errors
+//      holds the break (frames running), half time's talk by controller after it, full time on to the result and its Full-Time Talk;
+//      the panel moves on in place (a mouse click held across an update lands); the dots jump with reduced motion; no page errors
 // node tools/coach-watch.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips part 11). Exits 1 on any failure.
 process.env.SEED ??= '11';
 import fs from 'node:fs';
@@ -325,7 +326,7 @@ await (async () => {
   const base = `http://127.0.0.1:${server.address().port}/`;
   const SAVE = { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } };
   const open = async (w, h, o = {}) => {
-    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block', reducedMotion:o.calm ? 'reduce' : 'no-preference' });
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:o.dpr || 1, isMobile:!o.mouse, hasTouch:!o.mouse, serviceWorkers:'block', reducedMotion:o.calm ? 'reduce' : 'no-preference' });
     const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
     await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
@@ -415,6 +416,38 @@ await (async () => {
       await wait(500); await page.keyboard.press('Escape'); await wait(120);
       const s5 = await state(page); ok(s5.result && await page.evaluate(() => !document.getElementById('hr-talk').hidden), `${kind}: Escape goes on to the result, with the Full-Time Talk`);
       ok(!errors.length, `${kind}: no page errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
+      await ctx.close();
+    }
+    // a click held across the panel's updates lands (the review: drawn afresh at nearly every event, about one mouse click in four on
+    // Tactics or a battle was lost to a redraw between press and release): the buttons stay the elements they were as the numbers move,
+    // and mouse clicks held 120 ms on Tactics and on a battle, at Fast, every one opens it
+    {
+      const { ctx, page, errors } = await open(844, 390, { mouse:true });
+      const kept = await page.evaluate(() => {
+        const C = window.__tryline.coach, side = document.getElementById('hw-side'); C.end(); C.start({ nat:'ENG', cat:'men', seed:5 }); C.announce(); C.watchGo();
+        while (C.watchState().speed !== 'fast') C.watchSpeed();
+        const tac = document.getElementById('hw-tac'), bat = side.querySelector('[data-unit="0"]'), dd = () => [...side.querySelector('.hw-stats dd').children].map(c => c.textContent).join(' and '), t0 = dd(); let moved = 0;
+        window.__tryline.home.ring(tac); let last = side.innerHTML;
+        for (let i = 0; i < 300 && C.watchState().mode === 'stats'; i++) { C.watchFrame(0.05); if (side.innerHTML !== last) { moved++; last = side.innerHTML; } }
+        return { moved, same:tac.isConnected && bat.isConnected && document.getElementById('hw-tac') === tac && side.querySelector('[data-unit="0"]') === bat, ring:tac.classList.contains('padfocus'), t0, t1:dd() };
+      });
+      ok(kept.moved >= 10 && kept.same && kept.t0 !== kept.t1, `the panel moved on ${kept.moved} times in place (tackles ${kept.t0} to ${kept.t1}): Tactics and the battles are still the buttons they were`);
+      ok(kept.ring, 'and a controller\'s ring on Tactics stays on it');
+      const clicks = {};
+      for (const sel of ['#hw-tac', '#hw-side [data-unit="0"]']) {
+        await page.evaluate(() => { const C = window.__tryline.coach; C.end(); C.start({ nat:'ENG', cat:'men', seed:5 }); C.announce(); C.watchGo(); while (C.watchState().speed !== 'fast') C.watchSpeed(); });
+        await wait(700); let opened = 0, tries = 0;
+        for (let k = 0; k < 8; k++) {
+          if ((await state(page)).mode !== 'stats') break;
+          const r = await page.evaluate(sel => { const b = document.querySelector(sel).getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; }, sel);
+          await page.mouse.move(r.x, r.y); await page.mouse.down(); await wait(120); await page.mouse.up(); await wait(120);
+          tries++; const m = (await state(page)).mode; if (m === 'tactics' || m === 'unit') opened++;
+          await page.evaluate(() => window.__tryline.coach.watchPanel('stats')); await wait(650);
+        }
+        clicks[sel] = `${opened} of ${tries}`;
+        ok(tries >= 6 && opened === tries, `a mouse click held 120 ms on ${sel === '#hw-tac' ? 'Tactics' : 'a battle'} at Fast opens it: ${opened} of ${tries}`);
+      }
+      ok(!errors.length, `the clicks: no page errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
       await ctx.close();
     }
     // reduced motion: the dots jump to their places

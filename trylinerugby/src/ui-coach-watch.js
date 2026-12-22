@@ -260,12 +260,13 @@ function hwRender() {
   $('hw-tick').textContent = W.said;
   // Escape and B: the open panel's Back, else Pause (Result at full time; nothing on the half-time card, the break already a stop)
   if (W.mode === 'stats') pz.dataset.back = ''; else delete pz.dataset.back;
-  // the panel drawn again only when it changed (a button kept while it reads the same), and a controller's ring kept on the same button
+  // the panel moved on in place when only its words, numbers and bars changed (hwMorph: every button stays the one pressed); drawn afresh
+  // for a new shape, wired, and a controller's ring kept on the same button
   const side = $('hw-side'), html = hwPanel(W, v);
   if (W.drawn !== html) {
     const ring = focusEl && side.contains && side.contains(focusEl) ? hwRingKey(focusEl) : null;
-    side.innerHTML = html; W.drawn = html; hwWire();
-    if (ring) setFocus(hwQ(ring) || DEFAULT_FOCUS['s-coach-watch']());
+    W.drawn = html;
+    if (hwMorph(side, html)) { hwWire(); if (ring) setFocus(hwQ(ring) || DEFAULT_FOCUS['s-coach-watch']()); }
   }
   if (W.mode === 'half' || W.mode === 'full') hwChart($('hw-chart'));
   careerFit($('s-coach-watch'));
@@ -303,6 +304,30 @@ function hwPanel(W, v) {
     <div><dt data-fit>${T_('Possession')}</dt><dd>${pair(v.possession[0] + '%', v.possession[1] + '%')}</dd></div>
     <div><dt data-fit>${T_('Territory')}</dt><dd>${pair(v.territory[0] + '%', v.territory[1] + '%')}</dd></div></dl>
     <div class="hw-foot">${tac}</div>`;
+}
+/* The panel brought up to date in place. Drawn afresh with innerHTML at nearly every event (the tackle counts and the bars change), a mouse
+   click whose press and release straddled a redraw went to the panel and was lost, about one in four on Tactics or a battle (the review).
+   When the new markup has the same shape (the same elements, ids and data- keys, in the same order) only the text and the attributes that
+   changed are set, so every button stays the element pressed; the controller's ring (padfocus), careerFit's sizes on data-fit and a
+   chart's drawn size stay. Otherwise, and where there is no real page (the tools' stand-in), drawn afresh: true, to be wired. */
+function hwMorph(box, html) {
+  const t = typeof document.createElement === 'function' ? document.createElement('template') : null;
+  if (!t || !t.content || !box.childNodes) { box.innerHTML = html; return true; }
+  t.innerHTML = html;
+  const key = n => (n.nodeType === 1 ? n.nodeName + '#' + n.id + '|' + [...n.attributes].map(a => a.name).filter(a => a.startsWith('data-')).sort().join() : String(n.nodeType));
+  const same = (a, b) => a.childNodes.length === b.childNodes.length && [...a.childNodes].every((c, i) => key(c) === key(b.childNodes[i]) && same(c, b.childNodes[i]));
+  if (!same(box, t.content)) { box.innerHTML = html; return true; }
+  const keep = (a, name) => (name === 'style' && a.hasAttribute('data-fit')) || (a.nodeName === 'CANVAS' && (name === 'width' || name === 'height'));
+  const sync = (a, b) => {
+    if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+    const ring = a.classList.contains('padfocus');
+    for (const { name } of [...a.attributes]) if (!b.hasAttribute(name) && !keep(a, name) && !(ring && name === 'class')) a.removeAttribute(name);
+    for (const { name, value } of [...b.attributes]) { const v = ring && name === 'class' ? value + ' padfocus' : value; if (a.getAttribute(name) !== v) a.setAttribute(name, v); }
+    if (ring && !a.classList.contains('padfocus')) a.classList.add('padfocus');
+    a.childNodes.forEach((c, i) => sync(c, b.childNodes[i]));
+  };
+  box.childNodes.forEach((c, i) => sync(c, t.content.childNodes[i]));
+  return false;
 }
 const hwQ = sel => (typeof document.querySelector === 'function' ? document.querySelector('#hw-side ' + sel) : null);
 const hwRingKey = el => (el.id ? '#' + el.id : ['plan', 'talk', 'unit'].map(k => (el.dataset[k] != null ? `[data-${k}="${el.dataset[k]}"]` : '')).join('') || null);
