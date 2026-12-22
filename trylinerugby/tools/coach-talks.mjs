@@ -492,6 +492,27 @@ await (async () => {
       const r0 = await ring();
       const r1 = []; for (let i = 0; i < 4; i++) { await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); await wait(60); r1.push(await ring()); }
       ok(r0 && r0.id === 'hy-go' && r0.seen && r1.every(r => r && r.id === 'row' && r.seen), `${kind}: a controller's first press rings Start Year in view, then down walks the Progress list, each row in view (${r1.map(r => r && r.id + (r.seen ? '' : ' unseen')).join(', ')})`);
+      // a player's sheet with last year's change: From Your Coaching on the screen with no scroll, in English, French, Spanish and Japanese,
+      // for the player the year's coaching gave most and for the rare worst case, four skills coached and a second shirt (the review of
+      // Stage 3, 21 Dec 2026: at 568x320 it was 15px below in French, 31px in Spanish)
+      const sheets = await page.evaluate(() => {
+        const T = window.__tryline, HC = T.coach, was = T.lang.get(), pool = HC.get().pool, out = [];
+        const top = pool.filter(m => m.dc.some(Boolean)).sort((a, b) => b.dc.filter(Boolean).length - a.dc.filter(Boolean).length)[0];
+        const syn = pool.find(m => m.age > 21 && m.age < 27 && m !== top && !m.alt) || pool[1];
+        syn.dl = [3, 2, 4, 1, 2]; syn.dc = [1, 1, 1, 1, 0]; syn.alt = syn.pos === 7 ? 6 : 7;
+        for (const lang of ['en', 'fr', 'es', 'ja']) {
+          T.lang.set(lang); T.lang.page && T.lang.page();
+          for (const m of [top, syn]) {
+            HC.manOpen(m.id, { to:'close' });
+            const c = document.querySelector('#hn-card .hn-coach'), s = document.getElementById('s-coach-player'), b = c ? Math.round(c.getBoundingClientRect().bottom) : 9999;
+            out.push({ lang, n:m.dc.filter(Boolean).length, b, h:innerHeight, scroll:s.scrollHeight - s.clientHeight });
+          }
+        }
+        T.lang.set(was); T.lang.page && T.lang.page(); HC.manBack && HC.manBack();
+        return out;
+      });
+      const late = sheets.filter(x => x.b > x.h || x.scroll > 0);
+      ok(sheets.length === 8 && !late.length, `${kind}: a player's sheet shows From Your Coaching with no scroll, in en, fr, es and ja (lowest ${Math.max(...sheets.map(x => x.b))} of ${sheets[0].h}${late.map(x => `; ${x.lang} with ${x.n} coached at ${x.b}, scroll ${x.scroll}`).join('')})`);
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }

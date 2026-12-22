@@ -2915,6 +2915,16 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #br-talk-opts,#br-talk-said{flex:1 1 0;min-width:0}
 }
 @media (orientation:landscape) and (max-height:340px){
+  /* a man's sheet with last year's change in 320 tall: the skill rows closer, the lines under them a size smaller, and Last Year and From
+     Your Coaching in one paragraph, so the coaching's line is on the screen in every language (the review of Stage 3, 21 Dec 2026: it
+     was 15px below in French, 31px in Spanish) */
+  .hn-bd.grew .hn-parts{gap:1px}
+  .hn-bd.grew .hn-parts li{min-height:17px}
+  .hn-bd.grew .hn-lean,.hn-bd.grew .hn-alt,.hn-bd.grew .hn-last{font-size:11px;line-height:1.15}
+  .hn-bd.grew .hn-last{display:block;white-space:normal}
+  .hn-bd.grew .hn-last .hk-dl{display:inline-flex;vertical-align:-1px}
+  .hn-bd.grew .hn-coach{display:inline}
+  .hn-bd.grew .hn-coach::before{content:"\00a0\b7  ";color:var(--chalk-dim)}
   #br-talk{gap:6px;margin-top:-1px;padding-top:3px}
   #br-talk:not([hidden]) + #br-analysis{margin-top:-1px}
   #br-talk-opts .btn{font-size:14px}
