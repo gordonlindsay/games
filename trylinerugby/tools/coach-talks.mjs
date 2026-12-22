@@ -9,7 +9,8 @@
 //      HC.mood (0.04) from the side with no mood at all, in a played Test, in a Test finished without you and at the extremes
 //   4. growth is speed, not ceiling: a young player started under Play grows faster, never past his potential or the cap, and in the end
 //      no higher than one who was not; Instant adds nothing, Watch half what Play does
-//   5. the four-year gate: Play >= Watch >= Instant on the first seven's mean Overall, Play less Instant at most 3 points, over many seeds
+//   5. the four-year gate: Play >= Watch >= Instant in the coaching's part of the squad's growth (dc), the first seven's mean Overall
+//      never behind Instant by more than the runs' spread and Play less Instant at most 3 points, over 32 seeds
 //   6. Kids: the talks and the words work, no start counts for growth, the rate is today's
 //   7. old saves: a job and players from before Stage 3 load with the defaults, the rest as it was; the save holds the new keys
 //   8. the words: no money word (coach.mjs section 9's own list, "bonus" in it), nothing gendered (sides.mjs section 15's list), no em dash,
@@ -288,10 +289,13 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
 
 // 5. the four-year gate: Play >= Watch >= Instant, Play less Instant at most 3 points on the first seven
 {
-  const runs = { play:[], watch:[], instant:[] }, side = { play:[], watch:[], instant:[] }, t0 = performance.now();
-  // 32 seeds since Stage 4: the match model plays a Test as a run of contests, so a seven a skill point different plays another match from
-  // there and the three runs part ways (simMatch's Poisson draws mostly held); on a first seven near its cap the coaching's lead is a few
-  // hundredths of a point (16 seeds: Play 88.81, Watch 88.82, Instant 88.81; before Stage 4 Play led by 0.01, one seed's 0.14)
+  const runs = { play:[], watch:[], instant:[] }, side = { play:[], watch:[], instant:[] }, coached = { play:0, watch:0, instant:0 }, t0 = performance.now();
+  // (22 Dec 2026, the review of Stage 4) the order was read off the first seven's mean Overall, where the coaching's lead after four years
+  // is a few hundredths of a point (the first seven are near their cap) and the three runs part ways from the first Test a seven plays a
+  // skill point differently: seeds 33 to 64 gave Watch over Play, before Stage 4 as after it, so the order was the draw's. The gradient is
+  // now read where it is made: the coaching's own part of each year's growth (dc, "From Your Coaching", hcDevelop), summed over every man
+  // and every year; the mean Overall keeps its bound (Play less Instant at most 3) and may not fall behind Instant by more than the runs'
+  // own spread (0.05)
   const SEEDS = Array.from({ length:32 }, (_, i) => i + 1);
   const mean7 = hc => { const xi = U.firstSeven(hc.pool); return xi.reduce((a, m) => a + U.overall(m), 0)/xi.length; };
   for (const seed of SEEDS) for (const layer of ['play', 'watch', 'instant']) {
@@ -299,7 +303,7 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
     U.end(); U.start({ nat:['ENG', 'FRA', 'NZL', 'ITA'][seed % 4], cat:'men', seed });
     for (let g = 0; g < 400; g++) {
       const j = U.get();
-      if (j.stage === 'close') { if (j.year >= 4) break; U.newYear(); }
+      if (j.stage === 'close') { coached[layer] += j.pool.reduce((a, m) => a + m.dc.reduce((x, v) => x + v, 0), 0); if (j.year >= 4) break; U.newYear(); }   // each close season once: Start Year moves it on
       else if (j.stage === 'squad') U.announce(); else if (j.stage === 'tests') U.sim(layer); else U.advance();
     }
     const j = U.get();
@@ -307,11 +311,11 @@ const maxGap = (a, b) => Math.max(...KEYS.map(k => Math.abs(a[k] - b[k])));
     const sd = U.sevenSide(j); runs[layer].push(mean7(j)); side[layer].push(KEYS.reduce((a, k) => a + sd[k], 0)/KEYS.length);
   }
   const avg = a => a.reduce((x, y) => x + y, 0)/a.length, r = v => Math.round(v*100)/100;
-  const p = avg(runs.play), w = avg(runs.watch), i = avg(runs.instant);
+  const p = avg(runs.play), w = avg(runs.watch), i = avg(runs.instant), per = v => r(v/SEEDS.length);
   ok(runs.play.length === SEEDS.length && runs.watch.length === SEEDS.length && runs.instant.length === SEEDS.length, `four years over ${SEEDS.length} seeds each way (${Math.round(performance.now() - t0)} ms)`);
-  ok(p >= w && w >= i, `four years, the first seven's mean Overall: Play ${r(p)} >= Watch ${r(w)} >= Instant ${r(i)}`);
+  ok(coached.play > coached.watch && coached.watch > 0 && coached.instant === 0, `four years, the coaching's part of the squad's growth: Play ${per(coached.play)} > Watch ${per(coached.watch)} > Instant ${per(coached.instant)} skill points a squad`);
+  ok(p >= i - 0.05 && w >= i - 0.05, `four years, the first seven's mean Overall: Play ${r(p)}, Watch ${r(w)}, Instant ${r(i)} (neither behind Instant by more than 0.05)`);
   ok(p - i <= 3, `Play less Instant at most 3 points: ${r(p - i)} (seed by seed ${runs.play.map((v, k) => r(v - runs.instant[k])).join(', ')})`);
-  ok(p - i > 0, `and the coaching shows: Play ahead of Instant by ${r(p - i)}`);
   const sp = avg(side.play), si = avg(side.instant);
   ok(sp >= si - 1e-9, `the side's mean ability after four years: Play ${Math.round(sp*1000)/1000}, Instant ${Math.round(si*1000)/1000}`);
 }
