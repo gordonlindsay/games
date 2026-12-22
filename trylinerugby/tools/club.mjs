@@ -87,6 +87,11 @@ if (!CHILD) {
     if (!own.some(d => d.k === f) && !own.some(d => shared(d.k) >= C.chainKeys(f).length - 2)) far.push(`${c} to ${C.divName(f)}`);
   }
   ok(!far.length, `${tag}every English county with a club in a floor starts in its own floor or one under the same Regional 2${far.length ? ': ' + far.join('; ') : ''}`);
+  // a club given by its code plays in the union's own pyramid (the review: a French coach with a Kent club was given England's chain)
+  const kent = C.div('c1-kent').ids[0], fr = C.div(C.floorFor({ union:'FRA' })).ids[0], uni = C.div('za4').ids[0];
+  const pyrOf = (u, id) => { const j = C.create({ union:u, id, seed:1 }); return j ? j.p : 'null'; };
+  const got = [['FRA', kent], ['FRA', fr], ['SCO', kent], ['ENG', fr], ['RSA', uni], ['ENG', uni]].map(([u, id]) => `${u} ${id} ${pyrOf(u, id)}`);
+  ok(got.join() === [`FRA ${kent} null`, `FRA ${fr} fra`, `SCO ${kent} eng`, `ENG ${fr} null`, `RSA ${uni} uni`, `ENG ${uni} null`].join(), `${tag}a club given by its code only in the union's own pyramid (South Africa's universities for South Africa, England's for a union with none): ${got.join(', ')}`);
   const herts = C.div('c1-hertfordshire').ids[0], east = C.div('jp4-1');
   ok(C.create({ union:'ENG', id:herts }) === null && (east.n >= 6 || C.create({ union:'JPN', id:east.ids[0] }) === null) && C.create({ union:'ENG', id:'NOPE' }) === null, `${tag}no job starts in a league too small (Counties 1 Hertfordshire's ${C.div('c1-hertfordshire').n}, ${C.divName('jp4-1')}'s ${east.n}) or with a club in no pyramid`);
   // every level at least CLUB.step above the one under it on this build (the iPhone's rows give three of England's levels the same points:

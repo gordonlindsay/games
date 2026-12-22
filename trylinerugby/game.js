@@ -21121,6 +21121,8 @@ const clubDiv = k => clubWorld().divs.get(k) || null;
 const clubNorm = k => { const d = clubDiv(k); return d ? clubWorld().norms.get(d.p + '/' + d.t) : null; };
 const clubDivName = k => { const d = clubDiv(k); return d ? T_(d.name) : ''; };
 const clubPyramidOf = union => CLUB_UNION[union] || 'eng';
+const CLUB_ALSO = { rsa:['uni'] };   // a union's other ladders: South Africa's universities
+const clubPyramidOk = (union, p) => p === clubPyramidOf(union) || (CLUB_ALSO[clubPyramidOf(union)] || []).includes(p);
 const clubFloors = p => [...clubWorld().divs.values()].filter(d => d.p === p && !d.kids.length);
 const clubStartOk = k => { const d = clubDiv(k); return !!d && !d.kids.length && d.n >= CLUB.startMin && d.n <= CLUB.max; };
 /* The floor a club's chain stands on: its own division if that is a floor, else down through the children (the one with most clubs of its
@@ -21178,7 +21180,8 @@ function clubCode(name, wish) {
 /* A new job's world. id: a club of a pyramid (its chain the one under its own division, down to a floor); or made: a club of your own
    ({ name, id, row }: its name, the code asked for and its five abilities), which starts at the bottom of its union's pyramid in place of
    that floor's weakest club, under a code of its own (clubCode: the one asked for if no side has it, else one made from the name).
-   null for a club in no pyramid, or whose floor is too small to start in. p is the chain's pyramid (a union's own, or England's). */
+   null for a club in no pyramid or in another union's (a French coach never starts in Kent), or whose floor is too small to start in. p is
+   the chain's pyramid (a union's own, South Africa's universities for South Africa too, or England's). */
 function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, seed = 1, kids = false, cat = 'men' } = {}) {
   const W = clubWorld();
   let floor, mine = id;
@@ -21187,7 +21190,7 @@ function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, se
     mine = clubCode(made.name, made.id);
   } else {
     const home = W.of.get(id);
-    if (!home) return null;
+    if (!home || !clubPyramidOk(union, clubDiv(home).p)) return null;   // a union's coach starts in its own pyramid (the owner), never another's
     floor = clubFloorOf(home, county || CLUB_COUNTY[id] || null);
   }
   if (!floor || !clubStartOk(floor)) return null;   // never a league too small to start in (a club of Counties 1 Hertfordshire's five)
