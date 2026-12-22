@@ -1,0 +1,590 @@
+# Club mode and Head Coach stages 3 to 6: the build plan
+
+This plan merges the three designs and the judges' notes, and it follows every decision you have made. All the money figures are game numbers I made up. Bot checks will tune them before anything ships, so treat them as starting points.
+
+---
+
+## 1. What club mode looks like
+
+**Starting out**
+- You pick your county. It starts on your own club's county, or your union's, and you can change it.
+- Three clubs then ask you to take over. All three come from the bottom half of that county's Counties 1 league.
+- Each club card shows the club's kit colours, its league, its rating, its money and what its board wants this season.
+- You inherit 21 men, built the same way as a national squad today. Your best seven play at the club's level.
+
+**The club hub, the mode's home screen**
+- **Top strip:** club, league and place ("Regional 2 South East · 4th"), the club's money and how it has moved this season, and the board's mood in a single word: Happy, Watching or Warning.
+- **A big Next button,** such as "Round 7 v Cobham (Home)". When you also hold the national job and its window is open, it reads "Test v Wales".
+- **Five tiles:** Squad, Table, Club, Market (lit only in the close season) and Nation.
+- **Skip Ahead** sits where it does today.
+
+**The ladder**
+- You climb a chain of five real divisions, all made from clubs already in the game: Counties 1, Regional 2, Regional 1, National League 2, National League 1.
+- For a Surrey club, for example, the chain runs Counties 1 Surrey/Sussex, then Regional 2 South East, then Regional 1 South Central, then National League 2 East, then National League 1.
+- **2 up and 2 down** at every step. The Table shows "Up" and "Down" in words beside those places, not just in colour.
+- **Counties 1 is the floor.** If you finish in its bottom two you stay in the league, but the board treats it as a badly missed target.
+- **Rival clubs rise and fall.** Each has its own youth set-up, so some clubs get stronger over the years and others fade.
+
+**How a season goes**
+1. **Pre-season.** The board sets its targets.
+2. **First block.** League rounds 1 to 6, plus the county cup quarter-final.
+3. **National window 1.** The Championship, only if you hold the national job.
+4. **Second block.** The remaining rounds, plus the cup semi-final and final.
+5. **National window 2.** The Summer Tests, or the World Cup.
+6. **Close season.** One scrolling screen that runs in this order:
+   - the board's verdict;
+   - promoted or relegated;
+   - the money;
+   - contracts ending;
+   - the market;
+   - staff and ground;
+   - Under-20s;
+   - the national offer, if there is one;
+   - "Start Season 2".
+
+**Season length.** Each club plays every other club once: 11 league games in a 12-club division, or 13 in a 14-club one.
+
+**Taps.** On Instant a season takes about 25 taps. Skip Ahead to the end of the season takes one.
+
+**Your men**
+- **Squad size:** 14 to 24 men. You start with 21.
+- **Under-20s:** aged 17 to 20, up to 8 on the list. You can promote up to 3 a year. A player not promoted by 21 is released.
+- **No substitutions.** Your seven play the whole match.
+- **Retirement age varies.** Each man has a hidden peak age. Some last until 35, and nobody plays past 35. A man shows "Thinking of retiring" a season before he goes.
+
+---
+
+## 2. Money
+
+### The ground rules
+- **In-game only.** Club money can never be bought with real money, earned by watching an ad, or swapped for anything outside the club. It stays apart from the Full Game purchase.
+- **Money buys men, never wins.** The match itself never reads the club's money, staff or ground. Money reaches the pitch only by paying for better men, keeping them fit and helping them grow. A check proves this.
+- **Same money in every layer.** Play, Watch and Instant all earn the same money. Playing gets you a growth boost, not extra money.
+- **Simple display:** £950, £12.5k, £1.2m.
+- **Each level up roughly doubles everything:** crowds, wages, ads and prizes.
+
+### A mid-table season at each level, with staff at level 1
+
+| | Counties 1 | Regional 2 | Regional 1 | National League 2 | National League 1 |
+|---|---|---|---|---|---|
+| Usual crowd | 150 | 250 | 375 | 600 | 1,000 |
+| Ticket | £5 | £6 | £8 | £10 | £12 |
+| Gate, whole season | £4.5k | £9k | £18k | £39k | £78k |
+| Ad boards | 6 × £0.5k | 6 × £1k | 8 × £1.5k | 8 × £3k | 10 × £5k |
+| Prize money, champions | £4k | £8k | £16k | £32k | £64k |
+| Prize money, mid-table | about £2k | £4k | £8k | £16k | £32k |
+| **Income** | **£9.5k** | **£19k** | **£38k** | **£79k** | **£160k** |
+| Wages (21 men) | about £7k | £14k | £28k | £56k | £112k |
+| Staff (all four at level 1) | £1k | £2k | £4k | £8k | £16k |
+| Ground upkeep | £0.5k | £1k | £2k | £4k | £8k |
+| **Left over** | **+£1k** | **+£2k** | **+£4k** | **+£11k** | **+£24k** |
+
+**How income moves:**
+- **Gate.** The crowd goes up by a fifth when you sit in the top three, and drops by about a sixth in the bottom three. It can never be bigger than your ground.
+- **Prize money** slides evenly from the champions' figure down to nothing for last place.
+- **County cup:** the winners get double a top man's wage at that level, and the runners-up get one wage.
+- **Starting money:** £2k.
+
+**What that means at Counties 1:**
+- A top-three finish leaves about £3k.
+- A bottom-three finish loses about £1k.
+
+**After a promotion:**
+- Income roughly doubles at once, but your wage bill stays where it was until contracts come up.
+- So the first season up leaves a real sum to spend. You will usually need it, because the bigger crowds soon outgrow your ground.
+
+### Wages and contracts
+- **Wage by quality, per season:**
+  - a man good enough for Counties 1 earns £0.5k;
+  - Regional 2, £1k;
+  - Regional 1, £2k;
+  - National League 2, £4k;
+  - National League 1, £8k;
+  - between those levels, the wage sits in proportion;
+  - fringe men earn at least £0.25k;
+  - Under-20s are paid nothing until they are promoted.
+- **Contracts** run 1 to 3 years at a fixed wage. A man aged 31 or over gets 1 year only.
+- **At renewal** he asks for the wage his current quality earns, plus a tenth if he started more than half the games. If you don't renew him, he leaves for free.
+- **Releasing a man early** costs half the wages left on his contract.
+- **The board's wage cap:** no signing or renewal can take the wage bill past 80% of last season's income.
+
+### Transfers (close season only)
+- **The window:** up to 4 signings a summer.
+- **Free agents:** 6 to 8 each window, at a wage and no fee. They include released Under-20s, veterans and men whose contracts have ended. They are rarely better than your division's usual standard.
+- **Men at other clubs:** drawn from your division and the one above. The list shows the 12 best at most, and you can filter it by Front, Halves or Backs.
+- **Fee:**
+  - start with twice his yearly wage;
+  - multiply by the years left on his contract: 1 year ×0.5, 2 years ×1, 3 years ×1.5;
+  - multiply by his age: 23 or under ×1.5, 24 to 29 ×1, 30 or over ×0.5.
+  - For example, a 26-year-old good enough for Regional 2 with 2 years left costs £2k.
+- **No haggling.** The fee shown is the price.
+- **Moving down a level:** a man asked to drop a level wants half as much again in wages. The button says "Wants More to Drop a Level".
+- **Bids for your men:** 0 to 2 each window, for men better than your division's standard. You can accept or decline.
+- **Fair-play limits:**
+  - a man you sign or promote can't be sold for 12 months;
+  - buying a man and selling him straight back loses money;
+  - when your club leaves a man, his old club gets slightly weaker.
+
+### Staff: one per role, levels 1 to 3, cost per season
+
+| Level | Counties 1 | Regional 2 | Regional 1 | National League 2 | National League 1 |
+|---|---|---|---|---|---|
+| 1 | £0.25k | £0.5k | £1k | £2k | £4k |
+| 2 | £0.75k | £1.5k | £3k | £6k | £12k |
+| 3 | £1.5k | £3k | £6k | £12k | £24k |
+
+- **Scout:**
+  - youth intake of 2, 3 or 3 a year, with better potential at each level;
+  - potential stars shown to within one, exact from age 21, or always exact;
+  - a market list of 6, 9 or 12 men.
+- **Doctor or physio:** the knock chance drops from 4% to 3% to 2%. At level 3, a knock also lasts one match less half the time.
+- **Media:**
+  - crowds rise 0%, 5% or 10%;
+  - the mood drop after a defeat is softened (it stays inside the existing mood limit);
+  - the press is kinder.
+- **Commercial:** ad income rises 0%, 20% or 40%.
+- **Changes:** each role can move one level per close season, up or down.
+
+### Ground: one-off cost, built in the close season, ready the next season
+- **Capacity:** you start at 300. The steps are:
+  - +200 for £2k;
+  - +400 for £8k;
+  - +800 for £20k;
+  - +1,600 for £50k.
+
+  Each step also adds one ad board.
+- **Pitch:**
+  - level 2 costs £3k and brings 5% more crowd and fewer home knocks;
+  - level 3 costs £12k and brings 10% more crowd and fewer home knocks still.
+  - It never changes how your men play.
+- **Training centre:** level 2 costs £6k and level 3 £25k. Every man grows 4% or 8% faster in every layer. He reaches his best sooner, never higher.
+- **Medical room:** level 2 costs £3k and level 3 £12k. A knocked man has a 25% or 50% chance of being fit for the next match.
+- **Upkeep:** 5% a season of everything you have built.
+- **Every spend button** shows "Money After: £3.5k".
+- **Screen layout:** the Club screen has two tabs, Staff and Ground, with the money on one line at the top.
+
+### The board
+- **Place target.** The board ranks your seven against the division and picks one target:
+  - "Win Promotion" if you rank 1st or 2nd;
+  - "Top Half" if you rank in the top half;
+  - otherwise "Stay Up".
+
+  A newly promoted club always gets "Stay Up".
+- **Money target:** "Stay Out of the Red" at the season's end.
+- **A strike** is any of these:
+  - finishing 3 or more places below the target;
+  - relegation when it wasn't expected;
+  - ending the season in the red.
+- **Warnings and the sack:**
+  - the first strike brings a Warning;
+  - a second strike within two seasons brings the sack;
+  - meeting both targets clears a strike.
+- **In the red:** the market shuts, apart from free agents to keep 14 men, until you are back above zero. The board never sells your men behind your back.
+- **Sacked:** you choose one of three new clubs, a level down (or the same level at Counties 1).
+
+---
+
+## 3. How it all joins up
+
+**Earning the national job**
+- A **Union Watch** bar (0 to 100) sits on the Nation tile. It moves like this:
+
+| What happens | Change |
+|---|---|
+| Promotion | +40 |
+| League title | +20 |
+| Cup win | +10 |
+| Board target met | +10 |
+| Board target beaten by 3 places or more | +10 |
+| Relegation | −30 |
+| Sacked | back to 0 |
+
+- **The Call** comes at a close season once the bar reaches 100, and never before the end of season 2. It is a full-screen card in your nation's kit colours, with no flag: "{Union} want you as Head Coach. Take the job alongside {Club}?"
+  - **Take Both Jobs** starts the national job exactly as it works today, from the next Championship.
+  - **Not Yet** drops the bar to 60, and the Call comes back when it reaches 100 again.
+- **Two jobs, one calendar.** The squads stay separate. With both jobs, the hub shows a Club card and a Nation card, each with its next fixture.
+- **Losing the club job keeps the national job.** You take a new club and carry on. There is no national sacking, as today.
+
+**Play, Watch, Instant and Skip Ahead at a club**
+- Every club game offers Play, Watch or Instant, and the game remembers your choice.
+- **Growth:** men who start grow ×1.10 under Play and ×1.05 under Watch. Talks are capped at +0.04. Instant gets no bonus. The growth line reads "From Your Coaching".
+- **Results are locked at kick-off.** If you leave a game early, it finishes without you. Watch with no input gives the Instant result.
+- **The Easy edge stays off** in club games, as it does in Tests.
+- **Skip Ahead** can go to the next game, the end of the block, the end of the season, or 1 to 5 seasons. Its assistant:
+  - picks the team;
+  - renews the best men for 2 years if money allows;
+  - lets the rest leave when their contracts end;
+  - signs the cheapest free agents to keep 14 men;
+  - promotes the best Under-20s.
+
+  It never buys, sells, builds or upgrades staff. Skipping keeps a club afloat but never improves it.
+- **Skip Ahead stops:**
+
+| Stop | Can you switch it off? |
+|---|---|
+| The Call | No |
+| Board warning | No |
+| Sacked | No |
+| In the red | No |
+| Full Game needed | No |
+| Market opens | Yes (on by default) |
+| Promoted or relegated | Yes |
+| Contract ending for one of your top three | Yes |
+| 3-star youngster arrives | Yes |
+
+**Kids**
+- Watch with talks, no tactics, no growth bonus and no money. Question 7 covers whether Kids gets club mode at all.
+
+---
+
+## 4. Build order
+
+Each item below is one pull request. I merge each one only after its checks are green on GitHub, as you asked.
+
+1. **Stage 3: talks, comments and growth (national).**
+   - A half-time talk, full-time comments, ×1.10 growth for men who start under Play, and the "From Your Coaching" line.
+   - The close-season review with arrows.
+2. **Stage 4: the new match model behind Instant.**
+   - About 5 tries a match. Stamina and star traits count. Knockouts go to golden point.
+   - Built so clubs can use it unchanged later.
+3. **Stage 5: Watch.**
+   - Dots on the whole pitch, starting at Key Moments speed.
+   - Up to 2 tactics changes a half, no substitutions, and ×1.05 growth.
+   - This can be built alongside items 4 to 7 once item 2 is in.
+4. **Stage 6a: Under-20s and retirement.**
+   - Under-20s aged 17 to 20, up to 3 promoted a year, released at 21.
+   - The hidden peak age and the "Thinking of retiring" warning.
+   - Written so the club can reuse it.
+5. **Stage 6b: rival nations rise and fall, with their own youth.**
+   - Long skips stop ending on the same plateau. The same rule later moves rival clubs.
+6. **Club 1: the league engine.** Nothing new on screen.
+   - Divisions, the chain, fair fixtures, promotion and relegation, and rival clubs drifting.
+   - Proved by a 20-season test run.
+7. **Club 2: a playable club season, without money.**
+   - Start a Club, the hub, Squad, Table, results, the county cup, Play, Instant and Watch, and Skip Ahead.
+   - Under-20s, board targets on results only, warnings and the sack.
+   - The free taster on iPhone. The Unlock card finally names Head Coach.
+8. **Club 3: the Call and both jobs.**
+   - Union Watch, the Call card, one calendar across both jobs, and the two-card hub.
+9. **Club 4: money.**
+   - Income, wages, contracts, the board's money target, Stay Out of the Red, and the invented ad-board names.
+   - The wording check is rewritten here.
+10. **Club 5: the transfer market.**
+    - Free agents, transfer fees, bids for your men, rival clubs' youngsters, and released Under-20s going into free agency.
+11. **Club 6: staff and ground.**
+    - Scout, doctor or physio, media and commercial at levels 1 to 3, plus capacity, pitch, training centre and medical room.
+
+---
+
+## 5. Questions only you can answer
+
+1. **How high can a club climb?**
+   - a) It stops at National League 1, the top amateur level.
+   - b) It carries on into England League 2 and 1, the city-named professional sides.
+   - **Recommended: a)** for now. b) can be a later stage.
+2. **Where do players from other unions start?** Only England has a full pyramid in the game.
+   - a) Everyone starts in England's pyramid, and the Call still comes from your own union.
+   - b) Scotland's ten clubs become one division for Scotland, and everyone else starts in England.
+   - c) Wait until the French, Spanish, Italian, Japanese and Argentine leagues exist.
+   - **Recommended: a).**
+3. **Tiredness with a game every week.** Today's rule makes a man Tired after two starts in a row, so at a club you would swap two men per shirt every week.
+   - a) Keep today's rule.
+   - b) A gentler club rule: Tired after 3 starts in a row, Spent after 5, and one game off makes him fresh.
+   - c) No tiredness at a club, only knocks.
+   - **Recommended: b).**
+4. **How much of club mode is free on iPhone?**
+   - a) The first block of season 1 (6 games), then the Full Game, with "Your club is saved".
+   - b) The whole first season.
+   - **Recommended: a).** It matches the national job's free Championship.
+5. **Keep "Coach a Nation" as a direct start?**
+   - a) Yes, as a second option, for players who want no money. Existing national jobs carry on and can also take a club.
+   - b) No. New jobs start at a club only, which keeps the Call special.
+   - **Recommended: a).**
+6. **Women's club mode?**
+   - a) Yes, the same clubs as women's sides, as Career already does.
+   - b) Men only at first.
+   - **Recommended: a).**
+7. **Club mode on Kids?**
+   - a) Kids keeps the national job only.
+   - b) A money-free club: free agents only, and a board that only praises.
+   - **Recommended: a).** It is simpler, and Kids already has a full national job.
+8. **Money symbol.**
+   - a) £ for everyone, since all the clubs are English.
+   - b) The union's own currency, with the same numbers.
+   - c) No symbol ("12.5k").
+   - **Recommended: a).**
+
+---
+
+## For Claude: technical appendix
+
+### Basis
+- Repo /Users/gordon/Claude Files/games-hc2/trylinerugby, branch claude/tryline-head-coach-v2. It is now at ceba899; the maps cite 344cf1b, and coach.js lines after about 375 have moved. Re-check every line number before editing.
+- Existing design: /private/tmp/claude-501/s/071901183221/scratchpad/Head Coach v2 design.md. This plan replaces its Stage 6 substitutions with "no substitutions" and keeps the rest of its Stage 3 to 5 appendix.
+
+### Standing rules for every PR
+- `node tools/build.mjs --check`, tools/coach.mjs, coach-skip.mjs, coach-names.mjs, lang.mjs, lang-screens.mjs (568x320 and 667x375, 5 languages) and app/scripts/check-standalone.mjs (571 rows, no new rows) all pass.
+- Merge only on live green, read from GitHub, not cached.
+- Every new tap target gets `careerTapEarly`. Every new phrase is translated. No em dashes. No flags, crests or professional names.
+- The engine reads Head Coach only behind `M.hc`, which becomes `{job:'nation'|'club', ...}`. `edgeOn` stays off when `M.hc` is set.
+- League names are read from data through `clubLeagueName()`, which strips ADM. Never write a new league literal; standalone.mjs `LEAGUE_NAMES` only rewrites single-quoted literals.
+- Ratings, wages and level norms are read from run-time rows (`abilityOf`/`overallOf`), never from `place`, W-D-L, `CLUB_RATED` or `localRated`. The iPhone build strips or empties those (standalone.mjs:78, 85-86).
+
+### PR 1: Stage 3, talks, comments and growth
+- **Files:**
+  - src/half-review.js: `halfEligible` admits `M.hc`.
+  - src/ui-menus.js: `showBreak`.
+  - src/ui-coach.js: comments step, the growth line, the review with arrows.
+  - src/coach.js: `hcTalk`, `hcComment`, `hc.talk` carry, within `HC.mood` ±0.04.
+  - src/coach-squad.js: `hcDevelop` rate × (1 + 0.10·sp/st + 0.05·sw/st), before `pot`/`hcCap`.
+- **Label.** "From Your Coaching: +1 Pace". Never "Coaching bonus", which fails §9 on `bonus`.
+- **Save:**
+  - man `sp`, `sw`, `dl[5]`, `t[4]`; job `talk`;
+  - defaults in `hcManClean`/`cleanCoach`;
+  - update §4 key comparison.
+- **Checks:**
+  - every option can backfire, and repeated praise counts for half;
+  - mood cap holds;
+  - G5 (speed, not ceiling);
+  - 4-year Play ≥ Watch ≥ Instant, with Play minus Instant ≤ 3 points on the first seven;
+  - Kids: talks, no bonus;
+  - §9 unchanged and passing.
+
+### PR 2: Stage 4, match model
+- **New src/coach-model.js,** added to manifest.json.
+  - Signature `modelMatch(a, b, {seed, knockout})`, where each side is `{men, row, home}`. Any row is accepted, so clubs reuse it.
+  - Uses its own `hcRng`, never the global `rnd` or `Math.random`.
+- **coach.js:**
+  - `hcSim`, `hcResolveLive` and `hcPom` move onto the model;
+  - `hcFormSimmed` is retired for `hcFormPlayed` on model deeds;
+  - other fixtures stay on `simMatch`.
+- **Checks, in new tools/coach-model.mjs:**
+  - equal sides win 50 ± 1.5%;
+  - 2 to 4% draws;
+  - 5.0 to 5.5 tries a match;
+  - golden point in knockouts;
+  - Stamina and stars move results the right way;
+  - under 2 ms a match;
+  - G9.
+- **Money-isolation static check, added now:** coach-model.js reads no field named funds, wage, staff, ground, board or ledger.
+
+### PR 3: Stage 5, Watch
+- **Files:**
+  - new src/ui-coach-watch.js;
+  - `s-coach-watch` in index.html and styles.css;
+  - the model emits an event stream;
+  - speeds, with Key Moments the default;
+  - a lever log in `hc.live`, replayed on resume;
+  - 2 changes a half;
+  - no substitutions;
+  - Kids: talks only.
+- **Checks, in new tools/coach-watch.mjs:**
+  - G1: no input equals Instant, and Finish Now equals watching on;
+  - G3: a perfect lever bot gains at most +1 win in 100;
+  - G4;
+  - lever cap +0.04;
+  - the change limit;
+  - lang-screens shots.
+
+### PR 4: Stage 6a, Under-20s and retirement
+- **Job-agnostic helpers** in coach-squad.js:
+  - `youthIntake(job, {n, potLo, potHi})`;
+  - `youthPromote(job, ids)`;
+  - `retireRoll(man, seed)`.
+- **Peak and retirement.**
+  - `pk` is 31 to 33.
+  - He retires at 35% at pk+1 and 60% at pk+2, and always by pk+3. Nobody plays past 35.
+  - `rt` is the warning flag.
+- **Year end and stops.** `hcYearEnd` handles the list, the aged-21 rule and the warning. Skip Ahead stops for a 3-star youngster and the captain retiring.
+- **Save:**
+  - job `youth` (at most 8);
+  - man `pk` and `rt`;
+  - for an old save, `pk` is derived from seed and id.
+- **Checks:**
+  - limits;
+  - at least 5% reach 35 and none pass it;
+  - an 8-year skip with youth on;
+  - coach-names.mjs pool depth.
+
+### PR 5: Stage 6b, moving rivals
+- **Shared drift.** `driftRow(row, {norm, academy, seed})` in new src/drift.js.
+  - The row moves 30% towards its norm.
+  - It adds 0.25 × (academy − 1) plus seeded noise, in pips. Fractional abilities live only on the job's copy.
+  - Quick Match, Career and `ALL_TEAMS` never change.
+- **Nations:**
+  - never below 78;
+  - academy 0 to 2, seeded;
+  - youth news lines.
+- **Save:** `coach.world {dr:{id:pips}, ac:{id:n}}`.
+- **Checks:**
+  - re-pin "every nation's rating the same after four years" (tools/coach.mjs and tools/CHECKS.md:72) as bounded drift;
+  - 12-year finishing place within ±1 of rating rank on average;
+  - `realSide` still skips `t.hc`.
+
+### PR 6: Club 1, the league engine (headless)
+- **Generated parent table.** New tools/club-pyramid.mjs writes src/club-pyramid.js.
+  - Each Counties 1 to National League 2 league gets exactly one parent, chosen by county majority through `CLUB_COUNTY`, with ties going to the larger league.
+  - The table is checked against the 2026-27 moves in docs/results-clubs.json.
+  - Counties 1 Hertfordshire (5 clubs) is never a start, only a source of replacements.
+- **New src/club-world.js:**
+  - `bergerSchedule(n)`, balanced, with a bye for odd n, 5 or 6 home games each. Do not use `roundRobin`, which pairs a side with itself for odd n and splits home games 4 against 6.
+  - `cleanLeague`, which accepts 8 to 16 sides and byes. `cleanChamp` only accepts 6.
+  - `chainFor(clubId)` gives 5 divisions.
+  - Chain sim: your division plays `simMatch` per round, seeded by seed, year and round. Other chain divisions are settled at close season by `simMatch`, about 350 matches.
+  - 2-up and 2-down swaps between neighbours.
+  - At Counties 1, the bottom 2 are replaced by the best drifted clubs from sibling Counties 1 leagues under the same parent.
+  - Level norms are read at run time.
+  - Club drift uses `driftRow`.
+- **Parity requirement.** The side at row R in the model must do as well as row R in `simMatch` over a season, with the PR 7 fitness rule. This needs a check (Q3).
+- **Checks, in new tools/club.mjs:**
+  - one parent per league;
+  - chain reaches National League 1;
+  - sizes constant over 20 seasons × 50 seeds;
+  - no club in two divisions;
+  - no club plays itself;
+  - home split 5 or 6;
+  - level means within ±1.5 of norm;
+  - deterministic;
+  - a season under 20 ms on the Mac;
+  - runs on the standalone output;
+  - no ADM.
+
+### PR 7: Club 2, playable season without money
+- **New files:**
+  - src/club.js: job, calendar, board on results only, sack, three-club start, Skip Ahead assistant, `club.live`.
+  - src/ui-club.js.
+  - `s-club-*` screens in index.html.
+  - manifest.json entries, and `T.club` in boot.js.
+- **Job shape.** The club job is hc-shaped (`pool, nid, sheet, pref, layer, live, skip, seed, year`), so coach-squad.js runs unchanged.
+  - `hcPoolNew` and `hcCalibrate` stay at 21 men.
+  - The squad cap moves to 14 to 24.
+- **Club ceiling row.** The mean run-time row of National League 1 plus 0.5 pip, in place of the nation row in `hcCap`.
+- **Fitness rule.** Per Q3, behind `job==='club'`; `hcFitness` stays unchanged for the nation.
+- **Results feed.** Club sides carry `t.hc` so `realSide` skips them.
+- **Press.** `pressEvent` returns early without `cr.path`, so add `pressClub()` on the same outlets.
+- **Persistence:**
+  - `saveWith` adds `club: clubJob || undefined`;
+  - `restore` runs `cleanClub`;
+  - check that players.js `tryline.p.<id>` carries it.
+- **Store:**
+  - `clubOpen()` is the only caller of `storeHas`;
+  - `storeClubFree()` covers year 1, block 1;
+  - ui-store.js:17 Full Game line gains Head Coach;
+  - `STORE_MSG.club`.
+- **Save `club`:**
+  ```
+  { cat, union, county, seed, year, phase, round, id, chain:[{key, ids}],
+    rows:{id:[P,W,D,L,PF,PA,TF,BP,Pts]}, cup, mine, pool, nid, youth, sheet, pref,
+    layer, live, skip, talk, board:{target, strikes, since}, uw, offered,
+    moved:{id:lgIdx} ≤600, drift:{id:pips} ≤600, history ≤40, trophies ≤60, jobs ≤10 }
+  ```
+  - No version field. `cleanClub` is tolerant, reusing `hcManClean`, `hcLiveClean` and `hcSkipClean`.
+  - Fixtures and markets are derived from the seed, never saved.
+  - Target size about 15 KB. Measure it.
+- **Downgrade.** An older build drops `club` on its next save. Put this in the TestFlight note.
+- **Checks:**
+  - fresh first seven blends to the club row within `HC.cal`;
+  - no club seven above any nation;
+  - season flow;
+  - `cleanClub` round trip;
+  - a national-only save loads unchanged;
+  - a 10-season skip;
+  - an Instant bot's median movement is 0 levels (±1);
+  - Play ≥ Watch ≥ Instant growth;
+  - §9a passes;
+  - lang-screens at 568x320;
+  - hub has at most 5 tiles plus Next;
+  - market and other lists capped at about 12 rows.
+
+### PR 8: Club 3, the Call
+- **Union Watch.**
+  - `club.uw` changes by the points table.
+  - The offer comes at uw ≥ 100 and season ≥ 2. Not Yet sets 60.
+- **Starting the national job.** `hcNew` plus `coach.via='club'`. Unions with no side in the category pick from the twelve, as Career does.
+- **Calendar.** `clubNext()` interleaves both calendars and merges the close seasons. The two-card hub. Skip Ahead stops for the Call.
+- **Checks:**
+  - a strong bot (70% wins) gets the offer in seasons 2 to 3;
+  - an Instant-only bot in seasons 4 to 7;
+  - never while relegated every year;
+  - 12-year interleave with no clash;
+  - club sack keeps the nation;
+  - a national-only job still matches today's checks;
+  - §9a on national screens.
+
+### PR 9: Club 4, money, and the wording rule rewrite
+- **New src/club-money.js:**
+  - funds held as integers in £100 units;
+  - one formatter `clubMoney()`;
+  - a ledger `{gate, ads, prize, cup, sales, wages, staff, upkeep, build, buys}`;
+  - the level unit W (0.5, 1, 2, 4, 8 £k), keyed to run-time level norms;
+  - the wage curve interpolated between norms;
+  - contracts `c` and `w` on each man;
+  - release cost; renewal ask;
+  - 80% wage cap;
+  - board money target and red rules.
+- **New src/club-boards.js:** 24 invented ad-board names.
+- **Save:** `funds`, `ledger`, `last` (last season's ledger), man `c`, `w`, `jn`.
+- **tools/coach.mjs §9 split.** Record in the header: "the owner, 2026-12-21: in-game money for club mode only, never bought with real money, no paid ads; simple wages and contracts; transfer fees allowed".
+  - **§9a, national, unchanged.** The MONEY regex (:312) runs over coach.js, coach-squad.js, ui-coach.js, the `s-coach` screens and the saved `coach`, plus any phrase both jobs share. A shared phrase must pass §9a, so club money words live only in club files and are passed in.
+  - **§9b, club.** Runs over club*.js, ui-club.js, the `s-club` screens and the saved `club`.
+    - Allowed: money, wages, contract, transfer, fee, budget, income, ticket, gate, prize money, ad boards, in the red, £ via the formatter.
+    - Banned: sponsor, purchase, buy (as a real-money verb), in-app, App Store, real money, top up, coins, gems, credits, premium, reward, unlock, "watch an ad", bonus, any currency amount written into a phrase, em dashes, the professional competition names, flag, crest, emblem, badge, ADM.
+  - **Structural checks:**
+    - club files reference none of `storeGrant`, `storeRevoke`, `priceString`, `storePricesLoad`, `store.owned`, `'tryline.full'` or the `FAN_CLUBS` product ids;
+    - `storeHas` appears only in `clubOpen()`;
+    - store.js and ui-store.js never read `club` or `clubMoney`;
+    - no ad SDK, rewarded or interstitial code in trylinerugby or app/;
+    - ad-board names pass `HC_NAME_SPONSOR`, the teams.mjs `MARKS` regex, a new real-brand deny list, every club and place name, and `nameOk`.
+  - **Header comment.** The coach.js header (:1-56) "no money anywhere" becomes "no money in the national job; club money lives only in club files".
+- **Bot checks, in new tools/club-money.mjs:**
+  - the ledger adds up each season to £0.1k;
+  - mid-table ends between −5% and +15% of its wage bill at every level;
+  - the first season after promotion neither stalls nor gives a windfall over 10 W of the new level (no signings);
+  - a yo-yo bot earns less over 6 seasons than staying mid-table at the upper level;
+  - the assistant ends in the red at most 10% of seasons, and goes unsacked in 80% of seeds from mid-table Counties 1;
+  - a spend-everything bot is sacked within 5 seasons in 60% of seeds;
+  - identical men, seed and choices with different finances give identical scores.
+
+### PR 10: Club 5, market
+- **New src/club-market.js:**
+  - seeded lists by (seed, year, window);
+  - free agents rated from the level norm −6 to +2;
+  - fee formula;
+  - "wants more to drop a level";
+  - 0 to 2 bids at fee × 0.8 to 1.05;
+  - 4-signing limit;
+  - 12-month resale lock;
+  - buying takes his share off the old club's drift;
+  - prospects from clubs with academy 2;
+  - released Under-20s go to free agency.
+- **Save:** `market {season, gone:[ids], done:[ids]}` only.
+- **Checks:**
+  - fee examples;
+  - same list on reload;
+  - a signed man leaves the rival's list;
+  - squad stays within 14 to 24;
+  - a buy-and-sell bot's median profit ≤ 0;
+  - youth-farm bot sales ≤ 20% of income;
+  - the market is shut in the red.
+
+### PR 11: Club 6, staff and ground
+- **Effects in club.js and club-money.js:**
+  - `staff {sc, md, me, co}` 1 to 3, one step per close season;
+  - `ground {cap 0-4, pitch, train, med}`;
+  - the media mood effect stays inside ±0.04;
+  - total growth is capped at ×1.25 (Play ×1.10 × training ×1.08 passes);
+  - the pitch never touches match strength.
+- **Checks:**
+  - each effect moves its number the right way and within size;
+  - training never raises a ceiling;
+  - no staff, pitch, training or medical upgrade pays for itself inside one season;
+  - capacity pays back in 1 to 3 seasons only when the ground is full;
+  - money after a spend is never below zero;
+  - break-even still holds with upkeep;
+  - the money-isolation grep extends to coach-model.js.
+
+### Key paths
+- Repo (read only for this plan): /Users/gordon/Claude Files/games-hc2/trylinerugby
+- iPhone rewrite and its check: /Users/gordon/Claude Files/games-hc2/app/scripts/standalone.mjs and check-standalone.mjs
+- Existing design: /private/tmp/claude-501/s/071901183221/scratchpad/Head Coach v2 design.md
+- Scratch scripts from the reviews: /private/tmp/claude-501/s/071901183221/scratchpad/club/ (count.mjs, rr.mjs, rr2.mjs)

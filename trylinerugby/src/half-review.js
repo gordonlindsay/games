@@ -355,3 +355,29 @@ $('br-sheet').addEventListener('keydown', e=>{
     (e.shiftKey ? last : first)?.focus?.();
   }
 });
+
+/* Head Coach v2 Stage 3 (the owner's decisions of 21 Dec 2026): the half-time team talk on the break card, in a Head Coach Test you are
+   playing (src/coach.js hcHalfTalk), Kids too, beside the board and never in place of it: Keep Going, Lift It or Not Good Enough, each
+   able to backfire, then how it landed in a line. Second Half without one says nothing. Its buttons are held for a moment as the card comes
+   up (careerTapEarly), so a tap meant for the last play never gives a talk unseen. halfEligible is unchanged: the board stays off for
+   Kids, while the talk, its own section, is theirs too (the owner's decisions: talks yes on Kids). */
+let halfTalkAt = -Infinity;
+function halfTalkShow(kind) {
+  const el = $('br-talk'), H = M && M.hc, said = kind === 'half' && H ? H.talk : null;
+  const on = kind === 'half' && typeof hcHalfTalkOn === 'function' && (hcHalfTalkOn() || !!said);
+  el.hidden = !on;
+  if (!on) return;
+  halfTalkAt = performance.now();
+  $('br-talk-h').textContent = T_('Team Talk');
+  for (const id of Object.keys(HC_HALF)) $('br-tk-' + id).textContent = T_(HC_HALF[id]);
+  $('br-talk-opts').hidden = !!said;
+  const lines = said && M.hc ? hcTalkLines({ ...said, kind:'half' }, true) : [];
+  $('br-talk-said').textContent = lines.map(l => pressSay(l)).join(' ');   // never map(pressSay): its index is pressSay's en, so the second line came out in English
+  $('br-talk-said').hidden = !said;
+}
+for (const id of ['keep', 'lift', 'demand']) $('br-tk-' + id).addEventListener('click', e => {
+  if (careerTapEarly(e, halfTalkAt) || $('m-break').hidden || breakKind !== 'half' || !M.hc || !hcHalfTalk(id)) return;
+  const pad = !!focusEl;
+  halfTalkShow('half');
+  if (pad) setFocus($('br-go')); else if (lastPress === 'key') $('br-go').focus?.();   // the buttons gone: on to Second Half
+});
