@@ -20,8 +20,10 @@ const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   
    the frame took them all before drawing, so the ticker went straight to the conversion and the dots to the kicker (the review). Seconds on
    the screen at Normal (Key Moments is Normal there) and at Fast; the line break that scored and the last play before the whistle, half as
    long. Not held: a carry before the turnover or penalty at its breakdown, a kick to touch before its lineout, a set piece before what it
-   gave (the later line says the same play, and a beat at each would add minutes at Fast). Display only: the events, and so the result,
-   are the model's. */
+   gave (the later line says the same play, and a beat at each would add minutes at Fast). Past a half's hooter the model's clock stops at
+   the half's end (its last play fitted in, hcmShare), so every phase played on comes at that one moment: each is held half a beat there,
+   or eight carries and the try they made went by in one frame (the second review: 29 of 200 Tests showed a phase there for no time at
+   all). Display only: the events, and so the result, are the model's. */
 const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, whistle:0.5 };
 const HW_SPEEDS = { key:K_('Key Moments'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
 const HW_LINES = { ko:K_('Kick-off · {0}'), tackle:K_('Carry · {0}'), break:K_('Line break · {0}'), error:K_('Knock-on · {0}'), turnover:K_('Turnover · {0}'),
@@ -91,12 +93,15 @@ function hcWatchFrame(dt) {
   if (typeof crowdWatch === 'function') crowdWatch(hcWatchBed() ? hwExcite(W) : 0);
 }
 /* How long to hold a scene (a share of the beat; 0 for none) before the next event, when that one comes at the same moment: a try, a kick at
-   goal, golden point's call, the line break that scored, the last play before the whistle. */
+   goal, golden point's call, the line break that scored, the last play before the whistle, and any phase past a half's hooter (its clock
+   stopped, hwCapped). */
 function hwHold(e, next) {
   if (!next || next.t > e.t + 1e-9) return 0;
   if (HW_HELD[e.k] && (e.k !== 'break' || next.k === 'try')) return HW_HELD[e.k];
-  return next.k === 'half' || next.k === 'full' ? HW_HELD.whistle : 0;
+  return next.k === 'half' || next.k === 'full' || hwCapped(e) ? HW_HELD.whistle : 0;
 }
+/* An event at its period's last moment: the model's clock past the hooter (the half's end, or golden point's), as it rounds it. */
+const hwCapped = e => e.t >= Math.round(hcmShare(e.h, Infinity, GOLD_SHARE())*10000)/10000 - 1e-9;
 /* The speed now: Fast, Normal, or in Key Moments Fast but for the slow window round a key moment. */
 function hwRate(W) {
   if (W.speed === 'normal') return 1;

@@ -23,7 +23,8 @@
 //      Watch stops on a lost focus, a page hidden or left and the phone upright (the game's pause), Resume on its button, and stays stopped
 //      till Resume, as Play does; nothing changes at the break or full time. A score is shown for a beat before what comes at its moment
 //      (a try before its conversion, the line break that scored, a penalty goal or miss before the next kick, golden point's call, the last
-//      play before the whistle) at Key Moments, Normal and Fast: the ticker on it, the scorer's dot over the line, the crowd up
+//      play before the whistle, each phase played on past a half's hooter, where the model's clock has stopped) at Key Moments, Normal and
+//      Fast: the ticker on it, the scorer's dot over the line, the crowd up
 //   8. no substitutions offered anywhere: nothing on the screen, in its markup or in its words
 //   9. Kids: Watch with the half-time talk and no Tactics; no plan taken; no start counted for growth
 //  10. the words: no money word, nothing gendered, no em dash, every new phrase in French, Spanish, Italian and Japanese
@@ -337,7 +338,11 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
 // before its kick-off, a golden try or goal before full time and the last play before the whistle; a penalty, its kick at a later
 // moment, is on the screen before it at every speed
 {
-  const look = {}, worst = {}, least = {}, need = { try:0.8, goal:0.8, wide:0.8, golden:0.8, break:0.4, whistle:0.4 }, pens = {}, left = {};
+  const look = {}, worst = {}, least = {}, need = { try:0.8, goal:0.8, wide:0.8, golden:0.8, break:0.4, whistle:0.4, hooter:0.4 }, pens = {}, left = {};
+  // past a half's hooter the model's clock stops at the half's end (its last play fitted in, hcmShare), so every phase played on after that
+  // comes at one moment: eight carries and the try they made, all in one frame (the second review: 29 of 200 Tests showed a phase there for
+  // no time at all, one of them eight in a row)
+  const capped = e => e.t >= Math.round(U.modelShare(e.h, Infinity, U.goldShare())*10000)/10000 - 1e-9;
   const watchAll = (speed, sub) => {
     U.watchGo(); while (U.watchState().speed !== speed) U.watchSpeed();
     const W = U.watchState();
@@ -356,9 +361,9 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
       const e = ev[i], nx = ev[i + 1];
       if (e.k === 'penalty' && ['goal', 'wide', 'touch'].includes(nx.k)) { const g = held[i] || 0; pens[speed] = Math.min(pens[speed] ?? Infinity, g); }   // a penalty, then the kick at its own later moment
       if (nx.t > e.t + 1e-9) continue;
-      const kind = ['try', 'goal', 'wide', 'golden'].includes(e.k) ? e.k : e.k === 'break' && nx.k === 'try' ? 'break' : nx.k === 'half' || nx.k === 'full' ? 'whistle' : null;
+      const kind = ['try', 'goal', 'wide', 'golden'].includes(e.k) ? e.k : e.k === 'break' && nx.k === 'try' ? 'break' : nx.k === 'half' || nx.k === 'full' ? 'whistle' : capped(e) && e.k !== 'half' ? 'hooter' : null;
       if (!kind) { left[e.k + ' then ' + nx.k] = (left[e.k + ' then ' + nx.k] || 0) + 1; continue; }
-      const key = `${speed} ${kind === 'whistle' ? 'last play (' + e.k + ')' : kind}${e.h >= 3 ? ' (golden point)' : ''} before ${nx.k}`, got = held[i] || 0, s = seen[i] || {};
+      const key = `${speed} ${kind === 'whistle' ? 'last play (' + e.k + ')' : kind === 'hooter' ? 'past the hooter (' + e.k + ')' : kind}${e.h >= 3 ? ' (golden point)' : ''} before ${nx.k}`, got = held[i] || 0, s = seen[i] || {};
       const words = s.said === U.watchLine(e), over = kind !== 'try' || (s.x != null && (e.s === 0 ? s.x > 110 : s.x < 10) && s.car === `${e.s},${e.n}`);
       look[key] = (look[key] || 0) + 1; least[key] = Math.min(least[key] ?? Infinity, got);
       if (!(got >= need[kind] && words && over && (kind === 'golden' || s.bed))) worst[key] = `${got.toFixed(2)}s, "${s.said || ''}"${over ? '' : ', the scorer not over the line'}`;
@@ -369,13 +374,16 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
     for (const [nat, seed] of [['NZL', 3], ['ENG', 5], ['FRA', 12], ['WAL', 9]]) { U.end(); U.start({ nat, cat:'men', seed }); U.announce(); watchAll(speed); }
     // golden point, from the model itself: its call and kick-off at one moment, and the score that ends it with the whistle
     const row = { name:'x', pace:4, power:4, handling:4, kicking:4, stamina:4 };
+    // play on past a half's hooter, from the model itself: at least four phases at its stopped clock before the whistle
+    { let long = null; for (let sd = 1; sd < 3000 && !long; sd++) { const m = U.model({ row }, { row }, { seed:sd }), ev = m.events; for (let i = 0, run = 0; i + 1 < ev.length && !long; i++) { run = capped(ev[i]) && ev[i + 1].t <= ev[i].t + 1e-9 && !['try', 'goal', 'wide'].includes(ev[i].k) && !['half', 'full'].includes(ev[i + 1].k) ? run + 1 : 0; if (run >= 4) long = m; } }
+      U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); if (long) watchAll(speed, long); else ok(false, 'four phases past a hooter found'); }
     for (const want of ['try', 'goal']) {
       let lone = null; for (let sd = 1; sd < 400 && !lone; sd++) { const m = U.model({ row }, { row }, { seed:sd, start:'golden' }); if (m.events.some(e => e.k === want)) lone = m; }
       U.end(); U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); if (lone) watchAll(speed, lone); else ok(false, `a golden point ${want} found`);
     }
   }
   const kinds = Object.keys(look);
-  ok(['try', 'goal', 'wide', 'golden', 'break', 'last play'].every(k => ['key', 'normal', 'fast'].every(sp => kinds.some(x => x.startsWith(sp + ' ' + k)))), `every kind seen at every speed: ${kinds.map(k => `${k} ${look[k]}`).join(', ')}`);
+  ok(['try', 'goal', 'wide', 'golden', 'break', 'last play', 'past the hooter'].every(k => ['key', 'normal', 'fast'].every(sp => kinds.some(x => x.startsWith(sp + ' ' + k)))), `every kind seen at every speed: ${kinds.map(k => `${k} ${look[k]}`).join(', ')}`);
   for (const k of kinds) ok(!worst[k], `${k}: each of ${look[k]} held at least ${least[k].toFixed(2)}s, in words, ${k.includes('try before') ? 'the scorer over the line, ' : ''}the crowd up${worst[k] ? ' (one ' + worst[k] + ')' : ''}`);
   ok(['key', 'normal', 'fast'].every(sp => pens[sp] >= 0.1), `a penalty, its kick at its own later moment, is on the screen before the kick at every speed (at least ${['key', 'normal', 'fast'].map(sp => sp + ' ' + (pens[sp] ?? 0).toFixed(2) + 's').join(', ')})`);
   if (process.env.VERBOSE) console.log('     not held (one set piece, the later line says it):', Object.entries(left).map(([k, n]) => `${k} ${n}`).join(', '));
