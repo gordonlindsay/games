@@ -1,0 +1,59 @@
+# Head Coach v2 and club mode: owner decisions (binding)
+
+Gordon's answers of 21 December 2026. They override "Club mode plan.md" and "Head Coach v2 design.md" wherever the two differ.
+
+## Layers and benefit
+- There are three layers: Play (player-manager), Watch, and Instant with Skip Ahead.
+- The benefit gradient runs Play > Watch > Instant. The benefit improves form, mood and growth, never the result directly.
+  - Growth: x1.10 for Play and x1.05 for Watch.
+  - Talks: capped at +0.04.
+- The Easy edge is off in Head Coach Tests, except on Kids, which keeps it. (Done in PR 74.)
+
+## Watch view
+- Numbered dots on the whole pitch, driven by the new match model.
+- Watching with no input gives exactly the Instant result.
+- Watch starts at Key Moments speed.
+- Up to 2 tactics changes a half.
+- No substitutions at all, in any layer.
+
+## Youth, ageing and rivals
+- Under-20s aged 17 to 20. Up to 3 can be promoted a year. Any not promoted by 21 are released.
+- Retirement varies by player: each man has a hidden peak age, and some last until 35. A "Thinking of retiring" warning shows a season ahead.
+- Rival sides rise and fall over the years and have their own youth.
+
+## Kids
+- Watch has talks, but no tactics and no bonus.
+
+## Club mode
+- **Clubs:** the game's existing amateur clubs and leagues. On iPhone there are no professional names; see tryline-team-names-rule.
+- **Ladder:** clubs climb through the professional leagues as well, which use plain or place names on iPhone, as the game already does for them.
+- **Your own club:** the player can also create a club of their own and start from scratch at the bottom.
+- **Other unions:** a player of another union starts in their own country's pyramid once it exists. France, Spain, Italy, Japan and Argentina are coming in the world leagues PR. Until a union has its own pyramid, its players start in England's.
+- **Path to the nation:** start at a club, with promotion and relegation. Doing well brings an offer of your union's national job, and both jobs can be held at once. "Coach a Nation" stays as a direct start too.
+- **Season length:** adults play home and away (22 games in a 12-club league, 26 in a 14-club one). Kids play each club once.
+- **Tests woven into the club calendar:**
+  - Tests fall in the club calendar the way the real calendar runs, not in separate blocks.
+  - The league carries on through Test weeks. Called-up men miss their club games, and so do rival clubs' internationals.
+  - A coach holding both jobs manages the Test. The club round that week plays itself from your plan, as Instant does, with no bonus.
+- **Fatigue:** builds up gradually within a match and over a season. The season effect is slight, and it bites only if a man plays non-stop rather than every few games. This replaces the plan's "Tired after 3 in a row" rule.
+- **Women:** the same clubs as women's sides in the first pass. Note where the top women's leagues differ, for later.
+- **By age band:**
+  - Under 8 (Minis): no money at all.
+  - 8 and up (Kids and Juniors): a simple mode with near-endless money.
+  - Adults: full hiring and budgets.
+- **Money:** in-game only, never bought with real money, and no paid adverts.
+  - The currency is a made-up coin, never a real currency symbol. The owner's example name is "Rugbybucks", a working name.
+  - Simple wages and contracts of 1 to 3 years.
+  - Free agents, and transfer fees for players under contract.
+  - Staff: scout, doctor or physio, media and commercial, one per role at levels 1 to 3.
+  - Stadium upgrades.
+  - Income from tickets, ad boards (made-up brands only) and prize money.
+  - The board sets targets, then gives warnings, then sacks you.
+  - The old "no money in Head Coach" wording rule is replaced for club mode.
+- **Free on iPhone:** the first 6 league games of season 1, then the Full Game. The club is kept.
+
+## Process
+- Every stage is its own PR.
+- Merge only when every check run is live-green on GitHub.
+- Build 18 and any TestFlight upload need the owner's word.
+- Never copy a commercial game's names, screens or look.

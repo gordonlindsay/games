@@ -33,6 +33,10 @@
    - Stage 2 (21 Dec 2026): the team sheet's Play and Instant (Sim renamed), the one last pressed in yellow (hc.layer). A Test quit, or
      closed with the app, is finished without you: its card says so, after the quit or as Manage next opens. The hub's Skip Ahead
      (s-coach-skip: where to, and the stops) and its summary (s-coach-skipped).
+   - Stage 3 (the owner's decisions of 21 Dec 2026): after a Test you played right through, the result's Full-Time Talk beside the score
+     (Praise, Demand More, A Quiet Word with one of the seven, or Next to say nothing) and the reaction in a line; a man's sheet shows last
+     year's change in each skill with arrows and "From Your Coaching: +1 Pace"; the close season lists every man's change with arrows
+     (Progress). The half-time talk is on the break card (src/half-review.js).
    ========================================================= */
 let hkDraft = null, hkSel = null, hkSquadMode = 'view', hkShirt = 0, hkManId = null, hkResetArmed = false, hkFix = null;
 let hkManFrom = null, hkMan = null, hkManAt = -Infinity, hkPanelAt = -Infinity, hkResultAt = -Infinity, hkCloseAt = -Infinity, hkKeyAt = -Infinity, hkKeyBack = null;   // the sheet's caller and its man (a retired one is not in the pool); when each screen or panel last came up (careerTapEarly)
@@ -54,6 +58,20 @@ function hkPot(m) {
   return `<span class="hk-pot" role="img" aria-label="${T_('Potential {0} of 3', n)}">${'<i class="on">★</i>'.repeat(n)}${'<i>★</i>'.repeat(3 - n)}</span>`;
 }
 const hkShirtName = s => T_(SEVEN[s][0]);
+/* A change as an arrow and a number (never a glyph from the arrows' block: tools/career.mjs), its words for a screen reader; '' for none. */
+function hkDelta(d) {
+  if (!d) return '';
+  const up = d > 0;
+  return `<span class="hk-dl ${up ? 'up' : 'dn'}" role="img" aria-label="${esc(up ? T_('Up {0}', d) : T_('Down {0}', -d))}"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="${up ? 'M5 1 9.5 8.5H.5z' : 'M5 9 9.5 1.5H.5z'}"/></svg>${Math.abs(d)}</span>`;
+}
+/* His Overall's change over the last close season (dl: each skill's), or 0 with none kept. */
+const hkYearChange = m => (m && m.sk && Array.isArray(m.dl) && m.dl.some(Boolean) ? hcOverall(m) - hcOverall({ ...m, sk:m.sk.map((v, i) => clamp(v - (m.dl[i] | 0), 1, 99)) }) : 0);
+/* "From Your Coaching: +1 Pace": the part of last year's growth his coaching gave (dc), the biggest first; '' with none. */
+function hkCoaching(m) {
+  const name = Object.fromEntries(careerSkills()), dc = m && Array.isArray(m.dc) ? m.dc : [];
+  const parts = HC_KEYS.map((k, i) => ({ k, v:dc[i] | 0, i })).filter(p => p.v > 0).sort((a, b) => b.v - a.v || a.i - b.i);
+  return parts.length ? T_('From Your Coaching: {0}', parts.map(p => '+' + p.v + '\u00a0' + T_(name[p.k])).join(', ')) : '';
+}
 /* A women's side's name in Japanese may go over two lines only before 女子 (イングランド / 女子): the rest is kept whole (word-break:keep-all,
    styles.css) and made smaller, never broken mid-word (イングラン / ド女子, the review, 2026-12-20). n: the name, already escaped. */
 const hkWbr = n => String(n).replace(/(.)女子$/, '$1<wbr>女子');
@@ -286,10 +304,11 @@ function renderHcMan(m) {
   const alt = m.alt && m.sk ? `<p class="hn-line hn-alt" data-fit="wrap">${esc(T_('Also plays {0}##a second position', hkShirtName(m.alt)))}\u00a0· <b>${hcRating({ ...m, form:0, fit:0 }, m.alt)}</b></p>` : '';   // his second shirt, under how his first is made
   // the middle: how his Overall is made, five parts adding up to it, biggest first, and the skill his shirt leans on
   const parts = m.sk ? hcBreakdown(m, m.pos) : null, tot = ovr || 1;
+  const grew = !retired && Array.isArray(m.dl) && m.dl.some(Boolean), coaching = grew ? hkCoaching(m) : '';   // last close season's change (Stage 3): hidden while none is kept
   const mid = parts ? `<p class="lbl hn-h" data-fit>${T_('How the {0} Is Made', ovr)}</p>
     <div class="hn-bar" role="img" aria-label="${esc(parts.map(p => T_(skillName[p.k]) + ' ' + p.add).join(', '))}">${parts.map(p => `<i style="--k:${CAREER_COL[p.k]};flex:${p.add} 1 0"></i>`).join('')}</div>
-    <ul class="hn-parts">${parts.map(p => `<li style="--k:${CAREER_COL[p.k]}"><span class="lbl" data-fit>${T_(skillName[p.k])}</span><span class="hn-v">${p.v}</span><b>+${p.add}</b></li>`).join('')}</ul>
-    <p class="hn-lean" data-fit="wrap">${esc(T_('At {0}, {1} counts most.', hkShirtName(m.pos), T_(skillName[hcShirtLean(m.pos)])))}</p>${alt}` : `<p class="hn-lean">${esc(TN_(m.caps, 'Retired after {0} cap.', 'Retired after {0} caps.'))}</p>`;
+    <ul class="hn-parts${grew ? ' grew' : ''}">${parts.map(p => `<li style="--k:${CAREER_COL[p.k]}"><span class="lbl" data-fit>${T_(skillName[p.k])}</span><span class="hn-v">${p.v}</span>${grew ? `<span class="hn-dl">${hkDelta(m.dl[HC_KEYS.indexOf(p.k)])}</span>` : ''}<b>+${p.add}</b></li>`).join('')}</ul>
+    <p class="hn-lean" data-fit="wrap">${esc(T_('At {0}, {1} counts most.', hkShirtName(m.pos), T_(skillName[hcShirtLean(m.pos)])))}</p>${alt}${grew ? `<p class="hn-line hn-last" data-fit="wrap">${esc(T_('Last Year##a player’s change over the last close season'))} ${hkDelta(hkYearChange(m)) || `<span class="hk-dl">${T_('No Change')}</span>`}${coaching ? `<span class="hn-coach">${esc(coaching)}</span>` : ''}</p>` : ''}` : `<p class="hn-lean">${esc(TN_(m.caps, 'Retired after {0} cap.', 'Retired after {0} caps.'))}</p>`;
   // the right: his special skills as his card has them (in the next Test's seven, as hcStarsOf shares them out), earned lit, one another
   // man in the seven holds dimmed with his name, his shirt's close ones dimmed with what they need; then what earns each of his shirt's
   // others (the centre's Hand-Off is Power's, the front row's Engine Stamina's: the review, 21 Dec 2026)
@@ -303,7 +322,7 @@ function renderHcMan(m) {
   const rest = retired ? [] : TRAITS.filter(tr => tr.shirts.includes(m.pos) && !traits.some(t => t.tr === tr));
   const right = !m.sk ? '' : `<p class="lbl hn-h" data-fit>${T_('Special Skills')}</p>${traits.length ? `<ul class="hn-traits">${traits.map(trait).join('')}</ul>` : `<p class="hn-none">${retired ? T_('None.##special skills') : T_('None yet.##special skills')}</p>`}
     ${rest.length ? `<p class="hn-rule">${rest.map(tr => `<span data-fit="wrap">${esc(T_('{0}: earned with {1} {2}.', T_(tr.name), T_(skillName[tr.skill]), HC.star))}</span>`).join('')}</p>` : ''}`;
-  $('hn-card').innerHTML = `<div class="hn-col hn-id">${left}</div><div class="hn-col hn-bd">${mid}</div>${right ? `<div class="hn-col hn-tr">${right}</div>` : ''}`;
+  $('hn-card').innerHTML = `<div class="hn-col hn-id">${left}</div><div class="hn-col hn-bd${grew ? ' grew' : ''}">${mid}</div>${right ? `<div class="hn-col hn-tr">${right}</div>` : ''}`;
   const cb = $('hn-cap'); if (cb) cb.addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManCaptain(); });
   if (!$('s-coach-player').hidden) careerFit($('s-coach-player'));
 }
@@ -518,9 +537,66 @@ function renderHcResult() {
   const pomMan = r.pomId && headCoach ? hcMan(headCoach, r.pomId) : null;   // your man: his sheet opens from the line
   $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('');
   for (const b of $('hr-news').querySelectorAll ? $('hr-news').querySelectorAll('[data-player]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkResultAt)) hcManOpen(+b.dataset.player, { to:'result' }); });
+  renderHcTalk();
   careerFit($('s-coach-result'));
 }
-$('hr-go').addEventListener('click', e => { if (careerTapEarly(e, hkResultAt)) return; hcLast = null; hcHubOpen(); });
+$('hr-go').addEventListener('click', e => { if (careerTapEarly(e, hkResultAt)) return; hcLast = null; hkWord = false; hcHubOpen(); });
+
+/* ---------- full-time words (Stage 3) ---------- */
+/* The result's Full-Time Talk, beside the score, after a Test you played right through (Kids too; never Instant, nor one finished without
+   you): Praise, Demand More and A Quiet Word, which lists the seven to pick one (Back, Escape or a controller's B closes the list). Next
+   says nothing. Once said, the reaction in a line, and a repeat's note. Each step's buttons are held for a moment as it comes up
+   (careerTapEarly), so a double tap on Next's way in, or on A Quiet Word, never says something unseen. */
+let hkWord = false, hkTalkAt = -Infinity, hkTalkFor = null;
+function renderHcTalk() {
+  const el = $('hr-talk'), C = hcLast && hcLast.talk, hc = headCoach, on = !!(C && hc);
+  if (C !== hkTalkFor) { hkTalkFor = C; hkWord = false; }   // a new Test's card: its talk from the start
+  el.hidden = !on; $('s-coach-result').classList.toggle('hr-talking', on);
+  if (!on) { el.innerHTML = ''; return; }
+  let body;
+  if (C.said) body = hcTalkLines(C.said, false).map((l, i) => `<p class="hr-said${i ? ' dim' : ''}" role="status">${esc(pressSay(l))}</p>`).join('');
+  else if (hkWord) body = `<div class="hr-who">${C.xi.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<button class="btn hr-who-b" data-word="${m.id}"><span data-fit>${esc(hcName(m))}</span></button>`).join('')}<button class="btn hr-who-b" id="hr-word-back" data-back>${T_('Back')}</button></div>`;
+  else body = `<div class="hr-say">${Object.keys(HC_SAY).map(k => `<button class="btn" data-say="${k}"><span data-fit>${T_(HC_SAY[k])}</span></button>`).join('')}</div>`;
+  el.innerHTML = `<p class="lbl" data-fit>${hkWord && !C.said ? T_(HC_SAY.word) : T_('Full-Time Talk')}</p>${body}`;
+  const at = () => Math.max(hkResultAt, hkTalkAt), each = (sel, f) => { for (const b of el.querySelectorAll ? el.querySelectorAll(sel) : []) b.addEventListener('click', e => { if (!careerTapEarly(e, at())) f(b); }); };
+  each('[data-say]', b => hcTalkTap(b.dataset.say));
+  each('[data-word]', b => hcTalkWord(+b.dataset.word));
+  each('#hr-word-back', () => hcTalkWordClose());
+  if (!$('s-coach-result').hidden) careerFit($('s-coach-result'));
+}
+/* After a step: a controller's ring (or the keyboard's focus) on the next thing to press: the first of the seven, A Quiet Word again after
+   Back, or Next. */
+function hkTalkFocus(back) {
+  const el = $('hr-talk'), q = sel => (el.querySelector ? el.querySelector(sel) : null);
+  const to = (hkWord && q('[data-word]')) || (back && q('[data-say="word"]')) || $('hr-go');
+  if (typeof focusEl !== 'undefined' && focusEl) setFocus(to);
+  else if (typeof lastPress !== 'undefined' && lastPress === 'key' && to && to.focus) to.focus();
+}
+function hcTalkTap(kind) {
+  if (!hcCommentOn() || !HC_SAY[kind]) return false;
+  if (kind === 'word') { hkWord = true; hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus(); return true; }
+  const r = hcComment(kind); if (!r) return false;
+  menuSound(r.out < 0 ? 'groan' : 'message');
+  hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus();
+  return true;
+}
+function hcTalkWordClose() {                          // Back on the list of the seven: Escape, a controller's B, or its own Back
+  if (!hkWord) return false;
+  hkWord = false; hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus(true);
+  return true;
+}
+/* Escape closes the list of the seven, as B does (navBack): on menus the keyboard's Escape is not routed to Back for one player. */
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented || !hkWord || $('s-coach-result').hidden || (typeof navLayer === 'function' && navLayer() !== $('s-coach-result'))) return;
+  if (e.preventDefault) e.preventDefault();
+  hcTalkWordClose();
+});
+function hcTalkWord(id) {
+  const r = hcComment('word', id); if (!r) return false;
+  menuSound(r.out < 0 ? 'groan' : 'message');
+  hkWord = false; hkTalkAt = performance.now(); renderHcTalk(); hkTalkFocus();
+  return true;
+}
 
 /* ---------- a window's end ---------- */
 function renderHcEnd() {
@@ -556,9 +632,18 @@ function renderHcClose() {
   $('hy-line').textContent = T_('Everyone is a year older.');
   const gone = R.retired.map((r, i) => `<li><button class="hy-player" data-ret="${i}"><b data-fit>${esc(r.s)}</b><span data-fit>${esc(hkShirtName(r.pos) + ' · ' + T_('Age {0}', r.age) + ' · ' + TN_(r.caps, '{0} cap', '{0} caps'))}</span></button></li>`).join('');
   const young = R.academy.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<li><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}</span></button></li>`).join('');
+  // every man's year (Stage 3): his Overall now and its change with an arrow, the biggest riser first, and what his coaching gave; hidden
+  // while no change is kept (a close season saved before Stage 3)
+  const moved = hc.pool.filter(m => !R.academy.includes(m.id) && Array.isArray(m.dl)).map(m => ({ m, d:hkYearChange(m), c:hkCoaching(m) }));
+  const grew = moved.some(x => x.m.dl.some(Boolean));
+  moved.sort((a, b) => b.d - a.d || hcOverall(b.m) - hcOverall(a.m) || a.m.id - b.m.id);
+  const progress = grew ? `<div class="hy-list hy-moves"><p class="lbl">${T_('Progress##each player’s change over the year')}</p><ul>${moved.map(({ m, d, c }) => `<li><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span>${hcOverall(m)}${hkDelta(d) || `<span class="hk-dl">\u00b10</span>`}</span>${c ? `<small data-fit="wrap">${esc(c)}</small>` : ''}</button></li>`).join('')}</ul></div>` : '';
   $('hy-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Retired')}</p>${gone ? `<ul>${gone}</ul>` : `<p class="hy-none">${T_('Nobody retired.')}</p>`}</div>
     <div class="hy-list"><p class="lbl">${T_('Academy')}</p>${young ? `<ul>${young}</ul>` : `<p class="hy-none">${T_('Nobody new this year.')}</p>`}</div>`;
-  for (const b of $('hy-body').querySelectorAll ? $('hy-body').querySelectorAll('.hy-player') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcManOpen(+b.dataset.player || 0, b.dataset.ret != null ? { to:'close', ret:+b.dataset.ret } : { to:'close' }); });
+  // the Progress list under the buttons, so Start Year stays where it was, in view at every size with the ring on it (the review of
+  // Stage 3, 21 Dec 2026: above them it pushed Start Year below the fold even at 844x390)
+  $('hy-prog').innerHTML = progress; $('hy-prog').hidden = !progress;
+  for (const el of [$('hy-body'), $('hy-prog')]) for (const b of el.querySelectorAll ? el.querySelectorAll('.hy-player') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcManOpen(+b.dataset.player || 0, b.dataset.ret != null ? { to:'close', ret:+b.dataset.ret } : { to:'close' }); });
   $('hy-go').textContent = T_('Start Year {0}', hc.year + 1);
   storeMark($('hy-go'), 'coach');
 }
