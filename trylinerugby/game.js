@@ -29700,7 +29700,7 @@ function navPress(seat) {
   if (!navOwner(seat)) { const el = navSide(seat); if (el && el.click) { navClick(el); return true; } return false; }
   const layer = navLayer(); if (!layer) return false;
   if (layer.id === 's-teams' && typeof pickPress === 'function' && pickPress(seat)) return true;   // 2 Players: each seat sets its own side, then Kick Off
-  if (!focusEl || !navCands(layer).includes(focusEl)) { navMove(seat, 0, 0); return false; }
+  if (!focusEl || !navCands(layer).includes(focusEl)) { if (typeof tapRing === 'function') tapRing(layer); navMove(seat, 0, 0); return false; }   // the ring put on: a press all the same, held in a mash (src/career-life.js)
   if (focusEl.click) navClick(focusEl);
   return true;
 }
@@ -29750,6 +29750,7 @@ function showScreen(id) {
   if (id === 's-teams') fitNames();
   if (id === 's-cup' && typeof cupFit === 'function') cupFit($('s-cup'));   // the cup hub's long names, once it has a size (src/ui-cups.js)
   if (id !== 's-home') { const a = document.activeElement; if (a && typeof a.blur === 'function') a.blur(); }   // a focused menu button must not fire on Enter once it is hidden
+  if (id && typeof tapUp === 'function') tapUp(document.getElementById(id));   // just up, even if it was up already (the setup's next step): the tap that brought it presses nothing on it (src/career-life.js)
 }
 function clearBanner() { clearTimeout(bannerTimer); const el = document.getElementById('banner'); if (el) el.innerHTML = ''; }
 function say(text, size, team, grade, low, who) {   // who: the named man's name under the word (Name Your Squad, src/names.js), or nothing
@@ -31893,6 +31894,7 @@ function pickGo() {
   }
   if (pickReady()) { pickKickOff(); return; }
   pickSet(pickTarget());
+  if (typeof tapHold === 'function') tapHold($('t-go'));   // now Pick the other side, or Kick Off: the tap that set this side presses neither (src/career-life.js)
 }
 /* Kick Off: each side's pick kept (its team, its category, its group) and put first in its Recent, then the match. */
 function pickKickOff() {
@@ -39609,6 +39611,65 @@ function careerTapEarly(e, at) {
   if (held) careerHeldAt = now;
   return held;
 }
+/* (21 Dec 2026, the owner: "fix it now") The same tap read twice on every other screen: a quick double tap on Head Coach's Pick Team
+   moved the captain's armband on the team sheet that came up under it, Take the Job opened Pick Squad, Squad opened a man's page, and
+   the My Career page's buttons and Announce Squad pressed what came up next. One hold now covers every screen change, by the rule above:
+   each screen (showScreen, src/ui-match.js), each card (.modal) and each of the home's steps, as it comes up, holds a pointer's or a
+   controller's press on itself for CAREER_PICK_HOLD, and a mash for as long as it goes on (careerTapEarly); the keyboard's Enter never.
+   A held click goes no further than the document: no button's listener, no tap sound, no box ticked. The card and Squad Day keep their own
+   checks, the same rule from the same moment. A screen that comes up with no press behind it (the game's own start, a tool's or the app's
+   own call, a key) has no tap to read twice, so it holds nothing: it holds when it comes up within the hold of a finger going down or
+   lifting, or inside a controller's press (a thumb held on the match's stick for longer is no tap, so a card that comes up under it holds
+   nothing). Each is marked the moment it comes up (its hidden set false), not afterwards, so a screen is never put down to a press that
+   came after it; and a card put away marks what it covered, which comes up under the finger. As the Filter has it (FL_TAP, ui-menus.js),
+   a finger's new press only counts as the double tap's second near the first (TAP_NEAR px): one aimed somewhere else at once is meant.
+   tools/taps.mjs double-taps every button that changes screen. */
+const tapShown = new Map();                          // a screen, a card or a home step that came up with a press behind it: when, and where that press began (none: a controller's)
+const TAP_NEAR = 48;                                 // px: as near as a double tap's second lands to its first (FL_TAP.near)
+let tapDown = null;                                  // where the last finger or mouse press began
+document.addEventListener('pointerdown', e => { tapDown = { x:+e.clientX || 0, y:+e.clientY || 0 }; }, true);
+const TAP_LAYERS = '.screen, .modal, #home-main, #home-side, #home-step, #ts-team, [id^="hp-"], #cr-ask, #cr-hub, #md-skip, #md-replay-close, #demo-skip';   // what comes up in a screen's place or over it: Career's card and its hub back after an answer, the match's Skip intro where Kick Off was
+function tapMark() {                                // a press behind what has just come up: when, and where it began; none, no press
+  const now = performance.now(), pad = typeof navPressing !== 'undefined' && navPressing;
+  const finger = now - careerDownAt < CAREER_PICK_HOLD || (careerUpAt !== Infinity && now - careerUpAt < CAREER_PICK_HOLD);
+  return pad || finger ? { at:now, from:pad || !tapDown ? null : { x:tapDown.x, y:tapDown.y } } : null;
+}
+function tapUp(el) {                                 // and what it is in: a step of the home is the whole home new (its Back and its tabs say new things)
+  if (!el) return;
+  const mark = tapMark();
+  if (!mark) { tapShown.delete(el); return; }
+  for (let x = el; x; x = x.parentElement) if (typeof x.matches === 'function' && x.matches(TAP_LAYERS)) tapShown.set(x, mark);
+}
+/* The review of the hold (21 Dec 2026): a button that stays where it is but says a new thing is a new button under the finger too. Two
+   Player's team screen: Pick Farnham, then Pick Wimbledon, then Kick Off, all one button, so three quick taps picked both sides and kicked
+   off before the second player chose. Such a button is held as a screen that has just come up is (pickGo, src/ui-menus.js). */
+function tapHold(el) { const mark = el && tapMark(); if (mark) tapShown.set(el, mark); }
+{ const H = typeof HTMLElement === 'function' && Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
+  if (H && H.set && typeof document !== 'undefined' && document.querySelectorAll)   // each one's hidden, as the browser has it, and tapUp the moment it goes false
+    for (const el of document.querySelectorAll(TAP_LAYERS)) Object.defineProperty(el, 'hidden', { configurable:true, get() { return H.get.call(this); }, set(v) {
+      const was = H.get.call(this); H.set.call(this, v);
+      if (was && !v) tapUp(this);
+      else if (!was && v && this.classList.contains('modal')) tapUp(typeof navLayer === 'function' ? navLayer() : null);   // a card put away: what it covered is under the finger now (the Filter's, the Language's, Add Your Team's)
+    } });
+}
+/* The review of the hold (21 Dec 2026): a controller's first A on a screen that came up under its press only puts the ring on (navPress), with no
+   click to hold, so it started no mash: A mashed 250 to 350ms apart pressed the screen's own button with its third (Pick Team's Play, Pick
+   Squad's Announce Squad, Take the Job's Pick Squad). Such a press is held as a click would be: within the hold, or within a mash's. */
+function tapRing(layer) {
+  if (!layer) return;
+  const now = performance.now(); let m = null;
+  for (const [el, k] of tapShown) if ((!m || k.at > m.at) && !el.hidden && (el.contains(layer) || layer.contains(el))) m = k;   // what the ring would go on, or the card or step over it
+  if (m && (now - m.at < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD))) careerHeldAt = now;
+}
+document.addEventListener('click', e => {           // after the window's count (careerClicks) and a tap's second click eaten (src/input-touch.js), before any button's own
+  const t = e && e.target; if (!t || typeof t.closest !== 'function') return;
+  let m = null;
+  for (const [el, k] of tapShown) if ((!m || k.at > m.at) && !el.hidden && el.contains(t)) m = k;   // the newest of what it is on: a card over a screen, a step in the home
+  if (!m) return;
+  const pad = typeof navPressing !== 'undefined' && navPressing;
+  if (!pad && m.from && tapDown && careerDownAt > m.at && Math.hypot(tapDown.x - m.from.x, tapDown.y - m.from.y) > TAP_NEAR) return;   // a press begun since, somewhere else: meant
+  if (careerTapEarly(e, m.at)) { if (e.preventDefault) e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
 /* (20 Dec 2026) The review: Play Match comes back where the card was, so a fast second tap on a choice (568x320, the picture's half)
    or Enter held on it (the key's repeat, once the focus has moved) started the match, past the hub and the reply. For a moment after
    an answer Play Match takes no click (careerLifeFresh, ui-career.js), and a repeated key never presses it. */
@@ -41077,7 +41138,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
   career:{ UNION:CAREER_UNION, homeFits:careerHomeFits, clubHome, callUps:careerCallUps, create:careerCreate, start:careerStart, clean:cleanCareer, get:() => career, set:c => { career = c; }, newSeason:careerNewSeason, ahead:careerAhead, outcome:careerOutcome, next:careerNext, advance:careerAdvance, sign:careerSign, offers:careerOffers, target:careerTarget, repair:careerRepair, league:careerLeague, leagueKey:careerLeagueKey, nations:careerNations, end:careerEnd, trainDone:careerTrainDone, train:careerTrain, drills:careerDrills, play:careerPlay, matchOpts:careerMatchOpts, arm:careerArm, record:careerRecordResult, natOf:careerNatOf, ability:careerAbility, natFor:careerNatFor, overall:careerOverall, skills:careerSkills, teamFor:careerTeamFor, opponents:careerOpponents, deedGains:careerDeedGains, fade:careerFade, sprintDrain:careerSprintDrain, open:careerOpen, newOpen:careerNewOpen, newGo:careerNewGo, lookOpen:careerLookOpen, lookSet:careerLookSet, look:careerLook, LOOK:CAREER_LOOK, BUILDS:CAREER_BUILDS, clubOpen:careerClubOpen, clubPick:careerClubPick, render:renderCareer, renderEnd:renderCareerEnd, restart:careerRestart, catPick:careerCatPick, draft:() => careerDraft, cat:careerCat, eyebrow:careerEyebrow, renderTrain:renderCareerTrain, renderTable:renderCareerTable, renderHome:renderCareerHome, last:() => careerLast, drillIds:() => PRACTICE_DRILLS.map(d => d.id), scoreGoal, mark:careerMark, cups:careerCups, setCups:v => { careerCupsHook = v; }, PHASES:CAREER_PHASES, CALL:CAREER_CALL, MOVE:CAREER_MOVE, EURO:CAREER_EURO, HOME:CAREER_HOME, KINDS:CAREER_KINDS, CUP_NAME:CAREER_CUP_NAME, START:CAREER_START, TRAIN:CAREER_TRAIN, DRILL_SKILL:CAREER_DRILL_SKILL, DEED_CAP:CAREER_DEED_CAP, POS:CAREER_POS, SHADE:CAREER_SHADE, DIFF, diffOf },
   seven:{migrate:sevenMigrate,assessment:sevenAssessment,roles:SEVEN,change:sevenChange,decide:sevenDecide,ready:sevenReady,story:sevenStory,open:sevenOpen,status:sevenStatus},
   careerPro:{ PRO, pinned:proPinned, run:proRun, spirit:proSpirit, open:proOpen, pass:proPass, carrier:proCarrier, canCall:proCanCall, call:proCall, calling:proCalling, skip:proSkip, mark:proMark, modePick:careerModePick, draft:() => careerDraft },
-  careerLife:{ ART:DILEMMA_ART, art:dilemmaArt, artKey:dilemmaArtKey, LIFE:CAREER_LIFE, KEYS:CAREER_LIFE_KEYS, COL:CAREER_LIFE_COL, DILEMMAS:CAREER_DILEMMAS, PLANS:CAREER_DILEMMA_PLANS, fresh:careerLifeNew, clean:careerLifeClean, spirit:careerSpirit, morale:careerMorale, energy:careerEnergy, tired:careerLifeTired, plan:careerDilemmaPlan, dilemma:careerDilemma, key:careerDilemmaKey, choose:careerLifeChoose, pick:careerLifePick, settle:() => { careerPickAt = careerAskAt = careerHeldAt = careerOpenAt = -Infinity; }, hold:CAREER_PICK_HOLD, train:careerLifeTrain, round:careerLifeRound, arm:careerLifeArm, hands:careerLifeHands, pass:careerLifePass, support:careerLifeSupport, chip:careerLifeChip, barsHtml:careerLifeBarsHtml, dilemmaHtml:careerDilemmaHtml, render:careerLifeRender, hash:careerLifeHash },
+  careerLife:{ ART:DILEMMA_ART, art:dilemmaArt, artKey:dilemmaArtKey, LIFE:CAREER_LIFE, KEYS:CAREER_LIFE_KEYS, COL:CAREER_LIFE_COL, DILEMMAS:CAREER_DILEMMAS, PLANS:CAREER_DILEMMA_PLANS, fresh:careerLifeNew, clean:careerLifeClean, spirit:careerSpirit, morale:careerMorale, energy:careerEnergy, tired:careerLifeTired, plan:careerDilemmaPlan, dilemma:careerDilemma, key:careerDilemmaKey, choose:careerLifeChoose, pick:careerLifePick, settle:() => { careerPickAt = careerAskAt = careerHeldAt = careerOpenAt = -Infinity; if (careerUpAt !== Infinity) careerUpAt = careerDownAt = -Infinity; tapShown.clear(); }, hold:CAREER_PICK_HOLD, train:careerLifeTrain, round:careerLifeRound, arm:careerLifeArm, hands:careerLifeHands, pass:careerLifePass, support:careerLifeSupport, chip:careerLifeChip, barsHtml:careerLifeBarsHtml, dilemmaHtml:careerDilemmaHtml, render:careerLifeRender, hash:careerLifeHash },
   traits:{ TRAITS, TRAIT, teamStars, teamTraitNames, careerTraitIds, arm:traitsArm, on:traitOn, call:traitCall, marks:traitMarks, kicker:traitKicker, band:traitBand, hash:traitHash, chips:careerTraitChips, doKick, penChoice, catchBall, updateBallAir, goalKick, steer },
   importer:{ levelFrom:importLevelFrom, level:importLevel, top:importTop, levelStep:importLevelStep, url:importUrl, parse:importParse, read:importRead, fetch:importRequest, fetchWith:importFetch, service:importService, cleanWeb:importClean, body:importBody, nav:importNav, SERVICE:IMPORT_SERVICE, WEB:IMPORT_WEB, serviceUrl:() => importServiceUrl, setService:u => { importServiceUrl = typeof u === 'string' && u ? u : IMPORT_SERVICE; }, doc:importDoc, fit:importFit, focusEl:importFocusEl, ABILITIES, name:importName, personal:importPersonal, short:importShort, same:importSame, sides:importSides, save:importSave, clean:cleanImportLeague, others:importOthers, teams:importTeams, shown:importShown, open:importOpen, go:importGo, run:importRun, alt:importAlt, render:importRender, state:() => importUi, league:() => importLeague, setLeague:v => { importLeague = v; }, http:importHttp, gate:importGate, setGate:f => { importGateHook = f; }, POOL:IMPORT_POOL, MAX_REQUESTS:IMPORT_MAX_REQUESTS, MAX_SIDES:IMPORT_MAX_SIDES, UA:IMPORT_UA, SOURCES:IMPORT_SOURCES, MSG:IMPORT_MSG },
   sduel:{ SDUEL, state:() => sduel, open:sduelOpen, begin:sduelBegin, fresh:sduelFresh, turn:sduelTurn, leave:sduelLeave, rematch:sduelRematch, back:sduelBack, view:sduelView, pool:sduelPool, draw:sduelDraw, beat:sduelBeat, points:sduelPoints, state2:sduelState, winner:sduelWinner, who:sduelWho, name:sduelName, stream:sduelStream, hash:sduelHash, deal:sduelDeal, measure:sduelMeasure, half:sduelHalf, rnd:() => rnd, RND_BASE, len:() => sduelLen, tap:v => { sduelTap = v; } },   // the Skills Duel (src/duel.js)

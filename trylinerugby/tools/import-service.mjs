@@ -467,6 +467,7 @@ async function browserChecks() {
       await page.waitForFunction(() => !document.getElementById('m-gate').hidden);
       ok(await page.evaluate(() => document.getElementById('m-import').hidden) && posts.length === 0, `${w}x${h}: the grown-up check first, the card out of its way, nothing sent`);
       const answer = await page.evaluate(() => window.__tryline.kids.gate().answer);
+      await page.waitForTimeout(500);   // a person reads the sum first: a key within 48px of Import, tapped in the card's first 450ms, is Import's double tap and held (tapUp, src/career-life.js)
       for (const d of answer) await page.tap('#pg-k' + d);
       await page.waitForFunction(() => document.getElementById('im-go').textContent === 'Importing');
       ok(await page.evaluate(() => document.getElementById('im-go').disabled && document.getElementById('im-url').disabled) && await text('im-title') === 'Paste Your Link', `${w}x${h}: Importing while it waits`);
@@ -520,6 +521,7 @@ async function browserChecks() {
       await page.waitForFunction(() => !document.getElementById('m-import').hidden);
       await page.keyboard.press('Escape');
       ok(await hidden('m-import') && !await hidden('s-home') && await hidden('m-pause'), 'Escape on the card is its Back: closed, home, nothing paused');
+      await page.waitForTimeout(500);   // a look at the home before the next tap: 40ms after the last one, on the same spot, it is that tap's second (tapUp, src/career-life.js)
       await page.tap('#b-import');
       await page.waitForFunction(() => !document.getElementById('m-import').hidden);
       const ring = await page.evaluate(() => { const T = window.__tryline, id = el => (el && el.id) || ''; return [T.navMove(0, 0, 0), T.navMove(0, 0, 1), T.navMove(0, 1, 0), T.navMove(0, 0, -1), T.navMove(0, 0, 1), T.navMove(0, 0, -1)].map(id).join(); });
@@ -537,6 +539,7 @@ async function browserChecks() {
       await page.tap('#im-go');
       await page.waitForFunction(() => !document.getElementById('m-gate').hidden);
       const answer = await page.evaluate(() => window.__tryline.kids.gate().answer);
+      await page.waitForTimeout(500);   // a person reads the sum first: a key within 48px of Import, tapped in the card's first 450ms, is Import's double tap and held (tapUp, src/career-life.js)
       for (const d of answer) await page.tap('#pg-k' + d);
       await page.waitForFunction(() => document.getElementById('im-go').textContent === 'Import' && !document.getElementById('im-err').hidden, null, { timeout:20000 });
       const said = await text('im-err');
