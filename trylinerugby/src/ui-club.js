@@ -246,8 +246,8 @@ function renderClubInfo() {
   const job = clubJob, me = clubSide(job), b = job.board || {}, own = clubOwn(job);
   $('ci-eyebrow').textContent = clubLeague(job) + ' · ' + T_('Season {0}', job.year);
   $('ci-title').textContent = sideName(me);
-  const warn = !job.kids && !own && b.strikes > 0;
-  const rule = job.kids ? T_('On Kids the board only cheers.') : own ? T_('Your own club: the board never sacks you.') : warn ? T_('A warning stands: miss badly again and you are out.') : T_('Miss the target badly twice and you are out.');
+  const kids = clubKindBoard(job), warn = !kids && !own && b.strikes > 0;
+  const rule = kids ? T_('On Kids the board only cheers.') : own ? T_('Your own club: the board never sacks you.') : warn ? T_('A warning stands: miss badly again and you are out.') : T_('Miss the target badly twice and you are out.');
   const board = `<div class="hy-list"><p class="lbl">${T_('Board')}</p><ul class="ci-rows">
       <li><span data-fit>${T_('Target')}</span><b data-fit>${esc(clubTargetText(b.target) || '–')}</b></li>
       <li><span data-fit>${T_('Mood')}</span><b data-fit>${T_(CLUB_MOOD[clubMood(job)])}</b></li></ul><p class="ci-rule${warn ? ' warn' : ''}" data-fit="wrap">${esc(rule)}</p></div>`;

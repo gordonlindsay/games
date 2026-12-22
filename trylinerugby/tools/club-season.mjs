@@ -113,6 +113,19 @@ let oneSeason = null;
   ok(kid.kids && kg === kn - 1 && kid.pool.every(m => !m.knock), `Kids: each club once (${kg} games for ${kn} clubs), no knocks`);
   { const ko = C.outcome(kid); kid.board.target = { id:'up', place:1 }; const k2 = C.outcome(kid); ok(['met', 'kids'].includes(ko.verdict) && !ko.strike && (k2.place === 1 || (k2.verdict === 'kids' && !k2.strike)), `Kids: the board only cheers, even short of Win the League (${ko.verdict}, then ${k2.verdict})`); }
   settings.kids = false; settings.diff = 1; C.job = null;
+  // Kids switched on mid-season: the season keeps its adult fixtures, but the board is the Kids board at once (the review of Club 2: a
+  // warning standing, a poor season, and Continue sacked the coach)
+  {
+    const mid = fresh({ seed:3, id:bottomOffer('ENG', 3, 'SUR') }), games = C.fixtures(mid, C.your(mid)).filter(r => r.some(p => p.includes(mid.id))).length;   // its rounds, less the byes
+    mid.board.strikes = 1; mid.board.since = 1; H.sim(); H.sim();
+    const before = C.mood(mid);
+    settings.kids = true; settings.diff = 0;
+    mid.pool.forEach(m => { m.sk = m.sk.map(() => 1); }); const g = 2 + season(mid);
+    const o = C.outcome(mid), mood = C.mood(mid), adv = C.advance();
+    ok(before === 'warning' && !mid.kids && g === games && o.place >= o.n - 1 && !o.strike && o.verdict !== 'sack' && mood !== 'warning' && adv && mid.stage === 'close' && !(mid.jobs || []).length,
+      `Kids switched on mid-season: the adult fixtures kept (${g} of ${games}), ${o.place} of ${o.n} with a warning standing, and the board only cheers (${o.verdict}, mood ${mood}, then ${mid.stage})`);
+    settings.kids = false; settings.diff = 1; C.job = null;
+  }
   // fitness is gradual: a man who starts every game is due a rest, and Pick For Me rests him
   const fit = fresh({ seed:10, id:bottomOffer('ENG', 10, 'SUR') });
   for (let g = 0; g < 4; g++) H.sim();

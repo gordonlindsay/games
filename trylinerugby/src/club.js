@@ -192,9 +192,13 @@ function clubTargetFor(job) {
   return { id, place:clubTargetPlace(id, n) };
 }
 const clubTargetText = t => (t && CLUB_TARGET[t.id] ? T_(CLUB_TARGET[t.id]) : '');
+/* A board that only cheers: the season opened on Kids (its fixtures each club once), or Kids is on now. Switching Kids on mid-season keeps
+   the season's adult fixtures but brings the Kids board at once, so no warning shows and none is given (the review of Club 2: a family
+   that switched to Kids mid-season still got the adult board, and the sack). */
+const clubKindBoard = job => !!job.kids || hcKidsOn();
 /* The board's mood in a word: Warning with a strike standing, Watching while the table has you short of the target, else Happy. */
 function clubMood(job) {
-  if (!job.kids && job.board && job.board.strikes > 0 && !clubOwn(job)) return 'warning';
+  if (!clubKindBoard(job) && job.board && job.board.strikes > 0 && !clubOwn(job)) return 'warning';
   const t = job.board && job.board.target, played = clubGames(job);
   if (!t || !played || job.stage !== 'tests') return 'happy';
   const i = clubYour(job), place = clubPlaceNow(job, i);
@@ -216,7 +220,7 @@ function clubOutcome(job) {
   const i = clubYour(job), n = job.chain.length, tbl = clubTable(job, i), place = tbl.findIndex(r => r.id === job.id) + 1, me = tbl[place - 1] || { W:0, D:0, L:0, Pts:0 };
   const size = tbl.length, top = i === n - 1, up = i < n - 1 && place <= CLUB.up, down = i > 0 && place > size - CLUB.down, low = i === 0 && place > size - CLUB.down;
   const t = (job.board && job.board.target) || { id:'stay', place:clubTargetPlace('stay', size) };
-  const met = place <= t.place, kids = !!job.kids, own = clubOwn(job), b = job.board || { strikes:0, since:0 };
+  const met = place <= t.place, kids = clubKindBoard(job), own = clubOwn(job), b = job.board || { strikes:0, since:0 };
   const strike = !kids && !met && (place - t.place >= 3 || (down && t.id !== 'stay') || low);
   const verdict = kids ? (met ? 'met' : 'kids') : !strike ? (met ? 'met' : 'missed') : own ? 'own' : b.strikes >= 1 && job.year - b.since <= CLUBJ.within ? 'sack' : 'warn';
   const press = [pressLine(met ? CLUB_NEWS.met : CLUB_NEWS.missed, pressLine(CLUB_TARGET[t.id]))];
