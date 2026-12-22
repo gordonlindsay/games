@@ -153,6 +153,7 @@ function hcHubOpen(advanced = false) {
   if (!storeCoachFree() && !storeGate('coach', hcHubOpen)) return;   // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
   const fixed = hcRepair(hc), kids = hcKids(hc);       // a window dropped on load: drawn again now; Kids switched on: its rules now
   if (fixed || kids) save();
+  if (hc.live && hc.live.w && !hwShown() && hcResolveLive(hc)) hcLeftNew = true;   // a Test left mid-Watch: finished as watching on would (Stage 5), its card first
   if (hcLeftNew) {                                     // a Test left when the app closed, finished without you as it loaded (hcLiveLoad): its card first
     hcLeftNew = false;
     if (hcLast && hcLast.left) { hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
@@ -460,8 +461,8 @@ function renderHcSheet() {
   for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-s]') : []) b.addEventListener('click', e => { if (careerTapEarly(e, hkSheetAt)) return; hkShirt = hkShirt === +b.dataset.s ? 0 : +b.dataset.s; if (hkShirt) hkPanelAt = performance.now(); renderHcSheet(); });
   $('hz-legend').innerHTML = `<span><span class="hk-arm hk-mini" aria-hidden="true"></span>${T_('Captain')}</span><span><span class="hz-k">${hkBoot}</span>${T_('Goal Kicker')}</span><span><svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg>${T_('Form')}</span><span>${hkStar}${T_('Special Skill')}</span>`;
   renderHcPanel(s, men);
-  const inst = hc.layer === 'instant';                 // the button last pressed is the yellow one (hc.layer)
-  $('hz-play').classList.toggle('primary', !inst); $('hz-sim').classList.toggle('primary', inst);
+  const lay = HC_LAYERS.includes(hc.layer) ? hc.layer : 'play';   // the button last pressed is the yellow one (hc.layer)
+  $('hz-play').classList.toggle('primary', lay === 'play'); $('hz-watch').classList.toggle('primary', lay === 'watch'); $('hz-sim').classList.toggle('primary', lay === 'instant');
   careerFit($('s-coach-sheet'));
 }
 /* The open shirt's choices: the two or three who can wear it (the man in it first), or the seven's best kickers. Done shuts it. */
