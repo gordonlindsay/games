@@ -250,6 +250,14 @@ await (async () => {
       if (hold) await hold(); if (release) await o.page.mouse.up();
     }
   };
+  const ghosts = page => page.evaluate(() => document.querySelectorAll('.hz-ghost').length);
+  const grass = page => page.evaluate(() => {           // a point on the pitch with no card and no note under it
+    const P = document.getElementById('hz-pitch').getBoundingClientRect();
+    for (let y = P.bottom - 3; y > P.top; y -= 4) for (let x = P.left + 3; x < P.right; x += 4) {
+      const els = document.elementsFromPoint(x, y); if (!els.some(e => e.closest && e.closest('.hz-pl, #hz-note'))) return { x, y };
+    }
+    return null;
+  });
   const state = page => page.evaluate(() => { const U = window.__tryline.coach, s = U.sheet(U.get()); return { xi:s.xi.slice(), c:s.c, k:s.k, squad:U.get().squad.slice(), st:U.sheetState() }; });
   try {
     for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
@@ -305,12 +313,12 @@ await (async () => {
           return { right:JSON.stringify(v) === JSON.stringify(want), b:+document.querySelector('#hz-tray .hz-who.b').dataset.player === cand, cmp:U.sheetState().cmp === cand }; }, [id, cand]);
         await o.cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] }); await wait(60);
         ok(tray.right && tray.b && tray.cmp && (await state(page)).xi.includes(cand) !== s.xi.includes(cand) || (s.xi.includes(cand) && (await state(page)).xi.indexOf(id) === s.xi.indexOf(cand)), `${w}x${h}: a finger on a place shows its comparison (the shirt's rating and the five skills, right: ${tray.right}), and lifting there swaps`);
-        // slide off: nothing changes
+        // slid off onto the grass: nothing changes
         await page.evaluate(() => { const U = window.__tryline.coach; U.sheetDraw(); });
         const s1 = await state(page), id1 = s1.xi[2]; await tapAt(o, await centre(page, cardSel(page, id1))); await wait(40);
         const c1 = await page.evaluate(id => window.__tryline.coach.sheetPlaces(id)[0].id, id1), p1 = await centre(page, cardSel(page, c1));
-        await drag(o, p1, { x:p1.x, y:p1.y + 120 > h - 5 ? p1.y - 120 : p1.y + 120 }); await wait(40);
-        ok(JSON.stringify((await state(page)).xi) === JSON.stringify(s1.xi), `${w}x${h}: a finger pressed on a place and slid off it swaps nothing`);
+        await drag(o, p1, await grass(page)); await wait(40);
+        ok(JSON.stringify((await state(page)).xi) === JSON.stringify(s1.xi) && !(await ghosts(page)), `${w}x${h}: a finger pressed on a place and slid off it onto the grass swaps nothing, no ghost left`);
         // a knocked bench player: hatched, aria-disabled, never lifted
         await page.evaluate(() => { const U = window.__tryline.coach, hc = U.get(), b = U.bench(hc)[0]; b.knock = true; U.sheetDraw(); });
         const kn = await page.evaluate(() => { const U = window.__tryline.coach, b = U.get().pool.find(m => m.knock); const e = document.querySelector(`#s-coach-sheet .hz-pl[data-id="${b.id}"]`); return { id:b.id, cls:e.className, dis:e.getAttribute('aria-disabled') }; });
@@ -320,6 +328,44 @@ await (async () => {
         ok(!o.errors.length, `${w}x${h} the places and the tray: no page errors (${o.errors.join('; ')})`);
         await o.ctx.close();
       }
+    }
+    // presses decided as they lift (the review of 22 Dec 2026): a wander inside the card is a tap, a lit place can be dragged, a slide off
+    // it onto the grass moves nothing, a long press on a place swaps once, Escape mid-drag leaves no ghost; and a mouse's drag let go
+    // outside the window eats no click after it
+    for (const touch of [true, false]) {
+      const o = await open(568, 320, touch), { page } = o, who = touch ? '568x320 a finger' : '568x320 the mouse', draw = () => page.evaluate(() => window.__tryline.coach.sheetDraw());
+      let s = await state(page);
+      const a = await centre(page, cardSel(page, s.xi[2]));
+      await drag(o, a, { x:a.x + 10, y:a.y + 3 }); await wait(40);
+      ok((await state(page)).st.pick === s.xi[2] && !(await ghosts(page)), `${who}: a press that wanders 10px inside its card is a tap: picked up, no ghost left`);
+      const c = (await page.evaluate(id => window.__tryline.coach.sheetPlaces(id), s.xi[2]))[0], pc = await centre(page, cardSel(page, c.id));
+      await drag(o, pc, { x:pc.x + 10, y:pc.y }); await wait(40);
+      let t = await state(page);
+      ok(t.st.pick === null && JSON.stringify(t.xi) !== JSON.stringify(s.xi) && t.st.note && t.st.note.undo, `${who}: a lit place pressed, wandered 10px inside it and lifted: the swap, once ("${t.st.note && t.st.note.text}")`);
+      await draw(); s = await state(page);
+      await tapAt(o, await centre(page, cardSel(page, s.xi[2]))); await wait(30);
+      const from = s.xi[5], onto = s.xi[0];
+      await drag(o, await centre(page, cardSel(page, from)), await centre(page, cardSel(page, onto))); await wait(40);
+      t = await state(page);
+      ok(t.xi[0] === from && t.xi[5] === onto && !(await ghosts(page)), `${who}: with a player picked up, a lit place dragged onto another shirt: those two swap`);
+      if (touch) {                                       // held on a place, lifted there: one swap, the browser's click eaten
+        await draw(); s = await state(page);
+        await tapAt(o, await centre(page, cardSel(page, s.xi[1]))); await wait(30);
+        const q = (await page.evaluate(id => window.__tryline.coach.sheetPlaces(id), s.xi[1])).find(p => !s.xi.includes(p.id)), pq = await centre(page, cardSel(page, q.id));
+        await o.cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[pq] }); await wait(700); await o.cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] }); await wait(60);
+        t = await state(page);
+        ok(t.xi[1] === q.id && t.st.pick === null, `${who}: a long press on a lit place, lifted there: the swap, and nothing picked up after it`);
+      }
+      if (!touch) {
+        await draw(); s = await state(page);
+        const m0 = await centre(page, cardSel(page, s.xi[1]));
+        await page.mouse.move(m0.x, m0.y); await page.mouse.down(); await page.mouse.move(m0.x, 4, { steps:4 }); await page.mouse.move(-40, -40, { steps:2 }); await page.mouse.up();
+        const m3 = await centre(page, cardSel(page, s.xi[3])); await page.mouse.click(m3.x, m3.y); await wait(30);
+        t = await state(page);
+        ok(t.st.pick === s.xi[3] && JSON.stringify(t.xi) === JSON.stringify(s.xi), `${who}: a drag let go outside the window, then a click at once: the click counts`);
+      }
+      ok(!o.errors.length, `${who} presses: no page errors (${o.errors.join('; ')})`);
+      await o.ctx.close();
     }
     // the carried seven said on screen as the sheet opens (the review of 22 Dec 2026: only a screen reader heard it)
     {

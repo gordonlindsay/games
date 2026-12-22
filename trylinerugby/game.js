@@ -40345,7 +40345,7 @@ for (const id of ['hq-key', 'hz-key']) $(id).addEventListener('click', e => { if
    - Pick For Me always answers (Pick For Me: no changes, or how many, the changed cards flashing), and its button shows pressed while the
      seven is its own. A swap's note says who came on and off, with Undo. A bench card says Rested when Pick For Me rested them.
    - Kids: the formation and the bench, all Fresh, nothing to change: a tap opens a player's sheet. */
-let hkPick = null, hkCmp = null, hkLead = null, hkNote = null, hkDrag = null, hkDown = null, hkSwallow = -Infinity, hkFlash = [];
+let hkPick = null, hkCmp = null, hkLead = null, hkNote = null, hkDrag = null, hkDown = null, hkSwallow = false, hkFlash = [];
 const HZ_DRAG = 8;                                        // px before a press becomes a drag
 function hcSheetOpen(open = 0) {                       // open: a player to have picked up again (Back from a player's sheet opened from the tray)
   const hc = headCoach; if (!hc || hc.stage !== 'tests' || !hcAhead(hc)) { hcHubOpen(); return; }
@@ -40652,14 +40652,32 @@ function hkPadInfo() {
   if ($('s-coach-sheet').hidden || (typeof navLayer === 'function' && navLayer() !== $('s-coach-sheet'))) return false;
   return hzInfoOpen(typeof focusEl !== 'undefined' ? focusEl : null);
 }
+/* A press on a card, as a finger or the mouse makes it (the review of 22 Dec 2026, on the first build):
+   - A press lifted on the card it went down on is a tap, decided as it lifts, never by the click the browser may or may not send after
+     it: a finger that wandered 10px still taps (it had begun a drag and dropped it), a press held long still taps (Android Chrome sends no
+     click after a long press, its context menu's instead), and the browser's click after it is eaten (hkSwallow), forgotten as the next
+     press goes down, so no real click is ever eaten (a mouse released outside the window left one eaten for 600ms). The keyboard's Enter
+     and a controller's A still click.
+   - A press that leaves its card is a drag, a lit place's too (it could not be dragged): the card picked up follows the pointer, and
+     dropped on a place it swaps; dropped back on itself it stays picked up, as a tap leaves it; dropped where nothing can go, nothing moves.
+   - The sheet's own hold (CAREER_PICK_HOLD from hkSheetAt, and a mash for as long as it goes on, careerHeldAt) leaves a press to the
+     click, which the screens' one hold (careerTapEarly) then holds. */
+function hzDragEnd() {                                 // the ghost away and nothing dragged; the press forgotten, its click eaten
+  const g = hkDrag && hkDrag.ghost; if (g && g.remove) g.remove();
+  const had = !!(hkDrag || hkDown); hkDrag = null; hkDown = null;
+  if (had) hkSwallow = true;
+  return had;
+}
 {
   const sheet = $('s-coach-sheet'), cardAt = (x, y) => {
     const els = typeof document.elementsFromPoint === 'function' ? document.elementsFromPoint(x, y) : [];
     return { card:els.map(e => e.closest && e.closest('#s-coach-sheet .hz-pl')).find(Boolean) || null, bench:els.some(e => e === $('hz-bench') || (e.closest && e.closest('#hz-bench'))) };
   };
+  document.addEventListener('pointerdown', () => { hkSwallow = false; }, true);   // a new press: any click from here is its own
+  sheet.addEventListener('contextmenu', e => { if (e.target && e.target.closest && e.target.closest('.hz-pl') && e.preventDefault) e.preventDefault(); });   // a long press on a card is the card's, never a menu
   sheet.addEventListener('click', e => {
     const t = e.target; if (!t || !t.closest) return;
-    if (performance.now() - hkSwallow < 600) { hkSwallow = -Infinity; e.stopPropagation(); return; }   // the click after a drag is no tap
+    if (hkSwallow && e.detail) { hkSwallow = false; e.stopPropagation(); return; }   // a pointer's click after a press decided as it lifted: no second go (the keyboard's Enter, detail 0, never)
     const card = t.closest('.hz-pl'), info = t.closest('[data-player]');
     if (card) { hzTap(+card.dataset.id); return; }
     if (info) { hzInfoOpen(info); return; }
@@ -40670,28 +40688,33 @@ function hkPadInfo() {
   sheet.addEventListener('pointerdown', e => {
     const card = e.target && e.target.closest ? e.target.closest('.hz-pl') : null;
     if (!card || hkKids() || hkLead || (e.button != null && e.button > 0)) return;
-    if (performance.now() - hkSheetAt < CAREER_PICK_HOLD) return;   // a double tap on Pick Team picks nobody up, and drags nobody
-    const id = +card.dataset.id, cand = !!hkPick && id !== hkPick && hzPlaces().some(p => p.id === id);
-    hkDown = { id, x:e.clientX, y:e.clientY, cand, free:hcFree(hcMan(headCoach, id)), touch:e.pointerType === 'touch' };
+    const now = performance.now();
+    if (now - hkSheetAt < CAREER_PICK_HOLD || (careerHeldAt > hkSheetAt && now - careerHeldAt < CAREER_PICK_HOLD)) return;   // a double tap (or a mash) on Pick Team picks nobody up and drags nobody: its click is held
+    const id = +card.dataset.id, cand = !!hkPick && id !== hkPick && hzPlaces().some(p => p.id === id), r = card.getBoundingClientRect();
+    hkDown = { id, x:e.clientX, y:e.clientY, box:{ l:r.left, r:r.right, t:r.top, b:r.bottom }, cand, free:hcFree(hcMan(headCoach, id)) };
     if (cand) hzCompare(id);                            // the comparison under the finger before it lifts
   });
+  const dragFrom = id => {                              // the card lifted under the pointer: a ghost of it follows
+    const src = hzCardOf(id); if (!src) return false;
+    hkPick = id; hkCmp = null; hkLead = null;
+    const g = src.cloneNode(true); g.classList.add('hz-ghost'); g.classList.remove('sel', 'cand', 'best', 'poor', 'cmp', 'flash'); g.removeAttribute('id');
+    for (const b of g.querySelectorAll ? g.querySelectorAll('.hz-badge') : []) b.remove();
+    g.setAttribute('aria-hidden', 'true'); g.style.width = src.offsetWidth + 'px'; g.style.height = src.offsetHeight + 'px'; g.style.left = g.style.top = '';
+    document.body.appendChild(g);
+    hkDrag = { id, ghost:g };
+    hzMarks();
+    return true;
+  };
   document.addEventListener('pointermove', e => {
     if (sheet.hidden) return;
     if (!hkDown) {                                      // the mouse over a lit place compares it
       if (hkPick && !hkDrag && e.pointerType === 'mouse') { const { card } = cardAt(e.clientX, e.clientY); hzCompare(card ? +card.dataset.id : null); }
       return;
     }
-    const far = Math.hypot(e.clientX - hkDown.x, e.clientY - hkDown.y) > HZ_DRAG;
-    if (!hkDrag && far) {
-      if (hkDown.cand) { hkDown.slid = true; hzCompare(null); return; }   // slid off the place pressed: no swap
-      if (!hkDown.free) return;
-      const src = hzCardOf(hkDown.id); if (!src) return;
-      hkPick = hkDown.id; hkCmp = null; hkLead = null;
-      const g = src.cloneNode(true); g.classList.add('hz-ghost'); g.classList.remove('sel', 'cand', 'best', 'poor', 'cmp', 'flash'); g.removeAttribute('id');
-      g.setAttribute('aria-hidden', 'true'); g.style.width = src.offsetWidth + 'px'; g.style.height = src.offsetHeight + 'px'; g.style.left = g.style.top = '';
-      document.body.appendChild(g);
-      hkDrag = { id:hkDown.id, ghost:g };
-      hzMarks();
+    const B = hkDown.box, off = e.clientX < B.l || e.clientX > B.r || e.clientY < B.t || e.clientY > B.b;
+    if (!hkDrag && !hkDown.slid && off && Math.hypot(e.clientX - hkDown.x, e.clientY - hkDown.y) > HZ_DRAG) {
+      hkDown.slid = true;                               // off the card it went down on: a drag, no tap
+      if (!hkDown.free || !dragFrom(hkDown.id)) { hzCompare(null); return; }   // a knocked player is never dragged on
     }
     if (hkDrag) {
       if (e.preventDefault) e.preventDefault();
@@ -40702,20 +40725,21 @@ function hkPadInfo() {
       hzCompare(id);
     }
   }, { passive:false });
-  const lift = cancel => {
-    const d = hkDown; hkDown = null;
+  document.addEventListener('pointerup', e => {
+    const d = hkDown; if (!d && !hkDrag) return;
     if (hkDrag) {
-      const { id, ghost } = hkDrag, to = cancel ? null : hkCmp;
-      hkDrag = null; if (ghost && ghost.remove) ghost.remove();
-      if (!d || !d.touch) hkSwallow = performance.now();   // a mouse's drag ends in a click on what is under it; a finger's moved press none
+      const { id } = hkDrag, to = hkCmp, home = cardAt(e.clientX, e.clientY).card;
+      hzDragEnd();
       if (to != null && hzSwap(id, to)) return;
-      hkPick = null; hkCmp = null; hzMarks();
+      if (!(home && +home.dataset.id === id)) hkPick = null;   // dropped back on itself: still picked up, as a tap leaves it
+      hkCmp = null; hzMarks(); hzSay(hzCompareSay());
       return;
     }
-    if (d && d.slid && !d.touch) hkSwallow = performance.now();
-  };
-  document.addEventListener('pointerup', () => { if (hkDown || hkDrag) lift(false); });
-  document.addEventListener('pointercancel', () => { if (hkDown || hkDrag) lift(true); });
+    hkDown = null; hkSwallow = true;                    // decided here: the browser's click after it, if any, is eaten
+    if (d.slid) { hkCmp = null; hzMarks(); return; }    // slid off a knocked player's card: nothing
+    hzTap(d.id);                                        // lifted on the card it went down on: a tap
+  });
+  document.addEventListener('pointercancel', () => { if (hkDown || hkDrag) { hzDragEnd(); hkCmp = null; if (!$('s-coach-sheet').hidden) hzMarks(); } });
   sheet.addEventListener('focusin', e => {             // the keyboard's focus on a lit place compares it
     const c = e.target && e.target.closest ? e.target.closest('.hz-pl') : null;
     if (hkPick && !$('hz-tray').contains(e.target)) hzCompare(c ? +c.dataset.id : null);
