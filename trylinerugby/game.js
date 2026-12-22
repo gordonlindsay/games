@@ -39869,6 +39869,18 @@ function tapRing(layer) {
   for (const [el, k] of tapShown) if ((!m || k.at > m.at) && !el.hidden && (el.contains(layer) || layer.contains(el))) m = k;   // what the ring would go on, or the card or step over it
   if (m && (now - m.at < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD))) careerHeldAt = now;
 }
+/* A press going down on t now: would its click be held, by the rule below? The team sheet decides a tap on a card as it lifts, not by its
+   click (src/ui-coach.js), so it asks as the press goes down and, held, leaves the press to its click, which the rule then holds (the
+   review of 22 Dec 2026: a double tap on the Key's Close picked up the player under it). */
+function tapHeldOn(t) {
+  if (!t || typeof t.closest !== 'function') return false;
+  let m = null;
+  for (const [el, k] of tapShown) if ((!m || k.at > m.at) && !el.hidden && el.contains(t)) m = k;
+  if (!m) return false;
+  if (m.from && tapDown && careerDownAt > m.at && Math.hypot(tapDown.x - m.from.x, tapDown.y - m.from.y) > TAP_NEAR) return false;   // begun somewhere else: meant
+  const now = performance.now();
+  return now - m.at < CAREER_PICK_HOLD || (careerHeldAt > m.at && now - careerHeldAt < CAREER_PICK_HOLD);
+}
 document.addEventListener('click', e => {           // after the window's count (careerClicks) and a tap's second click eaten (src/input-touch.js), before any button's own
   const t = e && e.target; if (!t || typeof t.closest !== 'function') return;
   let m = null;
@@ -40670,8 +40682,8 @@ function hkPadInfo() {
    - A press that leaves its card is a drag, a lit place's too (it could not be dragged): the card picked up follows the pointer, and
      dropped on a place it swaps; dropped back on itself it stays picked up, as a tap leaves it; dropped where nothing can go, nothing moves.
    - Escape, B or × mid-drag drop the dragged card where it was, the ghost gone (one stayed over the hub).
-   - The sheet's own hold (CAREER_PICK_HOLD from hkSheetAt, and a mash for as long as it goes on, careerHeldAt) leaves a press to the
-     click, which the screens' one hold (careerTapEarly) then holds. */
+   - The sheet's own hold (CAREER_PICK_HOLD from hkSheetAt, and a mash for as long as it goes on, careerHeldAt), and the screens' one
+     hold on whatever came up over the sheet and went (the Key, tapHeldOn), leave a press to the click, which that hold then holds. */
 function hzDragEnd() {                                 // the ghost away and nothing dragged; the press forgotten, its click eaten
   const g = hkDrag && hkDrag.ghost; if (g && g.remove) g.remove();
   const had = !!(hkDrag || hkDown); hkDrag = null; hkDown = null;
@@ -40687,7 +40699,7 @@ function hzDragEnd() {                                 // the ghost away and not
   sheet.addEventListener('contextmenu', e => { if (e.target && e.target.closest && e.target.closest('.hz-pl') && e.preventDefault) e.preventDefault(); });   // a long press on a card is the card's, never a menu
   sheet.addEventListener('click', e => {
     const t = e.target; if (!t || !t.closest) return;
-    if (hkSwallow && e.detail) { hkSwallow = false; e.stopPropagation(); return; }   // a pointer's click after a press decided as it lifted: no second go (the keyboard's Enter, detail 0, never)
+    if (hkSwallow && e.detail) { const own = hkSwallow === 'tap'; hkSwallow = false; if (!own) e.stopPropagation(); return; }   // a tap's own click goes on to the window (its sound, and tools/taps.mjs counts it); a drag's stops here   // a pointer's click after a press decided as it lifted: no second go (the keyboard's Enter, detail 0, never)
     const card = t.closest('.hz-pl'), info = t.closest('[data-player]');
     if (card) { hzTap(+card.dataset.id); return; }
     if (info) { hzInfoOpen(info); return; }
@@ -40699,7 +40711,7 @@ function hzDragEnd() {                                 // the ghost away and not
     const card = e.target && e.target.closest ? e.target.closest('.hz-pl') : null;
     if (!card || hkKids() || hkLead || (e.button != null && e.button > 0)) return;
     const now = performance.now();
-    if (now - hkSheetAt < CAREER_PICK_HOLD || (careerHeldAt > hkSheetAt && now - careerHeldAt < CAREER_PICK_HOLD)) return;   // a double tap (or a mash) on Pick Team picks nobody up and drags nobody: its click is held
+    if (now - hkSheetAt < CAREER_PICK_HOLD || (careerHeldAt > hkSheetAt && now - careerHeldAt < CAREER_PICK_HOLD) || tapHeldOn(card)) return;   // a double tap (or a mash) on Pick Team picks nobody up and drags nobody: its click is held
     const id = +card.dataset.id, cand = !!hkPick && id !== hkPick && hzPlaces().some(p => p.id === id), r = card.getBoundingClientRect();
     hkDown = { id, x:e.clientX, y:e.clientY, box:{ l:r.left, r:r.right, t:r.top, b:r.bottom }, cand, free:hcFree(hcMan(headCoach, id)) };
     if (cand) hzCompare(id);                            // the comparison under the finger before it lifts
@@ -40745,9 +40757,9 @@ function hzDragEnd() {                                 // the ghost away and not
       hkCmp = null; hzMarks(); hzSay(hzCompareSay());
       return;
     }
-    hkDown = null; hkSwallow = true;                    // decided here: the browser's click after it, if any, is eaten
-    if (d.slid) { hkCmp = null; hzMarks(); return; }    // slid off a knocked player's card: nothing
-    hzTap(d.id);                                        // lifted on the card it went down on: a tap
+    hkDown = null;                                      // decided here: the browser's click after it, if any, does nothing more on the sheet
+    if (d.slid) { hkSwallow = true; hkCmp = null; hzMarks(); return; }   // slid off a knocked player's card: nothing
+    hkSwallow = 'tap'; hzTap(d.id);                     // lifted on the card it went down on: a tap
   });
   document.addEventListener('pointercancel', () => { if (hkDown || hkDrag) { hzDragEnd(); hkCmp = null; if (!$('s-coach-sheet').hidden) hzMarks(); } });
   sheet.addEventListener('focusin', e => {             // the keyboard's focus on a lit place compares it

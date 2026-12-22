@@ -376,6 +376,22 @@ await (async () => {
       ok(!o.errors.length, `${who} presses: no page errors (${o.errors.join('; ')})`);
       await o.ctx.close();
     }
+    // a double tap on the Key's Close: the second, on the card that comes up under the finger, picks nobody up; the same tap 600ms later
+    // does, and its click reaches the window (its sound; tools/taps.mjs counts it) (the review of 22 Dec 2026: the press decided as it
+    // lifted had stepped past the screens' one hold)
+    for (const touch of [true, false]) for (const [w, h] of [[844, 390]]) {   // where a bench card lies under the Close (tools/taps.mjs: every size)
+      const o = await open(w, h, touch), { page } = o, who = `${w}x${h} ${touch ? 'a finger' : 'the mouse'}`;
+      await page.evaluate(() => { window.__clicks = 0; addEventListener('click', () => { window.__clicks++; }); });
+      await tapAt(o, await page.evaluate(() => { const b = document.getElementById('hz-key').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; })); await wait(700);
+      const c = await page.evaluate(() => { const b = document.getElementById('hk-keyclose').getBoundingClientRect(); return { x:b.left + b.width/2, y:b.top + b.height/2 }; });
+      await tapAt(o, c); await wait(90); await tapAt(o, c); await wait(60);
+      const under = await page.evaluate(p => { const e = document.elementFromPoint(p.x, p.y), k = e && e.closest('.hz-pl'); return k ? +k.dataset.id : null; }, c);
+      const second = await state(page);
+      const n0 = await page.evaluate(() => window.__clicks); await wait(600); await tapAt(o, c); await wait(80);
+      const third = await state(page), n1 = await page.evaluate(() => window.__clicks);
+      ok(under != null && second.st.pick === null && third.st.pick === under && n1 === n0 + 1, `${who}: a double tap on the Key's Close picks nobody up under it (${second.st.pick}); the same tap 600ms later picks them up (${third.st.pick === under}), its click reaching the window (${n1 - n0})`);
+      await o.ctx.close();
+    }
     // a controller reaches a knocked player's card, and A there opens their sheet (the review of 22 Dec 2026: aria-disabled kept the ring off)
     {
       const o = await open(844, 390, false), { page } = o;
