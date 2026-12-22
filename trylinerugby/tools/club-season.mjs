@@ -167,6 +167,19 @@ let saveBytes = 0;
   const w = j.history.map(h => h.i + (h.move > 0 ? '+' : h.move < 0 ? '-' : '') + '@' + h.place).join(' ');
   console.log('the ten seasons (level, up or down, place): ' + w);
   ok(C.skip(9, OFF) === null && C.skip('nope', OFF) === null, 'a bad target skips nothing');
+  // N Seasons plays N, from wherever it starts (the review of Club 2: 1 played 2 and 5 played 6), and stops at the next season's first round
+  const counts = [];
+  for (const to of [1, 2, 5]) for (const at of ['new', 'mid', 'end', 'close']) {
+    reseed(520 + to); const k = fresh({ seed:33, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } });   // a club of your own: no warning stops the count
+    if (at === 'mid') for (let g = 0; g < 5; g++) H.sim();
+    if (at === 'end' || at === 'close') season(k);
+    if (at === 'close') C.advance();
+    const y0 = k.year, o = C.skip(to, OFF), want = at === 'end' ? y0 + to + 1 : y0 + to;   // from the season's end the next season is the first of the N; from the close season the year is already the next's
+    const played = o.seasons.length;
+    counts.push(`${to}/${at}:${played}${o.stop ? '(' + o.stop.id + ')' : ''}`);
+    ok(played === to && o.at.year === want && o.at.stage === 'tests' && k.round === 0 && !o.stop, `${to} Season(s) from ${at === 'new' ? 'a new season' : at === 'mid' ? 'mid-season' : at === 'end' ? "the season's end" : 'the close season'}: ${played} played (${o.seasons.map(x => x.year).join(',')}), stopped at season ${o.at.year}'s first round`);
+  }
+  console.log('N Seasons played (asked/from:played): ' + counts.join(' '));
   const s = C.job; C.job = null; C.job = s;
 }
 

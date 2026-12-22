@@ -331,7 +331,11 @@ function clubSkip(to, stops) {
   const before = new Map(job.pool.map(m => [m.id, { ovr:hcOverall(m), caps:m.caps }])), stars = new Map(job.pool.map(m => [m.id, hcStarIds(m).length]));
   const out = { to, from:{ year:job.year }, at:null, stop:null, stops:[], tests:0, w:0, d:0, l:0, seasons:[], trophies:[], debuts:[], retired:[], risers:[], ms:0 };
   const stopAt = (id, name) => { out.stops.push({ id, line:name == null ? pressLine(CLUB_STOP_LINES[id]) : pressLine(CLUB_STOP_LINES[id], name) }); out.stop = out.stops[0]; };
-  const fromClose = job.stage === 'close';
+  // N seasons: the season under way (or about to start) is the first, and the skip stops as the Nth's close season opens the next one, at
+  // its first round (the nation's N years stop at the next Squad Day). From the season's end screen or the close season the one just played
+  // is over, so the season opened first is the first of the N (the review of Club 2: 1 Season played 2, 5 played 6, as the count only
+  // stopped the season after next from starting)
+  let free = job.stage === 'close' || job.stage === 'done';
   let steps = 0, seasons = 0, mine = { w:0, d:0, l:0 };
   hcHush = true;
   try {
@@ -364,11 +368,11 @@ function clubSkip(to, stops) {
         if (on.youth && kid) stopAt('youth', hcName(kid));
         if (out.stop) break;
       } else if (job.stage === 'close') {
-        if (typeof to === 'number' && seasons >= to) break;
         if (to === 'season' && steps) break;
         if (!clubNewSeason()) { stopAt('locked'); break; }
-        if (!(fromClose && !steps)) seasons++;
+        if (free) free = false; else seasons++;
         save();                                        // once a season
+        if (typeof to === 'number' && seasons >= to) { steps++; break; }   // the Nth season played: stopped at the next one's first round
       } else break;                                    // sacked: the three clubs wait
       steps++;
     }
