@@ -314,8 +314,21 @@ if (!CHILD) {
   const bad = { three, five, cut, nofloor, nostart, big };
   ok(Object.values(bad).every(b => C.clean(b) === null) && JSON.stringify(C.clean(cp())) === JSON.stringify(base),
     `impossible worlds give null (a division of 3 or 5 clubs, one of 17, a chain cut to 2 divisions, one with no floor, one from a floor too small to start in); a whole one reads back${Object.entries(bad).filter(([, b]) => C.clean(b) !== null).map(([k]) => ' FAIL ' + k).join('')}`);
+  // a hundred seasons read back every season: the same world (the review: drift kept past ±10 while clean cut it to 10, so 7 of 5,000
+  // reloads changed the tables, the first seed 10, year 83). Past ±20 every ability is at 1 or 5 whatever the row, so that bound loses nothing.
+  let reads = 0, changed = 0, past10 = 0, first = '';
+  for (const opt of [{ union:'ENG', county:'SUR' }, { union:'SCO' }, { union:'JPN' }]) for (let seed = 1; seed <= 10; seed++) {
+    const f = C.floorFor(opt), j = C.create({ ...opt, id:C.div(f).ids[seed % C.div(f).n], seed });
+    for (let y = 0; y < 100; y++) {
+      C.seasonEnd(j); reads++;
+      if (Object.values(j.drift).some(v => Math.abs(v) > 10)) past10++;
+      if (JSON.stringify(C.clean(JSON.parse(JSON.stringify(j)))) !== JSON.stringify(j)) { changed++; first ||= `${opt.union} seed ${seed} year ${j.year}`; }
+    }
+  }
+  const lossless = [-25, -20, 20, 25].every(dv => JSON.stringify(C.rowOf({ drift:{ COB:dv }, made:null }, 'COB')) === JSON.stringify(C.rowOf({ drift:{ COB:Math.sign(dv)*C.CLUB.drift }, made:null }, 'COB')));
+  ok(!changed && past10 > 0 && lossless, `a hundred seasons read back every season the same world: ${reads} reloads, ${changed} changed${first ? ' (first ' + first + ')' : ''}; ${past10} with a drift past ±10, kept to ±${C.CLUB.drift}, past which a row is the same`);
   const junk = C.clean({ ...JSON.parse(JSON.stringify(job)), drift:{ ...job.drift, ZZZ:'x', [job.chain[0].ids[0]]:99 }, mine:{ a:{}, 3:{ hs:'7', as:-5 } }, extra:1 });
-  ok(junk && !('extra' in junk) && !('ZZZ' in junk.drift) && junk.drift[job.chain[0].ids[0]] === 10 && junk.mine[3].hs === 7 && junk.mine[3].as === 0 && !('a' in junk.mine), 'a world with junk in it cleaned: stray fields gone, drift and results kept in bounds');
+  ok(junk && !('extra' in junk) && !('ZZZ' in junk.drift) && junk.drift[job.chain[0].ids[0]] === C.CLUB.drift && junk.mine[3].hs === 7 && junk.mine[3].as === 0 && !('a' in junk.mine), 'a world with junk in it cleaned: stray fields gone, drift and results kept in bounds');
 }
 
 {

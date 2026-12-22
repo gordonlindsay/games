@@ -21053,7 +21053,7 @@ function cleanCoach(c) {
    retireRoll) give your own club its youth in Club 2, and a rival's academy here stands for its youth; Tests in the calendar (Club 3)
    read clubRounds' length to place the weeks; money (Club 4) reads a club's tier, never its strength.
    ========================================================= */
-const CLUB = { up:2, down:2, startMin:6, min:6, max:16, history:40, step:0.5 };   // step: the least a level stands above the one under it, in pips
+const CLUB = { up:2, down:2, startMin:6, min:6, max:16, history:40, step:0.5, drift:20 };   // step: the least a level stands above the one under it, in pips; drift: the most a club's drift is kept at (past it every ability is at 1 or 5 whatever its row)
 const CLUB_UNION = { ENG:'eng', FRA:'fra', ESP:'esp', ITA:'ita', JPN:'jpn', ARG:'arg', RSA:'rsa' };   // a union with its own pyramid; every other starts in England's
 /* A league's name as the game shows it in club mode: a sponsor's word after the tier's (an all-capitals word) left out. */
 const clubLeagueName = name => String(name || '').replace(/^([A-Z][a-z]+ \d+) [A-Z]{2,5}(?= )/, '$1');
@@ -21327,7 +21327,7 @@ function clubSeasonEnd(job) {
     const at = next.findIndex(ids => ids.includes(id)), k = job.chain[Math.max(0, at)].k, now = clubRowOf(job, id);
     const to = driftRow(now, { norm:clubNorm(k), academy:clubAcademy(job, id), seed:clubSeedFor(job.seed, job.year, 50, clubIdHash(id), 0) });
     const d = (+(job.drift || {})[id] || 0) + (rateOf(to) - rateOf(now));
-    if (Math.abs(d) > 1e-9) drift[id] = Math.round(d*1000)/1000;
+    if (Math.abs(d) > 1e-9) drift[id] = Math.round(clamp(d, -CLUB.drift, CLUB.drift)*1000)/1000;   // kept as a save reads it back, so a reload never changes a table
   }
   const result = { year:job.year, tables, up, down, out:left, in:inn, you:line };
   job.chain = job.chain.map((c, i) => ({ k:c.k, ids:next[i].sort() }));
@@ -21359,7 +21359,7 @@ function clubWorldClean(w) {
   }
   if (!id || !seen.has(id)) return null;
   const drift = {};
-  for (const [k, v] of Object.entries(w.drift || {})) if (seen.has(k) || W.byId.has(k)) { const x = +v; if (Number.isFinite(x)) drift[k] = clamp(x, -10, 10); }
+  for (const [k, v] of Object.entries(w.drift || {})) if (seen.has(k) || W.byId.has(k)) { const x = +v; if (Number.isFinite(x)) drift[k] = clamp(x, -CLUB.drift, CLUB.drift); }
   const mine = {};
   for (const [r, v] of Object.entries(w.mine || {})) if (/^\d+$/.test(r) && v && typeof v === 'object') mine[r] = Object.fromEntries(['hs', 'as', 'ht', 'at'].map(k => [k, clamp(Math.round(+v[k] || 0), 0, 999)]));
   const history = (Array.isArray(w.history) ? w.history : []).filter(h => h && typeof h === 'object').slice(-CLUB.history)
