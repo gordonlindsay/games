@@ -203,6 +203,18 @@ function playTest(real, kicker) {
   for (const v of [1, 'x', [], {}, { nat:'XXX', pool:[] }, { nat:'ENG', pool:[{}] }, { nat:'TGA', cat:'women', pool:[] }]) ok(H.clean(v) === null, 'a broken job is dropped: ' + JSON.stringify(v));
   const j = H.create({ nat:'FRA', cat:'women', seed:3 }), c = H.clean(JSON.parse(JSON.stringify({ ...j, season:{ broken:true } })));
   ok(c && !c.season && H.repair(c) && c.season, 'a job with its window broken keeps its men and draws the window again');
+  // the key comparison: a new job as saved has exactly these keys, its players and its talk theirs, so a field added without a default
+  // in cleanCoach and hcManClean is noticed here (Stage 3 added the job's talk and each player's sp, sw, dl, dc and t)
+  H.set(null); H.start({ nat:'FRA', cat:'women', seed:3 }); X.save();
+  const sj = JSON.parse(memory['tryline.v1']).coach, list = o => Object.keys(o || {}).sort().join();
+  const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,year';
+  const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pos,pot,s,sk,sp,st,sw,t', TALK = 'id,last,v';
+  ok(list(sj) === JOB, 'the job as saved has exactly its keys: ' + list(sj));
+  ok(sj.pool.every(m => list(m) === MAN), 'each player as saved has exactly his keys: ' + list(sj.pool[0]));
+  ok(list(sj.talk) === TALK && canon(sj.talk) === canon({ v:0, last:null, id:null }), 'and the talk: ' + list(sj.talk));
+  const back = H.clean(JSON.parse(JSON.stringify(sj)));
+  ok(list(back) === JOB && back.pool.every(m => list(m) === MAN) && list(back.talk) === TALK, 'and they come back through clean, the same keys');
+  H.end();
 }
 
 // 5. Kids: no knocks, nobody Spent
@@ -858,7 +870,7 @@ function playTest(real, kicker) {
   X.save();
   const savedJob = JSON.parse(memory['tryline.v1']).coach, keys = Object.keys(savedJob);
   ok(['layer', 'live', 'skip', 'talk'].every(k => keys.includes(k)) && canon(U.clean(JSON.parse(JSON.stringify(savedJob))).skip) === canon(savedJob.skip) && U.clean(JSON.parse(JSON.stringify(savedJob))).layer === savedJob.layer && canon(U.clean(JSON.parse(JSON.stringify(savedJob))).talk) === canon(savedJob.talk), 'the save holds layer, live, skip and talk (Stage 3), as whole keys, and reads them back: ' + keys.sort().join());
-  { const manKeys = Object.keys(savedJob.pool[0] || {}); ok(['sp', 'sw', 'dl', 't'].every(k => manKeys.includes(k)), 'each man as saved holds sp, sw, dl and t (Stage 3: tools/coach-talks.mjs checks them): ' + manKeys.sort().join()); }
+  { const manKeys = Object.keys(savedJob.pool[0] || {}); ok(['sp', 'sw', 'dl', 'dc', 't'].every(k => manKeys.includes(k)), 'each man as saved holds sp, sw, dl, dc and t (Stage 3: tools/coach-talks.mjs checks them): ' + manKeys.sort().join()); }
   for (const bad of [1, 'x', [], { kind:'cup', round:0 }, { kind:'champ', round:-1, us:0, them:0, ut:0, tt:0 }, { kind:'champ', round:0, us:'7', them:0, ut:0, tt:0 }]) { const jb2 = JSON.parse(JSON.stringify(U.get())); jb2.live = bad; ok(U.clean(jb2).live === null, 'a broken checkpoint dropped: ' + JSON.stringify(bad)); }
   const okLive = { kind:'champ', round:1, us:5, them:0, ut:1, tt:0, t:2, s:{ xi:[1, 2, 3], c:1, k:2 } }, jl = JSON.parse(JSON.stringify(U.get())); jl.live = okLive;
   ok(canon(U.clean(jl).live) === canon({ kind:'champ', round:1, us:5, them:0, ut:1, tt:0, t:1, s:null }), 'a checkpoint kept, its share held to 1 and a sheet that is not one dropped');
