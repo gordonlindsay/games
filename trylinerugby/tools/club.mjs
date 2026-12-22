@@ -302,6 +302,18 @@ if (!CHILD) {
     `the code asked for kept when free (YOU), the same name the same code (Farnham Phoenix ${C.code('Farnham Phoenix', 'FAR')}), never a side's`);
   ok(C.clean({ ...JSON.parse(JSON.stringify(mine2)), id:'YOUR', made:{ ...mine2.made, id:'YOUR' } }) === null && C.clean({ ...JSON.parse(JSON.stringify(mine2)), id:'COB', made:{ ...mine2.made, id:'COB' } })?.made === null,
     'a save whose code is not three capitals gives null, and a club of your own under a real club\'s code is not one');
+  // impossible worlds (the review: a 3-club division read back, then a club in two divisions and the sizes 3 to 4; a chain cut short or
+  // with no floor accepted)
+  const base = C.create({ union:'ENG', county:'SUR', id:'COB', seed:3 }), cp = () => JSON.parse(JSON.stringify(base));
+  const three = cp(); three.chain[1].ids = three.chain[1].ids.slice(0, 3);
+  const five = cp(); five.chain[2].ids = five.chain[2].ids.slice(0, 5);
+  const cut = cp(); cut.chain = cut.chain.slice(0, 2);
+  const nofloor = cp(); nofloor.chain = nofloor.chain.slice(1); nofloor.chain[0].ids.push('COB');
+  const nostart = cp(); nostart.chain = C.chainKeys('c1-hertfordshire').map(k => ({ k, ids:C.div(k).ids.slice() })); nostart.id = nostart.chain[0].ids[0];
+  const big = cp(); big.chain[0].ids = big.chain[0].ids.concat(C.div('c1-hampshire').ids).slice(0, 17);
+  const bad = { three, five, cut, nofloor, nostart, big };
+  ok(Object.values(bad).every(b => C.clean(b) === null) && JSON.stringify(C.clean(cp())) === JSON.stringify(base),
+    `impossible worlds give null (a division of 3 or 5 clubs, one of 17, a chain cut to 2 divisions, one with no floor, one from a floor too small to start in); a whole one reads back${Object.entries(bad).filter(([, b]) => C.clean(b) !== null).map(([k]) => ' FAIL ' + k).join('')}`);
   const junk = C.clean({ ...JSON.parse(JSON.stringify(job)), drift:{ ...job.drift, ZZZ:'x', [job.chain[0].ids[0]]:99 }, mine:{ a:{}, 3:{ hs:'7', as:-5 } }, extra:1 });
   ok(junk && !('extra' in junk) && !('ZZZ' in junk.drift) && junk.drift[job.chain[0].ids[0]] === 10 && junk.mine[3].hs === 7 && junk.mine[3].as === 0 && !('a' in junk.mine), 'a world with junk in it cleaned: stray fields gone, drift and results kept in bounds');
 }

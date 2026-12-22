@@ -21337,18 +21337,23 @@ function clubSeasonEnd(job) {
   job.mine = {};
   return result;
 }
-/* The world as a save reads back: anything broken gives null, a stray field goes, a division's ids are kept only as clubs it can play. */
+/* The world as a save reads back: anything broken gives null (a chain that is not a whole one from a start floor to the top, a division
+   out of size), a stray field goes, a division's ids are kept only as clubs it can play. */
 function clubWorldClean(w) {
   if (!w || typeof w !== 'object' || Array.isArray(w) || !Array.isArray(w.chain) || !w.chain.length) return null;
   const W = clubWorld(), id = typeof w.id === 'string' && /^[A-Z]{3}$/.test(w.id) ? w.id : null;   // a code as create gives it, never cut
   const made = w.made && typeof w.made === 'object' && w.made.id === id && id && !W.byId.has(id)
     ? { id, name:clubMadeName(w.made.name, id), row:Object.fromEntries(ABILITIES.map(([k]) => [k, clamp(+w.made.row?.[k] || 1, 1, 5)])) } : null;
+  // the whole chain from a floor a job can start in to the top, each division CLUB.min to CLUB.max clubs (never fewer than the 2 up and 2
+  // down it trades, or a club would rise and fall at once and the sizes drift)
+  const keys = w.chain[0] && typeof w.chain[0].k === 'string' && clubStartOk(w.chain[0].k) ? clubChainKeys(w.chain[0].k) : [];
+  if (keys.length !== w.chain.length || w.chain.some((c, i) => !c || c.k !== keys[i])) return null;
   const seen = new Set(), chain = [];
-  for (const [i, c] of w.chain.entries()) {
-    const d = c && W.divs.get(c.k);
-    if (!d || !Array.isArray(c.ids) || (i > 0 && chain[i - 1] && clubDiv(chain[i - 1].k).up !== d.k)) return null;
+  for (const c of w.chain) {
+    const d = W.divs.get(c.k);
+    if (!Array.isArray(c.ids)) return null;
     const ids = c.ids.filter(x => typeof x === 'string' && (W.byId.has(x) || (made && x === made.id)) && !seen.has(x));
-    if (ids.length < 2 || ids.length > CLUB.max) return null;
+    if (ids.length < CLUB.min || ids.length > CLUB.max) return null;
     ids.forEach(x => seen.add(x));
     chain.push({ k:d.k, ids:ids.sort() });
   }
