@@ -24,7 +24,8 @@
    'golden' plays golden point alone, from level (from 1). levers: the tactics changes Stage 5's Watch
    will make, [{ t, side, plan }] with t the share of the match (below) from which that side plays the plan (HCM_PLANS), at most
    HCM.levers a half each, the rest ignored; [{ t, side, row }] gives a side a new row from t (a half-time talk's mood) and is not counted.
-   None at all is the Instant match.
+   None at all is the Instant match. Watch logs its levers by e instead of t ({ e, h, side, plan } and { e, side, row }): due from the
+   first phase after e events, so every event already shown stands as it was, and counted in h, the half it was made in.
 
    It returns { score, tries, events, deeds, pom, golden, seed }:
    - score and tries by side (a first);
@@ -91,12 +92,20 @@ const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum'
    and its cost, in logits on the contests above (lb a line break, err a knock-on, to a turnover), kick the chance of a kick for territory
    (zone: from inside this), gain its metres, fwd the forwards' share of the carries (none uses it: a lean to the backs or the forwards
    moved the carries onto or off a side's starred men, so the plan's worth followed its stars). Balanced is the default and moves nothing.
-   A kick for territory is worth about the ball it gives away (HCM.kick.gain), so kicking more or less is no lever on its own. */
+   A kick for territory is worth about the ball it gives away (HCM.kick.gain), so kicking more or less is no lever on its own.
+   kdt: a kick's clock under the plan (a share of HCM.dt.kick). Stage 5 (G3, tools/coach-watch.mjs): a side ahead switching to Kick for
+   Territory to play the clock down, and to Play Wide behind, gained 1.5 points over Instant at 2.2 times the kicks and a kick's full
+   clock; kicking each as quickly as a phase, and a little less often, it is about half a point, the plan's mean unchanged (G4).
+   cover: the other side drops back against a kicking game, the more the better the boot it faces: the plan's kicks lose this share of
+   the kicking edge (the two fly-halves' Kicking in metres, and Long Boot's). Without it the plan's worth followed the kicking gap, a
+   lever on real sides that the equal sides of G3 and G4 never show: England's fly-half (Kicking 4.9) against Fiji's (2.05) gained 2.0
+   wins in 100 over Instant just by holding it from kick-off (30,000 matches; G3 with real sides, tools/coach-watch.mjs). At equal Kicking
+   it moves nothing, so G4 and every equal-side figure stand. Drawing nothing, it leaves Instant's match as it was. */
 const HCM_PLANS = {
   standard:{},
   direct:{ lb:-0.24, err:-0.2, to:-0.12 },                // Keep It Tight: fewer knock-ons and turnovers, fewer line breaks
   wide:{ lb:0.2, err:0.22, to:0.08 },                      // Play Wide: more line breaks, more knock-ons and turnovers
-  territory:{ kick:2.2, zone:50, gain:2.45 },              // Kick for Territory: kicks more, from further out, a little longer
+  territory:{ kick:1.6, zone:50, gain:2.05, kdt:0.5, cover:0.3 },   // Kick for Territory: kicks more, from further out, a little longer, each no longer than a phase, met by cover
 };
 const HCM_CARRY = [1.0, 0.9, 1.0, 0.55, 0.7, 1.0, 0.9];   // who carries, by shirt (forwards' share moved by a plan's fwd)
 const HCM_TACKLE = [1.0, 1.0, 1.0, 0.8, 0.7, 1.0, 0.8];   // who makes the tackle
@@ -152,7 +161,9 @@ function modelMatch(a, b, o = {}) {
   const R = hcRng((o.seed >>> 0) ^ 0x2545F491), gold = GOLD_SHARE();
   let sides = hcmFit(hcmSide(a), hcmSide(b));
   const rows = [a, b];
-  const levers = (Array.isArray(o.levers) ? o.levers : []).filter(L => L && Number.isFinite(L.t) && (L.side === 0 || L.side === 1) && (HCM_PLANS[L.plan] || L.row)).slice().sort((x, y) => x.t - y.t);
+  // a lever is due at a share of the match (t) or, as Watch logs them, once so many events have been shown (e: from the next phase after
+  // the e-th event, so all that was shown stands); a log is one or the other, in its own order
+  const levers = (Array.isArray(o.levers) ? o.levers : []).filter(L => L && (Number.isFinite(L.t) || Number.isInteger(L.e)) && (L.side === 0 || L.side === 1) && (HCM_PLANS[L.plan] || L.row)).slice().sort((x, y) => (Number.isInteger(x.e) ? x.e : x.t) - (Number.isInteger(y.e) ? y.e : y.t));
   const used = {}, events = [], deeds = {};
   const pts0 = v => (Array.isArray(v) && v.length === 2 && v.every(q => Number.isInteger(q) && q >= 0) ? v.slice() : [0, 0]);
   const score = pts0(o.score), tries = pts0(o.tries);   // a Test finished from a checkpoint starts from its score
@@ -168,9 +179,9 @@ function modelMatch(a, b, o = {}) {
   const lift = s => (sides[s].home - sides[1 - s].home)*HCM.home;
   // the levers due by now, in order: a plan counts towards the half's limit, a row does not
   const pull = () => {
-    const t = hcmShare(h, c, gold);
-    while (li < levers.length && levers[li].t <= t) {
-      const L = levers[li++], key = L.side + ':' + Math.min(h, 2);
+    const t = hcmShare(h, c, gold), due = L => (Number.isInteger(L.e) ? events.length >= L.e : L.t <= t);
+    while (li < levers.length && due(levers[li])) {
+      const L = levers[li++], key = L.side + ':' + (L.h === 1 || L.h === 2 ? L.h : Math.min(h, 2));   // h: the half Watch made it in (a change at a half's last whistle is that half's)
       if (L.row) { const was = sides[L.side]; sides[L.side] = hcmSide({ ...rows[L.side], row:L.row }); sides[L.side].plan = was.plan; sides = hcmFit(sides[0], sides[1]); continue; }
       if ((used[key] = (used[key] || 0) + 1) <= HCM.levers) sides[L.side].plan = HCM_PLANS[L.plan];
     }
@@ -206,9 +217,11 @@ function modelMatch(a, b, o = {}) {
     const s = att, A = sides[s], B = sides[1 - s], P = A.plan;
     const zone = P.zone || HCM.kick.zone;
     if (x < zone && R() < HCM.kick.p*(P.kick || 1)) {                       // a kick for territory: the ball to the other side
-      const f = HCM.kick.by - 1, kick = A.ab[3][f] - fat(A, f)*0.5, gain = HCM.kick.gain + HCM.kick.per*(kick - 3) + (A.boot[f] ? HCM.kick.boot : 0) + (P.gain || 0) + (R() - 0.5)*HCM.kick.spread;
+      const f = HCM.kick.by - 1, kick = A.ab[3][f] - fat(A, f)*0.5;
+      const edge = P.cover ? P.cover*(HCM.kick.per*(kick - (B.ab[3][f] - fat(B, f)*0.5)) + HCM.kick.boot*((A.boot[f] ? 1 : 0) - (B.boot[f] ? 1 : 0))) : 0;   // the other side's cover against a better boot
+      const gain = HCM.kick.gain + HCM.kick.per*(kick - 3) + (A.boot[f] ? HCM.kick.boot : 0) + (P.gain || 0) - edge + (R() - 0.5)*HCM.kick.spread;
       ev('kick', s, f + 1, null);
-      x = clamp(x + gain, x + 5, 95); turnOver(); c += HCM.dt.kick;
+      x = clamp(x + gain, x + 5, 95); turnOver(); c += HCM.dt.kick*(P.kdt || 1);
       return 'dead';
     }
     const ci = pick(HCM_CARRY, P.fwd || 1), di = pick(HCM_TACKLE), ab = A.ab, bb = B.ab;
