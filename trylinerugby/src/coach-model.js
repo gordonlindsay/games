@@ -46,7 +46,7 @@
      ball is dead (a score, a knock-on, a kick, a penalty, a turnover), a side ahead kicking it out at once (closeHalf, src/movement.js).
    - A phase: in its own half a side may kick for territory (its kicker's Kicking, Long Boot); otherwise a man carries (by shirt, HCM.carry)
      into a tackler (HCM.tackle). He breaks the line (his Pace and Handling, and his side's, against the tackler's Pace, Power and
-     Handling and his side's, HCM.lb.w; Burst, Hand-Off), knocks on (his Handling against the pressure), or is tackled for metres (Power), then the breakdown: a
+     Handling and his side's, HCM.lb.w; Burst, Hand-Off), knocks on (his Handling against the pressure; Safe Hands on his own carries), or is tackled for metres (Power), then the breakdown: a
      turnover (the packs' Power and the sides' Handling, HCM.brk; Crunch on the tackler), a penalty either way, or the next phase. Over the line is a try, the conversion and
      the goal kicks by the kicker's Kicking (simMatch's own odds for a conversion; Long Boot); a penalty in range is a kick at goal, else to
      touch and a lineout.
@@ -67,7 +67,7 @@ const HCM = {
   ko:{ back:-1.9, x:30 },                              // a kick-off: the chance the kicking side wins it back (logit), and where the catchers start
   kick:{ zone:35, p:0.18, gain:28, per:3, boot:8, spread:16 },   // a kick for territory from inside this, its chance a phase, metres, a pip of Kicking's, Long Boot's, the spread
   lb:{ base:-2.55, gain:18, spread:42, per:4, burst:0.5, handoff:0.4, w:[0.6, 0.4, 0.4, 0.3, 0.3] },   // a line break: logit, metres and their spread, a pip of Pace's, the stars' lift; the carrier's and his side's Pace and Handling against the tackler's and his side's Pace, Power and Handling
-  err:{ base:-3.0, per:0.75, safe:0.25 },               // a knock-on: logit, a pip of Handling against the pressure; Safe Hands' cut
+  err:{ base:-3.0, per:0.75, safe:2.3 },                // a knock-on: logit, a pip of Handling against the pressure; Safe Hands' cut, on his own carries (a tenth as likely, TRAIT.safe)
   gain:{ base:3, spread:5, per:0.1, min:-2, max:12 },    // a tackle's metres
   to:{ base:-2.85, crunch:0.45 },                      // a turnover at the breakdown: logit; Crunch on the tackler
   pen:{ base:-2.8, range:52, shot:0.85, goal:0.65, per:0.55, far:0.035, boot:0.35, touch:18 },   // a penalty either way: logit; a shot at goal from here (metres), its chance taken; a goal's logit, a pip of Kicking's, a metre's cost, Long Boot's; a kick to touch's metres
@@ -116,7 +116,7 @@ function hcmSide(S) {
   const mean = HC_KEYS.map((key, ki) => ab[ki].reduce((a, v, i) => a + HC_W[key][i]*v, 0));
   const tireMean = tire.reduce((a, v) => a + v, 0)/HC.xi, pack = tire.slice(0, 3).reduce((a, v) => a + v, 0)/3;
   return { ab, mean, tire, tireMean, pack, packPow:(ab[1][0] + ab[1][1] + ab[1][2])/3, k, home:S.home ? 1 : 0, plan:HCM_PLANS.standard, name:row.name || '',
-    burst:has('burst'), crunch:has('crunch'), handoff:has('handoff'), safe:has('safe').some(Boolean), boot:has('boot') };
+    burst:has('burst'), crunch:has('crunch'), handoff:has('handoff'), safe:has('safe'), boot:has('boot') };
 }
 /* The match. */
 function modelMatch(a, b, o = {}) {
@@ -206,7 +206,7 @@ function modelMatch(a, b, o = {}) {
       return 'on';
     }
     const pres = (dPace + dPower)/2 - home;
-    if (R() < HCM_SIG(HCM.err.base - HCM.err.per*HCM.k*(hands - pres) - (A.safe ? HCM.err.safe : 0) + (P.err || 0))) {   // a knock-on: their scrum
+    if (R() < HCM_SIG(HCM.err.base - HCM.err.per*HCM.k*(hands - pres) - (A.safe[ci] ? HCM.err.safe : 0) + (P.err || 0))) {   // a knock-on: their scrum
       D(s, ci + 1).errors++;
       ev('error', s, ci + 1, { d:di + 1 });
       turnOver(); c += HCM.dt.set;

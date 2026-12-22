@@ -5,7 +5,7 @@
 //   2. knockouts: level at full time goes to golden point, its first score (a try with no conversion, or a goal) wins it, a draw only
 //      when golden point ends level
 //   3. the right way: more Stamina wins more, and more of it late in each half than early (fatigue within a match); each star trait
-//      helps the side that has it (the same row, the same seven, only the star moved)
+//      helps the side that has it (the same row, the same seven, only the star moved); Safe Hands on his own carries only
 //   4. a season's tiredness, slight: three starts in a row or fewer change nothing at all; a seven on its 8th start running loses a
 //      little (0.5 to 3 points of win share); never on Kids
 //   5. the event timeline: its tally is the result (score, tries, deeds); the same seed the same match to the byte; the global random
@@ -118,6 +118,12 @@ const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, sid
   }
   const r = run({ men:all, row:R }, opp, 12000);
   ok(r.share > base.share + 0.02, `all six stars: ${pc(r.share)}% against ${pc(base.share)}% without (the same row, the same seven)`);
+  // Safe Hands is his own: on the scrum-half, his knock-ons a carry fall and nobody else's do (the review of 22 Dec 2026: it covered all seven)
+  const safe = xi.map(m => ({ ...m, sk:m.sk.slice() })); safe[3].sk[2] = 95;
+  ok(H.modelSide({ men:safe, row:R }).safe.map(Number).join('') === '0001000', 'Safe Hands on the scrum-half is his alone');
+  const errs = men => { const e = Array(7).fill(0), c = Array(7).fill(0); for (let i = 0; i < 6000; i++) { const m = H.model({ men, row:R }, opp, { seed:i }); for (let n = 1; n <= 7; n++) { e[n - 1] += m.deeds['0-' + n].errors; c[n - 1] += m.deeds['0-' + n].carries; } } return e.map((v, i) => v/c[i]); };
+  const e0 = errs(xi), e1 = errs(safe), others = [0, 1, 2, 4, 5, 6].map(i => e1[i]/e0[i]);
+  ok(e1[3] < 0.5*e0[3] && others.every(x => x > 0.85 && x < 1.15), `knock-ons a carry, Safe Hands on the scrum-half: his ${pc(e0[3])} to ${pc(e1[3])}%, the other six moved by ${others.map(x => (x - 1 >= 0 ? '+' : '') + Math.round(100*(x - 1)) + '%').join(' ')}`);
 }
 
 // 4. a season's tiredness
