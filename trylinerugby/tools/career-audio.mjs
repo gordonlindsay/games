@@ -110,7 +110,7 @@ for (const window of H.calendar(hc.year)) {
   for (let i = 0; i < 10 && hc.stage === 'tests'; i++) assert(H.sim());
   assert.equal(hc.stage, 'done');
   expect('background simulations');
-  for (const player of hc.pool) player.age = 33;   // guaranteed retirements when the year ends
+  for (const player of hc.pool) player.age = 35;   // guaranteed retirements when the year ends (nobody plays past 35, Stage 6a)
   assert(H.on());
   expect('new window or farewell', hc.stage === 'close' ? 'applause-1' : 'message');
 }

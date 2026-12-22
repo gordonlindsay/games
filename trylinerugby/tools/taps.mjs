@@ -58,7 +58,9 @@ const SEEDS = {
   cup:"T.debug.goHome(); const K = T.cups; K.set(K.cupNew('world', { user:T.teams.natList('men').find(t => t.id === 'ENG'), cat:'men' })); K.render(); for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== 's-cup'",
   cabinet:"T.debug.goHome(); T.cups.renderCabinet('home-history'); for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== 's-cabinet'",
   coachEnd:"const H = T.coach; H.start({ nat:'ENG', cat:'men' }); H.announce(H.squadPick(H.get())); while (H.get().stage === 'tests') H.sim(); H.hub()",
-  coachClose:"const H = T.coach; H.start({ nat:'ENG', cat:'men' }); H.announce(H.squadPick(H.get())); while (H.get().stage === 'tests') H.sim(); H.advance(); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); H.hub()",
+  // (Stage 6a) a seeded job: retiring is each player's own now (a peak age of 31 to 33), so a job of any seed may have nobody retiring in
+  // year 1 and the map's retired name would not be there when the double tap comes; seed 1 has one, and the Under-20s' rows
+  coachClose:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); while (H.get().stage === 'tests') H.sim(); H.advance(); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); H.hub()",
   half:"T.debug.openTeams('quick'); document.getElementById('t-go').click(); await new Promise(r => setTimeout(r, 1500)); document.getElementById('md-skip').click(); T.debug.showBreak('half')",   // the intro over, as it is 40 minutes in (its Skip intro, 3.8s long, was still up)
 };
 const SIZES = [[844, 390], [667, 375], [568, 320]], DELAYS = [30, 120, 210, 300];

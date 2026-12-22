@@ -2877,6 +2877,10 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #s-coach-skip .wrap,#s-coach-skipped .wrap{gap:8px}
   .hg-lists .hy-list{padding:6px 10px;gap:4px}
   .hg-row,.hg-row .hy-none{font-size:13px}   /* three trophies and four names a line in French still under Continue at 320 */
+  .hg-row{line-height:1.2}                     /* Stage 6a: the Promoted line as well, still under Continue at 320, and a stop's line above */
+  .hg-lists .hy-list{gap:2px;padding-block:4px}
+  #s-coach-skipped .wrap{gap:6px}
+  #hg-line{font-size:13px;line-height:1.2}
 }
 
 /* Head Coach v2 Stage 3 (21 Dec 2026): the half-time team talk on the break card, the result's Full-Time Talk beside the score, a man's year
@@ -2940,4 +2944,23 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .hy-moves ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   #s-coach-result.hr-talking .hr-wrap{grid-template-columns:minmax(0,1fr) minmax(156px,32%);column-gap:10px}
   #s-coach-result.hr-talking .hr-fix .fx-team{font-size:20px}   /* the score beside the talk: Angleterre and Inghilterra on their line at 568 wide */
+}
+/* Head Coach v2 Stage 6a (the owner's decisions of 21 Dec 2026): the close season's Under-20s, a row each with its Promote button beside it,
+   two to a row at 568 wide and three from 621 (as Progress), every button 44px; a 21-year-old's Last Chance in amber; who is thinking of
+   retiring under the Retired list; the warning on a player's sheet beside his stage */
+.hy-u20s .hy-yrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:4px}
+.hy-u20s .hy-yrow .hy-player{min-width:0}
+.btn.hy-up{min-height:44px;min-width:6.4em;padding:4px 10px;font-size:14px;line-height:1.1;white-space:nowrap}   /* one width pressed or not, in each language */
+.btn.hy-up[aria-pressed="true"]{background:var(--flood);border-color:var(--flood);color:var(--flood-ink)}
+.btn.hy-up:disabled{opacity:.45}
+.hy-last{font-style:normal;color:var(--gold);font:700 11px/1.1 var(--body);letter-spacing:.03em;text-transform:uppercase;display:block;white-space:normal}   /* Ultima occasione wraps where the row is narrow */
+.hy-u20{margin:0;color:var(--chalk);font:700 14px/1.3 var(--body)}
+.hy-rule{font-size:13px}
+.hy-rt{margin:2px 0 0;color:var(--gold);font:700 13px/1.3 var(--body)}
+.hn-line.hn-warned{flex-wrap:wrap;row-gap:2px}
+.hn-rt{flex:1 0 100%;min-width:0;color:var(--gold);font:700 12px/1.2 var(--body);letter-spacing:.03em;text-transform:uppercase;white-space:normal}   /* a line of its own under the stage, whole in every language */
+@media (orientation:landscape) and (max-height:560px){
+  .hy-u20,.hy-rt{font-size:12px;line-height:1.2}
+  .hy-rule{font-size:12px;line-height:1.2}
+  .btn.hy-up{font-size:13px;padding-inline:6px}
 }

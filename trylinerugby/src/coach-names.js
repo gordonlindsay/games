@@ -59,13 +59,14 @@ const HC_NAME_POOLS = {
   fij:['Bainivalu', 'Cakau', 'Koroi', 'Lagilagi', 'Lutumailagi', 'Qalovaki', 'Raikadroka', 'Savu', 'Seruvatu', 'Tabua', 'Tamani',
     'Tikoisuva', 'Tuivaga', 'Vakaloloma', 'Vakarau', 'Vosailagi', 'Waqavesi', 'Yavala', 'Bulivou', 'Drauna', 'Kubuabola', 'Lesuma', 'Raikuna',
     'Taleniwesi', 'Uluibau', 'Vatubua', 'Waqaliti', 'Baleiverata', 'Delairewa', 'Kaloumaira', 'Nakaunicina', 'Rokotuiwai',
-    'Seniloli', 'Tuilevuka'],
+    'Seniloli', 'Tuilevuka', 'Tora', 'Vunisa', 'Ravulo', 'Nasilasila', 'Bogidrau', 'Senibulu'],   // the last six: Stage 6a (a job holds 32)
   tga:['Afeaki', 'Fusimalohi', 'Hufanga', 'Mahe', 'Paea', 'Pongi', 'Taione', "Tuku'aho", 'Vea', "Fe'ao", 'Mateaki', 'Kioa', 'Lavaka', 'Maka',
     'Moengangongo', 'Pahulu', 'Taufa', "Tu'akalau", 'Ulufonua', 'Vaka', 'Hingano', 'Kauvaka', 'Lolo', "Ma'ake", 'Niukapu', 'Otai', 'Palelei',
-    'Sikalu', 'Vakameilalo', 'Fakaosi', 'Havea', 'Kaufana', 'Lisiate'],
+    'Sikalu', 'Vakameilalo', 'Fakaosi', 'Havea', 'Kaufana', 'Lisiate', 'Helu', 'Kupu', 'Fotu', 'Veikune', 'Tukuafu', 'Naufahu'],   // the last six: Stage 6a
   sam:['Aiono', "Fa'alogo", 'Fuimaono', 'Pouono', 'Seiuli', 'Tapusoa', 'Tupuola', 'Vaifale', 'Faleolo', 'Galuvao', 'Lemalu', 'Masoe', 'Pele',
     'Ulugia', 'Afamasaga', 'Lealaiauloto', 'Moefaauo', "Pa'u", 'Soliai', 'Tuiasosopo', 'Tuiloma', 'Laulu', 'Alapati', 'Leavai',
-    'Matagi', 'Pulotu', 'Sefo', 'Taito', 'Vaega', 'Lefiti'],
+    'Matagi', 'Pulotu', 'Sefo', 'Taito', 'Vaega', 'Lefiti', 'Tauese', 'Faumuina', 'Mauga', 'Siaosi', 'Tuitama', 'Salanoa', 'Maiava',
+    'Tanuvasa', 'Fetu', 'Vaai'],   // the last ten: Stage 6a (a job holds 32: a full pool of 24 and a full Under-20s of 8)
 };
 /* Each nation's pools by weight: its own, then the names its rugby really has beside them. Canada and the USA (the women's twelve) draw
    from the English-speaking pools; Tonga and Samoa from their own. */

@@ -669,11 +669,11 @@ function pageScenes(T, H) {
       HC.sheetOpen(); click('hz-sim');
       for (let g = 0; g < 4 && !all('#hr-news [data-player]')[0] && HC.get().stage === 'tests'; g++) { click('hr-go'); HC.sheetOpen(); click('hz-sim'); }   // Instant is seeded per fixture (Stage 2): a Test whose player of the match is theirs plays the same every time, so on to the next until one is ours
       const pom = all('#hr-news [data-player]')[0]; if (pom) { click(pom); await cap('man-from-result', 's-coach-player'); click('hn-back'); }
-      for (let g = 0; g < 60 && HC.get().stage !== 'close'; g++) { const st0 = HC.get().stage; if (st0 === 'squad') HC.announce(); else if (st0 === 'tests') HC.sim(); else if (st0 === 'done') { HC.get().pool.slice().sort((x, y) => y.caps - x.caps)[0].age = 34; HC.advance(); } else HC.advance(); }   // the most capped man 34 at the year's end, so he retires and his sheet shows
+      for (let g = 0; g < 60 && HC.get().stage !== 'close'; g++) { const st0 = HC.get().stage; if (st0 === 'squad') HC.announce(); else if (st0 === 'tests') HC.sim(); else if (st0 === 'done') { HC.get().pool.slice().sort((x, y) => y.caps - x.caps)[0].age = 35; HC.advance(); } else HC.advance(); }   // the most capped man 35 at the year's end (nobody plays past 35, Stage 6a), so he retires and his sheet shows
       HC.hub(); const ret = all('#hy-body [data-ret]')[0];
       if (ret) { click(ret); await cap('man-retired', 's-coach-player'); click('hn-back'); }
-      const kid = all('#hy-body [data-player]')[0];   // asked again: Back draws the close season afresh
-      if (kid) { click(kid); await cap('man-academy', 's-coach-player'); click('hn-back'); }
+      const kid = all('#hy-prog .hy-u20s [data-player]')[0];   // asked again: Back draws the close season afresh; an Under-20 (Stage 6a), where the academy's were
+      if (kid) { click(kid); await cap('man-under-20s', 's-coach-player'); click('hn-back'); }
       HC.end();
     },
     /* Head Coach, Stage 2 (21 Dec 2026): the hub's Skip Ahead, its choices and two of its summaries (one year with nothing stopping it, and
@@ -710,6 +710,28 @@ function pageScenes(T, H) {
       const row = best && all('#hy-prog .hy-moves [data-player]').find(b => +b.dataset.player === best.id);
       if (!row) throw Error('no player whose coaching showed on the Progress list');
       click(row); await cap('man-growth', 's-coach-player');
+      HC.end();
+    },
+    /* Head Coach v2, Stage 6a (the owner's decisions of 21 Dec 2026): the close season with the Under-20s' season and Thinking of Retiring,
+       the list of eight under the buttons with a Last Chance row, three Promoted and the rest off, a warned player's sheet and an
+       Under-20's, Skip Ahead's five stops, and a skip stopped for a three-star youngster with its Promoted line */
+    'head-coach-youth': async () => {
+      const HC = T.coach, OFF = { world:false, star:false, captain:false, target:false, youth:false };
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 });
+      for (let g = 0; g < 400 && HC.get().stage !== 'close'; g++) { const j = HC.get(); if (j.stage === 'squad') HC.announce(); else if (j.stage === 'tests') HC.sim(); else HC.advance(); }
+      const j = HC.get(), warn = j.pool.slice().sort((a, b) => b.age - a.age || a.id - b.id)[0]; warn.rt = true;
+      while (j.youth.length < HC.HC.u20.max) HC.youthIntake(j, { n:1, row:HC.row(HC.nation(j)), nat:j.nat, seed:j.youth.length + 40 });
+      j.youth[0].age = HC.HC.u20.out;                    // one on his last chance
+      HC.hub(); await cap('close', 's-coach-close');
+      $('hy-prog').scrollIntoView(); await cap('close-list', 'hy-prog');
+      for (const m of j.youth.slice(0, 3)) HC.promoteTap(m.id);
+      await cap('close-promoted', 'hy-prog');
+      HC.manOpen(warn.id, { to:'close' }); await cap('man-retiring', 's-coach-player'); click('hn-back');
+      HC.manOpen(j.youth[4].id, { to:'close' }); await cap('man-under-20', 's-coach-player'); click('hn-back');
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:1 }); HC.hub(); click('hk-skip'); await cap('skip-stops', 's-coach-skip');
+      Object.assign(HC.skipState(), { to:4, stops:{ ...OFF, youth:true } }); HC.skipGo();
+      if (!HC.skipped() || !HC.skipped().stop || HC.skipped().stop.id !== 'youth') throw Error('no three-star youngster stopped the skip');
+      await cap('skip-youngster', 's-coach-skipped');
       HC.end();
     },
     'career-hub': async () => {
