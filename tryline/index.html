@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b130e">
+<title>Tryline Rugby Sevens</title>
+<meta name="description" content="Fast, friendly rugby sevens for phone and browser. See the game, the Head Coach update on the way, and tell us what you want next.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tryline Rugby Sevens">
+<meta property="og:description" content="See the game and the Head Coach update on the way, then tell us what you want next.">
+<meta property="og:image" content="https://gordonlindsay.github.io/games/tryline/img/01-match.jpg">
+<meta property="og:url" content="https://gordonlindsay.github.io/games/tryline/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0b130e;--panel:#101b14;--hi:#17271d;--rule:#243629;--rule-hi:#3a5242;--chalk:#f1eee4;--dim:#a7b4a9;--flood:#ffcf3d;--flood-ink:#1c1500}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--night);color:var(--chalk);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.02;margin:0;text-transform:uppercase;letter-spacing:.01em}
+h1{font-size:clamp(44px,8vw,84px)}
+h2{font-size:clamp(34px,5vw,52px);margin-bottom:8px}
+h3{font-size:24px}
+p{margin:0}
+a{color:var(--flood)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid var(--flood);color:var(--chalk);background:none;font-size:17px;cursor:pointer;font-family:inherit}
+.btn.go{background:var(--flood);color:var(--flood-ink)}
+.btn:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
+header{background:radial-gradient(120% 90% at 70% 0%,#1d3a26 0%,var(--night) 70%);padding:max(28px,env(safe-area-inset-top)) 0 32px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center}
+.hero p{color:var(--dim);font-size:19px;margin:14px 0 22px;max-width:44ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.shot{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--rule-hi);box-shadow:0 18px 50px #000a}
+.tag{display:inline-block;background:var(--hi);border:1px solid var(--rule-hi);color:var(--flood);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;margin-bottom:12px}
+section{padding:48px 0;border-top:1px solid var(--rule)}
+.lead{color:var(--dim);max-width:62ch;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+figure{margin:0}
+figcaption{color:var(--dim);font-size:15px;margin-top:8px}
+.hc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.hc figure:first-child{grid-column:1/-1}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.road li{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.road li p{color:var(--dim);font-size:16px;margin-top:6px}
+.note{color:var(--dim);font-size:15px;margin-top:14px}
+form{background:var(--panel);border:1px solid var(--rule-hi);border-radius:16px;padding:22px;display:grid;gap:20px;max-width:760px}
+fieldset{border:0;padding:0;margin:0}
+legend,label.t{font-weight:700;margin-bottom:10px;display:block}
+.picks{display:flex;flex-wrap:wrap;gap:10px}
+.picks label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--rule-hi);border-radius:999px;cursor:pointer;background:var(--hi)}
+.picks input{width:18px;height:18px;accent-color:var(--flood)}
+.picks label:has(input:checked){border-color:var(--flood)}
+textarea,input[type=text]{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--chalk);background:var(--night);border:1px solid var(--rule-hi);border-radius:10px;padding:12px}
+textarea{min-height:120px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--flood);outline-offset:1px}
+.send{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#copied{color:var(--flood);font-size:15px}
+footer{padding:32px 0 max(40px,env(safe-area-inset-bottom));color:var(--dim);font-size:15px;border-top:1px solid var(--rule)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.road{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.grid,.hc{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="w hero">
+  <div>
+   <h1>Tryline Rugby Sevens</h1>
+   <p>Fast, friendly rugby sevens for your phone and your browser. Run, pass, tackle and kick your way up from club rugby to the World Cup.</p>
+   <div class="cta">
+    <a class="btn go" href="../trylinerugby/">Play in your browser</a>
+    <a class="btn" href="#feedback">Tell us what you think</a>
+   </div>
+  </div>
+  <img class="shot" src="img/01-match.jpg" width="1600" height="736" alt="A match in play: a Farnham player carries the ball upfield, with the pass and kick buttons on the right">
+ </div>
+</header>
+
+<main>
+<section id="game">
+ <div class="w">
+  <h2>The game</h2>
+  <p class="lead">Seven a side, two short halves, big tackles and tries. It plays with touch controls on a phone, or with a keyboard or a controller.</p>
+  <div class="grid" id="play"></div>
+ </div>
+</section>
+
+<section id="head-coach">
+ <div class="w">
+  <span class="tag">Coming in the next update</span>
+  <h2>Head Coach</h2>
+  <p class="lead">Pick the squad, choose your captain and kicker, and take your country through Championships, Summer Tests and World Cups. Play each Test yourself or get the result at once, and skip ahead up to five years to see how your side grows.</p>
+  <div class="hc" id="hc"></div>
+ </div>
+</section>
+
+<section id="next">
+ <div class="w">
+  <h2>What's coming next</h2>
+  <p class="lead">These are planned, and the order may change. Tell us which you want most.</p>
+  <ul class="road" id="road"></ul>
+ </div>
+</section>
+
+<section id="feedback">
+ <div class="w">
+  <h2>Tell us what you think</h2>
+  <p class="lead">Tick what you'd like next, add anything else, then send it on WhatsApp. You choose the chat to send it to.</p>
+  <form id="fb" novalidate>
+   <fieldset>
+    <legend>What would you like most? Tick as many as you like.</legend>
+    <div class="picks" id="picks"></div>
+   </fieldset>
+   <div>
+    <label class="t" for="msg">Anything else: a bug, an idea, a request</label>
+    <textarea id="msg" placeholder="For example: I'd love to pick my own club's kit colours"></textarea>
+   </div>
+   <div>
+    <label class="t" for="who">Your name (optional)</label>
+    <input type="text" id="who" autocomplete="given-name">
+   </div>
+   <div class="send">
+    <a class="btn go" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Send on WhatsApp</a>
+    <button class="btn" type="button" id="copy">Copy text</button>
+    <span id="copied" role="status"></span>
+   </div>
+  </form>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="w">
+  <p>Tryline Rugby Sevens. The iPhone app is on its way to the App Store; you can play the browser version now. The Head Coach pictures come from the update in progress and may change before it ships.</p>
+ </div>
+</footer>
+
+<script>
+{
+const PLAY=[
+ ['01-match','Open play, with hints for the controls'],
+ ['02-fire','On Fire: string good play together and the side lights up'],
+ ['03-lineout','Lineouts'],
+ ['04-goal','Kicks at goal'],
+ ['05-drill','Train Skills: learn a safe tackle with a club coach'],
+ ['06-teams','Choose from hundreds of clubs and countries'],
+ ['07-home','The home screen'],
+ ['08-career','Career: choices off the pitch, with energy, morale and team spirit']
+];
+const HC=[
+ ['hc-player-sheet','Tap any player to see what his rating is made of, how he plays today, and his special skills'],
+ ['hc-team-sheet','The team sheet, with the captain, the kicker and each man\u2019s special skill'],
+ ['hc-key','A key explains every mark'],
+ ['hc-skip-ahead','Skip ahead to the next Test, the end of the year, or up to five years on'],
+ ['hc-skip-summary','See every year of the skip and the trophies won']
+];
+const ROAD=[
+ ['watch','Watch the match','Follow a Test from above as it happens, see where it\u2019s being won, and change the plan at the right moment.'],
+ ['talks','Team talks','A word at half time and after the match that lifts form and mood.'],
+ ['club','Club mode','Start at a small club and climb the leagues: sign players, hire staff, grow the ground, and keep the board happy.'],
+ ['youth','Youth and ageing','Under-20s to bring through, players who peak and retire at their own pace, and rivals with youngsters of their own.'],
+ ['leagues','More countries\u2019 clubs','Club rugby from France, Spain, Italy, Japan and Argentina.'],
+ ['other','Something else','Tell us below.']
+];
+const fig=(src,cap,w,h)=>`<figure><img class="shot" src="img/${src}.jpg" width="${w}" height="${h}" alt="${cap}" loading="lazy"><figcaption>${cap}</figcaption></figure>`;
+document.getElementById('play').innerHTML=PLAY.map(p=>fig(p[0],p[1],1600,736)).join('');
+document.getElementById('hc').innerHTML=HC.map(p=>fig(p[0],p[1],844,390)).join('');
+document.getElementById('road').innerHTML=ROAD.filter(r=>r[0]!=='other').map(r=>`<li><h3>${r[1]}</h3><p>${r[2]}</p></li>`).join('');
+document.getElementById('picks').innerHTML=ROAD.map(r=>`<label><input type="checkbox" value="${r[1]}">${r[1]}</label>`).join('');
+const $=id=>document.getElementById(id);
+const text=()=>{
+ const picks=[...document.querySelectorAll('#picks input:checked')].map(i=>i.value);
+ const lines=['Tryline Rugby Sevens feedback'];
+ if(picks.length)lines.push('Most wanted: '+picks.join(', '));
+ const m=$('msg').value.trim(); if(m)lines.push(m);
+ const w=$('who').value.trim(); if(w)lines.push('From '+w);
+ return lines.join('\n');
+};
+const sync=()=>{$('wa').href='https://wa.me/?text='+encodeURIComponent(text());};
+$('fb').addEventListener('input',sync);$('fb').addEventListener('change',sync);sync();
+$('copy').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(text());$('copied').textContent='Copied. Paste it into your WhatsApp chat.';}
+ catch(e){$('copied').textContent='Couldn\u2019t copy here. Use Send on WhatsApp instead.';}
+});
+}
+</script>
+</body>
+</html>

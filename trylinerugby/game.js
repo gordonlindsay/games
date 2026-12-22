@@ -1641,6 +1641,60 @@ LANG_WORDS.fr = {
   "Counties 1 Lancashire & Cheshire":"Comtés 1 Lancashire & Cheshire",
   "South Africa League 1":"Afrique du Sud, Division 1",
   "TryLine Game Ratings":"Notes du jeu TryLine",
+  // the world's amateur leagues (WORLD): Spain on the ladder, each list by its country and level (France 2), and the iPhone game's plain league names (docs/clubs-world.json)
+  "France 2":"France 2",
+  "France 3":"France 3",
+  "France 4":"France 4",
+  "Spain 3":"Espagne 3",
+  "Italy 2":"Italie 2",
+  "Italy 3":"Italie 3",
+  "Japan 2":"Japon 2",
+  "Japan 3":"Japon 3",
+  "Japan 4":"Japon 4",
+  "Buenos Aires":"Buenos Aires",
+  "Argentina Interior":"Argentine, Intérieur",
+  "Spain":"Espagne",
+  "France League 2":"France, Division 2",
+  "France League 3":"France, Division 3",
+  "League 3":"Division 3",
+  "France League 4 Pool 1":"France, Division 4, poule 1",
+  "League 4 Pool 1":"Division 4, poule 1",
+  "France League 4 Pool 2":"France, Division 4, poule 2",
+  "League 4 Pool 2":"Division 4, poule 2",
+  "Spain League 1":"Espagne, Division 1",
+  "Spain League 3 Group A":"Espagne, Division 3, groupe A",
+  "League 3 Group A":"Division 3, groupe A",
+  "Spain League 3 Group B":"Espagne, Division 3, groupe B",
+  "League 3 Group B":"Division 3, groupe B",
+  "Spain League 3 Group C":"Espagne, Division 3, groupe C",
+  "League 3 Group C":"Division 3, groupe C",
+  "Italy League 2":"Italie, Division 2",
+  "Italy League 3 Group 1":"Italie, Division 3, groupe 1",
+  "League 3 Group 1":"Division 3, groupe 1",
+  "Italy League 3 Group 2":"Italie, Division 3, groupe 2",
+  "League 3 Group 2":"Division 3, groupe 2",
+  "Italy League 3 Group 3":"Italie, Division 3, groupe 3",
+  "League 3 Group 3":"Division 3, groupe 3",
+  "Italy League 3 Group 4":"Italie, Division 3, groupe 4",
+  "League 3 Group 4":"Division 3, groupe 4",
+  "Japan League 2":"Japon, Division 2",
+  "Japan League 3":"Japon, Division 3",
+  "Japan East League":"Japon, Ligue de l'Est",
+  "East League":"Ligue de l'Est",
+  "Japan West League":"Japon, Ligue de l'Ouest",
+  "West League":"Ligue de l'Ouest",
+  "Japan Kyushu League":"Japon, Ligue de Kyushu",
+  "Kyushu League":"Ligue de Kyushu",
+  "Argentina League 2 Buenos Aires":"Argentine, Division 2, Buenos Aires",
+  "League 2 Buenos Aires":"Division 2, Buenos Aires",
+  "Argentina League 2 Interior Zone 1":"Argentine, Division 2, Intérieur, zone 1",
+  "Interior Zone 1":"Intérieur, zone 1",
+  "Argentina League 2 Interior Zone 2":"Argentine, Division 2, Intérieur, zone 2",
+  "Interior Zone 2":"Intérieur, zone 2",
+  "Argentina League 2 Interior Zone 3":"Argentine, Division 2, Intérieur, zone 3",
+  "Interior Zone 3":"Intérieur, zone 3",
+  "Argentina League 2 Interior Zone 4":"Argentine, Division 2, Intérieur, zone 4",
+  "Interior Zone 4":"Intérieur, zone 4",
   // data.js nations
   "Ireland":"Irlande",
   "Italy":"Italie",
@@ -2332,7 +2386,37 @@ LANG_WORDS.fr = {
   "Take the Job":"Accepter le poste",
   "Pick For Me":"Choix auto",
   "Announce Squad":"Annoncer l’effectif",
-  "Sim":"Simuler",
+  // Head Coach, Stage 2 (21 Dec 2026): Play and Instant, a Test finished without you, Skip Ahead
+  "Instant":"Direct",
+  "Skip Ahead":"Avance rapide",
+  "Skip To":"Aller jusqu’à",
+  "Years##how many to skip ahead":"Années",
+  "Stop For":"S’arrêter pour",
+  "Pick For Me picks and Instant plays every Test.":"Choix auto compose et Direct joue chaque Test.",
+  "Next Test":"Prochain Test",
+  "End of Window":"Fin de la compétition",
+  "End of Year":"Fin de l’année",
+  "{0} Year":"{0} an",
+  "{0} Years":"{0} ans",
+  "World Cup Squad Day":"Effectif de la Coupe du monde",
+  "A Special Skill Earned":"Un nouvel atout",
+  "Captain Retiring":"Retraite du capitaine",
+  "Target Missed Twice":"Objectif manqué deux fois",
+  "Stopped for the World Cup Squad Day":"Arrêt pour l’effectif de la Coupe du monde",
+  "{0} has earned a special skill":"{0} a gagné un atout",
+  "Your captain, {0}, has retired":"Ton capitaine, {0}, a pris sa retraite",
+  "Target missed twice running":"Objectif manqué deux fois de suite",
+  "The Full Game is needed to go on":"Le jeu complet est nécessaire pour continuer",
+  "Finished without you":"Terminé sans toi",
+  "Year {0} to Year {1}":"De l’année {0} à l’année {1}",
+  "Target missed":"Objectif manqué",
+  "{0} Test":"{0} Test",
+  "{0} Tests":"{0} Tests",
+  "Results":"Résultats",
+  "No Tests played.":"Aucun Test joué.",
+  "None this time.":"Aucun cette fois.",
+  "Debuts":"Premières sélections",
+  "Biggest Risers":"Plus fortes progressions",
   "Save Name":"Enregistrer le nom",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossible de changer de joueur. Rien n’a été perdu.",
@@ -2355,6 +2439,49 @@ LANG_WORDS.fr = {
   "First Name or Nickname":"Prénom ou surnom",
   "Kept on This Phone":"Gardé sur ce téléphone",
   "Kept on This Device":"Gardé sur cet appareil",
+  // ui-coach.js and coach-squad.js: a player’s sheet and the Key (Head Coach v2, 21 Dec 2026)
+  "Out of Position":"Hors poste",
+  "Growing":"En progrès",
+  "Prime":"À maturité",
+  "Declining":"En déclin",
+  "A sudden burst of pace.":"Une accélération soudaine.",
+  "Big hits in the tackle.":"Des plaquages qui font mal.",
+  "Fends off tacklers.":"Repousse les plaqueurs.",
+  "Rarely drops a pass.":"Lâche rarement une passe.",
+  "Longer kicks, wider goal kicks.":"Coups de pied plus longs, buts de plus loin.",
+  "Tires slowly.":"Se fatigue lentement.",
+  "Retired##a player who has stopped playing":"À la retraite",
+  "Make Captain":"Nommer capitaine",
+  "Today {0}":"Aujourd’hui {0}",
+  "Starts This Year":"Titulaire cette année",
+  "Years in Squad":"Années dans l’effectif",
+  "How the {0} Is Made":"D’où vient le {0}",
+  "At {0}, {1} counts most.":"Pour {0}, ce qui compte le plus : {1}.",
+  "Retired after {0} cap.":"À la retraite après {0} sélection.",
+  "Retired after {0} caps.":"À la retraite après {0} sélections.",
+  "At {0}.##the shirt a special skill belongs to":"Au poste de {0}.",
+  "{0} {1}, needs {2}":"{0} {1}, il faut {2}",
+  "Special Skills":"Atouts",
+  "None yet.##special skills":"Aucun pour l’instant.",
+  "{0}: earned with {1} {2}.":"{0} : obtenu avec {1} {2}.",
+  "Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.":"Fait un peu progresser toute l’équipe. Nommer capitaine depuis une fiche ou le choix du poste.",
+  "Takes the conversions and penalties.":"Tire les transformations et les pénalités.",
+  "Form":"Forme",
+  "In form, a little better; out of form, a little worse.":"En forme, un peu meilleur ; en méforme, un peu moins bon.",
+  "Special Skill":"Atout",
+  "Earned with {0} in the skill it needs, in a shirt that has it.":"Obtenu avec {0} dans la qualité qu’il demande, à un poste qui l’a.",
+  "How good a young player could become.":"Le niveau qu’un jeune peut atteindre.",
+  "Tired and Spent play below their best. A Knock misses the next Test.":"Fatigué et Épuisé jouent sous leur niveau. Touché manque le prochain Test.",
+  "Player Sheet: {0}":"Fiche du joueur : {0}",
+  "Key":"Légende",
+  "Rename":"Renommer",
+  "{0} has it in this seven.##a special skill":"{0} l’a dans l’équipe de ce Test.",
+  "None.##special skills":"Aucun.",
+  "{1} (Year {2})":"{1} (Année {2})",
+  "{1} (Years {2})":"{1} (Années {2})",
+  "Press Again to Finish Without You":"Appuie encore pour finir sans toi",
+  "Tap Again to Finish Without You":"Appuie encore pour finir sans toi",
+  "Special Skill: {0}":"Atout : {0}",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -3777,6 +3904,60 @@ LANG_WORDS.es = {
   "Counties 1 Lancashire & Cheshire":"Condados 1 Lancashire y Cheshire",
   "South Africa League 1":"Liga 1 de Sudáfrica",
   "TryLine Game Ratings":"Valoraciones de TryLine",
+  // the world's amateur leagues (WORLD): Spain on the ladder, each list by its country and level (France 2), and the iPhone game's plain league names (docs/clubs-world.json)
+  "France 2":"Francia 2",
+  "France 3":"Francia 3",
+  "France 4":"Francia 4",
+  "Spain 3":"España 3",
+  "Italy 2":"Italia 2",
+  "Italy 3":"Italia 3",
+  "Japan 2":"Japón 2",
+  "Japan 3":"Japón 3",
+  "Japan 4":"Japón 4",
+  "Buenos Aires":"Buenos Aires",
+  "Argentina Interior":"Interior de Argentina",
+  "Spain":"España",
+  "France League 2":"Liga 2 de Francia",
+  "France League 3":"Liga 3 de Francia",
+  "League 3":"Liga 3",
+  "France League 4 Pool 1":"Liga 4 de Francia, grupo 1",
+  "League 4 Pool 1":"Liga 4, grupo 1",
+  "France League 4 Pool 2":"Liga 4 de Francia, grupo 2",
+  "League 4 Pool 2":"Liga 4, grupo 2",
+  "Spain League 1":"Liga 1 de España",
+  "Spain League 3 Group A":"Liga 3 de España, grupo A",
+  "League 3 Group A":"Liga 3, grupo A",
+  "Spain League 3 Group B":"Liga 3 de España, grupo B",
+  "League 3 Group B":"Liga 3, grupo B",
+  "Spain League 3 Group C":"Liga 3 de España, grupo C",
+  "League 3 Group C":"Liga 3, grupo C",
+  "Italy League 2":"Liga 2 de Italia",
+  "Italy League 3 Group 1":"Liga 3 de Italia, grupo 1",
+  "League 3 Group 1":"Liga 3, grupo 1",
+  "Italy League 3 Group 2":"Liga 3 de Italia, grupo 2",
+  "League 3 Group 2":"Liga 3, grupo 2",
+  "Italy League 3 Group 3":"Liga 3 de Italia, grupo 3",
+  "League 3 Group 3":"Liga 3, grupo 3",
+  "Italy League 3 Group 4":"Liga 3 de Italia, grupo 4",
+  "League 3 Group 4":"Liga 3, grupo 4",
+  "Japan League 2":"Liga 2 de Japón",
+  "Japan League 3":"Liga 3 de Japón",
+  "Japan East League":"Liga del Este de Japón",
+  "East League":"Liga del Este",
+  "Japan West League":"Liga del Oeste de Japón",
+  "West League":"Liga del Oeste",
+  "Japan Kyushu League":"Liga de Kyushu de Japón",
+  "Kyushu League":"Liga de Kyushu",
+  "Argentina League 2 Buenos Aires":"Liga 2 de Argentina, Buenos Aires",
+  "League 2 Buenos Aires":"Liga 2, Buenos Aires",
+  "Argentina League 2 Interior Zone 1":"Liga 2 de Argentina, Interior, zona 1",
+  "Interior Zone 1":"Interior, zona 1",
+  "Argentina League 2 Interior Zone 2":"Liga 2 de Argentina, Interior, zona 2",
+  "Interior Zone 2":"Interior, zona 2",
+  "Argentina League 2 Interior Zone 3":"Liga 2 de Argentina, Interior, zona 3",
+  "Interior Zone 3":"Interior, zona 3",
+  "Argentina League 2 Interior Zone 4":"Liga 2 de Argentina, Interior, zona 4",
+  "Interior Zone 4":"Interior, zona 4",
   // data.js nations
   "Ireland":"Irlanda",
   "Italy":"Italia",
@@ -4468,7 +4649,37 @@ LANG_WORDS.es = {
   "Take the Job":"Aceptar el puesto",
   "Pick For Me":"Elegir por mí",
   "Announce Squad":"Anunciar convocados",
-  "Sim":"Simular",
+  // Head Coach, Stage 2 (21 Dec 2026): Play and Instant, a Test finished without you, Skip Ahead
+  "Instant":"Directo",
+  "Skip Ahead":"Avanzar",
+  "Skip To":"Avanzar hasta",
+  "Years##how many to skip ahead":"Años",
+  "Stop For":"Parar en",
+  "Pick For Me picks and Instant plays every Test.":"Elegir por mí elige y Directo juega cada Test.",
+  "Next Test":"Próximo Test",
+  "End of Window":"Fin de la competición",
+  "End of Year":"Fin del año",
+  "{0} Year":"{0} año",
+  "{0} Years":"{0} años",
+  "World Cup Squad Day":"Convocatoria del Mundial",
+  "A Special Skill Earned":"Un nuevo punto fuerte",
+  "Captain Retiring":"Retirada del capitán",
+  "Target Missed Twice":"Objetivo fallado dos veces",
+  "Stopped for the World Cup Squad Day":"Parada en la convocatoria del Mundial",
+  "{0} has earned a special skill":"{0} ha ganado un punto fuerte",
+  "Your captain, {0}, has retired":"Tu capitán, {0}, se ha retirado",
+  "Target missed twice running":"Objetivo fallado dos veces seguidas",
+  "The Full Game is needed to go on":"Hace falta el juego completo para seguir",
+  "Finished without you":"Terminado sin ti",
+  "Year {0} to Year {1}":"Del año {0} al año {1}",
+  "Target missed":"Objetivo fallado",
+  "{0} Test":"{0} Test",
+  "{0} Tests":"{0} Tests",
+  "Results":"Resultados",
+  "No Tests played.":"Ningún Test jugado.",
+  "None this time.":"Ninguno esta vez.",
+  "Debuts":"Debuts",
+  "Biggest Risers":"Los que más suben",
   "Save Name":"Guardar nombre",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"No se pudo cambiar de jugador. No se ha perdido nada.",
@@ -4491,6 +4702,49 @@ LANG_WORDS.es = {
   "First Name or Nickname":"Nombre o apodo",
   "Kept on This Phone":"Se guarda en este teléfono",
   "Kept on This Device":"Se guarda en este dispositivo",
+  // ui-coach.js and coach-squad.js: a player’s sheet and the Key (Head Coach v2, 21 Dec 2026)
+  "Out of Position":"Fuera de posición",
+  "Growing":"En progresión",
+  "Prime":"En plenitud",
+  "Declining":"En declive",
+  "A sudden burst of pace.":"Un cambio de ritmo repentino.",
+  "Big hits in the tackle.":"Placajes demoledores.",
+  "Fends off tacklers.":"Aparta a los placadores.",
+  "Rarely drops a pass.":"Casi nunca se le cae un pase.",
+  "Longer kicks, wider goal kicks.":"Patadas más largas, palos desde más lejos.",
+  "Tires slowly.":"Tarda en cansarse.",
+  "Retired##a player who has stopped playing":"Se retiró",
+  "Make Captain":"Hacer capitán",
+  "Today {0}":"Hoy {0}",
+  "Starts This Year":"Titular este año",
+  "Years in Squad":"Años en el equipo",
+  "How the {0} Is Made":"De dónde sale el {0}",
+  "At {0}, {1} counts most.":"En {0}, lo que más cuenta: {1}.",
+  "Retired after {0} cap.":"Se retiró tras {0} cap.",
+  "Retired after {0} caps.":"Se retiró tras {0} caps.",
+  "At {0}.##the shirt a special skill belongs to":"De {0}.",
+  "{0} {1}, needs {2}":"{0} {1}, necesita {2}",
+  "Special Skills":"Puntos fuertes",
+  "None yet.##special skills":"Ninguno por ahora.",
+  "{0}: earned with {1} {2}.":"{0}: se gana con {1} {2}.",
+  "Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.":"Mejora un poco a todo el equipo. Hacer capitán desde una ficha o al elegir el puesto.",
+  "Takes the conversions and penalties.":"Patea las conversiones y los golpes de castigo.",
+  "Form":"Forma",
+  "In form, a little better; out of form, a little worse.":"En forma, algo mejor; fuera de forma, algo peor.",
+  "Special Skill":"Punto fuerte",
+  "Earned with {0} in the skill it needs, in a shirt that has it.":"Se gana con {0} en la habilidad que pide, en un puesto que lo tiene.",
+  "How good a young player could become.":"Hasta dónde puede llegar un joven.",
+  "Tired and Spent play below their best. A Knock misses the next Test.":"Cansado y Agotado rinden por debajo de su nivel. Tocado se pierde el próximo Test.",
+  "Player Sheet: {0}":"Ficha del jugador: {0}",
+  "Key":"Leyenda",
+  "Rename":"Renombrar",
+  "{0} has it in this seven.##a special skill":"{0} lo tiene en el equipo de este Test.",
+  "None.##special skills":"Ninguno.",
+  "{1} (Year {2})":"{1} (Año {2})",
+  "{1} (Years {2})":"{1} (Años {2})",
+  "Press Again to Finish Without You":"Otra vez para terminar sin ti",
+  "Tap Again to Finish Without You":"Tocar otra vez para terminar sin ti",
+  "Special Skill: {0}":"Punto fuerte: {0}",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -5913,6 +6167,60 @@ LANG_WORDS.it = {
   "Counties 1 Lancashire & Cheshire":"Contee 1 Lancashire & Cheshire",
   "South Africa League 1":"Campionato sudafricano 1",
   "TryLine Game Ratings":"Valori di gioco TryLine",
+  // the world's amateur leagues (WORLD): Spain on the ladder, each list by its country and level (France 2), and the iPhone game's plain league names (docs/clubs-world.json)
+  "France 2":"Francia 2",
+  "France 3":"Francia 3",
+  "France 4":"Francia 4",
+  "Spain 3":"Spagna 3",
+  "Italy 2":"Italia 2",
+  "Italy 3":"Italia 3",
+  "Japan 2":"Giappone 2",
+  "Japan 3":"Giappone 3",
+  "Japan 4":"Giappone 4",
+  "Buenos Aires":"Buenos Aires",
+  "Argentina Interior":"Argentina, Interno",
+  "Spain":"Spagna",
+  "France League 2":"Campionato francese 2",
+  "France League 3":"Campionato francese 3",
+  "League 3":"Campionato 3",
+  "France League 4 Pool 1":"Campionato francese 4, girone 1",
+  "League 4 Pool 1":"Campionato 4, girone 1",
+  "France League 4 Pool 2":"Campionato francese 4, girone 2",
+  "League 4 Pool 2":"Campionato 4, girone 2",
+  "Spain League 1":"Campionato spagnolo 1",
+  "Spain League 3 Group A":"Campionato spagnolo 3, girone A",
+  "League 3 Group A":"Campionato 3, girone A",
+  "Spain League 3 Group B":"Campionato spagnolo 3, girone B",
+  "League 3 Group B":"Campionato 3, girone B",
+  "Spain League 3 Group C":"Campionato spagnolo 3, girone C",
+  "League 3 Group C":"Campionato 3, girone C",
+  "Italy League 2":"Campionato italiano 2",
+  "Italy League 3 Group 1":"Campionato italiano 3, girone 1",
+  "League 3 Group 1":"Campionato 3, girone 1",
+  "Italy League 3 Group 2":"Campionato italiano 3, girone 2",
+  "League 3 Group 2":"Campionato 3, girone 2",
+  "Italy League 3 Group 3":"Campionato italiano 3, girone 3",
+  "League 3 Group 3":"Campionato 3, girone 3",
+  "Italy League 3 Group 4":"Campionato italiano 3, girone 4",
+  "League 3 Group 4":"Campionato 3, girone 4",
+  "Japan League 2":"Campionato giapponese 2",
+  "Japan League 3":"Campionato giapponese 3",
+  "Japan East League":"Campionato giapponese dell'Est",
+  "East League":"Campionato dell'Est",
+  "Japan West League":"Campionato giapponese dell'Ovest",
+  "West League":"Campionato dell'Ovest",
+  "Japan Kyushu League":"Campionato giapponese del Kyushu",
+  "Kyushu League":"Campionato del Kyushu",
+  "Argentina League 2 Buenos Aires":"Campionato argentino 2, Buenos Aires",
+  "League 2 Buenos Aires":"Campionato 2, Buenos Aires",
+  "Argentina League 2 Interior Zone 1":"Campionato argentino 2, Interno, zona 1",
+  "Interior Zone 1":"Interno, zona 1",
+  "Argentina League 2 Interior Zone 2":"Campionato argentino 2, Interno, zona 2",
+  "Interior Zone 2":"Interno, zona 2",
+  "Argentina League 2 Interior Zone 3":"Campionato argentino 2, Interno, zona 3",
+  "Interior Zone 3":"Interno, zona 3",
+  "Argentina League 2 Interior Zone 4":"Campionato argentino 2, Interno, zona 4",
+  "Interior Zone 4":"Interno, zona 4",
   // data.js nations
   "Ireland":"Irlanda",
   "Italy":"Italia",
@@ -6604,7 +6912,37 @@ LANG_WORDS.it = {
   "Take the Job":"Accetta l’incarico",
   "Pick For Me":"Scegli per me",
   "Announce Squad":"Annuncia i convocati",
-  "Sim":"Simula",
+  // Head Coach, Stage 2 (21 Dec 2026): Play and Instant, a Test finished without you, Skip Ahead
+  "Instant":"Diretto",
+  "Skip Ahead":"Vai avanti",
+  "Skip To":"Vai fino a",
+  "Years##how many to skip ahead":"Anni",
+  "Stop For":"Fermati per",
+  "Pick For Me picks and Instant plays every Test.":"Scegli per me sceglie e Diretto gioca ogni Test.",
+  "Next Test":"Prossimo Test",
+  "End of Window":"Fine della competizione",
+  "End of Year":"Fine dell’anno",
+  "{0} Year":"{0} anno",
+  "{0} Years":"{0} anni",
+  "World Cup Squad Day":"Convocazioni Coppa del Mondo",
+  "A Special Skill Earned":"Una nuova dote",
+  "Captain Retiring":"Ritiro del capitano",
+  "Target Missed Twice":"Obiettivo mancato due volte",
+  "Stopped for the World Cup Squad Day":"Fermo per le convocazioni della Coppa del Mondo",
+  "{0} has earned a special skill":"{0} ha conquistato una dote",
+  "Your captain, {0}, has retired":"Il tuo capitano, {0}, si è ritirato",
+  "Target missed twice running":"Obiettivo mancato due volte di fila",
+  "The Full Game is needed to go on":"Serve il gioco completo per continuare",
+  "Finished without you":"Finita senza di te",
+  "Year {0} to Year {1}":"Dall’anno {0} all’anno {1}",
+  "Target missed":"Obiettivo mancato",
+  "{0} Test":"{0} Test",
+  "{0} Tests":"{0} Test",
+  "Results":"Risultati",
+  "No Tests played.":"Nessun Test giocato.",
+  "None this time.":"Nessuno questa volta.",
+  "Debuts":"Esordi",
+  "Biggest Risers":"I più migliorati",
   "Save Name":"Salva il nome",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"Impossibile cambiare giocatore. Non è andato perso nulla.",
@@ -6627,6 +6965,49 @@ LANG_WORDS.it = {
   "First Name or Nickname":"Nome o soprannome",
   "Kept on This Phone":"Salvato su questo telefono",
   "Kept on This Device":"Salvato su questo dispositivo",
+  // ui-coach.js and coach-squad.js: a player’s sheet and the Key (Head Coach v2, 21 Dec 2026)
+  "Out of Position":"Fuori ruolo",
+  "Growing":"In crescita",
+  "Prime":"Al top",
+  "Declining":"In calo",
+  "A sudden burst of pace.":"Uno scatto improvviso.",
+  "Big hits in the tackle.":"Placcaggi devastanti.",
+  "Fends off tacklers.":"Respinge i placcatori.",
+  "Rarely drops a pass.":"Perde di rado un passaggio.",
+  "Longer kicks, wider goal kicks.":"Calci più lunghi, piazzati da più lontano.",
+  "Tires slowly.":"Si stanca poco.",
+  "Retired##a player who has stopped playing":"Ha smesso",
+  "Make Captain":"Nomina capitano",
+  "Today {0}":"Oggi {0}",
+  "Starts This Year":"Da titolare quest’anno",
+  "Years in Squad":"Anni in squadra",
+  "How the {0} Is Made":"Da dove viene il {0}",
+  "At {0}, {1} counts most.":"Da {0}, conta di più: {1}.",
+  "Retired after {0} cap.":"Ha smesso dopo {0} presenza.",
+  "Retired after {0} caps.":"Ha smesso dopo {0} presenze.",
+  "At {0}.##the shirt a special skill belongs to":"Da {0}.",
+  "{0} {1}, needs {2}":"{0} {1}, serve {2}",
+  "Special Skills":"Doti",
+  "None yet.##special skills":"Nessuna per ora.",
+  "{0}: earned with {1} {2}.":"{0}: si ottiene con {1} {2}.",
+  "Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.":"Migliora un po’ tutta la squadra. Nomina capitano da una scheda o nella scelta del ruolo.",
+  "Takes the conversions and penalties.":"Calcia trasformazioni e punizioni.",
+  "Form":"Forma",
+  "In form, a little better; out of form, a little worse.":"In forma, un po’ meglio; fuori forma, un po’ peggio.",
+  "Special Skill":"Dote",
+  "Earned with {0} in the skill it needs, in a shirt that has it.":"Si ottiene con {0} nell’abilità che richiede, in un ruolo che la prevede.",
+  "How good a young player could become.":"Quanto può crescere un giovane.",
+  "Tired and Spent play below their best. A Knock misses the next Test.":"Stanco e Sfinito rendono sotto il loro livello. Acciaccato salta il prossimo Test.",
+  "Player Sheet: {0}":"Scheda del giocatore: {0}",
+  "Key":"Legenda",
+  "Rename":"Rinomina",
+  "{0} has it in this seven.##a special skill":"Ce l’ha {0} nella squadra di questo Test.",
+  "None.##special skills":"Nessuna.",
+  "{1} (Year {2})":"{1} (Anno {2})",
+  "{1} (Years {2})":"{1} (Anni {2})",
+  "Press Again to Finish Without You":"Premi ancora per finire senza di te",
+  "Tap Again to Finish Without You":"Tocca ancora per finire senza di te",
+  "Special Skill: {0}":"Dote: {0}",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8049,6 +8430,60 @@ LANG_WORDS.ja = {
   "Counties 1 Lancashire & Cheshire":"カウンティ1部（Lancashire・Cheshire）",
   "South Africa League 1":"南アフリカ1部リーグ",
   "TryLine Game Ratings":"TryLineゲーム評価",
+  // the world's amateur leagues (WORLD): Spain on the ladder, each list by its country and level (France 2), and the iPhone game's plain league names (docs/clubs-world.json)
+  "France 2":"フランス2部",
+  "France 3":"フランス3部",
+  "France 4":"フランス4部",
+  "Spain 3":"スペイン3部",
+  "Italy 2":"イタリア2部",
+  "Italy 3":"イタリア3部",
+  "Japan 2":"日本2部",
+  "Japan 3":"日本3部",
+  "Japan 4":"日本4部",
+  "Buenos Aires":"ブエノスアイレス",
+  "Argentina Interior":"アルゼンチン地方",
+  "Spain":"スペイン",
+  "France League 2":"フランス2部リーグ",
+  "France League 3":"フランス3部リーグ",
+  "League 3":"3部リーグ",
+  "France League 4 Pool 1":"フランス4部リーグ・プール1",
+  "League 4 Pool 1":"4部リーグ・プール1",
+  "France League 4 Pool 2":"フランス4部リーグ・プール2",
+  "League 4 Pool 2":"4部リーグ・プール2",
+  "Spain League 1":"スペイン1部リーグ",
+  "Spain League 3 Group A":"スペイン3部リーグ・グループA",
+  "League 3 Group A":"3部リーグ・グループA",
+  "Spain League 3 Group B":"スペイン3部リーグ・グループB",
+  "League 3 Group B":"3部リーグ・グループB",
+  "Spain League 3 Group C":"スペイン3部リーグ・グループC",
+  "League 3 Group C":"3部リーグ・グループC",
+  "Italy League 2":"イタリア2部リーグ",
+  "Italy League 3 Group 1":"イタリア3部リーグ・グループ1",
+  "League 3 Group 1":"3部リーグ・グループ1",
+  "Italy League 3 Group 2":"イタリア3部リーグ・グループ2",
+  "League 3 Group 2":"3部リーグ・グループ2",
+  "Italy League 3 Group 3":"イタリア3部リーグ・グループ3",
+  "League 3 Group 3":"3部リーグ・グループ3",
+  "Italy League 3 Group 4":"イタリア3部リーグ・グループ4",
+  "League 3 Group 4":"3部リーグ・グループ4",
+  "Japan League 2":"日本2部リーグ",
+  "Japan League 3":"日本3部リーグ",
+  "Japan East League":"東日本リーグ",
+  "East League":"東日本リーグ",
+  "Japan West League":"西日本リーグ",
+  "West League":"西日本リーグ",
+  "Japan Kyushu League":"九州リーグ",
+  "Kyushu League":"九州リーグ",
+  "Argentina League 2 Buenos Aires":"アルゼンチン2部リーグ・ブエノスアイレス",
+  "League 2 Buenos Aires":"ブエノス・アイレス",
+  "Argentina League 2 Interior Zone 1":"アルゼンチン2部リーグ・地方ゾーン1",
+  "Interior Zone 1":"地方ゾーン1",
+  "Argentina League 2 Interior Zone 2":"アルゼンチン2部リーグ・地方ゾーン2",
+  "Interior Zone 2":"地方ゾーン2",
+  "Argentina League 2 Interior Zone 3":"アルゼンチン2部リーグ・地方ゾーン3",
+  "Interior Zone 3":"地方ゾーン3",
+  "Argentina League 2 Interior Zone 4":"アルゼンチン2部リーグ・地方ゾーン4",
+  "Interior Zone 4":"地方ゾーン4",
   // data.js nations
   "Ireland":"アイルランド",
   "Italy":"イタリア",
@@ -8740,7 +9175,37 @@ LANG_WORDS.ja = {
   "Take the Job":"就任する",
   "Pick For Me":"おまかせ",
   "Announce Squad":"メンバーを発表",
-  "Sim":"シミュレート",
+  // Head Coach, Stage 2 (21 Dec 2026): Play and Instant, a Test finished without you, Skip Ahead
+  "Instant":"即結果",
+  "Skip Ahead":"早送り",
+  "Skip To":"進める先",
+  "Years##how many to skip ahead":"年数",
+  "Stop For":"停止するとき",
+  "Pick For Me picks and Instant plays every Test.":"おまかせで選び、即結果で全試合を進めます。",
+  "Next Test":"次の試合",
+  "End of Window":"大会の終わり",
+  "End of Year":"年末",
+  "{0} Year":"{0}年",
+  "{0} Years":"{0}年",
+  "World Cup Squad Day":"ワールドカップのメンバー発表",
+  "A Special Skill Earned":"スター能力の獲得",
+  "Captain Retiring":"キャプテンの引退",
+  "Target Missed Twice":"目標未達が2回",
+  "Stopped for the World Cup Squad Day":"ワールドカップのメンバー発表で停止",
+  "{0} has earned a special skill":"{0}がスター能力を獲得",
+  "Your captain, {0}, has retired":"キャプテンの{0}が引退",
+  "Target missed twice running":"目標未達が2回続いた",
+  "The Full Game is needed to go on":"続けるには完全版が必要です",
+  "Finished without you":"あなた抜きで試合終了",
+  "Year {0} to Year {1}":"{0}年目から{1}年目",
+  "Target missed":"目標未達",
+  "{0} Test":"{0}試合",
+  "{0} Tests":"{0}試合",
+  "Results":"結果",
+  "No Tests played.":"試合なし。",
+  "None this time.":"今回はなし。",
+  "Debuts":"デビュー",
+  "Biggest Risers":"成長株",
   "Save Name":"名前を保存",
   // players.js and ui-players.js: several players on one phone (20 Dec 2026)
   "Couldn’t change player. Nothing was lost.":"プレーヤーを切り替えられませんでした。データは失われていません。",
@@ -8763,6 +9228,49 @@ LANG_WORDS.ja = {
   "First Name or Nickname":"名前またはニックネーム",
   "Kept on This Phone":"このスマホに保存されます",
   "Kept on This Device":"この端末に保存されます",
+  // ui-coach.js and coach-squad.js: a player’s sheet and the Key (Head Coach v2, 21 Dec 2026)
+  "Out of Position":"本職外",
+  "Growing":"成長期",
+  "Prime":"全盛期",
+  "Declining":"衰え期",
+  "A sudden burst of pace.":"一瞬で加速する。",
+  "Big hits in the tackle.":"強烈なタックル。",
+  "Fends off tacklers.":"タックラーを払いのける。",
+  "Rarely drops a pass.":"パスをほとんど落とさない。",
+  "Longer kicks, wider goal kicks.":"キックが長く、遠くからもゴールを狙える。",
+  "Tires slowly.":"疲れにくい。",
+  "Retired##a player who has stopped playing":"引退",
+  "Make Captain":"キャプテンにする",
+  "Today {0}":"今日 {0}",
+  "Starts This Year":"今年の先発",
+  "Years in Squad":"在籍年数",
+  "How the {0} Is Made":"{0}の内訳",
+  "At {0}, {1} counts most.":"{0}では{1}が最も大事。",
+  "Retired after {0} cap.":"{0}キャップで引退。",
+  "Retired after {0} caps.":"{0}キャップで引退。",
+  "At {0}.##the shirt a special skill belongs to":"{0}で。",
+  "{0} {1}, needs {2}":"{0} {1}（{2}で獲得）",
+  "Special Skills":"スター能力",
+  "None yet.##special skills":"まだなし。",
+  "{0}: earned with {1} {2}.":"{0}：{1}{2}で身につく。",
+  "Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.":"チーム全体を少し底上げする。選手シートかポジション選択でキャプテンにする。",
+  "Takes the conversions and penalties.":"コンバージョンとペナルティゴールを蹴る。",
+  "Form":"調子",
+  "In form, a little better; out of form, a little worse.":"好調なら少し上がり、不調なら少し下がる。",
+  "Special Skill":"スター能力",
+  "Earned with {0} in the skill it needs, in a shirt that has it.":"必要な能力が{0}に達すると、そのスター能力があるポジションで身につく。",
+  "How good a young player could become.":"若手がどこまで伸びるか。",
+  "Tired and Spent play below their best. A Knock misses the next Test.":"疲労と限界は本来の力を出せない。負傷は次のテストマッチを欠場。",
+  "Player Sheet: {0}":"選手シート：{0}",
+  "Key":"記号の説明",
+  "Rename":"名前を変更",
+  "{0} has it in this seven.##a special skill":"この試合のメンバーでは{0}が持っている。",
+  "None.##special skills":"なし。",
+  "{1} (Year {2})":"{1}（{2}年目）",
+  "{1} (Years {2})":"{1}（{2}年目）",
+  "Press Again to Finish Without You":"もう一度押すとあなた抜きで最後まで",
+  "Tap Again to Finish Without You":"もう一度タップであなた抜きで最後まで",
+  "Special Skill: {0}":"スター能力：{0}",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -9071,13 +9579,27 @@ for (const c of LOCAL_DATA.counties) {    // every other county, A to Z
   for (const t of shared) LOCAL_VIEW[t.id] = c.key;
   TEAM_LISTS.push({ key:c.key, tier:2, name:c.label, county:c.county, wraps:c.wraps, teams:[...c.clubs, ...shared] });
 }
+/* The world's amateur leagues (the owner, 2026-12-18: top amateur tiers only, roughly levels 2 to 4: France's Pro D2, Nationale and Nationale 2,
+   Spain's División de Honor and División de Honor B, Italy's Serie A Elite and Serie A, Japan's League One Division 2 and 3 and its top regional
+   leagues, Argentina's URBA Top 14 and Torneo del Interior A). WORLD.on reads src/clubs-world.js (written from docs/clubs-world.json by
+   tools/clubs-world.mjs): one National list per league, after every other list, each club under its country on the team screen's ladder
+   (LIST_HOME: Spain is the one with no nation's side, so its name and hemisphere are written here). A league's pools, groups or zones are
+   its groups on the ladder (slugs: their keys), and a club picked from one plays its whole list. Every name is a place, in the web game and
+   the iPhone game alike. They are off the Championship's National tier but for your own club's list (champComps, src/ui-menus.js), and no
+   career offer comes from them (NATIONAL), as none comes from England's counties. Rated by league and place (WORLD_BAND, src/ratings.js).
+   Keys never change, lists only grow. WORLD='{"on":false}' (tools/harness.mjs) is the game before them, list for list. */
+const WORLD = { on:true };
+// WORLD_TUNE
+const WORLD_DATA = WORLD.on ? worldLeagues() : { sizes:{}, shorts:{}, lists:[] };   // a function declaration in src/clubs-world.js, after this file, hoisted
+const WORLD_NEW = new Set(WORLD_DATA.lists.flatMap(l => l.clubs));   // the new clubs, rated by their league and place (localRated, src/ratings.js)
+for (const w of WORLD_DATA.lists) TEAM_LISTS.push({ key:w.key, tier:1, name:w.name, world:true, home:w.home, slugs:w.slugs, teams:w.clubs });
 /* The sides a list plays: its own, less a club LOCAL_VIEW shows under another county (Aldershot is on Surrey's list for the saves, and plays in
    Hampshire's championship and career leagues, never Surrey's: both reviews of 7c864c2 found it drawn in Surrey's while every screen showed it
    under Hampshire). Every list's own teams with LOCAL off, as 1.6. */
 for (const l of TEAM_LISTS) { const own = l.teams.filter(t => !LOCAL_VIEW[t.id] || LOCAL_VIEW[t.id] === l.key); if (own.length < l.teams.length) l.plays = own; }
 const listPlays = l => (LOCAL.view && l.plays) || l.teams;
 const POOLS = TEAM_LISTS.map(l => l.teams);   // every built-in list
-const NATIONAL = TEAM_LISTS.filter(l => l.tier === 1).map(l => l.teams);   // the national leagues: Career's transfer offers come from these
+const NATIONAL = TEAM_LISTS.filter(l => l.tier === 1 && !l.world).map(l => l.teams);   // the national leagues: Career's transfer offers come from these (never the world's amateur leagues, WORLD)
 /* Saves from before the hierarchy hold an index into the old five lists and My League (International, Local, France, Australia,
    South Africa, My League). Each goes to the list it was; anything else to International, as a bad choice always has. */
 const POOL_OLD = ['int', 'sur', 'fra', 'aus', 'rsa', 'my'];
@@ -9097,7 +9619,11 @@ const LIST_HOME = { eng:'ENG', en2:'ENG', fra:'FRA', sco:'SCO', rsa:'RSA', aus:'
 const URC_HOME = { DUB:'IRE', LIM:'IRE', BEL:'IRE', GAL:'IRE', EDI:'SCO', GLA:'SCO', CDF:'WAL', SWA:'WAL', LLA:'WAL', NPT:'WAL', TRE:'ITA', PRM:'ITA' };
 const LIST_LOCAL = ['sur', 'cty'];
 for (const l of TEAM_LISTS) if (l.county && !LIST_LOCAL.includes(l.key)) { LIST_HOME[l.key] = 'ENG'; LIST_LOCAL.push(l.key); }   // LOCAL: each county, England's
+for (const l of TEAM_LISTS) if (l.world) LIST_HOME[l.key] = l.home;   // WORLD: each league, its country's
+const COUNTRY_ONLY = { ESP:K_('Spain') };   // a country with clubs and no nation's side (WORLD): its name on the ladder (natName, src/ui-menus.js)
+if (WORLD_DATA.lists.some(l => l.home === 'ESP')) NATION_HEMI.ESP = 'north';
 const LEAGUE_SHORT = { 'English Premiership':K_('Premiership'), 'English Championship':K_('Championship'), 'Top 14':'Top 14', 'United Rugby Championship':'URC', 'Currie Cup':'Currie Cup', 'Super Rugby Pacific':'Super Rugby' };
+for (const [k, v] of Object.entries(WORLD_DATA.shorts || {})) if (!(k in LEAGUE_SHORT)) LEAGUE_SHORT[k] = v;   // WORLD: División de Honor B's groups as DHB, the Torneo del Interior A's zones as Interior A (never over the iPhone's own plain shorts)
 const LIST_GROUP = { sco:K_('Premiership'), nzl:K_('Provinces') };   // sides with no league line: Scotland's are the Scottish Premiership, New Zealand's the provinces
 const DEFAULT_TEAM = CLUBS[0];           // Farnham, as a fixture only since 1.10 (the drills' side, 2 Players' placeholder, an old save's My Team: myClubTeam): no new game starts on it
 /* Men | Women | Minis on the team screen, for the match or championship being set up; Men | Women in Career. Only the name and the
@@ -9953,6 +10479,282 @@ function localCounties() {
     },
   };
 }
+/* =========================================================
+   The world's amateur leagues: written by tools/clubs-world.mjs from docs/clubs-world.json, the research (version 1, 2026-12-21).
+   Never edited by hand: change the research and run node tools/clubs-world.mjs (its --check proves this file is what the research gives).
+   The top amateur tiers of France, Spain, Italy, Japan and Argentina (the owner, 2026-12-18: roughly levels 2 to 4), first XVs only, one
+   list per league (named by its country and level, as England 2: France 2; Buenos Aires by its region), a league's pools, groups or zones its leagues: France 52, Spain 34, Italy 46, Japan 34, Argentina 30.
+   - A club is written as data.js writes one: its kit and trim, how it plays (3 in each ability, one up and one down from its code: the
+     game's own, not the club's), and its line (2025-26; Argentina's 2026). Its rating comes from its league and place (localRated and
+     WORLD_BAND, src/ratings.js), never from the abilities here.
+   - A name is a place (a town, suburb, district or ground), in the web game and the iPhone game alike: never a company, a sponsor or a
+     professional club, and in Argentina never the club's own name. The clubs' own names stay in the research, never in the game.
+   - A kit marked a free choice has no source (or, trim, no source for its trim); every other is the club's colours as the research found
+     them, with the source of each. Sourced kits that look alike stay as sourced, as England's do.
+   - sizes: each league's table, second XVs counted, for localRated. shorts: a league's name on the web's team screen where its own is too
+     long (LEAGUE_SHORT, src/data.js). slugs: a pool's group key on the team screen.
+   One function declaration, after data.js in src/manifest.json (data.js holds 'use strict'): hoisted, so data.js calls it.
+   ========================================================= */
+function worldLeagues() {
+  return {
+    sizes:{
+      'Pro D2':16,
+      'Nationale':12,
+      'Nationale 2 Pool 1':12,
+      'Nationale 2 Pool 2':12,
+      'División de Honor':11,
+      'División de Honor B Grupo A':8,
+      'División de Honor B Grupo B':8,
+      'División de Honor B Grupo C':8,
+      'Serie A Elite':9,
+      'Serie A Girone 1':10,
+      'Serie A Girone 2':9,
+      'Serie A Girone 3':10,
+      'Serie A Girone 4':10,
+      'League One Division 2':8,
+      'League One Division 3':6,
+      'Top East League A':5,
+      'Top West A League':7,
+      'Top Kyushu League':8,
+      'URBA Top 14':14,
+      'Torneo del Interior A Zona 1':4,
+      'Torneo del Interior A Zona 2':4,
+      'Torneo del Interior A Zona 3':4,
+      'Torneo del Interior A Zona 4':4,
+    },
+    shorts:{
+      'División de Honor B Grupo A':'DHB Grupo A',
+      'División de Honor B Grupo B':'DHB Grupo B',
+      'División de Honor B Grupo C':'DHB Grupo C',
+      'Torneo del Interior A Zona 1':'Interior A Zona 1',
+      'Torneo del Interior A Zona 2':'Interior A Zona 2',
+      'Torneo del Interior A Zona 3':'Interior A Zona 3',
+      'Torneo del Interior A Zona 4':'Interior A Zona 4',
+    },
+    lists:[
+      { key:'fr2', name:K_('France 2'), home:'FRA', level:2, slugs:null, clubs:[
+        { id:'VAN', name:'Vannes', kit:'#18116e', trim:'#f2efe6', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Pro D2', place:1, w:24, d:1, l:5, pf:1092, pa:543 },
+        { id:'CLM', name:'Colomiers', kit:'#00137f', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Pro D2', place:2, w:21, d:0, l:9, pf:847, pa:522 },
+        { id:'AIX', name:'Aix-en-Provence', kit:'#1c1c1c', trim:'#f2efe6', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Pro D2', place:3, w:19, d:0, l:11, pf:905, pa:726 },
+        { id:'OYO', name:'Oyonnax', kit:'#1c1c1c', trim:'#ed2c2c', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Pro D2', place:4, w:17, d:0, l:13, pf:953, pa:659 },
+        { id:'VRO', name:'Valence Romans', kit:'#f2efe6', trim:'#1c1c1c', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Pro D2', place:5, w:19, d:0, l:11, pf:803, pa:760 },
+        { id:'BRV', name:'Brive', kit:'#f2efe6', trim:'#1c1c1c', hoops:true, pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Pro D2', place:6, w:17, d:1, l:12, pf:906, pa:642 },
+        { id:'AGE', name:'Agen', kit:'#000b4c', trim:'#f2efe6', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Pro D2', place:7, w:15, d:0, l:15, pf:796, pa:750 },
+        { id:'GRE', name:'Grenoble', kit:'#0000ff', trim:'#ff0000', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Pro D2', place:8, w:14, d:0, l:16, pf:739, pa:829 },
+        { id:'SAX', name:'Soyaux Angoulême', kit:'#59084e', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Pro D2', place:9, w:13, d:0, l:17, pf:576, pa:770 },
+        { id:'BIA', name:'Biarritz', kit:'#ff1100', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Pro D2', place:10, w:12, d:1, l:17, pf:762, pa:879 },
+        { id:'DAX', name:'Dax', kit:'#e2001a', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Pro D2', place:11, w:14, d:0, l:16, pf:706, pa:742 },
+        { id:'BEZ', name:'Béziers', kit:'#e2001a', trim:'#22427c', pace:3, power:4, handling:3, kicking:2, stamina:3, league:'Pro D2', place:12, w:12, d:0, l:18, pf:657, pa:804 },
+        { id:'NEV', name:'Nevers', kit:'#ffdb00', trim:'#1b2d52', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Pro D2', place:13, w:11, d:1, l:18, pf:760, pa:1024 },
+        { id:'AUR', name:'Aurillac', kit:'#be082e', trim:'#1b2747', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Pro D2', place:14, w:11, d:0, l:19, pf:718, pa:908 },
+        { id:'MDM', name:'Mont-de-Marsan', kit:'#ffe600', trim:'#1c1c1c', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Pro D2', place:15, w:11, d:1, l:18, pf:701, pa:950 },
+        { id:'CCS', name:'Carcassonne', kit:'#ffff00', trim:'#1c1c1c', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Pro D2', place:16, w:7, d:1, l:22, pf:572, pa:985 },
+      ] },
+      { key:'fr3', name:K_('France 3'), home:'FRA', level:3, slugs:null, clubs:[
+        { id:'ALB', name:'Albi', kit:'#f7e400', trim:'#1c1c1c', hoops:true, pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Nationale', place:1, w:21, d:0, l:5, pf:641, pa:391 },
+        { id:'NIC', name:'Nice', kit:'#eb1d26', trim:'#1c1c1c', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Nationale', place:2, w:19, d:0, l:7, pf:736, pa:451 },
+        { id:'CHB', name:'Chambéry', kit:'#1c1c1c', trim:'#ffde00', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Nationale', place:3, w:18, d:0, l:8, pf:652, pa:393 },
+        { id:'MAS', name:'Massy', kit:'#56a5ec', trim:'#1c1c1c', hoops:true, pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Nationale', place:4, w:20, d:0, l:6, pf:638, pa:438 },
+        { id:'NAR', name:'Narbonne', kit:'#ff6300', trim:'#1c1c1c', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Nationale', place:5, w:17, d:1, l:8, pf:701, pa:456 },
+        { id:'PER', name:'Périgueux', kit:'#4169e1', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Nationale', place:6, w:18, d:0, l:8, pf:625, pa:443 },
+        { id:'RNN', name:'Rouen', kit:'#1c1c1c', trim:'#d01f2e', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Nationale', place:7, w:12, d:1, l:13, pf:552, pa:458 },
+        { id:'BBR', name:'Bourg-en-Bresse', kit:'#640064', trim:'#f2efe6', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Nationale', place:8, w:10, d:3, l:13, pf:502, pa:539 },
+        { id:'BGJ', name:'Bourgoin-Jallieu', kit:'#a9dcf7', trim:'#7a003c', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Nationale', place:9, w:12, d:0, l:14, pf:496, pa:540 },
+        { id:'SRS', name:'Suresnes', kit:'#0c6a31', trim:'#1c1c1c', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Nationale', place:10, w:11, d:2, l:13, pf:534, pa:512 },
+        { id:'REN', name:'Rennes', kit:'#1c1c1c', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Nationale', place:11, w:10, d:1, l:15, pf:437, pa:528 },
+        { id:'MCQ', name:'Marcq-en-Barœul', kit:'#f6e100', trim:'#0a263d', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Nationale', place:12, w:8, d:0, l:18, pf:473, pa:638 },
+      ] },
+      { key:'fr4', name:K_('France 4'), home:'FRA', level:4, slugs:{ 'Nationale 2 Pool 1':'pool-1', 'Nationale 2 Pool 2':'pool-2' }, clubs:[
+        { id:'ORL', name:'Orléans', kit:'#1c1c1c', trim:'#fff000', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Nationale 2 Pool 1', place:1, w:15, d:0, l:7, pf:661, pa:395 },
+        { id:'LGN', name:'Langon', kit:'#e31613', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Nationale 2 Pool 1', place:2, w:15, d:0, l:7, pf:523, pa:411 },
+        { id:'SLS', name:'Salles', kit:'#e2001a', trim:'#f2efe6', hoops:true, pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Nationale 2 Pool 1', place:3, w:14, d:1, l:7, pf:541, pa:511 },
+        { id:'TYR', name:'Tyrosse', kit:'#e62418', trim:'#16304f', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Nationale 2 Pool 1', place:4, w:12, d:0, l:10, pf:541, pa:442 },
+        { id:'NTS', name:'Nantes', kit:'#f2efe6', trim:'#00703c', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Nationale 2 Pool 1', place:5, w:12, d:0, l:10, pf:521, pa:488 },
+        { id:'VDA', name:'Valence-d\'Agen', kit:'#72c0dc', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'Nationale 2 Pool 1', place:6, w:12, d:0, l:10, pf:522, pa:544 },
+        { id:'SJL', name:'St-Jean-de-Luz', kit:'#009900', trim:'#ff0000', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Nationale 2 Pool 1', place:7, w:11, d:0, l:11, pf:448, pa:481 },
+        { id:'MLN', name:'Mauléon', kit:'#ff0000', trim:'#f2efe6', pace:3, power:4, handling:3, kicking:3, stamina:2, league:'Nationale 2 Pool 1', place:8, w:10, d:2, l:10, pf:371, pa:441 },
+        { id:'GRL', name:'Graulhet', kit:'#1c1c1c', trim:'#df002b', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Nationale 2 Pool 1', place:9, w:8, d:1, l:13, pf:449, pa:522 },
+        { id:'DSD', name:'Drancy St-Denis', kit:'#0000ff', trim:'#f5c400', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Nationale 2 Pool 1', place:10, w:10, d:0, l:12, pf:481, pa:523 },
+        { id:'MMD', name:'Marmande', kit:'#0064a6', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Nationale 2 Pool 1', place:11, w:6, d:0, l:16, pf:486, pa:537 },
+        { id:'ANG', name:'Anglet', kit:'#0219b9', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Nationale 2 Pool 1', place:12, w:5, d:0, l:17, pf:372, pa:621 },
+        { id:'VIE', name:'Vienne', kit:'#87ceeb', trim:'#f2efe6', hoops:true, pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Nationale 2 Pool 2', place:1, w:14, d:0, l:8, pf:533, pa:395 },
+        { id:'MCN', name:'Mâcon', kit:'#4169e1', trim:'#d01f2e', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Nationale 2 Pool 2', place:2, w:14, d:0, l:7, pf:563, pa:429 },
+        { id:'AUC', name:'Auch', kit:'#f70007', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Nationale 2 Pool 2', place:3, w:12, d:2, l:8, pf:585, pa:405 },
+        { id:'RUM', name:'Rumilly', kit:'#ff0800', trim:'#1c1c1c', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Nationale 2 Pool 2', place:4, w:12, d:0, l:10, pf:556, pa:421 },
+        { id:'AUB', name:'Aubenas', kit:'#ffff00', trim:'#255aa6', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Nationale 2 Pool 2', place:5, w:12, d:0, l:10, pf:546, pa:487 },
+        { id:'GEN', name:'Geneva', kit:'#6e0b14', trim:'#f2efe6', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'Nationale 2 Pool 2', place:6, w:12, d:0, l:10, pf:471, pa:480 },
+        { id:'FLE', name:'Fleurance', kit:'#87ceeb', trim:'#f2efe6', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Nationale 2 Pool 2', place:7, w:12, d:0, l:10, pf:478, pa:521 },
+        { id:'NIM', name:'Nîmes', kit:'#008000', trim:'#d01f2e', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Nationale 2 Pool 2', place:8, w:10, d:1, l:11, pf:523, pa:499 },
+        { id:'VIL', name:'Villeurbanne', kit:'#74acdf', trim:'#f2efe6', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Nationale 2 Pool 2', place:9, w:10, d:0, l:12, pf:456, pa:517 },
+        { id:'LSY', name:'La Seyne-sur-Mer', kit:'#c50011', trim:'#1b2747', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Nationale 2 Pool 2', place:10, w:7, d:1, l:13, pf:397, pa:543 },
+        { id:'TRI', name:'Tricastin', kit:'#f0d000', trim:'#0000ff', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Nationale 2 Pool 2', place:11, w:7, d:0, l:15, pf:451, pa:613 },
+        { id:'LMZ', name:'Lannemezan', kit:'#ff0000', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Nationale 2 Pool 2', place:12, w:7, d:0, l:15, pf:361, pa:610 },
+      ] },
+      { key:'es1', name:K_('Spain'), home:'ESP', level:1, slugs:null, clubs:[
+        { id:'VLD', name:'Valladolid', kit:'#000080', trim:'#ffffff', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'División de Honor', place:1, w:12, d:0, l:3, pf:493, pa:301 },
+        { id:'BGS', name:'Burgos', kit:'#eecc00', trim:'#000000', hoops:true, pace:3, power:4, handling:3, kicking:2, stamina:3, league:'División de Honor', place:2, w:9, d:2, l:4, pf:540, pa:334 },
+        { id:'ACB', name:'Alcobendas', kit:'#800000', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'División de Honor', place:3, w:10, d:1, l:4, pf:430, pa:368 },   // trim a free choice
+        { id:'MCA', name:'Moncloa-Aravaca', kit:'#c2dfff', trim:'#0000ff', hoops:true, pace:2, power:3, handling:3, kicking:3, stamina:4, league:'División de Honor', place:4, w:7, d:1, l:7, pf:447, pa:390 },
+        { id:'HZA', name:'Hortaleza', kit:'#ffffff', trim:'#0000cd', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'División de Honor', place:5, w:8, d:0, l:7, pf:423, pa:426 },
+        { id:'LVJ', name:'La Vila Joiosa', kit:'#3349ff', trim:'#ffffff', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'División de Honor', place:6, w:5, d:0, l:10, pf:390, pa:547 },
+        { id:'ORZ', name:'Ordizia', kit:'#00008b', trim:'#ff0000', hoops:true, pace:2, power:4, handling:3, kicking:3, stamina:3, league:'División de Honor', place:7, w:6, d:1, l:7, pf:340, pa:362 },
+        { id:'ESL', name:'El Salvador', kit:'#ffffff', trim:'#000000', hoops:true, pace:3, power:2, handling:4, kicking:3, stamina:3, league:'División de Honor', place:8, w:7, d:0, l:7, pf:324, pa:339 },
+        { id:'SBO', name:'Sant Boi', kit:'#007eff', trim:'#ffffff', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'División de Honor', place:9, w:5, d:0, l:9, pf:313, pa:332 },
+        { id:'SVL', name:'Sevilla', kit:'#0000a5', trim:'#ffffff', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'División de Honor', place:10, w:5, d:1, l:8, pf:336, pa:461 },
+        { id:'HGU', name:'Horta-Guinardó', kit:'#00009f', trim:'#bf0030', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'División de Honor', place:11, w:3, d:0, l:11, pf:231, pa:407 },
+      ] },
+      { key:'es3', name:K_('Spain 3'), home:'ESP', level:3, slugs:{ 'División de Honor B Grupo A':'grupo-a', 'División de Honor B Grupo B':'grupo-b', 'División de Honor B Grupo C':'grupo-c' }, clubs:[
+        { id:'GTX', name:'Getxo', kit:'#ffff00', trim:'#000000', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'División de Honor B Grupo A', place:1, w:14, d:0, l:0, pf:719, pa:98 },
+        { id:'ZRZ', name:'Zarautz', kit:'#000000', trim:'#ff5d8c', pace:3, power:4, handling:3, kicking:3, stamina:2, league:'División de Honor B Grupo A', place:2, w:12, d:0, l:2, pf:498, pa:207 },
+        { id:'BLB', name:'Bilbao', kit:'#ffffff', trim:'#ff0000', hoops:true, pace:3, power:4, handling:3, kicking:2, stamina:3, league:'División de Honor B Grupo A', place:3, w:10, d:0, l:4, pf:420, pa:243 },
+        { id:'VIT', name:'Vitoria-Gasteiz', kit:'#000000', trim:'#ff0000', hoops:true, pace:3, power:2, handling:4, kicking:3, stamina:3, league:'División de Honor B Grupo A', place:4, w:6, d:0, l:8, pf:338, pa:415 },
+        { id:'STD', name:'Santander', kit:'#6fb7e6', trim:'#1b2747', pace:3, power:4, handling:3, kicking:3, stamina:2, league:'División de Honor B Grupo A', place:5, w:6, d:0, l:8, pf:296, pa:394 },   // colours a free choice
+        { id:'ARN', name:'Aranda de Duero', kit:'#f2efe6', trim:'#2050b0', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'División de Honor B Grupo A', place:6, w:4, d:0, l:10, pf:230, pa:477 },   // colours a free choice
+        { id:'PMP', name:'Pamplona', kit:'#006633', trim:'#ffffff', hoops:true, pace:3, power:3, handling:4, kicking:2, stamina:3, league:'División de Honor B Grupo A', place:7, w:3, d:0, l:11, pf:244, pa:432 },
+        { id:'OVI', name:'Oviedo', kit:'#0033cc', trim:'#ffffff', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'División de Honor B Grupo A', place:8, w:1, d:0, l:13, pf:173, pa:652 },
+        { id:'VLC', name:'Valencia', kit:'#000000', trim:'#ff0000', hoops:true, pace:4, power:3, handling:3, kicking:2, stamina:3, league:'División de Honor B Grupo B', place:1, w:13, d:0, l:1, pf:487, pa:178 },
+        { id:'AND', name:'Andorra la Vella', kit:'#0000ff', trim:'#ffff00', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'División de Honor B Grupo B', place:2, w:12, d:0, l:2, pf:532, pa:225 },
+        { id:'PBN', name:'Poblenou', kit:'#2050b0', trim:'#f2b01e', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'División de Honor B Grupo B', place:3, w:10, d:0, l:4, pf:521, pa:251 },   // colours a free choice
+        { id:'MJC', name:'Montjuïc', kit:'#000000', trim:'#ffffff', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'División de Honor B Grupo B', place:4, w:9, d:0, l:5, pf:447, pa:338 },
+        { id:'CVI', name:'Calvià', kit:'#000000', trim:'#ffffff', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'División de Honor B Grupo B', place:5, w:4, d:0, l:10, pf:308, pa:386 },
+        { id:'SIT', name:'Sitges', kit:'#02a724', trim:'#01008a', hoops:true, pace:2, power:4, handling:3, kicking:3, stamina:3, league:'División de Honor B Grupo B', place:6, w:3, d:0, l:11, pf:292, pa:529 },
+        { id:'PLM', name:'Palma', kit:'#008f39', trim:'#ffffff', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'División de Honor B Grupo B', place:7, w:3, d:0, l:11, pf:182, pa:535 },
+        { id:'LHO', name:'L\'Hospitalet', kit:'#ff7f00', trim:'#000080', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'División de Honor B Grupo B', place:8, w:2, d:0, l:12, pf:232, pa:559 },
+        { id:'SDR', name:'Soto del Real', kit:'#008000', trim:'#ffffff', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'División de Honor B Grupo C', place:1, w:12, d:0, l:2, pf:530, pa:216 },
+        { id:'SPB', name:'San Pablo', kit:'#b30000', trim:'#013220', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'División de Honor B Grupo C', place:2, w:11, d:0, l:3, pf:515, pa:236 },
+        { id:'ALH', name:'Alcalá', kit:'#ff0000', trim:'#ffffff', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'División de Honor B Grupo C', place:3, w:11, d:0, l:3, pf:425, pa:237 },
+        { id:'VKS', name:'Vallecas', kit:'#ffffff', trim:'#ff0000', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'División de Honor B Grupo C', place:4, w:8, d:0, l:6, pf:414, pa:405 },
+        { id:'JAE', name:'Jaén', kit:'#013220', trim:'#008000', hoops:true, pace:3, power:3, handling:3, kicking:4, stamina:2, league:'División de Honor B Grupo C', place:6, w:5, d:0, l:9, pf:337, pa:422 },
+        { id:'MAJ', name:'Majadahonda', kit:'#000067', trim:'#ff0000', hoops:true, pace:4, power:2, handling:3, kicking:3, stamina:3, league:'División de Honor B Grupo C', place:7, w:4, d:0, l:10, pf:312, pa:366 },
+        { id:'MAG', name:'Málaga', kit:'#2d572c', trim:'#ff69b4', hoops:true, pace:3, power:3, handling:2, kicking:3, stamina:4, league:'División de Honor B Grupo C', place:8, w:0, d:0, l:14, pf:116, pa:809 },
+      ] },
+      { key:'it2', name:K_('Italy 2'), home:'ITA', level:2, slugs:null, clubs:[
+        { id:'REM', name:'Reggio Emilia', kit:'#960018', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Elite', place:1, w:14, d:0, l:2, pf:518, pa:209 },
+        { id:'ROV', name:'Rovigo', kit:'#026ce4', trim:'#ff2832', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Serie A Elite', place:2, w:12, d:1, l:3, pf:568, pa:210 },
+        { id:'PDV', name:'Padova', kit:'#1c1c1c', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Elite', place:3, w:12, d:0, l:4, pf:507, pa:269 },
+        { id:'VIA', name:'Viadana', kit:'#f8ea1b', trim:'#1c1c1c', pace:3, power:4, handling:3, kicking:3, stamina:2, league:'Serie A Elite', place:4, w:11, d:0, l:5, pf:456, pa:310 },
+        { id:'PGA', name:'Ponte Galeria', kit:'#990066', trim:'#6fb7e6', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Serie A Elite', place:5, w:8, d:1, l:7, pf:485, pa:399 },
+        { id:'MOG', name:'Mogliano', kit:'#003366', trim:'#f2efe6', hoops:true, pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Serie A Elite', place:6, w:6, d:0, l:10, pf:339, pa:393 },
+        { id:'VIC', name:'Vicenza', kit:'#dd0000', trim:'#f2efe6', hoops:true, pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Serie A Elite', place:7, w:3, d:0, l:13, pf:336, pa:516 },
+        { id:'PCZ', name:'Piacenza', kit:'#1c1c1c', trim:'#f2efe6', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Serie A Elite', place:8, w:4, d:0, l:12, pf:231, pa:610 },
+        { id:'BLL', name:'Biella', kit:'#47a868', trim:'#ffc926', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Serie A Elite', place:9, w:1, d:0, l:15, pf:309, pa:833 },
+      ] },
+      { key:'it3', name:K_('Italy 3'), home:'ITA', level:3, slugs:{ 'Serie A Girone 1':'girone-1', 'Serie A Girone 2':'girone-2', 'Serie A Girone 3':'girone-3', 'Serie A Girone 4':'girone-4' }, clubs:[
+        { id:'PBG', name:'Parabiago', kit:'#0000aa', trim:'#ff0000', hoops:true, pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Serie A Girone 1', place:1, w:14, d:0, l:4, pf:516, pa:294 },
+        { id:'CAV', name:'Calvisano', kit:'#1c1c1c', trim:'#f5c400', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'Serie A Girone 1', place:2, w:13, d:1, l:4, pf:483, pa:358 },
+        { id:'GRU', name:'Grugliasco', kit:'#0434b1', trim:'#f2efe6', hoops:true, pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Serie A Girone 1', place:3, w:12, d:0, l:6, pf:535, pa:389 },
+        { id:'VER', name:'Verona', kit:'#555555', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 1', place:4, w:10, d:0, l:8, pf:491, pa:402 },
+        { id:'AVZ', name:'Avezzano', kit:'#f9f608', trim:'#1c1c1c', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Serie A Girone 1', place:5, w:10, d:0, l:8, pf:431, pa:433 },
+        { id:'FLA', name:'Flaminio', kit:'#00002f', trim:'#820004', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'Serie A Girone 1', place:6, w:8, d:1, l:9, pf:440, pa:490 },
+        { id:'LIV', name:'Livorno', kit:'#f2efe6', trim:'#20b010', hoops:true, pace:3, power:4, handling:3, kicking:3, stamina:2, league:'Serie A Girone 1', place:7, w:6, d:0, l:12, pf:426, pa:480 },
+        { id:'ALT', name:'Altichiero', kit:'#55aaff', trim:'#f2efe6', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Serie A Girone 1', place:8, w:7, d:0, l:11, pf:435, pa:574 },
+        { id:'SET', name:'Settimo Torinese', kit:'#f6cb00', trim:'#2050b0', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 1', place:10, w:4, d:0, l:14, pf:372, pa:591 },
+        { id:'MON', name:'Montanara', kit:'#1e3c94', trim:'#ffff00', hoops:true, pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Serie A Girone 2', place:1, w:14, d:1, l:1, pf:593, pa:354 },
+        { id:'PZA', name:'Beltrametti', kit:'#ff0000', trim:'#f2efe6', hoops:true, pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Serie A Girone 2', place:2, w:13, d:1, l:2, pf:548, pa:332 },
+        { id:'CSL', name:'Città Studi', kit:'#014da2', trim:'#01915c', pace:4, power:3, handling:2, kicking:3, stamina:3, league:'Serie A Girone 2', place:3, w:12, d:1, l:3, pf:485, pa:324 },
+        { id:'SEG', name:'Segrate', kit:'#f2efe6', trim:'#ff0000', hoops:true, pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 2', place:4, w:7, d:2, l:7, pf:463, pa:433 },
+        { id:'ALG', name:'Alghero', kit:'#ffff00', trim:'#1c1c1c', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Serie A Girone 2', place:5, w:8, d:0, l:8, pf:472, pa:409 },
+        { id:'AMU', name:'Milano', kit:'#1c1c1c', trim:'#f9dc29', hoops:true, pace:3, power:4, handling:3, kicking:3, stamina:2, league:'Serie A Girone 2', place:6, w:5, d:1, l:10, pf:392, pa:479 },
+        { id:'MOD', name:'Modena', kit:'#008000', trim:'#000080', hoops:true, pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Serie A Girone 2', place:7, w:4, d:1, l:11, pf:387, pa:442 },
+        { id:'LEC', name:'Lecco', kit:'#1699f3', trim:'#192464', hoops:true, pace:3, power:4, handling:3, kicking:2, stamina:3, league:'Serie A Girone 2', place:8, w:4, d:0, l:12, pf:314, pa:489 },
+        { id:'AOS', name:'Aosta', kit:'#f5c400', trim:'#1c1c1c', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Serie A Girone 2', place:9, w:1, d:1, l:14, pf:279, pa:671 },
+        { id:'PAE', name:'Paese', kit:'#0434b1', trim:'#ff221a', hoops:true, pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Serie A Girone 3', place:1, w:17, d:0, l:1, pf:529, pa:306 },
+        { id:'CSS', name:'Casale sul Sile', kit:'#ff0000', trim:'#f2efe6', hoops:true, pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 3', place:2, w:14, d:0, l:4, pf:509, pa:339 },
+        { id:'PES', name:'Pesaro', kit:'#f2b01e', trim:'#c8102e', hoops:true, pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Serie A Girone 3', place:3, w:13, d:1, l:4, pf:429, pa:361 },
+        { id:'SGI', name:'San Giuseppe', kit:'#e31818', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'Serie A Girone 3', place:4, w:8, d:0, l:10, pf:456, pa:456 },
+        { id:'VAL', name:'Valpolicella', kit:'#1c1c1c', trim:'#dd0000', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Serie A Girone 3', place:5, w:8, d:0, l:10, pf:467, pa:426 },
+        { id:'VLL', name:'Villorba', kit:'#f5c400', trim:'#2050b0', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Serie A Girone 3', place:6, w:7, d:0, l:11, pf:424, pa:434 },
+        { id:'RAV', name:'Ravenna', kit:'#bb0000', trim:'#1c1c1c', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Serie A Girone 3', place:8, w:5, d:0, l:13, pf:440, pa:501 },
+        { id:'BDP', name:'Badia Polesine', kit:'#01b7e6', trim:'#f2efe6', hoops:true, pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Serie A Girone 3', place:9, w:6, d:0, l:12, pf:414, pa:495 },
+        { id:'FLT', name:'Feltre', kit:'#7b1c20', trim:'#f2efe6', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Serie A Girone 3', place:10, w:4, d:1, l:13, pf:364, pa:573 },
+        { id:'CVV', name:'Civitavecchia', kit:'#f2efe6', trim:'#ff0000', pace:4, power:3, handling:2, kicking:3, stamina:3, league:'Serie A Girone 4', place:1, w:17, d:0, l:1, pf:791, pa:373 },
+        { id:'PRS', name:'Prato Sesto', kit:'#1c1c1c', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Serie A Girone 4', place:2, w:17, d:0, l:1, pf:766, pa:349 },
+        { id:'SBT', name:'San Benedetto', kit:'#ff0000', trim:'#0e3091', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Serie A Girone 4', place:3, w:11, d:0, l:7, pf:576, pa:382 },
+        { id:'LAQ', name:'L\'Aquila', kit:'#006600', trim:'#1c1c1c', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Serie A Girone 4', place:4, w:9, d:1, l:8, pf:469, pa:485 },
+        { id:'TPG', name:'Tor Pagnotta', kit:'#f2efe6', trim:'#1c1c1c', hoops:true, pace:3, power:4, handling:3, kicking:2, stamina:3, league:'Serie A Girone 4', place:5, w:8, d:2, l:8, pf:361, pa:399 },
+        { id:'FIR', name:'Firenze', kit:'#f2efe6', trim:'#5b2a86', hoops:true, pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 4', place:6, w:9, d:0, l:9, pf:415, pa:370 },
+        { id:'PGC', name:'Paganica', kit:'#c8102e', trim:'#1c1c1c', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 4', place:7, w:6, d:2, l:10, pf:352, pa:443 },
+        { id:'NAF', name:'Napoli Afragola', kit:'#2050b0', trim:'#c8102e', hoops:true, pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 4', place:8, w:5, d:0, l:13, pf:374, pa:591 },
+        { id:'ACQ', name:'Acqua Acetosa', kit:'#6bc7f9', trim:'#f2efe6', hoops:true, pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Serie A Girone 4', place:9, w:3, d:1, l:14, pf:348, pa:549 },
+        { id:'ROM', name:'Roma', kit:'#f5c400', trim:'#2050b0', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Serie A Girone 4', place:10, w:2, d:0, l:16, pf:266, pa:777 },
+      ] },
+      { key:'jp2', name:K_('Japan 2'), home:'JPN', level:2, slugs:null, clubs:[
+        { id:'KRY', name:'Kariya', kit:'#0ea8e5', trim:'#ef7b00', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'League One Division 2', place:1, w:11, d:0, l:3, pf:667, pa:340 },
+        { id:'KOT', name:'Koto', kit:'#0c306b', trim:'#f2efe6', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'League One Division 2', place:2, w:10, d:0, l:4, pf:379, pa:339 },   // trim a free choice
+        { id:'HGO', name:'Higashiosaka', kit:'#a02939', trim:'#233b6c', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'League One Division 2', place:3, w:10, d:0, l:4, pf:552, pa:423 },
+        { id:'TKT', name:'Tokatsu', kit:'#008000', trim:'#f2efe6', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'League One Division 2', place:4, w:8, d:0, l:6, pf:430, pa:336 },   // trim a free choice
+        { id:'FKO', name:'Fukuoka', kit:'#8c243c', trim:'#f5c400', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'League One Division 2', place:5, w:7, d:0, l:7, pf:385, pa:417 },
+        { id:'OSK', name:'Osaka', kit:'#ed1a3d', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'League One Division 2', place:6, w:6, d:0, l:8, pf:322, pa:454 },   // trim a free choice
+        { id:'KMI', name:'Kamaishi', kit:'#d3030c', trim:'#7f0a13', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'League One Division 2', place:7, w:3, d:0, l:11, pf:344, pa:485 },
+        { id:'HNO', name:'Shinmachi', kit:'#bf012a', trim:'#f2efe6', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'League One Division 2', place:8, w:1, d:0, l:13, pf:290, pa:575 },   // trim a free choice
+      ] },
+      { key:'jp3', name:K_('Japan 3'), home:'JPN', level:3, slugs:null, clubs:[
+        { id:'HIR', name:'Hiroshima', kit:'#ff0000', trim:'#1c1c1c', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'League One Division 3', place:1, w:14, d:0, l:1, pf:658, pa:350 },
+        { id:'SYM', name:'Sayama', kit:'#023793', trim:'#f2efe6', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'League One Division 3', place:2, w:12, d:1, l:2, pf:712, pa:246 },
+        { id:'AKS', name:'Akishima', kit:'#89c4e2', trim:'#002c75', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'League One Division 3', place:3, w:6, d:0, l:9, pf:426, pa:546 },
+        { id:'CKG', name:'Chikugo', kit:'#2a5caa', trim:'#f2efe6', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'League One Division 3', place:4, w:5, d:2, l:8, pf:377, pa:513 },   // trim a free choice
+        { id:'SKA', name:'Saka', kit:'#ea0015', trim:'#f2efe6', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'League One Division 3', place:5, w:3, d:1, l:11, pf:327, pa:572 },
+        { id:'TDA', name:'Toda', kit:'#1b3162', trim:'#ffd700', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'League One Division 3', place:6, w:3, d:0, l:12, pf:263, pa:536 },
+      ] },
+      { key:'jp4', name:K_('Japan 4'), home:'JPN', level:4, slugs:{ 'Top East League A':'east', 'Top West A League':'west', 'Top Kyushu League':'kyushu' }, clubs:[
+        { id:'KSW', name:'Kashiwa', kit:'#f2efe6', trim:'#2050b0', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Top East League A', place:1, w:8, d:0, l:0, pf:394, pa:113 },   // colours a free choice
+        { id:'OMR', name:'Omori', kit:'#0000ff', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'Top East League A', place:2, w:6, d:0, l:2, pf:297, pa:124 },   // trim a free choice
+        { id:'YMN', name:'Yamanashi', kit:'#470a22', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Top East League A', place:3, w:3, d:0, l:5, pf:119, pa:322 },   // trim a free choice
+        { id:'HCJ', name:'Hachioji', kit:'#6fb7e6', trim:'#1b2747', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'Top East League A', place:4, w:2, d:0, l:6, pf:170, pa:323 },   // colours a free choice
+        { id:'IBK', name:'Ibaraki', kit:'#ff710a', trim:'#f2efe6', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Top East League A', place:5, w:1, d:0, l:7, pf:126, pa:224 },   // trim a free choice
+        { id:'NSN', name:'Nisshin', kit:'#e8731c', trim:'#f2efe6', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Top West A League', place:1, w:5, d:0, l:1, pf:215, pa:109 },   // trim a free choice
+        { id:'OSC', name:'Osaka City', kit:'#f2b01e', trim:'#1b2747', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Top West A League', place:2, w:5, d:0, l:1, pf:208, pa:115 },   // colours a free choice
+        { id:'OSP', name:'Osaka Police', kit:'#1c1c1c', trim:'#f2efe6', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Top West A League', place:3, w:4, d:0, l:2, pf:242, pa:126 },   // trim a free choice
+        { id:'SUM', name:'Suma', kit:'#0a3890', trim:'#1c1c1c', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'Top West A League', place:4, w:3, d:0, l:3, pf:141, pa:130 },
+        { id:'KYO', name:'Kyoto', kit:'#fc0391', trim:'#1c1c1c', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Top West A League', place:5, w:2, d:0, l:4, pf:152, pa:137 },
+        { id:'NKG', name:'Nakagyo', kit:'#c2185b', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Top West A League', place:6, w:2, d:0, l:4, pf:165, pa:192 },   // colours a free choice
+        { id:'FJO', name:'Fujioka', kit:'#102040', trim:'#2050a0', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Top West A League', place:7, w:0, d:0, l:6, pf:44, pa:358 },
+        { id:'YWT', name:'Yawata', kit:'#2050b0', trim:'#e8731c', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Top Kyushu League', place:1, w:4, d:0, l:1, pf:342, pa:99 },
+        { id:'KKY', name:'Kitakyushu', kit:'#109a52', trim:'#1c1c1c', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Top Kyushu League', place:2, w:4, d:0, l:1, pf:328, pa:96 },   // colours a free choice
+        { id:'MNK', name:'Munakata', kit:'#ed1a3d', trim:'#f2efe6', pace:3, power:4, handling:3, kicking:2, stamina:3, league:'Top Kyushu League', place:3, w:4, d:0, l:1, pf:292, pa:96 },   // trim a free choice
+        { id:'KGA', name:'Koga', kit:'#5e2a84', trim:'#f2efe6', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Top Kyushu League', place:4, w:2, d:0, l:3, pf:205, pa:188 },   // colours a free choice
+        { id:'NGS', name:'Nagasaki', kit:'#1c1c1c', trim:'#f2efe6', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Top Kyushu League', place:5, w:3, d:0, l:2, pf:199, pa:148 },   // trim a free choice
+        { id:'KGS', name:'Kagoshima', kit:'#1b2747', trim:'#6fb7e6', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'Top Kyushu League', place:6, w:2, d:0, l:3, pf:109, pa:243 },   // colours a free choice
+        { id:'HKT', name:'Hakata', kit:'#e8731c', trim:'#1c1c1c', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Top Kyushu League', place:7, w:1, d:0, l:4, pf:65, pa:318 },   // colours a free choice
+        { id:'STM', name:'Satsuma', kit:'#0f5a32', trim:'#f2efe6', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Top Kyushu League', place:8, w:0, d:0, l:5, pf:43, pa:395 },   // colours a free choice
+      ] },
+      { key:'ar1', name:K_('Buenos Aires'), home:'ARG', level:2, slugs:null, clubs:[
+        { id:'BNV', name:'Benavídez', kit:'#7d1222', trim:'#ff8000', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'URBA Top 14', place:1, w:24, d:1, l:1, pf:938, pa:563 },
+        { id:'SIS', name:'Acassuso', kit:'#1c1c1c', trim:'#ffffff', hoops:true, pace:2, power:3, handling:3, kicking:3, stamina:4, league:'URBA Top 14', place:2, w:20, d:0, l:6, pf:868, pa:620 },
+        { id:'DTO', name:'Don Torcuato', kit:'#0199e4', trim:'#ffcc00', hoops:true, pace:3, power:3, handling:3, kicking:2, stamina:4, league:'URBA Top 14', place:3, w:19, d:0, l:7, pf:951, pa:678 },
+        { id:'TTG', name:'Tortuguitas', kit:'#ffffff', trim:'#ff0000', hoops:true, pace:3, power:2, handling:3, kicking:4, stamina:3, league:'URBA Top 14', place:4, w:17, d:0, l:9, pf:946, pa:608 },
+        { id:'BOL', name:'Boulogne', kit:'#ffffff', trim:'#6fb7e6', hoops:true, pace:2, power:3, handling:4, kicking:3, stamina:3, league:'URBA Top 14', place:5, w:18, d:0, l:8, pf:925, pa:654 },
+        { id:'TOL', name:'Tolosa', kit:'#009900', trim:'#ffd700', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'URBA Top 14', place:6, w:15, d:1, l:10, pf:773, pa:781 },
+        { id:'BLG', name:'Virrey del Pino', kit:'#601b27', trim:'#ffcc00', hoops:true, pace:3, power:3, handling:3, kicking:4, stamina:2, league:'URBA Top 14', place:7, w:11, d:1, l:14, pf:804, pa:808 },
+        { id:'BVI', name:'Bella Vista', kit:'#ffcc00', trim:'#000080', hoops:true, pace:3, power:3, handling:3, kicking:4, stamina:2, league:'URBA Top 14', place:8, w:11, d:0, l:15, pf:648, pa:656 },
+        { id:'VDM', name:'Villa de Mayo', kit:'#0099ff', trim:'#1c1c1c', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'URBA Top 14', place:9, w:9, d:1, l:16, pf:858, pa:844 },
+        { id:'RSR', name:'Plaza Jewell', kit:'#af003d', trim:'#87cefa', hoops:true, pace:4, power:2, handling:3, kicking:3, stamina:3, league:'URBA Top 14', place:10, w:9, d:0, l:17, pf:777, pa:983 },
+        { id:'GNT', name:'Manuel B. Gonnet', kit:'#ffdd00', trim:'#000066', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'URBA Top 14', place:11, w:8, d:0, l:18, pf:632, pa:826 },
+        { id:'VCT', name:'Victoria', kit:'#1a2d69', trim:'#ffffff', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'URBA Top 14', place:12, w:8, d:0, l:18, pf:637, pa:852 },
+        { id:'MRN', name:'Morón', kit:'#ffffff', trim:'#ff0000', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'URBA Top 14', place:13, w:8, d:0, l:18, pf:656, pa:1038 },
+        { id:'PLR', name:'Pilar', kit:'#043464', trim:'#ffffff', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'URBA Top 14', place:14, w:3, d:0, l:23, pf:493, pa:995 },
+      ] },
+      { key:'ar2', name:K_('Argentina Interior'), home:'ARG', level:2, slugs:{ 'Torneo del Interior A Zona 1':'zona-1', 'Torneo del Interior A Zona 2':'zona-2', 'Torneo del Interior A Zona 3':'zona-3', 'Torneo del Interior A Zona 4':'zona-4' }, clubs:[
+        { id:'YBU', name:'Yerba Buena', kit:'#008000', trim:'#1c1c1c', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'Torneo del Interior A Zona 1', place:1, w:5, d:0, l:1, pf:189, pa:112 },
+        { id:'LDC', name:'Luján de Cuyo', kit:'#ffffff', trim:'#00008b', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Torneo del Interior A Zona 1', place:2, w:3, d:0, l:3, pf:151, pa:127 },
+        { id:'RCE', name:'Rosario Centro', kit:'#000099', trim:'#ffff00', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Torneo del Interior A Zona 1', place:3, w:3, d:0, l:3, pf:147, pa:159 },
+        { id:'EBE', name:'El Bermejo', kit:'#ffffff', trim:'#1c1c1c', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Torneo del Interior A Zona 1', place:4, w:1, d:0, l:5, pf:94, pa:183 },   // trim a free choice
+        { id:'VWA', name:'Villa Warcalde', kit:'#ffffff', trim:'#1c1c1c', hoops:true, pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Torneo del Interior A Zona 2', place:1, w:6, d:0, l:0, pf:299, pa:68 },
+        { id:'PNA', name:'Paraná', kit:'#ffffff', trim:'#1c1c1c', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Torneo del Interior A Zona 2', place:2, w:4, d:0, l:2, pf:198, pa:83 },
+        { id:'RCU', name:'Río Cuarto', kit:'#a9a9a9', trim:'#000080', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'Torneo del Interior A Zona 2', place:3, w:1, d:0, l:5, pf:113, pa:206 },
+        { id:'RES', name:'Resistencia', kit:'#f2b01e', trim:'#1c1c1c', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Torneo del Interior A Zona 2', place:4, w:1, d:0, l:5, pf:44, pa:297 },   // colours a free choice
+        { id:'FIS', name:'Fisherton', kit:'#337700', trim:'#ffffff', hoops:true, pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Torneo del Interior A Zona 3', place:1, w:5, d:0, l:1, pf:232, pa:148 },
+        { id:'SVJ', name:'Sauce Viejo', kit:'#ffffff', trim:'#063871', hoops:true, pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Torneo del Interior A Zona 3', place:2, w:3, d:0, l:3, pf:192, pa:200 },
+        { id:'JSP', name:'Jardín Espinosa', kit:'#ff0000', trim:'#1c1c1c', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'Torneo del Interior A Zona 3', place:3, w:2, d:0, l:4, pf:156, pa:194 },
+        { id:'AAL', name:'Alto Alberdi', kit:'#ffffff', trim:'#e31c2e', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Torneo del Interior A Zona 3', place:4, w:2, d:0, l:4, pf:169, pa:207 },
+        { id:'BJA', name:'Barrio Jardín', kit:'#ffffff', trim:'#ad0312', hoops:true, pace:3, power:4, handling:3, kicking:3, stamina:2, league:'Torneo del Interior A Zona 4', place:1, w:6, d:0, l:0, pf:211, pa:123 },
+        { id:'LDE', name:'Las Delicias', kit:'#339900', trim:'#1c1c1c', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Torneo del Interior A Zona 4', place:2, w:4, d:0, l:2, pf:187, pa:112 },
+        { id:'ROE', name:'Rosario Oeste', kit:'#ffffff', trim:'#ff0000', hoops:true, pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Torneo del Interior A Zona 4', place:3, w:1, d:0, l:5, pf:153, pa:265 },
+        { id:'EBO', name:'El Bosque', kit:'#ee0000', trim:'#000066', hoops:true, pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Torneo del Interior A Zona 4', place:4, w:1, d:0, l:5, pf:129, pa:180 },
+      ] },
+    ],
+  };
+}
 /* ---------- kit designs and a third colour (1.8) ----------
    The owner, 14 Nov 2026: "Quad sections are ok and add a third colour too for completeness". A club's kit is { kit, trim, design?, third? }:
    design one of KIT_DESIGNS, third an optional third colour (a hex). hoops:true with no design reads as 'hoops', so every 1.7 save, every
@@ -10189,12 +10991,28 @@ const sumOfRated = ov => PART_SUM[ov] ?? sumOfOverall(ov);   // a rated side's a
    (61, its foot, is National League's top). LOCAL_RATED is filled before CLUB_TUNE, so CLUB_RATED=off clears it too. */
 const LOCAL_BAND = LOCAL_RERATE ? [[/^National League 1\b/, [61, 61]], [/^National League 2\b/, [61, 58]], [/^Regional 1\b/, [58, 55]], [/^Regional 2\b/, [52, 49]], [/^Counties 1\b/, [49, 46]]]
   : [[/^National League [12]\b/, [61, 61]], [/^Regional 1\b/, [61, 58]], [/^Regional 2\b/, [55, 52]], [/^Counties 1\b/, [52, 49]]];   // rerate off: 8089294's
+/* The world's amateur leagues (WORLD, src/data.js) by the same rule, each league a band under its country's professional sides and level with
+   England's band for a league of its standing (the leagues' own levels differ: Spain's top flight is amateur, Italy's and Argentina's sit
+   under professional sides the game has or has not). n is a pool's own table where a league has pools (a zone of four: its top two).
+   - A professional second tier, England 2's 64 or 61: France's Pro D2 (under the Top 14's 67 and up) and Japan's League One Division 2
+     (under its Division 1, written 67 to 75).
+   - National League 1's 61: France's Nationale and Japan's League One Division 3.
+   - National League 2's 61 or 58: France's Nationale 2 and Japan's top regional leagues (Top East, Top West, Top Kyushu).
+   - A country's amateur top flight, Scotland's Premiership's 61 or 58 (the game's own amateur top flight): Spain's División de Honor, Italy's
+     Serie A Elite (under the United Rugby Championship's Treviso and Parma, 67), Argentina's URBA Top 14 and Torneo del Interior A.
+   - The amateur level under it, Regional 1's 58 or 55: Spain's División de Honor B and Italy's Serie A.
+   Every nation stays above every club, and no world club is above a professional side of its own country. Not stepped by LOCAL rerate:
+   these were never rated on 8089294's ladder. */
+const WORLD_BAND = [[/^Pro D2$/, [64, 61]], [/^League One Division 2$/, [64, 61]], [/^Nationale$/, [61, 61]], [/^League One Division 3$/, [61, 61]],
+  [/^Nationale 2 Pool \d$/, [61, 58]], [/^Top (?:East League A|West A League|Kyushu League)$/, [61, 58]],
+  [/^División de Honor$/, [61, 58]], [/^Serie A Elite$/, [61, 58]], [/^URBA Top 14$/, [61, 58]], [/^Torneo del Interior A Zona \d$/, [61, 58]],
+  [/^División de Honor B Grupo [A-C]$/, [58, 55]], [/^Serie A Girone \d$/, [58, 55]]];
 function localRated(t) {                           // a club's overall from its league and place, or null for a league with no band here
-  const b = t && t.league && LOCAL_BAND.find(([re]) => re.test(t.league)), n = b && LOCAL_DATA.sizes[t.league];
+  const w = t && t.league && WORLD_DATA.sizes[t.league] != null, b = t && t.league && (w ? WORLD_BAND : LOCAL_BAND).find(([re]) => re.test(t.league)), n = b && (w ? WORLD_DATA.sizes : LOCAL_DATA.sizes)[t.league];
   return b && n && Number.isInteger(t.place) ? (t.place <= Math.round(7*n/12) ? b[1][0] : b[1][1]) : null;
 }
 const LOCAL_RATED = {};
-for (const t of LOCAL_NEW) LOCAL_RATED[t.id] = localRated(t);
+for (const t of [...LOCAL_NEW, ...WORLD_NEW]) LOCAL_RATED[t.id] = localRated(t);
 // CLUB_TUNE
 for (const t of ALL_TEAMS) { const ov = CLUB_RATED[t.id] ?? LOCAL_RATED[t.id]; if (ov != null) Object.assign(t, abilitiesFor(TEAM_FLAVOUR.get(t.id), sumOfRated(ov))); }
 
@@ -14493,7 +15311,7 @@ function goldenScored() { if (M.golden) M.hooter = true; }   // any score in ext
    Flat: nothing is wrong exactly; I want to feel more powerful: bigger runs, more line breaks, more tries for me".
    Who has it: a side a person plays against the CPU on Easy (levelOf 0, so Kids as well): Quick Match, Championship, Career, and in
    Pro Mode his own player (never a teammate the computer runs, proRun). Never Two Player, AI v AI, the demo, a drill, a tool's
-   balance match, Normal or Hard: edgeOn reads M.arcade, which only startMatch asks for (AI v AI, the demo, the drills and the
+   balance match, Normal or Hard, nor a Head Coach Test (M.hc: the owner, 21 Dec 2026, the edge off in Head Coach, its difficulty kept; but a Kids Head Coach Test keeps it, the owner's call the same day): edgeOn reads M.arcade, which only startMatch asks for (AI v AI, the demo, the drills and the
    tools' balance matches are never arcade), and the human must face the CPU. Every lever reads edgeOn or edgeMan and draws no random
    number of its own, so with EDGE.on false (EDGE='{"on":false}' in the harness) the game plays exactly as 90353c3, draw for draw.
    - The Line Break. Your carrier gets past the last man in front of him: no standing defender ahead of him inside a window that is
@@ -14529,7 +15347,7 @@ const EDGE = {
   brk:{ lane:15, cone:1, clear:3, fwd:2.5, line:5, stop:110 },   // the Line Break: metres across beside him and the window's widening a metre ahead, metres clear of every man, m/s forward, metres out, the hit-stop in ms
 };
 // EDGE_TUNE
-const edgeOn = t => !!(EDGE.on && M && M.arcade && !M.two && !practice && isHuman(t) && !isHuman(1 - t) && levelOf(t) === 0);   // side t: a person on Easy against the CPU, in a match he plays
+const edgeOn = t => !!(EDGE.on && M && M.arcade && !M.two && !(M.hc && !(typeof kidsLevel === 'function' && kidsLevel())) && !practice && isHuman(t) && !isHuman(1 - t) && levelOf(t) === 0);   // side t: a person on Easy against the CPU, in a match he plays; never a Head Coach Test but on Kids (the owner, 21 Dec 2026: the edge off in Head Coach, the chosen difficulty kept; Kids keep the help, with no growth bonus to exploit)
 const edgeMan = p => !!p && edgeOn(p.team) && !proRun(p);   // p is yours: in Pro Mode, your own player only
 const edgeCarry = p => M.ball.state === 'held' && M.ball.carrier === p && edgeMan(p);   // your carrier, for his pace
 const fireNeed = t => (edgeOn(t) ? EDGE.fire.need : ARCADE.fire.need);
@@ -15739,6 +16557,7 @@ function update(dt) {
 function matchUpdate(dt) {
   if (!M || M.phase === 'break' || M.phase === 'menu' || M.paused || M.over) return;
   M.stepN++;                                               // every step, close-ups included: gestureStep reads it to see a gap in a man's carry
+  if (M.hc && typeof hcLiveTick === 'function') hcLiveTick();   // a Head Coach Test: a score since its checkpoint, checkpointed (src/coach.js); draws nothing
   callsTick();                                             // On Fire after its moment's banner, and the offside men back onside (src/calls.js)
   if (M.phase === 'cut') { updateCut(dt); return; }
   const b = M.ball;
@@ -15785,11 +16604,13 @@ function endHalf() {
   if (M.demo) { M.clock = 0; M.hooter = false; restart('halfStart', rnd() < 0.5 ? 0 : 1); return; }
   if (M.half === 1) {
     sfx('long');
+    if (M.hc && typeof hcLiveMark === 'function') hcLiveMark(0.5);   // a Head Coach Test's checkpoint at half time: half of it gone, whatever the last play's length (src/coach.js)
     if (M.headless) { secondHalf(); return; }
     M.phase = 'break'; showBreak('half');
   } else if (M.half === 2 && goldenOn() && M.score[0] === M.score[1]) {
     sfx('long');
     startGolden();                                         // level: sudden death, straight from the hooter
+    if (M.hc && typeof hcLiveMark === 'function') hcLiveMark(1);   // a Head Coach Test's checkpoint: the 80 done, golden point begun (src/coach.js)
   } else {
     sfx('fulltime');
     M.phase = 'break'; M.over = true;
@@ -15812,13 +16633,16 @@ function roundRobin(teams) {
   return rounds;
 }
 function poisson(l) { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k-1; }
-function simMatch(c, h, a) {                              // pace, power, handling and kicking only: Stamina is left out on purpose, so simulated fixtures read as they always have
+/* share: the part of a match to play (1, the whole of it, unless given): each side's tries and penalties expected in proportion, the draws
+   the same in number and order, so a whole match is exactly as it always was. shareA: the away side's, when it is not the home's (a Head
+   Coach Test left early gives the side that left none of its half's last play: hcResolveLive, src/coach.js). */
+function simMatch(c, h, a, share = 1, shareA = share) {   // pace, power, handling and kicking only: Stamina is left out on purpose, so simulated fixtures read as they always have
   const H = c.teams[h], A = c.teams[a];
   const atk = n => (n.pace + n.handling)/2, def = n => (n.power + n.handling)/2;
-  const ht = poisson(clamp(2.5 + (atk(H)-def(A))*0.6 + 0.25, 0.5, 5));
-  const at = poisson(clamp(2.5 + (atk(A)-def(H))*0.6, 0.5, 5));
-  const pts = (n, t) => { let s = t*5; for (let i = 0; i < t; i++) if (rnd() < 0.5 + n.kicking*0.06) s += 2; return s + poisson(1.2 + n.kicking*0.2)*3; };
-  return { h, a, hs:pts(H, ht), as:pts(A, at), ht, at };
+  const ht = poisson(clamp(2.5 + (atk(H)-def(A))*0.6 + 0.25, 0.5, 5)*share);
+  const at = poisson(clamp(2.5 + (atk(A)-def(H))*0.6, 0.5, 5)*shareA);
+  const pts = (n, t, sh) => { let s = t*5; for (let i = 0; i < t; i++) if (rnd() < 0.5 + n.kicking*0.06) s += 2; return s + poisson((1.2 + n.kicking*0.2)*sh)*3; };
+  return { h, a, hs:pts(H, ht, share), as:pts(A, at, shareA), ht, at };
 }
 /* Six teams: yours and five others. The championship keeps its own copy, so editing a team later can't change one under way.
    The five are whoever was passed in (a random draw, at the team screen). You play the weakest of them first and the
@@ -17999,6 +18823,7 @@ const HC = {
   captain:0.04, mood:0.04,                            // the captain's lift on every ability; the mood's at its best (or worst)
   knock:0.04,                                         // the chance a starter takes a knock in a Test: out of the next one, Spent (never on Kids)
   star:95,                                            // a man's own skill for his shirt's star trait: careerAbil 4.8, a full side's star within HC.cal (TRAIT.star is 5)
+  near:85,                                            // his sheet shows his shirt's trait dimmed from here (needs HC.star): close enough to be a goal
   over:1,                                             // the most a man may grow above the nation's row in a skill, in pips
   dev:{ pts:4, rate:[1, 2, 3], prime:0.5, starts:3, decline:[3, 1, 0, 0, 2], late:32 },   // a year's growth under 24, skill points a skill on average (spread by his shirt's weights; prime: the share from 24 to 29); 1x, 2x, 3x; the starts for 3x; the decline from 30 by skill, doubled from late
   peak:24, old:30,                                    // growth until peak, decline from old
@@ -18291,6 +19116,54 @@ function hcStarsOf(xi) {
   }
   return out;
 }
+
+/* ---------- a man's sheet (src/ui-coach.js, renderHcMan) ----------
+   How his rating is made: each skill's part of it at a shirt, fresh and level. hcRating divides by the shirt's column sum (HC_W's columns do
+   not sum to 1), so skill k's part is (w_ks/Σw_s) × (40 + (ability_k − 1) × 59/4), and the five parts, rounded by the largest remainder,
+   add up exactly to the rating hcRating gives (hcOverall at his own shirt; tools/coach.mjs checks every shirt over ten thousand men).
+   [{ k, v, add }]: the skill, his 1 to 99 in it, the whole points it adds; the biggest part first. */
+function hcBreakdown(m, shirt = m.pos) {
+  const flat = { ...m, form:0, fit:0 }, sum = HC_KEYS.reduce((a, k) => a + HC_W[k][shirt - 1], 0), total = hcRating(flat, shirt);
+  const parts = HC_KEYS.map((k, i) => { const x = HC_W[k][shirt - 1]/sum*(40 + (hcManAbility(flat, shirt, k) - 1)*59/4); return { k, v:m.sk[i], add:Math.floor(x), r:x - Math.floor(x), i }; });
+  let left = total - parts.reduce((a, p) => a + p.add, 0);
+  for (const p of parts.slice().sort((a, b) => b.r - a.r || a.i - b.i)) { if (left <= 0) break; p.add++; left--; }
+  return parts.sort((a, b) => b.add - a.add || a.i - b.i).map(({ k, v, add }) => ({ k, v, add }));
+}
+/* The skill a shirt leans on most (HC_W): the fly-half's Kicking, the wing's Pace, the front row's Power, 4 and 6's Handling. */
+const hcShirtLean = shirt => HC_KEYS.reduce((a, k) => (HC_W[k][shirt - 1] > HC_W[a][shirt - 1] ? k : a), HC_KEYS[0]);
+/* Today against fresh: his rating at this shirt as he is now (hcRating), and why it differs from his Overall, in rating points, each step on
+   the last so they add up: the shirt (out of position), then his form, then his fitness. { today, parts:[{ id:'out'|'form'|'fit', d }] },
+   a step that moves nothing left out. */
+function hcReasons(m, shirt = m.pos) {
+  const base = hcOverall(m), at = hcRating({ ...m, form:0, fit:0 }, shirt), formed = hcRating({ ...m, fit:0 }, shirt), today = hcRating(m, shirt);
+  const parts = [{ id:'out', d:at - base }, { id:'form', d:formed - at }, { id:'fit', d:today - formed }].filter(p => p.d);
+  return { today, parts };
+}
+/* His special skills (TRAITS): every trait he has earned (his skill at HC.star at a shirt it fits that he plays, his own or his second), and
+   his own shirt's traits he is close to (HC.near or more, not yet HC.star), dimmed with what they need. xi (optional): the next Test's seven
+   as men, when he is in it; then they are as hcStarsOf gives the seven theirs, so his sheet and his card agree (the review, 21 Dec 2026: a
+   loosehead's sheet lit Crunch while his card had no star, Crunch being his tighthead's): one the seven gives him lit at his shirt there,
+   an earned one that fits his shirt there but went to another man dimmed with that man (held: his id).
+   [{ tr, v, on, shirt, held }]: the trait, his skill for it, earned (and his in the seven) or not, the shirt it is his at. */
+function hcTraitsOf(m, xi) {
+  const out = [], n = Array.isArray(xi) ? xi.indexOf(m) + 1 : 0, stars = n ? hcStarsOf(xi) : null;
+  for (const tr of TRAITS) {
+    const v = m.sk[HC_KEYS.indexOf(tr.skill)], mine = !!stars && (stars.get(n) || []).includes(tr.id);
+    if (mine) { out.push({ tr, v, on:true, shirt:n }); continue; }
+    const shirt = [m.pos, m.alt].find(s => s && tr.shirts.includes(s));
+    if (v >= HC.star && n && tr.shirts.includes(n)) {     // earned, and his shirt in the seven has it, but another man there holds it
+      const at = [...stars].find(([, ids]) => ids.includes(tr.id)), other = at ? xi[at[0] - 1] : null;
+      out.push({ tr, v, on:false, shirt:n, held:other ? other.id : null });
+      continue;
+    }
+    if (!shirt) continue;
+    if (v >= HC.star) out.push({ tr, v, on:true, shirt });
+    else if (shirt === m.pos && v >= HC.near) out.push({ tr, v, on:false, shirt });
+  }
+  return out;
+}
+/* Where he is in his career, by age (hcDevelop's own bands): Growing under HC.peak, Prime to HC.old, then Declining. */
+const hcStageOf = m => (m.age < HC.peak ? 'grow' : m.age < HC.old ? 'prime' : 'decline');
 /* =========================================================
    Head Coach (Stage 1): you run a national side over a four-year cycle by picking its players, and nothing else (the owner, 2026-12-20:
    "Start with international only. Slightly different approach with squad management rather than financial transfer", then "Yes, build
@@ -18331,6 +19204,22 @@ function hcStarsOf(xi) {
      world: cupRecord tells the World Cup's). No new medals in Stage 1.
    - The store: Head Coach is the Full Game's ('coach', src/store.js), year 1's Championship free on every tier (storeCoachFree); the job is
      then saved but locked, as Career is.
+   Stage 2 (Head Coach v2, the owner's decisions of 21 Dec 2026: fair layers and Skip Ahead):
+   - A Test is Play (you play it) or Instant (straight to the score: today's Sim, renamed). The job remembers the last (hc.layer). Watch is
+     not built, and has no button.
+   - Instant is seeded per fixture (hcSeedFor: the job's seed, the year, the window and the round), so the same fixture with the same seven
+     is the same result, every time; the whole of its recording (the round's other fixtures, form, fitness, the player of the match) draws
+     from that stream too. The result is locked at kick-off: a Test once started can never be played again, nor simmed instead.
+   - A played Test writes hc.live at kick-off ({ kind, round, us, them, ut, tt, t, s }: the score so far, your side first, t the share of the
+     match played, s the sheet), checkpointed at each score, at half time, when the app goes to the back and on a quit. Leaving it early
+     (Quit, the app closed, a crash) finishes it without you (hcResolveLive): the fixture's seeded simMatch scaled to the time left (the
+     last play of the half left the other side's alone), added to the checkpointed score, recorded as Instant is, with a line on its card saying so. On quit at once; otherwise as the game next loads.
+     Instant is refused while hc.live stands.
+   - The Easy edge is off in a Head Coach Test (edgeOn, src/edge.js): the chosen difficulty still applies.
+   - Skip Ahead (hcSkip): to the next Test, the end of the window, the end of the year, or 1 to 5 years, as Instant in bulk. Pick For Me
+     picks, Instant plays, close seasons run themselves, and the Full Game's refusals stop it as they stop a tap (hcAnnounce, hcSim,
+     hcAdvance, hcNewYear). It stops early (each switchable, hc.skip.stops): a World Cup Squad Day, a man earning a star trait, the
+     captain retiring, a target missed in two windows running. It saves once a year and once at the end, and returns its summary.
    ========================================================= */
 const HC_WINDOWS = { champ:K_('Championship'), summer:K_('Summer Tests'), world:K_('World Cup') };
 const HC_STAGES = ['squad', 'tests', 'done', 'close'];
@@ -18349,6 +19238,15 @@ const HC_PLACE = { win:1, two:2, three:3, four:4, spoon:5 }, HC_REACH = { pool:0
 const HC_NEWS_LINES = { debut:K_('First cap for {0}'), caps:K_('{0} reaches {1} caps'), knock:K_('{0} takes a knock and misses the next Test'),
   form:K_('{0} is in form'), met:K_('Target met: {0}'), missed:K_('Target missed: {0}') };
 let hcLast = null;                                     // the last Test's card, for the result screen: never saved (as careerLast)
+const HC_LAYERS = ['play', 'instant'];                 // the team sheet's two buttons; the job remembers the last (hc.layer). Watch comes later
+/* Skip Ahead: where it can go (the next Test, the window's end, the year's end, or 1 to 5 years), and the moments it stops for, each
+   switchable and on to start with. */
+const HC_SKIP_TO = ['test', 'window', 'year', 1, 2, 3, 4, 5];
+const HC_STOPS = { world:K_('World Cup Squad Day'), star:K_('A Special Skill Earned'), captain:K_('Captain Retiring'), target:K_('Target Missed Twice') };
+const HC_STOP_LINES = { world:K_('Stopped for the World Cup Squad Day'), star:K_('{0} has earned a special skill'), captain:K_('Your captain, {0}, has retired'),
+  target:K_('Target missed twice running'), locked:K_('The Full Game is needed to go on') };
+let hcHush = false;                                    // Skip Ahead under way: the steps' saves stand down, and it saves once a year
+const hcSave = () => { if (!hcHush) save(); };
 const hcLocker = id => { if (typeof lockerEvent === 'function') lockerEvent(id); };
 
 /* ---------- the job ---------- */
@@ -18371,7 +19269,7 @@ function hcNew(o) {
   const seed = o && Number.isInteger(o.seed) ? o.seed >>> 0 : Math.floor(rnd()*4294967296) >>> 0;
   const { men, nid } = hcPoolNew(nat, seed);
   const hc = { cat, nat:nat.id, seed, year:1, win:'champ', stage:'squad', pool:men, nid, squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null,
-    target:null, history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null };
+    target:null, history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, layer:'play', live:null, skip:hcSkipClean(null) };
   hcOpenWindow(hc);
   return hc;
 }
@@ -18466,7 +19364,7 @@ function hcAnnounce(ids) {                             // Announce Squad: the 12
   if (!hcSquadOk(hc, hc.squad)) hc.squad = hcSquadPick(hc);
   hc.stage = hcAhead(hc) ? 'tests' : 'done';
   hc.sheet = null;
-  save();
+  hcSave();
   return true;
 }
 
@@ -18535,6 +19433,15 @@ function hcBlend(hc, s) { hc = hc || headCoach; s = s || hcSheet(hc); const men 
 /* Your side for this Test: the window's copy (its name, kit and code) with the seven's abilities. hc marks it, so this week's real Form
    (realSide, src/results.js) never moves a squad of made-up men. */
 const hcSideFor = (hc, f, s) => ({ ...f.teams[f.user], ...hcBlend(hc, s), hc:true });
+/* The side as the seven you have picked would play now, for the hub's Overall (the nation's own row was shown until Head Coach v2): the
+   next Test's sheet while there is a 12, else Pick For Me's seven from the whole pool with its captain, the squad's mood level. */
+function hcSevenSide(hc) {
+  const me = hcNation(hc); if (!me) return null;
+  const side = catSide(me, hcCat(hc));
+  if (hc.squad && hcSquadOk(hc, hc.squad)) return { ...side, ...hcBlend(hc, hcSheet(hc)), hc:true };
+  const xi = hcPickSeven(hc.pool);
+  return { ...side, ...hcBlendOf(xi, hcPickCaptain(xi), 0), hc:true };
+}
 
 /* ---------- a Test ---------- */
 function hcPlay() {                                    // Play on the team sheet
@@ -18542,8 +19449,12 @@ function hcPlay() {                                    // Play on the team sheet
   if (practice || !f || hc.stage !== 'tests' || !hcOpen()) return false;
   hcKids(hc);
   const s = hcSheet(hc);
+  if (hc.live) return false;                           // a Test already started is finished without you, never kicked off again (hcResolveLive)
   if (startMatch(hcSideFor(hc, f, s), f.teams[f.opp], false, f.kind === 'world' ? { cup:'world', cupKO:f.ko } : undefined) === false) return false;
   hcArm(hc, s, f);
+  hc.layer = 'play';
+  hc.live = { kind:f.kind, round:f.round, us:0, them:0, ut:0, tt:0, t:0, s:{ xi:s.xi.slice(), c:s.c, k:s.k } };   // locked at kick-off
+  save();
   return true;
 }
 /* Straight after startMatch: this match is a Head Coach Test. The kicker and his own Kicking, the named men's stars, a fresh count of
@@ -18566,21 +19477,127 @@ function hcRecordResult() {
   const hc = headCoach, f = hcAhead(hc);
   if (!hc || !f || !M || !M.hc || M.demo || M.two || practice || M.hc.done || hc.stage !== 'tests' || f.kind !== M.hc.kind || f.round !== M.hc.round) return false;
   M.hc.done = true;
+  hc.live = null;                                      // played through: nothing to finish without you
   hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {} });
   save();
   return true;
 }
-/* Sim on the team sheet: the Test by simMatch on the seven's blend, recorded as a played one is. The card, or null. */
+/* Instant on the team sheet (Sim until Stage 2): the Test by simMatch on the seven's blend, recorded as a played one is, all of it drawn
+   from the fixture's own seeded stream (hcSeeded): the same fixture and the same seven, the same result. Refused while a Test is under
+   way or was left (hc.live: hcResolveLive finishes it). The card, or null. */
 function hcSim() {
   const hc = headCoach, f = hcAhead(hc);
-  if (practice || !f || hc.stage !== 'tests' || !hcOpen()) return null;
+  if (practice || !f || hc.stage !== 'tests' || !hcOpen() || hc.live) return null;
   hcKids(hc);
   const s = hcSheet(hc), teams = f.teams.slice();
   teams[f.user] = hcSideFor(hc, f, s);
-  const m = simMatch({ teams }, f.home, f.away), home = f.home === f.user;
-  const card = hcRecord(hc, f, home ? { us:m.hs, them:m.as, ut:m.ht, tt:m.at } : { us:m.as, them:m.hs, ut:m.at, tt:m.ht }, { s, stats:null });
+  const card = hcSeeded(hcSeedFor(hc, f.kind, f.round), () => {
+    const m = simMatch({ teams }, f.home, f.away), home = f.home === f.user;
+    return hcRecord(hc, f, home ? { us:m.hs, them:m.as, ut:m.ht, tt:m.at } : { us:m.as, them:m.hs, ut:m.at, tt:m.ht }, { s, stats:null });
+  });
+  if (!hcHush) hc.layer = 'instant';                  // Skip Ahead's Instants leave the button you last pressed as it was
+  hcSave();
+  return card;
+}
+/* A fixture's own seed: the job's seed, the year, the window and the round (for a World Cup, the cup's round), mixed. Nothing is saved for
+   it: the same fixture always has the same one. */
+function hcSeedFor(hc, kind, round) {
+  let h = ((hc && hc.seed) ^ 0x9E3779B9) >>> 0;
+  for (const v of [hc ? hc.year : 0, ['champ', 'summer', 'world'].indexOf(kind) + 2, (round | 0) + 1]) {
+    h = Math.imul(h ^ v, 0x85EBCA6B) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xC2B2AE35) >>> 0; h ^= h >>> 16;
+  }
+  return h >>> 0;
+}
+/* fn with every draw the game makes (rnd) from seed's own stream (hcRng), then rnd as it was: the Skills Duel's pattern (sduelDeal). */
+function hcSeeded(seed, fn) {
+  const was = rnd;
+  rnd = hcRng(seed);
+  try { return fn(); } finally { rnd = was; }
+}
+
+/* ---------- a Test left early: finished without you ---------- */
+/* The share of a played Test gone: each half is half of it, its last play past the hooter included (HC_LAST_PLAY), so a quit as the
+   hooter goes still leaves that play to be finished; golden point counts as the end of the 80 (its own share is L.g, hcLiveMark).
+   The last play runs until the ball is dead, up to 45s past the hooter (matchUpdate, src/movement.js), so the share stays at the hooter's
+   until the half (or golden point) actually ends: endHalf's own mark (0.5, 1) moves it on. Before (the Codex review of PR 74, 21 Dec
+   2026) it ran on to the whole half 15s past the hooter, so a Test left later in its last play had nothing left to score in, and a side
+   narrowly ahead could quit as the other attacked and keep the win.
+   HC_LAST_PLAY is what the last play is worth in match seconds, its scoring counted: Tests played by the harness's bot put 15 to 17% of a
+   120s half's scores in its last play (tools/coach.mjs measures it), 7.5% of a 240s half's and 5% of a 360s half's (about 13s of play,
+   scored in faster than the rest), so 24 leaves a quit there at least that share of the half.
+   The last play of the half you leave is the other side's alone (hcResolveLive): from the hooter a side ahead with the ball plays for time
+   (closeHalf, src/movement.js), so a Test played on is all but lost when the computer leads and has the ball, while a quit there with both
+   sides scoring in what is left gave the side behind a whole last play to come back in (the review of the fix, 21 Dec 2026: 19 quits won
+   of 79 such moments 5s past the hooter, 2 played on). The half's time before its hooter is shared as ever, and later halves in full. */
+const HC_LAST_PLAY = 24;
+const hcPeriodShare = len => (len > 0 ? clamp(Math.min(M.clock, len)/(len + HC_LAST_PLAY), 0, 1) : 0);   // the share of a period gone, held at its hooter's through the last play
+function hcLiveShare() {
+  if (!M) return 0;
+  if (M.half >= 3 || M.golden || M.over) return 1;
+  return clamp((M.half - 1)*0.5 + 0.5*hcPeriodShare(M.halfLen), 0, 1);
+}
+/* The checkpoint (hc.live) brought up to the match as it stands: at each score (hcLiveTick), half time, the app going to the back and a
+   quit. at: the least share it may say (half time's 0.5, golden point's start 1), as the share is held at the hooter's through the last
+   play (hcPeriodShare). In golden point L.g is the share of it played. Saved. Only a Head Coach Test that is still this job's next one and not yet recorded. */
+function hcLiveMark(at) {
+  const hc = headCoach, L = hc && hc.live;
+  if (!M || !M.hc || M.hc.done || M.demo || M.two || practice || !L || L.kind !== M.hc.kind || L.round !== M.hc.round) return false;
+  Object.assign(L, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1], t:Math.max(L.t, +at || 0, Math.round(hcLiveShare()*1000)/1000), len:M.halfLen });   // len: a half's length, for the last play's share (hcResolveLive)
+  if (M.golden) L.g = Math.max(L.g || 0, Math.round(hcPeriodShare(M.halfLen*ARCADE.golden.len)*1000)/1000);   // its last play counted in it, as a half's
+  save();
+  return true;
+}
+/* Once a step in a played Test (matchUpdate): a score since the checkpoint, or another twentieth of the match gone without one,
+   checkpointed. A crash or a killed app (no pagehide) loses at most that much: before, a scoreless spell was lost back to the last score or
+   half time, and that time was played again by the sim (the review, 21 Dec 2026). Draws nothing. */
+const HC_LIVE_STEP = 0.05;
+function hcLiveTick() {
+  const L = headCoach && headCoach.live;
+  if (L && M && M.hc && !M.hc.done && (L.len == null || M.score[0] !== L.us || M.score[1] !== L.them || M.tries[0] !== L.ut || M.tries[1] !== L.tt || hcLiveShare() - L.t >= HC_LIVE_STEP)) hcLiveMark();   // the first step marks the half's length too
+}
+/* A played Test left before full time, finished without you: the fixture's seeded simMatch with each side's scoring scaled to the share of
+   the match left, added to the checkpointed score, then recorded as Instant records (the round's other fixtures, form, fitness, the player
+   of the match). hc.live cleared. The card (left: true), or null with nothing to finish (a checkpoint that is not the next Test's is
+   dropped). */
+function hcResolveLive(hc) {
+  hc = hc || headCoach;
+  const L = hc && hc.live, f = hcAhead(hc);
+  if (!L) return null;
+  if (practice || !f || hc.stage !== 'tests' || f.kind !== L.kind || f.round !== L.round) { hc.live = null; return null; }
+  const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc), teams = f.teams.slice(), left = clamp(1 - L.t, 0, 1);
+  teams[f.user] = hcSideFor(hc, f, s);
+  hc.live = null;
+  const golden = L.g != null && f.kind === 'world' && f.ko && L.us === L.them;   // left level in golden point: played on to its first score
+  // what is left, each side's: the other side's all of it; yours stops at the hooter of the half (or golden point) you left, its last play
+  // theirs alone (HC_LAST_PLAY), later halves in full. A checkpoint without the half's length (before 21 Dec 2026) shares it all
+  const lp = L.len > 0 ? 0.5*HC_LAST_PLAY/(L.len + HC_LAST_PLAY) : 0, glp = L.len > 0 ? HC_LAST_PLAY/(L.len*ARCADE.golden.len + HC_LAST_PLAY) : 0;
+  const theirs = golden ? ARCADE.golden.len*0.5*clamp(1 - L.g, 0, 1) : left;
+  const mine = golden ? ARCADE.golden.len*0.5*clamp(1 - L.g - glp, 0, 1) : L.t < 0.5 ? Math.max(0, 0.5 - lp - L.t) + 0.5 : Math.max(0, 1 - lp - L.t);
+  const card = hcSeeded(hcSeedFor(hc, f.kind, f.round) ^ 0x5bd1e995, () => {
+    const home = f.home === f.user, m = simMatch({ teams }, f.home, f.away, home ? mine : theirs, home ? theirs : mine);
+    const r = home ? { us:m.hs, them:m.as, ut:m.ht, tt:m.at } : { us:m.as, them:m.hs, ut:m.at, tt:m.ht };
+    if (!golden) return hcRecord(hc, f, { us:L.us + r.us, them:L.them + r.them, ut:L.ut + r.ut, tt:L.tt + r.tt }, { s, stats:null });
+    // the first score wins it: whoever scored the more in what was left is the likelier to have scored first, a try (5) as likely as
+    // its share of his points; nobody scoring is level at its hooter, settled as a level knockout is (cupDecide, by tries then the toss)
+    const g = { us:L.us, them:L.them, ut:L.ut, tt:L.tt };
+    if (r.us + r.them > 0) {
+      const we = rnd()*(r.us + r.them) < r.us, pts = we ? r.us : r.them, tries = we ? r.ut : r.tt, isTry = rnd()*pts < tries*5;
+      if (we) { g.us += isTry ? 5 : 3; g.ut += isTry ? 1 : 0; } else { g.them += isTry ? 5 : 3; g.tt += isTry ? 1 : 0; }
+    }
+    return hcRecord(hc, f, g, { s, stats:null });
+  });
+  card.left = true;
   save();
   return card;
+}
+/* As the game loads (start, src/boot.js): a Test left when the app closed or crashed is finished now. True when one was, so its card can be
+   shown as Manage next opens (hcLeftCard, src/ui-coach.js). */
+let hcLeftNew = false;
+function hcLiveLoad() {
+  if (!headCoach || !headCoach.live) return false;
+  hcLeftNew = !!hcResolveLive(headCoach);
+  if (!hcLeftNew) save();
+  return hcLeftNew;
 }
 /* A Test's result (r: { us, them, ut, tt }, your side first) into the window, then the men: caps and starts, form, fitness and knocks,
    the player of the match and the news. o.stats: the played Test's count by shirt (pressCredit), or null for a simmed one. */
@@ -18611,24 +19628,28 @@ function hcRecord(hc, f, r, o) {
   const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
   hc.sheet = null;
   if (!hcAhead(hc)) hc.stage = 'done';
-  hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats,
-    pom:hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name), news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS) };
+  hc.live = null;
+  const pom = hcPom(hc, men.xi, o.stats, res, f.teams[f.opp].name);
+  hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats, sides:[f.teams[f.user], f.teams[f.opp]],
+    pom:pom.line, pomId:pom.id, news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS) };
   return hcLast;
 }
 /* The player of the match: in a played Test the clear best by the press's count (5 a try, 2 a goal, 1 a tackle, either side); in a simmed
-   one, on a win or a draw one of your seven by his rating, on a loss one of theirs. A line (pressLine, shown with pressSay), or null. */
+   one, on a win or a draw one of your seven by his rating, on a loss one of theirs. { line, id }: the line (pressLine, shown with pressSay)
+   or null, and your man's id when he is yours (his sheet opens from the result), else null. */
 function hcPom(hc, xi, stats, res, oppName) {
+  const ours = m => ({ line:pressLine(K_('Player of the match · {0}'), hcName(m)), id:m.id }), theirs = n => ({ line:pressLine(K_('Player of the match · {0}'), pressLine(K_('{0} No. {1}##a side’s player, by shirt number'), pressSide(oppName), n)), id:null });
   if (stats) {
     const pts = p => 5*p.tries + 2*p.goals + p.tackles, rows = Object.values(stats).sort((a, b) => pts(b) - pts(a)), top = rows[0];
-    if (!top || pts(top) < (rows[1] ? pts(rows[1]) + 1 : 1)) return null;
+    if (!top || pts(top) < (rows[1] ? pts(rows[1]) + 1 : 1)) return { line:null, id:null };
     const m = top.team === 0 ? xi[top.n - 1] : null;
-    return m ? pressLine(K_('Player of the match · {0}'), hcName(m)) : pressLine(K_('Player of the match · {0}'), pressLine(K_('{0} No. {1}##a side’s player, by shirt number'), pressSide(oppName), top.n));
+    return m ? ours(m) : theirs(top.n);
   }
-  if (res < 0) return pressLine(K_('Player of the match · {0}'), pressLine(K_('{0} No. {1}##a side’s player, by shirt number'), pressSide(oppName), 1 + Math.floor(rnd()*HC.xi)));
+  if (res < 0) return theirs(1 + Math.floor(rnd()*HC.xi));
   const w = xi.map((m, i) => (m ? Math.max(1, hcRating(m, i + 1) - 55) : 0)), sum = w.reduce((a, b) => a + b, 0);
   let x = rnd()*sum, i = 0;
   while (i < w.length - 1 && (x -= w[i]) >= 0) i++;
-  return xi[i] ? pressLine(K_('Player of the match · {0}'), hcName(xi[i])) : null;
+  return xi[i] ? ours(xi[i]) : { line:null, id:null };
 }
 
 /* ---------- the target ---------- */
@@ -18709,24 +19730,27 @@ function hcAdvance() {
   if (at >= 0 && at < cal.length - 1) { hc.win = cal[at + 1]; hcOpenWindow(hc); }
   else hcYearEnd(hc);
   hcLast = null;
-  save();
+  hcSave();
   return true;
 }
 /* The close season: retirements decided on the year just played (age, and no start this year at 30 or more while the pool is full, and
    room made for the academy), then everyone grows or declines and is a year older, then the academy (two or three, more if the pool is
    short). The report is for its one screen. */
+/* A man who retires, as the close season lists him: his name, the age he goes at, caps, shirt, and his skills and second shirt for his sheet
+   (an older save's list has no skills: his sheet then shows who he was without the breakdown). */
+const hcRetiredOf = (m, age) => ({ s:hcName(m), age, caps:m.caps, pos:m.pos, ...(m.alt && m.alt !== m.pos ? { alt:m.alt } : null), sk:m.sk.slice() });
 function hcYearEnd(hc) {
   const nat = hcNation(hc), row = hcRow(nat), retired = [];
   const crowded = () => hc.pool.length > HC.pool;
   for (const m of hc.pool.slice()) {
     const age = m.age + 1, go = rnd() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && crowded() && rnd() < 0.5);
-    if (go && hc.pool.length > HC.xi) { retired.push({ s:hcName(m), age, caps:m.caps, pos:m.pos }); hc.pool.splice(hc.pool.indexOf(m), 1); }
+    if (go && hc.pool.length > HC.xi) { retired.push(hcRetiredOf(m, age)); hc.pool.splice(hc.pool.indexOf(m), 1); }
   }
   let n = Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), HC.pool - hc.pool.length);
   while (hc.pool.length + n > HC.max) {                // no room for the academy: the oldest of those with the fewest starts this year retires
     const m = hc.pool.filter(x => x.age + 1 >= HC.peak + 5).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
     if (!m) { n = Math.max(0, HC.max - hc.pool.length); break; }
-    retired.push({ s:hcName(m), age:m.age + 1, caps:m.caps, pos:m.pos }); hc.pool.splice(hc.pool.indexOf(m), 1);
+    retired.push(hcRetiredOf(m, m.age + 1)); hc.pool.splice(hc.pool.indexOf(m), 1);
   }
   for (const m of hc.pool) hcDevelop(m, row);
   if (hc.pref) for (const k of ['c', 'k']) if (!hcMan(hc, hc.pref[k])) hc.pref[k] = null;   // your captain or kicker retired: Pick For Me's again
@@ -18740,7 +19764,7 @@ function hcNewYear() {                                 // Start Year N on the cl
   hc.year++; hc.win = 'champ';
   hcOpenWindow(hc);
   hcLast = null;
-  save();
+  hcSave();
   return true;
 }
 /* A window with nothing drawn (dropped on load): drawn again as the hub opens; a Test stage with no Test left is the window's end. */
@@ -18767,6 +19791,116 @@ function hcRename(id, s, k) {
   return true;
 }
 
+/* ---------- Skip Ahead ---------- */
+/* The stops as saved: each of HC_STOPS on unless switched off. */
+function hcSkipClean(k) {
+  const K = k && typeof k === 'object' && !Array.isArray(k) ? k : {}, S = K.stops && typeof K.stops === 'object' ? K.stops : {};
+  return { to:HC_SKIP_TO.includes(K.to) ? K.to : 'window', stops:Object.fromEntries(Object.keys(HC_STOPS).map(id => [id, S[id] !== false])) };
+}
+/* A man's star traits as his own skills earn them: each trait of his shirt (or his second shirt) whose skill is HC.star or more, as
+   hcStarsOf gives a seven theirs. */
+const hcStarIds = m => (typeof TRAITS === 'undefined' ? [] : TRAITS.filter(tr => (tr.shirts.includes(m.pos) || (m.alt && tr.shirts.includes(m.alt))) && m.sk[HC_KEYS.indexOf(tr.skill)] >= HC.star).map(tr => tr.id));
+/* Skip Ahead: Instant in bulk, to `to` (HC_SKIP_TO), Pick For Me picking every squad and every seven, close seasons running themselves,
+   stopping at the Full Game's refusals and at each stop switched on. Saves once a year and once at the end. The summary, or null when
+   it cannot start (a Test under way, practice, no job, a bad `to`):
+   { to, from:{ year, win }, at:{ year, win, stage }, stop:{ id, line } | null, stops:[{ id, line }], tests, w, d, l, windows:[{ year, kind, place, w, d, l, won, met, finish }],
+     trophies:[{ kind, year }], debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms }
+   Each window whose end the skip reached having played Tests in it, its w, d and l those Tests (so the windows add up to the skip's own),
+   its place, won, met and finish the window's as it ended; its trophies with it. stop: the first of stops, every stop that came at once
+   (a close season can see a target missed twice, the captain retiring and a special skill earned together: each is told). */
+function hcSkip(to, stops) {
+  const hc = headCoach;
+  if (practice || !hc || hc.live || !HC_SKIP_TO.includes(to)) return null;
+  hc.skip = hcSkipClean({ to, stops:stops || (hc.skip && hc.skip.stops) });
+  const on = hc.skip.stops, t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const before = new Map(hc.pool.map(m => [m.id, { ovr:hcOverall(m), caps:m.caps }]));
+  // each man's special skills as the stop counts them: the pool's as the skip starts, and an academy recruit's as he joins (the Codex
+  // review of PR 74, 21 Dec 2026: a man who joined during the skip and earned one later never stopped it), so joining with one does not stop it
+  const stars = new Map(hc.pool.map(m => [m.id, hcStarIds(m).length]));
+  const out = { to, from:{ year:hc.year, win:hc.win }, at:null, stop:null, stops:[], tests:0, w:0, d:0, l:0, windows:[], trophies:[], debuts:[], retired:[], risers:[], ms:0 };
+  const stopAt = (id, name) => { out.stops.push({ id, line:name == null ? pressLine(HC_STOP_LINES[id]) : pressLine(HC_STOP_LINES[id], name) }); out.stop = out.stops[0]; };
+  // N years from the close season: it is a year's end already, as a Squad Day is a year's start, so the new year it opens is not one of
+  // them (the review, 21 Dec 2026: 1 Year from there played no Test, stopping at the next Squad Day; End of Year from there plays the year)
+  const fromClose = hc.stage === 'close';
+  let steps = 0, years = 0, captain = null, capName = '', missed = 0, mine = { w:0, d:0, l:0 };   // mine: this skip's Tests in the window under way
+  // the stops see what came before this skip (the review, 21 Dec 2026: a skip a window at a time never stopped for a target missed twice
+  // running, and a skip from a window's end never for the captain retiring, as neither counted what it had not played itself): the
+  // windows missed running at the end of the history, and the captain as he stands (yours, else the one Pick For Me would name)
+  for (let i = hc.history.length - 1; i >= 0 && hc.history[i].met === false; i--) missed++;
+  const c0 = hc.pref && hcMan(hc, hc.pref.c) ? hc.pref.c : hc.squad && hc.stage !== 'close' ? (hcSheet(hc) || {}).c : null;
+  if (c0 != null && hcMan(hc, c0)) { captain = c0; capName = hcName(hcMan(hc, c0)); }
+  hcHush = true;
+  try {
+    for (let guard = 0; guard < 2000 && !out.stop; guard++) {
+      if (hc.stage === 'squad') {
+        if (typeof to === 'number' && years >= to) break;
+        if (steps && on.world && hc.win === 'world') { stopAt('world'); break; }
+        if (!hcAnnounce(hcSquadPick(hc))) { stopAt('locked'); break; }
+      } else if (hc.stage === 'tests') {
+        const s = hcSheet(hc);
+        if (s && hcMan(hc, s.c)) { captain = s.c; capName = hcName(hcMan(hc, s.c)); }
+        const card = hcSim();
+        if (!card) { stopAt('locked'); break; }
+        const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd';
+        out.tests++; out[res]++; mine[res]++;
+        if (to === 'test' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there
+      } else if (hc.stage === 'done') {
+        // the window's end: in the summary when this skip played Tests in it, with those Tests, and only then (the Codex review of PR 74,
+        // 21 Dec 2026: End of Window stopped here before counting it, so its summary had no window and the next skip's had this one, a
+        // Championship listed for three Summer Tests). Its place, trophy and target are the window's own, as it ended (a World Cup's how
+        // far), even where the Full Game stops the skip on its last screen. A window ended before the skip (its last screen already seen)
+        // is banked and counted towards the target, but neither listed again nor stopped for: a target missed twice stops the skip once
+        const o = hcOutcome(hc), played = mine.w + mine.d + mine.l > 0, miss = o.target && !o.met ? missed + 1 : 0;
+        if (played) {
+          out.windows.push({ year:o.year, kind:o.kind, place:o.place, w:mine.w, d:mine.d, l:mine.l, won:o.won, met:o.met, ...(o.finish ? { finish:o.finish } : null) });
+          if (o.kind === 'champ' && o.won) out.trophies.push({ kind:'league', year:o.year });
+          if (o.triple) out.trophies.push({ kind:'triple', year:o.year });
+          if (o.kind === 'world' && o.won) out.trophies.push({ kind:'world', year:o.year });
+        }
+        mine = { w:0, d:0, l:0 };
+        if ((to === 'window' || to === 'test') && steps) {   // stopped on its last screen, and for a target missed twice running if it was
+          if (on.target && played && miss >= 2) stopAt('target');
+          break;
+        }
+        if (!hcAdvance()) { stopAt('locked'); break; }
+        missed = miss;
+        const targetStop = on.target && played && missed >= 2;
+        if (hc.stage === 'close') {                     // the year's end: its retirements, and who has earned a star
+          const R = hc.report || { retired:[] };
+          out.retired.push(...R.retired);
+          for (const m of hc.pool) if (!stars.has(m.id)) stars.set(m.id, hcStarIds(m).length);   // the academy's, as they join
+          const capGone = captain != null && !hcMan(hc, captain), starMan = hc.pool.find(m => hcStarIds(m).length > stars.get(m.id));
+          for (const m of hc.pool) stars.set(m.id, Math.max(stars.get(m.id), hcStarIds(m).length));
+          // every stop that comes here, each told (the review, 21 Dec 2026: a target or the captain stopping it hid a special skill earned
+          // the same close season, as the count above has moved past it and the next skip counts from there)
+          if (targetStop) stopAt('target');
+          if (on.captain && capGone) stopAt('captain', capName);
+          if (on.star && starMan) stopAt('star', hcName(starMan));
+          if (out.stop) break;
+          if (to === 'year') { steps++; break; }
+        } else if (targetStop) { stopAt('target'); break; }
+      } else if (hc.stage === 'close') {
+        if (to === 'year' && steps) break;
+        if (!hcNewYear()) { stopAt('locked'); break; }
+        if (!(fromClose && !steps)) years++;
+        save();                                        // once a year
+      }
+      steps++;
+    }
+  } finally { hcHush = false; }
+  for (const m of hc.pool) {
+    const b = before.get(m.id);
+    if (m.caps > 0 && (!b || b.caps === 0)) out.debuts.push(hcName(m));
+    if (b && hcOverall(m) > b.ovr) out.risers.push({ s:hcName(m), pos:m.pos, from:b.ovr, to:hcOverall(m) });
+  }
+  out.risers.sort((a, b) => (b.to - b.from) - (a.to - a.from) || b.to - a.to).splice(3);
+  out.at = { year:hc.year, win:hc.win, stage:hc.stage };
+  out.ms = Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0)*10)/10;
+  hcLast = null;
+  save();
+  return out;
+}
+
 /* ---------- the save ---------- */
 const hcIntOf = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : null);
 function hcManClean(m) {
@@ -18780,6 +19914,16 @@ function hcManClean(m) {
   if (r) out.r = r;
   if (k) out.k = k;
   if (hcIntOf(m.yr, 1, 9999) != null) out.yr = m.yr;
+  return out;
+}
+/* A retired man in the close season's list: { s, age, caps, pos } as every save has it, and his second shirt and skills where it has them
+   (Head Coach v2's sheet; an older save's man loads as he was, with neither). */
+function hcRetiredClean(x) {
+  if (!x || typeof x !== 'object') return null;
+  const out = { s:nameText(x.s, SQUAD_SURNAME), age:hcIntOf(x.age, 15, 50) ?? 33, caps:hcIntOf(x.caps, 0, 9999) ?? 0, pos:hcIntOf(x.pos, 1, 7) ?? 1 };
+  const alt = hcIntOf(x.alt, 1, 7);
+  if (alt && alt !== out.pos) out.alt = alt;
+  if (Array.isArray(x.sk) && x.sk.length === HC_KEYS.length && x.sk.every(v => Number.isFinite(v))) out.sk = x.sk.map(v => clamp(Math.round(v), 1, 99));
   return out;
 }
 function hcTestsClean(t, nat) {
@@ -18796,6 +19940,17 @@ function hcTestsClean(t, nat) {
   }
   return { teams, fixtures, results, round:results.length };
 }
+/* A played Test's checkpoint as saved (hcPlay, hcLiveMark), or null: its kind and round, the score so far (your side first), the share of
+   the match played, and the sheet it kicked off with (dropped, Pick For Me's is used, when it is no longer a sheet of the 12). */
+function hcLiveClean(L, hc) {
+  if (!L || typeof L !== 'object' || Array.isArray(L) || !['champ', 'summer', 'world'].includes(L.kind)) return null;
+  const round = hcIntOf(L.round, 0, 99), us = ptsOf(L.us), them = ptsOf(L.them), ut = ptsOf(L.ut), tt = ptsOf(L.tt), t = Number.isFinite(L.t) ? clamp(L.t, 0, 1) : 0;
+  if (round == null || us == null || them == null || ut == null || tt == null) return null;
+  const S = L.s && typeof L.s === 'object' ? L.s : null, s = S && Array.isArray(S.xi) && hcSheetOk(hc, S) ? { xi:S.xi.slice(), c:S.c, k:S.k } : null;
+  const g = Number.isFinite(L.g) ? clamp(L.g, 0, 1) : null;   // golden point's share played, when it was left in golden point
+  const len = Number.isFinite(L.len) && L.len > 0 ? Math.min(L.len, 3600) : null;   // a half's length in seconds, for the last play's share
+  return { kind:L.kind, round, us, them, ut, tt, t, s, ...(g == null ? null : { g }), ...(len == null ? null : { len }) };
+}
 /* A saved job, rebuilt and checked; null for one that cannot be played (no nation of its category, too few men). Never throws: anything
    else broken is put right (a window dropped is drawn again as the hub opens, hcRepair). A save without one loads as it did. */
 function cleanCoach(c) {
@@ -18810,7 +19965,7 @@ function cleanCoach(c) {
     let stage = HC_STAGES.includes(c.stage) ? c.stage : 'squad';
     const hc = { cat, nat:nat.id, seed:Number.isInteger(c.seed) && c.seed >= 0 ? c.seed >>> 0 : 0, year:hcIntOf(c.year, 1, 9999) ?? 1, win, stage, pool,
       nid:Math.max(hcIntOf(c.nid, 0, 1e6) ?? 0, ...pool.map(m => m.id)), squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null, target:null,
-      history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null };
+      history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, layer:HC_LAYERS.includes(c.layer) ? c.layer : 'play', live:null, skip:hcSkipClean(c.skip) };
     const P = c.pref && typeof c.pref === 'object' ? c.pref : {};
     hc.pref = { c:ids.has(P.c) ? P.c : null, k:ids.has(P.k) ? P.k : null };   // the captain and kicker you picked, while they are in the pool
     if (stage !== 'close') {
@@ -18821,9 +19976,10 @@ function cleanCoach(c) {
       if (hc.squad && c.sheet && hcSheetOk(hc, c.sheet)) hc.sheet = { xi:c.sheet.xi.slice(), c:c.sheet.c, k:c.sheet.k };
       const t = c.target;
       if (t && typeof t === 'object' && (t.id in HC_TARGET || t.id === 'summer')) hc.target = t.id === 'summer' ? { id:'summer', n:hcIntOf(t.n, 1, HC_SUMMER.tests) ?? 1 } : { id:t.id };
+      hc.live = hcLiveClean(c.live, hc);              // a Test left mid-match: finished without you as the game loads (hcLiveLoad)
     } else if (c.report && typeof c.report === 'object') {
       const R = c.report;
-      hc.report = { year:hcIntOf(R.year, 1, 9999) ?? hc.year, retired:(Array.isArray(R.retired) ? R.retired : []).slice(0, 12).map(x => x && typeof x === 'object' ? { s:nameText(x.s, SQUAD_SURNAME), age:hcIntOf(x.age, 15, 50) ?? 33, caps:hcIntOf(x.caps, 0, 9999) ?? 0, pos:hcIntOf(x.pos, 1, 7) ?? 1 } : null).filter(x => x && x.s),
+      hc.report = { year:hcIntOf(R.year, 1, 9999) ?? hc.year, retired:(Array.isArray(R.retired) ? R.retired : []).slice(0, 12).map(hcRetiredClean).filter(x => x && x.s),
         academy:(Array.isArray(R.academy) ? R.academy : []).filter(id => ids.has(id)).slice(0, 12) };
     }
     if (Array.isArray(c.history)) for (const h of c.history.slice(-HC_HISTORY)) {
@@ -27532,7 +28688,7 @@ function navLayer() {                                      // the top layer: the
 }
 function navCands(layer) {
   const out = [];
-  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"]')) {   // .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
+  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-shirt, .hr-player, .hy-player')) {   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the team sheet's shirts, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
     if (el.disabled || el.hidden || el.getAttribute('aria-disabled') === 'true' || (el.closest && el.closest('[hidden]'))) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
     out.push(el);
@@ -27761,10 +28917,12 @@ function exitMatch() {
   if (practice) { practiceLeave(); return; }
   const wasChamp = M && M.champ, wasCareer = M && M.career, wasCup = M && M.cup, wasHc = !!(M && M.hc);
   const completed = !!(M && !M.auto && !M.headless && !M.demo && (wasCareer ? M.careerDone : M.hc?.done));
+  const left = wasHc && !completed && !M.demo && typeof hcLiveMark === 'function' && hcLiveMark();   // a Head Coach Test quit: its score and time now, then finished without you (hcResolveLive), never left open to play again or sim
   setTwo(false);                                           // the menus are one player's again; the join screen switches the seats back on
   series = { w:[0, 0], d:0 }; navOnly = null;              // a two-player series ends with the visit to the menu
   startDemo();
   if (wasHc && typeof hcBack === 'function') {
+    if (left && typeof hcResolveLive === 'function') hcResolveLive();
     hcBack();
     if (completed && hcLast?.news.some(line => line.k === HC_NEWS_LINES.debut)) menuSound('applause', 0);
   }
@@ -28688,11 +29846,11 @@ let quitArmed = false;
 $('b-pause').addEventListener('click', pause);
 $('pz-resume').addEventListener('click', resume);
 $('pz-quit').addEventListener('click', () => {
-  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : T_('Tap Again to Quit'); return; }
+  if (!quitArmed) { quitArmed = true; confirmArm(); $('pz-quit').textContent = isDesk() ? (practice ? T_('Press Again to Leave') : M.hc ? T_('Press Again to Finish Without You') : T_('Press Again to Quit')) : practice ? T_('Tap Again to Leave') : M.hc ? T_('Tap Again to Finish Without You') : T_('Tap Again to Quit'); return; }   // a Head Coach Test is not thrown away by a quit: it is played on to its end without you, from the score as it stands (src/coach.js hcResolveLive), and the second press says so
   if (confirmSoon()) return;
   if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });
-function pageHidden() { releaseAll(); pause(); }           // an app switch, the Home swipe, a call or the lock: nothing held can stick, as on a blur (an iPhone may never send the thumb's lift, and a home-screen app may send no blur)
+function pageHidden() { releaseAll(); pause(); if (M && M.hc && typeof hcLiveMark === 'function') hcLiveMark(); }   // a Head Coach Test's checkpoint too: closed from the back, it is finished from here (src/coach.js)           // an app switch, the Home swipe, a call or the lock: nothing held can stick, as on a blur (an iPhone may never send the thumb's lift, and a home-screen app may send no blur)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pageHidden(); });
 window.addEventListener('pagehide', pageHidden);
 const uprightPhone = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
@@ -29315,7 +30473,7 @@ $('b-my').addEventListener('click', () => { ac(); profileOpen(); });   // My Pro
    Counties and My League. Each goes to the team screen with only that competition's sides. All of it is the Full Game's (src/store.js). */
 let homeTier = null;                                       // the tier on show, while the game runs: first the one My Team's club is on
 const champComps = tier => (tier === 0 ? [['int', K_('Championship')], ['world', K_('World Cup')], ['tour', K_('Home Nations Tour')]]
-  : tier === 1 ? TEAM_LISTS.filter(l => l.tier === 1).map(l => [l.key, l.name])
+  : tier === 1 ? TEAM_LISTS.filter(l => l.tier === 1 && (!l.world || l.key === myPool())).map(l => [l.key, l.name])   // the world's amateur leagues (WORLD): only your own club's
   : LOCAL.on ? [...(myCounty() ? [[myCounty(), TEAM_LISTS.find(l => l.key === myCounty()).name], ['county', K_('Other County')]] : [['county', K_('Pick Your County')]]), ...(importLeague ? [[IMPORT_POOL, K_('My League')]] : [])]   // no club (1.10): Pick Your County, the Filter on the County column
   : [...TEAM_LISTS.filter(l => l.tier === 2).map(l => [l.key, l.name]), ...(importLeague ? [[IMPORT_POOL, K_('My League')]] : [])]);
 /* LOCAL (the owner, 14 Nov 2026, Build): Local's competitions are your county, Other County and My League. Your county is the one My Team's
@@ -29513,7 +30671,7 @@ const pickKey = t => (!t ? '' : t.act ? '+' + t.act : keyOf(t));
 /* A side Quick Match does not play on this tier (storeTeamFree, src/store.js): shown with the lock, and its Pick opens the Unlock card (All Teams). */
 const pickPaid = t => pickMode === 'quick' && typeof storeTeamFree === 'function' && !storeTeamFree(t, pickCat());
 const motionOn = () => { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-const natName = id => (NATIONS.find(n => n.id === id) || { name:String(id) }).name;
+const natName = id => (NATIONS.find(n => n.id === id) || { name:COUNTRY_ONLY[id] || String(id) }).name;   // Spain, which has clubs and no nation's side (WORLD), by COUNTRY_ONLY's name
 const pickSlug = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const pickHome = (list, t) => (list === 'cel' ? URC_HOME[t.id] : LIST_HOME[list]) || null;   // a club's country
 /* The countries with something to show, in the category's own table order, then any with clubs only (Japan, for the women). One with
@@ -29527,7 +30685,9 @@ function pickCountries(cat, every) {
 /* A country's club groups, in TEAM_LISTS order (so Local's Surrey and Counties come last): each list's sides from that country, cut by
    league where every side has one and they differ (South Africa), named for the competition they all share, else LIST_GROUP's name, else
    Clubs; Local's lists keep their own names. LOCAL: Surrey, then every other county A to Z, each named by its label, Counties hidden (its
-   sides are Surrey's), a club under the county LOCAL_VIEW gives it (Aldershot, Hampshire), each county in its pyramid's order (pickLevel). */
+   sides are Surrey's), a club under the county LOCAL_VIEW gives it (Aldershot, Hampshire), each county in its pyramid's order (pickLevel).
+   WORLD: a world league's pools, groups or zones are its groups (Nationale 2's two pools), keyed by the list's own slugs, which fit a save's
+   group key where the pool's name would not. */
 const pickLevel = t => (t.league ? compOwnLevel(t) || 99 : 5.5);   // a club's level for a county's order; one with no line (Quins, rated with Farnham) after Regional 1
 const pickLocalOrder = ts => ts.map((t, i) => ({ t, i })).sort((a, b) => pickLevel(a.t) - pickLevel(b.t) || (a.t.place || 0) - (b.t.place || 0) || a.i - b.i).map(x => x.t);
 function pickClubGroups(home) {
@@ -29541,7 +30701,7 @@ function pickClubGroups(home) {
     for (const lg of split ? leagues : ['']) {
       const ts = split ? teams.filter(t => t.league === lg) : teams;
       const name = local ? l.name : ts.every(t => t.league && t.league === ts[0].league) ? LEAGUE_SHORT[ts[0].league] || ts[0].league : LIST_GROUP[l.key] || K_('Clubs');
-      out.push({ key:[l.key, ...(l.key === 'cel' ? [home.toLowerCase()] : []), ...(split ? [pickSlug(name)] : [])].join('.'), list:l.key, home, local, name, ...(l.county ? { county:l.county, wraps:!!l.wraps } : {}), teams:ts });
+      out.push({ key:[l.key, ...(l.key === 'cel' ? [home.toLowerCase()] : []), ...(split ? [(l.slugs && l.slugs[lg]) || pickSlug(name)] : [])].join('.'), list:l.key, home, local, name, ...(l.county ? { county:l.county, wraps:!!l.wraps } : {}), teams:ts });
     }
   }
   return out;
@@ -37597,19 +38757,34 @@ function careerLifePick(i) {                         // a tap on a choice: its e
    - The hub (s-coach): the next fixture, one button (Pick Squad on Squad Day, then Pick Team for each Test), Squad and Table under it,
      and the job on the left: the nation, the year, the target and the record. A window's end (s-coach-end) and the close season
      (s-coach-close) take the hub's place while they are due.
-   - Squad Day (s-coach-squad): the pool by shirt, the 12 already picked (Pick For Me's), a tap in or out, Announce Squad at 12. The same
-     screen from the hub's Squad shows the pool, and a tap opens a man's page (s-coach-player): his skills, and his name to change.
+   - Squad Day (s-coach-squad): the pool by shirt, the 12 already picked (Pick For Me's), each man's tick box picking or dropping him, a
+     tap anywhere else on his row opening his sheet, Announce Squad at 12. The same screen from the hub's Squad shows the pool, and a tap
+     opens his sheet.
+   - A man's sheet (s-coach-player, Head Coach v2 Stage 1, the owner, 2026-12-21): his rating as five parts that add up to it (hcBreakdown),
+     today's number and why it differs (hcReasons), his second shirt, his special skills (hcTraitsOf: earned lit, his shirt's close ones
+     dimmed with what they need), his stage (Growing, Prime, Declining) and a young man's potential, Make Captain where he is in the next
+     Test's seven, and his name to change behind Rename. It opens from a Squad Day row, the shirt picker's info buttons, the player of the
+     match and the close season's names, and Back returns to where it was opened (hkManFrom).
+   - The Key (m-hkey): every mark on the job's screens named, from the ? on Squad Day, the team sheet and a man's sheet; a one-line legend
+     under the team sheet.
    - The team sheet (s-coach-sheet): seven shirt cards, Pick For Me's already, and the goal kicker's card. A shirt whose man is Tired or
-     Spent, or who stands in for a first choice who is (or has a knock), is amber. A tap on a shirt lists the two or three who can wear it;
-     C moves the captain's armband; the kicker's card lists the best kickers in the seven. Play, and a smaller Sim.
+     Spent, or who stands in for a first choice who is (or has a knock), is amber. A tap on a shirt lists the two or three who can wear it,
+     each with an info button to his sheet, and Make Captain for the man in it; the captain's card alone wears the Captain armband (until
+     Head Coach v2 every card had a C to tap); a gold star marks a man with a special skill; the kicker's card lists the best kickers in the
+     seven. Play, and a smaller Sim.
    - The result (s-coach-result): the score, the player of the match, at most two news lines, Next.
    - Kids (kidsLevel): Pick For Me is on: the 12 and the seven are shown, not changed, and Pick For Me's buttons are gone. No knocks and
      nobody Spent (coach-squad.js), and no line here names a man left out.
    - The store: the job is the Full Game's ('coach'), year 1's Championship free (storeCoachFree), as Career's first season is. A locked
      job stays saved, Manage marked locked, and Manage opens the Unlock card, as a locked Career does; a new job is always free. The
      card closes Back to Head Coach.
+   - Stage 2 (21 Dec 2026): the team sheet's Play and Instant (Sim renamed), the one last pressed in yellow (hc.layer). A Test quit, or
+     closed with the app, is finished without you: its card says so, after the quit or as Manage next opens. The hub's Skip Ahead
+     (s-coach-skip: where to, and the stops) and its summary (s-coach-skipped).
    ========================================================= */
 let hkDraft = null, hkSel = null, hkSquadMode = 'view', hkShirt = 0, hkManId = null, hkResetArmed = false, hkFix = null;
+let hkManFrom = null, hkMan = null, hkManAt = -Infinity, hkPanelAt = -Infinity, hkResultAt = -Infinity, hkCloseAt = -Infinity, hkKeyAt = -Infinity, hkKeyBack = null;   // the sheet's caller and its man (a retired one is not in the pool); when each screen or panel last came up (careerTapEarly)
+let hkHubAt = -Infinity, hkSheetAt = -Infinity, hkEndAt = -Infinity;   // when the hub, the team sheet and a window's end last came up: a double tap on whatever opened them (Continue, Back, Pick Team) never lands on their own buttons (careerTapEarly)
 const hkKids = () => typeof kidsLevel === 'function' && kidsLevel();
 const hkMe = hc => catSide(hcNation(hc), hcCat(hc));   // the side as shown: named for its category
 const hkFitWord = m => T_(HC_FIT_NAMES[clamp(m.fit, 0, 2)]);
@@ -37699,25 +38874,29 @@ function hcHubOpen(advanced = false) {
   if (!storeCoachFree() && !storeGate('coach', hcHubOpen)) return;   // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
   const fixed = hcRepair(hc), kids = hcKids(hc);       // a window dropped on load: drawn again now; Kids switched on: its rules now
   if (fixed || kids) save();
+  if (hcLeftNew) {                                     // a Test left when the app closed, finished without you as it loaded (hcLiveLoad): its card first
+    hcLeftNew = false;
+    if (hcLast && hcLast.left) { hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
+  }
   hkShirt = 0; hkResetArmed = false;
-  if (hc.stage === 'done') { renderHcEnd(); careerShow('s-coach-end'); return; }
+  if (hc.stage === 'done') { hkEndAt = performance.now(); renderHcEnd(); careerShow('s-coach-end'); return; }
   if (hc.stage === 'close') {
-    renderHcClose(); careerShow('s-coach-close');
+    hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close');
     if (advanced === true && hc.report?.retired?.length) menuSound('applause', 1);
     return;
   }
-  renderHc(); careerShow('s-coach');
+  renderHc(); careerShow('s-coach'); hkHubAt = performance.now();
   if (advanced === true && hc.stage === 'squad' && hc.target) menuSound('message');
 }
 const hcEyebrow = hc => sideName(hkMe(hc)) + ' · ' + T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ);
 /* The window's own draw: a Championship's table, the Summer Tests' three, or the World Cup's pools and knockouts. */
 const hcTableName = hc => (hc.cup ? careerDrawName(hc.cup) : hc.tests ? T_('Summer Tests') : T_('Table##league'));
 function hcCardHtml(hc) {
-  const me = hkMe(hc), T = hc.totals;
+  const me = hkMe(hc), T = hc.totals, ovr = overallOf(hcSevenSide(hc) || me);   // the seven you have picked, as the team sheet's shirt shows it (the nation's own row until Head Coach v2)
   const stat = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit>${lbl}</span><b>${v}</b></span>`;
   return `<div class="cr-id"><span class="cr-shirt">${jersey(me)}</span>
       <div class="cr-who"><p class="eyebrow" data-fit="wrap">${T_('Head Coach')} · ${T_('Year {0}', hc.year)}</p><h3 data-fit="wrap">${esc(sideName(me))}</h3>${careerCabinetHtml({ trophies:hc.trophies })}</div>
-      <span class="cr-ovr" aria-label="${T_('Overall {0}', overallOf(me))}"><b>${overallOf(me)}</b><span>${T_('Overall')}</span></span></div>
+      <span class="cr-ovr" aria-label="${T_('Overall {0}', ovr)}"><b>${ovr}</b><span>${T_('Overall')}</span></span></div>
     ${hc.target ? `<div class="hk-target"><span class="lbl">${T_('Target')}</span><b data-fit="wrap">${esc(hcTargetText(hc.target))}</b></div>` : ''}
     <div class="hk-stats">${stat(T_('Tests'), T.tests)}${stat(T_('Won'), T.won)}${stat(T_('Drawn'), T.drawn)}${stat(T_('Lost'), T.lost)}</div>`;
 }
@@ -37733,18 +38912,24 @@ function renderHc() {
   $('hk-table').textContent = hcTableName(hc);
   $('hk-reset').textContent = T_('Start Fresh'); hkResetArmed = false;
 }
-$('hk-play').addEventListener('click', () => { if (headCoach && headCoach.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); });
-$('hk-squad').addEventListener('click', () => hcSquadOpen('view'));
-$('hk-table').addEventListener('click', hcTableOpen);
-$('hk-back').addEventListener('click', () => goHome($('b-manage')));   // back on Manage, as New's Back
-$('hk-reset').addEventListener('click', () => {         // a second tap ends the job, as Career's Start Fresh
+/* Every button of the hub held for a moment after it comes up (hkHubAt): a double tap on Next, Continue or Announce Squad never lands on
+   Pick Team, Squad, Skip Ahead or Back (the review of Head Coach v2, 21 Dec 2026: Skip Ahead's Continue tapped twice opened the team sheet). */
+const hkHub = f => e => { if (!careerTapEarly(e, hkHubAt)) f(e); };
+$('hk-play').addEventListener('click', hkHub(() => { if (headCoach && headCoach.stage === 'squad') hcSquadOpen('pick'); else hcSheetOpen(); }));
+$('hk-squad').addEventListener('click', hkHub(() => hcSquadOpen('view')));
+$('hk-table').addEventListener('click', hkHub(hcTableOpen));
+$('hk-skip').addEventListener('click', hkHub(hcSkipOpen));
+$('hk-back').addEventListener('click', hkHub(() => goHome($('b-manage'))));   // back on Manage, as New's Back
+$('hk-reset').addEventListener('click', e => {          // a second tap ends the job, as Career's Start Fresh
+  if (careerTapEarly(e, hkHubAt)) return;
   if (!hkResetArmed) { hkResetArmed = true; confirmArm(); $('hk-reset').textContent = T_('Tap Again to Start Fresh'); return; }
   if (confirmSoon()) return;
   hkResetArmed = false; hcEnd(); goHome();
 });
 
 /* ---------- Squad Day, and the squad ---------- */
-/* mode 'pick' on Squad Day: the 12 picked, a tap in or out, Announce Squad at 12. 'view' from the hub: the pool, a tap opens a man. */
+/* mode 'pick' on Squad Day: the 12 picked, each man's tick box in or out, Announce Squad at 12; a tap anywhere else on his row opens his
+   sheet (the owner, 2026-12-21). 'view' from the hub: the pool, a tap opens a man. */
 let hkSquadAt = -Infinity;                             // when the squad screen last came up: a double tap on Pick Squad takes nobody out (careerTapEarly, src/career-life.js)
 function hcSquadOpen(mode) {
   const hc = headCoach; if (!hc) return;
@@ -37765,16 +38950,20 @@ function renderHcSquad() {
   for (let s = 1; s <= HC.xi; s++) {
     const men = hc.pool.filter(m => m.pos === s).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id);
     cols.push(`<div class="hq-col"><p class="hq-head"><b>${s}</b><span class="lbl" data-fit>${hkShirtName(s)}</span></p>${men.map(m => {
-      const on = pick ? hkSel.has(m.id) : squad.has(m.id), tired = !pick && (m.fit > 0 || m.knock);
-      return `<button class="hq-man${on ? ' in' : ''}${tired ? ' amber' : ''}" data-id="${m.id}"${pick ? ` aria-pressed="${on}"` : ''}${pick && kids ? ' disabled' : ''}><span class="nm" data-fit>${esc(hcName(m))}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${hkForm(m)}${hkPot(m)}${tired ? `<em>${m.knock ? T_('Knock') : hkFitWord(m)}</em>` : ''}</span></button>`;
+      const on = pick ? hkSel.has(m.id) : squad.has(m.id), tired = !pick && (m.fit > 0 || m.knock), name = esc(hcName(m));
+      const row = `<span class="nm" data-fit>${name}</span><span class="hq-meta"><b>${hcOverall(m)}</b>${hkForm(m)}${hkPot(m)}${tired ? `<em>${m.knock ? T_('Knock') : hkFitWord(m)}</em>` : ''}</span>`;
+      if (!pick) return `<button class="hq-man hq-row${on ? ' in' : ''}${tired ? ' amber' : ''}" data-id="${m.id}">${row}</button>`;
+      return `<div class="hq-man hq-pick${on ? ' in' : ''}"><button class="hq-row" data-id="${m.id}">${row}</button><button class="hq-tick" data-tick="${m.id}" aria-pressed="${on}" aria-label="${esc(T_('Pick {0}', hcName(m)))}"${kids ? ' disabled' : ''}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></button></div>`;
     }).join('')}</div>`);
   }
   $('hq-cols').innerHTML = cols.join('');
-  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-id]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcSquadTap(+b.dataset.id); });
+  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-id]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcManOpen(+b.dataset.id, { to:pick ? 'squad' : 'view' }); });
+  for (const b of $('hq-cols').querySelectorAll ? $('hq-cols').querySelectorAll('[data-tick]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcSquadTap(+b.dataset.tick); });
   careerFit($('s-coach-squad'));
 }
+/* A man's tick box on Squad Day: in or out of the 12 (from the hub's Squad, where there is none, his sheet). */
 function hcSquadTap(id) {
-  if (hkSquadMode !== 'pick') { hcManOpen(id); return; }
+  if (hkSquadMode !== 'pick') { hcManOpen(id, { to:'view' }); return; }
   if (hkKids()) return;
   if (hkSel.has(id)) hkSel.delete(id); else hkSel.add(id);
   if (hkSel.size === HC.squad) hcSquadSet([...hkSel]);   // kept as it is picked, so leaving and coming back finds it
@@ -37789,40 +38978,175 @@ $('hq-go').addEventListener('click', e => {
 });
 $('hq-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSquadAt)) hcHubOpen(); });
 
-/* ---------- a man, and his name ---------- */
-function hcManOpen(id) {
-  const m = hcMan(headCoach, id); if (!m) return;
-  hkManId = id;
-  renderHcMan(m);
+/* ---------- a man's sheet, and his name ---------- */
+/* Open a man's sheet. from: where Back goes ({ to:'squad' | 'view' | 'sheet' | 'result' | 'close', shirt }): Squad Day as it was left (the
+   12 being picked kept), the hub's Squad, the team sheet with its shirt picker open, the result, the close season. A retired man (the close
+   season's list, not in the pool) by his place in the list: { to:'close', ret:i }. */
+function hcManOpen(id, from) {
+  const hc = headCoach; if (!hc) return false;
+  const f = from && typeof from === 'object' ? from : { to:'view' }, R = hc.report;
+  const m = f.ret != null ? (R && R.retired && R.retired[f.ret] ? hkRetiredMan(R.retired[f.ret]) : null) : hcMan(hc, id);
+  if (!m) return false;
+  const was = HK_MAN_FROM.find(id => !$(id).hidden);   // the screen he was opened from, and how far down it was (Back puts it there again)
+  hkManFrom = { ...f, y:was ? $(was).scrollTop || 0 : 0 }; hkMan = m; hkManId = m.retired ? null : m.id; hkManAt = performance.now();
   $('hn-s').value = m.r || m.s; $('hn-k').value = m.k || ''; $('hn-note').hidden = true;
+  hcRenameShow(false);
+  renderHcMan(m);
   careerShow('s-coach-player');
-}
-function renderHcMan(m) {
-  $('hn-eyebrow').textContent = T_('No. {0}##shirt', m.pos) + ' · ' + hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age);
-  $('hn-title').textContent = hcName(m);
-  const chip = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit="wrap">${lbl}</span><b data-fit>${v}</b></span>`;   // Forme physique, Condizione: on two lines
-  $('hn-card').innerHTML = `<div class="cr-skills">${careerSkills().map(([k, l]) => {
-      const v = m.sk[HC_KEYS.indexOf(k)];
-      return `<div class="cr-sk" style="--k:${CAREER_COL[k] || 'var(--chalk)'}"><span class="lbl">${T_(l)}</span><span class="bar" aria-hidden="true"><i style="width:${v}%"></i></span><b>${v}</b><em></em></div>`;
-    }).join('')}</div>
-    <div class="hk-stats">${chip(T_('Overall'), hcOverall(m))}${chip(T_('Caps'), m.caps)}${chip(T_('Fitness'), m.knock ? T_('Knock') : hkFitWord(m))}${m.caps ? '' : chip(T_('Potential'), hkPot(m))}</div>
-    ${m.alt ? `<p class="hn-alt">${esc(T_('Also plays {0}##a second position', hkShirtName(m.alt)))}</p>` : ''}`;
-}
-function hcManSave() {
-  const ok = hcRename(hkManId, $('hn-s').value, $('hn-k').value);
-  if (!ok) { $('hn-note').textContent = T_(NAME_SAY); $('hn-note').hidden = false; return false; }
-  hcSquadOpen('view');
   return true;
 }
-$('hn-go').addEventListener('click', hcManSave);
-$('hn-back').addEventListener('click', () => hcSquadOpen('view'));
+/* A retired man as the sheet reads one: the close season's entry, fresh and level, with no potential left (an older save's entry has no
+   skills, so no breakdown). */
+const hkRetiredMan = r => ({ id:0, s:r.s, age:r.age, pos:r.pos, alt:r.alt || 0, sk:Array.isArray(r.sk) ? r.sk.slice() : null, caps:r.caps, pot:0, form:0, fit:0, knock:false, st:0, retired:true });
+/* The shirt his numbers are read at: the one he was opened from in the shirt picker, else his shirt in the next Test's seven, else his own. */
+function hkManShirt(m) {
+  const f = hkManFrom || {}, hc = headCoach;
+  if (f.shirt >= 1 && f.shirt <= HC.xi) return f.shirt;
+  const s = !m.retired && hc && hc.stage === 'tests' && hcAhead(hc) ? hcSheet(hc) : null, at = s ? s.xi.indexOf(m.id) : -1;
+  return at >= 0 ? at + 1 : m.pos;
+}
+const hkSign = d => (d > 0 ? '+' : '\u2212') + Math.abs(d);   // +1, −3 (a minus sign, never a dash)
+const HK_REASON = { out:K_('Out of Position') };
+const HK_STAGE = { grow:K_('Growing'), prime:K_('Prime'), decline:K_('Declining') };
+/* Each special skill in a line (traits.js has the numbers behind them). */
+const HK_TRAIT_SAY = { burst:K_('A sudden burst of pace.'), crunch:K_('Big hits in the tackle.'), handoff:K_('Fends off tacklers.'),
+  safe:K_('Rarely drops a pass.'), boot:K_('Longer kicks, wider goal kicks.'), engine:K_('Tires slowly.') };
+/* A young man's potential on his sheet: the stars for every man under HC.peak, capped or not (Squad Day shows them on the uncapped). */
+const hkPotStars = m => { const n = hkPotOf(m); return `<span class="hk-pot" role="img" aria-label="${T_('Potential {0} of 3', n)}">${'<i class="on">★</i>'.repeat(n)}${'<i>★</i>'.repeat(3 - n)}</span>`; };
+function renderHcMan(m) {
+  const hc = headCoach, retired = !!m.retired, skillName = Object.fromEntries(careerSkills()), shirt = hkManShirt(m);
+  $('hn-eyebrow').textContent = T_('No. {0}##shirt', m.pos) + ' · ' + hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age) + (retired ? ' · ' + T_('Retired##a player who has stopped playing') : '');
+  $('hn-title').textContent = hcName(m);
+  $('hn-rename').hidden = retired;
+  const ovr = m.sk ? hcOverall(m) : null, chip = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit="wrap">${lbl}</span><b data-fit>${v}</b></span>`;
+  // the left column: his Overall, today's number and why, the counts (his fitness among them unless it is already a reason, with its
+  // points), his stage, the armband. Everything else goes to the middle, so the column fits 568x320 with three reasons (the review, 21 Dec 2026)
+  const why = !retired && ovr != null ? hcReasons(m, shirt) : null, fitWhy = !!why && why.parts.some(p => p.id === 'fit');
+  const reason = p => `<li><span data-fit>${esc(p.id === 'out' ? T_(HK_REASON.out) : p.id === 'form' ? (m.form > 0 ? T_('In Form') : T_('Out of Form')) : m.knock ? T_('Knock') : hkFitWord(m))}</span><b>${hkSign(p.d)}</b></li>`;
+  const years = Math.max(1, hc.year - (m.yr || 1) + (hc.stage === 'close' ? 0 : 1));
+  const stage = hcStageOf(m), s = !retired && hc.stage === 'tests' && hcAhead(hc) ? hcSheet(hc) : null, inXi = !!s && s.xi.includes(m.id), cap = !!s && s.c === m.id;
+  const capBtn = inXi && !hkKids() ? (cap ? `<span class="hk-arm hn-arm">${T_('Captain')}</span>` : `<button class="btn hn-cap" id="hn-cap">${T_('Make Captain')}</button>`) : '';
+  const left = `<div class="hn-top">${ovr != null ? `<span class="cr-ovr hn-ovr" aria-label="${T_('Overall {0}', ovr)}"><b>${ovr}</b><span>${T_('Overall')}</span></span>` : ''}
+      ${why ? `<div class="hn-today"><p class="hn-tn" data-fit>${T_('Today {0}', why.today)}</p>${why.parts.length ? `<ul>${why.parts.map(reason).join('')}</ul>` : ''}</div>` : ''}</div>
+    <div class="hk-stats">${chip(T_('Caps'), m.caps)}${retired ? '' : chip(T_('Starts This Year'), m.st)}${retired ? '' : chip(T_('Years in Squad'), years)}${retired || fitWhy ? '' : chip(T_('Fitness'), m.knock ? T_('Knock') : hkFitWord(m))}</div>
+    ${retired ? '' : `<p class="hn-line"><b data-fit>${T_(HK_STAGE[stage])}</b>${m.age < HC.peak ? hkPotStars(m) : ''}</p>`}
+    ${capBtn}`;
+  const alt = m.alt && m.sk ? `<p class="hn-line hn-alt" data-fit="wrap">${esc(T_('Also plays {0}##a second position', hkShirtName(m.alt)))}\u00a0· <b>${hcRating({ ...m, form:0, fit:0 }, m.alt)}</b></p>` : '';   // his second shirt, under how his first is made
+  // the middle: how his Overall is made, five parts adding up to it, biggest first, and the skill his shirt leans on
+  const parts = m.sk ? hcBreakdown(m, m.pos) : null, tot = ovr || 1;
+  const mid = parts ? `<p class="lbl hn-h" data-fit>${T_('How the {0} Is Made', ovr)}</p>
+    <div class="hn-bar" role="img" aria-label="${esc(parts.map(p => T_(skillName[p.k]) + ' ' + p.add).join(', '))}">${parts.map(p => `<i style="--k:${CAREER_COL[p.k]};flex:${p.add} 1 0"></i>`).join('')}</div>
+    <ul class="hn-parts">${parts.map(p => `<li style="--k:${CAREER_COL[p.k]}"><span class="lbl" data-fit>${T_(skillName[p.k])}</span><span class="hn-v">${p.v}</span><b>+${p.add}</b></li>`).join('')}</ul>
+    <p class="hn-lean" data-fit="wrap">${esc(T_('At {0}, {1} counts most.', hkShirtName(m.pos), T_(skillName[hcShirtLean(m.pos)])))}</p>${alt}` : `<p class="hn-lean">${esc(TN_(m.caps, 'Retired after {0} cap.', 'Retired after {0} caps.'))}</p>`;
+  // the right: his special skills as his card has them (in the next Test's seven, as hcStarsOf shares them out), earned lit, one another
+  // man in the seven holds dimmed with his name, his shirt's close ones dimmed with what they need; then what earns each of his shirt's
+  // others (the centre's Hand-Off is Power's, the front row's Engine Stamina's: the review, 21 Dec 2026)
+  const seven = inXi ? hcSheetMen(hc, s).xi : null, here = inXi ? s.xi.indexOf(m.id) + 1 : m.pos;
+  const traits = m.sk ? hcTraitsOf(m, seven) : [];
+  const say = t => (t.on ? esc(T_(HK_TRAIT_SAY[t.tr.id])) + (t.shirt !== here ? ' ' + esc(T_('At {0}.##the shirt a special skill belongs to', hkShirtName(t.shirt))) : '')
+    : t.held != null ? esc(T_('{0} has it in this seven.##a special skill', hcName(hcMan(hc, t.held) || { s:'' })))
+    : esc(T_('{0} {1}, needs {2}', T_(skillName[t.tr.skill]), t.v, HC.star)));
+  const trait = t => `<li class="hn-trait${t.on ? '' : ' off'}" style="--k:${CAREER_COL[t.tr.skill]}"><span class="cr-trait${t.on ? '' : ' off'}"><b data-fit>${T_(t.tr.name)}</b></span>
+      <span class="hn-say" data-fit="wrap">${say(t)}</span></li>`;
+  const rest = retired ? [] : TRAITS.filter(tr => tr.shirts.includes(m.pos) && !traits.some(t => t.tr === tr));
+  const right = !m.sk ? '' : `<p class="lbl hn-h" data-fit>${T_('Special Skills')}</p>${traits.length ? `<ul class="hn-traits">${traits.map(trait).join('')}</ul>` : `<p class="hn-none">${retired ? T_('None.##special skills') : T_('None yet.##special skills')}</p>`}
+    ${rest.length ? `<p class="hn-rule">${rest.map(tr => `<span data-fit="wrap">${esc(T_('{0}: earned with {1} {2}.', T_(tr.name), T_(skillName[tr.skill]), HC.star))}</span>`).join('')}</p>` : ''}`;
+  $('hn-card').innerHTML = `<div class="hn-col hn-id">${left}</div><div class="hn-col hn-bd">${mid}</div>${right ? `<div class="hn-col hn-tr">${right}</div>` : ''}`;
+  const cb = $('hn-cap'); if (cb) cb.addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManCaptain(); });
+  if (!$('s-coach-player').hidden) careerFit($('s-coach-player'));
+}
+/* Make Captain on his sheet: the armband to him for the next Test (hcCaptainSet), and the sheet says so. Not on Kids (Pick For Me's
+   captain), and not for the man who has it. */
+function hcManCaptain() {
+  const m = hkMan, s = headCoach && headCoach.stage === 'tests' ? hcSheet(headCoach) : null;
+  if (!m || m.retired || hkKids() || !s || s.c === m.id || !hcCaptainSet(m.id)) return false;
+  menuSound('magnet');
+  renderHcMan(m); careerFit($('s-coach-player'));
+  return true;
+}
+/* Rename behind its own button: the name fields in place of the sheet, Save Name back to the sheet with the new name. */
+function hcRenameShow(on) {
+  $('hn-name').hidden = !on; $('hn-card').hidden = on;
+  $('hn-rename').setAttribute('aria-pressed', String(!!on));
+  if (!$('s-coach-player').hidden) careerFit($('s-coach-player'));
+}
+function hcManSave() {
+  if (!hkMan || hkMan.retired) return false;
+  const ok = hcRename(hkManId, $('hn-s').value, $('hn-k').value);
+  if (!ok) { $('hn-note').textContent = T_(NAME_SAY); $('hn-note').hidden = false; return false; }
+  hkMan = hcMan(headCoach, hkManId) || hkMan;
+  hcRenameShow(false); renderHcMan(hkMan);
+  return true;
+}
+/* Back: to where the sheet was opened from, scrolled as it was (the review, 21 Dec 2026: at 568x320 Squad Day came back at its top, the
+   wingers he was opened from out of sight). */
+const HK_MAN_FROM = ['s-coach-squad', 's-coach-sheet', 's-coach-result', 's-coach-close'];
+function hcManBack() {
+  const f = hkManFrom || { to:'view' }, hc = headCoach;
+  hkManFrom = null; hkMan = null;
+  if (!hc) { goHome(); return; }
+  const at = id => { if (f.y && !$(id).hidden) $(id).scrollTop = f.y; };
+  if (f.to === 'squad' && hc.stage === 'squad' && hkSquadMode === 'pick' && hkSel) { hkSquadAt = performance.now(); renderHcSquad(); careerShow('s-coach-squad'); at('s-coach-squad'); return; }   // Squad Day as it was left: the 12 being picked kept
+  if (f.to === 'sheet' && hc.stage === 'tests' && hcAhead(hc)) { hcSheetOpen(f.shirt || 0); at('s-coach-sheet'); return; }
+  if (f.to === 'result' && hcLast) { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); at('s-coach-result'); return; }
+  if (f.to === 'close' && hc.stage === 'close') { hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close'); at('s-coach-close'); return; }
+  if (f.to === 'view' || f.to === 'squad') { hcSquadOpen(f.to === 'squad' ? 'pick' : 'view'); at('s-coach-squad'); return; }
+  hcHubOpen();
+}
+$('hn-go').addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManSave(); });
+$('hn-back').addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcManBack(); });
+$('hn-rename').addEventListener('click', e => { if (careerTapEarly(e, hkManAt) || !hkMan || hkMan.retired) return; hcRenameShow($('hn-name').hidden); if (!$('hn-name').hidden) $('hn-note').hidden = true; });
+$('hn-key').addEventListener('click', e => { if (!careerTapEarly(e, hkManAt)) hcKeyOpen($('hn-key')); });
 for (const id of ['hn-s', 'hn-k']) { $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); }); $(id).addEventListener('input', () => { $('hn-note').hidden = true; }); }
 
+/* ---------- the Key ---------- */
+/* Every mark on the job's screens, named in the game's language: the armband, the kicker's boot, form's arrows, a special skill's star, a
+   young man's potential, and fitness's amber. From the ? on Squad Day, the team sheet and a man's sheet; Close (or a controller's B) back. */
+const hkBoot = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h4v4.5h4.2a1.3 1.3 0 0 1 0 2.6H2z"/></svg>`;
+const hkStar = `<svg class="hk-star" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 7.6 4.2 11.3 4.6 8.5 7.1 9.3 10.8 6 8.9 2.7 10.8 3.5 7.1.7 4.6 4.4 4.2z"/></svg>`;
+function hcKeyHtml() {
+  const row = (mark, name, say) => `<li><span class="hk-km">${mark}</span><span class="hk-kt"><b data-fit>${name}</b><span>${say}</span></span></li>`;
+  return [row(`<span class="hk-arm">${T_('Captain')}</span>`, T_('Captain'), T_('Lifts the whole side a little. Make Captain on a player’s sheet or in the shirt picker.')),
+    row(`<span class="hz-k">${hkBoot}</span>`, T_('Goal Kicker'), T_('Takes the conversions and penalties.')),
+    row(`<svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg><svg class="hk-form dn" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9 9.5 1.5H.5z"/></svg>`, T_('Form'), T_('In form, a little better; out of form, a little worse.')),
+    row(hkStar, T_('Special Skill'), T_('Earned with {0} in the skill it needs, in a shirt that has it.', HC.star)),
+    row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.')),
+    row(`<em class="hk-amber">${T_('Tired')}</em>`, T_('Fitness'), T_('Tired and Spent play below their best. A Knock misses the next Test.'))].join('');
+}
+function hcKeyOpen(from) {
+  hkKeyBack = from || null; hkKeyAt = performance.now();
+  $('hk-keylist').innerHTML = hcKeyHtml();
+  $('m-hkey').hidden = false;
+  careerFit($('m-hkey'));
+  if (typeof lastDev !== 'undefined' && lastDev === 'pad') setFocus($('hk-keyclose')); else { const c = $('hk-keyclose'); if (c && c.focus) c.focus(); }
+  return true;
+}
+function hcKeyClose() {
+  if ($('m-hkey').hidden) return false;
+  $('m-hkey').hidden = true; setFocus(null);
+  const b = hkKeyBack; hkKeyBack = null;
+  if (b && b.focus && !(b.closest && b.closest('[hidden]'))) b.focus();
+  return true;
+}
+$('hk-keyclose').addEventListener('click', e => { if (!careerTapEarly(e, hkKeyAt)) hcKeyClose(); });
+/* While the Key is open no key reaches the screen behind it: Escape closes it, and Tab stays on its Close (the review, 21 Dec 2026: Escape
+   left it open, and Tab went on to the sheet's buttons behind it), as the language card (src/ui-lang.js) and the Kids checks do. */
+window.addEventListener('keydown', e => {
+  if ($('m-hkey').hidden) return;
+  if (e.stopPropagation) e.stopPropagation();
+  if (e.key === 'Escape') hcKeyClose();
+  else if (e.key === 'Tab') { const c = $('hk-keyclose'); if (c && c.focus) c.focus(); }
+  else return;
+  if (e.preventDefault) e.preventDefault();
+}, true);
+$('m-hkey').hidden = true;                                 // closed until asked for (the test harness's stand-in elements start open)
+for (const id of ['hq-key', 'hz-key']) $(id).addEventListener('click', e => { if (!careerTapEarly(e, id === 'hq-key' ? hkSquadAt : hkSheetAt)) hcKeyOpen($(id)); });
+
 /* ---------- the team sheet ---------- */
-function hcSheetOpen() {
+function hcSheetOpen(open = 0) {                       // open: a shirt's picker left open (Back from a man's sheet opened from it)
   const hc = headCoach; if (!hc || hc.stage !== 'tests' || !hcAhead(hc)) { hcHubOpen(); return; }
   if (hcKids(hc)) save();
-  hkShirt = 0; renderHcSheet(); careerShow('s-coach-sheet');
+  hkShirt = Number.isInteger(open) && open >= 0 && open <= 8 && !hkKids() ? open : 0; hkSheetAt = performance.now(); renderHcSheet(); careerShow('s-coach-sheet');
 }
 /* The man Pick For Me would start at each shirt were everyone fresh: where he is Tired, Spent or knocked and another stands in, the shirt
    says so (In for Ashdown), never on Kids. */
@@ -37837,28 +39161,27 @@ function renderHcSheet() {
   $('hz-title').textContent = T_('v {0}', sideName(f.teams[f.opp]));
   $('hz-vs').innerHTML = `${jerseyRated(hcSideFor(hc, f, s))}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
   $('hz-auto').hidden = kids;
+  const stars = hcStarsOf(men.xi), skillName = Object.fromEntries(careerSkills());
   const card = n => {
     const m = men.xi[n - 1]; if (!m) return '';
     const fc = first[n - 1], cover = fc && fc !== m && (fc.fit > 0 || fc.knock) && !men.xi.includes(fc), amber = m.fit > 0 || cover;
     const note = cover ? T_('In for {0}', hcName(fc)) : m.fit > 0 ? hkFitWord(m) : '';
-    const cap = s.c === m.id, kick = s.k === m.id;
+    const cap = s.c === m.id, kick = s.k === m.id, star = (stars.get(n) || []).map(id => T_(TRAIT_BY[id].name)).join(', ');
     return `<div class="hz-card${amber ? ' amber' : ''}${hkShirt === n ? ' open' : ''}">
       <button class="hz-shirt" data-s="${n}"${kids ? ' disabled' : ''}>${careerShirt(me, n)}<span class="hz-txt"><span class="lbl" data-fit="wrap">${hkShirtName(n)}</span><span class="nm" data-fit>${esc(hcName(m))}</span><span class="hz-meta"><b>${hcRating(m, n)}</b>${hkForm(m)}${note ? `<em data-fit>${esc(note)}</em>` : ''}</span></span></button>
-      <button class="hz-c${cap ? ' on' : ''}" data-c="${m.id}" aria-pressed="${cap}" aria-label="${T_('Captain')}" title="${T_('Captain')}"${kids ? ' disabled' : ''}>C</button>
-      ${kick ? `<span class="hz-k" role="img" aria-label="${T_('Goal Kicker')}" title="${T_('Goal Kicker')}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2h4v4.5h4.2a1.3 1.3 0 0 1 0 2.6H2z"/></svg></span>` : ''}
+      ${cap ? `<span class="hk-arm hz-arm">${T_('Captain')}</span>` : ''}
+      ${kick ? `<span class="hz-k" role="img" aria-label="${T_('Goal Kicker')}" title="${T_('Goal Kicker')}">${hkBoot}</span>` : ''}
+      ${star ? `<span class="hz-star" role="img" aria-label="${esc(T_('Special Skill: {0}', star))}" title="${esc(star)}">${hkStar}</span>` : ''}
     </div>`;
   };
   const k = men.k, kv = k ? (hcKickers(men.xi).find(x => x.m === k) || {}).v : '';   // his Kicking as he kicks today (form, fitness, shirt), as the kick reads it
   const kicker = `<div class="hz-card hz-kick${hkShirt === 8 ? ' open' : ''}"><button class="hz-shirt" data-s="8"${kids ? ' disabled' : ''}><span class="hz-txt"><span class="lbl" data-fit>${T_('Goal Kicker')}</span><span class="nm" data-fit>${esc(k ? hcName(k) : '')}</span><span class="hz-meta"><span data-fit>${T_('Kicking')} <b>${kv ?? ''}</b></span></span></span></button></div>`;
   $('hz-grid').innerHTML = [1, 2, 3].map(card).join('') + kicker + [4, 5, 6, 7].map(card).join('');
-  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-s]') : []) b.addEventListener('click', () => { hkShirt = hkShirt === +b.dataset.s ? 0 : +b.dataset.s; renderHcSheet(); });
-  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-c]') : []) b.addEventListener('click', () => {
-    const id = +b.dataset.c;
-    if (!hcCaptainSet(id)) return;
-    if (id !== s.c) menuSound('magnet');
-    renderHcSheet();
-  });
+  for (const b of $('hz-grid').querySelectorAll ? $('hz-grid').querySelectorAll('[data-s]') : []) b.addEventListener('click', e => { if (careerTapEarly(e, hkSheetAt)) return; hkShirt = hkShirt === +b.dataset.s ? 0 : +b.dataset.s; if (hkShirt) hkPanelAt = performance.now(); renderHcSheet(); });
+  $('hz-legend').innerHTML = `<span><span class="hk-arm hk-mini" aria-hidden="true"></span>${T_('Captain')}</span><span><span class="hz-k">${hkBoot}</span>${T_('Goal Kicker')}</span><span><svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg>${T_('Form')}</span><span>${hkStar}${T_('Special Skill')}</span>`;
   renderHcPanel(s, men);
+  const inst = hc.layer === 'instant';                 // the button last pressed is the yellow one (hc.layer)
+  $('hz-play').classList.toggle('primary', !inst); $('hz-sim').classList.toggle('primary', inst);
   careerFit($('s-coach-sheet'));
 }
 /* The open shirt's choices: the two or three who can wear it (the man in it first), or the seven's best kickers. Done shuts it. */
@@ -37878,18 +39201,29 @@ function renderHcPanel(s, men) {
       return { m, on:m === cur, v:hcRating(m, hkShirt), sub:m === cur ? '' : at >= 0 ? T_('No. {0}##shirt', at + 1) : m.fit > 0 ? hkFitWord(m) : '' };
     });
   }
-  panel.innerHTML = `<p class="lbl hz-ph" data-fit>${esc(head)}</p><div class="hz-opts">${opts.map(o => `<button class="btn hz-opt" data-id="${o.m.id}" aria-pressed="${o.on}"><span class="nm" data-fit>${esc(hcName(o.m))}</span><span class="hz-meta"><b>${o.v}</b>${hkForm(o.m)}${o.sub ? `<em data-fit>${esc(o.sub)}</em>` : ''}</span></button>`).join('')}</div><button class="btn hz-done" id="hz-done">${T_('Done')}</button>`;
-  for (const b of panel.querySelectorAll ? panel.querySelectorAll('[data-id]') : []) b.addEventListener('click', () => {
+  const cur = hkShirt === 8 ? null : men.xi[hkShirt - 1], capOk = !!cur && s.c !== cur.id;   // Make Captain: the man in this shirt (the armband moves to him)
+  panel.innerHTML = `<p class="lbl hz-ph" data-fit>${esc(head)}</p><div class="hz-opts">${opts.map(o => `<div class="hz-optw"><button class="btn hz-opt" data-id="${o.m.id}" aria-pressed="${o.on}"><span class="nm" data-fit>${esc(hcName(o.m))}</span><span class="hz-meta"><b>${o.v}</b>${hkForm(o.m)}${s.c === o.m.id ? `<span class="hk-arm hk-mini" role="img" aria-label="${T_('Captain')}"></span>` : ''}${o.sub ? `<em data-fit>${esc(o.sub)}</em>` : ''}</span></button><button class="btn hz-info" data-player="${o.m.id}" aria-label="${esc(T_('Player Sheet: {0}', hcName(o.m)))}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3.6" r="1.6"/><path d="M6 6.6h3v6.2h1.6V15H5.4v-2.2H7V8.8H6z"/></svg></button></div>`).join('')}</div>
+    <div class="hz-pacts">${capOk ? `<button class="btn hz-cap" id="hz-cap" data-cap="${cur.id}">${T_('Make Captain')}</button>` : ''}<button class="btn hz-done" id="hz-done">${T_('Done')}</button></div>`;
+  for (const b of panel.querySelectorAll ? panel.querySelectorAll('[data-id]') : []) b.addEventListener('click', e => {
+    if (careerTapEarly(e, hkPanelAt)) return;
     const id = +b.dataset.id, was = hkShirt === 8 ? s.k : s.xi[hkShirt - 1];
     const picked = hkShirt === 8 ? hcKickerSet(id) : hcSwap(hkShirt, id);
     if (picked && id !== was) menuSound('magnet');
     hkShirt = 0; renderHcSheet();
   });
-  $('hz-done').addEventListener('click', () => { hkShirt = 0; renderHcSheet(); });
+  for (const b of panel.querySelectorAll ? panel.querySelectorAll('[data-player]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkPanelAt)) hcManOpen(+b.dataset.player, { to:'sheet', shirt:hkShirt }); });
+  const cb = $('hz-cap'); if (cb) cb.addEventListener('click', e => {
+    if (careerTapEarly(e, hkPanelAt)) return;
+    const id = +cb.dataset.cap;
+    if (!hcCaptainSet(id)) return;
+    menuSound('magnet');
+    hkShirt = 0; renderHcSheet();
+  });
+  $('hz-done').addEventListener('click', e => { if (careerTapEarly(e, hkPanelAt)) return; hkShirt = 0; renderHcSheet(); });
 }
-$('hz-auto').addEventListener('click', () => { if (hcAuto()) { hkShirt = 0; renderHcSheet(); } });   // Pick For Me: its captain and kicker too, yours forgotten
-$('hz-back').addEventListener('click', () => hcHubOpen());
-/* Play and Sim: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
+$('hz-auto').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt) && hcAuto()) { hkShirt = 0; renderHcSheet(); } });   // Pick For Me: its captain and kicker too, yours forgotten
+$('hz-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcHubOpen(); });   // held as the sheet comes up: a double tap on a man's sheet's Back never takes the team sheet away too
+/* Play and Instant: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
 function hcGate(then) {
   if (hcOpen()) return true;
   storeOpen({ mode:'unlock', feature:'coach', then, msg:STORE_MSG.coach, backTo:'Head Coach' });   // Back to Head Coach: the card closes onto Head Coach's screen (as careerOn's Back to Career)
@@ -37901,38 +39235,40 @@ function hcPlayGo() {
   hkFix = hcFixNow(); hcLast = null;
   return hcPlay();
 }
-function hcSimGo() {
+function hcSimGo() {                                  // Instant (Sim until Stage 2)
   if (!hcGate(hcSimGo)) return false;
   hkFix = hcFixNow();
   const card = hcSim();
   if (!card) return false;
   if (settings.last !== 'coach') { settings.last = 'coach'; save(); }   // a simmed Test is the job played last too (hcArm marks a played one; kept only so the save round-trips: the home reads it nowhere since 20 Dec 2026)
-  renderHcResult(); careerShow('s-coach-result');
+  hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result');
   if (card.res) menuSound(card.res > 0 ? 'cheer' : 'groan');   // only the Test the user just simulated, including a tie-break
   return true;
 }
-$('hz-play').addEventListener('click', hcPlayGo);
-$('hz-sim').addEventListener('click', hcSimGo);
+$('hz-play').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcPlayGo(); });   // a double tap on Pick Team never kicks off or plays the Test
+$('hz-sim').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcSimGo(); });
 
 /* ---------- the result ---------- */
-/* Back from a played Test (exitMatch, by hcBack): its card when it was played through, else the hub (a Test quit is not played). */
+/* Back from a played Test (exitMatch, by hcBack): its card when it was played through or, quit, finished without you; else the hub. */
 function hcAfterMatch() {
-  if (hcLast && !hcLast.sim && headCoach) { renderHcResult(); careerShow('s-coach-result'); return; }
+  if (hcLast && (!hcLast.sim || hcLast.left) && headCoach) { hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
   if (headCoach) hcHubOpen(); else goHome();
 }
 function renderHcResult() {
-  const r = hcLast, fx = hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
+  const r = hcLast, fx = r.sides ? { me:r.sides[0], opp:r.sides[1] } : hkFix || {}, won = r.us > r.them, lost = r.us < r.them, settled = !won && !lost && r.by;   // a knockout simmed level: through or out on tries or the toss
   $('hr-eyebrow').textContent = T_(HC_WINDOWS[r.kind] || HC_WINDOWS.champ) + ' · ' + r.label;
   $('hr-title').textContent = won ? T_('Won') : lost ? T_('Lost') : settled ? (r.res > 0 ? T_('Through##qualified') : T_('Out##eliminated')) : T_('Drawn');
   $('hr-title').classList.toggle('gold', won);
   const side = (t, name) => `<span class="fx-team">${t ? jersey(t) : ''}<span data-fit="wrap">${esc(t ? sideName(t) : name)}</span></span>`;
   $('hr-score').innerHTML = `<div class="fixture hr-fix">${side(fx.me, '')}<span class="hr-sc">${r.us} – ${r.them}</span>${side(fx.opp, r.opp).replace('class="fx-team"', 'class="fx-team r"')}</div>`;
   const how = settled && headCoach && headCoach.cup && typeof cupVerdict === 'function' ? cupVerdict(headCoach.cup, r.round).text : '';   // Through to the Semi-Finals on Tries, Out on the Toss
-  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0));
-  $('hr-news').innerHTML = (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`).join('');
+  const lines = [r.pom, ...(r.news || [])].filter(Boolean).slice(0, 1 + HC_NEWS - (how ? 1 : 0) - (r.left ? 1 : 0));
+  const pomMan = r.pomId && headCoach ? hcMan(headCoach, r.pomId) : null;   // your man: his sheet opens from the line
+  $('hr-news').innerHTML = (r.left ? `<p class="hr-line hr-left">${T_('Finished without you')}</p>` : '') + (how ? `<p class="hr-line">${esc(how)}</p>` : '') + lines.map((l, i) => (i === 0 && r.pom && pomMan ? `<button class="hr-pom hr-player" data-player="${pomMan.id}">${esc(pressSay(l))}</button>` : `<p class="${i === 0 && r.pom ? 'hr-pom' : 'hr-line'}">${esc(pressSay(l))}</p>`)).join('');
+  for (const b of $('hr-news').querySelectorAll ? $('hr-news').querySelectorAll('[data-player]') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkResultAt)) hcManOpen(+b.dataset.player, { to:'result' }); });
   careerFit($('s-coach-result'));
 }
-$('hr-go').addEventListener('click', () => { hcLast = null; hcHubOpen(); });
+$('hr-go').addEventListener('click', e => { if (careerTapEarly(e, hkResultAt)) return; hcLast = null; hcHubOpen(); });
 
 /* ---------- a window's end ---------- */
 function renderHcEnd() {
@@ -37956,9 +39292,9 @@ function hcOn() {                                      // Continue at a window's
   hcHubOpen(true);
   return true;
 }
-$('hv-go').addEventListener('click', hcOn);
-$('hv-back').addEventListener('click', goHome);
-$('hv-table').addEventListener('click', hcTableOpen);
+$('hv-go').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) hcOn(); });   // held as it comes up: Skip Ahead's Continue tapped twice never skips the window's end
+$('hv-back').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) goHome(); });
+$('hv-table').addEventListener('click', e => { if (!careerTapEarly(e, hkEndAt)) hcTableOpen(); });
 
 /* ---------- the close season ---------- */
 function renderHcClose() {
@@ -37966,10 +39302,11 @@ function renderHcClose() {
   $('hy-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
   $('hy-eyebrow').textContent = sideName(me) + ' · ' + T_('Year {0}', R.year);
   $('hy-line').textContent = T_('Everyone is a year older.');
-  const gone = R.retired.map(r => `<li><b data-fit>${esc(r.s)}</b><span data-fit>${esc(hkShirtName(r.pos) + ' · ' + T_('Age {0}', r.age) + ' · ' + TN_(r.caps, '{0} cap', '{0} caps'))}</span></li>`).join('');
-  const young = R.academy.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<li><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}</span></li>`).join('');
+  const gone = R.retired.map((r, i) => `<li><button class="hy-player" data-ret="${i}"><b data-fit>${esc(r.s)}</b><span data-fit>${esc(hkShirtName(r.pos) + ' · ' + T_('Age {0}', r.age) + ' · ' + TN_(r.caps, '{0} cap', '{0} caps'))}</span></button></li>`).join('');
+  const young = R.academy.map(id => hcMan(hc, id)).filter(Boolean).map(m => `<li><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}</span></button></li>`).join('');
   $('hy-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Retired')}</p>${gone ? `<ul>${gone}</ul>` : `<p class="hy-none">${T_('Nobody retired.')}</p>`}</div>
     <div class="hy-list"><p class="lbl">${T_('Academy')}</p>${young ? `<ul>${young}</ul>` : `<p class="hy-none">${T_('Nobody new this year.')}</p>`}</div>`;
+  for (const b of $('hy-body').querySelectorAll ? $('hy-body').querySelectorAll('.hy-player') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcManOpen(+b.dataset.player || 0, b.dataset.ret != null ? { to:'close', ret:+b.dataset.ret } : { to:'close' }); });
   $('hy-go').textContent = T_('Start Year {0}', hc.year + 1);
   storeMark($('hy-go'), 'coach');
 }
@@ -37979,9 +39316,75 @@ function hcYearGo() {
   hcHubOpen(true);
   return true;
 }
-$('hy-go').addEventListener('click', hcYearGo);
-$('hy-back').addEventListener('click', goHome);
-$('hy-squad').addEventListener('click', () => hcSquadOpen('view'));
+$('hy-go').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcYearGo(); });   // held as it comes up: Skip Ahead's Continue tapped twice never starts the next year unseen
+$('hy-back').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) goHome(); });
+$('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcSquadOpen('view'); });
+
+/* ---------- Skip Ahead ---------- */
+/* The hub's Skip Ahead: where to (the next Test, the window's end, the year's end, or 1 to 5 years) and the stops, each a tap; Skip Ahead
+   runs it (hcSkip) and shows its summary. The choices are the job's (hc.skip), kept for next time. */
+let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null;
+const HK_TO = { test:K_('Next Test'), window:K_('End of Window'), year:K_('End of Year') };
+const HK_SKIP_ROWS = 6;                                // the summary's results: a year a row, six rows in 320 (five years and the one it started in; any earlier summed in the first)
+function hcSkipOpen() {
+  const hc = headCoach; if (!hc || hc.live) { hcHubOpen(); return; }
+  hkSkip = hcSkipClean(hc.skip);
+  hkSkipAt = performance.now();
+  renderHcSkip(); careerShow('s-coach-skip');
+}
+function renderHcSkip() {
+  const hc = headCoach, d = hkSkip, tap = (sel, f) => { for (const b of $(sel).querySelectorAll ? $(sel).querySelectorAll('button') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) f(b); }); };
+  $('hf-eyebrow').textContent = hcEyebrow(hc);
+  $('hf-to').innerHTML = Object.entries(HK_TO).map(([k, l]) => `<button class="btn hf-opt" data-to="${k}" aria-pressed="${d.to === k}"><span data-fit="wrap">${T_(l)}</span></button>`).join('');
+  $('hf-yrs').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="btn hf-opt" data-to="${n}" aria-pressed="${d.to === n}" aria-label="${esc(TN_(n, '{0} Year', '{0} Years'))}">${n}</button>`).join('');
+  $('hf-stops').innerHTML = Object.entries(HC_STOPS).map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('');
+  tap('hf-to', b => { hkSkip.to = b.dataset.to; renderHcSkip(); });
+  tap('hf-yrs', b => { hkSkip.to = +b.dataset.to; renderHcSkip(); });
+  tap('hf-stops', b => { const k = b.dataset.stop; hkSkip.stops[k] = !hkSkip.stops[k]; renderHcSkip(); });
+  storeMark($('hf-go'), 'coach');
+  careerFit($('s-coach-skip'));
+}
+/* Skip Ahead: the job's choices kept, the skip run, its summary. Locked (past year 1's Championship without the Full Game): the Unlock card
+   first, as Continue is. */
+function hcSkipGo() {
+  const hc = headCoach; if (!hc || !hkSkip) return false;
+  if (!storeCoachFree() && !storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:hcSkipGo, msg:STORE_MSG.coach, backTo:'Head Coach' }); return false; }
+  const out = hcSkip(hkSkip.to, hkSkip.stops);
+  if (!out) { hcHubOpen(); return false; }
+  hkSkipped = out; hkSkipAt = performance.now();
+  renderHcSkipped(); careerShow('s-coach-skipped');
+  if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
+  return true;
+}
+$('hf-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcSkipGo(); });
+$('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcHubOpen(); });
+/* The summary: where it got to and why it stopped, the results by year, the trophies, the debuts, the retirements, the biggest risers. */
+function renderHcSkipped() {
+  const hc = headCoach, o = hkSkipped, me = hkMe(hc);
+  $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Year {0}', o.at.year) : T_('Year {0} to Year {1}', o.from.year, o.at.year));
+  const why = (o.stops && o.stops.length ? o.stops : o.stop ? [o.stop] : []).map(x => pressSay(x.line));   // every stop that came at once (hcSkip)
+  $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
+  const place = w => (w.place ? ordinal(w.place) : w.kind === 'summer' ? (w.won ? T_('Series Won') : T_('Series Lost')) : w.won ? T_('Winners') : w.finish ? T_(w.finish) : '');   // a World Cup's how far (Quarter-Finalists)
+  const wdl = w => `${w.w}-${w.d}-${w.l}`, add = (a, w) => ({ w:a.w + w.w, d:a.d + w.d, l:a.l + w.l }), none = { w:0, d:0, l:0 };
+  // the results a year a row (the review, 21 Dec 2026: a window a row ran past six, so a 5-year skip lost its first two years, and was too
+  // wide in French at 568x320): the Championship's place, then how the Summer Tests or the World Cup ended (Series Won, Quarter-Finalists),
+  // each named for a screen reader and amber where its target was missed, then the year's record. Past HK_SKIP_ROWS years the earlier ones
+  // are summed in the first row (Year 1 to Year 2 · 16 Tests), so the summary always covers the whole skip.
+  const years = [];
+  for (const w of o.windows) { let y = years[years.length - 1]; if (!y || y.year !== w.year) years.push(y = { year:w.year, ws:[] }); y.ws.push(w); }
+  const cell = w => (w ? `<td${w.met ? '' : ' class="miss"'} title="${esc(T_(HC_WINDOWS[w.kind]) + (w.met ? '' : ' · ' + T_('Target missed')))}">${esc(place(w))}</td>` : '<td></td>');
+  const cut = years.length > HK_SKIP_ROWS ? years.slice(0, years.length - HK_SKIP_ROWS + 1) : [], shown = years.slice(cut.length);
+  const sum = cut.flatMap(y => y.ws).reduce(add, none);
+  const early = cut.length ? `<tr class="hg-early"><td colspan="3">${esc(T_('Year {0} to Year {1}', cut[0].year, cut[cut.length - 1].year) + ' · ' + TN_(sum.w + sum.d + sum.l, '{0} Test', '{0} Tests'))}</td><td>${wdl(sum)}</td></tr>` : '';
+  const rows = early + shown.map(y => `<tr><td>${esc(T_('Year {0}', y.year))}</td>${cell(y.ws.find(w => w.kind === 'champ'))}${cell(y.ws.find(w => w.kind !== 'champ'))}<td>${wdl(y.ws.reduce(add, none))}</td></tr>`).join('');
+  const tests = o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
+  const line = (lbl, list, none) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, 4).join(', ')) + (list.length > 4 ? ' +' + (list.length - 4) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;   // the label and its names on one line, wrapping
+  const cups = HC_KINDS.map(k => o.trophies.filter(t => t.kind === k).map(t => t.year)).map((ys, i) => (ys.length ? TN_(ys.length, '{1} (Year {2})', '{1} (Years {2})', T_(['Championship', 'Triple Crown', 'World Cup'][i]), ys.join(', ')) : '')).filter(Boolean);   // Championship (Years 2, 5): never "Championship 5", which read as five of them
+  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows || tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}</div>
+    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+  careerFit($('s-coach-skipped'));
+}
+$('hg-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) { hkSkipped = null; hcHubOpen(true); } });
 
 /* ---------- the window's table ---------- */
 function hcTableOpen() {
@@ -38011,7 +39414,8 @@ $('hkt-back').addEventListener('click', () => hcHubOpen());
 
 /* the first controller press lands on the screen's main action */
 Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),
-  's-coach-sheet':() => ($('hz-panel').hidden ? $('hz-play') : $('hz-done')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => $('hn-go'), 's-coach-table':() => $('hkt-back') });
+  's-coach-sheet':() => ($('hz-panel').hidden ? (headCoach && headCoach.layer === 'instant' ? $('hz-sim') : $('hz-play')) : $('hz-done')), 's-coach-result':() => $('hr-go'), 's-coach-end':() => $('hv-go'), 's-coach-close':() => $('hy-go'), 's-coach-player':() => ($('hn-name').hidden ? $('hn-back') : $('hn-go')), 'm-hkey':() => $('hk-keyclose'), 's-coach-table':() => $('hkt-back') });
+Object.assign(DEFAULT_FOCUS, { 's-coach-skip':() => $('hf-go'), 's-coach-skipped':() => $('hg-go') });   // Stage 2's screens
 /* =========================================================
    The Try Line app. What the game does differently inside the iOS and Android app (Capacitor, app/ at the repo root):
    - no service worker, and no Install Game, Updating or Offline Ready: the app carries its own files (offlineStart asks
@@ -38159,6 +39563,7 @@ function nativePutBack() {
   nativeApp.restored = true; nativeApp.mirrored = text; nativeApp.hold = false;
   restore(JSON.parse(text));                                 // over a fresh game, so nothing of another player's is left
   try { if (typeof playersBoot === 'function') playersBoot(); if (typeof playersSettled === 'function') playersSettled(); } catch (e) { /* settled at the next launch */ }
+  if (typeof hcLiveLoad === 'function') hcLiveLoad();        // a Head Coach Test the copy left under way is finished without you now, as at boot (start, src/boot.js): never left open to play again (the review, 21 Dec 2026)
   const more = bought.filter(id => !storeBought.includes(id));
   if (more.length) { storeBought.push(...more); save(); }
   if (typeof players !== 'undefined' && players && players.list.length > 1 && typeof playersShown !== 'undefined' && !playersShown && typeof playersOpen === 'function') setTimeout(() => { if (!playersShown && !$('s-home').hidden && !playing()) playersOpen('start'); }, 0);   // the picker this launch never showed, now there are players to pick from
@@ -38699,7 +40104,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     recordChampResult, chaseLine, fixtureStake, chaseTitle, champNote, renderHub, renderHome, champ:() => champ, custom:() => custom, setChamp:c => { champ = c; }, load, save },
   comp:{ COMP_LEAGUES, CLUB_LEVEL, CLUB_COUNTY, COUNTY_CUPS, COUNTY_CUP_NAMES, levelOf:compLevelOf, ownLevel:compOwnLevel, countyOf:compCountyOf, cupFor:compCupFor, rivals:compCupRivals, local:compLocal },
   kits:{ KITS, KIT_DESIGNS, KIT_DESIGN_NAMES, KIT_ASYM, KIT_TRIM_HALF, designOf:kitDesignOf, thirdOf:kitThirdOf, edgeOf:kitEdgeOf, paint:kitPaint, css:kitCss, accent:kitAccent, flash:kitFlash, painted:kitPainted, sleeve:kitSleeve, paintBox:kitPaintBox, clean:kitClean, jersey, awayKit, kitOf, fig, figFB, paintMan, frame:artDesignFrame, edgeFrame:artEdgeFrame, geom:artDesignGeom, palette:artPaletteOf, blit:artBlit, scratch:artScratch, sprite:artSprite, body:artBody, asym:artAsym, cell:artCell, lookOf, preview:artPreview, ART:() => ART, M:() => M, setCtx:g => { const k = ctx; ctx = g; return k; } },   // kit designs and a third colour (src/kit-design.js; tools/kits.mjs)
-  local:{ LOCAL, LOCAL_DATA, LOCAL_NEW, LOCAL_VIEW, listPlays, LOCAL_BAND, LOCAL_RATED, localRated, localKey, listHomeOf, myCounty, pickLevel, pickLocalOrder, FL_CAP, champCounty:() => champCounty },   // the county clubs (src/data.js, src/clubs-local.js)
+  local:{ LOCAL, LOCAL_DATA, LOCAL_NEW, LOCAL_VIEW, listPlays, LOCAL_BAND, LOCAL_RATED, localRated, WORLD, WORLD_DATA, WORLD_NEW, WORLD_BAND, COUNTRY_ONLY, localKey, listHomeOf, myCounty, pickLevel, pickLocalOrder, FL_CAP, champCounty:() => champCounty },   // the county clubs (src/data.js, src/clubs-local.js)
   cups:{ CUPS, cupTitle, CUP_TRIPLE, CUP_POOL, TROPHY_METAL, trophyMetal, TROPHY_SHAPE, trophyShape, trophyMask, trophyShapeCss, shapesOn:trophyShapesOn, cupNew, cupFixture, cupRecord, cupDone, cupWinner, cupUserOut, cupLabel, cupFinish, cleanCup, cleanCupEntry, cupTriple, cupTripleAfter, cupTourSide, cupTourHost, cupListOf, cupTwelve, cupSeries, cupPoolRows, cupNext, cupKO, cupStage, cupRecordOf, get:() => cup, set:c => { cup = c; }, turn:() => cupTurn, setTurn:n => { cupTurn = n; }, history:() => champHistory, setHistory:h => { champHistory = h; }, cabinetKind, cabinetTrim, cabinetClean, savedHonours, renderCabinet, comp:() => champComp, compSet:cupCompSet, euroLeague:cupEuroLeague, poolsOn:() => cupPoolsOn, teamsView:cupTeamsView, begin:cupBegin, euroOn:cupEuroOn, euroStart:cupEuroStart, euroSkip:() => cupEuroSkip, recordMatch:cupRecordMatch, play:cupPlay, retain:cupRetain, render:renderCup, fixtureHtml:cupFixtureHtml, winHtml:cupWinHtml, note:cupNote, verdict:cupVerdict, breakLine:cupBreakLine, line:cupLine },
   arcade:{ ARCADE, heat, fireOut, onFire, fireTick, startGolden, goldenOn, periodLen, endHalf, scoreTry, dropGoal, maxSpeed },
   press:{ PRESSURE, pressJolt, pressTackle, pressTick, pressReset, knockOn, knockBeat, eggStart, eggLead, eggChaser, hopMove, hopBounce, updateLoose, pickUp, surge },   // pressure, the spill and the egg's hop (src/contact.js, src/ball.js)
@@ -38750,9 +40155,12 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     ahead:hcAhead, man:hcMan, squadMen:hcSquadMen, squadPick:hcSquadPick, squadSet:hcSquadSet, announce:hcAnnounce, sheet:hcSheet, sheetOk:hcSheetOk, sheetSet:hcSheetSet, pickForMe:hcPickForMe, auto:hcAuto, kids:hcKids, swap:hcSwap, captain:hcCaptainSet, kicker:hcKickerSet, recordAs:hcRecord, openWindow:hcOpenWindow,
     shirtOptions:hcShirtOptions, mood:hcMood, blend:hcBlend, sideFor:hcSideFor, play:hcPlay, arm:hcArm, sim:hcSim, record:hcRecordResult, last:() => hcLast, outcome:hcOutcome, target:hcTargetFor, targetLine:hcTargetLine, targetText:hcTargetText,
     advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
+    LAYERS:HC_LAYERS, SKIP_TO:HC_SKIP_TO, STOPS:HC_STOPS, STOP_LINES:HC_STOP_LINES, seedFor:hcSeedFor, seeded:hcSeeded, liveMark:hcLiveMark, liveTick:hcLiveTick, LAST_PLAY:HC_LAST_PLAY, resolveLive:hcResolveLive, liveLoad:hcLiveLoad, liveClean:hcLiveClean, skip:hcSkip, skipClean:hcSkipClean, starIds:hcStarIds,
+    skipOpen:hcSkipOpen, skipGo:hcSkipGo, skipState:() => hkSkip, skipped:() => hkSkipped, leftNew:() => hcLeftNew, first:id => DEFAULT_FOCUS[id](),
     hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
     squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, shirtTap:n => { hkShirt = n; renderHcSheet(); }, playGo:hcPlayGo, simGo:hcSimGo,
-    afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; } },   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
+    afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; },
+    breakdown:hcBreakdown, reasons:hcReasons, traitsOf:hcTraitsOf, stageOf:hcStageOf, shirtLean:hcShirtLean, sevenSide:hcSevenSide, manBack:hcManBack, manCaptain:hcManCaptain, renameShow:hcRenameShow, keyOpen:hcKeyOpen, keyClose:hcKeyClose, manFrom:() => hkManFrom },   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
   players:{ KEY:PLAYERS_KEY, BAK:PLAYERS_BAK, BAD:PLAYERS_BAD, BROKEN:PLAYERS_BROKEN, saveKey:playersSaveKey, MAX:PLAYERS_MAX, NAME:PLAYER_NAME, PHONE:PLAYERS_PHONE, COLOURS:PLAYERS_COLOURS, INK:PLAYERS_INK, BUDGET:PLAYERS_BUDGET,
     boot:playersBoot, ensure:playersEnsure, add:playersAdd, switch:playersSwitch, cancel:playersCancel, remove:playersRemove, setupDone:playersSetupDone, list:() => players, saves:playersSaves, clean:cleanPlayers, carry:playersCarry, room:playersRoom, rebuild:playersRebuild,
     on:playersOn, fresh:playersFresh, ready:playersReady, quiet:playersQuiet, quietTaken:playersQuietTaken, initial:playerInitial, badge:playerBadge, setReload:f => { playersReload = f; }, leaving:() => playersLeaving,
@@ -38764,6 +40172,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
 function start(data) {
   load();
   if (data && ('champ' in data || data.settings || data.custom || 'champHistory' in data || 'seasonSerial' in data || 'career' in data || 'importLeague' in data || 'store' in data || 'cup' in data || 'locker' in data || 'profile' in data || 'form' in data)) restore(data);
+  if (typeof hcLiveLoad === 'function') hcLiveLoad();   // a Head Coach Test left when the app closed or crashed: finished without you now (src/coach.js)
   unionSet((typeof profileDraftUnion === 'function' ? profileDraftUnion() : null) ?? settings.union);   // before anything is drawn: the save's union and its language, or the device's (src/lang.js); a setup under way loaded again in the union it picked, that one (src/profile.js, 20 Dec 2026)
   if(career&&!career.path)sevenMigrate(career);
   resize(); setDesk();

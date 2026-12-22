@@ -119,12 +119,28 @@ const sumOfRated = ov => PART_SUM[ov] ?? sumOfOverall(ov);   // a rated side's a
    (61, its foot, is National League's top). LOCAL_RATED is filled before CLUB_TUNE, so CLUB_RATED=off clears it too. */
 const LOCAL_BAND = LOCAL_RERATE ? [[/^National League 1\b/, [61, 61]], [/^National League 2\b/, [61, 58]], [/^Regional 1\b/, [58, 55]], [/^Regional 2\b/, [52, 49]], [/^Counties 1\b/, [49, 46]]]
   : [[/^National League [12]\b/, [61, 61]], [/^Regional 1\b/, [61, 58]], [/^Regional 2\b/, [55, 52]], [/^Counties 1\b/, [52, 49]]];   // rerate off: 8089294's
+/* The world's amateur leagues (WORLD, src/data.js) by the same rule, each league a band under its country's professional sides and level with
+   England's band for a league of its standing (the leagues' own levels differ: Spain's top flight is amateur, Italy's and Argentina's sit
+   under professional sides the game has or has not). n is a pool's own table where a league has pools (a zone of four: its top two).
+   - A professional second tier, England 2's 64 or 61: France's Pro D2 (under the Top 14's 67 and up) and Japan's League One Division 2
+     (under its Division 1, written 67 to 75).
+   - National League 1's 61: France's Nationale and Japan's League One Division 3.
+   - National League 2's 61 or 58: France's Nationale 2 and Japan's top regional leagues (Top East, Top West, Top Kyushu).
+   - A country's amateur top flight, Scotland's Premiership's 61 or 58 (the game's own amateur top flight): Spain's División de Honor, Italy's
+     Serie A Elite (under the United Rugby Championship's Treviso and Parma, 67), Argentina's URBA Top 14 and Torneo del Interior A.
+   - The amateur level under it, Regional 1's 58 or 55: Spain's División de Honor B and Italy's Serie A.
+   Every nation stays above every club, and no world club is above a professional side of its own country. Not stepped by LOCAL rerate:
+   these were never rated on 8089294's ladder. */
+const WORLD_BAND = [[/^Pro D2$/, [64, 61]], [/^League One Division 2$/, [64, 61]], [/^Nationale$/, [61, 61]], [/^League One Division 3$/, [61, 61]],
+  [/^Nationale 2 Pool \d$/, [61, 58]], [/^Top (?:East League A|West A League|Kyushu League)$/, [61, 58]],
+  [/^División de Honor$/, [61, 58]], [/^Serie A Elite$/, [61, 58]], [/^URBA Top 14$/, [61, 58]], [/^Torneo del Interior A Zona \d$/, [61, 58]],
+  [/^División de Honor B Grupo [A-C]$/, [58, 55]], [/^Serie A Girone \d$/, [58, 55]]];
 function localRated(t) {                           // a club's overall from its league and place, or null for a league with no band here
-  const b = t && t.league && LOCAL_BAND.find(([re]) => re.test(t.league)), n = b && LOCAL_DATA.sizes[t.league];
+  const w = t && t.league && WORLD_DATA.sizes[t.league] != null, b = t && t.league && (w ? WORLD_BAND : LOCAL_BAND).find(([re]) => re.test(t.league)), n = b && (w ? WORLD_DATA.sizes : LOCAL_DATA.sizes)[t.league];
   return b && n && Number.isInteger(t.place) ? (t.place <= Math.round(7*n/12) ? b[1][0] : b[1][1]) : null;
 }
 const LOCAL_RATED = {};
-for (const t of LOCAL_NEW) LOCAL_RATED[t.id] = localRated(t);
+for (const t of [...LOCAL_NEW, ...WORLD_NEW]) LOCAL_RATED[t.id] = localRated(t);
 // CLUB_TUNE
 for (const t of ALL_TEAMS) { const ov = CLUB_RATED[t.id] ?? LOCAL_RATED[t.id]; if (ov != null) Object.assign(t, abilitiesFor(TEAM_FLAVOUR.get(t.id), sumOfRated(ov))); }
 

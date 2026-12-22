@@ -439,6 +439,448 @@ function playTest(real, kicker) {
   st.kids = was[0]; st.diff = was[1]; st.last = null; D.goHome();
 }
 
+// 12. Head Coach v2, Stage 1 (21 Dec 2026, the owner: "when I press on a player I should see his ratings breakdown and special skills"):
+//     a man's rating as five parts that add up to it, today's number and why it differs, his special skills earned and close, his stage;
+//     the sheet from Squad Day, the hub's Squad, the shirt picker, the result and the close season, and Back to each; Make Captain; the
+//     armband on the captain alone, no C; the Key and the legend; the hub's Overall the seven you picked; the close season's list in the save
+{
+  const U = T.coach, st = D.settings(), KEYS = H.KEYS, was = [st.kids, st.diff];
+  let seed = 20261221; const r = () => ((seed = (seed*16807) % 2147483647) - 1)/2147483646, int = (a, b) => a + Math.floor(r()*(b - a + 1));
+  const man = o => ({ id:1, s:'Ashdown', age:25, pos:1, alt:0, sk:[50, 50, 50, 50, 50], pot:0, caps:0, form:0, fit:0, knock:false, st:0, ...o });
+  // a. the parts add up: every shirt, ten thousand random men (any skills, any second shirt, any form and fitness), five whole parts, one a
+  //    skill, none below nought, biggest first, each with his skill, adding up to his rating there fresh: his Overall at his own shirt
+  {
+    let n = 0, own = 0; const bad = [];
+    for (let i = 0; i < 10000; i++) {
+      const pos = int(1, 7), m = man({ id:i + 1, pos, alt:r() < 0.5 ? 0 : int(1, 7), sk:KEYS.map(() => int(1, 99)), form:int(-1, 1), fit:int(0, 2) });
+      for (let s = 1; s <= H.HC.xi; s++) {
+        const p = U.breakdown(m, s), sum = p.reduce((a, x) => a + x.add, 0), want = H.rating({ ...m, form:0, fit:0 }, s);
+        if (p.length !== KEYS.length || new Set(p.map(x => x.k)).size !== KEYS.length || sum !== want || p.some((x, j) => !Number.isInteger(x.add) || x.add < 0 || x.v !== m.sk[KEYS.indexOf(x.k)] || (j && x.add > p[j - 1].add))) { if (bad.length < 6) bad.push(`shirt ${s} ${m.sk} (No. ${pos}): ${p.map(x => x.k + ' ' + x.add).join(', ')} for ${want}`); } else n++;
+        if (s === pos && sum === H.overall(m)) own++;
+      }
+    }
+    ok(n === 70000 && !bad.length, `a man's rating as five parts, every shirt for ten thousand random men: whole, none below nought, biggest first, adding up to his rating there (${n} of 70000)${bad.length ? ': ' + bad.join('; ') : ''}`);
+    ok(own === 10000, `and at his own shirt to his Overall, as Squad Day shows it (${own} of 10000)`);
+    // the design's worked examples (Head Coach v2 design, its appendix), from the game's own formula
+    const fly = U.breakdown(man({ pos:5, sk:[70, 50, 75, 85, 65] })), wing = U.breakdown(man({ pos:7, sk:[88, 60, 62, 55, 70] }));
+    ok(fly.map(x => x.k + ' ' + x.add).join() === 'kicking 43,handling 18,pace 11,stamina 9,power 4' && H.overall(man({ pos:5, sk:[70, 50, 75, 85, 65] })) === 85, 'the fly-half 70/50/75/85/65: 85, Kicking 43, Handling 18, Pace 11, Stamina 9, Power 4: ' + fly.map(x => x.k + ' ' + x.add).join(', '));
+    ok(wing.map(x => x.k + ' ' + x.add).join() === 'pace 41,stamina 14,kicking 12,power 9,handling 8' && H.overall(man({ pos:7, sk:[88, 60, 62, 55, 70] })) === 84, 'the wing 88/60/62/55/70: 84, Pace 41, Stamina 14, Kicking 12, Power 9, Handling 8: ' + wing.map(x => x.k + ' ' + x.add).join(', '));
+    ok([1, 4, 5, 6, 7].map(U.shirtLean).join() === 'power,handling,kicking,handling,pace', 'the skill each shirt leans on: ' + [1, 2, 3, 4, 5, 6, 7].map(U.shirtLean).join(', '));
+  }
+  // b. today and why: today his rating as he is at that shirt (the team sheet's number), his Overall and the reasons adding up to it, each
+  //    reason there only when it moves him (out of position only away from his shirt, form only when he is in or out of it)
+  {
+    const bad = []; let n = 0, seen = { out:0, form:0, fit:0 };
+    for (let i = 0; i < 5000; i++) {
+      const pos = int(1, 7), m = man({ id:i + 1, pos, alt:r() < 0.5 ? 0 : int(1, 7), sk:KEYS.map(() => int(20, 99)), form:int(-1, 1), fit:int(0, 2) }), s = r() < 0.5 ? pos : int(1, 7);
+      const w = U.reasons(m, s), add = w.parts.reduce((a, p) => a + p.d, 0);
+      for (const p of w.parts) seen[p.id]++;
+      if (w.today !== H.rating(m, s) || H.overall(m) + add !== w.today || w.parts.some(p => !p.d) || (s === pos && w.parts.some(p => p.id === 'out')) || (!m.form && w.parts.some(p => p.id === 'form')) || (!m.fit && w.parts.some(p => p.id === 'fit'))) { if (bad.length < 5) bad.push(JSON.stringify([m.sk, pos, s, m.form, m.fit, w])); } else n++;
+    }
+    ok(n === 5000 && seen.out && seen.form && seen.fit, `Today and why, five thousand men: today his rating as the team sheet reads it, his Overall and the reasons adding up to it (${n} of 5000; out of position ${seen.out}, form ${seen.form}, fitness ${seen.fit})${bad.length ? ': ' + bad.join('; ') : ''}`);
+  }
+  // c. special skills: earned at HC.star in a trait's skill at a shirt it fits that he plays (his own or his second), as a Test's stars
+  //    give them; his own shirt's close ones from HC.near, dimmed; nothing else
+  {
+    const bad = []; let on = 0, off = 0;
+    for (let i = 0; i < 5000; i++) {
+      const pos = int(1, 7), m = man({ id:i + 1, pos, alt:r() < 0.5 ? 0 : int(1, 7), sk:KEYS.map(() => int(70, 99)) }), got = U.traitsOf(m);
+      for (const tr of T.traits.TRAITS) {
+        const v = m.sk[KEYS.indexOf(tr.skill)], at = [m.pos, m.alt].find(s => s && tr.shirts.includes(s)), g = got.find(x => x.tr.id === tr.id);
+        const want = at && v >= H.HC.star ? 'on' : tr.shirts.includes(pos) && v >= H.HC.near && v < H.HC.star ? 'off' : '';
+        if ((g ? (g.on ? 'on' : 'off') : '') !== want || (g && g.v !== v)) { if (bad.length < 5) bad.push(`${tr.id} No. ${pos}/${m.alt} ${tr.skill} ${v}: ${g ? g.on : 'none'}`); }
+        else if (want === 'on') on++; else if (want === 'off') off++;
+      }
+      const xi = Array.from({ length:7 }, (_, s) => s + 1 === pos ? m : null), stars = (H.starsOf(xi).get(pos) || []).sort().join();
+      if (stars !== got.filter(x => x.on && x.shirt === pos).map(x => x.tr.id).sort().join()) { if (bad.length < 5) bad.push(`No. ${pos} ${m.sk}: a Test's stars ${stars}`); }
+    }
+    ok(!bad.length && on > 500 && off > 500, `special skills: earned at ${H.HC.star} at a shirt he plays (${on}), his shirt's close ones from ${H.HC.near} dimmed (${off}), as a Test's stars give them${bad.length ? ': ' + bad.join('; ') : ''}`);
+    ok([19, 23, 24, 29, 30, 35].map(a => U.stageOf({ age:a })).join() === 'grow,grow,prime,prime,decline,decline', 'his stage: Growing under 24, Prime 24 to 29, Declining from 30');
+  }
+  // c3. (21 Dec 2026, the review of Head Coach v2) the sheet and the card agree: a man in the next Test's seven has lit on his sheet, at his
+  //     shirt there, exactly the stars his card has (hcStarsOf gives each trait to one man), every starter of 40 jobs; an earned one another
+  //     man holds is dimmed with that man's name. The words say what earns each: the centre's Hand-Off Power's, the front row's Engine
+  //     Stamina's (the Key said "the skill the shirt needs most", which is Handling at centre). A retired man's sheet never says "None yet."
+  {
+    st.kids = false; st.diff = 1; T.career.set(null);
+    let men = 0, lit = 0, held = 0; const bad = [];
+    for (const nat of H.nations('men').slice(0, 8)) for (let sd = 1; sd <= 5; sd++) {
+      U.set(null); U.start({ nat:nat.id, cat:'men', seed:sd }); H.announce();
+      const sh = H.sheet(U.get()), xi = sh.xi.map(id => H.man(U.get(), id)), stars = H.starsOf(xi);
+      xi.forEach((m, i) => {
+        men++;
+        const got = U.traitsOf(m, xi), on = got.filter(t => t.on && t.shirt === i + 1).map(t => t.tr.id).sort().join(), card = (stars.get(i + 1) || []).slice().sort().join();
+        lit += card ? card.split(',').length : 0;
+        for (const t of got.filter(x => x.held != null)) { held++; if (!(stars.get(sh.xi.indexOf(t.held) + 1) || []).includes(t.tr.id)) bad.push(`${nat.id}/${sd} No. ${i + 1} ${t.tr.id} held by ${t.held}, not on his card`); }
+        if (on !== card) bad.push(`${nat.id}/${sd} No. ${i + 1} ${H.name(m)}: sheet ${on || 'none'}, card ${card || 'none'}`);
+      });
+    }
+    ok(men === 280 && !bad.length && lit > 20, `the sheet's lit special skills are his card's stars: ${men} starters of 40 jobs, ${lit} stars, ${held} held by another man${bad.length ? ': ' + bad.slice(0, 4).join('; ') : ''}`);
+    // a seven whose two props both have Power 95: Crunch goes to one of them (hcStarsOf), and the other's sheet dims it with his name
+    U.set(null); U.start({ nat:'FRA', cat:'men', seed:1 }); H.announce();
+    const s7 = H.sheet(U.get()), p1 = H.man(U.get(), s7.xi[0]), p3 = H.man(U.get(), s7.xi[2]), PW = KEYS.indexOf('power');
+    p1.sk[PW] = 96; p3.sk[PW] = 98;
+    const st7 = H.starsOf(s7.xi.map(id => H.man(U.get(), id))), hn = [...st7].find(([, ids]) => ids.includes('crunch'))[0], has = H.man(U.get(), s7.xi[hn - 1]), not = has === p1 ? p3 : p1, nShirt = s7.xi.indexOf(not.id) + 1;
+    U.manOpen(not.id, { to:'view' }); const c1 = $('hn-card').innerHTML;
+    ok(!(st7.get(nShirt) || []).includes('crunch') && /hn-trait off[^]*?Crunch[^]*?has it in this seven/.test(c1) && c1.includes(`${H.name(has)} has it in this seven.`), `the front row's Power at 95 or more: Crunch on No. ${hn}'s card, dimmed on No. ${nShirt}'s sheet, "${H.name(has)} has it in this seven.", and no star for it on his card`);
+    U.manOpen(has.id, { to:'view' }); ok(/<li class="hn-trait" [^>]*><span class="cr-trait"><b data-fit>Crunch<\/b>/.test($('hn-card').innerHTML), 'and lit on the sheet of the man whose card has it');
+    // the words: what earns each special skill, by its own skill
+    const centre = H.man(U.get(), s7.xi[5]); centre.sk[PW] = 70; centre.sk[KEYS.indexOf('handling')] = 97; U.manOpen(centre.id, { to:'view' });
+    ok($('hn-card').innerHTML.includes('Hand-Off: earned with Power 95.') && !/Hand-Off<\/b>/.test($('hn-card').innerHTML), 'a centre with Handling 97 and Power 70: "Hand-Off: earned with Power 95.", not lit');
+    p1.sk[PW] = 60; p1.sk[KEYS.indexOf('stamina')] = 60; U.manOpen(p1.id, { to:'view' });
+    ok($('hn-card').innerHTML.includes('Crunch: earned with Power 95.') && $('hn-card').innerHTML.includes('Engine: earned with Stamina 95.'), 'a loosehead: "Crunch: earned with Power 95." and "Engine: earned with Stamina 95."');
+    U.keyOpen($('hn-key')); ok($('hk-keylist').innerHTML.includes('Earned with 95 in the skill it needs, in a shirt that has it.') && !/needs most/.test($('hk-keylist').innerHTML), 'the Key: a special skill is "Earned with 95 in the skill it needs, in a shirt that has it."'); U.keyClose();
+    // a retired man: "None." when he had none, nothing about skills when an older save never kept them
+    const j = JSON.parse(JSON.stringify(U.get())); j.stage = 'close'; j.report = { year:1, retired:[{ s:'Ashdown', age:34, caps:40, pos:2, sk:[60, 60, 60, 60, 60] }, { s:'Corbett', age:33, caps:20, pos:5 }], academy:[] }; U.set(H.clean(j));
+    U.manOpen(0, { to:'close', ret:0 }); const r0 = $('hn-card').innerHTML; U.manOpen(0, { to:'close', ret:1 }); const r1 = $('hn-card').innerHTML;
+    ok(/None\./.test(r0) && !/None yet/.test(r0) && !/earned with/.test(r0) && !/Special Skills|None yet/.test(r1), 'a retired man\'s sheet: "None." with no skills earned, and nothing about them when an older save never kept his');
+    ok(H.STOPS.star === 'A Special Skill Earned' && H.STOP_LINES.star === '{0} has earned a special skill', 'Skip Ahead\'s stop: "A Special Skill Earned", the words the rest of the game uses');
+    U.end();
+  }
+  // c2. the save (Head Coach v2 adds nothing a save must have): the close season's list keeps a retired man's skills and second shirt for
+  //     his sheet; an older save's list (neither) loads as it was; skills that are not five are dropped; the player of the match's id is
+  //     on the result card only (never saved)
+  {
+    st.kids = false; st.diff = 1; T.career.set(null); H.set(null);
+    H.start({ nat:'WAL', cat:'men', seed:7 }); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); H.announce(); while (H.get().stage === 'tests') H.sim();
+    const old = H.get().pool.slice().sort((x, y) => y.caps - x.caps)[0]; old.age = 34;   // he goes at 35
+    H.advance(); ok(H.get().stage === 'close' && H.get().report.retired.some(x => x.s === H.name(old) && x.sk && x.sk.join() === old.sk.join() && (x.alt || 0) === (old.alt !== old.pos ? old.alt : 0)), 'the close season: a man who retires, his skills and second shirt kept in its list');
+    reload('the close season, a retired man\'s skills in its list');
+    const j = JSON.parse(JSON.stringify(H.get()));
+    j.report.retired = [{ s:'Ashdown', age:33, caps:40, pos:2 }, { s:'Brackley', age:34, caps:12, pos:5, alt:6, sk:[70, 50, 75, 85, 65] }, { s:'Corbett', age:35, caps:3, pos:7, sk:[1, 2] }];
+    const c = H.clean(j);
+    ok(c && canon(c.report.retired[0]) === canon({ s:'Ashdown', age:33, caps:40, pos:2 }) && canon(c.report.retired[1]) === canon({ s:'Brackley', age:34, caps:12, pos:5, alt:6, sk:[70, 50, 75, 85, 65] }) && canon(c.report.retired[2]) === canon({ s:'Corbett', age:35, caps:3, pos:7 }), 'the save: an older close-season list loads as it was, a new one keeps a man\'s skills and second shirt, skills that are not five dropped');
+    H.set(null); H.start({ nat:'WAL', cat:'men', seed:7 }); H.announce(); const card = H.sim(); X.save();
+    ok(!/pomId/.test(memory['tryline.v1']) && 'pomId' in card, 'the player of the match\'s id on the result card, not in the save');
+    H.end();
+  }
+  // d. the screens, as far as the stand-in page goes: which screen drew is read from its title, emptied first
+  {
+    const TITLES = { 's-coach':'hk-title', 's-coach-squad':'hq-title', 's-coach-sheet':'hz-title', 's-coach-result':'hr-title', 's-coach-close':'hy-eyebrow', 's-coach-player':'hn-title' };
+    const clear = () => { for (const id of Object.values(TITLES)) { $(id).textContent = ''; $(id).innerHTML = ''; } };
+    const drew = fn => { clear(); fn(); return Object.keys(TITLES).filter(k => $(TITLES[k]).textContent || $(TITLES[k]).innerHTML).join(); };
+    st.kids = false; st.diff = 1; T.career.set(null); U.set(null);
+    U.start({ nat:'ENG', cat:'men', seed:5 });
+    ok(drew(() => U.squadOpen('pick')) === 's-coach-squad' && /data-tick="\d+" aria-pressed="true"/.test($('hq-cols').innerHTML) && /class="hq-row" data-id="\d+"/.test($('hq-cols').innerHTML), 'Squad Day: each man a row to his sheet and a tick box to pick him');
+    ok(($('hq-cols').innerHTML.match(/data-tick=/g) || []).length === U.get().pool.length && ($('hq-cols').innerHTML.match(/data-tick="\d+" aria-pressed="true"/g) || []).length === U.HC.squad, 'a tick box for every man, the 12 ticked');
+    const one = [...U.sel()][0], him = H.man(U.get(), one);
+    U.squadTap(one); ok(U.sel().size === U.HC.squad - 1 && !U.sel().has(one), 'his tick box: out of the 12 (11)');
+    ok(drew(() => U.manOpen(one, { to:'squad' })) === 's-coach-player' && $('hn-title').textContent === H.name(him) && U.sel().size === U.HC.squad - 1, 'a tap on his row: his sheet, the 11 left as they were');
+    const card = $('hn-card').innerHTML, parts = U.breakdown(him);
+    ok(card.includes(`<b>${H.overall(him)}</b>`) && parts.every(p => card.includes(`<b>+${p.add}</b>`)) && card.includes('How the ' + H.overall(him) + ' Is Made') && /Today \d+/.test(card), `his sheet: his Overall, how it is made (${parts.map(p => p.k + ' ' + p.add).join(', ')}) and Today`);
+    ok(/Growing|Prime|Declining/.test(card) && /Special Skills/.test(card) && /Starts This Year/.test(card) && /Years in Squad/.test(card) && /Caps/.test(card), 'his stage, special skills, caps, starts this year and years in the squad');
+    ok(drew(() => U.manBack()) === 's-coach-squad' && U.sel().size === U.HC.squad - 1 && !U.sel().has(one), 'Back: Squad Day as it was left, the 11 kept');
+    U.squadTap(one); ok(U.sel().size === U.HC.squad && U.sel().has(one), 'his tick box again: back in, 12');
+    ok(U.keyOpen($('hq-key')) && !$('m-hkey').hidden && ($('hk-keylist').innerHTML.match(/<li>/g) || []).length === 6 && ['Captain', 'Goal Kicker', 'Form', 'Special Skill', 'Potential', 'Fitness'].every(w => $('hk-keylist').innerHTML.includes(`<b data-fit>${w}</b>`)), 'the Key from Squad Day: Captain, Goal Kicker, Form, Special Skill, Potential and Fitness, each with what it means');
+    ok(U.keyClose() && $('m-hkey').hidden && !U.keyClose(), 'Close: the Key gone');
+    ok(H.announce() && U.get().stage === 'tests', 'Announce Squad');
+    // the team sheet: the armband on the captain alone (the C on every card went), the legend, the shirt picker's info buttons and Make Captain
+    ok(drew(() => U.sheetOpen()) === 's-coach-sheet', 'the team sheet');
+    const grid = () => $('hz-grid').innerHTML, s0 = H.sheet(U.get());
+    const capCard = () => grid().split('<div class="hz-card').filter(c => c.includes('hk-arm hz-arm'));
+    ok(capCard().length === 1 && capCard()[0].includes(`>${H.name(H.man(U.get(), s0.c))}<`) && capCard()[0].includes('>Captain<') && !/hz-c\b|data-c=|>C</.test(grid()), 'the Captain armband on the captain\'s card alone, and no C on every card');
+    ok(['Captain', 'Goal Kicker', 'Form', 'Special Skill'].every(w => $('hz-legend').innerHTML.includes(w)), 'the legend under the team sheet: Captain, Goal Kicker, Form, Special Skill');
+    const shirt = s0.xi.findIndex(id => id !== s0.c) + 1, other = s0.xi[shirt - 1];
+    U.shirtTap(shirt);
+    const panel = $('hz-panel').innerHTML, opts = (panel.match(/data-id="/g) || []).length;
+    ok(opts >= 2 && (panel.match(/data-player="/g) || []).length === opts && panel.includes(`data-cap="${other}"`) && /Make Captain/.test(panel), `the shirt picker: an info button by each of its ${opts} men, and Make Captain for the man in the shirt`);
+    ok(drew(() => U.manOpen(other, { to:'sheet', shirt })) === 's-coach-player' && /id="hn-cap"/.test($('hn-card').innerHTML), 'his info button: his sheet, Make Captain on it (he is in the seven)');
+    ok(U.manCaptain() && H.sheet(U.get()).c === other && !/id="hn-cap"/.test($('hn-card').innerHTML) && /hk-arm hn-arm/.test($('hn-card').innerHTML) && !U.manCaptain(), 'Make Captain on his sheet: the armband his, the button gone');
+    ok(drew(() => U.manBack()) === 's-coach-sheet' && !$('hz-panel').hidden && $('hz-panel').innerHTML.includes(`data-player="${other}"`) && !$('hz-panel').innerHTML.includes(`data-cap="${other}"`), 'Back: the team sheet with the shirt picker he was opened from still open, no Make Captain for its captain');
+    ok(capCard().length === 1 && capCard()[0].includes(`>${H.name(H.man(U.get(), other))}<`), 'and the one armband on the sheet on his card');
+    U.shirtTap(0);
+    const bench = U.get().squad.find(id => !H.sheet(U.get()).xi.includes(id));
+    ok(drew(() => U.manOpen(bench, { to:'view' })) === 's-coach-player' && !/id="hn-cap"/.test($('hn-card').innerHTML), 'a man not in the seven: no Make Captain');
+    // Rename behind its own button, and the sheet again with the new name
+    U.renameShow(true); ok(!$('hn-name').hidden && $('hn-card').hidden, 'Rename: the name fields in place of the sheet');
+    $('hn-s').value = 'Brackley'; $('hn-k').value = ''; ok(U.manSave() && $('hn-name').hidden && !$('hn-card').hidden && $('hn-title').textContent === 'Brackley', 'Save Name: back on his sheet, with the new name');
+    ok(drew(() => U.manBack()) === 's-coach-squad', 'Back from a man opened from the hub\'s Squad: the squad');
+    // the hub's Overall: the seven you picked, as the team sheet's shirt shows it, not the nation's own row
+    const hubOvr = () => { U.hub(); return +($('hk-card').innerHTML.match(/class="cr-ovr"[^>]*><b>(\d+)<\/b>/) || [])[1]; };
+    const a0 = hubOvr(), side0 = U.sevenSide(U.get()), nat = T.teams.overallOf(T.teams.catSide(H.nation(U.get()), 'men'));
+    ok(a0 === T.teams.overallOf(side0) && a0 === T.teams.overallOf(H.sideFor(U.get(), H.ahead(U.get()), H.sheet(U.get()))), `the hub's Overall the seven picked, as the team sheet's shirt shows it: ${a0} (the nation's row: ${nat})`);
+    const s1 = H.sheet(U.get()), weak = U.get().squad.map(id => H.man(U.get(), id)).filter(m => !s1.xi.includes(m.id)).sort((x, y) => H.overall(x) - H.overall(y))[0];
+    ok(weak && H.swap(weak.pos, weak.id), `a weaker man picked at No. ${weak && weak.pos}`);
+    const a1 = hubOvr();
+    ok(a1 < a0 && a1 === T.teams.overallOf(U.sevenSide(U.get())), `and the hub's Overall follows him: ${a0} to ${a1}`);
+    // the result: your player of the match a button to his sheet, Back to the result
+    let card1 = null; for (let i = 0; i < 6 && !(card1 && card1.pomId); i++) { H.auto(); U.simGo(); card1 = H.last(); if (!card1.pomId) { $('hr-go').click(); } }
+    ok(card1 && card1.pomId && $('hr-news').innerHTML.includes(`data-player="${card1.pomId}"`), 'the result: your player of the match a button to his sheet');
+    ok(drew(() => U.manOpen(card1.pomId, { to:'result' })) === 's-coach-player' && drew(() => U.manBack()) === 's-coach-result', 'his sheet from the result, and Back to the result');
+    $('hr-go').click();
+    // the close season: a man who retires (his skills kept in the list for his sheet) and the academy's, each to his sheet and Back
+    while (U.get().stage === 'tests') H.sim();
+    H.advance(); H.announce(); while (U.get().stage === 'tests') H.sim();
+    const old = U.get().pool.slice().sort((x, y) => y.caps - x.caps)[0]; old.age = 34;   // he goes at 35
+    H.advance();
+    const R = U.get().report, ri = R.retired.findIndex(x => x.s === H.name(old));
+    ok(drew(() => U.hub()) === 's-coach-close' && /data-ret="0"/.test($('hy-body').innerHTML) && R.academy.every(id => $('hy-body').innerHTML.includes(`data-player="${id}"`)), 'the close season\'s names: each a button to his sheet');
+    ok(drew(() => U.manOpen(0, { to:'close', ret:ri })) === 's-coach-player' && /Retired/.test($('hn-eyebrow').textContent) && $('hn-rename').hidden && $('hn-card').innerHTML.includes(`<b>${H.overall({ ...old, age:35 })}</b>`), `a retired man's sheet: ${$('hn-eyebrow').textContent}, his Overall, no Rename`);
+    ok(drew(() => U.manBack()) === 's-coach-close', 'Back: the close season');
+    const kid = H.man(U.get(), R.academy[0]);
+    ok(drew(() => U.manOpen(kid.id, { to:'close' })) === 's-coach-player' && /Growing/.test($('hn-card').innerHTML) && /hk-pot/.test($('hn-card').innerHTML) && !$('hn-rename').hidden, `an academy man's sheet: Growing, his potential (age ${kid.age})`);
+    ok(drew(() => U.manBack()) === 's-coach-close', 'Back: the close season');
+    // an older save's retired man (no skills in its list): who he was, no breakdown
+    const j = JSON.parse(JSON.stringify(U.get())); j.report.retired = [{ s:'Ashdown', age:33, caps:40, pos:2 }]; U.set(H.clean(j)); ok(drew(() => U.manOpen(0, { to:'close', ret:0 })) === 's-coach-player' && !/How the/.test($('hn-card').innerHTML) && /Retired after 40 caps/.test($('hn-card').innerHTML), 'an older save\'s retired man: who he was, no breakdown');
+    // Kids: Pick For Me's 12 shown with their tick boxes off, no Make Captain
+    U.end(); st.kids = true; st.diff = 0; U.start({ nat:'IRE', cat:'men', seed:4 }); U.squadOpen('pick');
+    const ticks = $('hq-cols').innerHTML.match(/<button class="hq-tick"[^>]*>/g) || [];
+    ok(ticks.length === U.get().pool.length && ticks.every(t => / disabled/.test(t)), `Kids: every tick box off (${ticks.length})`);
+    const sel0 = U.sel().size; U.squadTap([...U.sel()][0]); ok(U.sel().size === sel0, 'Kids: a tick box picks nobody');
+    H.announce(); const s2 = H.sheet(U.get()), notCap = s2.xi.find(id => id !== s2.c);
+    U.manOpen(notCap, { to:'view' }); ok(!/id="hn-cap"/.test($('hn-card').innerHTML) && !U.manCaptain(), 'Kids: no Make Captain on a sheet');
+    U.end(); st.kids = was[0]; st.diff = was[1]; D.goHome();
+  }
+  // e. the words: every one of the sheet's and the Key's translated, none of them money or a dash (section 9 reads them all)
+  {
+    const ui = read('src/ui-coach.js');
+    ok(!/>C<\/button>|data-c="/.test(ui) && /K_\('Growing'\)/.test(ui) && /K_\('Prime'\)/.test(ui) && /K_\('Declining'\)/.test(ui) && /T_\('\{0\} \{1\}, needs \{2\}'/.test(ui), 'the sheet\'s words: no C, the stage Growing, Prime or Declining, a close skill "Kicking 92, needs 95"');
+    ok(!/\b(his|him|man)\b/i.test([...ui.matchAll(/\b(?:K_|T_|TN_)\(\s*'((?:\\.|[^'])*)'/g)].map(m => m[1].replace(/##.*/, '')).filter(p => /Key|Captain|sheet|skill|young|Made/.test(p)).join('\n')), 'the Key and the sheet in words for a men\'s side and a women\'s alike');
+    const LANGS = ['fr', 'es', 'it', 'ja'].map(l => read(`src/lang-${l}.js`));
+    const mine = ['Make Captain', 'Today {0}', 'How the {0} Is Made', 'Special Skills', '{0} {1}, needs {2}', 'Growing', 'Prime', 'Declining', 'Key', 'Rename', 'Player Sheet: {0}'];
+    ok(mine.every(p => LANGS.every(f => f.includes(JSON.stringify(p) + ':'))), 'each of them in French, Spanish, Italian and Japanese (tools/lang.mjs checks every phrase)');
+  }
+}
+
+// 13. Stage 2 (Head Coach v2, the owner's decisions of 21 Dec 2026): Play and Instant (Sim renamed, no Watch button), the button last
+// pressed remembered; Instant seeded per fixture (the same fixture and seven, the same result, the round's other fixtures too); no re-roll:
+// a played Test left early (quit) is finished without you from its checkpoint and recorded, and Instant is refused while one is under way;
+// the checkpoint at each score and at half time; a Test left when the app closed finished as the game loads and its card shown as Manage
+// opens; the new fields in the save, and a save from before them loading as it did; the hub's Skip Ahead and its screens held for a moment
+// after they come up (careerTapEarly)
+{
+  const U = T.coach, st = D.settings(), was = [st.kids, st.diff], M = () => T.M;
+  st.kids = false; st.diff = 1;
+  const html = read('index.html');
+  ok(/<button class="btn" id="hz-sim">Instant<\/button>/.test(html) && !/>Sim</.test(html) && !/Watch/.test((html.match(/<section class="screen" id="s-coach-sheet"[\s\S]*?<\/section>/) || [''])[0]), 'the team sheet: Play and Instant, no Sim and no Watch');
+  // determinism: the same fixture and the same seven, the same Instant, to the byte
+  U.end(); U.start({ nat:'FRA', cat:'men', seed:12 }); U.announce();
+  const snap = JSON.stringify(U.get()), a = U.sim(), ja = canon(U.get());
+  reseed(4242); U.set(JSON.parse(snap)); const b = U.sim(), jb = canon(U.get());
+  ok(a && b && canon({ ...a, sides:null }) === canon({ ...b, sides:null }) && ja === jb, `Instant: the same fixture and seven, the same result and the same job, whatever was drawn before (${a.us}-${a.them} both times)`);
+  U.set(JSON.parse(snap)); const s0 = U.sheet(U.get()), alt = U.get().squad.find(id => !s0.xi.includes(id) && U.man(U.get(), id).pos === 7) || U.get().squad.find(id => !s0.xi.includes(id));
+  const seeds = new Set([1, 2, 3, 4, 5].map(r => U.seedFor(U.get(), 'champ', r)).concat([U.seedFor(U.get(), 'summer', 0), U.seedFor(U.get(), 'world', 0), U.seedFor({ ...U.get(), year:2 }, 'champ', 0), U.seedFor({ ...U.get(), seed:13 }, 'champ', 0)]));
+  ok(seeds.size === 9, 'every fixture its own seed: the round, the window, the year and the job each change it');
+  ok(alt != null, 'a man from the 12 outside the seven');
+  // the layer remembered: Instant pressed, Instant the yellow one and the first focus
+  U.set(JSON.parse(snap)); U.sheetOpen(); U.simGo(); $('hr-go').click(); U.sheetOpen();
+  ok(U.get().layer === 'instant' && $('hz-sim').classList.contains('primary') && !$('hz-play').classList.contains('primary') && U.first('s-coach-sheet') === $('hz-sim'), 'Instant pressed: the job remembers it, Instant in yellow and the first focus');
+  reload('the layer remembered');
+  // no re-roll: Play, a score, Instant refused, quit: the Test finished without you from the score so far, recorded, never played again
+  U.set(JSON.parse(snap)); const f = U.ahead(U.get());
+  ok(U.playGo() && M() && M().hc && U.get().live && U.get().live.kind === f.kind && U.get().live.round === f.round && U.get().layer === 'play', 'Play: the Test under way, its checkpoint written at kick-off (hc.live), Play remembered');
+  ok(JSON.parse(memory['tryline.v1']).coach.live && JSON.parse(memory['tryline.v1']).coach.live.round === f.round, 'the checkpoint is in the save from kick-off');
+  M().score = [7, 3]; M().tries = [1, 0]; U.liveTick();
+  ok(U.get().live.us === 7 && U.get().live.them === 3 && U.get().live.ut === 1 && JSON.parse(memory['tryline.v1']).coach.live.us === 7, 'a score: checkpointed and saved');
+  ok(U.sim() === null && U.simGo() === false && U.get().live && U.ahead(U.get()).round === f.round, 'Instant refused while the Test is under way');
+  ok(U.play() === false, 'and it cannot be kicked off again');
+  M().half = 2; M().clock = M().halfLen*0.5; U.liveMark();
+  const LP = U.LAST_PLAY, want = 0.5 + 0.5*(M().halfLen*0.5)/(M().halfLen + LP);
+  ok(Math.abs(U.get().live.t - want) < 0.01, `the share played: ${U.get().live.t} (half the second half, its last play counted in the half)`);
+  // (21 Dec 2026, the review) a quit in the second half's last play, after the hooter, counted as the whole match gone: nothing more
+  // could be scored, so a try being run in was lost. Now the last play is part of the half: what it is worth is left to finish, held at
+  // the hooter's share until the half ends (the Codex review of PR 74, below)
+  M().clock = M().halfLen + 10; U.liveMark();
+  ok(Math.abs(U.get().live.t - (0.5 + 0.5*M().halfLen/(M().halfLen + LP))) < 0.001 && U.get().live.t < 1, `a quit in the last play after the hooter leaves the last play to finish (${U.get().live.t})`);
+  D.exitMatch();
+  const left = U.last(), j = U.get();
+  ok(left && left.left && left.us >= 7 && left.them >= 3 && left.ut >= 1 && !j.live && U.ahead(j).round === f.round + 1 && j.totals.tests === 1 && j.season.results.length === 1, `quit: finished without you from 7-3 (${left && left.us}-${left && left.them}), recorded, the next Test up`);
+  ok(!$('s-coach-result').hidden || /hr-sc/.test($('hr-score').innerHTML), 'quit: its card');
+  ok(/Finished without you/.test($('hr-news').innerHTML) && $('hr-title').textContent, 'the card says it was finished without you: ' + $('hr-title').textContent);
+  const next = U.sim(); ok(next && next.round === f.round + 1 && U.get().season.results.length === 2, 'Instant then plays the next Test, never the one left');
+  // the share left: a Test left at the last play scores almost nothing more, one left at kick-off a whole match
+  U.set(JSON.parse(snap)); const f2 = U.ahead(U.get()), sh = U.sheet(U.get());
+  let late = 0, early = 0;
+  for (let i = 0; i < 40; i++) {
+    const job = JSON.parse(snap); job.seed = 1000 + i; U.set(U.clean(job)); U.get().live = { kind:f2.kind, round:f2.round, us:0, them:0, ut:0, tt:0, t:1, s:sh }; const c1 = U.resolveLive(); late += c1.us + c1.them;
+    U.set(U.clean(job)); U.get().live = { kind:f2.kind, round:f2.round, us:0, them:0, ut:0, tt:0, t:0, s:sh }; const c2 = U.resolveLive(); early += c2.us + c2.them;
+  }
+  ok(late === 0 && early > 40*20, `the time left scales it: left at full time ${late} points in 40, at kick-off ${early}`);
+  // half time's checkpoint, in a Test played by the bot
+  U.set(JSON.parse(snap)); reseed(77); U.play();
+  let n = 0; while (M().half === 1 && n < 400000) { if (M().phase === 'break') break; bot(0); T.update(T.STEP); n++; }
+  ok(M().phase === 'break' && U.get().live.t >= 0.5 && U.get().live.us === M().score[0] && U.get().live.them === M().score[1], `half time: checkpointed (${U.get().live.us}-${U.get().live.them}, ${U.get().live.t})`);
+  $('br-go').click(); for (let k = 0; k < 600 && !M().over; k++) { bot(0); T.update(T.STEP); }
+  // (21 Dec 2026, the review) a crash with no score for a while lost the time back to the last checkpoint: now each twentieth of the match
+  // is checkpointed as it goes, score or not, so the save is never more than that behind
+  {
+    const L = U.get().live; let worst = 0, marks = 0, was = L.t;
+    for (let k = 0; k < 4000 && !M().over && M().phase !== 'break'; k++) {
+      bot(0); T.update(T.STEP);
+      const saved = JSON.parse(memory['tryline.v1']).coach.live;
+      if (saved && saved.t !== was) { marks++; was = saved.t; }
+      if (saved && M().half === 2) worst = Math.max(worst, (0.5 + 0.5*Math.min(M().clock, M().halfLen)/(M().halfLen + U.LAST_PLAY)) - saved.t);
+    }
+    ok(marks >= 3 && worst <= 0.051, `the second half checkpointed as it goes: ${marks} saves, never more than ${Math.round(worst*1000)/1000} of the match behind`);
+  }
+  // (21 Dec 2026, the review) half time's checkpoint is half the match, whenever the half's last play ended
+  ok(U.get().live.t === 0.5 || U.get().live.t > 0.5, `half time is at least half the match gone (${U.get().live.t})`);
+  // the app closed mid-Test: the save holds the checkpoint; as the game loads it is finished without you, and Manage opens on its card
+  M().score = [10, 12]; M().tries = [2, 2]; U.liveTick(); X.save();
+  const saved = JSON.parse(memory['tryline.v1']), r0 = U.ahead(U.get()).round;
+  ok(saved.coach.live && saved.coach.live.us === 10 && saved.coach.live.them === 12, 'closed mid-Test: the save holds the checkpoint');
+  U.set(null); X.restore(saved);
+  ok(U.get().live && U.get().live.us === 10 && U.ahead(U.get()).round === r0, 'loaded: the checkpoint read back, the Test not yet recorded');
+  ok(U.liveLoad() && !U.get().live && U.ahead(U.get()).round === r0 + 1 && U.last().left && U.last().us >= 10 && U.last().them >= 12 && U.leftNew(), `as the game loads: finished without you from 10-12 (${U.last().us}-${U.last().them}), recorded`);
+  ok(!JSON.parse(memory['tryline.v1']).coach.live, 'and saved with nothing under way');
+  $('hr-title').textContent = ''; U.hub();
+  ok($('hr-title').textContent && /Finished without you/.test($('hr-news').innerHTML) && !U.leftNew(), 'Manage then opens on its card');
+  $('hr-title').textContent = ''; $('hr-go').click(); ok(!$('hr-title').textContent && $('hk-title').textContent, 'and Next to the hub');
+  const job2 = JSON.parse(JSON.stringify(U.get())); job2.live = { kind:'champ', round:4, us:3, them:0, ut:0, tt:0, t:0.3 };
+  U.set(U.clean(job2)); ok(U.liveLoad() === false && !U.get().live && U.ahead(U.get()).round === r0 + 1, 'a checkpoint that is not the next Test\'s is dropped, nothing recorded');
+  // (21 Dec 2026, the review) golden point: a World Cup knockout level at the hooter, left in golden point, was decided by tries then the toss
+  // (the share left was nothing). Now golden point's start is checkpointed (t 1, g its share played) and the Test left there is played on
+  // to its first score: a try (5) or a kick (3) to one side, never both; nobody scoring is the level knockout as before
+  {
+    const keep = JSON.stringify(U.get());
+    U.end(); U.start({ nat:'NZL', cat:'men', seed:3 }); U.skip(3, { world:true, star:false, captain:false, target:false });
+    for (let guard = 0; guard < 80; guard++) {
+      const j = U.get(), fa = U.ahead(j);
+      if (j.stage === 'tests' && fa && fa.kind === 'world' && fa.ko) break;
+      if (j.stage === 'squad') U.announce(); else if (j.stage === 'tests') U.sim(); else if (j.stage === 'done') U.advance(); else U.newYear();
+    }
+    const fk = U.ahead(U.get());
+    ok(fk && fk.kind === 'world' && fk.ko, `a World Cup knockout up (${fk && fk.label})`);
+    const wc = JSON.stringify(U.get());
+    U.play(); M().half = 2; M().clock = M().halfLen + 1; M().hooter = true; M().score = [14, 14]; M().tries = [2, 2]; U.liveTick(); T.arcade.endHalf();
+    ok(M().golden && U.get().live.t === 1 && U.get().live.g === 0 && U.get().live.us === 14, `level at the hooter: golden point, checkpointed at its start (t ${U.get().live.t}, g ${U.get().live.g})`);
+    const gLen = M().halfLen*0.5;
+    M().clock = gLen*0.4; U.liveMark(); ok(Math.abs(U.get().live.g - gLen*0.4/(gLen + U.LAST_PLAY)) < 0.01, `golden point's share played, its last play counted in it (${U.get().live.g})`);
+    // (21 Dec 2026, the Codex review of PR 74) golden point's last play: past its hooter g reached 1 and a Test left there had no time
+    // left to score in, so a side ahead on tries could quit as the other side attacked and take the tiebreak. Held at the hooter's share
+    // until golden point ends, as a half's last play is
+    const gs = [0, 20, 44].map(d => { M().clock = gLen + d; U.liveMark(); return U.get().live.g; });
+    ok(gs.every(g => g === gs[0]) && gs[0] < 1 && gs[0] > 0.5, `golden point's last play: the same share of it left at its hooter, 20s and 44s past (${gs.join(', ')})`);
+    reload('a checkpoint in golden point');
+    D.exitMatch(); const gc = U.last();
+    ok(gc && gc.left && ((gc.us === 14 && gc.them === 14) || [17, 19].includes(Math.max(gc.us, gc.them)) && Math.min(gc.us, gc.them) === 14), `quit in golden point: played on to its first score (${gc && gc.us}-${gc && gc.them}${gc && gc.by ? ', ' + gc.by : ''})`);
+    let won = 0, level = 0, bad = 0, sh = null;
+    for (let i = 0; i < 60; i++) {
+      const job = JSON.parse(wc); job.seed = 500 + i; U.set(U.clean(job)); sh = sh || U.sheet(U.get());
+      const f3 = U.ahead(U.get()); U.get().live = U.clean({ ...U.get(), live:{ kind:f3.kind, round:f3.round, us:14, them:14, ut:2, tt:2, t:1, g:0.2, s:U.sheet(U.get()) } }).live;
+      const c = U.resolveLive(); if (!c) { bad++; continue; }
+      const d = Math.abs(c.us - c.them); if (c.us === c.them) level++; else if ((d === 3 || d === 5) && Math.min(c.us, c.them) === 14) won++; else bad++;
+      if (c.res === 0) bad++;                          // a knockout is never left a draw: level goes through cupDecide
+    }
+    ok(bad === 0 && won > 30 && level >= 0, `sixty left in golden point: ${won} won by the first score (3 or 5 only), ${level} level to the tiebreak, ${bad} wrong`);
+    // (21 Dec 2026, the review of the fix above) golden point's last play is the other side's alone too: level, behind on tries, a quit
+    // past its hooter never wins (a score of yours, or the tiebreak); before, it drew both sides' first score
+    {
+      let wins = 0;
+      for (let i = 0; i < 200; i++) {
+        const job = JSON.parse(wc); job.seed = 500 + i; U.set(U.clean(job));
+        const f3 = U.ahead(U.get()); U.get().live = U.clean({ ...U.get(), live:{ kind:f3.kind, round:f3.round, us:14, them:14, ut:2, tt:3, t:1, g:gs[0], len:gLen*2, s:U.sheet(U.get()) } }).live;
+        const c = U.resolveLive(); if (c && c.res > 0) wins++;
+      }
+      ok(wins === 0, `left level in golden point's last play, behind on tries: ${wins} of 200 won`);
+    }
+    U.set(JSON.parse(wc)); const f4 = U.ahead(U.get());
+    U.get().live = { kind:f4.kind, round:f4.round, us:14, them:14, ut:2, tt:2, t:1, s:U.sheet(U.get()) };
+    const old = U.resolveLive(); ok(old && old.left, `a checkpoint from before (no g) left level at full time still resolves (${old.us}-${old.them})`);
+    U.set(JSON.parse(keep));
+  }
+  // (21 Dec 2026, the Codex review of PR 74) a half's last play runs until the ball is dead, up to 45s past its hooter (movement.js), but
+  // the checkpoint counted it as 15s: from 15s past the second half's hooter the match was all gone (t 1), so a Test left there had nothing
+  // left to score in and a side narrowly ahead could quit as the other attacked and keep the win. Now the share gone stays at the hooter's
+  // until the half ends, the last play worth what the game scores in one; and what is left is drawn from the fixture's seed, so quitting
+  // again never re-rolls it
+  {
+    const keep = JSON.stringify(U.get()), LP = U.LAST_PLAY;
+    U.set(JSON.parse(snap)); const fq = U.ahead(U.get()), sq = U.sheet(U.get()); U.play();
+    const len = M().halfLen;
+    M().clock = len + 20; M().hooter = true; U.liveMark();
+    const t1 = U.get().live.t;
+    ok(t1 < 0.5 && Math.abs(t1 - 0.5*len/(len + LP)) < 0.001, `the first half's last play, 20s past its hooter: ${t1} of the match gone, its last play still to finish`);
+    M().half = 2; M().score = [12, 10]; M().tries = [2, 2];
+    const ts = [0, 15, 30, 44].map(d => { M().clock = len + d; U.liveMark(); return U.get().live.t; });
+    ok(ts.every(t => t === ts[0]) && ts[0] < 1, `the second half's last play: the same share gone at its hooter and 15s, 30s and 44s past (${ts.join(', ')})`);
+    const tq = ts[ts.length - 1]; D.exitMatch();
+    const quit = seed => { const job = JSON.parse(snap); job.seed = seed; U.set(U.clean(job)); U.get().live = { kind:fq.kind, round:fq.round, us:12, them:10, ut:2, tt:2, t:tq, len, s:sq }; return U.resolveLive(); };
+    let won = 0, drew = 0, lost = 0, same = 0;
+    const n = 400;
+    for (let i = 0; i < n; i++) {
+      const c = quit(7000 + i); if (c.res > 0) won++; else if (c.res < 0) lost++; else drew++;
+      if (i < 20 && canon({ ...c, sides:null }) === canon({ ...quit(7000 + i), sides:null })) same++;
+    }
+    ok(same === 20, `no re-roll: the same Test left at the same moment twice, the same result (${same} of 20)`);
+    ok(drew + lost >= n*0.1, `quitting 12-10 up, 44s into the last play, never locks the win: ${won} won, ${drew} drawn, ${lost} lost of ${n}`);
+    // (21 Dec 2026, the review of the fix above) held at the hooter's share, a quit in the last play gave the side behind a whole last play
+    // to come back in, both sides scoring in it. But from the hooter a side ahead with the ball plays for time (closeHalf, movement.js), so
+    // played on that Test was all but lost: quitting was the better bet. Now the last play of the half left is the other side's alone; the
+    // time before its hooter is shared as ever
+    {
+      const lq = U.get().live && U.get().live.len || len, behind = (seed, t) => { const job = JSON.parse(snap); job.seed = seed; U.set(U.clean(job)); U.get().live = U.clean({ ...U.get(), live:{ kind:fq.kind, round:fq.round, us:10, them:12, ut:2, tt:2, t, len:lq, s:sq } }).live; return U.resolveLive(); };
+      const tally = t => { const r = { w:0, d:0, l:0 }; for (let i = 0; i < 300; i++) { const c = behind(7500 + i, t); r[c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd']++; } return r; };
+      const past = tally(tq), before2 = tally(Math.round((0.5 + 0.5*(lq - 2)/(lq + LP))*1000)/1000);
+      ok(past.w === 0 && past.d === 0, `quitting 10-12 down in the last play: never won or drawn (${past.w} won, ${past.d} drawn, ${past.l} lost of 300)`);
+      ok(before2.w + before2.d <= 9, `quitting 10-12 down 2s before the hooter: only those 2s to come back in (${before2.w} won, ${before2.d} drawn of 300)`);
+      // and against playing on, in Tests played by the bot: at the first moment the computer has the ball 2s before the hooter, at it and
+      // 5s past it, 10-12 down, played on to full time and quit from that moment's checkpoint
+      const S = { reached:0, playW:0, quitW:0 };
+      for (let i = 0; i < 40; i++) for (const d of [-2, 0, 5]) {
+        { const j0 = JSON.parse(snap); j0.seed = 900 + i; U.set(U.clean(j0)); } reseed(900 + i); U.play();   // each its own fixture seed, so each quit draws its own remainder
+        let job = null;
+        for (let k = 0; k < 400000 && !M().over && !M().golden; k++) {
+          if (M().phase === 'break') { $('br-go').click(); continue; }
+          if (M().phase === 'menu' && !$('m-pen').hidden) { ($('p-goal').disabled ? $('p-tap') : $('p-goal')).click(); continue; }
+          if (!job && M().half === 2 && (d >= 0) === !!M().hooter && M().clock >= len + d && M().phase === 'play' && M().ball.state === 'held' && M().ball.carrier && M().ball.carrier.team === 1) {
+            M().score = [10, 12]; M().tries = [2, 2]; U.liveMark(); job = JSON.stringify(U.get());
+          }
+          bot(0); T.update(T.STEP);
+        }
+        if (!job) continue;
+        S.reached++; if (M().score[0] > M().score[1]) S.playW++;
+        U.set(JSON.parse(job)); const c = U.resolveLive(); if (c.res > 0) S.quitW++;
+      }
+      ok(S.reached >= 30 && S.quitW <= S.playW, `10-12 down with the computer on the ball at the hooter: quitting won ${S.quitW}, playing on ${S.playW}, of ${S.reached}`);
+    }
+    // what the last play is worth: Tests played by the bot, each score counted as in a half's last play or before it. A quit there must
+    // leave at least the share of the scoring the last plays held, so quitting is never the better bet on average than playing on
+    let lp = 0, all = 0;
+    for (let i = 0; i < 16; i++) {
+      U.set(JSON.parse(snap)); reseed(600 + i); U.play();
+      let prev = M().score.slice();
+      for (let k = 0; k < 400000 && !M().over && !M().golden; k++) {
+        if (M().phase === 'break') { $('br-go').click(); continue; }
+        if (M().phase === 'menu' && !$('m-pen').hidden) { ($('p-goal').disabled ? $('p-tap') : $('p-goal')).click(); continue; }
+        bot(0); T.update(T.STEP);
+        for (const t of [0, 1]) if (M().score[t] !== prev[t]) { all++; if (M().hooter) lp++; }
+        prev = M().score.slice();
+      }
+    }
+    const q = lp/all, leftHalf = 2*(1 - ts[0]);
+    ok(all > 100 && leftHalf >= 0.9*q, `a half's last play is worth ${Math.round(leftHalf*1000)/1000} of the half as a quit leaves it, the last plays held ${Math.round(q*1000)/1000} of the scoring (${lp} of ${all} scores, 16 Tests, ${len}s halves)`);
+    U.set(JSON.parse(keep));
+  }
+  // the save: the new fields, cleaned; a job from before Stage 2 loads as it did, with the defaults
+  // (21 Dec 2026, the review) this read the job in memory and matched the names as text ('live' would pass inside any longer key): now it
+  // reads the save itself, whole keys, and the values as saved come back through clean
+  X.save();
+  const savedJob = JSON.parse(memory['tryline.v1']).coach, keys = Object.keys(savedJob);
+  ok(['layer', 'live', 'skip'].every(k => keys.includes(k)) && canon(U.clean(JSON.parse(JSON.stringify(savedJob))).skip) === canon(savedJob.skip) && U.clean(JSON.parse(JSON.stringify(savedJob))).layer === savedJob.layer, 'the save holds layer, live and skip, as whole keys, and reads them back: ' + keys.sort().join());
+  for (const bad of [1, 'x', [], { kind:'cup', round:0 }, { kind:'champ', round:-1, us:0, them:0, ut:0, tt:0 }, { kind:'champ', round:0, us:'7', them:0, ut:0, tt:0 }]) { const jb2 = JSON.parse(JSON.stringify(U.get())); jb2.live = bad; ok(U.clean(jb2).live === null, 'a broken checkpoint dropped: ' + JSON.stringify(bad)); }
+  const okLive = { kind:'champ', round:1, us:5, them:0, ut:1, tt:0, t:2, s:{ xi:[1, 2, 3], c:1, k:2 } }, jl = JSON.parse(JSON.stringify(U.get())); jl.live = okLive;
+  ok(canon(U.clean(jl).live) === canon({ kind:'champ', round:1, us:5, them:0, ut:1, tt:0, t:1, s:null }), 'a checkpoint kept, its share held to 1 and a sheet that is not one dropped');
+  jl.live = { ...okLive, g:0.3 }; ok(U.clean(jl).live.g === 0.3, 'golden point\'s share kept'); jl.live = { ...okLive, g:'x' }; ok(!('g' in U.clean(jl).live), 'a broken one dropped');
+  const pre = JSON.parse(JSON.stringify(U.get())); delete pre.layer; delete pre.live; delete pre.skip;
+  const back = U.clean(pre);
+  ok(back && back.layer === 'play' && back.live === null && back.skip.to === 'window' && canon({ ...back, layer:undefined, live:undefined, skip:undefined }) === canon({ ...U.clean(JSON.parse(JSON.stringify(U.get()))), layer:undefined, live:undefined, skip:undefined }), 'a job saved before Stage 2 loads with Play, nothing under way and Skip Ahead\'s defaults, the rest as it was');
+  ok(U.clean({ ...pre, layer:'watch' }).layer === 'play', 'Watch is not built: a saved Watch is Play');
+  // the hub's Skip Ahead, and its screens held for a moment after they come up
+  const hold = T.careerLife.hold;
+  U.hub(); $('hf-eyebrow').textContent = ''; $('hk-skip').fire('click', { detail:1 });
+  ok(!$('hf-eyebrow').textContent, `just up, a tap on the hub's Skip Ahead does nothing for ${hold}ms`);
+  await new Promise(r => setTimeout(r, hold + 30));
+  $('hk-skip').fire('click', { detail:1 }); ok($('hf-eyebrow').textContent && U.skipState().to === 'window' && /aria-pressed="true"/.test($('hf-to').innerHTML), 'then it opens Skip Ahead, End of Window already chosen');
+  const tests0 = U.get().totals.tests;
+  $('hf-go').fire('click', { detail:1 }); ok(U.get().totals.tests === tests0, 'just up, a tap on Skip Ahead\'s own button does nothing');
+  await new Promise(r => setTimeout(r, hold + 30));
+  U.skipState().to = 1;                                // the choices' buttons are drawn as HTML (the browser's part: tools/lang-screens.mjs head-coach-skip)
+  $('hf-go').fire('click', { detail:1 }); ok(U.get().totals.tests > tests0 && $('hg-eyebrow').textContent, `Skip Ahead: played on (${U.get().totals.tests - tests0} Tests), its summary`);
+  $('hg-go').fire('click', { detail:1 }); ok(U.get().totals.tests > tests0, 'just up, a tap on Continue is held');
+  U.end(); st.kids = was[0]; st.diff = was[1]; st.last = null; D.goHome();
+}
+
 // 11. in Chromium (where Playwright is installed; 21 Dec 2026, the build 17 playtest, T3): a quick double tap on Pick Squad took a man out
 //     (12 to 11) or put one in (13) on the squad screen that comes up where Pick Squad was. At 844x390, 667x375 and 568x320, a real touch
 //     double tap 100ms apart, and a mouse's double click at 844x390, at a point on both Pick Squad and a man, leave the 12 as they were; the
@@ -467,6 +909,7 @@ await (async () => {
     await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
     await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
     await page.evaluate(() => { const T = window.__tryline; T.coach.start({ nat:'ENG', cat:'men' }); T.coach.hub(); });
+    await wait(500);                                     // the hub's own buttons are held for a moment as it comes up (hkHubAt): Pick Squad is tapped after it
     const b = await page.evaluate(() => { const e = document.getElementById('hk-play'); e.scrollIntoView({ block:'nearest' }); const r = e.getBoundingClientRect(); return { l:r.left, t:r.top, w:r.width, h:r.height }; });
     return { ctx, page, errors, b };
   };
@@ -477,17 +920,17 @@ await (async () => {
       const kind = `${w}x${h} ${touch ? 'touch' : 'mouse'}`;
       let { ctx, page, b } = await open(w, h, touch);   // the dry run: where a man comes up under Pick Squad
       await tap(page, touch, { x:b.l + b.w/2, y:b.t + b.h/2 }); await wait(300);
-      const pt = await page.evaluate(b => { for (let j = 0; j < 5; j++) for (let i = 0; i < 9; i++) { const x = b.l + b.w*(i + 0.5)/9, y = b.t + b.h*(j + 0.5)/5, e = document.elementFromPoint(x, y); if (e && e.closest('#hq-cols [data-id]')) return { x, y }; } return null; }, b);
+      const pt = await page.evaluate(b => { for (const sel of ['#hq-cols [data-tick]', '#hq-cols [data-id]']) for (let j = 0; j < 5; j++) for (let i = 0; i < 9; i++) { const x = b.l + b.w*(i + 0.5)/9, y = b.t + b.h*(j + 0.5)/5, e = document.elementFromPoint(x, y); if (e && e.closest(sel)) return { x, y, tick:sel.includes('tick') }; } return null; }, b);   // a man's tick box first (Head Coach v2: the rest of his row opens his sheet)
       await ctx.close();
       if (!pt) { console.log(`${kind}: no man comes up under Pick Squad at this size, nothing to tap through`); continue; }
       let errors; ({ ctx, page, errors } = await open(w, h, touch));
       await tap(page, touch, pt); await wait(30); const before = await read(page);
       await wait(70); await tap(page, touch, pt); await wait(250);
       const mid = await read(page), m = JSON.parse(mid);
-      ok(mid === before && m[1] === 's-coach-squad' && m[0].length === H.HC.squad, `${kind}: a double tap 100ms apart on Pick Squad leaves Squad Day's 12 as they were (${m[0] && m[0].length} picked)`);
+      ok(mid === before && m[1] === 's-coach-squad' && m[0].length === H.HC.squad, `${kind}: a double tap 100ms apart on Pick Squad, a man's ${pt.tick ? 'tick box' : 'row'} under it, leaves Squad Day's 12 as they were (${m[0] && m[0].length} picked, ${m[1]})`);
       await wait(400); await tap(page, touch, pt); await wait(250);
       const after = JSON.parse(await read(page));
-      ok(after[0] && after[0].length !== H.HC.squad, `${kind}: the same tap 500ms on counts (${after[0] && after[0].length} picked)`);
+      ok(pt.tick ? after[0] && after[0].length !== H.HC.squad : after[1] === 's-coach-player', `${kind}: the same tap 500ms on counts (${after[0] && after[0].length} picked, ${after[1]})`);
       ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
@@ -510,7 +953,7 @@ await (async () => {
       await page.mouse.click(p.x, p.y); await wait(100); await page.mouse.click(p.x, p.y);   // a double click on Pick Squad: its second inside the hold
       await wait(1500); const before = JSON.parse(await read(page));
       let found = false;
-      for (let i = 0; i < 40 && !found; i++) { await page.keyboard.press('Tab'); found = await page.evaluate(() => !!document.activeElement && document.activeElement.matches('#hq-cols [data-id]')); }
+      for (let i = 0; i < 40 && !found; i++) { await page.keyboard.press('Tab'); found = await page.evaluate(() => !!document.activeElement && document.activeElement.matches('#hq-cols [data-tick]')); }
       await page.keyboard.press('Enter'); await wait(150);
       const after = JSON.parse(await read(page));
       ok(before[1] === 's-coach-squad' && before[0].length === H.HC.squad && found && after[0] && after[0].length !== H.HC.squad, `Squad Day: a click inside the hold, then Tab and Enter on a man 1.5s on: Enter counts (Tab reached a man: ${found}; ${before[0] && before[0].length} picked, then ${after[0] && after[0].length})`);
@@ -519,7 +962,7 @@ await (async () => {
     }
     // (21 Dec 2026, the review of the keyboard fix) a tap inside the hold was still read as the press of whatever clicked next, if not a key:
     // a controller's B, or a click on a man with neither a pointer nor a key (a screen reader's), was held for good. Now each counts 1.5s on
-    for (const [name, act, done] of [["a controller's B", 'window.__tryline.navBack(0)', a => a[1] === 's-coach'], ['a click on a man with neither a pointer nor a key', 'document.querySelector("#hq-cols [data-id]").click()', a => a[0] && a[0].length !== H.HC.squad]]) {
+    for (const [name, act, done] of [["a controller's B", 'window.__tryline.navBack(0)', a => a[1] === 's-coach'], ['a click on a man\'s tick box with neither a pointer nor a key', 'document.querySelector("#hq-cols [data-tick]").click()', a => a[0] && a[0].length !== H.HC.squad]]) {
       const { ctx, page, errors, b } = await open(844, 390, true), p = { x:b.l + b.w/2, y:b.t + b.h/2 };
       await page.touchscreen.tap(p.x, p.y); await wait(100); await page.touchscreen.tap(p.x, p.y);   // a double tap on Pick Squad: its second inside the hold
       await wait(1500); const before = JSON.parse(await read(page));
@@ -527,6 +970,267 @@ await (async () => {
       const after = JSON.parse(await read(page));
       ok(before[1] === 's-coach-squad' && before[0].length === H.HC.squad && done(after), `Squad Day: a double tap on Pick Squad, then ${name} 1.5s on: it counts (${before[1]}, ${before[0] && before[0].length} picked; then ${after[1]}, ${after[0] && after[0].length})`);
       ok(!errors.length, `Squad Day, ${name} after a tap: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, Head Coach v2, Stage 1) Squad Day's tick box picks, the rest of his row opens his sheet. At 844x390, 667x375 and 568x320,
+    // a touch's double tap, Pick Squad then 100ms on a man's tick box or his row, wherever it is: nothing (the 12 as they were, Squad Day up);
+    // the tick box 500ms on picks; his row 500ms on opens his sheet, and a second tap there 100ms later does nothing more; a double tap on the
+    // sheet's Back is Squad Day as it was, not the hub (Squad Day's own Back comes up where the sheet's was)
+    for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) for (const kind of ['tick box', 'row']) {
+      const { ctx, page, errors, b } = await open(w, h, true), at = `${w}x${h} touch, his ${kind}`;
+      await page.touchscreen.tap(b.l + b.w/2, b.t + b.h/2); await wait(60);
+      const p = await page.evaluate(k => { const e = document.querySelectorAll(k === 'row' ? '#hq-cols [data-id]' : '#hq-cols [data-tick]')[4]; e.scrollIntoView({ block:'nearest' }); const r = e.getBoundingClientRect(); return k === 'row' ? { x:r.left + 14, y:r.top + 10 } : { x:r.left + r.width/2, y:r.top + r.height/2 }; }, kind);
+      const hit = await page.evaluate(([k, x, y]) => { const e = document.elementFromPoint(x, y); return !!e && !!e.closest(k === 'row' ? '#hq-cols [data-id]' : '#hq-cols [data-tick]'); }, [kind, p.x, p.y]);
+      const before = JSON.parse(await read(page)); await page.touchscreen.tap(p.x, p.y); await wait(200);
+      const mid = JSON.parse(await read(page));
+      ok(hit && before[1] === 's-coach-squad' && JSON.stringify(mid) === JSON.stringify(before), `${at}: Pick Squad, then 100ms on his ${kind}: nothing (${mid[0] && mid[0].length} picked, ${mid[1]})`);
+      await wait(400);
+      if (kind === 'tick box') {
+        await page.touchscreen.tap(p.x, p.y); await wait(200);
+        const after = JSON.parse(await read(page));
+        ok(after[1] === 's-coach-squad' && after[0].length !== H.HC.squad, `${at}: 500ms on, his tick box picks or drops him (${after[0].length} picked)`);
+      } else {
+        await page.touchscreen.tap(p.x, p.y); await wait(100); await page.touchscreen.tap(p.x, p.y); await wait(200);
+        const after = JSON.parse(await read(page));
+        ok(after[1] === 's-coach-player' && after[0].length === H.HC.squad, `${at}: 500ms on, a double tap on his row: his sheet, nothing else (${after[1]}, ${after[0].length} picked)`);
+        await wait(500); const bb = await page.evaluate(() => { const r = document.getElementById('hn-back').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+        await page.touchscreen.tap(bb.x, bb.y); await wait(100); await page.touchscreen.tap(bb.x, bb.y); await wait(200);
+        const back = JSON.parse(await read(page));
+        ok(back[1] === 's-coach-squad' && back[0].length === H.HC.squad, `${at}: a double tap on his sheet's Back: Squad Day as it was, not the hub (${back[1]}, ${back[0].length} picked)`);
+      }
+      ok(!errors.length, `${at}: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, Head Coach v2, Stage 1) the sheet from each place, by the game's own buttons, and Back to each; the Key and Escape
+    {
+      const { ctx, page, errors } = await open(844, 390, false);
+      const flow = await page.evaluate(() => {
+        const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id), q = s => document.querySelector(s), out = {};
+        const on = () => [...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join();
+        U.squadOpen('pick'); q('#hq-cols [data-tick]').click(); const n = U.sel().size, row = document.querySelectorAll('#hq-cols [data-id]')[2];
+        row.click(); out.squad = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), +row.dataset.id))];
+        $('hn-key').click(); out.key = [!$('m-hkey').hidden, document.querySelectorAll('#hk-keylist li').length]; T.navBack(0, true); out.keyEsc = $('m-hkey').hidden;
+        $('hn-back').click(); out.squadBack = [on(), U.sel().size === n]; q('#hq-cols [data-tick]').click(); $('hq-go').click();
+        $('hk-play').click(); const sh = T.coach.sheet(U.get()), n6 = sh.xi.findIndex(id => id !== sh.c) + 1; q(`#hz-grid [data-s="${n6}"]`).click(); const info = q('#hz-panel [data-player]'), him = +info.dataset.player; info.click(); out.sheet = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), him))];
+        $('hn-back').click(); out.sheetBack = [on(), !$('hz-panel').hidden, !!q('#hz-panel [data-player]')];
+        const cap = q('#hz-cap'), to = cap && +cap.dataset.cap; if (cap) cap.click(); out.panelCap = [!!cap, T.coach.sheet(U.get()).c === to, $('hz-panel').hidden, document.querySelectorAll('#hz-grid .hz-arm').length];
+        $('hz-key').click(); out.sheetKey = !$('m-hkey').hidden; $('hk-keyclose').click(); out.sheetKeyClose = $('m-hkey').hidden;
+        out.legend = document.querySelectorAll('#hz-legend > span').length;
+        let pom = null; for (let i = 0; i < 5 && !pom && U.get().stage === 'tests'; i++) { U.sheetOpen(); $('hz-sim').click(); pom = q('#hr-news [data-player]'); if (!pom) $('hr-go').click(); }
+        if (!pom && U.last()) { const xi = T.coach.sheet(U.get()).xi; U.setLast({ ...U.last(), sim:false, pomId:xi[3] }); U.afterMatch(); pom = q('#hr-news [data-player]'); out.pomFallback = true; }   // five Tests lost (the other side's man each time): the card as a win's would be
+        if (pom) { pom.click(); out.result = on(); $('hn-back').click(); out.resultBack = on(); $('hr-go').click(); }
+        while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim();
+        const old = U.get().pool.slice().sort((a, b) => b.caps - a.caps)[0]; old.age = 34; U.advance(); U.hub();
+        const ret = q('#hy-body [data-ret]'); if (ret) { ret.click(); out.retired = [on(), /Retired/.test($('hn-eyebrow').textContent), $('hn-rename').hidden]; $('hn-back').click(); out.retiredBack = on(); }
+        const kid = q('#hy-body [data-player]'); if (kid) { kid.click(); out.academy = [on(), !!q('#hn-card .hk-pot')]; $('hn-back').click(); out.academyBack = on(); }
+        return out;
+      });
+      const f = flow, J = JSON.stringify;
+      ok(J(f.squad) === J(['s-coach-player', true]) && J(f.squadBack) === J(['s-coach-squad', true]), `Chromium: a man's row on Squad Day opens his sheet, Back to Squad Day with the picks kept (${J(f.squad)} ${J(f.squadBack)})`);
+      ok(J(f.key) === J([true, 6]) && f.keyEsc === true, `the Key from his sheet: six marks; Escape closes it (${J(f.key)}, ${f.keyEsc})`);
+      ok(J(f.sheet) === J(['s-coach-player', true]) && J(f.sheetBack) === J(['s-coach-sheet', true, true]), `the shirt picker's info button opens his sheet, Back to the team sheet with the picker open (${J(f.sheet)} ${J(f.sheetBack)})`);
+      ok(J(f.panelCap) === J([true, true, true, 1]), `the shirt picker's Make Captain: the armband his, one armband on the sheet (${J(f.panelCap)})`);
+      ok(f.sheetKey === true && f.sheetKeyClose === true && f.legend === 4, `the team sheet's Key and its legend of four (${f.sheetKey}, ${f.sheetKeyClose}, ${f.legend})`);
+      ok(f.result === 's-coach-player' && f.resultBack === 's-coach-result', `the player of the match opens his sheet, Back to the result (${f.result}, ${f.resultBack}${f.pomFallback ? ', after five Tests lost' : ''})`);
+      ok(J(f.retired) === J(['s-coach-player', true, true]) && f.retiredBack === 's-coach-close' && J(f.academy) === J(['s-coach-player', true]) && f.academyBack === 's-coach-close', `the close season's retired and academy names open their sheets, Back to the close season (${J(f.retired)} ${f.retiredBack} ${J(f.academy)} ${f.academyBack})`);
+      ok(!errors.length, `the sheet's ways in and out: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, the review of Head Coach v2) a double tap, real touches 120ms apart, on Skip Ahead's Continue and on a man's sheet's Back
+    // went through to what came up under it: Start Year 2 past the close season, the window's end skipped for the next Squad Day, the team
+    // sheet opened from the hub, the hub in place of the team sheet's open picker. At 844x390, 667x375 and 568x320 the second tap is held
+    for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+      for (const [to, screen, stage] of [['test', 's-coach', 'tests'], ['window', 's-coach-end', 'done'], ['year', 's-coach-close', 'close']]) {
+        const { ctx, page, errors } = await open(w, h, true), at = `${w}x${h} touch, Skip Ahead to ${to}`;
+        const was = await page.evaluate(to => { const U = window.__tryline.coach; U.skipOpen(); U.skipState().to = to; for (const k in U.skipState().stops) U.skipState().stops[k] = false; U.skipGo(); const j = U.get(); return { year:j.year, tests:j.totals.tests, stage:j.stage }; }, to);
+        await wait(500);
+        const p = await page.evaluate(() => { const r = document.getElementById('hg-go').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+        await page.touchscreen.tap(p.x, p.y); await wait(120);
+        const under = await page.evaluate(p => { const e = document.elementFromPoint(p.x, p.y), b = e && e.closest('button'); return b ? b.id || b.className : ''; }, p);
+        await page.touchscreen.tap(p.x, p.y); await wait(300);
+        const now = await page.evaluate(() => { const U = window.__tryline.coach, j = U.get(); return { on:[...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join(), year:j.year, tests:j.totals.tests, stage:j.stage }; });
+        ok(now.on === screen && now.stage === stage && now.stage === was.stage && now.year === was.year && now.tests === was.tests, `${at}: Continue tapped twice: ${screen} and nothing more (the second tap on ${under || 'nothing'}; ${now.on}, ${now.stage}, year ${now.year}, ${now.tests} Tests)`);
+        ok(!errors.length, `${at}: no page errors (${errors.join('; ')})`);
+        await ctx.close();
+      }
+      const { ctx, page, errors } = await open(w, h, true), at = `${w}x${h} touch, a man's sheet from the shirt picker`;
+      await page.evaluate(() => { const U = window.__tryline.coach; U.announce(); U.sheetOpen(); U.shirtTap(3); document.querySelector('#hz-panel [data-player]').click(); });
+      await wait(500);
+      const p = await page.evaluate(() => { const r = document.getElementById('hn-back').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+      await page.touchscreen.tap(p.x, p.y); await wait(120); await page.touchscreen.tap(p.x, p.y); await wait(300);
+      const now = await page.evaluate(() => ({ on:[...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join(), panel:!document.getElementById('hz-panel').hidden }));
+      ok(now.on === 's-coach-sheet' && now.panel, `${at}: Back tapped twice: the team sheet with its picker open, not the hub (${now.on}, picker open ${now.panel})`);
+      ok(!errors.length, `${at}: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, the review of Head Coach v2) the Key and the keyboard: Escape left it open, and Tab went on to the buttons behind it. Now
+    // the keyboard's Escape closes it (the focus back on the ? that opened it), and Tab stays on its Close
+    {
+      const { ctx, page, errors } = await open(844, 390, false);
+      await page.evaluate(() => { const U = window.__tryline.coach; U.squadOpen('pick'); document.querySelector('#hq-cols [data-id]').click(); });
+      await wait(500); const k = await page.evaluate(() => { const r = document.getElementById('hn-key').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+      await page.mouse.click(k.x, k.y); await wait(500);
+      const opened = await page.evaluate(() => !document.getElementById('m-hkey').hidden);
+      await page.keyboard.press('Escape'); await wait(100);
+      const esc = await page.evaluate(() => [document.getElementById('m-hkey').hidden, document.activeElement && document.activeElement.id, [...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join()]);
+      await page.mouse.click(k.x, k.y); await wait(500);
+      const tabs = []; for (let i = 0; i < 4; i++) { await page.keyboard.press(i % 2 ? 'Shift+Tab' : 'Tab'); tabs.push(await page.evaluate(() => document.activeElement && document.activeElement.id)); }
+      const still = await page.evaluate(() => !document.getElementById('m-hkey').hidden);
+      await page.keyboard.press('Enter'); await wait(100);
+      const shut = await page.evaluate(() => document.getElementById('m-hkey').hidden);
+      ok(opened && esc[0] === true && esc[1] === 'hn-key' && esc[2] === 's-coach-player', `the Key from a man's sheet: the keyboard's Escape closes it, the focus back on its ?, his sheet still up (${JSON.stringify(esc)})`);
+      ok(still && tabs.every(id => id === 'hk-keyclose') && shut, `Tab and Shift+Tab stay on the Key's Close (${tabs.join(', ')}), and Enter closes it (${shut})`);
+      ok(!errors.length, `the Key and the keyboard: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, the review of Head Coach v2) no man's sheet could be opened with a controller: the ring never reached Squad Day's rows or
+    // tick boxes, the team sheet's shirts, the player of the match or the close season's names. Now it walks to each, and A on a row opens
+    // his sheet, where Make Captain and Rename are in reach
+    {
+      const { ctx, page, errors } = await open(844, 390, false);
+      const walk = () => page.evaluate(() => { const T = window.__tryline, seen = new Set(); for (const [dx, dy] of [[0, 1], [1, 0], [0, 1], [1, 0], [0, 1], [-1, 0], [0, 1], [1, 0], [1, 0], [0, 1], [0, -1], [1, 0], [1, 0], [0, 1], [-1, 0], [0, 1], [0, 1], [1, 0], [0, -1], [0, -1], [-1, 0], [0, 1], [1, 0], [0, 1]]) { const el = T.navMove(0, dx, dy); if (el) seen.add(el.id || [...el.classList].filter(c => c !== 'padfocus' && c !== 'btn').join('.')); } return [...seen]; });
+      await page.evaluate(() => { const U = window.__tryline.coach; U.squadOpen('pick'); });
+      await wait(500); const squad = await walk();
+      await page.evaluate(() => window.__tryline.home.ring(document.querySelector('#hq-cols [data-id]'))); await page.evaluate(() => window.__tryline.navPress(0)); await wait(150);
+      const opened = await page.evaluate(() => !document.getElementById('s-coach-player').hidden);
+      await wait(500); const sheet = await walk();
+      await page.evaluate(() => { const U = window.__tryline.coach; document.getElementById('hn-back').click(); U.announce(); U.sheetOpen(); });
+      await wait(500); const team = await walk();
+      const pom = await page.evaluate(() => { const U = window.__tryline.coach; let b = null; for (let i = 0; i < 6 && !b && U.get().stage === 'tests'; i++) { U.sheetOpen(); U.simGo(); b = document.querySelector('#hr-news [data-player]'); } return !!b; });
+      await wait(500); const result = pom ? await walk() : [];
+      await page.evaluate(() => { const U = window.__tryline.coach; while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim(); U.advance(); U.hub(); });
+      await wait(500); const close = await walk();
+      ok(squad.some(c => /hq-row/.test(c)) && squad.some(c => /hq-tick/.test(c)) && opened, `a controller on Squad Day reaches the rows and tick boxes, and A on a row opens his sheet (${squad.join(' ')}; opened ${opened})`);
+      ok(sheet.includes('hn-cap') || sheet.includes('hn-rename'), `on his sheet: Rename${sheet.includes('hn-cap') ? ' and Make Captain' : ''} in reach (${sheet.join(' ')})`);
+      ok(team.some(c => /hz-shirt/.test(c)), `on the team sheet: the shirts (${team.join(' ')})`);
+      ok(!pom || result.some(c => /hr-player/.test(c)), `on the result: the player of the match (${pom ? result.join(' ') : 'none of ours in six Tests'})`);
+      ok(close.some(c => /hy-player/.test(c)), `on the close season: the names (${close.join(' ')})`);
+      ok(!errors.length, `the controller's ring: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, the review of Head Coach v2) at 568x320 Back from a man's sheet put Squad Day back at its top, the wingers he was opened
+    // from below the fold (and the team sheet's open winger's picker): now each comes back scrolled as it was, the row or the picker in sight
+    {
+      const { ctx, page, errors } = await open(568, 320, true);
+      const r = await page.evaluate(() => {
+        const U = window.__tryline.coach, $ = id => document.getElementById(id), out = {};
+        U.squadOpen('pick'); const sq = $('s-coach-squad'), rows = document.querySelectorAll('#hq-cols [data-id]'), row = rows[rows.length - 1];
+        row.scrollIntoView({ block:'center' }); const y0 = sq.scrollTop, id = row.dataset.id; row.click(); $('hn-back').click();
+        const back = document.querySelector(`#hq-cols [data-id="${id}"]`).getBoundingClientRect();
+        out.squad = { y0, y1:sq.scrollTop, on:!sq.hidden, top:Math.round(back.top), bottom:Math.round(back.bottom), vh:innerHeight };
+        document.querySelector('#hq-cols [data-tick]').click(); document.querySelector('#hq-cols [data-tick]').click(); U.announce(); U.sheetOpen();
+        const sh = $('s-coach-sheet'); U.shirtTap(7); $('hz-panel').scrollIntoView({ block:'end' }); const z0 = sh.scrollTop;
+        document.querySelector('#hz-panel [data-player]').click(); $('hn-back').click();
+        const pr = $('hz-panel').getBoundingClientRect();
+        out.sheet = { z0, z1:sh.scrollTop, on:!sh.hidden, open:!$('hz-panel').hidden, top:Math.round(pr.top), vh:innerHeight };
+        return out;
+      });
+      ok(r.squad.on && r.squad.y0 > 0 && Math.abs(r.squad.y1 - r.squad.y0) <= 1 && r.squad.top >= 0 && r.squad.bottom <= r.squad.vh, `568x320: Back from a winger's sheet: Squad Day scrolled as it was (${r.squad.y0} then ${r.squad.y1}), his row in sight (${r.squad.top} to ${r.squad.bottom} of ${r.squad.vh})`);
+      ok(r.sheet.on && r.sheet.open && r.sheet.z0 > 0 && Math.abs(r.sheet.z1 - r.sheet.z0) <= 1 && r.sheet.top < r.sheet.vh, `568x320: Back to the team sheet: scrolled as it was (${r.sheet.z0} then ${r.sheet.z1}), the winger's picker open and in sight (its top at ${r.sheet.top} of ${r.sheet.vh})`);
+      ok(!errors.length, `568x320, Back's scroll: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, the review of Head Coach v2) a man's sheet with the most on it, a tighthead at hooker, out of form, Tired and with a second
+    // shirt, scrolled at 568x320 in every language (Make Captain below the fold in English) and at 667x375 in Spanish: now it fits, in all five
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[568, 320], [667, 375]]) {
+      const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+      const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
+      await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, save);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(lang => {
+        const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id);
+        if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
+        U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); U.sheetOpen();
+        const j = U.get(), tight = U.sheet(j).xi[2]; U.swap(2, tight); const m = U.man(j, tight); m.alt = 1; m.form = -1; m.fit = 1;
+        U.manOpen(m.id, { to:'sheet', shirt:2 });
+        const scr = $('s-coach-player'), cap = $('hn-cap');
+        return { lang:T.lang ? T.lang.get() : 'en', reasons:document.querySelectorAll('.hn-today li').length, alt:!!document.querySelector('.hn-alt'), scroll:scr.scrollHeight - scr.clientHeight, cap:cap ? Math.round(cap.getBoundingClientRect().bottom) : null, vh:innerHeight };
+      }, lang);
+      ok(r.lang === lang && r.reasons === 3 && r.alt && r.cap != null && r.scroll <= 1 && r.cap <= r.vh, `${lang} ${w}x${h}: a man's sheet with three reasons, a second shirt and Make Captain fits (scrolls ${r.scroll}, Make Captain ends at ${r.cap} of ${r.vh})`);
+      ok(!errors.length, `${lang} ${w}x${h}: the fullest sheet, no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, the review of Head Coach v2) small text: the Captain armband was 9px everywhere; the hub's VICTORIA and DERROTA (Spanish)
+    // and Squad Day's TALLONATORE (Italian) went to 9px at 667x375; and the shirt's star was read out as "Atout: Plaquage" with an English
+    // colon. Now nothing in Head Coach is under 10px, and the star's name is read in the language's own way (Atout : ...)
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[667, 375], [568, 320]]) {
+      const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+      const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
+      await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, save);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(lang => {
+        const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id), small = [];
+        if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
+        const look = where => { for (const el of document.querySelectorAll('.screen:not([hidden]) *, .modal:not([hidden]) *')) { if (el.closest('[hidden]') || el.closest('svg') || !el.getClientRects().length || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const px = parseFloat(getComputedStyle(el).fontSize); if (px < 10) small.push(`${where} ${px}px "${el.textContent.trim().slice(0, 16)}"`); } };
+        U.start({ nat:'ENG', cat:'men', seed:5 }); U.squadOpen('pick'); look('Squad Day');
+        U.manOpen(U.sel().values().next().value, { to:'squad' }); U.keyOpen($('hn-key')); look('the Key');
+        const kc = $('hk-keyclose').getBoundingClientRect(), arm = document.querySelector('#hk-keylist .hk-arm').getBoundingClientRect(), col = document.querySelector('#hk-keylist .hk-km').getBoundingClientRect();
+        const keyFit = { close:Math.round(kc.bottom), vh:innerHeight, arm:Math.round(arm.width), col:Math.round(col.width), inCol:arm.left >= col.left - 1 && arm.right <= col.right + 1 }; U.keyClose();
+        U.announce(); U.sheetOpen(); look('the team sheet');
+        const j = U.get(), s = U.sheet(j), p = U.man(j, s.xi[0]); p.sk[1] = 99; U.sheetOpen();
+        const star = document.querySelector('.hz-star'), label = star ? star.getAttribute('aria-label') : '';
+        U.simGo(); U.hub(); look('the hub');
+        return { lang:T.lang ? T.lang.get() : 'en', small, label, keyFit };
+      }, lang);
+      ok(r.keyFit.close <= r.keyFit.vh && r.keyFit.inCol, `${lang} ${w}x${h}: the Key's Close on the screen (ends at ${r.keyFit.close} of ${r.keyFit.vh}), the 10px armband inside its column (${r.keyFit.arm} of ${r.keyFit.col}px)`);
+      const colon = { en:/^Special Skill: \S/, fr:/^Atout : \S/, es:/^Punto fuerte: \S/, it:/^Dote: \S/, ja:/^スター能力：\S/ }[lang];
+      ok(r.lang === lang && !r.small.length, `${lang} ${w}x${h}: nothing under 10px on Squad Day, the Key, the team sheet or the hub (${r.small.join('; ') || 'none'})`);
+      ok(colon.test(r.label), `${lang} ${w}x${h}: the shirt's star read as "${r.label}"`);
+      ok(!errors.length, `${lang} ${w}x${h}: small text, no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, the review of Head Coach v2) Quit in a played Test armed as "Tap Again to Quit", though a second tap does not throw the
+    // Test away: it is finished without you from the score as it stands. Now the armed button says so, fits 568x320 in every language, and
+    // the second tap brings the result, Finished without you, with the Test counted
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+      const ctx = await browser.newContext({ viewport:{ width:568, height:320 }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+      const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
+      await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, save);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(lang => {
+        const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id);
+        if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
+        U.start({ nat:'ENG', cat:'men', seed:5 }); U.announce(); U.sheetOpen(); $('hz-play').click(); T.debug.pause();
+        const q = $('pz-quit'); q.click();
+        const b = q.getBoundingClientRect(), card = $('m-pause'), text = q.textContent;
+        return { text, fits:q.scrollWidth <= q.clientWidth + 1 && b.right <= innerWidth && b.bottom <= innerHeight && b.height >= 44, font:parseFloat(getComputedStyle(q).fontSize), scroll:card.scrollHeight - card.clientHeight, h:Math.round(b.height) };
+      }, lang);
+      await wait(700);
+      const done = await page.evaluate(() => { const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id); $('pz-quit').click(); return { result:!$('s-coach-result').hidden, played:U.get().totals.tests, live:U.get().live }; });
+      const want = { en:'Tap Again to Finish Without You' }[lang];
+      ok((!want || r.text === want) && r.text && !/Quit|quitter|salir|abbandonare|終了$/.test(r.text) && r.fits && r.font >= 12 && r.scroll <= 1, `${lang} 568x320: Quit armed in a Head Coach Test says "${r.text}" (${r.font}px, ${r.h}px tall, fits ${r.fits}, the card scrolls ${r.scroll})`);
+      ok(done.result && done.played === 1 && !done.live, `${lang}: the second tap finishes it without you: the result up, the Test counted (${done.played}), nothing left under way`);
+      ok(!errors.length, `${lang}: Quit in a Head Coach Test, no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (21 Dec 2026, the review of Head Coach v2) Skip Ahead's summary over five years showed only the last six windows (Year 1 and 2 left
+    // out), a World Cup's place blank, trophies as "Championship 5", and its records cut to 9px in French at 568x320. Now a year a row: every
+    // year of the skip, how the World Cup ended, "Championship (Years 2, 5)", 12px or more and no scroll, in all five languages
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[568, 320], [667, 375], [844, 390]]) {
+      const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+      const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
+      await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, save);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(lang => {
+        const T = window.__tryline, U = T.coach, $ = id => document.getElementById(id), out = [];
+        if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
+        for (const nat of ['NZL', 'ENG', 'ITA']) {
+          U.end(); U.start({ nat, cat:'men', seed:5 }); U.hub(); U.skipOpen(); U.skipState().to = 5; for (const k in U.skipState().stops) U.skipState().stops[k] = false;
+          const o = U.skipGo() && U.skipped(); if (!o) { out.push({ nat, none:true }); continue; }
+          const scr = $('s-coach-skipped'), tb = document.querySelector('.hg-res'), box = tb.parentNode.getBoundingClientRect(), tds = [...tb.querySelectorAll('td')];
+          const years = new Set(o.windows.map(x => x.year)).size, world = o.windows.find(x => x.kind === 'world');
+          out.push({ nat, rows:tb.querySelectorAll('tr').length, years, small:Math.min(...tds.map(t => parseFloat(getComputedStyle(t).fontSize))), cut:tds.some(t => t.getBoundingClientRect().right > box.right + 1 || t.scrollWidth > t.clientWidth + 1), scroll:scr.scrollHeight - scr.clientHeight,
+            worldText:world ? tb.rows[[...new Set(o.windows.map(x => x.year))].indexOf(world.year)].cells[2].textContent.trim() : '-',
+            trophies:o.trophies.length, cups:$('hg-body').querySelectorAll('.hy-list')[1].querySelector('.hg-row').textContent.trim() });
+        }
+        return { lang:T.lang ? T.lang.get() : 'en', out };
+      }, lang);
+      for (const x of r.out) ok(r.lang === lang && !x.none && x.rows === x.years && x.small >= 12 && !x.cut && x.scroll <= 1 && x.worldText && x.worldText !== '-' && (!x.trophies || /[(（]/.test(x.cups)), `${lang} ${w}x${h} ${x.nat}: five years' summary, a year a row (${x.rows} of ${x.years}), ${x.small}px or more, nothing cut, scrolls ${x.scroll}; the World Cup "${x.worldText}"; ${x.cups}`);
+      ok(!errors.length, `${lang} ${w}x${h}: the summary, no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
   } finally { await browser.close(); server.close(); }

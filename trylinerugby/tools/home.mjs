@@ -282,7 +282,11 @@ const fresh = (club = 'FAR') => {
   fresh(); H.setTier(0); H.open('champ');
   const comps = t => H.comps(t).map(c => c[0]).join();
   ok(comps(0) === 'int,world,tour' && H.comps(0).map(c => c[1]).join() === 'Championship,World Cup,Home Nations Tour', 'International: Championship, World Cup, Home Nations Tour');
-  ok(comps(1) === 'eng,en2,fra,cel,sco,rsa,aus,nzl,jpn' && H.comps(1).map(c => c[1]).join() === X.TEAM_LISTS.filter(l => l.tier === 1).map(l => l.name).join(), 'National: each country\'s league');
+  ok(comps(1) === 'eng,en2,fra,cel,sco,rsa,aus,nzl,jpn' && H.comps(1).map(c => c[1]).join() === X.TEAM_LISTS.filter(l => l.tier === 1 && !l.world).map(l => l.name).join(), 'National: each country\'s league');
+  // the world's amateur leagues (WORLD, src/data.js): on the National tier only for your own club's list
+  { const s = D.settings(), was = s.myClub; s.myClub = 'SAX';
+    ok(H.myPool() === 'fr2' && comps(1) === 'eng,en2,fra,cel,sco,rsa,aus,nzl,jpn,fr2' && X.TEAM_LISTS.filter(l => l.world).length === 12, `and a club of the world's amateur leagues: its own league too, and none of the other eleven (Soyaux Angoulême: ${comps(1)})`);
+    s.myClub = was; }
   // re-pinned for the county clubs (LOCAL, the owner's layout, 14 Nov: Build): your county | Other County | My League (tools/local.mjs has the rest)
   ok(comps(2) === 'sur,county' && H.comps(2).map(c => c[1]).join() === 'Surrey,Other County', 'Local: My Team\'s county (Farnham: Surrey) and Other County, and no My League without an import');
   ok(['eng', 'fra', 'cel', 'rsa'].every(K.euroLeague) && !['en2', 'sco', 'aus', 'nzl', 'jpn', 'sur', 'cty', 'my', 'int'].some(K.euroLeague), 'the European Cup\'s trophy on the four leagues whose winner goes on to it');
