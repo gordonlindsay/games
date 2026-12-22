@@ -420,6 +420,13 @@ await (async () => {
         seen.push(await page.evaluate(() => { const n = document.getElementById('cw-note'), q = n.getBoundingClientRect(); return { shown:!n.hidden && !!n.textContent, top:Math.round(q.top), inView:q.top >= 0 && q.bottom <= innerHeight, job:!!window.__tryline.club.job }; }));
       }
       ok(seen.every(x => x.shown && x.inView && !x.job), `568x320: Found the Club with no name, and with a rude one, says why in view (note at ${seen.map(x => x.top).join(' and ')}px)`);
+      // a controller alone: the ring lands on the name field, A opens it for typing, Down reaches the short name, and on to Found the Club
+      // (the review of Club 2: the two fields were never reached, so a controller could not found a club)
+      await page.fill('#cw-name', ''); await page.evaluate(() => { document.getElementById('cw-name').blur(); document.querySelectorAll('.padfocus').forEach(e => e.classList.remove('padfocus')); });
+      const r1 = await page.evaluate(() => { const T = window.__tryline; T.navMove(0, 0, 0); const at = (document.querySelector('.padfocus') || {}).id; T.navPress(0); return { at, typing:(document.activeElement || {}).id }; });
+      await page.keyboard.type('Pad Vale'); await page.evaluate(() => document.getElementById('cw-name').blur());
+      const r2 = await page.evaluate(() => { const T = window.__tryline, ring = () => (document.querySelector('.padfocus') || {}).id; T.navMove(0, 0, 1); const code = ring(); for (let i = 0; i < 30 && ring() !== 'cw-go'; i++) T.navMove(0, 0, 1); const go = ring(); T.navPress(0); const j = window.__tryline.club.job; return { code, go, name:j && j.made && j.made.name, screen:[...document.querySelectorAll('.screen')].find(e => !e.hidden).id }; });
+      ok(r1.at === 'cw-name' && r1.typing === 'cw-name' && r2.code === 'cw-code' && r2.go === 'cw-go' && r2.name === 'Pad Vale' && r2.screen === 's-club', `568x320: a controller names a club: the ring on ${r1.at}, A types in ${r1.typing}, Down to ${r2.code}, on to ${r2.go}, founded "${r2.name}" (${r2.screen})`);
       await ctx.close();
     }
     // the free tier at 568x320, by touch: six games, the sixth's Next, the Unlock card over Manage; its Back, Escape and a controller's B each
