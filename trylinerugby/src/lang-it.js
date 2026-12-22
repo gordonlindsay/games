@@ -2342,6 +2342,7 @@ LANG_WORDS.it = {
   "Create Your Own Club":"Crea il tuo club",
   "Three Clubs Ask You":"Tre club ti cercano",
   "A level down. Pick one to start again.":"Una categoria più in basso. Scegline uno per ripartire.",
+  "No league below this one. Pick one to start again.":"Nessuna categoria più in basso. Scegline uno per ripartire.",
   "Found the Club":"Fonda il club",
   "Back to Manage":"Torna a Gestisci",
   "Starts at the very bottom":"Parte dal fondo",

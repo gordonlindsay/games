@@ -2342,6 +2342,7 @@ LANG_WORDS.ja = {
   "Create Your Own Club":"自分のクラブを作る",
   "Three Clubs Ask You":"3クラブからのオファー",
   "A level down. Pick one to start again.":"1つ下のリーグです。1つ選んで再出発しよう。",
+  "No league below this one. Pick one to start again.":"これより下のリーグはありません。1つ選んで再出発しよう。",
   "Found the Club":"クラブを設立",
   "Back to Manage":"監督モードへもどる",
   "Starts at the very bottom":"最下部からスタート",

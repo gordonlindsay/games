@@ -732,7 +732,8 @@ function pageScenes(T, H) {
       click('hg-go'); await cap('end', 's-club-end'); click('cv-table'); await cap('table-end', 's-coach-table'); click('hkt-back');
       click('cv-go'); await cap('close', 's-coach-close'); click('hy-go'); await cap('hub-2', 's-club');
       click('cb-info'); await cap('info-2', 's-club-info'); click('ci-back');
-      const j = CL.job; j.stage = 'sacked'; j.offers = CL.sackOffers(j); CL.hubOpen(); await cap('sacked', 's-club-new');
+      const j = CL.job; j.stage = 'sacked'; j.offers = CL.sackOffers(j); CL.hubOpen(); await cap('sacked', 's-club-new');   // at the bottom league: none below
+      const hl = j.history[j.history.length - 1], was = hl.i; hl.i = was + 1; CL.hubOpen(); await cap('sacked-down', 's-club-new'); hl.i = was;   // as if coached a level up: A level down
       CL.job = null; CL.start({ union:'ENG', county:'SUR', seed:9, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); CL.mode = true;
       for (let g = 0; g < 6; g++) HC.sim(); T.store.setTier('free'); home(); click('b-manage'); await cap('manage-club-locked', 's-manage'); click('mg-club'); await cap('club-locked', 'm-store'); T.store.close(); T.store.setTier(null);
       CL.job = null;

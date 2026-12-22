@@ -2342,6 +2342,7 @@ LANG_WORDS.fr = {
   "Create Your Own Club":"Créer ton club",
   "Three Clubs Ask You":"Trois clubs te sollicitent",
   "A level down. Pick one to start again.":"Une division plus bas. Choisis-en un pour repartir.",
+  "No league below this one. Pick one to start again.":"Aucune division en dessous. Choisis-en un pour repartir.",
   "Found the Club":"Fonder le club",
   "Back to Manage":"Retour à Diriger",
   "Starts at the very bottom":"Démarre tout en bas",

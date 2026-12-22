@@ -99,6 +99,12 @@ let oneSeason = null;
   ok(o.verdict === 'sack' && C.advance() && down.stage === 'sacked' && down.offers.length === 3 && down.jobs.length === 1, `and again within two seasons: the sack, three clubs ask (${down.offers.join(' ')})`);
   const lvl = C.your(down), offer = down.offers[0];
   ok(down.offers.every(id => down.chain.findIndex(c => c.ids.includes(id)) === Math.max(0, lvl - 1) || down.chain.findIndex(c => c.ids.includes(id)) === lvl), 'the three clubs a level down (or the floor\'s own, at the bottom)');
+  // what the sacked screen says over them: sacked at the bottom league, the three are its own, so not "A level down" (the review of Club 2)
+  {
+    C.mode = true; C.hubOpen(); const line = document.getElementById('cw-line').textContent, h = down.history[down.history.length - 1];
+    const was = h.i; h.i = was + 1; C.hubOpen(); const line2 = document.getElementById('cw-line').textContent; h.i = was;
+    ok(lvl === 0 && was === 0 && /^No league below this one\./.test(line) && /^A level down\./.test(line2), `sacked at the bottom: "${line}"; from a level up: "${line2}"`);
+  }
   ok(C.take(offer) && down.id === offer && down.stage === 'tests' && down.board.strikes === 0 && down.year === 3, `Take the Job: ${offer}, season ${down.year}, the board's slate clean`);
   // your own club: rated as the floor's weakest, at the floor's foot; its board never sacks you
   const own = fresh({ seed:8, made:{ name:'Ashgrove Vale', id:'ASV', kit:'#2050b0', trim:'#f2efe6', design:'hoops' } });
