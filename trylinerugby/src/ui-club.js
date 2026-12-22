@@ -154,7 +154,11 @@ function clubHubOpen(advanced = false) {
   hcClubMode = true;                                   // the job in use is the club's (hcJob) on every screen from here
   const job = clubJob;
   if (!job) { clubNewOpen(); return; }                 // a new club is always free (storeClubFree)
-  if (!storeClubFree() && !storeHas('coach')) { storeOpen({ mode:'unlock', feature:'coach', then:clubHubOpen, msg:STORE_MSG.club, backTo:'Club' }); return; }   // Back to Manage: the card closes onto Manage's choice   // season 1's first six league games are free, the rest the Full Game's; the club stays saved
+  if (!storeClubFree() && !storeHas('coach')) {         // season 1's first six league games are free, the rest the Full Game's; the club stays saved
+    manageOpen('club');                                // the card over Manage's choice, whatever opened the hub (the sixth game's Next, Skip Ahead's Continue): its Back to Manage is Manage
+    storeOpen({ mode:'unlock', feature:'coach', then:clubHubOpen, msg:STORE_MSG.club, backTo:'Club' });
+    return;
+  }
   if (clubLeftNew) {                                   // a game left when the app closed, finished without you as it loaded (clubLiveLoad): its card first
     clubLeftNew = false;
     if (hcLast && hcLast.left) { hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }

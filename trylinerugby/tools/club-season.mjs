@@ -244,7 +244,18 @@ const botRuns = {};
   X.save(); const kept = JSON.parse(memory['tryline.v1']).club; ok(kept && kept.id === j.id && Object.keys(kept.mine).length === 6, 'the club saved as it stands');
   D.goHome(); C.manageOpen(); ok(document.getElementById('mg-club').classList.contains('locked'), 'Manage\'s Coach a Club shows the lock');
   C.hubOpen(); ok(S.ui().mode === 'unlock' && S.ui().feature === 'coach', 'and opens the Unlock card, the Full Game');
-  S.close(); S.setTier(null); ok(C.open() && H.sim(), 'bought: the club plays on from game 7');
+  // the sixth game's Next (and Skip Ahead's Continue) opens the hub from a screen whose only way on is locked: the card comes up over
+  // Manage's choice, and its Back to Manage (Escape and a controller's B press it) is Manage, never that screen again (the review of Club 2)
+  // (headless the screens are stand-ins, so Manage drawn is the sign it is under the card; the Chromium flow below sees it)
+  const mg = document.getElementById('mg-club'), store = document.getElementById('m-store');
+  for (const from of ['s-coach-result', 's-coach-skipped']) {
+    S.close(); D.careerShow(from); mg.innerHTML = ''; C.hubOpen();
+    const under = /Coach a Club/.test(mg.innerHTML) && store.hidden === false && S.ui().backTo === 'Club';
+    mg.innerHTML = ''; S.back();
+    ok(under && store.hidden === true && /Coach a Club/.test(mg.innerHTML) && C.mode === false, `locked, the hub from ${from} opens the Unlock card over Manage, and its Back to Manage is Manage`);
+  }
+  C.mode = true;
+  S.setTier(null); ok(C.open() && H.sim(), 'bought: the club plays on from game 7');
   C.job = null; H.set(null); C.mode = false;
 }
 
@@ -312,6 +323,36 @@ await (async () => {
       await page.keyboard.press('Escape'); await wait(200);
       ok((await shown(page)).includes('s-manage'), `${kind}: Escape on the club's hub goes Back to Manage`);
       ok(!errors.length, `${kind}: no page errors${errors.length ? ': ' + errors.slice(0, 3).join('; ') : ''}`);
+      await ctx.close();
+    }
+    // the free tier at 568x320, by touch: six games, the sixth's Next, the Unlock card over Manage; its Back, Escape and a controller's B each
+    // land on Manage; and Skip Ahead's Continue after the free games the same (the review of Club 2: the card closed onto the result again)
+    {
+      const ctx = await browser.newContext({ viewport:{ width:568, height:320 }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+      await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => { window.__tryline.store.setTier('free'); window.__tryline.debug.goHome(); });
+      await tap(page, 'b-manage'); await tap(page, 'mg-club'); await tap(page, 'cw-go');
+      const after = [];
+      for (let g = 0; g < 6; g++) { await tap(page, 'cb-play'); await tap(page, 'hz-sim'); await tap(page, 'hr-go'); after.push(await shown(page)); }
+      const card = after[5], cardBack = await page.evaluate(() => document.getElementById('st-back').textContent);
+      ok(after.slice(0, 5).every(a => a === 's-club') && card === 's-manage,m-store', `free tier: games 1 to 5 back to the hub, the sixth's Next the Unlock card over Manage (${card}, "${cardBack}")`);
+      const ways = [];
+      await tap(page, 'st-back'); ways.push(await shown(page));
+      for (const how of ['Escape', 'B']) {
+        await tap(page, 'mg-club'); await wait(650); const up = await shown(page);   // past the card's hold (a press too soon after it comes up is held)
+        if (how === 'Escape') await page.keyboard.press('Escape'); else await page.evaluate(() => window.__tryline.navBack(0));
+        await wait(300); ways.push(up + ' -> ' + await shown(page));
+      }
+      ok(ways[0] === 's-manage' && ways.slice(1).every(a => a === 's-manage,m-store -> s-manage'), `free tier: the card's Back to Manage, Escape and a controller's B each land on Manage (${ways.join(' | ')})`);
+      const sk = await page.evaluate(() => { const C = window.__tryline.club; C.job.mine = Object.fromEntries(Object.entries(C.job.mine).slice(0, 5)); C.job.round = 5; C.hubOpen(); return document.getElementById('s-club').hidden === false; });   // back to five played: one free game left for Skip Ahead
+      await tap(page, 'cb-skip'); await tap(page, '#hf-to [data-to="season"]'); await tap(page, 'hf-go');
+      const line = await page.evaluate(() => document.getElementById('hg-line').textContent);
+      await tap(page, 'hg-go'); const cont = await shown(page);
+      await tap(page, 'st-back'); const back = await shown(page);
+      ok(sk && cont === 's-manage,m-store' && back === 's-manage', `free tier: Skip Ahead stops for the Full Game ("${line}"), its Continue the card over Manage (${cont}), Back to Manage (${back})`);
+      ok(!errors.length, `free tier: no page errors${errors.length ? ': ' + errors.slice(0, 3).join('; ') : ''}`);
       await ctx.close();
     }
   } finally { await browser.close(); server.close(); }

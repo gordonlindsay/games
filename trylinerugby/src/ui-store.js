@@ -185,6 +185,14 @@ function storeOpen(o) {
   setFocus(null);
   storeCardFocus();
 }
+/* The card's Back (and Escape, and a controller's B): the card closes onto the screen it opened from, or, opened from a club (backTo 'Club',
+   "Back to Manage"), onto Manage's choice, as it says: a club's lock comes on screens whose only way on is the locked one (the sixth game's
+   result has only Next, Skip Ahead's summary only Continue), so closing onto them left a free player nowhere to go (the review of Club 2). */
+function storeBack() {
+  const club = storeUi.backTo === 'Club';
+  storeClose();
+  if (club && typeof manageOpen === 'function') manageOpen('club');
+}
 function storeClose() {
   const back = storeUi.back;
   storeUi = { ...storeUi, then:null, busy:false, token:storeUi.token + 1, back:null };
@@ -345,7 +353,7 @@ function storeWallBack(back, store) {      // the card or the check closed: back
 
 $('m-store').hidden = true;                // closed until asked for (the test harness's stand-in elements start open)
 $('b-grown').addEventListener('click', () => storeOpen({ mode:'grown' }));
-$('st-back').addEventListener('click', storeClose);
+$('st-back').addEventListener('click', storeBack);
 $('st-restore').addEventListener('click', storeRestoreAsk);
 $('st-privacy').addEventListener('click', () => storeLeave(STORE_LINKS.privacy));
 /* Reset Kids Level: the hidden Kids rating back to 0, saved, and said, at once. A switch of the game's own, so no grown-up check (the
@@ -368,7 +376,7 @@ $('st-easy').addEventListener('click', storeKidsEasy);
 $('st-support').addEventListener('click', () => storeLeave(STORE_LINKS.support));
 window.addEventListener('keydown', e => {  // Escape closes the card (the grown-up check, over it, takes Escape first and stops it here)
   if (e.key !== 'Escape' || e.defaultPrevented || kidsGate || $('m-store').hidden) return;
-  storeClose(); if (e.preventDefault) e.preventDefault();
+  storeBack(); if (e.preventDefault) e.preventDefault();
 });
 $('m-wall').hidden = true;                 // closed until asked for (the test harness's stand-in elements start open)
 $('wl-yes').addEventListener('click', () => storeWallStep('name'));
