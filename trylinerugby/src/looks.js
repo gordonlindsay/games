@@ -48,22 +48,49 @@ function lookRng(seed) {                                    // mulberry, with it
   let s = seed;
   return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296; };
 }
+function lookDeal(name, tag, n) {                         // shirt n's place in a shuffled squad of seven, so a squad's spread never rests on chance
+  const deck = [0, 1, 2, 3, 4, 5, 6], r = lookRng(lookHash(name + ':' + tag));
+  for (let i = 6; i > 0; i--) { const j = Math.floor(r()*(i + 1)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+  return deck[(n - 1) % 7];
+}
+function lookBody(name, n) {                                // shirt n's height and build, dealt from the side's name
+  const next = lookRng(lookHash(name + ':' + n)), big = n <= 3 ? 1 : 0;   // the front row leans a little bigger
+  return { h:clamp(1.62 + 0.40*(lookDeal(name, 'h', n) + next())/7 + big*0.04, 1.62, 2.02),
+    b:clamp(0.88 + 0.28*(lookDeal(name, 'b', n) + next())/7 + big*0.07, 0.88, 1.16) };
+}
+/* The seven shirts' heights and builds, with the build's spread made sure (22 Dec 2026). The deal alone makes the height's: the man dealt
+   lowest stands at most 1.62 + 0.40/7 + 0.04 = 1.717, the man dealt highest at least 1.62 + 0.40*6/7 = 1.963, so it is 0.246 or more. Not
+   the build's: the front row's 0.07 can lift the man dealt lowest to 0.99 while the man dealt highest is 1.12, and Grey College, South
+   Africa's (src/clubs-world.js), came out at 0.134. So a squad under LOOK_SPREAD has its slightest and its biggest man moved apart, about
+   their middle, to LOOK_SPREAD + 0.01. Every other squad keeps its builds to the last digit, and it holds for any name, a made team's too.
+   It can only come to this when the lightest is over 0.98 and the biggest under 1.13, so each moves under a hundredth and neither nears
+   the range's ends; the clamp is there all the same. */
+const LOOK_SPREAD = 0.14, LOOK_SQUADS = new Map();
+function lookSquad(name) {
+  let sq = LOOK_SQUADS.get(name);
+  if (sq) return sq;
+  sq = [1, 2, 3, 4, 5, 6, 7].map(n => lookBody(name, n));
+  const bs = sq.map(s => s.b), lo = Math.min(...bs), hi = Math.max(...bs);
+  if (hi - lo < LOOK_SPREAD) {
+    const [b0, b1] = LOOK_RANGE.b, half = (LOOK_SPREAD + 0.01)/2, mid = clamp((lo + hi)/2, b0 + half, b1 - half);
+    sq[bs.indexOf(lo)] = { ...sq[bs.indexOf(lo)], b:mid - half };
+    sq[bs.indexOf(hi)] = { ...sq[bs.indexOf(hi)], b:mid + half };
+  }
+  if (LOOK_SQUADS.size > 500) LOOK_SQUADS.clear();          // a few a match; the cap only stops a long session's names piling up
+  LOOK_SQUADS.set(name, sq);
+  return sq;
+}
 function lookOf(p) {
   let look = LOOKS.get(p);
   if (look) return look;
   // a custom team's key or a team's name, not its id: newMatch rewrites a clashing id for one match, and the same team should look the same.
   // A mirror match is twins in different kits.
   const nat = M.nat[p.team], name = String(nat.key || nat.name || nat.id || p.team), teamHash = lookHash(name);
-  const next = lookRng(lookHash(name + ':' + p.n));
-  const deal = tag => {                                     // this man's place in a shuffled squad of seven, so a squad's spread never rests on chance
-    const deck = [0, 1, 2, 3, 4, 5, 6], r = lookRng(lookHash(name + ':' + tag));
-    for (let i = 6; i > 0; i--) { const j = Math.floor(r()*(i + 1)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
-    return deck[(p.n - 1) % 7];
-  };
-  const big = p.n <= 3 ? 1 : 0;                             // the front row leans a little bigger
+  const deal = tag => lookDeal(name, tag, p.n);
+  const body = p.n >= 1 && p.n <= 7 ? lookSquad(name)[p.n - 1] : lookBody(name, p.n);   // the seven a squad holds; any other shirt as dealt
   const seeded = {
-    h:clamp(1.62 + 0.40*(deal('h') + next())/7 + big*0.04, 1.62, 2.02),
-    b:clamp(0.88 + 0.28*(deal('b') + next())/7 + big*0.07, 0.88, 1.16),
+    h:body.h,
+    b:body.b,
     skin:(Math.floor(deal('skin')*6/7) + teamHash) % 6,      // every squad holds all six, one of them twice, so no tone belongs to a team
     hair:(Math.floor(deal('hair')*6/7) + teamHash) % 6,     // the first six colours only: the picker's own are for your player, so every squad looks as it did
     style:(teamHash + p.n*5) % 6,                           // walks the six styles shirt by shirt

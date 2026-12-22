@@ -285,7 +285,10 @@ const fresh = (club = 'FAR') => {
   ok(comps(1) === 'eng,en2,fra,cel,sco,rsa,aus,nzl,jpn' && H.comps(1).map(c => c[1]).join() === X.TEAM_LISTS.filter(l => l.tier === 1 && !l.world).map(l => l.name).join(), 'National: each country\'s league');
   // the world's amateur leagues (WORLD, src/data.js): on the National tier only for your own club's list
   { const s = D.settings(), was = s.myClub; s.myClub = 'SAX';
-    ok(H.myPool() === 'fr2' && comps(1) === 'eng,en2,fra,cel,sco,rsa,aus,nzl,jpn,fr2' && X.TEAM_LISTS.filter(l => l.world).length === 12, `and a club of the world's amateur leagues: its own league too, and none of the other eleven (Soyaux Angoulême: ${comps(1)})`);
+    ok(H.myPool() === 'fr2' && comps(1) === 'eng,en2,fra,cel,sco,rsa,aus,nzl,jpn,fr2' && X.TEAM_LISTS.filter(l => l.world).length === 17, `and a club of the world's amateur leagues: its own league too, and none of the other sixteen (Soyaux Angoulême: ${comps(1)})`);
+    // and South Africa's (21 Dec 2026): a school's list, Schools, beside South Africa's own league
+    s.myClub = 'PBH';
+    ok(H.myPool() === 'za5' && comps(1) === 'eng,en2,fra,cel,sco,rsa,aus,nzl,jpn,za5' && H.comps(1).at(-1)[1] === 'Schools', `a South African school's own list too (Paarl Boys' High: ${comps(1)})`);
     s.myClub = was; }
   // re-pinned for the county clubs (LOCAL, the owner's layout, 14 Nov: Build): your county | Other County | My League (tools/local.mjs has the rest)
   ok(comps(2) === 'sur,county' && H.comps(2).map(c => c[1]).join() === 'Surrey,Other County', 'Local: My Team\'s county (Farnham: Surrey) and Other County, and no My League without an import');

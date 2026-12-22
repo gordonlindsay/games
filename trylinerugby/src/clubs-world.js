@@ -1,16 +1,20 @@
 /* =========================================================
    The world's amateur leagues: written by tools/clubs-world.mjs from docs/clubs-world.json, the research (version 1, 2026-12-21).
    Never edited by hand: change the research and run node tools/clubs-world.mjs (its --check proves this file is what the research gives).
-   The top amateur tiers of France, Spain, Italy, Japan and Argentina (the owner, 2026-12-18: roughly levels 2 to 4), first XVs only, one
-   list per league (named by its country and level, as England 2: France 2; Buenos Aires by its region), a league's pools, groups or zones its leagues: France 52, Spain 34, Italy 46, Japan 34, Argentina 30.
+   The top amateur tiers of France, Spain, Italy, Japan and Argentina (the owner, 2026-12-18: roughly levels 2 to 4), and South Africa's
+   clubs, universities and schools (the owner, 2026-12-21: Western Province's Super League A, the Gold Cup, the Varsity Cup and Shield, the
+   schools' top 1st XVs), first XVs only, one list per league (named by its country and level, as England 2: France 2; Buenos Aires and
+   Western Cape by their region; Universities and Schools plainly), a league's pools, groups or zones its leagues: France 52, Spain 34, Italy 46, Japan 34, Argentina 30, South Africa 99.
    - A club is written as data.js writes one: its kit and trim, how it plays (3 in each ability, one up and one down from its code: the
-     game's own, not the club's), and its line (2025-26; Argentina's 2026). Its rating comes from its league and place (localRated and
+     game's own, not the club's), and its line (2025-26; Argentina's and South Africa's 2026; a school its 2025 rank alone, no line). Its rating comes from its league and place (localRated and
      WORLD_BAND, src/ratings.js), never from the abilities here.
    - A name is a place (a town, suburb, district or ground), in the web game and the iPhone game alike: never a company, a sponsor or a
-     professional club, and in Argentina never the club's own name. The clubs' own names stay in the research, never in the game.
+     professional club, and in Argentina never the club's own name. The clubs' own names stay in the research, never in the game. South
+     Africa's sides show their usual name here, the web game's (never a sponsor's or a company's), and their place in the iPhone game
+     (app/scripts/standalone.mjs, CLUB_NAMES, from the research's name).
    - A kit marked a free choice has no source (or, trim, no source for its trim); every other is the club's colours as the research found
      them, with the source of each. Sourced kits that look alike stay as sourced, as England's do.
-   - sizes: each league's table, second XVs counted, for localRated. shorts: a league's name on the web's team screen where its own is too
+   - sizes: each league's table, second XVs and the sides counted but not listed here counted, for localRated. shorts: a league's name on the web's team screen where its own is too
      long (LEAGUE_SHORT, src/data.js). slugs: a pool's group key on the team screen.
    One function declaration, after data.js in src/manifest.json (data.js holds 'use strict'): hoisted, so data.js calls it.
    ========================================================= */
@@ -40,6 +44,11 @@ function worldLeagues() {
       'Torneo del Interior A Zona 2':4,
       'Torneo del Interior A Zona 3':4,
       'Torneo del Interior A Zona 4':4,
+      'Super League A':16,
+      'Gold Cup':32,
+      'Varsity Cup':8,
+      'Varsity Shield':8,
+      'South Africa Schools':50,
     },
     shorts:{
       'División de Honor B Grupo A':'DHB Grupo A',
@@ -49,6 +58,8 @@ function worldLeagues() {
       'Torneo del Interior A Zona 2':'Interior A Zona 2',
       'Torneo del Interior A Zona 3':'Interior A Zona 3',
       'Torneo del Interior A Zona 4':'Interior A Zona 4',
+      'Super League A':'Super League',
+      'South Africa Schools':'Schools',
     },
     lists:[
       { key:'fr2', name:K_('France 2'), home:'FRA', level:2, slugs:null, clubs:[
@@ -270,6 +281,115 @@ function worldLeagues() {
         { id:'LDE', name:'Las Delicias', kit:'#339900', trim:'#1c1c1c', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Torneo del Interior A Zona 4', place:2, w:4, d:0, l:2, pf:187, pa:112 },
         { id:'ROE', name:'Rosario Oeste', kit:'#ffffff', trim:'#ff0000', hoops:true, pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Torneo del Interior A Zona 4', place:3, w:1, d:0, l:5, pf:153, pa:265 },
         { id:'EBO', name:'El Bosque', kit:'#ee0000', trim:'#000066', hoops:true, pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Torneo del Interior A Zona 4', place:4, w:1, d:0, l:5, pf:129, pa:180 },
+      ] },
+      { key:'za1', name:K_('Western Cape'), home:'RSA', level:3, slugs:null, clubs:[
+        { id:'VLG', name:'Villager', kit:'#f2efe6', trim:'#1c1c1c', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Super League A', place:1, w:14, d:0, l:1, pf:658, pa:253 },
+        { id:'DBV', name:'Durbell', kit:'#1d4fa0', trim:'#f2efe6', pace:3, power:4, handling:3, kicking:2, stamina:3, league:'Super League A', place:2, w:13, d:0, l:2, pf:655, pa:288 },   // colours a free choice
+        { id:'HSP', name:'Hamiltons', kit:'#c8102e', trim:'#f08a24', hoops:true, pace:3, power:3, handling:2, kicking:3, stamina:4, league:'Super League A', place:3, w:12, d:0, l:3, pf:626, pa:373 },
+        { id:'HLD', name:'Helderberg', kit:'#0f5a32', trim:'#f2b01e', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Super League A', place:4, w:11, d:1, l:3, pf:701, pa:361 },   // colours a free choice
+        { id:'SKW', name:'SK Walmers', kit:'#7c1431', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Super League A', place:5, w:11, d:1, l:3, pf:591, pa:365 },   // colours a free choice
+        { id:'TYG', name:'Tygerberg', kit:'#14235a', trim:'#d8a823', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'Super League A', place:6, w:10, d:1, l:4, pf:475, pa:399 },   // colours a free choice
+        { id:'FBY', name:'False Bay', kit:'#e8731c', trim:'#1c1c1c', pace:4, power:3, handling:2, kicking:3, stamina:3, league:'Super League A', place:7, w:8, d:0, l:7, pf:621, pa:424 },   // colours a free choice
+        { id:'KRV', name:'Kuils River', kit:'#5e2a84', trim:'#f2efe6', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'Super League A', place:9, w:8, d:0, l:7, pf:485, pa:479 },   // colours a free choice
+        { id:'BRF', name:'Brackenfell', kit:'#6fb7e6', trim:'#1b2747', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Super League A', place:11, w:6, d:0, l:9, pf:504, pa:392 },   // colours a free choice
+        { id:'PMR', name:'Primrose', kit:'#1c1c1c', trim:'#f2b01e', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Super League A', place:12, w:4, d:1, l:10, pf:505, pa:573 },   // colours a free choice
+        { id:'FHK', name:'Franschhoek', kit:'#109a52', trim:'#1c1c1c', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Super League A', place:14, w:3, d:0, l:12, pf:289, pa:570 },   // colours a free choice
+        { id:'UML', name:'Union Milnerton', kit:'#c2185b', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Super League A', place:15, w:1, d:0, l:14, pf:280, pa:794 },   // colours a free choice
+      ] },
+      { key:'za2', name:K_('South Africa 3'), home:'RSA', level:3, slugs:null, clubs:[
+        { id:'NRH', name:'Setaria', kit:'#1d4fa0', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Gold Cup', place:1, w:5, d:0, l:0, pf:220, pa:106 },   // colours a free choice
+        { id:'CRV', name:'College Rovers', kit:'#0f5a32', trim:'#f2b01e', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Gold Cup', place:2, w:4, d:0, l:1, pf:265, pa:43 },   // colours a free choice
+        { id:'BKP', name:'Brakpan', kit:'#7c1431', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Gold Cup', place:5, w:2, d:0, l:1, pf:144, pa:69 },   // colours a free choice
+        { id:'GDS', name:'Gardens', kit:'#14235a', trim:'#d8a823', pace:4, power:3, handling:2, kicking:3, stamina:3, league:'Gold Cup', place:6, w:2, d:0, l:1, pf:98, pa:84 },   // colours a free choice
+        { id:'RDF', name:'Randfontein', kit:'#e8731c', trim:'#1c1c1c', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Gold Cup', place:8, w:2, d:0, l:1, pf:111, pa:117 },   // colours a free choice
+        { id:'VRN', name:'Vereeniging', kit:'#5e2a84', trim:'#f2efe6', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Gold Cup', place:9, w:1, d:0, l:1, pf:152, pa:51 },   // colours a free choice
+        { id:'CEN', name:'Centurion', kit:'#6fb7e6', trim:'#1b2747', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Gold Cup', place:11, w:1, d:0, l:1, pf:94, pa:67 },   // colours a free choice
+        { id:'NWV', name:'Hartbeespoort', kit:'#c8102e', trim:'#f2efe6', pace:3, power:4, handling:3, kicking:2, stamina:3, league:'Gold Cup', place:12, w:1, d:0, l:1, pf:68, pa:59 },   // colours a free choice
+        { id:'SDH', name:'Saldanha', kit:'#1c1c1c', trim:'#f2b01e', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'Gold Cup', place:13, w:1, d:0, l:1, pf:49, pa:52 },   // colours a free choice
+        { id:'NWC', name:'Crusaders', kit:'#f2efe6', trim:'#2050b0', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Gold Cup', place:15, w:1, d:0, l:1, pf:20, pa:58 },   // colours a free choice
+        { id:'WRV', name:'White River', kit:'#109a52', trim:'#1c1c1c', pace:4, power:3, handling:2, kicking:3, stamina:3, league:'Gold Cup', place:16, w:1, d:0, l:1, pf:49, pa:125 },   // colours a free choice
+        { id:'SBN', name:'Rustenburg', kit:'#c2185b', trim:'#f2efe6', pace:3, power:4, handling:3, kicking:2, stamina:3, league:'Gold Cup', place:17, w:0, d:0, l:1, pf:25, pa:26 },   // colours a free choice
+        { id:'KTH', name:'Kathu', kit:'#f2b01e', trim:'#1b2747', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Gold Cup', place:18, w:0, d:0, l:1, pf:14, pa:15 },   // colours a free choice
+        { id:'PEV', name:'Evergreens', kit:'#2050b0', trim:'#f2b01e', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'Gold Cup', place:19, w:0, d:0, l:1, pf:30, pa:32 },   // colours a free choice
+        { id:'LTR', name:'Louis Trichardt', kit:'#1b2747', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Gold Cup', place:20, w:0, d:0, l:1, pf:39, pa:42 },   // colours a free choice
+        { id:'PEH', name:'PE Harlequins', kit:'#00827f', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Gold Cup', place:21, w:0, d:0, l:1, pf:14, pa:17 },   // colours a free choice
+        { id:'GRZ', name:'Grizzlies', kit:'#5a5f66', trim:'#f2b01e', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'Gold Cup', place:23, w:0, d:0, l:1, pf:16, pa:25 },   // colours a free choice
+        { id:'GBR', name:'Groot-Brakrivier', kit:'#6b3e1f', trim:'#f2efe6', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Gold Cup', place:25, w:0, d:0, l:1, pf:21, pa:48 },   // colours a free choice
+        { id:'PIR', name:'Pirates', kit:'#a3c93a', trim:'#1c1c1c', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Gold Cup', place:26, w:0, d:0, l:1, pf:17, pa:44 },   // colours a free choice
+        { id:'WKM', name:'Welkom', kit:'#1d4fa0', trim:'#f2efe6', hoops:true, pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Gold Cup', place:27, w:0, d:0, l:1, pf:21, pa:49 },   // colours a free choice
+        { id:'YLP', name:'Young Leopards', kit:'#0f5a32', trim:'#f2b01e', hoops:true, pace:4, power:3, handling:2, kicking:3, stamina:3, league:'Gold Cup', place:28, w:0, d:0, l:1, pf:18, pa:66 },   // colours a free choice
+        { id:'NLS', name:'Nelspruit', kit:'#7c1431', trim:'#f2efe6', hoops:true, pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Gold Cup', place:29, w:0, d:0, l:1, pf:7, pa:62 },   // colours a free choice
+        { id:'BOS', name:'Bethlehem', kit:'#14235a', trim:'#d8a823', hoops:true, pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Gold Cup', place:32, w:0, d:0, l:1, pf:3, pa:105 },   // colours a free choice
+      ] },
+      { key:'za3', name:K_('Universities'), home:'RSA', level:3, slugs:null, clubs:[
+        { id:'HTF', name:'Tuks', kit:'#16166b', trim:'#f5af00', hoops:true, pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Varsity Cup', place:1, w:6, d:0, l:1, pf:287, pa:154 },   // colours a free choice
+        { id:'PCH', name:'NWU Eagles', kit:'#6c3d91', trim:'#f2efe6', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'Varsity Cup', place:2, w:5, d:0, l:2, pf:308, pa:228 },
+        { id:'STB', name:'Maties', kit:'#660000', trim:'#f2b01e', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'Varsity Cup', place:3, w:5, d:0, l:2, pf:252, pa:178 },
+        { id:'APK', name:'UJ', kit:'#f26522', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Varsity Cup', place:4, w:4, d:0, l:3, pf:223, pa:278 },
+        { id:'RON', name:'UCT Ikey Tigers', kit:'#0000cc', trim:'#f2efe6', hoops:true, pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Varsity Cup', place:5, w:3, d:0, l:4, pf:318, pa:240 },
+        { id:'SHP', name:'UFS Shimlas', kit:'#1f4fa8', trim:'#f2efe6', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'Varsity Cup', place:6, w:3, d:0, l:4, pf:250, pa:244 },
+        { id:'DNO', name:'Durban North', kit:'#005062', trim:'#bed630', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'Varsity Cup', place:7, w:2, d:0, l:5, pf:177, pa:281 },   // colours a free choice
+        { id:'BTC', name:'CUT Ixias', kit:'#00457c', trim:'#ffca05', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Varsity Cup', place:8, w:0, d:0, l:7, pf:172, pa:384 },   // colours a free choice
+      ] },
+      { key:'za4', name:K_('Universities 2'), home:'RSA', level:4, slugs:null, clubs:[
+        { id:'BRA', name:'Wits', kit:'#1d4fa0', trim:'#f2b01e', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'Varsity Shield', place:1, w:6, d:1, l:0, pf:397, pa:82 },
+        { id:'BUF', name:'Walter Sisulu', kit:'#1c1c1c', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'Varsity Shield', place:2, w:5, d:1, l:1, pf:212, pa:154 },
+        { id:'BVL', name:'UWC', kit:'#14235a', trim:'#f2b01e', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'Varsity Shield', place:3, w:5, d:0, l:2, pf:210, pa:178 },   // colours a free choice
+        { id:'GQE', name:'NMU Madibaz', kit:'#14235a', trim:'#f2efe6', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'Varsity Shield', place:4, w:4, d:0, l:3, pf:265, pa:236 },   // colours a free choice
+        { id:'PMB', name:'UKZN Impi', kit:'#1c1c1c', trim:'#e30613', pace:4, power:3, handling:2, kicking:3, stamina:3, league:'Varsity Shield', place:5, w:3, d:0, l:4, pf:177, pa:211 },   // colours a free choice
+        { id:'CTT', name:'CPUT', kit:'#1f4fa8', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'Varsity Shield', place:6, w:2, d:0, l:5, pf:208, pa:278 },   // colours a free choice
+        { id:'ALI', name:'UFH Blues', kit:'#14235a', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'Varsity Shield', place:7, w:2, d:0, l:5, pf:148, pa:229 },
+        { id:'KVS', name:'SPU', kit:'#d27b27', trim:'#ba003b', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'Varsity Shield', place:8, w:0, d:0, l:7, pf:156, pa:405 },   // colours a free choice
+      ] },
+      { key:'za5', name:K_('Schools'), home:'RSA', level:5, slugs:null, clubs:[
+        { id:'PBH', name:'Paarl Boys\' High', kit:'#14235a', trim:'#6cace4', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'South Africa Schools', place:1 },   // colours a free choice
+        { id:'PGM', name:'Paarl Gimnasium', kit:'#d8a823', trim:'#1f5a32', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'South Africa Schools', place:2 },   // colours a free choice
+        { id:'GRC', name:'Grey College', kit:'#d8a823', trim:'#14235a', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'South Africa Schools', place:3 },   // colours a free choice
+        { id:'AHS', name:'Affies', kit:'#af2600', trim:'#355832', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'South Africa Schools', place:4 },   // colours a free choice
+        { id:'PRG', name:'Paul Roos', kit:'#6d1a2a', trim:'#d8a823', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'South Africa Schools', place:5 },   // colours a free choice
+        { id:'DHS', name:'Durban High', kit:'#14235a', trim:'#d8a823', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'South Africa Schools', place:6 },   // colours a free choice
+        { id:'WBH', name:'Westville', kit:'#b01c2e', trim:'#f2efe6', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'South Africa Schools', place:7 },   // colours a free choice
+        { id:'OAK', name:'Oakdale', kit:'#f2efe6', trim:'#0f5a32', pace:2, power:3, handling:4, kicking:3, stamina:3, league:'South Africa Schools', place:8 },   // colours a free choice
+        { id:'GAR', name:'Garsfontein', kit:'#1fa3a3', trim:'#14235a', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'South Africa Schools', place:9 },   // colours a free choice
+        { id:'HLC', name:'Hilton College', kit:'#1c1c1c', trim:'#f2efe6', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'South Africa Schools', place:10 },   // colours a free choice
+        { id:'RBH', name:'Rondebosch', kit:'#00008b', trim:'#d8a823', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'South Africa Schools', place:11 },   // colours a free choice
+        { id:'WYN', name:'Wynberg', kit:'#14235a', trim:'#f2efe6', pace:3, power:4, handling:3, kicking:2, stamina:3, league:'South Africa Schools', place:12 },   // colours a free choice
+        { id:'SBG', name:'Stellenberg', kit:'#000080', trim:'#00a86b', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'South Africa Schools', place:13 },   // colours a free choice
+        { id:'HMK', name:'Helpmekaar', kit:'#592728', trim:'#f5c501', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'South Africa Schools', place:14 },   // colours a free choice
+        { id:'GHS', name:'Grey High School', kit:'#6cace4', trim:'#f2efe6', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'South Africa Schools', place:15 },   // colours a free choice
+        { id:'NDH', name:'Noordheuwel', kit:'#6cace4', trim:'#14235a', pace:2, power:3, handling:3, kicking:3, stamina:4, league:'South Africa Schools', place:16 },   // colours a free choice
+        { id:'NWD', name:'Northwood', kit:'#0f5a32', trim:'#f2b01e', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'South Africa Schools', place:17 },   // colours a free choice
+        { id:'QCO', name:'Queen\'s College', kit:'#1c1c1c', trim:'#d8a823', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'South Africa Schools', place:18 },   // colours a free choice
+        { id:'BLD', name:'Boland Landbou', kit:'#2c4a22', trim:'#978529', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'South Africa Schools', place:19 },   // colours a free choice
+        { id:'JEP', name:'Jeppe', kit:'#1c1c1c', trim:'#d8a823', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'South Africa Schools', place:20 },   // colours a free choice
+        { id:'SAC', name:'St Andrew\'s', kit:'#6cace4', trim:'#14235a', pace:2, power:3, handling:3, kicking:4, stamina:3, league:'South Africa Schools', place:21 },   // colours a free choice
+        { id:'MBC', name:'Maritzburg', kit:'#c8102e', trim:'#1c1c1c', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'South Africa Schools', place:22 },   // colours a free choice
+        { id:'OTQ', name:'Outeniqua', kit:'#7c1431', trim:'#f2efe6', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'South Africa Schools', place:23 },   // colours a free choice
+        { id:'GRM', name:'Graeme College', kit:'#d8a823', trim:'#14235a', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'South Africa Schools', place:24 },   // colours a free choice
+        { id:'SCS', name:'SACS', kit:'#00174d', trim:'#d9ad2b', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'South Africa Schools', place:25 },   // colours a free choice
+        { id:'MHO', name:'Michaelhouse', kit:'#c8102e', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:3, stamina:2, league:'South Africa Schools', place:26 },   // colours a free choice
+        { id:'MLP', name:'Menlopark', kit:'#14235a', trim:'#c8102e', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'South Africa Schools', place:27 },   // colours a free choice
+        { id:'HDR', name:'HTS Drostdy', kit:'#e8731c', trim:'#1c1c1c', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'South Africa Schools', place:29 },   // colours a free choice
+        { id:'DVH', name:'Durbanville', kit:'#c8102e', trim:'#f2c500', pace:4, power:3, handling:3, kicking:2, stamina:3, league:'South Africa Schools', place:30 },   // colours a free choice
+        { id:'SSC', name:'St Stithians', kit:'#6cace4', trim:'#14235a', pace:3, power:3, handling:3, kicking:4, stamina:2, league:'South Africa Schools', place:31 },   // colours a free choice
+        { id:'PBY', name:'PBHS', kit:'#c8102e', trim:'#f2efe6', pace:3, power:2, handling:3, kicking:3, stamina:4, league:'South Africa Schools', place:32 },   // colours a free choice
+        { id:'MNM', name:'Monument', kit:'#14235a', trim:'#d8a823', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'South Africa Schools', place:33 },   // colours a free choice
+        { id:'KEV', name:'KES', kit:'#c8102e', trim:'#1f5a32', pace:3, power:3, handling:2, kicking:3, stamina:4, league:'South Africa Schools', place:34 },   // colours a free choice
+        { id:'WKF', name:'Waterkloof', kit:'#1d4fa0', trim:'#d8a823', pace:3, power:2, handling:3, kicking:4, stamina:3, league:'South Africa Schools', place:35 },   // colours a free choice
+        { id:'SBC', name:'Selborne College', kit:'#1c1c1c', trim:'#f2efe6', pace:3, power:2, handling:4, kicking:3, stamina:3, league:'South Africa Schools', place:36 },   // colours a free choice
+        { id:'MLT', name:'Milnerton', kit:'#14235a', trim:'#d8a823', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'South Africa Schools', place:37 },   // colours a free choice
+        { id:'GLW', name:'Glenwood', kit:'#c8102e', trim:'#d8a823', pace:3, power:4, handling:3, kicking:2, stamina:3, league:'South Africa Schools', place:38 },   // colours a free choice
+        { id:'TRV', name:'Transvalia', kit:'#5e2a84', trim:'#f2efe6', pace:4, power:3, handling:2, kicking:3, stamina:3, league:'South Africa Schools', place:39 },   // colours a free choice
+        { id:'DMV', name:'Diamantveld', kit:'#1d4fa0', trim:'#f2efe6', pace:3, power:4, handling:2, kicking:3, stamina:3, league:'South Africa Schools', place:40 },   // colours a free choice
+        { id:'KRC', name:'Kearsney College', kit:'#14235a', trim:'#6d1a2a', pace:3, power:4, handling:3, kicking:3, stamina:2, league:'South Africa Schools', place:41 },   // colours a free choice
+        { id:'HTM', name:'HTS Middelburg', kit:'#14235a', trim:'#c8102e', pace:3, power:3, handling:2, kicking:4, stamina:3, league:'South Africa Schools', place:42 },   // colours a free choice
+        { id:'PHS', name:'Pearson', kit:'#6fb7e6', trim:'#1b2747', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'South Africa Schools', place:43 },   // colours a free choice
+        { id:'RTB', name:'Rustenburg High', kit:'#109a52', trim:'#1c1c1c', pace:4, power:2, handling:3, kicking:3, stamina:3, league:'South Africa Schools', place:44 },   // colours a free choice
+        { id:'MDB', name:'Middelburg', kit:'#c2185b', trim:'#f2efe6', pace:3, power:3, handling:4, kicking:2, stamina:3, league:'South Africa Schools', place:45 },   // colours a free choice
+        { id:'EGJ', name:'EG Jansen', kit:'#f2b01e', trim:'#1b2747', pace:3, power:3, handling:3, kicking:2, stamina:4, league:'South Africa Schools', place:46 },   // colours a free choice
+        { id:'BSH', name:'Bishops', kit:'#6cace4', trim:'#14235a', pace:4, power:3, handling:3, kicking:3, stamina:2, league:'South Africa Schools', place:48 },   // colours a free choice
+        { id:'KWC', name:'Kingswood', kit:'#c8102e', trim:'#1c1c1c', pace:4, power:3, handling:2, kicking:3, stamina:3, league:'South Africa Schools', place:49 },   // colours a free choice
+        { id:'NHS', name:'Nelspruit High', kit:'#216819', trim:'#e8e429', pace:2, power:4, handling:3, kicking:3, stamina:3, league:'South Africa Schools', place:50 },   // colours a free choice
       ] },
     ],
   };
