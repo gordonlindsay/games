@@ -1029,8 +1029,10 @@ await (async () => {
         const cap = q('#hz-cap'), to = cap && +cap.dataset.cap; if (cap) cap.click(); out.panelCap = [!!cap, T.coach.sheet(U.get()).c === to, $('hz-panel').hidden, document.querySelectorAll('#hz-grid .hz-arm').length];
         $('hz-key').click(); out.sheetKey = !$('m-hkey').hidden; $('hk-keyclose').click(); out.sheetKeyClose = $('m-hkey').hidden;
         out.legend = document.querySelectorAll('#hz-legend > span').length;
-        let pom = null; for (let i = 0; i < 5 && !pom && U.get().stage === 'tests'; i++) { U.sheetOpen(); $('hz-sim').click(); pom = q('#hr-news [data-player]'); if (!pom) $('hr-go').click(); }
-        if (!pom && U.last()) { const xi = T.coach.sheet(U.get()).xi; U.setLast({ ...U.last(), sim:false, pomId:xi[3] }); U.afterMatch(); pom = q('#hr-news [data-player]'); out.pomFallback = true; }   // five Tests lost (the other side's man each time): the card as a win's would be
+        let pom = null, seen = null; for (let i = 0; i < 5 && !pom && U.get().stage === 'tests'; i++) { U.sheetOpen(); $('hz-sim').click(); pom = q('#hr-news [data-player]'); seen = U.last() || seen; if (!pom) $('hr-go').click(); }
+        // the last card kept before Next cleared it: after five Tests lost the fallback had nothing to use, so the check failed whenever the
+        // random stream gave five defeats (the review of Stage 3: 1 run in 3; after its fixes, every run)
+        if (!pom && (U.last() || seen)) { const xi = T.coach.sheet(U.get()).xi; U.setLast({ ...(U.last() || seen), sim:false, pomId:xi[3] }); U.afterMatch(); pom = q('#hr-news [data-player]'); out.pomFallback = true; }   // five Tests lost (the other side's man each time): the card as a win's would be
         if (pom) { pom.click(); out.result = on(); $('hn-back').click(); out.resultBack = on(); $('hr-go').click(); }
         while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim();
         const old = U.get().pool.slice().sort((a, b) => b.caps - a.caps)[0]; old.age = 34; U.advance(); U.hub();
