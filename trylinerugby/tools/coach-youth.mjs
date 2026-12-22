@@ -1,0 +1,438 @@
+// Head Coach v2, Stage 6a (the owner's decisions of 21 Dec 2026; the plan's PR 4, docs/head-coach/Club mode plan.md): the Under-20s, ageing
+// and retirement. Headless through the game's own calls (tools/harness.mjs), then in Chromium where Playwright is installed:
+//   1. the helpers on a plain job (club mode will reuse them): youthIntake (17 or 18, uncapped, potential in its range, the room left of
+//      8, names nobody else has), youthPromote (at most 3, while the pool has room, each with his first year), retireRoll (one answer a
+//      player and a seed, whatever was drawn before it), and the same seed the same intake
+//   2. retirement's odds on their own: the hidden peak age 31 to 33, a third each; 35% after the season at pk, 60% after pk+1, always after
+//      pk+2, nobody past 35; whole careers rolled a year at a time, at least 5% playing at 35 and none at 36
+//   3. in the game, ten years on 24 jobs: every retirement warned a season ahead and every warning coming true, the warnings' rates by age
+//      against the peak as the spec has them, at least 5% of those who play at 31 (in years 1 to 6, so four more seasons are seen) playing
+//      at 35, nobody in any squad past 35
+//   4. the list's limits in the game: never more than 8, 17 to 20 through the season (21 only at the close season, Last Chance), the intake
+//      17 or 18, at most 3 promoted a close season, gone at 21 unless promoted; Promote by hand (a fourth refused, a second tap taking it
+//      back, refused with the pool full); the academy filling the pool where it is short
+//   5. an 8-year Skip Ahead with the Under-20s on, timed (the Stage 2 limit, 1.5 s on this machine), its summary listing those promoted
+//   6. saves: a new job's read back key for key, the close season with picks, an older save (no peak ages, warnings or Under-20s) loading
+//      with the same peak ages a new job has and its keys exactly the list, broken fields cleaned
+//   7. determinism: the same seed the same intake and warnings; the year's end and Start Year drawing nothing from the game's rnd
+//   8. Kids (the owner's decisions say nothing of the Under-20s on Kids, so Kids is as it was): no Under-20s, no warnings, the academy at
+//      every close season, Promote refused, a list already held kept as it is
+//   9. Skip Ahead's stop for a three-star youngster, and switched off
+//  10. the screens, headless: the close season's Under-20s line and list, Promote held as it comes up (careerTapEarly), then pressed and
+//      taken back; Thinking of Retiring on the close season and on a player's sheet; an Under-20's sheet; Kids' close season as it was
+//  11. the words: no money word, nothing gendered, no em dash, every new phrase in French, Spanish, Italian and Japanese
+//  12. in Chromium at 844x390, 667x375 and 568x320, in English and French: Start Year in view with the ring on it first, a controller
+//      reaching every Promote button and pressing one (A), the keyboard's Tab and Enter doing the same, B leaving the screen, nothing wider
+//      than the screen or cut, the buttons and rows 44px; a tap on Promote as the screen comes up held (careerTapEarly); a warned player's
+//      sheet showing Thinking of Retiring on the screen. (Escape on a one-player menu is the browser's own, as on every other menu.)
+// node tools/coach-youth.mjs        (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips part 12). Exits 1 on any failure.
+process.env.SEED ??= '11';
+import fs from 'node:fs';
+const { T, reseed } = await import('./harness.mjs');
+const H = T.coach, X = T.teams, D = T.debug, $ = id => document.getElementById(id);
+let failed = 0, passed = 0;
+const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
+const memory = {};
+globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memory[k] = v; } };
+let now = 0; const clock = () => { now = Date.UTC(2026, 11, 22); }; clock(); Date.now = () => (now += 997);
+const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
+const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const reload = where => { X.save(); const was = canon(H.get()); H.set(null); X.restore(JSON.parse(memory['tryline.v1'])); ok(canon(H.get()) === was, 'the job reloads exactly: ' + where); };
+const st = D.settings(); st.played = 99; st.half = 0; st.diff = 1; st.kids = false;
+const OFF = { world:false, star:false, captain:false, target:false, youth:false };
+const U20 = H.HC.u20;
+const fresh = (nat = 'ENG', seed = 5, cat = 'men') => { H.end(); return H.start({ nat, cat, seed }); };
+const nation = (id, cat = 'men') => H.nations(cat).find(t => t.id === id);
+const pct = (a, b) => (b ? (100*a/b).toFixed(1) + '%' : 'n/a');
+/* Play on, a step at a time through the game's own calls, to the stage asked for (Pick For Me and Instant). */
+const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !== stage; g++) { const j = H.get(); if (j.stage === 'squad') H.announce(); else if (j.stage === 'tests') H.sim(); else if (j.stage === 'done') H.advance(); else H.newYear(); } return H.get().stage === stage; };
+
+// 1. the helpers on a plain job
+{
+  const nat = nation('FRA'), row = H.row(nat), mk = () => { const { men, nid } = H.poolNew(nat, 77); return { seed:77, year:3, nid, pool:men, youth:[] }; };
+  const J = mk(), ids0 = new Set(J.pool.map(m => m.id));
+  const got = H.youthIntake(J, { n:3, potLo:60, potHi:120, row, nat:'FRA' });
+  ok(got.length === 3 && J.youth.length === 3 && got.every(m => m.age >= 17 && m.age <= 18 && m.caps === 0 && m.pz >= 60 && m.pz <= 120 && m.pot === m.pz && m.pk >= 31 && m.pk <= 33 && m.rt === false && !J.pool.includes(m) && !ids0.has(m.id)),
+    `youthIntake on a plain job: three, 17 or 18, uncapped, potential 60 to 120, outside the pool (${got.map(m => `${H.name(m)} ${m.age} pos ${m.pos} pz ${m.pz}`).join(', ')})`);
+  const names = J.pool.concat(J.youth).map(m => H.nameKey(m.s));
+  ok(new Set(names).size === names.length && J.youth.every(m => H.nameOk(m.s)), 'their names: nobody else\'s in the pool or the list, each one the name check passes');
+  ok(J.youth.every(m => m.sk.every((v, i) => v >= 1 && v <= H.cap(row, m.pos, i))), 'their skills within the cap over the nation\'s row');
+  const thin = [1, 2, 3, 4, 5, 6, 7].map(s => J.pool.filter(m => m.pos === s).length);
+  ok(got.every(m => thin[m.pos - 1] === Math.min(...thin)), `each at a shirt the pool and the list are thinnest at (pool by shirt ${thin.join(' ')})`);
+  H.youthIntake(J, { n:10, row, nat:'FRA' });
+  ok(J.youth.length === U20.max && H.youthIntake(J, { row, nat:'FRA' }).length === 0, `never past ${U20.max} on the list (${J.youth.length}), and none with it full`);
+  const p0 = J.pool.length, want = J.youth.slice(0, 5).map(m => m.id), up = H.youthPromote(J, want);
+  ok(up.length === 3 && J.pool.length === p0 + 3 && J.youth.length === 5 && up.every((m, i) => m.id === want[i] && m.yr === 4 && Number.isFinite(m.pz) && J.pool.includes(m)), 'youthPromote: at most 3, in the order given, into the pool with his first year (4) and his stars kept');
+  const K = mk(); H.youthIntake(K, { n:3, row, nat:'FRA' }); while (K.pool.length < H.HC.max) K.pool.push({ ...K.pool[0], id:++K.nid });
+  ok(H.youthPromote(K, K.youth.map(m => m.id)).length === 0 && K.youth.length === 3, `none with the pool full (${H.HC.max})`);
+  ok(H.youthPromote(K, [99999]).length === 0, 'an id not on the list: nothing');
+  const A = mk(), B = mk(); H.youthIntake(A, { row, nat:'FRA' }); reseed(4242); H.youthIntake(B, { row, nat:'FRA' });
+  ok(canon(A.youth) === canon(B.youth), 'the same seed and year: the same intake, whatever was drawn before it');
+  const C = mk(); C.year = 4; H.youthIntake(C, { row, nat:'FRA' });
+  ok(canon(C.youth.map(m => m.s)) !== canon(A.youth.map(m => m.s)), 'another year: another intake');
+  const man = { id:12, age:32, pk:32 }, a = H.retireRoll(man, 555); reseed(9); const b = H.retireRoll(man, 555);
+  ok(a === b && [1, 2, 3, 4].every(() => H.retireRoll(man, 555) === a), 'retireRoll: one answer for a player and a seed, whatever was drawn before it');
+}
+
+// 2. retirement's odds on their own
+{
+  const n = [0, 0, 0]; let bad = 0;
+  for (let id = 1; id <= 30000; id++) { const p = H.peakOf(1000 + (id % 13), id); if (p < 31 || p > 33) bad++; else n[p - 31]++; }
+  ok(!bad && n.every(c => Math.abs(c/30000 - 1/3) < 0.02), `the peak age: 31 to 33, a third each (${n.map(c => pct(c, 30000)).join(', ')})`);
+  const N = 20000, rate = (pk, age) => { let y = 0; for (let i = 0; i < N; i++) if (H.retireRoll({ id:i + 1, age, pk }, 7000 + pk*100 + age)) y++; return y/N; };
+  const rows = [];
+  for (const pk of [31, 32, 33]) rows.push({ pk, before:rate(pk, pk - 1), at:rate(pk, pk), next:rate(pk, pk + 1), after:rate(pk, pk + 2) });
+  ok(rows.every(r => r.before === 0), 'nobody retires before the season he plays at his peak age');
+  ok(rows.every(r => Math.abs(r.at - 0.35) < 0.012 && Math.abs(r.next - 0.6) < 0.012 && r.after === 1),
+    `35% after the season at pk (going at pk+1), 60% after pk+1, always after pk+2: ${rows.map(r => `pk ${r.pk}: ${pct(r.at*N, N)}, ${pct(r.next*N, N)}, ${pct(r.after*N, N)}`).join('; ')}`);
+  ok([31, 32, 33].every(pk => rate(pk, 35) === 1) && H.retireOdds({ age:35, pk:40 }) === 1, 'at 35 every player retires at the season\'s end, whatever his peak');
+  // whole careers, a year at a time from 25
+  let at35 = 0, past = 0, last = new Map();
+  for (let id = 1; id <= 20000; id++) {
+    const m = { id, pk:H.peakOf(31337, id), age:25 };
+    for (let y = 0; y < 15; y++) { if (H.retireRoll(m, 900 + y)) break; m.age++; }
+    if (m.age === 35) at35++; if (m.age > 35) past++; last.set(m.age, (last.get(m.age) || 0) + 1);
+  }
+  ok(at35/20000 >= 0.05 && !past, `whole careers: ${pct(at35, 20000)} play a season at 35, none past it (last seasons: ${[...last].sort((a, b) => a[0] - b[0]).map(([a, c]) => a + ' ' + pct(c, 20000)).join(', ')})`);
+}
+
+// 3. in the game: warnings, retirements, ages
+{
+  let warns = 0, came = 0, unwarned = [], untrue = [], oldest = 0, past = [], at31 = new Set(), at35 = new Set();
+  const elig = { 0:[0, 0], 1:[0, 0], 2:[0, 0] };       // warned of those at pk, pk+1, pk+2 as the warning is rolled
+  const seen = j => { for (const m of j.pool) { oldest = Math.max(oldest, m.age); if (m.age > 35) past.push(`${H.name(m)} ${m.age}`); const k = jobs + ':' + m.id; if (m.age === 31 && yr <= 6) at31.add(k); if (m.age === 35 && at31.has(k)) at35.add(k); } };
+  const tally = j => { for (const m of j.pool) { const d = m.age - m.pk; if (d in elig) { elig[d][0]++; if (m.rt) elig[d][1]++; } } };
+  let jobs = 0, yr = 1;                               // a player 31 in year 6 or before has four more seasons to be seen at 35 in ten years
+  for (const [cat, nat] of [['men', 'ENG'], ['men', 'NZL'], ['men', 'JPN'], ['men', 'FIJ'], ['women', 'FRA'], ['women', 'ENG'], ['men', 'ITA'], ['women', 'SCO']]) for (const k of [1, 2, 3]) {
+    const seed = 100 + jobs*7 + k;                     // a seed each: the peak ages and the rolls are the seed's and the ids', whatever the nation
+    reseed(300 + seed); clock(); fresh(nat, seed, cat); jobs++;
+    yr = 1; let j = H.get(); seen(j); tally(j);
+    for (let y = 1; y <= 10; y++) {
+      const warned = new Set(j.pool.filter(m => m.rt).map(m => m.id)), before = new Map(j.pool.map(m => [m.id, m]));
+      H.skip('year', OFF); j = H.get();
+      const gone = [...before.keys()].filter(id => !j.pool.some(m => m.id === id));
+      warns += warned.size; came += gone.filter(id => warned.has(id)).length;
+      for (const id of gone) if (!warned.has(id)) unwarned.push(`${cat} ${nat} ${seed} y${y}: ${H.name(before.get(id))} ${before.get(id).age}`);
+      for (const id of warned) if (!gone.includes(id)) untrue.push(`${cat} ${nat} ${seed} y${y}: ${H.name(before.get(id))}`);
+      tally(j);
+      H.youthAuto(j); H.newYear(); j = H.get(); yr = y + 1; seen(j);
+    }
+  }
+  ok(!unwarned.length, `every retirement warned a season ahead (${came} retirements over ten years on ${jobs} jobs${unwarned.length ? ': not warned ' + unwarned.slice(0, 5).join('; ') : ''})`);
+  ok(!untrue.length && came === warns, `every warning came true at the next close season (${warns} warnings${untrue.length ? ': not retired ' + untrue.slice(0, 5).join('; ') : ''})`);
+  const r = d => elig[d][1]/Math.max(1, elig[d][0]);
+  ok(Math.abs(r(0) - 0.35) < 0.07 && Math.abs(r(1) - 0.6) < 0.09 && r(2) === 1,
+    `the warnings' rates in the game: at pk ${pct(elig[0][1], elig[0][0])} of ${elig[0][0]}, at pk+1 ${pct(elig[1][1], elig[1][0])} of ${elig[1][0]}, at pk+2 ${pct(elig[2][1], elig[2][0])} of ${elig[2][0]} (35%, 60%, always)`);
+  ok(at35.size/Math.max(1, at31.size) >= 0.05 && oldest <= 35 && !past.length, `of the ${at31.size} who played a season at 31 in years 1 to 6, ${pct(at35.size, at31.size)} played one at 35 (at least 5%); the oldest in any squad ${oldest}${past.length ? ': ' + past.join(', ') : ''}`);
+}
+
+// 4. the list's limits in the game
+{
+  const bad = []; let promotedMax = 0, intakes = 0, starts = 0, leftAt21 = 0, kept21 = 0;
+  for (const [nat, seed, cat] of [['ENG', 5, 'men'], ['WAL', 8, 'women'], ['ARG', 2, 'men'], ['SAM', 4, 'men']]) {
+    reseed(40 + seed); clock(); fresh(nat, seed, cat);
+    for (let y = 1; y <= 8; y++) {
+      for (let g = 0; g < 400 && H.get().stage !== 'close'; g++) {
+        const j = H.get();
+        if (j.youth.length > U20.max || j.youth.some(m => m.age < U20.ages[0] || m.age >= U20.out)) bad.push(`${nat} y${j.year} ${j.stage}: ${j.youth.map(m => m.age).join(',')}`);
+        if (j.stage === 'squad') H.announce(); else if (j.stage === 'tests') H.sim(); else H.advance();
+      }
+      const j = H.get(), R = j.report;
+      if (j.youth.length > U20.max || j.youth.some(m => m.age < U20.ages[0] || m.age > U20.out)) bad.push(`${nat} y${j.year} close: ${j.youth.map(m => m.age).join(',')}`);
+      for (const id of R.fresh) { intakes++; const m = H.youthMan(j, id); if (!m || m.age < U20.ages[0] || m.age > U20.ages[1]) bad.push(`${nat} y${j.year} intake ${m && m.age}`); }
+      const old = j.youth.filter(m => m.age >= U20.out).map(m => m.id);
+      const pick = j.youth.slice().sort((a, b) => b.age - a.age || a.id - b.id).map(m => m.id);   // try to promote everyone, the oldest first
+      for (const id of pick) H.youthPick(id);
+      const up = R.up.slice(); promotedMax = Math.max(promotedMax, up.length);
+      if (up.length > U20.promote || (pick.length >= U20.promote && j.pool.length + U20.promote <= H.HC.max && up.length !== U20.promote)) bad.push(`${nat} y${j.year}: ${up.length} picked of ${pick.length}, pool ${j.pool.length}`);
+      const pool0 = new Set(j.pool.map(m => m.id));
+      ok(H.newYear(), 'Start Year'); starts++;
+      const k = H.get();
+      const moved = k.pool.filter(m => !pool0.has(m.id) && Number.isFinite(m.pz)).map(m => m.id);
+      if (moved.length > U20.promote || canon(moved.slice().sort()) !== canon(up.slice().sort()) || moved.some(id => H.man(k, id).yr !== k.year)) bad.push(`${nat} y${k.year}: moved ${moved} for ${up}`);
+      for (const id of old) { if (up.includes(id)) kept21++; else { leftAt21++; if (H.youthMan(k, id) || H.man(k, id)) bad.push(`${nat} y${k.year}: a 21-year-old not promoted still here`); } }
+      if (k.youth.some(m => m.age >= U20.out) || k.pool.length < H.HC.pool || k.pool.length > H.HC.max) bad.push(`${nat} y${k.year} Start Year: pool ${k.pool.length}, list ${k.youth.map(m => m.age).join(',')}`);
+    }
+  }
+  ok(!bad.length, `8 years on 4 jobs: the list never past ${U20.max}, 17 to 20 in the season, the intake 17 or 18 (${intakes} of them), at most ${U20.promote} promoted a close season (${promotedMax} at most, as many as asked while there was room), gone at 21 unless promoted (${leftAt21} gone, ${kept21} promoted at 21), the pool ${H.HC.pool} to ${H.HC.max} at each of ${starts} Start Years${bad.length ? ': ' + bad.slice(0, 6).join('; ') : ''}`);
+  // Promote by hand
+  reseed(7); clock(); fresh('ENG', 5); until('close');
+  let j = H.get();
+  while (j.youth.length < 4) H.youthIntake(j, { n:1, row:H.row(H.nation(j)), nat:j.nat, seed:j.youth.length + 99 });
+  const ids = j.youth.map(m => m.id);
+  ok(H.youthPick(ids[0]) && H.youthPick(ids[1]) && H.youthPick(ids[2]) && !H.youthPick(ids[3]) && j.report.up.length === 3, 'Promote: three picked, a fourth refused');
+  ok(H.youthPick(ids[1]) && canon(j.report.up) === canon([ids[0], ids[2]]) && H.youthPick(ids[3]), 'a second tap takes one back, and another can be picked');
+  j.report.up = []; while (j.pool.length < H.HC.max - 1) j.pool.push({ ...j.pool[0], id:++j.nid, s:'Spare' + j.nid });
+  ok(H.youthPick(ids[0]) && !H.youthPick(ids[1]) && !H.youthCan(j), `with room in the pool for one (${j.pool.length} of ${H.HC.max}), only one`);
+  ok(!H.youthPick(j.pool[0].id) && !H.youthPick(424242), 'nobody off the list');
+  // the academy where the pool is short
+  reseed(8); clock(); fresh('NZL', 6); until('close'); j = H.get();
+  j.pool.splice(0, 5); j.report.up = [];
+  const short = H.HC.pool - j.pool.length; H.newYear(); const k = H.get();
+  ok(k.pool.length === H.HC.pool && k.pool.filter(m => m.caps === 0 && m.yr === k.year && !Number.isFinite(m.pz)).length >= short, `nobody promoted with the pool ${short} short: the academy fills it to ${H.HC.pool}`);
+  // Pick For Me's promotions (Skip Ahead's)
+  reseed(9); clock(); fresh('ENG', 5); until('close'); j = H.get();
+  j.pool.splice(0, j.pool.length - H.HC.pool + 2); j.report.up = [];   // two short of the pool
+  const auto = H.youthAuto(j);
+  ok(auto.length <= U20.promote && auto.every(id => H.youthMan(j, id)) && j.pool.length + auto.length <= H.HC.max && auto.length >= Math.min(2, j.youth.length) && j.youth.length >= 2,
+    `Pick For Me's promotions: ${auto.length}, the gap filled first (${Math.max(0, H.HC.pool - j.pool.length)} short), within the room`);
+}
+
+// 5. an 8-year Skip Ahead with the Under-20s on
+{
+  reseed(101); clock(); fresh();
+  const t0 = performance.now(), a = H.skip(5, OFF), b = H.skip(3, OFF), ms = performance.now() - t0, j = H.get();
+  ok(a && b && j.year === 9 && j.stage === 'squad', `5 then 3 years: year 9's Squad Day (year ${j.year} ${j.stage})`);
+  const promoted = [...a.promoted, ...b.promoted], fromU20 = j.pool.filter(m => Number.isFinite(m.pz));
+  ok(promoted.length >= 3 && fromU20.length >= 3 && j.youth.length >= 3, `the summaries list ${promoted.length} promoted (${promoted.slice(0, 6).join(', ')}...), ${fromU20.length} in the pool from the Under-20s, ${j.youth.length} on the list now`);
+  ok(j.pool.length >= H.HC.pool && j.pool.length <= H.HC.max && j.youth.length <= U20.max, `the pool (${j.pool.length}) and the list (${j.youth.length}) in their limits`);
+  console.log(`8 years skipped with the Under-20s: ${ms.toFixed(1)} ms (${(a.ms + b.ms).toFixed(1)} ms by its own count), ${j.totals.tests} Tests`);
+  ok(ms < 1500, `eight years in under 1.5s on this machine (${ms.toFixed(0)} ms), Stage 2's limit`);
+  reload('after eight years');
+}
+
+// 6. saves
+{
+  const list = o => Object.keys(o || {}).sort().join();
+  const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,year,youth';
+  const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pk,pos,pot,rs,rt,s,sk,sp,st,sw,t', KID = [...MAN.split(','), 'pz'].sort().join();
+  H.set(null); clock(); H.start({ nat:'WAL', cat:'men', seed:7 }); X.save();
+  const sj = JSON.parse(memory['tryline.v1']).coach;
+  ok(list(sj) === JOB && sj.pool.every(m => list(m) === MAN) && sj.youth.length === U20.start && sj.youth.every(m => list(m) === KID), `a new job as saved: its keys, each player's (pk and rt) and each Under-20's (pz too): ${list(sj.youth[0])}`);
+  ok(sj.youth.every(m => m.age >= U20.ages[0] && m.age < U20.out) && new Set(sj.youth.map(m => m.age)).size >= 2, `a new job's Under-20s: ${sj.youth.length} aged ${sj.youth.map(m => m.age).join(', ')}`);
+  ok(sj.pool.every(m => m.pk === H.peakOf(sj.seed, m.id)) && sj.youth.every(m => m.pk === H.peakOf(sj.seed, m.id)), 'every peak age is the seed\'s and the id\'s');
+  reload('a new job');
+  // an older save: no peak ages, no warnings, no Under-20s, an old close season's report
+  const strip = o => { const c = JSON.parse(JSON.stringify(o)); delete c.youth; for (const m of c.pool) { delete m.pk; delete m.rt; delete m.pz; } if (c.report) { delete c.report.fresh; delete c.report.up; delete c.report.u20; } return c; };
+  const old = H.clean(strip(sj));
+  ok(old && list(old) === JOB && old.youth.length === 0 && old.pool.every(m => list(m) === MAN), 'an older save loads with exactly the keys, no Under-20s');
+  ok(old.pool.every((m, i) => m.pk === sj.pool[i].pk), 'each player\'s peak age the same as the new job gave him (from the seed and his id)');
+  const same = Object.keys(sj).filter(k => k !== 'youth' && k !== 'pool' && k !== 'nid').every(k => canon(old[k]) === canon(sj[k]));
+  const men = old.pool.every((m, i) => Object.keys(m).filter(k => k !== 'rt').every(k => canon(m[k]) === canon(sj.pool[i][k])));
+  ok(same && men, 'key by key, everything else as it was (the job\'s and each player\'s, the warning aside)');
+  ok(canon(H.clean(strip(sj))) === canon(old), 'and the same twice: the warnings rolled from the seed, as the last close season would have');
+  H.set(old); reload('an older save, once loaded');
+  // at the close season
+  clock(); H.start({ nat:'WAL', cat:'men', seed:7 }); until('close'); const cj = JSON.parse(JSON.stringify(H.get()));
+  const oc = H.clean(strip(cj));
+  ok(oc && oc.stage === 'close' && canon(oc.report.fresh) === '[]' && canon(oc.report.up) === '[]' && oc.report.u20 === null && oc.youth.length === 0, 'an older save at the close season: its report with no intake, picks or Under-20s season');
+  H.set(oc); ok(H.newYear() && H.get().pool.length >= H.HC.pool && H.get().youth.length === 0, 'and Start Year from there: the pool filled, no Under-20s until the next close season');
+  // the close season with picks, saved and read back
+  clock(); H.start({ nat:'WAL', cat:'men', seed:7 }); until('close'); const cs = H.get(); H.youthPick(cs.youth[0].id);
+  reload('the close season, one picked');
+  ok(canon(H.get().report.up) === canon([cs.youth[0].id]) && H.get().report.u20 && H.get().report.fresh.length >= 1, `the pick, the intake (${H.get().report.fresh.length}) and the season (${canon(H.get().report.u20)}) in the save`);
+  // broken fields
+  const b = JSON.parse(JSON.stringify(H.get()));
+  b.youth = [...b.youth, ...b.youth.map(m => ({ ...m, id:m.id + 5000 })), ...b.youth.map(m => ({ ...m, id:m.id + 9000 }))];
+  b.youth.push({ ...b.youth[0], id:b.pool[0].id }, { ...b.youth[0], id:77777, age:30 });
+  b.report.up = [...b.youth.slice(0, 6).map(m => m.id), 31337]; b.report.u20 = { w:9, s:'Nobody' }; b.report.fresh = [31337, b.youth[0].id];
+  b.pool[0].pk = 40; b.pool[1].pk = 'x'; b.pool[2].rt = 'yes';
+  const bc = H.clean(b);
+  ok(bc && bc.youth.length <= U20.max && !bc.youth.some(m => m.id === b.pool[0].id || m.age > U20.out) && new Set(bc.youth.map(m => m.id)).size === bc.youth.length, `broken: the list cut to ${U20.max}, nobody twice, nobody past 21`);
+  ok(bc.report.up.length <= U20.promote && bc.report.up.every(id => bc.youth.some(m => m.id === id)) && bc.report.u20 === null && canon(bc.report.fresh) === canon([b.youth[0].id]), 'broken: at most three picks, each on the list; a season of nine wins dropped; the intake only those on the list');
+  ok(bc.pool[0].pk === H.peakOf(bc.seed, bc.pool[0].id) && bc.pool[1].pk === H.peakOf(bc.seed, bc.pool[1].id) && bc.pool[2].rt === false, 'broken: a peak age out of range from the seed again, a warning that is not true or false none');
+}
+
+// 7. determinism
+{
+  const snap = () => { const j = H.get(); return canon({ youth:j.youth, rt:j.pool.map(m => [m.id, m.rt, m.pk]), report:j.report && { fresh:j.report.fresh, u20:j.report.u20, retired:j.report.retired } }); };
+  reseed(1); clock(); fresh('NZL', 9); const a = snap(); reseed(2); clock(); fresh('NZL', 9); const b = snap();
+  ok(a === b, 'the same seed: the same first Under-20s and the same warnings, whatever was drawn before');
+  fresh('NZL', 10); ok(snap() !== a, 'another seed: another list');
+  reseed(1); clock(); fresh('IRE', 3); until('done'); while (H.get().win !== 'summer' && H.get().stage === 'done' && H.calendar(H.get().year).indexOf(H.get().win) < 1) { H.advance(); until('done'); }
+  const eve = JSON.stringify(H.get());
+  reseed(11); H.set(H.clean(JSON.parse(eve))); H.advance(); const c1 = snap(); H.youthAuto(H.get()); H.newYear(); const n1 = canon({ pool:H.get().pool.map(m => m.id), youth:H.get().youth.map(m => m.id) });
+  reseed(12345); H.set(H.clean(JSON.parse(eve))); H.advance(); const c2 = snap(); H.youthAuto(H.get()); H.newYear(); const n2 = canon({ pool:H.get().pool.map(m => m.id), youth:H.get().youth.map(m => m.id) });
+  ok(H.get().stage === 'squad' && c1 === c2 && n1 === n2, 'the year\'s end and Start Year draw nothing from the game\'s rnd: the same close season and the same squad from either draw');
+  reseed(55); clock(); fresh('ENG', 21); H.skip(3, OFF); const s1 = snap(); reseed(55); clock(); fresh('ENG', 21); H.skip(3, OFF);
+  ok(snap() === s1, 'three years skipped twice from the same seed: the same list and warnings');
+}
+
+// 8. Kids
+{
+  st.kids = true; st.diff = 0; reseed(3); clock(); fresh('IRE', 4);
+  ok(H.get().youth.length === 0, 'Kids: a new job has no Under-20s');
+  until('close'); let j = H.get(), R = j.report;
+  const acad = R.academy.map(id => H.man(j, id));
+  ok(!R.fresh.length && R.u20 === null && R.academy.length >= H.HC.academy[0] && acad.every(m => m && m.caps === 0 && m.age >= H.HC.youth[0] && m.age <= H.HC.youth[1]) && j.pool.every(m => !m.rt),
+    `Kids' close season as it was: the academy (${R.academy.length}, aged ${acad.map(m => m.age).join(', ')}), no intake, no Under-20s season, no warnings`);
+  ok(j.pool.length >= H.HC.pool && j.pool.length <= H.HC.max && R.retired.every(r => r.age >= 31 || r.age >= 29), `the pool after it (${j.pool.length}), today's retirements (${R.retired.map(r => r.age).join(', ') || 'none'})`);
+  ok(!H.youthPick(1) && H.youthAuto(j).length === 0, 'Kids: no Promote, and Pick For Me promotes nobody');
+  H.hub(); const body = $('hy-body').innerHTML;
+  ok(/Academy/.test(body) && !/Under-20s/.test(body) && !$('hy-prog').innerHTML.includes('hy-up'), 'Kids: the close season shows the academy, no Under-20s and no Promote');
+  st.kids = false; reseed(3); clock(); fresh('IRE', 4); const kept = canon(H.get().youth);
+  st.kids = true; until('close');
+  ok(canon(H.get().youth) === kept && !H.get().report.fresh.length, 'a list held when Kids comes on: kept as it is');
+  st.kids = false; st.diff = 1;
+}
+
+// 9. Skip Ahead's stop for a three-star youngster
+{
+  let found = null;
+  for (const [nat, seed] of [['ENG', 1], ['ENG', 2], ['FRA', 3], ['NZL', 4], ['RSA', 5], ['IRE', 6], ['WAL', 7], ['SCO', 8], ['ITA', 9], ['JPN', 10]]) {
+    reseed(60 + seed); clock(); fresh(nat, seed); const o = H.skip(4, { ...OFF, youth:true }), j = H.get();
+    if (o.stop && o.stop.id === 'youth') { found = { nat, seed, o, j, year:j.year }; break; }
+  }
+  ok(!!found, `a three-star youngster joining stops Skip Ahead (${found ? found.nat + ' ' + found.seed + ' year ' + found.year : 'none found'})`);
+  if (found) {
+    const { o, j } = found, who = j.youth.find(m => H.name(m) === o.stop.line.v[0]);
+    ok(j.stage === 'close' && who && j.report.fresh.includes(who.id) && H.youthStars(who) === 3, `at the close season, the youngster in the intake with three stars: "${T.lang.T(o.stop.line.k, ...(o.stop.line.v || []))}"`);
+    reseed(60 + found.seed); clock(); fresh(found.nat, found.seed); const o2 = H.skip(4, OFF);
+    ok(!o2.stop && H.get().year > found.year, 'switched off: it goes on');
+  }
+}
+
+// 10. the screens, headless (the held tap is checked in Chromium, part 12, where each row's button is its own element)
+{
+  reseed(5); clock(); fresh('ENG', 5); until('close');
+  const j = H.get(); const warn = j.pool.find(m => !m.rt); warn.rt = true;
+  while (j.youth.length < 4) H.youthIntake(j, { n:1, row:H.row(H.nation(j)), nat:j.nat, seed:j.youth.length + 7 });
+  j.youth[j.youth.length - 1].age = U20.out;           // one on his last chance
+  H.hub();
+  const body = () => $('hy-body').innerHTML, prog = () => $('hy-prog').innerHTML;
+  const season = (body().match(/<p class="hy-u20"[^>]*>([^<]*)</) || [])[1] || '';
+  ok(/Under-20s/.test(body()) && /^Won \d of 5 · Player of the Year: \S/.test(season) && /Promote up to 3 below/.test(body()), `the close season's Under-20s: "${season}"`);
+  ok(body().includes('Thinking of Retiring: ') && body().includes(H.name(warn)), 'under the Retired list, who is thinking of retiring');
+  const rows = (prog().match(/class="hy-yrow"/g) || []).length;
+  ok(rows === j.youth.length && j.youth.every(m => prog().includes(`data-up="${m.id}" aria-pressed="false">Promote<`) && prog().includes(`data-player="${m.id}"`)) && prog().indexOf('hy-u20s') < prog().indexOf('Progress'),
+    `the list under the buttons and above Progress, a row and a Promote button each (${rows})`);
+  const last = j.youth.filter(m => m.age >= U20.out);
+  ok(last.length >= 1 && (prog().match(/Last Chance/g) || []).length === last.length, `Last Chance on each 21-year-old's row (${last.length})`);
+  const first = j.youth[0].id;
+  ok(H.promoteTap(first) && canon(j.report.up) === canon([first]), 'Promote: picked');
+  H.hub(); ok(prog().includes(`data-up="${first}" aria-pressed="true">Promoted<`), 'drawn again: Promoted, pressed');
+  ok(H.promoteTap(first) && !j.report.up.length, 'a second tap takes it back');
+  for (const m of j.youth.slice(0, 3)) H.promoteTap(m.id);
+  H.hub();
+  ok(j.report.up.length === 3 && j.youth.slice(3).every(m => prog().includes(`data-up="${m.id}" aria-pressed="false" disabled>`)) && !prog().includes(`data-up="${j.youth[0].id}" aria-pressed="true" disabled`), 'three picked: the others off, the picked still able to be taken back');
+  H.manOpen(warn.id, { to:'close' });
+  ok(/Thinking of Retiring/.test($('hn-card').innerHTML), `a warned player's sheet says so (${H.name(warn)}, ${warn.age}, peak ${warn.pk})`);
+  H.manBack(); const kid = j.youth[0];
+  H.manOpen(kid.id, { to:'close' });
+  ok(/Under-20s/.test($('hn-eyebrow').textContent) && /hk-pot/.test($('hn-card').innerHTML) && !/Thinking of Retiring/.test($('hn-card').innerHTML), `an Under-20's sheet: "${$('hn-eyebrow').textContent}", the stars, no warning`);
+  H.manBack();
+  const picked = j.report.up.slice();
+  ok(H.yearGo() && picked.length === 3 && picked.every(id => H.get().pool.some(p => p.id === id)) && !H.get().youth.some(m => picked.includes(m.id)), 'Start Year: the three picked in the squad, off the list');
+  // the skip summary's Promoted line
+  reseed(6); clock(); fresh('ENG', 5); H.skipOpen(); Object.assign(H.skipState(), { to:2, stops:{ ...OFF } }); H.skipGo();
+  const sum = $('hg-body').innerHTML, got = (H.skipped() || {}).promoted || [];
+  ok(/Promoted/.test(sum) && got.length && got.slice(0, 4).every(n => sum.includes(n)), `the summary's Promoted line: ${got.join(', ')}`);
+}
+
+// 11. the words
+{
+  const MONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|transfers?|contracts?|sponsors?|sponsorship|pay|paid|prices?|buy|sell|sold|bought|coins?|funds?|bonus(es)?|deals?)\b|[£$€¥]\s*\d/i;
+  const GENDER = /\b(?:he|his|him|himself|she|her|hers|herself|man|men|guy|guys|lad|lads|chap|boys?|girls?)\b/i;
+  const NEW = [H.STOPS.youth, H.STOP_LINES.youth, 'Under-20s', 'Thinking of Retiring', 'Thinking of Retiring: {0}', 'Won {0} of {1}##the Under-20s’ season', 'Player of the Year: {0}',
+    'Promote up to 3 below. At 21, any not promoted leave.', 'Nobody in the Under-20s.', 'Last Chance', 'Promote up to 3', 'Promote', 'Promoted##the Promote button, pressed', 'Promoted##players moved up from the Under-20s'];
+  const plain = NEW.map(p => p.replace(/##.*/, ''));
+  ok(NEW.length === 14, `Stage 6a's ${NEW.length} new phrases`);
+  ok(!plain.some(p => MONEY.test(p)), `no money word${plain.filter(p => MONEY.test(p)).map(p => ': ' + p).join('')}`);
+  ok(!plain.some(p => GENDER.test(p)), `nothing gendered${plain.filter(p => GENDER.test(p)).map(p => ': ' + p).join('')}`);
+  ok(!plain.some(p => /\u2014/.test(p)), 'no em dash');
+  for (const code of ['fr', 'es', 'it', 'ja']) {
+    const src = read(`src/lang-${code}.js`), miss = NEW.filter(p => !src.includes(JSON.stringify(p) + ':'));
+    ok(!miss.length, `${code}: every new phrase translated${miss.length ? ' (missing ' + miss.join(', ') + ')' : ''}`);
+  }
+  const was = T.lang.get(); T.lang.set('fr'); reseed(5); clock(); fresh('ENG', 5); until('close'); H.hub();
+  ok(/Moins de 20 ans/.test($('hy-body').innerHTML) && /Promouvoir/.test($('hy-prog').innerHTML) && !/Promote|Under-20s/.test($('hy-body').innerHTML + $('hy-prog').innerHTML), 'the close season\'s Under-20s in French');
+  T.lang.set(was);
+}
+
+// 12. in Chromium
+await (async () => {
+  const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default;
+  const { fileURLToPath } = await import('node:url'), { resultsServe } = await import('./results-serve.mjs');
+  let chrome = null; try { chrome = createRequire(import.meta.url)('playwright').chromium; } catch (e) { /* not here */ }
+  if (process.env.NO_BROWSER || !chrome) { console.log('skip the browser checks' + (chrome ? ' (NO_BROWSER set)' : ': Playwright is not installed')); return; }
+  let browser; try { browser = await chrome.launch(); } catch (e) { console.log('skip the browser checks: Chromium would not start (' + e.message.split('\n')[0] + ')'); return; }
+  const dir = fileURLToPath(new URL('../', import.meta.url)), wait = ms => new Promise(r => setTimeout(r, ms));
+  const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.json':'application/json', '.webmanifest':'application/manifest+json' };
+  const server = http.createServer((req, res) => {
+    if (resultsServe(req.url, res)) return;
+    const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
+    if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const SAVE = { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } };
+  try {
+    for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) for (const lang of ['en', 'fr']) {
+      const kind = `${w}x${h} ${lang}`;
+      const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+      await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      const setup = await page.evaluate(lang => {
+        const T = window.__tryline, C = T.coach; if (lang !== 'en') T.lang.set(lang);
+        C.end(); C.start({ nat:'ENG', cat:'men', seed:5 });
+        for (let g = 0; g < 400 && C.get().stage !== 'close'; g++) { const j = C.get(); if (j.stage === 'squad') C.announce(); else if (j.stage === 'tests') C.sim(); else C.advance(); }
+        const j = C.get(), old = j.pool.slice().sort((a, b) => b.age - a.age || a.id - b.id)[0]; old.rt = true; window.__warned = old.id;   // the oldest: In Decline, the longest stage beside it
+        C.hub();
+        const go = document.getElementById('hy-go').getBoundingClientRect(), doc = document.scrollingElement;
+        const wide = [...document.querySelectorAll('#s-coach-close *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).map(e => e.className || e.tagName).slice(0, 4);
+        const ups = [...document.querySelectorAll('#hy-prog .hy-up')].map(b => b.getBoundingClientRect().height), rows = [...document.querySelectorAll('#hy-prog .hy-u20s .hy-player')].map(b => b.getBoundingClientRect().height);
+        const cut = [...document.querySelectorAll('#s-coach-close [data-fit], #s-coach-close .hy-up')].filter(e => e.getBoundingClientRect().width > 0 && (e.scrollWidth > e.clientWidth + 1)).map(e => e.textContent).slice(0, 4);
+        return { open:!document.getElementById('s-coach-close').hidden, goSeen:go.bottom <= innerHeight + 1 && go.top >= 0, wide, ups, rows, cut, n:j.youth.length, sw:doc.scrollWidth, iw:innerWidth };
+      }, lang);
+      ok(setup.open && setup.goSeen && !setup.wide.length && setup.sw <= setup.iw, `${kind}: the close season with ${setup.n} Under-20s, Start Year in view, nothing wider than the screen${setup.wide.length ? ' (' + setup.wide.join(', ') + ')' : ''}`);
+      ok(setup.ups.length === setup.n && setup.ups.every(v => v >= 44) && setup.rows.every(v => v >= 44), `${kind}: every Promote button and row at least 44px (${setup.ups.map(Math.round).join(', ')})`);
+      ok(!setup.cut.length, `${kind}: no text cut${setup.cut.length ? ': ' + setup.cut.join(' | ') : ''}`);
+      if (w === 844 && lang === 'en') {                 // a tap on Promote as the close season comes up is held (careerTapEarly), then counts
+        const p = await page.evaluate(() => { window.__tryline.coach.hub(); const r = document.querySelector('#hy-prog .hy-up').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2, id:+document.querySelector('#hy-prog .hy-up').dataset.up }; });
+        const vis = p.y > 0 && p.y < h;
+        if (!vis) await page.evaluate(() => document.querySelector('#hy-prog .hy-up').scrollIntoView({ block:'center' }));
+        const q = vis ? p : await page.evaluate(() => { const r = document.querySelector('#hy-prog .hy-up').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
+        await page.touchscreen.tap(q.x, q.y); await wait(40);
+        const held = await page.evaluate(() => window.__tryline.coach.get().report.up.length);
+        await wait(500); await page.touchscreen.tap(q.x, q.y); await wait(80);
+        const took = await page.evaluate(() => ({ up:window.__tryline.coach.get().report.up.slice(), pressed:document.querySelector('#hy-prog .hy-up').getAttribute('aria-pressed'), text:document.querySelector('#hy-prog .hy-up').textContent }));
+        ok(held === 0 && took.up.length === 1 && took.up[0] === p.id && took.pressed === 'true' && took.text === 'Promoted', `${kind}: a tap on Promote as the close season comes up is held, then counts: ${JSON.stringify(took)}`);
+        await page.evaluate(() => { const C = window.__tryline.coach; C.get().report.up = []; C.hub(); window.scrollTo(0, 0); document.querySelector('#s-coach-close').scrollTop = 0; });
+      }
+      await wait(500);
+      const ring = () => page.evaluate(() => { const f = document.querySelector('.padfocus'); if (!f) return null; const r = f.getBoundingClientRect(); return { id:f.id || (f.dataset.up ? 'up' : f.dataset.player ? 'player' : f.className), up:+f.dataset.up || 0, seen:r.top >= -1 && r.bottom <= innerHeight + 1 }; });
+      await page.evaluate(() => window.__tryline.navMove(0, 0, 1)); await wait(60);
+      const r0 = await ring();
+      ok(r0 && r0.id === 'hy-go' && r0.seen, `${kind}: a controller's first press rings Start Year, in view (${r0 && r0.id})`);
+      // every button the controller can reach from Start Year, a step each way from each (the game's own ring and navMove)
+      const walk = await page.evaluate(() => {
+        const T = window.__tryline, key = el => el.id || (el.dataset.up ? 'up' + el.dataset.up : el.dataset.player ? 'pl' + el.dataset.player : el.className);
+        const start = document.getElementById('hy-go'), seen = new Map([[key(start), start]]), q = [start];
+        while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { T.home.ring(el); T.navMove(0, dx, dy); const f = document.querySelector('.padfocus'); if (f && !seen.has(key(f))) { seen.set(key(f), f); q.push(f); } } }
+        const ups = [...document.querySelectorAll('#hy-prog .hy-up')];
+        const up = ups[ups.length - 1]; T.home.ring(up); up.scrollIntoView({ block:'nearest' });
+        const r = up.getBoundingClientRect();
+        return { reached:ups.filter(b => seen.has(key(b))).length, n:ups.length, id:+up.dataset.up, seen:r.top >= -1 && r.bottom <= innerHeight + 1 };
+      });
+      ok(walk.reached === walk.n && walk.n === setup.n, `${kind}: the controller reaches every Promote button from Start Year (${walk.reached} of ${walk.n})`);
+      await page.evaluate(() => window.__tryline.navPress(0)); await wait(80);
+      const pressed = await page.evaluate(() => window.__tryline.coach.get().report.up.slice());
+      ok(walk.seen && pressed.length === 1 && pressed[0] === walk.id, `${kind}: A on the last row's Promote, in view, promotes the player (${pressed})`);
+      // the keyboard: Tab reaches a Promote button, Enter presses it (never held), as any button on a menu
+      let tabbed = null;
+      for (let i = 0; i < 40 && !tabbed; i++) { await page.keyboard.press('Tab'); tabbed = await page.evaluate(() => { const a = document.activeElement; return a && a.classList.contains('hy-up') && a.getAttribute('aria-pressed') === 'false' && !a.disabled ? +a.dataset.up : null; }); }
+      if (tabbed) { await page.keyboard.press('Enter'); await wait(80); }
+      const keyed = await page.evaluate(() => window.__tryline.coach.get().report.up.slice());
+      ok(tabbed && keyed.includes(tabbed) && keyed.length === 2, `${kind}: the keyboard's Tab reaches a Promote button and Enter presses it (${keyed})`);
+      await page.evaluate(() => window.__tryline.navBack(0)); await wait(120);
+      const after = await page.evaluate(() => !document.getElementById('s-coach-close').hidden);
+      ok(!after, `${kind}: B leaves the close season, Back to Menu`);
+      // a warned player's sheet with no scroll
+      const sheet = await page.evaluate(() => {
+        const C = window.__tryline.coach, m = C.man(C.get(), window.__warned); C.hub(); C.manOpen(m.id, { to:'close' });
+        const el = document.querySelector('#hn-card .hn-rt'), r = el && el.getBoundingClientRect(), s = document.getElementById('s-coach-player');
+        let clipped = !!el && el.scrollWidth > el.clientWidth + 1;   // cut by a box it sits in (the review of Stage 6a: beside the stage at 568 in French it was)
+        for (let a = el && el.parentElement; a && a.id !== 'hn-card'; a = a.parentElement) { const ar = a.getBoundingClientRect(); if (r.right > ar.right + 1 || r.bottom > ar.bottom + 1) clipped = true; }   // spilling out of its line or its column, under the next card
+        return { has:!!el, seen:!!r && !clipped && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1, text:el ? el.textContent : '', scroll:(s.scrollHeight - s.clientHeight) };
+      });
+      ok(sheet.has && sheet.seen, `${kind}: a warned player's sheet shows "${sheet.text}" whole, on the screen and cut by nothing (scroll ${sheet.scroll}px)`);
+      ok(!errors.length, `${kind}: no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+  } finally { await browser.close(); server.close(); }
+})();
+
+console.log(`Head Coach youth: ${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);
