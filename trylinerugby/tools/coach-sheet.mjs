@@ -376,15 +376,31 @@ await (async () => {
       await o.ctx.close();
     }
     // the sheet on one screen at each size, English and French, idle and with the tray
-    for (const [union, word] of [['ENG', 'Bench'], ['FRA', 'Banc']]) for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+    // and every word whole, nothing under 10px and no mark over a word (the review of 22 Dec 2026: the eyebrow, FRES beside the star and
+    // the boot, NETHERWOOI on the bench, ハンドリング in the tray, Goal Kicker CALLOW in the leaders' corner), in all five languages
+    const cut = () => page => page.evaluate(() => { const s = document.getElementById('s-coach-sheet'), bad = [];
+      for (const e of s.querySelectorAll('.hz-pl [data-hfit], .hz-pl .hz-nm, .hz-pl .hz-fit, .hz-pl .hz-pos, .hz-note [data-hfit], .hz-lead b, #hz-eyebrow, #hz-title, .hz-tray [data-hfit], .hz-st .k')) {
+        if (!e.offsetParent || e.style.display === 'none') continue;
+        const r = e.getBoundingClientRect(), p = e.closest('.hz-pl, .hz-who, .hz-lead, .hz-st') || e.parentElement, pr = p.getBoundingClientRect();
+        const tall = e.getAttribute('data-hfit') === 'wrap' || e.matches('.hz-st .k');   // a line's own descenders aside, only words that wrap can run out of height
+        const over = e.scrollWidth > e.clientWidth + 0.5 || (tall && e.scrollHeight > e.clientHeight + 1.5) || r.right > pr.right + 0.5 || r.bottom > pr.bottom + 0.5;
+        const card = e.closest('.hz-pl'), covered = !!card && [...card.querySelectorAll('.hk-star, .hz-boot, .hk-form, .hz-rt')].some(x => !e.contains(x) && !x.contains(e) && (() => { const q = x.getBoundingClientRect(); return q.width && q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1; })());
+        const fs = parseFloat(getComputedStyle(e).fontSize);
+        if (over || covered || fs < 10) bad.push(`${e.textContent.trim().slice(0, 24)} [${over ? 'cut ' : ''}${covered ? 'covered ' : ''}${fs}px]`);
+      }
+      return [...new Set(bad)]; });
+    for (const [union, word] of [['ENG', 'Bench'], ['FRA', 'Banc'], ['ESP', 'Banquillo'], ['ITA', 'Panchina'], ['JPN', 'ベンチ']]) for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
       const o = await open(w, h, true, union), { page } = o;
+      await page.evaluate(() => { const U = window.__tryline.coach; U.sim(); U.sheetOpen(); });   // Round 4: rested players, the note and the tags
+      await wait(500);
       const fit = async () => page.evaluate(() => { const s = document.getElementById('s-coach-sheet'), r = el => el.getBoundingClientRect();
         const vis = [...s.querySelectorAll('.hz-pl, #hz-acts:not([hidden]), #hz-tray:not([hidden]), #hz-note')].filter(e => e.offsetParent);
         return { scroll:s.scrollHeight - s.clientHeight, off:vis.filter(e => r(e).bottom > innerHeight + 0.5 || r(e).right > innerWidth + 0.5 || r(e).left < -0.5).length, word:document.getElementById('hz-bname').textContent }; });
-      const a = await fit();
+      const a = await fit(), ca = await cut()(page);
       const s = await state(page); await tapAt(o, await centre(page, cardSel(page, s.xi[4]))); await wait(60);
-      const b = await fit();
+      const b = await fit(), cb = await cut()(page);
       ok(a.scroll <= 1 && !a.off && b.scroll <= 1 && !b.off && a.word === word, `${union} ${w}x${h}: the sheet on one screen, idle and with the tray (scroll ${a.scroll}, ${b.scroll}; off-screen ${a.off}, ${b.off}; "${a.word}")`);
+      ok(!ca.length && !cb.length, `${union} ${w}x${h}: every word whole at 10px or more, no mark over one, idle and with the tray${ca.length || cb.length ? ': ' + [...ca, ...cb].join('; ') : ''}`);
       await o.ctx.close();
     }
   } finally { await browser.close(); server.close(); }

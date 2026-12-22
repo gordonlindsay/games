@@ -40402,7 +40402,8 @@ function hzCard(m, n, S, me) {
 }
 function renderHcSheet() {
   const hc = headCoach, f = hcAhead(hc), S = hzState(), me = f.teams[f.user], kids = hkKids();
-  $('hz-eyebrow').textContent = T_(HC_WINDOWS[hc.win]) + ' · ' + f.label;
+  const eb = $('hz-eyebrow');                         // the window and the round; where even 10px is too wide (568x320 in English and French, the review of 22 Dec 2026), the round alone (hzFitAll)
+  eb.textContent = T_(HC_WINDOWS[hc.win]) + ' · ' + f.label; delete eb.dataset.full; eb.style.display = ''; eb.setAttribute('data-hfit', 'drop'); eb.setAttribute('data-short', f.label);
   $('hz-title').textContent = T_('v {0}', sideName(f.teams[f.opp]));
   $('hz-vs').innerHTML = `${jerseyRated(hcSideFor(hc, f, S.s))}<span class="fx-v">${T_('V##fixture')}</span>${jerseyRated(f.teams[f.opp])}`;
   $('hz-auto').hidden = kids;
@@ -40492,7 +40493,11 @@ function hzFitAll(root) {
     const how = el.getAttribute('data-hfit');
     el.style.fontSize = '';
     if (how === 'drop') { el.style.display = ''; if (el.dataset.full != null) el.textContent = el.dataset.full; }
-    if (!el.getBoundingClientRect || !el.getBoundingClientRect().width) continue;
+    if (!el.getBoundingClientRect) continue;
+    if (!el.getBoundingClientRect().width) {             // squeezed to nothing beside the rest: a nice-to-have steps aside (it read as cut, 22 Dec 2026)
+      if (how === 'drop' && el.offsetParent && el.textContent.trim()) el.style.display = 'none';
+      continue;
+    }
     const floor = +how > 0 ? +how : 10;   // nothing in Head Coach under 10px (tools/coach.mjs)
     const over = () => el.scrollWidth > el.clientWidth + 0.5;
     const shrink = () => { let px = parseFloat(getComputedStyle(el).fontSize) || 14; while (over() && px > floor) { px -= 0.5; el.style.fontSize = px + 'px'; } };
@@ -40502,6 +40507,17 @@ function hzFitAll(root) {
     const short = el.getAttribute('data-short');
     if (short && short !== el.textContent) { if (el.dataset.full == null) el.dataset.full = el.textContent; el.textContent = short; el.style.fontSize = ''; shrink(); }
     if (over()) el.style.display = 'none';
+  }
+  // a leader's name too wide even at 10px (the review, 22 Dec 2026: Goal Kicker CALLOW at 667x375): the words beside it step aside, the
+  // boot or the armband says which it is, and the button's name says it in full
+  for (const b of root.querySelectorAll ? root.querySelectorAll('.hz-lead b') : []) {
+    const dims = [...b.parentElement.querySelectorAll('.hz-dim')];
+    for (const d of dims) d.style.display = '';
+    for (const d of dims) {
+      if (b.scrollWidth <= b.clientWidth + 0.5) break;
+      d.style.display = 'none'; b.style.fontSize = '';
+      let px = parseFloat(getComputedStyle(b).fontSize) || 15; while (b.scrollWidth > b.clientWidth + 0.5 && px > 10) { px -= 0.5; b.style.fontSize = px + 'px'; }
+    }
   }
 }
 /* Where each card goes on the pitch, from its size: the front row side by side as the scrum, the backs on the row behind, each a little
