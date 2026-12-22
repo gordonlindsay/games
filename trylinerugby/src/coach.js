@@ -136,7 +136,11 @@ const hcCalendar = year => ['champ', year % HC_EVERY === 0 ? 'world' : 'summer']
 const hcSide = (t, cat) => catSide(cleanSide(t), cat);   // a side for the window's copy: whole pips, named for its category
 const hcMan = (hc, id) => (hc && Array.isArray(hc.pool) ? hc.pool.find(m => m.id === id) || null : null);
 const hcSquadMen = hc => (hc && Array.isArray(hc.squad) ? hc.squad.map(id => hcMan(hc, id)).filter(Boolean) : []);
-/* Club mode (Club 2, src/club.js): a club job (clubJob, the save's field club) is shaped as this one is (pool, nid, squad, sheet, pref, layer,
+/* Club 3 (src/club-call.js): a national job the Call gave (via 'club', base: the club season its year 1 falls in) shares one calendar with the
+   club. Each step of either job is refused out of turn (clubTurnOk: Announce Squad, Play, Instant, Continue), a Test week's club game plays
+   itself once its Test is played (clubWeekSweep, after Instant and after a played Test), Start Year N starts both (hcNewYear), and Skip
+   Ahead is the club's, which runs both. A national job started directly is as it was.
+   Club mode (Club 2, src/club.js): a club job (clubJob, the save's field club) is shaped as this one is (pool, nid, squad, sheet, pref, layer,
    live, skip, talk, seed, year, stage), so the team sheet, a game (a Test here), the talks, the checkpoint of a game left early and the men's
    rules (coach-squad.js) run on it unchanged. hcJob() is the job in use: a game's own while one is under way (M.hc.club), else the club while
    club mode's screens are up (hcClubMode, set by src/ui-club.js and cleared by the national hub), else the national job (headCoach). The
@@ -148,7 +152,7 @@ function hcJob() {
   if (M && M.hc && typeof M.hc.club === 'boolean') return (M.hc.club ? club : headCoach) || null;
   return (hcClubMode ? club : headCoach) || null;
 }
-const hcOpen = () => (hcIsClub(hcJob()) ? typeof clubOpen !== 'function' || clubOpen() : typeof storeHas !== 'function' || storeHas('coach') || (typeof storeCoachFree === 'function' && storeCoachFree()));   // the Full Game's, or year 1's Championship (a club's: its first six league games, clubOpen)
+const hcOpen = (hc = hcJob()) => (hcIsClub(hc) ? typeof clubOpen !== 'function' || clubOpen() : typeof storeHas !== 'function' || storeHas('coach') || (typeof storeCoachFree === 'function' && storeCoachFree()));   // the Full Game's, or year 1's Championship (a club's: its first six league games, clubOpen)
 const hcLocked = () => typeof storeLive === 'function' && storeLive() && !hcOpen();
 /* A new job (not yet saved): o = { nat, cat, seed }. The pool is made from the seed; its first window opens at Squad Day. */
 function hcNew(o) {
@@ -169,7 +173,8 @@ function hcStart(o) {                                  // Start on the new job's
   save();
   return hc;
 }
-function hcEnd() { if (practice) return; headCoach = null; hcLast = null; save(); }   // a new job, or Start Fresh
+function hcEnd() { if (practice) return; if (headCoach && headCoach.via === 'club' && typeof clubNationGone === 'function') clubNationGone(); headCoach = null; hcLast = null; save(); }   // a new job, or Start Fresh (the club carries on, Club 3)
+const hcTurn = hc => typeof clubTurnOk !== 'function' || clubTurnOk(hc);   // both jobs: this job's turn in the one calendar (src/club-call.js)
 
 /* ---------- a window ---------- */
 function hcChampNew(hc, me) {                          // the nation's six as a season: the weakest first and the strongest last, as newChamp
@@ -247,7 +252,7 @@ function hcSquadSet(ids) {                             // the 12 changed on Squa
 const hcSquadPick = hc => hcPickSquad(hc.pool).map(m => m.id);   // Pick For Me's 12
 function hcAnnounce(ids) {                             // Announce Squad: the 12 (as given, or as they are), and on to the Tests
   const hc = headCoach;
-  if (practice || !hc || hc.stage !== 'squad' || !hcOpen()) return false;
+  if (practice || !hc || hc.stage !== 'squad' || !hcOpen(hc) || !hcTurn(hc)) return false;
   if (ids != null && !hcSquadOk(hc, ids)) return false;
   if (ids && !hcKidsOn()) hc.squad = ids.slice();
   hcKids(hc);
@@ -342,7 +347,7 @@ function hcSevenSide(hc) {
 /* ---------- a Test ---------- */
 function hcPlay() {                                    // Play on the team sheet
   const hc = hcJob(), f = hcAhead(hc);
-  if (practice || !f || hc.stage !== 'tests' || !hcOpen()) return false;
+  if (practice || !f || hc.stage !== 'tests' || !hcOpen(hc) || !hcTurn(hc)) return false;
   hcKids(hc);
   const s = hcSheet(hc);
   if (hc.live) return false;                           // a Test already started is finished without you, never kicked off again (hcResolveLive)
@@ -376,6 +381,7 @@ function hcRecordResult() {
   M.hc.done = true;
   hc.live = null;                                      // played through: nothing to finish without you
   hcRecord(hc, f, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1] }, { s:{ xi:M.hc.ids, c:M.hc.c, k:M.hc.k }, stats:M.pressStats || {}, layer:'play' });
+  if (!hcIsClub(hc) && typeof clubWeekSweep === 'function') clubWeekSweep();   // both jobs: this Test week's club game plays itself (Club 3)
   save();
   return true;
 }
@@ -385,9 +391,9 @@ function hcRecordResult() {
    as: the layer the Test is credited to for growth (Stage 3): 'instant' (the default, the team sheet's Instant and Skip Ahead), or 'watch',
    Watch's own Test (Stage 5 shows this same seeded Test: watching with no input is the Instant result), or 'play', the tools' stand-in for a
    Test played right through (tools/coach-talks.mjs's growth gate; the team sheet's Play plays the match itself). Nothing else differs. */
-function hcSim(as = 'instant') {
-  const hc = hcJob(), f = hcAhead(hc), layer = ['play', 'watch'].includes(as) ? as : 'instant';
-  if (practice || !f || hc.stage !== 'tests' || !hcOpen() || hc.live) return null;
+function hcSim(as = 'instant', job = null) {           // job: the job to play it for, else the one in use (Club 3's Test week plays the club's)
+  const hc = job || hcJob(), f = hcAhead(hc), layer = ['play', 'watch'].includes(as) ? as : 'instant';
+  if (practice || !f || hc.stage !== 'tests' || !hcOpen(hc) || hc.live || !hcTurn(hc)) return null;
   hcKids(hc);
   const s = hcSheet(hc), seed = hcSeedFor(hc, f.kind, f.round);
   const card = hcSeeded(seed, () => {
@@ -395,6 +401,7 @@ function hcSim(as = 'instant') {
     return hcRecord(hc, f, { us:m.score[0], them:m.score[1], ut:m.tries[0], tt:m.tries[1] }, { s, stats:null, model:m, layer });
   });
   if (!hcHush && layer === 'instant') hc.layer = 'instant';                  // Skip Ahead's Instants leave the button you last pressed as it was
+  if (!hcHush && !hcIsClub(hc) && typeof clubWeekSweep === 'function') clubWeekSweep();   // both jobs: this Test week's club game plays itself (Club 3; Skip Ahead sweeps and counts it itself)
   hcSave();
   return card;
 }
@@ -672,7 +679,7 @@ function hcRecord(hc, f, r, o) {
   if (stats) hcFormPlayed(men.xi, stats, res);
   if (stats) men.xi.forEach((m, i) => { const row = m && stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
-  for (const m of club ? clubFitness(hcSquadMen(hc), xi, !!hcAhead(hc)) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
+  for (const m of club ? clubFitness(hc.pool, xi, !!hcAhead(hc)) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club's whole pool: a man called up still mends (Club 3)   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
   const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
   hc.sheet = null;
   if (!hcAhead(hc)) hc.stage = 'done';
@@ -789,7 +796,7 @@ function hcBank(hc, out) {                             // the window into the hi
    after year 1's Championship) or with nothing finished. */
 function hcAdvance() {
   const hc = headCoach, out = hcOutcome(hc);
-  if (practice || !out || (typeof storeHas === 'function' && !storeHas('coach'))) return false;
+  if (practice || !out || (typeof storeHas === 'function' && !storeHas('coach')) || !hcTurn(hc)) return false;
   hcBank(hc, out);
   const cal = hcCalendar(hc.year), at = cal.indexOf(hc.win);
   if (at >= 0 && at < cal.length - 1) { hc.win = cal[at + 1]; hcOpenWindow(hc); }
@@ -824,7 +831,11 @@ function hcYearEnd(hc) {
   hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:fresh.map(m => m.id) };
   hc.stage = 'close'; hc.season = hc.tests = hc.cup = null; hc.squad = null; hc.sheet = null; hc.target = null;
 }
-function hcNewYear() {                                 // Start Year N on the close season's screen
+function hcNewYear() {                                 // Start Year N on the close season's screen; with both jobs, the club's season too (Club 3)
+  if (typeof clubLinked === 'function' && clubLinked()) return clubNewSeason();
+  return hcNewYearOwn();
+}
+function hcNewYearOwn() {
   const hc = headCoach;
   if (practice || !hc || hc.stage !== 'close' || (typeof storeHas === 'function' && !storeHas('coach'))) return false;
   hc.year++; hc.win = 'champ';
@@ -876,7 +887,7 @@ const hcStarIds = m => (typeof TRAITS === 'undefined' ? [] : TRAITS.filter(tr =>
    (a close season can see a target missed twice, the captain retiring and a special skill earned together: each is told). */
 function hcSkip(to, stops) {
   const hc = headCoach;
-  if (practice || !hc || hc.live || !HC_SKIP_TO.includes(to)) return null;
+  if (practice || !hc || hc.live || !HC_SKIP_TO.includes(to) || (typeof clubLinked === 'function' && clubLinked())) return null;   // both jobs: the club's Skip Ahead runs them (Club 3)
   hc.skip = hcSkipClean({ to, stops:stops || (hc.skip && hc.skip.stops) });
   const on = hc.skip.stops, t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const before = new Map(hc.pool.map(m => [m.id, { ovr:hcOverall(m), caps:m.caps }]));
@@ -1047,6 +1058,7 @@ function cleanCoach(c) {
       nid:Math.max(hcIntOf(c.nid, 0, 1e6) ?? 0, ...pool.map(m => m.id)), squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null, target:null,
       history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, layer:HC_LAYERS.includes(c.layer) ? c.layer : 'play', live:null, skip:hcSkipClean(c.skip),
       talk:hcTalkClean(c.talk) };                     // Stage 3's talk: an older save's job has none (no words carried, no repeat)
+    if (c.via === 'club') { hc.via = 'club'; hc.base = hcIntOf(c.base, 1, 9999) ?? 1; }   // the Call's (Club 3): woven into the club's calendar
     const P = c.pref && typeof c.pref === 'object' ? c.pref : {};
     hc.pref = { c:ids.has(P.c) ? P.c : null, k:ids.has(P.k) ? P.k : null };   // the captain and kicker you picked, while they are in the pool
     if (stage !== 'close') {

@@ -738,6 +738,37 @@ function pageScenes(T, H) {
       for (let g = 0; g < 6; g++) HC.sim(); T.store.setTier('free'); home(); click('b-manage'); await cap('manage-club-locked', 's-manage'); click('mg-club'); await cap('club-locked', 'm-store'); T.store.close(); T.store.setTier(null);
       CL.job = null;
     },
+    /* Club 3 (22 Dec 2026): Union Watch under the club's card and on its page, the Call in the nation's kit (the union's own side; a pick of
+       the twelve for a union with none), Not Yet, Take Both Jobs, the two-card hub and its Next for the nation's Squad Day and Test, the
+       national hub waiting on the club's game, a Test's card with the week's club game, a man called up, Skip Ahead over both jobs, and the
+       one close season for both */
+    'club-call': async () => {
+      const CL = T.club, HC = T.coach;
+      const two = (o = {}) => {
+        CL.job = null; HC.set(null);
+        const j = CL.start({ union:'ENG', county:'SUR', seed:9, id:CL.offersAt(CL.floorFor({ union:o.union || 'ENG', county:o.county === undefined ? 'SUR' : o.county }), 9)[0], ...o }); CL.mode = true;
+        for (let s = 1; s <= 2; s++) { for (let g = 0; g < 60 && j.stage === 'tests'; g++) HC.sim(); if (s === 2) j.uw = 100; CL.advance(); if (s === 1) CL.newSeason(); }
+        return j;
+      };
+      CL.job = null; HC.set(null);
+      let j = CL.start({ union:'ENG', county:'SUR', seed:9, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); CL.mode = true; j.uw = 40;
+      CL.hubOpen(); await cap('hub-watch', 's-club'); click('cb-uw'); await cap('info-watch', 's-club-info'); click('ci-back');
+      j = two(); CL.hubOpen(); await cap('call', 's-club-call');
+      click('cc-not'); await cap('not-yet', 's-coach-close');
+      j.offered = true; j.uw = 100; CL.hubOpen(); click('cc-take'); await cap('taken', 's-coach-close');
+      click('hy-go'); await cap('hub-two', 's-club');
+      click('cb-jnat'); await cap('nation-wait', 's-coach'); click('hk-back');
+      click('cb-skip'); await cap('skip-both', 's-coach-skip'); click('hf-back');
+      for (let g = 0; g < 60 && !CL.nationDue() && j.stage === 'tests'; g++) HC.sim();
+      CL.hubOpen(); await cap('hub-squad-day', 's-club'); click('cb-play'); await cap('squad-day', 's-coach-squad'); click('hq-go'); await cap('hub-test', 's-club');
+      click('cb-play'); await cap('sheet-test', 's-coach-sheet'); click('hz-sim'); await cap('result-week', 's-coach-result'); click('hr-go');
+      CL.mode = true; const keep = j.squad.slice(); j.squad = j.squad.filter(id => !j.pool.slice(0, 2).some(m => m.id === id)); HC.squadOpen(); await cap('called-up', 's-coach-squad'); j.squad = keep; click('hq-back');
+      CL.hubOpen(); click('cb-skip'); click(all('#hf-to button')[1]); CL.skipGo(); await cap('skipped-both', 's-coach-skipped');
+      for (let g = 0; g < 6 && !(j.stage === 'close' && HC.get().stage === 'close'); g++) CL.skip('season', { move:false, star:false, youth:false });
+      CL.hubOpen(); await cap('close-both', 's-coach-close');
+      j = two({ union:'CDN', county:null }); CL.hubOpen(); await cap('call-twelve', 's-club-call'); click(all('#cc-body [data-n]')[5]); await cap('call-twelve-pick', 's-club-call');
+      CL.job = null; HC.set(null);
+    },
     'career-hub': async () => {
       let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career');
       // build 11: My Career and its four tabs (Position, Journal, Achievements, Scrapbook); Start Fresh moved to the Journal
