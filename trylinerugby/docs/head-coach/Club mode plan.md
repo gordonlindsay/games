@@ -544,6 +544,14 @@ Each item below is one pull request. I merge each one only after its checks are 
   - the assistant ends in the red at most 10% of seasons, and goes unsacked in 80% of seeds from mid-table Counties 1;
   - a spend-everything bot is sacked within 5 seasons in 60% of seeds;
   - identical men, seed and choices with different finances give identical scores.
+- **As built (22 Dec 2026), where it differs:**
+  - The coin is the Ovals (the owner, 2026-12-22: a made-up coin, never £), written only by `clubMoney()` (950, 12.5k, 1.2m Ovals); funds are whole Ovals.
+  - W is a fourteenth (`CLUBM.ref` 13.6) of the wage bill of a squad made for the division's median club, read at run time. A squad stronger than its division's middle costs more; a new club's money covers any bill over 14 W for its first season.
+  - The wage limit is 85% of last season's income, not 80%: at 80% a squad at its level's usual wages left the assistant no room to renew anyone.
+  - The crowd's fifth more or sixth less is the top or bottom three, or a quarter of a smaller league.
+  - Minis and the Kids level: no money at all (contracts renew themselves); Juniors: money topped back up to 100 W each season, no wage limit, no money target.
+  - Skip Ahead always stops for a season in the red; "A Top-Three Contract Ends" is a switchable stop.
+  - The spend-everything bot is not sacked in 60% of seeds: Club 4 has nothing to overspend on (no release below nothing, the wage limit), so tools/club-money.mjs checks the guards hold it out of the red. The 60% check belongs with signings (Club 5).
 
 ### PR 10: Club 5, market
 - **New src/club-market.js:**

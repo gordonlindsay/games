@@ -49,6 +49,8 @@
   "coach.js",
   "coach-watch.js",
   "club-world.js",
+  "club-boards.js",
+  "club-money.js",
   "club.js",
   "club-call.js",
   "traits.js",
