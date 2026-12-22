@@ -9,6 +9,10 @@
 // job loading byte for byte and broken jobs dropped; Kids with no knocks and nobody Spent, a simmed Championship included; the store's
 // free first Championship and the lock on everything after it; the engine's hooks only behind M.hc; the screens' wiring; no money, flag,
 // crest, em dash or professional competition's name in anything it says or saves. Exits 1 on any failure.
+// The wording rule, split in two (Club 4, 22 Dec 2026; the owner, 2026-12-21: "in-game money for club mode only, never bought with real
+// money, no paid ads; simple wages and contracts; transfer fees allowed"; and 2026-12-22: the money a made-up coin, never a real currency):
+// section 9a is the national job's, unchanged (no money anywhere in it); section 9b is club mode's (its money words allowed, everything
+// that would sell it, reward it or show a real currency refused, and club money kept away from the store).
 // node tools/coach.mjs            (SEED=11 unless set; VERBOSE=1 lists every check)
 process.env.SEED ??= '11';
 import fs from 'node:fs';
@@ -258,7 +262,7 @@ function playTest(real, kicker) {
 
 // 7. the engine reads Head Coach only behind M.hc; the copy keeps the iPhone build's rules
 {
-  const files = JSON.parse(read('src/manifest.json')).filter(f => !/^coach|^club\.js$|^ui-|^boot\.js$|^lang/.test(f));   // club.js: club mode's job, Head Coach's own family (Club 2)
+  const files = JSON.parse(read('src/manifest.json')).filter(f => !/^coach|^club(-money)?\.js$|^ui-|^boot\.js$|^lang/.test(f));   // club.js and club-money.js: club mode's job, Head Coach's own family (Club 2, Club 4)
   const lines = files.flatMap(f => read('src/' + f).split('\n').filter(l => /headCoach|\bhc[A-Z]\w*\(/.test(l) && !/^\s*(\/\*|\*|\/\/)/.test(l)).map(l => f + ': ' + l.trim()));
   ok(lines.every(l => /M\.hc|typeof hc|cleanCoach|headCoach = null|headCoach \|\| undefined|storeCoachFree|let headCoach/.test(l)), `every read of Head Coach outside its files is behind M.hc or the save${lines.length ? '' : ''}`);
   const own = ['src/coach.js', 'src/coach-squad.js', 'src/coach-names.js', 'src/ui-coach.js'].map(read).join('\n');
@@ -318,7 +322,7 @@ function playTest(real, kicker) {
   st.kids = false; st.diff = 1; U.end(); st.last = null; D.goHome();
 }
 
-// 9. no money anywhere (the owner, 2026-12-20: "squad management rather than financial transfer"), no union's crest or flag, no
+// 9a. the national job: no money anywhere (the owner, 2026-12-20: "squad management rather than financial transfer"), no union's crest or flag, no
 // professional name: every phrase Head Coach says (K_, T_, TN_ and the press's lines in its files, and its screens in index.html), and
 // the job as saved after four years
 {
@@ -333,6 +337,61 @@ function playTest(real, kicker) {
   ok(cycleSave && keys.size > 20 && ![...keys].some(k => MONEY.test(k.replace(/([a-z])([A-Z])/g, '$1 $2'))), 'no money in the job as saved: ' + [...keys].filter(k => k.length > 2).slice(0, 30).join(' '));
   ok(!/[\u{1F1E6}-\u{1F1FF}\u{1F3F4}]/u.test(src + screens) && !/\b(flag|crest|emblem|badge)s?\b/i.test(said.join('\n') + shown), 'no flag or crest in Head Coach\'s screens or words');
   ok(!/\u2014/.test(screens) && !/Six Nations|Rugby Championship|Pacific Nations|Autumn Nations|Lions|Sevens Series|World Series/i.test(said.join('\n') + shown), 'no em dash and no professional competition\'s name on its screens');
+}
+
+// 9b. club mode (Club 4): its money words allowed (money, wages, contract, ticket, prize money, ad boards, in the red, Ovals through the
+// one formatter), never a word that sells it or rewards it, never a real currency or an amount written into a phrase, never a flag, crest,
+// professional competition or em dash; every phrase of club*.js and ui-club.js, the s-club screens and the club as saved. Then the
+// structure: club files never touch the store's purchase (storeHas only in clubOpen), the store never reads the club's money, no advert
+// code anywhere in the game or the app, and the ad boards' names invented (not a real brand, a sponsor, a club, a league or a place)
+{
+  const BANNED = /\b(sponsors?|sponsorship|purchases?|purchased|buy|buying|bought|in-app|app store|real money|top(ped)? up|coins?|gems?|credits?|premium|rewards?|rewarded|unlock(s|ed)?|watch an ad|adverts?|advertisements?|bonus(es)?|pounds?|dollars?|euros?|yen|pesos?|rand|cents?|pence|quid)\b|[£$€¥₩₹]|\d\s*(k|m)\b/i;
+  const html = read('index.html'), screens = [...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].map(m => m[0]).join('\n');
+  const files = fs.readdirSync(new URL('../src/', import.meta.url)).filter(f => /^club[a-z-]*\.js$/.test(f) && f !== 'clubs-local.js').concat('ui-club.js');
+  const src = files.map(f => read('src/' + f)).join('\n');
+  const said = [...src.matchAll(/\b(?:K_|T_|TN_)\(\s*(['"])((?:\\.|(?!\1).)*)\1/g)].map(m => m[2].replace(/##.*/, ''));
+  const shown = screens.replace(/<[^>]*>/g, ' ');
+  ok(files.includes('club-money.js') && files.includes('club-boards.js') && said.length >= 90 && /s-club-money/.test(screens), `club mode's phrases (${said.length}) in ${files.join(', ')} and its screens read`);
+  ok(said.some(p => /Ovals/.test(p)) && said.some(p => /^Wages$/.test(p)) && said.some(p => /Stay Out of the Red/.test(p)), 'its money words are there (Ovals, Wages, Stay Out of the Red)');
+  ok(!said.some(p => BANNED.test(p)) && !BANNED.test(shown), `nothing that sells, rewards or prices it in real money${said.filter(p => BANNED.test(p)).map(p => ': ' + p).join('')}`);
+  const coin = said.filter(p => /Ovals/.test(p));
+  ok(coin.length === 1 && /clubMoney = n => T_\('\{0\} Ovals##the club money', clubMoneyNum\(n\)\)/.test(src), `one formatter writes the coin (clubMoney): ${coin.join(' | ')}`);
+  ok(!/[\u{1F1E6}-\u{1F1FF}\u{1F3F4}]/u.test(src + screens) && !/\b(flag|crest|emblem|badge)s?\b/i.test(said.join('\n') + shown) && !/\bADM\b/.test(said.join('\n') + shown), 'no flag, crest or ADM in club mode\'s screens or words');
+  ok(!/\u2014/.test(src + screens) && !/Premiership|Top 14|Pro D2|United Rugby|Super Rugby|Champions Cup|Challenge Cup|Currie Cup|League One|Six Nations|Gallagher|Heineken|Investec/i.test(said.join('\n') + shown), 'no em dash and no professional competition\'s or sponsor\'s name');
+  // the club as saved: money's keys allowed, nothing a purchase would leave
+  const C = T.club, st = D.settings(), was = [st.kids, st.diff];
+  st.kids = false; st.diff = 1; C.job = null; C.start({ union:'ENG', county:'SUR', seed:31, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 31)[0] }); C.mode = true;
+  for (let g = 0; g < 60 && C.job.stage === 'tests'; g++) H.sim();
+  C.advance(); X.save();
+  const saved = JSON.parse(memory['tryline.v1']).club, keys = new Set();
+  (function walk(v) { if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (!Array.isArray(v)) keys.add(k); walk(x); } })(saved);
+  ok(saved && ['funds', 'ledger', 'last', 'c', 'w', 'jn'].every(k => keys.has(k)) && ![...keys].some(k => /owned|store|price|receipt|product|premium|coins?|gems|credits/i.test(k)), 'the club as saved: its money (funds, ledger, last, each contract) and nothing of the store\'s: ' + [...keys].filter(k => k.length > 1).slice(0, 40).join(' '));
+  C.job = null; C.mode = false; st.kids = was[0]; st.diff = was[1];
+  // the structure
+  const STORE = /\b(storeGrant|storeRevoke|priceString|storePricesLoad)\b|store\.owned|'tryline\.full'|tryline\.fan\./;
+  ok(!STORE.test(src), `club files never grant, revoke or price anything in the store${(src.match(STORE) || [''])[0] ? ': ' + src.match(STORE)[0] : ''}`);
+  const has = [...src.matchAll(/storeHas\(/g)].length, open = /const clubOpen = \(\) => [^\n]*storeHas\('coach'\)/.test(src);
+  ok(has === 1 && open, `storeHas appears once in club files, in clubOpen() (${has})`);
+  const shop = read('src/store.js') + read('src/ui-store.js');
+  ok(!/\b(clubMoney\w*|clubFunds|clubLedger\w*|clubBill|clubWage\w*|funds|ledger|CLUBM|CLUB_LEDGER\w*)\b/.test(shop), 'the store (store.js, ui-store.js) never reads a club\'s money (its free six games, storeClubFree, read the season\'s games alone)');
+  const ADS = /\b(admob|googlemobileads|GADMobileAds|interstitial|rewarded ?(video|ad)s?|applovin|unityads|ironsource|adcolony|chartboost|vungle|appodeal|AdMob|AppLovin)\b/i;
+  const walkDir = (dir, out = []) => { if (!fs.existsSync(dir)) return out; for (const e of fs.readdirSync(dir, { withFileTypes:true })) { if (/^(node_modules|\.git|Pods|build|DerivedData|www|dist|\.gradle)$/.test(e.name)) continue; const p = dir + '/' + e.name; if (e.isDirectory()) walkDir(p, out); else if (/\.(js|mjs|cjs|ts|html|json|swift|m|h|plist|gradle|kt|java|xml)$/.test(e.name) && fs.statSync(p).size < 2e6) out.push(p); } return out; };
+  const { fileURLToPath } = await import('node:url'), game = fileURLToPath(new URL('../', import.meta.url)), app = fileURLToPath(new URL('../../app/', import.meta.url));
+  const ads = [...walkDir(game + 'src'), game + 'index.html', ...walkDir(app)].filter(f => !/tools\/coach\.mjs$/.test(f) && ADS.test(fs.readFileSync(f, 'utf8')));
+  ok(!ads.length, `no advert code (ad SDK, rewarded or interstitial) in the game or the app${ads.length ? ': ' + ads.slice(0, 5).join(', ') : ''}`);
+  // the ad boards: invented. Against the sponsors' names Head Coach refuses (HC_NAME_SPONSOR), the professional sides' marks (tools/teams.mjs
+  // MARKS), real brands a phone game could meet, every club, league and ground the game has, and the name check (nameOk)
+  const B = C.BOARDS, words = n => n.toLowerCase().split(/[^a-z]+/).filter(Boolean), brand = n => words(n)[0];
+  const MARKS = /\b(leinster|munster|ulster|connacht|saracens|harlequins|tigers|saints|sharks|bears|chiefs|blues|crusaders|hurricanes|highlanders|steelers|wild knights|spears|sungoliath|verblitz|bluerevs|blue revs|eagles|warriors|ospreys|scarlets|dragons|benetton|zebre|falcons|red bulls|brumbies|waratahs|reds|force|rebels|stormers|bulls|lions|cheetahs|pumas|stade|racing|rugby|rfc|club|toyota|kubota|panasonic|suntory|kobelco|canon|yamaha|chieftains|hawks|watsonians?|heriots?|hutchesons|aloysians|gha|marr|accies|academicals?)\b/i;
+  const REAL = 'tesco sainsbury asda aldi lidl waitrose morrisons iceland boots greggs costa starbucks nero pret mcdonald kfc subway nandos domino pizza hut cadbury nestle mars heinz kellogg walkers coca cola pepsi fanta sprite red bull lucozade gatorade powerade heineken guinness carling stella budweiser carlsberg peroni corona amstel brewdog fosters nike adidas puma umbro reebok asics mizuno canterbury gilbert kukri macron castore under armour new balance vodafone o2 ee bt sky virgin talktalk three apple google amazon samsung microsoft sony nintendo emirates qatar etihad heathrow natwest barclays lloyds hsbc santander halifax nationwide aviva prudential zurich allianz axa mastercard visa paypal investec gallagher dhl fedex ups ikea argos currys halfords screwfix toolstation wickes homebase dulux crown farrow ball b&q jewson travis perkins howdens magnet wren selco kwik fit ford audi bmw mercedes toyota honda nissan land rover jaguar vauxhall peugeot renault citroen volkswagen volvo kia hyundai mazda skoda seat shell bp esso texaco gulf jet dunelm next primark marks spencer john lewis debenhams clarks schuh kurt geiger hotter dr martens ecco rymans paperchase whsmith smiths pets home jollyes'.split(' ');
+  const real = new Set(REAL.filter(w => w.length > 2));
+  const X2 = T.teams, places = new Set();
+  for (const t of X2.ALL_TEAMS) for (const k of ['name', 'short', 'full', 'league', 'ground']) if (typeof t[k] === 'string') for (const w of words(t[k])) if (w.length > 3) places.add(w);
+  const grounds = T.grounds && T.grounds.GROUNDS ? T.grounds.GROUNDS : [];
+  for (const g of Array.isArray(grounds) ? grounds : Object.values(grounds)) for (const v of Object.values(g || {})) if (typeof v === 'string') for (const w of words(v)) if (w.length > 3) places.add(w);
+  const sponsor = new Set(String(H.SPONSOR || '').split(/\s+/).filter(Boolean));
+  const bad = B.filter(n => MARKS.test(n) || sponsor.has(brand(n)) || words(n).some(w => sponsor.has(w)) || real.has(brand(n)) || places.has(brand(n)) || !T.names.ok(n) || !/^[A-Z][a-z]+( [A-Z][a-z]+)+$/.test(n));
+  ok(B.length === 24 && new Set(B.map(brand)).size === B.length && !bad.length, `24 ad boards, each its own invented name, none a real brand, sponsor, club, league, ground or refused word${bad.length ? ': ' + bad.join(', ') : ''} (checked against ${places.size} words of the game's clubs and grounds and ${real.size} real brands)`);
 }
 
 // 10. the review's fixes (2026-12-20), each where a check can catch it

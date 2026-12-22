@@ -738,6 +738,28 @@ function pageScenes(T, H) {
       for (let g = 0; g < 6; g++) HC.sim(); T.store.setTier('free'); home(); click('b-manage'); await cap('manage-club-locked', 's-manage'); click('mg-club'); await cap('club-locked', 'm-store'); T.store.close(); T.store.setTier(null);
       CL.job = null;
     },
+    /* Club money (Club 4, 22 Dec 2026): the hub's money line, the Money screen (a contract armed for release, then released), the season's
+       end with its money, the close season's money and its contracts (a run-out one tapped through Renew and Let Go), the club's page
+       with the money target, a season ended in the red, Skip Ahead's stops with the contract stop, and Juniors' near-endless money */
+    'club-money': async () => {
+      const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age;
+      P.age = 'adult'; CL.job = null; HC.set(null);
+      CL.start({ union:'ENG', county:'SUR', seed:9, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); CL.mode = true;
+      for (let g = 0; g < 3; g++) HC.sim();
+      CL.hubOpen(); await cap('hub', 's-club');
+      click('cb-money'); await cap('money', 's-club-money');
+      click(all('#cm-body .cm-pl')[3]); await cap('release-armed', 's-club-money'); click('cm-back');
+      click('cb-info'); await cap('info', 's-club-info'); click('ci-back');
+      click('cb-skip'); await cap('skip', 's-coach-skip'); click(all('#hf-to button')[1]); CL.skipGo(); click('hg-go'); await cap('end', 's-club-end');
+      click('cv-go'); await cap('close', 's-coach-close');
+      click('hy-money'); await cap('close-money', 's-club-money');
+      const end = all('#cm-body .cm-pl.ending')[0]; if (end) { click(end); await cap('renew', 's-club-money'); click(all('#cm-body .cm-pl.ending')[0]); click(all('#cm-body .cm-pl.ending')[0]); await cap('let-go', 's-club-money'); }
+      click('cm-back'); click('hy-go'); await cap('hub-2', 's-club');
+      const j = CL.job; for (let g = 0; g < 60 && j.stage === 'tests'; g++) HC.sim(); j.funds = -9000; CL.hubOpen(); await cap('end-red', 's-club-end');
+      P.age = 'junior'; CL.job = null; CL.start({ union:'ENG', county:'SUR', seed:10, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 10)[0] }); CL.mode = true;
+      CL.hubOpen(); await cap('juniors-hub', 's-club'); click('cb-money'); await cap('juniors-money', 's-club-money'); click('cm-back');
+      P.age = age; CL.job = null;
+    },
     'career-hub': async () => {
       let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career');
       // build 11: My Career and its four tabs (Position, Journal, Achievements, Scrapbook); Start Fresh moved to the Journal
@@ -1070,6 +1092,7 @@ const pageNames = () => {
   const X = window.__tryline.teams, K = window.__tryline.cups, out = new Set(); const add = t => { for (const k of ['name', 'id', 'full', 'short', 'league']) if (t && typeof t[k] === 'string' && !(k !== 'id' && X.isNation(t))) out.add(t[k]); if (t && !X.isNation(t)) { out.add(X.listName(t)); for (const w of ['men', 'women', 'minis']) { const c = X.catTeam ? X.catTeam(t, w) : null; if (c && c.name) out.add(c.name); } } };
   for (const t of X.ALL_TEAMS) add(t); for (const t of X.NATIONAL.flat()) add(t); for (const t of window.__tryline.locker.LEGENDS || []) add(t);
   for (const c of window.__tryline.store.FAN_CLUBS || []) out.add(c.name);
+  for (const n of (window.__tryline.club && window.__tryline.club.BOARDS) || []) out.add(n);   // the ad boards' invented names (Club 4): names, never translated
   for (const w of ['men', 'women']) { const t = K.cupTourSide(w); if (t) out.add(t.id); }
   return [...out].filter(n => n && n.length > 1);
 };
