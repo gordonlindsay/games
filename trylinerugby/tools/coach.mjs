@@ -1134,7 +1134,13 @@ await (async () => {
       const opened = await page.evaluate(() => !document.getElementById('s-coach-player').hidden);
       await wait(500); const sheet = await walk();
       await page.evaluate(() => { const U = window.__tryline.coach; document.getElementById('hn-back').click(); U.announce(); U.sheetOpen(); });
-      await wait(500); const team = await walk();
+      // the team sheet: everywhere the ring can go from where it starts, in any direction (a fixed walk of moves found the leaders' corner only
+      // while the action row had two buttons; Stage 5's Watch, merged 22 Dec 2026, made it three and moved where each move lands)
+      const reach = () => page.evaluate(() => { const T = window.__tryline, L = document.getElementById('s-coach-sheet'), key = el => el.id || [...el.classList].filter(c => c !== 'padfocus' && c !== 'btn').join('.');
+        const first = T.navMove(0, 0, 0), seen = new Map([[first, key(first)]]), q = [first];
+        while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { T.home.ring(el); const to = T.navMove(0, dx, dy); if (to && L.contains(to) && !seen.has(to)) { seen.set(to, key(to)); q.push(to); } } }
+        return [...new Set(seen.values())]; });
+      await wait(500); const team = await reach();
       const pom = await page.evaluate(() => { const U = window.__tryline.coach; let b = null; for (let i = 0; i < 6 && !b && U.get().stage === 'tests'; i++) { U.sheetOpen(); U.simGo(); b = document.querySelector('#hr-news [data-player]'); } return !!b; });
       await wait(500); const result = pom ? await walk() : [];
       await page.evaluate(() => { const U = window.__tryline.coach; while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim(); U.advance(); U.hub(); });
