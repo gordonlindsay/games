@@ -176,8 +176,11 @@ const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, sid
     settings.kids = false; settings.diff = 1; H.end(); H.start({ nat, cat:'men', seed }); H.announce();
     for (let r = 0; r < 4; r++) H.sim();
     settings.kids = true; settings.diff = 0;
+    // (22 Dec 2026, the match-day sheet) Pick For Me now rests a man Tired on his 3rd start running when cover is close, so a run of four
+    // comes up only now and then: one of the seven is given it by hand when none has it
+    const j0 = H.get(), xi0 = H.sheet(j0).xi;
+    if (!xi0.some(id => H.man(j0, id).rs > 3)) H.man(j0, xi0[0]).rs = 4;
     const snap = JSON.stringify(H.get());
-    if (!H.sheet(H.get()).xi.some(id => H.man(H.get(), id).rs > 3)) continue;
     H.set(H.clean(JSON.parse(snap))); const a = H.sim();
     const j2 = JSON.parse(snap); for (const m of j2.pool) m.rs = 0; H.set(H.clean(j2)); const b = H.sim();
     tried++; if (canon({ ...a, sides:null }) !== canon({ ...b, sides:null })) differ++;

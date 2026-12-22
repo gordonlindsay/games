@@ -633,7 +633,13 @@ function pageScenes(T, H) {
       const HC = T.coach;
       home(); click('b-manage'); await cap('new', 's-coach-new'); click($('hk-cat').children[1]); await cap('new-women', 's-coach-new'); click($('hk-cat').children[0]);
       click('hk-go'); await cap('hub', 's-coach'); click('hk-play'); await cap('squad-day', 's-coach-squad'); click('hq-go'); await cap('hub-tests', 's-coach');
-      click('hk-play'); await cap('sheet', 's-coach-sheet'); HC.shirtTap(6); await cap('sheet-shirt', 'hz-panel'); HC.shirtTap(8); await cap('sheet-kicker', 'hz-panel'); HC.shirtTap(0);
+      // the match-day sheet (22 Dec 2026): idle; a player picked up, the places lit and the tray; a bench player compared; the goal kicker's
+      // chooser; a swap's note with Undo; Pick For Me's answer
+      click('hk-play'); await cap('sheet', 's-coach-sheet');
+      { const sh = HC.sheet(HC.get()), b = HC.bench(HC.get())[0].id;
+        HC.sheetTap(sh.xi[5]); await cap('sheet-picked', 's-coach-sheet'); HC.sheetTap(b); await cap('sheet-swapped', 'hz-note');
+        HC.sheetTap(b); await cap('sheet-compare', 'hz-tray'); HC.sheetCancel(); HC.sheetLead('k'); await cap('sheet-kicker', 's-coach-sheet'); HC.sheetCancel();
+        click('hz-auto'); await cap('sheet-auto', 'hz-note'); }
       click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go'); click('hk-table'); await cap('table', 's-coach-table');
       HC.squadOpen('view'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-player');
       while (HC.get().stage === 'tests') HC.sim(); HC.hub(); await cap('end', 's-coach-end');
@@ -659,11 +665,11 @@ function pageScenes(T, H) {
       click(all('#hq-cols [data-id]')[0]); await cap('man-from-squad-day', 's-coach-player');
       click('hn-key'); await cap('key', 'm-hkey'); click('hk-keyclose');
       click('hn-rename'); await cap('man-rename', 'hn-name'); click('hn-rename'); click('hn-back');
-      HC.announce(); HC.sheetOpen(); await cap('sheet-legend', 'hz-legend'); click('hz-key'); await cap('key-from-sheet', 'm-hkey'); click('hk-keyclose');
+      HC.announce(); HC.sheetOpen(); await cap('sheet-bench', 'hz-bench'); click('hz-key'); await cap('key-from-sheet', 'm-hkey'); click('hk-keyclose');
       const j = HC.get(), s = HC.sheet(j), fly = HC.man(j, s.xi[4]), prop = HC.man(j, s.xi[0]);
       fly.fit = 1; fly.form = 1; prop.sk[1] = 96; prop.sk[4] = 90; prop.form = -1;   // today's reasons on the fly-half; Crunch earned and Engine close on the loosehead
-      HC.shirtTap(5); await cap('sheet-panel', 'hz-panel'); click(all('#hz-panel [data-player]')[0]); await cap('man-from-sheet', 's-coach-player');
-      click('hn-back'); await cap('sheet-back', 'hz-panel'); HC.shirtTap(1); click(all('#hz-panel [data-player]')[0]); await cap('man-traits', 's-coach-player');
+      HC.sheetTap(s.xi[4]); await cap('sheet-panel', 'hz-tray'); click(all('#hz-tray [data-player]')[0]); await cap('man-from-sheet', 's-coach-player');
+      click('hn-back'); await cap('sheet-back', 'hz-tray'); HC.sheetCancel(); HC.sheetTap(s.xi[0]); click(all('#hz-tray [data-player]')[0]); await cap('man-traits', 's-coach-player');
       if ($('hn-cap')) { click('hn-cap'); await cap('man-captain', 's-coach-player'); }
       const tight = HC.sheet(HC.get()).xi[2]; HC.swap(2, tight); HC.manOpen(tight, { to:'view' }); await cap('man-out-of-position', 's-coach-player');   // the tighthead at hooker
       HC.sheetOpen(); click('hz-sim');

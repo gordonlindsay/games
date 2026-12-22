@@ -977,31 +977,138 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 /* the team sheet */
 .head > .hz-vs{display:flex;flex-direction:row;align-items:center;gap:8px;margin-left:auto}
 .hz-vs .jersey{width:34px;height:34px}
-.hz-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.hz-card{position:relative;min-width:0;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
-.hz-card.amber{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--panel))}
-.hz-card.open{border-color:var(--flood);box-shadow:inset 0 0 0 1.5px var(--flood)}
-.hz-kick{border-style:dashed}
-.hz-shirt{appearance:none;display:flex;align-items:center;gap:8px;width:100%;min-height:70px;padding:6px 8px 6px 10px;border:0;background:none;color:var(--chalk);text-align:left;cursor:pointer}
-.hz-shirt[disabled]{cursor:default}
-.hz-shirt .cr-shirt .jersey{width:44px;height:44px}
-.hz-shirt .cr-shirt b{font-size:19px}
-.hz-txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
-.hz-txt .lbl{font-size:10px;line-height:1.1;letter-spacing:.08em;white-space:nowrap;overflow-wrap:normal}
-.hz-txt .nm{font:900 21px/.95 var(--display);text-transform:uppercase;white-space:nowrap;overflow-wrap:normal}
-.hz-meta{display:flex;align-items:center;gap:5px;min-width:0;font:700 12px/1.1 var(--body);white-space:nowrap}
-.hz-meta b{font:900 16px/1 var(--display);font-variant-numeric:tabular-nums}
-.hz-meta em{font-style:normal;color:var(--gold);min-width:0;overflow-wrap:normal}
 .hz-k{position:absolute;left:36px;bottom:4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--chalk);pointer-events:none}
 .hz-k svg{width:11px;height:11px;fill:var(--night)}
-.hz-panel{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border:1.5px solid var(--flood);border-radius:8px;background:var(--panel)}
-.hz-ph{margin:0;max-width:140px;white-space:nowrap;overflow-wrap:normal}
-.hz-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
-.btn.hz-opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;min-height:48px;padding:6px 8px;text-align:left}
-.btn.hz-opt[aria-pressed="true"]{border-color:var(--chalk)}
-.hz-opt .nm{font:900 18px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow-wrap:normal;max-width:100%}
-.btn.hz-done{width:auto;min-height:48px}
 .hz-acts{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:10px}
+/* The match-day sheet (src/ui-coach.js; the owner's report of 22 Dec 2026): the seven on a pitch, the bench on the touchline, the tray in Play
+   and Instant's place while a player is picked up. The pitch is grass in bands with chalk lines, attacking up the screen. */
+#s-coach-sheet{--fresh:#5fd38a}
+#s-coach-sheet:not([hidden]){display:flex;flex-direction:column}
+#s-coach-sheet .wrap.hz-wrap{flex:1 1 auto;min-height:0;width:100%;max-width:900px;gap:6px}
+.hz-head{flex:none;flex-wrap:nowrap;align-items:center}
+.hz-head > div:first-child{flex:1 1 auto;min-width:0}
+.hz-head .eyebrow,.hz-head h2.title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hz-auto.on{border-color:var(--chalk-dim)}
+#hz-auto.on::before{content:"";display:inline-block;width:5px;height:10px;margin:0 8px 3px 1px;border:solid var(--fresh);border-width:0 2.4px 2.4px 0;transform:rotate(45deg);vertical-align:middle}   /* the seven is Pick For Me's own: a tick */
+.hz-pitch{position:relative;flex:1 1 auto;min-height:120px;max-height:236px;border-radius:8px;overflow:hidden;
+  background:repeating-linear-gradient(180deg,#145139 0 26px,#124a34 26px 52px);box-shadow:inset 0 0 0 1.5px #0b3928}
+.hz-pitch::before{content:"";position:absolute;left:0;right:0;top:var(--line,90px);border-top:1.5px dashed #8fbfa9;opacity:.5;pointer-events:none}   /* the scrum's offside line, behind the front row */
+.hz-pitch::after{content:"";position:absolute;left:0;right:0;top:3px;border-top:2px solid #8fbfa9;opacity:.6;pointer-events:none}   /* the gain line ahead */
+.hz-pl{appearance:none;position:absolute;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:6px;row-gap:1px;align-items:center;
+  width:var(--c,120px);height:var(--h,72px);margin:0;padding:var(--pd,5px) 7px var(--pd,5px) 6px;border:1.5px solid var(--rule-hi);border-radius:8px;background:color-mix(in srgb,var(--panel) 92%,transparent);color:var(--chalk);text-align:left;font:inherit;cursor:grab;
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .14s ease-out,opacity .14s,box-shadow .14s,border-color .14s}
+.hz-pl .cr-shirt{grid-row:1;grid-column:1;justify-self:start}
+.hz-pl .cr-shirt .jersey{width:var(--sh,28px);height:var(--sh,28px)}
+.hz-pl .cr-shirt b{font-size:max(10px,calc(var(--sh,28px)*.46))}
+.hz-nm{grid-row:2;grid-column:1/3;min-width:0;font:900 var(--nm,20px)/.95 var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.hz-rt{grid-row:1;grid-column:2;justify-self:end;display:flex;align-items:center;gap:3px;font:900 var(--rt,23px)/1 var(--display);font-variant-numeric:tabular-nums}
+.hz-marks{grid-row:3;grid-column:1/3;align-self:end;display:flex;align-items:center;gap:5px;min-width:0}
+.hz-marks .hk-star{width:12px;height:12px;flex:none}
+.hz-boot{display:inline-grid;place-items:center;flex:none;width:15px;height:15px;border-radius:50%;background:var(--chalk)}
+.hz-boot svg{width:9px;height:9px;fill:var(--night)}
+.hz-fit{display:inline-flex;align-items:center;gap:3px;min-width:0;font:800 10px/1 var(--body);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.hz-fit > span{min-width:0;overflow:hidden}
+.hz-fit i{display:inline-flex;flex:none;gap:1px;align-items:flex-end;height:9px}
+.hz-fit i b{display:block;width:2.5px;border-radius:1px;background:currentColor;opacity:.28}
+.hz-fit i b:nth-child(1){height:4px}
+.hz-fit i b:nth-child(2){height:6.5px}
+.hz-fit i b:nth-child(3){height:9px}
+.hz-fit.f0{color:var(--fresh)}
+.hz-fit.f0 i b{opacity:1}
+.hz-fit.f1{color:var(--gold)}
+.hz-fit.f1 i b:nth-child(-n+2){opacity:1}
+.hz-fit.f2,.hz-fit.f3{color:var(--alert)}
+.hz-fit.f2 i b:nth-child(1){opacity:1}
+.hz-pl .hz-armb{position:absolute;top:-7px;left:8px;padding:1px 4px;font-size:10px;pointer-events:none}
+.hz-pl.f1{border-color:color-mix(in srgb,var(--gold) 70%,var(--rule-hi))}
+.hz-pl.f2{border-color:color-mix(in srgb,var(--alert) 70%,var(--rule-hi))}
+/* the leaders and the note: the corner the backline's step leaves */
+.hz-note{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+.hz-leads{display:flex;flex-direction:column;justify-content:center;gap:2px;flex:1 1 auto;min-height:0;min-width:0}
+.hz-lead{appearance:none;display:flex;align-items:center;gap:6px;flex:1 1 0;max-height:40px;min-height:22px;min-width:0;padding:0 6px;border:1.5px solid transparent;border-radius:6px;background:none;color:var(--chalk);font:700 12px/1.1 var(--body);text-align:left;white-space:nowrap}
+button.hz-lead{cursor:pointer;border-color:color-mix(in srgb,var(--rule-hi) 60%,transparent)}
+button.hz-lead:hover{border-color:var(--rule-hi)}
+.hz-lead[aria-pressed="true"]{border-color:var(--flood)}
+.hz-lead b{min-width:0;overflow:hidden;font:900 15px/1 var(--display);text-transform:uppercase}
+.hz-lead .hk-arm{flex:none;padding:1px 4px;font-size:10px}
+.hz-dim{flex:none;color:var(--chalk-dim)}
+.hz-say{display:flex;align-items:center;gap:6px;margin:0;min-width:0;color:var(--chalk);font:700 12px/1.2 var(--body)}
+.hz-say > span{flex:1 1 auto;min-width:0;max-height:2.4em;overflow:hidden}
+.btn.hz-undo{flex:none;width:auto;min-height:28px;padding:3px 10px;font-size:12px}
+.hz-pitch.short .hz-say + .hz-leads{display:none}   /* a short pitch: the note in the leaders' place until the next pick-up */
+.hz-pitch.short .hz-lead .hz-dim{display:none}
+.hz-pitch.short .hz-pl{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr auto;row-gap:2px}   /* a short pitch: the shirt beside the name, the marks under it */
+.hz-pitch.short .hz-pl .cr-shirt{grid-row:1/3;grid-column:1;align-self:center}
+.hz-pitch.short .hz-nm{grid-row:1;grid-column:2;align-self:end}
+.hz-pitch.short .hz-rt{grid-row:1;grid-column:3;align-self:end}
+.hz-pitch.short .hz-marks{grid-row:2;grid-column:2/4;align-self:start;gap:3px}
+/* the bench: the touchline band under the pitch */
+.hz-bench{position:relative;flex:none;padding:10px 0 0;border-top:1.5px solid var(--rule-hi)}
+.hz-bname{position:absolute;top:-8px;left:10px;padding:0 6px;background:var(--night);color:var(--chalk-dim);font:800 10px/14px var(--body);letter-spacing:.14em;text-transform:uppercase}
+.hz-blist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.hz-pl.hz-onb{position:relative;width:auto;height:48px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr auto;row-gap:2px;padding:4px 7px;background:var(--panel)}
+.hz-onb .hz-no{grid-row:1/3;grid-column:1;display:grid;place-items:center;width:22px;height:22px;border:1.5px solid var(--chalk-dim);border-radius:4px;color:var(--chalk-dim);font:900 14px/1 var(--display)}
+.hz-onb .hz-nm{grid-row:1;grid-column:2;align-self:end;font-size:16px}
+.hz-onb .hz-rt{grid-row:1;grid-column:3;align-self:end;font-size:18px}
+.hz-onb .hz-marks{grid-row:2;grid-column:2/4;align-self:start}
+.hz-onb .hz-fit{flex:none}
+.hz-pos{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--chalk-dim);font:700 10px/1 var(--body);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.hz-rest{position:absolute;top:-7px;right:8px;padding:1px 4px;border-radius:3px;background:var(--night);box-shadow:inset 0 0 0 1px var(--chalk-dim);color:var(--chalk);font:800 10px/1.1 var(--body);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;pointer-events:none}   /* Pick For Me rested them: a tag on the card's edge, as the armband sits on the captain's */
+.hz-pl.knock{opacity:.5;cursor:pointer;background:repeating-linear-gradient(135deg,var(--panel) 0 6px,#1d1713 6px 12px)}
+/* picked up, the places it can go, compared, dragged */
+.hz-pl.sel{z-index:3;border-color:var(--flood);box-shadow:0 0 0 2px var(--flood),0 8px 18px rgba(0,0,0,.55);transform:translateY(-3px)}
+.hz-pl.cand.poor{opacity:.55}
+.hz-pl.cand.best{border-color:var(--flood);border-style:dashed}
+.hz-pl.cmp{opacity:1;border-color:var(--flood);border-style:solid;box-shadow:inset 0 0 0 1.5px var(--flood)}
+.hz-badge{position:absolute;z-index:2;right:6px;bottom:-8px;display:inline-flex;align-items:center;gap:3px;padding:2px 5px;border-radius:4px;background:var(--chalk);color:var(--night);font:900 13px/1 var(--display);font-variant-numeric:tabular-nums;box-shadow:0 2px 0 rgba(0,0,0,.35);pointer-events:none}
+.hz-onb .hz-badge{top:-9px;bottom:auto}
+.hz-pl.cand .hz-rest{display:none}   /* a lit place: its badge in the tag's place */
+.hz-badge small{font:800 10px/1 var(--body)}
+.hz-pl.best .hz-badge{background:var(--flood);color:var(--flood-ink)}
+.hz-pl.poor .hz-badge{background:var(--rule-hi);color:var(--chalk)}
+.hz-pl.lift{opacity:.35;border-style:dashed;box-shadow:none;transform:none}
+.hz-pl.hz-ghost{position:fixed;z-index:50;margin:0;pointer-events:none;opacity:.96;box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 0 2px var(--flood);transform:translate(-50%,-60%) rotate(-2deg) scale(1.05)}
+.hz-pl.flash{animation:hz-flash .8s ease-out}
+@keyframes hz-flash{0%{box-shadow:0 0 0 4px var(--flood)}100%{box-shadow:0 0 0 0 transparent}}
+/* the tray: in Play and Instant's place while a player is picked up */
+.hz-tray:not([hidden]){display:grid}
+.hz-tray{flex:none;grid-template-columns:minmax(0,1.3fr) minmax(0,3.4fr) minmax(0,1.3fr) auto;gap:6px;align-items:stretch;height:58px}
+.hz-tray:has(.hz-tlab){grid-template-columns:minmax(0,1fr) auto}
+.hz-tlab{display:flex;align-items:center;gap:10px;min-width:0;margin:0;padding:0 12px;border:1.5px solid var(--flood);border-radius:6px;background:var(--panel);font:900 20px/1 var(--display);text-transform:uppercase;white-space:nowrap}
+.hz-tlab > span:last-child{min-width:0;overflow:hidden}
+.hz-who{position:relative;appearance:none;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;margin:0;padding:3px 8px;border:1.5px solid var(--flood);border-radius:6px;background:var(--panel);color:var(--chalk);text-align:left;font:inherit;cursor:pointer}
+.hz-who.b{border-color:var(--rule-hi)}
+.hz-who.b.on{border-color:var(--chalk)}
+.hz-who.none{cursor:default}
+.hz-who .top{display:flex;align-items:center;gap:5px;min-width:0}
+.hz-who .n{flex:1 1 auto;min-width:0;overflow:hidden;font:900 16px/1 var(--display);text-transform:uppercase;white-space:nowrap}
+.hz-who .hz-i{flex:none;width:15px;height:15px;fill:var(--chalk-dim)}
+.hz-who .sub{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;color:var(--chalk-dim);font:700 10px/1 var(--body);white-space:nowrap}
+.hz-who .sub .hk-star{width:11px;height:11px;flex:none}
+.hz-who .where{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em;text-transform:uppercase}
+.hz-who .sub .hz-fit,.hz-who .sub .hk-form{flex:none}
+.hz-who .tag{position:absolute;top:-7px;left:6px;flex:none;padding:1px 4px;border-radius:3px;background:var(--flood);color:var(--flood-ink);font:800 10px/1.1 var(--body);letter-spacing:.04em;text-transform:uppercase}
+.hz-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;min-width:0;padding:3px 4px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel)}
+.hz-st{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0}
+.hz-st .k{max-width:100%;overflow:hidden;color:var(--chalk-dim);font:700 10px/1 var(--body);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.hz-st .v{display:flex;align-items:baseline;gap:6px;color:var(--chalk-dim);font:900 17px/1 var(--display);font-variant-numeric:tabular-nums}
+.hz-st .v .up{color:var(--flood)}
+.hz-st .v .up::after{content:"";display:inline-block;margin-left:1px;border:3.5px solid transparent;border-top:0;border-bottom:5px solid var(--flood);vertical-align:2px}   /* the better of the two: floodlight and a triangle, never colour alone */
+.hz-st.at{border-right:1.5px solid var(--rule)}
+.btn.hz-x{width:58px;min-width:44px;min-height:0;padding:0;font:900 20px/1 var(--body)}
+.hz-sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hq-pick.flash{animation:hz-flash .8s ease-out}
+@media (orientation:portrait) and (max-width:620px){   /* a phone held upright: the bench in two rows, the tray's numbers under the two */
+  .hz-blist{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hz-tray{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-rows:auto auto;height:auto}
+  .hz-tray .hz-stats{grid-column:1/-1;grid-row:2}
+}
+@media (prefers-reduced-motion:reduce){
+  .hz-pl{transition:none}
+  .hz-pl.sel{transform:none}
+  .hz-pl.hz-ghost{transform:translate(-50%,-60%)}
+  .hz-pl.flash,.hq-pick.flash{animation:none}
+}
 .hz-acts .btn:not(.primary){min-height:58px}
 /* the result, a window's end, the close season, a man */
 .hr-wrap{max-width:640px}
@@ -1041,22 +1148,6 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hq-tick svg{width:22px;height:22px;padding:3px;border:1.5px solid var(--rule-hi);border-radius:5px;background:var(--night);fill:none;stroke:transparent;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .hq-tick[aria-pressed="true"] svg{border-color:var(--flood);background:var(--flood);stroke:var(--flood-ink)}
 .hq-tick[disabled]{cursor:default}
-.hz-arm{position:absolute;top:-7px;left:8px;pointer-events:none}
-.hz-star{position:absolute;top:5px;left:40px;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--night);pointer-events:none}
-.hz-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin:0;color:var(--chalk-dim);font:700 12px/1.2 var(--body)}
-.hz-legend > span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.hz-legend .hz-k{position:static;width:15px;height:15px}
-.hz-legend .hz-k svg{width:9px;height:9px}
-.hz-panel{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head head" "opts acts";row-gap:4px}
-.hz-ph{grid-area:head;max-width:none}
-.hz-opts{grid-area:opts}
-.hz-optw{display:flex;gap:4px;min-width:0}
-.hz-optw .hz-opt{flex:1 1 auto;min-width:0;padding-inline:6px}
-.btn.hz-info{flex:none;width:44px;min-width:44px;min-height:48px;padding:0;display:grid;place-items:center}
-.hz-info svg{width:16px;height:16px;fill:currentColor}
-.hz-pacts{grid-area:acts;display:flex;gap:6px}
-.btn.hz-cap{width:auto;max-width:7.6em;min-height:48px;padding-inline:10px;white-space:normal;line-height:1.1}   /* Nommer capitaine on two lines, so the three men keep their room */
-.hz-meta .hk-arm.hk-mini{flex:none}
 .hr-news .hr-player{appearance:none;display:block;width:100%;min-height:44px;margin:0;padding:8px 12px;border:1.5px solid color-mix(in srgb,var(--flood) 40%,transparent);border-radius:6px;background:var(--panel);color:var(--flood);font:700 15px/1.3 var(--body);text-align:left;cursor:pointer}
 .hy-player{appearance:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;width:100%;min-height:44px;margin:0;padding:4px 6px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel-hi);color:var(--chalk);text-align:left;cursor:pointer}
 .hy-player b{font:900 20px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow-wrap:normal}
@@ -1126,6 +1217,13 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
   #s-coach-squad h2.title,#s-coach-sheet h2.title,#s-coach-result h2.title,#s-coach-end h2.title,#s-coach-close h2.title,#s-coach-player h2.title,#s-coach-table h2.title{font-size:36px}
   #s-coach-squad .btn.primary,#s-coach-sheet .btn.primary,#s-coach-result .btn.primary,#s-coach-end .btn.primary,#s-coach-close .btn.primary,#s-coach-player .btn.primary,#s-coach-new #hk-go{min-height:50px}
   .hz-acts .btn:not(.primary){min-height:50px}
+  #s-coach-sheet h2.title{font-size:28px}   /* the match-day sheet's head in one row: the pitch has the height */
+  #s-coach-sheet .hz-head .eyebrow{font-size:11px}
+  #s-coach-sheet .hz-head .btn{min-height:40px}
+  #s-coach-sheet .hz-vs .jersey{width:28px;height:28px}
+  #s-coach-sheet .hz-acts .btn{min-height:50px}
+  .hz-tray{height:50px}
+  .btn.hz-x{width:50px}
   .hr-sc{font-size:34px}
   #hkt-line{display:none}   /* the pools' rule is on the hub already: the four pools in 375 */
   .hr-fix{padding:10px 14px}
@@ -1135,15 +1233,32 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
   .hy-list ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}   /* two names to a row, each line free to wrap under its name */
   .hy-player{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding-block:3px}
   .hy-list .hy-player > span{white-space:normal;flex-wrap:wrap;gap:0 4px;font-size:12px;line-height:1.15}
-  .hz-legend{margin-top:-4px}   /* the legend close under the team sheet: Contre Pays de Galles's two-line head and the legend in 375 */
-  .hz-panel:not([hidden]) ~ .hz-legend{display:none}   /* while a shirt's picker is open it has the legend's room */
 }
-@media (orientation:landscape) and (max-height:560px) and (min-width:621px){
-  .hz-panel{grid-template-areas:"opts acts"}   /* the open card says which shirt: the picker in one row, as it was before its info buttons */
-  .hz-ph{display:none}
+@media (orientation:landscape) and (max-width:700px){
+  .hz-st .k{text-transform:none;letter-spacing:0}   /* 667x375 and 568x320: the six labels in their own case, so Endurance and Jeu au pied fit at 10px */
+  .hz-tray{grid-template-columns:minmax(0,1.15fr) minmax(0,3.7fr) minmax(0,1.15fr) auto}   /* and the six a little more of the width */
 }
 @media (orientation:landscape) and (max-height:340px){
   .hr-news{gap:4px}
+  #s-coach-sheet h2.title{font-size:24px}
+  #s-coach-sheet .hz-head .btn{min-height:36px;white-space:nowrap;padding-inline:10px}
+  #s-coach-sheet .wrap.hz-wrap{gap:5px}
+  #s-coach-sheet .hz-head .hz-vs{gap:4px}
+  #s-coach-sheet .hz-vs .jersey{width:24px;height:24px}
+  .hz-pl.hz-onb{height:44px;padding-inline:6px}
+  .hz-onb .hz-no{display:none}
+  .hz-onb .hz-pos{display:none}   /* 568x320: the bench's fitness alone under the name; their own shirt is in the comparison and their sheet */
+  .hz-onb .hz-nm{font-size:13px}
+  .hz-onb .hz-rt{font-size:15px}
+  #s-coach-sheet .hz-acts .btn{min-height:46px}
+  .hz-tray{height:46px;grid-template-columns:minmax(0,.9fr) minmax(0,3.7fr) minmax(0,.9fr) auto;gap:4px}
+  .hz-who{padding:3px 6px}
+  .hz-who .n{font-size:13px}
+  .hz-who .where,.hz-who .sub .hk-star{display:none}
+  .hz-stats{padding:2px}
+  .hz-st .v{gap:4px;font-size:14px}
+  .btn.hz-x{width:46px}
+  .hz-tlab{font-size:16px}
   .hn-col{gap:3px;padding:5px 8px}
   .hn-id .hk-stats{gap:1px}
   .cr-ovr.hn-ovr{padding:3px 6px}
@@ -1158,9 +1273,6 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
   .hq-cols{grid-template-columns:1fr}
   .hq-col{display:grid;grid-template-columns:64px repeat(auto-fill,minmax(86px,1fr));align-items:stretch}
   .hq-head{flex-direction:column;align-items:flex-start;justify-content:center}
-  .hz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hz-panel{grid-template-columns:1fr;grid-template-areas:"head" "opts" "acts"}
-  .hz-opts{grid-template-columns:1fr}
   .btn.hn-cap{font-size:14px}   /* Nommer capitaine on one line in the sheet's narrow column */
   .hq-col:has(.hq-pick){grid-template-columns:64px repeat(auto-fit,minmax(118px,1fr))}   /* Squad Day: a shirt's three across the width, each wide enough for his name and his tick box beside it */
   .hq-man.hq-pick{display:flex;flex-direction:row;align-items:stretch}

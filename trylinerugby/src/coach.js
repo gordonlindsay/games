@@ -84,6 +84,17 @@
      roll on his rating and the result (hcFormSimmed, gone).
    - A season's tiredness: each man's starts in a row (rs), reset by a Test off, a new window and the close season; the model tires a man who
      has started more than HCM.load.from in a row a little faster. Never counted on Kids.
+   The match-day sheet (the owner's report of 22 Dec 2026: "Squad selection is off ... on match days they can't be swapped (or at least it's
+   not intuitive). Players then tire and lose. Pick for me didn't work"):
+   - Fitness comes from each man's run of starts in a row (hcFitOf, coach-squad.js): Tired at his 3rd start running (so his next would be
+     his 4th), Spent from his 4th, Fresh again after a Test off; slight (HC.fit). Before, one start made a man Tired, so after one Test
+     nearly the whole seven was, and Pick For Me kept them (Tired cost less than the next man's gap); now Pick For Me rests a Tired or
+     Spent man for a fresh one close to him (HC.rest).
+   - Every Test opens on Pick For Me's seven (hc.sheet is dropped after each Test, as before), resting the tired, with your captain and
+     kicker kept while in it (hc.pref). Changes by hand last for the Test they are made for: fitness and knocks move after every Test, so a
+     seven carried on is the one most likely to field a player you did not mean to. The sheet says who was rested (hcRested), and Pick For
+     Me always answers how many changes it made.
+   - Changes are swaps that keep seven (hcSwapMen): two starters trade shirts, or a bench player comes on for a starter.
    ========================================================= */
 const HC_WINDOWS = { champ:K_('Championship'), summer:K_('Summer Tests'), world:K_('World Cup') };
 const HC_STAGES = ['squad', 'tests', 'done', 'close'];
@@ -207,14 +218,15 @@ function hcAhead(hc) {
 }
 
 /* ---------- Kids ---------- */
-/* Kids is Pick For Me, no knocks and nobody Spent from the moment it is switched on, not from the next Test (the review, 2026-12-20): every
-   knock served, nobody past Tired, a sheet picked by hand dropped and, on Squad Day, the 12 Pick For Me's. True when anything changed. */
+/* Kids is Pick For Me, no knocks and nobody tired from the moment it is switched on, not from the next Test (the review, 2026-12-20): every
+   knock served, everyone Fresh (since the team sheet's review of 22 Dec 2026 nobody's run of starts counts on Kids; before, nobody past
+   Tired), a sheet picked by hand dropped and, on Squad Day, the 12 Pick For Me's. True when anything changed. */
 const hcKidsOn = () => typeof kidsLevel === 'function' && !!kidsLevel();
 function hcKids(hc) {
   hc = hc || headCoach;
   if (!hc || !hcKidsOn() || !Array.isArray(hc.pool)) return false;
   let moved = false;
-  for (const m of hc.pool) { if (m.knock) { m.knock = false; moved = true; } if (m.fit > 1) { m.fit = 1; moved = true; } }
+  for (const m of hc.pool) { if (m.knock) { m.knock = false; moved = true; } if (m.fit > 0) { m.fit = 0; moved = true; } }   // nobody's run counts on Kids: everyone Fresh
   if (hc.sheet) { hc.sheet = null; moved = true; }
   if (hc.stage === 'squad') { const pick = hcSquadPick(hc); if (!hc.squad || pick.join() !== hc.squad.join()) { hc.squad = pick; moved = true; } }
   return moved;
@@ -285,17 +297,64 @@ function hcSheetSet(s) {
   save();
   return true;
 }
-/* Man id into shirt (1 to 7): swapped with the shirt he had, else in for the man there. A captain or kicker left out is replaced by Pick
-   For Me's choice among the new seven. */
+/* The match-day sheet's one change (src/ui-coach.js; the owner, 22 Dec 2026: "Allow a drag and drop swap in or out"): two of the 12 trade
+   places. Two starters swap shirts; a starter and a bench player swap in and out, the bench player taking the starter's shirt. It always
+   keeps seven: two bench players never swap, and a knocked player never comes on. The captain and the goal kicker follow: one you picked
+   yourself (hc.pref) keeps the armband or the boot while in the seven; a captain Pick For Me picked keeps the armband while still in
+   the seven, else it goes to Pick For Me's choice among the new seven (the most caps); a kicker Pick For Me picked is always the new
+   seven's best kicker today, so a fly-half brought on takes the kicks unless you chose a kicker. The sheet then is yours for this Test (hc.sheet). { on, off, swap } (ids: who came on and went off, or the two who swapped shirts), or null when it cannot be. */
+function hcSwapMen(a, b) {
+  const hc = headCoach, s = hc && hc.stage === 'tests' && !practice ? hcSheet(hc) : null;
+  if (!s || a === b || !(hc.squad || []).includes(a) || !(hc.squad || []).includes(b)) return null;
+  const ia = s.xi.indexOf(a), ib = s.xi.indexOf(b);
+  if (ia < 0 && ib < 0) return null;                   // two from the bench: nobody goes off
+  if ((ia < 0 && !hcFree(hcMan(hc, a))) || (ib < 0 && !hcFree(hcMan(hc, b)))) return null;   // a knocked player never comes on
+  const before = { c:s.c, k:s.k, xi:s.xi.slice() };
+  if (ia >= 0 && ib >= 0) { s.xi[ia] = b; s.xi[ib] = a; } else if (ia >= 0) s.xi[ia] = b; else s.xi[ib] = a;
+  const men = s.xi.map(x => hcMan(hc, x)), p = hc.pref || {};
+  const pc = p.c != null && s.xi.includes(p.c), pk = p.k != null && s.xi.includes(p.k);
+  s.c = pc ? p.c : s.xi.includes(before.c) ? before.c : hcPickCaptain(men).id;   // the armband stays on a captain still in the seven
+  s.k = pk ? p.k : hcPickKicker(men).id;
+  if (!hcSheetSet(s)) return null;
+  return ia >= 0 && ib >= 0 ? { swap:[a, b] } : { on:ia >= 0 ? b : a, off:ia >= 0 ? a : b };
+}
+/* Player id into shirt (1 to 7): swapped with the shirt they had, else in for the player there (hcSwapMen). True when it is done. */
 function hcSwap(shirt, id) {
   const hc = headCoach, s = hc && hcSheet(hc);
   if (!s || hc.stage !== 'tests' || !Number.isInteger(shirt) || shirt < 1 || shirt > HC.xi || !(hc.squad || []).includes(id) || !hcFree(hcMan(hc, id))) return false;
-  const at = s.xi.indexOf(id), was = s.xi[shirt - 1];
-  s.xi[shirt - 1] = id; if (at >= 0) s.xi[at] = was;
-  const men = s.xi.map(x => hcMan(hc, x));
-  if (!s.xi.includes(s.c)) s.c = hcPickCaptain(men).id;
-  if (!s.xi.includes(s.k)) s.k = hcPickKicker(men).id;
-  return hcSheetSet(s);
+  if (s.xi[shirt - 1] === id) return hcSheetSet(s);
+  return !!hcSwapMen(id, s.xi[shirt - 1]);
+}
+/* The sheet as it stands, for Undo on the match-day sheet: the sheet set (or none, Pick For Me's), the captain and kicker you picked, and the
+   Test it is for (an Undo never reaches past a Test). */
+function hcSheetSnap(hc = headCoach) {
+  const f = hc && hcAhead(hc);
+  return { sheet:hc && hc.sheet ? { xi:hc.sheet.xi.slice(), c:hc.sheet.c, k:hc.sheet.k } : null, pref:{ c:null, k:null, ...(hc && hc.pref) }, at:f ? f.kind + ':' + f.round : '' };
+}
+function hcSheetRestore(snap) {
+  const hc = headCoach, f = hc && hcAhead(hc);
+  if (practice || !hc || hc.stage !== 'tests' || !snap || !f || snap.at !== f.kind + ':' + f.round || (snap.sheet && !hcSheetOk(hc, snap.sheet))) return false;
+  hc.sheet = snap.sheet ? { xi:snap.sheet.xi.slice(), c:snap.sheet.c, k:snap.sheet.k } : null;
+  hc.pref = { c:snap.pref.c ?? null, k:snap.pref.k ?? null };
+  save();
+  return true;
+}
+/* The places a player picked up on the match-day sheet can go (hcPlaces, coach-squad.js), from the next Test's sheet: the seven and the bench. */
+function hcSheetPlaces(id, hc = headCoach) {
+  const s = hc && hcSheet(hc); if (!s) return [];
+  return hcPlaces(s.xi.map(x => hcMan(hc, x)), hcBench(hc, s), id);
+}
+/* The bench: the 12 not in the seven, by their own shirt, then their rating there. */
+function hcBench(hc, s) {
+  s = s || hcSheet(hc);
+  return hcSquadMen(hc).filter(m => !s.xi.includes(m.id)).sort((x, y) => x.pos - y.pos || hcRating(y, y.pos) - hcRating(x, x.pos) || x.id - y.id);
+}
+/* Who started the last Test and is not in this seven, fit to play: rested (their run of starts in a row says who started it, hcRecord). On
+   Kids nobody's run counts, so nobody. */
+function hcRested(hc, s) {
+  hc = hc || headCoach; s = s || hcSheet(hc);
+  if (!hc || !s || hcKidsOn()) return [];
+  return hcSquadMen(hc).filter(m => (m.rs | 0) > 0 && !s.xi.includes(m.id) && hcFree(m));
 }
 function hcCaptainSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.c = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), c:id }; save(); return true; }
 function hcKickerSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.k = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), k:id }; save(); return true; }
@@ -972,6 +1031,7 @@ function hcManClean(m) {
   const ints = (v, n, lo, hi) => (Array.isArray(v) && v.length === n && v.every(x => Number.isInteger(x)) ? v.map(x => clamp(x, lo, hi)) : null);
   out.dl = ints(m.dl, 5, -98, 98) || out.dl; out.dc = ints(m.dc, 5, 0, 98) || out.dc; out.t = ints(m.t, 4, 0, 99999) || out.t;
   out.rs = hcIntOf(m.rs, 0, 99) ?? 0;                  // Stage 4's run of starts: an older save's man has none
+  out.fit = Math.min(out.fit, hcFitOf(out.rs));        // fitness from the run (the team sheet's review, 22 Dec 2026): a save from before, Tired after one start, loads Fresh
   const r = nameText(m.r, SQUAD_SURNAME), k = nameText(m.k, SQUAD_NICK);
   if (r) out.r = r;
   if (k) out.k = k;
