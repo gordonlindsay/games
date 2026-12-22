@@ -286,13 +286,17 @@ function clubTable(job, i, upTo) {
 /* ---------- the close season ---------- */
 /* The floor's replacements: the floors under the floor's parent (its own included), less every club in the chain, best row first. When
    they have none to spare, the floors under the grandparent, and so on up: Counties 1 Surrey/Sussex takes Hampshire's first, then the
-   rest of Regional 1 South Central's, never a club from the far end of the country while a nearer one is left. */
+   rest of Regional 1 South Central's, never a club from the far end of the country while a nearer one is left. Clubs of the chain's own
+   higher leagues that fell out of the floor are in it too. */
 const clubFloorsUnder = k => { const d = clubDiv(k); return !d ? [] : d.kids.length ? d.kids.flatMap(clubFloorsUnder) : [d]; };
 function clubPool(job) {
   const floor = clubDiv(job.chain[0].k), inChain = new Set(job.chain.flatMap(c => c.ids));
   let pool = [];
   for (let a = floor.up ? clubDiv(floor.up) : floor; a && !pool.length; a = a.up ? clubDiv(a.up) : null)
     pool = [...new Set(clubFloorsUnder(a.k).flatMap(d => d.ids).filter(id => !inChain.has(id)))];
+  // and every club of the chain's own leagues that has dropped out of the floor (a Premiership club that sank all the way): never lost to
+  // the world, it drifts with the floor's spare clubs and comes back when it is among the best of them
+  pool = [...new Set([...pool, ...job.chain.flatMap(c => clubDiv(c.k).ids).filter(id => !inChain.has(id))])];
   const rate = new Map(pool.map(id => [id, rateOf(clubRowOf(job, id))]));
   return pool.sort((a, b) => rate.get(b) - rate.get(a) || (a < b ? -1 : 1));
 }

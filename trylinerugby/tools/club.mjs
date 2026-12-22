@@ -161,7 +161,7 @@ const snapAll = () => JSON.stringify(X.ALL_TEAMS.map(t => [t.id, ...KEYS.map(k =
     ...['FRA', 'ESP', 'ITA', 'JPN', 'ARG', 'RSA'].map(u => ({ union:u })),
     { union:'RSA', uni:true },
   ];
-  const sizeBad = [], twice = [], lost = [], swaps = [], put = [], madeBad = [], times = [];
+  const sizeBad = [], twice = [], lost = [], swaps = [], put = [], madeBad = [], times = [], gone = new Set();
   const level = new Map();   // pyramid/tier -> [sum of (mean - norm), count]
   let seasons = 0, rises = 0, falls = 0, moved2 = 0, tracked = 0, youMoves = 0;
   for (const [si, s] of starts.entries()) for (let seed = 1; seed <= SEEDS; seed++) for (const kids of [false, true]) {
@@ -175,6 +175,7 @@ const snapAll = () => JSON.stringify(X.ALL_TEAMS.map(t => [t.id, ...KEYS.map(k =
     if (!job) { madeBad.push(`${s.union} ${s.floor || ''} seed ${seed}: no job`); continue; }
     if (made) { const f = C.floorFor({ union:s.union, county }); if (!(job.chain[0].k === f && job.chain[0].ids.includes('YOU') && job.chain.length === C.chainKeys(f).length && job.chain.at(-1).k === C.chainKeys(f).at(-1))) madeBad.push(`${s.union} ${county} seed ${seed}`); }
     const sizes = job.chain.map(c => c.ids.length), base = new Map(job.chain.flatMap((c, i) => c.ids.map(id => [id, i])));
+    const natives = job.chain.flatMap(c => C.div(c.k).ids);
     for (let y = 0; y < YEARS; y++) {
       const t0 = performance.now(), r = C.seasonEnd(job); times.push(performance.now() - t0); seasons++;
       const now = job.chain.map(c => c.ids.length);
@@ -184,6 +185,7 @@ const snapAll = () => JSON.stringify(X.ALL_TEAMS.map(t => [t.id, ...KEYS.map(k =
       if (job.chain.filter(c => c.ids.includes(job.id)).length !== 1) lost.push(`${job.chain[0].k} seed ${seed} year ${y + 1}`);
       for (let i = 0; i < job.chain.length - 1; i++) if (r.up[i].length !== 2 || r.down[i + 1].length !== 2) swaps.push(`${job.chain[i].k} ${r.up[i].length} up ${r.down[i + 1].length} down`);
       if (r.out.includes(job.id)) put.push(`${job.chain[0].k} seed ${seed} year ${y + 1}`);
+      if (y === YEARS - 1 || y % 5 === 4) { const inPlay = new Set([...job.chain.flatMap(c => c.ids), ...C.pool(job)]); for (const id of natives) if (!inPlay.has(id)) gone.add(id); }
       youMoves += Math.abs(r.you.move);
       for (const [i, c] of job.chain.entries()) {
         const dv = C.div(c.k), key = dv.p + '/' + dv.t, m = c.ids.reduce((a, id) => a + sum(C.rowOf(job, id)), 0)/c.ids.length - sum(C.norm(c.k));
@@ -201,6 +203,7 @@ const snapAll = () => JSON.stringify(X.ALL_TEAMS.map(t => [t.id, ...KEYS.map(k =
   ok(!twice.length && !lost.length, `${tag}no club in two divisions, yours in exactly one${twice.length + lost.length ? ': ' + [...twice, ...lost].slice(0, 4).join('; ') : ''}`);
   ok(!swaps.length, `${tag}2 up and 2 down between every pair of neighbours every season${swaps.length ? ': ' + swaps.slice(0, 4).join('; ') : ''}`);
   ok(!put.length, `${tag}you are never put out of the floor (in its bottom two you stay)${put.length ? ': ' + put.slice(0, 4).join('; ') : ''}`);
+  ok(!gone.size, `${tag}no club of a chain's own leagues ever lost to the world: in the chain or among the floor's spare clubs, every fifth season${gone.size ? ': ' + [...gone].slice(0, 6).join(', ') : ''}`);
   ok(!madeBad.length, `${tag}a club of your own starts at the bottom of its union's chain, the whole chain above it${madeBad.length ? ': ' + madeBad.slice(0, 4).join('; ') : ''}`);
   const lv = [...level.entries()].map(([k, [s, n, hi, lo]]) => [k, s/n, hi, lo]);
   ok(lv.every(([, m]) => Math.abs(m) <= 1.5), `${tag}level means within 1.5 pips of their norms over the 20 years: ${lv.map(([k, m]) => k + ' ' + (m >= 0 ? '+' : '') + m.toFixed(2)).join(', ')}`);
