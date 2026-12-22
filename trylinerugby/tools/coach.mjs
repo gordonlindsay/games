@@ -666,7 +666,8 @@ function playTest(real, kicker) {
   const U = T.coach, st = D.settings(), was = [st.kids, st.diff], M = () => T.M;
   st.kids = false; st.diff = 1;
   const html = read('index.html');
-  ok(/<button class="btn" id="hz-sim">Instant<\/button>/.test(html) && !/>Sim</.test(html) && !/Watch/.test((html.match(/<section class="screen" id="s-coach-sheet"[\s\S]*?<\/section>/) || [''])[0]), 'the team sheet: Play and Instant, no Sim and no Watch');
+  { const sheet = (html.match(/<section class="screen" id="s-coach-sheet"[\s\S]*?<\/section>/) || [''])[0], acts = (sheet.match(/<div class="hz-acts"[\s\S]*?<\/div>/) || [''])[0];
+    ok(/<button class="btn" id="hz-sim">Instant<\/button>/.test(html) && !/>Sim</.test(html) && [...acts.matchAll(/<button[^>]*id="(hz-[a-z]+)"/g)].map(m => m[1]).join() === 'hz-play,hz-watch,hz-sim', 'the team sheet: Play, Watch and Instant in that order (Stage 5), no Sim'); }
   // determinism: the same fixture and the same seven, the same Instant, to the byte
   U.end(); U.start({ nat:'FRA', cat:'men', seed:12 }); U.announce();
   const snap = JSON.stringify(U.get()), a = U.sim(), ja = canon(U.get());
@@ -901,7 +902,7 @@ function playTest(real, kicker) {
   const pre = JSON.parse(JSON.stringify(U.get())); delete pre.layer; delete pre.live; delete pre.skip;
   const back = U.clean(pre);
   ok(back && back.layer === 'play' && back.live === null && back.skip.to === 'window' && canon({ ...back, layer:undefined, live:undefined, skip:undefined }) === canon({ ...U.clean(JSON.parse(JSON.stringify(U.get()))), layer:undefined, live:undefined, skip:undefined }), 'a job saved before Stage 2 loads with Play, nothing under way and Skip Ahead\'s defaults, the rest as it was');
-  ok(U.clean({ ...pre, layer:'watch' }).layer === 'play', 'Watch is not built: a saved Watch is Play');
+  ok(U.clean({ ...pre, layer:'watch' }).layer === 'watch' && U.clean({ ...pre, layer:'sim' }).layer === 'play', 'Watch is built (Stage 5): a saved Watch stays Watch, and a layer the game never had is Play');
   // the hub's Skip Ahead, and its screens held for a moment after they come up
   const hold = T.careerLife.hold;
   U.hub(); $('hf-eyebrow').textContent = ''; $('hk-skip').fire('click', { detail:1 });

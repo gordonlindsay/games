@@ -144,6 +144,7 @@ function hcHubOpen(advanced = false) {
   if (!storeCoachFree() && !storeGate('coach', hcHubOpen)) return;   // year 1's Championship is free, the rest the Full Game's; a job under way stays saved
   const fixed = hcRepair(hc), kids = hcKids(hc);       // a window dropped on load: drawn again now; Kids switched on: its rules now
   if (fixed || kids) save();
+  if (hc.live && hc.live.w && !hwShown() && hcResolveLive(hc)) hcLeftNew = true;   // a Test left mid-Watch: finished as watching on would (Stage 5), its card first
   if (hcLeftNew) {                                     // a Test left when the app closed, finished without you as it loaded (hcLiveLoad): its card first
     hcLeftNew = false;
     if (hcLast && hcLast.left) { hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
@@ -512,8 +513,8 @@ function renderHcSheet() {
   $('hz-blist').innerHTML = S.bench.map(m => hzCard(m, 0, S, me)).join('');
   for (const id of hkFlash) { const el = hzCardOf(id); if (el) el.classList.add('flash'); }
   hkFlash = [];
-  const inst = hc.layer === 'instant';                 // the button last pressed is the yellow one (hc.layer)
-  $('hz-play').classList.toggle('primary', !inst); $('hz-sim').classList.toggle('primary', inst);
+  const lay = HC_LAYERS.includes(hc.layer) ? hc.layer : 'play';   // the button last pressed is the yellow one (hc.layer)
+  $('hz-play').classList.toggle('primary', lay === 'play'); $('hz-watch').classList.toggle('primary', lay === 'watch'); $('hz-sim').classList.toggle('primary', lay === 'instant');
   hzMarks(S);
   careerFit($('s-coach-sheet')); hzLayout();
 }
