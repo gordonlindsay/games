@@ -21135,12 +21135,20 @@ function clubFloorOf(k, county) {
   }
   return d ? d.k : null;
 }
-/* Where a new job starts: the union's pyramid, the floor with most clubs of the county (England's), else the largest. Never a league too
-   small to start in (Counties 1 Hertfordshire's five). */
+/* Where a new job starts: the union's pyramid, the floor with most clubs of the county (England's). A county whose own floor is too small to
+   start in (Counties 1 Hertfordshire's five) starts in the nearest one that can: the floors under its parent (Middlesex's, then Southern
+   North's, under Regional 2 Thames), then its grandparent's and so on, never the far end of the country. No county, or one with no club
+   in any floor: the pyramid's largest. */
 function clubFloorFor({ union, county } = {}) {
-  const p = clubPyramidOf(union), floors = clubFloors(p).filter(d => clubStartOk(d.k));
+  const p = clubPyramidOf(union), floors = clubFloors(p);
   const near = d => (county ? d.ids.filter(id => CLUB_COUNTY[id] === county).length : 0);
-  const best = floors.sort((a, b) => near(b) - near(a) || b.n - a.n || (a.k < b.k ? -1 : 1))[0];
+  const order = (a, b) => near(b) - near(a) || b.n - a.n || (a.k < b.k ? -1 : 1);
+  const home = floors.slice().sort(order)[0];
+  for (let a = home && near(home) ? home : null; a; a = a.up ? clubDiv(a.up) : null) {
+    const can = clubFloorsUnder(a.k).filter(d => d.p === p && clubStartOk(d.k));
+    if (can.length) return can.sort(order)[0].k;
+  }
+  const best = floors.filter(d => clubStartOk(d.k)).sort(order)[0];
   return best ? best.k : null;
 }
 const clubChainKeys = floor => { const out = []; for (let d = clubDiv(floor); d; d = d.up ? clubDiv(d.up) : null) out.push(d.k); return out; };

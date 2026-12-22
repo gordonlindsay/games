@@ -73,6 +73,20 @@ if (!CHILD) {
   }
   const sc = C.floorFor({ union:'ENG', county:'SUR' }), ke = C.floorFor({ union:'ENG', county:'KEN' }), yk = C.floorFor({ union:'ENG', county:'YKS' });
   ok(sc === 'c1-surrey-sussex' && ke === 'c1-kent' && yk === 'c1-yorkshire', `${tag}a county's own Counties 1: Surrey ${sc}, Kent ${ke}, Yorkshire ${yk}`);
+  // a county whose own floor is too small to start in starts next door, not at the far end of the country (the review: Hertfordshire's
+  // players started in Counties 1 Cumbria)
+  const hrt = C.div('c1-hertfordshire').ids.map(id => T.comp.CLUB_COUNTY[id]).find(Boolean), hf = C.floorFor({ union:'ENG', county:hrt });
+  const hm = C.create({ union:'ENG', county:hrt, made:{ name:'Herts', row:{ pace:2, power:2, handling:2, kicking:2, stamina:2 } }, seed:1 }), ho = C.offers({ union:'ENG', county:hrt, seed:1 });
+  ok(hrt && C.div(hf).up === C.div('c1-hertfordshire').up && hm.chain[0].k === hf && ho.every(id => C.div(hf).ids.includes(id)),
+    `${tag}a Hertfordshire (${hrt}) player starts under Hertfordshire's own parent: ${C.divName(hf)} (${C.div(hf).n} clubs, under ${C.divName(C.div(hf).up)}), offers ${ho.join(', ')}, a club of their own there too`);
+  const far = [];
+  for (const c of new Set(Object.values(T.comp.CLUB_COUNTY))) {
+    const own = DIVS.filter(d => d.p === 'eng' && !d.kids.length && d.ids.some(id => T.comp.CLUB_COUNTY[id] === c));
+    if (!own.length) continue;
+    const f = C.floorFor({ union:'ENG', county:c }), shared = k => { const a = C.chainKeys(k); return C.chainKeys(f).filter(x => a.includes(x)).length; };
+    if (!own.some(d => d.k === f) && !own.some(d => shared(d.k) >= C.chainKeys(f).length - 2)) far.push(`${c} to ${C.divName(f)}`);
+  }
+  ok(!far.length, `${tag}every English county with a club in a floor starts in its own floor or one under the same Regional 2${far.length ? ': ' + far.join('; ') : ''}`);
   const herts = C.div('c1-hertfordshire').ids[0], east = C.div('jp4-1');
   ok(C.create({ union:'ENG', id:herts }) === null && (east.n >= 6 || C.create({ union:'JPN', id:east.ids[0] }) === null) && C.create({ union:'ENG', id:'NOPE' }) === null, `${tag}no job starts in a league too small (Counties 1 Hertfordshire's ${C.div('c1-hertfordshire').n}, ${C.divName('jp4-1')}'s ${east.n}) or with a club in no pyramid`);
   // every level at least CLUB.step above the one under it on this build (the iPhone's rows give three of England's levels the same points:
