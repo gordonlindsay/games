@@ -258,7 +258,7 @@ function playTest(real, kicker) {
 
 // 7. the engine reads Head Coach only behind M.hc; the copy keeps the iPhone build's rules
 {
-  const files = JSON.parse(read('src/manifest.json')).filter(f => !/^coach|^ui-|^boot\.js$|^lang/.test(f));
+  const files = JSON.parse(read('src/manifest.json')).filter(f => !/^coach|^club\.js$|^ui-|^boot\.js$|^lang/.test(f));   // club.js: club mode's job, Head Coach's own family (Club 2)
   const lines = files.flatMap(f => read('src/' + f).split('\n').filter(l => /headCoach|\bhc[A-Z]\w*\(/.test(l) && !/^\s*(\/\*|\*|\/\/)/.test(l)).map(l => f + ': ' + l.trim()));
   ok(lines.every(l => /M\.hc|typeof hc|cleanCoach|headCoach = null|headCoach \|\| undefined|storeCoachFree|let headCoach/.test(l)), `every read of Head Coach outside its files is behind M.hc or the save${lines.length ? '' : ''}`);
   const own = ['src/coach.js', 'src/coach-squad.js', 'src/coach-names.js', 'src/ui-coach.js'].map(read).join('\n');
@@ -278,16 +278,17 @@ function playTest(real, kicker) {
   const opens = (fn, id) => { for (const k of Object.values(MARK)) $(k).innerHTML = $(k).textContent = ''; fn(); return Object.keys(MARK).filter(k => $(MARK[k]).innerHTML || $(MARK[k]).textContent).join() === id; };
   U.set(null); C.set(null); st.last = null; st.kids = false; st.diff = 1; D.goHome();
   ok($('manage-note').hidden && $('b-manage').dataset.saidLabel === 'Manage' && $('career-note').hidden, 'no job: Manage has no note, read as Manage');
-  ok(opens(() => $('b-manage').click(), 's-coach-new') && U.draft() && U.draft().nat && /data-n="/.test($('hk-nations').innerHTML), 'and opens New: the category and the nations, one already picked (no Player | Head Coach choice: Head Coach is Manage\'s alone)');
+  const nation = () => { $('b-manage').click(); $('mg-nation').click(); };   // (Club 2, 22 Dec 2026) Manage opens its choice, Coach a Club or Coach a Nation: tools/club-season.mjs
+  ok(opens(nation, 's-coach-new') && U.draft() && U.draft().nat && /data-n="/.test($('hk-nations').innerHTML), 'and Coach a Nation opens New: the category and the nations, one already picked (no Player | Head Coach choice: Head Coach is Manage\'s alone)');
   D.goHome();
   U.start({ nat:'IRE', cat:'men', seed:4 }); D.goHome();
   ok(/^Continue · /.test($('manage-note').textContent) && $('manage-note').textContent === 'Continue · ' + U.fix(U.get()) && String($('b-manage').dataset.saidLabel).startsWith('Manage, Continue · ') && $('career-note').hidden && $('b-career').dataset.saidLabel === 'Career', 'a job alone: Manage\'s note is the job\'s, Career has none: ' + $('manage-note').textContent);
-  ok(step(() => $('b-manage').click()) === 's-coach' && $('hk-play').textContent === 'Pick Squad', 'and Manage opens the job\'s hub, Pick Squad on Squad Day');
+  ok(step(nation) === 's-coach' && $('hk-play').textContent === 'Pick Squad', 'and Coach a Nation opens the job\'s hub, Pick Squad on Squad Day');
   clear(); ok(opens(() => $('b-career').click(), 's-career-new') && drew() === '', 'Career with a job and no career: New Player, the job left alone');
   const cr = C.create({ name:'Sam', pos:'B', num:5, club:X.CLUBS[0] }); C.set(cr); st.last = 'coach'; D.goHome();
   ok(/^Continue · /.test($('career-note').textContent) && $('career-note').textContent !== $('manage-note').textContent && $('manage-note').textContent === 'Continue · ' + U.fix(U.get()), 'both saved: each its own note, whichever was played last');
   D.goHome(); clear(); ok(opens(() => $('b-career').click(), 's-career') && drew() === '', 'both saved: Career opens the career\'s hub');
-  D.goHome(); ok(step(() => $('b-manage').click()) === 's-coach', 'and Manage the job\'s');
+  D.goHome(); ok(step(nation) === 's-coach', 'and Coach a Nation the job\'s');
   ok(!/s-coach-pick|hw-cards|cn-kind|seven-coach|hk-newcareer/.test(read('index.html') + read('src/ui-coach.js')), 'no chooser, no Player | Head Coach, no Head Coach button in My Career, no Player Career button in the hub (20 Dec 2026, the owner\'s five-mode menu)');
   C.set(null);
   ok(step(() => U.squadOpen('pick')) === 's-coach-squad' && U.sel().size === U.HC.squad && !$('hq-go').disabled, 'Squad Day: Pick For Me\'s 12 already picked, Announce Squad on');
@@ -431,9 +432,11 @@ function playTest(real, kicker) {
   S.setTier(null);
   H.start({ nat:'WAL', cat:'men', seed:9 }); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance();
   T.career.set(null); S.setTier('free'); D.goHome();
-  ok($('b-manage').classList.contains('locked') && !$('b-career').classList.contains('locked') && /^Continue · /.test($('manage-note').textContent), 'a locked job: Manage locked, its note kept; Career free (no career: a free first season)');
+  ok(!$('b-manage').classList.contains('locked') && !$('b-career').classList.contains('locked') && /^Continue · /.test($('manage-note').textContent), 'a locked job: Manage free (Coach a Club is, Club 2), its note kept; Career free (no career: a free first season)');
   $('b-manage').click();
-  ok(!$('m-store').hidden && S.ui().feature === 'coach' && !$('s-home').hidden && $('st-back').textContent === 'Back to Menu', 'Manage opens the Unlock card on the home, the job kept');
+  ok($('mg-nation').classList.contains('locked') && !$('mg-club').classList.contains('locked'), 'Manage\'s choice: Coach a Nation locked, Coach a Club free (a new club is)');
+  $('mg-nation').click();
+  ok(!$('m-store').hidden && S.ui().feature === 'coach' && !$('s-manage').hidden, 'Coach a Nation opens the Unlock card over Manage\'s choice, the job kept');
   S.close(); $('cn-mine').innerHTML = '';
   $('b-career').click(); ok($('m-store').hidden && !!$('cn-mine').innerHTML && !!T.career.draft(), 'and Career opens New Player, its first season free');
   D.goHome(); H.end();
@@ -441,7 +444,7 @@ function playTest(real, kicker) {
   ok($('b-career').classList.contains('locked') && !$('b-manage').classList.contains('locked'), 'a locked career: Career locked, Manage free (a new job is)');
   $('b-career').click(); ok(!$('m-store').hidden && S.ui().feature === 'career', 'Career opens the Unlock card'); S.close();
   $('hk-nations').innerHTML = '';
-  $('b-manage').click(); ok($('m-store').hidden && !!$('hk-nations').innerHTML && !!T.coach.draft(), 'and Manage opens New, a free first Championship');
+  $('b-manage').click(); $('mg-nation').click(); ok($('m-store').hidden && !!$('hk-nations').innerHTML && !!T.coach.draft(), 'and Coach a Nation opens New, a free first Championship');
   D.goHome();
   T.career.set(null); H.start({ nat:'WAL', cat:'men', seed:9 }); H.announce(); while (H.get().stage === 'tests') H.sim();
   H.hub(); $('hv-go').click();

@@ -27,6 +27,7 @@ const STORE_MSG = {
   easy:K_('Difficulty is now Juniors.'),
   season:K_('Your career is saved.'),           // the free first season over (careerOn, src/ui-career.js)
   coach:K_('Your job is saved.'),              // Head Coach's free first Championship over (hcOn, src/ui-coach.js)
+  club:K_('Your club is saved.'),              // club mode's six free league games over (clubOpen, src/club.js)
 };
 let storeUi = { mode:'grown', feature:null, then:null, busy:false, msg:'', token:0, back:null };
 
@@ -54,7 +55,7 @@ function storeRender() {
   g.hidden = !live; set.classList.toggle('grown', live);    // Settings: Sound | Match Help | Grown-Ups in thirds
   const ready = live && kidsReady();                        // a dot on Grown-Ups when Move Up to Easy is waiting there (and on the home's Settings gear: homeSetNote, src/ui-menus.js); touched only when it changes
   if (g.classList.contains('note') !== ready) { g.classList.toggle('note', ready); g.setAttribute('aria-label', ready ? T_('Grown-Ups, a suggestion waiting') : T_('Grown-Ups')); }
-  storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career', storeSeasonFree()); storeMark($('b-manage'), 'coach', storeCoachFree()); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');   // Manage: Head Coach, open while a new job or its free first Championship is (storeCoachFree, src/store.js)
+  storeMark($('b-champ'), 'champ'); storeMark($('b-career'), 'career', storeSeasonFree()); storeMark($('b-manage'), 'coach', storeCoachFree() || storeClubFree()); storeMark($('b-comps'), 'champ'); storeMark($('b-gcont'), 'champ');   // Manage: Coach a Nation and Coach a Club, open while either is free (a new job, a nation's first Championship, a club's first six league games: src/store.js)
   const seg = [...document.querySelectorAll('.seg[data-key]')].find(g => g.dataset.key === 'diff');
   if (seg) for (const b of [...seg.children].slice(3)) storeMark(b, 'hard');
   if (!storeHas('hard')) {
@@ -184,6 +185,14 @@ function storeOpen(o) {
   setFocus(null);
   storeCardFocus();
 }
+/* The card's Back (and Escape, and a controller's B): the card closes onto the screen it opened from, or, opened from a club (backTo 'Club',
+   "Back to Manage"), onto Manage's choice, as it says: a club's lock comes on screens whose only way on is the locked one (the sixth game's
+   result has only Next, Skip Ahead's summary only Continue), so closing onto them left a free player nowhere to go (the review of Club 2). */
+function storeBack() {
+  const club = storeUi.backTo === 'Club';
+  storeClose();
+  if (club && typeof manageOpen === 'function') manageOpen('club');
+}
 function storeClose() {
   const back = storeUi.back;
   storeUi = { ...storeUi, then:null, busy:false, token:storeUi.token + 1, back:null };
@@ -229,7 +238,7 @@ function storeCardRender() {
   $('st-easy').hidden = !kidsEasy; $('st-links').classList.toggle('four', kidsReset && kidsEasy);   // the two Kids buttons share their row in halves   // Privacy | Support, then Reset Kids Level across the row
   $('st-restore').hidden = !app; $('st-restore').disabled = u.busy;
   $('st-row').classList.toggle('one', !app);
-  $('st-back').textContent = u.backTo === 'Career' ? T_('Back to Career') : u.backTo === 'Head Coach' ? T_('Back to {0}', T_('Head Coach')) : !$('s-teams').hidden ? T_('Back to Teams') : !$('s-join').hidden ? T_('Back to Players') : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? T_('Back to {0}', $('su-title').textContent || T_('Setup'))
+  $('st-back').textContent = u.backTo === 'Career' ? T_('Back to Career') : u.backTo === 'Head Coach' ? T_('Back to {0}', T_('Head Coach')) : u.backTo === 'Club' ? T_('Back to {0}', T_('Manage')) : !$('s-teams').hidden ? T_('Back to Teams') : !$('s-join').hidden ? T_('Back to Players') : typeof profileRun !== 'undefined' && profileRun && !$('s-setup').hidden ? T_('Back to {0}', $('su-title').textContent || T_('Setup'))
     : !$('s-home').hidden && typeof homeStep !== 'undefined' && homeStep === 'settings' && homeTab === 'team' ? T_('Back to Team') : T_('Back to Menu');   // the card closes onto the screen it opened from: the setup's step (Back to Difficulty), Team and Settings' Team tab
   const card = $('m-store').querySelector ? $('m-store').querySelector('.card') : null;
   if (card) { card.classList.toggle('solo', !$('st-offers').innerHTML); if (!$('m-store').hidden) careerFit(card); }   // nothing on offer: one column; a long title steps down to fit (careerFit, ui-career.js)
@@ -344,7 +353,7 @@ function storeWallBack(back, store) {      // the card or the check closed: back
 
 $('m-store').hidden = true;                // closed until asked for (the test harness's stand-in elements start open)
 $('b-grown').addEventListener('click', () => storeOpen({ mode:'grown' }));
-$('st-back').addEventListener('click', storeClose);
+$('st-back').addEventListener('click', storeBack);
 $('st-restore').addEventListener('click', storeRestoreAsk);
 $('st-privacy').addEventListener('click', () => storeLeave(STORE_LINKS.privacy));
 /* Reset Kids Level: the hidden Kids rating back to 0, saved, and said, at once. A switch of the game's own, so no grown-up check (the
@@ -367,7 +376,7 @@ $('st-easy').addEventListener('click', storeKidsEasy);
 $('st-support').addEventListener('click', () => storeLeave(STORE_LINKS.support));
 window.addEventListener('keydown', e => {  // Escape closes the card (the grown-up check, over it, takes Escape first and stops it here)
   if (e.key !== 'Escape' || e.defaultPrevented || kidsGate || $('m-store').hidden) return;
-  storeClose(); if (e.preventDefault) e.preventDefault();
+  storeBack(); if (e.preventDefault) e.preventDefault();
 });
 $('m-wall').hidden = true;                 // closed until asked for (the test harness's stand-in elements start open)
 $('wl-yes').addEventListener('click', () => storeWallStep('name'));

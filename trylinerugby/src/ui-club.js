@@ -1,0 +1,369 @@
+/* =========================================================
+   Club mode's screens (Club 2, src/club.js): Manage's choice of job, a new club, the club's hub, the season's end, the club's own page,
+   and after the sack the three clubs that ask you. The team sheet, the squad, a man's sheet, a game's result and its talks, the close
+   season, the table and Skip Ahead are Head Coach's own screens (src/ui-coach.js), reading the club through hcJob() while hcClubMode is on.
+   Every button is held for a moment as its screen comes up (careerTapEarly), so a double tap on whatever opened it never presses it; every
+   screen has a Back that Escape and a controller's B reach (data-back).
+   ========================================================= */
+let cnDraft = null, cnAt = -Infinity, cbAt = -Infinity, ceAt = -Infinity, ciAt = -Infinity, mgAt = -Infinity, cbResetArmed = false;
+const clubTap = (el, at, f) => $(el).addEventListener('click', e => { if (!careerTapEarly(e, at())) f(e); });
+
+/* ---------- Manage: Coach a Club or Coach a Nation ---------- */
+/* Manage on the home opens the choice: each job's card with its fixture where one is saved, its lock while it is locked (storeMark). focus:
+   the card to land on ('club' or 'nation', the one Back came from). */
+function manageOpen(focus) {
+  hcClubMode = false;
+  renderManage();
+  mgAt = performance.now();
+  careerShow('s-manage');
+  if (focus === 'club' || focus === 'nation') setFocus($(focus === 'club' ? 'mg-club' : 'mg-nation'));
+}
+function renderManage() {
+  const card = (title, side, note) => `${side ? jersey(side) : '<span class="jw"><span class="jersey mg-blank"></span></span>'}<span class="mg-txt"><b data-fit>${title}</b><span class="mg-sub" data-fit="wrap">${esc(note)}</span></span>`;
+  const c = clubJob, h = headCoach, nat = h && hcNation(h) ? catSide(hcNation(h), hcCat(h)) : null;
+  $('mg-club').innerHTML = card(T_('Coach a Club'), c ? clubSide(c) : null, c ? sideName(clubSide(c)) + ' · ' + clubFix(c) : T_('Start near the bottom and climb the leagues.'));
+  $('mg-nation').innerHTML = card(T_('Coach a Nation'), nat, nat ? sideName(nat) + ' · ' + hcFix(h) : T_('Pick a nation and win its Tests.'));
+  storeMark($('mg-club'), 'coach', storeClubFree());
+  storeMark($('mg-nation'), 'coach', storeCoachFree());
+  careerFit($('s-manage'));
+}
+clubTap('mg-club', () => mgAt, () => clubHubOpen());
+clubTap('mg-nation', () => mgAt, () => hcHubOpen());
+$('mg-back').addEventListener('click', () => goHome($('b-manage')));
+
+/* ---------- a new club ---------- */
+/* The union (its own pyramid where the game has one, else England's), Men or Women, the league to start in (the union's floors, the
+   county's own first), then one of three clubs from its bottom half, or a club of your own in place of its weakest. Sacked: the three
+   clubs a level down that ask you, and nothing else. */
+const clubCounty = () => { const t = typeof myClubTeam === 'function' ? myClubTeam() : null; return (t && typeof CLUB_COUNTY !== 'undefined' && CLUB_COUNTY[t.id]) || null; };
+const cnFloors = union => clubFloors(clubPyramidOf(union)).filter(d => clubStartOk(d.k)).sort((a, b) => (T_(a.name) < T_(b.name) ? -1 : 1));
+function clubNewOpen() {
+  const union = typeof unionId === 'string' && unionOf(unionId) ? unionId : 'ENG', county = clubCounty();
+  cnDraft = { mode:'new', union, county, cat:typeof profileCareerCat === 'function' ? profileCareerCat() : 'men', floor:clubFloorFor({ union, county }), pick:null, own:false,
+    made:{ name:'', code:'', kit:'#2050b0', trim:'#f2efe6', design:'plain' }, seed:Math.floor(rnd()*4294967296) >>> 0 };
+  if (cnDraft.cat !== 'women') cnDraft.cat = 'men';
+  cnDraft.pick = clubOffersAt(cnDraft.floor, cnDraft.seed)[0] || null;
+  $('cw-name').value = ''; $('cw-code').value = ''; $('cw-note').hidden = true;
+  cnAt = performance.now(); renderClubNew(); careerShow('s-club-new');
+}
+function clubSackedOpen() {
+  const job = clubJob;
+  cnDraft = { mode:'sacked', pick:(job.offers || [])[0] || null, own:false };
+  cnAt = performance.now(); renderClubNew(); careerShow('s-club-new');
+}
+/* After the sack: are the three clubs a level below the one you coached last season? Not at the very bottom, where they are its own (the
+   review of Club 2: sacked in the bottom league, the screen said "A level down" over three clubs of that same league). */
+function cnSackedDown() {
+  const job = clubJob, h = (job.history || []).slice(-1)[0], id = (job.offers || [])[0];
+  const at = id ? job.chain.findIndex(c => c.ids.includes(id)) : -1;
+  return !h || at < 0 || at < h.i;
+}
+const cnOffers = () => (cnDraft.mode === 'sacked' ? clubJob.offers || [] : clubOffersAt(cnDraft.floor, cnDraft.seed));
+/* A club as the start screen shows it: its shirt and rating, name, league, and the target its board would set (Win Promotion, Top Half,
+   Stay Up), ranked against its own division as it stands now. */
+function cnClubSide(id) {
+  if (cnDraft.mode === 'sacked') return clubTeam(clubJob, id);
+  const t = clubWorld().byId.get(id);
+  return catSide({ ...t, ...Object.fromEntries(ABILITIES.map(([k]) => [k, abilityOf(clubBaseOf(clubWorld(), id), k)])), hc:true }, cnDraft.cat);
+}
+function cnTarget(id) {
+  const sacked = cnDraft.mode === 'sacked', ids = sacked ? clubJob.chain.find(c => c.ids.includes(id)).ids : clubDiv(cnDraft.floor).ids;
+  const rate = x => rateOf(sacked ? clubRowOf(clubJob, x) : clubBaseOf(clubWorld(), x)), rank = 1 + ids.filter(x => x !== id && rate(x) >= rate(id) - CLUBJ.near).length;   // ties above, as the board ranks (clubTargetFor)
+  return rank <= CLUB.up ? CLUB_TARGET.up : rank <= Math.ceil(ids.length/2) ? CLUB_TARGET.half : CLUB_TARGET.stay;
+}
+function renderClubNew() {
+  const d = cnDraft, sacked = d.mode === 'sacked', own = !sacked && d.own;
+  $('cw-eyebrow').textContent = sacked ? sideName(clubSide(clubJob)) + ' · ' + T_('Sacked') : T_('Coach a Club');
+  $('cw-title').textContent = own ? T_('Create Your Own Club') : sacked ? T_('Three Clubs Ask You') : T_('Pick Your Club');
+  $('cw-line').textContent = sacked ? (cnSackedDown() ? T_('A level down. Pick one to start again.') : T_('No league below this one. Pick one to start again.')) : ''; $('cw-line').hidden = !sacked;
+  $('cw-top').hidden = sacked || own;
+  $('cw-clubs').hidden = own; $('cw-own').hidden = !own;
+  $('cw-go').textContent = own ? T_('Found the Club') : T_('Take the Job');
+  $('cw-back').textContent = own ? T_('Back') : T_('Back to Manage');
+  if (!sacked) {
+    const u = unionOf(d.union) || UNIONS[0];
+    $('cw-uname').textContent = u.name;
+    [...$('cw-cat').children].forEach((b, i) => b.setAttribute('aria-pressed', String((i === 1) === (d.cat === 'women'))));
+    $('cw-lname').textContent = clubDivName(d.floor);
+    const one = cnFloors(d.union).length < 2; $('cw-lprev').disabled = $('cw-lnext').disabled = one;
+  }
+  const ids = cnOffers(), at = id => { const c = sacked ? clubJob.chain.find(x => x.ids.includes(id)) : null; return clubDivName(c ? c.k : d.floor); };
+  $('cw-clubs').innerHTML = ids.map(id => { const s = cnClubSide(id); return `<button class="team cn-club" data-id="${id}" aria-pressed="${!d.own && d.pick === id}">${jerseyRated(s)}<span class="tname" data-fit="wrap">${esc(sideName(s))}</span><span class="cn-sub" data-fit>${esc(at(id))}</span><span class="cn-sub cn-tgt" data-fit="wrap">${esc(T_('Target') + ': ' + T_(cnTarget(id)))}</span></button>`; }).join('')
+    + (sacked ? '' : `<button class="team cn-club cn-make" data-id="own" aria-pressed="false">${jersey(d.made)}<span class="tname" data-fit="wrap">${T_('Create Your Own Club')}</span><span class="cn-sub" data-fit="wrap">${T_('Starts at the very bottom')}</span></button>`);
+  for (const b of $('cw-clubs').querySelectorAll ? $('cw-clubs').querySelectorAll('[data-id]') : []) b.addEventListener('click', e => {
+    if (careerTapEarly(e, cnAt)) return;
+    if (b.dataset.id === 'own') { cnDraft.own = true; cnAt = performance.now(); renderClubNew(); return; }
+    cnDraft.pick = b.dataset.id; cnDraft.own = false; renderClubNew();
+  });
+  if (own) renderClubOwn();
+  if (!$('s-club-new').hidden) careerFit($('s-club-new'));
+}
+/* Create Your Own Club: its name and short name (Create Team's checks), its shirt and trim and design. It starts at the floor's foot, in the
+   weakest club's place, rated as that club is. */
+function renderClubOwn() {
+  const m = cnDraft.made;
+  $('cw-jersey').innerHTML = jersey(m);
+  $('cw-dname').textContent = T_(KIT_DESIGN_NAMES[m.design] || KIT_DESIGN_NAMES.plain);
+  for (const [id, key] of [['cw-kit', 'kit'], ['cw-trim', 'trim']]) for (const b of $(id).querySelectorAll ? $(id).querySelectorAll('.sw') : []) b.setAttribute('aria-pressed', String(b.dataset.c === m[key]));
+  let shown = 0;
+  for (const b of $('cw-design').children) { const dd = b.dataset.design; b.setAttribute('aria-pressed', String(dd === m.design)); b.innerHTML = jersey({ kit:m.kit, trim:m.trim, design:dd, hoops:dd === 'hoops' }); b.hidden = !(KITS.on || dd === 'plain' || dd === 'hoops'); shown += !b.hidden; }
+  $('cw-design').style.setProperty('--n', shown);
+}
+function cnUnion(step) {
+  const i = UNIONS.findIndex(u => u.id === cnDraft.union), u = UNIONS[(i + step + UNIONS.length) % UNIONS.length];
+  cnDraft.union = u.id; cnDraft.floor = clubFloorFor({ union:u.id, county:clubPyramidOf(u.id) === 'eng' ? cnDraft.county : null });
+  cnDraft.pick = clubOffersAt(cnDraft.floor, cnDraft.seed)[0] || null;
+  renderClubNew();
+}
+function cnLeague(step) {
+  const fl = cnFloors(cnDraft.union), i = fl.findIndex(x => x.k === cnDraft.floor);
+  cnDraft.floor = fl[(Math.max(0, i) + step + fl.length) % fl.length].k;
+  cnDraft.pick = clubOffersAt(cnDraft.floor, cnDraft.seed)[0] || null;
+  renderClubNew();
+}
+clubTap('cw-uprev', () => cnAt, () => cnUnion(-1));
+clubTap('cw-unext', () => cnAt, () => cnUnion(1));
+clubTap('cw-lprev', () => cnAt, () => cnLeague(-1));
+clubTap('cw-lnext', () => cnAt, () => cnLeague(1));
+[...$('cw-cat').children].forEach((b, i) => b.addEventListener('click', e => { if (careerTapEarly(e, cnAt) || !cnDraft) return; cnDraft.cat = i === 1 ? 'women' : 'men'; renderClubNew(); }));
+for (const id of ['cw-kit', 'cw-trim']) $(id).innerHTML = KIT_COLOURS.map(([n, h]) => `<button class="sw" style="--k:${h}" data-c="${h}" aria-label="${T_(n)}"></button>`).join('');
+for (const [id, key] of [['cw-kit', 'kit'], ['cw-trim', 'trim']]) for (const b of $(id).querySelectorAll ? $(id).querySelectorAll('.sw') : []) b.addEventListener('click', e => { if (careerTapEarly(e, cnAt) || !cnDraft) return; cnDraft.made[key] = b.dataset.c; renderClubOwn(); });
+$('cw-design').innerHTML = KIT_DESIGNS.map(d => `<button data-design="${d}" aria-label="${T_(KIT_DESIGN_NAMES[d])}"></button>`).join('');
+for (const b of $('cw-design').children || []) b.addEventListener('click', e => { if (careerTapEarly(e, cnAt) || !cnDraft) return; cnDraft.made.design = b.dataset.design; renderClubOwn(); });
+$('cw-name').addEventListener('input', () => { if (!cnDraft) return; cnDraft.made.name = $('cw-name').value; $('cw-note').hidden = true; if (!cnDraft.codeTouched) $('cw-code').value = clubCode($('cw-name').value.trim() || 'Club') || ''; });
+$('cw-code').addEventListener('input', () => { if (!cnDraft) return; cnDraft.codeTouched = true; $('cw-note').hidden = true; const v = $('cw-code').value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); if ($('cw-code').value !== v) $('cw-code').value = v; });
+for (const id of ['cw-name', 'cw-code']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+/* Take the Job (or Found the Club): the club as picked and its first season; sacked, the club taken. */
+function clubNewGo() {
+  const d = cnDraft; if (!d) return false;
+  if (d.mode === 'sacked') { if (!d.pick || !clubTake(d.pick)) return false; cnDraft = null; clubHubOpen(true); return true; }
+  if (clubJob) return false;
+  let o = { union:d.union, county:d.county, cat:d.cat, floor:d.floor, seed:d.seed };
+  if (d.own) {
+    const name = $('cw-name').value.replace(/\s+/g, ' ').trim(), code = clubCode(name, $('cw-code').value);
+    if (!name || !nameOk(name) || !code) {               // why not, brought into view: on a short phone it sits above the fold (the review of Club 2)
+      const n = $('cw-note'); n.textContent = T_(NAME_SAY); n.hidden = false;
+      if (n.scrollIntoView) n.scrollIntoView({ block:'center' });   // the name field above it in view too
+      return false;
+    }
+    o = { ...o, made:{ name, id:code, kit:d.made.kit, trim:d.made.trim, design:d.made.design } };
+  } else if (d.pick) o.id = d.pick; else return false;
+  if (!clubStart(o)) return false;
+  cnDraft = null;
+  clubHubOpen(true);
+  return true;
+}
+clubTap('cw-go', () => cnAt, clubNewGo);
+$('cw-back').addEventListener('click', e => {           // Create Your Own Club's Back: to the three clubs; else to Manage's choice
+  if (careerTapEarly(e, cnAt)) return;
+  if (cnDraft && cnDraft.own) { cnDraft.own = false; cnAt = performance.now(); renderClubNew(); return; }
+  cnDraft = null; manageOpen('club');
+});
+
+/* ---------- the hub ---------- */
+function clubHubOpen(advanced = false) {
+  hcClubMode = true;                                   // the job in use is the club's (hcJob) on every screen from here
+  const job = clubJob;
+  if (!job) { clubNewOpen(); return; }                 // a new club is always free (storeClubFree)
+  if (!storeClubFree() && !storeHas('coach')) {         // season 1's first six league games are free, the rest the Full Game's; the club stays saved
+    manageOpen('club');                                // the card over Manage's choice, whatever opened the hub (the sixth game's Next, Skip Ahead's Continue): its Back to Manage is Manage
+    storeOpen({ mode:'unlock', feature:'coach', then:clubHubOpen, msg:STORE_MSG.club, backTo:'Club' });
+    return;
+  }
+  if (clubLeftNew) {                                   // a game left when the app closed, finished without you as it loaded (clubLiveLoad): its card first
+    clubLeftNew = false;
+    if (hcLast && hcLast.left) { hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
+  }
+  if (hcKids(job)) save();
+  hkShirt = 0; cbResetArmed = false;
+  if (job.stage === 'sacked') { clubSackedOpen(); return; }
+  if (job.stage === 'done') { ceAt = performance.now(); renderClubEnd(); careerShow('s-club-end'); if (advanced === true) menuSound('message'); return; }
+  if (job.stage === 'close') {
+    hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close');
+    if (advanced === true && job.report?.retired?.length) menuSound('applause', 1);
+    return;
+  }
+  renderClubHub(); careerShow('s-club'); cbAt = performance.now();
+  if (advanced === true) menuSound('message');
+}
+function clubCardHtml(job) {
+  const me = clubSide(job), T = clubTotals(job), ovr = overallOf(clubSevenSide(job) || me), mood = clubMood(job), t = job.board && job.board.target;
+  const stat = (lbl, v) => `<span class="hk-stat"><span class="lbl" data-fit>${lbl}</span><b>${v}</b></span>`;
+  return `<div class="cr-id"><span class="cr-shirt">${jersey(me)}</span>
+      <div class="cr-who"><p class="eyebrow" data-fit="wrap">${T_('Season {0}', job.year)}</p><h3 data-fit="wrap">${esc(sideName(me))}</h3>${careerCabinetHtml({ trophies:job.trophies })}</div>
+      <span class="cr-ovr" aria-label="${T_('Overall {0}', ovr)}"><b>${ovr}</b><span>${T_('Overall')}</span></span></div>
+    <div class="cb-board">${t ? `<div class="hk-target"><span class="lbl">${T_('Target')}</span><b data-fit="wrap">${esc(clubTargetText(t))}</b></div>` : ''}
+      <div class="hk-target cb-mood ${mood}"><span class="lbl">${T_('Board')}</span><b data-fit>${T_(CLUB_MOOD[mood])}</b></div></div>
+    <div class="hk-stats">${stat(T_('Played'), T.p)}${stat(T_('Won'), T.w)}${stat(T_('Drawn'), T.d)}${stat(T_('Lost'), T.l)}</div>`;
+}
+/* This season's record: your games in the results so far. */
+function clubTotals(job) {
+  const i = clubYour(job), row = i >= 0 ? clubTable(job, i, clubLastRound(job)).find(r => r.id === job.id) : null;
+  return row ? { p:row.P, w:row.W, d:row.D, l:row.L } : { p:0, w:0, d:0, l:0 };
+}
+function renderClubHub() {
+  const job = clubJob, f = clubAhead(job);
+  $('cb-card').innerHTML = clubCardHtml(job);
+  $('cb-eyebrow').textContent = clubLeague(job);
+  $('cb-title').textContent = f ? f.label : T_('Season {0}', job.year);
+  const place = clubGames(job) ? clubPlaceNow(job) : 0;
+  $('cb-line').textContent = place ? ordinal(place) : ''; $('cb-line').hidden = !place;
+  $('cb-next').innerHTML = f ? careerFixtureHtml(f) : '';
+  $('cb-reset').textContent = T_('Start Fresh'); cbResetArmed = false;
+  storeMark($('cb-play'), 'coach', storeClubFree());
+  storeMark($('cb-skip'), 'coach', storeClubFree());
+}
+clubTap('cb-play', () => cbAt, () => hcSheetOpen());
+clubTap('cb-squad', () => cbAt, () => hcSquadOpen('view'));
+clubTap('cb-table', () => cbAt, () => clubTableOpen());
+clubTap('cb-info', () => cbAt, () => clubInfoOpen());
+clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
+clubTap('cb-back', () => cbAt, () => manageOpen('club'));
+$('cb-reset').addEventListener('click', e => {          // a second tap ends the club, as Head Coach's Start Fresh
+  if (careerTapEarly(e, cbAt)) return;
+  if (!cbResetArmed) { cbResetArmed = true; confirmArm(); $('cb-reset').textContent = T_('Tap Again to Start Fresh'); return; }
+  if (confirmSoon()) return;
+  cbResetArmed = false; clubEnd(); manageOpen('club');
+});
+
+/* ---------- the table ---------- */
+/* The league as it stands after the rounds you have played (Head Coach's table screen): the places that go up and down marked, your row
+   gold, at most about 12 rows in view and the rest a scroll away; then your results, the latest first. */
+function clubTableOpen() { renderClubTable(); careerShow('s-coach-table'); }
+function renderClubTable() {
+  const job = clubJob, i = clubYour(job), last = clubLastRound(job), rows = clubTable(job, i, last), n = rows.length, top = i === job.chain.length - 1;
+  $('hkt-eyebrow').textContent = sideName(clubSide(job)) + ' · ' + T_('Season {0}', job.year);
+  $('hkt-title').textContent = clubLeague(job);
+  const line = T_('{0} up, {1} down', top ? 0 : CLUB.up, CLUB.down); $('hkt-line').textContent = line; $('hkt-line').hidden = false;
+  const mark = k => (!top && k < CLUB.up ? ' up' : k >= n - CLUB.down ? ' down' : '');
+  const team = id => clubTeam(job, id);
+  const body = rows.map((r, k) => { const t = team(r.id); return `<tr class="${r.id === job.id ? 'me' : ''}${last ? mark(k) : ''}"><td class="rk">${last ? k + 1 : '–'}</td><td class="t"><span class="chip" style="--k:${HEX.test(t.kit) ? t.kit : '#888888'}"></span>${esc(sideName(t))}</td><td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td><td>${r.PD > 0 ? '+' : ''}${r.PD}</td><td>${r.BP}</td><td class="pts">${r.Pts}</td></tr>`; }).join('');
+  const fx = clubFixtures(job, i), res = [];
+  for (let r = last - 1; r >= 0 && res.length < 12; r--) {
+    const f = fx[r].findIndex(x => x.includes(job.id)); if (f < 0) continue;
+    const g = clubResult(job, i, r, f), p = fx[r][f];
+    if (g) res.push(`<div class="res me"><span class="h">${esc(sideName(team(p[0])))}</span><span class="sc">${g.hs} – ${g.as}</span><span>${esc(sideName(team(p[1])))}</span></div>`);
+  }
+  $('hkt-body').innerHTML = `<div class="tbl cb-tbl" data-scroll tabindex="0" role="region" aria-label="${esc(clubLeague(job))}"><table><thead><tr><th class="rk">#</th><th class="t">${T_('Team')}</th><th>${T_('P##played')}</th><th>${T_('W##won')}</th><th>${T_('D##drawn')}</th><th>${T_('L##lost')}</th><th>${T_('PD')}</th><th>${T_('BP')}</th><th>${T_('Pts')}</th></tr></thead><tbody>${body}</tbody></table></div>`
+    + (res.length ? `<div class="results" data-scroll tabindex="0" role="region" aria-label="${T_('Results')}"><div class="rd"><p class="eyebrow">${T_('Results')}</p>${res.join('')}</div></div>` : '');
+  careerFit($('s-coach-table'));
+}
+
+/* ---------- the club's own page ---------- */
+/* The board (its target, its mood and the rule it judges by), the seasons so far (the league, the place, up or down), the trophies and the
+   clubs you have coached. Each list at most about 12 rows in view, the rest a scroll away. */
+function clubInfoOpen() { ciAt = performance.now(); renderClubInfo(); careerShow('s-club-info'); }
+function renderClubInfo() {
+  const job = clubJob, me = clubSide(job), b = job.board || {}, own = clubOwn(job);
+  $('ci-eyebrow').textContent = clubLeague(job) + ' · ' + T_('Season {0}', job.year);
+  $('ci-title').textContent = sideName(me);
+  const kids = clubKindBoard(job), warn = !kids && !own && b.strikes > 0;
+  const rule = kids ? T_('On Kids the board only cheers.') : own ? T_('Your own club: the board never sacks you.') : warn ? T_('A warning stands: miss badly again and you are out.') : T_('Miss the target badly twice and you are out.');
+  const board = `<div class="hy-list"><p class="lbl">${T_('Board')}</p><ul class="ci-rows">
+      <li><span data-fit>${T_('Target')}</span><b data-fit>${esc(clubTargetText(b.target) || '–')}</b></li>
+      <li><span data-fit>${T_('Mood')}</span><b data-fit>${T_(CLUB_MOOD[clubMood(job)])}</b></li></ul><p class="ci-rule${warn ? ' warn' : ''}" data-fit="wrap">${esc(rule)}</p></div>`;
+  const hist = (job.history || []).slice().reverse().map(h => `<li><span>${esc(T_('Season {0}', h.year))}</span><span class="ci-l" data-fit>${esc(clubDivName(h.k))}</span><b>${h.place ? ordinal(h.place) : '–'}${h.move > 0 ? ' ▲' : h.move < 0 ? ' ▼' : ''}</b></li>`).join('');
+  const cups = (job.trophies || []).slice().reverse().map(t => `<li><span>${esc(T_('Season {0}', t.year))}</span><b data-fit>${esc(T_(t.name))}</b></li>`).join('');
+  const jobs = [...(job.jobs || []).map(j => ({ name:j.name, from:j.from, to:j.to })), { name:sideName(me), from:job.from || 1, to:null }].reverse().map(j => `<li><span data-fit>${esc(j.name)}</span><b data-fit>${esc(j.to ? T_('Seasons {0} to {1}', j.from, j.to) : T_('From Season {0}', j.from))}</b></li>`).join('');
+  const list = (lbl, rows) => `<ul class="ci-rows ci-hist" data-scroll tabindex="0" aria-label="${lbl}">${rows}</ul>`;   // each a scroll away past about 12 rows: a controller's ring and the keyboard's Tab land on it to scroll it
+  $('ci-body').innerHTML = `${board}<div class="hy-list"><p class="lbl">${T_('Seasons')}</p>${hist ? list(T_('Seasons'), hist) : `<p class="hy-none">${T_('Your first season.')}</p>`}</div>
+    <div class="hy-list"><p class="lbl">${T_('Trophies')}</p>${cups ? list(T_('Trophies'), cups) : `<p class="hy-none">${T_('None yet.##trophies')}</p>`}<p class="lbl ci-h2">${T_('Clubs Coached')}</p>${list(T_('Clubs Coached'), jobs)}</div>`;
+  careerFit($('s-club-info'));
+}
+clubTap('ci-back', () => ciAt, () => clubHubOpen());
+
+/* ---------- the season's end ---------- */
+/* The place and the record, promoted, relegated or champions, the target met or missed and what the board makes of it; Continue to the
+   close season (or, sacked, the three clubs that ask you). Past season 1's sixth game, the Full Game's (as a game is). */
+function renderClubEnd() {
+  const job = clubJob, out = clubOutcome(job), me = clubSide(job);
+  if (!out) return;
+  $('cv-shirt').innerHTML = `<span class="cr-shirt big">${jersey(me)}</span>`;
+  $('cv-eyebrow').textContent = sideName(me) + ' · ' + T_('Season {0}', job.year);
+  $('cv-title').textContent = clubOutcomeWord(out);
+  $('cv-title').classList.toggle('gold', out.champion || out.up);
+  $('cv-line').textContent = T_(CLUB_VERDICT[out.verdict]);
+  $('cv-line').classList.toggle('warn', out.verdict === 'warn' || out.verdict === 'sack');
+  const tiles = careerTile(T_('Place##table'), ordinal(out.place)) + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
+  $('cv-body').innerHTML = `<p class="hv-press">${esc(out.league)}</p><div class="cr-tiles" style="--n:4">${tiles}</div><p class="hv-press">${esc(pressSay(out.press[0]))}</p>`;
+  $('cv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(out.verdict === 'sack' ? T_('Find a New Club') : T_('Close Season'))}</span>`;
+  storeMark($('cv-go'), 'coach', clubOpen());
+  careerFit($('s-club-end'));
+}
+function clubOnGo() {                                  // Continue at the season's end: the Full Game's past season 1's six free games
+  if (!clubOpen()) { storeOpen({ mode:'unlock', feature:'coach', then:clubOnGo, msg:STORE_MSG.club, backTo:'Club' }); return false; }
+  const sacked = clubOutcome(clubJob)?.verdict === 'sack';
+  if (!clubAdvance()) return false;
+  if (sacked) menuSound('groan');
+  clubHubOpen(true);
+  return true;
+}
+clubTap('cv-go', () => ceAt, clubOnGo);
+clubTap('cv-back', () => ceAt, () => manageOpen('club'));
+clubTap('cv-table', () => ceAt, () => clubTableOpen());
+/* Start Season N on the close season's screen (Head Coach's, hcYearGo): the Full Game's, as Continue is. */
+function clubSeasonGo() {
+  if (!clubOpen()) { storeOpen({ mode:'unlock', feature:'coach', then:clubSeasonGo, msg:STORE_MSG.club, backTo:'Club' }); return false; }
+  if (!clubNewSeason()) return false;
+  clubHubOpen(true);
+  return true;
+}
+
+/* ---------- Skip Ahead (Head Coach's screens, a club's choices) ---------- */
+const CB_TO = { game:K_('Next Game##the next league game'), season:K_('End of Season') };   // its own Next Game: the Skill Games' is a mini-game in French
+function renderClubSkip() {
+  const job = clubJob, d = hkSkip, tap = (sel, f) => { for (const b of $(sel).querySelectorAll ? $(sel).querySelectorAll('button') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) f(b); }); };
+  $('hf-eyebrow').textContent = hcEyebrow(job);
+  $('hf-line').textContent = T_('Pick For Me picks and Instant plays every game.');
+  $('hf-ylbl').textContent = T_('Seasons##how many to skip ahead');
+  $('hf-to').innerHTML = Object.entries(CB_TO).map(([k, l]) => `<button class="btn hf-opt" data-to="${k}" aria-pressed="${d.to === k}"><span data-fit="wrap">${T_(l)}</span></button>`).join('');
+  $('hf-yrs').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="btn hf-opt" data-to="${n}" aria-pressed="${d.to === n}" aria-label="${esc(TN_(n, '{0} Season', '{0} Seasons'))}">${n}</button>`).join('');
+  $('hf-stops').innerHTML = Object.entries(CLUB_STOPS).map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('')
+    + `<p class="hf-always" data-fit="wrap">${T_('Always stops for a warning, the sack or the Full Game.')}</p>`;
+  tap('hf-to', b => { hkSkip.to = b.dataset.to; renderClubSkip(); });
+  tap('hf-yrs', b => { hkSkip.to = +b.dataset.to; renderClubSkip(); });
+  tap('hf-stops', b => { const k = b.dataset.stop; hkSkip.stops[k] = !hkSkip.stops[k]; renderClubSkip(); });
+  storeMark($('hf-go'), 'coach', storeClubFree());
+  careerFit($('s-coach-skip'));
+}
+function clubSkipGo() {
+  if (!clubOpen()) { storeOpen({ mode:'unlock', feature:'coach', then:hcSkipGo, msg:STORE_MSG.club, backTo:'Club' }); return false; }
+  const out = clubSkip(hkSkip.to, hkSkip.stops);
+  if (!out) { clubHubOpen(); return false; }
+  hkSkipped = out; hkSkipAt = performance.now();
+  renderClubSkipped(); careerShow('s-coach-skipped');
+  if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
+  return true;
+}
+function renderClubSkipped() {
+  const job = clubJob, o = hkSkipped, me = clubSide(job);
+  $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Season {0}', o.at.year) : T_('Season {0} to Season {1}', o.from.year, o.at.year));
+  const why = o.stops.map(x => pressSay(x.line));
+  $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
+  const rows = o.seasons.slice(-HK_SKIP_ROWS).map(s => `<tr><td>${esc(T_('Season {0}', s.year))}</td><td class="cb-lg">${esc(s.league)}</td><td${s.met ? '' : ' class="miss"'}>${ordinal(s.place)}${s.up ? ' ▲' : s.down ? ' ▼' : ''}</td><td>${s.w}-${s.d}-${s.l}</td></tr>`).join('');
+  const games = o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';
+  const line = (lbl, list, none) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, 4).join(', ')) + (list.length > 4 ? ' +' + (list.length - 4) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;
+  const cups = o.trophies.length ? [TN_(o.trophies.length, '{1} (Season {2})', '{1} (Seasons {2})', T_('League'), o.trophies.map(t => t.year).join(', '))] : [];
+  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || games ? `<table class="hg-res"><tbody>${rows || games}</tbody></table>` : `<p class="hy-none">${T_('No games played.')}</p>`}</div>
+    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+  careerFit($('s-coach-skipped'));
+}
+
+/* Escape is Back on club mode's own screens and on Head Coach's screens (a club's and a nation's), as a controller's B is (navBack): the one
+   Back in view (the review of Club 2: on the table, Skip Ahead, the team sheet and the squad Escape did nothing, though B went back). In the
+   club's name fields it leaves the field first; a card over the screen (the store's, the grown-up check, the Key) keeps its own Escape. A
+   game's result and Skip Ahead's summary have no Back: Escape there is left alone (the talks' list of the seven takes it, src/ui-coach.js). */
+const CLUB_SCREENS = ['s-manage', 's-club-new', 's-club', 's-club-end', 's-club-info'];
+const HC_BACK_SCREENS = ['s-coach-new', 's-coach', 's-coach-squad', 's-coach-sheet', 's-coach-end', 's-coach-close', 's-coach-player', 's-coach-skip', 's-coach-table'];
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return;
+  const on = [...CLUB_SCREENS, ...HC_BACK_SCREENS].find(id => $(id) && $(id).hidden === false); if (!on || [...document.querySelectorAll('.modal')].some(m => m.hidden === false)) return;
+  const a = document.activeElement;
+  if (a && (a.id === 'cw-name' || a.id === 'cw-code')) { if (e.preventDefault) e.preventDefault(); if (a.blur) a.blur(); return; }
+  const back = [...$(on).querySelectorAll('[data-back]')].find(b => !b.hidden && !(b.closest && b.closest('[hidden]')));
+  if (back) { if (e.preventDefault) e.preventDefault(); back.click(); }
+});
+
+/* the first controller press lands on the screen's main action */
+Object.assign(DEFAULT_FOCUS, { 's-manage':() => $(clubJob || !headCoach ? 'mg-club' : 'mg-nation'), 's-club-new':() => (cnDraft && cnDraft.own ? $('cw-name') : $('cw-go')), 's-club':() => $('cb-play'),
+  's-club-end':() => $('cv-go'), 's-club-info':() => $('ci-back') });

@@ -179,11 +179,12 @@ function clubCode(name, wish) {
    that floor's weakest club, under a code of its own (clubCode: the one asked for if no side has it, else one made from the name).
    null for a club in no pyramid or in another union's (a French coach never starts in Kent), or whose floor is too small to start in. p is
    the chain's pyramid (a union's own, South Africa's universities for South Africa too, or England's). */
-function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, seed = 1, kids = false, cat = 'men' } = {}) {
+function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, seed = 1, kids = false, cat = 'men', floor:at = null } = {}) {
   const W = clubWorld();
   let floor, mine = id;
   if (made && typeof made === 'object') {
-    floor = clubFloorFor({ union, county });
+    // the floor picked on the start screen (Club 2: its league stepper) when it is a start of the union's own pyramid, else the county's
+    floor = at && clubStartOk(at) && clubPyramidOk(union, clubDiv(at).p) ? at : clubFloorFor({ union, county });
     mine = clubCode(made.name, made.id);
   } else {
     const home = W.of.get(id);
@@ -199,11 +200,17 @@ function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, se
     const ids = chain[0].ids, out = ids.slice().sort((a, b) => rateOf(W.byId.get(a)) - rateOf(W.byId.get(b)) || (a < b ? -1 : 1))[0];
     ids[ids.indexOf(out)] = mine;
     ids.sort();   // as every division is kept (and read back), so year 1's fixtures are the same before and after a reload
-    made = { id:mine, name:clubMadeName(made.name, mine), row };
+    made = { id:mine, name:clubMadeName(made.name, mine), row, ...clubMadeKit(made) };
   } else made = null;
   return { union, p:clubDiv(floor).p, cat:cat === 'women' ? 'women' : 'men', kids:!!kids, seed:seed >>> 0, year:1, id:mine, made, chain, drift:{}, mine:{}, history:[] };
 }
 const clubMadeName = (name, id) => String(name || '').replace(/\s+/g, ' ').trim().slice(0, 24) || id;   // as cleanSide keeps a side's name
+/* A club of your own's colours (Club 2: Create Your Own Club's pieces, Create Team's): its shirt, trim and design, as kitClean keeps a team's. */
+function clubMadeKit(m) {
+  const hex = v => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null);
+  const out = { kit:hex(m && m.kit) || '#2050b0', trim:hex(m && m.trim) || '#f2efe6' };
+  return typeof kitClean === 'function' ? kitClean(m || {}, out) : { ...out, hoops:false };
+}
 /* ---------- strength ---------- */
 const clubBaseRow = (job, id) => (job.made && job.made.id === id ? job.made.row : clubBaseOf(clubWorld(), id)) || {};
 function clubRowOf(job, id) {
@@ -350,8 +357,10 @@ function clubSeasonEnd(job) {
 function clubWorldClean(w) {
   if (!w || typeof w !== 'object' || Array.isArray(w) || !Array.isArray(w.chain) || !w.chain.length) return null;
   const W = clubWorld(), id = typeof w.id === 'string' && /^[A-Z]{3}$/.test(w.id) ? w.id : null;   // a code as create gives it, never cut
-  const made = w.made && typeof w.made === 'object' && w.made.id === id && id && !W.byId.has(id)
-    ? { id, name:clubMadeName(w.made.name, id), row:Object.fromEntries(ABILITIES.map(([k]) => [k, clamp(+w.made.row?.[k] || 1, 1, 5)])) } : null;
+  // a club of your own: yours, or (Club 2) one you were sacked from, still playing in the chain under its own code
+  const mid = w.made && typeof w.made === 'object' && typeof w.made.id === 'string' && /^[A-Z]{3}$/.test(w.made.id) && !W.byId.has(w.made.id) ? w.made.id : null;
+  const made = mid && (mid === id || w.chain.some(c => c && Array.isArray(c.ids) && c.ids.includes(mid)))
+    ? { id:mid, name:clubMadeName(w.made.name, mid), row:Object.fromEntries(ABILITIES.map(([k]) => [k, clamp(+w.made.row?.[k] || 1, 1, 5)])), ...clubMadeKit(w.made) } : null;
   // the whole chain from a floor a job can start in to the top, each division CLUB.min to CLUB.max clubs (never fewer than the 2 up and 2
   // down it trades, or a club would rise and fall at once and the sizes drift)
   const keys = w.chain[0] && typeof w.chain[0].k === 'string' && clubStartOk(w.chain[0].k) ? clubChainKeys(w.chain[0].k) : [];

@@ -136,7 +136,19 @@ const hcCalendar = year => ['champ', year % HC_EVERY === 0 ? 'world' : 'summer']
 const hcSide = (t, cat) => catSide(cleanSide(t), cat);   // a side for the window's copy: whole pips, named for its category
 const hcMan = (hc, id) => (hc && Array.isArray(hc.pool) ? hc.pool.find(m => m.id === id) || null : null);
 const hcSquadMen = hc => (hc && Array.isArray(hc.squad) ? hc.squad.map(id => hcMan(hc, id)).filter(Boolean) : []);
-const hcOpen = () => typeof storeHas !== 'function' || storeHas('coach') || (typeof storeCoachFree === 'function' && storeCoachFree());   // the Full Game's, or year 1's Championship
+/* Club mode (Club 2, src/club.js): a club job (clubJob, the save's field club) is shaped as this one is (pool, nid, squad, sheet, pref, layer,
+   live, skip, talk, seed, year, stage), so the team sheet, a game (a Test here), the talks, the checkpoint of a game left early and the men's
+   rules (coach-squad.js) run on it unchanged. hcJob() is the job in use: a game's own while one is under way (M.hc.club), else the club while
+   club mode's screens are up (hcClubMode, set by src/ui-club.js and cleared by the national hub), else the national job (headCoach). The
+   national job's own steps (Squad Day, a window's end, the close season, Skip Ahead) read headCoach alone. */
+let hcClubMode = false;
+const hcIsClub = hc => !!(hc && Array.isArray(hc.chain));
+function hcJob() {
+  const club = typeof clubJob !== 'undefined' ? clubJob : null;
+  if (M && M.hc && typeof M.hc.club === 'boolean') return (M.hc.club ? club : headCoach) || null;
+  return (hcClubMode ? club : headCoach) || null;
+}
+const hcOpen = () => (hcIsClub(hcJob()) ? typeof clubOpen !== 'function' || clubOpen() : typeof storeHas !== 'function' || storeHas('coach') || (typeof storeCoachFree === 'function' && storeCoachFree()));   // the Full Game's, or year 1's Championship (a club's: its first six league games, clubOpen)
 const hcLocked = () => typeof storeLive === 'function' && storeLive() && !hcOpen();
 /* A new job (not yet saved): o = { nat, cat, seed }. The pool is made from the seed; its first window opens at Squad Day. */
 function hcNew(o) {
@@ -191,6 +203,7 @@ function hcOpenWindow(hc) {
    the window, draws nothing. */
 function hcAhead(hc) {
   if (!hc || (hc.stage !== 'squad' && hc.stage !== 'tests')) return null;
+  if (hcIsClub(hc)) return typeof clubAhead === 'function' ? clubAhead(hc) : null;   // a club's next league game (src/club.js)
   let f = null;
   if (hc.season) {
     const c = hc.season;
@@ -211,7 +224,7 @@ function hcAhead(hc) {
    knock served, nobody past Tired, a sheet picked by hand dropped and, on Squad Day, the 12 Pick For Me's. True when anything changed. */
 const hcKidsOn = () => typeof kidsLevel === 'function' && !!kidsLevel();
 function hcKids(hc) {
-  hc = hc || headCoach;
+  hc = hc || hcJob();
   if (!hc || !hcKidsOn() || !Array.isArray(hc.pool)) return false;
   let moved = false;
   for (const m of hc.pool) { if (m.knock) { m.knock = false; moved = true; } if (m.fit > 1) { m.fit = 1; moved = true; } }
@@ -254,7 +267,7 @@ function hcSheetOk(hc, s) {
 }
 const hcFreeCount = hc => hcSquadMen(hc).filter(hcFree).length;
 function hcPickForMe(hc) {                             // the seven, captain and kicker Pick For Me makes from the 12
-  const men = hcSquadMen(hc), xi = hcPickSeven(men);
+  const men = hcSquadMen(hc), xi = hcIsClub(hc) && typeof clubPickSeven === 'function' ? clubPickSeven(men) : hcPickSeven(men);   // a club's: a man on a long run of starts rested where another is close (src/club.js)
   for (let s = 1; s <= HC.xi; s++) if (!xi[s - 1]) xi[s - 1] = men.filter(m => !xi.includes(m)).sort((a, b) => hcRating(b, s) - hcRating(a, s))[0] || null;   // more knocked than the 12 can cover: one plays on
   const ids = xi.map(m => m && m.id);
   return { xi:ids, c:(hcPickCaptain(xi) || {}).id, k:(hcPickKicker(xi) || {}).id };
@@ -262,7 +275,7 @@ function hcPickForMe(hc) {                             // the seven, captain and
 /* The sheet for the next Test: the one set, else Pick For Me's with the captain and kicker you last picked yourself where they are in its
    seven (hc.pref: a choice made once stays for every Test, the review, 2026-12-20). On Kids, Pick For Me's alone. */
 function hcSheet(hc) {
-  hc = hc || headCoach;
+  hc = hc || hcJob();
   if (!hc) return null;
   const kids = hcKidsOn();
   if (!kids && hc.sheet && hcSheetOk(hc, hc.sheet)) return { xi:hc.sheet.xi.slice(), c:hc.sheet.c, k:hc.sheet.k };
@@ -272,14 +285,14 @@ function hcSheet(hc) {
 }
 /* Pick For Me on the team sheet: its seven, captain and kicker, and your own picks of captain and kicker forgotten. */
 function hcAuto() {
-  const hc = headCoach;
+  const hc = hcJob();
   if (practice || !hc || hc.stage !== 'tests') return false;
   hc.pref = { c:null, k:null };
   return hcSheetSet(hcPickForMe(hc));
 }
 function hcSheetMen(hc, s) { return { xi:s.xi.map(id => hcMan(hc, id)), c:hcMan(hc, s.c), k:hcMan(hc, s.k) }; }
 function hcSheetSet(s) {
-  const hc = headCoach;
+  const hc = hcJob();
   if (practice || !hc || hc.stage !== 'tests' || !hcSheetOk(hc, s)) return false;
   hc.sheet = { xi:s.xi.slice(), c:s.c, k:s.k };
   save();
@@ -288,7 +301,7 @@ function hcSheetSet(s) {
 /* Man id into shirt (1 to 7): swapped with the shirt he had, else in for the man there. A captain or kicker left out is replaced by Pick
    For Me's choice among the new seven. */
 function hcSwap(shirt, id) {
-  const hc = headCoach, s = hc && hcSheet(hc);
+  const hc = hcJob(), s = hc && hcSheet(hc);
   if (!s || hc.stage !== 'tests' || !Number.isInteger(shirt) || shirt < 1 || shirt > HC.xi || !(hc.squad || []).includes(id) || !hcFree(hcMan(hc, id))) return false;
   const at = s.xi.indexOf(id), was = s.xi[shirt - 1];
   s.xi[shirt - 1] = id; if (at >= 0) s.xi[at] = was;
@@ -297,10 +310,10 @@ function hcSwap(shirt, id) {
   if (!s.xi.includes(s.k)) s.k = hcPickKicker(men).id;
   return hcSheetSet(s);
 }
-function hcCaptainSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.c = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), c:id }; save(); return true; }
-function hcKickerSet(id) { const hc = headCoach, s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.k = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), k:id }; save(); return true; }
+function hcCaptainSet(id) { const hc = hcJob(), s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.c = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), c:id }; save(); return true; }
+function hcKickerSet(id) { const hc = hcJob(), s = hc && hcSheet(hc); if (!s || !s.xi.includes(id)) return false; s.k = id; if (!hcSheetSet(s)) return false; hc.pref = { ...(hc.pref || {}), k:id }; save(); return true; }
 /* The two or three men a shirt can have from the 12, best first, with their rating there: the shirt picker. */
-function hcShirtOptions(shirt, hc = headCoach) { return hc ? hcShirtMen(hcSquadMen(hc), shirt).map(m => ({ id:m.id, rating:hcRating(m, shirt) })) : []; }
+function hcShirtOptions(shirt, hc = hcJob()) { return hc ? hcShirtMen(hcSquadMen(hc), shirt).map(m => ({ id:m.id, rating:hcRating(m, shirt) })) : []; }
 /* The squad's mood, -1 to 1: its form, the captain's counted twice. */
 function hcMood(hc, s) {
   const men = hcSquadMen(hc), c = s ? hcMan(hc, s.c) : null;
@@ -311,13 +324,14 @@ function hcMood(hc, s) {
 const hcMoodNow = (hc, s) => clamp(hcMood(hc, s) + hcTalkV(hc), -1, 1);
 /* The seven's abilities with the mood they kick off with, or with mood (-1 to 1) where one is given: a half-time talk's, for what is left
    of a Test left after it (hcResolveLive). */
-function hcBlend(hc, s, mood = null) { hc = hc || headCoach; s = s || hcSheet(hc); const men = hcSheetMen(hc, s); return hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)); }
+function hcBlend(hc, s, mood = null) { hc = hc || hcJob(); s = s || hcSheet(hc); const men = hcSheetMen(hc, s); return hcBlendOf(men.xi, men.c, Number.isFinite(mood) ? clamp(mood, -1, 1) : hcMoodNow(hc, s)); }
 /* Your side for this Test: the window's copy (its name, kit and code) with the seven's abilities. hc marks it, so this week's real Form
    (realSide, src/results.js) never moves a squad of made-up men. */
 const hcSideFor = (hc, f, s, mood = null) => ({ ...f.teams[f.user], ...hcBlend(hc, s, mood), hc:true });
 /* The side as the seven you have picked would play now, for the hub's Overall (the nation's own row was shown until Head Coach v2): the
    next Test's sheet while there is a 12, else Pick For Me's seven from the whole pool with its captain, the squad's mood level. */
 function hcSevenSide(hc) {
+  if (hcIsClub(hc)) return clubSevenSide(hc);          // a club's (src/club.js)
   const me = hcNation(hc); if (!me) return null;
   const side = catSide(me, hcCat(hc));
   if (hc.squad && hcSquadOk(hc, hc.squad)) return { ...side, ...hcBlend(hc, hcSheet(hc)), hc:true };
@@ -327,7 +341,7 @@ function hcSevenSide(hc) {
 
 /* ---------- a Test ---------- */
 function hcPlay() {                                    // Play on the team sheet
-  const hc = headCoach, f = hcAhead(hc);
+  const hc = hcJob(), f = hcAhead(hc);
   if (practice || !f || hc.stage !== 'tests' || !hcOpen()) return false;
   hcKids(hc);
   const s = hcSheet(hc);
@@ -344,7 +358,8 @@ function hcPlay() {                                    // Play on the team sheet
 function hcArm(hc, s, f) {
   if (!M || !hc) return;
   const men = hcSheetMen(hc, s), kn = s.xi.indexOf(s.k) + 1;
-  M.hc = { ids:s.xi.slice(), c:s.c, k:s.k, kind:f.kind, round:f.round, names:men.xi.map(hcName), stars:hcStarsOf(men.xi), done:false, mood:hcMoodNow(hc, s), talk:null };   // mood: the one it kicked off with (a half-time talk moves it, hcHalfTalk)
+  M.hc = { ids:s.xi.slice(), c:s.c, k:s.k, kind:f.kind, round:f.round, names:men.xi.map(hcName), stars:hcStarsOf(men.xi), done:false, mood:hcMoodNow(hc, s), talk:null,
+    club:hcIsClub(hc), job:hcIsClub(hc) ? 'club' : 'nation' };   // club: a club's league game (hcJob reads the job from it while the game is under way)   // mood: the one it kicked off with (a half-time talk moves it, hcHalfTalk)
   M.hc.kickerP = M.players.find(p => p.team === 0 && p.n === kn) || null;
   M.hc.kickNat = { ...M.nat[0], kicking:hcManAbility(men.k, kn, 'kicking') };
   M.pressStats = {};
@@ -356,7 +371,7 @@ const hcManName = n => (M && M.hc && Array.isArray(M.hc.names) ? M.hc.names[n - 
 const hcTeamStars = () => (M && M.hc && M.hc.stars instanceof Map ? M.hc.stars : new Map());
 /* Full time in a played Test (finishMatch): the result in, the men moved on. */
 function hcRecordResult() {
-  const hc = headCoach, f = hcAhead(hc);
+  const hc = hcJob(), f = hcAhead(hc);
   if (!hc || !f || !M || !M.hc || M.demo || M.two || practice || M.hc.done || hc.stage !== 'tests' || f.kind !== M.hc.kind || f.round !== M.hc.round) return false;
   M.hc.done = true;
   hc.live = null;                                      // played through: nothing to finish without you
@@ -371,7 +386,7 @@ function hcRecordResult() {
    Watch's own Test (Stage 5 shows this same seeded Test: watching with no input is the Instant result), or 'play', the tools' stand-in for a
    Test played right through (tools/coach-talks.mjs's growth gate; the team sheet's Play plays the match itself). Nothing else differs. */
 function hcSim(as = 'instant') {
-  const hc = headCoach, f = hcAhead(hc), layer = ['play', 'watch'].includes(as) ? as : 'instant';
+  const hc = hcJob(), f = hcAhead(hc), layer = ['play', 'watch'].includes(as) ? as : 'instant';
   if (practice || !f || hc.stage !== 'tests' || !hcOpen() || hc.live) return null;
   hcKids(hc);
   const s = hcSheet(hc), seed = hcSeedFor(hc, f.kind, f.round);
@@ -440,7 +455,7 @@ function hcTalkDraw(seed, salt, fit, up) {
 }
 /* The half-time talk is open: a Test you are playing (hc.live is this Test), at its half-time break, not yet given. Kids too. */
 function hcHalfTalkOn() {
-  const hc = headCoach, H = M && M.hc, L = hc && hc.live;
+  const hc = hcJob(), H = M && M.hc, L = hc && hc.live;
   return !!(H && !H.done && !H.talk && !M.demo && !M.two && !practice && M.phase === 'break' && M.half === 1 && L && L.kind === H.kind && L.round === H.round);
 }
 /* The half-time talk (id: HC_HALF's). Its mood for the second half: the side's abilities blended again from the seven as they kicked off,
@@ -448,7 +463,7 @@ function hcHalfTalkOn() {
    mood the second half is played with (hm), so a Test left later is finished with that same mood. { id, out, fit, twice, d }, or null. */
 function hcHalfTalk(id) {
   if (!hcHalfTalkOn() || !HC_HALF[id]) return null;
-  const hc = headCoach, H = M.hc;
+  const hc = hcJob(), H = M.hc;
   hc.talk = hcTalkClean(hc.talk);
   const fit = hcTalkFit(id, M.score[0] - M.score[1]), twice = id === 'keep' && hc.talk.last === 'praise';
   const out = hcTalkDraw(hcSeedFor(hc, H.kind, H.round), HC_TALK.salt[id], fit);
@@ -473,14 +488,14 @@ function hcHalfTalk(id) {
   return H.talk;
 }
 /* The full-time words are open: the last Test's card is one you played right through (or watched), and nothing said yet. */
-const hcCommentOn = () => !practice && !!headCoach && !!(hcLast && hcLast.talk && !hcLast.talk.said);
+const hcCommentOn = () => !practice && !!hcJob() && !!(hcLast && hcLast.talk && !hcLast.talk.said);
 /* Full-time words (kind: HC_SAY's; id: one of the seven, for A Quiet Word). Praise and Demand More set the next Test's mood (hc.talk.v),
    half as far for praise straight after praise. A quiet word moves his form a step, judged on how he played: his count against the seven's
    mean (hcDeeds) and his form, a poor game the right time for it and a good one the wrong time; a second in a row with him halves the
    chance it lands. A backfire with a man already at the bottom of his form takes HC_TALK.spill off the next Test's mood instead.
    { kind, id, out, fit, twice, spill }, or null. */
 function hcComment(kind, id) {
-  const hc = headCoach, C = hcLast && hcLast.talk;
+  const hc = hcJob(), C = hcLast && hcLast.talk;
   if (!hcCommentOn() || !HC_SAY[kind]) return null;
   hc.talk = hcTalkClean(hc.talk);
   let fit, twice, out, spill = false;
@@ -511,7 +526,7 @@ function hcComment(kind, id) {
 /* What a talk's reaction line says (pressLine, shown with pressSay): how it landed, and a repeat's note. half: the half-time talk's. */
 function hcTalkLines(said, half) {
   if (!said) return [];
-  const name = said.id != null ? hcName(hcMan(headCoach, said.id)) : '';
+  const name = said.id != null ? hcName(hcMan(hcJob(), said.id)) : '';
   const first = said.kind === 'word' ? pressLine(said.out > 0 ? HC_TALK_LINES.wordUp : said.out < 0 ? HC_TALK_LINES.wordDown : HC_TALK_LINES.wordNone, name)
     : pressLine(said.out > 0 ? HC_TALK_LINES[half ? said.id : said.kind] : said.out < 0 ? (half ? HC_TALK_LINES.halfDown : HC_TALK_LINES.fullDown) : HC_TALK_LINES.none);
   const lines = said.spill ? [first, pressLine(HC_TALK_LINES.fullDown)] : [first];   // a quiet word's backfire the squad felt
@@ -543,7 +558,7 @@ function hcLiveShare() {
    quit. at: the least share it may say (half time's 0.5, golden point's start 1), as the share is held at the hooter's through the last
    play (hcPeriodShare). In golden point L.g is the share of it played. Saved. Only a Head Coach Test that is still this job's next one and not yet recorded. */
 function hcLiveMark(at) {
-  const hc = headCoach, L = hc && hc.live;
+  const hc = hcJob(), L = hc && hc.live;
   if (!M || !M.hc || M.hc.done || M.demo || M.two || practice || !L || L.kind !== M.hc.kind || L.round !== M.hc.round) return false;
   Object.assign(L, { us:M.score[0], them:M.score[1], ut:M.tries[0], tt:M.tries[1], t:Math.max(L.t, +at || 0, Math.round(hcLiveShare()*1000)/1000), len:M.halfLen });   // len: a half's length, for the last play's share (hcResolveLive)
   L.ps = hcLivePlayed(M.pressStats);                   // what each man has done so far (pressCredit), so a Test left is judged on all of it
@@ -566,7 +581,7 @@ function hcLivePlayed(stats) {
    half time, and that time was played again by the sim (the review, 21 Dec 2026). Draws nothing. */
 const HC_LIVE_STEP = 0.05;
 function hcLiveTick() {
-  const L = headCoach && headCoach.live;
+  const J = hcJob(), L = J && J.live;
   if (L && M && M.hc && !M.hc.done && (L.len == null || M.score[0] !== L.us || M.score[1] !== L.them || M.tries[0] !== L.ut || M.tries[1] !== L.tt || hcLiveShare() - L.t >= HC_LIVE_STEP)) hcLiveMark();   // the first step marks the half's length too
 }
 /* A played Test left before full time, finished without you: the fixture's own match model (another stream of its seed, so it is never the
@@ -577,7 +592,7 @@ function hcLiveTick() {
    to golden point, the model's own or, when your score was cut at your hooter, played whole from another stream. hc.live cleared. The card (left: true), or null with nothing to finish (a checkpoint that is
    not the next Test's is dropped). */
 function hcResolveLive(hc) {
-  hc = hc || headCoach;
+  hc = hc || hcJob();
   const L = hc && hc.live, f = hcAhead(hc);
   if (!L) return null;
   if (L.w) return hcWatchResolve(hc, true);           // a Test being watched: its lever log played out, exactly as watching on (Stage 5)
@@ -627,7 +642,8 @@ function hcLiveLoad() {
    the player of the match and the news. o.stats: the played Test's count by shirt (pressCredit), or null for a simmed one. */
 function hcRecord(hc, f, r, o) {
   const home = f.home === f.user, hs = home ? r.us : r.them, as = home ? r.them : r.us, ht = home ? r.ut : r.tt, at = home ? r.tt : r.ut;
-  if (f.kind === 'champ') {
+  if (f.kind === 'club') clubRecordGame(hc, f, { hs, as, ht, at });   // a club's league game: its table and its next round (src/club.js)
+  else if (f.kind === 'champ') {
     const c = hc.season, { pair } = userFixture(c), rd = [{ h:pair[0], a:pair[1], hs, as, ht, at }];
     for (const p of c.fixtures[c.round]) if (p !== pair) rd.push(simMatch(c, p[0], p[1]));
     c.results.push(rd); c.round++;
@@ -639,7 +655,7 @@ function hcRecord(hc, f, r, o) {
     const m = (hc.cup.results[f.round] || []).find(x => (x.h === f.user || x.a === f.user) && x.w != null);
     if (m) { res = m.w === f.user ? 1 : -1; by = m.by || null; }
   }
-  const men = hcSheetMen(hc, o.s), xi = men.xi.filter(Boolean), layer = o.layer || 'instant', kids = hcKidsOn();
+  const men = hcSheetMen(hc, o.s), xi = men.xi.filter(Boolean), layer = o.layer || 'instant', kids = hcKidsOn(), club = hcIsClub(hc), NL = club && typeof CLUB_NEWS !== 'undefined' ? CLUB_NEWS : HC_NEWS_LINES;   // a club's news says games, never caps or Tests
   const stats = o.stats || (o.model ? o.model.deeds : null);   // what each player did: a played Test's count (pressCredit), else the match model's (Stage 4)
   const lines = { debut:[], knock:[], caps:[], form:[] }, upBefore = new Set(xi.filter(m => m.form === 1));
   for (const m of hc.pool) if (!xi.includes(m)) m.rs = 0;   // a Test off (or out of the 12): his run of starts ends
@@ -648,8 +664,8 @@ function hcRecord(hc, f, r, o) {
     m.rs = kids ? 0 : Math.min(99, (m.rs | 0) + 1);   // his starts in a row, for a season's tiredness (the match model's load); never on Kids
     if (!kids && layer === 'play') m.sp = (m.sp | 0) + 1;   // a start under Play or Watch speeds his growth (hcGrowth); never on Kids
     if (!kids && layer === 'watch') m.sw = (m.sw | 0) + 1;
-    if (m.caps === 1) { lines.debut.push(pressLine(HC_NEWS_LINES.debut, hcName(m))); hc.totals.debuts++; }
-    else if (HC.caps.includes(m.caps)) lines.caps.push(pressLine(HC_NEWS_LINES.caps, hcName(m), m.caps));
+    if (m.caps === 1) { lines.debut.push(pressLine(NL.debut, hcName(m))); hc.totals.debuts++; }
+    else if (HC.caps.includes(m.caps)) lines.caps.push(pressLine(NL.caps, hcName(m), m.caps));
   }
   const perf = stats ? hcDeeds(men.xi, stats) : null;   // each man's count against the seven's mean, for a quiet word (hcComment)
   // form from what each man did, played or in the match model, by the same rule (Stage 4: hcFormSimmed, which rolled it on his rating and
@@ -657,7 +673,7 @@ function hcRecord(hc, f, r, o) {
   if (stats) hcFormPlayed(men.xi, stats, res);
   if (stats) men.xi.forEach((m, i) => { const row = m && stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
-  for (const m of hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(HC_NEWS_LINES.knock, hcName(m)));   // no knock in the window's last Test: the break serves it
+  for (const m of club ? clubFitness(hcSquadMen(hc), xi, !!hcAhead(hc)) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
   const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
   hc.sheet = null;
   if (!hcAhead(hc)) hc.stage = 'done';
@@ -666,7 +682,7 @@ function hcRecord(hc, f, r, o) {
   if (pom.id != null) hcTally(hcMan(hc, pom.id), [0, 0, 0, 1]);
   hc.talk = hcTalkClean(hc.talk); hc.talk.v = 0;        // your last full-time words were for this Test: used
   hcLast = { kind:f.kind, label:f.label, round:f.round, home, us:r.us, them:r.them, ut:r.ut, tt:r.tt, res, by, opp:f.teams[f.opp].name, sim:!o.stats, sides:[f.teams[f.user], f.teams[f.opp]],
-    pom:pom.line, pomId:pom.id, news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS) };
+    pom:pom.line, pomId:pom.id, news:[...lines.debut, ...lines.knock, ...lines.caps, ...lines.form].slice(0, HC_NEWS), ...(club ? { league:f.league || '' } : null) };
   if (layer !== 'instant') hcLast.talk = { seed:hcSeedFor(hc, f.kind, f.round), res, margin:r.us - r.them, xi:xi.map(m => m.id), perf, said:null };   // the full-time words are open (hcComment)
   return hcLast;
 }
@@ -832,7 +848,7 @@ function hcRepair(hc) {
 function hcBack() { if (typeof hcAfterMatch === 'function') hcAfterMatch(); else goHome(); }
 /* Rename a man (Name Your Squad's rules: a surname up to 12 letters, a nickname up to 10, each passing nameOk; '' takes it off). */
 function hcRename(id, s, k) {
-  const hc = headCoach, m = hcMan(hc, id);
+  const hc = hcJob(), m = hcMan(hc, id);
   if (practice || !m) return false;
   const r = nameText(s, SQUAD_SURNAME), n = nameText(k, SQUAD_NICK);
   if ((r && !nameOk(r)) || (n && !nameOk(n))) return false;
@@ -1006,7 +1022,7 @@ function hcTestsClean(t, nat) {
 /* A played Test's checkpoint as saved (hcPlay, hcLiveMark), or null: its kind and round, the score so far (your side first), the share of
    the match played, and the sheet it kicked off with (dropped, Pick For Me's is used, when it is no longer a sheet of the 12). */
 function hcLiveClean(L, hc) {
-  if (!L || typeof L !== 'object' || Array.isArray(L) || !['champ', 'summer', 'world'].includes(L.kind)) return null;
+  if (!L || typeof L !== 'object' || Array.isArray(L) || !['champ', 'summer', 'world', 'club'].includes(L.kind)) return null;   // club: a club's league game (src/club.js)
   const round = hcIntOf(L.round, 0, 99), us = ptsOf(L.us), them = ptsOf(L.them), ut = ptsOf(L.ut), tt = ptsOf(L.tt), t = Number.isFinite(L.t) ? clamp(L.t, 0, 1) : 0;
   if (round == null || us == null || them == null || ut == null || tt == null) return null;
   const S = L.s && typeof L.s === 'object' ? L.s : null, s = S && Array.isArray(S.xi) && hcSheetOk(hc, S) ? { xi:S.xi.slice(), c:S.c, k:S.k } : null;
