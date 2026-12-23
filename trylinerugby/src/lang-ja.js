@@ -2515,6 +2515,8 @@ LANG_WORDS.ja = {
   "A Top-Three Contract Ends":"主力3人の契約満了",
   "The season ended in the red":"シーズンが赤字で終了",
   "{0}: contract ending":"{0}：契約満了",
+  "The Market Opens":"移籍市場が開く",
+  "The market is open":"移籍市場が開きました",
   "Money: {0} · This Season {1}":"資金：{0}・今シーズン {1}",
   "Money##the club money":"資金",
   "Money":"資金",

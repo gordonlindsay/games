@@ -31,7 +31,7 @@ let now = Date.UTC(2026, 11, 22); Date.now = () => (now += 997);
 const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
 const K = ['pace', 'power', 'handling', 'kicking', 'stamina'], rate = t => K.reduce((a, k) => a + (+t[k] || 0), 0);
 const settings = D.settings(); settings.played = 99; settings.half = 0; settings.diff = 1; settings.kids = false;
-const OFF = { move:false, star:false, youth:false, deal:false };
+const OFF = { move:false, star:false, youth:false, deal:false, market:false };
 const fresh = (o = {}) => { C.job = null; H.set(null); const j = C.start({ union:'ENG', county:'SUR', seed:5, ...o }); C.mode = true; return j; };
 const bottomOffer = (union, seed, county) => C.offersAt(C.floorFor({ union, county }), seed)[0];
 const lose = job => { let g = 0; while (job.stage === 'tests' && g < 60) { H.recordAs(job, H.ahead(job), { us:0, them:40, ut:0, tt:6 }, { s:H.sheet(job), stats:null, layer:'instant' }); g++; } return g; };   // every game left lost 40-0, so a side is last by its results, never by a seed's luck: skills of 1 alone finished 8th of 11 at seed 6 as this was written and 3rd once the nation's fitness rule moved the draws (23 Dec 2026)
@@ -424,7 +424,7 @@ await (async () => {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
       const page = await ctx.newPage(); await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
       await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
-      await page.evaluate(() => { const C = window.__tryline.club; window.__tryline.debug.goHome(); C.start({ union:'ENG', county:'SUR', seed:5, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } }); const H = window.__tryline.coach; H.set(H.create({ nat:'WAL', cat:'men', seed:1 })); /* a nation coached: no Call stops the skip (Club 3) */ const off = { move:false, star:false, youth:false, deal:false }; C.skip(5, off); C.skip(4, off); C.hubOpen(); });
+      await page.evaluate(() => { const C = window.__tryline.club; window.__tryline.debug.goHome(); C.start({ union:'ENG', county:'SUR', seed:5, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } }); const H = window.__tryline.coach; H.set(H.create({ nat:'WAL', cat:'men', seed:1 })); /* a nation coached: no Call stops the skip (Club 3) */ const off = { move:false, star:false, youth:false, deal:false, market:false }; C.skip(5, off); C.skip(4, off); C.hubOpen(); });
       await tap(page, 'cb-info'); await wait(650);
       const list = () => page.evaluate(() => { const b = document.querySelector('#ci-body .ci-hist'); return { n:b.children.length, over:b.scrollHeight > b.clientHeight + 1, end:b.scrollTop >= b.scrollHeight - b.clientHeight - 1 }; });
       let L = await list(), presses = 0; const L0 = L;

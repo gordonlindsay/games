@@ -2515,6 +2515,8 @@ LANG_WORDS.es = {
   "A Top-Three Contract Ends":"Vence el contrato de un top 3",
   "The season ended in the red":"La temporada acabó en números rojos",
   "{0}: contract ending":"{0}: fin de contrato",
+  "The Market Opens":"Se abre el mercado",
+  "The market is open":"El mercado está abierto",
   "Money: {0} · This Season {1}":"Dinero: {0} · Esta temporada {1}",
   "Money##the club money":"Dinero",
   "Money":"Dinero",

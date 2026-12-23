@@ -345,10 +345,10 @@ function renderClubSkip() {
   $('hf-ylbl').textContent = T_('Seasons##how many to skip ahead');
   $('hf-to').innerHTML = Object.entries(CB_TO).map(([k, l]) => `<button class="btn hf-opt" data-to="${k}" aria-pressed="${d.to === k}"><span data-fit="wrap">${T_(l)}</span></button>`).join('');
   $('hf-yrs').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="btn hf-opt" data-to="${n}" aria-pressed="${d.to === n}" aria-label="${esc(TN_(n, '{0} Season', '{0} Seasons'))}">${n}</button>`).join('');
-  // both jobs: the nation's own three as well (seven switches with the contract's, Club 4), and what always stops it under the seasons, so
+  // both jobs: the nation's own three as well (eight switches with the contract's, Club 4, and the market's, Club 5), and what always stops it under the seasons, so
   // they fit at 568x320 (the layout: styles.css, Club 4)
   const both = clubLinked(), always = clubMoneyBand(job) === 'full' ? T_('Always stops for the Call, a warning, the sack, a season in the red or the Full Game.') : T_('Always stops for the Call, a warning, the sack or the Full Game.');
-  const stops = [...Object.entries(CLUB_STOPS).filter(([k]) => k !== 'deal' || clubHasMoney(job)), ...(both ? CLUB_NAT_STOPS.map(k => [k, HC_STOPS[k]]) : [])];
+  const stops = [...Object.entries(CLUB_STOPS).filter(([k]) => !['deal', 'market'].includes(k) || clubHasMoney(job)), ...(both ? CLUB_NAT_STOPS.map(k => [k, HC_STOPS[k]]) : [])];
   $('hf-always').textContent = always; $('hf-always').hidden = false; $('s-coach-skip').classList.toggle('hf-both', true);   // a club's, one job or both: laid out to fit at 568x320
   $('hf-stops').innerHTML = stops.map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('');
   tap('hf-to', b => { hkSkip.to = b.dataset.to; renderClubSkip(); });

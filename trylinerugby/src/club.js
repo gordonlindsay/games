@@ -2,7 +2,7 @@
    Club mode, Club 2: a playable season (the plan's PR 7 in docs/head-coach/, as the owner's decisions of 21 Dec 2026 amend it).
    The league engine is Club 1's (src/club-world.js); this is the job that plays it, and src/ui-club.js its screens. Club 3
    (src/club-call.js) adds Union Watch, the Call and the one calendar of both jobs; the money is Club 4's (src/club-money.js: income, wages,
-   contracts, the board's money target). No transfers, staff or ground yet (Club 5 and 6).
+   contracts, the board's money target), the transfer market Club 5's (src/club-market.js). No staff or ground yet (Club 6).
 
    The job (clubJob, the save's field club, cleaned by cleanClub; null with none) is the world's (clubWorldNew: the union, the pyramid, the
    chain, the drift, your results) and the men's, shaped as the national job is (pool, nid, squad, sheet, pref, layer, live, skip, talk, seed,
@@ -34,7 +34,7 @@
    - Skip Ahead (clubSkip): to the next game, the season's end, or 1 to 5 seasons, its assistant picking every seven (Pick For Me), Instant
      playing every game, close seasons running themselves (its contracts: clubAssist). It stops for the board's warning and the sack
      (always), a season ended in the red (always), the Full Game's refusal (always), and, each switchable, promotion or relegation, a
-     special skill earned, a 3-star youngster arriving, and the contract of one of the squad's best three running out.
+     special skill earned, a 3-star youngster arriving, the contract of one of the squad's best three running out, and the market opening.
    - The store: club mode is the Full Game's ('coach'), the first 6 league games of season 1 free on every tier (storeClubFree); the club is
      then kept, locked, as a national job is.
    Seams for later stages: Stage 6a's Under-20s and retirement (youthIntake, youthPromote, retireRoll
@@ -50,10 +50,10 @@ const CLUB_NEWS = { debut:K_('First game for {0}'), caps:K_('{0} reaches {1} gam
 const CLUB_VERDICT = { met:K_('The board is pleased.'), missed:K_('The board expected more.'), warn:K_('The board has given you a warning.'),
   sack:K_('The board has sacked you.'), kids:K_('The club is proud of the season.'), own:K_('The members want more next season.') };
 const CLUB_SKIP_TO = ['game', 'season', 1, 2, 3, 4, 5];
-const CLUB_STOPS = { move:K_('Promoted or Relegated'), star:K_('A Special Skill Earned'), youth:K_('A 3-Star Youngster Arrives'), deal:K_('A Top-Three Contract Ends') };
+const CLUB_STOPS = { move:K_('Promoted or Relegated'), star:K_('A Special Skill Earned'), youth:K_('A 3-Star Youngster Arrives'), deal:K_('A Top-Three Contract Ends'), market:K_('The Market Opens') };
 const CLUB_STOP_LINES = { move:K_('Stopped for promotion or relegation'), star:K_('{0} has earned a special skill'), youth:K_('{0} has joined, a 3-star youngster'), u20:K_('{0} joins the Under-20s with three stars'),
   warn:K_('The board has given you a warning.'), sack:K_('The board has sacked you.'), locked:K_('The Full Game is needed to go on'), call:K_('The Call has come.'),
-  red:K_('The season ended in the red'), deal:K_('{0}: contract ending') };
+  red:K_('The season ended in the red'), deal:K_('{0}: contract ending'), market:K_('The market is open') };
 const CLUB_NAT_STOPS = ['world', 'captain', 'target'];   // both jobs: the nation's own stops (HC_STOPS, src/coach.js) in the club's Skip Ahead, kept on the nation's job (hc.skip) as its own Skip Ahead keeps them; a special skill and a 3-star youngster are one switch for both
 const CLUB_STAGES = ['tests', 'done', 'close', 'sacked'];
 let clubLeftNew = false;                               // a game left when the app closed, finished as the game loaded: its card first as the hub opens
@@ -347,6 +347,7 @@ function clubNewSeason() {                             // Start Season N on the 
   const both = typeof clubLinked === 'function' && clubLinked() && headCoach.stage === 'close';   // both jobs: the nation's year starts with it (Club 3)
   if (both && typeof storeHas === 'function' && !storeHas('coach')) return false;   // never the club's season without the nation's year
   clubContractsDone(job);                              // renewed, or gone
+  clubMarketShut(job);                                 // the summer's signings and sales on the other clubs' strength (Club 5)
   clubSeasonOpen(job); job.offered = false;
   if (both) hcNewYearOwn();
   hcLast = null;
@@ -390,8 +391,9 @@ function clubSkipNation(hc, on, stopAt, stars, eyes, target) {
 }
 /* Skip Ahead at a club: Instant in bulk to `to` (CLUB_SKIP_TO), the assistant picking every seven (Pick For Me) and running every close
    season, stopping at the Full Game's refusal, the board's warning and the sack, and at each stop switched on (with both jobs the nation's own
-   three as well, CLUB_NAT_STOPS, by the rules of its own skip). It never buys, sells or
-   builds (there is nothing to buy yet), so skipping keeps a club going and never improves it. Saves once a season and at the end. The
+   three as well, CLUB_NAT_STOPS, by the rules of its own skip). It never buys, sells, answers a
+   bid or builds, so skipping keeps a club going and never improves it: only a squad under 14 is made up, with the cheapest free agents
+   (signed: their names; clubMarketKeep, src/club-market.js). Saves once a season and at the end. The
    summary, or null when it cannot start (a game under way, practice, no job, a bad `to`):
    { to, from:{ year }, at:{ year, stage }, stop, stops:[{ id, line }], tests, w, d, l, seasons:[{ year, league, place, n, w, d, l, up, down, champion, met }],
      trophies:[{ kind, year, nat }] (nat: the nation's, with both jobs; year is always the season), debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms } */
@@ -408,7 +410,7 @@ function clubSkip(to, stops) {
   }
   const on = { ...job.skip.stops, ...(eyes ? Object.fromEntries(CLUB_NAT_STOPS.map(id => [id, headCoach.skip.stops[id]])) : null) }, t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const before = new Map(job.pool.map(m => [m.id, { ovr:hcOverall(m), caps:m.caps }])), stars = new Map(job.pool.map(m => [m.id, hcStarIds(m).length]));
-  const out = { to, from:{ year:job.year }, at:null, stop:null, stops:[], tests:0, w:0, d:0, l:0, seasons:[], trophies:[], debuts:[], retired:[], left:[], promoted:[], released:[], risers:[], ms:0, nat:{ tests:0, w:0, d:0, l:0 } };   // nat: the national job's Tests, promoted and released its Under-20s' moves, with both jobs (Club 3)
+  const out = { to, from:{ year:job.year }, at:null, stop:null, stops:[], tests:0, w:0, d:0, l:0, seasons:[], trophies:[], debuts:[], retired:[], left:[], signed:[], promoted:[], released:[], risers:[], ms:0, nat:{ tests:0, w:0, d:0, l:0 } };   // nat: the national job's Tests, promoted and released its Under-20s' moves, with both jobs (Club 3)
   const natStars = new Map(clubLinked() ? headCoach.pool.map(m => [m.id, hcStarIds(m).length]) : []);
   const stopAt = (id, name) => { const say = CLUB_STOP_LINES[id] || HC_STOP_LINES[id]; out.stops.push({ id, line:name == null ? pressLine(say) : pressLine(say, name) }); out.stop = out.stops[0]; };   // the nation's own three in its own words
   // N seasons: the season under way (or about to start) is the first, and the skip stops as the Nth's close season opens the next one, at
@@ -486,6 +488,7 @@ function clubSkip(to, stops) {
         if (on.youth && kid) stopAt('youth', hcName(kid));
         const best = job.pool.slice().sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id).slice(0, 3).find(m => m.c === 0);
         if (on.deal && best && clubHasMoney(job)) stopAt('deal', hcName(best));
+        if (on.market && !clubMarketWhy(job)) stopAt('market');
         if (out.stop) break;
       } else if (job.stage === 'close') {
         if (to === 'season' && steps) break;
@@ -496,7 +499,7 @@ function clubSkip(to, stops) {
         const rels = ((N && N.report && N.report.rel) || []).map(p => hcMan(N, p[1])).filter(Boolean).map(m => [m.id, hcName(m)]);
         clubDealsReady(job); const off = clubHasMoney(job) ? clubLeaving(job).map(hcName) : [];   // contracts not renewed, the assistant's choices: named on the summary (the review of Club 4)
         if (!clubNewSeason()) { stopAt('locked'); break; }
-        out.left.push(...off);
+        out.left.push(...off); out.signed.push(...clubKept);
         out.promoted.push(...ups.filter(([id]) => hcMan(N, id)).map(x => x[1])); out.released.push(...rels.filter(([id]) => !hcMan(N, id)).map(x => x[1]));
         if (free) free = false; else seasons++;
         save();                                        // once a season
@@ -581,6 +584,7 @@ function cleanClub(c) {
       const R = c.report && typeof c.report === 'object' ? c.report : {};
       job.report = { year:hcIntOf(R.year, 1, 9999) ?? Math.max(1, job.year - 1), retired:(Array.isArray(R.retired) ? R.retired : []).slice(0, 12).map(hcRetiredClean).filter(x => x && x.s),
         academy:(Array.isArray(R.academy) ? R.academy : []).filter(id => ids.has(id)).slice(0, 12) };
+      clubMarketClean(job, c);                         // what the summer's market has seen done (Club 5; none in a save before it)
     } else {                                           // sacked: the three clubs, drawn again where the save's are not all in the level below
       const want = clubSackOffers(job), got = Array.isArray(c.offers) ? c.offers.filter(id => want.includes(id)) : [];
       job.offers = got.length === want.length ? got : want;

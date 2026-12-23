@@ -45,8 +45,7 @@
    is played by, clubMoneyOpen: 'none', 'simple' or 'full'), kept (while on Juniors' money: the club's own, clubMoneyTo), part (2: a save from
    before club money, this season's games so far not in the books), auto (the close season's choices made with no money), and on each player c, w, jn and, at the close season, ask and rn (the choice:
    years to renew, 0 to let go). Cleaned by clubMoneyClean, settled by clubMoneySettle.
-   Seams for later stages: the market (Club 5) books fees under buys and sales and signs players with clubContract; staff and ground
-   (Club 6) replace CLUBM.staff and CLUBM.upkeep with their levels and add build.
+   The market (Club 5, src/club-market.js) books its fees under buys and sales. Seam for a later stage: staff and ground (Club 6) replace CLUBM.staff and CLUBM.upkeep with their levels and add build.
    ========================================================= */
 const CLUBM = {
   unit:500,                                            // the wage of a player good enough for the floor, in Ovals; doubled at each level up
@@ -140,11 +139,11 @@ const clubWageOf = (job, m) => Math.max(clubRound(CLUBM.fringe*CLUBM.unit), club
    the division's median club, over CLUBM.ref. The median is read from every other club's bill as hcPoolNew shapes a squad at its row
    (three at each shirt, the second and third HC.gap under the first in skill points, unjittered; cheap), and the squad then made for that
    club (for two, when the count is even) has the jitter and the calibration a real squad has: one or two pools a division a season. Cached
-   by the season and the division's clubs. */
+   by the season, the division's clubs and their drift. */
 const clubUnits = new Map();
 function clubUnit(job, i = clubLevel(job)) {
   const chain = job.chain, c = chain[Math.min(i, chain.length - 1)], ids = c.ids.filter(id => id !== job.id);
-  const key = (job.seed >>> 0) + '/' + job.year + '/' + c.k + '/' + ids.join('') + '/' + Object.keys(job.drift || {}).length;
+  const key = (job.seed >>> 0) + '/' + job.year + '/' + c.k + '/' + ids.map(id => id + ((job.drift || {})[id] || 0)).join('');   // the clubs and their drift, so a summer's moves (Club 5) read the same before and after a reload
   if (!clubUnits.has(key)) {
     if (clubUnits.size > 400) clubUnits.clear();
     const at = { chain }, bills = ids.map(id => {
@@ -234,7 +233,7 @@ function clubMoneyClose(job, out) {
    the red (about 1 in 40, bottom-two finishes, which are a strike anyway). Nothing booked, no last season. */
 const clubMoneyStart = job => { const W = clubUnit(job); return Math.round(CLUBM.start*W + Math.max(0, clubBill(job) - CLUBM.squad*W)); };
 function clubMoneyNew(job) {
-  job.ledger = clubLedgerNew(); job.last = null; delete job.part; delete job.auto; delete job.band; delete job.kept;
+  job.ledger = clubLedgerNew(); job.last = null; delete job.part; delete job.auto; delete job.band; delete job.kept; delete job.market;
   for (const m of job.pool) clubContract(job, m, null);
   job.funds = clubMoneyStart(job);
 }
@@ -296,7 +295,9 @@ function clubContractsOpen(job) {
   clubAssist(job); clubMoneyBack(job);
 }
 /* Every run-out contract not already renewed renews itself, as a club with no money has it. */
-const clubRenewAll = job => { for (const m of job.pool) if (m.c === 0 && !(m.rn > 0)) m.rn = Math.min(CLUBM.assist, clubYearsMax(m)); };
+const clubRenewAll = job => {
+  for (const m of clubEnding(job).sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id)) if (!(m.rn > 0) && clubStaying(job) < HC.max) m.rn = Math.min(CLUBM.assist, clubYearsMax(m));   // the best first: past 24 only with signings made before Kids was switched on (Club 5)
+};
 /* Kids or Minis switched off in the close season: the choices were made with no money, so the assistant makes them now, to the wage limit. */
 function clubDealsReady(job) { if (job.auto && job.stage === 'close' && clubHasMoney(job)) { delete job.auto; clubAssist(job); clubMoneyBack(job); } }
 const clubEnding = job => job.pool.filter(m => m.c === 0);
@@ -316,12 +317,14 @@ function clubAssist(job) {
     m.rn = Math.min(CLUBM.assist, clubYearsMax(m)); staying.push(m);
   }
 }
-/* Renew (years 1 to 3) or let go (0) a run-out contract at the close season. False where the wage limit refuses it. */
+/* Renew (years 1 to 3) or let go (0) a run-out contract at the close season. False where the wage limit refuses it, or, after signings, a
+   squad of 24 already staying. */
 function clubRenewSet(job, id, years) {
   const m = hcMan(job, id);
   if (!m || m.c !== 0 || job.stage !== 'close') return false;
   const y = clamp(years | 0, 0, clubYearsMax(m));
   if (y > 0 && !(m.rn > 0) && clubMoneyBand(job) === 'full' && clubBill(job, true) + m.ask > clubWageCap(job)) return false;   // one already renewed is in the bill: only the years change
+  if (y > 0 && !(m.rn > 0) && clubStaying(job) >= HC.max) return false;
   m.rn = y;
   return true;
 }
@@ -332,9 +335,11 @@ function clubRenewNext(job, id) {
   const y = (m.rn | 0) + 1;
   return clubRenewSet(job, id, y <= clubYearsMax(m) ? y : 0);
 }
-/* Start Season N (clubNewSeason): the choices made. Renewed at the ask; let go, gone (free). A squad left under CLUBM.min is topped up from
+/* Start Season N (clubNewSeason): the choices made. Renewed at the ask; let go, gone (free). A squad left under CLUBM.min is made up with the
+   cheapest free agents the market's rules allow (clubMarketKeep, Club 5; their names kept in clubKept for Skip Ahead's summary), then from
    the academy. With no money now (Kids switched on in the close season) nobody goes: every run-out contract renews itself (the review of
    Club 4: the assistant's Let Gos were still acted on, with no screen left to change them). */
+let clubKept = [];
 function clubContractsDone(job) {
   const gone = [];
   clubDealsReady(job);
@@ -342,9 +347,11 @@ function clubContractsDone(job) {
   for (const m of job.pool.slice()) {
     if (m.c !== 0) continue;
     if (m.rn > 0) { m.c = m.rn; m.w = m.ask | 0; delete m.ask; delete m.rn; continue; }
+    clubMarketFreed(job, m);                           // the summer's free agents stay as they were listed
     gone.push(hcName(m)); job.pool.splice(job.pool.indexOf(m), 1);
   }
   if (job.pref) for (const k of ['c', 'k']) if (!hcMan(job, job.pref[k])) job.pref[k] = null;
+  clubKept = clubMarketKeep(job);
   if (job.pool.length < CLUBM.min) {
     const fresh = hcSeeded(clubSeedFor(job.seed, job.year, 23, 0, 0), () => hcAcademy(job, clubNat(job, clubDevRow(job)), CLUBM.min - job.pool.length));
     for (const m of fresh) clubContract(job, m, 3);
@@ -377,6 +384,7 @@ function clubRelease(id) {
   const job = clubJob, m = job && hcMan(job, id);
   if (practice || !m || clubReleaseWhy(job, m)) return false;
   if (clubBooks(job)) clubBook(job, 'release', clubReleaseCost(job, m));
+  clubMarketFreed(job, m);
   job.pool.splice(job.pool.indexOf(m), 1); clubSquadSync(job);
   const s = job.sheet;
   if (s && s.xi.includes(id)) { job.sheet = null; delete job.away; }

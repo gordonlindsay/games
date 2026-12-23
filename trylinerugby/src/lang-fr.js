@@ -2515,6 +2515,8 @@ LANG_WORDS.fr = {
   "A Top-Three Contract Ends":"Fin de contrat d’un top 3",
   "The season ended in the red":"La saison s’est terminée dans le rouge",
   "{0}: contract ending":"{0} : fin de contrat",
+  "The Market Opens":"Le mercato ouvre",
+  "The market is open":"Le mercato est ouvert",
   "Money: {0} · This Season {1}":"Finances : {0} · Cette saison {1}",
   "Money##the club money":"Finances",
   "Money":"Finances",

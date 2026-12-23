@@ -587,6 +587,17 @@ Each item below is one pull request. I merge each one only after its checks are 
   - a buy-and-sell bot's median profit ≤ 0;
   - youth-farm bot sales ≤ 20% of income;
   - the market is shut in the red.
+- **As built, the rules (23 Dec 2026; the screens follow), where it differs or the plan was silent:**
+  - A signed player keeps the years left on the contract the fee was worked out on; a free agent signs for one year. So a fee is never made worth more by the signing itself.
+  - "The division's norm" is its norm at the player's own shirt, on the 40 to 99 rating. A bid needs a player over it.
+  - The other clubs list about 24 players between them, one or more each; a list shows the best 12, of everyone or of a group. Clubs with the best academy list a youngster half the time.
+  - The wage limit is 85% of last season's income, as built in Club 4, and sales count as income in it.
+  - In the red no bids come either: the market is shut. Four signings is the most a summer, those to keep 14 included; past that, or past the wage limit, the academy makes up the 14 as before.
+  - A club just taken that waits in its close season (both jobs) has no market until its own first close season, as one taken without the nation has none.
+  - Players you let go or release are never listed.
+  - What a move does to the clubs' strength is put on as the season starts, so the summer's lists and prices never move under the coach. It wears off with each year's drift.
+  - Save: `market {season, gone:[[listing, player]], done, off:[surnames gone], dr:{club: pips}}`, in the close season only, once something is done.
+  - The spend-everything bot is sacked within 5 seasons in about half the seeds (43% of 400 in one form of it, 52 of 100 in tools/club-market.mjs), and in nearly all if a signing could take the money below nothing. The guard stays.
 
 ### PR 11: Club 6, staff and ground
 - **Effects in club.js and club-money.js:**

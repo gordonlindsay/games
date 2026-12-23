@@ -19,13 +19,13 @@
 //      a spend-everything bot (every contract renewed to the limit, the money spent on early releases): the plan wants it sacked within 5
 //      seasons in 60% of seeds, but Club 4 has nothing to overspend on (a release past the money must save more than it costs, the wage
 //      limit caps renewals), so here the check is that the guards hold it to 10% of seasons in the red at most, the sacks counted; the plan's
-//      figure waits for signings (Club 5)
+//      figure needs signings: tools/club-market.mjs, 14 (Club 5)
 //  12. the review of Club 4 (23 Dec 2026): a season judged by the money game it opened with, whatever the age group is switched to; Juniors'
 //      money never brought across; Kids switched on in the close season lets nobody go; a Renew the wage limit refuses says why
 //  13. both jobs (Club 3): a Test week's club game that plays itself books exactly what Instant does, once
 //  14. the nation's screens, its saved job and the phrases both jobs share never show money
 //  15. called-up players paid and under contract as the rest; one released in a Test week, your seven kept
-//  16. one close season for both, its contracts settled from either screen; Skip Ahead with both always stops for the red, seven switches
+//  16. one close season for both, its contracts settled from either screen; Skip Ahead with both always stops for the red, eight switches
 //  17. a new club beside the nation (the sack, Start Fresh before and after the year's first Test): a new club's money, booked once, no
 //      season it did not play ever judged
 //  18. the academy's players signed for 3 years; the nation's players and Under-20s never under contract
@@ -35,7 +35,7 @@
 //      leave and each contract how good the player is; games on Minis or Kids inside a season booked out of sight; a release in the red that
 //      pays for itself by the season's end; seasons with no money, then the full game; a debt outlasts a season on Juniors
 //  22. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: the hub's Money, a contract far down the list released, a
-//      controller's Release, double taps, a refused Renew and both jobs' close season in five languages; Skip Ahead's seven switches at 667x375
+//      controller's Release, double taps, a refused Renew and both jobs' close season in five languages; Skip Ahead's eight switches at 667x375
 // node tools/club-money.mjs       (VERBOSE=1 lists every check; QUICK=1 runs fewer seeds in 11)
 import fs from 'node:fs';
 process.env.SEED ??= '7';
@@ -52,7 +52,7 @@ const K = ['pace', 'power', 'handling', 'kicking', 'stamina'], rate = t => K.red
 const settings = D.settings(); settings.played = 99; settings.half = 0; settings.diff = 1; settings.kids = false;
 const setAge = v => { T.profile.get().age = v; };   // asked for each time: a save read back puts a new profile in its place
 setAge('adult');
-const OFF = { move:false, star:false, youth:false, deal:false };
+const OFF = { move:false, star:false, youth:false, deal:false, market:false };
 const M = C.M, net = L => C.LEDGER_IN.reduce((a, k) => a + (L[k] | 0), 0) - C.LEDGER_OUT.reduce((a, k) => a + (L[k] | 0), 0);
 const fresh = (o = {}) => { C.job = null; H.set(null); const j = C.start({ union:'ENG', county:'SUR', seed:5, ...o }); C.mode = true; return j; };
 const floor = (union = 'ENG', county = 'SUR') => C.floorFor({ union, county });
@@ -432,7 +432,7 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   let s = null; for (let g = 0; g < 4 && !(s && s.stop) && d.stage !== 'close'; g++) s = C.skip('season', { ...ALL, deal:true });
   ok(!C.ending(d).length || d.stage === 'close', 'both jobs: the contract stop is there too');
   const show = kids => { settings.kids = kids; settings.diff = kids ? 0 : 1; C.job = d; C.mode = true; C.hubOpen(); C.mode = true; H.skipOpen(); const h = document.getElementById('hf-stops').innerHTML, a = document.getElementById('hf-always').textContent; settings.kids = false; settings.diff = 1; return [(h.match(/data-stop="\w+"/g) || []).length, /data-stop="deal"/.test(h), /in the red/.test(a)]; };
-  ok(canon(show(false)) === canon([7, true, true]), 'seven switches with both jobs, and the red among what always stops it');
+  ok(canon(show(false)) === canon([8, true, true]), 'eight switches with both jobs, and the red among what always stops it');
   ok(canon(show(true)) === canon([6, false, false]), 'and on Kids neither the contract nor the red is named');
 }
 
@@ -648,7 +648,7 @@ await (async () => {
       const last = await page.evaluate(() => { const r = [...document.querySelectorAll('.cm-pl.ending')]; return r[r.length - 1].dataset.id; }); await tap(`.cm-pl[data-id="${last}"]`);
       const why = await page.evaluate(id => { const T = window.__tryline, b = document.querySelector('.cm-pl.over'), l = document.querySelector('.cm-deals'); if (!b) return null; const r = b.getBoundingClientRect(), q = l.getBoundingClientRect(), t = b.querySelector('small'); return { lang:T.lang.get(), same:b.dataset.id === id, said:t.textContent.includes(T.lang.T('Over the Wage Limit')), whole:r.top >= q.top - 1 && r.bottom <= Math.min(q.bottom, innerHeight) + 1, cut:t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1 }; }, last), s2 = await spill();
       ok(money && !s1.length && why && why.lang === lang && why.same && why.said && why.whole && !why.cut && !s2.length, at + `${lang}: Contracts on the close season's screen, and a refused Renew says why on its row, whole (${JSON.stringify(why)}${[...s1, ...s2].join(' ')})`);
-      await go(TWO + ' for (let g = 0; g < 8 && !(j.stage === \'close\' && H.get().stage === \'close\'); g++) { if (j.stage === \'sacked\') C.take(j.offers[0]); C.skip(\'season\', { move:false, star:false, youth:false, deal:false, world:false, captain:false, target:false }); } C.hubOpen();'); await wait(100);
+      await go(TWO + ' for (let g = 0; g < 8 && !(j.stage === \'close\' && H.get().stage === \'close\'); g++) { if (j.stage === \'sacked\') C.take(j.offers[0]); C.skip(\'season\', { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false }); } C.hubOpen();'); await wait(100);
       const s3 = await spill(), here = await on(), year = await page.evaluate(() => window.__tryline.club.job.year), reach = async sel => { const el = page.locator(sel); if (await el.count() !== 1) return false; await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox(); return b.height >= 43.5 && b.y >= -1 && b.y + b.height <= h + 1; };
       const all = [await reach('#hy-money'), await reach('#hy-natgo'), await reach('#hy-go')]; if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/close-both-${w}x${h}-${lang}.png`, fullPage:false });
       ok(here === 's-coach-close' && all.every(Boolean) && !s3.length && await tap('#hy-go') === 's-club' && await page.evaluate(y => window.__tryline.club.job.stage === 'tests' && window.__tryline.club.job.year === y, year), at + `${lang}: both jobs' close season: Contracts, the nation's Under-20s and Start Season each reached, and it starts (${all.join()} ${s3.join(' ')})`);
@@ -657,7 +657,7 @@ await (async () => {
     { const bad = [];
       for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
         await page.evaluate(l => { const T = window.__tryline; T.club.job = null; T.coach.set(null); T.debug.settings().union = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[l]; T.teams.save(); }, lang); await load();
-        await go(TWO + ` const off = { move:false, star:false, youth:false, deal:false, world:false, captain:false, target:false }; C.skip(3, off); j.skip = { to:5, stops:off }; H.get().skip.stops = Object.fromEntries(Object.keys(H.get().skip.stops).map(k => [k, false])); C.hubOpen(); H.skipOpen(); C.skipGo();`); await wait(100);
+        await go(TWO + ` const off = { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false }; C.skip(3, off); j.skip = { to:5, stops:off }; H.get().skip.stops = Object.fromEntries(Object.keys(H.get().skip.stops).map(k => [k, false])); C.hubOpen(); H.skipOpen(); C.skipGo();`); await wait(100);
         const r = await page.evaluate(() => { const T = window.__tryline, s = document.getElementById('s-coach-skipped'); return { on:!s.hidden, lang:T.lang.get(), over:s.scrollHeight - s.clientHeight, left:s.textContent.includes(T.lang.T('Left the Club##contracts not renewed')) }; });
         if (!r.on || r.lang !== lang || r.over > 1 || !r.left) bad.push(JSON.stringify(r));
       }
@@ -671,7 +671,7 @@ await (async () => {
     ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : ''));
     await ctx.close();
   }
-  // Skip Ahead's seven switches and its button at 667x375 too (tools/club-call.mjs has the other two sizes)
+  // Skip Ahead's eight switches and its button at 667x375 too (tools/club-call.mjs has the other two sizes)
   {
     const ctx = await browser.newContext({ viewport:{ width:667, height:375 }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), bad = [];
     for (const [lang, union] of Object.entries({ en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' })) {
@@ -679,9 +679,9 @@ await (async () => {
       await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(200);
       const r = await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach, j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true; for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 100; j.board.strikes = 0; C.advance(); if (s === 1) C.newSeason(); } C.callTake(); C.newSeason(); C.hubOpen(); H.skipOpen();
         const s = document.getElementById('s-coach-skip'), bs = [...s.querySelectorAll('.hf-stop')], b = document.getElementById('hf-go').getBoundingClientRect(), out = { lang:T.lang.get(), n:bs.length, low:Math.round(b.bottom - innerHeight), scroll:s.scrollHeight - s.clientHeight, cut:bs.filter(x => x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 1).length }; C.job = null; H.set(null); T.teams.save(); return out; });
-      if (r.lang !== lang || r.n !== 7 || r.low > 0 || r.scroll > 1 || r.cut) bad.push(JSON.stringify(r));
+      if (r.lang !== lang || r.n !== 8 || r.low > 0 || r.scroll > 1 || r.cut) bad.push(JSON.stringify(r));
     }
-    ok(!bad.length, '667x375: Skip Ahead\'s seven switches and its button on the screen in five languages' + (bad.length ? ': ' + bad.join(' ') : ''));
+    ok(!bad.length, '667x375: Skip Ahead\'s eight switches and its button on the screen in five languages' + (bad.length ? ': ' + bad.join(' ') : ''));
     await ctx.close();
   }
   await browser.close(); server.close();

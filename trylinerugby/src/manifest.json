@@ -51,6 +51,7 @@
   "club-world.js",
   "club-boards.js",
   "club-money.js",
+  "club-market.js",
   "club.js",
   "club-call.js",
   "traits.js",
