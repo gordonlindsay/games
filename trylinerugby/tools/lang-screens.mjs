@@ -824,7 +824,9 @@ function pageScenes(T, H) {
       click('cb-play'); await cap('sheet-test', 's-coach-sheet'); click('hz-sim'); await cap('result-week', 's-coach-result'); click('hr-go');
       for (let g = 0; g < 60 && !CL.nationDue() && j.stage === 'tests'; g++) HC.sim();
       CL.hubOpen(); click('cb-play'); click('hz-watch'); for (let i = 0; i < 4000 && HC.watchState() && HC.watchState().mode !== 'half'; i++) HC.watchFrame(0.5); click('hw-go'); click('hw-finish'); await cap('watched-week', ['s-coach-result', 'hr-talk']); click('hr-go');
-      CL.mode = true; const keep = j.squad.slice(); j.squad = j.squad.filter(id => !j.pool.slice(0, 2).some(m => m.id === id)); HC.squadOpen(); await cap('called-up', 's-coach-squad'); j.squad = keep; click('hq-back');
+      CL.mode = true; const keep = j.squad.slice(); j.squad = j.squad.filter(id => !j.pool.slice(0, 2).some(m => m.id === id)); HC.squadOpen(); await cap('called-up', 's-coach-squad'); click('hq-back');
+      { const m = j.pool.find(x => j.squad.includes(x.id)), was = { ...m }; m.knock = 1; m.form = 1; m.caps = 0; HC.squadOpen(); await cap('knocked', 's-coach-squad'); for (const k of Object.keys(m)) if (!(k in was)) delete m[k]; Object.assign(m, was); }   // the word beside the form and the stars: the widest a row gets
+      j.squad = keep; click('hq-back');
       CL.hubOpen(); click('cb-skip'); click(all('#hf-to button')[1]); CL.skipGo(); await cap('skipped-both', 's-coach-skipped');
       for (let g = 0; g < 6 && !(j.stage === 'close' && HC.get().stage === 'close'); g++) CL.skip('season', { move:false, star:false, youth:false, deal:false, market:false, world:false, captain:false, target:false });
       { const N = HC.get(); N.pool[1].rt = N.pool[4].rt = true; while (N.youth.length && !N.youth.some(m => m.age >= 21)) N.youth[0].age = 21; }
