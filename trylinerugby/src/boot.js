@@ -63,7 +63,7 @@ function frameDraw(dt, sized) {
   } else pauseKey = '';
   renderPaced(dt*(practice ? drillRate() : matchPace()));    // the strides, the camera and the fading tags keep the pace of the play
 }
-const matchBedWanted = () => dayWatching() || !!(playing() && !M.headless && !practice && !M.paused && !M.over && !M.tut && M.phase !== 'break' && M.phase !== 'menu');   // the crowd under a match you are playing: not the demo, a drill, the pause card, a tutorial card, half time or full time
+const matchBedWanted = () => dayWatching() || hcWatchBed() || !!(playing() && !M.headless && !practice && !M.paused && !M.over && !M.tut && M.phase !== 'break' && M.phase !== 'menu');   // the crowd under a match you are playing: not the demo, a drill, the pause card, a tutorial card, half time or full time
 function frame(now) {
   const dt = Math.min(0.05, (now-last)/1000); last = now;
   soundFrame(matchBedWanted());
@@ -71,6 +71,7 @@ function frame(now) {
   let sized = false;
   if (window.innerWidth !== V.W || window.innerHeight !== V.H || Math.min(dprMax(), window.devicePixelRatio || 1) !== V.dpr) { resize(); sized = true; if (input.stickId === null) restStick(); }
   if (dayWatching()) { dayWatchFrame(dt); requestAnimationFrame(frame); return; }
+  if (hwShown()) { hcWatchFrame(dt); requestAnimationFrame(frame); return; }   // Head Coach's Watch (src/ui-coach-watch.js): its own pitch, its own clock
   if (M && M.demo && uprightPhone.matches) { acc = 0; updateHud(); requestAnimationFrame(frame); return; }   // under Turn Your Phone Sideways nobody can see the demo: it waits
   if (dayIntroOn()) acc = 0;
   else if (M && !M.paused && M.phase !== 'break' && M.phase !== 'menu') {
@@ -186,6 +187,9 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     breakdown:hcBreakdown, reasons:hcReasons, traitsOf:hcTraitsOf, stageOf:hcStageOf, shirtLean:hcShirtLean, sevenSide:hcSevenSide, manBack:hcManBack, manCaptain:hcManCaptain, renameShow:hcRenameShow, keyOpen:hcKeyOpen, keyClose:hcKeyClose, manFrom:() => hkManFrom,
     HALF:HC_HALF, SAY:HC_SAY, TALK:HC_TALK, TALK_LINES:HC_TALK_LINES, talkClean:hcTalkClean, talkV:hcTalkV, talkFit:hcTalkFit, talkDraw:hcTalkDraw, halfTalkOn:hcHalfTalkOn, halfTalk:hcHalfTalk, halfTalkShow, commentOn:hcCommentOn, comment:hcComment, talkLines:hcTalkLines,
     model:modelMatch, modelTally, modelSide:hcmSide, modelPom:hcmPom, HCM, PLANS:HCM_PLANS, KINDS:HCM_KINDS, modelShare:hcmShare, goldShare:GOLD_SHARE,
+    WATCH_PLANS:HC_WATCH_PLANS, WATCH_UNITS:HC_WATCH_UNITS, WATCH_STATES:HC_WATCH_STATES, watchStart:hcWatchStart, watchMatch:hcWatchMatch, watchLevers:hcWatchLevers, watchPlan:hcWatchPlan, watchPlanNow:hcWatchPlanNow, watchLeft:hcWatchLeft, watchHalfOf:hcWatchHalfOf,
+    watchTalk:hcWatchTalk, watchTalkOn:hcWatchTalkOn, watchMark:hcWatchMark, watchResolve:hcWatchResolve, watchFinish:hcWatchFinish, watchClean:hcWatchClean, watchView:hcWatchView, watchRating:hcWatchRating, watchClock:hcWatchClock, watchKey:hcWatchKey, watchLive:hcWatchLive,
+    watchGo:hcWatchGo, watchState:() => hkW, watchFrame:hcWatchFrame, watchShown:hwShown, watchBed:hcWatchBed, watchPanel:hwPanelSet, watchPlanTap:hwPlan, watchTalkTap:hwTalk, watchSecond:hwSecondHalf, watchPause:hwPauseTap, watchSpeed:hwSpeedTap, watchFinishTap:hwFinish, watchPlace:hwPlace, HW, HW_SPEEDS, HW_LINES, watchLine:hwLine,
     growth:hcGrowth, grow:hcGrow, deeds:hcDeeds, moodNow:hcMoodNow, manNew:hcManNew, manClean:hcManClean, talkTap:hcTalkTap, talkWord:hcTalkWord, talkWordClose:hcTalkWordClose, talkRender:renderHcTalk, talkWordOpen:() => hkWord, yearChange:hkYearChange, coaching:hkCoaching, delta:hkDelta },   // Head Coach (src/coach.js, coach-squad.js, coach-names.js)
   club:{ CLUB, UNION:CLUB_UNION, PYRAMID:CLUB_PYRAMID, DRIFT, driftRow, leagueName:clubLeagueName, world:clubWorld, div:clubDiv, norm:clubNorm, divName:clubDivName, pyramidOf:clubPyramidOf, floors:clubFloors, startOk:clubStartOk, floorOf:clubFloorOf, floorFor:clubFloorFor, chainKeys:clubChainKeys, offers:clubOffers, create:clubWorldNew, code:clubCode, rowOf:clubRowOf, academy:clubAcademy, seedFor:clubSeedFor, rounds:clubRounds, fixtures:clubFixtures, your:clubYour, result:clubResult, record:clubRecord, table:clubTable, pool:clubPool, seasonEnd:clubSeasonEnd, clean:clubWorldClean,
     J:CLUBJ, get job() { return clubJob; }, set job(v) { clubJob = v; }, get mode() { return hcClubMode; }, set mode(v) { hcClubMode = !!v; }, jobOf:hcJob, isClub:hcIsClub, jobNew:clubNew, start:clubStart, end:clubEnd, cleanJob:cleanClub, side:clubSide, team:clubTeam,

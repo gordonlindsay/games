@@ -13,8 +13,8 @@
    - The men: 21, made as a national squad is (hcPoolNew) about your club's own row, its first seven fresh and level at that row within
      HC.cal; names from the pyramid's country (CLUB_NAMES_OF). The squad is the whole pool (14 to 24 men): no Squad Day at a club.
    - A season: every league round in order (adults home and away, Kids each club once: the engine's fixtures), a round you sit out passing
-     by itself. Each game is the team sheet's Play (you play it) or Instant (the match model, as a Test's); Watch comes with Stage 5 (its seam
-     is hcSim('watch'), already credited). Your result is recorded with clubRecord, the round's other games are the engine's.
+     by itself. Each game is the team sheet's Play (you play it), Watch (Stage 5's, src/coach-watch.js, through hcJob() as the rest) or
+     Instant (the match model, as a Test's). Your result is recorded with clubRecord, the round's other games are the engine's.
    - Fitness (the owner's decisions: "builds up gradually within a match and over a season ... bites only if a man plays non-stop rather than
      every few games"): a start never makes a club man Tired (clubFitness); his starts in a row (rs) tire him a little faster in the match model
      from the fourth (HCM.load), and Pick For Me rests a man on such a run where another is close (clubPickSeven). Knocks as a Test's.
@@ -34,7 +34,7 @@
      refusal (always), and, each switchable, promotion or relegation, a special skill earned, and a 3-star youngster arriving.
    - The store: club mode is the Full Game's ('coach'), the first 6 league games of season 1 free on every tier (storeClubFree); the club is
      then kept, locked, as a national job is.
-   Seams for later stages: Stage 5's Watch (hcSim('watch')); Stage 6a's Under-20s and retirement (youthIntake, youthPromote, retireRoll
+   Seams for later stages: Stage 6a's Under-20s and retirement (youthIntake, youthPromote, retireRoll
    take clubYearEnd's academy and retirements once merged); Club 3's Tests in the calendar and the Call (the world's clubRounds give the
    weeks); Club 4's money reads a club's tier, never its strength.
    ========================================================= */

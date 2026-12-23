@@ -738,6 +738,28 @@ function pageScenes(T, H) {
       for (let g = 0; g < 6; g++) HC.sim(); T.store.setTier('free'); home(); click('b-manage'); await cap('manage-club-locked', 's-manage'); click('mg-club'); await cap('club-locked', 'm-store'); T.store.close(); T.store.setTier(null);
       CL.job = null;
     },
+    /* Head Coach v2, Stage 5, Watch (the owner's decisions of 21 Dec 2026): the team sheet's Play, Watch and Instant, the pitch from the
+       stand with the battles and the numbers, the speed, Tactics with a change made and a third refused, a battle's players, paused, half time
+       with the momentum line and the talk said, full time and the result's Full-Time Talk after it; then Kids, which has no Tactics */
+    'head-coach-watch': async () => {
+      const HC = T.coach, to = mode => { for (let i = 0; i < 4000 && HC.watchState() && HC.watchState().mode !== mode; i++) HC.watchFrame(0.5); };
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); $('hz-acts').scrollIntoView({ block:'end' }); await cap('sheet', ['s-coach-sheet', 'hz-watch']);
+      click('hz-watch'); for (let i = 0; i < 40; i++) HC.watchFrame(0.5); await cap('watching', ['s-coach-watch', 'hw-tac']);
+      HC.watchSpeed(); await cap('speed-normal', 'hw-speed'); HC.watchSpeed(); await cap('speed-fast', 'hw-speed'); HC.watchSpeed();
+      click('hw-tac'); await cap('tactics', ['s-coach-watch', 'hw-back']);
+      click(all('#hw-side [data-plan="wide"]')[0]); await cap('tactics-changed', 'hw-said');
+      click(all('#hw-side [data-plan="direct"]')[0]); click(all('#hw-side [data-plan="territory"]')[0]); await cap('tactics-refused', 'hw-said');
+      click('hw-back'); click(all('#hw-side [data-unit]')[1]); await cap('unit', ['s-coach-watch', 'hw-back']); click('hw-back');
+      click('hw-pause'); await cap('paused', 'hw-pause'); click('hw-pause');
+      to('half'); await cap('half-time', ['s-coach-watch', 'hw-chart']);
+      click('hw-tac'); await cap('half-tactics', ['s-coach-watch', 'hw-back']); click('hw-back');   // Tactics at the break: the break holds, Pause gone
+      click(all('#hw-side [data-talk]')[2]); await cap('half-talk-said', ['s-coach-watch', 'hw-go']);
+      click('hw-go'); to('full'); await cap('full-time', ['s-coach-watch', 'hw-chart']);
+      click('hw-go'); await cap('result', ['s-coach-result', 'hr-talk']);
+      HC.end(); st().kids = true; st().diff = 0; HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); click('hz-watch'); for (let i = 0; i < 40; i++) HC.watchFrame(0.5);
+      await cap('kids-watching', 's-coach-watch'); to('half'); await cap('kids-half-time', ['s-coach-watch', 'hw-go']);
+      st().kids = false; st().diff = 1; HC.end();
+    },
     'career-hub': async () => {
       let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career');
       // build 11: My Career and its four tabs (Position, Journal, Achievements, Scrapbook); Start Fresh moved to the Journal
@@ -1070,6 +1092,7 @@ const pageNames = () => {
   const X = window.__tryline.teams, K = window.__tryline.cups, out = new Set(); const add = t => { for (const k of ['name', 'id', 'full', 'short', 'league']) if (t && typeof t[k] === 'string' && !(k !== 'id' && X.isNation(t))) out.add(t[k]); if (t && !X.isNation(t)) { out.add(X.listName(t)); for (const w of ['men', 'women', 'minis']) { const c = X.catTeam ? X.catTeam(t, w) : null; if (c && c.name) out.add(c.name); } } };
   for (const t of X.ALL_TEAMS) add(t); for (const t of X.NATIONAL.flat()) add(t); for (const t of window.__tryline.locker.LEGENDS || []) add(t);
   for (const c of window.__tryline.store.FAN_CLUBS || []) out.add(c.name);
+  for (const pool of Object.values((window.__tryline.coach && window.__tryline.coach.POOLS) || {})) for (const n of pool) out.add(n);   // Head Coach's made-up surnames (src/coach-names.js): a name in every language, as a side's is
   for (const w of ['men', 'women']) { const t = K.cupTourSide(w); if (t) out.add(t.id); }
   return [...out].filter(n => n && n.length > 1);
 };
