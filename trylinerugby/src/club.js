@@ -21,7 +21,8 @@
      from the fourth (HCM.load), and Pick For Me rests a man on such a run where another is close (clubPickSeven). Knocks as a Test's.
    - The board (the plan's "The board"): a target as the season opens (clubTargetFor: Win the League or Win
      Promotion for one of the two strongest sevens, Top Half, else Stay Up; a club just promoted always Stay Up), then at the season's end
-     met or missed. A strike: 3 places or more below the target, relegated when the target was more than staying up, or the floor's bottom
+     met or missed. A strike: 3 places or more below the target (5 for Win Promotion: a near miss is
+     forgiven, the owner, 23 Dec 2026, as good signings earned that target and then the sack), relegated when the target was more than staying up, or the floor's bottom
      two; and (Club 4, the full money game only) a season that ends in the red, the money target missed. The first is a warning; a second
      within two seasons the sack; both targets met take one away. Never on Kids (a board that only praises) and never at a club of your
      own (the club is yours).
@@ -41,7 +42,7 @@
    take clubYearEnd's academy and retirements once merged); Club 3's Tests in the calendar and the Call (the world's clubRounds give the
    weeks). The money reads a club's level and its players' quality, never a result's strength, and no match reads the money.
    ========================================================= */
-const CLUBJ = { free:6, within:2, jobs:10, trophies:60, ceil:0.5, offers:3, dev:1, near:0.25, rest:[0, 0.15, 0.35] };   // free: the iPhone's free league games in season 1; within: seasons for a second strike to sack; ceil: the ceiling above the top level's mean row, in pips; dev: how far under the club's row its men's growth tops out, in HC.over (1: at the row, so a bot drifts 0 levels mid-pyramid); near: the board's tie, in rating; rest: how far under Pick For Me reads a man Tired from a knock, and one Spent or due a rest, in pips
+const CLUBJ = { miss:3, missUp:5, free:6, within:2, jobs:10, trophies:60, ceil:0.5, offers:3, dev:1, near:0.25, rest:[0, 0.15, 0.35] };   // miss, missUp: how many places short of the target is a strike, and of Win Promotion; free: the iPhone's free league games in season 1; within: seasons for a second strike to sack; ceil: the ceiling above the top level's mean row, in pips; dev: how far under the club's row its men's growth tops out, in HC.over (1: at the row, so a bot drifts 0 levels mid-pyramid); near: the board's tie, in rating; rest: how far under Pick For Me reads a man Tired from a knock, and one Spent or due a rest, in pips
 const CLUB_NAMES_OF = { eng:'ENG', fra:'FRA', esp:'ARG', ita:'ITA', jpn:'JPN', arg:'ARG', rsa:'RSA', uni:'RSA' };   // the men's names by the pyramid's country (Spain's from the Spanish names Argentina's draw on)
 const CLUB_TARGET = { title:K_('Win the League'), up:K_('Win Promotion'), half:K_('Top Half'), stay:K_('Stay Up') };
 const CLUB_MOOD = { happy:K_('Happy'), watching:K_('Watching'), warning:K_('Warning') };
@@ -257,7 +258,7 @@ function clubOutcome(job) {
   const t = (job.board && job.board.target) || { id:'stay', place:clubTargetPlace('stay', size) };
   const met = place <= t.place, kids = clubKindBoard(job), own = clubOwn(job), b = job.board || { strikes:0, since:0 };
   const o = { i, place, n:size }, red = !kids && clubRed(job, o), money = clubHasMoney(job) ? clubMoneyEndFunds(job, o) : null;   // the money target (Club 4): the full game only
-  const strike = !kids && ((!met && (place - t.place >= 3 || (down && t.id !== 'stay') || low)) || red);
+  const strike = !kids && ((!met && (place - t.place >= (t.id === 'up' ? CLUBJ.missUp : CLUBJ.miss) || (down && t.id !== 'stay') || low)) || red);
   const verdict = kids ? (met ? 'met' : 'kids') : !strike ? (met ? 'met' : 'missed') : own ? 'own' : b.strikes >= 1 && job.year - b.since <= CLUBJ.within ? 'sack' : 'warn';
   const press = [pressLine(met ? CLUB_NEWS.met : CLUB_NEWS.missed, pressLine(CLUB_TARGET[t.id]))];
   if (red) press.push(pressLine(CLUB_NEWS.missed, pressLine(CLUB_MONEY_TARGET)));

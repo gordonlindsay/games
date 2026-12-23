@@ -172,7 +172,7 @@ This plan merges the three designs and the judges' notes, and it follows every d
   A newly promoted club always gets "Stay Up".
 - **Money target:** "Stay Out of the Red" at the season's end.
 - **A strike** is any of these:
-  - finishing 3 or more places below the target;
+  - finishing 3 or more places below the target (5 for Win Promotion: a near miss is forgiven, the owner, 23 Dec 2026);
   - relegation when it wasn't expected;
   - ending the season in the red.
 - **Warnings and the sack:**
@@ -610,6 +610,11 @@ Each item below is one pull request. I merge each one only after its checks are 
   - Sign and Accept take two taps, the first saying the money after (and, for a signing, the wages after). Decline takes one. A refusal is said on the row and where Sign would be.
   - A listed youngster's stars are kept when signed (`pz`), so they never change with the signing.
   - The season's books show Players Signed and Players Sold as totals, not by name; a player signed this summer is marked New Signing in Contracts until the season starts. Skip Ahead's summary names those it signed.
+- **The owner's answers after the market's review (23 Dec 2026):**
+  - Your first signing of your first summer at a club may go over the wage limit (`clubFirstFree`), so nobody opens a first market where everyone is refused for it.
+  - Win Promotion missed by fewer than 5 places is no strike (`CLUBJ.missUp`). A coach who signs well: 0.43 sacks in 10 seasons, from 0.57; one who never signs 0.23, from 0.33.
+  - Start Season says how many unanswered bids end.
+  - Sign says "Season Likely to End in the Red" where the money, guessed at the place halfway between the seven's rank and mid-table, ends a quarter of W or more below nothing (`clubRedAhead`). Of 683 seasons played, 80% of those warned of ended in the red and 6% of the rest did.
 
 ### PR 11: Club 6, staff and ground
 - **Effects in club.js and club-money.js:**

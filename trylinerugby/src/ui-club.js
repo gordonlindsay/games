@@ -432,7 +432,7 @@ function renderClubMoney() {
   $('cm-back').textContent = cmFrom === 'close' ? T_('Back') : T_('Back to Club##the club’s hub');
   const bill = clubBill(job, close), cap = band === 'full' ? clubWageCap(job) : null;
   const top = `<ul class="ci-rows"><li class="cm-funds${job.funds < 0 ? ' red' : ''}"><span data-fit>${T_('Money')}</span><b data-fit>${clubCoin(job.funds, clubMoney(job.funds))}</b></li>`   // the one place the coin is named beside its picture
-    + `<li><span data-fit>${T_('Wage Bill')}</span><b data-fit>${clubCoinIn(q => T_('{0} a Season', q), bill)}</b></li>${cap != null ? `<li><span data-fit>${T_('Wage Limit')}</span><b data-fit>${clubCoin(cap)}</b></li>` : ''}</ul>${cap != null ? `<p class="ci-rule cm-caprule" data-fit="wrap">${esc(T_('No signing or renewal can take wages over the limit.'))}</p>` : ''}`;   // the limit explained (the owner, 23 Dec 2026)
+    + `<li><span data-fit>${T_('Wage Bill')}</span><b data-fit>${clubCoinIn(q => T_('{0} a Season', q), bill)}</b></li>${cap != null ? `<li><span data-fit>${T_('Wage Limit')}</span><b data-fit>${clubCoin(cap)}</b></li>` : ''}</ul>${cap != null ? `<p class="ci-rule cm-caprule" data-fit="wrap">${esc(clubFirstFree(job) ? T_('Only your first signing can go over the wage limit.') : T_('No signing or renewal can take wages over the limit.'))}</p>` : ''}`;   // the limit explained (the owner, 23 Dec 2026)
   const now = clubGames(job) || Object.values(job.ledger || {}).some(Boolean) ? `<ul class="ci-rows">${clubLedgerRows(job.ledger)}</ul>` : `<p class="hy-none">${T_('No games yet.')}</p>`;
   const men = job.pool.slice().sort((a, b) => (close ? (a.c === 0) === (b.c === 0) ? 0 : a.c === 0 ? -1 : 1 : 0) || (b.w | 0) - (a.w | 0) || a.pos - b.pos || a.id - b.id);
   const deals = men.map(m => `<li><button class="hy-player cm-pl${cmArmed === m.id ? ' armed' : ''}${m.c === 0 ? ' ending' : ''}${cmOver === m.id ? ' over' : ''}" data-id="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit="wrap">${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}</span><small data-fit="wrap">${clubManDeal(job, m)}</small></button></li>`).join('');
@@ -483,8 +483,9 @@ function clubCloseHtml(job) {
 }
 /* What Start Season does to the squad, under its words: how many leave. '' with nobody leaving, or no money. */
 function clubGoHtml(job) {
-  const n = job.stage === 'close' && clubHasMoney(job) ? clubLeaving(job).length : 0;
-  return n ? `<span class="hsub">${esc(TN_(n, '{0} Player Leaves', '{0} Players Leave'))}</span>` : '';
+  const on = job.stage === 'close' && clubHasMoney(job), n = on ? clubLeaving(job).length : 0, bids = on ? clubBids(job).length : 0;   // and the bids not answered, which end with the summer (the owner, 23 Dec 2026)
+  const say = [n ? TN_(n, '{0} Player Leaves', '{0} Players Leave') : '', bids ? TN_(bids, '{0} Bid Ends', '{0} Bids End') : ''].filter(Boolean);
+  return say.length ? `<span class="hsub">${esc(say.join(' · '))}</span>` : '';
 }
 function clubCloseWire() {
   const b = $('hy-money'); if (b) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) clubMoneyShow('close'); });

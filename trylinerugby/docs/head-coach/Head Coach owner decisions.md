@@ -89,3 +89,10 @@ After Club 4, club money (23 December 2026):
 - **Club money goes live before signings:** the money, contracts and the board's money target ship as soon as they are green; signings follow.
 - **The assistant's renewals:** your best seven come first, as far as the wage limit allows; others are let go before them.
 - **Wage Limit:** one line on the Money screen says no renewal can take wages over it.
+
+After Club 5, signings (23 December 2026):
+
+- **First market:** in your first summer at a club, the wage limit always leaves room for one signing.
+- **The board:** when the target is promotion, a warning for your place needs five places short, not three. Other targets are unchanged.
+- **Waiting bids:** Start Season mentions them, as it does players leaving.
+- **Money warning:** Sign says when the season will probably end in the red.

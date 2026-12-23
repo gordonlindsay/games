@@ -327,7 +327,8 @@ const seasonNet = (job, i, place, bill) => {
   const j = fresh({ seed:97, id:midClub(97) }); season(j); C.advance();
   const seven = C.bestSeven(j), m = j.pool.find(x => seven.has(x.id)); m.knock = 1; m.fit = 2; m.rs = 9;
   ok(seven.size === 7 && C.bestSeven(j).has(m.id), 'a knock or tired legs never put one of the seven out of it');
-  C.moneyShow('close'); const html = document.getElementById('cm-body').innerHTML;
+  ok(C.firstFree(j) && (C.moneyShow('close'), /Only your first signing can go over the wage limit\./.test(document.getElementById('cm-body').innerHTML)), 'in the first summer it says the first signing may go over');
+  j.from = -1; C.moneyShow('close'); const html = document.getElementById('cm-body').innerHTML;
   ok(/No signing or renewal can take wages over the limit\./.test(html), 'the Money screen says what the wage limit does');
 }
 {

@@ -94,6 +94,9 @@ let oneSeason = null;
   ok(uo.place <= C.CLUB.up && uo.up && up.history[0].move > 0 && C.your(up) === ui + 1, `a side of 99s wins promotion: ${uo.place}${uo.champion ? ', champions' : ''}, a level up`);
   ok(up.trophies.length === 1 || !uo.champion, 'a league won is a trophy in the cabinet');
   C.newSeason(); ok(up.board.target.id === 'stay', `just promoted: the board asks to Stay Up (${up.board.target.id})`);
+  { let d = null; for (let q = 60; q < 120 && !d; q++) { const t = fresh({ seed:q, id:bottomOffer('ENG', q, 'SUR') }); season(t); t.funds = 1e6; const o = C.outcome(t); if (o.place >= 6 && !o.down && !o.low) d = t; }
+    const at = (id, short) => { d.board.target = { id, place:C.outcome(d).place - short }; return C.outcome(d).strike; };
+    const r = d && [at('up', 3), at('up', 4), at('up', 5), at('half', 2), at('half', 3), at('title', 3)]; ok(r && r.join() === 'false,false,true,false,true,true', `a strike: five places short of Win Promotion, three short of any other target (${r})`); }
   const down = fresh({ seed:6, id:bottomOffer('ENG', 6, 'SUR') });
   down.board.target = { id:'up', place:2 };
   lose(down); let o = C.outcome(down);

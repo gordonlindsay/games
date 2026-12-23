@@ -3407,7 +3407,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #s-coach-close:has(.cm-close) .hy-nt{gap:1px}
   #s-coach-close:has(.cm-close) .cr-shirt.big .jersey{width:44px;height:44px}
   .cm-close .btn,.hy-nat .btn{min-height:44px;padding-block:6px}
-  #hy-go .hsub{display:inline-block;margin:0 0 0 12px;vertical-align:middle}   /* who leaves, beside Start Season: the button stays on the screen */
+  #hy-go .hsub{display:inline-block;margin:0 0 0 8px;vertical-align:middle;letter-spacing:0;text-transform:none;white-space:nowrap}   /* who leaves, beside Start Season: the button stays on the screen */
   .cm-count{letter-spacing:.02em}
   #s-club-end .cr-tiles{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px}
   #s-club-end .title{font-size:34px}
@@ -3489,6 +3489,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .mk-go{display:block;white-space:nowrap;overflow:hidden}
 .mk-btns .hsub{letter-spacing:.02em;text-transform:none;line-height:1.15}
 .mk-btns .hsub span{display:inline-block;margin-inline:4px}
+.mk-btns .mk-risk{display:block;font:inherit;font-weight:900}
 @media (orientation:landscape) and (max-height:560px){   /* a phone on its side: the screen itself never scrolls; the list takes the height left, and the player picked and Sign stay beside it */
   #s-club-market{overflow:hidden;padding-block:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 10px)}
   .mk-wrap{height:100%}
@@ -3502,6 +3503,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .mk-side .hz-st.at .v{font-size:19px}
   .mk-btns{margin-top:auto}
   .mk-btns .hsub{margin-top:2px}
+  .mk-side:has(.armed .mk-risk){gap:2px;padding-block:4px}   /* asked again with the warning: a line more on the button, whole in the panel */
+  .mk-btns .btn.armed:has(.mk-risk){padding-block:2px;font-size:18px;line-height:1}
 }
 @media (orientation:landscape) and (max-width:700px){
   .mk-wrap .head .title{font-size:28px}
