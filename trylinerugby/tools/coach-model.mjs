@@ -313,10 +313,11 @@ const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, sid
   // to 12, 51.3% over the 12 (IRE 59.2, FRA 55.4, ENG 46.0, SCO 59.1, WAL 40.7, ITA 46.8); the brief asked for no easier than that. The
   // review of 22 Dec 2026 found 57.2% in years 3 to 12, from your seven's stars at their first size; stars on rivals come only at a row of 5.
   // The match-day sheet (fitness from a run of starts, Pick For Me resting the tired for close cover, the window's last Test played at full
-  // strength) and Stage 5 together raised it to 54.0% over the 12 (47.9% in years 1 and 2, 55.2% in 3 to 12; France 62.9, Wales 42.0). The
-  // owner saw it on 22 Dec 2026 and chose to keep it, because good selection should pay off: pinned here at that level, the model not
-  // retuned. Within 1.5 points over the 12 and in years 3 to 12, 2.5 in years 1 and 2 (fewer Tests), each nation within 3; simMatch's
-  // figures are printed beside them for the record.
+  // strength) raised it to 54.0% over the 12 (47.9% in years 1 and 2, 55.2% in 3 to 12; France 62.9, Wales 42.0). Stage 5 added nothing:
+  // the same run on its own gives 54.4% on the sheet with Stage 5 and without it, and 51.6% on Stage 5 with the old sheet (the review of
+  // 22 Dec 2026); here it reads 54.0 from the random draws the sections above leave behind. The owner saw it on 22 Dec 2026 and chose to
+  // keep it, because good selection should pay off: pinned here at that level, the model not retuned. Within 1.5 points over the 12 and in
+  // years 3 to 12, 2.5 in years 1 and 2 (fewer Tests), each nation within 3; simMatch's figures are printed beside them for the record.
   const SIM_WON = { early:0.466, late:0.522, all:0.513 }, SIM_NAT = { IRE:0.592, FRA:0.554, ENG:0.46, SCO:0.591, WAL:0.407, ITA:0.468 };
   const PIN_WON = { early:0.479, late:0.552, all:0.540 }, PIN_NAT = { IRE:0.604, FRA:0.629, ENG:0.475, SCO:0.615, WAL:0.42, ITA:0.491 };   // the owner's, 22 Dec 2026
   const sh = w => w[0]/w[1], whole = (won.early[0] + won.late[0])/(won.early[1] + won.late[1]);
