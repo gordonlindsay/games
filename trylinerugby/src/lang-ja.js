@@ -2544,6 +2544,13 @@ LANG_WORDS.ja = {
   "Contracts":"契約",
   "{0} Ending":"{0}件満了",
   "{0} Ending##contracts":"{0}件満了",
+  "{0} Leaving":"{0}人退団",
+  "{0} Leaving##players":"{0}人退団",
+  "{0} Player Leaves":"{0}人が退団します",
+  "{0} Players Leave":"{0}人が退団します",
+  "Wage {0}##a season":"年俸 {0}",
+  "Saves {0} by the Season’s End##wages":"シーズン末までに{0}節約",
+  "Left the Club##contracts not renewed":"退団した選手",
   "Previous Season":"前シーズン",
   "Contracts Ending":"満了する契約",
 };

@@ -2544,6 +2544,13 @@ LANG_WORDS.fr = {
   "Contracts":"Contrats",
   "{0} Ending":"{0} à échéance",
   "{0} Ending##contracts":"{0} à échéance",
+  "{0} Leaving":"{0} départ",
+  "{0} Leaving##players":"{0} départs",
+  "{0} Player Leaves":"{0} joueur s’en va",
+  "{0} Players Leave":"{0} joueurs s’en vont",
+  "Wage {0}##a season":"Salaire {0}",
+  "Saves {0} by the Season’s End##wages":"Économie d’ici la fin de saison : {0}",
+  "Left the Club##contracts not renewed":"Partis du club",
   "Previous Season":"Saison précédente",
   "Contracts Ending":"Contrats à échéance",
 };

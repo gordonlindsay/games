@@ -1190,6 +1190,7 @@ function renderHcClose() {
   $('hy-back').textContent = both && !club ? T_('Back') : T_('Back to Manage');
   if (nat) clubNatBind();
   $('hy-go').textContent = club || both ? T_('Start Season {0}', both ? clubJob.year : hc.year) : T_('Start Year {0}', hc.year + 1);   // a club's year is already the next (clubSeasonEnd)
+  if (club) $('hy-go').innerHTML = esc($('hy-go').textContent) + clubGoHtml(hc);   // the club's own part: who leaves (src/ui-club.js)
   storeMark($('hy-go'), 'coach');
 }
 /* How many the close season can promote into this squad: HC.u20.promote, or fewer with the pool near HC.max (0 with it full). */
@@ -1339,8 +1340,8 @@ $('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) 
    Fitted again as the phone turns. */
 function hcSkippedFit() {
   const s = $('s-coach-skipped'), render = hcIsClub(hcJob()) ? renderClubSkipped : renderHcSkipped;
-  for (const tight of [false, true]) for (let n = HK_SKIP_NAMES; n > 0; n--) {
-    s.classList.toggle('hg-tight', tight); render(n);
+  for (const beside of [false, true]) for (const tight of [false, true]) for (let n = HK_SKIP_NAMES; n > 0; n--) {   // beside: a club's, who left it in the other list
+    s.classList.toggle('hg-tight', tight); render(n, beside);
     if (!(s.scrollHeight > s.clientHeight + 1)) return;
   }
   s.classList.remove('hg-tight'); render(HK_SKIP_NAMES);
