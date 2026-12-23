@@ -3369,6 +3369,9 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .cb-board > .cb-cash{grid-column:1 / -1;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;min-height:44px;padding:6px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
 .cb-board > .cb-cash::after{content:'\203A';margin-left:auto;font-size:1.3em;line-height:1;opacity:.7}
 .cb-cash b{min-width:0;white-space:nowrap}
+.oc{font-style:normal;white-space:nowrap}   /* the club's money: the gold coin, then the amount (clubCoin, src/club-money.js) */
+.oc svg{display:inline-block;width:.95em;height:.95em;margin-right:.22em;vertical-align:-.1em}
+.btn.primary .oc circle:first-child{fill:var(--flood-ink)}   /* on the gold button a dark rim, or the coin is lost in it */
 .cb-moved{color:var(--flood);font:800 14px/1 var(--body);white-space:nowrap}
 .cb-moved.down,.cb-cash.red b,.hy-list .ci-rows .cm-funds.red b,.cv-cash.warn{color:var(--alert)}
 /* The Money screen: the money, the contracts and the season before, side by side; the contracts scroll inside their own column, as tall as the screen allows. */

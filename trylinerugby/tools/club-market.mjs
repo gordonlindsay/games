@@ -389,7 +389,7 @@ const two = (seed, from = 5) => {                                     // a summe
   H.squadOpen('view'); ok($('hq-cols').innerHTML.includes(H.name(m)), 'and the squad');
   for (let g = 0; g < 3; g++) C.sign(C.market(j).rivals[0].id); C.marketOpen(); ok(has('free', '4 Signed This Summer'), 'four signed: said on every row');
   // bids
-  C.marketTab('bids'); const B = C.market(j).bids; ok(B.length === 2, 'two bids to answer'); if (B.length === 2) { C.marketPick(B[0].id); ok(/Left at No\. \d|Nobody left at No/.test(text('mk-side')) && text('mk-side').includes(C.money(B[0].amount)), 'a bid: what you get, and who is left at the shirt');
+  C.marketTab('bids'); const B = C.market(j).bids; ok(B.length === 2, 'two bids to answer'); if (B.length === 2) { C.marketPick(B[0].id); ok(/Left at No\. \d|Nobody left at No/.test(text('mk-side')) && $('mk-side').innerHTML.includes(C.coin(B[0].amount)), 'a bid: what you get, and who is left at the shirt');
     const f1 = j.funds; C.marketSign(); now += 5000; ok(C.marketSign() && j.funds === f1 + B[0].amount && !j.pool.some(q => q.id === B[0].id) && /sold for/.test(text('mk-side')), 'Accept, twice: sold for the amount'); }
   C.moneyShow('close'); ok(/Players Sold/.test(text('cm-body')), 'the sale in the books'); void f;
   // nobody but a club with money

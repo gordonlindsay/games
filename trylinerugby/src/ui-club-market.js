@@ -38,9 +38,9 @@ const mkClub = (job, id) => sideName(clubTeam(job, id));
 
 function renderClubMarket() {
   const job = clubJob, V = clubMarket(job, mkGroup), shut = V.why === 'stage' || V.why === 'new', list = mkView === 'free' ? V.free : mkView === 'clubs' ? V.rivals : V.bids;
-  const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${esc(v)}</b></li>`;
+  const sum = (lbl, v, cls = '') => `<li class="${cls}"><span class="lbl" data-fit>${lbl}</span><b data-fit>${v}</b></li>`;   // v: HTML, a coin's amount or a plain number
   $('mk-eyebrow').textContent = sideName(clubSide(job)) + ' · ' + T_('Season {0}', job.year);
-  $('mk-sums').innerHTML = sum(T_('Money'), clubMoney(V.money), V.money < 0 ? 'red' : '') + sum(V.cap != null ? T_('Wages / Limit') : T_('Wages'), clubMoneyNum(V.bill) + (V.cap != null ? ' / ' + clubMoneyNum(V.cap) : '')) + (shut ? '' : sum(T_('Signings Left'), String(V.left)));
+  $('mk-sums').innerHTML = sum(T_('Money'), clubCoin(V.money), V.money < 0 ? 'red' : '') + sum(V.cap != null ? T_('Wages / Limit') : T_('Wages'), clubCoin(V.bill) + (V.cap != null ? ' / ' + esc(clubMoneyNum(V.cap)) : '')) + (shut ? '' : sum(T_('Signings Left'), String(V.left)));
   const say = mkShutSay(V.why); $('mk-shut').textContent = say; $('mk-shut').classList.toggle('warn', V.why === 'red'); $('mk-shut').hidden = !say;
   $('mk-bar').hidden = $('mk-main').hidden = shut;
   if (shut) return;
@@ -51,8 +51,8 @@ function renderClubMarket() {
     + (mkView === 'clubs' ? `<div class="seg mk-groups" role="group" aria-label="${T_('Other Clubs')}">${MK_GROUPS.map(([k, l]) => `<button data-group="${k || ''}" aria-pressed="${mkGroup === k}"><span data-hfit>${T_(l)}</span></button>`).join('')}</div>` : '');
   const row = x => {
     const m = x.m, stars = hzPotOf(m), why = mkWhySay(x.why, mkView === 'bids');
-    const cost = mkView === 'bids' ? `<span data-fit>${esc(mkClub(job, x.club))}</span><span data-fit>${esc(T_('Bid {0}##an amount', clubMoneyNum(x.amount)))}</span>`
-      : `${x.fee ? `<span data-fit>${esc(T_('Fee {0}##a transfer', clubMoneyNum(x.fee)))}</span>` : ''}<span data-fit>${esc(T_('Wage {0}##a season', clubMoneyNum(x.wage)))}</span>`;
+    const cost = mkView === 'bids' ? `<span data-fit>${esc(mkClub(job, x.club))}</span><span data-fit>${clubCoinIn(q => T_('Bid {0}##an amount', q), x.amount)}</span>`
+      : `${x.fee ? `<span data-fit>${clubCoinIn(q => T_('Fee {0}##a transfer', q), x.fee)}</span>` : ''}<span data-fit>${clubCoinIn(q => T_('Wage {0}##a season', q), x.wage)}</span>`;
     return `<li><button class="hy-player mk-row${why ? ' no' : ''}" data-id="${x.id}" aria-pressed="${mkPick === x.id}"><i class="mk-num" aria-hidden="true">${m.pos}</i><span class="mk-top"><b class="mk-nm" data-hfit>${esc(hcName(m))}</b>${stars ? hkPotStars(m) : ''}</span><span class="mk-at" data-hfit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}</span><span class="mk-cost">${cost}</span><em class="mk-ovr" aria-label="${T_('Overall {0}', hcOverall(m))}">${hcOverall(m)}</em>${why ? `<small class="mk-why">${esc(why)}</small>` : ''}</button></li>`;
   };
   $('mk-list').innerHTML = list.length ? list.map(row).join('') : `<li><p class="hy-none">${mkView === 'bids' ? T_('No bids to answer.') : T_('Nobody left here this summer.')}</p></li>`;
@@ -68,12 +68,12 @@ function mkSide(V, list) {
     side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}<p>${mkView === 'bids' ? (list.length ? T_('Other clubs want these players. Say no and nothing changes.') : T_('Other clubs bid for players better than your league.')) : T_('Sign players to make your squad better. Tap one to see them beside your best.')}</p><p>${T_('The market shuts when you start the season.')}</p></div>`;
     return;
   }
-  const bid = mkView === 'bids', A = mkFresh(x.m), men = mkMen(job, A.pos, A.id), B = men[0] || null, after = T_('Money After: {0}', clubMoneyNum(job.funds + (bid ? x.amount : -x.fee)));
+  const bid = mkView === 'bids', A = mkFresh(x.m), men = mkMen(job, A.pos, A.id), B = men[0] || null, after = clubCoinIn(q => T_('Money After: {0}', q), job.funds + (bid ? x.amount : -x.fee));
   const names = `<div class="mk-vs"><span class="lbl" data-hfit>${B ? (bid ? T_('Next Best##at the same shirt') : T_('Your Best##at the same shirt')) : ''}</span><b data-hfit>${esc(hcName(A))}</b>${B ? `<b data-hfit>${esc(hcName(B))}</b>` : ''}</div>`;
   const about = bid ? '' : (x.club ? mkClub(job, x.club) + ' · ' : '') + TN_(x.years, 'Contract: {0} Year', 'Contract: {0} Years');
   const left = bid ? (men.length ? T_('Left at No. {0}: {1}', A.pos, men.map(m => hcName(m) + '\u00a0' + hcOverall(m)).join(', ')) : T_('Nobody left at No. {0}.', A.pos)) : men.length ? '' : T_('You have nobody at No. {0}.', A.pos);
   const go = bid ? (mkArmed ? T_('Tap Again to Accept') : T_('Accept##a bid')) : mkArmed ? T_('Tap Again to Sign') : T_('Sign##a player');
-  const under = (mkArmed ? [after, ...(bid ? [] : [T_('Wages After: {0}', clubMoneyNum(V.bill + x.wage))])] : bid ? [clubMoney(x.amount)] : x.drop ? [T_('Wants More to Drop a Level')] : []).map(q => `<span>${esc(q)}</span>`).join(' ');
+  const under = (mkArmed ? [after, ...(bid ? [] : [clubCoinIn(q => T_('Wages After: {0}', q), V.bill + x.wage)])] : bid ? [clubCoin(x.amount)] : x.drop ? [esc(T_('Wants More to Drop a Level'))] : []).map(q => `<span>${q}</span>`).join(' ');
   side.innerHTML = `${about ? `<p class="mk-about" data-fit="wrap">${esc(about)}</p>` : ''}${names}${hzStats(A, B, A.pos)}${left ? `<p class="mk-left" data-fit="wrap">${esc(left)}</p>` : ''}
     <div class="mk-btns">${x.why ? `<p class="mk-off">${esc(mkWhySay(x.why, bid))}${x.why === 'limit' ? ` <span>${T_('Let someone go in Contracts to make room.')}</span>` : ''}</p>` : `<button class="btn primary${mkArmed ? ' armed' : ''}" id="mk-go"><span class="mk-go" data-hfit>${go}</span>${under ? `<span class="hsub">${under}</span>` : ''}</button>`}${bid && !mkArmed ? `<button class="btn" id="mk-no">${T_('Decline##a bid')}</button>` : ''}</div>`;   // armed, Accept has the width: its words are long in French
   if (!x.why) $('mk-go').addEventListener('click', e => { if (!careerTapEarly(e, mkAt) && !(mkArmed && careerTapEarly(e, mkArmAt))) mkGo(); });

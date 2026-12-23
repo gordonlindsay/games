@@ -83,6 +83,12 @@ function clubMoneyNum(n) {
   const m = a/1e6; return sign + one(m >= 100 ? Math.round(m) : Math.round(m*10)/10) + 'm';
 }
 const clubMoney = n => T_('{0} Ovals##the club money', clubMoneyNum(n));
+/* The coin (the owner, 23 Dec 2026): a gold coin with a rugby ball on it, drawn before an amount as a currency sign is. Flat fills, sized by the
+   text beside it (.oc, styles.css). An amount on its own is the coin and the number, read out as clubMoney says it; one inside a phrase takes
+   the coin where the number goes (clubCoinIn), so the language still orders the words. HTML, so never through esc(). */
+const CLUB_COIN = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="9.6" fill="#a37522"/><circle cx="10" cy="10" r="8.4" fill="#ffcf3d"/><g transform="rotate(-35 10 10)"><ellipse cx="10" cy="10" rx="6.8" ry="4.1" fill="#5b3a06"/><path d="M5 10h10M8.3 8.6v2.8M10 8.6v2.8M11.7 8.6v2.8" fill="none" stroke="#ffe9a3" stroke-width="1" stroke-linecap="round"/></g></svg>';
+const clubCoin = (n, show = clubMoneyNum(n)) => `<i class="oc" role="img" aria-label="${esc(clubMoney(n))}">${CLUB_COIN}${esc(show)}</i>`;
+const clubCoinIn = (say, n) => esc(say('\u0001')).replace('\u0001', () => clubCoin(n));
 const clubMoneySigned = n => (Math.round(+n || 0) > 0 ? '+' : '') + clubMoneyNum(n);   // a change: +1.2k, -350
 
 /* ---------- who has money ---------- */

@@ -74,6 +74,7 @@ Gordon's answers of 21 December 2026. They override "Club mode plan.md" and "Hea
 
 - Rival nations can dip a few points below 78 (72 at the lowest), so the weaker ones fall as well as rise. This replaces the plan's "never below 78".
 - Club money is called Ovals: a made-up coin, never real currency.
+- Its symbol is a gold coin with a rugby ball on it, shown before the amount (23 December 2026).
 - On the team sheet, where two or more of two players' skills match, the comparison shows their age and potential instead.
 
 After Club 3, the Call (all 23 December 2026):

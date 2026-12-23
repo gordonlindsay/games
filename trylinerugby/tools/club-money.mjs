@@ -76,6 +76,11 @@ const seasonNet = (job, i, place, bill) => {
   const fr = C.money(12500); T.lang.set(was);
   ok(/^12,5k ovales$/.test(fr), `in French, its own decimal mark and the coin's word: ${fr}`);
   ok(!/[£$€¥]/.test(say.join('')), 'never a currency sign');
+  // the coin's picture (the owner, 23 Dec 2026): before the amount, the amount read out with the coin's word, and in the number's place in a phrase
+  const pic = C.coin(12500), bare = h => h.replace(/<[^>]*>/g, '');
+  ok(/^<i class="oc" role="img" aria-label="12\.5k Ovals"><svg [^>]*aria-hidden="true"/.test(pic) && /<\/svg>12\.5k<\/i>$/.test(pic) && (pic.match(/<svg/g) || []).length === 1, 'the coin drawn before the amount, read out as 12.5k Ovals');
+  const inside = C.coinIn(q => 'A <b> & ' + q + ' a Season', -350); ok(bare(inside) === 'A &lt;b&gt; &amp; -350 a Season' && inside.includes(C.coin(-350)) && !inside.includes('\u0001'), `in a phrase the coin goes where the number does, the rest escaped: ${bare(inside)}`);
+  ok(!/url\(#|\bid=/.test(pic), 'its picture has no id to clash when it is drawn many times on one screen');
   const top = [999499, 999500, 999999, -999999, 1000, 999].map(C.moneyNum); ok(top.join(' ') === '999k 1m 1m -1m 1k 999', `999,500 rolls over to 1m, never 1,000k: ${top.join(' ')}`);
 }
 
@@ -208,7 +213,7 @@ const seasonNet = (job, i, place, bill) => {
   C.newSeason(); ok(k.funds >= M.simple*C.unit(k) - 1, 'Juniors: the money topped back up as the season opens');
   setAge('adult');
   const a = fresh({ seed:65, id:midClub(65) }); ok(C.band(a) === 'full', 'adults: the full game');
-  C.hubOpen(); ok(/id="cb-money"/.test(card()) && /Ovals/.test(card()), 'adults: the money on the hub\'s card, a button to the Money screen');
+  C.hubOpen(); ok(/id="cb-money"/.test(card()) && card().includes(C.coin(a.funds)), 'adults: the money on the hub\'s card, with its coin, a button to the Money screen');
 }
 
 // 9. the save
@@ -557,7 +562,7 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   const j = at(), can = j.pool.filter(m => !C.releaseWhy(j, m)), not = j.pool.filter(m => C.releaseWhy(j, m) === 'money');
   ok(can.length > 0 && not.length > 0 && can.every(m => C.releaseCost(j, m) < C.releaseSaves(j, m)) && not.every(m => C.releaseCost(j, m) >= C.releaseSaves(j, m)), `six games in and in the red: ${can.length} of ${j.pool.length} can be released, those who save more than they cost`);
   const m = can.find(q => !H.sheet(j).xi.includes(q.id)) || can[0], cost = C.releaseCost(j, m), saves = C.releaseSaves(j, m), n = C.yourGames(j).length, bill = C.bill(j), w = m.w;
-  C.hubOpen(); C.moneyShow('hub'); C.moneyTap(m.id); const row = document.getElementById('cm-body').innerHTML;
+  C.hubOpen(); C.moneyShow('hub'); C.moneyTap(m.id); const row = document.getElementById('cm-body').innerHTML.replace(/<[^>]*>/g, '');
   ok(row.includes(`Money After: ${C.moneyNum(-100 - cost)} · Saves ${C.moneyNum(saves)} by the Season’s End · Tap Again to Release`), `the row says what it saves (${cost} against ${saves})`);
   const w0 = j.ledger.wages; ok(C.release(m.id) && j.funds === -100 - cost && !H.man(j, m.id), 'released: its cost off the money');
   season(j); const paid = j.ledger.wages - w0, would = Math.round(bill*(n - 6)/n); ok(Math.abs(would - paid - saves) <= 2 && saves > cost, `and the wages to the season's end are ${would - paid} less, ${saves - cost} more than it cost`);
