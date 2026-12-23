@@ -81,7 +81,7 @@ const LOG = () => {
   addEventListener('click', e => { const c = e.tapsOn; if (c) window.__taps.push(['click', performance.now(), c.id || c.className || c.tagName]); });
 };
 const FP = `(() => { if (!window.__tryline || window.__tapsMark !== 1) return 'reloaded'; const T = window.__tryline, scr = [...document.querySelectorAll('.screen')].find(s => !s.hidden), mods = [...document.querySelectorAll('.modal')].filter(m => !m.hidden).map(m => m.id);
-  const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-close' && (T.coach.get() || T.club.job).pool.length >= T.coach.HC.max ? 'full' : scr && scr.id === 's-coach-squad' ? (document.getElementById('hq-go').hidden ? 'view' : 'pick') : scr && scr.id === 's-setup' && T.profile.run() ? 'step' + T.profile.run().step : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its close season with the squad full (the swap's Make Room), its squad to pick or to look at; the setup's step
+  const step = scr && scr.id === 's-home' ? (T.home.step() || 'modes') + (T.home.step() === 'settings' ? ':' + T.home.tab() : '') : scr && scr.id === 's-career' && !document.getElementById('cr-ask').hidden ? 'card' : scr && scr.id === 's-coach' ? T.coach.get().stage : scr && scr.id === 's-coach-close' && T.club.mode ? 'club' : scr && scr.id === 's-coach-close' && T.coach.get().pool.length >= T.coach.HC.max ? 'full' : scr && scr.id === 's-coach-squad' ? (document.getElementById('hq-go').hidden ? 'view' : 'pick') : scr && scr.id === 's-setup' && T.profile.run() ? 'step' + T.profile.run().step : '';   // the card over the hub; Head Coach's hub at each stage (Pick Squad, then Pick Team), its close season with the squad full (the swap's Make Room), its squad to pick or to look at; the setup's step
   return [scr ? scr.id : '-', step, mods.join('+'), T.M && !T.M.demo ? 'match' : ''].join('|'); })()`;
 const VIS = `const vis = e => !e.hidden && !e.closest('[hidden]') && !e.disabled && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';
   const CTRL = 'button, a[href], [role=button], [role=tab], summary, label, input[type=checkbox], input[type=radio], [data-id], [data-o], [data-v]';
@@ -133,7 +133,9 @@ try {
         seen.set(from, st);
         for (const [sel, name] of await page.evaluate(CANDS)) {
           if (LEAVE.test(name)) continue;
-          if (!await at(page, st.seed, st.path)) break;
+          let up = false;   // the pages of a context share one storage, so a page can load as another has just saved its club: only the screen first seen counts
+          for (let n = 0; n < 5 && !up; n++) up = await at(page, st.seed, st.path) && await page.evaluate(FP) === from;
+          if (!up) continue;
           const u0 = page.url();
           if (!await page.evaluate(s => { const e = document.querySelector(s); if (!e) return false; e.click(); return true; }, sel).catch(() => false)) continue;
           await wait(250);
