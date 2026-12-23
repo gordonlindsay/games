@@ -2673,8 +2673,8 @@ LANG_WORDS.fr = {
   "The pitch from above":"Le terrain vu d’en haut",
   "Not changed: two changes a half":"Refusé : deux changements par mi-temps",
   "Rivals##the other nations over the year":"Rivaux",
-  "{0} up to {1}##a rival nation’s rating on the cards":"{0} monte à {1}",
-  "{0} down to {1}##a rival nation’s rating on the cards":"{0} descend à {1}",
+  "{0} up to {1}##a rival nation’s rating on the cards":"{0} : en hausse à {1}",
+  "{0} down to {1}##a rival nation’s rating on the cards":"{0} : en baisse à {1}",
   "{0} have a fine crop of young players coming through":"{0} : une belle génération de jeunes arrive",
   "{0} have few young players coming through":"{0} : peu de jeunes en vue",
 };
@@ -21194,7 +21194,7 @@ function hcWorldClean(w, hc) {
 }
 /* A close season's line as saved, or null. */
 function hcWorldLineClean(x, hc) {
-  if (!x || typeof x !== 'object' || !(x.k in HC_WORLD_LINES) || !hcRivals(hc).some(t => t.id === x.id)) return null;
+  if (!x || typeof x !== 'object' || !Object.prototype.hasOwnProperty.call(HC_WORLD_LINES, x.k) || !hcRivals(hc).some(t => t.id === x.id)) return null;
   if (x.k === 'up' || x.k === 'down') { const v = hcIntOf(x.v, 40, 99); return v == null ? null : { id:x.id, k:x.k, v }; }
   return { id:x.id, k:x.k };
 }
@@ -22006,6 +22006,200 @@ function cleanCoach(c) {
   } catch (e) { return null; }
 }
 /* =========================================================
+   Head Coach v2 Stage 5: Watch (the owner's decisions of 21 Dec 2026; docs/head-coach/Club mode plan.md, "PR 3: Stage 5, Watch", and
+   Head Coach v2 design.md, 1.3). The rules here, the screen in src/ui-coach-watch.js; nothing here draws a random number except the match
+   model's own stream (hcRng) and the talks' own draws (hcTalkDraw), as Play's.
+   - A Test's three ways in: Play, Watch and Instant. Watch is the fixture's own seeded match model (src/coach-model.js) shown as numbered
+     dots: with no input it is the Instant match, event for event and result for result (G1, tools/coach-watch.mjs).
+   - Stepping in: up to HCM.levers (2) tactics changes a half through the model's plans (Balanced, Keep It Tight, Play Wide, Kick for
+     Territory), and the half-time talk (Play's own, the same draw), whose mood is the second half's row. No substitutions, ever.
+   - The lever log: hc.live.w holds the kick-off mood (m0), each change ({ e, h, plan }: from the e-th event shown, in half h) and the
+     half-time talk ({ e, id, out, fit, twice, m1 }). The whole match is the model's from the log, so leaving, closing the app or Finish
+     Now from any moment is exactly watching on from there (hcWatchResolve, through hcResolveLive and hcLiveLoad).
+   - Growth: a start under Watch is counted (sw, x1.05, hcGrowth), never on Kids. Kids: Watch with the talks, no tactics.
+   - A club's league game (Club 2) is watched the same way: the job is hcJob()'s, the club's while its screens are up.
+   - What the screen reads (hcWatchView): from the events shown, the score and clock, the battles (Up Front, Halves, Out Wide), tackles
+     made of attempted, possession, territory, a momentum that decays (display only) and its line for the half-time and full-time chart.
+   ========================================================= */
+const HC_WATCH_PLANS = { standard:K_('Balanced'), direct:K_('Keep It Tight'), wide:K_('Play Wide'), territory:K_('Kick for Territory') };
+const HC_WATCH_UNITS = [{ id:'front', name:K_('Up Front'), n:[1, 2, 3] }, { id:'halves', name:K_('Halves##the scrum-half and fly-half'), n:[4, 5] }, { id:'wide', name:K_('Out Wide'), n:[6, 7] }];
+const HC_WATCH_STATES = { up:K_('Winning##a battle on the pitch'), even:K_('Even##a battle on the pitch'), down:K_('Losing##a battle on the pitch') };
+/* The live Watch: its lever log as saved, or null. */
+const hcWatchLive = (hc = hcJob()) => (hc && hc.live && hc.live.w ? hc.live : null);
+/* Watch on the team sheet: the Test under way from kick-off (hc.live, its lever log empty), Watch remembered. Refused as Instant is. The
+   match (the model's), or null. */
+function hcWatchStart() {
+  const hc = hcJob(), f = hcAhead(hc);
+  if (practice || !hc || !f || hc.stage !== 'tests' || !hcOpen()) return null;
+  hcKids(hc);
+  const s = hcSheet(hc);
+  if (hc.live) return null;                            // a Test already under way is finished without you, never kicked off again
+  hc.layer = 'watch';
+  hc.live = { kind:f.kind, round:f.round, us:0, them:0, ut:0, tt:0, t:0, s:{ xi:s.xi.slice(), c:s.c, k:s.k }, w:{ m0:hcMoodNow(hc, s), lv:[], ht:null, at:0 } };
+  if (settings.last !== 'coach') settings.last = 'coach';
+  save();
+  return hcWatchMatch(hc);
+}
+/* The levers as the model takes them: each change for your side (0) from its event, the half-time talk's mood as the second half's row. */
+function hcWatchLevers(hc, f, s, W) {
+  const out = (W.lv || []).map(x => ({ e:x.e, h:x.h, side:0, plan:x.plan }));
+  if (W.ht && Number.isFinite(W.ht.m1) && W.ht.m1 !== W.m0) out.push({ e:W.ht.e, side:0, row:hcSideFor(hc, f, s, W.ht.m1) });
+  return out;
+}
+/* The match being watched, whole, from its lever log: the fixture's seed and sides as Instant plays them (hcSim), the mood it kicked off
+   with. Recomputed after every change: the events already shown never move (the model's levers are due from the next phase). */
+function hcWatchMatch(hc = hcJob()) {
+  const L = hcWatchLive(hc), f = hc && hcAhead(hc);
+  if (!L || !f || f.kind !== L.kind || f.round !== L.round) return null;
+  const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc);
+  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed:hcSeedFor(hc, f.kind, f.round), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w) });
+}
+/* The plan your side plays now, and the changes left in a half. */
+const hcWatchPlanNow = (W, at = Infinity) => { let p = 'standard'; for (const x of (W && W.lv) || []) if (x.e <= at) p = x.plan; return p; };
+const hcWatchHalfOf = (events, at) => { const e = at > 0 ? events[at - 1] : null; return !e ? 1 : e.k === 'half' ? 2 : Math.min(e.h, 2); };   // a change at half time is the second half's
+const hcWatchLeft = (W, h) => Math.max(0, HCM.levers - ((W && W.lv) || []).filter(x => x.h === h).length);
+/* A tactics change, at the at-th event shown: the plan from the next phase. { ok, plan, left } once made; { same } for the plan already
+   played (nothing counted); { refused, left:0 } past the half's limit (HCM.levers); null where Watch has none (Kids, after the whistle). */
+function hcWatchPlan(plan, at) {
+  const hc = hcJob(), L = hcWatchLive(hc);
+  if (!L || !HCM_PLANS[plan] || hcKidsOn()) return null;
+  const W = L.w, m = hcWatchMatch(hc); if (!m) return null;
+  const last = W.lv.length ? W.lv[W.lv.length - 1].e : 0, n = m.events.length;
+  at = Number.isInteger(at) ? clamp(at, Math.max(last, W.at), n) : Math.max(last, W.at);
+  if (at >= n) return null;                            // the final whistle has gone
+  const h = hcWatchHalfOf(m.events, at);
+  if (plan === hcWatchPlanNow(W)) return { same:true, plan, left:hcWatchLeft(W, h) };
+  if (!hcWatchLeft(W, h)) return { refused:true, plan, left:0 };
+  W.lv.push({ e:at, h, plan });
+  W.at = Math.max(W.at, at);
+  save();
+  return { ok:true, plan, left:hcWatchLeft(W, h) };
+}
+/* The half-time talk in Watch (id: HC_HALF's), at the half-time whistle shown and not yet given: Play's own, judged on the score at half
+   time and drawn from the fixture's seed the same way; its mood is the second half's row. { id, out, fit, twice, d }, or null. */
+function hcWatchTalkOn(at) {
+  const L = hcWatchLive(); if (!L || L.w.ht) return false;
+  const m = hcWatchMatch(); if (!m) return false;
+  const i = m.events.findIndex(e => e.k === 'half');
+  return i >= 0 && at === i + 1;
+}
+function hcWatchTalk(id, at) {
+  const hc = hcJob(), L = hcWatchLive(hc);
+  if (!L || !HC_HALF[id] || !hcWatchTalkOn(at)) return null;
+  const W = L.w, m = hcWatchMatch(hc), v = hcWatchView(m.events, at);
+  hc.talk = hcTalkClean(hc.talk);
+  const fit = hcTalkFit(id, v.score[0] - v.score[1]), twice = id === 'keep' && hc.talk.last === 'praise';
+  const out = hcTalkDraw(hcSeedFor(hc, L.kind, L.round), HC_TALK.salt[id], fit);
+  const m0 = Number.isFinite(W.m0) ? W.m0 : 0, m1 = clamp(m0 + out*HC_TALK.step*(twice ? 0.5 : 1), -1, 1);
+  W.ht = { e:at, id, out, fit, twice, m1 };
+  W.at = Math.max(W.at, at);
+  save();
+  return { id, out, fit, twice, d:Math.round((m1 - m0)*1000)/1000 };
+}
+/* The checkpoint brought up to what has been shown (the score, the share of the match): the hub and a Test left read it. Saved. */
+function hcWatchMark(at) {
+  const hc = hcJob(), L = hcWatchLive(hc); if (!L) return false;
+  const m = hcWatchMatch(hc); if (!m) return false;
+  at = clamp(at | 0, 0, m.events.length);
+  const v = hcWatchView(m.events, at);
+  Object.assign(L, { us:v.score[0], them:v.score[1], ut:v.tries[0], tt:v.tries[1], t:Math.min(1, at ? m.events[at - 1].t : 0) });
+  L.w.at = Math.max(L.w.at, at);
+  save();
+  return true;
+}
+/* The Test recorded from its lever log: the model's whole match, recorded as Instant records it (all of it drawn from the fixture's seed,
+   hcSeeded), credited to Watch. At the final whistle shown, Finish Now, or a Test left (left: the card says Finished Without You). The
+   card, or null with nothing to finish (a checkpoint not the next Test's is dropped). */
+function hcWatchResolve(hc = hcJob(), left = false) {
+  const L = hcWatchLive(hc), f = hc && hcAhead(hc);
+  if (!L) return null;
+  if (practice || !f || hc.stage !== 'tests' || f.kind !== L.kind || f.round !== L.round) { hc.live = null; return null; }
+  const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc), seed = hcSeedFor(hc, f.kind, f.round);
+  const card = hcSeeded(seed, () => {
+    const m = hcWatchMatch(hc);
+    hc.live = null;
+    return hcRecord(hc, f, { us:m.score[0], them:m.score[1], ut:m.tries[0], tt:m.tries[1] }, { s, stats:null, model:m, layer:'watch' });
+  });
+  if (left) card.left = true;
+  save();
+  return card;
+}
+const hcWatchFinish = () => hcWatchResolve(hcJob(), false);
+/* A saved lever log, or null: the kick-off mood, the changes in order (at most HCM.levers a half), the half-time talk, what was shown. */
+function hcWatchClean(w) {
+  if (!w || typeof w !== 'object' || Array.isArray(w)) return null;
+  const lv = [];
+  for (const x of Array.isArray(w.lv) ? w.lv.slice(0, 8) : []) {
+    if (!x || !Number.isInteger(x.e) || x.e < 0 || x.e > 5000 || ![1, 2].includes(x.h) || !HCM_PLANS[x.plan]) continue;
+    if (lv.length && x.e < lv[lv.length - 1].e) continue;
+    if (lv.filter(y => y.h === x.h).length >= HCM.levers) continue;
+    lv.push({ e:x.e, h:x.h, plan:x.plan });
+  }
+  const H = w.ht && typeof w.ht === 'object' ? w.ht : null;
+  const ht = H && Number.isInteger(H.e) && H.e > 0 && H.e <= 5000 && HC_HALF[H.id] && [-1, 0, 1].includes(H.out) && Number.isFinite(H.m1)
+    ? { e:H.e, id:H.id, out:H.out, fit:['right', 'even', 'wrong'].includes(H.fit) ? H.fit : 'even', twice:H.twice === true, m1:clamp(H.m1, -1, 1) } : null;
+  return { m0:Number.isFinite(w.m0) ? clamp(w.m0, -1, 1) : null, lv, ht, at:Number.isInteger(w.at) ? clamp(w.at, 0, 5000) : 0 };
+}
+
+/* ---------- what the screen shows, from the events shown ---------- */
+/* The clock as the game shows a Test's (fmtClock): 0 to 40 a half, golden point 80 to 90. */
+function hcWatchClock(e) {
+  if (!e) return { h:1, mins:0 };
+  const last = 1 + HCM.last, gold = GOLD_SHARE();
+  if (e.h >= 3) return { h:3, mins:80 + 10*clamp((e.t - 1)/gold*last, 0, 1) };
+  const c = clamp((e.t - (e.h - 1)*0.5)/0.5*last, 0, 1);
+  return { h:e.h, mins:(e.h - 1)*40 + 40*c };
+}
+const hcWatchClockText = mins => { const mm = Math.floor(mins), ss = Math.floor((mins - mm)*60); return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0'); };
+const HC_WATCH_KEY = { try:1, break:1, turnover:1 };   // what slows Key Moments to Normal: a try, a long line break, a turnover in a 22 (hcWatchKey)
+/* A moment worth slowing for: every try, a line break of 25 metres or more (or one that scored), a turnover won inside a 22. */
+function hcWatchKey(e, next) {
+  if (!e || !HC_WATCH_KEY[e.k]) return false;
+  if (e.k === 'try') return true;
+  if (e.k === 'break') return (e.m || 0) >= 25 || !!(next && next.k === 'try');
+  return e.x <= 22 || e.x >= 78;
+}
+/* Everything the screen reads off the first at events: the score and tries, the clock, possession and territory (shares, your side first),
+   tackles made of attempted by each side, the three battles (each side's count and its word), the momentum now (-1 to 1, your side up)
+   and its line ([t, value] after each event), each man's deeds (modelTally's) for a match rating. Draws nothing. */
+function hcWatchView(events, at) {
+  at = clamp(at | 0, 0, events.length);
+  const v = { score:[0, 0], tries:[0, 0], carries:[0, 0], ahead:[0, 0], spots:0, tackles:[{ made:0, att:0 }, { made:0, att:0 }], unit:HC_WATCH_UNITS.map(() => [0, 0]), mom:0, line:[], last:at ? events[at - 1] : null, half:1 };
+  let m = 0;
+  const unitOf = n => HC_WATCH_UNITS.findIndex(u => u.n.includes(n)), add = (s, n, x) => { const u = unitOf(n); if (u >= 0) v.unit[u][s] += x; };
+  for (let i = 0; i < at; i++) {
+    const e = events[i], s = e.s, o = 1 - s, sg = s === 0 ? 1 : -1;
+    let c = 0;
+    if (e.k === 'try') { v.score[s] += 5; v.tries[s]++; add(s, e.n, 2); c = 1.5*sg; }
+    else if (e.k === 'conv') { v.score[s] += 2; add(s, e.n, 0.5); c = 0.3*sg; }
+    else if (e.k === 'goal') { v.score[s] += 3; add(s, e.n, 0.5); c = 0.6*sg; }
+    else if (e.k === 'tackle') { v.carries[s]++; v.tackles[o].att++; v.tackles[o].made++; add(s, e.n, clamp(e.m || 0, -2, 12)/6); if (e.d) add(o, e.d, 0.3); c = sg*(e.m || 0)/20; }
+    else if (e.k === 'break') { v.carries[s]++; v.tackles[o].att++; if (e.tk) { v.tackles[o].made++; if (e.d) add(o, e.d, 0.3); } add(s, e.n, 2); c = sg; }
+    else if (e.k === 'error') { v.carries[s]++; add(s, e.n, -1.5); c = -0.6*sg; }
+    else if (e.k === 'turnover') { add(s, e.n, 2); c = 0.8*sg; }
+    else if (e.k === 'penalty') c = 0.4*sg;
+    else if (e.k === 'kick') { add(s, e.n, 0.8); c = 0.1*sg; }
+    if (e.h > v.half && e.k !== 'half' && e.k !== 'full') v.half = e.h;
+    if (['tackle', 'break', 'error', 'kick', 'scrum', 'lineout', 'penalty', 'turnover'].includes(e.k)) { v.spots++; if (e.x > 50) v.ahead[0]++; else if (e.x < 50) v.ahead[1]++; }
+    m = m*0.92 + c;
+    v.line.push([e.t, Math.tanh(m/3)]);
+  }
+  v.mom = Math.tanh(m/3);
+  const cs = v.carries[0] + v.carries[1], ts = v.ahead[0] + v.ahead[1];
+  v.possession = cs ? [Math.round(100*v.carries[0]/cs), 100 - Math.round(100*v.carries[0]/cs)] : [50, 50];
+  v.territory = ts ? [Math.round(100*v.ahead[0]/ts), 100 - Math.round(100*v.ahead[0]/ts)] : [50, 50];
+  v.battles = v.unit.map(([a, b]) => { const r = (a - b)/Math.max(4, a + b); return { us:a, them:b, share:a + b > 0 ? a/(a + b) : 0.5, state:r > 0.12 ? 'up' : r < -0.12 ? 'down' : 'even' }; });
+  v.deeds = modelTally(events.slice(0, at), [[[-1, 99]], [[-1, 99]]]).deeds;
+  return v;
+}
+/* A man's match rating so far, 4.0 to 9.5 in tenths: 6 for an average day, up for what he did (the press's count, a line break or a
+   turnover won worth 2, metres a little) and down for a knock-on. */
+function hcWatchRating(d) {
+  if (!d) return 6;
+  const pts = 5*d.tries + 2*d.goals + d.tackles + 2*d.breaks + 2*d.turnovers + d.metres/15 - 2*d.errors;
+  return Math.round(10*clamp(5.5 + pts/6, 4, 9.5))/10;
+}
+/* =========================================================
    Club mode, Club 1: the league engine (the plan's PR 6 in docs/head-coach/, as the owner's decisions of 21 Dec 2026 amend it). Headless:
    nothing on screen yet. Club 2 puts a season on screen from it (src/club.js, the hub, the Table), Club 3 weaves the Tests into its
    calendar, Club 4 adds the money; none of that is here.
@@ -22393,200 +22587,6 @@ function clubWorldClean(w) {
     .map(h => ({ year:Math.max(1, h.year | 0), k:W.divs.has(h.k) ? h.k : chain[0].k, i:h.i | 0, place:Math.max(0, h.place | 0), n:Math.max(0, h.n | 0), move:clamp(h.move | 0, -1, 1) }));
   const union = typeof w.union === 'string' ? w.union.slice(0, 3) : 'ENG';
   return { union, p:clubDiv(chain[0].k).p, cat:w.cat === 'women' ? 'women' : 'men', kids:!!w.kids, seed:(+w.seed >>> 0), year:clamp(w.year | 0, 1, 999), id, made, chain, drift, mine, history };
-}
-/* =========================================================
-   Head Coach v2 Stage 5: Watch (the owner's decisions of 21 Dec 2026; docs/head-coach/Club mode plan.md, "PR 3: Stage 5, Watch", and
-   Head Coach v2 design.md, 1.3). The rules here, the screen in src/ui-coach-watch.js; nothing here draws a random number except the match
-   model's own stream (hcRng) and the talks' own draws (hcTalkDraw), as Play's.
-   - A Test's three ways in: Play, Watch and Instant. Watch is the fixture's own seeded match model (src/coach-model.js) shown as numbered
-     dots: with no input it is the Instant match, event for event and result for result (G1, tools/coach-watch.mjs).
-   - Stepping in: up to HCM.levers (2) tactics changes a half through the model's plans (Balanced, Keep It Tight, Play Wide, Kick for
-     Territory), and the half-time talk (Play's own, the same draw), whose mood is the second half's row. No substitutions, ever.
-   - The lever log: hc.live.w holds the kick-off mood (m0), each change ({ e, h, plan }: from the e-th event shown, in half h) and the
-     half-time talk ({ e, id, out, fit, twice, m1 }). The whole match is the model's from the log, so leaving, closing the app or Finish
-     Now from any moment is exactly watching on from there (hcWatchResolve, through hcResolveLive and hcLiveLoad).
-   - Growth: a start under Watch is counted (sw, x1.05, hcGrowth), never on Kids. Kids: Watch with the talks, no tactics.
-   - A club's league game (Club 2) is watched the same way: the job is hcJob()'s, the club's while its screens are up.
-   - What the screen reads (hcWatchView): from the events shown, the score and clock, the battles (Up Front, Halves, Out Wide), tackles
-     made of attempted, possession, territory, a momentum that decays (display only) and its line for the half-time and full-time chart.
-   ========================================================= */
-const HC_WATCH_PLANS = { standard:K_('Balanced'), direct:K_('Keep It Tight'), wide:K_('Play Wide'), territory:K_('Kick for Territory') };
-const HC_WATCH_UNITS = [{ id:'front', name:K_('Up Front'), n:[1, 2, 3] }, { id:'halves', name:K_('Halves##the scrum-half and fly-half'), n:[4, 5] }, { id:'wide', name:K_('Out Wide'), n:[6, 7] }];
-const HC_WATCH_STATES = { up:K_('Winning##a battle on the pitch'), even:K_('Even##a battle on the pitch'), down:K_('Losing##a battle on the pitch') };
-/* The live Watch: its lever log as saved, or null. */
-const hcWatchLive = (hc = hcJob()) => (hc && hc.live && hc.live.w ? hc.live : null);
-/* Watch on the team sheet: the Test under way from kick-off (hc.live, its lever log empty), Watch remembered. Refused as Instant is. The
-   match (the model's), or null. */
-function hcWatchStart() {
-  const hc = hcJob(), f = hcAhead(hc);
-  if (practice || !hc || !f || hc.stage !== 'tests' || !hcOpen()) return null;
-  hcKids(hc);
-  const s = hcSheet(hc);
-  if (hc.live) return null;                            // a Test already under way is finished without you, never kicked off again
-  hc.layer = 'watch';
-  hc.live = { kind:f.kind, round:f.round, us:0, them:0, ut:0, tt:0, t:0, s:{ xi:s.xi.slice(), c:s.c, k:s.k }, w:{ m0:hcMoodNow(hc, s), lv:[], ht:null, at:0 } };
-  if (settings.last !== 'coach') settings.last = 'coach';
-  save();
-  return hcWatchMatch(hc);
-}
-/* The levers as the model takes them: each change for your side (0) from its event, the half-time talk's mood as the second half's row. */
-function hcWatchLevers(hc, f, s, W) {
-  const out = (W.lv || []).map(x => ({ e:x.e, h:x.h, side:0, plan:x.plan }));
-  if (W.ht && Number.isFinite(W.ht.m1) && W.ht.m1 !== W.m0) out.push({ e:W.ht.e, side:0, row:hcSideFor(hc, f, s, W.ht.m1) });
-  return out;
-}
-/* The match being watched, whole, from its lever log: the fixture's seed and sides as Instant plays them (hcSim), the mood it kicked off
-   with. Recomputed after every change: the events already shown never move (the model's levers are due from the next phase). */
-function hcWatchMatch(hc = hcJob()) {
-  const L = hcWatchLive(hc), f = hc && hcAhead(hc);
-  if (!L || !f || f.kind !== L.kind || f.round !== L.round) return null;
-  const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc);
-  return modelMatch(hcModelUs(hc, f, s, L.w.m0), hcModelThem(f), { seed:hcSeedFor(hc, f.kind, f.round), knockout:hcKO(f), levers:hcWatchLevers(hc, f, s, L.w) });
-}
-/* The plan your side plays now, and the changes left in a half. */
-const hcWatchPlanNow = (W, at = Infinity) => { let p = 'standard'; for (const x of (W && W.lv) || []) if (x.e <= at) p = x.plan; return p; };
-const hcWatchHalfOf = (events, at) => { const e = at > 0 ? events[at - 1] : null; return !e ? 1 : e.k === 'half' ? 2 : Math.min(e.h, 2); };   // a change at half time is the second half's
-const hcWatchLeft = (W, h) => Math.max(0, HCM.levers - ((W && W.lv) || []).filter(x => x.h === h).length);
-/* A tactics change, at the at-th event shown: the plan from the next phase. { ok, plan, left } once made; { same } for the plan already
-   played (nothing counted); { refused, left:0 } past the half's limit (HCM.levers); null where Watch has none (Kids, after the whistle). */
-function hcWatchPlan(plan, at) {
-  const hc = hcJob(), L = hcWatchLive(hc);
-  if (!L || !HCM_PLANS[plan] || hcKidsOn()) return null;
-  const W = L.w, m = hcWatchMatch(hc); if (!m) return null;
-  const last = W.lv.length ? W.lv[W.lv.length - 1].e : 0, n = m.events.length;
-  at = Number.isInteger(at) ? clamp(at, Math.max(last, W.at), n) : Math.max(last, W.at);
-  if (at >= n) return null;                            // the final whistle has gone
-  const h = hcWatchHalfOf(m.events, at);
-  if (plan === hcWatchPlanNow(W)) return { same:true, plan, left:hcWatchLeft(W, h) };
-  if (!hcWatchLeft(W, h)) return { refused:true, plan, left:0 };
-  W.lv.push({ e:at, h, plan });
-  W.at = Math.max(W.at, at);
-  save();
-  return { ok:true, plan, left:hcWatchLeft(W, h) };
-}
-/* The half-time talk in Watch (id: HC_HALF's), at the half-time whistle shown and not yet given: Play's own, judged on the score at half
-   time and drawn from the fixture's seed the same way; its mood is the second half's row. { id, out, fit, twice, d }, or null. */
-function hcWatchTalkOn(at) {
-  const L = hcWatchLive(); if (!L || L.w.ht) return false;
-  const m = hcWatchMatch(); if (!m) return false;
-  const i = m.events.findIndex(e => e.k === 'half');
-  return i >= 0 && at === i + 1;
-}
-function hcWatchTalk(id, at) {
-  const hc = hcJob(), L = hcWatchLive(hc);
-  if (!L || !HC_HALF[id] || !hcWatchTalkOn(at)) return null;
-  const W = L.w, m = hcWatchMatch(hc), v = hcWatchView(m.events, at);
-  hc.talk = hcTalkClean(hc.talk);
-  const fit = hcTalkFit(id, v.score[0] - v.score[1]), twice = id === 'keep' && hc.talk.last === 'praise';
-  const out = hcTalkDraw(hcSeedFor(hc, L.kind, L.round), HC_TALK.salt[id], fit);
-  const m0 = Number.isFinite(W.m0) ? W.m0 : 0, m1 = clamp(m0 + out*HC_TALK.step*(twice ? 0.5 : 1), -1, 1);
-  W.ht = { e:at, id, out, fit, twice, m1 };
-  W.at = Math.max(W.at, at);
-  save();
-  return { id, out, fit, twice, d:Math.round((m1 - m0)*1000)/1000 };
-}
-/* The checkpoint brought up to what has been shown (the score, the share of the match): the hub and a Test left read it. Saved. */
-function hcWatchMark(at) {
-  const hc = hcJob(), L = hcWatchLive(hc); if (!L) return false;
-  const m = hcWatchMatch(hc); if (!m) return false;
-  at = clamp(at | 0, 0, m.events.length);
-  const v = hcWatchView(m.events, at);
-  Object.assign(L, { us:v.score[0], them:v.score[1], ut:v.tries[0], tt:v.tries[1], t:Math.min(1, at ? m.events[at - 1].t : 0) });
-  L.w.at = Math.max(L.w.at, at);
-  save();
-  return true;
-}
-/* The Test recorded from its lever log: the model's whole match, recorded as Instant records it (all of it drawn from the fixture's seed,
-   hcSeeded), credited to Watch. At the final whistle shown, Finish Now, or a Test left (left: the card says Finished Without You). The
-   card, or null with nothing to finish (a checkpoint not the next Test's is dropped). */
-function hcWatchResolve(hc = hcJob(), left = false) {
-  const L = hcWatchLive(hc), f = hc && hcAhead(hc);
-  if (!L) return null;
-  if (practice || !f || hc.stage !== 'tests' || f.kind !== L.kind || f.round !== L.round) { hc.live = null; return null; }
-  const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc), seed = hcSeedFor(hc, f.kind, f.round);
-  const card = hcSeeded(seed, () => {
-    const m = hcWatchMatch(hc);
-    hc.live = null;
-    return hcRecord(hc, f, { us:m.score[0], them:m.score[1], ut:m.tries[0], tt:m.tries[1] }, { s, stats:null, model:m, layer:'watch' });
-  });
-  if (left) card.left = true;
-  save();
-  return card;
-}
-const hcWatchFinish = () => hcWatchResolve(hcJob(), false);
-/* A saved lever log, or null: the kick-off mood, the changes in order (at most HCM.levers a half), the half-time talk, what was shown. */
-function hcWatchClean(w) {
-  if (!w || typeof w !== 'object' || Array.isArray(w)) return null;
-  const lv = [];
-  for (const x of Array.isArray(w.lv) ? w.lv.slice(0, 8) : []) {
-    if (!x || !Number.isInteger(x.e) || x.e < 0 || x.e > 5000 || ![1, 2].includes(x.h) || !HCM_PLANS[x.plan]) continue;
-    if (lv.length && x.e < lv[lv.length - 1].e) continue;
-    if (lv.filter(y => y.h === x.h).length >= HCM.levers) continue;
-    lv.push({ e:x.e, h:x.h, plan:x.plan });
-  }
-  const H = w.ht && typeof w.ht === 'object' ? w.ht : null;
-  const ht = H && Number.isInteger(H.e) && H.e > 0 && H.e <= 5000 && HC_HALF[H.id] && [-1, 0, 1].includes(H.out) && Number.isFinite(H.m1)
-    ? { e:H.e, id:H.id, out:H.out, fit:['right', 'even', 'wrong'].includes(H.fit) ? H.fit : 'even', twice:H.twice === true, m1:clamp(H.m1, -1, 1) } : null;
-  return { m0:Number.isFinite(w.m0) ? clamp(w.m0, -1, 1) : null, lv, ht, at:Number.isInteger(w.at) ? clamp(w.at, 0, 5000) : 0 };
-}
-
-/* ---------- what the screen shows, from the events shown ---------- */
-/* The clock as the game shows a Test's (fmtClock): 0 to 40 a half, golden point 80 to 90. */
-function hcWatchClock(e) {
-  if (!e) return { h:1, mins:0 };
-  const last = 1 + HCM.last, gold = GOLD_SHARE();
-  if (e.h >= 3) return { h:3, mins:80 + 10*clamp((e.t - 1)/gold*last, 0, 1) };
-  const c = clamp((e.t - (e.h - 1)*0.5)/0.5*last, 0, 1);
-  return { h:e.h, mins:(e.h - 1)*40 + 40*c };
-}
-const hcWatchClockText = mins => { const mm = Math.floor(mins), ss = Math.floor((mins - mm)*60); return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0'); };
-const HC_WATCH_KEY = { try:1, break:1, turnover:1 };   // what slows Key Moments to Normal: a try, a long line break, a turnover in a 22 (hcWatchKey)
-/* A moment worth slowing for: every try, a line break of 25 metres or more (or one that scored), a turnover won inside a 22. */
-function hcWatchKey(e, next) {
-  if (!e || !HC_WATCH_KEY[e.k]) return false;
-  if (e.k === 'try') return true;
-  if (e.k === 'break') return (e.m || 0) >= 25 || !!(next && next.k === 'try');
-  return e.x <= 22 || e.x >= 78;
-}
-/* Everything the screen reads off the first at events: the score and tries, the clock, possession and territory (shares, your side first),
-   tackles made of attempted by each side, the three battles (each side's count and its word), the momentum now (-1 to 1, your side up)
-   and its line ([t, value] after each event), each man's deeds (modelTally's) for a match rating. Draws nothing. */
-function hcWatchView(events, at) {
-  at = clamp(at | 0, 0, events.length);
-  const v = { score:[0, 0], tries:[0, 0], carries:[0, 0], ahead:[0, 0], spots:0, tackles:[{ made:0, att:0 }, { made:0, att:0 }], unit:HC_WATCH_UNITS.map(() => [0, 0]), mom:0, line:[], last:at ? events[at - 1] : null, half:1 };
-  let m = 0;
-  const unitOf = n => HC_WATCH_UNITS.findIndex(u => u.n.includes(n)), add = (s, n, x) => { const u = unitOf(n); if (u >= 0) v.unit[u][s] += x; };
-  for (let i = 0; i < at; i++) {
-    const e = events[i], s = e.s, o = 1 - s, sg = s === 0 ? 1 : -1;
-    let c = 0;
-    if (e.k === 'try') { v.score[s] += 5; v.tries[s]++; add(s, e.n, 2); c = 1.5*sg; }
-    else if (e.k === 'conv') { v.score[s] += 2; add(s, e.n, 0.5); c = 0.3*sg; }
-    else if (e.k === 'goal') { v.score[s] += 3; add(s, e.n, 0.5); c = 0.6*sg; }
-    else if (e.k === 'tackle') { v.carries[s]++; v.tackles[o].att++; v.tackles[o].made++; add(s, e.n, clamp(e.m || 0, -2, 12)/6); if (e.d) add(o, e.d, 0.3); c = sg*(e.m || 0)/20; }
-    else if (e.k === 'break') { v.carries[s]++; v.tackles[o].att++; if (e.tk) { v.tackles[o].made++; if (e.d) add(o, e.d, 0.3); } add(s, e.n, 2); c = sg; }
-    else if (e.k === 'error') { v.carries[s]++; add(s, e.n, -1.5); c = -0.6*sg; }
-    else if (e.k === 'turnover') { add(s, e.n, 2); c = 0.8*sg; }
-    else if (e.k === 'penalty') c = 0.4*sg;
-    else if (e.k === 'kick') { add(s, e.n, 0.8); c = 0.1*sg; }
-    if (e.h > v.half && e.k !== 'half' && e.k !== 'full') v.half = e.h;
-    if (['tackle', 'break', 'error', 'kick', 'scrum', 'lineout', 'penalty', 'turnover'].includes(e.k)) { v.spots++; if (e.x > 50) v.ahead[0]++; else if (e.x < 50) v.ahead[1]++; }
-    m = m*0.92 + c;
-    v.line.push([e.t, Math.tanh(m/3)]);
-  }
-  v.mom = Math.tanh(m/3);
-  const cs = v.carries[0] + v.carries[1], ts = v.ahead[0] + v.ahead[1];
-  v.possession = cs ? [Math.round(100*v.carries[0]/cs), 100 - Math.round(100*v.carries[0]/cs)] : [50, 50];
-  v.territory = ts ? [Math.round(100*v.ahead[0]/ts), 100 - Math.round(100*v.ahead[0]/ts)] : [50, 50];
-  v.battles = v.unit.map(([a, b]) => { const r = (a - b)/Math.max(4, a + b); return { us:a, them:b, share:a + b > 0 ? a/(a + b) : 0.5, state:r > 0.12 ? 'up' : r < -0.12 ? 'down' : 'even' }; });
-  v.deeds = modelTally(events.slice(0, at), [[[-1, 99]], [[-1, 99]]]).deeds;
-  return v;
-}
-/* A man's match rating so far, 4.0 to 9.5 in tenths: 6 for an average day, up for what he did (the press's count, a line break or a
-   turnover won worth 2, metres a little) and down for a knock-on. */
-function hcWatchRating(d) {
-  if (!d) return 6;
-  const pts = 5*d.tries + 2*d.goals + d.tackles + 2*d.breaks + 2*d.turnovers + d.metres/15 - 2*d.errors;
-  return Math.round(10*clamp(5.5 + pts/6, 4, 9.5))/10;
 }
 /* =========================================================
    Club mode, Club 2: a playable season without money (the plan's PR 7 in docs/head-coach/, as the owner's decisions of 21 Dec 2026 amend it).
@@ -42709,6 +42709,7 @@ $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)
    runs it (hcSkip) and shows its summary. The choices are the job's (hc.skip), kept for next time. */
 let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null;
 const HK_TO = { test:K_('Next Test'), window:K_('End of Window'), year:K_('End of Year') };
+const HK_SKIP_NAMES = 4;                               // the summary's names a row at most, the rest counted (+3); fewer where four do not fit (hcSkippedShow)
 const HK_SKIP_ROWS = 6;                                // the summary's results: a year a row, six rows in 320 (five years and the one it started in; any earlier summed in the first)
 function hcSkipOpen() {
   const hc = hcJob(); if (!hc || hc.live) { hcHome(); return; }
@@ -42740,14 +42741,35 @@ function hcSkipGo() {
   const out = hcSkip(hkSkip.to, hkSkip.stops);
   if (!out) { hcHome(); return false; }
   hkSkipped = out; hkSkipAt = performance.now();
-  renderHcSkipped(); careerShow('s-coach-skipped');
+  hcSkippedShow();
   if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
 $('hf-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcSkipGo(); });
 $('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcHome(); });
-/* The summary: where it got to and why it stopped, the results by year, the trophies, the debuts, the retirements, the biggest risers. */
-function renderHcSkipped() {
+/* The summary on the screen, a nation's or a club's, fitted so nothing scrolls (the review of Stage 6b, 23 Dec 2026: in French at 568x320
+   more than half of the five-year summaries did): every name row at four names, else three, two or one, the rest counted; else the same
+   again a few pixels closer (.hg-tight: every stop at once over a full cabinet). Where nothing fits (a phone upright), four and a scroll.
+   Fitted again as the phone turns. */
+function hcSkippedFit() {
+  const s = $('s-coach-skipped'), render = hcIsClub(hcJob()) ? renderClubSkipped : renderHcSkipped;
+  for (const tight of [false, true]) for (let n = HK_SKIP_NAMES; n > 0; n--) {
+    s.classList.toggle('hg-tight', tight); render(n);
+    if (!(s.scrollHeight > s.clientHeight + 1)) return;
+  }
+  s.classList.remove('hg-tight'); render(HK_SKIP_NAMES);
+}
+function hcSkippedShow() { hcSkippedFit(); careerShow('s-coach-skipped'); hcSkippedFit(); }   // drawn before it shows, as every screen, then fitted: hidden, it has no height
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (hkSkipped && !$('s-coach-skipped').hidden) hcSkippedFit(); });
+/* One row of the summary: its label and its names on one line, wrapping, n names at most and the rest counted. */
+const hkSkipLine = (lbl, list, none, n) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, n).join(', ')) + (list.length > n ? ' +' + (list.length - n) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;
+/* The trophies' row: every kind won (three at most, so never counted), each one's years kept on one line. */
+const hkSkipCups = cups => hkSkipLine(T_('Trophies'), cups, T_('None this time.'), 9).replace(/[(（][^)）]*[)）]/g, y => `<span class="hg-yrs">${y}</span>`);
+/* A trophy's years, in order: three or more running as a range (1, 3-5). */
+const hkYears = ys => ys.reduce((a, y) => { const r = a[a.length - 1]; if (r && y === r[1] + 1) r[1] = y; else a.push([y, y]); return a; }, []).map(([a, b]) => (a === b ? a : b === a + 1 ? a + ', ' + b : a + '-' + b)).join(', ');
+/* The summary: where it got to and why it stopped, the results by year with the trophies under them, the debuts, the retirements, the
+   biggest risers. */
+function renderHcSkipped(names = HK_SKIP_NAMES) {
   const hc = hcJob(), o = hkSkipped, me = hkMe(hc);
   $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Year {0}', o.at.year) : T_('Year {0} to Year {1}', o.from.year, o.at.year));
   const why = (o.stops && o.stops.length ? o.stops : o.stop ? [o.stop] : []).map(x => pressSay(x.line));   // every stop that came at once (hcSkip)
@@ -42766,10 +42788,10 @@ function renderHcSkipped() {
   const early = cut.length ? `<tr class="hg-early"><td colspan="3">${esc(T_('Year {0} to Year {1}', cut[0].year, cut[cut.length - 1].year) + ' · ' + TN_(sum.w + sum.d + sum.l, '{0} Test', '{0} Tests'))}</td><td>${wdl(sum)}</td></tr>` : '';
   const rows = early + shown.map(y => `<tr><td>${esc(T_('Year {0}', y.year))}</td>${cell(y.ws.find(w => w.kind === 'champ'))}${cell(y.ws.find(w => w.kind !== 'champ'))}<td>${wdl(y.ws.reduce(add, none))}</td></tr>`).join('');
   const tests = o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
-  const line = (lbl, list, none) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, 4).join(', ')) + (list.length > 4 ? ' +' + (list.length - 4) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;   // the label and its names on one line, wrapping
-  const cups = HC_KINDS.map(k => o.trophies.filter(t => t.kind === k).map(t => t.year)).map((ys, i) => (ys.length ? TN_(ys.length, '{1} (Year {2})', '{1} (Years {2})', T_(['Championship', 'Triple Crown', 'World Cup'][i]), ys.join(', ')) : '')).filter(Boolean);   // Championship (Years 2, 5): never "Championship 5", which read as five of them
-  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows || tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}</div>
-    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Promoted##players moved up from the Under-20s'), o.promoted || [], T_('None this time.'))}${o.released && o.released.length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names);
+  const cups = HC_KINDS.map(k => o.trophies.filter(t => t.kind === k).map(t => t.year)).map((ys, i) => (ys.length ? TN_(ys.length, '{1} (Year {2})', '{1} (Years {2})', T_(['Championship', 'Triple Crown', 'World Cup'][i]), hkYears(ys)) : '')).filter(Boolean);   // Championship (Years 2, 5): never "Championship 5", which read as five of them; its years kept on one line
+  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows || tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}${hkSkipCups(cups)}</div>
+    <div class="hy-list">${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Promoted##players moved up from the Under-20s'), o.promoted || [], T_('None this time.'))}${o.released && o.released.length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 $('hg-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) { hkSkipped = null; hcHome(true); } });
@@ -43634,21 +43656,21 @@ function clubSkipGo() {
   const out = clubSkip(hkSkip.to, hkSkip.stops);
   if (!out) { clubHubOpen(); return false; }
   hkSkipped = out; hkSkipAt = performance.now();
-  renderClubSkipped(); careerShow('s-coach-skipped');
+  hcSkippedShow();
   if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
-function renderClubSkipped() {
+function renderClubSkipped(names = HK_SKIP_NAMES) {
   const job = clubJob, o = hkSkipped, me = clubSide(job);
   $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Season {0}', o.at.year) : T_('Season {0} to Season {1}', o.from.year, o.at.year));
   const why = o.stops.map(x => pressSay(x.line));
   $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
   const rows = o.seasons.slice(-HK_SKIP_ROWS).map(s => `<tr><td>${esc(T_('Season {0}', s.year))}</td><td class="cb-lg">${esc(s.league)}</td><td${s.met ? '' : ' class="miss"'}>${ordinal(s.place)}${s.up ? ' ▲' : s.down ? ' ▼' : ''}</td><td>${s.w}-${s.d}-${s.l}</td></tr>`).join('');
   const games = o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';
-  const line = (lbl, list, none) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, 4).join(', ')) + (list.length > 4 ? ' +' + (list.length - 4) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;
-  const cups = o.trophies.length ? [TN_(o.trophies.length, '{1} (Season {2})', '{1} (Seasons {2})', T_('League'), o.trophies.map(t => t.year).join(', '))] : [];
+  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names);
+  const cups = o.trophies.length ? [TN_(o.trophies.length, '{1} (Season {2})', '{1} (Seasons {2})', T_('League'), hkYears(o.trophies.map(t => t.year)))] : [];
   $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || games ? `<table class="hg-res"><tbody>${rows || games}</tbody></table>` : `<p class="hy-none">${T_('No games played.')}</p>`}</div>
-    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+    <div class="hy-list">${hkSkipCups(cups)}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 
@@ -44411,7 +44433,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     shirtOptions:hcShirtOptions, mood:hcMood, blend:hcBlend, sideFor:hcSideFor, play:hcPlay, arm:hcArm, sim:hcSim, record:hcRecordResult, last:() => hcLast, outcome:hcOutcome, target:hcTargetFor, targetLine:hcTargetLine, targetText:hcTargetText,
     advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
     LAYERS:HC_LAYERS, SKIP_TO:HC_SKIP_TO, STOPS:HC_STOPS, STOP_LINES:HC_STOP_LINES, seedFor:hcSeedFor, seeded:hcSeeded, liveMark:hcLiveMark, liveTick:hcLiveTick, LAST_PLAY:HC_LAST_PLAY, resolveLive:hcResolveLive, liveLoad:hcLiveLoad, liveClean:hcLiveClean, skip:hcSkip, skipClean:hcSkipClean, starIds:hcStarIds,
-    skipOpen:hcSkipOpen, skipGo:hcSkipGo, skipState:() => hkSkip, skipped:() => hkSkipped, leftNew:() => hcLeftNew, first:id => DEFAULT_FOCUS[id](),
+    skipOpen:hcSkipOpen, skipGo:hcSkipGo, skipState:() => hkSkip, skipped:() => hkSkipped, skippedShow:o => { hkSkipped = o; hcSkippedShow(); }, leftNew:() => hcLeftNew, first:id => DEFAULT_FOCUS[id](),
     hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
     squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, shirtTap:n => { hkShirt = n; renderHcSheet(); }, playGo:hcPlayGo, simGo:hcSimGo,
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; },

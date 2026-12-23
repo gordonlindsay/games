@@ -260,6 +260,9 @@ function playTest(real, kicker) {
   for (const w of [1, 'x', [], { dr:[], ac:'x' }]) ok(canon(H.clean({ ...sv, world:w }).world) === canon(H.worldNew(hc)), 'a world that is not one: a fresh one: ' + JSON.stringify(w));
   const cl = { ...JSON.parse(JSON.stringify(hc)), stage:'close', report:{ year:1, retired:[], academy:[], world:[{ id:'FRA', k:'up', v:90 }, { id:'FRA', k:'up', v:'90' }, { id:'ENG', k:'down', v:80 }, { id:'IRE', k:'crop' }, { id:'IRE', k:'boom' }, null] } };
   ok(canon(H.clean(cl).report.world) === canon([{ id:'FRA', k:'up', v:90 }, { id:'IRE', k:'crop' }]), 'the close season\'s lines read back, broken ones dropped (your own nation never a rival)');
+  // (23 Dec 2026, the review of Stage 6b) a kind every object has by inheritance got through and showed its code on the close season screen
+  const inh = H.clean({ ...cl, report:{ ...cl.report, world:['toString', 'constructor', '__proto__', 'hasOwnProperty'].map(k => ({ id:'FRA', k, v:84 })) } }).report.world;
+  ok(!inh.length, `toString, constructor, __proto__ and hasOwnProperty are no kind of line (${inh.map(l => l.k).join(', ') || 'none kept'})`);
   // realSide (src/results.js) still leaves a Head Coach side alone and gives a rival its week's form on top of its drift
   const R = T.real, src = read('src/results.js');
   ok(/function realSide\(t\) \{\n\s*const d = t && typeof t === 'object' && !t\.hc \?/.test(src), 'realSide still skips t.hc');
@@ -1348,12 +1351,65 @@ await (async () => {
           const years = new Set(o.windows.map(x => x.year)).size, world = o.windows.find(x => x.kind === 'world');
           out.push({ nat, rows:tb.querySelectorAll('tr').length, years, small:Math.min(...tds.map(t => parseFloat(getComputedStyle(t).fontSize))), cut:tds.some(t => t.getBoundingClientRect().right > box.right + 1 || t.scrollWidth > t.clientWidth + 1), scroll:scr.scrollHeight - scr.clientHeight,
             worldText:world ? tb.rows[[...new Set(o.windows.map(x => x.year))].indexOf(world.year)].cells[2].textContent.trim() : '-',
-            trophies:o.trophies.length, cups:$('hg-body').querySelectorAll('.hy-list')[1].querySelector('.hg-row').textContent.trim() });
+            trophies:o.trophies.length, cups:$('hg-body').querySelector('.hg-row').textContent.trim() });   // the trophies: the first row, under the results
         }
         return { lang:T.lang ? T.lang.get() : 'en', out };
       }, lang);
       for (const x of r.out) ok(r.lang === lang && !x.none && x.rows === x.years && x.small >= 12 && !x.cut && x.scroll <= 1 && x.worldText && x.worldText !== '-' && (!x.trophies || /[(（]/.test(x.cups)), `${lang} ${w}x${h} ${x.nat}: five years' summary, a year a row (${x.rows} of ${x.years}), ${x.small}px or more, nothing cut, scrolls ${x.scroll}; the World Cup "${x.worldText}"; ${x.cups}`);
       ok(!errors.length, `${lang} ${w}x${h}: the summary, no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (23 Dec 2026, the review of Stage 6b) the summary fits whatever the results are: with the rivals moving, England's one Triple Crown put
+    // the French one 5px over at 568x320, and more than half of the seeds there scrolled, up to 52px, before that. Eight nations by eight
+    // seeds, long names, trophies and all; the fullest there can be (six years, every trophy, twelve-letter names, every line, no stop, one,
+    // and all four at once); and a club's; at 12px or more, every trophy and year there, every name shown or counted
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[568, 320], [667, 375]]) {
+      const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+      const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
+      await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, save);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(lang => {
+        const T = window.__tryline, U = T.coach, C = T.club, $ = id => document.getElementById(id), all = q => [...$('hg-body').querySelectorAll(q)], s = $('s-coach-skipped'), bad = [];
+        if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
+        let n = 0, most = 0, clubs = 0;
+        const look = (tag, o) => {
+          n++; const over = s.scrollHeight - s.clientHeight; most = Math.max(most, over);
+          const small = Math.min(...all('td, .hg-row, .hg-names, .hy-none').concat($('hg-line')).map(e => parseFloat(getComputedStyle(e).fontSize)));
+          const cut = all('.hy-list, td, .hg-names, .hg-yrs').some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') || all('.hg-yrs, .hg-names').some(e => e.getBoundingClientRect().right > e.closest('.hy-list').getBoundingClientRect().right);
+          const go = $('hg-go').getBoundingClientRect(), rows = all('.hg-row').map(e => e.querySelector('.hg-names')).filter(Boolean).map(e => e.textContent);
+          const lists = [o.debuts, o.retired, o.promoted, o.released, o.risers].filter(l => l && l.length).map(l => l.length), got = rows.slice(o.trophies.length ? 1 : 0);
+          const counted = got.length === lists.length && got.every((t, i) => { const k = t.split(', ').length, m = / \+(\d+)$/.exec(t); return k === lists[i] || !!m && k + +m[1] === lists[i]; });
+          const kinds = new Set(o.trophies.map(t => t.kind)).size, cups = o.trophies.length ? all('.hg-yrs').length : 0;
+          if (over > 1 || small < 12 || cut || go.height < 44 || go.bottom > innerHeight || kinds !== cups || !counted) bad.push(`${tag}: scrolls ${over}, ${small}px, cut ${cut}, Continue ${Math.round(go.height)}px to ${Math.round(go.bottom)}, trophies ${cups} of ${kinds}, names counted ${counted} (${got.join(' | ')})`);
+        };
+        const off = () => { U.skipOpen(); U.skipState().to = 5; for (const k in U.skipState().stops) U.skipState().stops[k] = false; };
+        for (const nat of ['NZL', 'ENG', 'ITA', 'IRE', 'FRA', 'WAL', 'SCO', 'RSA']) for (const seed of [1, 2, 3, 4, 5, 6, 13, 21]) {
+          U.end(); U.start({ nat, cat:'men', seed }); U.hub(); off();
+          if (!U.skipGo()) { bad.push(`${nat} ${seed}: no summary`); continue; }
+          look(`${nat} ${seed}`, U.skipped());
+        }
+        const names = 'mwsmwsmws'.split('').map(c => 'Wolstenhol' + c + 'e'), L = U.STOP_LINES, windows = [], trophies = [];
+        for (let y = 1; y <= 6; y++) {
+          windows.push({ year:y, kind:'champ', place:4, w:2, d:1, l:2, won:false, met:false }, { year:y, kind:y === 4 ? 'world' : 'summer', w:3, d:0, l:2, won:false, met:false, finish:'Quarter-Finalists' });
+          trophies.push({ kind:'league', year:y }, { kind:'triple', year:y });
+        }
+        const full = { ...U.skipped(), windows, trophies:[...trophies, { kind:'world', year:4 }], debuts:names, promoted:names, released:names, retired:names.map(s => ({ s })), risers:names.slice(0, 3).map(s => ({ s, from:60, to:72 })) };
+        const stops = [{ id:'target', line:{ k:L.target } }, ...['captain', 'star', 'youth'].map(id => ({ id, line:{ k:L[id], v:[names[0]] } }))];
+        for (const st of [[], [stops[3]], stops.slice(1), stops]) { const o = { ...full, stop:st[0] || null, stops:st }; U.skippedShow(o); look(`the fullest, ${st.length} stops`, o); }
+        U.skippedShow({ ...full, trophies:full.trophies.filter(t => t.kind !== 'league' || t.year !== 2) }); const years = all('.hg-yrs').map(e => e.textContent.replace(/[^\d,-]/g, ''));
+        U.end();
+        for (const [union, county] of [['ENG', 'SUR'], ['ESP'], ['RSA'], ['FRA']]) for (const seed of [1, 2, 3, 4]) {
+          C.job = null; if (!C.start({ union, county, seed, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#123456', trim:'#ffffff', design:'plain' } })) { bad.push(`${union} ${seed}: no club`); continue; }
+          C.mode = true; C.hubOpen(); off(); if (!C.skipGo()) { bad.push(`${union} ${seed}: no club summary`); continue; }
+          clubs++; look(`a club ${union} ${seed}`, U.skipped());
+        }
+        C.end();
+        return { lang:T.lang ? T.lang.get() : 'en', n, most, clubs, bad, years:years.join(' ') };
+      }, lang);
+      ok(r.lang === lang && r.n === 84 && r.clubs === 16 && !r.bad.length, `${lang} ${w}x${h}: ${r.n} summaries, the fullest there can be and ${r.clubs} clubs' among them, none scrolls (${r.most}px at most), 12px or more, every trophy and every name shown or counted${r.bad.length ? '; ' + r.bad.length + ' not: ' + r.bad.slice(0, 3).join('; ') : ''}`);
+      ok(r.years === '1,3-6 1-6 4', `${lang} ${w}x${h}: a trophy's years, three or more running as a range (${r.years})`);
+      ok(!errors.length, `${lang} ${w}x${h}: the summaries, no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
   } finally { await browser.close(); server.close(); }

@@ -2921,6 +2921,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .hg-row{margin:0;min-width:0;font:700 14px/1.3 var(--body);color:var(--chalk)}
 .hg-row .lbl{margin:0 4px 0 0}
 .hg-row .hy-none{font-size:14px}
+.hg-yrs{white-space:nowrap}
 .hg-res{width:100%;border-collapse:collapse;font:700 13px/1.2 var(--body);font-variant-numeric:tabular-nums}
 .hg-res td{padding:2px 5px 2px 0;white-space:nowrap;overflow-wrap:normal}
 .hg-res td:first-child{color:var(--chalk-dim)}
@@ -2933,6 +2934,9 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #s-coach-skip h2.title,#s-coach-skipped h2.title{font-size:36px}
   #s-coach-skip .wrap,#s-coach-skipped .wrap{gap:10px}
   #s-coach-skip .btn.primary,#s-coach-skipped .btn.primary{min-height:50px}
+  #s-coach-skipped .head > div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;flex:1 1 auto}
+  #s-coach-skipped .head .eyebrow{grid-column:1 / -1}
+  #s-coach-skipped #hg-line{max-width:none}   /* why it stopped, beside the title and not under it: two stops at once and still no scroll at 320 */
 }
 @media (max-width:620px){
   .hf-grid{grid-template-columns:1fr}
@@ -2953,7 +2957,17 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .hg-row{line-height:1.2}                     /* Stage 6a: the Promoted line as well, still under Continue at 320, and a stop's line above */
   .hg-lists .hy-list{gap:2px;padding-block:4px}
   #s-coach-skipped .wrap{gap:6px}
+  #s-coach-close .wrap,#s-coach-close .hy-lists{gap:6px}   /* two retired, one thinking of it and the Under-20s: Start Year whole on the screen (it ended at 327 of 320) */
   #hg-line{font-size:13px;line-height:1.2}
+}
+@media (orientation:landscape) and (max-height:560px){   /* the summary at its fullest (hcSkippedFit): its last few pixels, the text still 12px or more */
+  #s-coach-skipped.hg-tight .wrap{gap:4px}
+  #s-coach-skipped.hg-tight #hg-line{font-size:12px;line-height:1.1}
+  #s-coach-skipped.hg-tight .btn.primary{min-height:44px;padding-block:0}
+  #s-coach-skipped.hg-tight .hg-res td{padding-block:1px}
+  #s-coach-skipped.hg-tight .hg-row,#s-coach-skipped.hg-tight .hg-row .hy-none{font-size:12px;line-height:1.15}
+  #s-coach-skipped.hg-tight .hg-lists:has(.cb-lg){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}   /* a club's: a long league beside its season on fewer lines */
+  #s-coach-skipped.hg-tight .hy-list > .lbl{display:none}   /* Results: the table says it */
 }
 
 /* Head Coach v2 Stage 3 (21 Dec 2026): the half-time team talk on the break card, the result's Full-Time Talk beside the score, a man's year

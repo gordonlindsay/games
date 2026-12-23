@@ -539,7 +539,7 @@ function hcWorldClean(w, hc) {
 }
 /* A close season's line as saved, or null. */
 function hcWorldLineClean(x, hc) {
-  if (!x || typeof x !== 'object' || !(x.k in HC_WORLD_LINES) || !hcRivals(hc).some(t => t.id === x.id)) return null;
+  if (!x || typeof x !== 'object' || !Object.prototype.hasOwnProperty.call(HC_WORLD_LINES, x.k) || !hcRivals(hc).some(t => t.id === x.id)) return null;
   if (x.k === 'up' || x.k === 'down') { const v = hcIntOf(x.v, 40, 99); return v == null ? null : { id:x.id, k:x.k, v }; }
   return { id:x.id, k:x.k };
 }

@@ -1,5 +1,6 @@
 // Zero-dependency checks. Full stochastic/balance sweeps are opt-in.
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const flags = new Set(process.argv.slice(2));
@@ -23,7 +24,6 @@ const jobs = [
   ['coach-skip', ['tools/coach-skip.mjs']],                 // Head Coach's Skip Ahead (Stage 2): eight years seeded headless (every window and Test counted, the same seed the same years), each stop, the Full Game's refusals past the free year, never with a Test under way, the save once a year and read back, the time it took; Stage 6b's rivals rising and falling over twelve years (near their rating rank, no plateau, no easier)
   ['coach-talks', ['tools/coach-talks.mjs']],               // Head Coach's talks (Stage 3): every half-time talk and full-time word can backfire, the wrong one more often; praise twice counts for half; the mood held within HC.mood; growth faster under Play, never past potential or the cap; four years Play >= Watch >= Instant, at most 3 points apart; Kids talk with no growth; old saves load; the words in every language; in Chromium a controller, Escape and the hold
   ['coach-model', ['tools/coach-model.mjs']],               // Head Coach's match model (Stage 4): equal sides 50 +-1.5% with 2 to 4% drawn and 5.0 to 5.5 tries, each ability and the Six Nations near simMatch, golden point in knockouts, Stamina and the stars the right way and each star sized, fatigue late in a half, a season's tiredness slight and never on Kids, the timeline tallied the result, seeded with no global random, levers capped, G4 (each plan within 0.5 of Balanced), under 2 ms a match, G9 and Skip Ahead's balance against simMatch's pinned figures, no money
-  ['club', ['tools/club.mjs']],                             // club mode's league engine (Club 1): the pyramids (one parent each, checked against the real 2026-27 moves; every union's own or England's), fair fixtures (home and away, 22 or 26 games; Kids each club once), 20 seasons x 50 seeds with every division its size, 2 up and 2 down, level means near their norms, your own club at the bottom, rivals rising and falling, deterministic, under 20 ms a season, the match model's parity with simMatch, the save read back, no money, the iPhone build's names
   ['coach-watch', ['tools/coach-watch.mjs']],               // Head Coach's Watch (Stage 5): G1 (no input is Instant to the byte, Finish Now at 108 moments is watching on), a Test left mid-Watch replayed from its lever log as the game loads, G3 (the best of 64 lever bots at most +1 a hundred over Instant, out of sample, both sides; with real uneven sides at most +1 on average, Kick for Territory not following the kicking gap), G4 (each plan within 0.5 of Balanced and a real trade), the lever cap, two changes a half with a third refused in words, half time held whatever panel is open with no Pause, no substitutions, Kids with no Tactics, the words in every language; in Chromium the sheet's Watch, a controller, Escape and the hold at three sizes, clicks landing as the panel updates, no number covered on the pitch, reduced motion
   ['coach-youth', ['tools/coach-youth.mjs']],               // Head Coach's Under-20s and retirement (Stage 6a): youthIntake, youthPromote and retireRoll on any job; the peak age 31 to 33 and 35/60/100% after it, nobody past 35, at least 5% playing at 35; every retirement warned a season ahead; the list's limits (8, 17 to 20, 3 promoted, gone at 21); an 8-year skip timed; old saves; the same seed the same intake; Kids as before; the close season's Promote held, a controller and the keyboard reaching it, at three sizes in English and French (its browser part runs where Playwright is installed)
   ['club', ['tools/club.mjs']],                             // club mode's league engine (Club 1): the pyramids (one parent each, checked against the real 2026-27 moves; every union's own or England's), fair fixtures (home and away, 22 or 26 games; Kids each club once), 20 seasons x 50 seeds with every division its size, 2 up and 2 down, level means near their norms, your own club at the bottom, rivals rising and falling, deterministic, under 20 ms a season, the match model's parity with simMatch, the save read back, no money, the iPhone build's names
@@ -72,6 +72,14 @@ if (flags.has('--full')) {
 if (flags.has('--two-player')) jobs.push(['two-player', ['tools/twoplayer.mjs']]);
 
 let passed = 0, failed = 0;
+// a merge once listed the club check twice (23 Dec 2026, the review of Stage 6b) and left its section twice in CHECKS.md
+const twice = jobs.map(([name]) => name).filter((name, i, all) => all.indexOf(name) !== i);
+const notes = readFileSync(new URL('./CHECKS.md', import.meta.url), 'utf8').split('\n').filter((line, i, all) => line.length > 200 && all.indexOf(line) !== i);
+if (twice.length || notes.length) {
+  console.error(`Listed twice: ${[...twice, ...notes.map(line => 'CHECKS.md, ' + line.slice(0, 60))].join('; ')}`);
+  process.exit(1);
+}
+
 const started = performance.now();
 for (const [name, args] of jobs) {
   const start = performance.now();
