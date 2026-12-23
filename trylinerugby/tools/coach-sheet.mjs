@@ -489,6 +489,9 @@ await (async () => {
         ok(r.pick && r.kept && r.on, `a club at ${w}x${h}: by controller, one from page 3 picked up (${r.pick}), kept as the page turns (${r.kept}), and sent on at 6 (${r.on})`);
         await page.evaluate(() => { window.__tryline.home.ring(null); document.getElementById('hz-next').focus(); }); const p0 = (await cstate(page)).st.page; await page.keyboard.press('Enter'); await wait(40);
         ok((await cstate(page)).st.page === (p0 + 1) % 4 && await page.evaluate(() => document.activeElement === document.getElementById('hz-next')), `a club at ${w}x${h}: the keyboard's Enter turns the page, the focus staying on the button`);
+        await page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.job; U.sheetCancel(); U.sheetTap(U.sheet(j).xi[3]); }); await page.keyboard.press('Escape'); await wait(40);
+        const e1 = await page.evaluate(() => [window.__tryline.coach.sheetState().pick, !document.getElementById('s-coach-sheet').hidden]); await page.keyboard.press('Escape'); await wait(60);
+        ok(e1[0] === null && e1[1] && await page.evaluate(() => !document.getElementById('s-club').hidden), `a club at ${w}x${h}: Escape puts the player down first, then Back to the club's hub`);
         ok(!o.errors.length, `a club at ${w}x${h} by controller: no page errors (${o.errors.join('; ')})`);
         await o.ctx.close();
       }

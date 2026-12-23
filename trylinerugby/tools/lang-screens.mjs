@@ -776,7 +776,12 @@ function pageScenes(T, H) {
       click('cw-lnext'); await cap('new-league', 's-club-new'); click('cw-lprev');
       click(all('#cw-clubs [data-id="own"]')[0]); $('cw-name').value = 'Ashgrove Vale'; $('cw-name').dispatchEvent(new Event('input')); await cap('own', 's-club-new'); click('cw-back');
       click('cw-go'); await cap('hub', 's-club');
-      click('cb-play'); await cap('sheet', 's-coach-sheet'); click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go');
+      click('cb-play'); await cap('sheet', 's-coach-sheet');
+      // the match-day sheet at a club (23 Dec 2026): the bench's second page, a starter picked up with the bench best fit first, the Key
+      click('hz-next'); await cap('sheet-page', 'hz-bench'); HC.sheetTap(HC.sheet(CL.job).xi[4]); await cap('sheet-picked', 's-coach-sheet'); HC.sheetCancel(); click('hz-key'); await cap('sheet-key', 'm-hkey'); click('hk-keyclose');
+      click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go');
+      // your seven carried from the last game, a knock in it covered; then Pick For Me's again
+      { const j = CL.job, k0 = HC.HC.knock; HC.HC.knock = 0; HC.swapMen(HC.bench(j)[6].id, HC.sheet(j).xi[3]); HC.sim(); HC.HC.knock = k0; const m = HC.man(j, HC.sheet(j).xi[1]); m.knock = true; HC.carry(j); HC.sheetOpen(); await cap('sheet-carried', 'hz-note'); m.knock = false; HC.auto(); CL.hubOpen(); }
       click('cb-table'); await cap('table', 's-coach-table'); click('hkt-back');
       click('cb-info'); await cap('info', 's-club-info'); click('ci-back');
       click('cb-squad'); await cap('squad', 's-coach-squad'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-player'); click('hn-back'); click('hq-back');
