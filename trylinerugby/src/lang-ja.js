@@ -2473,4 +2473,9 @@ LANG_WORDS.ja = {
   "Finish Now":"今すぐ終了",
   "The pitch from above":"上から見たピッチ",
   "Not changed: two changes a half":"変更不可：各ハーフ2回まで",
+  "Rivals##the other nations over the year":"ライバル",
+  "{0} up to {1}##a rival nation’s rating on the cards":"{0}が{1}に上昇",
+  "{0} down to {1}##a rival nation’s rating on the cards":"{0}が{1}に下降",
+  "{0} have a fine crop of young players coming through":"{0}：有望な若手が育っている",
+  "{0} have few young players coming through":"{0}：若手が育っていない",
 };

@@ -128,7 +128,7 @@ function cupNew(id, opts) {
     const order = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
     c.fixtures = [[0, 2, 4, 6].map(i => cupHome(c, order[i], order[i + 1]))];
   } else if (id === 'world') {
-    const list = cupTwelve(cat).map(side);
+    const list = cupTwelve(cat).map(t => side(typeof o.rival === 'function' && t.id !== me.id ? o.rival(t) : t));   // o.rival: a Head Coach job's rivals as it has them (Stage 6b)
     let at = list.findIndex(t => t.id === me.id && !me.custom);
     if (at < 0) { list.splice(11, 1, me); at = 11; } else list[at] = me;   // a side not on the list takes the twelfth place
     Object.assign(c, { user:at, teams:list });

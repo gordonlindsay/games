@@ -5,7 +5,8 @@
 // team sheet's seven, captain and kicker, Tests played by the harness's bot, quick-finished and simmed, the Championship's six, the Summer
 // Tests' three from beyond them, the World Cup in year 4, each close season's ageing, retirements and academy with growth capped), the
 // save written and read back at every step; the goal kicker you pick taking the kicks at his own Kicking; the star traits on the named
-// men in a played Test; every nation's rating untouched by four years; growth to the cap and no further, then decline; a save without a
+// men in a played Test; every nation's rating as the game gives it untouched by four years, the rivals' drift in the job bounded (Stage 6b,
+// section 3c: the rivals rise and fall, their own youth, never under 72, the save, realSide still leaving your side alone); growth to the cap and no further, then decline; a save without a
 // job loading byte for byte and broken jobs dropped; Kids with no knocks and nobody Spent, a simmed Championship included; the store's
 // free first Championship and the lock on everything after it; the engine's hooks only behind M.hc; the screens' wiring; no money, flag,
 // crest, em dash or professional competition's name in anything it says or saves. Exits 1 on any failure.
@@ -165,7 +166,12 @@ function playTest(real, kicker) {
   }
   ok(canon(windows) === canon(['1:champ', '1:summer', '1:close', '2:champ', '2:summer', '2:close', '3:champ', '3:summer', '3:close', '4:champ', '4:world', '4:close']), 'the four years: the Championship every year, the Summer Tests in years 1 to 3, the World Cup in year 4: ' + windows.join(' '));
   ok(sheets > 30 && !sheetBad.length, `every team sheet (${sheets}): seven from the 12, nobody twice, the captain and kicker among them, nobody knocked while the 12 can cover${sheetBad.length ? ': ' + sheetBad.join(', ') : ''}`);
-  ok(canon(allNat.map(t => H.row(t))) === rows0, 'every nation as the game rates it, yours too, the same after four years: only the squad\'s men grow');
+  ok(canon(allNat.map(t => H.row(t))) === rows0, 'every nation as the game rates it (Quick Match, Career, ALL_TEAMS), yours too, the same after four years: only the squad\'s men grow, and the rivals in the job alone');
+  {                                                   // Stage 6b re-pinned "every nation's rating the same after four years" as bounded drift
+    const jw = H.get(), riv = H.rivals(jw), at = riv.map(t => ({ id:t.id, own:X.overallOf(t), now:X.overallOf(H.worldOf(jw, t)), d:X.rateOf(H.worldOf(jw, t)) - X.rateOf(t) }));
+    ok(at.every(x => x.now >= Math.min(H.WORLD.floor, x.own) && Math.abs(x.d) <= H.WORLD.span) && at.some(x => x.d) && !riv.some(t => t.id === jw.nat),
+      `four years on, the rivals in the job within ${H.WORLD.span} pips of their own rating and never under ${H.WORLD.floor}: ${at.filter(x => x.d).map(x => `${x.id} ${x.own} to ${x.now}`).join(', ')}; ${at.filter(x => !x.d).length} where they started`);
+  }
   X.save(); cycleSave = JSON.parse(memory['tryline.v1']).coach;
   ok(['champ', 'summer', 'world'].every(k => kinds.has(k)), 'the cycle: the Championship, the Summer Tests and the World Cup');
   ok(news.size >= 2, `the news: ${[...news].join(' / ')}`);
@@ -196,6 +202,80 @@ function playTest(real, kicker) {
   ok(m.sk.reduce((a, v) => a + v, 0) === 256 && m.pot === 0, 'a man with little potential gains it and no more');
 }
 
+// 3c. the rivals rise and fall (Stage 6b, the owner's decisions of 21 Dec 2026; the plan's PR 5): each close season every rival nation of the
+// job drifts (driftRow, src/drift.js) back towards its own rating, by its academy (0 to 2, drawn from the seed, again after a World Cup
+// year) and a year's seeded luck; its window copy whole pips on its own shape, never under 72, within HC_WORLD.span; the save
+{
+  const rows0 = canon(X.ALL_TEAMS.map(t => [t.id, ...H.KEYS.map(k => t[k])])), nats0 = canon(['men', 'women'].map(c => X.natPlays(c).map(t => H.row(t))));
+  // a new job: every rival's academy drawn, 0 to 2, the seed's alone; your own nation has none
+  const a = H.create({ nat:'WAL', cat:'men', seed:9 }), b = H.create({ nat:'WAL', cat:'men', seed:9 });
+  ok(canon(a.world) === canon(b.world) && canon(a.world.dr) === '{}' && !('WAL' in a.world.ac) && Object.keys(a.world.ac).length === H.nations('men').length - 1, `a new job: ${Object.keys(a.world.ac).length} rivals' academies, the seed's alone, nobody drifted, yours not among them`);
+  const tally = [0, 0, 0];
+  for (let seed = 0; seed < 60; seed++) for (const v of Object.values(H.create({ nat:'ENG', cat:'men', seed }).world.ac)) tally[v]++;
+  const n = tally.reduce((x, y) => x + y, 0);
+  ok(tally.every(v => v/n > 0.27 && v/n < 0.40), `the academies 0, 1 and 2 about as likely each: ${tally.map(v => (100*v/n).toFixed(0) + '%').join(', ')}`);
+  // forty years of close seasons for twenty jobs on each category, straight through the drift (H.worldYear)
+  const bad = [], byAc = [[0, 0], [0, 0], [0, 0]], home = [0, 0], weak = { up:0, own:0, down:0, fell:new Set() }, moved = new Set(), kinds = new Set();
+  let lo = 99, hi = 0, steps = 0;
+  for (const cat of ['men', 'women']) for (let seed = 0; seed < 20; seed++) {
+    const hc = H.create({ nat:cat === 'men' ? 'ITA' : 'SCO', cat, seed:500 + seed });
+    for (let y = 1; y <= 40; y++) {
+      hc.year = y; const ac = { ...hc.world.ac }, lines = H.worldYear(hc);
+      for (const l of lines) kinds.add(l.k);
+      if (lines.length > H.WORLD.news || lines.some(l => !H.WORLD_LINES[l.k] || !H.rivals(hc).some(t => t.id === l.id))) bad.push(`${cat} ${seed} year ${y}: lines ${JSON.stringify(lines)}`);
+      for (const t of H.rivals(hc)) {
+        const c = H.worldOf(hc, t), r = X.rateOf(c), own = X.rateOf(t), dr = hc.world.dr[t.id] || 0;
+        lo = Math.min(lo, X.overallOf(c)); hi = Math.max(hi, X.overallOf(c)); steps++;
+        if (X.overallOf(c) < Math.min(H.WORLD.floor, X.overallOf(t)) || Math.abs(r - own) > H.WORLD.span || !Number.isInteger(r) || H.KEYS.some(k => !Number.isInteger(c[k]) || c[k] < 1 || c[k] > 5)) bad.push(`${cat} ${t.id} year ${y}: ${H.KEYS.map(k => c[k])} (${r} against ${own})`);
+        if (H.KEYS.some((k, i) => H.KEYS.some((q, j) => t[k] > t[q] && c[k] < c[q]))) bad.push(`${cat} ${t.id} year ${y}: its shape lost (${H.KEYS.map(k => t[k])} to ${H.KEYS.map(k => c[k])})`);
+        if (r !== own) moved.add(cat + t.id);
+        if (y > 4) { byAc[ac[t.id]][0] += dr; byAc[ac[t.id]][1]++; home[0] += dr; home[1]++; if (X.overallOf(t) <= 78) { weak[r > own ? 'up' : r < own ? 'down' : 'own']++; if (r < own) weak.fell.add(cat + t.id); } }
+      }
+    }
+  }
+  const m = byAc.map(([x, k]) => x/k);
+  ok(!bad.length, `${steps} rival-years: every copy whole pips 1 to 5 on its own shape, at ${H.WORLD.floor} or more, within ${H.WORLD.span} pips of its own rating (${lo} to ${hi} on the cards); the lines known${bad.slice(0, 4).map(x => '; ' + x).join('')}`);
+  ok(m[0] < m[1] - 0.15 && m[1] < m[2] - 0.15 && m[2] - m[0] > 0.45, `their own youth: a rival with academy 0 drifts ${m[0].toFixed(2)} pips on average, 1 ${m[1].toFixed(2)}, 2 ${m[2].toFixed(2)} (0.83 a step once settled; a crop lasts a cycle, so a nation is still on its way when the next is drawn, and the floor holds the weakest up)`);
+  ok(Math.abs(home[0]/home[1]) < 0.5, `rising and falling about their own rating: a rival ${(home[0]/home[1]).toFixed(2)} pips from it on average over 36 years`);
+  // the weakest fall as well as rise (the owner, 23 Dec 2026: "Let them dip"; with the floor at their own 78 they were at it two years in three)
+  { const k = weak.up + weak.own + weak.down, pc = v => (100*v/k).toFixed(0) + '%', all = ['men', 'women'].flatMap(c => H.nations(c).filter(t => X.overallOf(t) <= 78 && !(c === 'men' && t.id === 'ITA')).map(t => c + t.id));
+    ok(weak.down/k > 0.12 && weak.up/k > 0.12 && all.every(x => weak.fell.has(x)), `the nations rated 78 rise and fall: up ${pc(weak.up)} of years, as rated ${pc(weak.own)}, down ${pc(weak.down)}; each of the ${all.length} below its rating at some point`); }
+  ok(moved.size >= H.nations('men').length + H.nations('women').length - 4 && ['up', 'down', 'crop', 'thin'].every(k => kinds.has(k)), `${moved.size} rivals moved at some point; the lines: ${[...kinds].join(', ')}`);
+  ok(canon(X.ALL_TEAMS.map(t => [t.id, ...H.KEYS.map(k => t[k])])) === rows0 && canon(['men', 'women'].map(c => X.natPlays(c).map(t => H.row(t)))) === nats0, 'ALL_TEAMS and every nation as Quick Match and Career have it, unchanged');
+  // a copy round-trips through a saved season (cleanSide keeps whole pips)
+  const hc = H.create({ nat:'ENG', cat:'men', seed:31 }); hc.world.dr = { FRA:2.4, IRE:-0.6 };
+  const fra = H.rival(hc, H.nations('men').find(t => t.id === 'FRA'), 'men'), wal = H.rival({ ...hc, world:{ dr:{ WAL:-2 }, ac:{} } }, H.nations('men').find(t => t.id === 'WAL'), 'men');
+  ok(X.rateOf(fra) === 23 && canon(X.cleanSide(fra)) === canon(X.cleanSide({ ...fra })) && H.KEYS.every(k => X.cleanSide(fra)[k] === fra[k]) && X.rateOf(wal) === 16 && X.overallOf(wal) === H.WORLD.floor, `a rival's copy: France +2.4 is 87 to ${X.overallOf(fra)} (${H.KEYS.map(k => fra[k])}), kept as it is by a saved season; Wales -2 held at ${X.overallOf(wal)}`);
+  // the World Cup's twelve take the job's rivals; one outside the job does not
+  const K = T.cups, me = X.cleanSide(H.nations('men').find(t => t.id === 'ENG'));
+  const cup = K.cupNew('world', { user:me, cat:'men', year:4, rival:t => H.worldOf(hc, t) }), plain = K.cupNew('world', { user:me, cat:'men', year:4 });
+  const at = (c, id) => c.teams.find(t => t.id === id);
+  ok(X.rateOf(at(cup, 'FRA')) === 23 && X.rateOf(at(plain, 'FRA')) === 21 && X.rateOf(at(cup, 'ENG')) === X.rateOf(me), 'the World Cup in the job has its France at 23; outside it, 21; yours as you are');
+  // the save: read back exactly; an older job (no world) gets a fresh one, the same every time; a broken one cleaned
+  const sv = JSON.parse(JSON.stringify(hc)), back = H.clean(sv);
+  ok(canon(back.world) === canon(hc.world), 'the world read back key for key');
+  delete sv.world;
+  ok(canon(H.clean(sv).world) === canon(H.clean(JSON.parse(JSON.stringify(sv))).world) && canon(H.clean(sv).world) === canon(H.worldNew(hc)), 'a job saved before Stage 6b: its rivals where the game rates them, its academies from the seed, the same every load');
+  sv.world = { dr:{ FRA:'x', IRE:null, WAL:-99, NZL:99, SCO:1.23456, ENG:2, ZZZ:1 }, ac:{ FRA:7, IRE:2, SCO:'2', ZZZ:1 } };
+  const cw = H.clean(sv).world;
+  ok(canon(cw.dr) === canon({ NZL:2, SCO:1.235, WAL:-2 }) && cw.ac.IRE === 2 && cw.ac.FRA === H.worldNew(hc).ac.FRA && cw.ac.SCO === H.worldNew(hc).ac.SCO && !('ZZZ' in cw.ac) && !('ENG' in cw.ac),
+    `a broken world cleaned: junk dropped, NZL held to its 25, Wales at its floor, your own nation and an unknown one out (${canon(cw)})`);
+  for (const w of [1, 'x', [], { dr:[], ac:'x' }]) ok(canon(H.clean({ ...sv, world:w }).world) === canon(H.worldNew(hc)), 'a world that is not one: a fresh one: ' + JSON.stringify(w));
+  const cl = { ...JSON.parse(JSON.stringify(hc)), stage:'close', report:{ year:1, retired:[], academy:[], world:[{ id:'FRA', k:'up', v:90 }, { id:'FRA', k:'up', v:'90' }, { id:'ENG', k:'down', v:80 }, { id:'IRE', k:'crop' }, { id:'IRE', k:'boom' }, null] } };
+  ok(canon(H.clean(cl).report.world) === canon([{ id:'FRA', k:'up', v:90 }, { id:'IRE', k:'crop' }]), 'the close season\'s lines read back, broken ones dropped (your own nation never a rival)');
+  // (23 Dec 2026, the review of Stage 6b) a kind every object has by inheritance got through and showed its code on the close season screen
+  const inh = H.clean({ ...cl, report:{ ...cl.report, world:['toString', 'constructor', '__proto__', 'hasOwnProperty'].map(k => ({ id:'FRA', k, v:84 })) } }).report.world;
+  ok(!inh.length, `toString, constructor, __proto__ and hasOwnProperty are no kind of line (${inh.map(l => l.k).join(', ') || 'none kept'})`);
+  // realSide (src/results.js) still leaves a Head Coach side alone and gives a rival its week's form on top of its drift
+  const R = T.real, src = read('src/results.js');
+  ok(/function realSide\(t\) \{\n\s*const d = t && typeof t === 'object' && !t\.hc \?/.test(src), 'realSide still skips t.hc');
+  R.set(JSON.parse(read('tools/fixtures/results-game/results.json')), '2026-11-17');
+  const hc2 = H.create({ nat:'FRA', cat:'men', seed:2 }); hc2.world.dr = { ENG:1 };
+  const eng = H.rival(hc2, H.nations('men').find(t => t.id === 'ENG'), 'men'), mine = { ...eng, hc:true };
+  ok(X.rateOf(eng) === 21 && X.rateOf(R.side(eng)) === 22.5 && R.side(mine) === mine, `a rival England drifted to 21 plays its week's +1.5 on top (${X.rateOf(R.side(eng))}); a Head Coach side (hc) none`);
+  R.set(null);
+}
+
 // 4. the save
 {
   H.set(null); X.save(); const a = memory['tryline.v1'];
@@ -209,7 +289,7 @@ function playTest(real, kicker) {
   // in cleanCoach and hcManClean is noticed here (Stage 3 added the job's talk and each player's sp, sw, dl, dc and t, Stage 4 his rs)
   H.set(null); H.start({ nat:'FRA', cat:'women', seed:3 }); X.save();
   const sj = JSON.parse(memory['tryline.v1']).coach, list = o => Object.keys(o || {}).sort().join();
-  const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,year,youth';   // youth: Stage 6a's Under-20s
+  const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,world,year,youth';   // youth: Stage 6a's Under-20s; world: Stage 6b's rivals
   const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pk,pos,pot,rs,rt,s,sk,sp,st,sw,t', TALK = 'id,last,v';   // rs: Stage 4's starts in a row (tools/coach-model.mjs); pk and rt: Stage 6a's peak age and warning (tools/coach-youth.mjs)
   ok(list(sj) === JOB, 'the job as saved has exactly its keys: ' + list(sj));
   ok(sj.pool.every(m => list(m) === MAN), 'each player as saved has exactly his keys: ' + list(sj.pool[0]));
@@ -219,6 +299,7 @@ function playTest(real, kicker) {
   ok(list(nopz) !== KID && list({ ...sj.youth[0], extra:1 }) !== KID && list(sj.youth[0]) === KID, 'the Under-20s\' key check refuses one without pz or with a key too many');
   ok(sj.youth.length === H.HC.u20.start && sj.youth.every(m => list(m) === KID), 'and each of the Under-20s his, with pz: ' + list(sj.youth[0]));
   ok(list(sj.talk) === TALK && canon(sj.talk) === canon({ v:0, last:null, id:null }), 'and the talk: ' + list(sj.talk));
+  ok(list(sj.world) === 'ac,dr' && canon(sj.world.dr) === '{}' && Object.keys(sj.world.ac).length === H.rivals(sj).length, 'and the world: every rival\'s academy, nobody drifted yet');
   const back = H.clean(JSON.parse(JSON.stringify(sj)));
   ok(list(back) === JOB && back.pool.every(m => list(m) === MAN) && list(back.talk) === TALK && back.youth.every(m => list(m) === KID), 'and they come back through clean, the same keys');
   H.end();
@@ -639,6 +720,7 @@ function playTest(real, kicker) {
     H.advance();
     const R = U.get().report, ri = R.retired.findIndex(x => x.s === H.name(old));
     ok(drew(() => U.hub()) === 's-coach-close' && /data-ret="0"/.test($('hy-body').innerHTML) && U.get().youth.every(m => $('hy-prog').innerHTML.includes(`data-player="${m.id}"`)), 'the close season\'s names: each a button to his sheet (the Under-20s under the buttons, Stage 6a)');
+    ok(R.world.length >= 1 && (R.world.length === ($('hy-prog').innerHTML.match(/class="hy-news"/g) || []).length) && /hy-rivals/.test($('hy-prog').innerHTML) && !$('hy-prog').hidden, `the close season's rivals (Stage 6b): ${R.world.length} lines above Progress (${$('hy-prog').innerHTML.split('class="hy-list hy-moves"')[0].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()})`);
     ok(drew(() => U.manOpen(0, { to:'close', ret:ri })) === 's-coach-player' && /Retired/.test($('hn-eyebrow').textContent) && $('hn-rename').hidden && $('hn-card').innerHTML.includes(`<b>${H.overall({ ...old, age:35 })}</b>`), `a retired man's sheet: ${$('hn-eyebrow').textContent}, his Overall, no Rename`);
     ok(drew(() => U.manBack()) === 's-coach-close', 'Back: the close season');
     const kid = U.get().youth[0];
@@ -1281,12 +1363,65 @@ await (async () => {
           const years = new Set(o.windows.map(x => x.year)).size, world = o.windows.find(x => x.kind === 'world');
           out.push({ nat, rows:tb.querySelectorAll('tr').length, years, small:Math.min(...tds.map(t => parseFloat(getComputedStyle(t).fontSize))), cut:tds.some(t => t.getBoundingClientRect().right > box.right + 1 || t.scrollWidth > t.clientWidth + 1), scroll:scr.scrollHeight - scr.clientHeight,
             worldText:world ? tb.rows[[...new Set(o.windows.map(x => x.year))].indexOf(world.year)].cells[2].textContent.trim() : '-',
-            trophies:o.trophies.length, cups:$('hg-body').querySelectorAll('.hy-list')[1].querySelector('.hg-row').textContent.trim() });
+            trophies:o.trophies.length, cups:$('hg-body').querySelector('.hg-row').textContent.trim() });   // the trophies: the first row, under the results
         }
         return { lang:T.lang ? T.lang.get() : 'en', out };
       }, lang);
       for (const x of r.out) ok(r.lang === lang && !x.none && x.rows === x.years && x.small >= 12 && !x.cut && x.scroll <= 1 && x.worldText && x.worldText !== '-' && (!x.trophies || /[(（]/.test(x.cups)), `${lang} ${w}x${h} ${x.nat}: five years' summary, a year a row (${x.rows} of ${x.years}), ${x.small}px or more, nothing cut, scrolls ${x.scroll}; the World Cup "${x.worldText}"; ${x.cups}`);
       ok(!errors.length, `${lang} ${w}x${h}: the summary, no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (23 Dec 2026, the review of Stage 6b) the summary fits whatever the results are: with the rivals moving, England's one Triple Crown put
+    // the French one 5px over at 568x320, and more than half of the seeds there scrolled, up to 52px, before that. Eight nations by eight
+    // seeds, long names, trophies and all; the fullest there can be (six years, every trophy, twelve-letter names, every line, no stop, one,
+    // and all four at once); and a club's; at 12px or more, every trophy and year there, every name shown or counted
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[568, 320], [667, 375]]) {
+      const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+      const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
+      await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, save);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(lang => {
+        const T = window.__tryline, U = T.coach, C = T.club, $ = id => document.getElementById(id), all = q => [...$('hg-body').querySelectorAll(q)], s = $('s-coach-skipped'), bad = [];
+        if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
+        let n = 0, most = 0, clubs = 0;
+        const look = (tag, o) => {
+          n++; const over = s.scrollHeight - s.clientHeight; most = Math.max(most, over);
+          const small = Math.min(...all('td, .hg-row, .hg-names, .hy-none').concat($('hg-line')).map(e => parseFloat(getComputedStyle(e).fontSize)));
+          const cut = all('.hy-list, td, .hg-names, .hg-yrs').some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') || all('.hg-yrs, .hg-names').some(e => e.getBoundingClientRect().right > e.closest('.hy-list').getBoundingClientRect().right);
+          const go = $('hg-go').getBoundingClientRect(), rows = all('.hg-row').map(e => e.querySelector('.hg-names')).filter(Boolean).map(e => e.textContent);
+          const lists = [o.debuts, o.retired, o.promoted, o.released, o.risers].filter(l => l && l.length).map(l => l.length), got = rows.slice(o.trophies.length ? 1 : 0);
+          const counted = got.length === lists.length && got.every((t, i) => { const k = t.split(', ').length, m = / \+(\d+)$/.exec(t); return k === lists[i] || !!m && k + +m[1] === lists[i]; });
+          const kinds = new Set(o.trophies.map(t => t.kind)).size, cups = o.trophies.length ? all('.hg-yrs').length : 0;
+          if (over > 1 || small < 12 || cut || go.height < 44 || go.bottom > innerHeight || kinds !== cups || !counted) bad.push(`${tag}: scrolls ${over}, ${small}px, cut ${cut}, Continue ${Math.round(go.height)}px to ${Math.round(go.bottom)}, trophies ${cups} of ${kinds}, names counted ${counted} (${got.join(' | ')})`);
+        };
+        const off = () => { U.skipOpen(); U.skipState().to = 5; for (const k in U.skipState().stops) U.skipState().stops[k] = false; };
+        for (const nat of ['NZL', 'ENG', 'ITA', 'IRE', 'FRA', 'WAL', 'SCO', 'RSA']) for (const seed of [1, 2, 3, 4, 5, 6, 13, 21]) {
+          U.end(); U.start({ nat, cat:'men', seed }); U.hub(); off();
+          if (!U.skipGo()) { bad.push(`${nat} ${seed}: no summary`); continue; }
+          look(`${nat} ${seed}`, U.skipped());
+        }
+        const names = 'mwsmwsmws'.split('').map(c => 'Wolstenhol' + c + 'e'), L = U.STOP_LINES, windows = [], trophies = [];
+        for (let y = 1; y <= 6; y++) {
+          windows.push({ year:y, kind:'champ', place:4, w:2, d:1, l:2, won:false, met:false }, { year:y, kind:y === 4 ? 'world' : 'summer', w:3, d:0, l:2, won:false, met:false, finish:'Quarter-Finalists' });
+          trophies.push({ kind:'league', year:y }, { kind:'triple', year:y });
+        }
+        const full = { ...U.skipped(), windows, trophies:[...trophies, { kind:'world', year:4 }], debuts:names, promoted:names, released:names, retired:names.map(s => ({ s })), risers:names.slice(0, 3).map(s => ({ s, from:60, to:72 })) };
+        const stops = [{ id:'target', line:{ k:L.target } }, ...['captain', 'star', 'youth'].map(id => ({ id, line:{ k:L[id], v:[names[0]] } }))];
+        for (const st of [[], [stops[3]], stops.slice(1), stops]) { const o = { ...full, stop:st[0] || null, stops:st }; U.skippedShow(o); look(`the fullest, ${st.length} stops`, o); }
+        U.skippedShow({ ...full, trophies:full.trophies.filter(t => t.kind !== 'league' || t.year !== 2) }); const years = all('.hg-yrs').map(e => e.textContent.replace(/[^\d,-]/g, ''));
+        U.end();
+        for (const [union, county] of [['ENG', 'SUR'], ['ESP'], ['RSA'], ['FRA']]) for (const seed of [1, 2, 3, 4]) {
+          C.job = null; if (!C.start({ union, county, seed, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#123456', trim:'#ffffff', design:'plain' } })) { bad.push(`${union} ${seed}: no club`); continue; }
+          C.mode = true; C.hubOpen(); off(); if (!C.skipGo()) { bad.push(`${union} ${seed}: no club summary`); continue; }
+          clubs++; look(`a club ${union} ${seed}`, U.skipped());
+        }
+        C.end();
+        return { lang:T.lang ? T.lang.get() : 'en', n, most, clubs, bad, years:years.join(' ') };
+      }, lang);
+      ok(r.lang === lang && r.n === 84 && r.clubs === 16 && !r.bad.length, `${lang} ${w}x${h}: ${r.n} summaries, the fullest there can be and ${r.clubs} clubs' among them, none scrolls (${r.most}px at most), 12px or more, every trophy and every name shown or counted${r.bad.length ? '; ' + r.bad.length + ' not: ' + r.bad.slice(0, 3).join('; ') : ''}`);
+      ok(r.years === '1,3-6 1-6 4', `${lang} ${w}x${h}: a trophy's years, three or more running as a range (${r.years})`);
+      ok(!errors.length, `${lang} ${w}x${h}: the summaries, no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
   } finally { await browser.close(); server.close(); }

@@ -2473,4 +2473,9 @@ LANG_WORDS.fr = {
   "Finish Now":"Finir",
   "The pitch from above":"Le terrain vu d’en haut",
   "Not changed: two changes a half":"Refusé : deux changements par mi-temps",
+  "Rivals##the other nations over the year":"Rivaux",
+  "{0} up to {1}##a rival nation’s rating on the cards":"{0} : en hausse à {1}",
+  "{0} down to {1}##a rival nation’s rating on the cards":"{0} : en baisse à {1}",
+  "{0} have a fine crop of young players coming through":"{0} : une belle génération de jeunes arrive",
+  "{0} have few young players coming through":"{0} : peu de jeunes en vue",
 };
