@@ -455,6 +455,18 @@ await (async () => {
       ok(!o.errors.length, `the knocked card by controller: no page errors (${o.errors.join('; ')})`);
       await o.ctx.close();
     }
+    // Down from every card reaches Play, Watch or Instant, and Up from each comes back to a card, at every size (the review of 22 Dec 2026:
+    // at 844x390 Down stopped on the bench cards over the wide Play and over the line between Play and Watch, src/input-devices.js navOver)
+    for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+      const o = await open(w, h, false), { page } = o;
+      const r = await page.evaluate(() => { const X = window.__tryline, L = document.getElementById('s-coach-sheet'), name = el => !el ? 'none' : el.id || (el.closest('#hz-blist') ? 'b' : 'p') + el.dataset.id;
+        const stuck = [], up = [];
+        for (const c of L.querySelectorAll('.hz-pl')) { let el = c; for (let i = 0; i < 6 && !el.closest('#hz-acts'); i++) { X.home.ring(el); const to = X.navMove(0, 0, 1); if (!to || to === el) break; el = to; } if (!el.closest('#hz-acts')) stuck.push(name(c) + '>' + name(el)); }
+        for (const id of ['hz-play', 'hz-watch', 'hz-sim']) { X.home.ring(document.getElementById(id)); const to = X.navMove(0, 0, -1); if (!to || !to.closest('.hz-pl')) up.push(id); }
+        return { cards:L.querySelectorAll('.hz-pl').length, stuck, up }; });
+      ok(r.cards >= 12 && !r.stuck.length && !r.up.length, `${w}x${h}: a controller's Down from every one of the ${r.cards} cards reaches Play, Watch or Instant (stopped short: ${r.stuck.join(' ') || 'none'}), Up from each comes back to a card (${r.up.join(' ') || 'all'})`);
+      await o.ctx.close();
+    }
     // the carried seven said on screen as the sheet opens (the review of 22 Dec 2026: only a screen reader heard it), every word of it: a
     // long note (two knocks covered) whole at 10px or more, the leaders stepping aside only where it needs their room
     for (const [union, w, h] of [['ENG', 568, 320], ['FRA', 568, 320], ['FRA', 667, 375], ['ITA', 667, 375], ['JPN', 667, 375], ['FRA', 844, 390]]) {

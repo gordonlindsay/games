@@ -299,6 +299,21 @@ function navNearest(cands, el, dx, dy) {
   }
   return best;
 }
+/* Head Coach's match-day sheet (src/ui-coach.js): a card with nothing within 60 degrees of straight up or down goes to the nearest control
+   it lies over that way, the one it overlaps most on a tie (the review of 22 Dec 2026: at 844x390 Down stopped on the bench cards over the
+   wide Play and over the line between Play and Watch). */
+function navOver(cands, el, dy) {
+  const r0 = el.getBoundingClientRect();
+  let best = null, bs = 1e9;
+  for (const c of cands) {
+    if (c === el) continue;
+    const r = c.getBoundingClientRect(), gap = dy > 0 ? r.top - r0.bottom : r0.top - r.bottom, over = Math.min(r.right, r0.right) - Math.max(r.left, r0.left);
+    if (gap < -1 || over <= 0) continue;
+    const s = Math.round(Math.max(0, gap))*1e4 - over;
+    if (s < bs) { bs = s; best = c; }
+  }
+  return best;
+}
 /* Your Look's tabs, Hair Style | Hair Colour | Skin (src/ui-career.js): Left and Right step along them, a controller's and the arrow keys alike. The
    nearest that way would often be a portrait in the grid under them, which sits nearer a wide tab's side than the next tab's middle does. */
 function navTabStep(el, dx, dy) {
@@ -340,6 +355,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   { const to = navTabStep(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // along Your Look's tabs
   const skip = layer.id === 's-teams' && typeof pickSkip === 'function' ? pickSkip : null;   // the team screen: a ring lifted off a card passes over the cards (src/ui-menus.js)
   let best = layer.id === 's-setup' || layer.id === 's-profile' ? profileNav(cands, focusEl, dx, dy) : navNearest(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dx, dy);   // the profile's screens: the nearest that way, or anywhere on that side (src/profile.js)
+  if (!best && dy && !dx && layer.id === 's-coach-sheet') best = navOver(cands, focusEl, dy);   // the match-day sheet: Down from a card over a wide button never stops short
   if (best && typeof best.closest === 'function' && best.getAttribute('role') === 'tab') {   // into a tablist from outside it (the home's bar): on its chosen tab, as Tab lands, never the nearest one
     const list = best.closest('[role="tablist"]'), sel = list && !list.contains(focusEl) && list.querySelector('[role="tab"][aria-selected="true"]');
     if (sel && cands.includes(sel)) best = sel;
