@@ -74,22 +74,15 @@ H.squadTap(id); $('hq-go').click();
 assert.equal(H.get().stage, 'tests');
 expect('replacing the player and announcing the squad', 'magnet', 'teamsheet');
 
-// Head Coach v2 (the owner, 21 Dec 2026): the C on every card became the captain's armband, and Make Captain sits in a shirt's
-// picker. The harness has no HTML parser, so the real Make Captain button is a fresh element each time the picker is drawn,
-// given the id the picker wrote into it.
-const hc = H.get(), original = H.sheet(hc).c, realGet = document.getElementById;
-let capBtn = null;
-document.getElementById = id => id === 'hz-cap' ? (capBtn = document.createElement('button')) : realGet(id);
-const capOf = () => { const m = /id="hz-cap" data-cap="(\d+)"/.exec($('hz-panel').innerHTML); if (m && capBtn) capBtn.dataset.cap = m[1]; return m ? +m[1] : null; };
-H.sheetOpen(H.sheet(hc).xi.indexOf(original) + 1);         // the captain's own shirt: no Make Captain, so nothing to hear
-assert.equal(capOf(), null);
+// Head Coach v2 (the owner, 21 Dec 2026): the C on every card became the captain's armband. Since the match-day sheet (22 Dec 2026) the
+// armband moves by Captain in the pitch's corner, then a tap on one of the seven: the captain again is silent, another the magnet.
+const hc = H.get(), original = H.sheet(hc).c;
+H.sheetOpen(); H.sheetLead('c'); H.sheetTap(original);
+assert.equal(H.sheet(hc).c, original);
 expect('same captain');
-const other = H.sheet(hc).xi.findIndex(id => id !== original);
-H.sheetOpen(other + 1);
-assert.equal(capOf(), H.sheet(hc).xi[other]);
-capBtn.click();
-assert.notEqual(H.sheet(hc).c, original);
-document.getElementById = realGet;
+const other = H.sheet(hc).xi.find(id => id !== original);
+H.sheetLead('c'); H.sheetTap(other);
+assert.equal(H.sheet(hc).c, other);
 expect('new captain', 'magnet');
 
 assert(H.simGo());
