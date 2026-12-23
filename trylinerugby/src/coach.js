@@ -111,6 +111,17 @@
      on Kids promotes nobody, and a 21-year-old still goes.
    - An older save: each player's pk from the seed and his id, the same as a new job's would be; his warning rolled as the last close
      season would have; no Under-20s until the next close season brings its first intake.
+   Stage 6b (the owner's decisions of 21 Dec 2026, "Rival sides rise and fall over the years and have their own youth"; the plan's PR 5,
+   docs/head-coach/): the rival nations move, in the job only (hc.world, below).
+   - Each close season every rival nation of the job's category drifts (driftRow, src/drift.js, the rule club mode's rival clubs use): 30%
+     of the way back to its own rating as the game gives it, plus its academy's pull, plus a year's seeded luck. Its academy (0 to 2, 1 the
+     usual) is drawn from the job's seed at the start and again at the close of every World Cup year, so a nation's good crop lasts a cycle.
+   - The job keeps each rival's drift in pips (hc.world.dr, fractions too) and its academy (hc.world.ac); a window's copies of the rivals
+     are whole pips (abilitiesFor on the nation's own shape, so a quick side stays quick), never under 72 (HC_WORLD.floor) and never more
+     than HC_WORLD.span pips from the nation's own rating. Quick Match, Career, the cups outside the job and ALL_TEAMS never change, and
+     your own nation is your men (realSide still leaves t.hc alone).
+   - The close season's screen says who moved (a rival up or down a point on the cards, your Championship's first) and one line of youth
+     news (hc.report.world).
    ========================================================= */
 const HC_WINDOWS = { champ:K_('Championship'), summer:K_('Summer Tests'), world:K_('World Cup') };
 const HC_STAGES = ['squad', 'tests', 'done', 'close'];
@@ -188,6 +199,7 @@ function hcNew(o) {
   const hc = { cat, nat:nat.id, seed, year:1, win:'champ', stage:'squad', pool:men, nid, squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null,
     target:null, history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, layer:'play', live:null, skip:hcSkipClean(null), talk:hcTalkClean(null), youth:[] };
   hcYouthStart(hc, nat);
+  hc.world = hcWorldNew(hc);                           // Stage 6b: the rivals where the game rates them, their academies drawn
   hcOpenWindow(hc);
   return hc;
 }
@@ -209,7 +221,7 @@ function hcEnd() { if (practice) return; headCoach = null; hcLast = null; save()
 
 /* ---------- a window ---------- */
 function hcChampNew(hc, me) {                          // the nation's six as a season: the weakest first and the strongest last, as newChamp
-  const cat = hcCat(hc), five = natGroup(hc.nat, cat).filter(t => t.id !== hc.nat && !t.legend).map(t => hcSide(t, cat)).slice(0, 5);
+  const cat = hcCat(hc), five = natGroup(hc.nat, cat).filter(t => t.id !== hc.nat && !t.legend).map(t => hcRival(hc, t, cat)).slice(0, 5);
   if (five.length < 5) return null;
   const ranked = five.map((t, i) => ({ i:i + 1, r:rateOf(t) })).sort((a, b) => a.r - b.r || a.i - b.i);
   const order = [0, ranked[4].i, ranked[3].i, ranked[2].i, ranked[1].i, ranked[0].i];
@@ -217,7 +229,7 @@ function hcChampNew(hc, me) {                          // the nation's six as a 
 }
 function hcTestsNew(hc, me) {                          // three sides from beyond the six, drawn now, weakest first
   const cat = hcCat(hc), six = new Set(natGroup(hc.nat, cat).map(t => t.id));
-  const three = shuffle(hcNations(cat).filter(t => !six.has(t.id) && t.id !== hc.nat)).slice(0, HC_SUMMER.tests).map(t => hcSide(t, cat))
+  const three = shuffle(hcNations(cat).filter(t => !six.has(t.id) && t.id !== hc.nat)).slice(0, HC_SUMMER.tests).map(t => hcRival(hc, t, cat))
     .sort((a, b) => rateOf(a) - rateOf(b));
   if (three.length < HC_SUMMER.tests) return null;
   return { teams:[me, ...three], fixtures:HC_SUMMER.fixtures.map(p => p.slice()), results:[], round:0 };
@@ -228,7 +240,7 @@ function hcOpenWindow(hc) {
   hc.season = hc.tests = hc.cup = null; hc.sheet = null; hc.report = null;
   hcRest(hc.pool);
   if (hc.win === 'champ') hc.season = hcChampNew(hc, me);
-  else if (hc.win === 'world') hc.cup = K ? K.cupNew('world', { user:me, cat:hcCat(hc), year:hc.year }) : null;
+  else if (hc.win === 'world') hc.cup = K ? K.cupNew('world', { user:me, cat:hcCat(hc), year:hc.year, rival:t => hcWorldOf(hc, t) }) : null;
   if (hc.win === 'world' && !hc.cup) hc.win = 'summer';   // a build without the cups: the Summer Tests instead
   if (hc.win === 'summer') hc.tests = hcTestsNew(hc, me);
   hc.squad = hcPickSquad(hc.pool).map(m => m.id);
@@ -459,6 +471,78 @@ function hcSeeded(seed, fn) {
   const was = rnd;
   rnd = hcRng(seed);
   try { return fn(); } finally { rnd = was; }
+}
+
+/* ---------- Stage 6b: the rivals rise and fall ---------- */
+/* floor: no rival's copy under 72 on the cards, two pips under the weakest nations' own 78, so they fall as well as rise (the owner, 23 Dec
+   2026; the plan's PR 5 had 78, and those rated 78 could only go up); span: no rival more than 3 pips (about 9 points) from its own rating;
+   news: the close season's lines at most; still: the tools' fixed world, for comparison only (nothing in the game sets it). */
+const HC_WORLD = { floor:72, span:3, news:4, still:false };
+const HC_WORLD_LINES = { up:K_('{0} up to {1}##a rival nation’s rating on the cards'), down:K_('{0} down to {1}##a rival nation’s rating on the cards'),
+  crop:K_('{0} have a fine crop of young players coming through'), thin:K_('{0} have few young players coming through') };
+const hcRivals = hc => hcNations(hcCat(hc)).filter(t => t.id !== hc.nat);
+const hcWorldLo = t => Math.min(rateOf(t), sumOfOverall(HC_WORLD.floor));   // the lowest a rival goes: the floor, or its own rating if lower
+const hcWorldHi = t => Math.min(5*ABILITIES.length, rateOf(t) + HC_WORLD.span);
+const hcWorldR = v => Math.round(v*1000)/1000;         // drift kept to a thousandth of a pip, so the save reads back exactly
+/* A rival's seed for a year (or an academy draw): the job's seed, the year, the nation's place in the list and a salt, mixed. */
+function hcWorldSeed(hc, year, i, salt) {
+  let h = ((hc && hc.seed) ^ salt) >>> 0;
+  for (const v of [year | 0, (i | 0) + 1]) { h = Math.imul(h ^ v, 0x85EBCA6B) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xC2B2AE35) >>> 0; h ^= h >>> 16; }
+  return h >>> 0;
+}
+/* Each rival's academy for a cycle (0 to 2, as likely each), drawn from the job's seed and the cycle: the same job, the same crops. */
+const hcAcademies = (hc, cycle) => Object.fromEntries(hcRivals(hc).map((t, i) => [t.id, Math.floor(driftRng(hcWorldSeed(hc, cycle, i, 0x3C6EF372))()*3)]));
+const hcWorldNew = hc => ({ dr:{}, ac:hcAcademies(hc, 0) });
+const hcWorldDr = (hc, id) => (hc && hc.world && Number.isFinite(hc.world.dr[id]) ? hc.world.dr[id] : 0);
+/* A rival as the job has it this year: its whole-pip row from its drift, on its own shape (abilitiesFor), or the side itself undrifted. */
+function hcWorldOf(hc, t) {
+  const dr = t && t.id !== (hc && hc.nat) ? hcWorldDr(hc, t.id) : 0;
+  if (!dr) return t;
+  const sum = clamp(Math.round(rateOf(t) + dr), hcWorldLo(t), hcWorldHi(t));
+  return sum === rateOf(t) ? t : { ...t, ...abilitiesFor(t, sum) };
+}
+const hcRival = (hc, t, cat) => hcWorldOf(hc, hcSide(t, cat));   // a window's copy of a rival
+/* The close season's drift: every rival a year on, the academies drawn again after a World Cup year, and the lines for the screen (the
+   rivals who moved a point on the cards, your Championship's first, the biggest move first; then one line of youth news). */
+function hcWorldYear(hc) {
+  if (HC_WORLD.still) return [];
+  const cat = hcCat(hc), w = hc.world || (hc.world = hcWorldNew(hc)), six = new Set(natGroup(hc.nat, cat).map(t => t.id)), moved = [];
+  hcRivals(hc).forEach((t, i) => {
+    const base = rateOf(t), was = overallOf(hcWorldOf(hc, t)), now0 = hcWorldDr(hc, t.id);
+    // the drift on the total alone, spread evenly so no ability at 5 swallows a rise (driftRow keeps each within 1 to 5); the copy takes
+    // the nation's own shape back from the total (hcWorldOf)
+    const even = Object.fromEntries(ABILITIES.map(([k]) => [k, (base + now0)/ABILITIES.length]));
+    const row = driftRow(even, { norm:base, academy:w.ac[t.id] ?? 1, seed:hcWorldSeed(hc, hc.year, i, 0x5BD1E995) });
+    const dr = hcWorldR(clamp(rateOf(row) - base, hcWorldLo(t) - base, hcWorldHi(t) - base));
+    if (dr) w.dr[t.id] = dr; else delete w.dr[t.id];
+    const now = overallOf(hcWorldOf(hc, t));
+    if (now !== was) moved.push({ id:t.id, k:now > was ? 'up' : 'down', v:now, d:Math.abs(now - was), six:six.has(t.id) });
+  });
+  if (hc.year % HC_EVERY === 0) w.ac = hcAcademies(hc, hc.year/HC_EVERY);
+  moved.sort((a, b) => b.six - a.six || b.d - a.d || a.id.localeCompare(b.id));
+  const lines = moved.slice(0, HC_WORLD.news - 1).map(({ id, k, v }) => ({ id, k, v }));
+  const youth = hcRivals(hc).filter(t => six.has(t.id) && w.ac[t.id] !== 1);   // your Championship's rivals with a crop or without one, in turn
+  if (youth.length) { const t = youth[hc.year % youth.length]; lines.push({ id:t.id, k:w.ac[t.id] > 1 ? 'crop' : 'thin' }); }
+  return lines;
+}
+/* A saved world: each drift a number within the rival's bounds, each academy 0 to 2 (one missing drawn again from the seed); a job saved
+   before Stage 6b gets a fresh world, its rivals where the game rates them and its academies drawn. */
+function hcWorldClean(w, hc) {
+  const out = hcWorldNew(hc);
+  if (!w || typeof w !== 'object' || Array.isArray(w)) return out;
+  const D = w.dr && typeof w.dr === 'object' && !Array.isArray(w.dr) ? w.dr : {}, A = w.ac && typeof w.ac === 'object' && !Array.isArray(w.ac) ? w.ac : {};
+  for (const t of hcRivals(hc)) {
+    const v = D[t.id], base = rateOf(t);
+    if (typeof v === 'number' && Number.isFinite(v)) { const dr = hcWorldR(clamp(v, hcWorldLo(t) - base, hcWorldHi(t) - base)); if (dr) out.dr[t.id] = dr; }
+    if (Number.isInteger(A[t.id]) && A[t.id] >= 0 && A[t.id] <= 2) out.ac[t.id] = A[t.id];
+  }
+  return out;
+}
+/* A close season's line as saved, or null. */
+function hcWorldLineClean(x, hc) {
+  if (!x || typeof x !== 'object' || !Object.prototype.hasOwnProperty.call(HC_WORLD_LINES, x.k) || !hcRivals(hc).some(t => t.id === x.id)) return null;
+  if (x.k === 'up' || x.k === 'down') { const v = hcIntOf(x.v, 40, 99); return v == null ? null : { id:x.id, k:x.k, v }; }
+  return { id:x.id, k:x.k };
 }
 
 /* ---------- Stage 3: your words at half time and full time ---------- */
@@ -882,7 +966,8 @@ function hcYearEnd(hc) {
   }
   if (hc.talk) hc.talk.v = 0;                          // a new year: no words carried into it
   if (hc.pref) for (const k of ['c', 'k']) if (!hcMan(hc, hc.pref[k])) hc.pref[k] = null;   // your captain or kicker retired: Pick For Me's again
-  hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:academy.map(m => m.id), fresh:fresh.map(m => m.id), up:[], rel:[], u20 };
+  const world = hcWorldYear(hc);                       // Stage 6b: the rivals a year on
+  hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:academy.map(m => m.id), fresh:fresh.map(m => m.id), up:[], rel:[], u20, world };
   hc.stage = 'close'; hc.season = hc.tests = hc.cup = null; hc.squad = null; hc.sheet = null; hc.target = null;
 }
 /* The Under-20s' season (Stage 6a): five games against the nation's Championship rivals' young sides, won more often the stronger the
@@ -1225,6 +1310,7 @@ function cleanCoach(c) {
       talk:hcTalkClean(c.talk), youth };              // Stage 3's talk: an older save's job has none (no words carried, no repeat)
     // an older save's players have no warning: each rolled as the last close season would have (Stage 6a)
     c.pool.slice(0, 40).forEach(raw => { const m = raw && typeof raw === 'object' && typeof raw.rt !== 'boolean' ? pool.find(x => x.id === raw.id) : null; if (m) m.rt = retireRoll(m, hcYearSeed(hc, stage === 'close' ? hc.year : hc.year - 1)); });
+    hc.world = hcWorldClean(c.world, hc);             // Stage 6b: an older save's rivals where the game rates them
     const P = c.pref && typeof c.pref === 'object' ? c.pref : {};
     hc.pref = { c:ids.has(P.c) ? P.c : null, k:ids.has(P.k) ? P.k : null };   // the captain and kicker you picked, while they are in the pool
     if (stage !== 'close') {
@@ -1244,7 +1330,8 @@ function cleanCoach(c) {
         // Stage 6a: the intake, your promotions so far (at most three, while the pool has room, or with a senior released for each past it:
         // the swap, 22 Dec 2026) and the Under-20s' season; none in an older save
         fresh:(Array.isArray(R.fresh) ? R.fresh : []).filter(inYouth).slice(0, HC.u20.max), ...hcUpClean(R, inYouth, pool),
-        u20:U && hcIntOf(U.w, 0, HC_U20_GAMES) != null && poy ? { w:U.w, s:poy } : null };
+        u20:U && hcIntOf(U.w, 0, HC_U20_GAMES) != null && poy ? { w:U.w, s:poy } : null,
+        world:(Array.isArray(R.world) ? R.world : []).slice(0, HC_WORLD.news).map(x => hcWorldLineClean(x, hc)).filter(Boolean) };
     }
     if (Array.isArray(c.history)) for (const h of c.history.slice(-HC_HISTORY)) {
       if (!h || typeof h !== 'object' || !['champ', 'summer', 'world'].includes(h.kind)) continue;
@@ -1260,7 +1347,7 @@ function cleanCoach(c) {
     }
     const T = c.totals && typeof c.totals === 'object' ? c.totals : {};
     for (const k of Object.keys(hc.totals)) hc.totals[k] = hcIntOf(T[k], 0, 1e6) ?? 0;
-    if (stage === 'close' && !hc.report) hc.report = { year:hc.year, retired:[], academy:[], fresh:[], up:[], rel:[], u20:null };
+    if (stage === 'close' && !hc.report) hc.report = { year:hc.year, retired:[], academy:[], fresh:[], up:[], rel:[], u20:null, world:[] };
     return hc;
   } catch (e) { return null; }
 }

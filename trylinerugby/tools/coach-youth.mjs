@@ -207,7 +207,7 @@ const until = (stage, cap = 400) => { for (let g = 0; g < cap && H.get().stage !
 // 6. saves
 {
   const list = o => Object.keys(o || {}).sort().join();
-  const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,year,youth';
+  const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,world,year,youth';
   const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pk,pos,pot,rs,rt,s,sk,sp,st,sw,t', KID = [...MAN.split(','), 'pz'].sort().join();
   H.set(null); clock(); H.start({ nat:'WAL', cat:'men', seed:7 }); X.save();
   const sj = JSON.parse(memory['tryline.v1']).coach;

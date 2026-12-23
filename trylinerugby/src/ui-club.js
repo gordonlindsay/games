@@ -331,21 +331,21 @@ function clubSkipGo() {
   const out = clubSkip(hkSkip.to, hkSkip.stops);
   if (!out) { clubHubOpen(); return false; }
   hkSkipped = out; hkSkipAt = performance.now();
-  renderClubSkipped(); careerShow('s-coach-skipped');
+  hcSkippedShow();
   if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
-function renderClubSkipped() {
+function renderClubSkipped(names = HK_SKIP_NAMES) {
   const job = clubJob, o = hkSkipped, me = clubSide(job);
   $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Season {0}', o.at.year) : T_('Season {0} to Season {1}', o.from.year, o.at.year));
   const why = o.stops.map(x => pressSay(x.line));
   $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
   const rows = o.seasons.slice(-HK_SKIP_ROWS).map(s => `<tr><td>${esc(T_('Season {0}', s.year))}</td><td class="cb-lg">${esc(s.league)}</td><td${s.met ? '' : ' class="miss"'}>${ordinal(s.place)}${s.up ? ' ▲' : s.down ? ' ▼' : ''}</td><td>${s.w}-${s.d}-${s.l}</td></tr>`).join('');
   const games = o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';
-  const line = (lbl, list, none) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, 4).join(', ')) + (list.length > 4 ? ' +' + (list.length - 4) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;
-  const cups = o.trophies.length ? [TN_(o.trophies.length, '{1} (Season {2})', '{1} (Seasons {2})', T_('League'), o.trophies.map(t => t.year).join(', '))] : [];
+  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names);
+  const cups = o.trophies.length ? [TN_(o.trophies.length, '{1} (Season {2})', '{1} (Seasons {2})', T_('League'), hkYears(o.trophies.map(t => t.year)))] : [];
   $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || games ? `<table class="hg-res"><tbody>${rows || games}</tbody></table>` : `<p class="hy-none">${T_('No games played.')}</p>`}</div>
-    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+    <div class="hy-list">${hkSkipCups(cups)}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 

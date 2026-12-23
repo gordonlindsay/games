@@ -678,9 +678,12 @@ function renderHcClose() {
   const grew = moved.some(x => x.m.dl.some(Boolean));
   moved.sort((a, b) => b.d - a.d || hcOverall(b.m) - hcOverall(a.m) || a.m.id - b.m.id);
   const progress = grew ? `<div class="hy-list hy-moves"><p class="lbl">${T_('Progress##each player’s change over the year')}</p><ul>${moved.map(({ m, d, c }) => `<li><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span>${hcOverall(m)}${hkDelta(d) || `<span class="hk-dl">\u00b10</span>`}</span>${c ? `<small data-fit="wrap">${esc(c)}</small>` : ''}</button></li>`).join('')}</ul></div>` : '';
+  // the rivals a year on (Stage 6b): who moved a point on the cards and a line of youth news, above Progress; none before Stage 6b's saves
+  const world = (R.world || []).map(x => { const t = hcNationOf(x.id, hcCat(hc)); return t ? `<li class="hy-news"><span data-fit="wrap">${esc(T_(HC_WORLD_LINES[x.k], sideName(catSide(t, hcCat(hc))), x.v))}</span></li>` : ''; }).join('');
+  const rivals = world ? `<div class="hy-list hy-rivals"><p class="lbl">${T_('Rivals##the other nations over the year')}</p><ul>${world}</ul></div>` : '';
   // the Under-20s and the Progress list under the buttons, so Start Year stays where it was, in view at every size with the ring on it (the
   // review of Stage 3, 21 Dec 2026: above them it pushed Start Year below the fold even at 844x390)
-  $('hy-prog').innerHTML = list + acad + progress; $('hy-prog').hidden = !(list || acad || progress);
+  $('hy-prog').innerHTML = list + acad + rivals + progress; $('hy-prog').hidden = !(list || acad || rivals || progress);
   for (const el of [$('hy-body'), $('hy-prog')]) for (const b of el.querySelectorAll ? el.querySelectorAll('.hy-player') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcManOpen(+b.dataset.player || 0, b.dataset.ret != null ? { to:'close', ret:+b.dataset.ret } : { to:'close' }); });
   for (const b of $('hy-prog').querySelectorAll ? $('hy-prog').querySelectorAll('.hy-up') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcPromoteTap(+b.dataset.up); });
   hkUpMark();
@@ -789,6 +792,7 @@ $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)
    runs it (hcSkip) and shows its summary. The choices are the job's (hc.skip), kept for next time. */
 let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null;
 const HK_TO = { test:K_('Next Test'), window:K_('End of Window'), year:K_('End of Year') };
+const HK_SKIP_NAMES = 4;                               // the summary's names a row at most, the rest counted (+3); fewer where four do not fit (hcSkippedShow)
 const HK_SKIP_ROWS = 6;                                // the summary's results: a year a row, six rows in 320 (five years and the one it started in; any earlier summed in the first)
 function hcSkipOpen() {
   const hc = hcJob(); if (!hc || hc.live) { hcHome(); return; }
@@ -820,14 +824,35 @@ function hcSkipGo() {
   const out = hcSkip(hkSkip.to, hkSkip.stops);
   if (!out) { hcHome(); return false; }
   hkSkipped = out; hkSkipAt = performance.now();
-  renderHcSkipped(); careerShow('s-coach-skipped');
+  hcSkippedShow();
   if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
 $('hf-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcSkipGo(); });
 $('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcHome(); });
-/* The summary: where it got to and why it stopped, the results by year, the trophies, the debuts, the retirements, the biggest risers. */
-function renderHcSkipped() {
+/* The summary on the screen, a nation's or a club's, fitted so nothing scrolls (the review of Stage 6b, 23 Dec 2026: in French at 568x320
+   more than half of the five-year summaries did): every name row at four names, else three, two or one, the rest counted; else the same
+   again a few pixels closer (.hg-tight: every stop at once over a full cabinet). Where nothing fits (a phone upright), four and a scroll.
+   Fitted again as the phone turns. */
+function hcSkippedFit() {
+  const s = $('s-coach-skipped'), render = hcIsClub(hcJob()) ? renderClubSkipped : renderHcSkipped;
+  for (const tight of [false, true]) for (let n = HK_SKIP_NAMES; n > 0; n--) {
+    s.classList.toggle('hg-tight', tight); render(n);
+    if (!(s.scrollHeight > s.clientHeight + 1)) return;
+  }
+  s.classList.remove('hg-tight'); render(HK_SKIP_NAMES);
+}
+function hcSkippedShow() { hcSkippedFit(); careerShow('s-coach-skipped'); hcSkippedFit(); }   // drawn before it shows, as every screen, then fitted: hidden, it has no height
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (hkSkipped && !$('s-coach-skipped').hidden) hcSkippedFit(); });
+/* One row of the summary: its label and its names on one line, wrapping, n names at most and the rest counted. */
+const hkSkipLine = (lbl, list, none, n) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, n).join(', ')) + (list.length > n ? ' +' + (list.length - n) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;
+/* The trophies' row: every kind won (three at most, so never counted), each one's years kept on one line. */
+const hkSkipCups = cups => hkSkipLine(T_('Trophies'), cups, T_('None this time.'), 9).replace(/[(（][^)）]*[)）]/g, y => `<span class="hg-yrs">${y}</span>`);
+/* A trophy's years, in order: three or more running as a range (1, 3-5). */
+const hkYears = ys => ys.reduce((a, y) => { const r = a[a.length - 1]; if (r && y === r[1] + 1) r[1] = y; else a.push([y, y]); return a; }, []).map(([a, b]) => (a === b ? a : b === a + 1 ? a + ', ' + b : a + '-' + b)).join(', ');
+/* The summary: where it got to and why it stopped, the results by year with the trophies under them, the debuts, the retirements, the
+   biggest risers. */
+function renderHcSkipped(names = HK_SKIP_NAMES) {
   const hc = hcJob(), o = hkSkipped, me = hkMe(hc);
   $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Year {0}', o.at.year) : T_('Year {0} to Year {1}', o.from.year, o.at.year));
   const why = (o.stops && o.stops.length ? o.stops : o.stop ? [o.stop] : []).map(x => pressSay(x.line));   // every stop that came at once (hcSkip)
@@ -846,10 +871,10 @@ function renderHcSkipped() {
   const early = cut.length ? `<tr class="hg-early"><td colspan="3">${esc(T_('Year {0} to Year {1}', cut[0].year, cut[cut.length - 1].year) + ' · ' + TN_(sum.w + sum.d + sum.l, '{0} Test', '{0} Tests'))}</td><td>${wdl(sum)}</td></tr>` : '';
   const rows = early + shown.map(y => `<tr><td>${esc(T_('Year {0}', y.year))}</td>${cell(y.ws.find(w => w.kind === 'champ'))}${cell(y.ws.find(w => w.kind !== 'champ'))}<td>${wdl(y.ws.reduce(add, none))}</td></tr>`).join('');
   const tests = o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
-  const line = (lbl, list, none) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, 4).join(', ')) + (list.length > 4 ? ' +' + (list.length - 4) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;   // the label and its names on one line, wrapping
-  const cups = HC_KINDS.map(k => o.trophies.filter(t => t.kind === k).map(t => t.year)).map((ys, i) => (ys.length ? TN_(ys.length, '{1} (Year {2})', '{1} (Years {2})', T_(['Championship', 'Triple Crown', 'World Cup'][i]), ys.join(', ')) : '')).filter(Boolean);   // Championship (Years 2, 5): never "Championship 5", which read as five of them
-  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows || tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}</div>
-    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Promoted##players moved up from the Under-20s'), o.promoted || [], T_('None this time.'))}${o.released && o.released.length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names);
+  const cups = HC_KINDS.map(k => o.trophies.filter(t => t.kind === k).map(t => t.year)).map((ys, i) => (ys.length ? TN_(ys.length, '{1} (Year {2})', '{1} (Years {2})', T_(['Championship', 'Triple Crown', 'World Cup'][i]), hkYears(ys)) : '')).filter(Boolean);   // Championship (Years 2, 5): never "Championship 5", which read as five of them; its years kept on one line
+  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows || tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}${hkSkipCups(cups)}</div>
+    <div class="hy-list">${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Promoted##players moved up from the Under-20s'), o.promoted || [], T_('None this time.'))}${o.released && o.released.length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 $('hg-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) { hkSkipped = null; hcHome(true); } });

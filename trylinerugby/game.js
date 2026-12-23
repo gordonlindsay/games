@@ -2672,6 +2672,11 @@ LANG_WORDS.fr = {
   "Finish Now":"Finir",
   "The pitch from above":"Le terrain vu d’en haut",
   "Not changed: two changes a half":"Refusé : deux changements par mi-temps",
+  "Rivals##the other nations over the year":"Rivaux",
+  "{0} up to {1}##a rival nation’s rating on the cards":"{0} : en hausse à {1}",
+  "{0} down to {1}##a rival nation’s rating on the cards":"{0} : en baisse à {1}",
+  "{0} have a fine crop of young players coming through":"{0} : une belle génération de jeunes arrive",
+  "{0} have few young players coming through":"{0} : peu de jeunes en vue",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -5125,6 +5130,11 @@ LANG_WORDS.es = {
   "Finish Now":"Terminar ya",
   "The pitch from above":"La cancha desde arriba",
   "Not changed: two changes a half":"Sin cambio: dos cambios por tiempo",
+  "Rivals##the other nations over the year":"Rivales",
+  "{0} up to {1}##a rival nation’s rating on the cards":"{0} sube a {1}",
+  "{0} down to {1}##a rival nation’s rating on the cards":"{0} baja a {1}",
+  "{0} have a fine crop of young players coming through":"{0}: llega una buena generación de jóvenes",
+  "{0} have few young players coming through":"{0}: pocos jóvenes en camino",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -7578,6 +7588,11 @@ LANG_WORDS.it = {
   "Finish Now":"Finisci ora",
   "The pitch from above":"Il campo dall’alto",
   "Not changed: two changes a half":"Nessun cambio: due cambi per tempo",
+  "Rivals##the other nations over the year":"Rivali",
+  "{0} up to {1}##a rival nation’s rating on the cards":"{0} sale a {1}",
+  "{0} down to {1}##a rival nation’s rating on the cards":"{0} scende a {1}",
+  "{0} have a fine crop of young players coming through":"{0}: in arrivo una bella generazione di giovani",
+  "{0} have few young players coming through":"{0}: pochi giovani in arrivo",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -10031,6 +10046,11 @@ LANG_WORDS.ja = {
   "Finish Now":"今すぐ終了",
   "The pitch from above":"上から見たピッチ",
   "Not changed: two changes a half":"変更不可：各ハーフ2回まで",
+  "Rivals##the other nations over the year":"ライバル",
+  "{0} up to {1}##a rival nation’s rating on the cards":"{0}が{1}に上昇",
+  "{0} down to {1}##a rival nation’s rating on the cards":"{0}が{1}に下降",
+  "{0} have a fine crop of young players coming through":"{0}：有望な若手が育っている",
+  "{0} have few young players coming through":"{0}：若手が育っていない",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -18052,7 +18072,7 @@ function cupNew(id, opts) {
     const order = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
     c.fixtures = [[0, 2, 4, 6].map(i => cupHome(c, order[i], order[i + 1]))];
   } else if (id === 'world') {
-    const list = cupTwelve(cat).map(side);
+    const list = cupTwelve(cat).map(t => side(typeof o.rival === 'function' && t.id !== me.id ? o.rival(t) : t));   // o.rival: a Head Coach job's rivals as it has them (Stage 6b)
     let at = list.findIndex(t => t.id === me.id && !me.custom);
     if (at < 0) { list.splice(11, 1, me); at = 11; } else list[at] = me;   // a side not on the list takes the twelfth place
     Object.assign(c, { user:at, teams:list });
@@ -20746,6 +20766,17 @@ function modelTally(events, win) {
      on Kids promotes nobody, and a 21-year-old still goes.
    - An older save: each player's pk from the seed and his id, the same as a new job's would be; his warning rolled as the last close
      season would have; no Under-20s until the next close season brings its first intake.
+   Stage 6b (the owner's decisions of 21 Dec 2026, "Rival sides rise and fall over the years and have their own youth"; the plan's PR 5,
+   docs/head-coach/): the rival nations move, in the job only (hc.world, below).
+   - Each close season every rival nation of the job's category drifts (driftRow, src/drift.js, the rule club mode's rival clubs use): 30%
+     of the way back to its own rating as the game gives it, plus its academy's pull, plus a year's seeded luck. Its academy (0 to 2, 1 the
+     usual) is drawn from the job's seed at the start and again at the close of every World Cup year, so a nation's good crop lasts a cycle.
+   - The job keeps each rival's drift in pips (hc.world.dr, fractions too) and its academy (hc.world.ac); a window's copies of the rivals
+     are whole pips (abilitiesFor on the nation's own shape, so a quick side stays quick), never under 72 (HC_WORLD.floor) and never more
+     than HC_WORLD.span pips from the nation's own rating. Quick Match, Career, the cups outside the job and ALL_TEAMS never change, and
+     your own nation is your men (realSide still leaves t.hc alone).
+   - The close season's screen says who moved (a rival up or down a point on the cards, your Championship's first) and one line of youth
+     news (hc.report.world).
    ========================================================= */
 const HC_WINDOWS = { champ:K_('Championship'), summer:K_('Summer Tests'), world:K_('World Cup') };
 const HC_STAGES = ['squad', 'tests', 'done', 'close'];
@@ -20823,6 +20854,7 @@ function hcNew(o) {
   const hc = { cat, nat:nat.id, seed, year:1, win:'champ', stage:'squad', pool:men, nid, squad:null, sheet:null, pref:{ c:null, k:null }, season:null, tests:null, cup:null,
     target:null, history:[], trophies:[], totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, report:null, layer:'play', live:null, skip:hcSkipClean(null), talk:hcTalkClean(null), youth:[] };
   hcYouthStart(hc, nat);
+  hc.world = hcWorldNew(hc);                           // Stage 6b: the rivals where the game rates them, their academies drawn
   hcOpenWindow(hc);
   return hc;
 }
@@ -20844,7 +20876,7 @@ function hcEnd() { if (practice) return; headCoach = null; hcLast = null; save()
 
 /* ---------- a window ---------- */
 function hcChampNew(hc, me) {                          // the nation's six as a season: the weakest first and the strongest last, as newChamp
-  const cat = hcCat(hc), five = natGroup(hc.nat, cat).filter(t => t.id !== hc.nat && !t.legend).map(t => hcSide(t, cat)).slice(0, 5);
+  const cat = hcCat(hc), five = natGroup(hc.nat, cat).filter(t => t.id !== hc.nat && !t.legend).map(t => hcRival(hc, t, cat)).slice(0, 5);
   if (five.length < 5) return null;
   const ranked = five.map((t, i) => ({ i:i + 1, r:rateOf(t) })).sort((a, b) => a.r - b.r || a.i - b.i);
   const order = [0, ranked[4].i, ranked[3].i, ranked[2].i, ranked[1].i, ranked[0].i];
@@ -20852,7 +20884,7 @@ function hcChampNew(hc, me) {                          // the nation's six as a 
 }
 function hcTestsNew(hc, me) {                          // three sides from beyond the six, drawn now, weakest first
   const cat = hcCat(hc), six = new Set(natGroup(hc.nat, cat).map(t => t.id));
-  const three = shuffle(hcNations(cat).filter(t => !six.has(t.id) && t.id !== hc.nat)).slice(0, HC_SUMMER.tests).map(t => hcSide(t, cat))
+  const three = shuffle(hcNations(cat).filter(t => !six.has(t.id) && t.id !== hc.nat)).slice(0, HC_SUMMER.tests).map(t => hcRival(hc, t, cat))
     .sort((a, b) => rateOf(a) - rateOf(b));
   if (three.length < HC_SUMMER.tests) return null;
   return { teams:[me, ...three], fixtures:HC_SUMMER.fixtures.map(p => p.slice()), results:[], round:0 };
@@ -20863,7 +20895,7 @@ function hcOpenWindow(hc) {
   hc.season = hc.tests = hc.cup = null; hc.sheet = null; hc.report = null;
   hcRest(hc.pool);
   if (hc.win === 'champ') hc.season = hcChampNew(hc, me);
-  else if (hc.win === 'world') hc.cup = K ? K.cupNew('world', { user:me, cat:hcCat(hc), year:hc.year }) : null;
+  else if (hc.win === 'world') hc.cup = K ? K.cupNew('world', { user:me, cat:hcCat(hc), year:hc.year, rival:t => hcWorldOf(hc, t) }) : null;
   if (hc.win === 'world' && !hc.cup) hc.win = 'summer';   // a build without the cups: the Summer Tests instead
   if (hc.win === 'summer') hc.tests = hcTestsNew(hc, me);
   hc.squad = hcPickSquad(hc.pool).map(m => m.id);
@@ -21094,6 +21126,78 @@ function hcSeeded(seed, fn) {
   const was = rnd;
   rnd = hcRng(seed);
   try { return fn(); } finally { rnd = was; }
+}
+
+/* ---------- Stage 6b: the rivals rise and fall ---------- */
+/* floor: no rival's copy under 72 on the cards, two pips under the weakest nations' own 78, so they fall as well as rise (the owner, 23 Dec
+   2026; the plan's PR 5 had 78, and those rated 78 could only go up); span: no rival more than 3 pips (about 9 points) from its own rating;
+   news: the close season's lines at most; still: the tools' fixed world, for comparison only (nothing in the game sets it). */
+const HC_WORLD = { floor:72, span:3, news:4, still:false };
+const HC_WORLD_LINES = { up:K_('{0} up to {1}##a rival nation’s rating on the cards'), down:K_('{0} down to {1}##a rival nation’s rating on the cards'),
+  crop:K_('{0} have a fine crop of young players coming through'), thin:K_('{0} have few young players coming through') };
+const hcRivals = hc => hcNations(hcCat(hc)).filter(t => t.id !== hc.nat);
+const hcWorldLo = t => Math.min(rateOf(t), sumOfOverall(HC_WORLD.floor));   // the lowest a rival goes: the floor, or its own rating if lower
+const hcWorldHi = t => Math.min(5*ABILITIES.length, rateOf(t) + HC_WORLD.span);
+const hcWorldR = v => Math.round(v*1000)/1000;         // drift kept to a thousandth of a pip, so the save reads back exactly
+/* A rival's seed for a year (or an academy draw): the job's seed, the year, the nation's place in the list and a salt, mixed. */
+function hcWorldSeed(hc, year, i, salt) {
+  let h = ((hc && hc.seed) ^ salt) >>> 0;
+  for (const v of [year | 0, (i | 0) + 1]) { h = Math.imul(h ^ v, 0x85EBCA6B) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xC2B2AE35) >>> 0; h ^= h >>> 16; }
+  return h >>> 0;
+}
+/* Each rival's academy for a cycle (0 to 2, as likely each), drawn from the job's seed and the cycle: the same job, the same crops. */
+const hcAcademies = (hc, cycle) => Object.fromEntries(hcRivals(hc).map((t, i) => [t.id, Math.floor(driftRng(hcWorldSeed(hc, cycle, i, 0x3C6EF372))()*3)]));
+const hcWorldNew = hc => ({ dr:{}, ac:hcAcademies(hc, 0) });
+const hcWorldDr = (hc, id) => (hc && hc.world && Number.isFinite(hc.world.dr[id]) ? hc.world.dr[id] : 0);
+/* A rival as the job has it this year: its whole-pip row from its drift, on its own shape (abilitiesFor), or the side itself undrifted. */
+function hcWorldOf(hc, t) {
+  const dr = t && t.id !== (hc && hc.nat) ? hcWorldDr(hc, t.id) : 0;
+  if (!dr) return t;
+  const sum = clamp(Math.round(rateOf(t) + dr), hcWorldLo(t), hcWorldHi(t));
+  return sum === rateOf(t) ? t : { ...t, ...abilitiesFor(t, sum) };
+}
+const hcRival = (hc, t, cat) => hcWorldOf(hc, hcSide(t, cat));   // a window's copy of a rival
+/* The close season's drift: every rival a year on, the academies drawn again after a World Cup year, and the lines for the screen (the
+   rivals who moved a point on the cards, your Championship's first, the biggest move first; then one line of youth news). */
+function hcWorldYear(hc) {
+  if (HC_WORLD.still) return [];
+  const cat = hcCat(hc), w = hc.world || (hc.world = hcWorldNew(hc)), six = new Set(natGroup(hc.nat, cat).map(t => t.id)), moved = [];
+  hcRivals(hc).forEach((t, i) => {
+    const base = rateOf(t), was = overallOf(hcWorldOf(hc, t)), now0 = hcWorldDr(hc, t.id);
+    // the drift on the total alone, spread evenly so no ability at 5 swallows a rise (driftRow keeps each within 1 to 5); the copy takes
+    // the nation's own shape back from the total (hcWorldOf)
+    const even = Object.fromEntries(ABILITIES.map(([k]) => [k, (base + now0)/ABILITIES.length]));
+    const row = driftRow(even, { norm:base, academy:w.ac[t.id] ?? 1, seed:hcWorldSeed(hc, hc.year, i, 0x5BD1E995) });
+    const dr = hcWorldR(clamp(rateOf(row) - base, hcWorldLo(t) - base, hcWorldHi(t) - base));
+    if (dr) w.dr[t.id] = dr; else delete w.dr[t.id];
+    const now = overallOf(hcWorldOf(hc, t));
+    if (now !== was) moved.push({ id:t.id, k:now > was ? 'up' : 'down', v:now, d:Math.abs(now - was), six:six.has(t.id) });
+  });
+  if (hc.year % HC_EVERY === 0) w.ac = hcAcademies(hc, hc.year/HC_EVERY);
+  moved.sort((a, b) => b.six - a.six || b.d - a.d || a.id.localeCompare(b.id));
+  const lines = moved.slice(0, HC_WORLD.news - 1).map(({ id, k, v }) => ({ id, k, v }));
+  const youth = hcRivals(hc).filter(t => six.has(t.id) && w.ac[t.id] !== 1);   // your Championship's rivals with a crop or without one, in turn
+  if (youth.length) { const t = youth[hc.year % youth.length]; lines.push({ id:t.id, k:w.ac[t.id] > 1 ? 'crop' : 'thin' }); }
+  return lines;
+}
+/* A saved world: each drift a number within the rival's bounds, each academy 0 to 2 (one missing drawn again from the seed); a job saved
+   before Stage 6b gets a fresh world, its rivals where the game rates them and its academies drawn. */
+function hcWorldClean(w, hc) {
+  const out = hcWorldNew(hc);
+  if (!w || typeof w !== 'object' || Array.isArray(w)) return out;
+  const D = w.dr && typeof w.dr === 'object' && !Array.isArray(w.dr) ? w.dr : {}, A = w.ac && typeof w.ac === 'object' && !Array.isArray(w.ac) ? w.ac : {};
+  for (const t of hcRivals(hc)) {
+    const v = D[t.id], base = rateOf(t);
+    if (typeof v === 'number' && Number.isFinite(v)) { const dr = hcWorldR(clamp(v, hcWorldLo(t) - base, hcWorldHi(t) - base)); if (dr) out.dr[t.id] = dr; }
+    if (Number.isInteger(A[t.id]) && A[t.id] >= 0 && A[t.id] <= 2) out.ac[t.id] = A[t.id];
+  }
+  return out;
+}
+/* A close season's line as saved, or null. */
+function hcWorldLineClean(x, hc) {
+  if (!x || typeof x !== 'object' || !Object.prototype.hasOwnProperty.call(HC_WORLD_LINES, x.k) || !hcRivals(hc).some(t => t.id === x.id)) return null;
+  if (x.k === 'up' || x.k === 'down') { const v = hcIntOf(x.v, 40, 99); return v == null ? null : { id:x.id, k:x.k, v }; }
+  return { id:x.id, k:x.k };
 }
 
 /* ---------- Stage 3: your words at half time and full time ---------- */
@@ -21517,7 +21621,8 @@ function hcYearEnd(hc) {
   }
   if (hc.talk) hc.talk.v = 0;                          // a new year: no words carried into it
   if (hc.pref) for (const k of ['c', 'k']) if (!hcMan(hc, hc.pref[k])) hc.pref[k] = null;   // your captain or kicker retired: Pick For Me's again
-  hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:academy.map(m => m.id), fresh:fresh.map(m => m.id), up:[], rel:[], u20 };
+  const world = hcWorldYear(hc);                       // Stage 6b: the rivals a year on
+  hc.report = { year:hc.year, retired:retired.slice(0, 12), academy:academy.map(m => m.id), fresh:fresh.map(m => m.id), up:[], rel:[], u20, world };
   hc.stage = 'close'; hc.season = hc.tests = hc.cup = null; hc.squad = null; hc.sheet = null; hc.target = null;
 }
 /* The Under-20s' season (Stage 6a): five games against the nation's Championship rivals' young sides, won more often the stronger the
@@ -21860,6 +21965,7 @@ function cleanCoach(c) {
       talk:hcTalkClean(c.talk), youth };              // Stage 3's talk: an older save's job has none (no words carried, no repeat)
     // an older save's players have no warning: each rolled as the last close season would have (Stage 6a)
     c.pool.slice(0, 40).forEach(raw => { const m = raw && typeof raw === 'object' && typeof raw.rt !== 'boolean' ? pool.find(x => x.id === raw.id) : null; if (m) m.rt = retireRoll(m, hcYearSeed(hc, stage === 'close' ? hc.year : hc.year - 1)); });
+    hc.world = hcWorldClean(c.world, hc);             // Stage 6b: an older save's rivals where the game rates them
     const P = c.pref && typeof c.pref === 'object' ? c.pref : {};
     hc.pref = { c:ids.has(P.c) ? P.c : null, k:ids.has(P.k) ? P.k : null };   // the captain and kicker you picked, while they are in the pool
     if (stage !== 'close') {
@@ -21879,7 +21985,8 @@ function cleanCoach(c) {
         // Stage 6a: the intake, your promotions so far (at most three, while the pool has room, or with a senior released for each past it:
         // the swap, 22 Dec 2026) and the Under-20s' season; none in an older save
         fresh:(Array.isArray(R.fresh) ? R.fresh : []).filter(inYouth).slice(0, HC.u20.max), ...hcUpClean(R, inYouth, pool),
-        u20:U && hcIntOf(U.w, 0, HC_U20_GAMES) != null && poy ? { w:U.w, s:poy } : null };
+        u20:U && hcIntOf(U.w, 0, HC_U20_GAMES) != null && poy ? { w:U.w, s:poy } : null,
+        world:(Array.isArray(R.world) ? R.world : []).slice(0, HC_WORLD.news).map(x => hcWorldLineClean(x, hc)).filter(Boolean) };
     }
     if (Array.isArray(c.history)) for (const h of c.history.slice(-HC_HISTORY)) {
       if (!h || typeof h !== 'object' || !['champ', 'summer', 'world'].includes(h.kind)) continue;
@@ -21895,7 +22002,7 @@ function cleanCoach(c) {
     }
     const T = c.totals && typeof c.totals === 'object' ? c.totals : {};
     for (const k of Object.keys(hc.totals)) hc.totals[k] = hcIntOf(T[k], 0, 1e6) ?? 0;
-    if (stage === 'close' && !hc.report) hc.report = { year:hc.year, retired:[], academy:[], fresh:[], up:[], rel:[], u20:null };
+    if (stage === 'close' && !hc.report) hc.report = { year:hc.year, retired:[], academy:[], fresh:[], up:[], rel:[], u20:null, world:[] };
     return hc;
   } catch (e) { return null; }
 }
@@ -42489,9 +42596,12 @@ function renderHcClose() {
   const grew = moved.some(x => x.m.dl.some(Boolean));
   moved.sort((a, b) => b.d - a.d || hcOverall(b.m) - hcOverall(a.m) || a.m.id - b.m.id);
   const progress = grew ? `<div class="hy-list hy-moves"><p class="lbl">${T_('Progress##each player’s change over the year')}</p><ul>${moved.map(({ m, d, c }) => `<li><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span>${hcOverall(m)}${hkDelta(d) || `<span class="hk-dl">\u00b10</span>`}</span>${c ? `<small data-fit="wrap">${esc(c)}</small>` : ''}</button></li>`).join('')}</ul></div>` : '';
+  // the rivals a year on (Stage 6b): who moved a point on the cards and a line of youth news, above Progress; none before Stage 6b's saves
+  const world = (R.world || []).map(x => { const t = hcNationOf(x.id, hcCat(hc)); return t ? `<li class="hy-news"><span data-fit="wrap">${esc(T_(HC_WORLD_LINES[x.k], sideName(catSide(t, hcCat(hc))), x.v))}</span></li>` : ''; }).join('');
+  const rivals = world ? `<div class="hy-list hy-rivals"><p class="lbl">${T_('Rivals##the other nations over the year')}</p><ul>${world}</ul></div>` : '';
   // the Under-20s and the Progress list under the buttons, so Start Year stays where it was, in view at every size with the ring on it (the
   // review of Stage 3, 21 Dec 2026: above them it pushed Start Year below the fold even at 844x390)
-  $('hy-prog').innerHTML = list + acad + progress; $('hy-prog').hidden = !(list || acad || progress);
+  $('hy-prog').innerHTML = list + acad + rivals + progress; $('hy-prog').hidden = !(list || acad || rivals || progress);
   for (const el of [$('hy-body'), $('hy-prog')]) for (const b of el.querySelectorAll ? el.querySelectorAll('.hy-player') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcManOpen(+b.dataset.player || 0, b.dataset.ret != null ? { to:'close', ret:+b.dataset.ret } : { to:'close' }); });
   for (const b of $('hy-prog').querySelectorAll ? $('hy-prog').querySelectorAll('.hy-up') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcPromoteTap(+b.dataset.up); });
   hkUpMark();
@@ -42600,6 +42710,7 @@ $('hy-squad').addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)
    runs it (hcSkip) and shows its summary. The choices are the job's (hc.skip), kept for next time. */
 let hkSkip = null, hkSkipAt = -Infinity, hkSkipped = null;
 const HK_TO = { test:K_('Next Test'), window:K_('End of Window'), year:K_('End of Year') };
+const HK_SKIP_NAMES = 4;                               // the summary's names a row at most, the rest counted (+3); fewer where four do not fit (hcSkippedShow)
 const HK_SKIP_ROWS = 6;                                // the summary's results: a year a row, six rows in 320 (five years and the one it started in; any earlier summed in the first)
 function hcSkipOpen() {
   const hc = hcJob(); if (!hc || hc.live) { hcHome(); return; }
@@ -42631,14 +42742,35 @@ function hcSkipGo() {
   const out = hcSkip(hkSkip.to, hkSkip.stops);
   if (!out) { hcHome(); return false; }
   hkSkipped = out; hkSkipAt = performance.now();
-  renderHcSkipped(); careerShow('s-coach-skipped');
+  hcSkippedShow();
   if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
 $('hf-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcSkipGo(); });
 $('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcHome(); });
-/* The summary: where it got to and why it stopped, the results by year, the trophies, the debuts, the retirements, the biggest risers. */
-function renderHcSkipped() {
+/* The summary on the screen, a nation's or a club's, fitted so nothing scrolls (the review of Stage 6b, 23 Dec 2026: in French at 568x320
+   more than half of the five-year summaries did): every name row at four names, else three, two or one, the rest counted; else the same
+   again a few pixels closer (.hg-tight: every stop at once over a full cabinet). Where nothing fits (a phone upright), four and a scroll.
+   Fitted again as the phone turns. */
+function hcSkippedFit() {
+  const s = $('s-coach-skipped'), render = hcIsClub(hcJob()) ? renderClubSkipped : renderHcSkipped;
+  for (const tight of [false, true]) for (let n = HK_SKIP_NAMES; n > 0; n--) {
+    s.classList.toggle('hg-tight', tight); render(n);
+    if (!(s.scrollHeight > s.clientHeight + 1)) return;
+  }
+  s.classList.remove('hg-tight'); render(HK_SKIP_NAMES);
+}
+function hcSkippedShow() { hcSkippedFit(); careerShow('s-coach-skipped'); hcSkippedFit(); }   // drawn before it shows, as every screen, then fitted: hidden, it has no height
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { if (hkSkipped && !$('s-coach-skipped').hidden) hcSkippedFit(); });
+/* One row of the summary: its label and its names on one line, wrapping, n names at most and the rest counted. */
+const hkSkipLine = (lbl, list, none, n) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, n).join(', ')) + (list.length > n ? ' +' + (list.length - n) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;
+/* The trophies' row: every kind won (three at most, so never counted), each one's years kept on one line. */
+const hkSkipCups = cups => hkSkipLine(T_('Trophies'), cups, T_('None this time.'), 9).replace(/[(（][^)）]*[)）]/g, y => `<span class="hg-yrs">${y}</span>`);
+/* A trophy's years, in order: three or more running as a range (1, 3-5). */
+const hkYears = ys => ys.reduce((a, y) => { const r = a[a.length - 1]; if (r && y === r[1] + 1) r[1] = y; else a.push([y, y]); return a; }, []).map(([a, b]) => (a === b ? a : b === a + 1 ? a + ', ' + b : a + '-' + b)).join(', ');
+/* The summary: where it got to and why it stopped, the results by year with the trophies under them, the debuts, the retirements, the
+   biggest risers. */
+function renderHcSkipped(names = HK_SKIP_NAMES) {
   const hc = hcJob(), o = hkSkipped, me = hkMe(hc);
   $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Year {0}', o.at.year) : T_('Year {0} to Year {1}', o.from.year, o.at.year));
   const why = (o.stops && o.stops.length ? o.stops : o.stop ? [o.stop] : []).map(x => pressSay(x.line));   // every stop that came at once (hcSkip)
@@ -42657,10 +42789,10 @@ function renderHcSkipped() {
   const early = cut.length ? `<tr class="hg-early"><td colspan="3">${esc(T_('Year {0} to Year {1}', cut[0].year, cut[cut.length - 1].year) + ' · ' + TN_(sum.w + sum.d + sum.l, '{0} Test', '{0} Tests'))}</td><td>${wdl(sum)}</td></tr>` : '';
   const rows = early + shown.map(y => `<tr><td>${esc(T_('Year {0}', y.year))}</td>${cell(y.ws.find(w => w.kind === 'champ'))}${cell(y.ws.find(w => w.kind !== 'champ'))}<td>${wdl(y.ws.reduce(add, none))}</td></tr>`).join('');
   const tests = o.tests && !o.windows.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Test', '{0} Tests'))}</td><td></td><td></td><td>${wdl(o)}</td></tr>` : '';
-  const line = (lbl, list, none) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, 4).join(', ')) + (list.length > 4 ? ' +' + (list.length - 4) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;   // the label and its names on one line, wrapping
-  const cups = HC_KINDS.map(k => o.trophies.filter(t => t.kind === k).map(t => t.year)).map((ys, i) => (ys.length ? TN_(ys.length, '{1} (Year {2})', '{1} (Years {2})', T_(['Championship', 'Triple Crown', 'World Cup'][i]), ys.join(', ')) : '')).filter(Boolean);   // Championship (Years 2, 5): never "Championship 5", which read as five of them
-  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows || tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}</div>
-    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Promoted##players moved up from the Under-20s'), o.promoted || [], T_('None this time.'))}${o.released && o.released.length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names);
+  const cups = HC_KINDS.map(k => o.trophies.filter(t => t.kind === k).map(t => t.year)).map((ys, i) => (ys.length ? TN_(ys.length, '{1} (Year {2})', '{1} (Years {2})', T_(['Championship', 'Triple Crown', 'World Cup'][i]), hkYears(ys)) : '')).filter(Boolean);   // Championship (Years 2, 5): never "Championship 5", which read as five of them; its years kept on one line
+  $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || tests ? `<table class="hg-res"><tbody>${rows || tests}</tbody></table>` : `<p class="hy-none">${T_('No Tests played.')}</p>`}${hkSkipCups(cups)}</div>
+    <div class="hy-list">${line(T_('Debuts'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Promoted##players moved up from the Under-20s'), o.promoted || [], T_('None this time.'))}${o.released && o.released.length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 $('hg-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) { hkSkipped = null; hcHome(true); } });
@@ -43525,21 +43657,21 @@ function clubSkipGo() {
   const out = clubSkip(hkSkip.to, hkSkip.stops);
   if (!out) { clubHubOpen(); return false; }
   hkSkipped = out; hkSkipAt = performance.now();
-  renderClubSkipped(); careerShow('s-coach-skipped');
+  hcSkippedShow();
   if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
-function renderClubSkipped() {
+function renderClubSkipped(names = HK_SKIP_NAMES) {
   const job = clubJob, o = hkSkipped, me = clubSide(job);
   $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Season {0}', o.at.year) : T_('Season {0} to Season {1}', o.from.year, o.at.year));
   const why = o.stops.map(x => pressSay(x.line));
   $('hg-line').textContent = why.join(' · '); $('hg-line').hidden = !why.length;
   const rows = o.seasons.slice(-HK_SKIP_ROWS).map(s => `<tr><td>${esc(T_('Season {0}', s.year))}</td><td class="cb-lg">${esc(s.league)}</td><td${s.met ? '' : ' class="miss"'}>${ordinal(s.place)}${s.up ? ' ▲' : s.down ? ' ▼' : ''}</td><td>${s.w}-${s.d}-${s.l}</td></tr>`).join('');
   const games = o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';
-  const line = (lbl, list, none) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, 4).join(', ')) + (list.length > 4 ? ' +' + (list.length - 4) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;
-  const cups = o.trophies.length ? [TN_(o.trophies.length, '{1} (Season {2})', '{1} (Seasons {2})', T_('League'), o.trophies.map(t => t.year).join(', '))] : [];
+  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names);
+  const cups = o.trophies.length ? [TN_(o.trophies.length, '{1} (Season {2})', '{1} (Seasons {2})', T_('League'), hkYears(o.trophies.map(t => t.year)))] : [];
   $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || games ? `<table class="hg-res"><tbody>${rows || games}</tbody></table>` : `<p class="hy-none">${T_('No games played.')}</p>`}</div>
-    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+    <div class="hy-list">${hkSkipCups(cups)}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 
@@ -44294,7 +44426,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     record:dayRecord, scoreReplay:dayScoreReplay, replayReady:dayReplayReady, replayDuration:dayReplayDuration, drawReplay:dayDrawReplay,
     watch:dayStartReplay, watching:dayWatching, stop:dayStopReplay, watchFrame:dayWatchFrame,
     skip:daySkipIntro, cue:dayCue, tuning:DAY_TUNE },
-  coach:{ HC, W:HC_W, KEYS:HC_KEYS, PROFILE:HC_PROFILE, ALT:HC_ALT, FIT_NAMES:HC_FIT_NAMES, WINDOWS:HC_WINDOWS, STAGES:HC_STAGES, SUMMER:HC_SUMMER, TARGET:HC_TARGET, NEWS:HC_NEWS_LINES, EVERY:HC_EVERY,
+  coach:{ HC, W:HC_W, WORLD:HC_WORLD, WORLD_LINES:HC_WORLD_LINES, rivals:hcRivals, worldOf:hcWorldOf, rival:hcRival, worldYear:hcWorldYear, worldNew:hcWorldNew, worldClean:hcWorldClean, academies:hcAcademies, worldLo:hcWorldLo, worldHi:hcWorldHi, KEYS:HC_KEYS, PROFILE:HC_PROFILE, ALT:HC_ALT, FIT_NAMES:HC_FIT_NAMES, WINDOWS:HC_WINDOWS, STAGES:HC_STAGES, SUMMER:HC_SUMMER, TARGET:HC_TARGET, NEWS:HC_NEWS_LINES, EVERY:HC_EVERY,
     POOLS:HC_NAME_POOLS, FROM:HC_NAME_FROM, DENY:HC_NAME_DENY, SPONSOR:HC_NAME_SPONSOR, nameOk:hcNameOk, nameKey:hcNameKey, deny:hcDeny, nameDraw:hcNameDraw, name:hcName, rng:hcRng, row:hcRow, pts:hcPts, cap:hcCap,
     poolNew:hcPoolNew, calibrate:hcCalibrate, firstSeven:hcFirstSeven, blendOf:hcBlendOf, manAbility:hcManAbility, rating:hcRating, overall:hcOverall, pickSeven:hcPickSeven, pickSquad:hcPickSquad, starsOf:hcStarsOf, develop:hcDevelop, academy:hcAcademy, fitness:hcFitness, formPlayed:hcFormPlayed, kickers:hcKickers, pickKicker:hcPickKicker, calTarget:hcCalTarget, careerKicker, careerGoalNat,
     get:() => headCoach, set:v => { headCoach = v; }, clean:cleanCoach, nations:hcNations, nation:hcNation, defaultNation:hcDefaultNation, calendar:hcCalendar, create:hcNew, start:hcStart, end:hcEnd, open:hcOpen, locked:hcLocked, free:storeCoachFree,
@@ -44302,7 +44434,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     shirtOptions:hcShirtOptions, mood:hcMood, blend:hcBlend, sideFor:hcSideFor, play:hcPlay, arm:hcArm, sim:hcSim, record:hcRecordResult, last:() => hcLast, outcome:hcOutcome, target:hcTargetFor, targetLine:hcTargetLine, targetText:hcTargetText,
     advance:hcAdvance, yearEnd:hcYearEnd, newYear:hcNewYear, repair:hcRepair, rename:hcRename, back:hcBack, teamStars:hcTeamStars, manName:hcManName,
     LAYERS:HC_LAYERS, SKIP_TO:HC_SKIP_TO, STOPS:HC_STOPS, STOP_LINES:HC_STOP_LINES, seedFor:hcSeedFor, seeded:hcSeeded, liveMark:hcLiveMark, liveTick:hcLiveTick, LAST_PLAY:HC_LAST_PLAY, resolveLive:hcResolveLive, liveLoad:hcLiveLoad, liveClean:hcLiveClean, skip:hcSkip, skipClean:hcSkipClean, starIds:hcStarIds,
-    skipOpen:hcSkipOpen, skipGo:hcSkipGo, skipState:() => hkSkip, skipped:() => hkSkipped, leftNew:() => hcLeftNew, first:id => DEFAULT_FOCUS[id](),
+    skipOpen:hcSkipOpen, skipGo:hcSkipGo, skipState:() => hkSkip, skipped:() => hkSkipped, skippedShow:o => { hkSkipped = o; hcSkippedShow(); }, leftNew:() => hcLeftNew, first:id => DEFAULT_FOCUS[id](),
     hub:hcHubOpen, newOpen:hcNewOpen, draft:() => hkDraft, newGo:hcNewGo, homeNote:renderManageHome, fix:hcFix,
     squadOpen:hcSquadOpen, squadTap:hcSquadTap, sel:() => hkSel, manOpen:hcManOpen, manSave:hcManSave, sheetOpen:hcSheetOpen, shirtTap:n => { hkShirt = n; renderHcSheet(); }, playGo:hcPlayGo, simGo:hcSimGo,
     afterMatch:hcAfterMatch, on:hcOn, yearGo:hcYearGo, tableOpen:hcTableOpen, setLast:v => { hcLast = v; },

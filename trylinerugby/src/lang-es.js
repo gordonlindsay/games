@@ -2450,4 +2450,9 @@ LANG_WORDS.es = {
   "Finish Now":"Terminar ya",
   "The pitch from above":"La cancha desde arriba",
   "Not changed: two changes a half":"Sin cambio: dos cambios por tiempo",
+  "Rivals##the other nations over the year":"Rivales",
+  "{0} up to {1}##a rival nation’s rating on the cards":"{0} sube a {1}",
+  "{0} down to {1}##a rival nation’s rating on the cards":"{0} baja a {1}",
+  "{0} have a fine crop of young players coming through":"{0}: llega una buena generación de jóvenes",
+  "{0} have few young players coming through":"{0}: pocos jóvenes en camino",
 };

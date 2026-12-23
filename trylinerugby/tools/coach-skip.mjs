@@ -8,6 +8,11 @@
 //   4. the Full Game's refusals: on the free tier it plays year 1's Championship and stops at its end, the job kept; past it nothing moves
 //   5. never while a Test is under way (hc.live), never in practice, never with a bad target
 //   6. it saves once a year and once at the end (the steps' own saves stand down), and the choices are the job's, kept in the save
+//   7. the rivals rise and fall (Stage 6b, src/coach.js hc.world): twelve years for each of the Six Nations over SKIP_SEEDS seeds (24), once
+//      with the world held still (HC_WORLD.still, the tools' switch) and once moving: every rival's copy at 72 or more and within
+//      HC_WORLD.span of its own rating, the rivals' finishing places against their rating rank each year (no further from it on average
+//      than the still world's, and the top-rated pair above the bottom pair), long skips no longer on one plateau (the rivals' ratings
+//      and their order changing from year to year after year 5), your win share no easier, the same seed the same world
 // node tools/coach-skip.mjs       (VERBOSE=1 lists every check)
 process.env.SEED ??= '11';
 const { T, reseed } = await import('./harness.mjs');
@@ -288,6 +293,60 @@ let eight = null, eightJob = null;
   const c = H.clean(old);
   ok(c && canon(c.skip) === canon({ to:'window', stops:{ world:true, star:true, captain:true, target:true, youth:true } }) && c.layer === 'play' && c.live === null, 'a job saved before Stage 2: End of Window, every stop on, Play, nothing under way');
   ok(H.clean({ ...old, skip:{ to:'forever', stops:{ world:'no', star:false } } }).skip.to === 'window' && H.clean({ ...old, skip:{ to:3, stops:{ star:false } } }).skip.stops.star === false, 'a broken choice put right, a stop switched off kept off');
+  H.end();
+}
+
+// 7. the rivals rise and fall (Stage 6b): twelve years, the world held still and moving
+{
+  const six = ['IRE', 'FRA', 'ENG', 'SCO', 'WAL', 'ITA'], SEEDS = +(process.env.SKIP_SEEDS || 24), t0 = performance.now();
+  const rankOf = (r, all) => 1 + all.filter(x => x > r).length + (all.filter(x => x === r).length - 1)/2;
+  const sd = a => { const m = a.reduce((x, y) => x + y, 0)/a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m)**2, 0)/a.length); };
+  const out = {};
+  for (const still of [true, false]) {
+    H.WORLD.still = still;
+    const dev = {}, won = [0, 0], o = { dev, won, spread:[], lineups:[], moves:[0, 0], lo:99, hi:0, bad:[] };
+    for (const nat of six) for (let s = 0; s < SEEDS; s++) {
+      reseed(700 + s); fresh(nat, 3000 + s);
+      const mean = []; let last = null, seen = new Set();
+      for (let y = 1; y <= 12; y++) {
+        const w0 = H.skip('window', OFF), j = H.get(), c = j.season;
+        if (!w0 || !c || j.stage !== 'done') { o.bad.push(`${nat} ${s} year ${y}: not at the Championship's end`); break; }
+        const rates = c.teams.map(t => X.rateOf(t)), riv = c.teams.filter((_, i) => i !== c.user);
+        for (const t of riv) {
+          const own = X.rateOf(X.natPlays('men').find(n => n.id === t.id)), ov = X.overallOf(t);
+          o.lo = Math.min(o.lo, ov); o.hi = Math.max(o.hi, ov);
+          if (ov < Math.min(H.WORLD.floor, X.overallOf(X.natPlays('men').find(n => n.id === t.id))) || Math.abs(X.rateOf(t) - own) > H.WORLD.span || !Number.isInteger(X.rateOf(t))) o.bad.push(`${nat} ${s} year ${y}: ${t.id} at ${ov} (${X.rateOf(t)} against its ${own})`);
+        }
+        X.standings(c).forEach((r, p) => { if (r.i === c.user) return; const d = dev[c.teams[r.i].id] || (dev[c.teams[r.i].id] = [0, 0, 0]); d[0] += p + 1; d[1] += rankOf(rates[r.i], rates); d[2]++; });
+        if (y >= 5) {
+          const line = riv.map(t => t.id + X.rateOf(t)).sort().join();
+          mean.push(riv.reduce((a, t) => a + X.rateOf(t), 0)/riv.length); seen.add(line);
+          if (last != null) { o.moves[1]++; if (line !== last) o.moves[0]++; } last = line;
+        }
+        H.skip('year', OFF); if (H.get().stage === 'close') H.newYear();
+      }
+      for (const h of H.get().history) { won[0] += h.w + h.d/2; won[1] += h.w + h.d + h.l; }
+      o.spread.push(sd(mean)); o.lineups.push(seen.size);
+    }
+    o.far = Object.values(dev).reduce((a, d) => a + Math.abs((d[0] - d[1])/d[2]), 0)/Object.keys(dev).length;
+    o.within = Object.values(dev).filter(d => Math.abs((d[0] - d[1])/d[2]) <= 1).length;
+    o.place = id => dev[id][0]/dev[id][2];
+    out[still ? 'still' : 'moving'] = o;
+  }
+  H.WORLD.still = false;
+  const A = out.still, B = out.moving, pc = x => (100*x).toFixed(1) + '%', avg = a => a.reduce((x, y) => x + y, 0)/a.length;
+  ok(!A.bad.length && !B.bad.length, `every rival's copy whole pips, at ${H.WORLD.floor} or more and within ${H.WORLD.span} pips of its own rating, every year (moving: ${B.lo} to ${B.hi} on the cards; still: ${A.lo} to ${A.hi})${[...A.bad, ...B.bad].slice(0, 4).map(x => '; ' + x).join('')}`);
+  const line = o => six.map(id => `${id} ${o.place(id).toFixed(2)} (rank ${(o.dev[id][1]/o.dev[id][2]).toFixed(2)})`).join(', ');
+  ok(B.far <= Math.max(1, A.far + 0.15), `twelve years, the rivals' finishing place against their rating rank that year: ${B.far.toFixed(2)} places apart on average (the still world ${A.far.toFixed(2)}; within 1 for ${B.within} of 6 nations, still ${A.within}); moving ${line(B)}; still ${line(A)}`);
+  ok((B.place('IRE') + B.place('FRA'))/2 + 0.5 < (B.place('WAL') + B.place('ITA'))/2, `the top-rated pair still finish above the bottom pair: ${((B.place('IRE') + B.place('FRA'))/2).toFixed(2)} against ${((B.place('WAL') + B.place('ITA'))/2).toFixed(2)}`);
+  ok(avg(A.spread) < 1e-9 && A.moves[0] === 0 && avg(B.spread) > 0.08 && B.moves[0] > 0.5*B.moves[1] && avg(B.lineups) >= 3,
+    `long skips no longer end on one plateau: from year 5 to 12 the rivals' mean rating moves ${avg(B.spread).toFixed(2)} pips a year (still ${avg(A.spread).toFixed(2)}), their ratings change in ${pc(B.moves[0]/B.moves[1])} of years (still ${pc(A.moves[0]/Math.max(1, A.moves[1]))}), ${avg(B.lineups).toFixed(1)} different line-ups in 8 years (still ${avg(A.lineups).toFixed(1)})`);
+  const wa = A.won[0]/A.won[1], wb = B.won[0]/B.won[1];
+  ok(Math.abs(wb - wa) <= 0.015, `your win share over the twelve years ${pc(wb)} against the still world's ${pc(wa)} (within 1.5 points) (${((performance.now() - t0)/1000).toFixed(1)}s)`);
+  reseed(5); fresh('WAL', 77); H.skip(5, OFF); const w1 = canon(H.get().world);
+  reseed(6); fresh('WAL', 77); H.skip(5, OFF);
+  ok(canon(H.get().world) === w1 && Object.keys(H.get().world.dr).length > 0, `the same seed, the same world (five years: ${Object.keys(H.get().world.dr).length} rivals moved)`);
+  reload('a moving world after five years');
   H.end();
 }
 

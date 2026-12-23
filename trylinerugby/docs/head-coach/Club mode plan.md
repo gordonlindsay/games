@@ -412,7 +412,7 @@ Each item below is one pull request. I merge each one only after its checks are 
   - It adds 0.25 × (academy − 1) plus seeded noise, in pips. Fractional abilities live only on the job's copy.
   - Quick Match, Career and `ALL_TEAMS` never change.
 - **Nations:**
-  - never below 78;
+  - never below 72 (78 until the owner's "Let them dip", 23 December 2026);
   - academy 0 to 2, seeded;
   - youth news lines.
 - **Save:** `coach.world {dr:{id:pips}, ac:{id:n}}`.
