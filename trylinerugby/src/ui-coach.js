@@ -1298,7 +1298,7 @@ const HK_SKIP_ROWS = 6;                                // the summary's results:
 function hcSkipOpen() {
   const hc = hcJob(); if (!hc || hc.live) { hcHome(); return; }
   const club = hcIsClub(hc);                           // a club's choices (src/ui-club.js)
-  hkSkip = club ? clubSkipClean(hc.skip) : hcSkipClean(hc.skip);
+  hkSkip = club ? { ...clubSkipClean(hc.skip), stops:clubSkipStops(hc) } : hcSkipClean(hc.skip);
   hkSkipAt = performance.now();
   if (club) renderClubSkip(); else renderHcSkip();
   careerShow('s-coach-skip');
@@ -1310,6 +1310,7 @@ function renderHcSkip() {
   $('hf-to').innerHTML = Object.entries(HK_TO).map(([k, l]) => `<button class="btn hf-opt" data-to="${k}" aria-pressed="${d.to === k}"><span data-fit="wrap">${T_(l)}</span></button>`).join('');
   $('hf-yrs').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="btn hf-opt" data-to="${n}" aria-pressed="${d.to === n}" aria-label="${esc(TN_(n, '{0} Year', '{0} Years'))}">${n}</button>`).join('');
   $('hf-stops').innerHTML = Object.entries(HC_STOPS).map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('');
+  $('hf-always').hidden = true; $('s-coach-skip').classList.toggle('hf-both', false);   // a club's (renderClubSkip)
   tap('hf-to', b => { hkSkip.to = b.dataset.to; renderHcSkip(); });
   tap('hf-yrs', b => { hkSkip.to = +b.dataset.to; renderHcSkip(); });
   tap('hf-stops', b => { const k = b.dataset.stop; hkSkip.stops[k] = !hkSkip.stops[k]; renderHcSkip(); });

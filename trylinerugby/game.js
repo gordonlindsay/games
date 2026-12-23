@@ -12841,7 +12841,7 @@ function restore(s) {
   if ('career' in s) career = s.career == null || typeof cleanCareer !== 'function' ? null : cleanCareer(s.career);
   if ('coach' in s) headCoach = s.coach == null || typeof cleanCoach !== 'function' ? null : cleanCoach(s.coach);   // a save from before Head Coach has none, and loads as it did
   if ('club' in s) clubJob = s.club == null || typeof cleanClub !== 'function' ? null : cleanClub(s.club);   // a save from before club mode has none, and loads as it did; an older build drops it
-  if (typeof clubJobsFix === 'function') clubJobsFix();   // both jobs: one calendar, or two (src/club-call.js)
+  if (typeof clubJobsFix === 'function') clubJobsFix(s.club != null);   // both jobs: one calendar, or two (src/club-call.js)
   const moved = new Map();                                 // league sides recoded as the league is read (importRecode, once the rest is read too)
   if ('importLeague' in s) importLeague = s.importLeague == null ? null : cleanImportLeague(s.importLeague, moved);
   if ('store' in s) storeBought = typeof cleanStore === 'function' ? cleanStore(s.store) : [];
@@ -22106,6 +22106,30 @@ function hcSkipClean(k) {
 /* A man's star traits as his own skills earn them: each trait of his shirt (or his second shirt) whose skill is HC.star or more, as
    hcStarsOf gives a seven theirs. */
 const hcStarIds = m => (typeof TRAITS === 'undefined' ? [] : TRAITS.filter(tr => (tr.shirts.includes(m.pos) || (m.alt && tr.shirts.includes(m.alt))) && m.sk[HC_KEYS.indexOf(tr.skill)] >= HC.star).map(tr => tr.id));
+/* What the captain's and the target's stops remember through a skip (hcSkip, and with both jobs the club's clubSkip, src/club.js).
+   They see what came before the skip too (the review, 21 Dec 2026: a skip a window at a time never stopped for a target missed twice
+   running, and a skip from a window's end never for the captain retiring, as neither counted what it had not played itself): the windows
+   missed running at the end of the history, and the captain as he stands (yours, else the one Pick For Me would name). After that the
+   captain is the one who led the most of this year's Tests in the skip, the latest of them on a tie (Stage 3: a stand-in who had the
+   armband for the year's last Test, the captain rested, hid the captain's retirement, tools/coach-skip.mjs). */
+function hcSkipEyes(hc) {
+  let missed = 0, captain = null, name = '';
+  const led = new Map();
+  for (let i = hc.history.length - 1; i >= 0 && hc.history[i].met === false; i--) missed++;
+  const c0 = hc.pref && hcMan(hc, hc.pref.c) ? hc.pref.c : hc.squad && hc.stage !== 'close' ? (hcSheet(hc) || {}).c : null;
+  if (c0 != null && hcMan(hc, c0)) { captain = c0; name = hcName(hcMan(hc, c0)); }
+  return {
+    test() {                                           // before each Test: who leads it
+      const s = hcSheet(hc); if (!s || !hcMan(hc, s.c)) return;
+      led.set(s.c, (led.get(s.c) || 0) + 1);
+      if (captain == null || !led.has(captain) || led.get(s.c) >= led.get(captain)) { captain = s.c; name = hcName(hcMan(hc, s.c)); }
+    },
+    misses:o => (o.target && !o.met ? missed + 1 : 0),   // the windows missed running, this one (hcOutcome's o) with them
+    window(n) { missed = n; },                         // the window banked
+    captainGone:() => (captain != null && !hcMan(hc, captain) ? name : null),
+    year() { led.clear(); }                            // a new year: its own captain
+  };
+}
 /* Skip Ahead: Instant in bulk, to `to` (HC_SKIP_TO), Pick For Me picking every squad and every seven, close seasons running themselves,
    stopping at the Full Game's refusals and at each stop switched on. Saves once a year and once at the end. The summary, or null when
    it cannot start (a Test under way, practice, no job, a bad `to`):
@@ -22128,16 +22152,8 @@ function hcSkip(to, stops) {
   // N years from the close season: it is a year's end already, as a Squad Day is a year's start, so the new year it opens is not one of
   // them (the review, 21 Dec 2026: 1 Year from there played no Test, stopping at the next Squad Day; End of Year from there plays the year)
   const fromClose = hc.stage === 'close';
-  let steps = 0, years = 0, captain = null, capName = '', missed = 0, mine = { w:0, d:0, l:0 };   // mine: this skip's Tests in the window under way
-  // the stops see what came before this skip (the review, 21 Dec 2026: a skip a window at a time never stopped for a target missed twice
-  // running, and a skip from a window's end never for the captain retiring, as neither counted what it had not played itself): the
-  // windows missed running at the end of the history, and the captain as he stands (yours, else the one Pick For Me would name)
-  for (let i = hc.history.length - 1; i >= 0 && hc.history[i].met === false; i--) missed++;
-  const c0 = hc.pref && hcMan(hc, hc.pref.c) ? hc.pref.c : hc.squad && hc.stage !== 'close' ? (hcSheet(hc) || {}).c : null;
-  if (c0 != null && hcMan(hc, c0)) { captain = c0; capName = hcName(hcMan(hc, c0)); }
-  // the captain is the one who led the most of this year's Tests in the skip, the latest of them on a tie (Stage 3: a stand-in who had the
-  // armband for the year's last Test, the captain rested, hid the captain's retirement, tools/coach-skip.mjs)
-  const led = new Map();
+  let steps = 0, years = 0, mine = { w:0, d:0, l:0 };   // mine: this skip's Tests in the window under way
+  const eyes = hcSkipEyes(hc);
   hcHush = true;
   try {
     for (let guard = 0; guard < 2000 && !out.stop; guard++) {
@@ -22146,11 +22162,7 @@ function hcSkip(to, stops) {
         if (steps && on.world && hc.win === 'world') { stopAt('world'); break; }
         if (!hcAnnounce(hcSquadPick(hc))) { stopAt('locked'); break; }
       } else if (hc.stage === 'tests') {
-        const s = hcSheet(hc);
-        if (s && hcMan(hc, s.c)) {
-          led.set(s.c, (led.get(s.c) || 0) + 1);
-          if (captain == null || !led.has(captain) || led.get(s.c) >= led.get(captain)) { captain = s.c; capName = hcName(hcMan(hc, s.c)); }
-        }
+        eyes.test();
         const card = hcSim();
         hc.sheet = null;                               // Pick For Me picks every seven a skip plays after its first (a seven of your own carries only Test by Test)
         if (!card) { stopAt('locked'); break; }
@@ -22163,7 +22175,7 @@ function hcSkip(to, stops) {
         // Championship listed for three Summer Tests). Its place, trophy and target are the window's own, as it ended (a World Cup's how
         // far), even where the Full Game stops the skip on its last screen. A window ended before the skip (its last screen already seen)
         // is banked and counted towards the target, but neither listed again nor stopped for: a target missed twice stops the skip once
-        const o = hcOutcome(hc), played = mine.w + mine.d + mine.l > 0, miss = o.target && !o.met ? missed + 1 : 0;
+        const o = hcOutcome(hc), played = mine.w + mine.d + mine.l > 0, miss = eyes.misses(o);
         if (played) {
           out.windows.push({ year:o.year, kind:o.kind, place:o.place, w:mine.w, d:mine.d, l:mine.l, won:o.won, met:o.met, ...(o.finish ? { finish:o.finish } : null) });
           if (o.kind === 'champ' && o.won) out.trophies.push({ kind:'league', year:o.year });
@@ -22176,22 +22188,22 @@ function hcSkip(to, stops) {
           break;
         }
         if (!hcAdvance()) { stopAt('locked'); break; }
-        missed = miss;
-        const targetStop = on.target && played && missed >= 2;
+        eyes.window(miss);
+        const targetStop = on.target && played && miss >= 2;
         if (hc.stage === 'close') {                     // the year's end: its retirements, and who has earned a star
           const R = hc.report || { retired:[] };
           out.retired.push(...R.retired);
           for (const m of hc.pool) if (!stars.has(m.id)) stars.set(m.id, hcStarIds(m).length);   // the academy's, as they join
-          const capGone = captain != null && !hcMan(hc, captain), starMan = hc.pool.find(m => hcStarIds(m).length > stars.get(m.id));
+          const capGone = eyes.captainGone(), starMan = hc.pool.find(m => hcStarIds(m).length > stars.get(m.id));
           const kid = (R.fresh || []).map(id => hcYouthMan(hc, id)).find(m => m && hcYouthStars(m) === 3);   // Stage 6a: a three-star youngster in the intake
           for (const m of hc.pool) stars.set(m.id, Math.max(stars.get(m.id), hcStarIds(m).length));
           // every stop that comes here, each told (the review, 21 Dec 2026: a target or the captain stopping it hid a special skill earned
           // the same close season, as the count above has moved past it and the next skip counts from there)
           if (targetStop) stopAt('target');
-          if (on.captain && capGone) stopAt('captain', capName);
+          if (on.captain && capGone != null) stopAt('captain', capGone);
           if (on.star && starMan) stopAt('star', hcName(starMan));
           if (on.youth && kid) stopAt('youth', hcName(kid));
-          led.clear();                                  // a new year: its own captain
+          eyes.year();
           if (out.stop) break;
           if (to === 'year') { steps++; break; }
         } else if (targetStop) { stopAt('target'); break; }
@@ -23001,6 +23013,7 @@ const CLUB_SKIP_TO = ['game', 'season', 1, 2, 3, 4, 5];
 const CLUB_STOPS = { move:K_('Promoted or Relegated'), star:K_('A Special Skill Earned'), youth:K_('A 3-Star Youngster Arrives') };
 const CLUB_STOP_LINES = { move:K_('Stopped for promotion or relegation'), star:K_('{0} has earned a special skill'), youth:K_('{0} has joined, a 3-star youngster'), u20:K_('{0} joins the Under-20s with three stars'),
   warn:K_('The board has given you a warning.'), sack:K_('The board has sacked you.'), locked:K_('The Full Game is needed to go on'), call:K_('The Call has come.') };
+const CLUB_NAT_STOPS = ['world', 'captain', 'target'];   // both jobs: the nation's own stops (HC_STOPS, src/coach.js) in the club's Skip Ahead, kept on the nation's job (hc.skip) as its own Skip Ahead keeps them; a special skill and a 3-star youngster are one switch for both
 const CLUB_STAGES = ['tests', 'done', 'close', 'sacked'];
 let clubLeftNew = false;                               // a game left when the app closed, finished as the game loaded: its card first as the hub opens
 
@@ -23051,7 +23064,8 @@ function clubOffersAt(k, seed = 1, n = CLUBJ.offers, not = []) {
   return out;
 }
 /* A new job (not yet saved): o = { union, cat, county, floor, id | made:{ name, id, kit, trim, design }, seed }. Your own club's strength is
-   the floor's weakest club's, whose place it takes. null where the world refuses it (another union's club, a floor too small). */
+   the floor's weakest club's, whose place it takes. year, wait: the season it starts in, and whether it waits for it in its close season
+   (clubJoinAt, src/club-call.js: a club taken while the nation the Call gave is held); season 1 at once with neither. null where the world refuses it (another union's club, a floor too small). */
 function clubNew(o = {}) {
   const seed = Number.isInteger(o.seed) ? o.seed >>> 0 : Math.floor(rnd()*4294967296) >>> 0, cat = o.cat === 'women' ? 'women' : 'men', kids = hcKidsOn();
   let made = null;
@@ -23063,21 +23077,26 @@ function clubNew(o = {}) {
   }
   const w = clubWorldNew({ union:o.union || 'ENG', county:o.county || null, id:made ? null : o.id, made, seed, kids, cat, floor:o.floor || null });
   if (!w) return null;
+  if (Number.isInteger(o.year)) w.year = clamp(o.year, 1, 999);
   const job = { ...w, county:typeof o.county === 'string' ? o.county.slice(0, 8) : null, stage:'tests', round:0, pool:[], nid:0, squad:[], sheet:null, pref:{ c:null, k:null },
     layer:'play', live:null, skip:clubSkipClean(null), talk:hcTalkClean(null), board:{ target:null, strikes:0, since:0 }, report:null, offers:null,
-    totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, trophies:[], jobs:[], from:1, uw:0, offered:false };   // uw, offered: Union Watch and the Call (Club 3, src/club-call.js)
+    totals:{ tests:0, won:0, drawn:0, lost:0, debuts:0 }, trophies:[], jobs:[], from:w.year, uw:0, offered:false };   // uw, offered: Union Watch and the Call (Club 3, src/club-call.js)
   clubSquadNew(job);
-  clubSeasonOpen(job);
+  if (o.wait) clubSeasonWait(job); else clubSeasonOpen(job);
   return job;
 }
-function clubStart(o) {                                // Take the Job (or Found the Club) on the start screen
+/* A club just taken whose season waits: in its close season, so the nation's year ends first and the close season is one for both (Club 3:
+   after the sack, and after Start Fresh). */
+function clubSeasonWait(job) { job.stage = 'close'; job.report = { year:Math.max(1, job.year - 1), retired:[], academy:[] }; job.offered = false; }
+function clubStart(o) {                                // Take the Job (or Found the Club) on the start screen; with the Call's nation held, in step with it (clubJoinAt)
   if (practice) return null;
-  const job = clubNew(o); if (!job) return null;
+  const at = typeof clubJoinAt === 'function' ? clubJoinAt() : null, job = clubNew({ ...o, ...at }); if (!job) return null;
+  if (!at && typeof clubUnlinkNation === 'function') clubUnlinkNation();   // no season to share: each its own calendar
   clubJob = job; hcLast = null;
   save();
   return job;
 }
-function clubEnd() { if (practice) return; if (typeof clubUnlinkNation === 'function') clubUnlinkNation(); clubJob = null; hcLast = null; save(); }   // Start Fresh: a national job the Call gave carries on by itself
+function clubEnd() { if (practice) return; clubJob = null; hcLast = null; save(); }   // Start Fresh: a national job the Call gave plays on, still joined, and the next club shares its season (the owner, 23 Dec 2026; clubJoinAt, src/club-call.js)
 /* A new squad for the club the job now has: 21 men about its row, from the seed and the year (a new club after the sack, new men). */
 function clubSquadNew(job) {
   const { men, nid } = hcPoolNew(clubNat(job, clubRowOf(job, job.id)), (job.seed ^ Math.imul(job.year + 7, 0x9E3779B1)) >>> 0);
@@ -23237,7 +23256,7 @@ function clubTake(id) {
   job.board = { target:null, strikes:0, since:0 };
   clubSquadNew(job);
   // with the national job held and its year not yet over, the new club waits in its close season, so the close season is one (Club 3)
-  if (typeof clubLinked === 'function' && clubLinked() && hcSeasonOf(headCoach) < job.year) { job.stage = 'close'; job.report = { year:Math.max(1, job.year - 1), retired:[], academy:[] }; job.offered = false; }
+  if (typeof clubLinked === 'function' && clubLinked() && hcSeasonOf(headCoach) < job.year) clubSeasonWait(job);
   else clubSeasonOpen(job);
   hcLast = null;
   save();
@@ -23297,9 +23316,18 @@ function clubSkipClean(k) {
   const K = k && typeof k === 'object' && !Array.isArray(k) ? k : {}, S = K.stops && typeof K.stops === 'object' ? K.stops : {};
   return { to:CLUB_SKIP_TO.includes(K.to) ? K.to : 'season', stops:Object.fromEntries(Object.keys(CLUB_STOPS).map(id => [id, S[id] !== false])) };
 }
-/* Both jobs: the nation's close season in a club's skip. The stops the two jobs share (a special skill earned, a 3-star youngster) stop for
-   the nation's players too. */
-function clubSkipNation(hc, on, stopAt, stars) {
+/* Skip Ahead's switches as its screen shows them: the club's, and with both jobs the nation's own three as its job keeps them. */
+function clubSkipStops(job) {
+  const nat = clubLinked() ? hcSkipClean(headCoach.skip).stops : null;
+  return { ...clubSkipClean(job.skip).stops, ...(nat ? Object.fromEntries(CLUB_NAT_STOPS.map(id => [id, nat[id]])) : null) };
+}
+/* Both jobs: the nation's close season in a club's skip, every stop that comes told, in its own skip's order (hcSkip): its target missed
+   twice (target), its captain retired, and the two the jobs share (a special skill earned, a 3-star youngster) for its players too. */
+function clubSkipNation(hc, on, stopAt, stars, eyes, target) {
+  const capGone = eyes.captainGone();
+  if (target) stopAt('target');
+  if (on.captain && capGone != null) stopAt('captain', capGone);
+  eyes.year();
   const starMan = hc.pool.find(m => stars.has(m.id) && hcStarIds(m).length > stars.get(m.id));
   const kid = ((hc.report && hc.report.fresh) || []).map(id => hcYouthMan(hc, id)).find(m => m && hcYouthStars(m) === 3);
   for (const m of hc.pool) stars.set(m.id, Math.max(stars.get(m.id) || 0, hcStarIds(m).length));
@@ -23307,7 +23335,8 @@ function clubSkipNation(hc, on, stopAt, stars) {
   if (on.youth && kid) stopAt('u20', hcName(kid));
 }
 /* Skip Ahead at a club: Instant in bulk to `to` (CLUB_SKIP_TO), the assistant picking every seven (Pick For Me) and running every close
-   season, stopping at the Full Game's refusal, the board's warning and the sack, and at each stop switched on. It never buys, sells or
+   season, stopping at the Full Game's refusal, the board's warning and the sack, and at each stop switched on (with both jobs the nation's own
+   three as well, CLUB_NAT_STOPS, by the rules of its own skip). It never buys, sells or
    builds (there is nothing to buy yet), so skipping keeps a club going and never improves it. Saves once a season and at the end. The
    summary, or null when it cannot start (a game under way, practice, no job, a bad `to`):
    { to, from:{ year }, at:{ year, stage }, stop, stops:[{ id, line }], tests, w, d, l, seasons:[{ year, league, place, n, w, d, l, up, down, champion, met }],
@@ -23317,11 +23346,17 @@ function clubSkip(to, stops) {
   if (practice || !job || job.live || !CLUB_SKIP_TO.includes(to) || job.stage === 'sacked') return null;
   const was = hcClubMode; hcClubMode = true;           // the job in use is the club's while it runs (hcSim)
   job.skip = clubSkipClean({ to, stops:stops || (job.skip && job.skip.stops) });
-  const on = job.skip.stops, t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const eyes = clubLinked() ? hcSkipEyes(headCoach) : null;   // both jobs: the nation's captain and its targets missed
+  if (eyes) {
+    const N = hcSkipClean(headCoach.skip);
+    for (const id of CLUB_NAT_STOPS) if (stops && id in stops) N.stops[id] = stops[id] !== false;
+    headCoach.skip = N;
+  }
+  const on = { ...job.skip.stops, ...(eyes ? Object.fromEntries(CLUB_NAT_STOPS.map(id => [id, headCoach.skip.stops[id]])) : null) }, t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const before = new Map(job.pool.map(m => [m.id, { ovr:hcOverall(m), caps:m.caps }])), stars = new Map(job.pool.map(m => [m.id, hcStarIds(m).length]));
   const out = { to, from:{ year:job.year }, at:null, stop:null, stops:[], tests:0, w:0, d:0, l:0, seasons:[], trophies:[], debuts:[], retired:[], promoted:[], released:[], risers:[], ms:0, nat:{ tests:0, w:0, d:0, l:0 } };   // nat: the national job's Tests, promoted and released its Under-20s' moves, with both jobs (Club 3)
   const natStars = new Map(clubLinked() ? headCoach.pool.map(m => [m.id, hcStarIds(m).length]) : []);
-  const stopAt = (id, name) => { out.stops.push({ id, line:name == null ? pressLine(CLUB_STOP_LINES[id]) : pressLine(CLUB_STOP_LINES[id], name) }); out.stop = out.stops[0]; };
+  const stopAt = (id, name) => { const say = CLUB_STOP_LINES[id] || HC_STOP_LINES[id]; out.stops.push({ id, line:name == null ? pressLine(say) : pressLine(say, name) }); out.stop = out.stops[0]; };   // the nation's own three in its own words
   // N seasons: the season under way (or about to start) is the first, and the skip stops as the Nth's close season opens the next one, at
   // its first round (the nation's N years stop at the next Squad Day). From the season's end screen or the close season the one just played
   // is over, so the season opened first is the first of the N (the review of Club 2: 1 Season played 2, 5 played 6, as the count only
@@ -23339,21 +23374,27 @@ function clubSkip(to, stops) {
           const hc = headCoach;
           hcClubMode = false;
           try {
-            if (hc.stage === 'squad') { if (!hcAnnounce(hcSquadPick(hc))) { stopAt('locked'); break; } }
-            else if (hc.stage === 'tests') {
+            if (hc.stage === 'squad') {
+              if (steps && on.world && hc.win === 'world') { stopAt('world'); break; }
+              if (!hcAnnounce(hcSquadPick(hc))) { stopAt('locked'); break; }
+            } else if (hc.stage === 'tests') {
+              eyes.test();
               const card = hcSim(); hc.sheet = null;   // Pick For Me from here on, as the nation's own skip (hcSkip)
               const wk = clubWeekSweep(); if (wk.length) { job.sheet = null; delete job.away; }
               if (!card) { stopAt('locked'); break; }
               const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd'; out.nat.tests++; out.nat[res]++; natMine++;
               for (const c of wk) count(c);
-              if (to === 'game') { steps++; break; }
+              if (to === 'game' && hc.stage !== 'done') { steps++; break; }   // a Test that ends its window goes on to the window's end, to be counted there, as the nation's own skip
             } else if (hc.stage === 'done') {
               // what the window won, as the nation's own skip lists it (hcSkip): only one this skip played Tests in (the review of Club 3:
               // the nation's trophies were never told, a World Cup's summary saying "None this time.")
-              if (natMine) { const o = hcOutcome(hc), year = hcSeasonOf(hc); for (const [kind, won] of [['league', o.kind === 'champ' && o.won], ['triple', o.triple], ['world', o.kind === 'world' && o.won]]) if (won) out.trophies.push({ kind, year, nat:true }); }
+              const o = hcOutcome(hc), miss = eyes.misses(o), target = on.target && natMine > 0 && miss >= 2;
+              if (natMine) { const year = hcSeasonOf(hc); for (const [kind, won] of [['league', o.kind === 'champ' && o.won], ['triple', o.triple], ['world', o.kind === 'world' && o.won]]) if (won) out.trophies.push({ kind, year, nat:true }); }
               natMine = 0;
+              if (to === 'game' && steps) { if (target) stopAt('target'); break; }   // stopped on the window's last screen
               if (!hcAdvance()) { stopAt('locked'); break; }
-              if (hc.stage === 'close') clubSkipNation(hc, on, stopAt, natStars);
+              eyes.window(miss);
+              if (hc.stage === 'close') clubSkipNation(hc, on, stopAt, natStars, eyes, target); else if (target) stopAt('target');
             }
             else break;
           } finally { hcClubMode = true; }
@@ -23516,13 +23557,17 @@ function cleanClub(c) {
      runs either way.
    - A close season for both (clubNewSeason): Start Season N starts the club's season and the nation's year together (hcNewYear does the
      same from the nation's screen). Sacked at the club with the national job held: the three clubs ask you at once, and the one you take
-     waits in its close season for the nation's summer, so the close season is still one. Losing the club keeps the nation (the sack, or
-     Start Fresh at the club, which leaves the national job on its own); ending the national job keeps the club, its Union Watch from 0.
+     waits in its close season for the nation's summer, so the close season is still one. Losing the club keeps the nation, still
+     joined (the sack, or Start Fresh at the club: the owner, 23 Dec 2026). Between the clubs after Start Fresh the nation plays on by itself,
+     its own hub and its own Skip Ahead, from where its year stands; the next club joins it there (clubJoinAt): in the season the nation is
+     in while none of that year's Tests are played, else, as after the sack, waiting in its close season for the nation's year to end.
+     Nothing of the nation's year is lost, skipped or played twice, and there is no Call while it is held. With the Full Game since lost, the
+     next club is season 1's six free games by itself, and the nation keeps its own calendar. Ending the national job keeps the club, its Union Watch from 0.
    A national job started directly (Coach a Nation) keeps its own calendar, exactly as before: only a job the Call gave (via 'club') is
    woven in.
    ========================================================= */
 const CLUB_UW = { up:40, title:20, cup:10, met:10, beat:10, down:-30, max:100, back:60, from:2, by:3 };   // by: places better than the target for the extra +10
-const CLUB_CALL = { at:0.45, tests:5, part:3, men:{ top:2, next:1 }, dip:{ top:0.5, next:0.25 } };   // at: the share of the season's rounds before the first Test week; part: at most one round in this many is in a Test week; dip: pips off a rival's row in a Test week
+const CLUB_CALL = { at:0.45, tests:5, part:3, last:999, men:{ top:2, next:1 }, dip:{ top:0.5, next:0.25 } };   // at: the share of the season's rounds before the first Test week; part: at most one round in this many is in a Test week; last: the last season a club's save can be in (clubNew, clubWorldClean); dip: pips off a rival's row in a Test week
 const CLUB_TEST_ROUNDS = [[], [2], [1, 3], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 3, 4]];   // which of the five Tests (0 to 4) have a league round in their week, by how many do
 const CLUB_CALL_STOP = K_('The Call has come.');
 let clubAutoOn = false;                                // a Test week's club game playing itself (clubWeekSweep): the turn is the club's
@@ -23675,15 +23720,27 @@ function clubCallNotYet() {                            // Not Yet: the bar back 
   save();
   return true;
 }
-/* The club's job ended (Start Fresh): the national job carries on by itself. The national job ended: the club carries on, its Union Watch
-   from 0. */
+/* A new club while the nation the Call gave is held (after Start Fresh): { year, wait }, the season it joins in and whether it waits in its
+   close season for the nation's year to end. The nation's own season while none of its year's Tests are played, the next one after that.
+   null with no such nation: season 1, by itself, a nation started directly beside it or not. null too where the two could not play on
+   together, and the nation then carries on by itself (clubStart): the Full Game not owned (bought once, since lost: both jobs are its, and a
+   new club is always free, season 1 with its six games), or a season past the calendar's last (a damaged save). */
+function clubJoinAt() {
+  const hc = headCoach; if (!hc || hc.via !== 'club' || (typeof storeHas === 'function' && !storeHas('coach'))) return null;
+  const S = hcSeasonOf(hc), unplayed = hc.win === 'champ' && (hc.stage === 'squad' || (hc.stage === 'tests' && !(hc.season && hc.season.round)));
+  const year = unplayed ? S : S + 1;
+  return year > CLUB_CALL.last ? null : { year, wait:!unplayed };
+}
+/* The national job on its own calendar for good: where a damaged save cannot say which season it is in (clubJobsFix), or the next club cannot
+   join it (clubJoinAt). The national job
+   ended: the club carries on, its Union Watch from 0 (clubNationGone). */
 function clubUnlinkNation() { if (headCoach && headCoach.via === 'club') { delete headCoach.via; delete headCoach.base; } }
-/* As a save is read (restore, src/persistence.js): the two jobs' calendars made to agree. A nation the Call gave whose club could not be
-   read carries on by itself (or the next new club was joined to it, years apart); one whose years are not the club's is put in step with the
+/* As a save is read (restore, src/persistence.js): the two jobs' calendars made to agree. A nation the Call gave with no club in the save is
+   between clubs (Start Fresh), and stays joined; one whose club could not be read (lost) carries on by itself; one whose years are not the club's is put in step with the
    club's season, or carries on by itself where it cannot be. A sound save is left as it is. */
-function clubJobsFix() {
+function clubJobsFix(lost = false) {
   const hc = headCoach, job = clubJob; if (!hc || hc.via !== 'club') return;
-  if (!job) { clubUnlinkNation(); return; }
+  if (!job) { if (lost) clubUnlinkNation(); return; }
   const S = hcSeasonOf(hc), over = job.stage === 'close' || job.stage === 'sacked';   // over: the nation may still be in the season just played
   if (S === job.year || (over && S === job.year - 1)) return;
   const base = (over && hc.stage === 'close' ? job.year - 1 : job.year) - hc.year + 1;
@@ -43881,7 +43938,7 @@ const HK_SKIP_ROWS = 6;                                // the summary's results:
 function hcSkipOpen() {
   const hc = hcJob(); if (!hc || hc.live) { hcHome(); return; }
   const club = hcIsClub(hc);                           // a club's choices (src/ui-club.js)
-  hkSkip = club ? clubSkipClean(hc.skip) : hcSkipClean(hc.skip);
+  hkSkip = club ? { ...clubSkipClean(hc.skip), stops:clubSkipStops(hc) } : hcSkipClean(hc.skip);
   hkSkipAt = performance.now();
   if (club) renderClubSkip(); else renderHcSkip();
   careerShow('s-coach-skip');
@@ -43893,6 +43950,7 @@ function renderHcSkip() {
   $('hf-to').innerHTML = Object.entries(HK_TO).map(([k, l]) => `<button class="btn hf-opt" data-to="${k}" aria-pressed="${d.to === k}"><span data-fit="wrap">${T_(l)}</span></button>`).join('');
   $('hf-yrs').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="btn hf-opt" data-to="${n}" aria-pressed="${d.to === n}" aria-label="${esc(TN_(n, '{0} Year', '{0} Years'))}">${n}</button>`).join('');
   $('hf-stops').innerHTML = Object.entries(HC_STOPS).map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('');
+  $('hf-always').hidden = true; $('s-coach-skip').classList.toggle('hf-both', false);   // a club's (renderClubSkip)
   tap('hf-to', b => { hkSkip.to = b.dataset.to; renderHcSkip(); });
   tap('hf-yrs', b => { hkSkip.to = +b.dataset.to; renderHcSkip(); });
   tap('hf-stops', b => { const k = b.dataset.stop; hkSkip.stops[k] = !hkSkip.stops[k]; renderHcSkip(); });
@@ -44828,8 +44886,11 @@ function renderClubSkip() {
   $('hf-ylbl').textContent = T_('Seasons##how many to skip ahead');
   $('hf-to').innerHTML = Object.entries(CB_TO).map(([k, l]) => `<button class="btn hf-opt" data-to="${k}" aria-pressed="${d.to === k}"><span data-fit="wrap">${T_(l)}</span></button>`).join('');
   $('hf-yrs').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="btn hf-opt" data-to="${n}" aria-pressed="${d.to === n}" aria-label="${esc(TN_(n, '{0} Season', '{0} Seasons'))}">${n}</button>`).join('');
-  $('hf-stops').innerHTML = Object.entries(CLUB_STOPS).map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('')
-    + `<p class="hf-always" data-fit="wrap">${T_('Always stops for the Call, a warning, the sack or the Full Game.')}</p>`;
+  // both jobs: the nation's own three as well, and what always stops it under the seasons, so six switches fit at 568x320
+  const both = clubLinked(), always = T_('Always stops for the Call, a warning, the sack or the Full Game.'), stops = [...Object.entries(CLUB_STOPS), ...(both ? CLUB_NAT_STOPS.map(k => [k, HC_STOPS[k]]) : [])];
+  $('hf-always').textContent = both ? always : ''; $('hf-always').hidden = !both; $('s-coach-skip').classList.toggle('hf-both', both);
+  $('hf-stops').innerHTML = stops.map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('')
+    + (both ? '' : `<p class="hf-always" data-fit="wrap">${always}</p>`);
   tap('hf-to', b => { hkSkip.to = b.dataset.to; renderClubSkip(); });
   tap('hf-yrs', b => { hkSkip.to = +b.dataset.to; renderClubSkip(); });
   tap('hf-stops', b => { const k = b.dataset.stop; hkSkip.stops[k] = !hkSkip.stops[k]; renderClubSkip(); });

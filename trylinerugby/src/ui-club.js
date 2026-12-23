@@ -336,8 +336,11 @@ function renderClubSkip() {
   $('hf-ylbl').textContent = T_('Seasons##how many to skip ahead');
   $('hf-to').innerHTML = Object.entries(CB_TO).map(([k, l]) => `<button class="btn hf-opt" data-to="${k}" aria-pressed="${d.to === k}"><span data-fit="wrap">${T_(l)}</span></button>`).join('');
   $('hf-yrs').innerHTML = [1, 2, 3, 4, 5].map(n => `<button class="btn hf-opt" data-to="${n}" aria-pressed="${d.to === n}" aria-label="${esc(TN_(n, '{0} Season', '{0} Seasons'))}">${n}</button>`).join('');
-  $('hf-stops').innerHTML = Object.entries(CLUB_STOPS).map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('')
-    + `<p class="hf-always" data-fit="wrap">${T_('Always stops for the Call, a warning, the sack or the Full Game.')}</p>`;
+  // both jobs: the nation's own three as well, and what always stops it under the seasons, so six switches fit at 568x320
+  const both = clubLinked(), always = T_('Always stops for the Call, a warning, the sack or the Full Game.'), stops = [...Object.entries(CLUB_STOPS), ...(both ? CLUB_NAT_STOPS.map(k => [k, HC_STOPS[k]]) : [])];
+  $('hf-always').textContent = both ? always : ''; $('hf-always').hidden = !both; $('s-coach-skip').classList.toggle('hf-both', both);
+  $('hf-stops').innerHTML = stops.map(([k, l]) => `<button class="btn hf-stop" data-stop="${k}" aria-pressed="${d.stops[k]}"><i aria-hidden="true"></i><span data-fit="wrap">${T_(l)}</span></button>`).join('')
+    + (both ? '' : `<p class="hf-always" data-fit="wrap">${always}</p>`);
   tap('hf-to', b => { hkSkip.to = b.dataset.to; renderClubSkip(); });
   tap('hf-yrs', b => { hkSkip.to = +b.dataset.to; renderClubSkip(); });
   tap('hf-stops', b => { const k = b.dataset.stop; hkSkip.stops[k] = !hkSkip.stops[k]; renderClubSkip(); });
