@@ -973,6 +973,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hq-meta{display:flex;align-items:center;gap:4px;font:700 12px/1 var(--body);white-space:nowrap}
 .hq-meta b{font:900 15px/1 var(--display);font-variant-numeric:tabular-nums}
 .hq-meta em{font-style:normal;color:var(--gold);font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+.hq-man.amber .hq-meta{flex-wrap:wrap;row-gap:2px}   /* Knock beside the form or the stars: under them where the row has no room (Italian's Acciaccato at 568x320 ran 19px out of it) */
 .btn.hk-dim[disabled]{opacity:.38}
 /* the team sheet */
 .head > .hz-vs{display:flex;flex-direction:row;align-items:center;gap:8px;margin-left:auto}
