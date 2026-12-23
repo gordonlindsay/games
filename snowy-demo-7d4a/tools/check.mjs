@@ -121,6 +121,77 @@ check('nobody passes 40 m/s', ok => {
   }
 });
 
+// A course with the same bends and none of the hills, or with other hazards.
+const level = (c, rows = c.rows, more = {}) => ({...c, rows, fall: 0, path: (d, x, out) => Object.assign(c.path(d, x, out), {grade: 0, tilt: 0, wall: 0, y: 0, ...more})});
+function placed(c, difficulty, at) {
+  const p = Run.racer(0, c, difficulty, 1);
+  Object.assign(p, at); p.ground = p.alt = c.path(p.d, p.x).y;
+  return p;
+}
+check('a face speeds the skier up and a climb slows them down', ok => {
+  for (const mode of modes) {
+    const c = Run.course(mode), spots = [];
+    for (let d = 20; d < c.length - 60; d += 4) { let sum = 0; for (let k = 0; k < 30; k += 3) sum += c.path(d + k, 0).grade; spots.push([sum / 10, d]); }
+    spots.sort((a, b) => a[0] - b[0]);
+    const speed = (course, d) => { const p = placed(course, 1, {d, v: 22}); for (let i = 0; i < 120; i++) Run.step(p, idle, DT); return p.v; };
+    for (const [name, d, sign] of [['climb', spots[0][1], -1], ['face', spots.at(-1)[1], 1]]) {
+      const gain = speed({...c, rows: []}, d) - speed(level(c, []), d);
+      ok(gain * sign > 1, `${mode} ${name} at ${d} m changed the speed by ${gain.toFixed(1)} m/s`);
+    }
+  }
+});
+check('hopping up a climb is no quicker than skiing it', ok => {
+  for (const mode of modes) for (const tuck of [0, 1]) {
+    const c = {...Run.course(mode), rows: []}, end = c.length - 5;
+    const run = hop => {
+      const p = placed(c, 1, {d: 0, v: 20}); let hops = 0;
+      while (p.d < end && p.time < 200) {
+        const jump = hop && !p.air && c.path(p.d, 0).grade < 0; hops += jump;
+        p.gap = 36; Run.step(p, {...idle, tuck, jump}, DT);
+      }
+      return {time: p.time, hops};
+    };
+    const plain = run(false), hopping = run(true);
+    ok(hopping.hops > 5, `${mode}: only ${hopping.hops} hops, so this proves little`);
+    ok(hopping.time > plain.time - .25, `${mode} tuck ${tuck}: ${hopping.time.toFixed(2)} s hopping, ${plain.time.toFixed(2)} s skiing`);
+  }
+});
+check('a brow throws a fast skier without a ramp, and Jump adds to it', ok => {
+  for (const mode of modes) {
+    const c = Run.course(mode), bare = {...c, rows: []};
+    for (const q of c.rows.filter(q => q.type === 'ramp')) {
+      const fly = jump => {
+        const p = placed(bare, 1, {d: q.d - 14, x: q.x > 0 ? q.x - 5 : q.x + 5, v: 32, gap: 36}); let air = 0, big = false;
+        for (let i = 0; i < 300 && !(air && !p.air); i++) { Run.step(p, {...idle, tuck: 1, jump: jump && p.crest > 0 && p.crest < .28}, DT); air = Math.max(air, p.air); big ||= p.big; }
+        return {air, big};
+      };
+      const plain = fly(false), sprung = fly(true);
+      ok(plain.big && plain.air > .25, `${mode} brow at ${q.d} m: ${plain.air.toFixed(2)} s`);
+      ok(sprung.air > plain.air + .1, `${mode} brow at ${q.d} m: Jump made ${plain.air.toFixed(2)} s into ${sprung.air.toFixed(2)} s`);
+    }
+  }
+});
+check('a full tuck turns less sharply, except on Cruise', ok => {
+  const c = level(Run.course('race'), [], {curvature: 0});
+  const turn = (difficulty, tuck) => { const p = placed(c, difficulty, {d: 100, x: -11, v: 25, tuck}); for (let i = 0; i < 90; i++) Run.step(p, {...idle, steer: 1, tuck}, DT); return p.vx; };
+  for (const difficulty of levels) {
+    const share = turn(difficulty, 1) / turn(difficulty, 0);
+    ok(difficulty ? share < .8 && share > .65 : near(share, 1, .01), `level ${difficulty}: ${(share * 100).toFixed(0)}% of the turn`);
+  }
+});
+check('a high skier clears a boulder and a low one does not', ok => {
+  for (const mode of modes) {
+    const c = Run.course(mode), q = c.rows.find(q => q.type === 'boulder');
+    if (!q) continue;
+    for (const [y, hit] of [[0, 1], [2, 1], [4, 0]]) {
+      const p = placed(c, 1, {d: q.d - .15, v: 25, gap: 30});
+      p.x = Run.rowX(q, p); p.ground = c.path(p.d, p.x).y; p.alt = p.ground + y; p.y = y; p.air = y ? 1 : 0;
+      Run.step(p, idle, DT);
+      ok(p.bumps === hit && p.jumps === 1 - hit, `${mode} at ${y} m: ${p.bumps} bumps, ${p.jumps} cleared`);
+    }
+  }
+});
+
 // ------------------------------------------------------------- old and new
 check('on flat snow, without tricks, the skiing is what it always was', ok => {
   let before;
@@ -162,15 +233,16 @@ function flight(level, plan, {mode = 'race', ramp = 0, v = 26, until = 2.6, befo
   const c = Run.course(mode), q = c.rows.filter(q => q.type === 'ramp')[ramp], p = Run.racer(0, c, level, 1), events = [];
   Object.assign(p, {d: q.d - .6, x: q.x, v, gap: 30});
   p.ground = c.path(p.d, p.x).y;
-  let landed = 0, air = 0;
+  let landed = 0, air = 0, after = null, later = null;
   for (let t = 0; t < until; t += DT) {
     const now = p.air, I = {...idle, tuck: .4, ...(now ? {} : before)};
     for (const [from, to, extra] of plan) if (now >= from && now < to && now) Object.assign(I, extra);
     Run.step(p, I, DT, name => events.push(name));
     air = Math.max(air, p.air);
-    if (air && !p.air && !landed) landed = t;
+    if (air && !p.air && !landed) { landed = t; after = {v: p.v, stun: p.stun, kick: p.kick, safe: p.safe, learned: p.learned}; }
+    if (landed && later === null && t > landed + .5) later = p.v;
   }
-  return {p, events, air};
+  return {p, events, air, after, later};
 }
 const hold = (x, y, more = {}) => ({jumpHeld: true, aimX: x, aimY: y, ...more});
 check('each trick is recognised and rewarded', ok => {
@@ -202,6 +274,39 @@ check('a half-finished turn costs what the difficulty says', ok => {
   ok(expert.events.includes('wipeout') && expert.p.falls === 1, 'Expert: ' + expert.events.join(' '));
   ok(black.events.includes('wipeout') && black.p.falls === 1, 'Black: ' + black.events.join(' '));
   for (const r of [sport, expert, black]) ok(!r.p.style && !r.p.tricks, 'a bad landing still scored');
+});
+check('a clean landing is quicker than a plain one, and a wobble slower', ok => {
+  for (const level of [1, 2, 3]) {
+    const plain = flight(level, []), good = flight(level, [[.1, .8, hold(1, 0)]]);
+    ok(good.later > plain.later + 1, `level ${level}: ${good.later.toFixed(1)} m/s after a trick, ${plain.later.toFixed(1)} without`);
+  }
+  const plain = flight(1, []), wobble = flight(1, [[.75, 3, hold(0, 1)]]);
+  ok(wobble.after.stun > .4 && wobble.after.v < plain.after.v * .8 && wobble.later < plain.later - 3, `wobble: ${wobble.after.v.toFixed(1)} m/s, stun ${wobble.after.stun.toFixed(2)}`);
+});
+check('clearing a log earns a short trick its reward', ok => {
+  const c = Run.course('race'), log = {type: 'log', d: 204, x: 0, id: 'test'};
+  for (const [rows, points] of [[[log], 20], [[], 0]]) {
+    const p = placed(level(c, rows), 1, {d: 194, v: 22});
+    for (let i = 0; i < 150; i++) Run.step(p, {...idle, jump: !i, ...(p.air > .03 && p.air < .4 ? hold(1, 0) : {})}, DT);
+    ok(p.style === points && p.tricks === points / 20 && !p.bumps, `${rows.length} logs: ${p.style} points, ${p.bumps} bumps`);
+  }
+});
+check('a quick second jump never snaps the skier round', ok => {
+  for (const level of [1, 2, 3]) for (const wait of [-.08, 0, .03, .06, .1]) for (const [x, y] of [[1, 0], [-1, 0], [0, 1]]) {
+    const c = Run.course('race'), q = c.rows.find(q => q.type === 'ramp'), p = placed(c, level, {d: q.d - .3, x: q.x, v: 26});
+    let shown = 0, landed = 0, jumped = false, second = false, worst = 0;
+    for (let i = 0; i < 330; i++) {
+      const early = wait < 0 && p.air > .5 && Run.airLeft(p) < -wait, due = !jumped && (early || landed && i * DT >= landed + Math.max(0, wait));
+      jumped ||= due;
+      Run.step(p, {...idle, jump: due, ...(p.air > .1 && p.air < (y ? .84 : .42) && !landed ? hold(x, y) : {})}, DT);
+      if (!p.air && !landed && i > 20) landed = i * DT;
+      second ||= !!landed && p.air > 0;
+      const angle = p.spin + p.twist + p.flip + p.roll, turned = Math.abs(angle - shown) % 360;
+      worst = Math.max(worst, Math.min(turned, 360 - turned)); shown = angle;
+    }
+    ok(second, `level ${level}: there was no second jump`);
+    ok(worst < 25, `level ${level}, jump ${wait} s after landing: ${worst.toFixed(0)} degrees in one step`);
+  }
 });
 check('letting go in time rights the skier', ok => {
   for (const level of [1, 2, 3]) {
@@ -289,6 +394,12 @@ check('after a wipeout the skier is safe, slow and soon moving again', ok => {
   const {p, events} = flight(2, [[.75, 3, hold(0, 1)]], {until: 4});
   ok(p.falls === 1 && !p.fall && !p.safe && p.v > 12, `falls ${p.falls} fall ${p.fall} v ${p.v.toFixed(1)}`);
   ok(events.filter(e => e === 'wipeout').length === 1, events.join(' '));
+  const {p: down, after} = flight(2, [[.75, 3, hold(0, 1)]], {until: 1.9});
+  ok(after.safe > 1 && down.safe > .3, `safe for ${after.safe} s`);
+  down.c = {...down.c, rows: ['log', 'boulder'].map((type, i) => ({type, d: down.d + .2 + i * .1, x: down.x, rate: 0, phase: 0, id: type}))};
+  const bumps = down.bumps;
+  for (let i = 0; i < 30; i++) Run.step(down, idle, DT);
+  ok(down.d > down.c.rows[1].d && down.bumps === bumps, 'something hit the skier during the safe spell');
 });
 check('a trick in the chase wins ground, and a wipeout loses it', ok => {
   const plain = flight(2, [], {mode: 'chase', until: 1.9}).p.gap;
@@ -307,6 +418,17 @@ check('a finish in mid-air comes down without changing the score', ok => {
   for (let i = 0; i < 240; i++) Run.coast(p, DT);
   ok(up > .5 && p.y === 0 && Math.abs(p.flip % 360) < 1, `y ${up.toFixed(2)} to ${p.y}, flip ${p.flip}`);
   ok(Run.score(p) === score && p.d === c.length, 'the score moved');
+});
+check('a trick finished before the line counts, even if it never lands', ok => {
+  for (const level of levels) for (const trick of [[1, 0, .72], [0, -1, .74]]) {
+    const soft = ski(G, 'targets', level, {tuck: .4, trick}).p, hard = ski(G, 'targets', level, {tuck: 1, trick}).p;
+    ok(hard.y > .3, `level ${level}: the last jump landed first, so this proves little`);
+    ok(hard.tricks === soft.tricks && hard.style === soft.style, `level ${level}: ${hard.tricks} tricks for ${hard.style}, against ${soft.tricks} for ${soft.style}`);
+  }
+  const c = Run.course('targets'), p = placed(c, 1, {d: c.length - 20, v: 30});
+  Object.assign(p, {next: 99, air: .5, y: 7, big: true, earned: true}); p.alt = p.ground + 7;
+  while (!p.ended) Run.step(p, {...idle, ...(p.air > .7 ? hold(0, 1) : {})}, DT);
+  ok(p.y > 0 && Math.abs(p.flip) > 180 && !p.style && !p.tricks, `y ${p.y.toFixed(1)}, flip ${p.flip.toFixed(0)}: scored ${p.style}`);
 });
 check('stopping at a range in mid-air leaves nothing behind', ok => {
   const c = Run.course('targets'), p = Run.racer(0, c, 2, 1), q = c.rows.find(q => q.type === 'station');
@@ -442,6 +564,63 @@ check('on a phone only the jump thumb makes a trick', ok => {
   ok(I.steer > .5 && !I.jumpHeld && !I.slide, `after letting go: ${JSON.stringify(I)}`);
   touch('pointerup', 2, 70, 300);
   ok(frame() === null, 'nothing touched');
+});
+// ------------------------------------------------------- words on the piste
+// Draw the real display on a canvas that only listens, and read what it says.
+function display(device = 'Keyboard') {
+  const said = [], canvas = {width: 1200, height: 700}, window = {Input: {label: () => device, pads: () => 0}, SkiTilt: {}, View: {mirrorSize: () => ({x: 0, y: 0, w: 9, h: 9})}};
+  load(html, ['Run', 'RangeGame', 'Hud'], window);
+  const g = new Proxy({canvas}, {
+    get: (o, k) => k in o ? o[k] : k === 'fillText' ? text => void said.push(String(text)) : /^create/.test(k) ? () => ({addColorStop() {}}) : k === 'measureText' ? () => ({width: 50}) : () => {},
+    set: (o, k, v) => { o[k] = v; return true; }
+  });
+  return p => { said.length = 0; window.Hud.draw(g, [p], 0, 1, false); return said.join(' | '); };
+}
+check('doing what the first prompt says rides the ramp and lands a trick', ok => {
+  const say = display();
+  for (const mode of modes) for (const react of [.25, .4, .6, .8, 1]) for (const [x, y] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) {
+    const c = Run.course(mode), q = c.rows.find(q => q.type === 'ramp'), p = placed({...c, rows: c.rows.filter(o => o === q)}, 1, {d: q.d - 45, x: q.x, v: 21, gap: 36, time: 9, teach: 2});
+    let seen = 0, first = null;
+    for (let t = 0; t < 5 && p.d < q.d + 90; t += DT) {
+      if (!seen && say(p).includes('TRICK:')) { seen = t; first = p.air; }
+      const on = seen && t > seen + react && t < seen + react + (y ? .75 : .5), was = seen && t - DT > seen + react;
+      // Off the ground, the same keys carve and tuck.
+      Run.step(p, {...idle, steer: on ? x : Run.clamp((q.x - p.x) * .6 + p.track.curvature * p.v * p.v * .02 || 0, -1, 1), tuck: on && y < 0 ? 1 : 0, brake: on && y > 0 ? 1 : 0, jump: !!on && !was, ...(on ? hold(x, y) : {})}, DT);
+    }
+    ok(seen && !first, `${mode}: the prompt ${seen ? 'came after take-off' : 'never came'}`);
+    ok(p.jumps === 1 && p.tricks >= 1 && !p.falls, `${mode}, ${react} s to react, ${x},${y}: ${p.jumps} ramps, ${p.tricks} tricks, "${p.notice}"`);
+  }
+});
+check('the prompt gives way to bad news and to a pause, and only a turn retires it', ok => {
+  const say = display(), c = Run.course('race'), q = c.rows.find(q => q.type === 'ramp');
+  const near = more => say(placed(c, 1, {d: q.d - 4, x: q.x, v: 24, time: 9, teach: 2, ...more}));
+  ok(near({}).includes('TRICK:  HOLD SPACE'), near({}));
+  const bad = near({notice: 'Missed  +2s', noteTime: .5, noteType: 'bad'});
+  ok(bad.includes('MISSED  +2S') && !bad.includes('TRICK:'), bad);
+  const p = placed(c, 1, {d: q.d + 5, x: q.x, v: 24, time: 9, teach: 2}); Object.assign(p, {air: .4, y: 3, big: true});
+  ok(say(p).includes('TRICK:'), 'no prompt in the air');
+  p.steady = true; ok(!say(p).includes('TRICK:'), 'asked for a trick that cannot be done');
+  ok(!flight(1, [[.1, .7, hold(0, 0)]]).after.learned, 'a grab retired the prompt');
+  for (const [x, y] of [[1, 0], [0, 1]]) ok(flight(1, [[.1, .84, hold(x, y)]]).after.learned, 'a turn did not retire the prompt');
+  for (const device of ['Keyboard', 'Arrows', 'Pad 1', 'Keys + Pad']) {
+    const text = display(device)(placed(c, 1, {d: q.d - 4, x: q.x, v: 24, time: 9, teach: 2}));
+    ok(/TRICK:  HOLD (SPACE|ENTER|×)/.test(text), `${device}: ${text}`);
+  }
+});
+check('in a Blitz time trial the gap to player one includes the tricks', ok => {
+  const say = display(), first = ski(G, 'targets', 1, {tuck: .4, trick: [0, -1, .74]}).p, gaps = [];
+  const c = Run.course('targets'), p = Run.racer(0, c, 1, 2), drive = pilot(Run, RangeGame, {tuck: .4});
+  Object.assign(p, {trial: true, pace: first, seat: 1});
+  while (!p.ended) {
+    const n = p.sections.length; Run.step(p, drive(p, DT), DT);
+    if (p.sections.length > n && n < 2) {
+      const text = say(p), lead = p.points + p.style - first.sections[n].running;
+      gaps.push(lead);
+      ok(lead ? text.includes('−' + Math.abs(lead).toLocaleString('en-GB') + ' PTS VS P1') : text.includes('TIED'), `after range ${n + 1}, ${lead} points apart: ${text}`);
+    }
+  }
+  ok(gaps.length === 2 && gaps[1] < 0, `gaps ${gaps}`);
+  ok(first.sections.reduce((n, x) => n + x.score, 0) + first.style === Run.score(first), 'the ranges and the tricks do not add up');
 });
 check('records start afresh and the old ones are left alone', ok => {
   const old = {'snowy.1.v4.race.1': '{"score":9999,"time":1}', 'snowy.1.v4.chase.0': '{"score":5000,"time":9}'}, localStorage = storage(old);
