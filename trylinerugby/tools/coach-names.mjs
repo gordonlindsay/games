@@ -4,8 +4,8 @@
 // It checks the lists as written (each pool name: letters only, 12 at most, kept as it is by the save's cleaner, nameOk and hcNameOk, on no
 // deny-list as a whole or by any word, not a side's name, not twice in its pool; the deny-list in its key form, every nation's own); the
 // check itself (every listed surname refused as typed, in capitals, accented and inside a double-barrelled name); then every name the game
-// draws: every nation, Men and Women, over SEEDS seeds of a new pool, ten years of academy intakes on a dozen jobs, and a nation drawing 30
-// at once, each a name that passes, from its nation's own pools and mostly its first; the names the same in every language; and a rename
+// draws: every nation, Men and Women, over SEEDS seeds of a new pool, ten years of Under-20s and academy intakes on a dozen jobs, and a nation
+// drawing 32 at once (a full pool and a full Under-20s), each a name that passes, from its nation's own pools and mostly its first; the names the same in every language; and a rename
 // (Name Your Squad's rules, saved and read back, refused names kept off). Headless, a few seconds. Exits 1 on any failure.
 // node tools/coach-names.mjs        (SEEDS=200 unless set; VERBOSE=1 lists every check)
 process.env.SEED ??= '11';
@@ -29,6 +29,10 @@ const title = w => w.replace(/(^|[ '-])(\p{L})/gu, (m, a, b) => a + b.toUpperCas
   const bad = [];
   for (const [k, pool] of Object.entries(H.POOLS)) {
     ok(pool.length >= 30, `pool ${k}: ${pool.length} names, enough for a pool of ${H.HC.max} and ten years of academy players`);
+    // (Stage 6a) a job holds a full pool and a full Under-20s at once, 32 names; a nation drawing from this pool alone (Fiji, Tonga, Samoa)
+    // needs that many and some to spare, or its last names come from another nation's pools
+    const alone = Object.entries(H.FROM).filter(([, from]) => from.length === 1 && from[0][0] === k).map(([id]) => id);
+    if (alone.length) ok(pool.length >= H.HC.max + H.HC.u20.max + 4, `pool ${k}: ${pool.length} names, the only pool of ${alone.join(', ')}: a full pool and Under-20s (${H.HC.max + H.HC.u20.max}) and four to spare`);
     ok(new Set(pool.map(key)).size === pool.length, `pool ${k}: no name twice`);
     for (const n of pool) {
       const why = [];
@@ -92,17 +96,24 @@ const title = w => w.replace(/(^|[ '-])(\p{L})/gu, (m, a, b) => a + b.toUpperCas
     const hc = H.create({ nat:nat.id, cat, seed:j + 1 });
     for (let y = 0; y < 10; y++) {
       H.yearEnd(hc);
-      if (new Set(hc.pool.map(m => key(m.s))).size !== hc.pool.length) bad.add(`${cat} ${nat.id} year ${hc.year}: a name twice in the pool`);
-      for (const id of hc.report.academy) { check(nat, H.man(hc, id), `${cat} ${nat.id} year ${hc.year}'s academy`); academy++; }
+      // (Stage 6a) the Under-20s' intake at the close season, the academy at Start Year where the pool is short; the pool and the list
+      // together never a name twice
+      for (const id of hc.report.fresh) { check(nat, H.youthMan(hc, id), `${cat} ${nat.id} year ${hc.year}'s Under-20s`); academy++; }
+      H.youthAuto(hc); const on = H.youthOn(hc);
+      for (const m of on.academy) { check(nat, m, `${cat} ${nat.id} year ${hc.year}'s academy`); academy++; }
+      const all = hc.pool.concat(hc.youth);
+      if (new Set(all.map(m => key(m.s))).size !== all.length) bad.add(`${cat} ${nat.id} year ${hc.year}: a name twice in the pool and the Under-20s`);
       hc.year++;
     }
   }
-  ok(academy >= jobs.length * 10 * 2, `${academy} academy players over ten years on ${jobs.length} jobs`);
+  ok(academy >= jobs.length * 10 * 2, `${academy} new players (the Under-20s' intakes and the academy) over ten years on ${jobs.length} jobs`);
   for (const { nat } of NATIONS) {
     const R = H.rng(nat.id.charCodeAt(0) * 31 + 7), used = new Set(), got = [];
-    for (let i = 0; i < 30; i++) got.push(H.nameDraw(R, nat.id, used));
-    if (got.includes('Player') || new Set(got.map(key)).size !== 30) bad.add(`${nat.id}: 30 at once, each a name of its own`);
-    for (const s of got) check(nat, { s }, `${nat.id} 30 at once`);
+    // 32 at once: the most a job holds, a full pool (HC.max, 24) and a full Under-20s (8, Stage 6a)
+    const most = H.HC.max + H.HC.u20.max;
+    for (let i = 0; i < most; i++) got.push(H.nameDraw(R, nat.id, used));
+    if (got.includes('Player') || new Set(got.map(key)).size !== most) bad.add(`${nat.id}: ${most} at once, each a name of its own`);
+    for (const s of got) check(nat, { s }, `${nat.id} ${most} at once`);
   }
   ok(!bad.size, `every name drawn passes nameOk and hcNameOk, is on no deny-list, is kept by the save and is never twice in a pool${bad.size ? ': ' + [...bad].slice(0, 20).join('; ') : ''}`);
   ok(!notOwn.size, `every name drawn is from its nation's own pools${notOwn.size ? ': ' + [...notOwn].slice(0, 20).join(', ') : ''}`);

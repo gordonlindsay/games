@@ -10,6 +10,7 @@
      half-time talk ({ e, id, out, fit, twice, m1 }). The whole match is the model's from the log, so leaving, closing the app or Finish
      Now from any moment is exactly watching on from there (hcWatchResolve, through hcResolveLive and hcLiveLoad).
    - Growth: a start under Watch is counted (sw, x1.05, hcGrowth), never on Kids. Kids: Watch with the talks, no tactics.
+   - A club's league game (Club 2) is watched the same way: the job is hcJob()'s, the club's while its screens are up.
    - What the screen reads (hcWatchView): from the events shown, the score and clock, the battles (Up Front, Halves, Out Wide), tackles
      made of attempted, possession, territory, a momentum that decays (display only) and its line for the half-time and full-time chart.
    ========================================================= */
@@ -17,11 +18,11 @@ const HC_WATCH_PLANS = { standard:K_('Balanced'), direct:K_('Keep It Tight'), wi
 const HC_WATCH_UNITS = [{ id:'front', name:K_('Up Front'), n:[1, 2, 3] }, { id:'halves', name:K_('Halves##the scrum-half and fly-half'), n:[4, 5] }, { id:'wide', name:K_('Out Wide'), n:[6, 7] }];
 const HC_WATCH_STATES = { up:K_('Winning##a battle on the pitch'), even:K_('Even##a battle on the pitch'), down:K_('Losing##a battle on the pitch') };
 /* The live Watch: its lever log as saved, or null. */
-const hcWatchLive = (hc = headCoach) => (hc && hc.live && hc.live.w ? hc.live : null);
+const hcWatchLive = (hc = hcJob()) => (hc && hc.live && hc.live.w ? hc.live : null);
 /* Watch on the team sheet: the Test under way from kick-off (hc.live, its lever log empty), Watch remembered. Refused as Instant is. The
    match (the model's), or null. */
 function hcWatchStart() {
-  const hc = headCoach, f = hcAhead(hc);
+  const hc = hcJob(), f = hcAhead(hc);
   if (practice || !hc || !f || hc.stage !== 'tests' || !hcOpen()) return null;
   hcKids(hc);
   const s = hcSheet(hc);
@@ -40,7 +41,7 @@ function hcWatchLevers(hc, f, s, W) {
 }
 /* The match being watched, whole, from its lever log: the fixture's seed and sides as Instant plays them (hcSim), the mood it kicked off
    with. Recomputed after every change: the events already shown never move (the model's levers are due from the next phase). */
-function hcWatchMatch(hc = headCoach) {
+function hcWatchMatch(hc = hcJob()) {
   const L = hcWatchLive(hc), f = hc && hcAhead(hc);
   if (!L || !f || f.kind !== L.kind || f.round !== L.round) return null;
   const s = L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc);
@@ -53,7 +54,7 @@ const hcWatchLeft = (W, h) => Math.max(0, HCM.levers - ((W && W.lv) || []).filte
 /* A tactics change, at the at-th event shown: the plan from the next phase. { ok, plan, left } once made; { same } for the plan already
    played (nothing counted); { refused, left:0 } past the half's limit (HCM.levers); null where Watch has none (Kids, after the whistle). */
 function hcWatchPlan(plan, at) {
-  const hc = headCoach, L = hcWatchLive(hc);
+  const hc = hcJob(), L = hcWatchLive(hc);
   if (!L || !HCM_PLANS[plan] || hcKidsOn()) return null;
   const W = L.w, m = hcWatchMatch(hc); if (!m) return null;
   const last = W.lv.length ? W.lv[W.lv.length - 1].e : 0, n = m.events.length;
@@ -76,7 +77,7 @@ function hcWatchTalkOn(at) {
   return i >= 0 && at === i + 1;
 }
 function hcWatchTalk(id, at) {
-  const hc = headCoach, L = hcWatchLive(hc);
+  const hc = hcJob(), L = hcWatchLive(hc);
   if (!L || !HC_HALF[id] || !hcWatchTalkOn(at)) return null;
   const W = L.w, m = hcWatchMatch(hc), v = hcWatchView(m.events, at);
   hc.talk = hcTalkClean(hc.talk);
@@ -90,7 +91,7 @@ function hcWatchTalk(id, at) {
 }
 /* The checkpoint brought up to what has been shown (the score, the share of the match): the hub and a Test left read it. Saved. */
 function hcWatchMark(at) {
-  const hc = headCoach, L = hcWatchLive(hc); if (!L) return false;
+  const hc = hcJob(), L = hcWatchLive(hc); if (!L) return false;
   const m = hcWatchMatch(hc); if (!m) return false;
   at = clamp(at | 0, 0, m.events.length);
   const v = hcWatchView(m.events, at);
@@ -102,7 +103,7 @@ function hcWatchMark(at) {
 /* The Test recorded from its lever log: the model's whole match, recorded as Instant records it (all of it drawn from the fixture's seed,
    hcSeeded), credited to Watch. At the final whistle shown, Finish Now, or a Test left (left: the card says Finished Without You). The
    card, or null with nothing to finish (a checkpoint not the next Test's is dropped). */
-function hcWatchResolve(hc = headCoach, left = false) {
+function hcWatchResolve(hc = hcJob(), left = false) {
   const L = hcWatchLive(hc), f = hc && hcAhead(hc);
   if (!L) return null;
   if (practice || !f || hc.stage !== 'tests' || f.kind !== L.kind || f.round !== L.round) { hc.live = null; return null; }
@@ -116,7 +117,7 @@ function hcWatchResolve(hc = headCoach, left = false) {
   save();
   return card;
 }
-const hcWatchFinish = () => hcWatchResolve(headCoach, false);
+const hcWatchFinish = () => hcWatchResolve(hcJob(), false);
 /* A saved lever log, or null: the kick-off mood, the changes in order (at most HCM.levers a half), the half-time talk, what was shown. */
 function hcWatchClean(w) {
   if (!w || typeof w !== 'object' || Array.isArray(w)) return null;

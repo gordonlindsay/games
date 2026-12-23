@@ -280,7 +280,7 @@ const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, sid
 // blend's drift is the growth engine's, not the model's. So: the model no further from rating rank than simMatch, the order kept at the
 // ends, the blend unchanged.
 {
-  const OFF = { world:false, star:false, captain:false, target:false };
+  const OFF = { world:false, star:false, captain:false, target:false, youth:false };
   const PIN = { IRE:2.69, FRA:3.01, ENG:3.84, SCO:2.59, WAL:4.11, ITA:3.72 }, PIN_BLEND = { IRE:0.2, FRA:0.215, ENG:0.193, SCO:0.243, WAL:0.265, ITA:0.286 };
   const six = Object.keys(PIN), rate = Object.fromEntries(six.map(id => [id, X.rateOf(X.natPlays('men').find(t => t.id === id))]));
   const rank = Object.fromEntries(six.map(id => [id, 1 + six.filter(o => rate[o] > rate[id]).length + (six.filter(o => rate[o] === rate[id]).length - 1)/2]));

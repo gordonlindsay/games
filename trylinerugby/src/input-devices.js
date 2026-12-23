@@ -260,13 +260,46 @@ function navLayer() {                                      // the top layer: the
 }
 function navCands(layer) {
   const out = [];
-  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player')) {   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
+  for (const el of layer.querySelectorAll('.btn, .team, .seg button, .sw, .ck-tile, .step, summary, .app-action, .fl-r, .my-box[role="button"], .hq-row, .hq-tick, .hz-pl, .hz-lead, .hz-who, .hr-player, .hy-player, [data-scroll], .pad-field')) {   // [data-scroll]: a list that scrolls in its own box (club mode's table and its page's lists), so a controller can land on it and scroll it; .pad-field: a name field (Create Team's, Create Your Own Club's), which A opens for typing   // Head Coach's men (src/ui-coach.js): Squad Day's rows and tick boxes, the match-day sheet's players, leaders and the tray's two names, the player of the match and the close season's names, so a man's sheet opens with a controller too; .fl-r: the team screen's Filter's rows; the home's My Team box, one button (src/ui-menus.js); .ck-tile: Your Look's portraits, locks and faces (src/ui-career.js)
     if (el.disabled || el.hidden || el.getAttribute('aria-disabled') === 'true' || (el.closest && el.closest('[hidden]'))) continue;
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+    if (el.hasAttribute && el.hasAttribute('data-scroll') && !navScrolls(el) && r.top >= 0 && r.bottom <= (typeof innerHeight === "number" ? innerHeight : Infinity)) continue;   // a short list all in view: nothing to scroll or bring into view, so never a stop
     out.push(el);
   }
   if (layer.id === 'm-filter' && layer.classList && layer.classList.contains('fl-embed')) for (const id of ['t-sback', 't-skip']) { const b = $(id); if (b && !b.hidden && b.getBoundingClientRect().width) out.push(b); }   // the setup's Club holds its Filter in the step: the step's Back and Skip are in reach (src/ui-menus.js)
   return out;
+}
+/* A list that scrolls ([data-scroll]: club mode's table, its results and its page's lists): Up and Down scroll it while it has room that way,
+   in its own box, or, a list taller than the window, its screen, until its end is in view; then the ring moves on as usual. The keyboard's
+   Tab reaches it (tabindex), and the browser's own arrows, Page Down and End scroll it. */
+const navScrolls = el => el.scrollHeight > el.clientHeight + 1;
+function navScroll(el, dy) {
+  if (!dy || !el || !el.hasAttribute || !el.hasAttribute('data-scroll')) return false;
+  const step = h => Math.max(24, Math.round(h*0.6));
+  if (navScrolls(el)) {
+    const room = dy > 0 ? el.scrollHeight - el.clientHeight - el.scrollTop : el.scrollTop;
+    if (room > 1) { el.scrollTop += Math.sign(dy)*Math.min(room, step(el.clientHeight)); return true; }
+  }
+  const r = el.getBoundingClientRect(), H = innerHeight, past = dy > 0 ? r.bottom - H : -r.top;
+  if (past <= 1) return false;
+  let p = el.parentElement;
+  while (p && !(navScrolls(p) && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement;
+  if (!p) return false;
+  const was = p.scrollTop; p.scrollTop += Math.sign(dy)*Math.min(past, step(H));
+  return p.scrollTop !== was;
+}
+/* Up or Down never passes over a list on the way: the nearest list that way, nearer than the ring's next stop, is the stop (a list wide
+   and below a Back in the corner sits outside the ring's 60 degrees). */
+function navListBetween(cands, el, dy, best) {
+  if (!dy || !el) return best;
+  const cy = r => r.top + r.height/2, y0 = cy(el.getBoundingClientRect()), lim = best ? (cy(best.getBoundingClientRect()) - y0)*dy : Infinity;
+  let pick = best, at = lim;
+  for (const c of cands) {
+    if (c === el || !c.hasAttribute || !c.hasAttribute('data-scroll')) continue;
+    const a = (cy(c.getBoundingClientRect()) - y0)*dy;
+    if (a > 0 && a < at) { at = a; pick = c; }
+  }
+  return pick;
 }
 function setFocus(el) {
   if (focusEl && focusEl !== el) focusEl.classList.remove('padfocus');
@@ -329,6 +362,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   const cands = navCands(layer); if (!cands.length) return null;
   if (!focusEl || !cands.includes(focusEl)) { const d = DEFAULT_FOCUS[layer.id], el = d && d(); setFocus(el && cands.includes(el) ? el : cands[0]); return focusEl; }   // the first press puts the ring on the default button
   if (!dx && !dy) return focusEl;
+  if (navScroll(focusEl, dy)) return focusEl;              // a list in its own box: scrolled while it has room that way
   // The two switches form a row between Resume and the selected Hints button.
   if (layer.id === 'm-pause' && dy && !layer.classList.contains('cam-preview')) {
     const audio = focusEl.id === 'pz-sound' || focusEl.id === 'pz-commentary';
@@ -364,6 +398,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
     const strip = best.closest('#bd-design'), sel = !strip.contains(focusEl) && strip.querySelector('[aria-pressed="true"]');
     if (sel && cands.includes(sel)) best = sel;
   }
+  if (!dx) best = navListBetween(cands, focusEl, dy, best);
   if (best) setFocus(best);
   return best;
 }
@@ -375,6 +410,7 @@ function navPress(seat) {
   const layer = navLayer(); if (!layer) return false;
   if (layer.id === 's-teams' && typeof pickPress === 'function' && pickPress(seat)) return true;   // 2 Players: each seat sets its own side, then Kick Off
   if (!focusEl || !navCands(layer).includes(focusEl)) { if (typeof tapRing === 'function') tapRing(layer); navMove(seat, 0, 0); return false; }   // the ring put on: a press all the same, held in a mash (src/career-life.js)
+  if (focusEl.classList && focusEl.classList.contains('pad-field')) { if (focusEl.focus) focusEl.focus(); return true; }   // a name field: A puts the caret in it (the phone's keyboard comes up), as a tap does; the review of Club 2: a controller alone could not name a club
   if (focusEl.click) navClick(focusEl);
   return true;
 }
