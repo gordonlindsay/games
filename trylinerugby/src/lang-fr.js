@@ -2161,6 +2161,7 @@ LANG_WORDS.fr = {
   "Pick Team":"Composer l’équipe",
   "{0} of {1} picked":"{0} sur {1} choisis",
   "Knock":"Touché",
+  "Age##a player’s, beside another’s":"Âge",
   "Age {0}":"{0} ans",
   "Caps":"Sélections",
   "Fitness":"Forme physique",

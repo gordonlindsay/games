@@ -2161,6 +2161,7 @@ LANG_WORDS.it = {
   "Pick Team":"Scegli la formazione",
   "{0} of {1} picked":"{0} su {1} scelti",
   "Knock":"Acciaccato",
+  "Age##a player’s, beside another’s":"Età",
   "Age {0}":"{0} anni",
   "Caps":"Presenze",
   "Fitness":"Condizione",
