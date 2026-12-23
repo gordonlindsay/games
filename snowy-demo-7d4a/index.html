@@ -433,17 +433,22 @@ body.touch{background:#031630}
 (() => {
   'use strict';
   const held = new Set(), taps = new Set(), pending = new Set();
+  // Keys and mouse buttons pressed since play began. Only these can hold a
+  // trick, so a button kept down from a menu or through a pause never does.
+  const grips = new Set();
   const menuKeys = {
     KeyW:'up', KeyS:'down', KeyA:'left', KeyD:'right',
     ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right',
     Enter:'ok', NumpadEnter:'ok', Escape:'back', KeyP:'pause'
   };
   const keyboard = ['KeyA','KeyD','KeyW','KeyS','Space','KeyF'];
-  const arrows = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftRight','Slash'];
-  const gameKeys = new Set([...Object.keys(menuKeys), ...keyboard, ...arrows]);
+  // Some keyboards can't report right Shift together with two arrows.
+  const arrows = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',['ShiftRight','Enter','NumpadEnter'],'Slash'];
+  const any = (codes, test) => Array.isArray(codes) ? codes.some(test) : test(codes);
+  const gameKeys = new Set([...Object.keys(menuKeys), ...keyboard, ...arrows.flat()]);
   const mouse = { x:null, anchor:null, active:false, point:null, hidden:null };
   const neutral = () => ({steer:0, tuck:0, brake:0, jump:false, shoot:false,
-    aimX:0, aimY:0, pointer:null});
+    jumpHeld:false, aimX:0, aimY:0, pointer:null});
   // Each skier can be on the piste or at the range independently.
   const ranges = [0,1].map(() => ({active:false,changed:false,blocked:new Set(),x:0,y:0,rx:0,ry:0}));
   let players = 1, layout = 'auto', playing = false, pads = [], last = new Map();
@@ -459,6 +464,7 @@ body.touch{background:#031630}
   const pulses={
     throw:[31,.04,.28,1],hit:[73,.18,.48,4],gate:[41,.04,.21,2],
     jump:[30,.07,.16,1],land:[58,.19,.13,2],bump:[122,.44,.29,5],
+    trick:[84,.16,.42,3],wobble:[110,.34,.22,4],wipeout:[190,.5,.36,5],
     level:[95,.12,.30,3],finish:[145,.23,.34,4],catch:[160,.37,.27,4]
   };
   function actuator(gp){
@@ -546,10 +552,12 @@ body.touch{background:#031630}
     // A held tuck must not immediately drag the sights to the top. On
     // departure only block held steering, so a continuous tuck can resume.
     r.blocked=new Set(held);
+    if (i===mouseSlot()) grips.delete('Jump');
     if (i===mouseSlot()) releaseMouse();
   }
   function clear() {
     taps.clear();
+    grips.clear();
     pending.clear();
     actions = [];
     states = [];
@@ -572,14 +580,18 @@ body.touch{background:#031630}
     if (e.repeat || held.has(e.code)) return;
     held.add(e.code);
     taps.add(e.code);
+    if (playing) grips.add(e.code);
     if (menuKeys[e.code]) pending.add(menuKeys[e.code]);
   });
   window.addEventListener('keyup', e => {
     held.delete(e.code);
+    grips.delete(e.code);
     for (const r of ranges) r.blocked.delete(e.code);
   });
   window.addEventListener('mousemove', e => {
     mouse.x = e.clientX;
+    // The button may have been let go outside the window.
+    if (e.buttons !== undefined && !(e.buttons & 2)) grips.delete('Jump');
     if (!playing || interactive(e.target)) return releaseMouse();
     const i=mouseSlot(), point=position(e,i);
     if (!point) return releaseMouse();
@@ -604,7 +616,9 @@ body.touch{background:#031630}
     }
     e.preventDefault();
     taps.add(e.button === 0 ? 'Throw' : 'Jump');
+    if (e.button === 2) grips.add('Jump');
   });
+  window.addEventListener('mouseup', e => { if (e.button === 2) grips.delete('Jump'); });
   window.addEventListener('contextmenu', e => {
     if (playing && !interactive(e.target)) e.preventDefault();
   });
@@ -617,7 +631,8 @@ body.touch{background:#031630}
     const useMain = which !== 'arrows', useArrows = which !== 'wasd';
     const key = (code,j) => down(code) && ((!range.active && j>=2) || !range.blocked.has(code));
     const pressed = j => (useMain && key(keyboard[j],j)) || (useArrows && key(arrows[j],j));
-    const tapped = j => (useMain && taps.has(keyboard[j])) || (useArrows && taps.has(arrows[j]));
+    const tapped = j => (useMain && taps.has(keyboard[j])) || (useArrows && any(arrows[j],k => taps.has(k)));
+    const grip = k => grips.has(k) && !range.blocked.has(k);
     const l = pressed(0), r = pressed(1);
     // The mouse steers across its viewport. The centre is straight ahead. After
     // a key or stick takes over, require a fresh movement to prevent drift.
@@ -628,6 +643,7 @@ body.touch{background:#031630}
     return {
       steer, tuck:+pressed(2), brake:+pressed(3),
       jump:tapped(4) || (useMain && taps.has('Jump')),
+      jumpHeld:!range.active && ((useMain && (grip(keyboard[4]) || grip('Jump'))) || (useArrows && any(arrows[4],grip))),
       shoot:tapped(5) || (range.active&&tapped(4)) || (useMain && taps.has('Throw')),
       digitalAim:range.active&&(l||r||pressed(2)||pressed(3)),
       steering:l || r, aimX:Number(r)-Number(l), aimY:Number(pressed(3))-Number(pressed(2)),
@@ -665,6 +681,7 @@ body.touch{background:#031630}
         square:button(order[2]), shoulder:button(5),
         trigger:value(7)>(prior.trigger ? .16 : .48)
       };
+      next.hold = playing && !ignoreEdges && next.ok && (!prior.ok || !!prior.hold);
       now.set(id, next);
       const edge = k => !ignoreEdges && next[k] && !prior[k];
       for (const k of ['left','right','up','down','ok','back','pause']) if (edge(k)) pending.add(k);
@@ -677,7 +694,7 @@ body.touch{background:#031630}
         trigger:edge('trigger'),rt:value(7),lt:value(6),
         tuck:Math.max(+u, d ? 0 : -axis(y), clamp((value(7) - .05) / .95)),
         brake:Math.max(+d, u ? 0 : axis(y), clamp((value(6) - .05) / .95)),
-        jump:edge('ok'), shoot:edge('square') || edge('shoulder')
+        jump:edge('ok'), hold:next.hold, shoot:edge('square') || edge('shoulder')
       });
     }
     last = now;
@@ -702,7 +719,9 @@ body.touch{background:#031630}
         r.rx=Math.sign(pad.rx); r.ry=Math.sign(pad.ry);
         // R2 and L2 are tuck and brake on the piste. Neither carries over to aim.
         r.blockRT=pad.rt>.14; r.blockLT=pad.lt>.14;
+        r.blockHold=pad.hold;
       }
+      if(!pad.hold)r.blockHold=false;
       if (Math.sign(pad.aimX)!==r.x) r.x=0;
       if (Math.sign(pad.aimY)!==r.y) r.y=0;
       if (Math.sign(pad.rx)!==r.rx) r.rx=0;
@@ -735,10 +754,11 @@ body.touch{background:#031630}
       out.tuck=Math.max(out.tuck,pad.tuck);
       out.brake=Math.max(out.brake,pad.brake);
       out.jump ||= pad.jump;
+      out.jumpHeld ||= pad.hold&&!r.blockHold;
       out.shoot ||= pad.shoot||(r.active&&!r.blockRT&&pad.trigger);
     }
     // Suppress only this player's queued actions when changing event phase.
-    if (r.active) { out.jump=false; out.steer=out.tuck=out.brake=0; }
+    if (r.active) { out.jump=out.jumpHeld=false; out.steer=out.tuck=out.brake=0; }
     if (r.changed) out.jump=out.shoot=false;
     r.changed=false;
     return out;
@@ -760,7 +780,7 @@ body.touch{background:#031630}
       for (const r of ranges) {
         r.active=r.changed=false;
         r.blocked.clear();r.x=r.y=r.rx=r.ry=0;
-        r.blockRT=r.blockLT=r.usingKeys=false;
+        r.blockRT=r.blockLT=r.blockHold=r.usingKeys=false;
       }
       assign();
       clear();
@@ -829,6 +849,11 @@ body.touch{background:#031630}
   .ski-tap.flare svg{color:#8af9f4}
   .ski-tap.pressed{background:#ffda4a;color:#001a3a;text-shadow:none}
   .ski-tap.flare.pressed{background:#8af9f4}
+  .ski-ways{display:none;position:absolute;left:50%;top:50%;width:186%!important;height:186%!important;
+    transform:translate(-50%,-50%);color:#ffdc42!important;filter:drop-shadow(0 1px 2px #001835)}
+  .ski-tap.air .ski-ways{display:block}
+  .ski-ways path{opacity:.72}
+  .ski-ways path.on{opacity:1;stroke:#fff;stroke-width:6}
   .ski-tap.pressed svg{color:inherit}
   .ski-seat.aiming>*{display:none}
   `;
@@ -857,9 +882,13 @@ body.touch{background:#031630}
     const el=element('div',layer,'ski-seat');
     const stick=element('div',el,'ski-stick',icon('M7 21l-3 3 3 3M41 21l3 3-3 3').replace('stroke-width="4"','stroke-width="2.2"')+'<span>TUCK</span><span>BRAKE</span>');
     const knob=element('div',stick,'ski-knob');
-    const jump=element('div',el,'ski-tap',icon('M8 32L24 16L40 32M8 20L24 4L40 20M7 42H41')+'JUMP');
+    const jump=element('div',el,'ski-tap',icon('M8 32L24 16L40 32M8 20L24 4L40 20M7 42H41')+'<b>JUMP</b>'+
+      // Shown in the air, outside the button so that a thumb can't hide them.
+      '<svg class="ski-ways" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">'+
+      ['M12 41L4 50L12 59','M88 41L96 50L88 59','M41 12L50 4L59 12','M41 88L50 96L59 88'].map(d=>'<path d="'+d+'"/>').join('')+'</svg>');
     const shoot=element('div',el,'ski-tap flare',icon('M24 3V11M24 37V45M3 24H11M37 24H45M10 10L15 15M33 33L38 38M38 10L33 15M15 33L10 38M24 16L32 24L24 32L16 24Z')+'FLARE');
-    return {el,stick,knob,jump,shoot,phase:'',edges:{},motion:null};
+    return {el,stick,knob,jump,word:jump.querySelector('b'),ways:[...jump.querySelectorAll('.ski-ways path')],
+      shoot,phase:'',edges:{},motion:null,slide:null,air:false};
   }
   function end(id,cancel) {
     const f=fingers.get(id);
@@ -870,13 +899,30 @@ body.touch{background:#031630}
       s.motion=null;
       s.knob.style.transform=s.stick.style.transform='';
     }
+    if(kind==='jump'){s.slide=null;light(s);}
     s[kind]?.classList.remove('pressed');
     if(cancel&&kind!=='stick')delete s.edges[kind];
     try{if(layer.hasPointerCapture?.(id))layer.releasePointerCapture(id);}catch{}
   }
   function reset(s) {
     for(const [id,f] of fingers)if(f.s===s)end(id,true);
-    s.edges={};s.motion=null;
+    s.edges={};s.motion=s.slide=null;
+  }
+  // Light up the arrow the thumb is pushing towards.
+  function light(s) {
+    const {x=0,y=0}=s.slide||{};
+    [x<0,x>0,y<0,y>0].forEach((on,i)=>s.ways[i].classList.toggle('on',on));
+  }
+  // Hold the jump button and slide for a trick. The direction catches at 16 px
+  // and lets go inside 9, and changes axis only on a clear change of mind.
+  function slide(f,e) {
+    const x=e.clientX-f.x,y=e.clientY-f.y,far=Math.max(Math.abs(x),Math.abs(y)),was=f.s.slide;
+    let now={x:0,y:0};
+    if(far>=(was.x||was.y?9:16)){
+      const upright=was.x?Math.abs(y)>Math.abs(x)*1.35:was.y?Math.abs(x)<=Math.abs(y)*1.35:Math.abs(y)>Math.abs(x);
+      now=upright?{x:0,y:Math.sign(y)}:{x:Math.sign(x),y:0};
+    }
+    if(now.x!==was.x||now.y!==was.y){f.s.slide=now;light(f.s);}
   }
   function clear(){
     if(!active)return;
@@ -933,6 +979,7 @@ body.touch{background:#031630}
     }else{
       s[kind].classList.add('pressed');
       s.edges[kind]=true;
+      if(kind==='jump'){f.x=e.clientX;f.y=e.clientY;s.slide={x:0,y:0};}
     }
   }
   function move(e) {
@@ -940,6 +987,7 @@ body.touch{background:#031630}
     if(!f)return;
     e.preventDefault();
     if(f.kind==='stick')steer(f,e);
+    else if(f.kind==='jump'&&f.s.slide)slide(f,e);
   }
   function release(e){
     if(!fingers.has(e.pointerId))return;
@@ -960,6 +1008,11 @@ body.touch{background:#031630}
     for(let i=0;i<players.length;i++){
       const p=players[i],s=slots[i];
       const phase=p.ended?'done':p.range?'range':p.c?.night?'night':'ski';
+      const air=p.y>.3&&!p.range&&!p.ended;
+      if(air!==s.air){
+        s.air=air;s.jump.classList.toggle('air',air);
+        s.word.textContent=air?'TRICK':'JUMP';
+      }
       const show=!!(tilt&&players.length===1&&!s.motion&&!p.range&&!p.ended);
       if(show!==s.show){
         s.show=show;s.stick.classList.toggle('tilt-live',show);
@@ -980,8 +1033,11 @@ body.touch{background:#031630}
     const s=slots[i];
     if(!active||!s)return null;
     const edge=s.edges;
-    if(!s.motion&&!edge.jump&&!edge.shoot&&!edge.shot)return null;
+    if(!s.motion&&!s.slide&&!edge.jump&&!edge.shoot&&!edge.shot)return null;
     const out={...s.motion};
+    // Only a thumb on the button makes a trick. The other thumb and the tilt
+    // sensor go on steering, so neither can start one by accident.
+    if(s.slide)Object.assign(out,{jumpHeld:true,aimX:s.slide.x,aimY:s.slide.y,slide:true});
     if(edge.jump)out.jump=true;
     if(edge.shoot)out.shoot=true;
     if(edge.shot)Object.assign(out,{pointer:edge.shot,aimX:0,aimY:0,shoot:true});
@@ -1310,6 +1366,25 @@ body.touch{background:#031630}
         puff(t, 2120, 460, .34, .21, .19);
         tone(t, 145, .26, .142, 'sine', 60);
         break;
+      case 'air':
+        puff(t, 430, 2650, .55, .13, -.2, .19);
+        break;
+      case 'trick':
+        [76, 81, 85, 88].forEach((k, i) => chime(t + i * .055, k, .105, (i - 1.5) * .22, .5));
+        puff(t, 1500, 3900, .3, .1, .2);
+        break;
+      case 'wobble':
+        tone(t, 330, .17, .11, wave, 262);
+        tone(t + .13, 294, .17, .1, wave, 233);
+        tone(t + .26, 262, .24, .09, wave, 175);
+        puff(t, 1400, 420, .4, .17);
+        break;
+      case 'wipeout':
+        puff(t, 1900, 210, .85, .36);
+        puff(t + .2, 900, 160, .7, .2, .25, .06);
+        tone(t, 190, .42, .19, 'sine', 48);
+        tone(t + .06, 392, .62, .07, wave, 98);
+        break;
       case 'throw':
         puff(t, 2720, 490, .233, .187, -.25, .032);
         tone(t, 576, .165, .063, 'sine', 249, .25);
@@ -1443,7 +1518,7 @@ body.touch{background:#031630}
   const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
   const levels=['Cruise','Sport','Expert','Black'];
   const assists=['Off','Light','Strong'];
-  const gates=[4.5,3.6,2.6,1.85], parTimes=[78,65,55,49];
+  const gates=[4.5,3.6,2.6,1.85], parTimes=[81,67,56,48];
   const lengths={race:1500,targets:1080,chase:1350};
   const levelStarts=[0,500,1000];
   const stageAt=d=>d<levelStarts[1]?1:d<levelStarts[2]?2:3;
@@ -1469,7 +1544,7 @@ body.touch{background:#031630}
       [535,31],[572,31],[590,10],[662,10],[673,14],[685,3],[699,3],
       [710,28],[740,28],[757,9],[794,9],[811,21],[829,-3],[846,20],[860,3],[875,3],
       [887,30],[918,30],[934,9],[968,9],[982,-13],[1026,-13],[1039,2],[1051,2],
-      [1063,32],[1102,32],[1120,10],[1190,10],[1201,15],[1212,3],[1227,3],
+      [1063,32],[1096,32],[1114,10],[1190,10],[1201,15],[1212,3],[1227,3],
       [1238,29],[1270,29],[1288,9],[1322,9],[1337,-12],[1376,-12],[1389,3],[1403,3],
       [1415,30],[1444,30],[1476,0],[1500,0]],
     targets:[[0,0],[8,0],[24,16],[38,14],[45,3],[54,3],[65,29],[86,29],[102,-12],[150,-12],[162,3],[170,3],
@@ -1560,7 +1635,7 @@ body.touch{background:#031630}
         +tile*drop+bank(x,out.tilt,out.wall);
       return out;
     }
-    return {path,bends};
+    return {path,bends,fall:-drop/length};
   }
   function course(mode){
     const length=lengths[mode],targets=mode==='targets',night=mode==='chase';
@@ -1608,10 +1683,17 @@ body.touch{background:#031630}
     return {mode,length,targets,night,endless:night,rows,checkpoints,levelStarts:mode==='race'?levelStarts:[],
       total:targets?15:checkpoints.length,...piste(mode,length)};
   }
+  // Everything that belongs to one flight. p.y is the height above the snow,
+  // p.alt the true height, and p.air the seconds since the skis left it.
+  const grounded=()=>({y:0,vy:0,air:0,ask:0,crest:0,spin:0,flip:0,axis:'',dir:0,rate:0,from:0,goal:0,
+    grip:0,grab:0,grabbing:false,turns:0,flips:0,kind:'',staleX:0,staleY:0,steady:false,earned:false,big:false});
   function racer(index,c,level=1,assist=1){
-    return {index,c,level,assist,gate:gates[level],par:parTimes[level],
+    const alt=c.path(0,0).y;
+    return {...grounded(),alt,ground:alt,rise:0,impact:0,thump:0,under:{},
+      kick:0,fall:0,safe:0,lock:0,style:0,tricks:0,falls:0,top:null,teach:0,
+      index,c,level,assist,gate:gates[level],par:parTimes[level],
       stage:1,stageTime:0,milestoneTime:0,points:0,bestScore:0,splits:[0,0,0],sections:[],
-      x:0,d:0,y:0,vy:0,vx:0,v:0,lean:0,tuck:0,time:0,penalty:0,track:{},
+      x:0,d:0,vx:0,v:0,lean:0,tuck:0,time:0,penalty:0,track:{},
       boost:0,stun:0,cool:0,flight:0,gap:[35,30,25,21][level],chain:0,longest:0,
       hits:0,missed:0,jumps:0,bumps:0,next:0,shots:0,range:null,
       flares:c.night?1:0,fired:0,flash:0,ended:false,caught:false,taunt:0,
@@ -1667,16 +1749,177 @@ body.touch{background:#031630}
   }
   function score(p){
     if(p.c.night)return Math.floor(p.d);
-    return p.points+(p.c.targets?0:Math.floor(p.d)+timeBonus(p));
+    return p.points+p.style+(p.c.targets?0:Math.floor(p.d)+timeBonus(p));
   }
   function rowX(q,p,ahead=0){
     return q.type==='boulder'?q.x+8.7*Math.sin((p.time+ahead)*q.rate+q.phase):q.x;
+  }
+  const smoothing=(v,t,k,dt)=>v+(t-v)*(1-Math.exp(-dt*k));
+  const GRAVITY=17, SPIN=520, probe={};
+  // How far from level a landing may be, how fast a released trick straightens
+  // up, and how long a held turn waits before it becomes a spin, by difficulty.
+  const forgiving=[180,40,30,22], righting=[720,420,300,200], patience=[.22,.28,.35,.35];
+  // Height above the snow some seconds from now, following the real slope.
+  function loft(p,seconds){
+    if(!p.air)return 0;
+    return p.alt+p.vy*seconds-GRAVITY*.5*seconds*seconds-p.c.path(p.d+p.v*seconds,p.x,probe).y;
+  }
+  function airLeft(p,limit=2.6){
+    let t=.04;
+    while(t<limit&&loft(p,t)>0)t+=.04;
+    return t;
+  }
+  // A brow only throws the skier when the flight is worth having. Anything
+  // shorter is soaked up by the knees, so rolling snow never stutters.
+  function throws(p,grade){
+    const {c}=p,v=p.v;
+    if(v<12)return false;
+    if((c.path(p.d+.5,0,probe).grade-grade)*v*v<GRAVITY*.52)return false;
+    const y=c.path(p.d,p.x,probe).y;
+    const rise=(c.path(p.d+.2,p.x,probe).y-c.path(p.d-.2,p.x,probe).y)*2.5*v;
+    for(let t=.05;t<.31;t+=.05){
+      if(rise*t-GRAVITY*.5*t*t<=c.path(p.d+v*t,p.x,probe).y-y)return false;
+    }
+    return true;
+  }
+  function takeOff(p,I,ground){
+    Object.assign(p,grounded());
+    p.air=1e-6;p.alt=ground;p.vy=p.rise;
+    // A direction already held for steering, tucking or braking isn't a trick.
+    p.staleX=Math.abs(I.aimX||0)>.5?Math.sign(I.aimX):0;
+    p.staleY=Math.abs(I.aimY||0)>.5?Math.sign(I.aimY):0;
+  }
+  // One axis at a time. Spins count in half turns and flips in whole ones.
+  function bankTurn(p,unit){
+    const n=Math.round(Math.abs(p[p.axis]-p.from)/unit);
+    if(p.axis==='spin')p.turns+=n;
+    else if(n){p.flips+=n;p.kind=p.dir>0?'Front':'Back';}
+    p.axis='';p.rate=0;
+  }
+  function tumble(p,I,dt){
+    const l=p.level, held=!!I.jumpHeld&&!p.steady&&!p.stun;
+    p.grip=held?p.grip+dt:0;
+    const ax=I.aimX||0,ay=I.aimY||0;
+    let dx=Math.abs(ax)>.5?Math.sign(ax):0,dy=Math.abs(ay)>.5?Math.sign(ay):0;
+    if(dx!==p.staleX)p.staleX=0;
+    if(dy!==p.staleY)p.staleY=0;
+    if(p.staleX&&p.air<patience[l])dx=0;
+    if(p.staleY)dy=0;
+    if(dx&&dy){if(Math.abs(ax)>=Math.abs(ay))dy=0;else dx=0;}
+    p.grabbing=false;
+    if(!p.axis){
+      if(p.steady)return;
+      const kind=dx?'spin':dy?'flip':'';
+      if(!held||p.grip<.1)return;
+      if(!kind){
+        p.grabbing=p.grip>=.18;
+        if(p.grabbing)p.grab+=dt;
+        return;
+      }
+      if(!l&&airLeft(p)<(kind==='flip'?.6:.4))return;
+      // Pushing up leans over the ski tips, so it is a front flip.
+      p.axis=kind;p.dir=dx||-dy;p.from=p[kind];p.rate=0;
+      p.goal=p.from+p.dir*(kind==='flip'?360:180);
+    }
+    const a=p.axis,unit=a==='flip'?360:180,more=held&&(a==='spin'?dx:-dy)===p.dir;
+    let speed;
+    if(!l||p.steady){
+      // Cruise always finishes the turn, a little faster if the snow is close.
+      if(p.steady)p.goal=Math.round(p[a]/unit)*unit;
+      const rest=p.goal-p[a],left=Math.max(.03,airLeft(p)-.06);
+      speed=Math.sign(rest)*Math.max(SPIN,Math.abs(rest)/left);
+      if(Math.abs(rest)<=Math.abs(p.rate)*dt+.5){
+        p[a]=p.goal;
+        if(!p.steady&&more&&airLeft(p)>unit/SPIN+.1)p.goal+=p.dir*unit;
+        else{bankTurn(p,unit);return;}
+      }
+    }else if(more)speed=p.dir*SPIN;
+    else{
+      // Let go and the skier rights to the nearest level position.
+      const rest=Math.round(p[a]/unit+p.dir*.12)*unit-p[a];
+      speed=clamp(rest*14,-righting[l],righting[l]);
+      if(Math.abs(rest)<1.5){p[a]+=rest;bankTurn(p,unit);return;}
+    }
+    p.rate=smoothing(p.rate,speed,!l||p.steady?40:25,dt);
+    p[a]+=p.rate*dt;
+  }
+  // The turn left over after a landing carries on through to straight ahead.
+  function leftover(angle){
+    const r=Math.abs(angle)%360;
+    return Math.sign(angle)*(r>90?r-360:r);
+  }
+  function trickName(turns,flips,kind,grab){
+    const names=[];
+    if(flips)names.push((flips>2?flips+' × ':flips>1?'Double ':'')+(flips>1?kind.toLowerCase():kind)+' flip');
+    if(turns)names.push(turns*180+(names.length?'':' spin'));
+    if(grab&&names.length<2)names.push(names.length?'grab':'Grab');
+    return names.join(' + ');
+  }
+  function touchDown(p,rise,emit,note){
+    const l=p.level,{c}=p,air=p.air;
+    let {turns,flips,kind,axis}=p,off=0;
+    if(axis){
+      const unit=axis==='flip'?360:180,turned=Math.abs(p[axis]-p.from),n=Math.round(turned/unit);
+      if(turned>=30)off=Math.abs(turned-n*unit);
+      if(axis==='spin')turns+=n;
+      else if(n){flips+=n;kind=p.dir>0?'Front':'Back';}
+    }
+    const grab=p.grab>=.16, units=turns+flips*3+(grab?1:0);
+    if(p.big&&p.teach)p.teach--;
+    const {steady,earned}=p, spin=leftover(p.spin), flip=leftover(p.flip);
+    p.impact=Math.max(0,rise-p.vy);
+    Object.assign(p,grounded(),{alt:p.ground,vy:0,ask:p.ask,spin,flip});
+    if(air>=.25||p.impact>3.5){p.thump=.5;emit('land',p);}
+    if(steady||p.stun||p.fall)return;
+    if(off>forgiving[l]){
+      p.boost=p.kick=0;
+      if(l<2){
+        p.v*=.72;p.stun=.53;note('Wobble!','wobble','bad');
+      }else{
+        p.fall=[0,0,1.2,1.6][l];p.safe=p.fall+.8;p.chain=0;p.falls++;
+        if(c.night)p.gap-=l;
+        note('Wipeout!','wipeout','bad',1.1);
+      }
+      return;
+    }
+    if(!units)return;
+    // Big air earns the reward, and so does clearing a hazard. Hopping on the
+    // spot is just for show, or it would be the quickest way down.
+    const name=trickName(turns,flips,kind,grab), size=Math.min(4,units);
+    if(air<1&&!earned){note(name,'trick','trick',.9);return;}
+    p.kick=Math.min(2.5,p.kick+.6+.25*size);p.tricks++;
+    if(units>(p.top?.units||0))p.top={units,name};
+    if(c.night){p.gap=Math.min(36,p.gap+.6*size);note(name+'  +'+(.6*size).toFixed(1)+' m','trick','trick',1.2);}
+    else{
+      const value=size*(c.targets?40:20);
+      p.style+=value;note(name+'  +'+value,'trick','trick',1.2);
+    }
+  }
+  // An interruption is never the skier's fault. Come down straight, unjudged.
+  function steady(p){
+    if(p.air&&!p.ended)p.steady=true;
+  }
+  // The line may be crossed in mid-air. Bring the skier down without moving
+  // along the course, because the distance is already part of the score.
+  function coast(p,dt){
+    if(p.caught||dt<=0)return;
+    for(const k of ['thump','fall','stun','boost','kick'])p[k]=Math.max(0,p[k]-dt);
+    if(p.y>0){
+      p.vy-=GRAVITY*dt;p.y=Math.max(0,p.y+p.vy*dt);
+      if(!p.y){p.thump=.5;p.vy=p.air=0;}
+    }
+    p.axis='';p.grabbing=false;
+    for(const k of ['spin','flip'])p[k]=smoothing(p[k],Math.round(p[k]/360)*360,9,dt);
+    p.lean=smoothing(p.lean,0,5,dt);p.tuck=smoothing(p.tuck,0,5,dt);
   }
   function step(p,I,dt,emit=()=>{}){
     if(p.ended||dt<=0)return;
     const {c,level:l}=p;
     const note=(title,sound,kind='good',duration=.82)=>{
-      p.notice=title;p.noteTime=duration;p.noteType=kind;emit(sound,p);
+      emit(sound,p);
+      // A trick keeps its call-out for a moment. Bad news still gets through.
+      if(p.lock>0&&kind==='good')return;
+      p.notice=title;p.noteTime=duration;p.noteType=kind;p.lock=kind==='trick'?.8:0;
     };
     const flare=()=>{
       p.flares--;p.fired++;p.flash=.86;p.flight=.33;p.cool=.9;
@@ -1685,7 +1928,8 @@ body.touch{background:#031630}
     };
     const prev=p.d;
     p.time+=dt;
-    for(const k of ['noteTime','boost','cool','flight','taunt','stun','flash','stageTime','milestoneTime'])p[k]=Math.max(0,p[k]-dt);
+    for(const k of ['noteTime','boost','cool','flight','taunt','stun','flash','stageTime','milestoneTime',
+      'ask','crest','thump','kick','fall','safe','lock'])p[k]=Math.max(0,p[k]-dt);
     if(p.range){
       const rack=p.range,station=rack.station;
       RangeGame.step(p,I,dt,emit);
@@ -1706,16 +1950,26 @@ body.touch{background:#031630}
       else note(!p.flares?'Collect a lantern':'Gap full','move','warn',.58);
     }
     const smooth=(v,t,k)=>v+(t-v)*(1-Math.exp(-dt*k));
-    p.tuck=smooth(p.tuck,I.tuck,8);
-    const target=19+I.tuck*11-I.brake*12+(p.boost>0?5:0);
-    const carve=clamp(I.steer,-1,1);
-    p.v=smooth(p.v,Math.max(5,target-Math.abs(p.lean)*1.4)*(p.stun>0?.47:1),p.v<10?2.3:1.55);
+    const down=p.fall>0,spinning=p.axis==='spin';
+    // The keys that turn a trick are the ones that steer and tuck. Hold the
+    // tuck as it was, and let a spin drift only gently to its own side.
+    const tuck=down?0:p.axis?p.tuck:I.tuck,brake=down||p.axis?0:I.brake;
+    const carve=down?0:clamp(I.steer,-1,1)*(spinning&&!I.slide?.45:1);
+    p.tuck=smooth(p.tuck,tuck,8);
+    const track=c.path(p.d,0,p.track);
+    // Steep faces pull, climbs hold back. Measured from each run's average
+    // slope, so the hills change the rhythm and not the length of a run.
+    const hill=p.air?0:clamp(34*(track.grade-c.fall),-5,6);
+    const target=19+tuck*11-brake*12+(p.boost>0?5:0)+(p.kick>0?4:0)+hill;
+    if(down)p.v=smooth(p.v,5,2.6);
+    else p.v=smooth(p.v,clamp(target-Math.abs(p.lean)*1.4,5,40)*(p.stun>0?.47:1),p.v<10?2.3:1.55);
     p.lean=smooth(p.lean,carve,9);
     // A little natural side-slip. Faster skiers must lean further into a
     // bend. The assist keeps even the tightest bend within thumb-pad reach.
-    const curve=c.path(p.d,0,p.track).curvature;
-    const drift=curve*p.v*p.v*(p.level===0?.16:.24);
-    p.vx=smooth(p.vx,carve*12.7*(p.stun>0?.66:1)-drift,p.y>.1?4.1:9);
+    const drift=down?0:track.curvature*p.v*p.v*(p.level===0?.16:.24);
+    // Folded into a full tuck, the skis bite less. Ease off to turn hard.
+    const grip=12.7*(l?1-.26*p.tuck:1);
+    p.vx=smooth(p.vx,carve*grip*(p.stun>0?.66:1)-drift,p.y>.1?4.1:9);
     p.x+=p.vx*dt;
     if(Math.abs(p.x)>12.15){p.x=Math.sign(p.x)*12.15;p.vx=0;p.v*=Math.exp(-dt*.72);}
     p.d+=p.v*dt;
@@ -1727,10 +1981,32 @@ body.touch{background:#031630}
         p.milestoneTime=1.8;emit('level',p);
       }
     }
-    if(I.jump&&p.y===0&&!p.stun){p.vy=7.6;emit('jump',p);}
-    if(p.y>0||p.vy>0){
-      p.vy-=17*dt;p.y+=p.vy*dt;
-      if(p.y<=0){p.y=p.vy=0;emit('land',p);}
+    // The snow rises and falls under the skis. Flight is worked out in true
+    // height, so a jump on a brow goes further and one in a dip comes up short.
+    const ground=c.path(p.d,p.x,p.under).y,rise=(ground-p.ground)/dt;
+    p.rise=rise;
+    if(I.jump)p.ask=.12;
+    if(p.air){
+      p.air+=dt;
+      p.alt+=p.vy*dt-GRAVITY*.5*dt*dt;p.vy-=GRAVITY*dt;
+      p.y=p.alt-ground;
+      // A sideways slide can graze the snow in the first instant off a brow.
+      if(p.y<=0&&p.crest>.24){p.alt=ground+(p.y=1e-4);p.vy=Math.max(p.vy,rise);}
+      if(p.ask>0&&p.crest>0&&!p.stun){
+        // Springing off just after a brow adds to the throw.
+        p.vy+=4.5;p.ask=p.crest=0;emit('jump',p);
+      }
+      if(p.y>0)tumble(p,I,dt);
+      p.ground=ground;
+      if(p.y<=0)touchDown(p,rise,emit,note);
+    }else{
+      p.ground=p.alt=ground;
+      const spring=p.ask>0&&!p.stun&&!p.fall;
+      if(spring||!p.fall&&throws(p,p.under.grade)){
+        takeOff(p,I,ground);
+        if(spring){p.vy+=7.6;emit('jump',p);}
+        else{p.crest=.3;p.big=true;emit('air',p);}
+      }else for(const k of ['spin','flip'])p[k]=Math.abs(p[k])<1?0:smooth(p[k],0,13);
     }
     const tileBase=c.endless?Math.floor(p.d/c.length)*c.length:0;
     const crossing=c.mode==='race'&&p.stage<levelStarts.length&&p.d>=levelStarts[p.stage];
@@ -1743,7 +2019,8 @@ body.touch{background:#031630}
       if(crossing)passLevels(p,prev,dt,d,emit);
       const offset=Math.abs(p.x-rowX(q,p));
       if(q.type==='station'){
-        p.d=q.d;p.next++;p.v=p.vx=p.lean=p.tuck=p.y=p.vy=p.boost=p.noteTime=0;
+        p.d=q.d;p.next++;p.v=p.vx=p.lean=p.tuck=p.boost=p.noteTime=p.kick=p.fall=p.safe=p.lock=p.stun=0;
+        p.ground=c.path(p.d,p.x,p.under).y;Object.assign(p,grounded(),{alt:p.ground});
         RangeGame.start(p,q.id);emit('count',p);return;
       }
       if(q.type==='gate'||q.type==='lantern'){
@@ -1769,14 +2046,20 @@ body.touch{background:#031630}
       }else if(q.type==='log'||q.type==='boulder'){
         const roll=q.type==='boulder';
         if(offset<(roll?2:2.25)){
-          if(roll||p.y<.79){
-            p.v*=.52;p.stun=[.36,.53,.68,.8][l];p.boost=0;p.chain=0;p.bumps++;
+          if(p.y<(roll?3.3:.79)){
+            if(p.safe>0)continue;
+            p.v*=.52;p.stun=[.36,.53,.68,.8][l];p.boost=p.kick=0;p.chain=0;p.bumps++;
             if(c.night)p.gap-=[2,3.5,5,6][l];
             note(roll?'Snowed under!':'Ouch!','bump','bad');
-          }else {p.boost=1.3;p.jumps++;note('Cleared it!','gate');}
+          }else {p.boost=Math.max(p.boost,1.3);p.jumps++;p.earned=true;note('Cleared it!','gate');}
         }
-      }else if(q.type==='ramp'&&offset<2.35&&p.y<1){
-        p.vy=8.8;p.y=.95;p.boost=1.88;p.jumps++;
+      }else if(q.type==='ramp'&&offset<2.35&&p.y<1.7&&!p.fall){
+        if(!p.air)takeOff(p,I,ground);
+        p.vy=Math.max(p.vy,rise+8.8);p.y=Math.max(p.y,.95);p.alt=ground+p.y;
+        // Off a steep lip at full speed that would clear the next hazard's
+        // landing too. Long enough for two spins, short enough to see it out.
+        while(p.vy>rise+5&&airLeft(p)>1.72)p.vy-=.1;
+        p.crest=p.ask=0;p.big=p.earned=true;p.boost=Math.max(p.boost,1.88);p.jumps++;
         if(c.night)p.gap+=2;
         note('Air boost!','jump');
       }
@@ -1803,7 +2086,7 @@ body.touch{background:#031630}
   function trialCompare(a,b){
     return a.c.mode==='race'?adjusted(a)-adjusted(b)||score(b)-score(a):compare(a,b);
   }
-  window.Run={course,bank,bankSlope,racer,step,rowX,rowDistance,rowsAhead,nextMark,gateAt,score,timeBonus,adjusted,compare,trialCompare,clamp,levels,assists,gates,parTimes,lengths};
+  window.Run={course,bank,bankSlope,racer,step,steady,coast,loft,airLeft,rowX,rowDistance,rowsAhead,nextMark,gateAt,score,timeBonus,adjusted,compare,trialCompare,clamp,levels,assists,gates,parTimes,lengths};
 })();
 
 </script>
@@ -2638,18 +2921,42 @@ window.Mountain = (() => {
 </script>
 <script>
 /* Original racers and Snowy, authored directly in metres. Each rigid part is
-   batched into one vertex-coloured mesh. No external textures or model files. */
+   batched into one vertex-coloured mesh, and a racer's seventeen parts are then
+   fused into a single skinned one. No external textures or model files. */
 (() => {
   'use strict';
   if(!window.THREE)return;
   const T = THREE, V = T.Vector3;
   const up = new V(0, 1, 0);
   const cloth = new T.MeshLambertMaterial({vertexColors: true, side:T.DoubleSide});
+  const suit = new T.MeshLambertMaterial({vertexColors: true, side:T.DoubleSide, skinning:true});
   const glow = new T.MeshBasicMaterial({vertexColors: true, side:T.DoubleSide});
   const vector = p => new V(...p);
   const limit = n => Math.min(1, Math.max(0, n));
   const hex = c => c instanceof T.Color ? c : new T.Color(c);
   const sub = (object, child = new T.Group()) => { object.add(child); return child; };
+  // While a racer is being built, finished parts collect here as bones.
+  let weld = null;
+  function fuse(root) {
+    const pos=[],col=[],index=[],weight=[],bones=[];
+    weld.forEach((part,i)=>{
+      for(const v of part.pos)pos.push(v);
+      for(const v of part.col)col.push(v);
+      for(let j=0;j<part.pos.length;j+=3){index.push(i,0,0,0);weight.push(1,0,0,0);}
+      bones.push(part.bone);
+    });
+    weld=null;
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    g.setAttribute('color',new T.Float32BufferAttribute(col,3));
+    g.setAttribute('skinIndex',new T.Uint16BufferAttribute(index,4));
+    g.setAttribute('skinWeight',new T.Float32BufferAttribute(weight,4));
+    g.computeVertexNormals();
+    // Each part is modelled around its own joint, so the rest pose is identity.
+    const mesh=sub(root,new T.SkinnedMesh(g,suit));
+    mesh.frustumCulled=false;
+    mesh.bind(new T.Skeleton(bones,bones.map(()=>new T.Matrix4())),new T.Matrix4());
+  }
   function batch() {
     const pos = [], col = [];
     function tri(a,b,c,colour) {
@@ -2717,6 +3024,10 @@ window.Mountain = (() => {
       g.dispose();
     }
     function finish(parent, material=cloth) {
+      if(weld){
+        const bone=sub(parent,new T.Bone());
+        weld.push({bone,pos,col});return bone;
+      }
       const g = new T.BufferGeometry();
       g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
       g.setAttribute('color',new T.Float32BufferAttribute(col,3));
@@ -2819,7 +3130,11 @@ window.Mountain = (() => {
       deep = first ? 0xa51329 : 0x5120a5, stripe = first ? 0xff7e13 : 0x5c85ff;
     const root = new T.Group();
     root.name = first ? 'Red racer' : 'Aqua racer';
-    const torso=jacket(root,first?0:1,main,trim,deep,stripe);
+    // Tricks turn the whole body about a point just above the waist.
+    const spinner=sub(root), rig=sub(spinner), pivot=new V(0,.9,.03);
+    spinner.position.copy(pivot); rig.position.copy(pivot).negate();
+    weld=[];
+    const torso=jacket(rig,first?0:1,main,trim,deep,stripe);
     const head=helmet(torso,main,trim,deep,stripe);
     head.position.set(0,.55,-.009);
     const hips=batch();
@@ -2827,39 +3142,40 @@ window.Mountain = (() => {
     hips.finish(torso);
     const sides=[];
     for(const s of [-1,1]) {
-      const ski = makeSki(root,s,main,trim,deep,stripe);
+      const ski = makeSki(rig,s,main,trim,deep,stripe);
       const shin=batch();
       shin.shell([[0,.068,.077,dark],[.21,.082,.088,navy],[.39,.092,.101,deep],
         [.44,.092,.102,trim],[.52,.096,.105,navy],[.9,.093,.098,dark],[1.05,.095,.097,dark]],10);
-      const lower=shin.finish(root);
+      const lower=shin.finish(rig);
       const leg=batch();
       leg.shell([[-.11,.066,.073,dark],[.01,.101,.107,navy],[.13,.102,.11,main],
         [.18,.107,.114,trim],[.236,.109,.12,navy],[.76,.115,.129,navy],[1.08,.104,.106,navy]],10);
       leg.box(s*.097,.566,.028,.021,.58,.032,stripe);
-      const upper=leg.finish(root);
+      const upper=leg.finish(rig);
       const arm=batch();
       arm.shell([[-.065,.065,.067,deep],[.06,.088,.087,main],[.38,.09,.091,ice],
         [.468,.092,.094,trim],[.62,.094,.094,stripe],[.69,.096,.096,main],
         [.95,.097,.101,main],[1.172,.082,.076,main],[1.256,.029,.028,main]],10);
-      const sleeve=arm.finish(root);
+      const sleeve=arm.finish(rig);
       const fore=batch();
       fore.shell([[0,.061,.062,dark],[.2,.067,.067,trim],[.255,.069,.069,deep],
         [.34,.074,.071,main],[.78,.087,.082,main],[.9,.083,.086,deep],[1.09,.072,.073,deep]],10);
-      const cuff=fore.finish(root);
+      const cuff=fore.finish(rig);
       const glove=batch();
       glove.ball(0,0,0,.066,.08,.075,dark);
       glove.ball(-s*.04,.022,-.023,.043,.04,.04,trim);
       glove.ball(0,.023,0,.069,.063,.071,deep);
-      const hand=glove.finish(root);
+      const hand=glove.finish(rig);
       const pole=batch();
       pole.rod([0,-.012,0],[0,.029,0],.008,.013,ink,6);
       pole.rod([0,.022,0],[0,.042,0],.055,.049,deep,8);
       pole.rod([0,.042,0],[0,.85,0],.009,.012,trim,6);
       pole.rod([0,.85,0],[0,1.065,0],.017,.02,dark,6);
       pole.rod([0,1.064,0],[0,1.078,0],.02,.02,trim,6);
-      const shaft=pole.finish(root);
+      const shaft=pole.finish(rig);
       sides.push({s,ski,lower,upper,sleeve,cuff,hand,shaft});
     }
+    fuse(root);
     const delta=new V(), ankle=new V(),knee=new V(),hip=new V(),shoulder=new V(),
       elbow=new V(),palm=new V(),tip=new V();
     function join(part,a,b) {
@@ -2870,8 +3186,19 @@ window.Mountain = (() => {
     function world(p,x,y,z) {
       p.set(x,y,z).applyQuaternion(torso.quaternion).add(torso.position);
     }
-    root.userData.animate = function (t,lean=0,air=0,tuck=0,throwAmount=0) {
-      const a=limit(air*1.25), c=limit(tuck), l=Math.max(-1,Math.min(1,lean)),
+    // Angles in degrees: spin to the right and flip forwards are positive.
+    // Fall, squash and grab run from 0 to 1.
+    const still={spin:0,flip:0,fall:0,squash:0,grab:0};
+    let reach=0, clock=0;
+    root.userData.animate = function (t,lean=0,air=0,tuck=0,throwAmount=0,pose=still) {
+      const {spin,flip,fall,squash}=pose, rad=Math.PI/180;
+      reach+=(pose.grab-reach)*(1-Math.exp(-14*Math.max(0,Math.min(.1,t-clock)))); clock=t;
+      // Curl up for a flip and pull the arms in for a spin.
+      const curl=Math.min(1,1.7*Math.abs(Math.sin(flip*rad*.5))), whirl=Math.min(1,1.5*Math.abs(Math.sin(spin*rad*.5)));
+      spinner.rotation.set(-flip*rad,-(spin+fall*64)*rad,fall*1.42);
+      spinner.position.y=pivot.y-fall*.5+fall*.09*Math.abs(Math.sin(t*13));
+      const a=limit(air*1.25)*(1-.75*curl)*(1-.45*whirl)*(1-.4*reach)+fall*.8,
+        c=limit(Math.max(tuck*(1-fall),curl,squash,reach*.8)), l=Math.max(-1,Math.min(1,lean))*(1-fall),
         th=limit(throwAmount), bend=Math.abs(l), bounce=.009*Math.sin(7.5*t)+.005*Math.cos(14.2*t);
       torso.position.set(.275*l,.91-.114*c-.077*bend-.069*a+bounce,.075+.07*c+.055*a);
       const pitch=-.36-.54*c-.17*a-.13*bend;
@@ -2879,16 +3206,21 @@ window.Mountain = (() => {
       head.rotation.set(-pitch*.78,.07*l-.115*th,.14*l,'YXZ');
       for(const {s,ski,lower,upper,sleeve,cuff,hand,shaft} of sides){
         const outside=Math.max(0,-s*l), lift=s>0 ? th : 0;
-        ski.position.set(s*(.172+a*.151),Math.abs(l)*.02+.04*a,s*.112*l+.053*s*a);
+        ski.position.set(s*(.172+a*.151),Math.abs(l)*.02+.04*a+.27*curl+(s>0?.2:.07)*reach,s*.112*l+.053*s*a);
         ski.rotation.set(.08*a+.082*s*a,-.205*l+.093*s*a,-.33*l-.24*s*a,'YXZ');
         ankle.set(0,.226,-.022).applyQuaternion(ski.quaternion).add(ski.position);
         world(hip,s*.111,.003,.016);
-        knee.set(s*(.166+.117*a)+.21*l, .566-.062*c-.035*bend+.02*outside+.013*a,
-          -.202-.07*c-.079*a+.06*s*l);
+        knee.set(s*(.166+.117*a)+.21*l, .566-.062*c-.035*bend+.02*outside+.013*a+.15*curl+(s>0?.12:.04)*reach,
+          -.202-.07*c-.079*a+.06*s*l-.13*curl-.08*reach);
         join(lower,ankle,knee); join(upper,knee,hip);
         world(shoulder,s*.22,.413,-.006);
         world(elbow,s*(.37+.123*outside+.148*a+.075*lift),.153+.082*c+.094*a+.157*lift,.027+.121*c-.181*lift);
         world(palm,s*(.381+.169*outside-.078*c+.31*a-.128*lift),.128+.222*c+.159*a+.234*lift,-.258+.27*c+.096*a-.219*lift);
+        if(s>0&&reach>.01){
+          // The right hand goes down to the edge of its ski.
+          tip.set(.1,.17,.02).applyQuaternion(ski.quaternion).add(ski.position);
+          palm.lerp(tip,reach*.92); elbow.lerp(delta.addVectors(shoulder,tip).multiplyScalar(.5).setX(delta.x+.17),reach*.85);
+        }
         join(sleeve,elbow,shoulder); join(cuff,palm,elbow);
         hand.position.copy(palm);
         // The pole pivots around the grip and keeps its basket off the snow.
@@ -3236,7 +3568,7 @@ window.fallbackView = function fallbackView(canvas,c) {
   const pi=Math.PI, tau=pi*2, navy='#102443', red='#fb263b', blue='#006cfa',
     white='#fffdf6', gold='#ffc31c', dark='#191e46', ice=night?'#89c0f1':'#fff5ed', orange='#ff5d19',
     shadow=night?'#00173d69':'#47397442', far=night?'#3558a2':range?'#cceaff':'#f4cfce';
-  const clamp = v=>Math.max(0,Math.min(1,v));
+  const clamp = v=>Math.max(0,Math.min(1,v)), within=(v,a,b)=>Math.max(a,Math.min(b,v));
   const noise = n=>{const x=Math.sin(n*78.233+1.46)*43758.5453;return x-Math.floor(x);};
   function poly(col,...xy) {
     g.beginPath();g.moveTo(xy[0],xy[1]);
@@ -3300,10 +3632,19 @@ window.fallbackView = function fallbackView(canvas,c) {
   if(night)trees.push(snag(11),snag(34));
 
   function skier(p,t) {
+    // Tricks turn about the waist. From behind, a spin narrows the figure and
+    // a flip shortens it, passing through upside down.
+    const fall=p.fall>0?clamp(p.fall/.38):0,rad=pi/180;
+    if(p.spin||p.flip||fall){
+      const wide=Math.cos(p.spin*rad),tall=Math.cos(p.flip*rad);
+      const least=v=>Math.sign(v||1)*Math.max(.22,Math.abs(v));
+      g.translate(0,-.72+fall*.4);g.rotate(fall*1.35);
+      g.scale(least(wide),least(tall));g.translate(0,.72);
+    }
     const seat=p.seat??p.index;
     const suit=seat?'#0cc6bd':'#f83036', shade=seat?'#167492':'#af1b43',
           stripe=seat?'#cd94ff':'#ffca24', light=seat?'#80ffeb':'#ff8b65',
-          l=p.lean, bend=p.tuck*.22 + Math.min(1,p.y*.35)*.16,
+          l=p.lean, bend=p.tuck*.22 + Math.min(1,p.y*.35)*.16 + (p.grabbing?.3:0) + (p.thump||0)*.5,
           wobble=p.stun>0?.07*Math.sin(29*t):0, hip=-.72+bend*.6;
     g.save();g.lineCap=g.lineJoin='round';
     for(const side of [-1,1]) {
@@ -3548,45 +3889,83 @@ window.fallbackView = function fallbackView(canvas,c) {
   }
 
   let W,H,F;
-  const route=c.path||((d,x=0)=>({x,z:-d,yaw:0}));
+  const route=c.path||((d,x=0)=>({x,z:-d,yaw:0,y:0,tilt:0,wall:0,grade:0}));
   const scenery=View.scenery(c);
   // Closer samples avoid angular joins at the tips of the skis. The far
   // section length grows with depth as its projection occupies fewer pixels.
   const stations=[-4,-3,-2,-1,0,1,2.3,4,6,8,10,13,16,19,22,25,29,33,37,41,45,50,55,60,65,70,76,82,88,95,102,109,116,124,132,140,150,160,172,185];
+  const calm=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function view(p,other,t) {
-    const line=.346*H, foot=.455*H, cx=W*.5-p.lean*W*.022, z=6.5;
+    const foot=.455*H, cx=W*.5-p.lean*W*.022, z=6.5;
     const eye=route(p.d,p.x*.975),yaw=route(p.d+7).yaw,co=Math.cos(yaw),si=Math.sin(yaw);
     const height=foot*z, farEdge=night?106:170;
+    // The camera rides the average of the snow under it and under the skier,
+    // rises on a jump, and tips part of the way down the hill. In this simple
+    // projection the tip becomes a shift of the horizon. F is pixels per metre
+    // at one metre, and height/F is how far the camera stands above the snow.
+    const base=(route(p.d,p.x).y+route(p.d-z,p.x).y)*.5+.3*Math.max(0,p.y-1);
+    const fall=(route(p.d-12).y-route(p.d+20).y)/32;
+    const line=.346*H-within(fall*(calm?.12:.3),-.1,.1)*H;
     // Camera coordinates for the centre and the across-piste unit vector.
     // Sample the entire cross-section once for all of its corduroy lines.
     function section(d){
       const v=route(p.d+d),dx=v.x-eye.x,dz=v.z-eye.z;
-      return {side:co*dx-si*dz,front:z-si*dx-co*dz,
+      return {side:co*dx-si*dz,front:z-si*dx-co*dz,up:v.y-base,tilt:v.tilt,wall:v.wall,
         right:Math.cos(v.yaw-yaw),forward:Math.sin(v.yaw-yaw)};
     }
+    // Screen height of the snow at x metres across a row.
+    const level=(row,x,inv)=>line+(height-(row.up+Run.bank(x,row.tilt,row.wall))*F)*inv;
     function project(row,x) {
       const depth=Math.max(.8,row.front+x*row.forward),r=F/depth;
-      return {depth,r,x:cx+(row.side+x*row.right)*r,y:line+height/depth};
+      return {depth,r,x:cx+(row.side+x*row.right)*r,y:level(row,x,1/depth)};
     }
     const ratio=420*W/line, sw=Math.min(1740,ratio);
     const crop=(2048-sw)*.442+.6*p.x-yaw*Math.min(465,(2048-sw)*.77);
     g.drawImage(sky,Math.max(0,Math.min(crop,2048-sw)),0,sw,420,0,0,W,line+1);
     rect(gradient(line,H,far,...(night?['#6992cd','#6d9dd2','#2a4f82']:['#c3d8f9','#e2eefe','#cfdffc'])),0,line,W,H-line);
     const rows=stations.map(section);
-    function trace(x,reverse=false){
-      for(let i=0;i<rows.length;i++){
-        const row=rows[reverse?rows.length-i-1:i];
+    // Walking away from the camera, snow can only be seen above everything
+    // nearer. Holding the highest point so far folds the far side of a brow
+    // on to its edge.
+    function outline(x){
+      let top=Infinity;
+      return rows.map(row=>{
         const inv=1/Math.max(.8,row.front+x*row.forward);
-        const px=cx+(row.side+x*row.right)*F*inv, py=line+height*inv;
-        if(i===0&&!reverse)g.moveTo(px,py);else g.lineTo(px,py);
+        top=Math.min(top,level(row,x,inv));
+        return [cx+(row.side+x*row.right)*F*inv,top];
+      });
+    }
+    function trace(x,reverse=false){
+      const edge=outline(x);
+      if(reverse)edge.reverse();
+      edge.forEach(([px,py],i)=>{if(i===0&&!reverse)g.moveTo(px,py);else g.lineTo(px,py);});
+    }
+    // The skyline that hides something standing d metres ahead.
+    function skyline(d,x){
+      let top=Infinity;
+      for(let i=0;i<rows.length&&stations[i]<d-.5;i++){
+        const row=rows[i];
+        top=Math.min(top,level(row,x,1/Math.max(.8,row.front+x*row.forward)));
       }
+      return top;
     }
     function strip(a,b,colour){
       g.beginPath();trace(a);trace(b,true);g.closePath();g.fillStyle=colour;g.fill();
     }
+    // Solid snow first, then each stretch lit by how it faces the low sun.
+    const rim=[outline(-13),outline(13)];
+    const top=Math.min(...rim.map(edge=>edge[edge.length-1][1]));
+    strip(-13,13,gradient(top,H,...(night?['#5c86c4','#6d9dd2','#2a4f82']:['#d3def6','#e2eefe','#cfdffc'])));
+    for(let i=rows.length-1;i>0;i--){
+      const light=route(p.d+(stations[i]+stations[i-1])*.5).grade-.11;
+      const [a,b]=[rim[0][i-1],rim[1][i-1]],[q,r]=[rim[0][i],rim[1][i]];
+      if(a[1]-q[1]<.4&&b[1]-r[1]<.4)continue;
+      poly((light>0?night?'rgba(196,232,255,':'rgba(255,236,204,':night?'rgba(6,20,64,':'rgba(58,84,164,')
+        +Math.min(.42,Math.abs(light)*(light>0?1.7:2.2)).toFixed(3)+')',a[0],a[1]+.6,b[0],b[1]+.6,r[0],r[1],q[0],q[1]);
+    }
     for(const s of [-1,1]){
-      const outside=s>0?W+1:-1;
-      g.beginPath();trace(s*13);g.lineTo(outside,line);g.lineTo(outside,H);g.closePath();
+      const outside=s>0?W+1:-1, edge=rim[s>0?1:0];
+      g.beginPath();trace(s*13);g.lineTo(outside,edge[edge.length-1][1]-.012*H);g.lineTo(outside,H);g.closePath();
       g.fillStyle=night?'#395787':'#9baad5';g.fill();
       strip(s*4.35,s*13,night?'#10265e34':'#3f558f1d');
       strip(s*13,s*13.42,ice);
@@ -3606,7 +3985,7 @@ window.fallbackView = function fallbackView(canvas,c) {
         const d=4*k+4*noise(91*k+j)-p.d, x=(noise(182*k+.5*j)-.5)*26;
         if(d< -2)continue;
         const a=project(section(d),x);
-        if(a.x<0||a.x>W)continue;
+        if(a.x<0||a.x>W||a.y>skyline(d,x)+.5)continue;
         const b=project(section(d+.27+noise(j+47*k)*1.68),x);
         poly(j%3?'#ffffff63':'#25519434',a.x-.03*a.r,a.y,b.x,b.y,a.x+.04*a.r,a.y);
       }
@@ -3639,10 +4018,19 @@ window.fallbackView = function fallbackView(canvas,c) {
       if(o.d< -2)continue;
       const {r,y,x}=o.projected;
       if(x<-15*r||x>W+15*r)continue;
+      // Anything beyond a brow shows only above its edge.
+      const hidden=o.d>2?skyline(o.d,within(o.x,-13,13)):Infinity;
+      if(y-(o.h||10)*r>hidden)continue;
+      const cut=y>hidden+1;
+      if(cut){g.save();g.beginPath();g.rect(0,0,W,hidden);g.clip();}
+      stand(o,r,x,y);
+      if(cut)g.restore();
+    }
+    function stand(o,r,x,y){
       g.globalAlpha=clamp((farEdge-o.d)/(night?75:105));
       if(o.h) {
         const size=o.h*r;
-        if(x+size*.23<0||x-size*.23>W)continue;
+        if(x+size*.23<0||x-size*.23>W)return;
         oval(shadow,x,y,size*.21,size*.028);
         const tw=5*size/12;
         g.drawImage(trees[o.snag?3+Math.abs(o.tr)%2:Math.abs(o.tr)%3],x-tw/2,y-size,tw,size);
@@ -3714,7 +4102,7 @@ window.fallbackView = function fallbackView(canvas,c) {
     }
     const {x,y}=project(section(0),p.x),r=Math.min(.122*H,Math.max(.092*H,F/z));
     oval(shadow,x,y+.058*r,.72*r,.226*r);
-    if(p.y===0) {
+    if(p.y<.1&&!p.fall) {
       for(const side of [-1,1]){
         const xx=x+side*r*.219, end=xx-r*(p.lean*1.38-side*.126);
         stroke(night?'#20377778':'#465f9f66',r*.064,xx,y,end,H);
@@ -4176,8 +4564,9 @@ window.fallbackView = function fallbackView(canvas,c) {
 
  function keys(index){
    const device=Input.label(index),both=device==='Keys + Pad',pad=device.includes('Pad'),arrows=device==='Arrows';
-   if(!pad&&window.TouchSki?.enabled)return {device:'Touch',fire:'FLARE',jump:'JUMP'};
-   return {device,fire:both?'F / □ / X':pad?'□ / X':arrows?'SLASH':'F / CLICK',jump:both?'SPACE / × / A':pad?'× / A':arrows?'R SHIFT':'SPACE',throwKey:pad?'R2 / RT':arrows?'R SHIFT':'SPACE'};
+   if(!pad&&window.TouchSki?.enabled)return {device:'Touch',fire:'FLARE',jump:'JUMP',trick:'HOLD JUMP + SLIDE'};
+   return {device,fire:both?'F / □ / X':pad?'□ / X':arrows?'SLASH':'F / CLICK',jump:both?'SPACE / × / A':pad?'× / A':arrows?'R SHIFT':'SPACE',throwKey:pad?'R2 / RT':arrows?'R SHIFT':'SPACE',
+     trick:both?'HOLD JUMP + PUSH A WAY':pad?'HOLD × / A + STICK':arrows?'HOLD ENTER + ARROWS':'HOLD SPACE + A D W S'};
  }
  function hint(p,key){
    const {c}=p;
@@ -4187,7 +4576,8 @@ window.fallbackView = function fallbackView(canvas,c) {
    for(const q of Run.rowsAhead(p,Math.max(5,p.v)*1.48)){
      const seconds=(q.d-p.d)/Math.max(5,p.v);
      if(seconds<=0||seconds>1.48)continue;
-     if(q.type==='boulder'){
+     // A long flight may pass clean over the top.
+     if(q.type==='boulder'&&Run.loft(p,seconds)<3.7){
        const cross=Run.rowX(q,p,seconds);
        if(Math.abs(cross-p.x)<2.5){
          // Leave 2.5 m of clearance and avoid a nudge towards a piste edge.
@@ -4195,12 +4585,17 @@ window.fallbackView = function fallbackView(canvas,c) {
          return warning(right?'DODGE RIGHT  ›':'‹  DODGE LEFT');
        }
      }
-     if(q.type==='log'&&seconds<.94&&Math.abs(q.x-p.x)<2.55&&p.y===0&&!p.stun)
+     if(q.type==='log'&&seconds<.94&&Math.abs(q.x-p.x)<2.55&&p.y<.1&&!p.stun&&!p.fall)
        return warning(key.device==='Touch'?'TAP JUMP':'LOG!   JUMP   '+key.jump);
    }
    if(c.night&&p.gap<12&&p.flares&&!p.cool)
      return warning(p.level===0?'AUTO FLARE AT 6 m':key.device==='Touch'?'TAP FLARE':'FIRE FLARE   '+key.fire);
-   if(p.noteTime>0)return [p.notice.toUpperCase(),fade,p.noteType==='bad'?red:p.noteType==='warn'?white:teal];
+   if(p.teach&&!p.axis&&!p.grabbing&&!p.lock){
+     // Taught once, on the way to a big jump and in the first half of it.
+     const ramp=!p.air&&Run.rowsAhead(p,p.v*1.1).find(q=>q.type==='ramp'&&Math.abs(q.x-p.x)<2.8);
+     if(ramp||p.big&&p.air<1.1)return ['TRICK:  '+key.trick,gold,ink];
+   }
+   if(p.noteTime>0)return [p.notice.toUpperCase(),fade,p.noteType==='bad'?red:p.noteType==='warn'?white:p.noteType==='trick'?gold:teal];
    const next=Run.nextMark(p), distance=next&&Math.ceil(next.d-p.d);
    if(next&&c.targets&&distance<=50)return ['RANGE '+(next.id+1)+'   ·   AUTO STOP',fade,gold];
    if(next&&!c.targets&&distance<=62){
@@ -4252,9 +4647,10 @@ window.fallbackView = function fallbackView(canvas,c) {
        const y=.32*H+Math.sin(j*91.34)*H*.72*(f+.2);
        rect(x,y,r,r*(1+p.v*.037),'#ffffffad');
      }
-     if(p.stun||c.night&&p.gap<12||p.boost>.2){
+     const fast=p.boost>.2||p.kick>.1,hurt=p.stun||p.fall;
+     if(hurt||c.night&&p.gap<12||fast){
        const v=g.createRadialGradient(W*.5,H*.5,0,W*.5,H*.5,Math.hypot(W,H)*.5);
-       v.addColorStop(.5,'#ffffff00');v.addColorStop(1,p.stun?'#ff674c88':c.night&&p.gap<12?'#ff403362':'#9bfbff68');
+       v.addColorStop(.5,'#ffffff00');v.addColorStop(1,hurt?'#ff674c88':c.night&&p.gap<12?'#ff403362':'#9bfbff68');
        rect(0,0,W,H,v);
      }
      if(c.night&&p.flash>0){
@@ -4414,13 +4810,17 @@ window.fallbackView = function fallbackView(canvas,c) {
            label(extra,bx+tw+87,offset+17,17,white,'center',140,true);
          }
        }
-       if(p.boost>.2){plaque(left+10,offset-29,100,26,gold);label('BOOST',left+56,offset-16,17,ink,'center');}
+       if(fast){plaque(left+10,offset-29,100,26,gold);label('BOOST',left+56,offset-16,17,ink,'center');}
      }
      if(cue&&!framed){
        const [message,bg,fg]=cue;
        const ww=Math.min(W*.51,Math.max(154,message.length*14+35)),middle=W*(slim&&c.night?.40:.5);
-       plaque(middle-ww*.5+2,H*.222,ww,39,bg);
-       label(message,middle,H*.222+20,20,fg,'center',ww-22,true);
+       // A skier high in the air needs the usual place, so move up when the
+       // space above is free.
+       const free=slim?!c.night:!(banner>0),usual=H*.222;
+       const y=free?usual+Math.min(0,(slim?114:Math.max(65,H*.1))-usual)*Run.clamp((p.y-1)/1.5,0,1):usual;
+       plaque(middle-ww*.5+2,y,ww,39,bg);
+       label(message,middle,y+20,20,fg,'center',ww-22,true);
      }
      if(p.ended){
        rect(0,0,W,H,'#06152d55');
@@ -4489,6 +4889,7 @@ window.fallbackView = function fallbackView(canvas,c) {
    const parts=new Set();
    scene.traverse(o=>{
      if(o.geometry)parts.add(o.geometry);
+     if(o.skeleton)parts.add(o.skeleton);
      if(o.material){parts.add(o.material);if(o.material.map)parts.add(o.material.map);}
    });
    parts.forEach(m=>m.dispose());
@@ -4797,7 +5198,9 @@ window.fallbackView = function fallbackView(canvas,c) {
    const racers=[Characters.skier(0),Characters.skier(1)],feet=[shadow(2,3.5),shadow(2,3.5)];
    const yeti=Characters.snowy(),yetiShadow=shadow(3.6,2.9);
    scene.add(...racers,yeti);
-   const spin=new T.Quaternion(),turn=new T.Euler();
+   const spin=new T.Quaternion(),turn=new T.Euler(),pose={spin:0,flip:0,fall:0,squash:0,grab:0};
+   // Hills move the horizon. Keep it quiet for anyone who asks their device to.
+   const calm=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
    const N=88,pointGeo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(N*3),3);
    pointGeo.setAttribute('position',pos);
    const spray=new T.Points(pointGeo,new T.PointsMaterial({size:.18,transparent:true,map:soft,depthWrite:false,opacity:.88}));
@@ -4857,16 +5260,25 @@ window.fallbackView = function fallbackView(canvas,c) {
        m.position.set(line.x,line.y+height+.04,line.z);
        lie(m,line);
        m.quaternion.multiply(spin.setFromEuler(turn.set(o.stun*.24,-o.lean*.19,-o.stun*.24*Math.sin(t*19),'YXZ')));
-       m.userData.animate(t,o.lean,o.y,o.tuck,o.flight*3);
-       place(s,c.path(o.d-.12,o.x),.05,true);s.material.opacity=.7-height*.14;
+       pose.spin=o.spin;pose.flip=o.flip;pose.grab=o.grabbing?1:0;
+       pose.fall=o.fall>0?clamp(([0,0,1.2,1.6][o.level]-o.fall)/.16,0,1)*clamp(o.fall/.38,0,1):0;
+       pose.squash=o.thump>0?Math.sin(o.thump/.5*Math.PI)*clamp(o.impact/8,0,1):0;
+       m.userData.animate(t,o.lean,o.y,o.tuck,o.flight*3,pose);
+       // The shadow marks where the skis will come down, so it must never
+       // fade away. It draws in a little instead.
+       const aloft=clamp(height/3,0,1);
+       place(s,c.path(o.d-.12,o.x),.05,true);s.material.opacity=.7-.14*aloft;s.scale.setScalar(1-.3*aloft);
      }
-     spray.visible=p.v>6&&p.y<.25;
+     // Landings throw up a burst, and a wipeout ploughs through the snow.
+     const burst=p.fall>0?clamp(p.fall,.35,1):p.thump>0?p.thump*2*clamp(p.impact/8,.3,1):0;
+     spray.visible=(p.v>6||burst>0)&&p.y<.25;
      if(spray.visible){
        place(spray,at,0);lie(spray,at);
-       const scale=.35+Math.abs(p.lean)*.6+p.stun;
+       spray.material.size=.18+.16*burst;
+       const scale=.35+Math.abs(p.lean)*.6+p.stun+burst*1.5,wide=1+burst*2.6;
        for(let j=0;j<N;j++){
          const f=(j/N+t*(2.33+(j%5)*.15))%1,side=j%2===0?1:-1;
-         const x=side*(.26+f*(.6+Math.cos(j*31)*.4))-p.lean*f*1.46;
+         const x=side*(.26+f*(.6+Math.cos(j*31)*.4)*wide)-p.lean*f*1.46;
          pos.setXYZ(j,x,.09+Math.sin(f*Math.PI)*scale*(.75+.4*Math.sin(j*9)),.37+f*2.6);
        }
        pos.needsUpdate=true;
@@ -4881,15 +5293,19 @@ window.fallbackView = function fallbackView(canvas,c) {
        place(yeti,line,.04);place(yetiShadow,line,.025,true);
        yeti.rotation.y-=.32;yeti.userData.animate(t,.4,0,0,p.caught?1:0);
      }
-     const shake=p.stun*.12*Math.sin(52*t);
-     cam.aspect=aspect;cam.fov=(split?61:54)+Math.min(p.v/7,4.6);cam.updateProjectionMatrix();
+     const shake=calm?0:Math.min(.8,p.stun+p.fall*.45)*.12*Math.sin(52*t);
+     cam.aspect=aspect;cam.fov=(split?61:54)+Math.min(p.v/7,4.6);
      const angle=Math.atan(.32*Math.tan(cam.fov*Math.PI/360));
-     const back=split?5.85:6.17,side=-p.lean*.42+shake;
+     // On a big jump, widen, rise and draw back to keep both the skier and the
+     // shadow that marks the landing in view, clear of the speed display.
+     const high=Math.max(0,p.y-1);
+     cam.fov+=6*Math.min(1,high/4);cam.updateProjectionMatrix();
+     const back=(split?5.85:6.17)+.5*high+.04*high*high,side=-p.lean*.42+shake;
      // Ride the average of the snow at the skier and under the camera, and look
      // part of the way down the hill. Following it fully would hide the slope.
      const under=c.path(p.d-back,p.x).y, fall=Math.atan((c.path(p.d-12).y-c.path(p.d+20).y)/32);
-     cam.position.set(at.x+back*sn+side*cs,(at.y+under)*.5+3.38+p.y*.21+.5*Math.max(0,p.y-1.2)+.04*Math.sin(t*4)*p.v/30,at.z+back*cs-side*sn);
-     cam.rotation.set(-angle-fall*.45,heading,-p.lean*.038+shake*.22,'YXZ');
+     cam.position.set(at.x+back*sn+side*cs,(at.y+under)*.5+3.38+p.y*.21+.8*high+.04*Math.sin(t*4)*p.v/30,at.z+back*cs-side*sn);
+     cam.rotation.set(-angle-fall*(calm?.2:.45)-(calm?.025:.04)*high,heading,calm?0:-p.lean*.038+shake*.22,'YXZ');
      if(p.caught){
        // He slides into the camera with a grin. No collision with the skier.
        const approach=1-Math.pow(1-clamp((p.endAge||0)/.86,0,1),3);
@@ -4970,9 +5386,11 @@ window.fallbackView = function fallbackView(canvas,c) {
   const session=new Map();
   let temporary=false;
   function key(mode,level,assist,split,who){
+    // v5 began with the hills and tricks. Times from the flat runs (v4) stay
+    // in storage untouched, but they can't be compared.
     // Keep the old solo key. A simultaneous downhill race has a fixed 65 s
     // par for both players, so its speed bonuses need a separate table.
-    return 'snowy.1.v4.'+mode+'.'+level+(mode==='targets'?'.'+assist:'')+
+    return 'snowy.1.v5.'+mode+'.'+level+(mode==='targets'?'.'+assist:'')+
       (mode==='race'&&split?'.split':'')+(who?'.p'+who:'');
   }
   function load(k){
@@ -5039,7 +5457,10 @@ window.fallbackView = function fallbackView(canvas,c) {
     p.savedCount=p.sections.length;
     p.recorded=p.ended;
   }
-  window.SkiRecords={read,attach,update,get temporary(){return temporary;}};
+  function restarted(){
+    try{return Object.keys(localStorage).some(k=>k.startsWith('snowy.1.v4.'));}catch{return false;}
+  }
+  window.SkiRecords={read,attach,update,restarted,get temporary(){return temporary;}};
 })();
 
 </script>
@@ -5141,6 +5562,8 @@ window.fallbackView = function fallbackView(canvas,c) {
      <p><b>Tip forward</b> to tuck. Lift the top edge to brake. Pause and resume to set a new centre.</p>
      <p><b>Steer</b> with your left thumb on the round pad. Slide up to tuck and go faster, down to slow down.</p>
      <p><b>Jump</b> over logs with your right thumb. Take yellow ramps for a boost.</p>
+     <p><b>Tricks</b> · In the air, hold Jump and slide your thumb. Left or right spins, up or down flips, and holding still grabs the ski. Let go to straighten up before you land.</p>
+     <p><b>Land it</b> for extra speed and points. Cruise always lands safely. Sport wobbles if you are not level. Expert and Black wipe out.</p>
      <p><b>Downhill Dash</b> gets tighter every 500 m. Three gates in a row earn a boost and 100 extra points.</p>
      <p><b>Snowball Blitz</b> stops at each range. Tap the targets to throw. Clear all five for 1,000 extra points.</p>
      <p><b>Escape Snowy</b> for as many metres as you can. Collect lanterns and tap Flare to push him back.</p>
@@ -5152,13 +5575,14 @@ window.fallbackView = function fallbackView(canvas,c) {
        <tr><td>Tuck</td><td>W or ↑</td><td>R2 / RT or up</td></tr>
        <tr><td>Brake</td><td>S or ↓</td><td>L2 / LT or down</td></tr>
        <tr><td>Jump</td><td>Space or right click</td><td>Cross / A</td></tr>
+       <tr><td>Trick</td><td>In the air, hold jump + A / D to spin, W / S to flip</td><td>Hold Cross / A + stick or D-pad</td></tr>
        <tr><td>Aim</td><td>Mouse, WASD or arrows</td><td>Either stick · L2 / LT for fine aim</td></tr>
        <tr><td>Throw</td><td>Space, F or click</td><td>R2 / RT, Square / X or R1 / RB</td></tr>
        <tr><td>Flare</td><td>F or left click</td><td>Square / X or R1 / RB</td></tr>
        <tr><td>Pause</td><td>Esc or P</td><td>Options / Start</td></tr>
        </tbody></table>
-       <div class="help">Steer into bends at the yellow arrows. At the range, release the tuck trigger, then squeeze it to throw.</div>
-       <p class="help"><span class="yellow">Sharing a keyboard?</span> P1 uses WASD and Space. P2 uses the arrows and right Shift. The jump key throws at the range.</p>
+       <div class="help">Let go of a trick to straighten up before landing. Cruise always lands safely, Sport wobbles, Expert and Black wipe out. Steer into bends at the yellow arrows. At the range, release the tuck trigger, then squeeze it to throw.</div>
+       <p class="help"><span class="yellow">Sharing a keyboard?</span> P1 uses WASD and Space. P2 uses the arrows and right Shift or Enter. The jump key throws at the range.</p>
        <div class="settings">${control(s)}${rumble(s)}${Input.pads()?'<button class="toggle" data-id="map0">Set Pad 1 buttons</button>'+(Input.pads()>1?'<button class="toggle" data-id="map1">Set Pad 2 buttons</button>':''):'<span>Press a controller button to connect</span>'}</div>
        <div class="hint">${s.calNote||'Cross / A selects. Circle / B goes back.'}</div>
        </div>${strip(s)}`;
@@ -5189,7 +5613,7 @@ window.fallbackView = function fallbackView(canvas,c) {
  function setup(s){
    const mode=s.mode;
    const intro={
-     race:'Earn a point per metre. Gates narrow every 500 m. Every three in a row earns a boost and 100 extra points.',
+     race:'Earn a point per metre. Gates narrow every 500 m. Three in a row earns a boost and 100 extra points. Land tricks for more speed.',
      targets:(hasPad(s)?'Aim with either stick. Hold L2 / LT for fine aim. Release R2 / RT after skiing, then squeeze to throw.':mobile()?'Tap to hit the targets before time runs out.':'Aim with the movement keys and press Space, or point and click.')+' Hit all five for a 1,000-point bonus.',
      chase:'Your score is the distance you ski before Snowy catches you. Grab lanterns to refill your flares and keep him back.'
    };
@@ -5203,12 +5627,13 @@ window.fallbackView = function fallbackView(canvas,c) {
      const rules=mode==='race'?`+20 pts per second under ${s.n===1?Run.parTimes[l]:Run.parTimes[1]} s · Miss a gate, add 2 s`:
        mode==='targets'?`${l?'Moving targets':'Moving from level 2'} · ${seconds}, ${seconds-1} and ${seconds-2} seconds`:
        ['Big head start · Flares fire automatically in danger','30 m head start · Fire flares manually','25 m head start · Faster pursuit','21 m head start · Snowy closes fastest'][l];
+     const landing=['Tricks always land safely','Bad landings wobble','Bad landings wipe out','Bad landings wipe out'][l];
      const use=tilting(s)?'Tilt':mobile()&&!Input.label(i).includes('Pad')?'Touch':Input.label(i),button=use==='Arrows'?'/':use.startsWith('Pad')?'Square / X':use.includes('Pad')?'F or Square / X':'F or click';
      const key=mode==='race'?'':use.includes('Pad')?(mode==='targets'?'Throw · R2 / RT':'Flare · Square / X'):mobile()?(mode==='chase'?'Tap Flare':'Tap targets'):mode==='chase'?'Fire · '+button:'Throw · '+(use==='Arrows'?'Right Shift':'Space');
      return `<div class="skier-option" style="--p:${i?'#75f2eb':'#ffda55'}">
         <div class="skier-name">${s.trial?'Both players':s.n===1?'Solo':'Player '+(i+1)} &nbsp; / &nbsp; ${use} <span style="float:right">${key}</span></div>
         <div class="settings">${setting('level'+i,'Difficulty',Run.levels[l])}${mode==='targets'?setting('assist'+i,'Aim assist',Run.assists[a]):''}</div>
-        <div class="hint">${rules}${s.n===1&&s.best?.score?' <b class="yellow"> · Best '+(s.trial&&mode==='race'?clock(s.best.fast):points(s.best.score,mode))+'</b>':''}</div>
+        <div class="hint">${rules} · ${landing}${s.n===1&&s.best?.score?' <b class="yellow"> · Best '+(s.trial&&mode==='race'?clock(s.best.fast):points(s.best.score,mode))+'</b>':''}</div>
      </div>`;
    }).join('');
    return `<div class="inner setup">${location}<h1>${events[mode]}</h1><div class="help">${intro[mode]}</div>
@@ -5239,7 +5664,7 @@ window.fallbackView = function fallbackView(canvas,c) {
       <table class="scoreboard"><thead><tr><th>${race?'Section':night?'Challenge':'Stage'}</th><th>${night?'Distance':'High score'}</th>${night?'':'<th>'+(race?'Fastest':'Time')+'</th>'}</tr></thead>
        <tbody>${night?'':[0,1,2].map(i=>row(r?.sections[i],i)).join('')}${row(r,-1)}</tbody>
       </table>
-      <div class="help">${r?note:'No records for these settings yet. Complete '+(night?'a chase':'a level')+' to set the first one.'}</div>
+      <div class="help">${r?note:(SkiRecords.restarted()?'Records started afresh when the hills arrived. ':'No records for these settings yet. ')+'Complete '+(night?'a chase':'a level')+' to set the first one.'}</div>
       <div class="hint">${SkiRecords.temporary?'Storage unavailable. Records last until you close this page.':'Saved on this device. Solo runs count as Player 1.'}</div>
       </div>${strip(s)}`;
  }
@@ -5262,7 +5687,7 @@ window.fallbackView = function fallbackView(canvas,c) {
     const data=players.map((p,i)=>`<div>
       <span class="place" style="color:${i?'#76f9ff':'#ffd543'}">${b?'Player '+(i+1):c.night?'Distance':'Score'} · ${Run.levels[p.level]}</span>
       <strong>${timed?clock(Run.adjusted(p)):points(Run.score(p),c.mode)}</strong>
-      <small>${c.targets?p.hits+'/15 hits · '+p.shots+' throws':c.night?p.hits+' lanterns · '+p.fired+' flares':p.hits+'/32 gates · +'+p.penalty+' s'} · ${timed?points(Run.score(p),c.mode):clock(Run.adjusted(p))}</small>
+      <small>${c.targets?p.hits+'/15 hits · '+p.shots+' throws':c.night?p.hits+' lanterns · '+p.fired+' flares':p.hits+'/32 gates · +'+p.penalty+' s'}${p.tricks?' · '+p.tricks+(p.tricks>1?' tricks':' trick'):''} · ${timed?points(Run.score(p),c.mode):clock(Run.adjusted(p))}</small>
       ${c.night?'':`<div class="progression">${p.sections.map((x,j)=>{
         const other=b?players[1-i].sections[j]:null;
         const better=other?(timed?x.time<other.time:x.score>other.score):p.sectionRecords[j]?.high;
@@ -5273,7 +5698,7 @@ window.fallbackView = function fallbackView(canvas,c) {
     </div>`).join('');
     const best=s.best?.score?`${s.isRecord?'<span class="yellow">New personal best</span>':'Best'} · ${points(s.best.score,c.mode)}${c.mode==='race'?' · Fastest '+clock(s.best.fast):''}`:'';
     const note=b?(c.night?'Both caught. The longest escape wins.':timed?'Fastest adjusted time wins. Points break a tie.':'Highest score wins. Time breaks a tie.'):best;
-    const detail=!b&&c.mode==='race'?'Speed bonus +'+Run.timeBonus(a)+' · ':'';
+    const detail=b?'':(c.mode==='race'?'Speed bonus +'+Run.timeBonus(a)+' · ':'')+(a.top?(a.style?'Tricks +'+a.style+', best ':'Best trick ')+a.top.name+' · ':'');
     return `<div class="sheet results finish-sheet"><div class="place">${events[c.mode]} · ${s.trial?'Time trial':c.night?'Endless chase':'3 levels'}</div>
       <h1>${title}</h1><div class="ranks">${data}</div>
       <div class="hint">${detail}${note}${SkiRecords.temporary?' · Session only':''}</div>
@@ -5300,7 +5725,7 @@ window.fallbackView = function fallbackView(canvas,c) {
    if(Number.isInteger(saved)&&saved>=1&&saved<=5)SkiTilt.setSensitivity(saved);
  }
  const layouts=['auto','keyboard','pad'];
- const s={page:'home',n:1,mode:'race',levels:phone?[0,0]:[2,0],assists:phone?[2,2]:[1,2],layout:'auto',muted:get('muted',false)===true,players:[],reason:'',best:null,isRecord:false,
+ const s={page:'home',n:1,mode:'race',levels:phone?[0,0]:[1,0],assists:phone?[2,2]:[1,2],layout:'auto',muted:get('muted',false)===true,players:[],reason:'',best:null,isRecord:false,
    trial:false,seat:0,first:null,board:null};
  for(const [key,max] of [['levels',3],['assists',2]]){
    const saved=get(key,null);
@@ -5309,9 +5734,15 @@ window.fallbackView = function fallbackView(canvas,c) {
  const layout=get('device','auto');if(layouts.includes(layout))s.layout=layout;
  audio.mute(s.muted);
  Input.configure(s.n,s.layout);
- let focus=0,items=[],returnPage='home',view=null,t=0,countdown=0,endWait=0,last=0,padCount=0,ticket=0,loading=false;
+ let focus=0,items=[],returnPage='home',view=null,t=0,countdown=0,endWait=0,last=0,padCount=0,ticket=0,loading=false,okAfter=0;
+ // Show how to do a trick until somebody lands one on this device.
+ let tricked=get('tricked',false)===true;
  function fx(event,racer){
    audio.fx(event,racer);
+   if(event==='trick'&&!tricked){
+     put('tricked',tricked=true);
+     for(const p of s.players)p.teach=0;
+   }
    if(racer&&typeof racer.index==='number')Input.feedback(racer.index,event);
  }
  const motionInUse=()=>phone&&s.n===1&&SkiTilt.selected&&
@@ -5347,6 +5778,8 @@ window.fallbackView = function fallbackView(canvas,c) {
  }
  function setPage(name,selected=0){
     const lastPage=s.page;s.page=name;
+    // The jump button also confirms. Don't let the last jump skip the results.
+    if(lastPage==='play'&&(name==='result'||name==='handoff'))okAfter=performance.now()+500;
     const inGame=['play','pause','result','handoff'].includes(name);
     const running=name==='play';
     TouchSki.clear();
@@ -5431,6 +5864,7 @@ window.fallbackView = function fallbackView(canvas,c) {
         s.players=Array.from({length:s.n},(_,i)=>Run.racer(i,c,s.levels[i],s.assists[i]));
         for(const p of s.players){
           p.trial=s.trial;p.seat=s.trial?seat:p.index;
+          p.teach=tricked?0:2;
           if(s.n===2&&mode==='race')p.par=Run.parTimes[1];
           SkiRecords.attach(p,s.n===2);
           if(s.trial&&seat===1){
@@ -5457,6 +5891,8 @@ window.fallbackView = function fallbackView(canvas,c) {
  }
  function pause(reason=''){
     if(s.page!=='play'||loading||s.players.every(p=>p.ended))return;
+    // Nobody can hold a trick through a pause, so nobody is judged on it.
+    s.players.forEach(Run.steady);
     audio.mode('pause');s.reason=reason;setPage('pause');
  }
  function resume(){
@@ -5566,7 +6002,7 @@ window.fallbackView = function fallbackView(canvas,c) {
       const id=items[focus]?.dataset.id;
       if(key==='back'){back();break;}
       if(key==='pause'&&s.page==='pause'){resume();break;}
-      if(key==='ok'){if(id)action(id);break;}
+      if(key==='ok'){if(id&&performance.now()>=okAfter)action(id);break;}
       if(key==='left'||key==='right'){
         const dir=key==='left'?-1:1;
         if(id==='sensitivityUp'||id==='sensitivityDown')action(dir>0?'sensitivityUp':'sensitivityDown');
@@ -5581,6 +6017,10 @@ window.fallbackView = function fallbackView(canvas,c) {
  panel.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)action(b.dataset.id,e.target.closest('[data-prev]')?.dataset.prev==='1'?-1:1);});
  pauseBtn.innerHTML=Menu.glyph('pause');pauseBtn.addEventListener('click',()=>pause());
  window.addEventListener('blur',()=>pause('Window inactive'));
+ // The graphics chip can be taken away at any time, mostly on phones. Three.js
+ // rebuilds the picture itself, but the run must not carry on unseen.
+ game.addEventListener('webglcontextlost',()=>pause('Graphics interrupted'));
+ game.addEventListener('webglcontextrestored',()=>requestAnimationFrame(()=>{if(view&&s.page!=='play')drawRun();}));
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause('Window inactive');last=performance.now();});
  window.addEventListener('pointerdown',audio.unlock);
  window.addEventListener('keydown',e=>{
@@ -5607,7 +6047,7 @@ window.fallbackView = function fallbackView(canvas,c) {
     }else{
       const steps=Math.max(1,Math.ceil(dt*120));
       for(const p of s.players){
-        if(p.ended){p.endAge=(p.endAge||0)+dt;continue;}
+        if(p.ended){p.endAge=(p.endAge||0)+dt;Run.coast(p,dt);continue;}
         const input={...Input.read(p.index)};
         // A held key, stick, mouse or thumb always wins over a sensor.
         if(tilt&&!p.range){
@@ -5618,7 +6058,7 @@ window.fallbackView = function fallbackView(canvas,c) {
         for(let j=0;j<steps;j++){
           const atRange=!!p.range;
           Run.step(p,input,dt/steps,fx);
-          if(atRange!==!!p.range){input.aimX=input.aimY=input.steer=input.tuck=input.brake=0;input.pointer=null;}
+          if(atRange!==!!p.range){input.aimX=input.aimY=input.steer=input.tuck=input.brake=0;input.pointer=null;input.jumpHeld=false;}
           input.jump=input.shoot=false;
         }
         SkiRecords.update(p);
