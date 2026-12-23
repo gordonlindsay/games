@@ -2310,6 +2310,7 @@ LANG_WORDS.es = {
   "Warning":"Aviso",
   "First game for {0}":"Primer partido de {0}",
   "{0} reaches {1} games":"{0} llega a {1} partidos",
+  "Tired and Spent play below their best. A Knock misses the next game.":"Cansado y Agotado rinden por debajo de su nivel. Tocado se pierde el próximo partido.",
   "{0} takes a knock and misses the next game":"{0} sufre un golpe y se pierde el próximo partido",
   "The board is pleased.":"La directiva está contenta.",
   "The board expected more.":"La directiva esperaba más.",

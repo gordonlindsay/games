@@ -2532,6 +2532,7 @@ LANG_WORDS.fr = {
   "Warning":"Avertissement",
   "First game for {0}":"Premier match pour {0}",
   "{0} reaches {1} games":"{0} atteint {1} matchs",
+  "Tired and Spent play below their best. A Knock misses the next game.":"Fatigué et Épuisé jouent sous leur niveau. Touché manque le prochain match.",
   "{0} takes a knock and misses the next game":"{0} est touché et manque le prochain match",
   "The board is pleased.":"Les dirigeants sont satisfaits.",
   "The board expected more.":"Les dirigeants attendaient mieux.",
@@ -4961,6 +4962,7 @@ LANG_WORDS.es = {
   "Warning":"Aviso",
   "First game for {0}":"Primer partido de {0}",
   "{0} reaches {1} games":"{0} llega a {1} partidos",
+  "Tired and Spent play below their best. A Knock misses the next game.":"Cansado y Agotado rinden por debajo de su nivel. Tocado se pierde el próximo partido.",
   "{0} takes a knock and misses the next game":"{0} sufre un golpe y se pierde el próximo partido",
   "The board is pleased.":"La directiva está contenta.",
   "The board expected more.":"La directiva esperaba más.",
@@ -7390,6 +7392,7 @@ LANG_WORDS.it = {
   "Warning":"Avvertimento",
   "First game for {0}":"Prima partita per {0}",
   "{0} reaches {1} games":"{0} arriva a {1} partite",
+  "Tired and Spent play below their best. A Knock misses the next game.":"Stanco e Sfinito rendono sotto il loro livello. Acciaccato salta la prossima partita.",
   "{0} takes a knock and misses the next game":"{0} prende un colpo e salta la prossima partita",
   "The board is pleased.":"Il consiglio è soddisfatto.",
   "The board expected more.":"Il consiglio si aspettava di più.",
@@ -9819,6 +9822,7 @@ LANG_WORDS.ja = {
   "Warning":"警告",
   "First game for {0}":"{0}がデビュー",
   "{0} reaches {1} games":"{0}が{1}試合に到達",
+  "Tired and Spent play below their best. A Knock misses the next game.":"疲労と限界は本来の力を出せない。負傷は次の試合を欠場。",
   "{0} takes a knock and misses the next game":"{0}が負傷、次の試合を欠場",
   "The board is pleased.":"理事会は満足しています。",
   "The board expected more.":"理事会はもっと期待していました。",
@@ -41833,7 +41837,7 @@ function hcKeyHtml() {
     row(`<svg class="hk-form up" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9.5 8.5H.5z"/></svg><svg class="hk-form dn" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9 9.5 1.5H.5z"/></svg>`, T_('Form'), T_('In form, a little better; out of form, a little worse.')),
     row(hkStar, T_('Special Skill'), T_('Earned with {0} in the skill it needs, in a shirt that has it.', HC.star)),
     row(`<span class="hk-pot"><i class="on">★</i><i class="on">★</i><i>★</i></span>`, T_('Potential'), T_('How good a young player could become.')),
-    row(`<em class="hk-amber">${T_('Tired')}</em>`, T_('Fitness'), T_('Tired and Spent play below their best. A Knock misses the next Test.'))].join('');
+    row(`<em class="hk-amber">${T_('Tired')}</em>`, T_('Fitness'), hcIsClub(hcJob()) ? T_('Tired and Spent play below their best. A Knock misses the next game.') : T_('Tired and Spent play below their best. A Knock misses the next Test.'))].join('');
 }
 function hcKeyOpen(from) {
   hkKeyBack = from || null; hkKeyAt = performance.now();

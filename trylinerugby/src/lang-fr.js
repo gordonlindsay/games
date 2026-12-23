@@ -2310,6 +2310,7 @@ LANG_WORDS.fr = {
   "Warning":"Avertissement",
   "First game for {0}":"Premier match pour {0}",
   "{0} reaches {1} games":"{0} atteint {1} matchs",
+  "Tired and Spent play below their best. A Knock misses the next game.":"Fatigué et Épuisé jouent sous leur niveau. Touché manque le prochain match.",
   "{0} takes a knock and misses the next game":"{0} est touché et manque le prochain match",
   "The board is pleased.":"Les dirigeants sont satisfaits.",
   "The board expected more.":"Les dirigeants attendaient mieux.",

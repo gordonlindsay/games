@@ -2310,6 +2310,7 @@ LANG_WORDS.ja = {
   "Warning":"警告",
   "First game for {0}":"{0}がデビュー",
   "{0} reaches {1} games":"{0}が{1}試合に到達",
+  "Tired and Spent play below their best. A Knock misses the next game.":"疲労と限界は本来の力を出せない。負傷は次の試合を欠場。",
   "{0} takes a knock and misses the next game":"{0}が負傷、次の試合を欠場",
   "The board is pleased.":"理事会は満足しています。",
   "The board expected more.":"理事会はもっと期待していました。",
