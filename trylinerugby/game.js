@@ -45589,12 +45589,19 @@ function renderClubMoney() {
   const L = job.last, last = L ? `<ul class="ci-rows">${clubLedgerRows(L)}</ul>` : `<p class="hy-none">${job.year > (job.from || 1) ? '–' : T_('Your first season.')}</p>`;   // none kept: a season with no money (Kids), or a club from before Club 4
   const boards = clubBoardsOf(job).map(n => `<li class="cm-board"><span>${esc(n)}</span></li>`).join('');
   const was = $('cm-body').querySelector ? $('cm-body').querySelector('.cm-deals') : null, top0 = was ? was.scrollTop : 0;   // a tap draws the list again: it stays where it was scrolled to
+  // and so do the keyboard's place and the controller's ring, on the same player, or on the next once one is released: a Release's second
+  // press must find the row its first one armed
+  const rows = was ? [...was.querySelectorAll('.cm-pl')] : [], put = el => { const i = el ? rows.indexOf(el) : -1; return i < 0 ? null : { id:el.dataset.id, i }; }, key = put(document.activeElement), ring = put(typeof focusEl !== 'undefined' ? focusEl : null);
   $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('This Season')}</p>${now}${band === 'full' ? `<p class="ci-rule${job.funds < 0 ? ' warn' : ''}" data-fit="wrap">${esc(T_('Target') + ': ' + T_(CLUB_MONEY_TARGET))}</p>` : ''}</div>
     <div class="hy-list"><p class="lbl">${T_('Contracts')}${ending ? ' · ' + esc(TN_(ending, '{0} Ending', '{0} Ending##contracts')) : ''}</p><ul class="ci-rows cm-deals" data-scroll tabindex="0" aria-label="${T_('Contracts')}">${deals}</ul></div>
     <div class="hy-list"><p class="lbl">${T_('Previous Season')}</p>${last}<p class="lbl ci-h2">${T_('Ad Boards')}</p><ul class="ci-rows cm-boards">${boards}</ul></div>`;
   for (const b of $('cm-body').querySelectorAll ? $('cm-body').querySelectorAll('.cm-pl') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, cmAt)) clubMoneyTap(+b.dataset.id); });
   careerFit($('s-club-money'));
   const list = was && $('cm-body').querySelector('.cm-deals'); if (list) list.scrollTop = top0;
+  if (list && (key || ring)) {
+    const now = [...list.querySelectorAll('.cm-pl')], find = p => p && (now.find(b => b.dataset.id === p.id) || now[Math.min(p.i, now.length - 1)]), k = find(key), r = find(ring);
+    if (k) k.focus({ preventScroll:true }); if (r) setFocus(r);
+  }
   const at = $('cm-body').querySelector && $('cm-body').querySelector('.cm-pl.armed, .cm-pl.over'); if (at && at.scrollIntoView) at.scrollIntoView({ block:'nearest' });   // the row just tapped grew a line: whole, not cut at the list's foot
 }
 /* A tap on a contract: at the close season a run-out one's next choice; otherwise Release, armed by the first tap and done by the second. */

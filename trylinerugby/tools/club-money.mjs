@@ -31,6 +31,8 @@
 //  18. the academy's players signed for 3 years; the nation's players and Under-20s never under contract
 //  19. the iPhone's six free games book as any do, then the club keeps its money while it is locked
 //  20. saves made before club money, in every stage, one job and both, by every age group (tools/fixtures/club4-main-saves.mjs)
+//  21. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: the hub's Money, a contract far down the list released, a
+//      controller's Release, double taps, a refused Renew and both jobs' close season in five languages
 // node tools/club-money.mjs       (VERBOSE=1 lists every check; QUICK=1 runs fewer seeds in 11)
 import fs from 'node:fs';
 process.env.SEED ??= '7';
@@ -484,6 +486,77 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   setAge('adult'); C.job = null; H.set(null); C.mode = false;
   ok(Object.keys(F).length === 11 && !bad.length, `clubs saved before club money, ${Object.keys(F).join(' ')}, by an adult, a Junior, a Mini and no age group: a new club's money, never judged for the season they were in, and on from there${bad.length ? ': ' + bad.slice(0, 6).join('; ') : ''}`);
 }
+
+// 21. the browser, by touch, at 844x390 and 568x320 (TRYLINE_PLAYWRIGHT=1)
+await (async () => {
+  const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default, { fileURLToPath } = await import('node:url');
+  if (process.env.TRYLINE_PLAYWRIGHT !== '1' || process.env.NO_BROWSER) { console.log('skip the browser checks (TRYLINE_PLAYWRIGHT=1 runs them)'); return; }
+  let chrome = null; try { chrome = createRequire(import.meta.url)('playwright').chromium; } catch (e) { console.log('skip the browser checks: Playwright is not installed'); return; }
+  const dir = fileURLToPath(new URL('../', import.meta.url)), wait = ms => new Promise(r => setTimeout(r, ms));
+  const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.json':'application/json' };
+  const server = http.createServer((req, res) => {
+    const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
+    if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const browser = await chrome.launch(), base = `http://127.0.0.1:${server.address().port}/`;
+  for (const [w, h] of [[844, 390], [568, 320]]) {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `;
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(s => { if (!localStorage.getItem('tryline.v1')) localStorage.setItem('tryline.v1', JSON.stringify(s)); }, { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } });
+    const load = async () => { await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(300); };
+    const on = () => page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden); return s ? s.id : ''; });
+    const tap = async sel => { await wait(600); const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await el.tap(); await wait(150); return on(); };
+    const CLUB = `const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; const j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true;`;
+    const TWO = CLUB + ` for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 100; j.board.strikes = 0; C.advance(); if (s === 1) C.newSeason(); } C.callTake(); C.newSeason();`;
+    const go = s => page.evaluate(x => new Function(x)(), s);
+    const pool = () => page.evaluate(() => window.__tryline.club.job.pool.length);
+    await load();
+    // the hub's money, one job and both: the club's, never on the nation's card
+    await go(CLUB + ' for (let g = 0; g < 3; g++) H.sim(); C.hubOpen();');
+    ok(await page.locator('#cb-money').count() === 1 && await tap('#cb-money') === 's-club-money' && await tap('#cm-back') === 's-club', at + 'the hub\'s Money opens Money, and Back is the hub');
+    // a row down the list: armed where it is, still in view, and the second tap releases that player
+    await tap('#cb-money'); const n0 = await pool(), far = await page.evaluate(() => { const r = [...document.querySelectorAll('.cm-pl')], b = r[r.length - 4]; return b.dataset.id; });
+    await tap(`.cm-pl[data-id="${far}"]`);
+    const armed = await page.evaluate(id => { const b = document.querySelector('.cm-pl.armed'), l = document.querySelector('.cm-deals'), r = b && b.getBoundingClientRect(), q = l.getBoundingClientRect(); return b && { same:b.dataset.id === id, in:r.top >= q.top - 1 && r.bottom <= q.bottom + 1 && r.bottom <= innerHeight + 1, top:l.scrollTop, cut:[...b.children].some(x => x.scrollWidth > x.clientWidth + 1) }; }, far);
+    ok(armed && armed.same && armed.in && armed.top > 0 && !armed.cut, at + `a contract far down the list armed for release: the list stays put and the row whole (${JSON.stringify(armed)})`);
+    await tap(`.cm-pl[data-id="${far}"]`); ok(await pool() === n0 - 1 && await page.evaluate(id => !window.__tryline.coach.man(window.__tryline.club.job, +id), far), at + 'the second tap releases that player');
+    // a controller: the ring stays on the row it armed, so its second press releases
+    await page.evaluate(() => { window.__tryline.navMove(0, 0, 0); for (let i = 0; i < 12 && !document.querySelector('.cm-pl.padfocus'); i++) window.__tryline.navMove(0, i % 2 ? 1 : 0, 1); });
+    const ring = () => page.evaluate(() => { const b = document.querySelector('.padfocus'); return b ? [b.dataset.id || b.id, b.classList.contains('armed')] : null; });
+    const r0 = await ring(); await wait(600); await page.evaluate(() => window.__tryline.navPress(0)); const r1 = await ring(); await wait(700); const n1 = await pool(); await page.evaluate(() => window.__tryline.navPress(0));
+    ok(r0 && r1 && r0[0] === r1[0] && r1[1] && await pool() === n1 - 1 && await ring() !== null, at + `a controller: Release armed with the ring still on it, the second press releases (${JSON.stringify([r0, r1])})`);
+    await wait(300); await page.keyboard.press('Escape'); await wait(150); ok(await on() === 's-club', at + 'Escape: the hub');
+    // a double tap on what opens Money arms and changes nothing there
+    const twice = [];
+    for (const [name, setup, sel] of [['the hub\'s Money', CLUB + ' C.hubOpen();', '#cb-money'], ['Contracts', CLUB + ' while (j.stage === \'tests\') H.sim(); j.board.strikes = 0; C.advance(); C.hubOpen();', '#hy-money']]) {
+      await go(setup); await wait(650); const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox(), x = b.x + b.width/2, y = b.y + b.height/2, was = await page.evaluate(() => JSON.stringify(window.__tryline.club.job));
+      await page.touchscreen.tap(x, y); await wait(120); await page.touchscreen.tap(x, y); await wait(200);
+      if (await on() !== 's-club-money' || await page.locator('.cm-pl.armed').count() || await page.evaluate(() => JSON.stringify(window.__tryline.club.job)) !== was) twice.push(name);
+    }
+    ok(!twice.length, at + 'a double tap on Money or Contracts touches no contract' + (twice.length ? ': ' + twice.join(', ') : ''));
+    // the close season in five languages: one job's Start Season on the screen; both jobs' money, Under-20s and Start Season all reached
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+      await page.evaluate(l => { const T = window.__tryline; T.debug.settings().union = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[l]; T.teams.save(); }, lang); await load();
+      const spill = () => page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden), bad = [...s.querySelectorAll('button, .hy-list')].filter(b => b.offsetParent && (b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > innerWidth + 1)).map(b => b.id || b.className); return s.scrollWidth > s.clientWidth + 1 ? ['the screen'].concat(bad) : bad; });
+      await go(CLUB + ' while (j.stage === \'tests\') H.sim(); j.board.strikes = 0; C.advance(); C.hubOpen();'); await wait(100);
+      const money = await page.evaluate(() => { const r = document.getElementById('hy-money').getBoundingClientRect(); return r.height >= 43.5 && r.bottom <= innerHeight + 1; }), s1 = await spill();
+      // refused by the wage limit: said on the row, whole, in view
+      await tap('#hy-money'); await page.evaluate(() => { const C = window.__tryline.club; Object.assign(C.job.last, { gate:1, ads:0, prize:0 }); for (const m of C.ending(C.job)) m.rn = 0; });
+      const last = await page.evaluate(() => { const r = [...document.querySelectorAll('.cm-pl.ending')]; return r[r.length - 1].dataset.id; }); await tap(`.cm-pl[data-id="${last}"]`);
+      const why = await page.evaluate(id => { const T = window.__tryline, b = document.querySelector('.cm-pl.over'), l = document.querySelector('.cm-deals'); if (!b) return null; const r = b.getBoundingClientRect(), q = l.getBoundingClientRect(), t = b.querySelector('small'); return { lang:T.lang.get(), same:b.dataset.id === id, said:t.textContent.includes(T.lang.T('Over the Wage Limit')), whole:r.top >= q.top - 1 && r.bottom <= Math.min(q.bottom, innerHeight) + 1, cut:t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1 }; }, last), s2 = await spill();
+      ok(money && !s1.length && why && why.lang === lang && why.same && why.said && why.whole && !why.cut && !s2.length, at + `${lang}: Contracts on the close season's screen, and a refused Renew says why on its row, whole (${JSON.stringify(why)}${[...s1, ...s2].join(' ')})`);
+      await go(TWO + ' for (let g = 0; g < 8 && !(j.stage === \'close\' && H.get().stage === \'close\'); g++) { if (j.stage === \'sacked\') C.take(j.offers[0]); C.skip(\'season\', { move:false, star:false, youth:false, deal:false, world:false, captain:false, target:false }); } C.hubOpen();'); await wait(100);
+      const s3 = await spill(), here = await on(), year = await page.evaluate(() => window.__tryline.club.job.year), reach = async sel => { const el = page.locator(sel); if (await el.count() !== 1) return false; await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox(); return b.height >= 43.5 && b.y >= -1 && b.y + b.height <= h + 1; };
+      const all = [await reach('#hy-money'), await reach('#hy-natgo'), await reach('#hy-go')]; if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/close-both-${w}x${h}-${lang}.png`, fullPage:false });
+      ok(here === 's-coach-close' && all.every(Boolean) && !s3.length && await tap('#hy-go') === 's-club' && await page.evaluate(y => window.__tryline.club.job.stage === 'tests' && window.__tryline.club.job.year === y, year), at + `${lang}: both jobs' close season: Contracts, the nation's Under-20s and Start Season each reached, and it starts (${all.join()} ${s3.join(' ')})`);
+    }
+    ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : ''));
+    await ctx.close();
+  }
+  await browser.close(); server.close();
+})();
 
 console.log(`Club money: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
