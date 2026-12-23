@@ -9,7 +9,7 @@
 //   5. never while a Test is under way (hc.live), never in practice, never with a bad target
 //   6. it saves once a year and once at the end (the steps' own saves stand down), and the choices are the job's, kept in the save
 //   7. the rivals rise and fall (Stage 6b, src/coach.js hc.world): twelve years for each of the Six Nations over SKIP_SEEDS seeds (24), once
-//      with the world held still (HC_WORLD.still, the tools' switch) and once moving: every rival's copy at 78 or more and within
+//      with the world held still (HC_WORLD.still, the tools' switch) and once moving: every rival's copy at 72 or more and within
 //      HC_WORLD.span of its own rating, the rivals' finishing places against their rating rank each year (no further from it on average
 //      than the still world's, and the top-rated pair above the bottom pair), long skips no longer on one plateau (the rivals' ratings
 //      and their order changing from year to year after year 5), your win share no easier, the same seed the same world
@@ -315,7 +315,7 @@ let eight = null, eightJob = null;
         for (const t of riv) {
           const own = X.rateOf(X.natPlays('men').find(n => n.id === t.id)), ov = X.overallOf(t);
           o.lo = Math.min(o.lo, ov); o.hi = Math.max(o.hi, ov);
-          if (ov < Math.min(78, X.overallOf(X.natPlays('men').find(n => n.id === t.id))) || Math.abs(X.rateOf(t) - own) > H.WORLD.span || !Number.isInteger(X.rateOf(t))) o.bad.push(`${nat} ${s} year ${y}: ${t.id} at ${ov} (${X.rateOf(t)} against its ${own})`);
+          if (ov < Math.min(H.WORLD.floor, X.overallOf(X.natPlays('men').find(n => n.id === t.id))) || Math.abs(X.rateOf(t) - own) > H.WORLD.span || !Number.isInteger(X.rateOf(t))) o.bad.push(`${nat} ${s} year ${y}: ${t.id} at ${ov} (${X.rateOf(t)} against its ${own})`);
         }
         X.standings(c).forEach((r, p) => { if (r.i === c.user) return; const d = dev[c.teams[r.i].id] || (dev[c.teams[r.i].id] = [0, 0, 0]); d[0] += p + 1; d[1] += rankOf(rates[r.i], rates); d[2]++; });
         if (y >= 5) {
@@ -335,7 +335,7 @@ let eight = null, eightJob = null;
   }
   H.WORLD.still = false;
   const A = out.still, B = out.moving, pc = x => (100*x).toFixed(1) + '%', avg = a => a.reduce((x, y) => x + y, 0)/a.length;
-  ok(!A.bad.length && !B.bad.length, `every rival's copy whole pips, at 78 or more and within ${H.WORLD.span} pips of its own rating, every year (moving: ${B.lo} to ${B.hi} on the cards; still: ${A.lo} to ${A.hi})${[...A.bad, ...B.bad].slice(0, 4).map(x => '; ' + x).join('')}`);
+  ok(!A.bad.length && !B.bad.length, `every rival's copy whole pips, at ${H.WORLD.floor} or more and within ${H.WORLD.span} pips of its own rating, every year (moving: ${B.lo} to ${B.hi} on the cards; still: ${A.lo} to ${A.hi})${[...A.bad, ...B.bad].slice(0, 4).map(x => '; ' + x).join('')}`);
   const line = o => six.map(id => `${id} ${o.place(id).toFixed(2)} (rank ${(o.dev[id][1]/o.dev[id][2]).toFixed(2)})`).join(', ');
   ok(B.far <= Math.max(1, A.far + 0.15), `twelve years, the rivals' finishing place against their rating rank that year: ${B.far.toFixed(2)} places apart on average (the still world ${A.far.toFixed(2)}; within 1 for ${B.within} of 6 nations, still ${A.within}); moving ${line(B)}; still ${line(A)}`);
   ok((B.place('IRE') + B.place('FRA'))/2 + 0.5 < (B.place('WAL') + B.place('ITA'))/2, `the top-rated pair still finish above the bottom pair: ${((B.place('IRE') + B.place('FRA'))/2).toFixed(2)} against ${((B.place('WAL') + B.place('ITA'))/2).toFixed(2)}`);

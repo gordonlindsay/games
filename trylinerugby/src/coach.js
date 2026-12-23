@@ -117,7 +117,7 @@
      of the way back to its own rating as the game gives it, plus its academy's pull, plus a year's seeded luck. Its academy (0 to 2, 1 the
      usual) is drawn from the job's seed at the start and again at the close of every World Cup year, so a nation's good crop lasts a cycle.
    - The job keeps each rival's drift in pips (hc.world.dr, fractions too) and its academy (hc.world.ac); a window's copies of the rivals
-     are whole pips (abilitiesFor on the nation's own shape, so a quick side stays quick), never under 78 (HC_WORLD.floor) and never more
+     are whole pips (abilitiesFor on the nation's own shape, so a quick side stays quick), never under 72 (HC_WORLD.floor) and never more
      than HC_WORLD.span pips from the nation's own rating. Quick Match, Career, the cups outside the job and ALL_TEAMS never change, and
      your own nation is your men (realSide still leaves t.hc alone).
    - The close season's screen says who moved (a rival up or down a point on the cards, your Championship's first) and one line of youth
@@ -474,13 +474,14 @@ function hcSeeded(seed, fn) {
 }
 
 /* ---------- Stage 6b: the rivals rise and fall ---------- */
-/* floor: no rival's copy under 78 on the cards (the plan's PR 5); span: no rival more than 3 pips (about 9 points) from its own rating;
+/* floor: no rival's copy under 72 on the cards, two pips under the weakest nations' own 78, so they fall as well as rise (the owner, 23 Dec
+   2026; the plan's PR 5 had 78, and those rated 78 could only go up); span: no rival more than 3 pips (about 9 points) from its own rating;
    news: the close season's lines at most; still: the tools' fixed world, for comparison only (nothing in the game sets it). */
-const HC_WORLD = { floor:78, span:3, news:4, still:false };
+const HC_WORLD = { floor:72, span:3, news:4, still:false };
 const HC_WORLD_LINES = { up:K_('{0} up to {1}##a rival nation’s rating on the cards'), down:K_('{0} down to {1}##a rival nation’s rating on the cards'),
   crop:K_('{0} have a fine crop of young players coming through'), thin:K_('{0} have few young players coming through') };
 const hcRivals = hc => hcNations(hcCat(hc)).filter(t => t.id !== hc.nat);
-const hcWorldLo = t => Math.min(rateOf(t), sumOfOverall(HC_WORLD.floor));   // the lowest a rival goes: 78, or its own rating if lower
+const hcWorldLo = t => Math.min(rateOf(t), sumOfOverall(HC_WORLD.floor));   // the lowest a rival goes: the floor, or its own rating if lower
 const hcWorldHi = t => Math.min(5*ABILITIES.length, rateOf(t) + HC_WORLD.span);
 const hcWorldR = v => Math.round(v*1000)/1000;         // drift kept to a thousandth of a pip, so the save reads back exactly
 /* A rival's seed for a year (or an academy draw): the job's seed, the year, the nation's place in the list and a salt, mixed. */
