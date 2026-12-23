@@ -82,3 +82,9 @@ After Club 3, the Call (all 23 December 2026):
 - **Skip Ahead with both jobs:** it also offers the nation's own stops: World Cup Squad Day, the captain retiring, the target missed twice.
 - **How soon the Call comes with Instant only:** kept as it is (about 74% of clubs by season 7).
 - **Start Fresh at the club while holding both jobs:** the nation stays joined, the same as after a sack, so the next club shares its season.
+
+After Club 4, club money (23 December 2026):
+
+- **Club money goes live before signings:** the money, contracts and the board's money target ship as soon as they are green; signings follow.
+- **The assistant's renewals:** your best seven come first, as far as the wage limit allows; others are let go before them.
+- **Wage Limit:** one line on the Money screen says no renewal can take wages over it.

@@ -33,7 +33,8 @@
      half the games (ask); Renew or Let Go, the assistant's choice ready (clubAssist). Letting a player go is free. Releasing one early costs
      half the wages left on the contract (clubReleaseCost); past the money there is, only one that saves more in wages by the season's end
      than it costs (clubReleaseWhy), so a club in the red can still help itself.
-   - The wage limit: no renewal takes next season's wage bill past CLUBM.cap of last season's income (a first season: the level's usual).
+   - The wage limit: no renewal takes next season's wage bill past CLUBM.cap of last season's income (a first season: the level's usual);
+     the Money screen says so under it.
    - The board's money target, Stay Out of the Red: a season that ends with the money below nothing is a strike (src/club.js clubOutcome),
      as a badly missed place is; meeting both targets takes one away.
    - With the national job as well (Club 3, src/club-call.js): a Test week's club game that plays itself books its money as any game does, once
@@ -300,15 +301,18 @@ const clubRenewAll = job => { for (const m of job.pool) if (m.c === 0 && !(m.rn 
 function clubDealsReady(job) { if (job.auto && job.stage === 'close' && clubHasMoney(job)) { delete job.auto; clubAssist(job); clubMoneyBack(job); } }
 const clubEnding = job => job.pool.filter(m => m.c === 0);
 const clubLeaving = job => clubEnding(job).filter(m => !(m.rn > 0));   // those let go as Start Season comes
-/* The assistant's choices (Skip Ahead's, and every close season's to start with): the best two at each shirt renewed for CLUBM.assist years
-   (one from 31) while the wage limit allows, the best first; the rest let go. */
+/* Your best seven, by id: Pick For Me's from the whole pool, everyone fit and Fresh (a knock or tired legs never cost a contract). */
+const clubBestSeven = job => new Set(hcPickSeven(job.pool.map(m => ({ ...m, knock:0, fit:0, rs:0 })), false, clubPickVal).filter(Boolean).map(m => m.id));
+/* The assistant's choices (Skip Ahead's, and every close season's to start with), for CLUBM.assist years (one from 31) while the wage limit
+   allows: your best seven first (Pick For Me's from everyone, all fit; the owner, 23 Dec 2026: one of them was let go in about 1 in 5 first
+   close seasons, the limit reached by dearer cover), then the best two at each shirt, the best first in both; the rest let go. */
 function clubAssist(job) {
   const end = clubEnding(job), cap = clubMoneyBand(job) === 'full' ? clubWageCap(job) : Infinity;
   for (const m of end) m.rn = 0;
-  const staying = job.pool.filter(m => m.c > 0);
-  for (const m of end.slice().sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id)) {
+  const staying = job.pool.filter(m => m.c > 0), seven = clubBestSeven(job), top = m => (seven.has(m.id) ? 1 : 0);
+  for (const m of end.slice().sort((a, b) => top(b) - top(a) || hcOverall(b) - hcOverall(a) || a.id - b.id)) {
     const better = staying.filter(x => x.pos === m.pos && hcOverall(x) >= hcOverall(m)).length;
-    if (better >= 2 || clubBill(job, true) + m.ask > cap) continue;
+    if ((better >= 2 && !top(m)) || clubBill(job, true) + m.ask > cap) continue;
     m.rn = Math.min(CLUBM.assist, clubYearsMax(m)); staying.push(m);
   }
 }

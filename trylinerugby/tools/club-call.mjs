@@ -212,6 +212,7 @@ const weave = { weekGames:0, seasons:0, tests:0, auto:0, clash:[], refused:0, ca
   const j = linkUp(51); C.callTake(); C.newSeason();
   const o = C.skip('season', OFF);
   ok(o && o.nat.tests === 5 && j.stage === 'done', `Skip Ahead to the season's end plays both: ${o && o.tests} club games, ${o && o.nat.tests} Tests (${o && o.nat.w}-${o && o.nat.d}-${o && o.nat.l})`);
+  j.board.strikes = 0; j.funds = Math.max(j.funds, 1e4);   // no warning standing: this is about the calendar, not the sack
   let o2 = C.skip('season', OFF), tests2 = o2 ? o2.nat.tests : 0;
   while (o2 && o2.stop && o2.stop.id === 'warn') { o2 = C.skip('season', OFF); tests2 += o2 ? o2.nat.tests : 0; }   // the board's warning always stops it: on from there
   ok(o2 && j.stage === 'close' && H.get().stage === 'close' && tests2 === 3, `the next: the Summer Tests after the league, then one close season for both (${tests2} Tests; the club ${j.stage}, the nation ${H.get().stage})`);

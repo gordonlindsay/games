@@ -309,6 +309,23 @@ const seasonNet = (job, i, place, bill) => {
   ok(C.newSeason() && C.bill(k) <= cap && k.pool.length >= M.min, `and Start Season keeps to them (${k.pool.length} players)`);
 }
 {
+  // your best seven first (the owner, 23 Dec 2026): over many first close seasons one of them goes only where the limit cannot take him even
+  // with nobody else renewed ahead of the seven, never for cover kept in his place
+  let n = 0, going = 0, forCover = 0, over = 0;
+  for (let s = 1; s <= (process.env.QUICK ? 40 : 120); s++) {
+    const j = fresh({ seed:s*17, id:C.offersAt(floor(), s*17)[s%3] }); season(j); C.advance(); if (j.stage !== 'close') continue;
+    const seven = C.bestSeven(j), cap = C.wageCap(j), out = C.ending(j).filter(m => seven.has(m.id) && !(m.rn > 0)), cover = C.ending(j).filter(m => !seven.has(m.id) && m.rn > 0);
+    n++; going += out.length > 0; over += C.bill(j, true) > cap && C.ending(j).some(m => m.rn > 0);   // the contracts already signed can be over it by themselves: then nobody is renewed
+    forCover += out.some(m => C.bill(j, true) - cover.reduce((a, x) => a + x.ask, 0) + m.ask <= cap);
+  }
+  ok(n >= 30 && forCover === 0 && over === 0, `the assistant renews your best seven before any cover: ${n} first close seasons, one of the seven gone in ${going}, never with cover kept in his place, and nobody renewed over the limit`);
+  const j = fresh({ seed:97, id:midClub(97) }); season(j); C.advance();
+  const seven = C.bestSeven(j), m = j.pool.find(x => seven.has(x.id)); m.knock = 1; m.fit = 2; m.rs = 9;
+  ok(seven.size === 7 && C.bestSeven(j).has(m.id), 'a knock or tired legs never put one of the seven out of it');
+  C.moneyShow('close'); const html = document.getElementById('cm-body').innerHTML;
+  ok(/No renewal can take wages over the limit\./.test(html), 'the Money screen says what the wage limit does');
+}
+{
   // a refused Renew says why, on its own row, in every language
   const j = fresh({ seed:96, id:midClub(96) }); season(j); C.advance(); j.last = { ...j.last, gate:1, ads:0, prize:0 };
   for (const m of C.ending(j)) C.renewSet(j, m.id, 0);
