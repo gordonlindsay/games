@@ -1147,7 +1147,8 @@ await (async () => {
       await wait(500); const close = await walk();
       ok(squad.some(c => /hq-row/.test(c)) && squad.some(c => /hq-tick/.test(c)) && opened, `a controller on Squad Day reaches the rows and tick boxes, and A on a row opens his sheet (${squad.join(' ')}; opened ${opened})`);
       ok(sheet.includes('hn-cap') || sheet.includes('hn-rename'), `on his sheet: Rename${sheet.includes('hn-cap') ? ' and Make Captain' : ''} in reach (${sheet.join(' ')})`);
-      ok(team.some(c => /hz-pl/.test(c)) && team.some(c => /hz-onb/.test(c)) && team.some(c => /\bhz-[ck]\b/.test(c)), `on the team sheet: the seven, the bench and the leaders (${team.join(' ')})`);
+      const tenOf = ['hz-play', 'hz-watch', 'hz-sim', 'hz-c', 'hz-k', 'hz-back', 'hz-key', 'hz-auto'], short = tenOf.filter(id => !team.includes(id));   // with a starter's card and a bench card, all ten (the review of 22 Dec 2026: the leaders alone were asked for)
+      ok(team.some(c => /hz-pl/.test(c) && !/hz-onb/.test(c)) && team.some(c => /hz-onb/.test(c)) && !short.length, `on the team sheet: all ten, the seven, the bench, Play, Watch, Instant, Captain, Goal Kicker, Back, the Key and Pick For Me (${team.join(' ')}${short.length ? '; not reached: ' + short.join(' ') : ''})`);
       ok(!pom || result.some(c => /hr-player/.test(c)), `on the result: the player of the match (${pom ? result.join(' ') : 'none of ours in six Tests'})`);
       ok(close.some(c => /hy-player/.test(c)), `on the close season: the names (${close.join(' ')})`);
       ok(!errors.length, `the controller's ring: no page errors (${errors.join('; ')})`);
