@@ -52,8 +52,10 @@ let hkManFrom = null, hkMan = null, hkManAt = -Infinity, hkResultAt = -Infinity,
 let hkHubAt = -Infinity, hkSheetAt = -Infinity, hkEndAt = -Infinity;   // when the hub, the team sheet and a window's end last came up: a double tap on whatever opened them (Continue, Back, Pick Team) never lands on their own buttons (careerTapEarly)
 const hkKids = () => typeof kidsLevel === 'function' && kidsLevel();
 const hkMe = hc => (hcIsClub(hc) ? clubSide(hc) : catSide(hcNation(hc), hcCat(hc)));   // the side as shown: named for its category (a club's: src/club.js)
+let hkNatHub = false;                                  // both jobs (Club 3): the hub last on screen was the nation's, so Back from its squad, table, sheet or Skip Ahead is there
 /* Back to the hub of the job in use: a club's (src/ui-club.js) while club mode's screens are up, else the nation's. */
 const hcHome = advanced => (hcClubMode || (typeof clubLinked === 'function' && clubLinked()) ? clubHubOpen(advanced) : hcHubOpen(advanced));   // both jobs (Club 3): the club's hub is home to both
+const hcHubBack = () => (hkNatHub && clubLinked() ? hcHubOpen() : hcHome());   // a Back button: the hub it was opened from
 const hkFitWord = m => T_(HC_FIT_NAMES[clamp(m.fit, 0, 2)]);
 /* Form as a small arrow, its words for a screen reader (never a glyph from the arrows' block: tools/career.mjs). */
 function hkForm(m) {
@@ -170,6 +172,7 @@ function hcHubOpen(advanced = false) {
     if (advanced === true && hc.report?.retired?.length) menuSound('applause', 1);
     return;
   }
+  hkNatHub = true;
   renderHc(); careerShow('s-coach'); hkHubAt = performance.now();
   if (advanced === true && hc.stage === 'squad' && hc.target) menuSound('message');
 }
@@ -274,7 +277,7 @@ $('hq-go').addEventListener('click', e => {
   hcHome();
   menuSound('teamsheet');
 });
-$('hq-back').addEventListener('click', e => { if (careerTapEarly(e, hkSquadAt)) return; if (clubNatClosing()) clubNatClose(); else hcHome(); });   // both jobs, the nation's squad from its close season: back there
+$('hq-back').addEventListener('click', e => { if (careerTapEarly(e, hkSquadAt)) return; if (clubNatClosing()) clubNatClose(); else hcHubBack(); });   // both jobs, the nation's squad from its close season: back there
 
 /* ---------- a man's sheet, and his name ---------- */
 /* Open a man's sheet. from: where Back goes ({ to:'squad' | 'view' | 'sheet' | 'result' | 'close', shirt }): Squad Day as it was left (the
@@ -993,12 +996,12 @@ function hzDragEnd() {                                 // the ghost away and not
   });
   window.addEventListener('keydown', e => {            // Escape puts down, then Back; I opens the player sheet
     if (sheet.hidden || e.defaultPrevented || (typeof navLayer === 'function' && navLayer() !== sheet) || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); if (!e.repeat && !hzCancel()) hcHome(); }   // held, it puts down and no more
+    if (e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); if (!e.repeat && !hzCancel()) hcHubBack(); }   // held, it puts down and no more
     else if ((e.key === 'i' || e.key === 'I') && !e.repeat) { if (hzInfoOpen(document.activeElement) && e.preventDefault) e.preventDefault(); }
   });
 }
 $('hz-auto').addEventListener('click', () => hzAuto());   // Pick For Me: held as the sheet comes up only by the screens' one hold (careerTapEarly, src/career-life.js), so a deliberate tap on it straight after Pick Team counts
-$('hz-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcHome(); });   // held as the sheet comes up: a double tap on a player's sheet's Back never takes the team sheet away too
+$('hz-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSheetAt)) hcHubBack(); });   // held as the sheet comes up: a double tap on a player's sheet's Back never takes the team sheet away too
 /* Play, Watch and Instant: locked (the Full Game's past year 1's Championship), the Unlock card, then on. */
 function hcGate(then) {
   if (hcOpen()) return true;
@@ -1327,7 +1330,7 @@ function hcSkipGo() {
   return true;
 }
 $('hf-go').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcSkipGo(); });
-$('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcHome(); });
+$('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) hcHubBack(); });
 /* The summary on the screen, a nation's or a club's, fitted so nothing scrolls (the review of Stage 6b, 23 Dec 2026: in French at 568x320
    more than half of the five-year summaries did): every name row at four names, else three, two or one, the rest counted; else the same
    again a few pixels closer (.hg-tight: every stop at once over a full cabinet). Where nothing fits (a phone upright), four and a scroll.
@@ -1345,7 +1348,7 @@ if (typeof window !== 'undefined' && window.addEventListener) window.addEventLis
 /* One row of the summary: its label and its names on one line, wrapping, n names at most and the rest counted. */
 const hkSkipLine = (lbl, list, none, n) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, n).join(', ')) + (list.length > n ? ' +' + (list.length - n) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;
 /* The trophies' row: every kind won (three at most, so never counted), each one's years kept on one line. */
-const hkSkipCups = cups => hkSkipLine(T_('Trophies'), cups, T_('None this time.'), 9).replace(/[(（][^)）]*[)）]/g, y => `<span class="hg-yrs">${y}</span>`);
+const hkSkipCups = (cups, lbl = T_('Trophies')) => hkSkipLine(lbl, cups, T_('None this time.'), 9).replace(/[(（][^)）]*[)）]/g, y => `<span class="hg-yrs">${y}</span>`);
 /* A trophy's years, in order: three or more running as a range (1, 3-5). */
 const hkYears = ys => ys.reduce((a, y) => { const r = a[a.length - 1]; if (r && y === r[1] + 1) r[1] = y; else a.push([y, y]); return a; }, []).map(([a, b]) => (a === b ? a : b === a + 1 ? a + ', ' + b : a + '-' + b)).join(', ');
 /* The summary: where it got to and why it stopped, the results by year with the trophies under them, the debuts, the retirements, the
@@ -1402,7 +1405,7 @@ function renderHcTable() {
   }
   careerFit($('s-coach-table'));
 }
-$('hkt-back').addEventListener('click', () => hcHome());
+$('hkt-back').addEventListener('click', () => hcHubBack());
 
 /* the first controller press lands on the screen's main action */
 Object.assign(DEFAULT_FOCUS, { 's-coach-new':() => $('hk-go'), 's-coach':() => $('hk-play'), 's-coach-squad':() => ($('hq-go').hidden ? $('hq-back') : $('hq-go')),

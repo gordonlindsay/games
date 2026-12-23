@@ -2425,6 +2425,7 @@ LANG_WORDS.ja = {
   "Last Chance: {0}":"最後の機会：{0}",
   "Club Game: {0}":"クラブの試合：{0}",
   "Club Game First":"先にクラブの試合",
+  "Start Fresh: Club":"クラブを最初から",
   "The Call has come.":"代表からの打診が来た。",
   // Head Coach v2 Stage 6a: the Under-20s and retirement
   "A 3-Star Youngster":"3つ星の若手",

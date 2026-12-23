@@ -2425,6 +2425,7 @@ LANG_WORDS.es = {
   "Last Chance: {0}":"Última ocasión: {0}",
   "Club Game: {0}":"Partido del club: {0}",
   "Club Game First":"Primero el club",
+  "Start Fresh: Club":"Reiniciar el club",
   "The Call has come.":"Ha llegado la llamada.",
   // Head Coach v2 Stage 6a: the Under-20s and retirement
   "A 3-Star Youngster":"Una promesa de 3 estrellas",

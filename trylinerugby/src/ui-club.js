@@ -162,7 +162,7 @@ $('cw-back').addEventListener('click', e => {           // Create Your Own Club'
 
 /* ---------- the hub ---------- */
 function clubHubOpen(advanced = false) {
-  hcClubMode = true;                                   // the job in use is the club's (hcJob) on every screen from here
+  hcClubMode = true; hkNatHub = false;                 // the job in use is the club's (hcJob) on every screen from here
   const job = clubJob;
   if (!job) { clubNewOpen(); return; }                 // a new club is always free (storeClubFree)
   if (!storeClubFree() && !storeHas('coach')) {         // season 1's first six league games are free, the rest the Full Game's; the club stays saved
@@ -179,6 +179,7 @@ function clubHubOpen(advanced = false) {
     if (hcLast && hcLast.left && hcLast.kind !== 'club') { hcClubMode = false; hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
   }
   if (hcKids(job)) save();
+  if (clubLinked() && hcRepair(headCoach)) save();     // both jobs: a window of the nation's dropped on load, drawn again now, as its own hub does (Next did nothing without one)
   hzClear(); cbResetArmed = false;
   clubWeekSweep();                                     // both jobs: a Test week's club game played since, by itself (Club 3, src/club-call.js)
   if (clubNationDue()) {                               // the nation's step first: its window's end on its own screen, else the hub with its Next
@@ -189,7 +190,7 @@ function clubHubOpen(advanced = false) {
   }
   if (job.stage === 'sacked') { clubSackedOpen(); return; }
   if (job.stage === 'done') { ceAt = performance.now(); renderClubEnd(); careerShow('s-club-end'); if (advanced === true) menuSound('message'); return; }
-  if (job.stage === 'close' && job.offered) { clubCallOpen(); return; }   // the Call, before the close season (Club 3)
+  if (clubCallWaiting(job)) { clubCallOpen(); return; }   // the Call, before the close season (Club 3)
   if (job.stage === 'close') {
     hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close');
     if (advanced === true && job.report?.retired?.length) menuSound('applause', 1);
@@ -221,7 +222,7 @@ function renderClubHub() {
   const place = clubGames(job) ? clubPlaceNow(job) : 0;
   $('cb-line').textContent = place ? ordinal(place) : ''; $('cb-line').hidden = !place;
   $('cb-next').innerHTML = f ? careerFixtureHtml(f) : '';
-  $('cb-reset').textContent = T_('Start Fresh'); cbResetArmed = false;
+  $('cb-reset').textContent = clubLinked() ? T_('Start Fresh: Club') : T_('Start Fresh'); cbResetArmed = false;
   clubHubCall(job);                                    // Club 3: the two cards, Union Watch, and Next across both jobs (src/ui-club-call.js)
   storeMark($('cb-play'), 'coach', storeClubFree());
   storeMark($('cb-skip'), 'coach', storeClubFree());
@@ -303,7 +304,7 @@ function renderClubEnd() {
   $('cv-line').classList.toggle('warn', out.verdict === 'warn' || out.verdict === 'sack');
   const tiles = careerTile(T_('Place##table'), ordinal(out.place)) + careerTile(T_('Won'), out.w) + careerTile(T_('Drawn'), out.d) + careerTile(T_('Lost'), out.l);
   $('cv-body').innerHTML = `<p class="hv-press">${esc(out.league)}</p><div class="cr-tiles" style="--n:4">${tiles}</div><p class="hv-press">${esc(pressSay(out.press[0]))}</p>`;
-  $('cv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(out.verdict === 'sack' ? T_('Find a New Club') : T_('Close Season'))}</span>`;
+  $('cv-go').innerHTML = `${T_('Continue')}<span class="hsub">${esc(out.verdict === 'sack' ? T_('Find a New Club') : clubNatBeforeClose(job) ? T_('Squad Day') : T_('Close Season'))}</span>`;
   storeMark($('cv-go'), 'coach', clubOpen());
   careerFit($('s-club-end'));
 }
@@ -361,9 +362,12 @@ function renderClubSkipped(names = HK_SKIP_NAMES) {
   const games = o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';
   const N = o.nat || { tests:0 }, nat = N.tests && headCoach && hcNation(headCoach) ? `<tr><td>${esc(TN_(N.tests, '{0} Test', '{0} Tests'))}</td><td class="cb-lg">${esc(sideName(catSide(hcNation(headCoach), hcCat(headCoach))))}</td><td></td><td>${N.w}-${N.d}-${N.l}</td></tr>` : '';   // both jobs: the nation's Tests (Club 3)
   const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names);
-  const cups = o.trophies.length ? [TN_(o.trophies.length, '{1} (Season {2})', '{1} (Seasons {2})', T_('League'), hkYears(o.trophies.map(t => t.year)))] : [];
+  const cup = (name, list) => (list.length ? [TN_(list.length, '{1} (Season {2})', '{1} (Seasons {2})', name, hkYears(list.map(t => t.year)))] : []);
+  // the club's, then the nation's with both jobs in a row of its own by name: in French and Italian a league and the Championship are the same word
+  const cups = cup(T_('League'), o.trophies.filter(t => !t.nat)), natCups = HC_KINDS.flatMap((k, i) => cup(T_(['Championship', 'Triple Crown', 'World Cup'][i]), o.trophies.filter(t => t.nat && t.kind === k)));
+  const won = (cups.length || !natCups.length ? hkSkipCups(cups) : '') + (natCups.length ? hkSkipCups(natCups, T_('Trophies') + ' · ' + esc(hcNation(headCoach) ? sideName(catSide(hcNation(headCoach), hcCat(headCoach))) : '')) : '');
   $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || games || nat ? `<table class="hg-res"><tbody>${(rows || games) + nat}</tbody></table>` : `<p class="hy-none">${T_('No games played.')}</p>`}</div>
-    <div class="hy-list">${hkSkipCups(cups)}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${(o.promoted || []).length ? line(T_('Promoted##players moved up from the Under-20s'), o.promoted, '') : ''}${(o.released || []).length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+    <div class="hy-list">${won}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${(o.promoted || []).length ? line(T_('Promoted##players moved up from the Under-20s'), o.promoted, '') : ''}${(o.released || []).length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 

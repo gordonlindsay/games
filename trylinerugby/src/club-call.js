@@ -12,7 +12,9 @@
      always stops for it.
    - One calendar (the owner: "Tests fall in the club calendar the way the real calendar runs, not in separate blocks"): every club season
      has five Test weeks, the Championship's, from about 45% of the way through its rounds (clubTestStart); the league carries on through
-     them. The Summer Tests or the World Cup come after the league's last round, as the real tours do; then one close season for both.
+     them, but at most a third of a season's rounds are played in them (CLUB_CALL.part): in a short league (under 15 rounds) some Tests have
+     a week to themselves, with no league round (clubTestsWithRound; the review of Club 3, 23 Dec 2026: on Kids, Japan's six-club league had
+     all five of its rounds in Test weeks, so with both jobs a season passed with no club game to play). The Summer Tests or the World Cup come after the league's last round, as the real tours do; then one close season for both.
      Each job's next step has a place in that calendar (clubKeyOf, hcKeyOf: the club season and the week), and the earlier goes first
      (clubNext), the Test before the club game of its week. With both jobs you manage the Test, and that week's club game plays itself
      from your plan (the team sheet as you left it, else Pick For Me), as Instant does, with no bonus (clubWeekSweep). Neither job's step
@@ -30,7 +32,8 @@
    woven in.
    ========================================================= */
 const CLUB_UW = { up:40, title:20, cup:10, met:10, beat:10, down:-30, max:100, back:60, from:2, by:3 };   // by: places better than the target for the extra +10
-const CLUB_CALL = { at:0.45, tests:5, men:{ top:2, next:1 }, dip:{ top:0.5, next:0.25 } };   // at: the share of the season's rounds before the first Test week; dip: pips off a rival's row in a Test week
+const CLUB_CALL = { at:0.45, tests:5, part:3, men:{ top:2, next:1 }, dip:{ top:0.5, next:0.25 } };   // at: the share of the season's rounds before the first Test week; part: at most one round in this many is in a Test week; dip: pips off a rival's row in a Test week
+const CLUB_TEST_ROUNDS = [[], [2], [1, 3], [0, 2, 4], [0, 1, 3, 4], [0, 1, 2, 3, 4]];   // which of the five Tests (0 to 4) have a league round in their week, by how many do
 const CLUB_CALL_STOP = K_('The Call has come.');
 let clubAutoOn = false;                                // a Test week's club game playing itself (clubWeekSweep): the turn is the club's
 
@@ -38,12 +41,14 @@ let clubAutoOn = false;                                // a Test week's club gam
 const clubLinked = () => !!(typeof clubJob !== 'undefined' && clubJob && headCoach && headCoach.via === 'club');
 /* The club season a national year falls in: its year 1 is the season after the Call (base). */
 const hcSeasonOf = hc => Math.max(1, hc && Number.isInteger(hc.base) ? hc.base : 1) + (hc ? hc.year : 1) - 1;
-/* The first Test week of a season of n rounds: about 45% of the way through, the five within the season. */
-const clubTestStartOf = n => clamp(Math.round(n*CLUB_CALL.at), 0, Math.max(0, n - CLUB_CALL.tests));
+/* The Championship's Tests with a league round in their week, in a season of n rounds: all five from 15 rounds up, else a third of n. */
+const clubTestsWithRound = n => CLUB_TEST_ROUNDS[clamp(Math.floor(n/CLUB_CALL.part), 0, CLUB_CALL.tests)];
+/* The first round in a Test week, in a season of n rounds: about 45% of the way through, all of them within the season. */
+const clubTestStartOf = n => clamp(Math.round(n*CLUB_CALL.at), 0, Math.max(0, n - clubTestsWithRound(n).length));
 const clubRoundsOf = (job, i = clubYour(job)) => clubFixtures(job, Math.max(0, i)).length;
 const clubTestStart = job => clubTestStartOf(clubRoundsOf(job));
 /* Which Championship weekend round r is in a division of n rounds: 0 to 4, or -1 for a week without a Test. */
-const clubTestWeekOf = (r, n) => { const k = r - clubTestStartOf(n); return k >= 0 && k < CLUB_CALL.tests ? k : -1; };
+const clubTestWeekOf = (r, n) => clubTestsWithRound(n)[r - clubTestStartOf(n)] ?? -1;
 const clubTestWeek = (job, r) => clubTestWeekOf(r, clubRoundsOf(job));
 /* A rival's internationals away in a Test week: pips off its row, at the top two levels only. */
 function clubDipAt(job, i, r, n) {
@@ -75,14 +80,14 @@ function clubKeyOf(job) {
   if (job.stage === 'sacked') return [job.year - 1, 81];
   return [job.year - 1, 99];
 }
-/* The nation's: the Championship's Squad Day before its first Test week, each Test just before its week's club round, its end after the
-   fifth; the Summer Tests or the World Cup after the league (90 on), their end (96); the close season (99). */
+/* The nation's: the Championship's Squad Day before its first Test week, each Test just before its week's club round (one with a week to
+   itself before the next round), its end after the fifth; the Summer Tests or the World Cup after the league (90 on), their end (96); the close season (99). */
 function hcKeyOf(hc, job) {
-  const S = hcSeasonOf(hc), c0 = clubTestStart(job), champ = hc.win === 'champ';
+  const S = hcSeasonOf(hc), n = clubRoundsOf(job), c0 = clubTestStartOf(n), weeks = clubTestsWithRound(n), champ = hc.win === 'champ', k = hc.season ? hc.season.round : 0;
   if (hc.stage === 'close') return [S, 99];
   if (hc.stage === 'squad') return [S, champ ? c0 - 0.5 : 90];
-  if (hc.stage === 'tests') return [S, champ ? c0 + (hc.season ? hc.season.round : 0) - 0.25 : 91];
-  return [S, champ ? c0 + CLUB_CALL.tests - 0.5 : 96];
+  if (hc.stage === 'tests') return [S, champ ? c0 + weeks.filter(w => w < k).length - 0.25 : 91];
+  return [S, champ ? c0 + weeks.length - 0.5 : 96];
 }
 const clubKeyLess = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
 /* Is the nation's step next? Only with both jobs held; on a tie (the close season) the club's comes first, and starts both. */
@@ -156,6 +161,9 @@ function clubCallCheck(job, o) {
   job.offered = !!(job.stage === 'close' && !headCoach && (job.uw | 0) >= CLUB_UW.max && o && o.year >= CLUB_UW.from && clubCallNations(job).length);
   return job.offered;
 }
+/* The Call waiting to be answered: never on screen while a nation is held (the review of Club 3: one started from Manage with the Call
+   waiting left the Call up, its Take Both Jobs doing nothing). It is back if that job is ended in the same close season. */
+const clubCallWaiting = job => !!(job && job.stage === 'close' && job.offered && !headCoach);
 /* Take Both Jobs: the national job, as Coach a Nation starts it, its year 1 the next club season. nat: the pick of the twelve, where the
    union has no side of its own. */
 function clubCallTake(nat) {
@@ -180,4 +188,15 @@ function clubCallNotYet() {                            // Not Yet: the bar back 
 /* The club's job ended (Start Fresh): the national job carries on by itself. The national job ended: the club carries on, its Union Watch
    from 0. */
 function clubUnlinkNation() { if (headCoach && headCoach.via === 'club') { delete headCoach.via; delete headCoach.base; } }
+/* As a save is read (restore, src/persistence.js): the two jobs' calendars made to agree. A nation the Call gave whose club could not be
+   read carries on by itself (or the next new club was joined to it, years apart); one whose years are not the club's is put in step with the
+   club's season, or carries on by itself where it cannot be. A sound save is left as it is. */
+function clubJobsFix() {
+  const hc = headCoach, job = clubJob; if (!hc || hc.via !== 'club') return;
+  if (!job) { clubUnlinkNation(); return; }
+  const S = hcSeasonOf(hc), over = job.stage === 'close' || job.stage === 'sacked';   // over: the nation may still be in the season just played
+  if (S === job.year || (over && S === job.year - 1)) return;
+  const base = (over && hc.stage === 'close' ? job.year - 1 : job.year) - hc.year + 1;
+  if (base >= 1) hc.base = base; else clubUnlinkNation();
+}
 function clubNationGone() { if (clubJob) { clubJob.uw = 0; clubJob.offered = false; } }

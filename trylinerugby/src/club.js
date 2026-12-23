@@ -360,7 +360,7 @@ function clubSkipNation(hc, on, stopAt, stars) {
    builds (there is nothing to buy yet), so skipping keeps a club going and never improves it. Saves once a season and at the end. The
    summary, or null when it cannot start (a game under way, practice, no job, a bad `to`):
    { to, from:{ year }, at:{ year, stage }, stop, stops:[{ id, line }], tests, w, d, l, seasons:[{ year, league, place, n, w, d, l, up, down, champion, met }],
-     trophies:[{ kind, year }], debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms } */
+     trophies:[{ kind, year, nat }] (nat: the nation's, with both jobs; year is always the season), debuts:[names], retired:[{ s, age, caps, pos }], risers:[{ s, pos, from, to }], ms } */
 function clubSkip(to, stops) {
   const job = clubJob;
   if (practice || !job || job.live || !CLUB_SKIP_TO.includes(to) || job.stage === 'sacked') return null;
@@ -376,7 +376,7 @@ function clubSkip(to, stops) {
   // is over, so the season opened first is the first of the N (the review of Club 2: 1 Season played 2, 5 played 6, as the count only
   // stopped the season after next from starting)
   let free = job.stage === 'close' || job.stage === 'done';
-  let steps = 0, seasons = 0, mine = { w:0, d:0, l:0 };
+  let steps = 0, seasons = 0, mine = { w:0, d:0, l:0 }, natMine = 0;   // natMine: the nation's Tests played in its window under way
   hcHush = true;
   const count = c => { const res = c.res > 0 ? 'w' : c.res < 0 ? 'l' : 'd'; out.tests++; out[res]++; mine[res]++; };
   try {
@@ -393,10 +393,17 @@ function clubSkip(to, stops) {
               const card = hcSim(); hc.sheet = null;   // Pick For Me from here on, as the nation's own skip (hcSkip)
               const wk = clubWeekSweep(); if (wk.length) { job.sheet = null; delete job.away; }
               if (!card) { stopAt('locked'); break; }
-              const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd'; out.nat.tests++; out.nat[res]++;
+              const res = card.res > 0 ? 'w' : card.res < 0 ? 'l' : 'd'; out.nat.tests++; out.nat[res]++; natMine++;
               for (const c of wk) count(c);
               if (to === 'game') { steps++; break; }
-            } else if (hc.stage === 'done') { if (!hcAdvance()) { stopAt('locked'); break; } if (hc.stage === 'close') clubSkipNation(hc, on, stopAt, natStars); }
+            } else if (hc.stage === 'done') {
+              // what the window won, as the nation's own skip lists it (hcSkip): only one this skip played Tests in (the review of Club 3:
+              // the nation's trophies were never told, a World Cup's summary saying "None this time.")
+              if (natMine) { const o = hcOutcome(hc), year = hcSeasonOf(hc); for (const [kind, won] of [['league', o.kind === 'champ' && o.won], ['triple', o.triple], ['world', o.kind === 'world' && o.won]]) if (won) out.trophies.push({ kind, year, nat:true }); }
+              natMine = 0;
+              if (!hcAdvance()) { stopAt('locked'); break; }
+              if (hc.stage === 'close') clubSkipNation(hc, on, stopAt, natStars);
+            }
             else break;
           } finally { hcClubMode = true; }
           steps++;

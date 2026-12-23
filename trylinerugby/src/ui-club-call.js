@@ -25,6 +25,9 @@ function clubNextGo() {
   }
   hcSheetOpen();
 }
+/* At the club's season's end with both jobs: is the nation's summer still to come before the close season? Its Squad Day is what Continue
+   brings (the review of Club 3: the button said Close Season). */
+const clubNatBeforeClose = job => clubLinked() && headCoach.stage === 'squad' && clubKeyLess(hcKeyOf(headCoach, job), [job.year, 99]);
 /* A job's card in the two-card hub: its shirt, which job, its name, where it stands and its next fixture. */
 function clubJobCard(id, side, lbl, sub, next) {
   return `<button class="cb-job" id="${id}">${jersey(side)}<span class="cb-jt"><span class="lbl" data-fit>${lbl}</span><b data-fit>${esc(sideName(side))}</b><span class="cb-js" data-fit="wrap">${esc(sub)}</span>${next ? `<span class="cb-jn" data-fit="wrap">${esc(next)}</span>` : ''}</span></button>`;
