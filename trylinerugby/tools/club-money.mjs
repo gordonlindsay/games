@@ -32,7 +32,7 @@
 //  19. the iPhone's six free games book as any do, then the club keeps its money while it is locked
 //  20. saves made before club money, in every stage, one job and both, by every age group (tools/fixtures/club4-main-saves.mjs)
 //  21. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: the hub's Money, a contract far down the list released, a
-//      controller's Release, double taps, a refused Renew and both jobs' close season in five languages
+//      controller's Release, double taps, a refused Renew and both jobs' close season in five languages; Skip Ahead's seven switches at 667x375
 // node tools/club-money.mjs       (VERBOSE=1 lists every check; QUICK=1 runs fewer seeds in 11)
 import fs from 'node:fs';
 process.env.SEED ??= '7';
@@ -553,6 +553,19 @@ await (async () => {
       ok(here === 's-coach-close' && all.every(Boolean) && !s3.length && await tap('#hy-go') === 's-club' && await page.evaluate(y => window.__tryline.club.job.stage === 'tests' && window.__tryline.club.job.year === y, year), at + `${lang}: both jobs' close season: Contracts, the nation's Under-20s and Start Season each reached, and it starts (${all.join()} ${s3.join(' ')})`);
     }
     ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : ''));
+    await ctx.close();
+  }
+  // Skip Ahead's seven switches and its button at 667x375 too (tools/club-call.mjs has the other two sizes)
+  {
+    const ctx = await browser.newContext({ viewport:{ width:667, height:375 }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), bad = [];
+    for (const [lang, union] of Object.entries({ en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' })) {
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(u => { const T = window.__tryline; T.debug.settings().union = u; T.debug.settings().played = 9; T.teams.save(); }, union);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(200);
+      const r = await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach, j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true; for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 100; j.board.strikes = 0; C.advance(); if (s === 1) C.newSeason(); } C.callTake(); C.newSeason(); C.hubOpen(); H.skipOpen();
+        const s = document.getElementById('s-coach-skip'), bs = [...s.querySelectorAll('.hf-stop')], b = document.getElementById('hf-go').getBoundingClientRect(), out = { lang:T.lang.get(), n:bs.length, low:Math.round(b.bottom - innerHeight), scroll:s.scrollHeight - s.clientHeight, cut:bs.filter(x => x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 1).length }; C.job = null; H.set(null); T.teams.save(); return out; });
+      if (r.lang !== lang || r.n !== 7 || r.low > 0 || r.scroll > 1 || r.cut) bad.push(JSON.stringify(r));
+    }
+    ok(!bad.length, '667x375: Skip Ahead\'s seven switches and its button on the screen in five languages' + (bad.length ? ': ' + bad.join(' ') : ''));
     await ctx.close();
   }
   await browser.close(); server.close();

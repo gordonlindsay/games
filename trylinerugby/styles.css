@@ -3365,9 +3365,12 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .cb-moved.down,.cb-cash.red b,.hy-list .ci-rows .cm-funds.red b,.cv-cash.warn{color:var(--alert)}
 /* The Money screen: the money, the contracts and the season before, side by side; the contracts scroll inside their own column, as tall as the screen allows. */
 .cm-lists .hy-list{min-width:0}
-.hy-list ul.cm-deals{max-height:max(188px,calc(100vh - 175px));overflow-y:auto}
-.cm-pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;width:100%;text-align:left}
-.hy-list .cm-deals li .cm-pl b{margin-left:0;text-align:left;font-size:18px}
+@media (orientation:landscape) and (max-height:560px){ .cm-lists .hy-list ul.ci-rows:not(.cm-deals){gap:2px} }   /* the season's lines closer on a phone on its side: none below the fold in French or Spanish */
+.hy-list ul.cm-deals{max-height:max(188px,calc(100vh - 185px));overflow-y:auto}
+.cm-pl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;width:100%;text-align:left}
+.hy-list .cm-deals li .cm-pl b{margin-left:0;text-align:left;font-size:18px;white-space:nowrap;overflow-wrap:normal}   /* a surname never breaks: the shirt and the age wrap beside it */
+.hy-list .cm-deals li .cm-pl > span{justify-content:flex-end;text-align:right}
+#cm-line{max-width:none}
 .cm-pl > small{grid-column:1 / -1;color:var(--chalk-dim);font:700 12px/1.25 var(--body);white-space:normal;overflow-wrap:anywhere}
 .cm-pl.ending > small{color:var(--flood)}
 .cm-pl.over > small{color:var(--alert)}   /* the wage limit refused it (the review of Club 4) */
@@ -3400,8 +3403,11 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #s-club-end .title{font-size:34px}
   #s-club-end .wrap{gap:8px}
   #s-club-end .cr-end{gap:6px}
+  #s-club-end .hv-press{font-size:13px;line-height:1.2}
+}
+@media (orientation:landscape) and (max-height:380px) and (min-width:540px){   /* 667x375 and 568x320 */
   /* a club's Skip Ahead: four switches, seven with both jobs, two to a row, and Skip Ahead under the seasons beside them instead of under all */
-  #s-coach-skip.hf-both .wrap{display:grid;grid-template-columns:244px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:6px 10px;align-items:start}
+  #s-coach-skip.hf-both .wrap{display:grid;grid-template-columns:minmax(244px,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr;gap:6px 10px;align-items:start}
   .hf-both .head{grid-column:1 / -1}
   .hf-both .hf-grid{display:contents}
   .hf-both .hf-col:nth-child(2){grid-column:2;grid-row:2 / 4}
