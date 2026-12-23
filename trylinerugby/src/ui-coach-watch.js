@@ -38,6 +38,22 @@ const hwShown = () => !!hkW && !$('s-coach-watch').hidden;
 /* The crowd under Watch (boot.js matchBedWanted): while the match runs, never paused or at a break. */
 const hcWatchBed = () => hwShown() && !hkW.paused && !hkW.brk && ['stats', 'tactics', 'unit'].includes(hkW.mode);
 
+/* The two sides' colours for the bars and the charts, which lie on the dark panel: the kit where it shows there (HW_INK.see, a contrast);
+   a dark colour (navy, maroon, bottle green) brightened till it does, so it is still the side's own; black or grey by its trim, else
+   lightened. Never like the other side's kit, and theirs never like yours (HW_INK.apart, colorDist). A near-black or navy side's bars could
+   not be seen (the live page, 23 Dec 2026). The dots keep the kit: they are ringed, on the grass. */
+const HW_INK = { panel:'#17271d', chalk:'#f4f1e8', see:2.2, apart:70, grey:40 };
+function hwInks(kit) {
+  const see = c => (relLum(c) + 0.05)/(relLum(HW_INK.panel) + 0.05) >= HW_INK.see, apart = (a, b) => colorDist(a, b) >= HW_INK.apart;
+  const ways = k => {
+    const c = hexRgb(k.fill), up = [0.35, 0.5, 0.65, 0.8].map(u => mixHex(k.fill, HW_INK.chalk, u));
+    const own = [1.3, 1.6, 2, 2.5, 3, 3.5].map(x => '#' + c.map(v => Math.min(255, Math.round(v*x)).toString(16).padStart(2, '0')).join(''));   // its own colour, brighter
+    return [k.fill, ...(Math.max(...c) - Math.min(...c) < HW_INK.grey ? [k.trim, ...up] : [...own, ...up, k.trim])].filter(x => HEX.test(x || '') && see(x));
+  };
+  const A = ways(kit[0]), a = A.find(c => apart(c, kit[1].fill)) || A[0] || HW_INK.chalk;
+  return [a, ways(kit[1]).find(c => apart(a, c)) || ['#e2483d', '#4f8fe0', HW_INK.chalk].find(c => apart(a, c))];
+}
+
 /* ---------- in and out ---------- */
 /* Watch on the team sheet: locked past the free year as Play is, then kick-off. */
 function hcWatchGo() {
@@ -49,9 +65,11 @@ function hcWatchGo() {
   return true;
 }
 function hwOpen(m) {
-  const hc = headCoach, f = hcAhead(hc), L = hc.live, me = f.teams[f.user], opp = f.teams[f.opp];
+  const hc = hcJob(), f = hcAhead(hc), L = hc.live, me = f.teams[f.user], opp = f.teams[f.opp];
   hkW = { m, at:L.w.at || 0, p:0, beat:0, speed:'key', paused:false, brk:false, mode:'stats', unit:0, kids:hkKids(), me, opp, kit:[{ fill:me.kit, trim:me.trim }, awayKit(me, opp)],
     names:hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi.map(hcName), pos:null, ball:null, said:'', talk:null, mark:0, lastSaid:null, view:null };
+  const k1 = hkW.kit[1]; hkW.worn = { id:opp.id, kit:k1.fill, trim:k1.trim, design:k1.design, hoops:k1.hoops, third:k1.third, edge:k1.edge };   // their shirt in the strip as worn: the change kit where the two clash, as the dots
+  hkW.ink = hwInks(hkW.kit);
   hkW.p = hkW.at ? m.events[hkW.at - 1].t : 0;
   hwView();
   hkWatchAt = hkWPanelAt = performance.now();
@@ -297,7 +315,7 @@ function hwChart(cv) {
     g.beginPath(); g.moveTo(X(0), h/2);
     for (const [t, v] of line) g.lineTo(X(t), Y(side === 0 ? Math.max(0, v) : Math.min(0, v)));
     g.lineTo(X(line.length ? line[line.length - 1][0] : 0), h/2); g.closePath();
-    g.globalAlpha = 0.75; g.fillStyle = W.kit[side].fill; g.fill(); g.globalAlpha = 1;
+    g.globalAlpha = 0.75; g.fillStyle = W.ink[side]; g.fill(); g.globalAlpha = 1;
   }
   g.strokeStyle = C.line; g.lineWidth = 1.5*dpr; g.beginPath();
   line.forEach(([t, v], i) => (i ? g.lineTo(X(t), Y(v)) : g.moveTo(X(t), Y(v)))); g.stroke();
@@ -307,13 +325,13 @@ function hwChart(cv) {
 function hwRender() {
   const W = hkW; if (!W) return;
   const v = W.view, last = W.at ? W.m.events[W.at - 1] : null, next = W.m.events[W.at] || last;
-  $('hw-score').innerHTML = `<span class="hw-team">${jersey(W.me)}<b>${v.score[0]}</b></span><span class="hw-dash">–</span><span class="hw-team r"><b>${v.score[1]}</b>${jersey(W.opp)}</span>`;
+  $('hw-score').innerHTML = `<span class="hw-team">${jersey(W.me)}<b>${v.score[0]}</b></span><span class="hw-dash">–</span><span class="hw-team r"><b>${v.score[1]}</b>${jersey(W.worn)}</span>`;
   $('hw-score').setAttribute('aria-label', `${sideName(W.me)} ${v.score[0]}, ${sideName(W.opp)} ${v.score[1]}`);
   const ck = hcWatchClock(W.brk || W.mode === 'full' ? last : { t:W.p, h:next ? (next.k === 'half' ? 1 : next.h) : 1 });
   $('hw-clock').textContent = hcWatchClockText(ck.mins);
   $('hw-half').textContent = W.brk ? T_('Half Time') : W.mode === 'full' ? T_('Full Time') : ck.h >= 3 ? T_('Golden Try') : ck.h === 2 ? T_('2nd Half') : T_('1st Half');
   const mom = clamp(v.mom, -1, 1);
-  $('hw-mom-bar').style.cssText = `--a:${W.kit[0].fill};--b:${W.kit[1].fill};left:${mom >= 0 ? 50 : 50 + 50*mom}%;width:${Math.abs(50*mom)}%;background:${mom >= 0 ? W.kit[0].fill : W.kit[1].fill}`;
+  $('hw-mom-bar').style.cssText = `--a:${W.ink[0]};--b:${W.ink[1]};left:${mom >= 0 ? 50 : 50 + 50*mom}%;width:${Math.abs(50*mom)}%;background:${mom >= 0 ? W.ink[0] : W.ink[1]}`;
   $('hw-mom').setAttribute('aria-label', T_('Momentum: {0}', mom > 0.15 ? sideName(W.me) : mom < -0.15 ? sideName(W.opp) : T_('Even##a battle on the pitch')));
   const pz = $('hw-pause'); pz.textContent = W.paused ? T_('Resume') : T_('Pause'); pz.setAttribute('aria-pressed', String(W.paused)); pz.hidden = W.brk || W.mode === 'full';
   $('hw-speed').innerHTML = `<span data-fit>${T_(HW_SPEEDS[W.speed])}</span>`; $('hw-speed').hidden = W.mode === 'full';
@@ -333,7 +351,7 @@ function hwRender() {
   careerFit($('s-coach-watch'));
 }
 function hwPanel(W, v) {
-  const hc = headCoach, L = hcWatchLive(hc), plan = L ? hcWatchPlanNow(L.w) : 'standard', h = hcWatchHalfOf(W.m.events, W.at), left = L ? hcWatchLeft(L.w, h) : 0;
+  const hc = hcJob(), L = hcWatchLive(hc), plan = L ? hcWatchPlanNow(L.w) : 'standard', h = hcWatchHalfOf(W.m.events, W.at), left = L ? hcWatchLeft(L.w, h) : 0;
   const tac = W.kids ? '' : `<button class="btn hw-tac" id="hw-tac"${L ? '' : ' disabled'}><span class="lbl" data-fit>${T_('Tactics')}</span><b data-fit>${T_(HC_WATCH_PLANS[plan])}</b></button>`;
   if (W.mode === 'tactics') {
     const note = left ? TN_(left, '{0} change left this half', '{0} changes left this half') : T_('No changes left this half');
@@ -358,7 +376,7 @@ function hwPanel(W, v) {
     return `<p class="lbl hw-ph" data-fit>${T_('Full Time')}</p><canvas class="hw-chart big" id="hw-chart" aria-hidden="true"></canvas>
       <div class="hw-foot"><button class="btn primary hw-go" id="hw-go" data-back><span data-fit>${T_('Result')}</span></button></div>`;
   }
-  const bat = HC_WATCH_UNITS.map((u, i) => { const b = v.battles[i]; return `<button class="btn hw-bat ${b.state}" data-unit="${i}"><span class="hw-bt"><span class="lbl" data-fit>${T_(u.name)}</span><b data-fit>${T_(HC_WATCH_STATES[b.state])}</b></span><span class="hw-bb" aria-hidden="true"><i style="width:${Math.round(100*b.share)}%;background:${W.kit[0].fill}"></i><i style="background:${W.kit[1].fill}"></i></span></button>`; }).join('');
+  const bat = HC_WATCH_UNITS.map((u, i) => { const b = v.battles[i]; return `<button class="btn hw-bat ${b.state}" data-unit="${i}"><span class="hw-bt"><span class="lbl" data-fit>${T_(u.name)}</span><b data-fit>${T_(HC_WATCH_STATES[b.state])}</b></span><span class="hw-bb" aria-hidden="true"><i style="width:${Math.round(100*b.share)}%;background:${W.ink[0]}"></i><i style="background:${W.ink[1]}"></i></span></button>`; }).join('');
   const t = v.tackles, pair = (a, b) => `<b>${a}</b><span>${b}</span>`;
   return `<div class="hw-bats">${bat}</div>
     <dl class="hw-stats"><div><dt data-fit>${T_('Tackles')}</dt><dd>${pair(`${t[0].made}/${t[0].att}`, `${t[1].made}/${t[1].att}`)}</dd></div>

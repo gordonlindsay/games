@@ -404,6 +404,28 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
   if (process.env.VERBOSE) console.log('     not held (one set piece, the later line says it):', Object.entries(left).map(([k, n]) => `${k} ${n}`).join(', '));
 }
 
+// 7e. the bars and the charts show on the dark panel, and the two sides never alike (seen on the live page, 23 Dec 2026: a near-black side's bars
+// could not be seen): every side against every nation and a spread of the rest, home and away
+{
+  const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)/255).reduce((a, v, i) => a + [0.2126, 0.7152, 0.0722][i]*(v <= 0.03928 ? v/12.92 : ((v + 0.055)/1.055)**2.4), 0);
+  const see = c => (lum(c) + 0.05)/(lum(U.HW_INK.panel) + 0.05), rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), far = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+  const all = [...T.teams.NATIONS, ...T.teams.ALL_TEAMS], some = [...T.teams.NATIONS, ...T.teams.ALL_TEAMS.filter((t, i) => i % 23 === 0)];
+  let n = 0, dim = Infinity, near = Infinity, was = 0, kept = 0; const bad = [];
+  for (const x of all) for (const y of some) for (const [h, a] of [[x, y], [y, x]]) {
+    if (h.id === a.id) continue;
+    const k = [{ fill:h.kit, trim:h.trim }, T.teams.awayKit(h, a)], ink = U.watchInks(k); n++;
+    if (see(k[0].fill) < U.HW_INK.see) was++; else if (ink[0] === k[0].fill) kept++;
+    const lo = Math.min(...ink.map(see)), d = far(...ink); dim = Math.min(dim, lo); near = Math.min(near, d);
+    if (!(lo >= U.HW_INK.see - 1e-9) || !(d >= 45)) bad.push(`${h.id} v ${a.id} ${ink.join(' ')}`);
+  }
+  { let worn = 0, clash = 0; for (const nat of ['ENG', 'SCO', 'FRA', 'WAL', 'IRE', 'ITA']) { U.set(null); U.start({ nat, cat:'men', seed:5 }); U.announce(); U.watchGo(); const W = U.watchState(); if (W.worn.kit === W.kit[1].fill && W.worn.trim === W.kit[1].trim) worn++; if (W.kit[1].fill !== W.opp.kit) clash++; U.watchFinishTap(); } U.end();
+    ok(worn === 6, `their shirt by the score is the one their dots wear (${worn} of 6, ${clash} in a change kit)`); }
+  const hue = (f, t, of, ot) => U.watchInks([{ fill:f, trim:t }, { fill:of, trim:ot }]), blue = rgb(hue('#14234b', '#ffffff', '#ffffff', '#c8102e')[0]);
+  ok(blue[2] > blue[0] + 40 && hue('#14234b', '#ffffff', '#ffffff', '#c8102e')[1] === '#ffffff', `navy v white: a lighter blue against the white, never two whites (${hue('#14234b', '#ffffff', '#ffffff', '#c8102e').join(' ')})`);
+  ok(hue('#1c1c1c', '#6fb7e8', '#c8102e', '#14234b')[0] === '#6fb7e8', 'near-black trimmed sky blue: the sky blue');
+  ok(!bad.length && was > 0 && kept > 0, `the bars show in every pairing: ${n}, the dimmest ${dim.toFixed(2)} to the panel, the nearest two ${near.toFixed(0)} apart; a kit that showed kept (${was} home kits were too dark)${bad.length ? ': ' + bad.length + ' ' + bad.slice(0, 4).join('; ') : ''}`);
+}
+
 // 8. no substitutions anywhere
 {
   const SUB = /\b(sub|subs|substitut\w*|replacement\w*|bench|interchange\w*|swap\w*)\b/i;

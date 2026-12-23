@@ -2947,6 +2947,10 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #s-coach-skip .wrap,#s-coach-skipped .wrap{gap:8px}
   .hg-lists .hy-list{padding:6px 10px;gap:4px}
   .hg-row,.hg-row .hy-none{font-size:13px}   /* three trophies and four names a line in French still under Continue at 320 */
+  .hg-row{line-height:1.2}                     /* Stage 6a: the Promoted line as well, still under Continue at 320, and a stop's line above */
+  .hg-lists .hy-list{gap:2px;padding-block:4px}
+  #s-coach-skipped .wrap{gap:6px}
+  #hg-line{font-size:13px;line-height:1.2}
 }
 
 /* Head Coach v2 Stage 3 (21 Dec 2026): the half-time team talk on the break card, the result's Full-Time Talk beside the score, a man's year
@@ -3011,3 +3015,115 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #s-coach-result.hr-talking .hr-wrap{grid-template-columns:minmax(0,1fr) minmax(156px,32%);column-gap:10px}
   #s-coach-result.hr-talking .hr-fix .fx-team{font-size:20px}   /* the score beside the talk: Angleterre and Inghilterra on their line at 568 wide */
 }
+/* Head Coach v2 Stage 6a (the owner's decisions of 21 Dec 2026): the close season's Under-20s, a row each with its Promote button beside it,
+   two to a row at 568 wide and three from 621 (as Progress), every button 44px; a 21-year-old's Last Chance in amber; who is thinking of
+   retiring under the Retired list; the warning on a player's sheet beside his stage */
+.hy-u20s .hy-yrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:4px}
+.hy-u20s .hy-yrow .hy-player{min-width:0}
+.btn.hy-up{min-height:44px;min-width:6.4em;padding:4px 10px;font-size:14px;line-height:1.1;white-space:nowrap}   /* one width pressed or not, in each language */
+.btn.hy-up[aria-pressed="true"]{background:var(--flood);border-color:var(--flood);color:var(--flood-ink)}
+.btn.hy-up:disabled{opacity:.45}
+.hy-last{font-style:normal;color:var(--gold);font:700 11px/1.1 var(--body);letter-spacing:.03em;text-transform:uppercase;display:block;white-space:normal}   /* Ultima occasione wraps where the row is narrow */
+.hy-u20{margin:0;color:var(--chalk);font:700 14px/1.3 var(--body)}
+.hy-rule{font-size:13px}
+.hy-rt{margin:2px 0 0;color:var(--gold);font:700 13px/1.3 var(--body)}
+.hn-line.hn-warned{flex-wrap:wrap;row-gap:2px}
+.hn-rt{flex:1 0 100%;min-width:0;color:var(--gold);font:700 12px/1.2 var(--body);letter-spacing:.03em;text-transform:uppercase;white-space:normal}   /* a line of its own under the stage, whole in every language */
+@media (orientation:landscape) and (max-height:560px){
+  .hy-u20,.hy-rt{font-size:12px;line-height:1.2}
+  .hy-rule{font-size:12px;line-height:1.2}
+  .btn.hy-up{font-size:13px;padding-inline:6px}
+}
+/* The swap (the owner's decisions of 22 Dec 2026): Make Room over the close season, the seniors two to a row in a list that scrolls inside
+   the card, so its title, line and Cancel stay on the screen at 568x320; each row 44px, Thinking of Retiring in amber under the line */
+.card.hs-card{width:min(640px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);gap:8px;padding:12px 16px}
+.hs-card h3{font-size:26px;line-height:1.05;white-space:nowrap;overflow-wrap:normal}
+.hs-line{margin:0;color:var(--chalk-dim);font:700 14px/1.3 var(--body)}
+.hs-list{flex:1 1 auto;min-height:0;margin:0;padding:2px;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:4px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.hs-list li{min-width:0}
+.hs-row{height:100%;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+.hs-row b{font-size:18px;max-width:100%}
+.hs-row > span{white-space:normal;flex-wrap:wrap;gap:0 4px;max-width:100%;font-size:12px;line-height:1.2}
+.hs-stars{display:inline-flex;gap:1px}
+.hs-row .hy-last{margin-top:1px}
+.hs-card > .btn{flex:none;min-height:44px}
+@media (orientation:landscape) and (max-height:430px){
+  .card.hs-card{gap:6px;padding:10px 14px}
+  .hs-card h3{font-size:22px}
+  .hs-line{font-size:12px;line-height:1.2}
+  .hs-row b{font-size:16px}
+}
+/* ===== Club mode (Club 2, src/ui-club.js) =====
+   Manage's choice of job, two cards side by side; a new club's union, team and league in a row over its clubs (three and Create Your Own
+   Club, four across, two at 568 wide); the club's hub as Head Coach's with four tiles under Pick Team; the table's places up and down
+   marked; the club's page three lists, each scrolling past about 12 rows. */
+.mg-jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.btn.mg-job{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;min-height:96px;padding:12px 16px;text-align:left;text-transform:none;letter-spacing:0}
+.mg-job .jersey{width:56px;height:56px}
+.mg-job .jersey.mg-blank{background:var(--panel-hi);border:1.5px dashed var(--rule-hi)}
+.mg-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mg-txt b{font:900 26px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow-wrap:normal}
+.mg-sub{color:var(--chalk-dim);font:700 14px/1.25 var(--body)}
+.cn-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.3fr);gap:10px 14px;align-items:end}
+#cw-cat button{min-width:0;padding-inline:6px}
+#cw-cat span{display:block;min-width:0;white-space:nowrap;overflow-wrap:normal}
+.cn-top[hidden],.cn-own[hidden],.cn-clubs[hidden]{display:none}
+.cn-step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel)}
+.btn.cn-arrow{min-height:44px;min-width:44px;padding:0;border:0;background:none;font:900 26px/1 var(--display)}
+.btn.cn-arrow[disabled]{opacity:.3}
+.cn-val{font:800 15px/1.15 var(--body);text-align:center;white-space:nowrap;overflow-wrap:normal;min-width:0}
+.cn-clubs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.team.cn-club{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:2px 8px;padding:8px;min-height:84px;align-content:center}
+.cn-club .jw{grid-row:1 / span 3}
+.cn-club .jersey{width:40px;height:40px}
+.cn-club .tname{font:800 15px/1.1 var(--body);text-transform:none;letter-spacing:0;white-space:nowrap;overflow-wrap:normal;min-width:0}
+.cn-sub{color:var(--chalk-dim);font:700 12px/1.2 var(--body);white-space:nowrap;overflow-wrap:normal;min-width:0}
+.cn-tgt{color:var(--flood);white-space:normal;overflow-wrap:anywhere}   /* Objetivo: Mantener la categoría on two lines where it must */
+.cn-club[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1.5px var(--flood)}
+.cn-make{border-style:dashed}
+.cn-own{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px}
+.cn-ownl,.cn-ownr{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cn-jersey .jersey{width:56px;height:56px}
+.row2.cb-row4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cb-row4 .btn{padding-inline:6px;line-height:1.1}
+.cb-board{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px}
+.cb-board > :only-child{grid-column:1 / -1}
+.cb-mood.watching b{color:var(--gold)}
+.cb-mood.warning{background:color-mix(in srgb,var(--alert) 18%,var(--panel-hi))}
+.cb-mood.warning b{color:var(--alert)}
+#s-club .hk-stat{padding:5px 4px}
+#s-club .hk-stat .lbl{letter-spacing:.02em!important}
+.tbl tr.down td:first-child{box-shadow:inset 4px 0 0 var(--alert)}
+.cb-tbl{max-height:calc(12 * 34px + 40px);overflow-y:auto}   /* about 12 rows in view: a 16-club league scrolls inside its box */
+#s-club-end .chase.warn,#s-club-end #cv-line.warn{color:var(--alert)}
+.ci-lists{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hy-list ul.ci-rows{display:flex;flex-direction:column}   /* one row a line, at every height (the close season's two-a-row is for its names) */
+.hy-list .ci-rows li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 6px;min-width:0}
+.hy-list .ci-rows li b{font-size:16px;text-align:right;margin-left:auto;white-space:normal;overflow-wrap:anywhere;min-width:0}
+.hy-list .ci-rows li span{white-space:normal;overflow-wrap:anywhere;min-width:0}   /* a long club or league (Aranda de Duero, División de Honor B Grupo A) wraps, its place or season under it */
+.ci-rows li span{min-width:0}
+.ci-hist{max-height:calc(12 * 24px);overflow-y:auto}   /* about 12 seasons in view, the rest a scroll away */
+[data-scroll]:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}   /* a list in its own box, Tab's stop to scroll it (club mode) */
+.ci-l{flex:1 1 auto;justify-content:flex-start}
+.ci-h2{margin-top:6px!important}
+.ci-rule{margin:0;color:var(--chalk-dim);font:700 13px/1.3 var(--body)}
+.ci-rule.warn{color:var(--alert)}
+.hf-always{margin:0;color:var(--chalk-dim);font:700 12px/1.25 var(--body)}
+@media (orientation:landscape) and (max-height:560px){
+  .btn.mg-job{min-height:80px}
+  .team.cn-club{min-height:72px;padding:6px}
+  #s-club .cr-card{gap:8px}
+  .cb-tbl{max-height:calc(7 * 30px + 34px)}
+  .ci-hist{max-height:calc(6 * 24px)}
+}
+@media (max-width:620px){
+  .cn-top{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cn-lg{grid-column:1 / -1}
+  .cn-clubs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cn-own{grid-template-columns:1fr}
+  .ci-lists{grid-template-columns:1fr}
+  .mg-txt b{font-size:22px}
+}
+.hg-res td.cb-lg{white-space:normal;overflow-wrap:anywhere;width:100%}   /* a club's league in Skip Ahead's summary: it wraps (Spanish and Italian names are long), the place and the record kept whole */
+.hg-res td.cb-lg + td{width:auto}
+#s-coach-sheet h2.title.hz-long{font-size:clamp(24px,4.4vw,36px)}   /* the team sheet's v Vitoria-Gasteiz: a club's long name a size down */
