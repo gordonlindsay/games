@@ -236,6 +236,18 @@ const botRuns = {};
   C.job = null;
 }
 
+// 3b. the table at the season's end is the whole season's, a bye in your last round too (Codex on PR 83: HHT, seed 7, showed sixth, was eighth)
+{
+  let byes = 0, seen = 0; const wrong = [];
+  for (let seed = 1; seed <= 12; seed++) for (const id of C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), seed)) {
+    const j = fresh({ seed, id }); season(j);
+    const fx = C.fixtures(j, C.your(j)), bye = !fx[fx.length - 1].some(p => p.includes(id)), o = C.outcome(j), place = C.table(j, C.your(j), C.lastRound(j)).findIndex(r => r.id === id) + 1;
+    seen++; if (bye) byes++; if (C.lastRound(j) !== fx.length || place !== o.place) wrong.push(`${id} seed ${seed}: ${place}, not ${o.place}`);
+  }
+  ok(byes > 0 && !wrong.length, `the season's last table has every round and your real place (${seen} seasons, ${byes} with a bye in the last round)${wrong.length ? ': ' + wrong.slice(0, 3).join('; ') : ''}`);
+  C.job = null; C.mode = false;
+}
+
 // 7b. Watch at a club (Stage 5's, through hcJob()): written for the nation's job alone, it read no club until the two were merged
 {
   const start = (o = {}) => fresh({ seed:43, id:bottomOffer('ENG', 43, 'SUR'), ...o });
