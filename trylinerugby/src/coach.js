@@ -350,16 +350,17 @@ function hcSheet(hc) {
 function hcAuto() {
   const hc = hcJob();
   if (practice || !hc || hc.stage !== 'tests') return false;
-  hc.pref = { c:null, k:null }; hc.sheet = null; hcCarriedBy.delete(hc);
+  hc.pref = { c:null, k:null }; hc.sheet = null;
   save();
   return true;
 }
 /* After a Test (hcRecord): a seven set by hand carries into the window's next Test (Pick For Me's is picked afresh). A player in it with a
    knock goes off for the fittest cover, the bench's best at that shirt today, the captain and kicker following as a swap's do (yours kept
    while in the seven; else the armband stays, and the boot goes to the best kicker). hcCarried says what it did, for the sheet's note: the
-   Test it is for, and each [off, on], kept by the job, so a club's game never wipes the nation's. On Kids, at a window's end (a club's
+   Test it is for, and each [off, on], kept by the job, so a club's game never wipes the nation's; and only while the sheet is still the
+   seven it carried (the review of 23 Dec 2026: after a swap, a skip or Kids it spoke for a seven begun since), so an Undo brings it back. On Kids, at a window's end (a club's
    season's), or with no cover, no sheet: Pick For Me's. */
-const hcCarriedBy = new WeakMap(), hcCarried = (hc = hcJob()) => (hc && hcCarriedBy.get(hc)) || null;
+const hcCarriedBy = new WeakMap(), hcCarried = (hc = hcJob()) => { const r = hc && hc.sheet && hcCarriedBy.get(hc); return r && r.xi === hc.sheet.xi.join() ? r : null; };
 function hcCarry(hc) {
   hcCarriedBy.delete(hc);
   const s = hc.sheet, f = hcAhead(hc);
@@ -375,7 +376,7 @@ function hcCarry(hc) {
   const next = { xi, c:p.c != null && xi.includes(p.c) ? p.c : xi.includes(s.c) ? s.c : hcPickCaptain(men).id, k:p.k != null && xi.includes(p.k) ? p.k : hcPickKicker(men).id };
   if (!hcSheetOk(hc, next)) return;
   hc.sheet = next;
-  hcCarriedBy.set(hc, { at:f.kind + ':' + f.round, ko });
+  hcCarriedBy.set(hc, { at:f.kind + ':' + f.round, xi:xi.join(), ko });
 }
 function hcSheetMen(hc, s) { return { xi:s.xi.map(id => hcMan(hc, id)), c:hcMan(hc, s.c), k:hcMan(hc, s.k) }; }
 function hcSheetSet(s) {

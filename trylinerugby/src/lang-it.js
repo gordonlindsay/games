@@ -2314,6 +2314,8 @@ LANG_WORDS.it = {
   "{0} and {1} swap shirts.":"{0} e {1} si scambiano la maglia.",
   "{0} on, {1} off.":"Entra {0}, esce {1}.",
   "Your seven from the last Test.":"Il tuo sette dell’ultimo Test.",
+  "Knock: {0}":"Acciaccato: {0}",
+  "{0} for {1}##cover":"{0} per {1}",
   "Knock: {0} off, {1} on.":"Acciaccato: esce {0}, entra {1}.",
   "A Knock misses the next Test.":"Acciaccato: salta il Test successivo.",
   "Your seven from the last game.":"Il tuo sette dell’ultima partita.",

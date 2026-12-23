@@ -2314,6 +2314,8 @@ LANG_WORDS.ja = {
   "{0} and {1} swap shirts.":"{0}と{1}が背番号を交換。",
   "{0} on, {1} off.":"{0}が入り、{1}が下がる。",
   "Your seven from the last Test.":"前のテストマッチと同じ先発7人。",
+  "Knock: {0}":"負傷：{0}",
+  "{0} for {1}##cover":"{1}に代わり{0}",
   "Knock: {0} off, {1} on.":"負傷：{0}に代わり{1}。",
   "A Knock misses the next Test.":"負傷：次のテストマッチを欠場。",
   "Your seven from the last game.":"前の試合と同じ先発7人。",

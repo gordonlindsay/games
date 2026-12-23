@@ -1345,8 +1345,10 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   #s-coach-sheet .hz-head .hz-vs{gap:4px}
   #s-coach-sheet .hz-vs .jersey{width:24px;height:24px}
   .hz-pl.hz-onb{height:44px;padding-inline:6px}
-  .hz-onb .hz-no{display:none}
-  .hz-onb .hz-pos{display:none}   /* 568x320: the bench's fitness alone under the name; their own shirt is in the comparison and their sheet */
+  .hz-note-only .hz-say > span{padding-bottom:2px}   /* the last line's tails, which stood 1px out of a close-set note, so its words stepped down with room to spare */
+  .hz-onb .hz-no{align-self:end;width:auto;height:auto;min-width:7px;border:0;font-size:12px}   /* 568x320: the number of their own shirt before the name, with no box (the review of 23 Dec 2026: it was hidden, so a club's bench of 17, in order of shirt, never said which) */
+  .hz-pl.hz-onb{column-gap:4px}
+  .hz-onb .hz-pos{display:none}   /* 568x320: the bench's fitness alone under the name; their own shirt's number is before it, its name in the comparison and their sheet */
   .hz-onb .hz-nm{font-size:13px}
   .hz-onb .hz-rt{font-size:15px}
   .hz-onb .hz-fit{letter-spacing:0;text-transform:none}   /* Acciaccato, Fatigué whole beside the rating */

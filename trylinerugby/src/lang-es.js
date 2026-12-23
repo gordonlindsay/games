@@ -2314,6 +2314,8 @@ LANG_WORDS.es = {
   "{0} and {1} swap shirts.":"{0} y {1} cambian de camiseta.",
   "{0} on, {1} off.":"Entra {0}, sale {1}.",
   "Your seven from the last Test.":"Tu siete del último Test.",
+  "Knock: {0}":"Tocado: {0}",
+  "{0} for {1}##cover":"{0} por {1}",
   "Knock: {0} off, {1} on.":"Tocado: sale {0}, entra {1}.",
   "A Knock misses the next Test.":"Tocado: se pierde el siguiente Test.",
   "Your seven from the last game.":"Tu siete del último partido.",
