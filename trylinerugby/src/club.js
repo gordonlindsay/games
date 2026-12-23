@@ -284,13 +284,13 @@ function clubYearEnd(job) {
     const crowded = () => job.pool.length > HC.pool;
     for (const m of job.pool.slice()) {
       const age = m.age + 1, go = rnd() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && crowded() && rnd() < 0.5);
-      if (go && job.pool.length > HC.xi) { retired.push(hcRetiredOf(m, age)); job.pool.splice(job.pool.indexOf(m), 1); }
+      if (go && job.pool.length > HC.xi) { retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1); }
     }
     let n = Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), HC.pool - job.pool.length);
     while (job.pool.length + n > HC.max) {
       const m = job.pool.filter(x => x.age + 1 >= HC.peak + 5).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
       if (!m) { n = Math.max(0, HC.max - job.pool.length); break; }
-      retired.push(hcRetiredOf(m, m.age + 1)); job.pool.splice(job.pool.indexOf(m), 1);
+      retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1);
     }
     for (const m of job.pool) hcDevelop(m, row);
     if (job.talk) job.talk.v = 0;
