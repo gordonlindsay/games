@@ -20,7 +20,7 @@
 //  12. the match-day sheet of each job, and a club's through the Test weeks: called up, covered, back in their shirts
 //  13. Skip Ahead with both: promotions, the 3-star stop, the years in step
 //  14. saves made by main before Club 3 load as they were (tools/fixtures/club3-main-saves.mjs)
-//  15. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: the Call to season 4 with both jobs, the page closed mid-Watch
+//  15. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: the Call to season 4 with both jobs, the page closed mid-Watch, double taps
 // node tools/club-call.mjs       (VERBOSE=1 lists every check; N=seeds for the Instant bot, 80 by default: at 16 the median itself swung between 5 and 8)
 import fs from 'node:fs';
 process.env.SEED ??= '7';
@@ -514,6 +514,19 @@ await (async () => {
     await tap('.hy-up'); ok(await page.locator('.hy-up[aria-pressed="true"]').count() === 1, at + 'an Under-20 promoted');
     await wait(600); await page.keyboard.press('Escape'); await wait(150); ok(await page.locator('#hy-natgo').count() === 1, at + 'Escape: back to the club\'s close season');
     ok(await tap('#hy-go') === 's-club' && await page.evaluate(() => { const T = window.__tryline; return T.club.seasonOf(T.coach.get()) === T.club.job.year && T.coach.get().year === 2; }), at + 'Start Season starts both');
+    // a double tap on each button that brings a new screen up: the second (120 ms on, at the same place) never presses anything there
+    const CALL = `const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; const j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true; for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 100; else { C.advance(); C.newSeason(); } }`;
+    const TWO = CALL + ' C.advance(); C.callTake(); C.newSeason(); while (!C.nationDue()) H.sim();', CLOSE = CALL + " C.advance(); C.callTake(); C.newSeason(); for (let g = 0; g < 6 && !(j.stage === 'close' && H.get().stage === 'close'); g++) C.skip('season', { move:false, star:false, youth:false });";
+    const twice = [];
+    for (const [name, setup, sel, want] of [['Continue to the Call', CALL + ' C.hubOpen();', '#cv-go', 's-club-call'], ['Take Both Jobs', CALL + ' C.advance(); C.hubOpen();', '#cc-take', 's-coach-close'], ['Not Yet', CALL + ' C.advance(); C.hubOpen();', '#cc-not', 's-coach-close'],
+      ['Pick Squad', TWO + ' C.hubOpen();', '#cb-play', 's-coach-squad'], ['the club\'s card', TWO + ' C.hubOpen();', '#cb-jclub', 's-club-info'], ['the nation\'s card', TWO + ' C.hubOpen();', '#cb-jnat', 's-coach'], ['Under-20s', CLOSE + ' C.hubOpen();', '#hy-natgo', 's-coach-close'], ['Back from them', CLOSE + ' C.natClose();', '#hy-back', 's-coach-close'], ['Start Season', CLOSE + ' C.hubOpen();', '#hy-go', 's-club']]) {
+      await page.evaluate(s => new Function(s)(), setup); await wait(650);
+      const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox(), x = b.x + b.width/2, y = b.y + b.height/2;
+      await page.touchscreen.tap(x, y); await wait(120); const mid = await page.evaluate(() => JSON.stringify([window.__tryline.club.job, window.__tryline.coach.get()])); await page.touchscreen.tap(x, y); await wait(200);
+      const now = await on(), end = await page.evaluate(() => [JSON.stringify([window.__tryline.club.job, window.__tryline.coach.get()]), document.querySelectorAll('.modal:not([hidden])').length]);
+      if (now !== want || end[0] !== mid || end[1]) twice.push(`${name}: ${now}${end[0] !== mid ? ', the jobs moved' : ''}`);
+    }
+    ok(!twice.length, at + 'a double tap on any of nine buttons presses nothing on the screen it brings up' + (twice.length ? ': ' + twice.join('; ') : ''));
     ok(!wide.length, at + 'every screen within its width, no button\'s words cut' + (wide.length ? ': ' + wide.join(', ') : '')); ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : ''));
     await ctx.close();
   }

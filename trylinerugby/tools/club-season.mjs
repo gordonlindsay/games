@@ -428,7 +428,7 @@ await (async () => {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
       const page = await ctx.newPage(); await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
       await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
-      await page.evaluate(() => { const C = window.__tryline.club; window.__tryline.debug.goHome(); C.start({ union:'ENG', county:'SUR', seed:5, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } }); const off = { move:false, star:false, youth:false }; C.skip(5, off); C.skip(4, off); C.hubOpen(); });
+      await page.evaluate(() => { const C = window.__tryline.club; window.__tryline.debug.goHome(); C.start({ union:'ENG', county:'SUR', seed:5, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } }); const H = window.__tryline.coach; H.set(H.create({ nat:'WAL', cat:'men', seed:1 })); /* a nation coached: no Call stops the skip (Club 3) */ const off = { move:false, star:false, youth:false }; C.skip(5, off); C.skip(4, off); C.hubOpen(); });
       await tap(page, 'cb-info'); await wait(650);
       const list = () => page.evaluate(() => { const b = document.querySelector('#ci-body .ci-hist'); return { n:b.children.length, over:b.scrollHeight > b.clientHeight + 1, end:b.scrollTop >= b.scrollHeight - b.clientHeight - 1 }; });
       let L = await list(), presses = 0; const L0 = L;
