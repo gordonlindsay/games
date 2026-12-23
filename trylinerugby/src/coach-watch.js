@@ -10,7 +10,8 @@
      half-time talk ({ e, id, out, fit, twice, m1 }). The whole match is the model's from the log, so leaving, closing the app or Finish
      Now from any moment is exactly watching on from there (hcWatchResolve, through hcResolveLive and hcLiveLoad).
    - Growth: a start under Watch is counted (sw, x1.05, hcGrowth), never on Kids. Kids: Watch with the talks, no tactics.
-   - A club's league game (Club 2) is watched the same way: the job is hcJob()'s, the club's while its screens are up.
+   - A club's league game (Club 2) is watched the same way: the job is hcJob()'s, the club's while its screens are up. With both jobs held
+     (Club 3) either is watched only in its turn, as Play and Instant are.
    - What the screen reads (hcWatchView): from the events shown, the score and clock, the battles (Up Front, Halves, Out Wide), tackles
      made of attempted, possession, territory, a momentum that decays (display only) and its line for the half-time and full-time chart.
    ========================================================= */
@@ -23,7 +24,7 @@ const hcWatchLive = (hc = hcJob()) => (hc && hc.live && hc.live.w ? hc.live : nu
    match (the model's), or null. */
 function hcWatchStart() {
   const hc = hcJob(), f = hcAhead(hc);
-  if (practice || !hc || !f || hc.stage !== 'tests' || !hcOpen()) return null;
+  if (practice || !hc || !f || hc.stage !== 'tests' || !hcOpen(hc) || !hcTurn(hc)) return null;
   hcKids(hc);
   const s = hcSheet(hc);
   if (hc.live) return null;                            // a Test already under way is finished without you, never kicked off again
@@ -114,6 +115,7 @@ function hcWatchResolve(hc = hcJob(), left = false) {
     return hcRecord(hc, f, { us:m.score[0], them:m.score[1], ut:m.tries[0], tt:m.tries[1] }, { s, stats:null, model:m, layer:'watch' });
   });
   if (left) card.left = true;
+  hcWeekAfter(hc);                                     // both jobs: this Test week's club game plays itself (Club 3)
   save();
   return card;
 }

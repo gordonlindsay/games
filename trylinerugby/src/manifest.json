@@ -50,6 +50,7 @@
   "coach-watch.js",
   "club-world.js",
   "club.js",
+  "club-call.js",
   "traits.js",
   "locker.js",
   "achievements.js",
@@ -101,6 +102,7 @@
   "ui-coach.js",
   "ui-coach-watch.js",
   "ui-club.js",
+  "ui-club-call.js",
   "native.js",
   "offline-client.js",
   "boot.js"
