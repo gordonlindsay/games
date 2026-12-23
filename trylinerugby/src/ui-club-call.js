@@ -28,14 +28,15 @@ function clubNextGo() {
 /* At the club's season's end with both jobs: is the nation's summer still to come before the close season? Its Squad Day is what Continue
    brings (the review of Club 3: the button said Close Season). */
 const clubNatBeforeClose = job => clubLinked() && headCoach.stage === 'squad' && clubKeyLess(hcKeyOf(headCoach, job), [job.year, 99]);
-/* A job's card in the two-card hub: its shirt, which job, its name, where it stands and its next fixture. */
+/* The club's money sits under the club's card (clubCashHtml, src/ui-club.js: its own button to Money, Club 4), never on the nation's.
+   A job's card in the two-card hub: its shirt, which job, its name, where it stands and its next fixture. */
 function clubJobCard(id, side, lbl, sub, next) {
   return `<button class="cb-job" id="${id}">${jersey(side)}<span class="cb-jt"><span class="lbl" data-fit>${lbl}</span><b data-fit>${esc(sideName(side))}</b><span class="cb-js" data-fit="wrap">${esc(sub)}</span>${next ? `<span class="cb-jn" data-fit="wrap">${esc(next)}</span>` : ''}</span></button>`;
 }
 function clubTwoHtml(job, hc) {
   const place = job.stage === 'tests' && clubGames(job) ? ' · ' + ordinal(clubPlaceNow(job)) : '';
   const nat = catSide(hcNation(hc), hcCat(hc));
-  return `<div class="cb-two">${clubJobCard('cb-jclub', clubSide(job), T_("Club##the club's own page"), clubLeague(job) + place, clubFix(job))}${clubJobCard('cb-jnat', nat, T_('Nation'), T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ) + ' · ' + T_('Year {0}', hc.year), hcFix(hc))}</div>`;
+  return `<div class="cb-two">${clubJobCard('cb-jclub', clubSide(job), T_("Club##the club's own page"), clubLeague(job) + place, clubFix(job))}${clubHasMoney(job) ? `<div class="cb-board">${clubCashHtml(job)}</div>` : ''}${clubJobCard('cb-jnat', nat, T_('Nation'), T_(HC_WINDOWS[hc.win] || HC_WINDOWS.champ) + ' · ' + T_('Year {0}', hc.year), hcFix(hc))}</div>`;
 }
 /* Under the club's card without the national job: Union Watch's bar, or a national job held on its own. */
 function clubNationRow(job) {

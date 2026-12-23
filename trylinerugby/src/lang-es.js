@@ -2539,6 +2539,7 @@ LANG_WORDS.es = {
   "Wage Bill":"Masa salarial",
   "{0} a Season":"{0} por temporada",
   "Wage Limit":"Límite salarial",
+  "Over the Wage Limit":"Supera el límite salarial",
   "No games yet.":"Aún no hay partidos.",
   "Contracts":"Contratos",
   "{0} Ending":"{0} acaba",

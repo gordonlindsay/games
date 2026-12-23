@@ -3279,21 +3279,6 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .ci-h2{margin-top:6px!important}
 .ci-rule{margin:0;color:var(--chalk-dim);font:700 13px/1.3 var(--body)}
 .ci-rule.warn{color:var(--alert)}
-.cb-board > .cb-cash{grid-column:1 / -1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid rgba(255,255,255,.16)}
-.cb-board > .cb-cash::after{content:'\203A';margin-left:auto;align-self:center;font-size:1.3em;line-height:1;opacity:.7}   /* the club's money, a line under the target and the mood (Club 4) */
-.cb-cash b{min-width:0}
-.cb-moved{color:var(--flood);font:800 14px/1 var(--body);white-space:nowrap}
-.cb-moved.down,.cb-cash.red b,.cm-funds.red b,.cv-cash.warn{color:var(--alert)}
-.cm-lists .hy-list{min-width:0}
-.cm-deals{max-height:calc(8 * 46px)}
-.cm-pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;width:100%;text-align:left}
-.cm-pl > small{grid-column:1 / -1;color:var(--chalk-dim);font:700 12px/1.25 var(--body);white-space:normal;overflow-wrap:anywhere}
-.cm-pl.ending > small{color:var(--flood)}
-.cm-pl.armed{outline:2px solid var(--alert);outline-offset:1px}
-.cm-pl.armed > small{color:var(--alert)}
-.hy-list .ci-rows li.cm-total{border-top:1px solid var(--rule);padding-top:4px}
-.hy-list .ci-rows li.cm-board span{color:var(--chalk);font-weight:800}
-.cm-close .btn{margin-top:4px}
 .hf-always{margin:0;color:var(--chalk-dim);font:700 12px/1.25 var(--body)}
 @media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* both jobs: six switches two by two and Skip Ahead under them at 568x320, in every language */
   .hf-both .head{flex-wrap:nowrap;align-items:center}
@@ -3370,4 +3355,55 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .team.cc-nat{min-height:34px;padding:3px 5px}
   .cc-nat .jersey{width:22px;height:22px}
   .cc-nat .tname{font-size:12px}
+}
+/* ===== Club 4 (src/club-money.js, src/ui-club.js): the club's money ===== */
+/* The hub's money, one line under the target and the mood, or under the club's card with both jobs; a button to the Money screen. */
+.cb-board > .cb-cash{grid-column:1 / -1;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;min-height:44px;padding:6px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
+.cb-board > .cb-cash::after{content:'\203A';margin-left:auto;font-size:1.3em;line-height:1;opacity:.7}
+.cb-cash b{min-width:0;white-space:nowrap}
+.cb-moved{color:var(--flood);font:800 14px/1 var(--body);white-space:nowrap}
+.cb-moved.down,.cb-cash.red b,.hy-list .ci-rows .cm-funds.red b,.cv-cash.warn{color:var(--alert)}
+/* The Money screen: the money, the contracts and the season before, side by side; the contracts scroll inside their own column, as tall as the screen allows. */
+.cm-lists .hy-list{min-width:0}
+.hy-list ul.cm-deals{max-height:max(188px,calc(100vh - 175px));overflow-y:auto}
+.cm-pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;width:100%;text-align:left}
+.hy-list .cm-deals li .cm-pl b{margin-left:0;text-align:left;font-size:18px}
+.cm-pl > small{grid-column:1 / -1;color:var(--chalk-dim);font:700 12px/1.25 var(--body);white-space:normal;overflow-wrap:anywhere}
+.cm-pl.ending > small{color:var(--flood)}
+.cm-pl.over > small{color:var(--alert)}   /* the wage limit refused it (the review of Club 4) */
+.cm-pl.armed{border-color:var(--alert);box-shadow:inset 0 0 0 1px var(--alert)}
+.cm-pl.armed > small{color:var(--alert)}
+.hy-list .ci-rows li.cm-total{border-top:1px solid var(--rule);padding-top:4px}
+.hy-list .ci-rows li.cm-board span{color:var(--chalk);font-weight:800}
+/* The close season's money: one strip across, its three figures and Contracts beside them, so Start Season stays near. */
+.hy-list.cm-close{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px}
+.hy-list.cm-close ul.ci-rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px}
+.hy-list.cm-close .ci-rows li{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px}
+.hy-list.cm-close .ci-rows li b{margin-left:0;text-align:left}
+.cm-close .btn{min-width:128px}
+@media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320 */
+  #s-club-money .head{flex-wrap:nowrap;align-items:center}
+  #s-club-money .head .title{font-size:30px}
+  #s-club-money .head .chase{font-size:12px;line-height:1.2}
+  #s-club-money .wrap{gap:8px}
+  .hy-list ul.cm-deals{max-height:calc(100vh - 142px)}
+  .hy-lists.cm-lists{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px}
+  .cm-lists > :nth-child(2){grid-row:1 / 3;grid-column:2}   /* the money and the season before on the left, the contracts beside them */
+  #s-coach-close .hy-lists:has(.cm-close){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #s-coach-close .hy-lists:has(.cm-close) > .hy-list:not(.cm-close):not(.hy-nat) ul{grid-template-columns:minmax(0,1fr)}
+  #s-coach-close:has(.cm-close) .title{font-size:30px}
+  #s-coach-close:has(.cm-close) .hy-nat p{font-size:12px;line-height:1.15}
+  #s-coach-close:has(.cm-close) .hy-nt{gap:1px}
+  #s-coach-close:has(.cm-close) .cr-shirt.big .jersey{width:44px;height:44px}
+  .cm-close .btn,.hy-nat .btn{min-height:44px;padding-block:6px}
+  #s-club-end .cr-tiles{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px}
+  #s-club-end .title{font-size:34px}
+  #s-club-end .wrap{gap:8px}
+  #s-club-end .cr-end{gap:6px}
+  /* a club's Skip Ahead: four switches, seven with both jobs, two to a row, and Skip Ahead under the seasons beside them instead of under all */
+  #s-coach-skip.hf-both .wrap{display:grid;grid-template-columns:244px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:6px 10px;align-items:start}
+  .hf-both .head{grid-column:1 / -1}
+  .hf-both .hf-grid{display:contents}
+  .hf-both .hf-col:nth-child(2){grid-column:2;grid-row:2 / 4}
+  #s-coach-skip.hf-both #hf-go{grid-column:1;grid-row:3;align-self:end}
 }

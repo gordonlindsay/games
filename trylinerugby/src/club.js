@@ -129,7 +129,7 @@ function clubNew(o = {}) {
 }
 /* A club just taken whose season waits: in its close season, so the nation's year ends first and the close season is one for both (Club 3:
    after the sack, and after Start Fresh). */
-function clubSeasonWait(job) { job.stage = 'close'; job.report = { year:Math.max(1, job.year - 1), retired:[], academy:[] }; job.offered = false; }
+function clubSeasonWait(job) { job.stage = 'close'; job.report = { year:Math.max(1, job.year - 1), retired:[], academy:[] }; job.offered = false; clubMoneySettle(job); }   // its money a new club's, and nothing booked till its season opens (Club 4)
 function clubStart(o) {                                // Take the Job (or Found the Club) on the start screen; with the Call's nation held, in step with it (clubJoinAt)
   if (practice) return null;
   const at = typeof clubJoinAt === 'function' ? clubJoinAt() : null, job = clubNew({ ...o, ...at }); if (!job) return null;

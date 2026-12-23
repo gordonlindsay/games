@@ -2539,6 +2539,7 @@ LANG_WORDS.it = {
   "Wage Bill":"Monte stipendi",
   "{0} a Season":"{0} a stagione",
   "Wage Limit":"Tetto salariale",
+  "Over the Wage Limit":"Oltre il tetto salariale",
   "No games yet.":"Ancora nessuna partita.",
   "Contracts":"Contratti",
   "{0} Ending":"{0} in scadenza",

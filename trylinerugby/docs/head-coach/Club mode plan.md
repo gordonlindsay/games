@@ -552,6 +552,13 @@ Each item below is one pull request. I merge each one only after its checks are 
   - Minis and the Kids level: no money at all (contracts renew themselves); Juniors: money topped back up to 100 W each season, no wage limit, no money target.
   - Skip Ahead always stops for a season in the red; "A Top-Three Contract Ends" is a switchable stop.
   - The spend-everything bot is not sacked in 60% of seeds: Club 4 has nothing to overspend on (no release below nothing, the wage limit), so tools/club-money.mjs checks the guards hold it out of the red. The 60% check belongs with signings (Club 5).
+- **Brought onto Club 3 (23 Dec 2026):**
+  - The money game (full, or Juniors') is fixed as a season opens, so switching the age group before Continue never dodges a season in the red, and Juniors' near-endless money never comes across to the full game. Kids switched on in the close season lets nobody go. A Renew the wage limit refuses says why.
+  - With both jobs, a Test week's club game that plays itself earns and pays as Instant does. The nation never shows money. Called-up players are paid and under contract as the rest.
+  - A club taken after the sack, or after Start Fresh part way through the nation's years, starts with a new club's money; nothing is booked or judged for a season it did not play.
+  - A club saved before Club 4 gets a new club's money, and the season it was in the middle of is never judged for the red.
+  - Skip Ahead has seven switches with both jobs; at 568x320 its button sits under the seasons, beside them, so all fit.
+  - The assistant keeps the job over 10 seasons in about 78% of seeds, the same as with no money at all, so the plan's 80% is the board's places, not the money.
 
 ### PR 10: Club 5, market
 - **New src/club-market.js:**
