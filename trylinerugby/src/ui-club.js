@@ -422,7 +422,7 @@ function renderClubMoney() {
   $('cm-back').textContent = cmFrom === 'close' ? T_('Back') : T_('Back to Club##the club’s hub');
   const bill = clubBill(job, close), cap = band === 'full' ? clubWageCap(job) : null;
   const top = `<ul class="ci-rows"><li class="cm-funds${job.funds < 0 ? ' red' : ''}"><span data-fit>${T_('Money')}</span><b data-fit>${esc(clubMoney(job.funds))}</b></li>`
-    + `<li><span data-fit>${T_('Wage Bill')}</span><b data-fit>${esc(T_('{0} a Season', clubMoneyNum(bill)))}</b></li>${cap != null ? `<li><span data-fit>${T_('Wage Limit')}</span><b data-fit>${esc(clubMoneyNum(cap))}</b></li>` : ''}</ul>`;
+    + `<li><span data-fit>${T_('Wage Bill')}</span><b data-fit>${esc(T_('{0} a Season', clubMoneyNum(bill)))}</b></li>${cap != null ? `<li><span data-fit>${T_('Wage Limit')}</span><b data-fit>${esc(clubMoneyNum(cap))}</b></li>` : ''}</ul>${cap != null ? `<p class="ci-rule cm-caprule" data-fit="wrap">${esc(T_('No renewal can take wages over the limit.'))}</p>` : ''}`;   // the limit explained (the owner, 23 Dec 2026)
   const now = clubGames(job) || Object.values(job.ledger || {}).some(Boolean) ? `<ul class="ci-rows">${clubLedgerRows(job.ledger)}</ul>` : `<p class="hy-none">${T_('No games yet.')}</p>`;
   const men = job.pool.slice().sort((a, b) => (close ? (a.c === 0) === (b.c === 0) ? 0 : a.c === 0 ? -1 : 1 : 0) || (b.w | 0) - (a.w | 0) || a.pos - b.pos || a.id - b.id);
   const deals = men.map(m => `<li><button class="hy-player cm-pl${cmArmed === m.id ? ' armed' : ''}${m.c === 0 ? ' ending' : ''}${cmOver === m.id ? ' over' : ''}" data-id="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit="wrap">${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}</span><small data-fit="wrap">${esc(clubManDeal(job, m))}</small></button></li>`).join('');
@@ -433,7 +433,7 @@ function renderClubMoney() {
   // and so do the keyboard's place and the controller's ring, on the same player, or on the next once one is released: a Release's second
   // press must find the row its first one armed
   const rows = was ? [...was.querySelectorAll('.cm-pl')] : [], put = el => { const i = el ? rows.indexOf(el) : -1; return i < 0 ? null : { id:el.dataset.id, i }; }, key = put(document.activeElement), ring = put(typeof focusEl !== 'undefined' ? focusEl : null);
-  $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('This Season')}</p>${now}${band === 'full' ? `<p class="ci-rule${job.funds < 0 ? ' warn' : ''}" data-fit="wrap">${esc(T_('Target') + ': ' + T_(CLUB_MONEY_TARGET))}</p>` : ''}</div>
+  $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('This Season')}</p>${now}</div>
     <div class="hy-list"><p class="lbl cm-count">${T_('Contracts')}${ending ? ' · ' + esc(TN_(ending, '{0} Ending', '{0} Ending##contracts')) : ''}${going ? ' · ' + esc(TN_(going, '{0} Leaving', '{0} Leaving##players')) : ''}</p><ul class="ci-rows cm-deals" data-scroll tabindex="0" aria-label="${T_('Contracts')}">${deals}</ul></div>
     <div class="hy-list"><p class="lbl">${T_('Previous Season')}</p>${last}<p class="lbl ci-h2">${T_('Ad Boards')}</p><ul class="ci-rows cm-boards">${boards}</ul></div>`;
   for (const b of $('cm-body').querySelectorAll ? $('cm-body').querySelectorAll('.cm-pl') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, cmAt)) clubMoneyTap(+b.dataset.id); });

@@ -2762,6 +2762,7 @@ LANG_WORDS.fr = {
   "{0} a Season":"{0} par saison",
   "Wage Limit":"Plafond salarial",
   "Over the Wage Limit":"Plafond salarial dépassé",
+  "No renewal can take wages over the limit.":"Aucune prolongation ne peut dépasser le plafond salarial.",
   "No games yet.":"Aucun match pour l’instant.",
   "Contracts":"Contrats",
   "{0} Ending":"{0} à échéance",
@@ -5318,6 +5319,7 @@ LANG_WORDS.es = {
   "{0} a Season":"{0} por temporada",
   "Wage Limit":"Límite salarial",
   "Over the Wage Limit":"Supera el límite salarial",
+  "No renewal can take wages over the limit.":"Ninguna renovación puede superar el límite salarial.",
   "No games yet.":"Aún no hay partidos.",
   "Contracts":"Contratos",
   "{0} Ending":"{0} acaba",
@@ -7874,6 +7876,7 @@ LANG_WORDS.it = {
   "{0} a Season":"{0} a stagione",
   "Wage Limit":"Tetto salariale",
   "Over the Wage Limit":"Oltre il tetto salariale",
+  "No renewal can take wages over the limit.":"Nessun rinnovo può superare il tetto salariale.",
   "No games yet.":"Ancora nessuna partita.",
   "Contracts":"Contratti",
   "{0} Ending":"{0} in scadenza",
@@ -10430,6 +10433,7 @@ LANG_WORDS.ja = {
   "{0} a Season":"1シーズン {0}",
   "Wage Limit":"年俸上限",
   "Over the Wage Limit":"年俸上限を超過",
+  "No renewal can take wages over the limit.":"年俸上限を超える契約延長はできません。",
   "No games yet.":"まだ試合がありません。",
   "Contracts":"契約",
   "{0} Ending":"{0}件満了",
@@ -23231,7 +23235,8 @@ const CLUB_BOARDS = [
      half the games (ask); Renew or Let Go, the assistant's choice ready (clubAssist). Letting a player go is free. Releasing one early costs
      half the wages left on the contract (clubReleaseCost); past the money there is, only one that saves more in wages by the season's end
      than it costs (clubReleaseWhy), so a club in the red can still help itself.
-   - The wage limit: no renewal takes next season's wage bill past CLUBM.cap of last season's income (a first season: the level's usual).
+   - The wage limit: no renewal takes next season's wage bill past CLUBM.cap of last season's income (a first season: the level's usual);
+     the Money screen says so under it.
    - The board's money target, Stay Out of the Red: a season that ends with the money below nothing is a strike (src/club.js clubOutcome),
      as a badly missed place is; meeting both targets takes one away.
    - With the national job as well (Club 3, src/club-call.js): a Test week's club game that plays itself books its money as any game does, once
@@ -23498,15 +23503,18 @@ const clubRenewAll = job => { for (const m of job.pool) if (m.c === 0 && !(m.rn 
 function clubDealsReady(job) { if (job.auto && job.stage === 'close' && clubHasMoney(job)) { delete job.auto; clubAssist(job); clubMoneyBack(job); } }
 const clubEnding = job => job.pool.filter(m => m.c === 0);
 const clubLeaving = job => clubEnding(job).filter(m => !(m.rn > 0));   // those let go as Start Season comes
-/* The assistant's choices (Skip Ahead's, and every close season's to start with): the best two at each shirt renewed for CLUBM.assist years
-   (one from 31) while the wage limit allows, the best first; the rest let go. */
+/* Your best seven, by id: Pick For Me's from the whole pool, everyone fit and Fresh (a knock or tired legs never cost a contract). */
+const clubBestSeven = job => new Set(hcPickSeven(job.pool.map(m => ({ ...m, knock:0, fit:0, rs:0 })), false, clubPickVal).filter(Boolean).map(m => m.id));
+/* The assistant's choices (Skip Ahead's, and every close season's to start with), for CLUBM.assist years (one from 31) while the wage limit
+   allows: your best seven first (Pick For Me's from everyone, all fit; the owner, 23 Dec 2026: one of them was let go in about 1 in 5 first
+   close seasons, the limit reached by dearer cover), then the best two at each shirt, the best first in both; the rest let go. */
 function clubAssist(job) {
   const end = clubEnding(job), cap = clubMoneyBand(job) === 'full' ? clubWageCap(job) : Infinity;
   for (const m of end) m.rn = 0;
-  const staying = job.pool.filter(m => m.c > 0);
-  for (const m of end.slice().sort((a, b) => hcOverall(b) - hcOverall(a) || a.id - b.id)) {
+  const staying = job.pool.filter(m => m.c > 0), seven = clubBestSeven(job), top = m => (seven.has(m.id) ? 1 : 0);
+  for (const m of end.slice().sort((a, b) => top(b) - top(a) || hcOverall(b) - hcOverall(a) || a.id - b.id)) {
     const better = staying.filter(x => x.pos === m.pos && hcOverall(x) >= hcOverall(m)).length;
-    if (better >= 2 || clubBill(job, true) + m.ask > cap) continue;
+    if ((better >= 2 && !top(m)) || clubBill(job, true) + m.ask > cap) continue;
     m.rn = Math.min(CLUBM.assist, clubYearsMax(m)); staying.push(m);
   }
 }
@@ -45656,7 +45664,7 @@ function renderClubMoney() {
   $('cm-back').textContent = cmFrom === 'close' ? T_('Back') : T_('Back to Club##the club’s hub');
   const bill = clubBill(job, close), cap = band === 'full' ? clubWageCap(job) : null;
   const top = `<ul class="ci-rows"><li class="cm-funds${job.funds < 0 ? ' red' : ''}"><span data-fit>${T_('Money')}</span><b data-fit>${esc(clubMoney(job.funds))}</b></li>`
-    + `<li><span data-fit>${T_('Wage Bill')}</span><b data-fit>${esc(T_('{0} a Season', clubMoneyNum(bill)))}</b></li>${cap != null ? `<li><span data-fit>${T_('Wage Limit')}</span><b data-fit>${esc(clubMoneyNum(cap))}</b></li>` : ''}</ul>`;
+    + `<li><span data-fit>${T_('Wage Bill')}</span><b data-fit>${esc(T_('{0} a Season', clubMoneyNum(bill)))}</b></li>${cap != null ? `<li><span data-fit>${T_('Wage Limit')}</span><b data-fit>${esc(clubMoneyNum(cap))}</b></li>` : ''}</ul>${cap != null ? `<p class="ci-rule cm-caprule" data-fit="wrap">${esc(T_('No renewal can take wages over the limit.'))}</p>` : ''}`;   // the limit explained (the owner, 23 Dec 2026)
   const now = clubGames(job) || Object.values(job.ledger || {}).some(Boolean) ? `<ul class="ci-rows">${clubLedgerRows(job.ledger)}</ul>` : `<p class="hy-none">${T_('No games yet.')}</p>`;
   const men = job.pool.slice().sort((a, b) => (close ? (a.c === 0) === (b.c === 0) ? 0 : a.c === 0 ? -1 : 1 : 0) || (b.w | 0) - (a.w | 0) || a.pos - b.pos || a.id - b.id);
   const deals = men.map(m => `<li><button class="hy-player cm-pl${cmArmed === m.id ? ' armed' : ''}${m.c === 0 ? ' ending' : ''}${cmOver === m.id ? ' over' : ''}" data-id="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit="wrap">${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}</span><small data-fit="wrap">${esc(clubManDeal(job, m))}</small></button></li>`).join('');
@@ -45667,7 +45675,7 @@ function renderClubMoney() {
   // and so do the keyboard's place and the controller's ring, on the same player, or on the next once one is released: a Release's second
   // press must find the row its first one armed
   const rows = was ? [...was.querySelectorAll('.cm-pl')] : [], put = el => { const i = el ? rows.indexOf(el) : -1; return i < 0 ? null : { id:el.dataset.id, i }; }, key = put(document.activeElement), ring = put(typeof focusEl !== 'undefined' ? focusEl : null);
-  $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('This Season')}</p>${now}${band === 'full' ? `<p class="ci-rule${job.funds < 0 ? ' warn' : ''}" data-fit="wrap">${esc(T_('Target') + ': ' + T_(CLUB_MONEY_TARGET))}</p>` : ''}</div>
+  $('cm-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Money')}</p>${top}<p class="lbl ci-h2">${T_('This Season')}</p>${now}</div>
     <div class="hy-list"><p class="lbl cm-count">${T_('Contracts')}${ending ? ' · ' + esc(TN_(ending, '{0} Ending', '{0} Ending##contracts')) : ''}${going ? ' · ' + esc(TN_(going, '{0} Leaving', '{0} Leaving##players')) : ''}</p><ul class="ci-rows cm-deals" data-scroll tabindex="0" aria-label="${T_('Contracts')}">${deals}</ul></div>
     <div class="hy-list"><p class="lbl">${T_('Previous Season')}</p>${last}<p class="lbl ci-h2">${T_('Ad Boards')}</p><ul class="ci-rows cm-boards">${boards}</ul></div>`;
   for (const b of $('cm-body').querySelectorAll ? $('cm-body').querySelectorAll('.cm-pl') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, cmAt)) clubMoneyTap(+b.dataset.id); });
@@ -46620,7 +46628,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     star3:clubStar3, skip:clubSkip, skipClean:clubSkipClean, SKIP_TO:CLUB_SKIP_TO, STOPS:CLUB_STOPS, liveLoad:clubLiveLoad, open:clubOpen, locked:clubLocked, free:storeClubFree, TARGET:CLUB_TARGET, MOOD:CLUB_MOOD, VERDICT:CLUB_VERDICT,
     M:CLUBM, BOARDS:CLUB_BOARDS, LEDGER:CLUB_LEDGER, LEDGER_IN:CLUB_LEDGER_IN, LEDGER_OUT:CLUB_LEDGER_OUT, money:clubMoney, moneyNum:clubMoneyNum, band:clubMoneyBand, hasMoney:clubHasMoney, unit:clubUnit, level:clubLevel,
     manLevel:clubManLevel, wageOf:clubWageOf, bill:clubBill, usual:clubUsual, prize:clubPrize, wageCap:clubWageCap, moneyGame:clubMoneyGame, moneyClose:clubMoneyClose, moneyNew:clubMoneyNew,
-    contract:clubContract, contractsRun:clubContractsRun, contractsOpen:clubContractsOpen, contractsDone:clubContractsDone, ending:clubEnding, assist:clubAssist, renewSet:clubRenewSet, renewNext:clubRenewNext, dealsReady:clubDealsReady, moneyStart:clubMoneyStart, moneySettle:clubMoneySettle,
+    contract:clubContract, contractsRun:clubContractsRun, contractsOpen:clubContractsOpen, contractsDone:clubContractsDone, ending:clubEnding, assist:clubAssist, bestSeven:clubBestSeven, renewSet:clubRenewSet, renewNext:clubRenewNext, dealsReady:clubDealsReady, moneyStart:clubMoneyStart, moneySettle:clubMoneySettle,
     releaseCost:clubReleaseCost, releaseSaves:clubReleaseSaves, leaving:clubLeaving, moneyBase:clubMoneyBase, over:clubOver, releaseWhy:clubReleaseWhy, release:clubRelease, boardsOf:clubBoardsOf, moneyClean:clubMoneyClean, red:clubRed, endFunds:clubMoneyEndFunds, yourGames:clubYourGames, MONEY_TARGET:CLUB_MONEY_TARGET,
     moneyOpen:clubMoneyOpen, moneyShow:clubMoneyShow, crowd:clubCrowd, moneyTap:clubMoneyTap, ledgerNet:clubLedgerNet, closeHtml:clubCloseHtml, infoRender:renderClubInfo,
     manageOpen, renderManage, newOpen:clubNewOpen, newGo:clubNewGo, draft:() => cnDraft, union:cnUnion, league:cnLeague, hubOpen:clubHubOpen, tableOpen:clubTableOpen, infoOpen:clubInfoOpen, onGo:clubOnGo, seasonGo:clubSeasonGo, skipGo:clubSkipGo,

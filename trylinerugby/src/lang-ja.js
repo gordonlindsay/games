@@ -2540,6 +2540,7 @@ LANG_WORDS.ja = {
   "{0} a Season":"1シーズン {0}",
   "Wage Limit":"年俸上限",
   "Over the Wage Limit":"年俸上限を超過",
+  "No renewal can take wages over the limit.":"年俸上限を超える契約延長はできません。",
   "No games yet.":"まだ試合がありません。",
   "Contracts":"契約",
   "{0} Ending":"{0}件満了",

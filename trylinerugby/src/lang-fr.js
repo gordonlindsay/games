@@ -2540,6 +2540,7 @@ LANG_WORDS.fr = {
   "{0} a Season":"{0} par saison",
   "Wage Limit":"Plafond salarial",
   "Over the Wage Limit":"Plafond salarial dépassé",
+  "No renewal can take wages over the limit.":"Aucune prolongation ne peut dépasser le plafond salarial.",
   "No games yet.":"Aucun match pour l’instant.",
   "Contracts":"Contrats",
   "{0} Ending":"{0} à échéance",
