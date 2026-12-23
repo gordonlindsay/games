@@ -1459,8 +1459,49 @@ body.touch{background:#031630}
     chase:[[0,0],[25,0],[113,-18],[248,28],[394,-25],[524,17],[642,-22],
            [780,27],[928,-28],[1062,21],[1195,-26],[1310,0],[1350,0]]
   };
+  // Steepness along the centre line as [distance, percent downhill]; negative
+  // numbers climb. Storing the gradient instead of the height means two slopes
+  // can never meet at a corner. Each lip carries a ramp and drops into a face.
+  const relief={
+    race:[[0,0],[8,0],[28,18],[56,11],[100,12],[112,3],[127,3],
+      [138,28],[168,28],[184,10],[266,10],[280,14],[289,3],[303,3],
+      [314,30],[346,30],[362,9],[398,9],[412,-13],[468,-13],[486,0],[502,3],[523,3],
+      [535,31],[572,31],[590,10],[662,10],[673,14],[685,3],[699,3],
+      [710,28],[740,28],[757,9],[794,9],[811,21],[829,-3],[846,20],[860,3],[875,3],
+      [887,30],[918,30],[934,9],[968,9],[982,-13],[1026,-13],[1039,2],[1051,2],
+      [1063,32],[1102,32],[1120,10],[1190,10],[1201,15],[1212,3],[1227,3],
+      [1238,29],[1270,29],[1288,9],[1322,9],[1337,-12],[1376,-12],[1389,3],[1403,3],
+      [1415,30],[1444,30],[1476,0],[1500,0]],
+    targets:[[0,0],[8,0],[24,16],[38,14],[45,3],[54,3],[65,29],[86,29],[102,-12],[150,-12],[162,3],[170,3],
+      [182,30],[204,30],[226,0],[250,0],
+      [271,16],[297,14],[305,3],[317,3],[328,29],[349,29],[365,-12],[413,-12],[425,3],[433,3],
+      [445,30],[469,30],[485,10],[508,10],[528,0],[550,0],
+      [571,16],[597,14],[605,3],[617,3],[628,29],[649,29],[665,-12],[713,-12],[725,3],[733,3],
+      [745,30],[769,30],[785,10],[808,10],[828,0],[850,0],
+      [871,16],[897,14],[905,3],[917,3],[928,29],[949,29],[965,-12],[1013,-12],[1025,3],[1033,3],
+      [1044,30],[1054,30],[1070,0],[1080,0]],
+    chase:[[0,9],[30,12],[92,12],[106,-10],[132,-10],[147,3],[159,3],
+      [171,30],[202,30],[218,9],[250,9],[264,22],[280,22],[294,10],[322,10],[337,-12],[378,-12],[395,4],
+      [420,10],[449,3],[463,3],[475,31],[508,31],[526,9],[552,9],[566,24],[584,24],[598,10],[626,10],
+      [641,-12],[672,-12],[690,3],[707,14],[738,14],[753,3],[767,3],[779,29],[812,29],[828,9],[858,9],
+      [870,20],[886,20],[901,10],[930,10],[945,-13],[984,-13],[1001,3],[1021,14],[1044,14],[1057,3],[1071,3],
+      [1083,32],[1118,32],[1136,9],[1162,9],[1174,22],[1190,22],[1205,10],[1234,10],[1247,-10],[1274,-10],
+      [1290,6],[1316,14],[1335,10],[1350,9]]
+  };
+  // Height across the piste at x: banked bends, then valley sides that begin
+  // outside the poles. The snow, the skiers and the scenery all use this.
+  const EDGE=14;
+  function bank(x,tilt,wall){
+    const a=Math.abs(x)-EDGE;
+    return clamp(x,-EDGE,EDGE)*tilt+(a>0?.35*wall*a*a/(a+6):0);
+  }
+  function bankSlope(x,tilt,wall){
+    const a=Math.abs(x)-EDGE;
+    return a>0?Math.sign(x)*.35*wall*a*(a+12)/((a+6)*(a+6)):tilt;
+  }
   function piste(mode,length){
     const knots=profiles[mode], bends=[];
+    const grade=new Float64Array(length+1),height=new Float64Array(length+1),wall=new Float64Array(length+1);
     const centre=new Float64Array(length+1), depth=new Float64Array(length+1);
     const sin=new Float64Array(length+1),cos=new Float64Array(length+1);
     const slope=new Float64Array(length+1),heading=new Float64Array(length+1);
@@ -1479,6 +1520,24 @@ body.touch{background:#031630}
       centre[d]=centre[d-1]+Math.sin(h);
       depth[d]=depth[d-1]-Math.cos(h);
     }
+    for(let j=1;j<relief[mode].length;j++){
+      const [start,a]=relief[mode][j-1],[end,b]=relief[mode][j];
+      for(let d=start;d<=end;d++){
+        const u=(d-start)/(end-start);
+        grade[d]=(a+(b-a)*u*u*(3-2*u))/100;
+      }
+    }
+    for(let d=1;d<=length;d++)height[d]=height[d-1]-(grade[d]+grade[d-1])*.5;
+    // Hollows get steep sides and brows fall away, so a dip reads as a valley
+    // and a lip opens on to the view. The average slope alone gives neither.
+    const loop=mode==='chase', drop=height[length];
+    const level=d=>loop&&d<0?height[d+length]-drop:loop&&d>length?height[d-length]+drop:height[d];
+    for(let d=0;d<=length;d++){
+      const r=loop?70:Math.min(70,d,length-d);
+      let sum=0;
+      for(let k=-r;k<=r;k++)sum+=level(d+k);
+      wall[d]=clamp(.14+(sum/(2*r+1)-height[d])*.17,-.3,.9);
+    }
     // The same metre samples place the ski surface, poles, cabins, players
     // and cameras. Local X is perpendicular to the centreline at distance d.
     function path(d,x=0,out={}){
@@ -1492,6 +1551,13 @@ body.touch{background:#031630}
       out.z=depth[i]*a+depth[j]*f+x*(sin[i]*a+sin[j]*f)-(local-u)+tile*depth[length];
       out.yaw=-(heading[i]*a+heading[j]*f);
       out.curvature=slope[i]*a+slope[j]*f;
+      out.grade=grade[i]*a+grade[j]*f;
+      out.tilt=-8*out.curvature;
+      out.wall=wall[i]*a+wall[j]*f;
+      // Height follows the exact integral of the gradient. Joining the metre
+      // samples with straight lines would leave a tiny kink at every one.
+      out.y=height[i]-grade[i]*f-(grade[j]-grade[i])*f*f*.5-(local-u)*out.grade
+        +tile*drop+bank(x,out.tilt,out.wall);
       return out;
     }
     return {path,bends};
@@ -1509,9 +1575,8 @@ body.touch{background:#031630}
       [240,540,840].forEach((d,i)=>mark('station',d,0));
       for(const [d,sign] of [[0,1],[263,-1],[563,1],[863,-1]]){
         add('ramp',d+54,sign*3);
-        add('log',d+72,sign*3);
         add('log',d+124,-sign*2);
-        add('ramp',d+170,-sign*5);
+        add('ramp',d+170,-sign*4);
       }
     }else if(night){
       // Moving hazards cross the line between light pools. They can be dodged
@@ -1521,8 +1586,8 @@ body.touch{background:#031630}
         const d=47+76*i;
         mark('lantern',d,x);
         const mid=(x+(xs[i+1]??0))/2;
-        if([1,6,12].includes(i))add('ramp',d+36,mid);
-        else if([0,4,8,11,15].includes(i))add('log',d+40,mid);
+        if([1,5,9,13].includes(i))add('ramp',d+36,mid);
+        else if([0,3,7,11,15].includes(i))add('log',d+40,mid);
         else add('boulder',d+38,mid*.3,{phase:i*2.37,rate:1.02+.14*(i%4)});
       });
     }else{
@@ -1532,8 +1597,10 @@ body.touch{background:#031630}
         mark('gate',d,x,{blue:!!(i%2)});
         if(!i||i===xs.length-1)return;
         const mid=(x+xs[i+1])/2;
-        if(i%4===1)add('ramp',d+21,mid);
-        else if(i%3===0||i%4===2)add('log',d+22,mid+(i%2?-1.3:1.3));
+        // Ramps stand on the lips. The next log is two gates further on, so
+        // even a long flight lands on clear snow.
+        if([1,5,10,14,18,22,26,30].includes(i))add('ramp',d+21,mid);
+        else if([3,4,7,12,13,16,20,24,25,28].includes(i))add('log',d+22,mid+(i%2?-1.3:1.3));
       });
     }
     if(!night)add('finish',length);
@@ -1736,7 +1803,7 @@ body.touch{background:#031630}
   function trialCompare(a,b){
     return a.c.mode==='race'?adjusted(a)-adjusted(b)||score(b)-score(a):compare(a,b);
   }
-  window.Run={course,racer,step,rowX,rowDistance,rowsAhead,nextMark,gateAt,score,timeBonus,adjusted,compare,trialCompare,clamp,levels,assists,gates,parTimes,lengths};
+  window.Run={course,bank,bankSlope,racer,step,rowX,rowDistance,rowsAhead,nextMark,gateAt,score,timeBonus,adjusted,compare,trialCompare,clamp,levels,assists,gates,parTimes,lengths};
 })();
 
 </script>
@@ -1744,7 +1811,7 @@ body.touch{background:#031630}
 // A little software landscape painter. The snow line and the light move
 // independently of the seeded relief, so both runs share one skyline.
 window.makeSky = function makeSky(night) {
-  const W=2048, H=1152, floor=416, sky=document.createElement('canvas');
+  const W=2048, H=1152, floor=416, TAU2=Math.PI*2/2048, sky=document.createElement('canvas');
   sky.width=W; sky.height=H;
   const g=sky.getContext('2d'), fog=night?'#486bab':'#f4cfce';
   let seed=1986019;
@@ -1909,6 +1976,33 @@ window.makeSky = function makeSky(night) {
     night?'#071835':'#2c326f',4);
   gradient([[0,fog+'00'],[.68,fog+'12'],[1,fog]],272,floor);
   g.fillStyle=fog;g.fillRect(0,floor,W,H-floor);
+  // Below the skyline the valley falls away in hazy, wooded steps. It shows
+  // whenever the piste drops out of view, which is what makes a brow feel high.
+  seed=90125;
+  const steps=night?['#4767a6','#3c5a97','#304c86','#253f74','#1b3264']
+    :['#e9c3cd','#d2b2cf','#b3a0cb','#9390c3','#7683b6'];
+  steps.forEach((colour,k)=>{
+    const top=floor+16+k*k*9+k*22, p1=rnd()*9,p2=rnd()*9;
+    const ridge=x=>top+(9+k*5)*Math.sin(x*TAU2*(2+k)+p1)+(5+k*2)*Math.sin(x*TAU2*(5+k*2)+p2);
+    g.beginPath();g.moveTo(0,H);
+    for(let x=0;x<=W;x+=3){
+      const y=ridge(x);
+      g.lineTo(x,y);
+      // The nearer slopes carry a serrated edge of firs.
+      if(k>1)g.lineTo(x+1.5,y-(k-1)*(1.2+rnd()*2.6));
+    }
+    g.lineTo(W,H);g.closePath();
+    const c=g.createLinearGradient(0,top-20,0,top+70+k*30);
+    c.addColorStop(0,colour);c.addColorStop(1,k<4?steps[Math.max(0,k-1)]:colour);
+    g.fillStyle=c;g.fill();
+    if(k===2||k===3)for(let i=0;i<46;i++){
+      // Lights of the village in the valley, gathered below the sun.
+      const x=sx+(rnd()+rnd()-1)*330,y=ridge(x)+5+rnd()*16;
+      glow(x,y,4+rnd()*3,[[0,night?'#ffd98ae0':'#fff0b8d0'],[1,'#ffc46a00']]);
+      g.fillStyle='#fff6d4';g.fillRect(x-.8,y-.8,1.6,1.6);
+    }
+  });
+  gradient([[0,fog],[.3,fog+'b0'],[1,fog+'00']],floor,floor+130);
   return sky;
 };
 
@@ -1922,6 +2016,11 @@ window.Mountain = (() => {
   const clamp = v => Math.min(1, Math.max(0,v));
   const mod = (v,n) => (v%n+n)%n;
   const mix = (a,b,t) => a+(b-a)*t;
+  // One low sun, ahead and to the left. It lights the snow, sets the direction
+  // of the tree shadows and drives the scene light on the skiers.
+  const AZ=-28*Math.PI/180, EL=22*Math.PI/180;
+  const SUN={x:Math.sin(AZ)*Math.cos(EL),y:Math.sin(EL),z:-Math.cos(AZ)*Math.cos(EL)};
+  const WIRE=1000;
   function random(seed) {
     return () => ((seed = Math.imul(seed,1664525)+1013904223 >>> 0) / 4294967296);
   }
@@ -1999,12 +2098,18 @@ window.Mountain = (() => {
         ctx.fillStyle=g; ctx.fillRect(0,0,96,96);
       }),transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,vertexColors:true})
     };
+    // A tree or hut stands on the snow at one spot. While pin is set, every
+    // corner drawn takes the height of that spot, so it stays upright on a
+    // slope. Without one, rails and nets follow the ground beneath them.
+    let pin=null;
+    const upright=(x,z,draw)=>{const old=pin;pin=[x,z];draw();pin=old;};
     // Merge the small details for each section into one draw per material.
     function batch(material) {
-      const pos=[], col=[], uv=[], indices=[];
+      const pos=[], col=[], uv=[], indices=[], pins=[];
       function point(p,c,u=0,v=0) {
         const i=pos.length/3;
         pos.push(p[0],p[1],p[2]); col.push(c[0],c[1],c[2]);
+        if(pin)pins.push(pin[0],pin[1]);else pins.push(p[0],p[2]);
         if(material.map) uv.push(u,v);
         return i;
       }
@@ -2023,7 +2128,9 @@ window.Mountain = (() => {
         if(material.map) g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
         g.setIndex(indices);
         const m=new T.Mesh(g,material);
+        m.userData.pins=new Float32Array(pins);
         parent.add(m);
+        return m;
       }
       return {point,quad,tri,indices,build};
     }
@@ -2058,7 +2165,8 @@ window.Mountain = (() => {
         +Math.max(0,a-8)*(.065+.058*Math.sin(4*v+side*2)+.065*Math.cos(7*v+side))
         +Math.max(0,a-15)*.19*(.8+.65*Math.sin(3*v+x*.06));
     }
-    function tree(x,y,z,h,far) {
+    function tree(x,y,z,h,far) { upright(x,z,()=>fir3(x,y,z,h,far)); }
+    function fir3(x,y,z,h,far) {
       const n=far?5:8, phase=rnd()*TAU, layers=far?2:3;
       const radius=h*(.158+.057*rnd()), trunk=h*.035;
       const needles=mult(fir,.75+.4*rnd());
@@ -2094,12 +2202,14 @@ window.Mountain = (() => {
       }
       if(!far) shadows.push([x,z,h,radius]);
     }
-    function hut(x,y,z) {
+    function hut(x,y,z) { upright(x,z,()=>chalet(x,y,z)); }
+    function chalet(x,y,z) {
       const w=4.4, d=3.6, wall=palette(0x9a5240,0x582f43), beam=palette(0x53353a,0x322239);
       const p=(a,b,c)=>[x+a,y+b,z+c];
       const block=(a,b,c,w,h,d,col)=>box(x+a,y+b,z+c,w,h,d,col);
       block(0,.92,0,7.5,3.4,6,wall);
-      block(0,.08,0,7.56,1.6,6.1,palette(0xe9cda2,0x9383a0));
+      // Stone footings reach down to the snow on the lower side of the slope.
+      block(0,-.72,0,7.56,3.2,6.1,palette(0xe9cda2,0x9383a0));
       for(let v of [-1,1]) {
         block(v*3.55,1.32,0,.28,2.8,6.24,beam);
         block(0,2.56,v*3.03,8,.24,.32,beam);
@@ -2154,7 +2264,8 @@ window.Mountain = (() => {
       box(x,1.82,z,.102,.63,.102,red);
       box(x,2,z,.11,.1,.11,white);
     }
-    function light(side,z) {
+    function light(side,z) { upright(14.3*side,z,()=>floodlight(side,z)); }
+    function floodlight(side,z) {
       const x=14.3*side;
       box(x,2.45,z,.115,5,.115,steel); box(x,1,z,.23,1.68,.23,red);
       box(x,1.56,z,.25,.15,.25,white);
@@ -2166,23 +2277,26 @@ window.Mountain = (() => {
     }
     // Keep even the swinging cabins clear of the full 28.5m finish gantry.
     const liftX=18.65, liftHalfWidth=2.65;
-    const cableY = f => 10.83-8.8*f*(1-f);
-    function tower() {
+    const MAST=2, cableY = f => 10.83+MAST-8.8*f*(1-f);
+    function tower() { upright(liftX,0,pylon); }
+    function pylon() {
       const x=liftX;
-      box(x,5.32,0,.47,10.64,.48,steel);
-      box(x,.94,0,1.46,2,1.46,palette(0x8e9eb7,0x445682));
-      box(x,10.42,0,6.62,.42,.58,steel);
-      box(x,10.67,0,6.64,.12,.6,ice);
+      box(x,5.32+MAST/2,0,.47,10.64+MAST,.48,steel);
+      box(x,.44,0,1.46,3,1.46,palette(0x8e9eb7,0x445682));
+      box(x,10.42+MAST,0,6.62,.42,.58,steel);
+      box(x,10.67+MAST,0,6.64,.12,.6,ice);
       for(let side of [-1,1]) {
         const cx=x+side*liftHalfWidth;
-        box(cx,10.55,0,.26,.32,3.82,steel);
-        for(let q=0;q<4;q++) box(cx,10.72,-1.5+q,.4,.38,.38,steel);
+        box(cx,10.55+MAST,0,.26,.32,3.82,steel);
+        for(let q=0;q<4;q++) box(cx,10.72+MAST,-1.5+q,.4,.38,.38,steel);
         for(let j=0;j<24;j++) {
           const u=j/24, v=(j+1)/24;
+          pin=[WIRE,0];
           const a=[cx,cableY(u),-L*u], b=[cx,cableY(v),-L*v];
           s.quad(a,b,[cx+.046,b[1]+.046,b[2]],[cx+.046,a[1]+.046,a[2]],steel);
           s.quad(a,b,[cx-.046,b[1]+.046,b[2]],[cx-.046,a[1]+.046,a[2]],steel);
         }
+        pin=[liftX,0];
       }
     }
     function gondola() {
@@ -2213,39 +2327,38 @@ window.Mountain = (() => {
       for(let k=0;k<=40;k++) xs.push(-13+.65*k);
       xs.push(...mirrors);
       const n=xs.length;
-      const shadow=palette(0x91b4e5,0x284679), blue=palette(range?0xa4cde9:0xcdddf5,0x3d6298);
+      const shadow=palette(0x7fa3dd,0x25427a), shade0=palette(range?0x86b6df:0x93aee6,0x3a60a0);
+      const lit=[],dim=[],lay=[];
       for(let j=0;j<=64;j++) {
         const z=-L*j/64;
         for(let i=0;i<n;i++) {
           const x=xs[i], az=z-index*L, y=shape(x,az);
-          const side=Math.abs(x), edge=clamp((side-8)/5);
-          const slope=shape(x+.45,az)-shape(x-.45,az)+(shape(x,az+.45)-shape(x,az-.45))*.8;
+          const across0=(shape(x+.45,az)-shape(x-.45,az))/.9, along0=(shape(x,az-.45)-shape(x,az+.45))/.9;
           const phase=az*TAU/LOOP;
           const ripples=Math.sin(phase*32+x*.57)*.032+Math.cos(.33*x-phase*7)*.065+Math.sin(.19*x+phase*15)*.072;
-          const shade=clamp(.25+edge*.32+ripples-slope*.95);
-          let c=blend(sun,blue,shade);
           let dark=0;
           for(let k=0;k<shadows.length;k++) {
             const [sx,sz,h,r]=shadows[k], dx=x-sx,dz=z-sz;
-            const along=(dx*.315+dz*.252)/h;
+            const along=(dx*.189+dz*.356)/h;
             if(along<-.28||along>1.17) continue;
-            const across=Math.abs(dz*.78-dx*.625);
+            const across=Math.abs(dz*.469-dx*.883);
             const span=r*(1-clamp(along)*.76)*(1+.25*Math.cos(5*Math.PI*along));
             const penumbra=clamp((span+.64-across)*1.25)*clamp(6*(1-along))*clamp((along+.18)*6);
             const ambient=clamp(1-(dx*dx+dz*dz)/(r*r*1.7));
             dark=Math.max(dark,penumbra*(night?.84:.69),ambient*.88);
           }
-          c=blend(c,shadow,dark);
+          let c=blend(sun,shadow,dark), b=blend(shade0,shadow,dark);
           if(night) for(let k=0;k<lamps.length;k++) {
             const [lx,lz,r]=lamps[k];
             const f=clamp(1-((x-lx)**2+(z-lz)**2)/(r*r));
-            c=blend(c,rgb(0xffd6a1),.67*f*f);
+            c=blend(c,rgb(0xffd6a1),.67*f*f);b=blend(b,rgb(0xffd6a1),.67*f*f);
           }
           const a=land.point([x,y,z],c,x/21,az/24);
+          lit.push(...c);dim.push(...b);lay.push(across0,along0,-ripples*.55);
           if(i&&j) land.indices.push(a-n-1,a-n,a,a-n-1,a,a-1);
         }
       }
-      land.build(chunk);
+      land.build(chunk).userData.land={lit:new Float32Array(lit),dim:new Float32Array(dim),lay:new Float32Array(lay)};
     }
     // Gnarled bare larches with forked, tapering boughs. The tallest
     // branches reach across the path, always clear of the skiable surface.
@@ -2263,7 +2376,11 @@ window.Mountain = (() => {
       }
     }
     function haunted(side,z){
-      const x=(14.2+1.35*rnd())*side, h=12+rnd()*7, a=x+side*(rnd()-.5);
+      const x=(14.2+1.35*rnd())*side;
+      upright(x,z,()=>larch(side,x,z));
+    }
+    function larch(side,x,z){
+      const h=12+rnd()*7, a=x+side*(rnd()-.5);
       branch(x,.03,z,a,4.2,z-.5,.72,.42);
       branch(a,4.2,z-.5,x+side,h*.64,z-.8,.42,.32);
       branch(x+side,h*.64,z-.8,x-side*1.8,h,z,.32,.04);
@@ -2410,7 +2527,7 @@ window.Mountain = (() => {
     // The piste tiles repeat every 480 m, but each occurrence follows a
     // different stretch of the route. Keep untouched source positions and
     // project only when a tile is assigned a new length of track.
-    const rest=curved?chunks.map(tile=>tile.children.map(m=>m.geometry.attributes.position.array.slice())):null;
+    const rest=curved?chunks.map(tile=>tile.children.map(m=>({pos:m.geometry.attributes.position.array.slice(),...m.userData}))):null;
     const second=[];
     function duplicate(i) {
       // A distant rival may need another occurrence of the same tile. Share
@@ -2419,8 +2536,9 @@ window.Mountain = (() => {
       chunks[i].children.forEach((m,k)=>{
         const g=new T.BufferGeometry(),src=m.geometry;
         g.setIndex(src.index);
-        g.setAttribute('position',new T.BufferAttribute(rest[i][k].slice(),3));
-        g.setAttribute('color',src.attributes.color);
+        g.setAttribute('position',new T.BufferAttribute(rest[i][k].pos.slice(),3));
+        // The light on the snow depends on where the tile lies.
+        g.setAttribute('color',rest[i][k].land?src.attributes.color.clone():src.attributes.color);
         if(src.attributes.uv)g.setAttribute('uv',src.attributes.uv);
         tile.add(new T.Mesh(g,m.material));
       });
@@ -2429,29 +2547,55 @@ window.Mountain = (() => {
     }
     // Quarter-metre samples include spillover for branches and hut roofs.
     // The shared end rows at both ends of every tile use exact samples.
-    const basis=new Float64Array((4*(L+32)+1)*4),tmp={};
+    const K=8, rowsN=4*(L+32)+1, basis=new Float64Array(rowsN*K),tmp={};
+    const {bank,bankSlope}=window.Run;
+    const at=(b,u,k)=>mix(basis[b+k],basis[b+K+k],u);
+    const mast=d=>course.path(d,liftX,tmp).y;
     function project(tile,i,origin) {
-      for(let j=0;j<basis.length;j+=4){
-        const q=course.path(origin-16+j/16,0,tmp);
-        basis[j]=q.x;basis[j+1]=q.z;
-        basis[j+2]=Math.cos(q.yaw);basis[j+3]=-Math.sin(q.yaw);
+      for(let j=0,b=0;j<rowsN;j++,b+=K){
+        const q=course.path(origin-16+j/4,0,tmp);
+        basis[b]=q.x;basis[b+1]=q.z;
+        basis[b+2]=Math.cos(q.yaw);basis[b+3]=-Math.sin(q.yaw);
+        basis[b+4]=q.y;basis[b+5]=q.tilt;basis[b+6]=q.wall;basis[b+7]=q.grade;
       }
+      const near=mast(origin),next=mast(origin+L);
       tile.children.forEach((m,k)=>{
-        const source=rest[i][k],attr=m.geometry.attributes.position,dest=attr.array;
-        for(let v=0;v<dest.length;v+=3){
-          const x=source[v],f=(16-source[v+2])*4,base=Math.floor(f),u=f-base,b=4*base;
-          dest[v]=mix(basis[b]+x*basis[b+2],basis[b+4]+x*basis[b+6],u);
-          dest[v+2]=mix(basis[b+1]+x*basis[b+3],basis[b+5]+x*basis[b+7],u);
+        const {pos:source,pins,land}=rest[i][k],attr=m.geometry.attributes.position,dest=attr.array;
+        const paint=land&&m.geometry.attributes.color,rgb3=land&&paint.array;
+        for(let v=0,w=0;v<dest.length;v+=3,w+=2){
+          const x=source[v],z=source[v+2],f=(16-z)*4,base=Math.floor(f),u=f-base,b=K*base;
+          const cs=at(b,u,2),sn=at(b,u,3);
+          dest[v]=at(b,u,0)+x*cs;
+          dest[v+2]=at(b,u,1)+x*sn;
+          const px=pins[w],pz=pins[w+1];
+          let ground;
+          if(px===WIRE)ground=mix(near,next,-z/L);
+          else if(pz===z)ground=at(b,u,4)+bank(px,at(b,u,5),at(b,u,6));
+          else{
+            const pf=(16-pz)*4,pb=Math.floor(pf),pu=pf-pb,c=K*pb;
+            ground=at(c,pu,4)+bank(px,at(c,pu,5),at(c,pu,6));
+          }
+          dest[v+1]=source[v+1]+ground;
+          if(!land)continue;
+          // Painted sunlight. Level snow is a third lit, the usual slope a
+          // little over half, a steep face glows and a climb turns blue.
+          const {lit,dim,lay}=land;
+          const nx=-(lay[v]+bankSlope(x,at(b,u,5),at(b,u,6))), nz=lay[v+1]-at(b,u,7);
+          const wx=nx*cs-nz*sn, wz=nx*sn+nz*cs;
+          const glow=(wx*SUN.x+SUN.y+wz*SUN.z)/Math.sqrt(1+nx*nx+nz*nz)+lay[v+2];
+          const q=clamp((glow-.18)/.44), t=q*q*(3-2*q);
+          rgb3[v]=mix(dim[v],lit[v],t);rgb3[v+1]=mix(dim[v+1],lit[v+1],t);rgb3[v+2]=mix(dim[v+2],lit[v+2],t);
         }
         attr.needsUpdate=true;
+        if(paint)paint.needsUpdate=true;
         m.geometry.computeBoundingSphere();
       });
       tile.userData.origin=origin;
     }
-    function place(obj,d,x,y){
+    function place(obj,d,x,y,ground=null){
       if(!curved){obj.position.set(x,y,-d);return;}
       const q=course.path(d,x,tmp);
-      obj.position.set(q.x,y,q.z);obj.rotation.y=q.yaw;
+      obj.position.set(q.x,y+(ground??q.y),q.z);obj.rotation.y=q.yaw;
     }
     function update(distance,t,playerIndex=0) {
       for(let j=0;j<wisps.length;j++){
@@ -2466,7 +2610,7 @@ window.Mountain = (() => {
         const tile=chunks[i];
         tile.visible=false;
         if(second[i])second[i].visible=false;
-        if(d>=180)continue;
+        if(d>=(night?180:258))continue;
         const origin=Math.round((distance+d)/L)*L;
         if(!curved){tile.visible=true;tile.position.z=-origin;continue;}
         const active=playerIndex===1&&tile.userData.origin!==origin
@@ -2478,16 +2622,17 @@ window.Mountain = (() => {
         const g=cars[i], side=i%2===0 ? 1:-1;
         const z=-(i*40+26)+side*t*4.1;
         const delta=mod(-z-distance+16,240)-16;
-        g.visible=delta<168;
+        g.visible=delta<224;
         if(!g.visible) continue;
-        place(g,distance+delta,liftX+side*liftHalfWidth,cableY(mod(distance+delta,L)/L));
+        const along=distance+delta, span=Math.floor(along/L)*L;
+        place(g,along,liftX+side*liftHalfWidth,cableY((along-span)/L),mix(mast(span),mast(span+L),(along-span)/L));
         g.rotation.z=.035*Math.sin(i*5.25+1.38*t);
       }
     }
     update(0,0);
     return {update};
   }
-  return {create};
+  return {create,SUN};
 })();
 
 </script>
@@ -4376,6 +4521,29 @@ window.fallbackView = function fallbackView(canvas,c) {
    }
    return sky;
  }
+ // The painted sky wraps round the camera at its true height, so the horizon
+ // rises on a climb and sinks on a face as it would on a mountain. It is drawn
+ // first without depth, which lets a small dome suit every camera.
+ function skyDome(map){
+   const pos=[],uv=[],index=[],A=48,rows=[-70,-50,-38,-30,-24,-19,-15,-11,-8,-5,-2.5,0,2.5,5,8,11,14,17,20,24,40,89];
+   rows.forEach((deg,j)=>{
+     const e=deg*Math.PI/180;
+     for(let i=0;i<=A;i++){
+       const a=(i/A*2-1)*Math.PI;
+       pos.push(40*Math.sin(a)*Math.cos(e),40*Math.sin(e),-40*Math.cos(a)*Math.cos(e));
+       uv.push(.5+.421*a,clamp(.6389+.902*Math.tan(e),.002,.998));
+       if(i&&j){const k=pos.length/3-1;index.push(k-A-2,k-A-1,k,k-A-2,k,k-1);}
+     }
+   });
+   const g=new T.BufferGeometry();
+   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+   g.setIndex(index);
+   map.wrapS=T.MirroredRepeatWrapping;map.minFilter=T.LinearFilter;map.generateMipmaps=false;
+   const dome=new T.Mesh(g,new T.MeshBasicMaterial({map,fog:false,depthTest:false,depthWrite:false,side:T.DoubleSide}));
+   dome.renderOrder=-10;dome.frustumCulled=false;
+   return dome;
+ }
  // The light and full renderers share the same signs. Keep these decorative
  // rows out of the gates, obstacles and scoring logic.
  function scenery(c){
@@ -4540,7 +4708,7 @@ window.fallbackView = function fallbackView(canvas,c) {
          block(0,8.1,0,28,3.5,.48,navy);
          block(0,9.89,0,28.06,.12,.55,white);
          for(const s of [-1,1]){
-           block(s*13.55,3.2,0,.74,6.4,.72,navy);
+           block(s*13.55,2.4,0,.74,8,.72,navy);
            block(s*13.55,1.05,0,.9,2.1,.91,gold);
            for(const y of [2.8,3.4])block(s*13.55,y,0,.78,.29,.76,white);
          }
@@ -4579,13 +4747,14 @@ window.fallbackView = function fallbackView(canvas,c) {
    };
  }
  function world(c){
-   const night=c.night, scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.15,190);
-   const sky=new T.CanvasTexture(skyCanvas(c)); scene.background=sky;
-   scene.fog=new T.Fog(night?0x3558a2:c.targets?0xcceaff:0xf4cfce,night?18:24,night?103:158);
+   const night=c.night, scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.2,320);
+   const sky=new T.CanvasTexture(skyCanvas(c));
+   scene.fog=new T.Fog(night?0x3558a2:c.targets?0xcceaff:0xf4cfce,night?24:46,night?128:236);
+   const dome=skyDome(sky);scene.add(dome);
    const mountain=Mountain.create(scene,night,c.targets,c);
    scene.add(new T.HemisphereLight(night?0xaacdff:0xfff6f0,night?0x505aaa:0x91a5d4,night?.75:.88));
    const sun=new T.DirectionalLight(night?0xc5eaff:0xffdfaa,night?.65:.78);
-   sun.position.set(-30,25,-24);scene.add(sun);
+   sun.position.set(Mountain.SUN.x*40,Mountain.SUN.y*66,Mountain.SUN.z*40);scene.add(sun);
    const fill=new T.DirectionalLight(0xfff6ed,night?.43:.26);fill.position.set(4,6,10);scene.add(fill);
    const soft=softTexture();
    function shadow(w,h){
@@ -4595,23 +4764,40 @@ window.fallbackView = function fallbackView(canvas,c) {
      m.rotation.x=-Math.PI/2;m.position.y=.025;scene.add(m);return m;
    }
    const make=furniture(soft);
-   function place(obj,line,y,flat=false){
-     obj.position.set(line.x,y,line.z);
-     obj.rotation.set(flat?-Math.PI/2:0,line.yaw,0,'YXZ');
+   // Stand something on the snow. Signs and arches stay upright; logs, ramps,
+   // shadows and skiers lie square to the slope and to the bank of a bend.
+   const across=new T.Vector3(),above=new T.Vector3(),behind=new T.Vector3(),frame=new T.Matrix4();
+   const laid=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-Math.PI/2);
+   function lie(obj,line,pitch=1,flat=false){
+     const s=Math.sin(line.yaw),k=Math.cos(line.yaw);
+     across.set(k,line.tilt,-s).normalize();
+     behind.set(s,line.grade*pitch,k);
+     above.crossVectors(behind,across).normalize();
+     behind.crossVectors(across,above);
+     obj.quaternion.setFromRotationMatrix(frame.makeBasis(across,above,behind));
+     if(flat)obj.quaternion.multiply(laid);
+   }
+   function place(obj,line,y,flat=false,type=''){
+     obj.position.set(line.x,line.y+y,line.z);
+     if(flat||type==='ramp'||type==='log')lie(obj,line,1,flat);
+     else if(type==='gate')lie(obj,line,0);
+     else obj.rotation.set(0,line.yaw,0,'YXZ');
+     if(type==='lantern')lie(obj.children[1],{yaw:0,tilt:line.tilt,grade:line.grade},1,true);
    }
    const rows=scenery(c).map(q=>{
       const mesh=make(q);
       const line=c.path(q.d,q.x);
-      place(mesh,line,0);scene.add(mesh);
+      place(mesh,line,0,false,q.type);scene.add(mesh);
       let base;
       if(q.type==='log'||q.type==='boulder'){
-        base=q.type==='log'?shadow(6,1.6):shadow(4.83,3.9);place(base,line,.017,true);
+        base=q.type==='log'?shadow(6,1.6):shadow(4.83,3.9);place(base,line,.04,true);
       }
       return {mesh,q,base,placed:q.d};
    });
    const racers=[Characters.skier(0),Characters.skier(1)],feet=[shadow(2,3.5),shadow(2,3.5)];
    const yeti=Characters.snowy(),yetiShadow=shadow(3.6,2.9);
    scene.add(...racers,yeti);
+   const spin=new T.Quaternion(),turn=new T.Euler();
    const N=88,pointGeo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(N*3),3);
    pointGeo.setAttribute('position',pos);
    const spray=new T.Points(pointGeo,new T.PointsMaterial({size:.18,transparent:true,map:soft,depthWrite:false,opacity:.88}));
@@ -4623,21 +4809,19 @@ window.fallbackView = function fallbackView(canvas,c) {
      const at=c.path(p.d,p.x);
      const heading=c.path(p.d+8).yaw+p.x*.005;
      const sn=Math.sin(heading),cs=Math.cos(heading);
-     const crop=clamp(aspect*9/16,.51,.83);
-     sky.repeat.x=crop;sky.offset.x=(1-crop)*clamp(.5-heading*.77,0,1);
      // One copy of each object suffices. The visible range is shorter than
      // half a chase loop. Each split-screen camera places its own occurrence.
      for(const row of rows){
        const {q,mesh,base}=row,d=Run.rowDistance(p,q),r=d-p.d;
-       mesh.visible=r>(q.type==='station'?-5.5:-.6)&&r<(night?105:167)
+       mesh.visible=r>(q.type==='station'?-5.5:-.6)&&r<(night?122:226)
          &&!(q.type==='lantern'&&r<=0&&p.hitIds.has(q.id));
        if(base)base.visible=mesh.visible;
        if(!mesh.visible)continue;
        if(q.type==='gate')mesh.scale.x=Run.gateAt(p,q.d)/3.6;
        if(row.placed!==d&&q.type!=='boulder'){
          const line=c.path(d,q.x);
-         place(mesh,line,0);
-         if(base)place(base,line,.017,true);
+         place(mesh,line,0,false,q.type);
+         if(base)place(base,line,.04,true);
          row.placed=d;
        }
        if(q.type==='lantern'){
@@ -4650,7 +4834,7 @@ window.fallbackView = function fallbackView(canvas,c) {
        if(q.type==='boulder'){
          const x=Run.rowX(q,p),sign=Run.rowX(q,p,.01)>x?1:-1;
          const line=c.path(d,x);
-         place(mesh,line,0);place(base,line,.017,true);
+         place(mesh,line,0);place(base,line,.04,true);
          const ball=mesh.children[0];
          ball.position.y=1.7;ball.rotation.z=-x/1.7;
          mesh.children[1].scale.x=sign;
@@ -4670,14 +4854,15 @@ window.fallbackView = function fallbackView(canvas,c) {
          if(ahead>0&&ahead<4.5)height=Math.max(height,.95*(1-ahead/4.5));
        }
        const line=local?at:c.path(o.d,o.x);
-       m.position.set(line.x,height+.04,line.z);
-       m.rotation.set(o.stun*.24,line.yaw-o.lean*.19,-o.stun*.24*Math.sin(t*19),'YXZ');
+       m.position.set(line.x,line.y+height+.04,line.z);
+       lie(m,line);
+       m.quaternion.multiply(spin.setFromEuler(turn.set(o.stun*.24,-o.lean*.19,-o.stun*.24*Math.sin(t*19),'YXZ')));
        m.userData.animate(t,o.lean,o.y,o.tuck,o.flight*3);
-       place(s,c.path(o.d-.12,o.x),.025,true);s.material.opacity=.7-height*.14;
+       place(s,c.path(o.d-.12,o.x),.05,true);s.material.opacity=.7-height*.14;
      }
      spray.visible=p.v>6&&p.y<.25;
      if(spray.visible){
-       place(spray,at,0);
+       place(spray,at,0);lie(spray,at);
        const scale=.35+Math.abs(p.lean)*.6+p.stun;
        for(let j=0;j<N;j++){
          const f=(j/N+t*(2.33+(j%5)*.15))%1,side=j%2===0?1:-1;
@@ -4700,20 +4885,24 @@ window.fallbackView = function fallbackView(canvas,c) {
      cam.aspect=aspect;cam.fov=(split?61:54)+Math.min(p.v/7,4.6);cam.updateProjectionMatrix();
      const angle=Math.atan(.32*Math.tan(cam.fov*Math.PI/360));
      const back=split?5.85:6.17,side=-p.lean*.42+shake;
-     cam.position.set(at.x+back*sn+side*cs,3.38+p.y*.21+.04*Math.sin(t*4)*p.v/30,at.z+back*cs-side*sn);
-     cam.rotation.set(-angle,heading,-p.lean*.038+shake*.22,'YXZ');
+     // Ride the average of the snow at the skier and under the camera, and look
+     // part of the way down the hill. Following it fully would hide the slope.
+     const under=c.path(p.d-back,p.x).y, fall=Math.atan((c.path(p.d-12).y-c.path(p.d+20).y)/32);
+     cam.position.set(at.x+back*sn+side*cs,(at.y+under)*.5+3.38+p.y*.21+.5*Math.max(0,p.y-1.2)+.04*Math.sin(t*4)*p.v/30,at.z+back*cs-side*sn);
+     cam.rotation.set(-angle-fall*.45,heading,-p.lean*.038+shake*.22,'YXZ');
      if(p.caught){
        // He slides into the camera with a grin. No collision with the skier.
        const approach=1-Math.pow(1-clamp((p.endAge||0)/.86,0,1),3);
        const front=6.45-approach*3.88,shift=.65*(1-approach);
-       yeti.position.set(cam.position.x-front*sn+shift*cs,.08+.04*Math.sin(8*t),cam.position.z-front*cs-shift*sn);
+       yeti.position.set(cam.position.x-front*sn+shift*cs,at.y+.08+.04*Math.sin(8*t),cam.position.z-front*cs-shift*sn);
        yeti.rotation.y=heading-.21;
-       cam.position.y=3.34;
+       cam.position.y=at.y+3.34;
        cam.rotation.set(-.17,heading,0,'YXZ');
-       yetiShadow.position.set(yeti.position.x,.025,yeti.position.z);
+       yetiShadow.position.set(yeti.position.x,at.y+.05,yeti.position.z);
        spray.visible=false;
        racers.forEach(o=>o.visible=false);feet.forEach(o=>o.visible=false);
      }
+     dome.position.copy(cam.position);
      return {scene,cam};
    }
    const rear=new T.PerspectiveCamera(40,1,.1,120);
@@ -4727,7 +4916,8 @@ window.fallbackView = function fallbackView(canvas,c) {
      yeti.rotation.y+=Math.PI;yeti.userData.animate(t*1.45,.53*Math.sin(t*2),0,.12,1-p.gap/36);
      place(yetiShadow,line,.02,true);
      rear.aspect=aspect;rear.updateProjectionMatrix();
-     rear.position.set(eye.x,2.28,eye.z);rear.lookAt(target.x,1.96,target.z);
+     rear.position.set(eye.x,eye.y+2.28,eye.z);rear.lookAt(target.x,target.y+1.96,target.z);
+     dome.position.copy(rear.position);
      return rear;
    }
    return {scene,prepare,mirror,dispose(){dispose(scene);}};
