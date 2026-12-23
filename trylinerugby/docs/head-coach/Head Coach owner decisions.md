@@ -75,3 +75,10 @@ Gordon's answers of 21 December 2026. They override "Club mode plan.md" and "Hea
 - Rival nations can dip a few points below 78 (72 at the lowest), so the weaker ones fall as well as rise. This replaces the plan's "never below 78".
 - Club money is called Ovals: a made-up coin, never real currency.
 - On the team sheet, where two or more of two players' skills match, the comparison shows their age and potential instead.
+
+After Club 3, the Call (all 23 December 2026):
+
+- **Short leagues:** at most a third of a season's rounds fall in Test weeks, so in the shortest leagues some Tests have a week with no league round. This amends "the league carries on through Test weeks".
+- **Skip Ahead with both jobs:** it also offers the nation's own stops: World Cup Squad Day, the captain retiring, the target missed twice.
+- **How soon the Call comes with Instant only:** kept as it is (about 74% of clubs by season 7).
+- **Start Fresh at the club while holding both jobs:** the nation stays joined, the same as after a sack, so the next club shares its season.
