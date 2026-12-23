@@ -5706,7 +5706,7 @@ window.fallbackView = function fallbackView(canvas,c) {
     const note=race?'Beat the time, including penalties. Points break a tie.':p.c.night?'Ski further before Snowy catches you.':'Beat the score. The faster skier wins a tie.';
     return `<div class="sheet results handoff"><div class="place">${events[mode]} · Time trial</div>
       <h1>Player 2, ready?</h1><div class="ranks"><div><span class="place">Player 1 · ${Run.levels[p.level]}</span>
-      <strong>${target}</strong><small>${note}</small>
+      <strong>${target}</strong><small>${mode==='targets'&&p.style?'Includes +'+p.style.toLocaleString('en-GB')+' for tricks. ':''}${note}</small>
       ${p.c.night?'':'<div class="progression">'+p.sections.map((x,i)=>'<div><span>'+(race?'Split ':'Range ')+(i+1)+'</span><b>'+(race?clock(x.time):points(x.score,mode))+'</b></div>').join('')+'</div>'}
       </div></div><div class="hint">${tilting(s)?'Pass the phone. Hold it steady during the countdown.':'Pass the controls. The clock starts after the countdown.'}</div>
       <div class="choices">${pick('nextPlayer','play','Start player 2')}${pick('events','race','Pick another run')}${pick('home','exit','Main menu')}</div></div>`;
