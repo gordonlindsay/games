@@ -33769,6 +33769,7 @@ function navMove(seat, dx, dy) {                           // the nearest candid
   if (layer.id === 's-home' && typeof homeNavTo === 'function') { const to = homeNavTo(focusEl, dx, dy, cands); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the home's boxes (src/ui-menus.js)
   if (layer.id === 'm-import' && typeof importNav === 'function') { const to = importNav(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // Add Your Team's link step: Paste and Import (src/import.js)
   if (layer.id === 'm-filter' && typeof pickFilterNav === 'function') { const to = pickFilterNav(focusEl, dx, dy); if (to !== undefined) { if (to) setFocus(to); return to; } }   // the team screen's Filter: its rows and columns, the field passed over (src/ui-menus.js)
+  if (layer.id === 's-club-market' && typeof mkNav === 'function') { const to = mkNav(focusEl, dx, dy, cands); if (to) { setFocus(to); return to; } }   // the transfer market: a row across to Sign, and back (src/ui-club-market.js)
   { const to = navTabStep(focusEl, dx, dy); if (to && cands.includes(to)) { setFocus(to); return to; } }   // along Your Look's tabs
   const skip = layer.id === 's-teams' && typeof pickSkip === 'function' ? pickSkip : null;   // the team screen: a ring lifted off a card passes over the cards (src/ui-menus.js)
   let best = layer.id === 's-setup' || layer.id === 's-profile' ? profileNav(cands, focusEl, dx, dy) : navNearest(skip ? cands.filter(el => !skip(el)) : cands, focusEl, dx, dy);   // the profile's screens: the nearest that way, or anywhere on that side (src/profile.js)
@@ -46399,8 +46400,8 @@ function renderClubMarket() {
   if (mkPick != null && !list.some(x => x.id === mkPick)) { mkPick = null; mkArmed = false; }
   const n = { free:V.free.length, clubs:clubMarketRivals(job).length, bids:V.bids.length };
   const keep = mkPlace();                              // the list is drawn again: the scroll, the keyboard's place and the controller's ring stay
-  $('mk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Market')}">${Object.entries(MK_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${mkView === k}"><span data-fit>${T_(l)}</span>${k === 'bids' && n.bids ? `<b class="mk-n">${n.bids}</b>` : ''}</button>`).join('')}</div>`
-    + (mkView === 'clubs' ? `<div class="seg mk-groups" role="group" aria-label="${T_('Other Clubs')}">${MK_GROUPS.map(([k, l]) => `<button data-group="${k || ''}" aria-pressed="${mkGroup === k}"><span data-fit>${T_(l)}</span></button>`).join('')}</div>` : '');
+  $('mk-bar').innerHTML = `<div class="seg mk-tabs" role="group" aria-label="${T_('Market')}">${Object.entries(MK_VIEWS).map(([k, l]) => `<button data-view="${k}" aria-pressed="${mkView === k}"><span data-hfit>${T_(l)}</span>${k === 'bids' && n.bids ? `<b class="mk-n">${n.bids}</b>` : ''}</button>`).join('')}</div>`
+    + (mkView === 'clubs' ? `<div class="seg mk-groups" role="group" aria-label="${T_('Other Clubs')}">${MK_GROUPS.map(([k, l]) => `<button data-group="${k || ''}" aria-pressed="${mkGroup === k}"><span data-hfit>${T_(l)}</span></button>`).join('')}</div>` : '');
   const row = x => {
     const m = x.m, stars = hzPotOf(m), why = mkWhySay(x.why, mkView === 'bids');
     const cost = mkView === 'bids' ? `<span data-fit>${esc(mkClub(job, x.club))}</span><span data-fit>${esc(T_('Bid {0}##an amount', clubMoneyNum(x.amount)))}</span>`
@@ -46431,12 +46432,12 @@ function mkSide(V, list) {
   if (!x.why) $('mk-go').addEventListener('click', e => { if (!careerTapEarly(e, mkAt) && !(mkArmed && careerTapEarly(e, mkArmAt))) mkGo(); });
   if (bid && !mkArmed) $('mk-no').addEventListener('click', e => { if (!careerTapEarly(e, mkAt)) mkNo(); });
 }
-function mkFit() { if ($('s-club-market').hidden) return; careerFit($('s-club-market')); hzFitAll($('mk-main')); }
+function mkFit() { if ($('s-club-market').hidden) return; careerFit($('s-club-market')); hzFitAll($('s-club-market')); }
 /* Where the keyboard and the ring are, by what they are on, and how far down the list is; put back once drawn again (the next row for one that
    has gone). */
 const MK_KEYS = '.mk-row, #mk-go, #mk-no, [data-view], [data-group]';
 function mkPlace() {
-  const s = $('s-club-market'); if (!s.querySelectorAll) return null;
+  const s = $('s-club-market'); if (!s.querySelector) return null;
   const at = el => { if (!el || !el.closest || !s.contains(el) || !el.matches(MK_KEYS)) return null; const row = el.classList.contains('mk-row');
     return { sel:el.id ? '#' + el.id : row ? `.mk-row[data-id="${el.dataset.id}"]` : el.dataset.view ? `[data-view="${el.dataset.view}"]` : `[data-group="${el.dataset.group}"]`, i:row ? [...s.querySelectorAll('.mk-row')].indexOf(el) : 0 }; };
   return { y:$('mk-list').scrollTop, key:at(document.activeElement), ring:at(typeof focusEl !== 'undefined' ? focusEl : null) };
@@ -46448,6 +46449,14 @@ function mkPut(p) {
   const k = find(p.key), r = find(p.ring);
   if (k && k !== document.activeElement) k.focus({ preventScroll:true }); if (r) setFocus(r);
   const on = s.querySelector('.mk-row[aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block:'nearest' });
+}
+
+/* A controller across the screen: Right from a row is Sign (or Accept, or Decline where it cannot be accepted), Left from there the row picked: the
+   nearest that way would be the views above, which sit nearer the row than the buttons at the side's foot do (navMove, src/input-devices.js). */
+function mkNav(el, dx, dy, cands) {
+  if (dy || !dx || !el || !el.classList) return null;
+  const to = dx > 0 && el.classList.contains('mk-row') ? ['mk-go', 'mk-no'].map($).find(b => b && cands.includes(b)) : dx < 0 && (el.id === 'mk-go' || (el.id === 'mk-no' && !cands.includes($('mk-go')))) ? $('mk-list').querySelector('.mk-row[aria-pressed="true"]') : null;
+  return to && cands.includes(to) ? to : null;
 }
 
 /* ---------- the taps ---------- */

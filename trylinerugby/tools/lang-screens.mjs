@@ -893,6 +893,29 @@ function pageScenes(T, H) {
       CL.hubOpen(); await cap('juniors-hub', 's-club'); click('cb-money'); await cap('juniors-money', 's-club-money'); click('cm-back');
       P.age = age; CL.job = null;
     },
+    /* The transfer market (Club 5, 23 Dec 2026): Market on the Money screen and shut in the season, the close season with bids waiting, free
+       agents and the other clubs by their filter, one beside your best, Sign asked and done, one who wants more to drop a level, every refusal,
+       the bids accepted and declined, Contracts and the books after, the red, Skip Ahead's summary with those signed, and Juniors */
+    'club-market': async () => {
+      const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age, row = id => all('#mk-list .mk-row').find(b => b.dataset.id === String(id));
+      P.age = 'adult'; CL.job = null; HC.set(null);
+      const j = CL.start({ union:'ENG', county:'SUR', seed:5, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); CL.mode = true;
+      CL.moneyShow('hub'); await cap('money', 's-club-money'); click('cm-market'); await cap('shut', 's-club-market'); click('mk-back');
+      for (let y = 0; y < 12; y++) { while (j.stage === 'tests') HC.sim(); j.board.strikes = 0; CL.advance(); if (j.stage === 'sacked') { CL.take(j.offers[0]); continue; } if (CL.bids(j).length === 2) break; CL.newSeason(); }
+      j.funds = Math.round(9*CL.unit(j)); j.last.gate = Math.round(j.last.gate*1.8);
+      CL.hubOpen(); await cap('close', 's-coach-close'); click('hy-market'); await cap('free', 's-club-market');
+      click(all('#mk-list .mk-row')[0]); await cap('picked', 's-club-market'); click('mk-go'); await cap('sign', 's-club-market'); click('mk-go'); await cap('signed', 's-club-market');
+      click(all('#mk-bar [data-view]')[1]); await cap('clubs', 's-club-market'); for (const [i, n] of [[1, 'front'], [2, 'halves'], [3, 'backs']]) { click(all('#mk-bar [data-group]')[i]); await cap(n, 's-club-market'); } click(all('#mk-bar [data-group]')[0]);
+      const x = CL.market(j).rivals.find(q => q.drop && !q.why); click(row(x.id)); await cap('drop', 's-club-market'); click('mk-go'); await cap('drop-sign', 's-club-market'); click('mk-go');
+      click(all('#mk-bar [data-view]')[2]); await cap('bids', 's-club-market'); click(all('#mk-list .mk-row')[0]); await cap('bid', 's-club-market'); click('mk-go'); await cap('accept', 's-club-market'); click('mk-go'); await cap('sold', 's-club-market');
+      click(all('#mk-list .mk-row')[0]); click('mk-no'); await cap('declined', 's-club-market'); click('mk-deals'); await cap('contracts', 's-club-money'); click('cm-back');
+      const L = j.last.gate, f = j.funds, refused = async name => { CL.marketOpen(); click(all('#mk-bar [data-view]')[1]); await cap(name, 's-club-market'); click(all('#mk-list .mk-row')[0]); await cap(name + '-picked', 's-club-market'); };
+      j.last.gate = 0; await refused('limit'); j.last.gate = 1e7; j.funds = 0; await refused('no-money'); j.funds = -900; await refused('red'); j.funds = 1e7; for (let g = 0; g < 4; g++) CL.sign(CL.market(j).free[0].id); await refused('most');
+      j.last.gate = L; j.funds = f; CL.hubOpen(); await cap('close-signed', 's-coach-close');
+      CL.newSeason(); CL.skippedCard({ ...CL.skip('season', { move:false, star:false, youth:false, deal:false, market:false }), signed:[HC.name(j.pool[0]), HC.name(j.pool[1])] }); for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== 's-coach-skipped'; await cap('skipped', 's-coach-skipped');
+      P.age = 'junior'; CL.job = null; const k = CL.start({ union:'ENG', county:'SUR', seed:10, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 10)[0] }); CL.mode = true; while (k.stage === 'tests') HC.sim(); k.board.strikes = 0; CL.advance(); CL.marketOpen(); await cap('juniors', 's-club-market');
+      P.age = age; CL.job = null;
+    },
     'career-hub': async () => {
       let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career');
       // build 11: My Career and its four tabs (Position, Journal, Achievements, Scrapbook); Start Fresh moved to the Journal

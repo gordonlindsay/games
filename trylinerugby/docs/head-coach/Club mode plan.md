@@ -587,7 +587,7 @@ Each item below is one pull request. I merge each one only after its checks are 
   - a buy-and-sell bot's median profit ≤ 0;
   - youth-farm bot sales ≤ 20% of income;
   - the market is shut in the red.
-- **As built, the rules (23 Dec 2026; the screens follow), where it differs or the plan was silent:**
+- **As built, the rules (23 Dec 2026), where it differs or the plan was silent:**
   - A signed player keeps the years left on the contract the fee was worked out on; a free agent signs for one year. So a fee is never made worth more by the signing itself.
   - "The division's norm" is its norm at the player's own shirt, on the 40 to 99 rating. A bid needs a player over it.
   - The other clubs list about 24 players between them, one or more each; a list shows the best 12, of everyone or of a group. Clubs with the best academy list a youngster half the time.
@@ -598,6 +598,13 @@ Each item below is one pull request. I merge each one only after its checks are 
   - What a move does to the clubs' strength is put on as the season starts, so the summer's lists and prices never move under the coach. It wears off with each year's drift.
   - Save: `market {season, gone:[[listing, player]], done, off:[surnames gone], dr:{club: pips}}`, in the close season only, once something is done.
   - The spend-everything bot is sacked within 5 seasons in about half the seeds (43% of 400 in one form of it, 52 of 100 in tools/club-market.mjs), and in nearly all if a signing could take the money below nothing. The guard stays.
+
+- **As built, the screen (23 Dec 2026):**
+  - Market is a button beside Contracts on the close season, saying how many bids wait, and one on the Money screen. The hub has no tile for it: its row of four has no room for a fifth in French or Italian. Out of the close season the Market says when it opens.
+  - One screen: the money, the wages against the limit and the signings left; Free Agents, Other Clubs (All, Front, Halves, Backs) and Bids. A row picked is shown beside your best at the shirt, with the team sheet's numbers.
+  - Sign and Accept take two taps, the first saying the money after (and, for a signing, the wages after). Decline takes one. A refusal is said on the row and where Sign would be.
+  - A listed youngster's stars are kept when signed (`pz`), so they never change with the signing.
+  - The season's books show Players Signed and Players Sold as totals, not by name; a player signed this summer is marked New Signing in Contracts until the season starts. Skip Ahead's summary names those it signed.
 
 ### PR 11: Club 6, staff and ground
 - **Effects in club.js and club-money.js:**

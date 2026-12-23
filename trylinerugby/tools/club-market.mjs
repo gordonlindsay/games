@@ -1,6 +1,6 @@
 // Club mode, Club 5: the transfer market's rules (23 Dec 2026; docs/head-coach/Club mode plan.md, PR 10 and section 2 "Transfers", as the
-// owner's answers amend it: Ovals, never real money; Minis and Kids none, Juniors near-endless money, adults the full game). No screens yet.
-// Headless, seeded, through the game's own calls:
+// owner's answers amend it: Ovals, never real money; Minis and Kids none, Juniors near-endless money, adults the full game).
+// Headless, seeded, through the game's own calls (the last part in Chromium):
 //   1. the fee: the plan's example (a 26-year-old good enough for the second level, 2 years left: twice the wage), every age and year
 //   2. the lists over 60 summers and every pyramid: free agents, the other clubs', the filters, the wage to drop a level, the ceiling
 //   3. signing: the money, the contract, the club left, and the lists after it; the same after a reload; the bids as well
@@ -15,7 +15,11 @@
 //  12. trade: buying and selling back never pays; an academy farm's sales at most a fifth of its income
 //  13. a sensible coach against the assistant (who never signs): league places and years to climb, 120 seeds, 10 seasons; how tight money is
 //  14. a coach who spends everything: sacked how often within 5 seasons (the plan's 60%), with the "never below nothing" rule and without
-// node tools/club-market.mjs       (VERBOSE=1 lists every check; QUICK=1 runs fewer seeds in 12 to 14)
+//  15. the screen, headless: Market on the close season and the Money screen, what it says when shut, every refusal on its row, Contracts and the
+//      books after a signing and a sale, no Market on Kids, Minis or for the nation
+//  16. the screen by touch at 844x390 and 568x320, then a controller and the keyboard (TRYLINE_PLAYWRIGHT=1; NO_BROWSER=1 skips it): sign a free
+//      agent, buy from a club, refuse and accept a bid, a refused signing, double taps, a reload with the market open; five languages, three sizes
+// node tools/club-market.mjs       (VERBOSE=1 lists every check; QUICK=1 runs fewer seeds in 12 to 14; ONLY=screen runs 15 and 16 alone)
 import fs from 'node:fs';
 process.env.SEED ??= '7';
 const { T } = await import('./harness.mjs');
@@ -30,6 +34,7 @@ const settings = D.settings(); settings.played = 99; settings.half = 0; settings
 const setAge = v => { T.profile.get().age = v; };
 setAge('adult');
 const OFF = { move:false, star:false, youth:false, deal:false, market:false }, QUICK = !!process.env.QUICK;
+const SCREEN = process.env.ONLY === 'screen';
 const net = L => C.LEDGER_IN.reduce((a, k) => a + (L[k] | 0), 0) - C.LEDGER_OUT.reduce((a, k) => a + (L[k] | 0), 0);
 const avg = a => a.reduce((x, y) => x + y, 0)/Math.max(1, a.length), med = a => a.slice().sort((x, y) => x - y)[a.length >> 1] ?? 0, rate = t => H.KEYS.reduce((a, k) => a + (+t[k] || 0), 0);
 const floor = (union = 'ENG', county = 'SUR') => C.floorFor({ union, county });
@@ -45,6 +50,7 @@ const reload = () => { X.save(); const age = T.profile.get().age; X.restore(JSON
 const wholeOf = j => { const v = C.market(j), g = Object.fromEntries(['front', 'halves', 'backs'].map(k => [k, C.marketRivals(j, k)])); return { v, g, every:[...v.free, ...Object.values(g).flat().map(x => ({ ...x, why:C.signWhy(j, x) }))] }; };
 const lvl = j => C.your(j), normAt = (j, pos) => C.normRating(j.chain[lvl(j)].k, pos);
 
+if (!SCREEN) {
 // 1. the fee
 {
   const j = summer(11), m = copy(j.pool[0]), up = [];
@@ -356,6 +362,137 @@ const play = (seed, S, bot, one = false) => {           // S seasons, a new club
   console.log('Club market: ' + say);
   ok(by(R1, 5) >= 0.33*N && by(R2, 5) >= 0.6*N, say + ' (the plan\'s 60% needs a debt the "never below nothing" rule refuses: the rule wins)');
 }
+
+}
+
+// 15. the screen, headless (the harness's stand-in page: what is written into it)
+const $ = id => document.getElementById(id), text = id => $(id).innerHTML.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+const two = (seed, from = 5) => {                                     // a summer with two bids to answer, money and wages to spare
+  for (let s = seed; s < seed + 40; s++) { const j = summer(s); if (j.stage !== 'close') continue; for (let y = 0; y < from && C.bids(j).length < 2; y++) { C.newSeason(); season(j); j.board.strikes = 0; C.advance(); if (j.stage !== 'close') break; }
+    if (j.stage === 'close' && C.bids(j).length === 2 && C.staying(j) > 16) { j.funds = Math.round(12*C.unit(j)); j.last.gate = Math.round(j.last.gate*1.8); return j; } }
+  return null;
+};
+{
+  let j = summer(61); C.hubOpen(); ok(/id="hy-market"/.test($('hy-body').innerHTML) && /id="hy-money"/.test($('hy-body').innerHTML), 'the close season has Market beside Contracts');
+  C.marketOpen(); ok(!$('s-club-market').hidden && !$('mk-main').hidden && $('mk-shut').hidden && /make your squad better/.test(text('mk-side')), 'the market opens on Free Agents with a line on what it is for');
+  j = fresh(62); C.marketOpen(); ok($('mk-main').hidden && $('mk-bar').hidden && /opens at the season.s end/.test($('mk-shut').textContent), 'in the season it says when it opens, with no list');
+  C.moneyShow('hub'); ok(!$('s-club-money').hidden, 'and the Money screen is where that Market button is');
+  // every refusal said on the row
+  j = two(63); ok(!!j, 'a summer with two bids found'); const L = j.last, cap = { ...L }, has = (list, w) => { const rows = $('mk-list').innerHTML.split('<li>').slice(1); return rows.length > 0 && rows.every(r => r.includes(w)); };
+  L.gate = L.ads = L.prize = 0; L.sales = 0; C.marketOpen(); ok(has('free', 'Over the Wage Limit'), 'past the wage limit: said on every row'); C.marketPick(C.market(j).free[0].id); ok(/Let someone go in Contracts/.test(text('mk-side')) && !/id="mk-go"/.test($('mk-side').innerHTML) && C.marketSign() === false, 'and what to do about it, with no Sign'); Object.assign(L, cap);
+  L.gate = 1e7; const f = j.funds; j.funds = 0; C.marketOpen(); C.marketTab('clubs'); ok(has('clubs', 'Not Enough Money'), 'no money for the fee'); j.funds = -5; C.marketOpen(); ok(has('free', 'Club in the Red') && !$('mk-shut').hidden && /only to keep 14/.test($('mk-shut').textContent), 'in the red: on the rows, and why above them'); j.funds = 1e7;
+  // four signed, then the books, the contracts and the squad
+  C.marketOpen(); C.marketTab('clubs'); const x = C.market(j).rivals[0], stars = x.m.age < H.HC.peak ? H.potOf(x.m) : 0, n0 = j.pool.length;
+  now += 5000; C.marketPick(x.id); ok(C.marketSign() === false && C.marketState().armed && text('mk-side').includes('Money After: ' + C.moneyNum(j.funds - x.fee)) && j.pool.length === n0, 'Sign asks again, with the money after'); ok(C.marketSign() === true || (now += 5000, C.marketSign()) === true, 'and the second signs');
+  const m = j.pool[j.pool.length - 1]; ok(j.pool.length === n0 + 1 && m.s === x.m.s && (m.age < H.HC.peak ? H.potOf(m) : 0) === stars && m.yr === j.year && /has signed/.test(text('mk-side')) && /Signings Left 3/.test(text('mk-sums')), 'signed: said beside the list, one fewer to sign, the stars the list showed, a first season here');
+  C.moneyShow('close'); ok(/New Signing/.test(text('cm-body')) && /Players Signed/.test(text('cm-body')), 'Contracts has the player at once, and the books the fee');
+  H.squadOpen('view'); ok($('hq-cols').innerHTML.includes(H.name(m)), 'and the squad');
+  for (let g = 0; g < 3; g++) C.sign(C.market(j).rivals[0].id); C.marketOpen(); ok(has('free', '4 Signed This Summer'), 'four signed: said on every row');
+  // bids
+  C.marketTab('bids'); const B = C.market(j).bids; ok(B.length === 2, 'two bids to answer'); if (B.length === 2) { C.marketPick(B[0].id); ok(/Left at No\. \d|Nobody left at No/.test(text('mk-side')) && text('mk-side').includes(C.money(B[0].amount)), 'a bid: what you get, and who is left at the shirt');
+    const f1 = j.funds; C.marketSign(); now += 5000; ok(C.marketSign() && j.funds === f1 + B[0].amount && !j.pool.some(q => q.id === B[0].id) && /sold for/.test(text('mk-side')), 'Accept, twice: sold for the amount'); }
+  C.moneyShow('close'); ok(/Players Sold/.test(text('cm-body')), 'the sale in the books'); void f;
+  // nobody but a club with money
+  settings.kids = true; settings.diff = 0; $('s-club-market').hidden = true; C.hubOpen(); ok(!/hy-market/.test($('hy-body').innerHTML) && C.marketOpen() === false && $('s-club-market').hidden, 'on Kids no Market, by the button or by a call'); settings.kids = false; settings.diff = 1;
+  setAge('mini'); C.hubOpen(); ok(!/hy-market/.test($('hy-body').innerHTML), 'nor on Minis'); setAge('junior'); j = summer(64); C.marketOpen(); ok(!/Limit/.test(text('mk-sums')) && !/ no"/.test($('mk-list').innerHTML), 'Juniors: no wage limit to read, everyone within reach'); setAge('adult');
+  C.job = null; C.mode = false; H.set(null); H.start({ nat:'ENG', cat:'men', seed:3 }); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); if (H.get().stage === 'squad') { H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); }
+  H.hub(); ok(H.get().stage === 'close' && !/hy-market|hy-money|Market/.test($('hy-body').innerHTML), 'the nation\'s close season never has a market'); H.set(null);
+}
+
+// 16. the screen by touch, a controller and the keyboard
+await (async () => {
+  const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default, { fileURLToPath } = await import('node:url');
+  if (process.env.TRYLINE_PLAYWRIGHT !== '1' || process.env.NO_BROWSER) { console.log('skip the browser checks (TRYLINE_PLAYWRIGHT=1 runs them)'); return; }
+  let chrome = null; try { chrome = createRequire(import.meta.url)('playwright').chromium; } catch (e) { console.log('skip the browser checks: Playwright is not installed'); return; }
+  const dir = fileURLToPath(new URL('../', import.meta.url)), wait = ms => new Promise(r => setTimeout(r, ms));
+  const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.json':'application/json' };
+  const server = http.createServer((req, res) => {
+    const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
+    if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const browser = await chrome.launch(), base = `http://127.0.0.1:${server.address().port}/`;
+  // a club in a close season with two bids, money and wages to spare
+  const SUMMER = `const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; T.profile.get().age = 'adult';
+    const j = C.start({ union:'ENG', county:'SUR', seed:5, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); C.mode = true;
+    for (let y = 0; y < 12; y++) { while (j.stage === 'tests') H.sim(); j.board.strikes = 0; C.advance(); if (j.stage === 'sacked') { C.take(j.offers[0]); continue; } if (C.bids(j).length === 2) break; C.newSeason(); }
+    j.funds = Math.round(9*C.unit(j)); j.last.gate = Math.round(j.last.gate*1.8); T.teams.save(); C.hubOpen();`;
+  const LANGS = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' };
+  for (const [w, h] of [[844, 390], [568, 320]]) {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `;
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(s => { if (!localStorage.getItem('tryline.v1')) localStorage.setItem('tryline.v1', JSON.stringify(s)); }, { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } });
+    const load = async () => { await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(300); };
+    const on = () => page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden); return s ? s.id : ''; });
+    const tap = async sel => { await wait(600); const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await el.tap(); await wait(150); return on(); };
+    const twice = async sel => { await wait(650); const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox(), x = b.x + b.width/2, y = b.y + b.height/2; await page.touchscreen.tap(x, y); await wait(120); await page.touchscreen.tap(x, y); await wait(200); };
+    const go = s => page.evaluate(x => new Function(x)(), s);
+    const now = () => page.evaluate(() => { const T = window.__tryline, C = T.club, j = C.job, V = C.market(j), s = document.getElementById('mk-side'); return { n:j.pool.length, funds:j.funds, left:V.left, bids:V.bids.map(b => [b.id, b.amount]), free:V.free.map(x => x.id).join(), clubs:V.rivals.map(x => x.id).join(), st:C.marketState(), side:s.textContent.replace(/\s+/g, ' ') }; });
+    const seen = sel => page.evaluate(q => { const b = document.querySelector(q); if (!b) return false; const r = b.getBoundingClientRect(); return r.height >= 43.5 && r.top >= 0 && r.bottom <= innerHeight + 0.5 && document.elementFromPoint(r.left + r.width/2, r.top + r.height/2)?.closest(q) === b; }, sel);
+    await load(); await go(SUMMER); await wait(100);
+    ok(await on() === 's-coach-close' && await seen('#hy-market') && /2 Bids/.test(await page.locator('#hy-market').textContent()), at + 'Market on the close season, saying two bids wait');
+    // a double tap on Market changes nothing there
+    let was = await page.evaluate(() => JSON.stringify(window.__tryline.club.job)); await twice('#hy-market'); let a = await now();
+    ok(await on() === 's-club-market' && a.st.pick == null && await page.evaluate(() => JSON.stringify(window.__tryline.club.job)) === was, at + 'a double tap on Market opens it and picks nobody');
+    // a free agent: picked, beside your best, Sign in view; a double tap on Sign only asks; then signed
+    const id0 = await page.evaluate(() => document.querySelector('.mk-row:not(.no)').dataset.id); await tap(`.mk-row[data-id="${id0}"]`); a = await now();
+    ok(a.st.pick === id0 && /Your Best/.test(a.side) && await seen('#mk-go') && await page.locator('#mk-side .hz-st').count() >= 4, at + 'a tap on a free agent: beside your best at the shirt, Sign on the screen');
+    await twice('#mk-go'); let b = await now(); ok(b.n === a.n && b.st.armed && /Tap Again to Sign/.test(b.side) && /Money After/.test(b.side) && await seen('#mk-go'), at + 'a double tap on Sign asks, and signs nobody');
+    await tap('#mk-go'); b = await now(); ok(b.n === a.n + 1 && b.left === 3 && b.funds === a.funds && /has signed/.test(b.side) && !b.free.split(',').includes(id0), at + 'the next tap signs: in the squad, off the list, no fee');
+    // a reload with the market open
+    await load(); await go('const T = window.__tryline; T.club.mode = true; T.club.hubOpen();'); await tap('#hy-market'); let c = await now();
+    ok(c.n === b.n && c.left === 3 && c.free === b.free && c.clubs === b.clubs && JSON.stringify(c.bids) === JSON.stringify(b.bids) && c.funds === b.funds, at + 'after a reload: the same lists, bids, money and signings left');
+    // one from another club, by the filter
+    await tap('[data-view="clubs"]'); await tap('[data-group="halves"]');
+    ok(await page.evaluate(() => [...document.querySelectorAll('.mk-num')].every(x => ['4', '5'].includes(x.textContent)) && document.querySelectorAll('.mk-row').length > 0), at + 'Other Clubs, Halves: scrum-halves and fly-halves only');
+    await tap('[data-group=""]'); const buy = await page.evaluate(() => { const C = window.__tryline.club, x = C.market(C.job).rivals.find(q => !q.why); return { id:x.id, fee:x.fee }; });
+    await tap(`.mk-row[data-id="${buy.id}"]`); await tap('#mk-go'); await tap('#mk-go'); b = await now();
+    ok(b.n === c.n + 1 && b.funds === c.funds - buy.fee && b.left === 2, at + `one signed from another club: the fee paid (${buy.fee})`);
+    // refused: the money gone, said on the row and in Sign's place
+    await go('const C = window.__tryline.club, j = C.job; window.__f = j.funds; j.funds = 0; j.last.gate *= 3; C.marketOpen(); C.marketTab("clubs");'); await wait(100); was = await page.evaluate(() => window.__tryline.club.job.pool.length);
+    await tap('.mk-row.no'); ok(/Not Enough Money/.test(await page.locator('.mk-row[aria-pressed="true"]').textContent()) && await page.locator('#mk-go').count() === 0 && /Not Enough Money/.test((await now()).side) && await page.evaluate(() => window.__tryline.club.job.pool.length) === was, at + 'a refused signing: why on its row and in Sign\'s place, nothing to press');
+    await go('window.__tryline.club.job.funds = window.__f; window.__tryline.club.marketOpen();');
+    // the bids: Decline by a double tap refuses one only; Accept asks, then sells
+    await tap('[data-view="bids"]'); await tap('.mk-row'); a = await now(); ok(/Left at No|Nobody left/.test(a.side) && await seen('#mk-go') && await seen('#mk-no'), at + 'a bid: who is left at the shirt, Accept and Decline on the screen');
+    await twice('#mk-no'); b = await now(); ok(b.bids.length === 1 && b.n === a.n && b.funds === a.funds && /stays/.test(b.side), at + 'Decline tapped twice: one bid refused, the other still there, nothing else changed');
+    await tap('.mk-row'); await twice('#mk-go'); c = await now(); ok(c.bids.length === 1 && c.n === b.n && /Money After/.test(c.side), at + 'a double tap on Accept only asks');
+    await tap('#mk-go'); c = await now(); ok(!c.bids.length && c.n === b.n - 1 && c.funds === b.funds + b.bids[0][1], at + `accepted: ${b.bids[0][1]} in, the player gone`);
+    // Contracts and back
+    ok(await tap('#mk-deals') === 's-club-money' && /New Signing/.test(await page.locator('.cm-deals').textContent()) && /Players Sold/.test(await page.locator('#cm-body').textContent()) && await tap('#cm-market') === 's-club-market' && await tap('#mk-back') === 's-coach-close', at + 'Contracts has the signings and the books the sale; Market from there; Back is the close season');
+    // a controller: the ring on the list, across to Sign, A and A again signs, B leaves
+    await go(SUMMER + ' C.marketOpen();'); await wait(700); a = await now();
+    const ring = () => page.evaluate(() => { const x = document.querySelector('.padfocus'); return x ? x.dataset.id || x.id || x.dataset.view : null; }), move = (x, y) => page.evaluate(([x, y]) => { window.__tryline.navMove(0, x, y); }, [x, y]), press = async () => { await wait(700); await page.evaluate(() => window.__tryline.navPress(0)); await wait(60); };
+    await move(0, 0); const r0 = await ring(); await press(); const r1 = await ring(); await move(1, 0); const r2 = await ring(); await press(); const r3 = await ring(); await press(); b = await now(); const r4 = await ring();
+    ok(r0 && r0 === r1 && r2 === 'mk-go' && r3 === 'mk-go' && b.n === a.n + 1 && r4, at + `a controller: a row picked, right to Sign, asked, signed, the ring kept (${[r0, r1, r2, r3, r4].join()})`);
+    for (let g = 0; g < 14; g++) await move(0, 1); const low = await page.evaluate(() => { const x = document.querySelector('.padfocus').getBoundingClientRect(), l = document.getElementById('mk-list').getBoundingClientRect(); return x.bottom <= l.bottom + 1 && x.top >= l.top - 1; });
+    ok(low, at + 'Down the list, the ring always in view'); await wait(700); await page.evaluate(() => window.__tryline.navBack(0)); await wait(100); ok(await on() === 's-coach-close', at + 'B: the close season');
+    // the keyboard: Enter picks and keeps its place; Escape leaves
+    await go('window.__tryline.club.marketOpen();'); await wait(100); await page.locator('.mk-row').nth(1).focus(); const k0 = await page.evaluate(() => document.activeElement.dataset.id); await page.keyboard.press('Enter'); await wait(80);
+    const k1 = await page.evaluate(() => [document.activeElement.dataset.id, window.__tryline.club.marketState().pick]); await page.keyboard.press('Escape'); await wait(120); ok(k1[0] === k0 && k1[1] === k0 && await on() === 's-coach-close', at + `the keyboard: Enter picks where it is, Escape is Back (${k1})`);
+    ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : '')); await ctx.close();
+  }
+  // five languages at three sizes: nothing cut or spilled, no page scroll, the list its own scroll, whatever is picked whole beside it
+  const bad = [];
+  for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) for (const [lang, union] of Object.entries(LANGS)) {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage();
+    await page.addInitScript(s => { localStorage.setItem('tryline.v1', JSON.stringify(s)); }, { settings:{ union, tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } });
+    await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(200);
+    const r = await page.evaluate(s => { new Function(s)(); const T = window.__tryline, C = T.club, j = C.job, out = [];
+      const look = name => { const s = document.getElementById('s-club-market'), side = document.getElementById('mk-side'); if (s.hidden) out.push(name + ' not up'); if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) out.push(name + ' scrolls'); if (side.offsetParent && side.scrollHeight > side.clientHeight + 1) out.push(name + ' side ' + (side.scrollHeight - side.clientHeight));
+        for (const e of s.querySelectorAll('button, .lbl, b, p, span, small')) if (e.offsetParent && e.id !== 'mk-live' && getComputedStyle(e).display !== 'inline' && (e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth + 1)) out.push(`${name} cut "${e.textContent.trim().slice(0, 24)}"`); };
+      if (T.lang.get() !== s.match(/lang:(\w\w)/)[1]) out.push('the language');
+      C.marketOpen(); look('free'); const wide = [...C.market(j).free, ...C.market(j).rivals]; void wide;
+      for (const x of C.market(j).free) { C.marketPick(x.id); look('free ' + x.id); } if (C.marketState().pick) { C.marketSign(); look('sign'); }
+      C.marketTab('clubs'); look('clubs'); for (const x of C.market(j).rivals) { C.marketPick(x.id); look('club ' + x.id); } { const x = C.market(j).rivals.find(q => q.drop && !q.why); if (x) { C.marketPick(x.id); look('drop'); C.marketSign(); look('sign a club\'s'); } else out.push('nobody to drop a level'); }
+      C.marketTab('bids'); look('bids'); for (const b of C.market(j).bids) { C.marketPick(b.id); look('bid'); C.marketSign(); look('accept'); }
+      const g = j.last.gate, f = j.funds; j.last.gate = 0; C.marketOpen(); C.marketPick(C.market(j).free[0].id); look('limit'); j.last.gate = g; j.funds = -900; C.marketOpen(); look('red'); C.marketPick(C.market(j).free[0].id); look('red picked'); j.funds = f; C.newSeason(); C.marketOpen(); look('shut');
+      return out; }, `/* lang:${lang} */ ` + SUMMER);
+    if (r.length) bad.push(`${w}x${h} ${lang}: ${[...new Set(r)].slice(0, 5).join('; ')}`); await ctx.close();
+  }
+  ok(!bad.length, 'five languages at 844x390, 667x375 and 568x320: every row, comparison, question and refusal whole, the screen itself never scrolling' + (bad.length ? '\n    ' + bad.join('\n    ') : ''));
+  await browser.close(); server.close();
+})();
 
 C.job = null; H.set(null); C.mode = false;
 console.log(`Club market: ${passed} passed, ${failed} failed`);
