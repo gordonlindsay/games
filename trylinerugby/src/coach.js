@@ -1236,6 +1236,30 @@ function hcSkipClean(k) {
 /* A man's star traits as his own skills earn them: each trait of his shirt (or his second shirt) whose skill is HC.star or more, as
    hcStarsOf gives a seven theirs. */
 const hcStarIds = m => (typeof TRAITS === 'undefined' ? [] : TRAITS.filter(tr => (tr.shirts.includes(m.pos) || (m.alt && tr.shirts.includes(m.alt))) && m.sk[HC_KEYS.indexOf(tr.skill)] >= HC.star).map(tr => tr.id));
+/* What the captain's and the target's stops remember through a skip (hcSkip, and with both jobs the club's clubSkip, src/club.js).
+   They see what came before the skip too (the review, 21 Dec 2026: a skip a window at a time never stopped for a target missed twice
+   running, and a skip from a window's end never for the captain retiring, as neither counted what it had not played itself): the windows
+   missed running at the end of the history, and the captain as he stands (yours, else the one Pick For Me would name). After that the
+   captain is the one who led the most of this year's Tests in the skip, the latest of them on a tie (Stage 3: a stand-in who had the
+   armband for the year's last Test, the captain rested, hid the captain's retirement, tools/coach-skip.mjs). */
+function hcSkipEyes(hc) {
+  let missed = 0, captain = null, name = '';
+  const led = new Map();
+  for (let i = hc.history.length - 1; i >= 0 && hc.history[i].met === false; i--) missed++;
+  const c0 = hc.pref && hcMan(hc, hc.pref.c) ? hc.pref.c : hc.squad && hc.stage !== 'close' ? (hcSheet(hc) || {}).c : null;
+  if (c0 != null && hcMan(hc, c0)) { captain = c0; name = hcName(hcMan(hc, c0)); }
+  return {
+    test() {                                           // before each Test: who leads it
+      const s = hcSheet(hc); if (!s || !hcMan(hc, s.c)) return;
+      led.set(s.c, (led.get(s.c) || 0) + 1);
+      if (captain == null || !led.has(captain) || led.get(s.c) >= led.get(captain)) { captain = s.c; name = hcName(hcMan(hc, s.c)); }
+    },
+    misses:o => (o.target && !o.met ? missed + 1 : 0),   // the windows missed running, this one (hcOutcome's o) with them
+    window(n) { missed = n; },                         // the window banked
+    captainGone:() => (captain != null && !hcMan(hc, captain) ? name : null),
+    year() { led.clear(); }                            // a new year: its own captain
+  };
+}
 /* Skip Ahead: Instant in bulk, to `to` (HC_SKIP_TO), Pick For Me picking every squad and every seven, close seasons running themselves,
    stopping at the Full Game's refusals and at each stop switched on. Saves once a year and once at the end. The summary, or null when
    it cannot start (a Test under way, practice, no job, a bad `to`):
@@ -1258,16 +1282,8 @@ function hcSkip(to, stops) {
   // N years from the close season: it is a year's end already, as a Squad Day is a year's start, so the new year it opens is not one of
   // them (the review, 21 Dec 2026: 1 Year from there played no Test, stopping at the next Squad Day; End of Year from there plays the year)
   const fromClose = hc.stage === 'close';
-  let steps = 0, years = 0, captain = null, capName = '', missed = 0, mine = { w:0, d:0, l:0 };   // mine: this skip's Tests in the window under way
-  // the stops see what came before this skip (the review, 21 Dec 2026: a skip a window at a time never stopped for a target missed twice
-  // running, and a skip from a window's end never for the captain retiring, as neither counted what it had not played itself): the
-  // windows missed running at the end of the history, and the captain as he stands (yours, else the one Pick For Me would name)
-  for (let i = hc.history.length - 1; i >= 0 && hc.history[i].met === false; i--) missed++;
-  const c0 = hc.pref && hcMan(hc, hc.pref.c) ? hc.pref.c : hc.squad && hc.stage !== 'close' ? (hcSheet(hc) || {}).c : null;
-  if (c0 != null && hcMan(hc, c0)) { captain = c0; capName = hcName(hcMan(hc, c0)); }
-  // the captain is the one who led the most of this year's Tests in the skip, the latest of them on a tie (Stage 3: a stand-in who had the
-  // armband for the year's last Test, the captain rested, hid the captain's retirement, tools/coach-skip.mjs)
-  const led = new Map();
+  let steps = 0, years = 0, mine = { w:0, d:0, l:0 };   // mine: this skip's Tests in the window under way
+  const eyes = hcSkipEyes(hc);
   hcHush = true;
   try {
     for (let guard = 0; guard < 2000 && !out.stop; guard++) {
@@ -1276,11 +1292,7 @@ function hcSkip(to, stops) {
         if (steps && on.world && hc.win === 'world') { stopAt('world'); break; }
         if (!hcAnnounce(hcSquadPick(hc))) { stopAt('locked'); break; }
       } else if (hc.stage === 'tests') {
-        const s = hcSheet(hc);
-        if (s && hcMan(hc, s.c)) {
-          led.set(s.c, (led.get(s.c) || 0) + 1);
-          if (captain == null || !led.has(captain) || led.get(s.c) >= led.get(captain)) { captain = s.c; capName = hcName(hcMan(hc, s.c)); }
-        }
+        eyes.test();
         const card = hcSim();
         hc.sheet = null;                               // Pick For Me picks every seven a skip plays after its first (a seven of your own carries only Test by Test)
         if (!card) { stopAt('locked'); break; }
@@ -1293,7 +1305,7 @@ function hcSkip(to, stops) {
         // Championship listed for three Summer Tests). Its place, trophy and target are the window's own, as it ended (a World Cup's how
         // far), even where the Full Game stops the skip on its last screen. A window ended before the skip (its last screen already seen)
         // is banked and counted towards the target, but neither listed again nor stopped for: a target missed twice stops the skip once
-        const o = hcOutcome(hc), played = mine.w + mine.d + mine.l > 0, miss = o.target && !o.met ? missed + 1 : 0;
+        const o = hcOutcome(hc), played = mine.w + mine.d + mine.l > 0, miss = eyes.misses(o);
         if (played) {
           out.windows.push({ year:o.year, kind:o.kind, place:o.place, w:mine.w, d:mine.d, l:mine.l, won:o.won, met:o.met, ...(o.finish ? { finish:o.finish } : null) });
           if (o.kind === 'champ' && o.won) out.trophies.push({ kind:'league', year:o.year });
@@ -1306,22 +1318,22 @@ function hcSkip(to, stops) {
           break;
         }
         if (!hcAdvance()) { stopAt('locked'); break; }
-        missed = miss;
-        const targetStop = on.target && played && missed >= 2;
+        eyes.window(miss);
+        const targetStop = on.target && played && miss >= 2;
         if (hc.stage === 'close') {                     // the year's end: its retirements, and who has earned a star
           const R = hc.report || { retired:[] };
           out.retired.push(...R.retired);
           for (const m of hc.pool) if (!stars.has(m.id)) stars.set(m.id, hcStarIds(m).length);   // the academy's, as they join
-          const capGone = captain != null && !hcMan(hc, captain), starMan = hc.pool.find(m => hcStarIds(m).length > stars.get(m.id));
+          const capGone = eyes.captainGone(), starMan = hc.pool.find(m => hcStarIds(m).length > stars.get(m.id));
           const kid = (R.fresh || []).map(id => hcYouthMan(hc, id)).find(m => m && hcYouthStars(m) === 3);   // Stage 6a: a three-star youngster in the intake
           for (const m of hc.pool) stars.set(m.id, Math.max(stars.get(m.id), hcStarIds(m).length));
           // every stop that comes here, each told (the review, 21 Dec 2026: a target or the captain stopping it hid a special skill earned
           // the same close season, as the count above has moved past it and the next skip counts from there)
           if (targetStop) stopAt('target');
-          if (on.captain && capGone) stopAt('captain', capName);
+          if (on.captain && capGone != null) stopAt('captain', capGone);
           if (on.star && starMan) stopAt('star', hcName(starMan));
           if (on.youth && kid) stopAt('youth', hcName(kid));
-          led.clear();                                  // a new year: its own captain
+          eyes.year();
           if (out.stop) break;
           if (to === 'year') { steps++; break; }
         } else if (targetStop) { stopAt('target'); break; }

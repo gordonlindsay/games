@@ -3280,6 +3280,18 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .ci-rule{margin:0;color:var(--chalk-dim);font:700 13px/1.3 var(--body)}
 .ci-rule.warn{color:var(--alert)}
 .hf-always{margin:0;color:var(--chalk-dim);font:700 12px/1.25 var(--body)}
+@media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* both jobs: six switches two by two and Skip Ahead under them at 568x320, in every language */
+  .hf-both .head{flex-wrap:nowrap;align-items:center}
+  .hf-both .head > div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;flex:1 1 auto}   /* what it does beside the title, as its summary has why it stopped */
+  .hf-both .head .eyebrow{grid-column:1 / -1}
+  .hf-both .head .chase{font-size:13px;line-height:1.2}
+  .hf-both .hf-col{gap:4px}
+  .hf-both .hf-stops{gap:5px}
+  .hf-both .hf-always{line-height:1.15}
+  #s-coach-skip.hf-both .btn.primary{min-height:46px}
+  .hf-both .hf-grid{grid-template-columns:244px minmax(0,1fr);gap:10px}
+  .hf-both .btn.hf-stop{gap:5px;padding:2px 4px;font-size:12px;line-height:1.1}
+}
 @media (orientation:landscape) and (max-height:560px){
   .btn.mg-job{min-height:80px}
   .team.cn-club{min-height:72px;padding:6px}

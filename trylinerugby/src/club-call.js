@@ -26,8 +26,11 @@
      runs either way.
    - A close season for both (clubNewSeason): Start Season N starts the club's season and the nation's year together (hcNewYear does the
      same from the nation's screen). Sacked at the club with the national job held: the three clubs ask you at once, and the one you take
-     waits in its close season for the nation's summer, so the close season is still one. Losing the club keeps the nation (the sack, or
-     Start Fresh at the club, which leaves the national job on its own); ending the national job keeps the club, its Union Watch from 0.
+     waits in its close season for the nation's summer, so the close season is still one. Losing the club keeps the nation, still
+     joined (the sack, or Start Fresh at the club: the owner, 23 Dec 2026). Between the clubs after Start Fresh the nation plays on by itself,
+     its own hub and its own Skip Ahead, from where its year stands; the next club joins it there (clubJoinAt): in the season the nation is
+     in while none of that year's Tests are played, else, as after the sack, waiting in its close season for the nation's year to end.
+     Nothing of the nation's year is lost, skipped or played twice, and there is no Call while it is held. Ending the national job keeps the club, its Union Watch from 0.
    A national job started directly (Coach a Nation) keeps its own calendar, exactly as before: only a job the Call gave (via 'club') is
    woven in.
    ========================================================= */
@@ -185,15 +188,23 @@ function clubCallNotYet() {                            // Not Yet: the bar back 
   save();
   return true;
 }
-/* The club's job ended (Start Fresh): the national job carries on by itself. The national job ended: the club carries on, its Union Watch
-   from 0. */
+/* A new club while the nation the Call gave is held (after Start Fresh): { year, wait }, the season it joins in and whether it waits in its
+   close season for the nation's year to end. The nation's own season while none of its year's Tests are played, the next one after that.
+   null with no such nation: season 1, by itself, a nation started directly beside it or not. */
+function clubJoinAt() {
+  const hc = headCoach; if (!hc || hc.via !== 'club') return null;
+  const S = hcSeasonOf(hc), unplayed = hc.win === 'champ' && (hc.stage === 'squad' || (hc.stage === 'tests' && !(hc.season && hc.season.round)));
+  return unplayed ? { year:S, wait:false } : { year:S + 1, wait:true };
+}
+/* The national job on its own calendar for good: only where a damaged save cannot say which season it is in (clubJobsFix). The national job
+   ended: the club carries on, its Union Watch from 0 (clubNationGone). */
 function clubUnlinkNation() { if (headCoach && headCoach.via === 'club') { delete headCoach.via; delete headCoach.base; } }
-/* As a save is read (restore, src/persistence.js): the two jobs' calendars made to agree. A nation the Call gave whose club could not be
-   read carries on by itself (or the next new club was joined to it, years apart); one whose years are not the club's is put in step with the
+/* As a save is read (restore, src/persistence.js): the two jobs' calendars made to agree. A nation the Call gave with no club in the save is
+   between clubs (Start Fresh), and stays joined; one whose club could not be read (lost) carries on by itself; one whose years are not the club's is put in step with the
    club's season, or carries on by itself where it cannot be. A sound save is left as it is. */
-function clubJobsFix() {
+function clubJobsFix(lost = false) {
   const hc = headCoach, job = clubJob; if (!hc || hc.via !== 'club') return;
-  if (!job) { clubUnlinkNation(); return; }
+  if (!job) { if (lost) clubUnlinkNation(); return; }
   const S = hcSeasonOf(hc), over = job.stage === 'close' || job.stage === 'sacked';   // over: the nation may still be in the season just played
   if (S === job.year || (over && S === job.year - 1)) return;
   const base = (over && hc.stage === 'close' ? job.year - 1 : job.year) - hc.year + 1;
