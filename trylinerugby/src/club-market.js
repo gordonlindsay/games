@@ -171,15 +171,17 @@ function clubMarketRivals(job, group = null) {
 function clubMarketFind(job, id) { const L = clubMarketLists(job); return [...L.free, ...L.rivals].find(x => x.id === id && !clubGoneIs(job, id)) || null; }
 
 /* ---------- signing ---------- */
-/* Your first summer at a club, nobody signed yet: that first signing may go over the wage limit (the owner, 23 Dec 2026: at a third of clubs
-   everybody listed was refused, the first time a coach opened the market). Not in the red. */
+/* Your first summer at a club, nobody signed yet: a free agent may be that first signing over the wage limit (the owner, 23 Dec 2026: room for
+   one signing always, as at a third of clubs everybody listed was refused the first time a coach opened the market). Never another club's
+   player: with those let in too, a coach who took the dearest went from 64 seasons in the red to 137, of 349 (the review). Not in the red. */
 const clubFirstFree = job => job.stage === 'close' && job.year - 1 === (job.from || 1) && !clubMarketWhy(job) && clubMoneyBand(job) === 'full' && !clubMarketDid(job).gone.length;
 /* Would the next season likely end in the red with a listed player (x) signed, or with nobody: the money after the fee, and a season's income less
    the wages, staff and upkeep, at the place halfway between your seven's rank in the division and mid-table, CLUBT.red W under nothing. The
-   sums are close once the place is known; the place is the guess. Over 683 seasons (England, France, Japan, 23 Dec 2026) 80% of those it
-   warns of end in the red (a mid-table guess alone: 41%), and 6% of the rest do, finishing low. The full game only. */
+   sums are close once the place is known; the place is the guess, so it is said seldom, and is then usually right. Over 3,088 second
+   seasons across every starting club of eight leagues (23 Dec 2026) it was said of 16 and all 16 ended in the red; so did 179 of the rest
+   (6%), nearly all by finishing low, which nobody can know as he signs. The full game only. */
 function clubRedAhead(job, x = null) {
-  const i = clubYour(job); if (clubMoneyBand(job) !== 'full' || i < 0) return false;
+  const i = clubYour(job); if (clubMoneyBand(job) !== 'full' || clubMoneyBase() !== 'full' || i < 0) return false;   // clubMoneyBase: the money the next season opens with (Juniors chosen since the last one ended)
   const men = job.pool.filter(m => (m.c | 0) > 0 || m.rn > 0).concat(x ? [x.m] : []).map(m => ({ ...m, knock:0, fit:0, rs:0 })), xi = hcPickSeven(men, false, clubPickVal);
   const n = job.chain[i].ids.length, mine = xi.every(Boolean) ? rateOf(hcBlendOf(xi, hcPickCaptain(xi), 0)) : -1;
   const rank = 1 + job.chain[i].ids.filter(id => id !== job.id && rateOf(clubRowOf(job, id)) > mine).length, place = clamp(Math.round((rank + (n + 1)/2)/2), 1, n), U = clubUsual(job);
@@ -187,7 +189,7 @@ function clubRedAhead(job, x = null) {
   return end < -CLUBT.red*clubUnit(job, i);
 }
 /* Why a listed player cannot be signed now, or '' when one can: the market shut (clubMarketWhy's word; in the red a free agent still signs
-   while fewer than 14 could stay; 'own': fewer are staying, but only because you let go some you could renew), 'most' (4 signed this summer), 'squad' (24 staying), 'limit' (past the wage limit; never your first signing of your first summer, clubFirstFree), 'money' (the fee is
+   while fewer than 14 could stay; 'own': fewer are staying, but only because you let go some you could renew), 'most' (4 signed this summer), 'squad' (24 staying), 'limit' (past the wage limit; never a free agent as the first signing of your first summer, clubFirstFree), 'money' (the fee is
    more than the money). */
 function clubSignWhy(job, x) {
   if (!x) return 'gone';
@@ -196,7 +198,7 @@ function clubSignWhy(job, x) {
   if (shut && clubCouldStay(job) >= CLUBM.min) return 'own';
   if (clubMarketDid(job).gone.length >= CLUBT.signings) return 'most';
   if (staying >= HC.max) return 'squad';
-  if (clubMoneyBand(job) === 'full' && !clubFirstFree(job) && clubBill(job, true) + x.wage > clubWageCap(job)) return 'limit';
+  if (clubMoneyBand(job) === 'full' && !(!x.club && clubFirstFree(job)) && clubBill(job, true) + x.wage > clubWageCap(job)) return 'limit';
   return x.fee > Math.max(0, job.funds) ? 'money' : '';
 }
 function clubSignNow(job, x) {                         // the signing itself, once nothing stands in its way: under contract, the fee booked
@@ -267,7 +269,7 @@ function clubMarketFreed(job, m) {
 
 /* ---------- the market for a screen ---------- */
 /* All of it at once: { why (clubMarketWhy's, '' when open), left (signings), staying, min, max, money, bill, cap (null with no limit),
-   free, rivals (the group's), bids }, first (the first signing may go over the limit), each listing with its own why (clubSignWhy's) and each bid with clubBidWhy's. */
+   free, rivals (the group's), bids }, first (a free agent may be the first signing over the limit), each listing with its own why (clubSignWhy's) and each bid with clubBidWhy's. */
 function clubMarket(job, group = null) {
   clubDealsReady(job);
   const why = clubMarketWhy(job), on = !why || why === 'red', full = clubMoneyBand(job) === 'full', say = x => ({ ...x, why:clubSignWhy(job, x) });

@@ -2542,7 +2542,7 @@ LANG_WORDS.it = {
   "{0} a Season":"{0} a stagione",
   "Wage Limit":"Tetto salariale",
   "Over the Wage Limit":"Oltre il tetto salariale",
-  "Only your first signing can go over the wage limit.":"Solo il primo acquisto può superare il tetto salariale.",
+  "Only your first free agent can go over the wage limit.":"Solo il primo svincolato può superare il tetto salariale.",
   "Season Likely to End in the Red":"Probabile fine stagione in rosso",
   "{0} Bid Ends":"{0} offerta scade",
   "{0} Bids End":"{0} offerte scadono",

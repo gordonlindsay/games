@@ -92,7 +92,7 @@ After Club 4, club money (23 December 2026):
 
 After Club 5, signings (23 December 2026):
 
-- **First market:** in your first summer at a club, the wage limit always leaves room for one signing.
+- **First market:** in your first summer at a club, the wage limit always leaves room for one signing, a free agent.
 - **The board:** when the target is promotion, a warning for your place needs five places short, not three. Other targets are unchanged.
-- **Waiting bids:** Start Season mentions them, as it does players leaving.
+- **Waiting bids:** Start Season mentions them, as it does players leaving, on the nation's screen too with both jobs.
 - **Money warning:** Sign says when the season will probably end in the red.

@@ -2542,7 +2542,7 @@ LANG_WORDS.ja = {
   "{0} a Season":"1シーズン {0}",
   "Wage Limit":"年俸上限",
   "Over the Wage Limit":"年俸上限を超過",
-  "Only your first signing can go over the wage limit.":"最初の獲得だけは年俸上限を超えられます。",
+  "Only your first free agent can go over the wage limit.":"最初のフリー選手だけは年俸上限を超えて獲得できます。",
   "Season Likely to End in the Red":"シーズン終了時に赤字の見込み",
   "{0} Bid Ends":"オファー{0}件が失効します",
   "{0} Bids End":"オファー{0}件が失効します",

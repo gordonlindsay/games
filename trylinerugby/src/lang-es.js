@@ -2542,7 +2542,7 @@ LANG_WORDS.es = {
   "{0} a Season":"{0} por temporada",
   "Wage Limit":"Límite salarial",
   "Over the Wage Limit":"Supera el límite salarial",
-  "Only your first signing can go over the wage limit.":"Solo tu primer fichaje puede superar el límite salarial.",
+  "Only your first free agent can go over the wage limit.":"Solo tu primer jugador libre puede superar el límite salarial.",
   "Season Likely to End in the Red":"Temporada con probable final en números rojos",
   "{0} Bid Ends":"{0} oferta caduca",
   "{0} Bids End":"{0} ofertas caducan",

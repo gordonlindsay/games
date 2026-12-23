@@ -611,10 +611,10 @@ Each item below is one pull request. I merge each one only after its checks are 
   - A listed youngster's stars are kept when signed (`pz`), so they never change with the signing.
   - The season's books show Players Signed and Players Sold as totals, not by name; a player signed this summer is marked New Signing in Contracts until the season starts. Skip Ahead's summary names those it signed.
 - **The owner's answers after the market's review (23 Dec 2026):**
-  - Your first signing of your first summer at a club may go over the wage limit (`clubFirstFree`), so nobody opens a first market where everyone is refused for it.
+  - In your first summer at a club a free agent may be your first signing over the wage limit (`clubFirstFree`), so nobody opens a first market where everyone is refused for it. Not another club's player: with those let in too, a coach who took the dearest ended in the red twice as often (the review).
   - Win Promotion missed by fewer than 5 places is no strike (`CLUBJ.missUp`). A coach who signs well: 0.43 sacks in 10 seasons, from 0.57; one who never signs 0.23, from 0.33.
   - Start Season says how many unanswered bids end.
-  - Sign says "Season Likely to End in the Red" where the money, guessed at the place halfway between the seven's rank and mid-table, ends a quarter of W or more below nothing (`clubRedAhead`). Of 683 seasons played, 80% of those warned of ended in the red and 6% of the rest did.
+  - Sign says "Season Likely to End in the Red" where the money, guessed at the place halfway between the seven's rank and mid-table, ends a quarter of W or more below nothing (`clubRedAhead`). Over 3,088 second seasons across every starting club of eight leagues it was said of 16, all 16 rightly, and 179 of the rest (6%) ended in the red, nearly all by finishing low.
 
 ### PR 11: Club 6, staff and ground
 - **Effects in club.js and club-money.js:**

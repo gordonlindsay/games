@@ -1196,7 +1196,7 @@ function renderHcClose() {
   $('hy-back').textContent = both && !club ? T_('Back') : T_('Back to Manage');
   if (nat) clubNatBind();
   $('hy-go').textContent = club || both ? T_('Start Season {0}', both ? clubJob.year : hc.year) : T_('Start Year {0}', hc.year + 1);   // a club's year is already the next (clubSeasonEnd)
-  if (club) $('hy-go').innerHTML = esc($('hy-go').textContent) + clubGoHtml(hc);   // the club's own part: who leaves (src/ui-club.js)
+  if (club || both) $('hy-go').innerHTML = esc($('hy-go').textContent) + clubGoHtml(club ? hc : clubJob);   // the club's own part: who leaves and the bids that end (src/ui-club.js), on the nation's screen too with both jobs, as it starts the club's season as well
   storeMark($('hy-go'), 'coach');
 }
 /* How many the close season can promote into this squad: HC.u20.promote, or fewer with the pool near HC.max (0 with it full). */
