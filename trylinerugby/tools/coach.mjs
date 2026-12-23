@@ -1448,8 +1448,10 @@ await (async () => {
           n++; const over = s.scrollHeight - s.clientHeight; most = Math.max(most, over);
           const small = Math.min(...all('td, .hg-row, .hg-names, .hy-none').concat($('hg-line')).map(e => parseFloat(getComputedStyle(e).fontSize)));
           const cut = all('.hy-list, td, .hg-names, .hg-yrs').some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') || all('.hg-yrs, .hg-names').some(e => e.getBoundingClientRect().right > e.closest('.hy-list').getBoundingClientRect().right);
-          const go = $('hg-go').getBoundingClientRect(), rows = all('.hg-row').map(e => e.querySelector('.hg-names')).filter(Boolean).map(e => e.textContent);
-          const lists = [o.debuts, o.retired, o.promoted, o.released, o.risers].filter(l => l && l.length).map(l => l.length), got = rows.slice(o.trophies.length ? 1 : 0);
+          const go = $('hg-go').getBoundingClientRect(), named = all('.hg-row').filter(e => e.querySelector('.hg-names')), gone = T.lang.T('Left the Club##contracts not renewed'), isGone = e => e.querySelector('.lbl').textContent === gone;
+          // a club's: who left as their contracts ended (Club 4), in whichever list has room for them, so read by its label and counted first
+          const rows = named.filter(e => !isGone(e)).map(e => e.querySelector('.hg-names').textContent), left = named.filter(isGone).map(e => e.querySelector('.hg-names').textContent); rows.splice(o.trophies.length ? 1 : 0, 0, ...left);
+          const lists = [o.left, o.debuts, o.retired, o.promoted, o.released, o.risers].filter(l => l && l.length).map(l => l.length), got = rows.slice(o.trophies.length ? 1 : 0);
           const counted = got.length === lists.length && got.every((t, i) => { const k = t.split(', ').length, m = / \+(\d+)$/.exec(t); return k === lists[i] || !!m && k + +m[1] === lists[i]; });
           const kinds = new Set(o.trophies.map(t => t.kind)).size, cups = o.trophies.length ? all('.hg-yrs').length : 0;
           if (over > 1 || small < 12 || cut || go.height < 44 || go.bottom > innerHeight || kinds !== cups || !counted) bad.push(`${tag}: scrolls ${over}, ${small}px, cut ${cut}, Continue ${Math.round(go.height)}px to ${Math.round(go.bottom)}, trophies ${cups} of ${kinds}, names counted ${counted} (${got.join(' | ')})`);
