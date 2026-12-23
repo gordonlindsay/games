@@ -3929,12 +3929,10 @@ window.fallbackView = function fallbackView(canvas,c) {
     const fall=(route(p.d-12).y-route(p.d+20).y)/32;
     const line=.346*H-within(fall*(calm?.12:.3),-.1,.1)*H;
     // High in the air, draw back a little and stop rising before the shadow
-    // on the snow drops off the bottom of the picture, or behind the speed
-    // panel of a phone held sideways.
-    const lowest=(window.TouchSki?.enabled&&W>1.1*H?.86:.93)*H;
+    // on the snow drops behind the display along the bottom of the picture.
     const away=1-.2*clamp((p.y-3)/6), under=route(p.d,p.x).y, resting=(under+route(p.d-z,p.x).y)*.5;
     F=Math.min(.88*H,.91*W)*away;
-    const base=Math.min(resting+.3*Math.max(0,p.y-1),Math.max(resting,under+(lowest-line-foot)*z/F));
+    const base=Math.min(resting+.3*Math.max(0,p.y-1),Math.max(resting,under+(.84*H-line-foot)*z/F));
     // Camera coordinates for the centre and the across-piste unit vector.
     // Sample the entire cross-section once for all of its corduroy lines.
     function section(d){
@@ -3984,8 +3982,7 @@ window.fallbackView = function fallbackView(canvas,c) {
     const rim=[outline(-13),outline(13)];
     const top=Math.min(...rim.map(edge=>edge[edge.length-1][1]));
     // Hazy air fills the gap down to the furthest snow, wherever that is.
-    const brink=top-.012*H;
-    rect(gradient(Math.max(line,brink),H,far,...(night?['#6992cd','#6d9dd2','#2a4f82']:['#c3d8f9','#e2eefe','#cfdffc'])),0,line,W,H-line);
+    rect(gradient(Math.max(line,top),H,far,...(night?['#6992cd','#6d9dd2','#2a4f82']:['#c3d8f9','#e2eefe','#cfdffc'])),0,line,W,H-line);
     strip(-13,13,gradient(top,H,...(night?['#5c86c4','#6d9dd2','#2a4f82']:['#d3def6','#e2eefe','#cfdffc'])));
     for(let i=rows.length-1;i>0;i--){
       const light=route(p.d+(stations[i]+stations[i-1])*.5).grade-.11;
@@ -3996,7 +3993,7 @@ window.fallbackView = function fallbackView(canvas,c) {
     }
     for(const s of [-1,1]){
       const outside=s>0?W+1:-1, edge=rim[s>0?1:0];
-      g.beginPath();trace(s*13);g.lineTo(outside,edge[edge.length-1][1]-.012*H);g.lineTo(outside,H);g.closePath();
+      g.beginPath();trace(s*13);g.lineTo(outside,edge[edge.length-1][1]);g.lineTo(outside,H);g.closePath();
       g.fillStyle=night?'#395787':'#9baad5';g.fill();
       strip(s*4.35,s*13,night?'#10265e34':'#3f558f1d');
       strip(s*13,s*13.42,ice);
@@ -4008,20 +4005,16 @@ window.fallbackView = function fallbackView(canvas,c) {
       for(let j=-41;j<=41;j++)if(j&&(j%5===0)===dark)trace(.315*j);
       g.strokeStyle=dark?'#27528025':'#ffffff15';g.lineWidth=.65;g.stroke();
     }
-    // Fade the snow by its real distance. A brow close by stays clear, and
-    // whatever shows beyond it is as hazy as it should be.
-    const clear=night?66:81, thin=stations.findIndex(d=>d+z>clear)-1;
-    const middle=i=>(rim[0][i][1]+rim[1][i][1])*.5, end=middle(thin);
-    let edge=rows.length-1;
-    while(edge>thin&&middle(edge-1)-middle(rows.length-1)<.5)edge--;
-    if(edge>thin){
-      const haze=g.createLinearGradient(0,brink,0,end);
-      for(let i=edge;i>=thin;i--){
-        const thick=Math.round(255*Math.max(0,1-clear/(stations[i]+z)));
-        haze.addColorStop(within((middle(i)-brink)/(end-brink),0,1),far+thick.toString(16).padStart(2,'0'));
-      }
-      rect(haze,0,brink,W,end-brink);
+    // Fade each stretch of snow by its own distance, so a brow close by stays
+    // clear and whatever shows beyond it is as hazy as it should be.
+    const clear=night?66:81;
+    for(let i=rows.length-1;i>0&&stations[i]+z>clear;i--){
+      const [a,b]=[rim[0][i-1],rim[1][i-1]],[q,r]=[rim[0][i],rim[1][i]];
+      if(a[1]-q[1]<.1&&b[1]-r[1]<.1)continue;
+      g.globalAlpha=1-clear/(stations[i]+z);
+      poly(far,-1,q[1]-1,q[0],q[1]-1,r[0],r[1]-1,W+1,r[1]-1,W+1,b[1],b[0],b[1],a[0],a[1],-1,a[1]);
     }
+    g.globalAlpha=1;
     // Fixed world-space patches make braking, turns and boosts readable.
     for(let k=Math.floor(p.d/4)-1;k<Math.floor(p.d/4)+16;k++){
       for(let j=0;j<16;j++){
@@ -4160,9 +4153,11 @@ window.fallbackView = function fallbackView(canvas,c) {
         g.globalAlpha=1;
       }
     }
-    g.save();g.translate(x,y-p.y*r*.74);g.scale(r,r);skier(p,t);g.restore();
+    // Hold the top of a big jump below the notices.
+    const lift=p.y*away*away*.7;
+    g.save();g.translate(x,y-lift*r);g.scale(r,r);skier(p,t);g.restore();
     if(night&&p.flash>0){
-      const a=1-clamp(p.flash/.86),fx=x+r*(.53+1.4*a),fy=y-r*(1.16+p.y*.74+3.9*a);
+      const a=1-clamp(p.flash/.86),fx=x+r*(.53+1.4*a),fy=y-r*(1.16+lift+3.9*a);
       g.globalAlpha=1-a*a;
       const glow=g.createRadialGradient(fx,fy,0,fx,fy,1.76*r);
       glow.addColorStop(0,white);glow.addColorStop(.16,'#ffe96c');glow.addColorStop(1,'#ec730000');
@@ -4671,7 +4666,8 @@ window.fallbackView = function fallbackView(canvas,c) {
    for(const p of players){
      g.save();g.translate(p.index*W,0);g.beginPath();g.rect(0,0,W,H);g.clip();
      const c=p.c,accent=seat(p)?'#64ffeb':gold, gap=Run.clamp(p.gap/36,0,1);
-     const line=countdown||p.ended?'':sectionLine(p);
+     // The second line of a phone's speed panel would cover the landing shadow.
+     const line=countdown||p.ended||phone&&p.big&&p.air?'':sectionLine(p);
      if(p.range){
        RangeGame.draw(g,p,W,H);
        // Beneath the mechanical plates and above the input guide. Keep the

@@ -628,59 +628,104 @@ check('in a Blitz time trial the gap to player one includes the tricks', ok => {
   ok(first.sections.reduce((n, x) => n + x.score, 0) + first.style === Run.score(first), 'the ranges and the tricks do not add up');
 });
 // ------------------------------------------- the view for devices without 3D
-// Run it on a canvas that notes where the skier and the shadow are drawn.
-function flat(mode, width, height, touch = false) {
-  const seen = {}, c = Run.course(mode);
-  const paper = own => {
-    let at = [1, 0, 0, 1, 0, 0]; const kept = [];
-    const by = (a, b, c, d, e, f) => { at = [at[0] * a + at[2] * b, at[1] * a + at[3] * b, at[0] * c + at[2] * d, at[1] * c + at[3] * d, at[0] * e + at[2] * f + at[4], at[1] * e + at[3] * f + at[5]]; };
-    const spot = (x, y) => [at[0] * x + at[2] * y + at[4], at[1] * x + at[3] * y + at[5]];
-    const g = {
-      save: () => kept.push(at), restore: () => { at = kept.pop(); }, translate: (x, y) => by(1, 0, 0, 1, x, y), scale: (x, y) => by(x, 0, 0, y, 0, 0),
-      rotate: a => by(Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0), transform: by,
-      createLinearGradient: (x0, y0, x1, y1) => ({y0, y1, stops: [], addColorStop(n, colour) { if (!(n >= 0 && n <= 1)) throw new Error('gradient stop ' + n); this.stops.push([n, colour]); }}),
-      createRadialGradient: () => ({addColorStop() {}}), measureText: () => ({width: 9}),
-      ellipse(x, y, rx, ry) { if (own && /^#(00173d|473974)42$|^#00173d69$/.test(g.fillStyle)) { const [, b] = spot(x, y); seen.shadow = b + ry * Math.abs(at[3]); seen.shade = rx * Math.abs(at[0]); } },
-      // The haze is one colour throughout and only its strength changes.
-      fillRect(x, y, w, h) { const all = own && g.fillStyle?.stops; if (all && all.every(([, c]) => c.length === 9 && c.slice(0, 7) === all[0][1].slice(0, 7))) seen.haze = {top: y, bottom: y + h, from: g.fillStyle.y0, to: g.fillStyle.y1, stops: all}; }
-    };
-    for (const k of ['beginPath', 'closePath', 'moveTo', 'lineTo', 'rect', 'arc', 'arcTo', 'quadraticCurveTo', 'bezierCurveTo', 'fill', 'stroke', 'clip', 'drawImage', 'fillText', 'clearRect', 'strokeRect']) g[k] = () => {};
-    return g;
+// A canvas that draws nothing, but says where everything would have landed.
+function paper(hear) {
+  let at = [1, 0, 0, 1, 0, 0], path = []; const kept = [];
+  const by = (a, b, c, d, e, f) => { at = [at[0] * a + at[2] * b, at[1] * a + at[3] * b, at[0] * c + at[2] * d, at[1] * c + at[3] * d, at[0] * e + at[2] * f + at[4], at[1] * e + at[3] * f + at[5]]; };
+  const spot = (x, y) => [at[0] * x + at[2] * y + at[4], at[1] * x + at[3] * y + at[5]];
+  const g = {
+    globalAlpha: 1, save: () => kept.push(at), restore: () => { at = kept.pop(); hear?.('restore', kept.length); },
+    translate: (x, y) => by(1, 0, 0, 1, x, y), rotate: a => by(Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0), transform: by,
+    scale(x, y) { by(x, 0, 0, y, 0, 0); hear?.('scale', kept.length); },
+    createLinearGradient: () => ({addColorStop(n) { if (!(n >= 0 && n <= 1)) throw new Error('gradient stop ' + n); }}),
+    createRadialGradient: () => ({addColorStop() {}}), measureText: () => ({width: 9}),
+    beginPath() { path = []; }, moveTo(x, y) { path.push(spot(x, y)); }, lineTo(x, y) { path.push(spot(x, y)); },
+    fill() { hear?.('fill', g.fillStyle, path, g.globalAlpha); },
+    fillRect(x, y, w, h) { hear?.('rect', g.fillStyle, [spot(x, y), spot(x + w, y), spot(x + w, y + h), spot(x, y + h)]); },
+    ellipse(x, y, rx, ry) { const [a, b] = spot(x, y); hear?.('oval', g.fillStyle, [[a, b - ry * Math.abs(at[3])], [a, b + ry * Math.abs(at[3])]], rx * Math.abs(at[0])); }
   };
-  const window = load(html, ['Run', 'RangeGame'], {View: {sky: () => ({width: 2048, height: 420}), scenery: () => []}, TouchSki: {enabled: touch}});
-  load(html, ['fallbackView'], window, {document: {createElement: () => { const g = paper(false); return {getContext: () => g}; }}});
-  const g = paper(true), view = window.fallbackView({width, height, getContext: () => g}, c);
-  return {c, draw(p) { Object.assign(seen, {shadow: null, haze: null}); view.draw([p], 1); return {...seen}; }};
+  for (const k of ['closePath', 'rect', 'arc', 'arcTo', 'quadraticCurveTo', 'bezierCurveTo', 'stroke', 'clip', 'drawImage', 'fillText', 'clearRect', 'strokeRect']) g[k] = () => {};
+  return g;
 }
-check('without 3D, the landing shadow stays in the picture on every jump', ok => {
-  for (const mode of modes) for (const [w, h, touch] of [[960, 540], [844, 390, true], [480, 540]]) {
-    const {c, draw} = flat(mode, w, h, touch), p = Run.racer(0, c, 1, 2), drive = pilot(Run, RangeGame, {tuck: 1});
-    let high = 0, jumps = 0, worst = 0, last = null, step = 0;
+// Draw the real view, and the real display on top of it, and note where the
+// skier, the haze and the plates of the display are.
+function flat(mode, width, height, touch = false) {
+  let seen, source = html; const c = Run.course(mode);
+  for (const [line, note] of [['// Fixed world-space patches', 'window.rows=[rim,stations,z];'], ['const lift=p.y', 'window.skier={x,y,r};']]) {
+    if (source.split(line).length !== 2) throw new Error(`the 2D view has lost "${line}"`);
+    source = source.replace(line, note + line);
+  }
+  const window = load(html, ['Run', 'RangeGame', 'Hud'], {View: {sky: () => ({width: 2048, height: 420}), scenery: () => [], mirrorSize: () => ({x: 0, y: 0, w: 9, h: 9})}, Input: {label: () => touch ? 'Touch' : 'Keyboard', pads: () => 0}, SkiTilt: {}, TouchSki: {enabled: touch}});
+  load(source, ['fallbackView'], window, {document: {createElement: () => { const g = paper(); return {getContext: () => g}; }}});
+  const haze = {race: '#f4cfce', targets: '#cceaff', chase: '#3558a2'}[mode];
+  const picture = paper((what, colour, points, more) => {
+    // The first thing scaled after the note is the skier.
+    if (what === 'scale') { if (window.skier) seen.inside ||= colour; }
+    else if (what === 'restore') { if (seen.inside && colour < seen.inside) seen.inside = 1e9; }
+    else {
+      if (seen.inside && seen.inside < 1e9) for (const [, y] of points) seen.head = Math.min(seen.head, y);
+      if (what === 'fill' && colour === haze && more < 1) seen.haze.push({points, strength: more});
+    }
+  });
+  const plates = paper((what, colour, points) => {
+    if (what === 'rect' && /^#(021330d9|ffda42)$/.test(colour)) seen.plates.push([points[3][0], points[1][0], points[0][1], points[2][1]]);
+  });
+  plates.canvas = {width, height};
+  const view = window.fallbackView({width, height, getContext: () => picture}, c);
+  return {c, draw(p) {
+    seen = {inside: 0, head: 1e9, haze: [], plates: []}; window.skier = null;
+    view.draw([p], 1); window.Hud.draw(plates, [p], 0, 1, false);
+    const [rim, stations, z] = window.rows, {x, y, r} = window.skier;
+    // How much of the shadow is off the picture or behind a plate?
+    let hidden = 0, spots = 0;
+    for (let i = -.9; i < 1; i += .2) for (let j = -.9; j < 1; j += .2) {
+      if (i * i + j * j > 1) continue;
+      const a = x + i * .72 * r, b = y + .058 * r + j * .226 * r; spots++;
+      if (b > height || seen.plates.some(q => a > q[0] && a < q[1] && b > q[2] && b < q[3])) hidden++;
+    }
+    const notice = Math.max(0, ...seen.plates.filter(q => q[3] < height / 2 && q[0] < x && q[1] > x).map(q => q[3]));
+    return {...seen, rim, stations, z, r, notice, hidden: hidden / spots};
+  }};
+}
+check('without 3D, a jump keeps its landing shadow and the skier in clear view', ok => {
+  // A saved best adds a second line to the speed panel of a phone.
+  const saved = {score: 9000, sections: [1, 2, 3].map(() => ({score: 1700, total: 1700, time: 2200, elapsed: 2200}))};
+  for (const mode of modes) for (const [w, h, touch] of [[960, 540], [480, 540], [844, 390, true], [667, 375, true], [390, 643, true]]) for (const bests of [null, saved]) {
+    const {c, draw} = flat(mode, w, h, touch), p = Run.racer(0, c, 1, 2), drive = pilot(Run, RangeGame, {tuck: 1}), name = `${mode} ${w}x${h}${bests ? ' with a best' : ''}`;
+    p.bests = bests; p.teach = 2;
+    let high = 0, jumps = 0, worst = 0, last = null, step = 0, room = 1e9;
     for (let i = 0; !p.ended && p.time < 60; i++) {
       Run.step(p, drive(p, DT), DT); p.gap = 36;
       if (p.y < 1 || p.range) { last = null; continue; }
-      // Ten pictures a second, and every one of the first big jump.
+      // Five pictures a second, and more of the first big jump.
       if (i % 24 && (p.d > 330 || i % 4)) { if (p.d > 330) last = null; continue; }
-      const {shadow, shade} = draw(p); jumps++; high = Math.max(high, p.y); worst = Math.max(worst, shadow / h);
-      if (last) step = Math.max(step, Math.abs(shade - last) / shade);
-      last = shade;
+      const {hidden, r, head, notice} = draw(p); jumps++; high = Math.max(high, p.y);
+      if (p.y > 3) { worst = Math.max(worst, hidden); if (notice) room = Math.min(room, (head - notice) / h); }
+      if (last) step = Math.max(step, Math.abs(r - last) / r);
+      last = r;
     }
-    ok(jumps > 30 && high > 4, `${mode}: only ${jumps} frames, up to ${high.toFixed(1)} m`);
-    ok(worst < (touch ? .92 : .98), `${mode} ${w}x${h}: the shadow reached ${(worst * 100).toFixed(0)}% of the way down`);
-    ok(step && step < .06, `${mode} ${w}x${h}: the skier changed size by ${(step * 100).toFixed(0)}% in one frame`);
+    ok(jumps > 30 && high > 4, `${name}: only ${jumps} frames, up to ${high.toFixed(1)} m`);
+    ok(worst < .8, `${name}: ${(worst * 100).toFixed(0)}% of the shadow was hidden`);
+    ok(room > 0, `${name}: the skier went ${(-room * 100).toFixed(0)}% of the picture into the notices`);
+    ok(step && step < .06, `${name}: the skier changed size by ${(step * 100).toFixed(0)}% in one frame`);
   }
 });
 check('without 3D, distance fades the snow and nearby brows stay clear', ok => {
   for (const mode of modes) {
     const {c, draw} = flat(mode, 960, 540); let hazy = 0, all = 0;
-    for (let d = 5; d < c.length - 30; d += 11) {
-      const p = placed(c, 1, {d, v: 25, gap: 36}), {haze} = draw(p); all++;
-      if (!haze) continue;
-      hazy++;
-      const strength = haze.stops.map(([, colour]) => parseInt(colour.slice(7), 16)), places = haze.stops.map(([n]) => n);
-      ok(strength.at(-1) === 0 && strength.every((n, i) => !i || n <= strength[i - 1]), `${mode} ${d} m: ${strength}`);
-      ok(places.every((n, i) => !i || n >= places[i - 1]), `${mode} ${d} m: the stops are out of order`);
-      ok(near(haze.top, haze.from, .01) && near(haze.bottom, haze.to, .01), `${mode} ${d} m: haze painted from ${haze.top} to ${haze.bottom}, not ${haze.from} to ${haze.to}`);
+    const places = c.rows.filter(q => q.type === 'ramp').map(q => q.d - 14);
+    for (let d = 5; d < c.length - 30; d += 11) places.push(d);
+    for (const d of places) {
+      const {haze, rim, stations, z} = draw(placed(c, 1, {d, v: 25, gap: 36})); all++;
+      if (haze.length) hazy++;
+      // Snow within 25 m, and everything below it in the picture, stays clear.
+      const i = stations.findLastIndex(n => n + z < 25);
+      for (const {points, strength} of haze) {
+        // Two corners on the left, four on the right, two on the left.
+        ok(points.length === 8 && points.every(([, y], n) => y <= rim[n > 1 && n < 6 ? 1 : 0][i][1] + .01), `${mode} ${d.toFixed(0)} m: haze over snow close by`);
+        ok(strength > 0 && strength < .7 && points.every(([, y]) => y > 0 && y < 540), `${mode} ${d.toFixed(0)} m: haze of ${strength}`);
+      }
+      ok(haze.every((q, n) => !n || q.strength < haze[n - 1].strength), `${mode} ${d.toFixed(0)} m: distant snow is clearer than close snow`);
     }
     ok(hazy > all * .4 && hazy < all, `${mode}: haze in ${hazy} of ${all} places`);
   }
