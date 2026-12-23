@@ -308,6 +308,14 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   { const kn = H.bench(j).slice().sort((a, b) => H.rating(b, 5) - H.rating(a, 5))[0]; kn.knock = true; H.sheetTap(cs().xi[4]); const l = []; for (let i = 0; i < 4; i++) { l.push(...pageIds()); H.sheetPage(1); } H.sheetCancel(); kn.knock = false; ok(l[l.length - 1] === kn.id, 'a knocked player, who cannot come on, is last in it, whatever their rating'); }
   // the tray's Best Fit is the first on the strip where a bench player is the best there is
   { let agree = 0, of = 0; for (let n = 1; n <= 7; n++) { H.sheetTap(cs().xi[n - 1]); const P = H.sheetPlaces(cs().xi[n - 1]), best = Math.max(...P.map(p => p.d)), f = pageIds()[0]; if (P.some(p => p.id === f && p.d === best)) { of++; if (new RegExp(`data-player="${f}"`).test($('hz-tray').innerHTML)) agree++; } H.sheetCancel(); } ok(of >= 3 && agree === of, `and the tray compares with the first on the strip where they are the best fit (${agree} of ${of})`); }
+  // the tray where the two's skills are the same (the owner, 23 Dec 2026: "Age and potential"): two or more alike give way to their ages and
+  // potential, the ones that differ kept; one alike, or none, and the five are shown as ever; past the growing years no potential is claimed
+  { const cells = () => ($('hz-tray').innerHTML.match(/class="hz-st( at| pot| age)?"/g) || []).map(x => (/ pot/.test(x) ? 'P' : / age/.test(x) ? 'A' : / at/.test(x) ? 'R' : 's')).join('');
+    const a = cm(cs().xi[4]), keep = JSON.stringify(j.pool);
+    const look = d => { for (const m of j.pool) { m.sk = [40, 40, 40, 40, 40].map((v, i) => (m !== a && i < d ? v - 1 : v)); m.age = m === a ? 31 : 21; m.pot = m === a ? 5 : 99; }   // everyone else alike, so whoever is the best fit is this one
+      H.sheetTap(a.id); const c = cells(), t = $('hz-tray').innerHTML; H.sheetCancel(); return c + (/class="v"><span>31<\/span><span>21<\/span>/.test(t) ? ' ages' : '') + (/>–<\/span>/.test(t) ? ' none' : ''); };
+    const got = [0, 1, 2, 3, 4, 5].map(look); JSON.parse(keep).forEach((m, i) => Object.assign(j.pool[i], m));
+    ok(got.join() === 'RAP ages none,RsAP ages none,RssAP ages none,RsssAP ages none,Rsssss,Rsssss', `skills alike give way to age and potential, two or more of them; past the growing years no potential is claimed (none to all five differing: ${got.join(', ')})`); }
   // a bench player picked up: the order as it was, kept through the pages, and on to any shirt from another page
   { H.sheetOpen(); H.sheetPage(1); const id = pageIds()[2], on0 = pageIds().join(); H.sheetTap(id); const same = pageIds().join() === on0; H.sheetPage(1); H.sheetPage(1);
     ok(same && H.sheetState().pick === id && !pageIds().includes(id) && $('hz-tray').innerHTML.includes(`data-player="${id}"`), 'a bench player picked up: the order as it was, and paged away from, still picked up and in the tray');

@@ -1111,13 +1111,14 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hz-who .where{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em;text-transform:uppercase}
 .hz-who .sub .hz-fit,.hz-who .sub .hk-form{flex:none}
 .hz-who .tag{position:absolute;top:-7px;left:6px;flex:none;padding:1px 4px;border-radius:3px;background:var(--flood);color:var(--flood-ink);font:800 10px/1.1 var(--body);letter-spacing:.04em;text-transform:uppercase}
-.hz-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;min-width:0;padding:3px 4px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel)}
+.hz-stats{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:2px;min-width:0;padding:3px 4px;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel)}
 .hz-st{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0}
 .hz-st .k{max-width:100%;overflow:hidden;color:var(--chalk-dim);font:700 10px/1 var(--body);letter-spacing:.02em;text-transform:uppercase}
 .hz-st .v{display:flex;align-items:baseline;gap:6px;color:var(--chalk-dim);font:900 17px/1 var(--display);font-variant-numeric:tabular-nums}
 .hz-st .v .up{color:var(--flood)}
 .hz-st .v .up::after{content:"";display:inline-block;margin-left:1px;border:3.5px solid transparent;border-top:0;border-bottom:5px solid var(--flood);vertical-align:2px}   /* the better of the two: floodlight and a triangle, never colour alone */
 .hz-st.at{border-right:1.5px solid var(--rule)}
+.hz-st.pot .v b{font:inherit}.hz-st.pot .v i{font-style:normal;font-size:.7em;color:var(--flood);margin-left:1px}
 .hz-st .k{white-space:normal;line-height:1.05;text-align:center}   /* a label too wide for its column at 10px on two lines (the review, 22 Dec 2026: ハンドリング cut at 568x320 and 667x375; Jeu au pied at 568x320) */
 :lang(ja) .hz-st .k{line-break:anywhere}
 :lang(ja) :is(.hz-nm,.hz-lead b,.hz-who .n){overflow:clip visible}   /* Japanese keeps a Latin name's small letters: their tails whole (Midgley), the width still held */

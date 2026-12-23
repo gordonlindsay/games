@@ -2161,6 +2161,7 @@ LANG_WORDS.es = {
   "Pick Team":"Elegir equipo",
   "{0} of {1} picked":"{0} de {1} elegidos",
   "Knock":"Tocado",
+  "Age##a player’s, beside another’s":"Edad",
   "Age {0}":"{0} años",
   "Caps":"Caps",
   "Fitness":"Estado físico",

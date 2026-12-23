@@ -2161,6 +2161,7 @@ LANG_WORDS.ja = {
   "Pick Team":"先発を選ぶ",
   "{0} of {1} picked":"{1}人中{0}人を選択",
   "Knock":"負傷",
+  "Age##a player’s, beside another’s":"年齢",
   "Age {0}":"{0}歳",
   "Caps":"キャップ",
   "Fitness":"コンディション",
