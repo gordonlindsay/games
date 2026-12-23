@@ -1160,7 +1160,7 @@ function renderHcClose() {
   // one close season for both jobs (Club 3): the nation's, in a line each, beside the club's
   const N = club && clubLinked() && headCoach.stage === 'close' ? headCoach : null, NR = N && N.report;
   const nat = NR ? clubNatHtml(N) : '';                // src/ui-club-call.js
-  $('hy-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Retired')}</p>${gone ? `<ul>${gone}</ul>` : `<p class="hy-none">${T_('Nobody retired.')}</p>`}${thinking}</div>${right}${nat}`;
+  $('hy-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Retired')}</p>${gone ? `<ul>${gone}</ul>` : `<p class="hy-none">${T_('Nobody retired.')}</p>`}${thinking}</div>${right}${club ? clubCloseHtml(hc) : ''}${nat}`;   // the money: a club's own part (Club 4, src/ui-club.js), kept out of the national job's words
   // the Under-20s a row each, youngest last, a Promote button beside each (Stage 6a)
   const rows = youth.slice().sort((a, b) => b.age - a.age || a.pos - b.pos || a.id - b.id).map(m => `<li class="hy-yrow"><button class="hy-player" data-player="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit>${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}${hkPot(m)}${m.age >= HC.u20.out ? `<em class="hy-last">${T_('Last Chance')}</em>` : ''}</span></button><button class="btn hy-up" data-up="${m.id}" aria-pressed="${up.has(m.id)}"${!up.has(m.id) && !can ? ' disabled' : ''}>${up.has(m.id) ? T_('Promoted##the Promote button, pressed') : T_('Promote')}</button></li>`).join('');
   // who is to be released for those promoted (the swap), under the label; kept as the picks change (hkUpMark)
@@ -1182,6 +1182,7 @@ function renderHcClose() {
   // the Under-20s and the Progress list under the buttons, so Start Year stays where it was, in view at every size with the ring on it (the
   // review of Stage 3, 21 Dec 2026: above them it pushed Start Year below the fold even at 844x390)
   $('hy-prog').innerHTML = list + acad + rivals + progress; $('hy-prog').hidden = !(list || acad || rivals || progress);
+  if (club) clubCloseWire();                            // the club's money and contracts (Club 4, src/ui-club.js)
   for (const el of [$('hy-body'), $('hy-prog')]) for (const b of el.querySelectorAll ? el.querySelectorAll('.hy-player') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcManOpen(+b.dataset.player || 0, b.dataset.ret != null ? { to:'close', ret:+b.dataset.ret } : { to:'close' }); });
   for (const b of $('hy-prog').querySelectorAll ? $('hy-prog').querySelectorAll('.hy-up') : []) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) hcPromoteTap(+b.dataset.up); });
   hkUpMark();
@@ -1189,6 +1190,7 @@ function renderHcClose() {
   $('hy-back').textContent = both && !club ? T_('Back') : T_('Back to Manage');
   if (nat) clubNatBind();
   $('hy-go').textContent = club || both ? T_('Start Season {0}', both ? clubJob.year : hc.year) : T_('Start Year {0}', hc.year + 1);   // a club's year is already the next (clubSeasonEnd)
+  if (club) $('hy-go').innerHTML = esc($('hy-go').textContent) + clubGoHtml(hc);   // the club's own part: who leaves (src/ui-club.js)
   storeMark($('hy-go'), 'coach');
 }
 /* How many the close season can promote into this squad: HC.u20.promote, or fewer with the pool near HC.max (0 with it full). */
@@ -1338,8 +1340,8 @@ $('hf-back').addEventListener('click', e => { if (!careerTapEarly(e, hkSkipAt)) 
    Fitted again as the phone turns. */
 function hcSkippedFit() {
   const s = $('s-coach-skipped'), render = hcIsClub(hcJob()) ? renderClubSkipped : renderHcSkipped;
-  for (const tight of [false, true]) for (let n = HK_SKIP_NAMES; n > 0; n--) {
-    s.classList.toggle('hg-tight', tight); render(n);
+  for (const beside of [false, true]) for (const tight of [false, true]) for (let n = HK_SKIP_NAMES; n > 0; n--) {   // beside: a club's, who left it in the other list
+    s.classList.toggle('hg-tight', tight); render(n, beside);
     if (!(s.scrollHeight > s.clientHeight + 1)) return;
   }
   s.classList.remove('hg-tight'); render(HK_SKIP_NAMES);

@@ -10,7 +10,8 @@
 //   6. an Instant bot from mid-pyramid moves a median of 0 levels (+-1) in 10 seasons (and the figure from the bottom, printed)
 //   7. growth: Play >= Watch >= Instant, from the same squad and the same close season
 //  7b. Watch at a club: no input is Instant's game, closed mid-Watch it finishes the same, Kids no tactics, the nation's job untouched
-//   8. section 9a: no money in anything club mode says, its screens or its save; no flag, crest or professional name; no em dash
+//   8. no flag, crest or professional name and no em dash in anything club mode says; every phrase neutral (its money words are Club 4's,
+//      allowed and checked by tools/coach.mjs section 9b and tools/club-money.mjs)
 //   9. the screens: the hub has at most 5 tiles plus Next, every new button held as its screen comes up (careerTapEarly) and every screen
 //      with a Back, lists capped at about 12 rows, the iPhone's free six games then the Full Game with the club kept
 //  10. in Chromium at 844x390, 667x375 and 568x320 (touch): the home, Manage, Coach a Club, Take the Job, two games, Skip Ahead to the season's
@@ -30,7 +31,7 @@ let now = Date.UTC(2026, 11, 22); Date.now = () => (now += 997);
 const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
 const K = ['pace', 'power', 'handling', 'kicking', 'stamina'], rate = t => K.reduce((a, k) => a + (+t[k] || 0), 0);
 const settings = D.settings(); settings.played = 99; settings.half = 0; settings.diff = 1; settings.kids = false;
-const OFF = { move:false, star:false, youth:false };
+const OFF = { move:false, star:false, youth:false, deal:false };
 const fresh = (o = {}) => { C.job = null; H.set(null); const j = C.start({ union:'ENG', county:'SUR', seed:5, ...o }); C.mode = true; return j; };
 const bottomOffer = (union, seed, county) => C.offersAt(C.floorFor({ union, county }), seed)[0];
 const lose = job => { let g = 0; while (job.stage === 'tests' && g < 60) { H.recordAs(job, H.ahead(job), { us:0, them:40, ut:0, tt:6 }, { s:H.sheet(job), stats:null, layer:'instant' }); g++; } return g; };   // every game left lost 40-0, so a side is last by its results, never by a seed's luck: skills of 1 alone finished 8th of 11 at seed 6 as this was written and 3rd once the nation's fitness rule moved the draws (23 Dec 2026)
@@ -278,18 +279,13 @@ const botRuns = {};
   C.job = null; C.mode = false;
 }
 
-// 8. section 9a: no money, no flag or crest, no professional name, no em dash
+// 8. no flag or crest, no professional name, no em dash, every phrase neutral (the money: tools/coach.mjs 9b, Club 4)
 {
-  const MONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|transfers?|contracts?|sponsors?|sponsorship|pay|paid|prices?|buy|sell|sold|bought|coins?|funds?|bonus(es)?|deals?)\b|[£$€¥]\s*\d/i;
   const html = read('index.html'), screens = [...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].map(m => m[0]).join('\n');
-  const src = ['src/club.js', 'src/ui-club.js'].map(read).join('\n');
+  const src = ['src/club.js', 'src/club-money.js', 'src/club-boards.js', 'src/ui-club.js'].map(read).join('\n');
   const said = [...src.matchAll(/\b(?:K_|T_|TN_)\(\s*(['"])((?:\\.|(?!\1).)*)\1/g)].map(m => m[2].replace(/##.*/, ''));
   const shown = screens.replace(/<[^>]*>/g, ' ');
   ok(said.length >= 50 && /s-club-new/.test(screens) && /s-manage/.test(screens), `club mode's phrases (${said.length}) and its screens read`);
-  ok(!said.some(p => MONEY.test(p)) && !MONEY.test(shown), `no money in anything club mode says${said.filter(p => MONEY.test(p)).map(p => ': ' + p).join('')}`);
-  const j = fresh({ seed:51, id:bottomOffer('ENG', 51, 'SUR') }); season(j); C.advance();
-  const keys = new Set(); (function walk(v) { if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (!Array.isArray(v)) keys.add(k); walk(x); } })(JSON.parse(JSON.stringify(j)));
-  ok(keys.size > 20 && ![...keys].some(k => MONEY.test(k.replace(/([a-z])([A-Z])/g, '$1 $2'))), 'no money in the club as saved: ' + [...keys].filter(k => k.length > 2).slice(0, 24).join(' '));
   ok(!/[\u{1F1E6}-\u{1F1FF}\u{1F3F4}]/u.test(src + screens) && !/\b(flag|crest|emblem|badge)s?\b/i.test(said.join('\n') + shown), 'no flag or crest in club mode\'s screens or words');
   ok(!/\u2014/.test(src + screens) && !/Premiership|Top 14|Pro D2|United Rugby|Super Rugby|Champions Cup|Challenge Cup|Currie Cup|League One|Six Nations|Gallagher|Heineken|Investec/i.test(said.join('\n') + shown), 'no em dash and no professional competition\'s or sponsor\'s name');
   const GENDER = /\b(he|his|him|himself|man|men|boys?|guys?|chaps?)\b/i;
@@ -307,7 +303,7 @@ const botRuns = {};
   const loose = ids.filter(id => !held.includes(id) && !['mg-back'].includes(id));
   ok(ids.length >= 14 && !loose.length, `every new button is held as its screen comes up (careerTapEarly): ${held.length} of ${ids.length}${loose.length ? '; not: ' + loose.join(' ') : ''} (Manage's Back is the home's, as every screen's Back to Menu)`);
   const backs = [...html.matchAll(/<section class="screen" id="(s-(?:club|manage)[a-z-]*)"[\s\S]*?<\/section>/g)].map(m => [m[1], /data-back/.test(m[0])]);
-  ok(backs.length === 5 && backs.every(b => b[1]), `every screen has a Back that Escape and a controller's B reach: ${backs.map(b => b[0] + (b[1] ? '' : ' (none)')).join(' ')}`);
+  ok(backs.length === 6 && backs.every(b => b[1]), `every screen has a Back that Escape and a controller's B reach: ${backs.map(b => b[0] + (b[1] ? '' : ' (none)')).join(' ')}`);
   const css = read('styles.css');
   ok(/\.cb-tbl[^{]*\{[^}]*max-height/.test(css) && /\.ci-hist[^{]*\{[^}]*max-height/.test(css) && /\.cw-clubs|#cw-clubs|\.cn-clubs/.test(css), 'lists capped at about 12 rows, the rest a scroll away: the table, the seasons and the trophies');
   // the iPhone: six free league games in season 1, then the Full Game with the club kept
@@ -428,7 +424,7 @@ await (async () => {
       const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
       const page = await ctx.newPage(); await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
       await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
-      await page.evaluate(() => { const C = window.__tryline.club; window.__tryline.debug.goHome(); C.start({ union:'ENG', county:'SUR', seed:5, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } }); const H = window.__tryline.coach; H.set(H.create({ nat:'WAL', cat:'men', seed:1 })); /* a nation coached: no Call stops the skip (Club 3) */ const off = { move:false, star:false, youth:false }; C.skip(5, off); C.skip(4, off); C.hubOpen(); });
+      await page.evaluate(() => { const C = window.__tryline.club; window.__tryline.debug.goHome(); C.start({ union:'ENG', county:'SUR', seed:5, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } }); const H = window.__tryline.coach; H.set(H.create({ nat:'WAL', cat:'men', seed:1 })); /* a nation coached: no Call stops the skip (Club 3) */ const off = { move:false, star:false, youth:false, deal:false }; C.skip(5, off); C.skip(4, off); C.hubOpen(); });
       await tap(page, 'cb-info'); await wait(650);
       const list = () => page.evaluate(() => { const b = document.querySelector('#ci-body .ci-hist'); return { n:b.children.length, over:b.scrollHeight > b.clientHeight + 1, end:b.scrollTop >= b.scrollHeight - b.clientHeight - 1 }; });
       let L = await list(), presses = 0; const L0 = L;
