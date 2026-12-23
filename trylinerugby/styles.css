@@ -973,6 +973,11 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hq-meta{display:flex;align-items:center;gap:4px;font:700 12px/1 var(--body);white-space:nowrap}
 .hq-meta b{font:900 15px/1 var(--display);font-variant-numeric:tabular-nums}
 .hq-meta em{font-style:normal;color:var(--gold);font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+@media (orientation:landscape) and (max-width:700px){   /* 667x375 and 568x320: the word under the numbers where it does not fit beside them, and Italian's in its own case (Acciaccato, 23 Dec 2026) */
+  .hq-meta:has(em){flex-wrap:wrap;gap:1px 4px}
+  .hq-meta em{letter-spacing:0}
+  :lang(it) .hq-meta em{text-transform:none}
+}
 .btn.hk-dim[disabled]{opacity:.38}
 /* the team sheet */
 .head > .hz-vs{display:flex;flex-direction:row;align-items:center;gap:8px;margin-left:auto}
