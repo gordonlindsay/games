@@ -1,6 +1,6 @@
 /* =========================================================
    Club mode, Club 5: the transfer market (the plan's PR 10 in docs/head-coach/ and its section 2 "Transfers", as the owner's answers of 21 to
-   23 Dec 2026 amend it). The rules only, no screen: everything a screen needs is clubMarket(job), clubSign, clubBidAccept and clubBidDecline.
+   23 Dec 2026 amend it). The rules only; the screen (src/ui-club-market.js) goes through clubMarket(job), clubSign, clubBidAccept and clubBidDecline.
    Everything is in Ovals (src/club-money.js), never real money, and reaches a match only through who is in the squad.
 
    - When: the close season only, from the season's end to Start Season, up to CLUBT.signings (4) a summer. Never on Minis or the Kids level
@@ -85,6 +85,14 @@ function clubMarketMan(job, R, row, pos, o) {
   }
   return m;
 }
+/* A young listed player's stars, as a scout sees them: from his potential, a little off (his own draw, none of the lists'), and kept as a promoted
+   Under-20's are (pz, hcYouthStars), so the player signed has the stars the list showed. None from HC.peak on: the game shows none. */
+function clubMarketScout(job, id, m) {
+  if (m.age >= HC.peak) return m;
+  const x = m.pot + clubSeedFor(job.seed, job.year, 73, m.pos*100 + m.age, [...id].reduce((a, c) => a*31 + c.charCodeAt(0) | 0, 7) >>> 0) % 21 - 10;
+  m.pz = x >= 90 ? HC.u20.stars[1] + 10 : x >= 70 ? HC.u20.stars[0] + 12 : HC.u20.stars[0] - 12;   // hkPotOf's three bands, each clear of hcYouthStars' own blur
+  return m;
+}
 /* The summer's lists, whole: { free:[...], rivals:[...] }, each { id (as saved), kind, club (its code, or null), m (the player; id 0 till signed),
    years, wage, fee, drop, share }. From the seed, the year, the two divisions and your squad's names as the summer opened, so signing, selling
    or releasing never changes them; the last ones asked for are kept. */
@@ -101,6 +109,7 @@ function clubMarketLists(job) {
     if (!shirts.length) shirts = shuffled([1, 2, 3, 4, 5, 6, 7], F);
     const pos = shirts.pop(), span = CLUBT.from[1] - CLUBT.from[0] + 1, at = clubNormRating(job.chain[i].k, pos) + CLUBT.from[0] + Math.floor(span*Math.pow(F(), CLUBT.lean));
     const m = clubMarketMan(job, F, norm, pos, { at, used, age:kind === 'youth' ? [19, 21] : kind === 'old' ? [31, 33] : [24, 30], pot:kind === 'youth' ? [40, 100] : kind === 'old' ? [0, 0] : [0, 10] });
+    clubMarketScout(job, 'free' + n, m);
     return { id:'free' + n, kind, club:null, m, years:1, wage:clubWageOf(job, m), fee:0, drop:false, share:0 };
   });
   // the other clubs': as many each as makes about CLUBT.listed, the shirts dealt round so every group has its share
@@ -112,6 +121,7 @@ function clubMarketLists(job) {
     const r = young ? 2 : V() < 0.5 ? 0 : 1;           // a youngster (its third at the shirt), else its first or its second
     const m = clubMarketMan(job, V, row, pos, { gap:HC.gap[r], used, age:r === 2 ? [19, 22] : r ? [22, 31] : [24, 32], pot:r === 2 ? [60, 100] : r ? [0, 20] : [0, 10] });
     const years = Math.min(hcInt(V, 1, 3), clubYearsMax(m)), drop = c.j > i;
+    clubMarketScout(job, c.id + c.n, m);
     return { id:c.id + c.n, kind:young ? 'youth' : 'club', club:c.id, m, years, wage:clubRound(clubWageOf(job, m)*(drop ? CLUBT.drop : 1)), fee:clubFee(job, m, years), drop, share:clubShareOf(pos, r ? 0 : HC.gap[1]) };
   });
   clubMarketKept = { key, lists:{ free, rivals } };
@@ -141,7 +151,7 @@ function clubSignWhy(job, x) {
 }
 function clubSignNow(job, x) {                         // the signing itself, once nothing stands in its way: under contract, the fee booked
   const M = clubMarketMine(job), id = ++job.nid;
-  const m = { ...x.m, id, sk:x.m.sk.slice(), ...hcManNew(), pk:hcPeakOf(job.seed, id), c:x.years, w:x.wage, jn:job.year };
+  const m = { ...x.m, id, sk:x.m.sk.slice(), ...hcManNew(), pk:hcPeakOf(job.seed, id), c:x.years, w:x.wage, jn:job.year, yr:job.year };   // yr: his first season here is the one about to start (Seasons at the Club)
   job.pool.push(m); M.gone.push([x.id, id]);
   if (x.fee) clubBook(job, 'buys', x.fee);
   if (x.club) M.dr[x.club] = (M.dr[x.club] || 0) - x.share;

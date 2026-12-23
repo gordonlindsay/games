@@ -660,6 +660,16 @@ const HZ_ALIKE = 2;
 const hzCells = (A, B) => { const all = HC_KEYS.map((k, i) => i), differ = B ? all.filter(i => A.sk[i] !== B.sk[i]) : all; return all.length - differ.length >= HZ_ALIKE ? [...differ, 'age', 'pot'] : all; };
 /* A player's potential in the tray, as a number of stars; past his growing years (HC.peak) none, a dash, as his sheet shows none. */
 const hzPotOf = m => (m.age < HC.peak ? hkPotOf(m) : 0);
+/* The numbers of two players side by side at shirt n, the better of each marked: the rating there, then hzCells' (B null: A's alone). The tray's,
+   and the transfer market's (src/ui-club-market.js). */
+function hzStats(A, B, n) {
+  const skill = Object.fromEntries(careerSkills()), cells = hzCells(A, B);
+  const cell = (k, a, b, at) => `<div class="hz-st${at ? ' at' : ''}"><span class="k" data-hfit>${k}</span><span class="v"><span class="${b != null && a > b ? 'up' : ''}">${a}</span>${b != null ? `<span class="${b > a ? 'up' : ''}">${b}</span>` : ''}</span></div>`;
+  const stars = v => (v ? `<b>${v}</b><i aria-hidden="true">★</i>` : '–'), say = v => (v ? T_('Potential {0} of 3', v) : '–');
+  const pot = (a, b) => `<div class="hz-st pot"><span class="k" data-hfit>${T_('Potential')}</span><span class="v">${[[a, b], [b, a]].map(([x, y]) => `<span class="${x > y ? 'up' : ''}" role="img" aria-label="${say(x)}">${stars(x)}</span>`).join('')}</span></div>`;
+  const age = (a, b) => `<div class="hz-st age"><span class="k" data-hfit>${T_('Age##a player’s, beside another’s')}</span><span class="v"><span>${a}</span><span>${b}</span></span></div>`;   // neither better: young or seasoned is your call
+  return `<div class="hz-stats" style="--n:${cells.length + 1}">${cell(T_('No. {0}##shirt', n), hcRating(A, n), B ? hcRating(B, n) : null, true)}${cells.map(i => (i === 'age' ? age(A.age, B.age) : i === 'pot' ? pot(hzPotOf(A), hzPotOf(B)) : cell(T_(skill[HC_KEYS[i]]), A.sk[i], B ? B.sk[i] : null))).join('')}</div>`;
+}
 function hzTray(S, P) {
   const tray = $('hz-tray'), on = !hkKids() && (!!hkPick || !!hkLead), was = !tray.hidden;
   tray.hidden = !on; $('hz-acts').hidden = on;
@@ -670,19 +680,14 @@ function hzTray(S, P) {
     hzFitAll(tray); return;
   }
   const A = hcMan(S.hc, hkPick), p = P.find(q => q.id === hkCmp) || hzTop(P), B = p ? hcMan(S.hc, p.id) : null;
-  const n = p ? p.shirt : S.s.xi.indexOf(hkPick) + 1 || A.pos, skill = Object.fromEntries(careerSkills());
-  const cell = (k, a, b, at) => `<div class="hz-st${at ? ' at' : ''}"><span class="k" data-hfit>${k}</span><span class="v"><span class="${b != null && a > b ? 'up' : ''}">${a}</span>${b != null ? `<span class="${b > a ? 'up' : ''}">${b}</span>` : ''}</span></div>`;
+  const n = p ? p.shirt : S.s.xi.indexOf(hkPick) + 1 || A.pos;
   const who = (m, cls, tag) => {
     const sh = S.s.xi.indexOf(m.id) + 1, stars = sh ? (S.stars.get(sh) || []).length : 0;
     return `<button class="hz-who ${cls}" data-player="${m.id}" aria-label="${esc(T_('Player Sheet: {0}', hcName(m)))}"><span class="top"><span class="n" data-hfit>${esc(hcName(m))}</span>${hzInfo}</span>
       <span class="sub">${tag ? `<span class="tag">${tag}</span>` : ''}${hzFit(m)}${hkForm(m)}${stars ? hkStar : ''}<span class="where" data-hfit="drop" data-short="${esc(hkShirtName(sh || m.pos))}">${sh ? T_('No. {0}##shirt', sh) + ' ' + hkShirtName(sh) : T_('Bench') + ' · ' + hkShirtName(m.pos)}</span></span></button>`;
   };
-  const stars = v => (v ? `<b>${v}</b><i aria-hidden="true">★</i>` : '–'), say = v => (v ? T_('Potential {0} of 3', v) : '–');
-  const pot = (a, b) => `<div class="hz-st pot"><span class="k" data-hfit>${T_('Potential')}</span><span class="v">${[[a, b], [b, a]].map(([x, y]) => `<span class="${x > y ? 'up' : ''}" role="img" aria-label="${say(x)}">${stars(x)}</span>`).join('')}</span></div>`;
-  const age = (a, b) => `<div class="hz-st age"><span class="k" data-hfit>${T_('Age##a player’s, beside another’s')}</span><span class="v"><span>${a}</span><span>${b}</span></span></div>`;   // neither better: young or seasoned is your call
-  const cells = hzCells(A, B);
   tray.setAttribute('aria-label', B ? hcName(A) + ' / ' + hcName(B) : hcName(A));
-  tray.innerHTML = who(A, 'a', '') + `<div class="hz-stats" style="--n:${cells.length + 1}">${cell(T_('No. {0}##shirt', n), hcRating(A, n), B ? hcRating(B, n) : null, true)}${cells.map(i => (i === 'age' ? age(A.age, B.age) : i === 'pot' ? pot(hzPotOf(A), hzPotOf(B)) : cell(T_(skill[HC_KEYS[i]]), A.sk[i], B ? B.sk[i] : null))).join('')}</div>`
+  tray.innerHTML = who(A, 'a', '') + hzStats(A, B, n)
     + (B ? who(B, 'b' + (hkCmp === B.id ? ' on' : ''), hkCmp === B.id ? '' : T_('Best Fit')) : '<span class="hz-who b none"></span>') + `<button class="btn hz-x" id="hz-x" aria-label="${T_('Cancel')}">\u00d7</button>`;
   hzFitAll(tray);
 }

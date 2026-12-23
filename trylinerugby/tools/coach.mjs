@@ -435,7 +435,7 @@ function playTest(real, kicker) {
 {
   const BANNED = /\b(sponsors?|sponsorship|purchases?|purchased|buy|buying|bought|in-app|app store|real money|top(ped)? up|coins?|gems?|credits?|premium|rewards?|rewarded|unlock(s|ed)?|watch an ad|adverts?|advertisements?|bonus(es)?|pounds?|dollars?|euros?|yen|pesos?|rand|cents?|pence|quid)\b|[£$€¥₩₹]|\d\s*(k|m)\b/i;
   const html = read('index.html'), screens = [...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].map(m => m[0]).join('\n');
-  const files = fs.readdirSync(new URL('../src/', import.meta.url)).filter(f => /^club[a-z-]*\.js$/.test(f) && f !== 'clubs-local.js').concat('ui-club.js', 'ui-club-call.js');
+  const files = fs.readdirSync(new URL('../src/', import.meta.url)).filter(f => /^club[a-z-]*\.js$/.test(f) && f !== 'clubs-local.js').concat('ui-club.js', 'ui-club-call.js', 'ui-club-market.js');
   const src = files.map(f => read('src/' + f)).join('\n');
   const said = [...src.matchAll(/\b(?:K_|T_|TN_)\(\s*(['"])((?:\\.|(?!\1).)*)\1/g)].map(m => m[2].replace(/##.*/, ''));
   const shown = screens.replace(/<[^>]*>/g, ' ');

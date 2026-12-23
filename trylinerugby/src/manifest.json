@@ -106,6 +106,7 @@
   "ui-coach-watch.js",
   "ui-club.js",
   "ui-club-call.js",
+  "ui-club-market.js",
   "native.js",
   "offline-client.js",
   "boot.js"
