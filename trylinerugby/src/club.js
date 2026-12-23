@@ -273,7 +273,7 @@ function clubAdvance() {
   const b = job.board = clubBoardClean(job.board);     // { target, strikes, since }, in the order a save reads it back
   if (out.met && !out.red) b.strikes = Math.max(0, (b.strikes | 0) - 1);   // both targets met
   if (out.strike && out.verdict !== 'own') { b.strikes = out.verdict === 'sack' ? 0 : Math.min(9, (b.strikes | 0) + 1); b.since = job.year; }
-  if (out.champion) { job.trophies = [...job.trophies, { kind:'league', year:job.year, name:String(clubDiv(out.k).name).slice(0, 24) }].slice(-CLUBJ.trophies); hcLocker('champ'); }
+  if (out.champion) { job.trophies = [...job.trophies, { kind:'league', year:job.year, name:String(clubDiv(out.k).name).slice(0, 24).trim() }].slice(-CLUBJ.trophies); hcLocker('champ'); }
   const was = job.id;
   if (typeof clubUwOn === 'function') clubUwOn(job, out);   // Union Watch (src/club-call.js)
   clubMoneyClose(job, out);                            // the prize money in, the season's ledger kept as last season's (src/club-money.js)
@@ -317,25 +317,28 @@ function clubTake(id) {
 }
 /* The close season, the men's (hcYearEnd's rules, src/coach.js): retirements decided on the season just played, then everyone grows or
    declines and is a year older towards the club's level (clubDevRow), then the academy (two or three, more if the pool is short, at most
-   HC.max). Drawn from the job's own seed and the year, so a reload never changes it. Stage 6a's youth helpers take its academy and
+   HC.max). Past HC.max a player of 28 or over makes room for the academy, but only one whose contract has just run out and who did not start
+   more than half the games; with nobody like that, fewer come from the academy. Until 32 nobody under contract stops playing (the review of
+   Club 5: first choices of 28 to 30 with years left, some just paid for, were gone as retired). Drawn from the job's own seed and the year, so a reload never changes it. Stage 6a's youth helpers take its academy and
    retirements once merged. */
 function clubYearEnd(job) {
   const row = clubDevRow(job), nat = clubNat(job, row), retired = [];
   hcSeeded(clubSeedFor(job.seed, job.year, 21, 0, 0), () => {
     const crowded = () => job.pool.length > HC.pool;
     for (const m of job.pool.slice()) {
-      const age = m.age + 1, go = rnd() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && crowded() && rnd() < 0.5);
+      const age = m.age + 1, go = rnd() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && !(m.c > 0) && crowded() && rnd() < 0.5);
       if (go && job.pool.length > HC.xi) { retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1); }
     }
     let n = Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), HC.pool - job.pool.length);
     while (job.pool.length + n > HC.max) {
-      const m = job.pool.filter(x => x.age + 1 >= HC.peak + 5).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
+      const m = job.pool.filter(x => x.age + 1 >= HC.peak + 5 && !(x.c > 0) && !x.hf).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
       if (!m) { n = Math.max(0, HC.max - job.pool.length); break; }
       retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1);
     }
     for (const m of job.pool) hcDevelop(m, row);
     if (job.talk) job.talk.v = 0;
     if (job.pref) for (const k of ['c', 'k']) if (!hcMan(job, job.pref[k])) job.pref[k] = null;
+    clubLeft(job, retired.map(r => r.s));              // no player of the same name on the next lists (Club 5, src/club-market.js)
     const fresh = n > 0 ? hcAcademy(job, nat, n) : [];
     job.report = { year:job.year - 1, retired:retired.slice(0, 12), academy:fresh.map(m => m.id) };
   });
@@ -565,6 +568,7 @@ function cleanClub(c) {
       const name = String(j.name || '').replace(/\s+/g, ' ').trim().slice(0, 32) || j.id;
       job.jobs.push({ id:j.id, name, from:hcIntOf(j.from, 1, 9999) ?? 1, to:hcIntOf(j.to, 1, 9999) ?? 1, why:j.why === 'sack' ? 'sack' : 'left' });
     }
+    clubLeft(job, (Array.isArray(c.ex) ? c.ex : []).filter(s => typeof s === 'string' && s && s.length <= 24));   // the names of those who left lately (Club 5)
     clubMoneyClean(job, c, c.pool);                    // the money and each player's contract (Club 4; a save from before it: a new club's)
     if (stage === 'tests' || stage === 'done') {
       // the round worked out again from the results: the first game of yours with none, so a save out of step never replays or skips one

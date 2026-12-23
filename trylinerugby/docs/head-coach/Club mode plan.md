@@ -594,10 +594,15 @@ Each item below is one pull request. I merge each one only after its checks are 
   - The wage limit is 85% of last season's income, as built in Club 4, and sales count as income in it.
   - In the red no bids come either: the market is shut. Four signings is the most a summer, those to keep 14 included; past that, or past the wage limit, the academy makes up the 14 as before.
   - A club just taken that waits in its close season (both jobs) has no market until its own first close season, as one taken without the nation has none.
-  - Players you let go or release are never listed.
+  - Players you let go or release are never listed, nor is anyone with the surname of one of the last ten to leave you (`ex`, below) while the country's names allow. The name pools are small (38 to 128 surnames a country), so the same surnames come round: each listed player has an initial, a different one each summer.
   - What a move does to the clubs' strength is put on as the season starts, so the summer's lists and prices never move under the coach. It wears off with each year's drift.
   - Save: `market {season, gone:[[listing, player]], done, off:[surnames gone], dr:{club: pips}}`, in the close season only, once something is done.
   - The spend-everything bot is sacked within 5 seasons in about half the seeds (43% of 400 in one form of it, 52 of 100 in tools/club-market.mjs), and in nearly all if a signing could take the money below nothing. The guard stays.
+- **After the reviews of Club 5 (23 Dec 2026):**
+  - The season's end takes nobody of 28 to 31 who is under contract, or who started more than half the games, to make room for the academy. With 24 in the squad and nobody else to go, fewer come from the academy. Before, a first choice of 29 just paid for could be gone as "retired".
+  - In the red, those you let go but could still renew count towards the 14, so letting players go, signing and renewing them again no longer walks round the shut market. The row says "Renew Your Own First".
+  - The bids still end when the club goes into the red (the plan: the market shuts). A release that would do it now says so before the second tap, and with a bid waiting the market's advice is to accept it or let someone go.
+  - Save: `ex`, the surnames of the last ten to leave the club, beside `market`.
 
 - **As built, the screen (23 Dec 2026):**
   - Market is a button beside Contracts on the close season, saying how many bids wait, and one on the Money screen. The hub has no tile for it: its row of four has no room for a fifth in French or Italian. Out of the close season the Market says when it opens.

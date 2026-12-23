@@ -149,8 +149,11 @@ function langInk(el, k) {                             // the box of el's own wor
   }
   return R > L ? { left:L, right:R, top:T, bottom:B } : null;
 }
+/* Words only a screen reader has, in a box of a pixel (.sr, .hz-sr): never measured. They run past it by nature, and everything on the screen
+   shrank with them (the review of Club 5: the market after a first signing). */
+const langUnseen = el => { for (let e = el; e && e !== document.body; e = e.parentElement) if (e.offsetWidth <= 1 && e.offsetHeight <= 1 && getComputedStyle(e).position === 'absolute') return true; return false; };
 function langOver(el) {                               // how far el's words run past their box: { x, y, box }, box the button, card or panel they sit in
-  const k0 = getComputedStyle(el), I = langInk(el, k0);
+  const k0 = getComputedStyle(el), I = langUnseen(el) ? null : langInk(el, k0);
   if (!I) return { x:0, y:0, box:null };
   const past = b => Math.max(b.left - I.left, I.right - b.right);
   let x = Math.max(0, -I.left, I.right - innerWidth), y = 0;
@@ -194,7 +197,7 @@ function langFitAll(root) {
   for (const el of [root, ...root.querySelectorAll('*')]) if (langShrunk.has(el)) { el.style.fontSize = langShrunk.get(el).was; langShrunk.delete(el); }
   const done = new Set();
   for (const el of langWords(root)) {
-    if (done.has(el)) continue;
+    if (done.has(el) || langUnseen(el)) continue;
     let o = langOver(el);
     if (o.x <= 1 && o.y <= 1) continue;
     const group = o.y > 1 && o.box ? langWords(o.box) : [el];   // too tall for its card: everything in the card a step smaller together
