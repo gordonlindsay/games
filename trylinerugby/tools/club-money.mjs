@@ -328,7 +328,7 @@ const seasonNet = (job, i, place, bill) => {
   const seven = C.bestSeven(j), m = j.pool.find(x => seven.has(x.id)); m.knock = 1; m.fit = 2; m.rs = 9;
   ok(seven.size === 7 && C.bestSeven(j).has(m.id), 'a knock or tired legs never put one of the seven out of it');
   C.moneyShow('close'); const html = document.getElementById('cm-body').innerHTML;
-  ok(/No renewal can take wages over the limit\./.test(html), 'the Money screen says what the wage limit does');
+  ok(/No signing or renewal can take wages over the limit\./.test(html), 'the Money screen says what the wage limit does');
 }
 {
   // a refused Renew says why, on its own row, in every language

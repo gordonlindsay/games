@@ -3436,8 +3436,9 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 #s-club-market{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* the rows' type as written: a phone's browser enlarged some lists and not others */
 .mk-wrap .head{flex-wrap:nowrap;align-items:center}
 #s-club-money .hk-headbtns,.mk-wrap .hk-headbtns{flex:none}   /* the head's two buttons whole beside a long line (French at 568x320) */
-.mk-sums{display:flex;flex:1 1 auto;justify-content:flex-end;gap:6px 18px;margin:0;padding:0;list-style:none;min-width:0}
+.mk-sums{display:flex;flex:1 1 auto;justify-content:flex-end;align-items:flex-end;gap:6px 18px;margin:0;padding:0;list-style:none;min-width:0}
 .mk-sums li{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mk-sums li:first-child{flex:none}   /* the money at its own size: the long labels beside it wrap instead (667x375 in French, Spanish and Italian) */
 .mk-sums .lbl{letter-spacing:.04em;line-height:1.05}
 .mk-sums b{font:900 20px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mk-sums .red b,.mk-shut.warn{color:var(--alert)}
@@ -3509,6 +3510,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 @media (orientation:landscape) and (max-width:700px){
   .mk-wrap .head .title{font-size:28px}
   .mk-wrap .head{gap:8px}
+  .mk-wrap .eyebrow{display:none}   /* its room is the money's and the wages' */
   .mk-wrap .head .btn{padding-inline:9px;font-size:13px}
   .mk-sums{gap:4px 10px}
   .mk-sums .lbl{font-size:10px;letter-spacing:0}
@@ -3527,7 +3529,6 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 @media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320 */
   #s-club-market{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
   .mk-wrap{gap:7px}
-  .mk-wrap .eyebrow{display:none}
   .mk-main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px}
   .hy-player.mk-row{grid-template-columns:18px minmax(0,1fr) auto 27px;gap:2px 6px;padding:4px 6px}
   .hy-player.mk-row > .mk-cost{font-size:12px}

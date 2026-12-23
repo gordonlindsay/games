@@ -399,11 +399,20 @@ function clubMoneyShow(from = 'hub') {
   clubDealsReady(clubJob);
   cmFrom = from === 'close' ? 'close' : 'hub'; cmArmed = null; cmOver = null; cmAt = performance.now(); renderClubMoney(); careerShow('s-club-money');
 }
+/* When it is, over the Money screen: Close Season between seasons, where the season just played and the one to come both have a claim to the
+   number (the review of Club 5: Season 1 on the Close Season, Season 2 here and on the Market, which has the club's name alone), else the season. */
+const clubWhen = job => (job.stage === 'close' ? T_('Close Season') : T_('Season {0}', job.year));
 const clubLedgerNet = L => (L ? CLUB_LEDGER_IN.reduce((a, k) => a + (L[k] | 0), 0) - CLUB_LEDGER_OUT.reduce((a, k) => a + (L[k] | 0), 0) : 0);
 function clubLedgerRows(L) {
   const always = ['gate', 'ads', 'prize', 'wages', 'staff', 'upkeep'];
   const row = k => { const v = L[k] | 0, out = CLUB_LEDGER_OUT.includes(k); return `<li><span data-fit>${T_(CLUB_LEDGER_NAMES[k])}</span><b data-fit>${esc(clubMoneySigned(out ? -v : v))}</b></li>`; };
   return CLUB_LEDGER.filter(k => always.includes(k) || (L[k] | 0)).map(row).join('') + `<li class="cm-total"><span data-fit>${T_('Total')}</span><b data-fit>${clubCoin(clubLedgerNet(L), clubMoneySigned(clubLedgerNet(L)))}</b></li>`;
+}
+/* A release that would take the club into the red shuts the market, and the bids with it: said before the second tap (the review of Club 5: the
+   market's own "let someone go" did it without a word). */
+function clubShutsSay(job, cost) {
+  if (clubMarketWhy(job) || clubMoneyBand(job) !== 'full' || job.funds - cost >= 0) return '';
+  return ' · ' + (clubBids(job).length ? T_('Shuts the Market and Ends the Bids') : T_('Shuts the Market'));
 }
 function clubManDeal(job, m) {                         // a contract's line, as HTML (its amounts carry the coin): its wage, and the seasons left (or what a run-out one asks)
   const ovr = esc(T_('Overall') + ' ' + hcOverall(m)) + ' · ';   // who to keep is chosen here, so how good each one is says so here (the review of Club 4)
@@ -412,18 +421,18 @@ function clubManDeal(job, m) {                         // a contract's line, as 
     const why = clubReleaseWhy(job, m), cost = clubReleaseCost(job, m), release = clubCoinIn(q => T_('Release for {0}', q), cost);
     if (why === 'squad') return esc(T_('The squad needs at least {0} players.', CLUBM.min));
     if (why === 'money') return release + ' · ' + esc(T_('Not enough money.'));
-    return release + ' · ' + clubCoinIn(q => T_('Money After: {0}', q), job.funds - cost) + (job.funds - cost < 0 ? ' · ' + clubCoinIn(q => T_('Saves {0} by the Season’s End##wages', q), clubReleaseSaves(job, m)) : '') + ' · ' + esc(T_('Tap Again to Release'));
+    return release + ' · ' + clubCoinIn(q => T_('Money After: {0}', q), job.funds - cost) + (job.funds - cost < 0 ? ' · ' + clubCoinIn(q => T_('Saves {0} by the Season’s End##wages', q), clubReleaseSaves(job, m)) : '') + esc(clubShutsSay(job, cost)) + ' · ' + esc(T_('Tap Again to Release'));
   }
   return (clubMarketDid(job).gone.some(g => g[1] === m.id) ? esc(T_('New Signing')) + ' · ' : '') + ovr + clubCoinIn(q => T_('Wage {0}##a season', q), m.w) + ' · ' + esc(TN_(m.c, '{0} Year Left', '{0} Years Left'));
 }
 function renderClubMoney() {
   const job = clubJob, me = clubSide(job), band = clubMoneyBand(job), close = job.stage === 'close';
-  $('cm-eyebrow').textContent = sideName(me) + ' · ' + T_('Season {0}', job.year);
+  $('cm-eyebrow').textContent = sideName(me) + ' · ' + clubWhen(job);
   $('cm-line').textContent = band === 'simple' ? T_('On Juniors the money never runs out.') : T_('The board wants the club out of the red at every season’s end.');
   $('cm-back').textContent = cmFrom === 'close' ? T_('Back') : T_('Back to Club##the club’s hub');
   const bill = clubBill(job, close), cap = band === 'full' ? clubWageCap(job) : null;
   const top = `<ul class="ci-rows"><li class="cm-funds${job.funds < 0 ? ' red' : ''}"><span data-fit>${T_('Money')}</span><b data-fit>${clubCoin(job.funds, clubMoney(job.funds))}</b></li>`   // the one place the coin is named beside its picture
-    + `<li><span data-fit>${T_('Wage Bill')}</span><b data-fit>${clubCoinIn(q => T_('{0} a Season', q), bill)}</b></li>${cap != null ? `<li><span data-fit>${T_('Wage Limit')}</span><b data-fit>${clubCoin(cap)}</b></li>` : ''}</ul>${cap != null ? `<p class="ci-rule cm-caprule" data-fit="wrap">${esc(T_('No renewal can take wages over the limit.'))}</p>` : ''}`;   // the limit explained (the owner, 23 Dec 2026)
+    + `<li><span data-fit>${T_('Wage Bill')}</span><b data-fit>${clubCoinIn(q => T_('{0} a Season', q), bill)}</b></li>${cap != null ? `<li><span data-fit>${T_('Wage Limit')}</span><b data-fit>${clubCoin(cap)}</b></li>` : ''}</ul>${cap != null ? `<p class="ci-rule cm-caprule" data-fit="wrap">${esc(T_('No signing or renewal can take wages over the limit.'))}</p>` : ''}`;   // the limit explained (the owner, 23 Dec 2026)
   const now = clubGames(job) || Object.values(job.ledger || {}).some(Boolean) ? `<ul class="ci-rows">${clubLedgerRows(job.ledger)}</ul>` : `<p class="hy-none">${T_('No games yet.')}</p>`;
   const men = job.pool.slice().sort((a, b) => (close ? (a.c === 0) === (b.c === 0) ? 0 : a.c === 0 ? -1 : 1 : 0) || (b.w | 0) - (a.w | 0) || a.pos - b.pos || a.id - b.id);
   const deals = men.map(m => `<li><button class="hy-player cm-pl${cmArmed === m.id ? ' armed' : ''}${m.c === 0 ? ' ending' : ''}${cmOver === m.id ? ' over' : ''}" data-id="${m.id}"><b data-fit>${esc(hcName(m))}</b><span data-fit="wrap">${esc(hkShirtName(m.pos) + ' · ' + T_('Age {0}', m.age))}</span><small data-fit="wrap">${clubManDeal(job, m)}</small></button></li>`).join('');
