@@ -826,11 +826,11 @@ function pageScenes(T, H) {
       CL.hubOpen(); click('cb-play'); click('hz-watch'); for (let i = 0; i < 4000 && HC.watchState() && HC.watchState().mode !== 'half'; i++) HC.watchFrame(0.5); click('hw-go'); click('hw-finish'); await cap('watched-week', ['s-coach-result', 'hr-talk']); click('hr-go');
       CL.mode = true; const keep = j.squad.slice(); j.squad = j.squad.filter(id => !j.pool.slice(0, 2).some(m => m.id === id)); HC.squadOpen(); await cap('called-up', 's-coach-squad'); j.squad = keep; click('hq-back');
       CL.hubOpen(); click('cb-skip'); click(all('#hf-to button')[1]); CL.skipGo(); await cap('skipped-both', 's-coach-skipped');
-      for (let g = 0; g < 6 && !(j.stage === 'close' && HC.get().stage === 'close'); g++) CL.skip('season', { move:false, star:false, youth:false, world:false, captain:false, target:false });
+      for (let g = 0; g < 6 && !(j.stage === 'close' && HC.get().stage === 'close'); g++) CL.skip('season', { move:false, star:false, youth:false, deal:false, world:false, captain:false, target:false });
       { const N = HC.get(); N.pool[1].rt = N.pool[4].rt = true; while (N.youth.length && !N.youth.some(m => m.age >= 21)) N.youth[0].age = 21; }
-      CL.hubOpen(); await cap('close-both', 's-coach-close');
+      CL.hubOpen(); await cap('close-both', 's-coach-close'); click('hy-money'); await cap('close-both-money', 's-club-money'); click('cm-back');
       click('hy-natgo'); await cap('close-nation', 's-coach-close'); if (all('.hy-up')[0]) { all('.hy-up')[0].scrollIntoView({ block:'center' }); click(all('.hy-up')[0]); } await cap('close-promote', 's-coach-close');
-      click('hy-back'); CL.skip(3, { move:false, star:false, youth:false, world:false, captain:false, target:false }); CL.hubOpen();
+      click('hy-back'); CL.skip(3, { move:false, star:false, youth:false, deal:false, world:false, captain:false, target:false }); CL.hubOpen();
       click('cb-skip'); click(all('#hf-yrs button')[4]); for (const b of all('#hf-stops [aria-pressed="true"]')) b.click(); CL.skipGo(); await cap('skipped-long', 's-coach-skipped');
       // a club at the top with no national job: a Test week's sheet with two away, your own seven with them covered, and the two of them back
       j = two(); CL.callNotYet(); { const top = j.chain.length - 1, a = j.chain[CL.your(j)].ids, b = j.chain[top].ids, x = b[3]; if (a !== b) { a[a.indexOf(j.id)] = x; b[3] = j.id; a.sort(); b.sort(); } } CL.newSeason(); CL.mode = true;
@@ -866,7 +866,7 @@ function pageScenes(T, H) {
       st().kids = false; st().diff = 1; HC.end();
     },
     /* Club money (Club 4, 22 Dec 2026): the hub's money line, the Money screen (a contract armed for release, then released), the season's
-       end with its money, the close season's money and its contracts (a run-out one tapped through Renew and Let Go), the club's page
+       end with its money, the close season's money and its contracts (a run-out one tapped through Renew and Let Go, one the wage limit refuses), the club's page
        with the money target, a season ended in the red, Skip Ahead's stops with the contract stop, and Juniors' near-endless money */
     'club-money': async () => {
       const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age;
@@ -880,7 +880,9 @@ function pageScenes(T, H) {
       click('cb-skip'); await cap('skip', 's-coach-skip'); click(all('#hf-to button')[1]); CL.skipGo(); click('hg-go'); await cap('end', 's-club-end');
       click('cv-go'); await cap('close', 's-coach-close');
       click('hy-money'); await cap('close-money', 's-club-money');
-      const end = all('#cm-body .cm-pl.ending')[0]; if (end) { click(end); await cap('renew', 's-club-money'); click(all('#cm-body .cm-pl.ending')[0]); click(all('#cm-body .cm-pl.ending')[0]); await cap('let-go', 's-club-money'); }
+      const end = all('#cm-body .cm-pl.ending')[0]; if (end) { click(end); await cap('renew', 's-club-money'); click(all('#cm-body .cm-pl.ending')[0]); click(all('#cm-body .cm-pl.ending')[0]); await cap('let-go', 's-club-money');
+        // the wage limit refuses one let go: the row says why (the review of Club 4)
+        const L = CL.job.last, was = { ...L }; L.gate = L.ads = L.prize = 0; for (let g = 0; g < 4 && !all('#cm-body .cm-pl.over').length; g++) click(all('#cm-body .cm-pl.ending')[0]); await cap('renew-refused', 's-club-money'); Object.assign(L, was); }
       click('cm-back'); click('hy-go'); await cap('hub-2', 's-club');
       const j = CL.job; for (let g = 0; g < 60 && j.stage === 'tests'; g++) HC.sim(); j.funds = -9000; CL.hubOpen(); await cap('end-red', 's-club-end');
       P.age = 'junior'; CL.job = null; CL.start({ union:'ENG', county:'SUR', seed:10, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 10)[0] }); CL.mode = true;

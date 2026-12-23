@@ -416,7 +416,7 @@ function playTest(real, kicker) {
 {
   const MONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|transfers?|contracts?|sponsors?|sponsorship|pay|paid|prices?|buy|sell|sold|bought|coins?|funds?|bonus(es)?|deals?)\b|[£$€¥]\s*\d/i;
   const html = read('index.html'), screens = [...html.matchAll(/<section class="screen" id="s-coach[\s\S]*?<\/section>/g)].map(m => m[0]).join('\n');
-  const src = ['src/coach.js', 'src/coach-squad.js', 'src/ui-coach.js'].map(read).join('\n');
+  const src = ['src/coach.js', 'src/coach-squad.js', 'src/ui-coach.js', 'src/club-call.js', 'src/ui-club-call.js'].map(read).join('\n');   // the last two: what both jobs share (Club 3), no money there either
   const said = [...src.matchAll(/\b(?:K_|T_|TN_)\(\s*(['"])((?:\\.|(?!\1).)*)\1/g)].map(m => m[2].replace(/##.*/, ''));
   const shown = screens.replace(/<[^>]*>/g, ' ');
   ok(said.length >= 60 && screens.includes('s-coach-sheet'), `Head Coach's phrases (${said.length}) and its screens read`);
@@ -435,7 +435,7 @@ function playTest(real, kicker) {
 {
   const BANNED = /\b(sponsors?|sponsorship|purchases?|purchased|buy|buying|bought|in-app|app store|real money|top(ped)? up|coins?|gems?|credits?|premium|rewards?|rewarded|unlock(s|ed)?|watch an ad|adverts?|advertisements?|bonus(es)?|pounds?|dollars?|euros?|yen|pesos?|rand|cents?|pence|quid)\b|[£$€¥₩₹]|\d\s*(k|m)\b/i;
   const html = read('index.html'), screens = [...html.matchAll(/<section class="screen" id="s-(?:club|manage)[\s\S]*?<\/section>/g)].map(m => m[0]).join('\n');
-  const files = fs.readdirSync(new URL('../src/', import.meta.url)).filter(f => /^club[a-z-]*\.js$/.test(f) && f !== 'clubs-local.js').concat('ui-club.js');
+  const files = fs.readdirSync(new URL('../src/', import.meta.url)).filter(f => /^club[a-z-]*\.js$/.test(f) && f !== 'clubs-local.js').concat('ui-club.js', 'ui-club-call.js');
   const src = files.map(f => read('src/' + f)).join('\n');
   const said = [...src.matchAll(/\b(?:K_|T_|TN_)\(\s*(['"])((?:\\.|(?!\1).)*)\1/g)].map(m => m[2].replace(/##.*/, ''));
   const shown = screens.replace(/<[^>]*>/g, ' ');
@@ -458,8 +458,8 @@ function playTest(real, kicker) {
   // the structure
   const STORE = /\b(storeGrant|storeRevoke|priceString|storePricesLoad)\b|store\.owned|'tryline\.full'|tryline\.fan\./;
   ok(!STORE.test(src), `club files never grant, revoke or price anything in the store${(src.match(STORE) || [''])[0] ? ': ' + src.match(STORE)[0] : ''}`);
-  const has = [...src.matchAll(/storeHas\(/g)].length, open = /const clubOpen = \(\) => [^\n]*storeHas\('coach'\)/.test(src);
-  ok(has === 1 && open, `storeHas appears once in club files, in clubOpen() (${has})`);
+  const has = f => [...read('src/' + f).matchAll(/storeHas\(([^)]*)\)/g)].map(m => m[1]), where = files.filter(f => has(f).length), open = /const clubOpen = \(\) => [^\n]*storeHas\('coach'\)/.test(src);
+  ok(open && where.join() === 'club-call.js,club.js' && where.flatMap(has).every(x => x === "'coach'") && where.flatMap(has).length === 3, `the store is asked one thing in club files, whether the Full Game is owned: clubOpen(), and twice for the nation held beside the club (Club 3); never by the money or a screen (${where.map(f => f + ' ' + has(f).length).join(', ')})`);
   const shop = read('src/store.js') + read('src/ui-store.js');
   ok(!/\b(clubMoney\w*|clubFunds|clubLedger\w*|clubBill|clubWage\w*|funds|ledger|CLUBM|CLUB_LEDGER\w*)\b/.test(shop), 'the store (store.js, ui-store.js) never reads a club\'s money (its free six games, storeClubFree, read the season\'s games alone)');
   const ADS = /\b(admob|googlemobileads|GADMobileAds|interstitial|rewarded ?(video|ad)s?|applovin|unityads|ironsource|adcolony|chartboost|vungle|appodeal|AdMob|AppLovin)\b/i;
