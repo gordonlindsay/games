@@ -27,7 +27,8 @@
 //  17. the nation's own stops in Skip Ahead with both (the owner, 23 Dec 2026): World Cup Squad Day, the captain retiring, the target missed
 //      twice, by the rules and in the words of its own Skip Ahead, kept on its own switches; none with a club alone or a nation alone
 //  18. Start Fresh at the club with both (the owner, 23 Dec 2026): at nine points of the season, the nation still joined and playable, the
-//      next club in its season, no Test lost, skipped or played twice, no Call; a nation started directly never joined
+//      next club in its season, no Test lost, skipped or played twice, no Call; a nation started directly never joined, nor one whose
+//      next club could not play on with it (the Full Game since lost, a damaged save past season 999)
 //  19. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: the Call to season 4 with both jobs, the page closed mid-Watch,
 //      double taps, Start Fresh to the next club, and Skip Ahead's six switches whole in five languages
 // node tools/club-call.mjs       (VERBOSE=1 lists every check; N=seeds for the Instant bot, 400 by default: at 16 the median itself swung between 5 and 8, at 80 between 5 and 7; at 400 it is 5 or 6)
@@ -700,6 +701,26 @@ const say = x => T.lang.T(x.line.k, ...(x.line.v || []));
   C.job = null; H.start({ nat:'WAL', cat:'men', seed:9 }); const w0 = canon(H.get()); const beside = C.start({ union:'ENG', county:'SUR', seed:80, id:bottomOffer('ENG', 80, 'SUR') });
   ok(!C.linked() && beside.year === 1 && canon(H.get()) === w0, 'a nation started directly, and a club beside it: apart, as before');
   C.end(); C.start({ union:'ENG', county:'SUR', seed:81, id:bottomOffer('ENG', 81, 'SUR') }); ok(!C.linked() && C.job.year === 1 && canon(H.get()) === w0, 'and still apart after Start Fresh at that club');
+  // the Full Game lost between the clubs (a refund): the next club is free, as Manage offers it, by itself; the nation keeps its place on its own calendar (the review, 23 Dec 2026)
+  for (const [name, lose, back] of [['on iPhone', () => T.store.setNative(true), () => T.store.setNative(null)], ['on the free web', () => T.store.setTier('free'), () => T.store.setTier(null)]]) for (const begun of [0, 1]) {
+    pair(190); if (begun) until(() => played(H.get()) === 2 && H.get().stage === 'tests');
+    C.end(); lose(); const n = H.get(), { via, base, ...rest } = n, was = canon(rest), offered = C.free();
+    const c = C.start({ union:'ENG', county:'SUR', seed:82, id:bottomOffer('ENG', 82, 'SUR') }); C.mode = true;
+    const six = c.year === 1 && c.stage === 'tests' && C.free() && C.open(), apart = !C.linked() && canon(n) === was;
+    let g = 0; while (g < 30 && H.sim()) g++;
+    back(); const on = !!H.sim(); C.mode = false; const nat = n.stage === 'squad' ? H.announce(H.squadPick(n)) : H.sim();
+    ok(via === 'club' && base > 1 && offered && six && apart && g === 6 && on && !!nat, `the Full Game lost between the clubs ${name}, the nation's year ${begun ? '' : 'not '}begun: season ${c.year}, ${g} free games, the nation as it was by itself; bought again, both play on`);
+  }
+  // a season past the last a club's save can hold (a damaged save): the next club by itself, never stuck; the last seasons still joined
+  const far = (season, begun = false) => {
+    pair(191); if (begun) until(() => played(H.get()) === 2 && H.get().stage === 'tests');
+    C.end(); X.save(); const raw = JSON.parse(memory['tryline.v1']); raw.coach.base = season - raw.coach.year + 1; H.set(null); X.restore(raw);
+    const c = C.start({ union:'ENG', county:'SUR', seed:83, id:bottomOffer('ENG', 83, 'SUR') }); C.mode = true;
+    const was = C.linked(), year = c.year; let g = 0; while (g < 60 && !(c.stage === 'tests' && c.year === year + 1) && turn()) g++;
+    return { joined:was, year, on:c.year === year + 1 && c.stage === 'tests' };
+  };
+  const past = [[1000], [5000], [999, true]].map(x => far(...x)); ok(past.every(x => !x.joined && x.year === 1 && x.on), `a nation past season 999 in a damaged save: the next club is season 1 by itself, and plays on (${past.map(x => `${x.year}${x.joined ? ' joined' : ''}${x.on ? '' : ' stuck'}`).join(', ')})`);
+  const near = far(998); ok(near.joined && near.year === 998 && near.on, `at season 998 still joined, and on to the next (${near.year}${near.joined ? '' : ' apart'}${near.on ? '' : ' stuck'})`);
   C.job = null; H.set(null); document.querySelectorAll = QSA;
 }
 
