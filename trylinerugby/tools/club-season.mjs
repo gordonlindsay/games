@@ -33,6 +33,7 @@ const settings = D.settings(); settings.played = 99; settings.half = 0; settings
 const OFF = { move:false, star:false, youth:false };
 const fresh = (o = {}) => { C.job = null; H.set(null); const j = C.start({ union:'ENG', county:'SUR', seed:5, ...o }); C.mode = true; return j; };
 const bottomOffer = (union, seed, county) => C.offersAt(C.floorFor({ union, county }), seed)[0];
+const lose = job => { let g = 0; while (job.stage === 'tests' && g < 60) { H.recordAs(job, H.ahead(job), { us:0, them:40, ut:0, tt:6 }, { s:H.sheet(job), stats:null, layer:'instant' }); g++; } return g; };   // every game left lost 40-0, so a side is last by its results, never by a seed's luck: skills of 1 alone finished 8th of 11 at seed 6 as this was written and 3rd once the nation's fitness rule moved the draws (23 Dec 2026)
 const season = job => { let g = 0; while (job.stage === 'tests' && g < 60) { H.sim(); g++; } return g; };
 
 // 1. calibration
@@ -93,10 +94,10 @@ let oneSeason = null;
   ok(up.trophies.length === 1 || !uo.champion, 'a league won is a trophy in the cabinet');
   C.newSeason(); ok(up.board.target.id === 'stay', `just promoted: the board asks to Stay Up (${up.board.target.id})`);
   const down = fresh({ seed:6, id:bottomOffer('ENG', 6, 'SUR') });
-  down.board.target = { id:'up', place:2 }; down.pool.forEach(m => { m.sk = m.sk.map(() => 1); });
-  season(down); let o = C.outcome(down);
+  down.board.target = { id:'up', place:2 };
+  lose(down); let o = C.outcome(down);
   ok(o.verdict === 'warn' && C.advance() && down.board.strikes === 1 && down.stage === 'close', `last when asked to Win Promotion: a warning (${o.verdict}, strikes ${down.board.strikes})`);
-  C.newSeason(); down.board.target = { id:'up', place:2 }; season(down); o = C.outcome(down);
+  C.newSeason(); down.board.target = { id:'up', place:2 }; lose(down); o = C.outcome(down);
   ok(o.verdict === 'sack' && C.advance() && down.stage === 'sacked' && down.offers.length === 3 && down.jobs.length === 1, `and again within two seasons: the sack, three clubs ask (${down.offers.join(' ')})`);
   const lvl = C.your(down), offer = down.offers[0];
   ok(down.offers.every(id => down.chain.findIndex(c => c.ids.includes(id)) === Math.max(0, lvl - 1) || down.chain.findIndex(c => c.ids.includes(id)) === lvl), 'the three clubs a level down (or the floor\'s own, at the bottom)');

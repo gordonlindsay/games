@@ -238,15 +238,16 @@ const hcPickVal = (m, shirt, rest = true) => hcRating(m, shirt) - (rest ? HC.res
    read as Pick For Me reads him (hcPickVal: a tired man rested where cover is close). rest false (a window's last Test, hcLastTest): no
    margin, each man at his rating today, Tired and Spent costs and all. A rest is worth its margin only for the Tests after it (a Tired man
    played on is Spent next time, his run going on); after a window's last Test everyone is Fresh again anyway (the review of 22 Dec 2026:
-   a Tired 87 benched for an 84 in a Test with nothing after it). */
-function hcPickSeven(men, rest = true) {
+   a Tired 87 benched for an 84 in a Test with nothing after it). val: how a man is read at a shirt, a club's its own (clubPickSeven,
+   src/club.js). */
+function hcPickSeven(men, rest = true, val = hcPickVal) {
   const can = men.filter(hcFree), xi = Array(HC.xi).fill(null), taken = new Set();
   for (let s = 1; s <= HC.xi; s++) {
-    const own = can.filter(m => m.pos === s && !taken.has(m.id)).sort((a, b) => hcPickVal(b, s, rest) - hcPickVal(a, s, rest))[0];
+    const own = can.filter(m => m.pos === s && !taken.has(m.id)).sort((a, b) => val(b, s, rest) - val(a, s, rest))[0];
     if (own) { xi[s - 1] = own; taken.add(own.id); }
   }
   for (let s = 1; s <= HC.xi; s++) if (!xi[s - 1]) {
-    const best = can.filter(m => !taken.has(m.id)).sort((a, b) => hcPickVal(b, s, rest) - hcPickVal(a, s, rest))[0];
+    const best = can.filter(m => !taken.has(m.id)).sort((a, b) => val(b, s, rest) - val(a, s, rest))[0];
     if (best) { xi[s - 1] = best; taken.add(best.id); }
   }
   for (let pass = 0; pass < 3; pass++) {               // a swap with a man left out, or between two shirts, that adds up to more
@@ -256,7 +257,7 @@ function hcPickSeven(men, rest = true) {
       for (const m of can) {
         if (m === cur) continue;
         const at = xi.indexOf(m);
-        const now = hcPickVal(cur, s, rest) + (at >= 0 ? hcPickVal(m, at + 1, rest) : 0), then = hcPickVal(m, s, rest) + (at >= 0 ? hcPickVal(cur, at + 1, rest) : 0);
+        const now = val(cur, s, rest) + (at >= 0 ? val(m, at + 1, rest) : 0), then = val(m, s, rest) + (at >= 0 ? val(cur, at + 1, rest) : 0);
         if (then > now) { xi[s - 1] = m; if (at >= 0) xi[at] = cur; better = true; break; }
       }
     }
