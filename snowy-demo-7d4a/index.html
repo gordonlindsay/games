@@ -3929,10 +3929,12 @@ window.fallbackView = function fallbackView(canvas,c) {
     const fall=(route(p.d-12).y-route(p.d+20).y)/32;
     const line=.346*H-within(fall*(calm?.12:.3),-.1,.1)*H;
     // High in the air, draw back a little and stop rising before the shadow
-    // on the snow drops off the bottom of the picture.
+    // on the snow drops off the bottom of the picture, or behind the speed
+    // panel of a phone held sideways.
+    const lowest=(window.TouchSki?.enabled&&W>1.1*H?.86:.93)*H;
     const away=1-.2*clamp((p.y-3)/6), under=route(p.d,p.x).y, resting=(under+route(p.d-z,p.x).y)*.5;
     F=Math.min(.88*H,.91*W)*away;
-    const base=Math.min(resting+.3*Math.max(0,p.y-1),Math.max(resting,under+(.93*H-line-foot)*z/F));
+    const base=Math.min(resting+.3*Math.max(0,p.y-1),Math.max(resting,under+(lowest-line-foot)*z/F));
     // Camera coordinates for the centre and the across-piste unit vector.
     // Sample the entire cross-section once for all of its corduroy lines.
     function section(d){
@@ -3949,7 +3951,6 @@ window.fallbackView = function fallbackView(canvas,c) {
     const ratio=420*W/line, sw=Math.min(1740,ratio);
     const crop=(2048-sw)*.442+.6*p.x-yaw*Math.min(465,(2048-sw)*.77);
     g.drawImage(sky,Math.max(0,Math.min(crop,2048-sw)),0,sw,420,0,0,W,line+1);
-    rect(gradient(line,H,far,...(night?['#6992cd','#6d9dd2','#2a4f82']:['#c3d8f9','#e2eefe','#cfdffc'])),0,line,W,H-line);
     const rows=stations.map(section);
     // Walking away from the camera, snow can only be seen above everything
     // nearer. Holding the highest point so far folds the far side of a brow
@@ -3982,6 +3983,9 @@ window.fallbackView = function fallbackView(canvas,c) {
     // Solid snow first, then each stretch lit by how it faces the low sun.
     const rim=[outline(-13),outline(13)];
     const top=Math.min(...rim.map(edge=>edge[edge.length-1][1]));
+    // Hazy air fills the gap down to the furthest snow, wherever that is.
+    const brink=top-.012*H;
+    rect(gradient(Math.max(line,brink),H,far,...(night?['#6992cd','#6d9dd2','#2a4f82']:['#c3d8f9','#e2eefe','#cfdffc'])),0,line,W,H-line);
     strip(-13,13,gradient(top,H,...(night?['#5c86c4','#6d9dd2','#2a4f82']:['#d3def6','#e2eefe','#cfdffc'])));
     for(let i=rows.length-1;i>0;i--){
       const light=route(p.d+(stations[i]+stations[i-1])*.5).grade-.11;
@@ -4004,9 +4008,20 @@ window.fallbackView = function fallbackView(canvas,c) {
       for(let j=-41;j<=41;j++)if(j&&(j%5===0)===dark)trace(.315*j);
       g.strokeStyle=dark?'#27528025':'#ffffff15';g.lineWidth=.65;g.stroke();
     }
-    // Fade the far edge of the snow, wherever the hills put it.
-    const haze=height/(night?66:81);
-    rect(gradient(top,top+haze,far,far,far+'00'),0,top,W,haze);
+    // Fade the snow by its real distance. A brow close by stays clear, and
+    // whatever shows beyond it is as hazy as it should be.
+    const clear=night?66:81, thin=stations.findIndex(d=>d+z>clear)-1;
+    const middle=i=>(rim[0][i][1]+rim[1][i][1])*.5, end=middle(thin);
+    let edge=rows.length-1;
+    while(edge>thin&&middle(edge-1)-middle(rows.length-1)<.5)edge--;
+    if(edge>thin){
+      const haze=g.createLinearGradient(0,brink,0,end);
+      for(let i=edge;i>=thin;i--){
+        const thick=Math.round(255*Math.max(0,1-clear/(stations[i]+z)));
+        haze.addColorStop(within((middle(i)-brink)/(end-brink),0,1),far+thick.toString(16).padStart(2,'0'));
+      }
+      rect(haze,0,brink,W,end-brink);
+    }
     // Fixed world-space patches make braking, turns and boosts readable.
     for(let k=Math.floor(p.d/4)-1;k<Math.floor(p.d/4)+16;k++){
       for(let j=0;j<16;j++){
@@ -4128,7 +4143,7 @@ window.fallbackView = function fallbackView(canvas,c) {
         oval(mist,0,0,1);g.restore();
       }
     }
-    const {x,y}=project(section(0),p.x),r=Math.min(.122*H,Math.max(.092*H,F/z))*away;
+    const {x,y}=project(section(0),p.x),r=Math.min(.122*H,Math.max(.092*H,F/away/z))*away;
     oval(shadow,x,y+.058*r,.72*r,.226*r);
     if(p.y<.1&&!p.fall) {
       for(const side of [-1,1]){
@@ -5613,7 +5628,7 @@ window.fallbackView = function fallbackView(canvas,c) {
        <tr><td>Flare</td><td>F or left click</td><td>Square / X or R1 / RB</td></tr>
        <tr><td>Pause</td><td>Esc or P</td><td>Options / Start</td></tr>
        </tbody></table>
-       <div class="help">Let go of a trick to land straight. Cruise always lands safely, Sport wobbles, Expert and Black wipe out. At the range, release tuck, then squeeze to throw.</div>
+       <div class="help">Let go of a trick to land straight. Cruise always lands safely, Sport wobbles, Expert and Black wipe out. At the range, let go of R2 / RT, then squeeze it to throw.</div>
        <p class="help"><span class="yellow">Sharing a keyboard?</span> P1 uses WASD and Space. P2 uses the arrows and right Shift or Enter. The jump key throws at the range.</p>
        <div class="settings">${control(s)}${rumble(s)}${Input.pads()?'<button class="toggle" data-id="map0">Set Pad 1 buttons</button>'+(Input.pads()>1?'<button class="toggle" data-id="map1">Set Pad 2 buttons</button>':''):'<span>Press a controller button to connect</span>'}</div>
        <div class="hint">${s.calNote||'Cross / A selects. Circle / B goes back.'}</div>

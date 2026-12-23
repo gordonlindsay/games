@@ -1,13 +1,16 @@
 // Snowy's automatic checks. Run with: node snowy-demo-7d4a/tools/check.mjs
 // They need Node and nothing else, and exercise the scripts inside index.html.
+// Add some words to run only the checks with those words in their name.
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {read, scripts, load, game, random, pilot, ski} from './harness.mjs';
 
 const html = read(), G = game(html), {Run, RangeGame} = G;
 const modes = ['race', 'targets', 'chase'], levels = [0, 1, 2, 3];
+const only = process.argv[2];
 let failed = 0, passed = 0;
 function check(name, body) {
+  if (only && !name.includes(only)) return;
   const bad = [];
   try { body((ok, text) => { if (!ok) bad.push(text); }); } catch (err) { bad.push(err.stack); }
   if (bad.length) { failed++; console.log('FAIL  ' + name); bad.slice(0, 8).forEach(t => console.log('      ' + t)); if (bad.length > 8) console.log('      and ' + (bad.length - 8) + ' more'); }
@@ -415,7 +418,9 @@ check('a finish in mid-air comes down without changing the score', ok => {
   Run.step(p, {...idle, jump: true, jumpHeld: true}, DT);
   while (!p.ended) Run.step(p, {...idle, ...hold(0, 1)}, DT);
   const score = Run.score(p), up = p.y;
+  p.twist = 120;
   for (let i = 0; i < 240; i++) Run.coast(p, DT);
+  ok(Math.abs(p.twist) < 1, `still turned by ${p.twist} after the finish`);
   ok(up > .5 && p.y === 0 && Math.abs(p.flip % 360) < 1, `y ${up.toFixed(2)} to ${p.y}, flip ${p.flip}`);
   ok(Run.score(p) === score && p.d === c.length, 'the score moved');
 });
@@ -432,10 +437,10 @@ check('a trick finished before the line counts, even if it never lands', ok => {
 });
 check('stopping at a range in mid-air leaves nothing behind', ok => {
   const c = Run.course('targets'), p = Run.racer(0, c, 2, 1), q = c.rows.find(q => q.type === 'station');
-  Object.assign(p, {d: q.d - 9, v: 26}); p.ground = c.path(p.d, 0).y;
+  Object.assign(p, {d: q.d - 9, v: 26, twist: 170, roll: -90}); p.ground = c.path(p.d, 0).y;
   Run.step(p, {...idle, jump: true}, DT);
   for (let i = 0; i < 100 && !p.range; i++) Run.step(p, {...idle, ...hold(0, 1)}, DT);
-  ok(p.range && !p.y && !p.air && !p.flip && !p.axis && near(p.ground, c.path(p.d, p.x).y, 1e-9), JSON.stringify({y: p.y, air: p.air, flip: p.flip, axis: p.axis}));
+  ok(p.range && !p.y && !p.air && !p.flip && !p.twist && !p.roll && !p.axis && near(p.ground, c.path(p.d, p.x).y, 1e-9), JSON.stringify({y: p.y, air: p.air, flip: p.flip, axis: p.axis}));
 });
 
 // ------------------------------------------------------------- whole runs
@@ -621,6 +626,76 @@ check('in a Blitz time trial the gap to player one includes the tricks', ok => {
   }
   ok(gaps.length === 2 && gaps[1] < 0, `gaps ${gaps}`);
   ok(first.sections.reduce((n, x) => n + x.score, 0) + first.style === Run.score(first), 'the ranges and the tricks do not add up');
+});
+// ------------------------------------------- the view for devices without 3D
+// Run it on a canvas that notes where the skier and the shadow are drawn.
+function flat(mode, width, height, touch = false) {
+  const seen = {}, c = Run.course(mode);
+  const paper = own => {
+    let at = [1, 0, 0, 1, 0, 0]; const kept = [];
+    const by = (a, b, c, d, e, f) => { at = [at[0] * a + at[2] * b, at[1] * a + at[3] * b, at[0] * c + at[2] * d, at[1] * c + at[3] * d, at[0] * e + at[2] * f + at[4], at[1] * e + at[3] * f + at[5]]; };
+    const spot = (x, y) => [at[0] * x + at[2] * y + at[4], at[1] * x + at[3] * y + at[5]];
+    const g = {
+      save: () => kept.push(at), restore: () => { at = kept.pop(); }, translate: (x, y) => by(1, 0, 0, 1, x, y), scale: (x, y) => by(x, 0, 0, y, 0, 0),
+      rotate: a => by(Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0), transform: by,
+      createLinearGradient: (x0, y0, x1, y1) => ({y0, y1, stops: [], addColorStop(n, colour) { if (!(n >= 0 && n <= 1)) throw new Error('gradient stop ' + n); this.stops.push([n, colour]); }}),
+      createRadialGradient: () => ({addColorStop() {}}), measureText: () => ({width: 9}),
+      ellipse(x, y, rx, ry) { if (own && /^#(00173d|473974)42$|^#00173d69$/.test(g.fillStyle)) { const [, b] = spot(x, y); seen.shadow = b + ry * Math.abs(at[3]); seen.shade = rx * Math.abs(at[0]); } },
+      // The haze is one colour throughout and only its strength changes.
+      fillRect(x, y, w, h) { const all = own && g.fillStyle?.stops; if (all && all.every(([, c]) => c.length === 9 && c.slice(0, 7) === all[0][1].slice(0, 7))) seen.haze = {top: y, bottom: y + h, from: g.fillStyle.y0, to: g.fillStyle.y1, stops: all}; }
+    };
+    for (const k of ['beginPath', 'closePath', 'moveTo', 'lineTo', 'rect', 'arc', 'arcTo', 'quadraticCurveTo', 'bezierCurveTo', 'fill', 'stroke', 'clip', 'drawImage', 'fillText', 'clearRect', 'strokeRect']) g[k] = () => {};
+    return g;
+  };
+  const window = load(html, ['Run', 'RangeGame'], {View: {sky: () => ({width: 2048, height: 420}), scenery: () => []}, TouchSki: {enabled: touch}});
+  load(html, ['fallbackView'], window, {document: {createElement: () => { const g = paper(false); return {getContext: () => g}; }}});
+  const g = paper(true), view = window.fallbackView({width, height, getContext: () => g}, c);
+  return {c, draw(p) { Object.assign(seen, {shadow: null, haze: null}); view.draw([p], 1); return {...seen}; }};
+}
+check('without 3D, the landing shadow stays in the picture on every jump', ok => {
+  for (const mode of modes) for (const [w, h, touch] of [[960, 540], [844, 390, true], [480, 540]]) {
+    const {c, draw} = flat(mode, w, h, touch), p = Run.racer(0, c, 1, 2), drive = pilot(Run, RangeGame, {tuck: 1});
+    let high = 0, jumps = 0, worst = 0, last = null, step = 0;
+    for (let i = 0; !p.ended && p.time < 60; i++) {
+      Run.step(p, drive(p, DT), DT); p.gap = 36;
+      if (p.y < 1 || p.range) { last = null; continue; }
+      // Ten pictures a second, and every one of the first big jump.
+      if (i % 24 && (p.d > 330 || i % 4)) { if (p.d > 330) last = null; continue; }
+      const {shadow, shade} = draw(p); jumps++; high = Math.max(high, p.y); worst = Math.max(worst, shadow / h);
+      if (last) step = Math.max(step, Math.abs(shade - last) / shade);
+      last = shade;
+    }
+    ok(jumps > 30 && high > 4, `${mode}: only ${jumps} frames, up to ${high.toFixed(1)} m`);
+    ok(worst < (touch ? .92 : .98), `${mode} ${w}x${h}: the shadow reached ${(worst * 100).toFixed(0)}% of the way down`);
+    ok(step && step < .06, `${mode} ${w}x${h}: the skier changed size by ${(step * 100).toFixed(0)}% in one frame`);
+  }
+});
+check('without 3D, distance fades the snow and nearby brows stay clear', ok => {
+  for (const mode of modes) {
+    const {c, draw} = flat(mode, 960, 540); let hazy = 0, all = 0;
+    for (let d = 5; d < c.length - 30; d += 11) {
+      const p = placed(c, 1, {d, v: 25, gap: 36}), {haze} = draw(p); all++;
+      if (!haze) continue;
+      hazy++;
+      const strength = haze.stops.map(([, colour]) => parseInt(colour.slice(7), 16)), places = haze.stops.map(([n]) => n);
+      ok(strength.at(-1) === 0 && strength.every((n, i) => !i || n <= strength[i - 1]), `${mode} ${d} m: ${strength}`);
+      ok(places.every((n, i) => !i || n >= places[i - 1]), `${mode} ${d} m: the stops are out of order`);
+      ok(near(haze.top, haze.from, .01) && near(haze.bottom, haze.to, .01), `${mode} ${d} m: haze painted from ${haze.top} to ${haze.bottom}, not ${haze.from} to ${haze.to}`);
+    }
+    ok(hazy > all * .4 && hazy < all, `${mode}: haze in ${hazy} of ${all} places`);
+  }
+});
+check('what only a browser can show has not been undone', ok => {
+  // The rest of the page needs a real screen. These lines each fixed a fault
+  // that somebody would otherwise only notice by playing.
+  for (const [line, why] of [
+    [/draw\(players,t\)\{[^}]*?gl\.setScissorTest\(true\)/s, 'after the graphics are restored, half of the picture stays black'],
+    [/pose\.spin=o\.spin\+o\.twist;pose\.flip=o\.flip\+o\.roll/, 'the skier snaps round on a quick second jump'],
+    [/const [^;]*spin=p\.spin\+p\.twist,flip=p\.flip\+p\.roll/, 'the same without 3D'],
+    [/if\(lastPage==='play'&&name!=='play'\)okAfter=/, 'a jump key pressed late undoes the pause'],
+    [/if\(performance\.now\(\)<okAfter\)continue;/, 'the same'],
+    [/event==='trick'&&!tricked&&racer\?\.learned/, 'a grab retires the first prompt']
+  ]) ok(line.test(html), why);
 });
 check('records start afresh and the old ones are left alone', ok => {
   const old = {'snowy.1.v4.race.1': '{"score":9999,"time":1}', 'snowy.1.v4.chase.0': '{"score":5000,"time":9}'}, localStorage = storage(old);

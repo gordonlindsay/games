@@ -22,7 +22,9 @@ export function load(html, names, window = {}, extra = {}) {
     has: (_, k) => typeof k === 'string' && (k in extra || k === 'window' || /^[A-Z][a-z]\w+$/.test(k) && !(k in globalThis)),
     get: (_, k) => k === 'window' ? window : k in extra ? extra[k] : window[k]
   });
-  for (const name of names) new Function('scope', 'with(scope){' + block(html, name) + '\n}')(scope);
+  // The built-ins go in as arguments, because looking each up is slow.
+  const known = {window, Math, Object, Array, Number, Set, Map, String, Infinity, undefined};
+  for (const name of names) new Function('scope', 'known', `with(scope){(function(${Object.keys(known)}){${block(html, name)}\n})(...known)}`)(scope, Object.values(known));
   return window;
 }
 export const game = html => load(html || read(), ['Run', 'RangeGame']);
