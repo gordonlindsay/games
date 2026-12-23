@@ -174,8 +174,12 @@ function clubHubOpen(advanced = false) {
     clubLeftNew = false;
     if (hcLast && hcLast.left) { hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
   }
+  if (clubLinked() && hcLeftNew) {                     // both jobs: the nation's Test left when the app closed, its card first, as the national hub's (Club 3)
+    hcLeftNew = false;
+    if (hcLast && hcLast.left && hcLast.kind !== 'club') { hcClubMode = false; hkFix = null; hkResultAt = performance.now(); renderHcResult(); careerShow('s-coach-result'); return; }
+  }
   if (hcKids(job)) save();
-  hkShirt = 0; cbResetArmed = false;
+  hzClear(); cbResetArmed = false;
   clubWeekSweep();                                     // both jobs: a Test week's club game played since, by itself (Club 3, src/club-call.js)
   if (clubNationDue()) {                               // the nation's step first: its window's end on its own screen, else the hub with its Next
     if (headCoach.stage === 'done') { hcClubMode = false; hkEndAt = performance.now(); renderHcEnd(); careerShow('s-coach-end'); return; }
@@ -344,11 +348,11 @@ function clubSkipGo() {
   const out = clubSkip(hkSkip.to, hkSkip.stops);
   if (!out) { clubHubOpen(); return false; }
   hkSkipped = out; hkSkipAt = performance.now();
-  renderClubSkipped(); careerShow('s-coach-skipped');
+  hcSkippedShow();
   if (out.trophies.length) menuSound('applause', 1); else menuSound('message');
   return true;
 }
-function renderClubSkipped() {
+function renderClubSkipped(names = HK_SKIP_NAMES) {
   const job = clubJob, o = hkSkipped, me = clubSide(job);
   $('hg-eyebrow').textContent = sideName(me) + ' · ' + (o.from.year === o.at.year ? T_('Season {0}', o.at.year) : T_('Season {0} to Season {1}', o.from.year, o.at.year));
   const why = o.stops.map(x => pressSay(x.line));
@@ -356,19 +360,20 @@ function renderClubSkipped() {
   const rows = o.seasons.slice(-HK_SKIP_ROWS).map(s => `<tr><td>${esc(T_('Season {0}', s.year))}</td><td class="cb-lg">${esc(s.league)}</td><td${s.met ? '' : ' class="miss"'}>${ordinal(s.place)}${s.up ? ' ▲' : s.down ? ' ▼' : ''}</td><td>${s.w}-${s.d}-${s.l}</td></tr>`).join('');
   const games = o.tests && !o.seasons.length ? `<tr><td data-fit>${esc(TN_(o.tests, '{0} Game', '{0} Games'))}</td><td></td><td></td><td>${o.w}-${o.d}-${o.l}</td></tr>` : '';
   const N = o.nat || { tests:0 }, nat = N.tests && headCoach && hcNation(headCoach) ? `<tr><td>${esc(TN_(N.tests, '{0} Test', '{0} Tests'))}</td><td class="cb-lg">${esc(sideName(catSide(hcNation(headCoach), hcCat(headCoach))))}</td><td></td><td>${N.w}-${N.d}-${N.l}</td></tr>` : '';   // both jobs: the nation's Tests (Club 3)
-  const line = (lbl, list, none) => `<p class="hg-row"><span class="lbl">${lbl}</span> ${list.length ? `<span class="hg-names">${esc(list.slice(0, 4).join(', ')) + (list.length > 4 ? ' +' + (list.length - 4) : '')}</span>` : `<span class="hy-none">${none}</span>`}</p>`;
-  const cups = o.trophies.length ? [TN_(o.trophies.length, '{1} (Season {2})', '{1} (Seasons {2})', T_('League'), o.trophies.map(t => t.year).join(', '))] : [];
+  const line = (lbl, list, none) => hkSkipLine(lbl, list, none, names);
+  const cups = o.trophies.length ? [TN_(o.trophies.length, '{1} (Season {2})', '{1} (Seasons {2})', T_('League'), hkYears(o.trophies.map(t => t.year)))] : [];
   $('hg-body').innerHTML = `<div class="hy-list"><p class="lbl">${T_('Results')}</p>${rows || games || nat ? `<table class="hg-res"><tbody>${(rows || games) + nat}</tbody></table>` : `<p class="hy-none">${T_('No games played.')}</p>`}</div>
-    <div class="hy-list">${line(T_('Trophies'), cups, T_('None this time.'))}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
+    <div class="hy-list">${hkSkipCups(cups)}${line(T_('Debuts##first game for the club'), o.debuts, T_('None this time.'))}${line(T_('Retired'), o.retired.map(r => r.s), T_('Nobody retired.'))}${(o.promoted || []).length ? line(T_('Promoted##players moved up from the Under-20s'), o.promoted, '') : ''}${(o.released || []).length ? line(T_('Released##players let go to make room for the Under-20s'), o.released, '') : ''}${line(T_('Biggest Risers'), o.risers.map(r => r.s + '\u00a0+' + (r.to - r.from)), T_('None this time.'))}</div>`;
   careerFit($('s-coach-skipped'));
 }
 
 /* Escape is Back on club mode's own screens and on Head Coach's screens (a club's and a nation's), as a controller's B is (navBack): the one
    Back in view (the review of Club 2: on the table, Skip Ahead, the team sheet and the squad Escape did nothing, though B went back). In the
    club's name fields it leaves the field first; a card over the screen (the store's, the grown-up check, the Key) keeps its own Escape. A
-   game's result and Skip Ahead's summary have no Back: Escape there is left alone (the talks' list of the seven takes it, src/ui-coach.js). */
+   game's result and Skip Ahead's summary have no Back: Escape there is left alone (the talks' list of the seven takes it, src/ui-coach.js). The team sheet
+   has its own: what is picked up put down first, then Back (src/ui-coach.js). */
 const CLUB_SCREENS = ['s-manage', 's-club-new', 's-club', 's-club-end', 's-club-info'];
-const HC_BACK_SCREENS = ['s-coach-new', 's-coach', 's-coach-squad', 's-coach-sheet', 's-coach-end', 's-coach-close', 's-coach-player', 's-coach-skip', 's-coach-table'];
+const HC_BACK_SCREENS = ['s-coach-new', 's-coach', 's-coach-squad', 's-coach-end', 's-coach-close', 's-coach-player', 's-coach-skip', 's-coach-table'];
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat) return;
   const on = [...CLUB_SCREENS, ...HC_BACK_SCREENS].find(id => $(id) && $(id).hidden === false); if (!on || [...document.querySelectorAll('.modal')].some(m => m.hidden === false)) return;

@@ -6,6 +6,8 @@
    - The hub with both jobs: two cards, the club's and the nation's, each with its next fixture (the club's opens the club's own page, the
      nation's the national hub), and one Next for whichever comes first in the calendar: Pick Team for a club game, Pick Squad or Pick
      Team for the nation's Squad Day or Test, a window's end straight on its own screen.
+   - One close season: the club's, with the nation's in a few lines beside it and a button to the nation's own, where its Under-20s are
+     promoted (Stage 6a) and its rivals' news is (Stage 6b). Start Season on either starts both.
    - Without the national job: a Union Watch bar under the club's card (a national job started on its own shows there instead), its rule
      on the club's own page.
    Every button is held for a moment as its screen comes up (careerTapEarly); Back is data-back, so Escape and a controller's B reach it.
@@ -60,6 +62,27 @@ function clubHubCall(job) {
   $('cb-line').textContent = ''; $('cb-line').hidden = true;
   $('cb-next').innerHTML = f ? careerFixtureHtml(f).replace(/data-fit>([^<]*)</g, (x, n) => `data-fit="wrap">${hkWbr(n)}<`) : '';
   $('cb-play').textContent = hc.stage === 'squad' ? T_('Pick Squad') : T_('Pick Team');
+}
+
+/* ---------- one close season for both jobs ---------- */
+/* On the club's close season (renderHcClose, src/ui-coach.js): the nation's in a few lines, who retired and who is thinking of it, who of its
+   Under-20s has a last chance, and a way into the nation's own (its Under-20s to promote, the swap, its rivals, its Progress), where Start
+   Season starts both as it does here, and Back comes back. */
+function clubNatHtml(N) {
+  const R = N.report || {}, kids = hkKids(), names = list => list.map(hcName).join(', ');
+  const row = (say, cls = '') => `<p class="hy-none${cls}" data-fit="wrap">${esc(say)}</p>`;
+  const rt = kids ? [] : N.pool.filter(m => m.rt).sort((a, b) => b.caps - a.caps || a.id - b.id), last = kids ? [] : (N.youth || []).filter(m => m.age >= HC.u20.out);
+  const young = kids ? (R.academy || []).map(id => hcMan(N, id)).filter(Boolean) : [];
+  return `<div class="hy-list hy-nat"><div class="hy-nt"><p class="lbl" data-fit>${esc(sideName(hkMe(N)) + ' · ' + T_('Year {0}', N.year))}</p>${row((R.retired || []).length ? T_('Retired') + ': ' + R.retired.map(x => x.s).join(', ') : T_('Nobody retired.'))}${rt.length ? row(T_('Thinking of Retiring: {0}', names(rt)), ' hy-rt') : ''}${young.length ? row(T_('Academy') + ': ' + names(young)) : ''}${last.length ? row(T_('Last Chance') + ': ' + names(last)) : ''}</div><button class="btn" id="hy-natgo">${kids ? T_('Nation') : T_('Under-20s')}</button></div>`;
+}
+function clubNatBind() { const b = $('hy-natgo'); if (b) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) clubNatClose(); }); }
+const clubNatClosing = () => clubLinked() && !hcClubMode && headCoach.stage === 'close' && clubJob.stage === 'close';
+/* The nation's own close season, from the club's. */
+function clubNatClose() {
+  if (!clubLinked() || headCoach.stage !== 'close') return false;
+  hcClubMode = false;                                  // the national job's screens (hcJob); Back is the club's hub, which sets it again
+  hkCloseAt = performance.now(); renderHcClose(); careerShow('s-coach-close');
+  return true;
 }
 
 /* ---------- the Call ---------- */

@@ -9,6 +9,13 @@
    - A man: a surname (src/coach-names.js), an age (19 to 34), his shirt and maybe a second one, five skills on the career player's 1 to 99
      scale (careerAbil maps them onto the team's 1 to 5), caps, form (down, level or up: -1, 0, 1), fitness (Fresh, Tired, Spent: 0, 1, 2),
      a knock (out of the next Test), his starts this year, and a hidden potential (pot: the skill points he can still gain).
+   - Fitness (the team sheet's review, 22 Dec 2026: "Players then tire and lose"; one Test made almost a whole seven Tired): it comes from his
+     run of starts in a row (rs), never from one start. Fresh up to HC.run[0] - 1, Tired at HC.run[0] (his next start his 4th running),
+     Spent from HC.run[1]; a Test off (on the bench or out of the 12) ends the run, so he is Fresh again; a window's break leaves everyone
+     Fresh. Tired and Spent cost a little (HC.fit: about 1 and 3 rating points), so only a man started Test after Test feels it, as the
+     owner decided (fatigue slight over a season, biting only for a man who plays non-stop). A knock is out of the next Test and nothing
+     more: missing it is his rest. Pick For Me (hcPickSeven) values a Tired or Spent man HC.rest under his rating today, so a fresh man
+     close to him at that shirt plays instead; that changes who is picked, never how the seven play.
    - The blend (hcBlend): the seven on the team sheet make the side's five abilities at kick-off. Each ability is a weighted sum over the
      shirts (HC_W: Power leans on 1 to 3, Kicking on the fly-half, Pace on the wing, Handling on 4 to 6), each man's own ability shaded by
      his form and fitness, and a man out of position loses part of it (HC.out). The captain lifts the side a little (HC.captain), and the
@@ -20,13 +27,26 @@
      at 99, a prop kicking at 99 and the hooker taking England's goal kicks (the review, 2026-12-20); this way each shirt keeps its lean.
    - Development (hcDevelop, each close season): a man under 24 grows by HC.dev.pts skill points a skill a year, half that from 24 to 29, at 1x
      uncapped, 2x capped, 3x with three or more starts this year, never past his potential and never more than HC.over (a pip) above the
-     nation's row in a skill (the plan's growth runaway: rival nations never change). From 30 he declines, faster from 32; he retires
-     between 32 and 34 (HC.retire). Two or three academy players (19 to 21) join each close season, more if the pool is short; where the
-     pool would pass HC.max, the oldest men with the fewest starts that year retire to make room (players leave only by retiring).
+     nation's row in a skill (the plan's growth runaway: rival nations never change). From 30 he declines, faster from 32. Until Stage 6a
+     he retired between 32 and 34 (HC.retire) and two or three academy players (19 to 21) joined each close season; on Kids it is still so
+     (src/coach.js hcYearEnd), and the academy still fills the pool when it runs short (hcAcademy).
    - Your coaching (Head Coach v2 Stage 3, the owner's decisions of 21 Dec 2026): the year's growth rate x (1 + 0.10 sp/st + 0.05 sw/st), his
      starts under Play (sp) and Watch (sw) over all his starts (hcGrowth), before his potential and the cap: faster, never higher. Each man
      keeps last year's change (dl) and the part of it his coaching gave (dc), shown as "From Your Coaching: +1 Pace".
-   - Kids (kidsLevel): no knocks, and nobody is ever Spent.
+   - Kids (kidsLevel): no knocks, and nobody's run counts, so nobody is ever Tired or Spent.
+   - The Under-20s and retirement (Head Coach v2 Stage 6a, the owner's decisions of 21 Dec 2026; the plan's PR 4, docs/head-coach/). Each
+     helper takes a job (any object with seed, year, nid, pool and youth), so club mode can use them as they are:
+     - youthIntake(job, { n, potLo, potHi, row, nat, avoid }): young players aged 17 or 18 into the job's Under-20s (job.youth, at most HC.u20.max,
+       8, kept outside the pool), at the shirts the pool and the list are thinnest at, HC.u20.gap (0.8) of a pip under the shirt's players
+       now, with a potential of potLo to potHi (pz, kept: the scout's stars read it, hcYouthStars). Drawn from the job's own seed and year;
+       never a name in the pool, the list or avoid (the names of those just retired).
+     - youthPromote(job, ids, { rel, left }): up to HC.u20.promote (3) of them into the pool, while it has room (HC.max); one paired in rel
+       ([[his id, a senior's id]], the owner's "Offer a swap" of 22 Dec 2026) releases that senior from the pool as he joins, so a full
+       pool still takes him (those released pushed to left).
+     - retireRoll(player, seed): whether a player retires at the end of the season he is about to play, from his hidden peak age (pk, 31 to
+       33, from the job's seed and his id, hcPeakOf): 35% after the season he plays at pk (he goes at pk+1), 60% after pk+1, always after
+       pk+2, and nobody plays past HC.last (35). Rolled a season ahead: it is his warning (rt), "Thinking of Retiring".
+     An Under-20 grows HC.u20.grow (1.5) times as fast as an uncapped senior (hcDevelop's more).
    ========================================================= */
 const HC = {
   pool:21, perShirt:3, squad:12, xi:7, max:24,        // the pool, three a shirt; the squad for a window; the seven; the most the pool may hold after an academy intake
@@ -34,7 +54,9 @@ const HC = {
   top:0.15,                                           // where the row is the engine's 5, a fresh first seven blends to this under it (in form, with a captain, back at 5): every man at 99 otherwise
   form:[-0.08, 0, 0.08],                              // a man's ability by form: down, level, up
   played:{ res:3, step:4 },                           // form from a played Test: his count against the seven's mean, the result's weight, and how far from it moves him
-  fit:[0, -0.15, -0.35],                              // by fitness: Fresh, Tired, Spent
+  fit:[0, -0.08, -0.2],                               // by fitness: Fresh, Tired, Spent (about 1 and 3 rating points: slight, the owner's decision of 21 Dec 2026)
+  run:[3, 4],                                         // his starts in a row (rs) that make him Tired, then Spent: Tired means his next start would be his 4th running
+  rest:[0, 5, 8],                                     // Pick For Me rests a Tired man for a fresh one within 5 rating points at that shirt, a Spent one within 8
   out:{ alt:0.1, unit:0.25, far:0.5 },                // out of position: at his second shirt, elsewhere in his unit, in the other unit (Stamina never)
   captain:0.04, mood:0.04,                            // the captain's lift on every ability; the mood's at its best (or worst)
   knock:0.04,                                         // the chance a starter takes a knock in a Test: out of the next one, Spent (never on Kids)
@@ -43,7 +65,9 @@ const HC = {
   over:1,                                             // the most a man may grow above the nation's row in a skill, in pips
   dev:{ pts:4, rate:[1, 2, 3], prime:0.5, starts:3, decline:[3, 1, 0, 0, 2], late:32 },   // a year's growth under 24, skill points a skill on average (spread by his shirt's weights; prime: the share from 24 to 29); 1x, 2x, 3x; the starts for 3x; the decline from 30 by skill, doubled from late
   peak:24, old:30,                                    // growth until peak, decline from old
-  retire:{ 32:0.35, 33:0.6, 34:1 },                   // the chance he retires at each age at the close season (34 always)
+  retire:{ 32:0.35, 33:0.6, 34:1 },                   // the chance he retires at each age at the close season (34 always): Kids only since Stage 6a
+  pk:[31, 33], quit:[0.35, 0.6], last:35,             // Stage 6a: a player's hidden peak age; the chance he retires after the season he plays at pk and at pk+1 (always after pk+2); the oldest anyone plays
+  u20:{ max:8, intake:3, promote:3, ages:[17, 18], out:21, pot:[60, 120], gap:0.8, grow:1.5, start:4, stars:[85, 110] },   // the Under-20s: the list's most, a close season's intake, the most promoted, the intake's ages, the age they must be promoted by, potential, a pip under, growth, a new job's list, the scout's two and three stars
   academy:[2, 3], youth:[19, 21],                     // academy players a close season, and their ages
   caps:[25, 50, 75, 100],                             // the caps the news marks
   grow:{ play:0.10, watch:0.05 },                     // the year's growth rate for each start under Play and under Watch, over all his starts (hcGrowth): Instant adds nothing
@@ -162,9 +186,12 @@ const hcCap = (row, pos, i) => Math.round(Math.min(99, hcPts(Math.min(5, row[i] 
    (sp) and under Watch (sw), last close season's change in each skill (dl) and the part of it his coaching gave (dc), and his Tests' tallies
    (t: tries, tackles, goals, player of the match). Stage 4's: his starts in a row (rs), for a season's tiredness in the match model
    (src/coach-model.js HCM.load). */
-const hcManNew = () => ({ sp:0, sw:0, dl:[0, 0, 0, 0, 0], dc:[0, 0, 0, 0, 0], t:[0, 0, 0, 0], rs:0 });
+const hcManNew = () => ({ sp:0, sw:0, dl:[0, 0, 0, 0, 0], dc:[0, 0, 0, 0, 0], t:[0, 0, 0, 0], rs:0, rt:false });   // Stage 6a: rt, his warning (retiring at the end of this season)
+/* Stage 6a: a player's hidden peak age, HC.pk's 31 to 33, from the job's seed and his id alone, so a save from before it gets the same one
+   (cleanCoach) and no other draw moves. */
+const hcPeakOf = (seed, id) => HC.pk[0] + Math.floor(hcRng(((seed >>> 0) ^ Math.imul(id + 1, 0x27D4EB2F)) >>> 0)()*(HC.pk[1] - HC.pk[0] + 1));
 function hcManMake(R, o) {
-  const m = { id:o.id, s:o.s, age:o.age, pos:o.pos, alt:0, sk:o.sk, pot:o.pot, caps:o.caps, form:0, fit:0, knock:false, st:0, ...hcManNew() };
+  const m = { id:o.id, s:o.s, age:o.age, pos:o.pos, alt:0, sk:o.sk, pot:o.pot, caps:o.caps, form:0, fit:0, knock:false, st:0, ...hcManNew(), pk:o.pk ?? HC.pk[1] };
   if (R() < 0.6) { const alts = HC_ALT[o.pos]; m.alt = alts[Math.floor(R()*alts.length)]; }
   return m;
 }
@@ -177,7 +204,7 @@ function hcPoolNew(nat, seed) {
   for (let s = 1; s <= HC.xi; s++) {
     const sk = HC_KEYS.map((k, i) => hcPts(row[i] + HC_PROFILE[s][i]) + (R()*6 - 3));
     const age = hcInt(R, 25, 30);
-    first.push(hcManMake(R, { id:++id, s:hcNameDraw(R, nat.id, used), age, pos:s, sk, pot:hcInt(R, 0, 10), caps:Math.max(8, (age - 21)*6 + hcInt(R, -6, 10)) }));
+    first.push(hcManMake(R, { id:++id, s:hcNameDraw(R, nat.id, used), age, pos:s, sk, pot:hcInt(R, 0, 10), caps:Math.max(8, (age - 21)*6 + hcInt(R, -6, 10)), pk:hcPeakOf(seed, id) }));
   }
   HC_KEYS.forEach((k, i) => {                          // each ability's own shirt (HC_LEAD) keeps the seven's best of it: a man's jitter never puts the
     const L = first[HC_LEAD[i] - 1], top = first.reduce((a, m) => (m.sk[i] > a.sk[i] ? m : a), L);   // centre above the wing for pace, nor at the engine's ceiling the
@@ -192,7 +219,7 @@ function hcPoolNew(nat, seed) {
       const sk = top.sk.map((v, i) => clamp(Math.round(v - HC.gap[r]*98/4 + (R()*6 - 3)), 1, Math.min(99, hcCap(row, s, i))));
       const pot = young ? hcInt(R, 60, 100) : age < HC.peak + 1 ? hcInt(R, 20, 45) : hcInt(R, 0, 8);   // in skill points, all five together
       const caps = young ? (R() < 0.6 ? 0 : hcInt(R, 1, 3)) : hcInt(R, 0, 4) + Math.max(0, age - 22)*hcInt(R, 1, 3);
-      men.push(hcManMake(R, { id:++id, s:hcNameDraw(R, nat.id, used), age, pos:s, sk, pot, caps }));
+      men.push(hcManMake(R, { id:++id, s:hcNameDraw(R, nat.id, used), age, pos:s, sk, pot, caps, pk:hcPeakOf(seed, id) }));
     }
   }
   return { men, nid:id };
@@ -202,15 +229,25 @@ const hcFirstSeven = men => Array.from({ length:HC.xi }, (_, i) => men.filter(m 
 
 /* ---------- Pick For Me ---------- */
 const hcFree = m => !!m && !m.knock;                  // a man who can be picked for the next Test
-/* The seven from these men: each shirt's own best first, then the rest by rating at the shirt, then any swap of two that helps. */
-function hcPickSeven(men) {
+/* His fitness from his run of starts in a row (rs): Fresh, Tired at HC.run[0], Spent from HC.run[1]. */
+const hcFitOf = rs => ((rs | 0) >= HC.run[1] ? 2 : (rs | 0) >= HC.run[0] ? 1 : 0);
+/* What Pick For Me reads him as at a shirt: his rating there today, less HC.rest when he is Tired or Spent, so a fresh man close to him
+   plays and he rests. Who is picked only: the side plays at their ratings (hcBlend). */
+const hcPickVal = (m, shirt, rest = true) => hcRating(m, shirt) - (rest ? HC.rest[clamp(m.fit | 0, 0, 2)] : 0);
+/* The seven from these men: each shirt's own best first, then the rest by rating at the shirt, then any swap of two that helps, each man
+   read as Pick For Me reads him (hcPickVal: a tired man rested where cover is close). rest false (a window's last Test, hcLastTest): no
+   margin, each man at his rating today, Tired and Spent costs and all. A rest is worth its margin only for the Tests after it (a Tired man
+   played on is Spent next time, his run going on); after a window's last Test everyone is Fresh again anyway (the review of 22 Dec 2026:
+   a Tired 87 benched for an 84 in a Test with nothing after it). val: how a man is read at a shirt, a club's its own (clubPickSeven,
+   src/club.js). */
+function hcPickSeven(men, rest = true, val = hcPickVal) {
   const can = men.filter(hcFree), xi = Array(HC.xi).fill(null), taken = new Set();
   for (let s = 1; s <= HC.xi; s++) {
-    const own = can.filter(m => m.pos === s && !taken.has(m.id)).sort((a, b) => hcRating(b, s) - hcRating(a, s))[0];
+    const own = can.filter(m => m.pos === s && !taken.has(m.id)).sort((a, b) => val(b, s, rest) - val(a, s, rest))[0];
     if (own) { xi[s - 1] = own; taken.add(own.id); }
   }
   for (let s = 1; s <= HC.xi; s++) if (!xi[s - 1]) {
-    const best = can.filter(m => !taken.has(m.id)).sort((a, b) => hcRating(b, s) - hcRating(a, s))[0];
+    const best = can.filter(m => !taken.has(m.id)).sort((a, b) => val(b, s, rest) - val(a, s, rest))[0];
     if (best) { xi[s - 1] = best; taken.add(best.id); }
   }
   for (let pass = 0; pass < 3; pass++) {               // a swap with a man left out, or between two shirts, that adds up to more
@@ -220,7 +257,7 @@ function hcPickSeven(men) {
       for (const m of can) {
         if (m === cur) continue;
         const at = xi.indexOf(m);
-        const now = hcRating(cur, s) + (at >= 0 ? hcRating(m, at + 1) : 0), then = hcRating(m, s) + (at >= 0 ? hcRating(cur, at + 1) : 0);
+        const now = val(cur, s, rest) + (at >= 0 ? val(m, at + 1, rest) : 0), then = val(m, s, rest) + (at >= 0 ? val(cur, at + 1, rest) : 0);
         if (then > now) { xi[s - 1] = m; if (at >= 0) xi[at] = cur; better = true; break; }
       }
     }
@@ -247,8 +284,32 @@ function hcKickers(xi) {
     .sort((x, y) => y.a - x.a || HC_W.kicking[y.shirt - 1] - HC_W.kicking[x.shirt - 1] || x.m.id - y.m.id).map(x => ({ m:x.m, shirt:x.shirt, v:Math.round(hcPts(x.a)) }));
 }
 const hcPickKicker = xi => (hcKickers(xi)[0] || {}).m || null;
-/* The two or three men a shirt can have from these, best first (the team sheet's shirt picker). */
-const hcShirtMen = (men, shirt, n = 3) => men.filter(hcFree).sort((a, b) => hcRating(b, shirt) - hcRating(a, shirt)).slice(0, n);
+/* The men a shirt can have from these, best first, with nobody knocked (n of them; every one by default). */
+const hcShirtMen = (men, shirt, n = Infinity) => men.filter(hcFree).sort((a, b) => hcRating(b, shirt) - hcRating(a, shirt)).slice(0, n);
+/* The match-day sheet's places (src/ui-coach.js; the owner, 22 Dec 2026: "Show a formation with players and the subs bench ... Hunting which
+   subs or players can play in that position"): where the player picked up (id) can go, and what each place is worth. xi: the seven by shirt,
+   bench: the rest of the 12. For a starter, every other shirt (the two trade shirts) and every bench player who can come on for them (at
+   their shirt); for a bench player, the seven shirts (the starter there goes to the bench). Nobody knocked moves on, nor is a place offered
+   to them. Each place: { id, shirt, show, d, tier }: id the player there now, shirt the shirt in question (where the one picked up would go,
+   or for a bench player coming on, the starter's own), show the rating at it today of whoever would wear it (the one picked up, or the
+   bench player coming on), d the change for the side in rating points (both shirts counted), tier 'best' for the most d, 'poor' 4 or more
+   worse, else 'ok'. [] when nothing can move. */
+function hcPlaces(xi, bench, id) {
+  const at = xi.findIndex(m => m && m.id === id) + 1, me = at ? xi[at - 1] : bench.find(m => m && m.id === id), out = [];
+  if (!me || !hcFree(me)) return out;
+  if (at) {
+    for (let n = 1; n <= HC.xi; n++) {
+      const o = xi[n - 1]; if (n === at || !o) continue;
+      out.push({ id:o.id, shirt:n, show:hcRating(me, n), d:hcRating(me, n) + hcRating(o, at) - hcRating(me, at) - hcRating(o, n) });
+    }
+    for (const b of bench) if (hcFree(b)) out.push({ id:b.id, shirt:at, show:hcRating(b, at), d:hcRating(b, at) - hcRating(me, at) });
+  } else {
+    for (let n = 1; n <= HC.xi; n++) { const o = xi[n - 1]; if (o) out.push({ id:o.id, shirt:n, show:hcRating(me, n), d:hcRating(me, n) - hcRating(o, n) }); }
+  }
+  const best = Math.max(...out.map(p => p.d));
+  for (const p of out) p.tier = p.d === best ? 'best' : p.d <= -4 ? 'poor' : 'ok';
+  return out;
+}
 
 /* ---------- after a Test ---------- */
 /* Form from a Test: his tries, goals and tackles (pressCredit's count, src/career-path.js, in a played Test; the match model's, in one it
@@ -266,17 +327,16 @@ function hcFormPlayed(xi, stats, result) {            // result: 1 won, 0 drawn,
   const n = xi.filter(Boolean).length, mean = n ? pts.reduce((a, v, i) => a + (xi[i] ? v : 0), 0)/n : 0;
   xi.forEach((m, i) => { if (!m) return; const s = pts[i] - mean + HC.played.res*result; hcFormStep(m, s >= HC.played.step ? 5 : s <= -HC.played.step ? 1 : 3); });
 }
-/* Fitness: each start costs a step, a man in the squad left out gets one back. Knocks: the ones from the last Test are served; each
-   starter then has HC.knock of a new one (none on Kids, and nobody Spent there), and none in a window's last Test (more false): the break
-   before the next window serves every knock (hcRest), so the news line that he misses the next Test would not be true. Returns the men
-   knocked. */
+/* Fitness after a Test, from each man's run of starts in a row (hcFitOf; hcRecord has moved the runs on): one start never tires a man, and
+   a Test off makes him Fresh again (the team sheet's review, 22 Dec 2026: before, each start cost a step and a Test off gave back only one,
+   so one Test left almost a whole seven Tired). On Kids nobody's run counts, so everyone is Fresh. Knocks: the ones from the last Test are
+   served; each starter then has HC.knock of a new one (none on Kids), and none in a window's last Test (more false): the break before the
+   next window serves every knock (hcRest), so the news line that he misses the next Test would not be true. A knock is out of the next
+   Test only: it no longer makes him Spent, missing the Test is his rest. Returns the men knocked. */
 function hcFitness(squad, xi, more = true) {
-  const kids = typeof kidsLevel === 'function' && kidsLevel(), top = kids ? 1 : 2, knocked = [];
-  for (const m of squad) {
-    m.knock = false;
-    if (xi.includes(m)) m.fit = Math.min(top, m.fit + 1); else m.fit = Math.max(0, m.fit - 1);
-  }
-  if (!kids && more) for (const m of xi) if (rnd() < HC.knock) { m.knock = true; m.fit = 2; knocked.push(m); }
+  const kids = typeof kidsLevel === 'function' && kidsLevel(), knocked = [];
+  for (const m of squad) { m.knock = false; m.fit = kids ? 0 : hcFitOf(m.rs); }
+  if (!kids && more) for (const m of xi) if (rnd() < HC.knock) { m.knock = true; knocked.push(m); }
   return knocked;
 }
 const hcRest = men => { for (const m of men) { m.fit = 0; m.knock = false; m.rs = 0; } };   // between windows: every man fresh, every knock served, no run of starts
@@ -314,12 +374,12 @@ function hcGrow(m, row, mult) {
 }
 /* A year on for one man: his growth (or decline) by age and starts, then a year older. His change in each skill is kept for his sheet and
    the close season's list (dl), and the part of it his coaching gave (dc: the same year grown again at today's rate, the difference, never
-   more than he grew). */
-function hcDevelop(m, row) {
-  const before = m.sk.slice(), mult = hcGrowth(m);
+   more than he grew). more: a rate on top that is not the coaching's (an Under-20's HC.u20.grow, Stage 6a). */
+function hcDevelop(m, row, more = 1) {
+  const before = m.sk.slice(), mult = hcGrowth(m)*more;
   let plain = null;
   if (m.age < HC.old) {
-    if (mult > 1) { const c = { ...m, sk:m.sk.slice() }; hcGrow(c, row, 1); plain = c.sk; }
+    if (mult > more) { const c = { ...m, sk:m.sk.slice() }; hcGrow(c, row, more); plain = c.sk; }
     hcGrow(m, row, mult);
   } else {
     const x = m.age >= HC.dev.late ? 2 : 1;
@@ -329,10 +389,10 @@ function hcDevelop(m, row) {
   m.dc = m.sk.map((v, i) => (plain ? Math.max(0, Math.min(v - plain[i], m.dl[i])) : 0));
   m.age++; m.st = 0; m.sp = 0; m.sw = 0; m.form = 0; m.fit = 0; m.knock = false; m.rs = 0;
 }
-const hcRetires = m => rnd() < (m.age >= 34 ? 1 : HC.retire[m.age] || 0);
-/* Academy players: young men at the shirts the pool is thinnest at, a pip under the shirt's men now, with the most to come. */
+/* Academy players: young men at the shirts the pool is thinnest at, a pip under the shirt's men now, with the most to come. Since Stage 6a
+   only where the pool runs short (src/coach.js hcNewYear), and on Kids as before. Never a name the Under-20s have. */
 function hcAcademy(hc, nat, n) {
-  const R = hcRng((hc.seed ^ Math.imul(hc.year + 1, 2654435761)) >>> 0), row = hcRow(nat), used = new Set(hc.pool.map(m => hcNameKey(m.s))), out = [];
+  const R = hcRng((hc.seed ^ Math.imul(hc.year + 1, 2654435761)) >>> 0), row = hcRow(nat), used = new Set(hc.pool.concat(hc.youth || []).map(m => hcNameKey(m.s))), out = [];
   for (let j = 0; j < n; j++) {
     const count = s => hc.pool.filter(m => m.pos === s).length;
     const shirt = [1, 2, 3, 4, 5, 6, 7].sort((a, b) => count(a) - count(b) || a - b)[0];
@@ -342,8 +402,71 @@ function hcAcademy(hc, nat, n) {
       return clamp(Math.round(at - 0.7*98/4 + (R()*6 - 3)), 1, hcCap(row, shirt, i));
     });
     const m = hcManMake(R, { id:++hc.nid, s:hcNameDraw(R, nat.id, used), age:hcInt(R, HC.youth[0], HC.youth[1]), pos:shirt, sk, pot:hcInt(R, 70, 110), caps:0 });
+    m.pk = hcPeakOf(hc.seed, m.id);
     m.yr = hc.year + 1;
     hc.pool.push(m); out.push(m);
+  }
+  return out;
+}
+
+/* ---------- the Under-20s and retirement (Stage 6a) ---------- */
+/* A job's own stream for a year's close season (its intake, its warnings, its Under-20s' season): its seed and the year, so Skip Ahead and a
+   save give the same every time. y 0 is a new job's (its first list and first warnings). */
+const hcYearSeed = (job, y) => ((job.seed >>> 0) ^ Math.imul((y | 0) + 7, 0x85EBCA6B) ^ 0x6A5D39E1) >>> 0;
+/* The chance a player retires at the end of the season he is about to play, at his age now (HC.pk, HC.quit, HC.last). */
+function hcRetireOdds(m) {
+  const pk = Number.isInteger(m.pk) ? m.pk : HC.pk[1], a = m.age;
+  return a >= HC.last || a >= pk + 2 ? 1 : a === pk + 1 ? HC.quit[1] : a === pk ? HC.quit[0] : 0;
+}
+/* Whether he retires at the end of the season he is about to play: one draw of its own from the seed and his id, so the same player in the
+   same year is always the same answer. */
+function retireRoll(m, seed) {
+  const p = hcRetireOdds(m);
+  return p >= 1 || (p > 0 && hcRng(((seed >>> 0) ^ Math.imul(m.id + 1, 0x9E3779B1)) >>> 0)() < p);
+}
+/* The scout's stars for a young player (1 to 3) from his potential as he joined the Under-20s (pz): a rough guess at 17, closer each year,
+   exact at 20 (his id shifts it, as hkPotOf's). A player without pz (a senior) has none here: 0. */
+function hcYouthStars(m) {
+  if (!m || !Number.isFinite(m.pz)) return 0;
+  const left = Math.max(0, HC.u20.out - 1 - m.age), x = m.pz + (((m.id*37) % 21) - 10)*1.5*left/3;
+  return x >= HC.u20.stars[1] ? 3 : x >= HC.u20.stars[0] ? 2 : 1;
+}
+/* Young players into a job's Under-20s: o = { n, potLo, potHi, row, nat, ages, seed }. n at most the room left (HC.u20.max), each at the
+   shirt the pool and the list together are thinnest at, HC.u20.gap of a pip under the shirt's players in the pool now (the side's row where
+   it has none), never past the cap; a name nobody in the pool or the list has. Returns those added. */
+function youthIntake(job, o = {}) {
+  if (!Array.isArray(job.youth)) job.youth = [];
+  const n = Math.max(0, Math.min(o.n ?? HC.u20.intake, HC.u20.max - job.youth.length)), row = o.row, out = [];
+  const ages = o.ages || HC.u20.ages, lo = o.potLo ?? HC.u20.pot[0], hi = o.potHi ?? HC.u20.pot[1];
+  const R = hcRng((o.seed ?? hcYearSeed(job, job.year)) ^ 0x2F6B), used = new Set(job.pool.concat(job.youth).map(m => hcNameKey(m.s)).concat((o.avoid || []).map(hcNameKey)));   // avoid: names not to reuse (the year's retired)
+  for (let j = 0; j < n; j++) {
+    const count = s => job.pool.filter(m => m.pos === s).length + job.youth.filter(m => m.pos === s).length;
+    const shirt = [1, 2, 3, 4, 5, 6, 7].sort((a, b) => count(a) - count(b) || a - b)[0];
+    const same = job.pool.filter(m => m.pos === shirt);
+    const sk = HC_KEYS.map((k, i) => {
+      const at = same.length ? same.reduce((a, m) => a + m.sk[i], 0)/same.length : hcPts(row[i] + HC_PROFILE[shirt][i]);
+      return clamp(Math.round(at - HC.u20.gap*98/4 + (R()*6 - 3)), 1, hcCap(row, shirt, i));
+    });
+    const pot = hcInt(R, lo, hi), id = ++job.nid;
+    const m = hcManMake(R, { id, s:hcNameDraw(R, o.nat, used), age:hcInt(R, ages[0], ages[1]), pos:shirt, sk, pot, caps:0, pk:hcPeakOf(job.seed, id) });
+    m.pz = pot;
+    job.youth.push(m); out.push(m);
+  }
+  return out;
+}
+/* Up to HC.u20.promote of the Under-20s (by id, in the order given) into the pool, while it has room (HC.max): each keeps his skills,
+   potential and stars (pz), with his first year in the squad (yr) the next. o.rel ([[his id, a senior's id]]): the senior paired with him
+   leaves the pool as he joins (the swap, 22 Dec 2026), into o.left when given, so he is promoted with the pool full. Returns those moved. */
+function youthPromote(job, ids, o = {}) {
+  const out = [], max = o.max ?? HC.max, rel = new Map((Array.isArray(o.rel) ? o.rel : []).filter(p => Array.isArray(p) && p.length === 2));
+  for (const id of Array.isArray(ids) ? ids : []) {
+    if (out.length >= HC.u20.promote) break;
+    const at = (job.youth || []).findIndex(m => m.id === id), s = rel.has(id) ? job.pool.findIndex(m => m.id === rel.get(id)) : -1;
+    if (at < 0 || job.pool.length - (s >= 0 ? 1 : 0) >= max) continue;
+    if (s >= 0) { const g = job.pool.splice(s, 1)[0]; if (Array.isArray(o.left)) o.left.push(g); }
+    const m = job.youth.splice(at, 1)[0];
+    m.yr = o.yr ?? job.year + 1; m.rt = false;
+    job.pool.push(m); out.push(m);
   }
   return out;
 }

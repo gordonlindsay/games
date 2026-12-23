@@ -19,7 +19,8 @@
 //   7. speed: under 2 ms a match (a Mac's)
 //   8. G9 (the design doc): a 12-year all-Instant run for six nations over 50 seeds, each nation's finishing place and the blend against
 //      its row; the model no further from rating rank than simMatch was (pinned below), the blend unchanged (the growth engine's); and
-//      Skip Ahead's balance no easier: your win share over the 12 years, and over years 3 to 12, within a point and a half of simMatch's
+//      Skip Ahead's balance: your win share over the 12 years, and over years 3 to 12, within a point and a half of the level the owner
+//      accepted on 22 Dec 2026 (54.0%, against simMatch's 51.3%: good selection should pay off), each nation within three points of its own
 //   9. money stays out: src/coach-model.js reads no field named funds, wage, staff, ground, board or ledger, and draws nothing from rnd or
 //      Math.random (comments aside)
 // node tools/coach-model.mjs       (VERBOSE=1 lists every check)
@@ -176,8 +177,11 @@ const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, sid
     settings.kids = false; settings.diff = 1; H.end(); H.start({ nat, cat:'men', seed }); H.announce();
     for (let r = 0; r < 4; r++) H.sim();
     settings.kids = true; settings.diff = 0;
+    // (22 Dec 2026, the match-day sheet) Pick For Me now rests a man Tired on his 3rd start running when cover is close, so a run of four
+    // comes up only now and then: one of the seven is given it by hand when none has it
+    const j0 = H.get(), xi0 = H.sheet(j0).xi;
+    if (!xi0.some(id => H.man(j0, id).rs > 3)) H.man(j0, xi0[0]).rs = 4;
     const snap = JSON.stringify(H.get());
-    if (!H.sheet(H.get()).xi.some(id => H.man(H.get(), id).rs > 3)) continue;
     H.set(H.clean(JSON.parse(snap))); const a = H.sim();
     const j2 = JSON.parse(snap); for (const m of j2.pool) m.rs = 0; H.set(H.clean(j2)); const b = H.sim();
     tried++; if (canon({ ...a, sides:null }) !== canon({ ...b, sides:null })) differ++;
@@ -276,7 +280,7 @@ const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, sid
 // blend's drift is the growth engine's, not the model's. So: the model no further from rating rank than simMatch, the order kept at the
 // ends, the blend unchanged.
 {
-  const OFF = { world:false, star:false, captain:false, target:false };
+  const OFF = { world:false, star:false, captain:false, target:false, youth:false };
   const PIN = { IRE:2.69, FRA:3.01, ENG:3.84, SCO:2.59, WAL:4.11, ITA:3.72 }, PIN_BLEND = { IRE:0.2, FRA:0.215, ENG:0.193, SCO:0.243, WAL:0.265, ITA:0.286 };
   const six = Object.keys(PIN), rate = Object.fromEntries(six.map(id => [id, X.rateOf(X.natPlays('men').find(t => t.id === id))]));
   const rank = Object.fromEntries(six.map(id => [id, 1 + six.filter(o => rate[o] > rate[id]).length + (six.filter(o => rate[o] === rate[id]).length - 1)/2]));
@@ -305,13 +309,21 @@ const simShare = (A, B, n = 20000, home = false) => {   // today's simMatch, sid
   ok(six.filter(id => Math.abs(out[id].place - rank[id]) <= 0.5).length >= six.filter(id => Math.abs(PIN[id] - rank[id]) <= 0.5).length, `G9 within 0.5 of rating rank: ${six.filter(id => Math.abs(out[id].place - rank[id]) <= 0.5).join(', ') || 'none'} (simMatch: ${six.filter(id => Math.abs(PIN[id] - rank[id]) <= 0.5).join(', ') || 'none'})`);
   const top = (out.IRE.place + out.FRA.place)/2, bottom = (out.WAL.place + out.ITA.place)/2;
   ok(top + 1 < bottom, `the top-rated pair finish above the bottom pair: ${top.toFixed(2)} against ${bottom.toFixed(2)}`);
-  // Skip Ahead's balance (the brief: no easier than before). simMatch's, the same run on the build before Stage 4: your win share 46.6% in
-  // years 1 and 2, 52.2% in years 3 to 12, 51.3% over the 12 (IRE 59.2, FRA 55.4, ENG 46.0, SCO 59.1, WAL 40.7, ITA 46.8). The review of
-  // 22 Dec 2026 found 57.2% in years 3 to 12, from your seven's stars at their first size; stars on rivals come only at a row of 5
-  const PIN_WON = { early:0.466, late:0.522, all:0.513 }, PIN_NAT = { IRE:0.592, FRA:0.554, ENG:0.46, SCO:0.591, WAL:0.407, ITA:0.468 };
+  // Skip Ahead's balance. simMatch's, the same run on the build before Stage 4: your win share 46.6% in years 1 and 2, 52.2% in years 3
+  // to 12, 51.3% over the 12 (IRE 59.2, FRA 55.4, ENG 46.0, SCO 59.1, WAL 40.7, ITA 46.8); the brief asked for no easier than that. The
+  // review of 22 Dec 2026 found 57.2% in years 3 to 12, from your seven's stars at their first size; stars on rivals come only at a row of 5.
+  // The match-day sheet (fitness from a run of starts, Pick For Me resting the tired for close cover, the window's last Test played at full
+  // strength) raised it to 54.0% over the 12 (47.9% in years 1 and 2, 55.2% in 3 to 12; France 62.9, Wales 42.0). Stage 5 added nothing:
+  // the same run on its own gives 54.4% on the sheet with Stage 5 and without it, and 51.6% on Stage 5 with the old sheet (the review of
+  // 22 Dec 2026); here it reads 54.0 from the random draws the sections above leave behind. The owner saw it on 22 Dec 2026 and chose to
+  // keep it, because good selection should pay off: pinned here at that level, the model not retuned. Within 1.5 points over the 12 and in
+  // years 3 to 12, 2.5 in years 1 and 2 (fewer Tests), each nation within 3; simMatch's figures are printed beside them for the record.
+  const SIM_WON = { early:0.466, late:0.522, all:0.513 }, SIM_NAT = { IRE:0.592, FRA:0.554, ENG:0.46, SCO:0.591, WAL:0.407, ITA:0.468 };
+  const PIN_WON = { early:0.479, late:0.552, all:0.540 }, PIN_NAT = { IRE:0.604, FRA:0.629, ENG:0.475, SCO:0.615, WAL:0.42, ITA:0.491 };   // the owner's, 22 Dec 2026
   const sh = w => w[0]/w[1], whole = (won.early[0] + won.late[0])/(won.early[1] + won.late[1]);
   ok(Math.abs(whole - PIN_WON.all) <= 0.015 && Math.abs(sh(won.late) - PIN_WON.late) <= 0.015 && Math.abs(sh(won.early) - PIN_WON.early) <= 0.025,
-    `Skip Ahead's balance: your win share ${pc(whole)}% over 12 years (simMatch ${pc(PIN_WON.all)}%), ${pc(sh(won.early))}% in years 1 and 2 (${pc(PIN_WON.early)}%), ${pc(sh(won.late))}% in 3 to 12 (${pc(PIN_WON.late)}%); by nation ${six.map(id => `${id} ${pc(out[id].share)} (${pc(PIN_NAT[id])})`).join(', ')}`);
+    `Skip Ahead's balance at the level the owner kept on 22 Dec 2026: your win share ${pc(whole)}% over 12 years (pinned ${pc(PIN_WON.all)}%, simMatch ${pc(SIM_WON.all)}%), ${pc(sh(won.early))}% in years 1 and 2 (${pc(PIN_WON.early)}%, ${pc(SIM_WON.early)}%), ${pc(sh(won.late))}% in 3 to 12 (${pc(PIN_WON.late)}%, ${pc(SIM_WON.late)}%)`);
+  ok(six.every(id => Math.abs(out[id].share - PIN_NAT[id]) <= 0.03), `Skip Ahead's balance by nation, each within 3 points of its pin: ${six.map(id => `${id} ${pc(out[id].share)} (${pc(PIN_NAT[id])}, simMatch ${pc(SIM_NAT[id])})`).join(', ')}`);
   ok(six.every(id => Math.abs(out[id].blend - PIN_BLEND[id]) <= 0.03), `G9 the blend over the row, fresh and level: ${six.map(id => id + ' ' + out[id].blend.toFixed(3)).join(', ')} (unchanged within 0.03; within 0.25: ${six.filter(id => Math.abs(out[id].blend) <= 0.25).length} of 6)`);
 }
 

@@ -13,7 +13,7 @@
 //      Fresh at the club leaves the nation on its own calendar
 //   7. the save: both jobs round trip to the byte, broken fields are cleaned, a national-only save carries no via or base
 //   8. a national job started directly (Coach a Nation) is as it was: no Union Watch, no weave, its own Skip Ahead
-// node tools/club-call.mjs       (VERBOSE=1 lists every check; N=seeds for the Instant bot, 16 by default)
+// node tools/club-call.mjs       (VERBOSE=1 lists every check; N=seeds for the Instant bot, 80 by default: at 16 the median itself swung between 5 and 8)
 process.env.SEED ??= '7';
 const { T, reseed } = await import('./harness.mjs');
 const C = T.club, H = T.coach, X = T.teams, D = T.debug;
@@ -67,7 +67,7 @@ const firstCall = { strong:[], instant:[], down:[] };
     return null;
   };
   for (let seed = 1; seed <= 8; seed++) firstCall.strong.push(run(seed, 'strong', 6));
-  for (let seed = 1; seed <= Number(process.env.N || 16); seed++) firstCall.instant.push(run(100 + seed, 'instant', 12));
+  for (let seed = 1; seed <= Number(process.env.N || 80); seed++) firstCall.instant.push(run(100 + seed, 'instant', 12));
   for (let seed = 1; seed <= 4; seed++) firstCall.down.push(run(200 + seed, 'down', 12));
   ok(firstCall.strong.every(s => s != null && s >= 2 && s <= 3), `a strong club (70% wins) is called in seasons 2 to 3: ${firstCall.strong.join(',')}`);
   const got = firstCall.instant.map(s => s ?? 13), m = median(got);

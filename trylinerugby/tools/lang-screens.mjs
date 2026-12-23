@@ -633,9 +633,18 @@ function pageScenes(T, H) {
       const HC = T.coach;
       home(); click('b-manage'); await cap('manage', 's-manage'); click('mg-nation'); await cap('new', 's-coach-new');   // Manage's choice first (Club 2) click($('hk-cat').children[1]); await cap('new-women', 's-coach-new'); click($('hk-cat').children[0]);
       click('hk-go'); await cap('hub', 's-coach'); click('hk-play'); await cap('squad-day', 's-coach-squad'); click('hq-go'); await cap('hub-tests', 's-coach');
-      click('hk-play'); await cap('sheet', 's-coach-sheet'); HC.shirtTap(6); await cap('sheet-shirt', 'hz-panel'); HC.shirtTap(8); await cap('sheet-kicker', 'hz-panel'); HC.shirtTap(0);
+      // the match-day sheet (22 Dec 2026): idle; a player picked up, the places lit and the tray; a bench player compared; the goal kicker's
+      // chooser; a swap's note with Undo; Pick For Me's answer
+      click('hk-play'); await cap('sheet', 's-coach-sheet');
+      { const sh = HC.sheet(HC.get()), b = HC.bench(HC.get())[0].id;
+        HC.sheetTap(sh.xi[5]); await cap('sheet-picked', 's-coach-sheet'); HC.sheetTap(b); await cap('sheet-swapped', 'hz-note');
+        HC.sheetTap(b); await cap('sheet-compare', 'hz-tray'); HC.sheetCancel(); HC.sheetLead('k'); await cap('sheet-kicker', 's-coach-sheet'); HC.sheetCancel();
+        click('hz-auto'); await cap('sheet-auto', 'hz-note'); }
       click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go'); click('hk-table'); await cap('table', 's-coach-table');
       HC.squadOpen('view'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-player');
+      // the carried seven (the review of 22 Dec 2026): a seven of your own from the last Test and a knock covered, said on the pitch; a Tired player on their card
+      { const j = HC.get(), k0 = HC.HC.knock; HC.HC.knock = 0; HC.swapMen(HC.bench(j)[0].id, HC.sheet(j).xi[3]); HC.sim(); HC.HC.knock = k0;
+        if (HC.ahead(j)) { HC.man(j, HC.sheet(j).xi[1]).knock = true; HC.carry(j); const t = HC.man(j, HC.sheet(j).xi[0]), f0 = t.fit; t.fit = 1; HC.sheetOpen(); await cap('sheet-carried', 'hz-note'); await cap('sheet-carried-bench', 'hz-bench'); t.fit = f0; HC.hub(); } }
       while (HC.get().stage === 'tests') HC.sim(); HC.hub(); await cap('end', 's-coach-end');
       HC.advance(); HC.announce(); while (HC.get().stage === 'tests') HC.sim(); HC.advance(); HC.hub(); await cap('close', 's-coach-close');
       // on to year 4's World Cup through the game's own calls (newYear only at a close season: setting the year by hand left the job on year 3's
@@ -659,21 +668,21 @@ function pageScenes(T, H) {
       click(all('#hq-cols [data-id]')[0]); await cap('man-from-squad-day', 's-coach-player');
       click('hn-key'); await cap('key', 'm-hkey'); click('hk-keyclose');
       click('hn-rename'); await cap('man-rename', 'hn-name'); click('hn-rename'); click('hn-back');
-      HC.announce(); HC.sheetOpen(); await cap('sheet-legend', 'hz-legend'); click('hz-key'); await cap('key-from-sheet', 'm-hkey'); click('hk-keyclose');
+      HC.announce(); HC.sheetOpen(); await cap('sheet-bench', 'hz-bench'); click('hz-key'); await cap('key-from-sheet', 'm-hkey'); click('hk-keyclose');
       const j = HC.get(), s = HC.sheet(j), fly = HC.man(j, s.xi[4]), prop = HC.man(j, s.xi[0]);
       fly.fit = 1; fly.form = 1; prop.sk[1] = 96; prop.sk[4] = 90; prop.form = -1;   // today's reasons on the fly-half; Crunch earned and Engine close on the loosehead
-      HC.shirtTap(5); await cap('sheet-panel', 'hz-panel'); click(all('#hz-panel [data-player]')[0]); await cap('man-from-sheet', 's-coach-player');
-      click('hn-back'); await cap('sheet-back', 'hz-panel'); HC.shirtTap(1); click(all('#hz-panel [data-player]')[0]); await cap('man-traits', 's-coach-player');
+      HC.sheetTap(s.xi[4]); await cap('sheet-panel', 'hz-tray'); click(all('#hz-tray [data-player]')[0]); await cap('man-from-sheet', 's-coach-player');
+      click('hn-back'); await cap('sheet-back', 'hz-tray'); HC.sheetCancel(); HC.sheetTap(s.xi[0]); click(all('#hz-tray [data-player]')[0]); await cap('man-traits', 's-coach-player');
       if ($('hn-cap')) { click('hn-cap'); await cap('man-captain', 's-coach-player'); }
       const tight = HC.sheet(HC.get()).xi[2]; HC.swap(2, tight); HC.manOpen(tight, { to:'view' }); await cap('man-out-of-position', 's-coach-player');   // the tighthead at hooker
       HC.sheetOpen(); click('hz-sim');
       for (let g = 0; g < 4 && !all('#hr-news [data-player]')[0] && HC.get().stage === 'tests'; g++) { click('hr-go'); HC.sheetOpen(); click('hz-sim'); }   // Instant is seeded per fixture (Stage 2): a Test whose player of the match is theirs plays the same every time, so on to the next until one is ours
       const pom = all('#hr-news [data-player]')[0]; if (pom) { click(pom); await cap('man-from-result', 's-coach-player'); click('hn-back'); }
-      for (let g = 0; g < 60 && HC.get().stage !== 'close'; g++) { const st0 = HC.get().stage; if (st0 === 'squad') HC.announce(); else if (st0 === 'tests') HC.sim(); else if (st0 === 'done') { HC.get().pool.slice().sort((x, y) => y.caps - x.caps)[0].age = 34; HC.advance(); } else HC.advance(); }   // the most capped man 34 at the year's end, so he retires and his sheet shows
+      for (let g = 0; g < 60 && HC.get().stage !== 'close'; g++) { const st0 = HC.get().stage; if (st0 === 'squad') HC.announce(); else if (st0 === 'tests') HC.sim(); else if (st0 === 'done') { HC.get().pool.slice().sort((x, y) => y.caps - x.caps)[0].age = 35; HC.advance(); } else HC.advance(); }   // the most capped man 35 at the year's end (nobody plays past 35, Stage 6a), so he retires and his sheet shows
       HC.hub(); const ret = all('#hy-body [data-ret]')[0];
       if (ret) { click(ret); await cap('man-retired', 's-coach-player'); click('hn-back'); }
-      const kid = all('#hy-body [data-player]')[0];   // asked again: Back draws the close season afresh
-      if (kid) { click(kid); await cap('man-academy', 's-coach-player'); click('hn-back'); }
+      const kid = all('#hy-prog .hy-u20s [data-player]')[0];   // asked again: Back draws the close season afresh; an Under-20 (Stage 6a), where the academy's were
+      if (kid) { click(kid); await cap('man-under-20s', 's-coach-player'); click('hn-back'); }
       HC.end();
     },
     /* Head Coach, Stage 2 (21 Dec 2026): the hub's Skip Ahead, its choices and two of its summaries (one year with nothing stopping it, and
@@ -693,7 +702,7 @@ function pageScenes(T, H) {
     },
     /* Head Coach, Stage 3 (the owner's decisions of 21 Dec 2026): the half-time team talk on the break card and how it landed, the result's
        Full-Time Talk, A Quiet Word's list of the seven and the reaction, the close season's Progress list and a player's year on his sheet
-       with From Your Coaching */
+       with From Your Coaching; and (Stage 6b) the close season's Rivals, each kind of line */
     'head-coach-talks': async () => {
       const HC = T.coach, M = () => T.M;
       HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); click('hz-play');
@@ -706,10 +715,56 @@ function pageScenes(T, H) {
       click('hr-go');
       for (let g = 0; g < 200 && HC.get().stage !== 'close'; g++) { const j = HC.get(); if (j.stage === 'squad') HC.announce(); else if (j.stage === 'tests') HC.sim('play'); else HC.advance(); }   // the year under Play: the coaching's part shows
       HC.hub(); await cap('close-review', 's-coach-close');
+      // Stage 6b: the rivals a year on, every kind of line with the longest names (the screen's own render)
+      HC.get().report.world = [{ id:'NZL', k:'up', v:96 }, { id:'RSA', k:'down', v:90 }, { id:'ARG', k:'crop' }, { id:'AUS', k:'thin' }];
+      HC.hub(); document.querySelector('#hy-prog .hy-rivals').scrollIntoView({ block:'center' }); await cap('close-rivals', 's-coach-close');   // scrolled to the Rivals, under the buttons
       const best = HC.get().pool.filter(m => m.dc.some(Boolean)).sort((a, b) => b.dc.reduce((x, y) => x + y) - a.dc.reduce((x, y) => x + y))[0];
       const row = best && all('#hy-prog .hy-moves [data-player]').find(b => +b.dataset.player === best.id);
       if (!row) throw Error('no player whose coaching showed on the Progress list');
       click(row); await cap('man-growth', 's-coach-player');
+      HC.end();
+    },
+    /* Head Coach v2, Stage 6a (the owner's decisions of 21 Dec 2026): the close season with the Under-20s' season and Thinking of Retiring,
+       the list of eight under the buttons with a Last Chance row, three Promoted and the rest off, a warned player's sheet and an
+       Under-20's, Skip Ahead's five stops, and a skip stopped for a three-star youngster with its Promoted line; the swap (the owner's
+       decisions of 22 Dec 2026): Make Room over a full squad, scrolled to its end, who goes said under the list, and a skip's Released line */
+    'head-coach-youth': async () => {
+      const HC = T.coach, OFF = { world:false, star:false, captain:false, target:false, youth:false };
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 });
+      for (let g = 0; g < 400 && HC.get().stage !== 'close'; g++) { const j = HC.get(); if (j.stage === 'squad') HC.announce(); else if (j.stage === 'tests') HC.sim(); else HC.advance(); }
+      const j = HC.get(), warn = j.pool.slice().sort((a, b) => b.age - a.age || a.id - b.id)[0]; warn.rt = true;
+      while (j.youth.length < HC.HC.u20.max) HC.youthIntake(j, { n:1, row:HC.row(HC.nation(j)), nat:j.nat, seed:j.youth.length + 40 });
+      j.youth[0].age = HC.HC.u20.out;                    // one on his last chance
+      HC.hub(); await cap('close', 's-coach-close');
+      $('hy-prog').scrollIntoView(); await cap('close-list', 'hy-prog');
+      for (const m of j.youth.slice(0, 3)) HC.promoteTap(m.id);
+      await cap('close-promoted', 'hy-prog');
+      // the pool full (the review of Stage 6a): the rule says why every Promote is off
+      j.report.up = []; HC.academy(j, HC.nation(j), HC.HC.max - j.pool.length); HC.hub(); await cap('close-full', 's-coach-close');
+      $('hy-prog').scrollIntoView(); await cap('close-full-list', 'hy-prog');
+      // the swap: Promote with the squad full brings up Make Room, the warned (the oldest) first; one picked, who goes is said under the list
+      HC.promoteTap(j.youth[1].id); await cap('close-swap', ['m-hswap']);
+      $('hs-list').scrollTop = $('hs-list').scrollHeight; await cap('close-swap-end', ['m-hswap']);
+      HC.swapPick(warn.id); HC.promoteTap(j.youth[2].id); HC.swapPick(HC.releasable(j)[0].id);
+      $('hy-rel').scrollIntoView(); await cap('close-swapped', ['hy-prog', 'hy-rel']);
+      j.report.up = []; j.report.rel = [];
+      HC.manOpen(warn.id, { to:'close' }); await cap('man-retiring', 's-coach-player'); click('hn-back');
+      HC.manOpen(j.youth[4].id, { to:'close' }); await cap('man-under-20', 's-coach-player'); click('hn-back');
+      // the academy under the Under-20s (the review of Stage 6a): an older save's three, a row each, and Start Year's two said
+      j.pool.splice(0, j.pool.length - (HC.HC.pool - 2)); j.pool.push(warn); j.report.up = [];
+      j.report.academy = HC.academy(j, HC.nation(j), 3).map(m => m.id); j.pool.splice(0, 4); HC.hub(); await cap('close-academy', 's-coach-close');
+      all('#hy-prog .hy-acads')[0].scrollIntoView(); await cap('close-academy-list', 'hy-prog');
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:1 }); HC.hub(); click('hk-skip'); await cap('skip-stops', 's-coach-skip');
+      Object.assign(HC.skipState(), { to:4, stops:{ ...OFF, youth:true } }); HC.skipGo();
+      if (!HC.skipped() || !HC.skipped().stop || HC.skipped().stop.id !== 'youth') throw Error('no three-star youngster stopped the skip');
+      await cap('skip-youngster', 's-coach-skipped');
+      // a year skipped from a full squad's close season with a three-star youngster: Pick For Me releases a senior for him
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 });
+      for (let g = 0; g < 400 && HC.get().stage !== 'close'; g++) { const k = HC.get(); if (k.stage === 'squad') HC.announce(); else if (k.stage === 'tests') HC.sim(); else HC.advance(); }
+      const f = HC.get(); HC.academy(f, HC.nation(f), HC.HC.max - f.pool.length); f.report.up = []; f.report.rel = []; Object.assign(f.youth[0], { age:HC.HC.u20.out - 1, pz:150 });
+      HC.hub(); HC.skipOpen(); Object.assign(HC.skipState(), { to:1, stops:{ ...OFF } }); HC.skipGo();
+      if (!HC.skipped() || !(HC.skipped().released || []).length) throw Error('nobody released by Pick For Me');
+      await cap('skip-released', 's-coach-skipped');
       HC.end();
     },
     /* Club mode (Club 2, 22 Dec 2026): Manage's choice, a new club (another union, Women, Create Your Own Club), the club's hub, its team
@@ -724,7 +779,12 @@ function pageScenes(T, H) {
       click('cw-lnext'); await cap('new-league', 's-club-new'); click('cw-lprev');
       click(all('#cw-clubs [data-id="own"]')[0]); $('cw-name').value = 'Ashgrove Vale'; $('cw-name').dispatchEvent(new Event('input')); await cap('own', 's-club-new'); click('cw-back');
       click('cw-go'); await cap('hub', 's-club');
-      click('cb-play'); await cap('sheet', 's-coach-sheet'); click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go');
+      click('cb-play'); await cap('sheet', 's-coach-sheet');
+      // the match-day sheet at a club (23 Dec 2026): the bench's second page, a starter picked up with the bench best fit first, the Key
+      click('hz-next'); await cap('sheet-page', 'hz-bench'); HC.sheetTap(HC.sheet(CL.job).xi[4]); await cap('sheet-picked', 's-coach-sheet'); HC.sheetCancel(); click('hz-key'); await cap('sheet-key', 'm-hkey'); click('hk-keyclose');
+      click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go');
+      // your seven carried from the last game, a knock in it covered; then Pick For Me's again
+      { const j = CL.job, k0 = HC.HC.knock; HC.HC.knock = 0; HC.swapMen(HC.bench(j)[6].id, HC.sheet(j).xi[3]); HC.sim(); HC.HC.knock = k0; const m = HC.man(j, HC.sheet(j).xi[1]); m.knock = true; HC.carry(j); HC.sheetOpen(); await cap('sheet-carried', 'hz-note'); m.knock = false; HC.auto(); CL.hubOpen(); }
       click('cb-table'); await cap('table', 's-coach-table'); click('hkt-back');
       click('cb-info'); await cap('info', 's-club-info'); click('ci-back');
       click('cb-squad'); await cap('squad', 's-coach-squad'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-player'); click('hn-back'); click('hq-back');
@@ -768,6 +828,28 @@ function pageScenes(T, H) {
       CL.hubOpen(); await cap('close-both', 's-coach-close');
       j = two({ union:'CDN', county:null }); CL.hubOpen(); await cap('call-twelve', 's-club-call'); click(all('#cc-body [data-n]')[5]); await cap('call-twelve-pick', 's-club-call');
       CL.job = null; HC.set(null);
+    },
+    /* Head Coach v2, Stage 5, Watch (the owner's decisions of 21 Dec 2026): the team sheet's Play, Watch and Instant, the pitch from the
+       stand with the battles and the numbers, the speed, Tactics with a change made and a third refused, a battle's players, paused, half time
+       with the momentum line and the talk said, full time and the result's Full-Time Talk after it; then Kids, which has no Tactics */
+    'head-coach-watch': async () => {
+      const HC = T.coach, to = mode => { for (let i = 0; i < 4000 && HC.watchState() && HC.watchState().mode !== mode; i++) HC.watchFrame(0.5); };
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); $('hz-acts').scrollIntoView({ block:'end' }); await cap('sheet', ['s-coach-sheet', 'hz-watch']);
+      click('hz-watch'); for (let i = 0; i < 40; i++) HC.watchFrame(0.5); await cap('watching', ['s-coach-watch', 'hw-tac']);
+      HC.watchSpeed(); await cap('speed-normal', 'hw-speed'); HC.watchSpeed(); await cap('speed-fast', 'hw-speed'); HC.watchSpeed();
+      click('hw-tac'); await cap('tactics', ['s-coach-watch', 'hw-back']);
+      click(all('#hw-side [data-plan="wide"]')[0]); await cap('tactics-changed', 'hw-said');
+      click(all('#hw-side [data-plan="direct"]')[0]); click(all('#hw-side [data-plan="territory"]')[0]); await cap('tactics-refused', 'hw-said');
+      click('hw-back'); click(all('#hw-side [data-unit]')[1]); await cap('unit', ['s-coach-watch', 'hw-back']); click('hw-back');
+      click('hw-pause'); await cap('paused', 'hw-pause'); click('hw-pause');
+      to('half'); await cap('half-time', ['s-coach-watch', 'hw-chart']);
+      click('hw-tac'); await cap('half-tactics', ['s-coach-watch', 'hw-back']); click('hw-back');   // Tactics at the break: the break holds, Pause gone
+      click(all('#hw-side [data-talk]')[2]); await cap('half-talk-said', ['s-coach-watch', 'hw-go']);
+      click('hw-go'); to('full'); await cap('full-time', ['s-coach-watch', 'hw-chart']);
+      click('hw-go'); await cap('result', ['s-coach-result', 'hr-talk']);
+      HC.end(); st().kids = true; st().diff = 0; HC.start({ nat:'ENG', cat:'men', seed:5 }); HC.announce(); HC.sheetOpen(); click('hz-watch'); for (let i = 0; i < 40; i++) HC.watchFrame(0.5);
+      await cap('kids-watching', 's-coach-watch'); to('half'); await cap('kids-half-time', ['s-coach-watch', 'hw-go']);
+      st().kids = false; st().diff = 1; HC.end();
     },
     'career-hub': async () => {
       let cr = mk(); answered(cr); C.open(); await cap('start', 's-career'); rounds(cr, 2); answered(cr); C.open(); await cap('round-3', 's-career'); cr.trained = true; C.open(); await cap('trained', 's-career');
@@ -1101,6 +1183,7 @@ const pageNames = () => {
   const X = window.__tryline.teams, K = window.__tryline.cups, out = new Set(); const add = t => { for (const k of ['name', 'id', 'full', 'short', 'league']) if (t && typeof t[k] === 'string' && !(k !== 'id' && X.isNation(t))) out.add(t[k]); if (t && !X.isNation(t)) { out.add(X.listName(t)); for (const w of ['men', 'women', 'minis']) { const c = X.catTeam ? X.catTeam(t, w) : null; if (c && c.name) out.add(c.name); } } };
   for (const t of X.ALL_TEAMS) add(t); for (const t of X.NATIONAL.flat()) add(t); for (const t of window.__tryline.locker.LEGENDS || []) add(t);
   for (const c of window.__tryline.store.FAN_CLUBS || []) out.add(c.name);
+  for (const pool of Object.values((window.__tryline.coach && window.__tryline.coach.POOLS) || {})) for (const n of pool) out.add(n);   // Head Coach's made-up surnames (src/coach-names.js): a name in every language, as a side's is
   for (const w of ['men', 'women']) { const t = K.cupTourSide(w); if (t) out.add(t.id); }
   return [...out].filter(n => n && n.length > 1);
 };

@@ -57,3 +57,21 @@ Gordon's answers of 21 December 2026. They override "Club mode plan.md" and "Hea
 - Merge only when every check run is live-green on GitHub.
 - Build 18 and any TestFlight upload need the owner's word.
 - Never copy a commercial game's names, screens or look.
+
+## Answers of 22 December 2026
+- **Watch, half time:** the match waits for Second Half, as Play's break does, so the talk and a tactics change are never cut short.
+- **Tactics plans:** they may suit some sides a little (England's Kick for Territory against France is worth about 1.5 points). Keep that; do not flatten the plans.
+- **France on the Stage 4 model:** about 61% of Tests over 12 years, against 55% before. Fine as it is.
+- **Leaving a Test early:** your side's scoring stops for the rest of that half every time, not only when behind.
+- **Tap guard:** the mash rule stays at 0.6 seconds.
+- **The Quiet Word:** stays outside the +0.04 talks cap (it moves one player).
+- **Play's growth boost:** stays per player.
+- **Under-20s, full squad:** promoting a youngster when the squad is full (24) offers a swap: you choose a senior player to release, and Cancel leaves everything as it was. Skip Ahead makes room the same way, never releasing the captain.
+- **Under-20s on Kids:** the list pauses while Kids is on and resumes when it is off.
+- **Team sheet:** to be rebuilt as a formation with a bench, drag and drop or tap to swap, the players who can fill a shirt lit up, and a side-by-side stats comparison; Pick For Me must rest tired players; one Test must not tire a whole seven. Screenshots go to Gordon before it merges.
+
+## Answers of 23 December 2026
+
+- Rival nations can dip a few points below 78 (72 at the lowest), so the weaker ones fall as well as rise. This replaces the plan's "never below 78".
+- Club money is called Ovals: a made-up coin, never real currency.
+- On the team sheet, where two or more of two players' skills match, the comparison shows their age and potential instead.

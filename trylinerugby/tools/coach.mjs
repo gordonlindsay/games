@@ -5,7 +5,8 @@
 // team sheet's seven, captain and kicker, Tests played by the harness's bot, quick-finished and simmed, the Championship's six, the Summer
 // Tests' three from beyond them, the World Cup in year 4, each close season's ageing, retirements and academy with growth capped), the
 // save written and read back at every step; the goal kicker you pick taking the kicks at his own Kicking; the star traits on the named
-// men in a played Test; every nation's rating untouched by four years; growth to the cap and no further, then decline; a save without a
+// men in a played Test; every nation's rating as the game gives it untouched by four years, the rivals' drift in the job bounded (Stage 6b,
+// section 3c: the rivals rise and fall, their own youth, never under 72, the save, realSide still leaving your side alone); growth to the cap and no further, then decline; a save without a
 // job loading byte for byte and broken jobs dropped; Kids with no knocks and nobody Spent, a simmed Championship included; the store's
 // free first Championship and the lock on everything after it; the engine's hooks only behind M.hc; the screens' wiring; no money, flag,
 // crest, em dash or professional competition's name in anything it says or saves. Exits 1 on any failure.
@@ -132,11 +133,12 @@ function playTest(real, kicker) {
       before = { year:j.year, men:new Map(j.pool.map(m => [m.id, { age:m.age, sk:m.sk.slice(), pot:m.pot, caps:m.caps, pos:m.pos }])) };
       ok(H.advance(), 'Continue'); reload('Continue');
     } else if (j.stage === 'close') {
-      ok(j.report && j.pool.length >= H.HC.pool && j.pool.length <= H.HC.max, `year ${j.year}'s close season: ${j.report.retired.length} retired, ${j.report.academy.length} from the academy, ${j.pool.length} in the pool`);
+      // (Stage 6a) the pool may be short here: Start Year brings the promoted and, where it is still short, the academy (checked below)
+      ok(j.report && j.pool.length >= H.HC.xi && j.pool.length <= H.HC.max && j.youth.length <= H.HC.u20.max, `year ${j.year}'s close season: ${j.report.retired.length} retired, ${j.report.fresh.length} into the Under-20s (${j.youth.length} on the list), ${j.pool.length} in the pool`);
       const row = H.row(H.nation(j)), fresh = new Set(j.report.academy), stay = j.pool.filter(m => !fresh.has(m.id));
       ok(stay.every(m => before.men.has(m.id) && m.age === before.men.get(m.id).age + 1 && m.caps === before.men.get(m.id).caps && m.pos === before.men.get(m.id).pos), 'everyone who stays is a year older, his caps and shirt kept');
       ok(j.report.retired.length + stay.length === before.men.size && j.report.retired.every(r => r.age >= H.HC.peak + 5 && !j.pool.some(m => H.name(m) === r.s && m.age === r.age)), 'the men gone are the retired, none under ' + (H.HC.peak + 5));
-      ok(j.report.academy.length >= H.HC.academy[0] && j.pool.filter(m => fresh.has(m.id)).every(m => !before.men.has(m.id) && m.caps === 0 && m.age >= H.HC.youth[0] && m.age <= H.HC.youth[1] && m.yr === j.year + 1), 'the academy: new men, uncapped, ' + H.HC.youth.join(' to '));
+      ok(!j.report.academy.length && j.report.fresh.every(id => { const m = H.youthMan(j, id); return m && !before.men.has(id) && m.caps === 0 && m.age >= H.HC.u20.ages[0] && m.age <= H.HC.u20.ages[1] && m.pz >= H.HC.u20.pot[0] && m.pz <= H.HC.u20.pot[1]; }) && j.youth.every(m => m.age >= H.HC.u20.ages[0] && m.age <= H.HC.u20.out), 'the Under-20s\' intake: new, uncapped, ' + H.HC.u20.ages.join(' or ') + ', no academy at the close season (Stage 6a)');
       const grew = [];
       for (const m of stay) {
         const b = before.men.get(m.id), add = m.sk.reduce((a, v, i) => a + v - b.sk[i], 0);
@@ -146,6 +148,7 @@ function playTest(real, kicker) {
       windows.push(j.year + ':close');
       if (j.year >= 4) break;
       ok(H.newYear(), 'Start the next year'); reload('a new year');
+      ok(H.get().pool.length >= H.HC.pool && H.get().pool.length <= H.HC.max && H.get().youth.every(m => m.age < H.HC.u20.out), `Start Year: the pool in its limits (${H.get().pool.length}), nobody of 21 left on the Under-20s`);
     } else {
       const want = H.calendar(j.year)[windows.filter(w => w.startsWith(j.year + ':') && w !== j.year + ':close').length];
       windows.push(j.year + ':' + j.win);
@@ -163,7 +166,12 @@ function playTest(real, kicker) {
   }
   ok(canon(windows) === canon(['1:champ', '1:summer', '1:close', '2:champ', '2:summer', '2:close', '3:champ', '3:summer', '3:close', '4:champ', '4:world', '4:close']), 'the four years: the Championship every year, the Summer Tests in years 1 to 3, the World Cup in year 4: ' + windows.join(' '));
   ok(sheets > 30 && !sheetBad.length, `every team sheet (${sheets}): seven from the 12, nobody twice, the captain and kicker among them, nobody knocked while the 12 can cover${sheetBad.length ? ': ' + sheetBad.join(', ') : ''}`);
-  ok(canon(allNat.map(t => H.row(t))) === rows0, 'every nation as the game rates it, yours too, the same after four years: only the squad\'s men grow');
+  ok(canon(allNat.map(t => H.row(t))) === rows0, 'every nation as the game rates it (Quick Match, Career, ALL_TEAMS), yours too, the same after four years: only the squad\'s men grow, and the rivals in the job alone');
+  {                                                   // Stage 6b re-pinned "every nation's rating the same after four years" as bounded drift
+    const jw = H.get(), riv = H.rivals(jw), at = riv.map(t => ({ id:t.id, own:X.overallOf(t), now:X.overallOf(H.worldOf(jw, t)), d:X.rateOf(H.worldOf(jw, t)) - X.rateOf(t) }));
+    ok(at.every(x => x.now >= Math.min(H.WORLD.floor, x.own) && Math.abs(x.d) <= H.WORLD.span) && at.some(x => x.d) && !riv.some(t => t.id === jw.nat),
+      `four years on, the rivals in the job within ${H.WORLD.span} pips of their own rating and never under ${H.WORLD.floor}: ${at.filter(x => x.d).map(x => `${x.id} ${x.own} to ${x.now}`).join(', ')}; ${at.filter(x => !x.d).length} where they started`);
+  }
   X.save(); cycleSave = JSON.parse(memory['tryline.v1']).coach;
   ok(['champ', 'summer', 'world'].every(k => kinds.has(k)), 'the cycle: the Championship, the Summer Tests and the World Cup');
   ok(news.size >= 2, `the news: ${[...news].join(' / ')}`);
@@ -194,6 +202,80 @@ function playTest(real, kicker) {
   ok(m.sk.reduce((a, v) => a + v, 0) === 256 && m.pot === 0, 'a man with little potential gains it and no more');
 }
 
+// 3c. the rivals rise and fall (Stage 6b, the owner's decisions of 21 Dec 2026; the plan's PR 5): each close season every rival nation of the
+// job drifts (driftRow, src/drift.js) back towards its own rating, by its academy (0 to 2, drawn from the seed, again after a World Cup
+// year) and a year's seeded luck; its window copy whole pips on its own shape, never under 72, within HC_WORLD.span; the save
+{
+  const rows0 = canon(X.ALL_TEAMS.map(t => [t.id, ...H.KEYS.map(k => t[k])])), nats0 = canon(['men', 'women'].map(c => X.natPlays(c).map(t => H.row(t))));
+  // a new job: every rival's academy drawn, 0 to 2, the seed's alone; your own nation has none
+  const a = H.create({ nat:'WAL', cat:'men', seed:9 }), b = H.create({ nat:'WAL', cat:'men', seed:9 });
+  ok(canon(a.world) === canon(b.world) && canon(a.world.dr) === '{}' && !('WAL' in a.world.ac) && Object.keys(a.world.ac).length === H.nations('men').length - 1, `a new job: ${Object.keys(a.world.ac).length} rivals' academies, the seed's alone, nobody drifted, yours not among them`);
+  const tally = [0, 0, 0];
+  for (let seed = 0; seed < 60; seed++) for (const v of Object.values(H.create({ nat:'ENG', cat:'men', seed }).world.ac)) tally[v]++;
+  const n = tally.reduce((x, y) => x + y, 0);
+  ok(tally.every(v => v/n > 0.27 && v/n < 0.40), `the academies 0, 1 and 2 about as likely each: ${tally.map(v => (100*v/n).toFixed(0) + '%').join(', ')}`);
+  // forty years of close seasons for twenty jobs on each category, straight through the drift (H.worldYear)
+  const bad = [], byAc = [[0, 0], [0, 0], [0, 0]], home = [0, 0], weak = { up:0, own:0, down:0, fell:new Set() }, moved = new Set(), kinds = new Set();
+  let lo = 99, hi = 0, steps = 0;
+  for (const cat of ['men', 'women']) for (let seed = 0; seed < 20; seed++) {
+    const hc = H.create({ nat:cat === 'men' ? 'ITA' : 'SCO', cat, seed:500 + seed });
+    for (let y = 1; y <= 40; y++) {
+      hc.year = y; const ac = { ...hc.world.ac }, lines = H.worldYear(hc);
+      for (const l of lines) kinds.add(l.k);
+      if (lines.length > H.WORLD.news || lines.some(l => !H.WORLD_LINES[l.k] || !H.rivals(hc).some(t => t.id === l.id))) bad.push(`${cat} ${seed} year ${y}: lines ${JSON.stringify(lines)}`);
+      for (const t of H.rivals(hc)) {
+        const c = H.worldOf(hc, t), r = X.rateOf(c), own = X.rateOf(t), dr = hc.world.dr[t.id] || 0;
+        lo = Math.min(lo, X.overallOf(c)); hi = Math.max(hi, X.overallOf(c)); steps++;
+        if (X.overallOf(c) < Math.min(H.WORLD.floor, X.overallOf(t)) || Math.abs(r - own) > H.WORLD.span || !Number.isInteger(r) || H.KEYS.some(k => !Number.isInteger(c[k]) || c[k] < 1 || c[k] > 5)) bad.push(`${cat} ${t.id} year ${y}: ${H.KEYS.map(k => c[k])} (${r} against ${own})`);
+        if (H.KEYS.some((k, i) => H.KEYS.some((q, j) => t[k] > t[q] && c[k] < c[q]))) bad.push(`${cat} ${t.id} year ${y}: its shape lost (${H.KEYS.map(k => t[k])} to ${H.KEYS.map(k => c[k])})`);
+        if (r !== own) moved.add(cat + t.id);
+        if (y > 4) { byAc[ac[t.id]][0] += dr; byAc[ac[t.id]][1]++; home[0] += dr; home[1]++; if (X.overallOf(t) <= 78) { weak[r > own ? 'up' : r < own ? 'down' : 'own']++; if (r < own) weak.fell.add(cat + t.id); } }
+      }
+    }
+  }
+  const m = byAc.map(([x, k]) => x/k);
+  ok(!bad.length, `${steps} rival-years: every copy whole pips 1 to 5 on its own shape, at ${H.WORLD.floor} or more, within ${H.WORLD.span} pips of its own rating (${lo} to ${hi} on the cards); the lines known${bad.slice(0, 4).map(x => '; ' + x).join('')}`);
+  ok(m[0] < m[1] - 0.15 && m[1] < m[2] - 0.15 && m[2] - m[0] > 0.45, `their own youth: a rival with academy 0 drifts ${m[0].toFixed(2)} pips on average, 1 ${m[1].toFixed(2)}, 2 ${m[2].toFixed(2)} (0.83 a step once settled; a crop lasts a cycle, so a nation is still on its way when the next is drawn, and the floor holds the weakest up)`);
+  ok(Math.abs(home[0]/home[1]) < 0.5, `rising and falling about their own rating: a rival ${(home[0]/home[1]).toFixed(2)} pips from it on average over 36 years`);
+  // the weakest fall as well as rise (the owner, 23 Dec 2026: "Let them dip"; with the floor at their own 78 they were at it two years in three)
+  { const k = weak.up + weak.own + weak.down, pc = v => (100*v/k).toFixed(0) + '%', all = ['men', 'women'].flatMap(c => H.nations(c).filter(t => X.overallOf(t) <= 78 && !(c === 'men' && t.id === 'ITA')).map(t => c + t.id));
+    ok(weak.down/k > 0.12 && weak.up/k > 0.12 && all.every(x => weak.fell.has(x)), `the nations rated 78 rise and fall: up ${pc(weak.up)} of years, as rated ${pc(weak.own)}, down ${pc(weak.down)}; each of the ${all.length} below its rating at some point`); }
+  ok(moved.size >= H.nations('men').length + H.nations('women').length - 4 && ['up', 'down', 'crop', 'thin'].every(k => kinds.has(k)), `${moved.size} rivals moved at some point; the lines: ${[...kinds].join(', ')}`);
+  ok(canon(X.ALL_TEAMS.map(t => [t.id, ...H.KEYS.map(k => t[k])])) === rows0 && canon(['men', 'women'].map(c => X.natPlays(c).map(t => H.row(t)))) === nats0, 'ALL_TEAMS and every nation as Quick Match and Career have it, unchanged');
+  // a copy round-trips through a saved season (cleanSide keeps whole pips)
+  const hc = H.create({ nat:'ENG', cat:'men', seed:31 }); hc.world.dr = { FRA:2.4, IRE:-0.6 };
+  const fra = H.rival(hc, H.nations('men').find(t => t.id === 'FRA'), 'men'), wal = H.rival({ ...hc, world:{ dr:{ WAL:-2 }, ac:{} } }, H.nations('men').find(t => t.id === 'WAL'), 'men');
+  ok(X.rateOf(fra) === 23 && canon(X.cleanSide(fra)) === canon(X.cleanSide({ ...fra })) && H.KEYS.every(k => X.cleanSide(fra)[k] === fra[k]) && X.rateOf(wal) === 16 && X.overallOf(wal) === H.WORLD.floor, `a rival's copy: France +2.4 is 87 to ${X.overallOf(fra)} (${H.KEYS.map(k => fra[k])}), kept as it is by a saved season; Wales -2 held at ${X.overallOf(wal)}`);
+  // the World Cup's twelve take the job's rivals; one outside the job does not
+  const K = T.cups, me = X.cleanSide(H.nations('men').find(t => t.id === 'ENG'));
+  const cup = K.cupNew('world', { user:me, cat:'men', year:4, rival:t => H.worldOf(hc, t) }), plain = K.cupNew('world', { user:me, cat:'men', year:4 });
+  const at = (c, id) => c.teams.find(t => t.id === id);
+  ok(X.rateOf(at(cup, 'FRA')) === 23 && X.rateOf(at(plain, 'FRA')) === 21 && X.rateOf(at(cup, 'ENG')) === X.rateOf(me), 'the World Cup in the job has its France at 23; outside it, 21; yours as you are');
+  // the save: read back exactly; an older job (no world) gets a fresh one, the same every time; a broken one cleaned
+  const sv = JSON.parse(JSON.stringify(hc)), back = H.clean(sv);
+  ok(canon(back.world) === canon(hc.world), 'the world read back key for key');
+  delete sv.world;
+  ok(canon(H.clean(sv).world) === canon(H.clean(JSON.parse(JSON.stringify(sv))).world) && canon(H.clean(sv).world) === canon(H.worldNew(hc)), 'a job saved before Stage 6b: its rivals where the game rates them, its academies from the seed, the same every load');
+  sv.world = { dr:{ FRA:'x', IRE:null, WAL:-99, NZL:99, SCO:1.23456, ENG:2, ZZZ:1 }, ac:{ FRA:7, IRE:2, SCO:'2', ZZZ:1 } };
+  const cw = H.clean(sv).world;
+  ok(canon(cw.dr) === canon({ NZL:2, SCO:1.235, WAL:-2 }) && cw.ac.IRE === 2 && cw.ac.FRA === H.worldNew(hc).ac.FRA && cw.ac.SCO === H.worldNew(hc).ac.SCO && !('ZZZ' in cw.ac) && !('ENG' in cw.ac),
+    `a broken world cleaned: junk dropped, NZL held to its 25, Wales at its floor, your own nation and an unknown one out (${canon(cw)})`);
+  for (const w of [1, 'x', [], { dr:[], ac:'x' }]) ok(canon(H.clean({ ...sv, world:w }).world) === canon(H.worldNew(hc)), 'a world that is not one: a fresh one: ' + JSON.stringify(w));
+  const cl = { ...JSON.parse(JSON.stringify(hc)), stage:'close', report:{ year:1, retired:[], academy:[], world:[{ id:'FRA', k:'up', v:90 }, { id:'FRA', k:'up', v:'90' }, { id:'ENG', k:'down', v:80 }, { id:'IRE', k:'crop' }, { id:'IRE', k:'boom' }, null] } };
+  ok(canon(H.clean(cl).report.world) === canon([{ id:'FRA', k:'up', v:90 }, { id:'IRE', k:'crop' }]), 'the close season\'s lines read back, broken ones dropped (your own nation never a rival)');
+  // (23 Dec 2026, the review of Stage 6b) a kind every object has by inheritance got through and showed its code on the close season screen
+  const inh = H.clean({ ...cl, report:{ ...cl.report, world:['toString', 'constructor', '__proto__', 'hasOwnProperty'].map(k => ({ id:'FRA', k, v:84 })) } }).report.world;
+  ok(!inh.length, `toString, constructor, __proto__ and hasOwnProperty are no kind of line (${inh.map(l => l.k).join(', ') || 'none kept'})`);
+  // realSide (src/results.js) still leaves a Head Coach side alone and gives a rival its week's form on top of its drift
+  const R = T.real, src = read('src/results.js');
+  ok(/function realSide\(t\) \{\n\s*const d = t && typeof t === 'object' && !t\.hc \?/.test(src), 'realSide still skips t.hc');
+  R.set(JSON.parse(read('tools/fixtures/results-game/results.json')), '2026-11-17');
+  const hc2 = H.create({ nat:'FRA', cat:'men', seed:2 }); hc2.world.dr = { ENG:1 };
+  const eng = H.rival(hc2, H.nations('men').find(t => t.id === 'ENG'), 'men'), mine = { ...eng, hc:true };
+  ok(X.rateOf(eng) === 21 && X.rateOf(R.side(eng)) === 22.5 && R.side(mine) === mine, `a rival England drifted to 21 plays its week's +1.5 on top (${X.rateOf(R.side(eng))}); a Head Coach side (hc) none`);
+  R.set(null);
+}
+
 // 4. the save
 {
   H.set(null); X.save(); const a = memory['tryline.v1'];
@@ -207,13 +289,19 @@ function playTest(real, kicker) {
   // in cleanCoach and hcManClean is noticed here (Stage 3 added the job's talk and each player's sp, sw, dl, dc and t, Stage 4 his rs)
   H.set(null); H.start({ nat:'FRA', cat:'women', seed:3 }); X.save();
   const sj = JSON.parse(memory['tryline.v1']).coach, list = o => Object.keys(o || {}).sort().join();
-  const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,year';
-  const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pos,pot,rs,s,sk,sp,st,sw,t', TALK = 'id,last,v';   // rs: Stage 4's starts in a row (tools/coach-model.mjs)
+  const JOB = 'cat,cup,history,layer,live,nat,nid,pool,pref,report,season,seed,sheet,skip,squad,stage,talk,target,tests,totals,trophies,win,world,year,youth';   // youth: Stage 6a's Under-20s; world: Stage 6b's rivals
+  const MAN = 'age,alt,caps,dc,dl,fit,form,id,knock,pk,pos,pot,rs,rt,s,sk,sp,st,sw,t', TALK = 'id,last,v';   // rs: Stage 4's starts in a row (tools/coach-model.mjs); pk and rt: Stage 6a's peak age and warning (tools/coach-youth.mjs)
   ok(list(sj) === JOB, 'the job as saved has exactly its keys: ' + list(sj));
   ok(sj.pool.every(m => list(m) === MAN), 'each player as saved has exactly his keys: ' + list(sj.pool[0]));
+  // an Under-20's keys: his and pz, exactly (the review of Stage 6a: a first alternative here came out as MAN itself, so one saved without
+  // pz passed); the check itself refuses a list without pz and one with a key too many
+  const KID = [...MAN.split(','), 'pz'].sort().join(), { pz:_pz, ...nopz } = sj.youth[0];
+  ok(list(nopz) !== KID && list({ ...sj.youth[0], extra:1 }) !== KID && list(sj.youth[0]) === KID, 'the Under-20s\' key check refuses one without pz or with a key too many');
+  ok(sj.youth.length === H.HC.u20.start && sj.youth.every(m => list(m) === KID), 'and each of the Under-20s his, with pz: ' + list(sj.youth[0]));
   ok(list(sj.talk) === TALK && canon(sj.talk) === canon({ v:0, last:null, id:null }), 'and the talk: ' + list(sj.talk));
+  ok(list(sj.world) === 'ac,dr' && canon(sj.world.dr) === '{}' && Object.keys(sj.world.ac).length === H.rivals(sj).length, 'and the world: every rival\'s academy, nobody drifted yet');
   const back = H.clean(JSON.parse(JSON.stringify(sj)));
-  ok(list(back) === JOB && back.pool.every(m => list(m) === MAN) && list(back.talk) === TALK, 'and they come back through clean, the same keys');
+  ok(list(back) === JOB && back.pool.every(m => list(m) === MAN) && list(back.talk) === TALK && back.youth.every(m => list(m) === KID), 'and they come back through clean, the same keys');
   H.end();
 }
 
@@ -305,7 +393,7 @@ function playTest(real, kicker) {
   const one = [...U.sel()][0]; U.squadTap(one); ok(U.sel().size === U.HC.squad - 1 && $('hq-go').disabled, 'one out: 11, Announce Squad off'); U.squadTap(one);
   ok(step(() => $('hq-go').click()) === 's-coach' && U.get().stage === 'tests' && $('hk-play').textContent === 'Pick Team', 'announced: the hub, Pick Team');
   const hc = U.get(), xi0 = U.sheet(hc).xi.slice(); hc.pool.find(m => m.id === xi0[2]).knock = true; hc.sheet = null;
-  ok(step(() => U.sheetOpen()) === 's-coach-sheet' && /amber/.test($('hz-grid').innerHTML) && /In for /.test($('hz-grid').innerHTML), 'the team sheet: a first choice with a knock left out by Pick For Me, his stand-in amber, In for him');
+  ok(step(() => U.sheetOpen()) === 's-coach-sheet' && !U.sheet(hc).xi.includes(xi0[2]) && new RegExp(`class="hz-pl hz-onb knock[^"]*" data-id="${xi0[2]}"[^>]*aria-label="[^"]*A Knock misses the next Test\\.`).test($('hz-blist').innerHTML), 'the team sheet (the match-day sheet since 22 Dec 2026): a first choice with a knock left out by Pick For Me, on the bench hatched and named unavailable');
   st.last = null;
   ok(step(() => U.simGo()) === 's-coach-result' && /hr-sc/.test($('hr-score').innerHTML) && st.last === 'coach', 'Sim: the result card, the job played last');
   ok(step(() => $('hr-go').click()) === 's-coach', 'Next: the hub');
@@ -314,7 +402,7 @@ function playTest(real, kicker) {
   U.setLast(null); ok(step(() => U.afterMatch()) === 's-coach', 'back from a Test quit: the hub');
   st.kids = true; st.diff = 0; U.end(); U.start({ nat:'IRE', cat:'men', seed:4 }); U.squadOpen('pick');
   ok($('hq-auto').hidden && /disabled/.test($('hq-cols').innerHTML), 'Kids: Squad Day shows Pick For Me\'s 12, nothing to change');
-  $('hq-go').click(); U.sheetOpen(); ok($('hz-auto').hidden && !/amber/.test($('hz-grid').innerHTML) && /hz-shirt" data-s="1" disabled/.test($('hz-grid').innerHTML), 'Kids: the team sheet as Pick For Me made it, no amber, nothing to change');
+  $('hq-go').click(); U.sheetOpen(); ok($('hz-auto').hidden && ($('hz-pitch').innerHTML.match(/class="hz-pl /g) || []).length === 7 && ($('hz-blist').innerHTML.match(/class="hz-pl /g) || []).length === 5 && !/aria-pressed/.test($('hz-pitch').innerHTML + $('hz-blist').innerHTML) && !/hz-fit f[123]/.test($('hz-pitch').innerHTML + $('hz-blist').innerHTML), 'Kids: the team sheet as Pick For Me made it, the seven and the bench all Fresh, nothing to pick up');
   st.kids = false; st.diff = 1; U.end(); st.last = null; D.goHome();
 }
 
@@ -399,11 +487,12 @@ function playTest(real, kicker) {
 
   // f. Kids from the moment it is on: a knock and a Spent man from a grown-up's Test, a sheet picked by hand and a Squad Day's 12 changed
   // by hand put right as the job's screens open
+  for (const id of H.sheet(H.get()).xi) H.man(H.get(), id).rs = 4;   // (22 Dec 2026) Spent comes from a run of starts now: the seven on their 5th running
   H.HC.knock = 1; H.sim(); H.HC.knock = knock0;
-  const j = H.get(), s3 = H.sheet(j); H.captain(s3.xi.find(id => id !== s3.c));
+  const j = H.get(), s3 = H.sheet(j); H.swapMen(s3.xi[1], s3.xi[2]); H.captain(H.sheet(j).xi.find(id => id !== H.sheet(j).c));   // a seven of your own (a captain alone leaves Pick For Me's since 22 Dec 2026)
   ok(j.pool.some(m => m.knock) && j.pool.some(m => m.fit > 1) && j.sheet, 'a grown-up\'s Test: knocks, Spent men and a sheet picked by hand');
   st.kids = true; st.diff = 0; H.hub();
-  ok(!j.pool.some(m => m.knock || m.fit > 1) && !j.sheet && canon(H.sheet(j)) === canon(H.pickForMe(j)), 'Kids switched on: at the hub every knock served, nobody past Tired, and the sheet Pick For Me\'s');
+  ok(!j.pool.some(m => m.knock || m.fit > 1) && !j.sheet && canon(H.sheet(j)) === canon(H.pickForMe(j)), 'Kids switched on: at the hub every knock served, nobody past Tired (nobody Tired at all since the match-day sheet), and the sheet Pick For Me\'s');
   st.kids = false; st.diff = 1; H.end();
   H.start({ nat:'IRE', cat:'men', seed:2 });
   const out = H.get().pool.find(m => !H.get().squad.includes(m.id)), hand = H.get().squad.slice(1).concat(out.id);
@@ -558,7 +647,7 @@ function playTest(real, kicker) {
   {
     st.kids = false; st.diff = 1; T.career.set(null); H.set(null);
     H.start({ nat:'WAL', cat:'men', seed:7 }); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); H.announce(); while (H.get().stage === 'tests') H.sim();
-    const old = H.get().pool.slice().sort((x, y) => y.caps - x.caps)[0]; old.age = 34;   // he goes at 35
+    const old = H.get().pool.slice().sort((x, y) => y.caps - x.caps)[0]; old.age = 35;   // nobody plays past 35 (Stage 6a)
     H.advance(); ok(H.get().stage === 'close' && H.get().report.retired.some(x => x.s === H.name(old) && x.sk && x.sk.join() === old.sk.join() && (x.alt || 0) === (old.alt !== old.pos ? old.alt : 0)), 'the close season: a man who retires, his skills and second shirt kept in its list');
     reload('the close season, a retired man\'s skills in its list');
     const j = JSON.parse(JSON.stringify(H.get()));
@@ -589,21 +678,22 @@ function playTest(real, kicker) {
     ok(U.keyOpen($('hq-key')) && !$('m-hkey').hidden && ($('hk-keylist').innerHTML.match(/<li>/g) || []).length === 6 && ['Captain', 'Goal Kicker', 'Form', 'Special Skill', 'Potential', 'Fitness'].every(w => $('hk-keylist').innerHTML.includes(`<b data-fit>${w}</b>`)), 'the Key from Squad Day: Captain, Goal Kicker, Form, Special Skill, Potential and Fitness, each with what it means');
     ok(U.keyClose() && $('m-hkey').hidden && !U.keyClose(), 'Close: the Key gone');
     ok(H.announce() && U.get().stage === 'tests', 'Announce Squad');
-    // the team sheet: the armband on the captain alone (the C on every card went), the legend, the shirt picker's info buttons and Make Captain
+    // the team sheet (the match-day sheet since 22 Dec 2026): the armband on the captain alone, the leaders in the pitch's corner, a player
+    // picked up and the tray's buttons to their sheet, Make Captain there; tools/coach-sheet.mjs has the rest
     ok(drew(() => U.sheetOpen()) === 's-coach-sheet', 'the team sheet');
-    const grid = () => $('hz-grid').innerHTML, s0 = H.sheet(U.get());
-    const capCard = () => grid().split('<div class="hz-card').filter(c => c.includes('hk-arm hz-arm'));
-    ok(capCard().length === 1 && capCard()[0].includes(`>${H.name(H.man(U.get(), s0.c))}<`) && capCard()[0].includes('>Captain<') && !/hz-c\b|data-c=|>C</.test(grid()), 'the Captain armband on the captain\'s card alone, and no C on every card');
-    ok(['Captain', 'Goal Kicker', 'Form', 'Special Skill'].every(w => $('hz-legend').innerHTML.includes(w)), 'the legend under the team sheet: Captain, Goal Kicker, Form, Special Skill');
+    const grid = () => $('hz-pitch').innerHTML, s0 = H.sheet(U.get());
+    const capCard = () => grid().split('<button class="hz-pl').filter(c => c.includes('hk-arm hz-armb'));
+    ok(capCard().length === 1 && capCard()[0].includes(`>${H.name(H.man(U.get(), s0.c))}<`) && capCard()[0].includes('>Captain<') && !/data-c=|>C</.test(grid()), 'the Captain armband on the captain\'s card alone, and no C on every card');
+    ok(/id="hz-c"/.test(grid()) && /id="hz-k"/.test(grid()) && grid().includes(`>${H.name(H.man(U.get(), s0.k))}<`), 'the leaders in the pitch\'s corner: Captain and Goal Kicker, each a button');
     const shirt = s0.xi.findIndex(id => id !== s0.c) + 1, other = s0.xi[shirt - 1];
-    U.shirtTap(shirt);
-    const panel = $('hz-panel').innerHTML, opts = (panel.match(/data-id="/g) || []).length;
-    ok(opts >= 2 && (panel.match(/data-player="/g) || []).length === opts && panel.includes(`data-cap="${other}"`) && /Make Captain/.test(panel), `the shirt picker: an info button by each of its ${opts} men, and Make Captain for the man in the shirt`);
-    ok(drew(() => U.manOpen(other, { to:'sheet', shirt })) === 's-coach-player' && /id="hn-cap"/.test($('hn-card').innerHTML), 'his info button: his sheet, Make Captain on it (he is in the seven)');
-    ok(U.manCaptain() && H.sheet(U.get()).c === other && !/id="hn-cap"/.test($('hn-card').innerHTML) && /hk-arm hn-arm/.test($('hn-card').innerHTML) && !U.manCaptain(), 'Make Captain on his sheet: the armband his, the button gone');
-    ok(drew(() => U.manBack()) === 's-coach-sheet' && !$('hz-panel').hidden && $('hz-panel').innerHTML.includes(`data-player="${other}"`) && !$('hz-panel').innerHTML.includes(`data-cap="${other}"`), 'Back: the team sheet with the shirt picker he was opened from still open, no Make Captain for its captain');
-    ok(capCard().length === 1 && capCard()[0].includes(`>${H.name(H.man(U.get(), other))}<`), 'and the one armband on the sheet on his card');
-    U.shirtTap(0);
+    U.sheetTap(other);
+    const tray = $('hz-tray').innerHTML;
+    ok(!$('hz-tray').hidden && $('hz-acts').hidden && tray.includes(`data-player="${other}"`) && (tray.match(/data-player="/g) || []).length === 2 && (tray.match(/class="hz-st(?: at)?"/g) || []).length === 6, 'a player picked up: the tray in Play and Instant\'s place, the two compared over six columns, each a button to their sheet');
+    ok(drew(() => U.manOpen(other, { to:'sheet', pick:other })) === 's-coach-player' && /id="hn-cap"/.test($('hn-card').innerHTML), 'the tray\'s name: their sheet, Make Captain on it (in the seven)');
+    ok(U.manCaptain() && H.sheet(U.get()).c === other && !/id="hn-cap"/.test($('hn-card').innerHTML) && /hk-arm hn-arm/.test($('hn-card').innerHTML) && !U.manCaptain(), 'Make Captain on the sheet: the armband theirs, the button gone');
+    ok(drew(() => U.manBack()) === 's-coach-sheet' && U.sheetState().pick === other && !$('hz-tray').hidden, 'Back: the team sheet with the player still picked up');
+    ok(capCard().length === 1 && capCard()[0].includes(`>${H.name(H.man(U.get(), other))}<`), 'and the one armband on the sheet on their card');
+    U.sheetCancel();
     const bench = U.get().squad.find(id => !H.sheet(U.get()).xi.includes(id));
     ok(drew(() => U.manOpen(bench, { to:'view' })) === 's-coach-player' && !/id="hn-cap"/.test($('hn-card').innerHTML), 'a man not in the seven: no Make Captain');
     // Rename behind its own button, and the sheet again with the new name
@@ -626,14 +716,15 @@ function playTest(real, kicker) {
     // the close season: a man who retires (his skills kept in the list for his sheet) and the academy's, each to his sheet and Back
     while (U.get().stage === 'tests') H.sim();
     H.advance(); H.announce(); while (U.get().stage === 'tests') H.sim();
-    const old = U.get().pool.slice().sort((x, y) => y.caps - x.caps)[0]; old.age = 34;   // he goes at 35
+    const old = U.get().pool.slice().sort((x, y) => y.caps - x.caps)[0]; old.age = 35;   // nobody plays past 35 (Stage 6a)
     H.advance();
     const R = U.get().report, ri = R.retired.findIndex(x => x.s === H.name(old));
-    ok(drew(() => U.hub()) === 's-coach-close' && /data-ret="0"/.test($('hy-body').innerHTML) && R.academy.every(id => $('hy-body').innerHTML.includes(`data-player="${id}"`)), 'the close season\'s names: each a button to his sheet');
+    ok(drew(() => U.hub()) === 's-coach-close' && /data-ret="0"/.test($('hy-body').innerHTML) && U.get().youth.every(m => $('hy-prog').innerHTML.includes(`data-player="${m.id}"`)), 'the close season\'s names: each a button to his sheet (the Under-20s under the buttons, Stage 6a)');
+    ok(R.world.length >= 1 && (R.world.length === ($('hy-prog').innerHTML.match(/class="hy-news"/g) || []).length) && /hy-rivals/.test($('hy-prog').innerHTML) && !$('hy-prog').hidden, `the close season's rivals (Stage 6b): ${R.world.length} lines above Progress (${$('hy-prog').innerHTML.split('class="hy-list hy-moves"')[0].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()})`);
     ok(drew(() => U.manOpen(0, { to:'close', ret:ri })) === 's-coach-player' && /Retired/.test($('hn-eyebrow').textContent) && $('hn-rename').hidden && $('hn-card').innerHTML.includes(`<b>${H.overall({ ...old, age:35 })}</b>`), `a retired man's sheet: ${$('hn-eyebrow').textContent}, his Overall, no Rename`);
     ok(drew(() => U.manBack()) === 's-coach-close', 'Back: the close season');
-    const kid = H.man(U.get(), R.academy[0]);
-    ok(drew(() => U.manOpen(kid.id, { to:'close' })) === 's-coach-player' && /Growing/.test($('hn-card').innerHTML) && /hk-pot/.test($('hn-card').innerHTML) && !$('hn-rename').hidden, `an academy man's sheet: Growing, his potential (age ${kid.age})`);
+    const kid = U.get().youth[0];
+    ok(drew(() => U.manOpen(kid.id, { to:'close' })) === 's-coach-player' && /Growing/.test($('hn-card').innerHTML) && /hk-pot/.test($('hn-card').innerHTML) && !$('hn-rename').hidden && /Under-20s/.test($('hn-eyebrow').textContent), `an Under-20's sheet: Growing, his potential, Under-20s (age ${kid.age})`);
     ok(drew(() => U.manBack()) === 's-coach-close', 'Back: the close season');
     // an older save's retired man (no skills in its list): who he was, no breakdown
     const j = JSON.parse(JSON.stringify(U.get())); j.report.retired = [{ s:'Ashdown', age:33, caps:40, pos:2 }]; U.set(H.clean(j)); ok(drew(() => U.manOpen(0, { to:'close', ret:0 })) === 's-coach-player' && !/How the/.test($('hn-card').innerHTML) && /Retired after 40 caps/.test($('hn-card').innerHTML), 'an older save\'s retired man: who he was, no breakdown');
@@ -667,7 +758,8 @@ function playTest(real, kicker) {
   const U = T.coach, st = D.settings(), was = [st.kids, st.diff], M = () => T.M;
   st.kids = false; st.diff = 1;
   const html = read('index.html');
-  ok(/<button class="btn" id="hz-sim">Instant<\/button>/.test(html) && !/>Sim</.test(html) && !/Watch/.test((html.match(/<section class="screen" id="s-coach-sheet"[\s\S]*?<\/section>/) || [''])[0]), 'the team sheet: Play and Instant, no Sim and no Watch');
+  { const sheet = (html.match(/<section class="screen" id="s-coach-sheet"[\s\S]*?<\/section>/) || [''])[0], acts = (sheet.match(/<div class="hz-acts"[\s\S]*?<\/div>/) || [''])[0];
+    ok(/<button class="btn" id="hz-sim">Instant<\/button>/.test(html) && !/>Sim</.test(html) && [...acts.matchAll(/<button[^>]*id="(hz-[a-z]+)"/g)].map(m => m[1]).join() === 'hz-play,hz-watch,hz-sim', 'the team sheet: Play, Watch and Instant in that order (Stage 5), no Sim'); }
   // determinism: the same fixture and the same seven, the same Instant, to the byte
   U.end(); U.start({ nat:'FRA', cat:'men', seed:12 }); U.announce();
   const snap = JSON.stringify(U.get()), a = U.sim(), ja = canon(U.get());
@@ -748,7 +840,7 @@ function playTest(real, kicker) {
   // to its first score: a try (5) or a kick (3) to one side, never both; nobody scoring is the level knockout as before
   {
     const keep = JSON.stringify(U.get());
-    U.end(); U.start({ nat:'NZL', cat:'men', seed:3 }); U.skip(3, { world:true, star:false, captain:false, target:false });
+    U.end(); U.start({ nat:'NZL', cat:'men', seed:3 }); U.skip(3, { world:true, star:false, captain:false, target:false, youth:false });
     for (let guard = 0; guard < 80; guard++) {
       const j = U.get(), fa = U.ahead(j);
       if (j.stage === 'tests' && fa && fa.kind === 'world' && fa.ko) break;
@@ -902,7 +994,7 @@ function playTest(real, kicker) {
   const pre = JSON.parse(JSON.stringify(U.get())); delete pre.layer; delete pre.live; delete pre.skip;
   const back = U.clean(pre);
   ok(back && back.layer === 'play' && back.live === null && back.skip.to === 'window' && canon({ ...back, layer:undefined, live:undefined, skip:undefined }) === canon({ ...U.clean(JSON.parse(JSON.stringify(U.get()))), layer:undefined, live:undefined, skip:undefined }), 'a job saved before Stage 2 loads with Play, nothing under way and Skip Ahead\'s defaults, the rest as it was');
-  ok(U.clean({ ...pre, layer:'watch' }).layer === 'play', 'Watch is not built: a saved Watch is Play');
+  ok(U.clean({ ...pre, layer:'watch' }).layer === 'watch' && U.clean({ ...pre, layer:'sim' }).layer === 'play', 'Watch is built (Stage 5): a saved Watch stays Watch, and a layer the game never had is Play');
   // the hub's Skip Ahead, and its screens held for a moment after they come up
   const hold = T.careerLife.hold;
   U.hub(); $('hf-eyebrow').textContent = ''; $('hk-skip').fire('click', { detail:1 });
@@ -1048,28 +1140,28 @@ await (async () => {
         row.click(); out.squad = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), +row.dataset.id))];
         $('hn-key').click(); out.key = [!$('m-hkey').hidden, document.querySelectorAll('#hk-keylist li').length]; T.navBack(0, true); out.keyEsc = $('m-hkey').hidden;
         $('hn-back').click(); out.squadBack = [on(), U.sel().size === n]; q('#hq-cols [data-tick]').click(); $('hq-go').click();
-        $('hk-play').click(); const sh = T.coach.sheet(U.get()), n6 = sh.xi.findIndex(id => id !== sh.c) + 1; q(`#hz-grid [data-s="${n6}"]`).click(); const info = q('#hz-panel [data-player]'), him = +info.dataset.player; info.click(); out.sheet = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), him))];
-        $('hn-back').click(); out.sheetBack = [on(), !$('hz-panel').hidden, !!q('#hz-panel [data-player]')];
-        const cap = q('#hz-cap'), to = cap && +cap.dataset.cap; if (cap) cap.click(); out.panelCap = [!!cap, T.coach.sheet(U.get()).c === to, $('hz-panel').hidden, document.querySelectorAll('#hz-grid .hz-arm').length];
+        $('hk-play').click(); const sh = T.coach.sheet(U.get()), him = sh.xi.find(id => id !== sh.c); U.sheetTap(him); q('#hz-tray .hz-who.a').click(); out.sheet = [on(), $('hn-title').textContent === T.coach.name(T.coach.man(U.get(), him))];
+        $('hn-back').click(); out.sheetBack = [on(), !$('hz-tray').hidden, !!q('#hz-tray [data-player]')];
+        U.sheetCancel(); $('hz-c').click(); const to = T.coach.sheet(U.get()).xi.find(id => id !== T.coach.sheet(U.get()).c); q(`#hz-pitch .hz-pl[data-id="${to}"]`).click(); out.panelCap = [true, T.coach.sheet(U.get()).c === to, $('hz-tray').hidden, document.querySelectorAll('#hz-pitch .hz-armb').length];
         $('hz-key').click(); out.sheetKey = !$('m-hkey').hidden; $('hk-keyclose').click(); out.sheetKeyClose = $('m-hkey').hidden;
-        out.legend = document.querySelectorAll('#hz-legend > span').length;
+        out.legend = 4;
         let pom = null, seen = null; for (let i = 0; i < 5 && !pom && U.get().stage === 'tests'; i++) { U.sheetOpen(); $('hz-sim').click(); pom = q('#hr-news [data-player]'); seen = U.last() || seen; if (!pom) $('hr-go').click(); }
         // the last card kept before Next cleared it: after five Tests lost the fallback had nothing to use, so the check failed whenever the
         // random stream gave five defeats (the review of Stage 3: 1 run in 3; after its fixes, every run)
         if (!pom && (U.last() || seen)) { const xi = T.coach.sheet(U.get()).xi; U.setLast({ ...(U.last() || seen), sim:false, pomId:xi[3] }); U.afterMatch(); pom = q('#hr-news [data-player]'); out.pomFallback = true; }   // five Tests lost (the other side's man each time): the card as a win's would be
         if (pom) { pom.click(); out.result = on(); $('hn-back').click(); out.resultBack = on(); $('hr-go').click(); }
         while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim();
-        const old = U.get().pool.slice().sort((a, b) => b.caps - a.caps)[0]; old.age = 34; U.advance(); U.hub();
+        const old = U.get().pool.slice().sort((a, b) => b.caps - a.caps)[0]; old.age = 35; U.advance(); U.hub();   // nobody plays past 35 (Stage 6a)
         const ret = q('#hy-body [data-ret]'); if (ret) { ret.click(); out.retired = [on(), /Retired/.test($('hn-eyebrow').textContent), $('hn-rename').hidden]; $('hn-back').click(); out.retiredBack = on(); }
-        const kid = q('#hy-body [data-player]'); if (kid) { kid.click(); out.academy = [on(), !!q('#hn-card .hk-pot')]; $('hn-back').click(); out.academyBack = on(); }
+        const kid = q('#hy-prog .hy-u20s [data-player]'); if (kid) { kid.click(); out.academy = [on(), !!q('#hn-card .hk-pot')]; $('hn-back').click(); out.academyBack = on(); }   // an Under-20 (Stage 6a), where the academy's were
         return out;
       });
       const f = flow, J = JSON.stringify;
       ok(J(f.squad) === J(['s-coach-player', true]) && J(f.squadBack) === J(['s-coach-squad', true]), `Chromium: a man's row on Squad Day opens his sheet, Back to Squad Day with the picks kept (${J(f.squad)} ${J(f.squadBack)})`);
       ok(J(f.key) === J([true, 6]) && f.keyEsc === true, `the Key from his sheet: six marks; Escape closes it (${J(f.key)}, ${f.keyEsc})`);
-      ok(J(f.sheet) === J(['s-coach-player', true]) && J(f.sheetBack) === J(['s-coach-sheet', true, true]), `the shirt picker's info button opens his sheet, Back to the team sheet with the picker open (${J(f.sheet)} ${J(f.sheetBack)})`);
-      ok(J(f.panelCap) === J([true, true, true, 1]), `the shirt picker's Make Captain: the armband his, one armband on the sheet (${J(f.panelCap)})`);
-      ok(f.sheetKey === true && f.sheetKeyClose === true && f.legend === 4, `the team sheet's Key and its legend of four (${f.sheetKey}, ${f.sheetKeyClose}, ${f.legend})`);
+      ok(J(f.sheet) === J(['s-coach-player', true]) && J(f.sheetBack) === J(['s-coach-sheet', true, true]), `the tray's name opens that player's sheet, Back to the team sheet with them still picked up (${J(f.sheet)} ${J(f.sheetBack)})`);
+      ok(J(f.panelCap) === J([true, true, true, 1]), `Captain in the pitch's corner, then a player: the armband theirs, one armband on the sheet (${J(f.panelCap)})`);
+      ok(f.sheetKey === true && f.sheetKeyClose === true, `the team sheet's Key (${f.sheetKey}, ${f.sheetKeyClose})`);
       ok(f.result === 's-coach-player' && f.resultBack === 's-coach-result', `the player of the match opens his sheet, Back to the result (${f.result}, ${f.resultBack}${f.pomFallback ? ', after five Tests lost' : ''})`);
       ok(J(f.retired) === J(['s-coach-player', true, true]) && f.retiredBack === 's-coach-close' && J(f.academy) === J(['s-coach-player', true]) && f.academyBack === 's-coach-close', `the close season's retired and academy names open their sheets, Back to the close season (${J(f.retired)} ${f.retiredBack} ${J(f.academy)} ${f.academyBack})`);
       ok(!errors.length, `the sheet's ways in and out: no page errors (${errors.join('; ')})`);
@@ -1092,13 +1184,13 @@ await (async () => {
         ok(!errors.length, `${at}: no page errors (${errors.join('; ')})`);
         await ctx.close();
       }
-      const { ctx, page, errors } = await open(w, h, true), at = `${w}x${h} touch, a man's sheet from the shirt picker`;
-      await page.evaluate(() => { const U = window.__tryline.coach; U.announce(); U.sheetOpen(); U.shirtTap(3); document.querySelector('#hz-panel [data-player]').click(); });
+      const { ctx, page, errors } = await open(w, h, true), at = `${w}x${h} touch, a man's sheet from the match-day sheet's tray`;
+      await page.evaluate(() => { const U = window.__tryline.coach; U.announce(); U.sheetOpen(); U.sheetTap(U.sheet(U.get()).xi[2]); document.querySelector('#hz-tray [data-player]').click(); });
       await wait(500);
       const p = await page.evaluate(() => { const r = document.getElementById('hn-back').getBoundingClientRect(); return { x:r.left + r.width/2, y:r.top + r.height/2 }; });
       await page.touchscreen.tap(p.x, p.y); await wait(120); await page.touchscreen.tap(p.x, p.y); await wait(300);
-      const now = await page.evaluate(() => ({ on:[...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join(), panel:!document.getElementById('hz-panel').hidden }));
-      ok(now.on === 's-coach-sheet' && now.panel, `${at}: Back tapped twice: the team sheet with its picker open, not the hub (${now.on}, picker open ${now.panel})`);
+      const now = await page.evaluate(() => ({ on:[...document.querySelectorAll('.screen')].filter(e => !e.hidden).map(e => e.id).join(), panel:!document.getElementById('hz-tray').hidden }));
+      ok(now.on === 's-coach-sheet' && now.panel, `${at}: Back tapped twice: the team sheet with the player still picked up, not the hub (${now.on}, tray up ${now.panel})`);
       ok(!errors.length, `${at}: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
@@ -1134,14 +1226,21 @@ await (async () => {
       const opened = await page.evaluate(() => !document.getElementById('s-coach-player').hidden);
       await wait(500); const sheet = await walk();
       await page.evaluate(() => { const U = window.__tryline.coach; document.getElementById('hn-back').click(); U.announce(); U.sheetOpen(); });
-      await wait(500); const team = await walk();
+      // the team sheet: everywhere the ring can go from where it starts, in any direction (a fixed walk of moves found the leaders' corner only
+      // while the action row had two buttons; Stage 5's Watch, merged 22 Dec 2026, made it three and moved where each move lands)
+      const reach = () => page.evaluate(() => { const T = window.__tryline, L = document.getElementById('s-coach-sheet'), key = el => el.id || [...el.classList].filter(c => c !== 'padfocus' && c !== 'btn').join('.');
+        const first = T.navMove(0, 0, 0), seen = new Map([[first, key(first)]]), q = [first];
+        while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { T.home.ring(el); const to = T.navMove(0, dx, dy); if (to && L.contains(to) && !seen.has(to)) { seen.set(to, key(to)); q.push(to); } } }
+        return [...new Set(seen.values())]; });
+      await wait(500); const team = await reach();
       const pom = await page.evaluate(() => { const U = window.__tryline.coach; let b = null; for (let i = 0; i < 6 && !b && U.get().stage === 'tests'; i++) { U.sheetOpen(); U.simGo(); b = document.querySelector('#hr-news [data-player]'); } return !!b; });
       await wait(500); const result = pom ? await walk() : [];
       await page.evaluate(() => { const U = window.__tryline.coach; while (U.get().stage === 'tests') U.sim(); U.advance(); U.announce(); while (U.get().stage === 'tests') U.sim(); U.advance(); U.hub(); });
       await wait(500); const close = await walk();
       ok(squad.some(c => /hq-row/.test(c)) && squad.some(c => /hq-tick/.test(c)) && opened, `a controller on Squad Day reaches the rows and tick boxes, and A on a row opens his sheet (${squad.join(' ')}; opened ${opened})`);
       ok(sheet.includes('hn-cap') || sheet.includes('hn-rename'), `on his sheet: Rename${sheet.includes('hn-cap') ? ' and Make Captain' : ''} in reach (${sheet.join(' ')})`);
-      ok(team.some(c => /hz-shirt/.test(c)), `on the team sheet: the shirts (${team.join(' ')})`);
+      const tenOf = ['hz-play', 'hz-watch', 'hz-sim', 'hz-c', 'hz-k', 'hz-back', 'hz-key', 'hz-auto'], short = tenOf.filter(id => !team.includes(id));   // with a starter's card and a bench card, all ten (the review of 22 Dec 2026: the leaders alone were asked for)
+      ok(team.some(c => /hz-pl/.test(c) && !/hz-onb/.test(c)) && team.some(c => /hz-onb/.test(c)) && !short.length, `on the team sheet: all ten, the seven, the bench, Play, Watch, Instant, Captain, Goal Kicker, Back, the Key and Pick For Me (${team.join(' ')}${short.length ? '; not reached: ' + short.join(' ') : ''})`);
       ok(!pom || result.some(c => /hr-player/.test(c)), `on the result: the player of the match (${pom ? result.join(' ') : 'none of ours in six Tests'})`);
       ok(close.some(c => /hy-player/.test(c)), `on the close season: the names (${close.join(' ')})`);
       ok(!errors.length, `the controller's ring: no page errors (${errors.join('; ')})`);
@@ -1158,14 +1257,14 @@ await (async () => {
         const back = document.querySelector(`#hq-cols [data-id="${id}"]`).getBoundingClientRect();
         out.squad = { y0, y1:sq.scrollTop, on:!sq.hidden, top:Math.round(back.top), bottom:Math.round(back.bottom), vh:innerHeight };
         document.querySelector('#hq-cols [data-tick]').click(); document.querySelector('#hq-cols [data-tick]').click(); U.announce(); U.sheetOpen();
-        const sh = $('s-coach-sheet'); U.shirtTap(7); $('hz-panel').scrollIntoView({ block:'end' }); const z0 = sh.scrollTop;
-        document.querySelector('#hz-panel [data-player]').click(); $('hn-back').click();
-        const pr = $('hz-panel').getBoundingClientRect();
-        out.sheet = { z0, z1:sh.scrollTop, on:!sh.hidden, open:!$('hz-panel').hidden, top:Math.round(pr.top), vh:innerHeight };
+        const sh = $('s-coach-sheet'); U.sheetTap(U.sheet(U.get()).xi[6]); const z0 = sh.scrollTop;
+        document.querySelector('#hz-tray [data-player]').click(); $('hn-back').click();
+        const pr = $('hz-tray').getBoundingClientRect();
+        out.sheet = { z0, z1:sh.scrollTop, on:!sh.hidden, open:!$('hz-tray').hidden, top:Math.round(pr.top), bottom:Math.round(pr.bottom), vh:innerHeight };
         return out;
       });
       ok(r.squad.on && r.squad.y0 > 0 && Math.abs(r.squad.y1 - r.squad.y0) <= 1 && r.squad.top >= 0 && r.squad.bottom <= r.squad.vh, `568x320: Back from a winger's sheet: Squad Day scrolled as it was (${r.squad.y0} then ${r.squad.y1}), his row in sight (${r.squad.top} to ${r.squad.bottom} of ${r.squad.vh})`);
-      ok(r.sheet.on && r.sheet.open && r.sheet.z0 > 0 && Math.abs(r.sheet.z1 - r.sheet.z0) <= 1 && r.sheet.top < r.sheet.vh, `568x320: Back to the team sheet: scrolled as it was (${r.sheet.z0} then ${r.sheet.z1}), the winger's picker open and in sight (its top at ${r.sheet.top} of ${r.sheet.vh})`);
+      ok(r.sheet.on && r.sheet.open && Math.abs(r.sheet.z1 - r.sheet.z0) <= 1 && r.sheet.bottom <= r.sheet.vh, `568x320: Back to the team sheet (one screen since the match-day sheet): as it was (${r.sheet.z0} then ${r.sheet.z1}), the winger still picked up, the tray in sight (${r.sheet.top} to ${r.sheet.bottom} of ${r.sheet.vh})`);
       ok(!errors.length, `568x320, Back's scroll: no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
@@ -1209,7 +1308,7 @@ await (async () => {
         const keyFit = { close:Math.round(kc.bottom), vh:innerHeight, arm:Math.round(arm.width), col:Math.round(col.width), inCol:arm.left >= col.left - 1 && arm.right <= col.right + 1 }; U.keyClose();
         U.announce(); U.sheetOpen(); look('the team sheet');
         const j = U.get(), s = U.sheet(j), p = U.man(j, s.xi[0]); p.sk[1] = 99; U.sheetOpen();
-        const star = document.querySelector('.hz-star'), label = star ? star.getAttribute('aria-label') : '';
+        const star = document.querySelector('#hz-pitch .hz-pl .hk-star'), card = star && star.closest('.hz-pl'), label = card ? ((card.getAttribute('aria-label') || '').split(', ').find(x => /[:：]/.test(x) && !/^(No\.|N°|Nº|N\.|背番号)/.test(x)) || '') : '';   // (22 Dec 2026) the match-day sheet's card says it among the rest
         U.simGo(); U.hub(); look('the hub');
         return { lang:T.lang ? T.lang.get() : 'en', small, label, keyFit };
       }, lang);
@@ -1264,12 +1363,65 @@ await (async () => {
           const years = new Set(o.windows.map(x => x.year)).size, world = o.windows.find(x => x.kind === 'world');
           out.push({ nat, rows:tb.querySelectorAll('tr').length, years, small:Math.min(...tds.map(t => parseFloat(getComputedStyle(t).fontSize))), cut:tds.some(t => t.getBoundingClientRect().right > box.right + 1 || t.scrollWidth > t.clientWidth + 1), scroll:scr.scrollHeight - scr.clientHeight,
             worldText:world ? tb.rows[[...new Set(o.windows.map(x => x.year))].indexOf(world.year)].cells[2].textContent.trim() : '-',
-            trophies:o.trophies.length, cups:$('hg-body').querySelectorAll('.hy-list')[1].querySelector('.hg-row').textContent.trim() });
+            trophies:o.trophies.length, cups:$('hg-body').querySelector('.hg-row').textContent.trim() });   // the trophies: the first row, under the results
         }
         return { lang:T.lang ? T.lang.get() : 'en', out };
       }, lang);
       for (const x of r.out) ok(r.lang === lang && !x.none && x.rows === x.years && x.small >= 12 && !x.cut && x.scroll <= 1 && x.worldText && x.worldText !== '-' && (!x.trophies || /[(（]/.test(x.cups)), `${lang} ${w}x${h} ${x.nat}: five years' summary, a year a row (${x.rows} of ${x.years}), ${x.small}px or more, nothing cut, scrolls ${x.scroll}; the World Cup "${x.worldText}"; ${x.cups}`);
       ok(!errors.length, `${lang} ${w}x${h}: the summary, no page errors (${errors.join('; ')})`);
+      await ctx.close();
+    }
+    // (23 Dec 2026, the review of Stage 6b) the summary fits whatever the results are: with the rivals moving, England's one Triple Crown put
+    // the French one 5px over at 568x320, and more than half of the seeds there scrolled, up to 52px, before that. Eight nations by eight
+    // seeds, long names, trophies and all; the fullest there can be (six years, every trophy, twelve-letter names, every line, no stop, one,
+    // and all four at once); and a club's; at 12px or more, every trophy and year there, every name shown or counted
+    for (const lang of ['en', 'fr', 'es', 'it', 'ja']) for (const [w, h] of [[568, 320], [667, 375]]) {
+      const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+      const save = { settings:{ ...SAVE.settings, ...(lang === 'en' ? null : { lang, union:{ fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[lang] }) } };
+      await page.addInitScript(s => { try { localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, save);
+      await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(lang => {
+        const T = window.__tryline, U = T.coach, C = T.club, $ = id => document.getElementById(id), all = q => [...$('hg-body').querySelectorAll(q)], s = $('s-coach-skipped'), bad = [];
+        if (T.lang && T.lang.get() !== lang) T.lang.set(lang);
+        let n = 0, most = 0, clubs = 0;
+        const look = (tag, o) => {
+          n++; const over = s.scrollHeight - s.clientHeight; most = Math.max(most, over);
+          const small = Math.min(...all('td, .hg-row, .hg-names, .hy-none').concat($('hg-line')).map(e => parseFloat(getComputedStyle(e).fontSize)));
+          const cut = all('.hy-list, td, .hg-names, .hg-yrs').some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') || all('.hg-yrs, .hg-names').some(e => e.getBoundingClientRect().right > e.closest('.hy-list').getBoundingClientRect().right);
+          const go = $('hg-go').getBoundingClientRect(), rows = all('.hg-row').map(e => e.querySelector('.hg-names')).filter(Boolean).map(e => e.textContent);
+          const lists = [o.debuts, o.retired, o.promoted, o.released, o.risers].filter(l => l && l.length).map(l => l.length), got = rows.slice(o.trophies.length ? 1 : 0);
+          const counted = got.length === lists.length && got.every((t, i) => { const k = t.split(', ').length, m = / \+(\d+)$/.exec(t); return k === lists[i] || !!m && k + +m[1] === lists[i]; });
+          const kinds = new Set(o.trophies.map(t => t.kind)).size, cups = o.trophies.length ? all('.hg-yrs').length : 0;
+          if (over > 1 || small < 12 || cut || go.height < 44 || go.bottom > innerHeight || kinds !== cups || !counted) bad.push(`${tag}: scrolls ${over}, ${small}px, cut ${cut}, Continue ${Math.round(go.height)}px to ${Math.round(go.bottom)}, trophies ${cups} of ${kinds}, names counted ${counted} (${got.join(' | ')})`);
+        };
+        const off = () => { U.skipOpen(); U.skipState().to = 5; for (const k in U.skipState().stops) U.skipState().stops[k] = false; };
+        for (const nat of ['NZL', 'ENG', 'ITA', 'IRE', 'FRA', 'WAL', 'SCO', 'RSA']) for (const seed of [1, 2, 3, 4, 5, 6, 13, 21]) {
+          U.end(); U.start({ nat, cat:'men', seed }); U.hub(); off();
+          if (!U.skipGo()) { bad.push(`${nat} ${seed}: no summary`); continue; }
+          look(`${nat} ${seed}`, U.skipped());
+        }
+        const names = 'mwsmwsmws'.split('').map(c => 'Wolstenhol' + c + 'e'), L = U.STOP_LINES, windows = [], trophies = [];
+        for (let y = 1; y <= 6; y++) {
+          windows.push({ year:y, kind:'champ', place:4, w:2, d:1, l:2, won:false, met:false }, { year:y, kind:y === 4 ? 'world' : 'summer', w:3, d:0, l:2, won:false, met:false, finish:'Quarter-Finalists' });
+          trophies.push({ kind:'league', year:y }, { kind:'triple', year:y });
+        }
+        const full = { ...U.skipped(), windows, trophies:[...trophies, { kind:'world', year:4 }], debuts:names, promoted:names, released:names, retired:names.map(s => ({ s })), risers:names.slice(0, 3).map(s => ({ s, from:60, to:72 })) };
+        const stops = [{ id:'target', line:{ k:L.target } }, ...['captain', 'star', 'youth'].map(id => ({ id, line:{ k:L[id], v:[names[0]] } }))];
+        for (const st of [[], [stops[3]], stops.slice(1), stops]) { const o = { ...full, stop:st[0] || null, stops:st }; U.skippedShow(o); look(`the fullest, ${st.length} stops`, o); }
+        U.skippedShow({ ...full, trophies:full.trophies.filter(t => t.kind !== 'league' || t.year !== 2) }); const years = all('.hg-yrs').map(e => e.textContent.replace(/[^\d,-]/g, ''));
+        U.end();
+        for (const [union, county] of [['ENG', 'SUR'], ['ESP'], ['RSA'], ['FRA']]) for (const seed of [1, 2, 3, 4]) {
+          C.job = null; if (!C.start({ union, county, seed, made:{ name:'Ashgrove Vale', id:'AGV', kit:'#123456', trim:'#ffffff', design:'plain' } })) { bad.push(`${union} ${seed}: no club`); continue; }
+          C.mode = true; C.hubOpen(); off(); if (!C.skipGo()) { bad.push(`${union} ${seed}: no club summary`); continue; }
+          clubs++; look(`a club ${union} ${seed}`, U.skipped());
+        }
+        C.end();
+        return { lang:T.lang ? T.lang.get() : 'en', n, most, clubs, bad, years:years.join(' ') };
+      }, lang);
+      ok(r.lang === lang && r.n === 84 && r.clubs === 16 && !r.bad.length, `${lang} ${w}x${h}: ${r.n} summaries, the fullest there can be and ${r.clubs} clubs' among them, none scrolls (${r.most}px at most), 12px or more, every trophy and every name shown or counted${r.bad.length ? '; ' + r.bad.length + ' not: ' + r.bad.slice(0, 3).join('; ') : ''}`);
+      ok(r.years === '1,3-6 1-6 4', `${lang} ${w}x${h}: a trophy's years, three or more running as a range (${r.years})`);
+      ok(!errors.length, `${lang} ${w}x${h}: the summaries, no page errors (${errors.join('; ')})`);
       await ctx.close();
     }
   } finally { await browser.close(); server.close(); }

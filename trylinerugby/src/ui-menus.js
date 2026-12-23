@@ -120,6 +120,7 @@ $('pz-cam-back').addEventListener('click', () => {
   else if (selected && lastPress === 'key') selected.focus();
 });
 function pause() {
+  if (typeof hcWatchHold === 'function' && hcWatchHold()) return;   // Head Coach's Watch has its own Pause, and stops by it (src/ui-coach-watch.js)
   if (demoOn()) { demoStop(); return; }                    // Watch How has no pause card: a hidden app, a lost focus or a turned phone ends it on the ready card, so nothing can stay held or paused
   if (practice && (practice.done || practice.ready)) return;
   if (!playing() || M.over || M.phase === 'break') return;
@@ -168,7 +169,7 @@ $('pz-quit').addEventListener('click', () => {
   if (confirmSoon()) return;
   if (practice) practiceChoose(true); else exitMatch();   // a drill: Back to Skill Games, or Back to Career for a caller (which hears it as a quit); a duel's Leave Duel, asked here already
 });
-function pageHidden() { releaseAll(); pause(); if (M && M.hc && typeof hcLiveMark === 'function') hcLiveMark(); }   // a Head Coach Test's checkpoint too: closed from the back, it is finished from here (src/coach.js)           // an app switch, the Home swipe, a call or the lock: nothing held can stick, as on a blur (an iPhone may never send the thumb's lift, and a home-screen app may send no blur)
+function pageHidden() { releaseAll(); pause(); if (M && M.hc && typeof hcLiveMark === 'function') hcLiveMark(); if (typeof hcWatchPageHidden === 'function') hcWatchPageHidden(); }   // a Head Coach Test's checkpoint too, played or watched (src/ui-coach-watch.js): closed from the back, it is finished from here (src/coach.js)           // an app switch, the Home swipe, a call or the lock: nothing held can stick, as on a blur (an iPhone may never send the thumb's lift, and a home-screen app may send no blur)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pageHidden(); });
 window.addEventListener('pagehide', pageHidden);
 const uprightPhone = window.matchMedia('(orientation: portrait) and (pointer: coarse)');

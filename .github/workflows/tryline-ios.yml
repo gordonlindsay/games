@@ -127,7 +127,7 @@ jobs:
 
   gameplay:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40   # 13 to 23 minutes, by how fast a machine GitHub gives it; 20 stopped a slow one part way (PR 81)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -9,6 +9,7 @@
 //   5. a 10-season Skip Ahead, sacks taken as they come
 //   6. an Instant bot from mid-pyramid moves a median of 0 levels (+-1) in 10 seasons (and the figure from the bottom, printed)
 //   7. growth: Play >= Watch >= Instant, from the same squad and the same close season
+//  7b. Watch at a club: no input is Instant's game, closed mid-Watch it finishes the same, Kids no tactics, the nation's job untouched
 //   8. section 9a: no money in anything club mode says, its screens or its save; no flag, crest or professional name; no em dash
 //   9. the screens: the hub has at most 5 tiles plus Next, every new button held as its screen comes up (careerTapEarly) and every screen
 //      with a Back, lists capped at about 12 rows, the iPhone's free six games then the Full Game with the club kept
@@ -32,6 +33,7 @@ const settings = D.settings(); settings.played = 99; settings.half = 0; settings
 const OFF = { move:false, star:false, youth:false };
 const fresh = (o = {}) => { C.job = null; H.set(null); const j = C.start({ union:'ENG', county:'SUR', seed:5, ...o }); C.mode = true; return j; };
 const bottomOffer = (union, seed, county) => C.offersAt(C.floorFor({ union, county }), seed)[0];
+const lose = job => { let g = 0; while (job.stage === 'tests' && g < 60) { H.recordAs(job, H.ahead(job), { us:0, them:40, ut:0, tt:6 }, { s:H.sheet(job), stats:null, layer:'instant' }); g++; } return g; };   // every game left lost 40-0, so a side is last by its results, never by a seed's luck: skills of 1 alone finished 8th of 11 at seed 6 as this was written and 3rd once the nation's fitness rule moved the draws (23 Dec 2026)
 const season = job => { let g = 0; while (job.stage === 'tests' && g < 60) { H.sim(); g++; } return g; };
 
 // 1. calibration
@@ -92,10 +94,10 @@ let oneSeason = null;
   ok(up.trophies.length === 1 || !uo.champion, 'a league won is a trophy in the cabinet');
   C.newSeason(); ok(up.board.target.id === 'stay', `just promoted: the board asks to Stay Up (${up.board.target.id})`);
   const down = fresh({ seed:6, id:bottomOffer('ENG', 6, 'SUR') });
-  down.board.target = { id:'up', place:2 }; down.pool.forEach(m => { m.sk = m.sk.map(() => 1); });
-  season(down); let o = C.outcome(down);
+  down.board.target = { id:'up', place:2 };
+  lose(down); let o = C.outcome(down);
   ok(o.verdict === 'warn' && C.advance() && down.board.strikes === 1 && down.stage === 'close', `last when asked to Win Promotion: a warning (${o.verdict}, strikes ${down.board.strikes})`);
-  C.newSeason(); down.board.target = { id:'up', place:2 }; season(down); o = C.outcome(down);
+  C.newSeason(); down.board.target = { id:'up', place:2 }; lose(down); o = C.outcome(down);
   ok(o.verdict === 'sack' && C.advance() && down.stage === 'sacked' && down.offers.length === 3 && down.jobs.length === 1, `and again within two seasons: the sack, three clubs ask (${down.offers.join(' ')})`);
   const lvl = C.your(down), offer = down.offers[0];
   ok(down.offers.every(id => down.chain.findIndex(c => c.ids.includes(id)) === Math.max(0, lvl - 1) || down.chain.findIndex(c => c.ids.includes(id)) === lvl), 'the three clubs a level down (or the floor\'s own, at the bottom)');
@@ -236,6 +238,46 @@ const botRuns = {};
   C.job = null;
 }
 
+// 3b. the table at the season's end is the whole season's, a bye in your last round too (Codex on PR 83: HHT, seed 7, showed sixth, was eighth)
+{
+  let byes = 0, seen = 0; const wrong = [];
+  for (let seed = 1; seed <= 12; seed++) for (const id of C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), seed)) {
+    const j = fresh({ seed, id }); season(j);
+    const fx = C.fixtures(j, C.your(j)), bye = !fx[fx.length - 1].some(p => p.includes(id)), o = C.outcome(j), place = C.table(j, C.your(j), C.lastRound(j)).findIndex(r => r.id === id) + 1;
+    seen++; if (bye) byes++; if (C.lastRound(j) !== fx.length || place !== o.place) wrong.push(`${id} seed ${seed}: ${place}, not ${o.place}`);
+  }
+  ok(byes > 0 && !wrong.length, `the season's last table has every round and your real place (${seen} seasons, ${byes} with a bye in the last round)${wrong.length ? ': ' + wrong.slice(0, 3).join('; ') : ''}`);
+  C.job = null; C.mode = false;
+}
+
+// 7b. Watch at a club (Stage 5's, through hcJob()): written for the nation's job alone, it read no club until the two were merged
+{
+  const start = (o = {}) => fresh({ seed:43, id:bottomOffer('ENG', 43, 'SUR'), ...o });
+  const plain = j => canon({ ...j, layer:0, pool:j.pool.map(m => ({ ...m, sw:0 })) });          // all but which button it was
+  const nat = () => H.start({ nat:'SCO', cat:'men', seed:4 });
+  // no input is Instant's game, result, men and table; the nation's job beside it never moves
+  let j = start(); H.sim(); const inst = plain(j), row = canon(C.table(j, C.your(j), 1));
+  j = start(); const keep = j; nat(); H.announce(); C.job = keep; C.mode = true; const n0 = canon(H.get());
+  const m = H.watchStart(), under = !!j.live && !!H.watchLive(), refused = H.sim() === null; const card = m && H.watchFinish();
+  ok(m && under && refused && card && plain(j) === inst && canon(C.table(j, C.your(j), 1)) === row && !j.live && j.layer === 'watch', 'Watch with no input is Instant\'s game: the same result, men and table, Watch remembered');
+  ok(canon(H.get()) === n0, 'a club game watched leaves the nation\'s job as it was'); H.set(null);
+  // the app closed mid-Watch with a change of tactics made: the save comes back and plays out as watching on would have
+  const upTo = (at = 12) => { const x = start(); H.watchStart(); const c = H.watchPlan('wide', at); H.watchMark(at + 6); return [x, c]; };
+  const [a, chg] = upTo(); H.watchFinish(); const on = plain(a);
+  const [b] = upTo(); const saved = C.cleanJob(JSON.parse(JSON.stringify(b))); const log = saved.live && saved.live.w; C.job = saved; C.mode = false; const left = C.liveLoad();
+  ok(chg && chg.ok && log && log.lv.length === 1 && left && !saved.live && plain(saved) === on, 'closed mid-Watch, a tactics change made: the club game finishes on load exactly as watching on would');
+  // Kids: Watch, no tactics, no Watch start counted
+  settings.kids = true; settings.diff = 0; const k = start(); H.watchStart(); const no = H.watchPlan('wide', 5); H.watchFinish(); settings.kids = false; settings.diff = 1;
+  ok(no === null && Object.keys(k.mine).length === 1 && k.pool.every(x => !x.sw), 'Kids watch a club game too, with no tactics and no bonus');
+  // the sixth free game can be watched to its end, the seventh not kicked off
+  if (S.setTier) {
+    const f = start(); for (let g = 0; g < 5; g++) H.sim(); S.setTier('free');
+    const six = !!H.watchStart() && !!H.watchFinish(), seven = H.watchStart(); S.setTier(null);
+    ok(six && seven === null && Object.keys(f.mine).length === 6, 'on the iPhone the sixth free game is watched to its end, the seventh is the Full Game\'s');
+  }
+  C.job = null; C.mode = false;
+}
+
 // 8. section 9a: no money, no flag or crest, no professional name, no em dash
 {
   const MONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|transfers?|contracts?|sponsors?|sponsorship|pay|paid|prices?|buy|sell|sold|bought|coins?|funds?|bonus(es)?|deals?)\b|[£$€¥]\s*\d/i;
@@ -275,6 +317,8 @@ const botRuns = {};
   ok(g === C.J.free && Object.keys(j.mine).length === 6 && j.stage === 'tests' && !C.free() && !C.open(), `the free tier: ${g} league games, then locked (the club kept at round ${j.round + 1})`);
   ok(C.skip('season', OFF) === null || C.skip('season', OFF).stop, 'Skip Ahead plays nothing past them');
   X.save(); const kept = JSON.parse(memory['tryline.v1']).club; ok(kept && kept.id === j.id && Object.keys(kept.mine).length === 6, 'the club saved as it stands');
+  H.homeNote(); const note = document.getElementById('manage-note');
+  ok(!H.get() && !note.hidden && /Round 7 v /.test(note.textContent), `with only a club, the home's Manage tile says its next game (${note.textContent})`);   // the review of Club 2: it showed only a nation's
   D.goHome(); C.manageOpen(); ok(document.getElementById('mg-club').classList.contains('locked'), 'Manage\'s Coach a Club shows the lock');
   C.hubOpen(); ok(S.ui().mode === 'unlock' && S.ui().feature === 'coach', 'and opens the Unlock card, the Full Game');
   // the sixth game's Next (and Skip Ahead's Continue) opens the hub from a screen whose only way on is locked: the card comes up over
@@ -336,6 +380,12 @@ await (async () => {
       await step('cw-go', 's-club');
       const job0 = await page.evaluate(() => { const j = window.__tryline.club.job; return j && { id:j.id, year:j.year, round:j.round }; });
       for (let g = 0; g < 2; g++) { await step('cb-play', 's-coach-sheet'); await step('hz-sim', 's-coach-result'); await step('hr-go', 's-club'); }
+      // and the third watched: the pitch from above, then Finish Now
+      await step('cb-play', 's-coach-sheet'); await step('hz-watch', 's-coach-watch'); await wait(1500);
+      if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/club-watch-${kind}.png` });
+      const dots = await page.evaluate(() => { const W = window.__tryline.coach.watchState(), j = window.__tryline.club.job; return !!W && !!j.live && W.me.name === window.__tryline.club.side(j).name; });
+      await step('hw-finish', 's-coach-result'); await step('hr-go', 's-club');
+      ok(dots && await page.evaluate(() => { const j = window.__tryline.club.job; return Object.keys(j.mine).length === 3 && !j.live; }), `${kind}: a club game watched, finished with Finish Now and in the table`);
       await step('cb-table', 's-coach-table');
       // the table scrolls in its own box: a controller's Down lands on it and scrolls it to the bottom two places, then on to the results; the
       // keyboard's Tab reaches it and End scrolls it (the review of Club 2: neither could, so the relegation places were never seen)
@@ -356,9 +406,11 @@ await (async () => {
       await step('hf-go', 's-coach-skipped');
       await step('hg-go', 's-club-end');
       await step('cv-go', 's-coach-close');
+      const youth = await page.evaluate(() => ({ list:document.querySelectorAll('#s-coach-close .hy-u20s, #s-coach-close .hy-up').length, labels:[...document.querySelectorAll('#hy-body .lbl')].map(e => e.textContent) }));
+      ok(!youth.list && youth.labels.join() === 'Retired,Academy', `${kind}: a club's close season has its own retirements and academy, not the nation's Under-20s (${youth.labels.join(', ')})`);
       await step('hy-go', 's-club');
       const job1 = await page.evaluate(() => { const j = window.__tryline.club.job; return j && { year:j.year, round:j.round, stage:j.stage, hist:j.history.length, title:document.getElementById('cb-title').textContent }; });
-      ok(job0 && job1 && job1.year === 2 && job1.stage === 'tests' && job1.round === 0 && job1.hist === 1, `${kind}: home, Manage, Coach a Club, Take the Job (${job0 && job0.id}), two games, the table, the club's page, Skip Ahead to the season's end, Continue, the close season and season 2's hub (${job1 && job1.title})`);
+      ok(job0 && job1 && job1.year === 2 && job1.stage === 'tests' && job1.round === 0 && job1.hist === 1, `${kind}: home, Manage, Coach a Club, Take the Job (${job0 && job0.id}), two games and one watched, the table, the club's page, Skip Ahead to the season's end, Continue, the close season and season 2's hub (${job1 && job1.title})`);
       ok(!faults.length, `${kind}: every step opened its screen, nothing off the edge${faults.length ? ': ' + faults.slice(0, 4).join('; ') : ''}`);
       await step('cb-back', 's-manage'); await step('mg-back', 's-home');
       const focus = await page.evaluate(() => document.activeElement && document.activeElement.id);
@@ -397,6 +449,11 @@ await (async () => {
       for (const [id, want] of [['cb-table', 's-club'], ['cb-skip', 's-club'], ['cb-squad', 's-club'], ['cb-play', 's-club']]) { await tap(page, id); const from = await shown(page); const to = await esc(); went.push(`${from}>${to}`); if (to !== want) went.push('!'); }
       await tap(page, 'cb-back'); await tap(page, 'mg-nation'); const from = await shown(page); went.push(`${from}>${await esc()}`);
       ok(!went.includes('!') && went[went.length - 1] === 's-coach-new>s-manage', `Escape on Head Coach's screens goes Back: ${went.join(' ')}`);
+      // the close season's Back is Back to Manage, the club's card in focus (the review of Club 2: it went to the home)
+      await page.evaluate(() => { const C = window.__tryline.club; C.mode = true; let g = 0; while (C.job.stage === 'tests' && g++ < 80) window.__tryline.coach.sim(); C.advance(); C.hubOpen(); });
+      const close = await shown(page), label = await page.evaluate(() => document.getElementById('hy-back').textContent); await tap(page, 'hy-back');
+      const back = await shown(page), on = await page.evaluate(() => (document.querySelector('.padfocus') || {}).id);   // the ring, where a controller's next press lands
+      ok(close === 's-coach-close' && label === 'Back to Manage' && back === 's-manage' && on === 'mg-club', `the close season's "${label}" goes to ${back}, on ${on}`);
       await ctx.close();
     }
     // Create Your Own Club with no name at 568x320: Found the Club says why, in view (the review of Club 2: the note sat 100px above the
@@ -414,6 +471,13 @@ await (async () => {
         seen.push(await page.evaluate(() => { const n = document.getElementById('cw-note'), q = n.getBoundingClientRect(); return { shown:!n.hidden && !!n.textContent, top:Math.round(q.top), inView:q.top >= 0 && q.bottom <= innerHeight, job:!!window.__tryline.club.job }; }));
       }
       ok(seen.every(x => x.shown && x.inView && !x.job), `568x320: Found the Club with no name, and with a rude one, says why in view (note at ${seen.map(x => x.top).join(' and ')}px)`);
+      // a controller alone: the ring lands on the name field, A opens it for typing, Down reaches the short name, and on to Found the Club
+      // (the review of Club 2: the two fields were never reached, so a controller could not found a club)
+      await page.fill('#cw-name', ''); await page.evaluate(() => { document.getElementById('cw-name').blur(); document.querySelectorAll('.padfocus').forEach(e => e.classList.remove('padfocus')); });
+      const r1 = await page.evaluate(() => { const T = window.__tryline; T.navMove(0, 0, 0); const at = (document.querySelector('.padfocus') || {}).id; T.navPress(0); return { at, typing:(document.activeElement || {}).id }; });
+      await page.keyboard.type('Pad Vale'); await page.evaluate(() => document.getElementById('cw-name').blur());
+      const r2 = await page.evaluate(() => { const T = window.__tryline, ring = () => (document.querySelector('.padfocus') || {}).id; T.navMove(0, 0, 1); const code = ring(); for (let i = 0; i < 30 && ring() !== 'cw-go'; i++) T.navMove(0, 0, 1); const go = ring(); T.navPress(0); const j = window.__tryline.club.job; return { code, go, name:j && j.made && j.made.name, screen:[...document.querySelectorAll('.screen')].find(e => !e.hidden).id }; });
+      ok(r1.at === 'cw-name' && r1.typing === 'cw-name' && r2.code === 'cw-code' && r2.go === 'cw-go' && r2.name === 'Pad Vale' && r2.screen === 's-club', `568x320: a controller names a club: the ring on ${r1.at}, A types in ${r1.typing}, Down to ${r2.code}, on to ${r2.go}, founded "${r2.name}" (${r2.screen})`);
       await ctx.close();
     }
     // the free tier at 568x320, by touch: six games, the sixth's Next, the Unlock card over Manage; its Back, Escape and a controller's B each
