@@ -8,7 +8,7 @@
 // ratings; the tray's numbers under a finger, the mouse, a controller's ring and the keyboard's focus; a finger slid off a place swapping
 // nothing; a drag never scrolling the page; Pick For Me pressed straight after the sheet opens, and on Squad Day; the sheet on one screen
 // in English and French. Exits 1 on any failure.
-// node tools/coach-sheet.mjs       (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser part)
+// node tools/coach-sheet.mjs       (SEED=11 unless set; VERBOSE=1 lists every check; NO_BROWSER=1 skips the browser part; ONLY=club the club's browser checks alone)
 process.env.SEED ??= '11';
 import fs from 'node:fs';
 const { T, reseed } = await import('./harness.mjs');
@@ -258,6 +258,115 @@ const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.ann
   HC.knock = k0;
 }
 
+// 7c. the same sheet at a club (club mode, merged 23 Dec 2026): the whole squad there for every game, up to 24, so up to 17 on the bench, five
+// to a page; nobody picked up, by shirt then rating; a starter picked up, the best fit for that shirt first, from the first page, and back
+// where it was as they are put down; a bench player picked up kept as the pages turn; swaps, Undo, the captain and the kicker; your seven
+// carried from game to game, a knock covered, until the season ends; Play, Watch and Instant on the seven shown, Watch with no input
+// Instant's own result; and none of the nation's words: never Test, never its rule for tiredness. The nation's job is never touched
+{
+  const C = T.club, canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
+  fresh('ENG', 7); H.sim(); H.swapMen(H.bench(hc())[0].id, sheet().xi[2]);   // a nation's job beside it, with a seven of its own
+  const nation = canon(hc()), nid = hc().squad.length;
+  const squadOf = (j, n = 24) => { for (let i = 0; j.pool.length < n; i++) { const m = JSON.parse(JSON.stringify(j.pool[(i*4 + 2) % 21])); m.id = ++j.nid; m.s = ['Ashgrove', 'Bramling', 'Cotterby'][i % 3]; m.sk = m.sk.map(v => Math.max(1, v - 3 - i)); j.pool.push(m); } j.squad = j.pool.map(m => m.id); return j; };
+  const club = (seed = 5) => { C.job = null; const j = C.start({ union:'ENG', county:'SUR', seed, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), seed)[0] }); C.mode = true; return squadOf(j); };
+  const j = club(), cs = () => H.sheet(C.job), cm = id => H.man(C.job, id), whole = s => s.xi.length === 7 && new Set(s.xi).size === 7 && s.xi.every(id => C.job.squad.includes(id) && !cm(id).knock) && s.xi.includes(s.c) && s.xi.includes(s.k);
+  ok(C.jobOf() === j && j.squad.length === 24 && H.bench(j).length === 17, `a club's squad of ${j.squad.length}: ${H.bench(j).length} on the bench`);
+  H.sheetOpen();
+  const pageIds = () => H.benchView().list.map(m => m.id), pages = () => H.benchView().pages;
+  // idle: by shirt, then rating; four pages, every one of the bench on one of them, round past either end
+  const b0 = H.bench(j), seen = []; for (let i = 0; i < pages(); i++) { seen.push(...pageIds()); H.sheetPage(1); }
+  ok(pages() === 4 && seen.join() === b0.map(m => m.id).join() && b0.every((m, i) => !i || b0[i - 1].pos < m.pos || (b0[i - 1].pos === m.pos && H.rating(b0[i - 1], m.pos) >= H.rating(m, m.pos))), `the bench on ${pages()} pages of five, by shirt then rating, every one of the ${seen.length} on one`);
+  ok(H.sheetState().page === 0 && H.sheetPage(-1) && H.sheetState().page === 3 && pageIds().length === 2 && H.sheetPage(1) && H.sheetState().page === 0, 'the pages go round past either end');
+  ok(!$('hz-bhead').hidden && $('hz-pmark').textContent === '1 of 4' && ($('hz-blist').innerHTML.match(/data-id=/g) || []).length === 5, `five cards shown, the mark "${$('hz-pmark').textContent}"`);
+  // a starter picked up: best fit first for their shirt, from the first page; put down, the page it was on
+  let order = 0, first = 0, own = 0, back = 0;
+  for (let n = 1; n <= 7; n++) {
+    H.sheetPage(1); H.sheetPage(1); H.sheetTap(cs().xi[n - 1]);
+    if (H.sheetState().page === 0) first++;
+    const list = []; for (let i = 0; i < 4; i++) { list.push(...pageIds()); H.sheetPage(1); }
+    const men = list.map(cm); if (list.length === 17 && men.every((m, i) => !i || H.rating(men[i - 1], n) >= H.rating(m, n))) order++;
+    const top = H.sheetPlaces(cs().xi[n - 1]).filter(p => !cs().xi.includes(p.id)).sort((a, b) => b.d - a.d)[0]; if (H.rating(men[0], n) === top.show) own++;
+    H.sheetCancel(); if (H.sheetState().page === 2) back++;
+    H.sheetPage(-1); H.sheetPage(-1);
+  }
+  ok(order === 7 && first === 7 && own === 7 && back === 7, `each of the seven picked up: the bench best fit first for that shirt (${order} of 7), from its first page (${first}), its first the best who can come on (${own}); put down, the page it was on (${back})`);
+  { const kn = H.bench(j).slice().sort((a, b) => H.rating(b, 5) - H.rating(a, 5))[0]; kn.knock = true; H.sheetTap(cs().xi[4]); const l = []; for (let i = 0; i < 4; i++) { l.push(...pageIds()); H.sheetPage(1); } H.sheetCancel(); kn.knock = false; ok(l[l.length - 1] === kn.id, 'a knocked player, who cannot come on, is last in it, whatever their rating'); }
+  // the tray's Best Fit is the first on the strip where a bench player is the best there is
+  { let agree = 0, of = 0; for (let n = 1; n <= 7; n++) { H.sheetTap(cs().xi[n - 1]); const P = H.sheetPlaces(cs().xi[n - 1]), best = Math.max(...P.map(p => p.d)), f = pageIds()[0]; if (P.some(p => p.id === f && p.d === best)) { of++; if (new RegExp(`data-player="${f}"`).test($('hz-tray').innerHTML)) agree++; } H.sheetCancel(); } ok(of >= 3 && agree === of, `and the tray compares with the first on the strip where they are the best fit (${agree} of ${of})`); }
+  // a bench player picked up: the order as it was, kept through the pages, and on to any shirt from another page
+  { H.sheetOpen(); H.sheetPage(1); const id = pageIds()[2], on0 = pageIds().join(); H.sheetTap(id); const same = pageIds().join() === on0; H.sheetPage(1); H.sheetPage(1);
+    ok(same && H.sheetState().pick === id && !pageIds().includes(id) && $('hz-tray').innerHTML.includes(`data-player="${id}"`), 'a bench player picked up: the order as it was, and paged away from, still picked up and in the tray');
+    const off = cs().xi[5]; H.sheetTap(off); ok(cs().xi[5] === id && whole(cs()) && pageIds().includes(off), 'and a tap on a shirt brings them on, the bench on the page of the player who came off'); H.sheetUndo(); }
+  // every one of the 24 to every shirt, Undo after each
+  { let tried = 0, wrong = 0; const was = canon(cs()); for (const id of j.squad) for (let n = 1; n <= 7; n++) { if (cs().xi[n - 1] === id) continue; tried++; const snap = H.sheetSnap(), r = H.swapMen(id, cs().xi[n - 1]); if (!r || cs().xi[n - 1] !== id || !whole(cs())) wrong++; if (!H.sheetRestore(snap) || canon(cs()) !== was) wrong++; }
+    ok(tried === 24*7 - 7 && !wrong, `every one of the 24 to every shirt (${tried} swaps), seven kept with a captain and a kicker, and Undo puts each back (${wrong} wrong)`); }
+  { const cap = cs().xi.find(x => x !== cs().c), kick = cs().xi.find(x => x !== cs().k && x !== cap); H.sheetLead('c'); H.sheetTap(cap); H.sheetLead('k'); H.sheetTap(kick);
+    ok(cs().c === cap && cs().k === kick && j.pref.c === cap && j.pref.k === kick, 'the captain and the goal kicker moved at a club, kept for the next game'); }
+  // your seven carried over several games, one with a knock, covered; until the season's end, when Pick For Me picks
+  {
+    const k0 = HC.knock; HC.knock = 0; club(6); const J = C.job; H.swapMen(H.bench(J)[8].id, cs().xi[3]); H.swapMen(cs().xi[1], cs().xi[2]);
+    const mine = cs().xi.join(); let held = 0, tired = 0;
+    for (let g = 0; g < 6; g++) { H.sim(); if (cs().xi.join() === mine && J.sheet) held++; tired += J.pool.filter(m => m.fit).length; }
+    ok(held === 6 && !tired, `your seven carried over ${held} club games, every one of them the same seven, and nobody Tired from starting them all (${tired})`);
+    H.sheetOpen(); ok(/^Your seven from the last game\.$/.test(H.sheetState().note.text), `and the sheet says so: "${H.sheetState().note.text}"`);
+    // a knock taken in a game: every starter's certain, the seven after it whole, each covered from the bench
+    HC.knock = 0.3; let g = 0; do { H.sim(); g++; } while (!H.carried().ko.length && g < 6); HC.knock = 0;
+    const ko = H.carried().ko; H.sheetOpen(); const said = H.sheetState().note.text;
+    ok(ko.length > 0 && whole(cs()) && ko.every(([off, on]) => cm(off).knock && !cs().xi.includes(off) && cs().xi.includes(on)) && ko.every(([off, on]) => said.includes(`Knock: ${H.name(cm(off))} off, ${H.name(cm(on))} on.`)), `a knock in a club game covered, the rest of your seven kept, and said ("${said}")`);
+    const seven1 = canon(J.sheet); T.teams.save(); C.job = null; T.teams.restore(JSON.parse(memory['tryline.v1'])); C.mode = true;
+    ok(canon(C.job.sheet) === seven1 && ko.every(([off]) => cm(off).knock && cm(off).fit === 2), 'saved and read back: your carried seven, and the knocked player as they were');
+    H.sim(); const after = ko.map(([off]) => cm(off).fit); { const q = JSON.parse(JSON.stringify(C.job)), c = C.cleanJob(q); ok(after.every(f => f === 1) && ko.every(([off]) => H.man(c, off).fit === 1), 'back from it the player is Tired for a game, the club\'s own rule, and still is once saved and read back'); }
+    let last = 0; while (C.job.stage === 'tests' && last < 40) { H.sim(); last++; }
+    ok(C.job.stage === 'done' && C.job.sheet === null, 'the season over: no seven carried past it');
+    C.job.board = { target:{ id:'stay', place:9 }, strikes:0, since:0 }; C.advance(); if (C.job.stage === 'sacked') C.take(C.job.offers[0]); else { const ids = new Set(C.job.pool.map(m => m.id)); ok(C.job.sheet === null && C.newSeason() && cs().xi.every(id => ids.has(id)) && C.job.sheet === null && canon(cs().xi) === canon(H.pickForMe(C.job).xi), 'a new season opens on Pick For Me\'s seven, nobody retired in it'); }
+    // Skip Ahead: Pick For Me picks after the first
+    club(8); H.swapMen(H.bench(C.job)[3].id, cs().xi[2]); C.skip('game'); ok(C.job.sheet === null && C.games(C.job) === 1, 'Skip Ahead to the next game: Pick For Me picks from there, no seven of yours carried past it');
+    HC.knock = k0;
+  }
+  // Rested at a club: due a rest after a long run of starts, left out by Pick For Me; never for one start
+  {
+    const k0 = HC.knock; HC.knock = 0; club(5); H.sim(); H.sheetOpen(); const early = H.rested(C.job, cs()).length; let named = 0, right = 0, all = 0;
+    for (let g = 0; g < 6; g++) { H.sim(); H.sheetOpen(); const r = H.rested(C.job, cs()), t = (H.sheetState().note || {}).text || ''; all += r.length; if (r.every(m => (C.due(m) || m.fit > 0) && !cs().xi.includes(m.id))) right++; if (r.length) named += t === 'Rested: ' + r.map(H.name).join(', ') ? 1 : -99; }
+    ok(!early && all > 0 && right === 6 && named > 0, `Rested at a club: nobody after one game, then only those due a rest after a long run of starts (${all} over 6 games), named on the sheet`); HC.knock = k0;
+  }
+  // the words: nothing on the sheet, its note, its cards' names, the tray or the Key says Test, or states the nation's rule for tiredness
+  {
+    club(9); const said = [], hear = () => { for (const id of ['hz-eyebrow', 'hz-title', 'hz-pitch', 'hz-blist', 'hz-tray', 'hz-bhead', 'hz-live', 'hk-keylist', 'hz-btitle', 'hz-bfit', 'hz-pmark']) said.push($(id).innerHTML || '', $(id).textContent || ''); };
+    H.sheetOpen(); hear(); H.keyOpen(); hear(); const key = $('hk-keylist').innerHTML; H.keyClose();
+    const xi = cs().xi; H.sheetTap(xi[3]); hear(); H.sheetTap(H.bench(C.job)[0].id); hear(); H.sheetLead('k'); hear(); H.sheetCancel(); H.bench(C.job)[1].knock = true; H.sheetDraw(); hear(); cm(cs().xi[0]).knock = true; H.carry(C.job); H.sheetOpen(); hear(); H.sheetAuto(); hear();
+    for (let g = 0; g < 5; g++) { H.sim(); H.sheetOpen(); hear(); }
+    const bad = said.join(' ').match(/[^<>"]*\b(Tests?|in a row|three|caps?)\b[^<>"]*/i);
+    ok(!bad && /A Knock misses the next game\./.test(said.join(' ')) && /Tired and Spent play below their best\. A Knock misses the next game\./.test(key), `no Test, and none of the nation's rule for tiredness, anywhere on a club's sheet or its Key${bad ? ': "' + bad[0] + '"' : ''}`);
+    C.mode = false; H.keyOpen(); ok(/Tired after three Tests in a row, Fresh after a Test off\. A Knock misses the next Test\./.test($('hk-keylist').innerHTML), 'the nation\'s Key keeps its own rule'); H.keyClose(); C.mode = true;
+  }
+  // Play, Watch and Instant each on the seven shown (a seven of your own, a carried one, one with a knock covered); Watch with no input is
+  // Instant's result and job
+  {
+    const k0 = HC.knock; HC.knock = 0;
+    const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefined, layer:undefined }), job = () => canon({ ...C.job, layer:undefined, live:undefined, pool:C.job.pool.map(m => ({ ...m, sw:undefined })) });
+    const back = snap => { C.job = C.cleanJob(JSON.parse(snap)); C.mode = true; };
+    const watchOut = () => { for (let i = 0; i < 40000 && H.watchState() && H.watchState().mode !== 'full'; i++) { if (H.watchState().mode === 'half') H.watchSecond(); else H.watchFrame(0.25); } const c = H.last(); H.watchFinishTap(); return c; };
+    let n = 0, play = 0, watch = 0, instant = 0, same = 0;
+    const one = () => {
+      const snap = JSON.stringify(C.job); n++; back(snap); H.sheetOpen(); const want = cs(), shown = [...$('hz-pitch').innerHTML.matchAll(/data-id="(\d+)" data-n="([1-7])"/g)].sort((a, b) => a[2] - b[2]).map(m => +m[1]);
+      const is = s => canon({ xi:s.xi, c:s.c, k:s.k }) === canon(want) && shown.join() === s.xi.join();
+      reseed(55); if (H.play() && is({ xi:T.M.hc.ids, c:T.M.hc.c, k:T.M.hc.k }) && T.M.hc.club) play++; D.exitMatch();
+      back(snap); reseed(1234); const starts = new Map(C.job.pool.map(m => [m.id, m.caps])), a = H.sim(), ja = job(); if (C.job.pool.filter(m => m.caps > starts.get(m.id)).map(m => m.id).sort((x, y) => x - y).join() === want.xi.slice().sort((x, y) => x - y).join()) instant++;
+      back(snap); reseed(98765); H.watchGo(); const L = C.job.live; if (L && is(L.s)) watch++; const b = watchOut(); if (card(a) === card(b) && ja === job()) same++;
+      back(snap);
+    };
+    for (const seed of [5, 6, 9]) { club(seed); H.swapMen(H.bench(C.job)[11].id, cs().xi[4]); one(); H.sim(); one(); cm(cs().xi[2]).knock = true; H.carry(C.job); ok(H.carried().ko.length === 1, `a carried club seven with a knock covered (seed ${seed})`); one(); }
+    ok(n === 9 && play === n && watch === n && instant === n, `a club's Play (${play}), Watch (${watch}) and Instant (${instant}) each kick off with the seven shown, of ${n}`);
+    ok(same === n, `a club game watched with no input is Instant's card and job in ${same} of ${n}`);
+    HC.knock = k0;
+  }
+  // Kids at a club: the pages turn, a tap opens a player's sheet, nothing to change
+  { club(5); st.kids = true; st.diff = 0; H.sheetOpen(); const p = H.sheetPage(1) && H.sheetState().page === 1, id = pageIds()[0]; H.sheetTap(id); ok(p && !$('s-coach-player').hidden && H.sheetState().pick === null, 'Kids at a club: the bench\'s pages turn, a tap opens a player\'s sheet, nothing picked up'); st.kids = false; st.diff = 1; }
+  // the nation's sheet: never paged nor put in another order, its job untouched by all of it
+  { C.job = null; C.mode = false; ok(canon(hc()) === nation, 'the nation\'s job untouched by everything done at the club'); H.sheetOpen(); const o = $('hz-blist').innerHTML.match(/data-id="\d+"/g).join(), v = H.benchView(), page = H.sheetPage(1); H.sheetTap(sheet().xi[4]);
+    ok(nid === 12 && v.pages === 1 && v.list.length === 5 && page === false && $('hz-bhead').hidden && $('hz-blist').innerHTML.match(/data-id="\d+"/g).join() === o && H.sheetState().fit === null, 'the nation\'s bench of five: no pages, no row over it, the same order with a starter picked up'); H.sheetCancel(); H.end(); }
+}
+
 // 8. the browser: the screens themselves
 await (async () => {
   const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default;
@@ -309,6 +418,112 @@ await (async () => {
   });
   const state = page => page.evaluate(() => { const U = window.__tryline.coach, s = U.sheet(U.get()); return { xi:s.xi.slice(), c:s.c, k:s.k, squad:U.get().squad.slice(), st:U.sheetState() }; });
   try {
+    const cut = () => page => page.evaluate(() => { const s = document.getElementById('s-coach-sheet'), bad = [];
+      for (const e of s.querySelectorAll('.hz-pl [data-hfit], .hz-pl .hz-nm, .hz-pl .hz-fit, .hz-pl .hz-pos, .hz-note [data-hfit], .hz-lead b, #hz-eyebrow, #hz-title, .hz-tray [data-hfit], .hz-st .k')) {
+        if (!e.offsetParent || e.style.display === 'none') continue;
+        const r = e.getBoundingClientRect(), p = e.closest('.hz-pl, .hz-who, .hz-lead, .hz-st') || e.parentElement, pr = p.getBoundingClientRect();
+        const tall = e.getAttribute('data-hfit') === 'wrap' || e.matches('.hz-st .k');   // a line's own descenders aside, only words that wrap can run out of height
+        const over = e.scrollWidth > e.clientWidth + 0.5 || (tall && e.scrollHeight > e.clientHeight + 1.5) || r.right > pr.right + 0.5 || r.bottom > pr.bottom + 0.5;
+        const card = e.closest('.hz-pl'), covered = !!card && [...card.querySelectorAll('.hk-star, .hz-boot, .hk-form, .hz-rt')].some(x => !e.contains(x) && !x.contains(e) && (() => { const q = x.getBoundingClientRect(); return q.width && q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1; })());
+        const fs = parseFloat(getComputedStyle(e).fontSize);
+        if (over || covered || fs < 10) bad.push(`${e.textContent.trim().slice(0, 24)} [${over ? 'cut ' : ''}${covered ? 'covered ' : ''}${fs}px]`);
+      }
+      return [...new Set(bad)]; });
+    // a club's sheet (23 Dec 2026): a squad of 24, 17 of them on the bench, five to a page. Every one of the 24 reached and sent on by a
+    // finger, the mouse and a controller at three sizes; the bench best fit first; the pages' buttons 44px, clear of everything; the
+    // cards the nation's size; every word whole in five languages, the longest club name in the head
+    const clubUp = (page, o = {}) => page.evaluate(async o => { const X = window.__tryline, C = X.club, U = X.coach; U.HC.knock = 0;
+      const j = C.start({ union:'ENG', county:'SUR', seed:5, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 5)[0] });
+      for (let i = 0; j.pool.length < 24; i++) { const m = JSON.parse(JSON.stringify(j.pool[(i*4 + 2) % 21])); m.id = ++j.nid; m.s = ['Ashgrove', 'Bramling', 'Cotterby'][i % 3]; m.sk = m.sk.map(v => Math.max(1, v - 3 - i)); j.pool.push(m); } j.squad = j.pool.map(m => m.id);
+      if (o.games) { C.mode = true; for (let g = 0; g < o.games; g++) U.sim(); }
+      if (o.long) { const cx = document.createElement('canvas').getContext('2d'), h = getComputedStyle(document.getElementById('hz-title')); cx.font = `900 28px ${h.fontFamily}`; C.mode = true; const f = C.ahead(j), names = [...C.world().byId.values()].map(t => t.name).sort((a, b) => cx.measureText(b.toUpperCase()).width - cx.measureText(a.toUpperCase()).width); C.world().byId.get(f.teams[f.opp].id).name = names[0]; }
+      C.hubOpen(); U.sheetOpen(); await new Promise(z => setTimeout(z, 500)); }, o);
+    const cstate = page => page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.job, s = U.sheet(j); return { xi:s.xi.slice(), c:s.c, k:s.k, squad:j.squad.slice(), st:U.sheetState(), list:[...document.querySelectorAll('#hz-blist .hz-pl')].map(e => +e.dataset.id) }; });
+    for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+      for (const how of ['tap', 'touch', 'mouse']) {
+        const o = await open(w, h, how !== 'mouse'), { page } = o, kind = `a club at ${w}x${h}, ${how === 'tap' ? 'a finger’s taps' : how === 'touch' ? 'a finger’s drags' : 'the mouse’s drags'}`;
+        await clubUp(page);
+        const snap = await page.evaluate(() => JSON.stringify(window.__tryline.coach.sheetSnap())), s0 = await cstate(page), wrong = []; let turned = 0, i = 0;
+        for (const id of s0.squad) {
+          await page.evaluate(snap => { const U = window.__tryline.coach; U.sheetRestore(JSON.parse(snap)); U.sheetDraw(); while (U.sheetState().page) U.sheetPage(1); }, snap);
+          let s = await cstate(page); const n = s.xi.indexOf(id) === i % 7 ? (i + 1) % 7 : i % 7; i++;
+          for (let k = 0; k < 4 && !s.xi.includes(id) && !s.list.includes(id); k++) { await tapAt(o, await centre(page, '#hz-next')); await wait(30); turned++; s = await cstate(page); }
+          const a = await centre(page, cardSel(page, id)); if (!a) { wrong.push(`${id} never shown`); continue; }
+          const b = await centre(page, cardSel(page, s.xi[n]));
+          if (how === 'tap') { await tapAt(o, a); await tapAt(o, b); } else await drag(o, a, b);
+          await wait(30); const t = await cstate(page);
+          if (t.xi[n] !== id || new Set(t.xi).size !== 7 || !t.xi.includes(t.c) || !t.xi.includes(t.k)) wrong.push(`${id}@${n + 1}`);
+          if (!s.xi.includes(id) && !t.list.includes(s.xi[n])) wrong.push(`${s.xi[n]} off, not in view`);
+        }
+        ok(i === 24 && turned >= 20 && !wrong.length, `${kind}: every one of the 24 reached (${turned} pages turned) and sent to a shirt, whoever came off in view on the bench${wrong.length ? '; wrong: ' + wrong.slice(0, 6).join(' ') : ''}`);
+        if (how !== 'tap') {                               // a starter dragged to the bench's first card: the best fit there, put in order as the drag begins
+          await page.evaluate(snap => { const U = window.__tryline.coach; U.sheetRestore(JSON.parse(snap)); U.sheetDraw(); U.sheetPage(1); }, snap);
+          const s = await cstate(page), off = s.xi[4], best = await page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.job; return Math.max(...U.bench(j).map(m => U.rating(m, 5))); });
+          await drag(o, await centre(page, cardSel(page, off)), await centre(page, cardSel(page, s.list[0]))); await wait(40);
+          const t = await cstate(page), r = await page.evaluate(id => window.__tryline.coach.rating(window.__tryline.coach.man(window.__tryline.club.job, id), 5), t.xi[4]);
+          ok(!t.xi.includes(off) && r === best && !(await ghosts(page)), `${kind}: a starter dragged onto the bench's first card, best fit first by then: the best there is comes on (${r} of ${best})`);
+        }
+        ok(!o.errors.length, `${kind}: no page errors (${o.errors.join('; ')})`);
+        await o.ctx.close();
+      }
+      // a controller: its ring reaches every one of the 24, turning the pages with A; one from page 3 picked up and sent on; Down from every card on every page reaches Play, Watch or Instant
+      {
+        const o = await open(w, h, false), { page } = o; await clubUp(page);
+        const r = await page.evaluate(async () => { const X = window.__tryline, U = X.coach, L = document.getElementById('s-coach-sheet'), key = el => (el ? el.dataset.id || el.id || el.className : ''), z = ms => new Promise(q => setTimeout(q, ms));
+          const all = new Set(), stuck = [], over = [];
+          for (let p = 0; p < 4; p++) {
+            X.home.ring(null); X.navMove(0, 0, 0); const first = document.querySelector('.padfocus'), seen = new Set([key(first)]), q = [first];
+            while (q.length) { const el = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { X.home.ring(el); const to = X.navMove(0, dx, dy); if (to && L.contains(to) && !seen.has(key(to))) { seen.add(key(to)); q.push(to); } } }
+            for (const k of seen) if (/^\d+$/.test(k)) all.add(+k);
+            for (const id of ['hz-prev', 'hz-next', 'hz-play', 'hz-watch', 'hz-sim', 'hz-c', 'hz-k', 'hz-back', 'hz-key', 'hz-auto']) if (!seen.has(id)) over.push(id + ' on page ' + (p + 1));
+            for (const c of L.querySelectorAll('.hz-pl')) { let el = c; for (let i = 0; i < 6 && !el.closest('#hz-acts'); i++) { X.home.ring(el); const to = X.navMove(0, 0, 1); if (!to || to === el) break; el = to; } if (!el.closest('#hz-acts')) stuck.push(key(c)); }
+            X.home.ring(document.getElementById('hz-next')); X.navPress(0); await z(30);
+            if (!document.getElementById('hz-next').classList.contains('padfocus')) over.push('the ring left Next');
+          }
+          const home = U.sheetState().page; X.navPress(0); X.navPress(0);
+          const card = L.querySelectorAll('#hz-blist .hz-pl')[1], id = +card.dataset.id, xi = U.sheet(X.club.job).xi; X.home.ring(card); X.navPress(0); const pick = U.sheetState().pick === id;
+          X.home.ring(document.getElementById('hz-prev')); X.navPress(0); const kept = U.sheetState().pick === id;
+          X.home.ring(L.querySelector('.hz-pl[data-n="6"]')); X.navPress(0);
+          return { all:all.size, squad:X.club.job.squad.length, stuck, over, home, pick, kept, on:U.sheet(X.club.job).xi[5] === id && xi[5] !== id }; });
+        ok(r.all === 24 && r.squad === 24 && !r.stuck.length && !r.over.length && r.home === 0, `a club at ${w}x${h}: a controller's ring reaches every one of the ${r.all} players over the four pages, and every button (missed: ${r.over.join(', ') || 'none'}); Down from each reaches Play, Watch or Instant (stopped short: ${r.stuck.join(' ') || 'none'})`);
+        ok(r.pick && r.kept && r.on, `a club at ${w}x${h}: by controller, one from page 3 picked up (${r.pick}), kept as the page turns (${r.kept}), and sent on at 6 (${r.on})`);
+        await page.evaluate(() => { window.__tryline.home.ring(null); document.getElementById('hz-next').focus(); }); const p0 = (await cstate(page)).st.page; await page.keyboard.press('Enter'); await wait(40);
+        ok((await cstate(page)).st.page === (p0 + 1) % 4 && await page.evaluate(() => document.activeElement === document.getElementById('hz-next')), `a club at ${w}x${h}: the keyboard's Enter turns the page, the focus staying on the button`);
+        ok(!o.errors.length, `a club at ${w}x${h} by controller: no page errors (${o.errors.join('; ')})`);
+        await o.ctx.close();
+      }
+    }
+    // two quick taps on Next are two pages: nothing holds the second
+    { const o = await open(844, 390, true), { page } = o; await clubUp(page); const p = await centre(page, '#hz-next'); await tapAt(o, p); await wait(90); await tapAt(o, p); await wait(60); ok((await cstate(page)).st.page === 2, 'a club: two quick taps on Next turn two pages'); await o.ctx.close(); }
+    for (const [union, names] of [['ENG', ['Previous Players', 'Next Players']], ['FRA', ['Joueurs précédents', 'Joueurs suivants']], ['ESP', ['Jugadores anteriores', 'Jugadores siguientes']], ['ITA', ['Giocatori precedenti', 'Giocatori successivi']], ['JPN', ['前の選手', '次の選手']]]) for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
+      const o = await open(w, h, true, union), { page } = o;
+      const size = await page.evaluate(() => { const b = document.querySelector('#hz-blist .hz-pl').getBoundingClientRect(); return [b.width, b.height].map(x => Math.round(x*10)/10).join('x'); });
+      await clubUp(page, { long:true, games:5 });
+      const look = () => page.evaluate(() => { const s = document.getElementById('s-coach-sheet'), r = e => e.getBoundingClientRect(), on = e => e.offsetParent && r(e).width > 0;
+        const hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+        const pg = [...s.querySelectorAll('.hz-pg')], rest = [...s.querySelectorAll('.hz-pl, .hz-badge, .hz-rest, #hz-pitch, #hz-acts, #hz-tray, .hz-btitle, .hz-bfit, .hz-pmark, .hz-who .tag')].filter(on);
+        const bump = pg.flatMap(p => rest.filter(e => hit(r(p), r(e))).map(e => p.id + ' x ' + (e.id || e.className))), mark = r(document.getElementById('hz-pmark'));
+        for (const e of s.querySelectorAll('.hz-badge, .hz-rest, .hz-pg, .hz-bfit')) if (on(e) && hit(r(e), { left:mark.left, right:mark.right, top:mark.top, bottom:mark.bottom })) bump.push('the mark x ' + e.className);
+        const x = document.getElementById('hz-x'); if (x && on(x)) for (const t of s.querySelectorAll('.hz-who .tag')) if (hit(r(x), r(t))) bump.push('× x Best Fit');
+        const head = [...s.querySelectorAll('.hz-head > div')].map(r); if (hit(head[0], head[1]) || hit(head[1], head[2])) bump.push('the head');
+        const spill = [...s.querySelectorAll('.hz-btitle, .hz-bfit, .hz-pmark')].filter(e => on(e) && e.scrollWidth > e.clientWidth + 0.5).map(e => e.textContent);
+        const cards = [...s.querySelectorAll('#hz-blist .hz-pl')].map(e => [r(e).width, r(e).height].map(v => Math.round(v*10)/10).join('x'));
+        const vis = [...s.querySelectorAll('.hz-pl, .hz-pg, #hz-acts:not([hidden]), #hz-tray:not([hidden]), #hz-note')].filter(on);
+        return { bump:[...new Set(bump)], spill, pg:pg.map(e => Math.min(r(e).width, r(e).height)), names:pg.map(e => e.getAttribute('aria-label')), cards:[...new Set(cards)].join(), scroll:s.scrollHeight - s.clientHeight, off:vis.filter(e => r(e).bottom > innerHeight + 0.5 || r(e).top < -0.5 || r(e).right > innerWidth + 0.5).length, title:document.getElementById('hz-title').textContent, px:parseFloat(getComputedStyle(document.getElementById('hz-title')).fontSize) }; });
+      const bad = [], sizes = new Set(); let one = null;
+      const at = async tag => { const a = await look(), c = await cut()(page); one = one || a; sizes.add(a.cards); if (a.bump.length || a.spill.length || c.length || a.scroll > 1 || a.off || a.pg.some(x => x < 44) || a.names.join() !== names.join()) bad.push(`${tag}: ${[...a.bump, ...a.spill, ...c].join('; ')} scroll ${a.scroll} off ${a.off} ${a.pg.join('/')} ${a.names.join()}`); };
+      await at('idle');
+      for (let p = 1; p < 4; p++) { await tapAt(o, await centre(page, '#hz-next')); await wait(40); await at('page ' + (p + 1)); }
+      const s = await cstate(page);
+      await tapAt(o, await centre(page, cardSel(page, s.list[0]))); await wait(50); await at('a bench player picked up'); await page.evaluate(() => window.__tryline.coach.sheetCancel());
+      for (const n of [0, 4, 6]) { await tapAt(o, await centre(page, cardSel(page, s.xi[n]))); await wait(50); await at(`No. ${n + 1} picked up`); await tapAt(o, await centre(page, '#hz-next')); await wait(40); await at(`No. ${n + 1}, page 2`); await page.evaluate(() => window.__tryline.coach.sheetCancel()); }
+      await page.evaluate(() => { const U = window.__tryline.coach, j = window.__tryline.club.job; U.swapMen(U.bench(j)[0].id, U.sheet(j).xi[2]); U.sim(); const xi = U.sheet(j).xi.slice(); U.man(j, xi[1]).knock = true; U.man(j, xi[4]).knock = true; U.carry(j); U.sheetOpen(); }); await wait(500);
+      await at('a carried seven, two knocks covered');
+      ok(!bad.length && sizes.size === 1 && [...sizes][0] === size, `${union} ${w}x${h}, a club: idle, each page, a starter and a bench player picked up and a carried seven, all on one screen, every word whole, the pages' buttons ${Math.min(...one.pg)}px and clear of everything, the bench cards the nation's ${size} ("${one.title}" at ${one.px}px)${bad.length ? ': ' + bad.slice(0, 4).join(' | ') : ''}${[...sizes].join() !== size ? '; cards ' + [...sizes].join(' ') : ''}`);
+      ok(!o.errors.length, `${union} ${w}x${h}, a club: no page errors (${o.errors.join('; ')})`);
+      await o.ctx.close();
+    }
+    if (process.env.ONLY === 'club') return;               // while working on them: the club's alone
     for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
       for (const how of ['tap', 'touch', 'mouse']) {
         const o = await open(w, h, how !== 'mouse'), { page } = o, kind = `${w}x${h} ${how === 'tap' ? 'a tap and a tap' : how === 'touch' ? "a finger's drag" : "the mouse's drag"}`;
@@ -568,17 +783,6 @@ await (async () => {
     // the sheet on one screen at each size, English and French, idle and with the tray
     // and every word whole, nothing under 10px and no mark over a word (the review of 22 Dec 2026: the eyebrow, FRES beside the star and
     // the boot, NETHERWOOI on the bench, ハンドリング in the tray, Goal Kicker CALLOW in the leaders' corner), in all five languages
-    const cut = () => page => page.evaluate(() => { const s = document.getElementById('s-coach-sheet'), bad = [];
-      for (const e of s.querySelectorAll('.hz-pl [data-hfit], .hz-pl .hz-nm, .hz-pl .hz-fit, .hz-pl .hz-pos, .hz-note [data-hfit], .hz-lead b, #hz-eyebrow, #hz-title, .hz-tray [data-hfit], .hz-st .k')) {
-        if (!e.offsetParent || e.style.display === 'none') continue;
-        const r = e.getBoundingClientRect(), p = e.closest('.hz-pl, .hz-who, .hz-lead, .hz-st') || e.parentElement, pr = p.getBoundingClientRect();
-        const tall = e.getAttribute('data-hfit') === 'wrap' || e.matches('.hz-st .k');   // a line's own descenders aside, only words that wrap can run out of height
-        const over = e.scrollWidth > e.clientWidth + 0.5 || (tall && e.scrollHeight > e.clientHeight + 1.5) || r.right > pr.right + 0.5 || r.bottom > pr.bottom + 0.5;
-        const card = e.closest('.hz-pl'), covered = !!card && [...card.querySelectorAll('.hk-star, .hz-boot, .hk-form, .hz-rt')].some(x => !e.contains(x) && !x.contains(e) && (() => { const q = x.getBoundingClientRect(); return q.width && q.left < r.right - 1 && q.right > r.left + 1 && q.top < r.bottom - 1 && q.bottom > r.top + 1; })());
-        const fs = parseFloat(getComputedStyle(e).fontSize);
-        if (over || covered || fs < 10) bad.push(`${e.textContent.trim().slice(0, 24)} [${over ? 'cut ' : ''}${covered ? 'covered ' : ''}${fs}px]`);
-      }
-      return [...new Set(bad)]; });
     for (const [union, word] of [['ENG', 'Bench'], ['FRA', 'Banc'], ['ESP', 'Banquillo'], ['ITA', 'Panchina'], ['JPN', 'ベンチ']]) for (const [w, h] of [[844, 390], [667, 375], [568, 320]]) {
       const o = await open(w, h, true, union), { page } = o;
       await page.evaluate(() => { const U = window.__tryline.coach; U.sim(); U.sheetOpen(); });   // Round 4: rested players, the note and the tags

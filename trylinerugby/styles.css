@@ -1354,6 +1354,9 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   #s-coach-sheet.hz-paged{padding-block:calc(env(safe-area-inset-top,0px) + 6px) calc(env(safe-area-inset-bottom,0px) + 6px)}   /* a club's bench has its row of pages: the height comes from the screen's edges, the gaps and a little of the pitch */
   #s-coach-sheet.hz-paged .wrap.hz-wrap{gap:4px}
   #s-coach-sheet.hz-paged .hz-pitch{min-height:113px}
+  #s-coach-sheet.hz-paged .hz-note-only{margin-top:-4px;min-height:calc(var(--h) + 10px)}   /* a long note (two knocks covered, in French, Spanish or Italian) into the grass round it, still clear of the armband on the 6 */
+  #s-coach-sheet.hz-paged .hz-note-only .hz-say{line-height:1.05}
+  .hz-bench.paged .hz-rest{left:2px;letter-spacing:0;text-transform:none}   /* Au repos, Descansa: clear of the button over the 5th card */
   .hz-paged .hz-who .tag{letter-spacing:0;text-transform:none}   /* Meilleur choix inside its card, clear of the × */
   .hz-tray{height:46px;grid-template-columns:minmax(0,1fr) minmax(0,3.6fr) minmax(0,1fr) auto;gap:3px}   /* the two players' cards room for Cansado and the star (the review, 22 Dec 2026) */
   .hz-who{padding:3px 6px}
