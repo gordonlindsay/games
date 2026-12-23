@@ -5734,7 +5734,7 @@ window.fallbackView = function fallbackView(canvas,c) {
  const layout=get('device','auto');if(layouts.includes(layout))s.layout=layout;
  audio.mute(s.muted);
  Input.configure(s.n,s.layout);
- let focus=0,items=[],returnPage='home',view=null,t=0,countdown=0,endWait=0,last=0,padCount=0,ticket=0,loading=false,okAfter=0;
+ let focus=0,items=[],returnPage='home',view=null,t=0,countdown=0,endWait=0,last=0,padCount=0,ticket=0,loading=false,okAfter=0,blind=false;
  // Show how to do a trick until somebody lands one on this device.
  let tricked=get('tricked',false)===true;
  function fx(event,racer){
@@ -5887,6 +5887,7 @@ window.fallbackView = function fallbackView(canvas,c) {
       }
       load.hidden=true;loading=false;
       if(document.hidden)pause('Window inactive');
+      else if(blind)pause(blindText);
     }));
  }
  function pause(reason=''){
@@ -5896,6 +5897,7 @@ window.fallbackView = function fallbackView(canvas,c) {
     audio.mode('pause');s.reason=reason;setPage('pause');
  }
  function resume(){
+    if(blind)return;
     withSoloTilt(()=>{
       audio.mode(s.mode);countdown=Math.max(countdown,1.2);
       last=performance.now();setPage('play');
@@ -6019,8 +6021,15 @@ window.fallbackView = function fallbackView(canvas,c) {
  window.addEventListener('blur',()=>pause('Window inactive'));
  // The graphics chip can be taken away at any time, mostly on phones. Three.js
  // rebuilds the picture itself, but the run must not carry on unseen.
- game.addEventListener('webglcontextlost',()=>pause('Graphics interrupted'));
- game.addEventListener('webglcontextrestored',()=>requestAnimationFrame(()=>{if(view&&s.page!=='play')drawRun();}));
+ const blindText='Graphics interrupted. If this message stays, reload the page.';
+ function sight(lost){
+   blind=lost;
+   if(s.page==='play')pause(blindText);
+   else if(s.page==='pause'){s.reason=lost?blindText:'';setPage('pause',focus);}
+   if(!lost)requestAnimationFrame(()=>{if(view&&s.page!=='play')drawRun();});
+ }
+ game.addEventListener('webglcontextlost',()=>sight(true));
+ game.addEventListener('webglcontextrestored',()=>sight(false));
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause('Window inactive');last=performance.now();});
  window.addEventListener('pointerdown',audio.unlock);
  window.addEventListener('keydown',e=>{
