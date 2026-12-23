@@ -3432,6 +3432,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 #hy-market .hsub{margin-top:3px;color:var(--flood);opacity:1}
 #s-club-market{-webkit-text-size-adjust:100%;text-size-adjust:100%}   /* the rows' type as written: a phone's browser enlarged some lists and not others */
 .mk-wrap .head{flex-wrap:nowrap;align-items:center}
+#s-club-money .hk-headbtns,.mk-wrap .hk-headbtns{flex:none}   /* the head's two buttons whole beside a long line (French at 568x320) */
 .mk-sums{display:flex;flex:1 1 auto;justify-content:flex-end;gap:6px 18px;margin:0;padding:0;list-style:none;min-width:0}
 .mk-sums li{display:flex;flex-direction:column;gap:3px;min-width:0}
 .mk-sums .lbl{letter-spacing:.04em;line-height:1.05}
