@@ -3330,7 +3330,10 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .cb-bar{height:8px;border-radius:4px;background:var(--panel);overflow:hidden;min-width:40px}
 .cb-bar i{display:block;height:100%;background:var(--gold)}
 .hr-week{color:var(--chalk-dim)}
-.hy-nat .hy-none{margin:0 0 4px}
+.hy-list.hy-nat{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px}   /* the nation's lines and the way into its own close season, side by side across both columns */
+.hy-nt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hy-nat .hy-none{margin:0}
+.hy-nat .btn{min-width:128px}
 @media (orientation:landscape) and (max-height:380px){
   .cb-job{padding:5px 8px;gap:8px}
   .cb-job .jersey{width:36px;height:36px}

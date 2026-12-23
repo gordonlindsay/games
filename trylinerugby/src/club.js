@@ -174,8 +174,7 @@ function clubAhead(job) {
 /* Your game's result into the world (hcRecord, src/coach.js): home first as the fixture stands, and the round on. */
 function clubRecordGame(job, f, res) {
   clubRecord(job, f.round, res);
-  job.round = f.round + 1;
-  clubSquadSync(job);                                  // the next game's call-ups
+  job.round = f.round + 1;                             // the next game's call-ups are worked out after its knocks (hcRecord)
 }
 const clubGames = job => (job && job.mine ? Object.keys(job.mine).length : 0);   // league games played this season
 /* After a club game (hcRecord): a knock as a Test's (none on Kids), served by the game after; a man a knock left Spent is Tired the game

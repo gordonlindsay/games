@@ -13,7 +13,16 @@
 //      Fresh at the club leaves the nation on its own calendar
 //   7. the save: both jobs round trip to the byte, broken fields are cleaned, a national-only save carries no via or base
 //   8. a national job started directly (Coach a Nation) is as it was: no Union Watch, no weave, its own Skip Ahead
+//   9. Play, Watch and Instant of a Test and of a club game with both jobs, the app closed mid-Watch or mid-Test: hcJob() the right job, the
+//      week's club game after every one of them
+//  10. four national years, a World Cup among them, driven by the club's calendar are Coach a Nation's from the same seed, to the byte
+//  11. the nation's close season from the club's: the Under-20s, the swap with a full squad, warnings, rivals; Start Season on either
+//  12. the match-day sheet of each job, and a club's through the Test weeks: called up, covered, back in their shirts
+//  13. Skip Ahead with both: promotions, the 3-star stop, the years in step
+//  14. saves made by main before Club 3 load as they were (tools/fixtures/club3-main-saves.mjs)
+//  15. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: the Call to season 4 with both jobs, the page closed mid-Watch
 // node tools/club-call.mjs       (VERBOSE=1 lists every check; N=seeds for the Instant bot, 80 by default: at 16 the median itself swung between 5 and 8)
+import fs from 'node:fs';
 process.env.SEED ??= '7';
 const { T, reseed } = await import('./harness.mjs');
 const C = T.club, H = T.coach, X = T.teams, D = T.debug;
@@ -261,6 +270,255 @@ const weave = { weekGames:0, seasons:0, tests:0, auto:0, clash:[], refused:0, ca
   const j = fresh({ seed:81, id:bottomOffer('ENG', 81, 'SUR') }); H.set(h);
   ok(!C.linked() && !C.nationDue() && C.next().job === 'club', 'a club and a nation started apart: two calendars, as before');
 }
+
+/* ---------- the stages built beside Club 3 (Watch, the Under-20s, moving rivals, the match-day sheet) with both jobs ---------- */
+const $ = id => document.getElementById(id);
+const copy = v => JSON.parse(JSON.stringify(v));
+/* The app closed and opened again: saved, loaded, and a game left under way finished, as start() does (src/boot.js). */
+const reopen = () => { X.save(); const raw = JSON.parse(memory['tryline.v1']); C.job = null; H.set(null); H.setLast(null); C.mode = false; X.restore(raw); return [H.liveLoad(), C.liveLoad()]; };
+/* One step of whichever job is next (Instant); sheet and talk as they stand. */
+const turn = () => {
+  const nx = C.next(); if (!nx) return false;
+  if (nx.job === 'nation') { C.mode = false; const h = H.get(); return h.stage === 'squad' ? H.announce(H.squadPick(h)) : h.stage === 'tests' ? !!H.sim() : h.stage === 'done' ? H.advance() : H.newYear(); }
+  C.mode = true; const j = C.job; return j.stage === 'tests' ? !!H.sim() : j.stage === 'done' ? C.advance() : j.stage === 'sacked' ? C.take(j.offers[0]) : C.newSeason();
+};
+const until = f => { let g = 0; while (!f() && g++ < 900) if (!turn()) return false; return f(); };
+const both = (seed, o) => { const j = linkUp(seed, o); C.callTake(); C.newSeason(); return j; };
+/* The club put at a level of its ladder (from the top: 0), in another club's place there, at its close season. */
+const toLevel = (j, down) => { const at = j.chain.length - 1 - down, a = j.chain[C.your(j)].ids, b = j.chain[at].ids, x = b[3]; if (b === a) return; a[a.indexOf(j.id)] = x; b[3] = j.id; a.sort(); b.sort(); };
+
+// 9. Play, Watch and Instant for a Test and for a club game, and the app closed mid-Watch of either
+{
+  const j = both(91), h = () => H.get();
+  ok(until(() => C.next().job === 'nation' && h().stage === 'tests') === true, 'both jobs, the Championship\'s first Test next');
+  const at = copy(j), ht = copy(h()), r0 = j.round;
+  C.mode = true; ok(H.watchStart() === null && !H.play() && H.sim() === null && !j.live, 'the club can be neither watched, played nor simmed while the Test is due');
+  C.nextGo(); ok(C.jobOf() === h() && C.mode === false, 'the hub\'s Next is the nation\'s sheet, the job in use the nation\'s');
+  const instant = H.sim(), after = canon({ s:h().season, c:C.job.mine });
+  ok(instant.week && j.round === r0 + 1, `Instant: the Test, then the week's club game by itself (${instant.week})`);
+  // Watch, right through
+  C.job = C.cleanJob(at); H.set(H.clean(ht)); H.setLast(null); C.mode = false;
+  ok(!!H.watchStart() && C.jobOf() === h() && !!h().live.w, 'Watch: the Test under way, the job in use the nation\'s');
+  C.mode = true; ok(H.sim() === null && H.watchStart() === null, 'and the club waits while it is watched'); C.mode = false;
+  const w = H.watchFinish();
+  ok(w && w.us === instant.us && w.them === instant.them && w.week === instant.week && canon({ s:h().season, c:C.job.mine }) === after, 'watched with no input: the Instant result, and the same club game after it, told on its card');
+  ok(h().pool.some(m => m.sw > 0) && C.job.pool.every(m => !m.sw && !m.sp), 'the Test counts as watched for the nation; the club\'s game that week for nothing');
+  ok(H.commentOn() && !!H.comment('push') && h().talk.last === 'push' && C.job.talk.last == null, 'the full-time words are the nation\'s');
+  // the app closed mid-Watch of the Test
+  C.job = C.cleanJob(at); H.set(H.clean(ht)); C.mode = false; H.watchStart(); H.watchMark(20);
+  const back = reopen();
+  ok(back[0] && !back[1] && !h().live && C.linked() && canon({ s:h().season, c:C.job.mine }) === after, 'closed mid-Watch of the Test: finished as watching on would, its week\'s club game with it');
+  ok(H.last().left && H.last().week === instant.week, 'the card says so and tells of the club\'s game');
+  C.hubOpen(); ok(C.jobOf() === h() && !H.leftNew() && !!$('hr-score').innerHTML && /hr-left/.test($('hr-news').innerHTML), 'the club\'s hub opens on the nation\'s card first, the job in use the nation\'s');
+  $('hr-go').click(); ok(C.mode === true && C.jobOf() === C.job, 'and Next is the hub of both');
+  // Play, right through and left
+  C.job = C.cleanJob(at); H.set(H.clean(ht)); C.mode = false; H.setLast(null);
+  ok(H.play() && T.M.hc.job === 'nation', 'Play: the Test kicks off'); C.mode = true;
+  ok(C.jobOf() === h(), 'the job in use is the match\'s, whatever screens were up'); C.mode = false;
+  T.M.score[0] = 12; T.M.score[1] = 5; T.M.tries[0] = 2; T.M.tries[1] = 1;
+  ok(H.record() && h().season.round === 1 && C.job.round === r0 + 1 && !!H.last().week, 'played through: recorded, and the week\'s club game after it');
+  D.goHome(); H.back();
+  C.job = C.cleanJob(at); H.set(H.clean(ht)); C.mode = false; H.setLast(null); H.play(); T.M.score[0] = 7; T.M.tries[0] = 1; H.liveMark(0.4); T.M.hc.done = true;
+  D.demo ? D.demo() : null;
+  const pb = reopen(); ok(pb[0] && h().season.round === 1 && C.job.round === r0 + 1 && H.last().left && !!H.last().week, 'closed mid-Test: finished without you, its week\'s club game with it');
+  if (T.M && T.M.hc) T.M.hc = null;
+  // a club game watched, and the app closed in the middle of it
+  ok(until(() => C.next().job === 'club' && C.job.stage === 'tests' && H.ahead(C.job).round > C.testStart(C.job) + 5), 'on to a club game after the Championship');
+  const cat = copy(C.job), cht = copy(h());
+  C.mode = false; ok(h().stage !== 'tests' || (H.watchStart() === null && !H.play()), 'the nation waits in its turn');
+  C.nextGo(); ok(C.jobOf() === C.job, 'Next is the club\'s sheet');
+  const ci = H.sim(), cAfter = canon(C.job.mine);
+  ok(ci.kind === 'club' && !ci.week, 'a club game by Instant, no Test told of on it');
+  C.job = C.cleanJob(cat); H.set(H.clean(cht)); C.mode = true;
+  ok(!!H.watchStart() && C.jobOf() === C.job, 'Watch at the club: the job in use the club\'s'); H.watchMark(15);
+  const cb = reopen();
+  ok(!cb[0] && cb[1] && canon(C.job.mine) === cAfter && canon(h()) === canon(H.clean(cht)), 'closed mid-Watch of the club game: the Instant result, the nation untouched');
+  C.hubOpen(); ok(C.jobOf() === C.job && H.last().left && H.last().kind === 'club', 'its card first, the club\'s');
+  $('hr-go').click();
+}
+
+// 10. the national year driven by the club's calendar is the year Coach a Nation gives from the same seed
+{
+  const j = both(101), via = H.get(), start = copy(via);
+  delete start.via; delete start.base;
+  const line = h => canon({ year:h.year, win:h.win, stage:h.stage, pool:h.pool, youth:h.youth, world:h.world, history:h.history, trophies:h.trophies, totals:h.totals, report:h.report });
+  const run = (step, h) => {                             // four years to the close season, each window's draws (the Summer Tests' three sides) from the same place
+    const out = []; let g = 0;
+    while (out.length < 8 && g++ < 1200) {
+      const N = h(); if (N.stage === 'done' || N.stage === 'close') reseed(4000 + N.year*10 + (N.win === 'champ' ? 0 : 1) + (N.stage === 'close' ? 5 : 0));
+      if (N.stage === 'close') { const seen = 'c' + N.year; if (!out.some(x => x[0] === seen)) out.push([seen, line(N)]); H.youthAuto(N); }
+      const wasDone = N.stage === 'done' && N.win === 'champ' ? N.year : 0;
+      if (!step()) return out;
+      if (wasDone) out.push(['w' + wasDone, line(h())]);
+    }
+    return out;
+  };
+  const stepVia = () => { const nx = C.next(); if (nx.job === 'club' && H.get().stage === 'done') { /* the club's turn first */ } return turn(); };
+  const a = run(stepVia, () => H.get());
+  C.job = null; C.mode = false; H.set(H.clean(start));
+  const b = run(() => { const N = H.get(); return N.stage === 'squad' ? H.announce(H.squadPick(N)) : N.stage === 'tests' ? !!H.sim() : N.stage === 'done' ? H.advance() : H.newYear(); }, () => H.get());
+  const same = a.length === b.length && a.every(([k, v], i) => b[i][0] === k && b[i][1] === v);
+  ok(a.length === 8 && same, `four years, a World Cup among them, driven by the club's calendar are Coach a Nation's from the same seed, to the byte: results, growth, Under-20s, warnings, rivals (${a.map(x => x[0]).join(' ')}${same ? '' : '; first apart ' + (a.find(([k, v], i) => !b[i] || b[i][1] !== v) || ['length'])[0]})`);
+  ok(j.id && a.length > 0 && JSON.parse(a[1][1]).youth.length > 0 && Object.keys(JSON.parse(a[1][1]).world.dr).length > 0, 'with Under-20s on its list and its rivals moved');
+}
+
+// 11. one close season: the nation's Under-20s, the swap with a full squad, its warnings and its rivals, from the club's close season
+{
+  const j = both(111), h = H.get();
+  ok(until(() => j.stage === 'close' && h.stage === 'close'), 'one close season for both');
+  while (h.pool.length < H.HC.max) { const m = copy(h.pool[h.pool.length - 1]); m.id = ++h.nid; h.pool.push(m); }   // a full squad
+  while (h.youth.length < 2) H.youthIntake(h, { n:1, row:H.row(H.nation(h)), nat:h.nat, ages:[18, 18], seed:5 + h.youth.length });
+  h.pool[3].rt = true;
+  C.hubOpen(); const html = $('hy-body').innerHTML;
+  ok(C.jobOf() === j && /hy-nat/.test(html) && /id="hy-natgo"/.test(html) && html.includes(H.name(h.pool[3])), 'the club\'s close season has the nation\'s in brief, who is thinking of retiring on it, and the way in');
+  ok($('hy-go').textContent === `Start Season ${j.year}` && $('hy-back').textContent === 'Back to Manage', 'Start Season here');
+  $('hy-natgo').click();
+  ok(C.natClose() && C.jobOf() === h && /hy-u20s/.test($('hy-prog').innerHTML) && $('hy-back').textContent === 'Back', 'the nation\'s own close season: its Under-20s to promote, Back to the club\'s');
+  ok(!(h.report.world || []).length || /hy-rivals/.test($('hy-prog').innerHTML), 'its rivals\' news on it');
+  ok($('hy-go').textContent === `Start Season ${j.year}`, 'and the same Start Season');
+  const kid = h.youth[0].id, gone = H.releasable(h)[0].id;
+  ok(!H.youthPick(kid) && H.youthPick(kid, gone), 'with the squad full a promotion asks who is released');
+  $('hy-squad').click(); ok(C.jobOf() === h, 'its squad from there'); $('hq-back').click(); ok(C.jobOf() === h && h.report.up.includes(kid), 'and back, the pick kept');
+  $('hy-back').click(); ok(C.jobOf() === j, 'Back is the club\'s close season');
+  const y = h.year, s = j.year; C.natClose();
+  ok(H.yearGo() && j.year === s && j.stage === 'tests' && h.year === y + 1 && !!H.man(h, kid) && !H.man(h, gone) && h.pool.length <= H.HC.max, 'Start Season from the nation\'s starts both: the youngster in, the senior released, the pool within its limit');
+  ok(C.mode === true, 'and lands on the hub of both');
+}
+
+// 12. the match-day sheet for each job: its bench, its carried seven, its fatigue rule; players called up away for the week and back after
+const away = { weeks:0, wrong:[], back:0, up:0, notes:0 };
+{
+  const j = linkUp(121); C.callNotYet(); toLevel(j, 0); C.newSeason();   // a top-division club, no national job: its Test weeks are yours to play
+  const start = C.testStart(j), knocks = H.HC.knock;
+  while (H.ahead(j).round < start) H.sim();
+  ok(H.ahead(j).round === start && j.squad.length === j.pool.length - 2, 'a Test week at the top: two players away');
+  const s0 = H.sheet(j), out = C.calledUp(j, start);
+  ok(out.every(id => !s0.xi.includes(id) && !H.bench(j, s0).some(m => m.id === id) && H.man(j, id)), 'on neither the sheet nor the bench, still at the club');
+  H.sheetOpen(); ok(H.sheetState().note && out.every(id => H.sheetState().note.text.includes(H.name(H.man(j, id)))), `the sheet says who: ${H.sheetState().note && H.sheetState().note.text}`);
+  ok(!H.swap(H.man(j, out[0]).pos, out[0]), 'and nobody away can be brought on');
+  C.job = null; H.HC.knock = 0;                         // knocks aside from here: this is about the calls (a knock's cover keeps the shirt, as in tools/coach-sheet.mjs)
+  // a seven of your own with both of them in it, set the week before
+  const k = linkUp(122); C.callNotYet(); toLevel(k, 0); C.newSeason(); settings.kids = false;
+  while (H.ahead(k).round < start - 1) H.sim();
+  const pair = C.calledUp(k, start); for (const id of pair) if (!H.sheet(k).xi.includes(id)) H.swap(H.man(k, id).pos, id);
+  H.sheetSet(H.sheet(k)); const mine = k.sheet.xi.slice(), n = C.fixtures(k, C.your(k)).length;
+  while (k.stage === 'tests') {
+    const f = H.ahead(k), up = C.calledUp(k, f.round);
+    if (f.round >= start - 1 && f.round < start + 7) {
+      const s = H.sheet(k), test = C.testWeek(k, f.round) >= 0;
+      if (test) away.weeks++;
+      if (up.some(id => s.xi.includes(id) || H.bench(k, s).some(m => m.id === id))) away.wrong.push(`round ${f.round + 1}: one away is picked`);
+      if (!k.sheet) away.wrong.push(`round ${f.round + 1}: your seven lost`);
+      if (test && mine.filter(id => !up.includes(id)).some(id => s.xi.indexOf(id) !== mine.indexOf(id))) away.wrong.push(`round ${f.round + 1}: another of your seven moved`);
+      if (!test && s.xi.join() !== mine.join()) away.wrong.push(`round ${f.round + 1}: not your seven again (${s.xi.join()} for ${mine.join()})`);
+      H.sheetOpen(); const note = H.sheetState().note, c = H.carried(k);
+      if (c && c.up.length) { away.up += c.up.length; if (note && /Called up/.test(note.text)) away.notes++; }
+      if (c && c.back.length) { away.back += c.back.length; if (note && /Back/.test(note.text)) away.notes++; }
+      if (test && f.round === start + 1) ok(canon(C.cleanJob(copy(k))) === canon(k) && Array.isArray(k.away), 'saved in a Test week, the round trip is to the byte, who covers for whom kept');
+    }
+    if (f.round >= start + 7) break;
+    H.sim();
+  }
+  ok(away.weeks === 5 && !away.wrong.length && away.up === 2 && away.back === 2 && !k.away, `a seven of your own through five Test weeks: each one called up covered, everyone else in place, and both back in their shirts after (${away.wrong.slice(0, 3).join('; ') || `round ${start} to ${start + 7} of ${n}`})`);
+  ok(away.notes === 2, 'the sheet says who covers, then who is back');
+  // the same with both jobs held: the weeks play themselves and your seven is there after them
+  H.HC.knock = knocks; const b = linkUp(123); H.HC.knock = 0; C.callTake(); toLevel(b, 0); C.newSeason(); const bs = C.testStart(b);
+  while (H.ahead(b).round < bs - 1) if (!turn()) break;
+  if (C.next().job === 'nation') turn();
+  C.mode = true; const bp = C.calledUp(b, bs); for (const id of bp) if (!H.sheet(b).xi.includes(id)) H.swap(H.man(b, id).pos, id);
+  H.sheetSet(H.sheet(b)); const bm = b.sheet.xi.slice();
+  let autos = 0;
+  while (b.stage === 'tests' && H.ahead(b).round < bs + 5) { const nat = C.next().job === 'nation', r = b.round; if (!turn()) break; if (nat && b.round > r) autos++; }
+  C.mode = true;
+  ok(b.sheet && b.sheet.xi.join() === bm.join() && !b.away && autos === 5, `with both jobs, the five club games play themselves and your seven is as you left it after them (${autos})`);
+  // each job's own rule of fitness and bench
+  const N = H.get(); C.mode = false;
+  if (N.stage === 'squad') H.announce(H.squadPick(N));
+  ok(H.bench(N, H.sheet(N)).length === 5 && H.bench(b, H.sheet(b)).length === b.squad.length - 7, `the nation's bench is the rest of its 12, the club's its whole squad (${b.squad.length - 7})`);
+  const a = N.pool[0], c = b.pool[0]; a.rs = 0; a.fit = 0; c.rs = 0; c.fit = 0; a.knock = c.knock = false;
+  ok([1, 2, 3, 4].map(r => H.fitOf(r)).join() === '0,0,1,2', 'the nation tires by starts in a row: Tired at the third, Spent at the fourth');
+  let starts = 0; const d = both(124); H.HC.knock = knocks; C.mode = true; while (starts < 6 && C.next().job === 'club' && d.stage === 'tests') { H.sim(); starts++; }
+  ok(d.pool.every(m => !m.fit || m.knock || m.rs === 0 || m.fit < 2) && d.pool.some(m => m.rs >= 3 && !m.fit && !m.knock), 'the club never tires a player for starting: Fresh after three or more in a row');
+}
+
+// 13. Skip Ahead with both: the nation's Under-20s promoted as its own skip does, its youngsters a stop, a hand-picked club seven only for the first game
+{
+  const j = both(131, { made:{ name:'Ashgrove Vale', id:'AGV', kit:'#2050b0', trim:'#f2efe6', design:'plain' } }), h = H.get();   // a club of your own: no warning stops the count
+  const o = C.skip(3, OFF);
+  ok(o && !o.stop && j.stage === 'tests' && C.seasonOf(h) === j.year && h.year === 1 + (j.year - 3), `three seasons: the nation's year ${h.year} in step with season ${j.year}, ${o && o.nat.tests} Tests`);
+  ok(o && o.promoted.length > 0 && h.pool.length >= H.HC.pool && h.pool.length <= H.HC.max && h.youth.every(m => m.age < H.HC.u20.out), `its Under-20s promoted on the way (${o && o.promoted.length}), nobody over age left on the list, ${h.pool.length} in the squad`);
+  ok(!j.sheet && !h.sheet, 'both sevens Pick For Me\'s after a skip');
+  let seen = null; for (let g = 0; g < 14 && !seen; g++) { const r = C.skip(5, { move:false, star:false, youth:true }); if (r && r.stops.some(x => x.id === 'u20')) seen = r; }
+  ok(seen && h.stage === 'close' && j.stage === 'close' && h.report.fresh.some(id => H.youthStars(H.youthMan(h, id)) === 3), 'a 3-star youngster in the nation\'s intake stops it at the close season of both');
+}
+
+// 14. saves made by main before Club 3 (tools/fixtures/club3-main-saves.mjs): a club, a nation, and both started apart
+{
+  const F = JSON.parse(fs.readFileSync(new URL('./fixtures/club3-main-saves.json', import.meta.url), 'utf8'));
+  const load = s => { C.job = null; H.set(null); X.restore({ ...copy(s) }); };
+  const clubSame = (now, was, but = []) => { const a = copy(now), b = copy(was); for (const k of ['uw', 'offered', ...but]) { delete a[k]; delete b[k]; } return canon(a) === canon(b); };
+  const natSame = (now, was) => { const a = copy(now), b = copy(was); delete a.world; if (a.report) delete a.report.world; for (const x of [a, b]) for (const m of x.pool) m.fit = 0; return canon(a) === canon(b); };   // moving rivals (Stage 6b) and fitness by starts in a row (the match-day sheet) came after main's save, and are those stages' own to check
+  load(F.club); ok(C.job && !H.get() && clubSame(C.job, F.club.club) && C.job.uw === 0 && !C.job.offered && !C.linked(), 'a club alone loads as it was, its Union Watch at 0');
+  load(F.nation); ok(!C.job && H.get() && natSame(H.get(), F.nation.coach) && !C.linked() && H.get().report.up.length === 2, 'a nation alone loads as it was, its two promotions still picked');
+  C.mode = false; ok(H.newYear() && H.get().year === 2, 'and starts its next year by itself');
+  load(F.both); const j = C.job, h = H.get(), up = F.both.best;
+  ok(j && h && natSame(h, F.both.coach) && !C.linked() && !C.nationDue() && clubSame(j, F.both.club, ['squad', 'sheet', 'away']), 'both, started apart: each as it was, two calendars');
+  ok(up.every(id => !j.squad.includes(id) && !j.sheet.xi.includes(id)) && F.both.club.sheet.xi.filter(id => !up.includes(id)).every(id => j.sheet.xi.includes(id)) && j.away.length === 2, 'its club, loaded in a Test week, has the two called up covered and the rest of its seven kept');
+  const r = h.season.round; C.mode = true; ok(!!H.sim() && h.season.round === r, 'a club game moves the nation not at all'); C.mode = false; ok(!!H.sim() && !H.last().week && j.round === F.both.club.round + 1, 'nor a Test the club');
+  while (j.stage === 'tests' && H.ahead(j).round < C.testStart(j) + 5) { C.mode = true; for (const m of j.pool) m.knock = false; H.sim(); }
+  for (const m of j.pool) m.knock = false;
+  ok(up.every(id => j.squad.includes(id)), 'and both are back at the club after the Championship');
+  // a nation started directly beside a club: each watched on its own, never a week told of, and no Call
+  C.mode = false; ok(!!H.watchStart() && !!H.watchFinish() && !H.last().week, 'a Test watched there tells of no club game');
+}
+
+// 15. the browser: the Call to the next season by touch, both jobs, the page closed mid-Watch of a Test and opened again
+await (async () => {
+  const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default, { fileURLToPath } = await import('node:url');
+  if (process.env.TRYLINE_PLAYWRIGHT !== '1' || process.env.NO_BROWSER) { console.log('skip the browser checks (TRYLINE_PLAYWRIGHT=1 runs them)'); return; }
+  let chrome = null; try { chrome = createRequire(import.meta.url)('playwright').chromium; } catch (e) { console.log('skip the browser checks: Playwright is not installed'); return; }
+  const dir = fileURLToPath(new URL('../', import.meta.url)), wait = ms => new Promise(r => setTimeout(r, ms));
+  const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.json':'application/json' };
+  const server = http.createServer((req, res) => {
+    const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html');
+    if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const browser = await chrome.launch(), base = `http://127.0.0.1:${server.address().port}/`;
+  for (const [w, h] of [[844, 390], [568, 320]]) {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `;
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(s => { if (!localStorage.getItem('tryline.v1')) localStorage.setItem('tryline.v1', JSON.stringify(s)); }, { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } });
+    const load = async () => { await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(300); };
+    const on = () => page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden); return s ? s.id : ''; });
+    const tap = async sel => { await wait(600); const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); await el.tap(); await wait(150); return on(); };   // past the screen's own hold (careerTapEarly)
+    const fits = () => page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden); return s.scrollWidth <= s.clientWidth + 1 && [...s.querySelectorAll('button')].filter(b => b.offsetParent && !b.closest('[hidden]')).every(b => { const r = b.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1 && b.scrollWidth <= b.clientWidth + 1; }); });
+    const wide = []; const look = async name => { if (!await fits()) wide.push(name); };
+    await load();
+    await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach, j = C.start({ union:'ENG', county:'SUR', seed:9, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); C.mode = true;
+      for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) j.uw = 100; C.advance(); if (s === 1) C.newSeason(); } C.hubOpen(); });
+    ok(await on() === 's-club-call', at + 'the Call, full screen'); await look('call');
+    ok(await tap('#cc-take') === 's-coach-close' && await tap('#hy-go') === 's-club' && await page.locator('.cb-job').count() === 2, at + 'Take Both Jobs, Start Season: the hub of two cards'); await look('hub');
+    await page.evaluate(() => { const T = window.__tryline; while (!T.club.nationDue()) T.coach.sim(); T.club.hubOpen(); });
+    ok(await tap('#cb-play') === 's-coach-squad' && await tap('#hq-go') === 's-club' && await tap('#cb-play') === 's-coach-sheet', at + 'Pick Squad, Announce Squad, Pick Team: the Test\'s sheet'); await look('sheet');
+    ok(await tap('#hz-sim') === 's-coach-result' && /Club Game: /.test(await page.locator('.hr-week').textContent()), at + 'Instant: the Test, and the week\'s club game on its card'); await look('result');
+    ok(await tap('#hr-go') === 's-club', at + 'Next: the hub');
+    ok(await tap('#cb-play') === 's-coach-sheet' && await tap('#hz-watch') === 's-coach-watch', at + 'the second Test watched'); await wait(1500);
+    await load();
+    ok(await tap('#b-manage') === 's-manage' && await tap('#mg-club') === 's-coach-result' && await page.locator('.hr-left').count() === 1 && await page.locator('.hr-week').count() === 1, at + 'the page closed mid-Watch: opened again, the club\'s way in shows the Test finished without you, its club game with it');
+    ok(await tap('#hr-go') === 's-club' && await page.locator('#cb-jnat').count() === 1, at + 'and Next is the hub of both');
+    await page.evaluate(() => { const T = window.__tryline, C = T.club, H = T.coach, j = C.job, h = H.get(); for (let g = 0; g < 300 && !(j.stage === 'close' && h.stage === 'close'); g++) { if (C.next().job === 'nation') { C.mode = false; if (h.stage === 'squad') H.announce(H.squadPick(h)); else if (h.stage === 'tests') H.sim(); else H.advance(); } else { C.mode = true; if (j.stage === 'tests') H.sim(); else if (j.stage === 'done') C.advance(); else if (j.stage === 'sacked') C.take(j.offers[0]); else break; } } C.hubOpen(); });
+    ok(await on() === 's-coach-close', at + 'one close season'); await look('close');
+    ok(await tap('#hy-natgo') === 's-coach-close' && /England/i.test(await page.locator('#hy-eyebrow').textContent()), at + 'the nation\'s own from it'); await look('close, the nation\'s');
+    await tap('.hy-up'); ok(await page.locator('.hy-up[aria-pressed="true"]').count() === 1, at + 'an Under-20 promoted');
+    await wait(600); await page.keyboard.press('Escape'); await wait(150); ok(await page.locator('#hy-natgo').count() === 1, at + 'Escape: back to the club\'s close season');
+    ok(await tap('#hy-go') === 's-club' && await page.evaluate(() => { const T = window.__tryline; return T.club.seasonOf(T.coach.get()) === T.club.job.year && T.coach.get().year === 2; }), at + 'Start Season starts both');
+    ok(!wide.length, at + 'every screen within its width, no button\'s words cut' + (wide.length ? ': ' + wide.join(', ') : '')); ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : ''));
+    await ctx.close();
+  }
+  await browser.close(); server.close();
+})();
 
 const secs = ((Date.now() - t0) / 1000).toFixed(0);
 console.log(`Club call: strong called in ${firstCall.strong.join(',')}; Instant median ${median(firstCall.instant.map(s => s ?? 13))} (${firstCall.instant.map(s => s ?? '-').join(',')}); losing ${firstCall.down.map(s => s ?? '-').join(',')}; 12 seasons of both jobs: ${weave.tests} Tests, ${weave.auto} club games by themselves, ${weave.refused} turns refused, ${weave.sacks} sacks; ${secs}s`);

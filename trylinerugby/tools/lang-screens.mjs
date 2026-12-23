@@ -822,10 +822,24 @@ function pageScenes(T, H) {
       for (let g = 0; g < 60 && !CL.nationDue() && j.stage === 'tests'; g++) HC.sim();
       CL.hubOpen(); await cap('hub-squad-day', 's-club'); click('cb-play'); await cap('squad-day', 's-coach-squad'); click('hq-go'); await cap('hub-test', 's-club');
       click('cb-play'); await cap('sheet-test', 's-coach-sheet'); click('hz-sim'); await cap('result-week', 's-coach-result'); click('hr-go');
+      for (let g = 0; g < 60 && !CL.nationDue() && j.stage === 'tests'; g++) HC.sim();
+      CL.hubOpen(); click('cb-play'); click('hz-watch'); for (let i = 0; i < 4000 && HC.watchState() && HC.watchState().mode !== 'half'; i++) HC.watchFrame(0.5); click('hw-go'); click('hw-finish'); await cap('watched-week', ['s-coach-result', 'hr-talk']); click('hr-go');
       CL.mode = true; const keep = j.squad.slice(); j.squad = j.squad.filter(id => !j.pool.slice(0, 2).some(m => m.id === id)); HC.squadOpen(); await cap('called-up', 's-coach-squad'); j.squad = keep; click('hq-back');
       CL.hubOpen(); click('cb-skip'); click(all('#hf-to button')[1]); CL.skipGo(); await cap('skipped-both', 's-coach-skipped');
       for (let g = 0; g < 6 && !(j.stage === 'close' && HC.get().stage === 'close'); g++) CL.skip('season', { move:false, star:false, youth:false });
+      { const N = HC.get(); N.pool[1].rt = N.pool[4].rt = true; while (N.youth.length && !N.youth.some(m => m.age >= 21)) N.youth[0].age = 21; }
       CL.hubOpen(); await cap('close-both', 's-coach-close');
+      click('hy-natgo'); await cap('close-nation', 's-coach-close'); if (all('.hy-up')[0]) { all('.hy-up')[0].scrollIntoView({ block:'center' }); click(all('.hy-up')[0]); } await cap('close-promote', 's-coach-close');
+      click('hy-back'); CL.skip(3, { move:false, star:false, youth:false }); CL.hubOpen();
+      click('cb-skip'); click(all('#hf-yrs button')[4]); for (const b of all('#hf-stops [aria-pressed="true"]')) b.click(); CL.skipGo(); await cap('skipped-long', 's-coach-skipped');
+      // a club at the top with no national job: a Test week's sheet with two away, your own seven with them covered, and the two of them back
+      j = two(); CL.callNotYet(); { const top = j.chain.length - 1, a = j.chain[CL.your(j)].ids, b = j.chain[top].ids, x = b[3]; if (a !== b) { a[a.indexOf(j.id)] = x; b[3] = j.id; a.sort(); b.sort(); } } CL.newSeason(); CL.mode = true;
+      const st0 = CL.testStart(j), kn = HC.HC.knock; HC.HC.knock = 0;
+      while (HC.ahead(j).round < st0 - 1) HC.sim();
+      const men = CL.calledUp(j, st0); for (const id of men) if (!HC.sheet(j).xi.includes(id)) HC.swap(HC.man(j, id).pos, id);
+      HC.sheetSet(HC.sheet(j)); HC.sim(); HC.sheetOpen(); await cap('sheet-covered', ['s-coach-sheet', 'hz-note']);
+      const own = JSON.stringify([j.sheet, j.away]); HC.auto(); HC.sheetOpen(); await cap('sheet-away', ['s-coach-sheet', 'hz-note']); [j.sheet, j.away] = JSON.parse(own);
+      while (HC.ahead(j).round < st0 + 5) HC.sim(); HC.sheetOpen(); await cap('sheet-back', ['s-coach-sheet', 'hz-note']); HC.HC.knock = kn;
       j = two({ union:'CDN', county:null }); CL.hubOpen(); await cap('call-twelve', 's-club-call'); click(all('#cc-body [data-n]')[5]); await cap('call-twelve-pick', 's-club-call');
       CL.job = null; HC.set(null);
     },
