@@ -45,6 +45,7 @@ Object.defineProperties(settings, {
 let champ = null, custom = [], champHistory = [], seasonSerial = 0;
 let career = null;   // the player career (src/career.js): its own seasons, never the championship's
 let headCoach = null;   // the Head Coach job (src/coach.js), saved as the field coach: kept apart from the career, and written only while there is one
+let clubJob = null;     // club mode's job (src/club.js), saved as the field club beside it: written only while there is one, so a save without one is as it was
 let cup = null, cupTurn = 0;   // Championship mode's cup under way (src/cups.js), and how many Home Nations Tours it has started, for the host in turn; saved only once there is one
 let importLeague = null;   // an imported league's other sides, { teams }, cleaned by cleanImportLeague (src/import.js)
 /* The profile (src/profile.js): the age group, the gender (the player's sex, set with the look) and the look, asked once on a new game's first launch and changed from My
@@ -305,6 +306,7 @@ function restore(s) {
   if ('champ' in s) champ = s.champ == null ? null : cleanChamp(s.champ);
   if ('career' in s) career = s.career == null || typeof cleanCareer !== 'function' ? null : cleanCareer(s.career);
   if ('coach' in s) headCoach = s.coach == null || typeof cleanCoach !== 'function' ? null : cleanCoach(s.coach);   // a save from before Head Coach has none, and loads as it did
+  if ('club' in s) clubJob = s.club == null || typeof cleanClub !== 'function' ? null : cleanClub(s.club);   // a save from before club mode has none, and loads as it did; an older build drops it
   const moved = new Map();                                 // league sides recoded as the league is read (importRecode, once the rest is read too)
   if ('importLeague' in s) importLeague = s.importLeague == null ? null : cleanImportLeague(s.importLeague, moved);
   if ('store' in s) storeBought = typeof cleanStore === 'function' ? cleanStore(s.store) : [];
@@ -336,7 +338,7 @@ function saveWith(s) {
   if (typeof playersStale === 'function' && playersStale()) { playersGone(); return; }   // another tab or window has changed player since this page read the index: written from here, one player's game would go over another's (src/players.js, 20 Dec 2026)
   if (!M?.career || !M.careerDone || M.lockerDone) careerBests(career);
   if (typeof nativeMirror === 'function') nativeMirror();   // the Try Line app copies this save into Preferences once it is written (native.js)
-  try { localStorage.setItem(STORE, JSON.stringify({ records:Object.keys(records).length?records:undefined, settings:s, champ, custom, champHistory, seasonSerial, career, importLeague, cup:cup || undefined, cupTurn:cupTurn || undefined, coach:headCoach || undefined, store:storeBought.length ? { owned:storeBought } : undefined, locker:typeof lockerSaved === 'function' ? lockerSaved() : undefined, form:formRec.length ? formRec : undefined, profile:typeof profileSaved === 'function' ? profileSaved() : undefined, who:typeof playersOn === 'function' ? playersOn() || undefined : undefined })); } catch (e) { /* private mode, or full */ }   // who: the player this save is, once a phone has several (src/players.js); none on a phone with one, so its save is as it was
+  try { localStorage.setItem(STORE, JSON.stringify({ records:Object.keys(records).length?records:undefined, settings:s, champ, custom, champHistory, seasonSerial, career, importLeague, cup:cup || undefined, cupTurn:cupTurn || undefined, coach:headCoach || undefined, club:clubJob || undefined, store:storeBought.length ? { owned:storeBought } : undefined, locker:typeof lockerSaved === 'function' ? lockerSaved() : undefined, form:formRec.length ? formRec : undefined, profile:typeof profileSaved === 'function' ? profileSaved() : undefined, who:typeof playersOn === 'function' ? playersOn() || undefined : undefined })); } catch (e) { /* private mode, or full */ }   // who: the player this save is, once a phone has several (src/players.js); none on a phone with one, so its save is as it was
 }
 function save() {
   if (practice) return; // practice never writes settings, tutorial progress or a championship

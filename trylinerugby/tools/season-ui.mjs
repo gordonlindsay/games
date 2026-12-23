@@ -47,7 +47,7 @@ const navSource = inputSource.slice(inputSource.indexOf('let focusEl = null;'), 
 const details = {open:false};
 const candidate = (tag, y, options = {}) => ({
   disabled:false, hidden:false, tag, ...options,
-  classList:{add(){},remove(){}}, getAttribute:() => null,
+  classList:{add(){},remove(){},contains:() => false}, getAttribute:() => null,
   closest(){ return this.hiddenAncestor ? {} : null; },
   getBoundingClientRect(){ return {left:0,top:y,width:160,height:this.noBox ? 0 : 30}; },
   click(){ if (this.tag === 'summary') details.open = !details.open; },

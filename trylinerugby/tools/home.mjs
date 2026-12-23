@@ -1085,7 +1085,7 @@ async function browserChecks() {
       const backs = await page.evaluate(() => {
         const T = window.__tryline, $ = id => document.getElementById(id), shown = () => (document.querySelector('.screen:not([hidden])') || {}).id;
         const out = [];
-        for (const [box, backs] of [['b-quickgame', { 's-teams':'t-back' }], ['b-manage', { 's-coach-new':'hj-back', 's-coach':'hk-back' }], ['b-career', { 's-career-new':'cn-back', 's-career':'cr-back' }]]) {
+        for (const [box, backs] of [['b-quickgame', { 's-teams':'t-back' }], ['b-manage', { 's-manage':'mg-back' }], ['b-career', { 's-career-new':'cn-back', 's-career':'cr-back' }]]) {
           T.debug.goHome(); $(box).click(); const at = shown(), back = backs[at];
           if (back) $(back).click();
           out.push([box, at, back || 'none', shown(), document.activeElement && document.activeElement.id]);
@@ -1093,7 +1093,7 @@ async function browserChecks() {
         T.debug.goHome();
         return out;
       });
-      ok(backs.every(([box, , back, at, focus]) => back !== 'none' && at === 's-home' && focus === box), `${kind}: Back to Menu from the Quick Match bar's team screen, Manage's and Career's comes back to the home with the focus on the box that opened it (${backs.map(b => b.join(' ')).join(' | ')})`);
+      ok(backs.every(([box, , back, at, focus]) => back !== 'none' && at === 's-home' && focus === box), `${kind}: Back to Menu from the Quick Match bar's team screen, Manage's choice (Club 2) and Career's comes back to the home with the focus on the box that opened it (${backs.map(b => b.join(' ')).join(' | ')})`);
       // Skill Games for each player: Men the ten, How to Play, Contact Games (U9 and Up) and For Grown-Ups; the Kids level, Minis and a Mini (the
       // profile's age group, on Normal and Men) the seven, How to Play and For Grown-Ups; a Junior the nine, Tackling and Ball Back in equal halves
       // of the contact three's places, For Grown-Ups still under How to Play (the owner, 2026-11-14: "Same for scrums until adult"). The seven, How
