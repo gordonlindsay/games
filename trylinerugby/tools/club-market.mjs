@@ -108,6 +108,7 @@ const lvl = j => C.your(j), normAt = (j, pos) => C.normRating(j.chain[lvl(j)].k,
 // 4. every refusal
 {
   const j = summer(31); j.funds = 1e7; j.last.gate = 1e7;
+  for (const m of C.ending(j)) if (C.staying(j) > 18) C.renewSet(j, m.id, 0);
   const list = wholeOf(j).every.filter(x => x.club); for (let g = 0; g < 4; g++) C.sign(list[g].id);
   ok(j.market.gone.length === 4 && C.market(j).left === 0 && C.signWhy(j, list[5]) === 'most' && C.sign(list[5].id) === null, 'four a summer');
   const k = summer(32); k.funds = 1e7; k.last.gate = 1e7; for (const m of C.ending(k)) C.renewSet(k, m.id, 1);
