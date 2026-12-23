@@ -473,7 +473,7 @@ function hcSheetOpen(open = 0) {                       // open: a player to have
   if (hcKids(hc)) save();
   const s = hcSheet(hc), keep = open && typeof open === 'object' ? open : null;
   hkPick = keep && keep.pick && !hkKids() && hcSquadMen(hc).some(m => m.id === keep.pick && hcFree(m)) ? keep.pick : null;
-  if (hkDrag && hkDrag.ghost && hkDrag.ghost.remove) hkDrag.ghost.remove();   // a ghost never outlives its sheet
+  if (hkDrag && hkDrag.hold && hkDrag.hold.remove) hkDrag.hold.remove();   // a ghost never outlives its sheet
   hkCmp = null; hkLead = null; hkDrag = null; hkDown = null; hkFlash = [];
   if (!keep) { hkPage = hkPageWas = 0; hkFit = null; }   // Back from a player's sheet: the bench's page as it was left
   hkNote = keep && keep.note ? keep.note : hzOpenNote(hc, s);
@@ -887,7 +887,7 @@ function hkPadInfo() {
    - The sheet's own hold (CAREER_PICK_HOLD from hkSheetAt, and a mash for as long as it goes on, careerHeldAt), and the screens' one
      hold on whatever came up over the sheet and went (the Key, tapHeldOn), leave a press to the click, which that hold then holds. */
 function hzDragEnd() {                                 // the ghost away and nothing dragged; the press forgotten, its click eaten
-  const g = hkDrag && hkDrag.ghost; if (g && g.remove) g.remove();
+  const g = hkDrag && hkDrag.hold; if (g && g.remove) g.remove();
   const had = !!(hkDrag || hkDown); hkDrag = null; hkDown = null;
   if (had) hkSwallow = true;
   return had;
@@ -930,8 +930,11 @@ function hzDragEnd() {                                 // the ghost away and not
     const g = src.cloneNode(true); g.classList.add('hz-ghost'); g.classList.remove('sel', 'cand', 'best', 'poor', 'cmp', 'flash'); g.removeAttribute('id');
     for (const b of g.querySelectorAll ? g.querySelectorAll('.hz-badge') : []) b.remove();
     g.setAttribute('aria-hidden', 'true'); g.style.width = src.offsetWidth + 'px'; g.style.height = src.offsetHeight + 'px'; g.style.left = g.style.top = '';
-    document.body.appendChild(g);
-    hkDrag = { id, ghost:g };
+    // carried in an unseen copy of the pitch or the strip it came from, so it keeps the sizes and the layout it had there (a short pitch's name
+    // lay over Fresh); the copy fills the screen, takes no touch and shows nothing of its own
+    const from = src.closest && src.closest('.hz-pitch, .hz-bench'), hold = document.createElement('div');
+    hold.className = (from ? from.className + ' ' : '') + 'hz-hold'; if (from) for (const k of ['--c', '--h', '--sh', '--nm', '--rt', '--pd']) hold.style.setProperty(k, getComputedStyle(from).getPropertyValue(k)); hold.appendChild(g); document.body.appendChild(hold);
+    hkDrag = { id, ghost:g, hold };
     hzMarks();
     return true;
   };

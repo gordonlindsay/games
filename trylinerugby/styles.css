@@ -1090,6 +1090,8 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hz-pl.best .hz-badge{background:var(--flood);color:var(--flood-ink)}
 .hz-pl.poor .hz-badge{background:var(--rule-hi);color:var(--chalk)}
 .hz-pl.lift{opacity:.35;border-style:dashed;box-shadow:none;transform:none}
+.hz-hold.hz-hold.hz-hold{position:fixed;inset:0;z-index:50;display:block;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;pointer-events:none}
+.hz-hold.hz-hold::before,.hz-hold.hz-hold::after{content:none}
 .hz-pl.hz-ghost{position:fixed;z-index:50;margin:0;pointer-events:none;opacity:.96;box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 0 2px var(--flood);transform:translate(-50%,-60%) rotate(-2deg) scale(1.05)}
 .hz-pl.flash{animation:hz-flash .8s ease-out}
 @keyframes hz-flash{0%{box-shadow:0 0 0 4px var(--flood)}100%{box-shadow:0 0 0 0 transparent}}

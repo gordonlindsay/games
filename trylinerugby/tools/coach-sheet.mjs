@@ -602,6 +602,10 @@ await (async () => {
         // a drag whose lift never came (the system took the finger away): the next finger down drops it where it was, and counts as itself
         await page.evaluate(() => window.__tryline.coach.sheetCancel()); const lost = await centre(page, cardSel(page, s1.xi[1]));
         await page.evaluate(p => { const fire = (type, x, y) => document.elementFromPoint(p.x, p.y).dispatchEvent(new PointerEvent(type, { pointerId:77, isPrimary:true, pointerType:'touch', bubbles:true, cancelable:true, clientX:x, clientY:y })); fire('pointerdown', p.x, p.y); fire('pointermove', p.x + 90, p.y + 60); }, lost);
+        // the card under the finger is the card it was: its name, rating, fitness and shirt where they were (at 568x320 the name lay over Fresh)
+        const moved = await page.evaluate(() => { const g = document.querySelector('.hz-ghost'), src = [...document.querySelectorAll('.hz-pl')].find(e => e !== g && e.dataset.id === g.dataset.id), at = (c, k) => { const e = c.querySelector(k); return e ? [e.offsetLeft, e.offsetTop, e.offsetWidth, e.offsetHeight] : null; };
+          return ['.hz-nm', '.hz-rt', '.hz-fit', '.cr-shirt'].filter(k => { const x = at(g, k), y = at(src, k); return !x !== !y || (x && x.some((v, i) => Math.abs(v - y[i]) > 1)); }).join(' '); });
+        ok(!moved, `${who}: a dragged card keeps its layout (${moved || 'name, rating, fitness and shirt where they were'})`);
         const l1 = await now(page); await tapAt(o, await centre(page, cardSel(page, s1.xi[2]))); await wait(40); const l2 = await now(page);
         ok(l1.st.drag && l1.ghosts === 1 && !l2.ghosts && !l2.st.drag && l2.st.pick === s1.xi[2] && l2.xi.join() === s1.xi.join(), `${who}: a drag whose lift never came is dropped by the next finger down, whose tap picks up its own player`);
         ok(!o.errors.length, `${who}, two fingers: no page errors (${o.errors.join('; ')})`);
