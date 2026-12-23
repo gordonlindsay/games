@@ -8,7 +8,7 @@
 //   4. the first season after a promotion, no signings, neither stalls nor gives a windfall over 10 W of the new level
 //   5. a yo-yo club (up, down, up...) earns less over 6 seasons than one staying mid-table at the upper level
 //   6. contracts: 1 to 3 years, 1 from 31; the ask a tenth up for a regular starter; Let Go free; releasing early half the wages left,
-//      never below nothing and never under 14 players; the wage limit refuses a renewal past it; the assistant's choices
+//      past the money only where it pays for itself by the season's end, and never under 14 players; the wage limit refuses a renewal past it; the assistant's choices
 //   7. the board: a season in the red is a strike, the warning, the sack; both targets met take one away; Skip Ahead stops for the red
 //      (always) and a top-three contract ending (switchable)
 //   8. by age group: Minis (and the Kids level) no money at all, Juniors near-endless money with no limit and no money target
@@ -17,8 +17,8 @@
 //  11. the assistant (Skip Ahead from mid-table at the floor): in the red in at most 10% of seasons, nobody sacked over the red, and as many
 //      unsacked as with no wage limit and no money target (the plan's 80% is the board's places: about 78% with or without money);
 //      a spend-everything bot (every contract renewed to the limit, the money spent on early releases): the plan wants it sacked within 5
-//      seasons in 60% of seeds, but Club 4 has nothing to overspend on (a release never takes the money below nothing, the wage limit
-//      caps renewals), so here the check is that the guards hold it to 10% of seasons in the red at most, the sacks counted; the plan's
+//      seasons in 60% of seeds, but Club 4 has nothing to overspend on (a release past the money must save more than it costs, the wage
+//      limit caps renewals), so here the check is that the guards hold it to 10% of seasons in the red at most, the sacks counted; the plan's
 //      figure waits for signings (Club 5)
 //  12. the review of Club 4 (23 Dec 2026): a season judged by the money game it opened with, whatever the age group is switched to; Juniors'
 //      money never brought across; Kids switched on in the close season lets nobody go; a Renew the wage limit refuses says why
@@ -31,7 +31,10 @@
 //  18. the academy's players signed for 3 years; the nation's players and Under-20s never under contract
 //  19. the iPhone's six free games book as any do, then the club keeps its money while it is locked
 //  20. saves made before club money, in every stage, one job and both, by every age group (tools/fixtures/club4-main-saves.mjs)
-//  21. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: the hub's Money, a contract far down the list released, a
+//  21. the second review (23 Dec 2026): the Difficulty row's Juniors is Juniors' money with no age group given; the close season says how many
+//      leave and each contract how good the player is; games on Minis or Kids inside a season booked out of sight; a release in the red that
+//      pays for itself by the season's end; seasons with no money, then the full game; a debt outlasts a season on Juniors
+//  22. with TRYLINE_PLAYWRIGHT=1, in Chromium at 844x390 and 568x320 by touch: the hub's Money, a contract far down the list released, a
 //      controller's Release, double taps, a refused Renew and both jobs' close season in five languages; Skip Ahead's seven switches at 667x375
 // node tools/club-money.mjs       (VERBOSE=1 lists every check; QUICK=1 runs fewer seeds in 11)
 import fs from 'node:fs';
@@ -130,8 +133,8 @@ const seasonNet = (job, i, place, bill) => {
   const m = j.pool.find(x => x.c >= 2 && !j.pool.slice(0, 7).includes(x)) || j.pool[10], cost = C.releaseCost(j, m), f0 = j.funds;
   ok(cost === Math.round(m.w*(m.c - 1 + 1)/2/50)*50, `releasing early costs half the wages left: ${m.w} a season, ${m.c} seasons, ${cost}`);
   const n0 = j.pool.length; ok(C.release(m.id) && j.pool.length === n0 - 1 && j.funds === f0 - cost && j.ledger.release === cost, 'released: gone, the cost off the money and on the ledger');
-  j.funds = 10; const dear = j.pool.find(x => C.releaseCost(j, x) > 10);
-  ok(C.releaseWhy(j, dear) === 'money' && !C.release(dear.id), 'never below nothing: a release the money cannot cover is refused');
+  j.funds = 10; const dear = j.pool.find(x => x.c >= 2 && C.releaseCost(j, x) > 10);
+  ok(C.releaseWhy(j, dear) === 'money' && !C.release(dear.id), 'a release the money cannot cover, and that costs what it saves this season or more, is refused');
   j.funds = 1e6; while (j.pool.length > M.min) j.pool.pop();
   ok(C.releaseWhy(j, j.pool[0]) === 'squad' && !C.release(j.pool[0].id), `never under ${M.min} players`);
   // the close season: a year off, the ask, the assistant's choices, Renew and Let Go
@@ -271,7 +274,7 @@ const seasonNet = (job, i, place, bill) => {
     }
     if (sacked) sackedBy5++;
   }
-  ok(spent > 0 && spendRed <= 0.1*spendSeasons, `a spend-everything bot (${C.money(spent)} spent on early releases, every renewal to the limit) held by the guards (no release below nothing, the wage limit) to ${spendRed} of ${spendSeasons} seasons in the red; sacked within 5 seasons in ${sackedBy5} of ${N} seeds, for results (the plan's 60% sacked waits for signings, Club 5)`);
+  ok(spent > 0 && spendRed <= 0.1*spendSeasons, `a spend-everything bot (${C.money(spent)} spent on early releases, every renewal to the limit) held by the guards (no release past the money unless it saves more, the wage limit) to ${spendRed} of ${spendSeasons} seasons in the red; sacked within 5 seasons in ${sackedBy5} of ${N} seeds, for results (the plan's 60% sacked waits for signings, Club 5)`);
 }
 
 // 12. the review of Club 4 (23 Dec 2026): the age group switched, Kids switched on in the close season, a refused Renew
@@ -487,7 +490,82 @@ const NATMONEY = /\b(money|cash|fees?|wages?|salar(y|ies)|budgets?|contracts?|ov
   ok(Object.keys(F).length === 11 && !bad.length, `clubs saved before club money, ${Object.keys(F).join(' ')}, by an adult, a Junior, a Mini and no age group: a new club's money, never judged for the season they were in, and on from there${bad.length ? ': ' + bad.slice(0, 6).join('; ') : ''}`);
 }
 
-// 21. the browser, by touch, at 844x390 and 568x320 (TRYLINE_PLAYWRIGHT=1)
+// 21. the second review of Club 4 (23 Dec 2026)
+{
+  // the Difficulty row with no age group given: its Juniors is Juniors' money, as its Minis is none; an age group given goes first
+  const row = i => T.kids.segSet(i), info = () => { C.infoRender(); return document.getElementById('ci-body').innerHTML; };
+  setAge(null); row(1); const j = fresh({ seed:121, id:midClub(121) }); C.moneyShow('hub');
+  const body = document.getElementById('cm-body').innerHTML, line = document.getElementById('cm-line').textContent, page = info();
+  ok(C.band(j) === 'simple' && j.funds >= M.simple*C.unit(j) - 1 && /never runs out/.test(line) && !/Wage Limit|Stay Out of the Red/.test(body) && !/in the red|Stay Out of the Red/i.test(page), `no age group, Juniors on the Difficulty row: Juniors' money, with no limit, no target and no word of the red (${C.money(j.funds)})`);
+  season(j); j.funds = -1e6; ok(!C.outcome(j).red, 'and never a strike for the red');
+  row(2); const a = fresh({ seed:121, id:midClub(121) }); C.moneyShow('hub'); ok(C.band(a) === 'full' && /Wage Limit/.test(document.getElementById('cm-body').innerHTML), 'Adults on the row: the full game');
+  row(0); ok(C.band(fresh({ seed:121, id:midClub(121) })) === 'none', 'Minis on the row: no money');
+  row(1); setAge('adult'); const x = C.band(fresh({ seed:121, id:midClub(121) })); row(3); setAge('junior'); const y = C.band(fresh({ seed:121, id:midClub(121) }));
+  ok(x === 'full' && y === 'simple', 'an age group given goes before the row: an Adult on the easy level has the full game, a Junior on a hard one Juniors\''); row(2); setAge('adult');
+}
+{
+  // the close season says how many leave, on its strip and on Start Season, and each contract how good the player is
+  const j = fresh({ seed:94, id:midClub(94) }); season(j); C.advance(); C.hubOpen();
+  const $ = id => document.getElementById(id), n = () => C.ending(j).filter(m => m.rn === 0).length, strip = () => $('hy-body').innerHTML, go = () => $('hy-go').innerHTML;
+  const n0 = n(), was = j.pool.length; ok(n0 > 1 && /class="cm-going"/.test(strip()) && strip().includes(`>${C.ending(j).length} Ending<`) && strip().includes(`>${n0} Leaving<`) && go().includes(`${n0} Players Leave`), `the close season: ${C.ending(j).length} contracts ending, ${n0} leaving, said on its strip and on Start Season`);
+  C.moneyShow('close'); const rows = [...$('cm-body').innerHTML.matchAll(/data-id="(\d+)"[\s\S]*?<small[^>]*>([^<]*)</g)];
+  ok(rows.length === j.pool.length && rows.every(([, id, t]) => t.startsWith(`Overall ${H.overall(H.man(j, +id))} · `)) && $('cm-body').innerHTML.includes(`${n0} Leaving`), `every contract says how good the player is (${rows[0][2]})`);
+  j.last.gate = 1e7; for (const m of C.ending(j)) C.renewSet(j, m.id, 1); C.hubOpen(); ok(!/Leaving/.test(strip()) && !/Leave/.test(go()), 'all renewed: neither says a word');
+  C.renewSet(j, C.ending(j)[0].id, 0); C.hubOpen(); ok(strip().includes('>1 Leaving<') && go().includes('1 Player Leaves'), 'one let go: one');
+  ok(C.newSeason() && j.pool.length === was - 1, 'and that is what Start Season does');
+  // Skip Ahead, which starts seasons by itself, names them in its summary
+  const k = fresh({ seed:94, id:midClub(94) }), old = k.pool.map(m => [m.id, H.name(m)]); k.skip = { to:1, stops:{ ...OFF } }; H.skipOpen(); C.skipGo(); const sum = $('hg-body').innerHTML, left = old.filter(([id]) => !H.man(k, id)).map(x => x[1]);
+  const said = (sum.match(/Left the Club<\/span> <span class="hg-names">([^<]*)/) || [])[1] || ''; ok(k.stage === 'tests' && k.year === 2 && said && said.replace(/ \+\d+$/, '').split(', ').every(s => left.includes(s)), `Skip Ahead's summary names who left (${said})`);
+}
+{
+  // the games of a season played on Minis or Kids are booked as any other, out of sight: the same money whichever games they were
+  const kidsOn = on => { settings.kids = on; settings.diff = on ? 0 : 1; }, hub = () => { C.hubOpen(); return document.getElementById('cb-card').innerHTML; };
+  const play = when => { const j = fresh({ seed:123, id:midClub(123) }); let shown = 0; while (j.stage === 'tests') { const f = H.ahead(j), on = when(f); kidsOn(on); H.sim(); if (on && j.stage === 'tests' && /cb-money|Ovals/.test(hub())) shown++; kidsOn(false); } return { j, shown }; };
+  // the results differ (Kids has no knocks), so what is held is every line that does not depend on them, and each home game's gate
+  const L = ({ j }) => [j.ledger.ads, j.ledger.wages, j.ledger.staff, j.ledger.upkeep].join(), none = play(() => false), W = C.unit(none.j);
+  for (const [say, when] of [['the away games', f => f.home !== 0], ['the home games', f => f.home === 0], ['every game', () => true]]) {
+    const r = play(when), o = C.outcome(r.j);
+    ok(L(r) === L(none) && Math.abs(r.j.ledger.gate - none.j.ledger.gate) <= M.gate*W*0.25 && !r.shown, `${say} on Kids: the season's boards, wages, staff and upkeep to the Oval, and the tickets (${r.j.ledger.gate} against ${none.j.ledger.gate}); nothing shown on Kids`);
+    ok(o.money === r.j.funds + C.prize(r.j, o.i, o.place, o.n), 'and the season ends on them, with its prize money');
+  }
+  // a season opened on Kids has no money to its end, whatever it is switched to
+  kidsOn(true); const j = fresh({ seed:124, id:midClub(124) }), f0 = j.funds; H.sim(); kidsOn(false); const mid = hub(); season(j); const o = C.outcome(j);
+  ok(C.band(j) === 'none' && j.funds === f0 && net(j.ledger) === 0 && o.money == null && !o.red && !/cb-money/.test(mid), 'a season opened on Kids books nothing to its end, switched to Adults part way or not');
+  X.save(); X.restore(JSON.parse(memory['tryline.v1'])); C.mode = true; ok(C.band(C.job) === 'none', 'loaded again too');
+  C.advance(); if (C.job.stage === 'close') { C.hubOpen(); ok(C.band(C.job) === 'full' && /hy-money/.test(document.getElementById('hy-body').innerHTML) && C.bill(C.job, true) <= C.wageCap(C.job), 'and the money is back from the close season, its contracts chosen to the wage limit'); }
+}
+{
+  // in the red: a release that saves more in wages by the season's end than it costs goes ahead, and the season ends better for it
+  const at = () => { const j = fresh({ seed:125, id:midClub(125) }); for (let g = 0; g < 6; g++) H.sim(); j.funds = -100; return j; };
+  const j = at(), can = j.pool.filter(m => !C.releaseWhy(j, m)), not = j.pool.filter(m => C.releaseWhy(j, m) === 'money');
+  ok(can.length > 0 && not.length > 0 && can.every(m => C.releaseCost(j, m) < C.releaseSaves(j, m)) && not.every(m => C.releaseCost(j, m) >= C.releaseSaves(j, m)), `six games in and in the red: ${can.length} of ${j.pool.length} can be released, those who save more than they cost`);
+  const m = can.find(q => !H.sheet(j).xi.includes(q.id)) || can[0], cost = C.releaseCost(j, m), saves = C.releaseSaves(j, m), n = C.yourGames(j).length, bill = C.bill(j), w = m.w;
+  C.hubOpen(); C.moneyShow('hub'); C.moneyTap(m.id); const row = document.getElementById('cm-body').innerHTML;
+  ok(row.includes(`Money After: ${C.moneyNum(-100 - cost)} · Saves ${C.moneyNum(saves)} by the Season’s End · Tap Again to Release`), `the row says what it saves (${cost} against ${saves})`);
+  const w0 = j.ledger.wages; ok(C.release(m.id) && j.funds === -100 - cost && !H.man(j, m.id), 'released: its cost off the money');
+  season(j); const paid = j.ledger.wages - w0, would = Math.round(bill*(n - 6)/n); ok(Math.abs(would - paid - saves) <= 2 && saves > cost, `and the wages to the season's end are ${would - paid} less, ${saves - cost} more than it cost`);
+  const e = at(); e.stage = 'done'; ok(e.pool.every(q => C.releaseWhy(e, q)), 'with the season over nothing is saved, so none in the red'); void w;
+}
+{
+  // seasons with no money, then the full game: a new club's money at least at the level it plays at now, and the wages signed with no limit covered
+  const kidsOn = on => { settings.kids = on; settings.diff = on ? 0 : 1; }; let n = 0, low = 0, red = 0, over = 0;
+  for (let seed = 1; seed <= 12; seed++) for (const late of [false, true]) {   // switched back in the close season, or once the next has begun
+    kidsOn(true); const j = fresh({ seed:1300 + seed, id:midClub(1300 + seed) }); for (let s = 0; s < 6; s++) { season(j); C.advance(); if (s === 5 && !late) kidsOn(false); C.newSeason(); }
+    if (late) { kidsOn(false); season(j); C.advance(); if (j.stage !== 'close') continue; C.newSeason(); }
+    n++; const W = C.unit(j); if (C.band(j) !== 'full' || j.funds < Math.floor(M.start*W)) low++; if (C.bill(j) > C.wageCap(j)) over++;
+    season(j); const o = C.outcome(j); if (o.red && o.met) red++;
+  }
+  kidsOn(false); ok(n >= 20 && !low && !red && over <= n*0.1, `six seasons on Kids, then Adults, ${n} clubs: a new club's money at least (${low} short), ${over} over the wage limit, none in the red with the place target met (${red})`);
+  // a debt outlasts a season on Juniors, and one on Minis; the money put by comes back whole
+  for (const [say, owed] of [['a debt', -6], ['money put by', 30]]) for (const age of ['junior', 'mini']) {
+    setAge('adult'); const j = fresh({ seed:127, id:midClub(127) }); season(j); C.advance(); const f = j.funds = Math.round(owed*C.unit(j)); setAge(age); C.newSeason();
+    const there = j.funds, saved = (X.save(), JSON.parse(memory['tryline.v1']).club); X.restore(JSON.parse(memory['tryline.v1'])); setAge(age); C.mode = true; const J = C.job; J.board.strikes = 0; season(J); C.advance(); setAge('adult'); if (J.stage === 'sacked') { ok(false, 'sacked'); continue; } C.hubOpen(); C.newSeason();
+    ok(C.band(J) === 'full' && J.funds >= f && J.funds <= f + C.over(J) && !('kept' in J) && (age === 'mini' ? there === f : there >= M.simple*C.unit(J)*0.2 && saved.kept === f), `${say} (${f}) after a season on ${age === 'mini' ? 'Minis' : 'Juniors'}: ${J.funds}`);
+  }
+  setAge('adult'); C.job = null; H.set(null);
+}
+
+// 22. the browser, by touch, at 844x390 and 568x320 (TRYLINE_PLAYWRIGHT=1)
 await (async () => {
   const { createRequire } = await import('node:module'), http = (await import('node:http')).default, path = (await import('node:path')).default, { fileURLToPath } = await import('node:url');
   if (process.env.TRYLINE_PLAYWRIGHT !== '1' || process.env.NO_BROWSER) { console.log('skip the browser checks (TRYLINE_PLAYWRIGHT=1 runs them)'); return; }
@@ -518,6 +596,8 @@ await (async () => {
     ok(await page.locator('#cb-money').count() === 1 && await tap('#cb-money') === 's-club-money' && await tap('#cm-back') === 's-club', at + 'the hub\'s Money opens Money, and Back is the hub');
     // a row down the list: armed where it is, still in view, and the second tap releases that player
     await tap('#cb-money'); const n0 = await pool(), far = await page.evaluate(() => { const r = [...document.querySelectorAll('.cm-pl')], b = r[r.length - 4]; return b.dataset.id; });
+    const gap = await page.evaluate(() => { const l = document.querySelector('.cm-deals').getBoundingClientRect(), p = document.querySelector('.cm-deals').parentElement.getBoundingClientRect(); return Math.round(p.bottom - l.bottom); });
+    if (h < 340) ok(gap <= 16, at + `the contracts' panel ends with its list, no empty panel under it (${gap}px)`);
     await tap(`.cm-pl[data-id="${far}"]`);
     const armed = await page.evaluate(id => { const b = document.querySelector('.cm-pl.armed'), l = document.querySelector('.cm-deals'), r = b && b.getBoundingClientRect(), q = l.getBoundingClientRect(); return b && { same:b.dataset.id === id, in:r.top >= q.top - 1 && r.bottom <= q.bottom + 1 && r.bottom <= innerHeight + 1, top:l.scrollTop, cut:[...b.children].some(x => x.scrollWidth > x.clientWidth + 1) }; }, far);
     ok(armed && armed.same && armed.in && armed.top > 0 && !armed.cut, at + `a contract far down the list armed for release: the list stays put and the row whole (${JSON.stringify(armed)})`);
@@ -542,6 +622,10 @@ await (async () => {
       const spill = () => page.evaluate(() => { const s = [...document.querySelectorAll('.screen')].find(x => !x.hidden), bad = [...s.querySelectorAll('button, .hy-list')].filter(b => b.offsetParent && (b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > innerWidth + 1)).map(b => b.id || b.className); return s.scrollWidth > s.clientWidth + 1 ? ['the screen'].concat(bad) : bad; });
       await go(CLUB + ' while (j.stage === \'tests\') H.sim(); j.board.strikes = 0; C.advance(); C.hubOpen();'); await wait(100);
       const money = await page.evaluate(() => { const r = document.getElementById('hy-money').getBoundingClientRect(); return r.height >= 43.5 && r.bottom <= innerHeight + 1; }), s1 = await spill();
+      // how many leave, on the strip and on Start Season, and both on the screen; money below nothing in the alert's red; the contracts' panel ends with its list
+      const told = await page.evaluate(() => { const C = window.__tryline.club, j = C.job, n = C.leaving(j).length, go = document.getElementById('hy-go'), g = go.getBoundingClientRect(), strip = document.querySelector('.cm-close .cm-going b'), sub = go.querySelector('.hsub'), col = () => getComputedStyle(document.querySelector('.cm-close .cm-funds b')).color, was = j.funds, plain = col();
+        j.funds = -1200; C.hubOpen(); const red = col(); j.funds = was; C.hubOpen(); return { n, strip:!!strip && strip.textContent.includes(n), sub:!!sub && sub.textContent.includes(n), low:Math.round(g.bottom - innerHeight), red:red !== plain && red === getComputedStyle(document.body).getPropertyValue('--alert').trim().replace(/^#(..)(..)(..)$/, (x, a, b, c) => `rgb(${parseInt(a, 16)}, ${parseInt(b, 16)}, ${parseInt(c, 16)})`) }; });
+      ok(told.n > 0 && told.strip && told.sub && told.low <= 1 && told.red, at + `${lang}: the close season says how many leave, on the strip and on Start Season, on the screen; money below nothing is red (${JSON.stringify(told)})`);
       // refused by the wage limit: said on the row, whole, in view
       await tap('#hy-money'); await page.evaluate(() => { const C = window.__tryline.club; Object.assign(C.job.last, { gate:1, ads:0, prize:0 }); for (const m of C.ending(C.job)) m.rn = 0; });
       const last = await page.evaluate(() => { const r = [...document.querySelectorAll('.cm-pl.ending')]; return r[r.length - 1].dataset.id; }); await tap(`.cm-pl[data-id="${last}"]`);
@@ -552,6 +636,21 @@ await (async () => {
       const all = [await reach('#hy-money'), await reach('#hy-natgo'), await reach('#hy-go')]; if (process.env.SHOTS) await page.screenshot({ path:`${process.env.SHOTS}/close-both-${w}x${h}-${lang}.png`, fullPage:false });
       ok(here === 's-coach-close' && all.every(Boolean) && !s3.length && await tap('#hy-go') === 's-club' && await page.evaluate(y => window.__tryline.club.job.stage === 'tests' && window.__tryline.club.job.year === y, year), at + `${lang}: both jobs' close season: Contracts, the nation's Under-20s and Start Season each reached, and it starts (${all.join()} ${s3.join(' ')})`);
     }
+    // Skip Ahead's summary at its fullest, five seasons of both jobs, with who left the club: all on the screen
+    { const bad = [];
+      for (const lang of ['en', 'fr', 'es', 'it', 'ja']) {
+        await page.evaluate(l => { const T = window.__tryline; T.club.job = null; T.coach.set(null); T.debug.settings().union = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' }[l]; T.teams.save(); }, lang); await load();
+        await go(TWO + ` const off = { move:false, star:false, youth:false, deal:false, world:false, captain:false, target:false }; C.skip(3, off); j.skip = { to:5, stops:off }; H.get().skip.stops = Object.fromEntries(Object.keys(H.get().skip.stops).map(k => [k, false])); C.hubOpen(); H.skipOpen(); C.skipGo();`); await wait(100);
+        const r = await page.evaluate(() => { const T = window.__tryline, s = document.getElementById('s-coach-skipped'); return { on:!s.hidden, lang:T.lang.get(), over:s.scrollHeight - s.clientHeight, left:s.textContent.includes(T.lang.T('Left the Club##contracts not renewed')) }; });
+        if (!r.on || r.lang !== lang || r.over > 1 || !r.left) bad.push(JSON.stringify(r));
+      }
+      ok(!bad.length, at + 'Skip Ahead\'s fullest summary names who left the club and fits the screen in five languages' + (bad.length ? ': ' + bad.join(' ') : '')); }
+    // a new player, never asked an age: Juniors on the Difficulty row, then a club, all by touch
+    await page.evaluate(() => { localStorage.clear(); }); await page.evaluate(() => { const T = window.__tryline; T.club.job = null; T.coach.set(null); T.profile.get().age = null; T.debug.settings().union = 'ENG'; T.debug.settings().played = 9; T.teams.save(); }); await load();
+    await tap('#b-set'); await tap('.set-diff .seg button:nth-child(2)'); await page.keyboard.press('Escape'); await wait(300);
+    await tap('#b-manage'); if (await on() === 's-manage') await tap('#mg-club'); await tap('#cw-go'); await tap('#cb-money');
+    const jun = await page.evaluate(() => { const s = document.getElementById('s-club-money'), T = window.__tryline; return { on:!s.hidden, age:T.profile.get().age, diff:T.debug.settings().diff, runs:/never runs out/.test(s.textContent), limit:/Wage Limit|in the red|out of the red|Stay Out/i.test(s.textContent) }; });
+    ok(jun.on && !jun.age && jun.diff === 0 && jun.runs && !jun.limit, at + `Juniors on the Difficulty row, no age ever asked, Take the Job: Juniors' money (${JSON.stringify(jun)})`);
     ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : ''));
     await ctx.close();
   }

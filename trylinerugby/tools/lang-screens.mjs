@@ -875,10 +875,14 @@ function pageScenes(T, H) {
       for (let g = 0; g < 3; g++) HC.sim();
       CL.hubOpen(); await cap('hub', 's-club');
       click('cb-money'); await cap('money', 's-club-money');
-      click(all('#cm-body .cm-pl')[3]); await cap('release-armed', 's-club-money'); click('cm-back');
+      click(all('#cm-body .cm-pl')[3]); await cap('release-armed', 's-club-money');
+      // in the red: a release that saves more by the season's end than it costs, and one refused
+      { const j = CL.job, was = j.funds, row = id => all('#cm-body .cm-pl').find(b => +b.dataset.id === id); j.funds = -100; const yes = j.pool.find(m => !CL.releaseWhy(j, m)), no = j.pool.find(m => CL.releaseWhy(j, m) === 'money');
+        click(row(yes.id)); await cap('release-red', 's-club-money'); click(row(no.id)); await cap('release-red-refused', 's-club-money'); j.funds = was; click('cm-back'); }
       click('cb-info'); await cap('info', 's-club-info'); click('ci-back');
       click('cb-skip'); await cap('skip', 's-coach-skip'); click(all('#hf-to button')[1]); CL.skipGo(); click('hg-go'); await cap('end', 's-club-end');
       click('cv-go'); await cap('close', 's-coach-close');
+      { const j = CL.job, was = j.funds; j.funds = -1200; CL.hubOpen(); await cap('close-red', 's-coach-close'); j.funds = was; CL.hubOpen(); }
       click('hy-money'); await cap('close-money', 's-club-money');
       const end = all('#cm-body .cm-pl.ending')[0]; if (end) { click(end); await cap('renew', 's-club-money'); click(all('#cm-body .cm-pl.ending')[0]); click(all('#cm-body .cm-pl.ending')[0]); await cap('let-go', 's-club-money');
         // the wage limit refuses one let go: the row says why (the review of Club 4)
