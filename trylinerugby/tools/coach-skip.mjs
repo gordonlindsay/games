@@ -8,7 +8,7 @@
 //   4. the Full Game's refusals: on the free tier it plays year 1's Championship and stops at its end, the job kept; past it nothing moves
 //   5. never while a Test is under way (hc.live), never in practice, never with a bad target
 //   6. it saves once a year and once at the end (the steps' own saves stand down), and the choices are the job's, kept in the save
-//   7. the rivals rise and fall (Stage 6b, src/coach.js hc.world): twelve years for each of the Six Nations over SKIP_SEEDS seeds (6), once
+//   7. the rivals rise and fall (Stage 6b, src/coach.js hc.world): twelve years for each of the Six Nations over SKIP_SEEDS seeds (24), once
 //      with the world held still (HC_WORLD.still, the tools' switch) and once moving: every rival's copy at 78 or more and within
 //      HC_WORLD.span of its own rating, the rivals' finishing places against their rating rank each year (no further from it on average
 //      than the still world's, and the top-rated pair above the bottom pair), long skips no longer on one plateau (the rivals' ratings
@@ -25,7 +25,7 @@ let now = 0; const clock = () => { now = Date.UTC(2026, 11, 21); }; clock(); Dat
 const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
 const reload = where => { X.save(); const was = canon(H.get()); H.set(null); X.restore(JSON.parse(memory['tryline.v1'])); ok(canon(H.get()) === was, 'the job reloads exactly: ' + where); };
 const settings = D.settings(); settings.played = 99; settings.half = 0; settings.diff = 1; settings.kids = false;
-const OFF = { world:false, star:false, captain:false, target:false };
+const OFF = { world:false, star:false, captain:false, target:false, youth:false };   // youth: Stage 6a's three-star youngster
 const only = id => ({ ...OFF, [id]:true });
 const fresh = (nat = 'ENG', seed = 5, cat = 'men') => { H.end(); return H.start({ nat, cat, seed }); };
 
@@ -96,11 +96,11 @@ let eight = null, eightJob = null;
   ok(o.stop && o.stop.id === 'star' && j.stage === 'close' && j.year === 1 && who && H.starIds(who).length > had.get(who.id), `a man earning a star stops it at the close season: ${o.stop && T.lang.T(o.stop.line.k, ...(o.stop.line.v || []))} (${who ? H.starIds(who).join('+') : ''})`);
   fresh('NZL', 7); const fh2 = H.get().pool.find(m => m.id === fh.id); fh2.sk[H.KEYS.indexOf('kicking')] = H.HC.star - 1; fh2.age = 20; fh2.pot = 60; fh2.caps = 5;
   o = H.skip(1, OFF); ok(!o.stop && H.get().year === 2 && H.starIds(H.man(H.get(), fh.id)).length > 0, 'switched off: the star is earned and it goes on');
-  // the captain retiring: the seven's captain made 33 (retiring at 34 is certain)
-  fresh(); H.announce(); const s = H.sheet(H.get()), cap = H.man(H.get(), s.c); cap.age = 33; cap.caps = 999;
+  // the captain retiring: the seven's captain made 35 (nobody plays past 35, Stage 6a; until then 33, as retiring at 34 was certain)
+  fresh(); H.announce(); const s = H.sheet(H.get()), cap = H.man(H.get(), s.c); cap.age = 35; cap.caps = 999;
   o = H.skip(3, only('captain')); j = H.get();
   ok(o.stop && o.stop.id === 'captain' && j.stage === 'close' && !H.man(j, cap.id) && o.retired.some(r => r.s === H.name(cap)), `the captain retiring stops it at the close season: ${o.stop && T.lang.T(o.stop.line.k, ...(o.stop.line.v || []))}`);
-  fresh(); H.announce(); const cap2 = H.man(H.get(), H.sheet(H.get()).c); cap2.age = 33; cap2.caps = 999;
+  fresh(); H.announce(); const cap2 = H.man(H.get(), H.sheet(H.get()).c); cap2.age = 35; cap2.caps = 999;
   o = H.skip(1, OFF); ok(!o.stop && H.get().year === 2 && !H.man(H.get(), cap2.id), 'switched off: the captain retires and it goes on');
   // a target missed twice running: the weakest of the Women's twelve, whose targets are modest but whose results are not
   let fired = 0, quiet = 0, tries = 0;
@@ -177,6 +177,9 @@ let eight = null, eightJob = null;
     reseed(9); clock(); fresh(nat, seed, cat);
     const base = new Map(H.get().pool.map(m => [m.id, H.starIds(m).length])), want = [];
     for (let y = 0; y < 5; y++) {                      // the reference: a year at a time, nothing stopping; who has more than he began or joined with
+      // (Stage 6a) from the close season, Start Year by hand as Skip Ahead takes it (Pick For Me's promotions), so a player promoted from
+      // the Under-20s, or from the academy, counts from the skills he joins with, as Start Year brings him
+      if (H.get().stage === 'close') { H.youthAuto(H.get()); H.newYear(); for (const m of H.get().pool) if (!base.has(m.id)) base.set(m.id, H.starIds(m).length); }
       H.skip('year', OFF); const j = H.get(); let earned = false;
       for (const m of j.pool) { const n = H.starIds(m).length; if (!base.has(m.id)) base.set(m.id, n); else if (n > base.get(m.id)) { earned = true; base.set(m.id, n); } }
       if (earned) want.push(j.year);
@@ -198,7 +201,7 @@ let eight = null, eightJob = null;
 // or the captain retiring was never told: the stop's count moved past it, only one stop's line was shown, and the next skip counted from
 // there. Now every stop that comes at once is in the summary (o.stops, each with its line), so no special skill passes unannounced
 {
-  const ALL = { world:false, star:true, captain:true, target:true };
+  const ALL = { world:false, star:true, captain:true, target:true, youth:false };
   const said = o => (o.stops || (o.stop ? [o.stop] : [])).some(x => x.id === 'star'), masked = [];
   let both = 0, earned = 0, jobs = 0, lines = 0, shown = null;
   for (let job = 0; job < 24; job++) {
@@ -283,19 +286,19 @@ let eight = null, eightJob = null;
   ok(writes <= 4 + 1 + o.trophies.length + 2, `four years: ${writes} writes (once a year, once at the end, a Locker medal's own)`);
   fresh(); writes = 0; H.skip('test', OFF);
   ok(writes === 1, `one Test: one write (${writes})`);
-  fresh(); H.skip('test', { world:false, star:true, captain:false, target:true });
+  fresh(); H.skip('test', { world:false, star:true, captain:false, target:true, youth:false });
   reload('the choices kept');
-  ok(canon(H.get().skip) === canon({ to:'test', stops:{ world:false, star:true, captain:false, target:true } }), 'Skip Ahead\'s choices are the job\'s, kept in the save');
+  ok(canon(H.get().skip) === canon({ to:'test', stops:{ world:false, star:true, captain:false, target:true, youth:false } }), 'Skip Ahead\'s choices are the job\'s, kept in the save');
   const old = JSON.parse(JSON.stringify(H.get())); delete old.skip; delete old.layer; delete old.live;
   const c = H.clean(old);
-  ok(c && canon(c.skip) === canon({ to:'window', stops:{ world:true, star:true, captain:true, target:true } }) && c.layer === 'play' && c.live === null, 'a job saved before Stage 2: End of Window, every stop on, Play, nothing under way');
+  ok(c && canon(c.skip) === canon({ to:'window', stops:{ world:true, star:true, captain:true, target:true, youth:true } }) && c.layer === 'play' && c.live === null, 'a job saved before Stage 2: End of Window, every stop on, Play, nothing under way');
   ok(H.clean({ ...old, skip:{ to:'forever', stops:{ world:'no', star:false } } }).skip.to === 'window' && H.clean({ ...old, skip:{ to:3, stops:{ star:false } } }).skip.stops.star === false, 'a broken choice put right, a stop switched off kept off');
   H.end();
 }
 
 // 7. the rivals rise and fall (Stage 6b): twelve years, the world held still and moving
 {
-  const six = ['IRE', 'FRA', 'ENG', 'SCO', 'WAL', 'ITA'], SEEDS = +(process.env.SKIP_SEEDS || 6), t0 = performance.now();
+  const six = ['IRE', 'FRA', 'ENG', 'SCO', 'WAL', 'ITA'], SEEDS = +(process.env.SKIP_SEEDS || 24), t0 = performance.now();
   const rankOf = (r, all) => 1 + all.filter(x => x > r).length + (all.filter(x => x === r).length - 1)/2;
   const sd = a => { const m = a.reduce((x, y) => x + y, 0)/a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m)**2, 0)/a.length); };
   const out = {};

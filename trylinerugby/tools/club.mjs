@@ -323,22 +323,36 @@ if (!CHILD) {
   const nofloor = cp(); nofloor.chain = nofloor.chain.slice(1); nofloor.chain[0].ids.push('COB');
   const nostart = cp(); nostart.chain = C.chainKeys('c1-hertfordshire').map(k => ({ k, ids:C.div(k).ids.slice() })); nostart.id = nostart.chain[0].ids[0];
   const big = cp(); big.chain[0].ids = big.chain[0].ids.concat(C.div('c1-hampshire').ids).slice(0, 17);
-  const bad = { three, five, cut, nofloor, nostart, big };
+  // a club twice (Codex on PR 82: WEY replaced by EAS was accepted, and EAS played itself), in one division or in two
+  const twice = cp(); twice.chain[0].ids[twice.chain[0].ids.findIndex(x => x !== 'COB' && x !== twice.chain[0].ids[0])] = twice.chain[0].ids[0];
+  const two = cp(); two.chain[1].ids[0] = two.chain[0].ids[0] === 'COB' ? two.chain[0].ids[1] : two.chain[0].ids[0];
+  const bad = { three, five, cut, nofloor, nostart, big, twice, two };
   ok(Object.values(bad).every(b => C.clean(b) === null) && JSON.stringify(C.clean(cp())) === JSON.stringify(base),
-    `impossible worlds give null (a division of 3 or 5 clubs, one of 17, a chain cut to 2 divisions, one with no floor, one from a floor too small to start in); a whole one reads back${Object.entries(bad).filter(([, b]) => C.clean(b) !== null).map(([k]) => ' FAIL ' + k).join('')}`);
+    `impossible worlds give null (a division of 3 or 5 clubs, one of 17, a chain cut to 2 divisions, one with no floor, one from a floor too small to start in, a club twice in a division or in two); a whole one reads back${Object.entries(bad).filter(([, b]) => C.clean(b) !== null).map(([k]) => ' FAIL ' + k).join('')}`);
   // a hundred seasons read back every season: the same world (the review: drift kept past ±10 while clean cut it to 10, so 7 of 5,000
   // reloads changed the tables, the first seed 10, year 83). Past ±20 every ability is at 1 or 5 whatever the row, so that bound loses nothing.
-  let reads = 0, changed = 0, past10 = 0, first = '';
+  // Every club's row for the new year is the one the drift gave it (Codex on PR 82: an ability stopped at 1 or 5 had its share spread over the
+  // other four, so WEY read 1.859 for the 1.765 it was given), ability by ability, to what a save keeps.
+  const hashOf = id => { let h = 0x811C9DC5; for (const ch of String(id)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0; return h; };   // clubIdHash's own
+  let reads = 0, changed = 0, stopped = 0, off = 0, rows = 0, first = '';
   for (const opt of [{ union:'ENG', county:'SUR' }, { union:'SCO' }, { union:'JPN' }]) for (let seed = 1; seed <= 10; seed++) {
     const f = C.floorFor(opt), j = C.create({ ...opt, id:C.div(f).ids[seed % C.div(f).n], seed });
     for (let y = 0; y < 100; y++) {
+      const was = JSON.parse(JSON.stringify(j));
       C.seasonEnd(j); reads++;
-      if (Object.values(j.drift).some(v => Math.abs(v) > 10)) past10++;
+      if (Object.values(j.drift).some(Array.isArray)) stopped++;
+      if (seed <= 3 && y % 5 === 0) for (const id of new Set([...j.chain.flatMap(c => c.ids), ...Object.keys(j.drift)])) {
+        if (id === j.id) continue;
+        const at = j.chain.findIndex(c => c.ids.includes(id)), k = j.chain[Math.max(0, at)].k;
+        const want = C.driftRow(C.rowOf(was, id), { norm:C.norm(k), academy:C.academy(was, id), seed:C.seedFor(was.seed, was.year, 50, hashOf(id), 0) }), got = C.rowOf(j, id);
+        rows++; for (const a of Object.keys(want)) off = Math.max(off, Math.abs(want[a] - got[a]));
+      }
       if (JSON.stringify(C.clean(JSON.parse(JSON.stringify(j)))) !== JSON.stringify(j)) { changed++; first ||= `${opt.union} seed ${seed} year ${j.year}`; }
     }
   }
   const lossless = [-25, -20, 20, 25].every(dv => JSON.stringify(C.rowOf({ drift:{ COB:dv }, made:null }, 'COB')) === JSON.stringify(C.rowOf({ drift:{ COB:Math.sign(dv)*C.CLUB.drift }, made:null }, 'COB')));
-  ok(!changed && past10 > 0 && lossless, `a hundred seasons read back every season the same world: ${reads} reloads, ${changed} changed${first ? ' (first ' + first + ')' : ''}; ${past10} with a drift past ±10, kept to ±${C.CLUB.drift}, past which a row is the same`);
+  ok(rows > 1000 && stopped > 0 && off < 0.002, `every rival's new row is the one its drift gave, ability by ability, one at 1 or 5 too: ${rows} rows, the most out ${off.toFixed(4)}; ${stopped} seasons with an ability stopped at 1 or 5`);
+  ok(!changed && lossless, `a hundred seasons read back every season the same world: ${reads} reloads, ${changed} changed${first ? ' (first ' + first + ')' : ''}; drift kept to ±${C.CLUB.drift}, past which a row is the same`);
   const junk = C.clean({ ...JSON.parse(JSON.stringify(job)), drift:{ ...job.drift, ZZZ:'x', [job.chain[0].ids[0]]:99 }, mine:{ a:{}, 3:{ hs:'7', as:-5 } }, extra:1 });
   ok(junk && !('extra' in junk) && !('ZZZ' in junk.drift) && junk.drift[job.chain[0].ids[0]] === C.CLUB.drift && junk.mine[3].hs === 7 && junk.mine[3].as === 0 && !('a' in junk.mine), 'a world with junk in it cleaned: stray fields gone, drift and results kept in bounds');
 }

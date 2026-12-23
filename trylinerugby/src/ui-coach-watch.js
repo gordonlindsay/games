@@ -18,13 +18,15 @@ const HW = { normal:1/210, fast:4, slow:[0.012, 0.006], step:0.05, gap:5.2 };   
 /* A scene held before what comes at its moment (hwHold): the model gives a try and its conversion one moment (and a penalty goal and the
    kick-off after it, a penalty missed and the kick that clears it, golden point's call and its kick-off, the last play and the whistle), and
    the frame took them all before drawing, so the ticker went straight to the conversion and the dots to the kicker (the review). Seconds on
-   the screen at Normal (Key Moments is Normal there) and at Fast; the line break that scored and the last play before the whistle, half as
-   long. Not held: a carry before the turnover or penalty at its breakdown, a kick to touch before its lineout, a set piece before what it
-   gave (the later line says the same play, and a beat at each would add minutes at Fast). Past a half's hooter the model's clock stops at
+   the screen at Normal (Key Moments is Normal there) and at Fast; the line break that scored, the last play before the whistle and a kick to
+   touch before its lineout, half as long (0.8s, and 0.5s at Fast: every kick to touch has its lineout at its moment, so Kick to touch was
+   never on the screen, 1,618 of 1,618 in the third review). Not held: a carry before the turnover or penalty at its breakdown, a set piece
+   before what it gave (the later line says the same play, and a beat at each would add minutes at Fast). Past a half's hooter the model's clock stops at
    the half's end (its last play fitted in, hcmShare), so every phase played on comes at that one moment: each is held half a beat there,
    or eight carries and the try they made went by in one frame (the second review: 29 of 200 Tests showed a phase there for no time at
    all). Display only: the events, and so the result, are the model's. */
-const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, whistle:0.5 };
+const HW_BEAT = { normal:1.6, fast:1 }, HW_HELD = { try:1, goal:1, wide:1, golden:1, break:0.5, touch:0.5, whistle:0.5 };
+const HW_HELD_BEFORE = { break:'try', touch:'lineout' };   // held only before this
 const HW_SPEEDS = { key:K_('Key Moments'), normal:K_('Normal##speed'), fast:K_('Fast##speed') };
 const HW_LINES = { ko:K_('Kick-off · {0}'), tackle:K_('Carry · {0}'), break:K_('Line break · {0}'), error:K_('Knock-on · {0}'), turnover:K_('Turnover · {0}'),
   kick:K_('Kick for territory · {0}'), scrum:K_('Scrum · {0}'), lineout:K_('Lineout · {0}'), penalty:K_('Penalty · {0}'), touch:K_('Kick to touch · {0}'),
@@ -35,6 +37,22 @@ const hwCalm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)
 const hwShown = () => !!hkW && !$('s-coach-watch').hidden;
 /* The crowd under Watch (boot.js matchBedWanted): while the match runs, never paused or at a break. */
 const hcWatchBed = () => hwShown() && !hkW.paused && !hkW.brk && ['stats', 'tactics', 'unit'].includes(hkW.mode);
+
+/* The two sides' colours for the bars and the charts, which lie on the dark panel: the kit where it shows there (HW_INK.see, a contrast);
+   a dark colour (navy, maroon, bottle green) brightened till it does, so it is still the side's own; black or grey by its trim, else
+   lightened. Never like the other side's kit, and theirs never like yours (HW_INK.apart, colorDist). A near-black or navy side's bars could
+   not be seen (the live page, 23 Dec 2026). The dots keep the kit: they are ringed, on the grass. */
+const HW_INK = { panel:'#17271d', chalk:'#f4f1e8', see:2.2, apart:70, grey:40 };
+function hwInks(kit) {
+  const see = c => (relLum(c) + 0.05)/(relLum(HW_INK.panel) + 0.05) >= HW_INK.see, apart = (a, b) => colorDist(a, b) >= HW_INK.apart;
+  const ways = k => {
+    const c = hexRgb(k.fill), up = [0.35, 0.5, 0.65, 0.8].map(u => mixHex(k.fill, HW_INK.chalk, u));
+    const own = [1.3, 1.6, 2, 2.5, 3, 3.5].map(x => '#' + c.map(v => Math.min(255, Math.round(v*x)).toString(16).padStart(2, '0')).join(''));   // its own colour, brighter
+    return [k.fill, ...(Math.max(...c) - Math.min(...c) < HW_INK.grey ? [k.trim, ...up] : [...own, ...up, k.trim])].filter(x => HEX.test(x || '') && see(x));
+  };
+  const A = ways(kit[0]), a = A.find(c => apart(c, kit[1].fill)) || A[0] || HW_INK.chalk;
+  return [a, ways(kit[1]).find(c => apart(a, c)) || ['#e2483d', '#4f8fe0', HW_INK.chalk].find(c => apart(a, c))];
+}
 
 /* ---------- in and out ---------- */
 /* Watch on the team sheet: locked past the free year as Play is, then kick-off. */
@@ -47,9 +65,11 @@ function hcWatchGo() {
   return true;
 }
 function hwOpen(m) {
-  const hc = headCoach, f = hcAhead(hc), L = hc.live, me = f.teams[f.user], opp = f.teams[f.opp];
+  const hc = hcJob(), f = hcAhead(hc), L = hc.live, me = f.teams[f.user], opp = f.teams[f.opp];
   hkW = { m, at:L.w.at || 0, p:0, beat:0, speed:'key', paused:false, brk:false, mode:'stats', unit:0, kids:hkKids(), me, opp, kit:[{ fill:me.kit, trim:me.trim }, awayKit(me, opp)],
     names:hcSheetMen(hc, L.s && hcSheetOk(hc, L.s) ? L.s : hcSheet(hc)).xi.map(hcName), pos:null, ball:null, said:'', talk:null, mark:0, lastSaid:null, view:null };
+  const k1 = hkW.kit[1]; hkW.worn = { id:opp.id, kit:k1.fill, trim:k1.trim, design:k1.design, hoops:k1.hoops, third:k1.third, edge:k1.edge };   // their shirt in the strip as worn: the change kit where the two clash, as the dots
+  hkW.ink = hwInks(hkW.kit);
   hkW.p = hkW.at ? m.events[hkW.at - 1].t : 0;
   hwView();
   hkWatchAt = hkWPanelAt = performance.now();
@@ -93,11 +113,11 @@ function hcWatchFrame(dt) {
   if (typeof crowdWatch === 'function') crowdWatch(hcWatchBed() ? hwExcite(W) : 0);
 }
 /* How long to hold a scene (a share of the beat; 0 for none) before the next event, when that one comes at the same moment: a try, a kick at
-   goal, golden point's call, the line break that scored, the last play before the whistle, and any phase past a half's hooter (its clock
-   stopped, hwCapped). */
+   goal, golden point's call, the line break that scored, a kick to touch before its lineout, the last play before the whistle, and any
+   phase past a half's hooter (its clock stopped, hwCapped). */
 function hwHold(e, next) {
   if (!next || next.t > e.t + 1e-9) return 0;
-  if (HW_HELD[e.k] && (e.k !== 'break' || next.k === 'try')) return HW_HELD[e.k];
+  if (HW_HELD[e.k] && (!HW_HELD_BEFORE[e.k] || next.k === HW_HELD_BEFORE[e.k])) return HW_HELD[e.k];
   return next.k === 'half' || next.k === 'full' || hwCapped(e) ? HW_HELD.whistle : 0;
 }
 /* An event at its period's last moment: the model's clock past the hooter (the half's end, or golden point's), as it rounds it. */
@@ -295,7 +315,7 @@ function hwChart(cv) {
     g.beginPath(); g.moveTo(X(0), h/2);
     for (const [t, v] of line) g.lineTo(X(t), Y(side === 0 ? Math.max(0, v) : Math.min(0, v)));
     g.lineTo(X(line.length ? line[line.length - 1][0] : 0), h/2); g.closePath();
-    g.globalAlpha = 0.75; g.fillStyle = W.kit[side].fill; g.fill(); g.globalAlpha = 1;
+    g.globalAlpha = 0.75; g.fillStyle = W.ink[side]; g.fill(); g.globalAlpha = 1;
   }
   g.strokeStyle = C.line; g.lineWidth = 1.5*dpr; g.beginPath();
   line.forEach(([t, v], i) => (i ? g.lineTo(X(t), Y(v)) : g.moveTo(X(t), Y(v)))); g.stroke();
@@ -305,13 +325,13 @@ function hwChart(cv) {
 function hwRender() {
   const W = hkW; if (!W) return;
   const v = W.view, last = W.at ? W.m.events[W.at - 1] : null, next = W.m.events[W.at] || last;
-  $('hw-score').innerHTML = `<span class="hw-team">${jersey(W.me)}<b>${v.score[0]}</b></span><span class="hw-dash">–</span><span class="hw-team r"><b>${v.score[1]}</b>${jersey(W.opp)}</span>`;
+  $('hw-score').innerHTML = `<span class="hw-team">${jersey(W.me)}<b>${v.score[0]}</b></span><span class="hw-dash">–</span><span class="hw-team r"><b>${v.score[1]}</b>${jersey(W.worn)}</span>`;
   $('hw-score').setAttribute('aria-label', `${sideName(W.me)} ${v.score[0]}, ${sideName(W.opp)} ${v.score[1]}`);
   const ck = hcWatchClock(W.brk || W.mode === 'full' ? last : { t:W.p, h:next ? (next.k === 'half' ? 1 : next.h) : 1 });
   $('hw-clock').textContent = hcWatchClockText(ck.mins);
   $('hw-half').textContent = W.brk ? T_('Half Time') : W.mode === 'full' ? T_('Full Time') : ck.h >= 3 ? T_('Golden Try') : ck.h === 2 ? T_('2nd Half') : T_('1st Half');
   const mom = clamp(v.mom, -1, 1);
-  $('hw-mom-bar').style.cssText = `--a:${W.kit[0].fill};--b:${W.kit[1].fill};left:${mom >= 0 ? 50 : 50 + 50*mom}%;width:${Math.abs(50*mom)}%;background:${mom >= 0 ? W.kit[0].fill : W.kit[1].fill}`;
+  $('hw-mom-bar').style.cssText = `--a:${W.ink[0]};--b:${W.ink[1]};left:${mom >= 0 ? 50 : 50 + 50*mom}%;width:${Math.abs(50*mom)}%;background:${mom >= 0 ? W.ink[0] : W.ink[1]}`;
   $('hw-mom').setAttribute('aria-label', T_('Momentum: {0}', mom > 0.15 ? sideName(W.me) : mom < -0.15 ? sideName(W.opp) : T_('Even##a battle on the pitch')));
   const pz = $('hw-pause'); pz.textContent = W.paused ? T_('Resume') : T_('Pause'); pz.setAttribute('aria-pressed', String(W.paused)); pz.hidden = W.brk || W.mode === 'full';
   $('hw-speed').innerHTML = `<span data-fit>${T_(HW_SPEEDS[W.speed])}</span>`; $('hw-speed').hidden = W.mode === 'full';
@@ -331,7 +351,7 @@ function hwRender() {
   careerFit($('s-coach-watch'));
 }
 function hwPanel(W, v) {
-  const hc = headCoach, L = hcWatchLive(hc), plan = L ? hcWatchPlanNow(L.w) : 'standard', h = hcWatchHalfOf(W.m.events, W.at), left = L ? hcWatchLeft(L.w, h) : 0;
+  const hc = hcJob(), L = hcWatchLive(hc), plan = L ? hcWatchPlanNow(L.w) : 'standard', h = hcWatchHalfOf(W.m.events, W.at), left = L ? hcWatchLeft(L.w, h) : 0;
   const tac = W.kids ? '' : `<button class="btn hw-tac" id="hw-tac"${L ? '' : ' disabled'}><span class="lbl" data-fit>${T_('Tactics')}</span><b data-fit>${T_(HC_WATCH_PLANS[plan])}</b></button>`;
   if (W.mode === 'tactics') {
     const note = left ? TN_(left, '{0} change left this half', '{0} changes left this half') : T_('No changes left this half');
@@ -356,7 +376,7 @@ function hwPanel(W, v) {
     return `<p class="lbl hw-ph" data-fit>${T_('Full Time')}</p><canvas class="hw-chart big" id="hw-chart" aria-hidden="true"></canvas>
       <div class="hw-foot"><button class="btn primary hw-go" id="hw-go" data-back><span data-fit>${T_('Result')}</span></button></div>`;
   }
-  const bat = HC_WATCH_UNITS.map((u, i) => { const b = v.battles[i]; return `<button class="btn hw-bat ${b.state}" data-unit="${i}"><span class="hw-bt"><span class="lbl" data-fit>${T_(u.name)}</span><b data-fit>${T_(HC_WATCH_STATES[b.state])}</b></span><span class="hw-bb" aria-hidden="true"><i style="width:${Math.round(100*b.share)}%;background:${W.kit[0].fill}"></i><i style="background:${W.kit[1].fill}"></i></span></button>`; }).join('');
+  const bat = HC_WATCH_UNITS.map((u, i) => { const b = v.battles[i]; return `<button class="btn hw-bat ${b.state}" data-unit="${i}"><span class="hw-bt"><span class="lbl" data-fit>${T_(u.name)}</span><b data-fit>${T_(HC_WATCH_STATES[b.state])}</b></span><span class="hw-bb" aria-hidden="true"><i style="width:${Math.round(100*b.share)}%;background:${W.ink[0]}"></i><i style="background:${W.ink[1]}"></i></span></button>`; }).join('');
   const t = v.tackles, pair = (a, b) => `<b>${a}</b><span>${b}</span>`;
   return `<div class="hw-bats">${bat}</div>
     <dl class="hw-stats"><div><dt data-fit>${T_('Tackles')}</dt><dd>${pair(`${t[0].made}/${t[0].att}`, `${t[1].made}/${t[1].att}`)}</dd></div>
@@ -439,13 +459,18 @@ function hwSecondHalf() {
 }
 /* The game's pause (ui-menus.js pause: the window losing the focus, the page hidden or left, the phone turned upright under Turn Your Phone
    Sideways) stops Watch as its own Pause does, Resume on the button, and it stays stopped till Resume is pressed, as Play's pause card
-   does; the half-time break and full time are stops already. The page going to the back saves the checkpoint, as Play's does. True when
-   Watch is the screen (the game's pause then has nothing else to stop). */
+   does; the half-time break and full time are stops already. True when Watch is the screen (the game's pause then has nothing else to
+   stop). */
 function hcWatchHold() {
   const W = hkW; if (!hwShown()) return false;
   if (!W.paused && !W.brk && W.mode !== 'full') { W.paused = true; hwRender(); }
-  if (typeof document !== 'undefined' && document.hidden && W.mode !== 'full') hcWatchMark(W.at);
   return true;
+}
+/* The page hidden or left (ui-menus.js pageHidden, on visibilitychange and on pagehide, as Play's checkpoint is saved): the checkpoint at
+   the event shown. Before, only a hidden document saved it, and an iPhone may send pagehide alone (the third review). */
+function hcWatchPageHidden() {
+  const W = hkW; if (!hwShown() || W.mode === 'full') return false;
+  return hcWatchMark(W.at);
 }
 function hwPauseTap() { const W = hkW; if (!W || W.brk || W.mode === 'full') return; W.paused = !W.paused; hwRender(); }
 function hwSpeedTap() { const W = hkW; if (!W) return; const k = Object.keys(HW_SPEEDS); W.speed = k[(k.indexOf(W.speed) + 1) % k.length]; hwRender(); }

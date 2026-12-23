@@ -39,10 +39,11 @@
      come in, by their rows as they now are. You are never put out: in the bottom 2 at the floor you stay, and only the other goes.
    - Every club in play drifts (driftRow, src/drift.js) towards the norm of the level it plays at next, with its own academy (0 to 2,
      seeded from the job and the club: rival clubs' own youth, until Stage 6a's youth helpers reach them) and a year's luck. Your own club
-     never drifts: its strength is your squad's (Club 2). Drift is kept as pips off the club's row (job.drift), only for the clubs in play.
+     never drifts: its strength is your squad's (Club 2). Drift is kept off the club's row (job.drift), only for the clubs in play: the
+     pips of its total, the same for all five abilities, or, once one of them has stopped at 1 or 5, the five apart (clubDriftOf).
 
    The job's world here (Club 2 keeps it in the save's club job; no version field, clubWorldClean tolerant):
-   { union, p, cat, kids, seed, year, id, made:{ id, name, row } | null, chain:[{ k, ids }], drift:{ id:pips }, mine:{ round:{ hs, as, ht, at } },
+   { union, p, cat, kids, seed, year, id, made:{ id, name, row } | null, chain:[{ k, ids }], drift:{ id:pips | [five] }, mine:{ round:{ hs, as, ht, at } },
      history:[{ year, k, i, place, n, move }] }
    cat: 'men' or 'women', the same clubs either way (the owner: women's sides of the same clubs first). kids: each club once.
    Seams for later stages: Watch (Stage 5) and Play record your result with clubRecord; the Under-20s (Stage 6a: youthIntake, youthPromote,
@@ -178,11 +179,12 @@ function clubCode(name, wish) {
    that floor's weakest club, under a code of its own (clubCode: the one asked for if no side has it, else one made from the name).
    null for a club in no pyramid or in another union's (a French coach never starts in Kent), or whose floor is too small to start in. p is
    the chain's pyramid (a union's own, South Africa's universities for South Africa too, or England's). */
-function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, seed = 1, kids = false, cat = 'men' } = {}) {
+function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, seed = 1, kids = false, cat = 'men', floor:at = null } = {}) {
   const W = clubWorld();
   let floor, mine = id;
   if (made && typeof made === 'object') {
-    floor = clubFloorFor({ union, county });
+    // the floor picked on the start screen (Club 2: its league stepper) when it is a start of the union's own pyramid, else the county's
+    floor = at && clubStartOk(at) && clubPyramidOk(union, clubDiv(at).p) ? at : clubFloorFor({ union, county });
     mine = clubCode(made.name, made.id);
   } else {
     const home = W.of.get(id);
@@ -198,17 +200,31 @@ function clubWorldNew({ union = 'ENG', county = null, id = null, made = null, se
     const ids = chain[0].ids, out = ids.slice().sort((a, b) => rateOf(W.byId.get(a)) - rateOf(W.byId.get(b)) || (a < b ? -1 : 1))[0];
     ids[ids.indexOf(out)] = mine;
     ids.sort();   // as every division is kept (and read back), so year 1's fixtures are the same before and after a reload
-    made = { id:mine, name:clubMadeName(made.name, mine), row };
+    made = { id:mine, name:clubMadeName(made.name, mine), row, ...clubMadeKit(made) };
   } else made = null;
   return { union, p:clubDiv(floor).p, cat:cat === 'women' ? 'women' : 'men', kids:!!kids, seed:seed >>> 0, year:1, id:mine, made, chain, drift:{}, mine:{}, history:[] };
 }
 const clubMadeName = (name, id) => String(name || '').replace(/\s+/g, ' ').trim().slice(0, 24) || id;   // as cleanSide keeps a side's name
+/* A club of your own's colours (Club 2: Create Your Own Club's pieces, Create Team's): its shirt, trim and design, as kitClean keeps a team's. */
+function clubMadeKit(m) {
+  const hex = v => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null);
+  const out = { kit:hex(m && m.kit) || '#2050b0', trim:hex(m && m.trim) || '#f2efe6' };
+  return typeof kitClean === 'function' ? kitClean(m || {}, out) : { ...out, hoops:false };
+}
 /* ---------- strength ---------- */
+const clubBaseRow = (job, id) => (job.made && job.made.id === id ? job.made.row : clubBaseOf(clubWorld(), id)) || {};
 function clubRowOf(job, id) {
-  const base = job.made && job.made.id === id ? job.made.row : clubBaseOf(clubWorld(), id);
-  const d = (job.drift && +job.drift[id]) || 0, out = { id };
-  for (const [k] of ABILITIES) out[k] = clamp(abilityOf(base || {}, k) + d/ABILITIES.length, 1, 5);
+  const base = clubBaseRow(job, id), v = job.drift && job.drift[id], out = { id };
+  ABILITIES.forEach(([k], i) => { out[k] = clamp(abilityOf(base, k) + (Array.isArray(v) ? +v[i] || 0 : (+v || 0)/ABILITIES.length), 1, 5); });
   return out;
+}
+/* The drift that turns a club's own row into the row driftRow gave: one number (its total) while the five have moved alike, the five apart
+   once one of them has stopped at 1 or 5. One number for those too would share out the part that stopped, and the row read back would not
+   be the one the drift gave. Kept as a save reads it back, so a reload never changes a table. */
+function clubDriftOf(base, to) {
+  const n = ABILITIES.length, five = ABILITIES.map(([k]) => to[k] - abilityOf(base, k));
+  const cut = (v, m) => Math.round(clamp(v, -m, m)*1000)/1000 || 0;
+  return five.every(v => Math.abs(v - five[0]) < 1e-3) ? cut(five.reduce((a, v) => a + v, 0), CLUB.drift) : five.map(v => cut(v, CLUB.drift/n));
 }
 const clubIdHash = id => { let h = 0x811C9DC5; for (const ch of String(id)) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0; return h; };
 /* A rival's academy, 0 to 2 (a quarter 0, half 1, a quarter 2): its own youth, from the job's seed and its code, never saved. */
@@ -325,8 +341,8 @@ function clubSeasonEnd(job) {
     if (id === job.id) continue;
     const at = next.findIndex(ids => ids.includes(id)), k = job.chain[Math.max(0, at)].k, now = clubRowOf(job, id);
     const to = driftRow(now, { norm:clubNorm(k), academy:clubAcademy(job, id), seed:clubSeedFor(job.seed, job.year, 50, clubIdHash(id), 0) });
-    const d = (+(job.drift || {})[id] || 0) + (rateOf(to) - rateOf(now));
-    if (Math.abs(d) > 1e-9) drift[id] = Math.round(clamp(d, -CLUB.drift, CLUB.drift)*1000)/1000;   // kept as a save reads it back, so a reload never changes a table
+    const d = clubDriftOf(clubBaseRow(job, id), to);
+    if (d) drift[id] = d;
   }
   const result = { year:job.year, tables, up, down, out:left, in:inn, you:line };
   job.chain = job.chain.map((c, i) => ({ k:c.k, ids:next[i].sort() }));
@@ -337,12 +353,14 @@ function clubSeasonEnd(job) {
   return result;
 }
 /* The world as a save reads back: anything broken gives null (a chain that is not a whole one from a start floor to the top, a division
-   out of size), a stray field goes, a division's ids are kept only as clubs it can play. */
+   out of size, a club in it twice), a stray field goes, a division's ids are kept only as clubs it can play. */
 function clubWorldClean(w) {
   if (!w || typeof w !== 'object' || Array.isArray(w) || !Array.isArray(w.chain) || !w.chain.length) return null;
   const W = clubWorld(), id = typeof w.id === 'string' && /^[A-Z]{3}$/.test(w.id) ? w.id : null;   // a code as create gives it, never cut
-  const made = w.made && typeof w.made === 'object' && w.made.id === id && id && !W.byId.has(id)
-    ? { id, name:clubMadeName(w.made.name, id), row:Object.fromEntries(ABILITIES.map(([k]) => [k, clamp(+w.made.row?.[k] || 1, 1, 5)])) } : null;
+  // a club of your own: yours, or (Club 2) one you were sacked from, still playing in the chain under its own code
+  const mid = w.made && typeof w.made === 'object' && typeof w.made.id === 'string' && /^[A-Z]{3}$/.test(w.made.id) && !W.byId.has(w.made.id) ? w.made.id : null;
+  const made = mid && (mid === id || w.chain.some(c => c && Array.isArray(c.ids) && c.ids.includes(mid)))
+    ? { id:mid, name:clubMadeName(w.made.name, mid), row:Object.fromEntries(ABILITIES.map(([k]) => [k, clamp(+w.made.row?.[k] || 1, 1, 5)])), ...clubMadeKit(w.made) } : null;
   // the whole chain from a floor a job can start in to the top, each division CLUB.min to CLUB.max clubs (never fewer than the 2 up and 2
   // down it trades, or a club would rise and fall at once and the sizes drift)
   const keys = w.chain[0] && typeof w.chain[0].k === 'string' && clubStartOk(w.chain[0].k) ? clubChainKeys(w.chain[0].k) : [];
@@ -351,14 +369,17 @@ function clubWorldClean(w) {
   for (const c of w.chain) {
     const d = W.divs.get(c.k);
     if (!Array.isArray(c.ids)) return null;
-    const ids = c.ids.filter(x => typeof x === 'string' && (W.byId.has(x) || (made && x === made.id)) && !seen.has(x));
+    const ids = c.ids.filter(x => typeof x === 'string' && (W.byId.has(x) || (made && x === made.id)));
     if (ids.length < CLUB.min || ids.length > CLUB.max) return null;
-    ids.forEach(x => seen.add(x));
+    for (const x of ids) { if (seen.has(x)) return null; seen.add(x); }   // a club twice, here or in another division, would play itself
     chain.push({ k:d.k, ids:ids.sort() });
   }
   if (!id || !seen.has(id)) return null;
   const drift = {};
-  for (const [k, v] of Object.entries(w.drift || {})) if (seen.has(k) || W.byId.has(k)) { const x = +v; if (Number.isFinite(x)) drift[k] = clamp(x, -CLUB.drift, CLUB.drift); }
+  for (const [k, v] of Object.entries(w.drift || {})) if (seen.has(k) || W.byId.has(k)) {
+    const five = Array.isArray(v), m = five ? CLUB.drift/ABILITIES.length : CLUB.drift, x = (five ? v : [v]).map(Number);
+    if (x.every(Number.isFinite) && (!five || x.length === ABILITIES.length)) { const c = x.map(n => clamp(n, -m, m)); drift[k] = five ? c : c[0]; }
+  }
   const mine = {};
   for (const [r, v] of Object.entries(w.mine || {})) if (/^\d+$/.test(r) && v && typeof v === 'object') mine[r] = Object.fromEntries(['hs', 'as', 'ht', 'at'].map(k => [k, clamp(Math.round(+v[k] || 0), 0, 999)]));
   const history = (Array.isArray(w.history) ? w.history : []).filter(h => h && typeof h === 'object').slice(-CLUB.history)

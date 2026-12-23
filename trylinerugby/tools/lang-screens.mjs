@@ -631,7 +631,7 @@ function pageScenes(T, H) {
        locked (20 Dec 2026, the owner's five-mode menu: the chooser and Career's Player | Head Coach went) */
     'head-coach': async () => {
       const HC = T.coach;
-      home(); click('b-manage'); await cap('new', 's-coach-new'); click($('hk-cat').children[1]); await cap('new-women', 's-coach-new'); click($('hk-cat').children[0]);
+      home(); click('b-manage'); await cap('manage', 's-manage'); click('mg-nation'); await cap('new', 's-coach-new');   // Manage's choice first (Club 2) click($('hk-cat').children[1]); await cap('new-women', 's-coach-new'); click($('hk-cat').children[0]);
       click('hk-go'); await cap('hub', 's-coach'); click('hk-play'); await cap('squad-day', 's-coach-squad'); click('hq-go'); await cap('hub-tests', 's-coach');
       click('hk-play'); await cap('sheet', 's-coach-sheet'); HC.shirtTap(6); await cap('sheet-shirt', 'hz-panel'); HC.shirtTap(8); await cap('sheet-kicker', 'hz-panel'); HC.shirtTap(0);
       click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go'); click('hk-table'); await cap('table', 's-coach-table');
@@ -648,7 +648,7 @@ function pageScenes(T, H) {
       HC.end(); const w = HC.create({ nat:'ENG', cat:'women', seed:3 }); w.win = 'world'; HC.openWindow(w); HC.set(w); HC.announce(); HC.hub(); await cap('world-women-hub', 's-coach');
       mk(); st().last = 'coach'; home(); await cap('home-both', 'home-main');   // Career's note and Manage's, each its own
       champ(team('FAR'), ['WIM', 'OAE', 'BRC', 'TWE', 'QUI'].map(team), 'WL'); home(); await cap('home-all', 'home-main'); X.setChamp(null);   // and Play's with them: all three notes at once (20 Dec 2026, for the owner's words on the tiles)
-      C.set(null); const L = HC.create({ nat:'NZL', cat:'women', seed:3 }); L.year = 2; HC.set(L); T.store.setTier('free'); home(); await cap('home-locked', 'home-main'); click('b-manage'); await cap('manage-locked', 'm-store'); T.store.close(); T.store.setTier(null);   // a locked job: Manage's lock, and its Unlock card
+      C.set(null); const L = HC.create({ nat:'NZL', cat:'women', seed:3 }); L.year = 2; HC.set(L); T.store.setTier('free'); home(); await cap('home-locked', 'home-main'); click('b-manage'); await cap('manage-choice-locked', 's-manage'); click('mg-nation'); await cap('manage-locked', 'm-store'); T.store.close(); T.store.setTier(null);   // a locked job: Coach a Nation's lock on Manage's choice (Coach a Club free, Club 2), and its Unlock card
     },
     /* Head Coach v2, Stage 1 (21 Dec 2026, the owner): a man's sheet from each place it opens (a Squad Day row, the shirt picker's info
        button, the player of the match, the close season's retired and academy names), a man with special skills earned and close, his
@@ -669,11 +669,11 @@ function pageScenes(T, H) {
       HC.sheetOpen(); click('hz-sim');
       for (let g = 0; g < 4 && !all('#hr-news [data-player]')[0] && HC.get().stage === 'tests'; g++) { click('hr-go'); HC.sheetOpen(); click('hz-sim'); }   // Instant is seeded per fixture (Stage 2): a Test whose player of the match is theirs plays the same every time, so on to the next until one is ours
       const pom = all('#hr-news [data-player]')[0]; if (pom) { click(pom); await cap('man-from-result', 's-coach-player'); click('hn-back'); }
-      for (let g = 0; g < 60 && HC.get().stage !== 'close'; g++) { const st0 = HC.get().stage; if (st0 === 'squad') HC.announce(); else if (st0 === 'tests') HC.sim(); else if (st0 === 'done') { HC.get().pool.slice().sort((x, y) => y.caps - x.caps)[0].age = 34; HC.advance(); } else HC.advance(); }   // the most capped man 34 at the year's end, so he retires and his sheet shows
+      for (let g = 0; g < 60 && HC.get().stage !== 'close'; g++) { const st0 = HC.get().stage; if (st0 === 'squad') HC.announce(); else if (st0 === 'tests') HC.sim(); else if (st0 === 'done') { HC.get().pool.slice().sort((x, y) => y.caps - x.caps)[0].age = 35; HC.advance(); } else HC.advance(); }   // the most capped man 35 at the year's end (nobody plays past 35, Stage 6a), so he retires and his sheet shows
       HC.hub(); const ret = all('#hy-body [data-ret]')[0];
       if (ret) { click(ret); await cap('man-retired', 's-coach-player'); click('hn-back'); }
-      const kid = all('#hy-body [data-player]')[0];   // asked again: Back draws the close season afresh
-      if (kid) { click(kid); await cap('man-academy', 's-coach-player'); click('hn-back'); }
+      const kid = all('#hy-prog .hy-u20s [data-player]')[0];   // asked again: Back draws the close season afresh; an Under-20 (Stage 6a), where the academy's were
+      if (kid) { click(kid); await cap('man-under-20s', 's-coach-player'); click('hn-back'); }
       HC.end();
     },
     /* Head Coach, Stage 2 (21 Dec 2026): the hub's Skip Ahead, its choices and two of its summaries (one year with nothing stopping it, and
@@ -714,6 +714,75 @@ function pageScenes(T, H) {
       if (!row) throw Error('no player whose coaching showed on the Progress list');
       click(row); await cap('man-growth', 's-coach-player');
       HC.end();
+    },
+    /* Head Coach v2, Stage 6a (the owner's decisions of 21 Dec 2026): the close season with the Under-20s' season and Thinking of Retiring,
+       the list of eight under the buttons with a Last Chance row, three Promoted and the rest off, a warned player's sheet and an
+       Under-20's, Skip Ahead's five stops, and a skip stopped for a three-star youngster with its Promoted line; the swap (the owner's
+       decisions of 22 Dec 2026): Make Room over a full squad, scrolled to its end, who goes said under the list, and a skip's Released line */
+    'head-coach-youth': async () => {
+      const HC = T.coach, OFF = { world:false, star:false, captain:false, target:false, youth:false };
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 });
+      for (let g = 0; g < 400 && HC.get().stage !== 'close'; g++) { const j = HC.get(); if (j.stage === 'squad') HC.announce(); else if (j.stage === 'tests') HC.sim(); else HC.advance(); }
+      const j = HC.get(), warn = j.pool.slice().sort((a, b) => b.age - a.age || a.id - b.id)[0]; warn.rt = true;
+      while (j.youth.length < HC.HC.u20.max) HC.youthIntake(j, { n:1, row:HC.row(HC.nation(j)), nat:j.nat, seed:j.youth.length + 40 });
+      j.youth[0].age = HC.HC.u20.out;                    // one on his last chance
+      HC.hub(); await cap('close', 's-coach-close');
+      $('hy-prog').scrollIntoView(); await cap('close-list', 'hy-prog');
+      for (const m of j.youth.slice(0, 3)) HC.promoteTap(m.id);
+      await cap('close-promoted', 'hy-prog');
+      // the pool full (the review of Stage 6a): the rule says why every Promote is off
+      j.report.up = []; HC.academy(j, HC.nation(j), HC.HC.max - j.pool.length); HC.hub(); await cap('close-full', 's-coach-close');
+      $('hy-prog').scrollIntoView(); await cap('close-full-list', 'hy-prog');
+      // the swap: Promote with the squad full brings up Make Room, the warned (the oldest) first; one picked, who goes is said under the list
+      HC.promoteTap(j.youth[1].id); await cap('close-swap', ['m-hswap']);
+      $('hs-list').scrollTop = $('hs-list').scrollHeight; await cap('close-swap-end', ['m-hswap']);
+      HC.swapPick(warn.id); HC.promoteTap(j.youth[2].id); HC.swapPick(HC.releasable(j)[0].id);
+      $('hy-rel').scrollIntoView(); await cap('close-swapped', ['hy-prog', 'hy-rel']);
+      j.report.up = []; j.report.rel = [];
+      HC.manOpen(warn.id, { to:'close' }); await cap('man-retiring', 's-coach-player'); click('hn-back');
+      HC.manOpen(j.youth[4].id, { to:'close' }); await cap('man-under-20', 's-coach-player'); click('hn-back');
+      // the academy under the Under-20s (the review of Stage 6a): an older save's three, a row each, and Start Year's two said
+      j.pool.splice(0, j.pool.length - (HC.HC.pool - 2)); j.pool.push(warn); j.report.up = [];
+      j.report.academy = HC.academy(j, HC.nation(j), 3).map(m => m.id); j.pool.splice(0, 4); HC.hub(); await cap('close-academy', 's-coach-close');
+      all('#hy-prog .hy-acads')[0].scrollIntoView(); await cap('close-academy-list', 'hy-prog');
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:1 }); HC.hub(); click('hk-skip'); await cap('skip-stops', 's-coach-skip');
+      Object.assign(HC.skipState(), { to:4, stops:{ ...OFF, youth:true } }); HC.skipGo();
+      if (!HC.skipped() || !HC.skipped().stop || HC.skipped().stop.id !== 'youth') throw Error('no three-star youngster stopped the skip');
+      await cap('skip-youngster', 's-coach-skipped');
+      // a year skipped from a full squad's close season with a three-star youngster: Pick For Me releases a senior for him
+      HC.end(); HC.start({ nat:'ENG', cat:'men', seed:5 });
+      for (let g = 0; g < 400 && HC.get().stage !== 'close'; g++) { const k = HC.get(); if (k.stage === 'squad') HC.announce(); else if (k.stage === 'tests') HC.sim(); else HC.advance(); }
+      const f = HC.get(); HC.academy(f, HC.nation(f), HC.HC.max - f.pool.length); f.report.up = []; f.report.rel = []; Object.assign(f.youth[0], { age:HC.HC.u20.out - 1, pz:150 });
+      HC.hub(); HC.skipOpen(); Object.assign(HC.skipState(), { to:1, stops:{ ...OFF } }); HC.skipGo();
+      if (!HC.skipped() || !(HC.skipped().released || []).length) throw Error('nobody released by Pick For Me');
+      await cap('skip-released', 's-coach-skipped');
+      HC.end();
+    },
+    /* Club mode (Club 2, 22 Dec 2026): Manage's choice, a new club (another union, Women, Create Your Own Club), the club's hub, its team
+       sheet and a game's result, the league table, the club's page, a man's sheet, Skip Ahead to the season's end and its summary, the
+       season's end, the close season, season 2's hub, the sack's three clubs, and the club locked past season 1's six free games */
+    'club': async () => {
+      const CL = T.club, HC = T.coach;
+      CL.job = null; HC.set(null); home(); click('b-manage'); await cap('manage', 's-manage');
+      click('mg-club'); await cap('new', 's-club-new');
+      click('cw-unext'); await cap('new-union', 's-club-new'); click('cw-uprev');
+      click($('cw-cat').children[1]); await cap('new-women', 's-club-new'); click($('cw-cat').children[0]);
+      click('cw-lnext'); await cap('new-league', 's-club-new'); click('cw-lprev');
+      click(all('#cw-clubs [data-id="own"]')[0]); $('cw-name').value = 'Ashgrove Vale'; $('cw-name').dispatchEvent(new Event('input')); await cap('own', 's-club-new'); click('cw-back');
+      click('cw-go'); await cap('hub', 's-club');
+      click('cb-play'); await cap('sheet', 's-coach-sheet'); click('hz-sim'); await cap('result', 's-coach-result'); click('hr-go');
+      click('cb-table'); await cap('table', 's-coach-table'); click('hkt-back');
+      click('cb-info'); await cap('info', 's-club-info'); click('ci-back');
+      click('cb-squad'); await cap('squad', 's-coach-squad'); click(all('#hq-cols [data-id]')[0]); await cap('man', 's-coach-player'); click('hn-back'); click('hq-back');
+      click('cb-skip'); await cap('skip', 's-coach-skip'); click(all('#hf-to button')[1]); CL.skipGo(); await cap('skipped', 's-coach-skipped');
+      click('hg-go'); await cap('end', 's-club-end'); click('cv-table'); await cap('table-end', 's-coach-table'); click('hkt-back');
+      click('cv-go'); await cap('close', 's-coach-close'); click('hy-go'); await cap('hub-2', 's-club');
+      click('cb-info'); await cap('info-2', 's-club-info'); click('ci-back');
+      const j = CL.job; j.stage = 'sacked'; j.offers = CL.sackOffers(j); CL.hubOpen(); await cap('sacked', 's-club-new');   // at the bottom league: none below
+      const hl = j.history[j.history.length - 1], was = hl.i; hl.i = was + 1; CL.hubOpen(); await cap('sacked-down', 's-club-new'); hl.i = was;   // as if coached a level up: A level down
+      CL.job = null; CL.start({ union:'ENG', county:'SUR', seed:9, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); CL.mode = true;
+      for (let g = 0; g < 6; g++) HC.sim(); T.store.setTier('free'); home(); click('b-manage'); await cap('manage-club-locked', 's-manage'); click('mg-club'); await cap('club-locked', 'm-store'); T.store.close(); T.store.setTier(null);
+      CL.job = null;
     },
     /* Head Coach v2, Stage 5, Watch (the owner's decisions of 21 Dec 2026): the team sheet's Play, Watch and Instant, the pitch from the
        stand with the battles and the numbers, the speed, Tactics with a change made and a third refused, a battle's players, paused, half time
