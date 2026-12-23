@@ -367,7 +367,7 @@ for (const step of ['count', 'answer']) {
     const tag = html.match(new RegExp('<(?:button|span)[^>]*id="' + id + '"[^>]*>'))[0];
     const classes = (tag.match(/class="([^"]+)"/) || [0, ''])[1].split(/\s+/);
     el.matches = selector => selector.startsWith('.') && classes.includes(selector.slice(1));
-    el.classList = { add() {}, remove() {} };
+    el.classList = { add() {}, remove() {}, contains:() => false };
     el.getAttribute = () => null;
     el.closest = () => i && t.elements['app-tools'].hidden ? {} : null;
     el.getBoundingClientRect = () => ({ left:0, top:i * 50, width:160, height:30 });
