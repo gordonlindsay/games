@@ -15585,7 +15585,8 @@ const matchMild = () => !!(M && (M.kids || catOf(M.nat[0]) === 'minis'));   // a
 function tag(text, x, y, o) {                              // o: a possession call's extras (src/calls.js): k its side's colour, call, p the man it follows
   if (M.auto) return;
   if (!(o && o.call)) st('tag_' + text);                  // a possession call is counted as a call (call_*, src/calls.js), not as a tag
-  M.tags.push(o ? { text, x, y, t:0, ...o } : { text, x, y, t:0 });
+  const c = M.ball.carrier, man = MOVES.run.words && !o && c && c.x === x && c.y === y && ringed(c) ? c : null;   // the word of the man a person runs goes with him, clear of his marker (drawTags)
+  M.tags.push(o ? { text, x, y, t:0, ...o } : { text, x, y, t:0, man });
   while (M.tags.length > 2) { const i = M.tags.findIndex(t => !callFresh(t)); M.tags.splice(i < 0 ? 0 : i, 1); }   // at most two: the oldest goes, but a call in its time never makes way for a tag (src/calls.js)
 }
 function impact(x, y) { M.fx.push({ x, y, t:0 }); }
@@ -17167,17 +17168,20 @@ const DUMMY = { drift:[0.35, 0.40, 0.45], fake:[0, 0.15, 0.30] };               
 const MOVES = {
   step:{ win:4, rise:0.45, L:0.45, mag:0.6, rearm:0.3, range:4, since:0.10, side:0.35, push:5, odds:0.65, cpuPush:4 },
   dummy:{ fwd:0.7, hold:0.20, back:0.3, drop:0.15, ret:0.30, on:0.6, range:[1.5, 9], cd:2.5, bite:[0.9, 0.75, 0.6], drift:0.6, wf:0.5, tcd:0.4, shove:3, cpu:[0, 0, 0.04], cpuRange:[2.5, 7] },
-  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8 }, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
+  run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:1.2, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8 }, words:true, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
     goose:{ range:8, cos:0.6, moving:3, beat:[0.8, 0.65, 0.5], pace:0.05, wf:0.6, tcd:0.5, stutter:0.16, slow:0.75, risk:1.25, burst:1.10, secs:0.9 },
     hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
-    step:{ push:5, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
-    dummy:{ slow:0.85, risk:1.15, secs:0.5 } },
+    step:{ push:5, tire:0.6, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
+    dummy:{ slow:0.85, risk:1.15, secs:0.5 },
+    fade:[0.03, 0.12, 0.18], wary:{ secs:6, see:20, keep:[0.9, 0.25, 0.1], burst:[1, 0.25, 0] } },
   past:{ on:true, ahead:0.5, sep:1.0, ramp:0.5, fwd:true },
 };
 /* MOVES.run: the runner's moves, two quick pushes each (src/running-moves.js, 24 Dec 2026). push, cone, ease, tap, gap: how a push and a
-   pair are read. since: his first moments on the ball. look: how far back the pace he keeps is taken from. cd: seconds between moves.
+   pair are read. since: his first moments on the ball. look: how long his pace is remembered, longer than
+   the youngest's slowest pair; he keeps his best from 0.1s before he began (runFire). cd: seconds between moves.
    thumb: on the glass a push is read from where the thumb is held and from the ring's middle (runThumb): still, px it may drift and be at
    rest; settle, seconds at rest before a first push counts; stop, seconds in the middle before it is held there; past, px beyond the one that going to it from the other is a push.
+   words: the word of the man a person runs stands clear of his marker (drawTags); false leaves it where it was said, the drawing before 24 Dec 2026.
    feet: a computer-run defender's tackle on your carrier holds this much as often. The old flick went off by itself about 20 times a match
    whenever a runner swerved near a tackler, so without it a player who makes no move would lose more than he does today.
    mild: the youngest's own tap, gap and feet, and the share of every cost they pay. hand.reach, hold: the gentle one, where the rules have no fend.
@@ -17186,7 +17190,12 @@ const MOVES = {
    then x`burst` for `secs`. Hand-Off: for `secs` a tackle from the front or side is x`odds`, less `pow` a point of Power; from behind, or
    for `late` s after it with nobody beaten, x`risk`. Side Step: MOVES.step's odds and time, a `push` m/s dart; the man on his line may
    be beaten, and one more than `into` m to the side he steps to tackles at x`risk`. Dummy: MOVES.dummy's sale, to a man on that side;
-   unsold, x`slow` and x`risk`. MOVES='{"run":{"on":false}}' is the old inputs above for everyone, draw for draw. */
+   unsold, x`slow` and x`risk`.
+   fade: what a move gains, never what it costs, shrinks by up to this much, by the runner's level, over the match (runFade). The Side
+   Step's dart does most of its work, so it loses `tire` of that; losing it all, the whole move lost twice what the others do.
+   wary: a computer-run defender within `see` m of a Goose Step falls for the next inside `secs` s `keep` as often, and the runner has
+   `burst` of its burst, by the runner's level. Neither on Kids, Minis or in a Skill Game.
+   MOVES='{"run":{"on":false}}' is the old inputs above for everyone, draw for draw. */
 /* MOVES.past: how a won Get Past hands back (19 Dec 2026, the owner, build 14: "Line breaks jolt the player too far forward from the
    line"; his fix, "put him back just past the tackler and build the burst of speed up over about half a second, instead of placing him
    well ahead and snapping his speed"). The tackler goes down where the close-up met him, as before; the runner comes back on his own
@@ -17211,7 +17220,7 @@ function tackleChance(q, c, mode, stepped) {
   p += ((M.career ? careerAbility(q, 'power') - careerAbility(c, 'power') : powerOf(q.team) - powerOf(c.team)) + traitEdge(q, c))*0.05;   // a career match: your player's own power. An Engine keeps most of his (src/traits.js)
   if (M.kids && isHuman(q.team) && mode !== 'ai') p += KIDS.tackle;   // Kids: your ringed man's contact tackle and dive
   const edge = mode === 'ai' && cpuSide(q.team) && edgeMan(c);   // Easy: the CPU's tackle on your carrier (src/edge.js)
-  if (stepped) p *= MOVES.step.odds*(edge ? EDGE.step : 1);
+  if (stepped) p *= runGain(MOVES.step.odds, runStepWorth(c))*(edge ? EDGE.step : 1);
   if ((q.x - c.x)*dirOf(c.team) < -0.3) p *= 0.75;
   if (edge) p *= EDGE.hold;
   p *= runTackle(q, c, mode);                              // the runner's own move (src/running-moves.js)
@@ -18778,7 +18787,7 @@ function sideStep(c, j, s) {                               // the carrier steps 
   sfx('whoosh'); buzz(15, c.team);
   artStepped(c, s);                                        // the art's feint: render-only, nothing else reads it
 }
-function dummyPass(c, r) {                                 // c shows a pass to r and keeps the ball: the nearest standing AI defender ahead may buy it. False when there is nobody to sell
+function dummyPass(c, r, e = 1) {                          // c shows a pass to r and keeps the ball: the nearest standing AI defender ahead may buy it, e of the time he would (runFade). False when there is nobody to sell
   const K = MOVES.dummy, t = c.team, d = dirOf(t);
   if (!r) return false;
   let q = null, bd = K.range[1];
@@ -18786,7 +18795,7 @@ function dummyPass(c, r) {                                 // c shows a pass to 
   if (!q) return false;
   st('dummies' + t);
   sfx('whoosh');
-  if (rnd() < K.bite[levelOf(t)] + (edgeMan(c) ? EDGE.bite : 0)) {   // he bites: wrong-footed, drifting onto the runner, no tackle for a moment. Easy: yours sells more often (src/edge.js)
+  if (rnd() < (K.bite[levelOf(t)] + (edgeMan(c) ? EDGE.bite : 0))*e) {   // he bites: wrong-footed, drifting onto the runner, no tackle for a moment. Easy: yours sells more often (src/edge.js)
     q.wf = Math.max(q.wf, K.wf); q.tcd = Math.max(q.tcd, K.tcd);
     q.vy += (Math.sign(r.y - q.y) || 1)*K.shove;
     q.bite = K.drift; q.biteTo = r;
@@ -19051,6 +19060,15 @@ const runMoves = () => MOVES.run.on;
 const runNoHand = () => !!M && (M.rules.id === 'minis' || catOf(M.nat[0]) === 'minis' || !!(practice && practice.tagOnly));   // tag rugby: no Hand-Off, in a match or in a Skill Game the youngest play with tags (its sides are always men's)
 const runCost = k => (matchMild() ? 1 + (k - 1)*MOVES.run.mild.cost : k);   // a cost, nearer to none for the youngest
 const runTime = k => (matchMild() ? MOVES.run.mild[k] : MOVES.run[k]);      // tap and gap, longer for them
+/* (24 Dec 2026, the owner) "All skill moves should have slightly decreasing effectiveness over time during the match": what a move gains, never what
+   it costs, is worth a little less as the match goes on, by the share of it played, so short and long halves are alike; extra time holds at full
+   time's. And "goose step yes fall but depending on difficulty": a defender who has seen a Goose Step in the last `wary.secs` falls for the
+   next `wary.keep` as often, by level; forgotten at half time. Neither on Kids and Minis or in a Skill Game, and hardly on Juniors. */
+const RUN_SAW = new WeakMap();                              // a defender: when he last saw a Goose Step, and in which half
+const runFade = c => (practice || matchMild() ? 0 : MOVES.run.fade[levelOf(c.team)]*clamp((M.half - 1 + Math.min(1, M.clock/M.halfLen))/2, 0, 1));   // a half's Last Play is still that half's end
+const runGain = (k, e) => 1 + (k - 1)*e;                    // odds or a pace, with e of its gain left
+const runStepWorth = c => { const r = runNow(c); return r && r.id === 'step' ? r.e : 1; };
+const runSaw = q => { const w = RUN_SAW.get(q); return !!w && w.half === M.half && M.dclock >= w.at && M.dclock - w.at < MOVES.run.wary.secs; };
 function runNow(p) {                                       // the move p is still in, with how long ago it began, or null
   const r = RUN_LIVE.get(p);
   if (!r || M.ball.carrier !== p) return null;
@@ -19060,7 +19078,7 @@ function runNow(p) {                                       // the move p is stil
 function runPace(p) {                                      // his pace while the move lasts (maxSpeed, src/match.js): exactly 1 for everyone else
   const r = runNow(p); if (!r) return 1;
   const K = MOVES.run[r.id], u = r.u;
-  if (r.id === 'goose') return u < K.stutter ? runCost(K.slow) : u < K.stutter + K.secs ? K.burst : 1;
+  if (r.id === 'goose') return u < K.stutter ? runCost(K.slow) : u < K.stutter + K.secs ? runGain(K.burst, r.e*r.b) : 1;
   if (r.id === 'hand') return r.won == null && u < K.secs ? runCost(K.slow) : 1;
   if (r.id === 'step') return u > MOVES.step.side*0.5 && u < K.secs ? runCost(K.slow) : 1;
   return r.lost && u < K.secs ? runCost(K.slow) : 1;
@@ -19074,7 +19092,7 @@ function runOdds(q, c, r) {
   if (r.id === 'goose') return u < K.stutter && ahead > Math.abs(ry) ? runCost(K.risk) : 1;              // caught head on in the stutter
   if (r.id === 'hand') {
     if (r.won != null) return 1;
-    if (u < K.secs) return ahead < -0.3 ? runCost(K.risk) : clamp(K.odds - runPower(c, q)*K.pow, 0.3, 0.9);   // front or side; never from behind
+    if (u < K.secs) return ahead < -0.3 ? runCost(K.risk) : runGain(clamp(K.odds - runPower(c, q)*K.pow, 0.3, 0.9), r.e);   // front or side; never from behind
     return u < K.secs + K.late ? runCost(K.risk) : 1;                                                        // the arm came out too soon
   }
   if (r.id === 'step') return c.side > 0 && ry*r.s > K.into ? runCost(K.risk) : 1;                         // he stepped into this man
@@ -19102,13 +19120,15 @@ function runHand(p) {                                      // the arm to draw: t
 const runMen = (c, far, f) => M.players.filter(q => q.team !== c.team && onFeet(q) && !(q.offside > 0) && dist(q, c) <= far && f(q));
 function runBeat(q, wf, tcd) { q.wf = Math.max(q.wf, wf); q.tcd = Math.max(q.tcd, tcd); }   // wrong-footed: half pace, and no tackle for a moment. Never a man under a ring: a person is beaten by the move itself
 function runGoose(c, r) {
-  const K = MOVES.run.goose, lv = levelOf(c.team), v = hyp(c.vx, c.vy) || 1, edge = (paceOf(c.team) - paceOf(1 - c.team))*K.pace;
+  const K = MOVES.run.goose, lv = levelOf(c.team), v = hyp(c.vx, c.vy) || 1, edge = (paceOf(c.team) - paceOf(1 - c.team))*K.pace, W = MOVES.run.wary, mild = !!practice || matchMild();
   let n = 0;
+  if (!mild && runMen(c, K.range, o => !ringed(o) && runSaw(o)).length) r.b = W.burst[lv];   // they have just seen it: nobody checks, so he gets less of a start on them
   for (const q of runMen(c, K.range, o => !ringed(o) && hyp(o.vx, o.vy) > K.moving)) {
     const dd = dist(q, c) || 1, cos = ((q.x - c.x)*c.vx + (q.y - c.y)*c.vy)/(dd*v);
     if (cos >= K.cos) continue;                            // square in front of him: he just waits for it
-    if (rnd() < clamp(K.beat[lv] + edge, 0.1, 0.95)) { runBeat(q, K.wf, K.tcd); n++; }
+    if (rnd() < clamp(K.beat[lv] + edge, 0.1, 0.95)*r.e*(mild || !runSaw(q) ? 1 : W.keep[lv])) { runBeat(q, K.wf, K.tcd); n++; }
   }
+  for (const q of runMen(c, W.see, o => !ringed(o))) RUN_SAW.set(q, { at:M.dclock, half:M.half });
   sfx('trip', 0.6); artStepped(c, 1, 'goose'); buzz(15, c.team);
   if (n) st('gooseWon' + c.team);
   if (n || !runMen(c, MOVES.dummy.range[1], o => !ringed(o)).length) tag(K_('Goose Step'), c.x, c.y); else tag(K_('Not Fooled'), c.x, c.y);   // always a word: the Top camera's men have no leg to see it by. A man the other player runs is never fooled by a draw, so he is no failure
@@ -19116,11 +19136,11 @@ function runGoose(c, r) {
 const paceOf = t => M.nat[t].pace;
 function runStep(c, r) {
   const K = MOVES.run.step, d = dirOf(c.team);
-  c.side = MOVES.step.side; c.vy += r.s*K.push;
+  c.side = MOVES.step.side; c.vy += r.s*K.push*runGain(r.e, K.tire);
   M.stats.steps = (M.stats.steps || 0) + 1; st('steps' + c.team);
   let q = null, bd = K.line[1];                            // the man committed on his line
   for (const o of runMen(c, K.line[1], o => (o.x - c.x)*d > 0 && Math.abs(o.y - c.y) < K.wide)) { const dd = dist(o, c); if (dd >= K.line[0] && dd < bd) { bd = dd; q = o; } }
-  const won = !!q && !ringed(q) && rnd() < K.beat[levelOf(c.team)];
+  const won = !!q && !ringed(q) && rnd() < K.beat[levelOf(c.team)]*r.e;
   if (won) { runBeat(q, K.wf, K.tcd); st('stepWon' + c.team); }
   if (won || pressure(c) < MOVES.step.range) tag(K_('Side Step'), c.x, c.y);
   sfx('whoosh'); buzz(15, c.team); artStepped(c, r.s);
@@ -19131,9 +19151,9 @@ function runDummyTo(c, sy) {                               // the nearest team-m
   return best;
 }
 function runDummy(c, r) {
-  const to = runDummyTo(c, r.s), k = 'sold' + c.team, was = M.stats[k] || 0, shown = dummyPass(c, to);
+  const to = runDummyTo(c, r.s), k = 'sold' + c.team, was = M.stats[k] || 0, shown = dummyPass(c, to, r.e);
   r.lost = (M.stats[k] || 0) === was; c.dumAt = M.dclock;  // the try replay and the booth read a Dummy from this
-  if (!shown) { sfx('whoosh'); if (pressure(c) < MOVES.dummy.range[1]) tag(K_('Not Fooled'), c.x, c.y); }   // nobody there to pass to: nobody believes it
+  if (!shown) { const near = runMen(c, MOVES.dummy.range[1], () => true); sfx('whoosh'); if (to && near.length && near.every(q => ringed(q))) tag(K_('Dummy'), c.x, c.y); else if (pressure(c) < MOVES.dummy.range[1]) tag(K_('Not Fooled'), c.x, c.y); }   // nobody there to pass to: nobody believes it. Two Player, only the other person's man near: no draw fools him, so he is no failure
   sfx('pass', 0.6); artDummied(c, to, r.s);
 }
 function runGentle(c) {                                    // rules with no fend (Junior, src/data.js; no match plays them yet): the open hand keeps the nearest man in front off for a moment. Nobody is knocked or falls
@@ -19144,11 +19164,16 @@ function runGentle(c) {                                    // rules with no fend
 function runFire(t, c, pair, G) {                          // two pushes made a move. False when he can't make one now
   const K = MOVES.run, name = RUN_PAIR[pair], last = RUN_LIVE.get(c), d = dirOf(t);
   if (!name || (name === 'hand' && runNoHand()) || c.hold < K.since || c.side > -0.9 || (last && M.dclock - last.at < K.cd && M.dclock >= last.at)) return false;
-  let v = null;                                            // the pushes are a shape, not a stop: he goes on with the pace he had before them, as the old Dummy did
-  for (const h of G.V) if (!v || h.x*d > v.x*d) v = h;
+  /* The pushes are a shape, not a stop: he goes on with the pace he had just before them, or before he eased the stick to begin them (a thumb
+     that comes back to the middle first, for as long as a gap may last). Not his best of the last 0.6s (24 Dec 2026): that gave back what a
+     swerve or a knock had cost him, so any move, bought or not, was a free burst, and whoever made the most gained the most */
+  let v = null, from = G.first == null ? -9 : G.first, i = G.V.length - 1;
+  while (i >= 0 && G.V[i].t >= from) i--;
+  while (i >= 0 && G.V[i].m < K.push && G.first - G.V[i].t <= runTime('gap')) from = G.V[i--].t;
+  for (const h of G.V) if (h.t >= from - 0.1 && (!v || h.x*d > v.x*d)) v = h;                // his best from a tenth before that
   if (v && v.x*d > c.vx*d) { c.vx = v.x; c.vy = v.y; }
   const id = name.replace(/[LR]$/, ''), side = name.endsWith('L') ? -1 : name.endsWith('R') ? 1 : 0;
-  const r = { id, at:M.dclock, s:side*d, u:0, lost:false, won:null };   // s: the side across the pitch. A runner's right is +y going up the pitch (team 0) and -y coming down it
+  const r = { id, at:M.dclock, s:side*d, u:0, lost:false, won:null, e:1 - runFade(c), b:1 };   // s: the side across the pitch. A runner's right is +y going up the pitch (team 0) and -y coming down it
   RUN_LIVE.set(c, r); st('run_' + name); st('run' + t);
   if (id === 'goose') runGoose(c, r); else if (id === 'step') runStep(c, r); else if (id === 'dummy') runDummy(c, r);
   else { sfx('whiff', 0.6); buzz(15, c.team); if (!M.rules.fend) runGentle(c); }   // the Hand-Off: the arm goes out, and its name comes up with the tackle it breaks
@@ -19166,6 +19191,7 @@ function runStart(G, dir, key) {                           // a push begins: the
   if (G.cur) runEnd(G);
   const a = G.last, hit = a && a.key === !!key && a.t1 - a.t0 <= runTime('tap') && G.t - a.t1 <= runTime('gap') ? a.dir + dir : null;
   const pair = hit && RUN_PAIR[hit] && (!G.touch || G.home) ? hit : null; G.past = a; G.home = false;
+  if (pair) G.first = a.t0;
   G.cur = { dir, t0:G.t, t1:0, key:!!key, code:key || null, used:!!pair || (G.touch && !G.arm) }; G.last = null; G.arm = false;
   return pair;
 }
@@ -19217,7 +19243,9 @@ function runThumb(inp, G, fresh, pk, dirs) {
   inp.bx = A.H.x; inp.by = A.H.y;
   const read = (g, O, Q, p) => {                           // where p is from O, as the stick would have it; nothing on the way to Q
     const dx = p.x - O.x, dy = p.y - O.y, m = hyp(dx, dy), q = far(O, Q); g.t = G.t;
-    g.out = Math.max(g.out, m); if (m <= Math.max(K.still, g.out*0.35)) { g.home = true; g.out = m; }   // back where these pushes start from, near enough for how far out it went
+    // back where these pushes start from, near enough for how far out it went: judged on the way from the last sample, as one fast sweep jumps the middle between two frames
+    const w0 = g.at || { x:dx, y:dy }, sx = dx - w0.x, sy = dy - w0.y, l2 = sx*sx + sy*sy, k = l2 ? clamp(-(w0.x*sx + w0.y*sy)/l2, 0, 1) : 0, near = hyp(w0.x + sx*k, w0.y + sy*k);
+    g.at = { x:dx, y:dy }; g.out = Math.max(g.out, m); if (near <= Math.max(K.still, g.out*0.35)) { g.home = true; g.out = m; }
     if (q > K.still && m > 0) { const a = (dx*(Q.x - O.x) + dy*(Q.y - O.y))/q; if (a >= MOVES.run.cone*m && a < q + K.past) { if (g === A.r && a > q - K.still && !A.over && q >= MOVES.run.push*STICK_R) A.to = { t0:A.to ? A.to.t0 : G.t, t1:G.t, x:dx/m, y:dy/m, arm:A.to ? A.to.arm : g.arm }; return runFeed(g, 0, 0); } }
     if (g === A.r && m > K.still) { A.to = A.wait = null; A.over = true; }   // further, or another way: a push of its own, all the way back
     const w = dirs({ x:dx/Math.max(STICK_R, m), y:dy/Math.max(STICK_R, m) }); return runFeed(g, w.x, w.y);
@@ -19227,16 +19255,17 @@ function runThumb(inp, G, fresh, pk, dirs) {
   const there = () => {
     const g = A.r, to = A.to; if (far(P, A.R) > K.still) return; A.over = false; if (!to) return; A.to = null; if (g.cur || to.t1 - to.t0 > tap) return;
     const w = dirs(to), C = MOVES.run.cone, dir = w.x >= C ? 'u' : w.x <= -C ? 'd' : w.y >= C ? 'r' : w.y <= -C ? 'l' : null, was = g.last; if (!dir) return;
-    if (was) { if (RUN_PAIR[was.dir + dir] && was.t1 - was.t0 <= tap && to.t0 - was.t1 <= runTime('gap')) A.wait = was.dir + dir; g.last = null; }
+    if (was) { if (RUN_PAIR[was.dir + dir] && was.t1 - was.t0 <= tap && to.t0 - was.t1 <= runTime('gap')) { A.wait = was.dir + dir; A.first = was.t0; } g.last = null; }
     else if (to.arm) { g.last = { dir, t0:to.t0, t1:to.t1, key:false }; g.arm = false; }
   };
-  const mid = far(A.H, A.R) <= K.still;                    // he rests it in the middle: that is where he holds it now, and only the middle is read
+  const mid = far(A.H, A.R) <= K.still; if (mid) A.h.at = { x:P.x - A.H.x, y:P.y - A.H.y };   // he rests it in the middle: that is where he holds it now, and only the middle is read. Where he is from the hold is kept up all the same, for the next leg to be judged from
   let a = null, b = null;
   if (pk && pk.at && far(pk.at, P) > 0.15*STICK_R) { a = mid ? null : read(A.h, A.H, A.R, pk.at); b = read(A.r, A.R, A.H, pk.at); }   // a flick over between two steps: its furthest point first
   a = (mid ? null : read(A.h, A.H, A.R, P)) || a; b = read(A.r, A.R, A.H, P) || b; there();
-  if (!a && !b && A.wait && A.atR >= K.settle) { b = A.wait; A.wait = null; }
+  if (!a && !b && A.wait && A.atR >= K.settle) { b = A.wait; A.wait = null; A.r.first = A.first; }
   if (!a && !b) return null;
   for (const g of [A.h, A.r]) { g.last = null; if (g.cur) g.cur.used = true; }
+  G.first = a ? A.h.first : A.r.first;
   return a && b && a !== b ? null : a || b;
 }
 function runLift(G) { const A = G.thumb; for (const g of [A.h, A.r]) { g.t = G.t; runEnd(g); } }   // the thumb off the glass ends its push
@@ -19257,7 +19286,7 @@ function runGesture(t) {                                   // one human side, on
     if (G.cur) G.cur.used = true;
   }
   G.n = M.stepN;
-  G.V.push({ t:G.t, x:c.vx, y:c.vy }); while (G.t - G.V[0].t > MOVES.run.look) G.V.shift();
+  G.V.push({ t:G.t, x:c.vx, y:c.vy, m:hyp(j.x, j.y) }); while (G.t - G.V[0].t > MOVES.run.look) G.V.shift();
   let pair = null;
   for (const code of G.keys) if (!inp.keys.has(code)) { G.keys.delete(code); if (G.cur && G.cur.code === code) runEnd(G); }
   for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
@@ -28012,7 +28041,7 @@ function drawPlayer(p, r) {
   }
   if (ART_ARMS.p === p) passArms(p, sx, sy, r, kit);        // the follow-through after a pass (PASS_LEN)
 }
-function drawTags(dt, r) {                                 // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
+function drawTags(dt, r, at) {                             // on-pitch tags: chalk, outlined, rising 14px over 0.7s, fading over the last 0.25s, at most two
   if (M.fx.length) {                                       // the Big Hit's impact ring grows from 0.3m to 1.6m over 0.22s
     for (const f of M.fx) { const u = clamp(f.t/0.22, 0, 1), [x, y] = toS(f.x, f.y); ctx.strokeStyle = `rgba(255,255,255,${(0.8*(1 - u)).toFixed(3)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, (0.3 + 1.3*u)*V.s, 0, 7); ctx.stroke(); f.t += dt; }
     M.fx = M.fx.filter(f => f.t < 0.22);
@@ -28026,6 +28055,18 @@ function drawTags(dt, r) {                                 // on-pitch tags: cha
     let [x, y] = toS(t.x, t.y);
     const edge = tagBox();                                          // insets 0: 76 / 60 / W-200, as before. A right inset walks the clamp in with the buttons
     y = Math.max(edge.top, y - 2.2*r - 14*u); x = clamp(x, edge.left, V.W - edge.right);
+    /* The word of the man a person runs (24 Dec 2026): he runs up the screen as fast as it rises, so his pointer and the ball's marker sat on
+       it. In open play it goes with him, over that stack, or under or beside him where the banner, the top of the frame or the other person's
+       man is in the way, by the possession call's own rules (callPlace, callSpot). Once play stops it stays where he was: a restart moves him.
+       Two at once never share a place: a call keeps its own, then the older word. */
+    if (at && t.man && M.phase === 'play') [t.x, t.y] = drawPos(t.man);
+    const pt = at && t.man ? at({ p:t.man, x:t.x, y:t.y, word:true }) : null;
+    if (pt) {
+      const w = ((ctx.measureText(T_(t.text).toUpperCase()) || {}).width || 8*t.text.length) + 8, lift = RM ? 0 : CALL_RISE*u, first = M.tags.find((o, i) => (o.call ? o.p === t.man : o.man === t.man && i < M.tags.indexOf(t)));
+      if (first && first.call && !first.place && !t.place) continue;   // a call of this very step finds its place after the words are drawn (drawCalls): the word comes up a frame later, clear of it
+      if (!t.place || (first && t.place === first.place)) t.place = callPlace({ p:t.man }, pt, w, edge, at, first && first.place);
+      const c = callSpot(t.place, pt, w, lift, edge); x = c.x; y = t.place === 'over' ? Math.max(edge.top, pt.top - CALL_H/2 - lift + 6) : c.y + 6;   // a word is shorter than a plate, so it may go as high as every other word
+    }
     ctx.globalAlpha = a; ctx.strokeText(T_(t.text).toUpperCase(), x, y); ctx.fillText(T_(t.text).toUpperCase(), x, y);
     t.t += dt;
   }
@@ -28058,7 +28099,7 @@ function callSpot(place, pt, w, lift, edge) {               // the plate's centr
   if (place === 'under') return { x:cx, y:Math.min(V.H - h/2 - 4, pt.foot + h/2 - lift) };
   return { x:cx, y:Math.max(edge.top + h/2, pt.top - h/2 - lift) };
 }
-function callPlace(t, pt, w, edge, at) {                   // over him, under him, or beside him: the first clear of the banner and of the other person's man, all the way up its rise
+function callPlace(t, pt, w, edge, at, not) {              // over him, under him, or beside him: the first clear of the banner and of the other person's man, all the way up its rise. not: a place already taken (drawTags)
   const ban = bannerBox(), h = CALL_H, rise = RM ? 0 : CALL_RISE;
   const others = [0, 1].filter(s => t.p && s !== t.p.team && isHuman(s) && ctrlOf(s) && ctrlOf(s) !== t.p).map(s => at({ p:ctrlOf(s) })).filter(Boolean)
     .map(o => ({ left:o.x - (o.half || 12), right:o.x + (o.half || 12), top:o.top, bottom:o.foot }));
@@ -28070,7 +28111,7 @@ function callPlace(t, pt, w, edge, at) {                   // over him, under hi
     return [others.reduce((a, o) => a + boxOn(plate, o, 2), 0), him, boxOn(reach, ban, 6)];
   };
   const side = others.length ? (others[0].left + others[0].right > 2*pt.x ? 'left' : 'right') : pt.x > V.W/2 ? 'left' : 'right';   // away from the other person's man, or towards the middle
-  const ways = ['over', 'under', side, side === 'left' ? 'right' : 'left'].map(place => ({ place, c:cost(place) }));
+  const ways = ['over', 'under', side, side === 'left' ? 'right' : 'left'].filter(place => place !== not).map(place => ({ place, c:cost(place) }));
   const less = (a, b) => a.c[0] - b.c[0] || a.c[1] - b.c[1] || a.c[2] - b.c[2];
   return ways.reduce((best, x) => (less(x, best) < 0 ? x : best)).place;   // the first clear one; where none is, the least on the other person's man, then on his own, then under the banner (in that order on a tie)
 }
@@ -31384,10 +31425,10 @@ function bvOverheads(cam, ctrls, plain) {                   // plain: a match yo
     if (no) bvNoSign(x, S.no, no - 3, Math.min(1, 4*(1 - (M.dclock - N.at)/PRO.noT)));
   }
 }
-function bvCallAt(cam, t, plain) {                          // where a possession call stands in a behind view: over his stack (bvOverheads), as high as it reaches
-  const p = t.p, [wx, wy] = p ? drawPos(p) : [t.x, t.y], q = pr(cam, wx, wy, 0);
+function bvCallAt(cam, t, plain) {                          // where a possession call stands in a behind view: over his stack (bvOverheads), as high as it reaches. t.word: his own word (drawTags), at the spot given and clear of the ball's marker all its life, so it never drops as the ball leaves him
+  const p = t.p, [wx, wy] = p && !t.word ? drawPos(p) : [t.x, t.y], q = pr(cam, wx, wy, 0);
   if (!q || q.sx < 0 || q.sx > V.W || q.sy < 0 || q.sy > V.H) return null;
-  const star = plain && M.career && p === M.careerP ? Math.max(8, 0.34*q.k) : 0, carry = plain && M.phase === 'play' && M.ball.state === 'held' && M.ball.carrier === p;
+  const star = plain && M.career && p === M.careerP ? Math.max(8, 0.34*q.k) : 0, carry = plain && (t.word || (M.phase === 'play' && M.ball.state === 'held' && M.ball.carrier === p));
   const S = bvStack(q.sy - ((p ? lookOf(p).h : 1.8) + 0.2)*bvShirtK(cam, q.k), { pointer:true, carry, star, floor:plain && Math.abs(q.sx - V.W/2) < 130 ? BV_STACK_HUD : 0 });
   const top = star ? S.star - star : carry ? S.carry - BV_CARRY.tail - BV_CARRY.h : S.pointer - 8;
   return { x:q.sx, top:top - BV_CARRY.gap, foot:q.sy + Math.max(6, BV_RING*1.55*bvShirtK(cam, q.k))*bvFlat(cam, q.z) + 8, half:Math.max(6, BV_RING*1.55*bvShirtK(cam, q.k)) };   // over the stack, or under his ring on the grass
@@ -31508,7 +31549,7 @@ function renderBehind(dt) {
     ctx.beginPath(); ctx.moveTo(q.sx - hw, q.sy - hh); ctx.lineTo(q.sx + hw, q.sy + hh); ctx.moveTo(q.sx + hw, q.sy - hh); ctx.lineTo(q.sx - hw, q.sy + hh); ctx.stroke();
   }
   if (drill) { if (dd && dd.after) dd.after(cam, dt); dvBall(cam); } else if (BV.fade >= 1) bvBall(cam);
-  drawTags(dt, 0.95*cam.F/cam.back);                         // its clocks must run; its impact ring stays a circle on the screen in this slice
+  drawTags(dt, 0.95*cam.F/cam.back, t => bvCallAt(cam, t, plain));   // its clocks must run; its impact ring stays a circle on the screen in this slice
   bvOverheads(cam, ctrls, plain);                            // the pointer, the ball's marker and the star, stacked over a man's head
   drawCalls(dt, t => bvCallAt(cam, t, plain));                // a possession call over that stack (src/calls.js)
   if (plain && cam.sideOn && M.phase === 'play' && b.state === 'held' && b.carrier) bvAttackMark(cam, b.carrier);
@@ -32102,7 +32143,11 @@ function render(dt) {
     ctx.beginPath(); ctx.arc(lx, ly, 13, 0, 7); ctx.stroke();
   }
   drawBall(r);
-  drawTags(dt, r);
+  const over = t => {                                      // a possession call, or his own word, stands over his pointer, or hangs under his ring (src/calls.js)
+    const [wx, wy] = t.p && !t.word ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
+    return x < 0 || x > V.W || y < 0 || y > V.H ? null : { x, top:y - r*2.4 - (M.two ? 18 : 5), foot:y + (M.two ? r*2.1 + 13 : r*1.75 + 6), half:r*1.55 + (M.two ? 5 : 0) };   // Two Player: over his seat mark, under his cue, outside his Sprint arc
+  };
+  drawTags(dt, r, over);
   for (const t of [0, 1]) if (ctrls[t]) {
     let [cx, cy] = toS(ctrls[t].x, ctrls[t].y);
     const off = cx < 0 || cx > V.W || cy < 0 || cy > V.H;
@@ -32112,10 +32157,7 @@ function render(dt) {
     if (off) { ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill(); }
     else { ctx.beginPath(); ctx.moveTo(cx-6, cy-r*2.4); ctx.lineTo(cx+6, cy-r*2.4); ctx.lineTo(cx, cy-r*1.75); ctx.closePath(); ctx.fill(); }
   }
-  drawCalls(dt, t => {                                     // a possession call stands over his pointer, or hangs under his ring (src/calls.js)
-    const [wx, wy] = t.p ? drawPos(t.p) : [t.x, t.y], [x, y] = toS(wx, wy);
-    return x < 0 || x > V.W || y < 0 || y > V.H ? null : { x, top:y - r*2.4 - (M.two ? 18 : 5), foot:y + (M.two ? r*2.1 + 13 : r*1.75 + 6), half:r*1.55 + (M.two ? 5 : 0) };   // Two Player: over his seat mark, under his cue, outside his Sprint arc
-  });
+  drawCalls(dt, over);
   const g = ctx.createRadialGradient(V.W/2, V.H/2, Math.min(V.W, V.H)*0.35, V.W/2, V.H/2, Math.max(V.W, V.H)*0.75);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.42)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, V.W, V.H);
