@@ -227,6 +227,27 @@ function drawDuelFigure({ at, man, shot }) {
   if (held) cutBall(grip.x, grip.y, k*0.9, spin + angle);
   return { held, release, grip };
 }
+/* What a player times his press by, over the 2D picture and the 3D one (src/scenes-3d.js) alike: the open lane on Easy, and the ring. proj: a place on the pitch to the screen */
+function duelCue(c, P, t, proj, ch) {
+  // Easy only: the open lane
+  if (c.kind === 'past' && levelOf(c.own) === 0 && c.out == null) {
+    const o = c.open, path = (k, lat) => proj(c.K.x + c.D.x*k, c.K.y + c.D.y*k + lat*o, 0);
+    const pts = [path(-1, 0.7), path(3, 0.7), path(3, 1.9), path(-1, 1.9)].filter(Boolean);
+    if (pts.length === 4) { ctx.fillStyle = 'rgba(255,207,61,.22)'; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy)); ctx.closePath(); ctx.fill(); }
+  }
+  // the ring: the one timing cue
+  if (c.out == null && !(c.kind === 'block' && t < c.rel)) {
+    const A = c.kind === 'block' ? { x:c.L.x, y:c.L.y } : P.o, pa = proj(A.x, A.y, 0);
+    if (pa) {
+      const r = c.kind === 'block' ? 0.9 : lerp(2.6, 0.9, clamp((t - CUT_IN)/(c.win[0] - CUT_IN), 0, 1));
+      const rx = r*pa.k, ry = rx*clamp(ch/pa.z, 0.18, 0.6), live = t >= c.win[0] && t <= c.win[1];
+      ctx.beginPath(); ctx.ellipse(pa.sx, pa.sy, rx, ry, 0, 0, Math.PI*2);
+      if (live) { ctx.fillStyle = seatOfTeam(c.own) === 1 ? 'rgba(255,95,210,.30)' : 'rgba(255,207,61,.30)'; ctx.fill(); ctx.strokeStyle = ringCol(c.own); ctx.lineWidth = 4; }   // the ring in the owner's colour: pink for Player 2
+      else { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; }
+      ctx.stroke();
+    }
+  }
+}
 function drawDuel(c, g) {
   const { W, H } = g;
   const cam = duelCam(c);
@@ -237,6 +258,7 @@ function drawDuel(c, g) {
   const P = duelPose(c, t);
   const lagT = RM ? t : Math.max(0, t - 0.12);
   const Pl = duelPose(c, lagT);
+  if (s3Duel(c, t, P, Pl, cam)) return;                    // in 3D where the phone can (src/scenes-3d.js); from here on, the 2D close-up
   const { camX, camY } = camAt(c, cam, P, Pl), F = cam.F, hz = cam.hz, cx = cam.cx, ch = cam.h;
   const proj = (x, y, h) => { const z = x - camX; return z < 0.05 ? null : { sx:cx + F*(y - camY)/z, sy:hz + F*(ch - h)/z, k:F/z, z }; };
   ctx.save();
@@ -288,24 +310,7 @@ function drawDuel(c, g) {
     const l = proj(110, 32.2, 3), r = proj(110, 37.8, 3);
     ctx.strokeStyle = '#f7f5ee'; ctx.beginPath(); ctx.moveTo(l.sx, l.sy); ctx.lineTo(r.sx, r.sy); ctx.stroke();
   }
-  // Easy only: the open lane
-  if (c.kind === 'past' && levelOf(c.own) === 0 && c.out == null) {
-    const o = c.open, path = (k, lat) => proj(c.K.x + c.D.x*k, c.K.y + c.D.y*k + lat*o, 0);
-    const pts = [path(-1, 0.7), path(3, 0.7), path(3, 1.9), path(-1, 1.9)].filter(Boolean);
-    if (pts.length === 4) { ctx.fillStyle = 'rgba(255,207,61,.22)'; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy)); ctx.closePath(); ctx.fill(); }
-  }
-  // the ring: the one timing cue
-  if (c.out == null && !(c.kind === 'block' && t < c.rel)) {
-    const A = c.kind === 'block' ? { x:c.L.x, y:c.L.y } : P.o, pa = proj(A.x, A.y, 0);
-    if (pa) {
-      const r = c.kind === 'block' ? 0.9 : lerp(2.6, 0.9, clamp((t - CUT_IN)/(c.win[0] - CUT_IN), 0, 1));
-      const rx = r*pa.k, ry = rx*clamp(ch/pa.z, 0.18, 0.6), live = t >= c.win[0] && t <= c.win[1];
-      ctx.beginPath(); ctx.ellipse(pa.sx, pa.sy, rx, ry, 0, 0, Math.PI*2);
-      if (live) { ctx.fillStyle = seatOfTeam(c.own) === 1 ? 'rgba(255,95,210,.30)' : 'rgba(255,207,61,.30)'; ctx.fill(); ctx.strokeStyle = ringCol(c.own); ctx.lineWidth = 4; }   // the ring in the owner's colour: pink for Player 2
-      else { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; }
-      ctx.stroke();
-    }
-  }
+  duelCue(c, P, t, proj, ch);
   // figures, far to near
   const actors = [], rendered = dayCurrent() && artReady();
   const add = (a, man, back, o) => {

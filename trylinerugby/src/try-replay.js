@@ -447,6 +447,7 @@ function dayShowKick(shot, u) {
 
 function dayDrawReplay(progress, shot = dayChosenTake()) {
   if (!shot || !Number.isFinite(progress) || !(V.W > 0 && V.H > 0)) return false;
+  if (r3Draw(progress, shot)) return true;                  // in 3D where the phone can (src/replay-3d.js); from here on, the 2D replay
   const { frames } = shot, f = clamp(progress/0.94,0,1), u = f*(1.33-0.33*f);
   if (shot.kick) return dayShowKick(shot,u);
   const t = frames[0].t + shot.span*u;

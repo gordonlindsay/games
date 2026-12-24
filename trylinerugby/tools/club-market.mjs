@@ -535,7 +535,7 @@ await (async () => {
     await tap('.mk-row.no'); ok(/Not Enough Money/.test(await page.locator('.mk-row[aria-pressed="true"]').textContent()) && await page.locator('#mk-go').count() === 0 && /Not Enough Money/.test((await now()).side) && await page.evaluate(() => window.__tryline.club.job.pool.length) === was, at + 'a refused signing: why on its row and in Sign\'s place, nothing to press');
     await go('window.__tryline.club.job.funds = window.__f; window.__tryline.club.marketOpen();');
     // the bids: Decline by a double tap refuses one only; Accept asks, then sells
-    await tap('[data-view="bids"]'); await tap('.mk-row'); a = await now(); ok(/Left at No|Nobody left/.test(a.side) && await seen('#mk-go') && await seen('#mk-no'), at + 'a bid: who is left at the shirt, Accept and Decline on the screen');
+    await tap('[data-view="bids"]'); await tap('.mk-row'); a = await now(); ok(/Left at No|Nobody left|Ends a (Settled|Trusted)/.test(a.side) && await seen('#mk-go') && await seen('#mk-no'), at + 'a bid: who is left at the shirt, or the partnership it ends, Accept and Decline on the screen');
     await twice('#mk-no'); b = await now(); ok(b.bids.length === 1 && b.n === a.n && b.funds === a.funds && /stays/.test(b.side), at + 'Decline tapped twice: one bid refused, the other still there, nothing else changed');
     await tap('.mk-row'); await twice('#mk-go'); c = await now(); ok(c.bids.length === 1 && c.n === b.n && /Money After/.test(c.side), at + 'a double tap on Accept only asks');
     await tap('#mk-go'); c = await now(); ok(!c.bids.length && c.n === b.n - 1 && c.funds === b.funds + b.bids[0][1], at + `accepted: ${b.bids[0][1]} in, the player gone`);

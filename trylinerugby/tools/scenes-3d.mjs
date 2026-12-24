@@ -1,0 +1,174 @@
+// The close-ups in 3D and the jackal (src/scenes-3d.js). node tools/scenes-3d.mjs (NO_BROWSER=1 leaves Chrome out, and so does GAME). In Node, as numbers: the ring where and as big as the 2D one, every outcome shown as the
+// engine decided it, nobody jumping from frame to frame, the camera inside the boards, when a ruck is shown, and a match the same with it on and off. In Chrome, where there is one: every scene drawn with WebGL 2, and a match the same while it draws.
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+process.env.SEED ??= '11';
+const { T, rndCalls, reseed } = await import('./harness.mjs');
+const D = T.debug, A = T.matchday, X = T.scenes3d, R = T.replay3d, S = D.settings(), W = 844, H = 390;
+Object.assign(S, { sound:false, presentation:false, commentary:false, fieldCalls:false }); D.view(W, H);
+let checks = 0; const ok = (c, m) => { assert(c, m); checks++; };
+const open = (own = 0, more = {}) => { A.end(); T.newMatch(0, 3, { halfLen:240, diff:1, duels:'live', humans:[own === 0, own === 1], headless:false, ...more }); D.setMode('match'); D.setTwo(false); A.begin(); T.M.tut = null; return T.M; };
+
+/* ---------- 1. every outcome of every duel ---------- */
+const OUT = { past:[['break', 'perfect'], ['break', 'ok'], ['tackled', 'ok'], ['tackled', 'early'], ['tackled', 'late'], ['broken', 'early'], ['broken', 'late']],
+  pass:[['drawn', 'perfect'], ['drawn', 'ok'], ['sold', 'ok'], ['covered', 'ok'], ['early', 'early'], ['tackled', 'late'], ['tackled', 'early'], ['broken', 'late']],
+  tackle:[['bighit', 'perfect'], ['bighit', 'ok'], ['tackled', 'early'], ['tackled', 'late'], ['missed', 'early'], ['missed', 'late']],
+  block:[['intercept', 'perfect'], ['knock', 'ok'], ['pass', 'early'], ['pass', 'late']] };
+const cutOf = (kind, own, n) => { reseed(100 + n); const c = T.forceDuel(kind, own); T.M.tut = null; return c; };
+function judge(c, out, res) {                                // as judgeDuel and settle leave it, for the outcome asked for
+  if (c.kind === 'pass') { c.drift = out === 'sold' || out === 'covered'; c.fakeAt = null; c.driftAt = c.drift ? c.win[0] - 0.32 : null; }
+  const at = res === 'perfect' ? c.centre : res === 'ok' ? c.win[0] + 0.02 : res === 'early' ? c.win[0] - 0.12 : c.win[1] + 0.017;
+  const act = res === 'late' ? null : c.kind === 'past' ? (out === 'tackled' && res === 'ok' ? -c.open : c.open) : c.kind === 'pass' ? (out === 'sold' || (out === 'tackled' && res === 'early') ? 'dummy' : 'pass') : 1;
+  return t => { if (t >= at && !c.out) Object.assign(c, { judged:at, res, act, out, good:['break', 'drawn', 'sold', 'bighit', 'intercept', 'knock'].includes(out) }); };
+}
+const frame = (c, t) => { const cam = D.duelCam(c), P = D.duelPose(c, t), Pl = D.duelPose(c, Math.max(0, t - 0.12)); return { cam, P, Pl, F:X.frame(c, t, P, Pl, cam) }; };
+const flat = (c, cam, P, Pl) => { const { camX, camY } = D.camAt(c, cam, P, Pl); return (x, y, h) => { const z = x - camX; return { sx:cam.cx + cam.F*(y - camY)/z, sy:cam.hz + cam.F*(cam.h - h)/z, k:cam.F/z }; }; };
+let worst = { px:0, k:0, jump:0 }; const pictures = new Set();
+for (const own of [0, 1]) for (const kind of Object.keys(OUT)) for (const [out, res] of OUT[kind]) for (const n of [1, 2, 3]) {
+  const m = open(own), c = cutOf(kind, own, n), set = judge(c, out, res), name = `${kind}, ${out} (${res}), side ${own}, deal ${n}`, calls = rndCalls(), was = JSON.stringify([m.score, m.stepN, m.players.map(p => [p.x, p.y, p.vx, p.vy, p.down])]);
+  const end = Math.max(c.tk + 0.35, 1.3) + 0.1; let last = null, spots = [], F = null, P = null;
+  for (let t = 0; t <= end; t += 1/60) {
+    set(t); const f = frame(c, t); F = f.F; P = f.P;
+    assert(F.men.every(q => [...q.bones, ...q.model].every(Number.isFinite)) && [...F.ball, ...F.axis, ...F.cam.eye, ...F.cam.at].every(Number.isFinite), `${name} at ${t.toFixed(2)}: a number is not a number`);
+    assert(F.cam.eye[0] > -3.5 && F.cam.eye[0] < 123.5 && F.cam.eye[2] > -3.5 && F.cam.eye[2] < 73.5 && F.cam.eye[1] > 0.6, `${name} at ${t.toFixed(2)}: the camera is outside the ground`);
+    if (!c.out && t > c.win[0] - 0.39) {                    // from before any tell: the ring and both men where the 2D close-up has them, and as big
+      const two = flat(c, f.cam, P, f.Pl), three = X.project(F.lens);
+      for (const a of [P.o, P.u, P.r].filter(Boolean)) { const p = two(a.x, a.y, 0), q = three(a.x, a.y, 0); worst.px = Math.max(worst.px, Math.hypot(p.sx - q.sx, p.sy - q.sy)); }
+      const L = kind === 'block' ? c.L : P.o, p = two(L.x, L.y, 0), q = three(L.x, L.y, 0); worst.k = Math.max(worst.k, 1 - q.k/p.k);
+    }
+    if (last) F.men.slice(0, 3).forEach((q, i) => { const e = [P.u, P.o, P.r][i], x = e && [e.x, e.y + (e.shift || 0)*0.76], ran = x && spots[i] ? Math.hypot(x[0] - spots[i][0], x[1] - spots[i][1]) : 0, j = Math.hypot(...q.head.map((v, a) => v - last[i][a])) - ran; if (j > worst.jump) worst = { ...worst, jump:j, at:`${name} at ${t.toFixed(2)}, man ${i}` }; });
+    last = F.men.slice(0, 3).map(q => q.head); spots = [P.u, P.o, P.r].map(e => e && [e.x, e.y + (e.shift || 0)*0.76]);
+  }
+  if (out === 'tackled' || out === 'bighit') { const [a, b] = frame(c, c.tk + 0.06).F.men, d = Math.hypot(a.chest[0] - b.chest[0], a.chest[2] - b.chest[2]); ok(d < 1.0, `${name}: a tackle that was made has the two men together (${d.toFixed(2)} m apart)`); }
+  // how it ends: on the ground whoever the engine put there, on his feet whoever it did not, and the ball where it says
+  const [u, o] = F.men, r = P.r ? F.men[2] : null, low = q => q.head[1] < 0.85;
+  const down = { past:{ break:[0, 1], tackled:[1, 1], broken:[0, 1] }, pass:{ drawn:[0, 1], sold:[0, 0], covered:[0, 0], early:[0, 0], tackled:[1, 1], broken:[0, 1] }, tackle:{ bighit:[1, 1], tackled:[1, 1], missed:[1, 0] }, block:{ intercept:[0, 0], knock:[0, 0], pass:[0, 0] } }[kind][out];
+  ok(low(u) === !!down[0] && low(o) === !!down[1], `${name}: who is on the ground (heads at ${u.head[1].toFixed(2)} and ${o.head[1].toFixed(2)} m)`);
+  const has = { drawn:r, covered:r, early:r, intercept:u, pass:r }[out] || (out === 'knock' ? null : kind === 'tackle' ? o : u), far = q => Math.hypot(...q.hold.map((v, a) => v - F.ball[a]));
+  if (has) ok(far(has) < 0.05, `${name}: the ball is ${far(has).toFixed(2)} m from the man who has it`); else ok(Math.min(far(u), far(o), far(r)) > 0.4, `${name}: knocked down, and nobody has it`);
+  const see = X.project(F.cam)(F.ball[0], F.ball[2], F.ball[1]); ok(see && see.sx > 0 && see.sx < W && see.sy > H*0.05 && see.sy < H*0.95, `${name}: the ball is in the picture at the end (${see && [see.sx | 0, see.sy | 0]})`);
+  const spot = (q, v = q.chest) => { const p = X.project(F.cam)(v[0], v[2], v[1]); return p && p.sx > 20 && p.sx < W - 20 && p.sy > H*0.08 && p.sy < H*0.92 ? p : null; }, front = q => Math.cos(q.yaw)*(F.cam.eye[0] - q.x) + Math.sin(q.yaw)*(F.cam.eye[2] - q.y);
+  if (kind === 'past' && (out === 'break' || out === 'broken')) ok(spot(u) && spot(o), `${name}: the runner and the man he has left are both in the picture`);
+  if (out === 'intercept') ok(front(u) > 0.8 && spot(u, u.hold), `${name}: the camera ends in front of him (${front(u).toFixed(1)} m), the ball in sight`);
+  if (kind === 'block') { const q = out === 'pass' ? r : u; ok(spot(u) && spot(q)?.k > 60, `${name}: the blocker is in the picture, and the man it came down to near enough to see (${spot(q)?.k.toFixed(0)} pixels a metre)`); }
+  ok(rndCalls() === calls && JSON.stringify([m.score, m.stepN, m.players.map(p => [p.x, p.y, p.vx, p.vy, p.down])]) === was, `${name}: no random number read, and nobody moved`);
+  pictures.add([kind, out, res, own].join() + F.cam.eye.map(v => v.toFixed(2)));
+}
+ok(worst.px < 1, `the men and the ring are where the 2D close-up has them (${worst.px.toFixed(1)} px away at most)`); ok(worst.k < 0.002, `the ring is as big as the 2D one (${(worst.k*100).toFixed(1)}% smaller at most)`);
+ok(worst.jump < 0.36, `a head jumps ${worst.jump.toFixed(2)} m in a frame, past what the engine moved him: ${worst.at}`);
+
+/* ---------- 2. repeats differ, and nothing in the run-in tells ---------- */
+{
+  const seen = new Set(), body = new Set();
+  for (const y of [18, 27, 35, 44, 52]) { open(); const c = cutOf('tackle', 0, 4); c.u0.y += y - 35; c.o0.y += y - 35; c.K.y += y - 35; c.cam = null; const set = judge(c, 'missed', 'late'); set(9); const { F } = frame(c, c.tk + 0.3); seen.add([F.cam.eye[0] - c.K.x, F.cam.eye[1], F.cam.eye[2] - c.K.y].map(v => v.toFixed(1)).join()); body.add([...F.men[0].bones.slice(0, 9)].map(v => v.toFixed(1)).join()); }
+  ok(seen.size >= 4, `the same outcome in five places has ${seen.size} different cameras`); ok(body.size >= 2, `and ${body.size} different falls`);
+  for (const [kind, tell] of [['past', c => { c.open = -c.open; }], ['pass', c => { c.drift = !c.drift; }]]) {
+    open(); const c = cutOf(kind, 0, 6), t = c.win[0] - 0.36, eye = () => { c.s3 = null; c.feintAt = c.driftAt = c.fakeAt = null; return frame(c, t).F.cam.eye.map(v => v.toFixed(4)).join(); }, a = eye(); tell(c); ok(eye() === a, `${kind}: the camera gives nothing away before the tell`);
+  }
+}
+/* ---------- 3. Kids and Minis: a stop, never a man knocked on to his back ---------- */
+{
+  const fall = kids => { open(0, kids ? { kids:true, diff:0 } : {}); if (kids) ok(T.contact.matchMild(), 'a Kids match is a gentle one'); const c = cutOf('tackle', 0, 5); judge(c, 'bighit', 'perfect')(9); const a = frame(c, c.tk + 0.6).F.men, b = frame(c, c.tk).F.men; return Math.abs(Math.sin(a[1].yaw - b[1].yaw)); };
+  const kid = fall(true), big = fall(false); ok(kid > 0.45 && big < 0.25, `a Kids stop is a wrap that turns him down (${kid.toFixed(2)}); a Big Hit drives him straight back (${big.toFixed(2)})`);
+}
+
+/* ---------- 4. the ruck ---------- */
+function ruck(won, o = {}) {
+  const m = open(o.own || 0, o.kids ? { kids:true, diff:0 } : {}); D.stage('tackle', 0); m.phase = 'play'; m.dclock = 100; const [a, b] = [m.players.filter(p => p.team === 1), m.players.filter(p => p.team === 0)], x = 52, y = o.y ?? 30;
+  Object.assign(a[0], { x, y, down:1 }); Object.assign(b[0], { x:x - 1, y:y + 1, down:0.5 }); Object.assign(m.ball, { state:'held', carrier:won ? b[1] : a[1] });
+  return { m, s:{ team:1, x, y, tackler:b[0], dom:!!o.dom } };
+}
+for (const won of [true, false]) for (const y of [2, 30, 51, 68]) {
+  const { m, s } = ruck(won, { y, dom:true }), calls = rndCalls(), was = JSON.stringify(m.players.map(p => [p.x, p.y, p.down])), G = X.ruck(s, won), name = `a ruck ${won ? 'stolen' : 'held'}, ${y} m across`; ok(G, name + ': shown');
+  let last = null, jump = 0, F = null; ok(!won || G.thief === m.ball.carrier, `${name}: the thief is the man the engine gave it to`);
+  for (let t = 0; t <= G.len + 0.25; t += 1/60) {
+    F = X.ruckFrame(G, t); assert(F.men.every(q => [...q.bones, ...q.model].every(Number.isFinite)), name + ': a number is not a number');
+    assert(F.cam.eye[2] > -3.5 && F.cam.eye[2] < 73.5, name + ': the camera is outside the ground'); const p = X.project(F.cam)(F.ball[0], F.ball[2], F.ball[1]); assert(p && p.sx > 0 && p.sx < W && p.sy > H*0.07 && p.sy < H*0.93, `${name} at ${t.toFixed(2)}: the ball is out of the picture`);
+    if (last) F.men.forEach((q, i) => { jump = Math.max(jump, Math.hypot(...q.head.map((v, a) => v - last[i][a]))); }); last = F.men.map(q => q.head);
+  }
+  const far = q => Math.hypot(...q.hold.map((v, a) => v - F.ball[a])); ok(far(won ? F.who.J : F.who.T) < 0.05, `${name}: the ball ends with the side that has it`); ok(won ? F.who.J.head[1] > 1.2 : F.who.J.head[1] < 0.7, `${name}: the thief ends ${won ? 'on his feet' : 'on his back'} (head ${F.who.J.head[1].toFixed(2)} m)`);
+  ok(jump < 0.36, `${name}: a head jumps ${jump.toFixed(2)} m in a frame`); ok(rndCalls() === calls && JSON.stringify(m.players.map(p => [p.x, p.y, p.down])) === was, `${name}: no random number read, and nobody moved`);
+}
+{
+  let g = ruck(false); ok(!X.ruck(g.s, false), 'a ruck held after an ordinary tackle is not shown');
+  g = ruck(true); ok(X.ruck(g.s, true), 'a steal is'); X.state.ruck = null; ok(!X.ruck(g.s, true), 'another straight after it is not'); g.m.dclock += X.cfg.gap + 1; ok(X.ruck(g.s, true), 'one later on is');
+  X.state.ruck = null; g = ruck(false, { dom:true }); ok(X.ruck(g.s, false), 'one held after a dominant tackle is'); X.state.ruck = null; g.m.dclock += X.cfg.gap + 1; ok(!X.ruck(g.s, false), 'but once a half');
+  g = ruck(true, { kids:true, diff:0 }); ok(!X.ruck(g.s, true), 'none in Kids'); X.cfg.on = false; g = ruck(true); ok(!X.ruck(g.s, true), 'none with the switch off'); X.cfg.on = true; X.cfg.ruck = false; ok(!X.ruck(g.s, true), 'none with its own switch off'); X.cfg.ruck = true;
+  g = ruck(true); ok(X.ruck(g.s, true) && X.hold(1/60) === false && !X.state.ruck, 'with no WebGL 2 the match goes straight on');
+}
+
+/* ---------- 5. a match, the same with it on and off ---------- */
+function play(on, steps) {                                   // a player who runs, passes and tackles by a fixed rule, every close-up drawn, the world held for every ruck shown
+  X.cfg.on = on; reseed(81); const m = open();   // 81: a match with close-ups in it under the runner's moves (77 had none; 24 Dec 2026)
+  let shown = 0; const log = [];
+  for (let i = 0; i < steps && !m.over && m.phase !== 'break'; i++) {
+    const inp = T.sides.inputOf(0); inp.jx = Math.sin(i/90) > -0.7 ? 1 : -0.4; inp.jy = Math.sin(i/37); if (i%97 === 0) inp.aPressed = true; if (i%211 === 0) inp.bPressed = true;
+    T.update(T.STEP); if (m.tut) m.tut = null; if (m.cut) D.drawCut(); if (X.state.ruck) { shown++; X.state.ruck = null; }
+    if (i%50 === 0) log.push(JSON.stringify([m.phase, m.clock, m.score, m.ball.x, m.ball.y, m.players.map(p => [p.x, p.y])]));
+  }
+  return { log:log.join('|'), calls:rndCalls(), duels:m.stats.duels, shown };
+}
+{ const r0 = rndCalls(), a = play(true, 12000), mid = rndCalls(), b = play(false, 12000); X.cfg.on = true; ok(a.log === b.log && mid - r0 === b.calls - mid, 'a match is the same, step for step, with the 3D close-ups on and off'); ok(a.duels > 0, `with ${a.duels} duels in it`); }
+console.log(`3D close-ups: ${checks} checks passed (the ring at most ${worst.px.toFixed(1)} px from the 2D one's place)`);
+
+/* ---------- 6. in Chrome ---------- */
+const root = fileURLToPath(new URL('../', import.meta.url));
+const chrome = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => p && fs.existsSync(p));
+if (process.env.NO_BROWSER || process.env.GAME || !chrome || typeof WebSocket === 'undefined') { console.log('3D close-ups in a browser: skipped, ' + (process.env.NO_BROWSER ? 'NO_BROWSER is set' : process.env.GAME ? 'GAME is set' : 'no Chrome here')); process.exit(0); }
+const TYPES = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.webp':'image/webp', '.png':'image/png', '.webmanifest':'application/json' };
+const server = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html')); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type':TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+await new Promise(go => server.listen(0, '127.0.0.1', go));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tryline-s3-')), wait = ms => new Promise(go => setTimeout(go, ms));
+const browser = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--no-default-browser-check', '--enable-unsafe-swiftshader', ...(process.platform === 'linux' ? ['--no-sandbox'] : []), 'about:blank'], { stdio:'ignore' });
+let failed = null, dead = null; browser.on('error', e => { dead = e; });
+const tidy = () => { try { browser.kill('SIGKILL'); fs.rmSync(dir, { recursive:true, force:true, maxRetries:5, retryDelay:100 }); } catch {} };
+for (const s of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.once(s, () => { tidy(); process.exit(1); });
+try {
+  let port = 0; for (let i = 0; i < 300 && !port && !dead; i++) { await wait(200); try { port = +fs.readFileSync(path.join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }
+  if (!port) throw Error('Chrome did not start' + (dead ? ': ' + dead.message : ''));
+  const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method:'PUT' })).json(), ws = new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise((go, no) => { ws.onopen = go; ws.onerror = ws.onclose = () => no(Error('Chrome closed before it answered')); });
+  let id = 0; const pending = new Map(), lose = why => { for (const p of pending.values()) p.no(Error(why)); pending.clear(); };
+  ws.onmessage = e => { const m = JSON.parse(e.data); if (m.method === 'Inspector.targetCrashed') lose('the page crashed'); else if (pending.has(m.id)) { pending.get(m.id).go(m); pending.delete(m.id); } };
+  ws.onclose = ws.onerror = () => lose('Chrome closed part of the way through'); setTimeout(() => lose('no answer in four minutes'), 240000).unref();
+  const send = (method, params = {}) => new Promise((go, no) => { if (ws.readyState !== 1) { no(Error('Chrome has gone')); return; } pending.set(++id, { go, no }); ws.send(JSON.stringify({ id, method, params })); });
+  const ev = async x => { const r = await send('Runtime.evaluate', { expression:x, returnByValue:true, awaitPromise:true }), e = r.result?.exceptionDetails; if (e || r.error) throw Error(r.error?.message || e.exception?.description || e.text); return r.result.result.value; };
+  await send('Inspector.enable'); await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride', { width:844, height:390, deviceScaleFactor:1, mobile:true });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source:'window.requestAnimationFrame = () => 0; window.__z = 1; window.__n = 0; Math.random = () => { __n++; __z = (Math.imul(__z, 1664525) + 1013904223) >>> 0; return __z/4294967296; };' });   // the page's own loop never turns: every step here is this check's. The game keeps the Math.random it loads with, so the seed goes in first
+  await send('Page.navigate', { url:`http://127.0.0.1:${server.address().port}/index.html` });
+  for (let i = 0; i < 200; i++) { await wait(200); if (await ev('!!window.__tryline && document.readyState === "complete"')) break; }
+  const r = JSON.parse(await ev(`(() => { const T = __tryline, D = T.debug, A = T.matchday, X = T.scenes3d, R = T.replay3d, S = D.settings(), out = { scenes:{} };
+    if (typeof WebGL2RenderingContext === 'undefined' || !document.createElement('canvas').getContext('webgl2')) return JSON.stringify({ none:true });
+    Object.assign(S, { sound:false, presentation:false, commentary:false, fieldCalls:false });
+    const cv = document.querySelector('canvas'), g = cv.getContext('2d'), sum = () => { const d = g.getImageData(0, 0, cv.width, cv.height).data, seen = new Set(); let s = 0; for (let i = 0; i < d.length; i += 388) { seen.add((d[i] >> 4)*256 + (d[i+1] >> 4)*16 + (d[i+2] >> 4)); s = (Math.imul(s, 31) + d[i] + d[i+1]*3 + d[i+2]*7) >>> 0; } return { sum:s, colours:seen.size }; };
+    const open = () => { A.end(); T.newMatch(0, 3, { halfLen:240, diff:1, duels:'live', headless:false }); D.setMode('match'); D.setTwo(false); A.begin(); T.M.tut = null; return T.M; };
+    const draw = () => { R.state.last = 0; const v = cv.width/innerWidth; g.setTransform(v, 0, 0, v, 0, 0); D.drawCut(); return sum(); };
+    const OUT = ${JSON.stringify(OUT)};
+    for (const kind in OUT) for (const [o, res] of OUT[kind]) { open(); const c = T.forceDuel(kind); T.M.tut = null; c.t = c.win[0] + 0.02; const a = draw(); Object.assign(c, { judged:c.centre, res, out:o, act:kind === 'past' ? c.open : kind === 'pass' ? 'pass' : 1 }); c.t = c.tk + 0.3; const b = draw(); out.scenes[kind + ' ' + o + ' ' + res] = { flat:!!c.flat, why:R.state.why, colours:Math.min(a.colours, b.colours), moved:a.sum !== b.sum, error:R.state.gl?.getError() }; }
+    { open(); const c = T.forceDuel('tackle'); T.M.tut = null; c.t = 0.9; const a = draw(); X.cfg.on = false; const b = draw(); X.cfg.on = true; c.flat = true; const d = draw(); out.off = b.sum === d.sum && a.sum !== b.sum; }
+    const play = on => { X.cfg.on = on; __z = 99; __n = 0; const m = open(), log = []; let shown = 0, drawn = 0, t3 = 0;
+      for (let i = 0; i < 9000 && !m.over && m.phase !== 'break'; i++) { const inp = T.sides.inputOf(0); inp.jx = Math.sin(i/90) > -0.7 ? 1 : -0.4; inp.jy = Math.sin(i/37); if (i%97 === 0) inp.aPressed = true; T.update(T.STEP); A.tick(T.STEP); if (m.tut) m.tut = null; if (m.phase === 'play' && i%2500 === 0 && !m.cut) T.forceDuel(['tackle', 'past', 'pass', 'block'][i/2500|0]); if (m.cut && i%9 === 0) { draw(); drawn++; if (m.cut.s3) t3++; }
+        if (X.state.ruck) { shown++; for (let k = 0; k < 200 && X.state.ruck; k++) { R.state.last = 0; X.hold(0.05); } } if (i%25 === 0) log.push(JSON.stringify([m.phase, m.clock, m.score, m.ball.x, m.ball.y, m.players.map(p => [p.x, p.y])])); }
+      return { log:log.join('|'), n:__n, z:__z, shown, drawn, t3 }; };
+    const a = play(true), b = play(false), k = play(false); X.cfg.on = true; out.control = b.log === k.log && b.z === k.z; out.draws = a.n; out.same = a.log === b.log && a.z === b.z; out.drawn = a.drawn; out.t3 = a.t3; out.never = b.t3;
+    { const m = open(); D.stage('tackle', 0); m.phase = 'play'; m.dclock = 100; const p1 = m.players.filter(p => p.team === 1), p0 = m.players.filter(p => p.team === 0); Object.assign(p1[0], { x:52, y:30, down:1 }); Object.assign(m.ball, { state:'held', carrier:p0[1] }); X.state.last = -1e9;
+      const step = m.stepN, s = { team:1, x:52, y:30, tackler:p0[0] }; X.ruck(s, true); let n = 0; while (X.state.ruck && n < 400) { R.state.last = 0; if (!X.hold(1/60)) break; n++; if (n === 60) out.ruck = sum(); } out.held = n/60; out.still = m.stepN === step;
+      X.state.last = -1e9; X.ruck(s, true); n = 0; while (X.state.ruck && n < 400) { R.state.last = 0; if (n === 30) T.sides.inputOf(0).aPressed = true; if (!X.hold(1/60)) break; n++; } out.skip = n/60; out.press = T.sides.inputOf(0).aPressed;
+      const tap = at => { X.state.last = -1e9; X.ruck(s, true); let k = 0; while (X.state.ruck && k < 400) { R.state.last = 0; if (k === 30) { const e = { pointerId:7, pointerType:'touch', isPrimary:true, clientX:at[0], clientY:at[1], bubbles:true, cancelable:true }; (document.elementFromPoint(...at) || document.body).dispatchEvent(new PointerEvent('pointerdown', e)); } if (!X.hold(1/60)) break; k++; } const I = T.sides.inputOf(0), I0 = [I.aPressed, I.bPressed, I.cPressed, I.aDown, I.bDown, I.cDown].some(Boolean) || I.stickId === 7; return [k/60, I0]; };
+      const box = document.getElementById('btnA')?.getBoundingClientRect(); out.taps = [tap([innerWidth*0.5, innerHeight*0.4]), tap([innerWidth*0.12, innerHeight*0.8]), tap(box && box.width ? [box.x + box.width/2, box.y + box.height/2] : [innerWidth*0.9, innerHeight*0.8])]; }
+    return JSON.stringify(out); })()`));
+  if (r.none) console.log('3D close-ups in a browser: skipped, this Chrome has no WebGL 2');
+  else {
+    for (const [k, v] of Object.entries(r.scenes)) ok(!v.flat && v.colours > 40 && v.moved && !v.error, `Chrome, ${k}: drawn in 3D (${JSON.stringify(v)})`);
+    ok(r.off, 'Chrome: with the switch off it is the 2D close-up'); ok(r.control && r.draws > 500, `Chrome: the same seed is the same match in 2D (${r.draws} draws)`); ok(r.same, 'Chrome: a match is the same, step for step and draw for draw, while it is drawn in 3D'); ok(r.t3 > 5 && !r.never, `Chrome: and it was (${r.t3} pictures, ${r.never} with it off)`);
+    ok(r.ruck?.colours > 40 && r.still, 'Chrome: the jackal is drawn, and no step of the match is taken'); ok(r.held > 1.9 && r.held < 2.6, `Chrome: the world holds ${r.held.toFixed(2)} s for it`); ok(r.skip < 1 && !r.press, `Chrome: a press skips it (${r.skip.toFixed(2)} s) and is not a pass`); ok(r.taps?.length === 3 && r.taps.every(([s, held]) => s < 1 && !held), `Chrome: so does a tap anywhere, and no control hears it (${JSON.stringify(r.taps)})`);
+    console.log(`3D close-ups in Chrome: every outcome drawn. ${checks} checks passed in all`);
+  }
+} catch (e) { failed = e; } finally { browser.kill(); server.close(); await wait(300); tidy(); }
+if (failed) { console.error(failed); process.exit(1); }
+process.exit(0);
