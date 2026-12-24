@@ -6,6 +6,7 @@
      tools/coach.mjs section 9b proves it. One formatter, clubMoney: 950 Ovals, 12.5k Ovals, 1.2m Ovals.
    - Money buys players, never wins: the match (src/coach-model.js, simMatch) never reads a club's money (tools/club-money.mjs plays the
      same season with different money and gets the same scores).
+     The one tie, by the owner's decision of 24 Dec 2026: the ticket price moves a home crowd, and the crowd the squad's mood (src/club-works.js).
    - By age group (clubMoneyBand): Minis, and the Kids level, no money at all (no money screen, no wages, no contracts to look after: they
      renew themselves); Juniors a simple game with near-endless money (the money is topped back up as each season opens, no wage limit, and
      the board sets no money target); everyone else the full game. With no age group given the Difficulty row says it (its Minis, Juniors
@@ -214,8 +215,8 @@ function clubMoneyGame(job, f) {
   const homes = games.filter(g => g.p[0] === job.id), h = homes.findIndex(g => g.r === f.round);
   if (h >= 0) {
     const size = job.chain[i].ids.length, place = clubGames(job) ? clubPlaceNow(job, i) : 0;
-    const crowd = clubGate(job, clubCrowd(place, size));   // never more than the ground holds (Club 6)
-    clubBook(job, 'gate', clubShare(CLUBM.gate*W, h, homes.length)*crowd);
+    const take = clubTixTake(job, clubCrowd(place, size));   // the crowd, never more than the ground holds (Club 6), at the ticket price
+    clubBook(job, 'gate', clubShare(CLUBM.gate*W, h, homes.length)*take);
     clubBook(job, 'ads', clubShare(clubAds(job), h, homes.length));
   }
   clubBook(job, 'wages', clubShare(clubBill(job), k, n));
