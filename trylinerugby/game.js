@@ -17151,7 +17151,7 @@ const MOVES = {
   run:{ on:true, push:0.65, cone:0.8, ease:0.35, tap:0.22, gap:0.25, since:0.10, look:0.6, cd:1.5, thumb:{ still:14, settle:0.08, stop:0.12, past:8 }, feet:0.87, mild:{ tap:0.30, gap:0.40, cost:0.5, feet:0.95 },
     goose:{ range:8, cos:0.6, moving:3, beat:[0.8, 0.65, 0.5], pace:0.05, wf:0.6, tcd:0.5, stutter:0.16, slow:0.75, risk:1.25, burst:1.10, secs:0.9 },
     hand:{ reach:3, hold:0.6, secs:0.5, late:0.4, odds:0.6, pow:0.06, slow:0.92, risk:1.2 },
-    step:{ push:5, tire:0.75, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
+    step:{ push:5, tire:0.6, line:[1.2, 4.5], wide:1.4, beat:[0.7, 0.55, 0.4], wf:0.4, tcd:0.25, into:0.4, risk:1.4, slow:0.88, secs:0.6 },
     dummy:{ slow:0.85, risk:1.15, secs:0.5 },
     fade:[0.03, 0.12, 0.18], wary:{ secs:6, see:20, keep:[0.9, 0.25, 0.1], burst:[1, 0.25, 0] } },
   past:{ on:true, ahead:0.5, sep:1.0, ramp:0.5, fwd:true },
