@@ -18,7 +18,7 @@ let failed = 0, passed = 0;
 const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
 const memory = {};
 globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memory[k] = v; } };
-const st = D.settings(); st.played = 99; st.half = 0; st.diff = 1; st.kids = false;
+const st = D.settings(); st.played = 99; st.half = 0; st.diff = 1; st.kids = false; st.calls = 0;   // Full Auto: a match watched with no input (its penalty calls: tools/coach-calls.mjs)
 const HC = H.HC, hc = () => H.get(), sheet = () => H.sheet(hc()), man = id => H.man(hc(), id);
 const seven = s => s.xi.length === HC.xi && new Set(s.xi).size === HC.xi && s.xi.every(id => hc().squad.includes(id) && !man(id).knock);
 const fresh = (nat, seed) => { H.end(); H.start({ nat, cat:'men', seed }); H.announce(); };
@@ -412,7 +412,7 @@ await (async () => {
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}/`;
-  const SAVE = union => ({ settings:{ union, tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } });
+  const SAVE = union => ({ settings:{ union, tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, calls:0, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } });
   const open = async (w, h, touch, union = 'ENG') => {
     const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
     const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));

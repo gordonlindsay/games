@@ -181,6 +181,7 @@ function clubHubOpen(advanced = false) {
   if (hcKids(job)) save();
   if (clubLinked() && hcRepair(headCoach)) save();     // both jobs: a window of the nation's dropped on load, drawn again now, as its own hub does (Next did nothing without one)
   hzClear(); cbResetArmed = false;
+  if (clubPaperWaiting(job)) { clubPaperOpen(advanced === true); return; }   // the season's paper, once, before whatever comes next (src/ui-club-history.js)
   clubWeekSweep();                                     // both jobs: a Test week's club game played since, by itself (Club 3, src/club-call.js)
   if (clubNationDue()) {                               // the nation's step first: its window's end on its own screen, else the hub with its Next
     if (headCoach.stage === 'done') { hcClubMode = false; hkEndAt = performance.now(); renderHcEnd(); careerShow('s-coach-end'); return; }
@@ -196,6 +197,7 @@ function clubHubOpen(advanced = false) {
     if (advanced === true && job.report?.retired?.length) menuSound('applause', 1);
     return;
   }
+  if (clubAskOpen()) { if (advanced === true) menuSound('message'); return; }   // a dilemma before the next game (src/ui-club-ask.js)
   renderClubHub(); careerShow('s-club'); cbAt = performance.now();
   if (advanced === true) menuSound('message');
 }
@@ -214,7 +216,7 @@ function clubCardHtml(job) {
 function clubCashHtml(job) {
   if (!clubHasMoney(job)) return '';
   const moved = clubLedgerNet(job.ledger);
-  return `<button class="hk-target cb-cash${job.funds < 0 ? ' red' : ''}" id="cb-money"><span class="lbl">${T_('Money')}</span><b data-fit>${clubCoin(job.funds)}</b>${moved ? `<span class="cb-moved${moved < 0 ? ' down' : ''}" aria-label="${esc(T_('This Season') + ' ' + clubMoneySigned(moved))}">${esc(clubMoneySigned(moved))}</span>` : ''}</button>`;   // no change yet, no figure
+  return `<button class="hk-target cb-cash${job.funds < 0 ? ' red' : ''}" id="cb-money"><span class="lbl">${T_('Money')}</span><b data-fit>${clubCoin(job.funds)}</b>${moved ? `<span class="cb-moved${moved < 0 ? ' down' : ''}" aria-label="${esc(T_('This Season') + ' ' + clubMoneySigned(moved))}">${esc(clubMoneySigned(moved))}</span>` : ''}</button>${clubMoneyBand(job) === 'full' ? `<button class="hk-target cb-cash cb-tix" id="cb-tix"><span class="lbl" data-fit>${T_('Tickets')}</span><b data-fit>${T_(WK_PRICES[clubTix(job)])}</b></button>` : ''}`;   // no change yet, no figure; beside it the ticket price (src/ui-club-works.js)
 }
 /* This season's record: your games in the results so far. */
 function clubTotals(job) {
@@ -238,7 +240,7 @@ clubTap('cb-play', () => cbAt, () => clubNextGo());
 clubTap('cb-squad', () => cbAt, () => hcSquadOpen('view'));
 clubTap('cb-table', () => cbAt, () => clubTableOpen());
 clubTap('cb-info', () => cbAt, () => clubInfoOpen());
-$('cb-card').addEventListener('click', e => { if (e.target.closest('#cb-money') && !careerTapEarly(e, cbAt)) clubMoneyShow('hub'); });   // the card's money (drawn with it)
+$('cb-card').addEventListener('click', e => { if (e.target.closest('#cb-money') && !careerTapEarly(e, cbAt)) clubMoneyShow('hub'); else if (e.target.closest('#cb-tix') && !careerTapEarly(e, cbAt)) clubWorksOpen('hub'); });   // the card's money and tickets (drawn with it)
 clubTap('cb-skip', () => cbAt, () => hcSkipOpen());
 clubTap('cb-back', () => cbAt, () => manageOpen('club'));
 $('cb-reset').addEventListener('click', e => {          // a second tap ends the club, as Head Coach's Start Fresh
@@ -414,14 +416,21 @@ function clubShutsSay(job, cost) {
   if (clubMarketWhy(job) || clubMoneyBand(job) !== 'full' || job.funds - cost >= 0) return '';
   return ' · ' + (clubBids(job).length ? T_('Shuts the Market and Ends the Bids') : T_('Shuts the Market'));
 }
+/* What a sale or a release would end (clubPairLost, src/club-pairs.js): ['Ends a Trusted Pair', 'Half-backs, with Norbury']. */
+function clubPairLostSay(L) {
+  const names = L.with.map(hcName);
+  return L.k === 'h' ? [L.step > 1 ? T_('Ends a Trusted Pair') : T_('Ends a Settled Pair'), T_('Half-backs, with {0}', names[0])]
+    : [L.step > 1 ? T_('Ends a Trusted Front Row') : T_('Ends a Settled Front Row'), T_('With {0} and {1}', names[0], names[1])];
+}
+const clubPairLostLine = (job, m) => { const L = clubPairLost(job, m); return L ? T_('{0}: {1}##a label and what it holds', ...clubPairLostSay(L)) : ''; };
 function clubManDeal(job, m) {                         // a contract's line, as HTML (its amounts carry the coin): its wage, and the seasons left (or what a run-out one asks)
   const ovr = esc(T_('Overall') + ' ' + hcOverall(m)) + ' · ';   // who to keep is chosen here, so how good each one is says so here (the review of Club 4)
-  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Renew {0} Year', 'Renew {0} Years') : T_('Let Go')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
+  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Renew {0} Year', 'Renew {0} Years') : T_('Let Go') + (cmOver !== m.id && clubPairLost(job, m) ? ' · ' + clubPairLostLine(job, m) : '')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
   if (cmArmed === m.id) {
     const why = clubReleaseWhy(job, m), cost = clubReleaseCost(job, m), release = clubCoinIn(q => T_('Release for {0}', q), cost);
     if (why === 'squad') return esc(T_('The squad needs at least {0} players.', CLUBM.min));
     if (why === 'money') return release + ' · ' + esc(T_('Not enough money.'));
-    return release + ' · ' + clubCoinIn(q => T_('Money After: {0}', q), job.funds - cost) + (job.funds - cost < 0 ? ' · ' + clubCoinIn(q => T_('Saves {0} by the Season’s End##wages', q), clubReleaseSaves(job, m)) : '') + esc(clubShutsSay(job, cost)) + ' · ' + esc(T_('Tap Again to Release'));
+    return release + ' · ' + clubCoinIn(q => T_('Money After: {0}', q), job.funds - cost) + (job.funds - cost < 0 ? ' · ' + clubCoinIn(q => T_('Saves {0} by the Season’s End##wages', q), clubReleaseSaves(job, m)) : '') + esc(clubShutsSay(job, cost)) + ' · ' + (clubPairLost(job, m) ? esc(clubPairLostLine(job, m)) + ' · ' : '') + esc(T_('Tap Again to Release'));
   }
   return (clubMarketDid(job).gone.some(g => g[1] === m.id) ? esc(T_('New Signing')) + ' · ' : '') + ovr + clubCoinIn(q => T_('Wage {0}##a season', q), m.w) + ' · ' + esc(TN_(m.c, '{0} Year Left', '{0} Years Left'));
 }

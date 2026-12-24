@@ -64,6 +64,12 @@ if (process.env.NAT_MORE) { const cut = js.replace('// NAT_MORE_TUNE', `{ const 
 if (process.env.RESULTS) { const cut = js.replace('// RESULTS_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(RESULTS, ${process.env.RESULTS}); }`); if (cut === js && !process.env.GAME) throw new Error('RESULTS: no RESULTS_TUNE in the build'); js = cut; }
 // MAUL='{"on":false}' turns the maul off (the build before it exactly: b706c3e on its branch; on wt/pr14int the pressure merge, and with PRESSURE='{"on":false}' as well 0b1293c: the proof behind every re-pin since); MAUL='{"cpu":{"base":0.1}}' tries other levers. Deep-merged, as the contact levers below
 if (process.env.MAUL) js = js.replace('// MAUL_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(MAUL, ${process.env.MAUL}); }`);
+// REPLAY3D='{"on":false}' draws every try and tackle replay in 2D, as before src/replay-3d.js
+if (process.env.REPLAY3D) js = js.replace('// REPLAY3D_TUNE', `Object.assign(REPLAY3D, ${process.env.REPLAY3D});`);
+// SCENE3D='{"on":false}' draws every close-up in 2D and leaves the jackal out, as before src/scenes-3d.js
+if (process.env.SCENE3D) js = js.replace('// SCENE3D_TUNE', `Object.assign(SCENE3D, ${process.env.SCENE3D});`);
+// GROUND3D='{"on":false}' keeps the club's ground the flat picture, as before src/ground-3d.js
+if (process.env.GROUND3D) js = js.replace('// GROUND3D_TUNE', `Object.assign(GROUND3D, ${process.env.GROUND3D});`);
 // EDGE='{"on":false}' turns the edge off (src/edge.js: Easy against the CPU plays exactly as 90353c3, the build before it, draw for draw: the
 // proof behind every re-pin since); EDGE='{"hold":0.9,"fire":{"need":3}}' tries other levers. Deep-merged, as the contact levers below
 if (process.env.EDGE) js = js.replace('// EDGE_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(EDGE, ${process.env.EDGE}); }`);

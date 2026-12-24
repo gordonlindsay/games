@@ -65,9 +65,13 @@ const SEEDS = {
   // (the swap, 22 Dec 2026) the same close season with the squad full: Promote brings up Make Room, whose rows a double tap must not press
   coachFull:"const H = T.coach; H.start({ nat:'ENG', cat:'men', seed:1 }); H.announce(H.squadPick(H.get())); while (H.get().stage === 'tests') H.sim(); H.advance(); H.announce(); while (H.get().stage === 'tests') H.sim(); H.advance(); const j = H.get(); H.academy(j, H.nation(j), H.HC.max - j.pool.length); H.hub()",
   // (Club 5, 23 Dec 2026) a club's close season, and its transfer market; mapped one press deep, the hub beyond is club-call's
-  clubClose:`${CLUB_SUMMER} C.hubOpen()`,
+  clubClose:`${CLUB_SUMMER} C.paperGo()`,
+  clubPaper:`${CLUB_SUMMER} C.hubOpen()`,   // the season's paper and the club's history (24 Dec 2026)
+  clubHistory:`${CLUB_SUMMER} C.histOpen()`,
   clubMarket:`${CLUB_SUMMER} C.marketOpen()`,
+  clubAsk:`${CLUB_SUMMER} C.newSeason(); H.sim(); H.sim(); j.funds = 9000; j.ask = { y:j.year, used:[], at:-1, now:{ r:H.ahead(j).round, id:'dinner', who:null, young:null } }; C.hubOpen()`,   // a club dilemma (24 Dec 2026)
   clubWorks:`${CLUB_SUMMER} C.worksOpen()`,           // staff and the ground (Club 6, 24 Dec 2026)
+  clubTickets:`${CLUB_SUMMER} C.tixOpen()`,   // ticket prices (24 Dec 2026)
   half:"T.debug.openTeams('quick'); document.getElementById('t-go').click(); await new Promise(r => setTimeout(r, 1500)); document.getElementById('md-skip').click(); T.debug.showBreak('half')",   // the intro over, as it is 40 minutes in (its Skip intro, 3.8s long, was still up)
 };
 const SIZES = [[844, 390], [667, 375], [568, 320]], DELAYS = [30, 120, 210, 300];
@@ -109,13 +113,17 @@ async function pool(jobs, run, contexts) {   // jobs run PAR at a time, each wor
     for (const p of pages.values()) await p.close();
   }));
 }
+/* A page is made in a context of its own (24 Dec 2026). They shared one, so one storage: each load clears it (below), the game loads again when another
+   tab changes who is playing (playersStorage, src/ui-players.js), and two pages could set each other off without end. Every screen still to be mapped by
+   a page caught in it was then left out without a word, Head Coach's among them. */
 const contexts = {};
-for (const [w, h] of SIZES) for (const touch of [true, false]) {
+for (const [w, h] of SIZES) for (const touch of [true, false]) contexts[`${w}x${h} ${touch ? 'touch' : 'mouse'}`] = { async newPage() {
   const c = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:touch, hasTouch:touch, serviceWorkers:'block' });
   await c.addInitScript(s => { try { localStorage.clear(); localStorage.setItem('tryline.v1', JSON.stringify(s)); } catch (e) { /* blocked */ } }, SAVE);
   await c.addInitScript(LOG);
-  contexts[`${w}x${h} ${touch ? 'touch' : 'mouse'}`] = c;
-}
+  const p = await c.newPage(), close = p.close.bind(p); p.close = async () => { await close(); await c.close(); };
+  return p;
+} };
 const MAP = '844x390 mouse';
 
 try {

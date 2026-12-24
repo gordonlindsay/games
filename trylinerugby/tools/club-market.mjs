@@ -437,7 +437,7 @@ const two = (seed, from = 5) => {                                     // a summe
   return null;
 };
 {
-  let j = summer(61); C.hubOpen(); ok(/id="hy-market"/.test($('hy-body').innerHTML) && /id="hy-money"/.test($('hy-body').innerHTML), 'the close season has Market beside Contracts');
+  let j = summer(61); C.paperGo(); ok(/id="hy-market"/.test($('hy-body').innerHTML) && /id="hy-money"/.test($('hy-body').innerHTML), 'the close season has Market beside Contracts');
   C.marketOpen(); ok(!$('s-club-market').hidden && !$('mk-main').hidden && $('mk-shut').hidden && /make your squad better/.test(text('mk-side')), 'the market opens on Free Agents with a line on what it is for');
   j = fresh(62); C.marketOpen(); ok($('mk-main').hidden && $('mk-bar').hidden && /opens at the season.s end/.test($('mk-shut').textContent), 'in the season it says when it opens, with no list');
   C.moneyShow('hub'); ok(!$('s-club-money').hidden, 'and the Money screen is where that Market button is');
@@ -451,7 +451,7 @@ const two = (seed, from = 5) => {                                     // a summe
   j.from = j.year - 1; j.funds = 1e7; L.gate = 1; C.marketOpen(); ok(/Only your first free agent can go over the wage limit/.test(text('mk-side')) && !has('free', 'Over the Wage Limit'), 'the first summer says the first signing may go over the limit, and refuses nobody for it');
   C.moneyShow('close'); ok(/Only your first free agent can go over the wage limit/.test(text('cm-body')) && !/No signing or renewal/.test(text('cm-body')), 'and the Money screen says the same'); j.from = -1; L.gate = 1e7;
   C.marketOpen(); C.marketPick(C.market(j).free[0].id); ok(!/End in the Red/.test(text('mk-side')), 'plenty of money: no warning'); const wages = j.pool.map(m => m.w); j.pool.forEach(m => { m.w *= 3; }); j.funds = 1; C.marketOpen(); C.marketPick(C.market(j).free[0].id); { const a = /Season Likely to End in the Red/.test(text('mk-side')); now += 5000; C.marketSign(); ok(a === C.redAhead(j, C.market(j).free[0]) && a && /Tap Again to Sign/.test(text('mk-side')) && /Season Likely to End in the Red/.test(text('mk-side')), 'a signing that would likely end the season in the red says so on Sign, and again before the second tap'); } j.funds = 1e7; j.pool.forEach((m, q) => { m.w = wages[q]; });
-  C.hubOpen(); ok(/2 Bids End/.test($('hy-go').innerHTML), 'Start Season says the bids not answered end'); { const d = j.market; C.bidDecline(C.bids(j)[0].id); C.hubOpen(); ok(/1 Bid Ends/.test($('hy-go').innerHTML), 'one answered: one'); if (d) j.market = d; else delete j.market; if (j.market) j.market.done = []; }
+  C.paperGo(); ok(/2 Bids End/.test($('hy-go').innerHTML), 'Start Season says the bids not answered end'); { const d = j.market; C.bidDecline(C.bids(j)[0].id); C.hubOpen(); ok(/1 Bid Ends/.test($('hy-go').innerHTML), 'one answered: one'); if (d) j.market = d; else delete j.market; if (j.market) j.market.done = []; }
   // four signed, then the books, the contracts and the squad
   C.marketOpen(); C.marketTab('clubs'); const x = C.market(j).rivals[0], stars = x.m.age < H.HC.peak ? H.potOf(x.m) : 0, n0 = j.pool.length;
   now += 5000; C.marketPick(x.id); ok(C.marketSign() === false && C.marketState().armed && text('mk-side').includes('Money After: ' + C.moneyNum(j.funds - x.fee)) && j.pool.length === n0, 'Sign asks again, with the money after'); ok(C.marketSign() === true || (now += 5000, C.marketSign()) === true, 'and the second signs');
@@ -489,7 +489,7 @@ await (async () => {
   const SUMMER = `const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; T.profile.get().age = 'adult';
     const j = C.start({ union:'ENG', county:'SUR', seed:5, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); C.mode = true;
     for (let y = 0; y < 12; y++) { while (j.stage === 'tests') H.sim(); j.board.strikes = 0; C.advance(); if (j.stage === 'sacked') { C.take(j.offers[0]); continue; } if (C.bids(j).length === 2) break; C.newSeason(); }
-    j.funds = Math.round(9*C.unit(j)); j.last.gate = Math.round(j.last.gate*1.8); T.teams.save(); C.hubOpen();`;
+    j.funds = Math.round(9*C.unit(j)); j.last.gate = Math.round(j.last.gate*1.8); T.teams.save(); C.paperGo();`;
   const LANGS = { en:'ENG', fr:'FRA', es:'ESP', it:'ITA', ja:'JPN' };
   for (const [w, h] of [[844, 390], [568, 320]]) {
     const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `;
@@ -527,7 +527,7 @@ await (async () => {
           for (let s = 1; s <= 2; s++) { while (j.stage === 'tests') H.sim(); if (s === 2) { j.uw = 100; j.funds = Math.max(j.funds, 1e4); } j.board.strikes = 0; C.advance(); if (s === 1) C.newSeason(); } C.callTake(); C.newSeason();
           for (let g = 0; g < 400; g++) { const nx = C.next(); if (!nx) break; if (C.job.stage === 'close' && H.get() && H.get().stage === 'close') break; if (nx.job === 'nation') { C.mode = false; const h = H.get(); if (!(h.stage === 'squad' ? H.announce(H.squadPick(h)) : h.stage === 'tests' ? H.sim() : h.stage === 'done' ? H.advance() : H.newYear())) break; } else { C.mode = true; j = C.job; if (!(j.stage === 'tests' ? H.sim() : j.stage === 'done' ? (j.board.strikes = 0, C.advance()) : C.newSeason())) break; } }
           if (C.job.stage !== 'close' || H.get().stage !== 'close') continue; const say = () => { const q = document.querySelector('#hy-go .hsub'); return q ? q.textContent : ''; };
-          C.mode = true; C.hubOpen(); const club = say(), b = document.getElementById('hy-natgo'); if (!b) continue; const t0 = performance.now; performance.now = () => t0.call(performance) + 9e6; b.click(); performance.now = t0; if (C.mode) continue; const nation = say(); stage.push({ seed, club, nation, bids:C.bids(C.job).length }); if (/Bid/.test(club)) break; }
+          C.mode = true; C.paperGo(); const club = say(), b = document.getElementById('hy-natgo'); if (!b) continue; const t0 = performance.now; performance.now = () => t0.call(performance) + 9e6; b.click(); performance.now = t0; if (C.mode) continue; const nation = say(); stage.push({ seed, club, nation, bids:C.bids(C.job).length }); if (/Bid/.test(club)) break; }
         const back = JSON.parse(keep); H.set(null); C.job = back; C.mode = true; C.marketOpen(); return stage; });
       ok(r.length > 0 && r.some(x => /Bid/.test(x.club)) && r.every(x => x.nation === x.club), at + `both jobs: Start Season says the same on the nation's close season as on the club's (${r.map(x => x.nation).join(' | ')})`); }
     // refused: the money gone, said on the row and in Sign's place
@@ -535,7 +535,7 @@ await (async () => {
     await tap('.mk-row.no'); ok(/Not Enough Money/.test(await page.locator('.mk-row[aria-pressed="true"]').textContent()) && await page.locator('#mk-go').count() === 0 && /Not Enough Money/.test((await now()).side) && await page.evaluate(() => window.__tryline.club.job.pool.length) === was, at + 'a refused signing: why on its row and in Sign\'s place, nothing to press');
     await go('window.__tryline.club.job.funds = window.__f; window.__tryline.club.marketOpen();');
     // the bids: Decline by a double tap refuses one only; Accept asks, then sells
-    await tap('[data-view="bids"]'); await tap('.mk-row'); a = await now(); ok(/Left at No|Nobody left/.test(a.side) && await seen('#mk-go') && await seen('#mk-no'), at + 'a bid: who is left at the shirt, Accept and Decline on the screen');
+    await tap('[data-view="bids"]'); await tap('.mk-row'); a = await now(); ok(/Left at No|Nobody left|Ends a (Settled|Trusted)/.test(a.side) && await seen('#mk-go') && await seen('#mk-no'), at + 'a bid: who is left at the shirt, or the partnership it ends, Accept and Decline on the screen');
     await twice('#mk-no'); b = await now(); ok(b.bids.length === 1 && b.n === a.n && b.funds === a.funds && /stays/.test(b.side), at + 'Decline tapped twice: one bid refused, the other still there, nothing else changed');
     await tap('.mk-row'); await twice('#mk-go'); c = await now(); ok(c.bids.length === 1 && c.n === b.n && /Money After/.test(c.side), at + 'a double tap on Accept only asks');
     await tap('#mk-go'); c = await now(); ok(!c.bids.length && c.n === b.n - 1 && c.funds === b.funds + b.bids[0][1], at + `accepted: ${b.bids[0][1]} in, the player gone`);

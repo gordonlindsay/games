@@ -643,14 +643,32 @@
     <p class="mk-shut" id="wk-shut" hidden></p>
     <div class="mk-bar" id="wk-bar"></div>
     <div class="wk-look" id="wk-look" hidden></div>
+    <div class="wk-tix" id="wk-tix" role="group" aria-label="Tickets" hidden></div>
     <div class="mk-main" id="wk-main"><ul class="mk-list" id="wk-list" data-scroll tabindex="0" aria-label="Staff &amp; Ground"></ul><div class="mk-side" id="wk-side"></div></div>
     <p class="hz-sr" id="wk-live" role="status" aria-live="polite"></p>
   </div>
 </section>
+<section class="screen" id="s-club-ask" hidden>
+  <div class="wrap cr-ask cq-wrap">
+    <div class="cr-dilemma cq-card"><p class="eyebrow cq-eyebrow" id="cq-eyebrow">Coach a Club</p><h2 class="cr-q" id="cq-q" data-fit></h2><div class="cr-opts" id="cq-opts" style="--n:2"></div><button class="btn cr-headback" id="cq-back" data-back>Back</button></div>
+  </div>
+</section>
 <section class="screen" id="s-club-info" hidden>
   <div class="wrap hk-wide">
-    <div class="head"><div><p class="eyebrow" id="ci-eyebrow">Coach a Club</p><h2 class="title" id="ci-title"></h2></div><button class="btn cr-headback" id="ci-back" data-back>Back</button></div>
+    <div class="head"><div><p class="eyebrow" id="ci-eyebrow">Coach a Club</p><h2 class="title" id="ci-title"></h2></div><div class="hk-headbtns"><button class="btn cr-headback" id="ci-history">History</button><button class="btn cr-headback" id="ci-back" data-back>Back</button></div></div>
     <div class="hy-lists ci-lists" id="ci-body"></div>
+  </div>
+</section>
+<section class="screen" id="s-club-history" hidden>
+  <div class="wrap hk-wide hl-wrap">
+    <div class="head"><div><p class="eyebrow" id="hl-eyebrow">Coach a Club</p><h2 class="title">History</h2></div><div class="hk-headbtns" role="group" aria-label="History"><button class="btn cr-headback hl-tab" id="hl-rec" aria-pressed="true">Records</button><button class="btn cr-headback hl-tab" id="hl-hall" aria-pressed="false">Hall of Fame</button><button class="btn cr-headback" id="hl-back" data-back>Back</button></div></div>
+    <div id="hl-body"></div>
+  </div>
+</section>
+<section class="screen" id="s-club-paper" hidden>
+  <div class="wrap hk-wide cp-wrap">
+    <article class="cp-paper" id="cp-paper"></article>
+    <button class="btn primary" id="cp-go" data-back>Continue</button>
   </div>
 </section>
 
