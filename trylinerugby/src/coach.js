@@ -773,6 +773,7 @@ function hcComment(kind, id) {
     hc.talk.v = clamp(out*HC_TALK.step*(twice ? 0.5 : 1), -1, 1);
     hc.talk.id = null;
   }
+  if (hcIsClub(hc) && hc.talk.v < 0) hc.talk.v = clubTalkSoft(hc, hc.talk.v);   // a club's media staff (src/club-works.js)
   hc.talk.last = kind;
   C.said = { kind, id:kind === 'word' ? id : null, out, fit, twice, ...(spill ? { spill } : null) };
   save();
@@ -930,7 +931,7 @@ function hcRecord(hc, f, r, o) {
   if (stats) men.xi.forEach((m, i) => { const row = m && stats['0-' + (i + 1)]; if (row) hcTally(m, [row.tries, row.tackles, row.goals, 0]); });
   if (club) clubHistGame(hc, r, men.xi, stats);        // the club's records (src/club-history.js)
   for (const m of xi) if (m.form === 1 && !upBefore.has(m)) lines.form.push(pressLine(HC_NEWS_LINES.form, hcName(m)));
-  for (const m of club ? clubFitness(hc.pool, xi, !!hcAhead(hc)) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club's whole pool: a man called up still mends (Club 3)   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
+  for (const m of club ? clubFitness(hc.pool, xi, !!hcAhead(hc), clubCare(hc, home)) : hcFitness(hcSquadMen(hc), xi, !!hcAhead(hc))) lines.knock.push(pressLine(NL.knock, hcName(m)));   // a club's whole pool: a man called up still mends (Club 3)   // a club: a knock, never Tired from a start (its season's tiredness is the match model's, src/club.js)   // no knock in the window's last Test: the break serves it
   if (club) clubSquadSync(hc);                         // the next game's call-ups, now the knocks are known: the squad a save reads back
   const T = hc.totals; T.tests++; T[res > 0 ? 'won' : res < 0 ? 'lost' : 'drawn']++;
   hcCarry(hc);                                         // a seven of your own carries to the next Test, a knock covered; Pick For Me's is picked afresh

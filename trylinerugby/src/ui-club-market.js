@@ -68,7 +68,7 @@ function mkSide(V, list) {
   const job = clubJob, x = list.find(q => q.id === mkPick), side = $('mk-side');
   if (!x) {
     const red = V.why === 'red' && (mkView === 'bids' ? T_('No bids come while the club is in the red.') : V.free.some(q => !q.why) ? T_('Sign free agents until {0} players are staying.', CLUBM.min) : T_('Nobody can be signed while the club is in the red.'));
-    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}<p>${red ? red : mkView === 'bids' ? (list.length ? T_('Other clubs want these players. Say no and nothing changes.') : T_('Other clubs bid for players better than your league.')) : T_('Sign players to make your squad better. Tap one to see them beside your best.')}</p>${V.first && mkView !== 'bids' ? `<p>${T_('Only your first free agent can go over the wage limit.')}</p>` : ''}<p>${T_('The market shuts when you start the season.')}</p></div>`;
+    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}<p>${red ? red : mkView === 'bids' ? (list.length ? T_('Other clubs want these players. Say no and nothing changes.') : T_('Other clubs bid for players better than your league.')) : T_('Sign players to make your squad better. Tap one to see them beside your best.')}</p>${mkView !== 'bids' && !red && clubRep(job) > 1 ? `<p>${esc(T_('Reputation') + ' ' + clubRep(job) + '/5. ' + wkRepSay(clubRep(job)))}</p>` : ''}${V.first && mkView !== 'bids' ? `<p>${T_('Only your first free agent can go over the wage limit.')}</p>` : ''}<p>${T_('The market shuts when you start the season.')}</p></div>`;
     return;
   }
   const bid = mkView === 'bids', A = mkFresh(x.m), men = mkMen(job, A.pos, A.id), B = men[0] || null, after = clubCoinIn(q => T_('Money After: {0}', q), job.funds + (bid ? x.amount : -x.fee));
@@ -106,8 +106,15 @@ function mkPut(p) {
 /* A controller across the screen. Down from the views, or the shirts' filter, is the list's first player in view, and Up from the first player the
    view that is on: from those to the right no row is within the ring's reach (the review of Club 5: Down from Bids did nothing). Right from a row is Sign (or Accept, or Decline where it cannot be accepted), Left from there the row picked: the
    nearest that way would be the views above, which sit nearer the row than the buttons at the side's foot do (navMove, src/input-devices.js). */
+/* Left and Right along a row of views, or of filters: the next one, not the wide list row that sits nearer (the review of Club 6: Right from Free
+   Agents was a player). Past either end, the usual way. */
+function tabStep(el, dx, bar, cands) {
+  const row = [...bar.querySelectorAll('[data-view], [data-group]')], to = row[row.indexOf(el) + Math.sign(dx)];
+  return to && Math.abs(to.getBoundingClientRect().top - el.getBoundingClientRect().top) < 4 && cands.includes(to) ? to : null;
+}
 function mkNav(el, dx, dy, cands) {
   if (!el || !el.classList) return null;
+  if (dx && !dy && el.closest('#mk-bar')) { const to = tabStep(el, dx, $('mk-bar'), cands); if (to) return to; }
   if (dy && !dx) {
     const rows = cands.filter(c => c.classList.contains('mk-row')), top = $('mk-list').getBoundingClientRect().top, groups = [...$('mk-bar').querySelectorAll('[data-group]')];
     if (dy < 0) return el === rows[0] ? $('mk-bar').querySelector((groups.length ? '[data-group]' : '[data-view]') + '[aria-pressed="true"]') : null;

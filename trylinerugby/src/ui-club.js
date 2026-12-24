@@ -470,6 +470,7 @@ function clubMoneyTap(id) {
   return ok;
 }
 clubTap('cm-market', () => cmAt, () => { cmArmed = null; clubMarketOpen(); });
+clubTap('cm-works', () => cmAt, () => { cmArmed = null; clubWorksOpen('money'); });   // staff and the ground (Club 6)
 clubTap('cm-back', () => cmAt, () => { cmArmed = null; clubHubOpen(); });   // the hub, or at the close season its screen (clubHubOpen opens it)
 /* The close season's money (Head Coach's screen, renderHcClose, src/ui-coach.js): the money, last season's result, the contracts that have
    run out and how many of those players leave as things stand, Contracts to see them and change it, and the Market (Club 5), saying how many bids wait. Start Season says how many leave too
@@ -480,7 +481,7 @@ function clubCloseHtml(job) {
   const L = job.last, n = clubEnding(job).length, going = clubLeaving(job).length, bids = clubBids(job).length;
   return `<div class="hy-list cm-close"><ul class="ci-rows"><li class="cm-funds${job.funds < 0 ? ' red' : ''}"><span data-fit>${T_('Money')}</span><b data-fit>${clubCoin(job.funds)}</b></li>`
     + (L ? `<li><span data-fit>${T_('Previous Season')}</span><b data-fit>${clubCoin(clubLedgerNet(L), clubMoneySigned(clubLedgerNet(L)))}</b></li>` : '')
-    + (going ? `<li class="cm-going"><span data-fit>${esc(TN_(n, '{0} Ending', '{0} Ending##contracts'))}</span><b data-fit>${esc(TN_(going, '{0} Leaving', '{0} Leaving##players'))}</b></li></ul>` : `<li><span data-fit>${T_('Contracts Ending')}</span><b data-fit>${n}</b></li></ul>`) + `<div class="cm-btns"><button class="btn" id="hy-market">${T_('Market')}${bids ? `<span class="hsub">${esc(TN_(bids, '{0} Bid', '{0} Bids##for your players'))}</span>` : ''}</button><button class="btn" id="hy-money">${T_('Contracts')}</button></div></div>`;
+    + (going ? `<li class="cm-going"><span data-fit>${esc(TN_(n, '{0} Ending', '{0} Ending##contracts'))}</span><b data-fit>${esc(TN_(going, '{0} Leaving', '{0} Leaving##players'))}</b></li></ul>` : `<li><span data-fit>${T_('Contracts Ending')}</span><b data-fit>${n}</b></li></ul>`) + `<div class="cm-btns"><button class="btn" id="hy-market">${T_('Market')}${bids ? `<span class="hsub">${esc(TN_(bids, '{0} Bid', '{0} Bids##for your players'))}</span>` : ''}</button><button class="btn" id="hy-money">${T_('Contracts')}</button><button class="btn" id="hy-works">${T_('Staff & Ground')}</button></div></div>`;
 }
 /* What Start Season does to the squad, under its words: how many leave. '' with nobody leaving, or no money. */
 function clubGoHtml(job) {
@@ -490,6 +491,7 @@ function clubGoHtml(job) {
 }
 function clubCloseWire() {
   const b = $('hy-money'); if (b) b.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) clubMoneyShow('close'); });
+  const w = $('hy-works'); if (w) w.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) clubWorksOpen('close'); });   // Club 6
   const k = $('hy-market'); if (k) k.addEventListener('click', e => { if (!careerTapEarly(e, hkCloseAt)) clubMarketOpen(); });
 }
 
