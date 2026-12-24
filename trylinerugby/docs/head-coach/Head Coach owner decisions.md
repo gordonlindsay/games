@@ -106,3 +106,9 @@ After signings went live (24 December 2026):
 - **Reputation:** better facilities add to the club's reputation and make signings easier.
 - **The ground in 3D:** once the mechanics are set, with flags in the club's own colours (never a country's, never a crest).
 - **A picture of the ground:** stadium and facility upgrades have a picture that shows progress, with a trophy cabinet, as players like to see their world evolve.
+
+## Answers of 24 December 2026
+
+- **Club history first:** the records, the Hall of Fame and the season-end paper come before Club 6. The wireframes were approved as drawn.
+- **Watch, later:** a Decisions setting for how much plays itself (full auto, key moments, or moments as decisions). Watch's "Key Moments" speed becomes "Highlights" with it. Layout approved, to be built after club history and Club 6.
+- **Lineouts from a corner kick** stay at 86%.
