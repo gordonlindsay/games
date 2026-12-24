@@ -689,6 +689,23 @@ Each item below is one pull request. I merge each one only after its checks are 
 - In a Tickets tab in Staff & Ground, and a Tickets button beside Money on the club's card. The header's "Crowd / Holds" is now "Capacity".
 - Save: `tix` (0 or 2; none is Normal).
 
+### Penalty calls (24 Dec 2026)
+- In Watch, for a club and a nation: at a penalty you win the match can wait for Posts (in range, with its chance), Corner or Tap. The assistant's call is marked.
+- Decisions, a slider over Tactics, moved at any time and remembered:
+
+  | Setting | Asks |
+  |---|---|
+  | Full Auto | never |
+  | Key Moments (the default) | penalties in kicking range with seven points or fewer in it, about 16 a season |
+  | Every Moment | every penalty you win, about 40 a season |
+
+- The assistant's call is what the side does anyway, so taking it every time, never being asked, or Finish Now is exactly Instant. A call is not a tactics change.
+- Tap: a line break is likelier on the next phase, and one in ten is lost at once.
+- What it is worth between equal sides, over the assistant, in 100 matches: the best calls found about 6, always Corner about 5, always Tap about 3, always Posts about 1 fewer. The owner kept lineouts at 86%, which is what makes Corner strong.
+- On a half's last play a kick is the end of it, and the button says so. Tap plays on.
+- Kids: never asked, no slider. Watch's Key Moments speed is now Highlights.
+- Save: `live.w.cl`, only the calls that differ from the assistant's; `settings.calls`.
+
 ### Key paths
 - Repo (read only for this plan): /Users/gordon/Claude Files/games-hc2/trylinerugby
 - iPhone rewrite and its check: /Users/gordon/Claude Files/games-hc2/app/scripts/standalone.mjs and check-standalone.mjs

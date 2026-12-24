@@ -24,7 +24,7 @@
 //      till Resume, as Play does, a page hidden or left saving the checkpoint at the event shown; nothing changes at the break or full
 //      time. A score is shown for a beat before what comes at its moment (a try before its conversion, the line break that scored, a
 //      penalty goal or miss before the next kick, golden point's call, the last play before the whistle, each phase played on past a
-//      half's hooter, where the model's clock has stopped), and a kick to touch half a beat before its lineout, at Key Moments, Normal and
+//      half's hooter, where the model's clock has stopped), and a kick to touch half a beat before its lineout, at Highlights, Normal and
 //      Fast: the ticker on it, the scorer's dot over the line, the crowd up
 //   8. no substitutions offered anywhere: nothing on the screen, in its markup or in its words
 //   9. Kids: Watch with the half-time talk and no Tactics; no plan taken; no start counted for growth
@@ -47,7 +47,7 @@ globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memo
 { let now = Date.UTC(2026, 11, 22); Date.now = () => (now += 997); }
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x));
-const st = D.settings(); st.played = 99; st.kids = false; st.diff = 1;
+const st = D.settings(); st.played = 99; st.kids = false; st.diff = 1; st.calls = 0;   // Full Auto: a match watched with no input (its penalty calls: tools/coach-calls.mjs)
 const t0 = performance.now(), secs = () => Math.round((performance.now() - t0)/100)/10 + 's';
 /* The card as the player sees it, and the job, with Watch's own marks taken out (the layer pressed, the starts under Watch, the card's
    Finished Without You and its talk), so Watch and Instant can be compared. */
@@ -352,7 +352,7 @@ const until = (f, max = 20000) => { for (let i = 0; i < max && U.watchState() &&
 {
   const look = {}, worst = {}, least = {}, need = { try:0.8, goal:0.8, wide:0.8, golden:0.8, break:0.4, whistle:0.4, hooter:0.4 }, pens = {}, left = {};
   // a kick to touch and its lineout come at one moment in the model, so the line was drawn over in the same frame (the review of PR 80: 1,618
-  // of 1,618 never on the screen): half a beat on it, 0.8s at Key Moments and Normal, 0.5s at Fast
+  // of 1,618 never on the screen): half a beat on it, 0.8s at Highlights and Normal, 0.5s at Fast
   const needs = (kind, speed) => kind === 'touch' ? (speed === 'fast' ? 0.5 : 0.8) - 1e-6 : need[kind];
   // past a half's hooter the model's clock stops at the half's end (its last play fitted in, hcmShare), so every phase played on after that
   // comes at one moment: eight carries and the try they made, all in one frame (the second review: 29 of 200 Tests showed a phase there for
@@ -494,7 +494,7 @@ await (async () => {
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}/`;
-  const SAVE = { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } };
+  const SAVE = { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, calls:0, played:5, drillSeen:['tag', 'egg', 'circle', 'cones', 'pass', 'kick', 'defend', 'tackle', 'scrum', 'back'] } };
   const open = async (w, h, o = {}) => {
     const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:o.dpr || 1, isMobile:!o.mouse, hasTouch:!o.mouse, serviceWorkers:'block', reducedMotion:o.calm ? 'reduce' : 'no-preference' });
     const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));

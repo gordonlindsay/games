@@ -27,6 +27,12 @@
    None at all is the Instant match. Watch logs its levers by e instead of t ({ e, h, side, plan } and { e, side, row }): due from the
    first phase after e events, so every event already shown stands as it was, and counted in h, the half it was made in.
 
+   ask: a penalty side a wins is its coach's to call (the owner, 24 Dec 2026; src/coach-watch.js): ask(e, call, now) with e the events so far (the penalty
+   the last) and call what is offered, { a, g, m, z }: a the call the side makes itself ('posts' or 'corner', drawn as ever), g a kick at
+   goal's odds in hundredths (0 out of range), m the metres a kick to touch gains, z true when any kick is the half's last play; now: { x, d (ahead by), t }. It answers
+   'posts', 'corner' or 'tap' (run from there: HCM.tap), or nothing for the side's own. The same call rides on the penalty's event. With
+   none asked, or a's every time, the match is Instant's, draw for draw.
+
    It returns { score, tries, events, deeds, pom, golden, seed }:
    - score and tries by side (a first);
    - events: the whole match in order, one for each phase and moment, each { t, h, k, s, n, x } and sometimes d: t the share of the match
@@ -77,6 +83,7 @@ const HCM = {
   gain:{ base:3, spread:5, per:0.1, min:-2, max:12 },    // a tackle's metres
   to:{ base:-2.85, crunch:0.35 },                      // a turnover at the breakdown: logit; Crunch on the tackler
   pen:{ base:-2.8, range:52, shot:0.85, goal:0.65, per:0.55, far:0.035, boot:0.1, touch:18 },   // a penalty either way: logit; a shot at goal from here (metres), its chance taken; a goal's logit, a pip of Kicking's, a metre's cost, Long Boot's; a kick to touch's metres
+  tap:{ lb:1.4, lost:0.1, dt:0.0155 },                    // a penalty run from the mark (only ever a coach's call): the next phase's line break (logit), lost at once this often, its clock
   conv:{ base:0.5, per:0.06, boot:0.02 },              // a conversion: simMatch's own odds (0.5 + 0.06 a pip of Kicking) and Long Boot's
   brk:{ pack:0.5, hands:0.5 },                         // the breakdown and the set pieces: the packs' Power and the sides' Handling, each a share of a pip
   lineout:0.86, scrum:0.9,                             // the throwing side keeps a lineout, the feeding side a scrum, this often (shaded by the packs' Power)
@@ -86,7 +93,7 @@ const HCM = {
   gap:[0.77, 0.85, 1.68, 0.92, 0.5],                    // each ability's gap between the sides as it counts (hcmFit), in HC_KEYS order
   levers:2,                                            // tactics changes a half for each side (Stage 5)
 };
-const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
+const HCM_KINDS = ['ko', 'tackle', 'break', 'error', 'turnover', 'kick', 'scrum', 'lineout', 'penalty', 'tap', 'touch', 'try', 'conv', 'miss', 'goal', 'wide', 'out', 'half', 'full', 'golden'];
 /* The plans Stage 5's Tactics offers (CPU_PLANS' own names, src/opposition.js), each a trade-off that nets out (G4: held all match by one
    of two equal sides, each wins within half a point of Balanced at 4 a pip and within a point at 3 and 5, tools/coach-model.mjs): a lift
    and its cost, in logits on the contests above (lb a line break, err a knock-on, to a turnover), kick the chance of a kick for territory
@@ -169,7 +176,7 @@ function modelMatch(a, b, o = {}) {
   const score = pts0(o.score), tries = pts0(o.tries);   // a Test finished from a checkpoint starts from its score
   for (const s of [0, 1]) for (let n = 1; n <= HC.xi; n++) deeds[s + '-' + n] = { team:s, n, tries:0, tackles:0, goals:0, breaks:0, turnovers:0, carries:0, metres:0, errors:0 };
   const D = (s, n) => deeds[s + '-' + n];
-  let h = 1, c = 0, att = 0, x = 0, li = 0;   // x: metres from the side on the ball's own line
+  let h = 1, c = 0, att = 0, x = 0, li = 0, hoot = 1, tapped = 0;   // x: metres from the side on the ball's own line
   const absX = () => Math.round(att === 0 ? x : 100 - x);
   const ev = (k, s, n, more) => { const e = { t:Math.round(hcmShare(h, c, gold)*10000)/10000, h, k, s, n, x:absX() }; if (more) Object.assign(e, more); events.push(e); return e; };
   const pick = (w, extra) => { let sum = 0; for (let i = 0; i < HC.xi; i++) sum += w[i]*(extra && i < 3 ? extra : 1); let r = R()*sum; for (let i = 0; i < HC.xi; i++) { r -= w[i]*(extra && i < 3 ? extra : 1); if (r < 0) return i; } return HC.xi - 1; };
@@ -197,13 +204,13 @@ function modelMatch(a, b, o = {}) {
     c += HCM.dt.set;
   };
   const turnOver = () => { att = 1 - att; x = clamp(100 - x, 5, 95); };
-  // a goal kick by side s's kicker from x metres out (x from his own line); true when it goes over
-  const goalKick = (s, conv, at) => {
+  // a goal kick by side s's kicker from x metres out (x from his own line): its odds, and true when it goes over
+  const goalOdds = (s, conv, at) => {
     const S = sides[s], kick = S.ab[3][S.k - 1] - fat(S, S.k - 1)*0.5, boot = S.boot[S.k - 1];
-    const p = conv ? clamp(HCM.conv.base + HCM.conv.per*kick + (boot ? HCM.conv.boot : 0), 0.05, 0.97)
+    return conv ? clamp(HCM.conv.base + HCM.conv.per*kick + (boot ? HCM.conv.boot : 0), 0.05, 0.97)
       : HCM_SIG(HCM.pen.goal + HCM.pen.per*(kick - 3) - HCM.pen.far*Math.max(0, 100 - at - 22) + (boot ? HCM.pen.boot : 0));
-    return R() < p;
   };
+  const goalKick = (s, conv, at) => R() < goalOdds(s, conv, at);
   const tryScored = (n, golden) => {
     const s = att; score3(s, n, 'try', 5); ev('try', s, n + 1, { p:5 });
     if (golden) return true;
@@ -215,8 +222,8 @@ function modelMatch(a, b, o = {}) {
   // one phase for the side on the ball: 'on' to go on, 'dead' for a dead ball (it may end a half past its hooter), 'score' for a score
   const phase = () => {
     const s = att, A = sides[s], B = sides[1 - s], P = A.plan;
-    const zone = P.zone || HCM.kick.zone;
-    if (x < zone && R() < HCM.kick.p*(P.kick || 1)) {                       // a kick for territory: the ball to the other side
+    const zone = P.zone || HCM.kick.zone, run = tapped; tapped = 0;
+    if (!run && x < zone && R() < HCM.kick.p*(P.kick || 1)) {                       // a kick for territory: the ball to the other side
       const f = HCM.kick.by - 1, kick = A.ab[3][f] - fat(A, f)*0.5;
       const edge = P.cover ? P.cover*(HCM.kick.per*(kick - (B.ab[3][f] - fat(B, f)*0.5)) + HCM.kick.boot*((A.boot[f] ? 1 : 0) - (B.boot[f] ? 1 : 0))) : 0;   // the other side's cover against a better boot
       const gain = HCM.kick.gain + HCM.kick.per*(kick - 3) + (A.boot[f] ? HCM.kick.boot : 0) + (P.gain || 0) - edge + (R() - 0.5)*HCM.kick.spread;
@@ -232,7 +239,7 @@ function modelMatch(a, b, o = {}) {
     const d = 0.5*(W[2]*dPace + W[3]*dPower + W[4]*dHands) + 0.5*(W[2]*B.mean[0] + W[3]*B.mean[1] + W[4]*B.mean[2] - ftb);
     D(s, ci + 1).carries++;
     c += HCM.dt.phase;
-    if (R() < HCM_SIG(HCM.lb.base + HCM.k*(q - d + home) + (A.burst[ci] ? HCM.lb.burst : 0) + (A.handoff[ci] ? HCM.lb.handoff : 0) + (P.lb || 0))) {   // a line break
+    if (R() < HCM_SIG(HCM.lb.base + HCM.k*(q - d + home) + (A.burst[ci] ? HCM.lb.burst : 0) + (A.handoff[ci] ? HCM.lb.handoff : 0) + (P.lb || 0) + run)) {   // a line break
       const gain = Math.max(8, HCM.lb.gain + R()*HCM.lb.spread + HCM.lb.per*(pace - dPace));
       D(s, ci + 1).breaks++;
       if (x + gain >= 100) {
@@ -267,8 +274,19 @@ function modelMatch(a, b, o = {}) {
     const pFor = HCM_SIG(HCM.pen.base + 0.5*HCM.k*packs), pAgainst = HCM_SIG(HCM.pen.base - 0.5*HCM.k*packs);
     if (r < pTo) { D(1 - s, di + 1).turnovers++; ev('turnover', 1 - s, di + 1, { d:ci + 1 }); turnOver(); return 'dead'; }
     if (r < pTo + pFor) {                                                    // their penalty: a shot at goal, else to touch
-      ev('penalty', s, ci + 1, null); c += HCM.dt.pen;
-      if (x >= HCM.pen.range && R() < HCM.pen.shot) {
+      const pe = ev('penalty', s, ci + 1, null), c1 = c; c += HCM.dt.pen;
+      const near = x >= HCM.pen.range; let call = near && R() < HCM.pen.shot ? 'posts' : 'corner';
+      if (s === 0) {                                                         // yours to call: what is offered rides on the event
+        pe.call = { a:call, g:near ? Math.round(100*goalOdds(s, false, x)) : 0, m:Math.round(Math.min(95, x + HCM.pen.touch) - x), z:c >= hoot };
+        const said = o.ask ? o.ask(events.length, pe.call, { x, d:score[0] - score[1], t:pe.t }) : null;
+        if (said === 'corner' || said === 'tap' || (said === 'posts' && near)) call = said;
+      }
+      if (call === 'tap') {                                                  // run from the mark: the next phase with the other side still getting back
+        c = c1 + HCM.tap.dt; ev('tap', s, 4, null);
+        if (R() < HCM.tap.lost) { D(1 - s, di + 1).turnovers++; ev('turnover', 1 - s, di + 1, { d:4 }); turnOver(); return 'dead'; }
+        tapped = HCM.tap.lb; return 'on';
+      }
+      if (call === 'posts') {
         const at = x;
         if (goalKick(s, false, at)) { score3(s, A.k - 1, 'pen', 3); ev('goal', s, A.k, { p:3 }); return 'score'; }
         ev('wide', s, A.k, null); turnOver(); x = 22; return 'dead';
@@ -289,7 +307,7 @@ function modelMatch(a, b, o = {}) {
   };
   // a period: kicked off by side ko, played to its hooter (end, in the clock) and on until the ball is dead
   const period = (ko, end, c0 = 0) => {
-    c = c0; kickOff(ko);
+    c = c0; hoot = end; tapped = 0; kickOff(ko);
     for (let guard = 0; guard < 400; guard++) {
       pull();
       if (c >= end && score[att] > score[1 - att] && h < 3) { ev('out', att, sides[att].k, null); return; }   // ahead at the hooter: kicked out
