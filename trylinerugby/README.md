@@ -1899,7 +1899,18 @@ Controllers need HTTPS or localhost (the Gamepad API is off on an insecure page)
 | Right, right | Dummy, right | The same, the other way | |
 
 - **How it is read.** A push is the stick past 0.65 within about 37 degrees of a direction. The first may last 0.22s at most and the second must start within 0.25s of it, with the stick eased between them. The thumb may lift between the two. A key or d-pad button is a push while it is down. A direction held, a swerve through forward and a slow weave are steering. The same side again by way of forward (left, on, left) is still two pushes.
-- **A thumb on the glass** is read from where it last rested, not from the ring: the ring follows a long flick, so the thumb back where it began read as pushed the other way, and one 95px flick left made a Side Step to the right. A flick counts only from a thumb that had settled (0.08s within 14px, `thumb`). From 45 to 120px, starting in the middle or held forward, 2,520 flicks made no wrong move, where 450 did before; about 2 in 100 do nothing. Steering is as it was.
+- **A thumb on the glass** is read from two places at once: where it is held, and the ring's middle, as it was before these flicks dragged it (`runThumb`, `MOVES.run.thumb`). Read from the ring alone, which follows a long flick, one 95px flick left made a Side Step to the right; read only from where the thumb was held, a thumb eased back to the middle made the wrong move or none (the two reviews of 24 Dec 2026). Going from one place to the other is easing off or running on, never a push, unless the thumb goes 8px beyond. A flick counts only from a thumb at rest. Steering is as it was.
+
+  Measured over 13,392 thumbs (held forward, right, left, diagonally, after a drift or just down; pushes of 45 to 110px, 50 to 110ms a leg, at 30 to 120Hz; Adults and Kids), next to the ring alone (01ba4c3):
+
+  | | Ring alone | Now |
+  |---|---|---|
+  | From the middle, 45 to 85px: right / wrong / nothing | 96.9 / 0 / 3.1% | 96.6 / 0 / 3.4% |
+  | From the middle, 110px | 46.6 / 26.7 / 26.7% | 99.1 / 0 / 0.9% |
+  | From where it is held, 45 to 85px | 28.3 / 12.6 / 59.1% | 86.3 / 0 / 13.7% |
+  | From where it is held, 110px | 29.6 / 36.8 / 33.6% | 99.2 / 0 / 0.8% |
+
+  Most of what does nothing is a short pull that ends just in the middle, which could be either. Steering by thumb sets off at most 0.2 moves a match, 0.7 weaving hard (2.5 and 3.7 on the ring alone).
 - **One at a time.** 1.5s between moves, whichever they are. He runs on with the pace he had before the pushes.
 - **Who has them.** Every level and every mode you carry the ball in (the owner, the same day: "Implement those controls for all"). Minis is tag rugby, so it has no Hand-Off ("Ok yes minis no handoff"): down twice does nothing there, at no cost, and How to Play and the hints leave it out. The Skill Games the youngest play with tags have none either. On Kids and Minis the first push may last 0.30s and the gap 0.40s, and every cost is halved (`mild`). Under rules with no fend (Junior in `src/data.js`, which no match plays yet) the Hand-Off is a gentle one: it keeps the nearest man off for 0.6s and nobody falls. The CPU makes none of them; its own step, its Hard dummy and the fend that happens by itself are as they were. In Two Player no draw ever wrong-foots the man the other player runs.
 - **A steadier runner.** The old flick went off by itself about 20 times a match whenever a runner swerved near a tackler. Without it a player who makes no move would lose more often, so a computer-run defender's tackle on your ringed carrier now holds x0.87 as often (`feet`; x0.95 on Kids and Minis, whose thumbs rarely set the old flick off).

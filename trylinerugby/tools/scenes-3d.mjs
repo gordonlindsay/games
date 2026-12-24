@@ -83,6 +83,12 @@ function ruck(won, o = {}) {
   Object.assign(a[0], { x, y, down:1 }); Object.assign(b[0], { x:x - 1, y:y + 1, down:0.5 }); Object.assign(m.ball, { state:'held', carrier:won ? b[1] : a[1] });
   return { m, s:{ team:1, x, y, tackler:b[0], dom:!!o.dom } };
 }
+// tag rugby puts no arm out (24 Dec 2026): the same moment under Minis rules is the same picture but for the fend
+for (const [kind, out, res, arm] of [['past', 'broken', 'late', true], ['tackle', 'missed', 'late', true], ['past', 'break', 'perfect', false]]) {
+  const m = open(0), c = cutOf(kind, 0, 1), set = judge(c, out, res), shot = () => { let s = ''; for (let t = c.tk; t < c.tk + 0.3; t += 0.05) s += frame(c, t).F.men.map(q => [...q.bones].map(v => v.toFixed(3)).join()).join('|'); return s; };
+  for (let t = 0; t <= c.tk + 0.35; t += 1/60) { set(t); frame(c, t); }
+  const was = m.rules, a = shot(); m.rules = { ...was, id:'minis' }; const b = shot(); m.rules = was; ok(shot() === a && (a !== b) === arm, `${kind}, ${out}: ${arm ? 'the arm that comes out for an adult stays in for Minis' : 'with no fend in it, nothing changes for Minis'}`);
+}
 for (const won of [true, false]) for (const y of [2, 30, 51, 68]) {
   const { m, s } = ruck(won, { y, dom:true }), calls = rndCalls(), was = JSON.stringify(m.players.map(p => [p.x, p.y, p.down])), G = X.ruck(s, won), name = `a ruck ${won ? 'stolen' : 'held'}, ${y} m across`; ok(G, name + ': shown');
   let last = null, jump = 0, F = null; ok(!won || G.thief === m.ball.carrier, `${name}: the thief is the man the engine gave it to`);

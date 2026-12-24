@@ -207,7 +207,7 @@ export const getPastBefore = fn => (...a) => { const X = T.contact && T.contact.
    every match the bot plays moves: its swerves no longer make Side Steps. flickInputs() turns MOVES.run off for the rest of the process, what
    MOVES='{"run":{"on":false}}' gives, which is c23dc3a draw for draw (tools/running-moves.mjs section 8). A tool whose pins are older calls
    it first, so each pin holds as it was taken and none was re-pinned. The game as it ships is pinned in tools/running-moves.mjs. */
-export const flickInputs = () => { const X = T.contact && T.contact.MOVES && T.contact.MOVES.run; if (X) X.on = false; };
+export const flickInputs = () => { const X = T.contact && T.contact.MOVES && T.contact.MOVES.run, H = T.traits && T.traits.TRAIT && T.traits.TRAIT.handoff; if (X) X.on = false; if (H && 'minis' in H) H.minis = true; };   // and the Hand-Off star back in Minis, with its Fend: the same pins are older than its going too
 // The old one-player fingerprints predate team tactics and adaptive cover. Restore those
 // match options after the UI starts a pinned match, before the first tick. Each new match sets its own options.
 export function historicalOpposition() {

@@ -78,7 +78,7 @@ function runGoose(c, r) {
   }
   sfx('trip', 0.6); artStepped(c, 1, 'goose'); buzz(15, c.team);
   if (n) st('gooseWon' + c.team);
-  if (n || pressure(c) >= MOVES.dummy.range[1]) tag(K_('Goose Step'), c.x, c.y); else tag(K_('Not Fooled'), c.x, c.y);   // always a word: the Top camera's men have no leg to see it by
+  if (n || !runMen(c, MOVES.dummy.range[1], o => !ringed(o)).length) tag(K_('Goose Step'), c.x, c.y); else tag(K_('Not Fooled'), c.x, c.y);   // always a word: the Top camera's men have no leg to see it by. A man the other player runs is never fooled by a draw, so he is no failure
 }
 const paceOf = t => M.nat[t].pace;
 function runStep(c, r) {
@@ -132,7 +132,7 @@ function runKeyDir(inp, code, d) {                         // a direction key in
 function runStart(G, dir, key) {                           // a push begins: the second of a pair, or a new first one. Returns the pair
   if (G.cur) runEnd(G);
   const a = G.last, hit = a && a.key === !!key && a.t1 - a.t0 <= runTime('tap') && G.t - a.t1 <= runTime('gap') ? a.dir + dir : null;
-  const pair = hit && RUN_PAIR[hit] ? hit : null; G.past = a;
+  const pair = hit && RUN_PAIR[hit] && (!G.touch || G.home) ? hit : null; G.past = a; G.home = false;
   G.cur = { dir, t0:G.t, t1:0, key:!!key, code:key || null, used:!!pair || (G.touch && !G.arm) }; G.last = null; G.arm = false;
   return pair;
 }
@@ -152,20 +152,62 @@ function runFeed(G, F, R) {                                // one stick sample, 
   G.rest = false;
   return pair;
 }
-/* The thumb on the glass, read from where it was last at rest and not from the ring: the ring follows a long flick (onStickMove), so the
-   thumb back where it began read as pushed the other way, and one long flick was a Side Step to the wrong side (24 Dec 2026). bx, by is the
-   rest: where the thumb came down, where it was as the carry began, or where it has since stayed within `still` px for longer than a push may
-   last. A first push counts only from a thumb that had settled there (arm), so a weave, which never settles, is steering. */
-function runThumb(inp, G, fresh) {
-  const K = MOVES.run.thumb, x = inp.px, y = inp.py;
-  if (fresh || G.no !== inp.grabs) { G.no = inp.grabs; if (fresh) { inp.bx = x; inp.by = y; } G.sx = inp.bx; G.sy = inp.by; G.st = 0; G.near = 0; G.arm = !fresh; }
-  if (hyp(x - G.sx, y - G.sy) > K.still) { G.sx = x; G.sy = y; G.st = 0; } else G.st += stepGap;
-  if (G.st > runTime('tap') && hyp(G.sx - inp.bx, G.sy - inp.by) > K.still) { inp.bx = G.sx; inp.by = G.sy; G.cur = G.last = null; }   // held there: that is where he rests it now
-  G.near = hyp(x - inp.bx, y - inp.by) <= K.still ? G.near + stepGap : 0;
-  if (G.near >= K.settle) G.arm = true;
-  const dx = x - inp.bx, dy = y - inp.by, m = Math.max(STICK_R, hyp(dx, dy));
-  return { x:dx/m, y:dy/m };
+/* The thumb on the glass (24 Dec 2026). The ring follows a long flick (onStickMove), so read from the ring the thumb back where it began was
+   pushed the other way, and one long flick left was a Side Step right. It is read from two places at once, and either may make the pair:
+   - H, where he holds it: where the thumb came down, where it was as the carry began, or where it has since stayed within `still` px for
+     longer than a push may last;
+   - R, the ring's middle as it was before these flicks dragged it, where How to Play draws the pushes from.
+   Going from one to the other is easing off, or running on, and never a push, unless the thumb goes `past` px beyond. A thumb that stops in the
+   middle holds it there. A first push counts only from a thumb at rest: settled there, or eased back to the middle from a hold. A weave is
+   never at rest, so it is steering. Returns the pair. */
+function runThumb(inp, G, fresh, pk, dirs) {
+  const K = MOVES.run.thumb, tap = runTime('tap'), x = inp.px, y = inp.py, far = (a, b) => hyp(a.x - b.x, a.y - b.y), reader = arm => ({ touch:true, arm, home:arm, out:0, rest:true, cur:null, last:null, t:0 });
+  let A = G.thumb;
+  if (fresh || !A || A.no !== inp.grabs) {
+    if (A) runLift(G); const was = fresh || !A ? null : A.h.last || A.r.last;   // off the glass and on again: a push made before it still counts as the first
+    const R = { x:inp.ox, y:inp.oy }, H = fresh ? { x, y } : { x:inp.bx, y:inp.by };
+    A = G.thumb = { no:inp.grabs, H, R, S:{ ...H }, st:0, atH:0, atR:0, off:fresh && far(H, R) > K.still ? 9 : 0, h:reader(!fresh), r:reader(!fresh) };
+    A.h.last = A.r.last = was;
+  }
+  const P = { x, y }, ring = { x:inp.ox, y:inp.oy }, left = () => { A.old = A.H; A.oldT = G.t; };
+  if (far(P, A.S) > K.still) { A.S = P; A.st = 0; } else A.st += stepGap;
+  if (A.st > tap && far(A.S, A.H) > K.still) { left(); A.H = P; A.h = reader(false); A.r = reader(false); A.atH = 0; }      // held here now, and what the middle read of the way here was no push
+  if (far(P, A.H) <= K.still) { A.atH += stepGap; A.offH = 0; } else { A.atH = 0; A.offH = (A.offH || 0) + stepGap; }
+  if (A.atH >= K.settle) A.h.arm = true; else if (A.offH > tap) A.h.arm = false;
+  A.away = A.atH || A.atR ? 0 : (A.away || 0) + stepGap;
+  if ((A.st > tap || A.away > tap) && far(ring, A.R) > 1 && far(P, ring) > K.still) { A.R = ring; A.r = reader(false); A.off = 9; }   // a hold or a long pull, no flick: the middle is where the ring is now
+  if (far(P, A.R) <= K.still) {
+    A.atR += stepGap;
+    if (A.off > tap || A.atR >= K.settle) A.r.arm = true;
+    if (A.atR >= K.stop) { A.off = 0; if (far(A.H, A.R) > K.still) { left(); A.H = { ...A.R }; A.h = reader(true); } }
+  } else { if (A.atR) A.off = 0; A.atR = 0; A.off += stepGap; if (A.off > tap) A.r.arm = false; }
+  inp.bx = A.H.x; inp.by = A.H.y;
+  const read = (g, O, Q, p) => {                           // where p is from O, as the stick would have it; nothing on the way to Q
+    const dx = p.x - O.x, dy = p.y - O.y, m = hyp(dx, dy), q = far(O, Q); g.t = G.t;
+    g.out = Math.max(g.out, m); if (m <= Math.max(K.still, g.out*0.35)) { g.home = true; g.out = m; }   // back where these pushes start from, near enough for how far out it went
+    if (q > K.still && m > 0) { const a = (dx*(Q.x - O.x) + dy*(Q.y - O.y))/q; if (a >= MOVES.run.cone*m && a < q + K.past) { if (g === A.r && a > q - K.still && !A.over) A.to = { t0:A.to ? A.to.t0 : G.t, t1:G.t, x:dx/m, y:dy/m, arm:A.to ? A.to.arm : g.arm }; return runFeed(g, 0, 0); } }
+    if (g === A.r && m > K.still) { A.to = A.wait = null; A.over = true; }   // further, or another way: a push of its own, all the way back
+    const w = dirs({ x:dx/Math.max(STICK_R, m), y:dy/Math.max(STICK_R, m) }); return runFeed(g, w.x, w.y);
+  };
+  /* From the middle to H and back again: a push up, say, by a thumb that had been held forward. The way back tells it from running on, so it
+     counts then: at once as the first of a pair, and as the second when the thumb has stopped in the middle (a pull back from H goes on) */
+  const there = () => {
+    const g = A.r, to = A.to; if (far(P, A.R) > K.still) return; A.over = false; if (!to) return; A.to = null; if (g.cur || to.t1 - to.t0 > tap) return;
+    const w = dirs(to), C = MOVES.run.cone, dir = w.x >= C ? 'u' : w.x <= -C ? 'd' : w.y >= C ? 'r' : w.y <= -C ? 'l' : null, was = g.last; if (!dir) return;
+    if (was) { if (RUN_PAIR[was.dir + dir] && was.t1 - was.t0 <= tap && to.t0 - was.t1 <= runTime('gap')) A.wait = was.dir + dir; g.last = null; }
+    else if (to.arm) { g.last = { dir, t0:to.t0, t1:to.t1, key:false }; g.arm = false; }
+  };
+  // resting in the middle: only the middle is read, and where he held it until a second ago is still the other place (a phone that stalls makes a pull back to the middle look like a rest there)
+  const mid = far(A.H, A.R) <= K.still, Q = mid && A.old && G.t - A.oldT < K.keep ? A.old : A.H;
+  let a = null, b = null;
+  if (pk && pk.at && far(pk.at, P) > 0.15*STICK_R) { a = mid ? null : read(A.h, A.H, A.R, pk.at); b = read(A.r, A.R, Q, pk.at); }   // a flick over between two steps: its furthest point first
+  a = (mid ? null : read(A.h, A.H, A.R, P)) || a; b = read(A.r, A.R, Q, P) || b; there();
+  if (!a && !b && A.wait && A.atR >= K.settle) { b = A.wait; A.wait = null; }
+  if (!a && !b) return null;
+  for (const g of [A.h, A.r]) { g.last = null; if (g.cur) g.cur.used = true; }
+  return a && b && a !== b ? null : a || b;
 }
+function runLift(G) { const A = G.thumb; for (const g of [A.h, A.r]) { g.t = G.t; runEnd(g); } }   // the thumb off the glass ends its push
 function runGesture(t) {                                   // one human side, once a step, in gestureStep's place
   const inp = inputOf(t), c = ctrlOf(t), b = M.ball, S = sideOf(t); let pk = inp.pk;
   inp.pk = null; inp.latPeak = null;
@@ -175,10 +217,11 @@ function runGesture(t) {                                   // one human side, on
   if (!carrying) { G.who = null; return; }
   const d = dirOf(t), fresh = G.who !== c || G.n !== M.stepN - 1, tn = stickTurn(inp.seat), turn = p => (tn ? { x:-p.y*tn, y:p.x*tn } : p);
   G.touch = inp.stickId != null && !inp.keys.size;
-  const j = G.touch ? turn(runThumb(inp, G, fresh)) : inp.world();
-  if (fresh) {                // a new carry: whatever is already pushed or held is where he starts from, never a tap
+  const j = inp.world(), stick = !inp.keys.size && !G.touch;
+  if (G.thumb && inp.stickId == null) runLift(G);
+  if (fresh) {                                             // a new carry: whatever is already pushed or held is where he starts from, never a tap
     G.who = c; pk = null; G.last = null; G.cur = null; G.V.length = 0; G.keys = new Set(inp.keys);
-    if (!inp.keys.size) runFeed(G, j.x*d, j.y*d);
+    if (stick) runFeed(G, j.x*d, j.y*d);
     if (G.cur) G.cur.used = true;
   }
   G.n = M.stepN;
@@ -186,7 +229,8 @@ function runGesture(t) {                                   // one human side, on
   let pair = null;
   for (const code of G.keys) if (!inp.keys.has(code)) { G.keys.delete(code); if (G.cur && G.cur.code === code) runEnd(G); }
   for (const code of inp.keys) if (!G.keys.has(code)) { G.keys.add(code); const dir = runKeyDir(inp, code, d); if (dir) pair = runStart(G, dir, code) || pair; }
-  if (!inp.keys.size) {
+  if (G.touch) pair = runThumb(inp, G, fresh, pk, p => { const q = turn(p); return { x:q.x*d, y:q.y*d }; });
+  else if (stick) {
     if (pk && hyp(pk.x, pk.y) > hyp(j.x, j.y) + 0.15) { const q = turn(pk); pair = runFeed(G, q.x*d, q.y*d); }   // a flick over between two steps: its furthest point first, then where the thumb is now
     pair = runFeed(G, j.x*d, j.y*d) || pair;
   }
