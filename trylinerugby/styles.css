@@ -3365,6 +3365,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .cb-board > .cb-cash{grid-column:1 / -1;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;min-height:44px;padding:6px 10px;font:inherit;color:inherit;text-align:left;cursor:pointer;border:1px solid var(--rule)}
 .cb-board > .cb-cash::after{content:'\203A';margin-left:auto;font-size:1.3em;line-height:1;opacity:.7}
 .cb-cash b{min-width:0;white-space:nowrap}
+.cb-board > .cb-cash:has(+ .cb-tix){grid-column:1}
+.cb-board > .cb-cash.cb-tix{grid-column:2}
 .oc{font-style:normal;white-space:nowrap}   /* the club's money: the gold coin, then the amount (clubCoin, src/club-money.js) */
 .oc svg{display:inline-block;width:.95em;height:.95em;margin-right:.22em;vertical-align:-.1em}
 .btn.primary .oc circle:first-child{fill:var(--flood-ink)}   /* on the gold button a dark rim, or the coin is lost in it */
@@ -3584,6 +3586,19 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .wk-rep .lbl{min-width:0}
 .wk-ask{color:var(--chalk-dim);font:700 13px/1.25 var(--body)}
 @media (orientation:landscape) and (max-height:480px) and (min-width:540px){ .wk-look{flex:1 1 0;min-height:0} .wk-case{padding:7px 10px;gap:5px;overflow:hidden} .wk-case .wk-cab{flex:0 1 auto} }
+.wk-tix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+.wk-tix[hidden]{display:none}
+.wk-price{display:flex;flex-direction:column;gap:0;min-width:0;min-height:44px;padding:8px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--chalk);text-align:left;cursor:pointer}
+.wk-price[aria-pressed="true"]{border-color:var(--flood);box-shadow:inset 0 0 0 1px var(--flood)}
+.wk-pn{overflow:hidden;padding-bottom:6px;font:900 26px/1.05 var(--display);text-align:center;text-transform:uppercase;white-space:nowrap}
+.wk-tl{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;min-height:30px;padding:4px 0;border-top:1px solid var(--rule);font:700 13px/1.15 var(--body)}
+.wk-tl > span{min-width:0}
+.wk-tl > b{flex:none;font-weight:800;white-space:nowrap}
+.wk-tl .up{color:var(--flood)}
+.wk-tl .down{color:var(--alert)}
+.wk-for{grid-column:1 / -1;margin:0;white-space:nowrap}
+@media (orientation:landscape) and (max-height:480px) and (min-width:540px){ .wk-tix{gap:8px 10px} }
+@media (max-width:539px){ .wk-tix{gap:6px} .wk-price{padding:8px 6px} .wk-tl{flex-direction:column;align-items:flex-start;justify-content:center} }
 @media (orientation:portrait) and (max-width:700px){ .hy-list.cm-close{grid-template-columns:minmax(0,1fr)} .cm-close .cm-btns .btn{flex:1 1 0;min-width:0} }
 @media (orientation:landscape) and (min-width:701px){ #s-club-money .head{flex-wrap:nowrap} }
 @media (max-width:539px){ .wk-look{grid-template-columns:1fr} .wk-two{flex:none;height:92px} }
