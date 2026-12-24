@@ -3569,7 +3569,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .wk-head b{line-height:1}
 .wk-head b{font:900 20px/1.1 var(--display);text-transform:uppercase}
 .wk-two{display:flex;flex:1 1 0;align-items:stretch;gap:5px;min-height:0;max-height:120px;overflow:hidden}
-.wk-two .wk-art{flex:1 1 0;min-width:0;height:auto;border-radius:6px}
+.wk-two .wk-art{flex:1 1 0;align-self:center;min-width:0;height:auto;max-height:100%;border-radius:6px}   /* its own shape while there is room: stretched tall, the sides and what stands there were cut (the review of Club 6) */
 .wk-two .wk-art:only-child{max-width:60%;margin-inline:auto}
 .wk-to{align-self:center;color:var(--flood);font:900 14px/1 var(--body)}
 .wk-look{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:12px;align-items:stretch}

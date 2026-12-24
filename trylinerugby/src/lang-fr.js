@@ -2674,4 +2674,5 @@ LANG_WORDS.fr = {
   "Reputation":"Réputation",
   "Signings ask for {0}% less.":"Les recrues demandent {0} % de moins.",
   "Build and win leagues: signings will ask for less.":"Construis et gagne : les recrues demanderont moins.",
+  "From next summer, signings ask for {0}% less.":"Dès l’été prochain, les recrues demandent {0} % de moins.",
 };

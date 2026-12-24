@@ -2899,6 +2899,7 @@ LANG_WORDS.fr = {
   "Reputation":"Réputation",
   "Signings ask for {0}% less.":"Les recrues demandent {0} % de moins.",
   "Build and win leagues: signings will ask for less.":"Construis et gagne : les recrues demanderont moins.",
+  "From next summer, signings ask for {0}% less.":"Dès l’été prochain, les recrues demandent {0} % de moins.",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -5576,6 +5577,7 @@ LANG_WORDS.es = {
   "Reputation":"Reputación",
   "Signings ask for {0}% less.":"Los fichajes piden un {0}% menos.",
   "Build and win leagues: signings will ask for less.":"Construye y gana ligas: los fichajes pedirán menos.",
+  "From next summer, signings ask for {0}% less.":"Desde el próximo verano, los fichajes piden un {0}% menos.",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8253,6 +8255,7 @@ LANG_WORDS.it = {
   "Reputation":"Reputazione",
   "Signings ask for {0}% less.":"I nuovi acquisti chiedono il {0}% in meno.",
   "Build and win leagues: signings will ask for less.":"Costruisci e vinci: gli acquisti chiederanno meno.",
+  "From next summer, signings ask for {0}% less.":"Dalla prossima estate i nuovi acquisti chiedono il {0}% in meno.",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -10930,6 +10933,7 @@ LANG_WORDS.ja = {
   "Reputation":"評判",
   "Signings ask for {0}% less.":"獲得選手の希望年俸が{0}%下がります。",
   "Build and win leagues: signings will ask for less.":"建設と優勝で、獲得選手の希望年俸が下がります。",
+  "From next summer, signings ask for {0}% less.":"来年の夏から、獲得選手の希望年俸が{0}%下がります。",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -24267,7 +24271,7 @@ function clubMarketLists(job) {
   const key = [job.seed >>> 0, job.year, job.id, clubScout(job), clubRep(job), clubNameOf(job), job.cat, job.made ? job.made.id + HC_KEYS.map(k => job.made.row[k]) : '', ...at.map(j => job.chain[j].k + ':' + job.chain[j].ids.map(id => id + (job.drift[id] || 0)).join()), names.join(), (job.ex || []).join()].join('/');
   if (clubMarketKept.key === key) return clubMarketKept.lists;
   const used = clubMarketAvoid(job, names), shuffled = (a, R) => { a = a.slice(); for (let j = a.length - 1; j > 0; j--) { const x = Math.floor(R()*(j + 1)); [a[j], a[x]] = [a[x], a[j]]; } return a; };
-  const rep = clubRep(job) - 1, asks = (m, drop) => clubRound(clubWageOf(job, m)*(rep ? CLUBW.ask[rep] : 1)*(drop ? CLUBW.drop[rep] : 1));   // the club's reputation (src/club-works.js)
+  const rep = clubRep(job) - 1, asks = (m, drop) => { const v = clubWageOf(job, m)*(rep ? CLUBW.ask[rep] : 1)*(drop ? CLUBW.drop[rep] : 1); return rep ? Math.round(v/10)*10 : clubRound(v); };   // the club's reputation (src/club-works.js), to the nearest 10: to 50, 3% of a starting club's wages was nothing (the review of Club 6)
   const F = driftRng(clubSeedFor(job.seed, job.year, 71, 0, 0)), norm = HC_KEYS.map(k => abilityOf(clubNorm(job.chain[i].k), k)), kinds = shuffled(['youth', 'old', 'ended', 'youth', 'old', 'ended', 'ended', 'ended'], F).slice(0, hcInt(F, CLUBT.free[0], CLUBT.free[1]));
   let shirts = [];
   const free = kinds.map((kind, n) => {
@@ -24654,7 +24658,7 @@ function clubWorksClean(job, c) {
    - No crest, no country's flag, no real place: the colours are the club's kit's, its flags' too. Draws no chance of the game's: the crowd's places are worked out.
    HTML for a screen, so never through esc(); it says nothing itself (aria-hidden), the words beside it do.
    ========================================================= */
-const CLUB_ART_VIEW = { all:'0 0 640 270', cap:'130 20 380 150', pitch:'150 130 340 134', train:'0 122 172 78', med:'494 122 146 78' };
+const CLUB_ART_VIEW = { all:'0 0 640 270', cap:'130 20 380 150', pitch:'150 130 340 134', train:'0 122 174 84', med:'490 124 150 84' };
 const clubArtN = (n, m) => { let h = Math.imul(n + 17, 0x9E3779B1) ^ Math.imul(m + 31, 0x85EBCA6B); h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D); return ((h ^ (h >>> 13)) >>> 0)/4294967296; };   // a fixed scatter: the same every time
 function clubGroundArt(o, view = 'all') {
   const kit = /^#[0-9a-f]{3,8}$/i.test(o.kit) ? o.kit : '#2050b0', trim = /^#[0-9a-f]{3,8}$/i.test(o.trim) ? o.trim : '#f2efe6', works = o.works || [];
@@ -24721,7 +24725,7 @@ function clubGroundArt(o, view = 'all') {
   else if (o.med === 3) s += r(538, 154, 76, 36, '#f2efe6') + r(532, 148, 88, 7, '#8d9a96') + r(546, 162, 18, 13, '#7fb2c4') + r(592, 164, 14, 26, '#39443f') + cross(578, 170, 2.2);
   else s += r(524, 134, 106, 58, '#f2f4f0') + r(524, 128, 106, 7, '#2f9e6a') + [530, 600].map(x => r(x, 142, 22, 12, '#7fb2c4') + r(x, 160, 22, 12, '#7fb2c4')).join('') + r(566, 164, 22, 28, '#39443f') + r(560, 160, 34, 4, '#8d9a96') + cross(577, 149, 3) + (o.med === 5 ? r(500, 150, 26, 42, '#dfe6e1') + r(500, 145, 26, 6, '#2f9e6a') + r(505, 157, 15, 10, '#7fb2c4') + r(586, 188, 34, 14, '#ffffff', ' rx="2"') + p('M620 191h9l6 6v5h-15z', '#ffffff') + r(622, 192.5, 7, 4.5, '#7fb2c4') + r(586, 196, 49, 2.4, '#2f9e6a') + cross(601, 193, 1) + '<circle cx="596" cy="203" r="3.6" fill="#2b312f"/><circle cx="625" cy="203" r="3.6" fill="#2b312f"/>' + r(612, 185.5, 5, 3, '#2b6cb0') : '');
   if (works.includes('med')) s += frame(o.med === 5 ? 498 : o.med === 4 ? 522 : 532, o.med >= 4 ? 126 : 142, o.med === 5 ? 134 : o.med === 4 ? 110 : 88, o.med >= 4 ? 66 : 48);
-  return `<svg class="wk-art" viewBox="${CLUB_ART_VIEW[view] || CLUB_ART_VIEW.all}" preserveAspectRatio="${view === 'all' ? 'xMidYMax meet' : 'xMidYMid slice'}" aria-hidden="true" focusable="false">${s}</svg>`;   // the whole never loses its sides: the sky goes on above it (.wk-pic)
+  return `<svg class="wk-art" viewBox="${CLUB_ART_VIEW[view] || CLUB_ART_VIEW.all}" preserveAspectRatio="${view === 'all' ? 'xMidYMax meet' : view === 'train' || view === 'med' ? 'xMidYMax slice' : 'xMidYMid slice'}" aria-hidden="true" focusable="false">${s}</svg>`;   // the whole never loses its sides: the sky goes on above it (.wk-pic)
 }
 /* The trophy cabinet: two shelves of a lit case, a gold cup for each title, the latest first, an empty place for each still to win. at: the most
    it holds; the seasons under them. Its words are beside it. */
@@ -47117,8 +47121,15 @@ function mkPut(p) {
 /* A controller across the screen. Down from the views, or the shirts' filter, is the list's first player in view, and Up from the first player the
    view that is on: from those to the right no row is within the ring's reach (the review of Club 5: Down from Bids did nothing). Right from a row is Sign (or Accept, or Decline where it cannot be accepted), Left from there the row picked: the
    nearest that way would be the views above, which sit nearer the row than the buttons at the side's foot do (navMove, src/input-devices.js). */
+/* Left and Right along a row of views, or of filters: the next one, not the wide list row that sits nearer (the review of Club 6: Right from Free
+   Agents was a player). Past either end, the usual way. */
+function tabStep(el, dx, bar, cands) {
+  const row = [...bar.querySelectorAll('[data-view], [data-group]')], to = row[row.indexOf(el) + Math.sign(dx)];
+  return to && Math.abs(to.getBoundingClientRect().top - el.getBoundingClientRect().top) < 4 && cands.includes(to) ? to : null;
+}
 function mkNav(el, dx, dy, cands) {
   if (!el || !el.classList) return null;
+  if (dx && !dy && el.closest('#mk-bar')) { const to = tabStep(el, dx, $('mk-bar'), cands); if (to) return to; }
   if (dy && !dx) {
     const rows = cands.filter(c => c.classList.contains('mk-row')), top = $('mk-list').getBoundingClientRect().top, groups = [...$('mk-bar').querySelectorAll('[data-group]')];
     if (dy < 0) return el === rows[0] ? $('mk-bar').querySelector((groups.length ? '[data-group]' : '[data-view]') + '[aria-pressed="true"]') : null;
@@ -47204,12 +47215,12 @@ function wkArt(job, next) {
   return { cap:k.cap, pitch:k.pitch, train:k.train, med:k.med, boards:clubBoardsN(clubLevel(job)) + Math.max(0, k.cap - g.had), fill:clamp(clubCrowdNow({ ...job, ground:k })/CLUBW.holds[k.cap], 0.15, 0.97), kit:kit.kit, trim:kit.trim, works:next ? [] : on };
 }
 /* What the reputation does for signings, in a line (the market says it too). */
-const wkRepSay = rep => (rep > 1 ? T_('Signings ask for {0}% less.', Math.round((1 - CLUBW.ask[rep - 1])*100)) : T_('Build and win leagues: signings will ask for less.'));
+const wkRepSay = (rep, next = false) => (rep > 1 ? (q => (next ? T_('From next summer, signings ask for {0}% less.', q) : T_('Signings ask for {0}% less.', q)))(Math.round((1 - CLUBW.ask[rep - 1])*100)) : T_('Build and win leagues: signings will ask for less.'));
 /* Your Ground: the picture, and beside it the cabinet with how many leagues you have won. */
 function wkLook(job) {
   const won = (job.trophies || []).filter(t => t.kind === 'league').map(t => t.year), say = won.length ? TN_(won.length, '{0} League Won', '{0} Leagues Won') : T_('None yet.##trophies');
   const rep = clubRep(job, true);
-  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit>${T_('Reputation')}</span>${wkPips(rep, 5)}</p><p class="wk-ask" data-fit="wrap">${esc(wkRepSay(rep))}</p></div>`;
+  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit>${T_('Reputation')}</span>${wkPips(rep, 5)}</p><p class="wk-ask" data-fit="wrap">${esc(wkRepSay(rep, rep > clubRep(job)))}</p></div>`;
 }
 const wkPips = (n, max) => `<span class="wk-pips" role="img" aria-label="${T_('Level {0} of {1}', n, max)}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(max - n)}</span>`;
 const wkWhySay = why => (why === 'once' ? T_('One Level a Summer') : why === 'money' ? T_('Not Enough Money') : why === 'red' ? T_('Club in the Red') : '');
@@ -47268,6 +47279,7 @@ function wkPut(p) {
 /* A controller across it, as the market's: Right from a row to its buttons, Left from them to the row picked, Down from the views to the list. */
 function wkNav(el, dx, dy, cands) {
   if (!el || !el.classList) return null;
+  if (dx && !dy && el.dataset.view) return tabStep(el, dx, $('wk-bar'), cands);
   if (wkView === 'look') return null;
   if (dy > 0 && !dx && el.closest('#wk-bar')) return cands.find(c => c.classList.contains('wk-row')) || null;
   if (dy || !dx) return null;
@@ -47280,7 +47292,11 @@ function wkNav(el, dx, dy, cands) {
 /* ---------- the taps ---------- */
 function wkTab(view) { if (view === wkView || !WK_VIEWS[view]) return; wkView = view; wkPick = view === 'ground' ? 'cap' : 'sc'; wkArmed = false; renderClubWorks(); }
 function wkPickTap(id) { wkPick = id; wkArmed = false; renderClubWorks(); }
-function wkSaid() { $('wk-live').textContent = T_(WK_NAMES[wkPick]) + ': ' + T_('From Next Season'); renderClubWorks(); }
+/* Said to a screen reader: the part and its level now, and that it starts next season, unless it is back where the summer found it. */
+function wkSaid() {
+  const job = clubJob, staff = CLUB_STAFF.includes(wkPick), n = staff ? job.staff[wkPick] : wkPick === 'cap' ? job.ground.cap + 1 : job.ground[wkPick], now = !staff || n !== clubWorksDid(job).staff[wkPick];
+  $('wk-live').textContent = T_(WK_NAMES[wkPick]) + ', ' + T_('Level {0}', n) + (now ? ': ' + T_('From Next Season') : ''); renderClubWorks();
+}
 function wkMove(d) { const ok = clubStaffMove(wkPick, d); if (!ok) { renderClubWorks(); return false; } menuSound('magnet'); wkAt = performance.now(); wkSaid(); return true; }   // held a moment: the button under the finger is another now
 const wkUp = () => wkMove(1), wkDown = () => wkMove(-1);
 function wkBuild() {

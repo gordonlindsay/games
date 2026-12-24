@@ -40,12 +40,12 @@ function wkArt(job, next) {
   return { cap:k.cap, pitch:k.pitch, train:k.train, med:k.med, boards:clubBoardsN(clubLevel(job)) + Math.max(0, k.cap - g.had), fill:clamp(clubCrowdNow({ ...job, ground:k })/CLUBW.holds[k.cap], 0.15, 0.97), kit:kit.kit, trim:kit.trim, works:next ? [] : on };
 }
 /* What the reputation does for signings, in a line (the market says it too). */
-const wkRepSay = rep => (rep > 1 ? T_('Signings ask for {0}% less.', Math.round((1 - CLUBW.ask[rep - 1])*100)) : T_('Build and win leagues: signings will ask for less.'));
+const wkRepSay = (rep, next = false) => (rep > 1 ? (q => (next ? T_('From next summer, signings ask for {0}% less.', q) : T_('Signings ask for {0}% less.', q)))(Math.round((1 - CLUBW.ask[rep - 1])*100)) : T_('Build and win leagues: signings will ask for less.'));
 /* Your Ground: the picture, and beside it the cabinet with how many leagues you have won. */
 function wkLook(job) {
   const won = (job.trophies || []).filter(t => t.kind === 'league').map(t => t.year), say = won.length ? TN_(won.length, '{0} League Won', '{0} Leagues Won') : T_('None yet.##trophies');
   const rep = clubRep(job, true);
-  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit>${T_('Reputation')}</span>${wkPips(rep, 5)}</p><p class="wk-ask" data-fit="wrap">${esc(wkRepSay(rep))}</p></div>`;
+  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit>${T_('Reputation')}</span>${wkPips(rep, 5)}</p><p class="wk-ask" data-fit="wrap">${esc(wkRepSay(rep, rep > clubRep(job)))}</p></div>`;
 }
 const wkPips = (n, max) => `<span class="wk-pips" role="img" aria-label="${T_('Level {0} of {1}', n, max)}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(max - n)}</span>`;
 const wkWhySay = why => (why === 'once' ? T_('One Level a Summer') : why === 'money' ? T_('Not Enough Money') : why === 'red' ? T_('Club in the Red') : '');
@@ -104,6 +104,7 @@ function wkPut(p) {
 /* A controller across it, as the market's: Right from a row to its buttons, Left from them to the row picked, Down from the views to the list. */
 function wkNav(el, dx, dy, cands) {
   if (!el || !el.classList) return null;
+  if (dx && !dy && el.dataset.view) return tabStep(el, dx, $('wk-bar'), cands);
   if (wkView === 'look') return null;
   if (dy > 0 && !dx && el.closest('#wk-bar')) return cands.find(c => c.classList.contains('wk-row')) || null;
   if (dy || !dx) return null;
@@ -116,7 +117,11 @@ function wkNav(el, dx, dy, cands) {
 /* ---------- the taps ---------- */
 function wkTab(view) { if (view === wkView || !WK_VIEWS[view]) return; wkView = view; wkPick = view === 'ground' ? 'cap' : 'sc'; wkArmed = false; renderClubWorks(); }
 function wkPickTap(id) { wkPick = id; wkArmed = false; renderClubWorks(); }
-function wkSaid() { $('wk-live').textContent = T_(WK_NAMES[wkPick]) + ': ' + T_('From Next Season'); renderClubWorks(); }
+/* Said to a screen reader: the part and its level now, and that it starts next season, unless it is back where the summer found it. */
+function wkSaid() {
+  const job = clubJob, staff = CLUB_STAFF.includes(wkPick), n = staff ? job.staff[wkPick] : wkPick === 'cap' ? job.ground.cap + 1 : job.ground[wkPick], now = !staff || n !== clubWorksDid(job).staff[wkPick];
+  $('wk-live').textContent = T_(WK_NAMES[wkPick]) + ', ' + T_('Level {0}', n) + (now ? ': ' + T_('From Next Season') : ''); renderClubWorks();
+}
 function wkMove(d) { const ok = clubStaffMove(wkPick, d); if (!ok) { renderClubWorks(); return false; } menuSound('magnet'); wkAt = performance.now(); wkSaid(); return true; }   // held a moment: the button under the finger is another now
 const wkUp = () => wkMove(1), wkDown = () => wkMove(-1);
 function wkBuild() {

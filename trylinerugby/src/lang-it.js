@@ -2674,4 +2674,5 @@ LANG_WORDS.it = {
   "Reputation":"Reputazione",
   "Signings ask for {0}% less.":"I nuovi acquisti chiedono il {0}% in meno.",
   "Build and win leagues: signings will ask for less.":"Costruisci e vinci: gli acquisti chiederanno meno.",
+  "From next summer, signings ask for {0}% less.":"Dalla prossima estate i nuovi acquisti chiedono il {0}% in meno.",
 };

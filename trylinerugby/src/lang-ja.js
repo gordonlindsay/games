@@ -2674,4 +2674,5 @@ LANG_WORDS.ja = {
   "Reputation":"評判",
   "Signings ask for {0}% less.":"獲得選手の希望年俸が{0}%下がります。",
   "Build and win leagues: signings will ask for less.":"建設と優勝で、獲得選手の希望年俸が下がります。",
+  "From next summer, signings ask for {0}% less.":"来年の夏から、獲得選手の希望年俸が{0}%下がります。",
 };
