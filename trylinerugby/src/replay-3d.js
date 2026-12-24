@@ -8,7 +8,7 @@
    Drawing only: no random number, no player, clock or camera of the match is touched. REPLAY3D={"on":false} draws every replay as before. */
 const REPLAY3D = { on:true, drop:42, slow:75, rest:20000 };  // drop: milliseconds a frame past which the picture is made smaller. Low Power Mode holds an iPhone to 33, and that is not slow. slow: milliseconds a frame, at the smallest size, past which this phone keeps the 2D replay. rest: how long an unwatched replay keeps its memory
 // REPLAY3D_TUNE
-const R3 = { gl:null, canvas:null, off:false, lost:0, shots:new WeakMap(), scale:0, pace:0, last:0, gaps:[], rest:0, why:'' };
+const R3 = { gl:null, canvas:null, off:false, lost:0, shots:new WeakMap(), scale:0, pace:0, last:0, gaps:[], rest:0, making:null, why:'' };
 const R3_SCALES = [1, 0.8, 0.62, 0.5];
 
 /* ---------- small sums ---------- */
@@ -357,7 +357,7 @@ function r3Close() {
   const gl = R3.gl;
   clearTimeout(R3.rest); R3.rest = 0;
   if (!gl) return;
-  R3.gl = null; R3.stage = null;
+  R3.gl = null; R3.stage = null; R3.making = null;
   try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { /* it has gone already */ }
   if (R3.canvas) R3.canvas.width = R3.canvas.height = 1;
   R3.canvas = null;
@@ -431,16 +431,28 @@ const R3_SKIES = {
   night:{ top:'#040d1d', low:'#1d3350', cloud:0, sun:[1.55, 1.64, 1.76], sky:[0.27, 0.35, 0.50], bounce:[0.07, 0.13, 0.09], fog:0.0009, shade:0.8, stand:[0.30, 0.36, 0.48], rim:1.0 },
 };
 const R3_SHADOW = 1536;
-function r3Stage(shot) {                                    // everything that stands still for a match in one weather: made once
+/* everything that stands still for a match in one weather: made once. All at once when a picture needs it now; or, as a match begins, a piece a
+   frame (s3Warm, src/scenes-3d.js), so that no frame waits for the whole of it. One begun that way is finished by whoever needs it first. */
+function r3Stage(shot) { const steps = r3StageSteps(shot); let s; do s = steps.next(); while (!s.done); return s.value; }
+function* r3StageSteps(shot) {
+  const begun = R3.making;
+  if (begun) { R3.making = null; if (begun.gl === R3.gl) { let s; do s = begun.steps.next(); while (!s.done); } }
   const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
   let s = R3.stage;
   if (s && s.match === M && s.key === key) return s;
-  const programs = s ? s.programs : Object.fromEntries(Object.entries(R3_SHADERS).map(([k, v]) => [k, r3Program(gl, v)]));
+  let programs = s && s.programs;
+  if (!programs) { programs = {}; for (const [k, v] of Object.entries(R3_SHADERS)) { programs[k] = r3Program(gl, v); yield; } }
   if (s) { for (const t of [s.kit, s.num, s.set, s.turf]) if (t) gl.deleteTexture(t); for (const b of [s.ground, s.ball]) { gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.buf); } }
-  const night = shot.weather === 'night', G = r3Ground(venue, night), turf = turfImage(shot.weather);
+  const night = shot.weather === 'night', G = r3Ground(venue, night); yield;
+  const ground = r3Buffer(gl, G.data, [3, 3, 3, 3]), ball = r3Buffer(gl, r3BallMesh(), [3, 3, 3, 3]); yield;
+  const turf = turfImage(shot.weather); yield;
+  const grass = turf ? r3Texture(gl, turf) : null; yield;
+  const shirts = r3KitPicture(); yield;
+  const kit = r3Texture(gl, shirts), num = r3Texture(gl, r3NumberPicture()); yield;
+  const sheet = r3SetPicture(night); yield;
+  const set = r3Texture(gl, sheet, { wrap:true }); yield;
   const next = { match:M, key, programs, venue, night, lights:G.lights, stand:G.stand, meshes:s ? s.meshes : new Map(),
-    ground:r3Buffer(gl, G.data, [3, 3, 3, 3]), ball:r3Buffer(gl, r3BallMesh(), [3, 3, 3, 3]),
-    kit:r3Texture(gl, r3KitPicture()), num:r3Texture(gl, r3NumberPicture()), set:r3Texture(gl, r3SetPicture(night), { wrap:true }), turf:turf ? r3Texture(gl, turf) : null };
+    ground, ball, kit, num, set, turf:grass };
   next.sheet = s ? s.sheet : r3Buffer(gl, new Float32Array([-140, -140, 260, -140, 260, 210, -140, -140, 260, 210, -140, 210]), [2]);
   next.square = s ? s.square : r3Buffer(gl, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), [2]);
   if (s) { next.shadow = s.shadow; next.shadowTo = s.shadowTo; }
