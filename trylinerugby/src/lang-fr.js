@@ -2630,7 +2630,8 @@ LANG_WORDS.fr = {
   "Ad boards":"Panneaux publicitaires",
   "Room for the crowd":"De la place pour le public",
   "Crowds, and fewer knocks at home":"Du public, moins de touchés à domicile",
-  "Players grow faster":"Les joueurs progressent plus vite",
+  "Growth, and fewer knocks":"Progression, moins de touchés",
+  "Fading from Age 30":"Baisse dès 30 ans",
   "Back sooner from a knock":"Un retour plus rapide",
   "Academy a Year":"Académie par an",
   "Their Potential":"Leur potentiel",
@@ -2670,4 +2671,7 @@ LANG_WORDS.fr = {
   "Trophy Cabinet":"Vitrine à trophées",
   "{0} League Won":"{0} championnat gagné",
   "{0} Leagues Won":"{0} championnats gagnés",
+  "Reputation":"Réputation",
+  "Signings ask for {0}% less.":"Les recrues demandent {0} % de moins.",
+  "Build and win leagues: signings will ask for less.":"Construis et gagne : les recrues demanderont moins.",
 };

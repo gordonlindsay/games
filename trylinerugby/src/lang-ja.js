@@ -2630,7 +2630,8 @@ LANG_WORDS.ja = {
   "Ad boards":"広告看板",
   "Room for the crowd":"観客席を増やす",
   "Crowds, and fewer knocks at home":"観客が増え、ホームの負傷が減る",
-  "Players grow faster":"選手の成長が早まる",
+  "Growth, and fewer knocks":"成長と負傷の予防",
+  "Fading from Age 30":"30歳からの衰え",
   "Back sooner from a knock":"負傷からの復帰が早まる",
   "Academy a Year":"アカデミー（年）",
   "Their Potential":"加入選手の素質",
@@ -2670,4 +2671,7 @@ LANG_WORDS.ja = {
   "Trophy Cabinet":"トロフィーケース",
   "{0} League Won":"リーグ優勝{0}回",
   "{0} Leagues Won":"リーグ優勝{0}回",
+  "Reputation":"評判",
+  "Signings ask for {0}% less.":"獲得選手の希望年俸が{0}%下がります。",
+  "Build and win leagues: signings will ask for less.":"建設と優勝で、獲得選手の希望年俸が下がります。",
 };

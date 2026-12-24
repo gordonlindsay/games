@@ -327,7 +327,7 @@ function clubTake(id) {
    Club 5: first choices of 28 to 30 with years left, some just paid for, were gone as retired). Drawn from the job's own seed and the year, so a reload never changes it. Stage 6a's youth helpers take its academy and
    retirements once merged. */
 function clubYearEnd(job) {
-  const row = clubDevRow(job), nat = clubNat(job, row), retired = [], scout = clubLv(job, 'sc'), train = clubTrain(job);   // the season's scout and training centre (Club 6)
+  const row = clubDevRow(job), nat = clubNat(job, row), retired = [], scout = clubLv(job, 'sc'), train = clubTrain(job), fade = clubFade(job);   // the season's scout and training centre (Club 6)
   hcSeeded(clubSeedFor(job.seed, job.year, 21, 0, 0), () => {
     const crowded = () => job.pool.length > HC.pool;
     for (const m of job.pool.slice()) {
@@ -340,7 +340,7 @@ function clubYearEnd(job) {
       if (!m) { n = Math.max(0, HC.max - job.pool.length); break; }
       retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1);
     }
-    for (const m of job.pool) hcDevelop(m, row, train);
+    for (const m of job.pool) hcDevelop(m, row, train, fade);
     if (job.talk) job.talk.v = 0;
     if (job.pref) for (const k of ['c', 'k']) if (!hcMan(job, job.pref[k])) job.pref[k] = null;
     clubLeft(job, retired.map(r => r.s));              // no player of the same name on the next lists (Club 5, src/club-market.js)

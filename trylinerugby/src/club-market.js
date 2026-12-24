@@ -13,7 +13,7 @@
      all), made from that club's own row this season as its squad would be; a club with the best academy (2) lists a youngster half the time.
      A list shows the best 6, 9 or 12 by the scout's level (Club 6), of everyone or of the Front, the Halves or the Backs. They keep the contract they have: its years left.
    - The fee (clubFee): twice the yearly wage the quality earns, times the years left (1: 0.5, 2: 1, 3: 1.5), times the age (23 or under 1.5, 24
-     to 29 1, 30 or over 0.5). No haggling. From the division above they want half as much again in wages (drop).
+     to 29 1, 30 or over 0.5). No haggling. From the division above they want half as much again in wages, less with a better reputation (CLUBW.drop, Club 6).
    - Bids for yours (clubBids): 0 to 2 a summer, for players better than the division's norm at their shirt, from a club of your division or the one
      above, at CLUBT.bid (0.8 to 1.05) of the fee. Accept, decline, or leave it: it goes as the season starts. Declining costs nothing.
    - Names (clubMarketName, clubMarketIni): the name pools are small (38 to 128 surnames a country), so the same surnames come round. Nobody
@@ -38,7 +38,6 @@ const CLUBT = {
   listed:24,                                           // about how many players the other clubs list between them (how many a list shows is the scout's: CLUBW.shown)
   fee:2, left:[0, 0.5, 1, 1.5],                        // the fee: yearly wages; by the years left
   age:[[23, 1.5], [29, 1], [99, 0.5]],                 // and by age, up to and including
-  drop:1.5,                                            // the wage asked to drop a level
   bids:[0.3, 0.7], bid:[0.8, 1.05],                    // no bid under the first, one under the second, else two; a bid against the fee
   ex:10,                                               // the last players to leave you whose surnames the lists keep off
   red:0.25,                                            // how far under nothing the season's end is guessed, in W, before a signing is warned of (clubRedAhead)
@@ -134,17 +133,18 @@ let clubMarketKept = { key:'', lists:null };
 function clubMarketLists(job) {
   const i = clubLevel(job), at = [i, i + 1].filter(j => job.chain[j]);
   const did = clubMarketDid(job), mine = new Set(did.gone.map(g => g[1])), names = job.pool.filter(m => !mine.has(m.id)).map(m => hcNameKey(m.s)).concat(did.off.map(hcNameKey)).sort();
-  const key = [job.seed >>> 0, job.year, job.id, clubScout(job), clubNameOf(job), job.cat, job.made ? job.made.id + HC_KEYS.map(k => job.made.row[k]) : '', ...at.map(j => job.chain[j].k + ':' + job.chain[j].ids.map(id => id + (job.drift[id] || 0)).join()), names.join(), (job.ex || []).join()].join('/');
+  const key = [job.seed >>> 0, job.year, job.id, clubScout(job), clubRep(job), clubNameOf(job), job.cat, job.made ? job.made.id + HC_KEYS.map(k => job.made.row[k]) : '', ...at.map(j => job.chain[j].k + ':' + job.chain[j].ids.map(id => id + (job.drift[id] || 0)).join()), names.join(), (job.ex || []).join()].join('/');
   if (clubMarketKept.key === key) return clubMarketKept.lists;
   const used = clubMarketAvoid(job, names), shuffled = (a, R) => { a = a.slice(); for (let j = a.length - 1; j > 0; j--) { const x = Math.floor(R()*(j + 1)); [a[j], a[x]] = [a[x], a[j]]; } return a; };
+  const rep = clubRep(job) - 1, asks = (m, drop) => clubRound(clubWageOf(job, m)*(rep ? CLUBW.ask[rep] : 1)*(drop ? CLUBW.drop[rep] : 1));   // the club's reputation (src/club-works.js)
   const F = driftRng(clubSeedFor(job.seed, job.year, 71, 0, 0)), norm = HC_KEYS.map(k => abilityOf(clubNorm(job.chain[i].k), k)), kinds = shuffled(['youth', 'old', 'ended', 'youth', 'old', 'ended', 'ended', 'ended'], F).slice(0, hcInt(F, CLUBT.free[0], CLUBT.free[1]));
   let shirts = [];
   const free = kinds.map((kind, n) => {
     if (!shirts.length) shirts = shuffled([1, 2, 3, 4, 5, 6, 7], F);
-    const pos = shirts.pop(), span = CLUBT.from[1] - CLUBT.from[0] + 1, at = clubNormRating(job.chain[i].k, pos) + CLUBT.from[0] + Math.floor(span*Math.pow(F(), CLUBT.lean));
+    const pos = shirts.pop(), span = CLUBT.from[1] + CLUBW.free[rep] - CLUBT.from[0] + 1, at = clubNormRating(job.chain[i].k, pos) + CLUBT.from[0] + Math.floor(span*Math.pow(F(), CLUBT.lean));
     const m = clubMarketMan(job, F, norm, pos, { at, used, age:kind === 'youth' ? [19, 21] : kind === 'old' ? [31, 33] : [24, 30], pot:kind === 'youth' ? [40, 100] : kind === 'old' ? [0, 0] : [0, 10] });
     clubMarketScout(job, 'free' + n, m);
-    return { id:'free' + n, kind, club:null, m, ini:clubMarketIni(job, m.s), years:1, wage:clubWageOf(job, m), fee:0, drop:false, share:0 };
+    return { id:'free' + n, kind, club:null, m, ini:clubMarketIni(job, m.s), years:1, wage:asks(m, false), fee:0, drop:false, share:0 };
   });
   // the other clubs': as many each as makes about CLUBT.listed, the shirts dealt round so every group has its share
   const V = driftRng(clubSeedFor(job.seed, job.year, 72, 0, 0)), clubs = at.flatMap(j => job.chain[j].ids.filter(id => id !== job.id).map(id => ({ id, j })));
@@ -156,7 +156,7 @@ function clubMarketLists(job) {
     const m = clubMarketMan(job, V, row, pos, { gap:HC.gap[r], used, age:r === 2 ? [19, 22] : r ? [22, 31] : [24, 32], pot:r === 2 ? [60, 100] : r ? [0, 20] : [0, 10] });
     const years = Math.min(hcInt(V, 1, 3), clubYearsMax(m)), drop = c.j > i;
     clubMarketScout(job, c.id + c.n, m);
-    return { id:c.id + c.n, kind:young ? 'youth' : 'club', club:c.id, m, ini:clubMarketIni(job, m.s), years, wage:clubRound(clubWageOf(job, m)*(drop ? CLUBT.drop : 1)), fee:clubFee(job, m, years), drop, share:clubShareOf(pos, r ? 0 : HC.gap[1]) };
+    return { id:c.id + c.n, kind:young ? 'youth' : 'club', club:c.id, m, ini:clubMarketIni(job, m.s), years, wage:asks(m, drop), fee:clubFee(job, m, years), drop, share:clubShareOf(pos, r ? 0 : HC.gap[1]) };
   });
   clubMarketKept = { key, lists:{ free, rivals } };
   return clubMarketKept.lists;

@@ -2855,7 +2855,8 @@ LANG_WORDS.fr = {
   "Ad boards":"Panneaux publicitaires",
   "Room for the crowd":"De la place pour le public",
   "Crowds, and fewer knocks at home":"Du public, moins de touchés à domicile",
-  "Players grow faster":"Les joueurs progressent plus vite",
+  "Growth, and fewer knocks":"Progression, moins de touchés",
+  "Fading from Age 30":"Baisse dès 30 ans",
   "Back sooner from a knock":"Un retour plus rapide",
   "Academy a Year":"Académie par an",
   "Their Potential":"Leur potentiel",
@@ -2895,6 +2896,9 @@ LANG_WORDS.fr = {
   "Trophy Cabinet":"Vitrine à trophées",
   "{0} League Won":"{0} championnat gagné",
   "{0} Leagues Won":"{0} championnats gagnés",
+  "Reputation":"Réputation",
+  "Signings ask for {0}% less.":"Les recrues demandent {0} % de moins.",
+  "Build and win leagues: signings will ask for less.":"Construis et gagne : les recrues demanderont moins.",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -5528,7 +5532,8 @@ LANG_WORDS.es = {
   "Ad boards":"Vallas publicitarias",
   "Room for the crowd":"Lugar para el público",
   "Crowds, and fewer knocks at home":"Más público y menos golpes en casa",
-  "Players grow faster":"Crecimiento más rápido",
+  "Growth, and fewer knocks":"Crecimiento y menos golpes",
+  "Fading from Age 30":"Bajón desde los 30",
   "Back sooner from a knock":"Vuelta más rápida tras un golpe",
   "Academy a Year":"Juveniles por año",
   "Their Potential":"Su potencial",
@@ -5568,6 +5573,9 @@ LANG_WORDS.es = {
   "Trophy Cabinet":"Vitrina de trofeos",
   "{0} League Won":"{0} liga ganada",
   "{0} Leagues Won":"{0} ligas ganadas",
+  "Reputation":"Reputación",
+  "Signings ask for {0}% less.":"Los fichajes piden un {0}% menos.",
+  "Build and win leagues: signings will ask for less.":"Construye y gana ligas: los fichajes pedirán menos.",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8201,7 +8209,8 @@ LANG_WORDS.it = {
   "Ad boards":"Cartelloni",
   "Room for the crowd":"Posto per il pubblico",
   "Crowds, and fewer knocks at home":"Più pubblico e meno acciacchi in casa",
-  "Players grow faster":"I giocatori crescono più in fretta",
+  "Growth, and fewer knocks":"Crescita e meno acciacchi",
+  "Fading from Age 30":"Calo dai 30 anni",
   "Back sooner from a knock":"Rientro più rapido",
   "Academy a Year":"Giovani all’anno",
   "Their Potential":"Il loro potenziale",
@@ -8241,6 +8250,9 @@ LANG_WORDS.it = {
   "Trophy Cabinet":"Bacheca dei trofei",
   "{0} League Won":"{0} campionato vinto",
   "{0} Leagues Won":"{0} campionati vinti",
+  "Reputation":"Reputazione",
+  "Signings ask for {0}% less.":"I nuovi acquisti chiedono il {0}% in meno.",
+  "Build and win leagues: signings will ask for less.":"Costruisci e vinci: gli acquisti chiederanno meno.",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -10874,7 +10886,8 @@ LANG_WORDS.ja = {
   "Ad boards":"広告看板",
   "Room for the crowd":"観客席を増やす",
   "Crowds, and fewer knocks at home":"観客が増え、ホームの負傷が減る",
-  "Players grow faster":"選手の成長が早まる",
+  "Growth, and fewer knocks":"成長と負傷の予防",
+  "Fading from Age 30":"30歳からの衰え",
   "Back sooner from a knock":"負傷からの復帰が早まる",
   "Academy a Year":"アカデミー（年）",
   "Their Potential":"加入選手の素質",
@@ -10914,6 +10927,9 @@ LANG_WORDS.ja = {
   "Trophy Cabinet":"トロフィーケース",
   "{0} League Won":"リーグ優勝{0}回",
   "{0} Leagues Won":"リーグ優勝{0}回",
+  "Reputation":"評判",
+  "Signings ask for {0}% less.":"獲得選手の希望年俸が{0}%下がります。",
+  "Build and win leagues: signings will ask for less.":"建設と優勝で、獲得選手の希望年俸が下がります。",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -21025,7 +21041,7 @@ function hcGrow(m, row, mult) {
 /* A year on for one man: his growth (or decline) by age and starts, then a year older. His change in each skill is kept for his sheet and
    the close season's list (dl), and the part of it his coaching gave (dc: the same year grown again at today's rate, the difference, never
    more than he grew). more: a rate on top that is not the coaching's (an Under-20's HC.u20.grow, Stage 6a). */
-function hcDevelop(m, row, more = 1) {
+function hcDevelop(m, row, more = 1, fade = 1) {      // fade: how much of the years' decline he feels (a club's training centre, Club 6); under 1 the part of a point is a chance of it
   const before = m.sk.slice(), mult = hcGrowth(m)*more;
   let plain = null;
   if (m.age < HC.old) {
@@ -21033,7 +21049,7 @@ function hcDevelop(m, row, more = 1) {
     hcGrow(m, row, mult);
   } else {
     const x = m.age >= HC.dev.late ? 2 : 1;
-    HC_KEYS.forEach((k, i) => { m.sk[i] = clamp(m.sk[i] - HC.dev.decline[i]*x, 1, 99); });
+    HC_KEYS.forEach((k, i) => { let d = HC.dev.decline[i]*x; if (fade < 1 && d) { const v = d*fade; d = Math.floor(v) + (rnd() < v % 1 ? 1 : 0); } m.sk[i] = clamp(m.sk[i] - d, 1, 99); });
   }
   m.dl = m.sk.map((v, i) => v - before[i]);
   m.dc = m.sk.map((v, i) => (plain ? Math.max(0, Math.min(v - plain[i], m.dl[i])) : 0));
@@ -23922,14 +23938,14 @@ function clubOver(job) {
 /* The money game changes, as a season opens (or in the close season after one with no money, clubMoneyBack):
    - to Juniors': the club's own money is put by (kept) and the money topped up (near-endless), as it is each season;
    - from Juniors': the club's own money comes back as it was, a debt too, so the near-endless money never comes across and a season of it never
-     wipes a debt (the review of Club 4). A club that has only had Juniors' money keeps no more than a new club's (clubMoneyStart);
+     wipes a debt (the review of Club 4), nor do the summer's lines paid with it stay in the new season's books (the review of Club 6). A club that has only had Juniors' money keeps no more than a new club's (clubMoneyStart);
    - to the full game from either: no less than a new club's money at the level it plays at now, unless it is in debt, and the wages signed
      over the level's usual while there was no limit are covered (clubOver), so the seasons without money never put it in the red (the review:
      after six on Minis 17 of 120 ended their first with money there, against none that had it throughout). */
 function clubMoneyTo(job, now) {
   const was = job.band;
   clubWorksTo(job, was, now);                          // the staff and the ground go with the money (Club 6)
-  if (was === 'simple' && now !== 'simple') { job.funds = Number.isInteger(job.kept) ? job.kept : Math.min(job.funds, clubMoneyStart(job)); delete job.kept; }
+  if (was === 'simple' && now !== 'simple') { job.ledger = clubLedgerNew(); job.funds = Number.isInteger(job.kept) ? job.kept : Math.min(job.funds, clubMoneyStart(job)); delete job.kept; }
   if (now === 'simple') { if (was && was !== 'simple') job.kept = job.funds; job.funds = Math.max(job.funds, Math.round(CLUBM.simple*clubUnit(job))); }
   if (now === 'full' && was && was !== 'full') { const over = clubOver(job); job.funds = job.funds < 0 ? job.funds + over : Math.max(job.funds, Math.round(CLUBM.start*clubUnit(job)) + over); }
   job.band = now;
@@ -24128,7 +24144,7 @@ function clubMoneySettle(job) {
      all), made from that club's own row this season as its squad would be; a club with the best academy (2) lists a youngster half the time.
      A list shows the best 6, 9 or 12 by the scout's level (Club 6), of everyone or of the Front, the Halves or the Backs. They keep the contract they have: its years left.
    - The fee (clubFee): twice the yearly wage the quality earns, times the years left (1: 0.5, 2: 1, 3: 1.5), times the age (23 or under 1.5, 24
-     to 29 1, 30 or over 0.5). No haggling. From the division above they want half as much again in wages (drop).
+     to 29 1, 30 or over 0.5). No haggling. From the division above they want half as much again in wages, less with a better reputation (CLUBW.drop, Club 6).
    - Bids for yours (clubBids): 0 to 2 a summer, for players better than the division's norm at their shirt, from a club of your division or the one
      above, at CLUBT.bid (0.8 to 1.05) of the fee. Accept, decline, or leave it: it goes as the season starts. Declining costs nothing.
    - Names (clubMarketName, clubMarketIni): the name pools are small (38 to 128 surnames a country), so the same surnames come round. Nobody
@@ -24153,7 +24169,6 @@ const CLUBT = {
   listed:24,                                           // about how many players the other clubs list between them (how many a list shows is the scout's: CLUBW.shown)
   fee:2, left:[0, 0.5, 1, 1.5],                        // the fee: yearly wages; by the years left
   age:[[23, 1.5], [29, 1], [99, 0.5]],                 // and by age, up to and including
-  drop:1.5,                                            // the wage asked to drop a level
   bids:[0.3, 0.7], bid:[0.8, 1.05],                    // no bid under the first, one under the second, else two; a bid against the fee
   ex:10,                                               // the last players to leave you whose surnames the lists keep off
   red:0.25,                                            // how far under nothing the season's end is guessed, in W, before a signing is warned of (clubRedAhead)
@@ -24249,17 +24264,18 @@ let clubMarketKept = { key:'', lists:null };
 function clubMarketLists(job) {
   const i = clubLevel(job), at = [i, i + 1].filter(j => job.chain[j]);
   const did = clubMarketDid(job), mine = new Set(did.gone.map(g => g[1])), names = job.pool.filter(m => !mine.has(m.id)).map(m => hcNameKey(m.s)).concat(did.off.map(hcNameKey)).sort();
-  const key = [job.seed >>> 0, job.year, job.id, clubScout(job), clubNameOf(job), job.cat, job.made ? job.made.id + HC_KEYS.map(k => job.made.row[k]) : '', ...at.map(j => job.chain[j].k + ':' + job.chain[j].ids.map(id => id + (job.drift[id] || 0)).join()), names.join(), (job.ex || []).join()].join('/');
+  const key = [job.seed >>> 0, job.year, job.id, clubScout(job), clubRep(job), clubNameOf(job), job.cat, job.made ? job.made.id + HC_KEYS.map(k => job.made.row[k]) : '', ...at.map(j => job.chain[j].k + ':' + job.chain[j].ids.map(id => id + (job.drift[id] || 0)).join()), names.join(), (job.ex || []).join()].join('/');
   if (clubMarketKept.key === key) return clubMarketKept.lists;
   const used = clubMarketAvoid(job, names), shuffled = (a, R) => { a = a.slice(); for (let j = a.length - 1; j > 0; j--) { const x = Math.floor(R()*(j + 1)); [a[j], a[x]] = [a[x], a[j]]; } return a; };
+  const rep = clubRep(job) - 1, asks = (m, drop) => clubRound(clubWageOf(job, m)*(rep ? CLUBW.ask[rep] : 1)*(drop ? CLUBW.drop[rep] : 1));   // the club's reputation (src/club-works.js)
   const F = driftRng(clubSeedFor(job.seed, job.year, 71, 0, 0)), norm = HC_KEYS.map(k => abilityOf(clubNorm(job.chain[i].k), k)), kinds = shuffled(['youth', 'old', 'ended', 'youth', 'old', 'ended', 'ended', 'ended'], F).slice(0, hcInt(F, CLUBT.free[0], CLUBT.free[1]));
   let shirts = [];
   const free = kinds.map((kind, n) => {
     if (!shirts.length) shirts = shuffled([1, 2, 3, 4, 5, 6, 7], F);
-    const pos = shirts.pop(), span = CLUBT.from[1] - CLUBT.from[0] + 1, at = clubNormRating(job.chain[i].k, pos) + CLUBT.from[0] + Math.floor(span*Math.pow(F(), CLUBT.lean));
+    const pos = shirts.pop(), span = CLUBT.from[1] + CLUBW.free[rep] - CLUBT.from[0] + 1, at = clubNormRating(job.chain[i].k, pos) + CLUBT.from[0] + Math.floor(span*Math.pow(F(), CLUBT.lean));
     const m = clubMarketMan(job, F, norm, pos, { at, used, age:kind === 'youth' ? [19, 21] : kind === 'old' ? [31, 33] : [24, 30], pot:kind === 'youth' ? [40, 100] : kind === 'old' ? [0, 0] : [0, 10] });
     clubMarketScout(job, 'free' + n, m);
-    return { id:'free' + n, kind, club:null, m, ini:clubMarketIni(job, m.s), years:1, wage:clubWageOf(job, m), fee:0, drop:false, share:0 };
+    return { id:'free' + n, kind, club:null, m, ini:clubMarketIni(job, m.s), years:1, wage:asks(m, false), fee:0, drop:false, share:0 };
   });
   // the other clubs': as many each as makes about CLUBT.listed, the shirts dealt round so every group has its share
   const V = driftRng(clubSeedFor(job.seed, job.year, 72, 0, 0)), clubs = at.flatMap(j => job.chain[j].ids.filter(id => id !== job.id).map(id => ({ id, j })));
@@ -24271,7 +24287,7 @@ function clubMarketLists(job) {
     const m = clubMarketMan(job, V, row, pos, { gap:HC.gap[r], used, age:r === 2 ? [19, 22] : r ? [22, 31] : [24, 32], pot:r === 2 ? [60, 100] : r ? [0, 20] : [0, 10] });
     const years = Math.min(hcInt(V, 1, 3), clubYearsMax(m)), drop = c.j > i;
     clubMarketScout(job, c.id + c.n, m);
-    return { id:c.id + c.n, kind:young ? 'youth' : 'club', club:c.id, m, ini:clubMarketIni(job, m.s), years, wage:clubRound(clubWageOf(job, m)*(drop ? CLUBT.drop : 1)), fee:clubFee(job, m, years), drop, share:clubShareOf(pos, r ? 0 : HC.gap[1]) };
+    return { id:c.id + c.n, kind:young ? 'youth' : 'club', club:c.id, m, ini:clubMarketIni(job, m.s), years, wage:asks(m, drop), fee:clubFee(job, m, years), drop, share:clubShareOf(pos, r ? 0 : HC.gap[1]) };
   });
   clubMarketKept = { key, lists:{ free, rivals } };
   return clubMarketKept.lists;
@@ -24446,12 +24462,18 @@ function clubMarketClean(job, c) {
      from 21; exact); and how many of the other clubs' players the market shows. The physio: fewer knocks, and at level 3 half of those out
      come back Fresh. Media: bigger crowds, and a talk that goes wrong costs less (never past HC.mood). Commercial: more from the ad boards.
    - The ground (job.ground): how many it holds (cap, a step of CLUBW.holds), the pitch, the training centre and the medical room, each level
-     1 to 3, built once and paid for at once; one step of each a summer, never past the money there is. A club you take, and one saved before Club
+     1 to 5 (the owner, 24 Dec 2026: five steps of each), built once and paid for at once; one step of each a summer, never past the money there is. A club you take, and one saved before Club
      6, has the ground its level needs (clubGroundNew: room for its crowd in the top three), so nobody lost a crowd to the update.
-     Holding more: the crowd is never bigger than the ground, and each step built brings an ad board. The pitch: bigger crowds and fewer knocks at home,
-     never how anyone plays. Training: everyone grows a little faster in every layer, never higher. Medical: some knocks do not cost the next game.
+     Holding more: the crowd is never bigger than the ground, and each step built brings an ad board. What each brings, by what it is for:
+     earnings: capacity (the crowd it can hold, the boards) and the pitch (the crowd); injuries: the pitch (knocks at home) and training (knocks
+     anywhere); recovery: medical (fit for the next game after a knock, or back Fresh after missing it); development: training (faster growth in every
+     layer, never higher, and those of 30 and over fading slower). Never how anyone plays.
    - The price is the plan's, and never under CLUBW.least of the level's W, so nothing pays for itself inside a season at a rich club.
      Upkeep is CLUBM.upkeep W and CLUBW.keep (5%) a season of what you have paid to build.
+   - Reputation (clubRep; the owner, 24 Dec 2026: "Better facilities add to the team reputation and make signings easier"): 1 to 5, from every step you
+     have built and the leagues won at this club. Players ask less to sign (CLUBW.ask), those from the division above less of the extra they want to drop
+     a level (CLUBW.drop), and the best free agents are a little better (CLUBW.free). As the summer opened: what is built in it counts from the next, so
+     the lists and prices never move under you. Fees, renewals and what you sell for are untouched: no buying cheap to sell dear.
    - Money never wins a match: nothing here is read by a match. It reaches the pitch by who is fit, how fast players grow and who can be paid.
    - The money game (clubMoneyBand): a season that books nothing (Minis, Kids) has everyone at level 1 and the ground's extras idle (clubLv), as
      nothing is paid for them. What Juniors' near-endless money pays for stays with it: the club's own staff and ground are put by and come back
@@ -24468,13 +24490,17 @@ const CLUBW = {
   ads:[1, 1.15, 1.35],                                 // commercial: the ad boards (a little under its cost with the boards a club starts with, over it once the ground has more)
   usual:[150, 250, 375, 600, 1000, 1600, 2600],        // the usual crowd at each level of the chain
   holds:[300, 500, 900, 1700, 3300],                   // what the ground holds, by step
-  pitch:[1, 1.05, 1.1], home:[1, 0.9, 0.8],            // the pitch: the crowd; the chance of a knock at home
-  train:[1, 1.04, 1.08], med:[0, 0.25, 0.5],           // training: growth; medical: the chance a knock does not cost the next game
-  price:{ cap:[2000, 8000, 20000, 50000], pitch:[3000, 12000], train:[6000, 25000], med:[3000, 12000] },   // each next step, in Ovals
-  least:{ cap:[3, 3.5, 3.5, 4], pitch:[2, 3], train:[3, 5], med:[2, 3] },                                  // and never under this, in W
+  pitch:[1, 1.03, 1.05, 1.08, 1.1], home:[1, 0.95, 0.9, 0.85, 0.8],   // the pitch: the crowd; the chance of a knock at home
+  train:[1, 1.03, 1.05, 1.08, 1.1], fade:[1, 0.9, 0.8, 0.7, 0.6], fitter:[1, 0.97, 0.95, 0.92, 0.9],   // training: growth; what those of 30 and over lose a year; the chance of a knock anywhere
+  med:[0, 0.1, 0.25, 0.4, 0.5], rest:[0, 0.1, 0.2, 0.3, 0.4],         // medical: the chance a knock does not cost the next game; that one who misses it comes back Fresh
+  price:{ cap:[2000, 8000, 20000, 50000], pitch:[1500, 3000, 6000, 12000], train:[3000, 6000, 12000, 25000], med:[1500, 3000, 6000, 12000] },   // each next step, in Ovals
+  least:{ cap:[3, 3.5, 3.5, 4], pitch:[1, 1.5, 2, 3], train:[1.5, 2.5, 3.5, 5], med:[1, 1.5, 2, 3] },                                  // and never under this, in W
+  rep:{ base:20, step:3.5, won:8, most:3, at:[0, 36, 52, 68, 84] },   // reputation, in points: to start with; for each step built; for each league won at the club, this many at most; what each of its five levels takes
+  ask:[1, 0.97, 0.94, 0.91, 0.88], drop:[1.5, 1.4, 1.3, 1.2, 1.1], free:[0, 0, 1, 1, 2],   // by reputation: the wage a signing asks; and to drop a level; how much better the best free agents are
   keep:0.05,                                           // a season's upkeep of what was paid to build
 };
 const CLUB_STAFF = ['sc', 'md', 'me', 'co'], CLUB_GROUND = ['cap', 'pitch', 'train', 'med'];
+const CLUB_TOP = 5;                                    // the last level of every part of the ground
 const clubStaffNew = () => Object.fromEntries(CLUB_STAFF.map(k => [k, 1]));
 const clubUsualCrowd = i => CLUBW.usual[clamp(i, 0, CLUBW.usual.length - 1)];
 /* The ground a club at this level has: the first step with room for its crowd in the top three. */
@@ -24490,6 +24516,13 @@ const clubLv = (job, k) => (clubBooks(job) ? (CLUB_STAFF.includes(k) ? (job.staf
 /* The scout as the summer opened: who is hired in it starts with the season, so the lists and the stars never change under you. */
 const clubScout = job => (clubBooks(job) ? (job.works && job.works.season === job.year ? job.works.staff : job.staff || {}).sc || 1 : 1);
 const clubMarketShown = job => CLUBW.shown[clubScout(job) - 1];
+/* The club's reputation, 1 to 5 (now: with this summer's building, for the screen). */
+function clubRep(job, now = false) {
+  if (!clubBooks(job) || !job.ground) return 1;
+  const g = job.ground, late = !now && job.works && job.works.season === job.year ? job.works.built.length : 0, steps = Math.max(0, g.cap - g.had) + g.pitch + g.train + g.med - 3 - late;
+  const won = (job.trophies || []).filter(t => t.kind === 'league' && t.year >= (job.from || 1)).length, R = CLUBW.rep, pts = R.base + R.step*steps + R.won*Math.min(R.most, won);
+  return R.at.filter(p => pts >= p).length;
+}
 /* Is a player of yours known for certain: his stars are his potential's, no guess (hkPotOf, src/ui-coach.js). */
 function clubScoutSure(m) {
   const job = clubJob; if (!hcClubMode || !job || !m) return false;
@@ -24498,8 +24531,8 @@ function clubScoutSure(m) {
 }
 const clubPotStars = pot => (pot >= 90 ? 3 : pot >= 70 ? 2 : 1);
 /* A game's knocks (clubFitness, src/club.js): { knock: the chance for a starter, back: that it does not cost the next game, fresh: that he comes back Fresh }. */
-const clubCare = (job, home) => ({ knock:HC.knock*CLUBW.knock[clubLv(job, 'md') - 1]*(home ? CLUBW.home[clubLv(job, 'pitch') - 1] : 1), back:CLUBW.med[clubLv(job, 'med') - 1], fresh:CLUBW.fresh[clubLv(job, 'md') - 1] });
-const clubTrain = job => CLUBW.train[clubLv(job, 'train') - 1];
+const clubCare = (job, home) => ({ knock:HC.knock*CLUBW.knock[clubLv(job, 'md') - 1]*CLUBW.fitter[clubLv(job, 'train') - 1]*(home ? CLUBW.home[clubLv(job, 'pitch') - 1] : 1), back:CLUBW.med[clubLv(job, 'med') - 1], fresh:1 - (1 - CLUBW.fresh[clubLv(job, 'md') - 1])*(1 - CLUBW.rest[clubLv(job, 'med') - 1]) });   // the physio's chance and the medical room's, either one
+const clubTrain = job => CLUBW.train[clubLv(job, 'train') - 1], clubFade = job => CLUBW.fade[clubLv(job, 'train') - 1];
 const clubTalkSoft = (job, v) => (v < 0 ? v*CLUBW.talk[clubLv(job, 'me') - 1] : v);   // a talk that went wrong, the next game's mood (hcComment, src/coach.js)
 
 /* ---------- the money of it ---------- */
@@ -24577,7 +24610,7 @@ function clubWorks(job) {
   const did = clubWorksDid(job), W = clubUnit(job), pay = n => Math.round(CLUBW.pay[n - 1]*W);
   return { why:clubWorksWhy(job), money:job.funds, pay:Math.round(clubStaffPay(job)), upkeep:Math.round(clubUpkeep(job)), crowd:Math.round(clubCrowdNow(job)), holds:clubHolds(job), full:clubFull(job),
     staff:CLUB_STAFF.map(id => { const n = job.staff[id]; return { id, level:n, was:did.staff[id], pay:pay(n), up:clubStaffWhy(job, id, 1), down:clubStaffWhy(job, id, -1), more:n < 3 ? pay(n + 1) - pay(n) : 0, less:n > 1 ? pay(n) - pay(n - 1) : 0 }; }),
-    ground:CLUB_GROUND.map(id => ({ id, level:id === 'cap' ? job.ground.cap + 1 : job.ground[id], max:id === 'cap' ? CLUBW.holds.length : 3, price:clubBuildPrice(job, id), why:clubBuildWhy(job, id), built:did.built.includes(id) })) };
+    ground:CLUB_GROUND.map(id => ({ id, level:id === 'cap' ? job.ground.cap + 1 : job.ground[id], max:CLUB_TOP, price:clubBuildPrice(job, id), why:clubBuildWhy(job, id), built:did.built.includes(id) })) };
 }
 /* The money game changes as a season opens (clubMoneyTo): onto Juniors' money the club's own staff and ground are put by; off it they come back, so
    what near-endless money paid for never comes across. A club that has only had Juniors' money has a new club's, a ground no smaller than it came with. */
@@ -24589,6 +24622,9 @@ function clubWorksTo(job, was, now) {
     if (!K && had > job.ground.cap) job.ground.cap = job.ground.had = had;
     delete job.keptW;
   }
+  // the full game after seasons that could not build: a ground no smaller than the level the club plays at now fills, as its money is made ready
+  // (clubMoneyTo; the review of Club 6: a club three levels up on Minis came back to 300 places, and a third of them ended that season in the red)
+  if (now === 'full' && was && was !== 'full') { const more = clubGroundNew(job).cap - job.ground.cap; if (more > 0) job.ground = { ...job.ground, cap:job.ground.cap + more, had:job.ground.had + more }; }
   if (now === 'simple' && was && was !== 'simple') job.keptW = { staff:{ ...job.staff }, ground:{ ...job.ground } };
 }
 
@@ -24598,7 +24634,7 @@ function clubWorksTo(job, was, now) {
 function clubWorksClean(job, c) {
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null), int = (v, lo, hi, or) => (Number.isFinite(v) ? clamp(Math.round(v), lo, hi) : or), top = CLUBW.holds.length - 1;
   const staff = S => Object.fromEntries(CLUB_STAFF.map(k => [k, int(obj(S) ? S[k] : null, 1, 3, 1)]));
-  const ground = G => { const fit = clubGroundNew(job); if (!obj(G)) return fit; const had = int(G.had, 0, top, fit.had); return { cap:int(G.cap, had, top, had), had, pitch:int(G.pitch, 1, 3, 1), train:int(G.train, 1, 3, 1), med:int(G.med, 1, 3, 1), paid:int(G.paid, 0, CLUBM.most, 0) }; };
+  const ground = G => { const fit = clubGroundNew(job); if (!obj(G)) return fit; const had = int(G.had, 0, top, fit.had); return { cap:int(G.cap, had, top, had), had, pitch:int(G.pitch, 1, CLUB_TOP, 1), train:int(G.train, 1, CLUB_TOP, 1), med:int(G.med, 1, CLUB_TOP, 1), paid:int(G.paid, 0, CLUBM.most, 0) }; };
   job.staff = staff(c.staff); job.ground = ground(c.ground);
   if (c.band === 'simple' && obj(c.keptW)) job.keptW = { staff:staff(c.keptW.staff), ground:ground(c.keptW.ground) };
   const D = obj(c.works);
@@ -24611,13 +24647,14 @@ function clubWorksClean(job, c) {
    The picture of a club's ground (Club 6; the owner, 24 Dec 2026: "For stadium and facility upgrades we need a representative picture to show
    progress / status. Players like to see their world evolve with trophy cabinets etc"). One drawing, flat shapes only, from what the club has:
    clubGroundArt(o) is the whole of it, clubGroundPart(o, k) a close look at one part (CLUB_ART_VIEW), so now and next can stand side by side.
-   - o: { cap 0 to 4, pitch, train, med 1 to 3, boards, fill (0 to 1: how full), kit, trim, works:[parts built this summer: scaffolding on them] }.
+   - o: { cap 0 to 4, pitch, train, med 1 to 5, boards, fill (0 to 1: how full), kit, trim, works:[parts built this summer: scaffolding on them] }.
    - The stands: a bank and a rope; a small stand; a long one with a roof; two tiers with ends and floodlights; the whole bowl with a screen.
-     The pitch: bare and muddy; green; striped. Training: a shed and cones; a hall; a centre with its own lit pitch. Medical: a tent; a cabin; a clinic.
-   - No crest, no flag, no real place: the colours are the club's kit's. Draws no chance of the game's: the crowd's places are worked out.
+     The pitch: mud; patches; green; striped; mown both ways and watered. Training: a shed and cones; a hut with tackle bags; a hall; a centre; the centre
+     with its own lit pitch. Medical: a tent; a hut; a cabin; a clinic; the clinic with a wing and an ambulance.
+   - No crest, no country's flag, no real place: the colours are the club's kit's, its flags' too. Draws no chance of the game's: the crowd's places are worked out.
    HTML for a screen, so never through esc(); it says nothing itself (aria-hidden), the words beside it do.
    ========================================================= */
-const CLUB_ART_VIEW = { all:'0 0 640 270', cap:'130 20 380 150', pitch:'150 130 340 134', train:'0 108 176 100', med:'474 108 166 94' };
+const CLUB_ART_VIEW = { all:'0 0 640 270', cap:'130 20 380 150', pitch:'150 130 340 134', train:'0 122 172 78', med:'494 122 146 78' };
 const clubArtN = (n, m) => { let h = Math.imul(n + 17, 0x9E3779B1) ^ Math.imul(m + 31, 0x85EBCA6B); h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D); return ((h ^ (h >>> 13)) >>> 0)/4294967296; };   // a fixed scatter: the same every time
 function clubGroundArt(o, view = 'all') {
   const kit = /^#[0-9a-f]{3,8}$/i.test(o.kit) ? o.kit : '#2050b0', trim = /^#[0-9a-f]{3,8}$/i.test(o.trim) ? o.trim : '#f2efe6', works = o.works || [];
@@ -24633,6 +24670,7 @@ function clubGroundArt(o, view = 'all') {
   };
   const light = (x, top, foot) => line(`M${x} ${foot}V${top}`, '#8d9a96', 2.6) + r(x - 10, top - 9, 20, 10, '#59656a', ' rx="1.5"') + [0, 1, 2, 3].map(i => r(x - 8.5 + i*4.5, top - 7.5, 3.4, 3, '#fff6cf') + r(x - 8.5 + i*4.5, top - 3.5, 3.4, 3, '#fff6cf')).join('');
   const tree = (x, y, s) => r(x - 1.5*s, y - 6*s, 3*s, 8*s, '#4d3b2a') + `<circle cx="${x}" cy="${y - 13*s}" r="${9*s}" fill="#2e5a3a"/><circle cx="${x + 6*s}" cy="${y - 9*s}" r="${6*s}" fill="#376846"/>`;
+  const wave = (x, y, k, a, b) => line(`M${x} ${y}V${y - 24*k}`, '#dfe4e0', 1.4) + p(`M${x} ${y - 24*k}q${5*k} ${-3*k} ${9*k} 0t${9*k} 0v${5.5*k}q${-5*k} ${3*k} ${-9*k} 0t${-9*k} 0z`, a) + p(`M${x} ${y - 18.5*k}q${5*k} ${-3*k} ${9*k} 0t${9*k} 0v${5.5*k}q${-5*k} ${3*k} ${-9*k} 0t${-9*k} 0z`, b);   // a club flag, plain halves of its two colours (the owner, 24 Dec 2026): never a crest or a country's
   const frame = (x, y, w, h) => { let d = ''; for (let i = 0; i <= Math.round(w/16); i++) d += `M${(x + i*w/Math.round(w/16)).toFixed(1)} ${y}v${h}`; for (let j = 0; j <= Math.round(h/12); j++) d += `M${x} ${(y + j*h/Math.round(h/12)).toFixed(1)}h${w}`; return line(d, '#ffcf3d', 1.4); };   // scaffolding, up the summer it is built
   let s = r(0, 0, 640, 270, '#9fc6d8') + r(0, 62, 640, 60, '#b9d6dd') + p('M0 112q80 -34 170 -16t190 -6t160 4t120 -4v60H0z', '#7fa88c');
   s += p('M0 122h640v148H0z', '#5d9152');
@@ -24656,29 +24694,33 @@ function clubGroundArt(o, view = 'all') {
     s += r(176, top + 10, 288, 118 - top, '#4b5752') + seats(182, top + 14, 276, big ? 38 : 28, 3) + r(176, big ? 86 : 94, 288, 7, trim) + seats(182, big ? 95 : 103, 276, big ? 31 : 24, 4) + p(`M164 ${top - 4}h312l8 14H156z`, kit) + r(164, top - 7, 312, 4, trim);
     if (big) s += r(286, 8, 68, 30, '#1d2624', ' rx="2"') + r(289.5, 11, 61, 24, '#0f3a2a') + r(296, 16, 18, 13, kit) + r(326, 16, 18, 13, trim) + r(317, 21, 6, 3, '#ffcf3d') + r(300, 38, 3, 6, '#59656a') + r(337, 38, 3, 6, '#59656a');
   }
+  s += o.cap === 0 ? wave(150, 128, 0.9, kit, trim) + wave(490, 128, 0.9, kit, trim) : o.cap === 1 ? wave(222, 82, 0.8, kit, trim) + wave(418, 82, 0.8, kit, trim) : o.cap === 2 ? [170, 270, 370, 470].map(x => wave(x, 63, 0.75, kit, trim)).join('') : [172, 226, 414, 468].map(x => wave(x, o.cap === 4 ? 23 : 41, 0.7, kit, trim)).join('');
   if (works.includes('cap')) s += o.cap < 2 ? frame(222, 80, 196, 48) : o.cap === 2 ? frame(150, 62, 340, 66) : frame(170, 40, 300, 88);
   // the ad boards along the touchline: one for each the club has
   const n = clamp(o.boards || 6, 1, 16), bw = 344/n; for (let i = 0; i < n; i++) s += r((148 + i*bw + 1).toFixed(1), 137, (bw - 2).toFixed(1), 10, [kit, '#f2efe6', '#d2433a', '#2b6cb0', '#ffcf3d', '#2f855a'][i % 6]) + r((148 + i*bw + bw*0.25).toFixed(1), 140.5, (bw*0.5).toFixed(1), 3, i % 6 === 1 || i % 6 === 4 ? '#39443f' : '#ffffffb0');
   // the pitch
   const P = y => { const k = (y - 150)/114; return [148 - 118*k, 492 + 118*k]; }, band = (a, b, f) => { const [l, m] = P(a), [q, t] = P(b); return p(`M${l.toFixed(1)} ${a}H${m.toFixed(1)}L${t.toFixed(1)} ${b}H${q.toFixed(1)}z`, f); };
-  s += band(150, 264, o.pitch === 1 ? '#7f9a55' : '#4f9a45');
-  if (o.pitch === 1) for (const [x, y, w, h] of [[250, 176, 46, 8], [372, 170, 34, 6], [318, 212, 74, 13], [190, 226, 40, 9], [452, 218, 46, 10], [268, 247, 52, 9], [404, 246, 40, 8]]) s += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="#8a7448"/><ellipse cx="${x + 5}" cy="${y + 1}" rx="${w*0.5}" ry="${h*0.5}" fill="#6f5b37"/>`;
-  if (o.pitch === 3) for (let i = 0; i < 12; i += 2) { const x = (y, k) => { const [l, m] = P(y); return (l + (m - l)*k/12).toFixed(1); }; s += p(`M${x(150, i)} 150H${x(150, i + 1)}L${x(264, i + 1)} 264H${x(264, i)}z`, '#62b155'); }
+  s += band(150, 264, o.pitch === 1 ? '#7f9a55' : o.pitch === 2 ? '#669a4c' : '#4f9a45');
+  if (o.pitch <= 2) for (const [x, y, w, h] of [[250, 176, 46, 8], [318, 212, 74, 13], [404, 246, 40, 8], [372, 170, 34, 6], [190, 226, 40, 9], [452, 218, 46, 10], [268, 247, 52, 9]].slice(0, o.pitch === 1 ? 7 : 3).map(q => (o.pitch === 1 ? q : [q[0], q[1], q[2]*0.62, q[3]*0.62]))) s += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="#8a7448"/><ellipse cx="${x + 5}" cy="${y + 1}" rx="${w*0.5}" ry="${h*0.5}" fill="#6f5b37"/>`;
+  if (o.pitch >= 4) for (let i = 0; i < 12; i += 2) { const x = (y, k) => { const [l, m] = P(y); return (l + (m - l)*k/12).toFixed(1); }; s += p(`M${x(150, i)} 150H${x(150, i + 1)}L${x(264, i + 1)} 264H${x(264, i)}z`, '#62b155'); }
+  if (o.pitch === 5) { for (const [a, b] of [[150, 160], [171, 184], [199, 216], [236, 264]]) s += band(a, b, '#ffffff1c'); for (const [x, y, d] of [[150, 158, 1], [490, 158, -1], [52, 250, 1], [588, 250, -1]]) s += r(x - 1.5, y - 5, 3, 6, '#59656a') + [0, 1, 2].map(i => line(`M${x} ${y - 5}q${d*(8 + i*7)} ${-12 - i*3} ${d*(18 + i*13)} ${-1 + i*2}`, '#e4f4fb', 1.1)).join(''); }
   const chalk = o.pitch === 1 ? '#e9e6d6a0' : '#ffffff', row = k => `M${(148 + 344*k).toFixed(1)} 150L${(30 + 580*k).toFixed(1)} 264`; s += line('M148 150H492L610 264H30z', chalk, 2) + line(row(0.5), chalk, 1.8) + line(row(0.12) + row(0.88), chalk, 1.6) + `<g stroke-dasharray="6 6">${line(row(0.32) + row(0.68), chalk, 1.4)}</g>`;
   const post = (x, y, k) => line(`M${x - 9*k} ${y}v${-52*k}M${x + 9*k} ${y}v${-52*k}M${x - 9*k} ${y - 19*k}h${18*k}`, '#ffffff', 2.4) + r(x - 9*k - 2.5, y - 11*k, 5, 11*k, kit, ' rx="1.5"') + r(x + 9*k - 2.5, y - 11*k, 5, 11*k, kit, ' rx="1.5"');
   if (works.includes('pitch')) s += r(296, 196, 34, 13, '#ffcf3d', ' rx="2"') + r(322, 186, 13, 14, '#ffcf3d', ' rx="1.5"') + r(324.5, 188.5, 7, 6, '#9fc6d8') + '<circle cx="302" cy="211" r="6" fill="#2b312f"/><circle cx="326" cy="211" r="6" fill="#2b312f"/>' + r(270, 206, 22, 8, '#59656a', ' rx="4"') + line('M292 208h6', '#59656a', 2.4);   // the roller
   // training, on the left
   if (o.train === 1) s += r(34, 160, 56, 30, '#8b6a45') + p('M28 160l34 -17l34 17z', '#5e4630') + r(54, 170, 15, 20, '#46341f') + [104, 118, 132].map(x => p(`M${x} 194l4 -9l4 9z`, '#ef7d32')).join('');
-  else if (o.train === 2) s += r(14, 146, 100, 46, '#d8dcd6') + p('M10 146q54 -26 108 0z', kit) + [22, 44, 66].map(x => r(x, 158, 17, 13, '#7fb2c4')).join('') + r(90, 164, 16, 28, '#39443f') + r(14, 186, 76, 6, '#aab3ac') + [124, 136].map(x => p(`M${x} 196l4 -9l4 9z`, '#ef7d32')).join('');
-  else s += r(8, 132, 112, 60, '#e7ebe6') + r(8, 126, 112, 8, kit) + r(8, 123, 112, 3, trim) + [14, 34, 54, 74].map(x => r(x, 140, 17, 14, '#7fb2c4') + r(x, 160, 17, 14, '#7fb2c4')).join('') + r(96, 158, 18, 34, '#39443f') + r(8, 182, 88, 10, '#aab3ac') + p('M122 186h32l16 18h-54z', '#62b155') + line('M122 186h32l16 18h-54z', '#ffffff', 1.2) + light(148, 146, 188);
+  else if (o.train === 2) s += r(20, 156, 84, 35, '#a4784c') + p('M14 156l12 -14h72l12 14z', '#5e4630') + [30, 50].map(x => r(x, 164, 13, 10, '#7fb2c4')).join('') + r(76, 166, 16, 25, '#46341f') + [116, 128, 140].map((x, i) => r(x, 178, 8, 17, i % 2 ? trim : kit, ' rx="3"')).join('');   // tackle bags
+  else if (o.train === 3) s += r(14, 146, 100, 46, '#d8dcd6') + p('M10 146q54 -26 108 0z', kit) + [22, 44, 66].map(x => r(x, 158, 17, 13, '#7fb2c4')).join('') + r(90, 164, 16, 28, '#39443f') + r(14, 186, 76, 6, '#aab3ac') + [124, 136].map(x => p(`M${x} 196l4 -9l4 9z`, '#ef7d32')).join('');
+  else s += r(8, 132, 112, 60, '#e7ebe6') + r(8, 126, 112, 8, kit) + r(8, 123, 112, 3, trim) + [14, 34, 54, 74].map(x => r(x, 140, 17, 14, '#7fb2c4') + r(x, 160, 17, 14, '#7fb2c4')).join('') + r(96, 158, 18, 34, '#39443f') + r(8, 182, 88, 10, '#aab3ac')  + (o.train === 5 ? p('M122 186h32l16 18h-54z', '#62b155') + line('M122 186h32l16 18h-54z', '#ffffff', 1.2) + light(148, 146, 188) : [128, 140].map(x => p(`M${x} 197l4 -9l4 9z`, '#ef7d32')).join(''));
   s += post(129, 205, 1.05) + post(511, 205, 1.05);
-  if (works.includes('train')) s += frame(o.train === 3 ? 6 : 12, o.train === 3 ? 122 : 134, o.train === 3 ? 116 : 104, o.train === 3 ? 70 : 58);
+  if (works.includes('train')) s += frame(o.train >= 4 ? 6 : 12, o.train >= 4 ? 122 : 134, o.train >= 4 ? 116 : 104, o.train >= 4 ? 70 : 58);
   // medical, on the right
   const cross = (x, y, q) => r(x - q, y - q*3, q*2, q*6, '#2f9e6a') + r(x - q*3, y - q, q*6, q*2, '#2f9e6a');   // green, the usual sign for first aid
   if (o.med === 1) s += p('M548 190l28 -36l28 36z', '#f2efe6') + p('M570 190l6 -20l6 20z', '#39443f') + cross(588, 181, 1.5);
-  else if (o.med === 2) s += r(538, 154, 76, 36, '#f2efe6') + r(532, 148, 88, 7, '#8d9a96') + r(546, 162, 18, 13, '#7fb2c4') + r(592, 164, 14, 26, '#39443f') + cross(578, 170, 2.2);
-  else s += r(524, 134, 106, 58, '#f2f4f0') + r(524, 128, 106, 7, '#2f9e6a') + [530, 600].map(x => r(x, 142, 22, 12, '#7fb2c4') + r(x, 160, 22, 12, '#7fb2c4')).join('') + r(566, 164, 22, 28, '#39443f') + r(560, 160, 34, 4, '#8d9a96') + cross(577, 149, 3);
-  if (works.includes('med')) s += frame(o.med === 3 ? 522 : 532, o.med === 3 ? 126 : 142, o.med === 3 ? 110 : 88, o.med === 3 ? 66 : 48);
+  else if (o.med === 2) s += r(552, 160, 52, 30, '#e3ddcb') + p('M546 160l8 -10h48l8 10z', '#5f7d6c') + r(560, 167, 12, 10, '#7fb2c4') + r(586, 168, 12, 22, '#39443f') + cross(579, 172, 1.6);
+  else if (o.med === 3) s += r(538, 154, 76, 36, '#f2efe6') + r(532, 148, 88, 7, '#8d9a96') + r(546, 162, 18, 13, '#7fb2c4') + r(592, 164, 14, 26, '#39443f') + cross(578, 170, 2.2);
+  else s += r(524, 134, 106, 58, '#f2f4f0') + r(524, 128, 106, 7, '#2f9e6a') + [530, 600].map(x => r(x, 142, 22, 12, '#7fb2c4') + r(x, 160, 22, 12, '#7fb2c4')).join('') + r(566, 164, 22, 28, '#39443f') + r(560, 160, 34, 4, '#8d9a96') + cross(577, 149, 3) + (o.med === 5 ? r(500, 150, 26, 42, '#dfe6e1') + r(500, 145, 26, 6, '#2f9e6a') + r(505, 157, 15, 10, '#7fb2c4') + r(586, 188, 34, 14, '#ffffff', ' rx="2"') + p('M620 191h9l6 6v5h-15z', '#ffffff') + r(622, 192.5, 7, 4.5, '#7fb2c4') + r(586, 196, 49, 2.4, '#2f9e6a') + cross(601, 193, 1) + '<circle cx="596" cy="203" r="3.6" fill="#2b312f"/><circle cx="625" cy="203" r="3.6" fill="#2b312f"/>' + r(612, 185.5, 5, 3, '#2b6cb0') : '');
+  if (works.includes('med')) s += frame(o.med === 5 ? 498 : o.med === 4 ? 522 : 532, o.med >= 4 ? 126 : 142, o.med === 5 ? 134 : o.med === 4 ? 110 : 88, o.med >= 4 ? 66 : 48);
   return `<svg class="wk-art" viewBox="${CLUB_ART_VIEW[view] || CLUB_ART_VIEW.all}" preserveAspectRatio="${view === 'all' ? 'xMidYMax meet' : 'xMidYMid slice'}" aria-hidden="true" focusable="false">${s}</svg>`;   // the whole never loses its sides: the sky goes on above it (.wk-pic)
 }
 /* The trophy cabinet: two shelves of a lit case, a gold cup for each title, the latest first, an empty place for each still to win. at: the most
@@ -25018,7 +25060,7 @@ function clubTake(id) {
    Club 5: first choices of 28 to 30 with years left, some just paid for, were gone as retired). Drawn from the job's own seed and the year, so a reload never changes it. Stage 6a's youth helpers take its academy and
    retirements once merged. */
 function clubYearEnd(job) {
-  const row = clubDevRow(job), nat = clubNat(job, row), retired = [], scout = clubLv(job, 'sc'), train = clubTrain(job);   // the season's scout and training centre (Club 6)
+  const row = clubDevRow(job), nat = clubNat(job, row), retired = [], scout = clubLv(job, 'sc'), train = clubTrain(job), fade = clubFade(job);   // the season's scout and training centre (Club 6)
   hcSeeded(clubSeedFor(job.seed, job.year, 21, 0, 0), () => {
     const crowded = () => job.pool.length > HC.pool;
     for (const m of job.pool.slice()) {
@@ -25031,7 +25073,7 @@ function clubYearEnd(job) {
       if (!m) { n = Math.max(0, HC.max - job.pool.length); break; }
       retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1);
     }
-    for (const m of job.pool) hcDevelop(m, row, train);
+    for (const m of job.pool) hcDevelop(m, row, train, fade);
     if (job.talk) job.talk.v = 0;
     if (job.pref) for (const k of ['c', 'k']) if (!hcMan(job, job.pref[k])) job.pref[k] = null;
     clubLeft(job, retired.map(r => r.s));              // no player of the same name on the next lists (Club 5, src/club-market.js)
@@ -47037,7 +47079,7 @@ function mkSide(V, list) {
   const job = clubJob, x = list.find(q => q.id === mkPick), side = $('mk-side');
   if (!x) {
     const red = V.why === 'red' && (mkView === 'bids' ? T_('No bids come while the club is in the red.') : V.free.some(q => !q.why) ? T_('Sign free agents until {0} players are staying.', CLUBM.min) : T_('Nobody can be signed while the club is in the red.'));
-    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}<p>${red ? red : mkView === 'bids' ? (list.length ? T_('Other clubs want these players. Say no and nothing changes.') : T_('Other clubs bid for players better than your league.')) : T_('Sign players to make your squad better. Tap one to see them beside your best.')}</p>${V.first && mkView !== 'bids' ? `<p>${T_('Only your first free agent can go over the wage limit.')}</p>` : ''}<p>${T_('The market shuts when you start the season.')}</p></div>`;
+    side.innerHTML = `<div class="mk-help">${mkSaid ? `<p class="mk-said">${esc(mkSaid)}</p>` : ''}<p>${red ? red : mkView === 'bids' ? (list.length ? T_('Other clubs want these players. Say no and nothing changes.') : T_('Other clubs bid for players better than your league.')) : T_('Sign players to make your squad better. Tap one to see them beside your best.')}</p>${mkView !== 'bids' && !red && clubRep(job) > 1 ? `<p>${esc(T_('Reputation') + ' ' + clubRep(job) + '/5. ' + wkRepSay(clubRep(job)))}</p>` : ''}${V.first && mkView !== 'bids' ? `<p>${T_('Only your first free agent can go over the wage limit.')}</p>` : ''}<p>${T_('The market shuts when you start the season.')}</p></div>`;
     return;
   }
   const bid = mkView === 'bids', A = mkFresh(x.m), men = mkMen(job, A.pos, A.id), B = men[0] || null, after = clubCoinIn(q => T_('Money After: {0}', q), job.funds + (bid ? x.amount : -x.fee));
@@ -47125,7 +47167,7 @@ Object.assign(DEFAULT_FOCUS, { 's-club-market':() => ($('s-club-market').querySe
    - Across the top the money, what the staff cost a season, and the usual crowd against what the ground holds; Back beside them.
    - Three views. Staff and Facilities: a row each of the four, with its level and what it costs. A tap shows what it does now and a level up, and for the
      ground a picture of each, side by side. Your Ground: the whole picture as it stands (src/club-ground-art.js; the owner, 24 Dec 2026: players like
-     to see their world evolve), scaffolding on what is being built this summer, and the trophy cabinet, a cup for each league won.
+     to see their world evolve), scaffolding on what is being built this summer, and the trophy cabinet, a cup for each league won, with the club's reputation under it.
    - Staff: Level 2 (what it adds to a season's cost) and Level 1 beside it. One tap: nothing is spent until the season's games, and it can
      be put back until the season starts. The ground: Build, two taps, the first saying the money after. Both warn, as Sign does, when the season
      would likely end in the red.
@@ -47135,7 +47177,7 @@ Object.assign(DEFAULT_FOCUS, { 's-club-market':() => ($('s-club-market').querySe
 let wkAt = -Infinity, wkArmAt = -Infinity, wkFrom = 'close', wkView = 'staff', wkPick = 'sc', wkArmed = false;
 const WK_VIEWS = { staff:K_('Staff'), ground:K_('Facilities'), look:K_('Your Ground') };
 const WK_NAMES = { sc:K_('Scout##a club’s staff'), md:K_('Physio'), me:K_('Media##a club’s staff'), co:K_('Commercial##a club’s staff'), cap:K_('Capacity'), pitch:K_('Pitch##the ground'), train:K_('Training Centre'), med:K_('Medical Room') };
-const WK_FOR = { sc:K_('Youngsters and the market'), md:K_('Fewer knocks'), me:K_('Crowds and mood'), co:K_('Ad boards'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Players grow faster'), med:K_('Back sooner from a knock') };
+const WK_FOR = { sc:K_('Youngsters and the market'), md:K_('Fewer knocks'), me:K_('Crowds and mood'), co:K_('Ad boards'), cap:K_('Room for the crowd'), pitch:K_('Crowds, and fewer knocks at home'), train:K_('Growth, and fewer knocks'), med:K_('Back sooner from a knock') };
 
 function clubWorksOpen(from = 'close') {
   if (!clubJob || !clubHasMoney(clubJob)) { clubHubOpen(); return false; }
@@ -47153,18 +47195,21 @@ function wkDoes(job, id, n) {
   if (id === 'co') return [[T_('Ad Boards'), pc(CLUBW.ads[i])]];
   if (id === 'cap') return [[T_('Holds##a ground’s crowd'), clubMoneyNum(CLUBW.holds[i])], [T_('Ad Boards'), String(clubBoardsN(clubLevel(job)) + Math.max(0, i - job.ground.had))]];
   if (id === 'pitch') return [[T_('Crowd'), pc(CLUBW.pitch[i])], [T_('Knocks at Home'), pc(CLUBW.home[i])]];
-  if (id === 'train') return [[T_('Growth'), pc(CLUBW.train[i])]];
-  return [[T_('Fit for the Next Game'), odds(CLUBW.med[i])]];
+  if (id === 'train') return [[T_('Growth'), pc(CLUBW.train[i])], [T_('Fading from Age 30'), pc(CLUBW.fade[i])], [T_('Knocks'), pc(CLUBW.fitter[i])]];
+  return [[T_('Fit for the Next Game'), odds(CLUBW.med[i])], [T_('Back Fresh after a Knock'), odds(CLUBW.rest[i])]];
 }
 /* What the picture is drawn from: the club as it stands, or with one part a step on (next). */
 function wkArt(job, next) {
   const g = job.ground, kit = clubSide(job), k = next && g[next] != null ? { ...g, [next]:g[next] + 1 } : g, on = clubWorksDid(job).built;
   return { cap:k.cap, pitch:k.pitch, train:k.train, med:k.med, boards:clubBoardsN(clubLevel(job)) + Math.max(0, k.cap - g.had), fill:clamp(clubCrowdNow({ ...job, ground:k })/CLUBW.holds[k.cap], 0.15, 0.97), kit:kit.kit, trim:kit.trim, works:next ? [] : on };
 }
+/* What the reputation does for signings, in a line (the market says it too). */
+const wkRepSay = rep => (rep > 1 ? T_('Signings ask for {0}% less.', Math.round((1 - CLUBW.ask[rep - 1])*100)) : T_('Build and win leagues: signings will ask for less.'));
 /* Your Ground: the picture, and beside it the cabinet with how many leagues you have won. */
 function wkLook(job) {
   const won = (job.trophies || []).filter(t => t.kind === 'league').map(t => t.year), say = won.length ? TN_(won.length, '{0} League Won', '{0} Leagues Won') : T_('None yet.##trophies');
-  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p></div>`;
+  const rep = clubRep(job, true);
+  $('wk-look').innerHTML = `<div class="wk-pic" role="img" aria-label="${esc(T_('Your Ground') + ', ' + CLUB_GROUND.map(k => T_(WK_NAMES[k]) + ' ' + T_('Level {0}', k === 'cap' ? job.ground.cap + 1 : job.ground[k])).join(', '))}">${clubGroundArt(wkArt(job))}</div><div class="wk-case"><p class="lbl">${T_('Trophy Cabinet')}</p>${clubCabinetArt(won)}<p class="wk-won" data-fit="wrap">${esc(say)}</p><p class="wk-rep"><span class="lbl" data-fit>${T_('Reputation')}</span>${wkPips(rep, 5)}</p><p class="wk-ask" data-fit="wrap">${esc(wkRepSay(rep))}</p></div>`;
 }
 const wkPips = (n, max) => `<span class="wk-pips" role="img" aria-label="${T_('Level {0} of {1}', n, max)}">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(max - n)}</span>`;
 const wkWhySay = why => (why === 'once' ? T_('One Level a Summer') : why === 'money' ? T_('Not Enough Money') : why === 'red' ? T_('Club in the Red') : '');
@@ -47202,7 +47247,7 @@ function wkSide(V, x) {
   const go = on && !why ? `<button class="btn primary${wkArmed ? ' armed' : ''}" id="wk-go"><span class="mk-go" data-hfit>${staff ? T_('Up to Level {0}', x.level + 1) : wkArmed ? T_('Tap Again to Build') : T_('Build##a step of the ground')}</span><span class="hsub">${under}${risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : ''}</span></button>` : say ? `<p class="mk-off">${esc(say)}</p>` : '';
   const down = on && staff && !x.down ? `<button class="btn" id="wk-down"><span class="mk-go" data-hfit>${T_('Down to {0}##a level', x.level - 1)}</span><span class="hsub"><span>\u2212${clubCoin(x.less)}</span></span></button>` : '';
   const pics = staff ? '' : `<div class="wk-two">${clubGroundArt(wkArt(job), x.id)}${next ? `<i class="wk-to" aria-hidden="true">▸</i>${clubGroundArt(wkArt(job, x.id), x.id)}` : ''}</div>`;   // now, and with this built
-  $('wk-side').innerHTML = `${head}${does}${pics}${staff ? '' : `<p class="mk-left" data-fit="wrap">${clubCoinIn(q => T_('Upkeep: {0} a season, and more as you build.', q), V.upkeep)}</p>`}<div class="mk-btns">${go}${down}</div>`;
+  $('wk-side').innerHTML = `${head}${does}${pics}${x.id !== 'cap' ? '' : `<p class="mk-left" data-fit="wrap">${clubCoinIn(q => T_('Upkeep: {0} a season, and more as you build.', q), V.upkeep)}</p>`}<div class="mk-btns">${go}${down}</div>`;
   const b = $('wk-side').querySelector ? $('wk-side').querySelector('#wk-go') : null, d = $('wk-side').querySelector ? $('wk-side').querySelector('#wk-down') : null;
   if (b) b.addEventListener('click', e => { if (!careerTapEarly(e, wkAt) && !(wkArmed && careerTapEarly(e, wkArmAt))) (staff ? wkUp : wkBuild)(); });
   if (d) d.addEventListener('click', e => { if (!careerTapEarly(e, wkAt)) wkDown(); });
@@ -47247,6 +47292,8 @@ function wkBuild() {
   menuSound('magnet'); wkAt = performance.now(); wkSaid();
   return true;
 }
+/* A held Enter or Space presses once: it moved a role up and down for as long as it was down, and armed and built in one go (the review of Club 6). */
+for (const id of ['s-club-works', 's-club-market']) $(id).addEventListener('keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.mk-btns')) e.preventDefault(); });
 clubTap('wk-back', () => wkAt, () => (wkFrom === 'money' ? clubMoneyShow(clubJob && clubJob.stage === 'close' ? 'close' : 'hub') : clubHubOpen()));
 CLUB_SCREENS.push('s-club-works');                     // Escape is its Back (src/ui-club.js)
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => wkFit());
@@ -48018,7 +48065,7 @@ window.__tryline = { practice:{ start:practiceStart, choose:practiceChoose, leav
     signWhy:clubSignWhy, firstFree:clubFirstFree, redAhead:clubRedAhead, sign:clubSign, bids:clubBids, bidFor:clubBidFor, bidWhy:clubBidWhy, bidAccept:clubBidAccept, bidDecline:clubBidDecline, fee:clubFee, staying:clubStaying, couldStay:clubCouldStay, normRating:clubNormRating, shareOf:clubShareOf,   // the market (src/club-market.js; Club 5)
     marketOpen:clubMarketOpen, marketTab:mkTab, marketPick:mkPickTap, marketSign:mkGo, marketState:() => ({ tab:mkView, group:mkGroup, pick:mkPick, armed:mkArmed, said:mkSaid }),   // its screen (src/ui-club-market.js)
     W:CLUBW, STAFF:CLUB_STAFF, GROUND:CLUB_GROUND, works:clubWorks, worksWhy:clubWorksWhy, worksNew:clubWorksNew, worksRed:clubWorksRed, staffMove:clubStaffMove, staffWhy:clubStaffWhy, staffPay:clubStaffPay, build:clubBuild, buildWhy:clubBuildWhy, buildPrice:clubBuildPrice, groundNew:clubGroundNew,
-    upkeep:clubUpkeep, ads:clubAds, holds:clubHolds, gate:clubGate, full:clubFull, boardsNow:clubBoardsNow, usualCrowd:clubUsualCrowd, care:clubCare, train:clubTrain, talkSoft:clubTalkSoft, scout:clubScout, scoutSure:clubScoutSure, shown:clubMarketShown, lv:clubLv,   // staff and the ground (src/club-works.js; Club 6)
+    upkeep:clubUpkeep, ads:clubAds, holds:clubHolds, gate:clubGate, full:clubFull, boardsNow:clubBoardsNow, usualCrowd:clubUsualCrowd, care:clubCare, train:clubTrain, fade:clubFade, talkSoft:clubTalkSoft, rep:clubRep, scout:clubScout, scoutSure:clubScoutSure, shown:clubMarketShown, lv:clubLv,   // staff and the ground (src/club-works.js; Club 6)
     worksOpen:clubWorksOpen, worksTab:wkTab, worksPick:wkPickTap, worksUp:wkUp, worksDown:wkDown, worksBuild:wkBuild, groundArt:clubGroundArt, cabinetArt:clubCabinetArt, worksArt:wkArt, worksState:() => ({ tab:wkView, pick:wkPick, armed:wkArmed }),   // its screen (src/ui-club-works.js)
     moneyOpen:clubMoneyOpen, moneyShow:clubMoneyShow, crowd:clubCrowd, moneyTap:clubMoneyTap, ledgerNet:clubLedgerNet, closeHtml:clubCloseHtml, infoRender:renderClubInfo,
     manageOpen, renderManage, newOpen:clubNewOpen, newGo:clubNewGo, draft:() => cnDraft, union:cnUnion, league:cnLeague, hubOpen:clubHubOpen, tableOpen:clubTableOpen, infoOpen:clubInfoOpen, onGo:clubOnGo, seasonGo:clubSeasonGo, skipGo:clubSkipGo,

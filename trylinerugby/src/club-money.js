@@ -252,14 +252,14 @@ function clubOver(job) {
 /* The money game changes, as a season opens (or in the close season after one with no money, clubMoneyBack):
    - to Juniors': the club's own money is put by (kept) and the money topped up (near-endless), as it is each season;
    - from Juniors': the club's own money comes back as it was, a debt too, so the near-endless money never comes across and a season of it never
-     wipes a debt (the review of Club 4). A club that has only had Juniors' money keeps no more than a new club's (clubMoneyStart);
+     wipes a debt (the review of Club 4), nor do the summer's lines paid with it stay in the new season's books (the review of Club 6). A club that has only had Juniors' money keeps no more than a new club's (clubMoneyStart);
    - to the full game from either: no less than a new club's money at the level it plays at now, unless it is in debt, and the wages signed
      over the level's usual while there was no limit are covered (clubOver), so the seasons without money never put it in the red (the review:
      after six on Minis 17 of 120 ended their first with money there, against none that had it throughout). */
 function clubMoneyTo(job, now) {
   const was = job.band;
   clubWorksTo(job, was, now);                          // the staff and the ground go with the money (Club 6)
-  if (was === 'simple' && now !== 'simple') { job.funds = Number.isInteger(job.kept) ? job.kept : Math.min(job.funds, clubMoneyStart(job)); delete job.kept; }
+  if (was === 'simple' && now !== 'simple') { job.ledger = clubLedgerNew(); job.funds = Number.isInteger(job.kept) ? job.kept : Math.min(job.funds, clubMoneyStart(job)); delete job.kept; }
   if (now === 'simple') { if (was && was !== 'simple') job.kept = job.funds; job.funds = Math.max(job.funds, Math.round(CLUBM.simple*clubUnit(job))); }
   if (now === 'full' && was && was !== 'full') { const over = clubOver(job); job.funds = job.funds < 0 ? job.funds + over : Math.max(job.funds, Math.round(CLUBM.start*clubUnit(job)) + over); }
   job.band = now;

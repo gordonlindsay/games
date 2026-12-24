@@ -636,6 +636,22 @@ Each item below is one pull request. I merge each one only after its checks are 
   - A club you take has the ground its level fills in a top-three season, not always 300, and so has a club saved before Club 6: with 300 for everyone, a live save three levels up would have lost half its tickets. That ground's upkeep is the season's usual 1 W; what you build adds 5% a season of what you paid.
   - Crowds go on past National League 1 for the professional levels: 1,600 and 2,600.
   - Prices are the plan's, but never under 2 to 5 W of the level: at fixed prices a rich club got a pitch back inside one season. More capacity pays back in 1 to 1.6 seasons once the crowd has outgrown the ground.
+  - Five steps of every part of the ground (the owner, 24 Dec 2026), the best a little over the plan's three for growth and with a second and third benefit each:
+
+    | Part | For | Step 1 | 2 | 3 | 4 | 5 |
+    |---|---|---|---|---|---|---|
+    | Capacity | Earnings: holds | 300 | 500 | 900 | 1,700 | 3,300 |
+    | Capacity | Earnings: ad boards over the level's | 0 | +1 | +2 | +3 | +4 |
+    | Pitch | Earnings: crowd | 0 | +3% | +5% | +8% | +10% |
+    | Pitch | Injuries: knocks at home | 0 | -5% | -10% | -15% | -20% |
+    | Training centre | Development: growth | 0 | +3% | +5% | +8% | +10% |
+    | Training centre | Development: fading from 30 | 0 | -10% | -20% | -30% | -40% |
+    | Training centre | Injuries: knocks anywhere | 0 | -3% | -5% | -8% | -10% |
+    | Medical room | Recovery: fit for the next game after a knock | 0 | 10% | 25% | 40% | 50% |
+    | Medical room | Recovery: back Fresh after missing it | 0 | 10% | 20% | 30% | 40% |
+
+    Prices of steps 2 to 5, in Ovals: capacity 2k, 8k, 20k, 50k; pitch and medical 1.5k, 3k, 6k, 12k; training 3k, 6k, 12k, 25k. Growth in all stays within x1.25 (x1.21 with Play).
+  - Reputation, 1 to 5 (the owner, 24 Dec 2026): 20 points to start, 3.5 a step built, 8 a league won at the club (three at most); 36, 52, 68 and 84 points reach 2 to 5. Players at 2 to 5 sign for 3%, 6%, 9% or 12% less a season; to drop a level they want 40%, 30%, 20% or 10% more, not 50%; the best free agents are 1 or 2 better from 3. Fees, renewals and sales are untouched, so there is no buying cheap to sell dear. It is read as the summer opens.
   - Commercial brings 15% and 35%, not 20% and 40%: at 20% level 2 paid for itself from the first day. It pays once the ground has more boards.
   - The market's list is 6, 9 or 12 by the scout, so 6 until one is moved up (it was 12 for everyone in Club 5). Front, Halves and Backs each show as many.
   - The physio at level 3: a knock costs the next game as before, but half the time the player comes back Fresh, not Tired. The medical room is what brings a player back for the next game, a little Tired.

@@ -2630,7 +2630,8 @@ LANG_WORDS.it = {
   "Ad boards":"Cartelloni",
   "Room for the crowd":"Posto per il pubblico",
   "Crowds, and fewer knocks at home":"Più pubblico e meno acciacchi in casa",
-  "Players grow faster":"I giocatori crescono più in fretta",
+  "Growth, and fewer knocks":"Crescita e meno acciacchi",
+  "Fading from Age 30":"Calo dai 30 anni",
   "Back sooner from a knock":"Rientro più rapido",
   "Academy a Year":"Giovani all’anno",
   "Their Potential":"Il loro potenziale",
@@ -2670,4 +2671,7 @@ LANG_WORDS.it = {
   "Trophy Cabinet":"Bacheca dei trofei",
   "{0} League Won":"{0} campionato vinto",
   "{0} Leagues Won":"{0} campionati vinti",
+  "Reputation":"Reputazione",
+  "Signings ask for {0}% less.":"I nuovi acquisti chiedono il {0}% in meno.",
+  "Build and win leagues: signings will ask for less.":"Costruisci e vinci: gli acquisti chiederanno meno.",
 };

@@ -375,7 +375,7 @@ function hcGrow(m, row, mult) {
 /* A year on for one man: his growth (or decline) by age and starts, then a year older. His change in each skill is kept for his sheet and
    the close season's list (dl), and the part of it his coaching gave (dc: the same year grown again at today's rate, the difference, never
    more than he grew). more: a rate on top that is not the coaching's (an Under-20's HC.u20.grow, Stage 6a). */
-function hcDevelop(m, row, more = 1) {
+function hcDevelop(m, row, more = 1, fade = 1) {      // fade: how much of the years' decline he feels (a club's training centre, Club 6); under 1 the part of a point is a chance of it
   const before = m.sk.slice(), mult = hcGrowth(m)*more;
   let plain = null;
   if (m.age < HC.old) {
@@ -383,7 +383,7 @@ function hcDevelop(m, row, more = 1) {
     hcGrow(m, row, mult);
   } else {
     const x = m.age >= HC.dev.late ? 2 : 1;
-    HC_KEYS.forEach((k, i) => { m.sk[i] = clamp(m.sk[i] - HC.dev.decline[i]*x, 1, 99); });
+    HC_KEYS.forEach((k, i) => { let d = HC.dev.decline[i]*x; if (fade < 1 && d) { const v = d*fade; d = Math.floor(v) + (rnd() < v % 1 ? 1 : 0); } m.sk[i] = clamp(m.sk[i] - d, 1, 99); });
   }
   m.dl = m.sk.map((v, i) => v - before[i]);
   m.dc = m.sk.map((v, i) => (plain ? Math.max(0, Math.min(v - plain[i], m.dl[i])) : 0));

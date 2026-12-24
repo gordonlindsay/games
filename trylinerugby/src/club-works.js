@@ -11,12 +11,18 @@
      from 21; exact); and how many of the other clubs' players the market shows. The physio: fewer knocks, and at level 3 half of those out
      come back Fresh. Media: bigger crowds, and a talk that goes wrong costs less (never past HC.mood). Commercial: more from the ad boards.
    - The ground (job.ground): how many it holds (cap, a step of CLUBW.holds), the pitch, the training centre and the medical room, each level
-     1 to 3, built once and paid for at once; one step of each a summer, never past the money there is. A club you take, and one saved before Club
+     1 to 5 (the owner, 24 Dec 2026: five steps of each), built once and paid for at once; one step of each a summer, never past the money there is. A club you take, and one saved before Club
      6, has the ground its level needs (clubGroundNew: room for its crowd in the top three), so nobody lost a crowd to the update.
-     Holding more: the crowd is never bigger than the ground, and each step built brings an ad board. The pitch: bigger crowds and fewer knocks at home,
-     never how anyone plays. Training: everyone grows a little faster in every layer, never higher. Medical: some knocks do not cost the next game.
+     Holding more: the crowd is never bigger than the ground, and each step built brings an ad board. What each brings, by what it is for:
+     earnings: capacity (the crowd it can hold, the boards) and the pitch (the crowd); injuries: the pitch (knocks at home) and training (knocks
+     anywhere); recovery: medical (fit for the next game after a knock, or back Fresh after missing it); development: training (faster growth in every
+     layer, never higher, and those of 30 and over fading slower). Never how anyone plays.
    - The price is the plan's, and never under CLUBW.least of the level's W, so nothing pays for itself inside a season at a rich club.
      Upkeep is CLUBM.upkeep W and CLUBW.keep (5%) a season of what you have paid to build.
+   - Reputation (clubRep; the owner, 24 Dec 2026: "Better facilities add to the team reputation and make signings easier"): 1 to 5, from every step you
+     have built and the leagues won at this club. Players ask less to sign (CLUBW.ask), those from the division above less of the extra they want to drop
+     a level (CLUBW.drop), and the best free agents are a little better (CLUBW.free). As the summer opened: what is built in it counts from the next, so
+     the lists and prices never move under you. Fees, renewals and what you sell for are untouched: no buying cheap to sell dear.
    - Money never wins a match: nothing here is read by a match. It reaches the pitch by who is fit, how fast players grow and who can be paid.
    - The money game (clubMoneyBand): a season that books nothing (Minis, Kids) has everyone at level 1 and the ground's extras idle (clubLv), as
      nothing is paid for them. What Juniors' near-endless money pays for stays with it: the club's own staff and ground are put by and come back
@@ -33,13 +39,17 @@ const CLUBW = {
   ads:[1, 1.15, 1.35],                                 // commercial: the ad boards (a little under its cost with the boards a club starts with, over it once the ground has more)
   usual:[150, 250, 375, 600, 1000, 1600, 2600],        // the usual crowd at each level of the chain
   holds:[300, 500, 900, 1700, 3300],                   // what the ground holds, by step
-  pitch:[1, 1.05, 1.1], home:[1, 0.9, 0.8],            // the pitch: the crowd; the chance of a knock at home
-  train:[1, 1.04, 1.08], med:[0, 0.25, 0.5],           // training: growth; medical: the chance a knock does not cost the next game
-  price:{ cap:[2000, 8000, 20000, 50000], pitch:[3000, 12000], train:[6000, 25000], med:[3000, 12000] },   // each next step, in Ovals
-  least:{ cap:[3, 3.5, 3.5, 4], pitch:[2, 3], train:[3, 5], med:[2, 3] },                                  // and never under this, in W
+  pitch:[1, 1.03, 1.05, 1.08, 1.1], home:[1, 0.95, 0.9, 0.85, 0.8],   // the pitch: the crowd; the chance of a knock at home
+  train:[1, 1.03, 1.05, 1.08, 1.1], fade:[1, 0.9, 0.8, 0.7, 0.6], fitter:[1, 0.97, 0.95, 0.92, 0.9],   // training: growth; what those of 30 and over lose a year; the chance of a knock anywhere
+  med:[0, 0.1, 0.25, 0.4, 0.5], rest:[0, 0.1, 0.2, 0.3, 0.4],         // medical: the chance a knock does not cost the next game; that one who misses it comes back Fresh
+  price:{ cap:[2000, 8000, 20000, 50000], pitch:[1500, 3000, 6000, 12000], train:[3000, 6000, 12000, 25000], med:[1500, 3000, 6000, 12000] },   // each next step, in Ovals
+  least:{ cap:[3, 3.5, 3.5, 4], pitch:[1, 1.5, 2, 3], train:[1.5, 2.5, 3.5, 5], med:[1, 1.5, 2, 3] },                                  // and never under this, in W
+  rep:{ base:20, step:3.5, won:8, most:3, at:[0, 36, 52, 68, 84] },   // reputation, in points: to start with; for each step built; for each league won at the club, this many at most; what each of its five levels takes
+  ask:[1, 0.97, 0.94, 0.91, 0.88], drop:[1.5, 1.4, 1.3, 1.2, 1.1], free:[0, 0, 1, 1, 2],   // by reputation: the wage a signing asks; and to drop a level; how much better the best free agents are
   keep:0.05,                                           // a season's upkeep of what was paid to build
 };
 const CLUB_STAFF = ['sc', 'md', 'me', 'co'], CLUB_GROUND = ['cap', 'pitch', 'train', 'med'];
+const CLUB_TOP = 5;                                    // the last level of every part of the ground
 const clubStaffNew = () => Object.fromEntries(CLUB_STAFF.map(k => [k, 1]));
 const clubUsualCrowd = i => CLUBW.usual[clamp(i, 0, CLUBW.usual.length - 1)];
 /* The ground a club at this level has: the first step with room for its crowd in the top three. */
@@ -55,6 +65,13 @@ const clubLv = (job, k) => (clubBooks(job) ? (CLUB_STAFF.includes(k) ? (job.staf
 /* The scout as the summer opened: who is hired in it starts with the season, so the lists and the stars never change under you. */
 const clubScout = job => (clubBooks(job) ? (job.works && job.works.season === job.year ? job.works.staff : job.staff || {}).sc || 1 : 1);
 const clubMarketShown = job => CLUBW.shown[clubScout(job) - 1];
+/* The club's reputation, 1 to 5 (now: with this summer's building, for the screen). */
+function clubRep(job, now = false) {
+  if (!clubBooks(job) || !job.ground) return 1;
+  const g = job.ground, late = !now && job.works && job.works.season === job.year ? job.works.built.length : 0, steps = Math.max(0, g.cap - g.had) + g.pitch + g.train + g.med - 3 - late;
+  const won = (job.trophies || []).filter(t => t.kind === 'league' && t.year >= (job.from || 1)).length, R = CLUBW.rep, pts = R.base + R.step*steps + R.won*Math.min(R.most, won);
+  return R.at.filter(p => pts >= p).length;
+}
 /* Is a player of yours known for certain: his stars are his potential's, no guess (hkPotOf, src/ui-coach.js). */
 function clubScoutSure(m) {
   const job = clubJob; if (!hcClubMode || !job || !m) return false;
@@ -63,8 +80,8 @@ function clubScoutSure(m) {
 }
 const clubPotStars = pot => (pot >= 90 ? 3 : pot >= 70 ? 2 : 1);
 /* A game's knocks (clubFitness, src/club.js): { knock: the chance for a starter, back: that it does not cost the next game, fresh: that he comes back Fresh }. */
-const clubCare = (job, home) => ({ knock:HC.knock*CLUBW.knock[clubLv(job, 'md') - 1]*(home ? CLUBW.home[clubLv(job, 'pitch') - 1] : 1), back:CLUBW.med[clubLv(job, 'med') - 1], fresh:CLUBW.fresh[clubLv(job, 'md') - 1] });
-const clubTrain = job => CLUBW.train[clubLv(job, 'train') - 1];
+const clubCare = (job, home) => ({ knock:HC.knock*CLUBW.knock[clubLv(job, 'md') - 1]*CLUBW.fitter[clubLv(job, 'train') - 1]*(home ? CLUBW.home[clubLv(job, 'pitch') - 1] : 1), back:CLUBW.med[clubLv(job, 'med') - 1], fresh:1 - (1 - CLUBW.fresh[clubLv(job, 'md') - 1])*(1 - CLUBW.rest[clubLv(job, 'med') - 1]) });   // the physio's chance and the medical room's, either one
+const clubTrain = job => CLUBW.train[clubLv(job, 'train') - 1], clubFade = job => CLUBW.fade[clubLv(job, 'train') - 1];
 const clubTalkSoft = (job, v) => (v < 0 ? v*CLUBW.talk[clubLv(job, 'me') - 1] : v);   // a talk that went wrong, the next game's mood (hcComment, src/coach.js)
 
 /* ---------- the money of it ---------- */
@@ -142,7 +159,7 @@ function clubWorks(job) {
   const did = clubWorksDid(job), W = clubUnit(job), pay = n => Math.round(CLUBW.pay[n - 1]*W);
   return { why:clubWorksWhy(job), money:job.funds, pay:Math.round(clubStaffPay(job)), upkeep:Math.round(clubUpkeep(job)), crowd:Math.round(clubCrowdNow(job)), holds:clubHolds(job), full:clubFull(job),
     staff:CLUB_STAFF.map(id => { const n = job.staff[id]; return { id, level:n, was:did.staff[id], pay:pay(n), up:clubStaffWhy(job, id, 1), down:clubStaffWhy(job, id, -1), more:n < 3 ? pay(n + 1) - pay(n) : 0, less:n > 1 ? pay(n) - pay(n - 1) : 0 }; }),
-    ground:CLUB_GROUND.map(id => ({ id, level:id === 'cap' ? job.ground.cap + 1 : job.ground[id], max:id === 'cap' ? CLUBW.holds.length : 3, price:clubBuildPrice(job, id), why:clubBuildWhy(job, id), built:did.built.includes(id) })) };
+    ground:CLUB_GROUND.map(id => ({ id, level:id === 'cap' ? job.ground.cap + 1 : job.ground[id], max:CLUB_TOP, price:clubBuildPrice(job, id), why:clubBuildWhy(job, id), built:did.built.includes(id) })) };
 }
 /* The money game changes as a season opens (clubMoneyTo): onto Juniors' money the club's own staff and ground are put by; off it they come back, so
    what near-endless money paid for never comes across. A club that has only had Juniors' money has a new club's, a ground no smaller than it came with. */
@@ -154,6 +171,9 @@ function clubWorksTo(job, was, now) {
     if (!K && had > job.ground.cap) job.ground.cap = job.ground.had = had;
     delete job.keptW;
   }
+  // the full game after seasons that could not build: a ground no smaller than the level the club plays at now fills, as its money is made ready
+  // (clubMoneyTo; the review of Club 6: a club three levels up on Minis came back to 300 places, and a third of them ended that season in the red)
+  if (now === 'full' && was && was !== 'full') { const more = clubGroundNew(job).cap - job.ground.cap; if (more > 0) job.ground = { ...job.ground, cap:job.ground.cap + more, had:job.ground.had + more }; }
   if (now === 'simple' && was && was !== 'simple') job.keptW = { staff:{ ...job.staff }, ground:{ ...job.ground } };
 }
 
@@ -163,7 +183,7 @@ function clubWorksTo(job, was, now) {
 function clubWorksClean(job, c) {
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null), int = (v, lo, hi, or) => (Number.isFinite(v) ? clamp(Math.round(v), lo, hi) : or), top = CLUBW.holds.length - 1;
   const staff = S => Object.fromEntries(CLUB_STAFF.map(k => [k, int(obj(S) ? S[k] : null, 1, 3, 1)]));
-  const ground = G => { const fit = clubGroundNew(job); if (!obj(G)) return fit; const had = int(G.had, 0, top, fit.had); return { cap:int(G.cap, had, top, had), had, pitch:int(G.pitch, 1, 3, 1), train:int(G.train, 1, 3, 1), med:int(G.med, 1, 3, 1), paid:int(G.paid, 0, CLUBM.most, 0) }; };
+  const ground = G => { const fit = clubGroundNew(job); if (!obj(G)) return fit; const had = int(G.had, 0, top, fit.had); return { cap:int(G.cap, had, top, had), had, pitch:int(G.pitch, 1, CLUB_TOP, 1), train:int(G.train, 1, CLUB_TOP, 1), med:int(G.med, 1, CLUB_TOP, 1), paid:int(G.paid, 0, CLUBM.most, 0) }; };
   job.staff = staff(c.staff); job.ground = ground(c.ground);
   if (c.band === 'simple' && obj(c.keptW)) job.keptW = { staff:staff(c.keptW.staff), ground:ground(c.keptW.ground) };
   const D = obj(c.works);

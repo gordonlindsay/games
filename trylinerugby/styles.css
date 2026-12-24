@@ -3495,7 +3495,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .mk-btns .hsub span{display:inline-block;margin-inline:4px}
 .mk-btns .mk-risk{display:block;font:inherit;font-weight:900}
 @media (orientation:landscape) and (max-height:560px){   /* a phone on its side: the screen itself never scrolls; the list takes the height left, and the player picked and Sign stay beside it */
-  #s-club-market{overflow:hidden;padding-block:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 10px)}
+  #s-club-market,#s-club-works{overflow:hidden;padding-block:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 10px)}
   .mk-wrap{height:100%}
   .mk-wrap .head .title{font-size:34px}
   .mk-bar{flex:none}
@@ -3530,7 +3530,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .mk-side .hz-st .k{line-height:1}
 }
 @media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320 */
-  #s-club-market{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
+  #s-club-market,#s-club-works{padding-block:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 6px)}
   .mk-wrap{gap:7px}
   .mk-main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8px}
   .hy-player.mk-row{grid-template-columns:18px minmax(0,1fr) auto 27px;gap:2px 6px;padding:4px 6px}
@@ -3580,7 +3580,12 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .wk-case p{margin:0}
 .wk-cab{display:block;width:100%;height:auto;min-height:0}
 .wk-won{color:var(--flood);font:800 15px/1.2 var(--body);text-align:center}
-@media (orientation:landscape) and (max-height:480px) and (min-width:540px){ .wk-look{flex:1 1 0;min-height:0} .wk-case{padding:7px 10px} }
+.wk-rep{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--rule)}
+.wk-rep .lbl{min-width:0}
+.wk-ask{color:var(--chalk-dim);font:700 13px/1.25 var(--body)}
+@media (orientation:landscape) and (max-height:480px) and (min-width:540px){ .wk-look{flex:1 1 0;min-height:0} .wk-case{padding:7px 10px;gap:5px;overflow:hidden} .wk-case .wk-cab{flex:0 1 auto} }
+@media (orientation:portrait) and (max-width:700px){ .hy-list.cm-close{grid-template-columns:minmax(0,1fr)} .cm-close .cm-btns .btn{flex:1 1 0;min-width:0} }
+@media (orientation:landscape) and (min-width:701px){ #s-club-money .head{flex-wrap:nowrap} }
 @media (max-width:539px){ .wk-look{grid-template-columns:1fr} .wk-two{flex:none;height:92px} }
 @media (orientation:landscape) and (max-height:380px) and (min-width:540px){ .wk-line{padding:2px 0;font-size:12px;line-height:1.05} .wk-head b{font-size:17px} }
 @media (orientation:landscape) and (max-height:340px) and (min-width:540px){   /* 568x320: the list gives its width to the side, so the buttons are always on the screen */
@@ -3588,6 +3593,11 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .wk-line{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.15fr);gap:0 5px;padding:1px 0;line-height:1}
   .hy-player.mk-row.wk-row{min-height:44px;padding-block:3px}
   .wk-wrap .mk-list{gap:3px}
+  .wk-case{gap:4px;padding:6px 8px}
+  .wk-case .wk-cab{max-height:74px}
+  .wk-won{font-size:13px;line-height:1.1}
+  .wk-rep{padding-top:4px}
+  .wk-ask{font-size:12px;line-height:1.1}
   #s-club-money .hk-headbtns{gap:6px}
   #s-club-money .hk-headbtns .btn{padding-inline:9px;font-size:13px}
   .hy-list.cm-close ul.ci-rows:has(li:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -3596,6 +3606,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 @media (max-width:620px) and (orientation:portrait){
   .mk-wrap .head{flex-wrap:wrap}
   .mk-bar{flex-direction:column}
+  .mk-bar .seg,.mk-bar .seg.mk-groups{flex:none}   /* a column's basis of 0 left them no height (the review of Club 6) */
   .mk-main{grid-template-columns:1fr}
   .mk-side{order:-1}
 }
