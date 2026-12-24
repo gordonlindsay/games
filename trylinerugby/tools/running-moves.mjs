@@ -217,6 +217,7 @@ section('9 a real thumb', () => {
 
 section('10 the review\'s others', () => {
   { const s = stage(); s.step(0, 1, 5); s.step(1, 0, 6); s.step(0, 1, 5); ok(s.fired() === 'dummyR', `a stick: right, on, right is a Dummy to the right (${s.fired() || 'nothing'})`); const o = stage(); o.step(0, 1, 5); o.step(1, 0, 6); o.step(0, -1, 5); ok(o.fired() === '', `right, on, left is still a swerve (${o.fired()})`); }
+  for (const [what, cut] of [['a close-up', s => { s.inp.gest.n -= 1; }], ['a new carrier', s => { s.inp.gest.who = null; }]]) { const s = stage(); s.step(0, 1, 5); s.step(1, 0, 3); cut(s); s.step(0, 0, 3); s.step(0, 1, 5); ok(s.fired() === '', `right, on, then ${what}: one push right after it is no Dummy (${s.fired()})`); }
   { const s = stage(0, { gap:5, qv:[-5, 0] }); push(s, 'uu'); ok(s.m.tags.map(t => t.text).join() === 'Not Fooled', `a Goose Step at a man who waits for it says so (${s.m.tags.map(t => t.text)})`); const f = stage(0, { gap:40 }); push(f, 'uu'); ok(f.m.tags.some(t => t.text === 'Goose Step'), 'and with nobody near it has its name'); }
   { const s = stage(0, { two:true, gap:5, qv:[-5, 0] }); S.setCtrl(1, s.q); push(s, 'uu'); ok(s.m.tags.map(t => t.text).join() === 'Goose Step', `Two Player: only the man the other player runs is near, whom no draw fools: it has its name (${s.m.tags.map(t => t.text)})`); }
   { // the try replay's column for a side step: a Goose Step and a Dummy are not one

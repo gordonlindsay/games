@@ -19233,7 +19233,7 @@ function runGesture(t) {                                   // one human side, on
   const j = inp.world(), stick = !inp.keys.size && !G.touch;
   if (G.thumb && inp.stickId == null) runLift(G);
   if (fresh) {                                             // a new carry: whatever is already pushed or held is where he starts from, never a tap
-    G.who = c; pk = null; G.last = null; G.cur = null; G.V.length = 0; G.keys = new Set(inp.keys);
+    G.who = c; pk = null; G.last = G.cur = G.via = G.past = null; G.V.length = 0; G.keys = new Set(inp.keys);
     if (stick) runFeed(G, j.x*d, j.y*d);
     if (G.cur) G.cur.used = true;
   }
