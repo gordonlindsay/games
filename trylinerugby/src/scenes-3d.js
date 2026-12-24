@@ -346,6 +346,12 @@ function s3RuckFrame(S, t) {
 }
 function s3End() { if (!S3.ruck) return; S3.ruck = null; document.body?.classList?.remove('md-watching'); for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; } }   // a tap that skipped it is not a pass
 /* A frame of it, from the game's own loop: true while the world holds. A press skips it; a pause, or a phone that can't draw it, ends it */
+/* The buttons are out of sight while it shows, so a tap or a click anywhere is the press that skips it. No control hears that one: it is not a pass, a kick or a sprint held down. */
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pointerdown', e => {
+  const S = S3.ruck; if (!S || !S.t) return;
+  if (S.t > 0.35) S.press = true;                           // one already on its way as the scene came up is not a skip
+  if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation();
+}, true);
 function s3Hold(dt) {
   s3Warm();
   const S = S3.ruck;
@@ -353,7 +359,7 @@ function s3Hold(dt) {
   if (S.M !== M || M.paused || M.phase !== 'play' || M.cut || document.hidden || !s3Can()) { s3End(); return false; }
   if (!S.t) document.body?.classList?.add('md-watching');
   S.t += dt;
-  if (S.exit < 0 && (S.t >= S.len || (S.t > 0.35 && humanSlots().some(i => i.aPressed || i.bPressed || i.cPressed || i.flick)))) S.exit = 0;
+  if (S.exit < 0 && (S.t >= S.len || (S.t > 0.35 && (S.press || humanSlots().some(i => i.aPressed || i.bPressed || i.cPressed || i.flick))))) S.exit = 0;
   else if (S.exit >= 0) S.exit += dt;
   if (S.exit >= CUT_OUT) { s3End(); return false; }
   const ease = u => 1 - Math.pow(1 - clamp(u, 0, 1), 3), into = ease(S.t/CUT_IN), out = S.exit > 0 ? ease(S.exit/CUT_OUT) : 0, W = V.W, H = V.H;
