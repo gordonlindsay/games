@@ -3457,6 +3457,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .mk-sums{display:flex;flex:1 1 auto;justify-content:flex-end;align-items:flex-end;gap:6px 18px;margin:0;padding:0;list-style:none;min-width:0}
 .mk-sums li{display:flex;flex-direction:column;gap:3px;min-width:0}
 .mk-sums li:first-child{flex:none}   /* the money at its own size: the long labels beside it wrap instead (667x375 in French, Spanish and Italian) */
+#wk-sums li:last-child{flex:none}   /* the capacity too: one long word in Spanish (568x320), so the staff's label is the one that wraps */
 .mk-sums .lbl{letter-spacing:.04em;line-height:1.05}
 .mk-sums b{font:900 20px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mk-sums .red b,.mk-shut.warn{color:var(--alert)}
