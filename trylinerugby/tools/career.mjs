@@ -831,7 +831,12 @@ C.setCups(false);                                    // no cups unless a section
   ok(labels.length >= 18 && labels.every(titled), `every career label is Title Case (${labels.filter(l => !titled(l)).join(', ') || labels.length + ' labels'})`);
   const words = ['Transfer Window', 'Continue', 'Called Up', 'Pick Your Country', 'Winners', 'Knocked Out', 'Series Won', 'Series Lost', 'Transfers', 'Stay', 'Start New Career', 'Change Club', 'Pick Your Club', 'Back to New Player', 'European Cup', 'World Cup', 'Home Nations Tour', 'Triple Crown'];
   ok(words.every(titled) && words.every(w => src.includes(w)), 'and the ones the screens write: Transfer Window, Called Up, Stay, Winners, Series Won and the rest');
-  ok(!/Hall of Fame|to Go Up|One More Season|CAREER_STAGES|CAREER_COUNTIES|CAREER_CUT/.test(src), 'no stages left: no Hall of Fame, no "to Go Up", no counties');
+  ok(!/to Go Up|One More Season|CAREER_STAGES|CAREER_COUNTIES|CAREER_CUT/.test(src), 'no stages left: no "to Go Up", no counties');
+  // Career has no Hall of Fame; Coach a Club has one of its own (24 Dec 2026), so its two files, its screen, the lines that name its files and the languages' lines are left out, and nothing else is
+  const clubs = ['club-history.js', 'ui-club-history.js'].map(n => fs.readFileSync(new URL('../src/' + n, import.meta.url), 'utf8').trim());
+  let rest = src.replace(/<section class="screen" id="s-club-history"[\s\S]*?<\/section>/, ''); const whole = rest.length; for (const c of clubs) rest = rest.replace(c, () => '');
+  rest = rest.replace(/^ *"Hall of Fame":"[^"]*",$/gm, '').replace(/^.*club-history\.js.*$/gm, '');
+  ok(whole - rest.length > 10000 && !/Hall of Fame/.test(rest), `and no Hall of Fame but the club's own${/Hall of Fame/.test(rest) ? ': ' + rest.match(/.{0,60}Hall of Fame.{0,40}/)[0] : ''}`);
   ok(/<button class="btn bx" id="b-career"><svg viewBox="0 0 24 24" aria-hidden="true">[\s\S]*?<\/svg><span class="bx-text"><span class="bx-name">Career<\/span><span class="bx-sub" id="career-note" hidden><\/span><\/span><\/button>/.test(src) && /\$\('b-career'\)\.addEventListener\('click', \(\) => \{ ac\(\); careerOpen\(\); \}\);/.test(src), 'Career is one of the home\'s five boxes, its picture and its word, its note under it; pressed, it opens the career (New Player, or the hub of one under way)');
   ok(/\.btn\.bx\{display:flex;[^}]*height:100%;/.test(src) && /\.home-main\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);/.test(src), 'the box big, in a half of its row (Match | Career)');
   ok(!/[←-↙⇐-⇙]/.test(career), 'no arrow glyph on the career screens');
