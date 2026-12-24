@@ -66,6 +66,8 @@ if (process.env.RESULTS) { const cut = js.replace('// RESULTS_TUNE', `{ const de
 if (process.env.MAUL) js = js.replace('// MAUL_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(MAUL, ${process.env.MAUL}); }`);
 // REPLAY3D='{"on":false}' draws every try and tackle replay in 2D, as before src/replay-3d.js
 if (process.env.REPLAY3D) js = js.replace('// REPLAY3D_TUNE', `Object.assign(REPLAY3D, ${process.env.REPLAY3D});`);
+// SCENE3D='{"on":false}' draws every close-up in 2D and leaves the jackal out, as before src/scenes-3d.js
+if (process.env.SCENE3D) js = js.replace('// SCENE3D_TUNE', `Object.assign(SCENE3D, ${process.env.SCENE3D});`);
 // EDGE='{"on":false}' turns the edge off (src/edge.js: Easy against the CPU plays exactly as 90353c3, the build before it, draw for draw: the
 // proof behind every re-pin since); EDGE='{"hold":0.9,"fire":{"need":3}}' tries other levers. Deep-merged, as the contact levers below
 if (process.env.EDGE) js = js.replace('// EDGE_TUNE', `{ const deep = (a, b) => { for (const [k, v] of Object.entries(b)) a[k] = (v && typeof v === 'object' && !Array.isArray(v)) ? deep(Object.assign({}, a[k]), v) : v; return a; }; deep(EDGE, ${process.env.EDGE}); }`);
