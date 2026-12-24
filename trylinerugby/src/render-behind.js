@@ -436,8 +436,9 @@ function drawManBehind(cam, p, ctrl) {
     else paintMan(ctx, p, { k:kk, view:s.view, face:s.face, frame, arms:carrier ? 'carry' : 'run' });
     ctx.restore();
   }
-  if (p.fend > 0) {                                          // the fend: an arm out at shoulder height at the man he has just beaten
-    const a = p.fendA, l = 0.95*(0.9 + 0.5*(1 - p.fend/0.2)), q0 = pr(cam, s.wx + Math.cos(a)*0.38, s.wy + Math.sin(a)*0.38, 1.3), q1 = pr(cam, s.wx + Math.cos(a)*l, s.wy + Math.sin(a)*l, 1.3);
+  const arm = runHand(p);
+  if (arm) {                                                 // the fend: an arm out at shoulder height at the man he has just beaten, or a Hand-Off held out
+    const a = arm.a, l = 0.95*(0.9 + 0.5*(1 - arm.u)), q0 = pr(cam, s.wx + Math.cos(a)*0.38, s.wy + Math.sin(a)*0.38, 1.3), q1 = pr(cam, s.wx + Math.cos(a)*l, s.wy + Math.sin(a)*l, 1.3);
     if (q0 && q1) { ctx.strokeStyle = M.kit[p.team].trim; ctx.lineWidth = Math.max(2, 0.2*kk); ctx.lineCap = 'round'; seg(q0.sx, q0.sy, q1.sx, q1.sy); }
   }
   if (carrier) {                                             // straight after him, so a nearer man can cover it

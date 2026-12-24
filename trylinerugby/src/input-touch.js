@@ -11,7 +11,7 @@ const STICK_R = 52;
 function makeInput(seat) {
   const inp = {
     seat, jx:0, jy:0, aDown:false, bDown:false, cDown:false, aPressed:false, bPressed:false, cPressed:false, aCancel:false, bCancel:false, cCancel:false,
-    keys:new Set(), held:new Set(), flick:0, pre:null,
+    keys:new Set(), held:new Set(), flick:0, pre:null, pk:null,
     src:{ a:0, b:0, c:0 }, latch:false, padStick:false,   // which sources hold each button; a pad stick latched until it comes back to centre
     // a duel re-centres the stick under the thumb, so a held run doesn't read as a step; a held pad stick is latched the same way
     reanchor() {
@@ -149,9 +149,17 @@ function notePeak(samples) {                               // the largest sidewa
   }
   if (Math.abs(best) >= 0.12) input.latPeak = best;
 }
+function notePush(e) {                                     // the furthest the thumb has been since the last step, either way: a flick out and back, or out and off the glass, inside one step is still a push (src/running-moves.js)
+  let all = e.getCoalescedEvents ? e.getCoalescedEvents() : null; if (!all || !all.length) all = [e];
+  for (const p of all) {
+    const dx = p.clientX - input.ox, dy = p.clientY - input.oy, m = hyp(dx, dy), k = Math.min(1, m/STICK_R);
+    if (k >= 0.12 && (!input.pk || k > hyp(input.pk.x, input.pk.y))) input.pk = { x:dx/m*k, y:dy/m*k };
+  }
+}
 function onStickMove(e) {
   if (e.pointerId !== input.stickId) return;
   if (e.getCoalescedEvents) notePeak(e.getCoalescedEvents());
+  notePush(e);
   input.px = e.clientX; input.py = e.clientY;
   let dx = e.clientX - input.ox, dy = e.clientY - input.oy;
   const m = hyp(dx, dy);
@@ -168,7 +176,7 @@ zone.addEventListener('pointermove', onStickMove);
 zone.addEventListener('pointerrawupdate', onStickMove);   // Chromium delivers this a frame ahead of pointermove. Where it doesn't exist, nothing calls it
 const endStick = e => {
   if (!e || e.pointerId !== input.stickId) return;
-  input.stickId = null; input.stickTid = null; input.jx = input.jy = 0; input.gest = null; input.latPeak = null; input.retook = false;   // a lifted thumb clears the gesture history
+  input.stickId = null; input.stickTid = null; input.jx = input.jy = 0; if (!(input.gest && input.gest.pairs)) input.gest = null; input.latPeak = null; input.retook = false;   // a lifted thumb clears the gesture history, but not the runner's moves', whose two pushes may be two touches (src/running-moves.js)
   knob.style.transform = ''; stick.classList.remove('on'); restStick();
 };
 zone.addEventListener('pointerup', endStick);

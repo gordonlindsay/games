@@ -21,7 +21,8 @@ const DRILL_IDS = ['egg', 'circle', 'cones', 'tackle', 'kick', 'scrum', 'defend'
 const COACH_IDS = ['offload', 'step', 'tackle', 'duel', 'kick', 'pass', 'sprint', 'ruck'];   // fleeting moments first, then the ones that stay available. Appended only: a save's list is kept in this order
 const COACH_LINE = {
   offload: K_('Tap Pass \u2014 offload!'),
-  step: K_('Flick across \u2014 side step'),
+  step: K_('Flick one way, then the other: side step'),
+  flick: K_('Flick across \u2014 side step'),              // Kids and Minis: the step's own line there (coachShow)
   tackle: K_('Tap Tackle \u2014 they\u2019re in reach'),
   duel: K_('Wait for gold, then go'),
   kick: K_('Hold it, let go in the gold'),

@@ -13,7 +13,8 @@ if (!process.env.HOME_PRINT) process.env.DIFF ??= JSON.stringify({
   1: { scrumCpu:0.72, lineSigma:0.12, lineContest:0.65 },
   2: { scrumCpu:0.80, lineSigma:0.07, lineContest:0.75 },
 });
-const { T, reseed, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace, MORE_ON } = await import('./harness.mjs');
+const { T, flickInputs, reseed, bot, LOCAL_ON, RERATE, LOCAL_CHILD, rerateProofs, ruckpickProof, withoutSpace, MORE_ON } = await import('./harness.mjs');
+flickInputs();   // its pins are older than the runner's moves (MOVES.run, 24 Dec 2026)
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';

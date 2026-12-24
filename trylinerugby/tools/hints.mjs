@@ -151,14 +151,21 @@ begin('words');
   runUntil(() => M().phase !== 'cut', 900);
   // open play
   fresh();
-  const open = { long:['Long Pass', 'Skips a Player', 'a:Pass Hold It'], sprint:['Sprint', '', 'c:Sprint Hold It'], step:['Side Step', 'Near a Tackler', 'v:Stick Flick Across'], dummy:['Dummy', 'Fakes the Pass', 'back:Stick Pull Back, Push On'], offload:['Offload', 'As You’re Tackled', 'a:Offload Tap It'], drop:['Drop Goal', 'In Range', 'b:Drop Goal Hold It'] };
+  const open = { long:['Long Pass', 'Skips a Player', 'a:Pass Hold It'], sprint:['Sprint', '', 'c:Sprint Hold It'], step:['Side Step', 'Beats Who’s in Front', 'v:Stick Up Then Down'], dummy:['Dummy', 'Toward a Teammate', 'r:Stick Down Twice'], goose:['Goose Step', 'Beats a Chaser', 'fwd:Stick Right Twice'], hand:['Hand-Off', 'As They Come In', 'back:Stick Left Twice'], offload:['Offload', 'As You’re Tackled', 'a:Offload Tap It'], drop:['Drop Goal', 'In Range', 'b:Drop Goal Hold It'] };
   for (const [id, [title, rule, rows]] of Object.entries(open)) { D.hintOpen()[0].cur = id; const hh = D.hintFor(0); ok(hh && hh.title === title && hh.rule === rule && rowsOf(hh) === rows, `${id}: ${hh && hh.title} · ${hh && hh.rule} · ${hh && rowsOf(hh)}`); if (hh) all.push(hh); }
-  D.setDev('kb'); D.hintOpen()[0].cur = 'step'; ok(rowsOf(D.hintFor(0)) === 'v:Stick Tap Across', 'Side Step on keys: Tap Across (W or S)'); D.hintOpen()[0].cur = 'dummy'; ok(rowsOf(D.hintFor(0)) === 'back:Stick Tap Back', 'Dummy on keys: Tap Back'); D.setDev('touch'); D.hintOpen()[0].cur = null;
-  // Title Case, no arrows, the width budget (title at most 9 characters, rule 21, row text 18: the 217px limit at 667x375)
+  // the runner's moves (24 Dec 2026): named by where the stick goes on the screen. Here it is Top, running right, so his up is Right and his right is Down; coming the
+  // other way they swap, and on a camera behind him they are his own. The same words on keys, whose caps are the keys to press. Kids keep the flick and the pull back
+  { const say = o => { D.hintOpen()[0].cur = o; return rowsOf(D.hintFor(0)); }, S0 = settings();
+    ok(D.runScreen(0, 'u') === 'r' && D.runScreen(0, 'l') === 'u', 'Top, running right: up is Right, his left is Up');
+    D.hintOpen()[0].side = 'l'; ok(say('step') === 'v:Stick Down Then Up' && say('dummy') === 'l:Stick Up Twice', `toward his left: ${say('step')}, ${say('dummy')}`); D.hintOpen()[0].side = null;
+    const cam = S0.cam; S0.cam = 2; D.setMode('match'); ok(say('goose') === 'fwd:Stick Up Twice' && say('hand') === 'back:Stick Down Twice' && say('step') === 'v:Stick Left Then Right', `behind him: ${say('goose')}, ${say('hand')}, ${say('step')}`);
+    ok(D.keycapsFor(0, 'fwd').includes('>W<') && D.keycapsFor(0, 'back').includes('>S<'), 'and on keys W is up and S is down'); S0.cam = cam; ok(D.keycapsFor(0, 'fwd').includes('>D<'), 'on Top D is');
+    M().kids = true; D.setDev('kb'); ok(say('step') === 'v:Stick Tap Across' && say('dummy') === 'back:Stick Tap Back', 'Kids on keys: Tap Across and Tap Back'); D.setDev('touch'); ok(say('step') === 'v:Stick Flick Across' && say('dummy') === 'back:Stick Pull Back, Push On', 'and on touch the flick and the pull back'); M().kids = false; D.hintOpen()[0].cur = null; }
+  // Title Case, no arrows, the width budget (title at most 10 characters (Goose Step, 24 Dec 2026: measured below), rule 21, row text 18: the 217px limit at 667x375)
   const words = all.flatMap(hh => [hh.title, hh.rule, ...hh.rows.map(r => r.text), ...hh.rows.flatMap(r => r.chips.map(ch => ch.label))].filter(Boolean));
   ok(words.every(titled), `every word is Title Case (${words.filter(w => !titled(w)).join(', ') || words.length + ' words'})`);
   ok(words.every(w => !/[←-↙⇐-⇙]/.test(w)) && !/[←-↙⇐-⇙]/.test(html.slice(html.indexOf('<body>'))), 'no arrow glyph in a card or the markup');
-  ok(all.every(hh => (hh.title || '').length <= 9 && (hh.rule || '').length <= 21 && hh.rows.every(r => r.text.length <= 18)), `every card fits the width budget (longest title ${Math.max(...all.map(hh => (hh.title || '').length))}, rule ${Math.max(...all.map(hh => (hh.rule || '').length))}, row ${Math.max(...all.flatMap(hh => hh.rows.map(r => r.text.length)))})`);
+  ok(all.every(hh => (hh.title || '').length <= 10 && (hh.rule || '').length <= 21 && hh.rows.every(r => r.text.length <= 18)), `every card fits the width budget (longest title ${Math.max(...all.map(hh => (hh.title || '').length))}, rule ${Math.max(...all.map(hh => (hh.rule || '').length))}, row ${Math.max(...all.flatMap(hh => hh.rows.map(r => r.text.length)))})`);
   ok(all.every(hh => hh.duel == null) && all.filter(hh => ['Get Past', 'Key Pass', 'Tackle', 'Block'].includes(hh.title)).every(hh => hh.rows.length === 1), 'every duel card is one row (two rows cover a figure at 667x375)');
 }
 done('B words');
@@ -247,7 +254,7 @@ begin('open play');
   let { m } = carry(4.5, null); let r0 = rndCalls(); let h = sync(); ok(H().cur === 'step' && h[0] && h[0].title === 'Side Step' && rndCalls() === r0, `a defender 4.5m ahead: the Side Step card (${H().cur}), nothing random drawn`);
   m.dclock += 2.9; h = sync(); ok(H().cur === 'step' && h[0], 'still up at 2.9s');
   m.dclock += 0.2; h = sync(); ok(H().cur == null && h[0] == null, 'gone at 3s');
-  m.dclock += 10; h = sync(); ok(H().cur == null && H().shown.has('step'), 'the same trigger again shows nothing: once a match');
+  m.dclock += 10; h = sync(); ok(H().cur === 'hand' && H().shown.has('step'), `the same man in front again: not the Side Step twice in a match, the Hand-Off he also calls for (${H().cur})`); m.dclock += 10; h = sync(); m.dclock += 10; h = sync(); ok(H().cur == null, 'and then nothing');
   // Dummy: a defender 5m ahead with the ring on a team-mate; it waits 4s after the last start
   ({ m } = carry(5, 7)); H().shown.add('step'); H().last = m.dclock - 2; h = sync(); ok(H().cur == null, 'a card 2s after the last one\'s start: not yet (4s apart)');
   m.dclock += 2.5; h = sync(); ok(H().cur === 'dummy' && h[0] && h[0].title === 'Dummy', `then the Dummy card (${H().cur})`);

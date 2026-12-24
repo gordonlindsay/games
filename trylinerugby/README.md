@@ -1845,18 +1845,37 @@ The ladder would have gone backwards at County, so that is what moved, and only 
 
 | | With the ball | Without it |
 |---|---|---|
-| Stick | Run. Flick sideways near a tackler to Side Step. Pull back and push on for a Dummy: the nearest defender drifts to the man in the pass ring | Run. In a ruck, place the teammate who will pick the ball up. Pass, Kick and Tackle stay dead until it is out |
+| Stick | Run. Two quick pushes make a runner's move (below). Kids and Minis: flick sideways near a tackler to Side Step, pull back and push on for a Dummy | Run. In a ruck, place the teammate who will pick the ball up. Pass, Kick and Tackle stay dead until it is out |
 | Big button | Pass to the ringed teammate. A tap is a short pass to the nearest man on your side; the ring is white when he is free and tints when a defender is on him. Hold for a longer pass: the length fills round your man and the ring steps out man by man, gold once it is past the nearest (it throws itself at 0.75s), with the tint inside the gold when that man is marked. Tilt to pick a side. Held in a tackle it reads Offload on the press, when a man is within 9m, and pulses. At a goal kick, hold to power and let go in the gold | Tackle: a dive at a carrier within 2.8m, an Ankle Tap from behind, a join on a carrier already held. It is dim when a press would do nothing |
 | Small button | Hold to power a kick, release to kick. A tap is a chip. In range it reads Drop Goal: hold it 0.2s for the close-up | Switch to the man in the dashed ring: the defender nearest the ball, or the next one if that is already you. If your man is behind the ball, the nearest teammate still in front. It pulses when he can still meet the ball |
 | Sprint | Hold for a burst of speed (x1.03 to x1.06 with the ball, by level). The ring is the meter: it drains while you hold (and through the ease-out after you let go) and refills when you let go | Hold to run a man down (x1.25, x1.20 on Hard). A press moves the ring to the man best placed to chase if yours is down or over 4m further off. It is dim when a press would do nothing, and then it does nothing |
 
-Keyboard: arrows or WASD, J, K, L (Sprint), P to pause. Tap across near a tackler to Side Step; tap back (the key toward your own line, with forward held or let go) for a Dummy. J tapped is a short pass; held longer, a longer pass. At a goal kick the arrows steer and J is Kick; K held is Drop Goal.
+Keyboard: arrows or WASD, J, K, L (Sprint), P to pause. Two quick presses make a runner's move; on Kids and Minis tap across near a tackler to Side Step, and tap back (the key toward your own line, with forward held or let go) for a Dummy. J tapped is a short pass; held longer, a longer pass. At a goal kick the arrows steer and J is Kick; K held is Drop Goal.
 
-Controller (any computer browser with the Gamepad API): stick or d-pad to run (flick across near a tackler to Side Step, pull back and push on for a Dummy), bottom button Pass, right button Kick, a shoulder or trigger Sprint, Start pauses. Press any button to connect it; it also drives the menus.
+Controller (any computer browser with the Gamepad API): stick or d-pad to run (two quick pushes make a runner's move), bottom button Pass, right button Kick, a shoulder or trigger Sprint, Start pauses. Press any button to connect it; it also drives the menus.
 
 Two player on one keyboard: Player 1 W A S D with F G H (Pass, Kick, Sprint), Player 2 the arrows with / . , (or Numpad 1 2 3). A controller takes a seat with one press on the join screen, and the other seat keeps the solo map. The Pass key (F or /) is also Tackle, Push at a scrum, Jump at a lineout and the goal kick (hold it, let go in the gold); it holds for a longer pass. The Kick key (G or .) is also Switch, Drop Goal (hold it in range) and Dummy. Sprint (H or ,) is a hold on that side's own meter. P, Escape or Start pauses from either seat. In a duel the other player guards, drifts or steps with his run keys or stick before the ring opens, or presses Kick for a Dummy as the passer. On the menus and cards in two player W A S D and the arrows move the ring, F and / press, G, . and Escape go back; a pad's stick, bottom and right buttons do the same. The join screen's legend lights each key while it is held: a laptop keyboard that can't hold both players' keys at once shows it there, and a second USB keyboard fixes the rollover (the browser can't tell keyboards apart, so nothing needs setting).
 
 Controllers need HTTPS or localhost (the Gamepad API is off on an insecure page), and a pad shows up only after a press. A pad press can't start the sound; any key or click does. Steam's desktop layout can turn a pad into arrow keys and Escape, which would drive Player 2's half and pause the match: turn Steam Input off for the browser.
+
+**The runner's moves (2026-12-24).** The owner: "Up twice goose step, down twice hand off, right left side step left, left right side step right, left twice dummy left, right twice dummy right". Directions are the runner's own whichever camera is on: up is toward the line he attacks, right is his right. On Top and in Two Player he runs across the screen, so his up is across it; the hint cards name the way the stick goes on the screen.
+
+| Push | Move | What it does | What it costs |
+|---|---|---|---|
+| Up, up | Goose Step | A stutter, then a burst (x1.13 for a second). A defender chasing or coming across may be left at half pace for 0.8s, more often with more Pace | A tackler square in front is not fooled, and holds x1.25 in the stutter |
+| Down, down | Hand-Off | For half a second a tackle from the front or side holds x0.6, less 0.06 for each point of Power over theirs. One he breaks is a Hand-Off and he keeps his pace | Nothing from behind (x1.2). A little slower with the arm out, and x1.2 for 0.4s if nobody came |
+| Right, left | Side Step, left | A dart to that side: tackles hold x0.65 for 0.35s, and a man committed on his line may be left standing | Slower for half a second. Into a man on that side it is worth much less |
+| Left, right | Side Step, right | The same, the other way | |
+| Left, left | Dummy, left | Shows a pass to the nearest team-mate on that side. The nearest defender ahead may go with it | Nobody on that side, or he isn't fooled: slower and x1.15 to tackle for half a second |
+| Right, right | Dummy, right | The same, the other way | |
+
+- **How it is read.** A push is the stick past 0.65 within about 37 degrees of a direction. The first may last 0.22s at most and the second must start within 0.25s of it, with the stick eased between them. The thumb may lift between the two. A key or d-pad button is a push while it is down. A direction held, a swerve through forward and a slow weave are steering.
+- **One at a time.** 1.5s between moves, whichever they are. He runs on with the pace he had before the pushes.
+- **Who has them.** Everyone but Kids and Minis, who keep the flick and the pull back. The CPU makes none of them; its own step, its Hard dummy and the fend that happens by itself are as they were. In Two Player no draw ever wrong-foots the man the other player runs.
+- **A steadier runner.** The old flick went off by itself about 20 times a match whenever a runner swerved near a tackler. Without it a player who makes no move would lose more often, so a computer-run defender's tackle on your ringed carrier now holds x0.87 as often (`feet`).
+- **The levers** are `MOVES.run` in `src/duels.js`; the reading and the rules are `src/running-moves.js`. `MOVES='{"run":{"on":false}}'` is the old inputs for everyone, draw for draw. `RUN_MOVES=0.6 PROFILE=casual node tools/bot.mjs` plays a casual adult who uses them.
+
+BALANCE_TABLE
 
 **Pass length (2026-12-19).** The owner, after a game: "Pass mechanics - huge long passes happening at a tap. Tap should be near pass and longer hold longer pass to avoid unrealistic physics". A tap used to go to the teammate with the most space within 22m, so half the scripted player's taps on Adults went 14m or more and the longest 22m. Now how long you hold Pass sets how far it goes (`PASS_LEN` in `src/passing.js`):
 

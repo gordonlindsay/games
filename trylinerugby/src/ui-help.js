@@ -12,8 +12,8 @@
    Play on 2026-11-09 (tutReset stays, for the tools). How to Play is now a picture of the controls; renderHowTo fills its two rows.
    ========================================================= */
 const hintShown = [null, null], hintKey = ['', ''], HO = [null, null];   // what each card shows now (the tools read it); the last content key; open-play state per seat
-const OPEN_HINTS = ['offload', 'drop', 'long', 'sprint', 'step', 'dummy'], OPEN_SECS = 3.0, OPEN_GAP = 4.0;
-const CHIP_LABEL = { a:K_('Pass'), b:K_('Kick'), c:K_('Sprint'), x:K_('Stick##joystick'), v:K_('Stick##joystick'), back:K_('Stick##joystick') };
+const OPEN_HINTS = ['offload', 'drop', 'long', 'sprint', 'step', 'dummy', 'goose', 'hand'], OPEN_SECS = 3.0, OPEN_GAP = 4.0;
+const CHIP_LABEL = { a:K_('Pass'), b:K_('Kick'), c:K_('Sprint'), x:K_('Stick##joystick'), v:K_('Stick##joystick'), back:K_('Stick##joystick'), fwd:K_('Stick##joystick'), l:K_('Stick##joystick'), r:K_('Stick##joystick') };
 const teamOfSeat = s => (M ? M.side.findIndex(x => x.human && x.seat === s) : -1);
 const hintsOn = s => (s == null ? false : two.on ? settings.twoHints[two.swapped ? 1 - s : s] : settings.hints);   // two player: per player, stored by keyboard half like twoDiff
 function setHints(s, on) {
@@ -62,10 +62,25 @@ function hintFor(s) {                                      // the card for seat 
   if (!o) return null;
   return o === 'long' ? card(T_('Long Pass'), T_('Skips a Player'), [row([chip('a', T_('Pass'))], T_('Hold It##button'))])
     : o === 'sprint' ? card(T_('Sprint##move'), '', [row([chip('c', T_('Sprint'))], T_('Hold It##button'))])
+    : runMoves() && (o === 'step' || o === 'dummy' || o === 'goose' || o === 'hand') ? runHint(s, o)
     : o === 'step' ? card(T_('Side Step'), T_('Near a Tackler'), [row([chip('v')], kb ? T_('Tap Across##key') : T_('Flick Across##stick'))])
     : o === 'dummy' ? card(T_('Dummy##move'), T_('Fakes the Pass'), [row([chip('back')], kb ? T_('Tap Back##key') : T_('Pull Back, Push On'))])
     : o === 'offload' ? card(T_('Offload##move'), T_('As You’re Tackled'), [row([chip('a', T_('Offload'))], T_('Tap It##button'))])
     : card(T_('Drop Goal'), T_('In Range'), [row([chip('b', T_('Drop Goal'))], T_('Hold It##button'))]);
+}
+/* The runner's moves (src/running-moves.js) are named by where the stick goes on the screen, so the card is right on every camera and for
+   either side: up is the way he runs on the behind views, and across the screen on Top and in Two Player. */
+const RUN_SAY = { u:{ one:K_('Up##stick'), two:K_('Up Twice') }, d:{ one:K_('Down##stick'), two:K_('Down Twice') }, l:{ one:K_('Left##stick'), two:K_('Left Twice') }, r:{ one:K_('Right##stick'), two:K_('Right Twice') } };
+function runScreen(s, dir) {                               // a runner's up, down, left or right, as seat s pushes it on the screen
+  if (stickTurn(s)) return dir;
+  return (dirOf(Math.max(0, teamOfSeat(s))) > 0 ? { u:'r', d:'l', l:'u', r:'d' } : { u:'l', d:'r', l:'d', r:'u' })[dir];
+}
+function runHint(s, o) {
+  const at = d => RUN_SAY[runScreen(s, d)], go = (HO[s] && HO[s].side) || 'r', from = go === 'r' ? 'l' : 'r';   // side: the way worth going when the card came up (hintOpenStep)
+  return o === 'goose' ? card(T_('Goose Step'), T_('Beats a Chaser'), [row([chip('fwd')], T_(at('u').two))])
+    : o === 'hand' ? card(T_('Hand-Off'), T_('As They Come In'), [row([chip('back')], T_(at('d').two))])
+    : o === 'dummy' ? card(T_('Dummy##move'), T_('Toward a Teammate'), [row([chip(go)], T_(at(go).two))])
+    : card(T_('Side Step'), T_('Beats Who’s in Front'), [row([chip('v')], T_('{0} Then {1}', T_(at(from).one), T_(at(go).one)))]);
 }
 function hintOpenPick(s, t, la, lb) {                       // which open-play card, if any, is due for seat s now: the first unseen trigger that holds
   const H = HO[s], c = ctrlOf(t), b = M.ball;
@@ -80,7 +95,11 @@ function hintOpenPick(s, t, la, lb) {                       // which open-play c
     let front = 99, ai = 99;
     for (const q of M.players) { if (q.team === t || !onFeet(q) || (q.x - c.x)*d <= 0.5) continue; const dd = dist(q, c); if (Math.abs(q.y - c.y) < 3) front = Math.min(front, dd); if (!ringed(q)) ai = Math.min(ai, dd); }
     if (front >= 3.5 && front <= 6) cands.push('step');
-    if (ai >= 3 && ai <= 7 && dummyTo(c)) cands.push('dummy');   // the man the Dummy would show it to (dummyTo, src/passing.js)
+    if (runMoves()) {                                       // the runner's moves: a team-mate on one side for the Dummy, a man coming across or chasing for the Goose Step, one close in front for the Hand-Off
+      if (ai >= 4 && ai <= 9 && (runDummyTo(c, 1) || runDummyTo(c, -1))) cands.push('dummy');
+      const K = MOVES.run.goose; if (front > 9 && runMen(c, K.range, q => !ringed(q) && hyp(q.vx, q.vy) > K.moving).length) cands.push('goose');
+      if (front >= 4 && front <= 8) cands.push('hand');
+    } else if (ai >= 3 && ai <= 7 && dummyTo(c)) cands.push('dummy');   // the man the Dummy would show it to (dummyTo, src/passing.js)
   }
   for (const id of OPEN_HINTS) if (cands.includes(id) && !H.shown.has(id)) return id;
   return null;
@@ -92,6 +111,7 @@ function hintOpenStep(s, t, la, lb) {
   if (M.dclock < H.last + OPEN_GAP || careerCaption()) return;   // and so does the card
   const id = hintOpenPick(s, t, la, lb);
   if (!id) return;
+  if (runMoves()) { const c = ctrlOf(t), d = dirOf(t); H.side = id === 'dummy' ? (runDummyTo(c, d) ? 'r' : 'l') : (35 - c.y)*d >= 0 ? 'r' : 'l'; }   // a Dummy toward a team-mate; a Side Step toward the middle, where there is room
   H.cur = id; H.shown.add(id); H.last = M.dclock; H.until = M.dclock + OPEN_SECS;
 }
 function syncHints(la, lb) {                               // la, lb: what seat 0's buttons read this frame (one player); two player reads each side's cue
@@ -110,8 +130,10 @@ function keycapsFor(s, act) {                             // the keycaps a chip 
   if (act === 'x') return R ? kc('ArrowLeft') + kc('ArrowRight') : kc('KeyA') + kc('KeyD');
   const behind = stickTurn(s);                             // a behind view: across the run is across the screen, and back is the down key
   if (act === 'v') return behind ? (R ? kc('ArrowLeft') + kc('ArrowRight') : kc('KeyA') + kc('KeyD')) : R ? kc('ArrowUp') + kc('ArrowDown') : kc('KeyW') + kc('KeyS');
-  if (behind) return kc(R ? 'ArrowDown' : 'KeyS');
-  const d = dirOf(Math.max(0, teamOfSeat(s)));             // back: the key toward his own line
+  if (act === 'l' || act === 'r') { const w = runScreen(s, act); return kc(R ? { u:'ArrowUp', d:'ArrowDown', l:'ArrowLeft', r:'ArrowRight' }[w] : { u:'KeyW', d:'KeyS', l:'KeyA', r:'KeyD' }[w]); }   // one side of the runner: a Dummy's key
+  const fwd = act === 'fwd';
+  if (behind) return kc(R ? (fwd ? 'ArrowUp' : 'ArrowDown') : fwd ? 'KeyW' : 'KeyS');
+  const d = dirOf(Math.max(0, teamOfSeat(s)))*(fwd ? -1 : 1);   // back: the key toward his own line; fwd: the one toward theirs
   return kc(R ? (d > 0 ? 'ArrowLeft' : 'ArrowRight') : (d > 0 ? 'KeyA' : 'KeyD'));
 }
 const PAD_GLYPH = { a:'<i class="pad dia"><b></b><b></b><b class="on"></b><b></b></i>', b:'<i class="pad dia"><b></b><b class="on"></b><b></b><b></b></i>', c:'<i class="pad sh"></i>' };
@@ -212,6 +234,7 @@ $('tu-play').addEventListener('click', tutPlay);
 /* How to Play's two rows on a computer or with a controller (.desk-only): the solo map's first key for each job, as the buttons' corner
    keycaps show them (the arrows as CSS triangles, never a glyph), and the pad's glyphs by position, as the hint chips draw them */
 function renderHowTo() {
+  const old = !MOVES.run.on || settings.kids || settings.cat === 'minis'; $('h-moves').hidden = old; $('h-flick').hidden = !old;   // Kids and Minis keep the flick and the pull back (src/running-moves.js)
   const kc = code => (ARROW_KEY[code] ? `<kbd class="kc ar ${ARROW_KEY[code]}"></kbd>` : `<kbd class="kc">${esc(keyCap(code) || code.replace(/^Key/, ''))}</kbd>`);
   const caps = (codes, alt) => `<span class="ctl-kk${alt ? ' alt' : ''}">${codes.map(kc).join('')}</span>`, glyph = g => `<span class="ctl-kk">${g}</span>`;
   const cell = (badge, label) => `<span class="ctl-k">${badge}${esc(label)}</span>`, K = KB.solo;
@@ -272,7 +295,7 @@ function coachPick() {
 }
 function coachShow(id) {
   coachMark(id);
-  coachLast = COACH_LINE[id];
+  coachLast = COACH_LINE[id === 'step' && !runMoves() ? 'flick' : id];
   say(coachLast, 'coach');
   coachUntil = performance.now() + 1700;
 }

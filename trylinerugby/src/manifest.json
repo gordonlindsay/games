@@ -34,6 +34,7 @@
   "stamina.js",
   "ball.js",
   "movement.js",
+  "running-moves.js",
   "championship.js",
   "competitions.js",
   "cups.js",
