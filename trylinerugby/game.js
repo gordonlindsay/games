@@ -34742,7 +34742,7 @@ function r3Man(track, at, after, ball, line = null, loose = null) {
    Drawing only: no random number, no player, clock or camera of the match is touched. REPLAY3D={"on":false} draws every replay as before. */
 const REPLAY3D = { on:true, drop:42, slow:75, rest:20000 };  // drop: milliseconds a frame past which the picture is made smaller. Low Power Mode holds an iPhone to 33, and that is not slow. slow: milliseconds a frame, at the smallest size, past which this phone keeps the 2D replay. rest: how long an unwatched replay keeps its memory
 // REPLAY3D_TUNE
-const R3 = { gl:null, canvas:null, off:false, lost:0, shots:new WeakMap(), scale:0, pace:0, last:0, gaps:[], rest:0, why:'' };
+const R3 = { gl:null, canvas:null, off:false, lost:0, shots:new WeakMap(), scale:0, pace:0, last:0, gaps:[], rest:0, making:null, why:'' };
 const R3_SCALES = [1, 0.8, 0.62, 0.5];
 
 /* ---------- small sums ---------- */
@@ -35091,7 +35091,7 @@ function r3Close() {
   const gl = R3.gl;
   clearTimeout(R3.rest); R3.rest = 0;
   if (!gl) return;
-  R3.gl = null; R3.stage = null;
+  R3.gl = null; R3.stage = null; R3.making = null;
   try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { /* it has gone already */ }
   if (R3.canvas) R3.canvas.width = R3.canvas.height = 1;
   R3.canvas = null;
@@ -35165,16 +35165,28 @@ const R3_SKIES = {
   night:{ top:'#040d1d', low:'#1d3350', cloud:0, sun:[1.55, 1.64, 1.76], sky:[0.27, 0.35, 0.50], bounce:[0.07, 0.13, 0.09], fog:0.0009, shade:0.8, stand:[0.30, 0.36, 0.48], rim:1.0 },
 };
 const R3_SHADOW = 1536;
-function r3Stage(shot) {                                    // everything that stands still for a match in one weather: made once
+/* everything that stands still for a match in one weather: made once. All at once when a picture needs it now; or, as a match begins, a piece a
+   frame (s3Warm, src/scenes-3d.js), so that no frame waits for the whole of it. One begun that way is finished by whoever needs it first. */
+function r3Stage(shot) { const steps = r3StageSteps(shot); let s; do s = steps.next(); while (!s.done); return s.value; }
+function* r3StageSteps(shot) {
+  const begun = R3.making;
+  if (begun) { R3.making = null; if (begun.gl === R3.gl) { let s; do s = begun.steps.next(); while (!s.done); } }
   const gl = R3.gl, venue = turfVenue(), key = [shot.weather, venue, M.kit[0].fill, M.kit[1].fill, lockerBall()?.id].join();
   let s = R3.stage;
   if (s && s.match === M && s.key === key) return s;
-  const programs = s ? s.programs : Object.fromEntries(Object.entries(R3_SHADERS).map(([k, v]) => [k, r3Program(gl, v)]));
+  let programs = s && s.programs;
+  if (!programs) { programs = {}; for (const [k, v] of Object.entries(R3_SHADERS)) { programs[k] = r3Program(gl, v); yield; } }
   if (s) { for (const t of [s.kit, s.num, s.set, s.turf]) if (t) gl.deleteTexture(t); for (const b of [s.ground, s.ball]) { gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.buf); } }
-  const night = shot.weather === 'night', G = r3Ground(venue, night), turf = turfImage(shot.weather);
+  const night = shot.weather === 'night', G = r3Ground(venue, night); yield;
+  const ground = r3Buffer(gl, G.data, [3, 3, 3, 3]), ball = r3Buffer(gl, r3BallMesh(), [3, 3, 3, 3]); yield;
+  const turf = turfImage(shot.weather); yield;
+  const grass = turf ? r3Texture(gl, turf) : null; yield;
+  const shirts = r3KitPicture(); yield;
+  const kit = r3Texture(gl, shirts), num = r3Texture(gl, r3NumberPicture()); yield;
+  const sheet = r3SetPicture(night); yield;
+  const set = r3Texture(gl, sheet, { wrap:true }); yield;
   const next = { match:M, key, programs, venue, night, lights:G.lights, stand:G.stand, meshes:s ? s.meshes : new Map(),
-    ground:r3Buffer(gl, G.data, [3, 3, 3, 3]), ball:r3Buffer(gl, r3BallMesh(), [3, 3, 3, 3]),
-    kit:r3Texture(gl, r3KitPicture()), num:r3Texture(gl, r3NumberPicture()), set:r3Texture(gl, r3SetPicture(night), { wrap:true }), turf:turf ? r3Texture(gl, turf) : null };
+    ground, ball, kit, num, set, turf:grass };
   next.sheet = s ? s.sheet : r3Buffer(gl, new Float32Array([-140, -140, 260, -140, 260, 210, -140, -140, 260, 210, -140, 210]), [2]);
   next.square = s ? s.square : r3Buffer(gl, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), [2]);
   if (s) { next.shadow = s.shadow; next.shadowTo = s.shadowTo; }
@@ -35354,7 +35366,7 @@ function r3Draw(progress, shot) {
    Without WebGL 2, on a slow phone, in Train Skills: the 2D close-up, and no ruck shown. SCENE3D.on = false is the game before this file. */
 const SCENE3D = { on:true, ruck:true, gap:45, kept:1, steal:1.95, clear:1.75 };   // gap: match seconds between two rucks shown. kept: how many held rucks a half are shown (every steal is, the gap allowing). steal, clear: seconds each is on the screen
 // SCENE3D_TUNE
-const S3 = { ruck:null, last:-1e9, half:0, kept:0, match:null, warm:null, at:0, cut:null };
+const S3 = { ruck:null, last:-1e9, half:0, kept:0, match:null, warm:null, steps:null, from:0, gl:null, at:0, cut:null };
 const s3Can = () => SCENE3D.on && REPLAY3D.on && !R3.off && !!M && !!dayCurrent() && M.players.length <= 16;
 const s3Keeps = () => SCENE3D.on && !!dayCurrent();         // a match being played keeps the 3D ground in memory between its close-ups
 const s3Busy = () => !!S3.ruck || !!M?.cut?.duel;
@@ -35629,16 +35641,30 @@ function s3Duel(c, t, P, Pl, cam) {
   ctx.restore();
   return true;
 }
-/* The first 3D picture of a match makes its shaders and its ground, which takes a moment: at the first quiet one, never as a ring closes */
-function s3Warm() {
-  if (S3.warm === M || !s3Can() || M.phase === 'play' || M.cut || M.paused) return;
-  S3.warm = M;
+/* The first 3D picture of a match makes its shaders, its ground and its men, which takes a moment. It is done ahead, in the quiet before play: a
+   little after the match comes up and a piece a frame, so neither the press that starts it nor any frame after waits for the whole (24 Dec 2026: it
+   was all done on a match's first frame, about 0.15 s of it on the checks' software graphics). Play begun before it is done: it goes on at the next
+   quiet moment, and a scene wanted sooner makes what is left at once (r3Stage). */
+function* s3WarmSteps() {
   if (!r3Open()) return;
-  try {
-    const shot = { weather:matchConditions(), art:M.players.map(() => ({ wearShot:0 })) }, men = M.players.map(p => s3Man(p, { x:p.x, y:p.y, yaw:0, v:0 })), ball = [60, 1, 35];
-    for (const p of M.players) { const l = lookOf(p); s3Clips(r3Body(artBuild(l.b), l.g)); }
-    r3PaintFrame(shot, { men, ball, axis:[1, 0, 0], spin:0, held:1, cam:{ eye:[52, 3, 35], at:[60, 1, 35], fov:0.8 }, way:[1, 1], keep:-1, time:0, cheer:0 });
-  } catch (e) { const off = ++R3.lost > 2; r3Fail(e); R3.off = off; }
+  yield;
+  const shot = { weather:matchConditions(), art:M.players.map(() => ({ wearShot:0 })) }, stage = r3StageSteps(shot), first = stage.next();
+  if (!first.done) { const mine = R3.making = { gl:R3.gl, steps:stage }; yield; while (R3.making === mine) { if (stage.next().done) { if (R3.making === mine) R3.making = null; } yield; } }
+  const gl = R3.gl, men = [];
+  for (const p of M.players) { men.push(s3Man(p, { x:p.x, y:p.y, yaw:0, v:0 })); const l = lookOf(p); s3Clips(r3Body(artBuild(l.b), l.g)); if (men.length%2 === 0) yield; }
+  const S = r3Stage(shot);                                  // done already, unless something else was drawn in between
+  for (const m of men) if (!S.meshes.has(m.body.key)) { r3Mesh3(gl, S, m.body.key, () => r3BodyMesh(m.body)); yield; }
+  for (const { hair } of S.men) if (!S.meshes.has('hair.' + hair)) { r3Mesh3(gl, S, 'hair.' + hair, () => r3HairMesh(hair)); yield; }
+  r3PaintFrame(shot, { men, ball:[60, 1, 35], axis:[1, 0, 0], spin:0, held:1, cam:{ eye:[52, 3, 35], at:[60, 1, 35], fov:0.8 }, way:[1, 1], keep:-1, time:0, cheer:0 });
+}
+const S3_WARM = 450;                                        // milliseconds after a match comes up before it begins: past the press that started it, and a double tap's second
+function s3Warm() {
+  if (S3.warm === M && !S3.steps) return;
+  if (!s3Can() || M.phase === 'play' || M.cut || M.paused) return;
+  if (S3.warm !== M) { S3.warm = M; S3.steps = s3WarmSteps(); S3.from = performance.now() + S3_WARM; S3.gl = null; }
+  if (performance.now() < S3.from) return;
+  if (S3.gl && S3.gl !== R3.gl) { S3.steps = null; return; }   // the phone took the memory back part of the way: made when it is wanted
+  try { if (S3.steps.next().done) S3.steps = null; S3.gl = R3.gl; } catch (e) { S3.steps = null; const off = ++R3.lost > 2; r3Fail(e); R3.off = off; }
 }
 
 /* ---------- a stolen ruck ----------
@@ -35689,11 +35715,14 @@ function s3RuckFrame(S, t) {
 }
 function s3End() { if (!S3.ruck) return; S3.ruck = null; document.body?.classList?.remove('md-watching'); for (const inp of inputs) { inp.aPressed = inp.bPressed = inp.cPressed = false; inp.flick = 0; inp.pk = inp.gest = null; } }   // a tap that skipped it is not a pass
 /* A frame of it, from the game's own loop: true while the world holds. A press skips it; a pause, or a phone that can't draw it, ends it */
-/* The buttons are out of sight while it shows, so a tap or a click anywhere is the press that skips it. No control hears that one: it is not a pass, a kick or a sprint held down. */
-if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pointerdown', e => {
+/* The buttons are out of sight while it shows, so a tap or a click anywhere is the press that skips it. No control hears that one: it is not a pass, a kick or a sprint held down.
+   A thumb put down on the stick's side still takes the stick (as zone's own pointerdown does, src/input-touch.js): it is steering when the scene ends, not dead until it lifts. */
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => {   // the document's, so after the window's own (a finger the page lost, src/input-touch.js), which would take this one for a stale hold
   const S = S3.ruck; if (!S || !S.t) return;
   if (S.t > 0.35) S.press = true;                           // one already on its way as the scene came up is not a skip
   if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation();
+  const z = zone.getBoundingClientRect(); if (e.clientX < z.left || e.clientX > z.right || e.clientY < z.top || e.clientY > z.bottom) return;
+  if (input.stickId === null) grabStick(e); else input.stickNo = fingerOf(e);   // a second finger there, the first still down: turned away, as ever
 }, true);
 function s3Hold(dt) {
   s3Warm();
