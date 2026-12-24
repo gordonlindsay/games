@@ -21639,6 +21639,26 @@ function modelMatch(a, b, o = {}) {
     c += HCM.dt.score;
     return false;
   };
+  // a penalty won by side s, on the ball at x: what it does (a, the assistant's own), or what you say when it is yours: what is offered rides on the event
+  const callOf = (s, pe, a) => {
+    if (s !== 0) return a;
+    const near = x >= HCM.pen.range;
+    pe.call = { a, g:near ? Math.round(100*goalOdds(s, false, x)) : 0, m:Math.round(Math.min(95, x + HCM.pen.touch) - x), z:c >= hoot };
+    const said = o.ask ? o.ask(events.length, pe.call, { x, d:score[0] - score[1], t:pe.t }) : null;
+    return said === 'corner' || said === 'tap' || (said === 'posts' && near) ? said : a;
+  };
+  // the call played, given at c1 on the clock (by: their man on the spot): what it leads to, or null for the kick to touch
+  const called = (s, call, c1, by) => {
+    if (call === 'tap') {                                                    // run from the mark: the next phase with the other side still getting back
+      c = c1 + HCM.tap.dt; ev('tap', s, 4, null);
+      if (R() < HCM.tap.lost) { D(1 - s, by + 1).turnovers++; ev('turnover', 1 - s, by + 1, { d:4 }); turnOver(); return 'dead'; }
+      tapped = HCM.tap.lb; return 'on';
+    }
+    if (call !== 'posts') return null;
+    const at = x, k = sides[s].k;
+    if (goalKick(s, false, at)) { score3(s, k - 1, 'pen', 3); ev('goal', s, k, { p:3 }); return 'score'; }
+    ev('wide', s, k, null); turnOver(); x = 22; return 'dead';
+  };
   // one phase for the side on the ball: 'on' to go on, 'dead' for a dead ball (it may end a half past its hooter), 'score' for a score
   const phase = () => {
     const s = att, A = sides[s], B = sides[1 - s], P = A.plan;
@@ -21695,22 +21715,7 @@ function modelMatch(a, b, o = {}) {
     if (r < pTo) { D(1 - s, di + 1).turnovers++; ev('turnover', 1 - s, di + 1, { d:ci + 1 }); turnOver(); return 'dead'; }
     if (r < pTo + pFor) {                                                    // their penalty: a shot at goal, else to touch
       const pe = ev('penalty', s, ci + 1, null), c1 = c; c += HCM.dt.pen;
-      const near = x >= HCM.pen.range; let call = near && R() < HCM.pen.shot ? 'posts' : 'corner';
-      if (s === 0) {                                                         // yours to call: what is offered rides on the event
-        pe.call = { a:call, g:near ? Math.round(100*goalOdds(s, false, x)) : 0, m:Math.round(Math.min(95, x + HCM.pen.touch) - x), z:c >= hoot };
-        const said = o.ask ? o.ask(events.length, pe.call, { x, d:score[0] - score[1], t:pe.t }) : null;
-        if (said === 'corner' || said === 'tap' || (said === 'posts' && near)) call = said;
-      }
-      if (call === 'tap') {                                                  // run from the mark: the next phase with the other side still getting back
-        c = c1 + HCM.tap.dt; ev('tap', s, 4, null);
-        if (R() < HCM.tap.lost) { D(1 - s, di + 1).turnovers++; ev('turnover', 1 - s, di + 1, { d:4 }); turnOver(); return 'dead'; }
-        tapped = HCM.tap.lb; return 'on';
-      }
-      if (call === 'posts') {
-        const at = x;
-        if (goalKick(s, false, at)) { score3(s, A.k - 1, 'pen', 3); ev('goal', s, A.k, { p:3 }); return 'score'; }
-        ev('wide', s, A.k, null); turnOver(); x = 22; return 'dead';
-      }
+      const call = callOf(s, pe, x >= HCM.pen.range && R() < HCM.pen.shot ? 'posts' : 'corner'), done = called(s, call, c1, di); if (done) return done;
       x = Math.min(95, x + HCM.pen.touch); ev('touch', s, A.k, null);
       const keep = HCM_SIG(Math.log(HCM.lineout/(1 - HCM.lineout)) + HCM.k*packs);
       ev('lineout', s, 2, null);
@@ -21718,8 +21723,9 @@ function modelMatch(a, b, o = {}) {
       return 'dead';
     }
     if (r < pTo + pFor + pAgainst) {                                         // a penalty against them: the other side kicks to touch
-      ev('penalty', 1 - s, di + 1, null); c += HCM.dt.pen;
-      turnOver(); x = Math.min(95, x + HCM.pen.touch); ev('touch', att, sides[att].k, null);
+      const pe = ev('penalty', 1 - s, di + 1, null), c1 = c; c += HCM.dt.pen; turnOver();
+      const done = called(att, callOf(att, pe, 'corner'), c1, ci); if (done) return done;
+      x = Math.min(95, x + HCM.pen.touch); ev('touch', att, sides[att].k, null);
       ev('lineout', att, 2, null);
       return 'dead';
     }
@@ -23305,7 +23311,7 @@ function cleanCoach(c) {
    - Stepping in: up to HCM.levers (2) tactics changes a half through the model's plans (Balanced, Keep It Tight, Play Wide, Kick for
      Territory), and the half-time talk (Play's own, the same draw), whose mood is the second half's row. No substitutions, ever.
    - Penalty calls (the owner, 24 Dec 2026): Decisions, a slider of three stops, says how much plays itself: Full Auto (never asked), Key
-     Moments (the default: your penalties near enough to kick at goal with HC_CALL.close points or fewer between the sides, about 15 a season)
+     Moments (the default: your penalties near enough to kick at goal with HC_CALL.close points or fewer between the sides, about 25 a season)
      and Every Moment (each one you win, about 40). Asked, the match waits for Posts (in range), Corner or Tap; the assistant's is marked, and
      it is what the match would have done, so calling it every time, or never being asked, is Instant exactly. A call is no tactics change.
      Kids: never asked, no slider. The best calls there are win about 6 more in 100 (tools/coach-calls.mjs).

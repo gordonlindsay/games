@@ -2,7 +2,7 @@
 // calls"). Headless, seeded, through the game's own calls (the last part in Chromium):
 //   1. the model: asked and answered with the side's own call every time, the match is Instant's to the byte; what is offered is true (the odds, the
 //      metres, the last play); each call does what it says
-//   2. who is asked: Full Auto never, Key Moments near enough to kick with seven points or fewer in it (about 15 a season), Every Moment each one won
+//   2. who is asked: Full Auto never, Key Moments near enough to kick with seven points or fewer in it (about 25 a season), Every Moment each one won, with the ball or without it
 //      (about 40); never on Kids
 //   3. watched: the match waits; the assistant's call every time is Instant; a call leaves every event already shown as it was; Finish Now, a match
 //      left and a reload keep the calls made and take the assistant's for the rest; a call is no tactics change
@@ -33,6 +33,7 @@ const card = c => c && canon({ ...c, talk:undefined, left:undefined, sim:undefin
     const p = U.model(A, B, { seed, ask:(e, c) => (c.g ? 'posts' : null) }); p.events.forEach((e, i) => { if (!e.call) return; const x = p.events[i + 1]; if (e.call.g) { shots++; exp += e.call.g/100; if (x.k === 'goal') goals++; } if (e.call.z) { last++; if (/^(goal|wide) (half|full|golden)|^touch lineout (turnover )?(half|full|golden)/.test(p.events.slice(i + 1, i + 5).map(y => y.k).join(' '))) lastOk++; } });
     U.model(A, B, { seed, ask:() => 'tap' }).events.forEach((e, i, all) => { if (e.k === 'tap') { taps++; if (all[i + 1].k === 'turnover' && all[i + 1].d === 4 && all[i + 1].t === e.t) lost++; } });
   }
+  { let all = 0, bare = 0, theirs = 0; for (let q = 0; q < 400; q++) for (const e of U.model(A, B, { seed:q*7919 + 11 }).events) if (e.k === 'penalty') { if (e.s) theirs += e.call ? 1 : 0; else { all++; bare += e.call ? 0 : 1; } } ok(all > 1200 && !bare && !theirs, `every penalty you win is yours to call, attacking or defending, and none of theirs (${all}, ${bare} left out)`); }
   ok(same === n, `the side's own call every time: Instant to the byte, ${same} of ${n}`); ok(good === calls && calls > 3000, `what is offered is true: ${good} of ${calls}, ${near} in range`);
   ok(Math.abs(goals/shots - exp/shots) < 0.03, `Posts goes over as often as it says: ${(100*goals/shots).toFixed(1)}% of ${shots}, said ${(100*exp/shots).toFixed(1)}%`); ok(last > 50 && lastOk === last, `a kick marked the last play ends the half (${lastOk} of ${last})`); ok(taps > 3000 && Math.abs(lost/taps - M.tap.lost) < 0.03, `a tap is lost at once ${(100*lost/taps).toFixed(1)}% of ${taps}`);
 }
@@ -48,7 +49,7 @@ const own = w => U.watchCallTap(w.call.a);
     count[mode] += play(w => { if (mode === 1 && (!w.call.g || (v => Math.abs(v[0] - v[1]))(U.watchView(w.m.events, w.at).score) > 7)) key = false; own(w); }); n++; if (card(U.last()) === a) same++; U.watchFinishTap();
   }
   ok(same === n, `the assistant's call every time, or Full Auto: the Instant card, ${same} of ${n}`); ok(count[0] === 0 && count[1] > 0 && count[2] > count[1], `asked in 12 matches: Full Auto ${count[0]}, Key Moments ${count[1]}, Every Moment ${count[2]}`); ok(key, 'Key Moments: in range, seven points or fewer in it');
-  let every = 0, some = 0; const N = 6000; for (let q = 0; q < N; q++) U.model(A, B, { seed:q*7919 + 3, ask:(e, c, now) => { every++; if (c.g && Math.abs(now.d) <= U.CALL.close) some++; return null; } }); ok(every*22/N > 34 && every*22/N < 46 && some*22/N > 11 && some*22/N < 19, `a season of 22: Every Moment ${(every*22/N).toFixed(0)}, Key Moments ${(some*22/N).toFixed(0)}`);
+  let every = 0, some = 0; const N = 6000; for (let q = 0; q < N; q++) U.model(A, B, { seed:q*7919 + 3, ask:(e, c, now) => { every++; if (c.g && Math.abs(now.d) <= U.CALL.close) some++; return null; } }); ok(every*22/N > 72 && every*22/N < 88 && some*22/N > 20 && some*22/N < 30, `a season of 22: Every Moment ${(every*22/N).toFixed(0)}, Key Moments ${(some*22/N).toFixed(0)}`);
 }
 {
   st.calls = 2; start(4); U.watchGo(); play(own, w => !!w.call); const w = U.watchState(), t = w.p, at = w.at; for (let i = 0; i < 200; i++) U.watchFrame(0.25); ok(w.call && w.at === at && w.p === t && w.mode === 'call', 'the match waits for the call'); U.watchPanel('tactics'); ok(U.watchState().mode === 'call', 'Tactics never covers it');

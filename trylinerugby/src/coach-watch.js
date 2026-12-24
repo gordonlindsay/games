@@ -7,7 +7,7 @@
    - Stepping in: up to HCM.levers (2) tactics changes a half through the model's plans (Balanced, Keep It Tight, Play Wide, Kick for
      Territory), and the half-time talk (Play's own, the same draw), whose mood is the second half's row. No substitutions, ever.
    - Penalty calls (the owner, 24 Dec 2026): Decisions, a slider of three stops, says how much plays itself: Full Auto (never asked), Key
-     Moments (the default: your penalties near enough to kick at goal with HC_CALL.close points or fewer between the sides, about 15 a season)
+     Moments (the default: your penalties near enough to kick at goal with HC_CALL.close points or fewer between the sides, about 25 a season)
      and Every Moment (each one you win, about 40). Asked, the match waits for Posts (in range), Corner or Tap; the assistant's is marked, and
      it is what the match would have done, so calling it every time, or never being asked, is Instant exactly. A call is no tactics change.
      Kids: never asked, no slider. The best calls there are win about 6 more in 100 (tools/coach-calls.mjs).
