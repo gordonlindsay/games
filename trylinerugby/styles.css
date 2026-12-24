@@ -1179,11 +1179,11 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hw-stats dd{margin:0;display:flex;gap:8px;font:700 13px/1.2 var(--body);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hw-stats dd span{color:var(--chalk-dim)}
 .hw-dec{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:44px;padding:5px 8px;border:1.5px solid var(--rule);border-radius:8px;background:var(--panel);cursor:pointer}
-.hw-range{appearance:none;-webkit-appearance:none;width:100%;height:24px;margin:0;padding:0;border:0;border-radius:12px;background:linear-gradient(var(--rule-hi),var(--rule-hi)) center/calc(100% - 20px) 4px no-repeat,radial-gradient(circle,var(--chalk-dim) 4px,transparent 4.5px) 0 50%/20px 20px no-repeat,radial-gradient(circle,var(--chalk-dim) 4px,transparent 4.5px) 50% 50%/20px 20px no-repeat,radial-gradient(circle,var(--chalk-dim) 4px,transparent 4.5px) 100% 50%/20px 20px no-repeat;touch-action:none;cursor:pointer}
+.hw-range{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:-6px 0 -14px;padding:0;border:0;border-radius:12px;background:linear-gradient(var(--rule-hi),var(--rule-hi)) center/calc(100% - 20px) 4px no-repeat,radial-gradient(circle,var(--chalk-dim) 4px,transparent 4.5px) 0 50%/20px 20px no-repeat,radial-gradient(circle,var(--chalk-dim) 4px,transparent 4.5px) 50% 50%/20px 20px no-repeat,radial-gradient(circle,var(--chalk-dim) 4px,transparent 4.5px) 100% 50%/20px 20px no-repeat;touch-action:none;cursor:pointer}   /* 44px to touch, over the words above and below it as well: a tap on a label does not move a slider */
 .hw-range::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border:0;border-radius:50%;background:var(--flood)}
 .hw-range::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:var(--flood)}
 .hw-range:focus-visible{outline:3px solid var(--chalk);outline-offset:1px}
-.hw-ends{display:flex;justify-content:space-between;gap:8px;color:var(--chalk-dim);font:700 11px/1.1 var(--body);white-space:nowrap}
+.hw-ends{pointer-events:none;display:flex;justify-content:space-between;gap:8px;color:var(--chalk-dim);font:700 11px/1.1 var(--body);white-space:nowrap}
 .hw-ends span{min-width:0;overflow:hidden}
 .hw-calls{display:flex;flex:1 1 0;flex-direction:column;gap:6px;min-height:0}
 .btn.hw-call{display:flex;flex:1 1 0;flex-direction:column;justify-content:center;gap:4px;min-height:44px;max-height:120px;padding:5px 12px;text-align:left}

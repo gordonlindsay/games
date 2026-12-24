@@ -46400,7 +46400,7 @@ function hcWatchFrame(dt) {
       const e = ev[W.at++]; changed = true;
       hwSay(e);
       if (e.k === 'half') { W.mode = 'half'; W.brk = true; W.p = e.t; hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; break; }
-      if (hcWatchLive() && hcWatchAsks(W.m, W.at)) { W.call = e.call; W.mode = 'call'; W.p = e.t; W.said = T_('Penalty · {0} m out', 100 - e.x); hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; menuSound('message'); break; }
+      if (hcWatchLive() && hcWatchAsks(W.m, W.at)) { W.call = e.call; W.from = W.mode; W.mode = 'call'; W.p = e.t; W.said = T_('Penalty · {0} m out', 100 - e.x); hkWPanelAt = performance.now(); hcWatchMark(W.at); W.mark = e.t; menuSound('message'); break; }
       if (e.p || e.t - W.mark >= HW.step) { hcWatchMark(W.at); W.mark = e.t; }   // a score, or another twentieth of the match
       const hold = hwHold(e, ev[W.at]);
       if (hold) { W.beat = hold*(W.speed === 'fast' ? HW_BEAT.fast : HW_BEAT.normal); W.p = e.t; break; }
@@ -46752,10 +46752,11 @@ function hwPlan(plan) {
   else W.tacSaid = '';
   hwRender();
 }
-/* The call made: the match recomputed from the penalty (what was shown stands), and on at once. */
+/* The call made: the match recomputed from the penalty (what was shown stands), and on at once, paused or not, as Second Half does; back in
+   Tactics if it was open. */
 function hwCall(c) {
   const W = hkW; if (!W || !W.call || !hcWatchCall(c, W.at)) return false;
-  W.call = null; W.m = hcWatchMatch(); W.mode = 'stats'; W.paused = false; W.said = T_(HC_CALL.names[c]);
+  W.call = null; W.m = hcWatchMatch(); W.mode = W.from === 'tactics' ? 'tactics' : 'stats'; W.paused = false; W.said = T_(HC_CALL.names[c]);
   hkWPanelAt = performance.now(); menuSound('magnet'); hwView(); hwRender();
   if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']());
   return true;
@@ -46785,8 +46786,8 @@ function hwSecondHalf() {
   if (focusEl) setFocus(DEFAULT_FOCUS['s-coach-watch']());
 }
 /* The game's pause (ui-menus.js pause: the window losing the focus, the page hidden or left, the phone turned upright under Turn Your Phone
-   Sideways) stops Watch as its own Pause does, Resume on the button, and it stays stopped till Resume is pressed, as Play's pause card
-   does; the half-time break and full time are stops already. True when Watch is the screen (the game's pause then has nothing else to
+   Sideways) stops Watch as its own Pause does, Resume on the button, and it stays stopped till Resume is pressed (or a call is made), as Play's
+   pause card does; the half-time break and full time are stops already. True when Watch is the screen (the game's pause then has nothing else to
    stop). */
 function hcWatchHold() {
   const W = hkW; if (!hwShown()) return false;

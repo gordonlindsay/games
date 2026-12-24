@@ -701,7 +701,7 @@ Each item below is one pull request. I merge each one only after its checks are 
 
 - The assistant's call is what the side does anyway, so taking it every time, never being asked, or Finish Now is exactly Instant. A call is not a tactics change.
 - Tap: a line break is likelier on the next phase, and one in ten is lost at once.
-- What it is worth between equal sides, over the assistant, in 100 matches: the best calls found about 6, always Corner about 5, always Tap about 3, always Posts about 1 fewer. The owner kept lineouts at 86%, which is what makes Corner strong.
+- What it is worth between equal sides, over the assistant, in 100 matches: the best calls found about 6, always Corner about 5, always Tap about 3, always Posts about 1 fewer. A weaker club gains more, about 8, as the assistant kicks at goal 85% of the time in range however long the odds; the strongest about 5. The owner kept lineouts at 86%, which is what makes Corner strong.
 - On a half's last play a kick is the end of it, and the button says so. Tap plays on.
 - Kids: never asked, no slider. Watch's Key Moments speed is now Highlights.
 - Save: `live.w.cl`, only the calls that differ from the assistant's; `settings.calls`.
