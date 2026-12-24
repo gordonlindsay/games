@@ -91,7 +91,7 @@ section('3 what is not a move', () => {
 section('4 what each move does', () => {
   const odds = (s, q = s.q) => C.tackleChance(q, s.c, 'contact'), base = o => { const s = stage(0, o); return odds(s); };   // 'contact': feet (below) is an AI tackler's alone
   { const b0 = K.goose.beat, pace = C.maxSpeed(stage().c), was = base({ gap:5 }); K.goose.beat = [1, 1, 1];
-    const s = stage(0, { gap:1, dy:6, qv:[6, -3] }); push(s, 'uu'); ok(s.q.wf > 0.6 && s.m.tags.some(t => t.text === 'Goose Step'), `Goose Step: a man coming across is wrong-footed and it says so (wf ${s.q.wf.toFixed(2)})`);
+    const s = stage(0, { gap:1, dy:6, qv:[6, -3] }); push(s, 'uu'); ok(s.q.wf > K.goose.wf - 0.1 && s.m.tags.some(t => t.text === 'Goose Step'), `Goose Step: a man coming across is wrong-footed and it says so (wf ${s.q.wf.toFixed(2)})`);
     ok(C.maxSpeed(s.c) < pace, 'he stutters first'); s.step(1, 0, 12); ok(near(C.maxSpeed(s.c)/pace, K.goose.burst, 1e-6), `then bursts x${K.goose.burst}`);
     const f = stage(0, { gap:5, qv:[-5, 0] }); push(f, 'uu', 5, 3); ok(f.q.wf <= 0 && !f.m.tags.some(t => t.text === 'Goose Step'), 'a man square in front is not fooled by it, and it has no name to call');
     ok(near(odds(f)/was, K.goose.risk, 1e-6), `and tackles him x${K.goose.risk} in the stutter`); K.goose.beat = b0; }
