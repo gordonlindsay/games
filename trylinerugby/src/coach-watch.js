@@ -208,7 +208,7 @@ function hcWatchView(events, at) {
   const cs = v.carries[0] + v.carries[1], ts = v.ahead[0] + v.ahead[1];
   v.possession = cs ? [Math.round(100*v.carries[0]/cs), 100 - Math.round(100*v.carries[0]/cs)] : [50, 50];
   v.territory = ts ? [Math.round(100*v.ahead[0]/ts), 100 - Math.round(100*v.ahead[0]/ts)] : [50, 50];
-  v.battles = v.unit.map(([a, b]) => { const r = (a - b)/Math.max(4, a + b); return { us:a, them:b, share:a + b > 0 ? a/(a + b) : 0.5, state:r > 0.12 ? 'up' : r < -0.12 ? 'down' : 'even' }; });
+  v.battles = v.unit.map(([a, b]) => { const r = (a - b)/Math.max(4, a + b); return { us:a, them:b, share:clamp(0.5 + r/2, 0, 1), state:r > 0.12 ? 'up' : r < -0.12 ? 'down' : 'even' }; });
   v.deeds = modelTally(events.slice(0, at), [[[-1, 99]], [[-1, 99]]]).deeds;
   return v;
 }

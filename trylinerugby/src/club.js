@@ -482,7 +482,7 @@ function clubSkip(to, stops) {
       } else if (job.stage === 'done') {
         const o = clubOutcome(job), played = mine.w + mine.d + mine.l > 0;
         if (played) {
-          out.seasons.push({ year:o.year, league:o.league, place:o.place, n:o.n, w:mine.w, d:mine.d, l:mine.l, up:o.up, down:o.down, champion:o.champion, met:o.met });
+          out.seasons.push({ year:o.year, league:o.league, place:o.place, n:o.n, w:o.w, d:o.d, l:o.l, up:o.up, down:o.down, champion:o.champion, met:o.met });
           if (o.champion) out.trophies.push({ kind:'league', year:o.year });
         }
         mine = { w:0, d:0, l:0 };

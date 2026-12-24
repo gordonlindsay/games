@@ -936,7 +936,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hk-newgrid{display:flex;flex-direction:column;gap:12px}
 .hk-newtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 20px;align-items:end}
 .hk-nations{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
-.team.hk-nat{grid-template-columns:auto minmax(0,1fr);gap:6px;padding:5px 6px;min-height:48px}
+.team.hk-nat{grid-template-columns:auto minmax(0,1fr);gap:6px 13px;padding:5px 6px;min-height:48px}
 .hk-nat .jersey{width:28px;height:28px}
 .hk-nat .tname{font:700 14px/1.1 var(--body);text-transform:none;letter-spacing:0;white-space:nowrap;overflow-wrap:normal}   /* one line, smaller if it must (data-fit); ニュージーランド on two */
 :root:lang(ja) .hk-nat .tname,:root:lang(ja) .hk-hub .fx-team span{word-break:keep-all;overflow-wrap:normal}   /* a nation's name never broken mid-word (スコットラ / ンド, イングラン / ド女子, the review, 2026-12-20): kept whole and made smaller, a women's side over two lines only before 女子 (hkWbr, src/ui-coach.js) */
@@ -982,6 +982,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 /* the team sheet */
 .head > .hz-vs{display:flex;flex-direction:row;align-items:center;gap:8px;margin-left:auto}
 .hz-vs .jersey{width:34px;height:34px}
+.hz-vs .fx-v{margin-left:6px}   /* clear of the first side's rating */
 .hz-k{position:absolute;left:36px;bottom:4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--chalk);pointer-events:none}
 .hz-k svg{width:11px;height:11px;fill:var(--night)}
 .hz-acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}   /* Play, Watch and Instant (Stage 5) */
@@ -1056,6 +1057,9 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hz-pitch.short .hz-say + .hz-leads{display:none}   /* a short pitch: the note in the leaders' place until the next pick-up */
 .hz-note.hz-note-only .hz-leads{display:none}   /* a note too long for its place beside the leaders: the note alone (src/ui-coach.js hzFitAll); the armband and boot are on the cards */
 .hz-pitch.short .hz-lead .hz-dim{display:none}
+.hz-pitch.short .hz-leads{flex-direction:row;gap:6px}   /* a short pitch: the two side by side, each the corner's full height (stacked they were 22px high, 2px apart: 667x320, Safari's bar showing) */
+.hz-pitch.short .hz-lead{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;max-height:none}
+.hz-pitch.short .hz-lead b{max-width:100%}
 .hz-pitch.short .hz-pl{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr auto;row-gap:2px}   /* a short pitch: the shirt beside the name, the marks under it */
 .hz-pitch.short .hz-pl .cr-shirt{grid-row:1;grid-column:1;align-self:center}
 .hz-pitch.short .hz-nm{grid-row:1;grid-column:2;align-self:end}
@@ -1142,7 +1146,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .hz-st.pot .v b{font:inherit}.hz-st.pot .v i{font-style:normal;font-size:.7em;color:var(--flood);margin-left:1px}
 .hz-st .k{white-space:normal;line-height:1.05;text-align:center}   /* a label too wide for its column at 10px on two lines (the review, 22 Dec 2026: ハンドリング cut at 568x320 and 667x375; Jeu au pied at 568x320) */
 :lang(ja) .hz-st .k{line-break:anywhere}
-:lang(ja) :is(.hz-nm,.hz-lead b,.hz-who .n){overflow:clip visible}   /* Japanese keeps a Latin name's small letters: their tails whole (Midgley), the width still held */
+:is(.hz-nm,.hz-lead b,.hz-who .n){overflow:clip visible}   /* an accent on a capital whole (Tarbès), and in Japanese, which keeps a Latin name's small letters, their tails (Midgley); the width still held */
 .btn.hz-x{width:58px;min-width:44px;min-height:0;padding:0;font:900 20px/1 var(--body)}
 .hz-sr{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hq-pick.flash{animation:hz-flash .8s ease-out}
@@ -1362,7 +1366,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   .hz-tray{height:50px}
   .btn.hz-x{width:50px}
   .hr-sc{font-size:34px}
-  #hkt-line{display:none}   /* the pools' rule is on the hub already: the four pools in 375 */
+  #hkt-line:not(.keep){display:none}   /* the pools' rule is on the hub already: the four pools in 375 */
   .hr-fix{padding:10px 14px}
   .hr-fix .fx-team{font-size:24px}
   #hy-line{display:none}   /* (21 Dec 2026, Head Coach v2) the close season's names are buttons to their sheets, 44px each: Everyone is a year older goes at this height (the ages say it), and the lists are closer, so three academy men and the buttons still fit 375 */
@@ -1975,7 +1979,7 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
 .btn.bx{display:flex;align-items:center;justify-content:flex-start;gap:14px;min-width:0;min-height:44px;height:100%;padding:10px 18px;border-radius:12px;background:rgba(23,39,29,.94);text-align:left;position:relative;overflow:hidden}
 .btn.bx > svg{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bx-text{display:flex;flex-direction:column;gap:5px;min-width:0}
-.bx-name{max-width:100%;font:800 34px/1 var(--display);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx-name{max-width:100%;padding-block:.14em;margin-block:-.14em;font:800 34px/1 var(--display);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bx-sub{font:700 14px/1.2 var(--body);color:var(--chalk-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Play's, Career's and Manage's notes: one line, fitted by homeNotesFit (13px at the least, then Continue · dropped, then the round), never cut with
    an ellipsis */
@@ -3291,7 +3295,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .btn.cn-arrow[disabled]{opacity:.3}
 .cn-val{font:800 15px/1.15 var(--body);text-align:center;white-space:nowrap;overflow-wrap:normal;min-width:0}
 .cn-clubs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.team.cn-club{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:2px 8px;padding:8px;min-height:84px;align-content:center}
+.team.cn-club{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:2px 14px;padding:8px;min-height:84px;align-content:center}
 .cn-club .jw{grid-row:1 / span 3}
 .cn-club .jersey{width:40px;height:40px}
 .cn-club .tname{font:800 15px/1.1 var(--body);text-transform:none;letter-spacing:0;white-space:nowrap;overflow-wrap:normal;min-width:0}
@@ -3421,7 +3425,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 /* The Money screen: the money, the contracts and the season before, side by side; the contracts scroll inside their own column, as tall as the screen allows. */
 .cm-lists .hy-list{min-width:0}
 @media (orientation:landscape) and (max-height:560px){ .cm-lists .hy-list ul.ci-rows:not(.cm-deals){gap:2px} }   /* the season's lines closer on a phone on its side: none below the fold in French or Spanish */
-.hy-list ul.cm-deals{max-height:max(188px,calc(100vh - 185px));overflow-y:auto}
+.hy-list ul.cm-deals{max-height:max(188px,calc(100vh - 219px));overflow-y:auto}
 .cm-pl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;width:100%;text-align:left}
 .hy-list .cm-deals li .cm-pl b{margin-left:0;text-align:left;font-size:18px;white-space:nowrap;overflow-wrap:normal}   /* a surname never breaks: the shirt and the age wrap beside it */
 .hy-list .cm-deals li .cm-pl > span{justify-content:flex-end;text-align:right}
@@ -3445,7 +3449,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   #s-club-money .head .title{font-size:30px}
   #s-club-money .head .chase{font-size:12px;line-height:1.2}
   #s-club-money .wrap{gap:8px}
-  .hy-list ul.cm-deals{max-height:calc(100vh - 142px)}
+  .hy-list ul.cm-deals{max-height:calc(100vh - 176px)}
   .hy-lists.cm-lists{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px}
   .cm-lists > :nth-child(2){grid-row:1 / 3;grid-column:2;align-self:start;position:sticky;top:0}   /* the money and the season before on the left, the contracts beside them: as tall as their list, and in view as the left scrolls (an empty panel hung under it) */
   #s-coach-close .hy-lists:has(.cm-close){grid-template-columns:repeat(2,minmax(0,1fr))}

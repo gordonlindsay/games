@@ -17,6 +17,7 @@ function renderClubHist() {
   const job = clubJob;
   $('hl-eyebrow').textContent = clubLeague(job) + ' · ' + T_('Season {0}', job.year);
   $('hl-rec').setAttribute('aria-pressed', String(hlView === 'rec')); $('hl-hall').setAttribute('aria-pressed', String(hlView === 'hall'));
+  $('hl-line').hidden = hlView !== 'hall' || clubHist(job).hall.length > 0; $('hl-line').textContent = T_('The best three at each shirt, from players who leave with {0} games or more.', HALL.games);
   $('hl-body').className = hlView === 'rec' ? 'hy-lists hl-recs' : 'hl-hall';
   $('hl-body').innerHTML = hlView === 'rec' ? hlRecords(job) : hlHall(job);
 }
@@ -59,7 +60,7 @@ function renderClubPaper() {
   const rows = hlRow(T_('Finished##a place in the table'), esc(T_('{0} of {1}##a place in the table', ordinal(N.place), N.n)))
     + (N.top ? hlRow(T_('Top Player'), esc(N.top.s), esc(hlCount(N.top.of, N.top.n))) : '')
     + (rec ? hlRow(T_('New Record'), rec, num) : '')
-    + (N.left ? hlRow(T_('Left the Club##a player who has gone'), esc(N.left.s), esc(TN_(N.left.g, '{0} game', '{0} games'))) : '');
+    + (N.left ? hlRow(T_('Left the Club##a player who has gone'), esc(N.left.s), esc(TN_(N.left.g, '{0} game for you', '{0} games for you'))) : '');
   $('cp-paper').innerHTML = `<p class="cp-mast">The Touchline Gazette</p><div class="cp-photo" style="--club:${P.kit};--stripe:${P.trim}"><canvas class="press-model" width="380" height="252" aria-hidden="true"></canvas>${N.top ? `<span>${esc(N.top.s)} · #${N.top.pos}</span>` : ''}</div>`
     + `<div class="cp-story"><h2 id="cp-title">${esc(T_(CLUB_PAPER[N.say], side, ordinal(N.place)))}</h2><ul>${rows}</ul></div>`;
 }

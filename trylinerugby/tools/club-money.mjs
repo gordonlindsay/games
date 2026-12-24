@@ -338,7 +338,7 @@ const seasonNet = (job, i, place, bill) => {
   const m = C.ending(j)[0], other = C.ending(j)[1], body = () => document.getElementById('cm-body').innerHTML, row = id => (body().match(new RegExp(`data-id="${id}"[\\s\\S]*?</li>`)) || [''])[0];
   C.moneyShow('close'); ok(!body().includes('Over the Wage Limit'), 'nothing said before a tap');
   const taps = [0, 1, 2].map(() => C.moneyTap(m.id));
-  ok(taps.every(t => t === false) && m.rn === 0 && /Let Go · Over the Wage Limit/.test(row(m.id)) && !row(other.id).includes('Over the Wage Limit'), 'a Renew the wage limit refuses says so on its own row, and changes nothing');
+  ok(taps.every(t => t === false) && m.rn === 0 && /Leaving · Over the Wage Limit/.test(row(m.id)) && !row(other.id).includes('Over the Wage Limit'), 'a Renew the wage limit refuses says so on its own row, and changes nothing');
   const say = ['fr', 'es', 'it', 'ja'].map(l => { T.lang.set(l); C.moneyShow('close'); C.moneyTap(m.id); const w = T.lang.T('Over the Wage Limit'); const said = row(m.id).includes(w) && w !== 'Over the Wage Limit'; return said ? w : ''; }); T.lang.set('en');
   ok(say.every(Boolean), `in every language: ${say.join(' | ')}`);
   j.last.gate = 1e6; ok(C.moneyTap(m.id) === true && m.rn === 1 && !row(m.id).includes('Over the Wage Limit'), 'within the limit the same tap renews, and the line goes');

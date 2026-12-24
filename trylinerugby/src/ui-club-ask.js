@@ -10,8 +10,8 @@ function cqChips(job, q, o) {
   const fx = clubAskFx(job, o), who = q.who == null ? '' : hcName(hcMan(job, q.who)), young = q.young == null ? '' : hcName(hcMan(job, q.young)), out = [];
   if (fx.cost) out.push(['money', clubCoinIn(v => T_('Costs {0}##a dilemma', v), clubAskMoney(job, fx.cost))]);
   if (fx.gain) out.push(['money', clubCoinIn(v => T_('Earns {0}##a dilemma', v), clubAskMoney(job, fx.gain))]);
-  if (fx.mood) out.push(fx.mood > 0 ? ['up', T_('Mood Up')] : ['down', T_('Mood Down')]);
-  if (fx.mood === 0) out.push(['plain', T_('Mood Holds')]);
+  if (fx.mood) out.push(fx.mood > 0 ? ['up', T_('Morale Up')] : ['down', T_('Morale Down')]);
+  if (fx.mood === 0) out.push(['plain', T_('Morale Holds')]);
   if (fx.stam) out.push(['up', T_('Stamina Up')]);
   if (fx.form) out.push(fx.form[1] > 0 ? ['up', esc(T_('{0} in Form', who))] : ['down', esc(T_('{0} Off Form', who))]);
   if (fx.fit) out.push(['down', esc(T_('{0} Tired', who))]);
