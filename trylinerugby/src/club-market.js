@@ -185,7 +185,7 @@ function clubRedAhead(job, x = null) {
   const men = job.pool.filter(m => (m.c | 0) > 0 || m.rn > 0).concat(x ? [x.m] : []).map(m => ({ ...m, knock:0, fit:0, rs:0 })), xi = hcPickSeven(men, false, clubPickVal);
   const n = job.chain[i].ids.length, mine = xi.every(Boolean) ? rateOf(hcBlendOf(xi, hcPickCaptain(xi), 0)) : -1;
   const rank = 1 + job.chain[i].ids.filter(id => id !== job.id && rateOf(clubRowOf(job, id)) > mine).length, place = clamp(Math.round((rank + (n + 1)/2)/2), 1, n), U = clubUsual(job);
-  const end = job.funds - (x ? x.fee + x.wage : 0) - clubBill(job, true) - Math.round(clubStaffPay(job)) - Math.round(clubUpkeep(job)) + U.gate*clubGate(job, clubCrowd(place, n)) + Math.round(clubAds(job)) + clubPrize(job, i, place, n);
+  const end = job.funds - (x ? x.fee + x.wage : 0) - clubBill(job, true) - Math.round(clubStaffPay(job)) - Math.round(clubUpkeep(job)) + U.gate*clubTixTake(job, clubCrowd(place, n)) + Math.round(clubAds(job)) + clubPrize(job, i, place, n);
   return end < -CLUBT.red*clubUnit(job, i);
 }
 /* Why a listed player cannot be signed now, or '' when one can: the market shut (clubMarketWhy's word; in the red a free agent still signs

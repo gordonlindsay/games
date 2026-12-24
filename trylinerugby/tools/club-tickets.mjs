@@ -1,0 +1,113 @@
+// Club mode: ticket prices (the owner's decisions of 24 Dec 2026; docs/head-coach/Club mode plan.md, "Ticket prices"). Headless, seeded, through the
+// game's own calls (the last part in Chromium):
+//   1. Normal is the game as it was, to the Oval, and nothing about it is in the save
+//   2. each price: Low a bigger crowd, less money and morale up; High the reverse; the lift for the crowd that comes, so none at a full ground
+//   3. for the next home game only: nothing away; changed at any time up to kick-off; never on Juniors, Minis or Kids; a new club at Normal
+//   4. morale inside the mood's limit, whatever else moves it; what a price is worth in wins, small either way
+//   5. played: every home game books the sum the screen shows; away games the same at every price; Skip Ahead keeps it; the save round trips,
+//      older and damaged ones too
+//   6. the screen: headless, then by touch, a controller and the keyboard, in five languages at 844x390, 667x375 and 568x320 (TRYLINE_PLAYWRIGHT=1)
+// node tools/club-tickets.mjs       (VERBOSE=1 lists every check)
+import fs from 'node:fs';
+process.env.SEED ??= '7';
+const { T } = await import('./harness.mjs');
+const C = T.club, H = T.coach, D = T.debug, X = T.teams, M = C.M, W = C.W;
+let failed = 0, passed = 0;
+const ok = (cond, msg) => { if (cond) passed++; else failed++; if (!cond || process.env.VERBOSE) console.log(cond ? 'ok  ' : 'FAIL', msg); };
+const memory = {};
+globalThis.localStorage = { getItem:k => memory[k] ?? null, setItem(k, v) { memory[k] = v; }, removeItem(k) { delete memory[k]; } };
+let now = Date.UTC(2026, 11, 24); Date.now = () => (now += 997);
+const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x)), copy = v => JSON.parse(JSON.stringify(v)), settings = D.settings(); settings.played = 99; settings.half = 0; settings.diff = 1; settings.kids = false;
+const setAge = v => { T.profile.get().age = v; }; setAge('adult');
+const fresh = (seed, o = {}) => { C.job = null; H.set(null); const j = C.start({ union:'ENG', county:'SUR', seed, id:C.offersAt(C.floorFor({ union:o.union || 'ENG', county:'SUR' }), seed)[0], ...o }); C.mode = true; return j; };
+const season = j => { for (let g = 0; j.stage === 'tests' && g < 60; g++) H.sim(); };
+const summer = (seed, o) => { const j = fresh(seed, o); season(j); j.board.strikes = 0; C.advance(); return j; };
+const reload = () => { X.save(); const age = T.profile.get().age; X.restore(JSON.parse(memory['tryline.v1'])); setAge(age); C.mode = true; return C.job; };
+const NAME = ['Low', 'Normal', 'High'], homeNext = j => { for (let g = 0; j.stage === 'tests' && H.ahead(j).home !== 0 && g < 9; g++) H.sim(); return j; }, set = (j, t) => { if (t === 1) delete j.tix; else j.tix = t; };
+
+// 1 and 2. the prices
+{
+  const j = homeNext(fresh(5)), V = C.tickets(j), P = V.prices;
+  ok(P[1].on && !('tix' in j) && [M.low, 1, M.top].every(by => C.tixTake(j, by) === C.gate(j, by)) && C.tixMood(j) === 0, 'Normal is where a club starts: the tickets and the mood as they were, nothing in the save');
+  ok(P[0].crowd > P[1].crowd && P[1].crowd > P[2].crowd && P[0].take < P[1].take && P[1].take < P[2].take && P.map(p => p.mood).join() === '1,0,-1', `crowd, tickets, morale: ${P.map((p, t) => `${NAME[t]} ${p.crowd}, ${p.take}, ${p.mood}`).join('; ')}`);
+  ok(V.opp && V.opp.name === H.ahead(j).teams[1].name, 'the next home game\'s other side named');
+  ok(C.tixSet(0) && j.tix === 0 && Math.abs(C.tixMood(j) - W.lift) < 1e-9, 'Low: the whole lift'); ok(C.tixSet(2) && Math.abs(C.tixMood(j) + W.lift) < 1e-9, 'High: the whole dip'); ok(C.tixSet(1) && !('tix' in j) && C.tixMood(j) === 0, 'and back to Normal, as if never touched');
+  ok(!C.tixSet(3) && !C.tixSet(-1) && !C.tixSet('x'), 'no other price');
+  const i = j.chain.findIndex(c => c.ids.includes(j.id)), at = (holds, f) => { const old = W.holds[j.ground.cap]; W.holds[j.ground.cap] = holds; const v = f(); W.holds[j.ground.cap] = old; return v; }, by = C.tickets(j).prices[1].crowd;
+  void i; const full = at(by, () => C.tickets(j).prices), part = at(Math.round(by*1.06), () => [C.tixLift(j, 0), C.tickets(j).prices]);
+  ok(full[0].crowd === full[1].crowd && full[0].mood === 0 && full[0].take < full[1].take, 'a full ground: Low fills no more seats, so no lift, only less money');
+  ok(part[0] > 0.3*W.lift && part[0] < 0.5*W.lift && part[1][0].mood === 1, `room for a few more: part of the lift (${part[0].toFixed(2)} of ${W.lift})`);
+  const over = at(Math.round(by*0.7), () => C.tickets(j).prices); ok(over[2].crowd === over[1].crowd && over[2].mood === 0 && over[2].take > over[1].take, 'far more wanting in than it holds: High stays full, and morale with it');
+}
+
+// 3. when and whose
+{
+  const j = homeNext(fresh(11)), a = H.ahead(j); ok(a.home === 0, 'at home next'); C.tixSet(0); H.sim(); while (j.stage === 'tests' && H.ahead(j).home === 0) H.sim();
+  ok(H.ahead(j).home === 1 && C.tixMood(j) === 0 && j.tix === 0 && C.tickets(j).prices[0].on, 'away next: nothing, and the price kept for the next home game');
+  homeNext(j); const s = H.sheet(j), low = H.moodNow(j, s); C.tixSet(1); const usual = H.moodNow(j, s); ok(Math.abs(low - Math.min(1, usual + W.lift)) < 1e-9, 'home again: the mood the match kicks off with carries it');
+  C.tixSet(0); H.watchStart(); ok(j.live && !C.tixSet(2) && j.tix === 0 && Math.abs(j.live.w.m0 - low) < 1e-9, 'under way: fixed'); H.watchFinish(); ok(C.tixSet(2), 'and free again after');
+  season(j); ok(C.tixSet(0), 'at the season\'s end too'); j.board.strikes = 0; C.advance(); ok(j.stage === 'close' && C.tixSet(2) && C.tickets(j).opp === null, 'and in the close season, for the first home game');
+  setAge('junior'); C.newSeason(); homeNext(j); ok(C.tixTake(j) === C.gate(j) && C.tixMood(j) === 0 && !C.tixSet(0) && j.tix === 2, 'Juniors: Normal, the club\'s own price kept by'); season(j); j.board.strikes = 0; C.advance();
+  setAge('adult'); C.newSeason(); homeNext(j); ok(C.tixTake(j) > C.gate(j) && C.tixMood(j) < 0, 'back with its own money'); settings.kids = true; settings.diff = 0; ok(!C.tixSet(1) && C.tixMood(j) === 0, 'Kids: nothing to set, and no part in the mood'); settings.kids = false; settings.diff = 1;
+  const k = fresh(12); k.tix = 2; C.worksNew(k); ok(!('tix' in k), 'a new club starts at Normal');
+}
+
+// 4. what it is worth
+{
+  const j = homeNext(fresh(13)), s = H.sheet(j); for (const m of j.pool) m.form = 1; C.tixSet(0); ok(H.moodNow(j, s) === 1, 'a squad already at its best goes no higher'); for (const m of j.pool) m.form = -1; C.tixSet(2); ok(H.moodNow(j, s) === -1, 'nor one at its worst lower'); for (const m of j.pool) m.form = 0;
+  const f = H.ahead(j), us = m => H.modelUs(j, f, s, m), them = H.modelUs(j, f, s, 0); them.home = 0; const n = 12000, win = m => { const a = us(m); let w = 0; for (let q = 0; q < n; q++) { const r = H.model(a, them, { seed:q*7919 + 3 }).score; w += r[0] > r[1] ? 1 : r[0] === r[1] ? 0.5 : 0; } return 100*w/n; };
+  const [d, e, u] = [-W.lift, 0, W.lift].map(win); ok(u - e > 0 && e - d > 0 && u - e < 3 && e - d < 3, `an even game at home, in 100: High ${d.toFixed(1)} wins, Normal ${e.toFixed(1)}, Low ${u.toFixed(1)}`);
+}
+
+// 5. played
+{
+  const rows = t => { const j = fresh(33); set(j, t); const out = []; for (let g = 0; j.stage === 'tests' && g < 60; g++) { const f = H.ahead(j), V = C.tickets(j), g0 = j.ledger.gate; H.sim(); out.push({ home:f.home === 0, got:j.ledger.gate - g0, said:V.prices[t].take, mark:JSON.stringify([H.last().us, H.last().them]) }); } return { out, gate:j.ledger.gate }; };
+  const R = [0, 1, 2].map(rows); ok(R.every(r => r.out.filter(x => x.home).every(x => Math.abs(x.got - x.said) <= 0.5) && r.out.filter(x => !x.home).every(x => x.got === 0)), 'every home game books the sum on the screen, and an away game nothing');
+  ok(R[0].out[0].home || R.every(r => r.out[0].mark === R[1].out[0].mark), 'an away game is the same at every price');
+  let took = [0, 0, 0]; for (const sd of [41, 42, 43, 44, 45, 46]) [0, 1, 2].forEach(t => { const j = fresh(sd); set(j, t); season(j); took[t] += j.ledger.gate/C.unit(j); }); took = took.map(v => v/6);
+  ok(took[0] < took[1] && took[2] > took[1] && took[2] < 1.2*took[1] && took[0] > 0.8*took[1], `a season's tickets, six clubs: ${took.map((v, t) => NAME[t] + ' ' + v.toFixed(1) + ' W').join(', ')}`);
+  { const T2 = []; for (let sd = 1; sd <= 40; sd++) T2.push([1, 0, 2].map(t => { const j = summer(sd); set(j, t); C.newSeason(); return j.board.target.id; })); ok(T2.every(t => t[0] === t[1] && t[0] === t[2]), 'the board sets the same target at every price: 40 clubs'); }
+  { let left = 0, same = 0; for (let sd = 1; sd <= 24; sd++) { const j = fresh(sd); while (j.stage === 'tests' && C.tickets(j).opp) H.sim(); if (j.stage !== 'tests') continue; left++; const c = C.tickets(j).prices[1].crowd, lv = C.level(j); season(j); j.board.strikes = 0; C.advance(); if (C.level(j) !== lv || C.tickets(j).prices[1].crowd === c) same++; } ok(left > 3 && same === left, `the last home game gone: next season's opening crowd (${same} of ${left})`); }
+  { const j = homeNext(fresh(33)), g0 = j.ledger.gate, q = C.tickets(j).prices[1].take; j.tix = 2; settings.kids = true; settings.diff = 0; H.sim(); settings.kids = false; settings.diff = 1; ok(Math.abs(j.ledger.gate - g0 - q) <= 0.5, 'Kids switched on part way: that game is booked at Normal'); }
+  { const j = summer(51); C.tixSet(0); C.skip(2, { move:false, star:false, youth:false, deal:false, market:false }); ok(C.job.tix === 0, 'Skip Ahead keeps the price'); }
+  { const j = summer(52); C.tixSet(2); const a = canon(j), q = reload(); ok(canon(q) === a, 'the save round trips');
+    for (const [bad, tix] of [[7, undefined], ['2', undefined], [null, undefined], [1, undefined], [{}, undefined], [0, 0]]) { const s = JSON.parse(memory['tryline.v1']); s.club = { ...s.club, tix:bad }; X.restore(s); setAge('adult'); ok(C.job && C.job.tix === tix, `damaged: ${JSON.stringify(bad)}`); } }
+}
+
+// 6. the screen
+{
+  const $ = id => document.getElementById(id), j = fresh(81); C.hubOpen(); ok(/id="cb-tix"/.test($('cb-card').innerHTML) && /Normal/.test($('cb-card').innerHTML), 'the club\'s card shows the price'); C.tixOpen();
+  ok(!$('wk-tix').hidden && $('wk-main').hidden && $('wk-look').hidden && $('wk-shut').hidden && ($('wk-tix').innerHTML.match(/class="wk-price"/g) || []).length === 3, 'and opens Tickets: three prices, in the season'); ok(C.tixPick(2) && j.tix === 2 && /High/.test($('wk-live').textContent), 'picked, and said'); ok(!C.tixPick(2), 'again: nothing more');
+  C.worksTab('staff'); ok(!$('wk-shut').hidden, 'the staff still say when they can change'); ok(/Capacity/.test($('wk-sums').innerHTML) && !/Holds/.test($('wk-sums').innerHTML), 'Capacity at the top'); C.hubOpen(); ok(/High/.test($('cb-card').innerHTML), 'the card has the new price');
+  setAge('junior'); j.band = 'simple'; C.hubOpen(); ok(!/cb-tix/.test($('cb-card').innerHTML), 'no Tickets for Juniors, on the card'); C.worksOpen('money'); ok(!/data-view="tix"/.test($('wk-bar').innerHTML), 'or in Staff & Ground'); setAge('adult');
+}
+await (async () => {
+  if (process.env.TRYLINE_PLAYWRIGHT !== '1' || process.env.NO_BROWSER) { console.log('skip the browser checks (TRYLINE_PLAYWRIGHT=1 runs them)'); return; }
+  const http = (await import('node:http')).default, path = (await import('node:path')).default, { createRequire } = await import('node:module'), { fileURLToPath } = await import('node:url');
+  let chrome = null; try { chrome = createRequire(import.meta.url)('playwright').chromium; } catch (e) { console.log('skip the browser checks: Playwright is not installed'); return; }
+  const dir = fileURLToPath(new URL('../', import.meta.url)), wait = ms => new Promise(r => setTimeout(r, ms)), TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.woff2':'font/woff2', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.json':'application/json' };
+  const server = http.createServer((req, res) => { const file = path.resolve(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html'); if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'content-type':TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res); });
+  await new Promise(r => server.listen(0, '127.0.0.1', r)); const browser = await chrome.launch(), base = `http://127.0.0.1:${server.address().port}/`;
+  const SUMMER = `const T = window.__tryline, C = T.club, H = T.coach; T.debug.goHome(); H.set(null); C.job = null; T.profile.get().age = 'adult'; const j = C.start({ union:'ENG', county:'SUR', seed:5, id:C.offersAt(C.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); C.mode = true; for (let g = 0; g < 7; g++) H.sim(); j.funds = 60000; T.teams.save(); C.hubOpen();`;
+  await Promise.all([[844, 390], [667, 375], [568, 320]].map(async ([w, h]) => {
+    const ctx = await browser.newContext({ viewport:{ width:w, height:h }, deviceScaleFactor:process.env.SHOTS ? 2 : 1, isMobile:true, hasTouch:true, serviceWorkers:'block' }), page = await ctx.newPage(), errors = [], at = `${w}x${h}: `; page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(s => { if (!localStorage.getItem('tryline.v1')) localStorage.setItem('tryline.v1', JSON.stringify(s)); }, { settings:{ union:'ENG', tut:['past', 'pass', 'tackle', 'block', 'scrum', 'lineout', 'goal', 'drop'], coach:false, played:9 } });
+    const load = async () => { await page.goto(base + 'index.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready); await wait(300); }, go = s => page.evaluate(x => new Function(x)(), s);
+    const tix = () => page.evaluate(() => window.__tryline.club.job.tix ?? 1), shot = n => (process.env.SHOTS ? page.screenshot({ path:`${process.env.SHOTS}/tickets-${n}-${w}.png` }) : null);
+    const tap = async sel => { await wait(650); await page.locator(sel).first().tap(); await wait(150); };
+    const fits = () => page.evaluate(() => { const S = document.getElementById('s-club-works'), bad = []; if (S.scrollHeight > S.clientHeight + 1) bad.push('scrolls ' + (S.scrollHeight - S.clientHeight)); for (const e of S.querySelectorAll('.wk-price, .wk-price *, #wk-bar button, #wk-back')) { if (e.closest('svg')) continue; const r = e.getBoundingClientRect(), p = e.closest('.wk-price'); if (r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push('out ' + e.textContent.slice(0, 20)); if (p) { const q = p.getBoundingClientRect(); if (r.right > q.right + 0.5 || r.bottom > q.bottom + 0.5) bad.push('over ' + e.textContent.slice(0, 20)); } if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') bad.push('cut ' + e.textContent.slice(0, 20)); } for (const b of S.querySelectorAll('.wk-price, #wk-bar button')) if (b.getBoundingClientRect().height < 43.5) bad.push('small ' + b.textContent.slice(0, 12)); return [...new Set(bad)]; });
+    const hub = () => page.evaluate(() => { const S = document.getElementById('s-club'), bad = []; for (const id of ['cb-money', 'cb-tix']) { const b = document.getElementById(id), r = b.getBoundingClientRect(); if (r.height < 43.5 || r.right > innerWidth || (innerWidth > 600 && r.bottom > innerHeight)) bad.push(id + ' ' + Math.round(r.height)); for (const e of [b, ...b.querySelectorAll('*')]) if (!e.closest('svg') && e.getBoundingClientRect().right > r.right + 0.5) bad.push('over ' + e.textContent); } if (document.getElementById('cb-money').getBoundingClientRect().height > 60) bad.push('two lines'); if (innerWidth > 600 && S.scrollHeight > S.clientHeight + 1) bad.push('scrolls ' + (S.scrollHeight - S.clientHeight)); return bad; });   // 568x320 has always stacked and scrolled
+    await load(); await go(SUMMER); await wait(100); let bad = await hub(); ok(!bad.length, at + 'the club\'s card: fits' + (bad.length ? ': ' + bad : '')); await shot('hub-en'); await tap('#cb-tix'); bad = await fits(); ok(!bad.length, at + 'en: fits' + (bad.length ? ': ' + bad.slice(0, 4) : '')); await shot('en');
+    await tap('[data-tix="0"]'); ok(await tix() === 0 && await page.locator('[data-tix="0"]').getAttribute('aria-pressed') === 'true', at + 'Low by touch'); await shot('low'); await tap('#wk-back'); ok(await page.evaluate(() => !document.getElementById('s-club').hidden && /Low/.test(document.getElementById('cb-tix').textContent)), at + 'Back to the club, the price on its card');
+    { await go(`window.__tryline.setFocus(document.getElementById('cb-squad'))`); const seen = []; for (const [x, y] of w < 600 ? [[0, -1], [0, -1], [0, -1], [1, 0], [-1, 0]] : [[-1, 0], [-1, 0], [1, 0]]) { await page.evaluate(([x, y]) => window.__tryline.navMove(0, x, y), [x, y]); seen.push(await page.evaluate(() => document.querySelector('.padfocus')?.id)); } ok(seen.includes('cb-money') && seen.includes('cb-tix'), at + 'a controller reaches the card\'s Money and Tickets (' + seen + ')'); }
+    await load(); await go('const C = window.__tryline.club; C.mode = true; C.hubOpen();'); await tap('#cb-tix'); ok(await tix() === 0 && await page.locator('[data-tix="0"]').getAttribute('aria-pressed') === 'true', at + 'after a reload: as it was');
+    const ring = () => page.evaluate(() => { const x = document.querySelector('.padfocus'); return x ? x.dataset.view || x.dataset.tix || x.id : null; }), move = (x, y) => page.evaluate(([x, y]) => { window.__tryline.navMove(0, x, y); }, [x, y]);
+    await go(`window.__tryline.setFocus(document.querySelector('[data-view="tix"]'))`); await move(0, 1); const r1 = await ring(); await move(1, 0); const r2 = await ring(); await wait(700); await page.evaluate(() => window.__tryline.navPress(0)); await wait(60); const r3 = await ring(); ok(r1 === '0' && r2 === '1' && r3 === '1' && await tix() === 1, at + `a controller: down to the one picked, right, pressed, the ring still there (${[r1, r2, r3]})`);
+    await wait(700); await page.locator('[data-tix="2"]').focus(); await page.keyboard.press('Enter'); ok(await tix() === 2 && await page.evaluate(() => document.activeElement.dataset.tix) === '2', at + 'the keyboard');
+    for (const l of ['en', 'fr', 'es', 'it', 'ja']) { await page.evaluate(q => window.__tryline.lang.set(q), l); await go('const C = window.__tryline.club; C.job.funds = -12400; C.hubOpen();'); await wait(80); bad = await hub(); ok(!bad.length, at + `${l}: the club's card fits${bad.length ? ': ' + bad.slice(0, 5) : ''}`); await shot('hub-' + l); await go('window.__tryline.club.tixOpen();'); await wait(80); bad = await fits(); ok(!bad.length, at + `${l}: fits${bad.length ? ': ' + bad.slice(0, 5) : ''}`); await shot(l); }
+    ok(!errors.length, at + 'no page errors' + (errors.length ? ': ' + errors[0] : '')); await ctx.close();
+  }));
+  await browser.close(); server.close();
+})();
+console.log(`Club tickets: ${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

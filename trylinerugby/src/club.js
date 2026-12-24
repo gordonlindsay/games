@@ -220,7 +220,7 @@ const clubTargetPlace = (id, n) => (id === 'title' ? 1 : id === 'up' ? CLUB.up :
    Win the League), the top half Top Half, else Stay Up; a club just promoted Stay Up. { id, place }: the place it needs, or better. */
 function clubTargetFor(job) {
   const i = clubYour(job); if (i < 0) return null;
-  const c = job.chain[i], n = c.ids.length, top = i === job.chain.length - 1, mine = rateOf(clubSevenSide(job));
+  const c = job.chain[i], n = c.ids.length, top = i === job.chain.length - 1, mine = rateOf(clubSevenSide({ ...job, tix:1 }));   // the ticket price never moves the target
   const rank = 1 + c.ids.filter(id => id !== job.id && rateOf(clubRowOf(job, id)) >= mine - CLUBJ.near).length;   // a club level with yours, give or take CLUBJ.near, is ranked above it: the captain's lift alone never sets Win Promotion
   const h = job.history || [], promoted = h.length > 0 && h[h.length - 1].move > 0 && h[h.length - 1].i === i - 1;
   const id = promoted ? 'stay' : top ? (rank === 1 ? 'title' : rank <= Math.ceil(n/2) ? 'half' : 'stay') : rank <= CLUB.up ? 'up' : rank <= Math.ceil(n/2) ? 'half' : 'stay';
