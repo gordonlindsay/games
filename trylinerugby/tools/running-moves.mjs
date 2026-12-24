@@ -112,6 +112,8 @@ section('4 what each move does', () => {
   { // a person's ringed man is never wrong-footed by a draw
     for (const [pair, o] of [['uu', { gap:1, dy:6, qv:[6, -3] }], ['rl', { gap:3 }]]) { const G = K.goose.beat, B = K.step.beat; K.goose.beat = K.step.beat = [1, 1, 1]; const s = stage(0, { ...o, two:true }); S.setCtrl(1, s.q); push(s, pair); ok(s.fired() !== '' && s.q.wf <= 0, `Two Player: ${pair} never wrong-foots the man the other player runs`); K.goose.beat = G; K.step.beat = B; } }
   { const s = stage(), v = s.c.vx; push(s, 'dd'); ok(s.c.vx > v*0.7, `the pushes are a shape, not a stop: he runs on (${v.toFixed(1)} to ${s.c.vx.toFixed(1)} m/s)`); }
+  { // and give him back no more than that: pace a knock cost him before them stays lost. Any move used to hand him his full pace again
+    const s = stage(); s.step(1, 0, 4); const full = s.c.vx; s.c.vx *= 0.2; s.step(1, 0, 8); let best = s.c.vx; for (const [v, n] of [[[0, 0], 3], [VEC.u, 5], [[0, 0], 3]]) for (let i = 0; i < n; i++) { s.step(v[0], v[1]); best = Math.max(best, s.c.vx); } s.step(1, 0); ok(s.fired() === 'goose' && s.c.vx <= best + 0.5 && best < full - 2, `a runner checked from ${full.toFixed(1)} m/s, no faster than ${best.toFixed(1)} as he pushes, goes on at ${s.c.vx.toFixed(1)}`); }
   { const s = stage(0, { gap:3 }), p = C.tackleChance(s.q, s.c, 'ai'); const f = K.feet; K.feet = 1; ok(near(p/C.tackleChance(s.q, s.c, 'ai'), f, 1e-6), `a computer's man holds your carrier x${f} as often, for the flicks that no longer go off by themselves`); K.feet = f; }
 });
 
