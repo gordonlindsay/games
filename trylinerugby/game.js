@@ -2794,8 +2794,8 @@ LANG_WORDS.fr = {
   "Tap a player to renew, let go or release.":"Appuie sur un nom pour prolonger, laisser partir ou résilier.",
   "Tap a player to see what a release costs.":"Appuie sur un nom pour voir le coût d’une résiliation.",
   "The best three at each shirt, from players who leave with {0} games or more.":"Les trois meilleurs à chaque poste, parmi ceux qui partent avec {0} matchs ou plus.",
-  "{0} game for the club":"{0} match pour le club",
-  "{0} games for the club":"{0} matchs pour le club",
+  "{0} game for you":"{0} match avec toi",
+  "{0} games for you":"{0} matchs avec toi",
   "Wages":"Salaires",
   "Released Early":"Contrats résiliés",
   "Staff":"Staff",
@@ -5598,8 +5598,8 @@ LANG_WORDS.es = {
   "Tap a player to renew, let go or release.":"Toca un nombre para renovar, dejar marchar o rescindir.",
   "Tap a player to see what a release costs.":"Toca un nombre para ver cuánto cuesta rescindir.",
   "The best three at each shirt, from players who leave with {0} games or more.":"Los tres mejores de cada puesto, entre quienes se van con {0} partidos o más.",
-  "{0} game for the club":"{0} partido con el club",
-  "{0} games for the club":"{0} partidos con el club",
+  "{0} game for you":"{0} partido contigo",
+  "{0} games for you":"{0} partidos contigo",
   "Wages":"Salarios",
   "Released Early":"Rescisiones",
   "Staff":"Cuerpo técnico",
@@ -8402,8 +8402,8 @@ LANG_WORDS.it = {
   "Tap a player to renew, let go or release.":"Tocca un nome per rinnovare, lasciare andare o svincolare.",
   "Tap a player to see what a release costs.":"Tocca un nome per vedere quanto costa svincolare.",
   "The best three at each shirt, from players who leave with {0} games or more.":"I tre migliori per ogni ruolo, tra chi lascia il club con {0} partite o più.",
-  "{0} game for the club":"{0} partita con il club",
-  "{0} games for the club":"{0} partite con il club",
+  "{0} game for you":"{0} partita con te",
+  "{0} games for you":"{0} partite con te",
   "Wages":"Stipendi",
   "Released Early":"Rescissioni",
   "Staff":"Staff",
@@ -11206,8 +11206,8 @@ LANG_WORDS.ja = {
   "Tap a player to renew, let go or release.":"名前をタップして、延長、契約終了、解除を選ぶ。",
   "Tap a player to see what a release costs.":"名前をタップすると解除の費用がわかる。",
   "The best three at each shirt, from players who leave with {0} games or more.":"{0}試合以上出場して退団した選手から、各ポジションの上位3人。",
-  "{0} game for the club":"クラブで{0}試合",
-  "{0} games for the club":"クラブで{0}試合",
+  "{0} game for you":"あなたのもとで{0}試合",
+  "{0} games for you":"あなたのもとで{0}試合",
   "Wages":"年俸",
   "Released Early":"契約解除",
   "Staff":"スタッフ",
@@ -50535,7 +50535,7 @@ function renderClubPaper() {
   const rows = hlRow(T_('Finished##a place in the table'), esc(T_('{0} of {1}##a place in the table', ordinal(N.place), N.n)))
     + (N.top ? hlRow(T_('Top Player'), esc(N.top.s), esc(hlCount(N.top.of, N.top.n))) : '')
     + (rec ? hlRow(T_('New Record'), rec, num) : '')
-    + (N.left ? hlRow(T_('Left the Club##a player who has gone'), esc(N.left.s), esc(TN_(N.left.g, '{0} game for the club', '{0} games for the club'))) : '');
+    + (N.left ? hlRow(T_('Left the Club##a player who has gone'), esc(N.left.s), esc(TN_(N.left.g, '{0} game for you', '{0} games for you'))) : '');
   $('cp-paper').innerHTML = `<p class="cp-mast">The Touchline Gazette</p><div class="cp-photo" style="--club:${P.kit};--stripe:${P.trim}"><canvas class="press-model" width="380" height="252" aria-hidden="true"></canvas>${N.top ? `<span>${esc(N.top.s)} · #${N.top.pos}</span>` : ''}</div>`
     + `<div class="cp-story"><h2 id="cp-title">${esc(T_(CLUB_PAPER[N.say], side, ordinal(N.place)))}</h2><ul>${rows}</ul></div>`;
 }

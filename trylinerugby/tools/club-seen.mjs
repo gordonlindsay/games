@@ -87,10 +87,11 @@ await (async () => {
       C.infoOpen(); out.uw = $('ci-body').textContent;
       C.moneyShow('hub'); out.how = document.querySelector('.cm-how').textContent; $('cm-market').dispatchEvent(new MouseEvent('click', { bubbles:true, detail:0 })); out.market = !$('s-club-market').hidden; $('mk-back').dispatchEvent(new MouseEvent('click', { bubbles:true, detail:0 })); out.back = [...document.querySelectorAll('.screen')].find(s => !s.hidden).id;
       j = window.up(); j.pool.forEach(m => { m.sk = m.sk.map(() => 99); }); while (j.stage === 'tests') H.sim(); C.hubOpen(); out.champ = $('cv-title').textContent + ' / ' + $('cv-body').querySelector('.hv-press').textContent; out.place = C.outcome(j).place;
-      j = window.up(); while (j.stage === 'tests') H.sim(); j.board.strikes = 0; C.advance(); C.paperGo(); C.moneyShow('close'); out.close = document.querySelector('.cm-how').textContent; out.states = [...new Set([...document.querySelectorAll('.cm-pl.ending small')].map(e => e.textContent.replace(/.* · /, '')).filter(x => !/^Ends a /.test(x)))];
+      j = window.up(); while (j.stage === 'tests') H.sim(); j.board.strikes = 0; C.advance(); const N = C.hist(j).news; if (N && !N.left) N.left = { s:'Kilgour', g:31 }; C.paperOpen(); out.left = $('cp-paper').textContent; C.paperGo(); C.moneyShow('close'); out.close = document.querySelector('.cm-how').textContent; out.states = [...new Set([...document.querySelectorAll('.cm-pl.ending small')].map(e => e.textContent.replace(/.* · /, '')).filter(x => !/^Ends a /.test(x)))];
       C.marketOpen(); $('mk-back').dispatchEvent(new MouseEvent('click', { bubbles:true, detail:0 })); out.closeBack = [...document.querySelectorAll('.screen')].find(s => !s.hidden).id;
       const set = T.debug.settings(), was = [set.kids, set.diff]; set.kids = true; set.diff = 0; j = window.up({}, 'mini'); C.infoOpen(); out.mini = $('ci-body').textContent; [set.kids, set.diff] = was;
       return out; });
+    ok(/\d+ games? for you/.test(text.left), at + 'the paper: a leaver’s games for you, not every game played');
     ok(text.table === '2 up, 2 down', at + `the table says ${text.table}`);
     ok(/40 games or more/.test(text.hall) && !text.rec, at + `the Hall of Fame says who gets in (${text.hall})`);
     ok(/At 100 a national team asks you to coach it\./.test(text.uw), at + 'Union Watch says what it brings');
