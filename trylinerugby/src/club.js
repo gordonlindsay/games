@@ -2,7 +2,8 @@
    Club mode, Club 2: a playable season (the plan's PR 7 in docs/head-coach/, as the owner's decisions of 21 Dec 2026 amend it).
    The league engine is Club 1's (src/club-world.js); this is the job that plays it, and src/ui-club.js its screens. Club 3
    (src/club-call.js) adds Union Watch, the Call and the one calendar of both jobs; the money is Club 4's (src/club-money.js: income, wages,
-   contracts, the board's money target), the transfer market Club 5's (src/club-market.js). No staff or ground yet (Club 6).
+   contracts, the board's money target), the transfer market Club 5's (src/club-market.js), the staff and the ground Club 6's
+   (src/club-works.js).
 
    The job (clubJob, the save's field club, cleaned by cleanClub; null with none) is the world's (clubWorldNew: the union, the pyramid, the
    chain, the drift, your results) and the men's, shaped as the national job is (pool, nid, squad, sheet, pref, layer, live, skip, talk, seed,
@@ -193,11 +194,14 @@ function clubRecordGame(job, f, res) {
 }
 const clubGames = job => (job && job.mine ? Object.keys(job.mine).length : 0);   // league games played this season
 /* After a club game (hcRecord): a knock as a Test's (none on Kids), served by the game after; a man a knock left Spent is Tired the game
-   after that, then fresh. A start never tires a man here: the season's tiredness is his run of starts in the match model. */
-function clubFitness(squad, xi, more = true) {
-  const kids = hcKidsOn(), knocked = [];
+   after that, then fresh. care (clubCare, src/club-works.js; Club 6): the physio's, the pitch's and the medical room's part in it. A start never tires a man here: the season's tiredness is his run of starts in the match model. */
+function clubFitness(squad, xi, more = true, care = null) {
+  const kids = hcKidsOn(), knocked = [], C = care || { knock:HC.knock, back:0, fresh:0 };
   for (const m of squad) { m.knock = false; m.fit = Math.max(0, m.fit - 1); }
-  if (!kids && more) for (const m of xi) if (rnd() < HC.knock) { m.knock = true; m.fit = 2; knocked.push(m); }
+  if (!kids && more) for (const m of xi) if (rnd() < C.knock) {
+    if (C.back && rnd() < C.back) { m.fit = 1; continue; }   // over it for the next game, a little short of his best
+    m.knock = true; m.fit = C.fresh && rnd() < C.fresh ? 1 : 2; knocked.push(m);
+  }
   return knocked;
 }
 /* A man due a rest: he has started HCM.load.from games or more in a row, so the next one tires him faster (the match model). */
@@ -323,24 +327,25 @@ function clubTake(id) {
    Club 5: first choices of 28 to 30 with years left, some just paid for, were gone as retired). Drawn from the job's own seed and the year, so a reload never changes it. Stage 6a's youth helpers take its academy and
    retirements once merged. */
 function clubYearEnd(job) {
-  const row = clubDevRow(job), nat = clubNat(job, row), retired = [];
+  const row = clubDevRow(job), nat = clubNat(job, row), retired = [], scout = clubLv(job, 'sc'), train = clubTrain(job), fade = clubFade(job);   // the season's scout and training centre (Club 6)
   hcSeeded(clubSeedFor(job.seed, job.year, 21, 0, 0), () => {
     const crowded = () => job.pool.length > HC.pool;
     for (const m of job.pool.slice()) {
       const age = m.age + 1, go = rnd() < (age >= 34 ? 1 : HC.retire[age] || 0) || (age >= HC.old && m.st === 0 && !(m.c > 0) && crowded() && rnd() < 0.5);
       if (go && job.pool.length > HC.xi) { retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1); }
     }
-    let n = Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), HC.pool - job.pool.length);
+    let n = Math.max(HC.academy[0] + (rnd() < 0.5 ? 1 : 0), CLUBW.academy[scout - 1], HC.pool - job.pool.length);
     while (job.pool.length + n > HC.max) {
       const m = job.pool.filter(x => x.age + 1 >= HC.peak + 5 && !(x.c > 0) && !x.hf).sort((a, b) => a.st - b.st || b.age - a.age || hcOverall(a) - hcOverall(b))[0];
       if (!m) { n = Math.max(0, HC.max - job.pool.length); break; }
       retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1);
     }
-    for (const m of job.pool) hcDevelop(m, row);
+    for (const m of job.pool) hcDevelop(m, row, train, fade);
     if (job.talk) job.talk.v = 0;
     if (job.pref) for (const k of ['c', 'k']) if (!hcMan(job, job.pref[k])) job.pref[k] = null;
     clubLeft(job, retired.map(r => r.s));              // no player of the same name on the next lists (Club 5, src/club-market.js)
     const fresh = n > 0 ? hcAcademy(job, nat, n) : [];
+    for (const m of fresh) m.pot += CLUBW.pot[scout - 1];   // growth still stops at the ceiling (hcCap)
     job.report = { year:job.year - 1, retired:retired.slice(0, 12), academy:fresh.map(m => m.id) };
   });
   job.stage = 'close'; job.sheet = null; delete job.away; clubSquadSync(job);
@@ -351,6 +356,7 @@ function clubNewSeason() {                             // Start Season N on the 
   const both = typeof clubLinked === 'function' && clubLinked() && headCoach.stage === 'close';   // both jobs: the nation's year starts with it (Club 3)
   if (both && typeof storeHas === 'function' && !storeHas('coach')) return false;   // never the club's season without the nation's year
   clubContractsDone(job);                              // renewed, or gone
+  delete job.works;                                    // the summer's staff and building done (Club 6)
   clubMarketShut(job);                                 // the summer's signings and sales on the other clubs' strength (Club 5)
   clubSeasonOpen(job); job.offered = false;
   if (both) hcNewYearOwn();
@@ -368,7 +374,7 @@ function clubFix(job) {
 }
 const clubOutcomeWord = o => (o.verdict === 'sack' ? T_('Sacked') : o.champion ? T_('Champions') : o.up ? T_('Promoted') : o.down ? T_('Relegated') : T_('Season Over'));
 /* A 3-star youngster (the scout's guess, as Squad Day shows it: hkPotOf, src/ui-coach.js): an uncapped man under HC.peak at 90 or more. */
-const clubStar3 = m => !!m && !m.caps && m.age < HC.peak && m.pot + ((m.id*37) % 21) - 10 >= 90;
+const clubStar3 = m => !!m && !m.caps && m.age < HC.peak && (clubScoutSure(m) ? m.pot : m.pot + ((m.id*37) % 21) - 10) >= 90;
 
 /* ---------- Skip Ahead ---------- */
 function clubSkipClean(k) {
