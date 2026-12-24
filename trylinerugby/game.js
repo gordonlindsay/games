@@ -2998,6 +2998,7 @@ LANG_WORDS.fr = {
   "Ends a Trusted Front Row":"Fin d’une première ligne soudée",
   "Ends a Settled Front Row":"Fin d’une première ligne rodée",
   "With {0} and {1}":"Avec {0} et {1}",
+  "{0}: {1}##a label and what it holds":"{0} : {1}",
 };
 /* Spanish. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -5762,18 +5763,19 @@ LANG_WORDS.es = {
   "A Good Pitch":"Un buen campo",
   "Before Round {0}":"Antes de la jornada {0}",
   "Settled##a partnership":"Asentada",
-  "Trusted##a partnership":"Compenetrada",
+  "Trusted##a partnership":"Unida",
   "Partnerships":"Parejas y líneas",
-  "Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.":"Una pareja de medios o una primera línea: asentada tras {0} partidos de inicio juntos, compenetrada tras {1}.",
+  "Half-backs, or a front row: Settled after {0} starts together, Trusted after {1}.":"Una pareja de medios o una primera línea: asentada tras {0} partidos de inicio juntos, unida tras {1}.",
   "It lifts the side a little.##a partnership":"Mejora un poco al equipo.",
   "Half-backs":"Medios",
   "Front Row":"Primera línea",
-  "Ends a Trusted Pair":"Rompe una pareja compenetrada",
+  "Ends a Trusted Pair":"Rompe una pareja unida",
   "Ends a Settled Pair":"Rompe una pareja asentada",
   "Half-backs, with {0}":"Medios, con {0}",
-  "Ends a Trusted Front Row":"Rompe una primera línea compenetrada",
+  "Ends a Trusted Front Row":"Rompe una primera línea unida",
   "Ends a Settled Front Row":"Rompe una primera línea asentada",
   "With {0} and {1}":"Con {0} y {1}",
+  "{0}: {1}##a label and what it holds":"{0}: {1}",
 };
 /* Italian. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -8550,6 +8552,7 @@ LANG_WORDS.it = {
   "Ends a Trusted Front Row":"Fine di una prima linea affiatata",
   "Ends a Settled Front Row":"Fine di una prima linea rodata",
   "With {0} and {1}":"Con {0} e {1}",
+  "{0}: {1}##a label and what it holds":"{0}: {1}",
 };
 /* Japanese. Each line is the game's English phrase and what is shown for it (src/lang.js; tools/lang.mjs checks them). What follows ## in a phrase
    says which meaning it is, and is never shown. */
@@ -11326,6 +11329,7 @@ LANG_WORDS.ja = {
   "Ends a Trusted Front Row":"信頼のフロントローを解消",
   "Ends a Settled Front Row":"安定のフロントローを解消",
   "With {0} and {1}":"{0}、{1}との列",
+  "{0}: {1}##a label and what it holds":"{0}：{1}",
 };
 /* ---------- each union's For Grown-Ups ----------
    The union (Settings, src/lang.js) shows its own rules on For Grown-Ups: when contact starts, the heading over the contact Skill Games and
@@ -25431,9 +25435,9 @@ function clubPairGame(job, xi) {
   const P = job.pairs || (job.pairs = { h:[], f:[] });
   for (const k of ['h', 'f']) {
     const ids = clubPairIds(k, xi); if (ids.length < CLUBP.shirts[k].length) continue;
-    const row = P[k].find(p => p[0].join() === ids.join());
-    if (row) row[1] = Math.min(999, row[1] + 1); else P[k].unshift([ids, 1]);   // the newest first among level ones, so a new one is never the one dropped
-    P[k] = clubPairKeep(job, P[k]);
+    const at = P[k].findIndex(p => p[0].join() === ids.join()), row = at < 0 ? [ids, 0] : P[k].splice(at, 1)[0];
+    row[1] = Math.min(999, row[1] + 1);
+    P[k] = clubPairKeep(job, [row, ...clubPairKeep(job, P[k]).slice(0, CLUBP.keep - 1)]);   // the one just played is never the one dropped
   }
 }
 const clubPairKeep = (job, list) => { const here = new Set(job.pool.map(m => m.id)); return list.filter(p => p[0].every(id => here.has(id))).sort((a, b) => b[1] - a[1]).slice(0, CLUBP.keep); };
@@ -45960,6 +45964,7 @@ const hzPlaces = () => (hkPick && !hkKids() && !hkLead ? hcSheetPlaces(hkPick) :
 function hzMarks(S) {
   S = S || hzState();
   hzBenchDraw(S);
+  $('hz-pitch').classList.toggle('picking', !!(hkPick || hkDrag || hkLead));   // the links make way for the places' badges
   const P = hzPlaces(), by = new Map(P.map(p => [p.id, p]));
   for (const el of hzCards()) {
     const id = +el.dataset.id, p = by.get(id), pick = id === hkPick && !hkLead;
@@ -47707,15 +47712,15 @@ function clubPairLostSay(L) {
   return L.k === 'h' ? [L.step > 1 ? T_('Ends a Trusted Pair') : T_('Ends a Settled Pair'), T_('Half-backs, with {0}', names[0])]
     : [L.step > 1 ? T_('Ends a Trusted Front Row') : T_('Ends a Settled Front Row'), T_('With {0} and {1}', names[0], names[1])];
 }
-const clubPairLostHtml = (job, m) => { const L = clubPairLost(job, m); if (!L) return ''; const [a, b] = clubPairLostSay(L); return `<p class="mk-pair"><b data-fit="wrap">${esc(a)}</b><span data-fit="wrap">${esc(b)}</span></p>`; };
+const clubPairLostLine = (job, m) => { const L = clubPairLost(job, m); return L ? T_('{0}: {1}##a label and what it holds', ...clubPairLostSay(L)) : ''; };
 function clubManDeal(job, m) {                         // a contract's line, as HTML (its amounts carry the coin): its wage, and the seasons left (or what a run-out one asks)
   const ovr = esc(T_('Overall') + ' ' + hcOverall(m)) + ' · ';   // who to keep is chosen here, so how good each one is says so here (the review of Club 4)
-  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Renew {0} Year', 'Renew {0} Years') : T_('Let Go')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
+  if (m.c === 0) return ovr + clubCoinIn(q => T_('Asks {0}', q), m.ask) + ' · ' + esc((m.rn > 0 ? TN_(m.rn, 'Renew {0} Year', 'Renew {0} Years') : T_('Let Go') + (clubPairLost(job, m) ? ' · ' + clubPairLostLine(job, m) : '')) + (cmOver === m.id ? ' · ' + (cmWhy === 'squad' ? T_('Squad Full ({0})', HC.max) : T_('Over the Wage Limit')) : ''));
   if (cmArmed === m.id) {
     const why = clubReleaseWhy(job, m), cost = clubReleaseCost(job, m), release = clubCoinIn(q => T_('Release for {0}', q), cost);
     if (why === 'squad') return esc(T_('The squad needs at least {0} players.', CLUBM.min));
     if (why === 'money') return release + ' · ' + esc(T_('Not enough money.'));
-    return release + ' · ' + clubCoinIn(q => T_('Money After: {0}', q), job.funds - cost) + (job.funds - cost < 0 ? ' · ' + clubCoinIn(q => T_('Saves {0} by the Season’s End##wages', q), clubReleaseSaves(job, m)) : '') + esc(clubShutsSay(job, cost)) + ' · ' + (clubPairLost(job, m) ? esc(clubPairLostSay(clubPairLost(job, m)).join(': ')) + ' · ' : '') + esc(T_('Tap Again to Release'));
+    return release + ' · ' + clubCoinIn(q => T_('Money After: {0}', q), job.funds - cost) + (job.funds - cost < 0 ? ' · ' + clubCoinIn(q => T_('Saves {0} by the Season’s End##wages', q), clubReleaseSaves(job, m)) : '') + esc(clubShutsSay(job, cost)) + ' · ' + (clubPairLost(job, m) ? esc(clubPairLostLine(job, m)) + ' · ' : '') + esc(T_('Tap Again to Release'));
   }
   return (clubMarketDid(job).gone.some(g => g[1] === m.id) ? esc(T_('New Signing')) + ' · ' : '') + ovr + clubCoinIn(q => T_('Wage {0}##a season', q), m.w) + ' · ' + esc(TN_(m.c, '{0} Year Left', '{0} Years Left'));
 }
@@ -48011,11 +48016,12 @@ function mkSide(V, list) {
   const names = `<div class="mk-vs"><span class="lbl" data-hfit>${B ? (bid ? T_('Next Best##at the same shirt') : T_('Your Best##at the same shirt')) : ''}</span><b data-hfit>${esc(mkName(x))}</b>${B ? `<b data-hfit>${esc(hcName(B))}</b>` : ''}</div>`;
   const about = bid ? '' : (x.club ? mkClub(job, x.club) + ' · ' : '') + TN_(x.years, 'Contract: {0} Year', 'Contract: {0} Years');
   const left = bid ? (men.length ? T_('Left at No. {0}: {1}', A.pos, men.map(m => hcName(m) + '\u00a0' + hcOverall(m)).join(', ')) : T_('Nobody left at No. {0}.', A.pos)) : men.length ? '' : T_('You have nobody at No. {0}.', A.pos);
+  const ends = bid ? clubPairLostLine(job, x.m) : '';   // a partnership it would end, in the place of who is left there (the best of them is beside him above): both, and Accept is off the panel
   const go = bid ? (mkArmed ? T_('Tap Again to Accept') : T_('Accept##a bid')) : mkArmed ? T_('Tap Again to Sign') : T_('Sign##a player');
   const risk = !bid && !x.why && clubRedAhead(job, x);   // the warning (the owner, 23 Dec 2026): on Sign, and again before the second tap. There it has a line, so of the two sums the one a signing moves most is kept: the money for a fee, the wages for a free agent
   const wages = bid ? '' : clubCoinIn(q => T_('Wages After: {0}', q), V.bill + x.wage);
   const under = (mkArmed ? (bid ? [after] : risk ? [x.fee ? after : wages] : [after, wages]) : bid ? [clubCoin(x.amount)] : x.drop ? [esc(T_('Wants More to Drop a Level'))] : []).map(q => `<span>${q}</span>`).join(' ') + (risk ? `<b class="mk-risk">${esc(T_('Season Likely to End in the Red'))}</b>` : '');
-  side.innerHTML = `${about ? `<p class="mk-about" data-fit="wrap">${esc(about)}</p>` : ''}${names}${hzStats(A, B, A.pos)}${left ? `<p class="mk-left" data-fit="wrap">${esc(left)}</p>` : ''}${bid ? clubPairLostHtml(job, x.m) : ''}
+  side.innerHTML = `${about ? `<p class="mk-about" data-fit="wrap">${esc(about)}</p>` : ''}${names}${hzStats(A, B, A.pos)}${ends ? `<p class="mk-left mk-pair" data-fit="wrap">${esc(ends)}</p>` : left ? `<p class="mk-left" data-fit="wrap">${esc(left)}</p>` : ''}
     <div class="mk-btns">${x.why ? `<p class="mk-off">${esc(mkWhySay(x.why, bid))}${x.why === 'limit' ? ` <span>${V.bids.some(b => !b.why) ? T_('Accept a bid, or let someone go in Contracts, to make room.') : T_('Let someone go in Contracts to make room.')}</span>` : ''}</p>` : `<button class="btn primary${mkArmed ? ' armed' : ''}" id="mk-go"><span class="mk-go" data-hfit>${go}</span>${under ? `<span class="hsub">${under}</span>` : ''}</button>`}${bid && !mkArmed ? `<button class="btn" id="mk-no">${T_('Decline##a bid')}</button>` : ''}</div>`;   // armed, Accept has the width: its words are long in French
   if (!x.why) $('mk-go').addEventListener('click', e => { if (!careerTapEarly(e, mkAt) && !(mkArmed && careerTapEarly(e, mkArmAt))) mkGo(); });
   if (bid && !mkArmed) $('mk-no').addEventListener('click', e => { if (!careerTapEarly(e, mkAt)) mkNo(); });

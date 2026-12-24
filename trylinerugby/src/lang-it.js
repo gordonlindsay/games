@@ -2773,4 +2773,5 @@ LANG_WORDS.it = {
   "Ends a Trusted Front Row":"Fine di una prima linea affiatata",
   "Ends a Settled Front Row":"Fine di una prima linea rodata",
   "With {0} and {1}":"Con {0} e {1}",
+  "{0}: {1}##a label and what it holds":"{0}: {1}",
 };

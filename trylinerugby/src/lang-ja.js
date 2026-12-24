@@ -2773,4 +2773,5 @@ LANG_WORDS.ja = {
   "Ends a Trusted Front Row":"信頼のフロントローを解消",
   "Ends a Settled Front Row":"安定のフロントローを解消",
   "With {0} and {1}":"{0}、{1}との列",
+  "{0}: {1}##a label and what it holds":"{0}：{1}",
 };

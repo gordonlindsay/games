@@ -639,6 +639,7 @@ const hzPlaces = () => (hkPick && !hkKids() && !hkLead ? hcSheetPlaces(hkPick) :
 function hzMarks(S) {
   S = S || hzState();
   hzBenchDraw(S);
+  $('hz-pitch').classList.toggle('picking', !!(hkPick || hkDrag || hkLead));   // the links make way for the places' badges
   const P = hzPlaces(), by = new Map(P.map(p => [p.id, p]));
   for (const el of hzCards()) {
     const id = +el.dataset.id, p = by.get(id), pick = id === hkPick && !hkLead;

@@ -732,7 +732,7 @@ Each item below is one pull request. I merge each one only after its checks are 
 ### Partnerships (24 Dec 2026)
 - Clubs only. The half-backs (4 and 5) and the front row (1, 2, 3) are counted by who starts together, whichever of those shirts each one wears.
 - Settled from 8 starts together, Trusted from 20. Settled adds 15% of the most the mood can be, Trusted 30%, all inside the mood's own limit.
-- Kept if someone misses a game and over the summer. Over when one of them leaves the club; a sale or a release says so before the second tap.
+- Kept if someone misses a game and over the summer. Over when one of them leaves the club; a sale or a release says so before the second tap, and Let Go says so on the contract's row.
 - The team sheet links the cards with the word on the link. The Key explains it. No link is drawn before 8.
 - Kids and Minis: the links show and nothing comes of them.
 - Save: `job.pairs`, at most 24 of each. A club from before this starts from nothing.

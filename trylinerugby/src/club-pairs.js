@@ -31,9 +31,9 @@ function clubPairGame(job, xi) {
   const P = job.pairs || (job.pairs = { h:[], f:[] });
   for (const k of ['h', 'f']) {
     const ids = clubPairIds(k, xi); if (ids.length < CLUBP.shirts[k].length) continue;
-    const row = P[k].find(p => p[0].join() === ids.join());
-    if (row) row[1] = Math.min(999, row[1] + 1); else P[k].unshift([ids, 1]);   // the newest first among level ones, so a new one is never the one dropped
-    P[k] = clubPairKeep(job, P[k]);
+    const at = P[k].findIndex(p => p[0].join() === ids.join()), row = at < 0 ? [ids, 0] : P[k].splice(at, 1)[0];
+    row[1] = Math.min(999, row[1] + 1);
+    P[k] = clubPairKeep(job, [row, ...clubPairKeep(job, P[k]).slice(0, CLUBP.keep - 1)]);   // the one just played is never the one dropped
   }
 }
 const clubPairKeep = (job, list) => { const here = new Set(job.pool.map(m => m.id)); return list.filter(p => p[0].every(id => here.has(id))).sort((a, b) => b[1] - a[1]).slice(0, CLUBP.keep); };
