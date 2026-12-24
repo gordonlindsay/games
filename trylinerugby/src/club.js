@@ -311,7 +311,7 @@ function clubSackOffers(job) {
 function clubTake(id) {
   const job = clubJob;
   if (practice || !job || job.stage !== 'sacked' || !(job.offers || []).includes(id)) return false;
-  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew();   // the new club's own history
+  job.id = id; job.offers = null; job.from = job.year; job.hist = clubHistNew(); delete job.ask; delete job.pairs;   // the new club's own history, and no question or partnership of the last one's
   job.board = { target:null, strikes:0, since:0 };
   clubSquadNew(job);
   clubMoneyNew(job);                                   // the new club's own money
@@ -342,7 +342,7 @@ function clubYearEnd(job) {
       if (!m) { n = Math.max(0, HC.max - job.pool.length); break; }
       clubHistLeft(job, m); retired.push(hcRetiredOf(m)); job.pool.splice(job.pool.indexOf(m), 1);
     }
-    for (const m of job.pool) hcDevelop(m, row, train, fade);
+    for (const m of job.pool) hcDevelop(m, row, train*clubAskGrow(job, m), fade);
     if (job.talk) job.talk.v = 0;
     if (job.pref) for (const k of ['c', 'k']) if (!hcMan(job, job.pref[k])) job.pref[k] = null;
     clubLeft(job, retired.map(r => r.s));              // no player of the same name on the next lists (Club 5, src/club-market.js)
@@ -582,6 +582,8 @@ function cleanClub(c) {
     }
     clubLeft(job, (Array.isArray(c.ex) ? c.ex : []).filter(s => typeof s === 'string' && s && s.length <= 24));   // the names of those who left lately (Club 5)
     clubHistClean(job, c);                             // the records, the Hall of Fame and the paper (src/club-history.js)
+    clubPairClean(job, c);                             // the partnerships (src/club-pairs.js)
+    clubAskClean(job, c);                              // the dilemmas (src/club-ask.js)
     clubMoneyClean(job, c, c.pool);                    // the money and each player's contract (Club 4; a save from before it: a new club's)
     if (stage === 'tests' || stage === 'done') {
       // the round worked out again from the results: the first game of yours with none, so a save out of step never replays or skips one

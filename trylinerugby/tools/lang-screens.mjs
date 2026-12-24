@@ -771,7 +771,7 @@ function pageScenes(T, H) {
        sheet and a game's result, the league table, the club's page, a man's sheet, Skip Ahead to the season's end and its summary, the
        season's end, the close season, season 2's hub, the sack's three clubs, and the club locked past season 1's six free games */
     'club': async () => {
-      const CL = T.club, HC = T.coach;
+      const CL = T.club, HC = T.coach; CL.Q.n = CL.Q.kids = 0;   // no dilemma before the hub: 'club-ask' has them
       CL.job = null; HC.set(null); home(); click('b-manage'); await cap('manage', 's-manage');
       click('mg-club'); await cap('new', 's-club-new');
       click('cw-unext'); await cap('new-union', 's-club-new'); click('cw-uprev');
@@ -873,7 +873,8 @@ function pageScenes(T, H) {
        end with its money, the close season's money and its contracts (a run-out one tapped through Renew and Let Go, one the wage limit refuses), the club's page
        with the money target, a season ended in the red, Skip Ahead's stops with the contract stop, and Juniors' near-endless money */
     'club-money': async () => {
-      const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age;
+      const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age; CL.Q.n = CL.Q.kids = 0;   // no dilemma before the hub: 'club-ask' has them
+     
       P.age = 'adult'; CL.job = null; HC.set(null);
       CL.start({ union:'ENG', county:'SUR', seed:9, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 9)[0] }); CL.mode = true;
       for (let g = 0; g < 3; g++) HC.sim();
@@ -934,6 +935,31 @@ function pageScenes(T, H) {
       for (const k of ['games', 'tries', 'tackles', 'goals']) await paper('paper-' + k, 'place', 'tries', { k, n:1204 });
       const kids = S.kids, diff = S.diff; S.kids = true; S.diff = 0; CL.job = null; CL.start({ union:'ENG', county:'SUR', seed:10, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 10)[0] }); CL.mode = true; HC.sim(); CL.histOpen(); CL.histTab('rec'); await cap('kids', 's-club-history');
       S.kids = kids; S.diff = diff; P.age = age; CL.job = null;
+    },
+    /* The dilemmas (24 Dec 2026): each of the eight with the longest names it can hold, a star given the game off on the team sheet, and the books */
+    'club-ask': async () => {
+      const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age; P.age = 'adult'; CL.job = null; HC.set(null);
+      const j = CL.start({ union:'ENG', county:'SUR', seed:5, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); CL.mode = true; for (let g = 0; g < 8; g++) HC.sim();
+      j.funds = 9000; const xi = HC.sheet(j).xi, who = HC.man(j, xi[5]), kid = j.pool.find(m => !xi.includes(m.id)), r = HC.ahead(j).round, was = [who.s, kid.s]; who.s = 'Featherstonehaugh'; kid.s = 'Weatherburn-Smith';
+      for (const d of CL.ASKS) { j.ask = { y:j.year, used:[], at:-1, now:{ r, id:d.id, who:d.who ? who.id : null, young:d.id === 'mentor' ? kid.id : null } }; CL.hubOpen(); await cap(d.id, 's-club-ask'); }
+      j.ask = { y:j.year, used:[], at:-1, now:{ r, id:'rest', who:who.id, young:null } }; CL.askPick(0); CL.hubOpen(); click('cb-play'); await cap('rested', 's-coach-sheet');
+      Object.assign(j.ledger, { photo:1240, extras:1240 }); CL.moneyShow('hub'); await cap('books', 's-club-money'); [who.s, kid.s] = was; P.age = age; CL.job = null;
+    },
+    /* Partnerships (24 Dec 2026): both links on the team sheet, Settled and Trusted, the captain at 4 and at 5, the Key, and a release and a bid that would end each */
+    'club-pairs': async () => {
+      const CL = T.club, HC = T.coach, P = T.profile.get(), age = P.age; CL.Q.n = CL.Q.kids = 0; P.age = 'adult'; CL.job = null; HC.set(null);
+      const j = CL.start({ union:'ENG', county:'SUR', seed:5, id:CL.offersAt(CL.floorFor({ union:'ENG', county:'SUR' }), 5)[0] }); CL.mode = true; for (let g = 0; g < 8; g++) HC.sim();
+      const ids = (s, a) => a.map(n => s.xi[n - 1]).sort((x, y) => x - y), link = (h, f) => { const s = HC.sheet(j); j.pairs = { h:[[ids(s, [4, 5]), h]], f:[[ids(s, [1, 2, 3]), f]] }; return s; };
+      link(8, 20); CL.hubOpen(); click('cb-play'); await cap('sheet', 's-coach-sheet'); link(20, 8);
+      for (const n of [4, 5]) { HC.captain(HC.sheet(j).xi[n - 1]); HC.sheetOpen(); await cap('captain-' + n, 's-coach-sheet'); }
+      click('hz-key'); await cap('key', 'm-hkey'); click('hk-keyclose');
+      const xi = HC.sheet(j).xi.slice(); j.funds = 90000;
+      for (const n of [4, 1]) { CL.moneyShow('hub'); click(all('#cm-body .cm-pl').find(b => +b.dataset.id === xi[n - 1])); await cap('release-' + n, 's-club-money'); }
+      while (j.stage === 'tests') HC.sim(); j.board.strikes = 0; CL.advance(); CL.paperGo();
+      for (let y = 0; y < 12 && !CL.bids(j).length; y++) { CL.newSeason(); while (j.stage === 'tests') HC.sim(); j.board.strikes = 0; CL.advance(); if (j.stage === 'sacked') CL.take(j.offers[0]); }
+      { const b = CL.bids(j)[0], m = b.m, at = m.pos <= 3 ? [1, 2, 3] : [4, 5], k = m.pos <= 3 ? 'f' : 'h', mates = at.filter(q => q !== m.pos).map(q => j.pool.find(x => x.pos === q && x !== m)).filter(Boolean); if (mates.length === (k === 'f' ? 2 : 1)) j.pairs = { h:[], f:[], [k]:[[[m.id, ...mates.map(x => x.id)].sort((x, y) => x - y), 25]] }; else { const w = j.pool.find(x => x !== m); j.pairs = { h:[[[m.id, w.id].sort((x, y) => x - y), 25]], f:[] }; }
+        CL.marketOpen(); click(all('#mk-bar [data-view]')[2]); click(all('#mk-list .mk-row').find(r => r.dataset.id === String(b.id ?? m.id)) || all('#mk-list .mk-row')[0]); await cap('bid', 's-club-market'); if (!$('mk-side').querySelector('.mk-pair')) throw Error('no warning on the bid'); click('mk-go'); await cap('bid-accept', 's-club-market'); }
+      P.age = age; CL.job = null;
     },
     /* Staff and the ground (Club 6, 24 Dec 2026): shut in the season, each of the eight picked, a level up and down, a step asked, built and
        refused, the red's warning, the ground full, Juniors */

@@ -893,12 +893,16 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .cr-q{grid-area:q;margin:0;font:900 clamp(26px,9vh,44px)/.95 var(--display);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance;overflow-wrap:normal}   /* two lines rather than smaller: careerFit steps it down only for a word wider than the card */
 .cr-dilemma .seven-context{grid-area:ctx}
 .cr-opts{grid-area:opts;display:flex;gap:12px;min-height:0;align-self:stretch}
+.cr-dilemma.cq-card{grid-template-areas:"eye back" "q back" "opts opts";grid-template-rows:auto auto minmax(0,1fr)}   /* a club's: whose, before which round, then as Career's */
+.cq-eyebrow{grid-area:eye;margin:0}
+.cq-card .cr-chip .oc{color:inherit}
 .btn.cr-opt{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;min-height:0;padding:8px;border-width:2px;text-align:center}
 .cr-opt .dk-art{display:block;width:100%;height:auto;aspect-ratio:2/1;flex:0 1 auto;min-height:0}   /* 2:1 when there is room, shorter (and drawn narrower, centred) when there is not */
 .cr-opt .nm{flex:none;align-self:stretch;min-width:0;font:800 clamp(18px,6.4vh,28px)/1 var(--display);text-transform:uppercase;letter-spacing:.02em;text-wrap:balance;overflow-wrap:normal}
 .cr-opt .cr-chips{flex:none;justify-content:center;gap:4px}
 :root:lang(ja) .cr-q,:root:lang(ja) .cr-opt .nm{word-break:keep-all;overflow-wrap:normal}   /* (20 Dec 2026) never broken mid-word (全員にポテ / トをおごる at 568x320): kept whole, broken only after a phrase's particle (careerWbr, src/career-life.js), and made smaller when a phrase is too long for the line */
 .cr-opt .cr-chip{padding:3px 6px;letter-spacing:.04em;white-space:nowrap}
+.cq-card .cr-opt .cr-chip{white-space:normal}   /* a chip with a long name in it (Moengangongo progresse plus vite) wraps inside its button */
 @media (orientation:landscape) and (max-height:560px){
   #s-career-new .wrap,#s-career-end .wrap,#s-career-train .wrap,#s-career-table .wrap{gap:12px}
   .cr-hub{gap:12px 20px}
@@ -983,7 +987,7 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hz-acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}   /* Play, Watch and Instant (Stage 5) */
 /* The match-day sheet (src/ui-coach.js; the owner's report of 22 Dec 2026): the seven on a pitch, the bench on the touchline, the tray in Play
    and Instant's place while a player is picked up. The pitch is grass in bands with chalk lines, attacking up the screen. */
-#s-coach-sheet{--fresh:#5fd38a}
+#s-coach-sheet,#m-hkey{--fresh:#5fd38a}
 #s-coach-sheet:not([hidden]){display:flex;flex-direction:column}
 #s-coach-sheet .wrap.hz-wrap{flex:1 1 auto;min-height:0;width:100%;max-width:900px;gap:6px}
 .hz-head{flex:none;flex-wrap:nowrap;align-items:center}
@@ -1021,6 +1025,19 @@ body:has(#m-pause.cam-preview:not([hidden])) :is(#controls,#b-pause,#banner,.hc,
 .hz-fit.f2,.hz-fit.f3{color:var(--alert)}
 .hz-fit.f2 i b:nth-child(1){opacity:1}
 .hz-pl .hz-armb{position:absolute;top:-7px;left:8px;padding:1px 4px;font-size:10px;pointer-events:none}
+/* a club's partnerships: a link under the cards, its word on it */
+.hz-bond{position:absolute;height:13px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.hz-bond::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border:1.5px solid var(--chalk-dim);border-top:0;border-radius:0 0 3px 3px}
+.hz-bond > span{position:relative;padding:1px 6px;border-radius:7px;background:var(--panel);border:1px solid var(--chalk-dim);color:var(--chalk);font:800 10px/9px var(--body);letter-spacing:.04em;white-space:nowrap}
+.hz-bond.b2::before{border-color:var(--fresh)}
+.hz-bond.b2 > span{background:var(--fresh);border-color:var(--fresh);color:var(--night)}
+.hz-bond.aside > span{position:absolute;left:25%;transform:translateX(-50%)}   /* between 1 and 2: the captain's word at 5 is under the middle */
+.hk-km .hz-bond.key{position:static;height:auto}
+.hz-bond.key::before{display:none}
+.hk-keylist li:has(.hz-bond){grid-column:1 / -1;grid-template-columns:minmax(64px,auto) minmax(0,1fr)}
+.hz-pitch.linked::before{display:none}   /* the front row's link is where the dashed line was */
+.hz-pitch.picking .hz-bond{visibility:hidden}
+.hz-pitch.short:has(.hz-bond) .hz-wide .hz-rt{font-size:14px}   /* the cards 2px less tall with the links */
 .hz-pl.f1{border-color:color-mix(in srgb,var(--gold) 70%,var(--rule-hi))}
 .hz-pl.f2{border-color:color-mix(in srgb,var(--alert) 70%,var(--rule-hi))}
 /* the leaders and the note: the corner the backline's step leaves */
@@ -1399,6 +1416,9 @@ button.hz-lead:hover{border-color:var(--rule-hi)}
   .hr-news .hr-player{padding-block:4px}
   .hk-keylist{row-gap:4px}
   .card.hk-key{gap:6px;padding-block:10px}   /* the Key in 320 tall with the armband at 10px: its Close on the screen in French (it was 3px under, 21 Dec 2026) */
+  .card.hk-key:has(.hz-bond){display:grid;padding-block:6px;row-gap:2px;grid-template-columns:minmax(0,1fr) auto}   /* a club's Key has a line more, its partnerships: Close beside the title */
+  .hk-key:has(.hz-bond) .hk-keylist{grid-area:2 / 1 / 3 / 3;row-gap:2px}
+  .hk-key:has(.hz-bond) .btn#hk-keyclose{grid-area:1 / 2 / 2 / 3}
 }
 @media (max-width:620px){
   .hk-newtop,.hn-grid,.hy-lists{grid-template-columns:1fr}
@@ -3493,6 +3513,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
 .mk-said{color:var(--flood);font:800 16px/1.25 var(--body)}
 .mk-about{font:700 13px/1.25 var(--body);overflow-wrap:anywhere}
 .mk-left{color:var(--chalk-dim);font:700 12px/1.25 var(--body)}
+.mk-left.mk-pair{color:var(--gold)}
 .mk-vs,.mk-side .hz-st{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:0 6px}
 .mk-vs b,.mk-vs .lbl{min-width:0;overflow:hidden;white-space:nowrap}
 .mk-vs b{font:900 17px/1.1 var(--display);text-align:center;text-transform:uppercase}
@@ -3529,6 +3550,8 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .mk-side .hz-st.at .v{font-size:19px}
   .mk-btns{margin-top:auto}
   .mk-btns .hsub{margin-top:2px}
+  .mk-side:has(.mk-pair){gap:2px}   /* a partnership it would end, two lines with long names */
+  .mk-side:has(.mk-pair) .hz-st{padding:0}
   .mk-side:has(.armed .mk-risk){gap:2px;padding-block:4px}   /* asked again with the warning: a line more on the button, whole in the panel */
   .mk-btns .btn.armed:has(.mk-risk){padding-block:2px;font-size:18px;line-height:1}
 }
@@ -3559,6 +3582,7 @@ body:has(#m-filter.fl-embed:not([hidden])) #s-teams .btn.pk-find{visibility:hidd
   .hy-player.mk-row > .mk-cost{font-size:12px}
   .mk-ovr{font-size:23px}
   .mk-side{gap:2px;padding:4px 8px}
+  .mk-side:has(.mk-pair){gap:1px;padding-block:2px}
   .mk-side .hz-st{padding:0}
   .mk-side .hz-st .k{font-size:11px;line-height:1}
   .mk-side .hz-st .v{font-size:14px;line-height:1}
